@@ -1,0 +1,534 @@
+---
+title: "Bird API: Voice Numbers"
+sidebarTitle: "Voice Numbers"
+description: "Bird API reference for Voice Numbers: 5 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`voiceNumbers.get`
+
+Get a voice number using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceNumbers.get({ number_id: 'vnu_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | The phone number in E.164 format. |
+| `country_code` | `string \| null \| null` | No | Country the number belongs to. Null when the number is not geographic or its country cannot be determined. |
+| `name` | `string \| null \| null` | No | Your own label for this number, to tell several apart. Null when it has none. Only you see it, so it never affects what a caller sees. |
+| `provider` | `object \| null` | No | Where this number came from, and the facts that belong to that answer. The type selects the shape. `allocation` is a number we allocated to your workspace, and it carries that allocation's identifier. `verified_number` is a number from another carrier, and it carries how far proving control of it has got. |
+| `directions` | `object \| null` | No | — |
+| `inbound_configuration` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | When this number became usable for voice: when it was allocated to you, or when you first registered it, whichever this number is. |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  type?: string | null,
+  number_id?: string | null | null
+} | {
+  type?: string | null,
+  status?: string | null,
+  verified_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="directions full type">
+
+```text
+{
+  inbound?: boolean | null,
+  outbound?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inbound_configuration full type">
+
+```text
+{
+  route?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    trunk_id?: string | null
+  } | {
+    type?: string | null,
+    forward_to?: string | null,
+    forward_as?: string | null
+  } | {
+    type?: string | null,
+    sequence_id?: string | null,
+    entry_node_id?: string | null
+  } | {
+    type?: string | null,
+    ring_group_id?: string | null
+  } | null | null,
+  configuration_error?: string | null,
+  forward_as_options?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`voiceNumbers.getSettings`
+
+Get the voice settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceNumbers.getSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_configuration` | `object \| null` | No | What happens to a call arriving for any of your Bird numbers that has no inbound route of its own. |
+| `daily_spend_limit` | `object \| null` | No | The workspace's daily Voice spend limit and today's usage toward it. Null until your organization has a wallet, since amounts are in its currency. |
+
+<AccordionGroup>
+<Accordion title="inbound_configuration full type">
+
+```text
+{
+  route?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    trunk_id?: string | null
+  } | {
+    type?: string | null,
+    forward_to?: string | null,
+    forward_as?: string | null
+  } | {
+    type?: string | null,
+    sequence_id?: string | null,
+    entry_node_id?: string | null
+  } | {
+    type?: string | null,
+    ring_group_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="daily_spend_limit full type">
+
+```text
+{
+  currency_code?: string | null,
+  limit?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  used?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  remaining?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  resets_at?: string | null,
+  default_limit?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  max_limit?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  workspace_limit?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`voiceNumbers.list`
+
+List the numbers you can use for voice.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceNumbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Matches part of the phone number or name, ignoring case. Characters such as `%` and `_` match literally. |
+| `provider` | `allocation \| verified_number` | No | Where a number came from. `allocation` is a number we allocated to your workspace, and the only kind whose calls reach us. `verified_number` is a number from another carrier that you registered and proved you control, so it can be presented on a call you place. |
+| `route` | `reject \| trunk \| forward \| sequence \| ring_group` | No | Which answer a number carries. - `reject`: refuses the call. - `trunk`: delivers the call to one of your SIP trunks. - `forward`: places a call to one of your verified caller IDs and connects the two. - `sequence`: runs the configured sequence from its selected voice-call entry. - `ring_group`: rings the group's online members. It selects the answer's own shape, so a new way to answer a call arrives as a new value alongside a new set of fields. |
+| `sort` | `phone_number` | No | Field used to sort the list. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  phone_number?: string | null,
+  country_code?: string | null | null,
+  name?: string | null | null,
+  provider?: {
+    type?: string | null,
+    number_id?: string | null | null
+  } | {
+    type?: string | null,
+    status?: string | null,
+    verified_at?: string | null | null
+  } | null,
+  directions?: {
+    inbound?: boolean | null,
+    outbound?: boolean | null
+  } | null,
+  inbound_configuration?: {
+    route?: {
+      type?: string | null
+    } | {
+      type?: string | null,
+      trunk_id?: string | null
+    } | {
+      type?: string | null,
+      forward_to?: string | null,
+      forward_as?: string | null
+    } | {
+      type?: string | null,
+      sequence_id?: string | null,
+      entry_node_id?: string | null
+    } | {
+      type?: string | null,
+      ring_group_id?: string | null
+    } | null | null,
+    configuration_error?: string | null,
+    forward_as_options?: string[] | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`voiceNumbers.update`
+
+Update a voice number.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.voiceNumbers.update({ number_id: 'vnu_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string \| null` | No | Your own label for this number. Send null to remove the one it has. Omit the field to leave it alone. |
+| `inbound_configuration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="inbound_configuration full type">
+
+```text
+{
+  route: {
+    type: reject | trunk | forward | sequence | ring_group
+  } | {
+    type: reject | trunk | forward | sequence | ring_group,
+    trunk_id: string
+  } | {
+    type: reject | trunk | forward | sequence | ring_group,
+    forward_to: string,
+    forward_as: dialed_number | calling_number
+  } | {
+    type: reject | trunk | forward | sequence | ring_group,
+    ring_group_id: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | The phone number in E.164 format. |
+| `country_code` | `string \| null \| null` | No | Country the number belongs to. Null when the number is not geographic or its country cannot be determined. |
+| `name` | `string \| null \| null` | No | Your own label for this number, to tell several apart. Null when it has none. Only you see it, so it never affects what a caller sees. |
+| `provider` | `object \| null` | No | Where this number came from, and the facts that belong to that answer. The type selects the shape. `allocation` is a number we allocated to your workspace, and it carries that allocation's identifier. `verified_number` is a number from another carrier, and it carries how far proving control of it has got. |
+| `directions` | `object \| null` | No | — |
+| `inbound_configuration` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | When this number became usable for voice: when it was allocated to you, or when you first registered it, whichever this number is. |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  type?: string | null,
+  number_id?: string | null | null
+} | {
+  type?: string | null,
+  status?: string | null,
+  verified_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="directions full type">
+
+```text
+{
+  inbound?: boolean | null,
+  outbound?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inbound_configuration full type">
+
+```text
+{
+  route?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    trunk_id?: string | null
+  } | {
+    type?: string | null,
+    forward_to?: string | null,
+    forward_as?: string | null
+  } | {
+    type?: string | null,
+    sequence_id?: string | null,
+    entry_node_id?: string | null
+  } | {
+    type?: string | null,
+    ring_group_id?: string | null
+  } | null | null,
+  configuration_error?: string | null,
+  forward_as_options?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`voiceNumbers.updateSettings`
+
+Update the voice settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.voiceNumbers.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `inbound_configuration` | `object` | No | The route for calls arriving on any of your Bird numbers that has no inbound route of its own; verified caller IDs receive no calls. It takes effect on the next call to each of those numbers. Numbers with their own route keep it. |
+| `daily_spend_limit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="inbound_configuration full type">
+
+```text
+{
+  route: {
+    type: reject | trunk | forward | sequence | ring_group
+  } | {
+    type: reject | trunk | forward | sequence | ring_group,
+    trunk_id: string
+  } | {
+    type: reject | trunk | forward | sequence | ring_group,
+    forward_to: string,
+    forward_as: dialed_number | calling_number
+  } | {
+    type: reject | trunk | forward | sequence | ring_group,
+    ring_group_id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="daily_spend_limit full type">
+
+```text
+{
+  workspace_limit: {
+    amount: string,
+    currency_code: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_configuration` | `object \| null` | No | What happens to a call arriving for any of your Bird numbers that has no inbound route of its own. |
+| `daily_spend_limit` | `object \| null` | No | The workspace's daily Voice spend limit and today's usage toward it. Null until your organization has a wallet, since amounts are in its currency. |
+
+<AccordionGroup>
+<Accordion title="inbound_configuration full type">
+
+```text
+{
+  route?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    trunk_id?: string | null
+  } | {
+    type?: string | null,
+    forward_to?: string | null,
+    forward_as?: string | null
+  } | {
+    type?: string | null,
+    sequence_id?: string | null,
+    entry_node_id?: string | null
+  } | {
+    type?: string | null,
+    ring_group_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="daily_spend_limit full type">
+
+```text
+{
+  currency_code?: string | null,
+  limit?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  used?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  remaining?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  resets_at?: string | null,
+  default_limit?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  max_limit?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null,
+  workspace_limit?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

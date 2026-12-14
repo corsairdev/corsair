@@ -1,0 +1,164 @@
+---
+title: "Bland AI API: Test Analytics"
+sidebarTitle: "Test Analytics"
+description: "Bland AI API reference for Test Analytics: 2 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`testAnalytics.get`
+
+Get basic testing analytics for a pathway over a time window.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.testAnalytics.get({ pathwayId: 'pathway_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathwayId` | `string` | Yes | The pathway ID. |
+| `days` | `number` | No | Number of days to look back. Maximum value is 365. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_runs` | `number \| null` | No | Total number of test runs in the time window. |
+| `passed` | `number \| null` | No | Number of test runs that passed. |
+| `failed` | `number \| null` | No | Number of test runs that failed. |
+| `pass_rate` | `number \| null` | No | Pass rate as a decimal from 0 to 1. |
+| `avg_score` | `number \| null` | No | Average score across all runs, from 0 to 1. |
+| `runs` | `object[] \| null` | No | Individual run summaries for the time window. |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  id?: string | null,
+  scenario_id?: string | null,
+  scenario_name?: string | null,
+  status?: string | null,
+  score?: number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnhanced
+
+`testAnalytics.getEnhanced`
+
+Get enhanced testing analytics including node failure heatmap, weakest link, trend analysis, and Sankey flow data.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.testAnalytics.getEnhanced({ pathwayId: 'pathway_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathwayId` | `string` | Yes | The pathway ID. |
+| `days` | `number` | No | Number of days to look back. Maximum value is 365. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_runs` | `number \| null` | No | Total number of test runs in the time window. |
+| `passed` | `number \| null` | No | Number of test runs that passed. |
+| `failed` | `number \| null` | No | Number of test runs that failed. |
+| `pass_rate` | `number \| null` | No | Pass rate as a decimal from 0 to 1. |
+| `avg_score` | `number \| null` | No | Average score across all runs, from 0 to 1. |
+| `health_score` | `number \| null` | No | Overall health score for the pathway, from 0 to 1. Combines pass rate, trend direction, and reliability. |
+| `reliability_score` | `number \| null` | No | Reliability score measuring consistency of results over time, from 0 to 1. |
+| `trend` | `object \| null` | No | Trend analysis for the time window. |
+| `node_failure_heatmap` | `object[] \| null` | No | Failure data per node for building a heatmap visualization. |
+| `weakest_link` | `object \| null` | No | The node with the highest failure rate, or `null` if no failures exist. |
+| `sankey_data` | `object \| null` | No | Flow data for building a Sankey diagram of test run traversals. |
+
+<AccordionGroup>
+<Accordion title="trend full type">
+
+```text
+{
+  weekly?: string | null,
+  daily_pass_rates?: {
+    date?: string | null,
+    rate?: number | null,
+    count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="node_failure_heatmap full type">
+
+```text
+{
+  node_id?: string | null,
+  node_name?: string | null,
+  failure_count?: number | null,
+  total_traversals?: number | null,
+  failure_rate?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="weakest_link full type">
+
+```text
+{
+  node_id?: string | null,
+  node_name?: string | null,
+  failure_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sankey_data full type">
+
+```text
+{
+  nodes?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    category?: string | null
+  }[] | null,
+  links?: {
+    source?: string | null,
+    target?: string | null,
+    value?: number | null,
+    pass_count?: number | null,
+    fail_count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

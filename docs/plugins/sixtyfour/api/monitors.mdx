@@ -1,0 +1,1298 @@
+---
+title: "Sixtyfour API: Monitors"
+sidebarTitle: "Monitors"
+description: "Sixtyfour API reference for Monitors: 23 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMonitorRows
+
+`monitors.addMonitorRows`
+
+Add 1–25 inline rows and their key_columns. Invalid or duplicate rows reject the batch. Adding rows is free, preserves settings and starts no check. Retry the same body and `Idempotency-Key` for the same result. Returns the accepted inline rows. See [examples, column rules and billing](https://docs.sixtyfour.ai/api-reference/monitors/monitors-endpoints#add-rows).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.monitors.addMonitorRows({
+	monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	key_columns: ['domain'],
+	rows: [{ domain: 'acme.com', headcount: 120 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | A stable key for this batch. Retrying the same body returns the same result without adding rows again; different rows are rejected. |
+| `rows` | `object[] \| null` | No | Rows to add, from 1 to 25 per request. Supplied watched values become starting values. LinkedIn rows contain only linkedin_url. |
+| `key_columns` | `string[]` | Yes | Columns identifying each new row, as when creating the monitor. LinkedIn monitors require ["linkedin_url"]. |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    row_id?: string | null,
+    monitor_id?: string | null | null,
+    name?: string | null,
+    subject?: {
+    } | null,
+    values?: {
+    } | null,
+    is_active?: boolean | null,
+    disabled_reason?: string | null | null,
+    last_run_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  next_cursor?: string | null | null
+} | {
+  monitor_id?: string | null,
+  rows_added?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## atlasMonitorCheckPrice
+
+`monitors.atlasMonitorCheckPrice`
+
+Returns this account’s initial Atlas investigation price and recurring check price in credits. A check costs one fifth of the account’s investigation rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.atlasMonitorCheckPrice({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number \| null` | No | — |
+| `investigation_credits` | `number \| null` | No | — |
+
+
+
+---
+
+## cancelMonitor
+
+`monitors.cancelMonitor`
+
+Cancels a monitor for good. It stops checking and cannot be resumed. Its history stays readable. To stop a monitor for a while, update it with `is_active: false` instead.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sixtyfour.api.monitors.cancelMonitor({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| null` | No | Monitor identifier. |
+| `type` | `string \| null` | No | `research` or `linkedin`. |
+| `name` | `string \| null` | No | Name of the monitor. |
+| `status` | `string \| null` | No | `starting` while rows from a file are still being added, `active` when it runs on schedule, `paused` when switched off, `failed` when adding rows failed, `canceled` when canceled. |
+| `subject_type` | `string \| null` | No | What each row is. |
+| `fields` | `object \| null` | No | The watched fields. |
+| `frequency` | `string \| null` | No | How often the monitor checks its rows. |
+| `tier` | `string \| null` | No | Research depth for each check. |
+| `research_plan` | `string \| null \| null` | No | Additional research instructions. Null when none were set. |
+| `is_active` | `boolean \| null` | No | If true, the monitor runs on its schedule. |
+| `disabled_reason` | `string \| null \| null` | No | Why the monitor is not running. Null when it is running. |
+| `webhook_event_types` | `string[] \| null` | No | Events sent to `webhook_url`. |
+| `metadata` | `object \| null` | No | Your own data stored on the monitor. |
+| `row_count` | `number \| null` | No | Number of rows in the monitor. |
+| `active_row_count` | `number \| null` | No | Number of rows that are still checked. |
+| `last_run_at` | `string \| null \| null` | No | Start time of the most recent check in UTC. Null before the first check. |
+| `next_run_times` | `string[] \| null` | No | Up to three upcoming check times in UTC. Empty when not running. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMonitor
+
+`monitors.createMonitor`
+
+Create a monitor for up to 25 rows. Standard xhigh checks cost 50 credits per row. A new Atlas investigation normally costs 250 credits once. Read the account rate with monitors.atlasMonitorCheckPrice. Charges recur on the configured schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.monitors.createMonitor({
+	fields: { headcount: 'Current number of employees', latest_funding: 'Most recent funding round and amount' },
+	frequency: '1d',
+	key_columns: ['domain'],
+	name: 'Target accounts',
+	rows: [{ company: 'Sixtyfour', domain: 'sixtyfour.ai' }, { company: 'Vanta', domain: 'acme.com' }],
+	subject_type: 'company',
+	tier: 'low',
+	webhook_url: 'https://acme.com/hooks/sixtyfour',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Makes a retry safe. Sending the same request again with the same key returns the monitor the first request created. |
+| `first_check` | `now \| next_tick` | No | When to run the first check. Existing Atlas investigations default to next_tick; new Atlas queries default to now. now starts it immediately when active; next_tick waits for the schedule. Sentinel checks all rows, including supplied values. Other research tiers initially enrich missing watched values; fully supplied rows wait for the schedule. next_run_times gives exact scheduled times. |
+| `type` | `research \| linkedin` | No | `research` re-researches each row and reports fields that changed. `linkedin` watches LinkedIn profile fields without research. Default: research. |
+| `name` | `string` | Yes | Name of the monitor. |
+| `subject_type` | `company \| person` | No | What each row is: a company or a person. LinkedIn monitors need `person`. Default: company. |
+| `key_columns` | `string[]` | No | Columns that identify a row, such as `domain` or `linkedin_url`. Required for rows, files and workflow sources. LinkedIn monitors need `["linkedin_url"]`. Omit for `atlas` or `atlas_preparation_id`; Atlas supplies the investigation identity. Default: []. |
+| `fields` | `object \| string[]` | No | What to watch. For research monitors, an object mapping field names to descriptions or typed field schemas. For LinkedIn monitors, a list of keys from `GET /v1/monitors/linkedin-fields`. Required unless using an Atlas source. With `atlas`, omit for written updates or provide fields for structured updates. With `atlas_preparation_id`, omit to use the saved preparation. Default: &#123;&#125;. |
+| `frequency` | `string \| null` | No | How often to check, such as `1d` or `1w`. Default: `1d` for research monitors, `1w` for LinkedIn monitors. |
+| `tier` | `micro \| low \| medium \| high \| xhigh \| sentinel` | No | Research depth for each check. Ignored for LinkedIn monitors. Default: low. |
+| `criteria` | `Record<string, string>` | No | Alert conditions, as an object of watched field key to a sentence. A change in that field is reported only when it meets the condition. Default: no conditions. LinkedIn monitors only. |
+| `webhook_url` | `string \| null` | No | HTTPS URL that receives the monitor's events. |
+| `webhook_event_types` | `(monitor.field.changed \| monitor.execution.completed \| monitor.execution.failed \| monitor.run.completed)[] \| null` | No | Events sent to `webhook_url`. Default: `["monitor.field.changed"]`. |
+| `metadata` | `object \| null` | No | Your own data to store on the monitor. The atlas_monitor key is reserved for server-managed Atlas configuration. |
+| `is_active` | `boolean` | No | If true, the monitor runs on its schedule. If false, it is saved paused. Default: true. |
+| `atlas` | `object \| null` | No | Create an Atlas monitor from an investigation_id or a query for a new investigation. No preparation call is needed. fields is optional; omit it for written updates. |
+| `rows` | `object[]` | No | The rows to watch, one object per company or person. |
+| `atlas_preparation_id` | `string \| null` | No | Saved preparation from monitors.prepareAtlas. Use without rows or a file. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+} | string[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="atlas full type">
+
+```text
+{
+  investigation_id?: string | null,
+  query?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| null` | No | Monitor identifier. |
+| `type` | `string \| null` | No | `research` or `linkedin`. |
+| `name` | `string \| null` | No | Name of the monitor. |
+| `status` | `string \| null` | No | `starting` while rows from a file are still being added, `active` when it runs on schedule, `paused` when switched off, `failed` when adding rows failed, `canceled` when canceled. |
+| `subject_type` | `string \| null` | No | What each row is. |
+| `fields` | `object \| null` | No | The watched fields. |
+| `frequency` | `string \| null` | No | How often the monitor checks its rows. |
+| `tier` | `string \| null` | No | Research depth for each check. |
+| `research_plan` | `string \| null \| null` | No | Additional research instructions. Null when none were set. |
+| `is_active` | `boolean \| null` | No | If true, the monitor runs on its schedule. |
+| `disabled_reason` | `string \| null \| null` | No | Why the monitor is not running. Null when it is running. |
+| `webhook_event_types` | `string[] \| null` | No | Events sent to `webhook_url`. |
+| `metadata` | `object \| null` | No | Your own data stored on the monitor. |
+| `row_count` | `number \| null` | No | Number of rows in the monitor. |
+| `active_row_count` | `number \| null` | No | Number of rows that are still checked. |
+| `last_run_at` | `string \| null \| null` | No | Start time of the most recent check in UTC. Null before the first check. |
+| `next_run_times` | `string[] \| null` | No | Up to three upcoming check times in UTC. Empty when not running. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadSnapshot
+
+`monitors.downloadSnapshot`
+
+Downloads the whole table as it was at one point in time, as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.downloadSnapshot({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', as_of: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `as_of` | `string` | Yes | — |
+| `page_size` | `number \| null` | No | Only return the first rows, for a preview. Omit for the whole table. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportSnapshots
+
+`monitors.exportSnapshots`
+
+Downloads several snapshots as one ZIP archive with a CSV per snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.exportSnapshots({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', end: '2026-01-31T23:59:59Z', start: '2026-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `timestamps` | `string[] \| null` | No | The `as_of` times of the snapshots to include. Omit to include every snapshot from `start` to `end`. |
+| `exclude` | `string[]` | No | `as_of` times to leave out. |
+| `start` | `string \| null` | No | Earliest snapshot time to include, in UTC. |
+| `end` | `string \| null` | No | Latest snapshot time to include, in UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getMonitor
+
+`monitors.getMonitor`
+
+Returns a monitor, its status and its next check times.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.getMonitor({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| null` | No | Monitor identifier. |
+| `type` | `string \| null` | No | `research` or `linkedin`. |
+| `name` | `string \| null` | No | Name of the monitor. |
+| `status` | `string \| null` | No | `starting` while rows from a file are still being added, `active` when it runs on schedule, `paused` when switched off, `failed` when adding rows failed, `canceled` when canceled. |
+| `subject_type` | `string \| null` | No | What each row is. |
+| `fields` | `object \| null` | No | The watched fields. |
+| `frequency` | `string \| null` | No | How often the monitor checks its rows. |
+| `tier` | `string \| null` | No | Research depth for each check. |
+| `research_plan` | `string \| null \| null` | No | Additional research instructions. Null when none were set. |
+| `is_active` | `boolean \| null` | No | If true, the monitor runs on its schedule. |
+| `disabled_reason` | `string \| null \| null` | No | Why the monitor is not running. Null when it is running. |
+| `webhook_event_types` | `string[] \| null` | No | Events sent to `webhook_url`. |
+| `metadata` | `object \| null` | No | Your own data stored on the monitor. |
+| `row_count` | `number \| null` | No | Number of rows in the monitor. |
+| `active_row_count` | `number \| null` | No | Number of rows that are still checked. |
+| `last_run_at` | `string \| null \| null` | No | Start time of the most recent check in UTC. Null before the first check. |
+| `next_run_times` | `string[] \| null` | No | Up to three upcoming check times in UTC. Empty when not running. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMonitorRow
+
+`monitors.getMonitorRow`
+
+Returns one row and the current value of each watched field.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.getMonitorRow({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', row_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `row_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `row_id` | `string \| null` | No | Row identifier. |
+| `monitor_id` | `string \| null \| null` | No | Monitor the row belongs to. |
+| `name` | `string \| null` | No | Name of the row, made from the monitor name and the row's key values. |
+| `subject` | `object \| null` | No | The row as you sent it. |
+| `values` | `object \| null` | No | Current value of each watched field. |
+| `is_active` | `boolean \| null` | No | If true, the row is checked. |
+| `disabled_reason` | `string \| null \| null` | No | Why the row is not checked. Null when it is. |
+| `last_run_at` | `string \| null \| null` | No | Time of the row's most recent check in UTC. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="values full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForInvestigation
+
+`monitors.listForInvestigation`
+
+Lists visible monitors attached to this investigation, including their settings and edit permission. Includes paused and stopped monitors; follow next_cursor to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listForInvestigation({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `page_size` | `number` | No | Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to continue. A page can be empty while next_cursor is set when access or folder filters hide its events. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  monitor_id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  status?: string | null,
+  subject_type?: string | null,
+  fields?: {
+  } | null,
+  frequency?: string | null,
+  tier?: string | null,
+  research_plan?: string | null | null,
+  is_active?: boolean | null,
+  disabled_reason?: string | null | null,
+  webhook_event_types?: string[] | null,
+  metadata?: {
+  } | null | null,
+  row_count?: number | null,
+  active_row_count?: number | null,
+  last_run_at?: string | null | null,
+  next_run_times?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  can_edit?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLatestChanges
+
+`monitors.listLatestChanges`
+
+Returns when each watched field last changed on each row, as row ID to field name to time.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listLatestChanges({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, Record<string, string>>`
+
+
+---
+
+## listLinkedinFields
+
+`monitors.listLinkedinFields`
+
+Lists the LinkedIn profile fields a LinkedIn monitor can watch.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listLinkedinFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Every LinkedIn profile field a monitor can watch. |
+| `next_cursor` | `string \| null \| null` | No | Always null. Every field is returned in one page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMonitorRows
+
+`monitors.listMonitorRows`
+
+Lists a monitor's rows with the current value of each watched field.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listMonitorRows({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `page_size` | `number` | No | Rows per page. Default: 100. Range: 1 to 1000. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Rows in this page, in the order they were added. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  row_id?: string | null,
+  monitor_id?: string | null | null,
+  name?: string | null,
+  subject?: {
+  } | null,
+  values?: {
+  } | null,
+  is_active?: boolean | null,
+  disabled_reason?: string | null | null,
+  last_run_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMonitorRuns
+
+`monitors.listMonitorRuns`
+
+Lists a monitor's checks, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listMonitorRuns({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `page_size` | `number` | No | Runs per page. Default: 100. Range: 1 to 500. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Runs in this page, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  run_id?: string | null,
+  status?: string | null,
+  started_at?: string | null,
+  completed_at?: string | null | null,
+  rows_total?: number | null,
+  rows_checked?: number | null,
+  rows_failed?: number | null,
+  rows_skipped?: number | null,
+  rows_changed?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMonitors
+
+`monitors.listMonitors`
+
+Lists your team's monitors, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listMonitors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_only` | `boolean` | No | If true, returns only monitors that are running. Default: false. |
+| `include_canceled` | `boolean` | No | If false, leaves out canceled monitors. Default: true. |
+| `page_size` | `number` | No | Monitors per page. Default: 50. Range: 1 to 200. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Monitors in this page, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  monitor_id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  status?: string | null,
+  subject_type?: string | null,
+  fields?: {
+  } | null,
+  frequency?: string | null,
+  tier?: string | null,
+  research_plan?: string | null | null,
+  is_active?: boolean | null,
+  disabled_reason?: string | null | null,
+  webhook_event_types?: string[] | null,
+  metadata?: {
+  } | null | null,
+  row_count?: number | null,
+  active_row_count?: number | null,
+  last_run_at?: string | null | null,
+  next_run_times?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRowEvents
+
+`monitors.listRowEvents`
+
+Lists what changed on one row over time, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listRowEvents({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', row_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `row_id` | `string` | Yes | — |
+| `field` | `string \| null` | No | Only return events about this field. |
+| `event_group_id` | `string \| null` | No | Only return the events of one check. |
+| `include_completions` | `boolean` | No | If true, also returns an event for each finished check that found no change. Default: false. |
+| `page_size` | `number` | No | Events to return. Default: 20. Range: 1 to 500. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Events, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Always null. Use `page_size` to read more events. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event_id?: string | null,
+  event_group_id?: string | null,
+  event_type?: string | null,
+  field?: string | null | null,
+  previous_value?: string | null | null,
+  current_value?: string | null | null,
+  payload?: {
+  } | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRunChanges
+
+`monitors.listRunChanges`
+
+Lists the rows that changed in one finished run, with the previous and current value of each changed field.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listRunChanges({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', run_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `run_id` | `string` | Yes | — |
+| `page_size` | `number` | No | Rows per page. Default: 100. Range: 1 to 500. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Rows that changed in this run. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  row_id?: string | null,
+  subject?: {
+  } | null,
+  fields?: Record<string, {
+    previous?: string | null | null,
+    current?: string | null | null
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSnapshots
+
+`monitors.listSnapshots`
+
+Lists the points in time when the table changed, newest first. Each one can be downloaded as a CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listSnapshots({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `start` | `string \| null` | No | Earliest snapshot time to return, in UTC. |
+| `end` | `string \| null` | No | Latest snapshot time to return, in UTC. |
+| `page_size` | `number` | No | Snapshots per page. Default: 100. Range: 1 to 500. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Snapshots in this page, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  as_of?: string | null,
+  changed_fields?: string[] | null,
+  rows_changed?: number | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUpdates
+
+`monitors.listUpdates`
+
+Changes visible to this caller, newest first. Requires Atlas monitoring access. Filter by investigation or folder; follow next_cursor even after an empty page.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listUpdates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `page_size` | `number` | No | Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to continue. A page can be empty while next_cursor is set when access or folder filters hide its events. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event_id?: string | null,
+  event_group_id?: string | null,
+  monitor_id?: string | null,
+  investigation_id?: string | null,
+  investigation_name?: string | null,
+  folder_id?: string | null | null,
+  field?: string | null | null,
+  previous_value?: string | null | null,
+  current_value?: string | null | null,
+  payload?: {
+  } | null | null,
+  created_at?: string | null,
+  unread?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`monitors.markRead`
+
+Marks this exact update as read for the signed-in user. Repeated calls are safe and do not mark later updates as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.sixtyfour.api.monitors.markRead({ event_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| null` | No | — |
+| `read` | `boolean \| null` | No | True when recorded for a signed-in user. False for API keys without user read state. |
+
+
+
+---
+
+## prepareAtlas
+
+`monitors.prepareAtlas`
+
+Saves monitor settings for an existing Atlas investigation without running research. Prefer creating directly with atlas.investigation_id on POST /v1/monitors; preparation remains available for existing clients.
+
+**Risk:** `write`
+
+```ts
+await corsair.sixtyfour.api.monitors.prepareAtlas({ instruction: 'Track changes in the company’s executive team.', investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | — |
+| `instruction` | `string` | Yes | — |
+| `mode` | `fields \| developments` | No | Defaults to "fields". |
+| `fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preparation_id` | `string \| null` | No | — |
+| `investigation_id` | `string \| null` | No | — |
+| `struct` | `object \| null` | No | — |
+| `baseline` | `Record<string, string> \| null` | No | — |
+| `citations` | `object \| null` | No | — |
+| `pages` | `string[] \| null` | No | — |
+| `awaiting_research` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="struct full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="citations full type">
+
+```text
+Record<string, {
+  nodes?: string[] | null,
+  files?: string[] | null,
+  sources?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startMonitorRun
+
+`monitors.startMonitorRun`
+
+Start a monitor run without waiting for the next scheduled check. The per-row charge follows the monitor tier, up to 50 credits per xhigh row including Atlas checks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.monitors.startMonitorRun({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| null` | No | Monitor identifier. |
+| `status` | `string \| null` | No | Always `accepted`. If the previous run is still going, no new run starts. |
+
+
+
+---
+
+## updateMonitor
+
+`monitors.updateMonitor`
+
+Updates a monitor. Fields you omit keep their current value. Atlas monitors accept new watched fields and instructions. Other monitor types keep their watched fields fixed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.monitors.updateMonitor({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', frequency: '1w', is_active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `research_plan` | `string \| null` | No | Atlas only: replace watch instructions. The next check establishes a fresh baseline; previous updates stay unchanged. |
+| `fields` | `object \| null` | No | Atlas only: replace typed output fields, or send &#123;&#125; for written updates. The next check establishes a fresh baseline. |
+| `name` | `string \| null` | No | New name. Omit to keep the current one. |
+| `frequency` | `string \| null` | No | New check frequency. Omit to keep the current one. |
+| `tier` | `micro \| low \| medium \| high \| xhigh \| sentinel \| null` | No | New research depth. Omit to keep the current one. |
+| `webhook_url` | `string \| null` | No | New webhook URL. Omit to keep the current one. |
+| `webhook_event_types` | `(monitor.field.changed \| monitor.execution.completed \| monitor.execution.failed \| monitor.run.completed)[] \| null` | No | Replaces the events sent to `webhook_url`. Omit to keep the current ones. |
+| `metadata` | `object \| null` | No | Replaces your metadata while preserving server-managed Atlas configuration. Omit to keep the current value. |
+| `criteria` | `Record<string, string>` | No | Replaces every alert condition. Send `{}` to clear them. Omit to keep the current ones. LinkedIn monitors only. |
+| `is_active` | `boolean \| null` | No | If false, pauses the monitor. If true, resumes it. Omit to leave it unchanged. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| null` | No | Monitor identifier. |
+| `type` | `string \| null` | No | `research` or `linkedin`. |
+| `name` | `string \| null` | No | Name of the monitor. |
+| `status` | `string \| null` | No | `starting` while rows from a file are still being added, `active` when it runs on schedule, `paused` when switched off, `failed` when adding rows failed, `canceled` when canceled. |
+| `subject_type` | `string \| null` | No | What each row is. |
+| `fields` | `object \| null` | No | The watched fields. |
+| `frequency` | `string \| null` | No | How often the monitor checks its rows. |
+| `tier` | `string \| null` | No | Research depth for each check. |
+| `research_plan` | `string \| null \| null` | No | Additional research instructions. Null when none were set. |
+| `is_active` | `boolean \| null` | No | If true, the monitor runs on its schedule. |
+| `disabled_reason` | `string \| null \| null` | No | Why the monitor is not running. Null when it is running. |
+| `webhook_event_types` | `string[] \| null` | No | Events sent to `webhook_url`. |
+| `metadata` | `object \| null` | No | Your own data stored on the monitor. |
+| `row_count` | `number \| null` | No | Number of rows in the monitor. |
+| `active_row_count` | `number \| null` | No | Number of rows that are still checked. |
+| `last_run_at` | `string \| null \| null` | No | Start time of the most recent check in UTC. Null before the first check. |
+| `next_run_times` | `string[] \| null` | No | Up to three upcoming check times in UTC. Empty when not running. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMonitorRow
+
+`monitors.updateMonitorRow`
+
+Switches one row on or off. A row that is off is not checked and not charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.monitors.updateMonitorRow({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', row_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', is_active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `row_id` | `string` | Yes | — |
+| `is_active` | `boolean` | Yes | If false, the row is no longer checked. If true, it is checked again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `row_id` | `string \| null` | No | Row identifier. |
+| `monitor_id` | `string \| null \| null` | No | Monitor the row belongs to. |
+| `name` | `string \| null` | No | Name of the row, made from the monitor name and the row's key values. |
+| `subject` | `object \| null` | No | The row as you sent it. |
+| `values` | `object \| null` | No | Current value of each watched field. |
+| `is_active` | `boolean \| null` | No | If true, the row is checked. |
+| `disabled_reason` | `string \| null \| null` | No | Why the row is not checked. Null when it is. |
+| `last_run_at` | `string \| null \| null` | No | Time of the row's most recent check in UTC. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="values full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

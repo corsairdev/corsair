@@ -1,0 +1,1348 @@
+---
+title: "HighLevel API: Conversations"
+sidebarTitle: "Conversations"
+description: "HighLevel API reference for Conversations: 27 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conversations.create`
+
+Create Conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.create({ locationId: '5DP41231LkQsiKESj6rh', contactId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID as string |
+| `contactId` | `string` | Yes | Contact ID as string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates whether the API request was successful. |
+| `conversation` | `object \| null` | No | Conversation data of the provided conversation ID. |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | null,
+  dateUpdated?: string | null,
+  dateAdded?: string | null,
+  deleted?: boolean | null,
+  contactId?: string | null,
+  locationId?: string | null,
+  lastMessageDate?: string | null,
+  assignedTo?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`conversations.delete`
+
+Delete Conversation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.conversations.delete({ conversationId: 'tDtDnQdgm2LXpyiqYvZ6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | Conversation ID as string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Boolean value as the API response. |
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Get Conversation (GET /conversations/&#123;conversationId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversations.get({ conversationId: 'tDtDnQdgm2LXpyiqYvZ6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | Conversation ID as string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| null` | No | Unique identifier of the contact associated with this conversation |
+| `locationId` | `string \| null` | No | Unique identifier of the business location where this conversation takes place |
+| `deleted` | `boolean \| null` | No | Flag indicating if this conversation has been moved to trash/deleted |
+| `inbox` | `boolean \| null` | No | Flag indicating if this conversation is currently in the main inbox view |
+| `type` | `number \| null` | No | Communication channel type for this conversation: 1 (Phone), 2 (Email), 3 (Facebook Messenger), 4 (Review), 5 (Group SMS), 6 (Internal Chat - coming soon) |
+| `unreadCount` | `number \| null` | No | Number of messages in this conversation that have not been read by the user |
+| `assignedTo` | `string \| null` | No | Unique identifier of the team member currently responsible for handling this conversation |
+| `id` | `string \| null` | No | Unique identifier for this specific conversation thread |
+| `starred` | `boolean \| null` | No | Flag indicating if this conversation has been marked as important/starred by the user |
+
+
+
+---
+
+## locationsMessagesTranscription.get
+
+`conversations.locationsMessagesTranscription.get`
+
+Get transcription by Message ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversations.locationsMessagesTranscription.get({ locationId: '5DP41231LkQsiKESj6rh', messageId: 'messageId123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID as string |
+| `messageId` | `string` | Yes | Message ID as string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaChannel` | `number \| null` | No | Media channel describes the user interaction channel |
+| `sentenceIndex` | `number \| null` | No | Index of the sentence in the transcription |
+| `startTime` | `number \| null` | No | Start time of the sentence in milliseconds |
+| `endTime` | `number \| null` | No | End time of the sentence in milliseconds |
+| `transcript` | `string \| null` | No | Transcript of the sentence |
+| `confidence` | `number \| null` | No | Confidence of the transcription |
+
+
+
+---
+
+## locationsMessagesTranscriptionDownload.get
+
+`conversations.locationsMessagesTranscriptionDownload.get`
+
+Download transcription by Message ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversations.locationsMessagesTranscriptionDownload.get({ locationId: '5DP41231LkQsiKESj6rh', messageId: 'messageId123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID as string |
+| `messageId` | `string` | Yes | Message ID as string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+
+## messages.create
+
+`conversations.messages.create`
+
+Send a new message (POST /conversations/messages).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.conversations.messages.create({ type: 'SMS', contactId: 'ocQHyuzHvysMo5N5VsXc', status: 'delivered' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `SMS \| Email \| WhatsApp \| IG \| FB \| Custom \| Live_Chat \| InternalComment` | Yes | Type of message being sent |
+| `contactId` | `string` | Yes | ID of the contact receiving the message |
+| `appointmentId` | `string` | No | ID of the associated appointment |
+| `attachments` | `string[]` | No | Array of attachment URLs |
+| `emailFrom` | `string` | No | Email address to send from |
+| `emailCc` | `string[]` | No | Array of CC email addresses |
+| `emailBcc` | `string[]` | No | Array of BCC email addresses |
+| `html` | `string` | No | HTML content of the message |
+| `message` | `string` | No | Text content of the message. For InternalComment type, use `@username<userId>actualUserId</userId>` format to mention team members. The mentioned user IDs must also be included in the mentions array. |
+| `subject` | `string` | No | Subject line for email messages |
+| `replyMessageId` | `string` | No | ID of message being replied to |
+| `templateId` | `string` | No | ID of message template |
+| `threadId` | `string` | No | ID of message thread. For email messages, this is the message ID that contains multiple email messages in the thread |
+| `scheduledTimestamp` | `number` | No | UTC Timestamp (in seconds) at which the message should be scheduled |
+| `conversationProviderId` | `string` | No | ID of conversation provider |
+| `emailTo` | `string` | No | Email address to send to, if different from contact's primary email. This should be a valid email address associated with the contact. |
+| `emailReplyMode` | `reply \| reply_all` | No | Mode for email replies |
+| `fromNumber` | `string` | No | Phone number used as the sender number for outbound messages |
+| `toNumber` | `string` | No | Recipient phone number for outbound messages |
+| `status` | `delivered \| failed \| pending \| read` | Yes | Message status |
+| `mentions` | `string[]` | No | Array of user IDs mentioned in the message. Required for InternalComment type. User IDs correspond to team members tagged with `@username<userId>id</userId>` format in the message text. |
+| `userId` | `string` | No | Use this field to specify the user who is making the internal comment when type is 'InternalComment'. If not provided, the comment will be attributed to the system or default user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| null` | No | Conversation ID. |
+| `emailMessageId` | `string \| null` | No | This contains the email message id (only for Email type). Use this ID to send inbound replies to CRM to create a threaded email. |
+| `messageId` | `string \| null` | No | This is the main Message ID |
+| `messageIds` | `string[] \| null` | No | When sending via the GMB channel, we will be returning list of `messageIds` instead of single `messageId`. |
+| `msg` | `string \| null` | No | Additional response message when sending a workflow message |
+
+
+
+---
+
+## messages.getByConversationId
+
+`conversations.messages.getByConversationId`
+
+Get messages by conversation id.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversations.messages.getByConversationId({ conversationId: 'tDtDnQdgm2LXpyiqYvZ6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | Conversation ID as string |
+| `lastMessageId` | `string` | No | Message ID of the last message in the list as a string |
+| `limit` | `number` | No | Number of messages to be fetched from the conversation. Default limit is 20 |
+| `type` | `TYPE_CALL \| TYPE_SMS \| TYPE_EMAIL \| TYPE_FACEBOOK \| TYPE_GMB \| TYPE_INSTAGRAM \| TYPE_WHATSAPP \| TYPE_ACTIVITY_APPOINTMENT \| TYPE_ACTIVITY_CONTACT \| TYPE_ACTIVITY_INVOICE \| TYPE_ACTIVITY_PAYMENT \| TYPE_ACTIVITY_OPPORTUNITY \| TYPE_LIVE_CHAT \| TYPE_INTERNAL_COMMENTS \| TYPE_ACTIVITY_EMPLOYEE_ACTION_LOG` | No | Types of message to fetched separated with comma |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object \| null` | No | One page of messages for the conversation |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  lastMessageId?: string | null,
+  nextPage?: boolean | null,
+  messages?: {
+    id?: string | null,
+    altId?: string | null,
+    type?: number | null,
+    messageType?: string | null,
+    locationId?: string | null,
+    contactId?: string | null,
+    conversationId?: string | null,
+    dateAdded?: string | null,
+    body?: string | null,
+    direction?: string | null,
+    status?: string | null,
+    contentType?: string | null,
+    attachments?: string[] | null,
+    meta?: {
+      callDuration?: string | null,
+      callStatus?: string | null,
+      email?: {
+      } | null,
+      ig?: {
+      } | null,
+      fb?: {
+      } | null
+    } | null,
+    source?: string | null,
+    userId?: string | null,
+    conversationProviderId?: string | null,
+    chatWidgetId?: string | null,
+    from?: string | null,
+    to?: string | null,
+    error?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.getById
+
+`conversations.messages.getById`
+
+Get message by message id.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversations.messages.getById({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `altId` | `string \| null` | No | Alternative identifier for the message |
+| `type` | `number \| null` | No | — |
+| `messageType` | `string \| null` | No | Type of the message as a string |
+| `locationId` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+| `attachments` | `string[] \| null` | No | An array of attachment URLs. Attachments will be empty for Call and Voicemails, type 1 and 10. Please use get call recording API to fetch call recording and voicemails. |
+| `meta` | `object \| null` | No | — |
+| `source` | `string \| null` | No | Message source |
+| `userId` | `string \| null` | No | User Id |
+| `conversationProviderId` | `string \| null` | No | Conversation Provider Id |
+| `chatWidgetId` | `string \| null` | No | Chat Widget Id |
+| `from` | `string \| null` | No | Sender identifier (phone/name). Not returned for email types. |
+| `to` | `string \| null` | No | Recipient identifier (phone/name). Not returned for email types. |
+| `error` | `string \| null` | No | Error message if message delivery failed |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  callDuration?: string | null,
+  callStatus?: string | null,
+  email?: {
+  } | null,
+  ig?: {
+  } | null,
+  fb?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messagesAttachments.update
+
+`conversations.messagesAttachments.update`
+
+Add message attachments.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.messagesAttachments.update({
+	messageId: 'messageId123',
+	attachments: ['Quarterly planning'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | Message Id |
+| `attachments` | `string[]` | Yes | Array of attachment URLs to set on the message (replaces existing). Maximum 5 URLs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates whether the operation was successful. |
+| `messageId` | `string \| null` | No | The ID of the message that was updated. |
+| `attachments` | `string[] \| null` | No | The updated list of attachment URLs on the message. |
+
+
+
+---
+
+## messagesEmail.get
+
+`conversations.messagesEmail.get`
+
+Get email by Id (GET /conversations/messages/email/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversations.messagesEmail.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `altId` | `string \| null` | No | External Id |
+| `threadId` | `string \| null` | No | Message Id or thread Id |
+| `locationId` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+| `attachments` | `string[] \| null` | No | An array of attachment URLs. |
+| `provider` | `string \| null` | No | — |
+| `from` | `string \| null` | No | Name and Email Id of the sender |
+| `to` | `string[] \| null` | No | List of email Ids of the receivers |
+| `cc` | `string[] \| null` | No | List of email Ids of the people in the cc field |
+| `bcc` | `string[] \| null` | No | List of email Ids of the people in the bcc field |
+| `replyToMessageId` | `string \| null` | No | In case of reply, email message Id of the reply to email |
+| `source` | `string \| null` | No | Email source |
+| `conversationProviderId` | `string \| null` | No | Conversation provider ID |
+| `error` | `string \| null` | No | Error message for bounced/failed emails |
+
+
+
+---
+
+## messagesEmailSchedule.delete
+
+`conversations.messagesEmailSchedule.delete`
+
+Cancel a scheduled email message.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.conversations.messagesEmailSchedule.delete({ emailMessageId: 've9EPM428h8vShlRW1KT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailMessageId` | `string` | Yes | Email Message Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP Status code of the request |
+| `message` | `string \| null` | No | Error message of the request |
+
+
+
+---
+
+## messagesExport.get
+
+`conversations.messagesExport.get`
+
+Export messages by location ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversations.messagesExport.get({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID to filter messages by |
+| `channel` | `Call \| SMS \| Email \| WhatsApp \| Instagram \| Facebook` | No | Filter by message channel. Optional - when not provided, all non-email message types will be returned, except activity messages (opportunity updates, appointments, etc.), which are not included in the export. To fetch email messages, you must explicitly set channel=Email. |
+| `limit` | `number` | No | Number of messages to return per page |
+| `cursor` | `string` | No | Cursor for pagination. Pass the nextCursor from previous response to get next page. |
+| `sortBy` | `createdAt \| updatedAt` | No | Field to sort by |
+| `sortOrder` | `asc \| desc` | No | Sort order |
+| `conversationId` | `string` | No | Filter messages by conversation ID |
+| `contactId` | `string` | No | Filter messages by contact ID |
+| `startDate` | `string` | No | Start date to filter messages by |
+| `endDate` | `string` | No | End date to filter messages by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | Array of messages |
+| `nextCursor` | `string \| null` | No | Cursor for fetching next page. Null if no more results. |
+| `total` | `number \| null` | No | Total number of messages matching the query |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  altId?: string | null,
+  type?: number | null,
+  messageType?: string | null,
+  locationId?: string | null,
+  contactId?: string | null,
+  conversationId?: string | null,
+  dateAdded?: string | null,
+  body?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  contentType?: string | null,
+  attachments?: string[] | null,
+  meta?: {
+    callDuration?: string | null,
+    callStatus?: string | null,
+    email?: {
+    } | null,
+    ig?: {
+    } | null,
+    fb?: {
+    } | null
+  } | null,
+  source?: string | null,
+  userId?: string | null,
+  conversationProviderId?: string | null,
+  chatWidgetId?: string | null,
+  from?: string | null,
+  to?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messagesInbound.create
+
+`conversations.messagesInbound.create`
+
+Add an inbound message.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.messagesInbound.create({ type: 'SMS', conversationProviderId: 'cI08i1Bls3iTB9bKgF01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `SMS \| Email \| WhatsApp \| GMB \| IG \| FB \| Custom \| WebChat \| Live_Chat \| Call` | Yes | Message Type |
+| `attachments` | `string[]` | No | Array of attachments |
+| `message` | `string` | No | Message Body |
+| `conversationId` | `string` | No | Conversation Id |
+| `contactId` | `string` | No | Contact Id |
+| `conversationProviderId` | `string` | Yes | Conversation Provider Id |
+| `html` | `string` | No | HTML Body of Email |
+| `subject` | `string` | No | Subject of the Email |
+| `emailFrom` | `string` | No | Email address to send from. This field is associated with the contact record and cannot be dynamically changed. |
+| `emailTo` | `string` | No | Recipient email address. This field is associated with the contact record and cannot be dynamically changed. |
+| `emailCc` | `string[]` | No | List of email address to CC |
+| `emailBcc` | `string[]` | No | List of email address to BCC |
+| `emailMessageId` | `string` | No | Send the email message id for which this email should be threaded. This is for replying to a specific email |
+| `altId` | `string` | No | external mail provider's message id |
+| `direction` | `object` | No | Message direction, if required can be set manually, default is outbound |
+| `date` | `string` | No | Date of the inbound message |
+| `call` | `object` | No | Phone call dialer and receiver information |
+
+<AccordionGroup>
+<Accordion title="direction full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="call full type">
+
+```text
+{
+  to?: string,
+  from?: string,
+  status?: pending | completed | answered | busy | no-answer | failed | canceled | voicemail
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `conversationId` | `string \| null` | No | Conversation ID. |
+| `messageId` | `string \| null` | No | This is the main Message ID |
+| `message` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `emailMessageId` | `string \| null` | No | — |
+
+
+
+---
+
+## messagesLocationsRecording.get
+
+`conversations.messagesLocationsRecording.get`
+
+Get Recording by Message ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversations.messagesLocationsRecording.get({ locationId: '5DP41231LkQsiKESj6rh', messageId: 'messageId123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID as string |
+| `messageId` | `string` | Yes | Message ID as string |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+
+## messagesOutbound.create
+
+`conversations.messagesOutbound.create`
+
+Add an external outbound call.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.messagesOutbound.create({ type: 'Call', conversationProviderId: 'cI08i1Bls3iTB9bKgF01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Call` | Yes | Message Type |
+| `attachments` | `string[]` | No | Array of attachments |
+| `conversationId` | `string` | No | Conversation Id. Provide either conversationId or contactId. |
+| `contactId` | `string` | No | Contact Id. When provided without conversationId, the conversation is resolved or created from this contact. |
+| `conversationProviderId` | `string` | Yes | Conversation Provider Id |
+| `altId` | `string` | No | external mail provider's message id |
+| `date` | `string` | No | Date of the outbound message |
+| `call` | `object` | No | Phone call dialer and receiver information |
+
+<AccordionGroup>
+<Accordion title="call full type">
+
+```text
+{
+  to?: string,
+  from?: string,
+  status?: pending | completed | answered | busy | no-answer | failed | canceled | voicemail
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `conversationId` | `string \| null` | No | Conversation ID. |
+| `messageId` | `string \| null` | No | This is the main Message ID |
+| `message` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `emailMessageId` | `string \| null` | No | — |
+
+
+
+---
+
+## messagesReviewReply.create
+
+`conversations.messagesReviewReply.create`
+
+Send a review reply to Google My Business.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.conversations.messagesReviewReply.create({ conversationId: 'tDtDnQdgm2LXpyiqYvZ6', locationId: '5DP41231LkQsiKESj6rh', message: 'Phone number is no longer available' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | Conversation ID (must have reviewId) |
+| `locationId` | `string` | Yes | Location ID |
+| `message` | `string` | Yes | Review reply message text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| null` | No | Conversation ID. |
+| `emailMessageId` | `string \| null` | No | This contains the email message id (only for Email type). Use this ID to send inbound replies to GHL to create a threaded email. |
+| `messageId` | `string \| null` | No | This is the main Message ID |
+| `messageIds` | `string[] \| null` | No | When sending via the GMB channel, we will be returning list of `messageIds` instead of single `messageId`. |
+| `msg` | `string \| null` | No | Additional response message when sending a workflow message |
+| `forwardData` | `object \| null` | No | Optional metadata for forwarded email |
+| `status` | `string \| null` | No | Message status |
+
+<AccordionGroup>
+<Accordion title="forwardData full type">
+
+```text
+{
+  forwardWholeThread?: boolean | null,
+  messageId?: string | null,
+  emailMessageId?: string | null,
+  sourceContactId?: string | null,
+  sourceConversationId?: string | null,
+  forwardToEmail?: string | null,
+  recipientContactId?: string | null,
+  recipientConversationId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messagesSchedule.delete
+
+`conversations.messagesSchedule.delete`
+
+Cancel a scheduled message.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.conversations.messagesSchedule.delete({ messageId: 'messageId123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | Message Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP Status code of the request |
+| `message` | `string \| null` | No | Error message of the request |
+
+
+
+---
+
+## messagesStatus.update
+
+`conversations.messagesStatus.update`
+
+Update message status.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.messagesStatus.update({ messageId: 'messageId123', status: 'delivered' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | Message Id |
+| `status` | `delivered \| failed \| pending \| read` | Yes | Message status |
+| `error` | `object` | No | Error object from the conversation provider |
+| `emailMessageId` | `string` | No | Email message Id |
+| `recipients` | `string[]` | No | Email delivery status for additional email recipients. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  type: string,
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| null` | No | Conversation ID. |
+| `emailMessageId` | `string \| null` | No | This contains the email message id (only for Email type). Use this ID to send inbound replies to CRM to create a threaded email. |
+| `messageId` | `string \| null` | No | This is the main Message ID |
+| `messageIds` | `string[] \| null` | No | When sending via the GMB channel, we will be returning list of `messageIds` instead of single `messageId`. |
+| `msg` | `string \| null` | No | Additional response message when sending a workflow message |
+
+
+
+---
+
+## messagesUpload.create
+
+`conversations.messagesUpload.create`
+
+Upload file attachments.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.messagesUpload.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	attachmentUrls: ['https://docs.corsair.dev/'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | No | Conversation Id |
+| `contactId` | `string` | No | Contact Id |
+| `workflowId` | `string` | No | Workflow Id |
+| `campaignId` | `string` | No | Campaign Id |
+| `locationId` | `string` | Yes | — |
+| `attachmentUrls` | `string[]` | Yes | — |
+| `isSecureAttachment` | `string` | No | Set to true to upload the file as a secure attachment. Defaults to false. Currently supported for the email channel only; support for the remaining conversation channels is coming. A secure attachment URL is publicly accessible for one hour after upload, after which the file must be fetched with GET /files/d/&#123;slug&#125; using the files.readonly OAuth scope. Considered only until 30 November 2026; from that date every upload is stored as a secure attachment and this field is ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadedFiles` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="uploadedFiles full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messagesUploadComplete.create
+
+`conversations.messagesUploadComplete.create`
+
+Complete file upload.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.messagesUploadComplete.create({
+	uploadId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	filePath: 'location/loc123/conversations/conv456/uuid.mp4',
+	locationId: '5DP41231LkQsiKESj6rh',
+	conversationId: 'tDtDnQdgm2LXpyiqYvZ6',
+	filename: 'video.mp4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadId` | `string` | Yes | Upload ID from request response |
+| `filePath` | `string` | Yes | File path from request response |
+| `locationId` | `string` | Yes | Location ID |
+| `conversationId` | `string` | Yes | Conversation ID |
+| `filename` | `string` | Yes | Original filename (for response mapping) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadedFiles` | `object \| null` | No | Map of filename to public URL |
+| `metadata` | `object \| null` | No | File metadata |
+
+<AccordionGroup>
+<Accordion title="uploadedFiles full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messagesUploadInitiate.create
+
+`conversations.messagesUploadInitiate.create`
+
+Initiate file upload to GCS.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.messagesUploadInitiate.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	conversationId: 'tDtDnQdgm2LXpyiqYvZ6',
+	filename: 'video.mp4',
+	contentType: 'text/plain',
+	channel: 'FACEBOOK',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID |
+| `conversationId` | `string` | Yes | Conversation ID |
+| `filename` | `string` | Yes | Original filename with extension |
+| `contentType` | `string` | Yes | MIME type of the file |
+| `fileSize` | `number` | No | File size in bytes (optional, for pre-validation) |
+| `channel` | `string` | Yes | Channel type for size limits (WHATSAPP for 100MB limit, others for 5MB) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadUrl` | `string \| null` | No | Signed URL for direct upload to GCS. Use PUT request with file content. |
+| `uploadId` | `string \| null` | No | Unique upload ID for tracking and completing the upload |
+| `filePath` | `string \| null` | No | File path in GCS bucket (needed for confirmation endpoint) |
+| `expiresAt` | `number \| null` | No | URL expiration timestamp (Unix milliseconds) |
+| `maxFileSize` | `number \| null` | No | Maximum allowed file size in bytes |
+
+
+
+---
+
+## preferencesCustomSubtypes.create
+
+`conversations.preferencesCustomSubtypes.create`
+
+Create Custom Subtype.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.preferencesCustomSubtypes.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	name: 'Quarterly planning',
+	channel: 'email',
+	language: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `name` | `string` | Yes | Name of the custom subtype (max 100 characters) |
+| `description` | `string` | No | Description of the custom subtype (max 100 characters) |
+| `channel` | `email \| sms` | Yes | Communication channel |
+| `language` | `string` | Yes | Language code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+
+## preferencesCustomSubtypes.update
+
+`conversations.preferencesCustomSubtypes.update`
+
+Update Custom Subtype.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.preferencesCustomSubtypes.update({ id: 'doc_8f2k1x9q', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Custom Subtype Id |
+| `locationId` | `string` | Yes | Location Id |
+| `name` | `string` | No | Name of the custom subtype (max 100 characters) |
+| `description` | `string` | No | Description of the custom subtype (max 100 characters) |
+| `archived` | `boolean` | No | Whether the custom subtype is archived |
+| `resubscription_legal_form_id` | `string` | No | Resubscription legal form ID (optional when archiving) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+
+## preferencesUnsubscriptionsUserChange.create
+
+`conversations.preferencesUnsubscriptionsUserChange.create`
+
+User Subscription Change.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.preferencesUnsubscriptionsUserChange.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	contactId: 'ocQHyuzHvysMo5N5VsXc',
+	email: 'ada@northwind.test',
+	subscription_action: { type: 'default', subtype_status: 'subscribed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `contactId` | `string` | Yes | Contact Id |
+| `email` | `string` | Yes | Email address |
+| `subscription_action` | `object` | Yes | Subscription action details |
+| `legal_reason` | `string` | No | Legal reason for the change (required only for resubscribe and resub_all actions) |
+| `legal_description` | `string` | No | Legal description/details |
+
+<AccordionGroup>
+<Accordion title="subscription_action full type">
+
+```text
+{
+  type: default | custom | resub_all,
+  subtype_name?: One on One,
+  subtype_id?: string,
+  subtype_status: subscribed | unsubscribed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+
+## providersLiveChatTyping.create
+
+`conversations.providersLiveChatTyping.create`
+
+Agent/Ai-Bot is typing a message indicator for live chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.conversations.providersLiveChatTyping.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	isTyping: 'Quarterly planning',
+	visitorId: 've9EPM428h8vShlRW1KT',
+	conversationId: 'tDtDnQdgm2LXpyiqYvZ6',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `isTyping` | `string` | Yes | Typing status |
+| `visitorId` | `string` | Yes | visitorId is the Unique ID assigned to each Live chat visitor. visitorId will be added soon in &lt;a href="../contacts/get-contact" target="_blank"&gt;GET Contact API&lt;/a&gt; |
+| `conversationId` | `string` | Yes | Conversation Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## search
+
+`conversations.search`
+
+Search Conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.conversations.search({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `contactId` | `string` | No | Contact Id |
+| `assignedTo` | `string` | No | User IDs that conversations are assigned to. Multiple IDs can be provided as comma-separated values. Use "unassigned" to fetch conversations not assigned to any user. |
+| `followers` | `string` | No | User IDs of followers to filter conversations by. Multiple IDs can be provided as comma-separated values. |
+| `mentions` | `string` | No | User Id of the mention. Multiple values are comma separated. |
+| `query` | `string` | No | Search paramater as a string |
+| `sort` | `asc \| desc` | No | Sort paramater - asc or desc |
+| `startAfterDate` | `any` | No | Search to begin after the specified date - should contain the sort value of the last document |
+| `id` | `string` | No | Id of the conversation |
+| `limit` | `number` | No | Limit of conversations - Default is 20 |
+| `lastMessageType` | `TYPE_CALL \| TYPE_SMS \| TYPE_EMAIL \| TYPE_SMS_REVIEW_REQUEST \| TYPE_WEBCHAT \| TYPE_SMS_NO_SHOW_REQUEST \| TYPE_CAMPAIGN_SMS \| TYPE_CAMPAIGN_CALL \| TYPE_CAMPAIGN_EMAIL \| TYPE_CAMPAIGN_VOICEMAIL \| TYPE_FACEBOOK \| TYPE_CAMPAIGN_FACEBOOK \| TYPE_CAMPAIGN_MANUAL_CALL \| TYPE_CAMPAIGN_MANUAL_SMS \| TYPE_GMB \| TYPE_CAMPAIGN_GMB \| TYPE_REVIEW \| TYPE_INSTAGRAM \| TYPE_WHATSAPP \| TYPE_CUSTOM_SMS \| TYPE_CUSTOM_EMAIL \| TYPE_CUSTOM_PROVIDER_SMS \| TYPE_CUSTOM_PROVIDER_EMAIL \| TYPE_IVR_CALL \| TYPE_ACTIVITY_CONTACT \| TYPE_ACTIVITY_INVOICE \| TYPE_ACTIVITY_PAYMENT \| TYPE_ACTIVITY_OPPORTUNITY \| TYPE_LIVE_CHAT \| TYPE_LIVE_CHAT_INFO_MESSAGE \| TYPE_ACTIVITY_APPOINTMENT \| TYPE_FACEBOOK_COMMENT \| TYPE_INSTAGRAM_COMMENT \| TYPE_CUSTOM_CALL \| TYPE_INTERNAL_COMMENT \| TYPE_ACTIVITY_EMPLOYEE_ACTION_LOG` | No | Type of the last message in the conversation as a string |
+| `lastMessageAction` | `automated \| manual` | No | Action of the last outbound message in the conversation as string. |
+| `lastMessageDirection` | `inbound \| outbound` | No | Direction of the last message in the conversation as string. |
+| `status` | `all \| read \| unread \| starred \| recents` | No | The status of the conversation to be filtered - all, read, unread, starred |
+| `sortBy` | `last_manual_message_date \| last_message_date \| score_profile` | No | The sorting of the conversation to be filtered as - manual messages or all messages |
+| `sortScoreProfile` | `string` | No | Id of score profile on which sortBy.ScoreProfile should sort on |
+| `scoreProfile` | `string` | No | Id of score profile on which conversations should get filtered out, works with scoreProfileMin & scoreProfileMax |
+| `scoreProfileMin` | `number` | No | Minimum value for score |
+| `scoreProfileMax` | `number` | No | Maximum value for score |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations` | `object[] \| null` | No | The list of all conversations found for the given query |
+| `total` | `number \| null` | No | Total Number of results found for the given query |
+
+<AccordionGroup>
+<Accordion title="conversations full type">
+
+```text
+{
+  id?: string | null,
+  contactId?: string | null,
+  locationId?: string | null,
+  lastMessageBody?: string | null,
+  lastMessageType?: string | null,
+  type?: string | null,
+  unreadCount?: number | null,
+  fullName?: string | null,
+  contactName?: string | null,
+  email?: string | null,
+  phone?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conversations.update`
+
+Update Conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.conversations.update({ conversationId: 'tDtDnQdgm2LXpyiqYvZ6', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | Conversation ID as string |
+| `locationId` | `string` | Yes | Location ID as string |
+| `unreadCount` | `number` | No | Count of unread messages in the conversation |
+| `starred` | `boolean` | No | Starred status of the conversation. |
+| `feedback` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="feedback full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Boolean value as the API response. |
+| `conversation` | `object \| null` | No | Conversation data of the provided conversation ID. |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | null,
+  locationId?: string | null,
+  contactId?: string | null,
+  assignedTo?: string | null,
+  userId?: string | null,
+  lastMessageBody?: string | null,
+  lastMessageDate?: string | null,
+  lastMessageType?: string | null,
+  unreadCount?: number | null,
+  inbox?: boolean | null,
+  starred?: boolean | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,254 @@
+---
+title: "Holded API: Shifts"
+sidebarTitle: "Shifts"
+description: "Holded API reference for Shifts: 5 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shifts.create`
+
+Required permission: `team:shifts.write` Creates a shift (work schedule template) in the account catalog. The shift can then be assigned to employees via a shift calendar. A shift is either fixed (has start_time and end_time — end_time earlier than start_time is a valid overnight shift) or flexible (flexible_schedule=true, no fixed times, duration_minutes required instead). Breaks are only allowed on fixed shifts and must fit within the shift's duration.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.shifts.create({ name: 'example', color: '#336699' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Shift name. |
+| `color` | `string` | Yes | Hex color code used to display the shift. |
+| `flexible_schedule` | `boolean` | No | Whether the shift has a flexible schedule (no fixed start/end times). When true, start_time/end_time must be omitted and duration_minutes is required instead; breaks are not allowed. |
+| `start_time` | `string \| null` | No | Shift start time (HH:MM). Required unless flexible_schedule is true. |
+| `end_time` | `string \| null` | No | Shift end time (HH:MM). Required unless flexible_schedule is true. A value earlier than start_time is a valid overnight shift. |
+| `duration_minutes` | `number \| null` | No | Total shift duration in minutes. Required for flexible shifts; ignored for fixed shifts, whose duration is computed from start_time/end_time. |
+| `breaks` | `object[] \| null` | No | Breaks of a fixed shift. Each break must define either "duration_minutes" or a "start_time"/"end_time" range, and the total must fit within the shift duration. Must be empty for flexible shifts. |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  duration_minutes?: number | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`shifts.delete`
+
+Required permission: `team:shifts.write` Deletes a shift from the account catalog. Assignments already using it are left untouched.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.shifts.delete({ shiftId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string` | Yes | Shift ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`shifts.get`
+
+Required permission: `team:shifts.read` Returns the full detail of a shift, including its breaks.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.shifts.get({ shiftId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string` | Yes | Shift ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  flexible_schedule?: boolean | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  duration_minutes?: number | null | null,
+  breaks?: {
+    duration_minutes?: number | null | null,
+    start_time?: string | null | null,
+    end_time?: string | null | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`shifts.list`
+
+Required permission: `team:shifts.read` Returns a paginated list of shifts (work schedule templates) in the account catalog, in their summary form. Use GET /api/v2/shifts/&#123;shiftId&#125; for the full detail of a single shift, including its breaks. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.shifts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Opaque cursor for pagination. Pass the value returned in the previous response to fetch the next page. |
+| `limit` | `number` | No | Maximum number of shifts to return per page. Defaults to 50, maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null,
+    flexible_schedule?: boolean | null,
+    start_time?: string | null | null,
+    end_time?: string | null | null,
+    duration_minutes?: number | null | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`shifts.update`
+
+Required permission: `team:shifts.write` Updates a shift (work schedule template) in the account catalog. Assignments already using this shift are affected: those in NORMAL status (past and future) are automatically recalculated with the new values; MODIFIED or ARCHIVED assignments are left untouched.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.shifts.update({ shiftId: '507f1f77bcf86cd799439011', name: 'example', color: '#336699' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string` | Yes | Shift ID (24-character hexadecimal ObjectId) |
+| `name` | `string` | Yes | Shift name. |
+| `color` | `string` | Yes | Hex color code used to display the shift. |
+| `flexible_schedule` | `boolean` | No | Whether the shift has a flexible schedule (no fixed start/end times). When true, start_time/end_time must be omitted and duration_minutes is required instead; breaks are not allowed. |
+| `start_time` | `string \| null` | No | Shift start time (HH:MM). Required unless flexible_schedule is true. |
+| `end_time` | `string \| null` | No | Shift end time (HH:MM). Required unless flexible_schedule is true. A value earlier than start_time is a valid overnight shift. |
+| `duration_minutes` | `number \| null` | No | Total shift duration in minutes. Required for flexible shifts; ignored for fixed shifts, whose duration is computed from start_time/end_time. |
+| `breaks` | `object[] \| null` | No | Breaks of a fixed shift. Each break must define either "duration_minutes" or a "start_time"/"end_time" range, and the total must fit within the shift duration. Must be empty for flexible shifts. |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  duration_minutes?: number | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

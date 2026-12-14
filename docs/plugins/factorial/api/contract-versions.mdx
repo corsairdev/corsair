@@ -1,0 +1,696 @@
+---
+title: "Factorial API: Contract Versions"
+sidebarTitle: "Contract Versions"
+description: "Factorial API reference for Contract Versions: 5 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contractVersions.create`
+
+Creates a Contract version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.contractVersions.create({
+	employee_id: '1',
+	effective_on: '2024-10-06',
+	starts_on: '2024-10-06',
+	ends_on: '2024-10-06',
+	working_hours_frequency: 'week',
+	working_week_days: 'monday,tuesday,wednesday,thursday,friday',
+	working_hours: 40,
+	max_legal_yearly_hours: 2000,
+	maximum_weekly_hours: 40,
+	min_rest_minutes_between_days: 2880,
+	max_work_minutes_per_day: 480,
+	max_work_days_in_row: 6,
+	min_rest_hours_in_row: 36,
+	salary_frequency: 'yearly',
+	salary_amount: 1000,
+	job_title: 'Designer',
+	has_trial_period: false,
+	trial_period_ends_on: '2024-10-06',
+	working_time_percentage_in_cents: 8000,
+	annual_working_time_distribution: 'limit_workdays',
+	copy_current_contract_version: true,
+	bank_holiday_treatment: 'workable',
+	job_catalog_tree_node_uuid: 'jobcatalog_treelevel-14',
+	de_base_salary_type_id: '1',
+	country_data_inputs: [{ field_name: 'REG', value_id: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | employee identifier, refers to /employees/employees endpoint. |
+| `effective_on` | `string` | Yes | the day the specific contract starts, in case of hiring the same than starts_on. |
+| `starts_on` | `string` | Yes | the day the employee is hired. |
+| `ends_on` | `string` | No | the day the employee is terminated. |
+| `working_hours_frequency` | `string` | No | the frequency of the working hours. |
+| `working_week_days` | `string` | No | the days of the week the employee works. |
+| `working_hours` | `number` | No | the amount of hours the employee works. |
+| `max_legal_yearly_hours` | `number` | No | the maximum amount of hours the employee can work in a year. |
+| `maximum_weekly_hours` | `number` | No | the maximum amount of hours the employee can work in a week. |
+| `min_rest_minutes_between_days` | `number` | No | the minimum amount of minutes the employee must rest between working periods. |
+| `max_work_minutes_per_day` | `number` | No | the maximum amount of minutes the employee can work in a day. |
+| `max_work_days_in_row` | `number` | No | the maximum amount of days the employee can work in a row. |
+| `min_rest_hours_in_row` | `number` | No | the minimum amount of hours the employee must rest in a row. |
+| `salary_frequency` | `string` | No | the frequency of the salary payment. When adding a salary to a contract that previously had none, both salary_amount and salary_frequency must be provided together. |
+| `salary_amount` | `number` | No | the amount of money the employee earns in cents. |
+| `job_title` | `string` | No | job title of the employee. |
+| `has_trial_period` | `boolean` | No | a flag that indicates if the employee has a trial period. |
+| `trial_period_ends_on` | `string` | No | when the trial period ends. |
+| `working_time_percentage_in_cents` | `number` | No | Working time percentage in cents (e.g., when an employee is working part-time, the percentage of full-time hours they are working). |
+| `annual_working_time_distribution` | `limit_workdays \| limit_daily_hours` | No | Allows companies to define how annual working hours are spread across the year to ensure compliance with legal limits. |
+| `copy_current_contract_version` | `boolean` | No | wether to copy the current contract version. |
+| `bank_holiday_treatment` | `workable \| non_workable` | No | Defines whether a bank holiday should be considered as a workable or non-workable day. |
+| `job_catalog_tree_node_uuid` | `string` | No | the uuid node in the job catalog tree. For now it only supports level nodes. From this point in the job catalog tree you can get the full ancestor path to the root node including the role. Refer to job_catalog/tree_nodes endpoint. |
+| `de_base_salary_type_id` | `string` | No | Identifier for the German base salary type. References a payroll concept available via the /payroll/concepts endpoint. |
+| `country_data_inputs` | `object[]` | No | List of country-specific field inputs (e.g. contract_type). Each entry sets one templated field. Discover valid field_name/value_id combinations per country and legal entity via GET /resources/contracts/materialized_templates. |
+
+<AccordionGroup>
+<Accordion title="country_data_inputs full type">
+
+```text
+{
+  field_name: string,
+  value_id: string,
+  integration_source?: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  effective_on?: string | null,
+  country?: string | null,
+  contracts_contract_id?: string | null,
+  job_title?: string | null,
+  job_catalog_level_id?: string | null,
+  job_catalog_tree_node_uuid?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null,
+  has_payroll?: boolean | null,
+  has_trial_period?: boolean | null,
+  trial_period_ends_on?: string | null,
+  salary_amount?: number | null,
+  salary_currency?: string | null,
+  salary_frequency?: string | null,
+  working_week_days?: string | null,
+  working_hours?: number | null,
+  working_hours_frequency?: string | null,
+  max_legal_yearly_hours?: number | null,
+  maximum_weekly_hours?: number | null,
+  bank_holiday_treatment?: string | null,
+  working_time_percentage_in_cents?: number | null,
+  annual_working_time_distribution?: string | null,
+  version_data?: {
+    country_data?: {
+      country?: string | null,
+      fields?: {
+        name?: string | null,
+        field_name?: string | null,
+        value_label?: string | null,
+        value_id?: string | null
+      }[] | null,
+      template_fragments?: {
+        company_fragment_id?: string | null,
+        country_fragment_id?: string | null,
+        legal_entity_fragment_id?: string | null
+      } | null
+    } | null
+  } | null,
+  min_rest_minutes_between_days?: number | null,
+  max_work_minutes_per_day?: number | null,
+  max_work_days_in_row?: number | null,
+  min_rest_hours_in_row?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  es_has_teleworking_contract?: boolean | null,
+  es_cotization_group?: number | null,
+  contracts_es_tariff_group_id?: string | null,
+  es_contract_observations?: string | null,
+  es_job_description?: string | null,
+  es_contract_type_id?: string | null,
+  es_working_day_type_id?: string | null,
+  es_education_level_id?: string | null,
+  es_professional_category_id?: string | null,
+  fr_employee_type?: string | null,
+  fr_forfait_jours?: boolean | null,
+  fr_jours_par_an?: number | null,
+  fr_coefficient?: string | null,
+  fr_contract_type_id?: string | null,
+  fr_level_id?: string | null,
+  fr_step_id?: string | null,
+  fr_mutual_id?: string | null,
+  fr_professional_category_id?: string | null,
+  fr_work_type_id?: string | null,
+  de_contract_type_id?: string | null,
+  de_base_salary_type_id?: string | null,
+  pt_contract_type_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contractVersions.delete`
+
+Deletes a Contract version.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.contractVersions.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | contract version identifier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  effective_on?: string | null,
+  country?: string | null,
+  contracts_contract_id?: string | null,
+  job_title?: string | null,
+  job_catalog_level_id?: string | null,
+  job_catalog_tree_node_uuid?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null,
+  has_payroll?: boolean | null,
+  has_trial_period?: boolean | null,
+  trial_period_ends_on?: string | null,
+  salary_amount?: number | null,
+  salary_currency?: string | null,
+  salary_frequency?: string | null,
+  working_week_days?: string | null,
+  working_hours?: number | null,
+  working_hours_frequency?: string | null,
+  max_legal_yearly_hours?: number | null,
+  maximum_weekly_hours?: number | null,
+  bank_holiday_treatment?: string | null,
+  working_time_percentage_in_cents?: number | null,
+  annual_working_time_distribution?: string | null,
+  version_data?: {
+    country_data?: {
+      country?: string | null,
+      fields?: {
+        name?: string | null,
+        field_name?: string | null,
+        value_label?: string | null,
+        value_id?: string | null
+      }[] | null,
+      template_fragments?: {
+        company_fragment_id?: string | null,
+        country_fragment_id?: string | null,
+        legal_entity_fragment_id?: string | null
+      } | null
+    } | null
+  } | null,
+  min_rest_minutes_between_days?: number | null,
+  max_work_minutes_per_day?: number | null,
+  max_work_days_in_row?: number | null,
+  min_rest_hours_in_row?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  es_has_teleworking_contract?: boolean | null,
+  es_cotization_group?: number | null,
+  contracts_es_tariff_group_id?: string | null,
+  es_contract_observations?: string | null,
+  es_job_description?: string | null,
+  es_contract_type_id?: string | null,
+  es_working_day_type_id?: string | null,
+  es_education_level_id?: string | null,
+  es_professional_category_id?: string | null,
+  fr_employee_type?: string | null,
+  fr_forfait_jours?: boolean | null,
+  fr_jours_par_an?: number | null,
+  fr_coefficient?: string | null,
+  fr_contract_type_id?: string | null,
+  fr_level_id?: string | null,
+  fr_step_id?: string | null,
+  fr_mutual_id?: string | null,
+  fr_professional_category_id?: string | null,
+  fr_work_type_id?: string | null,
+  de_contract_type_id?: string | null,
+  de_base_salary_type_id?: string | null,
+  pt_contract_type_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contractVersions.get`
+
+Reads a single Contract version.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.contractVersions.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Return only the contract versions with these ids. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  effective_on?: string | null,
+  country?: string | null,
+  contracts_contract_id?: string | null,
+  job_title?: string | null,
+  job_catalog_level_id?: string | null,
+  job_catalog_tree_node_uuid?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null,
+  has_payroll?: boolean | null,
+  has_trial_period?: boolean | null,
+  trial_period_ends_on?: string | null,
+  salary_amount?: number | null,
+  salary_currency?: string | null,
+  salary_frequency?: string | null,
+  working_week_days?: string | null,
+  working_hours?: number | null,
+  working_hours_frequency?: string | null,
+  max_legal_yearly_hours?: number | null,
+  maximum_weekly_hours?: number | null,
+  bank_holiday_treatment?: string | null,
+  working_time_percentage_in_cents?: number | null,
+  annual_working_time_distribution?: string | null,
+  version_data?: {
+    country_data?: {
+      country?: string | null,
+      fields?: {
+        name?: string | null,
+        field_name?: string | null,
+        value_label?: string | null,
+        value_id?: string | null
+      }[] | null,
+      template_fragments?: {
+        company_fragment_id?: string | null,
+        country_fragment_id?: string | null,
+        legal_entity_fragment_id?: string | null
+      } | null
+    } | null
+  } | null,
+  min_rest_minutes_between_days?: number | null,
+  max_work_minutes_per_day?: number | null,
+  max_work_days_in_row?: number | null,
+  min_rest_hours_in_row?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  es_has_teleworking_contract?: boolean | null,
+  es_cotization_group?: number | null,
+  contracts_es_tariff_group_id?: string | null,
+  es_contract_observations?: string | null,
+  es_job_description?: string | null,
+  es_contract_type_id?: string | null,
+  es_working_day_type_id?: string | null,
+  es_education_level_id?: string | null,
+  es_professional_category_id?: string | null,
+  fr_employee_type?: string | null,
+  fr_forfait_jours?: boolean | null,
+  fr_jours_par_an?: number | null,
+  fr_coefficient?: string | null,
+  fr_contract_type_id?: string | null,
+  fr_level_id?: string | null,
+  fr_step_id?: string | null,
+  fr_mutual_id?: string | null,
+  fr_professional_category_id?: string | null,
+  fr_work_type_id?: string | null,
+  de_contract_type_id?: string | null,
+  de_base_salary_type_id?: string | null,
+  pt_contract_type_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contractVersions.list`
+
+Reads all Contract versions. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.contractVersions.list({
+	job_catalog_tree_node_uuids: ['jobcatalog_treelevel-14', 'jobcatalog_treelevel-15'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Return only the contract versions with these ids. |
+| `employee_ids` | `string[]` | No | Return only the contract versions of these employees. |
+| `date` | `string` | No | filters contracts of employees with effective_on date less or equal than the given date. |
+| `job_catalog_tree_node_uuids` | `string[]` | Yes | the uuid of nodes in the job catalog tree. As only level nodes are accepted and persisted, so filtering with other node types will return no results. Refer to job_catalog/tree_nodes endpoint. |
+| `updated_at_gteq` | `string` | No | Filter contract versions updated on or after this timestamp (ISO 8601). |
+| `updated_at_lteq` | `string` | No | Filter contract versions updated on or before this timestamp (ISO 8601). |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    employee_id?: string | null,
+    effective_on?: string | null,
+    country?: string | null,
+    contracts_contract_id?: string | null,
+    job_title?: string | null,
+    job_catalog_level_id?: string | null,
+    job_catalog_tree_node_uuid?: string | null,
+    starts_on?: string | null,
+    ends_on?: string | null,
+    has_payroll?: boolean | null,
+    has_trial_period?: boolean | null,
+    trial_period_ends_on?: string | null,
+    salary_amount?: number | null,
+    salary_currency?: string | null,
+    salary_frequency?: string | null,
+    working_week_days?: string | null,
+    working_hours?: number | null,
+    working_hours_frequency?: string | null,
+    max_legal_yearly_hours?: number | null,
+    maximum_weekly_hours?: number | null,
+    bank_holiday_treatment?: string | null,
+    working_time_percentage_in_cents?: number | null,
+    annual_working_time_distribution?: string | null,
+    version_data?: {
+      country_data?: {
+        country?: string | null,
+        fields?: {
+          name?: string | null,
+          field_name?: string | null,
+          value_label?: string | null,
+          value_id?: string | null
+        }[] | null,
+        template_fragments?: {
+          company_fragment_id?: string | null,
+          country_fragment_id?: string | null,
+          legal_entity_fragment_id?: string | null
+        } | null
+      } | null
+    } | null,
+    min_rest_minutes_between_days?: number | null,
+    max_work_minutes_per_day?: number | null,
+    max_work_days_in_row?: number | null,
+    min_rest_hours_in_row?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    es_has_teleworking_contract?: boolean | null,
+    es_cotization_group?: number | null,
+    contracts_es_tariff_group_id?: string | null,
+    es_contract_observations?: string | null,
+    es_job_description?: string | null,
+    es_contract_type_id?: string | null,
+    es_working_day_type_id?: string | null,
+    es_education_level_id?: string | null,
+    es_professional_category_id?: string | null,
+    fr_employee_type?: string | null,
+    fr_forfait_jours?: boolean | null,
+    fr_jours_par_an?: number | null,
+    fr_coefficient?: string | null,
+    fr_contract_type_id?: string | null,
+    fr_level_id?: string | null,
+    fr_step_id?: string | null,
+    fr_mutual_id?: string | null,
+    fr_professional_category_id?: string | null,
+    fr_work_type_id?: string | null,
+    de_contract_type_id?: string | null,
+    de_base_salary_type_id?: string | null,
+    pt_contract_type_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contractVersions.update`
+
+Updates a Contract version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.contractVersions.update({
+	id: '1',
+	employee_id: '1',
+	effective_on: '2024-10-06',
+	starts_on: '2024-10-06',
+	ends_on: '2024-10-06',
+	working_hours_frequency: 'week',
+	working_week_days: 'monday,tuesday,wednesday,thursday,friday',
+	working_hours: 40,
+	salary_frequency: 'yearly',
+	salary_amount: 1000,
+	job_title: 'Designer',
+	job_catalog_tree_node_uuid: 'jobcatalog_treelevel-14',
+	es_cotization_group: 1,
+	es_professional_category_id: '1',
+	es_education_level_id: '1',
+	es_contract_type_id: '1',
+	es_working_day_type_id: '1',
+	has_trial_period: false,
+	trial_period_ends_on: '2024-10-06',
+	bank_holiday_treatment: 'workable',
+	working_time_percentage_in_cents: 8000,
+	annual_working_time_distribution: 'limit_workdays',
+	de_base_salary_type_id: '1',
+	country_data_inputs: [{ field_name: 'REG', value_id: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | contract version identifier. |
+| `employee_id` | `string` | No | employee identifier, refers to /employees/employees endpoint. |
+| `effective_on` | `string` | No | the day the specific contract starts, in case of hiring the same than starts_on. |
+| `starts_on` | `string` | No | the day the employee is hired. |
+| `ends_on` | `string` | No | the day the employee is terminated. |
+| `working_hours_frequency` | `string` | No | the frequency of the working hours. |
+| `working_week_days` | `string` | No | the days of the week the employee works. |
+| `working_hours` | `number` | No | the amount of hours the employee works. |
+| `salary_frequency` | `string` | No | the frequency of the salary payment. When adding a salary to a contract that previously had none, both salary_amount and salary_frequency must be provided together. |
+| `salary_amount` | `number` | No | the amount of money the employee earns. When adding a salary to a contract that previously had none, both salary_amount and salary_frequency must be provided together. |
+| `job_title` | `string` | No | job title of the employee. |
+| `job_catalog_tree_node_uuid` | `string` | No | the uuid node in the job catalog tree. For now it only supports level nodes. From this point in the job catalog tree you can get the full ancestor path to the root node including the role. Refer to job_catalog/tree_nodes endpoint. |
+| `es_cotization_group` | `number` | No | cotization group identifier. |
+| `es_professional_category_id` | `string` | No | professional category identifier. |
+| `es_education_level_id` | `string` | No | education level identifier. |
+| `es_contract_type_id` | `string` | No | contract type identifier. |
+| `es_working_day_type_id` | `string` | No | working day type identifier. |
+| `has_trial_period` | `boolean` | No | a flag that indicates if the employee has a trial period. |
+| `trial_period_ends_on` | `string` | No | when the trial period ends. |
+| `bank_holiday_treatment` | `workable \| non_workable` | No | Defines whether a bank holiday should be considered as a workable or non-workable day. |
+| `working_time_percentage_in_cents` | `number` | No | Working time percentage in cents (e.g., when an employee is working part-time, the percentage of full-time hours they are working). |
+| `annual_working_time_distribution` | `limit_workdays \| limit_daily_hours` | No | Allows companies to define how annual working hours are spread across the year to ensure compliance with legal limits. |
+| `de_base_salary_type_id` | `string` | No | Identifier for the German base salary type. References a payroll concept available via the /payroll/concepts endpoint. |
+| `country_data_inputs` | `object[]` | No | List of country-specific field inputs (e.g. contract_type). Each entry sets one templated field. Discover valid field_name/value_id combinations per country and legal entity via GET /resources/contracts/materialized_templates. |
+
+<AccordionGroup>
+<Accordion title="country_data_inputs full type">
+
+```text
+{
+  field_name: string,
+  value_id: string,
+  integration_source?: string,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  employee_id?: string | null,
+  effective_on?: string | null,
+  country?: string | null,
+  contracts_contract_id?: string | null,
+  job_title?: string | null,
+  job_catalog_level_id?: string | null,
+  job_catalog_tree_node_uuid?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null,
+  has_payroll?: boolean | null,
+  has_trial_period?: boolean | null,
+  trial_period_ends_on?: string | null,
+  salary_amount?: number | null,
+  salary_currency?: string | null,
+  salary_frequency?: string | null,
+  working_week_days?: string | null,
+  working_hours?: number | null,
+  working_hours_frequency?: string | null,
+  max_legal_yearly_hours?: number | null,
+  maximum_weekly_hours?: number | null,
+  bank_holiday_treatment?: string | null,
+  working_time_percentage_in_cents?: number | null,
+  annual_working_time_distribution?: string | null,
+  version_data?: {
+    country_data?: {
+      country?: string | null,
+      fields?: {
+        name?: string | null,
+        field_name?: string | null,
+        value_label?: string | null,
+        value_id?: string | null
+      }[] | null,
+      template_fragments?: {
+        company_fragment_id?: string | null,
+        country_fragment_id?: string | null,
+        legal_entity_fragment_id?: string | null
+      } | null
+    } | null
+  } | null,
+  min_rest_minutes_between_days?: number | null,
+  max_work_minutes_per_day?: number | null,
+  max_work_days_in_row?: number | null,
+  min_rest_hours_in_row?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  es_has_teleworking_contract?: boolean | null,
+  es_cotization_group?: number | null,
+  contracts_es_tariff_group_id?: string | null,
+  es_contract_observations?: string | null,
+  es_job_description?: string | null,
+  es_contract_type_id?: string | null,
+  es_working_day_type_id?: string | null,
+  es_education_level_id?: string | null,
+  es_professional_category_id?: string | null,
+  fr_employee_type?: string | null,
+  fr_forfait_jours?: boolean | null,
+  fr_jours_par_an?: number | null,
+  fr_coefficient?: string | null,
+  fr_contract_type_id?: string | null,
+  fr_level_id?: string | null,
+  fr_step_id?: string | null,
+  fr_mutual_id?: string | null,
+  fr_professional_category_id?: string | null,
+  fr_work_type_id?: string | null,
+  de_contract_type_id?: string | null,
+  de_base_salary_type_id?: string | null,
+  pt_contract_type_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

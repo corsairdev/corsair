@@ -1,0 +1,152 @@
+---
+title: "Looker API: Self Service Models"
+sidebarTitle: "Self Service Models"
+description: "Looker API reference for Self Service Models: 4 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## allowedConnections.list
+
+`selfServiceModels.allowedConnections.list`
+
+Get self service allowed connections.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.selfServiceModels.allowedConnections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `google_sheets` | `boolean` | No | Include connections allowed for Google Sheets. |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## certification.update
+
+`selfServiceModels.certification.update`
+
+Update certification for a Self Service Explore.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.selfServiceModels.certification.update({ model_name: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string` | Yes | Name of self service model. |
+| `certification_status` | `certified \| revoked \| null` | No | Certification status: "certified" or "revoked" Valid values are: "certified", "revoked". |
+| `notes` | `string \| null` | No | Certification notes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certification_status` | `string \| null \| null` | No | Certification status: "certified" or "revoked" Valid values are: "certified", "revoked". |
+| `ui_status` | `string \| null \| null` | No | Indicates whether the underlying model is ungoverned |
+| `user_name` | `string \| null \| null` | No | Display name of user who certified the content, derived from user_id |
+| `notes` | `string \| null \| null` | No | Certification notes |
+| `updated_at` | `string \| null \| null` | No | Timestamp of certification |
+
+
+
+---
+
+## lookml.get
+
+`selfServiceModels.lookml.get`
+
+Get Self Service LookML.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.selfServiceModels.lookml.get({ model_name: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string` | Yes | Name of self service model |
+
+
+
+**Output:** `string`
+
+
+---
+
+## upload.create
+
+`selfServiceModels.upload.create`
+
+Upload self serve model data.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.selfServiceModels.upload.create({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The CSV or Excel file to upload. |
+| `connection_id` | `string` | No | The connection ID to upload to. Defaults to the default upload connection. |
+| `sheet_index` | `number` | No | (Optional) The index of the sheet to upload (for Excel files). |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string \| null \| null` | No | The internal, unique name of the model |
+| `explore` | `string \| null \| null` | No | The explore name in the model |
+| `explore_label` | `string \| null \| null` | No | The user-desired friendly name for the model |
+| `uploaded_data_name` | `string \| null \| null` | No | The original filename provided by the user |
+| `created_at` | `number \| null \| null` | No | UNIX timestamp at which this upload was created. |
+| `uploader` | `number \| null \| null` | No | Id of the user who created this upload. |
+
+
+
+---
+

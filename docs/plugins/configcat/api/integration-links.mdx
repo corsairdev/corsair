@@ -1,0 +1,203 @@
+---
+title: "ConfigCat API: Integration Links"
+sidebarTitle: "Integration Links"
+description: "ConfigCat API reference for Integration Links: 3 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`integrationLinks.delete`
+
+Removes the link between a feature flag in one environment and a Jira, Trello or monday.com item. The answer says whether the item still has other links.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.integrationLinks.delete({
+	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
+	settingId: 482193,
+	integrationLinkType: 'jira',
+	key: 'PROJ-142',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `settingId` | `number` | Yes | The id of the Setting. |
+| `integrationLinkType` | `trello \| jira \| monday` | Yes | — |
+| `key` | `string` | Yes | The key of the integration link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasRemainingIntegrationLink` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getDetails
+
+`integrationLinks.getDetails`
+
+Returns the feature flags linked to a Jira, Trello or monday.com item (the integration link key, such as a Jira issue key), with the product, config, environment and status of each link and the total link count.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.integrationLinks.getDetails({ integrationLinkType: 'jira', key: 'PROJ-142' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationLinkType` | `trello \| jira \| monday` | Yes | — |
+| `key` | `string` | Yes | The key of the integration link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `object[] \| null` | No | — |
+| `allIntegrationLinkCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  config?: {
+    product?: {
+      organization?: {
+        organizationId?: string | null,
+        name?: string | null
+      } | null,
+      productId?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      order?: number | null,
+      reasonRequired?: boolean | null,
+      approveRequired?: boolean | null
+    } | null,
+    configId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    migratedConfigId?: string | null | null,
+    evaluationVersion?: string | null
+  } | null,
+  environment?: {
+    product?: {
+      organization?: {
+        organizationId?: string | null,
+        name?: string | null
+      } | null,
+      productId?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      order?: number | null,
+      reasonRequired?: boolean | null,
+      approveRequired?: boolean | null
+    } | null,
+    environmentId?: string | null,
+    name?: string | null,
+    color?: string | null | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  setting?: {
+    settingId?: number | null,
+    key?: string | null,
+    name?: string | null,
+    hint?: string | null | null,
+    settingType?: string | null,
+    isJson?: boolean | null,
+    order?: number | null,
+    createdAt?: string | null | null,
+    creatorEmail?: string | null | null,
+    creatorFullName?: string | null | null,
+    isWatching?: boolean | null
+  } | null,
+  readOnly?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`integrationLinks.upsert`
+
+Links a feature flag in one environment to a Jira, Trello or monday.com item (the key, such as a Jira issue key), or updates the link's description and URL. ConfigCat shows linked items next to the flag, and the ConfigCat apps for those tools show the flag on the item.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.integrationLinks.upsert({
+	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
+	settingId: 482193,
+	integrationLinkType: 'jira',
+	key: 'PROJ-142',
+	description: 'Checkout redesign rollout',
+	url: 'https://acme.atlassian.net/browse/PROJ-142',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `settingId` | `number` | Yes | The id of the Setting. |
+| `integrationLinkType` | `trello \| jira \| monday` | Yes | — |
+| `key` | `string` | Yes | The key of the integration link. |
+| `description` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `integrationLinkType` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+
+
+
+---
+

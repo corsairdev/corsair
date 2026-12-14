@@ -1,0 +1,131 @@
+---
+title: "Wistia API: Tags"
+sidebarTitle: "Tags"
+description: "Wistia API reference for Tags: 3 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create Tags in Wistia.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.tags.create({ name: 'Studio update' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag name. Stored lowercased with whitespace squished, 50 characters max, and must not already exist on the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The tag's display name. |
+| `taggings_count` | `number \| null` | No | The number of different medias that have been associated with this tag. |
+| `created_at` | `string \| null` | No | The date that the tag was originally created. |
+| `updated_at` | `string \| null` | No | The date that the tag was last updated. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete Tag in Wistia.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.tags.delete({ name: 'Studio update' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the tag to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Wistia accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Lists tags belonging to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+| `sort_by` | `name \| created \| updated \| taggingsCount \| id` | No | Ordering. When using cursor pagination (see cursor param), only `id`, `updated` and `created` are supported. All other sort_by options require offset pagination. |
+| `sort_direction` | `0 \| 1` | No | Ordering Sort Direction (0 = desc, 1 = asc) |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  taggings_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

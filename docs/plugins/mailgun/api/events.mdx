@@ -1,0 +1,160 @@
+---
+title: "Mailgun API: Events"
+sidebarTitle: "Events"
+description: "Mailgun API reference for Events: 1 `mailgun.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`events.list`
+
+Retrieves a paginated list of events.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.events.list({ domain_name: 'test.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `begin` | `string` | No | The beginning of the search time range in epoch seconds |
+| `end` | `string` | No | The end of the search time range in epoch seconds |
+| `ascending` | `yes \| no` | No | Sort direction by time. Must be provided if the range end time is not specified. Can be either yes or no |
+| `limit` | `number` | No | The number of entries to return (300 max) |
+| `event` | `string` | No | Filter by event type |
+| `list` | `string` | No | Filter by mailing list email address that message was originally sent to |
+| `attachment` | `string` | No | Filter by the name of an attached file |
+| `from` | `string` | No | Filter by email address mentioned in the From MIME header |
+| `message-id` | `string` | No | Filter by Mailgun message id returned by the messages API |
+| `subject` | `string` | No | Filter by subject line |
+| `to` | `string` | No | Filter by email address mentioned in the To MIME header |
+| `size` | `string` | No | Filter by message size. Mostly intended to be used with range filtering expressions |
+| `recipient` | `string` | No | Filter by email address of a recipient. While messages are addressable to one or more recipients, each event (with one exception) tracks one recipient. See stored events for use of recipients |
+| `recipients` | `string` | No | Specific to stored events, this field tracks all of the potential message recipients. |
+| `tags` | `string` | No | Filter by user defined tags |
+| `severity` | `temporary \| permanent` | No | Filter by event severity, if exists. Currently for failed events only. See [Tracking Failures](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/#tracking-failures) |
+| `domain_name` | `string` | Yes | Filter by sending domain |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  method?: string | null,
+  id?: string | null,
+  event?: string | null,
+  timestamp?: number | null,
+  log-level?: string | null,
+  flags?: {
+    is-authenticated?: boolean | null,
+    is-routed?: boolean | null,
+    is-amp?: boolean | null,
+    is-encrypted?: boolean | null,
+    is-test-mode?: boolean | null
+  } | null,
+  reject?: {
+    reason?: string | null,
+    description?: string | null
+  } | null,
+  message?: {
+    attachments?: {
+      filename?: string | null,
+      content-type?: string | null,
+      size?: number | null
+    }[] | null,
+    headers?: {
+      message-id?: string | null,
+      from?: string | null,
+      to?: string | null,
+      subject?: string | null
+    } | null,
+    size?: number | null,
+    scheduled-for?: string | null
+  } | null,
+  tags?: string[] | null,
+  user-variables?: {
+  } | null,
+  storage?: {
+    key?: string | null,
+    url?: string | null,
+    region?: string | null
+  } | null,
+  geolocation?: {
+    country?: string | null,
+    region?: string | null,
+    city?: string | null
+  } | null,
+  client-info?: {
+    client-type?: string | null,
+    client-os?: string | null,
+    device-type?: string | null,
+    client-name?: string | null,
+    user-agent?: string | null
+  } | null,
+  ip?: string | null,
+  delivery-status?: {
+    code?: number | null,
+    attempt-no?: number | null,
+    message?: string | null,
+    description?: string | null,
+    enhanced-code?: string | null,
+    mxhost?: string | null,
+    certificate-verified?: boolean | null,
+    tls?: boolean | null,
+    utf8?: boolean | null,
+    first-delivery-attempt-seconds?: number | null,
+    session-seconds?: number | null,
+    retry-seconds?: number | null
+  } | null,
+  batch?: {
+    id?: string | null
+  } | null,
+  severity?: string | null,
+  recipient-domain?: string | null,
+  recipient-provider?: string | null,
+  template?: {
+    name?: string | null,
+    version?: string | null,
+    is-text?: string | null
+  } | null,
+  envelope?: {
+    sender?: string | null,
+    targets?: string | null,
+    transport?: string | null,
+    sending-ip?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

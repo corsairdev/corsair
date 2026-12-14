@@ -1,0 +1,178 @@
+---
+title: "Printful API: Approval Sheets"
+sidebarTitle: "Approval Sheets"
+description: "Printful API reference for Approval Sheets: 2 `printful.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`approvalSheets.download`
+
+Download approval sheet PDF. Printful GET /v2/approval-sheets/&#123;confirm_hash&#125;/download.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.approvalSheets.download({ confirm_hash: 'a14e51714be01f98487fcf5131727d31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `confirm_hash` | `string` | Yes | The confirm hash associated with the approval sheet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`approvalSheets.list`
+
+Retrieve a list of approval sheets. Printful GET /v2/approval-sheets.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.approvalSheets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `order_id` | `number` | No | Order ID. |
+| `group_hash` | `string` | No | Filters results by the group hash common to all approval sheets that relate to the same design. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  confirm_hash?: string | null,
+  group_hash?: string | null,
+  status?: string | null,
+  submitted_design?: string | null,
+  recommended_design?: string | null,
+  approval_sheet?: string | null,
+  pdf_download_url?: string | null,
+  order_id?: number | null,
+  order_item_id?: number | null,
+  placement?: string | null,
+  placement_label?: string | null,
+  product_name?: string | null,
+  product_image_url?: string | null,
+  variant_color?: string | null,
+  variant_color_code?: string | null,
+  original_artwork_url?: string | null,
+  thread_colors?: Record<string, string[]>[] | null,
+  recommended_design_rotation?: string | null,
+  advanced_embroidery_details?: {
+    digitiser_comment?: string | null,
+    additional_design_urls?: string[] | null,
+    is_unlimited_color?: boolean | null
+  } | null | null,
+  related_pending_approval_sheet_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  issues?: {
+    code?: number | null,
+    topic?: string | null,
+    description?: string | null
+  }[] | null,
+  recommended_options?: {
+    thread_colors?: string[] | null,
+    embroidery_type?: string | null
+  } | null,
+  item_options?: {
+    lifelike?: boolean | null,
+    embroidery_type?: string | null,
+    thread_colors?: string[] | null,
+    text_thread_colors?: string[] | null,
+    thread_colors_3d?: string[] | null
+  } | null,
+  _links?: {
+    order?: (
+      {
+        href?: string | null
+      }& any
+    )& {
+      href?: any | null
+    } | null,
+    order_item?: (
+      {
+        href?: string | null
+      }& any
+    )& {
+      href?: any | null
+    } | null,
+    approval_sheets?: (
+      {
+        href?: string | null
+      }& any
+    )& {
+      href?: any | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  previous?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

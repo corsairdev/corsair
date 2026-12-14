@@ -1,0 +1,352 @@
+---
+title: "HitPay API: Locations"
+sidebarTitle: "Locations"
+description: "HitPay API reference for Locations: 6 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locations.create`
+
+Create a new location for the authenticated business. The business is resolved from the API key or OAuth bearer token. Newly created locations are active by default.
+
+**Risk:** `write`
+
+```ts
+await corsair.hitpay.api.locations.create({
+	name: 'Example Customer',
+	street: 'example',
+	city: 'example',
+	state: 'example',
+	country: 'sg',
+	postal_code: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Location name |
+| `street` | `string` | Yes | Street address |
+| `city` | `string` | Yes | City |
+| `state` | `string` | Yes | State or region |
+| `country` | `string` | Yes | Country code or name |
+| `postal_code` | `string` | Yes | Postal code |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postal_code?: string | null,
+  active?: boolean | null,
+  pickups?: {
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`locations.delete`
+
+Permanently delete a location. The location must be inactive before deletion — call `PATCH /v1/locations/{location}` with `{"active": false}` first. Deletion is blocked if the location is still active, or if it is the last remaining location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.locations.delete({ location: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | Location ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HitPay accepted the call; it answered with no body. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`locations.get`
+
+Retrieve a single location by ID for the authenticated business. Returns `404` if the location does not exist or belongs to another business.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.locations.get({ location: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | Location ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postal_code?: string | null,
+  active?: boolean | null,
+  pickups?: {
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`locations.list`
+
+Returns a paginated list of locations for the authenticated business. The business is resolved from the API key (`X-BUSINESS-API-KEY`) or OAuth bearer token. Cashiers and managers only see locations assigned to them.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.locations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number from the pagination links. |
+| `keywords` | `string` | No | Filter by location name (space-separated keywords) or exact UUID |
+| `perPage` | `number` | No | Number of results per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    business_id?: string | null,
+    name?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    postal_code?: string | null,
+    active?: boolean | null,
+    pickups?: {
+    }[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  links?: {
+    first?: string | null,
+    last?: string | null,
+    prev?: string | null,
+    next?: string | null
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    per_page?: number | null,
+    from?: number | null,
+    to?: number | null,
+    total?: number | null,
+    last_page?: number | null,
+    path?: string | null,
+    links?: {
+      url?: string | null,
+      label?: string | null,
+      active?: boolean | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setActive
+
+`locations.setActive`
+
+Activate or deactivate a location. A location must be deactivated before it can be deleted. Deactivation is blocked if: - the location is the only active location, or - the location is set as the main or back-order location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.locations.setActive({ location: '9a12fab4-d112-48af-9d6b-050d650b0a25', active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | Location ID |
+| `active` | `boolean` | Yes | Set to `false` to deactivate, `true` to activate |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postal_code?: string | null,
+  active?: boolean | null,
+  pickups?: {
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`locations.update`
+
+Update an existing location's address fields. All fields are required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.locations.update({
+	location: '9a12fab4-d112-48af-9d6b-050d650b0a25',
+	name: 'Example Customer',
+	street: 'example',
+	city: 'example',
+	state: 'example',
+	country: 'sg',
+	postal_code: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | Location ID |
+| `name` | `string` | Yes | — |
+| `street` | `string` | Yes | — |
+| `city` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `country` | `string` | Yes | — |
+| `postal_code` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  business_id?: string | null,
+  name?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postal_code?: string | null,
+  active?: boolean | null,
+  pickups?: {
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

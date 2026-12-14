@@ -1,0 +1,182 @@
+---
+title: "Procore API: Project Inactive People"
+sidebarTitle: "Project Inactive People"
+description: "Procore API reference for Project Inactive People: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`projectInactivePeople.list`
+
+List Inactive Project People. Return a list of inactive People associated with a Project. Includes users in the directory and reference users.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectInactivePeople.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | ID of the project |
+| `view` | `extended \| normal \| web` | No | Specifies which view of the resource to return (which attributes should be present in the response). Users without read permissions to Directory are limited to the normal and extended views. If a valid view is not provided, it will default to normal. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name \| vendor_name \| job_title \| permission_template` | No | Return items with the specified sort |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  is_employee?: boolean,
+  reference_users_only?: boolean,
+  without_reference_users?: boolean,
+  include_company_people?: boolean,
+  search?: string,
+  connected?: boolean,
+  vendor_id?: number[],
+  job_title?: string,
+  country_code?: string,
+  state_code?: string,
+  trade_id?: number[],
+  permission_template_id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    contact?: {
+      is_active?: boolean | null,
+      email?: string | number | null
+    } | null,
+    contact_id?: number | string | null,
+    employee_id?: string | number | null | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    user_id?: number | string | null | null,
+    user_uuid?: string | number | null | null,
+    work_classification_id?: number | string | null | null,
+    origin_id?: number | string | null | null,
+    job_title?: string | number | null
+  } | {
+    contact?: {
+      is_active?: boolean | null,
+      email?: string | number | null
+    } | null,
+    contact_id?: number | string | null,
+    employee_id?: string | number | null | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    user_id?: number | string | null | null,
+    user_uuid?: string | number | null | null,
+    work_classification_id?: number | string | null | null,
+    origin_id?: number | string | null | null,
+    job_title?: string | number | null,
+    work_classification?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null
+  } | {
+    first_name?: string | number | null,
+    id?: number | string | null,
+    is_employee?: boolean | null | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    user_id?: number | string | null | null,
+    origin_id?: number | string | null | null,
+    work_classification_id?: number | string | null | null,
+    work_classification?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      company_vendor?: boolean | null,
+      is_connected?: boolean | null,
+      origin_id?: string | number | null | null,
+      origin_code?: string | number | null | null,
+      business_register?: {
+        type?: string | number | null,
+        identifier?: string | number | null,
+        verification_status?: string | number | null,
+        verified_at?: string | number | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    contact?: {
+      is_active?: boolean | null,
+      email?: string | number | null
+    } | null,
+    contact_id?: number | string | null,
+    employee_id?: string | number | null | null,
+    initials?: string | number | null,
+    avatar?: string | number | null,
+    reference_user?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    email?: string | number | null,
+    mobile_phone?: string | number | null,
+    business_phone?: string | number | null,
+    job_title?: string | number | null,
+    fax_number?: string | number | null,
+    address?: string | number | null,
+    city?: string | number | null,
+    country_code?: string | number | null,
+    state_code?: string | number | null,
+    zip?: string | number | null,
+    connected?: boolean | null,
+    last_login_at?: string | number | null,
+    welcome_email_sent_at?: string | number | null,
+    erp_integrated_accountant?: boolean | null,
+    permission_template?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      category?: string | null | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

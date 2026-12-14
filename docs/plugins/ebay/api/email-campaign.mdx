@@ -1,0 +1,417 @@
+---
+title: "eBay API: Email Campaign"
+sidebarTitle: "Email Campaign"
+description: "eBay API reference for Email Campaign: 8 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emailCampaign.create`
+
+emailCampaign.create. eBay POST /sell/marketing/v1/email_campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.emailCampaign.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `x-ebay-c-marketplace-id` | `string` | No | The eBay marketplace that the email campaign interfaces with.&lt;br&gt;&lt;br&gt;eBay marketplaces correspond to geographical regions or large submarkets of regions. For example, &lt;code&gt;EBAY-US&lt;/code&gt; corresponds to the United States market.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/marketing/types/ba:MarketplaceIdEnum" target="_blank"&gt;MarketplaceIdEnum&lt;/a&gt; for supported values. |
+| `audienceCodes` | `string[]` | No | An array of audience codes for the audiences of the email campaign. At least one audience code is required. There is no upper limit to the number of audience codes.&lt;br&gt;&lt;br&gt;To retrieve seller audiences, call &lt;a href="/api-docs/sell/marketing/resources/email_campaign/methods/getAudiences" target="_blank"&gt;getAudiences&lt;/a&gt;. Use the &lt;b&gt;code&lt;/b&gt; values in the response to populate &lt;b&gt;audienceCodes&lt;/b&gt;. |
+| `categoryId` | `string` | No | The unique identifier of either an eBay category or a store category.&lt;br&gt;&lt;br&gt;This field is used if a seller wants to apply an email campaign to a specific eBay category or store category. The &lt;b&gt;categoryType&lt;/b&gt; determines whether the &lt;b&gt;categoryId&lt;/b&gt; value is an eBay category or store category.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/commerce/taxonomy/overview.html" target="_blank"&gt;Taxonomy API&lt;/a&gt; to retrieve eBay categories. To retrieve seller store categories, use the &lt;a href="https://developer.ebay.com/devzone/xml/docs/reference/ebay/GetStore.html" target="_blank"&gt;getStore&lt;/a&gt; call. Use the &lt;b&gt;categoryId&lt;/b&gt; value of the desired category from the results as the value in the request.&lt;br&gt;&lt;br&gt;&lt;b&gt;itemSelectMode&lt;/b&gt; must be set to &lt;code&gt;AUTO&lt;/code&gt; in order to use a category ID. |
+| `categoryType` | `string` | No | This field must be set when applying an email campaign to a specific eBay category or store category. The enumeration value used indicates which type of category the &lt;b&gt;categoryId&lt;/b&gt; belongs to. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:CategoryTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `emailCampaignType` | `string` | No | The email campaign type of the email campaign being created. There are six &lt;a href="/api-docs/sell/marketing/types/api:CampaignTypeEnum"&gt;email campaigns&lt;/a&gt; that a user can create:&lt;ul&gt;&lt;li&gt;&lt;code&gt;WELCOME&lt;/code&gt; - an email sent automatically to new subscribers.&lt;/li&gt;&lt;li&gt;&lt;code&gt;ITEM_SHOWCASE&lt;/code&gt; - an email featuring new products & collections that the seller wants to highlight.&lt;/li&gt;&lt;li&gt;&lt;code&gt;COUPON&lt;/code&gt; - an email containing a coupon code and up to 4 items that this coupon can be applied to.&lt;/li&gt;&lt;li&gt;&lt;code&gt;ORDER_DISCOUNT&lt;/code&gt; - an email containing an order discount and up to 10 items that this discount can be applied to.&lt;/li&gt;&lt;li&gt;&lt;code&gt;SALE_EVENT&lt;/code&gt; - an email about a sale event and up to 10 items that the sale can be applied to.&lt;/li&gt;&lt;li&gt;&lt;code&gt;VOLUME_PRICING&lt;/code&gt; - an email containing up to 10 items that are eligible for volume pricing.&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; &lt;b&gt;emailCampaignType&lt;/b&gt; cannot be updated once the email campaign is created.&lt;/span&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:CampaignTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `itemIds` | `string[]` | No | An array of unique identifiers for the listings displayed in an email campaign. Used if the seller wishes to select the eBay listings in the email campaign rather than have eBay automatically select them. &lt;br&gt;&lt;br&gt;Call &lt;a href="/DevZone/XML/docs/Reference/eBay/GetSellerList.html#GetSellerList"&gt;getSellerList&lt;/a&gt; to retrieve all seller listings. Each &lt;b&gt;Item&lt;/b&gt; result contains an &lt;b&gt;ItemID&lt;/b&gt; value. Use this value in &lt;b&gt;itemIds&lt;/b&gt; to feature that listing.&lt;br&gt;&lt;br&gt;The maximum number of &lt;b&gt;itemIds&lt;/b&gt; for the &lt;code&gt;COUPON&lt;/code&gt; campaign type is 4, and for every other campaign type is 10&lt;br&gt;&lt;br&gt;&lt;b&gt;itemSelectMode&lt;/b&gt; must be set to &lt;code&gt;MANUAL&lt;/code&gt; in order to use this field. |
+| `itemSelectMode` | `string` | No | Determines whether listings featured in an email campaign are selected by the seller or by eBay.&lt;br&gt;&lt;br&gt;If &lt;b&gt;itemSelectMode&lt;/b&gt; is set to &lt;code&gt;AUTO&lt;/code&gt;, eBay automatically choses listings based on values set for &lt;b&gt;sort&lt;/b&gt;, &lt;b&gt;categoryType&lt;/b&gt;, &lt;b&gt;categoryId&lt;/b&gt;, and &lt;b&gt;priceRange&lt;/b&gt;.&lt;br&gt;&lt;br&gt;If &lt;b&gt;itemSelectMode&lt;/b&gt; is set to &lt;code&gt;MANUAL&lt;/code&gt;, listings are set by the seller by populating the &lt;b&gt;itemIds&lt;/b&gt; array.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note: &lt;/b&gt;&lt;b&gt;itemSelectMode&lt;/b&gt; is always set to &lt;code&gt;AUTO&lt;/code&gt; for &lt;code&gt;WELCOME&lt;/code&gt; email campaigns.&lt;/span&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:ItemSelectModeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `personalizedMessage` | `string` | No | The body of the email campaign. Accepts HTML and CSS.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 1000 |
+| `priceRange` | `object` | No | The price range. |
+| `promotionId` | `string` | No | The unique identifier of the discount used for an email campaign if the &lt;b&gt;emailCampaignType&lt;/b&gt; is set to &lt;code&gt;COUPON&lt;/code&gt;, &lt;code&gt;SALE_EVENT&lt;/code&gt;, or &lt;code&gt;ORDER_DISCOUNT&lt;/code&gt;. &lt;b&gt;promotionSelectModeEnum&lt;/b&gt; must set to &lt;code&gt;MANUAL&lt;/code&gt; if a discount is selected.&lt;br&gt;&lt;br&gt;Call &lt;a href="/api-docs/sell/marketing/resources/promotion/methods/getPromotions" target="_blank"&gt;getPromotions&lt;/a&gt; to retrieve a list of the seller's discounts. Use the &lt;b&gt;promotionId&lt;/b&gt; from an individual &lt;b&gt;PromotionDetail&lt;/b&gt; in the result to populate the request. |
+| `promotionSelectModeEnum` | `string` | No | The selection mode for the discount used if the &lt;b&gt;emailCampaignType&lt;/b&gt; is set to &lt;code&gt;COUPON&lt;/code&gt;, &lt;code&gt;SALE_EVENT&lt;/code&gt;, or &lt;code&gt;ORDER_DISCOUNT&lt;/code&gt;.&lt;br&gt;&lt;br&gt;If &lt;b&gt;promotionSelectModeEnum&lt;/b&gt; is set to &lt;code&gt;AUTO&lt;/code&gt;, eBay will choose the discount to include in the email campaign. If set to &lt;code&gt;MANUAL&lt;/code&gt;, the seller must specify the discount in the &lt;b&gt;promotionId&lt;/b&gt; field. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:PromotionSelectModeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `scheduleDate` | `string` | No | The date and time that the email campaign newsletter will be sent, given in UTC format. Example: 2023-05-20T03:13:35Z&lt;br&gt;&lt;br&gt;This field should be used if the seller wishes to send the email campaign on a future date. If no &lt;b&gt;scheduleDate&lt;/b&gt; is set, the email campaign will send once it is created or updated. |
+| `sort` | `string` | No | The sort rule is used to display the listings featured in the email campaign.&lt;br&gt;&lt;br&gt;Sort rules are only used if &lt;b&gt;itemSelectMode&lt;/b&gt; is set to &lt;code&gt;AUTO&lt;/code&gt;. If &lt;b&gt;itemSelectMode&lt;/b&gt; is &lt;code&gt;MANUAL&lt;/code&gt;, listings are displayed in the order in which they are listed in the &lt;b&gt;itemIds&lt;/b&gt; array. The following sort rules are available:&lt;ul&gt;&lt;li&gt;&lt;code&gt;ENDING_FIRST&lt;/code&gt; displays listings by ending date, from soonest to latest.&lt;/li&gt;&lt;li&gt;&lt;code&gt;LOWEST_PRICED&lt;/code&gt; displays listings by price, from lowest to highest.&lt;/li&gt;&lt;li&gt;&lt;code&gt;HIGHEST_PRICED&lt;/code&gt; displays listings by price, from highest to lowest.&lt;/li&gt;&lt;li&gt;&lt;code&gt;NEWLY_LISTED&lt;/code&gt; displays listings by date listed, with the newest first.&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;&lt;br&gt;The default sort rule is &lt;code&gt;NEWLY_LISTED&lt;/code&gt;. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:ItemSortEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `subject` | `string` | No | The subject line of the email campaign.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length:&lt;/b&gt; 70 |
+
+<AccordionGroup>
+<Accordion title="priceRange full type">
+
+```text
+{
+  currency?: string,
+  gte?: number,
+  lte?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailCampaignId` | `string \| null` | No | The unique eBay-assigned identifier of the email campaign. It is generated automatically when the email campaign is created.&lt;br&gt;&lt;br&gt;This value is returned unless there is an error. |
+| `emailCampaignStatus` | `string \| null` | No | The status of the email campaign.&lt;br&gt;&lt;br&gt;&lt;code&gt;ACTIVE&lt;/code&gt; is returned for email campaigns that have been successfully created but not been sent.&lt;br&gt;&lt;br&gt;&lt;code&gt;SENT&lt;/code&gt; is returned for email campaigns that have already been sent.&lt;br&gt;&lt;br&gt;&lt;code&gt;ERROR&lt;/code&gt; is returned when an email has not been successfully created. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:EmailCampaignStatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+
+
+---
+
+## delete
+
+`emailCampaign.delete`
+
+emailCampaign.delete. eBay DELETE /sell/marketing/v1/email_campaign/&#123;email_campaign_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.emailCampaign.delete({ email_campaign_id: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_campaign_id` | `string` | Yes | This path parameter specifies the unique eBay-assigned identifier for the email campaign being deleted.&lt;br /&gt;&lt;br /&gt; You can retrieve the email campaign IDs for a specified seller using the &lt;a href="/api-docs/sell/marketing/resources/email_campaign/methods/getEmailCampaigns"&gt;getEmailCampaigns&lt;/a&gt; method. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailCampaignId` | `string \| null` | No | The unique eBay-assigned ID for the email campaign that is generated when the email campaign is created. |
+
+
+
+---
+
+## get
+
+`emailCampaign.get`
+
+emailCampaign.get. eBay GET /sell/marketing/v1/email_campaign/&#123;email_campaign_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.emailCampaign.get({ email_campaign_id: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_campaign_id` | `string` | Yes | This path parameter specifies the unique eBay-assigned identifier of the email campaign being retrieved.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/marketing/resources/campaign/methods/getEmailCampaigns"&gt;getEmailCampaigns&lt;/a&gt; method to retrieve a list of email campaign IDs for a seller. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audiences` | `object[] \| null` | No | An array of one or more audiences associated with the email campaign. |
+| `categoryId` | `string \| null` | No | The unique identifier of an eBay category or an eBay store category. This field is returned if a seller has applied the email campaign to a specific category.&lt;br&gt;&lt;br&gt;The &lt;b&gt;categoryType&lt;/b&gt; value will indicate if the category ID is for an eBay category or an eBay store category. |
+| `categoryType` | `string \| null` | No | The enumeration value returned here indicates if the &lt;b&gt;categoryId&lt;/b&gt; value is the identifier of an eBay category or an eBay store category.&lt;br&gt;&lt;br&gt;This field is returned if a seller has applied the email campaign to a specific category. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:CategoryTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `creationDate` | `string \| null` | No | The date and time that the email campaign was created, given in UTC format. |
+| `emailCampaignId` | `string \| null` | No | The unique identifier of the email campaign. |
+| `emailCampaignStatus` | `string \| null` | No | The email campaign status. See &lt;a href="/api-docs/sell/marketing/types/api:EmailCampaignStatusEnum"&gt;EmailCampaignStatusEnum&lt;/a&gt; for a list of valid statuses. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:EmailCampaignStatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `emailCampaignType` | `string \| null` | No | The email campaign type. See &lt;a href="/api-docs/sell/marketing/types/api:CampaignTypeEnum"&gt;CampaignTypeEnum&lt;/a&gt; for valid email campaign types. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:CampaignTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `itemIds` | `string[] \| null` | No | The listing IDs of the items that were manually added to the email campaign.&lt;br&gt;&lt;br&gt;Only listings added manually by the seller are returned. Returns a null array if no listings were added. |
+| `itemSelectMode` | `string \| null` | No | The mode used to select the items listed in the email campaign. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:ItemSelectModeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `marketplaceId` | `string \| null` | No | The eBay marketplace where the email campaign is active. See &lt;a href="/api-docs/sell/marketing/types/ba:MarketplaceIdEnum"&gt;MarketplaceIdEnum&lt;/a&gt; for a list of marketplace IDs. |
+| `modificationDate` | `string \| null` | No | The date and time the email campaign was last modified, given in UTC format. |
+| `personalizedMessage` | `string \| null` | No | The body of the email campaign sent to the audience. |
+| `priceRange` | `object \| null` | No | The price range. |
+| `promotionId` | `string \| null` | No | The ID of the discount that was assigned to the email campaign. |
+| `promotionSelectMode` | `string \| null` | No | Indicates whether the listings that the discount was applied to were selected manually or automatically.&lt;br&gt;&lt;br&gt;This field will only return if a discount was applied. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:PromotionSelectModeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `scheduleDate` | `string \| null` | No | The date and time that the email campaign newsletter is scheduled to send, given in UTC format. This field is only returned if the seller set the start of the email campaign to a date in the future. |
+| `scheduleDateType` | `string \| null` | No | The schedule type of the email campaign. See &lt;a href="/api-docs/sell/marketing/types/api:ScheduleDateTypeEnum"&gt;ScheduleDateTypeEnum&lt;/a&gt;. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:ScheduleDateTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `sentDate` | `string \| null` | No | The date and time that the email campaign was sent, given in UTC format. |
+| `sort` | `string \| null` | No | The sort rule is used to display the items in the email campaign. If no sort rule was selected, the default will be &lt;code&gt;NEWLY_LISTED&lt;/code&gt;. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:ItemSortEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `subject` | `string \| null` | No | The email campaign subject. |
+
+<AccordionGroup>
+<Accordion title="audiences full type">
+
+```text
+{
+  audienceType?: string | null,
+  code?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="priceRange full type">
+
+```text
+{
+  currency?: string | null,
+  gte?: number | null,
+  lte?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAudiences
+
+`emailCampaign.getAudiences`
+
+emailCampaign.getAudiences. eBay GET /sell/marketing/v1/email_campaign/audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.emailCampaign.getAudiences({ emailCampaignType: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailCampaignType` | `string` | Yes | The email campaign type to search against.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/marketing/types/api:CampaignTypeEnum" target="_blank"&gt;CampaignTypeEnum&lt;/a&gt; for the full list of available email campaign types and associated enum values. |
+| `limit` | `string` | No | The maximum number of audience groups returned per page in the results set.&lt;br&gt;&lt;br&gt;&lt;b&gt;Min value&lt;/b&gt;: 1&lt;br&gt;&lt;br&gt;&lt;b&gt;Max value&lt;/b&gt;: 200&lt;br&gt;&lt;br&gt;&lt;b&gt;Default value&lt;/b&gt;: 100 |
+| `offset` | `string` | No | The number of results to skip in a pagination query. This value cannot be less than 0.&lt;br&gt;&lt;br&gt;&lt;b&gt;Default value&lt;/b&gt;: 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audiences` | `object[] \| null` | No | An array of audiences available for the specified email campaign type. If no audiences are available, the result will return an empty array. |
+| `href` | `string \| null` | No | The URL to the current page of store email campaign audiences. |
+| `limit` | `number \| null` | No | The value of the limit parameter submitted in the request, which is the maximum number of store email campaign audiences to return on a page from the result set. |
+| `next` | `string \| null` | No | The URI for the next page of results. This value is returned if there is an additional page of results to return from the result set. |
+| `offset` | `number \| null` | No | This value indicates the offset used for the current page of store email campaign audiences returned. |
+| `prev` | `string \| null` | No | The URI for the previous page of results. This is returned if there is a previous page of results from the result set. |
+| `total` | `number \| null` | No | The total number of available audiences returned under the query conditions. |
+
+<AccordionGroup>
+<Accordion title="audiences full type">
+
+```text
+{
+  audienceType?: string | null,
+  code?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailPreview
+
+`emailCampaign.getEmailPreview`
+
+emailCampaign.getEmailPreview. eBay GET /sell/marketing/v1/email_campaign/&#123;email_campaign_id&#125;/email_preview.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.emailCampaign.getEmailPreview({ email_campaign_id: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_campaign_id` | `string` | Yes | This path parameter specifies the unique eBay assigned identifier for the email campaign associated with the preview being retrieved.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/marketing/resources/campaign/methods/getEmailCampaigns" target="_blank"&gt;getEmailCampaigns&lt;/a&gt; method to retrieve a list of email campaign IDs for a seller. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | The raw HTML code of the email campaign contents. The client side can use this HTML output directly.&lt;br&gt;&lt;br&gt;Because the contents of an email campaign are subject to change, these contents are a "snapshot" of the email campaign at a specific time and date, indicated by the &lt;b&gt;renderDate&lt;/b&gt; field. |
+| `renderDate` | `string \| null` | No | The date and time when a "snapshot" of the email campaign contents contained in the &lt;b&gt;content&lt;/b&gt; result was taken. Given in UTC format. |
+
+
+
+---
+
+## getEmailReport
+
+`emailCampaign.getEmailReport`
+
+emailCampaign.getEmailReport. eBay GET /sell/marketing/v1/email_campaign/report.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.emailCampaign.getEmailReport({ endDate: '2026-04-10', startDate: '2026-04-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endDate` | `string` | Yes | The end date for the report, given in UTC format. The maximum date range for a report retrieved by this method is one year. |
+| `startDate` | `string` | Yes | The start date for the report, given in UTC format. The maximum date range for a report retrieved by this method is one year. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clickCount` | `number \| null` | No | The number of item listing links clicked from the body of campaign emails for the time range specified by the query. |
+| `openCount` | `number \| null` | No | The total email opened count for all email campaigns from a seller for the time range specified by the query. |
+| `totalSales` | `object \| null` | No | A complex type that describes the value of a monetary amount as represented by a global currency. |
+
+<AccordionGroup>
+<Accordion title="totalSales full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emailCampaign.list`
+
+emailCampaign.list. eBay GET /sell/marketing/v1/email_campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.emailCampaign.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | The maximum number of email campaigns returned in a page.&lt;br&gt;&lt;br&gt;&lt;b&gt;Min value&lt;/b&gt;: 1&lt;br&gt;&lt;br&gt;&lt;b&gt;Max value&lt;/b&gt;: 200 |
+| `offset` | `string` | No | The number of results to skip in a pagination query. This value cannot be less than zero.&lt;br&gt;&lt;br&gt;&lt;b&gt;Default value&lt;/b&gt;: 0 |
+| `q` | `string` | No | This field contains filter criteria for the results returned. Filter by &lt;a href="/api-docs/sell/marketing/types/api:CampaignTypeEnum"&gt;email campaign type&lt;/a&gt;, &lt;a href="/api-docs/sell/marketing/types/api:EmailCampaignStatusEnum"&gt;email campaign status&lt;/a&gt;, and &lt;a href="/api-docs/sell/marketing/types/ba:MarketplaceIdEnum"&gt;marketplace ID&lt;/a&gt;.&lt;br&gt;&lt;br&gt;For example, setting &lt;code&gt;q=campaignType:WELCOME,ITEM_SHOWCASE&lt;/code&gt; will return only Welcome and Item Showcase email campaigns.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; At least one &lt;code&gt;campaignType&lt;/code&gt; value must be set through the &lt;code&gt;q&lt;/code&gt; query parameter. If no other filters are set, all email campaigns for the specified campaign type(s) will be returned in the results set.&lt;/span&gt; |
+| `sort` | `string` | No | The criteria for sorting email campaign results. See &lt;a href="/api-docs/sell/marketing/types/api:ItemSortEnum" target="_blank"&gt;ItemSortEnum&lt;/a&gt; for sorting options and their enum values.&lt;br&gt;&lt;br&gt;&lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;NEWLY_LISTED&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaigns` | `object[] \| null` | No | A list of email campaigns that match the search criteria. |
+| `href` | `string \| null` | No | The URL to the current page of store email campaigns. |
+| `limit` | `number \| null` | No | The value of the limit parameter submitted in the request, which is the maximum number of store email campaigns to return on a page from the result set. |
+| `next` | `string \| null` | No | The URI for the next page of results. This value is returned if there is an additional page of results to return from the result set. |
+| `offset` | `number \| null` | No | This value indicates the offset used for current page of store email campaigns being returned. |
+| `prev` | `string \| null` | No | The URI for the previous page of results. This is returned if there is a previous page of results from the result set. |
+| `total` | `number \| null` | No | Total number of available results returned under the filter criteria submitted in the request. |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  audiences?: {
+    audienceType?: string | null,
+    code?: string | null,
+    name?: string | null
+  }[] | null,
+  creationDate?: string | null,
+  emailCampaignId?: string | null,
+  emailCampaignStatus?: string | null,
+  emailCampaignType?: string | null,
+  marketplaceId?: string | null,
+  modificationDate?: string | null,
+  scheduleDate?: string | null,
+  scheduleDateType?: string | null,
+  sentDate?: string | null,
+  subject?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`emailCampaign.update`
+
+emailCampaign.update. eBay PUT /sell/marketing/v1/email_campaign/&#123;email_campaign_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.emailCampaign.update({ email_campaign_id: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_campaign_id` | `string` | Yes | This path parameter specifies the unique eBay assigned identifier for the email campaign being updated.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/marketing/resources/campaign/methods/getEmailCampaigns" target="_blank"&gt;getEmailCampaigns&lt;/a&gt; method to retrieve a list of email campaign IDs for a seller. |
+| `audienceCodes` | `string[]` | No | An array of audience codes for the audiences of the email campaign. At least one audience code is required. There is no limit to the number of audience codes that may be entered.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example: &lt;/b&gt; if the current email campaign contains &lt;code&gt;"audienceCodes": "code1", "code2"&lt;/code&gt; and the user wishes to add an audience code &lt;code&gt;code3&lt;/code&gt;, set the &lt;code&gt;audienceCodes&lt;/code&gt; value to &lt;code&gt;"audienceCodes": "code1", "code2", "code3"&lt;/code&gt;.&lt;br&gt;&lt;br&gt;To retrieve seller audiences, call &lt;a href="/api-docs/sell/marketing/resources/email_campaign/methods/getAudiences" target="_blank"&gt;getAudiences&lt;/a&gt;. Use the code values in the response to populate audienceCodes. |
+| `categoryId` | `string` | No | The unique identifier of either an eBay category or a store category.&lt;br&gt;&lt;br&gt;This field is used if a seller wants to apply an email campaign to a specific eBay category or store category. The &lt;b&gt;categoryType&lt;/b&gt; determines whether the &lt;b&gt;categoryId&lt;/b&gt; value is an eBay category or store category.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/commerce/taxonomy/overview.html" target="_blank"&gt;Taxonomy API&lt;/a&gt; to retrieve eBay categories. To retrieve seller store categories, use the &lt;a href="/devzone/xml/docs/reference/ebay/GetStore.html" target="_blank"&gt;getStore&lt;/a&gt; call. Use the &lt;b&gt;categoryId&lt;/b&gt; value of the desired category from the results as the value in the request.&lt;br&gt;&lt;br&gt;&lt;b&gt;itemSelectMode&lt;/b&gt; must be set to &lt;code&gt;AUTO&lt;/code&gt; in order to use a category ID. |
+| `categoryType` | `string` | No | This field must be set when applying an email campaign to a specific eBay category or store category. The enumeration value used indicates which type of category the &lt;b&gt;categoryId&lt;/b&gt; belongs to. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:CategoryTypeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `itemIds` | `string[]` | No | An array of unique identifiers for the listings displayed in an email campaign. Used if the seller wishes to select the eBay listings in the email campaign rather than have eBay automatically select them.&lt;br&gt;&lt;br&gt;Call &lt;a href="/DevZone/XML/docs/Reference/eBay/GetSellerList.html#GetSellerList"&gt;getSellerList&lt;/a&gt; to retrieve all seller listings. Each &lt;b&gt;Item&lt;/b&gt; result contains an &lt;b&gt;ItemID&lt;/b&gt; value. Use this value in &lt;b&gt;itemIds&lt;/b&gt; to feature that listing.&lt;br&gt;&lt;br&gt;The maximum number of &lt;b&gt;itemIds&lt;/b&gt; for the &lt;code&gt;COUPON&lt;/code&gt; campaign type is 4, and for every other campaign type is 10.&lt;br&gt;&lt;br&gt;&lt;b&gt;itemSelectMode&lt;/b&gt; must be set to &lt;code&gt;MANUAL&lt;/code&gt; in order to use this field. |
+| `itemSelectMode` | `string` | No | Determines whether listings featured in an email campaign are selected by the seller or by eBay.&lt;br&gt;&lt;br&gt;If &lt;b&gt;itemSelectMode&lt;/b&gt; is set to &lt;code&gt;AUTO&lt;/code&gt;, eBay automatically choses listings based on values set for &lt;b&gt;sort&lt;/b&gt;, &lt;b&gt;categoryType&lt;/b&gt;, &lt;b&gt;categoryId&lt;/b&gt;, and &lt;b&gt;priceRange&lt;/b&gt;.&lt;br&gt;&lt;br&gt;If &lt;b&gt;itemSelectMode&lt;/b&gt; is set to &lt;code&gt;MANUAL&lt;/code&gt;, listings are set by the seller by populating the &lt;code&gt;itemIds&lt;/code&gt; array.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note: &lt;/b&gt;&lt;b&gt;itemSelectMode&lt;/b&gt; is always set to &lt;code&gt;AUTO&lt;/code&gt; for &lt;code&gt;WELCOME&lt;/code&gt; email campaigns.&lt;/span&gt; For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:ItemSelectModeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `personalizedMessage` | `string` | No | The body of the email campaign. Accepts HTML and CSS. The maximum length is 1000 characters |
+| `priceRange` | `object` | No | The price range. |
+| `promotionId` | `string` | No | The ID of the discount used for an email campaign if the &lt;b&gt;emailCampaignType&lt;/b&gt; is set to &lt;code&gt;COUPON&lt;/code&gt;, &lt;code&gt;SALE_EVENT&lt;/code&gt;, or &lt;code&gt;ORDER_DISCOUNT&lt;/code&gt;, and &lt;b&gt;promotionSelectModeEnum&lt;/b&gt; is set to &lt;code&gt;MANUAL&lt;/code&gt;.&lt;br&gt;&lt;br&gt;To find a discount, call &lt;a href="/api-docs/sell/marketing/resources/promotion/methods/getPromotions" target="_blank"&gt;getPromotions&lt;/a&gt; to retrieve a list of the seller's discounts. Use the &lt;b&gt;promotionId&lt;/b&gt; from an individual &lt;b&gt;PromotionDetail&lt;/b&gt; result for the request. |
+| `promotionSelectModeEnum` | `string` | No | The selection mode for the discount used. If set to &lt;code&gt;AUTO&lt;/code&gt;, eBay will choose the discount to include in the email campaign. If set to &lt;code&gt;MANUAL&lt;/code&gt;, the seller must specify the discount in the &lt;b&gt;promotionId&lt;/b&gt; field.&lt;br&gt;&lt;br&gt;This field is required if the &lt;b&gt;emailCampaignType&lt;/b&gt; is set to &lt;code&gt;COUPON&lt;/code&gt;, &lt;code&gt;SALE_EVENT&lt;/code&gt;, or &lt;code&gt;ORDER_DISCOUNT&lt;/code&gt;. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:PromotionSelectModeEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `scheduleDate` | `string` | No | The date and time that the email campaign newsletter will be sent, given in UTC format. Example: 2023-05-20T03:13:35Z&lt;br&gt;&lt;br&gt;This field should be used if the seller wishes to send the email campaign on a future date. If no &lt;b&gt;scheduleDate&lt;/b&gt; is set, the email campaign will send once it is created or updated. |
+| `sort` | `string` | No | The sort rule is used to display the listings featured in the email campaign.&lt;br&gt;&lt;br&gt;Sort rules are only used if &lt;b&gt;itemSelectMode&lt;/b&gt; is set to &lt;code&gt;AUTO&lt;/code&gt;. If &lt;b&gt;itemSelectMode&lt;/b&gt; is &lt;code&gt;MANUAL&lt;/code&gt;, listings are displayed in the order in which they are listed in the &lt;b&gt;itemIds&lt;/b&gt; array.&lt;br&gt;&lt;br&gt;The following sort rules are available:&lt;ul&gt;&lt;li&gt;&lt;code&gt;ENDING_FIRST&lt;/code&gt; displays listings by ending date, from soonest to latest.&lt;/li&gt;&lt;li&gt;&lt;code&gt;LOWEST_PRICED&lt;/code&gt; displays listings by price, from lowest to highest.&lt;/li&gt;&lt;li&gt;&lt;code&gt;HIGHEST_PRICED&lt;/code&gt; displays listings by price, from highest to lowest.&lt;/li&gt;&lt;li&gt;&lt;code&gt;NEWLY_LISTED&lt;/code&gt; displays listings by date listed, with the newest first.&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;&lt;br&gt;The default sort rule is &lt;code&gt;NEWLY_LISTED&lt;/code&gt;. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:ItemSortEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `subject` | `string` | No | The email campaign subject. The maximum length is 70 characters. |
+
+<AccordionGroup>
+<Accordion title="priceRange full type">
+
+```text
+{
+  currency?: string,
+  gte?: number,
+  lte?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailCampaignId` | `string \| null` | No | The unique eBay-assigned ID to the email campaign that is generated when the email campaign is created. |
+| `emailCampaignStatus` | `string \| null` | No | The email campaign status. See &lt;a href="/api-docs/sell/marketing/types/api:EmailCampaignStatusEnum"&gt;EmailCampaignStatusEnum&lt;/a&gt; for a list of email campaign statuses and their descriptions. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/marketing/types/api:EmailCampaignStatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+
+
+
+---
+

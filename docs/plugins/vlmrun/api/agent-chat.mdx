@@ -1,0 +1,172 @@
+---
+title: "VLM Run API: Agent Chat"
+sidebarTitle: "Agent Chat"
+description: "VLM Run API reference for Agent Chat: 1 `vlmrun.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agentChat.create`
+
+Run an agent chat completion. Billing depends on the model and token usage. Priority requests cost 1.8 times the standard rate when selected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.agentChat.create({
+	model: 'vlmrun-orion-2:auto',
+	messages: [{ role: 'user', content: 'Summarize the top line of the receipt.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the completion |
+| `model` | `vlmrun-orion-1 \| vlmrun-orion-1:auto \| vlmrun-orion-1:fast \| vlmrun-orion-1:pro \| vlmrun-orion-2 \| vlmrun-orion-2:auto \| string \| null` | No | VLM Run Agent model to use for completion. When omitted, the skill's vlmrun.yaml model is used; otherwise the agent default. |
+| `messages` | `object[]` | Yes | Messages to complete |
+| `max_tokens` | `number` | No | Maximum number of tokens to generate |
+| `n` | `number \| null` | No | Number of completions to generate |
+| `temperature` | `number` | No | Temperature of the sampling distribution |
+| `top_p` | `number` | No | Cumulative probability of parameter highest probability vocabulary tokens to keep for nucleus sampling |
+| `top_k` | `number \| null` | No | Number of highest probability vocabulary tokens to keep for top-k-filtering |
+| `logprobs` | `number \| null` | No | Include the log probabilities on the logprobs most likely tokens, as well the chosen tokens |
+| `stream` | `false` | No | This operation returns a JSON completion. Leave stream off. |
+| `tools` | `object[] \| null` | No | OpenAI-compatible client tool definitions. By default (``tool_execution=client``) the endpoint returns model ``tool_calls`` for the client to execute (OpenRouter / OpenAI / pydantic-ai protocol). Set ``tool_execution=hybrid`` to also enable server-side tools such as ``execute_code``. |
+| `tool_choice` | `string \| object \| null` | No | OpenAI-compatible tool_choice (``none`` / ``auto`` / ``required`` / specific function). Only used when ``tools`` is set. |
+| `tool_execution` | `client \| hybrid \| null` | No | How tools are executed when ``tools`` is set. ``client`` (default): passthrough — all tool_calls returned to the caller. ``hybrid``: server tools (see ``server_tools``) run in-process; only client tool_calls are returned with ``finish_reason=tool_calls``. |
+| `server_tools` | `string[] \| null` | No | Server-owned tool names to inject and execute when ``tool_execution=hybrid``. Defaults to ``["execute_code"]``. Unknown names are rejected. |
+| `expose_server_tool_calls` | `boolean` | No | When True on the native (no client ``tools``) path, stream OpenAI-compatible ``delta.tool_calls`` for server-side tool invocations. Default False keeps the opaque server harness loop (text / preview / think markers only). External agent harnesses that need visible tool_calls should prefer ``tool_execution=hybrid`` instead. |
+| `preview` | `boolean \| string[] \| null` | No | Preview card selection for the agent. Accepts: ``True`` to enable all known card types, a ``list[str]`` of card discriminator names (e.g. ``["preview.image", "preview.grid"]``) for a focused set, or ``False``/``None`` to disable structured preview output. When enabled, the agent streams ``<preview data='{...json...}'/>`` lines through ``vlmrun.log.print(...)`` for the chosen card types. |
+| `response_format` | `object \| null` | No | Format of the response |
+| `service_tier` | `auto \| default \| standard \| flex \| priority \| null` | No | Delivery tier for the request. 'standard'/'default' uses baseline rates, 'flex' applies a 50% discount with higher latency, and 'priority' applies a 1.8x premium for highest reliability. When omitted (or 'auto'), the server default ('standard') applies — opt into 'flex'/'priority' explicitly. |
+| `session_id` | `string` | No | Session UUID for persisting the chat history |
+| `session_token` | `string \| null` | No | Client-minted session token for IDOR protection (base64url, &gt;=256-bit) |
+| `metadata` | `object \| null` | No | Additional metadata for the request (e.g., dataset_name, experiment_id, etc.) |
+| `skills` | `object[] \| null` | No | List of agent skills to enable for this request. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role?: user | assistant | system | developer | tool,
+  content?: string | {
+    type: text | image_url | video_url | audio_url | file_url | input_file,
+    text?: string | null,
+    image_url?: {
+      url: string,
+      detail?: auto | low | high
+    } | string | null,
+    video_url?: {
+      url: string
+    } | null,
+    audio_url?: {
+      url: string
+    } | null,
+    file_url?: {
+      url: string
+    } | null,
+    file_id?: string | null
+  }[] | null,
+  name?: string | null,
+  tool_call_id?: string | null,
+  tool_calls?: {
+    id: string,
+    function: {
+      arguments: string,
+      name: string
+    },
+    type: function
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  type?: json_schema,
+  schema: {
+  }
+} | {
+  type?: json_object
+} | {
+  type?: json_schema,
+  json_schema: {
+  },
+  name: string,
+  strict?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="skills full type">
+
+```text
+{
+  type?: string,
+  skill_id?: string | null,
+  skill_name?: string | null,
+  skill_version?: number | string,
+  version?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  source?: {
+    type?: base64,
+    media_type?: string,
+    data: string
+  } | null,
+  bundle?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,365 @@
+---
+title: "Zoho SalesIQ API: Users"
+sidebarTitle: "Users"
+description: "Zoho SalesIQ API reference for Users: 4 `zohosalesiq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho SalesIQ API reference](/plugins/zohosalesiq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createView
+
+`users.createView`
+
+Create a new custom user view with filter and sort criteria.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.users.createView({ screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name (lowercase letters, digits, underscores), starting and ending with alphanumeric characters. |
+| `and_criteria` | `object[]` | No | Array of up to 25 filter rule groups. All groups are AND-ed together to form the final filter. Each group contains one or more OR-ed conditions. See rest_format_rule -&gt; rest_condition_group for the condition structure. |
+| `all_apps` | `boolean` | No | [Optional] Set to true to make this view aggregate records across all brands. Mutually exclusive with app_id. |
+| `view_id` | `string` | No | Internal view ID - system-assigned on create. Provide this on PUT to confirm the view being updated. Do not set on POST. |
+| `name` | `string` | No | Display name of the view (e.g. 'High-value leads this week'). Shown in the People module view switcher. Required on create. |
+| `sort_by` | `string` | No | Field to sort the view's result list by. Allowed values: frequency (visit count), time_on_site (total time), last_interaction_time (most recent visit/chat), lead_score (engagement score). |
+| `is_default` | `boolean` | No | Whether this view should be set as the default view for the module. Only one view can be default at a time; setting this to true will unset the previous default. |
+| `app_id` | `string` | No | [Optional] Brand (app) ID to scope this view to a specific brand. When set, the view will only show records from this brand. |
+
+<AccordionGroup>
+<Accordion title="and_criteria full type">
+
+```text
+{
+  or_criteria?: {
+    comparator?: string,
+    ai_dynamic_field?: string,
+    meta_field?: string,
+    values?: string[],
+    context?: string,
+    field_type?: string,
+    events?: string[],
+    sub_field?: string,
+    field_name?: string,
+    integ_name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical URL for this API resource. |
+| `object` | `string \| null` | No | Type of object returned by the API (e.g. 'view'). |
+| `data` | `object \| null` | No | View definition payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  and_criteria?: {
+    or_criteria?: {
+      comparator?: string | null,
+      values?: string[] | null,
+      field_name?: string | null
+    }[] | null
+  }[] | null,
+  name?: string | null,
+  type?: string | null,
+  sort_by?: string | null,
+  is_default?: boolean | null,
+  app?: {
+    all_apps?: boolean | null
+  } | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Fetch the core profile of an authenticated user by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.users.get({ user_id: '4876876000000333001', screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Numeric user ID (1 to 19 digits). |
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name (lowercase letters, digits, underscores), starting and ending with alphanumeric characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical URL for this API resource. |
+| `object` | `string \| null` | No | Type of object returned by the API (e.g. 'user'). |
+| `data` | `object \| null` | No | User record payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  apps?: string[] | null,
+  modified_time?: string | null,
+  name?: string | null,
+  id?: string | null,
+  phone_dialing_code?: number | null,
+  email_id?: string | null,
+  primary_email_id?: string | null,
+  channels?: {
+    channel?: string | null,
+    name?: string | null
+  }[] | null,
+  primary_phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: string | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  verified_fields?: {
+    field?: string | null,
+    authentication_type?: string | null
+  }[] | null,
+  type?: string | null,
+  created_time?: string | null,
+  phone_number?: string | null,
+  last_name?: string | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update one or more profile fields of an existing user.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.users.update({ user_id: '4876876000000333001', screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Numeric user ID (1 to 19 digits). |
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name (lowercase letters, digits, underscores), starting and ending with alphanumeric characters. |
+| `primary_email_id` | `string` | No | Email address (basic validation). |
+| `secondary_phone` | `object` | No | Structured phone number object. |
+| `is_merge_allowed` | `boolean` | No | Controls deduplication behaviour. Set to true to allow this record to be merged with another existing record if the updated email or phone matches. Defaults to false. |
+| `last_name` | `string` | No | Updated last name of the visitor. |
+| `salutation` | `string` | No | Honorific prefix for names. |
+| `secondary_email_id` | `string` | No | Email address (basic validation). |
+| `first_name` | `string` | No | Updated first name of the visitor. |
+| `primary_phone` | `object` | No | Structured phone number object. |
+
+<AccordionGroup>
+<Accordion title="secondary_phone full type">
+
+```text
+{
+  dialing_code?: string,
+  number?: string,
+  area_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="primary_phone full type">
+
+```text
+{
+  dialing_code?: string,
+  number?: string,
+  area_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical URL for this API resource. |
+| `object` | `string \| null` | No | Type of object returned by the API (e.g. 'user'). |
+| `data` | `object \| null` | No | Updated user record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channels?: {
+    channel?: string | null,
+    name?: string | null
+  }[] | null,
+  first_name?: string | null,
+  secondary_phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: string | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  secondary_phone_number?: string | null,
+  type?: string | null,
+  email_id?: string | null,
+  modified_time?: string | null,
+  primary_phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: string | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  salutation?: string | null,
+  verified_fields?: {
+    field?: string | null,
+    authentication_type?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  id?: string | null,
+  phone_dialing_code?: number | null,
+  secondary_email_id?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  created_time?: string | null,
+  primary_email_id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateViews
+
+`users.updateViews`
+
+Update the name, filters, or sort order of a custom user view.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.users.updateViews({ userviews_id: '4876876000000333001', screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userviews_id` | `string` | Yes | Numeric user view ID (1 to 19 digits). |
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name (lowercase letters, digits, underscores), starting and ending with alphanumeric characters. |
+| `and_criteria` | `object[]` | No | Array of up to 25 filter rule groups. All groups are AND-ed together to form the final filter. Each group contains one or more OR-ed conditions. See rest_format_rule -&gt; rest_condition_group for the condition structure. |
+| `all_apps` | `boolean` | No | [Optional] Set to true to make this view aggregate records across all brands. Mutually exclusive with app_id. |
+| `view_id` | `string` | No | Internal view ID - system-assigned on create. Provide this on PUT to confirm the view being updated. Do not set on POST. |
+| `name` | `string` | No | Display name of the view (e.g. 'High-value leads this week'). Shown in the People module view switcher. Required on create. |
+| `sort_by` | `string` | No | Field to sort the view's result list by. Allowed values: frequency (visit count), time_on_site (total time), last_interaction_time (most recent visit/chat), lead_score (engagement score). |
+| `is_default` | `boolean` | No | Whether this view should be set as the default view for the module. Only one view can be default at a time; setting this to true will unset the previous default. |
+| `app_id` | `string` | No | [Optional] Brand (app) ID to scope this view to a specific brand. When set, the view will only show records from this brand. |
+
+<AccordionGroup>
+<Accordion title="and_criteria full type">
+
+```text
+{
+  or_criteria?: {
+    comparator?: string,
+    ai_dynamic_field?: string,
+    meta_field?: string,
+    values?: string[],
+    context?: string,
+    field_type?: string,
+    events?: string[],
+    sub_field?: string,
+    field_name?: string,
+    integ_name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Canonical URL for this API resource. |
+| `object` | `string \| null` | No | Type of object returned by the API (e.g. 'view'). |
+| `data` | `object \| null` | No | View definition payload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  and_criteria?: {
+    or_criteria?: {
+      comparator?: string | null,
+      values?: string[] | null,
+      field_name?: string | null
+    }[] | null
+  }[] | null,
+  name?: string | null,
+  type?: string | null,
+  sort_by?: string | null,
+  is_default?: boolean | null,
+  app?: {
+    all_apps?: boolean | null
+  } | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

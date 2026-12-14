@@ -1,0 +1,420 @@
+---
+title: "Kernel API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Kernel API reference for Audit Logs: 8 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportChunk
+
+`auditLogs.exportChunk`
+
+Download one chunk of the audit log as JSONL (gzipped by default). Returns a file plus has_more and next_cursor for the next chunk.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.auditLogs.exportChunk({ start: '2026-11-19T00:00:00Z', end: '2026-11-20T00:00:00Z', format: 'jsonl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | Lower bound (inclusive) for the audit record timestamp. |
+| `end` | `string` | Yes | Upper bound (exclusive) for the audit record timestamp. |
+| `auth_strategy` | `string` | No | Filter by authentication strategy. |
+| `service` | `string` | No | Filter by service name. |
+| `method` | `string` | No | Filter by HTTP method. |
+| `exclude_method` | `string[]` | No | Filter out results by HTTP method. |
+| `search` | `string` | No | Free-text search over path, user ID, email, client IP, and status. |
+| `search_user_id` | `string[]` | No | Additional user IDs to OR into free-text search. |
+| `cursor` | `string` | No | Opaque cursor from X-Next-Cursor for the next chunk of older records. |
+| `limit` | `number` | No | Maximum number of records to return in this chunk. |
+| `format` | `jsonl \| jsonl.gz` | No | Encoding for the returned chunk. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `has_more` | `boolean` | Yes | True when another chunk follows; pass next_cursor as cursor to read it. |
+| `next_cursor` | `string \| null` | Yes | Pass as cursor to read the next chunk. |
+
+
+
+---
+
+## exportDestinations.create
+
+`auditLogs.exportDestinations.create`
+
+Add a destination (such as an S3 bucket) that receives continuous audit log exports.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.auditLogs.exportDestinations.create({
+	type: 's3',
+	region: 'example',
+	bucket: 'example',
+	prefix: 'example',
+	role_arn: 'example',
+	format: 'jsonl.gz',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | — |
+| `format` | `jsonl.gz` | Yes | — |
+| `kms_key_id` | `string` | No | — |
+| `prefix` | `string` | Yes | — |
+| `region` | `string` | Yes | — |
+| `role_arn` | `string` | Yes | — |
+| `type` | `s3` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string \| null` | No | — |
+| `consecutive_failures` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `kernel_role_arn` | `string \| null` | No | The Kernel role that assumes `role_arn` in your account to deliver logs. Allow this role as the principal in your role's trust policy, and require `external_id` as the `sts:ExternalId` condition. Recreating a destination issues a new `external_id`, which the trust policy has to be updated to match. |
+| `kms_key_id` | `string \| null` | No | — |
+| `last_error` | `string \| null` | No | Sanitized description of the most recent delivery failure. |
+| `last_error_at` | `string \| null` | No | — |
+| `last_exported_cursor` | `string \| null` | No | Opaque, versioned checkpoint for forward-only continuous export. This value is not compatible with audit-log list page tokens. Delivery starts at the moment the destination is activated, so events recorded before that are not delivered. Pausing stops delivery and resuming starts again from the time of the resume: events recorded while a destination was paused are never exported, and pausing is not a way to defer delivery. |
+| `last_success_at` | `string \| null` | No | — |
+| `next_attempt_at` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `role_arn` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Pausing prevents new delivery attempts. An S3 upload already in progress may complete after the pause response; its rows can appear again after the destination is resumed. |
+| `type` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## exportDestinations.delete
+
+`auditLogs.exportDestinations.delete`
+
+Delete an audit log export destination. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.auditLogs.exportDestinations.delete({ id: 'auditLog_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## exportDestinations.get
+
+`auditLogs.exportDestinations.get`
+
+Get an audit log export destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.auditLogs.exportDestinations.get({ id: 'auditLog_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string \| null` | No | — |
+| `consecutive_failures` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `kernel_role_arn` | `string \| null` | No | The Kernel role that assumes `role_arn` in your account to deliver logs. Allow this role as the principal in your role's trust policy, and require `external_id` as the `sts:ExternalId` condition. Recreating a destination issues a new `external_id`, which the trust policy has to be updated to match. |
+| `kms_key_id` | `string \| null` | No | — |
+| `last_error` | `string \| null` | No | Sanitized description of the most recent delivery failure. |
+| `last_error_at` | `string \| null` | No | — |
+| `last_exported_cursor` | `string \| null` | No | Opaque, versioned checkpoint for forward-only continuous export. This value is not compatible with audit-log list page tokens. Delivery starts at the moment the destination is activated, so events recorded before that are not delivered. Pausing stops delivery and resuming starts again from the time of the resume: events recorded while a destination was paused are never exported, and pausing is not a way to defer delivery. |
+| `last_success_at` | `string \| null` | No | — |
+| `next_attempt_at` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `role_arn` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Pausing prevents new delivery attempts. An S3 upload already in progress may complete after the pause response; its rows can appear again after the destination is resumed. |
+| `type` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## exportDestinations.list
+
+`auditLogs.exportDestinations.list`
+
+List audit log export destinations.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.auditLogs.exportDestinations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of destinations to return. |
+| `offset` | `number` | No | Offset the number of destinations to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  bucket?: string | null,
+  consecutive_failures?: number | null,
+  created_at?: string | null,
+  external_id?: string | null,
+  format?: string | null,
+  id?: string | null,
+  kernel_role_arn?: string | null,
+  kms_key_id?: string | null,
+  last_error?: string | null,
+  last_error_at?: string | null,
+  last_exported_cursor?: string | null,
+  last_success_at?: string | null,
+  next_attempt_at?: string | null,
+  prefix?: string | null,
+  region?: string | null,
+  role_arn?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportDestinations.test
+
+`auditLogs.exportDestinations.test`
+
+Send a test export to an audit log destination to check it works.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.auditLogs.exportDestinations.test({ id: 'auditLog_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `object \| null` | No | — |
+| `stage` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportDestinations.update
+
+`auditLogs.exportDestinations.update`
+
+Update an audit log export destination.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.auditLogs.exportDestinations.update({ id: 'auditLog_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `bucket` | `string` | No | — |
+| `kms_key_id` | `string \| null` | No | KMS key ID, alias, or ARN. Set to an empty string to remove the configured KMS key; omit or send null to leave unchanged. |
+| `prefix` | `string` | No | — |
+| `region` | `string` | No | — |
+| `role_arn` | `string` | No | — |
+| `status` | `active \| paused` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string \| null` | No | — |
+| `consecutive_failures` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `kernel_role_arn` | `string \| null` | No | The Kernel role that assumes `role_arn` in your account to deliver logs. Allow this role as the principal in your role's trust policy, and require `external_id` as the `sts:ExternalId` condition. Recreating a destination issues a new `external_id`, which the trust policy has to be updated to match. |
+| `kms_key_id` | `string \| null` | No | — |
+| `last_error` | `string \| null` | No | Sanitized description of the most recent delivery failure. |
+| `last_error_at` | `string \| null` | No | — |
+| `last_exported_cursor` | `string \| null` | No | Opaque, versioned checkpoint for forward-only continuous export. This value is not compatible with audit-log list page tokens. Delivery starts at the moment the destination is activated, so events recorded before that are not delivered. Pausing stops delivery and resuming starts again from the time of the resume: events recorded while a destination was paused are never exported, and pausing is not a way to defer delivery. |
+| `last_success_at` | `string \| null` | No | — |
+| `next_attempt_at` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `role_arn` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Pausing prevents new delivery attempts. An S3 upload already in progress may complete after the pause response; its rows can appear again after the destination is resumed. |
+| `type` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`auditLogs.list`
+
+Search the org's audit log (who called what, when), newest first. Pages with page_token; check has_more.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.auditLogs.list({ start: '2026-11-19T00:00:00Z', end: '2026-11-20T00:00:00Z', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | Lower bound (inclusive) for the audit record timestamp. |
+| `end` | `string` | Yes | Upper bound (exclusive) for the audit record timestamp. |
+| `auth_strategy` | `string` | No | Filter by authentication strategy. |
+| `service` | `string` | No | Filter by service name. |
+| `method` | `string` | No | Filter by HTTP method. |
+| `exclude_method` | `string[]` | No | Filter out results by HTTP method. |
+| `search` | `string` | No | Free-text search over path, user ID, email, client IP, and status. |
+| `search_user_id` | `string[]` | No | Additional user IDs to OR into free-text search. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `page_token` | `string` | No | Opaque page token from X-Next-Page-Token for the next page of older records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_page_token as page_token to read them. |
+| `next_page_token` | `string \| null` | Yes | Value for `page_token` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  auth_strategy?: string | null,
+  client_ip?: string | null,
+  domain?: string | null,
+  duration_ms?: number | null,
+  email?: string | null,
+  method?: string | null,
+  path?: string | null,
+  route?: string | null,
+  status?: number | null,
+  timestamp?: string | null,
+  user_agent?: string | null,
+  user_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

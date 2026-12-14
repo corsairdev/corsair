@@ -1,0 +1,850 @@
+---
+title: "Bland AI API: Agent Migrations"
+sidebarTitle: "Agent Migrations"
+description: "Bland AI API reference for Agent Migrations: 6 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelTranslation
+
+`agentMigrations.cancelTranslation`
+
+Cancel a pending or running translation job.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentMigrations.cancelTranslation({ run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The run's unique identifier. Returns `400 INVALID_RUN_ID` if it is not a UUID and `404 TRANSLATION_RUN_NOT_FOUND` if no run with that ID exists in your organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTranslation
+
+`agentMigrations.getTranslation`
+
+Poll the status and result of a translation job.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentMigrations.getTranslation({ run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The run's unique identifier. Returns `400 INVALID_RUN_ID` if it is not a UUID and `404 TRANSLATION_RUN_NOT_FOUND` if no run with that ID exists in your organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  run?: {
+    id?: string | null,
+    status?: string | null,
+    total_pathways?: number | null,
+    completed_pathways?: number | null,
+    result?: {
+      per_pathway?: {
+        pathway_id?: string | null,
+        mode?: string | null,
+        pathway_name?: string | null,
+        scenario_names?: string[] | null,
+        warnings?: any[] | null,
+        report?: {
+          architectureSummary?: string | null,
+          dispositions?: {
+            nodeIds?: string[] | null,
+            disposition?: string | null,
+            rationale?: string | null
+          }[] | null,
+          droppedOrApproximated?: any[] | null,
+          openQuestions?: any[] | null
+        } | null
+      }[] | null,
+      scenarios?: any[] | null,
+      warnings?: any[] | null,
+      lint?: {
+        errors?: any[] | null,
+        warnings?: any[] | null
+      } | null,
+      agent?: {
+        id?: string | null,
+        org_id?: string | null,
+        name?: string | null,
+        created_by?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        deleted_at?: any | null | null
+      } | null,
+      version?: {
+        id?: string | null,
+        org_id?: string | null,
+        agent_id?: string | null,
+        branch_id?: any | null | null,
+        snapshot?: {
+          behavior?: {
+            nodes?: {
+              id?: string | null,
+              type?: string | null,
+              position?: {
+                x?: number | null,
+                y?: number | null
+              } | null,
+              data?: {
+                number?: string | null,
+                prompt?: string | null,
+                loopWhile?: string | null,
+                variables?: any[] | null,
+                name?: string | null,
+                rule?: string | null,
+                target?: {
+                  kind?: string | null,
+                  label?: string | null
+                } | null,
+                entry?: {
+                  mode?: string | null,
+                  label?: string | null,
+                  description?: string | null,
+                  alwaysPick?: boolean | null,
+                  conditions?: any[] | null
+                } | null,
+                flow?: {
+                  nodes?: {
+                    id?: string | null,
+                    type?: string | null,
+                    position?: {
+                      x?: number | null,
+                      y?: number | null
+                    } | null,
+                    data?: {
+                      name?: string | null,
+                      prompt?: string | null,
+                      useStaticText?: boolean | null,
+                      loopWhile?: string | null,
+                      variables?: any[] | null,
+                      useAudioExtraction?: boolean | null,
+                      ignorePreviousExtractions?: boolean | null,
+                      settings?: {
+                      } | null
+                    } | null
+                  }[] | null,
+                  edges?: {
+                    id?: string | null,
+                    source?: string | null,
+                    target?: string | null
+                  }[] | null
+                } | null
+              } | null
+            }[] | null,
+            edges?: {
+              id?: string | null,
+              source?: string | null,
+              target?: string | null,
+              data?: {
+                mode?: string | null,
+                label?: string | null,
+                description?: string | null,
+                alwaysPick?: boolean | null,
+                conditions?: any[] | null
+              } | null
+            }[] | null
+          } | null,
+          settings?: {
+            displayName?: string | null,
+            systemPrompt?: string | null,
+            voice?: string | null,
+            languages?: string[] | null,
+            enableMemory?: boolean | null,
+            interruptionSensitivity?: number | null,
+            backgroundNoise?: string | null
+          } | null,
+          contact?: {
+            inboundNumbers?: any[] | null
+          } | null
+        } | null,
+        name?: string | null,
+        created_via?: string | null,
+        revision?: number | null,
+        created_by?: string | null,
+        created_at?: string | null
+      } | null
+    } | null | null,
+    error_code?: string | null | null,
+    error_message?: string | null | null,
+    created_at?: string | null,
+    completed_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## migratePathway
+
+`agentMigrations.migratePathway`
+
+Plan and build an agent from a legacy pathway graph.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentMigrations.migratePathway({
+	pathway: {
+		nodes: [{
+			id: 'start',
+			type: 'Default',
+			data: { name: 'Start', isStart: true, prompt: 'Greet the caller and find out what they need.' },
+		}],
+		edges: [{
+			id: 'start-booking',
+			source: 'start',
+			target: 'booking',
+			data: { label: 'caller wants an appointment' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway` | `object` | Yes | The legacy pathway graph, in the shape the pathway editor exports. Returns `400 INVALID_PATHWAY` if `nodes` or `edges` is missing or `nodes` is empty, and `400 PATHWAY_TOO_LARGE` beyond 500 nodes, 2,000 edges, or 2 MB serialized. |
+| `name` | `string` | No | Display name for the new agent when `create` is `true`. Whitespace is trimmed. Defaults to `<pathway.name> (migrated)`, or `unnamed pathway (migrated)` when the pathway has no name. |
+| `create` | `boolean` | No | When `true`, the migrated snapshot is saved as a new agent with its first version and the response is `201`. Any other value is treated as `false` (dry run, `200`). Default: false. |
+| `pathway_id` | `string` | No | UUID of the stored pathway the export came from, when there is one. With create, it is recorded as the new agent's source and that pathway's widgets move to the agent. |
+
+<AccordionGroup>
+<Accordion title="pathway full type">
+
+```text
+{
+  nodes: any[],
+  edges: any[],
+  name?: string,
+  globalPrompt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  plan?: {
+    displayName?: string | null,
+    hubPrompt?: string | null,
+    languages?: string[] | null,
+    requestData?: any[] | null,
+    scenarios?: {
+      kind?: string | null,
+      name?: string | null,
+      entry?: {
+        mode?: string | null,
+        label?: string | null,
+        description?: string | null
+      } | null,
+      ruleParts?: {
+        legacyPromptOf?: string | null
+      }[] | null,
+      variablesFrom?: string[] | null,
+      settingsFrom?: string | null
+    }[] | null,
+    endCalls?: any[] | null,
+    report?: {
+      architectureSummary?: string | null,
+      dispositions?: {
+        nodeIds?: string[] | null,
+        disposition?: string | null,
+        rationale?: string | null
+      }[] | null,
+      droppedOrApproximated?: any[] | null,
+      openQuestions?: any[] | null
+    } | null
+  } | null,
+  snapshot?: {
+    behavior?: {
+      nodes?: {
+        id?: string | null,
+        type?: string | null,
+        position?: {
+          x?: number | null,
+          y?: number | null
+        } | null,
+        data?: {
+          number?: string | null,
+          prompt?: string | null,
+          loopWhile?: string | null,
+          variables?: {
+            id?: string | null,
+            key?: string | null,
+            value?: string | null,
+            type?: string | null,
+            accurateSpelling?: boolean | null
+          }[] | null,
+          name?: string | null,
+          rule?: string | null,
+          target?: {
+            kind?: string | null,
+            label?: string | null
+          } | null,
+          entry?: {
+            mode?: string | null,
+            label?: string | null,
+            description?: string | null,
+            alwaysPick?: boolean | null,
+            conditions?: any[] | null
+          } | null
+        } | null
+      }[] | null,
+      edges?: {
+        id?: string | null,
+        source?: string | null,
+        target?: string | null,
+        data?: {
+          mode?: string | null,
+          label?: string | null,
+          description?: string | null,
+          alwaysPick?: boolean | null,
+          conditions?: any[] | null
+        } | null
+      }[] | null
+    } | null,
+    settings?: {
+      displayName?: string | null,
+      systemPrompt?: string | null,
+      voice?: string | null,
+      languages?: string[] | null,
+      enableMemory?: boolean | null,
+      interruptionSensitivity?: number | null,
+      backgroundNoise?: string | null
+    } | null,
+    contact?: {
+      inboundNumbers?: any[] | null
+    } | null
+  } | null,
+  lint?: {
+    errors?: any[] | null,
+    warnings?: any[] | null
+  } | null,
+  usage?: {
+    inputTokens?: number | null,
+    outputTokens?: number | null,
+    iterations?: number | null
+  } | null,
+  created?: boolean | null,
+  agent?: {
+  } | null,
+  version?: {
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## migratePathways
+
+`agentMigrations.migratePathways`
+
+Convert stored or inline pathways into agent scenarios.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentMigrations.migratePathways({
+	pathways: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathways` | `object[]` | Yes | One to 20 entries. Each entry must contain exactly one of `pathway_id` or `pathway`. Returns `400 INVALID_PATHWAYS` for an empty array or a malformed entry, and `400 TOO_MANY_PATHWAYS` beyond 20. |
+| `name` | `string` | No | Display name for the new agent. Whitespace is trimmed. Defaults to the pathway's name when exactly one pathway is given, otherwise `Migrated pathways`. |
+| `create` | `boolean` | No | When `false`, no agent is created; the response carries the converted scenario nodes instead, ready to add to an existing agent's `behavior.nodes` with [Create Agent Version](https://docs.bland.ai/api-v2/post/agents-id-versions). |
+| `parity` | `boolean` | No | When `true`, runs the same import as **Migrate as is** in the dashboard: the new agent runs the pathway as it ran before, its End Call nodes still hang up, and it takes the call settings of the phone numbers bound to the pathway. Without it, each End Call node becomes a step that returns to the agent instead of hanging up, and a warning says so. Requires exactly one `pathways` entry and `create` not set to `false`; otherwise returns `400 INVALID_PATHWAYS`. |
+
+<AccordionGroup>
+<Accordion title="pathways full type">
+
+```text
+{
+  pathway_id?: string,
+  version?: number,
+  mode?: string,
+  pathway?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: boolean | null,
+  agent?: {
+    id?: string | null,
+    org_id?: string | null,
+    name?: string | null,
+    created_by?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: any | null | null
+  } | null,
+  version?: {
+    id?: string | null,
+    org_id?: string | null,
+    agent_id?: string | null,
+    branch_id?: any | null | null,
+    snapshot?: {
+      behavior?: {
+        nodes?: {
+          id?: string | null,
+          type?: string | null,
+          position?: {
+            x?: number | null,
+            y?: number | null
+          } | null,
+          data?: {
+            number?: string | null,
+            prompt?: string | null,
+            loopWhile?: string | null,
+            variables?: any[] | null,
+            name?: string | null,
+            rule?: string | null,
+            target?: {
+              kind?: string | null,
+              label?: string | null
+            } | null,
+            entry?: {
+              mode?: string | null,
+              label?: string | null,
+              description?: string | null,
+              alwaysPick?: boolean | null,
+              conditions?: any[] | null
+            } | null,
+            flow?: {
+              nodes?: {
+                id?: string | null,
+                type?: string | null,
+                position?: {
+                  x?: number | null,
+                  y?: number | null
+                } | null,
+                data?: {
+                  name?: string | null,
+                  prompt?: string | null,
+                  useStaticText?: boolean | null,
+                  loopWhile?: string | null,
+                  variables?: any[] | null,
+                  useAudioExtraction?: boolean | null,
+                  ignorePreviousExtractions?: boolean | null,
+                  settings?: {
+                  } | null
+                } | null
+              }[] | null,
+              edges?: {
+                id?: string | null,
+                source?: string | null,
+                target?: string | null
+              }[] | null
+            } | null
+          } | null
+        }[] | null,
+        edges?: {
+          id?: string | null,
+          source?: string | null,
+          target?: string | null,
+          data?: {
+            mode?: string | null,
+            label?: string | null,
+            description?: string | null,
+            alwaysPick?: boolean | null,
+            conditions?: any[] | null
+          } | null
+        }[] | null
+      } | null,
+      settings?: {
+        displayName?: string | null,
+        systemPrompt?: string | null,
+        voice?: string | null,
+        languages?: string[] | null,
+        enableMemory?: boolean | null,
+        interruptionSensitivity?: number | null,
+        backgroundNoise?: string | null
+      } | null,
+      contact?: {
+        inboundNumbers?: any[] | null
+      } | null
+    } | null,
+    name?: string | null,
+    created_via?: string | null,
+    revision?: number | null,
+    created_by?: string | null,
+    created_at?: string | null
+  } | null,
+  scenarios?: any[] | null,
+  warnings?: any[] | null,
+  lint?: {
+    errors?: any[] | null,
+    warnings?: any[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## migratePersona
+
+`agentMigrations.migratePersona`
+
+Build an agent from a persona and its attached pathways.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentMigrations.migratePersona({ persona_id: '12345678-1234-1234-1234-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | UUID of a persona in your organization. Returns `400 INVALID_PERSONA_ID` if it is not a UUID, `404 PERSONA_NOT_FOUND` if no such persona exists in your organization, and `422 PERSONA_HAS_NO_VERSION` if the persona has neither a published nor a draft version. |
+| `name` | `string` | No | Display name for the new agent. Whitespace is trimmed. Defaults to the persona's name. |
+| `pathway_modes` | `any[]` | No | One entry per pathway attached to the persona, in the persona's order, each `one_to_one` or `translate`. The length must match the persona's pathway count or the request returns `400 INVALID_PATHWAY_MODES`. This endpoint only performs `one_to_one`; any `translate` entry returns `400 TRANSLATE_NOT_SUPPORTED`. Omit the field to convert every pathway one-to-one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  agent?: {
+    id?: string | null,
+    org_id?: string | null,
+    name?: string | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: any | null | null
+  } | null,
+  version?: {
+    id?: string | null,
+    org_id?: string | null,
+    agent_id?: string | null,
+    branch_id?: any | null | null,
+    snapshot?: {
+      behavior?: {
+        nodes?: {
+          id?: string | null,
+          type?: string | null,
+          position?: {
+            x?: number | null,
+            y?: number | null
+          } | null,
+          data?: {
+            number?: string | null,
+            prompt?: string | null,
+            loopWhile?: string | null,
+            variables?: any[] | null,
+            name?: string | null,
+            rule?: string | null,
+            target?: {
+              kind?: string | null,
+              label?: string | null
+            } | null,
+            entry?: {
+              mode?: string | null,
+              label?: string | null,
+              description?: string | null,
+              alwaysPick?: boolean | null,
+              conditions?: any[] | null
+            } | null,
+            flow?: {
+              nodes?: {
+                id?: string | null,
+                type?: string | null,
+                position?: {
+                  x?: number | null,
+                  y?: number | null
+                } | null,
+                data?: {
+                  name?: string | null,
+                  prompt?: string | null,
+                  useStaticText?: boolean | null,
+                  loopWhile?: string | null,
+                  variables?: any[] | null,
+                  useAudioExtraction?: boolean | null,
+                  ignorePreviousExtractions?: boolean | null,
+                  settings?: {
+                  } | null
+                } | null
+              }[] | null,
+              edges?: {
+                id?: string | null,
+                source?: string | null,
+                target?: string | null
+              }[] | null
+            } | null
+          } | null
+        }[] | null,
+        edges?: {
+          id?: string | null,
+          source?: string | null,
+          target?: string | null,
+          data?: {
+            mode?: string | null,
+            label?: string | null,
+            description?: string | null,
+            alwaysPick?: boolean | null,
+            conditions?: any[] | null
+          } | null
+        }[] | null
+      } | null,
+      settings?: {
+        displayName?: string | null,
+        systemPrompt?: string | null,
+        voice?: string | null,
+        languages?: string[] | null,
+        enableMemory?: boolean | null,
+        interruptionSensitivity?: number | null,
+        backgroundNoise?: string | null
+      } | null,
+      contact?: {
+        inboundNumbers?: any[] | null
+      } | null,
+      knowledge?: {
+        kbIds?: string[] | null
+      } | null
+    } | null,
+    name?: string | null,
+    created_via?: string | null,
+    revision?: number | null,
+    created_by?: string | null | null,
+    created_at?: string | null
+  } | null,
+  warnings?: any[] | null,
+  lint?: {
+    errors?: any[] | null,
+    warnings?: any[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startTranslation
+
+`agentMigrations.startTranslation`
+
+Start an async job translating pathways into scenarios.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentMigrations.startTranslation({
+	pathways: [{ pathway_id: '8c2c2ec5-d8d5-42a0-9b38-0bfb7d2b2e65' }],
+	persona_id: '12345678-1234-1234-1234-123456789012',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathways` | `object[]` | Yes | One to 20 entries, each referencing a stored pathway. Returns `400 INVALID_PATHWAYS` for an empty array or a malformed entry, `400 TOO_MANY_PATHWAYS` beyond 20, `400 INLINE_PATHWAY_NOT_SUPPORTED` if any entry carries an inline `pathway` graph, and `400 TOO_MANY_TRANSLATIONS` if more than 5 entries are in `translate` mode. |
+| `name` | `string` | No | Display name for the new agent when `create` is `true`. Whitespace is trimmed. Defaults to the pathway's name when exactly one pathway is given, otherwise `Migrated pathways`. |
+| `create` | `boolean` | No | When `false`, the job produces scenario nodes only (returned in the run's `result.scenarios`) instead of creating an agent. Default: true. |
+| `persona_id` | `string` | Yes | UUID of a persona in your organization. Its attached pathways become the job's items and its prompts and settings become the agent shell, so a persona run always creates an agent. Returns `400 INVALID_PERSONA_ID` if not a UUID, `404 PERSONA_NOT_FOUND` if no such persona exists in your organization, `422 PERSONA_HAS_NO_VERSION` if it has neither a published nor a draft version, `400 NO_PATHWAY_CONDITIONS` if it has no attached pathways (use [Migrate Persona](https://docs.bland.ai/api-v2/post/agents-migrate-persona) instead), and `400 TOO_MANY_PATHWAYS` if it has more than 20. |
+| `pathway_modes` | `any[]` | No | One entry per attached pathway, in the persona's order, each `one_to_one` or `translate`. The length must match the persona's pathway count or the request returns `400 INVALID_PATHWAY_MODES`. Defaults to `translate` for every pathway. More than 5 `translate` entries returns `400 TOO_MANY_TRANSLATIONS`. |
+
+<AccordionGroup>
+<Accordion title="pathways full type">
+
+```text
+{
+  pathway_id: string,
+  version?: number,
+  mode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  run?: {
+    id?: string | null,
+    status?: string | null,
+    total_pathways?: number | null,
+    completed_pathways?: number | null,
+    result?: any | null | null,
+    error_code?: string | null | null,
+    error_message?: string | null | null,
+    created_at?: string | null,
+    completed_at?: any | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

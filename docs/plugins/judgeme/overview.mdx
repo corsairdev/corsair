@@ -1,0 +1,143 @@
+---
+title: "Judge.me plugin"
+sidebarTitle: "Overview"
+description: "Read customer reviews, moderate reviews, manage widget settings and webhook subscriptions, and send review requests."
+---
+
+Use **Judge.me** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Find the private API token in Judge.me Settings &gt; Integrations. Set the store's `myshopify.com` address in `shopDomain` for an inline token. For a stored token, register the lowercase domain as `shop_domain` on the same account. The token goes in `X-Api-Token` for the versioned API.
+
+Publishing reviews, sending replies or requests, and deletion require destructive approval. Judge.me signs webhooks created with a private token using that token. Use `shop_domain` in the callback URL when Judge.me omits it from the payload. Create the webhook with that shop's private API token so the signing key belongs to the store. For multi-tenant delivery, omit the factory key and store each shop's private token as `api_key` and its lowercase domain as `shop_domain` on that tenant's account.
+
+**What you get:**
+
+- 33 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/judgeme better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/judgeme better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/judgeme better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/judgeme better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { judgeme } from '@corsair-dev/judgeme';
+
+export const corsair = createCorsair({
+	plugins: [
+		judgeme(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Judge.me API key before the first call: `pnpm corsair setup --plugin=judgeme --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+judgeme()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'judgeme',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List reviews**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.judgeme.api.reviews.list({});
+```
+
+
+**Create a webhook subscription**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.judgeme.api.webhooks.create({
+	webhook: { key: 'review/created', url: 'https://example.com/judgeme' },
+});
+```
+
+
+See the full list on the [API](/plugins/judgeme/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/judgeme/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/judgeme/api">
+    Every `judgeme.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/judgeme/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

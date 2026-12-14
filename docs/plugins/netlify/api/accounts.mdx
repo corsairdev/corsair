@@ -1,0 +1,1111 @@
+---
+title: "Netlify API: Accounts"
+sidebarTitle: "Accounts"
+description: "Netlify API reference for Accounts: 15 `netlify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Netlify API reference](/plugins/netlify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## audit.list
+
+`accounts.audit.list`
+
+List a team's audit log events, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.accounts.audit.list({ account_id: '5f3e9c1b7a2d4e0012ab34cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `log_type` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page came back full (per_page entries), null once a page comes back shorter. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  account_id?: string | null,
+  payload?: {
+    actor_id?: string | null,
+    actor_name?: string | null,
+    actor_email?: string | null,
+    action?: string | null,
+    timestamp?: string | null,
+    log_type?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## builds.status
+
+`accounts.builds.status`
+
+Get a team's build status: returns the team's counts of active, concurrency-pending, and enqueued builds, and its build minutes usage
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.accounts.builds.status({ account_id: '5f3e9c1b7a2d4e0012ab34cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `number \| null` | No | — |
+| `pending_concurrency` | `number \| null` | No | — |
+| `enqueued` | `number \| null` | No | — |
+| `build_count` | `number \| null` | No | — |
+| `minutes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="minutes full type">
+
+```text
+{
+  current?: number | null,
+  current_average_sec?: number | null,
+  previous?: number | null,
+  period_start_date?: string | null,
+  period_end_date?: string | null,
+  last_updated_at?: string | null,
+  included_minutes?: string | null,
+  included_minutes_with_packs?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`accounts.cancel`
+
+Cancel a team: its sites and members are removed and billing stops
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.netlify.api.accounts.cancel({ account_id: '5f3e9c1b7a2d4e0012ab34cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Netlify accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`accounts.create`
+
+Create a team
+
+**Risk:** `destructive`
+
+```ts
+await corsair.netlify.api.accounts.create({ name: 'example-site', type_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type_id` | `string` | Yes | — |
+| `payment_method_id` | `string` | No | — |
+| `period` | `monthly \| yearly` | No | — |
+| `extra_seats_block` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `billing_name` | `string \| null` | No | — |
+| `billing_email` | `string \| null` | No | — |
+| `billing_details` | `string \| null` | No | — |
+| `billing_period` | `string \| null` | No | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `type_name` | `string \| null` | No | — |
+| `type_id` | `string \| null` | No | — |
+| `owner_ids` | `string[] \| null` | No | — |
+| `roles_allowed` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  sites?: {
+    included?: number | null,
+    used?: number | null
+  } | null,
+  collaborators?: {
+    included?: number | null,
+    used?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+Get a team
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.accounts.get({ account_id: '5f3e9c1b7a2d4e0012ab34cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `billing_name` | `string \| null` | No | — |
+| `billing_email` | `string \| null` | No | — |
+| `billing_details` | `string \| null` | No | — |
+| `billing_period` | `string \| null` | No | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `type_name` | `string \| null` | No | — |
+| `type_id` | `string \| null` | No | — |
+| `owner_ids` | `string[] \| null` | No | — |
+| `roles_allowed` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  sites?: {
+    included?: number | null,
+    used?: number | null
+  } | null,
+  collaborators?: {
+    included?: number | null,
+    used?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List the current user's teams
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `minimal` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  type?: string | null,
+  capabilities?: {
+    sites?: {
+      included?: number | null,
+      used?: number | null
+    } | null,
+    collaborators?: {
+      included?: number | null,
+      used?: number | null
+    } | null
+  } | null,
+  billing_name?: string | null,
+  billing_email?: string | null,
+  billing_details?: string | null,
+  billing_period?: string | null,
+  payment_method_id?: string | null,
+  type_name?: string | null,
+  type_id?: string | null,
+  owner_ids?: string[] | null,
+  roles_allowed?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTypes
+
+`accounts.listTypes`
+
+List plans available for new teams
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.accounts.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  capabilities?: {
+  } | null,
+  monthly_dollar_price?: number | string | null,
+  yearly_dollar_price?: number | string | null,
+  monthly_seats_addon_dollar_price?: number | string | null,
+  yearly_seats_addon_dollar_price?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members.add
+
+`accounts.members.add`
+
+Invite someone to the team by email with a role; Netlify sends them an invitation email
+
+**Risk:** `destructive`
+
+```ts
+await corsair.netlify.api.accounts.members.add({ account_slug: 'acme', email: 'grace@example.com', role: 'Developer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_slug` | `string` | Yes | — |
+| `role` | `Owner \| Developer \| Billing Admin \| Reviewer` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  full_name?: string | null,
+  email?: string | null,
+  avatar?: string | null,
+  role?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members.get
+
+`accounts.members.get`
+
+Get a team member
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.accounts.members.get({ account_slug: 'acme', member_id: '5f3e9e117a2d4e0012ab34cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_slug` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## members.list
+
+`accounts.members.list`
+
+List a team's members
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.accounts.members.list({ account_slug: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_slug` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  full_name?: string | null,
+  email?: string | null,
+  avatar?: string | null,
+  role?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members.remove
+
+`accounts.members.remove`
+
+Remove a team member
+
+**Risk:** `destructive`
+
+```ts
+await corsair.netlify.api.accounts.members.remove({ account_slug: 'acme', member_id: '5f3e9e117a2d4e0012ab34cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_slug` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Netlify accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.update
+
+`accounts.members.update`
+
+Update a team member
+
+**Risk:** `write`
+
+```ts
+await corsair.netlify.api.accounts.members.update({ account_slug: 'acme', member_id: '5f3e9e117a2d4e0012ab34cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_slug` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `role` | `Owner \| Developer \| Billing Admin \| Reviewer` | No | — |
+| `site_access` | `all \| none \| selected` | No | — |
+| `site_ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## sites.create
+
+`accounts.sites.create`
+
+Create a site in a team
+
+**Risk:** `write`
+
+```ts
+await corsair.netlify.api.accounts.sites.create({ account_slug: 'acme', name: 'acme-docs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configure_dns` | `boolean` | No | — |
+| `account_slug` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `state` | `string` | No | — |
+| `plan` | `string` | No | — |
+| `name` | `string` | No | — |
+| `custom_domain` | `string` | No | — |
+| `domain_aliases` | `string[]` | No | — |
+| `branch_deploy_custom_domain` | `string` | No | — |
+| `deploy_preview_custom_domain` | `string` | No | — |
+| `password` | `string` | No | — |
+| `notification_email` | `string` | No | — |
+| `url` | `string` | No | — |
+| `ssl_url` | `string` | No | — |
+| `admin_url` | `string` | No | — |
+| `screenshot_url` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+| `user_id` | `string` | No | — |
+| `session_id` | `string` | No | — |
+| `ssl` | `boolean` | No | — |
+| `force_ssl` | `boolean` | No | — |
+| `managed_dns` | `boolean` | No | — |
+| `deploy_url` | `string` | No | — |
+| `published_deploy` | `object` | No | — |
+| `account_id` | `string` | No | — |
+| `account_name` | `string` | No | — |
+| `git_provider` | `string` | No | — |
+| `deploy_hook` | `string` | No | — |
+| `capabilities` | `object` | No | — |
+| `processing_settings` | `object` | No | — |
+| `build_settings` | `object` | No | — |
+| `id_domain` | `string` | No | — |
+| `default_hooks_data` | `object` | No | — |
+| `build_image` | `string` | No | — |
+| `prerender` | `string` | No | — |
+| `functions_region` | `string` | No | — |
+| `prevent_non_git_prod_deploys` | `boolean` | No | — |
+| `repo` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="published_deploy full type">
+
+```text
+{
+  id?: string,
+  site_id?: string,
+  user_id?: string,
+  build_id?: string,
+  state?: string,
+  name?: string,
+  url?: string,
+  ssl_url?: string,
+  admin_url?: string,
+  deploy_url?: string,
+  deploy_ssl_url?: string,
+  screenshot_url?: string,
+  review_id?: number,
+  draft?: boolean,
+  required?: string[],
+  required_functions?: string[],
+  required_edge_functions?: string[],
+  required_server?: string[],
+  error_message?: string,
+  branch?: string,
+  commit_ref?: string,
+  commit_url?: string,
+  skipped?: boolean,
+  created_at?: string,
+  updated_at?: string,
+  published_at?: string,
+  title?: string,
+  context?: string,
+  locked?: boolean,
+  review_url?: string,
+  framework?: string,
+  skew_protection_token?: string,
+  function_schedules?: {
+    name?: string,
+    cron?: string
+  }[],
+  functions_region?: string,
+  functions_region_overrides?: {
+    name?: string,
+    region?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="processing_settings full type">
+
+```text
+{
+  html?: {
+    pretty_urls?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="build_settings full type">
+
+```text
+{
+  id?: number,
+  provider?: string,
+  deploy_key_id?: string,
+  repo_path?: string,
+  repo_branch?: string,
+  dir?: string,
+  functions_dir?: string,
+  cmd?: string,
+  allowed_branches?: string[],
+  public_repo?: boolean,
+  private_logs?: boolean,
+  repo_url?: string,
+  env?: Record<string, string>,
+  installation_id?: number,
+  stop_builds?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="default_hooks_data full type">
+
+```text
+{
+  access_token?: string
+}
+```
+</Accordion>
+
+<Accordion title="repo full type">
+
+```text
+{
+  id?: number,
+  provider?: string,
+  deploy_key_id?: string,
+  repo_path?: string,
+  repo_branch?: string,
+  dir?: string,
+  functions_dir?: string,
+  cmd?: string,
+  allowed_branches?: string[],
+  public_repo?: boolean,
+  private_logs?: boolean,
+  repo_url?: string,
+  env?: Record<string, string>,
+  installation_id?: number,
+  stop_builds?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `custom_domain` | `string \| null` | No | — |
+| `domain_aliases` | `string[] \| null` | No | — |
+| `branch_deploy_custom_domain` | `string \| null` | No | — |
+| `deploy_preview_custom_domain` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `notification_email` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `ssl_url` | `string \| null` | No | — |
+| `admin_url` | `string \| null` | No | — |
+| `screenshot_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `session_id` | `string \| null` | No | — |
+| `ssl` | `boolean \| null` | No | — |
+| `force_ssl` | `boolean \| null` | No | — |
+| `managed_dns` | `boolean \| null` | No | — |
+| `deploy_url` | `string \| null` | No | — |
+| `published_deploy` | `object \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_slug` | `string \| null` | No | — |
+| `git_provider` | `string \| null` | No | — |
+| `deploy_hook` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | Feature flags and limits of the site's plan (strings, booleans, numbers or objects). |
+| `processing_settings` | `object \| null` | No | — |
+| `build_settings` | `object \| null` | No | — |
+| `id_domain` | `string \| null` | No | — |
+| `default_hooks_data` | `object \| null` | No | — |
+| `build_image` | `string \| null` | No | — |
+| `prerender` | `string \| null` | No | — |
+| `functions_region` | `string \| null` | No | — |
+| `prevent_non_git_prod_deploys` | `boolean \| null` | No | — |
+| `identity_instance_id` | `string \| null` | No | The site's Netlify Identity instance, when Identity is on (pass it to sites.identity.users.*). |
+
+<AccordionGroup>
+<Accordion title="published_deploy full type">
+
+```text
+{
+  id?: string | null,
+  site_id?: string | null,
+  user_id?: string | null,
+  build_id?: string | null,
+  state?: string | null,
+  name?: string | null,
+  url?: string | null,
+  ssl_url?: string | null,
+  admin_url?: string | null,
+  deploy_url?: string | null,
+  deploy_ssl_url?: string | null,
+  screenshot_url?: string | null,
+  review_id?: number | null,
+  draft?: boolean | null,
+  required?: string[] | null,
+  required_functions?: string[] | null,
+  required_edge_functions?: string[] | null,
+  required_server?: string[] | null,
+  error_message?: string | null,
+  branch?: string | null,
+  commit_ref?: string | null,
+  commit_url?: string | null,
+  skipped?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  published_at?: string | null,
+  title?: string | null,
+  context?: string | null,
+  locked?: boolean | null,
+  review_url?: string | null,
+  framework?: string | null,
+  skew_protection_token?: string | null,
+  function_schedules?: {
+    name?: string | null,
+    cron?: string | null
+  }[] | null,
+  functions_region?: string | null,
+  functions_region_overrides?: {
+    name?: string | null,
+    region?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="processing_settings full type">
+
+```text
+{
+  html?: {
+    pretty_urls?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="build_settings full type">
+
+```text
+{
+  id?: number | null,
+  provider?: string | null,
+  deploy_key_id?: string | null,
+  repo_path?: string | null,
+  repo_branch?: string | null,
+  dir?: string | null,
+  functions_dir?: string | null,
+  cmd?: string | null,
+  allowed_branches?: string[] | null,
+  public_repo?: boolean | null,
+  private_logs?: boolean | null,
+  repo_url?: string | null,
+  env?: Record<string, string> | null,
+  installation_id?: number | null,
+  stop_builds?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_hooks_data full type">
+
+```text
+{
+  access_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sites.list
+
+`accounts.sites.list`
+
+List a team's sites, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.accounts.sites.list({ account_slug: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `account_slug` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page came back full (per_page entries), null once a page comes back shorter. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  plan?: string | null,
+  name?: string | null,
+  custom_domain?: string | null,
+  domain_aliases?: string[] | null,
+  branch_deploy_custom_domain?: string | null,
+  deploy_preview_custom_domain?: string | null,
+  password?: string | null,
+  notification_email?: string | null,
+  url?: string | null,
+  ssl_url?: string | null,
+  admin_url?: string | null,
+  screenshot_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user_id?: string | null,
+  session_id?: string | null,
+  ssl?: boolean | null,
+  force_ssl?: boolean | null,
+  managed_dns?: boolean | null,
+  deploy_url?: string | null,
+  published_deploy?: {
+    id?: string | null,
+    site_id?: string | null,
+    user_id?: string | null,
+    build_id?: string | null,
+    state?: string | null,
+    name?: string | null,
+    url?: string | null,
+    ssl_url?: string | null,
+    admin_url?: string | null,
+    deploy_url?: string | null,
+    deploy_ssl_url?: string | null,
+    screenshot_url?: string | null,
+    review_id?: number | null,
+    draft?: boolean | null,
+    required?: string[] | null,
+    required_functions?: string[] | null,
+    required_edge_functions?: string[] | null,
+    required_server?: string[] | null,
+    error_message?: string | null,
+    branch?: string | null,
+    commit_ref?: string | null,
+    commit_url?: string | null,
+    skipped?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    published_at?: string | null,
+    title?: string | null,
+    context?: string | null,
+    locked?: boolean | null,
+    review_url?: string | null,
+    framework?: string | null,
+    skew_protection_token?: string | null,
+    function_schedules?: {
+      name?: string | null,
+      cron?: string | null
+    }[] | null,
+    functions_region?: string | null,
+    functions_region_overrides?: {
+      name?: string | null,
+      region?: string | null
+    }[] | null
+  } | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  account_slug?: string | null,
+  git_provider?: string | null,
+  deploy_hook?: string | null,
+  capabilities?: {
+  } | null,
+  processing_settings?: {
+    html?: {
+      pretty_urls?: boolean | null
+    } | null
+  } | null,
+  build_settings?: {
+    id?: number | null,
+    provider?: string | null,
+    deploy_key_id?: string | null,
+    repo_path?: string | null,
+    repo_branch?: string | null,
+    dir?: string | null,
+    functions_dir?: string | null,
+    cmd?: string | null,
+    allowed_branches?: string[] | null,
+    public_repo?: boolean | null,
+    private_logs?: boolean | null,
+    repo_url?: string | null,
+    env?: Record<string, string> | null,
+    installation_id?: number | null,
+    stop_builds?: boolean | null
+  } | null,
+  id_domain?: string | null,
+  default_hooks_data?: {
+    access_token?: string | null
+  } | null,
+  build_image?: string | null,
+  prerender?: string | null,
+  functions_region?: string | null,
+  prevent_non_git_prod_deploys?: boolean | null,
+  identity_instance_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Update a team
+
+**Risk:** `destructive`
+
+```ts
+await corsair.netlify.api.accounts.update({ account_id: '5f3e9c1b7a2d4e0012ab34cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `type_id` | `string` | No | — |
+| `extra_seats_block` | `number` | No | — |
+| `billing_name` | `string` | No | — |
+| `billing_email` | `string` | No | — |
+| `billing_details` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `billing_name` | `string \| null` | No | — |
+| `billing_email` | `string \| null` | No | — |
+| `billing_details` | `string \| null` | No | — |
+| `billing_period` | `string \| null` | No | — |
+| `payment_method_id` | `string \| null` | No | — |
+| `type_name` | `string \| null` | No | — |
+| `type_id` | `string \| null` | No | — |
+| `owner_ids` | `string[] \| null` | No | — |
+| `roles_allowed` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  sites?: {
+    included?: number | null,
+    used?: number | null
+  } | null,
+  collaborators?: {
+    included?: number | null,
+    used?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

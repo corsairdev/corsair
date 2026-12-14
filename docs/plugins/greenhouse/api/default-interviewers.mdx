@@ -1,0 +1,89 @@
+---
+title: "Greenhouse API: Default Interviewers"
+sidebarTitle: "Default Interviewers"
+description: "Greenhouse API reference for Default Interviewers: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`defaultInterviewers.list`
+
+Lists the users pre-selected as the default interview panel for each interview kit. Defaults set as interviewer groups or hiring-team roles are not included. To list the interviewers on actual interviews, use `GET /v3/interviewers`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:default_interviewers:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.defaultInterviewers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `user_ids` | `number[]` | No | Comma separated list |
+| `interview_kit_ids` | `number[]` | No | Return only default-interviewer rows for these interview kit ids. Use this to look up the default interview panel for a specific stage on a job (fetch the kits for the job via `GET /v3/interview_kits?job_ids=...` first). |
+| `fields` | `(created_at \| id \| interview_kit_id \| updated_at \| user_id)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user_id?: number | null,
+  interview_kit_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

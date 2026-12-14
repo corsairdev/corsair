@@ -1,0 +1,130 @@
+---
+title: "Filtrat API: Signal Topics"
+sidebarTitle: "Signal Topics"
+description: "Filtrat API reference for Signal Topics: 4 `filtrat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`signalTopics.create`
+
+`name`, `about` (what to be alerted about, e.g. "AI governance, AI regulation, responsible AI") and `ignore` (what never to alert on; routine social posts by default). Rate limit: 30 requests a minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.signalTopics.create({ persona_id: '18dd94dc-7fae-5f72-8e48-67e938ade6a3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID (`GET /persona`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string \| null` | No | A name for the topic alert. |
+| `about` | `string \| null` | No | What to be alerted about, in plain words: topics, kinds of posts, opinions. |
+| `ignore` | `string \| null` | No | What never to alert on. Routine social posts (congratulations, birthdays, weddings) are never alerts. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`signalTopics.delete`
+
+Its monitors go back to judging for the company profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.signalTopics.delete({ persona_id: '18dd94dc-7fae-5f72-8e48-67e938ade6a3', topic_id: 'c590d72c-f8a7-58bb-a015-8d7c325016f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID (`GET /persona`). |
+| `topic_id` | `string` | Yes | Topic alert ID (`GET /signal-topics`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`signalTopics.list`
+
+Topic alerts of the workspace's company profiles. A monitor with `signal_topic_id` flags the posts and comments about the topic (the person's own words, not a passing mention) instead of buying signals, and never the ones its `ignore` text describes or routine social posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.signalTopics.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`signalTopics.update`
+
+Rate limit: 120 requests a minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.filtrat.api.signalTopics.update({ persona_id: '18dd94dc-7fae-5f72-8e48-67e938ade6a3', topic_id: 'c590d72c-f8a7-58bb-a015-8d7c325016f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | Company profile ID (`GET /persona`). |
+| `topic_id` | `string` | Yes | Topic alert ID (`GET /signal-topics`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `name` | `string \| null` | No | A name for the topic alert. |
+| `about` | `string \| null` | No | What to be alerted about, in plain words: topics, kinds of posts, opinions. |
+| `ignore` | `string \| null` | No | What never to alert on. Routine social posts (congratulations, birthdays, weddings) are never alerts. |
+
+
+
+**Output:** _empty object_
+
+
+---

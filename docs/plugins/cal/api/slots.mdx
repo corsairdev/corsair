@@ -1,0 +1,239 @@
+---
+title: "Cal.com API: Slots"
+sidebarTitle: "Slots"
+description: "Cal.com API reference for Slots: 5 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteReservation
+
+`slots.deleteReservation`
+
+Delete a reserved slot.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.slots.deleteReservation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getReservation
+
+`slots.getReservation`
+
+Get reserved slot.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.slots.getReservation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  eventTypeId?: number | null,
+  slotStart?: string | null,
+  slotEnd?: string | null,
+  slotDuration?: number | null,
+  reservationUid?: string | null,
+  reservationDuration?: number | null,
+  reservationUntil?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`slots.list`
+
+Find available times for a scheduling link, event type or group of hosts.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.slots.list({ eventTypeId: 123, start: '2027-04-02', end: '2027-04-03' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostUsernames` | `string \| string[]` | No | Only for collective event types: returns the slots when just these hosts are all available, instead of every host. Pass usernames separated by commas e.g. ?hostUsernames=alice,bob, or repeat the key e.g. ?hostUsernames=alice&hostUsernames=bob. For a team in an organization, use the hosts' organization usernames. Every username must be a host of the event type, otherwise the request fails with 400 and the message "invalid_hosts". At most 50 distinct usernames of at most 255 characters each. Leaving it out, or passing it empty, returns the slots of every host. A seated event type refuses it with 400. Ignored for other event types, for dynamic events (usernames) and when bookingUidToReschedule is passed: a reschedule keeps the hosts of the original booking. To book the slot with the same hosts, pass the same hostUsernames when creating the booking. |
+| `bookingUidToReschedule` | `string` | No | The unique identifier of the booking being rescheduled. When provided will ensure that the original booking time appears within the returned available slots when rescheduling. |
+| `start` | `string` | Yes | Time starting from which available slots should be checked. Must be in UTC timezone as ISO 8601 datestring. You can pass date without hours which defaults to start of day or specify hours: 2024-08-13 (will have hours 00:00:00 aka at very beginning of the date) or you can specify hours manually like 2024-08-13T09:00:00Z. |
+| `end` | `string` | Yes | Time until which available slots should be checked. Must be in UTC timezone as ISO 8601 datestring. You can pass date without hours which defaults to end of day or specify hours: 2024-08-20 (will have hours 23:59:59 aka at the very end of the date) or you can specify hours manually like 2024-08-20T18:00:00Z. |
+| `organizationSlug` | `string` | No | The slug of the organization to which user with username belongs or team with teamSlug belongs. |
+| `teamSlug` | `string` | No | The slug of the team who owns event type with eventTypeSlug - used when slots are checked for team event type. |
+| `username` | `string` | No | The username of the user who owns event type with eventTypeSlug - used when slots are checked for individual user event type. |
+| `eventTypeSlug` | `string` | No | The slug of the event type for which available slots should be checked. If slug is provided then username or teamSlug must be provided too and if relevant organizationSlug too. |
+| `eventTypeId` | `number` | No | The ID of the event type for which available slots should be checked. |
+| `usernames` | `string` | No | The usernames for which available slots should be checked separated by a comma. Checking slots by usernames is used mainly for dynamic events where there is no specific event but we just want to know when 2 or more people are available. Must contain at least 2 usernames. |
+| `format` | `string` | No | Format of slot times in response. Use 'range' to get start and end times. Use 'time' or omit this query parameter to get only start time. |
+| `duration` | `number` | No | If event type has multiple possible durations then you can specify the desired duration here. Also, if you are fetching slots for a dynamic event then you can specify the duration her which defaults to 30, meaning that returned slots will be each 30 minutes long. |
+| `timeZone` | `string` | No | Time zone in which the available slots should be returned. Defaults to UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | Slots by date, as objects with start and, in range format, end. Seated slots add attendeesCount and bookingUid. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reserve
+
+`slots.reserve`
+
+Reserve a slot. Make a slot not available for others to book for a certain period of time.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.slots.reserve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventTypeId` | `number` | Yes | The ID of the event type for which slot should be reserved. |
+| `slotStart` | `string` | Yes | ISO 8601 datestring in UTC timezone representing available slot. |
+| `slotDuration` | `number` | No | By default slot duration is equal to event type length, but if you want to reserve a slot for an event type that has a variable length you can specify it here as a number in minutes. If you don't have this set explicitly that event type can have one of many lengths you can omit this. |
+| `reservationDuration` | `number` | No | ONLY for authenticated requests with api key, access token or OAuth credentials (ID + secret). For how many minutes the slot should be reserved - for this long time noone else can book this event type at `start` time. If not provided, defaults to 5 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  eventTypeId?: number | null,
+  slotStart?: string | null,
+  slotEnd?: string | null,
+  slotDuration?: number | null,
+  reservationUid?: string | null,
+  reservationDuration?: number | null,
+  reservationUntil?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateReservation
+
+`slots.updateReservation`
+
+Update a reserved slot, or how long the reservation lasts.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.slots.updateReservation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `eventTypeId` | `number` | Yes | The ID of the event type for which slot should be reserved. |
+| `slotStart` | `string` | Yes | ISO 8601 datestring in UTC timezone representing available slot. |
+| `slotDuration` | `number` | No | By default slot duration is equal to event type length, but if you want to reserve a slot for an event type that has a variable length you can specify it here as a number in minutes. If you don't have this set explicitly that event type can have one of many lengths you can omit this. |
+| `reservationDuration` | `number` | No | ONLY for authenticated requests with api key, access token or OAuth credentials (ID + secret). For how many minutes the slot should be reserved - for this long time noone else can book this event type at `start` time. If not provided, defaults to 5 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  eventTypeId?: number | null,
+  slotStart?: string | null,
+  slotEnd?: string | null,
+  slotDuration?: number | null,
+  reservationUid?: string | null,
+  reservationDuration?: number | null,
+  reservationUntil?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

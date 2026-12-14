@@ -1,0 +1,139 @@
+---
+title: "Bland AI API: Test Templates"
+sidebarTitle: "Test Templates"
+description: "Bland AI API reference for Test Templates: 2 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`testTemplates.clone`
+
+Clone a template to create a new scenario bound to your pathway or persona.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.testTemplates.clone({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The template ID to clone. |
+| `pathway_id` | `string` | No | The pathway to bind the cloned scenario to. Exactly one of `pathway_id`, `persona_id`, or `agent_id` is required. |
+| `persona_id` | `string` | No | The persona to bind the cloned scenario to. Exactly one of `pathway_id`, `persona_id`, or `agent_id` is required. |
+| `name` | `string` | No | Override the template name. Defaults to the template's original name. |
+| `description` | `string` | No | Override the template description. |
+| `tester_persona_prompt` | `string` | No | Override the tester persona prompt that drives the simulated caller's behavior. |
+| `max_turns` | `number` | No | Override the maximum number of conversational turns before the test ends. |
+| `request_data` | `Record<string, any>` | No | Override the request data passed to the agent during the test call. |
+| `start_node_id` | `string` | No | Override the starting node for pathway-based scenarios. |
+| `bland_tone_enabled` | `boolean` | No | Override the Bland Tone setting for the test call. |
+| `is_required_for_promotion` | `boolean` | No | Whether to require this scenario to pass before a pathway can be promoted. Default `false`. |
+| `agent_id` | `string` | No | The agent to bind the cloned scenario to. Exactly one of `pathway_id`, `persona_id`, or `agent_id` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scenario` | `object \| null` | No | The newly created scenario object cloned from the template. - `id` (string): The unique identifier for the new scenario. - `name` (string): The scenario name. - `description` (string): The scenario description. - `category` (string): The category inherited from the template. - `tester_persona_prompt` (string): The prompt driving the simulated caller. - `tester_persona_name` (string): The name of the simulated caller persona. - `pathway_id` (string): The pathway this scenario is bound to (if applicable). - `persona_id` (string): The persona this scenario is bound to (if applicable). - `max_turns` (integer): The maximum number of conversational turns. - `request_data` (object): The request data for the test call. - `start_node_id` (string): The starting node ID (if set). - `bland_tone_enabled` (boolean): Whether Bland Tone is enabled. - `is_required_for_promotion` (boolean): Whether this scenario is required for pathway promotion. - `assertions` (array): The assertion objects inherited from the template. - `type` (string): The assertion type. - `config` (object): Configuration specific to the assertion type. - `description` (string): A human-readable description of the assertion. - `created_at` (string): ISO 8601 timestamp of when the scenario was created. |
+
+<AccordionGroup>
+<Accordion title="scenario full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  tester_persona_prompt?: string | null,
+  tester_persona_name?: string | null,
+  pathway_id?: string | null,
+  persona_id?: any | null | null,
+  max_turns?: number | null,
+  request_data?: {
+  } | null,
+  start_node_id?: any | null | null,
+  bland_tone_enabled?: boolean | null,
+  is_required_for_promotion?: boolean | null,
+  assertions?: {
+    type?: string | null,
+    config?: {
+      max_ms?: number | null
+    } | null,
+    description?: string | null
+  }[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`testTemplates.list`
+
+List out-of-box test scenario templates. Templates are automatically seeded on first access.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.testTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | Filter by category (e.g., `VOICEMAIL`, `ANGRY_CALLER`, `HAPPY_PATH`, `EDGE_CASE`, `TRANSFER`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[] \| null` | No | An array of template scenario objects. Each template contains the following fields: - `id` (string): The unique identifier for the template. - `name` (string): The display name of the template. - `description` (string): A description of what the template tests. - `category` (string): The template category (e.g., `VOICEMAIL`, `ANGRY_CALLER`). - `tester_persona_prompt` (string): The prompt that drives the simulated caller's behavior. - `tester_persona_name` (string): The name of the simulated caller persona. - `max_turns` (integer): The maximum number of conversational turns before the test ends. - `assertions` (array): An array of assertion objects that define pass/fail criteria. - `type` (string): The assertion type (e.g., `pathway_node_visited`, `call_transferred`, `latency_below`). - `config` (object): Configuration specific to the assertion type. - `description` (string): A human-readable description of what the assertion checks. |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  tester_persona_prompt?: string | null,
+  tester_persona_name?: string | null,
+  max_turns?: number | null,
+  assertions?: {
+    type?: string | null,
+    config?: {
+      max_ms?: number | null,
+      tone?: string | null,
+      node_name?: string | null
+    } | null,
+    description?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

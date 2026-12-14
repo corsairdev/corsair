@@ -1,0 +1,522 @@
+---
+title: "Lemon Squeezy API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Lemon Squeezy API reference for Subscriptions: 4 `lemonsqueezy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemon Squeezy API reference](/plugins/lemonsqueezy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancel an active subscription. It stays readable but stops renewing
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lemonsqueezy.api.subscriptions.cancel({ subscriptionId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | The subscription to cancel. |
+
+Cancels an active subscription. It stays readable and keeps its history, but stops renewing.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    customer_id?: number | null,
+    order_id?: number | null,
+    order_item_id?: number | null,
+    product_id?: number | null,
+    variant_id?: number | null,
+    product_name?: string | null,
+    variant_name?: string | null,
+    user_name?: string | null,
+    user_email?: string | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    card_brand?: string | null,
+    card_last_four?: string | null,
+    payment_processor?: string | null,
+    pause?: {
+      mode?: string | null,
+      resumes_at?: string | null
+    } | null,
+    cancelled?: boolean | null,
+    trial_ends_at?: string | null,
+    billing_anchor?: number | null,
+    first_subscription_item?: {
+      id?: number | null,
+      subscription_id?: number | null,
+      price_id?: number | null,
+      quantity?: number | null,
+      is_usage_based?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    urls?: {
+      update_payment_method?: string | null,
+      customer_portal?: string | null,
+      customer_portal_update_subscription?: string | null
+    } | null,
+    renews_at?: string | null,
+    ends_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Read one subscription, with its status, renewal date and pause state
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.subscriptions.get({ subscriptionId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | The subscription id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    customer_id?: number | null,
+    order_id?: number | null,
+    order_item_id?: number | null,
+    product_id?: number | null,
+    variant_id?: number | null,
+    product_name?: string | null,
+    variant_name?: string | null,
+    user_name?: string | null,
+    user_email?: string | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    card_brand?: string | null,
+    card_last_four?: string | null,
+    payment_processor?: string | null,
+    pause?: {
+      mode?: string | null,
+      resumes_at?: string | null
+    } | null,
+    cancelled?: boolean | null,
+    trial_ends_at?: string | null,
+    billing_anchor?: number | null,
+    first_subscription_item?: {
+      id?: number | null,
+      subscription_id?: number | null,
+      price_id?: number | null,
+      quantity?: number | null,
+      is_usage_based?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    urls?: {
+      update_payment_method?: string | null,
+      customer_portal?: string | null,
+      customer_portal_update_subscription?: string | null
+    } | null,
+    renews_at?: string | null,
+    ends_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List subscriptions, filtered by store, order, product, variant, email or status
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.subscriptions.list({ storeId: 1, status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The page to read, starting at 1. |
+| `pageSize` | `number` | No | Items per page. Lemon Squeezy caps this at 100. |
+| `sort` | `string` | No | Field to sort by, prefixed with `-` for descending, such as `-createdAt`. The allowed fields differ per resource; an unsupported one answers 400. |
+| `include` | `string[]` | No | Related resources to embed, such as ["subscription-items"]. They arrive in the answer's `included` array. |
+| `storeId` | `number` | No | Only subscriptions in this store. |
+| `orderId` | `number` | No | Only subscriptions from this order. |
+| `orderItemId` | `number` | No | Only subscriptions from this order item. |
+| `productId` | `number` | No | Only subscriptions for this product. |
+| `variantId` | `number` | No | Only subscriptions for this variant. |
+| `userEmail` | `string` | No | Only subscriptions for this email address. |
+| `status` | `on_trial \| active \| paused \| past_due \| unpaid \| cancelled \| expired` | No | Only subscriptions in this status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | Yes | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    customer_id?: number | null,
+    order_id?: number | null,
+    order_item_id?: number | null,
+    product_id?: number | null,
+    variant_id?: number | null,
+    product_name?: string | null,
+    variant_name?: string | null,
+    user_name?: string | null,
+    user_email?: string | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    card_brand?: string | null,
+    card_last_four?: string | null,
+    payment_processor?: string | null,
+    pause?: {
+      mode?: string | null,
+      resumes_at?: string | null
+    } | null,
+    cancelled?: boolean | null,
+    trial_ends_at?: string | null,
+    billing_anchor?: number | null,
+    first_subscription_item?: {
+      id?: number | null,
+      subscription_id?: number | null,
+      price_id?: number | null,
+      quantity?: number | null,
+      is_usage_based?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    urls?: {
+      update_payment_method?: string | null,
+      customer_portal?: string | null,
+      customer_portal_update_subscription?: string | null
+    } | null,
+    renews_at?: string | null,
+    ends_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page: {
+    currentPage: number,
+    from?: number | null,
+    lastPage: number,
+    perPage: number,
+    to?: number | null,
+    total?: number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Move a subscription to another variant, pause or resume it, or change its billing date. A plan change prorates the next charge
+
+**Risk:** `write`
+
+```ts
+await corsair.lemonsqueezy.api.subscriptions.update({ subscriptionId: '1', variantId: 2, invoiceImmediately: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | The subscription to update. |
+| `variantId` | `number` | No | Move the subscription to this variant. Lemon Squeezy prorates the next charge unless `invoiceImmediately` is set. |
+| `invoiceImmediately` | `boolean` | No | Charge the prorated difference now instead of at the next billing date. |
+| `disableProrations` | `boolean` | No | Do not prorate the charge when the plan changes. |
+| `pause` | `object` | No | Pause collection. Only valid on an active subscription. |
+| `unpause` | `boolean` | No | Resume collection on a paused subscription. Sent as `pause: null`, which is how the API unpauses. |
+| `billingAnchor` | `number` | No | Move the billing date to this day of the month, 1 to 31. A day past the month's end uses its last day. |
+
+A variant change prorates the next charge unless `invoiceImmediately` or `disableProrations` says otherwise. `pause` and `unpause` are opposite actions, and at least one change is required.
+
+<AccordionGroup>
+<Accordion title="pause full type">
+
+```text
+{
+  mode: void | free,
+  resumesAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    customer_id?: number | null,
+    order_id?: number | null,
+    order_item_id?: number | null,
+    product_id?: number | null,
+    variant_id?: number | null,
+    product_name?: string | null,
+    variant_name?: string | null,
+    user_name?: string | null,
+    user_email?: string | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    card_brand?: string | null,
+    card_last_four?: string | null,
+    payment_processor?: string | null,
+    pause?: {
+      mode?: string | null,
+      resumes_at?: string | null
+    } | null,
+    cancelled?: boolean | null,
+    trial_ends_at?: string | null,
+    billing_anchor?: number | null,
+    first_subscription_item?: {
+      id?: number | null,
+      subscription_id?: number | null,
+      price_id?: number | null,
+      quantity?: number | null,
+      is_usage_based?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    urls?: {
+      update_payment_method?: string | null,
+      customer_portal?: string | null,
+      customer_portal_update_subscription?: string | null
+    } | null,
+    renews_at?: string | null,
+    ends_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

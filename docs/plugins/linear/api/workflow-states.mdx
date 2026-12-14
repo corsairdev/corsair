@@ -1,0 +1,350 @@
+---
+title: "Linear API: Workflow States"
+sidebarTitle: "Workflow States"
+description: "Linear API reference for Workflow States: 5 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`workflowStates.archive`
+
+Archives an unused status so it is no longer available for new issues. First move or archive every active issue in that status. You must be able to manage the team, and cannot archive reserved or inherited statuses or the last active status of a type.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.workflowStates.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the state to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  position?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`workflowStates.create`
+
+Add an issue status to a team. Requires permission to manage the team; inherited workflows cannot be edited directly.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.workflowStates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The state to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color: string,
+  description?: string | null,
+  id?: string | null,
+  name: string,
+  position?: number | null,
+  teamId: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `workflowState` | `object \| null` | No | The state that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="workflowState full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  position?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workflowStates.get`
+
+An issue status by UUID, including archived statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.workflowStates.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the workflow state to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `color` | `string \| null` | No | Status color as a hexadecimal CSS color, such as #5E6AD2. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `description` | `string \| null` | No | Description of when to use the status. Null if none is set. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `inheritedFrom` | `object \| null` | No | The parent team's workflow state that this state was inherited from. Null if the state is not inherited from a parent team. |
+| `name` | `string \| null` | No | The state's human-readable name (e.g., 'In Progress', 'Done', 'Backlog'). |
+| `position` | `number \| null` | No | The status’s display position within its type group, with lower values first. The type determines the group; changing position does not move a status from one type to another. |
+| `team` | `object \| null` | No | The team whose issues can use this status. |
+| `type` | `string \| null` | No | The type of the state. One of "triage", "backlog", "unstarted", "started", "completed", "canceled", "duplicate". |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="inheritedFrom full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflowStates.list`
+
+List workflow states, optionally by team, with IDs usable in issues.update.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.workflowStates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `includeArchived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  position: number,
+  team: {
+    id: string,
+    name: string,
+    key: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage: boolean,
+  hasPreviousPage: boolean,
+  startCursor?: string | null,
+  endCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflowStates.update`
+
+Update a status’s name, color, description, or position. Requires permission to manage the team. Reserved and inherited statuses cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.workflowStates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the state to update. |
+| `input` | `object` | Yes | A partial state object to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  description?: string | null,
+  name?: string | null,
+  position?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `workflowState` | `object \| null` | No | The state that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="workflowState full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  position?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

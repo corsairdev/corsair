@@ -1,0 +1,229 @@
+---
+title: "MailerSend API: Analytics"
+sidebarTitle: "Analytics"
+description: "MailerSend API reference for Analytics: 4 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getByDate
+
+`analytics.getByDate`
+
+Retrieve data grouped by date, based on activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.analytics.getByDate({
+	date_from: 1796083200,
+	date_to: 1796688000,
+	event: ['sent', 'delivered'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | No | — |
+| `recipient_id` | `string[]` | No | *Not yet implemented* Limits: Max number of recipients: *50* |
+| `date_from` | `number \| string` | Yes | Unix timestamp: `1443651141`, ISO 8601: `2015-10-01T00:00:00Z` or `2015-10-01T00:00:00+00:00`, or datetime: `2015-10-01 00:00:00` Limits: Timestamp is assumed to be `UTC`. Must be lower than `date_to` and no more than 183 days in the past. Rounded down to the start of the day. |
+| `date_to` | `number \| string` | Yes | Unix timestamp: `1443661141`, ISO 8601: `2015-10-01T23:59:59Z` or `2015-10-01T23:59:59+00:00`, or datetime: `2015-10-01 23:59:59` Limits: Timestamp is assumed to be `UTC`. Must be higher than `date_from` and cannot be in the future. Rounded up to the end of the day. |
+| `group_by` | `string` | No | Default: `days` Limits: Possible options: `days`, `weeks`, `months`, `years` |
+| `tags` | `string[]` | No | — |
+| `event` | `string[]` | No | Limits: Possible types: `queued`,`sent`,`delivered`,`soft_bounced`,&lt;br /&gt;`hard_bounced`,`deferred`,`opened`,`clicked`,`unsubscribed`,&lt;br /&gt;`spam_complaints`,`survey_opened`, `survey_submitted`,`opened_unique`,`clicked_unique`, `suppressed` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date_from?: number | string | null,
+  date_to?: number | string | null,
+  group_by?: string | null,
+  stats?: {
+    date?: number | string | null,
+    queued?: number | null,
+    sent?: number | null,
+    delivered?: number | null,
+    opened?: number | null,
+    clicked?: number | null,
+    soft_bounced?: number | null,
+    hard_bounced?: number | null,
+    unsubscribed?: number | null,
+    spam_complaints?: number | null,
+    opened_unique?: number | null,
+    clicked_unique?: number | null,
+    survey_opened?: number | null,
+    survey_submitted?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpensByCountry
+
+`analytics.getOpensByCountry`
+
+Retrieve data grouped by country, based on activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.analytics.getOpensByCountry({ date_from: 1796083200, date_to: 1796688000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | No | — |
+| `recipient_id` | `string[]` | No | *Not yet implemented* Limits: Max number of recipients: *50* |
+| `date_from` | `number \| string` | Yes | Unix timestamp: `1443651141`, ISO 8601: `2015-10-01T00:00:00Z` or `2015-10-01T00:00:00+00:00`, or datetime: `2015-10-01 00:00:00` Limits: Timestamp is assumed to be `UTC`. Must be lower than `date_to` and no more than 183 days in the past. Rounded down to the start of the day. |
+| `date_to` | `number \| string` | Yes | Unix timestamp: `1443661141`, ISO 8601: `2015-10-01T23:59:59Z` or `2015-10-01T23:59:59+00:00`, or datetime: `2015-10-01 23:59:59` Limits: Timestamp is assumed to be `UTC`. Must be higher than `date_from` and cannot be in the future. Rounded up to the end of the day. |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date_from?: number | null,
+  date_to?: number | null,
+  stats?: {
+    name?: string | null,
+    count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpensByReadingEnvironment
+
+`analytics.getOpensByReadingEnvironment`
+
+Retrieve data grouped by the reading environment (webmail, mobile, desktop), based on activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.analytics.getOpensByReadingEnvironment({ date_from: 1796083200, date_to: 1796688000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | No | — |
+| `recipient_id` | `string[]` | No | *Not yet implemented* Limits: Max number of recipients: *50* |
+| `date_from` | `number \| string` | Yes | Unix timestamp: `1443651141`, ISO 8601: `2015-10-01T00:00:00Z` or `2015-10-01T00:00:00+00:00`, or datetime: `2015-10-01 00:00:00` Limits: Timestamp is assumed to be `UTC`. Must be lower than `date_to` and no more than 183 days in the past. Rounded down to the start of the day. |
+| `date_to` | `number \| string` | Yes | Unix timestamp: `1443661141`, ISO 8601: `2015-10-01T23:59:59Z` or `2015-10-01T23:59:59+00:00`, or datetime: `2015-10-01 23:59:59` Limits: Timestamp is assumed to be `UTC`. Must be higher than `date_from` and cannot be in the future. Rounded up to the end of the day. |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date_from?: number | null,
+  date_to?: number | null,
+  stats?: {
+    name?: string | null,
+    count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpensByUserAgent
+
+`analytics.getOpensByUserAgent`
+
+Retrieve data grouped by user-agent name (browser and operating system), based on activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.analytics.getOpensByUserAgent({ date_from: 1796083200, date_to: 1796688000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | No | — |
+| `recipient_id` | `string[]` | No | *Not yet implemented* Limits: Max number of recipients: *50* |
+| `date_from` | `number \| string` | Yes | Unix timestamp: `1443651141`, ISO 8601: `2015-10-01T00:00:00Z` or `2015-10-01T00:00:00+00:00`, or datetime: `2015-10-01 00:00:00` Limits: Timestamp is assumed to be `UTC`. Must be lower than `date_to` and no more than 183 days in the past. Rounded down to the start of the day. |
+| `date_to` | `number \| string` | Yes | Unix timestamp: `1443661141`, ISO 8601: `2015-10-01T23:59:59Z` or `2015-10-01T23:59:59+00:00`, or datetime: `2015-10-01 23:59:59` Limits: Timestamp is assumed to be `UTC`. Must be higher than `date_from` and cannot be in the future. Rounded up to the end of the day. |
+| `tags` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date_from?: number | null,
+  date_to?: number | null,
+  stats?: {
+    name?: string | null,
+    count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

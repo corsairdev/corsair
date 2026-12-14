@@ -1,0 +1,295 @@
+---
+title: "Modal API: Queues"
+sidebarTitle: "Queues"
+description: "Modal API reference for Queues: 8 `modal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Modal API reference](/plugins/modal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clear
+
+`queues.clear`
+
+Remove every value from a Queue partition, or from all partitions with all. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.queues.clear({ name: 'jobs', all: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Queue name. |
+| `partition` | `string` | No | Partition key (1-64 bytes); omit for the default partition. |
+| `all` | `boolean` | No | Clear every partition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`queues.create`
+
+Get a named Queue, creating it if it does not exist. Values are pickled, so Python code reads them as ordinary objects.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.queues.create({ name: 'jobs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Queue name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queueId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`queues.delete`
+
+Delete a Queue and everything in it. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.queues.delete({ name: 'jobs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Queue name. |
+| `allowMissing` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`queues.get`
+
+Remove and return up to `count` values from the front of a Queue, waiting up to timeoutMs for one to arrive. Returns [] when it stays empty. Python tuples and sets come back as arrays, bytes as &#123; $bytes &#125;, other objects as &#123; $pickle: base64 &#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.queues.get({ name: 'jobs', count: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Queue name. |
+| `count` | `number` | No | Defaults to 1. |
+| `partition` | `string` | No | Partition key (1-64 bytes); omit for the default partition. |
+| `timeoutMs` | `number` | No | How long to wait for a value (0 = do not wait). Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `any[]` | Yes | — |
+
+
+
+---
+
+## len
+
+`queues.len`
+
+Number of values in a Queue partition, or in all partitions with total.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.queues.len({ name: 'jobs', total: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Queue name. |
+| `partition` | `string` | No | Partition key (1-64 bytes); omit for the default partition. |
+| `total` | `boolean` | No | Count all partitions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `length` | `number` | Yes | — |
+
+
+
+---
+
+## list
+
+`queues.list`
+
+List the named Queues in an environment with their partition count and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.queues.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `limit` | `number` | No | Most items to return (1-1000, default 100). |
+| `createdBefore` | `number` | No | Cursor: only objects created before this Unix time (pass nextCreatedBefore from the previous page). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queues` | `object[]` | Yes | — |
+| `nextCreatedBefore` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="queues full type">
+
+```text
+{
+  queueId: string,
+  name: string,
+  numPartitions: number,
+  totalSize: number,
+  createdAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## peek
+
+`queues.peek`
+
+Read values from a Queue in order without removing them (decoded as in queues.get).
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.queues.peek({ name: 'jobs', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Queue name. |
+| `partition` | `string` | No | Partition key (1-64 bytes); omit for the default partition. |
+| `limit` | `number` | No | Most items to return (1-1000, default 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `any[]` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+
+
+
+---
+
+## put
+
+`queues.put`
+
+Add values (JSON) to the end of a Queue. &#123; $bytes: base64 &#125; is stored as Python bytes.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.queues.put({
+	name: 'jobs',
+	values: [{ a: 1 }, 'b'],
+	partition: 'p1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `name` | `string` | Yes | Queue name. |
+| `values` | `any[]` | Yes | — |
+| `partition` | `string` | No | Partition key (1-64 bytes); omit for the default partition. |
+| `partitionTtlMs` | `number` | No | How long the partition lives without writes (default 24 hours). |
+| `timeoutMs` | `number` | No | How long to retry while the Queue is full. Defaults to 10000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+

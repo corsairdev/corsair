@@ -1,0 +1,272 @@
+---
+title: "Bland AI API: Blocked Numbers"
+sidebarTitle: "Blocked Numbers"
+description: "Bland AI API reference for Blocked Numbers: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`blockedNumbers.create`
+
+Create one or more block rules to prevent specific phone numbers from reaching your inbound numbers. Call Blocking – Blocked numbers will be rejected before reaching any agent. Blocking can apply globally or to specific inbound lines.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.blockedNumbers.create({
+	numbers: ['+14155550188'],
+	is_global: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numbers` | `string[]` | Yes | A list of phone numbers to block, formatted in E.164 (e.g., `+14155551234`). Maximum 10 numbers per request. |
+| `is_global` | `boolean` | Yes | Set to `true` to block the numbers globally across all inbound numbers. Set to `false` to scope the block to a specific `inbound_number`. You cannot enable both `is_global` and `inbound_number` in the same request. |
+| `inbound_number` | `string` | No | The E.164 formatted inbound number to associate the block with. Required when `is_global` is `false`. |
+| `reason` | `string` | No | Optional text to describe the reason for blocking. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains the number of rules created and the list of created blocks. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or an array of error objects if validation fails. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_count?: number | null,
+  blocks?: {
+    id?: string | null,
+    blocked_number?: string | null,
+    is_global?: boolean | null,
+    inbound_number?: any | null | null,
+    org_id?: string | null,
+    reason?: any | null | null,
+    is_active?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`blockedNumbers.delete`
+
+Permanently delete a block rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.blockedNumbers.delete({ block_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | The unique ID of the block rule to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Confirmation message and ID of the deleted rule. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the rule was not found or deletion failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  deleted_block_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`blockedNumbers.get`
+
+Retrieve the details of a specific block rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.blockedNumbers.get({ block_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | The unique ID of the block rule you wish to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The block rule object if found. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the block ID is invalid or not found. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  blocked_number?: string | null,
+  is_global?: boolean | null,
+  inbound_number?: string | null | null,
+  org_id?: string | null,
+  reason?: string | null | null,
+  is_active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`blockedNumbers.list`
+
+Retrieve block rules associated with your inbound numbers. Block Rule Management – This endpoint returns block rules for either all global blocks or a specific inbound number, depending on the query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.blockedNumbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_number` | `string` | No | The E.164 formatted inbound number to filter results by. If omitted, returns only global block rules. |
+| `active_only` | `boolean` | No | Whether to only return currently active block rules. Default is `true`. Set to `false` to include deleted or inactive rules. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a list of block rules that match the provided filters. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if validation fails. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  blocks?: {
+    id?: string | null,
+    blocked_number?: string | null,
+    is_global?: boolean | null,
+    inbound_number?: string | null,
+    org_id?: string | null,
+    reason?: any | null | null,
+    is_active?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  total_count?: number | null,
+  filters?: {
+    inbound_number?: string | null,
+    active_only?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`blockedNumbers.update`
+
+Update attributes of an existing block rule. You can only update fields like `reason` or `is_active`. Phone numbers and scope (global/inbound) are immutable after creation.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.blockedNumbers.update({ block_id: '123', is_active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_id` | `string` | Yes | The unique ID of the block rule to update. |
+| `reason` | `string` | No | Optional reason for blocking. Set to `null` to remove an existing reason. |
+| `is_active` | `boolean` | Yes | Controls whether the block rule is currently enforced. Set to `false` to disable or `true` to re-enable. Use `null` to leave unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated block rule object. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of validation or lookup errors. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  blocked_number?: string | null,
+  is_global?: boolean | null,
+  inbound_number?: string | null | null,
+  org_id?: string | null,
+  reason?: string | null | null,
+  is_active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

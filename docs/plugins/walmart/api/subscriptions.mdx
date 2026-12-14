@@ -1,0 +1,142 @@
+---
+title: "Walmart Marketplace API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Walmart Marketplace API reference for Subscriptions: 3 `walmart.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`subscriptions.delete`
+
+Delete an existing Marketplace event subscription and stop delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.subscriptions.delete({ subscriptionId: '243ba4d0-b322-11ea-b385-0127e9b85538' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | Unique identifier of the subscription to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| null` | No | Unique identifier of the deleted subscription. |
+| `message` | `string \| null` | No | Confirmation message indicating the subscription was deleted. |
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List the seller’s notification subscriptions with delivery authentication details masked.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | Filter results to a specific subscription by its unique identifier. |
+| `eventType` | `string` | No | Filter results to a specific event type. Refer to the Event Payload section for the list of available event types. |
+| `resourceName` | `string` | No | Filter results to a specific resource (functional category). Refer to the Event Payload section for the list of available resource names. |
+| `status` | `string` | No | Filter results by subscription status. Allowed values: ACTIVE, INACTIVE. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | List of subscriptions that match the request filters. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event?: {
+    eventType?: string | null,
+    subscriptionId?: string | null,
+    partnerId?: string | null,
+    eventVersion?: string | null,
+    resourceName?: string | null,
+    status?: string | null,
+    eventUrl?: string | null,
+    authDetails?: {
+      authMethod?: string | null,
+      userName?: string | null,
+      password?: string | null,
+      authHeaderName?: string | null,
+      authUrl?: string | null,
+      clientSecret?: string | null,
+      clientId?: string | null
+    } | null,
+    headers?: Record<string, string> | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventTypes
+
+`subscriptions.listEventTypes`
+
+List notification event types and supported resource categories and versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.subscriptions.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventTypes` | `object[] \| null` | No | List of event type definitions available for subscription. |
+
+<AccordionGroup>
+<Accordion title="eventTypes full type">
+
+```text
+{
+  resourceName?: string | null,
+  eventType?: string | null,
+  eventVersion?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

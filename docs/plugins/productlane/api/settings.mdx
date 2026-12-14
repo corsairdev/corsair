@@ -1,0 +1,1471 @@
+---
+title: "Productlane API: Settings"
+sidebarTitle: "Settings"
+description: "Productlane API reference for Settings: 30 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createApiKey
+
+`settings.createApiKey`
+
+Mint a new API key with the scopes you name. The key itself is returned once and is never retrievable again. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.createApiKey({
+	label: 'sample-id',
+	scopes: ['sample-id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | — |
+| `scopes` | `string[]` | Yes | — |
+| `expires_at` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `label` | `string` | Yes | — |
+| `key_preview` | `string` | Yes | — |
+| `scopes` | `string[]` | Yes | — |
+| `last_used_at` | `string \| null` | Yes | — |
+| `expires_at` | `string \| null` | Yes | — |
+| `revoked_at` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+
+
+
+---
+
+## createCustomConnector
+
+`settings.createCustomConnector`
+
+Add an `http` or `mcp` connector. An `http` connector shows in the thread sidebar; agent access stays off unless set. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.createCustomConnector({ title: 'content', url: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `logo_url` | `string \| null` | No | — |
+| `type` | `http \| mcp` | No | — |
+| `description` | `string \| null` | No | — |
+| `order` | `number` | No | — |
+| `headers` | `object[]` | No | — |
+| `available_to_agent` | `boolean` | No | — |
+| `agent_tools` | `string[]` | No | — |
+| `internal_blocked_tools` | `string[]` | No | — |
+| `reachable_without_identity` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  id?: string,
+  key: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `url` | `string` | Yes | — |
+| `logo_url` | `string \| null` | Yes | — |
+| `type` | `http \| mcp` | Yes | — |
+| `order` | `number` | Yes | — |
+| `headers` | `object[]` | Yes | — |
+| `available_to_agent` | `boolean` | Yes | — |
+| `agent_tools` | `string[]` | Yes | — |
+| `internal_blocked_tools` | `string[]` | Yes | — |
+| `reachable_without_identity` | `boolean` | Yes | — |
+| `tool_policies` | `any` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  id: string,
+  key: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAllowedEmailDomain
+
+`settings.deleteAllowedEmailDomain`
+
+Remove a domain from the workspace's join list. People with that email domain can no longer join on their own. Requires the admin scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.settings.deleteAllowedEmailDomain({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## deleteCustomConnector
+
+`settings.deleteCustomConnector`
+
+Delete a connector and its stored headers. The sidebar and every agent stop using it at once. Requires the admin scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.settings.deleteCustomConnector({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## deleteWebhook
+
+`settings.deleteWebhook`
+
+Delete a webhook subscription. Deliveries stop immediately. Requires the admin scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.settings.deleteWebhook({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## getAiAgentSettings
+
+`settings.getAiAgentSettings`
+
+Fetch the AI agent's configuration, including its instructions, where it is deployed, and its draft, routine, and close-the-loop settings. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.getAiAgentSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | — |
+| `welcome_message` | `string` | Yes | — |
+| `example_questions` | `string[]` | Yes | — |
+| `custom_instructions` | `string \| null` | Yes | — |
+| `create_linear_issues` | `boolean` | Yes | — |
+| `generate_weekly_summary` | `boolean` | Yes | — |
+| `auto_replies_enabled` | `boolean` | Yes | — |
+| `drafts_enabled` | `boolean` | Yes | — |
+| `drafts_trigger` | `string` | Yes | — |
+| `drafts_close_the_loop_enabled` | `boolean` | Yes | — |
+| `drafts_custom_prompt` | `string \| null` | Yes | — |
+| `routines_enabled` | `boolean` | Yes | — |
+| `routines_prompt` | `string \| null` | Yes | — |
+| `close_loop` | `object` | Yes | — |
+| `deployed_on` | `object` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="close_loop full type">
+
+```text
+{
+  auto_send: boolean,
+  template: string | null,
+  upvote_template: string | null,
+  project_template: string | null
+}
+```
+</Accordion>
+
+<Accordion title="deployed_on full type">
+
+```text
+{
+  slack: boolean,
+  teams: boolean,
+  api: boolean,
+  support_portal: boolean,
+  feature_requests: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomConnector
+
+`settings.getCustomConnector`
+
+Fetch a custom connector by id. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.getCustomConnector({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `url` | `string` | Yes | — |
+| `logo_url` | `string \| null` | Yes | — |
+| `type` | `http \| mcp` | Yes | — |
+| `order` | `number` | Yes | — |
+| `headers` | `object[]` | Yes | — |
+| `available_to_agent` | `boolean` | Yes | — |
+| `agent_tools` | `string[]` | Yes | — |
+| `internal_blocked_tools` | `string[]` | Yes | — |
+| `reachable_without_identity` | `boolean` | Yes | — |
+| `tool_policies` | `any` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  id: string,
+  key: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSsoSettings
+
+`settings.getSsoSettings`
+
+Fetch the SSO configuration and which public surfaces it gates. The signing secret is never returned. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.getSsoSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | — |
+| `token_endpoint` | `string` | Yes | — |
+| `portal_private` | `boolean` | Yes | — |
+| `docs_private` | `boolean` | Yes | — |
+| `roadmap_private` | `boolean` | Yes | — |
+| `changelog_private` | `boolean` | Yes | — |
+| `requests_private` | `boolean` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## getWidgetSettings
+
+`settings.getWidgetSettings`
+
+Fetch the embeddable widget's configuration and which sections it shows. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.getWidgetSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | — |
+| `widget_key` | `string` | Yes | — |
+| `default_view` | `string` | Yes | — |
+| `icon_type` | `string` | Yes | — |
+| `icon_visible` | `boolean` | Yes | — |
+| `size` | `string` | Yes | — |
+| `branding_enabled` | `boolean` | Yes | — |
+| `custom_styling_enabled` | `boolean` | Yes | — |
+| `custom_links_enabled` | `boolean` | Yes | — |
+| `custom_links_heading` | `string \| null` | Yes | — |
+| `contact_avatars_enabled` | `boolean` | Yes | — |
+| `identity_verification_enabled` | `boolean` | Yes | — |
+| `portal_auth_enabled` | `boolean` | Yes | — |
+| `guest_chat_enabled` | `boolean` | Yes | — |
+| `sections` | `object` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+{
+  changelog: boolean,
+  roadmap: boolean,
+  support: boolean,
+  help_center: boolean,
+  ai_chat: boolean,
+  live_chat: boolean,
+  feedback: boolean,
+  whats_new: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkspaceSettings
+
+`settings.getWorkspaceSettings`
+
+Fetch workspace-level configuration: name, domains, SLA, timezone, and inbound email. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.getWorkspaceSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `custom_domain` | `string \| null` | Yes | — |
+| `logo_url` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `sla_enabled` | `boolean` | Yes | — |
+| `sla_use_business_hours` | `boolean` | Yes | — |
+| `max_response_time_hours` | `number \| null` | Yes | — |
+| `office_hours` | `any` | No | — |
+| `email_integration_enabled` | `boolean` | Yes | — |
+| `email_integration_address` | `string \| null` | Yes | — |
+| `domain_company_assignment_enabled` | `boolean` | Yes | — |
+| `auto_switch_contact_to_latest_sender` | `boolean` | Yes | — |
+| `auto_create_linear_customers` | `boolean` | Yes | — |
+| `revenue_currency` | `string` | Yes | — |
+| `revenue_formatting` | `string` | Yes | — |
+| `dark_mode` | `boolean \| null` | Yes | — |
+| `accent_color` | `string` | Yes | — |
+| `accent_text_color` | `string` | Yes | — |
+| `button_text_color` | `string` | Yes | — |
+| `dark_mode_accent_color` | `string` | Yes | — |
+| `dark_mode_accent_text_color` | `string` | Yes | — |
+| `dark_mode_button_text_color` | `string` | Yes | — |
+| `portal_embed_image_url` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## listAllowedEmailDomains
+
+`settings.listAllowedEmailDomains`
+
+List the domains whose users can join the workspace, with their verification state. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.listAllowedEmailDomains({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  domain: string,
+  verified: boolean,
+  verified_at: string | null,
+  verification_email: string,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApiKeys
+
+`settings.listApiKeys`
+
+List the workspace's API keys with their scopes and usage. Only the four-character preview is returned, never the key. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.listApiKeys({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  label: string,
+  key_preview: string,
+  scopes: string[],
+  last_used_at: string | null,
+  expires_at: string | null,
+  revoked_at: string | null,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomConnectors
+
+`settings.listCustomConnectors`
+
+List the workspace's custom connectors with their agent access settings. Header values are never returned. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.listCustomConnectors({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title: string,
+  description: string | null,
+  url: string,
+  logo_url: string | null,
+  type: http | mcp,
+  order: number,
+  headers: {
+    id: string,
+    key: string
+  }[],
+  available_to_agent: boolean,
+  agent_tools: string[],
+  internal_blocked_tools: string[],
+  reachable_without_identity: boolean,
+  tool_policies?: any,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomConnectorTools
+
+`settings.listCustomConnectorTools`
+
+List the tools an `mcp` connector's server advertises, with whether the agent may call each one. Calls the MCP server. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.listCustomConnectorTools({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `refresh` | `0 \| 1 \| true \| false \| yes \| no \| on \| off` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  description: string | null,
+  input_schema?: any,
+  available_to_agent: boolean,
+  blocked_internally: boolean,
+  has_policy: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmailAddresses
+
+`settings.listEmailAddresses`
+
+List the workspace's sending addresses with their auto-reply and DNS state. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.listEmailAddresses({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  email: string,
+  domain: string,
+  inbound_address: string,
+  sender_name: string | null,
+  auto_reply_sender_name: string | null,
+  is_enabled: boolean,
+  is_primary: boolean,
+  is_broadcast_default: boolean,
+  is_forwarding_setup: boolean,
+  auto_reply_enabled: boolean,
+  auto_reply_message: string,
+  ai_agent_enabled: boolean,
+  forwarded_email_handling: string,
+  dns_txt_verified: boolean,
+  dns_cname_verified: boolean,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIntegrationConnections
+
+`settings.listIntegrationConnections`
+
+Report which third-party integrations are connected. Credentials are never returned. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.listIntegrationConnections({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  connected: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebhooks
+
+`settings.listWebhooks`
+
+List webhook subscriptions with their URLs and event patterns. Signing secrets are never returned. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.settings.listWebhooks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  label: string,
+  url: string,
+  events: string[],
+  active: boolean,
+  disabled_at: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTheCustomDomain
+
+`settings.removeTheCustomDomain`
+
+Release the workspace's custom domain. The portal returns to its productlane.com address. Needs the Starter plan and the admin scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.settings.removeTheCustomDomain({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain` | `string \| null` | Yes | — |
+
+
+
+---
+
+## revokeApiKey
+
+`settings.revokeApiKey`
+
+Revoke an API key. It stops authenticating immediately. A key cannot revoke itself. Requires the admin scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.settings.revokeApiKey({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `label` | `string` | Yes | — |
+| `key_preview` | `string` | Yes | — |
+| `scopes` | `string[]` | Yes | — |
+| `last_used_at` | `string \| null` | Yes | — |
+| `expires_at` | `string \| null` | Yes | — |
+| `revoked_at` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+
+
+
+---
+
+## rotateTheSsoSecret
+
+`settings.rotateTheSsoSecret`
+
+Issue a new SSO signing secret. The old one stops verifying at once, so update your identity provider first. Returned once. Needs the Scale plan and the admin scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.settings.rotateTheSsoSecret({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string` | Yes | — |
+
+
+
+---
+
+## rotateWebhookSigningSecret
+
+`settings.rotateWebhookSigningSecret`
+
+Issue a new signing secret for a webhook. The old secret stops verifying at once, so update your receiver first. The new secret is returned once. Requires the admin scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.settings.rotateWebhookSigningSecret({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `secret` | `string` | Yes | — |
+
+
+
+---
+
+## setCustomConnectorToolPolicy
+
+`settings.setCustomConnectorToolPolicy`
+
+Set or remove the field rules the agent's arguments to one `mcp` tool are checked against. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.setCustomConnectorToolPolicy({ id: 'sample-id', tool: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `tool` | `string` | Yes | — |
+| `policy` | `any` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `url` | `string` | Yes | — |
+| `logo_url` | `string \| null` | Yes | — |
+| `type` | `http \| mcp` | Yes | — |
+| `order` | `number` | Yes | — |
+| `headers` | `object[]` | Yes | — |
+| `available_to_agent` | `boolean` | Yes | — |
+| `agent_tools` | `string[]` | Yes | — |
+| `internal_blocked_tools` | `string[]` | Yes | — |
+| `reachable_without_identity` | `boolean` | Yes | — |
+| `tool_policies` | `any` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  id: string,
+  key: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTheCustomDomain
+
+`settings.setTheCustomDomain`
+
+Point a domain you own at this workspace's portal and help center. A workspace can hold one custom domain; contact support to change it later. Needs the Starter plan and the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.setTheCustomDomain({ domain: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain` | `string \| null` | Yes | — |
+
+
+
+---
+
+## updateAiAgentSettings
+
+`settings.updateAiAgentSettings`
+
+Update the agent's instructions, drafts, routines, close-the-loop follow-ups, and deployment surfaces. Enabling a surface makes the agent answer customers there. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.updateAiAgentSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | — |
+| `welcome_message` | `string` | No | — |
+| `example_questions` | `string[]` | No | — |
+| `custom_instructions` | `string \| null` | No | — |
+| `auto_replies_enabled` | `boolean` | No | — |
+| `create_linear_issues` | `boolean` | No | — |
+| `generate_weekly_summary` | `boolean` | No | — |
+| `drafts_enabled` | `boolean` | No | — |
+| `drafts_trigger` | `EVERY_INBOUND_MESSAGE \| NEW_THREADS_ONLY` | No | — |
+| `drafts_close_the_loop_enabled` | `boolean` | No | — |
+| `drafts_custom_prompt` | `string \| null` | No | — |
+| `routines_enabled` | `boolean` | No | — |
+| `routines_prompt` | `string \| null` | No | — |
+| `close_loop_auto_send` | `boolean` | No | — |
+| `close_loop_template` | `string \| null` | No | — |
+| `close_loop_upvote_template` | `string \| null` | No | — |
+| `close_loop_project_template` | `string \| null` | No | — |
+| `deploy_slack` | `boolean` | No | — |
+| `deploy_teams` | `boolean` | No | — |
+| `deploy_api` | `boolean` | No | — |
+| `deploy_support_portal` | `boolean` | No | — |
+| `deploy_feature_requests` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | — |
+| `welcome_message` | `string` | Yes | — |
+| `example_questions` | `string[]` | Yes | — |
+| `custom_instructions` | `string \| null` | Yes | — |
+| `create_linear_issues` | `boolean` | Yes | — |
+| `generate_weekly_summary` | `boolean` | Yes | — |
+| `auto_replies_enabled` | `boolean` | Yes | — |
+| `drafts_enabled` | `boolean` | Yes | — |
+| `drafts_trigger` | `string` | Yes | — |
+| `drafts_close_the_loop_enabled` | `boolean` | Yes | — |
+| `drafts_custom_prompt` | `string \| null` | Yes | — |
+| `routines_enabled` | `boolean` | Yes | — |
+| `routines_prompt` | `string \| null` | Yes | — |
+| `close_loop` | `object` | Yes | — |
+| `deployed_on` | `object` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="close_loop full type">
+
+```text
+{
+  auto_send: boolean,
+  template: string | null,
+  upvote_template: string | null,
+  project_template: string | null
+}
+```
+</Accordion>
+
+<Accordion title="deployed_on full type">
+
+```text
+{
+  slack: boolean,
+  teams: boolean,
+  api: boolean,
+  support_portal: boolean,
+  feature_requests: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomConnector
+
+`settings.updateCustomConnector`
+
+Update a connector's details, headers, and which agents may use it. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.updateCustomConnector({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `url` | `string` | No | — |
+| `logo_url` | `string \| null` | No | — |
+| `type` | `http \| mcp` | No | — |
+| `description` | `string \| null` | No | — |
+| `order` | `number` | No | — |
+| `headers` | `object[]` | No | — |
+| `available_to_agent` | `boolean` | No | — |
+| `agent_tools` | `string[]` | No | — |
+| `internal_blocked_tools` | `string[]` | No | — |
+| `reachable_without_identity` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  id?: string,
+  key: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `url` | `string` | Yes | — |
+| `logo_url` | `string \| null` | Yes | — |
+| `type` | `http \| mcp` | Yes | — |
+| `order` | `number` | Yes | — |
+| `headers` | `object[]` | Yes | — |
+| `available_to_agent` | `boolean` | Yes | — |
+| `agent_tools` | `string[]` | Yes | — |
+| `internal_blocked_tools` | `string[]` | Yes | — |
+| `reachable_without_identity` | `boolean` | Yes | — |
+| `tool_policies` | `any` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  id: string,
+  key: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmailAddressSettings
+
+`settings.updateEmailAddressSettings`
+
+Update an address's sender names, auto-reply, and forwarding behavior. Only the fields you send change. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.updateEmailAddressSettings({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `sender_name` | `string \| null` | No | — |
+| `auto_reply_enabled` | `boolean` | No | — |
+| `auto_reply_message` | `string` | No | — |
+| `is_broadcast_default` | `boolean` | No | — |
+| `forwarded_email_handling` | `AUTO \| ORIGINAL_SENDER \| FORWARDER` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `inbound_address` | `string` | Yes | — |
+| `sender_name` | `string \| null` | Yes | — |
+| `auto_reply_sender_name` | `string \| null` | Yes | — |
+| `is_enabled` | `boolean` | Yes | — |
+| `is_primary` | `boolean` | Yes | — |
+| `is_broadcast_default` | `boolean` | Yes | — |
+| `is_forwarding_setup` | `boolean` | Yes | — |
+| `auto_reply_enabled` | `boolean` | Yes | — |
+| `auto_reply_message` | `string` | Yes | — |
+| `ai_agent_enabled` | `boolean` | Yes | — |
+| `forwarded_email_handling` | `string` | Yes | — |
+| `dns_txt_verified` | `boolean` | Yes | — |
+| `dns_cname_verified` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## updateSsoSettings
+
+`settings.updateSsoSettings`
+
+Update the SSO token endpoint and which public surfaces it gates. Needs the Scale plan and the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.updateSsoSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_endpoint` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+| `portal_private` | `boolean` | No | — |
+| `docs_private` | `boolean` | No | — |
+| `roadmap_private` | `boolean` | No | — |
+| `changelog_private` | `boolean` | No | — |
+| `requests_private` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | — |
+| `token_endpoint` | `string` | Yes | — |
+| `portal_private` | `boolean` | Yes | — |
+| `docs_private` | `boolean` | Yes | — |
+| `roadmap_private` | `boolean` | Yes | — |
+| `changelog_private` | `boolean` | Yes | — |
+| `requests_private` | `boolean` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## updateWebhook
+
+`settings.updateWebhook`
+
+Update a webhook's label, url, events, or active state. Setting active to true also clears an automatic disable. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.updateWebhook({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `label` | `string` | No | — |
+| `url` | `string` | No | — |
+| `events` | `string[]` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `label` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `events` | `string[]` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `disabled_at` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## updateWidgetSettings
+
+`settings.updateWidgetSettings`
+
+Update the widget's appearance and which sections it shows to customers. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.updateWidgetSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | — |
+| `branding_enabled` | `boolean` | No | — |
+| `icon_visible` | `boolean` | No | — |
+| `contact_avatars_enabled` | `boolean` | No | — |
+| `custom_links_enabled` | `boolean` | No | — |
+| `custom_links_heading` | `string \| null` | No | — |
+| `changelog_enabled` | `boolean` | No | — |
+| `roadmap_enabled` | `boolean` | No | — |
+| `support_enabled` | `boolean` | No | — |
+| `help_center_enabled` | `boolean` | No | — |
+| `ai_chat_enabled` | `boolean` | No | — |
+| `live_chat_enabled` | `boolean` | No | — |
+| `guest_chat_enabled` | `boolean` | No | — |
+| `feedback_enabled` | `boolean` | No | — |
+| `whats_new_enabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | — |
+| `widget_key` | `string` | Yes | — |
+| `default_view` | `string` | Yes | — |
+| `icon_type` | `string` | Yes | — |
+| `icon_visible` | `boolean` | Yes | — |
+| `size` | `string` | Yes | — |
+| `branding_enabled` | `boolean` | Yes | — |
+| `custom_styling_enabled` | `boolean` | Yes | — |
+| `custom_links_enabled` | `boolean` | Yes | — |
+| `custom_links_heading` | `string \| null` | Yes | — |
+| `contact_avatars_enabled` | `boolean` | Yes | — |
+| `identity_verification_enabled` | `boolean` | Yes | — |
+| `portal_auth_enabled` | `boolean` | Yes | — |
+| `guest_chat_enabled` | `boolean` | Yes | — |
+| `sections` | `object` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+{
+  changelog: boolean,
+  roadmap: boolean,
+  support: boolean,
+  help_center: boolean,
+  ai_chat: boolean,
+  live_chat: boolean,
+  feedback: boolean,
+  whats_new: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWorkspaceSettings
+
+`settings.updateWorkspaceSettings`
+
+Update workspace name, logo, timezone, SLA configuration, and the Main portal theme. Only the fields you send change. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.settings.updateWorkspaceSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `logo_url` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `sla_enabled` | `boolean` | No | — |
+| `sla_use_business_hours` | `boolean` | No | — |
+| `max_response_time_hours` | `number \| null` | No | — |
+| `domain_company_assignment_enabled` | `boolean` | No | — |
+| `auto_switch_contact_to_latest_sender` | `boolean` | No | — |
+| `auto_create_linear_customers` | `boolean` | No | — |
+| `dark_mode` | `boolean \| null` | No | — |
+| `accent_color` | `string` | No | — |
+| `accent_text_color` | `string` | No | — |
+| `button_text_color` | `string` | No | — |
+| `dark_mode_accent_color` | `string` | No | — |
+| `dark_mode_accent_text_color` | `string` | No | — |
+| `dark_mode_button_text_color` | `string` | No | — |
+| `portal_embed_image_url` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `custom_domain` | `string \| null` | Yes | — |
+| `logo_url` | `string \| null` | Yes | — |
+| `timezone` | `string \| null` | Yes | — |
+| `sla_enabled` | `boolean` | Yes | — |
+| `sla_use_business_hours` | `boolean` | Yes | — |
+| `max_response_time_hours` | `number \| null` | Yes | — |
+| `office_hours` | `any` | No | — |
+| `email_integration_enabled` | `boolean` | Yes | — |
+| `email_integration_address` | `string \| null` | Yes | — |
+| `domain_company_assignment_enabled` | `boolean` | Yes | — |
+| `auto_switch_contact_to_latest_sender` | `boolean` | Yes | — |
+| `auto_create_linear_customers` | `boolean` | Yes | — |
+| `revenue_currency` | `string` | Yes | — |
+| `revenue_formatting` | `string` | Yes | — |
+| `dark_mode` | `boolean \| null` | Yes | — |
+| `accent_color` | `string` | Yes | — |
+| `accent_text_color` | `string` | Yes | — |
+| `button_text_color` | `string` | Yes | — |
+| `dark_mode_accent_color` | `string` | Yes | — |
+| `dark_mode_accent_text_color` | `string` | Yes | — |
+| `dark_mode_button_text_color` | `string` | Yes | — |
+| `portal_embed_image_url` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,392 @@
+---
+title: "Fuse AI API: Linkedin"
+sidebarTitle: "Linkedin"
+description: "Fuse AI API reference for Linkedin: 6 `fuseai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getLinkedinChat
+
+`linkedin.getLinkedinChat`
+
+Get one conversation. One LinkedIn conversation's messages, oldest first: the text, when it was sent, `direction` (`sent` by your seat or `received` from the other side) and the sender's name and profile URL. A message with only an attachment has `text: null`. Rate limit: 120 requests per minute, 10000 per day.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.linkedin.getLinkedinChat({ chatId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  text?: any | null,
+  sentAt?: any | null,
+  direction?: string | null,
+  sender?: {
+    name?: any | null,
+    linkedinUrl?: any | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLinkedinConnectionStatus
+
+`linkedin.getLinkedinConnectionStatus`
+
+Connection status with one person.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.linkedin.getLinkedinConnectionStatus({ linkedinUrl: 'https://example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedinUrl` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicIdentifier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `connectedAccountIds` | `string[] \| null` | No | — |
+| `sentInvitations` | `object[] \| null` | No | — |
+| `receivedInvitations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sentInvitations full type">
+
+```text
+{
+  accountId?: any | null,
+  invitationId?: any | null,
+  invitedAt?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="receivedInvitations full type">
+
+```text
+{
+  accountId?: any | null,
+  invitationId?: any | null,
+  invitedAt?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinkedinChats
+
+`linkedin.listLinkedinChats`
+
+List conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.linkedin.listLinkedinChats({
+	accountId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	since: '2026-12-01T12:00:00Z',
+	to: '2026-12-01T12:00:00Z',
+	search: 'example',
+	pageNum: 1,
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | No | — |
+| `campaignId` | `string` | No | — |
+| `since` | `string` | No | — |
+| `to` | `string` | No | — |
+| `search` | `string` | No | — |
+| `pageNum` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chats` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chats full type">
+
+```text
+{
+  chatId?: string | null,
+  accountId?: string | null,
+  campaignId?: any | null,
+  participants?: {
+    name?: any | null,
+    linkedinUrl?: any | null
+  }[] | null,
+  lastMessage?: any | null,
+  unreadCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  total?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinkedinConnections
+
+`linkedin.listLinkedinConnections`
+
+List connections. The 1st-degree LinkedIn connections of your seats, from Fuse's stored copy: a new connection is stored when LinkedIn reports it and at the latest by the next full resync (every 6 hours). Without `accountId` the list covers every seat you own and every seat shared with you with inbox access; a person connected to two of your seats is listed once per seat. `search` matches the full name. The order is the same on every page, so paging through visits each connection once; it is not by connection date, which the stored copy does not hold. Rate limit: 120 requests per minute, 10000 per day.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.linkedin.listLinkedinConnections({
+	accountId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	search: 'example',
+	pageNum: 1,
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | No | — |
+| `search` | `string` | No | — |
+| `pageNum` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  accountId?: string | null,
+  firstName?: any | null,
+  lastName?: any | null,
+  headline?: any | null,
+  publicIdentifier?: any | null,
+  linkedinUrl?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  total?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinkedinInvitations
+
+`linkedin.listLinkedinInvitations`
+
+List pending connection invitations.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.linkedin.listLinkedinInvitations({
+	type: 'sent',
+	accountId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	linkedinUrl: 'https://example.com',
+	pageNum: 1,
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sent \| received` | No | — |
+| `accountId` | `string` | No | — |
+| `linkedinUrl` | `string` | No | — |
+| `pageNum` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitations` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invitations full type">
+
+```text
+{
+  invitationId?: string | null,
+  accountId?: string | null,
+  type?: string | null,
+  name?: any | null,
+  headline?: any | null,
+  publicIdentifier?: any | null,
+  linkedinUrl?: any | null,
+  invitedAt?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  total?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendLinkedinInvitation
+
+`linkedin.sendLinkedinInvitation`
+
+Send a connection invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.linkedin.sendLinkedinInvitation({
+	idempotencyKey: 'examplee',
+	body: { accountId: 'aaaaaaaaaaaaaaaaaaaaaaaa', linkedinUrl: 'https://example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accountId: string,
+  linkedinUrl: string,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invitation?: {
+    invitationId?: string | null | null,
+    accountId?: string | null,
+    publicIdentifier?: string | null | null,
+    linkedinUrl?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

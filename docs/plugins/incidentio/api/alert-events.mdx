@@ -1,0 +1,73 @@
+---
+title: "incident.io API: Alert Events"
+sidebarTitle: "Alert Events"
+description: "incident.io API reference for Alert Events: 1 `incidentio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ingest
+
+`alertEvents.ingest`
+
+CreateHTTP Alert Events V2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.alertEvents.ingest({
+	alert_source_config_id: '01GW2G3V0S59R238FAHPDS1R66',
+	status: 'firing',
+	title: 'Checkout requests failing',
+	deduplication_key: 'checkout-api-5xx-eu-west-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | No | Token used to authenticate the request, generated when configuring the alert source. Will be consumed via a URL query string parameter |
+| `alert_source_config_id` | `string` | Yes | Which alert source config produced this alert |
+| `query` | `object` | No | Query parameters |
+| `deduplication_key` | `string` | No | A deduplication key which uniquely references this alert from your alert source. For newly created HTTP sources, this field is required. If you send an event with the same deduplication_key multiple times, only one alert will be created in incident.io for this alert source config. You can filter on this field to find the alert created by an event you've sent us. |
+| `description` | `string` | No | Description that optionally adds more detail to title. Supports markdown. |
+| `metadata` | `object` | No | Any additional metadata that you've configured your alert source to parse |
+| `source_url` | `string` | No | If applicable, a link to the alert in the upstream system |
+| `status` | `firing \| resolved` | Yes | Current status of this alert |
+| `title` | `string` | Yes | The title of the alert, parsed from the alert payload according to the alert source configuration |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deduplication_key` | `string \| null` | No | The deduplication key that the event has been processed with |
+| `message` | `string \| null` | No | Human readable message giving detail about the event |
+| `status` | `string \| null` | No | Status of the event |
+
+
+
+---
+

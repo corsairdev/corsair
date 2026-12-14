@@ -1,0 +1,529 @@
+---
+title: "Glean API: Skills"
+sidebarTitle: "Skills"
+description: "Glean API reference for Skills: 9 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`skills.create`
+
+Create a skill from an uploaded SKILL.md, .zip, or .skill bundle. If the authenticated user already has a skill with the same name, the existing skill is superseded with a new version, unless it is source-managed: a same-name create over a GitHub-imported skill returns 409, and the caller syncs the existing skill instead. Two concurrent same-name creates can still produce two skills.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.skills.create({
+	file: { base64: 'UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==', filename: 'skill.zip', contentType: 'application/zip' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | SKILL.md, .zip, or .skill bundle to create. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="skill full type">
+
+```text
+{
+  skill_id?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  latest_version?: number | null,
+  latest_minor_version?: number | null,
+  status?: string | null,
+  origin?: string | null,
+  source_provenance?: {
+    source_url?: string | null,
+    commit_sha?: string | null,
+    imported_at?: string | null,
+    last_synced_at?: string | null,
+    sync_status?: string | null,
+    sync_error?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`skills.delete`
+
+Delete a skill the authenticated caller is allowed to manage. This operation permanently removes all versions of the skill.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.skills.delete({ skill_id: 'skill_finance_reporting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | Glean skill ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number` | Yes | — |
+| `success` | `true` | Yes | Glean accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`skills.download`
+
+Download the latest installable bundle for a skill available to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.skills.download({ skill_id: 'skill_finance_reporting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | Glean skill ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`skills.get`
+
+Retrieve metadata for a skill available to the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.skills.get({ skill_id: 'skill_finance_reporting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | Glean skill ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="skill full type">
+
+```text
+{
+  skill_id?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  latest_version?: number | null,
+  latest_minor_version?: number | null,
+  status?: string | null,
+  origin?: string | null,
+  source_provenance?: {
+    source_url?: string | null,
+    commit_sha?: string | null,
+    imported_at?: string | null,
+    last_synced_at?: string | null,
+    sync_status?: string | null,
+    sync_error?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`skills.import`
+
+Import one or more skills selected from a GitHub source preview. Each source URL is fetched and persisted as an independent skill with source provenance. This operation does not create a durable source resource. The import is atomic: if any source cannot be fetched, validated, or persisted, no skills are created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.skills.import({
+	source_urls: ['https://github.com/anthropics/skills/tree/main/skills/skill-creator'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_urls` | `string[]` | Yes | Resolved GitHub skill URLs selected from a source preview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skills` | `object[] \| null` | No | Imported skills in request order. The import is atomic: either every source persists or none does. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+{
+  skill_id?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  latest_version?: number | null,
+  latest_minor_version?: number | null,
+  status?: string | null,
+  origin?: string | null,
+  source_provenance?: {
+    source_url?: string | null,
+    commit_sha?: string | null,
+    imported_at?: string | null,
+    last_synced_at?: string | null,
+    sync_status?: string | null,
+    sync_error?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`skills.list`
+
+List every custom skill the authenticated caller can access. Built-in skills are excluded: they have no versions, content download, update, or delete, so their identifiers would fail most skill operations. Chat-authored skills shared with the caller without a listed grant are omitted: they stay retrievable by identifier when it is known, but this list does not discover them.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.skills.list({ page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Maximum number of skills to return. Defaults to 20. Maximum is 100. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Skills available to the user. |
+| `has_more` | `boolean \| null` | No | Whether additional results are available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or null when no more results are available. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  skill_id?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  latest_version?: number | null,
+  latest_minor_version?: number | null,
+  status?: string | null,
+  origin?: string | null,
+  source_provenance?: {
+    source_url?: string | null,
+    commit_sha?: string | null,
+    imported_at?: string | null,
+    last_synced_at?: string | null,
+    sync_status?: string | null,
+    sync_error?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`skills.sync`
+
+Refresh one GitHub-imported skill from its stored source URL. If the skill content has changed, this operation creates a new skill version. If the skill is no longer present upstream, the stored skill is left unchanged and must be deleted explicitly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.skills.sync({ skill_id: 'skill_finance_reporting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | ID of the GitHub-imported skill to sync. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit_sha` | `string \| null` | No | Git commit SHA now associated with the skill. |
+| `is_updated` | `boolean \| null` | No | Whether this request created a new skill version. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+
+
+---
+
+## update
+
+`skills.update`
+
+Enable or disable the skill for the authenticated caller without changing its content. The owner's update sets the skill's stored status. Any other caller's update applies only to that caller.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.skills.update({ status: 'ENABLED', skill_id: 'skill_finance_reporting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | Glean skill ID. |
+| `status` | `ENABLED \| DISABLED` | Yes | Activation to apply for the authenticated caller. For the owner, this updates the skill's stored status. For any other caller, it updates only that caller's setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="skill full type">
+
+```text
+{
+  skill_id?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  latest_version?: number | null,
+  latest_minor_version?: number | null,
+  status?: string | null,
+  origin?: string | null,
+  source_provenance?: {
+    source_url?: string | null,
+    commit_sha?: string | null,
+    imported_at?: string | null,
+    last_synced_at?: string | null,
+    sync_status?: string | null,
+    sync_error?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`skills.validate`
+
+Validate a skill bundle without persisting it. Accepts a SKILL.md, .zip, or .skill upload and returns parsed metadata plus the normalized file layout.
+
+**Risk:** `write`
+
+```ts
+await corsair.glean.api.skills.validate({
+	file: { base64: 'UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==', filename: 'skill.zip', contentType: 'application/zip' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | SKILL.md, .zip, or .skill bundle to validate. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `files` | `object[] \| null` | No | Normalized files in the bundle after stripping an optional single root folder. |
+| `warnings` | `object[] \| null` | No | Non-blocking validation warnings. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  display_name?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  path?: string | null,
+  size_bytes?: number | null,
+  is_manifest?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

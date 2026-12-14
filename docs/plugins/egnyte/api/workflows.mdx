@@ -1,0 +1,225 @@
+---
+title: "Egnyte API: Workflows"
+sidebarTitle: "Workflows"
+description: "Egnyte API reference for Workflows: 6 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`workflows.cancel`
+
+Cancel a workflow (POST /pubapi/v1/workflows/&#123;workflowId&#125;/cancel).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.workflows.cancel({ workflowId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Identifier of the workflow to cancel |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`workflows.create`
+
+Create a workflow (POST /pubapi/v1/workflows).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.workflows.create({
+	name: 'Quarterly planning',
+	file: { groupId: '328caaff-08d6-4461-bd52-bb2fbd556420' },
+	steps: [{
+		name: 'Quarterly planning',
+		type: 'TODO',
+		stepOptions: {
+			assignees: [1],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the workflow |
+| `file` | `object` | Yes | Identifier of the file on which the workflow is created |
+| `reasonForChange` | `string` | No | — |
+| `workflowType` | `TODO \| APPROVAL \| REVIEW_APPROVE` | No | — |
+| `steps` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  groupId: string
+}
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  type: TODO | REVIEW | APPROVAL,
+  stepOptions: {
+    assignees: number[],
+    minMustComplete?: number,
+    dueDate?: string,
+    signatureRequired?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`workflows.get`
+
+Get workflow details.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.workflows.get({ workflowId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The unique workflow identifier |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`workflows.list`
+
+List workflows (GET /pubapi/v1/workflows).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignerId` | `number` | No | Return workflows created by a specific user |
+| `assigneeId` | `number` | No | Return workflows assigned to a specific user |
+| `groupId` | `string` | No | Return workflows created on a specific file (groupId of the file) |
+| `status` | `string` | No | Filter workflows by status (NOT_STARTED, IN_PROGRESS, BEING_CANCELLED, CANCELLED, SUSPENDED, COMPLETED) |
+| `completionStatus` | `string` | No | Filter completed workflows by approval status (APPROVED, REJECTED) |
+| `limit` | `number` | No | Maximum number of workflows to return. Defaults to 25 and must be between 1 and 25. |
+| `offset` | `number` | No | Zero‑based index used for pagination |
+| `sortBy` | `string` | No | Sort by NAME, CREATION_DATE, DUE_DATE, COMPLETION_DATE, WORKFLOW_STATUS or WORKFLOW_COMPLETION_STATUS. |
+| `sortDirection` | `string` | No | Sort direction (ASC or DESC) |
+
+
+
+**Output:** `any`
+
+
+---
+
+## tasks.list
+
+`workflows.tasks.list`
+
+List tasks assigned to the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.workflows.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | Filter tasks by status. Valid values are NOT_STARTED, IN_PROGRESS, BEING_CANCELLED, CANCELLED, SUSPENDED, APPROVED, REJECTED or COMPLETED. |
+| `limit` | `number` | No | Maximum number of tasks to return per request. Defaults to 50 and must be between 1 and 50. |
+| `offset` | `number` | No | Zero‑based index used with limit to paginate results. Defaults to 0. |
+| `sortBy` | `string` | No | Field by which to sort results. Accepts NAME, DUE_DATE, STATUS or TASK_TYPE and defaults to DUE_DATE. |
+| `sortDirection` | `string` | No | Sort direction. Either ASC or DESC. Defaults to ASC. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## tasksCompletionSignal.create
+
+`workflows.tasksCompletionSignal.create`
+
+Send completion signal for a webhook task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.workflows.tasksCompletionSignal.create({ workflowId: '328caaff-08d6-4461-bd52-bb2fbd556420', taskId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | Identifier of the workflow |
+| `taskId` | `string` | Yes | Identifier of the task to mark as completed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+

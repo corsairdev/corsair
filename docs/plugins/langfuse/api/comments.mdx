@@ -1,0 +1,151 @@
+---
+title: "Langfuse API: Comments"
+sidebarTitle: "Comments"
+description: "Langfuse API reference for Comments: 3 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Create a comment (POST /api/public/comments).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.comments.create({
+	projectId: 'xyz789',
+	objectType: 'TRACE',
+	objectId: '550e8400-e29b-41d4-a716-446655440000',
+	content: 'The answer cites the shipping policy.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The id of the project to attach the comment to. |
+| `objectType` | `string` | Yes | The type of the object to attach the comment to (trace, observation, session, prompt). |
+| `objectId` | `string` | Yes | The id of the object to attach the comment to. If this does not reference a valid existing object, an error will be thrown. |
+| `content` | `string` | Yes | The content of the comment. May include markdown. Currently limited to 5000 characters. |
+| `authorUserId` | `string \| null` | No | The id of the user who created the comment. Must be a member of the organization that owns the project, otherwise an error will be thrown. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the created object in Langfuse |
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Get a comment by id (GET /api/public/comments/&#123;commentId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.comments.get({ commentId: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `string` | Yes | The unique langfuse identifier of a comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `objectType` | `string \| null` | No | — |
+| `objectId` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `authorUserId` | `string \| null \| null` | No | The user ID of the comment author |
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Get all comments (GET /api/public/comments).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.comments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | Page number, starts at 1. |
+| `limit` | `number \| null` | No | Limit of items per page. If you encounter api issues due to too large page sizes, try to reduce the limit |
+| `objectType` | `string \| null` | No | Filter comments by object type (trace, observation, session, prompt). |
+| `objectId` | `string \| null` | No | Filter comments by object id. If objectType is not provided, an error will be thrown. |
+| `authorUserId` | `string \| null` | No | Filter comments by author user id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  projectId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  objectType?: string | null,
+  objectId?: string | null,
+  content?: string | null,
+  authorUserId?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

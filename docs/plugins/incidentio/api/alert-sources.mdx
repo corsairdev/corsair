@@ -1,0 +1,1774 @@
+---
+title: "incident.io API: Alert Sources"
+sidebarTitle: "Alert Sources"
+description: "incident.io API reference for Alert Sources: 6 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alertSources.create`
+
+Create Alert Sources V2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.alertSources.create({
+	name: 'Checkout API',
+	source_type: 'alertmanager',
+	template: {
+		expressions: [{
+			label: 'Team Slack channel',
+			reference: 'incident.severity',
+			root_reference: 'incident.status',
+			operations: [{ operation_type: 'navigate' }],
+		}],
+		title: {},
+		description: {},
+		attributes: [{
+			alert_attribute_id: 'abc123',
+			binding: {},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertmanager_options` | `object` | No | — |
+| `auto_resolve_incident_alerts` | `boolean` | No | Whether alerts from this source keep counting down to auto-resolve while attached to an incident. Defaults to true. Has no effect without auto_resolve_timeout_minutes. |
+| `auto_resolve_timeout_minutes` | `number` | No | When set, alerts from this source will automatically resolve after this many minutes. |
+| `azure_devops_options` | `object` | No | — |
+| `email_options` | `object` | No | — |
+| `filter_condition_groups` | `object[]` | No | Conditions an incoming event must match to be ingested from this source, evaluated against the event's payload and this source's expressions. When empty or omitted, everything is ingested; otherwise a firing event that doesn't match is dropped and never creates or updates an alert. Resolve events are never filtered. |
+| `fixed_team_id` | `string` | No | Fix the team every alert from this source is attributed to. While set, the team attribute is managed from this field: don't send its binding in the template. |
+| `heartbeat_options` | `object` | No | — |
+| `http_custom_options` | `object` | No | — |
+| `jira_options` | `object` | No | — |
+| `name` | `string` | Yes | Unique name of the alert source |
+| `owning_team_ids` | `string[]` | No | IDs of teams that own this alert source |
+| `rate_limit_sharding` | `object` | No | Controls how this source's ingest rate limit is split into buckets. |
+| `source_type` | `alertmanager \| app_optics \| azure_monitor \| azure_devops \| big_panda \| bugsnag \| checkly \| chronosphere \| cloudwatch \| cloudflare \| coralogix \| cronitor \| crowdstrike_falcon \| dash0 \| datadog \| dynatrace \| elasticsearch \| email \| expel \| git_guardian \| github_issue \| google_cloud \| google_secops \| grafana \| heartbeat \| http \| http_custom \| honeycomb \| icinga2 \| incoming_calls \| jira \| jsm \| logzio \| monte_carlo \| nagios \| new_relic \| opsgenie \| prtg \| pager_duty \| panther \| pingdom \| posthog \| runscope \| sns \| salesforce_case \| sentry \| sentry_metric \| service_now \| splunk \| status_cake \| status_page_views \| sumo_logic \| uptime \| upwind \| vercel \| wiz \| zendesk` | Yes | Type of alert source |
+| `template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="alertmanager_options full type">
+
+```text
+{
+  one_alert_per_group: boolean
+}
+```
+</Accordion>
+
+<Accordion title="azure_devops_options full type">
+
+```text
+{
+  project_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="email_options full type">
+
+```text
+{
+  redactions: (credit_card_numbers | us_social_security_numbers | phone_numbers)[],
+  transform_expression?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter_condition_groups full type">
+
+```text
+{
+  conditions: {
+    operation: string,
+    param_bindings: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }[],
+    subject: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="heartbeat_options full type">
+
+```text
+{
+  failure_threshold?: number,
+  grace_period_seconds?: number,
+  interval_seconds: number
+}
+```
+</Accordion>
+
+<Accordion title="http_custom_options full type">
+
+```text
+{
+  deduplication_key_path: string,
+  transform_expression: string
+}
+```
+</Accordion>
+
+<Accordion title="jira_options full type">
+
+```text
+{
+  project_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="rate_limit_sharding full type">
+
+```text
+{
+  rate_limit_shard_key_path: string
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  attributes: {
+    alert_attribute_id: string,
+    binding: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      merge_strategy?: first_wins | last_wins | append | max | min,
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }
+  }[],
+  description: {
+    literal?: string,
+    reference?: string
+  },
+  expressions: {
+    else_branch?: {
+      result: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    label: string,
+    operations: {
+      branches?: {
+        branches: {
+          condition_groups: {
+            conditions: {
+              operation: string,
+              param_bindings: {
+                array_value?: {
+                  literal?: string,
+                  reference?: string
+                }[],
+                value?: {
+                  literal?: string,
+                  reference?: string
+                }
+              }[],
+              subject: string
+            }[]
+          }[],
+          result: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }
+        }[],
+        returns: {
+          array: boolean,
+          type: string
+        }
+      },
+      cast?: {
+        returns: {
+          array: boolean,
+          type: string
+        }
+      },
+      concatenate?: {
+        reference: string
+      },
+      filter?: {
+        condition_groups: {
+          conditions: {
+            operation: string,
+            param_bindings: {
+              array_value?: {
+                literal?: string,
+                reference?: string
+              }[],
+              value?: {
+                literal?: string,
+                reference?: string
+              }
+            }[],
+            subject: string
+          }[]
+        }[]
+      },
+      navigate?: {
+        reference: string
+      },
+      operation_type: navigate | filter | concatenate | count | min | max | sum | random | first | parse | branches | cast,
+      parse?: {
+        returns: {
+          array: boolean,
+          type: string
+        },
+        source: string
+      }
+    }[],
+    reference: string,
+    root_reference: string
+  }[],
+  is_private?: boolean,
+  title: {
+    literal?: string,
+    reference?: string
+  },
+  visible_to_teams?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_source` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert_source full type">
+
+```text
+{
+  alert_events_url?: string | null,
+  alertmanager_options?: {
+    one_alert_per_group?: boolean | null
+  } | null,
+  auto_resolve_incident_alerts?: boolean | null,
+  auto_resolve_timeout_minutes?: number | null,
+  azure_devops_options?: {
+    project_ids?: string[] | null
+  } | null,
+  email_options?: {
+    email_address?: string | null,
+    redactions?: string[] | null,
+    transform_expression?: string | null
+  } | null,
+  filter_condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  fixed_team_id?: string | null,
+  heartbeat_options?: {
+    failure_threshold?: number | null,
+    grace_period_seconds?: number | null,
+    interval_seconds?: number | null,
+    ping_url?: string | null
+  } | null,
+  http_custom_options?: {
+    deduplication_key_path?: string | null,
+    transform_expression?: string | null
+  } | null,
+  id?: string | null,
+  jira_options?: {
+    project_ids?: string[] | null
+  } | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  rate_limit_sharding?: {
+    rate_limit_shard_key_path?: string | null
+  } | null,
+  secret_token?: string | null,
+  source_type?: string | null,
+  template?: {
+    attributes?: {
+      alert_attribute_id?: string | null,
+      binding?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        merge_strategy?: string | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    }[] | null,
+    description?: {
+      label?: string | null,
+      literal?: string | null,
+      reference?: string | null
+    } | null,
+    expressions?: {
+      else_branch?: {
+        result?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      label?: string | null,
+      operations?: {
+        branches?: {
+          branches?: {
+            condition_groups?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    label?: string | null,
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    label?: string | null,
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null
+            }[] | null,
+            result?: {
+              array_value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            } | null
+          }[] | null,
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null
+        } | null,
+        cast?: {
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null
+        } | null,
+        concatenate?: {
+          reference?: string | null,
+          reference_label?: string | null
+        } | null,
+        filter?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null
+        } | null,
+        navigate?: {
+          reference?: string | null,
+          reference_label?: string | null
+        } | null,
+        operation_type?: string | null,
+        parse?: {
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null,
+          source?: string | null
+        } | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      reference?: string | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null,
+      root_reference?: string | null
+    }[] | null,
+    is_private?: boolean | null,
+    title?: {
+      label?: string | null,
+      literal?: string | null,
+      reference?: string | null
+    } | null,
+    visible_to_teams?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`alertSources.delete`
+
+Delete Alert Sources V2.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.alertSources.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of this alert source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`alertSources.get`
+
+Show Alert Sources V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.alertSources.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of this alert source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_source` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert_source full type">
+
+```text
+{
+  alert_events_url?: string | null,
+  alertmanager_options?: {
+    one_alert_per_group?: boolean | null
+  } | null,
+  auto_resolve_incident_alerts?: boolean | null,
+  auto_resolve_timeout_minutes?: number | null,
+  azure_devops_options?: {
+    project_ids?: string[] | null
+  } | null,
+  email_options?: {
+    email_address?: string | null,
+    redactions?: string[] | null,
+    transform_expression?: string | null
+  } | null,
+  filter_condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  fixed_team_id?: string | null,
+  heartbeat_options?: {
+    failure_threshold?: number | null,
+    grace_period_seconds?: number | null,
+    interval_seconds?: number | null,
+    ping_url?: string | null
+  } | null,
+  http_custom_options?: {
+    deduplication_key_path?: string | null,
+    transform_expression?: string | null
+  } | null,
+  id?: string | null,
+  jira_options?: {
+    project_ids?: string[] | null
+  } | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  rate_limit_sharding?: {
+    rate_limit_shard_key_path?: string | null
+  } | null,
+  secret_token?: string | null,
+  source_type?: string | null,
+  template?: {
+    attributes?: {
+      alert_attribute_id?: string | null,
+      binding?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        merge_strategy?: string | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    }[] | null,
+    description?: {
+      label?: string | null,
+      literal?: string | null,
+      reference?: string | null
+    } | null,
+    expressions?: {
+      else_branch?: {
+        result?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      label?: string | null,
+      operations?: {
+        branches?: {
+          branches?: {
+            condition_groups?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    label?: string | null,
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    label?: string | null,
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null
+            }[] | null,
+            result?: {
+              array_value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            } | null
+          }[] | null,
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null
+        } | null,
+        cast?: {
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null
+        } | null,
+        concatenate?: {
+          reference?: string | null,
+          reference_label?: string | null
+        } | null,
+        filter?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null
+        } | null,
+        navigate?: {
+          reference?: string | null,
+          reference_label?: string | null
+        } | null,
+        operation_type?: string | null,
+        parse?: {
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null,
+          source?: string | null
+        } | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      reference?: string | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null,
+      root_reference?: string | null
+    }[] | null,
+    is_private?: boolean | null,
+    title?: {
+      label?: string | null,
+      literal?: string | null,
+      reference?: string | null
+    } | null,
+    visible_to_teams?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alertSources.list`
+
+List Alert Sources V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.alertSources.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_sources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert_sources full type">
+
+```text
+{
+  alert_events_url?: string | null,
+  alertmanager_options?: {
+    one_alert_per_group?: boolean | null
+  } | null,
+  auto_resolve_incident_alerts?: boolean | null,
+  auto_resolve_timeout_minutes?: number | null,
+  azure_devops_options?: {
+    project_ids?: string[] | null
+  } | null,
+  email_options?: {
+    email_address?: string | null,
+    redactions?: string[] | null,
+    transform_expression?: string | null
+  } | null,
+  filter_condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  fixed_team_id?: string | null,
+  heartbeat_options?: {
+    failure_threshold?: number | null,
+    grace_period_seconds?: number | null,
+    interval_seconds?: number | null,
+    ping_url?: string | null
+  } | null,
+  http_custom_options?: {
+    deduplication_key_path?: string | null,
+    transform_expression?: string | null
+  } | null,
+  id?: string | null,
+  jira_options?: {
+    project_ids?: string[] | null
+  } | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  rate_limit_sharding?: {
+    rate_limit_shard_key_path?: string | null
+  } | null,
+  secret_token?: string | null,
+  source_type?: string | null,
+  template?: {
+    attributes?: {
+      alert_attribute_id?: string | null,
+      binding?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        merge_strategy?: string | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    }[] | null,
+    description?: {
+      label?: string | null,
+      literal?: string | null,
+      reference?: string | null
+    } | null,
+    expressions?: {
+      else_branch?: {
+        result?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      label?: string | null,
+      operations?: {
+        branches?: {
+          branches?: {
+            condition_groups?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    label?: string | null,
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    label?: string | null,
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null
+            }[] | null,
+            result?: {
+              array_value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            } | null
+          }[] | null,
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null
+        } | null,
+        cast?: {
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null
+        } | null,
+        concatenate?: {
+          reference?: string | null,
+          reference_label?: string | null
+        } | null,
+        filter?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null
+        } | null,
+        navigate?: {
+          reference?: string | null,
+          reference_label?: string | null
+        } | null,
+        operation_type?: string | null,
+        parse?: {
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null,
+          source?: string | null
+        } | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      reference?: string | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null,
+      root_reference?: string | null
+    }[] | null,
+    is_private?: boolean | null,
+    title?: {
+      label?: string | null,
+      literal?: string | null,
+      reference?: string | null
+    } | null,
+    visible_to_teams?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`alertSources.replace`
+
+Update Alert Sources V2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.alertSources.replace({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	name: 'Checkout API',
+	template: {
+		expressions: [{
+			label: 'Team Slack channel',
+			reference: 'incident.severity',
+			root_reference: 'incident.status',
+			operations: [{ operation_type: 'navigate' }],
+		}],
+		title: {},
+		description: {},
+		attributes: [{
+			alert_attribute_id: 'abc123',
+			binding: {},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of this alert source |
+| `alertmanager_options` | `object` | No | — |
+| `auto_resolve_incident_alerts` | `boolean` | No | Whether alerts from this source keep counting down to auto-resolve while attached to an incident. Defaults to true. Has no effect without auto_resolve_timeout_minutes. |
+| `auto_resolve_timeout_minutes` | `number` | No | When set, alerts from this source will automatically resolve after this many minutes. |
+| `azure_devops_options` | `object` | No | — |
+| `disabled` | `boolean` | No | For heartbeat sources, set to true to disable monitoring |
+| `email_options` | `object` | No | — |
+| `filter_condition_groups` | `object[]` | No | Conditions an incoming event must match to be ingested from this source, evaluated against the event's payload and this source's expressions. When empty, everything is ingested; otherwise a firing event that doesn't match is dropped and never creates or updates an alert. Resolve events are never filtered. Omit to leave unchanged. |
+| `fixed_team_id` | `string` | No | Fix the team every alert from this source is attributed to. While set, the team attribute is managed from this field: a team binding sent in the template is ignored. Omit to leave unchanged; set to an empty string to clear it, making the team attribute editable again. |
+| `heartbeat_options` | `object` | No | — |
+| `http_custom_options` | `object` | No | — |
+| `jira_options` | `object` | No | — |
+| `name` | `string` | Yes | Unique name of the alert source |
+| `owning_team_ids` | `string[]` | No | IDs of teams that own this alert source |
+| `rate_limit_sharding` | `object` | No | Controls how this source's ingest rate limit is split into buckets. |
+| `template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="alertmanager_options full type">
+
+```text
+{
+  one_alert_per_group: boolean
+}
+```
+</Accordion>
+
+<Accordion title="azure_devops_options full type">
+
+```text
+{
+  project_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="email_options full type">
+
+```text
+{
+  redactions: (credit_card_numbers | us_social_security_numbers | phone_numbers)[],
+  transform_expression?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter_condition_groups full type">
+
+```text
+{
+  conditions: {
+    operation: string,
+    param_bindings: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }[],
+    subject: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="heartbeat_options full type">
+
+```text
+{
+  failure_threshold?: number,
+  grace_period_seconds?: number,
+  interval_seconds: number
+}
+```
+</Accordion>
+
+<Accordion title="http_custom_options full type">
+
+```text
+{
+  deduplication_key_path: string,
+  transform_expression: string
+}
+```
+</Accordion>
+
+<Accordion title="jira_options full type">
+
+```text
+{
+  project_ids: string[]
+}
+```
+</Accordion>
+
+<Accordion title="rate_limit_sharding full type">
+
+```text
+{
+  rate_limit_shard_key_path: string
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  attributes: {
+    alert_attribute_id: string,
+    binding: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      merge_strategy?: first_wins | last_wins | append | max | min,
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }
+  }[],
+  description: {
+    literal?: string,
+    reference?: string
+  },
+  expressions: {
+    else_branch?: {
+      result: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    label: string,
+    operations: {
+      branches?: {
+        branches: {
+          condition_groups: {
+            conditions: {
+              operation: string,
+              param_bindings: {
+                array_value?: {
+                  literal?: string,
+                  reference?: string
+                }[],
+                value?: {
+                  literal?: string,
+                  reference?: string
+                }
+              }[],
+              subject: string
+            }[]
+          }[],
+          result: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }
+        }[],
+        returns: {
+          array: boolean,
+          type: string
+        }
+      },
+      cast?: {
+        returns: {
+          array: boolean,
+          type: string
+        }
+      },
+      concatenate?: {
+        reference: string
+      },
+      filter?: {
+        condition_groups: {
+          conditions: {
+            operation: string,
+            param_bindings: {
+              array_value?: {
+                literal?: string,
+                reference?: string
+              }[],
+              value?: {
+                literal?: string,
+                reference?: string
+              }
+            }[],
+            subject: string
+          }[]
+        }[]
+      },
+      navigate?: {
+        reference: string
+      },
+      operation_type: navigate | filter | concatenate | count | min | max | sum | random | first | parse | branches | cast,
+      parse?: {
+        returns: {
+          array: boolean,
+          type: string
+        },
+        source: string
+      }
+    }[],
+    reference: string,
+    root_reference: string
+  }[],
+  is_private?: boolean,
+  title: {
+    literal?: string,
+    reference?: string
+  },
+  visible_to_teams?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_source` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert_source full type">
+
+```text
+{
+  alert_events_url?: string | null,
+  alertmanager_options?: {
+    one_alert_per_group?: boolean | null
+  } | null,
+  auto_resolve_incident_alerts?: boolean | null,
+  auto_resolve_timeout_minutes?: number | null,
+  azure_devops_options?: {
+    project_ids?: string[] | null
+  } | null,
+  email_options?: {
+    email_address?: string | null,
+    redactions?: string[] | null,
+    transform_expression?: string | null
+  } | null,
+  filter_condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  fixed_team_id?: string | null,
+  heartbeat_options?: {
+    failure_threshold?: number | null,
+    grace_period_seconds?: number | null,
+    interval_seconds?: number | null,
+    ping_url?: string | null
+  } | null,
+  http_custom_options?: {
+    deduplication_key_path?: string | null,
+    transform_expression?: string | null
+  } | null,
+  id?: string | null,
+  jira_options?: {
+    project_ids?: string[] | null
+  } | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  rate_limit_sharding?: {
+    rate_limit_shard_key_path?: string | null
+  } | null,
+  secret_token?: string | null,
+  source_type?: string | null,
+  template?: {
+    attributes?: {
+      alert_attribute_id?: string | null,
+      binding?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        merge_strategy?: string | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    }[] | null,
+    description?: {
+      label?: string | null,
+      literal?: string | null,
+      reference?: string | null
+    } | null,
+    expressions?: {
+      else_branch?: {
+        result?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      label?: string | null,
+      operations?: {
+        branches?: {
+          branches?: {
+            condition_groups?: {
+              conditions?: {
+                operation?: {
+                  label?: string | null,
+                  value?: string | null
+                } | null,
+                param_bindings?: {
+                  array_value?: {
+                    label?: string | null,
+                    literal?: string | null,
+                    reference?: string | null
+                  }[] | null,
+                  value?: {
+                    label?: string | null,
+                    literal?: string | null,
+                    reference?: string | null
+                  } | null
+                }[] | null,
+                subject?: {
+                  label?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null
+            }[] | null,
+            result?: {
+              array_value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            } | null
+          }[] | null,
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null
+        } | null,
+        cast?: {
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null
+        } | null,
+        concatenate?: {
+          reference?: string | null,
+          reference_label?: string | null
+        } | null,
+        filter?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null
+        } | null,
+        navigate?: {
+          reference?: string | null,
+          reference_label?: string | null
+        } | null,
+        operation_type?: string | null,
+        parse?: {
+          returns?: {
+            array?: boolean | null,
+            type?: string | null
+          } | null,
+          source?: string | null
+        } | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      reference?: string | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null,
+      root_reference?: string | null
+    }[] | null,
+    is_private?: boolean | null,
+    title?: {
+      label?: string | null,
+      literal?: string | null,
+      reference?: string | null
+    } | null,
+    visible_to_teams?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`alertSources.validate`
+
+Validate Alert Sources V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.alertSources.validate({
+	source_type: 'alertmanager',
+	template: {
+		expressions: [{
+			label: 'Team Slack channel',
+			reference: 'incident.severity',
+			root_reference: 'incident.status',
+			operations: [{ operation_type: 'navigate' }],
+		}],
+		title: {},
+		description: {},
+		attributes: [{
+			alert_attribute_id: 'abc123',
+			binding: {},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owning_team_ids` | `string[]` | No | IDs of teams that own this alert source |
+| `source_type` | `alertmanager \| app_optics \| azure_monitor \| azure_devops \| big_panda \| bugsnag \| checkly \| chronosphere \| cloudwatch \| cloudflare \| coralogix \| cronitor \| crowdstrike_falcon \| dash0 \| datadog \| dynatrace \| elasticsearch \| email \| expel \| git_guardian \| github_issue \| google_cloud \| google_secops \| grafana \| heartbeat \| http \| http_custom \| honeycomb \| icinga2 \| incoming_calls \| jira \| jsm \| logzio \| monte_carlo \| nagios \| new_relic \| opsgenie \| prtg \| pager_duty \| panther \| pingdom \| posthog \| runscope \| sns \| salesforce_case \| sentry \| sentry_metric \| service_now \| splunk \| status_cake \| status_page_views \| sumo_logic \| uptime \| upwind \| vercel \| wiz \| zendesk` | Yes | Type of alert source |
+| `template` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  attributes: {
+    alert_attribute_id: string,
+    binding: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      merge_strategy?: first_wins | last_wins | append | max | min,
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }
+  }[],
+  description: {
+    literal?: string,
+    reference?: string
+  },
+  expressions: {
+    else_branch?: {
+      result: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    label: string,
+    operations: {
+      branches?: {
+        branches: {
+          condition_groups: {
+            conditions: {
+              operation: string,
+              param_bindings: {
+                array_value?: {
+                  literal?: string,
+                  reference?: string
+                }[],
+                value?: {
+                  literal?: string,
+                  reference?: string
+                }
+              }[],
+              subject: string
+            }[]
+          }[],
+          result: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }
+        }[],
+        returns: {
+          array: boolean,
+          type: string
+        }
+      },
+      cast?: {
+        returns: {
+          array: boolean,
+          type: string
+        }
+      },
+      concatenate?: {
+        reference: string
+      },
+      filter?: {
+        condition_groups: {
+          conditions: {
+            operation: string,
+            param_bindings: {
+              array_value?: {
+                literal?: string,
+                reference?: string
+              }[],
+              value?: {
+                literal?: string,
+                reference?: string
+              }
+            }[],
+            subject: string
+          }[]
+        }[]
+      },
+      navigate?: {
+        reference: string
+      },
+      operation_type: navigate | filter | concatenate | count | min | max | sum | random | first | parse | branches | cast,
+      parse?: {
+        returns: {
+          array: boolean,
+          type: string
+        },
+        source: string
+      }
+    }[],
+    reference: string,
+    root_reference: string
+  }[],
+  is_private?: boolean,
+  title: {
+    literal?: string,
+    reference?: string
+  },
+  visible_to_teams?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+

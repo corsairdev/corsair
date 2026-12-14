@@ -1,0 +1,458 @@
+---
+title: "Revolut Business API: Suppliers"
+sidebarTitle: "Suppliers"
+description: "Revolut Business API reference for Suppliers: 8 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`suppliers.archive`
+
+Archive a supplier, based on its ID. Archiving is a soft delete: the supplier is archived, not deleted. Historical records that reference the supplier, such as bills, keep a snapshot of its details. Repeating the request for an already archived supplier returns a `404` error. Suppliers managed by a connected accounting integration, and suppliers with an export to the integration in progress, cannot be archived. A successful response does not get any content in return.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.suppliers.archive({ id: '8d831292-f950-4c5a-83f9-030df8cacd3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the supplier to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`suppliers.create`
+
+Create a supplier for your business. Suppliers are the accounting suppliers that your bills (https://help.revolut.com/business/help/integrating-with-external-apps/introduction-to-billpay/) are matched against, including those synchronised from connected accounting integrations (BillPay). You must provide an `Idempotency-Key` header with each creation request. The key is stored and honoured for at least 24 hours; the retention period can be longer. - Each key can be used to create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload. - Failed requests do not consume the key, so you can safely retry a failed request with the same key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.suppliers.create({
+	idempotencyKey: 'e0d4131c-42b5-4d06-9f3b-8d0a3f5c7a91',
+	name: 'Office Supplies Ltd',
+	recipients: [{ counterparty_id: '6a37383e-cfd3-4a2f-aa81-e3a6e6939efa', recipient_id: '2a3520af-e6f7-416c-821e-0e83ffac1dfa', recipient_type: 'external' }],
+	currency: 'GBP',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | A unique key for this supplier creation, provided as a UUID and scoped to your business. Each key can create only one supplier. Reusing a previously used key returns a `409` error, regardless of the request payload. A used key remains consumed, including after the created supplier is archived. Failed requests do not consume the key. |
+| `name` | `string` | Yes | The name of the supplier. Must be unique among your active suppliers. |
+| `recipients` | `object[]` | Yes | The recipient mappings to assign to the supplier. A mapping associates the supplier with a payment recipient from your [counterparties](https://developer.revolut.com/docs/api/business#tag-counterparties). You can replace the whole mapping set later with the [replace recipient mappings operation](https://developer.revolut.com/docs/api/business#replace-supplier-recipients). |
+| `email` | `string \| null` | No | The manually added contact email override for the supplier. Takes precedence over the contact email provided by the connected accounting integration. When set, the value appears in both `email` and `manual_override_email` in the response. Omit the field or send `null` for no override on creation. |
+| `currency` | `string` | No | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `reassign` | `boolean` | No | Set to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one, instead of returning a conflict. The other supplier keeps its mappings in non-conflicting currencies. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  counterparty_id: string,
+  recipient_id: string,
+  recipient_type: external | internal | card | biller | pix
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the supplier. |
+| `name` | `string \| null` | No | The name of the supplier. |
+| `state` | `string \| null` | No | The state of the supplier. The API can return: \| Value \| Description \| \| --- \| --- \| \| **`active`** \| The supplier is active. Suppliers created through the API are active immediately. \| \| **`pending`** \| The supplier is awaiting asynchronous creation in the connected accounting system. When the creation completes, the supplier becomes `active`. \| |
+| `external_id` | `string \| null` | No | The identifier of the supplier in the connected accounting integration. Omitted when unavailable. |
+| `created_at` | `string \| null` | No | The date and time the supplier was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the supplier was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `currency` | `string \| null` | No | The supplier's currency in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format. Absent when the supplier supports multiple currencies. |
+| `multi_currency_supported` | `boolean \| null` | No | Indicates whether the supplier can be mapped to recipients in more than one currency. The value is `true` when the supplier has no currency set and `false` when a currency is set. |
+| `recipients` | `object[] \| null` | No | The recipients mapped to the supplier. A mapping associates the supplier with a payment recipient from your [counterparties](https://developer.revolut.com/docs/api/business#tag-counterparties). |
+| `creator` | `object \| null` | No | The details of the team member who created the supplier. Omitted when: - The supplier was created through the API, because such a creation is business-scoped and no individual creator is recorded. - The stored creator's identity is no longer available, for example when the team member has left the company. |
+| `email` | `string \| null` | No | The effective contact email of the supplier. The manually added override (`manual_override_email`) takes precedence over the email from the accounting integration. Omitted when neither value exists. |
+| `manual_override_email` | `string \| null` | No | The manually added contact email override set for the supplier. |
+| `integration` | `object \| null` | No | Details of the accounting integration that manages the supplier. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  counterparty_id?: string | null,
+  recipient_id?: string | null,
+  recipient_type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  qualifier?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`suppliers.get`
+
+Get the details of a specific supplier, based on its ID. Returns suppliers in `active` or `pending` state. Archived suppliers return a `404` error.
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.suppliers.get({ id: '8d831292-f950-4c5a-83f9-030df8cacd3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the supplier to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the supplier. |
+| `name` | `string \| null` | No | The name of the supplier. |
+| `state` | `string \| null` | No | The state of the supplier. The API can return: \| Value \| Description \| \| --- \| --- \| \| **`active`** \| The supplier is active. Suppliers created through the API are active immediately. \| \| **`pending`** \| The supplier is awaiting asynchronous creation in the connected accounting system. When the creation completes, the supplier becomes `active`. \| |
+| `external_id` | `string \| null` | No | The identifier of the supplier in the connected accounting integration. Omitted when unavailable. |
+| `created_at` | `string \| null` | No | The date and time the supplier was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the supplier was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `currency` | `string \| null` | No | The supplier's currency in [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) format. Absent when the supplier supports multiple currencies. |
+| `multi_currency_supported` | `boolean \| null` | No | Indicates whether the supplier can be mapped to recipients in more than one currency. The value is `true` when the supplier has no currency set and `false` when a currency is set. |
+| `recipients` | `object[] \| null` | No | The recipients mapped to the supplier. A mapping associates the supplier with a payment recipient from your [counterparties](https://developer.revolut.com/docs/api/business#tag-counterparties). |
+| `creator` | `object \| null` | No | The details of the team member who created the supplier. Omitted when: - The supplier was created through the API, because such a creation is business-scoped and no individual creator is recorded. - The stored creator's identity is no longer available, for example when the team member has left the company. |
+| `email` | `string \| null` | No | The effective contact email of the supplier. The manually added override (`manual_override_email`) takes precedence over the email from the accounting integration. Omitted when neither value exists. |
+| `manual_override_email` | `string \| null` | No | The manually added contact email override set for the supplier. |
+| `integration` | `object \| null` | No | Details of the accounting integration that manages the supplier. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  counterparty_id?: string | null,
+  recipient_id?: string | null,
+  recipient_type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  qualifier?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfiguration
+
+`suppliers.getConfiguration`
+
+Get the supplier creation configuration for your business. The response tells you whether suppliers that you create must have a currency set (`currency_required`), and which currencies your business can use (`available_currencies`). A currency is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting.
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.suppliers.getConfiguration({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency_required` | `boolean \| null` | No | Indicates whether suppliers that you create must have a currency set. This is required for some accounting integrations, such as NetSuite, QuickBooks Online, Zoho Books, and Visma eAccounting. |
+| `available_currencies` | `string[] \| null` | No | The currencies that your business can use for suppliers. |
+
+
+
+---
+
+## list
+
+`suppliers.list`
+
+Retrieve a list of suppliers for your business. The list includes suppliers in `active` and `pending` state. Results are sorted by the `created_at` date in reverse chronological order. Suppliers created at the same time are sorted by supplier ID in descending order. The list is paginated. The default page size is 100, and you can request up to 500 suppliers per page. - If the number of results exceeds the page size, the response also returns a cursor for the next page under `next_page_token`. To get the next page of results, make a new request using that `next_page_token` value in `page_token`. - If the number of results is smaller than the page size, `next_page_token` is not returned. You can narrow down the results by creation date with the `from` and `to` parameters. Both bounds are inclusive. Each supplier in the response is a simplified representation. To get the full details of a supplier, including the `creator`, retrieve the supplier by ID (https://developer.revolut.com/docs/api/business#get-supplier). To look up suppliers by recipient, provide all three recipient lookup parameters together: `counterparty_id`, `recipient_id`, and `recipient_type`. This lookup returns every supplier that is mapped to the recipient, including suppliers linked to the same recipient in different currencies. Each supplier appears once in the results, and normal pagination applies.
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.suppliers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The page size, that is, the maximum number of items to return per page. |
+| `page_token` | `string` | No | An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response. Used for pagination when the total number of results exceeds the maximum number per page. To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response. Omit this parameter to fetch the first page. Keep paginating as long as the response contains `next_page_token`, even when a page is empty. :::note If there are no more results to fetch, `next_page_token` is not returned in the response. ::: |
+| `from` | `string` | No | Retrieves only suppliers created at or after this timestamp (`created_at` &gt;= `from`). Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `to` | `string` | No | Retrieves only suppliers created at or before this timestamp (`created_at` &lt;= `to`). Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `currency` | `string[]` | No | Retrieves suppliers filtered by the specified currencies. The filter matches the currency assigned to the supplier, so suppliers that support multiple currencies are **not** matched. To specify multiple values, follow this pattern: `currency={VALUE1}&currency={VALUE2}`. |
+| `counterparty_id` | `string` | No | The ID of the counterparty whose recipients you want to look up. Must be provided together with `recipient_id` and `recipient_type`. |
+| `recipient_id` | `string` | No | The ID of the recipient to look up. Must be provided together with `counterparty_id` and `recipient_type`. |
+| `recipient_type` | `external \| internal \| card \| biller \| pix` | No | The type of the recipient to look up. Must be provided together with `counterparty_id` and `recipient_id`. The API supports: \| Value \| Description \| \| --- \| --- \| \| **`external`** \| A recipient bank account belonging to the specified counterparty. \| \| **`internal`** \| A Revolut recipient identified by the profile associated with the counterparty. \| \| **`card`** \| A recipient card belonging to the specified counterparty. \| :::note The `biller` and `pix` types are reserved for future support and are rejected with a validation error. ::: |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppliers` | `object[] \| null` | No | The list of suppliers in the current page. |
+| `next_page_token` | `string \| null` | No | An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response. Used for pagination when the total number of results exceeds the maximum number per page. To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response. Omit this parameter to fetch the first page. Keep paginating as long as the response contains `next_page_token`, even when a page is empty. :::note If there are no more results to fetch, `next_page_token` is not returned in the response. ::: |
+
+<AccordionGroup>
+<Accordion title="suppliers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  currency?: string | null,
+  recipients?: {
+    counterparty_id?: string | null,
+    recipient_id?: string | null,
+    recipient_type?: string | null,
+    name?: string | null
+  }[] | null,
+  export_failure_reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceRecipients
+
+`suppliers.replaceRecipients`
+
+Replace the complete recipient mapping set of a supplier, based on its ID. The request atomically replaces the supplier's existing recipient mappings with the provided set. - Send an empty `recipients` array to remove all mappings from the supplier. - Set `reassign` to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one. The other supplier keeps its mappings in non-conflicting currencies. - A request can contain at most 100 recipients. Duplicate recipients are deduplicated. A successful response does not get any content in return.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.suppliers.replaceRecipients({
+	id: '8d831292-f950-4c5a-83f9-030df8cacd3f',
+	recipients: [{ counterparty_id: '6a37383e-cfd3-4a2f-aa81-e3a6e6939efa', recipient_id: '2a3520af-e6f7-416c-821e-0e83ffac1dfa', recipient_type: 'external' }],
+	reassign: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the supplier whose recipients you want to replace. |
+| `recipients` | `object[]` | Yes | The **complete new** recipient mapping set, up to 100 entries before deduplication. Duplicate recipients are deduplicated. Send an empty array to remove all mappings from the supplier. |
+| `reassign` | `boolean \| null` | No | Set to `true` to move recipient mappings that conflict with the supplier's currency from another supplier to this one, instead of returning a conflict. The other supplier keeps its mappings in non-conflicting currencies. When omitted or `null`, this defaults to `false`. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  counterparty_id: string,
+  recipient_id: string,
+  recipient_type: external | internal | card | biller | pix
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## search
+
+`suppliers.search`
+
+Search suppliers by name with a case-insensitive partial match. All matching suppliers are returned, including suppliers that are linked to the same recipient in different currencies. Each supplier in the response is a simplified representation. To get the full details of a supplier, including the `creator`, retrieve the supplier by ID (https://developer.revolut.com/docs/api/business#get-supplier). The supplier search is read-only. The search request is safe to retry and does not require an `Idempotency-Key`.
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.suppliers.search({
+	filter: { name: 'office' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | Yes | The filters to apply to the search. |
+| `limit` | `number` | No | The page size, that is, the maximum number of items to return per page. |
+| `page_token` | `string` | No | An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response. Used for pagination when the total number of results exceeds the maximum number per page. To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response. Omit this parameter to fetch the first page. Keep paginating as long as the response contains `next_page_token`, even when a page is empty. :::note If there are no more results to fetch, `next_page_token` is not returned in the response. ::: |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  name: string,
+  currency?: string[],
+  created_at?: {
+    from?: string,
+    to?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppliers` | `object[] \| null` | No | The list of suppliers in the current page. |
+| `next_page_token` | `string \| null` | No | An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response. Used for pagination when the total number of results exceeds the maximum number per page. To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response. Omit this parameter to fetch the first page. Keep paginating as long as the response contains `next_page_token`, even when a page is empty. :::note If there are no more results to fetch, `next_page_token` is not returned in the response. ::: |
+
+<AccordionGroup>
+<Accordion title="suppliers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  currency?: string | null,
+  recipients?: {
+    counterparty_id?: string | null,
+    recipient_id?: string | null,
+    recipient_type?: string | null,
+    name?: string | null
+  }[] | null,
+  export_failure_reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`suppliers.update`
+
+Update a supplier, based on its ID. You can update only the supplier's `name` and `email`. The currency of a supplier cannot be changed. Updates apply to active suppliers only: pending, archived and deleted suppliers return a `404` error. To clear the manual email override, send an explicit `null` value for `email`. Omitting the field preserves the current override. The request uses JSON Merge Patch semantics. The `application/merge-patch+json` content type is recommended; `application/json` is also accepted. Suppliers managed by a connected accounting integration cannot be renamed. You can still update their email override, even when an export to the integration is in progress. A successful response does not get any content in return. Retrieve the supplier (https://developer.revolut.com/docs/api/business#get-supplier) to read its current details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.suppliers.update({ id: '8d831292-f950-4c5a-83f9-030df8cacd3f', name: 'Office Supplies International Ltd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the supplier to update. |
+| `name` | `string` | No | The new name of the supplier. Must be unique among your active suppliers. |
+| `email` | `string \| null` | No | The manually added contact email override for the supplier. When set, the value appears in both `email` and `manual_override_email` in the response. Send an explicit `null` value to clear the override; `email` then falls back to the stored supplier email, if available. Omitting the field preserves the current override. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---

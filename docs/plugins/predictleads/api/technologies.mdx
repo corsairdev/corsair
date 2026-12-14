@@ -1,0 +1,448 @@
+---
+title: "PredictLeads API: Technologies"
+sidebarTitle: "Technologies"
+description: "PredictLeads API reference for Technologies: 3 `predictleads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PredictLeads API reference](/plugins/predictleads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## discoverCompanies
+
+`technologies.discoverCompanies`
+
+Discover Companies using a Technology.
+
+**Risk:** `read`
+
+```ts
+await corsair.predictleads.api.technologies.discoverCompanies({ technology_id_or_fuzzy_name: 'shopify' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `technology_id_or_fuzzy_name` | `string` | Yes | Technology's ID or fuzzy name. |
+| `first_seen_at_from` | `string` | No | Only return `TechnologyDetections` first seen after given date (ISO 8601). |
+| `first_seen_at_until` | `string` | No | Only return `TechnologyDetections` first seen before given date (ISO 8601). |
+| `last_seen_at_from` | `string` | No | Only return `TechnologyDetections` last seen after given date (ISO 8601). |
+| `last_seen_at_until` | `string` | No | Only return `TechnologyDetections` last seen before given date (ISO 8601). |
+| `company_location` | `string` | No | The response will include only results in the given country name or state name/abbreviation. |
+| `company_sizes` | `(1 \| 2-10 \| 11-50 \| 51-200 \| 201-500 \| 501-1000 \| 1001-5000 \| 5001-10000 \| 10001+)[]` | No | One or more valid company sizes. |
+| `company_naics_codes` | `string[]` | No | One or more valid NAICS codes. |
+| `company_ids` | `string[]` | No | One or more valid company IDs. At most 200 per request. Cannot be combined with `company_domains`. |
+| `company_domains` | `string[]` | No | One or more valid company domains. At most 200 per request. Cannot be combined with `company_ids`. |
+| `page` | `number` | No | Page number of shown items. &lt;br&gt; **NOTE**: If the parameter is not provided, the meta property `count` will be omitted from response for performance reasons. |
+| `limit` | `number` | No | Limit the number of shown items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | Contains objects referenced in property `relationships`. |
+| `meta` | `object \| null` | No | Meta information about `TechnologyDetectionsDataset` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    first_seen_at?: string | null,
+    last_seen_at?: string | null,
+    behind_firewall?: boolean | null,
+    score?: number | null,
+    source_count?: number | null,
+    department_onet_codes?: string[] | null,
+    location_data?: {
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null
+    }[] | null
+  } | null,
+  relationships?: {
+    technology?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    company?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    seen_on_subpages?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    seen_on_job_openings?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    seen_on_dns_records?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    seen_on_reviews?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    seen_on_connection?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    } | null,
+    competitive_technology_detections?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      }[] | null,
+      meta?: {
+        max_source_count?: number | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      domain?: string | null,
+      company_name?: string | null | null,
+      ticker?: string | null | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      name?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      first_seen_at?: string | null,
+      last_seen_at?: string | null,
+      subpage_url?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      first_seen_at?: string | null,
+      last_seen_at?: string | null,
+      url?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      first_seen_at?: string | null,
+      last_seen_at?: string | null,
+      record_type?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      title?: string | null,
+      first_seen_at?: string | null,
+      last_seen_at?: string | null,
+      rating?: number | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      first_seen_at?: string | null,
+      last_seen_at?: string | null,
+      source_url?: string | null | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      first_seen_at?: string | null,
+      last_seen_at?: string | null,
+      source_count?: number | null
+    } | null,
+    relationships?: {
+      company?: {
+        data?: {
+          id?: string | null,
+          type?: string | null
+        } | null
+      } | null,
+      technology?: {
+        data?: {
+          id?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  schema_version?: string | null,
+  record_state?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`technologies.get`
+
+Get a single Technology by ID or fuzzy name.
+
+**Risk:** `read`
+
+```ts
+await corsair.predictleads.api.technologies.get({ id_or_fuzzy_name: 'shopify' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_fuzzy_name` | `string` | Yes | Technology's ID or fuzzy name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | Contains objects referenced in property `relationships`. |
+| `meta` | `object \| null` | No | Meta information about `TechnologiesDataset` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    description?: string | null | null,
+    categories?: string[] | null,
+    parent_categories?: string[] | null,
+    domain?: string | null | null,
+    url?: string | null | null,
+    pricing_data?: {
+      min_usd?: number | null | null,
+      max_usd?: number | null | null,
+      average_spend?: number | null | null,
+      interval?: string | null | null,
+      tags?: string[] | null
+    } | null,
+    created_at?: string | null
+  } | null,
+  relationships?: {
+    company?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    } | null,
+    parent_technology?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      domain?: string | null,
+      company_name?: string | null | null,
+      ticker?: string | null | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      name?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  schema_version?: string | null,
+  record_state?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`technologies.list`
+
+Get all tracked Technologies.
+
+**Risk:** `read`
+
+```ts
+await corsair.predictleads.api.technologies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fuzzy_name` | `string` | No | Filter results based on Technology's fuzzy name. |
+| `order_by` | `created_at_asc \| created_at_desc \| fuzzy_score_desc` | No | Order of `TechnologiesDatasets`. |
+| `parent_technology_id` | `string` | No | Return only the technologies whose direct parent is the technology with this ID. |
+| `page` | `number` | No | Page number of shown items. &lt;br&gt; **NOTE**: If the parameter is not provided, the meta property `count` will be omitted from response for performance reasons. |
+| `limit` | `number` | No | Limit the number of shown items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | Contains objects referenced in property `relationships`. |
+| `meta` | `object \| null` | No | Meta information about `TechnologiesDataset` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    description?: string | null | null,
+    categories?: string[] | null,
+    parent_categories?: string[] | null,
+    domain?: string | null | null,
+    url?: string | null | null,
+    pricing_data?: {
+      min_usd?: number | null | null,
+      max_usd?: number | null | null,
+      average_spend?: number | null | null,
+      interval?: string | null | null,
+      tags?: string[] | null
+    } | null,
+    created_at?: string | null
+  } | null,
+  relationships?: {
+    company?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    } | null,
+    parent_technology?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      domain?: string | null,
+      company_name?: string | null | null,
+      ticker?: string | null | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      name?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  schema_version?: string | null,
+  record_state?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

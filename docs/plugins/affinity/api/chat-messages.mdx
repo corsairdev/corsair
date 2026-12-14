@@ -1,0 +1,171 @@
+---
+title: "Affinity API: Chat Messages"
+sidebarTitle: "Chat Messages"
+description: "Affinity API reference for Chat Messages: 2 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`chatMessages.create`
+
+(Beta) Creates a chat message logged as a manual interaction. The calling user is recorded as the message's creator; this cannot be set explicitly. `participants` must name at least one internal and one external Person, and must not name the same Person twice. A Person that Affinity infers to be a colleague does not count as external. A Person that anyone in your organization has hidden cannot be a participant, and returns 400. `sentAt` cannot be in the future. The chat message's visibility follows your organization's default sharing setting. This endpoint does not take the message text.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.chatMessages.create({
+	sentAt: '2023-01-01T00:00:00Z',
+	direction: 'sent',
+	participants: [{ id: 1 }, { id: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sentAt` | `string` | Yes | The timestamp of when the chat message was sent. Must not be in the future. |
+| `direction` | `sent \| received` | Yes | The direction of the chat message. |
+| `participants` | `object[]` | Yes | The people who took part in the chat message. Each item references a Person by id. |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The chat message's unique identifier |
+| `sentAt` | `string \| null` | No | The timestamp of when the chat message was sent |
+| `loggingType` | `string \| null` | No | Indicates how the interaction was added to Affinity: either manually by a user ('manual') or automatically through Affinity's capture process ('automated'). Currently, chat messages can only be logged as 'manual'. |
+| `direction` | `string \| null` | No | The direction of the chat message |
+| `creator` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The timestamp of when the chat message was created |
+| `updatedAt` | `string \| null \| null` | No | The timestamp of when the chat message was updated |
+| `participantsPreview` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  primaryEmailAddress?: string | null | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participantsPreview full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  }[] | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`chatMessages.list`
+
+Paginate through all chat messages in Affinity. Returns basic information about the chat message interaction and its participants. Will only return chat messages that the current authenticated user has permission to see. You can filter chat messages using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.chatMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of ChatMessage results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  sentAt?: string | null,
+  loggingType?: string | null,
+  direction?: string | null,
+  creator?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  participantsPreview?: {
+    data?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    }[] | null,
+    totalCount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

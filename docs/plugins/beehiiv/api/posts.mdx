@@ -1,0 +1,2521 @@
+---
+title: "beehiiv API: Posts"
+sidebarTitle: "Posts"
+description: "beehiiv API reference for Posts: 8 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`posts.create`
+
+Create post &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.posts.create({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', title: 'The Kitchen Sink Post (refactored version)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `blocks` | `object[] \| null` | No | The structured content blocks that make up the post. Supports block types such as paragraph, image, heading, button, html, table, list, columns, and more. You can embed raw HTML snippets within blocks using the `html` block type. Either this field OR the `body_content` field must be provided. |
+| `body_content` | `string \| null` | No | The content of the post as a single raw HTML string. The HTML is wrapped in an `htmlSnippet` block internally. Note that `<style>` and `<link>` tags are removed during sanitization — use inline styles for all visual styling. Either this field OR the `blocks` field must be provided. |
+| `title` | `string` | Yes | The title of the post. |
+| `subtitle` | `string \| null` | No | The subtitle of the post. |
+| `post_template_id` | `string \| null` | No | The prefixed ID of the post template. |
+| `status` | `draft \| confirmed \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | The time in which the post will be published. If not provided, the post will be published immediately unless `status` is set to `draft`. A draft post cannot be scheduled. |
+| `custom_link_tracking_enabled` | `boolean \| null` | No | If true, custom link tracking will be enabled for this post. If not provided, the default value will be used. |
+| `email_capture_type_override` | `none \| gated \| popup \| null` | No | — |
+| `override_scheduled_at` | `string \| null` | No | If you wish to display a date other than the scheduled_at date in the email, you can provide a date here. This will not affect the actual publish date of the post. |
+| `social_share` | `comments_and_likes_only \| with_comments_and_likes \| top \| none \| null` | No | — |
+| `thumbnail_image_url` | `string \| null` | No | The URL of the thumbnail image to use for the post. If not provided, the default value will be used. |
+| `recipients` | `object \| null` | No | Controls who receives the post. If omitted entirely, defaults to free tier only on both web and email. If a channel key (web or email) is provided but empty, no targets are created for that channel — omit the key to skip a channel. |
+| `email_settings` | `object \| null` | No | — |
+| `web_settings` | `object \| null` | No | — |
+| `seo_settings` | `object \| null` | No | — |
+| `content_tags` | `string[] \| null` | No | The content tags to use for this post. If not provided, the default value will be used. |
+| `guest_author_ids` | `string[] \| null` | No | The prefixed IDs of the guest authors to associate with this post. Guest authors must belong to the publication. Obtain IDs from the List Authors endpoint. When provided, replaces all existing guest authors on the post. |
+| `team_author_ids` | `string[] \| null` | No | The prefixed IDs of the team members to associate with this post as authors. Team authors must have access to the publication. Note the List Authors endpoint only returns team members who already have a byline on a published post in this publication, so it will not surface IDs for a team member's first assignment. When provided, replaces all existing team authors on the post. |
+| `headers` | `Record<string, string \| null> \| null` | No | Custom email headers for this post. Merges with newsletter list and publication headers at send time, with this post's values winning on a key collision. Set a value to `null` to suppress a header inherited from the newsletter list or publication. System-managed headers (e.g. List-Unsubscribe, X-SMTPAPI) cannot be overridden. Headers SendGrid reserves, such as From, Reply-To and Subject, are rejected. |
+| `header_custom_css` | `string \| null` | No | Additional custom CSS added to this post's email `<head>`. Use this for styles, since `<style>` tags in `body_content` are removed. Applies to email only, not the web version. This replaces any custom CSS from the template the post is built from, while an empty string keeps the template's CSS. |
+| `reusable_header_block_id` | `string \| null` | No | The prefixed ID (`reusable_block_<uuid>`) of a published header block from the workspace's reusable blocks, shown in place of the post's own email header. Replaces the template's block, while an empty string keeps it. Needs the updated email layout. |
+| `reusable_footer_block_id` | `string \| null` | No | The prefixed ID (`reusable_block_<uuid>`) of a published footer block from the workspace's reusable blocks, shown in place of the post's own email footer. Replaces the template's block, while an empty string keeps it. Needs the updated email layout. |
+| `utm_source` | `string \| null` | No | The utm_source appended to links in this post. Falls back to the newsletter list, then the publication, then a generated default. |
+| `utm_medium` | `string \| null` | No | The utm_medium appended to links in this post. Falls back to the newsletter list, then the publication, then a generated default. |
+| `utm_campaign` | `string \| null` | No | The utm_campaign appended to links in this post. Falls back to the newsletter list, then the publication, then a generated default. |
+| `utm_params_enabled` | `boolean \| null` | No | Whether UTM parameters are appended to links in this post. Omit to inherit from the newsletter list, then the publication. |
+| `custom_fields` | `Record<string, string> \| null` | No | The custom fields to use for this post. If not provided, the default value will be used. |
+| `newsletter_list_id` | `string \| null` | No | The prefixed ID of the newsletter list to associate with this post. When provided, the post will only be sent to subscribers of this list. |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+(
+  {
+    type?: paragraph,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: image,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: button,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: heading,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: rss,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: advertisement,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: advertisement_logo,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: automated_advertisement_placement,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: programmatic_ads_logo,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: columns,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: list,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: table,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: html,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: embed_link,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: poll,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: quote,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: reusable_block,
+    reusable_block_id: string
+  } | {
+    type?: content_break
+  } | {
+    type?: paywall_break,
+    paywall_id: string
+  } | {
+    type?: tip_jar,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+… 729 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  web?: {
+    tier_ids?: string[] | null,
+    include_segment_ids?: string[] | null,
+    exclude_segment_ids?: string[] | null
+  } | null,
+  email?: {
+    tier_ids?: string[] | null,
+    include_segment_ids?: string[] | null,
+    exclude_segment_ids?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email_settings full type">
+
+```text
+{
+  from_address?: string | null,
+  custom_live_url?: string | null,
+  display_title_in_email?: boolean | null,
+  display_byline_in_email?: boolean | null,
+  display_subtitle_in_email?: boolean | null,
+  email_header_engagement_buttons?: string | null,
+  email_header_social_share?: string | null,
+  email_preview_text?: string | null,
+  email_subject_line?: string | null,
+  reply_to_address?: string | null,
+  sender_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="web_settings full type">
+
+```text
+{
+  display_subtitle_on_web?: boolean | null,
+  display_thumbnail_on_web?: boolean | null,
+  display_title_on_web?: boolean | null,
+  hide_from_feed?: boolean | null,
+  paywall_break_price_id?: string | null,
+  paywall_id?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seo_settings full type">
+
+```text
+{
+  default_description?: string | null,
+  default_title?: string | null,
+  og_description?: string | null,
+  og_title?: string | null,
+  twitter_description?: string | null,
+  twitter_title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  preview_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`posts.delete`
+
+Delete post &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.posts.delete({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', postId: 'post_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `postId` | `string` | Yes | The prefixed ID of the post. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: number | null,
+  statusText?: string | null,
+  data?: {
+    id?: string | null,
+    state?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`posts.get`
+
+Get post &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.posts.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', postId: 'post_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `postId` | `string` | Yes | The prefixed ID of the post. |
+| `expand` | `((stats \| free_web_content \| free_email_content \| free_rss_content \| premium_web_content \| premium_email_content \| recipients)[] \| null)[]` | No | Optionally expand the results by adding additional information. &lt;br&gt;`stats` - Adds statistics about the post(s). &lt;br&gt;`free_web_content` - Adds the web HTML rendered to a free reader. &lt;br&gt;`free_email_content` - Adds the email HTML rendered to a free reader. &lt;br&gt;`free_rss_content` - Adds the RSS feed HTML. &lt;br&gt;`premium_web_content` - Adds the web HTML rendered to a premium reader. &lt;br&gt;`premium_email_content` - Adds the email HTML rendered to a premium reader. |
+| `premium_tiers` | `string[] \| null` | No | Scope any expanded content output to the specified premium tiers.&lt;br&gt; This takes in an array of Display Names of the premium tiers.&lt;br&gt; Note: This is case insensitive. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    subtitle?: string | null,
+    title?: string | null,
+    authors?: string[] | null,
+    created?: number | null,
+    status?: string | null,
+    publish_date?: number | null | null,
+    displayed_date?: number | null | null,
+    split_tested?: boolean | null,
+    subject_line?: string | null,
+    preview_text?: string | null,
+    slug?: string | null,
+    thumbnail_url?: string | null,
+    web_url?: string | null,
+    preview_url?: string | null | null,
+    audience?: string | null,
+    platform?: string | null,
+    content_tags?: string[] | null,
+    meta_default_description?: string | null | null,
+    meta_default_title?: string | null | null,
+    newsletter_list_id?: string | null | null,
+    hidden_from_feed?: boolean | null,
+    enforce_gated_content?: boolean | null,
+    email_capture_popup?: boolean | null,
+    recipients?: {
+      web?: {
+        tier_ids?: string[] | null | null,
+        include_segment_ids?: string[] | null | null,
+        exclude_segment_ids?: string[] | null | null
+      } | null | null,
+      email?: {
+        tier_ids?: string[] | null | null,
+        include_segment_ids?: string[] | null | null,
+        exclude_segment_ids?: string[] | null | null
+      } | null | null
+    } | null | null,
+    recipient_count?: number | null | null,
+    headers?: Record<string, string | null> | null | null,
+    header_custom_css?: string | null | null,
+    reusable_header_block_id?: string | null | null,
+    reusable_footer_block_id?: string | null | null,
+    from_address?: string | null | null,
+    reply_to_address?: string | null | null,
+    sender_name?: string | null | null,
+    utm_source?: string | null | null,
+    utm_medium?: string | null | null,
+    utm_campaign?: string | null | null,
+    utm_params_enabled?: boolean | null | null,
+    content?: {
+      free?: {
+        web?: string | null | null,
+        email?: string | null | null,
+        rss?: string | null | null
+      } | null | null,
+      premium?: {
+        web?: string | null | null,
+        email?: string | null | null
+      } | null | null
+    } | null | null,
+    stats?: {
+      email?: {
+        recipients?: number | null | null,
+        delivered?: number | null | null,
+        opens?: number | null | null,
+        unique_opens?: number | null | null,
+        open_rate?: number | null | null,
+        clicks?: number | null | null,
+        unique_clicks?: number | null | null,
+        verified_clicks?: number | null | null,
+        unique_verified_clicks?: number | null | null,
+        click_rate?: number | null | null,
+        unsubscribes?: number | null | null,
+        spam_reports?: number | null | null
+      } | null | null,
+      web?: {
+        views?: number | null | null,
+        clicks?: number | null | null
+      } | null | null,
+      clicks?: {
+        url?: string | null | null,
+        base_url?: string | null | null,
+        email?: {
+          clicks?: number | null | null,
+          unique_clicks?: number | null | null,
+          verified_clicks?: number | null | null,
+          unique_verified_clicks?: number | null | null,
+          click_through_rate?: number | null | null
+        } | null | null,
+        web?: {
+          clicks?: number | null | null,
+          unique_clicks?: number | null | null,
+          click_through_rate?: number | null | null
+        } | null | null,
+        total_clicks?: number | null | null,
+        total_unique_clicks?: number | null | null,
+        total_click_through_rate?: number | null | null
+      }[] | null | null,
+      upgrades?: number | null | null
+    } | null | null
+  } | null
+} | {
+  status?: number | null,
+  statusText?: string | null,
+  data?: {
+    id?: string | null,
+    state?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAggregateStats
+
+`posts.getAggregateStats`
+
+Get aggregate stats &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.posts.getAggregateStats({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `audience` | `free \| premium \| all \| null` | No | — |
+| `platform` | `web \| email \| both \| all \| null` | No | — |
+| `status` | `draft \| confirmed \| archived \| all \| null` | No | — |
+| `content_tags[]` | `string[] \| null` | No | Optionally filter posts by content_tags. Adding a content tag will return any post with that content tag associated to it.&lt;br&gt;Example: Filtering for `content_tags: ["sales","closing"]` will return results of posts that have *either* sales or closing content_tags. |
+| `authors[]` | `string[] \| null` | No | Optionally filter posts by their authors. Adding an author name will return any post with that author associated to it (case-insensitive).&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; Filtering for `authors: ["John Doe","Jane Smith"]` will return results of posts that have *either* John Doe or Jane Smith as authors. |
+| `hidden_from_feed` | `all \| true \| false \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stats?: {
+    email?: {
+      recipients?: number | null | null,
+      delivered?: number | null | null,
+      opens?: number | null | null,
+      unique_opens?: number | null | null,
+      open_rate?: number | null | null,
+      clicks?: number | null | null,
+      unique_clicks?: number | null | null,
+      verified_clicks?: number | null | null,
+      unique_verified_clicks?: number | null | null,
+      click_rate?: number | null | null,
+      unsubscribes?: number | null | null,
+      spam_reports?: number | null | null
+    } | null | null,
+    web?: {
+      views?: number | null | null,
+      clicks?: number | null | null
+    } | null | null,
+    clicks?: {
+      url?: string | null | null,
+      base_url?: string | null | null,
+      email?: {
+        clicks?: number | null | null,
+        unique_clicks?: number | null | null,
+        verified_clicks?: number | null | null,
+        unique_verified_clicks?: number | null | null,
+        click_through_rate?: number | null | null
+      } | null | null,
+      web?: {
+        clicks?: number | null | null,
+        unique_clicks?: number | null | null,
+        click_through_rate?: number | null | null
+      } | null | null,
+      total_clicks?: number | null | null,
+      total_unique_clicks?: number | null | null,
+      total_click_through_rate?: number | null | null
+    }[] | null | null,
+    upgrades?: number | null | null
+  } | null,
+  computed_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+List posts &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.posts.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `expand` | `((stats \| free_web_content \| free_email_content \| free_rss_content \| premium_web_content \| premium_email_content \| recipients)[] \| null)[]` | No | Optionally expand the results by adding additional information. &lt;br&gt;`stats` - Adds statistics about the post(s). &lt;br&gt;`free_web_content` - Adds the web HTML rendered to a free reader. &lt;br&gt;`free_email_content` - Adds the email HTML rendered to a free reader. &lt;br&gt;`free_rss_content` - Adds the RSS feed HTML. &lt;br&gt;`premium_web_content` - Adds the web HTML rendered to a premium reader. &lt;br&gt;`premium_email_content` - Adds the email HTML rendered to a premium reader. |
+| `audience` | `free \| premium \| all \| null` | No | — |
+| `platform` | `web \| email \| both \| all \| null` | No | — |
+| `status` | `draft \| confirmed \| archived \| all \| null` | No | — |
+| `content_tags[]` | `string[] \| null` | No | Optionally filter posts by content_tags. Adding a content tag will return any post with that content tag associated to it.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example&lt;/b&gt;: Filtering for `content_tags: ["sales","closing"]` will return results of posts that have *either* `sales` or `closing` content_tags. |
+| `slugs[]` | `string[] \| null` | No | Optionally filter posts by their slugs. Adding a slug will return any post with that exact slug associated to it.&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; Filtering for `slugs: ["my-first-post","another-post"]` will return results of posts that have *either* `my-first-post` or `another-post` as their slug. |
+| `authors[]` | `string[] \| null` | No | Optionally filter posts by their authors. Adding an author name will return any post with that author associated to it (case-insensitive).&lt;br&gt;&lt;br&gt;&lt;b&gt;Example:&lt;/b&gt; Filtering for `authors: ["John Doe","Jane Smith"]` will return results of posts that have *either* John Doe or Jane Smith as authors. |
+| `premium_tiers` | `string[] \| null` | No | Optionally filter posts by audience based on premium tiers.&lt;br&gt; This takes in an array of Display Names of the premium tiers.&lt;br&gt; It will also scope any expanded content output to the specified premium tiers.&lt;br&gt; Note: This is case insensitive. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `page` | `number \| null` | No | Pagination returns the results in pages. Each page contains the number of results specified by the `limit` (default: 10).&lt;br&gt;If not specified, results 1-10 from page 1 will be returned. |
+| `order_by` | `created \| publish_date \| displayed_date \| null` | No | — |
+| `direction` | `asc \| desc \| null` | No | The direction of the request. Defaults to `asc`. |
+| `hidden_from_feed` | `all \| true \| false \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    subtitle?: string | null,
+    title?: string | null,
+    authors?: string[] | null,
+    created?: number | null,
+    status?: string | null,
+    publish_date?: number | null | null,
+    displayed_date?: number | null | null,
+    split_tested?: boolean | null,
+    subject_line?: string | null,
+    preview_text?: string | null,
+    slug?: string | null,
+    thumbnail_url?: string | null,
+    web_url?: string | null,
+    preview_url?: string | null | null,
+    audience?: string | null,
+    platform?: string | null,
+    content_tags?: string[] | null,
+    meta_default_description?: string | null | null,
+    meta_default_title?: string | null | null,
+    newsletter_list_id?: string | null | null,
+    hidden_from_feed?: boolean | null,
+    enforce_gated_content?: boolean | null,
+    email_capture_popup?: boolean | null,
+    recipients?: {
+      web?: {
+        tier_ids?: string[] | null | null,
+        include_segment_ids?: string[] | null | null,
+        exclude_segment_ids?: string[] | null | null
+      } | null | null,
+      email?: {
+        tier_ids?: string[] | null | null,
+        include_segment_ids?: string[] | null | null,
+        exclude_segment_ids?: string[] | null | null
+      } | null | null
+    } | null | null,
+    recipient_count?: number | null | null,
+    headers?: Record<string, string | null> | null | null,
+    header_custom_css?: string | null | null,
+    reusable_header_block_id?: string | null | null,
+    reusable_footer_block_id?: string | null | null,
+    from_address?: string | null | null,
+    reply_to_address?: string | null | null,
+    sender_name?: string | null | null,
+    utm_source?: string | null | null,
+    utm_medium?: string | null | null,
+    utm_campaign?: string | null | null,
+    utm_params_enabled?: boolean | null | null,
+    content?: {
+      free?: {
+        web?: string | null | null,
+        email?: string | null | null,
+        rss?: string | null | null
+      } | null | null,
+      premium?: {
+        web?: string | null | null,
+        email?: string | null | null
+      } | null | null
+    } | null | null,
+    stats?: {
+      email?: {
+        recipients?: number | null | null,
+        delivered?: number | null | null,
+        opens?: number | null | null,
+        unique_opens?: number | null | null,
+        open_rate?: number | null | null,
+        clicks?: number | null | null,
+        unique_clicks?: number | null | null,
+        verified_clicks?: number | null | null,
+        unique_verified_clicks?: number | null | null,
+        click_rate?: number | null | null,
+        unsubscribes?: number | null | null,
+        spam_reports?: number | null | null
+      } | null | null,
+      web?: {
+        views?: number | null | null,
+        clicks?: number | null | null
+      } | null | null,
+      clicks?: {
+        url?: string | null | null,
+        base_url?: string | null | null,
+        email?: {
+          clicks?: number | null | null,
+          unique_clicks?: number | null | null,
+          verified_clicks?: number | null | null,
+          unique_verified_clicks?: number | null | null,
+          click_through_rate?: number | null | null
+        } | null | null,
+        web?: {
+          clicks?: number | null | null,
+          unique_clicks?: number | null | null,
+          click_through_rate?: number | null | null
+        } | null | null,
+        total_clicks?: number | null | null,
+        total_unique_clicks?: number | null | null,
+        total_click_through_rate?: number | null | null
+      }[] | null | null,
+      upgrades?: number | null | null
+    } | null | null
+  }[] | null,
+  limit?: number | null,
+  page?: number | null,
+  total_results?: number | null,
+  total_pages?: number | null
+} | {
+  status?: number | null,
+  statusText?: string | null,
+  data?: {
+    state?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preview
+
+`posts.preview`
+
+Generate post preview URL &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.posts.preview({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', postId: 'post_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `postId` | `string` | Yes | The prefixed ID of the post. |
+| `platform` | `string \| null` | No | `email` (default) or `web`. |
+| `subscriber_type` | `string \| null` | No | `free` (default) or `premium`. `premium` requires `tier_ids` to be present. Ignored if `subscriber_id` is present. |
+| `tier_ids` | `(string[] \| null)[]` | No | One or more premium tier IDs to preview as. Only used when `subscriber_type` is `premium`. Ignored if `subscriber_id` is present. |
+| `subscriber_id` | `string \| null` | No | The prefixed ID of the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  preview_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`posts.sendTest`
+
+Send test email &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.posts.sendTest({
+	publicationId: 'pub_00000000-0000-0000-0000-000000000000',
+	postId: 'post_00000000-0000-0000-0000-000000000000',
+	recipient_emails: ['ada@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `postId` | `string` | Yes | The prefixed ID of the post. |
+| `recipient_emails` | `string[]` | Yes | One or more email addresses to send the test to. Returns 422 if the daily test send limit has been reached. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  remaining_test_sends?: number | null,
+  reset_at?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`posts.update`
+
+Update post &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: posts:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.posts.update({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', postId: 'post_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `postId` | `string` | Yes | The prefixed ID of the post. |
+| `content_merge_strategy` | `replace \| append_to_template \| append \| prepend \| null` | No | Controls how provided blocks interact with the post's existing content on update. |
+| `blocks` | `object[] \| null` | No | The structured content blocks for the post. How these interact with existing content depends on `content_merge_strategy` (default: full replacement). Supports block types such as paragraph, image, heading, button, html, table, list, columns, and more. Cannot be provided together with `body_content`. |
+| `body_content` | `string \| null` | No | Raw HTML to replace the post's current content. The HTML is wrapped in an `htmlSnippet` block internally. Note that `<style>` and `<link>` tags are removed during sanitization — use inline styles for all visual styling. Cannot be provided together with `blocks`. |
+| `title` | `string \| null` | No | The title of the post. |
+| `subtitle` | `string \| null` | No | The subtitle of the post. |
+| `scheduled_at` | `string \| null` | No | The time at which the post will be published. Cannot be updated after the post has already been sent. |
+| `custom_link_tracking_enabled` | `boolean \| null` | No | If true, custom link tracking will be enabled for this post. |
+| `email_capture_type_override` | `none \| gated \| popup \| null` | No | — |
+| `override_scheduled_at` | `string \| null` | No | A display date that overrides the scheduled_at date shown in the email. Does not affect the actual publish date. |
+| `social_share` | `comments_and_likes_only \| with_comments_and_likes \| top \| none \| null` | No | — |
+| `thumbnail_image_url` | `string \| null` | No | The URL of the thumbnail image to use for the post. |
+| `email_settings` | `object \| null` | No | — |
+| `web_settings` | `object \| null` | No | — |
+| `seo_settings` | `object \| null` | No | — |
+| `status` | `draft \| confirmed \| null` | No | — |
+| `content_tags` | `string[] \| null` | No | The content tags for this post. When provided, this replaces all existing content tags on the post. |
+| `headers` | `Record<string, string \| null> \| null` | No | Custom email headers for this post. Merges with newsletter list and publication headers at send time, with this post's values winning on a key collision. Set a value to `null` to suppress a header inherited from the newsletter list or publication. System-managed headers (e.g. List-Unsubscribe, X-SMTPAPI) cannot be overridden. Headers SendGrid reserves, such as From, Reply-To and Subject, are rejected. |
+| `header_custom_css` | `string \| null` | No | Custom CSS added to this post's email `<head>`, replacing any CSS the post already has. Pass an empty string to remove it. Applies to email only, not the web version. |
+| `reusable_header_block_id` | `string \| null` | No | The prefixed ID (`reusable_block_<uuid>`) of a published header block from the workspace's reusable blocks, shown in place of the post's own email header. Pass an empty string to remove it. Needs the updated email layout. Cannot be changed once the post is published. |
+| `reusable_footer_block_id` | `string \| null` | No | The prefixed ID (`reusable_block_<uuid>`) of a published footer block from the workspace's reusable blocks, shown in place of the post's own email footer. Pass an empty string to remove it. Needs the updated email layout. Cannot be changed once the post is published. |
+| `utm_source` | `string \| null` | No | The utm_source appended to links in this post. Falls back to the newsletter list, then the publication, then a generated default. |
+| `utm_medium` | `string \| null` | No | The utm_medium appended to links in this post. Falls back to the newsletter list, then the publication, then a generated default. |
+| `utm_campaign` | `string \| null` | No | The utm_campaign appended to links in this post. Falls back to the newsletter list, then the publication, then a generated default. |
+| `utm_params_enabled` | `boolean \| null` | No | Whether UTM parameters are appended to links in this post. When left unset on the post, falls back to the newsletter list, then the publication. |
+| `guest_author_ids` | `string[] \| null` | No | The prefixed IDs of the guest authors to associate with this post. Guest authors must belong to the publication. When provided, replaces all existing guest authors on the post. |
+| `team_author_ids` | `string[] \| null` | No | The prefixed IDs of the team members to associate with this post as authors. Team authors must have access to the publication. When provided, replaces all existing team authors on the post. |
+| `recipients` | `object \| null` | No | Controls who receives the post. If omitted entirely, defaults to free tier only on both web and email. If a channel key (web or email) is provided but empty, no targets are created for that channel — omit the key to skip a channel. |
+| `newsletter_list_id` | `string \| null` | No | The prefixed ID of the newsletter list to associate with this post. When provided, updates the newsletter list association. Pass null to remove the association. |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+(
+  {
+    type?: paragraph,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: image,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: button,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: heading,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: rss,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: advertisement,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: advertisement_logo,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: automated_advertisement_placement,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: programmatic_ads_logo,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: columns,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: list,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: table,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: html,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: embed_link,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: poll,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: quote,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+      show_to_paid_subscribers?: boolean | null,
+      show_to_subscribers_with_referral_value?: number | null,
+      show_to_subscribers_with_referral_condition?: eq | gt | lt | null,
+      condition_set_ids?: string[] | null,
+      condition_set_operator?: and | or | null,
+      publication_field_conditions?: {
+        logical_operator?: and | or | null,
+        conditions: {
+          field: string,
+          operator: string,
+          value?: string | null
+        }[]
+      } | null
+    } | null
+  } | {
+    type?: reusable_block,
+    reusable_block_id: string
+  } | {
+    type?: content_break
+  } | {
+    type?: paywall_break,
+    paywall_id: string
+  } | {
+    type?: tip_jar,
+    visual_settings?: {
+      background_color?: string | null,
+      text_color?: string | null,
+      border_color?: string | null,
+      border_style?: solid | dashed | dotted | null,
+      border_width?: number | null,
+      border_width_top?: number | null,
+      border_width_bottom?: number | null,
+      border_width_left?: number | null,
+      border_width_right?: number | null,
+      border_radius?: number | null,
+      border_radius_top_left?: number | null,
+      border_radius_top_right?: number | null,
+      border_radius_bottom_left?: number | null,
+      border_radius_bottom_right?: number | null,
+      inner_spacing?: number | null,
+      inner_spacing_top?: number | null,
+      inner_spacing_bottom?: number | null,
+      inner_spacing_left?: number | null,
+      inner_spacing_right?: number | null,
+      outer_spacing?: number | null,
+      outer_spacing_top?: number | null,
+      outer_spacing_bottom?: number | null,
+      outer_spacing_left?: number | null,
+      outer_spacing_right?: number | null
+    } | null,
+    visibility_settings?: {
+      show_on_web?: boolean | null,
+      show_on_email?: boolean | null,
+      show_to_anonymous_users_web?: boolean | null,
+      show_to_free_subscribers?: boolean | null,
+… 729 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="email_settings full type">
+
+```text
+{
+  from_address?: string | null,
+  custom_live_url?: string | null,
+  display_title_in_email?: boolean | null,
+  display_byline_in_email?: boolean | null,
+  display_subtitle_in_email?: boolean | null,
+  email_header_engagement_buttons?: string | null,
+  email_header_social_share?: string | null,
+  email_preview_text?: string | null,
+  email_subject_line?: string | null,
+  reply_to_address?: string | null,
+  sender_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="web_settings full type">
+
+```text
+{
+  display_subtitle_on_web?: boolean | null,
+  display_thumbnail_on_web?: boolean | null,
+  display_title_on_web?: boolean | null,
+  hide_from_feed?: boolean | null,
+  paywall_break_price_id?: string | null,
+  paywall_id?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seo_settings full type">
+
+```text
+{
+  default_description?: string | null,
+  default_title?: string | null,
+  og_description?: string | null,
+  og_title?: string | null,
+  twitter_description?: string | null,
+  twitter_title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  web?: {
+    tier_ids?: string[] | null,
+    include_segment_ids?: string[] | null,
+    exclude_segment_ids?: string[] | null
+  } | null,
+  email?: {
+    tier_ids?: string[] | null,
+    include_segment_ids?: string[] | null,
+    exclude_segment_ids?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    subtitle?: string | null,
+    title?: string | null,
+    authors?: string[] | null,
+    created?: number | null,
+    status?: string | null,
+    publish_date?: number | null | null,
+    displayed_date?: number | null | null,
+    split_tested?: boolean | null,
+    subject_line?: string | null,
+    preview_text?: string | null,
+    slug?: string | null,
+    thumbnail_url?: string | null,
+    web_url?: string | null,
+    preview_url?: string | null | null,
+    audience?: string | null,
+    platform?: string | null,
+    content_tags?: string[] | null,
+    meta_default_description?: string | null | null,
+    meta_default_title?: string | null | null,
+    newsletter_list_id?: string | null | null,
+    hidden_from_feed?: boolean | null,
+    enforce_gated_content?: boolean | null,
+    email_capture_popup?: boolean | null,
+    recipients?: {
+      web?: {
+        tier_ids?: string[] | null | null,
+        include_segment_ids?: string[] | null | null,
+        exclude_segment_ids?: string[] | null | null
+      } | null | null,
+      email?: {
+        tier_ids?: string[] | null | null,
+        include_segment_ids?: string[] | null | null,
+        exclude_segment_ids?: string[] | null | null
+      } | null | null
+    } | null | null,
+    recipient_count?: number | null | null,
+    headers?: Record<string, string | null> | null | null,
+    header_custom_css?: string | null | null,
+    reusable_header_block_id?: string | null | null,
+    reusable_footer_block_id?: string | null | null,
+    from_address?: string | null | null,
+    reply_to_address?: string | null | null,
+    sender_name?: string | null | null,
+    utm_source?: string | null | null,
+    utm_medium?: string | null | null,
+    utm_campaign?: string | null | null,
+    utm_params_enabled?: boolean | null | null,
+    content?: {
+      free?: {
+        web?: string | null | null,
+        email?: string | null | null,
+        rss?: string | null | null
+      } | null | null,
+      premium?: {
+        web?: string | null | null,
+        email?: string | null | null
+      } | null | null
+    } | null | null,
+    stats?: {
+      email?: {
+        recipients?: number | null | null,
+        delivered?: number | null | null,
+        opens?: number | null | null,
+        unique_opens?: number | null | null,
+        open_rate?: number | null | null,
+        clicks?: number | null | null,
+        unique_clicks?: number | null | null,
+        verified_clicks?: number | null | null,
+        unique_verified_clicks?: number | null | null,
+        click_rate?: number | null | null,
+        unsubscribes?: number | null | null,
+        spam_reports?: number | null | null
+      } | null | null,
+      web?: {
+        views?: number | null | null,
+        clicks?: number | null | null
+      } | null | null,
+      clicks?: {
+        url?: string | null | null,
+        base_url?: string | null | null,
+        email?: {
+          clicks?: number | null | null,
+          unique_clicks?: number | null | null,
+          verified_clicks?: number | null | null,
+          unique_verified_clicks?: number | null | null,
+          click_through_rate?: number | null | null
+        } | null | null,
+        web?: {
+          clicks?: number | null | null,
+          unique_clicks?: number | null | null,
+          click_through_rate?: number | null | null
+        } | null | null,
+        total_clicks?: number | null | null,
+        total_unique_clicks?: number | null | null,
+        total_click_through_rate?: number | null | null
+      }[] | null | null,
+      upgrades?: number | null | null
+    } | null | null
+  } | null
+} | {
+  status?: number | null,
+  statusText?: string | null,
+  data?: {
+    id?: string | null,
+    state?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

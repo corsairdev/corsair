@@ -1,0 +1,389 @@
+---
+title: "Instantly API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Instantly API reference for Webhooks: 8 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Subscribe a URL to an event (reply_received, email_bounced, lead_interested...) or all_events, for one campaign or all. Attaches the plugin's webhook secret so Corsair can verify deliveries. Webhooks need Instantly's Hypergrowth plan or higher
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.webhooks.create({ target_hook_url: 'https://app.example.com/api/webhook', event_type: 'reply_received' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_hook_url` | `string` | Yes | Where Instantly POSTs events, e.g. your Corsair webhook URL |
+| `event_type` | `all_events \| email_sent \| email_opened \| email_link_clicked \| reply_received \| email_bounced \| lead_unsubscribed \| campaign_completed \| account_error \| lead_neutral \| lead_interested \| lead_not_interested \| lead_meeting_booked \| lead_meeting_completed \| lead_closed \| lead_out_of_office \| lead_wrong_person \| lead_no_show \| supersearch_enrichment_completed \| null` | Yes | One event, all_events (includes custom labels), or null with custom_interest_value for one custom label |
+| `campaign` | `string \| null` | No | Only this campaign; omit for every campaign |
+| `name` | `string \| null` | No | — |
+| `custom_interest_value` | `number \| null` | No | Custom label value, when event_type is null |
+| `headers` | `Record<string, string>` | No | Extra headers sent with each delivery |
+| `attach_secret` | `boolean` | No | Send the plugin's webhook secret as the x-corsair-webhook-secret header so Corsair can verify deliveries (default true). If no secret is set, the call fails before anything is created; pass false for a URL outside Corsair |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  target_hook_url?: string | null,
+  event_type?: string | null,
+  campaign?: string | null,
+  custom_interest_value?: number | null,
+  headers?: Record<string, string> | null,
+  status?: number | null,
+  timestamp_error?: string | null,
+  timestamp_created?: string | null,
+  organization?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook subscription; Instantly stops sending its events
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instantly.api.webhooks.delete({ id: '01a181d1-c62c-745b-b842-870a582f48f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook ID (UUID) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  target_hook_url?: string | null,
+  event_type?: string | null,
+  campaign?: string | null,
+  custom_interest_value?: number | null,
+  headers?: Record<string, string> | null,
+  status?: number | null,
+  timestamp_error?: string | null,
+  timestamp_created?: string | null,
+  organization?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook subscription (header values redacted)
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.webhooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the webhook (UUID) |
+| `organization` | `string \| null` | No | Organization (workspace) UUID that owns this webhook |
+| `campaign` | `string \| null` | No | Optional campaign UUID to filter events (null = all campaigns in workspace) |
+| `name` | `string \| null` | No | Optional user-defined name for the webhook |
+| `target_hook_url` | `string \| null` | No | Target URL to send webhook payloads |
+| `event_type` | `string \| null` | No | Type of event to trigger the webhook (null for custom label events). Set to "all_events" to subscribe to all events - including custom... |
+| `custom_interest_value` | `number \| null` | No | Custom interest value - corresponds to LeadLabel.interest_status (used for custom label events) |
+| `headers` | `Record<string, any> \| null` | No | Optional HTTP headers to include when delivering webhook payloads (key-value pairs) |
+| `timestamp_created` | `string \| null` | No | Timestamp when the webhook was created |
+| `status` | `number \| null` | No | Webhook status: 1 = active, -1 = error (disabled due to delivery failures) |
+| `timestamp_error` | `string \| null` | No | Timestamp when webhook was disabled due to delivery failures (null if active) |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhook subscriptions with their URL, event type, campaign and status (header values redacted)
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.webhooks.list({ event_type: 'reply_received' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 1 to 100 |
+| `starting_after` | `string` | No | Cursor: `next_starting_after` from the previous page |
+| `campaign` | `string` | No | — |
+| `event_type` | `all_events \| email_sent \| email_opened \| email_link_clicked \| reply_received \| email_bounced \| lead_unsubscribed \| campaign_completed \| account_error \| lead_neutral \| lead_interested \| lead_not_interested \| lead_meeting_booked \| lead_meeting_completed \| lead_closed \| lead_out_of_office \| lead_wrong_person \| lead_no_show \| supersearch_enrichment_completed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  target_hook_url?: string | null,
+  event_type?: string | null,
+  campaign?: string | null,
+  custom_interest_value?: number | null,
+  headers?: Record<string, string> | null,
+  status?: number | null,
+  timestamp_error?: string | null,
+  timestamp_created?: string | null,
+  organization?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventTypes
+
+`webhooks.listEventTypes`
+
+List the event types a webhook can subscribe to, including the workspace's custom labels
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.webhooks.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_types` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`webhooks.resume`
+
+Turn a webhook back on after Instantly disabled it for failed deliveries
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.webhooks.resume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the webhooks item |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization?: string | null,
+  campaign?: string | null,
+  name?: string | null,
+  target_hook_url?: string | null,
+  event_type?: string | null,
+  custom_interest_value?: number | null,
+  headers?: Record<string, any> | null,
+  timestamp_created?: string | null,
+  status?: number | null,
+  timestamp_error?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Send a test payload to the webhook's URL
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.webhooks.test({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the webhooks item |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  response_time_ms?: number | null,
+  status_code?: number | null,
+  error?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook's URL, event type, campaign or headers. Passing headers replaces them all, including the x-corsair-webhook-secret Corsair verifies deliveries with
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.webhooks.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to update |
+| `campaign` | `string \| null` | No | Optional campaign UUID to filter events (null = all campaigns in workspace) |
+| `name` | `string \| null` | No | Optional user-defined name for the webhook |
+| `target_hook_url` | `string` | No | Target URL to send webhook payloads |
+| `event_type` | `all_events \| email_sent \| email_opened \| email_link_clicked \| reply_received \| email_bounced \| lead_unsubscribed \| campaign_completed \| account_error \| lead_neutral \| lead_interested \| lead_not_interested \| lead_meeting_booked \| lead_meeting_completed \| lead_closed \| lead_out_of_office \| lead_wrong_person \| lead_no_show \| supersearch_enrichment_completed \| null` | No | Type of event to trigger the webhook (null for custom label events). Set to "all_events" to subscribe to all events - including custom label events |
+| `custom_interest_value` | `number \| null` | No | Custom interest value - corresponds to LeadLabel.interest_status (used for custom label events) |
+| `headers` | `Record<string, string> \| null` | No | Optional HTTP headers to include when delivering webhook payloads (key-value pairs) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization?: string | null,
+  campaign?: string | null,
+  name?: string | null,
+  target_hook_url?: string | null,
+  event_type?: string | null,
+  custom_interest_value?: number | null,
+  headers?: Record<string, any> | null,
+  timestamp_created?: string | null,
+  status?: number | null,
+  timestamp_error?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

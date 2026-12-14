@@ -1,0 +1,380 @@
+---
+title: "n8n API: Projects"
+sidebarTitle: "Projects"
+description: "n8n API reference for Projects: 8 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a project. Create a team project on your instance. Requires the project:create API key scope. Needs a licence with feat:projectRole:admin (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.projects.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `name` | `string` | Yes | — |
+| `id` | `string` | No | Project ID. The server generates an ID when omitted. An ID that is in use returns HTTP 409. |
+| `icon` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `customTelemetryTags` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  type: emoji | icon,
+  value: string,
+  color?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="customTelemetryTags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `icon` | `object \| null` | No | Icon of the project, or null when the project has none |
+| `description` | `string \| null \| null` | No | — |
+| `customTelemetryTags` | `object[] \| null` | No | — |
+| `creatorId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `role` | `string \| null` | No | The caller's role in the new project. |
+| `scopes` | `string[] \| null` | No | Scopes the caller holds in the new project. |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null,
+  color?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customTelemetryTags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a project. Delete a project from your instance. Requires the project:delete API key scope. Needs a licence with feat:projectRole:admin (Business or Enterprise plans): without it n8n answers 403. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.projects.delete({ projectId: 'VmwOO9HeTEj20kxM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Retrieve projects. Retrieve projects from your instance. Requires the project:list API key scope. Needs a licence with feat:projectRole:admin (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Paginate through projects by setting the cursor parameter to a nextCursor attribute returned by a previous request. Default value fetches the first "page" of the collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  icon?: {
+    type?: string | null,
+    value?: string | null,
+    color?: string | null
+  } | null | null,
+  description?: string | null | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  creatorId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update a project. Update a project on your instance. Requires the project:update API key scope. Needs a licence with feat:projectRole:admin (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.projects.update({ projectId: 'VmwOO9HeTEj20kxM', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.add
+
+`projects.users.add`
+
+Add one or more users to a project. Add one or more users to a project on your instance. Requires the project:manageMembers API key scope. Needs a licence with feat:projectRole:admin (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.projects.users.add({
+	projectId: 'VmwOO9HeTEj20kxM',
+	relations: [{ userId: 'example', role: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `projectId` | `string` | Yes | The ID of the project. |
+| `relations` | `object[]` | Yes | A list of userIds and roles to add to the project. |
+
+<AccordionGroup>
+<Accordion title="relations full type">
+
+```text
+{
+  userId: string,
+  role: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.changeRole
+
+`projects.users.changeRole`
+
+Change a user's role in a project. Change a user's role in a project. Requires the project:manageMembers API key scope. Needs a licence with feat:projectRole:admin (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.projects.users.changeRole({ projectId: 'VmwOO9HeTEj20kxM', userId: 'example', role: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project. |
+| `userId` | `string` | Yes | The ID of the user. |
+| `role` | `string` | Yes | The role assigned to the user in the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.list
+
+`projects.users.list`
+
+List project members. Returns a list of all members of a project including their role. Requires the user:list API key scope. Needs a licence with feat:projectRole:admin (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.projects.users.list({ projectId: 'VmwOO9HeTEj20kxM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `projectId` | `string` | Yes | The ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Paginate through project members by setting the cursor parameter to the nextCursor attribute returned by a previous request. Default value fetches the first page of the collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  role?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.remove
+
+`projects.users.remove`
+
+Delete a user from a project. Delete a user from a project on your instance. Requires the project:manageMembers API key scope. Needs a licence with feat:projectRole:admin (Business or Enterprise plans): without it n8n answers 403. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.projects.users.remove({ projectId: 'VmwOO9HeTEj20kxM', userId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project. |
+| `userId` | `string` | Yes | The ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,232 @@
+---
+title: "Etsy API: Economic Operators"
+sidebarTitle: "Economic Operators"
+description: "Etsy API reference for Economic Operators: 4 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`economicOperators.create`
+
+Creates a new economic operator (a manufacturer or EU responsible person record) for a specific shop, used for GPSR compliance on listings. `operator_name`, `email`, `first_line`, `city`, `zip`, `country_iso`, and `phone` are required and cannot be blank; `trademark_name`, `second_line`, and `phone_country_iso` are optional.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.economicOperators.create({
+	shop_id: 12345678,
+	operator_name: 'Northwind Outfitters GmbH',
+	email: 'ada@northwind-outfitters.com',
+	first_line: 'Friedrichstraße 68',
+	city: 'Berlin',
+	zip: '10117',
+	country_iso: 'DE',
+	phone: '+49 30 1234567',
+	phone_country_iso: 'DE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `operator_name` | `string` | Yes | The legal or trading name of the business or individual acting as economic operator, as it should be shown to buyers and market surveillance authorities. Required, cannot be blank. Maximum 50 characters. |
+| `email` | `string` | Yes | The contact email address of the economic operator, where buyers and authorities can reach it about product safety. Required and must be a valid email address. Maximum 255 characters. |
+| `first_line` | `string` | Yes | The first line of the economic operator's postal address (street and number). Required, cannot be blank. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). |
+| `city` | `string` | Yes | The city or town of the economic operator's postal address. Required, cannot be blank. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). |
+| `zip` | `string` | Yes | The postal code of the economic operator's postal address. Required, cannot be blank. |
+| `country_iso` | `string` | Yes | The ISO 3166-1 alpha-2 code of the country of the economic operator's postal address, for example `DE` or `FR`. Not case-sensitive on input; always returned in upper case. Required. |
+| `phone` | `string` | Yes | The contact phone number of the economic operator. Required, cannot be blank. May contain digits, spaces, and the characters ( ) . - + #. Phone number must be valid. |
+| `second_line` | `string` | No | The second line of the economic operator's postal address (apartment, suite, building). Optional. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). Send `null` on update to clear it. Returned as `null` when not set. |
+| `state` | `string` | No | The state, province, or region of the economic operator's postal address. Required if the `country_iso` requires a state; optional otherwise. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). See the [list of countries](/documentation/tutorials/gpsr-economic-operators#countries-requiring-a-state). On update, send `null` to clear it (not allowed for those countries). Returned as `null` when not set. |
+| `phone_country_iso` | `string \| null` | No | The ISO 3166-1 alpha-2 country code that `phone` belongs to, for example `DE`. Optional. Not case-sensitive on input; always returned in upper case. |
+| `trademark_name` | `string` | No | The brand or trademark the economic operator trades under, when it differs from `operator_name`. Optional. Maximum 255 characters. Send `null` on update to clear it. Returned as `null` when not set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `economic_operator_id` | `number \| null` | No | The unique numeric ID of an economic operator (a manufacturer or EU responsible person record) belonging to a shop, used for GPSR compliance. |
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `operator_name` | `string \| null` | No | The legal or trading name of the business or individual acting as economic operator, as it should be shown to buyers and market surveillance authorities. Required, cannot be blank. Maximum 50 characters. |
+| `email` | `string \| null` | No | The contact email address of the economic operator, where buyers and authorities can reach it about product safety. Required and must be a valid email address. Maximum 255 characters. |
+| `trademark_name` | `string \| null \| null` | No | The brand or trademark the economic operator trades under, when it differs from `operator_name`. Optional. Maximum 255 characters. Send `null` on update to clear it. Returned as `null` when not set. |
+| `first_line` | `string \| null \| null` | No | The first line of the economic operator's postal address (street and number). Required, cannot be blank. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). |
+| `second_line` | `string \| null \| null` | No | The second line of the economic operator's postal address (apartment, suite, building). Optional. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). Send `null` on update to clear it. Returned as `null` when not set. |
+| `city` | `string \| null \| null` | No | The city or town of the economic operator's postal address. Required, cannot be blank. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). |
+| `state` | `string \| null \| null` | No | The state, province, or region of the economic operator's postal address. Required if the `country_iso` requires a state; optional otherwise. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). See the [list of countries](/documentation/tutorials/gpsr-economic-operators#countries-requiring-a-state). On update, send `null` to clear it (not allowed for those countries). Returned as `null` when not set. |
+| `zip` | `string \| null \| null` | No | The postal code of the economic operator's postal address. Required, cannot be blank. |
+| `country_iso` | `string \| null \| null` | No | The ISO 3166-1 alpha-2 code of the country of the economic operator's postal address, for example `DE` or `FR`. Not case-sensitive on input; always returned in upper case. Required. |
+| `phone` | `string \| null \| null` | No | The contact phone number of the economic operator. Required, cannot be blank. May contain digits, spaces, and the characters ( ) . - + #. Phone number must be valid. |
+| `phone_country_iso` | `string \| null \| null` | No | The ISO 3166-1 alpha-2 country code that `phone` belongs to, for example `DE`. Optional. Not case-sensitive on input; always returned in upper case. |
+| `create_date` | `number \| null` | No | The Unix timestamp of when the economic operator was created. |
+| `update_date` | `number \| null` | No | The Unix timestamp of when the economic operator was last updated. |
+
+
+
+---
+
+## get
+
+`economicOperators.get`
+
+Retrieves a single economic operator, referenced by economic operator ID and shop ID. Returns `404` if the operator does not exist in the shop or has been deleted. See the GPSR Economic Operators Tutorial for the full guide.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.economicOperators.get({ shop_id: 12345678, economic_operator_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `economic_operator_id` | `number` | Yes | The unique numeric ID of an economic operator (a manufacturer or EU responsible person record) belonging to a shop, used for GPSR compliance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `economic_operator_id` | `number \| null` | No | The unique numeric ID of an economic operator (a manufacturer or EU responsible person record) belonging to a shop, used for GPSR compliance. |
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `operator_name` | `string \| null` | No | The legal or trading name of the business or individual acting as economic operator, as it should be shown to buyers and market surveillance authorities. Required, cannot be blank. Maximum 50 characters. |
+| `email` | `string \| null` | No | The contact email address of the economic operator, where buyers and authorities can reach it about product safety. Required and must be a valid email address. Maximum 255 characters. |
+| `trademark_name` | `string \| null \| null` | No | The brand or trademark the economic operator trades under, when it differs from `operator_name`. Optional. Maximum 255 characters. Send `null` on update to clear it. Returned as `null` when not set. |
+| `first_line` | `string \| null \| null` | No | The first line of the economic operator's postal address (street and number). Required, cannot be blank. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). |
+| `second_line` | `string \| null \| null` | No | The second line of the economic operator's postal address (apartment, suite, building). Optional. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). Send `null` on update to clear it. Returned as `null` when not set. |
+| `city` | `string \| null \| null` | No | The city or town of the economic operator's postal address. Required, cannot be blank. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). |
+| `state` | `string \| null \| null` | No | The state, province, or region of the economic operator's postal address. Required if the `country_iso` requires a state; optional otherwise. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). See the [list of countries](/documentation/tutorials/gpsr-economic-operators#countries-requiring-a-state). On update, send `null` to clear it (not allowed for those countries). Returned as `null` when not set. |
+| `zip` | `string \| null \| null` | No | The postal code of the economic operator's postal address. Required, cannot be blank. |
+| `country_iso` | `string \| null \| null` | No | The ISO 3166-1 alpha-2 code of the country of the economic operator's postal address, for example `DE` or `FR`. Not case-sensitive on input; always returned in upper case. Required. |
+| `phone` | `string \| null \| null` | No | The contact phone number of the economic operator. Required, cannot be blank. May contain digits, spaces, and the characters ( ) . - + #. Phone number must be valid. |
+| `phone_country_iso` | `string \| null \| null` | No | The ISO 3166-1 alpha-2 country code that `phone` belongs to, for example `DE`. Optional. Not case-sensitive on input; always returned in upper case. |
+| `create_date` | `number \| null` | No | The Unix timestamp of when the economic operator was created. |
+| `update_date` | `number \| null` | No | The Unix timestamp of when the economic operator was last updated. |
+
+
+
+---
+
+## list
+
+`economicOperators.list`
+
+Retrieves all economic operators (manufacturer and EU responsible person records) of a specific shop, used for GPSR compliance on listings. Deleted operators are not included. Use the `economic_operator_id` of an entry as `gpsr_manufacturer_id` or `gpsr_responsible_person_id` on a listing. See the GPSR Economic Operators Tutorial for the full guide.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.economicOperators.list({ shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  economic_operator_id?: number | null,
+  shop_id?: number | null,
+  operator_name?: string | null,
+  email?: string | null,
+  trademark_name?: string | null | null,
+  first_line?: string | null | null,
+  second_line?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip?: string | null | null,
+  country_iso?: string | null | null,
+  phone?: string | null | null,
+  phone_country_iso?: string | null | null,
+  create_date?: number | null,
+  update_date?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`economicOperators.update`
+
+Updates an EU economic operator (GPSR) of the shop by `economic_operator_id`; only the fields sent change. Send `null` for `trademark_name`, `second_line`, `state` or `phone_country_iso` to clear it. The plugin then sends the update as JSON, because a form body can't carry `null`; fields left out stay unchanged. `operator_name` is at most 50 characters; `state` is required for some countries. The change applies to every listing that names this operator.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.economicOperators.update({ shop_id: 12345678, economic_operator_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `economic_operator_id` | `number` | Yes | The unique numeric ID of an economic operator (a manufacturer or EU responsible person record) belonging to a shop, used for GPSR compliance. |
+| `operator_name` | `string` | No | The legal or trading name of the business or individual acting as economic operator, as it should be shown to buyers and market surveillance authorities. Required, cannot be blank. Maximum 50 characters. |
+| `email` | `string` | No | The contact email address of the economic operator, where buyers and authorities can reach it about product safety. Required and must be a valid email address. Maximum 255 characters. |
+| `first_line` | `string` | No | The first line of the economic operator's postal address (street and number). Required, cannot be blank. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). |
+| `second_line` | `string \| null` | No | The second line of the economic operator's postal address (apartment, suite, building). Optional. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). Send `null` on update to clear it. Returned as `null` when not set. |
+| `city` | `string` | No | The city or town of the economic operator's postal address. Required, cannot be blank. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). |
+| `state` | `string \| null` | No | The state, province, or region of the economic operator's postal address. Required if the `country_iso` requires a state; optional otherwise. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). See the [list of countries](/documentation/tutorials/gpsr-economic-operators#countries-requiring-a-state). On update, send `null` to clear it (not allowed for those countries). Returned as `null` when not set. |
+| `zip` | `string` | No | The postal code of the economic operator's postal address. Required, cannot be blank. |
+| `country_iso` | `string` | No | The ISO 3166-1 alpha-2 code of the country of the economic operator's postal address, for example `DE` or `FR`. Not case-sensitive on input; always returned in upper case. Required. |
+| `phone` | `string` | No | The contact phone number of the economic operator. Required, cannot be blank. May contain digits, spaces, and the characters ( ) . - + #. Phone number must be valid. |
+| `phone_country_iso` | `string \| null` | No | The ISO 3166-1 alpha-2 country code that `phone` belongs to, for example `DE`. Optional. Not case-sensitive on input; always returned in upper case. |
+| `trademark_name` | `string \| null` | No | The brand or trademark the economic operator trades under, when it differs from `operator_name`. Optional. Maximum 255 characters. Send `null` on update to clear it. Returned as `null` when not set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `economic_operator_id` | `number \| null` | No | The unique numeric ID of an economic operator (a manufacturer or EU responsible person record) belonging to a shop, used for GPSR compliance. |
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `operator_name` | `string \| null` | No | The legal or trading name of the business or individual acting as economic operator, as it should be shown to buyers and market surveillance authorities. Required, cannot be blank. Maximum 50 characters. |
+| `email` | `string \| null` | No | The contact email address of the economic operator, where buyers and authorities can reach it about product safety. Required and must be a valid email address. Maximum 255 characters. |
+| `trademark_name` | `string \| null \| null` | No | The brand or trademark the economic operator trades under, when it differs from `operator_name`. Optional. Maximum 255 characters. Send `null` on update to clear it. Returned as `null` when not set. |
+| `first_line` | `string \| null \| null` | No | The first line of the economic operator's postal address (street and number). Required, cannot be blank. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). |
+| `second_line` | `string \| null \| null` | No | The second line of the economic operator's postal address (apartment, suite, building). Optional. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). Send `null` on update to clear it. Returned as `null` when not set. |
+| `city` | `string \| null \| null` | No | The city or town of the economic operator's postal address. Required, cannot be blank. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). |
+| `state` | `string \| null \| null` | No | The state, province, or region of the economic operator's postal address. Required if the `country_iso` requires a state; optional otherwise. Maximum 50 characters (95 in a few countries, such as India, Brazil, and Japan). See the [list of countries](/documentation/tutorials/gpsr-economic-operators#countries-requiring-a-state). On update, send `null` to clear it (not allowed for those countries). Returned as `null` when not set. |
+| `zip` | `string \| null \| null` | No | The postal code of the economic operator's postal address. Required, cannot be blank. |
+| `country_iso` | `string \| null \| null` | No | The ISO 3166-1 alpha-2 code of the country of the economic operator's postal address, for example `DE` or `FR`. Not case-sensitive on input; always returned in upper case. Required. |
+| `phone` | `string \| null \| null` | No | The contact phone number of the economic operator. Required, cannot be blank. May contain digits, spaces, and the characters ( ) . - + #. Phone number must be valid. |
+| `phone_country_iso` | `string \| null \| null` | No | The ISO 3166-1 alpha-2 country code that `phone` belongs to, for example `DE`. Optional. Not case-sensitive on input; always returned in upper case. |
+| `create_date` | `number \| null` | No | The Unix timestamp of when the economic operator was created. |
+| `update_date` | `number \| null` | No | The Unix timestamp of when the economic operator was last updated. |
+
+
+
+---
+

@@ -1,0 +1,428 @@
+---
+title: "Clio API: Rate Table Timekeepers"
+sidebarTitle: "Rate Table Timekeepers"
+description: "Clio API reference for Rate Table Timekeepers: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adjustRates
+
+`rateTableTimekeepers.adjustRates`
+
+Adjust the rates of timekeepers on a rate table. Adjusts the set rates of up to 200 timekeepers on a Rate Table from `effective_from`, by a percentage (`adjustment_type: percent`) or a flat amount (`adjustment_type: amount`). `direction` is `increase` or `decrease`, and `amount` must be greater than 0. List the timekeepers in `timekeepers`, each a firm User or, when rate table groups are turned on for the account, an ad hoc Group. Leave out `rate_table_categories` to adjust every category; an empty list is rejected. New rates are rounded to cents, unset rates stay unset, and rates before `effective_from` are kept. `effective_from` defaults to today and can't be in the past. The whole request is checked before anything is saved. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTableTimekeepers.adjustRates({
+	data: {
+		rate_table: { id: 1 },
+		timekeepers: [{ id: 1 }],
+		direction: 'increase',
+		adjustment_type: 'percent',
+		amount: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adjustment_type: percent | amount,
+  amount: number,
+  direction: increase | decrease,
+  effective_from?: string,
+  rate_table: {
+    id: number
+  },
+  rate_table_categories?: {
+    id?: number
+  }[],
+  timekeepers: {
+    id: number,
+    type?: User | Group
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adjusted_count?: number | string | null,
+  adjusted_timekeepers?: {
+  }[] | null,
+  remaining_timekeepers?: {
+  }[] | null,
+  skipped_timekeepers?: {
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`rateTableTimekeepers.create`
+
+Add a timekeeper to a rate table. Adds a timekeeper to an active Rate Table as of `as_of_date`, with a blank rate in every category where the timekeeper has no rate on or after that date, so re-adding a timekeeper after a category is added fills in just that category. The timekeeper is an enabled firm User, or an ad hoc Group when rate table groups are turned on for the account; name it with `timekeeper[id]` and `timekeeper[type]`. Set the rates with the Rate Table Rates endpoint. Fails if the table has no categories, or if the timekeeper already has a rate in every category on or after `as_of_date`. Clio returns only `id` and `etag` unless `fields` names more: etag, rate_table_id, as_of_date, type, timekeeper, rate_table, created_by_user. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTableTimekeepers.create({
+	data: {
+		rate_table: { id: 1 },
+		timekeeper: { id: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  as_of_date?: string,
+  rate_table: {
+    id: number
+  },
+  timekeeper: {
+    id: number,
+    type?: User | Group
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  etag?: string | number | null,
+  rate_table_id?: number | string | null,
+  as_of_date?: string | number | null,
+  type?: string | null,
+  timekeeper?: {
+  } | null,
+  rate_table?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    currency_id?: number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  created_by_user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rateTableTimekeepers.delete`
+
+Remove a timekeeper from a rate table. Removes a timekeeper from a Rate Table as of `as_of_date`. The `id` in the path is the User's id, or the Group's id with `type=Group`. Rates that started before that date and are still in effect end the day before, rates starting on or after it are deleted, and rates that already ended are left alone, so billed history is kept. `as_of_date` defaults to today and can't be in the past. Archived tables can't be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTableTimekeepers.delete({ id: 487187, rate_table_id: 632867 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `as_of_date` | `string` | No | The date to apply, in YYYY-MM-DD format. Default: today. When listing, returns the timekeepers with a rate on the Rate Table in effect on this date, and can be any date. When removing, the timekeeper leaves the Rate Table on this date, which can't be in the past. |
+| `id` | `number` | Yes | The unique identifier for the User or Group to remove from the Rate Table. |
+| `rate_table_id` | `number` | Yes | The unique identifier of the Rate Table. |
+| `type` | `string` | No | Whether `id` is a `User` or a `Group`. Default: `User`. A `Group` is only accepted when rate table groups are turned on for the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`rateTableTimekeepers.list`
+
+Return the timekeepers on a rate table. Returns the Users with a rate on the Rate Table in effect on `as_of_date`, ordered by User id. With `include_groups=true` and rate table groups turned on for the account, Groups are listed too, mixed with the Users and ordered by name. `as_of_date` defaults to today and can be any date, past or future. A timekeeper removed before that date, or scheduled to join after it, isn't listed. Archived tables can be listed. Clio returns only `id` and `etag` unless `fields` names more: etag, rate_table_id, as_of_date, type, timekeeper, rate_table, created_by_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.rateTableTimekeepers.list({ rate_table_id: 632867, fields: 'rate_table_id,as_of_date,type,timekeeper' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `as_of_date` | `string` | No | The date to apply, in YYYY-MM-DD format. Default: today. When listing, returns the timekeepers with a rate on the Rate Table in effect on this date, and can be any date. When removing, the timekeeper leaves the Rate Table on this date, which can't be in the past. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `include_groups` | `boolean` | No | Also list the Groups on the Rate Table, mixed with the Users and ordered by name; `order` is ignored. Ignored unless rate table groups are turned on for the account. Default: false. |
+| `limit` | `number` | No | A limit on the number of RateTableTimekeeper records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `order` | `id(asc) \| id(desc)` | No | Orders the RateTableTimekeeper records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `rate_table_id` | `number` | Yes | The unique identifier of the Rate Table. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | RateTableTimekeeper List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  etag?: string | number | null,
+  rate_table_id?: number | string | null,
+  as_of_date?: string | number | null,
+  type?: string | null,
+  timekeeper?: {
+  } | null,
+  rate_table?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    currency_id?: number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  created_by_user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reassign
+
+`rateTableTimekeepers.reassign`
+
+Move a timekeeper's rates on a rate table to another timekeeper. Moves `old_timekeeper`'s rates on a Rate Table to `new_timekeeper` from `as_of_date`, for example when a user leaves and another takes over their rates. Each timekeeper is a firm User or an ad hoc Group. Rates in effect on `as_of_date` are split: the old timekeeper's rate ends the day before and the new timekeeper gets the same rate from `as_of_date`. Rates scheduled after `as_of_date` move to the new timekeeper, and rates that already ended stay with the old one. `as_of_date` defaults to today and can't be in the past. Returns the new timekeeper. The old timekeeper must have rates on the table on or after `as_of_date`, and can be a disabled User or an archived Group. The new timekeeper must be an enabled User or an unarchived Group that isn't already on the table, or scheduled to join it, on or after `as_of_date`. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.rateTableTimekeepers.reassign({
+	data: {
+		rate_table: { id: 1 },
+		old_timekeeper: { id: 1 },
+		new_timekeeper: { id: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  as_of_date?: string,
+  new_timekeeper: {
+    id: number,
+    type?: User | Group
+  },
+  old_timekeeper: {
+    id: number,
+    type?: User | Group
+  },
+  rate_table: {
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  etag?: string | number | null,
+  rate_table_id?: number | string | null,
+  as_of_date?: string | number | null,
+  type?: string | null,
+  timekeeper?: {
+  } | null,
+  rate_table?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    currency_id?: number | string | null,
+    status?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  created_by_user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,305 @@
+---
+title: "Square API: Refunds"
+sidebarTitle: "Refunds"
+description: "Square API reference for Refunds: 2 `square.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Square API reference](/plugins/square/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`refunds.get`
+
+Retrieves a specific refund using the `refund_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.refunds.get({ refund_id: '<refund id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string` | Yes | The unique ID for the desired `PaymentRefund`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `refund` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refund full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  location_id?: string | null,
+  unlinked?: boolean | null,
+  destination_type?: string | null,
+  destination_details?: {
+    card_details?: {
+      card?: {
+        id?: string | null,
+        card_brand?: string | null,
+        last_4?: string | null,
+        exp_month?: number | null,
+        exp_year?: number | null,
+        cardholder_name?: string | null,
+        billing_address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          address_line_3?: string | null,
+          locality?: string | null,
+          sublocality?: string | null,
+          sublocality_2?: string | null,
+          sublocality_3?: string | null,
+          administrative_district_level_1?: string | null,
+          administrative_district_level_2?: string | null,
+          administrative_district_level_3?: string | null,
+          postal_code?: string | null,
+          country?: string | null,
+          first_name?: string | null,
+          last_name?: string | null
+        } | null,
+        fingerprint?: string | null,
+        customer_id?: string | null,
+        merchant_id?: string | null,
+        reference_id?: string | null,
+        enabled?: boolean | null,
+        card_type?: string | null,
+        prepaid_type?: string | null,
+        bin?: string | null,
+        created_at?: string | null,
+        disabled_at?: string | null,
+        version?: number | null,
+        card_co_brand?: string | null,
+        issuer_alert?: string | null,
+        issuer_alert_at?: string | null,
+        hsa_fsa?: boolean | null
+      } | null,
+      entry_method?: string | null,
+      auth_result_code?: string | null
+    } | null,
+    cash_details?: {
+      seller_supplied_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      change_back_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    external_details?: {
+      type?: string | null,
+      source?: string | null,
+      source_id?: string | null
+    } | null
+  } | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_allocations?: Record<string, any>[] | null,
+  processing_fee?: {
+    effective_at?: string | null,
+    type?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  payment_id?: string | null,
+  order_id?: string | null,
+  reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  team_member_id?: string | null,
+  terminal_refund_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`refunds.list`
+
+Retrieves a list of refunds for the account making the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.refunds.list({ cursor: '<cursor>', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `begin_time` | `string` | No | Indicates the start of the time range to retrieve each `PaymentRefund` for, in RFC 3339 format. The range is determined using the `created_at` field for each `PaymentRefund`. |
+| `end_time` | `string` | No | Indicates the end of the time range to retrieve each `PaymentRefund` for, in RFC 3339 format. The range is determined using the `created_at` field for each `PaymentRefund`. |
+| `sort_order` | `string` | No | The order in which results are listed by `PaymentRefund.created_at`: - `ASC` - Oldest to newest. - `DESC` - Newest to oldest (default). |
+| `cursor` | `string` | No | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. |
+| `location_id` | `string` | No | Limit results to the location supplied. By default, results are returned for all locations associated with the seller. |
+| `status` | `string` | No | If provided, only refunds with the given status are returned. For a list of refund status values, see PaymentRefund. |
+| `source_type` | `string` | No | If provided, only returns refunds whose payments have the indicated source type. Current values include `CARD`, `BANK_ACCOUNT`, `WALLET`, `CASH`, and `EXTERNAL`. |
+| `limit` | `number` | No | The maximum number of results to be returned in a single page. |
+| `updated_at_begin_time` | `string` | No | Indicates the start of the time range to retrieve each `PaymentRefund` for, in RFC 3339 format. The range is determined using the `updated_at` field for each `PaymentRefund`. |
+| `updated_at_end_time` | `string` | No | Indicates the end of the time range to retrieve each `PaymentRefund` for, in RFC 3339 format. The range is determined using the `updated_at` field for each `PaymentRefund`. |
+| `sort_field` | `CREATED_AT \| UPDATED_AT` | No | The field used to sort results by. The default is `CREATED_AT`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  location_id?: string | null,
+  unlinked?: boolean | null,
+  destination_type?: string | null,
+  destination_details?: {
+    card_details?: {
+      card?: {
+        id?: string | null,
+        card_brand?: string | null,
+        last_4?: string | null,
+        exp_month?: number | null,
+        exp_year?: number | null,
+        cardholder_name?: string | null,
+        billing_address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          address_line_3?: string | null,
+          locality?: string | null,
+          sublocality?: string | null,
+          sublocality_2?: string | null,
+          sublocality_3?: string | null,
+          administrative_district_level_1?: string | null,
+          administrative_district_level_2?: string | null,
+          administrative_district_level_3?: string | null,
+          postal_code?: string | null,
+          country?: string | null,
+          first_name?: string | null,
+          last_name?: string | null
+        } | null,
+        fingerprint?: string | null,
+        customer_id?: string | null,
+        merchant_id?: string | null,
+        reference_id?: string | null,
+        enabled?: boolean | null,
+        card_type?: string | null,
+        prepaid_type?: string | null,
+        bin?: string | null,
+        created_at?: string | null,
+        disabled_at?: string | null,
+        version?: number | null,
+        card_co_brand?: string | null,
+        issuer_alert?: string | null,
+        issuer_alert_at?: string | null,
+        hsa_fsa?: boolean | null
+      } | null,
+      entry_method?: string | null,
+      auth_result_code?: string | null
+    } | null,
+    cash_details?: {
+      seller_supplied_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      change_back_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    external_details?: {
+      type?: string | null,
+      source?: string | null,
+      source_id?: string | null
+    } | null
+  } | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_allocations?: Record<string, any>[] | null,
+  processing_fee?: {
+    effective_at?: string | null,
+    type?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  payment_id?: string | null,
+  order_id?: string | null,
+  reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  team_member_id?: string | null,
+  terminal_refund_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

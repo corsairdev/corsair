@@ -1,0 +1,914 @@
+---
+title: "Samsara API: Drivers"
+sidebarTitle: "Drivers"
+description: "Samsara API reference for Drivers: 9 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`drivers.create`
+
+Create a driver. Add a driver to the organization. Token scope: Write Drivers (Drivers). Needs approval: it changes who can see or do what (email, password, peerGroupTagId).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.drivers.create({
+	name: 'Susan Jones',
+	password: 'aSecurePassword1234',
+	username: 'SusanJones',
+	currentIdCardCode: '941767043',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[]` | No | — |
+| `carrierSettings` | `object` | No | Carrier for a given driver. If the driver's carrier differs from the general organization's carrier settings, the override value is used. Updating this value only updates the override setting for this driver. |
+| `currentIdCardCode` | `string` | No | The ID Card Code on the back of the physical card assigned to the driver. Contact Samsara if you would like to enable this feature. |
+| `dateOfBirth` | `string` | No | Driver's date of birth in `YYYY-MM-DD` format. Treated as a calendar date (no time component, no timezone). |
+| `eldAdverseWeatherExemptionEnabled` | `boolean` | No | Flag indicating this driver may use Adverse Weather exemptions in ELD logs. |
+| `eldBigDayExemptionEnabled` | `boolean` | No | Flag indicating this driver may use Big Day exemption in ELD logs. |
+| `eldDayStartHour` | `number` | No | `0` indicating midnight-to-midnight ELD driving hours, `12` to indicate noon-to-noon driving hours. |
+| `eldExempt` | `boolean` | No | Flag indicating this driver is exempt from the Electronic Logging Mandate. |
+| `eldExemptReason` | `string` | No | Reason that this driver is exempt from the Electronic Logging Mandate (see eldExempt). |
+| `eldPcEnabled` | `boolean` | No | Flag indicating this driver may select the Personal Conveyance duty status in ELD logs. |
+| `eldYmEnabled` | `boolean` | No | Flag indicating this driver may select the Yard Move duty status in ELD logs. |
+| `email` | `string` | No | Driver's email address. |
+| `externalIds` | `Record<string, string>` | No | The [external IDs](https://developers.samsara.com/docs/external-ids) for the given object. |
+| `hasDrivingFeaturesHidden` | `boolean` | No | A boolean indicating whether the driver has driving-related features hidden in the Driver App, including Vehicle selection, HOS, Routing, Team Driving, Documents, and Trip Logs. Default value is false if omitted. Note: only available to customers of Connected Forms. |
+| `hasVehicleUnpinningEnabled` | `boolean` | No | A boolean indicating whether the driver has vehicle unpinning enabled. Default value is true if omitted. |
+| `hosSetting` | `object` | No | Hos settings for a driver. |
+| `licenseNumber` | `string` | No | Driver's state issued license number. The combination of this number and `licenseState` must be unique. |
+| `licenseState` | `string` | No | Abbreviation of US state, Canadian province, or US territory that issued driver's license. |
+| `locale` | `us \| at \| be \| ca \| gb \| fr \| de \| ie \| it \| lu \| mx \| nl \| es \| ch \| pr` | No | Locale override (uncommon). These are specified by ISO 3166-2 country codes for supported locales. Valid values: `us`, `at`, `be`, `ca`, `gb`, `fr`, `de`, `ie`, `it`, `lu`, `mx`, `nl`, `es`, `ch`, `pr`. |
+| `name` | `string` | Yes | Driver's name. |
+| `notes` | `string` | No | Notes about the driver. |
+| `password` | `string` | Yes | Password that the driver can use to login to the Samsara driver app. |
+| `peerGroupTagId` | `string` | No | The peer group tag id this driver belong to, used for gamification. |
+| `phone` | `string` | No | Phone number of the driver. |
+| `profileImageBase64` | `string` | No | Base64-encoded profile image data. This field can be used to upload a profile image during driver creation. The image will be processed and stored, and the profileImageUrl will be returned in the response. If Camera ID is enabled, uploaded profile photos are used to train the model to recognize drivers automatically. You can manage this setting in Driver Assignment. |
+| `profileImageUrl` | `string` | No | URL to the driver's profile image. This field is returned in responses and can be used to set a profile image from an external URL during driver creation. |
+| `staticAssignedVehicleId` | `string` | No | ID of vehicle that the driver is permanently assigned to. (uncommon). |
+| `tachographCardNumber` | `string` | No | Driver's assigned tachograph card number (Europe specific) |
+| `tagIds` | `string[]` | No | IDs of tags the driver is associated with. If your access to the API is scoped by one or more tags, this field is required to pass in. |
+| `timezone` | `string` | No | Home terminal timezone, in order to indicate what time zone should be used to calculate the ELD logs. Driver timezones use [IANA timezone database](https://www.iana.org/time-zones) keys (e.g. `America/Los_Angeles`, `America/New_York`, `Europe/London`, etc.). You can find a mapping of common timezone formats to IANA timezone keys [here](https://unicode.org/cldr/charts/latest/supplemental/zone_tzid.html). |
+| `trailerGroupTagId` | `string` | No | Tag ID which determines which trailers a driver will see when selecting trailers. |
+| `usDriverRulesetOverride` | `object` | No | US Driver Ruleset override for a given driver. If the driver is operating under a ruleset different from the organization default, the override is used. Updating this value only updates the override setting for this driver. Explicitly setting this field to `null` will delete driver's ruleset override. If the driver does not have an override ruleset set, the response will not include any usDriverRulesetOverride information. |
+| `username` | `string` | Yes | Driver's login username into the driver app. The username may not contain spaces or the '@' symbol. The username must be unique. |
+| `vehicleGroupTagId` | `string` | No | Tag ID which determines which vehicles a driver will see when selecting vehicles. |
+| `waitingTimeDutyStatusEnabled` | `boolean` | No | Flag indicating this driver may select waiting time duty status in ELD logs |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="carrierSettings full type">
+
+```text
+{
+  carrierName?: string,
+  dotNumber?: number,
+  homeTerminalAddress?: string,
+  homeTerminalName?: string,
+  mainOfficeAddress?: string
+}
+```
+</Accordion>
+
+<Accordion title="hosSetting full type">
+
+```text
+{
+  heavyHaulExemptionToggleEnabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="usDriverRulesetOverride full type">
+
+```text
+{
+  cycle: USA Property (8/70) | USA Property (7/60) | USA Passenger (8/70) | USA Passenger (7/60) | Alaska Property (8/80) | Alaska Property (7/70) | Alaska Passenger (8/80) | Alaska Passenger (7/70) | California School/FLV (8/80) | California Farm (8/112) | California Property (8/80) | California Flammable Liquid (8/80) | California Passenger (8/80) | California Motion Picture (8/80) | Florida (8/80) | Florida (7/70) | Nebraska (8/80) | Nebraska (7/70) | North Carolina (8/80) | North Carolina (7/70) | Oklahoma (8/70) | Oklahoma (7/60) | Oregon (8/80) | Oregon (7/70) | South Carolina (8/80) | South Carolina (7/70) | Texas (7/70) | Wisconsin (8/80) | Wisconsin (7/70),
+  restart: 34-hour Restart | 24-hour Restart | 36-hour Restart | 72-hour Restart | None,
+  restbreak: Property (off-duty/sleeper) | California Mealbreak (off-duty/sleeper) | None,
+  usStateToOverride: "" | AK | CA | FL | NE | NC | OK | OR | SC | TX | WI
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A driver object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  carrierSettings?: {
+    carrierName?: string | number | null,
+    dotNumber?: number | string | null,
+    homeTerminalAddress?: string | number | null,
+    homeTerminalName?: string | number | null,
+    mainOfficeAddress?: string | number | null
+  } | null,
+  createdAtTime?: string | number | null,
+  currentIdCardCode?: string | number | null,
+  dateOfBirth?: string | number | null,
+  driverActivationStatus?: string | null,
+  eldAdverseWeatherExemptionEnabled?: boolean | null,
+  eldBigDayExemptionEnabled?: boolean | null,
+  eldDayStartHour?: number | string | null,
+  eldExempt?: boolean | null,
+  eldExemptReason?: string | number | null,
+  eldPcEnabled?: boolean | null,
+  eldSettings?: {
+    rulesets?: {
+      break?: string | null,
+      cycle?: string | null,
+      jurisdiction?: string | number | null,
+      restart?: string | null,
+      shift?: string | null
+    }[] | null
+  } | null,
+  eldYmEnabled?: boolean | null,
+  email?: string | number | null,
+  externalIds?: {
+  } | null,
+  hasDrivingFeaturesHidden?: boolean | null,
+  hasVehicleUnpinningEnabled?: boolean | null,
+  id?: string | number | null,
+  isDeactivated?: boolean | null,
+  licenseNumber?: string | number | null,
+  licenseState?: string | number | null,
+  locale?: string | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  peerGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  phone?: string | number | null,
+  profileImageUrl?: string | number | null,
+  staticAssignedVehicle?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tachographCardNumber?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  timezone?: string | number | null,
+  trailerGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  updatedAtTime?: string | number | null,
+  usDriverRulesetOverride?: {
+    cycle?: string | null,
+    restart?: string | null,
+    restbreak?: string | null,
+    usStateToOverride?: string | null
+  } | null,
+  username?: string | number | null,
+  vehicleGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  waitingTimeDutyStatusEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAuthToken
+
+`drivers.createAuthToken`
+
+Create auth token for a driver. Creates a short-lived auth token a driver can use to login. Rate limit: 100 requests/min. Token scope: Write Driver Auth Token (Drivers). Needs approval: its answer carries a live credential or a presigned upload link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.drivers.createAuthToken({ code: 'dp[gZc1wAigz4uGa0Hh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Required. Random 12+ character string, used with the auth token to help secure the client from intercepted tokens. |
+| `driverId` | `number` | No | Optional. Samsara ID of the driver. One of `id`, `externalId`, or `username` is required. |
+| `externalId` | `string` | No | Optional. External ID of the driver, in the format `key:value` (e.g., `payrollId:ABFS18600`). One of `id`, `externalId`, or `username` is required. |
+| `username` | `string` | No | Optional. Username of the driver. This is the login identifier configured when the driver is created. One of `id`, `externalId`, or `username` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response object for create driver auth token |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  expirationTime?: number | string | null,
+  token?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRemoteSignout
+
+`drivers.createRemoteSignout`
+
+Sign out a driver from the Samsara Driver App To access this endpoint, your organization must have the Samsara Platform Premier license. Note: Sign out requests made while a logged-in driver does not have internet connection will not log the driver out. A success response will still be provided and the driver will be logged out once they have internet connection. Rate limit: 100 requests/min. Token scope: Write Driver Remote Signout (Drivers). Needs approval: its action (sign) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.drivers.createRemoteSignout({ driverId: '12434' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverId` | `string` | Yes | ID of the driver. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverName` | `string \| number \| null` | No | The name of the driver |
+
+
+
+---
+
+## createWorkflowAssignment
+
+`drivers.createWorkflowAssignment`
+
+Publish a driver app workflow to drivers. Publish or unpublish a driver app workflow to one or more drivers by their IDs. If a workflow is published to a driver who already has it, or unpublished from a driver who does not have it, the operation is a no-op for that driver. Rate limit: 10 requests/sec. Token scope: Write Driver App Settings (Drivers). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.drivers.createWorkflowAssignment({
+	workflowId: 'a4db8702-79d5-4396-a717-e301d52ecc11',
+	driverIdsToPublish: ['12434', '12434', '12434'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverIdsToPublish` | `string[]` | No | List of driver IDs to publish the workflow to. If a driver already has the workflow, the operation is a no-op for that driver. |
+| `driverIdsToUnpublish` | `string[]` | No | List of driver IDs to unpublish the workflow from. If a driver does not have the workflow, the operation is a no-op for that driver. |
+| `workflowId` | `string` | Yes | The UUID of the workflow to publish. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Confirmation of the workflow publish operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workflowId?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`drivers.get`
+
+Retrieve a driver. Get information about a driver. Token scope: Read Drivers (Drivers).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.drivers.get({ id: '577488' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the driver. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `payrollId:ABFS18600` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A driver object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  carrierSettings?: {
+    carrierName?: string | number | null,
+    dotNumber?: number | string | null,
+    homeTerminalAddress?: string | number | null,
+    homeTerminalName?: string | number | null,
+    mainOfficeAddress?: string | number | null
+  } | null,
+  createdAtTime?: string | number | null,
+  currentIdCardCode?: string | number | null,
+  dateOfBirth?: string | number | null,
+  driverActivationStatus?: string | null,
+  eldAdverseWeatherExemptionEnabled?: boolean | null,
+  eldBigDayExemptionEnabled?: boolean | null,
+  eldDayStartHour?: number | string | null,
+  eldExempt?: boolean | null,
+  eldExemptReason?: string | number | null,
+  eldPcEnabled?: boolean | null,
+  eldSettings?: {
+    rulesets?: {
+      break?: string | null,
+      cycle?: string | null,
+      jurisdiction?: string | number | null,
+      restart?: string | null,
+      shift?: string | null
+    }[] | null
+  } | null,
+  eldYmEnabled?: boolean | null,
+  email?: string | number | null,
+  externalIds?: {
+  } | null,
+  hasDrivingFeaturesHidden?: boolean | null,
+  hasVehicleUnpinningEnabled?: boolean | null,
+  id?: string | number | null,
+  isDeactivated?: boolean | null,
+  licenseNumber?: string | number | null,
+  licenseState?: string | number | null,
+  locale?: string | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  peerGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  phone?: string | number | null,
+  profileImageUrl?: string | number | null,
+  staticAssignedVehicle?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tachographCardNumber?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  timezone?: string | number | null,
+  trailerGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  updatedAtTime?: string | number | null,
+  usDriverRulesetOverride?: {
+    cycle?: string | null,
+    restart?: string | null,
+    restbreak?: string | null,
+    usStateToOverride?: string | null
+  } | null,
+  username?: string | number | null,
+  vehicleGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  waitingTimeDutyStatusEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`drivers.list`
+
+List all drivers. Get all drivers in organization. Token scope: Read Drivers (Drivers).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.drivers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverActivationStatus` | `active \| deactivated` | No | If value is `deactivated`, only drivers that are deactivated will appear in the response. This parameter will default to `active` if not provided (fetching only active drivers). |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string[]` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string[]` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `attributeValueIds` | `string[]` | No | A filter on the data based on this comma-separated list of attribute value IDs. Only entities associated with ALL of the referenced values will be returned (i.e. the intersection of the sets of entities with each value). Example: `attributeValueIds=076efac2-83b5-47aa-ba36-18428436dcac,6707b3f0-23b9-4fe3-b7be-11be34aea544` |
+| `attributes` | `string[]` | No | A filter on the data to return entities having given attributes using name-value pair or range query (only for numeric attributes), separated by semicolon. Only entities associated with ALL of the referenced values will be returned (i.e. the intersection of the sets of entities with each value). Example: `attributes=ExampleAttributeName:some_value&attributes=SomeOtherAttr:123&attributes=someNumericAttribute:range(10,20)` |
+| `updatedAfterTime` | `string` | No | A filter on data to have an updated at time after or equal to this specified time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `createdAfterTime` | `string` | No | A filter on data to have a created at time after or equal to this specified time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  carrierSettings?: {
+    carrierName?: string | number | null,
+    dotNumber?: number | string | null,
+    homeTerminalAddress?: string | number | null,
+    homeTerminalName?: string | number | null,
+    mainOfficeAddress?: string | number | null
+  } | null,
+  createdAtTime?: string | number | null,
+  currentIdCardCode?: string | number | null,
+  dateOfBirth?: string | number | null,
+  driverActivationStatus?: string | null,
+  eldAdverseWeatherExemptionEnabled?: boolean | null,
+  eldBigDayExemptionEnabled?: boolean | null,
+  eldDayStartHour?: number | string | null,
+  eldExempt?: boolean | null,
+  eldExemptReason?: string | number | null,
+  eldPcEnabled?: boolean | null,
+  eldSettings?: {
+    rulesets?: {
+      break?: string | null,
+      cycle?: string | null,
+      jurisdiction?: string | number | null,
+      restart?: string | null,
+      shift?: string | null
+    }[] | null
+  } | null,
+  eldYmEnabled?: boolean | null,
+  email?: string | number | null,
+  externalIds?: {
+  } | null,
+  hasDrivingFeaturesHidden?: boolean | null,
+  hasVehicleUnpinningEnabled?: boolean | null,
+  id?: string | number | null,
+  isDeactivated?: boolean | null,
+  licenseNumber?: string | number | null,
+  licenseState?: string | number | null,
+  locale?: string | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  peerGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  phone?: string | number | null,
+  profileImageUrl?: string | number | null,
+  staticAssignedVehicle?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tachographCardNumber?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  timezone?: string | number | null,
+  trailerGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  updatedAtTime?: string | number | null,
+  usDriverRulesetOverride?: {
+    cycle?: string | null,
+    restart?: string | null,
+    restbreak?: string | null,
+    usStateToOverride?: string | null
+  } | null,
+  username?: string | number | null,
+  vehicleGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  waitingTimeDutyStatusEnabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflows
+
+`drivers.listWorkflows`
+
+List driver app workflows. List the driver app workflows configured for the organization. Use the returned workflow IDs to reference workflows from the driver create/update APIs or from the driver workflow assignment API. Workflows are organization-scoped and unique per organization. Rate limit: 10 requests/sec. Token scope: Read Drivers (Drivers). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.drivers.listWorkflows({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `workflowType` | `startOfDay \| endOfDay \| assetSelection \| leaveAsset \| ridershipSafetyCheck \| stopArrival` | No | Filter the result to workflows of a specific type. When omitted, workflows of all types are returned. Valid values: `startOfDay`, `endOfDay`, `assetSelection`, `leaveAsset`, `ridershipSafetyCheck`, `stopArrival` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The workflows configured for the organization. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  workflowType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolveAssignmentByDetails
+
+`drivers.resolveAssignmentByDetails`
+
+Voice sign-in: resolve driver and create assignment. Resolves a driver by name within an organization via voice sign-in, then creates a driver-vehicle assignment via the Driver Assignment Service. Rate limit: 100 requests/min. Token scope: Write Assignments (Assignments). Samsara marks this endpoint beta. Needs approval: its action (sign) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.drivers.resolveAssignmentByDetails({ driverName: 'Jane Doe', vehicleId: '281474978683353' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverName` | `string` | Yes | The full name of the driver to resolve. |
+| `vehicleId` | `string` | Yes | The vehicle ID. This can be either a unique Samsara ID or an external ID for the vehicle. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response body containing the resolved driver information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  driverId?: string | number | null,
+  driverName?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`drivers.update`
+
+Update a driver. Update a specific driver's information. This can also be used to activate or de-activate a given driver by setting the driverActivationStatus field. If the driverActivationStatus field is 'deactivated' then the user can also specify the deactivatedAtTime. The deactivatedAtTime cannot be more than 6 months in the past and must not come before the dirver's latest active HOS log. It will be considered an error if deactivatedAtTime is provided with a driverActivationStatus of active. Token scope: Write Drivers (Drivers). Needs approval: it changes who can see or do what (email, password, peerGroupTagId).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.drivers.update({ id: '577488', currentIdCardCode: '941767043' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the driver. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `payrollId:ABFS18600` |
+| `attributes` | `object[]` | No | — |
+| `carrierSettings` | `object` | No | Carrier for a given driver. If the driver's carrier differs from the general organization's carrier settings, the override value is used. Updating this value only updates the override setting for this driver. |
+| `currentIdCardCode` | `string` | No | The ID Card Code on the back of the physical card assigned to the driver. Contact Samsara if you would like to enable this feature. |
+| `dateOfBirth` | `string` | No | Driver's date of birth in `YYYY-MM-DD` format. Treated as a calendar date (no time component, no timezone). |
+| `deactivatedAtTime` | `string` | No | The date and time this driver is considered to be deactivated in RFC 3339 format. |
+| `driverActivationStatus` | `active \| deactivated` | No | A value indicating whether the driver is active or deactivated. Valid values: `active`, `deactivated`. |
+| `eldAdverseWeatherExemptionEnabled` | `boolean` | No | Flag indicating this driver may use Adverse Weather exemptions in ELD logs. |
+| `eldBigDayExemptionEnabled` | `boolean` | No | Flag indicating this driver may use Big Day exemption in ELD logs. |
+| `eldDayStartHour` | `number` | No | `0` indicating midnight-to-midnight ELD driving hours, `12` to indicate noon-to-noon driving hours. |
+| `eldExempt` | `boolean` | No | Flag indicating this driver is exempt from the Electronic Logging Mandate. |
+| `eldExemptReason` | `string` | No | Reason that this driver is exempt from the Electronic Logging Mandate (see eldExempt). |
+| `eldPcEnabled` | `boolean` | No | Flag indicating this driver may select the Personal Conveyance duty status in ELD logs. |
+| `eldYmEnabled` | `boolean` | No | Flag indicating this driver may select the Yard Move duty status in ELD logs. |
+| `email` | `string` | No | Driver's email address. |
+| `externalIds` | `Record<string, string>` | No | The [external IDs](https://developers.samsara.com/docs/external-ids) for the given object. |
+| `hasDrivingFeaturesHidden` | `boolean` | No | A boolean indicating whether the driver has driving-related features hidden in the Driver App, including Vehicle selection, HOS, Routing, Team Driving, Documents, and Trip Logs. Default value is false if omitted. Note: only available to customers of Connected Forms. |
+| `hasVehicleUnpinningEnabled` | `boolean` | No | A boolean indicating whether the driver has vehicle unpinning enabled. Default value is true if omitted. |
+| `hosSetting` | `object` | No | Hos settings for a driver. |
+| `licenseNumber` | `string` | No | Driver's state issued license number. The combination of this number and `licenseState` must be unique. |
+| `licenseState` | `string` | No | Abbreviation of US state, Canadian province, or US territory that issued driver's license. |
+| `locale` | `us \| at \| be \| ca \| gb \| fr \| de \| ie \| it \| lu \| mx \| nl \| es \| ch \| pr` | No | Locale override (uncommon). These are specified by ISO 3166-2 country codes for supported locales. Valid values: `us`, `at`, `be`, `ca`, `gb`, `fr`, `de`, `ie`, `it`, `lu`, `mx`, `nl`, `es`, `ch`, `pr`. |
+| `name` | `string` | No | Driver's name. |
+| `notes` | `string` | No | Notes about the driver. |
+| `password` | `string` | No | Password that the driver can use to login to the Samsara driver app. |
+| `peerGroupTagId` | `string` | No | The peer group tag id this driver belong to, leave blank to be in group with everyone, used for gamification. |
+| `phone` | `string` | No | Phone number of the driver. |
+| `profileImageBase64` | `string` | No | Base64-encoded profile image data. This field can be used to upload a profile image during driver creation. The image will be processed and stored, and the profileImageUrl will be returned in the response. If Camera ID is enabled, uploaded profile photos are used to train the model to recognize drivers automatically. You can manage this setting in Driver Assignment. |
+| `profileImageUrl` | `string` | No | URL to the driver's profile image. This field is returned in responses and can be used to set a profile image from an external URL during driver creation. |
+| `staticAssignedVehicleId` | `string` | No | ID of vehicle that the driver is permanently assigned to. (uncommon). |
+| `tachographCardNumber` | `string` | No | Driver's assigned tachograph card number (Europe specific) |
+| `tagIds` | `string[]` | No | IDs of tags the driver is associated with. If your access to the API is scoped by one or more tags, this field is required to pass in. |
+| `timezone` | `string` | No | Home terminal timezone, in order to indicate what time zone should be used to calculate the ELD logs. Driver timezones use [IANA timezone database](https://www.iana.org/time-zones) keys (e.g. `America/Los_Angeles`, `America/New_York`, `Europe/London`, etc.). You can find a mapping of common timezone formats to IANA timezone keys [here](https://unicode.org/cldr/charts/latest/supplemental/zone_tzid.html). |
+| `trailerGroupTagId` | `string` | No | Tag ID which determines which trailers a driver will see when selecting trailers. |
+| `usDriverRulesetOverride` | `object` | No | US Driver Ruleset override for a given driver. If the driver is operating under a ruleset different from the organization default, the override is used. Updating this value only updates the override setting for this driver. Explicitly setting this field to `null` will delete driver's ruleset override. If the driver does not have an override ruleset set, the response will not include any usDriverRulesetOverride information. |
+| `username` | `string` | No | Driver's login username into the driver app. The username may not contain spaces or the '@' symbol. The username must be unique. |
+| `vehicleGroupTagId` | `string` | No | Tag ID which determines which vehicles a driver will see when selecting vehicles. |
+| `waitingTimeDutyStatusEnabled` | `boolean` | No | Flag indicating this driver may select waiting time duty status in ELD logs |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="carrierSettings full type">
+
+```text
+{
+  carrierName?: string,
+  dotNumber?: number,
+  homeTerminalAddress?: string,
+  homeTerminalName?: string,
+  mainOfficeAddress?: string
+}
+```
+</Accordion>
+
+<Accordion title="hosSetting full type">
+
+```text
+{
+  heavyHaulExemptionToggleEnabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="usDriverRulesetOverride full type">
+
+```text
+{
+  cycle: USA Property (8/70) | USA Property (7/60) | USA Passenger (8/70) | USA Passenger (7/60) | Alaska Property (8/80) | Alaska Property (7/70) | Alaska Passenger (8/80) | Alaska Passenger (7/70) | California School/FLV (8/80) | California Farm (8/112) | California Property (8/80) | California Flammable Liquid (8/80) | California Passenger (8/80) | California Motion Picture (8/80) | Florida (8/80) | Florida (7/70) | Nebraska (8/80) | Nebraska (7/70) | North Carolina (8/80) | North Carolina (7/70) | Oklahoma (8/70) | Oklahoma (7/60) | Oregon (8/80) | Oregon (7/70) | South Carolina (8/80) | South Carolina (7/70) | Texas (7/70) | Wisconsin (8/80) | Wisconsin (7/70),
+  restart: 34-hour Restart | 24-hour Restart | 36-hour Restart | 72-hour Restart | None,
+  restbreak: Property (off-duty/sleeper) | California Mealbreak (off-duty/sleeper) | None,
+  usStateToOverride: "" | AK | CA | FL | NE | NC | OK | OR | SC | TX | WI
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A driver object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  carrierSettings?: {
+    carrierName?: string | number | null,
+    dotNumber?: number | string | null,
+    homeTerminalAddress?: string | number | null,
+    homeTerminalName?: string | number | null,
+    mainOfficeAddress?: string | number | null
+  } | null,
+  createdAtTime?: string | number | null,
+  currentIdCardCode?: string | number | null,
+  dateOfBirth?: string | number | null,
+  driverActivationStatus?: string | null,
+  eldAdverseWeatherExemptionEnabled?: boolean | null,
+  eldBigDayExemptionEnabled?: boolean | null,
+  eldDayStartHour?: number | string | null,
+  eldExempt?: boolean | null,
+  eldExemptReason?: string | number | null,
+  eldPcEnabled?: boolean | null,
+  eldSettings?: {
+    rulesets?: {
+      break?: string | null,
+      cycle?: string | null,
+      jurisdiction?: string | number | null,
+      restart?: string | null,
+      shift?: string | null
+    }[] | null
+  } | null,
+  eldYmEnabled?: boolean | null,
+  email?: string | number | null,
+  externalIds?: {
+  } | null,
+  hasDrivingFeaturesHidden?: boolean | null,
+  hasVehicleUnpinningEnabled?: boolean | null,
+  id?: string | number | null,
+  isDeactivated?: boolean | null,
+  licenseNumber?: string | number | null,
+  licenseState?: string | number | null,
+  locale?: string | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  peerGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  phone?: string | number | null,
+  profileImageUrl?: string | number | null,
+  staticAssignedVehicle?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tachographCardNumber?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  timezone?: string | number | null,
+  trailerGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  updatedAtTime?: string | number | null,
+  usDriverRulesetOverride?: {
+    cycle?: string | null,
+    restart?: string | null,
+    restbreak?: string | null,
+    usStateToOverride?: string | null
+  } | null,
+  username?: string | number | null,
+  vehicleGroupTag?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  } | null,
+  waitingTimeDutyStatusEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -13,7 +13,7 @@ import type { PassageApi } from './use-passage';
 type Tone = 'note' | 'bad' | 'good';
 
 const TONE_CLASS: Record<Tone, string> = {
-	note: 'text-[#1c1c1c66]',
+	note: 'text-foreground/40',
 	bad: 'text-red-700',
 	good: 'text-emerald-700',
 };
@@ -78,7 +78,7 @@ export function NameStep({
 
 	return (
 		<div className="px-5 py-5 sm:px-6">
-			<label htmlFor={id} className="text-[15px] font-medium text-[#1c1c1c]">
+			<label htmlFor={id} className="text-[15px] font-medium text-foreground">
 				Choose a name for your URL
 			</label>
 			<div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -92,17 +92,17 @@ export function NameStep({
 						el?.setSelectionRange(el.value.length, el.value.length);
 					}}
 					className={cn(
-						'flex min-w-0 flex-1 cursor-text items-center rounded-lg border px-4 bg-[#fafafa] font-[family-name:var(--landing-font-mono)] text-[16px] transition-colors focus-within:border-[#4a38f5]/60 focus-within:bg-white sm:text-[18px]',
+						'flex min-w-0 flex-1 cursor-text items-center rounded-lg border px-4 bg-muted/50 font-[family-name:var(--font-code)] text-[16px] transition-colors focus-within:border-primary/60 focus-within:bg-card sm:text-[18px]',
 						tone === 'bad'
 							? 'border-red-300'
 							: tone === 'good'
 								? 'border-emerald-400'
-								: 'border-[#1c1c1c]/15',
+								: 'border-foreground/15',
 					)}
 				>
 					<span
 						aria-hidden
-						className="hidden shrink-0 text-[#1c1c1c66] sm:inline"
+						className="hidden shrink-0 text-foreground/40 sm:inline"
 					>
 						https://
 					</span>
@@ -122,9 +122,9 @@ export function NameStep({
 						aria-invalid={tone === 'bad' || undefined}
 						aria-describedby={`${id}-status`}
 						style={{ width: `calc(${chars}ch + 2px)` }}
-						className="ph-no-capture min-w-0 max-w-full shrink bg-transparent py-3.5 text-[#1c1c1c] outline-none placeholder:text-[#1c1c1c40]"
+						className="ph-no-capture min-w-0 max-w-full shrink bg-transparent py-3.5 text-foreground outline-none placeholder:text-foreground/25"
 					/>
-					<span aria-hidden className="shrink-0 text-[#1c1c1c99]">
+					<span aria-hidden className="shrink-0 text-muted-foreground">
 						.lug.dev
 					</span>
 				</div>
@@ -148,7 +148,7 @@ export function NameStep({
 								send({ type: 'typeHandle', raw: suggestion });
 								input.current?.focus();
 							}}
-							className="font-medium text-[#4a38f5] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]"
+							className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 						>
 							Use {suggestion}
 						</button>

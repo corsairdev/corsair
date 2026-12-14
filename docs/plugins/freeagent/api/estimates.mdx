@@ -1,0 +1,1094 @@
+---
+title: "FreeAgent API: Estimates"
+sidebarTitle: "Estimates"
+description: "FreeAgent API reference for Estimates: 19 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convertToInvoice
+
+`estimates.convertToInvoice`
+
+Convert an estimate into an invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.estimates.convertToInvoice({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  url?: string,
+  status?: Draft | Sent | Open | Approved | Rejected | Invoiced,
+  estimate_type?: Estimate | Quote | Proposal,
+  contact?: string,
+  project?: string,
+  reference?: string,
+  dated_on?: string,
+  currency?: string,
+  notes?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  estimate_items?: {
+    url?: string,
+    position?: string | number,
+    item_type?: string,
+    quantity?: string | number,
+    price?: string | number,
+    description?: string,
+    sales_tax_rate?: string | number,
+    sales_tax_value?: string | number,
+    second_sales_tax_rate?: string | number,
+    second_sales_tax_value?: string | number,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    category?: string,
+    created_at?: string,
+    updated_at?: string
+  }[],
+  net_value?: string | number,
+  sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  include_sales_tax_on_total_value?: boolean,
+  invoice?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`estimates.create`
+
+Create a draft estimate
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.estimates.create({
+	estimate: {
+		status: 'Draft',
+		estimate_type: 'Estimate',
+		contact: 'https://api.freeagent.com/v2/contacts/1',
+		reference: 'E-001',
+		dated_on: '2026-10-01',
+		currency: 'GBP',
+		estimate_items: [{
+			item_type: 'Hours',
+			quantity: '1.0',
+			price: '50.0',
+			description: 'Consulting',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate` | `object` | Yes | — |
+
+Create estimates as Draft and use status transitions. FreeAgent's first-party forum reports Sent is rewritten to Open, while Open and Invoiced are rejected at create time; the input schema accepts only verified create statuses.
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  estimate_type: Estimate | Quote | Proposal,
+  contact: string,
+  project?: string,
+  reference: string,
+  dated_on: string,
+  currency: string,
+  notes?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  ec_status?: UK/Non-EC | EC Goods | EC Services | Reverse Charge | EC VAT MOSS,
+  place_of_supply?: string,
+  estimate_items?: {
+    position?: number,
+    item_type?: Hours | Days | Weeks | Months | Years | -no unit- | Products | Services | Training | Expenses | Comments | Bills | Discount | Credit,
+    quantity?: string | number,
+    price?: string | number,
+    description?: string,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    sales_tax_status?: TAXABLE | EXEMPT,
+    second_sales_tax_status?: string,
+    category?: string
+  }[],
+  include_sales_tax_on_total_value?: boolean,
+  status: Draft | Approved | Rejected
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  url?: string,
+  status?: Draft | Sent | Open | Approved | Rejected | Invoiced,
+  estimate_type?: Estimate | Quote | Proposal,
+  contact?: string,
+  project?: string,
+  reference?: string,
+  dated_on?: string,
+  currency?: string,
+  notes?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  estimate_items?: {
+    url?: string,
+    position?: string | number,
+    item_type?: string,
+    quantity?: string | number,
+    price?: string | number,
+    description?: string,
+    sales_tax_rate?: string | number,
+    sales_tax_value?: string | number,
+    second_sales_tax_rate?: string | number,
+    second_sales_tax_value?: string | number,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    category?: string,
+    created_at?: string,
+    updated_at?: string
+  }[],
+  net_value?: string | number,
+  sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  include_sales_tax_on_total_value?: boolean,
+  invoice?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createItem
+
+`estimates.createItem`
+
+Add an item to an estimate
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.estimates.createItem({
+	estimate: 'https://api.freeagent.com/v2/estimates/1',
+	estimate_item: {
+		item_type: 'Hours',
+		quantity: '1.0',
+		price: '50.0',
+		description: 'Consulting',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate` | `string` | Yes | — |
+| `estimate_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimate_item full type">
+
+```text
+{
+  position?: number,
+  item_type: Hours | Days | Weeks | Months | Years | -no unit- | Products | Services | Training | Expenses | Comments | Bills | Discount | Credit,
+  quantity: string | number,
+  price: string | number,
+  description: string,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  sales_tax_status?: TAXABLE | EXEMPT,
+  second_sales_tax_status?: string,
+  category?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimate_item full type">
+
+```text
+{
+  url?: string,
+  position?: string | number,
+  item_type?: string,
+  quantity?: string | number,
+  price?: string | number,
+  description?: string,
+  sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  second_sales_tax_rate?: string | number,
+  second_sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  category?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`estimates.delete`
+
+Delete an estimate
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.estimates.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+FreeAgent's first-party forum reports that non-Draft estimates must first be returned to Draft with markDraft before deletion.
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDefaultAdditionalText
+
+`estimates.deleteDefaultAdditionalText`
+
+Delete default additional text for estimates
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.estimates.deleteDefaultAdditionalText({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteItem
+
+`estimates.deleteItem`
+
+Delete an estimate item
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.estimates.deleteItem({ id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`estimates.duplicate`
+
+Duplicate an estimate as a draft
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.estimates.duplicate({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  url?: string,
+  status?: Draft | Sent | Open | Approved | Rejected | Invoiced,
+  estimate_type?: Estimate | Quote | Proposal,
+  contact?: string,
+  project?: string,
+  reference?: string,
+  dated_on?: string,
+  currency?: string,
+  notes?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  estimate_items?: {
+    url?: string,
+    position?: string | number,
+    item_type?: string,
+    quantity?: string | number,
+    price?: string | number,
+    description?: string,
+    sales_tax_rate?: string | number,
+    sales_tax_value?: string | number,
+    second_sales_tax_rate?: string | number,
+    second_sales_tax_value?: string | number,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    category?: string,
+    created_at?: string,
+    updated_at?: string
+  }[],
+  net_value?: string | number,
+  sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  include_sales_tax_on_total_value?: boolean,
+  invoice?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`estimates.get`
+
+Get an estimate and its line items
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.estimates.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  url?: string,
+  status?: Draft | Sent | Open | Approved | Rejected | Invoiced,
+  estimate_type?: Estimate | Quote | Proposal,
+  contact?: string,
+  project?: string,
+  reference?: string,
+  dated_on?: string,
+  currency?: string,
+  notes?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  estimate_items?: {
+    url?: string,
+    position?: string | number,
+    item_type?: string,
+    quantity?: string | number,
+    price?: string | number,
+    description?: string,
+    sales_tax_rate?: string | number,
+    sales_tax_value?: string | number,
+    second_sales_tax_rate?: string | number,
+    second_sales_tax_value?: string | number,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    category?: string,
+    created_at?: string,
+    updated_at?: string
+  }[],
+  net_value?: string | number,
+  sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  include_sales_tax_on_total_value?: boolean,
+  invoice?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefaultAdditionalText
+
+`estimates.getDefaultAdditionalText`
+
+Get default additional text for estimates
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.estimates.getDefaultAdditionalText({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_additional_text` | `string` | No | — |
+
+
+
+---
+
+## list
+
+`estimates.list`
+
+List estimates with filters, nested items and pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.estimates.list({
+	query: { page: 1, view: 'recent', nested_estimate_items: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  view?: all | recent | draft | non_draft | sent | approved | rejected | invoiced,
+  from_date?: string,
+  to_date?: string,
+  updated_since?: string,
+  nested_estimate_items?: boolean,
+  contact?: string,
+  project?: string,
+  invoice?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimates` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimates full type">
+
+```text
+{
+  url?: string,
+  status?: Draft | Sent | Open | Approved | Rejected | Invoiced,
+  estimate_type?: Estimate | Quote | Proposal,
+  contact?: string,
+  project?: string,
+  reference?: string,
+  dated_on?: string,
+  currency?: string,
+  notes?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  estimate_items?: {
+    url?: string,
+    position?: string | number,
+    item_type?: string,
+    quantity?: string | number,
+    price?: string | number,
+    description?: string,
+    sales_tax_rate?: string | number,
+    sales_tax_value?: string | number,
+    second_sales_tax_rate?: string | number,
+    second_sales_tax_value?: string | number,
+    sales_tax_status?: string,
+    second_sales_tax_status?: string,
+    category?: string,
+    created_at?: string,
+    updated_at?: string
+  }[],
+  net_value?: string | number,
+  sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  include_sales_tax_on_total_value?: boolean,
+  invoice?: string,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  link: string | null,
+  total_count: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markApproved
+
+`estimates.markApproved`
+
+Mark an estimate as approved
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.estimates.markApproved({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markDraft
+
+`estimates.markDraft`
+
+Mark an estimate as draft
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.estimates.markDraft({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markRejected
+
+`estimates.markRejected`
+
+Mark an estimate as rejected
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.estimates.markRejected({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markSent
+
+`estimates.markSent`
+
+Mark an estimate as sent
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.estimates.markSent({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pdf
+
+`estimates.pdf`
+
+Get an estimate PDF as base64 encoded JSON content
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.estimates.pdf({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pdf full type">
+
+```text
+{
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`estimates.sendEmail`
+
+Email an estimate and optional attachments
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.estimates.sendEmail({
+	id: '1',
+	email: { use_template: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `email` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  to?: string,
+  from?: string,
+  subject?: string,
+  body?: string,
+  email_to_sender?: boolean,
+  use_template?: boolean,
+  attachments?: {
+    content_type: string,
+    data: string,
+    file_name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`estimates.update`
+
+Update estimate fields without changing status
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.estimates.update({
+	id: '1',
+	estimate: { notes: 'Updated terms' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimate` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimate full type">
+
+```text
+{
+  estimate_type?: Estimate | Quote | Proposal,
+  contact?: string,
+  project?: string,
+  reference?: string,
+  dated_on?: string,
+  currency?: string,
+  notes?: string,
+  discount_percent?: string | number,
+  client_contact_name?: string,
+  ec_status?: UK/Non-EC | EC Goods | EC Services | Reverse Charge | EC VAT MOSS,
+  place_of_supply?: string,
+  estimate_items?: {
+    position?: number,
+    item_type?: Hours | Days | Weeks | Months | Years | -no unit- | Products | Services | Training | Expenses | Comments | Bills | Discount | Credit,
+    quantity?: string | number,
+    price?: string | number,
+    description?: string,
+    sales_tax_rate?: string | number,
+    second_sales_tax_rate?: string | number,
+    sales_tax_status?: TAXABLE | EXEMPT,
+    second_sales_tax_status?: string,
+    category?: string
+  }[],
+  include_sales_tax_on_total_value?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefaultAdditionalText
+
+`estimates.updateDefaultAdditionalText`
+
+Update default additional text for estimates
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.estimates.updateDefaultAdditionalText({ default_additional_text: 'Respond within 7 days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_additional_text` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_additional_text` | `string` | No | — |
+
+
+
+---
+
+## updateItem
+
+`estimates.updateItem`
+
+Update an estimate item
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.estimates.updateItem({
+	id: '2',
+	estimate_item: { description: 'Updated line' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimate_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimate_item full type">
+
+```text
+{
+  position?: number,
+  item_type?: Hours | Days | Weeks | Months | Years | -no unit- | Products | Services | Training | Expenses | Comments | Bills | Discount | Credit,
+  quantity?: string | number,
+  price?: string | number,
+  description?: string,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  sales_tax_status?: TAXABLE | EXEMPT,
+  second_sales_tax_status?: string,
+  category?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

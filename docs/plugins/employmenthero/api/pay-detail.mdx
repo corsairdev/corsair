@@ -1,0 +1,213 @@
+---
+title: "Employment Hero API: Pay Detail"
+sidebarTitle: "Pay Detail"
+description: "Employment Hero API reference for Pay Detail: 3 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payDetail.create`
+
+Salary Versions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.payDetail.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	effective_date: '2025-08-01',
+	award_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	classification_id: 'b1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	change_reason: 'Annual review',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `employee_id` | `string` | Yes | The ID of the employee |
+| `effective_date` | `string` | Yes | Effective date in `YYYY-MM-DD` format. Must be unique for this employee — the request will return an error if a salary version with the same effective date already exists. |
+| `award_id` | `string` | No | UUID of the award to assign. Must be provided together with `classification_id`. Use [Get Awards and Classifications](/award-classification/get-awards-and-classifications) to retrieve valid values. |
+| `classification_id` | `string` | No | UUID of the classification to assign. Must be provided together with `award_id`. The classification must belong to the specified award. |
+| `salary` | `number` | No | Salary amount. |
+| `salary_type` | `Annum \| Month \| Fortnight \| Week \| Day \| Hour` | No | Salary type. |
+| `override_template_rate` | `boolean` | No | When `true`, the provided `salary` overrides the rate defined in the award template. Only applicable when `award_id` and `classification_id` are set. |
+| `anniversary_date` | `string` | No | Anniversary date in `YYYY-MM-DD` format. Required for anniversary-based classifications. |
+| `pay_category_id` | `string` | No | UUID of the pay category to assign. Required for organisations using Employment Hero payroll when no `classification_id` is provided. Ignored when `award_id` and `classification_id` are provided, as the pay category is resolved automatically from the classification. |
+| `change_reason` | `string` | No | Reason for the salary change. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`payDetail.list`
+
+Pay Details. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.payDetail.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation to retrieve |
+| `employee_id` | `string` | Yes | The ID of the employee to retrieve |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      effective_from?: string | null,
+      classification?: string | null,
+      industrial_instrument?: string | null,
+      pay_rate_template?: string | null,
+      anniversary_date?: string | null,
+      salary?: number | null,
+      salary_type?: string | null,
+      pay_unit?: string | null,
+      pay_category?: string | null,
+      leave_allowance_template?: string | null,
+      change_reason?: string | null,
+      comments?: string | null,
+      currency?: string | null,
+      hours_per_week?: string | null,
+      days_per_week?: string | null,
+      full_time_equivalent_units?: string | null,
+      employee_work_hours?: string | null,
+      in_review?: boolean | null,
+      zero_hour_based?: boolean | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`payDetail.updateMany`
+
+Work Hours.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.payDetail.updateMany({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	full_time_equivalent_units: 38,
+	work_hour_schedules: [{ day: 'monday', hours: 8 }, { day: 'tuesday', hours: 8 }, { day: 'wednesday', hours: 8 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `employee_id` | `string` | Yes | The ID of the employee |
+| `hours_per_week` | `number` | No | Employee's actual weekly hours. Required in standard mode (when `work_hour_schedules` is absent). Must be ≥ 0. |
+| `typical_work_day` | `number` | No | Average hours per working day. Required in standard mode. Used to derive `days_per_week = hours_per_week / typical_work_day`. Must be between 0 and 24 (inclusive). |
+| `days_per_week` | `number` | No | Days worked per week. Optional — only accepted when `salary_type` is `"Day"`. When `salary_type` is not `"Day"`, this value is ignored and derived automatically as `hours_per_week / typical_work_day`. Must be between 0 and 7 (inclusive). |
+| `full_time_equivalent_units` | `number` | No | The "full time" hours denominator for FTE calculation. Defaults to the organisation's employment settings value if omitted. When `salary_type` is `"Day"`, must be greater than 0 and at most 7 (0 &lt; `full_time_equivalent_units` ≤ 7). |
+| `work_hour_schedules` | `object[]` | No | Per-day work hour entries. When present, activates per-day schedule mode — `hours_per_week` and `typical_work_day` are ignored. At least one entry is required. |
+
+<AccordionGroup>
+<Accordion title="work_hour_schedules full type">
+
+```text
+{
+  day: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+  hours: number,
+  week?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    hours_per_week?: number | null,
+    typical_work_day?: number | null,
+    days_per_week?: number | null,
+    full_time_equivalent_units?: number | null,
+    zero_hour_based?: boolean | null,
+    employee_work_hours?: string | null,
+    work_hour_schedules?: {
+      day?: string | null,
+      hours?: number | null,
+      week?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

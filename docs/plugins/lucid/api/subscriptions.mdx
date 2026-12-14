@@ -1,0 +1,141 @@
+---
+title: "Lucid API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Lucid API reference for Subscriptions: 3 `lucid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lucid API reference](/plugins/lucid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`subscriptions.get`
+
+Get Subscription (GET /subscriptions/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.subscriptions.get({ id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subscription ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Subscription ID |
+| `licenseTotal` | `number \| null` | No | Total number of available licenses on the subscription and its addons. If there are unlimited licenses, this field will not be returned. |
+| `licensesUsed` | `number \| null` | No | Number of licenses currently assigned to users on the subscription |
+| `trial` | `boolean \| null` | No | Whether this is a trial subscription |
+| `start` | `string \| null` | No | Date and time when subscription started |
+| `end` | `string \| null` | No | Date and time when subscription ends |
+| `renewal` | `string \| null` | No | Date and time when subscription renewal happens |
+
+
+
+---
+
+## licenses.list
+
+`subscriptions.licenses.list`
+
+List Licenses for Subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.subscriptions.licenses.list({ id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Subscription ID |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  userId?: number | null,
+  subscriptionId?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List Subscriptions (GET /subscriptions).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  licenseTotal?: number | null,
+  licensesUsed?: number | null,
+  trial?: boolean | null,
+  start?: string | null,
+  end?: string | null,
+  renewal?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

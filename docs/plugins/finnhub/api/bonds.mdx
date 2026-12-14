@@ -1,0 +1,190 @@
+---
+title: "Finnhub API: Bonds"
+sidebarTitle: "Bonds"
+description: "Finnhub API reference for Bonds: 4 `finnhub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finnhub API reference](/plugins/finnhub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPrice
+
+`bonds.getPrice`
+
+Bond price data. Get bond's price data. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.bonds.getPrice({ isin: 'US912810TD00', from: 1590988249, to: 1649099548 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isin` | `string` | Yes | ISIN. |
+| `from` | `number` | Yes | UNIX timestamp. Interval initial value. |
+| `to` | `number` | Yes | UNIX timestamp. Interval end value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c` | `number[] \| null` | No | List of close prices for returned candles. |
+| `t` | `number[] \| null` | No | List of timestamp for returned candles. |
+| `s` | `string \| null` | No | Status of the response. This field can either be ok or no_data. |
+
+
+
+---
+
+## getProfile
+
+`bonds.getProfile`
+
+Bond Profile. Get general information of a bond. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.bonds.getProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isin` | `string` | No | ISIN |
+| `cusip` | `string` | No | CUSIP |
+| `figi` | `string` | No | FIGI |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isin` | `string \| null` | No | ISIN. |
+| `cusip` | `string \| null` | No | Cusip. |
+| `figi` | `string \| null` | No | FIGI. |
+| `coupon` | `number \| null` | No | Coupon. |
+| `maturityDate` | `string \| null` | No | Period. |
+| `offeringPrice` | `number \| null` | No | Offering price. |
+| `issueDate` | `string \| null` | No | Issue date. |
+| `bondType` | `string \| null` | No | Bond type. |
+| `debtType` | `string \| null` | No | Bond type. |
+| `industryGroup` | `string \| null` | No | Industry. |
+| `industrySubGroup` | `string \| null` | No | Sub-Industry. |
+| `asset` | `string \| null` | No | Asset. |
+| `assetType` | `string \| null` | No | Asset. |
+| `datedDate` | `string \| null` | No | Dated date. |
+| `firstCouponDate` | `string \| null` | No | First coupon date. |
+| `originalOffering` | `number \| null` | No | Offering amount. |
+| `amountOutstanding` | `number \| null` | No | Outstanding amount. |
+| `paymentFrequency` | `string \| null` | No | Payment frequency. |
+| `securityLevel` | `string \| null` | No | Security level. |
+| `callable` | `boolean \| null` | No | Callable. |
+| `couponType` | `string \| null` | No | Coupon type. |
+
+
+
+---
+
+## getTick
+
+`bonds.getTick`
+
+Bond Tick Data. Get trade-level data for bonds. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.bonds.getTick({
+	isin: 'US693475BF18',
+	date: '2022-08-19',
+	limit: 50,
+	skip: 6,
+	exchange: 'trace',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isin` | `string` | Yes | ISIN. |
+| `date` | `string` | Yes | Date: 2020-04-02. |
+| `limit` | `number` | Yes | Limit number of ticks returned. Maximum value: &lt;code&gt;25000&lt;/code&gt; |
+| `skip` | `number` | Yes | Number of ticks to skip. Use this parameter to loop through the entire data. |
+| `exchange` | `string` | Yes | Currently support the following values: &lt;code&gt;trace&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number \| null` | No | Number of ticks skipped. |
+| `count` | `number \| null` | No | Number of ticks returned. If &lt;code&gt;count&lt;/code&gt; &lt; &lt;code&gt;limit&lt;/code&gt;, all data for that date has been returned. |
+| `total` | `number \| null` | No | Total number of ticks for that date. |
+| `v` | `number[] \| null` | No | List of volume data. |
+| `p` | `number[] \| null` | No | List of price data. |
+| `y` | `number[] \| null` | No | List of yield data. |
+| `t` | `number[] \| null` | No | List of timestamp in UNIX ms. |
+| `si` | `string[] \| null` | No | List of values showing the side (Buy/sell) of each trade. List of supported values: &lt;a target="_blank" href="https://docs.google.com/spreadsheets/d/1O3aueXSPOqo7Iuyz4PqDG6yZunHsX8BTefZ2kFk5pz4/edit?usp=sharing",&gt;here&lt;/a&gt; |
+| `cp` | `string[] \| null` | No | List of values showing the counterparty of each trade. List of supported values: &lt;a target="_blank" href="https://docs.google.com/spreadsheets/d/1O3aueXSPOqo7Iuyz4PqDG6yZunHsX8BTefZ2kFk5pz4/edit?usp=sharing",&gt;here&lt;/a&gt; |
+| `rp` | `string[] \| null` | No | List of values showing the reporting party of each trade. List of supported values: &lt;a target="_blank" href="https://docs.google.com/spreadsheets/d/1O3aueXSPOqo7Iuyz4PqDG6yZunHsX8BTefZ2kFk5pz4/edit?usp=sharing",&gt;here&lt;/a&gt; |
+| `ats` | `string[] \| null` | No | ATS flag. Y or empty |
+| `c` | `string[][] \| null` | No | List of trade conditions. A comprehensive list of trade conditions code can be found &lt;a target="_blank" href="https://docs.google.com/spreadsheets/d/1O3aueXSPOqo7Iuyz4PqDG6yZunHsX8BTefZ2kFk5pz4/edit?usp=sharing"&gt;here&lt;/a&gt; |
+
+
+
+---
+
+## getYieldCurve
+
+`bonds.getYieldCurve`
+
+Bond Yield Curve. Get yield curve data for Treasury bonds. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.bonds.getYieldCurve({ code: '10y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Bond's code. You can find the list of supported code &lt;a href="https://docs.google.com/spreadsheets/d/1iA-lM0Kht7lsQZ7Uu_s6r2i1BbQNUNO9eGkO5-zglHg/edit?usp=sharing" target="_blank" rel="noopener"&gt;here&lt;/a&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of data. |
+| `code` | `string \| null` | No | Bond's code |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  d?: string | null,
+  v?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

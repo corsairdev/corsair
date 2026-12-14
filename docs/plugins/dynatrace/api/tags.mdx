@@ -1,0 +1,155 @@
+---
+title: "Dynatrace API: Tags"
+sidebarTitle: "Tags"
+description: "Dynatrace API reference for Tags: 3 `dynatrace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dynatrace API reference](/plugins/dynatrace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Tags (POST /api/v2/tags).
+
+**Risk:** `write`
+
+```ts
+await corsair.dynatrace.api.tags.create({
+	entitySelector: 'type(HOST)',
+	tags: [{ key: 'environment' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySelector` | `string` | Yes | Specifies the entities where you want to update tags. You must set one of these criteria: Entity type: type("TYPE")Dynatrace entity ID: entityId("id"). You can specify several IDs, separated by a comma (entityId("id-1","id-2")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag("value"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName("value")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals("value")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState("HEALTHY")First seen timestamp: firstSeenTms.&lt;operator&gt;(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: &lt;attribute&gt;("value1","value2") and &lt;attribute&gt;.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.&lt;relationshipName&gt;() and toRelationships.&lt;relationshipName&gt;(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(&lt;criterion&gt;). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type("HOST"),healthState("HEALTHY"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. |
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of 24 hours is used (now-24h). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+| `tags` | `object[]` | Yes | A list of tags to be added to monitored entities. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appliedTags` | `object[] \| null` | No | A list of added custom tags. |
+| `matchedEntitiesCount` | `number \| null` | No | The number of monitored entities where the tags have been added. |
+
+<AccordionGroup>
+<Accordion title="appliedTags full type">
+
+```text
+{
+  context?: string | null,
+  key?: string | null,
+  stringRepresentation?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`tags.deleteMany`
+
+Tags (DELETE /api/v2/tags).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dynatrace.api.tags.deleteMany({ key: 'environment', entitySelector: 'type(HOST)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The key of the tag to be deleted. If deleteAllWithKey is true, then all tags with this key are deleted. Otherwise, only tags with exact match of key and value are deleted. For value-only tags, specify the value here. |
+| `value` | `string` | No | The value of the tag to be deleted. The value is ignored if deleteAllWithKey is true. For value-only tags, specify the value in the key parameter. |
+| `deleteAllWithKey` | `boolean` | No | If true, all tags with the specified key are deleted, regardless of the value.If false, only tags with exact match of key and value are deleted. If not set, false is used. |
+| `entitySelector` | `string` | Yes | Specifies the entities where you want to delete tags. You must set one of these criteria: Entity type: type("TYPE")Dynatrace entity ID: entityId("id"). You can specify several IDs, separated by a comma (entityId("id-1","id-2")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag("value"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName("value")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals("value")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState("HEALTHY")First seen timestamp: firstSeenTms.&lt;operator&gt;(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: &lt;attribute&gt;("value1","value2") and &lt;attribute&gt;.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.&lt;relationshipName&gt;() and toRelationships.&lt;relationshipName&gt;(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(&lt;criterion&gt;). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type("HOST"),healthState("HEALTHY"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. |
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of 24 hours is used (now-24h). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matchedEntitiesCount` | `number \| null` | No | The number of monitored entities where the tag has been deleted. |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Tags (GET /api/v2/tags).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.tags.list({ entitySelector: 'type(HOST)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySelector` | `string` | Yes | Specifies the entities where you want to read tags. You must set one of these criteria: Entity type: type("TYPE")Dynatrace entity ID: entityId("id"). You can specify several IDs, separated by a comma (entityId("id-1","id-2")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag("value"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName("value")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals("value")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState("HEALTHY")First seen timestamp: firstSeenTms.&lt;operator&gt;(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: &lt;attribute&gt;("value1","value2") and &lt;attribute&gt;.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.&lt;relationshipName&gt;() and toRelationships.&lt;relationshipName&gt;(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(&lt;criterion&gt;). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type("HOST"),healthState("HEALTHY"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. |
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of 24 hours is used (now-24h). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | A list of custom tags. |
+| `totalCount` | `number \| null` | No | The total number of tags in the response. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  context?: string | null,
+  key?: string | null,
+  stringRepresentation?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

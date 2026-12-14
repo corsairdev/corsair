@@ -1,0 +1,997 @@
+---
+title: "Looker API: Ldap Config"
+sidebarTitle: "Ldap Config"
+description: "Looker API reference for Ldap Config: 6 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ldapConfig.get`
+
+Get LDAP Configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.ldapConfig.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `alternate_email_login_allowed` | `boolean \| null` | No | Allow alternate email-based login via '/login/email' for admins and for specified users with the 'login_special_email' permission. This option is useful as a fallback during ldap setup, if ldap config problems occur later, or if you need to support some users who are not in your ldap directory. Looker email/password logins are always disabled for regular users when ldap is enabled. |
+| `auth_password` | `string \| null \| null` | No | (Write-Only) Password for the LDAP account used to access the LDAP server |
+| `auth_requires_role` | `boolean \| null` | No | Users will not be allowed to login at all unless a role for them is found in LDAP if set to true |
+| `auth_username` | `string \| null \| null` | No | Distinguished name of LDAP account used to access the LDAP server |
+| `connection_host` | `string \| null \| null` | No | LDAP server hostname |
+| `connection_port` | `string \| null \| null` | No | LDAP host port |
+| `connection_tls` | `boolean \| null` | No | Use Transport Layer Security |
+| `connection_tls_no_verify` | `boolean \| null` | No | Do not verify peer when using TLS |
+| `default_new_user_group_ids` | `string[] \| null \| null` | No | (Write-Only) Array of ids of groups that will be applied to new users the first time they login via LDAP |
+| `default_new_user_groups` | `object[] \| null` | No | (Read-only) Groups that will be applied to new users the first time they login via LDAP |
+| `default_new_user_role_ids` | `string[] \| null \| null` | No | (Write-Only) Array of ids of roles that will be applied to new users the first time they login via LDAP |
+| `default_new_user_roles` | `object[] \| null` | No | (Read-only) Roles that will be applied to new users the first time they login via LDAP |
+| `enabled` | `boolean \| null` | No | Enable/Disable LDAP authentication for the server |
+| `force_no_page` | `boolean \| null` | No | Don't attempt to do LDAP search result paging (RFC 2696) even if the LDAP server claims to support it. |
+| `groups` | `object[] \| null` | No | (Read-only) Array of mappings between LDAP Groups and Looker Roles |
+| `groups_base_dn` | `string \| null \| null` | No | Base dn for finding groups in LDAP searches |
+| `groups_finder_type` | `string \| null \| null` | No | Identifier for a strategy for how Looker will search for groups in the LDAP server |
+| `groups_member_attribute` | `string \| null \| null` | No | LDAP Group attribute that signifies the members of the groups. Most commonly 'member' |
+| `groups_objectclasses` | `string \| null \| null` | No | Optional comma-separated list of supported LDAP objectclass for groups when doing groups searches |
+| `groups_user_attribute` | `string \| null \| null` | No | LDAP Group attribute that signifies the user in a group. Most commonly 'dn' |
+| `groups_with_role_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP Groups and arrays of Looker Role ids |
+| `has_auth_password` | `boolean \| null` | No | (Read-only) Has the password been set for the LDAP account used to access the LDAP server |
+| `merge_new_users_by_email` | `boolean \| null` | No | Merge first-time ldap login to existing user account by email addresses. When a user logs in for the first time via ldap this option will connect this user into their existing account by finding the account with a matching email address. Otherwise a new user account will be created for the user. |
+| `modified_at` | `string \| null \| null` | No | When this config was last modified |
+| `modified_by` | `string \| null \| null` | No | User id of user who last modified this config |
+| `set_roles_from_groups` | `boolean \| null` | No | Set user roles in Looker based on groups from LDAP |
+| `test_ldap_password` | `string \| null \| null` | No | (Write-Only) Test LDAP user password. For ldap tests only. |
+| `test_ldap_user` | `string \| null \| null` | No | (Write-Only) Test LDAP user login id. For ldap tests only. |
+| `user_attribute_map_email` | `string \| null \| null` | No | Name of user record attributes used to indicate email address field |
+| `user_attribute_map_first_name` | `string \| null \| null` | No | Name of user record attributes used to indicate first name |
+| `user_attribute_map_last_name` | `string \| null \| null` | No | Name of user record attributes used to indicate last name |
+| `user_attribute_map_ldap_id` | `string \| null \| null` | No | Name of user record attributes used to indicate unique record id |
+| `user_attributes` | `object[] \| null` | No | (Read-only) Array of mappings between LDAP User Attributes and Looker User Attributes |
+| `user_attributes_with_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP User Attributes and arrays of Looker User Attribute ids |
+| `user_bind_base_dn` | `string \| null \| null` | No | Distinguished name of LDAP node used as the base for user searches |
+| `user_custom_filter` | `string \| null \| null` | No | (Optional) Custom RFC-2254 filter clause for use in finding user during login. Combined via 'and' with the other generated filter clauses. |
+| `user_id_attribute_names` | `string \| null \| null` | No | Name(s) of user record attributes used for matching user login id (comma separated list) |
+| `user_objectclass` | `string \| null \| null` | No | (Optional) Name of user record objectclass used for finding user during login id |
+| `allow_normal_group_membership` | `boolean \| null` | No | Allow LDAP auth'd users to be members of non-reflected Looker groups. If 'false', user will be removed from non-reflected groups on login. |
+| `allow_roles_from_normal_groups` | `boolean \| null` | No | LDAP auth'd users will be able to inherit roles from non-reflected Looker groups. |
+| `allow_direct_roles` | `boolean \| null` | No | Allows roles to be directly assigned to LDAP auth'd users. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+<AccordionGroup>
+<Accordion title="default_new_user_groups full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  can_add_to_content_metadata?: boolean | null,
+  contains_current_user?: boolean | null,
+  external_group_id?: string | null | null,
+  externally_managed?: boolean | null,
+  id?: string | null,
+  include_by_default?: boolean | null,
+  name?: string | null | null,
+  user_count?: number | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="default_new_user_roles full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  name?: string | null | null,
+  permission_set?: {
+    can?: Record<string, boolean> | null,
+    all_access?: boolean | null,
+    built_in?: boolean | null,
+    id?: string | null,
+    name?: string | null | null,
+    permissions?: string[] | null | null,
+    url?: string | null | null
+  } | null,
+  permission_set_id?: string | null | null,
+  model_set?: {
+    can?: Record<string, boolean> | null,
+    all_access?: boolean | null,
+    built_in?: boolean | null,
+    id?: string | null,
+    models?: string[] | null | null,
+    name?: string | null | null,
+    url?: string | null | null
+  } | null,
+  model_set_id?: string | null | null,
+  internal?: boolean | null,
+  url?: string | null | null,
+  users_url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  looker_group_id?: string | null | null,
+  looker_group_name?: string | null | null,
+  name?: string | null | null,
+  roles?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    name?: string | null | null,
+    permission_set?: {
+      can?: Record<string, boolean> | null,
+      all_access?: boolean | null,
+      built_in?: boolean | null,
+      id?: string | null,
+      name?: string | null | null,
+      permissions?: string[] | null | null,
+      url?: string | null | null
+    } | null,
+    permission_set_id?: string | null | null,
+    model_set?: {
+      can?: Record<string, boolean> | null,
+      all_access?: boolean | null,
+      built_in?: boolean | null,
+      id?: string | null,
+      models?: string[] | null | null,
+      name?: string | null | null,
+      url?: string | null | null
+    } | null,
+    model_set_id?: string | null | null,
+    internal?: boolean | null,
+    url?: string | null | null,
+    users_url?: string | null | null
+  }[] | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="groups_with_role_ids full type">
+
+```text
+{
+  id?: string | null | null,
+  looker_group_id?: string | null | null,
+  looker_group_name?: string | null | null,
+  name?: string | null | null,
+  role_ids?: string[] | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="user_attributes full type">
+
+```text
+{
+  name?: string | null | null,
+  required?: boolean | null,
+  user_attributes?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    name?: string | null | null,
+    label?: string | null | null,
+    type?: string | null | null,
+    default_value?: string | null | null,
+    is_system?: boolean | null,
+    is_permanent?: boolean | null,
+    value_is_hidden?: boolean | null,
+    user_can_view?: boolean | null,
+    user_can_edit?: boolean | null,
+    hidden_value_domain_whitelist?: string | null | null,
+    needed_for_ci_run?: boolean | null,
+    value_for_ci_run?: string | null | null
+  }[] | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="user_attributes_with_ids full type">
+
+```text
+{
+  name?: string | null | null,
+  required?: boolean | null,
+  user_attribute_ids?: string[] | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testAuth.update
+
+`ldapConfig.testAuth.update`
+
+Test LDAP Auth (PUT /ldap_config/test_auth).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.ldapConfig.testAuth.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alternate_email_login_allowed` | `boolean` | No | Allow alternate email-based login via '/login/email' for admins and for specified users with the 'login_special_email' permission. This option is useful as a fallback during ldap setup, if ldap config problems occur later, or if you need to support some users who are not in your ldap directory. Looker email/password logins are always disabled for regular users when ldap is enabled. |
+| `auth_password` | `string \| null` | No | (Write-Only) Password for the LDAP account used to access the LDAP server |
+| `auth_requires_role` | `boolean` | No | Users will not be allowed to login at all unless a role for them is found in LDAP if set to true |
+| `auth_username` | `string \| null` | No | Distinguished name of LDAP account used to access the LDAP server |
+| `connection_host` | `string \| null` | No | LDAP server hostname |
+| `connection_port` | `string \| null` | No | LDAP host port |
+| `connection_tls` | `boolean` | No | Use Transport Layer Security |
+| `connection_tls_no_verify` | `boolean` | No | Do not verify peer when using TLS |
+| `default_new_user_group_ids` | `string[] \| null` | No | (Write-Only) Array of ids of groups that will be applied to new users the first time they login via LDAP |
+| `default_new_user_role_ids` | `string[] \| null` | No | (Write-Only) Array of ids of roles that will be applied to new users the first time they login via LDAP |
+| `enabled` | `boolean` | No | Enable/Disable LDAP authentication for the server |
+| `force_no_page` | `boolean` | No | Don't attempt to do LDAP search result paging (RFC 2696) even if the LDAP server claims to support it. |
+| `groups_base_dn` | `string \| null` | No | Base dn for finding groups in LDAP searches |
+| `groups_finder_type` | `string \| null` | No | Identifier for a strategy for how Looker will search for groups in the LDAP server |
+| `groups_member_attribute` | `string \| null` | No | LDAP Group attribute that signifies the members of the groups. Most commonly 'member' |
+| `groups_objectclasses` | `string \| null` | No | Optional comma-separated list of supported LDAP objectclass for groups when doing groups searches |
+| `groups_user_attribute` | `string \| null` | No | LDAP Group attribute that signifies the user in a group. Most commonly 'dn' |
+| `groups_with_role_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP Groups and arrays of Looker Role ids |
+| `merge_new_users_by_email` | `boolean` | No | Merge first-time ldap login to existing user account by email addresses. When a user logs in for the first time via ldap this option will connect this user into their existing account by finding the account with a matching email address. Otherwise a new user account will be created for the user. |
+| `set_roles_from_groups` | `boolean` | No | Set user roles in Looker based on groups from LDAP |
+| `test_ldap_password` | `string \| null` | No | (Write-Only) Test LDAP user password. For ldap tests only. |
+| `test_ldap_user` | `string \| null` | No | (Write-Only) Test LDAP user login id. For ldap tests only. |
+| `user_attribute_map_email` | `string \| null` | No | Name of user record attributes used to indicate email address field |
+| `user_attribute_map_first_name` | `string \| null` | No | Name of user record attributes used to indicate first name |
+| `user_attribute_map_last_name` | `string \| null` | No | Name of user record attributes used to indicate last name |
+| `user_attribute_map_ldap_id` | `string \| null` | No | Name of user record attributes used to indicate unique record id |
+| `user_attributes_with_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP User Attributes and arrays of Looker User Attribute ids |
+| `user_bind_base_dn` | `string \| null` | No | Distinguished name of LDAP node used as the base for user searches |
+| `user_custom_filter` | `string \| null` | No | (Optional) Custom RFC-2254 filter clause for use in finding user during login. Combined via 'and' with the other generated filter clauses. |
+| `user_id_attribute_names` | `string \| null` | No | Name(s) of user record attributes used for matching user login id (comma separated list) |
+| `user_objectclass` | `string \| null` | No | (Optional) Name of user record objectclass used for finding user during login id |
+| `allow_normal_group_membership` | `boolean` | No | Allow LDAP auth'd users to be members of non-reflected Looker groups. If 'false', user will be removed from non-reflected groups on login. |
+| `allow_roles_from_normal_groups` | `boolean` | No | LDAP auth'd users will be able to inherit roles from non-reflected Looker groups. |
+| `allow_direct_roles` | `boolean` | No | Allows roles to be directly assigned to LDAP auth'd users. |
+
+<AccordionGroup>
+<Accordion title="groups_with_role_ids full type">
+
+```text
+{
+  id?: string | null,
+  looker_group_name?: string | null,
+  name?: string | null,
+  role_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user_attributes_with_ids full type">
+
+```text
+{
+  name?: string | null,
+  required?: boolean,
+  user_attribute_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `string \| null \| null` | No | Additional details for error cases |
+| `issues` | `object[] \| null` | No | Array of issues/considerations about the result |
+| `message` | `string \| null \| null` | No | Short human readable test about the result |
+| `status` | `string \| null \| null` | No | Test status code: always 'success' or 'error' |
+| `trace` | `string \| null \| null` | No | A more detailed trace of incremental results during auth tests |
+| `user` | `object \| null` | No | — |
+| `url` | `string \| null \| null` | No | Link to ldap config |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  severity?: string | null | null,
+  message?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  all_emails?: string[] | null | null,
+  attributes?: Record<string, string> | null | null,
+  email?: string | null | null,
+  first_name?: string | null | null,
+  groups?: string[] | null | null,
+  last_name?: string | null | null,
+  ldap_dn?: string | null | null,
+  ldap_id?: string | null | null,
+  roles?: string[] | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testConnection.update
+
+`ldapConfig.testConnection.update`
+
+Test LDAP Connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.ldapConfig.testConnection.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alternate_email_login_allowed` | `boolean` | No | Allow alternate email-based login via '/login/email' for admins and for specified users with the 'login_special_email' permission. This option is useful as a fallback during ldap setup, if ldap config problems occur later, or if you need to support some users who are not in your ldap directory. Looker email/password logins are always disabled for regular users when ldap is enabled. |
+| `auth_password` | `string \| null` | No | (Write-Only) Password for the LDAP account used to access the LDAP server |
+| `auth_requires_role` | `boolean` | No | Users will not be allowed to login at all unless a role for them is found in LDAP if set to true |
+| `auth_username` | `string \| null` | No | Distinguished name of LDAP account used to access the LDAP server |
+| `connection_host` | `string \| null` | No | LDAP server hostname |
+| `connection_port` | `string \| null` | No | LDAP host port |
+| `connection_tls` | `boolean` | No | Use Transport Layer Security |
+| `connection_tls_no_verify` | `boolean` | No | Do not verify peer when using TLS |
+| `default_new_user_group_ids` | `string[] \| null` | No | (Write-Only) Array of ids of groups that will be applied to new users the first time they login via LDAP |
+| `default_new_user_role_ids` | `string[] \| null` | No | (Write-Only) Array of ids of roles that will be applied to new users the first time they login via LDAP |
+| `enabled` | `boolean` | No | Enable/Disable LDAP authentication for the server |
+| `force_no_page` | `boolean` | No | Don't attempt to do LDAP search result paging (RFC 2696) even if the LDAP server claims to support it. |
+| `groups_base_dn` | `string \| null` | No | Base dn for finding groups in LDAP searches |
+| `groups_finder_type` | `string \| null` | No | Identifier for a strategy for how Looker will search for groups in the LDAP server |
+| `groups_member_attribute` | `string \| null` | No | LDAP Group attribute that signifies the members of the groups. Most commonly 'member' |
+| `groups_objectclasses` | `string \| null` | No | Optional comma-separated list of supported LDAP objectclass for groups when doing groups searches |
+| `groups_user_attribute` | `string \| null` | No | LDAP Group attribute that signifies the user in a group. Most commonly 'dn' |
+| `groups_with_role_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP Groups and arrays of Looker Role ids |
+| `merge_new_users_by_email` | `boolean` | No | Merge first-time ldap login to existing user account by email addresses. When a user logs in for the first time via ldap this option will connect this user into their existing account by finding the account with a matching email address. Otherwise a new user account will be created for the user. |
+| `set_roles_from_groups` | `boolean` | No | Set user roles in Looker based on groups from LDAP |
+| `test_ldap_password` | `string \| null` | No | (Write-Only) Test LDAP user password. For ldap tests only. |
+| `test_ldap_user` | `string \| null` | No | (Write-Only) Test LDAP user login id. For ldap tests only. |
+| `user_attribute_map_email` | `string \| null` | No | Name of user record attributes used to indicate email address field |
+| `user_attribute_map_first_name` | `string \| null` | No | Name of user record attributes used to indicate first name |
+| `user_attribute_map_last_name` | `string \| null` | No | Name of user record attributes used to indicate last name |
+| `user_attribute_map_ldap_id` | `string \| null` | No | Name of user record attributes used to indicate unique record id |
+| `user_attributes_with_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP User Attributes and arrays of Looker User Attribute ids |
+| `user_bind_base_dn` | `string \| null` | No | Distinguished name of LDAP node used as the base for user searches |
+| `user_custom_filter` | `string \| null` | No | (Optional) Custom RFC-2254 filter clause for use in finding user during login. Combined via 'and' with the other generated filter clauses. |
+| `user_id_attribute_names` | `string \| null` | No | Name(s) of user record attributes used for matching user login id (comma separated list) |
+| `user_objectclass` | `string \| null` | No | (Optional) Name of user record objectclass used for finding user during login id |
+| `allow_normal_group_membership` | `boolean` | No | Allow LDAP auth'd users to be members of non-reflected Looker groups. If 'false', user will be removed from non-reflected groups on login. |
+| `allow_roles_from_normal_groups` | `boolean` | No | LDAP auth'd users will be able to inherit roles from non-reflected Looker groups. |
+| `allow_direct_roles` | `boolean` | No | Allows roles to be directly assigned to LDAP auth'd users. |
+
+<AccordionGroup>
+<Accordion title="groups_with_role_ids full type">
+
+```text
+{
+  id?: string | null,
+  looker_group_name?: string | null,
+  name?: string | null,
+  role_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user_attributes_with_ids full type">
+
+```text
+{
+  name?: string | null,
+  required?: boolean,
+  user_attribute_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `string \| null \| null` | No | Additional details for error cases |
+| `issues` | `object[] \| null` | No | Array of issues/considerations about the result |
+| `message` | `string \| null \| null` | No | Short human readable test about the result |
+| `status` | `string \| null \| null` | No | Test status code: always 'success' or 'error' |
+| `trace` | `string \| null \| null` | No | A more detailed trace of incremental results during auth tests |
+| `user` | `object \| null` | No | — |
+| `url` | `string \| null \| null` | No | Link to ldap config |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  severity?: string | null | null,
+  message?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  all_emails?: string[] | null | null,
+  attributes?: Record<string, string> | null | null,
+  email?: string | null | null,
+  first_name?: string | null | null,
+  groups?: string[] | null | null,
+  last_name?: string | null | null,
+  ldap_dn?: string | null | null,
+  ldap_id?: string | null | null,
+  roles?: string[] | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testUserAuth.update
+
+`ldapConfig.testUserAuth.update`
+
+Test LDAP User Auth (PUT /ldap_config/test_user_auth).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.ldapConfig.testUserAuth.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alternate_email_login_allowed` | `boolean` | No | Allow alternate email-based login via '/login/email' for admins and for specified users with the 'login_special_email' permission. This option is useful as a fallback during ldap setup, if ldap config problems occur later, or if you need to support some users who are not in your ldap directory. Looker email/password logins are always disabled for regular users when ldap is enabled. |
+| `auth_password` | `string \| null` | No | (Write-Only) Password for the LDAP account used to access the LDAP server |
+| `auth_requires_role` | `boolean` | No | Users will not be allowed to login at all unless a role for them is found in LDAP if set to true |
+| `auth_username` | `string \| null` | No | Distinguished name of LDAP account used to access the LDAP server |
+| `connection_host` | `string \| null` | No | LDAP server hostname |
+| `connection_port` | `string \| null` | No | LDAP host port |
+| `connection_tls` | `boolean` | No | Use Transport Layer Security |
+| `connection_tls_no_verify` | `boolean` | No | Do not verify peer when using TLS |
+| `default_new_user_group_ids` | `string[] \| null` | No | (Write-Only) Array of ids of groups that will be applied to new users the first time they login via LDAP |
+| `default_new_user_role_ids` | `string[] \| null` | No | (Write-Only) Array of ids of roles that will be applied to new users the first time they login via LDAP |
+| `enabled` | `boolean` | No | Enable/Disable LDAP authentication for the server |
+| `force_no_page` | `boolean` | No | Don't attempt to do LDAP search result paging (RFC 2696) even if the LDAP server claims to support it. |
+| `groups_base_dn` | `string \| null` | No | Base dn for finding groups in LDAP searches |
+| `groups_finder_type` | `string \| null` | No | Identifier for a strategy for how Looker will search for groups in the LDAP server |
+| `groups_member_attribute` | `string \| null` | No | LDAP Group attribute that signifies the members of the groups. Most commonly 'member' |
+| `groups_objectclasses` | `string \| null` | No | Optional comma-separated list of supported LDAP objectclass for groups when doing groups searches |
+| `groups_user_attribute` | `string \| null` | No | LDAP Group attribute that signifies the user in a group. Most commonly 'dn' |
+| `groups_with_role_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP Groups and arrays of Looker Role ids |
+| `merge_new_users_by_email` | `boolean` | No | Merge first-time ldap login to existing user account by email addresses. When a user logs in for the first time via ldap this option will connect this user into their existing account by finding the account with a matching email address. Otherwise a new user account will be created for the user. |
+| `set_roles_from_groups` | `boolean` | No | Set user roles in Looker based on groups from LDAP |
+| `test_ldap_password` | `string \| null` | No | (Write-Only) Test LDAP user password. For ldap tests only. |
+| `test_ldap_user` | `string \| null` | No | (Write-Only) Test LDAP user login id. For ldap tests only. |
+| `user_attribute_map_email` | `string \| null` | No | Name of user record attributes used to indicate email address field |
+| `user_attribute_map_first_name` | `string \| null` | No | Name of user record attributes used to indicate first name |
+| `user_attribute_map_last_name` | `string \| null` | No | Name of user record attributes used to indicate last name |
+| `user_attribute_map_ldap_id` | `string \| null` | No | Name of user record attributes used to indicate unique record id |
+| `user_attributes_with_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP User Attributes and arrays of Looker User Attribute ids |
+| `user_bind_base_dn` | `string \| null` | No | Distinguished name of LDAP node used as the base for user searches |
+| `user_custom_filter` | `string \| null` | No | (Optional) Custom RFC-2254 filter clause for use in finding user during login. Combined via 'and' with the other generated filter clauses. |
+| `user_id_attribute_names` | `string \| null` | No | Name(s) of user record attributes used for matching user login id (comma separated list) |
+| `user_objectclass` | `string \| null` | No | (Optional) Name of user record objectclass used for finding user during login id |
+| `allow_normal_group_membership` | `boolean` | No | Allow LDAP auth'd users to be members of non-reflected Looker groups. If 'false', user will be removed from non-reflected groups on login. |
+| `allow_roles_from_normal_groups` | `boolean` | No | LDAP auth'd users will be able to inherit roles from non-reflected Looker groups. |
+| `allow_direct_roles` | `boolean` | No | Allows roles to be directly assigned to LDAP auth'd users. |
+
+<AccordionGroup>
+<Accordion title="groups_with_role_ids full type">
+
+```text
+{
+  id?: string | null,
+  looker_group_name?: string | null,
+  name?: string | null,
+  role_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user_attributes_with_ids full type">
+
+```text
+{
+  name?: string | null,
+  required?: boolean,
+  user_attribute_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `string \| null \| null` | No | Additional details for error cases |
+| `issues` | `object[] \| null` | No | Array of issues/considerations about the result |
+| `message` | `string \| null \| null` | No | Short human readable test about the result |
+| `status` | `string \| null \| null` | No | Test status code: always 'success' or 'error' |
+| `trace` | `string \| null \| null` | No | A more detailed trace of incremental results during auth tests |
+| `user` | `object \| null` | No | — |
+| `url` | `string \| null \| null` | No | Link to ldap config |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  severity?: string | null | null,
+  message?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  all_emails?: string[] | null | null,
+  attributes?: Record<string, string> | null | null,
+  email?: string | null | null,
+  first_name?: string | null | null,
+  groups?: string[] | null | null,
+  last_name?: string | null | null,
+  ldap_dn?: string | null | null,
+  ldap_id?: string | null | null,
+  roles?: string[] | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testUserInfo.update
+
+`ldapConfig.testUserInfo.update`
+
+Test LDAP User Info (PUT /ldap_config/test_user_info).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.ldapConfig.testUserInfo.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alternate_email_login_allowed` | `boolean` | No | Allow alternate email-based login via '/login/email' for admins and for specified users with the 'login_special_email' permission. This option is useful as a fallback during ldap setup, if ldap config problems occur later, or if you need to support some users who are not in your ldap directory. Looker email/password logins are always disabled for regular users when ldap is enabled. |
+| `auth_password` | `string \| null` | No | (Write-Only) Password for the LDAP account used to access the LDAP server |
+| `auth_requires_role` | `boolean` | No | Users will not be allowed to login at all unless a role for them is found in LDAP if set to true |
+| `auth_username` | `string \| null` | No | Distinguished name of LDAP account used to access the LDAP server |
+| `connection_host` | `string \| null` | No | LDAP server hostname |
+| `connection_port` | `string \| null` | No | LDAP host port |
+| `connection_tls` | `boolean` | No | Use Transport Layer Security |
+| `connection_tls_no_verify` | `boolean` | No | Do not verify peer when using TLS |
+| `default_new_user_group_ids` | `string[] \| null` | No | (Write-Only) Array of ids of groups that will be applied to new users the first time they login via LDAP |
+| `default_new_user_role_ids` | `string[] \| null` | No | (Write-Only) Array of ids of roles that will be applied to new users the first time they login via LDAP |
+| `enabled` | `boolean` | No | Enable/Disable LDAP authentication for the server |
+| `force_no_page` | `boolean` | No | Don't attempt to do LDAP search result paging (RFC 2696) even if the LDAP server claims to support it. |
+| `groups_base_dn` | `string \| null` | No | Base dn for finding groups in LDAP searches |
+| `groups_finder_type` | `string \| null` | No | Identifier for a strategy for how Looker will search for groups in the LDAP server |
+| `groups_member_attribute` | `string \| null` | No | LDAP Group attribute that signifies the members of the groups. Most commonly 'member' |
+| `groups_objectclasses` | `string \| null` | No | Optional comma-separated list of supported LDAP objectclass for groups when doing groups searches |
+| `groups_user_attribute` | `string \| null` | No | LDAP Group attribute that signifies the user in a group. Most commonly 'dn' |
+| `groups_with_role_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP Groups and arrays of Looker Role ids |
+| `merge_new_users_by_email` | `boolean` | No | Merge first-time ldap login to existing user account by email addresses. When a user logs in for the first time via ldap this option will connect this user into their existing account by finding the account with a matching email address. Otherwise a new user account will be created for the user. |
+| `set_roles_from_groups` | `boolean` | No | Set user roles in Looker based on groups from LDAP |
+| `test_ldap_password` | `string \| null` | No | (Write-Only) Test LDAP user password. For ldap tests only. |
+| `test_ldap_user` | `string \| null` | No | (Write-Only) Test LDAP user login id. For ldap tests only. |
+| `user_attribute_map_email` | `string \| null` | No | Name of user record attributes used to indicate email address field |
+| `user_attribute_map_first_name` | `string \| null` | No | Name of user record attributes used to indicate first name |
+| `user_attribute_map_last_name` | `string \| null` | No | Name of user record attributes used to indicate last name |
+| `user_attribute_map_ldap_id` | `string \| null` | No | Name of user record attributes used to indicate unique record id |
+| `user_attributes_with_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP User Attributes and arrays of Looker User Attribute ids |
+| `user_bind_base_dn` | `string \| null` | No | Distinguished name of LDAP node used as the base for user searches |
+| `user_custom_filter` | `string \| null` | No | (Optional) Custom RFC-2254 filter clause for use in finding user during login. Combined via 'and' with the other generated filter clauses. |
+| `user_id_attribute_names` | `string \| null` | No | Name(s) of user record attributes used for matching user login id (comma separated list) |
+| `user_objectclass` | `string \| null` | No | (Optional) Name of user record objectclass used for finding user during login id |
+| `allow_normal_group_membership` | `boolean` | No | Allow LDAP auth'd users to be members of non-reflected Looker groups. If 'false', user will be removed from non-reflected groups on login. |
+| `allow_roles_from_normal_groups` | `boolean` | No | LDAP auth'd users will be able to inherit roles from non-reflected Looker groups. |
+| `allow_direct_roles` | `boolean` | No | Allows roles to be directly assigned to LDAP auth'd users. |
+
+<AccordionGroup>
+<Accordion title="groups_with_role_ids full type">
+
+```text
+{
+  id?: string | null,
+  looker_group_name?: string | null,
+  name?: string | null,
+  role_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user_attributes_with_ids full type">
+
+```text
+{
+  name?: string | null,
+  required?: boolean,
+  user_attribute_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `string \| null \| null` | No | Additional details for error cases |
+| `issues` | `object[] \| null` | No | Array of issues/considerations about the result |
+| `message` | `string \| null \| null` | No | Short human readable test about the result |
+| `status` | `string \| null \| null` | No | Test status code: always 'success' or 'error' |
+| `trace` | `string \| null \| null` | No | A more detailed trace of incremental results during auth tests |
+| `user` | `object \| null` | No | — |
+| `url` | `string \| null \| null` | No | Link to ldap config |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  severity?: string | null | null,
+  message?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  all_emails?: string[] | null | null,
+  attributes?: Record<string, string> | null | null,
+  email?: string | null | null,
+  first_name?: string | null | null,
+  groups?: string[] | null | null,
+  last_name?: string | null | null,
+  ldap_dn?: string | null | null,
+  ldap_id?: string | null | null,
+  roles?: string[] | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ldapConfig.update`
+
+Update LDAP Configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.ldapConfig.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alternate_email_login_allowed` | `boolean` | No | Allow alternate email-based login via '/login/email' for admins and for specified users with the 'login_special_email' permission. This option is useful as a fallback during ldap setup, if ldap config problems occur later, or if you need to support some users who are not in your ldap directory. Looker email/password logins are always disabled for regular users when ldap is enabled. |
+| `auth_password` | `string \| null` | No | (Write-Only) Password for the LDAP account used to access the LDAP server |
+| `auth_requires_role` | `boolean` | No | Users will not be allowed to login at all unless a role for them is found in LDAP if set to true |
+| `auth_username` | `string \| null` | No | Distinguished name of LDAP account used to access the LDAP server |
+| `connection_host` | `string \| null` | No | LDAP server hostname |
+| `connection_port` | `string \| null` | No | LDAP host port |
+| `connection_tls` | `boolean` | No | Use Transport Layer Security |
+| `connection_tls_no_verify` | `boolean` | No | Do not verify peer when using TLS |
+| `default_new_user_group_ids` | `string[] \| null` | No | (Write-Only) Array of ids of groups that will be applied to new users the first time they login via LDAP |
+| `default_new_user_role_ids` | `string[] \| null` | No | (Write-Only) Array of ids of roles that will be applied to new users the first time they login via LDAP |
+| `enabled` | `boolean` | No | Enable/Disable LDAP authentication for the server |
+| `force_no_page` | `boolean` | No | Don't attempt to do LDAP search result paging (RFC 2696) even if the LDAP server claims to support it. |
+| `groups_base_dn` | `string \| null` | No | Base dn for finding groups in LDAP searches |
+| `groups_finder_type` | `string \| null` | No | Identifier for a strategy for how Looker will search for groups in the LDAP server |
+| `groups_member_attribute` | `string \| null` | No | LDAP Group attribute that signifies the members of the groups. Most commonly 'member' |
+| `groups_objectclasses` | `string \| null` | No | Optional comma-separated list of supported LDAP objectclass for groups when doing groups searches |
+| `groups_user_attribute` | `string \| null` | No | LDAP Group attribute that signifies the user in a group. Most commonly 'dn' |
+| `groups_with_role_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP Groups and arrays of Looker Role ids |
+| `merge_new_users_by_email` | `boolean` | No | Merge first-time ldap login to existing user account by email addresses. When a user logs in for the first time via ldap this option will connect this user into their existing account by finding the account with a matching email address. Otherwise a new user account will be created for the user. |
+| `set_roles_from_groups` | `boolean` | No | Set user roles in Looker based on groups from LDAP |
+| `test_ldap_password` | `string \| null` | No | (Write-Only) Test LDAP user password. For ldap tests only. |
+| `test_ldap_user` | `string \| null` | No | (Write-Only) Test LDAP user login id. For ldap tests only. |
+| `user_attribute_map_email` | `string \| null` | No | Name of user record attributes used to indicate email address field |
+| `user_attribute_map_first_name` | `string \| null` | No | Name of user record attributes used to indicate first name |
+| `user_attribute_map_last_name` | `string \| null` | No | Name of user record attributes used to indicate last name |
+| `user_attribute_map_ldap_id` | `string \| null` | No | Name of user record attributes used to indicate unique record id |
+| `user_attributes_with_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP User Attributes and arrays of Looker User Attribute ids |
+| `user_bind_base_dn` | `string \| null` | No | Distinguished name of LDAP node used as the base for user searches |
+| `user_custom_filter` | `string \| null` | No | (Optional) Custom RFC-2254 filter clause for use in finding user during login. Combined via 'and' with the other generated filter clauses. |
+| `user_id_attribute_names` | `string \| null` | No | Name(s) of user record attributes used for matching user login id (comma separated list) |
+| `user_objectclass` | `string \| null` | No | (Optional) Name of user record objectclass used for finding user during login id |
+| `allow_normal_group_membership` | `boolean` | No | Allow LDAP auth'd users to be members of non-reflected Looker groups. If 'false', user will be removed from non-reflected groups on login. |
+| `allow_roles_from_normal_groups` | `boolean` | No | LDAP auth'd users will be able to inherit roles from non-reflected Looker groups. |
+| `allow_direct_roles` | `boolean` | No | Allows roles to be directly assigned to LDAP auth'd users. |
+
+<AccordionGroup>
+<Accordion title="groups_with_role_ids full type">
+
+```text
+{
+  id?: string | null,
+  looker_group_name?: string | null,
+  name?: string | null,
+  role_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user_attributes_with_ids full type">
+
+```text
+{
+  name?: string | null,
+  required?: boolean,
+  user_attribute_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `alternate_email_login_allowed` | `boolean \| null` | No | Allow alternate email-based login via '/login/email' for admins and for specified users with the 'login_special_email' permission. This option is useful as a fallback during ldap setup, if ldap config problems occur later, or if you need to support some users who are not in your ldap directory. Looker email/password logins are always disabled for regular users when ldap is enabled. |
+| `auth_password` | `string \| null \| null` | No | (Write-Only) Password for the LDAP account used to access the LDAP server |
+| `auth_requires_role` | `boolean \| null` | No | Users will not be allowed to login at all unless a role for them is found in LDAP if set to true |
+| `auth_username` | `string \| null \| null` | No | Distinguished name of LDAP account used to access the LDAP server |
+| `connection_host` | `string \| null \| null` | No | LDAP server hostname |
+| `connection_port` | `string \| null \| null` | No | LDAP host port |
+| `connection_tls` | `boolean \| null` | No | Use Transport Layer Security |
+| `connection_tls_no_verify` | `boolean \| null` | No | Do not verify peer when using TLS |
+| `default_new_user_group_ids` | `string[] \| null \| null` | No | (Write-Only) Array of ids of groups that will be applied to new users the first time they login via LDAP |
+| `default_new_user_groups` | `object[] \| null` | No | (Read-only) Groups that will be applied to new users the first time they login via LDAP |
+| `default_new_user_role_ids` | `string[] \| null \| null` | No | (Write-Only) Array of ids of roles that will be applied to new users the first time they login via LDAP |
+| `default_new_user_roles` | `object[] \| null` | No | (Read-only) Roles that will be applied to new users the first time they login via LDAP |
+| `enabled` | `boolean \| null` | No | Enable/Disable LDAP authentication for the server |
+| `force_no_page` | `boolean \| null` | No | Don't attempt to do LDAP search result paging (RFC 2696) even if the LDAP server claims to support it. |
+| `groups` | `object[] \| null` | No | (Read-only) Array of mappings between LDAP Groups and Looker Roles |
+| `groups_base_dn` | `string \| null \| null` | No | Base dn for finding groups in LDAP searches |
+| `groups_finder_type` | `string \| null \| null` | No | Identifier for a strategy for how Looker will search for groups in the LDAP server |
+| `groups_member_attribute` | `string \| null \| null` | No | LDAP Group attribute that signifies the members of the groups. Most commonly 'member' |
+| `groups_objectclasses` | `string \| null \| null` | No | Optional comma-separated list of supported LDAP objectclass for groups when doing groups searches |
+| `groups_user_attribute` | `string \| null \| null` | No | LDAP Group attribute that signifies the user in a group. Most commonly 'dn' |
+| `groups_with_role_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP Groups and arrays of Looker Role ids |
+| `has_auth_password` | `boolean \| null` | No | (Read-only) Has the password been set for the LDAP account used to access the LDAP server |
+| `merge_new_users_by_email` | `boolean \| null` | No | Merge first-time ldap login to existing user account by email addresses. When a user logs in for the first time via ldap this option will connect this user into their existing account by finding the account with a matching email address. Otherwise a new user account will be created for the user. |
+| `modified_at` | `string \| null \| null` | No | When this config was last modified |
+| `modified_by` | `string \| null \| null` | No | User id of user who last modified this config |
+| `set_roles_from_groups` | `boolean \| null` | No | Set user roles in Looker based on groups from LDAP |
+| `test_ldap_password` | `string \| null \| null` | No | (Write-Only) Test LDAP user password. For ldap tests only. |
+| `test_ldap_user` | `string \| null \| null` | No | (Write-Only) Test LDAP user login id. For ldap tests only. |
+| `user_attribute_map_email` | `string \| null \| null` | No | Name of user record attributes used to indicate email address field |
+| `user_attribute_map_first_name` | `string \| null \| null` | No | Name of user record attributes used to indicate first name |
+| `user_attribute_map_last_name` | `string \| null \| null` | No | Name of user record attributes used to indicate last name |
+| `user_attribute_map_ldap_id` | `string \| null \| null` | No | Name of user record attributes used to indicate unique record id |
+| `user_attributes` | `object[] \| null` | No | (Read-only) Array of mappings between LDAP User Attributes and Looker User Attributes |
+| `user_attributes_with_ids` | `object[] \| null` | No | (Read/Write) Array of mappings between LDAP User Attributes and arrays of Looker User Attribute ids |
+| `user_bind_base_dn` | `string \| null \| null` | No | Distinguished name of LDAP node used as the base for user searches |
+| `user_custom_filter` | `string \| null \| null` | No | (Optional) Custom RFC-2254 filter clause for use in finding user during login. Combined via 'and' with the other generated filter clauses. |
+| `user_id_attribute_names` | `string \| null \| null` | No | Name(s) of user record attributes used for matching user login id (comma separated list) |
+| `user_objectclass` | `string \| null \| null` | No | (Optional) Name of user record objectclass used for finding user during login id |
+| `allow_normal_group_membership` | `boolean \| null` | No | Allow LDAP auth'd users to be members of non-reflected Looker groups. If 'false', user will be removed from non-reflected groups on login. |
+| `allow_roles_from_normal_groups` | `boolean \| null` | No | LDAP auth'd users will be able to inherit roles from non-reflected Looker groups. |
+| `allow_direct_roles` | `boolean \| null` | No | Allows roles to be directly assigned to LDAP auth'd users. |
+| `url` | `string \| null \| null` | No | Link to get this item |
+
+<AccordionGroup>
+<Accordion title="default_new_user_groups full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  can_add_to_content_metadata?: boolean | null,
+  contains_current_user?: boolean | null,
+  external_group_id?: string | null | null,
+  externally_managed?: boolean | null,
+  id?: string | null,
+  include_by_default?: boolean | null,
+  name?: string | null | null,
+  user_count?: number | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="default_new_user_roles full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  name?: string | null | null,
+  permission_set?: {
+    can?: Record<string, boolean> | null,
+    all_access?: boolean | null,
+    built_in?: boolean | null,
+    id?: string | null,
+    name?: string | null | null,
+    permissions?: string[] | null | null,
+    url?: string | null | null
+  } | null,
+  permission_set_id?: string | null | null,
+  model_set?: {
+    can?: Record<string, boolean> | null,
+    all_access?: boolean | null,
+    built_in?: boolean | null,
+    id?: string | null,
+    models?: string[] | null | null,
+    name?: string | null | null,
+    url?: string | null | null
+  } | null,
+  model_set_id?: string | null | null,
+  internal?: boolean | null,
+  url?: string | null | null,
+  users_url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  looker_group_id?: string | null | null,
+  looker_group_name?: string | null | null,
+  name?: string | null | null,
+  roles?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    name?: string | null | null,
+    permission_set?: {
+      can?: Record<string, boolean> | null,
+      all_access?: boolean | null,
+      built_in?: boolean | null,
+      id?: string | null,
+      name?: string | null | null,
+      permissions?: string[] | null | null,
+      url?: string | null | null
+    } | null,
+    permission_set_id?: string | null | null,
+    model_set?: {
+      can?: Record<string, boolean> | null,
+      all_access?: boolean | null,
+      built_in?: boolean | null,
+      id?: string | null,
+      models?: string[] | null | null,
+      name?: string | null | null,
+      url?: string | null | null
+    } | null,
+    model_set_id?: string | null | null,
+    internal?: boolean | null,
+    url?: string | null | null,
+    users_url?: string | null | null
+  }[] | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="groups_with_role_ids full type">
+
+```text
+{
+  id?: string | null | null,
+  looker_group_id?: string | null | null,
+  looker_group_name?: string | null | null,
+  name?: string | null | null,
+  role_ids?: string[] | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="user_attributes full type">
+
+```text
+{
+  name?: string | null | null,
+  required?: boolean | null,
+  user_attributes?: {
+    can?: Record<string, boolean> | null,
+    id?: string | null,
+    name?: string | null | null,
+    label?: string | null | null,
+    type?: string | null | null,
+    default_value?: string | null | null,
+    is_system?: boolean | null,
+    is_permanent?: boolean | null,
+    value_is_hidden?: boolean | null,
+    user_can_view?: boolean | null,
+    user_can_edit?: boolean | null,
+    hidden_value_domain_whitelist?: string | null | null,
+    needed_for_ci_run?: boolean | null,
+    value_for_ci_run?: string | null | null
+  }[] | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="user_attributes_with_ids full type">
+
+```text
+{
+  name?: string | null | null,
+  required?: boolean | null,
+  user_attribute_ids?: string[] | null | null,
+  url?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,529 @@
+---
+title: "Smartlead API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Smartlead API reference for Webhooks: 10 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create webhook to receive real-time notifications for campaign events like opens, clicks, and replies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.webhooks.create({ webhook_url: 'https://northwind.test/callback', association_type: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_url` | `string` | Yes | The URL where webhook notifications will be sent via HTTP POST |
+| `association_type` | `user \| client \| campaign \| number` | Yes | What the webhook is attached to: `user`, `client` or `campaign` |
+| `email_campaign_id` | `number` | No | Campaign ID (required when association_type=3) |
+| `name` | `string` | No | Webhook name for identification |
+| `event_type_map` | `object` | No | Map of events to subscribe to. Set each event key to `true` to enable. Available events: - `EMAIL_SENT` - Email sent - `FIRST_EMAIL_SENT` - First email of sequence sent - `EMAIL_OPEN` - Email opened - `EMAIL_LINK_CLICK` - Link clicked - `EMAIL_REPLY` - Lead replied - `EMAIL_BOUNCE` - Email bounced - `LEAD_UNSUBSCRIBED` - Lead unsubscribed - `LEAD_CATEGORY_UPDATED` - Lead category changed - `CAMPAIGN_STATUS_CHANGED` - Campaign status changed - `UNTRACKED_REPLIES` - Untracked reply received - `MANUAL_STEP_REACHED` - Manual step reached in sequence |
+| `category_id_map` | `object` | No | Map of category IDs to filter events by lead category |
+| `client_id` | `number` | No | Client ID (required when association_type=2) |
+| `event_type` | `string` | No | Specific event type to subscribe to |
+| `category_id` | `number` | No | Specific lead category ID to filter events by |
+| `webhook_type` | `string` | No | Webhook type identifier |
+| `force_create` | `boolean` | No | Force creation even if a similar webhook exists |
+
+<AccordionGroup>
+<Accordion title="event_type_map full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="category_id_map full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  data?: {
+    id?: {
+      id?: number | null,
+      name?: string | null,
+      webhook_url?: string | null,
+      email_campaign_id?: number | null,
+      event_type_map?: {
+        EMAIL_SENT?: boolean | null,
+        EMAIL_REPLY?: boolean | null
+      } | null,
+      category_id_map?: {
+      } | null,
+      client_id?: any | null,
+      webhook_type?: any | null,
+      selected_target?: number | null,
+      user_id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  } | null
+} | {
+  ok?: boolean | null,
+  data?: {
+  } | null,
+  warning?: string | null,
+  conflictingWebhooks?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Permanently delete a campaign webhook and stop all event notifications.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.webhooks.delete({ webhook_id: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | ID of the webhook to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `number \| null` | No | — |
+
+
+
+---
+
+## disableSigning
+
+`webhooks.disableSigning`
+
+Turn Off Webhook Signing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.webhooks.disableSigning({ webhook_id: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | Webhook id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## enableSigning
+
+`webhooks.enableSigning`
+
+Turn on, rotate or turn off Standard Webhooks signing for a webhook, so your receiver can verify each delivery came from SmartLead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.webhooks.enableSigning({ webhook_id: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | Webhook id (positive integer) |
+| `rotate` | `boolean` | No | POST only. `true` replaces a secret that is already set. Without it, a webhook that already has a secret returns 409. |
+| `signing_secret` | `string` | No | Your own secret instead of a generated one. Must be `whsec_` followed by standard base64 that decodes to 24 to 64 bytes. |
+| `replace_other_method` | `boolean` | No | A webhook uses either a signing secret or JWT, never both. If JWT is on, `true` turns JWT off and the secret on in one step; without it you get 409 `AUTH_METHOD_CONFLICT`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  signing_secret?: string | null,
+  jwt_enabled?: boolean | null
+} | {
+  ok?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## eventLogs
+
+`webhooks.eventLogs`
+
+Delivery attempts of your webhooks in the last 3 days, newest first, 100 per page.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.webhooks.eventLogs({ start_date: '2026-09-01', end_date: '2026-09-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Window start, ISO 8601 with a UTC offset (for example `2025-12-01T00:00:00Z`) or a bare date (`2025-12-01`). Must be no earlier than 3 days (72 hours) before the time of the request, otherwise the API answers 400. Compute it from the current time rather than hard-coding a date. |
+| `end_date` | `string` | Yes | Window end (exclusive), same format. Must be after `start_date`. |
+| `cursor` | `string` | No | `pagination.next_cursor` from the previous page. Leave it out for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  event_id?: string | null,
+  event_name?: string | null,
+  campaign_id?: number | null,
+  user_id?: number | null,
+  client_id?: any | null,
+  eclm_id?: string | null,
+  status?: string | null,
+  timestamp?: string | null,
+  activity_log?: {
+    EMAIL_REPLY?: {
+      time?: string | null,
+      status?: number | null,
+      isSuccess?: boolean | null,
+      statusText?: string | null,
+      webhookMetadata?: {
+        webhook_id?: number | null,
+        webhook_url?: string | null,
+        webhook_name?: string | null,
+        webhook_created_at?: string | null
+      } | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  has_more?: boolean | null,
+  next_cursor?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get configuration details for a specific webhook by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.webhooks.get({ webhook_id: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | The webhook id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  email_campaign_id?: number | null,
+  name?: string | null,
+  webhook_url?: string | null,
+  event_type_map?: {
+    EMAIL_SENT?: boolean | null,
+    EMAIL_OPEN?: boolean | null,
+    EMAIL_LINK_CLICK?: boolean | null,
+    EMAIL_REPLY?: boolean | null
+  } | null,
+  category_id_map?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeliveries
+
+`webhooks.listDeliveries`
+
+A webhook's delivery attempts from the last 30 days, newest first, with cursor paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.webhooks.listDeliveries({ webhook_id: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | The webhook ID (a positive integer, at most 2147483647) |
+| `status` | `string` | No | Only deliveries with this status: `pending`, `succeeded`, `failed` or `skipped` |
+| `limit` | `number` | No | Deliveries per page, 1 to 100 |
+| `cursor` | `string` | No | The `pagination.next_cursor` of the previous page. Leave it out for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `webhook_id` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  event_id?: string | null,
+  event_type?: string | null,
+  campaign_id?: number | null,
+  status?: string | null,
+  attempt_count?: number | null,
+  last_status_code?: number | null,
+  last_error_code?: any | null,
+  last_duration_ms?: number | null,
+  next_attempt_at?: any | null,
+  created_at?: string | null,
+  succeeded_at?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  window_days?: number | null,
+  next_cursor?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventTypes
+
+`webhooks.listEventTypes`
+
+The event types a campaign webhook can subscribe to.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.webhooks.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `string[] \| null` | No | — |
+
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Send one test event to a webhook's saved URL and see what the URL answered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.webhooks.test({ webhook_id: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | The webhook ID (a positive integer, at most 2147483647) |
+| `event_type` | `string` | No | The event to send a sample of. One of `EMAIL_SENT`, `FIRST_EMAIL_SENT`, `EMAIL_OPEN`, `EMAIL_LINK_CLICK`, `EMAIL_REPLY`, `LEAD_UNSUBSCRIBED`, `LEAD_CATEGORY_UPDATED`, `EMAIL_BOUNCE`, `CAMPAIGN_STATUS_CHANGED`, `UNTRACKED_REPLIES`, `MANUAL_STEP_REACHED`, `MANUAL_REPLY_SENT`. Default: the first event type the webhook is subscribed to that has a sample (`EMAIL_ACCOUNT_DISCONNECTED` and `LINKEDIN_DISCONNECTED` have none). A webhook subscribed to no event gets an `EMAIL_SENT` sample; one subscribed only to the two `DISCONNECTED` events gets a 400 unless you pass `event_type`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `delivered` | `boolean \| null` | No | — |
+| `signed` | `boolean \| null` | No | — |
+| `webhook_id` | `number \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update the configuration of an existing webhook.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.webhooks.update({ webhook_id: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | The webhook ID to update |
+| `name` | `string` | No | A descriptive name for the webhook |
+| `webhook_url` | `string` | No | The URL to receive webhook events |
+| `event_type` | `string` | No | Event that triggers the webhook |
+| `event_type_map` | `object` | No | Map of event types to enable |
+| `category_id` | `number` | No | Lead category ID (for category events) |
+| `category_id_map` | `object` | No | Map of lead category IDs |
+| `webhook_type` | `string` | No | Webhook type |
+| `selected_target` | `any` | No | Target the webhook is attached to |
+| `email_campaign_id` | `number` | No | Campaign ID the webhook is attached to |
+| `client_id` | `number` | No | Client ID the webhook is attached to |
+
+<AccordionGroup>
+<Accordion title="event_type_map full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="category_id_map full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `number[] \| null` | No | — |
+
+
+
+---
+

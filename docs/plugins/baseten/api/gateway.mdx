@@ -1,0 +1,987 @@
+---
+title: "Baseten API: Gateway"
+sidebarTitle: "Gateway"
+description: "Baseten API reference for Gateway: 14 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## endpoints.create
+
+`gateway.endpoints.create`
+
+Creates a Gateway endpoint. Provisions an endpoint for the given slug and its upstream target. Exactly one target is supported at this time. The slug's prefix must be one your organization owns.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.gateway.endpoints.create({
+	slug: 'example',
+	targets: [{ provider: 'ANTHROPIC' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Globally-unique slug of the form '&#123;org_prefix&#125;/&#123;name&#125;'. |
+| `region` | `UNRESTRICTED \| EU` | No | — |
+| `targets` | `object[]` | Yes | The endpoint's upstream targets. Exactly one target is supported at this time. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  provider: ANTHROPIC | OPENAI | XAI | BASETEN | BASETEN_MODEL_API | VERTEX | OPENAI_COMPATIBLE,
+  secret_id?: string | null,
+  target_model?: string | null,
+  base_url?: string | null,
+  model_id?: string | null,
+  environment_name?: string | null,
+  vertex_config?: {
+    project_id: string,
+    location: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable identifier for the endpoint. |
+| `slug` | `string \| null` | No | Globally-unique routing slug. |
+| `region` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | Creation time, ISO 8601. |
+| `updated_at` | `string \| null` | No | Last update time, ISO 8601. |
+| `targets` | `object[] \| null` | No | The endpoint's upstream targets. Exactly one target is supported at this time. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  provider?: string | null,
+  secret_id?: string | null | null,
+  target_model?: string | null | null,
+  base_url?: string | null | null,
+  model_id?: string | null | null,
+  environment_name?: string | null | null,
+  vertex_config?: {
+    project_id?: string | null,
+    location?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## endpoints.delete
+
+`gateway.endpoints.delete`
+
+Deletes a Gateway endpoint. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.gateway.endpoints.delete({ endpoint_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identifier of the deleted endpoint. |
+| `slug` | `string \| null` | No | Slug of the deleted endpoint. |
+
+
+
+---
+
+## endpoints.get
+
+`gateway.endpoints.get`
+
+Gets a Gateway endpoint. (GET /v1/gateway/endpoints/&#123;endpoint_id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.gateway.endpoints.get({ endpoint_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable identifier for the endpoint. |
+| `slug` | `string \| null` | No | Globally-unique routing slug. |
+| `region` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | Creation time, ISO 8601. |
+| `updated_at` | `string \| null` | No | Last update time, ISO 8601. |
+| `targets` | `object[] \| null` | No | The endpoint's upstream targets. Exactly one target is supported at this time. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  provider?: string | null,
+  secret_id?: string | null | null,
+  target_model?: string | null | null,
+  base_url?: string | null | null,
+  model_id?: string | null | null,
+  environment_name?: string | null | null,
+  vertex_config?: {
+    project_id?: string | null,
+    location?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## endpoints.list
+
+`gateway.endpoints.list`
+
+Lists Gateway endpoints. (GET /v1/gateway/endpoints)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.gateway.endpoints.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  slug?: string | null,
+  region?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  targets?: {
+    provider?: string | null,
+    secret_id?: string | null | null,
+    target_model?: string | null | null,
+    base_url?: string | null | null,
+    model_id?: string | null | null,
+    environment_name?: string | null | null,
+    vertex_config?: {
+      project_id?: string | null,
+      location?: string | null
+    } | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## endpoints.update
+
+`gateway.endpoints.update`
+
+Updates a Gateway endpoint. Updates the endpoint's provided mutable fields. If targets are provided, the full target list is replaced. Exactly one target is supported at this time.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.gateway.endpoints.update({ endpoint_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint_id` | `string` | Yes | — |
+| `targets` | `object[] \| null` | No | The endpoint's upstream targets. Exactly one target is supported at this time. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  provider: ANTHROPIC | OPENAI | XAI | BASETEN | BASETEN_MODEL_API | VERTEX | OPENAI_COMPATIBLE,
+  secret_id?: string | null,
+  target_model?: string | null,
+  base_url?: string | null,
+  model_id?: string | null,
+  environment_name?: string | null,
+  vertex_config?: {
+    project_id: string,
+    location: string
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable identifier for the endpoint. |
+| `slug` | `string \| null` | No | Globally-unique routing slug. |
+| `region` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | Creation time, ISO 8601. |
+| `updated_at` | `string \| null` | No | Last update time, ISO 8601. |
+| `targets` | `object[] \| null` | No | The endpoint's upstream targets. Exactly one target is supported at this time. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+{
+  provider?: string | null,
+  secret_id?: string | null | null,
+  target_model?: string | null | null,
+  base_url?: string | null | null,
+  model_id?: string | null | null,
+  environment_name?: string | null | null,
+  vertex_config?: {
+    project_id?: string | null,
+    location?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events.list
+
+`gateway.events.list`
+
+Lists gateway events. (GET /v1/gateway/events)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.gateway.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string \| null` | No | Inclusive start (ISO 8601, UTC). Required without a cursor. |
+| `end_time` | `string \| null` | No | Exclusive end (ISO 8601, UTC). Defaults to now. |
+| `limit` | `number \| null` | No | Max events. Default 100, max 1000. |
+| `api_keys` | `string[]` | No | Return only events for these API key prefixes, repeated once per prefix. |
+| `external_entity_ids` | `string[]` | No | Return only events for these external entity IDs, repeated once per ID. |
+| `cursor` | `string \| null` | No | Next-page cursor. Other parameters are ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type?: string | null,
+  idempotencyKey?: string | null,
+  timestamp?: string | null,
+  requestId?: string | null,
+  modelSlug?: string | null,
+  externalEntityId?: string | null,
+  apiKeyPrefix?: string | null,
+  tokens?: {
+    inputTokens?: number | null,
+    outputTokens?: number | null,
+    cachedInputTokens?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.apiKeys.create
+
+`gateway.groups.apiKeys.create`
+
+Creates an API key for a group. Creates a new API key for the given group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.gateway.groups.apiKeys.create({ group_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | Optional display name for the new key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `string \| null` | No | Plaintext key string, returned exactly once. |
+| `prefix` | `string \| null` | No | Key prefix (the part before the dot). |
+| `name` | `string \| null \| null` | No | Display name of the key. |
+
+
+
+---
+
+## groups.apiKeys.get
+
+`gateway.groups.apiKeys.get`
+
+Gets an API key for a group. (GET /v1/gateway/groups/&#123;group_id&#125;/api_keys/&#123;api_key_prefix&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.gateway.groups.apiKeys.get({ group_id: 'example', api_key_prefix: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `api_key_prefix` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string \| null` | No | The prefix of the Model API key. |
+| `name` | `string \| null \| null` | No | Optional display name. |
+
+
+
+---
+
+## groups.apiKeys.list
+
+`gateway.groups.apiKeys.list`
+
+Lists API keys for a group. (GET /v1/gateway/groups/&#123;group_id&#125;/api_keys)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.gateway.groups.apiKeys.list({ group_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  prefix?: string | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.apiKeys.register
+
+`gateway.groups.apiKeys.register`
+
+Registers an API key for a group. Registers a Gateway API key with the provided value and name.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.gateway.groups.apiKeys.register({ group_id: 'example', key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | Optional name for the Model API key |
+| `key` | `string` | Yes | Value of the API key to register |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | Whether the registration was successful |
+
+
+
+---
+
+## groups.create
+
+`gateway.groups.create`
+
+Creates a group. Creates a group and its endpoint configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.gateway.groups.create({
+	metadata: { external_entity_id: 'example' },
+	models: [{ slug: 'example' }],
+	hierarchy: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+| `models` | `object[]` | Yes | Per-model rate and usage limit configuration. Defines the group's complete model set. Must be non-empty. |
+| `hierarchy` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name?: string | null,
+  external_entity_id: string
+}
+```
+</Accordion>
+
+<Accordion title="models full type">
+
+```text
+{
+  slug: string,
+  rate_limits?: {
+    type: REQUEST | TOKEN | CONCURRENT_REQUEST | UNCACHED_INPUT_TOKEN | OUTPUT_TOKEN,
+    unit: SECOND | MINUTE,
+    threshold: number
+  }[],
+  usage_limits?: {
+    type: REQUEST | TOKEN | CONCURRENT_REQUEST | UNCACHED_INPUT_TOKEN | OUTPUT_TOKEN,
+    unit: DAY,
+    threshold: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="hierarchy full type">
+
+```text
+{
+  limit_enforcement?: CASCADING | INDEPENDENT | null,
+  parent_group_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal Baseten ID for the group. |
+| `metadata` | `object \| null` | No | — |
+| `models` | `object[] \| null` | No | — |
+| `effective_models` | `object[] \| null` | No | — |
+| `hierarchy` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | When this group was created. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name?: string | null | null,
+  external_entity_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="models full type">
+
+```text
+{
+  slug?: string | null,
+  rate_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null
+  }[] | null,
+  usage_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="effective_models full type">
+
+```text
+{
+  slug?: string | null,
+  rate_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null,
+    source_group?: string | null
+  }[] | null,
+  usage_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null,
+    source_group?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hierarchy full type">
+
+```text
+{
+  limit_enforcement?: string | null,
+  parent_group_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.get
+
+`gateway.groups.get`
+
+Gets a group. (GET /v1/gateway/groups/&#123;group_id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.gateway.groups.get({ group_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal Baseten ID for the group. |
+| `metadata` | `object \| null` | No | — |
+| `models` | `object[] \| null` | No | — |
+| `effective_models` | `object[] \| null` | No | — |
+| `hierarchy` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | When this group was created. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name?: string | null | null,
+  external_entity_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="models full type">
+
+```text
+{
+  slug?: string | null,
+  rate_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null
+  }[] | null,
+  usage_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="effective_models full type">
+
+```text
+{
+  slug?: string | null,
+  rate_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null,
+    source_group?: string | null
+  }[] | null,
+  usage_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null,
+    source_group?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hierarchy full type">
+
+```text
+{
+  limit_enforcement?: string | null,
+  parent_group_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.list
+
+`gateway.groups.list`
+
+Lists groups. (GET /v1/gateway/groups)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.gateway.groups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  metadata?: {
+    name?: string | null | null,
+    external_entity_id?: string | null
+  } | null,
+  models?: {
+    slug?: string | null,
+    rate_limits?: {
+      type?: string | null,
+      unit?: string | null,
+      threshold?: number | null
+    }[] | null,
+    usage_limits?: {
+      type?: string | null,
+      unit?: string | null,
+      threshold?: number | null
+    }[] | null
+  }[] | null,
+  effective_models?: {
+    slug?: string | null,
+    rate_limits?: {
+      type?: string | null,
+      unit?: string | null,
+      threshold?: number | null,
+      source_group?: string | null
+    }[] | null,
+    usage_limits?: {
+      type?: string | null,
+      unit?: string | null,
+      threshold?: number | null,
+      source_group?: string | null
+    }[] | null
+  }[] | null,
+  hierarchy?: {
+    limit_enforcement?: string | null,
+    parent_group_id?: string | null | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.update
+
+`gateway.groups.update`
+
+Updates a group. Updates the group's mutable fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.gateway.groups.update({ group_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `metadata` | `object \| null` | No | Mutable group metadata. |
+| `models` | `object[] \| null` | No | Per-model rate and usage limit configuration. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="models full type">
+
+```text
+{
+  slug: string,
+  rate_limits?: {
+    type: REQUEST | TOKEN | CONCURRENT_REQUEST | UNCACHED_INPUT_TOKEN | OUTPUT_TOKEN,
+    unit: SECOND | MINUTE,
+    threshold: number
+  }[],
+  usage_limits?: {
+    type: REQUEST | TOKEN | CONCURRENT_REQUEST | UNCACHED_INPUT_TOKEN | OUTPUT_TOKEN,
+    unit: DAY,
+    threshold: number
+  }[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal Baseten ID for the group. |
+| `metadata` | `object \| null` | No | — |
+| `models` | `object[] \| null` | No | — |
+| `effective_models` | `object[] \| null` | No | — |
+| `hierarchy` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | When this group was created. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name?: string | null | null,
+  external_entity_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="models full type">
+
+```text
+{
+  slug?: string | null,
+  rate_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null
+  }[] | null,
+  usage_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="effective_models full type">
+
+```text
+{
+  slug?: string | null,
+  rate_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null,
+    source_group?: string | null
+  }[] | null,
+  usage_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null,
+    source_group?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hierarchy full type">
+
+```text
+{
+  limit_enforcement?: string | null,
+  parent_group_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

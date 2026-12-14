@@ -1,0 +1,1502 @@
+---
+title: "InboxKit API: Domains"
+sidebarTitle: "Domains"
+description: "InboxKit API reference for Domains: 26 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkAvailability
+
+`domains.checkAvailability`
+
+Whether one domain can be registered, with its price and ban status. Takes no workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.checkAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain name to check |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `available` | `boolean \| null` | No | Whether domain is available |
+| `banned` | `boolean \| null` | No | Whether domain is banned |
+| `registration_price` | `number \| null` | No | Registration price if available |
+| `renewal_price` | `number \| null` | No | Renewal price if available |
+
+
+
+---
+
+## checkBanned
+
+`domains.checkBanned`
+
+Whether one domain is banned from registration. Takes no workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.checkBanned({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain name to check |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `banned` | `boolean \| null` | No | Whether domain is banned |
+
+
+
+---
+
+## checkPropagation
+
+`domains.checkPropagation`
+
+Whether the nameservers of these domains have propagated.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.checkPropagation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domains` | `string[]` | Yes | List of domains to check |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error in the request |
+| `message` | `string \| null` | No | A message describing the result of the request |
+| `result` | `object[] \| null` | No | Array of domain propagation results |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  _id?: string | null,
+  uid?: string | null,
+  name?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  propagated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkWorkspaceAvailability
+
+`domains.checkWorkspaceAvailability`
+
+Whether domains can be used with Google Workspace or Microsoft 365.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.checkWorkspaceAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `string[]` | Yes | List of domain names to check workspace availability |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | Indicates if the request was successful |
+| `result` | `object[] \| null` | No | Array of workspace availability results for each domain |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  domain?: string | null,
+  google_workspace_available?: boolean | null,
+  ms365_workspace_available?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connect
+
+`domains.connect`
+
+Connect domains you already own to the workspace and get the nameservers to set at your registrar.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.domains.connect({ domains: ['example.com'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domains` | `string[]` | Yes | Domain names to connect, for example `example.com`. |
+| `mask_forwarding` | `boolean` | No | Deprecated and ignored. Connected domains are not masked by this call. Turn masking on for the domain after it is connected. |
+
+Connects a domain you already own and returns the nameservers to set at your registrar. Until you do, its status stays `not_connected`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | `false` when the request worked. |
+| `message` | `string \| null` | No | Result of the request. |
+| `result` | `object[] \| null` | No | One entry for each connected domain. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  domain?: string | null,
+  nameservers?: (string | null)[] | null,
+  uid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMoveStatus
+
+`domains.getMoveStatus`
+
+Whether a move started with domains.moveWorkspace has finished.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.getMoveStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `move_id` | `string` | Yes | The `move_id` returned by Move domains to another workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | `false` when the move was found. |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  move_id?: string | null,
+  status?: string | null,
+  domain_count?: number | null,
+  mailbox_count?: number | null,
+  started_at?: string | null,
+  completed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRenewalStatus
+
+`domains.getRenewalStatus`
+
+Renewal status of purchased domains, filtered by name, uid or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.getRenewalStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domains` | `string` | No | Comma-separated list of domain names to filter (e.g., example.com,mydomain.io). |
+| `uids` | `string` | No | Comma-separated list of domain UIDs to filter. |
+| `status` | `string` | No | Filter by renewal status. Allowed values: not_eligible, due_soon, overdue, expired, processing, completed, failed. |
+| `page` | `number` | No | Page number (default: 1). |
+| `limit` | `number` | No | Items per page (default: 50, max: 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  renewals?: {
+    uid?: string | null,
+    domain_name?: string | null,
+    tld?: string | null,
+    renewal_status?: string | null,
+    renewal_date?: string | null,
+    days_until_renewal?: number | null,
+    grace_period_days_remaining?: number | null,
+    is_eligible_for_renewal?: boolean | null,
+    eligibility_reason?: string | null,
+    renewal_requested?: boolean | null,
+    renewal_requested_at?: string | null,
+    renewal_price?: number | null,
+    active_mailboxes?: number | null,
+    total_mailboxes?: number | null,
+    registration_date?: string | null,
+    connection_type?: string | null
+  }[] | null,
+  pagination?: {
+    page?: number | null,
+    limit?: number | null,
+    total?: number | null,
+    totalPages?: number | null
+  } | null,
+  summary?: {
+    total?: number | null,
+    total_eligible?: number | null,
+    total_due_soon?: number | null,
+    total_overdue?: number | null,
+    total_already_requested?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRotationStatus
+
+`domains.getRotationStatus`
+
+Progress of a rotation. Poll every 30 to 60 seconds until completed, partially_completed or failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.getRotationStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rotation_id` | `string` | Yes | The `rotation_id` returned by Start a domain rotation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | `false` when the rotation was found. |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  rotation_id?: string | null,
+  status?: string | null,
+  domain?: {
+    uid?: string | null,
+    name?: string | null
+  } | null,
+  target_domain?: {
+    uid?: string | null,
+    name?: string | null
+  } | null,
+  provider?: string | null,
+  mailbox_count?: number | null,
+  mailboxes_renamed?: number | null,
+  mailboxes_failed?: number | null,
+  mailboxes?: {
+    uid?: string | null,
+    old_email?: string | null,
+    new_email?: string | null,
+    status?: string | null
+  }[] | null,
+  failure_reason?: string | null,
+  started_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+The workspace's domains with status, nameservers and DNS records. Paginated, with filters by keyword, status and uid.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.list({ limit: 20, status: ['active'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Default 1. |
+| `limit` | `number` | No | Default 10. |
+| `uids` | `string[]` | No | — |
+| `keywords` | `string` | No | — |
+| `status` | `string[]` | No | Filter by domain status (e.g., ['active', 'pending']) |
+| `nameserver_match_status` | `(matched \| moved \| pending \| unknown)[]` | No | Filter by nameserver match status. Use ['moved'] to find domains that need nameserver regeneration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total number of domains |
+| `pages` | `number \| null` | No | Total number of pages |
+| `current_page` | `number \| null` | No | Current page number |
+| `limit` | `number \| null` | No | Items per page |
+| `status_counts` | `object \| null` | No | Count of domains grouped by their status. Use this to display status distribution in your UI. |
+| `nameserver_status_counts` | `object \| null` | No | Count of domains by nameserver match status. Use this to show users how many domains need attention and to display alerts for 'moved' domains. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  registration_years?: number | null,
+  created_at?: string | null,
+  uid?: string | null,
+  tld?: string | null,
+  price?: number | string | null,
+  renewal_date?: string | null,
+  whois_privacy?: boolean | null,
+  forwarding_url?: string | null,
+  forwarding_email?: string | null,
+  enable_mask_forwarding?: boolean | null,
+  captcha_enabled?: boolean | null,
+  dmarc_email?: string | null,
+  catch_all_email?: string | null,
+  nameservers?: (string | null)[] | null,
+  assigned_mailboxes?: number | string | null,
+  available_mailboxes?: string | null,
+  cf_zone_id?: string | null,
+  tags?: (string | null)[] | null,
+  payment_type?: string | null,
+  connection_type?: string | null,
+  nameserver_match_status?: string | null,
+  actual_nameservers?: (string | null)[] | null,
+  last_nameserver_check?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  registration_date?: string | null,
+  dns_propagation_status?: string | null,
+  renewal_cycle?: string | null,
+  renewal_status?: string | null,
+  dns?: {
+    records?: (Record<string, any> | null)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status_counts full type">
+
+```text
+{
+  active?: number | null,
+  pending?: number | null,
+  not_connected?: number | null,
+  expired_propagation?: number | null,
+  waiting_for_dns_propagation?: number | null,
+  cancelled?: number | null,
+  inactive?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nameserver_status_counts full type">
+
+```text
+{
+  matched?: number | null,
+  moved?: number | null,
+  pending?: number | null,
+  unknown?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignable
+
+`domains.listAssignable`
+
+Domains that can take more mailboxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.listAssignable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page number for pagination |
+| `limit` | `number` | No | Number of items per page |
+| `keyword` | `string` | No | Search keyword for filtering domains |
+| `min_mailboxes` | `number` | No | Minimum number of available mailboxes |
+| `uids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total number of domains |
+| `pages` | `number \| null` | No | Total number of pages |
+| `current_page` | `number \| string \| null` | No | Current page number |
+| `limit` | `number \| string \| null` | No | Items per page |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  assigned_mailboxes?: number | null,
+  uid?: string | null,
+  tld?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveWorkspace
+
+`domains.moveWorkspace`
+
+Move domains to another workspace in the team, with their mailboxes and DNS records. Run domains.previewMove first.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.domains.moveWorkspace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | No | UIDs of the domains to move. Get them from List domains. Send `uids`, `domains`, or both. |
+| `domains` | `string[]` | No | Names of the domains to move, for example `example-outreach.com`. Send `uids`, `domains`, or both. |
+| `target_workspace_uid` | `string` | Yes | UID of the workspace to move the domains into. It must be another active workspace in your team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | `false` when the domains are in the target workspace. |
+| `message` | `string \| null` | No | Result of the request. |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  move_id?: string | null,
+  status?: string | null,
+  source_workspace?: {
+    uid?: string | null,
+    name?: string | null
+  } | null,
+  target_workspace?: {
+    uid?: string | null,
+    name?: string | null
+  } | null,
+  summary?: {
+    total?: number | null,
+    moved?: number | null,
+    already_in_target?: number | null,
+    mailboxes?: number | null
+  } | null,
+  domains?: {
+    domain?: string | null,
+    uid?: string | null,
+    result?: string | null,
+    mailbox_count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewMove
+
+`domains.previewMove`
+
+What moving domains to another workspace would do, and why any cannot move. Nothing changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.previewMove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | No | UIDs of the domains to check. Get them from List domains. Send `uids`, `domains`, or both. |
+| `domains` | `string[]` | No | Names of the domains to check, for example `example-outreach.com`. Send `uids`, `domains`, or both. |
+| `target_workspace_uid` | `string` | Yes | UID of the workspace to move the domains into. It must be another active workspace in your team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | `false` when the check ran. |
+| `message` | `string \| null` | No | How many of the domains you sent can be moved. |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  can_move?: boolean | null,
+  source_workspace?: {
+    uid?: string | null,
+    name?: string | null
+  } | null,
+  target_workspace?: {
+    uid?: string | null,
+    name?: string | null
+  } | null,
+  summary?: {
+    total?: number | null,
+    movable?: number | null,
+    blocked?: number | null,
+    already_in_target?: number | null,
+    mailboxes?: number | null
+  } | null,
+  domains?: {
+    domain?: string | null,
+    uid?: string | null,
+    mailbox_count?: number | null,
+    can_move?: boolean | null,
+    already_in_target?: boolean | null,
+    error_category?: string | null,
+    message?: string | null
+  }[] | null,
+  sequencers?: {
+    name?: string | null,
+    platform?: string | null,
+    action?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewRotation
+
+`domains.previewRotation`
+
+Whether a domain can rotate onto a replacement, which mailboxes would move and their new addresses. Nothing changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.previewRotation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain_uid` | `string` | No | UID of the domain whose mailboxes move. Get it from List domains. Send this or `domain`. |
+| `domain` | `string` | No | Name of the domain whose mailboxes move, for example `example-outreach.com`. Send this or `domain_uid`. |
+| `target_domain_uid` | `string` | No | UID of the replacement domain. Send this or `target_domain`. |
+| `target_domain` | `string` | No | Name of the replacement domain. It must be an active domain in the same workspace with no mailboxes. Send this or `target_domain_uid`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | `false` when the check ran. |
+| `message` | `string \| null` | No | Whether the rotation can start now. |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  can_rotate?: boolean | null,
+  domain?: {
+    uid?: string | null,
+    name?: string | null
+  } | null,
+  target_domain?: {
+    uid?: string | null,
+    name?: string | null
+  } | null,
+  provider?: string | null,
+  mailbox_count?: number | null,
+  mailboxes?: {
+    uid?: string | null,
+    from_email?: string | null,
+    to_email?: string | null
+  }[] | null,
+  blockers?: {
+    code?: string | null,
+    domain?: string | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## regenerateNameservers
+
+`domains.regenerateNameservers`
+
+Create new Cloudflare zones and nameservers for domains that need reconfiguring. The registrar then has to be pointed at the new nameservers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.domains.regenerateNameservers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | No | Array of domain UIDs to regenerate nameservers for. Maximum 50 items. Either 'uids' or 'domains' must be provided. |
+| `domains` | `string[]` | No | Array of domain names to regenerate nameservers for. Maximum 50 items. Either 'uids' or 'domains' must be provided. |
+
+Only for domains with status `expired_propagation`, or connected domains whose nameserver status is `moved` or `unknown`. Anything else answers 404.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if an error occurred |
+| `message` | `string \| null` | No | Human-readable response message |
+| `count` | `number \| null` | No | Total number of domains successfully processed |
+| `expired_propagation_count` | `number \| null` | No | Number of domains regenerated due to expired_propagation status |
+| `moved_nameservers_count` | `number \| null` | No | Number of domains regenerated due to moved nameservers (nameserver_match_status='moved') |
+| `result` | `object[] \| null` | No | Array of updated domain objects with new Cloudflare nameservers |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  name?: string | null,
+  uid?: string | null,
+  status?: string | null,
+  nameservers?: (string | null)[] | null,
+  cf_zone_id?: string | null,
+  dns_propagation_status?: string | null,
+  nameservers_propagation_status?: string | null,
+  nameserver_match_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## register
+
+`domains.register`
+
+SPENDS MONEY. Register domains with contact details and configuration, paid from the wallet or a checkout. Never repeat after a timeout without checking domains.list first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.domains.register({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domains` | `object[]` | Yes | List of domains to register |
+| `domain_forwarding_url` | `string` | No | URL for domain forwarding |
+| `dmarc_email` | `string` | No | Email for DMARC policy |
+| `enable_mask_forwarding` | `boolean` | No | Enable masked forwarding. Default false. |
+| `captcha_enabled` | `boolean` | No | Show visitors a captcha before they are redirected to domain_forwarding_url. Requires domain_forwarding_url. Cannot be used together with enable_mask_forwarding. Default false. |
+| `catch_all_email` | `string` | No | Catch-all email address |
+| `use_wallet_balance` | `boolean` | No | Use wallet balance for payment instead of Stripe. Default false. |
+| `contact_details` | `object` | Yes | Contact details for domain registration |
+
+Spends money. Limited by your wallet or checkout. Never repeat after a timeout without checking `domains.list`.
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  name: string,
+  registration_years: number
+}[]
+```
+</Accordion>
+
+<Accordion title="contact_details full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  email: string,
+  phone?: string,
+  organization?: string,
+  address_line1: string,
+  address_line2?: string,
+  city: string,
+  state: string,
+  country: string,
+  postal_code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## remove
+
+`domains.remove`
+
+Remove domains from the workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.domains.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domains` | `string[]` | Yes | Array of domain names to schedule for deletion. Domain names are converted to lowercase internally. |
+| `uids` | `string[]` | No | Array of domain UIDs to schedule for deletion. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if an error occurred |
+| `message` | `string \| null` | No | Response message |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  updated?: {
+    name?: string | null,
+    uid?: string | null,
+    previous_status?: string | null,
+    new_status?: string | null
+  }[] | null,
+  deleted?: {
+    name?: string | null,
+    uid?: string | null,
+    previous_status?: string | null,
+    new_status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCatchAll
+
+`domains.removeCatchAll`
+
+Remove the catch-all address from these domains.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.domains.removeCatchAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | List of domain UIDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## removeDmarc
+
+`domains.removeDmarc`
+
+Reset these domains to the default DMARC record.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.domains.removeDmarc({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | No | Array of domain UIDs to reset to default DMARC (PREFERRED). Either 'uids' or 'domains' must be provided. |
+| `domains` | `string[]` | No | Array of domain names (e.g., ['example.com', 'test.org']). Use 'uids' instead when possible for better performance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `domains` | `object[] \| null` | No | Array of updated domain objects |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  tld?: string | null,
+  status?: string | null,
+  dmarc_email?: string | null,
+  dns_propagation_status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestRenewal
+
+`domains.requestRenewal`
+
+SPENDS MONEY. Renew purchased domains from the wallet, up to 50 at once. If the wallet cannot cover the whole batch, none are queued.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.domains.requestRenewal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domains` | `string[]` | No | Array of domain names to request renewal for. At least one of 'domains' or 'uids' must be provided. Max 50 items. Automatically lowercased. |
+| `uids` | `string[]` | No | Array of domain UIDs to request renewal for. At least one of 'domains' or 'uids' must be provided. Max 50 items. |
+
+Spends money. If the wallet can't cover the whole batch, InboxKit answers 402 and queues none of them. Up to 50 at once.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    domain_name?: string | null,
+    success?: boolean | null,
+    reason?: string | null
+  }[] | null,
+  total_requested?: number | null,
+  total_failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotate
+
+`domains.rotate`
+
+Start moving every mailbox on a domain to a replacement domain in the same workspace. Mailbox addresses change. Run domains.previewRotation first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.domains.rotate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain_uid` | `string` | No | UID of the domain whose mailboxes move. Get it from List domains. Send this or `domain`. |
+| `domain` | `string` | No | Name of the domain whose mailboxes move, for example `example-outreach.com`. Send this or `domain_uid`. |
+| `target_domain_uid` | `string` | No | UID of the replacement domain. Send this or `target_domain`. |
+| `target_domain` | `string` | No | Name of the replacement domain. It must be an active domain in the same workspace with no mailboxes. Send this or `target_domain_uid`. |
+
+Mailbox addresses change. Each mailbox keeps its password, billing and renewal date. Run `domains.previewRotation` first, and follow it with `domains.getRotationStatus`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | `false` when the rotation has started. |
+| `message` | `string \| null` | No | Result of the request. |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  rotation_id?: string | null,
+  status?: string | null,
+  already_started?: boolean | null,
+  domain?: {
+    uid?: string | null,
+    name?: string | null
+  } | null,
+  target_domain?: {
+    uid?: string | null,
+    name?: string | null
+  } | null,
+  mailbox_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`domains.search`
+
+Search for domains to register by keyword or name, with prices and Google or Microsoft availability. Limited to 50 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.domains.search({ page: 1, num: 10, keyword: 'acme', tlds: ['com'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. Default 1. |
+| `num` | `number` | Yes | Number of domains to return |
+| `keyword` | `string` | No | Search keyword (required if domain not provided) |
+| `domain` | `string` | No | Specific domain to search (required if keyword not provided) |
+| `show_unavailable` | `boolean` | No | Include unavailable domains in results. Default false. |
+| `check_banned` | `boolean` | No | Check if domains are banned from registration. Default true. |
+| `check_google_workspace_availability` | `boolean` | No | Check Google Workspace availability. Default true. |
+| `check_ms365_workspace_availability` | `boolean` | No | Check Microsoft 365 availability. Default true. |
+| `registration_years` | `number` | No | Number of years for registration. Default 1. |
+| `tlds` | `string[]` | No | Specific TLDs to search |
+
+Needs at least one of `keyword` or `domain`. InboxKit's docs mark `keyword` and `page` as required, but the API doesn't.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  name?: string | null,
+  price?: number | null,
+  available?: boolean | null,
+  is_premium?: boolean | null,
+  banned?: boolean | null,
+  google_workspace_available?: boolean | null,
+  ms365_workspace_available?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCatchAll
+
+`domains.setCatchAll`
+
+Send mail for unknown addresses on these domains to one email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.domains.setCatchAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | List of domain UIDs |
+| `email` | `string` | Yes | Catch-all email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setDmarc
+
+`domains.setDmarc`
+
+Set a custom DMARC record on these domains.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.domains.setDmarc({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | No | Array of domain UIDs to update (PREFERRED). Either 'uids' or 'domains' must be provided. |
+| `domains` | `string[]` | No | Array of domain names (e.g., ['example.com', 'test.org']). Use 'uids' instead when possible for better performance. |
+| `reportingEmail` | `string` | Yes | Email for aggregate reports (rua) - REQUIRED. This is where DMARC aggregate reports will be sent. |
+| `policy` | `none \| quarantine \| reject` | No | DMARC policy - REQUIRED. Specifies how to handle emails that fail DMARC checks. Defaults to 'reject'. |
+| `email` | `string` | No | Alternative field for reportingEmail. If both provided, reportingEmail takes precedence. |
+| `subdomainPolicy` | `none \| quarantine \| reject` | No | DMARC subdomain policy (optional). If not provided, subdomains inherit the main policy. |
+| `percentage` | `number` | No | Percentage of messages to apply DMARC policy to (optional, 0-100). Useful for gradual rollout. |
+| `forensicEmail` | `string` | No | Email for forensic/failure reports (ruf) (optional). Receives detailed reports of individual message failures. |
+| `reportingInterval` | `number` | No | Reporting interval in seconds (optional). How often aggregate reports are sent (default: 604800 = 7 days). |
+| `forensicOptions` | `string` | No | Forensic reporting options (fo tag) (optional). 0=default, 1=any failure, d=DKIM failure, s=SPF failure |
+| `spfAlignment` | `r \| s` | No | SPF alignment mode (optional). 'r'=relaxed (subdomains allowed), 's'=strict (exact match required). |
+| `dkimAlignment` | `r \| s` | No | DKIM alignment mode (optional). 'r'=relaxed (subdomains allowed), 's'=strict (exact match required). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `domains` | `object[] \| null` | No | Array of updated domain objects |
+| `dmarcConfig` | `object \| null` | No | Applied DMARC configuration |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  tld?: string | null,
+  status?: string | null,
+  dmarc_email?: string | null,
+  dns_propagation_status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dmarcConfig full type">
+
+```text
+{
+  policy?: string | null,
+  subdomainPolicy?: string | null,
+  percentage?: number | null,
+  reportingEmail?: string | null,
+  forensicEmail?: string | null,
+  reportingInterval?: number | null,
+  spfAlignment?: string | null,
+  dkimAlignment?: string | null,
+  forensicOptions?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setForwarding
+
+`domains.setForwarding`
+
+Set or remove the website URL domains redirect to. An empty forwarding_url removes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.domains.setForwarding({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | List of domain UIDs |
+| `forwarding_url` | `string` | No | Target URL for forwarding. Use empty string "" to remove existing forwarding. Removing forwarding also turns the captcha off. |
+| `captcha_enabled` | `boolean` | No | Set to true to show visitors a captcha before they are redirected to forwarding_url, or false to remove it. Leave it out to keep each domain's current setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  uid?: string | null,
+  captcha_enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContacts
+
+`domains.updateContacts`
+
+Update the WHOIS contact details of a domain registered through InboxKit, for all four contact roles.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.domains.updateContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Unique identifier of the domain to update. The domain must be active, registered through InboxKit and belong to the workspace in X-Workspace-Id. |
+| `contact_details` | `object` | Yes | The contact details to apply. They are used for all four contact roles on the domain: registrant, administrative, technical and billing. An `email` field is not accepted — see the endpoint description. |
+
+<AccordionGroup>
+<Accordion title="contact_details full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  phone: string,
+  organization?: string,
+  address_line1: string,
+  address_line2?: string,
+  city: string,
+  state: string,
+  country: string,
+  postal_code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Always false on success. |
+| `message` | `string \| null` | No | Human-readable outcome, suitable for showing to an end user. Reflects whether the change was applied, was already in place, or is awaiting approval. |
+| `data` | `object \| null` | No | Outcome of the change. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePrivacy
+
+`domains.updatePrivacy`
+
+Turn WHOIS privacy on or off for a domain registered through InboxKit.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.domains.updatePrivacy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Unique identifier of the domain to update. The domain must be active, registered through InboxKit and belong to the workspace in X-Workspace-Id. |
+| `enable` | `boolean` | Yes | true to turn privacy protection on, false to turn it off. |
+| `reason` | `string` | No | Optional note stored alongside the change in the domain's change history. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Always false on success. |
+| `message` | `string \| null` | No | Human-readable outcome, suitable for showing to an end user. |
+| `data` | `object \| null` | No | Outcome of the change. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: string | null,
+  whois_privacy?: boolean | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

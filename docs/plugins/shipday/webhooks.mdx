@@ -1,0 +1,384 @@
+---
+title: "Shipday webhooks"
+sidebarTitle: "Webhooks"
+description: "Shipday incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Shipday plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/shipday/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `carriers`
+  - `locationUpdated` (`carriers.locationUpdated`)
+- `orders`
+  - `statusUpdated` (`orders.statusUpdated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Carriers
+
+### Location Updated
+
+`carriers.locationUpdated`
+
+Shipday real-time driver location update webhook (Beta) carrying latitude and longitude coordinates
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `LOCATION_UPDATE` | Yes | — |
+| `orderId` | `number` | Yes | — |
+| `companyId` | `number` | Yes | — |
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `currentTimeStamp` | `number` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: LOCATION_UPDATE,
+  orderId: number,
+  companyId: number,
+  latitude: number,
+  longitude: number,
+  currentTimeStamp: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+shipday({
+    webhookHooks: {
+        carriers: {
+            locationUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Orders
+
+### Status Updated
+
+`orders.statusUpdated`
+
+Shipday order lifecycle status update webhook (assigned, started, picked up, delivered, failed, POD upload)
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `number` | Yes | — |
+| `event` | `ORDER_ASSIGNED \| ORDER_ACCEPTED_AND_STARTED \| ORDER_ONTHEWAY \| ORDER_COMPLETED \| ORDER_FAILED \| ORDER_INCOMPLETE \| ORDER_DELETE \| ORDER_INSERTED \| ORDER_PIKEDUP \| ORDER_UNASSIGNED \| ORDER_PIKEDUP_REMOVED \| ORDER_ONTHEWAY_REMOVED \| ORDER_POD_UPLOAD` | Yes | — |
+| `order_status` | `NOT_ASSIGNED \| NOT_ACCEPTED \| NOT_STARTED_YET \| STARTED \| PICKED_UP \| READY_TO_DELIVER \| ALREADY_DELIVERED \| INCOMPLETE \| FAILED_DELIVERY` | Yes | — |
+| `order` | `object` | Yes | — |
+| `company` | `object` | No | — |
+| `delivery_details` | `object` | No | — |
+| `pickup_details` | `object` | No | — |
+| `carrier` | `object \| null` | No | — |
+| `thirdPartyDeliveryOrder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: number,
+  order_number: string,
+  provider?: string | null,
+  order_item?: string | any[],
+  delivery_note?: string | null,
+  order_source?: string | null,
+  auto_assignment_status?: NOT_ASSIGNED | ASSIGNED | NO_AVAILABLE_CARRIER | NO_VALID_CARRIER | null,
+  parent_id?: number | null,
+  order_sequence_number?: number | null,
+  payment_method?: CASH | CARD | ONLINE | CREDIT_CARD | CARD_PHONE | null,
+  total_cost?: number | null,
+  delivery_fee?: number | null,
+  predefined_tip?: number | null,
+  cash_tip?: number | null,
+  discount_amount?: number | null,
+  tax?: number | null,
+  driving_duration?: number | null,
+  eta?: string | number | null,
+  driving_distance?: number | null,
+  placement_time?: number | null,
+  expected_pickup_time?: number | null,
+  expected_delivery_time?: number | null,
+  assigned_time?: number | null,
+  start_time?: number | null,
+  pickedup_time?: number | null,
+  arrived_time?: number | null,
+  delivery_time?: number | null,
+  podUrls?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id: number,
+  name: string,
+  description?: string | null,
+  address?: string | null,
+  principal_area_id?: number | null,
+  order_acceptance_timeout?: number | null,
+  average_speed_mps?: number | null,
+  fixed_driver_fee?: number | null,
+  order_activation_time_mins?: number | null,
+  currency_code?: number | null,
+  schedule_order_lead_time_sec?: number | null,
+  max_assigned_order?: number | null,
+  routing?: number | null,
+  country?: number | null,
+  admin_area?: string | null,
+  routing_cost?: TRAVEL_TIME | DISTANCE | null
+}
+```
+</Accordion>
+
+<Accordion title="delivery_details full type">
+
+```text
+{
+  id?: number,
+  name: string,
+  phone?: string | null,
+  email?: string | null,
+  address: string,
+  formatted_address?: string | null,
+  location?: {
+    lat: number,
+    lng: number
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="pickup_details full type">
+
+```text
+{
+  id?: number,
+  name: string,
+  phone?: string | null,
+  email?: string | null,
+  address: string,
+  formatted_address?: string | null,
+  location?: {
+    lat: number,
+    lng: number
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="carrier full type">
+
+```text
+{
+  id: number,
+  name: string,
+  phone?: string | null,
+  email?: string | null,
+  status?: ONLINE | OFFLINE | null,
+  current_order?: number | null,
+  plate_number?: string | null,
+  vehicle_description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thirdPartyDeliveryOrder full type">
+
+```text
+{
+  orderId: number,
+  thirdPartyName?: string | null,
+  referenceId?: string | null,
+  status?: REQUESTED | STARTED | PICKEDUP | DELIVERED | CANCELLED | FAILED | null,
+  insertedAt?: number | null,
+  thirdPartyFee?: number | null,
+  driverName?: string | null,
+  driverPhone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  timestamp: number,
+  event: ORDER_ASSIGNED | ORDER_ACCEPTED_AND_STARTED | ORDER_ONTHEWAY | ORDER_COMPLETED | ORDER_FAILED | ORDER_INCOMPLETE | ORDER_DELETE | ORDER_INSERTED | ORDER_PIKEDUP | ORDER_UNASSIGNED | ORDER_PIKEDUP_REMOVED | ORDER_ONTHEWAY_REMOVED | ORDER_POD_UPLOAD,
+  order_status: NOT_ASSIGNED | NOT_ACCEPTED | NOT_STARTED_YET | STARTED | PICKED_UP | READY_TO_DELIVER | ALREADY_DELIVERED | INCOMPLETE | FAILED_DELIVERY,
+  order: {
+    id: number,
+    order_number: string,
+    provider?: string | null,
+    order_item?: string | any[],
+    delivery_note?: string | null,
+    order_source?: string | null,
+    auto_assignment_status?: NOT_ASSIGNED | ASSIGNED | NO_AVAILABLE_CARRIER | NO_VALID_CARRIER | null,
+    parent_id?: number | null,
+    order_sequence_number?: number | null,
+    payment_method?: CASH | CARD | ONLINE | CREDIT_CARD | CARD_PHONE | null,
+    total_cost?: number | null,
+    delivery_fee?: number | null,
+    predefined_tip?: number | null,
+    cash_tip?: number | null,
+    discount_amount?: number | null,
+    tax?: number | null,
+    driving_duration?: number | null,
+    eta?: string | number | null,
+    driving_distance?: number | null,
+    placement_time?: number | null,
+    expected_pickup_time?: number | null,
+    expected_delivery_time?: number | null,
+    assigned_time?: number | null,
+    start_time?: number | null,
+    pickedup_time?: number | null,
+    arrived_time?: number | null,
+    delivery_time?: number | null,
+    podUrls?: string[] | null
+  },
+  company?: {
+    id: number,
+    name: string,
+    description?: string | null,
+    address?: string | null,
+    principal_area_id?: number | null,
+    order_acceptance_timeout?: number | null,
+    average_speed_mps?: number | null,
+    fixed_driver_fee?: number | null,
+    order_activation_time_mins?: number | null,
+    currency_code?: number | null,
+    schedule_order_lead_time_sec?: number | null,
+    max_assigned_order?: number | null,
+    routing?: number | null,
+    country?: number | null,
+    admin_area?: string | null,
+    routing_cost?: TRAVEL_TIME | DISTANCE | null
+  },
+  delivery_details?: {
+    id?: number,
+    name: string,
+    phone?: string | null,
+    email?: string | null,
+    address: string,
+    formatted_address?: string | null,
+    location?: {
+      lat: number,
+      lng: number
+    } | null
+  },
+  pickup_details?: {
+    id?: number,
+    name: string,
+    phone?: string | null,
+    email?: string | null,
+    address: string,
+    formatted_address?: string | null,
+    location?: {
+      lat: number,
+      lng: number
+    } | null
+  },
+  carrier?: {
+    id: number,
+    name: string,
+    phone?: string | null,
+    email?: string | null,
+    status?: ONLINE | OFFLINE | null,
+    current_order?: number | null,
+    plate_number?: string | null,
+    vehicle_description?: string | null
+  } | null,
+  thirdPartyDeliveryOrder?: {
+    orderId: number,
+    thirdPartyName?: string | null,
+    referenceId?: string | null,
+    status?: REQUESTED | STARTED | PICKEDUP | DELIVERED | CANCELLED | FAILED | null,
+    insertedAt?: number | null,
+    thirdPartyFee?: number | null,
+    driverName?: string | null,
+    driverPhone?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+shipday({
+    webhookHooks: {
+        orders: {
+            statusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

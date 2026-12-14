@@ -1,0 +1,371 @@
+---
+title: "HitPay API: Invoices"
+sidebarTitle: "Invoices"
+description: "HitPay API reference for Invoices: 4 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoices.create`
+
+Create the invoice. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.invoices.create({
+	invoice_date: 'example',
+	currency: 'SGD',
+	amount: 10,
+	payment_by: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object` | No | — |
+| `customer_id` | `string` | No | Customer id and it's required field if the customer's email and name are not present/ |
+| `invoice_date` | `string` | Yes | The format(Y-m-d) is 2024-12-21 |
+| `due_date` | `string` | No | Invoice Due Date, format Y-m-d. Example: 2024-12-21 |
+| `auto_invoice_number` | `string` | No | auto_invoice_number |
+| `invoice_number` | `string` | No | Invoice Number, required if auto_invoice_number set 0 |
+| `currency` | `string` | Yes | Invoice currency |
+| `payment_methods` | `string[]` | No | The available payment methods support on your account and currency. |
+| `amount` | `number` | Yes | Invoice amount, only required for payment by amount |
+| `subtotal` | `number` | No | The subtotal field is required when payment by is amount. |
+| `payment_by` | `string` | Yes | Payment is by product or amount |
+| `tax_setting` | `string` | No | Tax id |
+| `send_email` | `number` | No | HitPay to send email receipts to the customer. Default value is 0 |
+| `webhook` | `string` | No | Optional URL value to which HitPay will send a POST request when there is a new charge or if there is an error charging the card |
+| `reference` | `string` | No | Invoice Description |
+| `footer` | `string` | No | Invoice Footer |
+| `allow_partial_payments` | `string` | No | allow partial payment of invoice (0 or 1) |
+| `partial_payments` | `object[]` | No | — |
+| `products` | `object[]` | No | — |
+| `stackable_discounts` | `object[]` | No | — |
+| `recipients` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  name?: string,
+  email?: string,
+  address?: {
+    name?: any,
+    city?: any,
+    state?: any,
+    postal_code?: any,
+    country?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="partial_payments full type">
+
+```text
+{
+  amount?: number,
+  due_date?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  product_id: string,
+  quantity?: string,
+  variation_id?: string,
+  discount?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="stackable_discounts full type">
+
+```text
+{
+  name: string,
+  discount: string,
+  percentage_discount: string,
+  order: string
+}[]
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  email?: string,
+  customer_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Delete Invoice. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.invoices.delete({ invoice_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The invoice id belongs to business. |
+
+
+
+**Output:** `number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`invoices.list`
+
+Get the invoice and filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_email` | `string` | No | — |
+| `status` | `string` | No | Invoice status, options [draft, sent, pending, overdue, paid] |
+| `reference` | `string` | No | — |
+| `per_page` | `5 \| 10 \| 20 \| 25 \| 50 \| 100 \| 1000` | No | Number of invoices per page. Must be one of 5, 10, 20, 25, 50, 100 or 1000. |
+| `cursor` | `string` | No | This endpoint uses cursor pagination, not page numbers (a `page` parameter is ignored). Leave `cursor` empty for the first page. For the next page, pass the `meta.next_cursor` value from the previous response (or follow `links.next`). Keep the same `per_page` and filters, and stop when `meta.next_cursor` is `null`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    invoice_number?: string | null,
+    reference?: string | null,
+    email?: string | null,
+    currency?: string | null,
+    amount?: number | null,
+    invoice_date?: string | null,
+    due_date?: string | null,
+    invoice_link?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  links?: {
+    first?: any | null,
+    last?: any | null,
+    prev?: string | null | null,
+    next?: string | null | null
+  } | null,
+  meta?: {
+    path?: string | null,
+    per_page?: number | null,
+    next_cursor?: string | null | null,
+    prev_cursor?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`invoices.update`
+
+Update the invoice. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.invoices.update({
+	invoice_id: '9a12fab4-d112-48af-9d6b-050d650b0a25',
+	invoice_date: 'example',
+	currency: 'SGD',
+	amount: 10,
+	payment_by: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The invoice id belongs to the business. |
+| `customer` | `object` | No | — |
+| `customer_id` | `string` | No | Customer id and it's required field if the customer's email and name are not present/ |
+| `invoice_date` | `string` | Yes | The format(Y-m-d) is 2024-12-21 |
+| `due_date` | `string` | No | Invoice Due Date, format Y-m-d. Example: 2024-12-21 |
+| `auto_invoice_number` | `string` | No | auto_invoice_number |
+| `invoice_number` | `string` | No | Invoice Number, required if auto_invoice_number set 0 |
+| `currency` | `string` | Yes | Invoice currency |
+| `payment_methods` | `string[]` | No | The available payment methods support on your account and currency. |
+| `amount` | `number` | Yes | Invoice amount, only required for payment by amount |
+| `subtotal` | `number` | No | The subtotal field is required when payment by is amount. |
+| `payment_by` | `string` | Yes | Payment is by product or amount |
+| `tax_setting` | `string` | No | Tax id |
+| `send_email` | `number` | No | HitPay to send email receipts to the customer. Default value is 0 |
+| `webhook` | `string` | No | Optional URL value to which HitPay will send a POST request when there is a new charge or if there is an error charging the card |
+| `reference` | `string` | No | Invoice Description |
+| `footer` | `string` | No | Invoice Footer |
+| `allow_partial_payments` | `string` | No | allow partial payment of invoice (0 or 1) |
+| `partial_payments` | `object[]` | No | — |
+| `products` | `object[]` | No | — |
+| `stackable_discounts` | `object[]` | No | — |
+| `recipients` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  name?: string,
+  email?: string,
+  address?: {
+    name?: any,
+    city?: any,
+    state?: any,
+    postal_code?: any,
+    country?: any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="partial_payments full type">
+
+```text
+{
+  amount?: number,
+  due_date?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  product_id: string,
+  quantity?: string,
+  variation_id?: string,
+  discount?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="stackable_discounts full type">
+
+```text
+{
+  name: string,
+  discount: string,
+  percentage_discount: string,
+  order: string
+}[]
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  email?: string,
+  customer_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

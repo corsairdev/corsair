@@ -1,0 +1,144 @@
+---
+title: "Leapsome API: Recruiting Jobs"
+sidebarTitle: "Recruiting Jobs"
+description: "Leapsome API reference for Recruiting Jobs: 2 `leapsome.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`recruitingJobs.get`
+
+Get a recruiting job from the connected Leapsome workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.recruitingJobs.get({ jobId: '5e3aa7a21b70585ef48d01c9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  canReceiveApplications?: boolean | null,
+  employmentType?: string | null | null,
+  department?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  location?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  publishedAt?: string | null | null,
+  closedAt?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  description?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recruitingJobs.list`
+
+List recruiting jobs, newest first. Archived jobs are left out unless `status=archived`, or unless `updatedAfter` is sent without a status, so a sync also learns that a job was archived. Confidential jobs are never listed. A key without view all jobs sees only published jobs, as the app's job picker for adding candidates shows. Requires one of these rights on the API key's access roles: view all jobs, view all candidates or manage all candidates. Rights for assigned jobs only do not apply to API keys, because a key is not on any hiring team.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.recruitingJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `draft \| published \| closed \| archived` | No | — |
+| `updatedAfter` | `string` | No | Only records changed at or after this time. ISO 8601 date-time with `Z` or an offset, for example `2026-11-30T09:00:00Z`. To sync, send the time your previous sync started, minus a few minutes: a write that was still saving while the previous sync read can carry an earlier time. Records changed in the overlap are returned again, and repeats are harmless. A candidate counts as changed when its own fields change; a new or moved application changes only the application. Deleted records are not reported. |
+| `page` | `number` | No | Page number, starting at 1, at most 1000. With the default page size of 100, a list reaches up to 100,000 records; use a larger pageSize or narrower filters beyond that. |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__v2` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  canReceiveApplications?: boolean | null,
+  employmentType?: string | null | null,
+  department?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  location?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  publishedAt?: string | null | null,
+  closedAt?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalCount?: number | null,
+  offset?: number | null,
+  limit?: number | null,
+  page?: number | null,
+  pageSize?: number | null,
+  hasMoreResults?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

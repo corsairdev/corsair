@@ -1,0 +1,380 @@
+---
+title: "Google Chat API: Members"
+sidebarTitle: "Members"
+description: "Google Chat API reference for Members: 5 `googlechat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Chat API reference](/plugins/googlechat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`members.create`
+
+Adds a person, Google group or Chat app to a space, giving them its messages. Creates a membership for the calling Chat app, a user, or a Google Group. Creating memberships for other Chat apps isn't supported. When creating a membership, if the specified member has their auto-accept policy turned off, then they're invited, and must accept the space invitation before joining. Otherwise, creating a membership adds the member directly to the specified space. Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with [administrator approval](https://support.google.com/a?p=chat-app-auth) and the authorization scope: - `https://www.googleapis.com/auth/chat.app.memberships` - [User authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user) with one of the following authorization scopes: - `https://www.googleapis.com/auth/chat.memberships` - `https://www.googleapis.com/auth/chat.memberships.app` (to add the calling app to the space) - `https://www.googleapis.com/auth/chat.import` (import mode spaces only) - User authentication grants administrator privileges when an administrator account authenticates, `use_admin_access` is `true`, and the following authorization scope is used: - `https://www.googleapis.com/auth/chat.admin.memberships` App authentication is not supported for the following use cases: - Inviting users external to the Workspace organization that owns the space. - Adding a Google Group to a space. - Adding a Chat app to a space. For example usage, see: - [Invite or add a user to a space](https://developers.google.com/workspace/chat/create-members#create-user-membership). - [Invite or add a Google Group to a space](https://developers.google.com/workspace/chat/create-members#create-group-membership). - [Add the Chat app to a space](https://developers.google.com/workspace/chat/create-members#create-membership-calling-api).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlechat.api.members.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `useAdminAccess` | `boolean` | No | — |
+| `parent` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  createTime?: string,
+  deleteTime?: string,
+  role?: MEMBERSHIP_ROLE_UNSPECIFIED | ROLE_MEMBER | ROLE_MANAGER | ROLE_ASSISTANT_MANAGER,
+  member?: {
+    domainId?: string,
+    name?: string,
+    type?: TYPE_UNSPECIFIED | HUMAN | BOT
+  },
+  groupMember?: {
+    name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `deleteTime` | `string \| null` | No | — |
+| `affiliation` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `member` | `object \| null` | No | — |
+| `groupMember` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  avatarUrl?: string | null,
+  domainId?: string | null,
+  email?: string | null,
+  displayName?: string | null,
+  isAnonymous?: boolean | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groupMember full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`members.delete`
+
+Deletes a membership. For an example, see [Remove a user or a Google Chat app from a space](https://developers.google.com/workspace/chat/delete-members). Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with [administrator approval](https://support.google.com/a?p=chat-app-auth) and the authorization scope: - `https://www.googleapis.com/auth/chat.app.memberships` - [User authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user) with one of the following authorization scopes: - `https://www.googleapis.com/auth/chat.memberships` - `https://www.googleapis.com/auth/chat.memberships.app` (to remove the calling app from the space) - `https://www.googleapis.com/auth/chat.import` (import mode spaces only) - User authentication grants administrator privileges when an administrator account authenticates, `use_admin_access` is `true`, and the following authorization scope is used: - `https://www.googleapis.com/auth/chat.admin.memberships` App authentication is not supported for the following use cases: - Removing a Google Group from a space. - Removing a Chat app from a space. To delete memberships for space managers, the requester must be a space manager. If you're using [app authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) the Chat app must be the space creator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlechat.api.members.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `useAdminAccess` | `boolean` | No | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `deleteTime` | `string \| null` | No | — |
+| `affiliation` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `member` | `object \| null` | No | — |
+| `groupMember` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  avatarUrl?: string | null,
+  domainId?: string | null,
+  email?: string | null,
+  displayName?: string | null,
+  isAnonymous?: boolean | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groupMember full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`members.get`
+
+Returns details about a membership. For an example, see [Get details about a user's or Google Chat app's membership](https://developers.google.com/workspace/chat/get-members). Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with one of the following authorization scopes: - `https://www.googleapis.com/auth/chat.bot` - `https://www.googleapis.com/auth/chat.app.memberships` (requires [administrator approval](https://support.google.com/a?p=chat-app-auth)) - [User authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user) with one of the following authorization scopes: - `https://www.googleapis.com/auth/chat.memberships.readonly` - `https://www.googleapis.com/auth/chat.memberships` - User authentication grants administrator privileges when an administrator account authenticates, `use_admin_access` is `true`, and one of the following authorization scopes is used: - `https://www.googleapis.com/auth/chat.admin.memberships.readonly` - `https://www.googleapis.com/auth/chat.admin.memberships`
+
+**Risk:** `read`
+
+```ts
+await corsair.googlechat.api.members.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `useAdminAccess` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `deleteTime` | `string \| null` | No | — |
+| `affiliation` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `member` | `object \| null` | No | — |
+| `groupMember` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  avatarUrl?: string | null,
+  domainId?: string | null,
+  email?: string | null,
+  displayName?: string | null,
+  isAnonymous?: boolean | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groupMember full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+Lists memberships in a space. For an example, see [List users and Google Chat apps in a space](https://developers.google.com/workspace/chat/list-members). Listing memberships with [app authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) lists memberships in spaces that the Chat app has access to, but excludes Chat app memberships, including its own. Listing memberships with [User authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user) lists memberships in spaces that the authenticated user has access to. Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with one of the following authorization scopes: - `https://www.googleapis.com/auth/chat.bot` - `https://www.googleapis.com/auth/chat.app.memberships` (requires [administrator approval](https://support.google.com/a?p=chat-app-auth)) - [User authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user) with one of the following authorization scopes: - `https://www.googleapis.com/auth/chat.memberships.readonly` - `https://www.googleapis.com/auth/chat.memberships` - `https://www.googleapis.com/auth/chat.import` (import mode spaces only) - User authentication grants administrator privileges when an administrator account authenticates, `use_admin_access` is `true`, and one of the following authorization scopes is used: - `https://www.googleapis.com/auth/chat.admin.memberships.readonly` - `https://www.googleapis.com/auth/chat.admin.memberships`
+
+**Risk:** `read`
+
+```ts
+await corsair.googlechat.api.members.list({ parent: 'spaces/AAAAzmzk7XU', pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `showInvited` | `boolean` | No | — |
+| `showGroups` | `boolean` | No | — |
+| `parent` | `string` | Yes | — |
+| `filter` | `string` | No | — |
+| `pageToken` | `string` | No | — |
+| `useAdminAccess` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberships` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+(
+  {
+    name?: string | null,
+    state?: string | null,
+    createTime?: string | null,
+    deleteTime?: string | null,
+    affiliation?: string | null,
+    role?: string | null,
+    member?: {
+      avatarUrl?: string | null,
+      domainId?: string | null,
+      email?: string | null,
+      displayName?: string | null,
+      isAnonymous?: boolean | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    groupMember?: {
+      name?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Changes a member's role, for example making them a space manager. Updates a membership. For an example, see [Update a user's membership in a space](https://developers.google.com/workspace/chat/update-members). Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with [administrator approval](https://support.google.com/a?p=chat-app-auth) and the authorization scope: - `https://www.googleapis.com/auth/chat.app.memberships` (only in spaces the app created) - [User authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user) with one of the following authorization scopes: - `https://www.googleapis.com/auth/chat.memberships` - `https://www.googleapis.com/auth/chat.import` (import mode spaces only) - User authentication grants administrator privileges when an administrator account authenticates, `use_admin_access` is `true`, and the following authorization scope is used: - `https://www.googleapis.com/auth/chat.admin.memberships`
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlechat.api.members.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `useAdminAccess` | `boolean` | No | — |
+| `updateMask` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  createTime?: string,
+  deleteTime?: string,
+  role?: MEMBERSHIP_ROLE_UNSPECIFIED | ROLE_MEMBER | ROLE_MANAGER | ROLE_ASSISTANT_MANAGER,
+  member?: {
+    domainId?: string,
+    name?: string,
+    type?: TYPE_UNSPECIFIED | HUMAN | BOT
+  },
+  groupMember?: {
+    name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `deleteTime` | `string \| null` | No | — |
+| `affiliation` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `member` | `object \| null` | No | — |
+| `groupMember` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  avatarUrl?: string | null,
+  domainId?: string | null,
+  email?: string | null,
+  displayName?: string | null,
+  isAnonymous?: boolean | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groupMember full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

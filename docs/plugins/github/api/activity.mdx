@@ -1,0 +1,1966 @@
+---
+title: "GitHub API: Activity"
+sidebarTitle: "Activity"
+description: "GitHub API reference for Activity: 20 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteRepoSubscription
+
+`activity.deleteRepoSubscription`
+
+Delete a repository subscription. This endpoint should only be used to stop watching a repository. To control whether or not you wish to receive notifications from a repository, [set the repository's subscription manually](https://docs.github.com/rest/activity/watching#set-a-repository-subscription). Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.activity.deleteRepoSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteThreadSubscription
+
+`activity.deleteThreadSubscription`
+
+Delete a thread subscription. Mutes all future notifications for a conversation until you comment on the thread or get an **@mention**. If you are watching the repository of the thread, you will still receive notifications. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.activity.deleteThreadSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `number \| string` | Yes | The unique identifier of the notification thread. This corresponds to the value returned in the `id` field when you retrieve notifications (for example with the [`GET /notifications` operation](https://docs.github.com/rest/activity/notifications#list-notifications-for-the-authenticated-user)). |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getFeeds
+
+`activity.getFeeds`
+
+Get feeds. Lists the feeds available to the authenticated user. The response provides a URL for each feed. You can then get a specific feed by sending a request to one of the feed URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.getFeeds({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeline_url` | `string \| null` | No | — |
+| `user_url` | `string \| null` | No | — |
+| `current_user_public_url` | `string \| null` | No | — |
+| `current_user_url` | `string \| null` | No | — |
+| `current_user_actor_url` | `string \| null` | No | — |
+| `current_user_organization_url` | `string \| null` | No | — |
+| `current_user_organization_urls` | `(string \| null)[] \| null` | No | — |
+| `security_advisories_url` | `string \| null` | No | — |
+| `repository_discussions_url` | `string \| null` | No | A feed of discussions for a given repository. |
+| `repository_discussions_category_url` | `string \| null` | No | A feed of discussions for a given repository and category. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  timeline?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  user?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  security_advisories?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  current_user?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  current_user_public?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  current_user_actor?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  current_user_organization?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  current_user_organizations?: (
+    {
+      href?: string | null,
+      type?: string | null
+    } | null
+  )[] | null,
+  repository_discussions?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  repository_discussions_category?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRepoSubscription
+
+`activity.getRepoSubscription`
+
+Get a repository subscription. Gets information about whether the authenticated user is subscribed to the repository. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.getRepoSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribed` | `boolean \| null` | No | Determines if notifications should be received from this repository. |
+| `ignored` | `boolean \| null` | No | Determines if all notifications should be blocked from this repository. |
+| `reason` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+
+
+
+---
+
+## getStargazerCountForRepo
+
+`activity.getStargazerCountForRepo`
+
+Get stargazer count. Gets the current number of users who have starred the repository. Users who previously starred the repository but later removed their star are not included. GitHub App permission: metadata (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.getStargazerCountForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## getStargazerHistoryForRepo
+
+`activity.getStargazerHistoryForRepo`
+
+Get repository star history. Returns repository stars grouped by calendar weeks, most recent first. Pages move backward toward the repository's creation week, and weeks within a page are ordered newest to oldest, so concatenating pages produces one continuous series. Weeks without stars contain zero counts. Week and day boundaries are not guaranteed to align with UTC. GitHub App permission: metadata (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.getStargazerHistoryForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 30). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    days?: (number | null)[] | null,
+    total?: number | null,
+    week?: number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getThread
+
+`activity.getThread`
+
+Get a thread. Gets information about a notification thread. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.getThread({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `number \| string` | Yes | The unique identifier of the notification thread. This corresponds to the value returned in the `id` field when you retrieve notifications (for example with the [`GET /notifications` operation](https://docs.github.com/rest/activity/notifications#list-notifications-for-the-authenticated-user)). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `repository` | `object \| null` | No | Minimal Repository |
+| `subject` | `object \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `unread` | `boolean \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `last_read_at` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `subscription_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repository full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  owner?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  private?: boolean | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  fork?: boolean | null,
+  url?: string | null,
+  archive_url?: string | null,
+  assignees_url?: string | null,
+  blobs_url?: string | null,
+  branches_url?: string | null,
+  collaborators_url?: string | null,
+  comments_url?: string | null,
+  commits_url?: string | null,
+  compare_url?: string | null,
+  contents_url?: string | null,
+  contributors_url?: string | null,
+  deployments_url?: string | null,
+  downloads_url?: string | null,
+  events_url?: string | null,
+  forks_url?: string | null,
+  git_commits_url?: string | null,
+  git_refs_url?: string | null,
+  git_tags_url?: string | null,
+  git_url?: string | null,
+  issue_comment_url?: string | null,
+  issue_events_url?: string | null,
+  issues_url?: string | null,
+  keys_url?: string | null,
+  labels_url?: string | null,
+  languages_url?: string | null,
+  merges_url?: string | null,
+  milestones_url?: string | null,
+  notifications_url?: string | null,
+  pulls_url?: string | null,
+  releases_url?: string | null,
+  ssh_url?: string | null,
+  stargazers_url?: string | null,
+  statuses_url?: string | null,
+  subscribers_url?: string | null,
+  subscription_url?: string | null,
+  tags_url?: string | null,
+  teams_url?: string | null,
+  trees_url?: string | null,
+  clone_url?: string | null,
+  mirror_url?: string | null | null,
+  hooks_url?: string | null,
+  svn_url?: string | null,
+  homepage?: string | null | null,
+  language?: string | null | null,
+  forks_count?: number | null,
+  stargazers_count?: number | null,
+  watchers_count?: number | null,
+  size?: number | null,
+  default_branch?: string | null,
+  open_issues_count?: number | null,
+  is_template?: boolean | null,
+  topics?: (string | null)[] | null,
+  has_issues?: boolean | null,
+  has_projects?: boolean | null,
+  has_wiki?: boolean | null,
+  has_pages?: boolean | null,
+  has_downloads?: boolean | null,
+  has_discussions?: boolean | null,
+  has_pull_requests?: boolean | null,
+  pull_request_creation_policy?: all | collaborators_only | string | null,
+  archived?: boolean | null,
+  disabled?: boolean | null,
+  visibility?: string | null,
+  pushed_at?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  permissions?: {
+    admin?: boolean | null,
+    maintain?: boolean | null,
+    push?: boolean | null,
+    triage?: boolean | null,
+    pull?: boolean | null
+  } | null,
+  role_name?: string | null,
+  temp_clone_token?: string | null,
+  delete_branch_on_merge?: boolean | null,
+  subscribers_count?: number | null,
+  network_count?: number | null,
+  code_of_conduct?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null,
+    body?: string | null,
+    html_url?: string | null | null
+  } | null,
+  license?: {
+    key?: string | null,
+    name?: string | null,
+    spdx_id?: string | null,
+    url?: string | null | null,
+    node_id?: string | null
+  } | null | null,
+  forks?: number | null,
+  open_issues?: number | null,
+  watchers?: number | null,
+  allow_forking?: boolean | null,
+  web_commit_signoff_required?: boolean | null,
+  security_and_analysis?: {
+    advanced_security?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    code_security?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    dependabot_security_updates?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_push_protection?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_non_provider_patterns?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_ai_detection?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_alert_dismissal?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_bypass?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_bypass_options?: {
+      reviewers?: (
+        {
+          reviewer_id?: number | null,
+          reviewer_type?: TEAM | ROLE | string | null,
+          mode?: ALWAYS | EXEMPT | string | null
+        } | null
+      )[] | null
+    } | null
+  } | null | null,
+  custom_properties?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subject full type">
+
+```text
+{
+  title?: string | null,
+  url?: string | null,
+  latest_comment_url?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getThreadSubscriptionForAuthenticatedUser
+
+`activity.getThreadSubscriptionForAuthenticatedUser`
+
+Get a thread subscription for the authenticated user. This checks to see if the current user is subscribed to a thread. You can also [get a repository subscription](https://docs.github.com/rest/activity/watching#get-a-repository-subscription). Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.getThreadSubscriptionForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `number \| string` | Yes | The unique identifier of the notification thread. This corresponds to the value returned in the `id` field when you retrieve notifications (for example with the [`GET /notifications` operation](https://docs.github.com/rest/activity/notifications#list-notifications-for-the-authenticated-user)). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribed` | `boolean \| null` | No | — |
+| `ignored` | `boolean \| null` | No | — |
+| `reason` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `thread_url` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+
+
+
+---
+
+## listNotificationsForAuthenticatedUser
+
+`activity.listNotificationsForAuthenticatedUser`
+
+List notifications for the authenticated user. List all notifications for the current user, sorted by most recently updated. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.listNotificationsForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `all` | `boolean` | No | If `true`, show notifications marked as read. |
+| `is_done` | `boolean` | No | Whether to return only done notifications (`true`) or exclude them (`false`). When omitted, notifications are not filtered by done status. Use `all=true&is_done=true` for done notifications or `all=true&is_done=false` for both read and unread inbox notifications. If `all` is omitted or `false`, `is_done=true` returns no notifications. |
+| `participating` | `boolean` | No | If `true`, only shows notifications in which the user is directly participating or mentioned. |
+| `since` | `string` | No | Only show results that were last updated after the given time. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `before` | `string` | No | Only show notifications updated before the given time. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 50). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    repository?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      git_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      ssh_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      clone_url?: string | null,
+      mirror_url?: string | null | null,
+      hooks_url?: string | null,
+      svn_url?: string | null,
+      homepage?: string | null | null,
+      language?: string | null | null,
+      forks_count?: number | null,
+      stargazers_count?: number | null,
+      watchers_count?: number | null,
+      size?: number | null,
+      default_branch?: string | null,
+      open_issues_count?: number | null,
+      is_template?: boolean | null,
+      topics?: (string | null)[] | null,
+      has_issues?: boolean | null,
+      has_projects?: boolean | null,
+      has_wiki?: boolean | null,
+      has_pages?: boolean | null,
+      has_downloads?: boolean | null,
+      has_discussions?: boolean | null,
+      has_pull_requests?: boolean | null,
+      pull_request_creation_policy?: all | collaborators_only | string | null,
+      archived?: boolean | null,
+      disabled?: boolean | null,
+      visibility?: string | null,
+      pushed_at?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      permissions?: {
+        admin?: boolean | null,
+        maintain?: boolean | null,
+        push?: boolean | null,
+        triage?: boolean | null,
+        pull?: boolean | null
+      } | null,
+      role_name?: string | null,
+      temp_clone_token?: string | null,
+      delete_branch_on_merge?: boolean | null,
+      subscribers_count?: number | null,
+      network_count?: number | null,
+      code_of_conduct?: {
+        key?: string | null,
+        name?: string | null,
+        url?: string | null,
+        body?: string | null,
+        html_url?: string | null | null
+      } | null,
+      license?: {
+        key?: string | null,
+        name?: string | null,
+        spdx_id?: string | null,
+        url?: string | null | null,
+        node_id?: string | null
+      } | null | null,
+      forks?: number | null,
+      open_issues?: number | null,
+      watchers?: number | null,
+      allow_forking?: boolean | null,
+      web_commit_signoff_required?: boolean | null,
+      security_and_analysis?: {
+        advanced_security?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        code_security?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        dependabot_security_updates?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_push_protection?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_non_provider_patterns?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_ai_detection?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_alert_dismissal?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_bypass?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_bypass_options?: {
+          reviewers?: (
+            {
+              reviewer_id?: number | null,
+              reviewer_type?: TEAM | ROLE | string | null,
+              mode?: ALWAYS | EXEMPT | string | null
+            } | null
+          )[] | null
+        } | null
+      } | null | null,
+      custom_properties?: {
+      } | null
+    } | null,
+    subject?: {
+      title?: string | null,
+      url?: string | null,
+      latest_comment_url?: string | null,
+      type?: string | null
+    } | null,
+    reason?: string | null,
+    unread?: boolean | null,
+    updated_at?: string | null,
+    last_read_at?: string | null | null,
+    url?: string | null,
+    subscription_url?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRepoNotificationsForAuthenticatedUser
+
+`activity.listRepoNotificationsForAuthenticatedUser`
+
+List repository notifications for the authenticated user. Lists all notifications for the current user in the specified repository. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.listRepoNotificationsForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `all` | `boolean` | No | If `true`, show notifications marked as read. |
+| `is_done` | `boolean` | No | Whether to return only done notifications (`true`) or exclude them (`false`). When omitted, notifications are not filtered by done status. Use `all=true&is_done=true` for done notifications or `all=true&is_done=false` for both read and unread inbox notifications. If `all` is omitted or `false`, `is_done=true` returns no notifications. |
+| `participating` | `boolean` | No | If `true`, only shows notifications in which the user is directly participating or mentioned. |
+| `since` | `string` | No | Only show results that were last updated after the given time. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `before` | `string` | No | Only show notifications updated before the given time. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    repository?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      git_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      ssh_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      clone_url?: string | null,
+      mirror_url?: string | null | null,
+      hooks_url?: string | null,
+      svn_url?: string | null,
+      homepage?: string | null | null,
+      language?: string | null | null,
+      forks_count?: number | null,
+      stargazers_count?: number | null,
+      watchers_count?: number | null,
+      size?: number | null,
+      default_branch?: string | null,
+      open_issues_count?: number | null,
+      is_template?: boolean | null,
+      topics?: (string | null)[] | null,
+      has_issues?: boolean | null,
+      has_projects?: boolean | null,
+      has_wiki?: boolean | null,
+      has_pages?: boolean | null,
+      has_downloads?: boolean | null,
+      has_discussions?: boolean | null,
+      has_pull_requests?: boolean | null,
+      pull_request_creation_policy?: all | collaborators_only | string | null,
+      archived?: boolean | null,
+      disabled?: boolean | null,
+      visibility?: string | null,
+      pushed_at?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      permissions?: {
+        admin?: boolean | null,
+        maintain?: boolean | null,
+        push?: boolean | null,
+        triage?: boolean | null,
+        pull?: boolean | null
+      } | null,
+      role_name?: string | null,
+      temp_clone_token?: string | null,
+      delete_branch_on_merge?: boolean | null,
+      subscribers_count?: number | null,
+      network_count?: number | null,
+      code_of_conduct?: {
+        key?: string | null,
+        name?: string | null,
+        url?: string | null,
+        body?: string | null,
+        html_url?: string | null | null
+      } | null,
+      license?: {
+        key?: string | null,
+        name?: string | null,
+        spdx_id?: string | null,
+        url?: string | null | null,
+        node_id?: string | null
+      } | null | null,
+      forks?: number | null,
+      open_issues?: number | null,
+      watchers?: number | null,
+      allow_forking?: boolean | null,
+      web_commit_signoff_required?: boolean | null,
+      security_and_analysis?: {
+        advanced_security?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        code_security?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        dependabot_security_updates?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_push_protection?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_non_provider_patterns?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_ai_detection?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_alert_dismissal?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_bypass?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_bypass_options?: {
+          reviewers?: (
+            {
+              reviewer_id?: number | null,
+              reviewer_type?: TEAM | ROLE | string | null,
+              mode?: ALWAYS | EXEMPT | string | null
+            } | null
+          )[] | null
+        } | null
+      } | null | null,
+      custom_properties?: {
+      } | null
+    } | null,
+    subject?: {
+      title?: string | null,
+      url?: string | null,
+      latest_comment_url?: string | null,
+      type?: string | null
+    } | null,
+    reason?: string | null,
+    unread?: boolean | null,
+    updated_at?: string | null,
+    last_read_at?: string | null | null,
+    url?: string | null,
+    subscription_url?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReposStarredByUser
+
+`activity.listReposStarredByUser`
+
+List repositories starred by a user. Lists repositories a user has starred. GitHub App permission: starring (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.listReposStarredByUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `sort` | `created \| updated` | No | The property to sort the results by. `created` means when the repository was starred. `updated` means when the repository was last pushed to. |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    starred_at?: string | null,
+    repo?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      license?: {
+        key?: string | null,
+        name?: string | null,
+        url?: string | null | null,
+        spdx_id?: string | null | null,
+        node_id?: string | null,
+        html_url?: string | null
+      } | null | null,
+      forks?: number | null,
+      permissions?: {
+        admin?: boolean | null,
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null
+      } | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      git_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      ssh_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      clone_url?: string | null,
+      mirror_url?: string | null | null,
+      hooks_url?: string | null,
+      svn_url?: string | null,
+      homepage?: string | null | null,
+      language?: string | null | null,
+      forks_count?: number | null,
+      stargazers_count?: number | null,
+      watchers_count?: number | null,
+      size?: number | null,
+      default_branch?: string | null,
+      open_issues_count?: number | null,
+      is_template?: boolean | null,
+      topics?: (string | null)[] | null,
+      has_issues?: boolean | null,
+      has_projects?: boolean | null,
+      has_wiki?: boolean | null,
+      has_pages?: boolean | null,
+      has_downloads?: boolean | null,
+      has_discussions?: boolean | null,
+      has_pull_requests?: boolean | null,
+      pull_request_creation_policy?: all | collaborators_only | string | null,
+      archived?: boolean | null,
+      disabled?: boolean | null,
+      visibility?: string | null,
+      pushed_at?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      allow_rebase_merge?: boolean | null,
+      temp_clone_token?: string | null,
+      allow_squash_merge?: boolean | null,
+      allow_auto_merge?: boolean | null,
+      delete_branch_on_merge?: boolean | null,
+      allow_update_branch?: boolean | null,
+      use_squash_pr_title_as_default?: boolean | null,
+      squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+      squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+      merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+      merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+      allow_merge_commit?: boolean | null,
+      allow_forking?: boolean | null,
+      web_commit_signoff_required?: boolean | null,
+      open_issues?: number | null,
+      watchers?: number | null,
+      master_branch?: string | null,
+      starred_at?: string | null,
+      anonymous_access_enabled?: boolean | null,
+      code_search_index_status?: {
+        lexical_search_ok?: boolean | null,
+        lexical_commit_sha?: string | null
+      } | null
+    } | null
+  } | null
+)[] | (
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null | null,
+      spdx_id?: string | null | null,
+      node_id?: string | null,
+      html_url?: string | null
+    } | null | null,
+    forks?: number | null,
+    permissions?: {
+      admin?: boolean | null,
+      pull?: boolean | null,
+      triage?: boolean | null,
+      push?: boolean | null,
+      maintain?: boolean | null
+    } | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    allow_rebase_merge?: boolean | null,
+    temp_clone_token?: string | null,
+    allow_squash_merge?: boolean | null,
+    allow_auto_merge?: boolean | null,
+    delete_branch_on_merge?: boolean | null,
+    allow_update_branch?: boolean | null,
+    use_squash_pr_title_as_default?: boolean | null,
+    squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+    squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+    merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+    merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+    allow_merge_commit?: boolean | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    master_branch?: string | null,
+    starred_at?: string | null,
+    anonymous_access_enabled?: boolean | null,
+    code_search_index_status?: {
+      lexical_search_ok?: boolean | null,
+      lexical_commit_sha?: string | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReposWatchedByUser
+
+`activity.listReposWatchedByUser`
+
+List repositories watched by a user. Lists repositories a user is watching. GitHub App permission: watching (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.listReposWatchedByUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    permissions?: {
+      admin?: boolean | null,
+      maintain?: boolean | null,
+      push?: boolean | null,
+      triage?: boolean | null,
+      pull?: boolean | null
+    } | null,
+    role_name?: string | null,
+    temp_clone_token?: string | null,
+    delete_branch_on_merge?: boolean | null,
+    subscribers_count?: number | null,
+    network_count?: number | null,
+    code_of_conduct?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null,
+      body?: string | null,
+      html_url?: string | null | null
+    } | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdx_id?: string | null,
+      url?: string | null | null,
+      node_id?: string | null
+    } | null | null,
+    forks?: number | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    security_and_analysis?: {
+      advanced_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      code_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      dependabot_security_updates?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_push_protection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_non_provider_patterns?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_ai_detection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_alert_dismissal?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null
+          } | null
+        )[] | null
+      } | null
+    } | null | null,
+    custom_properties?: {
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWatchedReposForAuthenticatedUser
+
+`activity.listWatchedReposForAuthenticatedUser`
+
+List repositories watched by the authenticated user. Lists repositories the authenticated user is watching. GitHub App permission: watching (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.listWatchedReposForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    permissions?: {
+      admin?: boolean | null,
+      maintain?: boolean | null,
+      push?: boolean | null,
+      triage?: boolean | null,
+      pull?: boolean | null
+    } | null,
+    role_name?: string | null,
+    temp_clone_token?: string | null,
+    delete_branch_on_merge?: boolean | null,
+    subscribers_count?: number | null,
+    network_count?: number | null,
+    code_of_conduct?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null,
+      body?: string | null,
+      html_url?: string | null | null
+    } | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdx_id?: string | null,
+      url?: string | null | null,
+      node_id?: string | null
+    } | null | null,
+    forks?: number | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    security_and_analysis?: {
+      advanced_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      code_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      dependabot_security_updates?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_push_protection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_non_provider_patterns?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_ai_detection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_alert_dismissal?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null
+          } | null
+        )[] | null
+      } | null
+    } | null | null,
+    custom_properties?: {
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWatchersForRepo
+
+`activity.listWatchersForRepo`
+
+List watchers. Lists the people watching the specified repository. GitHub App permission: contents (write).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.activity.listWatchersForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markNotificationsAsRead
+
+`activity.markNotificationsAsRead`
+
+Mark notifications as read. Marks all notifications as "read" for the current user. If the number of notifications is too large to complete in one request, you will receive a `202 Accepted` status and GitHub will run an asynchronous process to mark notifications as "read." Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.activity.markNotificationsAsRead({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `last_read_at` | `string` | No | Describes the last point that notifications were checked. Anything updated since this time will not be marked as read. If you omit this parameter, all notifications are marked as read. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. Default: The current timestamp. |
+| `read` | `boolean` | No | Whether the notification has been read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markRepoNotificationsAsRead
+
+`activity.markRepoNotificationsAsRead`
+
+Mark repository notifications as read. Marks all notifications in a repository as "read" for the current user. If the number of notifications is too large to complete in one request, you will receive a `202 Accepted` status and GitHub will run an asynchronous process to mark notifications as "read." Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.activity.markRepoNotificationsAsRead({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `last_read_at` | `string` | No | Describes the last point that notifications were checked. Anything updated since this time will not be marked as read. If you omit this parameter, all notifications are marked as read. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. Default: The current timestamp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## markThreadAsDone
+
+`activity.markThreadAsDone`
+
+Mark a thread as done. Marks a thread as "done." Marking a thread as "done" is equivalent to marking a notification in your notification inbox on GitHub as done: https://github.com/notifications. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.activity.markThreadAsDone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `number \| string` | Yes | The unique identifier of the notification thread. This corresponds to the value returned in the `id` field when you retrieve notifications (for example with the [`GET /notifications` operation](https://docs.github.com/rest/activity/notifications#list-notifications-for-the-authenticated-user)). |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## markThreadAsRead
+
+`activity.markThreadAsRead`
+
+Mark a thread as read. Marks a thread as "read." Marking a thread as "read" is equivalent to clicking a notification in your notification inbox on GitHub: https://github.com/notifications. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.activity.markThreadAsRead({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `number \| string` | Yes | The unique identifier of the notification thread. This corresponds to the value returned in the `id` field when you retrieve notifications (for example with the [`GET /notifications` operation](https://docs.github.com/rest/activity/notifications#list-notifications-for-the-authenticated-user)). |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setRepoSubscription
+
+`activity.setRepoSubscription`
+
+Set a repository subscription. If you would like to watch a repository, set `subscribed` to `true`. If you would like to ignore notifications made within a repository, set `ignored` to `true`. If you would like to stop watching a repository, [delete the repository's subscription](https://docs.github.com/rest/activity/watching#delete-a-repository-subscription) completely. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.activity.setRepoSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `subscribed` | `boolean` | No | Determines if notifications should be received from this repository. |
+| `ignored` | `boolean` | No | Determines if all notifications should be blocked from this repository. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribed` | `boolean \| null` | No | Determines if notifications should be received from this repository. |
+| `ignored` | `boolean \| null` | No | Determines if all notifications should be blocked from this repository. |
+| `reason` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+
+
+
+---
+
+## setThreadSubscription
+
+`activity.setThreadSubscription`
+
+Set a thread subscription. If you are watching a repository, you receive notifications for all threads by default. Use this endpoint to ignore future notifications for threads until you comment on the thread or get an **@mention**. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.activity.setThreadSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `number \| string` | Yes | The unique identifier of the notification thread. This corresponds to the value returned in the `id` field when you retrieve notifications (for example with the [`GET /notifications` operation](https://docs.github.com/rest/activity/notifications#list-notifications-for-the-authenticated-user)). |
+| `ignored` | `boolean` | No | Whether to block all notifications from a thread. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribed` | `boolean \| null` | No | — |
+| `ignored` | `boolean \| null` | No | — |
+| `reason` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `thread_url` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+
+
+
+---
+

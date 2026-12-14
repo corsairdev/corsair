@@ -1,0 +1,283 @@
+---
+title: "Circle API: Space Groups"
+sidebarTitle: "Space Groups"
+description: "Circle API reference for Space Groups: 5 `circleso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`spaceGroups.create`
+
+Creates a space group, the sidebar section that spaces are organized under. The community member who owns the API token is added as its first member. To add a space to the group, pass this group's ID as space_group_id when creating the space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.spaceGroups.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the space group. Must be unique within the community. |
+| `slug` | `string` | No | URL slug for the space group. Defaults to a slug made from the name. A random suffix is added if the slug is already taken. |
+| `is_hidden_from_non_members` | `boolean` | No | When true, only members of spaces in this group see the group in their sidebar, and non-members do not see posts from its spaces on the homepage and profile pages |
+| `hide_members_count` | `boolean` | No | When true, the number of members in the space group is hidden |
+| `allow_members_to_create_spaces` | `boolean` | No | When true, community members can create their own spaces in this group |
+| `automatically_add_members_to_new_spaces` | `boolean` | No | When true, members of the space group are added to new spaces created in it |
+| `add_members_to_space_group_on_space_join` | `boolean` | No | When true, members who join a space in this group are also added to the space group |
+| `hide_non_member_spaces_from_sidebar` | `boolean` | No | When true, the sidebar shows only the spaces in this group that the member has joined |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  slug?: string | null,
+  community_id?: number | null,
+  is_hidden_from_non_members?: boolean | null,
+  hide_members_count?: boolean | null,
+  allow_members_to_create_spaces?: boolean | null,
+  automatically_add_members_to_new_spaces?: boolean | null,
+  add_members_to_space_group_on_space_join?: boolean | null,
+  hide_non_member_spaces_from_sidebar?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  space_group_members_count?: number | null,
+  spaces_count?: number | null,
+  moderator_community_member_ids?: number[] | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`spaceGroups.delete`
+
+Deletes a space group by ID together with every space in it. The group and its spaces are soft-deleted right away, and their content is soft-deleted in a background job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.spaceGroups.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Space Group ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`spaceGroups.get`
+
+Returns a single space group by ID with its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.spaceGroups.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Space Group ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `community_id` | `number \| null` | No | — |
+| `is_hidden_from_non_members` | `boolean \| null` | No | — |
+| `hide_members_count` | `boolean \| null` | No | — |
+| `allow_members_to_create_spaces` | `boolean \| null` | No | — |
+| `automatically_add_members_to_new_spaces` | `boolean \| null` | No | — |
+| `add_members_to_space_group_on_space_join` | `boolean \| null` | No | — |
+| `hide_non_member_spaces_from_sidebar` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `space_group_members_count` | `number \| null` | No | — |
+| `spaces_count` | `number \| null` | No | — |
+| `moderator_community_member_ids` | `number[] \| null` | No | IDs of the community members who moderate the space group |
+
+
+
+---
+
+## list
+
+`spaceGroups.list`
+
+Lists the space groups in the community, newest first, optionally filtered by name. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.spaceGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 60, max 100 |
+| `name` | `string` | No | Filter by name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  slug?: string | null,
+  community_id?: number | null,
+  is_hidden_from_non_members?: boolean | null,
+  hide_members_count?: boolean | null,
+  allow_members_to_create_spaces?: boolean | null,
+  automatically_add_members_to_new_spaces?: boolean | null,
+  add_members_to_space_group_on_space_join?: boolean | null,
+  hide_non_member_spaces_from_sidebar?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  space_group_members_count?: number | null,
+  spaces_count?: number | null,
+  moderator_community_member_ids?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`spaceGroups.update`
+
+Updates the name, slug and settings of a space group by ID. A non-empty moderator_community_member_ids list replaces the group's current moderators; omitted or empty lists leave moderators unchanged. Only the fields sent are changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.spaceGroups.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Space Group ID |
+| `name` | `string` | No | Name of the space group. Must be unique within the community. |
+| `slug` | `string` | No | URL slug for the space group. A random suffix is added if the slug is already taken. |
+| `is_hidden_from_non_members` | `boolean` | No | When true, only members of spaces in this group see the group in their sidebar, and non-members do not see posts from its spaces on the homepage and profile pages |
+| `hide_members_count` | `boolean` | No | When true, the number of members in the space group is hidden |
+| `allow_members_to_create_spaces` | `boolean` | No | When true, community members can create their own spaces in this group |
+| `automatically_add_members_to_new_spaces` | `boolean` | No | When true, members of the space group are added to new spaces created in it |
+| `add_members_to_space_group_on_space_join` | `boolean` | No | When true, members who join a space in this group are also added to the space group |
+| `hide_non_member_spaces_from_sidebar` | `boolean` | No | When true, the sidebar shows only the spaces in this group that the member has joined |
+| `moderator_community_member_ids` | `number[]` | No | IDs of the community members who should be the group's moderators. A non-empty list replaces the current moderators, so members left out stop being moderators; omitted or empty leaves moderators unchanged. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  slug?: string | null,
+  community_id?: number | null,
+  is_hidden_from_non_members?: boolean | null,
+  hide_members_count?: boolean | null,
+  allow_members_to_create_spaces?: boolean | null,
+  automatically_add_members_to_new_spaces?: boolean | null,
+  add_members_to_space_group_on_space_join?: boolean | null,
+  hide_non_member_spaces_from_sidebar?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  space_group_members_count?: number | null,
+  spaces_count?: number | null,
+  moderator_community_member_ids?: number[] | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

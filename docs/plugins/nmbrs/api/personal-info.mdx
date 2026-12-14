@@ -1,0 +1,258 @@
+---
+title: "Nmbrs API: Personal Info"
+sidebarTitle: "Personal Info"
+description: "Nmbrs API reference for Personal Info: 2 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listByCompany
+
+`personalInfo.listByCompany`
+
+Get detailed information from all employees of a company, including the historical changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.personalInfo.listByCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    info?: {
+      personalInfoId?: string | null,
+      basicInfo?: {
+        employeeNumber?: number | null,
+        firstName?: string | null | null,
+        firstNameInFull?: string | null | null,
+        prefix?: string | null | null,
+        initials?: string | null | null,
+        lastName?: string | null,
+        employeeType?: string | null
+      } | null,
+      birthInfo?: {
+        birthDate?: string | null | null,
+        birthCountry?: {
+          codeISO?: string | null,
+          description?: string | null
+        } | null,
+        nationality?: {
+          codeISO?: string | null,
+          description?: string | null
+        } | null,
+        deceasedOn?: string | null | null,
+        gender?: string | null | null
+      } | null,
+      contactInfo?: {
+        privateEmail?: string | null | null,
+        businessEmail?: string | null | null,
+        businessPhone?: string | null | null,
+        businessMobilePhone?: string | null | null,
+        privatePhone?: string | null | null,
+        privateMobilePhone?: string | null | null,
+        otherPhone?: string | null | null
+      } | null,
+      partnerInfo?: {
+        partnerPrefix?: string | null | null,
+        partnerName?: string | null | null,
+        ascription?: {
+          code?: number | null,
+          ascription?: string | null | null
+        } | null,
+        maritalStatus?: string | null
+      } | null,
+      emergencyInfo?: {
+        emergencyContact?: string | null | null,
+        emergencyPhone?: string | null | null,
+        emergencyRelationship?: string | null | null
+      } | null,
+      period?: {
+        year?: number | null,
+        period?: number | null
+      } | null,
+      createdAt?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`personalInfo.update`
+
+Update employee personal info (basic,birth and contact).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.personalInfo.update({
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	basicInfo: {
+		employeeNumber: 98072,
+		firstName: 'John',
+		firstNameInFull: 'string',
+		prefix: 'van der',
+		initials: 'string',
+		lastName: 'Doe',
+	},
+	birthInfo: {
+		birthDate: '2019-08-24T14:15:22Z',
+		birthCountryCodeISO: 'NL',
+		nationalityCodeISO: 'NL',
+		deceasedOn: '2019-08-24T14:15:22Z',
+		gender: 'unspecified',
+	},
+	contactInfo: {
+		privateEmail: 'doe@private.com',
+		businessEmail: 'doe@business.com',
+		businessPhone: '+351222222',
+		businessMobilePhone: '+351222222',
+		privatePhone: '+351222222',
+		privateMobilePhone: '+351222222',
+		otherPhone: '+351222222',
+	},
+	partnerInfo: { partnerPrefix: 'string', partnerName: 'string', ascriptionCode: 0 },
+	period: { year: 2021, period: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `basicInfo` | `object` | No | Basic information |
+| `birthInfo` | `object` | No | — |
+| `contactInfo` | `object` | No | Contact information |
+| `partnerInfo` | `object` | No | — |
+| `period` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="basicInfo full type">
+
+```text
+{
+  employeeNumber?: number | null,
+  firstName?: string | null,
+  firstNameInFull?: string | null,
+  prefix?: string | null,
+  initials?: string | null,
+  lastName: string | null
+}
+```
+</Accordion>
+
+<Accordion title="birthInfo full type">
+
+```text
+{
+  birthDate?: string | null,
+  birthCountryCodeISO?: string | null,
+  nationalityCodeISO?: string | null,
+  deceasedOn?: string | null,
+  gender?: unspecified | male | female | unknown | null
+}
+```
+</Accordion>
+
+<Accordion title="contactInfo full type">
+
+```text
+{
+  privateEmail?: string | null,
+  businessEmail?: string | null,
+  businessPhone?: string | null,
+  businessMobilePhone?: string | null,
+  privatePhone?: string | null,
+  privateMobilePhone?: string | null,
+  otherPhone?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="partnerInfo full type">
+
+```text
+{
+  partnerPrefix?: string | null,
+  partnerName?: string | null,
+  maritalStatus?: married | unmarried | livingTogether | divorced | registeredPartner | widowWidower | notSpecified | null,
+  ascriptionCode?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  year?: number,
+  period?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  personalInfoId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

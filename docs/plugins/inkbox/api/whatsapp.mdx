@@ -1,0 +1,1684 @@
+---
+title: "Inkbox API: Whatsapp"
+sidebarTitle: "Whatsapp"
+description: "Inkbox API reference for Whatsapp: 28 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignments.list
+
+`whatsapp.assignments.list`
+
+Lists active WhatsApp connections (one per recipient connected to an agent through a shared number or the router), newest first, optionally for one `agent_identity_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.assignments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Narrow to one agent identity. Ignored for agent-scoped keys (always their own identity). |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  remote_number?: string | null,
+  agent_identity_id?: string | null,
+  organization_id?: string | null,
+  status?: string | null,
+  released_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assignments.release
+
+`whatsapp.assignments.release`
+
+Disconnects a recipient from an agent over WhatsApp (`assignment_id`): their messages stop reaching the agent and sends fail. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.whatsapp.assignments.release({ assignment_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## connect
+
+`whatsapp.connect`
+
+Reserves a shared WhatsApp number linking a recipient (`recipient_number`) to an agent identity without sending anything; the agent can reply once they message it. Admin API key only.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.whatsapp.connect({ agent_identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', recipient_number: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `agent_identity_id` | `string` | Yes | — |
+| `recipient_number` | `string` | Yes | Phone number in E.164 format (e.g. '+15551234567'). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment` | `object \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `assigned_number` | `string \| null \| null` | No | The organization-owned shared number the recipient should message; null on Inkbox's global shared numbers, which the recipient learns from the router. |
+| `already_connected` | `boolean \| null` | No | — |
+| `awaiting_inbound` | `boolean \| null` | No | True until the recipient sends a message; replies are rejected until then. |
+
+<AccordionGroup>
+<Accordion title="assignment full type">
+
+```text
+{
+  id?: string | null,
+  remote_number?: string | null,
+  agent_identity_id?: string | null,
+  organization_id?: string | null,
+  status?: string | null,
+  released_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.get
+
+`whatsapp.conversations.get`
+
+Returns one WhatsApp 1:1 or group conversation by `conversation_id`, with participants and connection status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.conversations.get({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `active_conversation_id` | `string \| null \| null` | No | Existing conversation on the current route, or null when no current conversation exists. |
+| `assignment_id` | `string \| null \| null` | No | The shared-number connection this conversation runs on; null on a dedicated number. |
+| `assignment_status` | `string \| null \| null` | No | Whether that connection is still active; null on a dedicated number. |
+| `local_number` | `string \| null \| null` | No | This agent's WhatsApp number; null on Inkbox's global shared numbers. |
+| `remote_number` | `string \| null \| null` | No | — |
+| `participants` | `string[] \| null` | No | — |
+| `is_group` | `boolean \| null` | No | — |
+| `group_name` | `string \| null \| null` | No | — |
+| `unresolved_participant_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## conversations.getThread
+
+`whatsapp.conversations.getThread`
+
+Returns the messages of one reply thread (`thread_id`) inside a WhatsApp conversation, paged with `cursor`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.conversations.getThread({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', thread_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `thread_root_message_id` | `string \| null \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  agent_identity_id?: string | null,
+  conversation_id?: string | null,
+  logical_conversation_id?: string | null | null,
+  direction?: string | null,
+  local_number?: string | null | null,
+  remote_number?: string | null | null,
+  sender_number?: string | null | null,
+  participants?: string[] | null,
+  sender_access?: string | null,
+  is_group?: boolean | null,
+  agent_mentioned?: boolean | null,
+  mentions?: {
+    text?: string | null | null,
+    phone_number?: string | null | null,
+    is_agent?: boolean | null
+  }[] | null,
+  group_name?: string | null | null,
+  unresolved_participant_count?: number | null,
+  reply_to_message_id?: string | null | null,
+  thread_id?: string | null | null,
+  thread_root_message_id?: string | null | null,
+  reactions?: {
+    id?: string | null,
+    target_message_id?: string | null,
+    conversation_id?: string | null,
+    agent_identity_id?: string | null,
+    direction?: string | null,
+    remote_number?: string | null | null,
+    reaction?: string | string | null,
+    custom_emoji?: string | null | null,
+    emoji?: string | null,
+    status?: string | null,
+    revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    removed_at?: string | null | null
+  }[] | null,
+  content?: string | null | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size?: number | null | null,
+    status?: string | null,
+    url?: string | null | null
+  }[] | null,
+  status?: string | null,
+  delivery_state?: string | null | null,
+  recipients?: {
+    remote_number?: string | null,
+    delivery_status?: string | null,
+    delivery_state?: string | null,
+    error_code?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null,
+  is_read?: boolean | null,
+  is_blocked?: boolean | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  source_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null,
+  status_observed_at?: string | null | null,
+  status_refresh_pending?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.list
+
+`whatsapp.conversations.list`
+
+Lists WhatsApp conversations by most recent message, filterable by identity, participants, contact, blocked state, groups and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `participants` | `string[] \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `include_groups` | `boolean` | No | — |
+| `start_datetime` | `string \| null` | No | Filter created_at &gt;= this date/datetime. Bare date =&gt; whole day in tz. |
+| `end_datetime` | `string \| null` | No | Filter created_at &lt;= this date/datetime. Bare date =&gt; whole day inclusive. |
+| `tz` | `string \| null` | No | IANA zone (e.g. America/New_York) for zone-less values; default UTC. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agent_identity_id?: string | null,
+  active_conversation_id?: string | null | null,
+  assignment_id?: string | null | null,
+  assignment_status?: string | null | null,
+  local_number?: string | null | null,
+  remote_number?: string | null | null,
+  participants?: string[] | null,
+  is_group?: boolean | null,
+  group_name?: string | null | null,
+  unresolved_participant_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  latest_text?: string | null | null,
+  latest_message_at?: string | null | null,
+  latest_direction?: string | null | null,
+  latest_has_media?: boolean | null,
+  unread_count?: number | null,
+  total_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disconnect
+
+`whatsapp.disconnect`
+
+Disconnects the active WhatsApp connection between an agent identity (`agent_identity_id`) and a recipient (`recipient_number`). Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.whatsapp.disconnect({ agent_identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', recipient_number: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `agent_identity_id` | `string` | Yes | — |
+| `recipient_number` | `string` | Yes | Phone number in E.164 format (e.g. '+15551234567'). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment_id` | `string \| null \| null` | No | — |
+| `disconnected` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getLimits
+
+`whatsapp.getLimits`
+
+Returns an agent's effective WhatsApp limits (such as media size and opening-message rules) and usage counters for the rolling 24 hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.getLimits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `limits` | `Record<string, number> \| null` | No | — |
+| `usage` | `Record<string, number> \| null` | No | — |
+
+
+
+---
+
+## getOnboarding
+
+`whatsapp.getOnboarding`
+
+Returns instructions a person follows to reach an agent on WhatsApp (connect command, links and QR codes) and whether the channel is ready. Sends nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.getOnboarding({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `triage_number` | `string \| null` | No | The router number the person messages. |
+| `connect_command` | `string \| null` | No | The text the person sends, for example ``connect @handle``. |
+| `connect_link` | `string \| null` | No | A wa.me link that opens the connect command as a draft to the router. |
+| `connect_qr_png_data_url` | `string \| null` | No | A PNG data URL of a QR code for the same link. |
+| `ready` | `boolean \| null` | No | Whether WhatsApp is enabled for this agent. |
+| `number` | `string \| null` | No | Compatibility alias for the router number. |
+| `message_text` | `string \| null` | No | Compatibility alias for the recipient's connect command. |
+| `message_link` | `string \| null` | No | Compatibility alias for the router connect link. |
+| `message_qr_png_data_url` | `string \| null` | No | Compatibility alias for the router connect QR code. |
+
+
+
+---
+
+## getTriageNumber
+
+`whatsapp.getTriageNumber`
+
+Returns the WhatsApp router number and the `connect @handle` command, with a tap link and QR code, for people to reach an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.getTriageNumber({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Resolve the connect command, link and QR for this agent identity. Organization-wide callers may pass any identity in the organization; agent-scoped keys only their own. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string \| null` | No | — |
+| `connect_command` | `string \| null` | No | ``connect @handle`` for a selected agent; a generic placeholder otherwise. |
+| `whatsapp_link` | `string \| null` | No | A wa.me link that opens the connect command as a draft to the router. |
+| `connect_qr_png_data_url` | `string \| null` | No | A PNG data URL of a QR code for the same link. |
+
+
+
+---
+
+## markRead
+
+`whatsapp.markRead`
+
+Marks a WhatsApp conversation's inbound messages as read, optionally only up to `through_message_id`, and sends read receipts the person can see.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.whatsapp.markRead({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `conversation_id` | `string` | Yes | — |
+| `through_message_id` | `string \| null` | No | Mark only messages up to and including this one; omit to mark every unread message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `updated_count` | `number \| null` | No | — |
+| `read_receipts_sent` | `boolean \| null` | No | True when WhatsApp read receipts were sent for the marked messages. False when there was nothing to acknowledge, the conversation is a group, or this number does not support read receipts yet; local read state is updated either way. |
+
+
+
+---
+
+## media.get
+
+`whatsapp.media.get`
+
+Returns metadata and a fresh temporary download URL for a WhatsApp media item (`media_id`), including any audio transcription.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.media.get({ media_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcription` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transcription full type">
+
+```text
+{
+  status?: string | null,
+  text?: string | null | null,
+  error_code?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## media.getPlayback
+
+`whatsapp.media.getPlayback`
+
+Returns a WhatsApp audio attachment (`media_id`) converted for browser playback.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.media.getPlayback({ media_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## media.upload
+
+`whatsapp.media.upload`
+
+Uploads a file (`file`, multipart) for an agent and returns a media ID to send in `media_ids`; pass `recipient_number` when replying through a shared number.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.whatsapp.media.upload({
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', filename: 'avatar.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `recipient_number` | `string \| null` | No | Recipient this attachment is for. Required when the agent replies through a shared number instead of its own dedicated number. |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcription` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `size` | `number \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transcription full type">
+
+```text
+{
+  status?: string | null,
+  text?: string | null | null,
+  error_code?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.get
+
+`whatsapp.messages.get`
+
+Returns one WhatsApp message by `message_id`, with sender, direction, participants and mentions.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.messages.get({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `logical_conversation_id` | `string \| null \| null` | No | Stable direct-history ID across number changes; conversation_id retains its physical source. |
+| `direction` | `string \| null` | No | — |
+| `local_number` | `string \| null \| null` | No | This agent's WhatsApp number; null on Inkbox's global shared numbers. |
+| `remote_number` | `string \| null \| null` | No | — |
+| `sender_number` | `string \| null \| null` | No | — |
+| `participants` | `string[] \| null` | No | — |
+| `sender_access` | `string \| null` | No | Admission of this inbound message at receipt: direct passed contact rules (including allowed by default); sponsored was default-filtered and is delivered under conversation sponsorship. Not sender trust or command permission. Absent when unknown or inapplicable, including outbound and system-generated messages. |
+| `is_group` | `boolean \| null` | No | — |
+| `agent_mentioned` | `boolean \| null` | No | — |
+| `mentions` | `object[] \| null` | No | — |
+| `group_name` | `string \| null \| null` | No | — |
+| `unresolved_participant_count` | `number \| null` | No | — |
+| `reply_to_message_id` | `string \| null \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `thread_root_message_id` | `string \| null \| null` | No | — |
+| `reactions` | `object[] \| null` | No | — |
+| `content` | `string \| null \| null` | No | — |
+| `media` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `delivery_state` | `string \| null \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `error_detail` | `string \| null \| null` | No | — |
+| `source_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sent_at` | `string \| null \| null` | No | — |
+| `delivered_at` | `string \| null \| null` | No | — |
+| `failed_at` | `string \| null \| null` | No | — |
+| `status_observed_at` | `string \| null \| null` | No | — |
+| `status_refresh_pending` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mentions full type">
+
+```text
+{
+  text?: string | null | null,
+  phone_number?: string | null | null,
+  is_agent?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  id?: string | null,
+  target_message_id?: string | null,
+  conversation_id?: string | null,
+  agent_identity_id?: string | null,
+  direction?: string | null,
+  remote_number?: string | null | null,
+  reaction?: string | string | null,
+  custom_emoji?: string | null | null,
+  emoji?: string | null,
+  status?: string | null,
+  revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  removed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  transcription?: {
+    status?: string | null,
+    text?: string | null | null,
+    error_code?: string | null | null
+  } | null | null,
+  id?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null | null,
+  status?: string | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  remote_number?: string | null,
+  delivery_status?: string | null,
+  delivery_state?: string | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.getThread
+
+`whatsapp.messages.getThread`
+
+Returns the reply thread containing a WhatsApp message (root and replies), using any message in the thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.messages.getThread({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null \| null` | No | — |
+| `thread_root_message_id` | `string \| null \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  agent_identity_id?: string | null,
+  conversation_id?: string | null,
+  logical_conversation_id?: string | null | null,
+  direction?: string | null,
+  local_number?: string | null | null,
+  remote_number?: string | null | null,
+  sender_number?: string | null | null,
+  participants?: string[] | null,
+  sender_access?: string | null,
+  is_group?: boolean | null,
+  agent_mentioned?: boolean | null,
+  mentions?: {
+    text?: string | null | null,
+    phone_number?: string | null | null,
+    is_agent?: boolean | null
+  }[] | null,
+  group_name?: string | null | null,
+  unresolved_participant_count?: number | null,
+  reply_to_message_id?: string | null | null,
+  thread_id?: string | null | null,
+  thread_root_message_id?: string | null | null,
+  reactions?: {
+    id?: string | null,
+    target_message_id?: string | null,
+    conversation_id?: string | null,
+    agent_identity_id?: string | null,
+    direction?: string | null,
+    remote_number?: string | null | null,
+    reaction?: string | string | null,
+    custom_emoji?: string | null | null,
+    emoji?: string | null,
+    status?: string | null,
+    revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    removed_at?: string | null | null
+  }[] | null,
+  content?: string | null | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size?: number | null | null,
+    status?: string | null,
+    url?: string | null | null
+  }[] | null,
+  status?: string | null,
+  delivery_state?: string | null | null,
+  recipients?: {
+    remote_number?: string | null,
+    delivery_status?: string | null,
+    delivery_state?: string | null,
+    error_code?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null,
+  is_read?: boolean | null,
+  is_blocked?: boolean | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  source_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null,
+  status_observed_at?: string | null | null,
+  status_refresh_pending?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.list
+
+`whatsapp.messages.list`
+
+Lists WhatsApp messages, filterable by identity, `conversation_id`, `thread_id`, read and blocked state, groups and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `thread_id` | `string \| null` | No | — |
+| `include_groups` | `boolean` | No | — |
+| `start_datetime` | `string \| null` | No | Filter created_at &gt;= this date/datetime. Bare date =&gt; whole day in tz. |
+| `end_datetime` | `string \| null` | No | Filter created_at &lt;= this date/datetime. Bare date =&gt; whole day inclusive. |
+| `tz` | `string \| null` | No | IANA zone (e.g. America/New_York) for zone-less values; default UTC. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agent_identity_id?: string | null,
+  conversation_id?: string | null,
+  logical_conversation_id?: string | null | null,
+  direction?: string | null,
+  local_number?: string | null | null,
+  remote_number?: string | null | null,
+  sender_number?: string | null | null,
+  participants?: string[] | null,
+  sender_access?: string | null,
+  is_group?: boolean | null,
+  agent_mentioned?: boolean | null,
+  mentions?: {
+    text?: string | null | null,
+    phone_number?: string | null | null,
+    is_agent?: boolean | null
+  }[] | null,
+  group_name?: string | null | null,
+  unresolved_participant_count?: number | null,
+  reply_to_message_id?: string | null | null,
+  thread_id?: string | null | null,
+  thread_root_message_id?: string | null | null,
+  reactions?: {
+    id?: string | null,
+    target_message_id?: string | null,
+    conversation_id?: string | null,
+    agent_identity_id?: string | null,
+    direction?: string | null,
+    remote_number?: string | null | null,
+    reaction?: string | string | null,
+    custom_emoji?: string | null | null,
+    emoji?: string | null,
+    status?: string | null,
+    revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    removed_at?: string | null | null
+  }[] | null,
+  content?: string | null | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size?: number | null | null,
+    status?: string | null,
+    url?: string | null | null
+  }[] | null,
+  status?: string | null,
+  delivery_state?: string | null | null,
+  recipients?: {
+    remote_number?: string | null,
+    delivery_status?: string | null,
+    delivery_state?: string | null,
+    error_code?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null,
+  is_read?: boolean | null,
+  is_blocked?: boolean | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  source_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null,
+  status_observed_at?: string | null | null,
+  status_refresh_pending?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.send
+
+`whatsapp.messages.send`
+
+Sends a WhatsApp message from an identity to one E.164 number (`to`) or into `conversation_id`, with `text`, media, a reply target or a voice note. Usually allowed only after the person messaged first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.whatsapp.messages.send({ agent_identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', to: '+14155550123', text: 'Your order shipped today. Reply here with any questions.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `to` | `string \| null` | No | Phone number in E.164 format (e.g. '+15551234567'). |
+| `conversation_id` | `string \| null` | No | — |
+| `reply_to_message_id` | `string \| null` | No | — |
+| `plain_reply_fallback` | `boolean` | No | Allow a plain reply only when the target is known before sending to lack native reply support. All currently supported WhatsApp targets support native replies, so this option does not bypass unavailable targets or quote evidence. Rejected or uncertain sends are never retried as plain messages. Ignored without reply_to_message_id. |
+| `text` | `string \| null` | No | — |
+| `gif_playback` | `boolean` | No | Play an attached MP4 video as an animation. |
+| `media_ids` | `string[]` | No | — |
+| `staged_media` | `object[]` | No | — |
+| `send_as_voice_note` | `boolean` | No | Speak text in the agent's hosted voice and send it as a native WhatsApp voice note instead of text. Text is required, is limited to 600 characters, and cannot be combined with media. |
+| `fallback_to_text` | `boolean` | No | When a voice note can't be produced before the message is accepted, for example because the text is longer than 600 characters, send the text as an ordinary message instead. Set false to fail the request. Ignored unless send_as_voice_note is true. |
+
+<AccordionGroup>
+<Accordion title="staged_media full type">
+
+```text
+{
+  handle: string,
+  content_hash: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | null,
+  agent_identity_id?: string | null,
+  conversation_id?: string | null,
+  logical_conversation_id?: string | null | null,
+  direction?: string | null,
+  local_number?: string | null | null,
+  remote_number?: string | null | null,
+  sender_number?: string | null | null,
+  participants?: string[] | null,
+  sender_access?: string | null,
+  is_group?: boolean | null,
+  agent_mentioned?: boolean | null,
+  mentions?: {
+    text?: string | null | null,
+    phone_number?: string | null | null,
+    is_agent?: boolean | null
+  }[] | null,
+  group_name?: string | null | null,
+  unresolved_participant_count?: number | null,
+  reply_to_message_id?: string | null | null,
+  thread_id?: string | null | null,
+  thread_root_message_id?: string | null | null,
+  reactions?: {
+    id?: string | null,
+    target_message_id?: string | null,
+    conversation_id?: string | null,
+    agent_identity_id?: string | null,
+    direction?: string | null,
+    remote_number?: string | null | null,
+    reaction?: string | string | null,
+    custom_emoji?: string | null | null,
+    emoji?: string | null,
+    status?: string | null,
+    revision?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    removed_at?: string | null | null
+  }[] | null,
+  content?: string | null | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size?: number | null | null,
+    status?: string | null,
+    url?: string | null | null
+  }[] | null,
+  status?: string | null,
+  delivery_state?: string | null | null,
+  recipients?: {
+    remote_number?: string | null,
+    delivery_status?: string | null,
+    delivery_state?: string | null,
+    error_code?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null,
+  is_read?: boolean | null,
+  is_blocked?: boolean | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  source_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null,
+  status_observed_at?: string | null | null,
+  status_refresh_pending?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## numbers.assign
+
+`whatsapp.numbers.assign`
+
+Attaches a dedicated WhatsApp number (`account_id`) to an agent (`agent_identity_id`), or detaches it with null, given `expected_revision`. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.whatsapp.numbers.assign({ account_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', expected_revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | Yes | — |
+| `expected_revision` | `number` | Yes | — |
+| `confirmed_imessage_number` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `binding_state` | `string \| null \| null` | No | — |
+| `assignable` | `boolean \| null` | No | — |
+| `unavailable_reason` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## numbers.list
+
+`whatsapp.numbers.list`
+
+Lists the organization's dedicated WhatsApp numbers with the agent each is assigned to, 100 per page. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.numbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numbers` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="numbers full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  agent_identity_id?: string | null | null,
+  revision?: number | null,
+  state?: string | null,
+  binding_state?: string | null | null,
+  assignable?: boolean | null,
+  unavailable_reason?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactions.delete
+
+`whatsapp.reactions.delete`
+
+Removes a WhatsApp reaction the agent sent (`reaction_id`).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.whatsapp.reactions.delete({ reaction_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reaction_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reaction` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reaction full type">
+
+```text
+{
+  id?: string | null,
+  target_message_id?: string | null,
+  conversation_id?: string | null,
+  agent_identity_id?: string | null,
+  direction?: string | null,
+  remote_number?: string | null | null,
+  reaction?: string | string | null,
+  custom_emoji?: string | null | null,
+  emoji?: string | null,
+  status?: string | null,
+  revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  removed_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactions.get
+
+`whatsapp.reactions.get`
+
+Returns one WhatsApp reaction by `reaction_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.reactions.get({ reaction_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reaction_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reaction` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reaction full type">
+
+```text
+{
+  id?: string | null,
+  target_message_id?: string | null,
+  conversation_id?: string | null,
+  agent_identity_id?: string | null,
+  direction?: string | null,
+  remote_number?: string | null | null,
+  reaction?: string | string | null,
+  custom_emoji?: string | null | null,
+  emoji?: string | null,
+  status?: string | null,
+  revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  removed_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactions.send
+
+`whatsapp.reactions.send`
+
+Sends an emoji reaction (`reaction` or `custom_emoji`) on a WhatsApp message a person sent (`message_id`).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.whatsapp.reactions.send({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `message_id` | `string` | Yes | — |
+| `reaction` | `love \| like \| dislike \| laugh \| emphasize \| question \| eyes \| null` | No | — |
+| `custom_emoji` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reaction` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reaction full type">
+
+```text
+{
+  id?: string | null,
+  target_message_id?: string | null,
+  conversation_id?: string | null,
+  agent_identity_id?: string | null,
+  direction?: string | null,
+  remote_number?: string | null | null,
+  reaction?: string | string | null,
+  custom_emoji?: string | null | null,
+  emoji?: string | null,
+  status?: string | null,
+  revision?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  removed_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## router.get
+
+`whatsapp.router.get`
+
+Returns the organization's own WhatsApp router (number, revision, profile name, whether it accepts new connections), or null if it has none. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.router.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `router` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="router full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  revision?: number | null,
+  state?: string | null,
+  profile_display_name?: string | null | null,
+  accepting_new_connections?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## router.listConversations
+
+`whatsapp.router.listConversations`
+
+Lists conversations on the organization's own WhatsApp router, newest first. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.router.listConversations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  remote_number?: string | null,
+  last_message_at?: string | null,
+  latest_text?: string | null,
+  message_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## router.listMessages
+
+`whatsapp.router.listMessages`
+
+Lists messages exchanged with one person (`remote_number`) on the organization's WhatsApp router, newest first. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.whatsapp.router.listMessages({ remote_number: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remote_number` | `string` | Yes | Phone number in E.164 format (e.g. '+15551234567'). |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  content?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## router.update
+
+`whatsapp.router.update`
+
+Updates the organization's WhatsApp router `profile_display_name` or `accepting_new_connections`, given `expected_router_id` and `expected_revision`. Admin API key only.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.whatsapp.router.update({ expected_router_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', expected_revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expected_router_id` | `string` | Yes | — |
+| `expected_revision` | `number` | Yes | — |
+| `profile_display_name` | `string \| null` | No | — |
+| `accepting_new_connections` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `router` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="router full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  revision?: number | null,
+  state?: string | null,
+  profile_display_name?: string | null | null,
+  accepting_new_connections?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTyping
+
+`whatsapp.sendTyping`
+
+Shows a typing indicator to the person in a WhatsApp conversation (`conversation_id`); returns 409 where unsupported.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.whatsapp.sendTyping({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `conversation_id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+

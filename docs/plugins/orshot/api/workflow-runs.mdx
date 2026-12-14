@@ -1,0 +1,189 @@
+---
+title: "Orshot API: Workflow Runs"
+sidebarTitle: "Workflow Runs"
+description: "Orshot API reference for Workflow Runs: 3 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflowRuns.create`
+
+Trigger a workflow run manually
+
+Available only to Enterprise-plan workspaces and first-party clients. This operation can use workspace credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.workflowRuns.create({ id: 44 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  runId?: number | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workflowRuns.get`
+
+Get one run's step-by-step detail to see which step failed and why
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.workflowRuns.get({ id: 44, runId: 5121 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `runId` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  run?: {
+    id?: number | null,
+    status?: string | null,
+    trigger_type?: string | null,
+    rows_total?: number | null,
+    rows_succeeded?: number | null,
+    rows_failed?: number | null,
+    automation_credits_used?: number | null,
+    render_credits_used?: number | null,
+    created_at?: string | null,
+    finished_at?: string | null
+  } | null,
+  node_runs?: {
+    id?: number | null,
+    node_index?: number | null,
+    node_key?: string | null,
+    node_type?: string | null,
+    status?: string | null,
+    rows_in?: number | null,
+    rows_out?: number | null,
+    output?: {
+      count?: number | null,
+      sample?: any[] | null
+    } | null,
+    error?: any | null,
+    started_at?: string | null,
+    finished_at?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workflowRuns.list`
+
+List recent runs of a workflow with their results
+
+Available only to Enterprise-plan workspaces and first-party clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.workflowRuns.list({ id: 44, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  runs?: {
+    id?: number | null,
+    status?: string | null,
+    trigger_type?: string | null,
+    rows_total?: number | null,
+    rows_succeeded?: number | null,
+    rows_failed?: number | null,
+    rows_skipped?: number | null,
+    automation_credits_used?: number | null,
+    render_credits_used?: number | null,
+    error?: any | null,
+    created_at?: string | null,
+    started_at?: string | null,
+    finished_at?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

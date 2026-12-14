@@ -1,0 +1,160 @@
+---
+title: "Nutrient API: Accessibility"
+sidebarTitle: "Accessibility"
+description: "Nutrient API reference for Accessibility: 2 `nutrient.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nutrient API reference](/plugins/nutrient/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autotag
+
+`accessibility.autotag`
+
+Automatically tag a PDF document to produce a PDF/UA-compliant, accessible output. The API analyzes the document layout, detects structural elements such as headings, lists, and tables, and applies semantic tags that meet PDF/UA-1 standards. Auto-tagging costs $0.395 per page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.accessibility.autotag({
+	file: { base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAwID4+CnN0cmVhbQoKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyMDIgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA1IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgoyNTEKJSVFT0YK', filename: 'sample.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The PDF file to auto-tag for accessibility. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  conformance?: pdfua-1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## validate
+
+`accessibility.validate`
+
+Validates whether a PDF conforms to PDF/UA-1 and returns a machine-readable report. A non-conforming PDF is a successful validation operation whose response has `isValid` set to `false` and `conformance` set to `none`. Validation costs $0.079 per operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.accessibility.validate({
+	file: { base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAwID4+CnN0cmVhbQoKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyMDIgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA1IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgoyNTEKJSVFT0YK', filename: 'sample.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdfPassword` | `string` | No | The PDF document password. The value can be either a plain-text password or a base64 encoded password in a form `base64:<encoded-password>`. Use the Base64 encoding if your password contains characters that are not allowed in HTTP header or would be otherwise mangled (e.g. trailing or leading spaces) If the document is password protected, any operations performed on it require supplying a password. |
+| `file` | `string \| object \| custom` | No | PDF file to validate for PDF/UA-1 compliance. |
+| `url` | `string` | No | URL of the PDF file to validate for PDF/UA-1 compliance. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  isValid?: boolean | null,
+  conformance?: string | null,
+  validationReport?: {
+    profile?: {
+      conformance?: string | null,
+      part?: number | null
+    } | null,
+    result?: {
+      isCompliant?: boolean | null,
+      statement?: string | null
+    } | null,
+    failureCount?: number | null,
+    failedChecks?: {
+      id?: string | null,
+      occurrenceCount?: number | null,
+      occurrences?: {
+        context?: string | null,
+        objectReference?: string | null,
+        statement?: string | null
+      }[] | null
+    }[] | null
+  } | null
+}& {
+  usage?: {
+    requestCostCredits?: number,
+    remainingCredits?: number,
+    requestCostUsd?: number,
+    balanceUsd?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,65 @@
+---
+title: "Lark API: Freebusy"
+sidebarTitle: "Freebusy"
+description: "Lark API reference for Freebusy: 1 `lark.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`freebusy.list`
+
+Query availability of the primary calendar. Queries the availability information of a user's primary calendar or a room. Scopes (any one): `calendar:calendar`, `calendar:calendar.free_busy:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.freebusy.list({
+	time_min: '2020-10-28T12:00:00+08:00',
+	time_max: '2020-12-28T12:00:00+08:00',
+	user_id: 'ou_xxxxxxxxxx',
+	room_id: 'omm_xxxxxxxxxx',
+	include_external_calendar: true,
+	only_busy: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `time_min` | `string` | Yes | The start time of the query period, in RFC 3339 date_time format. Note: The time interval between time_min and time_max cannot be more than 90 days. |
+| `time_max` | `string` | Yes | The end time of the query period, in RFC 3339 date_time format. Note: The time interval between time_min and time_max cannot be more than 90 days. |
+| `user_id` | `string` | No | User ID, you need to input an id that matches the query parameter user_id_type. For example, when user_id_type=open_id, you need to input the user's open_id. Refer to User-related ID concepts for understanding user IDs. Note: Either user_id or room_id needs to be entered. If both are entered at the same time, only user_id will take effect. |
+| `room_id` | `string` | No | Meeting room room_id. You can call the Query Meeting Room List interface or the Search for Meeting Room interface to get the corresponding meeting room's room_id. Note: Either user_id or room_id needs to be entered. If both are entered at the same time, only user_id will take effect. |
+| `include_external_calendar` | `boolean` | No | Whether to include the schedule in the bound third-party calendar. Values： - true (default value): Include - false: Do not include |
+| `only_busy` | `boolean` | No | Whether to only query busy schedule information. Value: - true (default): Yes, the query results do not include free schedules. - false: No, the query results include free schedules. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `freebusy_list` | `object[] \| null` | No | List of busy time periods within the requested time interval. |
+
+<AccordionGroup>
+<Accordion title="freebusy_list full type">
+
+```text
+{
+  start_time?: string | null,
+  end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

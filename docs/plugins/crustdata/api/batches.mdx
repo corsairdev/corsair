@@ -1,0 +1,858 @@
+---
+title: "Crustdata API: Batches"
+sidebarTitle: "Batches"
+description: "Crustdata API reference for Batches: 15 `crustdata.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`batches.get`
+
+Get the status and download URLs for a batch job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.get({ batch_id: 'bch_01JC6ESJ6SNSQ4F0FZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The batch job ID returned at submit time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. |
+| `status` | `string \| null` | No | Job lifecycle status. Moves `pending` → `processing` → `completed` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. `company_v2024` is a legacy company enrichment entity that some jobs report. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `result_count` | `number \| null` | No | Number of records the job has produced so far. For completed jobs, this is the number of lines in the results file. |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. |
+| `entities_fulfilled` | `number \| null` | No | Number of entities actually delivered. May be lower than `entities_requested` when some identifiers cannot be resolved; for search jobs it equals `result_count` and may exceed `entities_requested`. |
+| `fill_counts` | `Record<string, number> \| null` | No | Person contact enrichment jobs only, present once `status` is `completed`. For each contact field the job requested, the number of result rows with at least one value. The keys are the field names the job used: `contact.business_emails`, `contact.personal_emails`, and `contact.phone_numbers`, or `business_email`, `personal_contact_info.personal_emails`, and `personal_contact_info.phone_numbers` for the older names. A shorthand (`contact` or `personal_contact_info`) is broken out into its parts. |
+| `created_at` | `string \| null \| null` | No | When the job was submitted (ISO 8601). |
+| `completed_at` | `string \| null \| null` | No | When the job finished (ISO 8601). `null` while the job is still pending or processing. |
+| `error_message` | `string \| null` | No | Human-readable reason the job failed (for example, when the processing workflow could not be started). Present only when the job has an error. |
+| `download_url` | `string \| null` | No | Pre-signed URL for the single merged results file (gzipped JSONL, one record per line). Present only for completed jobs. The real URL carries signed authentication query parameters (elided in the example) and stays valid for 5 days. |
+| `download_urls` | `string[] \| null` | No | Pre-signed URLs for the same data split into part files, useful for streaming very large result sets. Present only for completed jobs that wrote results. The real URLs carry signed authentication query parameters (elided in the example) and stay valid for 5 days. |
+
+
+
+---
+
+## list
+
+`batches.list`
+
+List batch jobs for the authenticated account.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.batches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of jobs to return per page. Values outside 1-100 are clamped into range. |
+| `status` | `pending \| processing \| completed \| failed` | No | Return only jobs in this status. Any other value returns `400`. |
+| `cursor` | `string` | No | The `next_cursor` value from the previous page (the batch ID of that page's last job). Omit on the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | Batch jobs on this page. |
+| `next_cursor` | `string \| null \| null` | No | Batch ID to pass as `cursor` for the next page, or `null` when there are no more pages. |
+| `has_more` | `boolean \| null` | No | Whether more jobs exist after this page. |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  batch_id?: string | null,
+  status?: string | null,
+  entity?: string | null,
+  action?: string | null,
+  identifier_count?: number | null,
+  result_count?: number | null,
+  entities_requested?: number | null,
+  entities_fulfilled?: number | null,
+  fill_counts?: Record<string, number> | null | null,
+  created_at?: string | null | null,
+  completed_at?: string | null | null,
+  error_message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runCompanyEnrich
+
+`batches.runCompanyEnrich`
+
+Submit a batch company enrichment job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runCompanyEnrich({
+	domains: ['stripe.com', 'openai.com'],
+	fields: ['basic_info.name', 'basic_info.primary_domain', 'headcount.total'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `names` | `string \| string[]` | No | Company names to enrich. Maximum 10,000 identifiers per job — larger submissions are rejected with `400`. |
+| `domains` | `string \| string[]` | No | Company website domains to enrich. Maximum 10,000 identifiers per job — larger submissions are rejected with `400`. |
+| `professional_network_profile_urls` | `string \| string[]` | No | Company profile URLs to enrich. Maximum 10,000 identifiers per job — larger submissions are rejected with `400`. |
+| `crustdata_company_ids` | `string \| number[]` | No | Crustdata company IDs to enrich. Maximum 10,000 identifiers per job — larger submissions are rejected with `400`. |
+| `fields` | `string \| string[]` | No | Optional list of dotted field paths to include in each company record (also accepted as a single comma-separated string). When omitted, the default `basic_info` field set is returned; requested fields are returned in addition to the defaults. An unsupported value returns `400` with the full list of selectable fields in `metadata.available_fields`. The selectable fields are the same as the non-batch `/company/enrich` endpoint. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+| `chunk_size` | `number` | No | Optional internal processing chunk size (number of identifiers per processing unit). Values outside 10-1000 return `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runCompanyLiveSearch
+
+`batches.runCompanyLiveSearch`
+
+Submit a batch live company search job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runCompanyLiveSearch({
+	filters: [{
+		field: 'COMPANY_HEADCOUNT',
+		type: 'in',
+		value: ['11-50'],
+	}, {
+		field: 'REGION',
+		type: 'in',
+		value: ['United States'],
+	}],
+	max_results: 2,
+	fields: ['basic_info.name', 'headcount.total'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `filters` | `object[]` | Yes | Flat list of live company search filter objects. Not the `{op, conditions}` group used by database search — sending a non-list returns `400`. |
+| `max_results` | `number` | No | Total number of records the job will produce. Clamped to the cap of **1,000** — asking for more is silently reduced to the cap, not rejected. Defaults to the cap when omitted. Zero or negative values return `400`. |
+| `fields` | `string \| string[]` | No | Optional list of dotted field paths to include in each record (also accepted as a single comma-separated string). When omitted, all fields permitted for your account are returned. Records in the results file contain exactly the requested fields. The selectable fields are the same as the non-batch `/company/professional_network/search/live` endpoint. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: INDUSTRY | COMPANY_HEADCOUNT | REGION | ANNUAL_REVENUE | NUM_OF_FOLLOWERS | FORTUNE | DEPARTMENT_HEADCOUNT | DEPARTMENT_HEADCOUNT_GROWTH | COMPANY_HEADCOUNT_GROWTH | ACCOUNT_ACTIVITIES | JOB_OPPORTUNITIES,
+  type: in | not in | between,
+  value: string[] | {
+    min?: number,
+    max?: number
+  },
+  sub_filter?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runCompanySearch
+
+`batches.runCompanySearch`
+
+Submit a batch company database search job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runCompanySearch({
+	filters: {
+		op: 'and',
+		conditions: [{ field: 'headcount.total', type: '>', value: 1000 }],
+	},
+	max_results: 2,
+	fields: ['basic_info.name', 'basic_info.primary_domain', 'headcount.total'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `filters` | `object` | Yes | Boolean group of database search conditions. Unlike the non-batch search endpoints, batch search requires the top level of `filters` to be a group — sending a bare condition returns `400`. Groups can be nested inside `conditions` for complex queries. |
+| `sorts` | `object[]` | No | Optional sort directives applied to matched companies in order, identical to the non-batch `/company/search` `sorts` parameter. |
+| `max_results` | `number` | No | Total number of records the job will produce. Clamped to the cap of **10,000** — asking for more is silently reduced to the cap, not rejected. Defaults to the cap when omitted. Zero or negative values return `400`. |
+| `limit_per_page` | `number` | No | Optional internal page-size hint controlling how many records are fetched per page while the job paginates. It does not limit how many records you get back — use `max_results` for that. |
+| `fields` | `string \| string[]` | No | Optional list of dotted field paths to include in each record (also accepted as a single comma-separated string). When omitted, all fields permitted for your account are returned. Records in the results file contain exactly the requested fields. The selectable fields are the same as the non-batch `/company/search` endpoint. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  op: and | or | all_of,
+  conditions: (
+    {
+      field: string,
+      type: = | != | < | =< |> | => | in | not_in | contains | not_contains | is_null | is_not_null | (.) | (!) | [
+        .
+      ] | has_all | geo_distance | geo_exclude | geo_polygon,
+      value: string | number | number | boolean | (string | number | number)[] | {
+        location?: string,
+        lat_lng?: number[],
+        distance: number,
+        unit?: km | mi | miles | m | meters | ft | feet
+      } | {
+        points: number[][]
+      }
+    } | {
+      op: and | or | all_of,
+      conditions: (
+        {
+          field: string,
+          type: = | != | < | =< |> | => | in | not_in | contains | not_contains | is_null | is_not_null | (.) | (!) | [
+            .
+          ] | has_all | geo_distance | geo_exclude | geo_polygon,
+          value: string | number | number | boolean | (string | number | number)[] | {
+            location?: string,
+            lat_lng?: number[],
+            distance: number,
+            unit?: km | mi | miles | m | meters | ft | feet
+          } | {
+            points: number[][]
+          }
+        } | (recursive)
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  field: string,
+  order: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runJobLiveSearch
+
+`batches.runJobLiveSearch`
+
+Submit a batch live job-listings search job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runJobLiveSearch({
+	crustdata_company_ids: [634503],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `crustdata_company_ids` | `number[]` | Yes | Crustdata company IDs whose live job listings to fetch. Maximum **10** per job; larger submissions are rejected with `400`. Must be a JSON array of integers; a comma-separated string returns `400`. Resolve IDs from a name, domain, or profile URL with `/company/identify`. |
+| `fields` | `string \| string[]` | No | Optional list of dotted field paths to include in each record (also accepted as a single comma-separated string). When omitted, all fields permitted for your account are returned. The selectable fields are the same as the non-batch `/job/professional_network/search/live` endpoint. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runJobSearch
+
+`batches.runJobSearch`
+
+Submit a batch job-listings search job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runJobSearch({
+	crustdata_company_ids: [6036032],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `crustdata_company_ids` | `number[]` | Yes | Crustdata company IDs whose job listings to retrieve. Maximum **10** per job — larger submissions are rejected with `400`. Must be a JSON array of integers; a comma-separated string returns `400`. Resolve IDs from a name, domain, or profile URL with the free `/company/identify` endpoint. |
+| `fields` | `string \| string[]` | No | Optional list of dotted field paths to include in each record (also accepted as a single comma-separated string). When omitted, all fields permitted for your account are returned. An unsupported value returns `400` with the full list of selectable fields in `metadata.available_fields`. The selectable fields are the same as the non-batch `/job/search` endpoint. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runPersonContactEnrich
+
+`batches.runPersonContactEnrich`
+
+Submit a batch person contact enrichment job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runPersonContactEnrich({
+	professional_network_profile_urls: ['https://www.linkedin.com/in/janedoe'],
+	fields: ['contact'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `professional_network_profile_urls` | `string \| string[]` | No | Person profile URLs to enrich. Maximum 1,000 identifiers per job, larger submissions are rejected with `400`. Also accepted as a single comma-separated string. |
+| `crustdata_person_ids` | `string \| number[]` | No | Crustdata person IDs to enrich, as integers or digit strings. Maximum 1,000 identifiers per job, larger submissions are rejected with `400`. Also accepted as a single comma-separated string. |
+| `fields` | `string \| (contact \| contact.business_emails \| contact.personal_emails \| contact.phone_numbers \| business_email \| personal_contact_info \| personal_contact_info.personal_emails \| personal_contact_info.phone_numbers)[]` | Yes | Required, non-empty list naming which contact kinds to retrieve for each profile (also accepted as a single comma-separated string). Use the names of one style only: - `/person/contact/enrich` names: `contact.business_emails`, `contact.personal_emails`, `contact.phone_numbers`, or `contact` for all three. Records come back as `{original_identifier, internal_id, data: {crustdata_person_id, contact}}`. - Older names: `business_email`, `personal_contact_info.personal_emails`, `personal_contact_info.phone_numbers`, or `personal_contact_info` for both of the last two. Records come back as `{professional_network_url, person_id, business_email, personal_contact_info}`. An empty value returns `400`. A value outside the supported set, or a list that mixes the two styles, returns `400` with all eight names in `metadata.available_fields`. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+| `verified` | `boolean` | No | Keep only business emails that pass a deliverability check. Cached addresses marked `deliverable` or `unknown` are re-checked before the results file is written, and each record's business email list holds only `deliverable` and `catch_all` entries. A record with no surviving address gets an empty list and a message set to `no verified emails found`: `data.contact.business_emails_message` with the `contact.*` names, or `business_email_message` with the older names. Only affects business emails. Adds 0.5 credits per matched person who receives at least one verified business email. |
+| `chunk_size` | `number` | No | Optional internal processing chunk size (number of identifiers per processing unit). Values outside 10-1000 return `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runPersonEnrich
+
+`batches.runPersonEnrich`
+
+Submit a batch person enrichment job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runPersonEnrich({
+	professional_network_profile_urls: ['https://www.linkedin.com/in/dvdhsu/'],
+	fields: ['basic_profile.name', 'basic_profile.headline', 'basic_profile.current_title'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `professional_network_profile_urls` | `string \| string[]` | No | Person profile URLs to enrich. Maximum 10,000 identifiers per job — larger submissions are rejected with `400`. |
+| `crustdata_person_ids` | `string \| number[]` | No | Crustdata person IDs to enrich, as integers or digit strings. Maximum 10,000 identifiers per job, larger submissions are rejected with `400`. Also accepted as a single comma-separated string. |
+| `fields` | `string \| string[]` | No | Optional list of dotted field paths to include in each person record (also accepted as a single comma-separated string). When omitted, the default `basic_profile` and `social_handles` field sets are returned; requested fields are returned in addition to the defaults. An unsupported value returns `400` with the full list of selectable fields in `metadata.available_fields`. The selectable fields are the same as the non-batch `/person/enrich` endpoint. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+| `chunk_size` | `number` | No | Optional internal processing chunk size (number of identifiers per processing unit). Values outside 10-1000 return `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runPersonIdentify
+
+`batches.runPersonIdentify`
+
+Submit a batch person identify (reverse email lookup) job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runPersonIdentify({
+	emails: ['jane@example.com', 'jane.doe91@gmail.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `emails` | `string \| string[]` | No | Emails to reverse-look-up — business or personal addresses. Maximum 300 identifiers per job — larger submissions are rejected with `400`. Result rows carry match_type "email". |
+| `business_emails` | `string \| string[]` | No | Emails to reverse-look-up, resolved the same way as `emails`. Business and personal addresses both resolve. Maximum 300 identifiers per job. Result rows carry match_type "business_email". |
+| `professional_network_profile_urls` | `string \| string[]` | No | Person profile URLs to resolve to their `crustdata_person_id`. Maximum 300 identifiers per job — larger submissions are rejected with `400`. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runPersonLiveEnrich
+
+`batches.runPersonLiveEnrich`
+
+Submit a batch live person enrichment job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runPersonLiveEnrich({
+	professional_network_profile_urls: ['https://www.linkedin.com/in/dvdhsu/'],
+	fields: ['basic_profile.name', 'basic_profile.current_title', 'basic_profile.headline'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `professional_network_profile_urls` | `string \| string[]` | No | Person profile URLs to enrich live. Maximum 300 identifiers per job — larger submissions are rejected with `400`. Also accepted as a single comma-separated string. |
+| `crustdata_person_ids` | `string \| number[]` | No | Crustdata person IDs to enrich live, as integers or digit strings. Maximum 300 identifiers per job, larger submissions are rejected with `400`. Also accepted as a single comma-separated string. |
+| `fields` | `string \| string[]` | No | Optional list of dotted field paths to include in each person record (also accepted as a single comma-separated string). When omitted, the default `basic_profile` and `social_handles` field sets are returned. An unsupported value returns `400` with the full list of selectable fields in `metadata.available_fields`. The selectable fields are the same as the non-batch `/person/professional_network/enrich/live` endpoint. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+| `chunk_size` | `number` | No | Optional internal processing chunk size (number of identifiers per processing unit). Values outside 10-1000 return `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runPersonLiveSearch
+
+`batches.runPersonLiveSearch`
+
+Submit a batch live person search job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runPersonLiveSearch({
+	filters: [{
+		field: 'CURRENT_TITLE',
+		type: 'in',
+		value: ['Software Engineer'],
+	}, {
+		field: 'REGION',
+		type: 'in',
+		value: ['United States'],
+	}],
+	max_results: 2,
+	fields: ['basic_profile.name', 'basic_profile.headline'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `filters` | `object[]` | Yes | Flat list of live person search filter objects. Not the `{op, conditions}` group used by database search — sending a non-list returns `400`. |
+| `max_results` | `number` | No | Total number of records the job will produce. Clamped to the cap of **1,000** — asking for more is silently reduced to the cap, not rejected. Defaults to the cap when omitted. Zero or negative values return `400`. |
+| `fields` | `string \| string[]` | No | Optional list of dotted field paths to include in each record (also accepted as a single comma-separated string). When omitted, all fields permitted for your account are returned. Records in the results file contain exactly the requested fields. The selectable fields are the same as the non-batch `/person/professional_network/search/live` endpoint. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: CURRENT_COMPANY | PAST_COMPANY | CURRENT_TITLE | PAST_TITLE | SCHOOL | COMPANY_HEADQUARTERS | COMPANY_HEADCOUNT | COMPANY_TYPE | FUNCTION | INDUSTRY | REGION | SENIORITY_LEVEL | YEARS_AT_CURRENT_COMPANY | YEARS_IN_CURRENT_POSITION | YEARS_OF_EXPERIENCE | KEYWORD | FIRST_NAME | LAST_NAME | PROFILE_LANGUAGE | RECENTLY_CHANGED_JOBS,
+  type: in | not in | null,
+  value: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runPersonSearch
+
+`batches.runPersonSearch`
+
+Submit a batch person database search job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runPersonSearch({
+	filters: {
+		op: 'and',
+		conditions: [{ field: 'experience.employment_details.current.title', type: '(.)', value: 'engineer' }],
+	},
+	max_results: 2,
+	fields: ['basic_profile.name', 'basic_profile.current_title'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `filters` | `object` | Yes | Boolean group of database search conditions. Unlike the non-batch search endpoints, batch search requires the top level of `filters` to be a group — sending a bare condition returns `400`. Groups can be nested inside `conditions` for complex queries. |
+| `sorts` | `object[]` | No | Optional sort directives applied to matched people in order, identical to the non-batch `/person/search` `sorts` parameter. |
+| `max_results` | `number` | No | Total number of records the job will produce. Clamped to the cap of **10,000** — asking for more is silently reduced to the cap, not rejected. Defaults to the cap when omitted. Zero or negative values return `400`. |
+| `limit_per_page` | `number` | No | Optional internal page-size hint controlling how many records are fetched per page while the job paginates. It does not limit how many records you get back — use `max_results` for that. |
+| `fields` | `string \| string[]` | No | Optional list of dotted field paths to include in each record (also accepted as a single comma-separated string). When omitted, the job returns the same default set as `/person/search` without `fields` and leaves out the premium fields your account pays to receive, such as `skills`, `certifications`, `honors`, `research_profiles`, and the `professional_network` signals. Name them here to get them. Records in the results file contain exactly the requested fields. The selectable fields are the same as the non-batch `/person/search` endpoint. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  op: and | or | all_of,
+  conditions: (
+    {
+      field: string,
+      type: = | != | < | =< |> | => | in | not_in | contains | not_contains | is_null | is_not_null | (.) | (!) | [
+        .
+      ] | has_all | geo_distance | geo_exclude | geo_polygon,
+      value: string | number | number | boolean | (string | number | number)[] | {
+        location?: string,
+        lat_lng?: number[],
+        distance: number,
+        unit?: km | mi | miles | m | meters | ft | feet
+      } | {
+        points: number[][]
+      }
+    } | {
+      op: and | or | all_of,
+      conditions: (
+        {
+          field: string,
+          type: = | != | < | =< |> | => | in | not_in | contains | not_contains | is_null | is_not_null | (.) | (!) | [
+            .
+          ] | has_all | geo_distance | geo_exclude | geo_polygon,
+          value: string | number | number | boolean | (string | number | number)[] | {
+            location?: string,
+            lat_lng?: number[],
+            distance: number,
+            unit?: km | mi | miles | m | meters | ft | feet
+          } | {
+            points: number[][]
+          }
+        } | (recursive)
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  field: string,
+  order: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runPersonVerify
+
+`batches.runPersonVerify`
+
+Submit a batch person verification job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runPersonVerify({
+	professional_network_profile_urls: ['https://www.linkedin.com/in/rishabhhq/'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `professional_network_profile_urls` | `string[]` | Yes | Person profile URLs to verify. Up to 10 per job for now. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+
+## runSocialPostLiveEnrich
+
+`batches.runSocialPostLiveEnrich`
+
+Submit a batch social posts job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.batches.runSocialPostLiveEnrich({
+	professional_network_profile_urls: ['https://www.linkedin.com/in/dvdhsu/'],
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters that name the job in your own system. A submit that repeats a key with the same request returns the first job with `reused: true` and its current status, and starts and charges nothing. The API compares the endpoint, the identifier type, the identifiers in the order you sent them (the identifier of a search job is its query), and the fields the job fetches. It compares those fields after it settles `fields`, in any order, so on `/batch/company/enrich` the lists `["basic_info.name"]` and `["basic_info.primary_domain"]` and a body with no `fields` count as the same request. It does not compare `webhook_url`, `chunk_size`, or the `verified` option of `/batch/person/contact/enrich`. The same key with a different request returns `409`. A refused submit does not use up its key. A key does not expire: it keeps returning its job after the job ends, for as long as the job exists, so send a new key to run the same request again. |
+| `professional_network_profile_urls` | `string \| string[]` | No | Person profile URLs whose recent posts to retrieve. Maximum 10 identifiers per job — larger submissions are rejected with `400`. |
+| `social_post_urls` | `string \| string[]` | No | URLs of individual social posts to resolve. Each URL resolves a single post, so `limit` does not apply. Maximum 10 identifiers per job — larger submissions are rejected with `400`. |
+| `company_professional_network_urls` | `string \| string[]` | No | Company profile URLs whose recent posts to retrieve. Maximum 10 identifiers per job — larger submissions are rejected with `400`. |
+| `crustdata_company_ids` | `string \| number[]` | No | Crustdata company IDs whose recent posts to retrieve. Maximum 10 identifiers per job — larger submissions are rejected with `400`. |
+| `company_names` | `string \| string[]` | No | Company names whose recent posts to retrieve. Maximum 10 identifiers per job — larger submissions are rejected with `400`. |
+| `company_domains` | `string \| string[]` | No | Company website domains whose recent posts to retrieve. Maximum 10 identifiers per job — larger submissions are rejected with `400`. |
+| `limit` | `number` | No | Number of posts to retrieve per identifier. Required for every identifier type except `social_post_urls`, which always resolves a single post. The maximum is **1000**, but drops to **25** when `max_reactors` or `max_comments` is requested. Values outside the allowed range return `400`. |
+| `max_reactors` | `number` | No | Maximum number of reactors to retrieve per post. When greater than 0, the per-identifier `limit` cap drops to 25. Values outside 0-3000 return `400`. |
+| `max_comments` | `number` | No | Maximum number of comments to retrieve per post. When greater than 0, the per-identifier `limit` cap drops to 25. Values outside 0-3000 return `400`. |
+| `post_types` | `string \| (original \| repost)[]` | No | Which post types to include. When omitted, both `original` posts and `repost`s are returned. Also accepted as a single comma-separated string. Any other value returns `400`. |
+| `webhook_url` | `string` | No | Optional URL that receives a POST notification when the job finishes, so you do not have to poll. |
+| `chunk_size` | `number` | No | Optional internal processing chunk size (number of identifiers per processing unit). Values outside 10-1000 return `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | Unique ID of the batch job. Use it to poll `GET /batch/{batch_id}`. |
+| `status` | `string \| null` | No | Job status. A new job is always `pending`. A repeat of an `Idempotency-Key` returns the current status of the first job. Live repeats returned `processing` and `completed`. The API source shows that a repeat can also return `pending` or `failed`. |
+| `entity` | `string \| null` | No | Entity type the job operates on. |
+| `action` | `string \| null` | No | Internal action name for the job. Live endpoints report `enrich_live` / `search_live`, and batch live job search reports `fetch`. The person contact enrichment, identify and verification endpoints report `contact_enrich`, `identify` and `verify`. |
+| `identifier_count` | `number \| null` | No | Number of identifiers submitted. Search jobs always report `1` (the query). |
+| `entities_requested` | `number \| null` | No | Number of entities the job was asked to produce. For enrich jobs this equals `identifier_count`; for search jobs it is `1` until results are known. |
+| `status_url` | `string \| null` | No | Relative URL to poll for the job status (`GET /batch/{batch_id}`). |
+| `reused` | `boolean \| null` | No | `true` when the submit repeats an `Idempotency-Key` with the same request. The response is the first job, and the API started and charged nothing. A new job has no `reused` field. |
+
+
+
+---
+

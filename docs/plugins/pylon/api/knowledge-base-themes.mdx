@@ -1,0 +1,183 @@
+---
+title: "Pylon API: Knowledge Base Themes"
+sidebarTitle: "Knowledge Base Themes"
+description: "Pylon API reference for Knowledge Base Themes: 3 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`knowledgeBaseThemes.get`
+
+Get a knowledge base theme. Returns a theme's editable files, including current draft and published content. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.knowledgeBaseThemes.get({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', theme_id: 'a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base. |
+| `theme_id` | `string` | Yes | The ID of the theme. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assets?: {
+    asset_type?: string | null,
+    content?: string | null,
+    has_unpublished_changes?: boolean | null,
+    published_content?: string | null
+  }[] | null | null,
+  has_unpublished_changes?: boolean | null,
+  id?: string | null,
+  knowledge_base_id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`knowledgeBaseThemes.publish`
+
+Publish a knowledge base theme. Promotes all current draft files to their published versions. Changes become live immediately when this is the knowledge base's active theme. Publishing a theme with no draft changes is a no-op. It publishes the theme's draft to the live knowledge base. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.knowledgeBaseThemes.publish({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', theme_id: 'a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base. |
+| `theme_id` | `string` | Yes | The ID of the theme. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assets?: {
+    asset_type?: string | null,
+    content?: string | null,
+    has_unpublished_changes?: boolean | null,
+    published_content?: string | null
+  }[] | null | null,
+  has_unpublished_changes?: boolean | null,
+  id?: string | null,
+  knowledge_base_id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDraft
+
+`knowledgeBaseThemes.updateDraft`
+
+Update a knowledge base theme draft. Replaces one or more complete theme files in a single atomic draft update. Use the publish endpoint to make the changes live. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.knowledgeBaseThemes.updateDraft({
+	id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e',
+	theme_id: 'a7d9f1b3-5c4e-4b6d-8f8a-2e4a6c8e0a2c',
+	assets: [{ asset_type: 'css', content: '.kb-header { background-color: #1f2a44; }' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base. |
+| `theme_id` | `string` | Yes | The ID of the theme. |
+| `assets` | `object[]` | Yes | The complete theme files to replace. Changes are saved as drafts and are not published. |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  asset_type: string,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assets?: {
+    asset_type?: string | null,
+    content?: string | null,
+    has_unpublished_changes?: boolean | null,
+    published_content?: string | null
+  }[] | null | null,
+  has_unpublished_changes?: boolean | null,
+  id?: string | null,
+  knowledge_base_id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,690 @@
+---
+title: "Outline API: Users"
+sidebarTitle: "Users"
+description: "Outline API reference for Users: 11 `outline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outline API reference](/plugins/outline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`users.activate`
+
+Activate a user
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.users.activate({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  avatarUrl?: string | string | null,
+  color?: string,
+  email?: string,
+  role?: admin | member | viewer | guest,
+  isSuspended?: boolean,
+  lastActiveAt?: string | null,
+  timezone?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  invitedBy?: (recursive) | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outline.api.users.delete({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## info
+
+`users.info`
+
+Retrieve a user
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.users.info({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  avatarUrl?: string | string | null,
+  color?: string,
+  email?: string,
+  role?: admin | member | viewer | guest,
+  isSuspended?: boolean,
+  lastActiveAt?: string | null,
+  timezone?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  invitedBy?: (recursive) | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`users.invite`
+
+Invite users
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outline.api.users.invite({
+	invites: [{ name: 'Reviewer', email: 'reviewer@example.com', role: 'member' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invites` | `object[]` | Yes | — |
+| `suppressEmail` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```text
+{
+  name: string,
+  email: string,
+  role: admin | member | viewer | guest
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sent?: {
+    name?: string,
+    email?: string,
+    role?: admin | member | viewer | guest
+  }[],
+  users?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List all users
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+| `query` | `string` | No | — |
+| `filters` | `object[]` | No | — |
+| `emails` | `string[]` | No | — |
+| `filter` | `all \| invited \| active \| suspended` | No | — |
+| `role` | `admin \| member \| viewer \| guest` | No | — |
+
+Structured `filters` cannot be combined with the deprecated `emails`, `role` or `filter` fields.
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    field: id | name | email | role | createdAt | updatedAt | lastActiveAt | suspendedAt,
+    operator: eq | neq | lt | lte | gt | gte | contains | startsWith | endsWith | containsStrict | startsWithStrict | endsWithStrict | in | notIn | isNull | isNotNull,
+    value?: string | number | boolean | (string | number | boolean)[]
+  } | {
+    operator: AND | OR,
+    filters: (recursive)[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `policies` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  avatarUrl?: string | string | null,
+  color?: string,
+  email?: string,
+  role?: admin | member | viewer | guest,
+  isSuspended?: boolean,
+  lastActiveAt?: string | null,
+  timezone?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  invitedBy?: (recursive) | null
+}[]
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notificationsSubscribe
+
+`users.notificationsSubscribe`
+
+Subscribe to a notification type
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.users.notificationsSubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `documents.publish \| documents.update \| documents.add_user \| collections.add_user \| revisions.create \| collections.create \| comments.create \| comments.resolve \| reactions.create \| documents.mentioned \| comments.mentioned \| documents.group_mentioned \| comments.group_mentioned \| emails.invite_accepted \| emails.onboarding \| emails.features \| emails.export_completed \| access_requests.create` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  avatarUrl?: string | string | null,
+  color?: string,
+  email?: string,
+  role?: admin | member | viewer | guest,
+  isSuspended?: boolean,
+  lastActiveAt?: string | null,
+  timezone?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  invitedBy?: (recursive) | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notificationsUnsubscribe
+
+`users.notificationsUnsubscribe`
+
+Unsubscribe from a notification type
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.users.notificationsUnsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `documents.publish \| documents.update \| documents.add_user \| collections.add_user \| revisions.create \| collections.create \| comments.create \| comments.resolve \| reactions.create \| documents.mentioned \| comments.mentioned \| documents.group_mentioned \| comments.group_mentioned \| emails.invite_accepted \| emails.onboarding \| emails.features \| emails.export_completed \| access_requests.create` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  avatarUrl?: string | string | null,
+  color?: string,
+  email?: string,
+  role?: admin | member | viewer | guest,
+  isSuspended?: boolean,
+  lastActiveAt?: string | null,
+  timezone?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  invitedBy?: (recursive) | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendInvite
+
+`users.resendInvite`
+
+Resend a user invite
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outline.api.users.resendInvite({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## suspend
+
+`users.suspend`
+
+Suspend a user
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.users.suspend({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  avatarUrl?: string | string | null,
+  color?: string,
+  email?: string,
+  role?: admin | member | viewer | guest,
+  isSuspended?: boolean,
+  lastActiveAt?: string | null,
+  timezone?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  invitedBy?: (recursive) | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update a user
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.users.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `language` | `string` | No | — |
+| `avatarUrl` | `string` | No | — |
+| `preferences` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  sidebarSectionOrder?: (starred | shared | collections)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  avatarUrl?: string | string | null,
+  color?: string,
+  email?: string,
+  role?: admin | member | viewer | guest,
+  isSuspended?: boolean,
+  lastActiveAt?: string | null,
+  timezone?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  invitedBy?: (recursive) | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update_role
+
+`users.update_role`
+
+Change a users role
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.users.update_role({ id: '00000000-0000-4000-8000-000000000001', role: 'admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `role` | `admin \| member \| viewer \| guest` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  avatarUrl?: string | string | null,
+  color?: string,
+  email?: string,
+  role?: admin | member | viewer | guest,
+  isSuspended?: boolean,
+  lastActiveAt?: string | null,
+  timezone?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  invitedBy?: (recursive) | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,311 @@
+---
+title: "Walmart Marketplace API: Feeds"
+sidebarTitle: "Feeds"
+description: "Walmart Marketplace API reference for Feeds: 4 `walmart.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadFitmentErrors
+
+`feeds.downloadFitmentErrors`
+
+Download a fitment feed’s processing error report as a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.feeds.downloadFitmentErrors({ feedId: '6da7357b1c3b4c1d9685ca2@931eb96b4', feedType: 'FITMENT_ACES' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string` | Yes | Feed ID of the feed to retrieve the error report for. |
+| `feedType` | `FITMENT_ACES \| FITMENT_PIES` | Yes | Feed type for which the error report should be downloaded. Allowed values: FITMENT_ACES, FITMENT_PIES. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`feeds.get`
+
+Check a bulk feed’s status and optionally retrieve submission results for its items.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.feeds.get({ feedId: '6da7357b1c3b4c1d9685ca2@931eb96b4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string` | Yes | A unique ID returned from the Bulk Upload API, used for tracking the feed file. Special characters must be URL-escaped (for example, '...3456@789...' must be encoded as '...3456%40789'). |
+| `includeDetails` | `string` | No | When true, includes detailed ingestion records for each item in the feed. |
+| `offset` | `string` | No | Zero-based index for pagination of item details. Valid only when `includeDetails` is true. |
+| `limit` | `string` | No | Maximum number of item detail records to return per page. Must be ≤ 50 when `includeDetails` is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Array of errors, if the request was partially successful. |
+| `feedId` | `string \| null` | No | Unique ID used for tracking the feed file. |
+| `feedStatus` | `string \| null` | No | Overall feed processing state. Allowed values: RECEIVED, INPROGRESS, PROCESSED, ERROR. |
+| `ingestionErrors` | `object \| null` | No | List of ingestion errors at the feed level. |
+| `itemsReceived` | `number \| null` | No | Number of items received in the feed. |
+| `itemsSucceeded` | `number \| null` | No | Number of items that processed successfully. |
+| `itemsFailed` | `number \| null` | No | Number of items that failed due to a data or system error. |
+| `itemsProcessing` | `number \| null` | No | Number of items still processing |
+| `offset` | `number \| null` | No | Zero-based index of the first item detail returned in this page. |
+| `limit` | `number \| null` | No | Number of item detail records returned in this page. Cannot be greater than 1000. |
+| `itemDetails` | `object \| null` | No | Item-level ingestion status details in the feed. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  field?: string | null,
+  description?: string | null,
+  info?: string | null,
+  severity?: string | null,
+  category?: string | null,
+  causes?: {
+    code?: string | null,
+    field?: string | null,
+    type?: string | null,
+    description?: string | null
+  }[] | null,
+  errorIdentifiers?: Record<string, {
+  }> | null,
+  component?: string | null,
+  type?: string | null,
+  serviceName?: string | null,
+  gatewayErrorCategory?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ingestionErrors full type">
+
+```text
+{
+  ingestionError?: {
+    type?: string | null,
+    code?: string | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="itemDetails full type">
+
+```text
+{
+  itemIngestionStatus?: {
+    martId?: number | null,
+    sku?: string | null,
+    wpid?: string | null,
+    index?: number | null,
+    ingestionStatus?: string | null,
+    pendingStatusDescription?: string | null,
+    ingestionErrors?: {
+      ingestionError?: {
+        type?: string | null,
+        code?: string | null,
+        description?: string | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`feeds.list`
+
+List bulk feed submissions with status and time filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.feeds.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string` | No | A unique ID returned from the Bulk Upload API, used for tracking the feed file. Special characters must be URL-escaped (for example, '...3456@789...' must be encoded as '...3456%40789'). |
+| `offset` | `string` | No | Zero-based index for pagination of detailed results. |
+| `limit` | `string` | No | Maximum number of entities to return per page. Cannot be greater than 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Array of errors, if the request was partially successful. |
+| `totalResults` | `number \| null` | No | Total number of feeds returned. |
+| `offset` | `number \| null` | No | Zero-based index of the first feed returned in this page. |
+| `limit` | `number \| null` | No | Maximum number of feeds returned in this page. |
+| `results` | `object \| null` | No | Feed status results. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  field?: string | null,
+  description?: string | null,
+  info?: string | null,
+  severity?: string | null,
+  category?: string | null,
+  causes?: {
+    code?: string | null,
+    field?: string | null,
+    type?: string | null,
+    description?: string | null
+  }[] | null,
+  errorIdentifiers?: Record<string, {
+  }> | null,
+  component?: string | null,
+  type?: string | null,
+  serviceName?: string | null,
+  gatewayErrorCategory?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  feed?: {
+    feedId?: string | null,
+    feedSource?: string | null,
+    feedType?: string | null,
+    partnerId?: string | null,
+    itemsReceived?: number | null,
+    itemsSucceeded?: number | null,
+    itemsFailed?: number | null,
+    itemsProcessing?: number | null,
+    feedStatus?: string | null,
+    feedDate?: number | null,
+    batchId?: string | null,
+    modifiedDtm?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`feeds.submit`
+
+Submit a catalog, price or inventory feed file. The selected feed type determines which records the queued job changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.feeds.submit({
+	feedType: 'MP_INVENTORY',
+	file: { base64: 'eyJpbnZlbnRvcnlIZWFkZXIiOiB7InZlcnNpb24iOiAiMS41In0sICJpbnZlbnRvcnkiOiBbeyJza3UiOiAiTVVHLUJMVUUiLCAic2hpcE5vZGVzIjogW3sic2hpcE5vZGUiOiAiVEVTVC1GQyIsICJxdWFudGl0eSI6IHsidW5pdCI6ICJFQUNIIiwgImFtb3VudCI6IDV9fV19XX0=', filename: 'inventory-feed.json', contentType: 'application/json' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedType` | `MP_ITEM \| MP_MAINTENANCE \| MP_INVENTORY \| inventory \| PRICE_AND_PROMOTION \| price` | Yes | The type of feed specifies the nature of the update. Select an option from the drop-down list based on the item specification version and the type of update you need to perform. Example: MP_WFS_ITEM indicates the new WFS Item set up. |
+| `file` | `string \| object \| custom` | Yes | Feed file matching the selected Walmart feed type. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string \| null` | No | A unique identifier returned by the bulk item setup API, used to track and manage the status of the feed file. |
+| `additionalAttributes` | `object \| null` | No | — |
+| `errors` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="additionalAttributes full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

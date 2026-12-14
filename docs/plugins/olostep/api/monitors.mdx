@@ -1,0 +1,1139 @@
+---
+title: "Olostep API: Monitors"
+sidebarTitle: "Monitors"
+description: "Olostep API reference for Monitors: 10 `olostep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Olostep API reference](/plugins/olostep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`monitors.create`
+
+Create Monitor on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.monitors.create({ query: 'How does HTML parsing work?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to monitor, in natural language. |
+| `source_policy` | `object` | No | Optional URL/domain allow and deny lists applied during planning and execution. |
+| `frequency` | `string` | No | Natural-language schedule (for example `every day at 9am`). Minimum interval is every 10 minutes. Schedules use UTC. |
+| `notification` | `object` | No | — |
+| `webhook` | `object` | No | — |
+| `metadata` | `object` | No | — |
+| `output_schema` | `object` | No | JSON Schema for structured extraction output. |
+
+<AccordionGroup>
+<Accordion title="source_policy full type">
+
+```text
+{
+  include_urls?: string[],
+  exclude_urls?: string[],
+  include_domains?: string[],
+  exclude_domains?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  events?: (changed | first_snapshot)[],
+  channels?: {
+    type: email | slack | sms,
+    target: string,
+    events?: (changed | first_snapshot)[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="output_schema full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique monitor identifier (`monitor_…`). |
+| `object` | `string \| null` | No | — |
+| `query` | `string \| null` | No | Monitoring intent in natural language. |
+| `tracked` | `object \| null` | No | Resolved targets the monitor tracks after planning completes. |
+| `source_policy` | `object \| null` | No | Optional URL/domain allow and deny lists applied during planning and execution. |
+| `schedule` | `object \| null` | No | — |
+| `notification` | `object \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `output_schema` | `object \| null` | No | Optional JSON Schema for structured extraction output. |
+| `status` | `string \| null` | No | Monitor lifecycle status. |
+| `error_message` | `string \| null \| null` | No | Present when `status` is `failed`. |
+| `last_run` | `object \| null` | No | Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`. |
+| `agent` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Unix timestamp (seconds). |
+| `updated` | `number \| null` | No | Unix timestamp (seconds). |
+| `total_count` | `number \| null` | No | Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`. |
+| `mermaid_diagram` | `string \| null` | No | Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get. |
+
+<AccordionGroup>
+<Accordion title="tracked full type">
+
+```text
+{
+  type?: string | null | null,
+  urls?: string[] | null,
+  web_query?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source_policy full type">
+
+```text
+{
+  include_urls?: string[] | null,
+  exclude_urls?: string[] | null,
+  include_domains?: string[] | null,
+  exclude_domains?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  frequency?: string | null | null,
+  cron?: string | null | null,
+  timezone?: string | null,
+  next_run_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  events?: string[] | null,
+  channels?: {
+    type?: string | null,
+    target?: string | null,
+    events?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output_schema full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_run full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null,
+  change_detected?: boolean | null | null,
+  ran_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agent full type">
+
+```text
+{
+  id?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`monitors.delete`
+
+Delete Monitor on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.monitors.delete({ monitor_id: 'monitor_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `monitor_id` | `string \| null` | No | — |
+
+
+
+---
+
+## events.list
+
+`monitors.events.list`
+
+List Monitor Events on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.monitors.events.list({ monitor_id: 'monitor_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | Opaque cursor from `next_cursor`. |
+| `count_only` | `1 \| true` | No | When true, returns only `{ "total_count": N }`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    run_id?: string | null | null,
+    created?: number | null | null,
+    changed?: boolean | null | null,
+    summary?: string | null | null,
+    snapshot_url?: string | null | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null | null,
+  total_count?: number | null
+} | {
+  total_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`monitors.get`
+
+Get Monitor on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.monitors.get({ monitor_id: 'monitor_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `include_total_count` | `0 \| 1 \| true \| false` | No | Set to `false` or `0` to omit `total_count`. |
+| `include-diagram` | `1 \| true` | No | When true, includes `mermaid_diagram` for the monitor DAG. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique monitor identifier (`monitor_…`). |
+| `object` | `string \| null` | No | — |
+| `query` | `string \| null` | No | Monitoring intent in natural language. |
+| `tracked` | `object \| null` | No | Resolved targets the monitor tracks after planning completes. |
+| `source_policy` | `object \| null` | No | Optional URL/domain allow and deny lists applied during planning and execution. |
+| `schedule` | `object \| null` | No | — |
+| `notification` | `object \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `output_schema` | `object \| null` | No | Optional JSON Schema for structured extraction output. |
+| `status` | `string \| null` | No | Monitor lifecycle status. |
+| `error_message` | `string \| null \| null` | No | Present when `status` is `failed`. |
+| `last_run` | `object \| null` | No | Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`. |
+| `agent` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Unix timestamp (seconds). |
+| `updated` | `number \| null` | No | Unix timestamp (seconds). |
+| `total_count` | `number \| null` | No | Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`. |
+| `mermaid_diagram` | `string \| null` | No | Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get. |
+
+<AccordionGroup>
+<Accordion title="tracked full type">
+
+```text
+{
+  type?: string | null | null,
+  urls?: string[] | null,
+  web_query?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source_policy full type">
+
+```text
+{
+  include_urls?: string[] | null,
+  exclude_urls?: string[] | null,
+  include_domains?: string[] | null,
+  exclude_domains?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  frequency?: string | null | null,
+  cron?: string | null | null,
+  timezone?: string | null,
+  next_run_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  events?: string[] | null,
+  channels?: {
+    type?: string | null,
+    target?: string | null,
+    events?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output_schema full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_run full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null,
+  change_detected?: boolean | null | null,
+  ran_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agent full type">
+
+```text
+{
+  id?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlanning
+
+`monitors.getPlanning`
+
+Get Monitor Planning.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.monitors.getPlanning({ monitor_id: 'monitor_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spec` | `object \| null` | No | — |
+| `dag` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spec full type">
+
+```text
+{
+  saved_at?: string | null | null,
+  status?: string | null | null,
+  goal?: string | null | null,
+  reasoning?: string | null | null,
+  constraints?: string | null | null,
+  assumptions?: string | null | null,
+  input?: {
+  } | null | null,
+  output?: {
+  } | null | null,
+  chat_history?: {
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dag full type">
+
+```text
+{
+  user_query?: string | null | null,
+  query_intent_mode?: string | null | null,
+  query_intent_stream_change_type?: string | null | null,
+  scrape_strategy?: string | null | null,
+  subtasks?: {
+  }[] | null,
+  graph?: {
+  } | null | null,
+  has_unresolved?: boolean | null,
+  unresolved?: {
+  }[] | null,
+  validation?: {
+    is_valid?: boolean | null,
+    attempts?: number | null,
+    history?: {
+    }[] | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`monitors.list`
+
+List Monitors on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.monitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_deleted` | `true \| false` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitors` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitors full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  query?: string | null,
+  tracked?: {
+    type?: string | null | null,
+    urls?: string[] | null,
+    web_query?: string | null | null
+  } | null,
+  source_policy?: {
+    include_urls?: string[] | null,
+    exclude_urls?: string[] | null,
+    include_domains?: string[] | null,
+    exclude_domains?: string[] | null
+  } | null,
+  schedule?: {
+    frequency?: string | null | null,
+    cron?: string | null | null,
+    timezone?: string | null,
+    next_run_at?: string | null | null
+  } | null,
+  notification?: {
+    events?: string[] | null,
+    channels?: {
+      type?: string | null,
+      target?: string | null,
+      events?: string[] | null
+    }[] | null
+  } | null,
+  webhook?: {
+    url?: string | null
+  } | null | null,
+  output_schema?: {
+  } | null | null,
+  status?: string | null,
+  error_message?: string | null | null,
+  last_run?: {
+    id?: string | null | null,
+    status?: string | null,
+    change_detected?: boolean | null | null,
+    ran_at?: string | null | null
+  } | null | null,
+  agent?: {
+    id?: string | null | null
+  } | null,
+  metadata?: {
+  } | null,
+  created?: number | null,
+  updated?: number | null,
+  total_count?: number | null,
+  mermaid_diagram?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`monitors.pause`
+
+Pause Monitor on the connected Olostep account.
+
+**Risk:** `write`
+
+```ts
+await corsair.olostep.api.monitors.pause({ monitor_id: 'monitor_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique monitor identifier (`monitor_…`). |
+| `object` | `string \| null` | No | — |
+| `query` | `string \| null` | No | Monitoring intent in natural language. |
+| `tracked` | `object \| null` | No | Resolved targets the monitor tracks after planning completes. |
+| `source_policy` | `object \| null` | No | Optional URL/domain allow and deny lists applied during planning and execution. |
+| `schedule` | `object \| null` | No | — |
+| `notification` | `object \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `output_schema` | `object \| null` | No | Optional JSON Schema for structured extraction output. |
+| `status` | `string \| null` | No | Monitor lifecycle status. |
+| `error_message` | `string \| null \| null` | No | Present when `status` is `failed`. |
+| `last_run` | `object \| null` | No | Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`. |
+| `agent` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Unix timestamp (seconds). |
+| `updated` | `number \| null` | No | Unix timestamp (seconds). |
+| `total_count` | `number \| null` | No | Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`. |
+| `mermaid_diagram` | `string \| null` | No | Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get. |
+
+<AccordionGroup>
+<Accordion title="tracked full type">
+
+```text
+{
+  type?: string | null | null,
+  urls?: string[] | null,
+  web_query?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source_policy full type">
+
+```text
+{
+  include_urls?: string[] | null,
+  exclude_urls?: string[] | null,
+  include_domains?: string[] | null,
+  exclude_domains?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  frequency?: string | null | null,
+  cron?: string | null | null,
+  timezone?: string | null,
+  next_run_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  events?: string[] | null,
+  channels?: {
+    type?: string | null,
+    target?: string | null,
+    events?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output_schema full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_run full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null,
+  change_detected?: boolean | null | null,
+  ran_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agent full type">
+
+```text
+{
+  id?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`monitors.resume`
+
+Resume Monitor on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.monitors.resume({ monitor_id: 'monitor_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique monitor identifier (`monitor_…`). |
+| `object` | `string \| null` | No | — |
+| `query` | `string \| null` | No | Monitoring intent in natural language. |
+| `tracked` | `object \| null` | No | Resolved targets the monitor tracks after planning completes. |
+| `source_policy` | `object \| null` | No | Optional URL/domain allow and deny lists applied during planning and execution. |
+| `schedule` | `object \| null` | No | — |
+| `notification` | `object \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `output_schema` | `object \| null` | No | Optional JSON Schema for structured extraction output. |
+| `status` | `string \| null` | No | Monitor lifecycle status. |
+| `error_message` | `string \| null \| null` | No | Present when `status` is `failed`. |
+| `last_run` | `object \| null` | No | Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`. |
+| `agent` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Unix timestamp (seconds). |
+| `updated` | `number \| null` | No | Unix timestamp (seconds). |
+| `total_count` | `number \| null` | No | Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`. |
+| `mermaid_diagram` | `string \| null` | No | Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get. |
+
+<AccordionGroup>
+<Accordion title="tracked full type">
+
+```text
+{
+  type?: string | null | null,
+  urls?: string[] | null,
+  web_query?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source_policy full type">
+
+```text
+{
+  include_urls?: string[] | null,
+  exclude_urls?: string[] | null,
+  include_domains?: string[] | null,
+  exclude_domains?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  frequency?: string | null | null,
+  cron?: string | null | null,
+  timezone?: string | null,
+  next_run_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  events?: string[] | null,
+  channels?: {
+    type?: string | null,
+    target?: string | null,
+    events?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output_schema full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_run full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null,
+  change_detected?: boolean | null | null,
+  ran_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agent full type">
+
+```text
+{
+  id?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runs.get
+
+`monitors.runs.get`
+
+Get Monitor Run on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.monitors.runs.get({ monitor_id: 'monitor_a1b2c3d4e5f6g7h8', run_id: 'run_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string \| null` | No | — |
+| `run_id` | `string \| null` | No | — |
+| `snapshot` | `object \| null` | No | — |
+| `log_group` | `string \| null \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  ts?: number | null,
+  ingestion_ts?: number | null,
+  stream?: string | null,
+  message?: string | null,
+  event?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`monitors.update`
+
+Update Monitor on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.monitors.update({ monitor_id: 'monitor_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `frequency` | `string` | No | Natural-language schedule text. Recreates the internal schedule. |
+| `metadata` | `object` | No | Merged with existing metadata; empty string values delete keys. |
+| `notification` | `object` | No | — |
+| `webhook` | `object \| null` | No | Pass `null` to remove the webhook. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  events?: (changed | first_snapshot)[],
+  channels?: {
+    type: email | slack | sms,
+    target: string,
+    events?: (changed | first_snapshot)[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique monitor identifier (`monitor_…`). |
+| `object` | `string \| null` | No | — |
+| `query` | `string \| null` | No | Monitoring intent in natural language. |
+| `tracked` | `object \| null` | No | Resolved targets the monitor tracks after planning completes. |
+| `source_policy` | `object \| null` | No | Optional URL/domain allow and deny lists applied during planning and execution. |
+| `schedule` | `object \| null` | No | — |
+| `notification` | `object \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `output_schema` | `object \| null` | No | Optional JSON Schema for structured extraction output. |
+| `status` | `string \| null` | No | Monitor lifecycle status. |
+| `error_message` | `string \| null \| null` | No | Present when `status` is `failed`. |
+| `last_run` | `object \| null` | No | Latest snapshot summary. Included on `GET /v1/monitors/{monitor_id}`. |
+| `agent` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Unix timestamp (seconds). |
+| `updated` | `number \| null` | No | Unix timestamp (seconds). |
+| `total_count` | `number \| null` | No | Total snapshot count. Included on `GET /v1/monitors/{monitor_id}` unless `include_total_count=false`. |
+| `mermaid_diagram` | `string \| null` | No | Mermaid flowchart of the monitor DAG. Included when `include-diagram=true` on get. |
+
+<AccordionGroup>
+<Accordion title="tracked full type">
+
+```text
+{
+  type?: string | null | null,
+  urls?: string[] | null,
+  web_query?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source_policy full type">
+
+```text
+{
+  include_urls?: string[] | null,
+  exclude_urls?: string[] | null,
+  include_domains?: string[] | null,
+  exclude_domains?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  frequency?: string | null | null,
+  cron?: string | null | null,
+  timezone?: string | null,
+  next_run_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  events?: string[] | null,
+  channels?: {
+    type?: string | null,
+    target?: string | null,
+    events?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output_schema full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_run full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null,
+  change_detected?: boolean | null | null,
+  ran_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agent full type">
+
+```text
+{
+  id?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2703 @@
+---
+title: "Auth0 API: Organizations"
+sidebarTitle: "Organizations"
+description: "Auth0 API reference for Organizations: 49 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clientGrants.create
+
+`organizations.clientGrants.create`
+
+Associate a client grant with an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.clientGrants.create({ id: 'org_0000000000', grant_id: 'gr_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `grant_id` | `string` | Yes | A Client Grant ID to add to the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grant_id` | `string \| null` | No | ID of the client grant. |
+| `client_id` | `string \| null` | No | ID of the client. |
+| `audience` | `string \| null` | No | The audience (API identifier) of this client grant |
+| `scope` | `string[] \| null` | No | Scopes allowed for this client grant. |
+| `organization_usage` | `string \| null` | No | Defines whether organizations can be used with client credentials exchanges for this grant. |
+| `allow_any_organization` | `boolean \| null` | No | If enabled, any organization can be used with this grant. If disabled (default), the grant must be explicitly assigned to the desired organizations. |
+
+
+
+---
+
+## clientGrants.delete
+
+`organizations.clientGrants.delete`
+
+Remove a client grant from an organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.organizations.clientGrants.delete({ id: 'org_0000000000', grant_id: 'gr_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `grant_id` | `string` | Yes | The Client Grant ID to remove from the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## clientGrants.list
+
+`organizations.clientGrants.list`
+
+Get client grants associated to an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.clientGrants.list({ id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `audience` | `string` | No | Optional filter on audience of the client grant. |
+| `client_id` | `string` | No | Optional filter on client_id of the client grant. |
+| `grant_ids` | `string[]` | No | Optional filter on the ID of the client grant. Must be URL encoded and may be specified multiple times (max 10).&lt;br /&gt;&lt;b&gt;e.g.&lt;/b&gt; &lt;i&gt;../client-grants?grant_ids=id1&grant_ids=id2&lt;/i&gt; |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  client_id?: string | null,
+  audience?: string | null,
+  scope?: string[] | null,
+  organization_usage?: string | null,
+  allow_any_organization?: boolean | null,
+  subject_type?: string | null,
+  allow_all_scopes?: boolean | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  client_grants?: {
+    id?: string | null,
+    client_id?: string | null,
+    audience?: string | null,
+    scope?: string[] | null,
+    organization_usage?: string | null,
+    allow_any_organization?: boolean | null,
+    subject_type?: string | null,
+    allow_all_scopes?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clients.create
+
+`organizations.clients.create`
+
+Associate clients with an organization. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.clients.create({
+	id: 'org_0000000000',
+	clients: [{ client_id: 'm8DAxghyfE0KdpzogfXgMSxrkCSdKVEF', use_for_member_access: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `clients` | `object[]` | Yes | List of clients to associate with the organization. |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  client_id: string,
+  use_for_member_access: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  client_id?: string | null,
+  use_for_member_access?: boolean | null,
+  client?: {
+    name?: string | null,
+    app_type?: string | null,
+    logo_uri?: string | null | null,
+    is_first_party?: boolean | null,
+    grant_types?: string[] | null,
+    organization_usage?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clients.deleteMany
+
+`organizations.clients.deleteMany`
+
+Remove client associations from an organization. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.organizations.clients.deleteMany({
+	id: 'org_0000000000',
+	clients: ['m8DAxghyfE0KdpzogfXgMSxrkCSdKVEF'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `clients` | `string[]` | Yes | List of client IDs to disassociate from the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## clients.get
+
+`organizations.clients.get`
+
+Get an organization client association. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.clients.get({ id: 'org_0000000000', client_id: 'm8DAxghyfE0KdpzogfXgMSxrkCSdKVEF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `client_id` | `string` | Yes | ID of the client association to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| null` | No | The identifier of the client associated with the organization. |
+| `use_for_member_access` | `boolean \| null` | No | Whether this client is used for member access to the organization. |
+| `client` | `object \| null` | No | Metadata about the associated client. |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  name?: string | null,
+  app_type?: string | null,
+  logo_uri?: string | null | null,
+  is_first_party?: boolean | null,
+  grant_types?: string[] | null,
+  organization_usage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clients.list
+
+`organizations.clients.list`
+
+List organization client associations. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.clients.list({ id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. Values greater than the maximum of 100 are capped at 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | The list of clients associated with the organization. |
+| `next` | `string \| null` | No | An opaque token that, when present, can be passed as the `from` query parameter to retrieve the next page of results. |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  client_id?: string | null,
+  use_for_member_access?: boolean | null,
+  client?: {
+    name?: string | null,
+    app_type?: string | null,
+    logo_uri?: string | null | null,
+    is_first_party?: boolean | null,
+    grant_types?: string[] | null,
+    organization_usage?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clients.update
+
+`organizations.clients.update`
+
+Update an organization client association. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.clients.update({ id: 'org_0000000000', client_id: 'm8DAxghyfE0KdpzogfXgMSxrkCSdKVEF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `client_id` | `string` | Yes | ID of the client association to update. |
+| `use_for_member_access` | `boolean` | No | Whether this client is used for member access to the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| null` | No | The identifier of the client associated with the organization. |
+| `use_for_member_access` | `boolean \| null` | No | Whether this client is used for member access to the organization. |
+| `client` | `object \| null` | No | Metadata about the associated client. |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  name?: string | null,
+  app_type?: string | null,
+  logo_uri?: string | null | null,
+  is_first_party?: boolean | null,
+  grant_types?: string[] | null,
+  organization_usage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.create
+
+`organizations.connections.create`
+
+Add a connection to an organization. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.connections.create({ id: 'org_0000000000', connection_id: 'con_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `organization_connection_name` | `string` | No | Name of the connection in the scope of this organization. |
+| `assign_membership_on_login` | `boolean` | No | When true, all users that log in with this connection will be automatically granted membership in the organization. When false, users must be granted membership in the organization before logging in with this connection. |
+| `show_as_button` | `boolean` | No | Determines whether a connection should be displayed on this organization’s login prompt. Only applicable for enterprise connections. Default: true. |
+| `is_signup_enabled` | `boolean` | No | Determines whether organization signup should be enabled for this organization connection. Only applicable for database connections. Default: false. |
+| `organization_access_level` | `none \| readonly \| limited \| full` | No | Access level for the organization (e.g., "none", "full"). |
+| `organization_member_access_level` | `none \| readonly \| limited \| full` | No | Access level for the organization member (e.g., "none", "full"). |
+| `is_enabled` | `boolean` | No | Whether the connection is enabled for the organization. |
+| `connection_id` | `string` | Yes | Connection identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_connection_name` | `string \| null` | No | Name of the connection in the scope of this organization. |
+| `assign_membership_on_login` | `boolean \| null` | No | When true, all users that log in with this connection will be automatically granted membership in the organization. When false, users must be granted membership in the organization before logging in with this connection. |
+| `show_as_button` | `boolean \| null` | No | Determines whether a connection should be displayed on this organization’s login prompt. Only applicable for enterprise connections. Default: true. |
+| `is_signup_enabled` | `boolean \| null` | No | Determines whether organization signup should be enabled for this organization connection. Only applicable for database connections. Default: false. |
+| `organization_access_level` | `string \| null` | No | Access level for the organization (e.g., "none", "full"). |
+| `organization_member_access_level` | `string \| null` | No | Access level for the organization member (e.g., "none", "full"). |
+| `is_enabled` | `boolean \| null` | No | Whether the connection is enabled for the organization. |
+| `connection_id` | `string \| null` | No | Connection identifier. |
+| `connection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connection full type">
+
+```text
+{
+  name?: string | null,
+  strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.delete
+
+`organizations.connections.delete`
+
+Delete a connection from an organization. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.organizations.connections.delete({ id: 'org_0000000000', connection_id: 'con_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `connection_id` | `string` | Yes | Connection identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## connections.get
+
+`organizations.connections.get`
+
+Get a specific connection associated with an organization. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.connections.get({ id: 'org_0000000000', connection_id: 'con_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `connection_id` | `string` | Yes | Connection identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_connection_name` | `string \| null` | No | Name of the connection in the scope of this organization. |
+| `assign_membership_on_login` | `boolean \| null` | No | When true, all users that log in with this connection will be automatically granted membership in the organization. When false, users must be granted membership in the organization before logging in with this connection. |
+| `show_as_button` | `boolean \| null` | No | Determines whether a connection should be displayed on this organization’s login prompt. Only applicable for enterprise connections. Default: true. |
+| `is_signup_enabled` | `boolean \| null` | No | Determines whether organization signup should be enabled for this organization connection. Only applicable for database connections. Default: false. |
+| `organization_access_level` | `string \| null` | No | Access level for the organization (e.g., "none", "full"). |
+| `organization_member_access_level` | `string \| null` | No | Access level for the organization member (e.g., "none", "full"). |
+| `is_enabled` | `boolean \| null` | No | Whether the connection is enabled for the organization. |
+| `connection_id` | `string \| null` | No | Connection identifier. |
+| `connection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connection full type">
+
+```text
+{
+  name?: string | null,
+  strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.list
+
+`organizations.connections.list`
+
+Get connections associated with an organization. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.connections.list({ id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+| `is_enabled` | `boolean` | No | Filter connections by enabled status. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  organization_connection_name?: string | null,
+  assign_membership_on_login?: boolean | null,
+  show_as_button?: boolean | null,
+  is_signup_enabled?: boolean | null,
+  organization_access_level?: string | null,
+  organization_member_access_level?: string | null,
+  is_enabled?: boolean | null,
+  connection_id?: string | null,
+  connection?: {
+    name?: string | null,
+    strategy?: string | null
+  } | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  connections?: {
+    organization_connection_name?: string | null,
+    assign_membership_on_login?: boolean | null,
+    show_as_button?: boolean | null,
+    is_signup_enabled?: boolean | null,
+    organization_access_level?: string | null,
+    organization_member_access_level?: string | null,
+    is_enabled?: boolean | null,
+    connection_id?: string | null,
+    connection?: {
+      name?: string | null,
+      strategy?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## connections.update
+
+`organizations.connections.update`
+
+Update a connection for an organization. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.connections.update({ id: 'org_0000000000', connection_id: 'con_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `connection_id` | `string` | Yes | Connection identifier. |
+| `organization_connection_name` | `string \| null` | No | Name of the connection in the scope of this organization. |
+| `assign_membership_on_login` | `boolean` | No | When true, all users that log in with this connection will be automatically granted membership in the organization. When false, users must be granted membership in the organization before logging in with this connection. |
+| `show_as_button` | `boolean` | No | Determines whether a connection should be displayed on this organization’s login prompt. Only applicable for enterprise connections. Default: true. |
+| `is_signup_enabled` | `boolean` | No | Determines whether organization signup should be enabled for this organization connection. Only applicable for database connections. Default: false. |
+| `organization_access_level` | `none \| readonly \| limited \| full \| null` | No | Access level for the organization (e.g., "none", "full"). |
+| `organization_member_access_level` | `none \| readonly \| limited \| full \| null` | No | Access level for the organization member (e.g., "none", "full"). |
+| `is_enabled` | `boolean \| null` | No | Whether the connection is enabled for the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_connection_name` | `string \| null` | No | Name of the connection in the scope of this organization. |
+| `assign_membership_on_login` | `boolean \| null` | No | When true, all users that log in with this connection will be automatically granted membership in the organization. When false, users must be granted membership in the organization before logging in with this connection. |
+| `show_as_button` | `boolean \| null` | No | Determines whether a connection should be displayed on this organization’s login prompt. Only applicable for enterprise connections. Default: true. |
+| `is_signup_enabled` | `boolean \| null` | No | Determines whether organization signup should be enabled for this organization connection. Only applicable for database connections. Default: false. |
+| `organization_access_level` | `string \| null` | No | Access level for the organization (e.g., "none", "full"). |
+| `organization_member_access_level` | `string \| null` | No | Access level for the organization member (e.g., "none", "full"). |
+| `is_enabled` | `boolean \| null` | No | Whether the connection is enabled for the organization. |
+| `connection_id` | `string \| null` | No | Connection identifier. |
+| `connection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connection full type">
+
+```text
+{
+  name?: string | null,
+  strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`organizations.create`
+
+Create an Organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.create({ name: 'customer-support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of this organization. |
+| `display_name` | `string` | No | Friendly name of this organization. |
+| `branding` | `object` | No | Theme defines how to style the login pages. |
+| `metadata` | `Record<string, string \| null>` | No | Metadata associated with the organization, in the form of an object with string values (max 255 chars). Maximum of 25 metadata properties allowed. |
+| `enabled_connections` | `object[]` | No | Connections that will be enabled for this organization. See POST enabled_connections endpoint for the object format. (Max of 10 connections allowed) |
+| `token_quota` | `object` | No | — |
+| `third_party_client_access` | `block \| allow` | No | Controls whether this organization can be used in user flows with third-party clients. Defaults to `block`. |
+| `is_app_entitlement_active` | `boolean` | No | Whether app entitlement is active for this organization. |
+
+<AccordionGroup>
+<Accordion title="branding full type">
+
+```text
+{
+  logo_url?: string,
+  colors?: {
+    primary: string,
+    page_background: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="enabled_connections full type">
+
+```text
+{
+  connection_id: string,
+  assign_membership_on_login?: boolean,
+  show_as_button?: boolean,
+  is_signup_enabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="token_quota full type">
+
+```text
+{
+  client_credentials: {
+    enforce?: boolean,
+    per_day?: number,
+    per_hour?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Organization identifier. |
+| `name` | `string \| null` | No | The name of this organization. |
+| `display_name` | `string \| null` | No | Friendly name of this organization. |
+| `branding` | `object \| null` | No | Theme defines how to style the login pages. |
+| `metadata` | `Record<string, string \| null> \| null` | No | Metadata associated with the organization, in the form of an object with string values (max 255 chars). Maximum of 25 metadata properties allowed. |
+| `token_quota` | `object \| null` | No | — |
+| `third_party_client_access` | `string \| null` | No | Controls whether this organization can be used in user flows with third-party clients. Defaults to `block`. |
+| `is_app_entitlement_active` | `boolean \| null` | No | Whether app entitlement is active for this organization. |
+| `client` | `object \| null` | No | The organization's association with the client passed in the &lt;code&gt;include_client_association_for&lt;/code&gt; query parameter. |
+| `enabled_connections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="branding full type">
+
+```text
+{
+  logo_url?: string | null,
+  colors?: {
+    primary?: string | null,
+    page_background?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="token_quota full type">
+
+```text
+{
+  client_credentials?: {
+    enforce?: boolean | null,
+    per_day?: number | null,
+    per_hour?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  use_for_member_access?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="enabled_connections full type">
+
+```text
+{
+  connection_id?: string | null,
+  assign_membership_on_login?: boolean | null,
+  show_as_button?: boolean | null,
+  is_signup_enabled?: boolean | null,
+  connection?: {
+    name?: string | null,
+    strategy?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`organizations.delete`
+
+Delete organization (DELETE /organizations/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.organizations.delete({ id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## discoveryDomains.create
+
+`organizations.discoveryDomains.create`
+
+Create an organization discovery domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.discoveryDomains.create({ id: 'org_0000000000', domain: 'login.mycompany.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `domain` | `string` | Yes | The domain name to associate with the organization e.g. acme.com. |
+| `status` | `pending \| verified` | No | The verification status of the discovery domain. |
+| `use_for_organization_discovery` | `boolean` | No | Indicates whether this domain should be used for organization discovery. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Organization discovery domain identifier. |
+| `domain` | `string \| null` | No | The domain name to associate with the organization e.g. acme.com. |
+| `status` | `string \| null` | No | The verification status of the discovery domain. |
+| `use_for_organization_discovery` | `boolean \| null` | No | Indicates whether this domain should be used for organization discovery. |
+| `verification_txt` | `string \| null` | No | A unique token generated for the discovery domain. This must be placed in a DNS TXT record at the location specified by the verification_host field to prove domain ownership. |
+| `verification_host` | `string \| null` | No | The full domain where the TXT record should be added. |
+
+
+
+---
+
+## discoveryDomains.delete
+
+`organizations.discoveryDomains.delete`
+
+Delete an organization discovery domain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.organizations.discoveryDomains.delete({ id: 'org_0000000000', discovery_domain_id: 'ddm_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `discovery_domain_id` | `string` | Yes | ID of the discovery domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## discoveryDomains.get
+
+`organizations.discoveryDomains.get`
+
+Retrieve an organization discovery domain by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.discoveryDomains.get({ id: 'org_0000000000', discovery_domain_id: 'ddm_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `discovery_domain_id` | `string` | Yes | ID of the discovery domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Organization discovery domain identifier. |
+| `domain` | `string \| null` | No | The domain name to associate with the organization e.g. acme.com. |
+| `status` | `string \| null` | No | The verification status of the discovery domain. |
+| `use_for_organization_discovery` | `boolean \| null` | No | Indicates whether this domain should be used for organization discovery. |
+| `verification_txt` | `string \| null` | No | A unique token generated for the discovery domain. This must be placed in a DNS TXT record at the location specified by the verification_host field to prove domain ownership. |
+| `verification_host` | `string \| null` | No | The full domain where the TXT record should be added. |
+
+
+
+---
+
+## discoveryDomains.list
+
+`organizations.discoveryDomains.list`
+
+Retrieve all organization discovery domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.discoveryDomains.list({ id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  id?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  use_for_organization_discovery?: boolean | null,
+  verification_txt?: string | null,
+  verification_host?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discoveryDomains.update
+
+`organizations.discoveryDomains.update`
+
+Update an organization discovery domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.discoveryDomains.update({ id: 'org_0000000000', discovery_domain_id: 'ddm_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `discovery_domain_id` | `string` | Yes | ID of the discovery domain to update. |
+| `status` | `pending \| verified` | No | The verification status of the discovery domain. |
+| `use_for_organization_discovery` | `boolean` | No | Indicates whether this domain should be used for organization discovery. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Organization discovery domain identifier. |
+| `domain` | `string \| null` | No | The domain name to associate with the organization e.g. acme.com. |
+| `status` | `string \| null` | No | The verification status of the discovery domain. |
+| `use_for_organization_discovery` | `boolean \| null` | No | Indicates whether this domain should be used for organization discovery. |
+| `verification_txt` | `string \| null` | No | A unique token generated for the discovery domain. This must be placed in a DNS TXT record at the location specified by the verification_host field to prove domain ownership. |
+| `verification_host` | `string \| null` | No | The full domain where the TXT record should be added. |
+
+
+
+---
+
+## discoveryDomainsName.get
+
+`organizations.discoveryDomainsName.get`
+
+Retrieve an organization discovery domain by domain name.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.discoveryDomainsName.get({ id: 'org_0000000000', discovery_domain: 'mycompany.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `discovery_domain` | `string` | Yes | Domain name of the discovery domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Organization discovery domain identifier. |
+| `domain` | `string \| null` | No | The domain name to associate with the organization e.g. acme.com. |
+| `status` | `string \| null` | No | The verification status of the discovery domain. |
+| `use_for_organization_discovery` | `boolean \| null` | No | Indicates whether this domain should be used for organization discovery. |
+| `verification_txt` | `string \| null` | No | A unique token generated for the discovery domain. This must be placed in a DNS TXT record at the location specified by the verification_host field to prove domain ownership. |
+| `verification_host` | `string \| null` | No | The full domain where the TXT record should be added. |
+
+
+
+---
+
+## enabledConnections.create
+
+`organizations.enabledConnections.create`
+
+Add connections to an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.enabledConnections.create({ id: 'org_0000000000', connection_id: 'con_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `connection_id` | `string` | Yes | Single connection ID to add to the organization. |
+| `assign_membership_on_login` | `boolean` | No | When true, all users that log in with this connection will be automatically granted membership in the organization. When false, users must be granted membership in the organization before logging in with this connection. |
+| `is_signup_enabled` | `boolean` | No | Determines whether organization signup should be enabled for this organization connection. Only applicable for database connections. Default: false. |
+| `show_as_button` | `boolean` | No | Determines whether a connection should be displayed on this organization’s login prompt. Only applicable for enterprise connections. Default: true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | ID of the connection. |
+| `assign_membership_on_login` | `boolean \| null` | No | When true, all users that log in with this connection will be automatically granted membership in the organization. When false, users must be granted membership in the organization before logging in with this connection. |
+| `show_as_button` | `boolean \| null` | No | Determines whether a connection should be displayed on this organization’s login prompt. Only applicable for enterprise connections. Default: true. |
+| `is_signup_enabled` | `boolean \| null` | No | Determines whether organization signup should be enabled for this organization connection. Only applicable for database connections. Default: false. |
+| `connection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connection full type">
+
+```text
+{
+  name?: string | null,
+  strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enabledConnections.delete
+
+`organizations.enabledConnections.delete`
+
+Delete connections from an organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.organizations.enabledConnections.delete({ id: 'org_0000000000', connectionId: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `connectionId` | `string` | Yes | Connection identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## enabledConnections.get
+
+`organizations.enabledConnections.get`
+
+Get an enabled connection for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.enabledConnections.get({ id: 'org_0000000000', connectionId: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `connectionId` | `string` | Yes | Connection identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | ID of the connection. |
+| `assign_membership_on_login` | `boolean \| null` | No | When true, all users that log in with this connection will be automatically granted membership in the organization. When false, users must be granted membership in the organization before logging in with this connection. |
+| `show_as_button` | `boolean \| null` | No | Determines whether a connection should be displayed on this organization’s login prompt. Only applicable for enterprise connections. Default: true. |
+| `is_signup_enabled` | `boolean \| null` | No | Determines whether organization signup should be enabled for this organization connection. Only applicable for database connections. Default: false. |
+| `connection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connection full type">
+
+```text
+{
+  name?: string | null,
+  strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enabledConnections.list
+
+`organizations.enabledConnections.list`
+
+Get connections enabled for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.enabledConnections.list({ id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  connection_id?: string | null,
+  assign_membership_on_login?: boolean | null,
+  show_as_button?: boolean | null,
+  is_signup_enabled?: boolean | null,
+  connection?: {
+    name?: string | null,
+    strategy?: string | null
+  } | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  enabled_connections?: {
+    connection_id?: string | null,
+    assign_membership_on_login?: boolean | null,
+    show_as_button?: boolean | null,
+    is_signup_enabled?: boolean | null,
+    connection?: {
+      name?: string | null,
+      strategy?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enabledConnections.update
+
+`organizations.enabledConnections.update`
+
+Update the Connection of an Organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.enabledConnections.update({ id: 'org_0000000000', connectionId: 'con_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `connectionId` | `string` | Yes | Connection identifier. |
+| `assign_membership_on_login` | `boolean` | No | When true, all users that log in with this connection will be automatically granted membership in the organization. When false, users must be granted membership in the organization before logging in with this connection. |
+| `is_signup_enabled` | `boolean` | No | Determines whether organization signup should be enabled for this organization connection. Only applicable for database connections. Default: false. |
+| `show_as_button` | `boolean` | No | Determines whether a connection should be displayed on this organization’s login prompt. Only applicable for enterprise connections. Default: true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| null` | No | ID of the connection. |
+| `assign_membership_on_login` | `boolean \| null` | No | When true, all users that log in with this connection will be automatically granted membership in the organization. When false, users must be granted membership in the organization before logging in with this connection. |
+| `show_as_button` | `boolean \| null` | No | Determines whether a connection should be displayed on this organization’s login prompt. Only applicable for enterprise connections. Default: true. |
+| `is_signup_enabled` | `boolean \| null` | No | Determines whether organization signup should be enabled for this organization connection. Only applicable for database connections. Default: false. |
+| `connection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connection full type">
+
+```text
+{
+  name?: string | null,
+  strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`organizations.get`
+
+Get organization (GET /organizations/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.get({ id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Organization identifier. |
+| `name` | `string \| null` | No | The name of this organization. |
+| `display_name` | `string \| null` | No | Friendly name of this organization. |
+| `branding` | `object \| null` | No | Theme defines how to style the login pages. |
+| `metadata` | `Record<string, string \| null> \| null` | No | Metadata associated with the organization, in the form of an object with string values (max 255 chars). Maximum of 25 metadata properties allowed. |
+| `token_quota` | `object \| null` | No | — |
+| `third_party_client_access` | `string \| null` | No | Controls whether this organization can be used in user flows with third-party clients. Defaults to `block`. |
+| `is_app_entitlement_active` | `boolean \| null` | No | Whether app entitlement is active for this organization. |
+| `client` | `object \| null` | No | The organization's association with the client passed in the &lt;code&gt;include_client_association_for&lt;/code&gt; query parameter. |
+
+<AccordionGroup>
+<Accordion title="branding full type">
+
+```text
+{
+  logo_url?: string | null,
+  colors?: {
+    primary?: string | null,
+    page_background?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="token_quota full type">
+
+```text
+{
+  client_credentials?: {
+    enforce?: boolean | null,
+    per_day?: number | null,
+    per_hour?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  use_for_member_access?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.list
+
+`organizations.groups.list`
+
+List the groups that are assigned to the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.groups.list({ organization_id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_id?: string | null,
+  connection_id?: string | null,
+  tenant_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groupsRoles.create
+
+`organizations.groupsRoles.create`
+
+Assign roles to a group in an organization context.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.groupsRoles.create({
+	organization_id: 'org_0000000000',
+	group_id: 'grp_123456789ABCDE',
+	roles: ['rol_0000000000000001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization |
+| `group_id` | `string` | Yes | ID of the group |
+| `roles` | `string[]` | Yes | Array of role IDs to assign to organization group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## groupsRoles.deleteMany
+
+`organizations.groupsRoles.deleteMany`
+
+Remove roles assigned to a group in an organization context.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.organizations.groupsRoles.deleteMany({
+	organization_id: 'org_0000000000',
+	group_id: 'grp_123456789ABCDE',
+	roles: ['rol_0000000000000001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization |
+| `group_id` | `string` | Yes | ID of the group |
+| `roles` | `string[]` | Yes | Array of role IDs to delete from organization group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## groupsRoles.list
+
+`organizations.groupsRoles.list`
+
+List the roles assigned to a group in the context of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.groupsRoles.list({ organization_id: 'org_0000000000', group_id: 'grp_123456789ABCDE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization |
+| `group_id` | `string` | Yes | ID of the group |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  owner_id?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitations.create
+
+`organizations.invitations.create`
+
+Create invitations to an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.organizations.invitations.create({
+	id: 'org_0000000000',
+	inviter: { name: 'customer-support' },
+	invitee: { email: 'ada@mycompany.org' },
+	client_id: 'AaiyAPdpYdesoKnqjj8HJqRn4T5titww',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `customDomain` | `string` | No | Custom domain to be used for this request |
+| `inviter` | `object` | Yes | — |
+| `invitee` | `object` | Yes | — |
+| `client_id` | `string` | Yes | Auth0 client ID. Used to resolve the application's login initiation endpoint. |
+| `connection_id` | `string` | No | The id of the connection to force invitee to authenticate with. |
+| `app_metadata` | `object` | No | Data related to the user that does affect the application's core functionality. |
+| `user_metadata` | `object` | No | Data related to the user that does not affect the application's core functionality. |
+| `ttl_sec` | `number` | No | Number of seconds for which the invitation is valid before expiration. If unspecified or set to 0, this value defaults to 604800 seconds (7 days). Max value: 2592000 seconds (30 days). |
+| `roles` | `string[]` | No | List of roles IDs to associated with the user. |
+| `send_invitation_email` | `boolean` | No | Whether the user will receive an invitation email (true) or no email (false), true by default |
+
+<AccordionGroup>
+<Accordion title="inviter full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="invitee full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="app_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="user_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the user invitation. |
+| `organization_id` | `string \| null` | No | Organization identifier. |
+| `inviter` | `object \| null` | No | — |
+| `invitee` | `object \| null` | No | — |
+| `invitation_url` | `string \| null` | No | The invitation url to be send to the invitee. |
+| `created_at` | `string \| null` | No | The ISO 8601 formatted timestamp representing the creation time of the invitation. |
+| `expires_at` | `string \| null` | No | The ISO 8601 formatted timestamp representing the expiration time of the invitation. |
+| `client_id` | `string \| null` | No | Auth0 client ID. Used to resolve the application's login initiation endpoint. |
+| `connection_id` | `string \| null` | No | The id of the connection to force invitee to authenticate with. |
+| `app_metadata` | `object \| null` | No | Data related to the user that does affect the application's core functionality. |
+| `user_metadata` | `object \| null` | No | Data related to the user that does not affect the application's core functionality. |
+| `roles` | `string[] \| null` | No | List of roles IDs to associated with the user. |
+| `ticket_id` | `string \| null` | No | The id of the invitation ticket |
+
+<AccordionGroup>
+<Accordion title="inviter full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invitee full type">
+
+```text
+{
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="app_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="user_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitations.delete
+
+`organizations.invitations.delete`
+
+Delete an invitation to an Organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.organizations.invitations.delete({ id: 'org_0000000000', invitation_id: 'f81dWWYW6gzGGicxT8Ha0txBkGNcAcYr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `invitation_id` | `string` | Yes | The id of the user invitation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## invitations.get
+
+`organizations.invitations.get`
+
+Get a specific invitation to an Organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.invitations.get({ id: 'org_0000000000', invitation_id: 'f81dWWYW6gzGGicxT8Ha0txBkGNcAcYr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `invitation_id` | `string` | Yes | The id of the user invitation. |
+| `fields` | `string` | No | Comma-separated list of fields to include or exclude (based on value provided for include_fields) in the result. Leave empty to retrieve all fields. |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). Defaults to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the user invitation. |
+| `organization_id` | `string \| null` | No | Organization identifier. |
+| `inviter` | `object \| null` | No | — |
+| `invitee` | `object \| null` | No | — |
+| `invitation_url` | `string \| null` | No | The invitation url to be send to the invitee. |
+| `created_at` | `string \| null` | No | The ISO 8601 formatted timestamp representing the creation time of the invitation. |
+| `expires_at` | `string \| null` | No | The ISO 8601 formatted timestamp representing the expiration time of the invitation. |
+| `client_id` | `string \| null` | No | Auth0 client ID. Used to resolve the application's login initiation endpoint. |
+| `connection_id` | `string \| null` | No | The id of the connection to force invitee to authenticate with. |
+| `app_metadata` | `object \| null` | No | Data related to the user that does affect the application's core functionality. |
+| `user_metadata` | `object \| null` | No | Data related to the user that does not affect the application's core functionality. |
+| `roles` | `string[] \| null` | No | List of roles IDs to associated with the user. |
+| `ticket_id` | `string \| null` | No | The id of the invitation ticket |
+
+<AccordionGroup>
+<Accordion title="inviter full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invitee full type">
+
+```text
+{
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="app_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="user_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitations.list
+
+`organizations.invitations.list`
+
+Get invitations to an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.invitations.list({ id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | When true, return results inside an object that also contains the start and limit. When false (default), a direct array of results is returned. We do not yet support returning the total invitations count. |
+| `fields` | `string` | No | Comma-separated list of fields to include or exclude (based on value provided for include_fields) in the result. Leave empty to retrieve all fields. |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). Defaults to true. |
+| `sort` | `string` | No | Field to sort by. Use field:order where order is 1 for ascending and -1 for descending Defaults to created_at:-1. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  inviter?: {
+    name?: string | null
+  } | null,
+  invitee?: {
+    email?: string | null
+  } | null,
+  invitation_url?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  client_id?: string | null,
+  connection_id?: string | null,
+  app_metadata?: {
+  } | null,
+  user_metadata?: {
+  } | null,
+  roles?: string[] | null,
+  ticket_id?: string | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  invitations?: {
+    id?: string | null,
+    organization_id?: string | null,
+    inviter?: {
+      name?: string | null
+    } | null,
+    invitee?: {
+      email?: string | null
+    } | null,
+    invitation_url?: string | null,
+    created_at?: string | null,
+    expires_at?: string | null,
+    client_id?: string | null,
+    connection_id?: string | null,
+    app_metadata?: {
+    } | null,
+    user_metadata?: {
+    } | null,
+    roles?: string[] | null,
+    ticket_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`organizations.list`
+
+Get organizations (GET /organizations).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+| `sort` | `string` | No | Field to sort by. Use &lt;code&gt;field:order&lt;/code&gt; where order is &lt;code&gt;1&lt;/code&gt; for ascending and &lt;code&gt;-1&lt;/code&gt; for descending. e.g. &lt;code&gt;created_at:1&lt;/code&gt;. We currently support sorting by the following fields: &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;display_name&lt;/code&gt; and &lt;code&gt;created_at&lt;/code&gt;. |
+| `include_client_association_for` | `string` | No | Client ID. When set, each returned organization that has an association with this client gains a &lt;code&gt;client&lt;/code&gt; object describing it; organizations without one omit the field. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  branding?: {
+    logo_url?: string | null,
+    colors?: {
+      primary?: string | null,
+      page_background?: string | null
+    } | null
+  } | null,
+  metadata?: Record<string, string | null> | null,
+  token_quota?: {
+    client_credentials?: {
+      enforce?: boolean | null,
+      per_day?: number | null,
+      per_hour?: number | null
+    } | null
+  } | null,
+  third_party_client_access?: string | null,
+  is_app_entitlement_active?: boolean | null,
+  client?: {
+    use_for_member_access?: boolean | null
+  } | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  organizations?: {
+    id?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    branding?: {
+      logo_url?: string | null,
+      colors?: {
+        primary?: string | null,
+        page_background?: string | null
+      } | null
+    } | null,
+    metadata?: Record<string, string | null> | null,
+    token_quota?: {
+      client_credentials?: {
+        enforce?: boolean | null,
+        per_day?: number | null,
+        per_hour?: number | null
+      } | null
+    } | null,
+    third_party_client_access?: string | null,
+    is_app_entitlement_active?: boolean | null,
+    client?: {
+      use_for_member_access?: boolean | null
+    } | null
+  }[] | null
+} | {
+  next?: string | null,
+  organizations?: {
+    id?: string | null,
+    name?: string | null,
+    display_name?: string | null,
+    branding?: {
+      logo_url?: string | null,
+      colors?: {
+        primary?: string | null,
+        page_background?: string | null
+      } | null
+    } | null,
+    metadata?: Record<string, string | null> | null,
+    token_quota?: {
+      client_credentials?: {
+        enforce?: boolean | null,
+        per_day?: number | null,
+        per_hour?: number | null
+      } | null
+    } | null,
+    third_party_client_access?: string | null,
+    is_app_entitlement_active?: boolean | null,
+    client?: {
+      use_for_member_access?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## members.create
+
+`organizations.members.create`
+
+Add members to an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.members.create({
+	id: 'org_0000000000',
+	members: ['auth0|507f1f77bcf86cd799439020'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `members` | `string[]` | Yes | List of user IDs to add to the organization as members. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.deleteMany
+
+`organizations.members.deleteMany`
+
+Delete members from an organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.organizations.members.deleteMany({
+	id: 'org_0000000000',
+	members: ['auth0|507f1f77bcf86cd799439020'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `members` | `string[]` | Yes | List of user IDs to remove from the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.list
+
+`organizations.members.list`
+
+Get members who belong to an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.members.list({ id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+| `fields` | `string` | No | Comma-separated list of fields to include or exclude (based on value provided for include_fields) in the result. Leave empty to retrieve all fields. |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user_id?: string | null,
+  picture?: string | null,
+  name?: string | null,
+  email?: string | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  members?: {
+    user_id?: string | null,
+    picture?: string | null,
+    name?: string | null,
+    email?: string | null,
+    roles?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  }[] | null
+} | {
+  next?: string | null,
+  members?: {
+    user_id?: string | null,
+    picture?: string | null,
+    name?: string | null,
+    email?: string | null,
+    roles?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## membersEffectiveRoles.list
+
+`organizations.membersEffectiveRoles.list`
+
+List organization member effective roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.membersEffectiveRoles.list({ id: 'org_0000000000', user_id: 'auth0|507f1f77bcf86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `user_id` | `string` | Yes | ID of the user to list effective roles for. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | Cursor for the next page of results |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  sources?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## membersEffectiveRolesSourcesGroups.list
+
+`organizations.membersEffectiveRolesSourcesGroups.list`
+
+List organization member role group sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.membersEffectiveRolesSourcesGroups.list({ id: 'org_0000000000', user_id: 'auth0|507f1f77bcf86cd799439020', role_id: 'rol_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `user_id` | `string` | Yes | ID of the user to list role source groups for. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+| `role_id` | `string` | Yes | The role ID to get group sources for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_id?: string | null,
+  connection_id?: string | null,
+  tenant_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## membersRoles.create
+
+`organizations.membersRoles.create`
+
+Assign user roles to an Organization member.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.membersRoles.create({
+	id: 'org_0000000000',
+	user_id: 'auth0|507f1f77bcf86cd799439020',
+	roles: ['rol_0000000000000001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `user_id` | `string` | Yes | ID of the user to associate roles with. |
+| `roles` | `string[]` | Yes | List of roles IDs to associated with the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## membersRoles.deleteMany
+
+`organizations.membersRoles.deleteMany`
+
+Delete user roles from an Organization member.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.organizations.membersRoles.deleteMany({
+	id: 'org_0000000000',
+	user_id: 'auth0|507f1f77bcf86cd799439020',
+	roles: ['rol_0000000000000001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `user_id` | `string` | Yes | User ID of the organization member to remove roles from. |
+| `roles` | `string[]` | Yes | List of roles IDs associated with the organization member to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## membersRoles.list
+
+`organizations.membersRoles.list`
+
+Get user roles assigned to an Organization member.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.membersRoles.list({ id: 'org_0000000000', user_id: 'auth0|507f1f77bcf86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Organization identifier. |
+| `user_id` | `string` | Yes | ID of the user to associate roles with. |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  owner_id?: string | string | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    owner_id?: string | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## name.get
+
+`organizations.name.get`
+
+Get organization by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.name.get({ name: 'customer-support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name of the organization to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Organization identifier. |
+| `name` | `string \| null` | No | The name of this organization. |
+| `display_name` | `string \| null` | No | Friendly name of this organization. |
+| `branding` | `object \| null` | No | Theme defines how to style the login pages. |
+| `metadata` | `Record<string, string \| null> \| null` | No | Metadata associated with the organization, in the form of an object with string values (max 255 chars). Maximum of 25 metadata properties allowed. |
+| `token_quota` | `object \| null` | No | — |
+| `third_party_client_access` | `string \| null` | No | Controls whether this organization can be used in user flows with third-party clients. Defaults to `block`. |
+| `is_app_entitlement_active` | `boolean \| null` | No | Whether app entitlement is active for this organization. |
+| `client` | `object \| null` | No | The organization's association with the client passed in the &lt;code&gt;include_client_association_for&lt;/code&gt; query parameter. |
+
+<AccordionGroup>
+<Accordion title="branding full type">
+
+```text
+{
+  logo_url?: string | null,
+  colors?: {
+    primary?: string | null,
+    page_background?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="token_quota full type">
+
+```text
+{
+  client_credentials?: {
+    enforce?: boolean | null,
+    per_day?: number | null,
+    per_hour?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  use_for_member_access?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rolesGroups.list
+
+`organizations.rolesGroups.list`
+
+List the groups assigned to a role in the context of an organization. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.rolesGroups.list({ organization_id: 'org_0000000000', role_id: 'rol_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization. |
+| `role_id` | `string` | Yes | ID of the role. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | A cursor to be used as the "from" query parameter for the next page of results. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_id?: string | null | null,
+  connection_id?: string | null,
+  organization_id?: string | null | null,
+  tenant_name?: string | null,
+  description?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rolesMembers.list
+
+`organizations.rolesMembers.list`
+
+List the members assigned to a role in the context of an organization. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.rolesMembers.list({ id: 'org_0000000000', role_id: 'rol_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization. |
+| `role_id` | `string` | Yes | ID of the role to retrieve the assigned members for. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of results per page. Defaults to 50. Values above the maximum permitted size are capped. |
+| `fields` | `string` | No | Comma-separated list of fields to include or exclude (based on value provided for include_fields) in the result. Leave empty to retrieve all fields. |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). Defaults to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | List of members assigned to the role within the organization. |
+| `next` | `string \| null` | No | Cursor for the next page of results. Absent when there are no more results. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  user_id?: string | null,
+  picture?: string | null,
+  name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`organizations.search`
+
+Search organizations. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.organizations.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Filter expression in SCIM or Lucene syntax (depending on parser parameter, default: Lucene). Lucene examples: `name:acme*`, `display_name:*auth*`. SCIM examples: `name eq "Auth0"`, `display_name sw "auth" and created_at gt "2024-01-01"`. SCIM operators: eq, ne, sw, ew, co, pr, gt, ge, lt, le, and, or. &lt;br /&gt;&lt;br /&gt;&lt;b&gt;Supported Fields&lt;/b&gt;:&lt;ul&gt;&lt;li&gt;&lt;i&gt;id&lt;/i&gt; - Organization ID (case-sensitive, exact match)&lt;/li&gt;&lt;li&gt;&lt;i&gt;name&lt;/i&gt; - Organization name (supports contains, starts-with, ends-with operators; sortable)&lt;/li&gt;&lt;li&gt;&lt;i&gt;display_name&lt;/i&gt; - Organization display name (supports contains, starts-with, ends-with operators; sortable)&lt;/li&gt;&lt;li&gt;&lt;i&gt;created_at&lt;/i&gt; - Creation timestamp (supports date range operators; sortable)&lt;/li&gt;&lt;li&gt;&lt;i&gt;metadata.&#123;key&#125;&lt;/i&gt; - Filter by organization metadata key-value pairs&lt;/li&gt;&lt;/ul&gt;Maximum 5 filter operations per query. Results are eventually consistent and may not reflect recent updates. |
+| `parser` | `scim \| lucene` | No | Query parser to use for the filter expression. Use "scim" for SCIM filter syntax or "lucene" for Lucene query syntax (default). |
+| `take` | `number` | No | Maximum number of results to return per page (1-100). Defaults to 50. |
+| `from` | `string` | No | Cursor for the next page of results. Use the value from the next field in the previous response. |
+| `sort` | `name \| display_name \| created_at` | No | Field name to sort results by in ascending order only. Defaults to insertion order (oldest first) if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizations` | `object[] \| null` | No | Array of organization objects matching the search criteria. |
+| `next` | `string \| null` | No | Cursor for retrieving the next page of results. Absent when no more results are available. |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  display_name?: string | null,
+  branding?: {
+    logo_url?: string | null,
+    colors?: {
+      primary?: string | null,
+      page_background?: string | null
+    } | null
+  } | null,
+  token_quota?: {
+    client_credentials?: {
+      enforce?: boolean | null,
+      per_day?: number | null,
+      per_hour?: number | null
+    } | null
+  } | null,
+  third_party_client_access?: string | null,
+  is_app_entitlement_active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`organizations.update`
+
+Modify an Organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.organizations.update({ id: 'org_0000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the organization to update. |
+| `display_name` | `string` | No | Friendly name of this organization. |
+| `name` | `string` | No | The name of this organization. |
+| `branding` | `object` | No | Theme defines how to style the login pages. |
+| `metadata` | `Record<string, string \| null>` | No | Metadata associated with the organization, in the form of an object with string values (max 255 chars). Maximum of 25 metadata properties allowed. |
+| `token_quota` | `object \| null` | No | — |
+| `third_party_client_access` | `block \| allow` | No | Controls whether this organization can be used in user flows with third-party clients. Defaults to `block`. |
+| `is_app_entitlement_active` | `boolean` | No | Whether app entitlement is active for this organization. |
+
+<AccordionGroup>
+<Accordion title="branding full type">
+
+```text
+{
+  logo_url?: string,
+  colors?: {
+    primary: string,
+    page_background: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="token_quota full type">
+
+```text
+{
+  client_credentials: {
+    enforce?: boolean,
+    per_day?: number,
+    per_hour?: number
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Organization identifier. |
+| `name` | `string \| null` | No | The name of this organization. |
+| `display_name` | `string \| null` | No | Friendly name of this organization. |
+| `branding` | `object \| null` | No | Theme defines how to style the login pages. |
+| `metadata` | `Record<string, string \| null> \| null` | No | Metadata associated with the organization, in the form of an object with string values (max 255 chars). Maximum of 25 metadata properties allowed. |
+| `token_quota` | `object \| null` | No | — |
+| `third_party_client_access` | `string \| null` | No | Controls whether this organization can be used in user flows with third-party clients. Defaults to `block`. |
+| `is_app_entitlement_active` | `boolean \| null` | No | Whether app entitlement is active for this organization. |
+| `client` | `object \| null` | No | The organization's association with the client passed in the &lt;code&gt;include_client_association_for&lt;/code&gt; query parameter. |
+
+<AccordionGroup>
+<Accordion title="branding full type">
+
+```text
+{
+  logo_url?: string | null,
+  colors?: {
+    primary?: string | null,
+    page_background?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="token_quota full type">
+
+```text
+{
+  client_credentials?: {
+    enforce?: boolean | null,
+    per_day?: number | null,
+    per_hour?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  use_for_member_access?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

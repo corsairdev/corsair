@@ -1,0 +1,391 @@
+---
+title: "PingOne API: Presentation Sessions"
+sidebarTitle: "Presentation Sessions"
+description: "PingOne API reference for Presentation Sessions: 5 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`presentationSessions.create`
+
+Initiates verification of a user credential using the native protocol of the PingOne Credentials service. Needs the PingOne permission `credentialsVerification:create:presentationSession`. The reference documents these request shapes: OPENID4VP; native - push notification; native.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.presentationSessions.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	protocol: 'NATIVE',
+	message: 'Requesting a Verifiable Credential',
+	applicationInstance: { id: 'fd08c450-22c8-5eef-bfbb-6a864d1b7e47' },
+	digitalWalletApplication: { id: 'c5f4b40d-21b0-5cb6-979d-32af319769cf' },
+	notification: {
+		template: { locale: 'en', variant: 'variant_B' },
+	},
+	requestedCredentials: [{
+		type: 'Driver License',
+		keys: ['First Name', 'Last Name'],
+	}],
+	timeoutSeconds: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `message` | `string` | No | — |
+| `protocol` | `string` | No | — |
+| `requestedCredentials` | `any` | Yes | — |
+| `timeoutSeconds` | `number` | No | — |
+| `issuerFilter` | `object` | No | — |
+| `applicationInstance` | `object` | No | — |
+| `digitalWalletApplication` | `object` | No | — |
+| `notification` | `object` | No | — |
+| `didMethod` | `string` | No | — |
+| `protocolVersion` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="issuerFilter full type">
+
+```text
+{
+  dids?: any,
+  environmentIds?: any
+}
+```
+</Accordion>
+
+<Accordion title="applicationInstance full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="digitalWalletApplication full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  template?: {
+    locale?: string,
+    variant?: string,
+    variables?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  qr?: {
+    href?: string | null
+  } | null,
+  appOpenUrl?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`presentationSessions.delete`
+
+Delete a credential verification session from the specified environment with this call. Needs the PingOne permission `credentialsVerification:delete:presentationSession`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.presentationSessions.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', credentialVerificationID: '7501484f-1fe7-5a1d-8a1d-8e0c2248d3ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `credentialVerificationID` | `string` | Yes | The ID of the credential verification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`presentationSessions.get`
+
+Returns the status of the specified verification of a credential. Needs the PingOne permission `credentialsVerification:read:presentationSession`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.presentationSessions.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', credentialVerificationID: '7501484f-1fe7-5a1d-8a1d-8e0c2248d3ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `credentialVerificationID` | `string` | Yes | The ID of the credential verification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `context` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `applicationInstance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  qr?: {
+    href?: string | null
+  } | null,
+  appOpenUrl?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationInstance full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCredentialData
+
+`presentationSessions.getCredentialData`
+
+Returns the credential data of the credential from the specified verification of a credential. Note: If a credential has not yet been shared, when `status` is `INITIAL` or `WAITING`, then `credentialData.data` returns as an empty array. Needs the PingOne permission `credentialsVerification:read:presentationSession`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.presentationSessions.getCredentialData({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', credentialVerificationID: '7501484f-1fe7-5a1d-8a1d-8e0c2248d3ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `credentialVerificationID` | `string` | Yes | The ID of the credential verification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `applicationInstance` | `object \| null` | No | — |
+| `credentialData` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationInstance full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentialData full type">
+
+```text
+{
+  type?: string | null,
+  types?: string[] | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  issuerId?: string | null,
+  issuerName?: string | null,
+  issuerLogo?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSessionData
+
+`presentationSessions.getSessionData`
+
+Returns the session data of the credential from the specified verification of a credential. Note: If a credential has not yet been shared, when `status` is `INITIAL` or `WAITING`, then `sessionData.data` returns as an empty array. Needs the PingOne permission `credentialsVerification:read:presentationSession`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.presentationSessions.getSessionData({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', credentialVerificationID: '7501484f-1fe7-5a1d-8a1d-8e0c2248d3ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `credentialVerificationID` | `string` | Yes | The ID of the credential verification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `verifiedData` | `object[] \| null` | No | — |
+| `applicationInstance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  qr?: {
+    href?: string | null
+  } | null,
+  appOpenUrl?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verifiedData full type">
+
+```text
+{
+  type?: string | null,
+  types?: string[] | null,
+  data?: {
+    Student Name?: string | null,
+    mail?: string | null,
+    surname?: string | null,
+    jobTitle?: string | null,
+    givenName?: string | null
+  } | null,
+  metadata?: {
+    issuerId?: string | null,
+    issuerName?: string | null,
+    verificationStatus?: string | null,
+    issuerLogo?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="applicationInstance full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

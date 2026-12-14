@@ -1,0 +1,533 @@
+---
+title: "Kalshi API: Markets"
+sidebarTitle: "Markets"
+description: "Kalshi API reference for Markets: 7 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchCandlesticks
+
+`markets.batchCandlesticks`
+
+Batch Get Market Candlesticks
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.markets.batchCandlesticks({
+	market_tickers: 'example',
+	start_ts: 1764547200,
+	end_ts: 1764633600,
+	period_interval: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market_tickers` | `string` | Yes | Comma-separated list of market tickers (maximum 100) |
+| `start_ts` | `number` | Yes | Start timestamp in Unix seconds |
+| `end_ts` | `number` | Yes | End timestamp in Unix seconds |
+| `period_interval` | `number` | Yes | Candlestick period interval in minutes |
+| `include_latest_before_start` | `boolean` | No | If true, prepends the latest candlestick available before the start_ts. This synthetic candlestick is created by: 1. Finding the most recent real candlestick before start_ts 2. Projecting it forward to the first period boundary (calculated as the next period interval after start_ts) 3. Setting all OHLC prices to null, and `previous_price` to the close price from the real candlestick |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markets` | `object[] \| null` | No | Array of market candlestick data, one entry per requested market. |
+
+<AccordionGroup>
+<Accordion title="markets full type">
+
+```text
+{
+  market_ticker?: string | null,
+  candlesticks?: {
+    end_period_ts?: number | null,
+    yes_bid?: {
+      open_dollars?: string | null,
+      low_dollars?: string | null,
+      high_dollars?: string | null,
+      close_dollars?: string | null
+    } | null,
+    yes_ask?: {
+      open_dollars?: string | null,
+      low_dollars?: string | null,
+      high_dollars?: string | null,
+      close_dollars?: string | null
+    } | null,
+    price?: {
+      open_dollars?: string | null | null,
+      low_dollars?: string | null | null,
+      high_dollars?: string | null | null,
+      close_dollars?: string | null | null,
+      mean_dollars?: string | null | null,
+      previous_dollars?: string | null | null,
+      min_dollars?: string | null | null,
+      max_dollars?: string | null | null
+    } | null,
+    volume_fp?: string | null,
+    open_interest_fp?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## candlesticks
+
+`markets.candlesticks`
+
+Get OHLC candlesticks for a market over a time range, by minute, hour or day
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.markets.candlesticks({
+	series_ticker: 'KXNBAGAME',
+	ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
+	start_ts: 1764547200,
+	end_ts: 1764633600,
+	period_interval: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series_ticker` | `string` | Yes | Series ticker - the series that contains the target market |
+| `ticker` | `string` | Yes | Market ticker - unique identifier for the specific market |
+| `start_ts` | `number` | Yes | Start timestamp (Unix timestamp). Candlesticks will include those ending on or after this time. |
+| `end_ts` | `number` | Yes | End timestamp (Unix timestamp). Candlesticks will include those ending on or before this time. |
+| `period_interval` | `1 \| 60 \| 1440` | Yes | Time period length of each candlestick in minutes. Valid values are 1 (1 minute), 60 (1 hour), or 1440 (1 day). |
+| `include_latest_before_start` | `boolean` | No | If true, prepends the latest candlestick available before the start_ts. This synthetic candlestick is created by: 1. Finding the most recent real candlestick before start_ts 2. Projecting it forward to the first period boundary (calculated as the next period interval after start_ts) 3. Setting all OHLC prices to null, and `previous_price` to the close price from the real candlestick |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string \| null` | No | Unique identifier for the market. |
+| `candlesticks` | `object[] \| null` | No | Array of candlestick data points for the specified time range. |
+
+<AccordionGroup>
+<Accordion title="candlesticks full type">
+
+```text
+{
+  end_period_ts?: number | null,
+  yes_bid?: {
+    open_dollars?: string | null,
+    low_dollars?: string | null,
+    high_dollars?: string | null,
+    close_dollars?: string | null
+  } | null,
+  yes_ask?: {
+    open_dollars?: string | null,
+    low_dollars?: string | null,
+    high_dollars?: string | null,
+    close_dollars?: string | null
+  } | null,
+  price?: {
+    open_dollars?: string | null | null,
+    low_dollars?: string | null | null,
+    high_dollars?: string | null | null,
+    close_dollars?: string | null | null,
+    mean_dollars?: string | null | null,
+    previous_dollars?: string | null | null,
+    min_dollars?: string | null | null,
+    max_dollars?: string | null | null
+  } | null,
+  volume_fp?: string | null,
+  open_interest_fp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`markets.get`
+
+Get a market by ticker, including its price ranges and exchange_index (shard)
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.markets.get({ ticker: 'KXNBAGAME-26DEC06LACMIN-MIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Market ticker |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="market full type">
+
+```text
+{
+  ticker?: string | null,
+  event_ticker?: string | null,
+  market_type?: string | null,
+  title?: string | null,
+  subtitle?: string | null,
+  yes_sub_title?: string | null,
+  no_sub_title?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  open_time?: string | null,
+  close_time?: string | null,
+  expected_expiration_time?: string | null | null,
+  latest_expiration_time?: string | null,
+  settlement_timer_seconds?: number | null,
+  status?: string | null,
+  yes_bid_dollars?: string | null,
+  yes_bid_size_fp?: string | null,
+  yes_ask_dollars?: string | null,
+  yes_ask_size_fp?: string | null,
+  no_bid_dollars?: string | null,
+  no_ask_dollars?: string | null,
+  last_price_dollars?: string | null,
+  volume_fp?: string | null,
+  volume_24h_fp?: string | null,
+  result?: string | null,
+  can_close_early?: boolean | null,
+  open_interest_fp?: string | null,
+  notional_value_dollars?: string | null,
+  previous_yes_bid_dollars?: string | null,
+  previous_yes_ask_dollars?: string | null,
+  previous_price_dollars?: string | null,
+  settlement_value_dollars?: string | null | null,
+  settlement_ts?: string | null | null,
+  settlement_bounds_type?: string | null,
+  settlement_floor_dollars?: string | null | null,
+  expiration_value?: string | null,
+  occurrence_datetime?: string | null | null,
+  fee_waiver_expiration_time?: string | null | null,
+  early_close_condition?: string | null | null,
+  strike_type?: string | null,
+  floor_strike?: number | null | null,
+  cap_strike?: number | null | null,
+  functional_strike?: string | null | null,
+  custom_strike?: {
+  } | null | null,
+  rules_primary?: string | null,
+  rules_secondary?: string | null,
+  mve_collection_ticker?: string | null,
+  mve_selected_legs?: {
+    event_ticker?: string | null,
+    market_ticker?: string | null,
+    side?: string | null,
+    yes_settlement_value_dollars?: string | null | null
+  }[] | null,
+  allowed_leg_misses?: number | null,
+  primary_participant_key?: string | null | null,
+  price_level_structure?: string | null,
+  price_ranges?: {
+    start?: string | null,
+    end?: string | null,
+    step?: string | null
+  }[] | null,
+  is_provisional?: boolean | null,
+  exchange_index?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`markets.list`
+
+List markets with filters and cursor pagination; each market carries its exchange_index
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.markets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 1000. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `event_ticker` | `string` | No | Event ticker to filter by. Only a single event ticker is supported. |
+| `series_ticker` | `string` | No | Filter by series ticker |
+| `min_created_ts` | `number` | No | Filter items that created after this Unix timestamp |
+| `max_created_ts` | `number` | No | Filter items that created before this Unix timestamp |
+| `min_updated_ts` | `number` | No | Return markets with metadata updated later than this Unix timestamp (in seconds). Tracks non-trading changes only. May be combined with max_updated_ts and mve_filter=exclude. May also be combined with series_ticker, which requires mve_filter=exclude. Incompatible with other filters. |
+| `max_updated_ts` | `number` | No | Return markets with metadata updated at or before this Unix timestamp (in seconds). Tracks non-trading changes only. May be combined with min_updated_ts and mve_filter=exclude. May also be combined with series_ticker, which requires mve_filter=exclude. Incompatible with other filters. |
+| `max_close_ts` | `number` | No | Filter items that close before this Unix timestamp |
+| `min_close_ts` | `number` | No | Filter items that close after this Unix timestamp |
+| `min_settled_ts` | `number` | No | Filter items that settled after this Unix timestamp |
+| `max_settled_ts` | `number` | No | Filter items that settled before this Unix timestamp |
+| `status` | `unopened \| open \| paused \| closed \| settled \| ""` | No | Filter by market status. Leave empty to return markets with any status. |
+| `tickers` | `string` | No | Filter by specific market tickers. Comma-separated list of market tickers to retrieve. |
+| `mve_filter` | `only \| exclude` | No | Filter by multivariate events (combos). 'only' returns only multivariate events, 'exclude' excludes multivariate events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markets` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="markets full type">
+
+```text
+{
+  ticker?: string | null,
+  event_ticker?: string | null,
+  market_type?: string | null,
+  title?: string | null,
+  subtitle?: string | null,
+  yes_sub_title?: string | null,
+  no_sub_title?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  open_time?: string | null,
+  close_time?: string | null,
+  expected_expiration_time?: string | null | null,
+  latest_expiration_time?: string | null,
+  settlement_timer_seconds?: number | null,
+  status?: string | null,
+  yes_bid_dollars?: string | null,
+  yes_bid_size_fp?: string | null,
+  yes_ask_dollars?: string | null,
+  yes_ask_size_fp?: string | null,
+  no_bid_dollars?: string | null,
+  no_ask_dollars?: string | null,
+  last_price_dollars?: string | null,
+  volume_fp?: string | null,
+  volume_24h_fp?: string | null,
+  result?: string | null,
+  can_close_early?: boolean | null,
+  open_interest_fp?: string | null,
+  notional_value_dollars?: string | null,
+  previous_yes_bid_dollars?: string | null,
+  previous_yes_ask_dollars?: string | null,
+  previous_price_dollars?: string | null,
+  settlement_value_dollars?: string | null | null,
+  settlement_ts?: string | null | null,
+  settlement_bounds_type?: string | null,
+  settlement_floor_dollars?: string | null | null,
+  expiration_value?: string | null,
+  occurrence_datetime?: string | null | null,
+  fee_waiver_expiration_time?: string | null | null,
+  early_close_condition?: string | null | null,
+  strike_type?: string | null,
+  floor_strike?: number | null | null,
+  cap_strike?: number | null | null,
+  functional_strike?: string | null | null,
+  custom_strike?: {
+  } | null | null,
+  rules_primary?: string | null,
+  rules_secondary?: string | null,
+  mve_collection_ticker?: string | null,
+  mve_selected_legs?: {
+    event_ticker?: string | null,
+    market_ticker?: string | null,
+    side?: string | null,
+    yes_settlement_value_dollars?: string | null | null
+  }[] | null,
+  allowed_leg_misses?: number | null,
+  primary_participant_key?: string | null | null,
+  price_level_structure?: string | null,
+  price_ranges?: {
+    start?: string | null,
+    end?: string | null,
+    step?: string | null
+  }[] | null,
+  is_provisional?: boolean | null,
+  exchange_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orderbook
+
+`markets.orderbook`
+
+Get the order book for a market
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.markets.orderbook({ ticker: 'KXNBAGAME-26DEC06LACMIN-MIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | Market ticker |
+| `depth` | `number` | No | Number of price levels to return per side, counted from the best bid. Omit it or pass 0 for all levels; pass 1-100 for a specific depth. Values below 0 or above 100 are rejected with 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderbook_fp` | `object \| null` | No | Orderbook with fixed-point contract counts (fp) in all dollar price levels. |
+
+<AccordionGroup>
+<Accordion title="orderbook_fp full type">
+
+```text
+{
+  yes_dollars?: string[][] | null,
+  no_dollars?: string[][] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orderbooks
+
+`markets.orderbooks`
+
+Get Multiple Market Orderbooks
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.markets.orderbooks({
+	tickers: ['KXNBAGAME-26DEC06LACMIN-MIN'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickers` | `string[]` | Yes | List of market tickers to fetch orderbooks for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderbooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderbooks full type">
+
+```text
+{
+  ticker?: string | null,
+  orderbook_fp?: {
+    yes_dollars?: string[][] | null,
+    no_dollars?: string[][] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades
+
+`markets.trades`
+
+List recent trades, optionally for one market
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.markets.trades({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results per page. Defaults to 100. Maximum value is 1000. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `ticker` | `string` | No | Filter by market ticker |
+| `min_ts` | `number` | No | Filter items after this Unix timestamp |
+| `max_ts` | `number` | No | Filter items before this Unix timestamp |
+| `is_block_trade` | `boolean` | No | Filter trades by whether they are block trades. Omit to return all trades. Set to `true` to return only block trades. Set to `false` to return only non-block trades. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trades` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+{
+  trade_id?: string | null,
+  ticker?: string | null,
+  count_fp?: string | null,
+  yes_price_dollars?: string | null,
+  no_price_dollars?: string | null,
+  taker_side?: string | null,
+  taker_outcome_side?: string | null,
+  taker_book_side?: string | null,
+  created_time?: string | null,
+  is_block_trade?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

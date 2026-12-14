@@ -1,0 +1,836 @@
+---
+title: "Moneybird API: Task Lists"
+sidebarTitle: "Task Lists"
+description: "Moneybird API reference for Task Lists: 6 `moneybird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moneybird API reference](/plugins/moneybird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taskLists.create`
+
+Creates a new task list (scopes: bank, documents, estimates, sales_invoices, settings and time_entries)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.taskLists.create({
+	task_list: { name: 'Website Relaunch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `task_list` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_list full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  deadline_on?: string,
+  period_begin?: string,
+  period_end?: string,
+  template_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `deadline_on` | `string \| null \| null` | No | — |
+| `period_begin` | `string \| null \| null` | No | — |
+| `period_end` | `string \| null \| null` | No | — |
+| `completed` | `boolean \| null` | No | — |
+| `template_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `total_tasks_count` | `number \| null` | No | — |
+| `completed_tasks_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null | null,
+  row_order?: number | null,
+  report_type?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tasks?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    name?: string | null,
+    description?: string | null | null,
+    row_order?: number | null,
+    completed_at?: string | null | null,
+    report_type?: string | null | null,
+    task_lists_group_id?: string | number | null | null,
+    parent_task_id?: string | number | null | null,
+    assignee_id?: string | number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    subtasks?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      name?: string | null,
+      description?: string | null | null,
+      row_order?: number | null,
+      completed_at?: string | null | null,
+      report_type?: string | null | null,
+      task_lists_group_id?: string | number | null | null,
+      parent_task_id?: string | number | null | null,
+      assignee_id?: string | number | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      subtasks?: (recursive)[] | null,
+      notes?: {
+        id?: string | number | null,
+        administration_id?: string | number | null,
+        entity_id?: string | number | null | null,
+        entity_type?: string | null,
+        user_id?: string | number | null,
+        assignee_id?: string | number | null | null,
+        todo?: boolean | string | null | null,
+        note?: string | null | null,
+        completed_at?: string | null | null,
+        completed_by_id?: string | number | null | null,
+        todo_type?: string | null | null,
+        data?: {
+        } | null | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      events?: {
+        id?: string | number | null,
+        administration_id?: string | number | null | null,
+        user_id?: string | number | null,
+        action?: string | null,
+        entity_type?: string | null,
+        entity_id?: string | number | null | null,
+        link_entity_id?: string | number | null | null,
+        link_entity_type?: string | null | null,
+        data?: {
+        } | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    }[] | null,
+    notes?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      entity_id?: string | number | null | null,
+      entity_type?: string | null,
+      user_id?: string | number | null,
+      assignee_id?: string | number | null | null,
+      todo?: boolean | string | null | null,
+      note?: string | null | null,
+      completed_at?: string | null | null,
+      completed_by_id?: string | number | null | null,
+      todo_type?: string | null | null,
+      data?: {
+      } | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    events?: {
+      id?: string | number | null,
+      administration_id?: string | number | null | null,
+      user_id?: string | number | null,
+      action?: string | null,
+      entity_type?: string | null,
+      entity_id?: string | number | null | null,
+      link_entity_id?: string | number | null | null,
+      link_entity_type?: string | null | null,
+      data?: {
+      } | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taskLists.delete`
+
+Deletes a task list: permanently deletes a task list and all its groups and tasks (scopes: bank, documents, estimates, sales_invoices, settings and time_entries)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.taskLists.delete({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`taskLists.get`
+
+Returns information about a task list (scopes: bank, documents, estimates, sales_invoices, settings and time_entries)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.taskLists.get({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `deadline_on` | `string \| null \| null` | No | — |
+| `period_begin` | `string \| null \| null` | No | — |
+| `period_end` | `string \| null \| null` | No | — |
+| `completed` | `boolean \| null` | No | — |
+| `template_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `total_tasks_count` | `number \| null` | No | — |
+| `completed_tasks_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null | null,
+  row_order?: number | null,
+  report_type?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tasks?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    name?: string | null,
+    description?: string | null | null,
+    row_order?: number | null,
+    completed_at?: string | null | null,
+    report_type?: string | null | null,
+    task_lists_group_id?: string | number | null | null,
+    parent_task_id?: string | number | null | null,
+    assignee_id?: string | number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    subtasks?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      name?: string | null,
+      description?: string | null | null,
+      row_order?: number | null,
+      completed_at?: string | null | null,
+      report_type?: string | null | null,
+      task_lists_group_id?: string | number | null | null,
+      parent_task_id?: string | number | null | null,
+      assignee_id?: string | number | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      subtasks?: (recursive)[] | null,
+      notes?: {
+        id?: string | number | null,
+        administration_id?: string | number | null,
+        entity_id?: string | number | null | null,
+        entity_type?: string | null,
+        user_id?: string | number | null,
+        assignee_id?: string | number | null | null,
+        todo?: boolean | string | null | null,
+        note?: string | null | null,
+        completed_at?: string | null | null,
+        completed_by_id?: string | number | null | null,
+        todo_type?: string | null | null,
+        data?: {
+        } | null | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      events?: {
+        id?: string | number | null,
+        administration_id?: string | number | null | null,
+        user_id?: string | number | null,
+        action?: string | null,
+        entity_type?: string | null,
+        entity_id?: string | number | null | null,
+        link_entity_id?: string | number | null | null,
+        link_entity_type?: string | null | null,
+        data?: {
+        } | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    }[] | null,
+    notes?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      entity_id?: string | number | null | null,
+      entity_type?: string | null,
+      user_id?: string | number | null,
+      assignee_id?: string | number | null | null,
+      todo?: boolean | string | null | null,
+      note?: string | null | null,
+      completed_at?: string | null | null,
+      completed_by_id?: string | number | null | null,
+      todo_type?: string | null | null,
+      data?: {
+      } | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    events?: {
+      id?: string | number | null,
+      administration_id?: string | number | null | null,
+      user_id?: string | number | null,
+      action?: string | null,
+      entity_type?: string | null,
+      entity_id?: string | number | null | null,
+      link_entity_id?: string | number | null | null,
+      link_entity_type?: string | null | null,
+      data?: {
+      } | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.create
+
+`taskLists.groups.create`
+
+Creates a new group in a task list (scopes: bank, documents, estimates, sales_invoices, settings and time_entries)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.taskLists.groups.create({
+	task_list_id: '458026356994737217',
+	group: { name: 'Website Relaunch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `task_list_id` | `string \| number` | Yes | A unique record identifier |
+| `group` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  name: string,
+  report_type?: balance_sheet | profit_loss | debtor | creditor | assets
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `name` | `string \| null \| null` | No | — |
+| `row_order` | `number \| null` | No | — |
+| `report_type` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  name?: string | null,
+  description?: string | null | null,
+  row_order?: number | null,
+  completed_at?: string | null | null,
+  report_type?: string | null | null,
+  task_lists_group_id?: string | number | null | null,
+  parent_task_id?: string | number | null | null,
+  assignee_id?: string | number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  subtasks?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    name?: string | null,
+    description?: string | null | null,
+    row_order?: number | null,
+    completed_at?: string | null | null,
+    report_type?: string | null | null,
+    task_lists_group_id?: string | number | null | null,
+    parent_task_id?: string | number | null | null,
+    assignee_id?: string | number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    subtasks?: (recursive)[] | null,
+    notes?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      entity_id?: string | number | null | null,
+      entity_type?: string | null,
+      user_id?: string | number | null,
+      assignee_id?: string | number | null | null,
+      todo?: boolean | string | null | null,
+      note?: string | null | null,
+      completed_at?: string | null | null,
+      completed_by_id?: string | number | null | null,
+      todo_type?: string | null | null,
+      data?: {
+      } | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    events?: {
+      id?: string | number | null,
+      administration_id?: string | number | null | null,
+      user_id?: string | number | null,
+      action?: string | null,
+      entity_type?: string | null,
+      entity_id?: string | number | null | null,
+      link_entity_id?: string | number | null | null,
+      link_entity_type?: string | null | null,
+      data?: {
+      } | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  }[] | null,
+  notes?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    entity_id?: string | number | null | null,
+    entity_type?: string | null,
+    user_id?: string | number | null,
+    assignee_id?: string | number | null | null,
+    todo?: boolean | string | null | null,
+    note?: string | null | null,
+    completed_at?: string | null | null,
+    completed_by_id?: string | number | null | null,
+    todo_type?: string | null | null,
+    data?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    administration_id?: string | number | null | null,
+    user_id?: string | number | null,
+    action?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | number | null | null,
+    link_entity_id?: string | number | null | null,
+    link_entity_type?: string | null | null,
+    data?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskLists.list`
+
+List all task lists of an administration, one page at a time (scopes: bank, documents, estimates, sales_invoices, settings and time_entries)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.taskLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `per_page` | `number \| string` | No | — |
+| `page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page; 100 when left out), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  name?: string | null,
+  description?: string | null | null,
+  deadline_on?: string | null | null,
+  period_begin?: string | null | null,
+  period_end?: string | null | null,
+  completed?: boolean | null,
+  template_id?: string | number | null | null,
+  total_tasks_count?: number | null,
+  completed_tasks_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  groups?: {
+    id?: string | number | null,
+    name?: string | null | null,
+    row_order?: number | null,
+    report_type?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    tasks?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      name?: string | null,
+      description?: string | null | null,
+      row_order?: number | null,
+      completed_at?: string | null | null,
+      report_type?: string | null | null,
+      task_lists_group_id?: string | number | null | null,
+      parent_task_id?: string | number | null | null,
+      assignee_id?: string | number | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      subtasks?: {
+        id?: string | number | null,
+        administration_id?: string | number | null,
+        name?: string | null,
+        description?: string | null | null,
+        row_order?: number | null,
+        completed_at?: string | null | null,
+        report_type?: string | null | null,
+        task_lists_group_id?: string | number | null | null,
+        parent_task_id?: string | number | null | null,
+        assignee_id?: string | number | null | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        subtasks?: (recursive)[] | null,
+        notes?: {
+          id?: string | number | null,
+          administration_id?: string | number | null,
+          entity_id?: string | number | null | null,
+          entity_type?: string | null,
+          user_id?: string | number | null,
+          assignee_id?: string | number | null | null,
+          todo?: boolean | string | null | null,
+          note?: string | null | null,
+          completed_at?: string | null | null,
+          completed_by_id?: string | number | null | null,
+          todo_type?: string | null | null,
+          data?: {
+          } | null | null,
+          created_at?: string | null,
+          updated_at?: string | null
+        }[] | null,
+        events?: {
+          id?: string | number | null,
+          administration_id?: string | number | null | null,
+          user_id?: string | number | null,
+          action?: string | null,
+          entity_type?: string | null,
+          entity_id?: string | number | null | null,
+          link_entity_id?: string | number | null | null,
+          link_entity_type?: string | null | null,
+          data?: {
+          } | null,
+          created_at?: string | null,
+          updated_at?: string | null
+        }[] | null
+      }[] | null,
+      notes?: {
+        id?: string | number | null,
+        administration_id?: string | number | null,
+        entity_id?: string | number | null | null,
+        entity_type?: string | null,
+        user_id?: string | number | null,
+        assignee_id?: string | number | null | null,
+        todo?: boolean | string | null | null,
+        note?: string | null | null,
+        completed_at?: string | null | null,
+        completed_by_id?: string | number | null | null,
+        todo_type?: string | null | null,
+        data?: {
+        } | null | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      events?: {
+        id?: string | number | null,
+        administration_id?: string | number | null | null,
+        user_id?: string | number | null,
+        action?: string | null,
+        entity_type?: string | null,
+        entity_id?: string | number | null | null,
+        link_entity_id?: string | number | null | null,
+        link_entity_type?: string | null | null,
+        data?: {
+        } | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taskLists.update`
+
+Updates a task list (scopes: bank, documents, estimates, sales_invoices, settings and time_entries)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.taskLists.update({
+	id: '458026356994737217',
+	task_list: { name: 'Website Relaunch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `task_list` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_list full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  deadline_on?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `deadline_on` | `string \| null \| null` | No | — |
+| `period_begin` | `string \| null \| null` | No | — |
+| `period_end` | `string \| null \| null` | No | — |
+| `completed` | `boolean \| null` | No | — |
+| `template_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `total_tasks_count` | `number \| null` | No | — |
+| `completed_tasks_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null | null,
+  row_order?: number | null,
+  report_type?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tasks?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    name?: string | null,
+    description?: string | null | null,
+    row_order?: number | null,
+    completed_at?: string | null | null,
+    report_type?: string | null | null,
+    task_lists_group_id?: string | number | null | null,
+    parent_task_id?: string | number | null | null,
+    assignee_id?: string | number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    subtasks?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      name?: string | null,
+      description?: string | null | null,
+      row_order?: number | null,
+      completed_at?: string | null | null,
+      report_type?: string | null | null,
+      task_lists_group_id?: string | number | null | null,
+      parent_task_id?: string | number | null | null,
+      assignee_id?: string | number | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      subtasks?: (recursive)[] | null,
+      notes?: {
+        id?: string | number | null,
+        administration_id?: string | number | null,
+        entity_id?: string | number | null | null,
+        entity_type?: string | null,
+        user_id?: string | number | null,
+        assignee_id?: string | number | null | null,
+        todo?: boolean | string | null | null,
+        note?: string | null | null,
+        completed_at?: string | null | null,
+        completed_by_id?: string | number | null | null,
+        todo_type?: string | null | null,
+        data?: {
+        } | null | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      events?: {
+        id?: string | number | null,
+        administration_id?: string | number | null | null,
+        user_id?: string | number | null,
+        action?: string | null,
+        entity_type?: string | null,
+        entity_id?: string | number | null | null,
+        link_entity_id?: string | number | null | null,
+        link_entity_type?: string | null | null,
+        data?: {
+        } | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    }[] | null,
+    notes?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      entity_id?: string | number | null | null,
+      entity_type?: string | null,
+      user_id?: string | number | null,
+      assignee_id?: string | number | null | null,
+      todo?: boolean | string | null | null,
+      note?: string | null | null,
+      completed_at?: string | null | null,
+      completed_by_id?: string | number | null | null,
+      todo_type?: string | null | null,
+      data?: {
+      } | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    events?: {
+      id?: string | number | null,
+      administration_id?: string | number | null | null,
+      user_id?: string | number | null,
+      action?: string | null,
+      entity_type?: string | null,
+      entity_id?: string | number | null | null,
+      link_entity_id?: string | number | null | null,
+      link_entity_type?: string | null | null,
+      data?: {
+      } | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,400 @@
+---
+title: "Ironclad API: Workflow Comments"
+sidebarTitle: "Workflow Comments"
+description: "Ironclad API reference for Workflow Comments: 3 `ironclad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ironclad API reference](/plugins/ironclad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflowComments.create`
+
+Creates a comment in the specified workflow's activity feed. OAuth Scope required: `public.workflows.createComments`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ironclad.api.workflowComments.create({ id: '611fbd699f4a33b41d9f8295', comment: 'The updated agreement is ready for review.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `comment` | `string` | Yes | The comment to be added to the workflow activity feed. To @-mention a user, use the format `<@john.doe@example.com>`. |
+| `addUsersToWorkflow` | `boolean` | No | Must be set to true if mentioning users who are not participants on the workflow. |
+| `repliedToActivityFeedMessageId` | `string` | No | Use to specify a comment to reply to. Message ID can be found via the [List All Comments on a Workflow](https://developer.ironcladapp.com/reference/list-all-comments-in-a-workflow) endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  commentMessage?: string | null,
+  timestamp?: string | null,
+  isExternal?: boolean | null,
+  author?: {
+    type?: string | null,
+    companyName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    userId?: string | null
+  } | {
+    type?: string | null,
+    companyName?: string | null,
+    displayName?: string | null,
+    email?: string | null
+  } | {
+    type?: string | null,
+    displayName?: string | null
+  } | {
+    type?: string | null,
+    displayName?: string | null
+  } | null,
+  repliedTo?: {
+    item?: string | null,
+    itemAuthor?: {
+      type?: string | null,
+      companyName?: string | null,
+      displayName?: string | null,
+      email?: string | null,
+      userId?: string | null
+    } | {
+      type?: string | null,
+      companyName?: string | null,
+      displayName?: string | null,
+      email?: string | null
+    } | {
+      type?: string | null,
+      displayName?: string | null
+    } | {
+      type?: string | null,
+      displayName?: string | null
+    } | null
+  } | null,
+  mentionedUserDetails?: {
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null
+  }[] | null,
+  addedParticipants?: string[] | null,
+  reactions?: {
+    emojiId?: string | null,
+    reactors?: (
+      {
+        type?: string | null,
+        companyName?: string | null,
+        displayName?: string | null,
+        email?: string | null,
+        userId?: string | null
+      } | {
+        type?: string | null,
+        companyName?: string | null,
+        displayName?: string | null,
+        email?: string | null
+      } | {
+        type?: string | null,
+        displayName?: string | null
+      } | {
+        type?: string | null,
+        displayName?: string | null
+      }
+    )[] | null
+  }[] | null,
+  source?: {
+    name?: string | null,
+    type?: string | null,
+    clientId?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workflowComments.get`
+
+Return a single comment for a specified workflow. OAuth Scope required: `public.workflows.readComments`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflowComments.get({ id: '611fbd699f4a33b41d9f8295', commentId: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier of a workflow. |
+| `commentId` | `string` | Yes | The unique identifier of a comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique ID of the comment-type activity feed item |
+| `commentMessage` | `string \| null` | No | The comment message |
+| `timestamp` | `string \| null` | No | When the comment was posted (ISO 8601 format) |
+| `isExternal` | `boolean \| null` | No | Whether the comment was made by an external user |
+| `author` | `object \| null` | No | The author of an activity feed item |
+| `repliedTo` | `object \| null` | No | The comment that this comment is a reply to |
+| `mentionedUserDetails` | `object[] \| null` | No | The users mentioned in the comment |
+| `addedParticipants` | `string[] \| null` | No | The users added to the workflow by the comment |
+| `reactions` | `object[] \| null` | No | The emoji reactions to the comment |
+| `source` | `object \| null` | No | Where the comment originated. Derived from the authenticating OAuth client or integration token; it cannot be set by the caller. A missing `source` does not mean the comment was written in the Ironclad UI — it is also absent for comments created by an app your own company registered, for apps whose name can no longer be resolved, and when comment sources are not enabled for your company. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  type?: string | null,
+  companyName?: string | null,
+  displayName?: string | null,
+  email?: string | null,
+  userId?: string | null
+} | {
+  type?: string | null,
+  companyName?: string | null,
+  displayName?: string | null,
+  email?: string | null
+} | {
+  type?: string | null,
+  displayName?: string | null
+} | {
+  type?: string | null,
+  displayName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="repliedTo full type">
+
+```text
+{
+  item?: string | null,
+  itemAuthor?: {
+    type?: string | null,
+    companyName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    userId?: string | null
+  } | {
+    type?: string | null,
+    companyName?: string | null,
+    displayName?: string | null,
+    email?: string | null
+  } | {
+    type?: string | null,
+    displayName?: string | null
+  } | {
+    type?: string | null,
+    displayName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentionedUserDetails full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  emojiId?: string | null,
+  reactors?: (
+    {
+      type?: string | null,
+      companyName?: string | null,
+      displayName?: string | null,
+      email?: string | null,
+      userId?: string | null
+    } | {
+      type?: string | null,
+      companyName?: string | null,
+      displayName?: string | null,
+      email?: string | null
+    } | {
+      type?: string | null,
+      displayName?: string | null
+    } | {
+      type?: string | null,
+      displayName?: string | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  clientId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflowComments.list`
+
+Return a list of comments on a workflow. OAuth Scope required: `public.workflows.readComments`.
+
+**Risk:** `read`
+
+```ts
+await corsair.ironclad.api.workflowComments.list({ id: '611fbd699f4a33b41d9f8295' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asUserEmail` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-id` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `asUserId` | `string` | No | Denotes the actor of the request. When used, the API will take into account this user's permissions and access. This or `x-as-user-email` is required when the associated token was produced from the Client Credentials grant or with legacy bearer tokens on select endpoints. A token produced from the Authorization Code grant (which is already scoped to a user) may also use this header to act as a different user in the same company, provided the token carries the `identity.users.impersonate` scope and the token's own user has been granted the API User Impersonation permission. A request that sends this header without both never acts as the named user; depending on the company's configuration it either proceeds as the token's own user or is rejected with a 403. More information about [permissions](https://support.ironcladapp.com/hc/en-us/articles/23063233934999-Ironclad-Permissions-Overview). |
+| `id` | `string` | Yes | The unique identifier or Ironclad ID of a workflow. |
+| `page` | `number` | No | The page number used when paginating through a list of results. |
+| `pageSize` | `number` | No | A limit of the number of results to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  commentMessage?: string | null,
+  timestamp?: string | null,
+  isExternal?: boolean | null,
+  author?: {
+    type?: string | null,
+    companyName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    userId?: string | null
+  } | {
+    type?: string | null,
+    companyName?: string | null,
+    displayName?: string | null,
+    email?: string | null
+  } | {
+    type?: string | null,
+    displayName?: string | null
+  } | {
+    type?: string | null,
+    displayName?: string | null
+  } | null,
+  repliedTo?: {
+    item?: string | null,
+    itemAuthor?: {
+      type?: string | null,
+      companyName?: string | null,
+      displayName?: string | null,
+      email?: string | null,
+      userId?: string | null
+    } | {
+      type?: string | null,
+      companyName?: string | null,
+      displayName?: string | null,
+      email?: string | null
+    } | {
+      type?: string | null,
+      displayName?: string | null
+    } | {
+      type?: string | null,
+      displayName?: string | null
+    } | null
+  } | null,
+  mentionedUserDetails?: {
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null
+  }[] | null,
+  addedParticipants?: string[] | null,
+  reactions?: {
+    emojiId?: string | null,
+    reactors?: (
+      {
+        type?: string | null,
+        companyName?: string | null,
+        displayName?: string | null,
+        email?: string | null,
+        userId?: string | null
+      } | {
+        type?: string | null,
+        companyName?: string | null,
+        displayName?: string | null,
+        email?: string | null
+      } | {
+        type?: string | null,
+        displayName?: string | null
+      } | {
+        type?: string | null,
+        displayName?: string | null
+      }
+    )[] | null
+  }[] | null,
+  source?: {
+    name?: string | null,
+    type?: string | null,
+    clientId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

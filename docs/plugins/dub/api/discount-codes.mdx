@@ -1,0 +1,122 @@
+---
+title: "Dub API: Discount Codes"
+sidebarTitle: "Discount Codes"
+description: "Dub API reference for Discount Codes: 3 `dub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discountCodes.create`
+
+Create a discount code: create a discount code for a partner. The partner's group must already have a discount assigned to it, and the discount code must be associated with a link… (creates a live discount code)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.discountCodes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | No | The discount code to create. If omitted, a unique code will be generated automatically from the partner's name. Stripe and Shopify codes can only contain letters, numbers, dashes, and underscores.… |
+| `partnerId` | `string` | Yes | The ID of the partner to create a discount code for. |
+| `linkId` | `string` | Yes | The ID of the partner's referral link to associate this discount code with. Each link can only have one discount code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `discountId` | `string \| null` | No | — |
+| `partnerId` | `string \| null` | No | — |
+| `linkId` | `string \| null` | No | — |
+| `disabledAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`discountCodes.delete`
+
+Delete a discount code: delete a discount code for a partner by its unique ID or alphanumeric code. This will also disable the code in your connected discount provider (Stripe,… (deletes the code; customers can no longer use it)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dub.api.discountCodes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrCode` | `string` | Yes | The unique ID (e.g. `dcode_...`) or alphanumeric code (e.g. `ABC123`) of the discount code to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`discountCodes.list`
+
+List discount codes: retrieve a paginated list of discount codes in a program or filtered by partner, discount, or code.
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.discountCodes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string` | No | The ID of the partner to retrieve discount codes for. If omitted, returns discount codes for the whole program. |
+| `discountId` | `string` | No | Filter discount codes by discount ID. |
+| `code` | `string` | No | Filter discount codes by the alphanumeric code (e.g. `PARTNER10OFF`). |
+| `page` | `number` | No | The page number for pagination. The first page is `1`. |
+| `pageSize` | `number` | No | The number of items per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  code?: string | null,
+  discountId?: string | null,
+  partnerId?: string | null,
+  linkId?: string | null,
+  disabledAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

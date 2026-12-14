@@ -1,0 +1,359 @@
+---
+title: "MongoDB Atlas API: Query Shape Insights"
+sidebarTitle: "Query Shape Insights"
+description: "MongoDB Atlas API reference for Query Shape Insights: 5 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getClusterQueryShape
+
+`queryShapeInsights.getClusterQueryShape`
+
+Return One Query Shape: returns the details for a single query shape
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.queryShapeInsights.getClusterQueryShape({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', queryShapeHash: '5f43e7f0a1b2c3d4e5f607185f43e7f0a1b2c3d4e5f607185f43e7f0a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `queryShapeHash` | `string` | Yes | A SHA256 hash of a query shape, output by MongoDB commands like `$queryStats` and `$explain` or slow query logs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string \| null` | No | The MongoDB command type issued for a query shape. The INSERT, UPDATE, and DELETE commands appear only for clusters running MongoDB 9.0 or later. |
+| `namespace` | `string \| null` | No | Human-readable label that identifies the namespace on the specified host. The resource expresses this parameter value as `<database>.<collection>`. |
+| `queryShape` | `string \| null` | No | A query shape is a set of specifications that group similar queries together. Specifications can include filters, sorts, projections, aggregation pipeline stages, a namespace, and others. Queries that have similar specifications have the same query shape. This field may be null if the user lacks PII view access. |
+| `queryShapeHash` | `string \| null` | No | A hexadecimal string that represents the hash of a MongoDB query shape. |
+| `status` | `string \| null` | No | The rejection status of a query shape. Use REJECTED to prevent the query shape from executing on the cluster, or UNREJECTED to allow it to execute. |
+
+
+
+---
+
+## getQueryShapeDetails
+
+`queryShapeInsights.getQueryShapeDetails`
+
+Return Query Shape Details: returns the metadata and statistics summary for a given query shape hash
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.queryShapeInsights.getQueryShapeDetails({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', queryShapeHash: '5f43e7f0a1b2c3d4e5f607185f43e7f0a1b2c3d4e5f607185f43e7f0a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `since` | `number` | No | Date and time from which to retrieve query shape statistics. This parameter expresses its value in the number of milliseconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). - If you don't specify the **until** parameter, the endpoint returns data covering from the **since** value and the current time. - If you specify neither the **since** nor the **until** parameters, the endpoint returns data from the previous 24 hours. |
+| `until` | `number` | No | Date and time up until which to retrieve query shape statistics. This parameter expresses its value in the number of milliseconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). - If you specify the **until** parameter, you must specify the **since** parameter. - If you specify neither the **since** nor the **until** parameters, the endpoint returns data from the previous 24 hours. |
+| `processIds` | `string[]` | No | Process IDs from which to retrieve query shape statistics. A `processId` is a combination of host and port that serves the MongoDB process. The host must be the hostname, FQDN, IPv4 address, or IPv6 address of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. To include multiple `processIds`, pass the parameter multiple times delimited with an ampersand (`&`) between each `processId`. |
+| `queryShapeHash` | `string` | Yes | A SHA256 hash of a query shape, output by MongoDB commands like `$queryStats` and `$explain` or slow query logs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstSeen` | `object \| null` | No | Metadata about when a query shape was seen. |
+| `lastSeen` | `object \| null` | No | Metadata about when a query shape was seen. |
+| `queryStats` | `object \| null` | No | A summary of execution statistics for a given query shape. |
+| `queryStatsCollection` | `object \| null` | No | How `queryStats` entries were collected on this cluster's processes. Reflects the collection mode of the cluster's processes regardless of any host or process type filters in the request. Omitted when the collection mode cannot be determined. Sample-based collection requires MongoDB 9.0 or later but may not be enabled on every such cluster; this reflects the mode in effect on the cluster. |
+
+<AccordionGroup>
+<Accordion title="firstSeen full type">
+
+```text
+{
+  applicationName?: string | null,
+  driverName?: string | null,
+  driverVersion?: string | null,
+  timestamp?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastSeen full type">
+
+```text
+{
+  applicationName?: string | null,
+  driverName?: string | null,
+  driverVersion?: string | null,
+  timestamp?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="queryStats full type">
+
+```text
+{
+  avgTimeToResponseMicros?: number | null,
+  avgWorkingMillis?: number | null,
+  bytesRead?: number | null,
+  command?: string | null,
+  cpuTime?: number | null | null,
+  docsExamined?: number | null,
+  docsExaminedRatio?: number | null,
+  docsReturned?: number | null,
+  execCount?: number | null,
+  keysDeleted?: number | null | null,
+  keysExamined?: number | null,
+  keysExaminedRatio?: number | null,
+  keysInserted?: number | null | null,
+  lastExecMicros?: number | null,
+  nDeleted?: number | null | null,
+  nInserted?: number | null | null,
+  nMatched?: number | null | null,
+  nModified?: number | null | null,
+  nUpserted?: number | null | null,
+  namespace?: string | null,
+  p50ExecMicros?: number | null,
+  p90ExecMicros?: number | null,
+  p99ExecMicros?: number | null,
+  queryShape?: string | null,
+  queryShapeHash?: string | null,
+  systemQuery?: boolean | null,
+  totalTimeToResponseMicros?: number | null,
+  totalWorkingMillis?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="queryStatsCollection full type">
+
+```text
+{
+  mode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClusterQueryShapes
+
+`queryShapeInsights.listClusterQueryShapes`
+
+Return All Query Shapes: returns a list of query shapes for one cluster (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.queryShapeInsights.listClusterQueryShapes({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `status` | `REJECTED` | No | The status of query shapes to retrieve. Only REJECTED status is supported. If omitted, defaults to REJECTED. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  command?: string | null,
+  namespace?: string | null,
+  queryShape?: string | null,
+  queryShapeHash?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQueryShapeSummaries
+
+`queryShapeInsights.listQueryShapeSummaries`
+
+Return Query Statistic Summaries: returns a list of query shape statistics summaries for a given cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.queryShapeInsights.listQueryShapeSummaries({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `since` | `number` | No | Date and time from which to retrieve query shape statistics. This parameter expresses its value in the number of milliseconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). - If you don't specify the **until** parameter, the endpoint returns data covering from the **since** value and the current time. - If you specify neither the **since** nor the **until** parameters, the endpoint returns data from the previous 24 hours. |
+| `until` | `number` | No | Date and time up until which to retrieve query shape statistics. This parameter expresses its value in the number of milliseconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). - If you specify the **until** parameter, you must specify the **since** parameter. - If you specify neither the **since** nor the **until** parameters, the endpoint returns data from the previous 24 hours. |
+| `processIds` | `string[]` | No | Process IDs from which to retrieve query shape statistics. A `processId` is a combination of host and port that serves the MongoDB process. The host must be the hostname, FQDN, IPv4 address, or IPv6 address of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. To include multiple `processId`, pass the parameter multiple times delimited with an ampersand (`&`) between each `processId`. |
+| `namespaces` | `string[]` | No | Namespaces from which to retrieve query shape statistics. A namespace consists of one database and one collection resource written as `.`: `<database>.<collection>`. To include multiple namespaces, pass the parameter multiple times delimited with an ampersand (`&`) between each namespace. Omit this parameter to return results for all namespaces. |
+| `commands` | `(find \| distinct \| aggregate \| count \| insert \| update \| delete)[]` | No | Retrieve query shape statistics matching specified MongoDB commands. To include multiple commands, pass the parameter multiple times delimited with an ampersand (`&`) between each command. The currently supported parameters are: find, distinct, aggregate, count, insert, update, and delete. The insert, update, and delete commands return results only for clusters running MongoDB 9.0 or later with write query shape statistics enabled for the project. Omit this parameter to return results for all su |
+| `nSummaries` | `number` | No | Maximum number of query statistic summaries to return. |
+| `series` | `(TOTAL_EXECUTION_TIME \| AVG_EXECUTION_TIME \| EXECUTION_COUNT \| KEYS_EXAMINED \| DOCS_EXAMINED \| DOCS_RETURNED \| TOTAL_TIME_TO_RESPONSE \| AVG_TIME_TO_RESPONSE \| BYTES_READ \| CPU_TIME \| KEYS_EXAMINED_RETURNED \| DOCS_EXAMINED_RETURNED \| LAST_EXECUTION_TIME \| P50_EXECUTION_TIME \| P90_EXECUTION_TIME \| P99_EXECUTION_TIME \| DOCS_MATCHED \| DOCS_MODIFIED \| DOCS_UPSERTED \| DOCS_DELETED \| DOCS_INSERTED \| KEYS_INSERTED \| KEYS_DELETED)[]` | No | Query shape statistics data series to retrieve. A series represents a specific metric about query execution. To include multiple series, pass the parameter multiple times delimited with an ampersand (`&`) between each series. Omit this parameter to return results for all available series. The `P50_EXECUTION_TIME`, `P90_EXECUTION_TIME`, and `P99_EXECUTION_TIME` series are deprecated as the values they report may be inaccurate. They will be removed in a future release. |
+| `queryShapeHashes` | `string[]` | No | A list of SHA256 hashes of desired query shapes, output by MongoDB commands like `$queryStats` and $explain or slow query logs. To include multiple series, pass the parameter multiple times delimited with an ampersand (`&`) between each series. Omit this parameter to return results for all available series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Explanation of query shape insights availability limitations on the current tier. |
+| `queryStatsCollection` | `object \| null` | No | How `queryStats` entries were collected on this cluster's processes. Reflects the collection mode of the cluster's processes regardless of any host or process type filters in the request. Omitted when the collection mode cannot be determined. Sample-based collection requires MongoDB 9.0 or later but may not be enabled on every such cluster; this reflects the mode in effect on the cluster. |
+| `scale` | `object \| null` | No | Information on scaling the cluster to a tier that supports the requested feature. Present only when the feature is unavailable on the cluster's current tier. |
+| `summaries` | `object[] \| null` | No | List of query shape statistic summaries from Query Shape Insights. |
+
+<AccordionGroup>
+<Accordion title="queryStatsCollection full type">
+
+```text
+{
+  mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scale full type">
+
+```text
+{
+  docsUrl?: string | null | null,
+  minimumTier?: string | null,
+  scaleUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summaries full type">
+
+```text
+{
+  avgTimeToResponseMicros?: number | null,
+  avgWorkingMillis?: number | null,
+  bytesRead?: number | null,
+  command?: string | null,
+  cpuTime?: number | null | null,
+  docsExamined?: number | null,
+  docsExaminedRatio?: number | null,
+  docsReturned?: number | null,
+  execCount?: number | null,
+  keysDeleted?: number | null | null,
+  keysExamined?: number | null,
+  keysExaminedRatio?: number | null,
+  keysInserted?: number | null | null,
+  lastExecMicros?: number | null,
+  nDeleted?: number | null | null,
+  nInserted?: number | null | null,
+  nMatched?: number | null | null,
+  nModified?: number | null | null,
+  nUpserted?: number | null | null,
+  namespace?: string | null,
+  p50ExecMicros?: number | null,
+  p90ExecMicros?: number | null,
+  p99ExecMicros?: number | null,
+  queryShape?: string | null,
+  queryShapeHash?: string | null,
+  systemQuery?: boolean | null,
+  totalTimeToResponseMicros?: number | null,
+  totalWorkingMillis?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateClusterQueryShape
+
+`queryShapeInsights.updateClusterQueryShape`
+
+Update Query Shape Rejection Status: updates the rejection status of a query shape
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.queryShapeInsights.updateClusterQueryShape({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	queryShapeHash: '5f43e7f0a1b2c3d4e5f607185f43e7f0a1b2c3d4e5f607185f43e7f0a1b2c3d4',
+	status: 'REJECTED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `queryShapeHash` | `string` | Yes | A SHA256 hash of a query shape, output by MongoDB commands like `$queryStats` and `$explain` or slow query logs. |
+| `status` | `REJECTED \| UNREJECTED` | Yes | The rejection status of a query shape. Use REJECTED to prevent the query shape from executing on the cluster, or UNREJECTED to allow it to execute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string \| null` | No | The MongoDB command type issued for a query shape. The INSERT, UPDATE, and DELETE commands appear only for clusters running MongoDB 9.0 or later. |
+| `namespace` | `string \| null` | No | Human-readable label that identifies the namespace on the specified host. The resource expresses this parameter value as `<database>.<collection>`. |
+| `queryShape` | `string \| null` | No | A query shape is a set of specifications that group similar queries together. Specifications can include filters, sorts, projections, aggregation pipeline stages, a namespace, and others. Queries that have similar specifications have the same query shape. This field may be null if the user lacks PII view access. |
+| `queryShapeHash` | `string \| null` | No | A hexadecimal string that represents the hash of a MongoDB query shape. |
+| `status` | `string \| null` | No | The rejection status of a query shape. Use REJECTED to prevent the query shape from executing on the cluster, or UNREJECTED to allow it to execute. |
+
+
+
+---
+

@@ -1,0 +1,416 @@
+---
+title: "SMTP2GO API: Email"
+sidebarTitle: "Email"
+description: "SMTP2GO API reference for Email: 6 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelScheduled
+
+`email.cancelScheduled`
+
+Cancel one queued scheduled email by schedule_id; the message will not be sent and must be scheduled again to go out
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.email.cancelScheduled({ schedule_id: '4d3b03a7-8663-4592-899a-b479ba6fcba9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | The schedule_id from email.searchScheduled. |
+
+`schedule_id` must be a UUID. The success body is undocumented; confirm
+the cancellation with `email.searchScheduled`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `Record<string, any> \| string \| null` | No | — |
+
+
+
+---
+
+## searchScheduled
+
+`email.searchScheduled`
+
+List emails queued by a schedule, filtered by schedule_id, subject, sender or recipient
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.email.searchScheduled({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | No | — |
+| `search_subject` | `string` | No | — |
+| `search_recipient` | `string` | No | — |
+| `search_sender` | `string` | No | — |
+| `limit` | `number` | No | Defaults to 1000. |
+| `page` | `number` | No | — |
+
+The answer's `data` is a bare array of queued messages, not an object.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schedule_id?: string | null,
+  schedule?: string | null,
+  sender?: string | null,
+  subject?: string | null,
+  recipients?: string | null,
+  client_ip?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSent
+
+`email.searchSent`
+
+Search sent emails by date, recipient, sender, subject or email_id, with opens, clicks, delivery status and a continue_token for the next page
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.email.searchSent({ start_date: '2024-01-01', end_date: '2024-02-01', email_id: ['1u0SwL-B9zBpi9ffUq-JAB2'], limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Search window start, such as 2024-01-01 or a full timestamp. |
+| `end_date` | `string` | No | — |
+| `email_id` | `string[]` | No | Only these emails; this is how a single send is looked up. |
+| `limit` | `number` | No | Defaults to 5000. |
+| `status_counts` | `boolean` | No | — |
+| `opened_only` | `boolean` | No | — |
+| `clicked_only` | `boolean` | No | — |
+| `ignore_case` | `boolean` | No | — |
+| `filter_query` | `string` | No | — |
+| `username` | `string` | No | — |
+| `headers` | `string[]` | No | Return these email header values on each result. |
+| `continue_token` | `string` | No | The continue_token from the previous page. |
+
+`limit` defaults to and caps at 5000. To look up one send, filter by
+`email_id`; there is no per-email status endpoint (`/email/status/{id}`
+answers 404). `continue_token` is null on the last page.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | null,
+  emails: {
+    email_id?: string | null,
+    sender?: string | null,
+    recipient?: string | null,
+    subject?: string | null,
+    status?: string | null,
+    process_status?: string | null,
+    smtpcode?: number | null,
+    response?: string | null,
+    host?: string | null,
+    delivered_at?: string | null,
+    sent_at?: string | null,
+    total_opens?: number | null,
+    total_clicks?: number | null,
+    opens?: {
+      user_agent?: string | null,
+      opened_at?: string | null,
+      read_secs?: string | null,
+      recipient?: string | null,
+      ip_address?: string | null
+    }[] | null
+  }[],
+  continue_token?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`email.send`
+
+Send one email to up to 100 recipients, with HTML or plain text, a template, attachments, custom headers, or a schedule up to 3 days out; the result counts succeeded and failed recipients at HTTP 200, so check failed, not the status
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.email.send({ sender: 'John Smith <john@example.com>', to: ['Jane Jones <jane@example.com>'], subject: 'Your receipt', text_body: 'Thanks for your order.', custom_headers: [{ header: 'Reply-To', value: 'support@example.com' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sender` | `string` | Yes | The sender, in `Name <name@example.com>` format. |
+| `to` | `string[]` | Yes | Up to 100 recipients. Each recipient counts against the plan quota. |
+| `cc` | `string[]` | No | — |
+| `bcc` | `string[]` | No | — |
+| `subject` | `string` | No | Optional despite the docs saying required: the server does not enforce it. |
+| `html_body` | `string` | No | — |
+| `text_body` | `string` | No | — |
+| `custom_headers` | `object[]` | No | Content-Type, Content-Transfer-Encoding and MIME-Version cannot be overridden. |
+| `attachments` | `object[]` | No | — |
+| `inlines` | `object[]` | No | Inline images referenced by the HTML body via cid: URLs. |
+| `template_id` | `string` | No | — |
+| `template_data` | `Record<string, any> \| string` | No | Template variables, e.g. &#123; name: "Ada" &#125; (a JSON-encoded string is accepted too). |
+| `schedule` | `string` | No | Schedule the send, in `YYYY-MM-DD HH:mm:ss +ZZZZ` format, less than 3 days out. |
+| `fastaccept` | `boolean` | No | Accept the message without delivery results; defaults to false, which waits for per-recipient outcomes. |
+
+Sends real email. The plugin requires one of `text_body`, `html_body` or
+`template_id` before spending the call; SMTP2GO enforces the same rule
+server-side. `subject` is optional despite the docs saying required
+(verified live). Every To/CC/BCC recipient counts as one email against the
+plan quota. The answer carries `succeeded` and `failed` counts at HTTP
+200, plus a `failures` entry per rejected recipient, so check `failed`
+rather than the status code.
+
+<AccordionGroup>
+<Accordion title="custom_headers full type">
+
+```text
+{
+  header: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  fileblob?: string,
+  url?: string,
+  mimetype?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="inlines full type">
+
+```text
+{
+  filename: string,
+  fileblob?: string,
+  url?: string,
+  mimetype?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  succeeded?: number | null,
+  failed?: number | null,
+  failures?: (string | Record<string, any>)[] | null,
+  email_id?: string | null,
+  schedule_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendBatch
+
+`email.sendBatch`
+
+Send up to 1000 independent messages in one call; the answer carries one email_id or schedule_id entry per message
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.email.sendBatch({ emails: [{ sender: 'john@example.com', to: ['jane@example.com'], subject: 'Receipt 1', text_body: 'Thanks.' }, { sender: 'john@example.com', to: ['sam@example.com'], subject: 'Receipt 2', text_body: 'Thanks.' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[]` | Yes | Up to 1000 messages; each recipient counts against the quota. |
+
+Sends up to 1000 independent messages in one call; the answer's `data` is
+a bare array with one entry per message, carrying an `email_id`, or a
+`schedule_id` for scheduled messages.
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  sender: string,
+  to: string[],
+  cc?: string[],
+  bcc?: string[],
+  subject?: string,
+  html_body?: string,
+  text_body?: string,
+  custom_headers?: {
+    header: string,
+    value: string
+  }[],
+  attachments?: {
+    filename: string,
+    fileblob?: string,
+    url?: string,
+    mimetype?: string
+  }[],
+  inlines?: {
+    filename: string,
+    fileblob?: string,
+    url?: string,
+    mimetype?: string
+  }[],
+  template_id?: string,
+  template_data?: Record<string, any> | string,
+  schedule?: string,
+  fastaccept?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_id?: string | null,
+  schedule_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMime
+
+`email.sendMime`
+
+Send one pre-encoded MIME message, with the same per-recipient succeeded/failed accounting as email.send
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.email.sendMime({ mime_email: 'RnJvbTogam9obkBleGFtcGxlLmNvbQ0KVG86IGphbmVAZXhhbXBsZS5jb20NClN1YmplY3Q6IEhpDQpNSU1FLVZlcnNpb246IDEuMA0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PXV0Zi04DQoNCkhlbGxvIGZyb20gU01UUDJHTy4=', fastaccept: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mime_email` | `string` | Yes | A complete MIME message (From, To, Subject headers and body), Base64-encoded. |
+| `schedule` | `string` | No | Schedule the send, in `YYYY-MM-DD HH:mm:ss +ZZZZ` format, less than 3 days out. |
+| `fastaccept` | `boolean` | No | Accept the message without delivery results; defaults to false, which waits for per-recipient outcomes. |
+
+Sends one pre-encoded MIME message with the same `succeeded`/`failed`
+accounting as `email.send`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  succeeded?: number | null,
+  failed?: number | null,
+  failures?: (string | Record<string, any>)[] | null,
+  email_id?: string | null,
+  schedule_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

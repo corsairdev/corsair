@@ -1,0 +1,91 @@
+---
+title: "QuickBooks Time API: Location Maps"
+sidebarTitle: "Location Maps"
+description: "QuickBooks Time API reference for Location Maps: 1 `tsheets.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`locationMaps.list`
+
+Retrieves a list of all locations maps associated with your company, with optional filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.locationMaps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma separated list of one or more locations map ids you'd like to filter on. Only locations maps with an id set to one of these values will be returned. If omitted, all locations maps matching other specified filters are returned. |
+| `active` | `yes \| no \| both` | No | 'yes', 'no', or 'both'. Default is 'yes'. |
+| `modified_before` | `string` | No | Only locations maps modified before this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm) |
+| `modified_since` | `string` | No | Only locations maps modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm) |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. |
+| `by_jobcode_assignment` | `boolean` | No | true or false. If specified only locations maps mapped to a jobcode the user is assigned to will be returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    locations_map?: Record<string, {
+      id?: number | null,
+      x_table?: string | null,
+      x_id?: number | null,
+      location_id?: number | null,
+      created?: string | null,
+      last_modified?: string | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    locations?: Record<string, {
+      id?: number | null,
+      addr1?: string | null,
+      addr2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      formatted_address?: string | null,
+      country?: string | null,
+      active?: boolean | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      place_id?: string | null,
+      place_id_hash?: string | null,
+      label?: string | null,
+      notes?: string | null,
+      geocoding_status?: string | null,
+      created?: string | null,
+      last_modified?: string | null,
+      linked_objects?: {
+        jobcodes?: number[] | null
+      } | null,
+      geofence_config_id?: number | null
+    }> | null
+  } | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

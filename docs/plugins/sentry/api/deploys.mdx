@@ -1,0 +1,102 @@
+---
+title: "Sentry API: Deploys"
+sidebarTitle: "Deploys"
+description: "Sentry API reference for Deploys: 2 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deploys.create`
+
+Create a Deploy. Create a deploy for a given release. Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.deploys.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `environment` | `string` | Yes | The environment you're deploying to |
+| `name` | `string \| null` | No | The optional name of the deploy |
+| `url` | `string \| null` | No | The optional URL that points to the deploy |
+| `dateStarted` | `string \| null` | No | An optional date that indicates when the deploy started |
+| `dateFinished` | `string \| null` | No | An optional date that indicates when the deploy ended. If not provided, the current time is used. |
+| `projects` | `string[]` | No | The optional list of project slugs to create a deploy within. If not provided, deploys are created for all of the release's projects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the deploy |
+| `environment` | `string \| null` | No | The environment name |
+| `dateStarted` | `string \| null \| null` | No | An optional date that indicates when the deploy started |
+| `dateFinished` | `string \| null` | No | An optional date that indicates when the deploy ended |
+| `name` | `string \| null \| null` | No | The optional name of the deploy |
+| `url` | `string \| null \| null` | No | The optional URL that points to the deploy |
+
+
+
+---
+
+## list
+
+`deploys.list`
+
+List deploys for a release, including environment and deployment time.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.deploys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  environment: string,
+  dateStarted: string | null,
+  dateFinished: string,
+  name: string | null,
+  url: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

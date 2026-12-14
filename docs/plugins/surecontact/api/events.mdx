@@ -1,0 +1,83 @@
+---
+title: "SureContact API: Events"
+sidebarTitle: "Events"
+description: "SureContact API reference for Events: 1 `surecontact.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [SureContact API reference](/plugins/surecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## track
+
+`events.track`
+
+Send one event (`email`, `event`, optional `properties`, `url`, `referrer`, `occurred_at`, `idempotency_key`) or a batch of up to 100 as `events: [...]`. Events are processed asynchronously. Re-sending an event with the same `idempotency_key` is safe.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.events.track({
+	events: [{ email: 'john.doe@example.com', event: 'purchase_completed' }],
+	email: 'gbailey@example.net',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | No | Must have at least 1 items. Must not have more than 100 items. |
+| `email` | `string` | No | Must be a valid email address. Must not be greater than 255 characters. |
+| `event` | `string` | No | Must match the regex /^[A-Za-z0-9][A-Za-z0-9 _.:\\-]*$/. Must not be greater than 100 characters. |
+| `properties` | `object \| null` | No | Must not have more than 50 items. |
+| `url` | `string \| null` | No | Must not be greater than 2048 characters. |
+| `referrer` | `string \| null` | No | Must not be greater than 2048 characters. |
+| `occurred_at` | `string \| null` | No | Must be a valid date. Must be a date before or equal to `+5 minutes`. |
+| `idempotency_key` | `string \| null` | No | Must not be greater than 128 characters. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  email: string,
+  event: string,
+  properties?: {
+  } | null,
+  url?: string | null,
+  referrer?: string | null,
+  occurred_at?: string | null,
+  idempotency_key?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

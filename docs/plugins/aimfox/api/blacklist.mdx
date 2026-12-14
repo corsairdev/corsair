@@ -1,0 +1,356 @@
+---
+title: "Aimfox API: Blacklist"
+sidebarTitle: "Blacklist"
+description: "Aimfox API reference for Blacklist: 7 `aimfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimfox API reference](/plugins/aimfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCompanies
+
+`blacklist.addCompanies`
+
+This POST request blacklists multiple LinkedIn companies.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.blacklist.addCompanies({
+	companies: ['https://www.linkedin.com/company/ubisoft/'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object[]` | Yes | Companies to blacklist: LinkedIn company URLs (`https://www.linkedin.com/company/<name>/`), or company objects as described below. Do not mix the two forms. URLs that cannot be resolved are returned in `failed`. |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+(
+  {
+    urn?: string,
+    name?: string,
+    logo_url?: string,
+    description?: string,
+    universal_name?: string
+  } | string
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  companies?: {
+    urn?: string | null,
+    name?: string | null,
+    description?: string | null,
+    logo_url?: string | null,
+    universal_name?: string | null
+  }[] | null,
+  failed?: any[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addProfile
+
+`blacklist.addProfile`
+
+This POST request adds a LinkedIn profile to your workspace blacklist using their URN, preventing any further interactions or campaign operations from targeting that profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.blacklist.addProfile({ urn: 'ACoAAAK-hCcB6RvA71OCuRk-JHYpV6FFKIjbxpY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urn` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addProfiles
+
+`blacklist.addProfiles`
+
+This POST request adds one or more LinkedIn profiles to your workspace blacklist using their LinkedIn URLs, preventing any further interactions or campaign operations from targeting those profiles.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.blacklist.addProfiles({
+	urls: ['https://www.linkedin.com/in/ognjen-bjeletic-bb1869208/'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | No | LinkedIn profile URLs to blacklist. Required when `urns` is not sent. |
+| `urns` | `string[]` | No | LinkedIn profile URNs to blacklist. Required when `urls` is not sent. Both can be sent together. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCompanies
+
+`blacklist.listCompanies`
+
+This GET request retrieves one page of the LinkedIn companies blacklisted in your workspace. `page` starts at `0`; `size` defaults to `20` (maximum `1000`). `total` is the number of blacklisted companies across all pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.blacklist.listCompanies({ page: '0', size: '20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | Page number, starting at `0`. Defaults to `0`. |
+| `size` | `string` | No | Companies per page, 1–1000. Defaults to `20`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  companies?: {
+    urn?: string | null,
+    name?: string | null,
+    universal_name?: string | null,
+    logo_url?: string | null,
+    description?: string | null
+  }[] | null,
+  total?: number | string | null,
+  page?: number | string | null,
+  size?: number | string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeCompany
+
+`blacklist.removeCompany`
+
+This DELETE request removes a LinkedIn company from your workspace blacklist using their URN. The response says whether the company was on the blacklist when the request arrived: `was_blacklisted` is `false` when it wasn't, which often means a mistyped URN. The request succeeds either way, and nothing is removed in that case. `removed` repeats the URN you sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.blacklist.removeCompany({ company_urn: '2568197' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_urn` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  removed?: string | null,
+  was_blacklisted?: boolean | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeProfile
+
+`blacklist.removeProfile`
+
+This DELETE request removes a LinkedIn profile from your workspace blacklist using their URN. The response says whether the profile was on the blacklist when the request arrived: `was_blacklisted` is `false` when it wasn't, which often means a mistyped URN. The request succeeds either way, and nothing is removed in that case.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.blacklist.removeProfile({ urn: 'ACoAAAK-hCcB6RvA71OCuRk-JHYpV6FFKIjbxpY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urn` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  was_blacklisted?: boolean | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchProfiles
+
+`blacklist.searchProfiles`
+
+This POST request searches the LinkedIn profiles blacklisted in your workspace and returns one page of results. All body fields are optional filters; send an empty body (`{}`) to list every blacklisted profile. `page` starts at `0` and `size` defaults to `10`. `total` is the number of matching profiles across all pages, and `facets` holds the counts behind each filter for the current search.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.blacklist.searchProfiles({
+	page: '0',
+	size: '10',
+	keyword: 'nodejs developer',
+	locations: ['101855366'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | Page number, starting at `0`. Defaults to `0`. |
+| `size` | `string` | No | Profiles per page. Defaults to `10`. |
+| `keyword` | `string` | No | Free-text search over the blacklisted profiles. Default `""`. |
+| `locations` | `string[]` | No | Match profiles in any of these locations, using the values from `facets`. An empty array means no filter. |
+| `current_companies` | `string[]` | No | Match profiles currently working at any of these companies, using the values from `facets`. |
+| `past_companies` | `string[]` | No | Match profiles who previously worked at any of these companies, using the values from `facets`. |
+| `schools` | `string[]` | No | Match profiles who attended any of these schools, using the values from `facets`. |
+| `languages` | `string[]` | No | Match profiles who speak any of these languages, using the values from `facets`. |
+| `premium` | `boolean` | No | `true` returns only LinkedIn Premium members, `false` only non-Premium members. Leave it out to return both. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  profiles?: {
+    id?: string | null,
+    full_name?: string | null,
+    public_identifier?: string | null,
+    picture_url?: string | null,
+    occupation?: string | null,
+    urn?: string | null,
+    location?: {
+      name?: string | null,
+      urn?: string | null
+    } | null
+  }[] | null,
+  total?: number | string | null,
+  facets?: {
+  } | null,
+  page?: number | string | null,
+  size?: number | string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

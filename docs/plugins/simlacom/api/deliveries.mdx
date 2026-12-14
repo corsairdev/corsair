@@ -1,0 +1,687 @@
+---
+title: "Simla.com API: Deliveries"
+sidebarTitle: "Deliveries"
+description: "Simla.com API reference for Deliveries: 6 `simlacom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Simla.com API reference](/plugins/simlacom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deliveryCalculate.post
+
+`deliveries.deliveryCalculate.post`
+
+Calculation of the delivery cost
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.deliveries.deliveryCalculate.post({
+	body: {
+		order: { weight: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  deliveryTypeCodes?: string[],
+  order?: {
+    weight?: number | null,
+    length?: number,
+    width?: number,
+    height?: number,
+    items?: {
+      initialPrice?: number | null,
+      discountManualAmount?: number | null,
+      discountManualPercent?: number | null,
+      quantity?: number | null
+    }[],
+    delivery?: {
+      date?: string,
+      time?: {
+        from?: string | null,
+        to?: string | null,
+        custom?: string | null
+      },
+      address?: {
+        index?: string | null,
+        countryIso?: string | null,
+        region?: string | null,
+        regionId?: number | null,
+        city?: string | null,
+        cityId?: number | null,
+        cityType?: string,
+        street?: string | null,
+        streetId?: number | null,
+        streetType?: string,
+        building?: string | null,
+        flat?: string | null,
+        floor?: number | null,
+        block?: number | null,
+        house?: string | null,
+        housing?: string,
+        metro?: string | null
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `calculations` | `object[]` | No | — |
+| `failedCalculations` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="calculations full type">
+
+```text
+{
+  code?: string,
+  available?: boolean,
+  vatRate?: string | null,
+  cost?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="failedCalculations full type">
+
+```text
+{
+  code?: string,
+  reason?: string,
+  message?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliveryGenericBySubcodeTracking.post
+
+`deliveries.deliveryGenericBySubcodeTracking.post`
+
+Updating of delivery statuses
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.deliveries.deliveryGenericBySubcodeTracking.post({
+	path: { subcode: 'demo' },
+	body: {
+		statusUpdate: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  subcode: unknown
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  statusUpdate?: {
+    deliveryId: string,
+    trackNumber?: string,
+    cost?: number,
+    history?: {
+      code: string,
+      updatedAt: string,
+      comment?: string
+    }[],
+    extraData?: {
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+
+
+
+---
+
+## deliveryShipments.get
+
+`deliveries.deliveryShipments.get`
+
+Getting the list of shipments to delivery services
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.deliveries.deliveryShipments.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: custom,
+  page?: number,
+  filter[
+    ids
+  ][]?: number[],
+  filter[
+    externalId
+  ]?: string,
+  filter[
+    orderNumber
+  ]?: string,
+  filter[
+    deliveryTypes
+  ][]?: string[],
+  filter[
+    managers
+  ][]?: number[],
+  filter[
+    stores
+  ][]?: string[],
+  filter[
+    statuses
+  ][]?: custom[],
+  filter[
+    dateFrom
+  ]?: string,
+  filter[
+    dateTo
+  ]?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `pagination` | `object` | No | Pagination |
+| `deliveryShipments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  totalCount?: number,
+  currentPage?: number,
+  totalPageCount?: number
+}
+```
+</Accordion>
+
+<Accordion title="deliveryShipments full type">
+
+```text
+(
+  {
+    integrationCode?: string,
+    id?: number,
+    externalId?: string,
+    deliveryType: string,
+    store: string,
+    managerId: number,
+    status?: string,
+    date: string,
+    time: {
+      from?: string | null,
+      to?: string | null,
+      custom?: string | null
+    },
+    comment?: string,
+    orders?: {
+      id?: number,
+      externalId?: string,
+      number?: string
+    }[],
+    extraData?: custom[] | {
+    }
+  } | {
+    integrationCode?: string,
+    id?: number,
+    externalId?: string,
+    deliveryType: string,
+    store: string,
+    managerId: number,
+    status?: string,
+    date: string,
+    time: {
+      from?: string | null,
+      to?: string | null,
+      custom?: string | null
+    },
+    comment?: string,
+    orders?: {
+      id?: number,
+      externalId?: string,
+      number?: string
+    }[],
+    extraData?: custom[] | {
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliveryShipmentsByIdEdit.post
+
+`deliveries.deliveryShipmentsByIdEdit.post`
+
+Shipment editing
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.deliveries.deliveryShipmentsByIdEdit.post({
+	path: { id: 1 },
+	body: {
+		deliveryShipment: {
+			store: 'demo',
+			managerId: 1,
+			date: '2025-01-01',
+			time: { from: '12:00' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  site?: string,
+  deliveryShipment?: {
+    status?: string,
+    date: string,
+    time: {
+      from?: string | null,
+      to?: string | null,
+      custom?: string | null
+    },
+    comment?: string,
+    store: string,
+    managerId: number,
+    orders?: {
+      id?: number,
+      externalId?: string,
+      number?: string
+    }[],
+    extraData?: custom[] | {
+    }
+  } | {
+    status?: string,
+    date: string,
+    time: {
+      from?: string | null,
+      to?: string | null,
+      custom?: string | null
+    },
+    comment?: string,
+    store: string,
+    managerId: number,
+    orders?: {
+      id?: number,
+      externalId?: string,
+      number?: string
+    }[],
+    extraData?: custom[] | {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `id` | `number` | No | Shipment id |
+| `status` | `string \| null` | No | Shipment status |
+
+
+
+---
+
+## deliveryShipmentsCreate.post
+
+`deliveries.deliveryShipmentsCreate.post`
+
+Shipment creation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simlacom.api.deliveries.deliveryShipmentsCreate.post({
+	body: {
+		deliveryShipment: {
+			store: 'demo',
+			managerId: 1,
+			date: '2025-01-01',
+			time: { from: '12:00' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  deliveryType?: string,
+  site?: string,
+  deliveryShipment?: {
+    status?: string,
+    date: string,
+    time: {
+      from?: string | null,
+      to?: string | null,
+      custom?: string | null
+    },
+    comment?: string,
+    store: string,
+    managerId: number,
+    orders?: {
+      id?: number,
+      externalId?: string,
+      number?: string
+    }[],
+    extraData?: custom[] | {
+    }
+  } | {
+    status?: string,
+    date: string,
+    time: {
+      from?: string | null,
+      to?: string | null,
+      custom?: string | null
+    },
+    comment?: string,
+    store: string,
+    managerId: number,
+    orders?: {
+      id?: number,
+      externalId?: string,
+      number?: string
+    }[],
+    extraData?: custom[] | {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `id` | `number` | No | Shipment id |
+| `status` | `string \| null` | No | Shipment status |
+
+
+
+---
+
+## getDeliveryShipmentsById.get
+
+`deliveries.getDeliveryShipmentsById.get`
+
+Getting information on shipment
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.deliveries.getDeliveryShipmentsById.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `deliveryShipment` | `object` | No | Shipment to delivery service |
+
+<AccordionGroup>
+<Accordion title="deliveryShipment full type">
+
+```text
+{
+  integrationCode?: string,
+  id?: number,
+  externalId?: string,
+  deliveryType: string,
+  store: string,
+  managerId: number,
+  status?: string,
+  date: string,
+  time: {
+    from?: string | null,
+    to?: string | null,
+    custom?: string | null
+  },
+  comment?: string,
+  orders?: {
+    id?: number,
+    externalId?: string,
+    number?: string
+  }[],
+  extraData?: custom[] | {
+  }
+} | {
+  integrationCode?: string,
+  id?: number,
+  externalId?: string,
+  deliveryType: string,
+  store: string,
+  managerId: number,
+  status?: string,
+  date: string,
+  time: {
+    from?: string | null,
+    to?: string | null,
+    custom?: string | null
+  },
+  comment?: string,
+  orders?: {
+    id?: number,
+    externalId?: string,
+    number?: string
+  }[],
+  extraData?: custom[] | {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

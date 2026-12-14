@@ -1,0 +1,480 @@
+---
+title: "BILL API: Jobs"
+sidebarTitle: "Jobs"
+description: "BILL API reference for Jobs: 10 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`jobs.archive`
+
+Archive an existing job.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.jobs.archive({ id: 'job01ZKQWRLXTPMB3f9g' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the job. The value begins with `job`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the job. The value begins with `job`. |
+| `name` | `string \| null` | No | Job name |
+| `shortName` | `string \| null` | No | Job short name |
+| `description` | `string \| null` | No | Job description |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent job. You can set this field if this job is a child object. |
+| `archived` | `boolean \| null` | No | Set as `true` if the job is archived |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## archiveMany
+
+`jobs.archiveMany`
+
+Archive multiple jobs with one API request.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.jobs.archiveMany({ ids: 'job01ZKQWRLXTPMB3f9g' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | List of BILL-generated IDs of jobs. Each value begins with `job`. Set the IDs as comma-separated values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | List of jobs |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  shortName?: string | null,
+  description?: string | null,
+  parentId?: string | null,
+  archived?: boolean | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`jobs.create`
+
+Create a job: a customer project that bill and invoice line items can be assigned to.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.jobs.create({ name: 'Warehouse fit-out', description: 'New cabinets & countertop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Job name |
+| `shortName` | `string` | No | Job short name |
+| `description` | `string` | No | Job description |
+| `parentId` | `string` | No | BILL-generated ID of the parent job. You can set this field if this job is a child object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the job. The value begins with `job`. |
+| `name` | `string \| null` | No | Job name |
+| `shortName` | `string \| null` | No | Job short name |
+| `description` | `string \| null` | No | Job description |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent job. You can set this field if this job is a child object. |
+| `archived` | `boolean \| null` | No | Set as `true` if the job is archived |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## createMany
+
+`jobs.createMany`
+
+Create multiple jobs with one API request. You can create up to 50 jobs with one `POST /v3/classifications/jobs/bulk` request.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.jobs.createMany({
+	items: [{ name: 'Kitchen Remodel', description: 'New cabinets & countertop' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  shortName?: string,
+  description?: string,
+  parentId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | List of jobs |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  shortName?: string | null,
+  description?: string | null,
+  parentId?: string | null,
+  archived?: boolean | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get details about an existing job.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.jobs.get({ id: 'job01ZKQWRLXTPMB3f9g' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the job. The value begins with `job`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the job. The value begins with `job`. |
+| `name` | `string \| null` | No | Job name |
+| `shortName` | `string \| null` | No | Job short name |
+| `description` | `string \| null` | No | Job description |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent job. You can set this field if this job is a child object. |
+| `archived` | `boolean \| null` | No | Set as `true` if the job is archived |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+Get a list of job objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  shortName?: string | null,
+  description?: string | null,
+  parentId?: string | null,
+  archived?: boolean | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`jobs.restore`
+
+Restore an archived job.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.jobs.restore({ id: 'job01ZKQWRLXTPMB3f9g' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the job. The value begins with `job`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the job. The value begins with `job`. |
+| `name` | `string \| null` | No | Job name |
+| `shortName` | `string \| null` | No | Job short name |
+| `description` | `string \| null` | No | Job description |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent job. You can set this field if this job is a child object. |
+| `archived` | `boolean \| null` | No | Set as `true` if the job is archived |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## restoreMany
+
+`jobs.restoreMany`
+
+Restore multiple jobs with one API request.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.jobs.restoreMany({ ids: 'job01ZKQWRLXTPMB3f9g' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | List of BILL-generated IDs of jobs. Each value begins with `job`. Set the IDs as comma-separated values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | List of jobs |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  shortName?: string | null,
+  description?: string | null,
+  parentId?: string | null,
+  archived?: boolean | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Update details about an existing job.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.jobs.update({ id: 'job01ZKQWRLXTPMB3f9g', name: 'Warehouse fit-out', description: 'New cabinets & countertop ($10,000 budget)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the job. The value begins with `job`. |
+| `name` | `string` | No | Job name |
+| `shortName` | `string` | No | Job short name |
+| `description` | `string` | No | Job description |
+| `parentId` | `string` | No | BILL-generated ID of the parent job. You can set this field if this job is a child object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the job. The value begins with `job`. |
+| `name` | `string \| null` | No | Job name |
+| `shortName` | `string \| null` | No | Job short name |
+| `description` | `string \| null` | No | Job description |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent job. You can set this field if this job is a child object. |
+| `archived` | `boolean \| null` | No | Set as `true` if the job is archived |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## updateMany
+
+`jobs.updateMany`
+
+Update details about multiple jobs with one API request.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.jobs.updateMany({
+	items: [{ id: 'job01ZKQWRLXTPMB3f9g' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  shortName?: string,
+  description?: string,
+  parentId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | List of jobs |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  shortName?: string | null,
+  description?: string | null,
+  parentId?: string | null,
+  archived?: boolean | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

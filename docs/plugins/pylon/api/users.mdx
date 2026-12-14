@@ -1,0 +1,495 @@
+---
+title: "Pylon API: Users"
+sidebarTitle: "Users"
+description: "Pylon API reference for Users: 5 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Get a user by its ID. Returns a single user by ID. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.users.get({ id: '2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the user to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_url?: string | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  id?: string | null,
+  is_deactivated?: boolean | null,
+  name?: string | null,
+  role?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  role_id?: string | null,
+  role_ids?: string[] | null | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  }[] | null | null,
+  skills?: {
+    attribute?: string | null,
+    attribute_type?: string | null,
+    values?: {
+      level?: number | null,
+      value?: string | null
+    }[] | null | null
+  }[] | null | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`users.invite`
+
+Invite a user. Creates a user and emails them an invitation to join the organization. If a user with this email already exists, they are reactivated if needed and sent a new invitation, and any pending invitation is canceled. Requires admin permissions. Pylon emails the person an invitation and they get the role's access to the organization. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.users.invite({ name: 'Sam Lee', email: 'sam@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address to send the invitation to. |
+| `name` | `string` | Yes | The name of the user to invite. |
+| `role_id` | `string` | No | The ID of the role to give the user. See GET /user-roles. Defaults to the organization's default role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_url?: string | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  id?: string | null,
+  is_deactivated?: boolean | null,
+  name?: string | null,
+  role?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  role_id?: string | null,
+  role_ids?: string[] | null | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  }[] | null | null,
+  skills?: {
+    attribute?: string | null,
+    attribute_type?: string | null,
+    values?: {
+      level?: number | null,
+      value?: string | null
+    }[] | null | null
+  }[] | null | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Get a list of users. Returns all users for the organization. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_deactivated` | `boolean` | No | Whether to include deactivated users. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_url?: string | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  id?: string | null,
+  is_deactivated?: boolean | null,
+  name?: string | null,
+  role?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  role_id?: string | null,
+  role_ids?: string[] | null | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  }[] | null | null,
+  skills?: {
+    attribute?: string | null,
+    attribute_type?: string | null,
+    values?: {
+      level?: number | null,
+      value?: string | null
+    }[] | null | null
+  }[] | null | null,
+  status?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`users.search`
+
+Search users with a `filter` (its description lists the fields and operators), paged with `limit` and `cursor`. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.users.search({
+	filter: { field: 'email', operator: 'equals', value: 'sam@acme.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `filter` | `object` | No | The filter to apply. Fields and their operators: `email`: `equals`, `in`, `not_in`; `updated_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`. Use `updated_at` to filter on the user record's stored update timestamp. Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`. |
+| `limit` | `number` | No | The number of users to fetch. Defaults to 100. Must be between 1 and 1000. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+  related_object?: {
+    custom_field?: string,
+    filter: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          }[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          },
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      }[],
+      value?: string,
+      values?: string[]
+    },
+    relationship?: string
+  },
+  subfilters?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: (recursive),
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  }[],
+  value?: string,
+  values?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_url?: string | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  id?: string | null,
+  is_deactivated?: boolean | null,
+  name?: string | null,
+  role?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  role_id?: string | null,
+  role_ids?: string[] | null | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  }[] | null | null,
+  skills?: {
+    attribute?: string | null,
+    attribute_type?: string | null,
+    values?: {
+      level?: number | null,
+      value?: string | null
+    }[] | null | null
+  }[] | null | null,
+  status?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update a user. Updates an existing user. Only provided fields are modified. `role_id` changes what the user can see and do, and `is_deactivated` signs them out and deletes their API tokens. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.users.update({ id: '2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the user to update. |
+| `avatar_url` | `string` | No | The avatar URL of the user. Must be a square .png, .jpg or .jpeg. |
+| `is_deactivated` | `boolean` | No | Whether the user is deactivated. Changing it requires admin permissions. Deactivating revokes the user's API tokens, removes their team schedules and skills, disconnects their calendars, and reassigns their open issues in the background. Reactivating does not restore any of these. Users provisioned through SCIM must be deactivated and reactivated in the identity provider. |
+| `name` | `string` | No | The name of the user. |
+| `reassign_open_issues_to_user_id` | `string` | No | The ID of the user to reassign the deactivated user's open issues to. Only valid with `is_deactivated: true`. If omitted, the issues are unassigned. |
+| `role_id` | `string` | No | The role_id of the user. |
+| `status` | `string` | No | The new status for the user: `active`, `away`, `out_of_office`, or a custom status slug from GET /user-statuses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_url?: string | null,
+  email?: string | null,
+  emails?: string[] | null | null,
+  id?: string | null,
+  is_deactivated?: boolean | null,
+  name?: string | null,
+  role?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  role_id?: string | null,
+  role_ids?: string[] | null | null,
+  roles?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  }[] | null | null,
+  skills?: {
+    attribute?: string | null,
+    attribute_type?: string | null,
+    values?: {
+      level?: number | null,
+      value?: string | null
+    }[] | null | null
+  }[] | null | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

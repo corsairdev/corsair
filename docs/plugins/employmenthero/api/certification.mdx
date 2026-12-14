@@ -1,0 +1,531 @@
+---
+title: "Employment Hero API: Certification"
+sidebarTitle: "Certification"
+description: "Employment Hero API reference for Certification: 7 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`certification.create`
+
+Certifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.certification.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Working With Children Check',
+	type: 'check',
+	description: 'Required for all staff working with children under 18 years of age',
+	state: 'NSW',
+	mandatory: true,
+	due_within_days: 30,
+	supporting_documentation: true,
+	certification_number_allowed: true,
+	confirm_driving_offenses: false,
+	use_expiry_date: false,
+	frequency_attributes: { frequency: 'renewing', repeat: 'months', timer: 36 },
+	assignees: {
+		assigned_to_all_organisation_members: false,
+		assigned_to_all_organisation_contractors: false,
+		employee_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+		contractor_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+		group_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+		work_location_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+	},
+	approval_required: true,
+	approvers: {
+		approvable_by_direct_managers: true,
+		approvable_by_indirect_managers: false,
+		employee_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+		group_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+		work_location_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+	},
+	additional_info_files: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `name` | `string` | Yes | Certification name (max 255 characters) |
+| `type` | `check \| licence \| qualification \| training` | Yes | The category of the certification. Cannot be changed after creation. |
+| `description` | `string` | No | Certification description |
+| `state` | `NSW \| VIC \| QLD \| NT \| ACT \| WA \| SA \| TAS` | No | The regional state where the certification applies |
+| `territory` | `string` | No | Territory where certification applies |
+| `county` | `string` | No | County where certification applies |
+| `mandatory` | `boolean` | No | Whether this certification is mandatory. Cannot be changed after creation. Default: false. |
+| `access_restricted` | `boolean` | No | Whether access is restricted to specific security groups. Cannot be changed after creation. Default: false. |
+| `due_within_days` | `number` | No | Days to complete after assignment (min: 1) |
+| `supporting_documentation` | `boolean` | No | Whether supporting documentation is required |
+| `certification_number_allowed` | `boolean` | No | Whether certification number is allowed |
+| `confirm_driving_offenses` | `boolean` | No | Enable the option for the assignee to confirm driving offenses when completing the certification |
+| `use_expiry_date` | `boolean` | No | Whether to use an expiry date for the certification&lt;Callout type="info" title="Note"&gt;The frequency_attributes field is disabled if this option is true&lt;/Callout&gt; |
+| `frequency_attributes` | `object` | No | Frequency configuration for recurring certifications |
+| `assignees` | `object` | No | Configuration for assigning certifications |
+| `approval_required` | `boolean` | No | Whether approval is required for this certification&lt;Callout type="info" title="Note"&gt;The approvers field is disabled if this option is false&lt;/Callout&gt; |
+| `approvers` | `object` | No | Configuration for approving certifications |
+| `additional_info_files` | `string[]` | No | Additional info file URLs |
+
+<AccordionGroup>
+<Accordion title="frequency_attributes full type">
+
+```text
+{
+  frequency: once | renewing,
+  repeat?: days | weeks | months,
+  timer?: number
+}
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  assigned_to_all_organisation_members?: boolean,
+  assigned_to_all_organisation_contractors?: boolean,
+  employee_ids?: string[],
+  contractor_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  approvable_by_direct_managers?: boolean,
+  approvable_by_indirect_managers?: boolean,
+  employee_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    polling_key?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`certification.delete`
+
+Delete certification.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.certification.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', certification_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `certification_id` | `string` | Yes | The certification id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    polling_key?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`certification.get`
+
+Get certification.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.certification.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', certification_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation to retrieve |
+| `certification_id` | `string` | Yes | The certification id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`certification.list`
+
+Certifications. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.certification.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation to retrieve |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+| `latest_version` | `boolean` | No | When true, returns only the current (latest) version of each certification type. Defaults to returning all versions. Requires the `open_api_certifications_latest_version_filter` feature flag to be enabled for the organisation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      mandatory?: boolean | null,
+      description?: string | null | null,
+      supporting_documentation?: boolean | null,
+      certification_number_allowed?: boolean | null,
+      additional_info_files?: string[] | null,
+      use_expiry_date?: boolean | null,
+      due_within_days?: number | null | null,
+      approval_required?: boolean | null,
+      access_restricted?: boolean | null,
+      confirm_driving_offenses?: boolean | null,
+      county?: string | null | null,
+      state?: string | null | null,
+      territory?: string | null | null,
+      frequency_attributes?: {
+        frequency?: string | null,
+        repeat?: string | null | null,
+        timer?: number | null | null
+      } | null,
+      assignees?: {
+        assigned_to_all_employees?: boolean | null,
+        assigned_to_all_contractors?: boolean | null,
+        employee_ids?: string[] | null,
+        work_location_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null,
+      approvers?: {
+        approvable_by_direct_managers?: boolean | null,
+        approvable_by_indirect_managers?: boolean | null,
+        employee_ids?: string[] | null,
+        work_location_ids?: string[] | null,
+        group_ids?: string[] | null
+      } | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByPollingStatus
+
+`certification.listByPollingStatus`
+
+Polling Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.certification.listByPollingStatus({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', polling_key: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `polling_key` | `string` | Yes | Polling key returned from certification modification endpoints (e.g., update-certification) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    polling_key?: string | null,
+    status?: string | null,
+    processing?: boolean | null,
+    error?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`certification.update`
+
+Update certification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.certification.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	certification_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Updated Name Goes Here',
+	description: 'Updated Description Goes Here',
+	state: 'TAS',
+	due_within_days: 14,
+	supporting_documentation: false,
+	certification_number_allowed: false,
+	confirm_driving_offenses: false,
+	assignees: {
+		assigned_to_all_organisation_members: false,
+		assigned_to_all_organisation_contractors: true,
+		employee_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+		contractor_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+		group_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+		work_location_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+	},
+	approval_required: true,
+	approvers: {
+		approvable_by_direct_managers: true,
+		approvable_by_indirect_managers: true,
+		employee_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+		group_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+		work_location_ids: ['ba967883-a3db-44a0-b807-bfac746599f7'],
+	},
+	use_expiry_date: false,
+	frequency_attributes: { frequency: 'renewing', repeat: 'days', timer: 10 },
+	additional_info_files: [],
+	send_notify_update_email: false,
+	reset_member_licence_status: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `certification_id` | `string` | Yes | The certification id |
+| `name` | `string` | No | Certification name (max 255 characters) |
+| `description` | `string` | No | Certification description |
+| `state` | `NSW \| VIC \| QLD \| NT \| ACT \| WA \| SA \| TAS` | No | The regional state where the certification applies |
+| `territory` | `string` | No | Territory where certification applies |
+| `county` | `string` | No | County where certification applies |
+| `due_within_days` | `number` | No | Days to complete after assignment (min: 1, or null for one-off) |
+| `supporting_documentation` | `boolean` | No | Whether supporting documentation is required |
+| `certification_number_allowed` | `boolean` | No | Whether certification number is allowed |
+| `confirm_driving_offenses` | `boolean` | No | Enable the option for the assignee to confirm driving offenses when completing the certification |
+| `send_notify_update_email` | `boolean` | No | Whether to send notification email on update |
+| `reset_member_licence_status` | `boolean` | No | Whether to reset member licence status |
+| `use_expiry_date` | `boolean` | No | Whether to use an expiry date for the certification&lt;Callout type="info" title="Note"&gt;The frequency_attributes field is disabled if this option is true&lt;/Callout&gt; |
+| `frequency_attributes` | `object` | No | Frequency configuration for recurring certifications |
+| `assignees` | `object` | No | Configuration for assigning certifications |
+| `approval_required` | `boolean` | No | Whether approval is required for this certification&lt;Callout type="info" title="Note"&gt;The approvers field is disabled if this option is false&lt;/Callout&gt; |
+| `approvers` | `object` | No | Configuration for approving certifications |
+| `additional_info_files` | `string[]` | No | Additional info file URLs |
+
+<AccordionGroup>
+<Accordion title="frequency_attributes full type">
+
+```text
+{
+  frequency?: once | renewing,
+  repeat?: days | weeks | months,
+  timer?: number
+}
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  assigned_to_all_organisation_members?: boolean,
+  assigned_to_all_organisation_contractors?: boolean,
+  employee_ids?: string[],
+  contractor_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  approvable_by_direct_managers?: boolean,
+  approvable_by_indirect_managers?: boolean,
+  employee_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    polling_key?: string | null,
+    certification_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`certification.updateMany`
+
+Archive Status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.certification.updateMany({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', certification_id: 'ba967883-a3db-44a0-b807-bfac746599f7', status: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `certification_id` | `string` | Yes | The certification id |
+| `status` | `boolean` | Yes | Archive status: `true` to archive the certification, `false` to unarchive it |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

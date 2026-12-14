@@ -1,0 +1,189 @@
+---
+title: "InboxKit API: Consent Requests"
+sidebarTitle: "Consent Requests"
+description: "InboxKit API reference for Consent Requests: 3 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`consentRequests.getStatus`
+
+Current status of a consent request.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.consentRequests.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `requestId` | `string` | Yes | The unique identifier of the consent request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  status_text?: string | null,
+  status_reason?: string | null,
+  retry_count?: number | null,
+  mailbox?: {
+    uid?: string | null,
+    email?: string | null
+  } | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  last_attempt_at?: string | null,
+  next_retry_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initiate
+
+`consentRequests.initiate`
+
+Process an OAuth consent URL for a mailbox, by uid or username and domain, which can give that app access to the mailbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.consentRequests.initiate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailbox_uid` | `string` | No | Unique identifier of the mailbox (optional if using username+domain) |
+| `username` | `string` | No | Username of the mailbox (required with domain if not using mailbox_uid) |
+| `domain` | `string` | No | Domain of the mailbox (required with username if not using mailbox_uid) |
+| `consent_url` | `string` | Yes | The consent URL to be processed |
+| `request_data` | `Record<string, any>` | No | Additional data for the consent request |
+
+Can give the app behind `consent_url` access to the mailbox, so check that URL before you call this.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  mailbox_email?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`consentRequests.list`
+
+Consent requests, filtered by mailbox or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.consentRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailbox_uid` | `string` | No | Filter by mailbox UID |
+| `status` | `queued \| pending \| processing \| completed \| failed \| errored \| cancelled` | No | Filter by status |
+| `limit` | `number` | No | Number of records to return (1-100) |
+| `offset` | `number` | No | Number of records to skip |
+| `sortBy` | `createdAt \| status` | No | Field to sort by |
+| `sortOrder` | `asc \| desc` | No | Sort order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  status_text?: string | null,
+  retry_count?: number | null,
+  mailbox?: {
+    uid?: string | null,
+    email?: string | null
+  } | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  last_attempt_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

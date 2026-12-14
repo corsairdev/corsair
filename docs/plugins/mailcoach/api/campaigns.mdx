@@ -1,0 +1,635 @@
+---
+title: "Mailcoach API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Mailcoach API reference for Campaigns: 12 `mailcoach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailcoach API reference](/plugins/mailcoach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bounces
+
+`campaigns.bounces`
+
+List paginated bounce statistics for a sent campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.campaigns.bounces({ campaignUuid: '0762df4d-8516-4eb3-95db-b26492cf221c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUuid` | `string` | Yes | — |
+| `next` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clicks
+
+`campaigns.clicks`
+
+List paginated click statistics; this route also has a 5 requests/second burst limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.campaigns.clicks({ campaignUuid: '0762df4d-8516-4eb3-95db-b26492cf221c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUuid` | `string` | Yes | — |
+| `next` | `string` | No | — |
+
+Has an additional 5 requests/second burst limit per team, in addition to the normal authenticated limit.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create a campaign draft; it is not sent. Use campaigns.schedule or campaigns.send to deliver it.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.campaigns.create({
+	name: 'November newsletter',
+	email_list_uuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f',
+	subject: 'News from our team',
+	html: '<p>Latest news</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `email_list_uuid` | `string` | Yes | — |
+| `subject` | `string` | No | — |
+| `template_uuid` | `string` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | — |
+| `segment_uuid` | `string` | No | — |
+| `html` | `string` | No | — |
+| `utm_tags` | `boolean` | No | — |
+| `add_subscriber_tags` | `boolean` | No | — |
+| `add_subscriber_link_tags` | `boolean` | No | — |
+| `disable_webview` | `boolean` | No | — |
+
+Creates a draft; nothing is sent. Scheduling is campaigns.schedule and sending is campaigns.send, both destructive. Use either template fields or inline HTML as appropriate.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  subject?: string | null,
+  html?: string | null,
+  scheduled_at?: string | null,
+  status?: string,
+  email_list_uuid?: string,
+  segment_uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Delete a campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.campaigns.delete({ campaignUuid: '0762df4d-8516-4eb3-95db-b26492cf221c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUuid` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get a campaign draft or sent campaign by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.campaigns.get({ campaignUuid: '0762df4d-8516-4eb3-95db-b26492cf221c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  subject?: string | null,
+  html?: string | null,
+  scheduled_at?: string | null,
+  status?: string,
+  email_list_uuid?: string,
+  segment_uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List campaigns with documented filters, sorting, and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.campaigns.list({
+	query: {
+		filter: { status: 'draft' },
+		sort: '-name',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `next` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter?: {
+    search?: string,
+    status?: string,
+    email_list_id?: string | number,
+    emailList.uuid?: string,
+    contentItem.template.uuid?: string
+  },
+  sort?: name | -name | email_list_id | -email_list_id | unique_open_count | -unique_open_count | unique_click_count | -unique_click_count | unsubscribe_rate | -unsubscribe_rate | sent_to_number_of_subscribers | -sent_to_number_of_subscribers | sent | -sent
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  subject?: string | null,
+  html?: string | null,
+  scheduled_at?: string | null,
+  status?: string,
+  email_list_uuid?: string,
+  segment_uuid?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## opens
+
+`campaigns.opens`
+
+List paginated open statistics for a sent campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.campaigns.opens({ campaignUuid: '0762df4d-8516-4eb3-95db-b26492cf221c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUuid` | `string` | Yes | — |
+| `next` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`campaigns.schedule`
+
+Schedule a campaign to send to its audience at schedule_at (UTC). Resend all campaign settings; this is a full update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.campaigns.schedule({
+	campaignUuid: '0762df4d-8516-4eb3-95db-b26492cf221c',
+	body: {
+		name: 'November newsletter',
+		email_list_uuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f',
+		html: '<p>Latest news</p>',
+		schedule_at: '2026-12-01 09:00:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Schedules delivery to the campaign audience at schedule_at (UTC, YYYY-MM-DD HH:mm:ss). This is a full PUT: resend every campaign setting.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  email_list_uuid: string,
+  subject?: string,
+  template_uuid?: string,
+  fields?: Record<string, JsonValue>,
+  segment_uuid?: string,
+  html?: string,
+  utm_tags?: boolean,
+  add_subscriber_tags?: boolean,
+  add_subscriber_link_tags?: boolean,
+  disable_webview?: boolean,
+  schedule_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  subject?: string | null,
+  html?: string | null,
+  scheduled_at?: string | null,
+  status?: string,
+  email_list_uuid?: string,
+  segment_uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`campaigns.send`
+
+Send a campaign to its eligible audience; never automatically retry after a timeout.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.campaigns.send({ campaignUuid: '0762df4d-8516-4eb3-95db-b26492cf221c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUuid` | `string` | Yes | — |
+
+Sends to the campaign audience. Never blindly retry after a timeout because the first request may already have been accepted.
+
+
+
+**Output:** `void`
+
+
+---
+
+## sendTest
+
+`campaigns.sendTest`
+
+Send a test campaign email to up to ten comma-separated addresses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.campaigns.sendTest({ campaignUuid: '0762df4d-8516-4eb3-95db-b26492cf221c', email: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUuid` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+Sends a test email to up to ten comma-separated addresses. This sends real mail.
+
+
+
+**Output:** `void`
+
+
+---
+
+## unsubscribes
+
+`campaigns.unsubscribes`
+
+List paginated unsubscribe statistics for a sent campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.campaigns.unsubscribes({ campaignUuid: '0762df4d-8516-4eb3-95db-b26492cf221c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUuid` | `string` | Yes | — |
+| `next` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Replace campaign settings; include all intended fields because omitted values reset, including an existing schedule (use campaigns.schedule to keep one).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.campaigns.update({
+	campaignUuid: '0762df4d-8516-4eb3-95db-b26492cf221c',
+	body: { name: 'November newsletter', email_list_uuid: 'a69075c6-ff5c-4b6a-b217-12026cb72e4f', html: '<p>Latest news</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignUuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+This is not a sparse patch: omitted content, segment, or scheduling values can reset. Resend the full intended draft settings. Updating a scheduled campaign through this operation clears its schedule.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  email_list_uuid: string,
+  subject?: string,
+  template_uuid?: string,
+  fields?: Record<string, JsonValue>,
+  segment_uuid?: string,
+  html?: string,
+  utm_tags?: boolean,
+  add_subscriber_tags?: boolean,
+  add_subscriber_link_tags?: boolean,
+  disable_webview?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  subject?: string | null,
+  html?: string | null,
+  scheduled_at?: string | null,
+  status?: string,
+  email_list_uuid?: string,
+  segment_uuid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

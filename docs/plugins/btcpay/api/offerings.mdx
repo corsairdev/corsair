@@ -1,0 +1,587 @@
+---
+title: "BTCPay Server API: Offerings"
+sidebarTitle: "Offerings"
+description: "BTCPay Server API reference for Offerings: 7 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offerings.create`
+
+Creates a new offering for the specified store. Body: appName (required), successRedirectUrl, metadata, features. Permission: btcpay.store.canmodifyofferings. An offering's plans are sold through public plan checkouts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.offerings.create({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', appName: 'Example App' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `appName` | `string \| null` | Yes | Display name of the related [application](#tag/Apps). |
+| `successRedirectUrl` | `string \| null` | No | The default URL to redirect to after a plan checkout is successful. |
+| `metadata` | `object \| null` | No | Custom metadata for the offering. |
+| `features` | `object[] \| null` | No | List of features included in this offering. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  id: string,
+  description: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appName` | `string \| null \| null` | No | Display name of the related [application](#tag/Apps). |
+| `successRedirectUrl` | `string \| null \| null` | No | The default URL to redirect to after a plan checkout is successful. |
+| `metadata` | `object \| null` | No | Custom metadata for the offering. |
+| `features` | `object[] \| null` | No | List of features included in this offering. |
+| `id` | `string \| null` | No | Offering's ID |
+| `storeId` | `string \| null` | No | Store ID of the item |
+| `appId` | `string \| null` | No | Identifier of the related [application](#tag/Apps). |
+| `plans` | `object[] \| null` | No | List of plans available for this offering. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPlan
+
+`offerings.createPlan`
+
+Creates a new plan for a specific offering. Body: name, description, currency, gracePeriodDays, optimisticActivation, price, renewable, trialDays, metadata, recurringType, and more. Permission: btcpay.store.canmodifyofferings. Sets a price subscribers are billed at through public plan checkouts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.offerings.createPlan({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	offeringId: 'offering_7nB3kX2pLq',
+	name: 'Monthly beans',
+	description: 'One 340 g bag every month.',
+	currency: 'USD',
+	price: '19.99',
+	recurringType: 'Monthly',
+	renewable: true,
+	trialDays: 0,
+	gracePeriodDays: 7,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offeringId` | `string` | Yes | Offering's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `name` | `string` | No | Display name of the plan. |
+| `description` | `string` | No | Short description of the plan. |
+| `currency` | `string` | No | Currency code for the plan price. |
+| `gracePeriodDays` | `number \| null` | No | Number of grace period days after expiry. |
+| `optimisticActivation` | `boolean \| null` | No | Indicates if the plan is activated before payment confirmation. |
+| `price` | `string \| null` | No | Price of the plan as a numeric string. |
+| `renewable` | `boolean \| null` | No | Indicates if the plan can be renewed. |
+| `trialDays` | `number \| null` | No | Number of trial days before billing. |
+| `metadata` | `object` | No | Custom metadata for the plan. |
+| `recurringType` | `Lifetime \| Monthly \| Quarterly \| Yearly \| null` | No | Recurring interval for billing. |
+| `features` | `string[] \| null` | No | List of features from the offering included in this plan. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Plan's ID |
+| `name` | `string \| null` | No | Display name of the plan. |
+| `status` | `string \| null` | No | Current status of the plan. |
+| `price` | `string \| null` | No | Price of the plan as a numeric string. |
+| `currency` | `string \| null` | No | Currency code for the price. |
+| `recurringType` | `string \| null` | No | Recurring interval for billing. |
+| `gracePeriodDays` | `number \| null` | No | Number of grace period days after expiry. |
+| `trialDays` | `number \| null` | No | Number of trial days before billing. |
+| `description` | `string \| null` | No | Short description of the plan. |
+| `memberCount` | `number \| null` | No | Number of active subscribers of this plan. Returned as 0 in public checkout and portal responses for callers without permission to manage subscribers for the store. |
+| `optimisticActivation` | `boolean \| null` | No | Indicates if the plan is activated before payment confirmation. |
+| `features` | `string[] \| null` | No | List of feature identifiers included in this plan. |
+| `renewable` | `boolean \| null` | No | Indicates if the plan can be renewed. |
+| `metadata` | `object \| null` | No | Custom metadata for the plan. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`offerings.get`
+
+Returns a specific offering for a store. Permission: btcpay.store.canviewofferings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.offerings.get({ offeringId: 'offering_7nB3kX2pLq', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offeringId` | `string` | Yes | Offering's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appName` | `string \| null \| null` | No | Display name of the related [application](#tag/Apps). |
+| `successRedirectUrl` | `string \| null \| null` | No | The default URL to redirect to after a plan checkout is successful. |
+| `metadata` | `object \| null` | No | Custom metadata for the offering. |
+| `features` | `object[] \| null` | No | List of features included in this offering. |
+| `id` | `string \| null` | No | Offering's ID |
+| `storeId` | `string \| null` | No | Store ID of the item |
+| `appId` | `string \| null` | No | Identifier of the related [application](#tag/Apps). |
+| `plans` | `object[] \| null` | No | List of plans available for this offering. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlan
+
+`offerings.getPlan`
+
+Returns a specific plan for a given offering. Permission: btcpay.store.canviewofferings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.offerings.getPlan({ offeringId: 'offering_7nB3kX2pLq', planId: 'plan_4vT9sQ1mWz', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offeringId` | `string` | Yes | Offering's ID |
+| `planId` | `string` | Yes | Plan's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Plan's ID |
+| `name` | `string \| null` | No | Display name of the plan. |
+| `status` | `string \| null` | No | Current status of the plan. |
+| `price` | `string \| null` | No | Price of the plan as a numeric string. |
+| `currency` | `string \| null` | No | Currency code for the price. |
+| `recurringType` | `string \| null` | No | Recurring interval for billing. |
+| `gracePeriodDays` | `number \| null` | No | Number of grace period days after expiry. |
+| `trialDays` | `number \| null` | No | Number of trial days before billing. |
+| `description` | `string \| null` | No | Short description of the plan. |
+| `memberCount` | `number \| null` | No | Number of active subscribers of this plan. Returned as 0 in public checkout and portal responses for callers without permission to manage subscribers for the store. |
+| `optimisticActivation` | `boolean \| null` | No | Indicates if the plan is activated before payment confirmation. |
+| `features` | `string[] \| null` | No | List of feature identifiers included in this plan. |
+| `renewable` | `boolean \| null` | No | Indicates if the plan can be renewed. |
+| `metadata` | `object \| null` | No | Custom metadata for the plan. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`offerings.list`
+
+Retrieves all offerings associated with the specified store. Permission: btcpay.store.canviewofferings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.offerings.list({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  appName?: string | null | null,
+  successRedirectUrl?: string | null | null,
+  metadata?: {
+  } | null | null,
+  features?: {
+    id?: string | null,
+    description?: string | null
+  }[] | null | null,
+  id?: string | null,
+  storeId?: string | null,
+  appId?: string | null,
+  plans?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  }[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`offerings.update`
+
+Updates an existing offering for the specified store. Body: appName (required), successRedirectUrl, metadata, features. Permission: btcpay.store.canmodifyofferings. Changes the offering subscribers are billed under.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.offerings.update({ offeringId: 'offering_7nB3kX2pLq', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', appName: 'Example App' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offeringId` | `string` | Yes | Offering's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `appName` | `string \| null` | Yes | Display name of the related [application](#tag/Apps). |
+| `successRedirectUrl` | `string \| null` | No | The default URL to redirect to after a plan checkout is successful. |
+| `metadata` | `object \| null` | No | Custom metadata for the offering. |
+| `features` | `object[] \| null` | No | List of features included in this offering. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  id: string,
+  description: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appName` | `string \| null \| null` | No | Display name of the related [application](#tag/Apps). |
+| `successRedirectUrl` | `string \| null \| null` | No | The default URL to redirect to after a plan checkout is successful. |
+| `metadata` | `object \| null` | No | Custom metadata for the offering. |
+| `features` | `object[] \| null` | No | List of features included in this offering. |
+| `id` | `string \| null` | No | Offering's ID |
+| `storeId` | `string \| null` | No | Store ID of the item |
+| `appId` | `string \| null` | No | Identifier of the related [application](#tag/Apps). |
+| `plans` | `object[] \| null` | No | List of plans available for this offering. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePlan
+
+`offerings.updatePlan`
+
+Updates an existing plan for a specific offering. Body: name, description, currency, gracePeriodDays, optimisticActivation, price, renewable, trialDays, metadata, recurringType, and more. Permission: btcpay.store.canmodifyofferings. Can change the price and billing of a plan subscribers are on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.offerings.updatePlan({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	offeringId: 'offering_7nB3kX2pLq',
+	planId: 'plan_4vT9sQ1mWz',
+	name: 'Monthly beans',
+	price: '21.99',
+	gracePeriodDays: 7,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offeringId` | `string` | Yes | Offering's ID |
+| `planId` | `string` | Yes | Plan's ID |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `name` | `string` | No | Display name of the plan. |
+| `description` | `string` | No | Short description of the plan. |
+| `currency` | `string` | No | Currency code for the plan price. |
+| `gracePeriodDays` | `number \| null` | No | Number of grace period days after expiry. |
+| `optimisticActivation` | `boolean \| null` | No | Indicates if the plan is activated before payment confirmation. |
+| `price` | `string \| null` | No | Price of the plan as a numeric string. |
+| `renewable` | `boolean \| null` | No | Indicates if the plan can be renewed. |
+| `trialDays` | `number \| null` | No | Number of trial days before billing. |
+| `metadata` | `object` | No | Custom metadata for the plan. |
+| `recurringType` | `Lifetime \| Monthly \| Quarterly \| Yearly \| null` | No | Recurring interval for billing. |
+| `features` | `string[] \| null` | No | List of features from the offering included in this plan. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Plan's ID |
+| `name` | `string \| null` | No | Display name of the plan. |
+| `status` | `string \| null` | No | Current status of the plan. |
+| `price` | `string \| null` | No | Price of the plan as a numeric string. |
+| `currency` | `string \| null` | No | Currency code for the price. |
+| `recurringType` | `string \| null` | No | Recurring interval for billing. |
+| `gracePeriodDays` | `number \| null` | No | Number of grace period days after expiry. |
+| `trialDays` | `number \| null` | No | Number of trial days before billing. |
+| `description` | `string \| null` | No | Short description of the plan. |
+| `memberCount` | `number \| null` | No | Number of active subscribers of this plan. Returned as 0 in public checkout and portal responses for callers without permission to manage subscribers for the store. |
+| `optimisticActivation` | `boolean \| null` | No | Indicates if the plan is activated before payment confirmation. |
+| `features` | `string[] \| null` | No | List of feature identifiers included in this plan. |
+| `renewable` | `boolean \| null` | No | Indicates if the plan can be renewed. |
+| `metadata` | `object \| null` | No | Custom metadata for the plan. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

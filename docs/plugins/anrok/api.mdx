@@ -1,0 +1,1913 @@
+---
+title: "Anrok API reference"
+sidebarTitle: "API"
+description: "API reference for the Anrok plugin in Corsair: every `anrok.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Address
+
+### resolve
+
+`address.resolve`
+
+Resolve a customer address to its normalized form for sales tax calculation, and compute its taxable jurisdiction(s). The address fields are provided at the top level of the request body. This endpoint uses the same address resolution that tax calculation relies on, so a successful response means the address would process on an invoice. Resolving international addresses to street-level is a premium feature. Please contact hello@anrok.com for more information to enable this on your seller account.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.address.resolve({
+	country: 'us',
+	line1: '1450 Cherokee St',
+	city: 'Denver',
+	region: 'CO',
+	postalCode: '80204',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string \| null` | No | The country's full name or 2-letter ISO code |
+| `line1` | `string \| null` | No | The "delivery line" of the address |
+| `city` | `string \| null` | No | City or town name |
+| `region` | `string \| null` | No | Other principal subdivision (i.e. province, state, county) |
+| `postalCode` | `string \| null` | No | Postal code |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  resolvedAddress?: {
+    country?: string | null | null,
+    line1?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postalCode?: string | null | null
+  } | null,
+  jurisdictions?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Certificate Requests
+
+### create
+
+`certificateRequests.create`
+
+Creates a customer certificate request and (by default) emails it to the customer contact. The recipient can upload their certificate via the returned `requestLink`. This endpoint is a premium feature. Please contact hello@anrok.com to enable the exemption certificate portal on your seller account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anrok.api.certificateRequests.create({ customerId: 'v1:1292', customerName: 'Acme Inc', emailAddress: 'contact@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | The Anrok customer ID used to link transactions for the same customer and to look up tax exemption certificates for a customer. This is typically the billing system's customer ID with a prefix to disambiguate. - If customerId is provided without customerName, that customer object must already exist in Anrok. - If both customerId and customerName are provided, the customer object will be created if it is not already present. - Customer IDs are unique across the entire seller account. |
+| `customerName` | `string` | No | The name of the customer. This is used for display purposes only. |
+| `emailAddress` | `string` | Yes | The email address of the customer contact to send the certificate request to. |
+| `sendEmail` | `boolean` | No | Whether to email the certificate request to the recipient. If `false`, the request is created but no email is sent — you can share the resulting `requestLink` directly. |
+| `autoApprove` | `boolean` | No | Whether to automatically approve the certificate once the customer submits it, instead of leaving the submission pending review in the Anrok dashboard. If a submission cannot be approved automatically, it falls back to the standard review flow. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  requestId?: string | null,
+  requestLink?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Certificates
+
+### archive
+
+`certificates.archive`
+
+This endpoint is used to archive/invalidate a customer certificate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anrok.api.certificates.archive({ certificateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string` | Yes | ID of the certificate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`certificates.create`
+
+This endpoint is used to create a new customer certificate in Anrok.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anrok.api.certificates.create({
+	customerId: 'cus_123',
+	customerName: 'Acme Inc',
+	effectiveDateBegin: '2022-01-01',
+	exemptionNumber: 'cert-100',
+	certificateFile: { name: 'cert.png', contentsBase64: 'Y2VydC5wbmc=' },
+	jurises: [{ jurisId: 'us-MA' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | The Anrok customer ID used to link transactions for the same customer and to look up tax exemption certificates for a customer. This is typically the billing system's customer ID with a prefix to disambiguate. - If customerId is provided without customerName, that customer object must already exist in Anrok. - If both customerId and customerName are provided, the customer object will be created if it is not already present. - Customer IDs are unique across the entire seller account. |
+| `customerName` | `string` | No | The name of the customer. This is used for display purposes only. |
+| `effectiveDateBegin` | `string` | Yes | Effective date of certificate |
+| `exemptionNumber` | `string` | No | Certificate exemption number. This is used for display purposes only. |
+| `notes` | `string` | No | Optional internal notes. |
+| `type` | `agricultural \| directPay \| educational \| energy \| governmentFederal \| governmentOther \| governmentState \| healthcare \| manufacturing \| nativeAmericanTribal \| nonprofit \| other \| religious \| resale \| researchDevelopment \| null` | No | The type of exemption the certificate represents. If omitted or null, no type is recorded. - `agricultural`: agricultural use. - `directPay`: direct pay permit. - `educational`: educational institution. - `energy`: energy-related exemption. - `governmentFederal`: federal government entity. - `governmentOther`: other government entity. - `governmentState`: state government entity. - `healthcare`: healthcare organization. - `manufacturing`: used in manufacturing. - `nativeAmericanTribal`: Native American tribal entity. - `nonprofit`: nonprofit organization. - `other`: other exemption type. - `religious`: religious organization. - `resale`: purchased for resale. - `researchDevelopment`: research and development use. |
+| `certificateFile` | `object` | Yes | — |
+| `jurises` | `object[]` | Yes | Jurisdictions for which certificate applies |
+
+<AccordionGroup>
+<Accordion title="certificateFile full type">
+
+```text
+{
+  name: string,
+  contentsBase64: string
+}
+```
+</Accordion>
+
+<Accordion title="jurises full type">
+
+```text
+{
+  jurisId: us-AK | us-AL | us-AR | us-AS | us-AZ | us-CA | us-CO | us-CT | us-DC | us-DE | us-FL | us-GA | us-GU | us-HI | us-IA | us-ID | us-IL | us-IN | us-KS | us-KY | us-LA | us-MA | us-MD | us-ME | us-MI | us-MN | us-MO | us-MP | us-MS | us-MT | us-NC | us-ND | us-NE | us-NH | us-NJ | us-NM | us-NV | us-NY | us-OH | us-OK | us-OR | us-PA | us-PR | us-RI | us-SC | us-SD | us-TN | us-TX | us-UT | us-VA | us-VI | us-VT | us-WA | us-WI | us-WV | us-WY,
+  registrationId?: string,
+  effectiveDateEndi?: string,
+  notes?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`certificates.get`
+
+Retrieves a customer certificate by its Anrok-assigned ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.certificates.get({ certificateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string` | Yes | ID of the certificate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  customerId?: string | null,
+  customerName?: string | null,
+  createdTime?: string | null,
+  effectiveDateBegin?: string | null,
+  expiryDate?: string | null | null,
+  exemptionNumber?: string | null,
+  notes?: string | null,
+  type?: string | null | null,
+  jurises?: {
+    jurisId?: string | null,
+    registrationId?: string | null,
+    effectiveDateEndi?: string | null | null,
+    notes?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`certificates.list`
+
+Lists customer certificates in Anrok. Results can be filtered by customer ID or status, and are returned in pages using cursor-based pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.certificates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | The filter to apply to the returned certificates. Cannot be provided together with `cursor`. |
+| `limit` | `number` | No | The maximum number of certificates to return. |
+| `cursor` | `string` | No | The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page. Cannot be provided together with `filter`. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  customerId?: string,
+  status?: active | expiringSoon | expired | archived
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  certificates?: {
+    id?: string | null,
+    status?: string | null,
+    customerId?: string | null,
+    customerName?: string | null,
+    createdTime?: string | null,
+    effectiveDateBegin?: string | null,
+    expiryDate?: string | null | null,
+    exemptionNumber?: string | null,
+    notes?: string | null,
+    type?: string | null | null,
+    jurises?: {
+      jurisId?: string | null,
+      registrationId?: string | null,
+      effectiveDateEndi?: string | null | null,
+      notes?: string | null
+    }[] | null
+  }[] | null,
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Customers
+
+### create
+
+`customers.create`
+
+Creates a new customer in Anrok, given a unique external Customer ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.anrok.api.customers.create({ id: 'cus_K39sWBu92Lo', name: 'Acme Inc', emailAddress: 'billing@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Your unique identifier for this customer. This must exactly match the customer ID that your billing system or integration will send on transactions, so that the customer's transactions and exemption certificates link up. For Anrok-native billing integrations, customer IDs are prefixed with the integration type (for example `stripe:cus_K39sWBu92Lo`). Customer IDs are unique across the entire seller account. |
+| `name` | `string` | Yes | The name of the customer. This is used for display purposes only. |
+| `emailAddress` | `string \| null` | No | Optional email address of the customer. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`customers.get`
+
+Retrieves a customer by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.customers.get({ customerId: 'customer-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | The customer ID. URL-encode the ID if it contains special characters such as `:` or `/`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  emailAddress?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`customers.list`
+
+Lists the customers on your seller account, in ascending customer ID order.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of customers to return. |
+| `cursor` | `string` | No | The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customers?: {
+    id?: string | null,
+    name?: string | null,
+    emailAddress?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Filings
+
+### list
+
+`filings.list`
+
+Lists filings in Anrok. These can be filtered by the jurisdiction ID and the filing period end date. This endpoint is a premium feature. Please contact hello@anrok.com for more information to enable this on your seller account.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.filings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | The filter to apply to the returned filings. |
+| `limit` | `number` | No | The maximum number of filings to return. |
+| `cursor` | `string` | No | The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  jurisId?: string,
+  periodEndDateRangeInclusive?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  filings?: {
+    jurisId?: string | null,
+    jurisFilingId?: string | null,
+    name?: string | null,
+    isAutomaticallyUpdatedForTransactionChanges?: boolean | null,
+    isFiled?: boolean | null,
+    period?: {
+      begin?: string | null,
+      endInclusive?: string | null
+    } | null
+  }[] | null,
+  nextCursor?: string | null,
+  hasMore?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTransactionIds
+
+`filings.listTransactionIds`
+
+Lists the IDs of the transactions included in a filing, ordered by the transaction's accounting date. This endpoint is a premium feature. Please contact hello@anrok.com for more information to enable this on your seller account.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.filings.listTransactionIds({ jurisId: 'us-co', jurisFilingId: '2022-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jurisId` | `string` | Yes | The ID of the jurisdiction of the filing. |
+| `jurisFilingId` | `string` | Yes | The ID of the filing. This is a unique identifier for the filing within the jurisdiction. |
+| `limit` | `number` | No | The maximum number of transaction IDs to return. |
+| `cursor` | `string` | No | The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionIds?: string[] | null,
+  nextCursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTransactionsWithRates
+
+`filings.listTransactionsWithRates`
+
+Lists the transactions included in a filing, each with the conversion rate from the transaction currency to the filing currency. Rates may change until the filing has been finalized, so it's recommended to only use this endpoint after finalization. This endpoint is a premium feature. Please contact hello@anrok.com for more information to enable this on your seller account.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.filings.listTransactionsWithRates({ jurisId: 'us-co', jurisFilingId: '2022-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jurisId` | `string` | Yes | The ID of the jurisdiction of the filing. |
+| `jurisFilingId` | `string` | Yes | The ID of the filing. This is a unique identifier for the filing within the jurisdiction. |
+| `limit` | `number` | No | The maximum number of transactions with conversion rates to return. |
+| `cursor` | `string` | No | The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionsWithConversionRates?: {
+    id?: string | null,
+    fromCurrency?: string | null,
+    toCurrency?: string | null,
+    rate?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### removeTransactions
+
+`filings.removeTransactions`
+
+Removes the given transactions from a filing, identified by its jurisdiction ID and filing ID. Idempotent: transaction IDs that aren't currently associated with this filing (already removed, unknown, or associated with a different filing) are reported with a `notFound` error rather than failing the request, so retrying the same request is safe. A maximum of 100 transaction IDs may be removed per request. To remove more, make multiple requests.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anrok.api.filings.removeTransactions({
+	jurisId: 'us-co',
+	jurisFilingId: '2022-01',
+	transactionIds: ['txn_K39sWBu92Lo', 'txn_L48tXCv03Mp'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jurisId` | `string` | Yes | The ID of the jurisdiction of the filing. |
+| `jurisFilingId` | `string` | Yes | The ID of the filing. This is a unique identifier for the filing within the jurisdiction. |
+| `transactionIds` | `string[]` | Yes | IDs of the transactions to remove from the filing. Must contain between 1 and 100 IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactions?: {
+    id?: string | null,
+    status?: string | null,
+    reason?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Product Id Mappings
+
+### add
+
+`productIdMappings.add`
+
+Adds a product ID mapping for this integration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anrok.api.productIdMappings.add({ integrationId: 'billing-system', sourceId: 'billing system ID', targetId: 'anrok ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | Your unique integration ID. |
+| `sourceId` | `string` | Yes | Source product ID from billing system. |
+| `targetId` | `string` | Yes | Target product ID on Anrok. This product must already exist in Anrok. |
+| `shouldOverwrite` | `boolean` | No | Whether this request should override an existing `sourceId` mapping. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`productIdMappings.list`
+
+Lists all Product ID mappings for this integration.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.productIdMappings.list({ integrationId: 'billing-system' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationId` | `string` | Yes | Your unique integration ID. |
+
+
+
+**Output:** `Record<string, string>[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, string>[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Products
+
+### create
+
+`products.create`
+
+Creates a new product in Anrok, given a unique external ID and a product tax category (PTC) which determines the product's taxability in each jurisdiction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anrok.api.products.create({
+	externalId: 'sku-1001',
+	taxCategoryId: { type: 'standard', id: 'saasBusiness' },
+	name: 'Pro plan',
+	description: 'Monthly subscription to the Pro plan.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | Your unique identifier for this product. The external ID may contain only alphanumeric characters, spaces, and `.-_:`. It must not contain leading or trailing spaces or consecutive spaces. |
+| `taxCategoryId` | `object` | Yes | Identifier for a product tax category (PTC), consisting of a `type` and `id`. A PTC may be one of the standard PTCs that Anrok provides or a custom PTC that has been created on your seller account. |
+| `name` | `string` | Yes | The product's display name. |
+| `description` | `string \| null` | No | Optional description of the product. |
+
+<AccordionGroup>
+<Accordion title="taxCategoryId full type">
+
+```text
+{
+  type: standard | custom,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`products.get`
+
+Looks up a product in Anrok by its external ID. Returns the product's external ID, tax category, name, and description.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.products.get({ externalId: 'saas-product' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | The external ID of the product. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  externalId?: string | null,
+  taxCategoryId?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  name?: string | null,
+  description?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`products.list`
+
+Lists the products on your seller account, in descending order of creation time.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of products to return. |
+| `cursor` | `string` | No | The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page. |
+| `includeDefaultProducts` | `boolean` | No | Whether to include default products and default shipping products from any integrations in the response. When `false`, only regular products are returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  products?: (
+    {
+      name?: string | null,
+      description?: string | null,
+      taxCategoryId?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      taxCategoryName?: string | null,
+      createdTime?: string | null,
+      productType?: string & string | null,
+      externalId?: string | null
+    } | {
+      name?: string | null,
+      description?: string | null,
+      taxCategoryId?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      taxCategoryName?: string | null,
+      createdTime?: string | null,
+      productType?: string & string | null,
+      defaultForSellerIntegrationId?: string | null,
+      defaultForLineItemType?: string | null
+    }
+  )[] | null,
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Product Tax Categories
+
+### list
+
+`productTaxCategories.list`
+
+Lists all product tax categories (PTCs) that are available on the seller account. This includes the standard PTCs that Anrok has enabled for the seller as well as any custom PTCs that have been created on the seller account. The returned IDs may be used as the `taxCategoryId` when creating a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.productTaxCategories.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  productTaxCategories?: {
+    id?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tax Ids
+
+### validate
+
+`taxIds.validate`
+
+This endpoint is used to assist in the collection and validation of customer tax IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.taxIds.validate({
+	customerAddress: {
+		country: 'CA',
+		line1: '123 Main St',
+		city: 'Quebec City',
+		region: 'Quebec',
+		postalCode: 'G1P 2J6',
+	},
+	customerTaxIds: [{ value: '123456789' }, { value: '987654321' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAddress` | `object` | Yes | — |
+| `customerTaxIds` | `object[]` | Yes | The tax IDs to validate. |
+
+<AccordionGroup>
+<Accordion title="customerAddress full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postalCode?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="customerTaxIds full type">
+
+```text
+{
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jurises?: {
+    name?: string | null,
+    taxIdNames?: {
+      name?: string | null,
+      abbreviation?: string | null | null
+    } | null,
+    validTaxIds?: {
+      value?: string | null
+    }[] | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Transactions
+
+### estimate
+
+`transactions.estimate`
+
+Given the details of an invoice, calculate sales tax without saving the transaction in Anrok. Ephemeral transactions are not used by Anrok to file sales tax returns or monitor sales thresholds.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.transactions.estimate({
+	currencyCode: 'usd',
+	accountingTime: '2022-01-02T03:30:00Z',
+	accountingTimeZone: 'UTC',
+	lineItems: [{
+		id: 'item-1',
+		productExternalId: 'saas-product-1',
+		amount: 15000,
+		isTaxIncludedInAmount: false,
+		quantity: '1',
+	}, {
+		id: 'item-2',
+		productExternalId: 'saas-product-2',
+		amount: 31000,
+		isTaxIncludedInAmount: true,
+		quantity: '12.3',
+	}, { id: 'item-3', productExternalId: 'not-taxable-3', amount: 24000 }],
+	customerAddress: {
+		country: 'us',
+		line1: '1450 Cherokee St',
+		city: 'Denver',
+		region: 'CO',
+		postalCode: '80204',
+	},
+	shipFromAddress: {
+		country: 'us',
+		line1: '230 S LaSalle St',
+		city: 'Chicago',
+		region: 'IL',
+		postalCode: '60604',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineItems` | `object[]` | Yes | The line items in the transaction. |
+| `currencyCode` | `string` | Yes | Three letter ISO currency code (case insensitive). |
+| `customerAddress` | `object` | Yes | The address where the product will be delivered or used. This address determines the taxing jurisdictions and rates for destination-based sourcing. For SaaS companies, this is typically the billing address. All address fields are optional: fields can be omitted or have null value, but empty strings are not allowed. Anrok will return an error if the address does not have enough information to determine the top-level taxing jurisdiction with high confidence. |
+| `customerName` | `string` | No | The name of the customer. This is used for display purposes only. |
+| `customerEmailAddress` | `string` | No | The email address of the customer. This is used for display purposes only. |
+| `customerTaxIds` | `object[]` | No | Tax IDs for the customer receiving the product |
+| `shipFromAddress` | `object` | No | Optional. The address where the product will be shipped from. Some jurisdictions calculate taxes based on the ship-from address. Defaults to your Anrok business address if omitted. |
+| `accountingDate` | `string` | No | The date that this transaction occurred, for accounting purposes. Accounting date will typically correspond to the invoice date. This is used to determine which tax return the transaction belongs to. |
+| `accountingTime` | `string` | No | The time that this transaction occurred, for accounting purposes. If `accountingDate` is not provided, `accountingTime` is required to compute an accounting date for the transaction. |
+| `accountingTimeZone` | `UTC \| America/New_York \| America/Chicago \| America/Denver \| America/Los_Angeles \| America/Anchorage \| Pacific/Honolulu \| Australia/Perth \| Australia/Adelaide \| Australia/Darwin \| Australia/Brisbane \| Australia/Sydney \| America/Halifax \| America/Toronto \| America/Winnipeg \| America/Regina \| America/Edmonton \| America/Vancouver \| Europe/Berlin \| Europe/Brussels \| Europe/Dublin \| Europe/Helsinki \| Europe/London \| Europe/Paris \| Europe/Rome \| Europe/Stockholm \| Asia/Tokyo \| Asia/Singapore` | No | A “tz database” string used to compute an accounting date from the request's `accountingTime`. The request cannot provide both an `accountingDate` and an `accountingTimeZone`. If `accountingTime` is provided without specifying an `accountingTimeZone`, the time zone configured on the seller account will be used. |
+| `taxDate` | `string` | No | The date to use for tax calculations. If omitted, Anrok will use the accounting date. |
+| `userFriendlyId` | `string` | No | Optional. A human-readable ID for the transaction. This is typically the invoice number displayed in your billing system. |
+| `taxAmountAdded` | `number` | No | Optional. The total amount of tax already on this invoice, in the smallest denomination of the currency (e.g. cents). Not used for tax calculation; Anrok compares this against the tax it calculates in order to track tax discrepancies. If omitted, Anrok does not calculate tax discrepancies. |
+| `customerId` | `string` | No | The Anrok customer ID used to link transactions for the same customer and to look up tax exemption certificates for a customer. This is typically the billing system's customer ID with a prefix to disambiguate. - If customerId is provided without customerName, that customer object must already exist in Anrok. - Customer IDs are unique across the entire seller account. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: string,
+  productExternalId: string,
+  amount: number,
+  isTaxIncludedInAmount?: boolean,
+  quantity?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customerAddress full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postalCode?: string | null
+} | {
+  country: us,
+  line1?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zipCode?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="customerTaxIds full type">
+
+```text
+{
+  type: genericVatNumber | euVrn,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shipFromAddress full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postalCode?: string | null
+} | {
+  country: us,
+  line1?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zipCode?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  taxAmountToCollect?: number | null,
+  lineItems?: {
+    id?: string | null | null,
+    taxAmountToCollect?: number | null,
+    preTaxAmount?: string | null,
+    jurises?: {
+      id?: string | null,
+      name?: string | null,
+      notTaxedReason?: {
+        type?: string | null,
+        reason?: {
+          type?: string | null
+        } | null
+      } | null | null,
+      taxes?: {
+        taxName?: string | null,
+        taxableAmount?: string | null,
+        taxAmount?: string | null,
+        taxRate?: string | null
+      }[] | null | null
+    }[] | null
+  }[] | null,
+  preTaxAmount?: string | null,
+  jurisSummaries?: {
+    id?: string | null,
+    name?: string | null,
+    notTaxedReasons?: {
+      type?: string | null,
+      reason?: {
+        type?: string | null
+      } | null
+    }[] | null | null
+  }[] | null,
+  taxComplianceMessage?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`transactions.get`
+
+Retrieves the latest version of a single transaction by its ID. The response includes a `version` field identifying the latest version. Voided transactions do not include the body field.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.transactions.get({ transactionId: 'my-transaction-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | ID of the transaction. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: number | null
+}& (
+  {
+    type?: string | null,
+    id?: string | null,
+    anrokCreatedTime?: string | null,
+    anrokModifiedTime?: string | null,
+    sourceBillingSystem?: {
+      name?: string | null,
+      integrationId?: string | null,
+      externalAccountId?: string | null | null,
+      invoiceId?: string | null
+    } | null | null,
+    body?: {
+      accountingDate?: string | null,
+      taxDate?: string | null,
+      currencyCode?: string | null,
+      customer?: {
+        id?: string | null,
+        name?: string | null | null
+      } | null | null,
+      addresses?: {
+        address?: {
+          country?: string | null | null,
+          line1?: string | null | null,
+          city?: string | null | null,
+          region?: string | null | null,
+          postalCode?: string | null | null
+        } | null
+      }[] | null,
+      inputAmount?: number | null,
+      preTaxAmount?: string | null,
+      taxAmountDue?: {
+        inclusive?: string | null,
+        exclusive?: string | null,
+        total?: string | null
+      }& any | null,
+      taxAmountAdded?: {
+        expected?: number | null,
+        seen?: number | null
+      } | null,
+      invoiceTotalAmountExpected?: number | null,
+      jurisSummaries?: (
+        {
+          id?: string | null,
+          name?: string | null,
+          preTaxAmount?: string | null,
+          taxAmountDue?: {
+            inclusive?: string | null,
+            exclusive?: string | null,
+            total?: string | null
+          } | null,
+          taxIdValidation?: {
+            processedTaxIds?: {
+              taxId?: string | null,
+              isValid?: boolean | null
+            }[] | null
+          } | null
+        }& any
+      )[] | null,
+      lineItems?: (
+        {
+          id?: string | null | null,
+          product?: {
+            internalId?: string | null,
+            externalId?: string | null,
+            name?: string | null,
+            productTaxCategory?: {
+              type?: string | null,
+              id?: string | null,
+              name?: string | null
+            } | null
+          } | null,
+          quantity?: string | null | null,
+          unitPrice?: string | null | null,
+          inputAmount?: number | null,
+          preTaxAmount?: string | null,
+          taxAmountDue?: {
+            inclusive?: string | null,
+            exclusive?: string | null,
+            total?: string | null
+          } | null,
+          jurises?: {
+            name?: string | null,
+            id?: string | null,
+            calc?: {
+              isRemitting?: boolean | null,
+              taxes?: {
+                id?: string | null,
+                name?: string | null,
+                nonTaxableAmount?: string | null,
+                exemptions?: {
+                  reason?: string | null,
+                  amount?: string | null
+                }[] | null,
+                taxableAmount?: string | null,
+                rate?: string | null | null,
+                taxAmount?: {
+                  inclusive?: string | null,
+                  exclusive?: string | null
+                } | null
+              }[] | null
+            } | {
+              isRemitting?: boolean | null,
+              taxesIfWereRemitting?: {
+                id?: string | null,
+                name?: string | null,
+                nonTaxableAmount?: string | null,
+                exemptions?: {
+                  reason?: string | null,
+                  amount?: string | null
+                }[] | null,
+                taxableAmount?: string | null,
+                rate?: string | null | null,
+                taxAmount?: {
+                  inclusive?: string | null,
+                  exclusive?: string | null
+                } | null
+              }[] | null
+            } | null
+          }[] | null
+        }& any
+      )[] | null
+    } | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    anrokCreatedTime?: string | null,
+    anrokModifiedTime?: string | null,
+    sourceBillingSystem?: {
+      name?: string | null,
+      integrationId?: string | null,
+      externalAccountId?: string | null | null,
+      invoiceId?: string | null
+    } | null | null
+  }
+) | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`transactions.list`
+
+Lists transactions in Anrok. These can be filtered by the time they were last modified or by the filing they are associated with. This endpoint is a premium feature. Please contact hello@anrok.com for more information to enable this on your seller account.
+
+**Risk:** `read`
+
+```ts
+await corsair.anrok.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | The filter to apply to the returned transactions. |
+| `limit` | `number` | No | The maximum number of transactions to return. |
+| `cursor` | `string` | No | The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  type?: lastModifiedAfter,
+  value?: string
+} | {
+  type?: filingInfo,
+  value?: {
+    filingAssociationStatus?: associated,
+    jurisId?: string,
+    jurisFilingId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactions?: (
+    {
+      type?: string | null,
+      id?: string | null,
+      anrokCreatedTime?: string | null,
+      anrokModifiedTime?: string | null,
+      sourceBillingSystem?: {
+        name?: string | null,
+        integrationId?: string | null,
+        externalAccountId?: string | null | null,
+        invoiceId?: string | null
+      } | null | null,
+      body?: {
+        accountingDate?: string | null,
+        taxDate?: string | null,
+        currencyCode?: string | null,
+        customer?: {
+          id?: string | null,
+          name?: string | null | null
+        } | null | null,
+        addresses?: {
+          address?: {
+            country?: string | null | null,
+            line1?: string | null | null,
+            city?: string | null | null,
+            region?: string | null | null,
+            postalCode?: string | null | null
+          } | null
+        }[] | null,
+        inputAmount?: number | null,
+        preTaxAmount?: string | null,
+        taxAmountDue?: {
+          inclusive?: string | null,
+          exclusive?: string | null,
+          total?: string | null
+        }& any | null,
+        taxAmountAdded?: {
+          expected?: number | null,
+          seen?: number | null
+        } | null,
+        invoiceTotalAmountExpected?: number | null,
+        jurisSummaries?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            preTaxAmount?: string | null,
+            taxAmountDue?: {
+              inclusive?: string | null,
+              exclusive?: string | null,
+              total?: string | null
+            } | null,
+            taxIdValidation?: {
+              processedTaxIds?: {
+                taxId?: string | null,
+                isValid?: boolean | null
+              }[] | null
+            } | null
+          }& any
+        )[] | null,
+        lineItems?: (
+          {
+            id?: string | null | null,
+            product?: {
+              internalId?: string | null,
+              externalId?: string | null,
+              name?: string | null,
+              productTaxCategory?: {
+                type?: string | null,
+                id?: string | null,
+                name?: string | null
+              } | null
+            } | null,
+            quantity?: string | null | null,
+            unitPrice?: string | null | null,
+            inputAmount?: number | null,
+            preTaxAmount?: string | null,
+            taxAmountDue?: {
+              inclusive?: string | null,
+              exclusive?: string | null,
+              total?: string | null
+            } | null,
+            jurises?: {
+              name?: string | null,
+              id?: string | null,
+              calc?: {
+                isRemitting?: boolean | null,
+                taxes?: {
+                  id?: string | null,
+                  name?: string | null,
+                  nonTaxableAmount?: string | null,
+                  exemptions?: {
+                    reason?: string | null,
+                    amount?: string | null
+                  }[] | null,
+                  taxableAmount?: string | null,
+                  rate?: string | null | null,
+                  taxAmount?: {
+                    inclusive?: string | null,
+                    exclusive?: string | null
+                  } | null
+                }[] | null
+              } | {
+                isRemitting?: boolean | null,
+                taxesIfWereRemitting?: {
+                  id?: string | null,
+                  name?: string | null,
+                  nonTaxableAmount?: string | null,
+                  exemptions?: {
+                    reason?: string | null,
+                    amount?: string | null
+                  }[] | null,
+                  taxableAmount?: string | null,
+                  rate?: string | null | null,
+                  taxAmount?: {
+                    inclusive?: string | null,
+                    exclusive?: string | null
+                  } | null
+                }[] | null
+              } | null
+            }[] | null
+          }& any
+        )[] | null
+      } | null
+    } | {
+      type?: string | null,
+      id?: string | null,
+      anrokCreatedTime?: string | null,
+      anrokModifiedTime?: string | null,
+      sourceBillingSystem?: {
+        name?: string | null,
+        integrationId?: string | null,
+        externalAccountId?: string | null | null,
+        invoiceId?: string | null
+      } | null | null
+    }
+  )[] | null,
+  nextCursor?: string | null,
+  hasMore?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### negate
+
+`transactions.negate`
+
+Creates a new transaction that is the exact inverse of the given transaction. The sale prices and tax amounts will add up to zero.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anrok.api.transactions.negate({ originalTransactionId: 'stripe:in_1JSW342eZvKYlo2C', newTransactionId: 'stripe:in_1JSW342eZvKYlo2C_refund' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `originalTransactionId` | `string` | Yes | The ID of the transaction you want to negate. |
+| `newTransactionId` | `string` | Yes | The ID for the new negated transaction. |
+| `originalTransactionExpectedVersion` | `number` | No | The expected transaction version. The refund will fail if this is not the latest version of the transaction. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### upsert
+
+`transactions.upsert`
+
+Given the details of an invoice, calculate sales tax and save it as a transaction in Anrok. Saved transactions are used by Anrok to file sales tax returns and monitor sales thresholds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anrok.api.transactions.upsert({
+	id: 'stripe:in_1JSW342eZvKYlo2C',
+	currencyCode: 'usd',
+	accountingTime: '2022-01-02T03:30:00Z',
+	accountingTimeZone: 'UTC',
+	lineItems: [{
+		id: 'item-1',
+		productExternalId: 'saas-product-1',
+		amount: 15000,
+		isTaxIncludedInAmount: false,
+		quantity: '1',
+	}, {
+		id: 'item-2',
+		productExternalId: 'saas-product-2',
+		amount: 31000,
+		isTaxIncludedInAmount: true,
+		quantity: '12.3',
+	}, { id: 'item-3', productExternalId: 'not-taxable-3', amount: 24000 }],
+	customerAddress: {
+		country: 'us',
+		line1: '1450 Cherokee St',
+		city: 'Denver',
+		region: 'CO',
+		postalCode: '80204',
+	},
+	shipFromAddress: {
+		country: 'us',
+		line1: '230 S LaSalle St',
+		city: 'Chicago',
+		region: 'IL',
+		postalCode: '60604',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineItems` | `object[]` | Yes | The line items in the transaction. |
+| `currencyCode` | `string` | Yes | Three letter ISO currency code (case insensitive). |
+| `customerAddress` | `object` | Yes | The address where the product will be delivered or used. This address determines the taxing jurisdictions and rates for destination-based sourcing. For SaaS companies, this is typically the billing address. All address fields are optional: fields can be omitted or have null value, but empty strings are not allowed. Anrok will return an error if the address does not have enough information to determine the top-level taxing jurisdiction with high confidence. |
+| `customerName` | `string` | No | The name of the customer. This is used for display purposes only. |
+| `customerEmailAddress` | `string` | No | The email address of the customer. This is used for display purposes only. |
+| `customerTaxIds` | `object[]` | No | Tax IDs for the customer receiving the product |
+| `shipFromAddress` | `object` | No | Optional. The address where the product will be shipped from. Some jurisdictions calculate taxes based on the ship-from address. Defaults to your Anrok business address if omitted. |
+| `accountingDate` | `string` | No | The date that this transaction occurred, for accounting purposes. Accounting date will typically correspond to the invoice date. This is used to determine which tax return the transaction belongs to. |
+| `accountingTime` | `string` | No | The time that this transaction occurred, for accounting purposes. If `accountingDate` is not provided, `accountingTime` is required to compute an accounting date for the transaction. |
+| `accountingTimeZone` | `UTC \| America/New_York \| America/Chicago \| America/Denver \| America/Los_Angeles \| America/Anchorage \| Pacific/Honolulu \| Australia/Perth \| Australia/Adelaide \| Australia/Darwin \| Australia/Brisbane \| Australia/Sydney \| America/Halifax \| America/Toronto \| America/Winnipeg \| America/Regina \| America/Edmonton \| America/Vancouver \| Europe/Berlin \| Europe/Brussels \| Europe/Dublin \| Europe/Helsinki \| Europe/London \| Europe/Paris \| Europe/Rome \| Europe/Stockholm \| Asia/Tokyo \| Asia/Singapore` | No | A “tz database” string used to compute an accounting date from the request's `accountingTime`. The request cannot provide both an `accountingDate` and an `accountingTimeZone`. If `accountingTime` is provided without specifying an `accountingTimeZone`, the time zone configured on the seller account will be used. |
+| `taxDate` | `string` | No | The date to use for tax calculations. If omitted, Anrok will use the accounting date. |
+| `userFriendlyId` | `string` | No | Optional. A human-readable ID for the transaction. This is typically the invoice number displayed in your billing system. |
+| `taxAmountAdded` | `number` | No | Optional. The total amount of tax already on this invoice, in the smallest denomination of the currency (e.g. cents). Not used for tax calculation; Anrok compares this against the tax it calculates in order to track tax discrepancies. If omitted, Anrok does not calculate tax discrepancies. |
+| `customerId` | `string` | No | The Anrok customer ID used to link transactions for the same customer and to look up tax exemption certificates for a customer. This is typically the billing system's customer ID with a prefix to disambiguate. - If customerId is provided without customerName, that customer object must already exist in Anrok. - If both customerId and customerName are provided, the customer object will be created if it is not already present. - Customer IDs are unique across the entire seller account. |
+| `id` | `string` | Yes | The ID of the new transaction. This must be unique across the entire seller account. This is typically the billing system's invoice ID with some prefix to disambiguate different systems. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: string,
+  productExternalId: string,
+  amount: number,
+  isTaxIncludedInAmount?: boolean,
+  quantity?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customerAddress full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postalCode?: string | null
+} | {
+  country: us,
+  line1?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zipCode?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="customerTaxIds full type">
+
+```text
+{
+  type: genericVatNumber | euVrn,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shipFromAddress full type">
+
+```text
+{
+  country?: string | null,
+  line1?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postalCode?: string | null
+} | {
+  country: us,
+  line1?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zipCode?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: number | null,
+  taxAmountToCollect?: number | null,
+  lineItems?: {
+    id?: string | null | null,
+    taxAmountToCollect?: number | null,
+    preTaxAmount?: string | null,
+    jurises?: {
+      id?: string | null,
+      name?: string | null,
+      notTaxedReason?: {
+        type?: string | null,
+        reason?: {
+          type?: string | null
+        } | null
+      } | null | null,
+      taxes?: {
+        taxName?: string | null,
+        taxableAmount?: string | null,
+        taxAmount?: string | null,
+        taxRate?: string | null
+      }[] | null | null
+    }[] | null
+  }[] | null,
+  preTaxAmount?: string | null,
+  jurisSummaries?: {
+    id?: string | null,
+    name?: string | null,
+    notTaxedReasons?: {
+      type?: string | null,
+      reason?: {
+        type?: string | null
+      } | null
+    }[] | null | null
+  }[] | null,
+  taxComplianceMessage?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### void
+
+`transactions.void`
+
+Mark a previously-created transaction as void. It will no longer be included in returns or sales totals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.anrok.api.transactions.void({ transactionId: 'my-transaction-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | ID of the transaction. |
+| `transactionExpectedVersion` | `number` | No | The expected transaction version. The void will fail if this is not the latest version of the transaction. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

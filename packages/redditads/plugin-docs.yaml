@@ -1,0 +1,233 @@
+# Display copy for the generated docs and the catalog, plus one call example per operation.
+# Examples come from the v3 spec's own example values; docs-examples.test.ts parses each one.
+displayName: Reddit Ads
+domain: reddit.com
+category: marketing
+description: "Manage Reddit Ads accounts, campaigns, ad groups, ads, custom and saved audiences, product catalogs, creative assets, structured posts and reports through the Reddit Ads API v3 (103 operations)."
+recommendedAuth: oauth_2
+overviewNote: |
+  This plugin covers the Reddit Ads API v3 (`https://ads-api.reddit.com/api/v3`), not Reddit's posts and communities API (the `reddit` plugin). Reddit says the Ads API "is open to all developers and does not require allowlisting or approval from Reddit to access": create a Reddit app at [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps) (type "web app", with your redirect URI), store its client id and secret on the integration, and each tenant signs in with the Reddit account that has access to its ad accounts. The plugin asks for `adsread`, `adsedit`, `adsconversions` and `adsdatadeletion` with `duration=permanent`, so Reddit returns a refresh token; access tokens last an hour and core refreshes them.
+
+  Reddit throttles default user agents. Set `userAgent` to `<platform>:<app id>:<version> (by /u/<your username>)` as Reddit asks; it applies to every tenant. Rate limits are per signed-in user and per endpoint group (from 10 requests a minute for audience estimates to 7,000 per 5 minutes for product catalogs). A 429 is retried up to three times when the spent policy in Reddit's `RateLimit` header resets within a minute; a longer wait (the 15-minute custom audience window) comes back at once with `retryAfter`.
+
+  Lists take `page_size` and `page_token` (sent as `page.size` and `page.token`) and return Reddit's `pagination` object plus `next_page_token`, the token of `pagination.next_url`, to pass as `page_token` for the next page (null on the last page).
+
+  Approval: creating or changing campaigns, ad groups and ads (their `configured_status`, budgets, bids and spend caps start or change spend), the ad account's settings, uploading people to a custom audience, sending conversion events, data deletion jobs, publishing a structured post and storing a product feed's password. Reports, forecasts, bid suggestions and targeting validations are reads. Product feed reads never return the feed `password`, and credentials inside a feed URL are masked.
+
+  Left out: the 7 routes the spec marks deprecated (lead generation forms and the old post routes, which structured posts replace). The Ads API sends no webhooks.
+examples:
+  read:
+    path: campaigns.list
+    title: List an ad account's campaigns
+    args: {"ad_account_id": "a2_abcdefg", "page_size": 25}
+  write:
+    path: savedAudiences.create
+    title: Save an audience for reuse in ad groups
+    args: {"ad_account_id": "a2_abcdefg", "data": {"name": "US and Canada animal fans", "type": "REDDIT_AUDIENCE", "targeting": {"communities": ["aww"], "geolocations": ["US", "CA:6167865"], "interests": ["entertainment"]}}}
+apiExamples:
+  adAccounts.get:
+    args: {"ad_account_id": "a2_abcdefg"}
+  adAccounts.listByBusiness:
+    args: {"business_id": "1e200a0b-4e98-32cc-dd47-3006e4c85bb2"}
+  adAccounts.listHistory:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"start_time": "2023-11-20T03:00:00Z", "end_time": "2023-11-20T03:00:00Z", "member_ids": ["t2_123", "t2_456"], "change_types": ["AD_ACCOUNT", "TARGETING"], "entity_id_filters": [{"entity_ids": ["123", "456"], "entity_type": "AD"}], "entity_field_filters": [{"entity_fields": ["id", "name", "configured_status"], "entity_type": "AD"}], "entity_name_filters": [{"entity_names": ["Ad 1", "Ad 2"], "entity_type": "AD", "operator": "LIKE"}]}}
+  adAccounts.query:
+    args: {"business_id": "1e200a0b-4e98-32cc-dd47-3006e4c85bb2", "data": {"filter": "id==a2_foo,name=@foo", "actors": [{"id": "1238-1234-1234-1234-1212", "type": "MEMBER"}], "roles": ["ADMIN"], "assets": [{"id": "1238-1234-1234-1234-1212", "type": "AD_ACCOUNT"}]}}
+  adAccounts.update:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"admin_approval": "VALID", "attribution_type": "CLICK_THROUGH_CONVERSION", "app_attribution_type": "CLICK_THROUGH_CONVERSION", "app_click_attribution_window": "DAY", "app_view_attribution_window": "DAY", "business_id": "1e200a0b-4e98-32cc-dd47-3006e4c85bb2", "click_attribution_window": "DAY", "primary_contact_member_id": "t2_123456", "type": "SELF_SERVE", "view_attribution_window": "MONTH", "excluded_communities": ["gaming"], "excluded_keywords": ["guns"], "spend_cap_type": "LIFETIME", "ugc_addon_default_on": true}}
+  adGroups.create:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"campaign_id": "2179967543", "name": "Spring sale US", "configured_status": "PAUSED", "bid_strategy": "MAXIMIZE_VOLUME", "bid_type": "CPC", "goal_type": "DAILY_SPEND", "goal_value": 5000000, "targeting": {"geolocations": ["US"], "communities": ["aww"]}}}
+  adGroups.get:
+    args: {"ad_group_id": "142154364526"}
+  adGroups.list:
+    args: {"ad_account_id": "a2_abcdefg"}
+  adGroups.update:
+    args: {"ad_group_id": "142154364526", "data": {"configured_status": "PAUSED", "goal_value": 5000000}}
+  ads.create:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"ad_group_id": "142154364526", "configured_status": "PAUSED", "name": "Spring sale promoted post", "post_id": "t3_12345", "click_url": "https://www.reddit.com"}}
+  ads.get:
+    args: {"ad_id": "1765284275707641803"}
+  ads.list:
+    args: {"ad_account_id": "a2_abcdefg"}
+  ads.update:
+    args: {"ad_id": "1765284275707641803", "data": {"configured_status": "PAUSED"}}
+  apps.getLastFiredAt:
+    args: {"app_id": "1064216828"}
+  apps.getSkanAvailability:
+    args: {"app_id": "1064216828"}
+  apps.list:
+    args: {"ad_account_id": "a2_abcdefg"}
+  businesses.get:
+    args: {"business_id": "1e200a0b-4e98-32cc-dd47-3006e4c85bb2"}
+  businesses.listMine:
+    args: {}
+  businesses.update:
+    args: {"business_id": "1e200a0b-4e98-32cc-dd47-3006e4c85bb2", "data": {"name": "Reddit Inc.", "industry": "RETAIL_AND_ECOMMERCE", "country": "CA", "website_url": "https://www.redditinc.com/", "phone": "+1-123-456-7890", "primary_contact_id": "t2_example"}}
+  campaigns.create:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"name": "Spring sale awareness", "configured_status": "PAUSED", "objective": "IMPRESSIONS", "funding_instrument_id": "123", "special_ad_categories": ["NONE"]}}
+  campaigns.get:
+    args: {"campaign_id": "1684291704682361243"}
+  campaigns.list:
+    args: {"ad_account_id": "a2_abcdefg"}
+  campaigns.update:
+    args: {"campaign_id": "2179967543", "data": {"configured_status": "PAUSED", "name": "Spring sale awareness"}}
+  catalogImports.getReport:
+    args: {"import_id": "00000000-0000-0000-0000-000000000000"}
+  catalogImports.list:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000"}
+  catalogImports.listIssues:
+    args: {"import_id": "00000000-0000-0000-0000-000000000000"}
+  creativeAssetUploads.create:
+    args: {"profile_id": "t2_1a2b3c", "data": [{"reference_id": "sofa_123", "name": "Multi seater sofa", "type": "IMAGE", "media": {"url": "https://www.example.com/image.jpg", "type": "URL"}}]}
+  creativeAssetUploads.get:
+    args: {"id": "t2_123456789001232"}
+  creativeAssetUploads.list:
+    args: {"profile_id": "t2_1a2b3c", "id": ["t2_123456789001232"]}
+  creativeAssets.delete:
+    args: {"creative_asset_id": "t2_1234567890-IMAGE-232"}
+  creativeAssets.get:
+    args: {"creative_asset_id": "t2_1234567890-IMAGE-232"}
+  creativeAssets.list:
+    args: {"profile_id": "t2_1a2b3c"}
+  creativeAssets.update:
+    args: {"creative_asset_id": "t2_1234567890-IMAGE-232", "data": {"name": "blue sofa"}}
+  customAudiences.create:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"name": "Newsletter subscribers", "type": "CUSTOMER_LIST"}}
+  customAudiences.delete:
+    args: {"audience_id": "ca.129482487242828"}
+  customAudiences.get:
+    args: {"audience_id": "ca.129482487242828"}
+  customAudiences.list:
+    args: {"ad_account_id": "a2_abcdefg"}
+  customAudiences.updateUsers:
+    args: {"audience_id": "ca.129482487242828", "data": {"action_type": "ADD", "column_order": ["EMAIL_SHA256", "MAID_SHA256"], "user_data": [["d7ef2e7b2a3663c25284a3d6d13b1ca727fc8c659474b81afe0cec997a4737d2", "510870d7b3e47a28a2b2f3aef27a4c81aab0b2eefda27dea50bc4c991d9e5435"]]}}
+  dataDeletionJobs.create:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"identifiers": [{"type": "EXTERNAL_ID", "value": "customer-12345"}]}}
+  dataDeletionJobs.createForPixel:
+    args: {"pixel_id": "t2_123456", "data": {"identifiers": [{"type": "EXTERNAL_ID", "value": "customer-12345"}]}}
+  dataDeletionJobs.get:
+    args: {"job_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  forecasts.estimateAudience:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"goal_value": 100000000, "objective": "IMPRESSIONS", "use_catalog": false, "ad_group_configs": [{"start_time": "2019-02-18T22:27:10Z", "end_time": "2019-02-18T22:27:10Z", "shopping_targeting": {"conversion_event_types": ["VIEW_CONTENT", "SEARCH"], "excluded_conversion_event_types": ["VIEW_CONTENT"], "lookback_window_days": 90, "targeting_type": "PROSPECTING"}, "shopping_type": "STATIC", "bid_value": 500000, "goal_type": "DAILY_SPEND", "bid_type": "CPC", "bid_strategy": "MAXIMIZE_VOLUME", "optimization_goal": "PAGE_VISIT", "targeting": {"carriers": ["ATT_WIRELESS_US"], "communities": ["aww"], "custom_audience_ids": ["67547345732543"], "excluded_communities": ["politics"], "excluded_custom_audience_ids": ["95423594327534"], "excluded_geolocations": ["US", "3852263", "CA:6167865"], "expand_targeting": true, "gender": "MALE", "geolocations": ["US", "CA:6167865"], "interests": ["entertainment"], "keywords": ["apple", "computer"], "locations": ["FEED"], "platforms": ["DESKTOP"], "age": {"min_age": 18, "max_age": 64}, "languages": ["EN"]}, "view_through_conversion_type": "SEVEN_DAY_CLICKS"}]}}
+  forecasts.getChannelReach:
+    args: {"duration_days": 7, "geolocation": "US"}
+  forecasts.plan:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"start_time": "2019-02-18T22:27:10Z", "end_time": "2019-02-18T22:27:10Z", "shopping_targeting": {"conversion_event_types": ["VIEW_CONTENT", "SEARCH"], "excluded_conversion_event_types": ["VIEW_CONTENT"], "lookback_window_days": 90, "targeting_type": "PROSPECTING"}, "shopping_type": "STATIC", "bid_value": 500000, "goal_value": 75, "goal_type": "DAILY_SPEND", "bid_type": "CPC", "bid_strategy": "MAXIMIZE_VOLUME", "optimization_goal": "PAGE_VISIT", "targeting": {"carriers": ["ATT_WIRELESS_US"], "communities": ["aww"], "custom_audience_ids": ["67547345732543"], "excluded_communities": ["politics"], "excluded_custom_audience_ids": ["95423594327534"], "excluded_geolocations": ["US", "3852263", "CA:6167865"], "expand_targeting": true, "gender": "MALE", "geolocations": ["US", "CA:6167865"], "interests": ["entertainment"], "keywords": ["apple", "computer"], "locations": ["FEED"], "platforms": ["DESKTOP"], "age": {"min_age": 18, "max_age": 64}, "languages": ["EN"]}, "view_through_conversion_type": "SEVEN_DAY_CLICKS", "campaign_objective": "IMPRESSIONS", "use_catalog": false}}
+  forecasts.suggestBid:
+    args: {"data": {"bid_type": "CPC", "attribution_type": "CLICK_THROUGH_CONVERSION", "targeting": {"carriers": ["ATT_WIRELESS_US"], "communities": ["aww"], "custom_audience_ids": ["67547345732543"], "devices": [{"max_version": "9", "min_version": "14", "os": "IOS", "type": "DESKTOP"}], "excluded_communities": ["politics"], "excluded_custom_audience_ids": ["95423594327534"], "excluded_geolocations": ["US", "3852263", "CA:6167865"], "excluded_interests": ["entertainment"], "excluded_keywords": ["alcohol", "drugs"], "expand_targeting": true, "gender": "MALE", "geolocations": ["US", "CA:6167865"], "interests": ["entertainment"], "keywords": ["apple", "computer"], "locations": ["FEED"], "platforms": ["DESKTOP"], "suppression_event_types": ["ALL_FEATURES"], "view_modes": ["CARD"], "languages": ["EN"]}, "goal_type": "IMPRESSIONS", "start_time": "2023-11-20T03:00:00Z", "end_time": "2023-11-20T03:00:00Z", "duration": {"start_time": "2023-11-20T03:00:00Z", "end_time": "2023-11-21T03:00:00Z"}, "currency": "USD", "view_through_conversion_type": "SEVEN_DAY_CLICKS", "campaign_objective": "IMPRESSIONS", "use_catalog": false, "bid_strategy": "MAXIMIZE_VOLUME", "optimization_goal": "ADD_TO_CART"}}
+  fundingInstruments.list:
+    args: {"ad_account_id": "a2_abcdefg"}
+  fundingInstruments.listAllocations:
+    args: {"funding_instrument_id": "12345"}
+  fundingInstruments.queryByBusiness:
+    args: {"business_id": "1e200a0b-4e98-32cc-dd47-3006e4c85bb2", "data": {"funding_instrument_ids": ["246", "12345"], "mode": "ACTIVE"}}
+  industries.list:
+    args: {}
+  me.get:
+    args: {}
+  pixels.getLastFiredAt:
+    args: {"pixel_id": "t2_123456"}
+  pixels.listByAdAccount:
+    args: {"ad_account_id": "a2_abcdefg"}
+  pixels.listByBusiness:
+    args: {"business_id": "1e200a0b-4e98-32cc-dd47-3006e4c85bb2"}
+  pixels.sendConversionEvents:
+    args: {"pixel_id": "t2_123456", "data": {"events": [{"click_id": "3184742045291813272", "event_at": 1514764800000, "action_source": "WEBSITE", "event_source_url": "https://www.example.com/checkout?rdt_cid=3184742045291813272", "referrer_url": "https://www.example.com/products", "type": {"custom_event_name": "PromotionEvent", "tracking_type": "CUSTOM"}, "metadata": {"conversion_id": "H72B9A4YXQ", "order_id": "order-123", "currency": "USD", "item_count": 5, "value": 10.99, "products": [{"category": "Food Items", "id": "item-213", "name": "Carne Asada Burrito", "item_group_id": "SHIRT-123", "quantity": 1, "item_price": 10.99}]}, "user": {"email": "snoo@example.com", "external_id": "7c73f2ae-a433-4d7b-9838-f467da98f48e", "ip_address": "192.0.2.1", "phone_number": "+15554441234", "user_agent": "Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:47.0) Gecko/20100101 Firefox/47.0", "aaid": "cdda802e-fb9c-47ad-9866-0794d394c912", "idfa": "EA7583CD-A667-48BC-B806-42ECB2B48606", "uuid": "1684189007728.7c73f2ae-a433-4d7b-9838-f467da98f48e", "data_processing_options": {"country": "US", "region": "US-CA", "modes": ["LDU"]}, "screen_dimensions": {"height": 1440, "width": 3440}}}]}}
+  posterJobs.create:
+    args: {"data": {"source_url": "https://example.com/video.mp4"}}
+  posterJobs.get:
+    args: {"id": "0198f3a7-5c39-7e26-88df-6d7ae24faf14"}
+  posts.listCreativeAssets:
+    args: {"post_id": "t3_abc"}
+  productCatalogs.create:
+    args: {"business_id": "1e200a0b-4e98-32cc-dd47-3006e4c85bb2", "data": {"name": "My awesome catalog", "default_language": "en", "default_currency": "USD", "event_sources": ["a2_xxxxxxxxxxxx"]}}
+  productCatalogs.delete:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000"}
+  productCatalogs.get:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000"}
+  productCatalogs.list:
+    args: {"business_id": "1e200a0b-4e98-32cc-dd47-3006e4c85bb2"}
+  productCatalogs.update:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000", "data": {"name": "My awesome catalog", "event_sources": ["a2_xxxxxxxxxxxx"]}}
+  productFeeds.create:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000", "data": {"name": "Primary feed", "url": "https://example.com/catalog.csv", "username": "admin", "password": "123456", "mode": "REPLACE", "schedule": {"is_paused": false, "interval": "DAILY", "interval_count": 1, "day_of_month": 11, "day_of_week": "WEDNESDAY", "hour": 12, "minute": 21, "timezone": "America/New_York"}}}
+  productFeeds.delete:
+    args: {"feed_id": "00000000-0000-0000-0000-000000000000"}
+  productFeeds.get:
+    args: {"feed_id": "00000000-0000-0000-0000-000000000000"}
+  productFeeds.list:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000"}
+  productFeeds.update:
+    args: {"feed_id": "00000000-0000-0000-0000-000000000000", "data": {"name": "Primary feed", "url": "https://example.com/catalog.csv", "username": "admin", "password": "123456", "mode": "REPLACE", "schedule": {"is_paused": false, "interval": "DAILY", "interval_count": 1, "day_of_month": 11, "day_of_week": "WEDNESDAY", "hour": 12, "minute": 21, "timezone": "America/New_York"}}}
+  productSets.create:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000", "data": {"name": "My awesome products"}}
+  productSets.delete:
+    args: {"product_set_id": "00000000-0000-0000-0000-000000000000"}
+  productSets.get:
+    args: {"product_set_id": "00000000-0000-0000-0000-000000000000"}
+  productSets.list:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000"}
+  productSets.update:
+    args: {"product_set_id": "00000000-0000-0000-0000-000000000000", "data": {"name": "My awesome products"}}
+  products.deleteMany:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000", "data": ["1234"]}
+  products.list:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000"}
+  products.listBySet:
+    args: {"product_set_id": "00000000-0000-0000-0000-000000000000"}
+  products.upsertMany:
+    args: {"catalog_id": "00000000-0000-0000-0000-000000000000", "data": [{"id": "reddit-best-product-42", "title": "Awesome title", "description": "Awesome description", "price": "100.00 USD", "link": "https://example.com/product", "image_link": "https://example.com/product_image.png", "item_group_id": "012345", "sale_price": "99.99 USD", "sale_price_effective_date": "2016-02-24T13:00-0800/2016-02-29T15:30-0800", "cost_of_goods_sold": "50.00 USD", "mobile_link": "https://example.com/product", "platform_specific_link": {"android": "https://example.com/product_for_android", "ios": "https://example.com/product_for_ios"}, "lifestyle_image_link": "https://example.com/product_image.png", "product_type": "apparel", "product_detail": "buttons", "product_highlight": "shiny", "google_product_category": "Apparel & Accessories > Clothing > Dresses", "brand": "Acme", "gtin": "1234567890123", "mpn": "1234567890123", "size": "L", "size_type": "Regular T-Shirt sizing", "condition": "new", "color": "red", "gender": "unisex", "material": "gold", "pattern": "solid", "age_group": "kids", "adult": false, "is_bundle": false, "custom_label_0": "label", "custom_label_1": "label", "custom_label_2": "label", "custom_label_3": "label", "custom_label_4": "label", "custom_number_0": 37, "custom_number_1": 37, "custom_number_2": 37, "custom_number_3": 37, "custom_number_4": 37, "expiration_date": "2024-04-27T21:37:01Z", "average_review_rating": "4.5", "number_of_ratings": 100, "availability": "IN_STOCK"}]}
+  profiles.get:
+    args: {"profile_id": "t2_1a2b3c"}
+  profiles.listByAdAccount:
+    args: {"ad_account_id": "a2_abcdefg"}
+  profiles.listByBusiness:
+    args: {"business_id": "1e200a0b-4e98-32cc-dd47-3006e4c85bb2"}
+  reports.run:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"breakdowns": ["CAMPAIGN_ID", "DATE", "INTEREST"], "custom_column_ids": ["c32c1514-802a-4f9f-91b6-868845d7896d", "93fed6b6-9bbc-479e-9a3a-4f2c57785eb2"], "fields": ["CPC"], "filter": "campaign:effective_status==PENDING_BILLING_INFO,campaign:effective_status==ACTIVE", "starts_at": "2023-11-20T03:00:00Z", "ends_at": "2023-11-30T03:00:00Z", "time_zone_id": "America/New_York", "conversion_metrics": [{"conversion_field": "CONVERSION_ADD_TO_CART_CLICKS", "action_sources": ["APP"]}], "conversion_custom_events": [{"name": "Custom Purchase Event", "metrics": [{"metric_type": "VIEWS", "action_sources": ["WEBSITE", "APP"]}, {"metric_type": "ROAS"}]}]}}
+  savedAudiences.create:
+    args: {"ad_account_id": "a2_abcdefg", "data": {"name": "US and Canada animal fans", "type": "REDDIT_AUDIENCE", "targeting": {"communities": ["aww"], "geolocations": ["US", "CA:6167865"], "interests": ["entertainment"]}}}
+  savedAudiences.get:
+    args: {"saved_audience_id": "192837465564"}
+  savedAudiences.list:
+    args: {"ad_account_id": "a2_abcdefg"}
+  savedAudiences.update:
+    args: {"saved_audience_id": "192837465564", "data": {"status": "VALID", "targeting": {"carriers": ["ATT_WIRELESS_US"], "communities": ["aww"], "custom_audience_ids": ["67547345732543"], "devices": [{"max_version": "9", "min_version": "14", "os": "IOS", "type": "DESKTOP"}], "excluded_communities": ["aww"], "excluded_custom_audience_ids": ["95423594327534"], "excluded_geolocations": ["US", "3852263", "CA:6167865"], "excluded_interests": ["entertainment"], "excluded_keywords": ["alcohol", "drugs"], "expand_targeting": true, "gender": "MALE", "geolocations": ["US", "CA:6167865"], "interests": ["entertainment"], "keywords": ["apple", "computer"], "suppression_event_types": ["ALL_FEATURES"], "view_modes": ["CARD"], "languages": ["EN"]}, "type": "LOOKALIKE"}}
+  structuredPostJobs.create:
+    args: {"profile_id": "t2_1a2b3c", "data": {"allow_comments": true, "creative": {"type": "TEXT", "headline": "Example headline", "body": "This is the body of the example post.", "text_format": "PLAIN_TEXT"}}}
+  structuredPostJobs.get:
+    args: {"post_creation_job_id": "1234567890"}
+  structuredPosts.get:
+    args: {"post_id": "t3_1a2b3c"}
+  structuredPosts.list:
+    args: {"profile_id": "t2_1a2b3c"}
+  structuredPosts.update:
+    args: {"post_id": "t3_1a2b3c", "data": {"allow_comments": true}}
+  targeting.listCarriers:
+    args: {}
+  targeting.listCommunities:
+    args: {}
+  targeting.listCommunitySuggestions:
+    args: {}
+  targeting.listDevices:
+    args: {}
+  targeting.listGeolocations:
+    args: {}
+  targeting.listInterests:
+    args: {}
+  targeting.listLanguages:
+    args: {}
+  targeting.listThirdPartyAudiences:
+    args: {}
+  targeting.searchCommunities:
+    args: {}
+  targeting.suggestKeywords:
+    args: {"data": {"seed_keywords": ["gaming", "technology", "computers"]}}
+  targeting.validateGeolocations:
+    args: {"data": {"geolocation_ids": ["GB:2641599", "US-90210", "US", "662", "US-CA"]}}
+  targeting.validateKeywords:
+    args: {"data": {"keywords": ["computers", "gaming"]}}
+  thirdPartyTrackers.list:
+    args: {}
+  timeZones.list:
+    args: {}

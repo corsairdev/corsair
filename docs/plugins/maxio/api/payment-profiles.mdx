@@ -1,0 +1,764 @@
+---
+title: "Maxio API: Payment Profiles"
+sidebarTitle: "Payment Profiles"
+description: "Maxio API reference for Payment Profiles: 6 `maxio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maxio API reference](/plugins/maxio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentProfiles.create`
+
+Creates a payment profile for a customer. When you create a new payment profile for a customer via the API, it does not automatically make the profile current for any of the customer’s subscriptions. To use the payment profile as the default, you must set it explicitly for the subscription or subscription group. Select an option from the Request Examples drop-down on the right side of the portal to see examples of common scenarios for creating payment profiles. Do not use real card information for testing. See the Sites articles that cover testing your site setup (https://docs.maxio.com/configuration/advanced-billing/sites/testing-overview) for more details on testing in your sandbox. Note that collecting and sending raw card details in production requires [PCI compliance](https: //docs.maxio.com/configuration/compliance/understand-pci-compliance) on your end. If your business is not PCI compliant, use Maxio.js (formerly Chargify.js) (https://docs.maxio. com/configuration/advanced-billing/maxiojs-formerly-chargifyjs/understand-maxiojs) to collect credit card or bank account information. See the following articles to learn more about subscriptions and payments: + Subscriber Payment Details (https://docs.maxio.com/getting-started/maxio-platform-basics/advanced- billing-overview-and-resources/subscription-summary-tabs/managing-payment-methods) + Self Service Pages (https://docs.maxio.com/billing/public-pages/understand-self-service-pages) (Allows credit card updates by Subscriber) + Public Signup Pages payment settings (https://docs.maxio.com/selling/public-signup- pages/individual-page-settings) + Taxes (https://developers.chargify.com/docs/developer-docs/d2e9e34db740e-signups#taxes) + Maxio.js (formerly Chargify.js) (https://docs.maxio.com/configuration/advanced-billing/maxiojs- formerly-chargifyjs/understand-maxiojs) + Maxio.js with GoCardless - minimal example (https://docs.maxio.com/configuration/advanced- billing/maxiojs-formerly-chargifyjs/review-maxiojs-form-examples#minimal-example-with-direct-debit- gocardless-gateway) + Maxio.js with GoCardless - full example (https://docs.maxio.com/configuration/advanced- billing/maxiojs-formerly-chargifyjs/review-maxiojs-form-examples#full-example-with-direct-debit- gocardless-gateway) + Maxio.js with Stripe Direct Debit - minimal example (https://docs.maxio. com/configuration/advanced-billing/maxiojs-formerly-chargifyjs/review-maxiojs-form-examples#minimal- example-with-sepa-becs-or-bacs-direct-debit-stripe-gateway) + Maxio.js with Stripe Direct Debit - full example (https://docs.maxio. com/configuration/advanced-billing/maxiojs-formerly-chargifyjs/review-maxiojs-form-examples#full- example-with-sepa-direct-debit-stripe-gateway) + Maxio.js with Stripe BECS Direct Debit - minimal example (https://developers.chargify. com/docs/developer-docs/ZG9jOjE0NjAzNDIy-examples#minimal-example-with-sepa-or-becs-direct-debit- stripe-gateway) + Maxio.js with Stripe BECS Direct Debit - full example (https://developers.chargify. com/docs/developer-docs/ZG9jOjE0NjAzNDIy-examples#full-example-with-sepa-direct-debit-stripe- gateway) + Full documentation on GoCardless (https://docs.maxio.com/payments/additional-gateways/supported- payment-methods/direct-debit/gocardless) + Full documentation on Stripe SEPA Direct Debit (https://docs.maxio.com/payments/additional- gateways/supported-payment-methods/direct-debit/stripe-sepa-and-becs-direct-debit) + Full documentation on Stripe BECS Direct Debit (https://docs.maxio.com/payments/additional- gateways/supported-payment-methods/direct-debit/stripe-sepa-and-becs-direct-debit) + Full documentation on Stripe BACS Direct Debit (https://docs.maxio.com/payments/additional- gateways/supported-payment-methods/direct-debit/stripe-sepa-and-becs-direct-debit).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.paymentProfiles.create({
+	payment_profile: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `payment_profile` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment_profile full type">
+
+```text
+{
+  chargify_token?: string,
+  id?: number,
+  payment_type?: credit_card | bank_account | paypal_account | apple_pay,
+  first_name?: string,
+  last_name?: string,
+  masked_card_number?: string,
+  full_number?: string,
+  card_type?: visa | master | elo | cabal | alelo | discover | american_express | naranja | diners_club | jcb | dankort | maestro | maestro_no_luhn | forbrugsforeningen | sodexo | alia | vr | unionpay | carnet | cartes_bancaires | olimpica | creditel | confiable | synchrony | routex | mada | bp_plus | passcard | edenred | anda | tarjeta-d | hipercard | bogus | switch | solo | laser,
+  expiration_month?: number | string,
+  expiration_year?: number | string,
+  billing_address?: string,
+  billing_address_2?: string | null,
+  billing_city?: string,
+  billing_state?: string,
+  billing_country?: string,
+  billing_zip?: string,
+  current_vault?: adyen | authorizenet | beanstream | blue_snap | bogus | braintree1 | braintree_blue | checkout | cybersource | elavon | eway | eway_rapid | eway_rapid_std | firstdata | forte | gocardless | litle | maxio_payments | maxp | moduslink | moneris | nmi | orbital | payment_express | paymill | paypal | paypal_complete | pin | square | stripe | stripe_connect | trust_commerce | unipaas | wirecard,
+  vault_token?: string,
+  customer_vault_token?: string,
+  customer_id?: number,
+  paypal_email?: string,
+  payment_method_nonce?: string,
+  gateway_handle?: string,
+  cvv?: string,
+  bank_name?: string,
+  bank_iban?: string,
+  bank_routing_number?: string,
+  bank_account_number?: string,
+  bank_branch_code?: string,
+  bank_account_type?: checking | savings,
+  bank_account_holder_type?: personal | business,
+  last_four?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment_profile?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    bank_name?: string | null,
+    masked_bank_routing_number?: string | null | null,
+    masked_bank_account_number?: string | null | null,
+    bank_account_type?: string | null,
+    bank_account_holder_type?: string | null,
+    payment_type?: string | null,
+    verified?: boolean | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    masked_card_number?: string | null,
+    card_type?: string | null | null,
+    expiration_month?: number | null,
+    expiration_year?: number | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    disabled?: boolean | null,
+    chargify_token?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    paypal_email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | any | any | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`paymentProfiles.delete`
+
+Deletes an unused payment profile. If the payment profile is in use by one or more subscriptions or groups, an error message is returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.paymentProfiles.delete({ paymentProfileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentProfileId` | `number` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maxio accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`paymentProfiles.get`
+
+Returns a payment profile identified by its unique ID. Note that a different JSON object will be returned if the card method on file is a bank account.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.paymentProfiles.get({ paymentProfileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentProfileId` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment_profile?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    bank_name?: string | null,
+    masked_bank_routing_number?: string | null | null,
+    masked_bank_account_number?: string | null | null,
+    bank_account_type?: string | null,
+    bank_account_holder_type?: string | null,
+    payment_type?: string | null,
+    verified?: boolean | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    masked_card_number?: string | null,
+    card_type?: string | null | null,
+    expiration_month?: number | null,
+    expiration_year?: number | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    disabled?: boolean | null,
+    chargify_token?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    paypal_email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | any | any | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`paymentProfiles.list`
+
+Lists all active payment profiles for a site, or for one customer within a site. If no payment profiles are found, this endpoint returns an empty array.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.paymentProfiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `customer_id` | `number` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment_profile?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    bank_name?: string | null,
+    masked_bank_routing_number?: string | null | null,
+    masked_bank_account_number?: string | null | null,
+    bank_account_type?: string | null,
+    bank_account_holder_type?: string | null,
+    payment_type?: string | null,
+    verified?: boolean | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    masked_card_number?: string | null,
+    card_type?: string | null | null,
+    expiration_month?: number | null,
+    expiration_year?: number | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    disabled?: boolean | null,
+    chargify_token?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    paypal_email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | any | any | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setDefaultSubscriptionProfile
+
+`paymentProfiles.setDefaultSubscriptionProfile`
+
+Changes the default payment profile on the subscription to the existing payment profile with the specified ID. You must elect to change the existing payment profile to a new payment profile ID in order to receive a satisfactory response from this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.paymentProfiles.setDefaultSubscriptionProfile({ subscriptionId: 42, paymentProfileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `number` | Yes | — |
+| `paymentProfileId` | `number` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment_profile?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    bank_name?: string | null,
+    masked_bank_routing_number?: string | null | null,
+    masked_bank_account_number?: string | null | null,
+    bank_account_type?: string | null,
+    bank_account_holder_type?: string | null,
+    payment_type?: string | null,
+    verified?: boolean | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    masked_card_number?: string | null,
+    card_type?: string | null | null,
+    expiration_month?: number | null,
+    expiration_year?: number | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    disabled?: boolean | null,
+    chargify_token?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    paypal_email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | any | any | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`paymentProfiles.update`
+
+Updates a payment profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maxio.api.paymentProfiles.update({
+	paymentProfileId: 1,
+	payment_profile: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentProfileId` | `number` | Yes | — |
+| `uniqueness_token` | `string` | No | Reuse the same value to prevent duplicate submissions of this change. |
+| `payment_profile` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment_profile full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  full_number?: string,
+  card_type?: visa | master | elo | cabal | alelo | discover | american_express | naranja | diners_club | jcb | dankort | maestro | maestro_no_luhn | forbrugsforeningen | sodexo | alia | vr | unionpay | carnet | cartes_bancaires | olimpica | creditel | confiable | synchrony | routex | mada | bp_plus | passcard | edenred | anda | tarjeta-d | hipercard | bogus | switch | solo | laser,
+  expiration_month?: string,
+  expiration_year?: string,
+  current_vault?: adyen | authorizenet | beanstream | blue_snap | bogus | braintree1 | braintree_blue | checkout | cybersource | elavon | eway | eway_rapid | eway_rapid_std | firstdata | forte | gocardless | litle | maxio_payments | maxp | moduslink | moneris | nmi | orbital | payment_express | paymill | paypal | paypal_complete | pin | square | stripe | stripe_connect | trust_commerce | unipaas | wirecard,
+  billing_address?: string,
+  billing_city?: string,
+  billing_state?: string,
+  billing_zip?: string,
+  billing_country?: string,
+  billing_address_2?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment_profile?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    bank_name?: string | null,
+    masked_bank_routing_number?: string | null | null,
+    masked_bank_account_number?: string | null | null,
+    bank_account_type?: string | null,
+    bank_account_holder_type?: string | null,
+    payment_type?: string | null,
+    verified?: boolean | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    masked_card_number?: string | null,
+    card_type?: string | null | null,
+    expiration_month?: number | null,
+    expiration_year?: number | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    disabled?: boolean | null,
+    chargify_token?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    customer_id?: number | null,
+    current_vault?: string | null,
+    vault_token?: string | null,
+    billing_address?: string | null | null,
+    billing_city?: string | null | null,
+    billing_state?: string | null | null,
+    billing_zip?: string | null | null,
+    billing_country?: string | null | null,
+    customer_vault_token?: string | null | null,
+    billing_address_2?: string | null | null,
+    payment_type?: string | null,
+    site_gateway_setting_id?: number | null | null,
+    gateway_handle?: string | null | null,
+    paypal_email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | any | any | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

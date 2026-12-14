@@ -1,0 +1,1451 @@
+---
+title: "GitHub API: Teams"
+sidebarTitle: "Teams"
+description: "GitHub API reference for Teams: 16 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addOrUpdateMembershipForUserInOrg
+
+`teams.addOrUpdateMembershipForUserInOrg`
+
+Add or update team membership for a user. Adds an organization member to a team. An authenticated organization owner or team maintainer can add organization members to a team. GitHub App permission: members (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.teams.addOrUpdateMembershipForUserInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `role` | `member \| maintainer` | No | The role that this user should have in the team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `role` | `member \| maintainer \| string \| null` | No | The role of the user in the team. |
+| `state` | `active \| pending \| string \| null` | No | The state of the user's membership in the team. |
+
+
+
+---
+
+## addOrUpdateRepoPermissionsInOrg
+
+`teams.addOrUpdateRepoPermissionsInOrg`
+
+Add or update team repository permissions. To add a repository to a team or update the team's permission on a repository, the authenticated user must have admin access to the repository, and must be able to see the team. The repository must be owned by the organization, or a direct fork of a repository owned by the organization. GitHub App permission: members (read), administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.teams.addOrUpdateRepoPermissionsInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `permission` | `string` | No | The permission to grant the team on this repository. We accept the following permissions to be set: `pull`, `triage`, `moderate`, `push`, `maintain`, `admin` and you can also specify a custom repository role name, if the owning organization has defined any. If no permission is specified, the team's `permission` attribute will be used to determine what permission to grant the team on this repository. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## checkPermissionsForRepoInOrg
+
+`teams.checkPermissionsForRepoInOrg`
+
+Check team permissions for a repository. Checks whether a team has `admin`, `push`, `maintain`, `triage`, or `pull` permission for a repository. Repositories inherited through a parent team will also be checked. GitHub App permission: members (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.teams.checkPermissionsForRepoInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier of the repository |
+| `node_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the repository. |
+| `full_name` | `string \| null` | No | — |
+| `license` | `object \| null` | No | License Simple |
+| `forks` | `number \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `role_name` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | A GitHub user. |
+| `private` | `boolean \| null` | No | Whether the repository is private or public. |
+| `html_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `fork` | `boolean \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `archive_url` | `string \| null` | No | — |
+| `assignees_url` | `string \| null` | No | — |
+| `blobs_url` | `string \| null` | No | — |
+| `branches_url` | `string \| null` | No | — |
+| `collaborators_url` | `string \| null` | No | — |
+| `comments_url` | `string \| null` | No | — |
+| `commits_url` | `string \| null` | No | — |
+| `compare_url` | `string \| null` | No | — |
+| `contents_url` | `string \| null` | No | — |
+| `contributors_url` | `string \| null` | No | — |
+| `deployments_url` | `string \| null` | No | — |
+| `downloads_url` | `string \| null` | No | — |
+| `events_url` | `string \| null` | No | — |
+| `forks_url` | `string \| null` | No | — |
+| `git_commits_url` | `string \| null` | No | — |
+| `git_refs_url` | `string \| null` | No | — |
+| `git_tags_url` | `string \| null` | No | — |
+| `git_url` | `string \| null` | No | — |
+| `issue_comment_url` | `string \| null` | No | — |
+| `issue_events_url` | `string \| null` | No | — |
+| `issues_url` | `string \| null` | No | — |
+| `keys_url` | `string \| null` | No | — |
+| `labels_url` | `string \| null` | No | — |
+| `languages_url` | `string \| null` | No | — |
+| `merges_url` | `string \| null` | No | — |
+| `milestones_url` | `string \| null` | No | — |
+| `notifications_url` | `string \| null` | No | — |
+| `pulls_url` | `string \| null` | No | — |
+| `releases_url` | `string \| null` | No | — |
+| `ssh_url` | `string \| null` | No | — |
+| `stargazers_url` | `string \| null` | No | — |
+| `statuses_url` | `string \| null` | No | — |
+| `subscribers_url` | `string \| null` | No | — |
+| `subscription_url` | `string \| null` | No | — |
+| `tags_url` | `string \| null` | No | — |
+| `teams_url` | `string \| null` | No | — |
+| `trees_url` | `string \| null` | No | — |
+| `clone_url` | `string \| null` | No | — |
+| `mirror_url` | `string \| null \| null` | No | — |
+| `hooks_url` | `string \| null` | No | — |
+| `svn_url` | `string \| null` | No | — |
+| `homepage` | `string \| null \| null` | No | — |
+| `language` | `string \| null \| null` | No | — |
+| `forks_count` | `number \| null` | No | — |
+| `stargazers_count` | `number \| null` | No | — |
+| `watchers_count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `default_branch` | `string \| null` | No | The default branch of the repository. |
+| `open_issues_count` | `number \| null` | No | — |
+| `is_template` | `boolean \| null` | No | Whether this repository acts as a template that can be used to generate new repositories. |
+| `topics` | `(string \| null)[] \| null` | No | — |
+| `has_issues` | `boolean \| null` | No | Whether issues are enabled. |
+| `has_projects` | `boolean \| null` | No | Whether projects are enabled. |
+| `has_wiki` | `boolean \| null` | No | Whether the wiki is enabled. |
+| `has_pages` | `boolean \| null` | No | — |
+| `has_downloads` | `boolean \| null` | No | Whether downloads are enabled. |
+| `archived` | `boolean \| null` | No | Whether the repository is archived. |
+| `disabled` | `boolean \| null` | No | Returns whether or not this repository disabled. |
+| `visibility` | `string \| null` | No | The repository visibility: public, private, or internal. |
+| `pushed_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `allow_rebase_merge` | `boolean \| null` | No | Whether to allow rebase merges for pull requests. |
+| `temp_clone_token` | `string \| null` | No | When present and non-empty, a temporary credential for read-only Git access to this repository. It expires five minutes after generation and cannot be used to push changes. Treat this value as sensitive and avoid recording it in logs. |
+| `allow_squash_merge` | `boolean \| null` | No | Whether to allow squash merges for pull requests. |
+| `allow_auto_merge` | `boolean \| null` | No | Whether to allow Auto-merge to be used on pull requests. |
+| `delete_branch_on_merge` | `boolean \| null` | No | Whether to delete head branches when pull requests are merged |
+| `allow_merge_commit` | `boolean \| null` | No | Whether to allow merge commits for pull requests. |
+| `allow_forking` | `boolean \| null` | No | Whether to allow forking this repo |
+| `web_commit_signoff_required` | `boolean \| null` | No | Whether to require contributors to sign off on web-based commits |
+| `subscribers_count` | `number \| null` | No | — |
+| `network_count` | `number \| null` | No | — |
+| `open_issues` | `number \| null` | No | — |
+| `watchers` | `number \| null` | No | — |
+| `master_branch` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="license full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  url?: string | null | null,
+  spdx_id?: string | null | null,
+  node_id?: string | null,
+  html_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  admin?: boolean | null,
+  pull?: boolean | null,
+  triage?: boolean | null,
+  push?: boolean | null,
+  maintain?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`teams.create`
+
+Create a team. To create a team, the authenticated user must be a member or owner of `{org}`. By default, organization members can create teams. Organization owners can limit team creation to organization owners. For more information, see "[Setting team creation permissions](https://docs.github.com/articles/setting-team-creation-permissions-in-your-organization)." GitHub App permission: members (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.teams.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the team. |
+| `description` | `string` | No | The description of the team. |
+| `maintainers` | `string[]` | No | List GitHub usernames for organization members who will become team maintainers. |
+| `repo_names` | `string[]` | No | The full name (e.g., "organization-name/repository-name") of repositories to add the team to. |
+| `privacy` | `secret \| closed` | No | The level of privacy this team should have. The options are: **For a non-nested team:** * `secret` - only visible to organization owners and members of this team. * `closed` - visible to all members of this organization. Default: `secret` **For a parent or child team:** * `closed` - visible to all members of this organization. Default for child team: `closed` |
+| `notification_setting` | `notifications_enabled \| notifications_disabled` | No | The notification setting the team has chosen. The options are: * `notifications_enabled` - team members receive notifications when the team is @mentioned. * `notifications_disabled` - no one receives notifications. Default: `notifications_enabled` |
+| `permission` | `pull \| push` | No | **Closing down notice**. The permission that new repositories will be added to the team with when none is specified. |
+| `parent_team_id` | `number` | No | The ID of a team to set as the parent team. |
+| `parent_team_slug` | `string` | No | The slug of a team to set as the parent team. Ignored when `parent_team_id` is also provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier of the team |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL for the team |
+| `html_url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the team |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `privacy` | `closed \| secret \| string \| null` | No | The level of privacy this team should have |
+| `notification_setting` | `notifications_enabled \| notifications_disabled \| string \| null` | No | The notification setting the team has set |
+| `permission` | `string \| null` | No | Permission that the team will have for its repositories |
+| `members_url` | `string \| null` | No | — |
+| `repositories_url` | `string \| null` | No | — |
+| `parent` | `object \| null` | No | Groups of organization members that gives permissions on specified repositories. |
+| `members_count` | `number \| null` | No | — |
+| `repos_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | Team Organization |
+| `ldap_dn` | `string \| null` | No | The [distinguished name](https://www.ldap.com/ldap-dns-and-rdns) (DN) of the LDAP entry to map to a team. |
+| `type` | `enterprise \| organization \| string \| null` | No | The ownership type of the team |
+| `organization_id` | `number \| null` | No | Unique identifier of the organization to which this team belongs |
+| `enterprise_id` | `number \| null` | No | Unique identifier of the enterprise to which this team belongs |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  members_url?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  permission?: string | null,
+  privacy?: string | null,
+  notification_setting?: string | null,
+  html_url?: string | null,
+  repositories_url?: string | null,
+  slug?: string | null,
+  ldap_dn?: string | null,
+  type?: enterprise | organization | string | null,
+  organization_id?: number | null,
+  enterprise_id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  hooks_url?: string | null,
+  issues_url?: string | null,
+  members_url?: string | null,
+  public_members_url?: string | null,
+  avatar_url?: string | null,
+  description?: string | null | null,
+  name?: string | null,
+  company?: string | null | null,
+  blog?: string | null | null,
+  location?: string | null | null,
+  email?: string | null | null,
+  twitter_username?: string | null | null,
+  is_verified?: boolean | null,
+  has_organization_projects?: boolean | null,
+  has_repository_projects?: boolean | null,
+  public_repos?: number | null,
+  public_gists?: number | null,
+  followers?: number | null,
+  following?: number | null,
+  html_url?: string | null,
+  created_at?: string | null,
+  type?: string | null,
+  total_private_repos?: number | null,
+  owned_private_repos?: number | null,
+  private_gists?: number | null | null,
+  disk_usage?: number | null | null,
+  collaborators?: number | null | null,
+  billing_email?: string | null | null,
+  plan?: {
+    name?: string | null,
+    space?: number | null,
+    private_repos?: number | null,
+    filled_seats?: number | null,
+    seats?: number | null
+  } | null,
+  default_repository_permission?: string | null | null,
+  members_can_create_repositories?: boolean | null | null,
+  two_factor_requirement_enabled?: boolean | null | null,
+  members_allowed_repository_creation_type?: string | null,
+  members_can_create_public_repositories?: boolean | null,
+  members_can_create_private_repositories?: boolean | null,
+  members_can_create_internal_repositories?: boolean | null,
+  members_can_create_pages?: boolean | null,
+  members_can_create_public_pages?: boolean | null,
+  members_can_create_private_pages?: boolean | null,
+  members_can_fork_private_repositories?: boolean | null | null,
+  web_commit_signoff_required?: boolean | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteInOrg
+
+`teams.deleteInOrg`
+
+Delete a team. To delete a team, the authenticated user must be an organization owner or team maintainer. GitHub App permission: members (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.teams.deleteInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getByName
+
+`teams.getByName`
+
+Get a team by name. Gets a team using the team's `slug`. To create the `slug`, GitHub replaces special characters in the `name` string, changes all words to lowercase, and replaces spaces with a `-` separator. For example, `"My TEam Näme"` would become `my-team-name`. GitHub App permission: members (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.teams.getByName({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier of the team |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL for the team |
+| `html_url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the team |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `privacy` | `closed \| secret \| string \| null` | No | The level of privacy this team should have |
+| `notification_setting` | `notifications_enabled \| notifications_disabled \| string \| null` | No | The notification setting the team has set |
+| `permission` | `string \| null` | No | Permission that the team will have for its repositories |
+| `members_url` | `string \| null` | No | — |
+| `repositories_url` | `string \| null` | No | — |
+| `parent` | `object \| null` | No | Groups of organization members that gives permissions on specified repositories. |
+| `members_count` | `number \| null` | No | — |
+| `repos_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | Team Organization |
+| `ldap_dn` | `string \| null` | No | The [distinguished name](https://www.ldap.com/ldap-dns-and-rdns) (DN) of the LDAP entry to map to a team. |
+| `type` | `enterprise \| organization \| string \| null` | No | The ownership type of the team |
+| `organization_id` | `number \| null` | No | Unique identifier of the organization to which this team belongs |
+| `enterprise_id` | `number \| null` | No | Unique identifier of the enterprise to which this team belongs |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  members_url?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  permission?: string | null,
+  privacy?: string | null,
+  notification_setting?: string | null,
+  html_url?: string | null,
+  repositories_url?: string | null,
+  slug?: string | null,
+  ldap_dn?: string | null,
+  type?: enterprise | organization | string | null,
+  organization_id?: number | null,
+  enterprise_id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  hooks_url?: string | null,
+  issues_url?: string | null,
+  members_url?: string | null,
+  public_members_url?: string | null,
+  avatar_url?: string | null,
+  description?: string | null | null,
+  name?: string | null,
+  company?: string | null | null,
+  blog?: string | null | null,
+  location?: string | null | null,
+  email?: string | null | null,
+  twitter_username?: string | null | null,
+  is_verified?: boolean | null,
+  has_organization_projects?: boolean | null,
+  has_repository_projects?: boolean | null,
+  public_repos?: number | null,
+  public_gists?: number | null,
+  followers?: number | null,
+  following?: number | null,
+  html_url?: string | null,
+  created_at?: string | null,
+  type?: string | null,
+  total_private_repos?: number | null,
+  owned_private_repos?: number | null,
+  private_gists?: number | null | null,
+  disk_usage?: number | null | null,
+  collaborators?: number | null | null,
+  billing_email?: string | null | null,
+  plan?: {
+    name?: string | null,
+    space?: number | null,
+    private_repos?: number | null,
+    filled_seats?: number | null,
+    seats?: number | null
+  } | null,
+  default_repository_permission?: string | null | null,
+  members_can_create_repositories?: boolean | null | null,
+  two_factor_requirement_enabled?: boolean | null | null,
+  members_allowed_repository_creation_type?: string | null,
+  members_can_create_public_repositories?: boolean | null,
+  members_can_create_private_repositories?: boolean | null,
+  members_can_create_internal_repositories?: boolean | null,
+  members_can_create_pages?: boolean | null,
+  members_can_create_public_pages?: boolean | null,
+  members_can_create_private_pages?: boolean | null,
+  members_can_fork_private_repositories?: boolean | null | null,
+  web_commit_signoff_required?: boolean | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMembershipForUserInOrg
+
+`teams.getMembershipForUserInOrg`
+
+Get team membership for a user. Team members will include the members of child teams. GitHub App permission: members (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.teams.getMembershipForUserInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `role` | `member \| maintainer \| string \| null` | No | The role of the user in the team. |
+| `state` | `active \| pending \| string \| null` | No | The state of the user's membership in the team. |
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List teams. Lists all teams in an organization that are visible to the authenticated user. GitHub App permission: members (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `team_type` | `all \| enterprise \| organization` | No | Filter team results by their type. For more information, see "[What kind of team should I use?](https://docs.github.com/admin/concepts/enterprise-fundamentals/teams-in-an-enterprise#what-kind-of-team-should-i-use)" |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null | null,
+    privacy?: string | null,
+    notification_setting?: string | null,
+    permission?: string | null,
+    permissions?: {
+      pull?: boolean | null,
+      triage?: boolean | null,
+      push?: boolean | null,
+      maintain?: boolean | null,
+      admin?: boolean | null
+    } | null,
+    url?: string | null,
+    html_url?: string | null,
+    members_url?: string | null,
+    repositories_url?: string | null,
+    type?: enterprise | organization | string | null,
+    access_source?: direct | organization | enterprise | string | null,
+    organization_id?: number | null,
+    enterprise_id?: number | null,
+    parent?: {
+      id?: number | null,
+      node_id?: string | null,
+      url?: string | null,
+      members_url?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      permission?: string | null,
+      privacy?: string | null,
+      notification_setting?: string | null,
+      html_url?: string | null,
+      repositories_url?: string | null,
+      slug?: string | null,
+      ldap_dn?: string | null,
+      type?: enterprise | organization | string | null,
+      organization_id?: number | null,
+      enterprise_id?: number | null
+    } | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChildInOrg
+
+`teams.listChildInOrg`
+
+List child teams. Lists the child teams of the team specified by `{team_slug}`. GitHub App permission: members (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.teams.listChildInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null | null,
+    privacy?: string | null,
+    notification_setting?: string | null,
+    permission?: string | null,
+    permissions?: {
+      pull?: boolean | null,
+      triage?: boolean | null,
+      push?: boolean | null,
+      maintain?: boolean | null,
+      admin?: boolean | null
+    } | null,
+    url?: string | null,
+    html_url?: string | null,
+    members_url?: string | null,
+    repositories_url?: string | null,
+    type?: enterprise | organization | string | null,
+    access_source?: direct | organization | enterprise | string | null,
+    organization_id?: number | null,
+    enterprise_id?: number | null,
+    parent?: {
+      id?: number | null,
+      node_id?: string | null,
+      url?: string | null,
+      members_url?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      permission?: string | null,
+      privacy?: string | null,
+      notification_setting?: string | null,
+      html_url?: string | null,
+      repositories_url?: string | null,
+      slug?: string | null,
+      ldap_dn?: string | null,
+      type?: enterprise | organization | string | null,
+      organization_id?: number | null,
+      enterprise_id?: number | null
+    } | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForAuthenticatedUser
+
+`teams.listForAuthenticatedUser`
+
+List teams for the authenticated user. List all of the teams across all of the organizations to which the authenticated user belongs.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.teams.listForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    url?: string | null,
+    html_url?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null | null,
+    privacy?: closed | secret | string | null,
+    notification_setting?: notifications_enabled | notifications_disabled | string | null,
+    permission?: string | null,
+    members_url?: string | null,
+    repositories_url?: string | null,
+    parent?: {
+      id?: number | null,
+      node_id?: string | null,
+      url?: string | null,
+      members_url?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      permission?: string | null,
+      privacy?: string | null,
+      notification_setting?: string | null,
+      html_url?: string | null,
+      repositories_url?: string | null,
+      slug?: string | null,
+      ldap_dn?: string | null,
+      type?: enterprise | organization | string | null,
+      organization_id?: number | null,
+      enterprise_id?: number | null
+    } | null | null,
+    members_count?: number | null,
+    repos_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    organization?: {
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      hooks_url?: string | null,
+      issues_url?: string | null,
+      members_url?: string | null,
+      public_members_url?: string | null,
+      avatar_url?: string | null,
+      description?: string | null | null,
+      name?: string | null,
+      company?: string | null | null,
+      blog?: string | null | null,
+      location?: string | null | null,
+      email?: string | null | null,
+      twitter_username?: string | null | null,
+      is_verified?: boolean | null,
+      has_organization_projects?: boolean | null,
+      has_repository_projects?: boolean | null,
+      public_repos?: number | null,
+      public_gists?: number | null,
+      followers?: number | null,
+      following?: number | null,
+      html_url?: string | null,
+      created_at?: string | null,
+      type?: string | null,
+      total_private_repos?: number | null,
+      owned_private_repos?: number | null,
+      private_gists?: number | null | null,
+      disk_usage?: number | null | null,
+      collaborators?: number | null | null,
+      billing_email?: string | null | null,
+      plan?: {
+        name?: string | null,
+        space?: number | null,
+        private_repos?: number | null,
+        filled_seats?: number | null,
+        seats?: number | null
+      } | null,
+      default_repository_permission?: string | null | null,
+      members_can_create_repositories?: boolean | null | null,
+      two_factor_requirement_enabled?: boolean | null | null,
+      members_allowed_repository_creation_type?: string | null,
+      members_can_create_public_repositories?: boolean | null,
+      members_can_create_private_repositories?: boolean | null,
+      members_can_create_internal_repositories?: boolean | null,
+      members_can_create_pages?: boolean | null,
+      members_can_create_public_pages?: boolean | null,
+      members_can_create_private_pages?: boolean | null,
+      members_can_fork_private_repositories?: boolean | null | null,
+      web_commit_signoff_required?: boolean | null,
+      updated_at?: string | null,
+      archived_at?: string | null | null
+    } | null,
+    ldap_dn?: string | null,
+    type?: enterprise | organization | string | null,
+    organization_id?: number | null,
+    enterprise_id?: number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembersInOrg
+
+`teams.listMembersInOrg`
+
+List team members. Team members will include the members of child teams. GitHub App permission: members (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.teams.listMembersInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `role` | `member \| maintainer \| all` | No | Filters members returned by their role in the team. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null,
+    role?: member | maintainer | string | null,
+    inherited?: boolean | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPendingInvitationsInOrg
+
+`teams.listPendingInvitationsInOrg`
+
+List pending team invitations. The return hash contains a `role` field which refers to the Organization Invitation role and will be one of the following values: `direct_member`, `admin`, `billing_manager`, `hiring_manager`, or `reinstate`. If the invitee is not a GitHub member, the `login` field in the return hash will be `null`. GitHub App permission: members (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.teams.listPendingInvitationsInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    login?: string | null | null,
+    email?: string | null | null,
+    role?: string | null,
+    created_at?: string | null,
+    failed_at?: string | null | null,
+    failed_reason?: string | null | null,
+    inviter?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    team_count?: number | null,
+    node_id?: string | null,
+    invitation_teams_url?: string | null,
+    invitation_source?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReposInOrg
+
+`teams.listReposInOrg`
+
+List team repositories. Lists a team's repositories visible to the authenticated user. GitHub App permission: members (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.teams.listReposInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    permissions?: {
+      admin?: boolean | null,
+      maintain?: boolean | null,
+      push?: boolean | null,
+      triage?: boolean | null,
+      pull?: boolean | null
+    } | null,
+    role_name?: string | null,
+    temp_clone_token?: string | null,
+    delete_branch_on_merge?: boolean | null,
+    subscribers_count?: number | null,
+    network_count?: number | null,
+    code_of_conduct?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null,
+      body?: string | null,
+      html_url?: string | null | null
+    } | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdx_id?: string | null,
+      url?: string | null | null,
+      node_id?: string | null
+    } | null | null,
+    forks?: number | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    security_and_analysis?: {
+      advanced_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      code_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      dependabot_security_updates?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_push_protection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_non_provider_patterns?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_ai_detection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_alert_dismissal?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null
+          } | null
+        )[] | null
+      } | null
+    } | null | null,
+    custom_properties?: {
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMembershipForUserInOrg
+
+`teams.removeMembershipForUserInOrg`
+
+Remove team membership for a user. To remove a membership between a user and a team, the authenticated user must have 'admin' permissions to the team or be an owner of the organization that the team is associated with. Removing team membership does not delete the user, it just removes their membership from the team. GitHub App permission: members (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.teams.removeMembershipForUserInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## removeRepoInOrg
+
+`teams.removeRepoInOrg`
+
+Remove a repository from a team. If the authenticated user is an organization owner or a team maintainer, they can remove any repositories from the team. To remove a repository from a team as an organization member, the authenticated user must have admin access to the repository and must be able to see the team. This does not delete the repository, it just removes it from the team. GitHub App permission: members (read), administration (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.teams.removeRepoInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updateInOrg
+
+`teams.updateInOrg`
+
+Update a team. To edit a team, the authenticated user must either be an organization owner or a team maintainer. GitHub App permission: members (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.teams.updateInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `team_slug` | `string` | Yes | The slug of the team name. |
+| `name` | `string` | No | The name of the team. |
+| `description` | `string` | No | The description of the team. |
+| `privacy` | `secret \| closed` | No | The level of privacy this team should have. Editing teams without specifying this parameter leaves `privacy` intact. When a team is nested, the `privacy` for parent teams cannot be `secret`. The options are: **For a non-nested team:** * `secret` - only visible to organization owners and members of this team. * `closed` - visible to all members of this organization. **For a parent or child team:** * `closed` - visible to all members of this organization. |
+| `notification_setting` | `notifications_enabled \| notifications_disabled` | No | The notification setting the team has chosen. Editing teams without specifying this parameter leaves `notification_setting` intact. The options are: * `notifications_enabled` - team members receive notifications when the team is @mentioned. * `notifications_disabled` - no one receives notifications. |
+| `permission` | `pull \| push \| admin` | No | **Closing down notice**. The permission that new repositories will be added to the team with when none is specified. |
+| `parent_team_id` | `number \| null` | No | The ID of a team to set as the parent team. |
+| `parent_team_slug` | `string \| null` | No | The slug of a team to set as the parent team. Ignored when `parent_team_id` is also provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier of the team |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL for the team |
+| `html_url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the team |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `privacy` | `closed \| secret \| string \| null` | No | The level of privacy this team should have |
+| `notification_setting` | `notifications_enabled \| notifications_disabled \| string \| null` | No | The notification setting the team has set |
+| `permission` | `string \| null` | No | Permission that the team will have for its repositories |
+| `members_url` | `string \| null` | No | — |
+| `repositories_url` | `string \| null` | No | — |
+| `parent` | `object \| null` | No | Groups of organization members that gives permissions on specified repositories. |
+| `members_count` | `number \| null` | No | — |
+| `repos_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | Team Organization |
+| `ldap_dn` | `string \| null` | No | The [distinguished name](https://www.ldap.com/ldap-dns-and-rdns) (DN) of the LDAP entry to map to a team. |
+| `type` | `enterprise \| organization \| string \| null` | No | The ownership type of the team |
+| `organization_id` | `number \| null` | No | Unique identifier of the organization to which this team belongs |
+| `enterprise_id` | `number \| null` | No | Unique identifier of the enterprise to which this team belongs |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  members_url?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  permission?: string | null,
+  privacy?: string | null,
+  notification_setting?: string | null,
+  html_url?: string | null,
+  repositories_url?: string | null,
+  slug?: string | null,
+  ldap_dn?: string | null,
+  type?: enterprise | organization | string | null,
+  organization_id?: number | null,
+  enterprise_id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  hooks_url?: string | null,
+  issues_url?: string | null,
+  members_url?: string | null,
+  public_members_url?: string | null,
+  avatar_url?: string | null,
+  description?: string | null | null,
+  name?: string | null,
+  company?: string | null | null,
+  blog?: string | null | null,
+  location?: string | null | null,
+  email?: string | null | null,
+  twitter_username?: string | null | null,
+  is_verified?: boolean | null,
+  has_organization_projects?: boolean | null,
+  has_repository_projects?: boolean | null,
+  public_repos?: number | null,
+  public_gists?: number | null,
+  followers?: number | null,
+  following?: number | null,
+  html_url?: string | null,
+  created_at?: string | null,
+  type?: string | null,
+  total_private_repos?: number | null,
+  owned_private_repos?: number | null,
+  private_gists?: number | null | null,
+  disk_usage?: number | null | null,
+  collaborators?: number | null | null,
+  billing_email?: string | null | null,
+  plan?: {
+    name?: string | null,
+    space?: number | null,
+    private_repos?: number | null,
+    filled_seats?: number | null,
+    seats?: number | null
+  } | null,
+  default_repository_permission?: string | null | null,
+  members_can_create_repositories?: boolean | null | null,
+  two_factor_requirement_enabled?: boolean | null | null,
+  members_allowed_repository_creation_type?: string | null,
+  members_can_create_public_repositories?: boolean | null,
+  members_can_create_private_repositories?: boolean | null,
+  members_can_create_internal_repositories?: boolean | null,
+  members_can_create_pages?: boolean | null,
+  members_can_create_public_pages?: boolean | null,
+  members_can_create_private_pages?: boolean | null,
+  members_can_fork_private_repositories?: boolean | null | null,
+  web_commit_signoff_required?: boolean | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

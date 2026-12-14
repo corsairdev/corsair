@@ -1,0 +1,976 @@
+---
+title: "Instantly API: Accounts"
+sidebarTitle: "Accounts"
+description: "Instantly API reference for Accounts: 17 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accounts.create`
+
+Connect a sending account with its IMAP and SMTP login (Google and Microsoft OAuth connections are not covered by this plugin). The passwords are sent to Instantly and never logged
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.accounts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the account |
+| `first_name` | `string` | Yes | First name associated with the account |
+| `last_name` | `string` | Yes | Last name associated with the account |
+| `warmup` | `object` | No | Warmup configuration for the account |
+| `daily_limit` | `number \| null` | No | Daily email sending limit |
+| `tracking_domain_name` | `string \| null` | No | Tracking domain |
+| `tracking_domain_status` | `string \| null` | No | Tracking domain status |
+| `enable_slow_ramp` | `boolean \| null` | No | Whether to enable slow ramp up for sending limits |
+| `inbox_placement_test_limit` | `number \| null` | No | The limit for inbox placement tests |
+| `provider_code` | `1 \| 2 \| 3 \| 4 \| 8 \| 11` | Yes | Provider code for the account. Please make sure to specify the right provider code, otherwise your account will not work.; 1 Custom IMAP/SMTP, 2 Google, 3 Microsoft, 4 AWS, 8 AirMail, 11 Airmail Instant |
+| `sending_gap` | `number` | No | The gap between emails sent from this account in minutes (minimum wait time when used with multiple campaigns) |
+| `signature` | `string \| null` | No | Email signature for the account |
+| `reply_to` | `string` | No | — |
+| `imap_username` | `string` | Yes | — |
+| `imap_password` | `string` | Yes | — |
+| `imap_host` | `string` | Yes | — |
+| `imap_port` | `number` | Yes | — |
+| `smtp_username` | `string` | Yes | — |
+| `smtp_password` | `string` | Yes | — |
+| `smtp_host` | `string` | Yes | — |
+| `smtp_port` | `number` | Yes | — |
+| `warmup_custom_ftag` | `string` | No | — |
+| `skip_cname_check` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="warmup full type">
+
+```text
+{
+  limit?: number,
+  advanced?: {
+    warm_ctd?: boolean,
+    open_rate?: number,
+    important_rate?: number,
+    read_emulation?: boolean,
+    spam_save_rate?: number,
+    weekday_only?: boolean
+  },
+  warmup_custom_ftag?: string,
+  increment?: 0 | 1 | 2 | 3 | 4 | disabled,
+  reply_rate?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  warmup?: Record<string, any> | null,
+  added_by?: string | null,
+  daily_limit?: number | null,
+  daily_limit_max?: number | null,
+  warmup_limit_max?: number | null,
+  modified_by?: string | null,
+  tracking_domain_name?: string | null,
+  tracking_domain_status?: string | null,
+  status?: number | null,
+  enable_slow_ramp?: boolean | null,
+  inbox_placement_test_limit?: number | null,
+  organization?: string | null,
+  warmup_status?: number | null,
+  status_message?: Record<string, any> | null,
+  timestamp_warmup_start?: string | null,
+  provider_code?: number | null,
+  setup_pending?: boolean | null,
+  is_managed_account?: boolean | null,
+  stat_warmup_score?: number | null,
+  sending_gap?: number | null,
+  signature?: string | null,
+  reply_to?: string | null,
+  autofix_failed?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Remove a sending account from the workspace; it stops sending and warming up
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.accounts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email of the account to get |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  warmup?: Record<string, any> | null,
+  added_by?: string | null,
+  daily_limit?: number | null,
+  daily_limit_max?: number | null,
+  warmup_limit_max?: number | null,
+  modified_by?: string | null,
+  tracking_domain_name?: string | null,
+  tracking_domain_status?: string | null,
+  status?: number | null,
+  enable_slow_ramp?: boolean | null,
+  inbox_placement_test_limit?: number | null,
+  organization?: string | null,
+  warmup_status?: number | null,
+  status_message?: Record<string, any> | null,
+  timestamp_warmup_start?: string | null,
+  provider_code?: number | null,
+  setup_pending?: boolean | null,
+  is_managed_account?: boolean | null,
+  stat_warmup_score?: number | null,
+  sending_gap?: number | null,
+  signature?: string | null,
+  reply_to?: string | null,
+  autofix_failed?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disableWarmup
+
+`accounts.disableWarmup`
+
+Turn warmup off for up to 100 sending accounts (runs as a background job; returns the job)
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.accounts.disableWarmup({ emails: ['sam@fieldkit-mail.com'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | Sending account emails, up to 100 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  workspace_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enableWarmup
+
+`accounts.enableWarmup`
+
+Turn warmup on for up to 100 sending accounts (runs as a background job; returns the job)
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.accounts.enableWarmup({ emails: ['sam@fieldkit-mail.com'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | Sending account emails, up to 100 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  workspace_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`accounts.get`
+
+Get one sending account by email address
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.accounts.get({ email: 'sam@fieldkit-mail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Sending account email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `organization` | `string \| null` | No | — |
+| `status` | `number \| null` | No | 1 Active, 2 Paused, 3 Paused for maintenance, -1 Connection error, -2 Soft bounce error, -3 Sending error |
+| `warmup_status` | `number \| null` | No | 0 Paused, 1 Active, -1 Banned, -2 Spam folder unknown, -3 Permanent suspension |
+| `provider_code` | `number \| null` | No | 1 IMAP/SMTP, 2 Google, 3 Microsoft, 4 AWS, 8 AirMail, 11 AirMail Instant |
+| `daily_limit` | `number \| null` | No | Campaign emails this account sends per day |
+| `sending_gap` | `number \| null` | No | Minutes between emails from this account |
+| `stat_warmup_score` | `number \| null` | No | — |
+| `warmup` | `Record<string, any> \| null` | No | Warmup settings: limit, increment, reply_rate |
+| `status_message` | `Record<string, any> \| null` | No | Last connection or sending error |
+| `setup_pending` | `boolean \| null` | No | — |
+| `is_managed_account` | `boolean \| null` | No | — |
+| `enable_slow_ramp` | `boolean \| null` | No | — |
+| `tracking_domain_name` | `string \| null` | No | — |
+| `tracking_domain_status` | `string \| null` | No | — |
+| `signature` | `string \| null` | No | — |
+| `reply_to` | `string \| null` | No | — |
+| `timestamp_created` | `string \| null` | No | — |
+| `timestamp_updated` | `string \| null` | No | — |
+| `timestamp_warmup_start` | `string \| null` | No | — |
+
+
+
+---
+
+## getDailyAnalytics
+
+`accounts.getDailyAnalytics`
+
+Emails sent per day by each sending account. Pass emails or a short date range: on a large workspace Instantly answers 413 otherwise
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.accounts.getDailyAnalytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Start date for the analytics period. Defaults to a 30-day window ending at end_date. The maximum range is 31 days. |
+| `end_date` | `string` | No | End date for the analytics period. Defaults to the current date. |
+| `emails` | `string[]` | No | Email accounts to include. This filter is required and accepts at most 200 unique accounts. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  email_account?: string | null,
+  sent?: number | null,
+  bounced?: number | null,
+  contacted?: number | null,
+  new_leads_contacted?: number | null,
+  opened?: number | null,
+  unique_opened?: number | null,
+  replies?: number | null,
+  unique_replies?: number | null,
+  replies_automatic?: number | null,
+  unique_replies_automatic?: number | null,
+  clicks?: number | null,
+  unique_clicks?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTrackingDomainStatus
+
+`accounts.getTrackingDomainStatus`
+
+Check a custom tracking domain's DNS setup
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.accounts.getTrackingDomainStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host` | `string` | Yes | Custom tracking domain host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `ssl` | `boolean \| null` | No | — |
+| `cname` | `boolean \| null` | No | — |
+| `host` | `string \| null` | No | — |
+
+
+
+---
+
+## getWarmupAnalytics
+
+`accounts.getWarmupAnalytics`
+
+Get warmup results for up to 100 sending accounts: daily sent, received and landed-in-inbox counts and a 0-100 health score
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.accounts.getWarmupAnalytics({ emails: ['sam@fieldkit-mail.com'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | Sending account emails, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_date_data` | `object \| null` | No | Per account, per day (YYYY-MM-DD) warmup counts |
+| `aggregate_data` | `object \| null` | No | Per account totals and health score |
+
+<AccordionGroup>
+<Accordion title="email_date_data full type">
+
+```text
+Record<string, Record<string, {
+  sent?: number | null,
+  received?: number | null,
+  landed_inbox?: number | null,
+  landed_spam?: number | null
+}>> | null
+```
+</Accordion>
+
+<Accordion title="aggregate_data full type">
+
+```text
+Record<string, {
+  sent?: number | null,
+  received?: number | null,
+  landed_inbox?: number | null,
+  landed_spam?: number | null,
+  health_score?: number | null,
+  health_score_label?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List sending accounts (mailboxes) with status, warmup status, daily limit and warmup score; filter by status, provider, tag or search
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.accounts.list({ filter: 'ACC_FILTER_W_ACTIVE', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 1 to 100 |
+| `starting_after` | `string` | No | Cursor: `next_starting_after` from the previous page |
+| `search` | `string` | No | Match account emails |
+| `status` | `1 \| 2 \| 3 \| -1 \| -2 \| -3` | No | 1 Active, 2 Paused, 3 Maintenance, -1 Connection error, -2 Soft bounce error, -3 Sending error |
+| `provider_code` | `1 \| 2 \| 3 \| 4 \| 8 \| 11` | No | — |
+| `filter` | `ACC_FILTER_PAUSED \| ACC_FILTER_ERROR \| ACC_FILTER_NO_CTD \| ACC_FILTER_PW_ACCOUNTS \| ACC_FILTER_DFY \| ACC_FILTER_DFY_SETUP_PENDING \| ACC_FILTER_W_ACTIVE \| ACC_FILTER_W_PAUSED \| ACC_FILTER_W_ERROR` | No | Paused, has errors, no custom tracking domain, pre-warmed, DFY, DFY setup pending, or warmup active / paused / erroring |
+| `tag_ids` | `string[]` | No | Accounts with any of these tag IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  email: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  organization?: string | null,
+  status?: number | null,
+  warmup_status?: number | null,
+  provider_code?: number | null,
+  daily_limit?: number | null,
+  sending_gap?: number | null,
+  stat_warmup_score?: number | null,
+  warmup?: Record<string, any> | null,
+  status_message?: Record<string, any> | null,
+  setup_pending?: boolean | null,
+  is_managed_account?: boolean | null,
+  enable_slow_ramp?: boolean | null,
+  tracking_domain_name?: string | null,
+  tracking_domain_status?: string | null,
+  signature?: string | null,
+  reply_to?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  timestamp_warmup_start?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCampaigns
+
+`accounts.listCampaigns`
+
+List the campaigns a sending account sends for
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.accounts.listCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email |
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  campaign_id?: string | null,
+  campaign_name?: string | null,
+  timestamp_created?: string | null,
+  status?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markFixed
+
+`accounts.markFixed`
+
+Set a sending account back to active and clear its error message, after fixing its connection
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.accounts.markFixed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Account email |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  warmup?: Record<string, any> | null,
+  added_by?: string | null,
+  daily_limit?: number | null,
+  daily_limit_max?: number | null,
+  warmup_limit_max?: number | null,
+  modified_by?: string | null,
+  tracking_domain_name?: string | null,
+  tracking_domain_status?: string | null,
+  status?: number | null,
+  enable_slow_ramp?: boolean | null,
+  inbox_placement_test_limit?: number | null,
+  organization?: string | null,
+  warmup_status?: number | null,
+  status_message?: Record<string, any> | null,
+  timestamp_warmup_start?: string | null,
+  provider_code?: number | null,
+  setup_pending?: boolean | null,
+  is_managed_account?: boolean | null,
+  stat_warmup_score?: number | null,
+  sending_gap?: number | null,
+  signature?: string | null,
+  reply_to?: string | null,
+  autofix_failed?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveToWorkspace
+
+`accounts.moveToWorkspace`
+
+Move sending accounts to another workspace in the same workspace group. Needs the admin workspace's API key
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.accounts.moveToWorkspace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | Array of email addresses of the accounts to move |
+| `source_workspace_id` | `string` | Yes | ID of the source workspace (the workspace that the accounts are currently in) |
+| `destination_workspace_id` | `string` | Yes | ID of the destination workspace (the workspace that the accounts will be moved to) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pause
+
+`accounts.pause`
+
+Pause a sending account: it stops sending campaign emails until resumed
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.accounts.pause({ email: 'sam@fieldkit-mail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Sending account email address |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  organization?: string | null,
+  status?: number | null,
+  warmup_status?: number | null,
+  provider_code?: number | null,
+  daily_limit?: number | null,
+  sending_gap?: number | null,
+  stat_warmup_score?: number | null,
+  warmup?: Record<string, any> | null,
+  status_message?: Record<string, any> | null,
+  setup_pending?: boolean | null,
+  is_managed_account?: boolean | null,
+  enable_slow_ramp?: boolean | null,
+  tracking_domain_name?: string | null,
+  tracking_domain_status?: string | null,
+  signature?: string | null,
+  reply_to?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  timestamp_warmup_start?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pauseMany
+
+`accounts.pauseMany`
+
+Pause up to 100 sending accounts at once; returns which were paused and which failed
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.accounts.pauseMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | Email addresses to pause. Duplicate values are ignored. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  paused_emails?: string[] | null,
+  failed_emails?: string[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resume
+
+`accounts.resume`
+
+Resume a paused sending account so it sends campaign emails again
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.accounts.resume({ email: 'sam@fieldkit-mail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Sending account email address |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  organization?: string | null,
+  status?: number | null,
+  warmup_status?: number | null,
+  provider_code?: number | null,
+  daily_limit?: number | null,
+  sending_gap?: number | null,
+  stat_warmup_score?: number | null,
+  warmup?: Record<string, any> | null,
+  status_message?: Record<string, any> | null,
+  setup_pending?: boolean | null,
+  is_managed_account?: boolean | null,
+  enable_slow_ramp?: boolean | null,
+  tracking_domain_name?: string | null,
+  tracking_domain_status?: string | null,
+  signature?: string | null,
+  reply_to?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  timestamp_warmup_start?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## testVitals
+
+`accounts.testVitals`
+
+Check the health ("vitals") of sending accounts' domains; changes nothing
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.accounts.testVitals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `success_list` | `any[] \| null` | No | — |
+| `failure_list` | `any[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Change a sending account's name, daily limit, sending gap, signature, reply-to, tracking domain or warmup settings
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.accounts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email of the account to update |
+| `first_name` | `string` | No | First name associated with the account |
+| `last_name` | `string` | No | Last name associated with the account |
+| `warmup` | `object` | No | Warmup configuration for the account |
+| `daily_limit` | `number \| null` | No | Daily email sending limit |
+| `tracking_domain_name` | `string \| null` | No | Tracking domain |
+| `tracking_domain_status` | `string \| null` | No | Tracking domain status |
+| `enable_slow_ramp` | `boolean \| null` | No | Whether to enable slow ramp up for sending limits |
+| `inbox_placement_test_limit` | `number \| null` | No | The limit for inbox placement tests |
+| `sending_gap` | `number` | No | The gap between emails sent from this account in minutes (minimum wait time when used with multiple campaigns) |
+| `signature` | `string \| null` | No | Email signature for the account |
+| `reply_to` | `string \| null` | No | Custom reply-to email address for the account |
+| `skip_cname_check` | `boolean` | No | — |
+| `remove_tracking_domain` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="warmup full type">
+
+```text
+{
+  limit?: number,
+  advanced?: {
+    warm_ctd?: boolean,
+    open_rate?: number,
+    important_rate?: number,
+    read_emulation?: boolean,
+    spam_save_rate?: number,
+    weekday_only?: boolean
+  },
+  warmup_custom_ftag?: string,
+  increment?: 0 | 1 | 2 | 3 | 4 | disabled,
+  reply_rate?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  warmup?: Record<string, any> | null,
+  added_by?: string | null,
+  daily_limit?: number | null,
+  daily_limit_max?: number | null,
+  warmup_limit_max?: number | null,
+  modified_by?: string | null,
+  tracking_domain_name?: string | null,
+  tracking_domain_status?: string | null,
+  status?: number | null,
+  enable_slow_ramp?: boolean | null,
+  inbox_placement_test_limit?: number | null,
+  organization?: string | null,
+  warmup_status?: number | null,
+  status_message?: Record<string, any> | null,
+  timestamp_warmup_start?: string | null,
+  provider_code?: number | null,
+  setup_pending?: boolean | null,
+  is_managed_account?: boolean | null,
+  stat_warmup_score?: number | null,
+  sending_gap?: number | null,
+  signature?: string | null,
+  reply_to?: string | null,
+  autofix_failed?: boolean | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

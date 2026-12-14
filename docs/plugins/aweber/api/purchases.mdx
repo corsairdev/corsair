@@ -1,0 +1,72 @@
+---
+title: "AWeber API: Purchases"
+sidebarTitle: "Purchases"
+description: "AWeber API reference for Purchases: 1 `aweber.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [AWeber API reference](/plugins/aweber/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`purchases.create`
+
+Records a purchase (a tracked pageview event) for a subscriber: creates the subscriber when they don't exist and updates them when they do. AWeber makes 3 API calls for it, which count toward the rate limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aweber.api.purchases.create({
+	accountId: 123,
+	listId: 456,
+	ad_tracking: 'ebook',
+	currency: 'USD',
+	custom_fields: { apple: 'fuji', pear: 'bosc' },
+	email: 'user@example.com',
+	event_note: '123456789',
+	event_time: '2015-07-31T11:36:34-04:00',
+	ip_address: '204.194.222.28',
+	misc_notes: 'ebook',
+	name: 'John Doe',
+	product_name: 'Teddy Bear',
+	tags: ['slow', 'fast', 'lightspeed'],
+	url: 'https://example.com',
+	value: 1,
+	vendor: 'Example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `event_time` | `string` | Yes | The timestamp of when the event occurred |
+| `currency` | `string` | Yes | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html). |
+| `event_note` | `string` | Yes | A custom note associated with this specific tracked event |
+| `product_name` | `string` | Yes | A custom description for the page or event |
+| `value` | `number` | Yes | The monetary value associated with this tracked event. |
+| `vendor` | `string` | Yes | The sales tracking url profile for the web page |
+| `url` | `string` | Yes | The URL for the tracked event |
+| `ad_tracking` | `string` | No | The customer ad tracking field |
+| `custom_fields` | `Record<string, string>` | No | The custom fields specified on the subscriber |
+| `email` | `string` | Yes | The subscriber's email address |
+| `ip_address` | `string` | Yes | The subscriber's public IPv4 or IPv6 address. This must be a public IP address. |
+| `misc_notes` | `string` | No | Miscellaneous notes |
+| `name` | `string` | No | The subscriber's name |
+| `tags` | `string[]` | No | A list of tags added to the subscriber |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string \| null` | No | The URL AWeber returns in its `Location` header for the accepted purchase event. |
+
+
+
+---
+

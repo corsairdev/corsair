@@ -1,0 +1,176 @@
+---
+title: "Holded API: Employee Shifts"
+sidebarTitle: "Employee Shifts"
+description: "Holded API reference for Employee Shifts: 2 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getNext
+
+`employeeShifts.getNext`
+
+Required permission: `team:shifts.read` Returns the employee's next published shift from today onwards, regardless of how far in the future it falls. Draft calendars are never included. Returns `next_shift: null` when there is no future published shift — this is a valid result, not an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.employeeShifts.getNext({ employeeId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  next_shift?: {
+    date?: string | null,
+    shift?: {
+      id?: string | null,
+      date?: string | null,
+      name?: string | null,
+      start_time?: string | null | null,
+      end_time?: string | null | null,
+      duration_minutes?: number | null | null,
+      calendar_id?: string | null,
+      calendar_name?: string | null,
+      is_default?: boolean | null,
+      color?: string | null | null,
+      deleted?: boolean | null,
+      modified?: boolean | null,
+      is_published?: boolean | null,
+      note?: string | null | null,
+      shift_type_id?: string | null,
+      breaks?: {
+        duration_minutes?: number | null | null,
+        start_time?: string | null | null,
+        end_time?: string | null | null
+      }[] | null,
+      recurrency_id?: string | null | null,
+      location?: string | null | null,
+      assigned_by_name?: string | null | null,
+      previous_version?: {
+        date?: string | null | null,
+        name?: string | null,
+        start_time?: string | null | null,
+        end_time?: string | null | null,
+        duration_minutes?: number | null | null,
+        note?: string | null | null,
+        employee_name?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`employeeShifts.list`
+
+Required permission: `team:shifts.read` Returns the published shift assignments of the given employee within a date range, grouped by day. Draft calendars are never included. A soft-deleted assignment that has already been republished is still returned, marked with `deleted: true`. Time-off entries are limited to the employee-visible audience, regardless of the caller's own permissions. The range between `start_date` and `end_date` spans at most 92 days (both inclusive): a wider range returns 400. This endpoint is not paginated — `cursor` is always null and `has_more` always false.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.employeeShifts.list({ employeeId: '507f1f77bcf86cd799439011', start_date: 'example', end_date: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Employee identifier |
+| `start_date` | `string` | Yes | Inclusive start of the range (ISO 8601). The instant is converted to the account time zone and only its calendar day is used. |
+| `end_date` | `string` | Yes | Inclusive end of the range (ISO 8601), not before start_date. The instant is converted to the account time zone and only its calendar day is used. |
+| `calendar_id` | `string` | No | Filter to a single shift calendar. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    date?: string | null,
+    shifts?: {
+      id?: string | null,
+      date?: string | null,
+      name?: string | null,
+      start_time?: string | null | null,
+      end_time?: string | null | null,
+      duration_minutes?: number | null | null,
+      calendar_id?: string | null,
+      calendar_name?: string | null,
+      is_default?: boolean | null,
+      color?: string | null | null,
+      deleted?: boolean | null,
+      modified?: boolean | null,
+      is_published?: boolean | null,
+      note?: string | null | null,
+      shift_type_id?: string | null,
+      breaks?: {
+        duration_minutes?: number | null | null,
+        start_time?: string | null | null,
+        end_time?: string | null | null
+      }[] | null,
+      recurrency_id?: string | null | null,
+      location?: string | null | null,
+      assigned_by_name?: string | null | null,
+      previous_version?: {
+        date?: string | null | null,
+        name?: string | null,
+        start_time?: string | null | null,
+        end_time?: string | null | null,
+        duration_minutes?: number | null | null,
+        note?: string | null | null,
+        employee_name?: string | null | null
+      } | null | null
+    }[] | null,
+    timeoffs?: {
+      id?: string | null,
+      type?: string | null,
+      color?: string | null | null,
+      day_period?: string | null | null,
+      start_hour?: string | null | null,
+      end_hour?: string | null | null,
+      num_hours?: number | null | null
+    }[] | null,
+    holiday_name?: string | null | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

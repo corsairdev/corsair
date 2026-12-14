@@ -1,0 +1,2466 @@
+---
+title: "Procore API: Direct Costs"
+sidebarTitle: "Direct Costs"
+description: "Procore API reference for Direct Costs: 13 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createItem
+
+`directCosts.createItem`
+
+Create Direct Cost Item. Create a new Direct Cost Item in the specified Project. The number of Line Items that can be sent in a single create request is limited to 100. Needs approval: it can execute, approve, void or record payment on a financial record (payment_date).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.directCosts.createItem({
+	project_id: 6778,
+	direct_cost: { invoice_number: 'Invoice # abc123', vendor_id: 23423, direct_cost_type: 'invoice' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `attachments` | `string[]` | No | Direct Cost Item attachments. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+| `direct_cost` | `object` | Yes | Direct Cost Item object |
+
+<AccordionGroup>
+<Accordion title="direct_cost full type">
+
+```text
+{
+  description?: string,
+  direct_cost_date?: string,
+  employee_id?: number,
+  invoice_number: string,
+  origin_data?: string,
+  origin_id?: string,
+  payment_date?: string,
+  received_date?: string,
+  status?: draft | pending | revise_and_resubmit | approved,
+  terms?: string,
+  vendor_id: number,
+  direct_cost_type: invoice | expense | payroll | subcontractor_invoice,
+  currency_configuration?: {
+    currency_iso_code?: string,
+    currency_exchange_rate?: number
+  },
+  line_items?: {
+    manual_amount?: number,
+    wbs_code_id: number,
+    description?: string,
+    direct_cost_id?: number,
+    origin_data?: string,
+    origin_id?: string,
+    quantity?: number,
+    ref?: string,
+    tax_code_id?: number,
+    unit_cost?: number,
+    uom?: Any value present in the Company list of Units of Measure,
+    funding_rule_id?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `attachments_count` | `number \| string \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `direct_cost_type` | `string \| null` | No | — |
+| `employee` | `object \| null` | No | — |
+| `invoice_number` | `string \| number \| null` | No | — |
+| `direct_cost_date` | `string \| number \| null` | No | — |
+| `origin_data` | `string \| number \| null` | No | — |
+| `origin_id` | `string \| number \| null` | No | — |
+| `grand_total` | `string \| number \| null` | No | — |
+| `grand_total_with_tax` | `string \| number \| null` | No | — |
+| `line_items_count` | `number \| string \| null` | No | — |
+| `payment_date` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `received_date` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `synced` | `boolean \| null` | No | — |
+| `has_workflows` | `boolean \| null` | No | — |
+| `terms` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `vendor_id` | `number \| string \| null` | No | — |
+| `vendor_name` | `string \| number \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `tax_breakdown` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | number | null,
+  currency_exchange_rate?: string | number | null,
+  base_currency_iso_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tax_breakdown full type">
+
+```text
+{
+  subtotal?: string | number | null,
+  tax_total?: string | number | null,
+  grand_total?: string | number | null,
+  tax_details?: {
+    tax_code_id?: number | string | null,
+    tax_code_name?: string | number | null,
+    tax_code_rate?: string | number | null,
+    tax_code_rate_id?: number | string | null,
+    amount?: string | number | null,
+    taxable_amount?: string | number | null,
+    selected_tax_code_id?: number | string | null,
+    selected_tax_code_name?: string | number | null,
+    selected_tax_code_rate_key?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: string | number | null,
+  company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  created_at?: string | number | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null,
+  description?: string | number | null,
+  extended_type?: string | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null,
+  origin_data?: string | number | null | null,
+  origin_id?: string | number | null | null,
+  funding_rule_id?: number | string | null | null,
+  position?: number | string | null,
+  quantity?: string | number | null,
+  tax_code_id?: number | string | null,
+  total_amount?: string | number | null,
+  extended_amount?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null,
+  updated_at?: string | number | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null
+  } | null,
+  ref?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLineItem
+
+`directCosts.createLineItem`
+
+Create Direct Cost Line Item. Create a new Direct Cost Line Item. This action does not support concurrent requests. If there is an attempt to create a Direct Cost Line Item that belongs to a Direct Cost which is being updated or deleted by another request, a 409 Conflict error will be returned. Note: A budget line item will automatically be created for Non-budgeted line items for all new projects and for projects enabled with Non-Budgeted line item beta functionality.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.directCosts.createLineItem({
+	project_id: 6778,
+	direct_cost_id: 377247,
+	line_item: { amount: 1000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `direct_cost_id` | `number` | Yes | ID of the parent Direct Cost Item. |
+| `line_item` | `object` | Yes | Line Item object |
+
+<AccordionGroup>
+<Accordion title="line_item full type">
+
+```text
+{
+  amount?: number,
+  wbs_code_id?: number,
+  cost_code_id?: number,
+  description?: string,
+  direct_cost_id?: number,
+  extended_type?: manual | calculated,
+  quantity?: number,
+  line_item_type_id?: number,
+  origin_data?: string,
+  origin_id?: string,
+  unit_cost?: number,
+  uom?: Any value present in the Company list of Units of Measure,
+  tax_code_id?: number,
+  funding_rule_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `amount` | `string \| number \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `extended_type` | `string \| null` | No | — |
+| `holder` | `object \| null` | No | — |
+| `funding_rule_id` | `number \| string \| null \| null` | No | — |
+| `line_item_type` | `object \| null` | No | — |
+| `origin_data` | `string \| number \| null \| null` | No | — |
+| `origin_id` | `string \| number \| null \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `quantity` | `string \| number \| null` | No | — |
+| `tax_code_id` | `number \| string \| null` | No | — |
+| `total_amount` | `string \| number \| null` | No | — |
+| `extended_amount` | `string \| number \| null` | No | — |
+| `unit_cost` | `string \| number \| null` | No | — |
+| `uom` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `change_event_line_item` | `object \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null | null,
+  full_code?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: number | string | null,
+  biller?: string | number | null,
+  biller_id?: number | string | null,
+  biller_type?: string | null,
+  biller_origin_id?: string | number | null | null,
+  budgeted?: boolean | null,
+  code?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  full_code?: string | number | null,
+  name?: string | number | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null,
+  parent?: {
+    id?: number | string | null
+  } | null,
+  position?: number | string | null,
+  sortable_code?: string | number | null,
+  standard_cost_code_id?: number | string | null,
+  standard_cost_code_list_id?: number | string | null | null,
+  updated_at?: string | number | null,
+  line_item_types?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_id?: string | number | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="holder full type">
+
+```text
+{
+  id?: number | string | null,
+  holder_type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_item_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  base_type?: string | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="change_event_line_item full type">
+
+```text
+{
+  id?: number | string | null,
+  cost_rom?: string | number | null,
+  revenue_rom?: string | number | null,
+  event_id?: number | string | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | string | null,
+  flat_code?: string | number | null,
+  description?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | number | null | null,
+  currency_iso_code?: string | number | null | null,
+  currency_exchange_rate?: string | number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteItem
+
+`directCosts.deleteItem`
+
+Delete Direct Cost Item. Delete a specific Direct Cost Item and its Line Items. This action does not support concurrent requests. If there is an attempt to delete a Direct Cost that is being updated or deleted by another request, a 409 Conflict error will be returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.directCosts.deleteItem({ project_id: 6778, id: 350879 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Direct Cost Item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## deleteLineItem
+
+`directCosts.deleteLineItem`
+
+Delete a specified Direct Cost Line Item. This action does not support concurrent requests. If there is an attempt to delete a Direct Cost Line Item that belongs to a Direct Cost which is being updated or deleted by another request, a 409 Conflict error will be returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.directCosts.deleteLineItem({ project_id: 6778, direct_cost_id: 377247, id: 350879 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `direct_cost_id` | `number` | Yes | ID of the parent Direct Cost Item. |
+| `id` | `number` | Yes | ID of the Direct Cost Line Item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getItem
+
+`directCosts.getItem`
+
+Show Direct Cost Item. Show detail on specified Direct Cost Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.directCosts.getItem({ project_id: 6778, id: 350879 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Direct Cost Item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `attachments_count` | `number \| string \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `direct_cost_type` | `string \| null` | No | — |
+| `employee` | `object \| null` | No | — |
+| `invoice_number` | `string \| number \| null` | No | — |
+| `direct_cost_date` | `string \| number \| null` | No | — |
+| `origin_data` | `string \| number \| null` | No | — |
+| `origin_id` | `string \| number \| null` | No | — |
+| `grand_total` | `string \| number \| null` | No | — |
+| `grand_total_with_tax` | `string \| number \| null` | No | — |
+| `line_items_count` | `number \| string \| null` | No | — |
+| `payment_date` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `received_date` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `synced` | `boolean \| null` | No | — |
+| `has_workflows` | `boolean \| null` | No | — |
+| `terms` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `vendor_id` | `number \| string \| null` | No | — |
+| `vendor_name` | `string \| number \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `tax_breakdown` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | number | null,
+  currency_exchange_rate?: string | number | null,
+  base_currency_iso_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tax_breakdown full type">
+
+```text
+{
+  subtotal?: string | number | null,
+  tax_total?: string | number | null,
+  grand_total?: string | number | null,
+  tax_details?: {
+    tax_code_id?: number | string | null,
+    tax_code_name?: string | number | null,
+    tax_code_rate?: string | number | null,
+    tax_code_rate_id?: number | string | null,
+    amount?: string | number | null,
+    taxable_amount?: string | number | null,
+    selected_tax_code_id?: number | string | null,
+    selected_tax_code_name?: string | number | null,
+    selected_tax_code_rate_key?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: string | number | null,
+  company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  created_at?: string | number | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null,
+  description?: string | number | null,
+  extended_type?: string | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null,
+  origin_data?: string | number | null | null,
+  origin_id?: string | number | null | null,
+  funding_rule_id?: number | string | null | null,
+  position?: number | string | null,
+  quantity?: string | number | null,
+  tax_code_id?: number | string | null,
+  total_amount?: string | number | null,
+  extended_amount?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null,
+  updated_at?: string | number | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null
+  } | null,
+  ref?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLineItem
+
+`directCosts.getLineItem`
+
+Show Direct Cost Line Item. Returns detailed information on a Direct Cost Line Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.directCosts.getLineItem({ project_id: 6778, direct_cost_id: 377247, id: 350879 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `direct_cost_id` | `number` | Yes | ID of the parent Direct Cost Item. |
+| `id` | `number` | Yes | ID of the Direct Cost Line Item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `amount` | `string \| number \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `extended_type` | `string \| null` | No | — |
+| `holder` | `object \| null` | No | — |
+| `funding_rule_id` | `number \| string \| null \| null` | No | — |
+| `line_item_type` | `object \| null` | No | — |
+| `origin_data` | `string \| number \| null \| null` | No | — |
+| `origin_id` | `string \| number \| null \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `quantity` | `string \| number \| null` | No | — |
+| `tax_code_id` | `number \| string \| null` | No | — |
+| `total_amount` | `string \| number \| null` | No | — |
+| `extended_amount` | `string \| number \| null` | No | — |
+| `unit_cost` | `string \| number \| null` | No | — |
+| `uom` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `change_event_line_item` | `object \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null | null,
+  full_code?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: number | string | null,
+  biller?: string | number | null,
+  biller_id?: number | string | null,
+  biller_type?: string | null,
+  biller_origin_id?: string | number | null | null,
+  budgeted?: boolean | null,
+  code?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  full_code?: string | number | null,
+  name?: string | number | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null,
+  parent?: {
+    id?: number | string | null
+  } | null,
+  position?: number | string | null,
+  sortable_code?: string | number | null,
+  standard_cost_code_id?: number | string | null,
+  standard_cost_code_list_id?: number | string | null | null,
+  updated_at?: string | number | null,
+  line_item_types?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_id?: string | number | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="holder full type">
+
+```text
+{
+  id?: number | string | null,
+  holder_type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_item_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  base_type?: string | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="change_event_line_item full type">
+
+```text
+{
+  id?: number | string | null,
+  cost_rom?: string | number | null,
+  revenue_rom?: string | number | null,
+  event_id?: number | string | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | string | null,
+  flat_code?: string | number | null,
+  description?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | number | null | null,
+  currency_iso_code?: string | number | null | null,
+  currency_exchange_rate?: string | number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`directCosts.listItems`
+
+List Direct Cost Items. Returns a list of all Direct Cost Items for a Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.directCosts.listItems({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  origin_id?: string,
+  invoice_number?: string,
+  created_at?: string,
+  updated_at?: string,
+  payment_date?: string,
+  received_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  description?: string | number | null,
+  direct_cost_type?: string | null,
+  direct_cost_date?: string | number | null,
+  grand_total?: string | number | null,
+  grand_total_with_tax?: string | number | null,
+  invoice_number?: string | number | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null,
+  payment_date?: string | number | null,
+  received_date?: string | number | null,
+  status?: string | null,
+  terms?: string | number | null,
+  updated_at?: string | number | null,
+  vendor?: string | number | null,
+  vendor_id?: number | string | null,
+  vendor_name?: string | number | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null,
+  tax_breakdown?: {
+    subtotal?: string | number | null,
+    tax_total?: string | number | null,
+    grand_total?: string | number | null,
+    tax_details?: {
+      tax_code_id?: number | string | null,
+      tax_code_name?: string | number | null,
+      tax_code_rate?: string | number | null,
+      tax_code_rate_id?: number | string | null,
+      amount?: string | number | null,
+      taxable_amount?: string | number | null,
+      selected_tax_code_id?: number | string | null,
+      selected_tax_code_name?: string | number | null,
+      selected_tax_code_rate_key?: string | number | null
+    }[] | null
+  } | null,
+  employee?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLineItemsAll
+
+`directCosts.listLineItemsAll`
+
+List All Direct Cost Line Items. Return a list of all Direct Cost Line Items.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.directCosts.listLineItemsAll({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  direct_cost_id?: number,
+  id?: number[],
+  created_at?: string,
+  updated_at?: string,
+  cost_code_id?: string,
+  line_item_type_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: string | number | null,
+  cost_code?: {
+    id?: number | string | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_id?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  description?: string | number | null,
+  extended_amount?: string | number | null,
+  extended_type?: string | null,
+  holder?: {
+    id?: number | string | null,
+    holder_type?: string | number | null
+  } | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null,
+  origin_id?: string | number | null | null,
+  funding_rule_id?: number | string | null | null,
+  position?: number | string | null,
+  project?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  quantity?: string | number | null,
+  sub_job_id?: number | string | null | null,
+  tax_code_id?: number | string | null,
+  total_amount?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null,
+  updated_at?: string | number | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLineItemsForDirectCost
+
+`directCosts.listLineItemsForDirectCost`
+
+List Direct Cost Line Items. Return a list of all Direct Cost Line Items.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.directCosts.listLineItemsForDirectCost({ project_id: 6778, direct_cost_id: 377247 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `direct_cost_id` | `number` | Yes | ID of the parent Direct Cost Item. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  created_at?: string,
+  updated_at?: string,
+  cost_code_id?: string,
+  line_item_type_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: string | number | null,
+  company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  created_at?: string | number | null,
+  description?: string | number | null,
+  extended_type?: string | null,
+  holder?: {
+    id?: number | string | null,
+    holder_type?: string | number | null
+  } | null,
+  funding_rule_id?: number | string | null | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null,
+  origin_data?: string | number | null | null,
+  origin_id?: string | number | null | null,
+  position?: number | string | null,
+  project?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  quantity?: string | number | null,
+  tax_code_id?: number | string | null,
+  total_amount?: string | number | null,
+  extended_amount?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null,
+  updated_at?: string | number | null,
+  change_event_line_item?: {
+    id?: number | string | null,
+    cost_rom?: string | number | null,
+    revenue_rom?: string | number | null,
+    event_id?: number | string | null,
+    cost_code?: {
+      id?: number | string | null | null,
+      full_code?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: number | string | null,
+      biller?: string | number | null,
+      biller_id?: number | string | null,
+      biller_type?: string | null,
+      biller_origin_id?: string | number | null | null,
+      budgeted?: boolean | null,
+      code?: string | number | null,
+      created_at?: string | number | null,
+      deleted_at?: string | number | null,
+      full_code?: string | number | null,
+      name?: string | number | null,
+      origin_data?: string | number | null,
+      origin_id?: string | number | null,
+      parent?: {
+        id?: number | string | null
+      } | null,
+      position?: number | string | null,
+      sortable_code?: string | number | null,
+      standard_cost_code_id?: number | string | null,
+      standard_cost_code_list_id?: number | string | null | null,
+      updated_at?: string | number | null,
+      line_item_types?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        code?: string | number | null,
+        base_type?: string | null,
+        origin_id?: string | number | null | null
+      }[] | null
+    } | null,
+    line_item_type?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_data?: string | number | null,
+      origin_id?: string | number | null | null
+    } | null
+  } | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncItems
+
+`directCosts.syncItems`
+
+Sync Direct Cost Items. This endpoint creates or updates a batch of Direct Cost Items. Note: In addition to the values documented below for the direct_cost_type attribute, an enum value of `subcontractor_invoice` is also allowed. To enable this feature in the Procore web application, contact apisupport@procore.com. This action does not support concurrent requests. If there is an attempt to update a Direct Cost that is being updated or deleted by another request, a 409 Conflict error will be returned. Needs approval: it can execute, approve, void or record payment on a financial record (payment_date).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.directCosts.syncItems({
+	project_id: 6778,
+	updates: [{ id: 8341 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `updates` | `object[]` | Yes | An array of Direct Cost Items |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id?: number,
+  currency_iso_code?: string,
+  currency_exchange_rate?: number,
+  description?: string,
+  direct_cost_date?: string,
+  employee_id?: number,
+  invoice_number?: string,
+  origin_data?: string,
+  origin_id?: string,
+  payment_date?: string,
+  received_date?: string,
+  status?: draft | pending | revise_and_resubmit | approved,
+  terms?: string,
+  vendor_id?: number,
+  direct_cost_type?: invoice | expense | payroll
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | string | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null
+  }[] | null,
+  attachments_count?: number | string | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  description?: string | number | null,
+  direct_cost_type?: string | null,
+  employee?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  invoice_number?: string | number | null,
+  direct_cost_date?: string | number | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null,
+  grand_total?: string | number | null,
+  grand_total_with_tax?: string | number | null,
+  line_items_count?: number | string | null,
+  payment_date?: string | number | null,
+  received_date?: string | number | null,
+  status?: string | null,
+  terms?: string | number | null,
+  updated_at?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  vendor_id?: number | string | null,
+  vendor_name?: string | number | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null,
+  tax_breakdown?: {
+    subtotal?: string | number | null,
+    tax_total?: string | number | null,
+    grand_total?: string | number | null,
+    tax_details?: {
+      tax_code_id?: number | string | null,
+      tax_code_name?: string | number | null,
+      tax_code_rate?: string | number | null,
+      tax_code_rate_id?: number | string | null,
+      amount?: string | number | null,
+      taxable_amount?: string | number | null,
+      selected_tax_code_id?: number | string | null,
+      selected_tax_code_name?: string | number | null,
+      selected_tax_code_rate_key?: string | number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: number | string | null,
+  attachments?: {
+    id?: number | string | null,
+    url?: string | number | null,
+    filename?: string | number | null
+  }[] | null,
+  attachments_count?: number | string | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  description?: string | number | null,
+  direct_cost_type?: string | null,
+  employee?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  invoice_number?: string | number | null,
+  direct_cost_date?: string | number | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null,
+  grand_total?: string | number | null,
+  line_items_count?: number | string | null,
+  payment_date?: string | number | null,
+  received_date?: string | number | null,
+  status?: string | null,
+  terms?: string | number | null,
+  updated_at?: string | number | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  vendor_id?: number | string | null,
+  vendor_name?: string | number | null,
+  errors?: {
+    field_name?: (string | number)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncLineItems
+
+`directCosts.syncLineItems`
+
+Sync Direct Cost Line Items. This endpoint creates or updates a batch of Direct Cost Line Items. For this endpoint either wbs_code_id or cost_code_id and line_item_type_id are required when creating a line item. If both wbs_code_id and cost_code_id are provided, the endpoint will use wbs_code_id. This action does not support concurrent requests. If there is an attempt to update or create a Direct Cost Line Item that belongs to a Direct Cost which is being updated or deleted by another request, a 409 Conflict error will be returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.directCosts.syncLineItems({
+	project_id: 6778,
+	updates: [{ amount: 1000 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `updates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id?: number,
+  amount?: number,
+  wbs_code_id?: number,
+  cost_code_id?: number,
+  description?: string,
+  direct_cost_id?: number,
+  extended_type?: manual | calculated,
+  quantity?: number,
+  line_item_type_id?: number,
+  origin_data?: string,
+  origin_id?: string,
+  unit_cost?: number,
+  uom?: Any value present in the Company list of Units of Measure,
+  tax_code_id?: number,
+  funding_rule_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: string | number | null,
+  company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  created_at?: string | number | null,
+  description?: string | number | null,
+  extended_type?: string | null,
+  holder?: {
+    id?: number | string | null,
+    holder_type?: string | number | null
+  } | null,
+  funding_rule_id?: number | string | null | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null,
+  origin_data?: string | number | null | null,
+  origin_id?: string | number | null | null,
+  position?: number | string | null,
+  project?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  quantity?: string | number | null,
+  tax_code_id?: number | string | null,
+  total_amount?: string | number | null,
+  extended_amount?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null,
+  updated_at?: string | number | null,
+  change_event_line_item?: {
+    id?: number | string | null,
+    cost_rom?: string | number | null,
+    revenue_rom?: string | number | null,
+    event_id?: number | string | null,
+    cost_code?: {
+      id?: number | string | null | null,
+      full_code?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: number | string | null,
+      biller?: string | number | null,
+      biller_id?: number | string | null,
+      biller_type?: string | null,
+      biller_origin_id?: string | number | null | null,
+      budgeted?: boolean | null,
+      code?: string | number | null,
+      created_at?: string | number | null,
+      deleted_at?: string | number | null,
+      full_code?: string | number | null,
+      name?: string | number | null,
+      origin_data?: string | number | null,
+      origin_id?: string | number | null,
+      parent?: {
+        id?: number | string | null
+      } | null,
+      position?: number | string | null,
+      sortable_code?: string | number | null,
+      standard_cost_code_id?: number | string | null,
+      standard_cost_code_list_id?: number | string | null | null,
+      updated_at?: string | number | null,
+      line_item_types?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        code?: string | number | null,
+        base_type?: string | null,
+        origin_id?: string | number | null | null
+      }[] | null
+    } | null,
+    line_item_type?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_data?: string | number | null,
+      origin_id?: string | number | null | null
+    } | null
+  } | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: string | number | null,
+  company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  created_at?: string | number | null,
+  description?: string | number | null,
+  extended_type?: string | null,
+  holder?: {
+    id?: number | string | null,
+    holder_type?: string | number | null
+  } | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null,
+  origin_data?: string | number | null | null,
+  origin_id?: string | number | null | null,
+  position?: number | string | null,
+  project?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  quantity?: string | number | null,
+  tax_code_id?: number | string | null,
+  total_amount?: string | number | null,
+  extended_amount?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null,
+  updated_at?: string | number | null,
+  change_event_line_item?: {
+    id?: number | string | null,
+    cost_rom?: string | number | null,
+    revenue_rom?: string | number | null,
+    event_id?: number | string | null,
+    cost_code?: {
+      id?: number | string | null | null,
+      full_code?: string | number | null,
+      name?: string | number | null
+    } | {
+      id?: number | string | null,
+      biller?: string | number | null,
+      biller_id?: number | string | null,
+      biller_type?: string | null,
+      biller_origin_id?: string | number | null | null,
+      budgeted?: boolean | null,
+      code?: string | number | null,
+      created_at?: string | number | null,
+      deleted_at?: string | number | null,
+      full_code?: string | number | null,
+      name?: string | number | null,
+      origin_data?: string | number | null,
+      origin_id?: string | number | null,
+      parent?: {
+        id?: number | string | null
+      } | null,
+      position?: number | string | null,
+      sortable_code?: string | number | null,
+      standard_cost_code_id?: number | string | null,
+      standard_cost_code_list_id?: number | string | null | null,
+      updated_at?: string | number | null,
+      line_item_types?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        code?: string | number | null,
+        base_type?: string | null,
+        origin_id?: string | number | null | null
+      }[] | null
+    } | null,
+    line_item_type?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_data?: string | number | null,
+      origin_id?: string | number | null | null
+    } | null
+  } | null,
+  errors?: {
+    field_name?: (string | number)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateItem
+
+`directCosts.updateItem`
+
+Update Direct Cost Item. Update a specific Direct Cost Item. The number of Line Items that can be sent in a single update request is limited to 100. This action does not support concurrent requests. If there is an attempt to update a Direct Cost that is being updated or deleted by another request, a 409 Conflict error will be returned. Needs approval: it can execute, approve, void or record payment on a financial record (payment_date).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.directCosts.updateItem({
+	project_id: 6778,
+	id: 350879,
+	attachments: ['Direct cost attachment'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Direct Cost Item. |
+| `attachments` | `string[]` | No | Direct Cost Item attachments. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+| `direct_cost` | `object` | No | Direct Cost Item object |
+
+<AccordionGroup>
+<Accordion title="direct_cost full type">
+
+```text
+{
+  description?: string,
+  employee_id?: number,
+  direct_cost_date?: string,
+  origin_data?: string,
+  origin_id?: string,
+  payment_date?: string,
+  received_date?: string,
+  status?: draft | pending | revise_and_resubmit | approved,
+  terms?: string,
+  vendor_id?: number,
+  currency_configuration?: {
+    currency_iso_code?: string,
+    currency_exchange_rate?: number
+  },
+  line_items?: {
+    id?: number,
+    manual_amount?: number,
+    wbs_code_id?: number,
+    description?: string,
+    direct_cost_id?: number,
+    origin_data?: string,
+    origin_id?: string,
+    quantity?: number,
+    ref?: string,
+    tax_code_id?: number,
+    unit_cost?: number,
+    uom?: Any value present in the Company list of Units of Measure,
+    funding_rule_id?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `attachments_count` | `number \| string \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `direct_cost_type` | `string \| null` | No | — |
+| `employee` | `object \| null` | No | — |
+| `invoice_number` | `string \| number \| null` | No | — |
+| `direct_cost_date` | `string \| number \| null` | No | — |
+| `origin_data` | `string \| number \| null` | No | — |
+| `origin_id` | `string \| number \| null` | No | — |
+| `grand_total` | `string \| number \| null` | No | — |
+| `grand_total_with_tax` | `string \| number \| null` | No | — |
+| `line_items_count` | `number \| string \| null` | No | — |
+| `payment_date` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `received_date` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `synced` | `boolean \| null` | No | — |
+| `has_workflows` | `boolean \| null` | No | — |
+| `terms` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `vendor` | `object \| null` | No | — |
+| `vendor_id` | `number \| string \| null` | No | — |
+| `vendor_name` | `string \| number \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `tax_breakdown` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | number | null,
+  currency_exchange_rate?: string | number | null,
+  base_currency_iso_code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tax_breakdown full type">
+
+```text
+{
+  subtotal?: string | number | null,
+  tax_total?: string | number | null,
+  grand_total?: string | number | null,
+  tax_details?: {
+    tax_code_id?: number | string | null,
+    tax_code_name?: string | number | null,
+    tax_code_rate?: string | number | null,
+    tax_code_rate_id?: number | string | null,
+    amount?: string | number | null,
+    taxable_amount?: string | number | null,
+    selected_tax_code_id?: number | string | null,
+    selected_tax_code_name?: string | number | null,
+    selected_tax_code_rate_key?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: string | number | null,
+  company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  created_at?: string | number | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null,
+    currency_exchange_rate?: string | number | null | null
+  } | null,
+  description?: string | number | null,
+  extended_type?: string | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null,
+  origin_data?: string | number | null | null,
+  origin_id?: string | number | null | null,
+  funding_rule_id?: number | string | null | null,
+  position?: number | string | null,
+  quantity?: string | number | null,
+  tax_code_id?: number | string | null,
+  total_amount?: string | number | null,
+  extended_amount?: string | number | null,
+  unit_cost?: string | number | null,
+  uom?: string | number | null,
+  updated_at?: string | number | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null
+  } | null,
+  ref?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLineItem
+
+`directCosts.updateLineItem`
+
+Update Direct Cost Line Item. Update a Direct Cost Line Item. This action does not support concurrent requests. If there is an attempt to update a Direct Cost Line Item that belongs to a Direct Cost which is being updated or deleted by another request, a 409 Conflict error will be returned. Note: A budget line item will automatically be created for Non-budgeted line items for all new projects and for projects enabled with Non-Budgeted line item beta functionality.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.directCosts.updateLineItem({
+	project_id: 6778,
+	direct_cost_id: 377247,
+	id: 350879,
+	line_item: { amount: 1000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `direct_cost_id` | `number` | Yes | ID of the parent Direct Cost Item. |
+| `id` | `number` | Yes | ID of the Direct Cost Line Item. |
+| `line_item` | `object` | Yes | Line Item object |
+
+<AccordionGroup>
+<Accordion title="line_item full type">
+
+```text
+{
+  amount?: number,
+  wbs_code_id?: number,
+  cost_code_id?: number,
+  description?: string,
+  direct_cost_id?: number,
+  extended_type?: manual | calculated,
+  quantity?: number,
+  line_item_type_id?: number,
+  origin_data?: string,
+  origin_id?: string,
+  unit_cost?: number,
+  uom?: Any value present in the Company list of Units of Measure,
+  tax_code_id?: number,
+  funding_rule_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `amount` | `string \| number \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `extended_type` | `string \| null` | No | — |
+| `holder` | `object \| null` | No | — |
+| `funding_rule_id` | `number \| string \| null \| null` | No | — |
+| `line_item_type` | `object \| null` | No | — |
+| `origin_data` | `string \| number \| null \| null` | No | — |
+| `origin_id` | `string \| number \| null \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `quantity` | `string \| number \| null` | No | — |
+| `tax_code_id` | `number \| string \| null` | No | — |
+| `total_amount` | `string \| number \| null` | No | — |
+| `extended_amount` | `string \| number \| null` | No | — |
+| `unit_cost` | `string \| number \| null` | No | — |
+| `uom` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `change_event_line_item` | `object \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null | null,
+  full_code?: string | number | null,
+  name?: string | number | null
+} | {
+  id?: number | string | null,
+  biller?: string | number | null,
+  biller_id?: number | string | null,
+  biller_type?: string | null,
+  biller_origin_id?: string | number | null | null,
+  budgeted?: boolean | null,
+  code?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null,
+  full_code?: string | number | null,
+  name?: string | number | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null,
+  parent?: {
+    id?: number | string | null
+  } | null,
+  position?: number | string | null,
+  sortable_code?: string | number | null,
+  standard_cost_code_id?: number | string | null,
+  standard_cost_code_list_id?: number | string | null | null,
+  updated_at?: string | number | null,
+  line_item_types?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_id?: string | number | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="holder full type">
+
+```text
+{
+  id?: number | string | null,
+  holder_type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_item_type full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  base_type?: string | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="change_event_line_item full type">
+
+```text
+{
+  id?: number | string | null,
+  cost_rom?: string | number | null,
+  revenue_rom?: string | number | null,
+  event_id?: number | string | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | string | null,
+  flat_code?: string | number | null,
+  description?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | number | null | null,
+  currency_iso_code?: string | number | null | null,
+  currency_exchange_rate?: string | number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

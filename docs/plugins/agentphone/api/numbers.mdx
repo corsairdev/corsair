@@ -1,0 +1,574 @@
+---
+title: "AgentPhone API: Numbers"
+sidebarTitle: "Numbers"
+description: "AgentPhone API reference for Numbers: 10 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`numbers.create`
+
+Provision an AgentPhone number. AgentPhone charges the first month when it provisions the number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.numbers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `country` | `string` | No | — |
+| `areaCode` | `string \| null` | No | — |
+| `agentId` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `type` | `sms \| imessage \| null` | No | — |
+| `imessageType` | `inbound \| outbound \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `agentId` | `string \| null \| null` | No | — |
+| `outboundSms` | `string \| null` | No | Outbound SMS readiness for this exact number: activating means campaign attachment is in progress; enabled means confirmed; registration_required means registration or attachment is still needed. Check the number and registration in the same account/sub-account scope. See /sms-registration. |
+| `voiceRouting` | `object \| null` | No | Where this number's inbound calls go. Set it with PATCH /v1/numbers/&#123;number_id&#125;/voice-routing. |
+| `sipTrunkingEligible` | `boolean \| null` | No | True when this number can be routed to a SIP trunk via PATCH /v1/numbers/&#123;number_id&#125;/voice-routing. |
+| `inboundCallsEnabled` | `boolean \| null` | No | — |
+| `readReceiptsEnabled` | `boolean \| null` | No | — |
+| `whatsappEnabled` | `boolean \| null` | No | — |
+| `dailyNewContacts` | `object \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `rcsFallbackForAlias` | `string \| null \| null` | No | — |
+| `expiresAt` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `purchasedAt` | `string \| null \| null` | No | — |
+| `renewsAt` | `string \| null \| null` | No | Scheduled renewal of this number's monthly fee, ISO 8601 UTC. Null when no renewal is scheduled or its date is not known. |
+
+<AccordionGroup>
+<Accordion title="voiceRouting full type">
+
+```text
+{
+  method?: string | null,
+  sipTrunkId?: string | null,
+  sipTrunkName?: string | null | null,
+  routingState?: string | null,
+  routingError?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dailyNewContacts full type">
+
+```text
+{
+  used?: number | null,
+  limit?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`numbers.get`
+
+Get a single phone number owned by this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.numbers.get({ numberId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `agentId` | `string \| null \| null` | No | — |
+| `outboundSms` | `string \| null` | No | Outbound SMS readiness for this exact number: activating means campaign attachment is in progress; enabled means confirmed; registration_required means registration or attachment is still needed. Check the number and registration in the same account/sub-account scope. See /sms-registration. |
+| `voiceRouting` | `object \| null` | No | Where this number's inbound calls go. Set it with PATCH /v1/numbers/&#123;number_id&#125;/voice-routing. |
+| `sipTrunkingEligible` | `boolean \| null` | No | True when this number can be routed to a SIP trunk via PATCH /v1/numbers/&#123;number_id&#125;/voice-routing. |
+| `inboundCallsEnabled` | `boolean \| null` | No | — |
+| `readReceiptsEnabled` | `boolean \| null` | No | — |
+| `whatsappEnabled` | `boolean \| null` | No | — |
+| `dailyNewContacts` | `object \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `rcsFallbackForAlias` | `string \| null \| null` | No | — |
+| `expiresAt` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `purchasedAt` | `string \| null \| null` | No | — |
+| `renewsAt` | `string \| null \| null` | No | Scheduled renewal of this number's monthly fee, ISO 8601 UTC. Null when no renewal is scheduled or its date is not known. |
+
+<AccordionGroup>
+<Accordion title="voiceRouting full type">
+
+```text
+{
+  method?: string | null,
+  sipTrunkId?: string | null,
+  sipTrunkName?: string | null | null,
+  routingState?: string | null,
+  routingError?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dailyNewContacts full type">
+
+```text
+{
+  used?: number | null,
+  limit?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`numbers.list`
+
+List the phone numbers already assigned to the account. Use the returned id to fetch message history or calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.numbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `externalId` | `string \| null` | No | Only the number tagged with this externalId |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null,
+  country?: string | null,
+  status?: string | null,
+  type?: string | null,
+  agentId?: string | null | null,
+  outboundSms?: string | null,
+  voiceRouting?: {
+    method?: string | null,
+    sipTrunkId?: string | null,
+    sipTrunkName?: string | null | null,
+    routingState?: string | null,
+    routingError?: string | null | null
+  } | null | null,
+  sipTrunkingEligible?: boolean | null,
+  inboundCallsEnabled?: boolean | null,
+  readReceiptsEnabled?: boolean | null,
+  whatsappEnabled?: boolean | null,
+  dailyNewContacts?: {
+    used?: number | null,
+    limit?: number | null | null
+  } | null | null,
+  externalId?: string | null | null,
+  rcsFallbackForAlias?: string | null | null,
+  expiresAt?: string | null | null,
+  createdAt?: string | null,
+  purchasedAt?: string | null | null,
+  renewsAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailable
+
+`numbers.listAvailable`
+
+Search purchasable phone numbers before buying one.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.numbers.listAvailable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `areaCode` | `string \| null` | No | 3-digit area code, e.g. "415". The most broadly supported filter. |
+| `city` | `string \| null` | No | City name. Pair with state. Support varies by account. |
+| `state` | `string \| null` | No | 2-letter state code, e.g. "CA". Pair with city for consistent results; standalone support varies by account. |
+| `zip` | `string \| null` | No | 5-digit ZIP. Support varies by account. |
+| `country` | `string` | No | "US", "CA", or "UK" ("GB" is accepted as an alias). United Kingdom availability varies by account. |
+| `limit` | `number` | No | Max results, 1-30. |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `widened` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  rateCenter?: string | null | null,
+  areaCode?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`numbers.listMessages`
+
+Read message history for a number, including inbound SMS. Use the number id from numbers.list and follow nextCursor for older or newer messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.numbers.listMessages({ numberId: '123e4567-e89b-42d3-a456-426614174000', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `before` | `string \| null` | No | — |
+| `after` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | Opaque cursor from a previous response's nextCursor. Takes precedence over before/after. |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  from_?: string | null,
+  to?: string | null,
+  body?: string | null,
+  direction?: string | null,
+  channel?: string | null | null,
+  status?: string | null | null,
+  failureReason?: string | null | null,
+  receivedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`numbers.lookup`
+
+Look up line type, country, and RCS support. Replace the example with the E.164 number to look up. AgentPhone bills each number looked up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.numbers.lookup({ phoneNumbers: '+12025550101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumbers` | `string` | Yes | Comma-separated E.164 numbers, up to 25 |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  lineType?: string | null | null,
+  country?: string | null | null,
+  rcsEnabled?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## release
+
+`numbers.release`
+
+Permanently release a phone number and stop renewals.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentphone.api.numbers.release({ numberId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`numbers.update`
+
+Update an existing number. Use an externalId unique to your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.numbers.update({ numberId: '123e4567-e89b-42d3-a456-426614174000', externalId: 'northstar-support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `agentId` | `string \| null \| null` | No | — |
+| `outboundSms` | `string \| null` | No | Outbound SMS readiness for this exact number: activating means campaign attachment is in progress; enabled means confirmed; registration_required means registration or attachment is still needed. Check the number and registration in the same account/sub-account scope. See /sms-registration. |
+| `voiceRouting` | `object \| null` | No | Where this number's inbound calls go. Set it with PATCH /v1/numbers/&#123;number_id&#125;/voice-routing. |
+| `sipTrunkingEligible` | `boolean \| null` | No | True when this number can be routed to a SIP trunk via PATCH /v1/numbers/&#123;number_id&#125;/voice-routing. |
+| `inboundCallsEnabled` | `boolean \| null` | No | — |
+| `readReceiptsEnabled` | `boolean \| null` | No | — |
+| `whatsappEnabled` | `boolean \| null` | No | — |
+| `dailyNewContacts` | `object \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `rcsFallbackForAlias` | `string \| null \| null` | No | — |
+| `expiresAt` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `purchasedAt` | `string \| null \| null` | No | — |
+| `renewsAt` | `string \| null \| null` | No | Scheduled renewal of this number's monthly fee, ISO 8601 UTC. Null when no renewal is scheduled or its date is not known. |
+
+<AccordionGroup>
+<Accordion title="voiceRouting full type">
+
+```text
+{
+  method?: string | null,
+  sipTrunkId?: string | null,
+  sipTrunkName?: string | null | null,
+  routingState?: string | null,
+  routingError?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dailyNewContacts full type">
+
+```text
+{
+  used?: number | null,
+  limit?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInboundCalls
+
+`numbers.updateInboundCalls`
+
+Turn inbound calls on or off for one number.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.numbers.updateInboundCalls({ numberId: '123e4567-e89b-42d3-a456-426614174000', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `enabled` | `boolean` | Yes | false rejects inbound calls on this number; true answers them again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `inboundCallsEnabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateVoiceRouting
+
+`numbers.updateVoiceRouting`
+
+Route a number's inbound calls.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.numbers.updateVoiceRouting({ numberId: '123e4567-e89b-42d3-a456-426614174000', method: 'sip_trunk', sipTrunkId: '123e4567-e89b-42d3-a456-426614174001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `method` | `sip_trunk \| agent \| ignore` | Yes | Where inbound calls to this number go. |
+| `sipTrunkId` | `string` | No | Trunk to deliver calls to; required when method is "sip_trunk". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `voiceRouting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="voiceRouting full type">
+
+```text
+{
+  method?: string | null,
+  sipTrunkId?: string | null | null,
+  sipTrunkName?: string | null | null,
+  routingState?: string | null | null,
+  routingError?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

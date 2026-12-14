@@ -1,0 +1,220 @@
+---
+title: "Fireworks AI API: Datasets"
+sidebarTitle: "Datasets"
+description: "Fireworks AI API reference for Datasets: 3 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`datasets.delete`
+
+Delete Dataset through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.datasets.delete({ account_id: 'fireworks', dataset_id: 'customer-support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `dataset_id` | `string` | Yes | The Dataset Id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`datasets.get`
+
+Get Dataset through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.datasets.get({ account_id: 'fireworks', dataset_id: 'customer-support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+| `dataset_id` | `string` | Yes | The Dataset Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `exampleCount` | `string \| null` | No | — |
+| `userUploaded` | `object \| null` | No | — |
+| `evaluationResult` | `object \| null` | No | — |
+| `transformed` | `object \| null` | No | — |
+| `splitted` | `object \| null` | No | — |
+| `evalProtocol` | `object \| null` | No | — |
+| `externalUrl` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | The email address of the user who initiated this fine-tuning job. |
+| `updateTime` | `string \| null` | No | The update time for the dataset. |
+| `sourceJobName` | `string \| null` | No | The resource name of the job that created this dataset (e.g., batch inference job). Used for lineage tracking to understand dataset provenance. |
+| `estimatedTokenCount` | `string \| null` | No | The estimated number of tokens in the dataset. |
+| `averageTurnCount` | `number \| null` | No | An estimate of the average number of turns per sample in the dataset. |
+| `encryptionState` | `string \| null` | No | EncryptionState records how a resource's customer-data artifacts are stored. Readers use the recorded state rather than the account's current key configuration, so legacy and encrypted resources can coexist. A plaintext resource may move to an encrypted state only after its ciphertext is complete. - ENCRYPTION_STATE_UNSPECIFIED: Unstamped legacy rows. Treated as PLAINTEXT until explicitly backfilled. - ENCRYPTION_STATE_PLAINTEXT: Customer-data artifacts are stored as plaintext. - ENCRYPTION_STATE_CMEK: Artifacts are client-side encrypted with a DEK wrapped by the customer's key. - ENCRYPTION_STATE_FIREWORKS_MANAGED: Artifacts are client-side encrypted with a DEK wrapped by a Fireworks key. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userUploaded full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="evaluationResult full type">
+
+```text
+{
+  evaluationJobId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transformed full type">
+
+```text
+{
+  sourceDatasetId?: string | null,
+  originalFormat?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="splitted full type">
+
+```text
+{
+  sourceDatasetId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="evalProtocol full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`datasets.list`
+
+List Datasets through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.datasets.list({ account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of datasets to return. The maximum page_size is 200, values above 200 will be coerced to 200. If unspecified, the default is 50. |
+| `pageToken` | `string` | No | A page token, received from a previous ListDatasets call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListDatasets must match the call that provided the page token. |
+| `filter` | `string` | No | Only model satisfying the provided filter (if specified) will be returned. See https://google.aip.dev/160 for the filter grammar. |
+| `orderBy` | `string` | No | A comma-separated list of fields to order by. e.g. "foo,bar" The default sort order is ascending. To specify a descending order for a field, append a " desc" suffix. e.g. "foo desc,bar" Subfields are specified with a "." character. e.g. "foo.bar" If not specified, the default order is by "name". |
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasets` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `totalSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="datasets full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  createTime?: string | null,
+  state?: string | null,
+  status?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  exampleCount?: string | null,
+  userUploaded?: {
+  } | null,
+  evaluationResult?: {
+    evaluationJobId?: string | null
+  } | null,
+  transformed?: {
+    sourceDatasetId?: string | null,
+    originalFormat?: string | null
+  } | null,
+  splitted?: {
+    sourceDatasetId?: string | null
+  } | null,
+  evalProtocol?: {
+  } | null,
+  externalUrl?: string | null,
+  format?: string | null,
+  createdBy?: string | null,
+  updateTime?: string | null,
+  sourceJobName?: string | null,
+  estimatedTokenCount?: string | null,
+  averageTurnCount?: number | null,
+  encryptionState?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

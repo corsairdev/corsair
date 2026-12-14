@@ -1,0 +1,356 @@
+---
+title: "Salesloft API: Team Templates"
+sidebarTitle: "Team Templates"
+description: "Salesloft API reference for Team Templates: 4 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teamTemplates.create`
+
+Create a new team email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.teamTemplates.create({ title: 'Pricing follow-up', subject: 'Pricing for {{account.name}}', body: '<p>Hi {{first_name}}, here is our pricing.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | The title of the email content. |
+| `subject` | `string` | No | The subject line of the email content. |
+| `body` | `string` | No | The main body of the email content. |
+| `open_tracking` | `boolean` | No | Indicates if open tracking is enabled for the email. |
+| `click_tracking` | `boolean` | No | Indicates if click tracking is enabled for the email. |
+| `attachment_ids` | `number[]` | No | A list of attachment IDs to associate with the email template. |
+| `owner_id` | `number` | No | The ID of the user to create the team template for. Requires team admin permissions. When not provided, defaults to the authenticated user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  body_preview?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_used_at?: string | null,
+  archived_at?: string | null,
+  last_modified_at?: string | null,
+  open_tracking_enabled?: boolean | null,
+  click_tracking_enabled?: boolean | null,
+  counts?: {
+    sent_emails?: number | null,
+    views?: number | null,
+    clicks?: number | null,
+    replies?: number | null,
+    bounces?: number | null
+  } | null,
+  last_modified_user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  groups?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null,
+  owner_email_template_id?: number | null,
+  _links?: {
+  } | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`teamTemplates.get`
+
+Fetches a team template, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.teamTemplates.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Team Template ID |
+| `include_signature` | `boolean` | No | Optionally will return the templates with the current user's email signature |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  body_preview?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_used_at?: string | null,
+  archived_at?: string | null,
+  last_modified_at?: string | null,
+  open_tracking_enabled?: boolean | null,
+  click_tracking_enabled?: boolean | null,
+  counts?: {
+    sent_emails?: number | null,
+    views?: number | null,
+    clicks?: number | null,
+    replies?: number | null,
+    bounces?: number | null
+  } | null,
+  last_modified_user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  groups?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null,
+  owner_email_template_id?: number | null,
+  _links?: {
+  } | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teamTemplates.list`
+
+Fetches multiple team template records. Team templates are templates that are available team-wide. Admins may use team templates to create original content for the entire team, monitor version control to ensure templates are always up to date, and track template performance across the entire organization. All metrics on a team template reflect usage across the team; individual metrics can be found with the email_templates API endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.teamTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | IDs of team templates to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `search` | `string` | No | Filters email templates by title or subject |
+| `tag_ids` | `number[]` | No | Filters email templates by tags applied to the template by tag ID, not to exceed 100 IDs |
+| `tag` | `string[]` | No | Filters team templates by tags applied to the template, not to exceed 100 tags |
+| `include_archived_templates` | `boolean` | No | Filters email templates to include archived templates or not |
+| `sort_by` | `created_at \| updated_at \| last_used_at` | No | Key to sort on, must be one of: created_at, updated_at, last_used_at. Defaults to updated_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  body_preview?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_used_at?: string | null,
+  archived_at?: string | null,
+  last_modified_at?: string | null,
+  open_tracking_enabled?: boolean | null,
+  click_tracking_enabled?: boolean | null,
+  counts?: {
+    sent_emails?: number | null,
+    views?: number | null,
+    clicks?: number | null,
+    replies?: number | null,
+    bounces?: number | null
+  } | null,
+  last_modified_user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  groups?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null,
+  owner_email_template_id?: number | null,
+  _links?: {
+  } | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teamTemplates.update`
+
+Update a team email template. Changes what every cadence step using the template sends from now on, automated emails included.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.teamTemplates.update({ id: '1', subject: 'Updated pricing for {{account.name}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Template ID |
+| `title` | `string` | No | The title of the email content. |
+| `subject` | `string` | No | The subject line of the email content. |
+| `body` | `string` | No | The main body of the email content. |
+| `open_tracking` | `boolean` | No | Indicates if open tracking is enabled for the email. |
+| `click_tracking` | `boolean` | No | Indicates if click tracking is enabled for the email. |
+| `attachment_ids` | `number[]` | No | A list of attachment IDs to associate with the email template. |
+| `owner_id` | `number` | No | The ID of the user to transfer ownership of the team template to. Requires team admin permissions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  body_preview?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_used_at?: string | null,
+  archived_at?: string | null,
+  last_modified_at?: string | null,
+  open_tracking_enabled?: boolean | null,
+  click_tracking_enabled?: boolean | null,
+  counts?: {
+    sent_emails?: number | null,
+    views?: number | null,
+    clicks?: number | null,
+    replies?: number | null,
+    bounces?: number | null
+  } | null,
+  last_modified_user?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  groups?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null,
+  owner_email_template_id?: number | null,
+  _links?: {
+  } | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

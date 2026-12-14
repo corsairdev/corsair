@@ -1,0 +1,88 @@
+---
+title: "ConfigCat API: Stale Flags"
+sidebarTitle: "Stale Flags"
+description: "ConfigCat API reference for Stale Flags: 1 `configcat.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`staleFlags.list`
+
+Returns the list of Zombie (stale) flags for a given Product and the result can be optionally filtered by various parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.staleFlags.list({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+| `scope` | `all \| watchedByMe` | No | — |
+| `staleFlagAgeDays` | `number` | No | The inactivity in days after a feature flag should be considered stale. |
+| `staleFlagStaleInEnvironmentsType` | `staleInAnyEnvironments \| staleInAllEnvironments` | No | — |
+| `ignoredEnvironmentIds` | `string[]` | No | Ignore environment identifiers from the report. |
+| `ignoredTagIds` | `number[]` | No | Ignore feature flags from the report based on their tag identifiers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| null` | No | Identifier of the Product. |
+| `name` | `string \| null` | No | Name of the Product. |
+| `configs` | `object[] \| null` | No | Configs that contain stale feature flags. |
+| `environments` | `object[] \| null` | No | Environment list. |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+{
+  configId?: string | null,
+  name?: string | null,
+  evaluationVersion?: string | null,
+  hasCodeReferences?: boolean | null,
+  settings?: {
+    settingId?: number | null,
+    name?: string | null,
+    key?: string | null,
+    hint?: string | null | null,
+    hasCodeReferences?: boolean | null,
+    tags?: {
+      tagId?: number | null,
+      settingTagId?: number | null
+    }[] | null,
+    settingValues?: {
+      environmentId?: string | null,
+      updatedAt?: string | null | null,
+      isStale?: boolean | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environments full type">
+
+```text
+{
+  environmentId?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,268 @@
+---
+title: "Inkbox API: Organization Domains"
+sidebarTitle: "Organization Domains"
+description: "Inkbox API reference for Organization Domains: 5 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`organizationDomains.create`
+
+Starts a DNS ownership claim for a `domain` your organization controls (separate from email sending domains) and returns the TXT record to publish. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.organizationDomains.create({ domain: 'mail.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `dns_record` | `object \| null` | No | — |
+| `verified_at` | `string \| null \| null` | No | — |
+| `last_checked_at` | `string \| null \| null` | No | — |
+| `last_success_at` | `string \| null \| null` | No | — |
+| `valid_until` | `string \| null \| null` | No | — |
+| `pending_expires_at` | `string \| null \| null` | No | — |
+| `next_check_at` | `string \| null \| null` | No | — |
+| `last_check_result` | `string \| null \| null` | No | — |
+| `ownership_conflict` | `boolean \| null` | No | — |
+| `recovery_action` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dns_record full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`organizationDomains.delete`
+
+Releases an organization domain claim (`claim_id`), freeing a slot in the 10-domain limit. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.organizationDomains.delete({ claim_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claim_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`organizationDomains.get`
+
+Returns one organization domain claim with its verification state, DNS record and validity dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.organizationDomains.get({ claim_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claim_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `dns_record` | `object \| null` | No | — |
+| `verified_at` | `string \| null \| null` | No | — |
+| `last_checked_at` | `string \| null \| null` | No | — |
+| `last_success_at` | `string \| null \| null` | No | — |
+| `valid_until` | `string \| null \| null` | No | — |
+| `pending_expires_at` | `string \| null \| null` | No | — |
+| `next_check_at` | `string \| null \| null` | No | — |
+| `last_check_result` | `string \| null \| null` | No | — |
+| `ownership_conflict` | `boolean \| null` | No | — |
+| `recovery_action` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dns_record full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`organizationDomains.list`
+
+Lists the organization's domain ownership claims (verified domains shown to A2A peers). Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.organizationDomains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  domain?: string | null,
+  state?: string | null,
+  dns_record?: {
+    type?: string | null,
+    name?: string | null,
+    value?: string | null
+  } | null,
+  verified_at?: string | null | null,
+  last_checked_at?: string | null | null,
+  last_success_at?: string | null | null,
+  valid_until?: string | null | null,
+  pending_expires_at?: string | null | null,
+  next_check_at?: string | null | null,
+  last_check_result?: string | null | null,
+  ownership_conflict?: boolean | null,
+  recovery_action?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`organizationDomains.verify`
+
+Checks the DNS record for an organization domain claim now and returns the resulting state, which may still be pending.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.organizationDomains.verify({ claim_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claim_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `dns_record` | `object \| null` | No | — |
+| `verified_at` | `string \| null \| null` | No | — |
+| `last_checked_at` | `string \| null \| null` | No | — |
+| `last_success_at` | `string \| null \| null` | No | — |
+| `valid_until` | `string \| null \| null` | No | — |
+| `pending_expires_at` | `string \| null \| null` | No | — |
+| `next_check_at` | `string \| null \| null` | No | — |
+| `last_check_result` | `string \| null \| null` | No | — |
+| `ownership_conflict` | `boolean \| null` | No | — |
+| `recovery_action` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dns_record full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

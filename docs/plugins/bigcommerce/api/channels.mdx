@@ -1,0 +1,2226 @@
+---
+title: "BigCommerce API: Channels"
+sidebarTitle: "Channels"
+description: "BigCommerce API reference for Channels: 34 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`channels.create`
+
+Create Channel. BigCommerce POST /v3/channels.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.create({ name: 'Northwind Canvas Tote', type: 'pos', platform: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | No | Associated ID within a system / platform outside of BC. |
+| `is_listable_from_ui` | `boolean` | No | Indicates if a channel can create listings from the BigCommerce UI. Default value for this field is based on the channel type and platform combination if not specified on create. |
+| `is_visible` | `boolean` | No | Indicates if a channel is visible in the BigCommerce control panel. If `false`, the channel will not show in Channel Manager or in channels dropdowns elsewhere in the UI. Default value for this field is `true` if not specified on create. |
+| `status` | `active \| prelaunch \| inactive \| connected \| disconnected \| archived \| deleted \| terminated \| requires_action` | No | The status of the channel; channel `type`, `platform`, and `status` must be a [valid combination](/developer/api-reference/rest/admin/management/channels#status). `terminated` is not valid for `PUT` or `POST` requests. `deleted` is not valid for `POST` requests. `prelaunch` is not valid for `PUT` requests. |
+| `name` | `string` | Yes | Name of the channel as it will appear in the store control panel. The only characters it can include are Latin alphabet letters, Arabic numerals, dashes, and underscores. |
+| `type` | `pos \| marketplace \| storefront \| marketing` | Yes | The type of channel; channel `platform` and `type` must be a [valid combination](/developer/api-reference/rest/admin/management/channels#status). |
+| `platform` | `string` | Yes | The name of the platform for the channel; channel `platform` and `type` must be a [valid combination](/developer/api-reference/rest/admin/management/channels#status). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  external_id?: string | null,
+  is_listable_from_ui?: boolean | null,
+  is_enabled?: boolean | null,
+  is_visible?: boolean | null,
+  status?: string | null,
+  name?: string | null,
+  type?: string | null,
+  platform?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  icon_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createListings
+
+`channels.createListings`
+
+Create Channel Listings. BigCommerce POST /v3/channels/&#123;channel_id&#125;/listings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.createListings({
+	channel_id: 1,
+	body: [{
+		product_id: 1,
+		state: 'active',
+		variants: [{ product_id: 1, variant_id: 1, state: 'active' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_id: number,
+  external_id?: string,
+  state: active | disabled | error | pending | pending_disable | pending_delete | partially_rejected | queued | rejected | submitted | deleted,
+  name?: string,
+  description?: string,
+  variants: {
+    product_id: number,
+    variant_id: number,
+    external_id?: string,
+    state: active | disabled | error | pending | pending_disable | pending_delete | queued | rejected | submitted | deleted,
+    name?: string,
+    description?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: number | null,
+  listing_id?: number | null,
+  external_id?: string | null,
+  product_id?: number | null,
+  state?: string | null,
+  name?: string | null,
+  description?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  variants?: {
+    channel_id?: number | null,
+    product_id?: number | null,
+    variant_id?: number | null,
+    external_id?: string | null,
+    state?: string | null,
+    name?: string | null,
+    description?: string | null,
+    date_created?: string | null,
+    date_modified?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    total?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null,
+    total_pages?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMenus
+
+`channels.createMenus`
+
+Create Channel Menus. BigCommerce POST /v3/channels/&#123;channel_id&#125;/channel-menus.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.createMenus({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `bigcommerce_protected_app_sections` | `(overview \| storefront_settings \| localization \| carousel \| script_manager \| currencies \| payments \| checkout \| domains \| notifications \| social \| pages \| data_solutions)[]` | No | List of channel-specific control panel menu navigation items and corresponding settings pages an app developer can choose to enable for the subject channel. Protected settings override any settings set in those UI sections at the storewide level. Learn more in the [Building Storefront Channels](/developer/docs/integrations/channels/guide/building-storefront-channels#protected-ui-sections) tutorial. |
+| `custom_app_sections` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_app_sections full type">
+
+```text
+{
+  title?: string,
+  query_path?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bigcommerce_protected_app_sections?: string[] | null,
+  custom_app_sections?: {
+    title?: string | null,
+    query_path?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMetafield
+
+`channels.createMetafield`
+
+Create Channel Metafield. BigCommerce POST /v3/channels/&#123;channel_id&#125;/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.createMetafield({
+	channel_id: 1,
+	namespace: 'catalog_specs',
+	key: 'material',
+	value: 'organic cotton',
+	permission_set: 'app_only',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `namespace` | `string` | Yes | Namespace for the metafield, for organizational purposes. This is set by the developer. |
+| `key` | `string` | Yes | The name of the field. |
+| `value` | `string` | Yes | The value of the field. |
+| `permission_set` | `app_only \| read \| write \| read_and_sf_access \| write_and_sf_access` | Yes | Determines the visibility and writeability of the field by other API consumers. \|Value\|Description \|-\|-\| \|`app_only`\|Private to the app that owns the field\| \|`read`\|Visible to other API consumers\| \|`write`\|Open for reading and writing by other API consumers\| \|`read_and_sf_access`\|Visible to other API consumers, including on storefront\| \|`write_and_sf_access`\|Open for reading and writing by other API consumers, including on storefront\| |
+| `description` | `string` | No | Description for the metafield. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Common Metafield properties. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMetafields
+
+`channels.createMetafields`
+
+Create Multiple Metafields. BigCommerce POST /v3/channels/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.createMetafields({
+	body: [{
+		permission_set: 'app_only',
+		namespace: 'catalog_specs',
+		key: 'material',
+		value: 'organic cotton',
+		resource_id: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission_set: app_only | read | write | read_and_sf_access | write_and_sf_access,
+  namespace: string,
+  key: string,
+  value: string,
+  description?: string,
+  resource_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMultipleCurrencyAssignments
+
+`channels.createMultipleCurrencyAssignments`
+
+Create Multiple Channels Currency Assignments. BigCommerce POST /v3/channels/currency-assignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.createMultipleCurrencyAssignments({
+	body: [{
+		channel_id: 1,
+		enabled_currencies: ['USD'],
+		default_currency: 'USD',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_id: number,
+  enabled_currencies: string[],
+  default_currency: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: number | null,
+  enabled_currencies?: string[] | null,
+  default_currency?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSingleCurrencyAssignments
+
+`channels.createSingleCurrencyAssignments`
+
+Create Channel Currency Assignments. BigCommerce POST /v3/channels/&#123;channel_id&#125;/currency-assignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.createSingleCurrencyAssignments({
+	channel_id: 1,
+	enabled_currencies: ['USD'],
+	default_currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `enabled_currencies` | `string[]` | Yes | Currencies that are enabled for the specified channel in [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) three character alphabetic format. |
+| `default_currency` | `string` | Yes | Default currency for the channel in [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) three character alphabetic format. Will be used on storefront when other currencies cannot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details about currency assignments for a specific channel. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: number | null,
+  enabled_currencies?: string[] | null,
+  default_currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSite
+
+`channels.createSite`
+
+Create Channel Site. BigCommerce POST /v3/channels/&#123;channel_id&#125;/site.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.createSite({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `url` | `string` | No | The Fully Qualified URL (including host and scheme) where this site is hosted. All URLs generated for this site will be appended to this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  channel_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ssl_status?: string | null,
+  urls?: {
+    url?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  is_checkout_url_customized?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCheckoutUrl
+
+`channels.deleteCheckoutUrl`
+
+Delete Siteʼs Checkout URL. BigCommerce DELETE /v3/channels/&#123;channel_id&#125;/site/checkout-url.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.channels.deleteCheckoutUrl({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyMetafields
+
+`channels.deleteManyMetafields`
+
+Delete Multiple Metafields. BigCommerce DELETE /v3/channels/metafields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.channels.deleteManyMetafields({
+	body: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Additional data about the response. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManySingleCurrencyAssignments
+
+`channels.deleteManySingleCurrencyAssignments`
+
+Delete Channel Currency Assignments. BigCommerce DELETE /v3/channels/&#123;channel_id&#125;/currency-assignments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.channels.deleteManySingleCurrencyAssignments({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number \| null` | No | The ID of the channel. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMenus
+
+`channels.deleteMenus`
+
+Delete Channel Menus. BigCommerce DELETE /v3/channels/&#123;channel_id&#125;/channel-menus.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.channels.deleteMenus({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMetafield
+
+`channels.deleteMetafield`
+
+Delete Channel Metafield. BigCommerce DELETE /v3/channels/&#123;channel_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.channels.deleteMetafield({ channel_id: 1, metafield_id: 'a6148301-ca4e-54b8-8136-054a5667b6eb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `metafield_id` | `string` | Yes | The ID of the metafield. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteSite
+
+`channels.deleteSite`
+
+Delete Channel Site. BigCommerce DELETE /v3/channels/&#123;channel_id&#125;/site.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.channels.deleteSite({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`channels.get`
+
+Get Channel. BigCommerce GET /v3/channels/&#123;channel_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.get({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `include` | `currencies` | No | Channels subresources that can be included in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  external_id?: string | null,
+  is_listable_from_ui?: boolean | null,
+  is_enabled?: boolean | null,
+  is_visible?: boolean | null,
+  status?: string | null,
+  name?: string | null,
+  type?: string | null,
+  platform?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  icon_url?: string | null,
+  currencies?: {
+    channel_id?: number | null,
+    enabled_currencies?: string[] | null,
+    default_currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActiveTheme
+
+`channels.getActiveTheme`
+
+Get Channel Active Theme. BigCommerce GET /v3/channels/&#123;channel_id&#125;/active-theme.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.getActiveTheme({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details about the Channelʼs relationship to Themes. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active_theme_uuid?: string | null,
+  active_theme_configuration_uuid?: string | null,
+  active_theme_version_uuid?: string | null,
+  saved_theme_configuration_uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListing
+
+`channels.getListing`
+
+Get Channel Listing. BigCommerce GET /v3/channels/&#123;channel_id&#125;/listings/&#123;listing_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.getListing({ channel_id: 1, listing_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `listing_id` | `number` | Yes | The ID of a channel listing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: number | null,
+  listing_id?: number | null,
+  external_id?: string | null,
+  product_id?: number | null,
+  state?: string | null,
+  name?: string | null,
+  description?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  variants?: {
+    channel_id?: number | null,
+    product_id?: number | null,
+    variant_id?: number | null,
+    external_id?: string | null,
+    state?: string | null,
+    name?: string | null,
+    description?: string | null,
+    date_created?: string | null,
+    date_modified?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMenus
+
+`channels.getMenus`
+
+List Channel Menus. BigCommerce GET /v3/channels/&#123;channel_id&#125;/channel-menus.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.getMenus({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bigcommerce_protected_app_sections?: string[] | null,
+  custom_app_sections?: {
+    title?: string | null,
+    query_path?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetafield
+
+`channels.getMetafield`
+
+Get Channel Metafield. BigCommerce GET /v3/channels/&#123;channel_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.getMetafield({ channel_id: 1, metafield_id: 'a6148301-ca4e-54b8-8136-054a5667b6eb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `metafield_id` | `string` | Yes | The ID of the metafield. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Common Metafield properties. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSite
+
+`channels.getSite`
+
+Get Channel Site. BigCommerce GET /v3/channels/&#123;channel_id&#125;/site.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.getSite({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  channel_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ssl_status?: string | null,
+  urls?: {
+    url?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  is_checkout_url_customized?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`channels.list`
+
+List Channels. BigCommerce GET /v3/channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `currencies` | No | Channels subresources that can be included in the response. |
+| `available` | `boolean` | No | Filter items based on whether the channel is currently available for integration. Setting this query parameter to `true` will return channels with the status of `prelaunch`, `active` , `inactive`, `connected`, and `requires_action`. Setting this query parameter to `false` will return channels with the status of `disconnected`, `archived`, `deleted`, and `terminated`. |
+| `status:in` | `(prelaunch \| active \| inactive \| connected \| disconnected \| archived \| deleted \| terminated \| requires_action)[]` | No | Filter items by a comma-separated list of statuses. |
+| `type:in` | `(marketplace \| marketing \| pos \| storefront)[]` | No | Filter items by a comma-separated list of types. |
+| `platform:in` | `string[]` | No | Filter items by a comma-separated list of platforms. For a list of supported platforms, see [Platform](/developer/api-reference/rest/admin/management/channels#platform). |
+| `date_created` | `string` | No | Filter items by date created. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. |
+| `date_created:min` | `string` | No | Filter items by minimum date created. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields created after this date. |
+| `date_created:max` | `string` | No | Filter items by maximum date created. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields created before this date. |
+| `date_modified` | `string` | No | Filter items by date modified. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. |
+| `date_modified:min` | `string` | No | Filter items by minimum date modified. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields modified after this date. |
+| `date_modified:max` | `string` | No | Filter items by maximum date modified. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields modified before this date. |
+| `limit` | `number` | No | Controls the number of items per page for paginated responses. |
+| `page` | `number` | No | Specifies the page number for a paginated response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  external_id?: string | null,
+  is_listable_from_ui?: boolean | null,
+  is_enabled?: boolean | null,
+  is_visible?: boolean | null,
+  status?: string | null,
+  name?: string | null,
+  type?: string | null,
+  platform?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  icon_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    per_page?: number | null,
+    total?: number | null,
+    count?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllCurrencyAssignments
+
+`channels.listAllCurrencyAssignments`
+
+List Channels Currency Assignments. BigCommerce GET /v3/channels/currency-assignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.listAllCurrencyAssignments({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: number | null,
+  enabled_currencies?: string[] | null,
+  default_currency?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllMetafields
+
+`channels.listAllMetafields`
+
+List Channel Metafields. BigCommerce GET /v3/channels/metafields.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.listAllMetafields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. |
+| `key` | `string` | No | Filter based on a metafieldʼs key. |
+| `key:in` | `string[]` | No | Filter based on comma-separated metafieldʼs keys. Could be used with vanilla `key` query parameter. |
+| `namespace` | `string` | No | Filter based on a metafieldʼs namespace. |
+| `namespace:in` | `string[]` | No | Filter based on comma-separated metafieldʼs namespaces. Could be used with vanilla `namespace` query parameter. |
+| `direction` | `asc \| desc` | No | Sort direction. Acceptable values are: `asc`, `desc`. |
+| `include_fields` | `(resource_id \| key \| value \| namespace \| permission_set \| resource_type \| description \| owner_client_id \| date_created \| date_modified)[]` | No | Fields to include, in a comma-separated list. The ID and the specified fields will be returned. |
+| `date_modified:min` | `string` | No | Filter items by minimum date modified. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields modified after this date. |
+| `date_modified:max` | `string` | No | Filter items by maximum date modified. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields modified before this date. |
+| `date_created:min` | `string` | No | Filter items by minimum date created. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields created after this date. |
+| `date_created:max` | `string` | No | Filter items by maximum date created. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields created before this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listListings
+
+`channels.listListings`
+
+List Channel Listings. BigCommerce GET /v3/channels/&#123;channel_id&#125;/listings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.listListings({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `limit` | `number` | No | Controls the number of items per page for paginated responses. |
+| `after` | `number` | No | Specifies the prior listing ID in a limited (paginated) list of listings. |
+| `product_id:in` | `number[]` | No | Filter items by a comma-separated list of product IDs. |
+| `date_created` | `string` | No | Filter items by date created. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. |
+| `date_created:min` | `string` | No | Filter items by minimum date created. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields created after this date. |
+| `date_created:max` | `string` | No | Filter items by maximum date created. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields created before this date. |
+| `date_modified` | `string` | No | Filter items by date modified. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. |
+| `date_modified:min` | `string` | No | Filter items by minimum date modified. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields modified after this date. |
+| `date_modified:max` | `string` | No | Filter items by maximum date modified. For example, `date_created=2024-05-14T09:34:00` or `date_created=2024-05-14`. Returns metafields modified before this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: number | null,
+  listing_id?: number | null,
+  external_id?: string | null,
+  product_id?: number | null,
+  state?: string | null,
+  name?: string | null,
+  description?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  variants?: {
+    channel_id?: number | null,
+    product_id?: number | null,
+    variant_id?: number | null,
+    external_id?: string | null,
+    state?: string | null,
+    name?: string | null,
+    description?: string | null,
+    date_created?: string | null,
+    date_modified?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    total?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null,
+    total_pages?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetafields
+
+`channels.listMetafields`
+
+List Channel Metafields. BigCommerce GET /v3/channels/&#123;channel_id&#125;/metafields.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.listMetafields({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. |
+| `key` | `string` | No | Filter based on a metafieldʼs key. |
+| `namespace` | `string` | No | Filter based on a metafieldʼs namespace. |
+| `direction` | `asc \| desc` | No | Sort direction. Acceptable values are: `asc`, `desc`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    per_page?: number | null,
+    total?: number | null,
+    count?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSingleCurrencyAssignments
+
+`channels.listSingleCurrencyAssignments`
+
+List Channel Currency Assignments. BigCommerce GET /v3/channels/&#123;channel_id&#125;/currency-assignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.channels.listSingleCurrencyAssignments({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details about currency assignments for a specific channel. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: number | null,
+  enabled_currencies?: string[] | null,
+  default_currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`channels.update`
+
+Update Channel. BigCommerce PUT /v3/channels/&#123;channel_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.update({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `external_id` | `string` | No | Associated ID within a system / platform outside of BC. |
+| `is_listable_from_ui` | `boolean` | No | Indicates if a channel can create listings from the BigCommerce UI. Default value for this field is based on the channel type and platform combination if not specified on create. |
+| `is_visible` | `boolean` | No | Indicates if a channel is visible in the BigCommerce control panel. If `false`, the channel will not show in Channel Manager or in channels dropdowns elsewhere in the UI. Default value for this field is `true` if not specified on create. |
+| `name` | `string` | No | Name of the channel as it will appear in the store control panel. The only characters it can include are Latin alphabet letters, Arabic numerals, dashes, and underscores. |
+| `status` | `active \| prelaunch \| inactive \| connected \| disconnected \| archived \| deleted \| terminated \| requires_action` | No | The status of the channel; channel `type`, `platform`, and `status` must be a [valid combination](/developer/api-reference/rest/admin/management/channels#status). `terminated` is not valid for `PUT` or `POST` requests. `deleted` is not valid for `POST` requests. `prelaunch` is not valid for `PUT` requests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  external_id?: string | null,
+  is_listable_from_ui?: boolean | null,
+  is_enabled?: boolean | null,
+  is_visible?: boolean | null,
+  status?: string | null,
+  name?: string | null,
+  type?: string | null,
+  platform?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  icon_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCheckoutUrl
+
+`channels.updateCheckoutUrl`
+
+Upsert Siteʼs Checkout URL. BigCommerce PUT /v3/channels/&#123;channel_id&#125;/site/checkout-url.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.updateCheckoutUrl({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `url` | `string` | No | Unique site checkout URL. It must be valid and a sub-domain of the primary channel URL. Note: The API will change all URLs using the HTTP protocol to HTTPS. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the site. |
+| `url` | `string \| null` | No | The fully qualified URL (including host and scheme) where this site is hosted. All URLs generated for this site will be appended to this. |
+| `channel_id` | `number \| null` | No | The channel to which this site is attached. Each site belongs to a single channel, and each channel can have either zero or more sites. |
+| `created_at` | `string \| null` | No | The date-time that this site was created, formatted as an [RFC-3339](https://www.ietf.org/rfc/rfc3339.txt) string. |
+| `updated_at` | `string \| null` | No | The date-time that this site was last updated, formatted as an [RFC-3339](https://www.ietf.org/rfc/rfc3339.txt) string. |
+| `ssl_status` | `string \| null` | No | Indicates if a private/dedicated SSL is installed on this site, or if itʼs using shared SSL. |
+| `urls` | `object[] \| null` | No | All URLs that belong to the site, including `primary`, `canonical`, and `checkout` URLs. |
+| `is_checkout_url_customized` | `boolean \| null` | No | Indicates whether the channel uses a custom checkout domain. When `false`, the checkout domain falls back to the default channel’s primary URL. |
+
+<AccordionGroup>
+<Accordion title="urls full type">
+
+```text
+{
+  url?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateListings
+
+`channels.updateListings`
+
+Update Channel Listings. BigCommerce PUT /v3/channels/&#123;channel_id&#125;/listings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.updateListings({
+	channel_id: 1,
+	body: [{
+		listing_id: 1,
+		product_id: 1,
+		state: 'active',
+		variants: [{ product_id: 1, variant_id: 1, state: 'active' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listing_id: number,
+  product_id: number,
+  external_id?: string,
+  state: active | disabled | error | pending | pending_disable | pending_delete | partially_rejected | queued | rejected | submitted | deleted,
+  name?: string,
+  description?: string,
+  variants: {
+    product_id: number,
+    variant_id: number,
+    external_id?: string,
+    state: active | disabled | error | pending | pending_disable | pending_delete | queued | rejected | submitted | deleted,
+    name?: string,
+    description?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: number | null,
+  listing_id?: number | null,
+  external_id?: string | null,
+  product_id?: number | null,
+  state?: string | null,
+  name?: string | null,
+  description?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  variants?: {
+    channel_id?: number | null,
+    product_id?: number | null,
+    variant_id?: number | null,
+    external_id?: string | null,
+    state?: string | null,
+    name?: string | null,
+    description?: string | null,
+    date_created?: string | null,
+    date_modified?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    total?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null,
+    total_pages?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetafield
+
+`channels.updateMetafield`
+
+Update Channel Metafield. BigCommerce PUT /v3/channels/&#123;channel_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.updateMetafield({ channel_id: 1, metafield_id: 'a6148301-ca4e-54b8-8136-054a5667b6eb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `metafield_id` | `string` | Yes | The ID of the metafield. |
+| `namespace` | `string` | No | Namespace for the metafield, for organizational purposes. |
+| `key` | `string` | No | The name of the field. |
+| `value` | `string` | No | The value of the field. |
+| `permission_set` | `app_only \| read \| write \| read_and_sf_access \| write_and_sf_access` | No | Determines the visibility and writeability of the field by other API consumers. \|Value\|Description \|-\|-\| \|`app_only`\|Private to the app that owns the field\| \|`read`\|Visible to other API consumers\| \|`write`\|Open for reading and writing by other API consumers\| \|`read_and_sf_access`\|Visible to other API consumers, including on storefront\| \|`write_and_sf_access`\|Open for reading and writing by other API consumers, including on storefront\| |
+| `description` | `string` | No | Description for the metafield. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Common Metafield properties. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetafields
+
+`channels.updateMetafields`
+
+Update Multiple Metafields. BigCommerce PUT /v3/channels/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.updateMetafields({
+	body: [{ id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission_set?: app_only | read | write | read_and_sf_access | write_and_sf_access,
+  namespace?: string,
+  key?: string,
+  value?: string,
+  description?: string,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMultipleCurrencyAssignments
+
+`channels.updateMultipleCurrencyAssignments`
+
+Update Multiple Channels Currency Assignments. BigCommerce PUT /v3/channels/currency-assignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.updateMultipleCurrencyAssignments({
+	body: [{
+		channel_id: 1,
+		enabled_currencies: ['USD'],
+		default_currency: 'USD',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_id: number,
+  enabled_currencies: string[],
+  default_currency: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: number | null,
+  enabled_currencies?: string[] | null,
+  default_currency?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSingleCurrencyAssignments
+
+`channels.updateSingleCurrencyAssignments`
+
+Update Channel Currency Assignments. BigCommerce PUT /v3/channels/&#123;channel_id&#125;/currency-assignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.updateSingleCurrencyAssignments({
+	channel_id: 1,
+	enabled_currencies: ['USD'],
+	default_currency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `enabled_currencies` | `string[]` | Yes | Currencies that are enabled for the specified channel in [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) three character alphabetic format. |
+| `default_currency` | `string` | Yes | Default currency for the channel in [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) three character alphabetic format. Will be used on storefront when other currencies cannot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details about currency assignments for a specific channel. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: number | null,
+  enabled_currencies?: string[] | null,
+  default_currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSite
+
+`channels.updateSite`
+
+Update Channel Site. BigCommerce PUT /v3/channels/&#123;channel_id&#125;/site.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.channels.updateSite({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The ID of a channel. |
+| `url` | `string` | No | The Fully Qualified URL (including host and scheme) where this site is hosted. All URLs generated for this site will be appended to this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  channel_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ssl_status?: string | null,
+  urls?: {
+    url?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  is_checkout_url_customized?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

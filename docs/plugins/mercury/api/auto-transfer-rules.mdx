@@ -1,0 +1,98 @@
+---
+title: "Mercury API: Auto Transfer Rules"
+sidebarTitle: "Auto Transfer Rules"
+description: "Mercury API reference for Auto Transfer Rules: 1 `mercury.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`autoTransferRules.list`
+
+Get all auto-transfer rules. Mercury GET /api/v1/auto-transfer-rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.autoTransferRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | No | ID for a Mercury account. |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the auto-transfer rule to start the page after (exclusive). When provided, results will begin with the auto-transfer rule immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the auto-transfer rule to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | Cursors for navigating to the next and previous pages. |
+| `rules` | `object[] \| null` | No | Rules in the current page. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  controlledAccountId?: string | null,
+  description?: string | null,
+  details?: {
+    contents?: {
+      reservoirAccounts?: {
+        accountId?: string | null,
+        amount?: number | null
+      }[] | null
+    } | null,
+    kind?: string | null
+  } | {
+    contents?: {
+      reservoirAccounts?: {
+        accountId?: string | null,
+        percentage?: number | null
+      }[] | null
+    } | null,
+    kind?: string | null
+  } | {
+    contents?: {
+      lowerBound?: number | null | null,
+      reservoirAccountId?: string | null,
+      targetBalance?: number | null,
+      upperBound?: number | null | null
+    } | null,
+    kind?: string | null
+  } | null,
+  frequency?: string | null,
+  id?: string | null,
+  isPaused?: boolean | null,
+  name?: string | null,
+  nextTransferAt?: string | null | null,
+  nickname?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

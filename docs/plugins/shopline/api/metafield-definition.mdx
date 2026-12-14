@@ -1,0 +1,366 @@
+---
+title: "SHOPLINE API: Metafield Definition"
+sidebarTitle: "Metafield Definition"
+description: "SHOPLINE API reference for Metafield Definition: 5 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAMetafieldDefinition
+
+`metafieldDefinition.createAMetafieldDefinition`
+
+Create a metafield definition for a specific resource, such as products or orders.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.metafieldDefinition.createAMetafieldDefinition({
+	definition: {
+		name: 'example',
+		namespace: 'example',
+		owner_resource: 'example',
+		key: 'example',
+		type: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definition` | `object` | Yes | Metafield definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  access?: {
+    admin?: string
+  },
+  description?: string,
+  key: string,
+  name: string,
+  namespace: string,
+  owner_resource: string,
+  type: string,
+  validations?: {
+    name?: string,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  definition?: {
+    access?: {
+      admin?: string | null
+    } | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    owner_resource?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    validations?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAMetafieldDefinition
+
+`metafieldDefinition.deleteAMetafieldDefinition`
+
+Delete a metafield definition. SHOPLINE applies this operation to the authenticated store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.metafieldDefinition.deleteAMetafieldDefinition({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The ID of the metafield definition. |
+| `delete_all_associated_metafields` | `boolean` | No | Indicates whether to simultaneously delete all metafield values when the metafield definition is deleted. - `true`: Delete metafield definition and values. - `false`: Does not delete the metafield values, but the metafield definition will no longer be visible in the SHOPLINE Admin. Default value: `true` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Shopline accepted the call. |
+| `status` | `number` | Yes | — |
+| `pageInfo` | `object` | No | — |
+| `body` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  next?: string,
+  previous?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAMetafieldDefinition
+
+`metafieldDefinition.getAMetafieldDefinition`
+
+Get the information of a metafield definition under a specific resource, such as products or orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.metafieldDefinition.getAMetafieldDefinition({ id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the metafield definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  definition?: {
+    access?: {
+      admin?: string | null
+    } | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    owner_resource?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    validations?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMetafieldDefinitions
+
+`metafieldDefinition.getMetafieldDefinitions`
+
+Get a list of metafield definitions. Specify query parameters to limit and filter the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.metafieldDefinition.getMetafieldDefinitions({ owner_resource: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | No | A unique identifier for a metafield definition within its `namespace`. Only letters, numbers, hyphens, and underscores are supported. Minimum length: 3 Maximum length: 30 |
+| `namespace` | `string` | No | The namespace of the metafield definition. A metafield definition can be uniquely identified by its `key` and `namespace`. Only letters, numbers, hyphens, and underscores are supported. Minimum length: 2 Maximum length: 50 |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `updated_at_max` | `string` | No | Specify the latest update date and time for metafield definitions to query. Metafield definitions updated at and before this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `access_admin` | `string` | No | The access permission for the metafield definition. Valid values are: - `MERCHANT_READ_WRITE`: Merchants can read and write. - `MERCHANT_READ`: Merchants have read-only access. - `PUBLIC_READ`: The public has read-only access. - `PRIVATE`: Accessible only to the current app. - `NONE`: No explicit permission set. |
+| `definition_state` | `string` | No | The state of the metafield definition. Valid values are: - `CREATED`: Metafield definitions that have been created and are currently valid. - `ALL`: Metafield definitions in any state. Default value: `CREATED` |
+| `limit` | `string` | No | The maximum number of metafield definitions to return. Value range: 1-250 Default value: `50` |
+| `owner_resource` | `string` | Yes | The type of the resource to which the metafield definition belongs. Valid values are: - `products`: Products - `variants`: Product variants - `collections`: Product collections - `customers`: Customers - `orders`: Orders - `pages`: Pages - `blogs`: Blogs - `articles`: Articles - `shop`: Store |
+| `since_id` | `string` | No | The ID of a specific metafield definition. Start querying metafield definitions from this specified ID (excluding this ID). |
+| `type` | `string` | No | The data type for the metafield definition. Valid values are: - `single_line_text_field`: A single-line text field - `list.single_line_text_field`: Multiple single-line text fields - `multi_line_text_field`: Multi-line text field - `color`: A single color - `list.color`: Multiple colors - `date`: A single date - `list.date`: Multiple dates - `date_time`: A single date and time. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). - `list.date_time`: Multiple dates and times. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). - `url`: A single URL - `list.url`: Multiple URLs - `file_reference`: A single file. Support a PDF or image file within 10 MB. Supported image formats: JPG, JPEG, PNG, and GIF. - `list.file_reference`: Multiple files. Support PDF or image files and each file must be within 10 MB. Supported image formats: JPG, JPEG, PNG, and GIF. - `json`: JSON - `weight`: A single weight with a unit - `list.weight`: Multiple weights with units - `volume`: A single volume with a unit - `list.volume`: Multiple volumes with units - `dimension`: A single size with a unit - `list.dimension`: Multiple sizes with units - `number_integer`: A single integer - `list.number_integer`: Multiple integers - `number_decimal`: A single decimal - `list.number_decimal`: Multiple decimals - `rating`: A single rating - `list.rating`: Multiple ratings - `page_reference`: A single page - `list.page_reference`: Multiple pages - `product_reference`: A single product - `list.product_reference`: Multiple products - `variant_reference`: A single product variant - `list.variant_reference`: Multiple product variants - `collection_reference`: A single product collection - `list.collection_reference`: Multiple product collections - `boolean`: Boolean type. Valid values are `true` and `false`. - `money`: Amount with a currency For more information about metafields, refer to [Guide to Using Metafields Feature](https://help.shopline.com/hc/en-001/articles/7095355017113). |
+| `updated_at_min` | `string` | No | Specify the earliest update date and time for metafield definitions to query. Metafield definitions updated at and after this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `created_at_max` | `string` | No | Specify the latest creation date and time for metafield definitions to query. Metafield definitions created at and before this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `created_at_min` | `string` | No | Specify the earliest creation date and time for metafield definitions to query. Metafield definitions created at and after this time are returned. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    metafield_definitions?: {
+      access?: {
+        admin?: string | null
+      } | null,
+      created_at?: string | null,
+      description?: string | null,
+      id?: number | null,
+      key?: string | null,
+      name?: string | null,
+      namespace?: string | null,
+      owner_resource?: string | null,
+      type?: string | null,
+      updated_at?: string | null,
+      validations?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAMetafieldDefinition
+
+`metafieldDefinition.updateAMetafieldDefinition`
+
+Update a metafield definition for a specific resource, such as products or orders.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.metafieldDefinition.updateAMetafieldDefinition({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definition` | `object` | No | Metafield definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  access?: {
+    admin?: string
+  },
+  description?: string,
+  key: string,
+  name?: string,
+  namespace: string,
+  owner_resource: string,
+  validations?: {
+    name?: string,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  definition?: {
+    access?: {
+      admin?: string | null
+    } | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    owner_resource?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    validations?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

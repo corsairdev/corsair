@@ -1,0 +1,1324 @@
+---
+title: "Skyvern API: Runs"
+sidebarTitle: "Runs"
+description: "Skyvern API reference for Runs: 9 `skyvern.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Skyvern API reference](/plugins/skyvern/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`runs.cancel`
+
+Cancel a run (task or workflow).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.runs.cancel({ run_id: 'tsk_v2_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The id of the task run or the workflow run to cancel. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## cancelMany
+
+`runs.cancelMany`
+
+Cancel multiple runs (tasks or workflows) in a single request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.runs.cancelMany({
+	run_ids: ['tsk_v2_123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_ids` | `string[]` | Yes | List of run IDs to cancel |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cancelled` | `string[] \| null` | No | Run IDs that were successfully cancelled |
+| `failed` | `string[] \| null` | No | Run IDs that could not be cancelled |
+
+
+
+---
+
+## get
+
+`runs.get`
+
+Get run information (task run, workflow run).
+
+**Risk:** `read`
+
+```ts
+await corsair.skyvern.api.runs.get({ run_id: 'tsk_v2_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The id of the task run or the workflow run. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  run_type: workflow_run
+}& {
+  run_id?: string | null,
+  status?: string | null,
+  output?: {
+  } | any[] | string | null | null,
+  downloaded_files?: {
+    url?: string | null,
+    checksum?: string | null | null,
+    filename?: string | null | null,
+    file_size?: number | null | null,
+    modified_at?: string | null | null,
+    artifact_id?: string | null | null
+  }[] | null | null,
+  recording_url?: string | null | null,
+  recording_archived?: boolean | null,
+  screenshot_urls?: string[] | null | null,
+  failure_reason?: string | null | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  queued_at?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  app_url?: string | null | null,
+  browser_session_id?: string | null | null,
+  browser_profile_id?: string | null | null,
+  max_screenshot_scrolls?: number | null | null,
+  script_run?: {
+    ai_fallback_triggered?: boolean | null,
+    script_id?: string | null | null,
+    script_revision_id?: string | null | null
+  } | null | null,
+  errors?: {
+  }[] | null | null,
+  step_count?: number | null | null,
+  run_type?: string | null,
+  attempt?: number | null,
+  retry_pending?: boolean | null,
+  next_attempt_at?: string | null | null,
+  attempts?: {
+    attempt_number?: number | null,
+    status?: string | null,
+    failure_reason?: string | null | null,
+    error_codes?: string[] | null,
+    started_at?: string | null | null,
+    finished_at?: string | null | null,
+    retry_decision?: string | null | null,
+    decision_reason?: string | null | null,
+    next_attempt_at?: string | null | null,
+    webhook_sent_at?: string | null | null
+  }[] | null,
+  run_with?: string | null,
+  ai_fallback?: boolean | null | null,
+  script_id?: string | null | null,
+  browser_seed_source?: string | null | null,
+  browser_settings_receipt?: {
+    requested_timezone_id?: string | null,
+    actual_timezone_id?: string | null | null,
+    source?: string | null,
+    status?: string | null,
+    warning?: string | null | null
+  } | null | null,
+  run_request?: {
+    workflow_id?: string | null,
+    parameters?: {
+    } | null | null,
+    title?: string | null | null,
+    proxy_location?: string | {
+      country?: string | null,
+      subdivision?: string | null | null,
+      city?: string | null | null,
+      isISP?: boolean | null
+    } | {
+    } | null | null,
+    webhook_url?: string | null | null,
+    totp_url?: string | null | null,
+    totp_identifier?: string | null | null,
+    otp_request_id?: string | null | null,
+    browser_session_id?: string | null | null,
+    reuse_browser_session?: boolean | null | null,
+    browser_profile_id?: string | null | null,
+    start_fresh_browser?: boolean | null,
+    max_screenshot_scrolls?: number | null | null,
+    max_elapsed_time_minutes?: number | null | null,
+    extra_http_headers?: Record<string, string> | null | null,
+    cdp_connect_headers?: Record<string, string> | null | null,
+    browser_address?: string | null | null,
+    ai_fallback?: boolean | null | null,
+    run_with?: string | null | null,
+    browser_type?: string | null | null,
+    run_metadata?: Record<string, string> | null | null,
+    file_ids?: string[] | null | null
+  } | null | null
+} | {
+  run_type: task_v1 | task_v2 | task_v3 | openai_cua | anthropic_cua | ui_tars
+}& {
+  run_id?: string | null,
+  status?: string | null,
+  output?: {
+  } | any[] | string | null | null,
+  downloaded_files?: {
+    url?: string | null,
+    checksum?: string | null | null,
+    filename?: string | null | null,
+    file_size?: number | null | null,
+    modified_at?: string | null | null,
+    artifact_id?: string | null | null
+  }[] | null | null,
+  recording_url?: string | null | null,
+  recording_archived?: boolean | null,
+  screenshot_urls?: string[] | null | null,
+  failure_reason?: string | null | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  queued_at?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  app_url?: string | null | null,
+  browser_session_id?: string | null | null,
+  browser_profile_id?: string | null | null,
+  max_screenshot_scrolls?: number | null | null,
+  script_run?: {
+    ai_fallback_triggered?: boolean | null,
+    script_id?: string | null | null,
+    script_revision_id?: string | null | null
+  } | null | null,
+  errors?: {
+  }[] | null | null,
+  step_count?: number | null | null,
+  run_type?: string | null,
+  run_request?: {
+    prompt?: string | null,
+    url?: string | null | null,
+    engine?: string | null,
+    title?: string | null | null,
+    proxy_location?: string | {
+      country?: string | null,
+      subdivision?: string | null | null,
+      city?: string | null | null,
+      isISP?: boolean | null
+    } | {
+    } | null | null,
+    data_extraction_schema?: {
+    } | any[] | string | null | null,
+    error_code_mapping?: Record<string, string> | null | null,
+    max_steps?: number | null | null,
+    webhook_url?: string | null | null,
+    totp_identifier?: string | null | null,
+    otp_request_id?: string | null | null,
+    totp_url?: string | null | null,
+    browser_session_id?: string | null | null,
+    browser_profile_id?: string | null | null,
+    start_fresh_browser?: boolean | null,
+    model?: {
+    } | null | null,
+    extra_http_headers?: Record<string, string> | null | null,
+    cdp_connect_headers?: Record<string, string> | null | null,
+    publish_workflow?: boolean | null,
+    include_action_history_in_verification?: boolean | null | null,
+    max_screenshot_scrolls?: number | null | null,
+    browser_address?: string | null | null,
+    run_with?: string | null | null,
+    file_ids?: string[] | null | null
+  } | null | null
+} | {
+  run_type?: string
+}& (
+  {
+    run_id?: string | null,
+    status?: string | null,
+    output?: {
+    } | any[] | string | null | null,
+    downloaded_files?: {
+      url?: string | null,
+      checksum?: string | null | null,
+      filename?: string | null | null,
+      file_size?: number | null | null,
+      modified_at?: string | null | null,
+      artifact_id?: string | null | null
+    }[] | null | null,
+    recording_url?: string | null | null,
+    recording_archived?: boolean | null,
+    screenshot_urls?: string[] | null | null,
+    failure_reason?: string | null | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    queued_at?: string | null | null,
+    started_at?: string | null | null,
+    finished_at?: string | null | null,
+    app_url?: string | null | null,
+    browser_session_id?: string | null | null,
+    browser_profile_id?: string | null | null,
+    max_screenshot_scrolls?: number | null | null,
+    script_run?: {
+      ai_fallback_triggered?: boolean | null,
+      script_id?: string | null | null,
+      script_revision_id?: string | null | null
+    } | null | null,
+    errors?: {
+    }[] | null | null,
+    step_count?: number | null | null,
+    run_type?: string | null,
+    run_request?: {
+      prompt?: string | null,
+      url?: string | null | null,
+      engine?: string | null,
+      title?: string | null | null,
+      proxy_location?: string | {
+        country?: string | null,
+        subdivision?: string | null | null,
+        city?: string | null | null,
+        isISP?: boolean | null
+      } | {
+      } | null | null,
+      data_extraction_schema?: {
+      } | any[] | string | null | null,
+      error_code_mapping?: Record<string, string> | null | null,
+      max_steps?: number | null | null,
+      webhook_url?: string | null | null,
+      totp_identifier?: string | null | null,
+      otp_request_id?: string | null | null,
+      totp_url?: string | null | null,
+      browser_session_id?: string | null | null,
+      browser_profile_id?: string | null | null,
+      start_fresh_browser?: boolean | null,
+      model?: {
+      } | null | null,
+      extra_http_headers?: Record<string, string> | null | null,
+      cdp_connect_headers?: Record<string, string> | null | null,
+      publish_workflow?: boolean | null,
+      include_action_history_in_verification?: boolean | null | null,
+      max_screenshot_scrolls?: number | null | null,
+      browser_address?: string | null | null,
+      run_with?: string | null | null,
+      file_ids?: string[] | null | null
+    } | null | null
+  } | {
+    run_id?: string | null,
+    status?: string | null,
+    output?: {
+    } | any[] | string | null | null,
+    downloaded_files?: {
+      url?: string | null,
+      checksum?: string | null | null,
+      filename?: string | null | null,
+      file_size?: number | null | null,
+      modified_at?: string | null | null,
+      artifact_id?: string | null | null
+    }[] | null | null,
+    recording_url?: string | null | null,
+    recording_archived?: boolean | null,
+    screenshot_urls?: string[] | null | null,
+    failure_reason?: string | null | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    queued_at?: string | null | null,
+    started_at?: string | null | null,
+    finished_at?: string | null | null,
+    app_url?: string | null | null,
+    browser_session_id?: string | null | null,
+    browser_profile_id?: string | null | null,
+    max_screenshot_scrolls?: number | null | null,
+    script_run?: {
+      ai_fallback_triggered?: boolean | null,
+      script_id?: string | null | null,
+      script_revision_id?: string | null | null
+    } | null | null,
+    errors?: {
+    }[] | null | null,
+    step_count?: number | null | null,
+    run_type?: string | null,
+    attempt?: number | null,
+    retry_pending?: boolean | null,
+    next_attempt_at?: string | null | null,
+    attempts?: {
+      attempt_number?: number | null,
+      status?: string | null,
+      failure_reason?: string | null | null,
+      error_codes?: string[] | null,
+      started_at?: string | null | null,
+      finished_at?: string | null | null,
+      retry_decision?: string | null | null,
+      decision_reason?: string | null | null,
+      next_attempt_at?: string | null | null,
+      webhook_sent_at?: string | null | null
+    }[] | null,
+    run_with?: string | null,
+    ai_fallback?: boolean | null | null,
+    script_id?: string | null | null,
+    browser_seed_source?: string | null | null,
+    browser_settings_receipt?: {
+      requested_timezone_id?: string | null,
+      actual_timezone_id?: string | null | null,
+      source?: string | null,
+      status?: string | null,
+      warning?: string | null | null
+    } | null | null,
+    run_request?: {
+      workflow_id?: string | null,
+      parameters?: {
+      } | null | null,
+      title?: string | null | null,
+      proxy_location?: string | {
+        country?: string | null,
+        subdivision?: string | null | null,
+        city?: string | null | null,
+        isISP?: boolean | null
+      } | {
+      } | null | null,
+      webhook_url?: string | null | null,
+      totp_url?: string | null | null,
+      totp_identifier?: string | null | null,
+      otp_request_id?: string | null | null,
+      browser_session_id?: string | null | null,
+      reuse_browser_session?: boolean | null | null,
+      browser_profile_id?: string | null | null,
+      start_fresh_browser?: boolean | null,
+      max_screenshot_scrolls?: number | null | null,
+      max_elapsed_time_minutes?: number | null | null,
+      extra_http_headers?: Record<string, string> | null | null,
+      cdp_connect_headers?: Record<string, string> | null | null,
+      browser_address?: string | null | null,
+      ai_fallback?: boolean | null | null,
+      run_with?: string | null | null,
+      browser_type?: string | null | null,
+      run_metadata?: Record<string, string> | null | null,
+      file_ids?: string[] | null | null
+    } | null | null
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTimeline
+
+`runs.getTimeline`
+
+Get timeline for a run (workflow run or task_v2 run).
+
+**Risk:** `read`
+
+```ts
+await corsair.skyvern.api.runs.getTimeline({ run_id: 'tsk_v2_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The id of the workflow run or task_v2 run. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  attempt?: number | null,
+  block?: {
+    workflow_run_block_id?: string | null,
+    block_workflow_run_id?: string | null | null,
+    workflow_run_id?: string | null,
+    attempt_number?: number | null | null,
+    organization_id?: string | null,
+    description?: string | null | null,
+    parent_workflow_run_block_id?: string | null | null,
+    block_type?: string | null,
+    label?: string | null | null,
+    status?: string | null | null,
+    output?: {
+    } | any[] | string | null | null,
+    continue_on_failure?: boolean | null,
+    failure_reason?: string | null | null,
+    error_codes?: string[] | null,
+    engine?: string | null | null,
+    task_id?: string | null | null,
+    url?: string | null | null,
+    final_url?: string | null | null,
+    finish_reason?: string | null | null,
+    navigation_goal?: string | null | null,
+    navigation_payload?: {
+    } | any[] | string | null | null,
+    data_extraction_goal?: string | null | null,
+    data_schema?: {
+    } | any[] | string | null | null,
+    terminate_criterion?: string | null | null,
+    complete_criterion?: string | null | null,
+    actions?: {
+      action_type?: string | null,
+      status?: string | null,
+      action_id?: string | null | null,
+      source_action_id?: string | null | null,
+      organization_id?: string | null | null,
+      workflow_run_id?: string | null | null,
+      task_id?: string | null | null,
+      step_id?: string | null | null,
+      step_order?: number | null | null,
+      action_order?: number | null | null,
+      confidence_float?: number | null | null,
+      description?: string | null | null,
+      reasoning?: string | null | null,
+      intention?: string | null | null,
+      response?: string | null | null,
+      element_id?: string | null | null,
+      skyvern_element_hash?: string | null | null,
+      skyvern_element_data?: {
+      } | null | null,
+      screenshot_artifact_id?: string | null | null,
+      tool_call_id?: string | null | null,
+      xpath?: string | null | null,
+      errors?: {
+        error_code?: string | null,
+        reasoning?: string | null,
+        confidence_float?: number | null,
+        error_type?: string | null
+      }[] | null | null,
+      terminal_user_errors?: boolean | null,
+      data_extraction_goal?: string | null | null,
+      output?: {
+      } | any[] | string | null | null,
+      file_name?: string | null | null,
+      file_url?: string | null | null,
+      download_url?: string | null | null,
+      download?: boolean | null | null,
+      download_triggered?: boolean | null | null,
+      downloaded_files?: string[] | null | null,
+      is_upload_file_tag?: boolean | null | null,
+      text?: string | null | null,
+      input_or_select_context?: {
+        intention?: string | null | null,
+        field?: string | null | null,
+        is_required?: boolean | null | null,
+        is_search_bar?: boolean | null | null,
+        is_location_input?: boolean | null | null,
+        is_date_related?: boolean | null | null,
+        date_format?: string | null | null,
+        is_text_captcha?: boolean | null | null
+      } | null | null,
+      option?: {
+        label?: string | null | null,
+        value?: string | null | null,
+        index?: number | null | null
+      } | null | null,
+      is_checked?: boolean | null | null,
+      verified?: boolean | null,
+      click_context?: {
+        thought?: string | null | null,
+        single_option_click?: boolean | null | null,
+        desired_state?: boolean | null | null
+      } | null | null,
+      totp_timing_info?: {
+      } | null | null,
+      has_mini_agent?: boolean | null | null,
+      skip_auto_complete_tab?: boolean | null,
+      started_at?: string | null | null,
+      finished_at?: string | null | null,
+      created_at?: string | null | null,
+      modified_at?: string | null | null,
+      created_by?: string | null | null
+    }[] | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    include_action_history_in_verification?: boolean | null | null,
+    include_extracted_text?: boolean | null,
+    duration?: number | null | null,
+    loop_values?: any[] | null | null,
+    current_value?: string | null | null,
+    current_index?: number | null | null,
+    recipients?: string[] | null | null,
+    attachments?: string[] | null | null,
+    subject?: string | null | null,
+    body?: string | null | null,
+    prompt?: string | null | null,
+    instructions?: string | null | null,
+    positive_descriptor?: string | null | null,
+    negative_descriptor?: string | null | null,
+    executed_branch_id?: string | null | null,
+    executed_branch_expression?: string | null | null,
+    executed_branch_result?: boolean | null | null,
+    executed_branch_next_block?: string | null | null,
+    script_run?: {
+      ai_fallback_triggered?: boolean | null,
+      script_id?: string | null | null,
+      script_revision_id?: string | null | null
+    } | null | null,
+    downloaded_file_count?: number | null | null
+  } | null | null,
+  thought?: {
+    thought_id?: string | null,
+    task_id?: string | null,
+    organization_id?: string | null,
+    workflow_run_id?: string | null | null,
+    workflow_run_block_id?: string | null | null,
+    workflow_id?: string | null | null,
+    workflow_permanent_id?: string | null | null,
+    user_input?: string | null | null,
+    observation?: string | null | null,
+    thought?: string | null | null,
+    answer?: string | null | null,
+    thought_type?: string | null | null,
+    thought_scenario?: string | null | null,
+    output?: {
+    } | null | null,
+    input_token_count?: number | null | null,
+    output_token_count?: number | null | null,
+    reasoning_token_count?: number | null | null,
+    cached_token_count?: number | null | null,
+    thought_cost?: number | null | null,
+    last_llm_model?: string | null | null,
+    created_at?: string | null,
+    modified_at?: string | null
+  } | null | null,
+  children?: {
+    type?: string | null,
+    attempt?: number | null,
+    block?: {
+      workflow_run_block_id?: string | null,
+      block_workflow_run_id?: string | null | null,
+      workflow_run_id?: string | null,
+      attempt_number?: number | null | null,
+      organization_id?: string | null,
+      description?: string | null | null,
+      parent_workflow_run_block_id?: string | null | null,
+      block_type?: string | null,
+      label?: string | null | null,
+      status?: string | null | null,
+      output?: {
+      } | any[] | string | null | null,
+      continue_on_failure?: boolean | null,
+      failure_reason?: string | null | null,
+      error_codes?: string[] | null,
+      engine?: string | null | null,
+      task_id?: string | null | null,
+      url?: string | null | null,
+      final_url?: string | null | null,
+      finish_reason?: string | null | null,
+      navigation_goal?: string | null | null,
+      navigation_payload?: {
+      } | any[] | string | null | null,
+      data_extraction_goal?: string | null | null,
+      data_schema?: {
+      } | any[] | string | null | null,
+      terminate_criterion?: string | null | null,
+      complete_criterion?: string | null | null,
+      actions?: {
+        action_type?: string | null,
+        status?: string | null,
+        action_id?: string | null | null,
+        source_action_id?: string | null | null,
+        organization_id?: string | null | null,
+        workflow_run_id?: string | null | null,
+        task_id?: string | null | null,
+        step_id?: string | null | null,
+        step_order?: number | null | null,
+        action_order?: number | null | null,
+        confidence_float?: number | null | null,
+        description?: string | null | null,
+        reasoning?: string | null | null,
+        intention?: string | null | null,
+        response?: string | null | null,
+        element_id?: string | null | null,
+        skyvern_element_hash?: string | null | null,
+        skyvern_element_data?: {
+        } | null | null,
+        screenshot_artifact_id?: string | null | null,
+        tool_call_id?: string | null | null,
+        xpath?: string | null | null,
+        errors?: {
+          error_code?: string | null,
+          reasoning?: string | null,
+          confidence_float?: number | null,
+          error_type?: string | null
+        }[] | null | null,
+        terminal_user_errors?: boolean | null,
+        data_extraction_goal?: string | null | null,
+        output?: {
+        } | any[] | string | null | null,
+        file_name?: string | null | null,
+        file_url?: string | null | null,
+        download_url?: string | null | null,
+        download?: boolean | null | null,
+        download_triggered?: boolean | null | null,
+        downloaded_files?: string[] | null | null,
+        is_upload_file_tag?: boolean | null | null,
+        text?: string | null | null,
+        input_or_select_context?: {
+          intention?: string | null | null,
+          field?: string | null | null,
+          is_required?: boolean | null | null,
+          is_search_bar?: boolean | null | null,
+          is_location_input?: boolean | null | null,
+          is_date_related?: boolean | null | null,
+          date_format?: string | null | null,
+          is_text_captcha?: boolean | null | null
+        } | null | null,
+        option?: {
+          label?: string | null | null,
+          value?: string | null | null,
+          index?: number | null | null
+        } | null | null,
+        is_checked?: boolean | null | null,
+        verified?: boolean | null,
+        click_context?: {
+          thought?: string | null | null,
+          single_option_click?: boolean | null | null,
+          desired_state?: boolean | null | null
+        } | null | null,
+        totp_timing_info?: {
+        } | null | null,
+        has_mini_agent?: boolean | null | null,
+        skip_auto_complete_tab?: boolean | null,
+        started_at?: string | null | null,
+        finished_at?: string | null | null,
+        created_at?: string | null | null,
+        modified_at?: string | null | null,
+        created_by?: string | null | null
+      }[] | null,
+      created_at?: string | null,
+      modified_at?: string | null,
+      include_action_history_in_verification?: boolean | null | null,
+      include_extracted_text?: boolean | null,
+      duration?: number | null | null,
+      loop_values?: any[] | null | null,
+      current_value?: string | null | null,
+      current_index?: number | null | null,
+      recipients?: string[] | null | null,
+      attachments?: string[] | null | null,
+      subject?: string | null | null,
+      body?: string | null | null,
+      prompt?: string | null | null,
+      instructions?: string | null | null,
+      positive_descriptor?: string | null | null,
+      negative_descriptor?: string | null | null,
+      executed_branch_id?: string | null | null,
+      executed_branch_expression?: string | null | null,
+      executed_branch_result?: boolean | null | null,
+      executed_branch_next_block?: string | null | null,
+      script_run?: {
+        ai_fallback_triggered?: boolean | null,
+        script_id?: string | null | null,
+        script_revision_id?: string | null | null
+      } | null | null,
+      downloaded_file_count?: number | null | null
+    } | null | null,
+    thought?: {
+      thought_id?: string | null,
+      task_id?: string | null,
+      organization_id?: string | null,
+      workflow_run_id?: string | null | null,
+      workflow_run_block_id?: string | null | null,
+      workflow_id?: string | null | null,
+      workflow_permanent_id?: string | null | null,
+      user_input?: string | null | null,
+      observation?: string | null | null,
+      thought?: string | null | null,
+      answer?: string | null | null,
+      thought_type?: string | null | null,
+      thought_scenario?: string | null | null,
+      output?: {
+      } | null | null,
+      input_token_count?: number | null | null,
+      output_token_count?: number | null | null,
+      reasoning_token_count?: number | null | null,
+      cached_token_count?: number | null | null,
+      thought_cost?: number | null | null,
+      last_llm_model?: string | null | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    } | null | null,
+    children?: (recursive)[] | null,
+    created_at?: string | null,
+    modified_at?: string | null
+  }[] | null,
+  created_at?: string | null,
+  modified_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`runs.list`
+
+Paginate tasks and agent runs across the organization, with status and run-type filters. Use runs.listAgents for workflow creation-date bounds.
+
+**Risk:** `read`
+
+```ts
+await corsair.skyvern.api.runs.list({ page: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `status` | `(created \| queued \| running \| paused \| timed_out \| failed \| terminated \| completed \| canceled)[] \| null` | No | — |
+| `search_key` | `string \| null` | No | Case-insensitive substring search (min 3 chars for trigram index) across the run's title, URL, run ID, agent (workflow) ID and inputs, plus a workflow run's webhook callback URL. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. Browser profile and credential IDs apply to workflow runs; a browser session ID also matches a standalone task that used it. |
+| `run_type` | `(task_v1 \| task_v2 \| task_v3 \| workflow_run \| openai_cua \| anthropic_cua \| ui_tars)[] \| null` | No | — |
+| `workflow_permanent_id` | `string[] \| null` | No | Filter to runs of these workflows (agents). Repeat the param to include multiple. |
+| `tags` | `string[] \| null` | No | Filter by run tags. Each term is a label (`production`), a group (`env:*`), or a group:label (`env:prod`). Repeat the param or comma-separate (`?tags=env:prod,env:staging`). AND across distinct terms, OR within a group's labels (`?tags=customer:acme,env:prod,env:staging` -&gt; customer=acme AND env in (prod, staging)). A label term matches the value across any/no group. Matches current tag values only. |
+| `failure_category` | `string \| null` | No | Exact-match filter on a workflow run's top classifier failure category (`failure_category[0].category`). Only failed, terminated, and timed_out runs are eligible; canceled runs are never returned by this filter. Applies to `run_type=workflow_run` only — combined with a task run_type it matches nothing. |
+| `exclude_ember_runs` | `boolean` | No | Leave out the test runs that Ember starts while it builds an agent. They are listed by default. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  task_run_id?: string | null,
+  run_id?: string | null,
+  task_run_type?: string | null,
+  status?: string | null,
+  title?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  created_at?: string | null,
+  workflow_permanent_id?: string | null | null,
+  workflow_deleted?: boolean | null,
+  script_run?: boolean | null,
+  trigger_type?: string | null | null,
+  created_by?: string | null | null,
+  requested_by?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAgents
+
+`runs.listAgents`
+
+List agent workflow runs across the organization. Filter by status, search_key, error_code or workflow creation date. Free-text searches default to the 30 days before created_at_end or the current time when created_at_start is omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.skyvern.api.runs.listAgents({ page: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. |
+| `page_size` | `number` | No | Number of runs to return per page. |
+| `status` | `(created \| queued \| running \| failed \| terminated \| canceled \| timed_out \| completed \| paused)[] \| null` | No | Filter by one or more run statuses. |
+| `search_key` | `string \| null` | No | Case-insensitive substring search across: workflow run ID, parameter key, parameter description, run parameter value, extra HTTP headers and webhook callback URL. A run is returned if any of these fields match. Soft-deleted parameter definitions are excluded from key/description matching. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. The workflow title and workflow permanent ID are matched as well. Without created_at_start, a search other than a complete browser profile, browser session, workflow run or task ID covers only runs created in the 30 days before created_at_end (or before now). |
+| `error_code` | `string \| null` | No | Exact-match filter on the error_code field inside each task's errors JSON array. A run matches if any of its tasks contains an error with a matching error_code. Error codes are user-defined strings set during workflow execution. |
+| `created_at_start` | `string \| null` | No | Only include runs created at or after this timestamp (ISO 8601; a value without an offset is read as UTC). Supplying it replaces the 30-day default window of a free-text search_key. |
+| `created_at_end` | `string \| null` | No | Only include runs created strictly before this timestamp (ISO 8601; a value without an offset is read as UTC). Without created_at_start, a free-text search_key covers the 30 days before this timestamp. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_run_id?: string | null,
+  workflow_id?: string | null,
+  workflow_permanent_id?: string | null,
+  organization_id?: string | null,
+  browser_session_id?: string | null | null,
+  browser_profile_id?: string | null | null,
+  browser_seed_source?: string | null | null,
+  browser_sink_profile_id?: string | null | null,
+  start_fresh_browser?: boolean | null | null,
+  reuse_browser_session?: boolean | null | null,
+  debug_session_id?: string | null | null,
+  status?: string | null,
+  attempt?: number | null,
+  retry_pending?: boolean | null,
+  next_attempt_at?: string | null | null,
+  attempts?: {
+    attempt_number?: number | null,
+    status?: string | null,
+    failure_reason?: string | null | null,
+    error_codes?: string[] | null,
+    started_at?: string | null | null,
+    finished_at?: string | null | null,
+    retry_decision?: string | null | null,
+    decision_reason?: string | null | null,
+    next_attempt_at?: string | null | null,
+    webhook_sent_at?: string | null | null
+  }[] | null,
+  extra_http_headers?: Record<string, string> | null | null,
+  cdp_connect_headers?: Record<string, string> | null | null,
+  proxy_location?: string | {
+    country?: string | null,
+    subdivision?: string | null | null,
+    city?: string | null | null,
+    isISP?: boolean | null
+  } | {
+  } | null | null,
+  webhook_callback_url?: string | null | null,
+  webhook_failure_reason?: string | null | null,
+  totp_verification_url?: string | null | null,
+  totp_identifier?: string | null | null,
+  failure_reason?: string | null | null,
+  failure_category?: {
+  }[] | null | null,
+  retried_from_workflow_run_id?: string | null | null,
+  fallback_attempt?: number | null | null,
+  parent_workflow_run_id?: string | null | null,
+  workflow_title?: string | null | null,
+  max_screenshot_scrolls?: number | null | null,
+  max_elapsed_time_minutes?: number | null | null,
+  browser_address?: string | null | null,
+  run_with?: string | null | null,
+  browser_type?: string | null | null,
+  browser_settings?: {
+    timezone_id?: string | null | null
+  } | null | null,
+  browser_settings_receipt?: {
+    requested_timezone_id?: string | null,
+    actual_timezone_id?: string | null | null,
+    source?: string | null,
+    status?: string | null,
+    warning?: string | null | null
+  } | null | null,
+  script_run?: {
+    ai_fallback_triggered?: boolean | null,
+    script_id?: string | null | null,
+    script_revision_id?: string | null | null
+  } | null | null,
+  job_id?: string | null | null,
+  depends_on_workflow_run_id?: string | null | null,
+  sequential_key?: string | null | null,
+  sequential_credential_id?: string | null | null,
+  ai_fallback?: boolean | null | null,
+  code_gen?: boolean | null | null,
+  trigger_type?: string | null | null,
+  workflow_schedule_id?: string | null | null,
+  ignore_inherited_workflow_system_prompt?: boolean | null,
+  copilot_session_id?: string | null | null,
+  created_by?: string | null | null,
+  credits_used?: number | null,
+  cached_credits_used?: number | null,
+  queued_at?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  ember_session_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByAgent
+
+`runs.listByAgent`
+
+List runs of one agent by permanent ID. Use pagination, search_key, error_code, and status or date filters to find earlier runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.skyvern.api.runs.listByAgent({ workflow_id: 'wpid_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | — |
+| `page` | `number` | No | Page number for pagination. |
+| `page_size` | `number` | No | Number of runs to return per page. |
+| `status` | `(created \| queued \| running \| failed \| terminated \| canceled \| timed_out \| completed \| paused)[] \| null` | No | Filter by one or more run statuses. |
+| `search_key` | `string \| null` | No | Case-insensitive substring search across: workflow run ID, parameter key, parameter description, run parameter value, extra HTTP headers and webhook callback URL. A run is returned if any of these fields match. Soft-deleted parameter definitions are excluded from key/description matching. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. The workflow title and workflow permanent ID are matched as well. |
+| `error_code` | `string \| null` | No | Exact-match filter on the error_code field inside each task's errors JSON array. A run matches if any of its tasks contains an error with a matching error_code. Error codes are user-defined strings set during workflow execution. |
+| `created_at_start` | `string \| null` | No | Only include runs created at or after this UTC timestamp (ISO 8601). |
+| `created_at_end` | `string \| null` | No | Only include runs created strictly before this UTC timestamp (ISO 8601). |
+| `tags` | `string[] \| null` | No | Filter by run tags. Each term is a label (`production`), a group (`env:*`), or a group:label (`env:prod`). Repeat the param or comma-separate (`?tags=env:prod,env:staging`). AND across distinct terms, OR within a group's labels (`?tags=customer:acme,env:prod,env:staging` -&gt; customer=acme AND env in (prod, staging)). A label term matches the value across any/no group. Matches current tag values only. |
+| `include_child_runs` | `boolean` | No | Include child workflow runs — runs started from inside another workflow run. Excluded by default so the history shows only top-level runs. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_run_id?: string | null,
+  workflow_id?: string | null,
+  workflow_permanent_id?: string | null,
+  organization_id?: string | null,
+  browser_session_id?: string | null | null,
+  browser_profile_id?: string | null | null,
+  browser_seed_source?: string | null | null,
+  browser_sink_profile_id?: string | null | null,
+  start_fresh_browser?: boolean | null | null,
+  reuse_browser_session?: boolean | null | null,
+  debug_session_id?: string | null | null,
+  status?: string | null,
+  attempt?: number | null,
+  retry_pending?: boolean | null,
+  next_attempt_at?: string | null | null,
+  attempts?: {
+    attempt_number?: number | null,
+    status?: string | null,
+    failure_reason?: string | null | null,
+    error_codes?: string[] | null,
+    started_at?: string | null | null,
+    finished_at?: string | null | null,
+    retry_decision?: string | null | null,
+    decision_reason?: string | null | null,
+    next_attempt_at?: string | null | null,
+    webhook_sent_at?: string | null | null
+  }[] | null,
+  extra_http_headers?: Record<string, string> | null | null,
+  cdp_connect_headers?: Record<string, string> | null | null,
+  proxy_location?: string | {
+    country?: string | null,
+    subdivision?: string | null | null,
+    city?: string | null | null,
+    isISP?: boolean | null
+  } | {
+  } | null | null,
+  webhook_callback_url?: string | null | null,
+  webhook_failure_reason?: string | null | null,
+  totp_verification_url?: string | null | null,
+  totp_identifier?: string | null | null,
+  failure_reason?: string | null | null,
+  failure_category?: {
+  }[] | null | null,
+  retried_from_workflow_run_id?: string | null | null,
+  fallback_attempt?: number | null | null,
+  parent_workflow_run_id?: string | null | null,
+  workflow_title?: string | null | null,
+  max_screenshot_scrolls?: number | null | null,
+  max_elapsed_time_minutes?: number | null | null,
+  browser_address?: string | null | null,
+  run_with?: string | null | null,
+  browser_type?: string | null | null,
+  browser_settings?: {
+    timezone_id?: string | null | null
+  } | null | null,
+  browser_settings_receipt?: {
+    requested_timezone_id?: string | null,
+    actual_timezone_id?: string | null | null,
+    source?: string | null,
+    status?: string | null,
+    warning?: string | null | null
+  } | null | null,
+  script_run?: {
+    ai_fallback_triggered?: boolean | null,
+    script_id?: string | null | null,
+    script_revision_id?: string | null | null
+  } | null | null,
+  job_id?: string | null | null,
+  depends_on_workflow_run_id?: string | null | null,
+  sequential_key?: string | null | null,
+  sequential_credential_id?: string | null | null,
+  ai_fallback?: boolean | null | null,
+  code_gen?: boolean | null | null,
+  trigger_type?: string | null | null,
+  workflow_schedule_id?: string | null | null,
+  ignore_inherited_workflow_system_prompt?: boolean | null,
+  copilot_session_id?: string | null | null,
+  created_by?: string | null | null,
+  credits_used?: number | null,
+  cached_credits_used?: number | null,
+  queued_at?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  ember_session_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replayWebhook
+
+`runs.replayWebhook`
+
+Retry sending the webhook for a run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.runs.replayWebhook({ run_id: 'tsk_v2_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | The id of the task run or the workflow run. |
+| `body` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| null` | No | Identifier of the run that was replayed |
+| `run_type` | `string \| null` | No | Run type associated with the payload |
+| `default_webhook_url` | `string \| null \| null` | No | Webhook URL stored on the original run configuration |
+| `target_webhook_url` | `string \| null \| null` | No | Webhook URL that the replay attempted to reach |
+| `payload` | `string \| null` | No | JSON payload that was delivered during the replay attempt |
+| `headers` | `Record<string, string> \| null` | No | Signed headers that were generated for the replay attempt |
+| `status_code` | `number \| null \| null` | No | HTTP status code returned by the webhook receiver, if available |
+| `latency_ms` | `number \| null \| null` | No | Round-trip latency in milliseconds for the replay attempt |
+| `response_body` | `string \| null \| null` | No | Always null; the receiver's response body is not returned |
+| `error` | `string \| null \| null` | No | Error message if the replay attempt failed |
+
+
+
+---
+
+## retry
+
+`runs.retry`
+
+Retry a workflow run using its original parameters. Each action costs up to 30 credits (15 for a cached action), with steps capped per task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.runs.retry({ workflow_run_id: 'wr_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_run_id` | `string` | Yes | The id of the workflow run to retry. |
+| `max_steps_override` | `number \| null` | No | — |
+| `otp_request_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| null` | No | Unique identifier for this run. Run ID starts with `tsk_` for task runs and `wr_` for workflow runs. |
+| `status` | `string \| null` | No | — |
+| `output` | `object \| any[] \| string \| null` | No | Output data from the run, if any. Format/schema depends on the data extracted by the run. |
+| `downloaded_files` | `object[] \| null` | No | List of files downloaded during the run |
+| `recording_url` | `string \| null \| null` | No | URL to the recording of the run |
+| `recording_archived` | `boolean \| null` | No | True when the recording exists but has been archived to cold storage and is not currently accessible. |
+| `screenshot_urls` | `string[] \| null \| null` | No | List of last n screenshot URLs in reverse chronological order - the first one the list is the latest screenshot. |
+| `failure_reason` | `string \| null \| null` | No | Reason for failure if the run failed or terminated |
+| `created_at` | `string \| null` | No | Timestamp when this run was created |
+| `modified_at` | `string \| null` | No | Timestamp when this run was last modified |
+| `queued_at` | `string \| null \| null` | No | Timestamp when this run was queued |
+| `started_at` | `string \| null \| null` | No | Timestamp when this run started execution |
+| `finished_at` | `string \| null \| null` | No | Timestamp when this run finished |
+| `app_url` | `string \| null \| null` | No | URL to the application UI where the run can be viewed |
+| `browser_session_id` | `string \| null \| null` | No | ID of the Skyvern persistent browser session used for this run |
+| `browser_profile_id` | `string \| null \| null` | No | ID of the browser profile used for this run |
+| `max_screenshot_scrolls` | `number \| null \| null` | No | The maximum number of scrolls for the post action screenshot. When it's None or 0, it takes the current viewpoint screenshot |
+| `script_run` | `object \| null` | No | The script run result |
+| `errors` | `object[] \| null` | No | The errors for the run |
+| `step_count` | `number \| null \| null` | No | Total number of steps executed in this run |
+| `run_type` | `string \| null` | No | Type of run - always workflow_run for workflow runs |
+| `attempt` | `number \| null` | No | One-based number of the current workflow run attempt |
+| `retry_pending` | `boolean \| null` | No | Whether another attempt is scheduled for this workflow run |
+| `next_attempt_at` | `string \| null \| null` | No | Timestamp when the next workflow run attempt is scheduled |
+| `attempts` | `object[] \| null` | No | Attempts recorded for this workflow run |
+| `run_with` | `string \| null` | No | Whether the workflow run was executed with agent or code |
+| `ai_fallback` | `boolean \| null \| null` | No | Whether to fallback to AI if code run fails. |
+| `script_id` | `string \| null \| null` | No | ID of the cached script used for this workflow run, if any. |
+| `browser_seed_source` | `string \| null \| null` | No | Which layer of the seed-precedence chain seeded this run's browser (provenance). |
+| `browser_settings_receipt` | `object \| null` | No | The timezone the run's browser reported against the one its workflow version requested. Null when the version requests no browser settings or the browser has not been measured yet. |
+| `run_request` | `object \| null` | No | The original request parameters used to start this workflow run |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+} | any[] | string | null | null
+```
+</Accordion>
+
+<Accordion title="downloaded_files full type">
+
+```text
+{
+  url?: string | null,
+  checksum?: string | null | null,
+  filename?: string | null | null,
+  file_size?: number | null | null,
+  modified_at?: string | null | null,
+  artifact_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="script_run full type">
+
+```text
+{
+  ai_fallback_triggered?: boolean | null,
+  script_id?: string | null | null,
+  script_revision_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  attempt_number?: number | null,
+  status?: string | null,
+  failure_reason?: string | null | null,
+  error_codes?: string[] | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  retry_decision?: string | null | null,
+  decision_reason?: string | null | null,
+  next_attempt_at?: string | null | null,
+  webhook_sent_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="browser_settings_receipt full type">
+
+```text
+{
+  requested_timezone_id?: string | null,
+  actual_timezone_id?: string | null | null,
+  source?: string | null,
+  status?: string | null,
+  warning?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="run_request full type">
+
+```text
+{
+  workflow_id?: string | null,
+  parameters?: {
+  } | null | null,
+  title?: string | null | null,
+  proxy_location?: string | {
+    country?: string | null,
+    subdivision?: string | null | null,
+    city?: string | null | null,
+    isISP?: boolean | null
+  } | {
+  } | null | null,
+  webhook_url?: string | null | null,
+  totp_url?: string | null | null,
+  totp_identifier?: string | null | null,
+  otp_request_id?: string | null | null,
+  browser_session_id?: string | null | null,
+  reuse_browser_session?: boolean | null | null,
+  browser_profile_id?: string | null | null,
+  start_fresh_browser?: boolean | null,
+  max_screenshot_scrolls?: number | null | null,
+  max_elapsed_time_minutes?: number | null | null,
+  extra_http_headers?: Record<string, string> | null | null,
+  cdp_connect_headers?: Record<string, string> | null | null,
+  browser_address?: string | null | null,
+  ai_fallback?: boolean | null | null,
+  run_with?: string | null | null,
+  browser_type?: string | null | null,
+  run_metadata?: Record<string, string> | null | null,
+  file_ids?: string[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

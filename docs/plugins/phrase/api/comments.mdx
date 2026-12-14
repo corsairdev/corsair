@@ -1,0 +1,440 @@
+---
+title: "Phrase Strings API: Comments"
+sidebarTitle: "Comments"
+description: "Phrase Strings API reference for Comments: 8 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkRead
+
+`comments.checkRead`
+
+Checks whether the current user has read a comment on a key: returns read true or false (Phrase answers 204 when read, 404 when unread, so a comment id that does not exist also reads as unread).
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.comments.checkRead({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', key_id: '2b4d6f8a0c1e3a5b7d9f1a3c5e7b9d1f', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `key_id` | `string` | Yes | Translation Key ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `read` | `boolean` | Yes | Whether the current user has read the comment. |
+
+
+
+---
+
+## create
+
+`comments.create`
+
+Create a new comment for a key.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.comments.create({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', key_id: '2b4d6f8a0c1e3a5b7d9f1a3c5e7b9d1f', message: 'Some message...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `key_id` | `string` | Yes | Translation Key ID |
+| `message` | `string` | Yes | Comment message |
+| `branch` | `string` | No | specify the branch to use |
+| `locale_ids` | `string[]` | No | specify the locales for the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `has_replies` | `boolean \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `mentioned_users` | `object[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentioned_users full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete an existing comment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.comments.delete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', key_id: '2b4d6f8a0c1e3a5b7d9f1a3c5e7b9d1f', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `key_id` | `string` | Yes | Translation Key ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Get details on a single comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.comments.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', key_id: '2b4d6f8a0c1e3a5b7d9f1a3c5e7b9d1f', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `key_id` | `string` | Yes | Translation Key ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `has_replies` | `boolean \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `mentioned_users` | `object[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentioned_users full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+List all comments for a key.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.comments.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', key_id: '2b4d6f8a0c1e3a5b7d9f1a3c5e7b9d1f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `key_id` | `string` | Yes | Translation Key ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `branch` | `string` | No | specify the branch to use |
+| `query` | `string` | No | Search query for comment messages |
+| `locale_ids` | `string[]` | No | Search comments by their assigned locales |
+| `filters` | `(read \| unread)[]` | No | Specify the filter for the comments. Supported values are `read` and `unread`. Combine both to return all comments (read + unread) without filtering. |
+| `order` | `asc \| desc` | No | Order direction. Defaults to `desc`. Values other than `asc` and `desc` fall back to `desc`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  has_replies?: boolean | null,
+  user?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  mentioned_users?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  }[] | null,
+  locales?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markRead
+
+`comments.markRead`
+
+Marks a comment on a key as read for the current user.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.comments.markRead({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', key_id: '2b4d6f8a0c1e3a5b7d9f1a3c5e7b9d1f', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `key_id` | `string` | Yes | Translation Key ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## markUnread
+
+`comments.markUnread`
+
+Mark a comment as unread.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.comments.markUnread({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', key_id: '2b4d6f8a0c1e3a5b7d9f1a3c5e7b9d1f', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `key_id` | `string` | Yes | Translation Key ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Update an existing comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.comments.update({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', key_id: '2b4d6f8a0c1e3a5b7d9f1a3c5e7b9d1f', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `key_id` | `string` | Yes | Translation Key ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+| `message` | `string` | No | Comment message |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `has_replies` | `boolean \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `mentioned_users` | `object[] \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentioned_users full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

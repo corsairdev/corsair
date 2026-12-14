@@ -1,0 +1,119 @@
+---
+title: "Procore API: Saved Views"
+sidebarTitle: "Saved Views"
+description: "Procore API reference for Saved Views: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listV2
+
+`savedViews.listV2`
+
+List Saved Views V2. Returns the Saved Views a Project user can see: their own plus every project-level Saved View. Saved Views on a Document Collection whose index isn't ready yet are omitted. By default only Saved Views belonging to a Document Collection are returned. Passing `filters[upload_collection_ids]` or `filters[recycle_bin_collection_ids]` scopes the response to Saved Views on those collections instead. A Saved View belongs to at most one collection, so at most one of `document_collection_id`, `upload_collection_id` and `recycle_bin_collection_id` is non-null. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.savedViews.listV2({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID |
+| `project_id` | `string` | Yes | Project ID |
+| `view` | `default \| ids_only` | No | Optional response view. Omit or pass `default` for full Saved View objects. `ids_only` returns an array of ids and raises the `per_page` ceiling from 100 to 5000. The published `per_page` maximum reflects the default view. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `locale` | `de-DE \| en-AE \| en-AU \| en-CA \| en-GB \| en-SG \| en \| es-ES \| es \| fr-CA \| fr-FR \| is-IS \| ja-JP \| pl-PL \| pseudo \| pt-BR \| th-TH \| zh-SG \| zh-TW \| nb-NO \| pt-PT \| it-IT` | No | Language for the response to be translated into |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. Object with whitelisted Field ids as keys and their corresponding MetadataValue id, MetadataValue ids array, or primitive string value as values. Valid filterable fields are: ids, updated_at, document_collection_ids, upload_collection_ids, recycle_bin_collection_ids |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  ids?: string | string[],
+  updated_at?: string | string[],
+  document_collection_ids?: string | string[],
+  upload_collection_ids?: string | string[],
+  recycle_bin_collection_ids?: string | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    tags?: (string | number)[] | null,
+    filters?: {
+      key?: string | number | null,
+      key_type?: string | null,
+      field?: {
+        id?: string | number | null,
+        name?: string | null,
+        type?: string | null,
+        label?: string | number | null,
+        description?: string | number | null
+      } | null,
+      values?: {
+        id?: string | number | null,
+        code?: string | number | null,
+        active?: boolean | null,
+        tags?: (string | number)[] | null,
+        value?: string | number | null,
+        type?: string | null,
+        label?: string | number | null
+      }[] | null
+    }[] | null,
+    id?: string | number | null,
+    document_collection_id?: string | number | null | null,
+    upload_collection_id?: string | number | null | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    share_type?: string | null | null,
+    shortcut_type?: string | null | null,
+    deletable?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    columns_config?: {
+      key?: string | number | null,
+      key_type?: string | null,
+      pinned?: string | null | null,
+      hidden?: boolean | null,
+      position?: string | number | null,
+      sort?: string | null,
+      sort_index?: number | string | null
+    }[] | null,
+    last_accessed_at?: string | number | null,
+    access_count?: number | string | null,
+    recycle_bin_collection_id?: string | number | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

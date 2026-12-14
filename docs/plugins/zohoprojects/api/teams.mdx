@@ -1,0 +1,433 @@
+---
+title: "Zoho Projects API: Teams"
+sidebarTitle: "Teams"
+description: "Zoho Projects API reference for Teams: 6 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Create a new team in a specific portal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoprojects.api.teams.create({
+	portal_id: '123456789',
+	name: 'Zylker Inventory',
+	user_ids: {},
+	lead: '4000000004929',
+	project_ids: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `name` | `string` | Yes | Enter the name of the team. |
+| `project_ids` | `object` | Yes | Enter the IDs of the projects. |
+| `user_ids` | `object` | Yes | Enter the IDs of the users. |
+| `lead` | `string` | Yes | Enter the ID of the team lead. You can obtain it from the [Get Portal Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "id" field in the response). |
+| `email` | `string` | No | Enter the team's email address. |
+| `notify` | `true \| false` | No | Specify whether to notify the users.&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt;: &lt;code&gt;true&lt;/code&gt;,&lt;code&gt;false&lt;/code&gt; |
+| `thirdparty` | `object` | No | Enter thirdparty record details. |
+
+<AccordionGroup>
+<Accordion title="project_ids full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="user_ids full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="thirdparty full type">
+
+```text
+{
+  tp_module_id?: string,
+  entity: {
+    id: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_time` | `string \| null` | No | — |
+| `email_verified` | `boolean \| null` | No | — |
+| `last_updated_time` | `string \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `lead` | `object \| null` | No | — |
+| `email` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  chat_available?: boolean | null,
+  sample_user?: {
+    zpuid?: string | null,
+    name?: string | null,
+    zuid?: string | null
+  }[] | null,
+  associated_users_count?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lead full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  zuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Remove a specific team from a portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.teams.delete({ portal_id: '123456789', team_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `team_id` | `string` | Yes | Identifier of a team. Obtained from the [Get Project Teams API](teams/project_teams#teams-project_teams-get_projects_teams) - the "id" field in the response corresponds to team_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## getProjects
+
+`teams.getProjects`
+
+Retrieve all projects associated with teams in a specific portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.teams.getProjects({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `team_ids` | `string[]` | No | Enter the team IDs. You can obtain it from the [Get Teams API](teams#teams-get_team_details) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number to retrieve. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `last_modified_time` | `string` | No | Enter the time to retrieve projects associated with the teams at or after this time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `team_projects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team_projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  associated_teams?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsers
+
+`teams.getUsers`
+
+Retrieve all users across teams in a specific portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.teams.getUsers({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `team_ids` | `string[]` | No | Enter the team IDs. You can obtain it from the [Get Teams API](teams#teams-get_team_details) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number to retrieve. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `last_modified_time` | `string` | No | Enter the time to retrieve users added to the teams at or after this time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_users` | `object[] \| null` | No | Users of the teams. |
+| `page_info` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="team_users full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  associated_teams?: string[] | null,
+  zuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+Retrieve all teams in a specific portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.teams.list({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `id` | `string` | No | Enter the team ID. |
+| `search_term` | `string` | No | Enter a search term to filter teams by name. |
+| `page` | `number` | No | Enter the page number to retrieve. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `last_modified_time` | `string` | No | Enter the last modified time to retrieve teams created or modified at or after this time. |
+| `sort_by` | `string` | No | Enter the sort order.&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt;: &lt;code&gt;ASC(field_name)&lt;/code&gt; or &lt;code&gt;DESC(field_name)&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[] \| null` | No | Teams. |
+| `page_info` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  created_time?: string | null,
+  email_verified?: boolean | null,
+  last_updated_time?: string | null,
+  name?: string | null,
+  updated_by?: {
+    zpuid?: string | null,
+    name?: string | null,
+    zuid?: string | null
+  } | null,
+  id?: string | null,
+  created_by?: {
+    zpuid?: string | null,
+    name?: string | null,
+    zuid?: string | null
+  } | null,
+  lead?: {
+    zpuid?: string | null,
+    name?: string | null,
+    zuid?: string | null
+  } | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teams.update`
+
+Modify the details of a specific team in a portal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoprojects.api.teams.update({ portal_id: '123456789', team_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `team_id` | `string` | Yes | Identifier of a team. Obtained from the [Get Project Teams API](teams/project_teams#teams-project_teams-get_projects_teams) - the "id" field in the response corresponds to team_id. |
+| `name` | `string` | No | Enter the name of the team. |
+| `project_ids` | `object` | No | Enter the project IDs to update the team's project associations. |
+| `user_ids` | `object` | No | Enter the user IDs to update the team's member associations. |
+| `lead` | `number` | No | Enter the ID of the team lead. You can obtain it from the [Get Portal Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "id" field in the response). |
+| `email` | `string` | No | Enter the team's email address. |
+| `notify` | `true \| false` | No | Specify whether to notify the users.&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt;: &lt;code&gt;true&lt;/code&gt;,&lt;code&gt;false&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="project_ids full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="user_ids full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

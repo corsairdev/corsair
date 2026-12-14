@@ -1,0 +1,2761 @@
+---
+title: "Fleetio API: Service Reminders"
+sidebarTitle: "Service Reminders"
+description: "Fleetio API reference for Service Reminders: 5 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`serviceReminders.create`
+
+Creates a new Service Reminder.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.serviceReminders.create({ vehicle_id: 1, service_task_id: 1, meter_interval: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_task_id` | `number` | Yes | — |
+| `meter_interval` | `number` | Yes | The meter interval of which this Service Reminder should occur. |
+| `secondary_meter_interval` | `number` | No | The secondary meter interval of which this Service Reminder should occur. |
+| `secondary_meter` | `boolean` | No | Indicates whether the Service Reminder is associated with a secondary meter. If this is not set, the value for the record will be set to `false`. |
+| `time_interval` | `number` | No | The number of time units according to `time_frequency` between each occurrence of the Service Reminder. |
+| `time_frequency` | `days \| weeks \| months \| years` | No | — |
+| `overridden` | `boolean` | No | Indicates whether the Service Reminder is overridden. |
+| `next_due_meter_value` | `number` | No | The meter value at which the Service Reminder is next due, if applicable. |
+| `next_due_secondary_meter_value` | `number` | No | The secondary meter value at which the Service Reminder is next due, if applicable. |
+| `next_due_at` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `due_soon_meter_threshold` | `number` | No | The meter value threshold to which this Service Reminder will be due soon. |
+| `due_soon_secondary_meter_threshold` | `number` | No | The secondary meter value threshold to which this Service Reminder will be due soon. |
+| `active` | `boolean` | No | Indicates whether the Service Reminder is currently active. |
+| `due_soon_time_threshold_interval` | `number` | No | The number of time units according to `due_soon_time_threshold_frequency` between `due_soon_at` occurrences. |
+| `due_soon_time_threshold_frequency` | `days \| weeks \| months \| years` | No | — |
+| `vehicle_id` | `number` | Yes | — |
+| `starting_interval` | `boolean` | No | Indicates whether the Service Reminder has a starting interval. |
+| `starting_meter_interval` | `number` | No | The starting meter interval for this Service Reminder. |
+| `starting_secondary_meter_interval` | `number` | No | The starting secondary meter interval for this Service Reminder. |
+| `starting_time_interval` | `number` | No | The starting time interval according to `starting_time_frequency` for time-based Service Reminders, if applicable. |
+| `starting_time_frequency` | `days \| weeks \| months \| years` | No | — |
+| `snooze_until` | `string` | No | The date and time until which the Service Reminder will be snoozed. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `user_ids` | `number[]` | No | The IDs of any `Users` associated with the Service Reminder. |
+| `watcher_user_ids` | `number[]` | No | The IDs of any `Users` to watch the Service Reminder. |
+| `comments_attributes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments_attributes full type">
+
+```text
+{
+  title?: string,
+  comment?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  active?: boolean | null,
+  vehicle_id?: number | null,
+  service_task_id?: number | null | null,
+  service_task_name?: string | null | null,
+  time_interval?: number | null | null,
+  time_frequency?: string | null | null,
+  next_due_at?: string | null | null,
+  due_soon_at?: string | null | null,
+  due_soon_time_threshold_interval?: number | null | null,
+  due_soon_time_threshold_frequency?: string | null | null,
+  vehicle_archived_at?: string | null | null,
+  forecasted_next_due_at?: string | null | null,
+  forecasted_due_soon_at?: string | null | null,
+  comments_count?: number | null,
+  starting_interval?: boolean | null | null,
+  starting_meter_interval?: string | null | null,
+  starting_secondary_meter_interval?: string | null | null,
+  starting_time_interval?: number | null | null,
+  starting_time_frequency?: string | null | null,
+  snooze_until?: string | null | null,
+  service_reminder_status_name?: string | null | null,
+  secondary_meter?: boolean | null,
+  meter_interval?: string | null | null,
+  next_due_meter_value?: string | null | null,
+  due_soon_meter_value?: string | null | null,
+  due_soon_meter_threshold?: string | null | null,
+  meter_remaining_until_due?: number | null | null,
+  secondary_meter_remaining_until_due?: number | null | null,
+  forecasted_primary_due_soon_at?: string | null | null,
+  forecasted_primary_next_due_at?: string | null | null,
+  forecasted_secondary_due_soon_at?: string | null | null,
+  forecasted_secondary_next_due_at?: string | null | null,
+  users?: {
+    id?: number | null,
+    name?: string | null | null
+  }[] | null,
+  vehicle_name?: string | null,
+  vehicle_default_image_url?: string | null | null,
+  attachment_permissions?: {
+    read_photos?: boolean | null,
+    manage_photos?: boolean | null,
+    read_documents?: boolean | null,
+    manage_documents?: boolean | null
+  } | null | null,
+  latest_occurrence?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    tax_free_labor?: boolean | null,
+    completed_at?: string | null | null,
+    reference?: string | null | null,
+    started_at?: string | null | null,
+    status?: string | null,
+    custom_fields?: {
+    } | null | null,
+    general_notes?: string | null | null,
+    vehicle_id?: number | null,
+    vehicle_name?: string | null | null,
+    vendor_id?: number | null | null,
+    vendor_name?: string | null | null,
+    work_order_id?: number | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    is_sample?: boolean | null,
+    work_order_number?: number | null | null,
+    date?: string | null,
+    service_entry_line_items?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      description?: string | null | null,
+      type?: string | null,
+      service_entry_id?: number | null,
+      service_entry_line_item_id?: number | null | null,
+      service_reminder_id?: number | null | null,
+      service_task?: {
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        expected_duration_in_seconds?: number | null | null,
+        archived_at?: string | null | null,
+        subtasks?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          name?: string | null,
+          description?: string | null | null,
+          expected_duration_in_seconds?: number | null | null,
+          subtasks?: any[] | null,
+          default_vmrs_reason_for_repair?: {
+            account_id?: number | null,
+            alias?: string | null | null,
+            code?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            name?: string | null,
+            repair_type?: string | null | null,
+            standard?: boolean | null,
+            standard_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_reason_for_repair?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_system_group?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_system?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_assembly?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_component?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null
+        }[] | null,
+        usage?: number | null,
+        default_vmrs_reason_for_repair?: {
+          account_id?: number | null,
+          alias?: string | null | null,
+          code?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          name?: string | null,
+          repair_type?: string | null | null,
+          standard?: boolean | null,
+          standard_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_reason_for_repair?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system_group?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_assembly?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_component?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        service_task_parts?: {
+          id?: number | null,
+          quantity?: number | null,
+          part_id?: number | null,
+          part_archived_at?: string | null | null,
+          position?: number | null
+        }[] | null
+      } | null,
+      issues?: {
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        number?: string | null,
+        name?: string | null,
+        summary?: string | null,
+        description?: string | null | null,
+        state?: string | null,
+        reported_at?: string | null | null,
+        reported_by_id?: number | null | null,
+        reported_by_name?: string | null | null,
+        fault_id?: number | null | null,
+        due_date?: string | null | null,
+        due_meter_value?: string | null | null,
+        due_secondary_meter_value?: number | null | null,
+        overdue?: boolean | null,
+        vehicle_id?: number | null,
+        vehicle_name?: string | null,
+        is_sample?: boolean | null,
+        created_by_workflow?: boolean | null,
+        submitted_inspection_form_id?: number | null | null,
+        custom_fields?: {
+        } | null | null,
+        valid_required_custom_fields?: boolean | null,
+        dtc_alert_id?: number | null | null,
+        assigned_contacts?: (
+          {
+            id?: number | null,
+            created_at?: string | null,
+            updated_at?: string | null,
+            email?: string | null | null,
+            name?: string | null | null,
+            first_name?: string | null | null,
+            middle_name?: string | null | null,
+            last_name?: string | null | null,
+            images_count?: number | null,
+            documents_count?: number | null,
+            comments_count?: number | null,
+            group_id?: number | null | null,
+            group_name?: string | null | null,
+            group_hierarchy?: string | null | null,
+            technician?: boolean | null | null,
+            vehicle_operator?: boolean | null | null,
+            employee?: boolean | null | null,
+            birth_date?: string | null | null,
+            street_address?: string | null | null,
+            street_address_line_2?: string | null | null,
+            city?: string | null | null,
+            region?: string | null | null,
+            postal_code?: string | null | null,
+            country?: string | null | null,
+            employee_number?: string | null | null,
+            job_title?: string | null | null,
+            license_class?: string | null | null,
+            license_number?: string | null | null,
+            license_state?: string | null | null,
+            license_expiration?: string | null | null,
+            home_phone_number?: string | null | null,
+            mobile_phone_number?: string | null | null,
+            work_phone_number?: string | null | null,
+            other_phone_number?: string | null | null,
+            start_date?: string | null | null,
+            leave_date?: string | null | null,
+            hourly_labor_rate?: number | null | null,
+            custom_fields?: {
+            } | null | null,
+            attachment_permissions?: {
+              read_photos?: boolean | null,
+              manage_photos?: boolean | null,
+              read_documents?: boolean | null,
+              manage_documents?: boolean | null
+            } | null | null,
+            default_image_url?: string | null | null,
+            user?: {
+            } | null | null,
+            account_membership_id?: number | null | null,
+            last_api_request?: string | null | null,
+            last_web_access?: string | null | null,
+            last_mobile_app_access?: string | null | null
+          } | null
+        )[] | null,
+        labels?: {
+          id?: number | null,
+          name?: string | null
+        }[] | null,
+        attachment_permissions?: {
+          read_photos?: boolean | null,
+          manage_photos?: boolean | null,
+          read_documents?: boolean | null,
+          manage_documents?: boolean | null
+        } | null | null,
+        is_watched?: boolean | null,
+        vehicle_image_url?: string | null | null,
+        vehicle_image_url_medium?: string | null | null,
+        vehicle_image_url_small?: string | null | null,
+        vehicle_image_url_large?: string | null | null,
+        watchers_count?: number | null,
+        linked_work_orders?: {
+          id?: number | null,
+          number?: number | null,
+          issued_at?: string | null
+        }[] | null | null,
+        source?: {
+          inspection_form?: {
+            id?: number | null | null,
+            color?: string | null | null,
+            title?: string | null | null
+          } | null,
+          inspection_submissions_count?: number | null | null,
+          last_inspection_submission_at?: string | null | null,
+          failed_inspection_item_label?: string | null | null
+        } | null,
+        comments?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          commentable_type?: string | null,
+          commentable_id?: number | null,
+          user_id?: number | null,
+          title?: string | null,
+          comment?: string | null,
+          user_full_name?: string | null,
+          user_image_url?: string | null | null,
+          rich_content?: {
+          } | null | null,
+          html_content?: string | null | null,
+          with_mentions?: boolean | null
+        }[] | null,
+        comments_count?: number | null,
+        documents?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          name?: string | null,
+          description?: string | null,
+          documentable_id?: number | null,
+          documentable_type?: string | null,
+          file_name?: string | null,
+          file_mime_type?: string | null,
+          file_size?: number | null,
+          file_url?: string | null,
+          full_file_url?: string | null
+        }[] | null,
+        documents_count?: number | null,
+        images?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          imageable_id?: number | null,
+          imageable_type?: string | null,
+          file_name?: string | null,
+          file_mime_type?: string | null,
+          file_size?: number | null,
+          file_url?: string | null,
+          full_url?: string | null
+        }[] | null,
+        images_count?: number | null
+      }[] | null,
+      labor_cost?: number | null,
+      parts_cost?: number | null,
+      subtotal?: number | null,
+      vmrs_reason_for_repair?: {
+        account_id?: number | null,
+        alias?: string | null | null,
+        code?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        name?: string | null,
+        repair_type?: string | null | null,
+        standard?: boolean | null,
+        standard_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_reason_for_repair?: {
+        } | null | null
+      } | null | null,
+      vmrs_system_group?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      vmrs_system?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      vmrs_assembly?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      vmrs_component?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null
+    }[] | null,
+    service_tasks?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      expected_duration_in_seconds?: number | null | null,
+      archived_at?: string | null | null,
+      subtasks?: {
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        expected_duration_in_seconds?: number | null | null,
+        subtasks?: any[] | null,
+        default_vmrs_reason_for_repair?: {
+          account_id?: number | null,
+          alias?: string | null | null,
+          code?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          name?: string | null,
+          repair_type?: string | null | null,
+          standard?: boolean | null,
+          standard_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_reason_for_repair?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system_group?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_assembly?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_component?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null
+      }[] | null,
+      usage?: number | null,
+      default_vmrs_reason_for_repair?: {
+        account_id?: number | null,
+        alias?: string | null | null,
+        code?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        name?: string | null,
+        repair_type?: string | null | null,
+        standard?: boolean | null,
+        standard_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_reason_for_repair?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_system_group?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_system?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_assembly?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_component?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+… 456 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`serviceReminders.delete`
+
+Delete a Service Reminder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.serviceReminders.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`serviceReminders.get`
+
+Retrieve the details of an existing Service Reminder.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.serviceReminders.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  active?: boolean | null,
+  vehicle_id?: number | null,
+  service_task_id?: number | null | null,
+  service_task_name?: string | null | null,
+  service_task_description?: string | null | null,
+  time_interval?: number | null | null,
+  time_frequency?: string | null | null,
+  next_due_at?: string | null | null,
+  due_soon_at?: string | null | null,
+  due_soon_time_threshold_interval?: number | null | null,
+  due_soon_time_threshold_frequency?: string | null | null,
+  vehicle_archived_at?: string | null | null,
+  forecasted_next_due_at?: string | null | null,
+  forecasted_due_soon_at?: string | null | null,
+  starting_interval?: boolean | null | null,
+  starting_meter_interval?: string | null | null,
+  starting_secondary_meter_interval?: string | null | null,
+  starting_time_interval?: number | null | null,
+  starting_time_frequency?: string | null | null,
+  snooze_until?: string | null | null,
+  incomplete_work_orders?: (
+    {
+      id?: number | null,
+      number?: number | null,
+      issued_date?: string | null
+    } | null
+  )[] | null,
+  service_task_subtasks?: (
+    {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null
+    } | null
+  )[] | null,
+  secondary_meter_interval?: string | null | null,
+  next_due_secondary_meter_value?: string | null | null,
+  due_soon_secondary_meter_value?: string | null | null,
+  due_soon_secondary_meter_threshold?: string | null | null,
+  service_reminder_status_name?: string | null | null,
+  secondary_meter?: boolean | null,
+  meter_interval?: string | null | null,
+  next_due_meter_value?: string | null | null,
+  due_soon_meter_value?: string | null | null,
+  due_soon_meter_threshold?: string | null | null,
+  meter_remaining_until_due?: number | null | null,
+  secondary_meter_remaining_until_due?: number | null | null,
+  vehicle_meter_unit?: string | null,
+  vehicle_secondary_meter_unit?: string | null | null,
+  forecasted_primary_due_soon_at?: string | null | null,
+  forecasted_primary_next_due_at?: string | null | null,
+  forecasted_secondary_due_soon_at?: string | null | null,
+  forecasted_secondary_next_due_at?: string | null | null,
+  users?: {
+    id?: number | null,
+    name?: string | null | null
+  }[] | null,
+  attachment_permissions?: {
+    read_photos?: boolean | null,
+    manage_photos?: boolean | null,
+    read_documents?: boolean | null,
+    manage_documents?: boolean | null
+  } | null | null,
+  latest_occurrence?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    tax_free_labor?: boolean | null,
+    completed_at?: string | null | null,
+    reference?: string | null | null,
+    started_at?: string | null | null,
+    status?: string | null,
+    custom_fields?: {
+    } | null | null,
+    general_notes?: string | null | null,
+    vehicle_id?: number | null,
+    vehicle_name?: string | null | null,
+    vendor_id?: number | null | null,
+    vendor_name?: string | null | null,
+    work_order_id?: number | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    is_sample?: boolean | null,
+    work_order_number?: number | null | null,
+    date?: string | null,
+    service_entry_line_items?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      description?: string | null | null,
+      type?: string | null,
+      service_entry_id?: number | null,
+      service_entry_line_item_id?: number | null | null,
+      service_reminder_id?: number | null | null,
+      service_task?: {
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        expected_duration_in_seconds?: number | null | null,
+        archived_at?: string | null | null,
+        subtasks?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          name?: string | null,
+          description?: string | null | null,
+          expected_duration_in_seconds?: number | null | null,
+          subtasks?: any[] | null,
+          default_vmrs_reason_for_repair?: {
+            account_id?: number | null,
+            alias?: string | null | null,
+            code?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            name?: string | null,
+            repair_type?: string | null | null,
+            standard?: boolean | null,
+            standard_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_reason_for_repair?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_system_group?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_system?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_assembly?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_component?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null
+        }[] | null,
+        usage?: number | null,
+        default_vmrs_reason_for_repair?: {
+          account_id?: number | null,
+          alias?: string | null | null,
+          code?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          name?: string | null,
+          repair_type?: string | null | null,
+          standard?: boolean | null,
+          standard_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_reason_for_repair?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system_group?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_assembly?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_component?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        service_task_parts?: {
+          id?: number | null,
+          quantity?: number | null,
+          part_id?: number | null,
+          part_archived_at?: string | null | null,
+          position?: number | null
+        }[] | null
+      } | null,
+      issues?: {
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        number?: string | null,
+        name?: string | null,
+        summary?: string | null,
+        description?: string | null | null,
+        state?: string | null,
+        reported_at?: string | null | null,
+        reported_by_id?: number | null | null,
+        reported_by_name?: string | null | null,
+        fault_id?: number | null | null,
+        due_date?: string | null | null,
+        due_meter_value?: string | null | null,
+        due_secondary_meter_value?: number | null | null,
+        overdue?: boolean | null,
+        vehicle_id?: number | null,
+        vehicle_name?: string | null,
+        is_sample?: boolean | null,
+        created_by_workflow?: boolean | null,
+        submitted_inspection_form_id?: number | null | null,
+        custom_fields?: {
+        } | null | null,
+        valid_required_custom_fields?: boolean | null,
+        dtc_alert_id?: number | null | null,
+        assigned_contacts?: (
+          {
+            id?: number | null,
+            created_at?: string | null,
+            updated_at?: string | null,
+            email?: string | null | null,
+            name?: string | null | null,
+            first_name?: string | null | null,
+            middle_name?: string | null | null,
+            last_name?: string | null | null,
+            images_count?: number | null,
+            documents_count?: number | null,
+            comments_count?: number | null,
+            group_id?: number | null | null,
+            group_name?: string | null | null,
+            group_hierarchy?: string | null | null,
+            technician?: boolean | null | null,
+            vehicle_operator?: boolean | null | null,
+            employee?: boolean | null | null,
+            birth_date?: string | null | null,
+            street_address?: string | null | null,
+            street_address_line_2?: string | null | null,
+            city?: string | null | null,
+            region?: string | null | null,
+            postal_code?: string | null | null,
+            country?: string | null | null,
+            employee_number?: string | null | null,
+            job_title?: string | null | null,
+            license_class?: string | null | null,
+            license_number?: string | null | null,
+            license_state?: string | null | null,
+            license_expiration?: string | null | null,
+            home_phone_number?: string | null | null,
+            mobile_phone_number?: string | null | null,
+            work_phone_number?: string | null | null,
+            other_phone_number?: string | null | null,
+            start_date?: string | null | null,
+            leave_date?: string | null | null,
+            hourly_labor_rate?: number | null | null,
+            custom_fields?: {
+            } | null | null,
+            attachment_permissions?: {
+              read_photos?: boolean | null,
+              manage_photos?: boolean | null,
+              read_documents?: boolean | null,
+              manage_documents?: boolean | null
+            } | null | null,
+            default_image_url?: string | null | null,
+            user?: {
+            } | null | null,
+            account_membership_id?: number | null | null,
+            last_api_request?: string | null | null,
+            last_web_access?: string | null | null,
+            last_mobile_app_access?: string | null | null
+          } | null
+        )[] | null,
+        labels?: {
+          id?: number | null,
+          name?: string | null
+        }[] | null,
+        attachment_permissions?: {
+          read_photos?: boolean | null,
+          manage_photos?: boolean | null,
+          read_documents?: boolean | null,
+          manage_documents?: boolean | null
+        } | null | null,
+        is_watched?: boolean | null,
+        vehicle_image_url?: string | null | null,
+        vehicle_image_url_medium?: string | null | null,
+        vehicle_image_url_small?: string | null | null,
+        vehicle_image_url_large?: string | null | null,
+        watchers_count?: number | null,
+        linked_work_orders?: {
+          id?: number | null,
+          number?: number | null,
+          issued_at?: string | null
+        }[] | null | null,
+        source?: {
+          inspection_form?: {
+            id?: number | null | null,
+            color?: string | null | null,
+            title?: string | null | null
+          } | null,
+          inspection_submissions_count?: number | null | null,
+          last_inspection_submission_at?: string | null | null,
+          failed_inspection_item_label?: string | null | null
+        } | null,
+        comments?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          commentable_type?: string | null,
+          commentable_id?: number | null,
+          user_id?: number | null,
+          title?: string | null,
+          comment?: string | null,
+          user_full_name?: string | null,
+          user_image_url?: string | null | null,
+          rich_content?: {
+          } | null | null,
+          html_content?: string | null | null,
+          with_mentions?: boolean | null
+        }[] | null,
+        comments_count?: number | null,
+        documents?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          name?: string | null,
+          description?: string | null,
+          documentable_id?: number | null,
+          documentable_type?: string | null,
+          file_name?: string | null,
+          file_mime_type?: string | null,
+          file_size?: number | null,
+          file_url?: string | null,
+          full_file_url?: string | null
+        }[] | null,
+        documents_count?: number | null,
+        images?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          imageable_id?: number | null,
+          imageable_type?: string | null,
+          file_name?: string | null,
+          file_mime_type?: string | null,
+          file_size?: number | null,
+          file_url?: string | null,
+          full_url?: string | null
+        }[] | null,
+        images_count?: number | null
+      }[] | null,
+      labor_cost?: number | null,
+      parts_cost?: number | null,
+      subtotal?: number | null,
+      vmrs_reason_for_repair?: {
+        account_id?: number | null,
+        alias?: string | null | null,
+        code?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        name?: string | null,
+        repair_type?: string | null | null,
+        standard?: boolean | null,
+        standard_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_reason_for_repair?: {
+        } | null | null
+      } | null | null,
+      vmrs_system_group?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      vmrs_system?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      vmrs_assembly?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      vmrs_component?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null
+    }[] | null,
+    service_tasks?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      expected_duration_in_seconds?: number | null | null,
+      archived_at?: string | null | null,
+      subtasks?: {
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        expected_duration_in_seconds?: number | null | null,
+        subtasks?: any[] | null,
+        default_vmrs_reason_for_repair?: {
+          account_id?: number | null,
+          alias?: string | null | null,
+          code?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          name?: string | null,
+          repair_type?: string | null | null,
+          standard?: boolean | null,
+          standard_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_reason_for_repair?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system_group?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_assembly?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_component?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null
+      }[] | null,
+      usage?: number | null,
+      default_vmrs_reason_for_repair?: {
+        account_id?: number | null,
+        alias?: string | null | null,
+        code?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        name?: string | null,
+        repair_type?: string | null | null,
+        standard?: boolean | null,
+        standard_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_reason_for_repair?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_system_group?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_system?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_assembly?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_component?: {
+        account_id?: number | null | null,
+… 471 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`serviceReminders.list`
+
+Returns a list of Service Reminders belonging to your account. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.serviceReminders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  vehicle_id?: {
+    eq: string
+  },
+  service_task_id?: {
+    eq: string
+  },
+  service_reminder_status?: {
+    eq: ok | overdue | due_soon | snoozed
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  next_due_at?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      vehicle_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      service_task_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      service_reminder_status?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      id?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    active?: boolean | null,
+    vehicle_id?: number | null,
+    service_task_id?: number | null | null,
+    comments_count?: number | null,
+    watchers_count?: number | null,
+    starting_interval?: boolean | null | null,
+    starting_primary_meter_interval?: string | null | null,
+    starting_secondary_meter_interval?: string | null | null,
+    primary_meter_interval?: string | null | null,
+    secondary_meter_interval?: string | null | null,
+    next_due_primary_meter_value?: string | null | null,
+    next_due_secondary_meter_value?: string | null | null,
+    due_soon_primary_meter_value?: string | null | null,
+    due_soon_primary_meter_threshold?: string | null | null,
+    due_soon_secondary_meter_value?: string | null | null,
+    due_soon_secondary_meter_threshold?: string | null | null,
+    starting_time_interval?: number | null | null,
+    starting_time_frequency?: string | null | null,
+    time_interval?: number | null | null,
+    time_frequency?: string | null | null,
+    snooze_until?: string | null | null,
+    next_due_at?: string | null | null,
+    due_soon_at?: string | null | null,
+    due_soon_time_threshold_interval?: number | null | null,
+    due_soon_time_threshold_frequency?: string | null | null,
+    forecasted_primary_due_soon_at?: string | null | null,
+    forecasted_primary_next_due_at?: string | null | null,
+    forecasted_secondary_due_soon_at?: string | null | null,
+    forecasted_secondary_next_due_at?: string | null | null,
+    forecasted_next_due_at?: string | null | null,
+    forecasted_due_soon_at?: string | null | null,
+    vehicle_archived_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    service_reminder_status?: string | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null
+    } | null,
+    service_task?: {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null | null,
+      expected_duration_in_seconds?: number | null | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`serviceReminders.update`
+
+Update a Service Reminder.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.serviceReminders.update({ id: '42', service_task_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `service_task_id` | `number` | No | — |
+| `meter_interval` | `number` | No | The meter interval of which this Service Reminder should occur. |
+| `secondary_meter_interval` | `number` | No | The secondary meter interval of which this Service Reminder should occur. |
+| `secondary_meter` | `boolean` | No | Indicates whether the Service Reminder is associated with a secondary meter. If this is not set, the value for the record will be set to `false`. |
+| `time_interval` | `number` | No | The number of time units according to `time_frequency` between each occurrence of the Service Reminder. |
+| `time_frequency` | `days \| weeks \| months \| years` | No | — |
+| `overridden` | `boolean` | No | Indicates whether the Service Reminder is overridden. |
+| `next_due_meter_value` | `number` | No | The meter value at which the Service Reminder is next due, if applicable. |
+| `next_due_secondary_meter_value` | `number` | No | The secondary meter value at which the Service Reminder is next due, if applicable. |
+| `next_due_at` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `due_soon_meter_threshold` | `number` | No | The meter value threshold to which this Service Reminder will be due soon. |
+| `due_soon_secondary_meter_threshold` | `number` | No | The secondary meter value threshold to which this Service Reminder will be due soon. |
+| `active` | `boolean` | No | Indicates whether the Service Reminder is currently active. |
+| `due_soon_time_threshold_interval` | `number` | No | The number of time units according to `due_soon_time_threshold_frequency` between `due_soon_at` occurrences. |
+| `due_soon_time_threshold_frequency` | `days \| weeks \| months \| years` | No | — |
+| `vehicle_id` | `number` | No | — |
+| `starting_interval` | `boolean` | No | Indicates whether the Service Reminder has a starting interval. |
+| `starting_meter_interval` | `number` | No | The starting meter interval for this Service Reminder. |
+| `starting_secondary_meter_interval` | `number` | No | The starting secondary meter interval for this Service Reminder. |
+| `starting_time_interval` | `number` | No | The starting time interval according to `starting_time_frequency` for time-based Service Reminders, if applicable. |
+| `starting_time_frequency` | `days \| weeks \| months \| years` | No | — |
+| `snooze_until` | `string` | No | The date and time until which the Service Reminder will be snoozed. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `user_ids` | `number[]` | No | The IDs of any `Users` associated with the Service Reminder. |
+| `watcher_user_ids` | `number[]` | No | The IDs of any `Users` to watch the Service Reminder. |
+| `comments_attributes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments_attributes full type">
+
+```text
+{
+  title?: string,
+  comment?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  active?: boolean | null,
+  vehicle_id?: number | null,
+  service_task_id?: number | null | null,
+  service_task_name?: string | null | null,
+  time_interval?: number | null | null,
+  time_frequency?: string | null | null,
+  next_due_at?: string | null | null,
+  due_soon_at?: string | null | null,
+  due_soon_time_threshold_interval?: number | null | null,
+  due_soon_time_threshold_frequency?: string | null | null,
+  vehicle_archived_at?: string | null | null,
+  forecasted_next_due_at?: string | null | null,
+  forecasted_due_soon_at?: string | null | null,
+  comments_count?: number | null,
+  starting_interval?: boolean | null | null,
+  starting_meter_interval?: string | null | null,
+  starting_secondary_meter_interval?: string | null | null,
+  starting_time_interval?: number | null | null,
+  starting_time_frequency?: string | null | null,
+  snooze_until?: string | null | null,
+  service_reminder_status_name?: string | null | null,
+  secondary_meter?: boolean | null,
+  meter_interval?: string | null | null,
+  next_due_meter_value?: string | null | null,
+  due_soon_meter_value?: string | null | null,
+  due_soon_meter_threshold?: string | null | null,
+  meter_remaining_until_due?: number | null | null,
+  secondary_meter_remaining_until_due?: number | null | null,
+  forecasted_primary_due_soon_at?: string | null | null,
+  forecasted_primary_next_due_at?: string | null | null,
+  forecasted_secondary_due_soon_at?: string | null | null,
+  forecasted_secondary_next_due_at?: string | null | null,
+  users?: {
+    id?: number | null,
+    name?: string | null | null
+  }[] | null,
+  vehicle_name?: string | null,
+  vehicle_default_image_url?: string | null | null,
+  attachment_permissions?: {
+    read_photos?: boolean | null,
+    manage_photos?: boolean | null,
+    read_documents?: boolean | null,
+    manage_documents?: boolean | null
+  } | null | null,
+  latest_occurrence?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    tax_free_labor?: boolean | null,
+    completed_at?: string | null | null,
+    reference?: string | null | null,
+    started_at?: string | null | null,
+    status?: string | null,
+    custom_fields?: {
+    } | null | null,
+    general_notes?: string | null | null,
+    vehicle_id?: number | null,
+    vehicle_name?: string | null | null,
+    vendor_id?: number | null | null,
+    vendor_name?: string | null | null,
+    work_order_id?: number | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    is_sample?: boolean | null,
+    work_order_number?: number | null | null,
+    date?: string | null,
+    service_entry_line_items?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      description?: string | null | null,
+      type?: string | null,
+      service_entry_id?: number | null,
+      service_entry_line_item_id?: number | null | null,
+      service_reminder_id?: number | null | null,
+      service_task?: {
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        expected_duration_in_seconds?: number | null | null,
+        archived_at?: string | null | null,
+        subtasks?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          name?: string | null,
+          description?: string | null | null,
+          expected_duration_in_seconds?: number | null | null,
+          subtasks?: any[] | null,
+          default_vmrs_reason_for_repair?: {
+            account_id?: number | null,
+            alias?: string | null | null,
+            code?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            name?: string | null,
+            repair_type?: string | null | null,
+            standard?: boolean | null,
+            standard_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_reason_for_repair?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_system_group?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_system?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_assembly?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null,
+          default_vmrs_component?: {
+            account_id?: number | null | null,
+            assembly_code?: string | null | null,
+            assembly_name?: string | null | null,
+            code_type?: string | null,
+            component_code?: string | null | null,
+            component_name?: string | null | null,
+            enabled?: boolean | null,
+            id?: number | null,
+            permissions?: {
+              destroy?: boolean | null
+            } | null | null,
+            standard?: boolean | null,
+            system_code?: string | null | null,
+            system_group?: string | null | null,
+            system_group_code?: string | null | null,
+            system_name?: string | null | null,
+            type?: string | null,
+            vmrs_standard_system_assembly_component?: {
+            } | null | null
+          } | null | null
+        }[] | null,
+        usage?: number | null,
+        default_vmrs_reason_for_repair?: {
+          account_id?: number | null,
+          alias?: string | null | null,
+          code?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          name?: string | null,
+          repair_type?: string | null | null,
+          standard?: boolean | null,
+          standard_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_reason_for_repair?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system_group?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_assembly?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_component?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        service_task_parts?: {
+          id?: number | null,
+          quantity?: number | null,
+          part_id?: number | null,
+          part_archived_at?: string | null | null,
+          position?: number | null
+        }[] | null
+      } | null,
+      issues?: {
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        number?: string | null,
+        name?: string | null,
+        summary?: string | null,
+        description?: string | null | null,
+        state?: string | null,
+        reported_at?: string | null | null,
+        reported_by_id?: number | null | null,
+        reported_by_name?: string | null | null,
+        fault_id?: number | null | null,
+        due_date?: string | null | null,
+        due_meter_value?: string | null | null,
+        due_secondary_meter_value?: number | null | null,
+        overdue?: boolean | null,
+        vehicle_id?: number | null,
+        vehicle_name?: string | null,
+        is_sample?: boolean | null,
+        created_by_workflow?: boolean | null,
+        submitted_inspection_form_id?: number | null | null,
+        custom_fields?: {
+        } | null | null,
+        valid_required_custom_fields?: boolean | null,
+        dtc_alert_id?: number | null | null,
+        assigned_contacts?: (
+          {
+            id?: number | null,
+            created_at?: string | null,
+            updated_at?: string | null,
+            email?: string | null | null,
+            name?: string | null | null,
+            first_name?: string | null | null,
+            middle_name?: string | null | null,
+            last_name?: string | null | null,
+            images_count?: number | null,
+            documents_count?: number | null,
+            comments_count?: number | null,
+            group_id?: number | null | null,
+            group_name?: string | null | null,
+            group_hierarchy?: string | null | null,
+            technician?: boolean | null | null,
+            vehicle_operator?: boolean | null | null,
+            employee?: boolean | null | null,
+            birth_date?: string | null | null,
+            street_address?: string | null | null,
+            street_address_line_2?: string | null | null,
+            city?: string | null | null,
+            region?: string | null | null,
+            postal_code?: string | null | null,
+            country?: string | null | null,
+            employee_number?: string | null | null,
+            job_title?: string | null | null,
+            license_class?: string | null | null,
+            license_number?: string | null | null,
+            license_state?: string | null | null,
+            license_expiration?: string | null | null,
+            home_phone_number?: string | null | null,
+            mobile_phone_number?: string | null | null,
+            work_phone_number?: string | null | null,
+            other_phone_number?: string | null | null,
+            start_date?: string | null | null,
+            leave_date?: string | null | null,
+            hourly_labor_rate?: number | null | null,
+            custom_fields?: {
+            } | null | null,
+            attachment_permissions?: {
+              read_photos?: boolean | null,
+              manage_photos?: boolean | null,
+              read_documents?: boolean | null,
+              manage_documents?: boolean | null
+            } | null | null,
+            default_image_url?: string | null | null,
+            user?: {
+            } | null | null,
+            account_membership_id?: number | null | null,
+            last_api_request?: string | null | null,
+            last_web_access?: string | null | null,
+            last_mobile_app_access?: string | null | null
+          } | null
+        )[] | null,
+        labels?: {
+          id?: number | null,
+          name?: string | null
+        }[] | null,
+        attachment_permissions?: {
+          read_photos?: boolean | null,
+          manage_photos?: boolean | null,
+          read_documents?: boolean | null,
+          manage_documents?: boolean | null
+        } | null | null,
+        is_watched?: boolean | null,
+        vehicle_image_url?: string | null | null,
+        vehicle_image_url_medium?: string | null | null,
+        vehicle_image_url_small?: string | null | null,
+        vehicle_image_url_large?: string | null | null,
+        watchers_count?: number | null,
+        linked_work_orders?: {
+          id?: number | null,
+          number?: number | null,
+          issued_at?: string | null
+        }[] | null | null,
+        source?: {
+          inspection_form?: {
+            id?: number | null | null,
+            color?: string | null | null,
+            title?: string | null | null
+          } | null,
+          inspection_submissions_count?: number | null | null,
+          last_inspection_submission_at?: string | null | null,
+          failed_inspection_item_label?: string | null | null
+        } | null,
+        comments?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          commentable_type?: string | null,
+          commentable_id?: number | null,
+          user_id?: number | null,
+          title?: string | null,
+          comment?: string | null,
+          user_full_name?: string | null,
+          user_image_url?: string | null | null,
+          rich_content?: {
+          } | null | null,
+          html_content?: string | null | null,
+          with_mentions?: boolean | null
+        }[] | null,
+        comments_count?: number | null,
+        documents?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          name?: string | null,
+          description?: string | null,
+          documentable_id?: number | null,
+          documentable_type?: string | null,
+          file_name?: string | null,
+          file_mime_type?: string | null,
+          file_size?: number | null,
+          file_url?: string | null,
+          full_file_url?: string | null
+        }[] | null,
+        documents_count?: number | null,
+        images?: {
+          id?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null,
+          imageable_id?: number | null,
+          imageable_type?: string | null,
+          file_name?: string | null,
+          file_mime_type?: string | null,
+          file_size?: number | null,
+          file_url?: string | null,
+          full_url?: string | null
+        }[] | null,
+        images_count?: number | null
+      }[] | null,
+      labor_cost?: number | null,
+      parts_cost?: number | null,
+      subtotal?: number | null,
+      vmrs_reason_for_repair?: {
+        account_id?: number | null,
+        alias?: string | null | null,
+        code?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        name?: string | null,
+        repair_type?: string | null | null,
+        standard?: boolean | null,
+        standard_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_reason_for_repair?: {
+        } | null | null
+      } | null | null,
+      vmrs_system_group?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      vmrs_system?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      vmrs_assembly?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      vmrs_component?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null
+    }[] | null,
+    service_tasks?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      expected_duration_in_seconds?: number | null | null,
+      archived_at?: string | null | null,
+      subtasks?: {
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        expected_duration_in_seconds?: number | null | null,
+        subtasks?: any[] | null,
+        default_vmrs_reason_for_repair?: {
+          account_id?: number | null,
+          alias?: string | null | null,
+          code?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          name?: string | null,
+          repair_type?: string | null | null,
+          standard?: boolean | null,
+          standard_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_reason_for_repair?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system_group?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_system?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_assembly?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null,
+        default_vmrs_component?: {
+          account_id?: number | null | null,
+          assembly_code?: string | null | null,
+          assembly_name?: string | null | null,
+          code_type?: string | null,
+          component_code?: string | null | null,
+          component_name?: string | null | null,
+          enabled?: boolean | null,
+          id?: number | null,
+          permissions?: {
+            destroy?: boolean | null
+          } | null | null,
+          standard?: boolean | null,
+          system_code?: string | null | null,
+          system_group?: string | null | null,
+          system_group_code?: string | null | null,
+          system_name?: string | null | null,
+          type?: string | null,
+          vmrs_standard_system_assembly_component?: {
+          } | null | null
+        } | null | null
+      }[] | null,
+      usage?: number | null,
+      default_vmrs_reason_for_repair?: {
+        account_id?: number | null,
+        alias?: string | null | null,
+        code?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        name?: string | null,
+        repair_type?: string | null | null,
+        standard?: boolean | null,
+        standard_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_reason_for_repair?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_system_group?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_system?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_assembly?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+        system_name?: string | null | null,
+        type?: string | null,
+        vmrs_standard_system_assembly_component?: {
+        } | null | null
+      } | null | null,
+      default_vmrs_component?: {
+        account_id?: number | null | null,
+        assembly_code?: string | null | null,
+        assembly_name?: string | null | null,
+        code_type?: string | null,
+        component_code?: string | null | null,
+        component_name?: string | null | null,
+        enabled?: boolean | null,
+        id?: number | null,
+        permissions?: {
+          destroy?: boolean | null
+        } | null | null,
+        standard?: boolean | null,
+        system_code?: string | null | null,
+        system_group?: string | null | null,
+        system_group_code?: string | null | null,
+… 456 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

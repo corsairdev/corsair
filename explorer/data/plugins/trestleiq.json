@@ -1,0 +1,1295 @@
+{
+  "id": "trestleiq",
+  "displayName": "Trestle",
+  "description": "Validate contact details, look up phones and addresses, and check usage with Trestle.",
+  "npmPackageName": "@corsair-dev/trestleiq",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 10,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "trestleiq.api.addresses.findResidents",
+      "shortPath": "addresses.findResidents",
+      "description": "Validates the input address and returns all current residents linked to it. Send `street_line_1` plus `postal_code` or `state_code`; without them the response carries the `Missing Input` warning and no data. Problems with the input are reported in `warnings` on a 200 response, not as a 400. Each response carries a `Response-ID` header.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "street_line_1",
+            "optional": true,
+            "type": "string",
+            "description": "The first line of the street part of the address. Needed, together with `postal_code` or `state_code`, for a lookup. Example `100 Syrws St`"
+          },
+          {
+            "key": "street_line_2",
+            "optional": true,
+            "type": "string",
+            "description": "The second line of the street part of the address, for example a suite or apartment number. Example `Ste 1`"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the city. Example `Seattle`"
+          },
+          {
+            "key": "state_code",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter state code, any case. Either `state_code` or `postal_code` is needed for a lookup. Example `WA`"
+          },
+          {
+            "key": "postal_code",
+            "optional": true,
+            "type": "string",
+            "description": "The postal code: a 5-digit ZIP (`98101`) or a ZIP+4, with or without the dash (`98101-1234` or `981011234`). The response always returns the 5-digit ZIP in `postal_code` and the 4-digit extension in `zip4`. Either `postal_code` or `state_code` is needed for a lookup. Example `98101`"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code of the address. Example `US`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Persistent ID of the address. Format `Location.<uuid>`. Null when the address is not valid."
+          },
+          {
+            "key": "is_valid",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the address is valid. False if the address is invalid or the required inputs are missing. Null when validation could not be completed or the address is outside the US."
+          },
+          {
+            "key": "street_line_1",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The first line of the street part of the address, normalized. Null when the address is not valid."
+          },
+          {
+            "key": "street_line_2",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The second line of the street part of the address."
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The name of the city. Null when the address is not valid."
+          },
+          {
+            "key": "postal_code",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The postal code. Null when the address is not valid."
+          },
+          {
+            "key": "zip4",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The 4-digit ZIP+4 extension of the address, for example `4286`. Null when the address is not valid."
+          },
+          {
+            "key": "state_code",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The state code. Null when the address is not valid."
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO-3166 alpha-2 country code of the address. Null when the address is not valid."
+          },
+          {
+            "key": "lat_long",
+            "optional": true,
+            "type": "{ latitude?: number | null | null, longitude?: number | null | null, accuracy?: string | null | null } | null | null",
+            "description": "The coordinates of the geographical location of the address."
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the address is currently receiving mail."
+          },
+          {
+            "key": "is_commercial",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "`true` when a resident at this address is a business. Not derived from address data. Null when validation could not be completed or the address is outside the US."
+          },
+          {
+            "key": "delivery_point",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The type of delivery point: `SingleUnit` (single-unit building), `MultiUnit` (building with several units), `POBox`, or `PartialAddress`. Null when the address is not valid."
+          },
+          {
+            "key": "current_residents",
+            "optional": true,
+            "type": "{ id?: string | null | null, name?: string | null | null, firstname?: string | null | null, middlename?: string | null | null, lastname?: string | null | null, alternate_names?: string[] | null, age_range?: string | null | null, gender?: string | null | null, type?: string | null, industry?: string[] | null | null, link_to_address_start_date?: string | null | null, historical_addresses?: { id?: string | null | null, location_type?: string | null | null, street_line_1?: string | null | null, street_line_2?: string | null | null, city?: string | null | null, postal_code?: string | null | null, zip4?: string | null | null, state_code?: string | null | null, country_code?: string | null | null, lat_long?: { latitude?: number | null | null, longitude?: number | null | null, accuracy?: string | null | null } | null | null, is_active?: boolean | null | null, delivery_point?: string | null | null, link_to_person_start_date?: string | null | null, link_to_person_end_date?: string | null | null }[] | null, associated_people?: { id?: string | null | null, name?: string | null | null, firstname?: string | null | null, middlename?: string | null | null, lastname?: string | null | null, relation?: string | null | null }[] | null }[] | null | null",
+            "description": "The people and businesses currently linked to the address. Empty when the address is valid but no residents were found. Null when the address is not valid."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ name?: string | null, message?: string | null } | null | null",
+            "description": "Returned inside a 200 response when partial data could not be retrieved due to an upstream timeout or internal issue. The remaining fields in the response are still usable. Null when the response is complete."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "Warnings about the input or the result. Null when there are no warnings, and on suppressed responses. Known values: `Missing Input` (no `street_line_1`, or neither `postal_code` nor `state_code`), `Invalid address`, `Invalid house/building number`, `Missing unit/apt/suite number`, `Invalid unit/apt/suite number`, `Non-US country address validation is not supported.`, and `Address validation could not be completed at this time. Please try again later`. The three house/unit warnings can appear on a valid address."
+          },
+          {
+            "key": "response_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Response-ID header used when reporting phone feedback."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trestleiq.api.addresses.validate",
+      "shortPath": "addresses.validate",
+      "description": "Validates the input address and returns it normalized to USPS CASS standards, with ZIP+4 and coordinates. US addresses only; a non-US address returns a warning and no address data. Problems with the input (missing street line, invalid or undeliverable address) are reported in `warnings` on a 200 response, not as a 400. Each response carries a `Response-ID` header.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "street_line_1",
+            "optional": true,
+            "type": "string",
+            "description": "The first line of the street part of the address. If it is missing, the response has `is_valid: false` and the `Missing Input` warning. Example `800 Bellevue Way NE`"
+          },
+          {
+            "key": "street_line_2",
+            "optional": true,
+            "type": "string",
+            "description": "The second line of the street part of the address, for example an apartment or suite number. Example `Ste 100`"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the city. Example `Bellevue`"
+          },
+          {
+            "key": "state_code",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter state code, any case. Example `WA`"
+          },
+          {
+            "key": "postal_code",
+            "optional": true,
+            "type": "string",
+            "description": "The postal code: a 5-digit ZIP (`98004`) or a ZIP+4, with or without the dash (`98004-4286` or `980044286`). The response always returns the 5-digit ZIP in `postal_code` and the 4-digit extension in `zip4`. Example `98004`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Persistent ID of the validated address. Format `Location.<uuid>`. Only present when the address is valid; null otherwise."
+          },
+          {
+            "key": "is_valid",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the address is valid. False if the address is invalid or `street_line_1` is missing. Null when validation could not be completed or the address is outside the US."
+          },
+          {
+            "key": "street_line_1",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The first line of the street part of the address, normalized by USPS CASS standards. Unit information from `street_line_2` is included here. Null when the address is not valid."
+          },
+          {
+            "key": "street_line_2",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Always null for this API — unit information is incorporated into `street_line_1` during normalization."
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The name of the city. Null when the address is not valid."
+          },
+          {
+            "key": "postal_code",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The 5-digit postal code. Null when the address is not valid."
+          },
+          {
+            "key": "zip4",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The 4-digit ZIP+4 extension of the address. Null when the address is not valid."
+          },
+          {
+            "key": "state_code",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The state code. Null when the address is not valid."
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO-3166 alpha-2 country code of the address. Always `US` for a valid address; null otherwise."
+          },
+          {
+            "key": "lat_long",
+            "optional": true,
+            "type": "{ latitude?: number | null | null, longitude?: number | null | null, accuracy?: string | null | null } | null | null",
+            "description": "Coordinates of the address. Only present when the address is valid and CASS returns coordinates; null otherwise."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "An error message if a partial error occurred during processing, otherwise null."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Warnings about the input or the result. Empty when there are none. Known values: `Missing Input` (no `street_line_1`), `Invalid address`, `Invalid house/building number`, `Missing unit/apt/suite number`, `Invalid unit/apt/suite number`, `Non-US country address validation is not supported.`, and `Address validation could not be completed at this time. Please try again later`. The three house/unit warnings can appear on a valid address."
+          },
+          {
+            "key": "response_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Response-ID header used when reporting phone feedback."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trestleiq.api.contacts.verify",
+      "shortPath": "contacts.verify",
+      "description": "Verifies the contactability and consistency of a lead across name, phone, email, address, and IP address. Returns contact grades (A-F), activity scores, name-match indicators, and IP trust signals. Problems with the input are reported in `warnings` on a 200 response, not as a 400. Each response carries a `Response-ID` header.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the person to search. Example `John Doe`"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "The first name of the person to search. Example `John`"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "The last name of the person to search. Example `Doe`"
+          },
+          {
+            "key": "business.name",
+            "optional": true,
+            "type": "string",
+            "description": "The business name to search. Example `The Golden Company` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "string",
+            "description": "The phone number provided by the lead on the web form. Example `4259853735`"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email provided by the lead on the web form. Example `john.doe@example.com`"
+          },
+          {
+            "key": "address.street_line_1",
+            "optional": true,
+            "type": "string",
+            "description": "The first line of the street part of the address. Example `100 Syrws St` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "address.street_line_2",
+            "optional": true,
+            "type": "string",
+            "description": "The second line of the street part of the address. Example `Apt 4B` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "address.city",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the city. Example `Lynden` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "address.state_code",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter state code, any case, or the full state name (for example `Washington`). Example `WA` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "address.postal_code",
+            "optional": true,
+            "type": "string",
+            "description": "The postal code: a 5-digit ZIP (`98229`) or a ZIP+4, with or without the dash (`98229-1234` or `982291234`). Example `98229` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "address.country_code",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code of the address. Example `US` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string",
+            "description": "The IPv4 or IPv6 address captured at the time of interaction (web form, sign up, etc.). Example `192.0.0.1`"
+          },
+          {
+            "key": "add_ons",
+            "optional": true,
+            "type": "(email_checks_deliverability | email_checks_age | litigator_checks)[]",
+            "description": "Comma-separated add-ons to enable. Options: `email_checks_deliverability` (email deliverability), `email_checks_age` (email age score), and `litigator_checks` (TCPA litigator detection). Additional charges apply. Example `litigator_checks,email_checks_deliverability`"
+          },
+          {
+            "key": "source_id",
+            "optional": true,
+            "type": "string",
+            "description": "Optional identifier used to group queries by source, campaign, channel, or cohort. Maximum length is 255 characters. Use only letters, numbers, spaces, and `. _ - : / | #`; the value cannot begin with `-`. An invalid value does not fail the request: it is dropped and a warning is added."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "{ contact_grade?: string | null | null, is_valid?: boolean | null | null, activity_score?: number | null | null, line_type?: string | null | null, name_match?: boolean | null | null } | null",
+            "description": "Phone verification and grading results."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "{ contact_grade?: string | null | null, is_valid?: boolean | null | null, name_match?: boolean | null | null } | null",
+            "description": "Email verification and grading results."
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ is_valid?: boolean | null | null, name_match?: boolean | null | null } | null",
+            "description": "Address verification results."
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "{ trust_score?: number | null | null, ip_distance_to_address?: number | null | null } | null | null",
+            "description": "IP Trust Score and IP distance results. The fields are null when no IP address was sent."
+          },
+          {
+            "key": "add_ons",
+            "optional": true,
+            "type": "{ litigator_checks?: { phone_is_litigator_risk?: boolean | null | null } | null, email_checks?: { email_is_deliverable?: boolean | null | null, email_age_score?: number | null | null } | null } | null | null",
+            "description": "Results of the add-ons requested in `add_ons`. Null when no add-on applies; `{}` when add-ons were requested but none returned a result. Litigator results are returned only for a valid phone."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Warnings about the input or the result. Empty when there are none; a 200 with warnings still carries usable data. Known values: `Missing Input`; phone: `Invalid Phone`, `International data unavailable for this product.`, `Canadian phone number. Please contact us for full access.`; address: `Invalid Address`, `Invalid house/building number`, `Missing unit/apt/suite number`, `Invalid unit/apt/suite number`; email: `Invalid Email`, `Free Email Service Provider`, `Tumbled Email`, `Disposable Email`, `Privacy Email`, `Email is a spam trap`, `Email is a known abuse email address`, `Potential Junk Email`, `Role Based Email`, `Undeliverable Email`, `Domain is a catch all and does not support validation`, `MX forwarding detected. This email may route through a forwarding service.`, `Email deliverability check could not be completed due to email server restrictions`; IP: `Input IP address is invalid. Please provide a valid IPv4 or IPv6 address`, `Timeout getting response for IP information. Partial response returned.`; add-ons: `Lead is a Litigator. Must not be contacted.`, `TimeoutError: Timeout getting response for litigator check. Partial response returned.`, `InternalError: Error retrieving the litigator check response. Partial response returned.`, `TimeoutError: Timeout getting a response from the email server for email deliverability check`, `InternalError: Error retrieving the email deliverability response`, `TimeoutError: Timeout getting response for email age score`, `InternalError: Error retrieving the email age score response`; `source_id`: `Could not store source_id. 255 character limit exceeded`, `Could not store source_id. Use only letters, numbers, spaces, and . _ - : / | #. The value cannot begin with -.`; other: `Partial Error-Could not retrieve entire response`."
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ name?: string | null, message?: string | null } | null | null",
+            "description": "Error details in case of a partial error, or null if no errors occurred. The remaining fields in the response are still usable."
+          },
+          {
+            "key": "source_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The `source_id` sent in the request. Only present when a valid `source_id` was sent."
+          },
+          {
+            "key": "response_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Response-ID header used when reporting phone feedback."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trestleiq.api.identity.getSignals",
+      "shortPath": "identity.getSignals",
+      "description": "Validates and cross-checks the submitted name, phone, address, email, and IP inputs. The response contains a check block for each input provided; a block is `null` when its input was not submitted. Warnings and errors from every check are aggregated into the root `warnings` and `errors` lists, each entry prefixed by its component (for example, `Primary Email: Disposable Email`). Either `primary.name` or `primary.business_name` is required.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transaction_id",
+            "optional": false,
+            "type": "string",
+            "description": "Caller-supplied correlation ID for the transaction. Example `txn_123`"
+          },
+          {
+            "key": "transaction_time",
+            "optional": false,
+            "type": "string",
+            "description": "UTC timestamp for the transaction, in `YYYY-MM-DD HH:MM` or ISO 8601 format. Positive UTC offsets and compact formats such as `YYYYMMDDTHHMM` are rejected. Example `2026-06-15T10:00`"
+          },
+          {
+            "key": "primary.name",
+            "optional": true,
+            "type": "string",
+            "description": "Full legal name of the primary person. Either `primary.name` or `primary.business_name` is required. Example `Robin Cooke` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "primary.business_name",
+            "optional": true,
+            "type": "string",
+            "description": "Full legal name of the primary business. Either `primary.name` or `primary.business_name` is required. Example `The Golden Company` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.name",
+            "optional": true,
+            "type": "string",
+            "description": "Full legal name of the secondary person. Example `Vicky Kunal` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.business_name",
+            "optional": true,
+            "type": "string",
+            "description": "Full legal name of the secondary business. Example `The Silver Company` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "primary.phone",
+            "optional": true,
+            "type": "string",
+            "description": "Primary phone number. Accepted formats: `+12065551234`, `12065551234`, `2065551234`, `(206) 555-1234`, `206-555-1234`. E.164 is recommended. The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "primary.phone.country_hint",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code for the primary phone. Defaults to `US`. The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.phone",
+            "optional": true,
+            "type": "string",
+            "description": "Secondary phone number. Same accepted formats as `primary.phone`. The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.phone.country_hint",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code for the secondary phone. The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "primary.address.street_line_1",
+            "optional": true,
+            "type": "string",
+            "description": "First line of the primary street address. Example `12843 NE 91st St` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "primary.address.street_line_2",
+            "optional": true,
+            "type": "string",
+            "description": "Second line of the primary street address. Example `Apt 4B` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "primary.address.city",
+            "optional": true,
+            "type": "string",
+            "description": "City of the primary address. Example `Bellingham` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "primary.address.state_code",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter state or province code of the primary address. Example `WA` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "primary.address.postal_code",
+            "optional": true,
+            "type": "string",
+            "description": "Postal or ZIP code of the primary address. Example `98033` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "primary.address.country_code",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code of the primary address. Example `US` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.address.street_line_1",
+            "optional": true,
+            "type": "string",
+            "description": "First line of the secondary street address. Example `4492 163rd Pl SE` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.address.street_line_2",
+            "optional": true,
+            "type": "string",
+            "description": "Second line of the secondary street address. Example `Suite 200` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.address.city",
+            "optional": true,
+            "type": "string",
+            "description": "City of the secondary address. Example `Bellevue` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.address.state_code",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter state or province code of the secondary address. Example `WA` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.address.postal_code",
+            "optional": true,
+            "type": "string",
+            "description": "Postal or ZIP code of the secondary address. Example `98006` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.address.country_code",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code of the secondary address. Example `US` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "primary.email_address",
+            "optional": true,
+            "type": "string",
+            "description": "Primary email address. Example `john.doe@example.com` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "secondary.email_address",
+            "optional": true,
+            "type": "string",
+            "description": "Secondary email address. Example `jane.doe@example.com` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "ip_address",
+            "optional": true,
+            "type": "string",
+            "description": "IPv4 or IPv6 address associated with the transaction. Private and loopback ranges return `is_valid: false`. Example `73.25.97.8`"
+          },
+          {
+            "key": "is_sandbox",
+            "optional": true,
+            "type": "boolean",
+            "description": "When `true`, returns a pre-stored response for a sandbox scenario without live enrichment. See the Sandbox section of the API reference for the inputs that select each scenario."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identity_score",
+            "optional": true,
+            "type": "number | null",
+            "description": "Composite trust score, 100 safest and 0 riskiest, starting from a neutral baseline of 50. Never null. Requires a name plus at least one phone, address, email, or IP input; a name alone returns 50."
+          },
+          {
+            "key": "upcoming_identity_score",
+            "optional": true,
+            "type": "null | null",
+            "description": "Reserved for a forthcoming score model. Always `null`."
+          },
+          {
+            "key": "primary_phone_checks",
+            "optional": true,
+            "type": "{ is_valid?: boolean | null | null, country_code?: string | null | null, is_commercial?: boolean | null | null, line_type?: string | null | null, carrier?: string | null | null, is_prepaid?: boolean | null | null, name_match?: boolean | null | null, address_match?: string | null | null } | null | null",
+            "description": "Null when the corresponding phone was not submitted."
+          },
+          {
+            "key": "secondary_phone_checks",
+            "optional": true,
+            "type": "{ is_valid?: boolean | null | null, country_code?: string | null | null, is_commercial?: boolean | null | null, line_type?: string | null | null, carrier?: string | null | null, is_prepaid?: boolean | null | null, name_match?: boolean | null | null, address_match?: string | null | null } | null | null",
+            "description": "Null when the corresponding phone was not submitted."
+          },
+          {
+            "key": "primary_address_checks",
+            "optional": true,
+            "type": "{ is_valid?: boolean | null | null, is_commercial?: boolean | null | null, is_forwarder?: boolean | null | null, type?: string | null | null, name_match?: boolean | null | null } | null | null",
+            "description": "Null only when no address input was submitted. A partial address (no street line) still returns the block, with `is_valid`, `name_match`, `type`, and `is_forwarder` set to null."
+          },
+          {
+            "key": "secondary_address_checks",
+            "optional": true,
+            "type": "{ is_valid?: boolean | null | null, is_commercial?: boolean | null | null, is_forwarder?: boolean | null | null, type?: string | null | null, name_match?: boolean | null | null, distance_from_primary_address?: number | null | null, linked_to_primary_resident?: boolean | null | null } | null | null",
+            "description": "Address checks for the secondary address, plus fields comparing it with the primary input. Null when no secondary address was submitted."
+          },
+          {
+            "key": "primary_email_address_checks",
+            "optional": true,
+            "type": "{ is_valid?: boolean | null | null, is_disposable?: boolean | null | null, email_age_score?: number | null | null, email_domain_creation_days?: number | null | null, name_match?: boolean | null | null } | null | null",
+            "description": "Null when the corresponding email was not submitted."
+          },
+          {
+            "key": "secondary_email_address_checks",
+            "optional": true,
+            "type": "{ is_valid?: boolean | null | null, is_disposable?: boolean | null | null, email_age_score?: number | null | null, email_domain_creation_days?: number | null | null, name_match?: boolean | null | null } | null | null",
+            "description": "Null when the corresponding email was not submitted."
+          },
+          {
+            "key": "ip_address_checks",
+            "optional": true,
+            "type": "{ is_valid?: boolean | null | null, trust_score?: number | null | null, connection_type?: string | null | null, geolocation?: { postal_code?: string | null | null, city_name?: string | null | null, subdivision?: string | null | null, country_name?: string | null | null, country_code?: string | null | null, continent_code?: string | null | null } | null | null, distance_from_primary_address?: number | null | null, distance_from_secondary_address?: number | null | null, distance_from_primary_phone?: number | null | null, distance_from_secondary_phone?: number | null | null } | null | null",
+            "description": "Null when no IP address was submitted."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Warnings from every check plus root-level warnings, each prefixed by its component, e.g. `Primary Phone: Invalid Phone`."
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Errors from every check, aggregated."
+          },
+          {
+            "key": "response_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Response-ID header used when reporting phone feedback."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trestleiq.api.phones.findOwners",
+      "shortPath": "phones.findOwners",
+      "description": "Validates the phone number and returns its metadata and the owners linked to it, top-ranked first. `phone.name_hint` and `phone.postal_code_hint` rank matching owners and addresses higher. Problems with the input are reported in `warnings` on a 200 response, not as a 400.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number in E.164 or local format. The default country calling code is +1 (USA). Example `2069735100`"
+          },
+          {
+            "key": "phone.country_hint",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code of the phone number, any case. Example `US` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "phone.name_hint",
+            "optional": true,
+            "type": "string",
+            "description": "Person or business name associated with the phone number. If multiple names are associated with the phone in Trestle's database, this name is ranked higher. Example `John Doe` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "phone.postal_code_hint",
+            "optional": true,
+            "type": "string",
+            "description": "Postal code of the subscriber address associated with the phone number. If multiple names or addresses are associated with the phone in Trestle's database, this postal code is used to rank the matching name and address higher. Example `98264` The request sends this dotted name as a literal query parameter."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Persistent ID of the phone number. Format `Phone.<uuid>`. Null when the phone number is missing or invalid."
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The phone number, always in E.164 format, for example `+12069735100`. Null when the phone number is missing or invalid."
+          },
+          {
+            "key": "is_valid",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the phone number is valid. False when it is missing or invalid. Null when validity could not be determined, for example when the response is suppressed."
+          },
+          {
+            "key": "country_calling_code",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The country calling code of the phone number, for example `1`."
+          },
+          {
+            "key": "line_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The line type of the phone number: `Landline` (traditional wired line), `Mobile` (wireless line), `FixedVOIP` (VOIP number connected to a physical address), `NonFixedVOIP` (VOIP number not connected to a fixed physical address), `Premium` (caller pays a premium for the call), `TollFree` (callee pays for the call), `Voicemail` (voicemail-only service), or `Other` (line type is unclear)."
+          },
+          {
+            "key": "carrier",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The company that provides voice and/or data services for the phone number. Carriers are returned at the MVNO level."
+          },
+          {
+            "key": "is_prepaid",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the phone is associated with a prepaid account."
+          },
+          {
+            "key": "is_commercial",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the phone number is registered to a business."
+          },
+          {
+            "key": "owners",
+            "optional": true,
+            "type": "{ id?: string | null | null, name?: string | null | null, firstname?: string | null | null, middlename?: string | null | null, lastname?: string | null | null, alternate_names?: string[] | null, age_range?: string | null | null, gender?: string | null | null, type?: string | null, link_to_phone_start_date?: string | null | null, industry?: string[] | null | null, current_addresses?: { id?: string | null | null, location_type?: string | null | null, street_line_1?: string | null | null, street_line_2?: string | null | null, city?: string | null | null, postal_code?: string | null | null, zip4?: string | null | null, state_code?: string | null | null, country_code?: string | null | null, lat_long?: { latitude?: number | null | null, longitude?: number | null | null, accuracy?: string | null | null } | null | null, delivery_point?: string | null | null, link_to_person_start_date?: string | null | null }[] | null }[] | null",
+            "description": "The people and businesses linked to the phone, top-ranked first. Empty when no owner was found or the phone number is invalid."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ name?: string | null, message?: string | null } | null | null",
+            "description": "Returned inside a 200 response when partial data could not be retrieved due to an upstream timeout or internal issue. The remaining fields in the response are still usable. Null when the response is complete."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Warnings about the request or response. Empty when there are none; a 200 with warnings still carries usable data. Known values: `Missing Input` (no phone number sent; an empty `phone=` also returns `Missing Input`), `Invalid Input` (the phone number is not valid), `International phone number. Available only for enterprise users.` (non-US number and the API key does not have international access), `International data unavailable for this product.`, and `Canadian phone number. Please contact us for full access.` (Canadian number and the API key does not have Canada access)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trestleiq.api.phones.getCallerName",
+      "shortPath": "phones.getCallerName",
+      "description": "Validates the phone number and returns the top-ranked owner name (person or business). Lighter-weight than Caller ID — use when name-only resolution is sufficient. When several names are linked to the phone, `phone.name_hint` and `phone.postal_code_hint` rank the matching name higher. Check `warnings` and `error`; a 200 can carry partial results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number in E.164 or local format. Example `2069735100`"
+          },
+          {
+            "key": "phone.name_hint",
+            "optional": true,
+            "type": "string",
+            "description": "Person or business name associated with the phone number. If multiple names are associated with the phone in the Trestle database, this name is ranked higher. Example `Waidong Syrws` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "phone.postal_code_hint",
+            "optional": true,
+            "type": "string",
+            "description": "Postal code of the subscriber address associated with the phone number. If multiple names or addresses are associated with the phone in the Trestle database, this postal code is used to rank the matching name higher. Example `98264` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "add_ons",
+            "optional": true,
+            "type": "spam_checks[]",
+            "description": "Comma-separated add-ons to enable. Options: `spam_checks` (spam and scam detection, returned under `add_ons.spam_checks`). Additional charges apply. Example `spam_checks`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Persistent ID of the phone number. Format `Phone.<uuid>`. Null when the phone number is invalid or the response is suppressed."
+          },
+          {
+            "key": "is_valid",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the phone number is valid. Null when validity could not be determined, for example when the response is suppressed."
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The phone number, always in E.164 format, for example `+12069735100`. Null when the phone number is invalid."
+          },
+          {
+            "key": "belongs_to",
+            "optional": true,
+            "type": "{ id?: string | null | null, name?: string | null | null, firstname?: string | null | null, middlename?: string | null | null, lastname?: string | null | null } | null | null",
+            "description": "The top-ranked owner of the phone number, a person or a business. Null when the phone number is invalid or no owner name was found."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ name?: string | null, message?: string | null } | null | null",
+            "description": "Returned inside a 200 response when partial data could not be retrieved due to an upstream timeout or internal issue. The remaining fields in the response are still usable. Null when the response is complete."
+          },
+          {
+            "key": "add_ons",
+            "optional": true,
+            "type": "{ spam_checks?: { phone.is_spam?: boolean | null | null } | null } | null",
+            "description": "Results of the add-ons requested in `add_ons`. Present only when an add-on was requested and is enabled for the API key."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Warnings about the request or response. Empty when there are none; a 200 with warnings still carries usable data. Known values: `Missing Input` (no phone number sent), `Invalid Input` (the phone number is not valid), `International data unavailable for this product.` (non-US number), `Canadian phone number. Please contact us for full access.` (Canadian number and the API key does not have Canada access), `Timeout getting response for spam check. Partial response returned.`, and `Error retrieving the spam check response. Partial response returned.`"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trestleiq.api.phones.identifyCaller",
+      "shortPath": "phones.identifyCaller",
+      "description": "Validates the phone number, provides real-time metadata (line type, carrier), and returns only the highest-ranked owner with their current address. When several owners are linked to the phone, `phone.name_hint` and `phone.postal_code_hint` rank the matching owner and address higher. Problems with the input are reported in `warnings` on a 200 response, not as a 400.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number in E.164 or local format. The default country calling code is +1 (USA). Example `2069735100`"
+          },
+          {
+            "key": "phone.country_hint",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code of the phone number, any case. Example `US` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "phone.name_hint",
+            "optional": true,
+            "type": "string",
+            "description": "Person or business name associated with the phone number. If multiple names are associated with the phone in the Trestle database, this name is ranked higher. Example `Waidong Syrws` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "phone.postal_code_hint",
+            "optional": true,
+            "type": "string",
+            "description": "Postal code of the subscriber address associated with the phone number. If multiple names or addresses are associated with the phone in the Trestle database, this postal code is used to rank the matching name and address higher. Example `98264` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "add_ons",
+            "optional": true,
+            "type": "(litigator_checks | spam_checks)[]",
+            "description": "Comma-separated add-ons to enable. Options: `litigator_checks` (TCPA litigator detection, returned under `add_ons.litigator_checks`) and `spam_checks` (spam and scam detection, returned under `add_ons.spam_checks`). Additional charges apply. Example `litigator_checks,spam_checks`"
+          },
+          {
+            "key": "source_id",
+            "optional": true,
+            "type": "string",
+            "description": "Optional identifier used to group queries by source, campaign, channel, or cohort. Maximum length is 255 characters. Use only letters, numbers, spaces, and `. _ - : / | #`; the value cannot begin with `-`. An invalid value does not fail the request: it is dropped and a warning is added."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Persistent ID of the phone number. Format `Phone.<uuid>`. Null when the phone number is missing or invalid, or the response is suppressed."
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The phone number, always in E.164 format, for example `+12069735100`. Null when the phone number is missing or invalid."
+          },
+          {
+            "key": "is_valid",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the phone number is valid. False when it is missing or invalid. Null when validity could not be determined, for example when the response is suppressed."
+          },
+          {
+            "key": "country_calling_code",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The country calling code of the phone number, for example `1`."
+          },
+          {
+            "key": "line_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The line type of the phone number: `Landline` (traditional wired line), `Mobile` (wireless line), `FixedVOIP` (VOIP number connected to a physical address), `NonFixedVOIP` (VOIP number not connected to a fixed physical address), `Premium` (caller pays a premium for the call), `TollFree` (callee pays for the call), `Voicemail` (voicemail-only service), or `Other` (line type is unclear)."
+          },
+          {
+            "key": "carrier",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The company that provides voice and/or data services for the phone number. Carriers are returned at the MVNO level."
+          },
+          {
+            "key": "is_prepaid",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the phone is associated with a prepaid account."
+          },
+          {
+            "key": "is_commercial",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the phone number is registered to a business."
+          },
+          {
+            "key": "belongs_to",
+            "optional": true,
+            "type": "{ id?: string | null | null, name?: string | null | null, firstname?: string | null | null, middlename?: string | null | null, lastname?: string | null | null, alternate_names?: string[] | null, age_range?: string | null | null, gender?: string | null | null, type?: string | null, industry?: string[] | null | null, link_to_phone_start_date?: string | null | null } | null | null",
+            "description": "The top-ranked owner of the phone number, a person or a business. Null when the phone number is invalid or no owner name was found."
+          },
+          {
+            "key": "current_address",
+            "optional": true,
+            "type": "{ id?: string | null | null, location_type?: string | null | null, street_line_1?: string | null | null, street_line_2?: string | null | null, city?: string | null | null, postal_code?: string | null | null, zip4?: string | null | null, state_code?: string | null | null, country_code?: string | null | null, lat_long?: { latitude?: number | null | null, longitude?: number | null | null, accuracy?: string | null | null } | null | null, is_active?: boolean | null | null, delivery_point?: string | null | null, link_to_person_start_date?: string | null | null } | null | null",
+            "description": "The current address of the owner in `belongs_to`, the most relevant one if there are several. When no owner address is found, an approximate location based on the phone's area code may be returned instead. Null when no location is available or the phone number is invalid."
+          },
+          {
+            "key": "add_ons",
+            "optional": true,
+            "type": "{ litigator_checks?: { phone.is_litigator_risk?: boolean | null | null } | null, spam_checks?: { phone.is_spam?: boolean | null | null } | null } | null",
+            "description": "Results of the add-ons requested in `add_ons`. Present only when an add-on was requested and is enabled for the API key."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ name?: string | null, message?: string | null } | null | null",
+            "description": "Returned inside a 200 response when partial data could not be retrieved due to an upstream timeout or internal issue. The remaining fields in the response are still usable. Null when the response is complete."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Warnings about the request or response. Empty when there are none; a 200 with warnings still carries usable data. Known values: `Missing Input` (no phone number sent), `Invalid Input` (the phone number is not valid), `International data unavailable for this product.` (non-US number), `Canadian phone number. Please contact us for full access.` (Canadian number and the API key does not have Canada access), `Could not store source_id. 255 character limit exceeded`, `Could not store source_id. Use only letters, numbers, spaces, and . _ - : / | #. The value cannot begin with -.`, `TimeoutError: Timeout getting response for litigator check. Partial response returned.`, `InternalError: Error retrieving the litigator check response. Partial response returned.`, `Timeout getting response for spam check. Partial response returned.`, and `Error retrieving the spam check response. Partial response returned.`"
+          },
+          {
+            "key": "source_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The `source_id` sent in the request. Only present when a valid `source_id` was sent."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trestleiq.api.phones.submitFeedback",
+      "shortPath": "phones.submitFeedback",
+      "description": "Submits feedback about a dialed phone number: whether it was connected or disconnected, and whether the call confirmed the right party was reached. Pair it with the `response_id` from a prior Trestle API call. The endpoint requires `status: success` to confirm delivery. A rejection raises an error even when Trestle returns HTTP 200.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_id",
+            "optional": true,
+            "type": "string",
+            "description": "The value of the `Response-ID` header (format `T_<uuid>`) returned by the prior Trestle API call this feedback is about. Returned by Address Validation, Reverse Address, Phone Validation, Real Contact 1.1 and 2.0, and Decision Signals. Smart CNAM, Caller Identification, and Reverse Phone do not return it. Optional, but send it whenever you have it so the feedback is linked to that lookup. Example `T_b5d031b8-e8a3-4eef-8fa8-d87d3b7e386f`"
+          },
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "string",
+            "description": "The phone number in E.164 or local format. The default country calling code is +1 (USA). Example `2069735100`"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Person or business name associated with the phone number. Optional. Example `Waidong Syrws`"
+          },
+          {
+            "key": "phone_status",
+            "optional": true,
+            "type": "string",
+            "description": "Live-call status for the phone number: `Connected` or `Disconnected` (case-insensitive). Optional. Any other value is rejected with `status: failed`."
+          },
+          {
+            "key": "phone_right_party_contact",
+            "optional": true,
+            "type": "boolean",
+            "description": "True if the call confirmed the number belongs to the right party. Optional. Any value other than true or false is rejected with `status: failed`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`success` if the feedback was received and stored; `failed` if the request was rejected. A rejected request still returns HTTP 200."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Present only when `status` is `failed`. `Missing Input` when the body or `phone` is missing; `Invalid Input` when the phone number, `phone_status`, or `phone_right_party_contact` is not valid."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Present only when `status` is `failed`. Explains what was rejected, for example `Invalid phone status in request body`."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ name?: string | null, message?: string | null } | null | null",
+            "description": "Error details in case of an error, otherwise null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trestleiq.api.phones.validate",
+      "shortPath": "phones.validate",
+      "description": "Validates the phone number and returns carrier, line type, prepaid status, country info, and a 0-100 activity score indicating whether the number is active. Problems with the input are reported in `warnings` on a 200 response, not as a 400. Each response carries a `Response-ID` header.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number in E.164 or local format. Example `2069735100`"
+          },
+          {
+            "key": "phone.country_hint",
+            "optional": true,
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code of the phone number, any case, used to read a number given in local format. Example `US` The request sends this dotted name as a literal query parameter."
+          },
+          {
+            "key": "add_ons",
+            "optional": true,
+            "type": "litigator_checks[]",
+            "description": "Comma-separated add-ons to enable. Options: `litigator_checks` (TCPA litigator detection, returned under `add_ons.litigator_checks`). Additional charges apply. Example `litigator_checks`"
+          },
+          {
+            "key": "source_id",
+            "optional": true,
+            "type": "string",
+            "description": "Optional identifier used to group queries by source, campaign, channel, or cohort. Maximum length is 255 characters. Use only letters, numbers, spaces, and `. _ - : / | #`; the value cannot begin with `-`. An invalid value does not fail the request: it is dropped and a warning is added."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Persistent ID of the phone number. Format `Phone.<uuid>`. Null when the phone number is missing or invalid."
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The phone number, always in E.164 format, for example `+12069735100`. Null when the phone number is missing or invalid."
+          },
+          {
+            "key": "is_valid",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the phone number is valid. False when it is missing or invalid. Null when validity could not be determined, for example when the response is suppressed."
+          },
+          {
+            "key": "activity_score",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Trestle's phone activity score, from 0 to 100. 100 means consistent activity in the last 12 months; 0 means a disconnected number or no activity seen in the past year. 70 or above: high confidence the phone is connected, assigned to a subscriber, and someone has been taking calls consistently. 30 or below: high confidence the phone is disconnected or no one will answer. 50: not enough signals to predict either way. Recommended use: prioritize scores of 70 or above; weed out scores of 30 or below."
+          },
+          {
+            "key": "country_calling_code",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The country calling code of the phone number, for example `1`."
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO-3166 alpha-2 country code of the phone number."
+          },
+          {
+            "key": "country_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The name of the country associated with the phone number."
+          },
+          {
+            "key": "line_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The line type of the phone number: `Landline` (traditional wired line), `Mobile` (wireless line), `FixedVOIP` (VOIP number connected to a physical address), `NonFixedVOIP` (VOIP number not connected to a fixed physical address), `Premium` (caller pays a premium for the call), `TollFree` (callee pays for the call), `Voicemail` (voicemail-only service), or `Other` (line type is unclear)."
+          },
+          {
+            "key": "carrier",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The company that provides voice and/or data services for the phone number."
+          },
+          {
+            "key": "is_prepaid",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "True if the phone is associated with a prepaid account."
+          },
+          {
+            "key": "add_ons",
+            "optional": true,
+            "type": "{ litigator_checks?: { phone.is_litigator_risk?: boolean | null | null } | null } | null | null",
+            "description": "Results of the add-ons requested in `add_ons`. `litigator_checks` runs only for US numbers, and only when it is enabled on the API key. Otherwise `add_ons` is not included in the response. One exception: `add_ons` is `{}` when `add_ons` was sent without `litigator_checks` for a +1 number on a key with litigator enabled."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ name?: string | null, message?: string | null } | null | null",
+            "description": "Returned inside a 200 response when partial data could not be retrieved due to an upstream timeout or internal issue. The remaining fields in the response are still usable. Null when the response is complete."
+          },
+          {
+            "key": "source_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The `source_id` sent in the request. Only present when a valid `source_id` was sent."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Warnings about the request or response. Empty when there are none; a 200 with warnings still carries usable data. Known values: `Missing Input` (no phone number sent), `Invalid Input` (the phone number is not valid), `Canadian phone number. Please contact us for full access.` (Canadian number and the API key does not have Canada access), `Could not store source_id. 255 character limit exceeded`, `Could not store source_id. Use only letters, numbers, spaces, and . _ - : / | #. The value cannot begin with -.`, `TimeoutError: Timeout getting response for litigator check. Partial response returned.`, and `InternalError: Error retrieving the litigator check response. Partial response returned.`"
+          },
+          {
+            "key": "response_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Response-ID header used when reporting phone feedback."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trestleiq.api.usage.getKeyDetails",
+      "shortPath": "usage.getKeyDetails",
+      "description": "Returns details of the API key sent in `x-api-key`. When a valid `date_from` and `date_to` are sent, also returns the query count per product for that UTC date range (both days included). Date problems never fail the request: the response is still 200 with the key details, an empty `usage` array, and a message in `warnings`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "First day of the usage period (UTC, `YYYY-MM-DD`). Counts start at 00:00:00 UTC. Cannot be more than 2 years before today. Required to get `usage`. Example `2026-11-01`"
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "Last day of the usage period (UTC, `YYYY-MM-DD`). Counts run to the end of the day. Cannot be in the future. The range from `date_from` to `date_to` cannot exceed 366 days, both days included. Required to get `usage`. Example `2026-11-30`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Status of the API key. Null if the status is unknown."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the API key was created, ISO 8601 in UTC."
+          },
+          {
+            "key": "quota",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Monthly Limit of the key's current usage plan. Null if the plan has no monthly limit."
+          },
+          {
+            "key": "qps",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Rate limit of the key's current usage plan in queries per second, rounded to the nearest whole number. Null if the plan has no rate limit."
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ product_name?: string | null, query_count?: number | null }[] | null",
+            "description": "Successful query counts per product in the date range. Empty when no valid date range was sent (see `warnings`) or when the key made no successful queries in the range."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Warnings about the request. When not empty, `usage` is empty but the key details are still returned. Known values: `Invalid date range` (`date_from` or `date_to` missing), `Invalid date format` (not `YYYY-MM-DD`), `Invalid date range : date_from after date_to`, `Invalid date range : date_from above 2 years`, `Invalid date range : date_to is in the future`, and `The maximum range allowed is 366 days. Please retry with a shorter date range`."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

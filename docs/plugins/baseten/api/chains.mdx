@@ -1,0 +1,2115 @@
+---
+title: "Baseten API: Chains"
+sidebarTitle: "Chains"
+description: "Baseten API reference for Chains: 16 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`chains.delete`
+
+Deletes a chain by ID. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.chains.delete({ chain_id: 'chn12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the chain |
+| `deleted` | `boolean \| null` | No | Whether the chain was deleted |
+
+
+
+---
+
+## deployments.deactivate
+
+`chains.deployments.deactivate`
+
+Deactivates a chain deployment. Deactivates a chain deployment and returns the deactivation status.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.chains.deployments.deactivate({ chain_id: 'chn12345', chain_deployment_id: 'cdp12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `chain_deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deployment was successfully deactivated |
+| `no_op` | `boolean \| null` | No | Whether the request did nothing because the deployment was already inactive |
+
+
+
+---
+
+## deployments.delete
+
+`chains.deployments.delete`
+
+Deletes a chain deployment by ID. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.chains.deployments.delete({ chain_id: 'chn12345', chain_deployment_id: 'cdp12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `chain_deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the chain deployment |
+| `deleted` | `boolean \| null` | No | Whether the chain deployment was deleted |
+| `chain_id` | `string \| null` | No | Unique identifier of the chain |
+
+
+
+---
+
+## deployments.get
+
+`chains.deployments.get`
+
+Gets a chain deployment by ID. (GET /v1/chains/&#123;chain_id&#125;/deployments/&#123;chain_deployment_id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chains.deployments.get({ chain_id: 'chn12345', chain_deployment_id: 'cdp12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `chain_deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the chain deployment |
+| `created_at` | `string \| null` | No | Time the chain deployment was created in ISO 8601 format |
+| `chain_id` | `string \| null` | No | Unique identifier of the chain |
+| `environment` | `string \| null \| null` | No | Environment the chain deployment is deployed in |
+| `chainlets` | `object[] \| null` | No | Chainlets in the chain deployment |
+| `status` | `string \| null` | No | The status of a deployment. |
+
+<AccordionGroup>
+<Accordion title="chainlets full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null,
+  active_replica_count?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deployments.getChainletLogs
+
+`chains.deployments.getChainletLogs`
+
+Gets the logs for a chainlet within a chain deployment. Resolves the chainlet (by ID, scoped to the given chain deployment) to its underlying model deployment and returns its logs in the given time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chains.deployments.getChainletLogs({ chain_id: 'chn12345', chain_deployment_id: 'cdp12345', chainlet_id: 'clt12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `chain_deployment_id` | `string` | Yes | — |
+| `chainlet_id` | `string` | Yes | — |
+| `start_epoch_millis` | `number \| null` | No | Epoch milliseconds at which to start fetching logs. Defaults to 30 minutes before the end. The window from start to end must not exceed 7 days. |
+| `end_epoch_millis` | `number \| null` | No | Epoch milliseconds at which to stop fetching logs. Defaults to the current time. |
+| `direction` | `asc \| desc \| null` | No | Sort order for logs |
+| `limit` | `number \| null` | No | Limit of logs to fetch in a single request |
+| `min_level` | `DEBUG \| INFO \| WARNING \| ERROR \| null` | No | Minimum log severity to include. Omit to return all log lines, including lines that have no level. Any explicit value returns lines at or above that severity and drops lines without a level. |
+| `replica` | `string \| null` | No | Only return logs emitted by this replica (5-char short ID). |
+| `request_id` | `string \| null` | No | Only return logs tagged with this inference request ID. |
+| `component` | `string \| null` | No | Only return logs from this component. |
+| `search_pattern` | `string \| null` | No | RE2 regular expression matched against the log message. Prefer `includes` and `excludes` for plain substring matches. |
+| `includes` | `string[]` | No | Case-sensitive substrings that must all appear in the log message. |
+| `excludes` | `string[]` | No | Case-sensitive substrings; lines containing any of these are dropped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[] \| null` | No | Logs for a specific entity. |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  timestamp?: string | null,
+  message?: string | null,
+  replica?: string | null | null,
+  request_id?: string | null | null,
+  level?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deployments.list
+
+`chains.deployments.list`
+
+Gets all chain deployments. (GET /v1/chains/&#123;chain_id&#125;/deployments)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chains.deployments.list({ chain_id: 'chn12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[] \| null` | No | A list of chain deployments |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  chain_id?: string | null,
+  environment?: string | null | null,
+  chainlets?: {
+    id?: string | null,
+    name?: string | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null,
+    active_replica_count?: number | null,
+    status?: string | null
+  }[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.create
+
+`chains.environments.create`
+
+Creates a chain environment. Creates a chain environment. Returns the resulting environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.chains.environments.create({ chain_id: 'chn12345', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the environment |
+| `promotion_settings` | `object \| null` | No | Promotion settings for the environment |
+| `chainlet_settings` | `object[] \| null` | No | Mapping of chainlet name to the desired chainlet environment settings |
+
+<AccordionGroup>
+<Accordion title="promotion_settings full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null,
+  rolling_deploy?: boolean | null,
+  promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: REPLICA | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null,
+  ramp_up_while_promoting?: boolean | null,
+  ramp_up_duration_seconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chainlet_settings full type">
+
+```text
+{
+  chainlet_name: string,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null,
+    scale_down_delay?: number | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null,
+    target_in_flight_tokens?: number | null,
+    max_scale_down_rate?: number | null
+  } | null,
+  instance_type_id?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the environment |
+| `created_at` | `string \| null` | No | Time the environment was created in ISO 8601 format |
+| `chain_id` | `string \| null` | No | Unique identifier of the chain |
+| `promotion_settings` | `object \| null` | No | Promotion settings for promoting chains and oracles |
+| `chainlet_settings` | `object[] \| null` | No | Environment settings for the chainlets |
+| `current_deployment` | `object \| null` | No | Current chain deployment of the environment |
+| `candidate_deployment` | `object \| null` | No | Candidate chain deployment being promoted to the environment, if a promotion is in progress |
+| `in_progress_promotion` | `object \| null` | No | Details of the in-progress promotion, if any |
+
+<AccordionGroup>
+<Accordion title="promotion_settings full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null | null,
+  rolling_deploy?: boolean | null | null,
+  promotion_cleanup_strategy?: string | null | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: string | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null | null,
+  ramp_up_while_promoting?: boolean | null | null,
+  ramp_up_duration_seconds?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chainlet_settings full type">
+
+```text
+{
+  chainlet_name?: string | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="current_deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  chain_id?: string | null,
+  environment?: string | null | null,
+  chainlets?: {
+    id?: string | null,
+    name?: string | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null,
+    active_replica_count?: number | null,
+    status?: string | null
+  }[] | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="candidate_deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  chain_id?: string | null,
+  environment?: string | null | null,
+  chainlets?: {
+    id?: string | null,
+    name?: string | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null,
+    active_replica_count?: number | null,
+    status?: string | null
+  }[] | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="in_progress_promotion full type">
+
+```text
+{
+  status?: string | null,
+  percent_traffic_to_new_version?: number | null,
+  error_message?: string | null | null,
+  rolling_deploy?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.get
+
+`chains.environments.get`
+
+Gets a chain environment's details. Gets a chain environment's details and returns the chain environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chains.environments.get({ chain_id: 'chn12345', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the environment |
+| `created_at` | `string \| null` | No | Time the environment was created in ISO 8601 format |
+| `chain_id` | `string \| null` | No | Unique identifier of the chain |
+| `promotion_settings` | `object \| null` | No | Promotion settings for promoting chains and oracles |
+| `chainlet_settings` | `object[] \| null` | No | Environment settings for the chainlets |
+| `current_deployment` | `object \| null` | No | Current chain deployment of the environment |
+| `candidate_deployment` | `object \| null` | No | Candidate chain deployment being promoted to the environment, if a promotion is in progress |
+| `in_progress_promotion` | `object \| null` | No | Details of the in-progress promotion, if any |
+
+<AccordionGroup>
+<Accordion title="promotion_settings full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null | null,
+  rolling_deploy?: boolean | null | null,
+  promotion_cleanup_strategy?: string | null | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: string | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null | null,
+  ramp_up_while_promoting?: boolean | null | null,
+  ramp_up_duration_seconds?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chainlet_settings full type">
+
+```text
+{
+  chainlet_name?: string | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="current_deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  chain_id?: string | null,
+  environment?: string | null | null,
+  chainlets?: {
+    id?: string | null,
+    name?: string | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null,
+    active_replica_count?: number | null,
+    status?: string | null
+  }[] | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="candidate_deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  chain_id?: string | null,
+  environment?: string | null | null,
+  chainlets?: {
+    id?: string | null,
+    name?: string | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null,
+    active_replica_count?: number | null,
+    status?: string | null
+  }[] | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="in_progress_promotion full type">
+
+```text
+{
+  status?: string | null,
+  percent_traffic_to_new_version?: number | null,
+  error_message?: string | null | null,
+  rolling_deploy?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.list
+
+`chains.environments.list`
+
+Gets all chain environments. Gets all chain environments for a given chain.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chains.environments.list({ chain_id: 'chn12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  name?: string | null,
+  created_at?: string | null,
+  model_id?: string | null,
+  current_deployment?: {
+    id?: string | null,
+    created_at?: string | null,
+    name?: string | null,
+    model_id?: string | null,
+    is_production?: boolean | null,
+    is_development?: boolean | null,
+    status?: string | null,
+    active_replica_count?: number | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null | null,
+    environment?: string | null | null,
+    labels?: {
+    } | null | null,
+    region?: {
+      slug?: string | null,
+      display_name?: string | null
+    } | null | null,
+    request_backpressure_settings?: {
+      policy?: string | null | null
+    } | null,
+    failure_reason?: string | null | null
+  } | null | null,
+  candidate_deployment?: {
+    id?: string | null,
+    created_at?: string | null,
+    name?: string | null,
+    model_id?: string | null,
+    is_production?: boolean | null,
+    is_development?: boolean | null,
+    status?: string | null,
+    active_replica_count?: number | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null | null,
+    environment?: string | null | null,
+    labels?: {
+    } | null | null,
+    region?: {
+      slug?: string | null,
+      display_name?: string | null
+    } | null | null,
+    request_backpressure_settings?: {
+      policy?: string | null | null
+    } | null,
+    failure_reason?: string | null | null
+  } | null | null,
+  in_progress_promotion?: {
+    status?: string | null,
+    percent_traffic_to_new_version?: number | null,
+    error_message?: string | null | null,
+    rolling_deploy?: boolean | null | null
+  } | null | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null,
+  promotion_settings?: {
+    redeploy_on_promotion?: boolean | null | null,
+    rolling_deploy?: boolean | null | null,
+    promotion_cleanup_strategy?: string | null | null,
+    rolling_deploy_config?: {
+      rolling_deploy_strategy?: string | null,
+      max_surge_percent?: number | null,
+      max_unavailable_percent?: number | null,
+      stabilization_time_seconds?: number | null,
+      replica_overhead_percent?: number | null
+    } | null | null,
+    ramp_up_while_promoting?: boolean | null | null,
+    ramp_up_duration_seconds?: number | null | null
+  } | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  autoscaling_schedules?: {
+    timezone?: string | null | null,
+    schedules?: (
+      {
+        id?: string | null,
+        name?: string | null,
+        enabled?: boolean | null,
+        autoscaling_settings?: {
+          min_replica?: number | null,
+          max_replica?: number | null,
+          autoscaling_window?: number | null | null,
+          scale_down_delay?: number | null | null,
+          concurrency_target?: number | null | null,
+          target_utilization_percentage?: number | null | null,
+          target_in_flight_tokens?: number | null | null,
+          max_scale_down_rate?: number | null | null
+        } | null,
+        cadence?: string | null,
+        weekdays?: string[] | null,
+        start_hour?: number | null | null,
+        start_minute?: number | null,
+        end_hour?: number | null | null,
+        end_minute?: number | null
+      } | {
+        id?: string | null,
+        name?: string | null,
+        enabled?: boolean | null,
+        autoscaling_settings?: {
+          min_replica?: number | null,
+          max_replica?: number | null,
+          autoscaling_window?: number | null | null,
+          scale_down_delay?: number | null | null,
+          concurrency_target?: number | null | null,
+          target_utilization_percentage?: number | null | null,
+          target_in_flight_tokens?: number | null | null,
+          max_scale_down_rate?: number | null | null
+        } | null,
+        cadence?: string | null,
+        start_at?: string | null,
+        end_at?: string | null
+      }
+    )[] | null,
+    applied_state?: {
+      schedule_id?: string | null | null,
+      autoscaling_settings?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        concurrency_target?: number | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null
+      } | null
+    } | null | null
+  } | null | null,
+  traffic_routing?: {
+    rules?: {
+      id?: string | null,
+      type?: string | null,
+      targets?: {
+        model_id?: string | null,
+        deployment_id?: string | null | null,
+        environment?: string | null | null
+      }[] | null,
+      percent_traffic?: number | null,
+      expires_at?: string | null,
+      sampling_mode?: string | null,
+      propagate_client_cancellation?: boolean | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.promote
+
+`chains.environments.promote`
+
+Promotes a chain deployment to an environment. Promotes an existing chain deployment to an environment and returns the promoted chain deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.chains.environments.promote({ chain_id: 'chn12345', env_name: 'staging', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `scale_down_previous_deployment` | `boolean` | No | Whether to scale down the previous deployment after promoting |
+| `deployment_id` | `string` | Yes | The id of the chain deployment to promote |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the chain deployment |
+| `created_at` | `string \| null` | No | Time the chain deployment was created in ISO 8601 format |
+| `chain_id` | `string \| null` | No | Unique identifier of the chain |
+| `environment` | `string \| null \| null` | No | Environment the chain deployment is deployed in |
+| `chainlets` | `object[] \| null` | No | Chainlets in the chain deployment |
+| `status` | `string \| null` | No | The status of a deployment. |
+
+<AccordionGroup>
+<Accordion title="chainlets full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null,
+  active_replica_count?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.update
+
+`chains.environments.update`
+
+Updates a chain environment's settings. Updates a chain environment's settings and returns the chain environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.chains.environments.update({ chain_id: 'chn12345', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `promotion_settings` | `object \| null` | No | Promotion settings for the environment |
+
+<AccordionGroup>
+<Accordion title="promotion_settings full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null,
+  rolling_deploy?: boolean | null,
+  promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: REPLICA | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null,
+  ramp_up_while_promoting?: boolean | null,
+  ramp_up_duration_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | Whether the update was successful |
+
+
+
+---
+
+## environments.updateChainletAutoscaling
+
+`chains.environments.updateChainletAutoscaling`
+
+Updates a chainlet environment's autoscaling settings. Updates a chainlet environment's autoscaling settings and returns the updated chainlet environment settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.chains.environments.updateChainletAutoscaling({
+	chain_id: 'chn12345',
+	env_name: 'staging',
+	updates: [{
+		chainlet_name: 'example',
+		autoscaling_settings: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `updates` | `object[]` | Yes | Mapping of chainlet name to the desired chainlet autoscaling settings. If the chainlet name doesn't exist, an error is returned. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  chainlet_name: string,
+  autoscaling_settings: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null,
+    scale_down_delay?: number | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null,
+    target_in_flight_tokens?: number | null,
+    max_scale_down_rate?: number | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of a request to update autoscaling settings. |
+| `message` | `string \| null` | No | A message describing the status of the request to update autoscaling settings |
+
+
+
+---
+
+## environments.updateChainletInstanceTypes
+
+`chains.environments.updateChainletInstanceTypes`
+
+Updates a chainlet environment's instance type settings. Updates a chainlet environment's instance type settings. The chainlet environment setting must exist. When updated, a new chain deployment is created and deployed. It is promoted to the chain environment according to promotion settings on the environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.chains.environments.updateChainletInstanceTypes({
+	chain_id: 'chn12345',
+	env_name: 'staging',
+	updates: [{ chainlet_name: 'example', instance_type_id: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `updates` | `object[]` | Yes | Mapping of chainlet name to the desired chainlet instance type. If the chainlet name doesn't exist, an error is returned. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  chainlet_name: string,
+  instance_type_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requires_redeployment` | `boolean \| null` | No | Whether the resource update requires a re-deployment to update the instance type. |
+| `chain_deployment` | `object \| null` | No | The chain deployment resulting from the resource update, if any. |
+| `chainlet_environment_settings` | `object[] \| null` | No | The updated chainlet environment settings |
+
+<AccordionGroup>
+<Accordion title="chain_deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  chain_id?: string | null,
+  environment?: string | null | null,
+  chainlets?: {
+    id?: string | null,
+    name?: string | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null,
+    active_replica_count?: number | null,
+    status?: string | null
+  }[] | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="chainlet_environment_settings full type">
+
+```text
+{
+  chainlet_name?: string | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`chains.get`
+
+Gets a chain by ID. (GET /v1/chains/&#123;chain_id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chains.get({ chain_id: 'chn12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the chain |
+| `created_at` | `string \| null` | No | Time the chain was created in ISO 8601 format |
+| `name` | `string \| null` | No | Name of the chain |
+| `deployments_count` | `number \| null` | No | Number of deployments of the chain |
+| `team_name` | `string \| null` | No | Name of the team associated with the chain |
+
+
+
+---
+
+## getAuditLogs
+
+`chains.getAuditLogs`
+
+Gets the audit log for a chain. Returns audit-log entries for a single chain, newest first. Use the filters to narrow by event type, actor, chain deployment, environment, source, or time window, and the cursor to page.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chains.getAuditLogs({ chain_id: 'chn12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of entries to return per page. Defaults to 20, and must be between 1 and 200. |
+| `direction` | `DESC \| ASC` | No | Sort order of returned entries, by creation time. |
+| `search` | `string \| null` | No | Case-insensitive substring matched against resource names and IDs in the entry. |
+| `event_type_groups` | `(DEPLOYED \| PROMOTED \| ACTIVATED_DEACTIVATED \| AUTOSCALING_SETTINGS \| REQUEST_BACKPRESSURE_SETTINGS \| INSTANCE_TYPE_CHANGED \| ENVIRONMENT_SETTINGS \| REPLICA_TERMINATED \| DELETED \| METADATA \| SECRETS \| API_KEYS \| GATEWAY \| GRID \| WEBHOOK_SIGNING_SECRETS \| USER_MANAGEMENT \| DIRECTORY_GROUP_MANAGEMENT \| SSH \| TELEMETRY_EXPORT \| WORKLOAD_IDENTITY \| ACCESS_CONTROL)[]` | No | When set, returns only entries whose event type falls in one of these groups. |
+| `user_ids` | `string[]` | No | When set, returns only entries whose acting user is one of these IDs. |
+| `deployment_ids` | `string[]` | No | When set, returns only entries referencing one of these model deployment IDs. |
+| `chain_deployment_ids` | `string[]` | No | When set, returns only entries referencing one of these chain deployment IDs. |
+| `environment_names` | `string[]` | No | When set, returns only entries for one of these environments. |
+| `sources` | `(UI \| API \| MCP \| SYSTEM \| OTHER)[]` | No | When set, returns only entries issued from one of these surfaces. |
+| `start_epoch_millis` | `number \| null` | No | Epoch milliseconds for the start of the window. Defaults to the beginning of the audit-log history. |
+| `end_epoch_millis` | `number \| null` | No | Epoch milliseconds for the end of the window. Defaults to the current time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  created?: string | null,
+  event_type?: string | null,
+  event_data?: {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null,
+    scale_previous_to_zero?: boolean | null,
+    trusted?: boolean | null,
+    publish?: boolean | null,
+    environment_name?: string | null | null,
+    region_update?: string | null | null,
+    instance_type_id_update?: string | null | null,
+    promotion_settings_override?: {
+      redeploy_on_promotion?: boolean | null | null,
+      rolling_deploy?: boolean | null | null,
+      rolling_deploy_strategy?: string | null | null,
+      max_unavailable_percent?: number | null | null,
+      max_surge_percent?: number | null | null,
+      stabilization_time_seconds?: number | null | null,
+      replica_overhead_percent?: number | null | null,
+      promotion_cleanup_strategy?: string | null | null
+    } | null | null,
+    autoscaling_settings_update?: {
+      min_replica?: number | null | null,
+      max_replica?: number | null | null,
+      concurrency_target?: number | null | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    request_backpressure_settings_update?: {
+      policy?: string | null | null
+    } | null | null,
+    autoscaling_schedule_settings_update?: {
+      timezone?: string | null | null,
+      schedules?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        concurrency_target?: number | null | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null,
+        schedule_name?: string | null,
+        enabled?: boolean | null,
+        cadence?: string | null,
+        timezone?: string | null | null,
+        weekdays?: string[] | null | null,
+        start_hour?: number | null | null,
+        start_minute?: number | null | null,
+        end_hour?: number | null | null,
+        end_minute?: number | null | null,
+        start_at?: string | null | null,
+        end_at?: string | null | null,
+        schedule_id?: string | null | null
+      }[] | null,
+      delete_schedule_ids?: string[] | null
+    } | null | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null,
+    retried?: boolean | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null,
+    environment_name?: string | null | null,
+    environment_id?: string | null | null,
+    region_update?: string | null | null,
+    instance_type_id_update?: string | null | null,
+    promotion_settings_override?: {
+      redeploy_on_promotion?: boolean | null | null,
+      rolling_deploy?: boolean | null | null,
+      rolling_deploy_strategy?: string | null | null,
+      max_unavailable_percent?: number | null | null,
+      max_surge_percent?: number | null | null,
+      stabilization_time_seconds?: number | null | null,
+      replica_overhead_percent?: number | null | null,
+      promotion_cleanup_strategy?: string | null | null
+    } | null | null,
+    autoscaling_settings_update?: {
+      min_replica?: number | null | null,
+      max_replica?: number | null | null,
+      concurrency_target?: number | null | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    request_backpressure_settings_update?: {
+      policy?: string | null | null
+    } | null | null,
+    autoscaling_schedule_settings_update?: {
+      timezone?: string | null | null,
+      schedules?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        concurrency_target?: number | null | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null,
+        schedule_name?: string | null,
+        enabled?: boolean | null,
+        cadence?: string | null,
+        timezone?: string | null | null,
+        weekdays?: string[] | null | null,
+        start_hour?: number | null | null,
+        start_minute?: number | null | null,
+        end_hour?: number | null | null,
+        end_minute?: number | null | null,
+        start_at?: string | null | null,
+        end_at?: string | null | null,
+        schedule_id?: string | null | null
+      }[] | null,
+      delete_schedule_ids?: string[] | null
+    } | null | null
+  } | {
+    schedules?: {
+      action?: string | null,
+      schedule_id?: string | null,
+      previous?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        concurrency_target?: number | null | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null,
+        schedule_name?: string | null,
+        enabled?: boolean | null,
+        cadence?: string | null,
+        timezone?: string | null,
+        weekdays?: string[] | null | null,
+        start_hour?: number | null | null,
+        start_minute?: number | null | null,
+        end_hour?: number | null | null,
+        end_minute?: number | null | null,
+        start_at?: string | null | null,
+        end_at?: string | null | null
+      } | null | null,
+      current?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        concurrency_target?: number | null | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null,
+        schedule_name?: string | null,
+        enabled?: boolean | null,
+        cadence?: string | null,
+        timezone?: string | null,
+        weekdays?: string[] | null | null,
+        start_hour?: number | null | null,
+        start_minute?: number | null | null,
+        end_hour?: number | null | null,
+        end_minute?: number | null | null,
+        start_at?: string | null | null,
+        end_at?: string | null | null
+      } | null | null
+    }[] | null | null,
+    min_replica?: number | null,
+    max_replica?: number | null,
+    concurrency_target?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null,
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null,
+    deployment_type?: string | null | null,
+    previous_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      concurrency_target?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null,
+    policy?: string | null | null,
+    previous_policy?: string | null | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null,
+    instance_type_name?: string | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    previous_name?: string | null | null
+  } | {
+    event_type?: string | null,
+    chain_id?: string | null,
+    chain_name?: string | null,
+    chain_deployment_id?: string | null,
+    chain_deployment_name?: string | null | null,
+    is_primary?: boolean | null,
+    publish?: boolean | null
+  } | {
+    event_type?: string | null,
+    chain_id?: string | null,
+    chain_name?: string | null,
+    chain_deployment_id?: string | null,
+    chain_deployment_name?: string | null | null
+  } | {
+    event_type?: string | null,
+    chain_id?: string | null,
+    chain_name?: string | null,
+    chain_deployment_id?: string | null,
+    chain_deployment_name?: string | null | null
+  } | {
+    event_type?: string | null,
+    chain_id?: string | null,
+    chain_name?: string | null,
+    chain_deployment_id?: string | null,
+    chain_deployment_name?: string | null | null,
+    environment_name?: string | null | null,
+    environment_id?: string | null | null
+  } | {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    concurrency_target?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null,
+    event_type?: string | null,
+    chain_id?: string | null,
+    chain_name?: string | null,
+    chain_deployment_id?: string | null,
+    chain_deployment_name?: string | null | null,
+    chainlet_name?: string | null,
+    chainlet_id?: string | null,
+    previous_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      concurrency_target?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null
+  } | {
+    event_type?: string | null,
+    chain_id?: string | null,
+    chain_name?: string | null,
+    chain_deployment_id?: string | null,
+    chain_deployment_name?: string | null | null,
+    chainlet_name?: string | null,
+    chainlet_id?: string | null,
+    instance_type_name?: string | null
+  } | {
+    event_type?: string | null,
+    chain_id?: string | null,
+    chain_name?: string | null,
+    chain_deployment_id?: string | null,
+    deployment_name?: string | null | null
+  } | {
+    event_type?: string | null,
+    chain_id?: string | null,
+    chain_name?: string | null,
+    chain_deployment_name?: string | null | null
+  } | {
+    event_type?: string | null,
+    chain_id?: string | null,
+    chain_name?: string | null,
+    environment_name?: string | null,
+    redeploy_on_promotion?: boolean | null | null,
+    ramp_up_while_promoting?: boolean | null | null,
+    ramp_up_duration_seconds?: number | null | null
+  } | {
+    event_type?: string | null,
+    chain_id?: string | null,
+    chain_name?: string | null,
+    environment_name?: string | null,
+    redeploy_on_promotion?: boolean | null | null,
+    ramp_up_while_promoting?: boolean | null | null,
+    ramp_up_duration_seconds?: number | null | null
+  } | {
+    event_type?: string | null,
+    secret_id?: string | null,
+    secret_name?: string | null
+  } | {
+    event_type?: string | null,
+    secret_id?: string | null,
+    secret_name?: string | null
+  } | {
+    event_type?: string | null,
+    api_key_id?: string | null,
+    api_key_type?: string | null,
+    prefix?: string | null
+  } | {
+    event_type?: string | null,
+    api_key_id?: string | null,
+    api_key_type?: string | null,
+    prefix?: string | null,
+    revocation_reason?: string | null | null
+  } | {
+    event_type?: string | null,
+    organization_id?: string | null,
+    previous_personal_limit_days?: number | null | null,
+    new_personal_limit_days?: number | null | null,
+    previous_team_limit_days?: number | null | null,
+    new_team_limit_days?: number | null | null
+  } | {
+    event_type?: string | null,
+    organization_id?: string | null,
+    previous_allow_personal_api_keys?: boolean | null,
+    new_allow_personal_api_keys?: boolean | null,
+    previous_allow_service_account_api_keys?: boolean | null,
+    new_allow_service_account_api_keys?: boolean | null
+  } | {
+    event_type?: string | null,
+    gateway_endpoint_id?: string | null,
+    slug?: string | null
+  } | {
+    event_type?: string | null,
+    gateway_endpoint_id?: string | null,
+    slug?: string | null,
+    previous_slug?: string | null | null
+  } | {
+    event_type?: string | null,
+    gateway_endpoint_id?: string | null,
+    slug?: string | null
+  } | {
+    event_type?: string | null,
+    provider_connection_id?: string | null,
+    provider?: string | null,
+    secret_name?: string | null
+  } | {
+    event_type?: string | null,
+    provider_connection_id?: string | null,
+    provider?: string | null,
+    secret_name?: string | null
+  } | {
+    event_type?: string | null,
+    provider_connection_id?: string | null,
+    provider?: string | null,
+    secret_name?: string | null
+  } | {
+    event_type?: string | null,
+    machine_user_id?: string | null,
+    machine_user_name?: string | null,
+    team_id?: string | null,
+    team_name?: string | null
+  } | {
+    event_type?: string | null,
+    machine_user_id?: string | null,
+    machine_user_name?: string | null,
+    previous_machine_user_name?: string | null,
+    team_id?: string | null,
+    team_name?: string | null
+  } | {
+    event_type?: string | null,
+    machine_user_id?: string | null,
+    machine_user_name?: string | null,
+    team_id?: string | null,
+    team_name?: string | null
+  } | {
+    event_type?: string | null,
+    grid_guardrail_id?: string | null,
+    guardrail_name?: string | null,
+    provider?: string | null,
+    provider_guardrail_id?: string | null | null,
+    provider_guardrail_version?: string | null | null,
+    enabled?: boolean | null,
+    team_id?: string | null,
+    team_name?: string | null
+  } | {
+    event_type?: string | null,
+    grid_guardrail_id?: string | null,
+    guardrail_name?: string | null,
+    provider?: string | null,
+    provider_guardrail_id?: string | null | null,
+    provider_guardrail_version?: string | null | null,
+    enabled?: boolean | null,
+    team_id?: string | null,
+    team_name?: string | null
+  } | {
+    event_type?: string | null,
+    grid_guardrail_id?: string | null,
+    guardrail_name?: string | null,
+    provider?: string | null,
+    provider_guardrail_id?: string | null | null,
+    provider_guardrail_version?: string | null | null,
+    enabled?: boolean | null,
+    team_id?: string | null,
+    team_name?: string | null
+  } | {
+    event_type?: string | null,
+    invited_user_email?: string | null,
+    role_name?: string | null
+  } | {
+    event_type?: string | null,
+    new_user_email?: string | null,
+    user_id?: string | null
+  } | {
+    event_type?: string | null,
+    webhook_signing_secret_id?: string | null
+  } | {
+    event_type?: string | null,
+    webhook_signing_secret_id?: string | null
+  } | {
+    event_type?: string | null,
+    webhook_signing_secret_id?: string | null
+  } | {
+    event_type?: string | null,
+    user_id?: string | null,
+    user_email?: string | null,
+    new_role_name?: string | null
+  } | {
+    event_type?: string | null,
+    user_id?: string | null,
+    user_email?: string | null,
+    team_id?: string | null,
+    team_name?: string | null,
+    new_role_name?: string | null
+  } | {
+    event_type?: string | null,
+    removed_user_email?: string | null
+  } | {
+    event_type?: string | null,
+    directory_group_id?: string | null,
+    directory_group_name?: string | null,
+    new_role_name?: string | null,
+    team_id?: string | null | null,
+    team_name?: string | null | null
+  } | {
+    event_type?: string | null,
+    organization_id?: string | null
+  } | {
+    redeploy_on_promotion?: boolean | null | null,
+    rolling_deploy?: boolean | null | null,
+    rolling_deploy_strategy?: string | null | null,
+    max_unavailable_percent?: number | null | null,
+    max_surge_percent?: number | null | null,
+    stabilization_time_seconds?: number | null | null,
+    replica_overhead_percent?: number | null | null,
+    promotion_cleanup_strategy?: string | null | null,
+    min_replica?: number | null,
+    max_replica?: number | null,
+    concurrency_target?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null,
+    ramp_up_while_promoting?: boolean | null | null,
+    ramp_up_duration_seconds?: number | null | null,
+    ramp_up_step_size?: number | null | null,
+    request_backpressure_policy?: string | null | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    environment_name?: string | null,
+    deployment_type?: string | null | null,
+    event_type?: string | null
+  } | {
+    schedules?: {
+      action?: string | null,
+      schedule_id?: string | null,
+      previous?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        concurrency_target?: number | null | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null,
+        schedule_name?: string | null,
+        enabled?: boolean | null,
+        cadence?: string | null,
+        timezone?: string | null,
+        weekdays?: string[] | null | null,
+        start_hour?: number | null | null,
+        start_minute?: number | null | null,
+        end_hour?: number | null | null,
+        end_minute?: number | null | null,
+        start_at?: string | null | null,
+        end_at?: string | null | null
+      } | null | null,
+      current?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        concurrency_target?: number | null | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null,
+        schedule_name?: string | null,
+        enabled?: boolean | null,
+        cadence?: string | null,
+        timezone?: string | null,
+        weekdays?: string[] | null | null,
+        start_hour?: number | null | null,
+        start_minute?: number | null | null,
+        end_hour?: number | null | null,
+        end_minute?: number | null | null,
+        start_at?: string | null | null,
+        end_at?: string | null | null
+      } | null | null
+    }[] | null | null,
+    redeploy_on_promotion?: boolean | null | null,
+    rolling_deploy?: boolean | null | null,
+    rolling_deploy_strategy?: string | null | null,
+    max_unavailable_percent?: number | null | null,
+    max_surge_percent?: number | null | null,
+    stabilization_time_seconds?: number | null | null,
+    replica_overhead_percent?: number | null | null,
+    promotion_cleanup_strategy?: string | null | null,
+    min_replica?: number | null,
+    max_replica?: number | null,
+    concurrency_target?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null,
+    ramp_up_while_promoting?: boolean | null | null,
+    ramp_up_duration_seconds?: number | null | null,
+    ramp_up_step_size?: number | null | null,
+    request_backpressure_policy?: string | null | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    environment_name?: string | null,
+    deployment_type?: string | null | null,
+    event_type?: string | null,
+    previous_settings?: {
+      redeploy_on_promotion?: boolean | null | null,
+      rolling_deploy?: boolean | null | null,
+      rolling_deploy_strategy?: string | null | null,
+      max_unavailable_percent?: number | null | null,
+      max_surge_percent?: number | null | null,
+      stabilization_time_seconds?: number | null | null,
+      replica_overhead_percent?: number | null | null,
+      promotion_cleanup_strategy?: string | null | null,
+      min_replica?: number | null,
+      max_replica?: number | null,
+      concurrency_target?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null,
+      ramp_up_while_promoting?: boolean | null | null,
+      ramp_up_duration_seconds?: number | null | null,
+      ramp_up_step_size?: number | null | null,
+      request_backpressure_policy?: string | null | null
+    } | null | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    environment_name?: string | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null,
+    replica_id?: string | null
+  } | {
+    event_type?: string | null,
+    model_id?: string | null,
+    model_name?: string | null,
+    deployment_id?: string | null,
+    deployment_name?: string | null,
+    environment_name?: string | null,
+    environment_id?: string | null | null,
+    action?: string | null
+  } | {
+    event_type?: string | null,
+    workload_type?: string | null,
+    workload_id?: string | null,
+    project_id?: string | null,
+    replica_id?: string | null,
+    proxy_address?: string | null,
+    expires_at?: string | null
+  } | {
+    volume_ref?: string | null,
+    hosting?: string | null,
+    event_type?: string | null,
+    namespace?: string | null,
+    volume_name?: string | null,
+    versions_deleted?: number | null
+  } | {
+    volume_ref?: string | null,
+    hosting?: string | null,
+    event_type?: string | null,
+    namespace?: string | null,
+    volume_name?: string | null,
+    version?: string | null,
+    digest?: string | null
+  } | {
+    volume_ref?: string | null,
+    hosting?: string | null,
+    event_type?: string | null,
+    namespace?: string | null,
+    volume_name?: string | null,
+    version?: string | null,
+    digest?: string | null
+  } | {
+    volume_ref?: string | null,
+    hosting?: string | null,
+    event_type?: string | null,
+    tag?: string | null,
+    digest?: string | null
+  } | {
+    volume_ref?: string | null,
+    hosting?: string | null,
+    event_type?: string | null,
+    tag?: string | null,
+    deleted?: boolean | null
+  } | {
+    volume_ref?: string | null,
+    hosting?: string | null,
+    event_type?: string | null,
+    expires_at?: string | null | null,
+    previous_expires_at?: string | null | null
+  } | {
+    telemetry_export_configuration_id?: string | null,
+    event_type?: string | null
+  } | {
+    telemetry_export_configuration_id?: string | null,
+    event_type?: string | null,
+    credential_rotated?: boolean | null,
+    enabled?: boolean | null | null
+  } | {
+    telemetry_export_configuration_id?: string | null,
+    event_type?: string | null
+  } | {
+    event_type?: string | null,
+    service_account_id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    owner_team_id?: string | null | null,
+    preset_permissions?: {
+      api_key_type?: string | null,
+      model_ids?: string[] | null,
+      environment_names?: string[] | null,
+      model_api_slugs?: string[] | null
+    } | null
+  } | {
+    event_type?: string | null,
+    service_account_id?: string | null,
+    name?: string | null,
+    changes?: Record<string, {
+      old?: any | null,
+      new?: any | null
+    }> | null
+  } | {
+    event_type?: string | null,
+    service_account_id?: string | null,
+    name?: string | null
+  } | {
+    event_type?: string | null,
+    identity_provider_id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    predefined?: {
+      kind?: string | null,
+      issuer_url?: string | null
+    } | null | null,
+    custom?: {
+      issuer_url?: string | null,
+      jwks?: {
+      } | null
+    } | null | null
+  } | {
+    event_type?: string | null,
+    identity_provider_id?: string | null,
+    name?: string | null,
+    changes?: Record<string, {
+      old?: any | null,
+      new?: any | null
+    }> | null
+  } | {
+    event_type?: string | null,
+    identity_provider_id?: string | null,
+    name?: string | null
+  } | {
+    event_type?: string | null,
+    trust_rule_id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    identity_provider_id?: string | null,
+    service_account_id?: string | null,
+    condition?: string | null,
+    audience?: string | null,
+    max_access_token_lifetime_seconds?: number | null
+  } | {
+    event_type?: string | null,
+    trust_rule_id?: string | null,
+    name?: string | null,
+    changes?: Record<string, {
+      old?: any | null,
+      new?: any | null
+    }> | null
+  } | {
+    event_type?: string | null,
+    trust_rule_id?: string | null,
+    name?: string | null
+  } | {
+    event_type?: string | null,
+    role_id?: string | null,
+    name?: string | null,
+    kind?: string | null,
+    team_id?: string | null | null,
+    description?: string | null | null,
+    permissions?: string[] | null,
+    includes?: string[] | null
+  } | {
+    event_type?: string | null,
+    role_id?: string | null,
+    name?: string | null,
+    changes?: Record<string, {
+      old?: any | null,
+      new?: any | null
+    }> | null
+  } | {
+    event_type?: string | null,
+    role_id?: string | null,
+    name?: string | null
+  } | {
+    event_type?: string | null,
+    role_assignment_id?: string | null,
+    role_id?: string | null,
+    role_name?: string | null,
+    subject_type?: string | null,
+    subject_id?: string | null,
+    team_id?: string | null | null,
+    resource_sets?: {
+      all_of?: {
+        resource_type?: string | null,
+        resource_id?: string | null
+      }[] | null
+    }[] | null
+  } | {
+    event_type?: string | null,
+    role_assignment_id?: string | null,
+    role_id?: string | null,
+    subject_type?: string | null,
+    subject_id?: string | null,
+    team_id?: string | null | null
+  } | {
+    event_type?: string | null,
+    organization_id?: string | null,
+    previous_allow_team_admins_to_manage_roles?: boolean | null,
+    new_allow_team_admins_to_manage_roles?: boolean | null
+  } | null,
+  source?: string | null | null,
+  actor?: {
+    type?: string | null,
+    email?: string | null | null,
+    api_key_prefix?: string | null | null,
+    api_key_name?: string | null | null,
+    service_account_id?: string | null | null,
+    service_account_name?: string | null | null,
+    trust_rule_id?: string | null | null
+  } | null,
+  client_name?: string | null | null,
+  client_version?: string | null | null,
+  client_session_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`chains.list`
+
+Gets all chains. (GET /v1/chains)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.chains.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chains full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  deployments_count?: number | null,
+  team_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

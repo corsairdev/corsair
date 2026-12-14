@@ -1,6 +1,6 @@
 # @corsair-dev/mcp
 
-MCP server and framework adapters for [Corsair](https://corsair.dev), the open-source integration layer for AI agents. Give any agent framework 200+ integrations as tools with a single adapter call.
+MCP server and framework adapters for [Corsair](https://corsair.dev), the open-source integration layer for AI agents. Give any agent framework 1,000+ integrations as tools with a single adapter call.
 
 [![npm](https://img.shields.io/npm/v/@corsair-dev/mcp)](https://www.npmjs.com/package/@corsair-dev/mcp)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/corsairdev/corsair/blob/main/LICENSE)
@@ -60,7 +60,7 @@ Full list and options: [docs.corsair.dev/mcp-adapters](https://docs.corsair.dev/
 
 ## How it works
 
-Every adapter exposes the same three tools, so the agent works the same way across 200+ integrations instead of reading a flat list of every endpoint:
+Every adapter exposes the same three tools, so the agent works the same way across 1,000+ integrations instead of reading a flat list of every endpoint:
 
 | Tool | What it does |
 |---|---|

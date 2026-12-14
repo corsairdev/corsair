@@ -1,0 +1,228 @@
+---
+title: "Files.com API: Key Lifecycle Rules"
+sidebarTitle: "Key Lifecycle Rules"
+description: "Files.com API reference for Key Lifecycle Rules: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`keyLifecycleRules.create`
+
+Create Key Lifecycle Rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.keyLifecycleRules.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apply_to_all_workspaces` | `boolean` | No | If true, a default-workspace rule also applies to keys in all workspaces. |
+| `expiration_days` | `number` | No | Number of days after creation before an SSH key expires. Applies only to SSH keys. |
+| `key_type` | `gpg \| ssh \| api` | No | Key type for which the rule will apply (gpg, ssh, or api). |
+| `inactivity_days` | `number` | No | Number of days of inactivity before the rule applies. |
+| `name` | `string` | No | Key Lifecycle Rule name |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Key Lifecycle Rule ID |
+| `key_type` | `string \| null` | No | Key type for which the rule will apply (gpg, ssh, or api). |
+| `inactivity_days` | `number \| null` | No | Number of days of inactivity before the rule applies. |
+| `expiration_days` | `number \| null` | No | Number of days after creation before an SSH key expires. Applies only to SSH keys. |
+| `apply_to_all_workspaces` | `boolean \| null` | No | If true, a default-workspace rule also applies to keys in all workspaces. |
+| `name` | `string \| null` | No | Key Lifecycle Rule name |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+
+
+
+---
+
+## delete
+
+`keyLifecycleRules.delete`
+
+Delete Key Lifecycle Rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.keyLifecycleRules.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Key Lifecycle Rule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`keyLifecycleRules.get`
+
+Show Key Lifecycle Rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.keyLifecycleRules.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Key Lifecycle Rule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Key Lifecycle Rule ID |
+| `key_type` | `string \| null` | No | Key type for which the rule will apply (gpg, ssh, or api). |
+| `inactivity_days` | `number \| null` | No | Number of days of inactivity before the rule applies. |
+| `expiration_days` | `number \| null` | No | Number of days after creation before an SSH key expires. Applies only to SSH keys. |
+| `apply_to_all_workspaces` | `boolean \| null` | No | If true, a default-workspace rule also applies to keys in all workspaces. |
+| `name` | `string \| null` | No | Key Lifecycle Rule name |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+
+
+
+---
+
+## list
+
+`keyLifecycleRules.list`
+
+List Key Lifecycle Rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.keyLifecycleRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id` and `key_type`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `key_type` and `workspace_id`. Valid field combinations are `[ workspace_id, key_type ]`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  key_type?: string | null,
+  inactivity_days?: number | null,
+  expiration_days?: number | null,
+  apply_to_all_workspaces?: boolean | null,
+  name?: string | null,
+  workspace_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`keyLifecycleRules.update`
+
+Update Key Lifecycle Rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.keyLifecycleRules.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Key Lifecycle Rule ID. |
+| `apply_to_all_workspaces` | `boolean` | No | If true, a default-workspace rule also applies to keys in all workspaces. |
+| `expiration_days` | `number` | No | Number of days after creation before an SSH key expires. Applies only to SSH keys. |
+| `key_type` | `gpg \| ssh \| api` | No | Key type for which the rule will apply (gpg, ssh, or api). |
+| `inactivity_days` | `number` | No | Number of days of inactivity before the rule applies. |
+| `name` | `string` | No | Key Lifecycle Rule name |
+| `workspace_id` | `number` | No | Workspace ID. `0` means the default workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Key Lifecycle Rule ID |
+| `key_type` | `string \| null` | No | Key type for which the rule will apply (gpg, ssh, or api). |
+| `inactivity_days` | `number \| null` | No | Number of days of inactivity before the rule applies. |
+| `expiration_days` | `number \| null` | No | Number of days after creation before an SSH key expires. Applies only to SSH keys. |
+| `apply_to_all_workspaces` | `boolean \| null` | No | If true, a default-workspace rule also applies to keys in all workspaces. |
+| `name` | `string \| null` | No | Key Lifecycle Rule name |
+| `workspace_id` | `number \| null` | No | Workspace ID. `0` means the default workspace. |
+
+
+
+---
+

@@ -1,0 +1,161 @@
+---
+title: "Files.com API: Invoices"
+sidebarTitle: "Invoices"
+description: "Files.com API reference for Invoices: 2 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`invoices.get`
+
+Show Invoice (GET /api/rest/v1/invoices/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.invoices.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Invoice ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Line item Id |
+| `amount` | `string \| null` | No | Line item amount |
+| `balance` | `string \| null` | No | Line item balance |
+| `created_at` | `string \| null` | No | Line item created at |
+| `currency` | `string \| null` | No | Line item currency |
+| `download_uri` | `string \| null` | No | Line item download uri |
+| `invoice_line_items` | `object[] \| null` | No | Associated invoice line items |
+| `method` | `string \| null` | No | Line item payment method |
+| `payment_line_items` | `object[] \| null` | No | Associated payment line items |
+| `payment_reversed_at` | `string \| null` | No | Date/time payment was reversed if applicable |
+| `payment_type` | `string \| null` | No | Type of payment if applicable |
+| `site_name` | `string \| null` | No | Site name this line item is for |
+| `type` | `string \| null` | No | Type of line item, either payment or invoice |
+
+<AccordionGroup>
+<Accordion title="invoice_line_items full type">
+
+```text
+{
+  id?: number | null,
+  amount?: string | null,
+  created_at?: string | null,
+  description?: string | null,
+  type?: string | null,
+  service_end_at?: string | null,
+  service_start_at?: string | null,
+  plan?: string | null,
+  site?: string | null,
+  prepaid_bytes?: number | null,
+  prepaid_bytes_expire_at?: string | null,
+  prepaid_bytes_used?: number | null,
+  prepaid_bytes_available?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_line_items full type">
+
+```text
+{
+  amount?: string | null,
+  created_at?: string | null,
+  invoice_id?: number | null,
+  payment_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List Invoices (GET /api/rest/v1/invoices).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  amount?: string | null,
+  balance?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  download_uri?: string | null,
+  invoice_line_items?: {
+    id?: number | null,
+    amount?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    type?: string | null,
+    service_end_at?: string | null,
+    service_start_at?: string | null,
+    plan?: string | null,
+    site?: string | null,
+    prepaid_bytes?: number | null,
+    prepaid_bytes_expire_at?: string | null,
+    prepaid_bytes_used?: number | null,
+    prepaid_bytes_available?: number | null
+  }[] | null,
+  method?: string | null,
+  payment_line_items?: {
+    amount?: string | null,
+    created_at?: string | null,
+    invoice_id?: number | null,
+    payment_id?: number | null
+  }[] | null,
+  payment_reversed_at?: string | null,
+  payment_type?: string | null,
+  site_name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

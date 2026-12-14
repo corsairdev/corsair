@@ -1,0 +1,371 @@
+---
+title: "Mattermost API: Files"
+sidebarTitle: "Files"
+description: "Mattermost API reference for Files: 7 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`files.download`
+
+Gets a file that has been uploaded previously.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.files.download({ file_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The ID of the file to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadPreview
+
+`files.downloadPreview`
+
+Gets a file's preview.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.files.downloadPreview({ file_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The ID of the file to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadThumbnail
+
+`files.downloadThumbnail`
+
+Gets a file's thumbnail.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.files.downloadThumbnail({ file_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The ID of the file to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getMetadata
+
+`files.getMetadata`
+
+Gets a file's info.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.files.getMetadata({ file_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The ID of the file info to get |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  post_id?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  name?: string | null,
+  extension?: string | null,
+  size?: number | null,
+  mime_type?: string | null,
+  width?: number | null,
+  height?: number | null,
+  has_preview_image?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`files.search`
+
+Search for files in the teams of the current user based on file name, extention and file content (if file content extraction is enabled and supported for the files). __Minimum server version__: 10.2.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.files.search({ terms: 'volunteer', is_or_search: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `terms` | `string` | Yes | The search terms as entered by the user. To search for files from a user include `from:someusername`, using a user's username. To search in a specific channel include `in:somechannel`, using the channel name (not the display name). To search for specific extensions include `ext:extension`. |
+| `is_or_search` | `boolean` | Yes | Set to true if an Or search should be performed vs an And search. |
+| `time_zone_offset` | `number` | No | Offset from UTC of user timezone for date searches. |
+| `include_deleted_channels` | `boolean` | No | Set to true if deleted channels should be included in the search. (archived channels) |
+| `page` | `number` | No | The page to select. (Only works with Elasticsearch) |
+| `per_page` | `number` | No | The number of posts per page. (Only works with Elasticsearch) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  order?: string[] | null,
+  file_infos?: Record<string, {
+    id?: string | null,
+    user_id?: string | null,
+    post_id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    name?: string | null,
+    extension?: string | null,
+    size?: number | null,
+    mime_type?: string | null,
+    width?: number | null,
+    height?: number | null,
+    has_preview_image?: boolean | null
+  }> | null,
+  next_file_id?: string | null,
+  prev_file_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchForTeam
+
+`files.searchForTeam`
+
+Search for files in a team based on file name, extention and file content (if file content extraction is enabled and supported for the files). __Minimum server version__: 5.34.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.files.searchForTeam({ terms: 'volunteer', is_or_search: false, team_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | Team GUID |
+| `terms` | `string` | Yes | The search terms as inputed by the user. To search for files from a user include `from:someusername`, using a user's username. To search in a specific channel include `in:somechannel`, using the channel name (not the display name). To search for specific extensions include `ext:extension`. |
+| `is_or_search` | `boolean` | Yes | Set to true if an Or search should be performed vs an And search. |
+| `time_zone_offset` | `number` | No | Offset from UTC of user timezone for date searches. |
+| `include_deleted_channels` | `boolean` | No | Set to true if deleted channels should be included in the search. (archived channels) |
+| `page` | `number` | No | The page to select. (Only works with Elasticsearch) |
+| `per_page` | `number` | No | The number of posts per page. (Only works with Elasticsearch) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  order?: string[] | null,
+  file_infos?: Record<string, {
+    id?: string | null,
+    user_id?: string | null,
+    post_id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    name?: string | null,
+    extension?: string | null,
+    size?: number | null,
+    mime_type?: string | null,
+    width?: number | null,
+    height?: number | null,
+    has_preview_image?: boolean | null
+  }> | null,
+  next_file_id?: string | null,
+  prev_file_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`files.upload`
+
+Uploads a file that can later be attached to a post. This request can either be a multipart/form-data request with a channel_id, files and optional client_ids defined in the FormData, or it can be a request with the channel_id and filename defined as query parameters with the contents of a single file in the body of the request. Only multipart/form-data requests are supported by server versions up to and including 4.7. Server versions 4.8 and higher support both types of requests. __Minimum server version__: 9.4 Starting with server version 9.4 when uploading a file for a channel bookmark, the bookmark=true query parameter should be included in the query string.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.files.upload({
+	channel_id: 'hawos4dqtby53pd64o4a4cmeoo',
+	files: { base64: 'bWVldGluZyBub3Rlcwo=', filename: 'meeting.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `string \| object \| custom` | No | A file to be uploaded |
+| `channel_id` | `string` | No | The ID of the channel that this file will be uploaded to |
+| `client_ids` | `string` | No | A unique identifier for the file that will be returned in the response |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  file_infos?: {
+    id?: string | null,
+    user_id?: string | null,
+    post_id?: string | null,
+    create_at?: number | null,
+    update_at?: number | null,
+    delete_at?: number | null,
+    name?: string | null,
+    extension?: string | null,
+    size?: number | null,
+    mime_type?: string | null,
+    width?: number | null,
+    height?: number | null,
+    has_preview_image?: boolean | null
+  }[] | null,
+  client_ids?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

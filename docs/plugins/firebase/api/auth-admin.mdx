@@ -1,0 +1,4432 @@
+---
+title: "Firebase API: Auth Admin"
+sidebarTitle: "Auth Admin"
+description: "Firebase API reference for Auth Admin: 50 `firebase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firebase API reference](/plugins/firebase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accounts.mfaEnrollment.finalize
+
+`authAdmin.accounts.mfaEnrollment.finalize`
+
+Finishes enrolling a second factor for the user
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.accounts.mfaEnrollment.finalize({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | No | Display name which is entered by users to distinguish between different second factors with same type or different type. |
+| `totpVerificationInfo` | `object` | No | Mfa request info specific to TOTP auth for FinalizeMfa. |
+| `phoneVerificationInfo` | `object` | No | Phone Verification info for a FinalizeMfa request. |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant that the user enrolling MFA belongs to. If not set, the user belongs to the default Identity Platform project. |
+| `idToken` | `string` | No | Required. ID token. |
+
+<AccordionGroup>
+<Accordion title="totpVerificationInfo full type">
+
+```text
+{
+  sessionInfo?: string,
+  verificationCode?: string
+}
+```
+</Accordion>
+
+<Accordion title="phoneVerificationInfo full type">
+
+```text
+{
+  androidVerificationProof?: string,
+  code?: string,
+  sessionInfo?: string,
+  phoneNumber?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refreshToken` | `string \| null` | No | Refresh token updated to reflect MFA enrollment. |
+| `idToken` | `string \| null` | No | ID token updated to reflect MFA enrollment. |
+| `totpAuthInfo` | `object \| null` | No | Mfa response info specific to TOTP auth for FinalizeMfa. |
+| `phoneAuthInfo` | `object \| null` | No | Phone Verification info for a FinalizeMfa response. |
+
+<AccordionGroup>
+<Accordion title="totpAuthInfo full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneAuthInfo full type">
+
+```text
+{
+  androidVerificationProof?: string | null,
+  phoneNumber?: string | null,
+  androidVerificationProofExpireTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.mfaEnrollment.start
+
+`authAdmin.accounts.mfaEnrollment.start`
+
+Step one of the MFA enrollment process. In SMS case, this sends an SMS verification code to the user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.authAdmin.accounts.mfaEnrollment.start({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idToken` | `string` | No | Required. User's ID token. |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant that the user enrolling MFA belongs to. If not set, the user belongs to the default Identity Platform project. |
+| `phoneEnrollmentInfo` | `object` | No | App Verification info for a StartMfa request. |
+| `totpEnrollmentInfo` | `object` | No | Mfa request info specific to TOTP auth for StartMfa. |
+
+<AccordionGroup>
+<Accordion title="phoneEnrollmentInfo full type">
+
+```text
+{
+  autoRetrievalInfo?: {
+    appSignatureHash?: string
+  },
+  playIntegrityToken?: string,
+  safetyNetToken?: string,
+  clientType?: CLIENT_TYPE_UNSPECIFIED | CLIENT_TYPE_WEB | CLIENT_TYPE_ANDROID | CLIENT_TYPE_IOS,
+  iosSecret?: string,
+  phoneNumber?: string,
+  recaptchaToken?: string,
+  recaptchaVersion?: RECAPTCHA_VERSION_UNSPECIFIED | RECAPTCHA_ENTERPRISE,
+  iosReceipt?: string,
+  captchaResponse?: string
+}
+```
+</Accordion>
+
+<Accordion title="totpEnrollmentInfo full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneSessionInfo` | `object \| null` | No | Phone Verification info for a StartMfa response. |
+| `totpSessionInfo` | `object \| null` | No | Mfa response info specific to TOTP auth for StartMfa. |
+
+<AccordionGroup>
+<Accordion title="phoneSessionInfo full type">
+
+```text
+{
+  sessionInfo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totpSessionInfo full type">
+
+```text
+{
+  verificationCodeLength?: number | null,
+  sharedSecretKey?: string | null,
+  hashingAlgorithm?: string | null,
+  sessionInfo?: string | null,
+  finalizeEnrollmentTime?: string | null,
+  periodSec?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.mfaEnrollment.withdraw
+
+`authAdmin.accounts.mfaEnrollment.withdraw`
+
+Revokes one second factor from the enrolled second factors for an account
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.accounts.mfaEnrollment.withdraw({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mfaEnrollmentId` | `string` | No | Required. MFA enrollment id from a current MFA enrollment. |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant that the user unenrolling MFA belongs to. If not set, the user belongs to the default Identity Platform project. |
+| `idToken` | `string` | No | Required. User's ID token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idToken` | `string \| null` | No | ID token updated to reflect removal of the second factor. |
+| `refreshToken` | `string \| null` | No | Refresh token updated to reflect removal of the second factor. |
+
+
+
+---
+
+## accounts.mfaSignIn.finalize
+
+`authAdmin.accounts.mfaSignIn.finalize`
+
+Verifies the MFA challenge and performs sign-in
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.accounts.mfaSignIn.finalize({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mfaPendingCredential` | `string` | No | Required. Pending credential from first factor sign-in. |
+| `phoneVerificationInfo` | `object` | No | Phone Verification info for a FinalizeMfa request. |
+| `totpVerificationInfo` | `object` | No | TOTP verification info for FinalizeMfaSignInRequest. |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the user is signing in to. If not set, the user will sign in to the default Identity Platform project. |
+| `mfaEnrollmentId` | `string` | No | The MFA enrollment ID from the user's list of current MFA enrollments. |
+
+<AccordionGroup>
+<Accordion title="phoneVerificationInfo full type">
+
+```text
+{
+  androidVerificationProof?: string,
+  code?: string,
+  sessionInfo?: string,
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="totpVerificationInfo full type">
+
+```text
+{
+  verificationCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneAuthInfo` | `object \| null` | No | Phone Verification info for a FinalizeMfa response. |
+| `idToken` | `string \| null` | No | ID token for the authenticated user. |
+| `refreshToken` | `string \| null` | No | Refresh token for the authenticated user. |
+
+<AccordionGroup>
+<Accordion title="phoneAuthInfo full type">
+
+```text
+{
+  androidVerificationProof?: string | null,
+  phoneNumber?: string | null,
+  androidVerificationProofExpireTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.mfaSignIn.start
+
+`authAdmin.accounts.mfaSignIn.start`
+
+Sends the MFA challenge
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.authAdmin.accounts.mfaSignIn.start({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the user is signing in to. If not set, the user will sign in to the default Identity Platform project. |
+| `mfaPendingCredential` | `string` | No | Required. Pending credential from first factor sign-in. |
+| `mfaEnrollmentId` | `string` | No | Required. MFA enrollment id from the user's list of current MFA enrollments. |
+| `phoneSignInInfo` | `object` | No | App Verification info for a StartMfa request. |
+
+<AccordionGroup>
+<Accordion title="phoneSignInInfo full type">
+
+```text
+{
+  autoRetrievalInfo?: {
+    appSignatureHash?: string
+  },
+  playIntegrityToken?: string,
+  safetyNetToken?: string,
+  clientType?: CLIENT_TYPE_UNSPECIFIED | CLIENT_TYPE_WEB | CLIENT_TYPE_ANDROID | CLIENT_TYPE_IOS,
+  iosSecret?: string,
+  phoneNumber?: string,
+  recaptchaToken?: string,
+  recaptchaVersion?: RECAPTCHA_VERSION_UNSPECIFIED | RECAPTCHA_ENTERPRISE,
+  iosReceipt?: string,
+  captchaResponse?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneResponseInfo` | `object \| null` | No | Phone Verification info for a StartMfa response. |
+
+<AccordionGroup>
+<Accordion title="phoneResponseInfo full type">
+
+```text
+{
+  sessionInfo?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.revokeToken
+
+`authAdmin.accounts.revokeToken`
+
+Revokes a user's token from an Identity Provider (IdP). This is done by manually providing an IdP credential, and the token types for revocation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.authAdmin.accounts.revokeToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenType` | `TOKEN_TYPE_UNSPECIFIED \| REFRESH_TOKEN \| ACCESS_TOKEN \| CODE` | No | Required. The type of the token to be revoked. |
+| `redirectUri` | `string` | No | The redirect URI provided in the initial authorization request made by the client to the IDP. The URI must use the HTTPS protocol, include a domain name, and can't contain an IP address or localhost. Required if token_type is CODE. |
+| `token` | `string` | No | Required. The token to be revoked. If an authorization_code is passed in, the API will first exchange the code for access token and then revoke the token exchanged. |
+| `idToken` | `string` | No | Required. A valid Identity Platform ID token to link the account. If there was a successful token revocation request on the account and no tokens are generated after the revocation, the duplicate requests will be ignored and returned immediately. |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the user is signing in to. If not set, the user will sign in to the default Identity Platform project. |
+| `providerId` | `string` | No | Required. The idp provider for the token. Currently only supports Apple Idp. The format should be "apple.com". |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## defaultSupportedIdpConfigs.create
+
+`authAdmin.defaultSupportedIdpConfigs.create`
+
+Create a default supported Idp configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.defaultSupportedIdpConfigs.create({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The parent resource name where the config to be created, for example: "projects/my-awesome-project" Format: `projects/<id>`. |
+| `idpId` | `string` | No | The id of the Idp to create a config for. Call ListDefaultSupportedIdps for list of all default supported Idps. |
+| `clientId` | `string` | No | OAuth client ID. |
+| `clientSecret` | `string` | No | OAuth client secret. |
+| `appleSignInConfig` | `object` | No | Additional config for SignInWithApple. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+| `name` | `string` | No | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" |
+
+<AccordionGroup>
+<Accordion title="appleSignInConfig full type">
+
+```text
+{
+  bundleIds?: string[],
+  codeFlowConfig?: {
+    keyId?: string,
+    privateKey?: string,
+    teamId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | OAuth client ID. |
+| `clientSecret` | `string \| null` | No | OAuth client secret. |
+| `appleSignInConfig` | `object \| null` | No | Additional config for SignInWithApple. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `name` | `string \| null` | No | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" |
+
+<AccordionGroup>
+<Accordion title="appleSignInConfig full type">
+
+```text
+{
+  bundleIds?: string[] | null,
+  codeFlowConfig?: {
+    keyId?: string | null,
+    privateKey?: string | null,
+    teamId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## defaultSupportedIdpConfigs.delete
+
+`authAdmin.defaultSupportedIdpConfigs.delete`
+
+Delete a default supported Idp configuration for an Identity Toolkit project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.authAdmin.defaultSupportedIdpConfigs.delete({ name: 'projects/demo-project/defaultSupportedIdpConfigs/google.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" Format: `projects/<id>/defaultSupportedIdpConfigs/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## defaultSupportedIdpConfigs.get
+
+`authAdmin.defaultSupportedIdpConfigs.get`
+
+Retrieve a default supported Idp configuration for an Identity Toolkit project
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.defaultSupportedIdpConfigs.get({ name: 'projects/demo-project/defaultSupportedIdpConfigs/google.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" Format: `projects/<id>/defaultSupportedIdpConfigs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | OAuth client ID. |
+| `clientSecret` | `string \| null` | No | OAuth client secret. |
+| `appleSignInConfig` | `object \| null` | No | Additional config for SignInWithApple. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `name` | `string \| null` | No | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" |
+
+<AccordionGroup>
+<Accordion title="appleSignInConfig full type">
+
+```text
+{
+  bundleIds?: string[] | null,
+  codeFlowConfig?: {
+    keyId?: string | null,
+    privateKey?: string | null,
+    teamId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## defaultSupportedIdpConfigs.list
+
+`authAdmin.defaultSupportedIdpConfigs.list`
+
+List all default supported Idp configurations for an Identity Toolkit project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.defaultSupportedIdpConfigs.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The parent resource name, for example, "projects/my-awesome-project". Format: `projects/<id>`. |
+| `pageToken` | `string` | No | The next_page_token value returned from a previous List request, if any. |
+| `pageSize` | `number` | No | The maximum number of items to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | Token to retrieve the next page of results, or empty if there are no more results in the list. |
+| `defaultSupportedIdpConfigs` | `object[] \| null` | No | The set of configs. |
+
+<AccordionGroup>
+<Accordion title="defaultSupportedIdpConfigs full type">
+
+```text
+{
+  clientId?: string | null,
+  clientSecret?: string | null,
+  appleSignInConfig?: {
+    bundleIds?: string[] | null,
+    codeFlowConfig?: {
+      keyId?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  enabled?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## defaultSupportedIdpConfigs.patch
+
+`authAdmin.defaultSupportedIdpConfigs.patch`
+
+Update a default supported Idp configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.defaultSupportedIdpConfigs.patch({ name: 'projects/demo-project/defaultSupportedIdpConfigs/google.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | The update mask applies to the resource. For the `FieldMask` definition, see https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask |
+| `name` | `string` | Yes | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" Format: `projects/<id>/defaultSupportedIdpConfigs/<id>`. |
+| `clientId` | `string` | No | OAuth client ID. |
+| `clientSecret` | `string` | No | OAuth client secret. |
+| `appleSignInConfig` | `object` | No | Additional config for SignInWithApple. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+| `body_name` | `string` | No | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" |
+
+<AccordionGroup>
+<Accordion title="appleSignInConfig full type">
+
+```text
+{
+  bundleIds?: string[],
+  codeFlowConfig?: {
+    keyId?: string,
+    privateKey?: string,
+    teamId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | OAuth client ID. |
+| `clientSecret` | `string \| null` | No | OAuth client secret. |
+| `appleSignInConfig` | `object \| null` | No | Additional config for SignInWithApple. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `name` | `string \| null` | No | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" |
+
+<AccordionGroup>
+<Accordion title="appleSignInConfig full type">
+
+```text
+{
+  bundleIds?: string[] | null,
+  codeFlowConfig?: {
+    keyId?: string | null,
+    privateKey?: string | null,
+    teamId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## defaultSupportedIdps.list
+
+`authAdmin.defaultSupportedIdps.list`
+
+List all default supported Idps (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.defaultSupportedIdps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | The next_page_token value returned from a previous List request, if any. |
+| `pageSize` | `number` | No | The maximum number of items to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaultSupportedIdps` | `object[] \| null` | No | The set of configs. |
+| `nextPageToken` | `string \| null` | No | Token to retrieve the next page of results, or empty if there are no more results in the list. |
+
+<AccordionGroup>
+<Accordion title="defaultSupportedIdps full type">
+
+```text
+{
+  idpId?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPasswordPolicy
+
+`authAdmin.getPasswordPolicy`
+
+Gets password policy config set on the project or tenant
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.getPasswordPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenantId` | `string` | No | The id of a tenant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedNonAlphanumericCharacters` | `string[] \| null` | No | Output only. Allowed characters which satisfy the non_alphanumeric requirement. |
+| `forceUpgradeOnSignin` | `boolean \| null` | No | Users must have a password compliant with the password policy to sign-in. |
+| `schemaVersion` | `number \| null` | No | Output only. schema version number for the password policy |
+| `customStrengthOptions` | `object \| null` | No | Custom strength options to enforce on user passwords. |
+| `enforcementState` | `string \| null` | No | Output only. Which enforcement mode to use for the password policy. |
+
+<AccordionGroup>
+<Accordion title="customStrengthOptions full type">
+
+```text
+{
+  minPasswordLength?: number | null,
+  maxPasswordLength?: number | null,
+  containsLowercaseCharacter?: boolean | null,
+  containsNonAlphanumericCharacter?: boolean | null,
+  containsNumericCharacter?: boolean | null,
+  containsUppercaseCharacter?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecaptchaConfig
+
+`authAdmin.getRecaptchaConfig`
+
+Gets parameters needed for reCAPTCHA analysis
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.getRecaptchaConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `RECAPTCHA_VERSION_UNSPECIFIED \| RECAPTCHA_ENTERPRISE` | No | The reCAPTCHA version. |
+| `tenantId` | `string` | No | The id of a tenant. |
+| `clientType` | `CLIENT_TYPE_UNSPECIFIED \| CLIENT_TYPE_WEB \| CLIENT_TYPE_ANDROID \| CLIENT_TYPE_IOS` | No | reCAPTCHA Enterprise uses separate site keys for different client types. Specify the client type to get the corresponding key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `useSmsBotScore` | `boolean \| null` | No | Whether to use the rCE bot score for reCAPTCHA phone provider. |
+| `recaptchaEnforcementState` | `object[] \| null` | No | The reCAPTCHA enforcement state for the providers that GCIP supports reCAPTCHA protection. |
+| `recaptchaKey` | `string \| null` | No | The reCAPTCHA Enterprise key resource name, e.g. "projects/&#123;project&#125;/keys/&#123;key&#125;". This will only be returned when the reCAPTCHA enforcement state is AUDIT or ENFORCE on at least one of the reCAPTCHA providers. |
+| `useSmsTollFraudProtection` | `boolean \| null` | No | Whether to use the rCE sms toll fraud protection risk score for reCAPTCHA phone provider. |
+
+<AccordionGroup>
+<Accordion title="recaptchaEnforcementState full type">
+
+```text
+{
+  provider?: string | null,
+  enforcementState?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identityPlatform.initializeAuth
+
+`authAdmin.identityPlatform.initializeAuth`
+
+Initialize Identity Platform for a Cloud project. Identity Platform is an end-to-end authentication system for third-party users to access your apps and services
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.identityPlatform.initializeAuth({ project: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | The resource name of the target project the developer wants to enable Identity Platform for. Format: `projects/<id>`. |
+| `body` | `object` | No | Request for InitializeIdentityPlatform. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## inboundSamlConfigs.create
+
+`authAdmin.inboundSamlConfigs.create`
+
+Create an inbound SAML configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.inboundSamlConfigs.create({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundSamlConfigId` | `string` | No | The id to use for this config. |
+| `parent` | `string` | Yes | The parent resource name where the config to be created, for example: "projects/my-awesome-project" Format: `projects/<id>`. |
+| `name` | `string` | No | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. |
+| `displayName` | `string` | No | The config's display name set by developers. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+| `idpConfig` | `object` | No | The SAML IdP (Identity Provider) configuration when the project acts as the relying party. |
+| `spConfig` | `object` | No | The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider. |
+
+<AccordionGroup>
+<Accordion title="idpConfig full type">
+
+```text
+{
+  ssoUrl?: string,
+  idpCertificates?: {
+    x509Certificate?: string
+  }[],
+  signRequest?: boolean,
+  idpEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="spConfig full type">
+
+```text
+{
+  callbackUri?: string,
+  spEntityId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `idpConfig` | `object \| null` | No | The SAML IdP (Identity Provider) configuration when the project acts as the relying party. |
+| `spConfig` | `object \| null` | No | The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider. |
+
+<AccordionGroup>
+<Accordion title="idpConfig full type">
+
+```text
+{
+  ssoUrl?: string | null,
+  idpCertificates?: {
+    x509Certificate?: string | null
+  }[] | null,
+  signRequest?: boolean | null,
+  idpEntityId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spConfig full type">
+
+```text
+{
+  spCertificates?: {
+    x509Certificate?: string | null,
+    expiresAt?: string | null
+  }[] | null,
+  callbackUri?: string | null,
+  spEntityId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inboundSamlConfigs.delete
+
+`authAdmin.inboundSamlConfigs.delete`
+
+Delete an inbound SAML configuration for an Identity Toolkit project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.authAdmin.inboundSamlConfigs.delete({ name: 'projects/demo-project/inboundSamlConfigs/saml.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config to be deleted, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Format: `projects/<id>/inboundSamlConfigs/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## inboundSamlConfigs.get
+
+`authAdmin.inboundSamlConfigs.get`
+
+Retrieve an inbound SAML configuration for an Identity Toolkit project
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.inboundSamlConfigs.get({ name: 'projects/demo-project/inboundSamlConfigs/saml.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Format: `projects/<id>/inboundSamlConfigs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `idpConfig` | `object \| null` | No | The SAML IdP (Identity Provider) configuration when the project acts as the relying party. |
+| `spConfig` | `object \| null` | No | The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider. |
+
+<AccordionGroup>
+<Accordion title="idpConfig full type">
+
+```text
+{
+  ssoUrl?: string | null,
+  idpCertificates?: {
+    x509Certificate?: string | null
+  }[] | null,
+  signRequest?: boolean | null,
+  idpEntityId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spConfig full type">
+
+```text
+{
+  spCertificates?: {
+    x509Certificate?: string | null,
+    expiresAt?: string | null
+  }[] | null,
+  callbackUri?: string | null,
+  spEntityId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inboundSamlConfigs.list
+
+`authAdmin.inboundSamlConfigs.list`
+
+List all inbound SAML configurations for an Identity Toolkit project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.inboundSamlConfigs.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of items to return. |
+| `parent` | `string` | Yes | The parent resource name, for example, "projects/my-awesome-project". Format: `projects/<id>`. |
+| `pageToken` | `string` | No | The next_page_token value returned from a previous List request, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundSamlConfigs` | `object[] \| null` | No | The set of configs. |
+| `nextPageToken` | `string \| null` | No | Token to retrieve the next page of results, or empty if there are no more results in the list. |
+
+<AccordionGroup>
+<Accordion title="inboundSamlConfigs full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  enabled?: boolean | null,
+  idpConfig?: {
+    ssoUrl?: string | null,
+    idpCertificates?: {
+      x509Certificate?: string | null
+    }[] | null,
+    signRequest?: boolean | null,
+    idpEntityId?: string | null
+  } | null,
+  spConfig?: {
+    spCertificates?: {
+      x509Certificate?: string | null,
+      expiresAt?: string | null
+    }[] | null,
+    callbackUri?: string | null,
+    spEntityId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inboundSamlConfigs.patch
+
+`authAdmin.inboundSamlConfigs.patch`
+
+Update an inbound SAML configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.inboundSamlConfigs.patch({ name: 'projects/demo-project/inboundSamlConfigs/saml.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | The update mask applies to the resource. Empty update mask will result in updating nothing. For the `FieldMask` definition, see https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask |
+| `name` | `string` | Yes | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. Format: `projects/<id>/inboundSamlConfigs/<id>`. |
+| `body_name` | `string` | No | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. |
+| `displayName` | `string` | No | The config's display name set by developers. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+| `idpConfig` | `object` | No | The SAML IdP (Identity Provider) configuration when the project acts as the relying party. |
+| `spConfig` | `object` | No | The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider. |
+
+<AccordionGroup>
+<Accordion title="idpConfig full type">
+
+```text
+{
+  ssoUrl?: string,
+  idpCertificates?: {
+    x509Certificate?: string
+  }[],
+  signRequest?: boolean,
+  idpEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="spConfig full type">
+
+```text
+{
+  callbackUri?: string,
+  spEntityId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `idpConfig` | `object \| null` | No | The SAML IdP (Identity Provider) configuration when the project acts as the relying party. |
+| `spConfig` | `object \| null` | No | The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider. |
+
+<AccordionGroup>
+<Accordion title="idpConfig full type">
+
+```text
+{
+  ssoUrl?: string | null,
+  idpCertificates?: {
+    x509Certificate?: string | null
+  }[] | null,
+  signRequest?: boolean | null,
+  idpEntityId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spConfig full type">
+
+```text
+{
+  spCertificates?: {
+    x509Certificate?: string | null,
+    expiresAt?: string | null
+  }[] | null,
+  callbackUri?: string | null,
+  spEntityId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oauthIdpConfigs.create
+
+`authAdmin.oauthIdpConfigs.create`
+
+Create an Oidc Idp configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.oauthIdpConfigs.create({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oauthIdpConfigId` | `string` | No | The id to use for this config. |
+| `parent` | `string` | Yes | The parent resource name where the config to be created, for example: "projects/my-awesome-project" Format: `projects/<id>`. |
+| `issuer` | `string` | No | For OIDC Idps, the issuer identifier. |
+| `responseType` | `object` | No | The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow. |
+| `displayName` | `string` | No | The config's display name set by developers. |
+| `clientSecret` | `string` | No | The client secret of the OAuth client, to enable OIDC code flow. |
+| `name` | `string` | No | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. |
+| `clientId` | `string` | No | The client id of an OAuth client. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+
+<AccordionGroup>
+<Accordion title="responseType full type">
+
+```text
+{
+  idToken?: boolean,
+  code?: boolean,
+  token?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer` | `string \| null` | No | For OIDC Idps, the issuer identifier. |
+| `responseType` | `object \| null` | No | The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `clientSecret` | `string \| null` | No | The client secret of the OAuth client, to enable OIDC code flow. |
+| `name` | `string \| null` | No | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. |
+| `clientId` | `string \| null` | No | The client id of an OAuth client. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+
+<AccordionGroup>
+<Accordion title="responseType full type">
+
+```text
+{
+  idToken?: boolean | null,
+  code?: boolean | null,
+  token?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oauthIdpConfigs.delete
+
+`authAdmin.oauthIdpConfigs.delete`
+
+Delete an Oidc Idp configuration for an Identity Toolkit project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.authAdmin.oauthIdpConfigs.delete({ name: 'projects/demo-project/oauthIdpConfigs/oidc.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config to be deleted, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Format: `projects/<id>/oauthIdpConfigs/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## oauthIdpConfigs.get
+
+`authAdmin.oauthIdpConfigs.get`
+
+Retrieve an Oidc Idp configuration for an Identity Toolkit project
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.oauthIdpConfigs.get({ name: 'projects/demo-project/oauthIdpConfigs/oidc.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Format: `projects/<id>/oauthIdpConfigs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer` | `string \| null` | No | For OIDC Idps, the issuer identifier. |
+| `responseType` | `object \| null` | No | The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `clientSecret` | `string \| null` | No | The client secret of the OAuth client, to enable OIDC code flow. |
+| `name` | `string \| null` | No | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. |
+| `clientId` | `string \| null` | No | The client id of an OAuth client. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+
+<AccordionGroup>
+<Accordion title="responseType full type">
+
+```text
+{
+  idToken?: boolean | null,
+  code?: boolean | null,
+  token?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oauthIdpConfigs.list
+
+`authAdmin.oauthIdpConfigs.list`
+
+List all Oidc Idp configurations for an Identity Toolkit project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.oauthIdpConfigs.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The parent resource name, for example, "projects/my-awesome-project". Format: `projects/<id>`. |
+| `pageSize` | `number` | No | The maximum number of items to return. |
+| `pageToken` | `string` | No | The next_page_token value returned from a previous List request, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | Token to retrieve the next page of results, or empty if there are no more results in the list. |
+| `oauthIdpConfigs` | `object[] \| null` | No | The set of configs. |
+
+<AccordionGroup>
+<Accordion title="oauthIdpConfigs full type">
+
+```text
+{
+  issuer?: string | null,
+  responseType?: {
+    idToken?: boolean | null,
+    code?: boolean | null,
+    token?: boolean | null
+  } | null,
+  displayName?: string | null,
+  clientSecret?: string | null,
+  name?: string | null,
+  clientId?: string | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oauthIdpConfigs.patch
+
+`authAdmin.oauthIdpConfigs.patch`
+
+Update an Oidc Idp configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.oauthIdpConfigs.patch({ name: 'projects/demo-project/oauthIdpConfigs/oidc.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. Format: `projects/<id>/oauthIdpConfigs/<id>`. |
+| `updateMask` | `string` | No | The update mask applies to the resource. Empty update mask will result in updating nothing. For the `FieldMask` definition, see https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask |
+| `issuer` | `string` | No | For OIDC Idps, the issuer identifier. |
+| `responseType` | `object` | No | The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow. |
+| `displayName` | `string` | No | The config's display name set by developers. |
+| `clientSecret` | `string` | No | The client secret of the OAuth client, to enable OIDC code flow. |
+| `body_name` | `string` | No | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. |
+| `clientId` | `string` | No | The client id of an OAuth client. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+
+<AccordionGroup>
+<Accordion title="responseType full type">
+
+```text
+{
+  idToken?: boolean,
+  code?: boolean,
+  token?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer` | `string \| null` | No | For OIDC Idps, the issuer identifier. |
+| `responseType` | `object \| null` | No | The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `clientSecret` | `string \| null` | No | The client secret of the OAuth client, to enable OIDC code flow. |
+| `name` | `string \| null` | No | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. |
+| `clientId` | `string \| null` | No | The client id of an OAuth client. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+
+<AccordionGroup>
+<Accordion title="responseType full type">
+
+```text
+{
+  idToken?: boolean | null,
+  code?: boolean | null,
+  token?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.getConfig
+
+`authAdmin.projects.getConfig`
+
+Retrieve an Identity Toolkit project configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.projects.getConfig({ name: 'projects/demo-project/config' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config, for example: "projects/my-awesome-project/config" Format: `projects/<id>/config`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `passwordPolicyConfig` | `object \| null` | No | The configuration for the password policy on the project. |
+| `blockingFunctions` | `object \| null` | No | Configuration related to Blocking Functions. |
+| `defaultHostingSite` | `string \| null` | No | Output only. Default Firebase hosting site name |
+| `signIn` | `object \| null` | No | Configuration related to local sign in methods. |
+| `autodeleteAnonymousUsers` | `boolean \| null` | No | Whether anonymous users will be auto-deleted after a period of 30 days. |
+| `authorizedDomains` | `string[] \| null` | No | List of domains authorized for OAuth redirects |
+| `smsRegionConfig` | `object \| null` | No | Configures the regions where users are allowed to send verification SMS for the project or tenant. This is based on the calling code of the destination phone number. |
+| `multiTenant` | `object \| null` | No | Configuration related to multi-tenant functionality. |
+| `quota` | `object \| null` | No | Configuration related to quotas. |
+| `monitoring` | `object \| null` | No | Configuration related to monitoring project activity. |
+| `recaptchaConfig` | `object \| null` | No | The reCAPTCHA Enterprise integration config. |
+| `notification` | `object \| null` | No | Configuration related to sending notifications to users. |
+| `name` | `string \| null` | No | Output only. The name of the Config resource. Example: "projects/my-awesome-project/config" |
+| `emailPrivacyConfig` | `object \| null` | No | Configuration for settings related to email privacy and public visibility. Settings in this config protect against email enumeration, but may make some trade-offs in user-friendliness. |
+| `client` | `object \| null` | No | Options related to how clients making requests on behalf of a project should be configured. |
+| `subtype` | `string \| null` | No | Output only. The subtype of this config. |
+| `mfa` | `object \| null` | No | Options related to MultiFactor Authentication for the project. |
+| `mobileLinksConfig` | `object \| null` | No | Configuration mobile links. |
+
+<AccordionGroup>
+<Accordion title="passwordPolicyConfig full type">
+
+```text
+{
+  passwordPolicyVersions?: {
+    customStrengthOptions?: {
+      containsLowercaseCharacter?: boolean | null,
+      maxPasswordLength?: number | null,
+      minPasswordLength?: number | null,
+      containsUppercaseCharacter?: boolean | null,
+      containsNumericCharacter?: boolean | null,
+      containsNonAlphanumericCharacter?: boolean | null
+    } | null,
+    schemaVersion?: number | null
+  }[] | null,
+  lastUpdateTime?: string | null,
+  forceUpgradeOnSignin?: boolean | null,
+  passwordPolicyEnforcementState?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockingFunctions full type">
+
+```text
+{
+  triggers?: Record<string, {
+    functionUri?: string | null,
+    updateTime?: string | null
+  }> | null,
+  forwardInboundCredentials?: {
+    idToken?: boolean | null,
+    accessToken?: boolean | null,
+    refreshToken?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signIn full type">
+
+```text
+{
+  anonymous?: {
+    enabled?: boolean | null
+  } | null,
+  phoneNumber?: {
+    testPhoneNumbers?: Record<string, string> | null,
+    enabled?: boolean | null
+  } | null,
+  allowDuplicateEmails?: boolean | null,
+  email?: {
+    passwordRequired?: boolean | null,
+    enabled?: boolean | null
+  } | null,
+  hashConfig?: {
+    memoryCost?: number | null,
+    algorithm?: string | null,
+    saltSeparator?: string | null,
+    rounds?: number | null,
+    signerKey?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="smsRegionConfig full type">
+
+```text
+{
+  allowByDefault?: {
+    disallowedRegions?: string[] | null
+  } | null,
+  allowlistOnly?: {
+    allowedRegions?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="multiTenant full type">
+
+```text
+{
+  defaultTenantLocation?: string | null,
+  allowTenants?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quota full type">
+
+```text
+{
+  signUpQuotaConfig?: {
+    startTime?: string | null,
+    quota?: string | number | null,
+    quotaDuration?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="monitoring full type">
+
+```text
+{
+  requestLogging?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recaptchaConfig full type">
+
+```text
+{
+  useSmsBotScore?: boolean | null,
+  recaptchaKeys?: {
+    key?: string | null,
+    type?: string | null
+  }[] | null,
+  managedRules?: {
+    action?: string | null,
+    endScore?: number | null
+  }[] | null,
+  emailPasswordEnforcementState?: string | null,
+  useSmsTollFraudProtection?: boolean | null,
+  phoneEnforcementState?: string | null,
+  useAccountDefender?: boolean | null,
+  tollFraudManagedRules?: {
+    startScore?: number | null,
+    action?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  sendEmail?: {
+    dnsInfo?: {
+      domainVerificationRequestTime?: string | null,
+      pendingCustomDomain?: string | null,
+      customDomainState?: string | null,
+      useCustomDomain?: boolean | null,
+      customDomain?: string | null
+    } | null,
+    verifyEmailTemplate?: {
+      bodyFormat?: string | null,
+      senderLocalPart?: string | null,
+      body?: string | null,
+      replyTo?: string | null,
+      senderDisplayName?: string | null,
+      subject?: string | null,
+      customized?: boolean | null
+    } | null,
+    legacyResetPasswordTemplate?: {
+      bodyFormat?: string | null,
+      senderLocalPart?: string | null,
+      body?: string | null,
+      replyTo?: string | null,
+      senderDisplayName?: string | null,
+      subject?: string | null,
+      customized?: boolean | null
+    } | null,
+    resetPasswordTemplate?: {
+      bodyFormat?: string | null,
+      senderLocalPart?: string | null,
+      body?: string | null,
+      replyTo?: string | null,
+      senderDisplayName?: string | null,
+      subject?: string | null,
+      customized?: boolean | null
+    } | null,
+    revertSecondFactorAdditionTemplate?: {
+      bodyFormat?: string | null,
+      senderLocalPart?: string | null,
+      body?: string | null,
+      replyTo?: string | null,
+      senderDisplayName?: string | null,
+      subject?: string | null,
+      customized?: boolean | null
+    } | null,
+    changeEmailTemplate?: {
+      bodyFormat?: string | null,
+      senderLocalPart?: string | null,
+      body?: string | null,
+      replyTo?: string | null,
+      senderDisplayName?: string | null,
+      subject?: string | null,
+      customized?: boolean | null
+    } | null,
+    smtp?: {
+      username?: string | null,
+      password?: string | null,
+      senderEmail?: string | null,
+      port?: number | null,
+      securityMode?: string | null,
+      host?: string | null
+    } | null,
+    method?: string | null,
+    callbackUri?: string | null
+  } | null,
+  sendSms?: {
+    smsTemplate?: {
+      content?: string | null
+    } | null,
+    useDeviceLocale?: boolean | null
+  } | null,
+  defaultLocale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emailPrivacyConfig full type">
+
+```text
+{
+  enableImprovedEmailPrivacy?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  permissions?: {
+    disabledUserDeletion?: boolean | null,
+    disabledUserSignup?: boolean | null
+  } | null,
+  firebaseSubdomain?: string | null,
+  apiKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mfa full type">
+
+```text
+{
+  providerConfigs?: {
+    totpProviderConfig?: {
+      adjacentIntervals?: number | null
+    } | null,
+    state?: string | null
+  }[] | null,
+  state?: string | null,
+  enabledProviders?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobileLinksConfig full type">
+
+```text
+{
+  domain?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.updateConfig
+
+`authAdmin.projects.updateConfig`
+
+Update an Identity Toolkit project configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.projects.updateConfig({ name: 'projects/demo-project/config' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Output only. The name of the Config resource. Example: "projects/my-awesome-project/config" Format: `projects/<id>/config`. |
+| `updateMask` | `string` | No | The update mask applies to the resource. Fields set in the config but not included in this update mask will be ignored. For the `FieldMask` definition, see https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask |
+| `passwordPolicyConfig` | `object` | No | The configuration for the password policy on the project. |
+| `blockingFunctions` | `object` | No | Configuration related to Blocking Functions. |
+| `signIn` | `object` | No | Configuration related to local sign in methods. |
+| `autodeleteAnonymousUsers` | `boolean` | No | Whether anonymous users will be auto-deleted after a period of 30 days. |
+| `authorizedDomains` | `string[]` | No | List of domains authorized for OAuth redirects |
+| `smsRegionConfig` | `object` | No | Configures the regions where users are allowed to send verification SMS for the project or tenant. This is based on the calling code of the destination phone number. |
+| `multiTenant` | `object` | No | Configuration related to multi-tenant functionality. |
+| `quota` | `object` | No | Configuration related to quotas. |
+| `monitoring` | `object` | No | Configuration related to monitoring project activity. |
+| `recaptchaConfig` | `object` | No | The reCAPTCHA Enterprise integration config. |
+| `notification` | `object` | No | Configuration related to sending notifications to users. |
+| `emailPrivacyConfig` | `object` | No | Configuration for settings related to email privacy and public visibility. Settings in this config protect against email enumeration, but may make some trade-offs in user-friendliness. |
+| `client` | `object` | No | Options related to how clients making requests on behalf of a project should be configured. |
+| `mfa` | `object` | No | Options related to MultiFactor Authentication for the project. |
+| `mobileLinksConfig` | `object` | No | Configuration mobile links. |
+
+<AccordionGroup>
+<Accordion title="passwordPolicyConfig full type">
+
+```text
+{
+  passwordPolicyVersions?: {
+    customStrengthOptions?: {
+      containsLowercaseCharacter?: boolean,
+      maxPasswordLength?: number,
+      minPasswordLength?: number,
+      containsUppercaseCharacter?: boolean,
+      containsNumericCharacter?: boolean,
+      containsNonAlphanumericCharacter?: boolean
+    }
+  }[],
+  forceUpgradeOnSignin?: boolean,
+  passwordPolicyEnforcementState?: PASSWORD_POLICY_ENFORCEMENT_STATE_UNSPECIFIED | OFF | ENFORCE
+}
+```
+</Accordion>
+
+<Accordion title="blockingFunctions full type">
+
+```text
+{
+  triggers?: Record<string, {
+    functionUri?: string,
+    updateTime?: string
+  }>,
+  forwardInboundCredentials?: {
+    idToken?: boolean,
+    accessToken?: boolean,
+    refreshToken?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="signIn full type">
+
+```text
+{
+  anonymous?: {
+    enabled?: boolean
+  },
+  phoneNumber?: {
+    testPhoneNumbers?: Record<string, string>,
+    enabled?: boolean
+  },
+  allowDuplicateEmails?: boolean,
+  email?: {
+    passwordRequired?: boolean,
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="smsRegionConfig full type">
+
+```text
+{
+  allowByDefault?: {
+    disallowedRegions?: string[]
+  },
+  allowlistOnly?: {
+    allowedRegions?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="multiTenant full type">
+
+```text
+{
+  defaultTenantLocation?: string,
+  allowTenants?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="quota full type">
+
+```text
+{
+  signUpQuotaConfig?: {
+    startTime?: string,
+    quota?: string | number,
+    quotaDuration?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="monitoring full type">
+
+```text
+{
+  requestLogging?: {
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="recaptchaConfig full type">
+
+```text
+{
+  useSmsBotScore?: boolean,
+  recaptchaKeys?: {
+    key?: string,
+    type?: CLIENT_TYPE_UNSPECIFIED | WEB | IOS | ANDROID
+  }[],
+  managedRules?: {
+    action?: RECAPTCHA_ACTION_UNSPECIFIED | BLOCK,
+    endScore?: number
+  }[],
+  emailPasswordEnforcementState?: RECAPTCHA_PROVIDER_ENFORCEMENT_STATE_UNSPECIFIED | OFF | AUDIT | ENFORCE,
+  useSmsTollFraudProtection?: boolean,
+  phoneEnforcementState?: RECAPTCHA_PROVIDER_ENFORCEMENT_STATE_UNSPECIFIED | OFF | AUDIT | ENFORCE,
+  useAccountDefender?: boolean,
+  tollFraudManagedRules?: {
+    startScore?: number,
+    action?: RECAPTCHA_ACTION_UNSPECIFIED | BLOCK
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  sendEmail?: {
+    dnsInfo?: {
+      useCustomDomain?: boolean
+    },
+    verifyEmailTemplate?: {
+      bodyFormat?: BODY_FORMAT_UNSPECIFIED | PLAIN_TEXT | HTML,
+      senderLocalPart?: string,
+      body?: string,
+      replyTo?: string,
+      senderDisplayName?: string,
+      subject?: string
+    },
+    legacyResetPasswordTemplate?: {
+      bodyFormat?: BODY_FORMAT_UNSPECIFIED | PLAIN_TEXT | HTML,
+      senderLocalPart?: string,
+      body?: string,
+      replyTo?: string,
+      senderDisplayName?: string,
+      subject?: string
+    },
+    resetPasswordTemplate?: {
+      bodyFormat?: BODY_FORMAT_UNSPECIFIED | PLAIN_TEXT | HTML,
+      senderLocalPart?: string,
+      body?: string,
+      replyTo?: string,
+      senderDisplayName?: string,
+      subject?: string
+    },
+    revertSecondFactorAdditionTemplate?: {
+      bodyFormat?: BODY_FORMAT_UNSPECIFIED | PLAIN_TEXT | HTML,
+      senderLocalPart?: string,
+      body?: string,
+      replyTo?: string,
+      senderDisplayName?: string,
+      subject?: string
+    },
+    changeEmailTemplate?: {
+      bodyFormat?: BODY_FORMAT_UNSPECIFIED | PLAIN_TEXT | HTML,
+      senderLocalPart?: string,
+      body?: string,
+      replyTo?: string,
+      senderDisplayName?: string,
+      subject?: string
+    },
+    smtp?: {
+      username?: string,
+      password?: string,
+      senderEmail?: string,
+      port?: number,
+      securityMode?: SECURITY_MODE_UNSPECIFIED | SSL | START_TLS,
+      host?: string
+    },
+    method?: METHOD_UNSPECIFIED | DEFAULT | CUSTOM_SMTP,
+    callbackUri?: string
+  },
+  sendSms?: {
+    useDeviceLocale?: boolean
+  },
+  defaultLocale?: string
+}
+```
+</Accordion>
+
+<Accordion title="emailPrivacyConfig full type">
+
+```text
+{
+  enableImprovedEmailPrivacy?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  permissions?: {
+    disabledUserDeletion?: boolean,
+    disabledUserSignup?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="mfa full type">
+
+```text
+{
+  providerConfigs?: {
+    totpProviderConfig?: {
+      adjacentIntervals?: number
+    },
+    state?: MFA_STATE_UNSPECIFIED | DISABLED | ENABLED | MANDATORY
+  }[],
+  state?: STATE_UNSPECIFIED | DISABLED | ENABLED | MANDATORY,
+  enabledProviders?: (PROVIDER_UNSPECIFIED | PHONE_SMS)[]
+}
+```
+</Accordion>
+
+<Accordion title="mobileLinksConfig full type">
+
+```text
+{
+  domain?: DOMAIN_UNSPECIFIED | FIREBASE_DYNAMIC_LINK_DOMAIN | HOSTING_DOMAIN
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `passwordPolicyConfig` | `object \| null` | No | The configuration for the password policy on the project. |
+| `blockingFunctions` | `object \| null` | No | Configuration related to Blocking Functions. |
+| `defaultHostingSite` | `string \| null` | No | Output only. Default Firebase hosting site name |
+| `signIn` | `object \| null` | No | Configuration related to local sign in methods. |
+| `autodeleteAnonymousUsers` | `boolean \| null` | No | Whether anonymous users will be auto-deleted after a period of 30 days. |
+| `authorizedDomains` | `string[] \| null` | No | List of domains authorized for OAuth redirects |
+| `smsRegionConfig` | `object \| null` | No | Configures the regions where users are allowed to send verification SMS for the project or tenant. This is based on the calling code of the destination phone number. |
+| `multiTenant` | `object \| null` | No | Configuration related to multi-tenant functionality. |
+| `quota` | `object \| null` | No | Configuration related to quotas. |
+| `monitoring` | `object \| null` | No | Configuration related to monitoring project activity. |
+| `recaptchaConfig` | `object \| null` | No | The reCAPTCHA Enterprise integration config. |
+| `notification` | `object \| null` | No | Configuration related to sending notifications to users. |
+| `name` | `string \| null` | No | Output only. The name of the Config resource. Example: "projects/my-awesome-project/config" |
+| `emailPrivacyConfig` | `object \| null` | No | Configuration for settings related to email privacy and public visibility. Settings in this config protect against email enumeration, but may make some trade-offs in user-friendliness. |
+| `client` | `object \| null` | No | Options related to how clients making requests on behalf of a project should be configured. |
+| `subtype` | `string \| null` | No | Output only. The subtype of this config. |
+| `mfa` | `object \| null` | No | Options related to MultiFactor Authentication for the project. |
+| `mobileLinksConfig` | `object \| null` | No | Configuration mobile links. |
+
+<AccordionGroup>
+<Accordion title="passwordPolicyConfig full type">
+
+```text
+{
+  passwordPolicyVersions?: {
+    customStrengthOptions?: {
+      containsLowercaseCharacter?: boolean | null,
+      maxPasswordLength?: number | null,
+      minPasswordLength?: number | null,
+      containsUppercaseCharacter?: boolean | null,
+      containsNumericCharacter?: boolean | null,
+      containsNonAlphanumericCharacter?: boolean | null
+    } | null,
+    schemaVersion?: number | null
+  }[] | null,
+  lastUpdateTime?: string | null,
+  forceUpgradeOnSignin?: boolean | null,
+  passwordPolicyEnforcementState?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blockingFunctions full type">
+
+```text
+{
+  triggers?: Record<string, {
+    functionUri?: string | null,
+    updateTime?: string | null
+  }> | null,
+  forwardInboundCredentials?: {
+    idToken?: boolean | null,
+    accessToken?: boolean | null,
+    refreshToken?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signIn full type">
+
+```text
+{
+  anonymous?: {
+    enabled?: boolean | null
+  } | null,
+  phoneNumber?: {
+    testPhoneNumbers?: Record<string, string> | null,
+    enabled?: boolean | null
+  } | null,
+  allowDuplicateEmails?: boolean | null,
+  email?: {
+    passwordRequired?: boolean | null,
+    enabled?: boolean | null
+  } | null,
+  hashConfig?: {
+    memoryCost?: number | null,
+    algorithm?: string | null,
+    saltSeparator?: string | null,
+    rounds?: number | null,
+    signerKey?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="smsRegionConfig full type">
+
+```text
+{
+  allowByDefault?: {
+    disallowedRegions?: string[] | null
+  } | null,
+  allowlistOnly?: {
+    allowedRegions?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="multiTenant full type">
+
+```text
+{
+  defaultTenantLocation?: string | null,
+  allowTenants?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quota full type">
+
+```text
+{
+  signUpQuotaConfig?: {
+    startTime?: string | null,
+    quota?: string | number | null,
+    quotaDuration?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="monitoring full type">
+
+```text
+{
+  requestLogging?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recaptchaConfig full type">
+
+```text
+{
+  useSmsBotScore?: boolean | null,
+  recaptchaKeys?: {
+    key?: string | null,
+    type?: string | null
+  }[] | null,
+  managedRules?: {
+    action?: string | null,
+    endScore?: number | null
+  }[] | null,
+  emailPasswordEnforcementState?: string | null,
+  useSmsTollFraudProtection?: boolean | null,
+  phoneEnforcementState?: string | null,
+  useAccountDefender?: boolean | null,
+  tollFraudManagedRules?: {
+    startScore?: number | null,
+    action?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  sendEmail?: {
+    dnsInfo?: {
+      domainVerificationRequestTime?: string | null,
+      pendingCustomDomain?: string | null,
+      customDomainState?: string | null,
+      useCustomDomain?: boolean | null,
+      customDomain?: string | null
+    } | null,
+    verifyEmailTemplate?: {
+      bodyFormat?: string | null,
+      senderLocalPart?: string | null,
+      body?: string | null,
+      replyTo?: string | null,
+      senderDisplayName?: string | null,
+      subject?: string | null,
+      customized?: boolean | null
+    } | null,
+    legacyResetPasswordTemplate?: {
+      bodyFormat?: string | null,
+      senderLocalPart?: string | null,
+      body?: string | null,
+      replyTo?: string | null,
+      senderDisplayName?: string | null,
+      subject?: string | null,
+      customized?: boolean | null
+    } | null,
+    resetPasswordTemplate?: {
+      bodyFormat?: string | null,
+      senderLocalPart?: string | null,
+      body?: string | null,
+      replyTo?: string | null,
+      senderDisplayName?: string | null,
+      subject?: string | null,
+      customized?: boolean | null
+    } | null,
+    revertSecondFactorAdditionTemplate?: {
+      bodyFormat?: string | null,
+      senderLocalPart?: string | null,
+      body?: string | null,
+      replyTo?: string | null,
+      senderDisplayName?: string | null,
+      subject?: string | null,
+      customized?: boolean | null
+    } | null,
+    changeEmailTemplate?: {
+      bodyFormat?: string | null,
+      senderLocalPart?: string | null,
+      body?: string | null,
+      replyTo?: string | null,
+      senderDisplayName?: string | null,
+      subject?: string | null,
+      customized?: boolean | null
+    } | null,
+    smtp?: {
+      username?: string | null,
+      password?: string | null,
+      senderEmail?: string | null,
+      port?: number | null,
+      securityMode?: string | null,
+      host?: string | null
+    } | null,
+    method?: string | null,
+    callbackUri?: string | null
+  } | null,
+  sendSms?: {
+    smsTemplate?: {
+      content?: string | null
+    } | null,
+    useDeviceLocale?: boolean | null
+  } | null,
+  defaultLocale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emailPrivacyConfig full type">
+
+```text
+{
+  enableImprovedEmailPrivacy?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  permissions?: {
+    disabledUserDeletion?: boolean | null,
+    disabledUserSignup?: boolean | null
+  } | null,
+  firebaseSubdomain?: string | null,
+  apiKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mfa full type">
+
+```text
+{
+  providerConfigs?: {
+    totpProviderConfig?: {
+      adjacentIntervals?: number | null
+    } | null,
+    state?: string | null
+  }[] | null,
+  state?: string | null,
+  enabledProviders?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobileLinksConfig full type">
+
+```text
+{
+  domain?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.create
+
+`authAdmin.tenants.create`
+
+Create a tenant. Requires write permission on the Agent project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.create({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The parent resource name where the tenant will be created. For example, "projects/project1". Format: `projects/<id>`. |
+| `allowPasswordSignup` | `boolean` | No | Whether to allow email/password user authentication. |
+| `disableAuth` | `boolean` | No | Whether authentication is disabled for the tenant. If true, the users under the disabled tenant are not allowed to sign-in. Admins of the disabled tenant are not able to manage its users. |
+| `mfaConfig` | `object` | No | Options related to MultiFactor Authentication for the project. |
+| `monitoring` | `object` | No | Configuration related to monitoring project activity. |
+| `emailPrivacyConfig` | `object` | No | Configuration for settings related to email privacy and public visibility. Settings in this config protect against email enumeration, but may make some trade-offs in user-friendliness. |
+| `smsRegionConfig` | `object` | No | Configures the regions where users are allowed to send verification SMS for the project or tenant. This is based on the calling code of the destination phone number. |
+| `client` | `object` | No | Options related to how clients making requests on behalf of a tenant should be configured. |
+| `inheritance` | `object` | No | Settings that the tenants will inherit from project level. |
+| `enableAnonymousUser` | `boolean` | No | Whether to enable anonymous user authentication. |
+| `enableEmailLinkSignin` | `boolean` | No | Whether to enable email link user authentication. |
+| `recaptchaConfig` | `object` | No | The reCAPTCHA Enterprise integration config. |
+| `testPhoneNumbers` | `Record<string, string>` | No | A map of pairs that can be used for MFA. The phone number should be in E.164 format (https://www.itu.int/rec/T-REC-E.164/) and a maximum of 10 pairs can be added (error will be thrown once exceeded). |
+| `autodeleteAnonymousUsers` | `boolean` | No | Whether anonymous users will be auto-deleted after a period of 30 days. |
+| `passwordPolicyConfig` | `object` | No | The configuration for the password policy on the project. |
+| `mobileLinksConfig` | `object` | No | Configuration mobile links. |
+| `displayName` | `string` | No | Display name of the tenant. |
+
+<AccordionGroup>
+<Accordion title="mfaConfig full type">
+
+```text
+{
+  providerConfigs?: {
+    totpProviderConfig?: {
+      adjacentIntervals?: number
+    },
+    state?: MFA_STATE_UNSPECIFIED | DISABLED | ENABLED | MANDATORY
+  }[],
+  state?: STATE_UNSPECIFIED | DISABLED | ENABLED | MANDATORY,
+  enabledProviders?: (PROVIDER_UNSPECIFIED | PHONE_SMS)[]
+}
+```
+</Accordion>
+
+<Accordion title="monitoring full type">
+
+```text
+{
+  requestLogging?: {
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="emailPrivacyConfig full type">
+
+```text
+{
+  enableImprovedEmailPrivacy?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="smsRegionConfig full type">
+
+```text
+{
+  allowByDefault?: {
+    disallowedRegions?: string[]
+  },
+  allowlistOnly?: {
+    allowedRegions?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  permissions?: {
+    disabledUserDeletion?: boolean,
+    disabledUserSignup?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="inheritance full type">
+
+```text
+{
+  emailSendingConfig?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="recaptchaConfig full type">
+
+```text
+{
+  useSmsBotScore?: boolean,
+  recaptchaKeys?: {
+    key?: string,
+    type?: CLIENT_TYPE_UNSPECIFIED | WEB | IOS | ANDROID
+  }[],
+  managedRules?: {
+    action?: RECAPTCHA_ACTION_UNSPECIFIED | BLOCK,
+    endScore?: number
+  }[],
+  emailPasswordEnforcementState?: RECAPTCHA_PROVIDER_ENFORCEMENT_STATE_UNSPECIFIED | OFF | AUDIT | ENFORCE,
+  useSmsTollFraudProtection?: boolean,
+  phoneEnforcementState?: RECAPTCHA_PROVIDER_ENFORCEMENT_STATE_UNSPECIFIED | OFF | AUDIT | ENFORCE,
+  useAccountDefender?: boolean,
+  tollFraudManagedRules?: {
+    startScore?: number,
+    action?: RECAPTCHA_ACTION_UNSPECIFIED | BLOCK
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="passwordPolicyConfig full type">
+
+```text
+{
+  passwordPolicyVersions?: {
+    customStrengthOptions?: {
+      containsLowercaseCharacter?: boolean,
+      maxPasswordLength?: number,
+      minPasswordLength?: number,
+      containsUppercaseCharacter?: boolean,
+      containsNumericCharacter?: boolean,
+      containsNonAlphanumericCharacter?: boolean
+    }
+  }[],
+  forceUpgradeOnSignin?: boolean,
+  passwordPolicyEnforcementState?: PASSWORD_POLICY_ENFORCEMENT_STATE_UNSPECIFIED | OFF | ENFORCE
+}
+```
+</Accordion>
+
+<Accordion title="mobileLinksConfig full type">
+
+```text
+{
+  domain?: DOMAIN_UNSPECIFIED | FIREBASE_DYNAMIC_LINK_DOMAIN | HOSTING_DOMAIN
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowPasswordSignup` | `boolean \| null` | No | Whether to allow email/password user authentication. |
+| `disableAuth` | `boolean \| null` | No | Whether authentication is disabled for the tenant. If true, the users under the disabled tenant are not allowed to sign-in. Admins of the disabled tenant are not able to manage its users. |
+| `mfaConfig` | `object \| null` | No | Options related to MultiFactor Authentication for the project. |
+| `monitoring` | `object \| null` | No | Configuration related to monitoring project activity. |
+| `emailPrivacyConfig` | `object \| null` | No | Configuration for settings related to email privacy and public visibility. Settings in this config protect against email enumeration, but may make some trade-offs in user-friendliness. |
+| `smsRegionConfig` | `object \| null` | No | Configures the regions where users are allowed to send verification SMS for the project or tenant. This is based on the calling code of the destination phone number. |
+| `client` | `object \| null` | No | Options related to how clients making requests on behalf of a tenant should be configured. |
+| `inheritance` | `object \| null` | No | Settings that the tenants will inherit from project level. |
+| `hashConfig` | `object \| null` | No | History information of the hash algorithm and key. Different accounts' passwords may be generated by different version. |
+| `enableAnonymousUser` | `boolean \| null` | No | Whether to enable anonymous user authentication. |
+| `enableEmailLinkSignin` | `boolean \| null` | No | Whether to enable email link user authentication. |
+| `recaptchaConfig` | `object \| null` | No | The reCAPTCHA Enterprise integration config. |
+| `testPhoneNumbers` | `Record<string, string> \| null` | No | A map of pairs that can be used for MFA. The phone number should be in E.164 format (https://www.itu.int/rec/T-REC-E.164/) and a maximum of 10 pairs can be added (error will be thrown once exceeded). |
+| `autodeleteAnonymousUsers` | `boolean \| null` | No | Whether anonymous users will be auto-deleted after a period of 30 days. |
+| `passwordPolicyConfig` | `object \| null` | No | The configuration for the password policy on the project. |
+| `mobileLinksConfig` | `object \| null` | No | Configuration mobile links. |
+| `name` | `string \| null` | No | Output only. Resource name of a tenant. For example: "projects/&#123;project-id&#125;/tenants/&#123;tenant-id&#125;" |
+| `displayName` | `string \| null` | No | Display name of the tenant. |
+
+<AccordionGroup>
+<Accordion title="mfaConfig full type">
+
+```text
+{
+  providerConfigs?: {
+    totpProviderConfig?: {
+      adjacentIntervals?: number | null
+    } | null,
+    state?: string | null
+  }[] | null,
+  state?: string | null,
+  enabledProviders?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="monitoring full type">
+
+```text
+{
+  requestLogging?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emailPrivacyConfig full type">
+
+```text
+{
+  enableImprovedEmailPrivacy?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="smsRegionConfig full type">
+
+```text
+{
+  allowByDefault?: {
+    disallowedRegions?: string[] | null
+  } | null,
+  allowlistOnly?: {
+    allowedRegions?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  permissions?: {
+    disabledUserDeletion?: boolean | null,
+    disabledUserSignup?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inheritance full type">
+
+```text
+{
+  emailSendingConfig?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hashConfig full type">
+
+```text
+{
+  memoryCost?: number | null,
+  algorithm?: string | null,
+  saltSeparator?: string | null,
+  rounds?: number | null,
+  signerKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recaptchaConfig full type">
+
+```text
+{
+  useSmsBotScore?: boolean | null,
+  recaptchaKeys?: {
+    key?: string | null,
+    type?: string | null
+  }[] | null,
+  managedRules?: {
+    action?: string | null,
+    endScore?: number | null
+  }[] | null,
+  emailPasswordEnforcementState?: string | null,
+  useSmsTollFraudProtection?: boolean | null,
+  phoneEnforcementState?: string | null,
+  useAccountDefender?: boolean | null,
+  tollFraudManagedRules?: {
+    startScore?: number | null,
+    action?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="passwordPolicyConfig full type">
+
+```text
+{
+  passwordPolicyVersions?: {
+    customStrengthOptions?: {
+      containsLowercaseCharacter?: boolean | null,
+      maxPasswordLength?: number | null,
+      minPasswordLength?: number | null,
+      containsUppercaseCharacter?: boolean | null,
+      containsNumericCharacter?: boolean | null,
+      containsNonAlphanumericCharacter?: boolean | null
+    } | null,
+    schemaVersion?: number | null
+  }[] | null,
+  lastUpdateTime?: string | null,
+  forceUpgradeOnSignin?: boolean | null,
+  passwordPolicyEnforcementState?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobileLinksConfig full type">
+
+```text
+{
+  domain?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.defaultSupportedIdpConfigs.create
+
+`authAdmin.tenants.defaultSupportedIdpConfigs.create`
+
+Create a default supported Idp configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.defaultSupportedIdpConfigs.create({ parent: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The parent resource name where the config to be created, for example: "projects/my-awesome-project" Format: `projects/<id>/tenants/<id>`. |
+| `idpId` | `string` | No | The id of the Idp to create a config for. Call ListDefaultSupportedIdps for list of all default supported Idps. |
+| `clientId` | `string` | No | OAuth client ID. |
+| `clientSecret` | `string` | No | OAuth client secret. |
+| `appleSignInConfig` | `object` | No | Additional config for SignInWithApple. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+| `name` | `string` | No | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" |
+
+<AccordionGroup>
+<Accordion title="appleSignInConfig full type">
+
+```text
+{
+  bundleIds?: string[],
+  codeFlowConfig?: {
+    keyId?: string,
+    privateKey?: string,
+    teamId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | OAuth client ID. |
+| `clientSecret` | `string \| null` | No | OAuth client secret. |
+| `appleSignInConfig` | `object \| null` | No | Additional config for SignInWithApple. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `name` | `string \| null` | No | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" |
+
+<AccordionGroup>
+<Accordion title="appleSignInConfig full type">
+
+```text
+{
+  bundleIds?: string[] | null,
+  codeFlowConfig?: {
+    keyId?: string | null,
+    privateKey?: string | null,
+    teamId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.defaultSupportedIdpConfigs.delete
+
+`authAdmin.tenants.defaultSupportedIdpConfigs.delete`
+
+Delete a default supported Idp configuration for an Identity Toolkit project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.defaultSupportedIdpConfigs.delete({ name: 'projects/demo-project/tenants/tenant-1/defaultSupportedIdpConfigs/google.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" Format: `projects/<id>/tenants/<id>/defaultSupportedIdpConfigs/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tenants.defaultSupportedIdpConfigs.get
+
+`authAdmin.tenants.defaultSupportedIdpConfigs.get`
+
+Retrieve a default supported Idp configuration for an Identity Toolkit project
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.defaultSupportedIdpConfigs.get({ name: 'projects/demo-project/tenants/tenant-1/defaultSupportedIdpConfigs/google.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" Format: `projects/<id>/tenants/<id>/defaultSupportedIdpConfigs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | OAuth client ID. |
+| `clientSecret` | `string \| null` | No | OAuth client secret. |
+| `appleSignInConfig` | `object \| null` | No | Additional config for SignInWithApple. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `name` | `string \| null` | No | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" |
+
+<AccordionGroup>
+<Accordion title="appleSignInConfig full type">
+
+```text
+{
+  bundleIds?: string[] | null,
+  codeFlowConfig?: {
+    keyId?: string | null,
+    privateKey?: string | null,
+    teamId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.defaultSupportedIdpConfigs.list
+
+`authAdmin.tenants.defaultSupportedIdpConfigs.list`
+
+List all default supported Idp configurations for an Identity Toolkit project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.defaultSupportedIdpConfigs.list({ parent: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The parent resource name, for example, "projects/my-awesome-project". Format: `projects/<id>/tenants/<id>`. |
+| `pageSize` | `number` | No | The maximum number of items to return. |
+| `pageToken` | `string` | No | The next_page_token value returned from a previous List request, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | Token to retrieve the next page of results, or empty if there are no more results in the list. |
+| `defaultSupportedIdpConfigs` | `object[] \| null` | No | The set of configs. |
+
+<AccordionGroup>
+<Accordion title="defaultSupportedIdpConfigs full type">
+
+```text
+{
+  clientId?: string | null,
+  clientSecret?: string | null,
+  appleSignInConfig?: {
+    bundleIds?: string[] | null,
+    codeFlowConfig?: {
+      keyId?: string | null,
+      privateKey?: string | null,
+      teamId?: string | null
+    } | null
+  } | null,
+  enabled?: boolean | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.defaultSupportedIdpConfigs.patch
+
+`authAdmin.tenants.defaultSupportedIdpConfigs.patch`
+
+Update a default supported Idp configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.defaultSupportedIdpConfigs.patch({ name: 'projects/demo-project/tenants/tenant-1/defaultSupportedIdpConfigs/google.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | The update mask applies to the resource. For the `FieldMask` definition, see https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask |
+| `name` | `string` | Yes | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" Format: `projects/<id>/tenants/<id>/defaultSupportedIdpConfigs/<id>`. |
+| `clientId` | `string` | No | OAuth client ID. |
+| `clientSecret` | `string` | No | OAuth client secret. |
+| `appleSignInConfig` | `object` | No | Additional config for SignInWithApple. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+| `body_name` | `string` | No | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" |
+
+<AccordionGroup>
+<Accordion title="appleSignInConfig full type">
+
+```text
+{
+  bundleIds?: string[],
+  codeFlowConfig?: {
+    keyId?: string,
+    privateKey?: string,
+    teamId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | OAuth client ID. |
+| `clientSecret` | `string \| null` | No | OAuth client secret. |
+| `appleSignInConfig` | `object \| null` | No | Additional config for SignInWithApple. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `name` | `string \| null` | No | The name of the DefaultSupportedIdpConfig resource, for example: "projects/my-awesome-project/defaultSupportedIdpConfigs/google.com" |
+
+<AccordionGroup>
+<Accordion title="appleSignInConfig full type">
+
+```text
+{
+  bundleIds?: string[] | null,
+  codeFlowConfig?: {
+    keyId?: string | null,
+    privateKey?: string | null,
+    teamId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.delete
+
+`authAdmin.tenants.delete`
+
+Delete a tenant. Requires write permission on the Agent project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.delete({ name: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Resource name of the tenant to delete. Format: `projects/<id>/tenants/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tenants.get
+
+`authAdmin.tenants.get`
+
+Get a tenant. Requires read permission on the Tenant resource
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.get({ name: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Resource name of the tenant to retrieve. Format: `projects/<id>/tenants/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowPasswordSignup` | `boolean \| null` | No | Whether to allow email/password user authentication. |
+| `disableAuth` | `boolean \| null` | No | Whether authentication is disabled for the tenant. If true, the users under the disabled tenant are not allowed to sign-in. Admins of the disabled tenant are not able to manage its users. |
+| `mfaConfig` | `object \| null` | No | Options related to MultiFactor Authentication for the project. |
+| `monitoring` | `object \| null` | No | Configuration related to monitoring project activity. |
+| `emailPrivacyConfig` | `object \| null` | No | Configuration for settings related to email privacy and public visibility. Settings in this config protect against email enumeration, but may make some trade-offs in user-friendliness. |
+| `smsRegionConfig` | `object \| null` | No | Configures the regions where users are allowed to send verification SMS for the project or tenant. This is based on the calling code of the destination phone number. |
+| `client` | `object \| null` | No | Options related to how clients making requests on behalf of a tenant should be configured. |
+| `inheritance` | `object \| null` | No | Settings that the tenants will inherit from project level. |
+| `hashConfig` | `object \| null` | No | History information of the hash algorithm and key. Different accounts' passwords may be generated by different version. |
+| `enableAnonymousUser` | `boolean \| null` | No | Whether to enable anonymous user authentication. |
+| `enableEmailLinkSignin` | `boolean \| null` | No | Whether to enable email link user authentication. |
+| `recaptchaConfig` | `object \| null` | No | The reCAPTCHA Enterprise integration config. |
+| `testPhoneNumbers` | `Record<string, string> \| null` | No | A map of pairs that can be used for MFA. The phone number should be in E.164 format (https://www.itu.int/rec/T-REC-E.164/) and a maximum of 10 pairs can be added (error will be thrown once exceeded). |
+| `autodeleteAnonymousUsers` | `boolean \| null` | No | Whether anonymous users will be auto-deleted after a period of 30 days. |
+| `passwordPolicyConfig` | `object \| null` | No | The configuration for the password policy on the project. |
+| `mobileLinksConfig` | `object \| null` | No | Configuration mobile links. |
+| `name` | `string \| null` | No | Output only. Resource name of a tenant. For example: "projects/&#123;project-id&#125;/tenants/&#123;tenant-id&#125;" |
+| `displayName` | `string \| null` | No | Display name of the tenant. |
+
+<AccordionGroup>
+<Accordion title="mfaConfig full type">
+
+```text
+{
+  providerConfigs?: {
+    totpProviderConfig?: {
+      adjacentIntervals?: number | null
+    } | null,
+    state?: string | null
+  }[] | null,
+  state?: string | null,
+  enabledProviders?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="monitoring full type">
+
+```text
+{
+  requestLogging?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emailPrivacyConfig full type">
+
+```text
+{
+  enableImprovedEmailPrivacy?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="smsRegionConfig full type">
+
+```text
+{
+  allowByDefault?: {
+    disallowedRegions?: string[] | null
+  } | null,
+  allowlistOnly?: {
+    allowedRegions?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  permissions?: {
+    disabledUserDeletion?: boolean | null,
+    disabledUserSignup?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inheritance full type">
+
+```text
+{
+  emailSendingConfig?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hashConfig full type">
+
+```text
+{
+  memoryCost?: number | null,
+  algorithm?: string | null,
+  saltSeparator?: string | null,
+  rounds?: number | null,
+  signerKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recaptchaConfig full type">
+
+```text
+{
+  useSmsBotScore?: boolean | null,
+  recaptchaKeys?: {
+    key?: string | null,
+    type?: string | null
+  }[] | null,
+  managedRules?: {
+    action?: string | null,
+    endScore?: number | null
+  }[] | null,
+  emailPasswordEnforcementState?: string | null,
+  useSmsTollFraudProtection?: boolean | null,
+  phoneEnforcementState?: string | null,
+  useAccountDefender?: boolean | null,
+  tollFraudManagedRules?: {
+    startScore?: number | null,
+    action?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="passwordPolicyConfig full type">
+
+```text
+{
+  passwordPolicyVersions?: {
+    customStrengthOptions?: {
+      containsLowercaseCharacter?: boolean | null,
+      maxPasswordLength?: number | null,
+      minPasswordLength?: number | null,
+      containsUppercaseCharacter?: boolean | null,
+      containsNumericCharacter?: boolean | null,
+      containsNonAlphanumericCharacter?: boolean | null
+    } | null,
+    schemaVersion?: number | null
+  }[] | null,
+  lastUpdateTime?: string | null,
+  forceUpgradeOnSignin?: boolean | null,
+  passwordPolicyEnforcementState?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobileLinksConfig full type">
+
+```text
+{
+  domain?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.getIamPolicy
+
+`authAdmin.tenants.getIamPolicy`
+
+Gets the access control policy for a resource. An error is returned if the resource does not exist
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.getIamPolicy({ resource: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/tenants/<id>`. |
+| `options` | `object` | No | Encapsulates settings provided to GetIamPolicy. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  requestedPolicyVersion?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+
+<AccordionGroup>
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  service?: string | null,
+  auditLogConfigs?: {
+    logType?: string | null,
+    exemptedMembers?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bindings full type">
+
+```text
+{
+  condition?: {
+    description?: string | null,
+    location?: string | null,
+    title?: string | null,
+    expression?: string | null
+  } | null,
+  role?: string | null,
+  members?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.inboundSamlConfigs.create
+
+`authAdmin.tenants.inboundSamlConfigs.create`
+
+Create an inbound SAML configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.inboundSamlConfigs.create({ parent: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The parent resource name where the config to be created, for example: "projects/my-awesome-project" Format: `projects/<id>/tenants/<id>`. |
+| `inboundSamlConfigId` | `string` | No | The id to use for this config. |
+| `name` | `string` | No | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. |
+| `displayName` | `string` | No | The config's display name set by developers. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+| `idpConfig` | `object` | No | The SAML IdP (Identity Provider) configuration when the project acts as the relying party. |
+| `spConfig` | `object` | No | The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider. |
+
+<AccordionGroup>
+<Accordion title="idpConfig full type">
+
+```text
+{
+  ssoUrl?: string,
+  idpCertificates?: {
+    x509Certificate?: string
+  }[],
+  signRequest?: boolean,
+  idpEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="spConfig full type">
+
+```text
+{
+  callbackUri?: string,
+  spEntityId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `idpConfig` | `object \| null` | No | The SAML IdP (Identity Provider) configuration when the project acts as the relying party. |
+| `spConfig` | `object \| null` | No | The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider. |
+
+<AccordionGroup>
+<Accordion title="idpConfig full type">
+
+```text
+{
+  ssoUrl?: string | null,
+  idpCertificates?: {
+    x509Certificate?: string | null
+  }[] | null,
+  signRequest?: boolean | null,
+  idpEntityId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spConfig full type">
+
+```text
+{
+  spCertificates?: {
+    x509Certificate?: string | null,
+    expiresAt?: string | null
+  }[] | null,
+  callbackUri?: string | null,
+  spEntityId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.inboundSamlConfigs.delete
+
+`authAdmin.tenants.inboundSamlConfigs.delete`
+
+Delete an inbound SAML configuration for an Identity Toolkit project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.inboundSamlConfigs.delete({ name: 'projects/demo-project/tenants/tenant-1/inboundSamlConfigs/saml.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config to be deleted, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Format: `projects/<id>/tenants/<id>/inboundSamlConfigs/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tenants.inboundSamlConfigs.get
+
+`authAdmin.tenants.inboundSamlConfigs.get`
+
+Retrieve an inbound SAML configuration for an Identity Toolkit project
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.inboundSamlConfigs.get({ name: 'projects/demo-project/tenants/tenant-1/inboundSamlConfigs/saml.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Format: `projects/<id>/tenants/<id>/inboundSamlConfigs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `idpConfig` | `object \| null` | No | The SAML IdP (Identity Provider) configuration when the project acts as the relying party. |
+| `spConfig` | `object \| null` | No | The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider. |
+
+<AccordionGroup>
+<Accordion title="idpConfig full type">
+
+```text
+{
+  ssoUrl?: string | null,
+  idpCertificates?: {
+    x509Certificate?: string | null
+  }[] | null,
+  signRequest?: boolean | null,
+  idpEntityId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spConfig full type">
+
+```text
+{
+  spCertificates?: {
+    x509Certificate?: string | null,
+    expiresAt?: string | null
+  }[] | null,
+  callbackUri?: string | null,
+  spEntityId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.inboundSamlConfigs.list
+
+`authAdmin.tenants.inboundSamlConfigs.list`
+
+List all inbound SAML configurations for an Identity Toolkit project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.inboundSamlConfigs.list({ parent: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of items to return. |
+| `pageToken` | `string` | No | The next_page_token value returned from a previous List request, if any. |
+| `parent` | `string` | Yes | The parent resource name, for example, "projects/my-awesome-project". Format: `projects/<id>/tenants/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundSamlConfigs` | `object[] \| null` | No | The set of configs. |
+| `nextPageToken` | `string \| null` | No | Token to retrieve the next page of results, or empty if there are no more results in the list. |
+
+<AccordionGroup>
+<Accordion title="inboundSamlConfigs full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  enabled?: boolean | null,
+  idpConfig?: {
+    ssoUrl?: string | null,
+    idpCertificates?: {
+      x509Certificate?: string | null
+    }[] | null,
+    signRequest?: boolean | null,
+    idpEntityId?: string | null
+  } | null,
+  spConfig?: {
+    spCertificates?: {
+      x509Certificate?: string | null,
+      expiresAt?: string | null
+    }[] | null,
+    callbackUri?: string | null,
+    spEntityId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.inboundSamlConfigs.patch
+
+`authAdmin.tenants.inboundSamlConfigs.patch`
+
+Update an inbound SAML configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.inboundSamlConfigs.patch({ name: 'projects/demo-project/tenants/tenant-1/inboundSamlConfigs/saml.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. Format: `projects/<id>/tenants/<id>/inboundSamlConfigs/<id>`. |
+| `updateMask` | `string` | No | The update mask applies to the resource. Empty update mask will result in updating nothing. For the `FieldMask` definition, see https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask |
+| `body_name` | `string` | No | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. |
+| `displayName` | `string` | No | The config's display name set by developers. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+| `idpConfig` | `object` | No | The SAML IdP (Identity Provider) configuration when the project acts as the relying party. |
+| `spConfig` | `object` | No | The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider. |
+
+<AccordionGroup>
+<Accordion title="idpConfig full type">
+
+```text
+{
+  ssoUrl?: string,
+  idpCertificates?: {
+    x509Certificate?: string
+  }[],
+  signRequest?: boolean,
+  idpEntityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="spConfig full type">
+
+```text
+{
+  callbackUri?: string,
+  spEntityId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the InboundSamlConfig resource, for example: 'projects/my-awesome-project/inboundSamlConfigs/my-config-id'. Ignored during create requests. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+| `idpConfig` | `object \| null` | No | The SAML IdP (Identity Provider) configuration when the project acts as the relying party. |
+| `spConfig` | `object \| null` | No | The SAML SP (Service Provider) configuration when the project acts as the relying party to receive and accept an authentication assertion issued by a SAML identity provider. |
+
+<AccordionGroup>
+<Accordion title="idpConfig full type">
+
+```text
+{
+  ssoUrl?: string | null,
+  idpCertificates?: {
+    x509Certificate?: string | null
+  }[] | null,
+  signRequest?: boolean | null,
+  idpEntityId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spConfig full type">
+
+```text
+{
+  spCertificates?: {
+    x509Certificate?: string | null,
+    expiresAt?: string | null
+  }[] | null,
+  callbackUri?: string | null,
+  spEntityId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.list
+
+`authAdmin.tenants.list`
+
+List tenants under the given agent project. Requires read permission on the Agent project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of results to return, capped at 1000. If not specified, the default value is 20. |
+| `pageToken` | `string` | No | The pagination token from the response of a previous request. |
+| `parent` | `string` | Yes | Required. The parent resource name to list tenants for. Format: `projects/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenants` | `object[] \| null` | No | A list of tenants under the given agent project. |
+| `nextPageToken` | `string \| null` | No | The token to get the next page of results. |
+
+<AccordionGroup>
+<Accordion title="tenants full type">
+
+```text
+{
+  allowPasswordSignup?: boolean | null,
+  disableAuth?: boolean | null,
+  mfaConfig?: {
+    providerConfigs?: {
+      totpProviderConfig?: {
+        adjacentIntervals?: number | null
+      } | null,
+      state?: string | null
+    }[] | null,
+    state?: string | null,
+    enabledProviders?: string[] | null
+  } | null,
+  monitoring?: {
+    requestLogging?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  emailPrivacyConfig?: {
+    enableImprovedEmailPrivacy?: boolean | null
+  } | null,
+  smsRegionConfig?: {
+    allowByDefault?: {
+      disallowedRegions?: string[] | null
+    } | null,
+    allowlistOnly?: {
+      allowedRegions?: string[] | null
+    } | null
+  } | null,
+  client?: {
+    permissions?: {
+      disabledUserDeletion?: boolean | null,
+      disabledUserSignup?: boolean | null
+    } | null
+  } | null,
+  inheritance?: {
+    emailSendingConfig?: boolean | null
+  } | null,
+  hashConfig?: {
+    memoryCost?: number | null,
+    algorithm?: string | null,
+    saltSeparator?: string | null,
+    rounds?: number | null,
+    signerKey?: string | null
+  } | null,
+  enableAnonymousUser?: boolean | null,
+  enableEmailLinkSignin?: boolean | null,
+  recaptchaConfig?: {
+    useSmsBotScore?: boolean | null,
+    recaptchaKeys?: {
+      key?: string | null,
+      type?: string | null
+    }[] | null,
+    managedRules?: {
+      action?: string | null,
+      endScore?: number | null
+    }[] | null,
+    emailPasswordEnforcementState?: string | null,
+    useSmsTollFraudProtection?: boolean | null,
+    phoneEnforcementState?: string | null,
+    useAccountDefender?: boolean | null,
+    tollFraudManagedRules?: {
+      startScore?: number | null,
+      action?: string | null
+    }[] | null
+  } | null,
+  testPhoneNumbers?: Record<string, string> | null,
+  autodeleteAnonymousUsers?: boolean | null,
+  passwordPolicyConfig?: {
+    passwordPolicyVersions?: {
+      customStrengthOptions?: {
+        containsLowercaseCharacter?: boolean | null,
+        maxPasswordLength?: number | null,
+        minPasswordLength?: number | null,
+        containsUppercaseCharacter?: boolean | null,
+        containsNumericCharacter?: boolean | null,
+        containsNonAlphanumericCharacter?: boolean | null
+      } | null,
+      schemaVersion?: number | null
+    }[] | null,
+    lastUpdateTime?: string | null,
+    forceUpgradeOnSignin?: boolean | null,
+    passwordPolicyEnforcementState?: string | null
+  } | null,
+  mobileLinksConfig?: {
+    domain?: string | null
+  } | null,
+  name?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.oauthIdpConfigs.create
+
+`authAdmin.tenants.oauthIdpConfigs.create`
+
+Create an Oidc Idp configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.oauthIdpConfigs.create({ parent: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oauthIdpConfigId` | `string` | No | The id to use for this config. |
+| `parent` | `string` | Yes | The parent resource name where the config to be created, for example: "projects/my-awesome-project" Format: `projects/<id>/tenants/<id>`. |
+| `issuer` | `string` | No | For OIDC Idps, the issuer identifier. |
+| `responseType` | `object` | No | The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow. |
+| `displayName` | `string` | No | The config's display name set by developers. |
+| `clientSecret` | `string` | No | The client secret of the OAuth client, to enable OIDC code flow. |
+| `name` | `string` | No | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. |
+| `clientId` | `string` | No | The client id of an OAuth client. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+
+<AccordionGroup>
+<Accordion title="responseType full type">
+
+```text
+{
+  idToken?: boolean,
+  code?: boolean,
+  token?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer` | `string \| null` | No | For OIDC Idps, the issuer identifier. |
+| `responseType` | `object \| null` | No | The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `clientSecret` | `string \| null` | No | The client secret of the OAuth client, to enable OIDC code flow. |
+| `name` | `string \| null` | No | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. |
+| `clientId` | `string \| null` | No | The client id of an OAuth client. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+
+<AccordionGroup>
+<Accordion title="responseType full type">
+
+```text
+{
+  idToken?: boolean | null,
+  code?: boolean | null,
+  token?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.oauthIdpConfigs.delete
+
+`authAdmin.tenants.oauthIdpConfigs.delete`
+
+Delete an Oidc Idp configuration for an Identity Toolkit project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.oauthIdpConfigs.delete({ name: 'projects/demo-project/tenants/tenant-1/oauthIdpConfigs/oidc.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config to be deleted, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Format: `projects/<id>/tenants/<id>/oauthIdpConfigs/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tenants.oauthIdpConfigs.get
+
+`authAdmin.tenants.oauthIdpConfigs.get`
+
+Retrieve an Oidc Idp configuration for an Identity Toolkit project
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.oauthIdpConfigs.get({ name: 'projects/demo-project/tenants/tenant-1/oauthIdpConfigs/oidc.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource name of the config, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Format: `projects/<id>/tenants/<id>/oauthIdpConfigs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer` | `string \| null` | No | For OIDC Idps, the issuer identifier. |
+| `responseType` | `object \| null` | No | The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `clientSecret` | `string \| null` | No | The client secret of the OAuth client, to enable OIDC code flow. |
+| `name` | `string \| null` | No | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. |
+| `clientId` | `string \| null` | No | The client id of an OAuth client. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+
+<AccordionGroup>
+<Accordion title="responseType full type">
+
+```text
+{
+  idToken?: boolean | null,
+  code?: boolean | null,
+  token?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.oauthIdpConfigs.list
+
+`authAdmin.tenants.oauthIdpConfigs.list`
+
+List all Oidc Idp configurations for an Identity Toolkit project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.oauthIdpConfigs.list({ parent: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of items to return. |
+| `parent` | `string` | Yes | The parent resource name, for example, "projects/my-awesome-project". Format: `projects/<id>/tenants/<id>`. |
+| `pageToken` | `string` | No | The next_page_token value returned from a previous List request, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | Token to retrieve the next page of results, or empty if there are no more results in the list. |
+| `oauthIdpConfigs` | `object[] \| null` | No | The set of configs. |
+
+<AccordionGroup>
+<Accordion title="oauthIdpConfigs full type">
+
+```text
+{
+  issuer?: string | null,
+  responseType?: {
+    idToken?: boolean | null,
+    code?: boolean | null,
+    token?: boolean | null
+  } | null,
+  displayName?: string | null,
+  clientSecret?: string | null,
+  name?: string | null,
+  clientId?: string | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.oauthIdpConfigs.patch
+
+`authAdmin.tenants.oauthIdpConfigs.patch`
+
+Update an Oidc Idp configuration for an Identity Toolkit project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.oauthIdpConfigs.patch({ name: 'projects/demo-project/tenants/tenant-1/oauthIdpConfigs/oidc.example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | The update mask applies to the resource. Empty update mask will result in updating nothing. For the `FieldMask` definition, see https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask |
+| `name` | `string` | Yes | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. Format: `projects/<id>/tenants/<id>/oauthIdpConfigs/<id>`. |
+| `issuer` | `string` | No | For OIDC Idps, the issuer identifier. |
+| `responseType` | `object` | No | The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow. |
+| `displayName` | `string` | No | The config's display name set by developers. |
+| `clientSecret` | `string` | No | The client secret of the OAuth client, to enable OIDC code flow. |
+| `body_name` | `string` | No | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. |
+| `clientId` | `string` | No | The client id of an OAuth client. |
+| `enabled` | `boolean` | No | True if allows the user to sign in with the provider. |
+
+<AccordionGroup>
+<Accordion title="responseType full type">
+
+```text
+{
+  idToken?: boolean,
+  code?: boolean,
+  token?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer` | `string \| null` | No | For OIDC Idps, the issuer identifier. |
+| `responseType` | `object \| null` | No | The response type to request for in the OAuth authorization flow. You can set either `id_token` or `code` to true, but not both. Setting both types to be simultaneously true (`{code: true, id_token: true}`) is not yet supported. See https://openid.net/specs/openid-connect-core-1_0.html#Authentication for a mapping of response type to OAuth 2.0 flow. |
+| `displayName` | `string \| null` | No | The config's display name set by developers. |
+| `clientSecret` | `string \| null` | No | The client secret of the OAuth client, to enable OIDC code flow. |
+| `name` | `string \| null` | No | The name of the OAuthIdpConfig resource, for example: 'projects/my-awesome-project/oauthIdpConfigs/oauth-config-id'. Ignored during create requests. |
+| `clientId` | `string \| null` | No | The client id of an OAuth client. |
+| `enabled` | `boolean \| null` | No | True if allows the user to sign in with the provider. |
+
+<AccordionGroup>
+<Accordion title="responseType full type">
+
+```text
+{
+  idToken?: boolean | null,
+  code?: boolean | null,
+  token?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.patch
+
+`authAdmin.tenants.patch`
+
+Update a tenant. Requires write permission on the Tenant resource
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.patch({ name: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | If provided, only update fields set in the update mask. Otherwise, all settable fields will be updated. For the `FieldMask` definition, see https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask |
+| `name` | `string` | Yes | Output only. Resource name of a tenant. For example: "projects/&#123;project-id&#125;/tenants/&#123;tenant-id&#125;" Format: `projects/<id>/tenants/<id>`. |
+| `allowPasswordSignup` | `boolean` | No | Whether to allow email/password user authentication. |
+| `disableAuth` | `boolean` | No | Whether authentication is disabled for the tenant. If true, the users under the disabled tenant are not allowed to sign-in. Admins of the disabled tenant are not able to manage its users. |
+| `mfaConfig` | `object` | No | Options related to MultiFactor Authentication for the project. |
+| `monitoring` | `object` | No | Configuration related to monitoring project activity. |
+| `emailPrivacyConfig` | `object` | No | Configuration for settings related to email privacy and public visibility. Settings in this config protect against email enumeration, but may make some trade-offs in user-friendliness. |
+| `smsRegionConfig` | `object` | No | Configures the regions where users are allowed to send verification SMS for the project or tenant. This is based on the calling code of the destination phone number. |
+| `client` | `object` | No | Options related to how clients making requests on behalf of a tenant should be configured. |
+| `inheritance` | `object` | No | Settings that the tenants will inherit from project level. |
+| `enableAnonymousUser` | `boolean` | No | Whether to enable anonymous user authentication. |
+| `enableEmailLinkSignin` | `boolean` | No | Whether to enable email link user authentication. |
+| `recaptchaConfig` | `object` | No | The reCAPTCHA Enterprise integration config. |
+| `testPhoneNumbers` | `Record<string, string>` | No | A map of pairs that can be used for MFA. The phone number should be in E.164 format (https://www.itu.int/rec/T-REC-E.164/) and a maximum of 10 pairs can be added (error will be thrown once exceeded). |
+| `autodeleteAnonymousUsers` | `boolean` | No | Whether anonymous users will be auto-deleted after a period of 30 days. |
+| `passwordPolicyConfig` | `object` | No | The configuration for the password policy on the project. |
+| `mobileLinksConfig` | `object` | No | Configuration mobile links. |
+| `displayName` | `string` | No | Display name of the tenant. |
+
+<AccordionGroup>
+<Accordion title="mfaConfig full type">
+
+```text
+{
+  providerConfigs?: {
+    totpProviderConfig?: {
+      adjacentIntervals?: number
+    },
+    state?: MFA_STATE_UNSPECIFIED | DISABLED | ENABLED | MANDATORY
+  }[],
+  state?: STATE_UNSPECIFIED | DISABLED | ENABLED | MANDATORY,
+  enabledProviders?: (PROVIDER_UNSPECIFIED | PHONE_SMS)[]
+}
+```
+</Accordion>
+
+<Accordion title="monitoring full type">
+
+```text
+{
+  requestLogging?: {
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="emailPrivacyConfig full type">
+
+```text
+{
+  enableImprovedEmailPrivacy?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="smsRegionConfig full type">
+
+```text
+{
+  allowByDefault?: {
+    disallowedRegions?: string[]
+  },
+  allowlistOnly?: {
+    allowedRegions?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  permissions?: {
+    disabledUserDeletion?: boolean,
+    disabledUserSignup?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="inheritance full type">
+
+```text
+{
+  emailSendingConfig?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="recaptchaConfig full type">
+
+```text
+{
+  useSmsBotScore?: boolean,
+  recaptchaKeys?: {
+    key?: string,
+    type?: CLIENT_TYPE_UNSPECIFIED | WEB | IOS | ANDROID
+  }[],
+  managedRules?: {
+    action?: RECAPTCHA_ACTION_UNSPECIFIED | BLOCK,
+    endScore?: number
+  }[],
+  emailPasswordEnforcementState?: RECAPTCHA_PROVIDER_ENFORCEMENT_STATE_UNSPECIFIED | OFF | AUDIT | ENFORCE,
+  useSmsTollFraudProtection?: boolean,
+  phoneEnforcementState?: RECAPTCHA_PROVIDER_ENFORCEMENT_STATE_UNSPECIFIED | OFF | AUDIT | ENFORCE,
+  useAccountDefender?: boolean,
+  tollFraudManagedRules?: {
+    startScore?: number,
+    action?: RECAPTCHA_ACTION_UNSPECIFIED | BLOCK
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="passwordPolicyConfig full type">
+
+```text
+{
+  passwordPolicyVersions?: {
+    customStrengthOptions?: {
+      containsLowercaseCharacter?: boolean,
+      maxPasswordLength?: number,
+      minPasswordLength?: number,
+      containsUppercaseCharacter?: boolean,
+      containsNumericCharacter?: boolean,
+      containsNonAlphanumericCharacter?: boolean
+    }
+  }[],
+  forceUpgradeOnSignin?: boolean,
+  passwordPolicyEnforcementState?: PASSWORD_POLICY_ENFORCEMENT_STATE_UNSPECIFIED | OFF | ENFORCE
+}
+```
+</Accordion>
+
+<Accordion title="mobileLinksConfig full type">
+
+```text
+{
+  domain?: DOMAIN_UNSPECIFIED | FIREBASE_DYNAMIC_LINK_DOMAIN | HOSTING_DOMAIN
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowPasswordSignup` | `boolean \| null` | No | Whether to allow email/password user authentication. |
+| `disableAuth` | `boolean \| null` | No | Whether authentication is disabled for the tenant. If true, the users under the disabled tenant are not allowed to sign-in. Admins of the disabled tenant are not able to manage its users. |
+| `mfaConfig` | `object \| null` | No | Options related to MultiFactor Authentication for the project. |
+| `monitoring` | `object \| null` | No | Configuration related to monitoring project activity. |
+| `emailPrivacyConfig` | `object \| null` | No | Configuration for settings related to email privacy and public visibility. Settings in this config protect against email enumeration, but may make some trade-offs in user-friendliness. |
+| `smsRegionConfig` | `object \| null` | No | Configures the regions where users are allowed to send verification SMS for the project or tenant. This is based on the calling code of the destination phone number. |
+| `client` | `object \| null` | No | Options related to how clients making requests on behalf of a tenant should be configured. |
+| `inheritance` | `object \| null` | No | Settings that the tenants will inherit from project level. |
+| `hashConfig` | `object \| null` | No | History information of the hash algorithm and key. Different accounts' passwords may be generated by different version. |
+| `enableAnonymousUser` | `boolean \| null` | No | Whether to enable anonymous user authentication. |
+| `enableEmailLinkSignin` | `boolean \| null` | No | Whether to enable email link user authentication. |
+| `recaptchaConfig` | `object \| null` | No | The reCAPTCHA Enterprise integration config. |
+| `testPhoneNumbers` | `Record<string, string> \| null` | No | A map of pairs that can be used for MFA. The phone number should be in E.164 format (https://www.itu.int/rec/T-REC-E.164/) and a maximum of 10 pairs can be added (error will be thrown once exceeded). |
+| `autodeleteAnonymousUsers` | `boolean \| null` | No | Whether anonymous users will be auto-deleted after a period of 30 days. |
+| `passwordPolicyConfig` | `object \| null` | No | The configuration for the password policy on the project. |
+| `mobileLinksConfig` | `object \| null` | No | Configuration mobile links. |
+| `name` | `string \| null` | No | Output only. Resource name of a tenant. For example: "projects/&#123;project-id&#125;/tenants/&#123;tenant-id&#125;" |
+| `displayName` | `string \| null` | No | Display name of the tenant. |
+
+<AccordionGroup>
+<Accordion title="mfaConfig full type">
+
+```text
+{
+  providerConfigs?: {
+    totpProviderConfig?: {
+      adjacentIntervals?: number | null
+    } | null,
+    state?: string | null
+  }[] | null,
+  state?: string | null,
+  enabledProviders?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="monitoring full type">
+
+```text
+{
+  requestLogging?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emailPrivacyConfig full type">
+
+```text
+{
+  enableImprovedEmailPrivacy?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="smsRegionConfig full type">
+
+```text
+{
+  allowByDefault?: {
+    disallowedRegions?: string[] | null
+  } | null,
+  allowlistOnly?: {
+    allowedRegions?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  permissions?: {
+    disabledUserDeletion?: boolean | null,
+    disabledUserSignup?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inheritance full type">
+
+```text
+{
+  emailSendingConfig?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hashConfig full type">
+
+```text
+{
+  memoryCost?: number | null,
+  algorithm?: string | null,
+  saltSeparator?: string | null,
+  rounds?: number | null,
+  signerKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recaptchaConfig full type">
+
+```text
+{
+  useSmsBotScore?: boolean | null,
+  recaptchaKeys?: {
+    key?: string | null,
+    type?: string | null
+  }[] | null,
+  managedRules?: {
+    action?: string | null,
+    endScore?: number | null
+  }[] | null,
+  emailPasswordEnforcementState?: string | null,
+  useSmsTollFraudProtection?: boolean | null,
+  phoneEnforcementState?: string | null,
+  useAccountDefender?: boolean | null,
+  tollFraudManagedRules?: {
+    startScore?: number | null,
+    action?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="passwordPolicyConfig full type">
+
+```text
+{
+  passwordPolicyVersions?: {
+    customStrengthOptions?: {
+      containsLowercaseCharacter?: boolean | null,
+      maxPasswordLength?: number | null,
+      minPasswordLength?: number | null,
+      containsUppercaseCharacter?: boolean | null,
+      containsNumericCharacter?: boolean | null,
+      containsNonAlphanumericCharacter?: boolean | null
+    } | null,
+    schemaVersion?: number | null
+  }[] | null,
+  lastUpdateTime?: string | null,
+  forceUpgradeOnSignin?: boolean | null,
+  passwordPolicyEnforcementState?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobileLinksConfig full type">
+
+```text
+{
+  domain?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.setIamPolicy
+
+`authAdmin.tenants.setIamPolicy`
+
+Sets the access control policy for a resource. If the policy exists, it is replaced
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.setIamPolicy({ resource: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being specified. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/tenants/<id>`. |
+| `updateMask` | `string` | No | OPTIONAL: A FieldMask specifying which fields of the policy to modify. Only the fields in the mask will be modified. If no mask is provided, the following default mask is used: `paths: "bindings, etag"` |
+| `policy` | `object` | No | An Identity and Access Management (IAM) policy, which specifies access controls for Google Cloud resources. A `Policy` is a collection of `bindings`. A `binding` binds one or more `members`, or principals, to a single `role`. Principals can be user accounts, service accounts, Google groups, and domains (such as G Suite). A `role` is a named list of permissions; each `role` can be an IAM predefined role or a user-created custom role. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  auditConfigs?: {
+    service?: string,
+    auditLogConfigs?: {
+      logType?: LOG_TYPE_UNSPECIFIED | ADMIN_READ | DATA_WRITE | DATA_READ,
+      exemptedMembers?: string[]
+    }[]
+  }[],
+  version?: number,
+  bindings?: {
+    condition?: {
+      description?: string,
+      location?: string,
+      title?: string,
+      expression?: string
+    },
+    role?: string,
+    members?: string[]
+  }[],
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+
+<AccordionGroup>
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  service?: string | null,
+  auditLogConfigs?: {
+    logType?: string | null,
+    exemptedMembers?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bindings full type">
+
+```text
+{
+  condition?: {
+    description?: string | null,
+    location?: string | null,
+    title?: string | null,
+    expression?: string | null
+  } | null,
+  role?: string | null,
+  members?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tenants.testIamPermissions
+
+`authAdmin.tenants.testIamPermissions`
+
+Returns the caller's permissions on a resource. An error is returned if the resource does not exist
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.authAdmin.tenants.testIamPermissions({ resource: 'projects/demo-project/tenants/tenant-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy detail is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/tenants/<id>`. |
+| `permissions` | `string[]` | No | The set of permissions to check for the `resource`. Permissions with wildcards (such as `*` or `storage.*`) are not allowed. For more information see [IAM Overview](https://cloud.google.com/iam/docs/overview#permissions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | A subset of `TestPermissionsRequest.permissions` that the caller is allowed. |
+
+
+
+---
+

@@ -1,0 +1,245 @@
+---
+title: "Google Admin API: Members"
+sidebarTitle: "Members"
+description: "Google Admin API reference for Members: 6 `googleadmin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Admin API reference](/plugins/googleadmin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`members.delete`
+
+Remove a member from a group; the member loses the group's mail and access
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleadmin.api.members.delete({ groupKey: 'engineering@example.com', memberKey: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupKey` | `string` | Yes | — |
+| `memberKey` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`members.get`
+
+Read one group membership
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadmin.api.members.get({ groupKey: 'engineering@example.com', memberKey: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupKey` | `string` | Yes | — |
+| `memberKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique member ID, usable as memberKey |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | `OWNER`, `MANAGER` or `MEMBER` |
+| `type` | `string \| null` | No | `USER`, `GROUP`, `CUSTOMER` or `EXTERNAL` |
+| `status` | `string \| null` | No | Read-only |
+| `delivery_settings` | `string \| null` | No | `ALL_MAIL`, `DAILY`, `DIGEST`, `DISABLED` or `NONE`. Snake case is Google's spelling |
+| `etag` | `string \| null` | No | ETag of the resource |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## hasMember
+
+`members.hasMember`
+
+Check whether a user is a direct or nested member of a group
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadmin.api.members.hasMember({ groupKey: 'engineering@example.com', memberKey: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupKey` | `string` | Yes | — |
+| `memberKey` | `string` | Yes | The user's primary email, alias, or unique ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isMember` | `boolean` | Yes | True for a direct or nested membership |
+
+
+
+---
+
+## insert
+
+`members.insert`
+
+Add a user or group to a group with a role and a mail delivery preference
+
+**Risk:** `write`
+
+```ts
+await corsair.googleadmin.api.members.insert({ groupKey: 'engineering@example.com', email: 'ada@example.com', role: 'MEMBER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupKey` | `string` | Yes | — |
+| `email` | `string` | Yes | Required. The member address |
+| `role` | `OWNER \| MANAGER \| MEMBER \| null` | No | Defaults to MEMBER |
+| `type` | `USER \| GROUP \| CUSTOMER \| EXTERNAL \| null` | No | Required when the member is outside the account domains |
+| `delivery_settings` | `ALL_MAIL \| DAILY \| DIGEST \| DISABLED \| NONE \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique member ID, usable as memberKey |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | `OWNER`, `MANAGER` or `MEMBER` |
+| `type` | `string \| null` | No | `USER`, `GROUP`, `CUSTOMER` or `EXTERNAL` |
+| `status` | `string \| null` | No | Read-only |
+| `delivery_settings` | `string \| null` | No | `ALL_MAIL`, `DAILY`, `DIGEST`, `DISABLED` or `NONE`. Snake case is Google's spelling |
+| `etag` | `string \| null` | No | ETag of the resource |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`members.list`
+
+List a group's members, optionally including members inherited from nested groups and filtered by role
+
+**Risk:** `read`
+
+```ts
+await corsair.googleadmin.api.members.list({ groupKey: 'engineering@example.com', maxResults: 200 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupKey` | `string` | Yes | — |
+| `includeDerivedMembership` | `boolean \| null` | No | Also list members inherited from nested groups |
+| `roles` | `string \| null` | No | A comma-separated subset of `OWNER`, `MANAGER`, `MEMBER` |
+| `maxResults` | `number \| null` | No | 1 to 200. 200 is both the default and the maximum |
+| `pageToken` | `string \| null` | No | — |
+
+`roles` takes a comma-separated subset of `OWNER`, `MANAGER` and `MEMBER`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | Absent when the group has no members |
+| `nextPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  role?: string | null,
+  type?: string | null,
+  status?: string | null,
+  delivery_settings?: string | null,
+  etag?: string | null,
+  kind?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Change a member's role or mail delivery preference
+
+**Risk:** `write`
+
+```ts
+await corsair.googleadmin.api.members.update({ groupKey: 'engineering@example.com', memberKey: 'ada@example.com', role: 'OWNER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupKey` | `string` | Yes | — |
+| `memberKey` | `string` | Yes | — |
+| `role` | `OWNER \| MANAGER \| MEMBER \| null` | No | — |
+| `delivery_settings` | `ALL_MAIL \| DAILY \| DIGEST \| DISABLED \| NONE \| null` | No | Needs `role` too: Google takes a delivery change only through the PUT update, which replaces the role as well |
+
+A role change alone sends PATCH. A delivery preference change sends the PUT, which replaces the role too, so pass `role` with `delivery_settings`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique member ID, usable as memberKey |
+| `email` | `string \| null` | No | — |
+| `role` | `string \| null` | No | `OWNER`, `MANAGER` or `MEMBER` |
+| `type` | `string \| null` | No | `USER`, `GROUP`, `CUSTOMER` or `EXTERNAL` |
+| `status` | `string \| null` | No | Read-only |
+| `delivery_settings` | `string \| null` | No | `ALL_MAIL`, `DAILY`, `DIGEST`, `DISABLED` or `NONE`. Snake case is Google's spelling |
+| `etag` | `string \| null` | No | ETag of the resource |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+

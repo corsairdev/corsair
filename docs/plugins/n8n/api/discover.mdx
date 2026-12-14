@@ -1,0 +1,68 @@
+---
+title: "n8n API: Discover"
+sidebarTitle: "Discover"
+description: "n8n API reference for Discover: 1 `n8n.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`discover.get`
+
+Discover available API capabilities. Returns a filtered capability map based on the caller's API key scopes. Each resource includes the operations and endpoints accessible to the authenticated API key. Use query parameters to narrow the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.discover.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `schemas` | No | Include additional data. Use "schemas" to inline request body schemas per endpoint, eliminating the need to fetch the full OpenAPI spec. |
+| `resource` | `string` | No | Filter to a specific resource (e.g. "workflow", "tags", "credential"). |
+| `operation` | `string` | No | Filter to endpoints with a specific operation (e.g. "read", "create", "list"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scopes?: string[] | null,
+  resources?: Record<string, {
+    operations?: string[] | null,
+    endpoints?: {
+      method?: string | null,
+      path?: string | null,
+      operationId?: string | null,
+      requestSchema?: {
+      } | null
+    }[] | null
+  }> | null,
+  filters?: Record<string, {
+    description?: string | null,
+    values?: string[] | null
+  }> | null,
+  specUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

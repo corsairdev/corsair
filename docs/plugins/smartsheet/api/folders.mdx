@@ -1,0 +1,401 @@
+---
+title: "Smartsheet API: Folders"
+sidebarTitle: "Folders"
+description: "Smartsheet API reference for Folders: 8 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`folders.copy`
+
+Copy folder. Copies a folder. &gt; **Important:** This operation doesn't copy cell history.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.folders.copy({ folderId: 7116448184199044, destinationType: 'folder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | ID of the folder being accessed. |
+| `include` | `attachments \| cellLinks \| data \| discussions \| filters \| forms \| ruleRecipients \| rules \| shares` | No | A comma-separated list of elements to copy. If you omit `"data"`, the copy contains only the sheet structure (columns). To copy rows and formatting, include `"data"`. - `"attachments"` - `"cellLinks"` - includes cross-sheet references - `"data"` - includes formatting - `"discussions"` - includes comments - `"filters"` - `"forms"` - `"ruleRecipients"` -- includes notification recipients, must also include rules when using this attribute - `"rules"` -- includes notifications and workflow rules - `"shares"` &gt;**Important:** To copy `"attachments"` or `"discussions"`, you must also include `"data"`. Without `"data"`, these elements aren't copied. &gt;**Important:** This operation doesn't copy cell history. |
+| `exclude` | `sheetHyperlinks` | No | When specified with a value of **sheetHyperlinks**, excludes this category from the response |
+| `skipRemap` | `cellLinks \| reports \| sheetHyperlinks \| sights` | No | A comma-separated list of references to NOT re-map for the newly created folder. |
+| `newName` | `string` | No | Name of the newly created folder. |
+| `destinationType` | `folder \| workspace \| home` | Yes | Type of destination container. |
+| `destinationId` | `number` | No | The ID of the destination folder or workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFolder
+
+`folders.createFolder`
+
+Create folder. Creates a new folder inside an existing folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.folders.createFolder({ folderId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | ID of the folder being accessed. |
+| `name` | `string` | No | Folder name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Delete folder. Deletes a folder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.folders.delete({ folderId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | ID of the folder being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## getMetadata
+
+`folders.getMetadata`
+
+Get folder metadata. Gets the metadata of a folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.folders.getMetadata({ folderId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | The ID of the folder |
+| `include` | `source` | No | A comma-separated list of optional elements to include in the response: * **source** - adds the Source object indicating which object this resource was created from, if any |
+| `numericDates` | `boolean` | No | Set to `true` to use Unix timestamps--milliseconds since the Epoch (January 1, 1970, UTC)--for all date/time fields. **Important:** If you're also specifying date criteria (such as a modified since date) using another input parameter, use the same date format you're specifying here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Folder ID. |
+| `name` | `string \| null` | No | Folder name. |
+| `permalink` | `string \| null` | No | URL to the folder in Smartsheet. |
+| `createdAt` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getPath
+
+`folders.getPath`
+
+Get folder path. Gets the hierarchical path of the folder, showing its location within folders and workspace, if workspace-level access is provided
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.folders.getPath({ folderId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | ID of the folder being accessed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null,
+  accessLevel?: string & any | null
+}& (
+  {
+    folders?: {
+      id?: number | null,
+      name?: string | null,
+      permalink?: string | null
+    }[] | null
+  } | {
+    folders?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        permalink?: string | null
+      }& (
+        {
+          folders?: {
+            id?: number | null,
+            name?: string | null,
+            permalink?: string | null
+          }[] | null
+        } | {
+          folders?: (
+            {
+              id?: number | null,
+              name?: string | null,
+              permalink?: string | null
+            }& (recursive)
+          )[] | null
+        }
+      )
+    )[] | null
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChildren
+
+`folders.listChildren`
+
+List folder children. Retrieves a paginated list of immediate child resources within a specified folder. **Key Characteristics** - **Shallow representation:** It returns metadata for the direct children only, rather than the full content or nested sub-structures.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.folders.listChildren({ folderId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | The ID of the folder |
+| `childrenResourceTypes` | `sheets \| reports \| sights \| folders \| templates` | No | A comma-separated list of the child types to include in the response. When `templates` is included, you must also include `sheets` in `childrenResourceTypes` since templates are sheet templates. |
+| `include` | `source \| ownerInfo` | No | A comma-separated list of optional elements to include in the response: * **source** - adds the Source object indicating which object this resource was created from, if any * **ownerInfo** Returns the user with owner permissions, or the user with admin permissions if there is no owner assigned. If no owner or admins are assigned, the Plan Asset Admin is returned. If no Plan Asset Admin is assigned, the System Admin is returned. If no owner or admins are available, no owner info data is returned. |
+| `numericDates` | `boolean` | No | Set to `true` to use Unix timestamps--milliseconds since the Epoch (January 1, 1970, UTC)--for all date/time fields. **Important:** If you're also specifying date criteria (such as a modified since date) using another input parameter, use the same date format you're specifying here. |
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `lastKey` | `string` | No | The lastKey token returned from the previous page of results. If not specified, the first page of results is returned. |
+| `maxItems` | `number` | No | The maximum number of items to return in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of assets of the requested type in this folder. |
+| `lastKey` | `string \| null` | No | A token that is used to retrieve the next page of results when passed as the `lastKey` query parameter. This value will be absent when there are no further pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    permalink?: string | null,
+    createdAt?: string | number | null,
+    modifiedAt?: string | number | null,
+    accessLevel?: string | null,
+    resourceType?: string | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    permalink?: string | null,
+    createdAt?: string | number | null,
+    modifiedAt?: string | number | null,
+    resourceType?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`folders.move`
+
+Move folder. Moves a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.folders.move({ folderId: 7116448184199044, destinationId: 7116448184199044, destinationType: 'folder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | ID of the folder being accessed. |
+| `destinationId` | `number` | Yes | The ID of the destination container. |
+| `destinationType` | `folder \| home \| workspace \| null` | Yes | Type of destination container. The `"home"` enum is **Deprecated** since March 25, 2025, and will be removed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`folders.update`
+
+Update folder. Updates a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.folders.update({ folderId: 7116448184199044 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| string` | Yes | ID of the folder being accessed. |
+| `name` | `string` | No | Folder name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

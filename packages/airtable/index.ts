@@ -13,7 +13,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { Bases, Records, Webhooks } from './endpoints';
 import type {
 	AirtableEndpointInputs,
@@ -34,7 +35,7 @@ import {
 } from './webhooks/types';
 
 export type AirtablePluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalAirtablePlugin['hooks'];
@@ -201,6 +202,12 @@ export const airtableAuthConfig = {
 	api_key: {
 		account: ['base_id'] as const,
 	},
+	oauth_2: {
+		account: ['base_id'] as const,
+	},
+	managed: {
+		account: ['base_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type BaseAirtablePlugin<T extends AirtablePluginOptions> = CorsairPlugin<
@@ -286,7 +293,21 @@ export function airtable<const T extends AirtablePluginOptions>(
 				return res;
 			}
 
-			throw new AuthMissingError('airtable', 'api_key');
+			// The client sends every key as a Bearer token, which is what Airtable
+			// takes for personal access tokens and OAuth tokens alike.
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'airtable',
+					tokenUrl: 'https://airtable.com/oauth2/v1/token',
+					tokenAuthMethod: 'basic',
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'airtable');
+			}
+
+			throw new AuthMissingError('airtable', ctx.authType);
 		},
 	} satisfies InternalAirtablePlugin;
 }

@@ -1,0 +1,140 @@
+---
+title: "Greenhouse API: Rejection Reasons"
+sidebarTitle: "Rejection Reasons"
+description: "Greenhouse API reference for Rejection Reasons: 2 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`rejectionReasons.get`
+
+Retrieves a rejection reason by id with its name and `type`, such as `We rejected them` or `They rejected us`. Requires harvest:rejection_reasons:show.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.rejectionReasons.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Label shown when rejecting a candidate, such as `Spam`. Each organization sets its own list. |
+| `type` | `object \| null` | No | Category the reason rolls up to, such as organization declines or candidate withdrawals. The list returns `Security concern` reasons only when that type is enabled for the organization; fetching one by id returns it either way. |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rejectionReasons.list`
+
+Lists the organization's rejection reasons, each with a `type` such as `We rejected them` or `They rejected us`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:rejection_reasons:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.rejectionReasons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(created_at \| id \| name \| type \| updated_at)[]` | No | Comma separated list of fields to return |
+| `include_defaults` | `boolean` | No | Include Greenhouse's built-in default rejection reasons alongside the organization's customized list. Defaults to false, in which case only reasons created by the organization are returned. Set to true to also surface the standard set (e.g. `Not a cultural fit`, `Lacking skill(s)/qualification(s)`, `Wasn't interested`, `Didn't like offer`) that every Greenhouse account starts with. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  type?: {
+    id?: number | null,
+    key?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

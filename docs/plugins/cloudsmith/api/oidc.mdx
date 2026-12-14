@@ -1,0 +1,42 @@
+---
+title: "Cloudsmith API: Oidc"
+sidebarTitle: "Oidc"
+description: "Cloudsmith API reference for Oidc: 1 `cloudsmith.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exchangeToken
+
+`oidc.exchangeToken`
+
+Exchanges an OIDC token from a CI provider (oidc_token, such as a GitHub Actions ID token) for a short-lived Cloudsmith API token of a service account (service_slug), when the organization has an OpenID Connect provider that trusts that CI. Returns the token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.oidc.exchangeToken({ owner: 'acme-corp', oidc_token: 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJyZXBvOmFjbWUtY29ycC9jaGVja291dDpyZWY6cmVmcy9oZWFkcy9tYWluIn0.c2lnbmF0dXJl', service_slug: 'ci-deployer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `oidc_token` | `string` | Yes | Serialized OIDC token. |
+| `service_slug` | `string` | Yes | Slug for the service account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | Serialized JWT to be used for authentication. |
+
+
+
+---
+

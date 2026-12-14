@@ -1,0 +1,131 @@
+---
+title: "HCP Terraform plugin"
+sidebarTitle: "Overview"
+description: "Manage HCP Terraform projects and workspaces and inspect runs."
+---
+
+Use **HCP Terraform** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a token authorized to [manage projects](https://developer.hashicorp.com/terraform/cloud-docs/api-docs/projects) or [manage workspaces](https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces) in the target organization. Create an empty workspace in the default project or supply a project ID. Updating metadata does not configure VCS or auto-apply. Use safeDelete to remove a workspace only when it manages no resources. Deletion is permanent.
+In HCP Terraform, use a workspace or project admin account to add a [generic HTTPS notification](https://developer.hashicorp.com/terraform/cloud-docs/api-docs/notification-configurations/workspace) with a secret token. Store that same token as the account's webhook_signature, separate from the API key. Preserve the original request bytes and X-TFE-Notification-Signature header for HMAC-SHA512 verification. Return a 2xx response for an authenticated verification request. Run notifications may contain several triggers, so inspect the full notifications array. Workspace health assessments and automatic destroy notifications use version 2. No subscriptions are created automatically.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+Use a user or team API token authorized to read your own HCP Terraform organization on app.terraform.io. Page numbers start at 1. For paginated results, follow meta.pagination.next-page until it is null. Run lists allow 30 requests per minute. State, variables, log URLs and raw plan output are excluded.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 18 typed API operations
+- 5 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/terraform better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/terraform better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/terraform better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/terraform better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { terraform } from '@corsair-dev/terraform';
+
+export const corsair = createCorsair({
+	plugins: [
+		terraform(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `terraform({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'terraform',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List organizations visible to the token**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.terraform.api.organizations.list({ page: 1, pageSize: 20 });
+```
+
+
+**`projects.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.terraform.api.projects.create({ organization: 'acme', name: 'trial-demo', description: 'Example' });
+```
+
+
+See the full list on the [API](/plugins/terraform/api) page.
+
+## Webhooks
+
+This plugin registers **5** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/terraform/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/terraform/api">
+    Every `terraform.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/terraform/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

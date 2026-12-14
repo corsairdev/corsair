@@ -1,0 +1,295 @@
+---
+title: "GitLab API: Groups"
+sidebarTitle: "Groups"
+description: "GitLab API reference for Groups: 6 `gitlab.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitLab API reference](/plugins/gitlab/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Create a new group
+
+**Risk:** `write`
+
+```ts
+await corsair.gitlab.api.groups.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `visibility` | `public \| internal \| private` | No | — |
+| `parent_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `full_path` | `string` | No | — |
+| `full_name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `visibility` | `string` | No | — |
+| `parent_id` | `number \| null` | No | — |
+| `web_url` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group [DESTRUCTIVE · IRREVERSIBLE]
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitlab.api.groups.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`groups.get`
+
+Get a specific group
+
+**Risk:** `read`
+
+```ts
+await corsair.gitlab.api.groups.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `with_projects` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `full_path` | `string` | No | — |
+| `full_name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `visibility` | `string` | No | — |
+| `parent_id` | `number \| null` | No | — |
+| `web_url` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List groups
+
+**Risk:** `read`
+
+```ts
+await corsair.gitlab.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `search` | `string` | No | — |
+| `owned` | `boolean` | No | — |
+| `top_level_only` | `boolean` | No | — |
+| `statistics` | `boolean` | No | — |
+| `order_by` | `string` | No | — |
+| `sort` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  path?: string,
+  full_path?: string,
+  full_name?: string,
+  description?: string | null,
+  visibility?: string,
+  parent_id?: number | null,
+  web_url?: string,
+  created_at?: string,
+  avatar_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProjects
+
+`groups.listProjects`
+
+List projects in a group
+
+**Risk:** `read`
+
+```ts
+await corsair.gitlab.api.groups.listProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `group_id` | `number \| string` | Yes | — |
+| `search` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+| `visibility` | `public \| internal \| private` | No | — |
+| `order_by` | `string` | No | — |
+| `sort` | `asc \| desc` | No | — |
+| `simple` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  path?: string,
+  path_with_namespace?: string,
+  description?: string | null,
+  default_branch?: string | null,
+  visibility?: string,
+  ssh_url_to_repo?: string,
+  http_url_to_repo?: string,
+  web_url?: string,
+  archived?: boolean,
+  created_at?: string,
+  last_activity_at?: string,
+  creator_id?: number,
+  namespace?: {
+    id: number,
+    name?: string,
+    path?: string,
+    kind?: string,
+    full_path?: string,
+    web_url?: string
+  },
+  owner?: {
+    id: number,
+    username: string,
+    name?: string | null,
+    state?: string,
+    avatar_url?: string | null,
+    web_url?: string
+  },
+  star_count?: number,
+  forks_count?: number,
+  open_issues_count?: number,
+  topics?: string[],
+  empty_repo?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`groups.update`
+
+Update a group
+
+**Risk:** `write`
+
+```ts
+await corsair.gitlab.api.groups.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `name` | `string` | No | — |
+| `path` | `string` | No | — |
+| `description` | `string` | No | — |
+| `visibility` | `public \| internal \| private` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `full_path` | `string` | No | — |
+| `full_name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `visibility` | `string` | No | — |
+| `parent_id` | `number \| null` | No | — |
+| `web_url` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+
+
+
+---
+

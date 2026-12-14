@@ -1,0 +1,275 @@
+---
+title: "Samsara API: Ifta"
+sidebarTitle: "Ifta"
+description: "Samsara API reference for Ifta: 4 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDetailJob
+
+`ifta.createDetailJob`
+
+Create a job to generate csv files of IFTA mileage segments. Rate limit: 100 requests/min. Token scope: Write IFTA (US) (Compliance).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.ifta.createDetailJob({ endHour: '2019-06-13T19:00:00Z', startHour: '2019-06-13T19:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endHour` | `string` | Yes | An end time in RFC 3339 format. Hour precision and timezones are supported. Any minutes or seconds will be truncated down to the nearest hour. Note that the most recent 72 hours of data may still be processing and is subject to change and latency, so it is not recommended to request data for the most recent 72 hours. The maximum request duration is 1 month. Limit the number of vehicles to 1000 when requesting more than 24 hours of data. (Examples: 2019-06-13T19:00:00Z, 2019-06-13T19:00:00.000Z, OR 2015-09-15T14:00:00-04:00). |
+| `startHour` | `string` | Yes | A start time in RFC 3339 format. Hour precision and timezones are supported. Any minutes or seconds will be truncated down to the nearest hour. Note that the most recent 72 hours of data may still be processing and is subject to change and latency, so it is not recommended to request data for the most recent 72 hours. The maximum request duration is 1 month. Limit the number of vehicles to 1000 when requesting more than 24 hours of data. (Examples: 2019-06-13T19:00:00Z, 2019-06-13T19:00:00.000Z, OR 2015-09-15T14:00:00-04:00). |
+| `vehicleIds` | `string` | No | A filter on the data based on this comma-separated list of vehicle IDs and external IDs. The number of vehicles requested per job shouldn't exceed 5000. Example: `vehicleIds: '1234,5678,samsara.vin:1HGBH41JXMN109186'` |
+| `vehicleParentTagIds` | `string` | No | A filter on the data based on this comma-separated list of vehicle parent tag IDs. The number of vehicles requested per job shouldn't exceed 5000. Example: `vehicleParentTagIds: '1234,5678'` |
+| `vehicleTagIds` | `string` | No | A filter on the data based on this comma-separated list of vehicle tag IDs. The number of vehicles requested per job shouldn't exceed 5000. Example: `vehicleTagIds: '1234,5678'` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A job representing the async generation of IFTA mileage segments. The job should be polled until the state is terminal. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  args?: {
+    endHour?: string | number | null,
+    startHour?: string | number | null,
+    vehicleIds?: (number | string)[] | null
+  } | null,
+  completedAtTime?: string | number | null,
+  details?: string | number | null,
+  failedAtTime?: string | number | null,
+  files?: {
+    createdAtTime?: string | number | null,
+    downloadUrl?: string | number | null,
+    downloadUrlExpirationTime?: string | number | null,
+    name?: string | number | null,
+    recordCount?: number | string | null
+  }[] | null,
+  jobId?: string | number | null,
+  jobStatus?: string | null,
+  requestedAtTime?: string | number | null,
+  startedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailJob
+
+`ifta.getDetailJob`
+
+Get information about an existing IFTA detail job. Rate limit: 5 requests/sec. Token scope: Read IFTA (US) (Compliance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.ifta.getDetailJob({ id: '615114' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the requested job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A job representing the async generation of IFTA mileage segments. The job should be polled until the state is terminal. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  args?: {
+    endHour?: string | number | null,
+    startHour?: string | number | null,
+    vehicleIds?: (number | string)[] | null
+  } | null,
+  completedAtTime?: string | number | null,
+  details?: string | number | null,
+  failedAtTime?: string | number | null,
+  files?: {
+    createdAtTime?: string | number | null,
+    downloadUrl?: string | number | null,
+    downloadUrlExpirationTime?: string | number | null,
+    name?: string | number | null,
+    recordCount?: number | string | null
+  }[] | null,
+  jobId?: string | number | null,
+  jobStatus?: string | null,
+  requestedAtTime?: string | number | null,
+  startedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJurisdictionReports
+
+`ifta.listJurisdictionReports`
+
+Get IFTA jurisdiction reports. Get all jurisdiction IFTA reports for the requested time duration. Data is returned in your organization's defined timezone. Note: The most recent 72 hours of data may still be processing and is subject to change and latency, so it is not recommended to request data for the most recent 72 hours. Rate limit: 5 requests/sec. Token scope: Read IFTA (US) (Compliance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.ifta.listJurisdictionReports({ year: 2015 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | Yes | The year of the requested IFTA report summary. Must be provided with a month or quarter param. Example: `year=2021` |
+| `month` | `January \| February \| March \| April \| May \| June \| July \| August \| September \| October \| November \| December` | No | The month of the requested IFTA report summary. Can not be provided with the quarter param. Example: `month=January` Valid values: `January`, `February`, `March`, `April`, `May`, `June`, `July`, `August`, `September`, `October`, `November`, `December` |
+| `quarter` | `Q1 \| Q2 \| Q3 \| Q4` | No | The quarter of the requested IFTA report summary. Can not be provided with the month param. Q1: January, February, March. Q2: April, May, June. Q3: July, August, September. Q4: October, November, December. Example: `quarter=Q1` Valid values: `Q1`, `Q2`, `Q3`, `Q4` |
+| `jurisdictions` | `string` | No | A filter on the data based on this comma-separated list of jurisdictions. Example: `jurisdictions=GA` |
+| `fuelType` | `Unspecified \| A55 \| Biodiesel \| CompressedNaturalGas \| Diesel \| E85 \| Electricity \| Ethanol \| Gasohol \| Gasoline \| Hydrogen \| LiquifiedNaturalGas \| M85 \| Methanol \| Propane \| Other` | No | A filter on the data based on this comma-separated list of IFTA fuel types. Example: `fuelType=Diesel` Valid values: `Unspecified`, `A55`, `Biodiesel`, `CompressedNaturalGas`, `Diesel`, `E85`, `Electricity`, `Ethanol`, `Gasohol`, `Gasoline`, `Hydrogen`, `LiquifiedNaturalGas`, `M85`, `Methanol`, `Propane`, `Other` |
+| `vehicleIds` | `string` | No | A filter on the data based on this comma-separated list of vehicle IDs and externalIds. Example: `vehicleIds=1234,5678,samsara.vin:1HGBH41JXMN109186` |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Dictionary containing summarized jurisdiction report data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jurisdictionReports?: {
+    jurisdiction?: string | number | null,
+    taxPaidLiters?: number | string | null,
+    taxableMeters?: number | string | null,
+    totalMeters?: number | string | null
+  }[] | null,
+  month?: string | number | null,
+  quarter?: string | number | null,
+  troubleshooting?: {
+    noPurchasesFound?: boolean | null,
+    unassignedFuelTypePurchases?: number | string | null,
+    unassignedFuelTypeVehicles?: number | string | null,
+    unassignedVehiclePurchases?: number | string | null
+  } | null,
+  year?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVehicleReports
+
+`ifta.listVehicleReports`
+
+Get IFTA vehicle reports. Get all vehicle IFTA reports for the requested time duration. Data is returned in your organization's defined timezone. Note: The most recent 72 hours of data may still be processing and is subject to change and latency, so it is not recommended to request data for the most recent 72 hours. Rate limit: 25 requests/sec. Token scope: Read IFTA (US) (Compliance).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.ifta.listVehicleReports({ year: 2015 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `year` | `number` | Yes | The year of the requested IFTA report summary. Must be provided with a month or quarter param. Example: `year=2021` |
+| `month` | `January \| February \| March \| April \| May \| June \| July \| August \| September \| October \| November \| December` | No | The month of the requested IFTA report summary. Can not be provided with the quarter param. Example: `month=January` Valid values: `January`, `February`, `March`, `April`, `May`, `June`, `July`, `August`, `September`, `October`, `November`, `December` |
+| `quarter` | `Q1 \| Q2 \| Q3 \| Q4` | No | The quarter of the requested IFTA report summary. Can not be provided with the month param. Q1: January, February, March. Q2: April, May, June. Q3: July, August, September. Q4: October, November, December. Example: `quarter=Q1` Valid values: `Q1`, `Q2`, `Q3`, `Q4` |
+| `jurisdictions` | `string` | No | A filter on the data based on this comma-separated list of jurisdictions. Example: `jurisdictions=GA` |
+| `fuelType` | `Unspecified \| A55 \| Biodiesel \| CompressedNaturalGas \| Diesel \| E85 \| Electricity \| Ethanol \| Gasohol \| Gasoline \| Hydrogen \| LiquifiedNaturalGas \| M85 \| Methanol \| Propane \| Other` | No | A filter on the data based on this comma-separated list of IFTA fuel types. Example: `fuelType=Diesel` Valid values: `Unspecified`, `A55`, `Biodiesel`, `CompressedNaturalGas`, `Diesel`, `E85`, `Electricity`, `Ethanol`, `Gasohol`, `Gasoline`, `Hydrogen`, `LiquifiedNaturalGas`, `M85`, `Methanol`, `Propane`, `Other` |
+| `vehicleIds` | `string` | No | A filter on the data based on this comma-separated list of vehicle IDs and externalIds. Example: `vehicleIds=1234,5678,samsara.vin:1HGBH41JXMN109186` |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Dictionary containing summarized vehicle report data. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  month?: string | number | null,
+  quarter?: string | number | null,
+  troubleshooting?: {
+    noPurchasesFound?: boolean | null,
+    unassignedFuelTypePurchases?: number | string | null,
+    unassignedFuelTypeVehicles?: number | string | null,
+    unassignedVehiclePurchases?: number | string | null
+  } | null,
+  vehicleReports?: {
+    jurisdictions?: {
+      jurisdiction?: string | number | null,
+      taxPaidLiters?: number | string | null,
+      taxableMeters?: number | string | null,
+      totalMeters?: number | string | null
+    }[] | null,
+    vehicle?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null,
+  year?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

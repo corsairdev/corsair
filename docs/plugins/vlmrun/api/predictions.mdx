@@ -1,0 +1,160 @@
+---
+title: "VLM Run API: Predictions"
+sidebarTitle: "Predictions"
+description: "VLM Run API reference for Predictions: 3 `vlmrun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`predictions.get`
+
+Get prediction JSON by request ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.predictions.get({ id: 'pred_a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `object \| null` | No | Response model for credit usage metrics. |
+| `id` | `string \| null` | No | Unique identifier of the response. |
+| `created_at` | `string \| null` | No | Date and time when the request was created (in UTC timezone) |
+| `completed_at` | `string \| null \| null` | No | Date and time when the response was completed (in UTC timezone) |
+| `response` | `any \| null` | No | The response from the model. May be an empty dict/list when the model found no extractable content (valid for status=completed). |
+| `status` | `string \| null` | No | The status of the job. |
+| `domain` | `string \| null \| null` | No | The domain of the prediction (e.g. document.invoice, image.caption). |
+| `fallback` | `boolean \| null` | No | True when the JSON was produced by a fallback model. False when the primary model succeeded. |
+| `error` | `string \| null \| null` | No | Why the job failed. Set only when status=failed. |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  elements_processed?: number | null | null,
+  element_type?: string | null | null,
+  credits_used?: number | null | null,
+  steps?: number | null | null,
+  message?: string | null | null,
+  duration_seconds?: number | null,
+  service_tier?: string | null | null,
+  mode_multiplier?: number | null | null,
+  standard_cost_dollars?: number | null | null,
+  cost_dollars?: number | null | null,
+  savings_dollars?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDomain
+
+`predictions.getDomain`
+
+Get the domain name and additional info for a prediction by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.predictions.getDomain({ id: 'pred_a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | The domain to get the info for. |
+| `model` | `string \| null` | No | The model used for the prediction. |
+| `type` | `string \| null` | No | The type of prediction (file, image, etc.). |
+| `status` | `string \| null` | No | The status of the prediction. |
+| `created_at` | `string \| null` | No | When the prediction was created. |
+
+
+
+---
+
+## list
+
+`predictions.list`
+
+Get all predictions uploaded by the user with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.predictions.list({ skip: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | Number of items to skip |
+| `limit` | `number \| null` | No | Maximum number of items to return |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  usage?: {
+    elements_processed?: number | null | null,
+    element_type?: string | null | null,
+    credits_used?: number | null | null,
+    steps?: number | null | null,
+    message?: string | null | null,
+    duration_seconds?: number | null,
+    service_tier?: string | null | null,
+    mode_multiplier?: number | null | null,
+    standard_cost_dollars?: number | null | null,
+    cost_dollars?: number | null | null,
+    savings_dollars?: number | null | null
+  } | null,
+  id?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null | null,
+  response?: any | null,
+  status?: string | null,
+  domain?: string | null | null,
+  fallback?: boolean | null,
+  error?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

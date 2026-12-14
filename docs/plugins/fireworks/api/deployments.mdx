@@ -1,0 +1,980 @@
+---
+title: "Fireworks AI API: Deployments"
+sidebarTitle: "Deployments"
+description: "Fireworks AI API reference for Deployments: 7 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deployments.create`
+
+Create Deployment through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.deployments.create({ account_id: 'fireworks', baseModel: 'accounts/fireworks/models/llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disableAutoDeploy` | `boolean` | No | By default, a deployment created with a currently undeployed base model will be deployed to this deployment. If true, this auto-deploy function is disabled. |
+| `disableSpeculativeDecoding` | `boolean` | No | Omission inherits the deployment shape's speculation default, then model defaults. True disables drafting. False allows shape/model defaults to apply. |
+| `deploymentId` | `string` | No | The ID of the deployment. If not specified, a random ID will be generated. |
+| `validateOnly` | `boolean` | No | If true, this will not create the deployment, but will return the deployment that would be created. |
+| `skipShapeValidation` | `boolean` | No | By default, a deployment will ensure the deployment shape provided is validated. If true, we will not require the deployment shape to be validated. |
+| `skipImageTagValidation` | `boolean` | No | If true, skip the image tag policy validation that blocks certain image tags. This allows creating deployments with image tags that would otherwise be blocked. |
+| `acceptShapelessRisk` | `boolean` | No | Explicit opt-out of deployment shapes, allowing a custom config directly. Mutually exclusive with setting deployment.deployment_shape. Warning: shapeless deployments skip pre-validated configurations and are much more likely to fail at creation. Currently accepted but not enforced. |
+| `account_id` | `string` | Yes | The Account Id |
+| `displayName` | `string` | No | Human-readable display name of the deployment. e.g. "My Deployment" Must be fewer than 64 characters long. |
+| `description` | `string` | No | Description of the deployment. |
+| `annotations` | `Record<string, string>` | No | Annotations to identify deployment properties. Key/value pairs may be used by external tools or other services. Responses to regular account users include only customer-owned tags with keys under the "custom/" prefix. |
+| `minReplicaCount` | `number` | No | The minimum number of replicas. If not specified, the default is 0. |
+| `maxReplicaCount` | `number` | No | The maximum number of replicas. If not specified, the default is max(min_replica_count, 1). May be set to 0 to downscale the deployment to 0. |
+| `maxWithRevocableReplicaCount` | `number` | No | Deprecated: revocable deployment capacity is no longer supported. Existing deployments may clear this field by setting it to 0. |
+| `autoscalingPolicy` | `object` | No | — |
+| `baseModel` | `string` | Yes | — |
+| `acceleratorCount` | `number` | No | The number of accelerators used per replica. If not specified, the default is the estimated minimum required by the base model. |
+| `acceleratorType` | `ACCELERATOR_TYPE_UNSPECIFIED \| NVIDIA_A100_80GB \| NVIDIA_H100_80GB \| AMD_MI300X_192GB \| NVIDIA_A10G_24GB \| NVIDIA_A100_40GB \| NVIDIA_L4_24GB \| NVIDIA_H200_141GB \| NVIDIA_B200_180GB \| AMD_MI325X_256GB \| AMD_MI350X_288GB \| NVIDIA_B300_288GB \| NVIDIA_GB200 \| NVIDIA_GB300 \| NVIDIA_VR200 \| AMD_MI355X \| AMD_MI455X` | No | — |
+| `precision` | `PRECISION_UNSPECIFIED \| FP16 \| FP8 \| FP8_MM \| FP8_AR \| FP8_MM_KV_ATTN \| FP8_KV \| FP8_MM_V2 \| FP8_V2 \| FP8_MM_KV_ATTN_V2 \| NF4 \| FP4 \| BF16 \| FP4_BLOCKSCALED_MM \| FP4_MX_MOE` | No | — |
+| `maxConcurrencyPerReplica` | `number` | No | The maximum number of concurrent (in-flight) requests a single replica will accept before shedding load. Requests that arrive while a replica is already at this limit are rejected early with HTTP 429 instead of queueing — a per-replica admission gate for controlling tail latency. Availability depends on the deployment configuration. Use validateOnly=true to validate support without creating a deployment. Unsupported configurations reject non-zero values. When unset (0), the platform default is used. |
+| `enableAddons` | `boolean` | No | If true, PEFT addons are enabled for this deployment. |
+| `draftTokenCount` | `number` | No | The number of candidate tokens to generate per step for speculative decoding. Defaults from the base model or its compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `draftModel` | `string` | No | The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model, or the in-checkpoint literals "mtp" or "dspark". If empty, defaults from the base model or auto-selects a compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `ngramSpeculationLength` | `number` | No | The length of previous input sequence to be considered for N-gram speculation. |
+| `enableSessionAffinity` | `boolean` | No | Whether to apply sticky routing based on `user` field. Serverless will be set to true when creating deployment. |
+| `directRouteApiKeys` | `string[]` | No | The set of API keys used to access the direct route deployment. If direct routing is not enabled, this field is unused. |
+| `numPeftDeviceCached` | `number` | No | — |
+| `directRouteType` | `DIRECT_ROUTE_TYPE_UNSPECIFIED \| INTERNET \| GCP_PRIVATE_SERVICE_CONNECT \| AWS_PRIVATELINK` | No | — |
+| `deploymentTemplate` | `string` | No | The name of the deployment template to use for this deployment. Only available to enterprise accounts. |
+| `autoTune` | `object` | No | — |
+| `placement` | `object` | No | The desired geographic region where the deployment must be placed. Exactly one field will be specified. |
+| `maxContextLength` | `number` | No | The maximum context length supported by the model (context window). If set to 0 or not specified, the model's default maximum context length will be used. |
+| `disableDeploymentSizeValidation` | `boolean` | No | Whether the deployment size validation is disabled. |
+| `enableHotLoad` | `boolean` | No | Whether to use hot load for this deployment. |
+| `hotLoadBucketType` | `BUCKET_TYPE_UNSPECIFIED \| MINIO \| S3 \| NEBIUS \| FW_HOSTED` | No | — |
+| `enableHotReloadLatestAddon` | `boolean` | No | Allows up to 1 addon at a time to be loaded, and will merge it into the base model. |
+| `deploymentShape` | `string` | No | The name of the deployment shape that this deployment is using. On the server side, this will be replaced with the deployment shape version name. On create, may also be "default": the server picks a default validated shape version for the base model. Prefer this over manual accelerator_type/accelerator_count sizing; use MatchDeploymentShapeVersions to find a compatible shape for a model. |
+| `activeModelVersion` | `string` | No | Deprecated: the model-version rollout path has no production usage. The model version that is currently active and applied to running replicas of a deployment. |
+| `targetModelVersion` | `string` | No | Deprecated: the model-version rollout path has no production usage. The target model version that is being rolled out to the deployment. In a ready steady state, the target model version is the same as the active model version. |
+| `hotLoadBucketUrl` | `string` | No | — |
+| `pricingPlanId` | `string` | No | Optional pricing plan ID for custom billing configuration. If set, this deployment will use the pricing plan's billing rules instead of default billing behavior. |
+| `hideAcceleratorCount` | `boolean` | No | Whether to hide the accelerator count and type for deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTrainerJob` | `string` | No | — |
+| `hideReplicaCount` | `boolean` | No | Whether to hide the replica count and related stats for the deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTransitionType` | `HOT_LOAD_TRANSITION_TYPE_UNSPECIFIED \| ASYNC \| SYNC` | No | — |
+| `preemptible` | `boolean` | No | When true, this deployment runs as preemptible. |
+| `reservationTarget` | `string` | No | If specified, this deployment will consume from the specified reservation. If not specified, the deployment consume non-targeted reservations or use the on-demand pool. |
+| `tenantId` | `string` | No | Opaque Microsoft Foundry tenant ID associated with this single-tenant PTU deployment. May be set only for deployments in accounts/msft-foundry-prod and is immutable after creation. When omitted for that account, it defaults to `msft-foundry-prod`. Customer-specific values must start with the `msft-foundry-prod-` prefix. |
+| `rateLimitLoadTargets` | `Record<string, number>` | No | Map of load metric names to the thresholds used for dedicated-deployment rate limiting. Keys and values use the same units as autoscaling_policy.load_targets so the two thresholds can be compared. An empty map disables dedicated-deployment rate limiting. |
+
+<AccordionGroup>
+<Accordion title="autoscalingPolicy full type">
+
+```text
+{
+  scaleUpWindow?: string,
+  scaleDownWindow?: string,
+  scaleToZeroWindow?: string,
+  loadTargets?: Record<string, number>,
+  scalingSchedules?: Record<string, {
+    minReplicaCount: number,
+    schedule: string,
+    duration: string,
+    timezone: string,
+    description?: string,
+    disabled?: boolean
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="autoTune full type">
+
+```text
+{
+  longPrompt?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  region?: REGION_UNSPECIFIED | US_IOWA_1 | US_VIRGINIA_1 | US_VIRGINIA_2 | US_ILLINOIS_1 | AP_TOKYO_1 | US_ARIZONA_1 | US_TEXAS_1 | US_ILLINOIS_2 | EU_FRANKFURT_1 | US_TEXAS_2 | EU_ICELAND_2 | US_WASHINGTON_1 | US_WASHINGTON_2 | US_WASHINGTON_3 | AP_TOKYO_2 | US_CALIFORNIA_1 | US_UTAH_1 | US_ARIZONA_3 | US_GEORGIA_1 | US_GEORGIA_2 | US_WASHINGTON_4 | NA_BRITISHCOLUMBIA_1 | US_GEORGIA_4 | US_NEWYORK_1 | EU_NETHERLANDS_1 | US_WASHINGTON_5 | US_MINNESOTA_1 | US_CALIFORNIA_2 | NA_BRITISHCOLUMBIA_2 | AP_MALAYSIA_2 | US_OREGON_1 | NA_BRITISHCOLUMBIA_3 | AP_NEWSOUTHWALES_1 | AP_TAIWAN_1 | AP_INDIA_1 | AP_MALAYSIA_3 | AP_INDIA_3,
+  multiRegion?: MULTI_REGION_UNSPECIFIED | GLOBAL | US | EUROPE | APAC | CANADA | NOT_US | NA,
+  regions?: (REGION_UNSPECIFIED | US_IOWA_1 | US_VIRGINIA_1 | US_VIRGINIA_2 | US_ILLINOIS_1 | AP_TOKYO_1 | US_ARIZONA_1 | US_TEXAS_1 | US_ILLINOIS_2 | EU_FRANKFURT_1 | US_TEXAS_2 | EU_ICELAND_2 | US_WASHINGTON_1 | US_WASHINGTON_2 | US_WASHINGTON_3 | AP_TOKYO_2 | US_CALIFORNIA_1 | US_UTAH_1 | US_ARIZONA_3 | US_GEORGIA_1 | US_GEORGIA_2 | US_WASHINGTON_4 | NA_BRITISHCOLUMBIA_1 | US_GEORGIA_4 | US_NEWYORK_1 | EU_NETHERLANDS_1 | US_WASHINGTON_5 | US_MINNESOTA_1 | US_CALIFORNIA_2 | NA_BRITISHCOLUMBIA_2 | AP_MALAYSIA_2 | US_OREGON_1 | NA_BRITISHCOLUMBIA_3 | AP_NEWSOUTHWALES_1 | AP_TAIWAN_1 | AP_INDIA_1 | AP_MALAYSIA_3 | AP_INDIA_3)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | Human-readable display name of the deployment. e.g. "My Deployment" Must be fewer than 64 characters long. |
+| `description` | `string \| null` | No | Description of the deployment. |
+| `createTime` | `string \| null` | No | The creation time of the deployment. |
+| `purgeTime` | `string \| null` | No | The time at which the resource will be hard deleted. |
+| `deleteTime` | `string \| null` | No | The time at which the resource will be soft deleted. |
+| `createdBy` | `string \| null` | No | The email address of the user who created this deployment. |
+| `state` | `string \| null` | No | - CREATING: The deployment is still being created. - READY: The deployment is ready to be used. - DELETING: The deployment is being deleted. - FAILED: The deployment failed to be created. See the `status` field for additional details on why it failed. - UPDATING: There are in-progress updates happening with the deployment. - DELETED: The deployment is soft-deleted. - PARTIAL_READY: At least one replica is Ready and GPU billing has started. READY means the full release is ready. - PREEMPTED: A preemptible deployment lost all Ready replicas to preemption. It returns to READY once a replica is Ready again. |
+| `status` | `object \| null` | No | — |
+| `annotations` | `Record<string, string> \| null` | No | Annotations to identify deployment properties. Key/value pairs may be used by external tools or other services. Responses to regular account users include only customer-owned tags with keys under the "custom/" prefix. |
+| `minReplicaCount` | `number \| null` | No | The minimum number of replicas. If not specified, the default is 0. |
+| `maxReplicaCount` | `number \| null` | No | The maximum number of replicas. If not specified, the default is max(min_replica_count, 1). May be set to 0 to downscale the deployment to 0. |
+| `maxWithRevocableReplicaCount` | `number \| null` | No | Deprecated: revocable deployment capacity is no longer supported. Existing deployments may clear this field by setting it to 0. |
+| `desiredReplicaCount` | `number \| null` | No | The desired number of replicas for this deployment. This represents the target replica count that the system is trying to achieve. |
+| `replicaCount` | `number \| null` | No | — |
+| `autoscalingPolicy` | `object \| null` | No | — |
+| `baseModel` | `string \| null` | No | — |
+| `acceleratorCount` | `number \| null` | No | The number of accelerators used per replica. If not specified, the default is the estimated minimum required by the base model. |
+| `acceleratorType` | `string \| null` | No | — |
+| `precision` | `string \| null` | No | — |
+| `maxConcurrencyPerReplica` | `number \| null` | No | The maximum number of concurrent (in-flight) requests a single replica will accept before shedding load. Requests that arrive while a replica is already at this limit are rejected early with HTTP 429 instead of queueing — a per-replica admission gate for controlling tail latency. Availability depends on the deployment configuration. Use validateOnly=true to validate support without creating a deployment. Unsupported configurations reject non-zero values. When unset (0), the platform default is used. |
+| `cluster` | `string \| null` | No | If set, this deployment is deployed to a cloud-premise cluster. |
+| `enableAddons` | `boolean \| null` | No | If true, PEFT addons are enabled for this deployment. |
+| `draftTokenCount` | `number \| null` | No | The number of candidate tokens to generate per step for speculative decoding. Defaults from the base model or its compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `draftModel` | `string \| null` | No | The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model, or the in-checkpoint literals "mtp" or "dspark". If empty, defaults from the base model or auto-selects a compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `ngramSpeculationLength` | `number \| null` | No | The length of previous input sequence to be considered for N-gram speculation. |
+| `enableSessionAffinity` | `boolean \| null` | No | Whether to apply sticky routing based on `user` field. Serverless will be set to true when creating deployment. |
+| `directRouteApiKeys` | `string[] \| null` | No | The set of API keys used to access the direct route deployment. If direct routing is not enabled, this field is unused. |
+| `numPeftDeviceCached` | `number \| null` | No | — |
+| `directRouteType` | `string \| null` | No | — |
+| `directRouteHandle` | `string \| null` | No | The handle for calling a direct route. The meaning of the handle depends on the direct route type of the deployment: INTERNET -&gt; The host name for accessing the deployment GCP_PRIVATE_SERVICE_CONNECT -&gt; The service attachment name used to create the PSC endpoint. AWS_PRIVATELINK -&gt; The service name used to create the VPC endpoint. |
+| `deploymentTemplate` | `string \| null` | No | The name of the deployment template to use for this deployment. Only available to enterprise accounts. |
+| `autoTune` | `object \| null` | No | — |
+| `placement` | `object \| null` | No | The desired geographic region where the deployment must be placed. Exactly one field will be specified. |
+| `region` | `string \| null` | No | — |
+| `maxContextLength` | `number \| null` | No | The maximum context length supported by the model (context window). If set to 0 or not specified, the model's default maximum context length will be used. |
+| `updateTime` | `string \| null` | No | The update time for the deployment. |
+| `disableDeploymentSizeValidation` | `boolean \| null` | No | Whether the deployment size validation is disabled. |
+| `enableHotLoad` | `boolean \| null` | No | Whether to use hot load for this deployment. |
+| `hotLoadBucketType` | `string \| null` | No | — |
+| `enableHotReloadLatestAddon` | `boolean \| null` | No | Allows up to 1 addon at a time to be loaded, and will merge it into the base model. |
+| `deploymentShape` | `string \| null` | No | The name of the deployment shape that this deployment is using. On the server side, this will be replaced with the deployment shape version name. On create, may also be "default": the server picks a default validated shape version for the base model. Prefer this over manual accelerator_type/accelerator_count sizing; use MatchDeploymentShapeVersions to find a compatible shape for a model. |
+| `activeModelVersion` | `string \| null` | No | Deprecated: the model-version rollout path has no production usage. The model version that is currently active and applied to running replicas of a deployment. |
+| `targetModelVersion` | `string \| null` | No | Deprecated: the model-version rollout path has no production usage. The target model version that is being rolled out to the deployment. In a ready steady state, the target model version is the same as the active model version. |
+| `replicaStats` | `object \| null` | No | — |
+| `hotLoadBucketUrl` | `string \| null` | No | — |
+| `pricingPlanId` | `string \| null` | No | Optional pricing plan ID for custom billing configuration. If set, this deployment will use the pricing plan's billing rules instead of default billing behavior. |
+| `hideAcceleratorCount` | `boolean \| null` | No | Whether to hide the accelerator count and type for deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTrainerJob` | `string \| null` | No | — |
+| `hideReplicaCount` | `boolean \| null` | No | Whether to hide the replica count and related stats for the deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTransitionType` | `string \| null` | No | — |
+| `preemptible` | `boolean \| null` | No | When true, this deployment runs as preemptible. |
+| `reservationTarget` | `string \| null` | No | If specified, this deployment will consume from the specified reservation. If not specified, the deployment consume non-targeted reservations or use the on-demand pool. |
+| `tenantId` | `string \| null` | No | Opaque Microsoft Foundry tenant ID associated with this single-tenant PTU deployment. May be set only for deployments in accounts/msft-foundry-prod and is immutable after creation. When omitted for that account, it defaults to `msft-foundry-prod`. Customer-specific values must start with the `msft-foundry-prod-` prefix. |
+| `supportsAutoscaling` | `boolean \| null` | No | Whether the deployment's engine is autoscaling-eligible (not whether an autoscaling policy is set). Derived from `engine`, which is superuser-only. |
+| `rateLimitLoadTargets` | `Record<string, number> \| null` | No | Map of load metric names to the thresholds used for dedicated-deployment rate limiting. Keys and values use the same units as autoscaling_policy.load_targets so the two thresholds can be compared. An empty map disables dedicated-deployment rate limiting. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoscalingPolicy full type">
+
+```text
+{
+  scaleUpWindow?: string | null,
+  scaleDownWindow?: string | null,
+  scaleToZeroWindow?: string | null,
+  loadTargets?: Record<string, number> | null,
+  scalingSchedules?: Record<string, {
+    minReplicaCount?: number | null,
+    schedule?: string | null,
+    duration?: string | null,
+    timezone?: string | null,
+    description?: string | null,
+    disabled?: boolean | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoTune full type">
+
+```text
+{
+  longPrompt?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  region?: string | null,
+  multiRegion?: string | null,
+  regions?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replicaStats full type">
+
+```text
+{
+  pendingSchedulingReplicaCount?: number | null,
+  downloadingModelReplicaCount?: number | null,
+  initializingReplicaCount?: number | null,
+  readyReplicaCount?: number | null,
+  revocableReplicaCount?: number | null,
+  effectiveReplicaCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`deployments.delete`
+
+Delete Deployment through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.deployments.delete({ account_id: 'fireworks', deployment_id: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hard` | `boolean` | No | If true, this will perform a hard deletion. |
+| `ignoreChecks` | `boolean` | No | If true, this will ignore checks and force the deletion of a deployment that is currently deployed and is in use. |
+| `account_id` | `string` | Yes | The Account Id |
+| `deployment_id` | `string` | Yes | The Deployment Id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`deployments.get`
+
+Get Deployment through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.deployments.get({ account_id: 'fireworks', deployment_id: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+| `deployment_id` | `string` | Yes | The Deployment Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | Human-readable display name of the deployment. e.g. "My Deployment" Must be fewer than 64 characters long. |
+| `description` | `string \| null` | No | Description of the deployment. |
+| `createTime` | `string \| null` | No | The creation time of the deployment. |
+| `purgeTime` | `string \| null` | No | The time at which the resource will be hard deleted. |
+| `deleteTime` | `string \| null` | No | The time at which the resource will be soft deleted. |
+| `createdBy` | `string \| null` | No | The email address of the user who created this deployment. |
+| `state` | `string \| null` | No | - CREATING: The deployment is still being created. - READY: The deployment is ready to be used. - DELETING: The deployment is being deleted. - FAILED: The deployment failed to be created. See the `status` field for additional details on why it failed. - UPDATING: There are in-progress updates happening with the deployment. - DELETED: The deployment is soft-deleted. - PARTIAL_READY: At least one replica is Ready and GPU billing has started. READY means the full release is ready. - PREEMPTED: A preemptible deployment lost all Ready replicas to preemption. It returns to READY once a replica is Ready again. |
+| `status` | `object \| null` | No | — |
+| `annotations` | `Record<string, string> \| null` | No | Annotations to identify deployment properties. Key/value pairs may be used by external tools or other services. Responses to regular account users include only customer-owned tags with keys under the "custom/" prefix. |
+| `minReplicaCount` | `number \| null` | No | The minimum number of replicas. If not specified, the default is 0. |
+| `maxReplicaCount` | `number \| null` | No | The maximum number of replicas. If not specified, the default is max(min_replica_count, 1). May be set to 0 to downscale the deployment to 0. |
+| `maxWithRevocableReplicaCount` | `number \| null` | No | Deprecated: revocable deployment capacity is no longer supported. Existing deployments may clear this field by setting it to 0. |
+| `desiredReplicaCount` | `number \| null` | No | The desired number of replicas for this deployment. This represents the target replica count that the system is trying to achieve. |
+| `replicaCount` | `number \| null` | No | — |
+| `autoscalingPolicy` | `object \| null` | No | — |
+| `baseModel` | `string \| null` | No | — |
+| `acceleratorCount` | `number \| null` | No | The number of accelerators used per replica. If not specified, the default is the estimated minimum required by the base model. |
+| `acceleratorType` | `string \| null` | No | — |
+| `precision` | `string \| null` | No | — |
+| `maxConcurrencyPerReplica` | `number \| null` | No | The maximum number of concurrent (in-flight) requests a single replica will accept before shedding load. Requests that arrive while a replica is already at this limit are rejected early with HTTP 429 instead of queueing — a per-replica admission gate for controlling tail latency. Availability depends on the deployment configuration. Use validateOnly=true to validate support without creating a deployment. Unsupported configurations reject non-zero values. When unset (0), the platform default is used. |
+| `cluster` | `string \| null` | No | If set, this deployment is deployed to a cloud-premise cluster. |
+| `enableAddons` | `boolean \| null` | No | If true, PEFT addons are enabled for this deployment. |
+| `draftTokenCount` | `number \| null` | No | The number of candidate tokens to generate per step for speculative decoding. Defaults from the base model or its compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `draftModel` | `string \| null` | No | The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model, or the in-checkpoint literals "mtp" or "dspark". If empty, defaults from the base model or auto-selects a compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `ngramSpeculationLength` | `number \| null` | No | The length of previous input sequence to be considered for N-gram speculation. |
+| `enableSessionAffinity` | `boolean \| null` | No | Whether to apply sticky routing based on `user` field. Serverless will be set to true when creating deployment. |
+| `directRouteApiKeys` | `string[] \| null` | No | The set of API keys used to access the direct route deployment. If direct routing is not enabled, this field is unused. |
+| `numPeftDeviceCached` | `number \| null` | No | — |
+| `directRouteType` | `string \| null` | No | — |
+| `directRouteHandle` | `string \| null` | No | The handle for calling a direct route. The meaning of the handle depends on the direct route type of the deployment: INTERNET -&gt; The host name for accessing the deployment GCP_PRIVATE_SERVICE_CONNECT -&gt; The service attachment name used to create the PSC endpoint. AWS_PRIVATELINK -&gt; The service name used to create the VPC endpoint. |
+| `deploymentTemplate` | `string \| null` | No | The name of the deployment template to use for this deployment. Only available to enterprise accounts. |
+| `autoTune` | `object \| null` | No | — |
+| `placement` | `object \| null` | No | The desired geographic region where the deployment must be placed. Exactly one field will be specified. |
+| `region` | `string \| null` | No | — |
+| `maxContextLength` | `number \| null` | No | The maximum context length supported by the model (context window). If set to 0 or not specified, the model's default maximum context length will be used. |
+| `updateTime` | `string \| null` | No | The update time for the deployment. |
+| `disableDeploymentSizeValidation` | `boolean \| null` | No | Whether the deployment size validation is disabled. |
+| `enableHotLoad` | `boolean \| null` | No | Whether to use hot load for this deployment. |
+| `hotLoadBucketType` | `string \| null` | No | — |
+| `enableHotReloadLatestAddon` | `boolean \| null` | No | Allows up to 1 addon at a time to be loaded, and will merge it into the base model. |
+| `deploymentShape` | `string \| null` | No | The name of the deployment shape that this deployment is using. On the server side, this will be replaced with the deployment shape version name. On create, may also be "default": the server picks a default validated shape version for the base model. Prefer this over manual accelerator_type/accelerator_count sizing; use MatchDeploymentShapeVersions to find a compatible shape for a model. |
+| `activeModelVersion` | `string \| null` | No | Deprecated: the model-version rollout path has no production usage. The model version that is currently active and applied to running replicas of a deployment. |
+| `targetModelVersion` | `string \| null` | No | Deprecated: the model-version rollout path has no production usage. The target model version that is being rolled out to the deployment. In a ready steady state, the target model version is the same as the active model version. |
+| `replicaStats` | `object \| null` | No | — |
+| `hotLoadBucketUrl` | `string \| null` | No | — |
+| `pricingPlanId` | `string \| null` | No | Optional pricing plan ID for custom billing configuration. If set, this deployment will use the pricing plan's billing rules instead of default billing behavior. |
+| `hideAcceleratorCount` | `boolean \| null` | No | Whether to hide the accelerator count and type for deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTrainerJob` | `string \| null` | No | — |
+| `hideReplicaCount` | `boolean \| null` | No | Whether to hide the replica count and related stats for the deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTransitionType` | `string \| null` | No | — |
+| `preemptible` | `boolean \| null` | No | When true, this deployment runs as preemptible. |
+| `reservationTarget` | `string \| null` | No | If specified, this deployment will consume from the specified reservation. If not specified, the deployment consume non-targeted reservations or use the on-demand pool. |
+| `tenantId` | `string \| null` | No | Opaque Microsoft Foundry tenant ID associated with this single-tenant PTU deployment. May be set only for deployments in accounts/msft-foundry-prod and is immutable after creation. When omitted for that account, it defaults to `msft-foundry-prod`. Customer-specific values must start with the `msft-foundry-prod-` prefix. |
+| `supportsAutoscaling` | `boolean \| null` | No | Whether the deployment's engine is autoscaling-eligible (not whether an autoscaling policy is set). Derived from `engine`, which is superuser-only. |
+| `rateLimitLoadTargets` | `Record<string, number> \| null` | No | Map of load metric names to the thresholds used for dedicated-deployment rate limiting. Keys and values use the same units as autoscaling_policy.load_targets so the two thresholds can be compared. An empty map disables dedicated-deployment rate limiting. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoscalingPolicy full type">
+
+```text
+{
+  scaleUpWindow?: string | null,
+  scaleDownWindow?: string | null,
+  scaleToZeroWindow?: string | null,
+  loadTargets?: Record<string, number> | null,
+  scalingSchedules?: Record<string, {
+    minReplicaCount?: number | null,
+    schedule?: string | null,
+    duration?: string | null,
+    timezone?: string | null,
+    description?: string | null,
+    disabled?: boolean | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoTune full type">
+
+```text
+{
+  longPrompt?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  region?: string | null,
+  multiRegion?: string | null,
+  regions?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replicaStats full type">
+
+```text
+{
+  pendingSchedulingReplicaCount?: number | null,
+  downloadingModelReplicaCount?: number | null,
+  initializingReplicaCount?: number | null,
+  readyReplicaCount?: number | null,
+  revocableReplicaCount?: number | null,
+  effectiveReplicaCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deployments.list`
+
+List Deployments through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.deployments.list({ account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of deployments to return. The maximum page_size is 200, values above 200 will be coerced to 200. If unspecified, the default is 50. |
+| `pageToken` | `string` | No | A page token, received from a previous ListDeployments call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListDeployments must match the call that provided the page token. |
+| `filter` | `string` | No | Only deployment satisfying the provided filter (if specified) will be returned. See https://google.aip.dev/160 for the filter grammar. |
+| `orderBy` | `string` | No | A comma-separated list of fields to order by. e.g. "foo,bar" The default sort order is ascending. To specify a descending order for a field, append a " desc" suffix. e.g. "foo desc,bar" Subfields are specified with a "." character. e.g. "foo.bar" If not specified, the default order is by "create_time". |
+| `showDeleted` | `boolean` | No | If set, DELETED deployments will be included. |
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `totalSize` | `number \| null` | No | The total number of deployments. |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  createTime?: string | null,
+  purgeTime?: string | null,
+  deleteTime?: string | null,
+  createdBy?: string | null,
+  state?: string | null,
+  status?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  annotations?: Record<string, string> | null,
+  minReplicaCount?: number | null,
+  maxReplicaCount?: number | null,
+  maxWithRevocableReplicaCount?: number | null,
+  desiredReplicaCount?: number | null,
+  replicaCount?: number | null,
+  autoscalingPolicy?: {
+    scaleUpWindow?: string | null,
+    scaleDownWindow?: string | null,
+    scaleToZeroWindow?: string | null,
+    loadTargets?: Record<string, number> | null,
+    scalingSchedules?: Record<string, {
+      minReplicaCount?: number | null,
+      schedule?: string | null,
+      duration?: string | null,
+      timezone?: string | null,
+      description?: string | null,
+      disabled?: boolean | null
+    }> | null
+  } | null,
+  baseModel?: string | null,
+  acceleratorCount?: number | null,
+  acceleratorType?: string | null,
+  precision?: string | null,
+  maxConcurrencyPerReplica?: number | null,
+  cluster?: string | null,
+  enableAddons?: boolean | null,
+  draftTokenCount?: number | null,
+  draftModel?: string | null,
+  ngramSpeculationLength?: number | null,
+  enableSessionAffinity?: boolean | null,
+  directRouteApiKeys?: string[] | null,
+  numPeftDeviceCached?: number | null,
+  directRouteType?: string | null,
+  directRouteHandle?: string | null,
+  deploymentTemplate?: string | null,
+  autoTune?: {
+    longPrompt?: boolean | null
+  } | null,
+  placement?: {
+    region?: string | null,
+    multiRegion?: string | null,
+    regions?: string[] | null
+  } | null,
+  region?: string | null,
+  maxContextLength?: number | null,
+  updateTime?: string | null,
+  disableDeploymentSizeValidation?: boolean | null,
+  enableHotLoad?: boolean | null,
+  hotLoadBucketType?: string | null,
+  enableHotReloadLatestAddon?: boolean | null,
+  deploymentShape?: string | null,
+  activeModelVersion?: string | null,
+  targetModelVersion?: string | null,
+  replicaStats?: {
+    pendingSchedulingReplicaCount?: number | null,
+    downloadingModelReplicaCount?: number | null,
+    initializingReplicaCount?: number | null,
+    readyReplicaCount?: number | null,
+    revocableReplicaCount?: number | null,
+    effectiveReplicaCount?: number | null
+  } | null,
+  hotLoadBucketUrl?: string | null,
+  pricingPlanId?: string | null,
+  hideAcceleratorCount?: boolean | null,
+  hotLoadTrainerJob?: string | null,
+  hideReplicaCount?: boolean | null,
+  hotLoadTransitionType?: string | null,
+  preemptible?: boolean | null,
+  reservationTarget?: string | null,
+  tenantId?: string | null,
+  supportsAutoscaling?: boolean | null,
+  rateLimitLoadTargets?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scale
+
+`deployments.scale`
+
+Scale Deployment to a specific number of replicas or to zero.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.deployments.scale({ account_id: 'fireworks', deployment_id: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `deployment_id` | `string` | Yes | The Deployment Id |
+| `replicaCount` | `number` | No | The desired number of replicas. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## undelete
+
+`deployments.undelete`
+
+Undelete Deployment through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.deployments.undelete({ account_id: 'fireworks', deployment_id: 'llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `deployment_id` | `string` | Yes | The Deployment Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | Human-readable display name of the deployment. e.g. "My Deployment" Must be fewer than 64 characters long. |
+| `description` | `string \| null` | No | Description of the deployment. |
+| `createTime` | `string \| null` | No | The creation time of the deployment. |
+| `purgeTime` | `string \| null` | No | The time at which the resource will be hard deleted. |
+| `deleteTime` | `string \| null` | No | The time at which the resource will be soft deleted. |
+| `createdBy` | `string \| null` | No | The email address of the user who created this deployment. |
+| `state` | `string \| null` | No | - CREATING: The deployment is still being created. - READY: The deployment is ready to be used. - DELETING: The deployment is being deleted. - FAILED: The deployment failed to be created. See the `status` field for additional details on why it failed. - UPDATING: There are in-progress updates happening with the deployment. - DELETED: The deployment is soft-deleted. - PARTIAL_READY: At least one replica is Ready and GPU billing has started. READY means the full release is ready. - PREEMPTED: A preemptible deployment lost all Ready replicas to preemption. It returns to READY once a replica is Ready again. |
+| `status` | `object \| null` | No | — |
+| `annotations` | `Record<string, string> \| null` | No | Annotations to identify deployment properties. Key/value pairs may be used by external tools or other services. Responses to regular account users include only customer-owned tags with keys under the "custom/" prefix. |
+| `minReplicaCount` | `number \| null` | No | The minimum number of replicas. If not specified, the default is 0. |
+| `maxReplicaCount` | `number \| null` | No | The maximum number of replicas. If not specified, the default is max(min_replica_count, 1). May be set to 0 to downscale the deployment to 0. |
+| `maxWithRevocableReplicaCount` | `number \| null` | No | Deprecated: revocable deployment capacity is no longer supported. Existing deployments may clear this field by setting it to 0. |
+| `desiredReplicaCount` | `number \| null` | No | The desired number of replicas for this deployment. This represents the target replica count that the system is trying to achieve. |
+| `replicaCount` | `number \| null` | No | — |
+| `autoscalingPolicy` | `object \| null` | No | — |
+| `baseModel` | `string \| null` | No | — |
+| `acceleratorCount` | `number \| null` | No | The number of accelerators used per replica. If not specified, the default is the estimated minimum required by the base model. |
+| `acceleratorType` | `string \| null` | No | — |
+| `precision` | `string \| null` | No | — |
+| `maxConcurrencyPerReplica` | `number \| null` | No | The maximum number of concurrent (in-flight) requests a single replica will accept before shedding load. Requests that arrive while a replica is already at this limit are rejected early with HTTP 429 instead of queueing — a per-replica admission gate for controlling tail latency. Availability depends on the deployment configuration. Use validateOnly=true to validate support without creating a deployment. Unsupported configurations reject non-zero values. When unset (0), the platform default is used. |
+| `cluster` | `string \| null` | No | If set, this deployment is deployed to a cloud-premise cluster. |
+| `enableAddons` | `boolean \| null` | No | If true, PEFT addons are enabled for this deployment. |
+| `draftTokenCount` | `number \| null` | No | The number of candidate tokens to generate per step for speculative decoding. Defaults from the base model or its compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `draftModel` | `string \| null` | No | The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model, or the in-checkpoint literals "mtp" or "dspark". If empty, defaults from the base model or auto-selects a compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `ngramSpeculationLength` | `number \| null` | No | The length of previous input sequence to be considered for N-gram speculation. |
+| `enableSessionAffinity` | `boolean \| null` | No | Whether to apply sticky routing based on `user` field. Serverless will be set to true when creating deployment. |
+| `directRouteApiKeys` | `string[] \| null` | No | The set of API keys used to access the direct route deployment. If direct routing is not enabled, this field is unused. |
+| `numPeftDeviceCached` | `number \| null` | No | — |
+| `directRouteType` | `string \| null` | No | — |
+| `directRouteHandle` | `string \| null` | No | The handle for calling a direct route. The meaning of the handle depends on the direct route type of the deployment: INTERNET -&gt; The host name for accessing the deployment GCP_PRIVATE_SERVICE_CONNECT -&gt; The service attachment name used to create the PSC endpoint. AWS_PRIVATELINK -&gt; The service name used to create the VPC endpoint. |
+| `deploymentTemplate` | `string \| null` | No | The name of the deployment template to use for this deployment. Only available to enterprise accounts. |
+| `autoTune` | `object \| null` | No | — |
+| `placement` | `object \| null` | No | The desired geographic region where the deployment must be placed. Exactly one field will be specified. |
+| `region` | `string \| null` | No | — |
+| `maxContextLength` | `number \| null` | No | The maximum context length supported by the model (context window). If set to 0 or not specified, the model's default maximum context length will be used. |
+| `updateTime` | `string \| null` | No | The update time for the deployment. |
+| `disableDeploymentSizeValidation` | `boolean \| null` | No | Whether the deployment size validation is disabled. |
+| `enableHotLoad` | `boolean \| null` | No | Whether to use hot load for this deployment. |
+| `hotLoadBucketType` | `string \| null` | No | — |
+| `enableHotReloadLatestAddon` | `boolean \| null` | No | Allows up to 1 addon at a time to be loaded, and will merge it into the base model. |
+| `deploymentShape` | `string \| null` | No | The name of the deployment shape that this deployment is using. On the server side, this will be replaced with the deployment shape version name. On create, may also be "default": the server picks a default validated shape version for the base model. Prefer this over manual accelerator_type/accelerator_count sizing; use MatchDeploymentShapeVersions to find a compatible shape for a model. |
+| `activeModelVersion` | `string \| null` | No | Deprecated: the model-version rollout path has no production usage. The model version that is currently active and applied to running replicas of a deployment. |
+| `targetModelVersion` | `string \| null` | No | Deprecated: the model-version rollout path has no production usage. The target model version that is being rolled out to the deployment. In a ready steady state, the target model version is the same as the active model version. |
+| `replicaStats` | `object \| null` | No | — |
+| `hotLoadBucketUrl` | `string \| null` | No | — |
+| `pricingPlanId` | `string \| null` | No | Optional pricing plan ID for custom billing configuration. If set, this deployment will use the pricing plan's billing rules instead of default billing behavior. |
+| `hideAcceleratorCount` | `boolean \| null` | No | Whether to hide the accelerator count and type for deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTrainerJob` | `string \| null` | No | — |
+| `hideReplicaCount` | `boolean \| null` | No | Whether to hide the replica count and related stats for the deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTransitionType` | `string \| null` | No | — |
+| `preemptible` | `boolean \| null` | No | When true, this deployment runs as preemptible. |
+| `reservationTarget` | `string \| null` | No | If specified, this deployment will consume from the specified reservation. If not specified, the deployment consume non-targeted reservations or use the on-demand pool. |
+| `tenantId` | `string \| null` | No | Opaque Microsoft Foundry tenant ID associated with this single-tenant PTU deployment. May be set only for deployments in accounts/msft-foundry-prod and is immutable after creation. When omitted for that account, it defaults to `msft-foundry-prod`. Customer-specific values must start with the `msft-foundry-prod-` prefix. |
+| `supportsAutoscaling` | `boolean \| null` | No | Whether the deployment's engine is autoscaling-eligible (not whether an autoscaling policy is set). Derived from `engine`, which is superuser-only. |
+| `rateLimitLoadTargets` | `Record<string, number> \| null` | No | Map of load metric names to the thresholds used for dedicated-deployment rate limiting. Keys and values use the same units as autoscaling_policy.load_targets so the two thresholds can be compared. An empty map disables dedicated-deployment rate limiting. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoscalingPolicy full type">
+
+```text
+{
+  scaleUpWindow?: string | null,
+  scaleDownWindow?: string | null,
+  scaleToZeroWindow?: string | null,
+  loadTargets?: Record<string, number> | null,
+  scalingSchedules?: Record<string, {
+    minReplicaCount?: number | null,
+    schedule?: string | null,
+    duration?: string | null,
+    timezone?: string | null,
+    description?: string | null,
+    disabled?: boolean | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoTune full type">
+
+```text
+{
+  longPrompt?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  region?: string | null,
+  multiRegion?: string | null,
+  regions?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replicaStats full type">
+
+```text
+{
+  pendingSchedulingReplicaCount?: number | null,
+  downloadingModelReplicaCount?: number | null,
+  initializingReplicaCount?: number | null,
+  readyReplicaCount?: number | null,
+  revocableReplicaCount?: number | null,
+  effectiveReplicaCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`deployments.update`
+
+Update Deployment through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.deployments.update({ account_id: 'fireworks', deployment_id: 'llama-v3p1-8b-instruct', baseModel: 'accounts/fireworks/models/llama-v3p1-8b-instruct' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skipShapeValidation` | `boolean` | No | By default, updating a deployment shape will ensure the new deployment shape provided is validated. If true, we will not require the deployment shape to be validated. |
+| `account_id` | `string` | Yes | The Account Id |
+| `deployment_id` | `string` | Yes | The Deployment Id |
+| `displayName` | `string` | No | Human-readable display name of the deployment. e.g. "My Deployment" Must be fewer than 64 characters long. |
+| `description` | `string` | No | Description of the deployment. |
+| `annotations` | `Record<string, string>` | No | Annotations to identify deployment properties. Key/value pairs may be used by external tools or other services. Responses to regular account users include only customer-owned tags with keys under the "custom/" prefix. |
+| `minReplicaCount` | `number` | No | The minimum number of replicas. If not specified, the default is 0. |
+| `maxReplicaCount` | `number` | No | The maximum number of replicas. If not specified, the default is max(min_replica_count, 1). May be set to 0 to downscale the deployment to 0. |
+| `maxWithRevocableReplicaCount` | `number` | No | Deprecated: revocable deployment capacity is no longer supported. Existing deployments may clear this field by setting it to 0. |
+| `autoscalingPolicy` | `object` | No | — |
+| `baseModel` | `string` | Yes | — |
+| `acceleratorCount` | `number` | No | The number of accelerators used per replica. If not specified, the default is the estimated minimum required by the base model. |
+| `acceleratorType` | `ACCELERATOR_TYPE_UNSPECIFIED \| NVIDIA_A100_80GB \| NVIDIA_H100_80GB \| AMD_MI300X_192GB \| NVIDIA_A10G_24GB \| NVIDIA_A100_40GB \| NVIDIA_L4_24GB \| NVIDIA_H200_141GB \| NVIDIA_B200_180GB \| AMD_MI325X_256GB \| AMD_MI350X_288GB \| NVIDIA_B300_288GB \| NVIDIA_GB200 \| NVIDIA_GB300 \| NVIDIA_VR200 \| AMD_MI355X \| AMD_MI455X` | No | — |
+| `precision` | `PRECISION_UNSPECIFIED \| FP16 \| FP8 \| FP8_MM \| FP8_AR \| FP8_MM_KV_ATTN \| FP8_KV \| FP8_MM_V2 \| FP8_V2 \| FP8_MM_KV_ATTN_V2 \| NF4 \| FP4 \| BF16 \| FP4_BLOCKSCALED_MM \| FP4_MX_MOE` | No | — |
+| `maxConcurrencyPerReplica` | `number` | No | The maximum number of concurrent (in-flight) requests a single replica will accept before shedding load. Requests that arrive while a replica is already at this limit are rejected early with HTTP 429 instead of queueing — a per-replica admission gate for controlling tail latency. Availability depends on the deployment configuration. Use validateOnly=true to validate support without creating a deployment. Unsupported configurations reject non-zero values. When unset (0), the platform default is used. |
+| `enableAddons` | `boolean` | No | If true, PEFT addons are enabled for this deployment. |
+| `draftTokenCount` | `number` | No | The number of candidate tokens to generate per step for speculative decoding. Defaults from the base model or its compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `draftModel` | `string` | No | The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model, or the in-checkpoint literals "mtp" or "dspark". If empty, defaults from the base model or auto-selects a compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `ngramSpeculationLength` | `number` | No | The length of previous input sequence to be considered for N-gram speculation. |
+| `enableSessionAffinity` | `boolean` | No | Whether to apply sticky routing based on `user` field. Serverless will be set to true when creating deployment. |
+| `directRouteApiKeys` | `string[]` | No | The set of API keys used to access the direct route deployment. If direct routing is not enabled, this field is unused. |
+| `numPeftDeviceCached` | `number` | No | — |
+| `directRouteType` | `DIRECT_ROUTE_TYPE_UNSPECIFIED \| INTERNET \| GCP_PRIVATE_SERVICE_CONNECT \| AWS_PRIVATELINK` | No | — |
+| `deploymentTemplate` | `string` | No | The name of the deployment template to use for this deployment. Only available to enterprise accounts. |
+| `autoTune` | `object` | No | — |
+| `placement` | `object` | No | The desired geographic region where the deployment must be placed. Exactly one field will be specified. |
+| `maxContextLength` | `number` | No | The maximum context length supported by the model (context window). If set to 0 or not specified, the model's default maximum context length will be used. |
+| `disableDeploymentSizeValidation` | `boolean` | No | Whether the deployment size validation is disabled. |
+| `enableHotLoad` | `boolean` | No | Whether to use hot load for this deployment. |
+| `hotLoadBucketType` | `BUCKET_TYPE_UNSPECIFIED \| MINIO \| S3 \| NEBIUS \| FW_HOSTED` | No | — |
+| `enableHotReloadLatestAddon` | `boolean` | No | Allows up to 1 addon at a time to be loaded, and will merge it into the base model. |
+| `deploymentShape` | `string` | No | The name of the deployment shape that this deployment is using. On the server side, this will be replaced with the deployment shape version name. On create, may also be "default": the server picks a default validated shape version for the base model. Prefer this over manual accelerator_type/accelerator_count sizing; use MatchDeploymentShapeVersions to find a compatible shape for a model. |
+| `activeModelVersion` | `string` | No | Deprecated: the model-version rollout path has no production usage. The model version that is currently active and applied to running replicas of a deployment. |
+| `targetModelVersion` | `string` | No | Deprecated: the model-version rollout path has no production usage. The target model version that is being rolled out to the deployment. In a ready steady state, the target model version is the same as the active model version. |
+| `hotLoadBucketUrl` | `string` | No | — |
+| `pricingPlanId` | `string` | No | Optional pricing plan ID for custom billing configuration. If set, this deployment will use the pricing plan's billing rules instead of default billing behavior. |
+| `hideAcceleratorCount` | `boolean` | No | Whether to hide the accelerator count and type for deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTrainerJob` | `string` | No | — |
+| `hideReplicaCount` | `boolean` | No | Whether to hide the replica count and related stats for the deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTransitionType` | `HOT_LOAD_TRANSITION_TYPE_UNSPECIFIED \| ASYNC \| SYNC` | No | — |
+| `preemptible` | `boolean` | No | When true, this deployment runs as preemptible. |
+| `reservationTarget` | `string` | No | If specified, this deployment will consume from the specified reservation. If not specified, the deployment consume non-targeted reservations or use the on-demand pool. |
+| `tenantId` | `string` | No | Opaque Microsoft Foundry tenant ID associated with this single-tenant PTU deployment. May be set only for deployments in accounts/msft-foundry-prod and is immutable after creation. When omitted for that account, it defaults to `msft-foundry-prod`. Customer-specific values must start with the `msft-foundry-prod-` prefix. |
+| `rateLimitLoadTargets` | `Record<string, number>` | No | Map of load metric names to the thresholds used for dedicated-deployment rate limiting. Keys and values use the same units as autoscaling_policy.load_targets so the two thresholds can be compared. An empty map disables dedicated-deployment rate limiting. |
+
+<AccordionGroup>
+<Accordion title="autoscalingPolicy full type">
+
+```text
+{
+  scaleUpWindow?: string,
+  scaleDownWindow?: string,
+  scaleToZeroWindow?: string,
+  loadTargets?: Record<string, number>,
+  scalingSchedules?: Record<string, {
+    minReplicaCount: number,
+    schedule: string,
+    duration: string,
+    timezone: string,
+    description?: string,
+    disabled?: boolean
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="autoTune full type">
+
+```text
+{
+  longPrompt?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  region?: REGION_UNSPECIFIED | US_IOWA_1 | US_VIRGINIA_1 | US_VIRGINIA_2 | US_ILLINOIS_1 | AP_TOKYO_1 | US_ARIZONA_1 | US_TEXAS_1 | US_ILLINOIS_2 | EU_FRANKFURT_1 | US_TEXAS_2 | EU_ICELAND_2 | US_WASHINGTON_1 | US_WASHINGTON_2 | US_WASHINGTON_3 | AP_TOKYO_2 | US_CALIFORNIA_1 | US_UTAH_1 | US_ARIZONA_3 | US_GEORGIA_1 | US_GEORGIA_2 | US_WASHINGTON_4 | NA_BRITISHCOLUMBIA_1 | US_GEORGIA_4 | US_NEWYORK_1 | EU_NETHERLANDS_1 | US_WASHINGTON_5 | US_MINNESOTA_1 | US_CALIFORNIA_2 | NA_BRITISHCOLUMBIA_2 | AP_MALAYSIA_2 | US_OREGON_1 | NA_BRITISHCOLUMBIA_3 | AP_NEWSOUTHWALES_1 | AP_TAIWAN_1 | AP_INDIA_1 | AP_MALAYSIA_3 | AP_INDIA_3,
+  multiRegion?: MULTI_REGION_UNSPECIFIED | GLOBAL | US | EUROPE | APAC | CANADA | NOT_US | NA,
+  regions?: (REGION_UNSPECIFIED | US_IOWA_1 | US_VIRGINIA_1 | US_VIRGINIA_2 | US_ILLINOIS_1 | AP_TOKYO_1 | US_ARIZONA_1 | US_TEXAS_1 | US_ILLINOIS_2 | EU_FRANKFURT_1 | US_TEXAS_2 | EU_ICELAND_2 | US_WASHINGTON_1 | US_WASHINGTON_2 | US_WASHINGTON_3 | AP_TOKYO_2 | US_CALIFORNIA_1 | US_UTAH_1 | US_ARIZONA_3 | US_GEORGIA_1 | US_GEORGIA_2 | US_WASHINGTON_4 | NA_BRITISHCOLUMBIA_1 | US_GEORGIA_4 | US_NEWYORK_1 | EU_NETHERLANDS_1 | US_WASHINGTON_5 | US_MINNESOTA_1 | US_CALIFORNIA_2 | NA_BRITISHCOLUMBIA_2 | AP_MALAYSIA_2 | US_OREGON_1 | NA_BRITISHCOLUMBIA_3 | AP_NEWSOUTHWALES_1 | AP_TAIWAN_1 | AP_INDIA_1 | AP_MALAYSIA_3 | AP_INDIA_3)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | Human-readable display name of the deployment. e.g. "My Deployment" Must be fewer than 64 characters long. |
+| `description` | `string \| null` | No | Description of the deployment. |
+| `createTime` | `string \| null` | No | The creation time of the deployment. |
+| `purgeTime` | `string \| null` | No | The time at which the resource will be hard deleted. |
+| `deleteTime` | `string \| null` | No | The time at which the resource will be soft deleted. |
+| `createdBy` | `string \| null` | No | The email address of the user who created this deployment. |
+| `state` | `string \| null` | No | - CREATING: The deployment is still being created. - READY: The deployment is ready to be used. - DELETING: The deployment is being deleted. - FAILED: The deployment failed to be created. See the `status` field for additional details on why it failed. - UPDATING: There are in-progress updates happening with the deployment. - DELETED: The deployment is soft-deleted. - PARTIAL_READY: At least one replica is Ready and GPU billing has started. READY means the full release is ready. - PREEMPTED: A preemptible deployment lost all Ready replicas to preemption. It returns to READY once a replica is Ready again. |
+| `status` | `object \| null` | No | — |
+| `annotations` | `Record<string, string> \| null` | No | Annotations to identify deployment properties. Key/value pairs may be used by external tools or other services. Responses to regular account users include only customer-owned tags with keys under the "custom/" prefix. |
+| `minReplicaCount` | `number \| null` | No | The minimum number of replicas. If not specified, the default is 0. |
+| `maxReplicaCount` | `number \| null` | No | The maximum number of replicas. If not specified, the default is max(min_replica_count, 1). May be set to 0 to downscale the deployment to 0. |
+| `maxWithRevocableReplicaCount` | `number \| null` | No | Deprecated: revocable deployment capacity is no longer supported. Existing deployments may clear this field by setting it to 0. |
+| `desiredReplicaCount` | `number \| null` | No | The desired number of replicas for this deployment. This represents the target replica count that the system is trying to achieve. |
+| `replicaCount` | `number \| null` | No | — |
+| `autoscalingPolicy` | `object \| null` | No | — |
+| `baseModel` | `string \| null` | No | — |
+| `acceleratorCount` | `number \| null` | No | The number of accelerators used per replica. If not specified, the default is the estimated minimum required by the base model. |
+| `acceleratorType` | `string \| null` | No | — |
+| `precision` | `string \| null` | No | — |
+| `maxConcurrencyPerReplica` | `number \| null` | No | The maximum number of concurrent (in-flight) requests a single replica will accept before shedding load. Requests that arrive while a replica is already at this limit are rejected early with HTTP 429 instead of queueing — a per-replica admission gate for controlling tail latency. Availability depends on the deployment configuration. Use validateOnly=true to validate support without creating a deployment. Unsupported configurations reject non-zero values. When unset (0), the platform default is used. |
+| `cluster` | `string \| null` | No | If set, this deployment is deployed to a cloud-premise cluster. |
+| `enableAddons` | `boolean \| null` | No | If true, PEFT addons are enabled for this deployment. |
+| `draftTokenCount` | `number \| null` | No | The number of candidate tokens to generate per step for speculative decoding. Defaults from the base model or its compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `draftModel` | `string \| null` | No | The draft model name for speculative decoding. e.g. accounts/fireworks/models/my-draft-model, or the in-checkpoint literals "mtp" or "dspark". If empty, defaults from the base model or auto-selects a compatible in-checkpoint drafter. Set CreateDeploymentRequest.disable_speculative_decoding to true to disable this defaulting behavior. |
+| `ngramSpeculationLength` | `number \| null` | No | The length of previous input sequence to be considered for N-gram speculation. |
+| `enableSessionAffinity` | `boolean \| null` | No | Whether to apply sticky routing based on `user` field. Serverless will be set to true when creating deployment. |
+| `directRouteApiKeys` | `string[] \| null` | No | The set of API keys used to access the direct route deployment. If direct routing is not enabled, this field is unused. |
+| `numPeftDeviceCached` | `number \| null` | No | — |
+| `directRouteType` | `string \| null` | No | — |
+| `directRouteHandle` | `string \| null` | No | The handle for calling a direct route. The meaning of the handle depends on the direct route type of the deployment: INTERNET -&gt; The host name for accessing the deployment GCP_PRIVATE_SERVICE_CONNECT -&gt; The service attachment name used to create the PSC endpoint. AWS_PRIVATELINK -&gt; The service name used to create the VPC endpoint. |
+| `deploymentTemplate` | `string \| null` | No | The name of the deployment template to use for this deployment. Only available to enterprise accounts. |
+| `autoTune` | `object \| null` | No | — |
+| `placement` | `object \| null` | No | The desired geographic region where the deployment must be placed. Exactly one field will be specified. |
+| `region` | `string \| null` | No | — |
+| `maxContextLength` | `number \| null` | No | The maximum context length supported by the model (context window). If set to 0 or not specified, the model's default maximum context length will be used. |
+| `updateTime` | `string \| null` | No | The update time for the deployment. |
+| `disableDeploymentSizeValidation` | `boolean \| null` | No | Whether the deployment size validation is disabled. |
+| `enableHotLoad` | `boolean \| null` | No | Whether to use hot load for this deployment. |
+| `hotLoadBucketType` | `string \| null` | No | — |
+| `enableHotReloadLatestAddon` | `boolean \| null` | No | Allows up to 1 addon at a time to be loaded, and will merge it into the base model. |
+| `deploymentShape` | `string \| null` | No | The name of the deployment shape that this deployment is using. On the server side, this will be replaced with the deployment shape version name. On create, may also be "default": the server picks a default validated shape version for the base model. Prefer this over manual accelerator_type/accelerator_count sizing; use MatchDeploymentShapeVersions to find a compatible shape for a model. |
+| `activeModelVersion` | `string \| null` | No | Deprecated: the model-version rollout path has no production usage. The model version that is currently active and applied to running replicas of a deployment. |
+| `targetModelVersion` | `string \| null` | No | Deprecated: the model-version rollout path has no production usage. The target model version that is being rolled out to the deployment. In a ready steady state, the target model version is the same as the active model version. |
+| `replicaStats` | `object \| null` | No | — |
+| `hotLoadBucketUrl` | `string \| null` | No | — |
+| `pricingPlanId` | `string \| null` | No | Optional pricing plan ID for custom billing configuration. If set, this deployment will use the pricing plan's billing rules instead of default billing behavior. |
+| `hideAcceleratorCount` | `boolean \| null` | No | Whether to hide the accelerator count and type for deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTrainerJob` | `string \| null` | No | — |
+| `hideReplicaCount` | `boolean \| null` | No | Whether to hide the replica count and related stats for the deployment. Output-only signal used by the console to hide infra details; setting it is restricted to superusers. |
+| `hotLoadTransitionType` | `string \| null` | No | — |
+| `preemptible` | `boolean \| null` | No | When true, this deployment runs as preemptible. |
+| `reservationTarget` | `string \| null` | No | If specified, this deployment will consume from the specified reservation. If not specified, the deployment consume non-targeted reservations or use the on-demand pool. |
+| `tenantId` | `string \| null` | No | Opaque Microsoft Foundry tenant ID associated with this single-tenant PTU deployment. May be set only for deployments in accounts/msft-foundry-prod and is immutable after creation. When omitted for that account, it defaults to `msft-foundry-prod`. Customer-specific values must start with the `msft-foundry-prod-` prefix. |
+| `supportsAutoscaling` | `boolean \| null` | No | Whether the deployment's engine is autoscaling-eligible (not whether an autoscaling policy is set). Derived from `engine`, which is superuser-only. |
+| `rateLimitLoadTargets` | `Record<string, number> \| null` | No | Map of load metric names to the thresholds used for dedicated-deployment rate limiting. Keys and values use the same units as autoscaling_policy.load_targets so the two thresholds can be compared. An empty map disables dedicated-deployment rate limiting. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoscalingPolicy full type">
+
+```text
+{
+  scaleUpWindow?: string | null,
+  scaleDownWindow?: string | null,
+  scaleToZeroWindow?: string | null,
+  loadTargets?: Record<string, number> | null,
+  scalingSchedules?: Record<string, {
+    minReplicaCount?: number | null,
+    schedule?: string | null,
+    duration?: string | null,
+    timezone?: string | null,
+    description?: string | null,
+    disabled?: boolean | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoTune full type">
+
+```text
+{
+  longPrompt?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  region?: string | null,
+  multiRegion?: string | null,
+  regions?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replicaStats full type">
+
+```text
+{
+  pendingSchedulingReplicaCount?: number | null,
+  downloadingModelReplicaCount?: number | null,
+  initializingReplicaCount?: number | null,
+  readyReplicaCount?: number | null,
+  revocableReplicaCount?: number | null,
+  effectiveReplicaCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

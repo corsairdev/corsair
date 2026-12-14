@@ -1,0 +1,189 @@
+---
+title: "Linear API: Git Automation States"
+sidebarTitle: "Git Automation States"
+description: "Linear API reference for Git Automation States: 3 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`gitAutomationStates.create`
+
+Creates a rule that maps a Git event to an issue status for a team. Requires permission to manage that team. Rules cannot be created for retired teams.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.gitAutomationStates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The automation state to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  event: draft | merge | mergeable | review | start,
+  id?: string | null,
+  stateId?: string | null,
+  targetBranchId?: string | null,
+  teamId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitAutomationState` | `object \| null` | No | The automation state that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitAutomationState full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  event?: string | null,
+  id?: string | null,
+  state?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  targetBranch?: {
+    id?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`gitAutomationStates.delete`
+
+Permanently deletes a Git automation rule. Requires permission to manage its team. Removing a branch-specific rule allows the team’s default for that event to apply again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.gitAutomationStates.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the automation state to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## update
+
+`gitAutomationStates.update`
+
+Updates the status, branch scope, or event of an existing rule. Requires permission to manage its team, and the team must not be retired. Omitted fields keep their values.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.gitAutomationStates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the state to update. |
+| `input` | `object` | Yes | The state to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  event?: draft | merge | mergeable | review | start | null,
+  stateId?: string | null,
+  targetBranchId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gitAutomationState` | `object \| null` | No | The automation state that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="gitAutomationState full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  event?: string | null,
+  id?: string | null,
+  state?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  targetBranch?: {
+    id?: string | null
+  } | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

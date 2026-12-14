@@ -1,0 +1,173 @@
+---
+title: "Feathery API: One Time Links"
+sidebarTitle: "One Time Links"
+description: "Feathery API reference for One Time Links: 3 `feathery.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Feathery API reference](/plugins/feathery/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`oneTimeLinks.create`
+
+Create a restricted access link for a form submission. The output contains the access URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.oneTimeLinks.create({
+	form: 'My Form',
+	user_id: 'alice_smith_submission',
+	fields: { client_name: 'Acme' },
+	expires_in: 604800,
+	single_use: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `string` | Yes | The ID, slug, or name of the form the link opens. |
+| `user_id` | `string` | No | A new or existing user ID. If not provided, a random ID is generated and returned. An existing user ID reuses that submission instead of starting a new one, except with collaborator_email, which needs a new user ID. |
+| `fields` | `Record<string, JsonValue>` | No | A mapping from field identifier (ID or Internal ID) to the value to prefill on the submission. Prefilled values do not trigger field change rules or integrations. |
+| `expires_in` | `number \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `single_use` | `boolean` | No | A single-use link binds to the first device that opens it, and is refused everywhere else. Defaults to true. Send false for a link that can be reopened on any device until it expires. |
+| `collaborator_email` | `string` | No | The collaborator the link is for. Only supported on collaborative forms, and required when the form accepts collaborative submissions only. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  url?: string | null,
+  user_id?: string | null,
+  collaborator_id?: any | null,
+  expires_at?: string | null,
+  single_use?: boolean | null,
+  status?: string | null,
+  redeemed_at?: any | null,
+  revoked_at?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`oneTimeLinks.list`
+
+List one-time link statuses for a form, omitting the credential and URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.feathery.api.oneTimeLinks.list({ form: 'My Form' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form` | `string` | No | Only return links for this form, specified by ID, slug, or name. |
+| `user_id` | `string` | No | Only return links for this submission. |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  count?: number | null,
+  next?: any | null,
+  previous?: any | null,
+  total_pages?: number | null,
+  current_page?: number | null,
+  results?: {
+    id?: string | null,
+    user_id?: string | null,
+    collaborator_id?: any | null,
+    expires_at?: string | null,
+    single_use?: boolean | null,
+    status?: string | null,
+    redeemed_at?: string | null,
+    revoked_at?: any | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revoke
+
+`oneTimeLinks.revoke`
+
+Revoke a specific one-time link. The link stops opening its form immediately, and the response returns the link in its final state rather than an empty body. Revoking a link that is already revoked leaves it unchanged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.feathery.api.oneTimeLinks.revoke({ link_id: '0f8c1e2a-1b3d-4a5e-9c77-2f6b0d4e8a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  collaborator_id?: any | null,
+  expires_at?: string | null,
+  single_use?: boolean | null,
+  status?: string | null,
+  redeemed_at?: string | null,
+  revoked_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,495 @@
+---
+title: "HitPay API: Vendors"
+sidebarTitle: "Vendors"
+description: "HitPay API reference for Vendors: 8 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPaymentMethod
+
+`vendors.addPaymentMethod`
+
+Send the fields the payment method schema lists. The first payment method of a vendor becomes its primary one. Send an `Idempotency-Key` header to retry safely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.vendors.addPaymentMethod({
+	vendor: '9a12fab4-d112-48af-9d6b-050d650b0a25',
+	country: 'sg',
+	currency: 'SGD',
+	transfer_method: 'example',
+	holder_name: 'Example Payee',
+	holder_type: 'individual',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor` | `string` | Yes | The vendor ID. |
+| `idempotencyKey` | `string` | No | Unique key, up to 255 bytes, that makes a retry safe. A repeat of the same request with the same key within 24 hours returns the first response instead of creating another one. |
+| `country` | `string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `transfer_method` | `string` | Yes | — |
+| `transfer_type` | `string` | No | — |
+| `holder_type` | `individual \| company` | Yes | — |
+| `holder_name` | `string` | Yes | — |
+| `account_number` | `string` | No | — |
+| `bank_swift_code` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  vendor_id?: string | null,
+  is_primary?: boolean | null,
+  country?: string | null,
+  currency?: string | null,
+  transfer_method?: string | null,
+  holder_name?: string | null,
+  bank_name?: string | null | null,
+  account_last4?: string | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`vendors.create`
+
+Create a Bill Pay vendor. Send an `Idempotency-Key` header to retry safely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.vendors.create({ name: 'Example Customer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Unique key, up to 255 bytes, that makes a retry safe. A repeat of the same request with the same key within 24 hours returns the first response instead of creating another one. |
+| `name` | `string` | Yes | — |
+| `tax_id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postal_code?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  tax_id?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  address?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  note?: string | null | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`vendors.get`
+
+Get a single vendor. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.vendors.get({ vendor: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor` | `string` | Yes | The vendor ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  tax_id?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  address?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  note?: string | null | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPaymentMethodSchema
+
+`vendors.getPaymentMethodSchema`
+
+The fields a vendor payment method needs for a country, currency and transfer method. Send the values you have so far; the response lists every remaining field to collect, with its label, type and validation rules — the same shape as `POST /v1/beneficiaries/schema`.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.vendors.getPaymentMethodSchema({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | — |
+| `currency` | `string` | No | — |
+| `transfer_method` | `string` | No | — |
+| `transfer_type` | `string` | No | — |
+| `holder_type` | `individual \| company` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`vendors.list`
+
+List the business's Bill Pay vendors, newest first. The business is resolved from the API key (`X-BUSINESS-API-KEY`) or OAuth bearer token. Needs a business with Bill Pay enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.vendors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string` | No | Matches the vendor name, email or tax ID. |
+| `status` | `all \| active \| archived \| draft` | No | Filter by vendor status. |
+| `per_page` | `5 \| 10 \| 20 \| 25 \| 50 \| 100` | No | Number of vendors per page. Must be one of 5, 10, 20, 25, 50 or 100. |
+| `cursor` | `string \| null` | No | This endpoint uses cursor pagination, not page numbers (a `page` parameter is ignored). Leave `cursor` empty for the first page. For the next page, pass the `meta.next_cursor` value from the previous response (or follow `links.next`). Keep the same `per_page`, and stop when `meta.next_cursor` is `null`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    tax_id?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    address?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null
+    } | null | null,
+    note?: string | null | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  links?: {
+    first?: any | null,
+    last?: any | null,
+    prev?: any | null,
+    next?: string | null | null
+  } | null,
+  meta?: {
+    path?: string | null,
+    per_page?: number | null,
+    next_cursor?: string | null | null,
+    prev_cursor?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPaymentMethods
+
+`vendors.listPaymentMethods`
+
+A vendor's payment methods. Account numbers are cut to their last 4 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.vendors.listPaymentMethods({ vendor: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor` | `string` | Yes | The vendor ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    vendor_id?: string | null,
+    is_primary?: boolean | null,
+    country?: string | null,
+    currency?: string | null,
+    transfer_method?: string | null,
+    holder_name?: string | null,
+    bank_name?: string | null | null,
+    account_last4?: string | null,
+    created_at?: string | null
+  }[] | null,
+  links?: {
+    first?: any | null,
+    last?: any | null,
+    prev?: any | null,
+    next?: string | null | null
+  } | null,
+  meta?: {
+    path?: string | null,
+    per_page?: number | null,
+    next_cursor?: string | null | null,
+    prev_cursor?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removePaymentMethod
+
+`vendors.removePaymentMethod`
+
+The vendor's primary payment method, and one an open bill pays to, cannot be removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.vendors.removePaymentMethod({ vendor: '9a12fab4-d112-48af-9d6b-050d650b0a25', payment_method: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor` | `string` | Yes | The vendor ID. |
+| `payment_method` | `string` | Yes | The payment method ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HitPay accepted the call; it answered with no body. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`vendors.update`
+
+Send only the fields to change. Set `status` to `archived` to archive the vendor, or to `active` to restore it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.vendors.update({ vendor: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor` | `string` | Yes | The vendor ID. |
+| `name` | `string` | No | — |
+| `tax_id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `status` | `active \| archived` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postal_code?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  tax_id?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  address?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  note?: string | null | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

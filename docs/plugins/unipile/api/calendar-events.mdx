@@ -1,0 +1,725 @@
+---
+title: "Unipile API: Calendar Events"
+sidebarTitle: "Calendar Events"
+description: "Unipile API reference for Calendar Events: 8 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`calendarEvents.cancel`
+
+Cancel an event the account organizes and notify the attendees. Google keeps it as cancelled; Outlook moves it to Deleted Items
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unipile.api.calendarEvents.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Identifier of the parent calendar. |
+| `event_id` | `string` | Yes | ID of the event to cancel. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `comment` | `string` | No | A message about the cancellation sent to the attendees. Only available for outlook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`calendarEvents.create`
+
+Create an event (timed: date_time plus IANA timezone; all-day: date). Attendees are invited by the provider; leave conference.url out to ask for a native Meet or Teams link
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.calendarEvents.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Identifier of the parent calendar. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `title` | `string` | Yes | The title of the event. |
+| `body` | `string` | No | The body of the event. |
+| `location` | `string` | No | The location of the event. |
+| `background_color` | `string` | No | Background color of the calendar in hexadecimal format. For Google we match the closest palette available |
+| `transparency` | `opaque \| transparent` | No | The transparency of the event. - `opaque` does block time on the calendar and is equivalent to setting Show me as to Busy in the Calendar UI. |
+| `visibility` | `public \| private` | No | The visibility of the event. - `public` is visible to all. - `private` is visible only to the calendar owner. |
+| `conference` | `object` | No | A conference to generate or attach to the event. The way the conference is associated with the event may vary depending on the calendar and the selected provider: it can be generated and hosted natively by the provider (e.g. |
+| `is_attendees_list_hidden` | `boolean` | No | Is the attendees list hidden for attendees. |
+| `attendees` | `object[]` | Yes | — |
+| `recurrence` | `string[]` | No | List of RRULE, EXRULE, RDATE and EXDATE lines for a recurring event, as specified in RFC5545. |
+| `start` | `object` | Yes | The start date and time of the event. Use date for all day events. |
+| `end` | `object` | Yes | The end date and time of the event. Use date for all day events. |
+| `notify` | `all \| externalOnly \| none` | No | Only available for google, guests to send updates to: - `all`: Notify all guests. - `externalOnly`: Notify only guests not on the calendar's domain. - `none`: Do not notify any guests. |
+| `timezone` | `string` | No | The IANA timezone the event is expressed in (e.g. `Europe/Paris`). Defaults to UTC when omitted. |
+
+<AccordionGroup>
+<Accordion title="conference full type">
+
+```text
+{
+  provider: google_meet | zoom | skype | teams | unknown,
+  conference_id?: string,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  email: string,
+  type?: required | optional
+}[]
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  type: datetime,
+  date_time: string,
+  timezone?: string
+} | {
+  type: date,
+  date: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  type: datetime,
+  date_time: string,
+  timezone?: string
+} | {
+  type: date,
+  date: string,
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the calendar event. |
+| `master_event_id` | `string \| null` | No | If event instance, the ID of the master event. |
+| `calendar_id` | `string` | Yes | The ID of the calendar the event belongs to. |
+| `ical_uid` | `string \| null` | No | The iCalendar UID (RFC5545 UID) of the event. Unlike `id`, it is shared by every copy of the event across the calendars of its attendees, and stays stable when… |
+| `created_at` | `string` | Yes | The date the event was created. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SSZ). |
+| `updated_at` | `string` | Yes | The date the event was last updated. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `title` | `string` | Yes | The title of the event. |
+| `body` | `string \| null` | No | The body of the event. |
+| `location` | `string \| null` | No | The location of the event. |
+| `is_cancelled` | `boolean` | Yes | Is the event cancelled. |
+| `is_all_day` | `boolean` | Yes | Is the event all day. |
+| `is_attendees_list_hidden` | `boolean` | Yes | Is the attendees list hidden for attendees. |
+| `attendees` | `object[] \| null` | No | The attendees of the event. |
+| `start` | `object` | Yes | The start date and time of the event. |
+| `end` | `object` | Yes | The end date and time of the event. |
+| `recurrence` | `string[] \| null` | No | List of RRULE, EXRULE, RDATE and EXDATE lines for a recurring event, as specified in RFC5545. |
+| `organizer` | `object` | Yes | — |
+| `conference` | `object \| null` | No | — |
+| `visibility` | `string` | Yes | The visibility of the event. - `public` is visible to all. - `private` is visible only to the calendar owner. |
+| `transparency` | `string` | Yes | The transparency of the event. - `opaque` does block time on the calendar and is equivalent to setting Show me as to Busy in the Calendar UI. |
+| `event_type` | `string` | Yes | The type of the event (`birthday`, `fromGmail`, `outOfOffice`...) |
+| `timezone` | `string \| null` | No | The IANA timezone when start and end share the same timezone (e.g. `Europe/Paris`). Omitted when they differ; use `start.timezone` and `end.timezone` instead. |
+| `background_color` | `string \| null` | No | Background color of the calendar in hexadecimal format. |
+| `text_color` | `string \| null` | No | Foreground color of the event in hexadecimal format. |
+| `specifics` | `any \| null` | No | Object containing provider-specific calendar event data. |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null,
+  comment?: string | null,
+  is_organizer: boolean,
+  is_self: boolean,
+  is_optional: boolean,
+  is_resource: boolean,
+  type: string,
+  response_status: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  type?: string | null,
+  date_time?: string | null,
+  timezone?: string | null,
+  date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  type?: string | null,
+  date_time?: string | null,
+  timezone?: string | null,
+  date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organizer full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="conference full type">
+
+```text
+{
+  provider: string,
+  hosting: string,
+  conference_id?: string | null,
+  url: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`calendarEvents.delete`
+
+Delete an event from the account's calendar permanently. To call off a meeting you organize and notify attendees, use calendarEvents.cancel
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.calendarEvents.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Identifier of the parent calendar. |
+| `event_id` | `string` | Yes | ID of the event to delete. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`calendarEvents.get`
+
+Get one event with its attendees and their responses (Outlook invitations show only the account's own response)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.calendarEvents.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Identifier of the parent calendar. |
+| `event_id` | `string` | Yes | Identifier of the event to retrieve |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the calendar event. |
+| `master_event_id` | `string \| null` | No | If event instance, the ID of the master event. |
+| `calendar_id` | `string` | Yes | The ID of the calendar the event belongs to. |
+| `ical_uid` | `string \| null` | No | The iCalendar UID (RFC5545 UID) of the event. Unlike `id`, it is shared by every copy of the event across the calendars of its attendees, and stays stable when… |
+| `created_at` | `string` | Yes | The date the event was created. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SSZ). |
+| `updated_at` | `string` | Yes | The date the event was last updated. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `title` | `string` | Yes | The title of the event. |
+| `body` | `string \| null` | No | The body of the event. |
+| `location` | `string \| null` | No | The location of the event. |
+| `is_cancelled` | `boolean` | Yes | Is the event cancelled. |
+| `is_all_day` | `boolean` | Yes | Is the event all day. |
+| `is_attendees_list_hidden` | `boolean` | Yes | Is the attendees list hidden for attendees. |
+| `attendees` | `object[] \| null` | No | The attendees of the event. |
+| `start` | `object` | Yes | The start date and time of the event. |
+| `end` | `object` | Yes | The end date and time of the event. |
+| `recurrence` | `string[] \| null` | No | List of RRULE, EXRULE, RDATE and EXDATE lines for a recurring event, as specified in RFC5545. |
+| `organizer` | `object` | Yes | — |
+| `conference` | `object \| null` | No | — |
+| `visibility` | `string` | Yes | The visibility of the event. - `public` is visible to all. - `private` is visible only to the calendar owner. |
+| `transparency` | `string` | Yes | The transparency of the event. - `opaque` does block time on the calendar and is equivalent to setting Show me as to Busy in the Calendar UI. |
+| `event_type` | `string` | Yes | The type of the event (`birthday`, `fromGmail`, `outOfOffice`...) |
+| `timezone` | `string \| null` | No | The IANA timezone when start and end share the same timezone (e.g. `Europe/Paris`). Omitted when they differ; use `start.timezone` and `end.timezone` instead. |
+| `background_color` | `string \| null` | No | Background color of the calendar in hexadecimal format. |
+| `text_color` | `string \| null` | No | Foreground color of the event in hexadecimal format. |
+| `specifics` | `any \| null` | No | Object containing provider-specific calendar event data. |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null,
+  comment?: string | null,
+  is_organizer: boolean,
+  is_self: boolean,
+  is_optional: boolean,
+  is_resource: boolean,
+  type: string,
+  response_status: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  type?: string | null,
+  date_time?: string | null,
+  timezone?: string | null,
+  date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  type?: string | null,
+  date_time?: string | null,
+  timezone?: string | null,
+  date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organizer full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="conference full type">
+
+```text
+{
+  provider: string,
+  hosting: string,
+  conference_id?: string | null,
+  url: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calendarEvents.list`
+
+List the events in a calendar between two dates, with paging; cancelled events are included unless is_cancelled is false. Outlook does not refresh other attendees' responses on invitations
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.calendarEvents.list({ account_id: 'acc_9f2c1d7e', calendar_id: 'primary', start: '2026-11-02T00:00:00Z', end: '2026-11-09T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Identifier of the calendar. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `is_cancelled` | `boolean` | No | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `ical_uid` | `string` | No | — |
+| `location` | `string` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `busy` | `boolean` | No | — |
+| `updated_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `attendees` | `string` | No | — |
+| `event_type` | `string` | No | — |
+| `expand_recurring` | `boolean` | No | — |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  master_event_id?: string | null,
+  calendar_id: string,
+  ical_uid?: string | null,
+  created_at: string,
+  updated_at: string,
+  title: string,
+  body?: string | null,
+  location?: string | null,
+  is_cancelled: boolean,
+  is_all_day: boolean,
+  is_attendees_list_hidden: boolean,
+  attendees?: any[] | null,
+  start: Record<string, any>,
+  end: Record<string, any>,
+  recurrence?: string[] | null,
+  organizer: Record<string, any>,
+  conference?: Record<string, any> | null,
+  visibility: string,
+  transparency: string,
+  event_type: string,
+  timezone?: string | null,
+  background_color?: string | null,
+  text_color?: string | null,
+  specifics?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## respond
+
+`calendarEvents.respond`
+
+Answer an invitation: yes, maybe or no, with an optional comment. The organizer sees it; on Outlook, declining removes the event
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.calendarEvents.respond({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Identifier of the parent calendar. |
+| `event_id` | `string` | Yes | ID of the event to respond to. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `status` | `yes \| maybe \| no` | Yes | The response of the connected account to the invitation. - `yes` accepts the invitation. - `maybe` accepts the invitation tentatively. - `no` declines the invitation. |
+| `comment` | `string` | No | A comment sent to the organizer along with the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## restore
+
+`calendarEvents.restore`
+
+Restore an event the account cancelled. Google Calendar only, organizer only, while Google still has it
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.calendarEvents.restore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Identifier of the parent calendar. |
+| `event_id` | `string` | Yes | ID of the event to restore. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`calendarEvents.update`
+
+Change an event; send only the fields that change. A series ID edits the whole series, an occurrence ID just that one. Attendees may be notified
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.calendarEvents.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Identifier of the parent calendar. |
+| `event_id` | `string` | Yes | ID of the event to update. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `title` | `string` | No | The title of the event. |
+| `body` | `string` | No | The body of the event. |
+| `location` | `string` | No | The location of the event. |
+| `background_color` | `string` | No | Background color of the calendar in hexadecimal format. For Google we match the closest palette available |
+| `transparency` | `opaque \| transparent` | No | The transparency of the event. - `opaque` does block time on the calendar and is equivalent to setting Show me as to Busy in the Calendar UI. |
+| `visibility` | `public \| private` | No | The visibility of the event. - `public` is visible to all. - `private` is visible only to the calendar owner. |
+| `conference` | `object \| null` | No | A conference to generate or attach, or `null` to remove the conference currently on the event. |
+| `is_attendees_list_hidden` | `boolean` | No | Is the attendees list hidden for attendees. |
+| `attendees` | `object[]` | No | — |
+| `recurrence` | `string[]` | No | List of RRULE, EXRULE, RDATE and EXDATE lines for a recurring event, as specified in RFC5545. |
+| `start` | `object` | No | The start date and time of the event. |
+| `end` | `object` | No | The end date and time of the event. |
+| `notify` | `all \| externalOnly \| none` | No | Only available for google, guests to send updates to: - `all`: Notify all guests. - `externalOnly`: Notify only guests not on the calendar's domain. - `none`: Do not notify any guests. |
+| `timezone` | `string` | No | The IANA timezone the event is expressed in (e.g. `Europe/Paris`). Defaults to UTC when omitted. |
+
+<AccordionGroup>
+<Accordion title="conference full type">
+
+```text
+{
+  provider: google_meet | zoom | skype | teams | unknown,
+  conference_id?: string,
+  url?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  email: string,
+  type?: required | optional
+}[]
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  type: datetime,
+  date_time: string,
+  timezone?: string
+} | {
+  type: date,
+  date: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  type: datetime,
+  date_time: string,
+  timezone?: string
+} | {
+  type: date,
+  date: string,
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the calendar event. |
+| `master_event_id` | `string \| null` | No | If event instance, the ID of the master event. |
+| `calendar_id` | `string` | Yes | The ID of the calendar the event belongs to. |
+| `ical_uid` | `string \| null` | No | The iCalendar UID (RFC5545 UID) of the event. Unlike `id`, it is shared by every copy of the event across the calendars of its attendees, and stays stable when… |
+| `created_at` | `string` | Yes | The date the event was created. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SSZ). |
+| `updated_at` | `string` | Yes | The date the event was last updated. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `title` | `string` | Yes | The title of the event. |
+| `body` | `string \| null` | No | The body of the event. |
+| `location` | `string \| null` | No | The location of the event. |
+| `is_cancelled` | `boolean` | Yes | Is the event cancelled. |
+| `is_all_day` | `boolean` | Yes | Is the event all day. |
+| `is_attendees_list_hidden` | `boolean` | Yes | Is the attendees list hidden for attendees. |
+| `attendees` | `object[] \| null` | No | The attendees of the event. |
+| `start` | `object` | Yes | The start date and time of the event. |
+| `end` | `object` | Yes | The end date and time of the event. |
+| `recurrence` | `string[] \| null` | No | List of RRULE, EXRULE, RDATE and EXDATE lines for a recurring event, as specified in RFC5545. |
+| `organizer` | `object` | Yes | — |
+| `conference` | `object \| null` | No | — |
+| `visibility` | `string` | Yes | The visibility of the event. - `public` is visible to all. - `private` is visible only to the calendar owner. |
+| `transparency` | `string` | Yes | The transparency of the event. - `opaque` does block time on the calendar and is equivalent to setting Show me as to Busy in the Calendar UI. |
+| `event_type` | `string` | Yes | The type of the event (`birthday`, `fromGmail`, `outOfOffice`...) |
+| `timezone` | `string \| null` | No | The IANA timezone when start and end share the same timezone (e.g. `Europe/Paris`). Omitted when they differ; use `start.timezone` and `end.timezone` instead. |
+| `background_color` | `string \| null` | No | Background color of the calendar in hexadecimal format. |
+| `text_color` | `string \| null` | No | Foreground color of the event in hexadecimal format. |
+| `specifics` | `any \| null` | No | Object containing provider-specific calendar event data. |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null,
+  comment?: string | null,
+  is_organizer: boolean,
+  is_self: boolean,
+  is_optional: boolean,
+  is_resource: boolean,
+  type: string,
+  response_status: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  type?: string | null,
+  date_time?: string | null,
+  timezone?: string | null,
+  date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  type?: string | null,
+  date_time?: string | null,
+  timezone?: string | null,
+  date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="organizer full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="conference full type">
+
+```text
+{
+  provider: string,
+  hosting: string,
+  conference_id?: string | null,
+  url: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,205 @@
+---
+title: "Digits API: Source Products"
+sidebarTitle: "Source Products"
+description: "Digits API reference for Source Products: 2 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`sourceProducts.list`
+
+List the products provided by this source. Requires scope: `source:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.sourceProducts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalIds` | `string[]` | No | Optional filter by external IDs. |
+| `limit` | `number` | No | The number of items to return per request. |
+| `cursor` | `string` | No | Cursor for pagination. |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  externalId?: string | null,
+  digitsId?: string | null,
+  name?: string | null,
+  unitPrice?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  description?: string | null,
+  taxable?: boolean | null,
+  sku?: string | null,
+  active?: boolean | null,
+  variants?: {
+    externalId?: string | null,
+    digitsId?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    description?: string | null,
+    prices?: {
+      externalId?: string | null,
+      digitsId?: string | null,
+      type?: string | null,
+      unitPrice?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`sourceProducts.sync`
+
+Batch sync endpoint to create, update, and delete products. Idempotence and deduplication is handled via the external_id field on each product. Requires scope: `source:sync`.
+
+**Risk:** `write`
+
+```ts
+await corsair.digits.api.sourceProducts.sync({
+	products: [{ externalId: 'example', name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | Products is a batch of products to sync. Products are stored for this particular source and can be referenced by their external IDs. |
+| `entity` | `object` | No | Entity whose connection scopes the request. Optional unless using an organization-level token. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  externalId: string,
+  name: string,
+  unitPrice?: {
+    amount: number,
+    code: string
+  },
+  description?: string,
+  taxable?: boolean,
+  sku?: string,
+  active?: boolean,
+  variants?: {
+    externalId: string,
+    name?: string,
+    sku?: string,
+    description?: string,
+    prices?: {
+      externalId: string,
+      type?: UnknownType | Buy | Sell,
+      unitPrice: {
+        amount: number,
+        code: string
+      }
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  externalId?: string | null,
+  digitsId?: string | null,
+  name?: string | null,
+  unitPrice?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  description?: string | null,
+  taxable?: boolean | null,
+  sku?: string | null,
+  active?: boolean | null,
+  variants?: {
+    externalId?: string | null,
+    digitsId?: string | null,
+    name?: string | null,
+    sku?: string | null,
+    description?: string | null,
+    prices?: {
+      externalId?: string | null,
+      digitsId?: string | null,
+      type?: string | null,
+      unitPrice?: {
+        amount?: number | null,
+        code?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

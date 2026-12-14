@@ -1,0 +1,3883 @@
+{
+  "id": "vlmrun",
+  "displayName": "VLM Run",
+  "description": "Run VLM Run visual agent executions, structured media extraction, and Gateway model requests. Manage files, skills and prediction results.",
+  "npmPackageName": "@corsair-dev/vlmrun",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 56,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_route_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "vlmrun.api.agentChat.create",
+      "shortPath": "agentChat.create",
+      "description": "Run an agent chat completion. Billing depends on the model and token usage. Priority requests cost 1.8 times the standard rate when selected.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the completion"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "vlmrun-orion-1 | vlmrun-orion-1:auto | vlmrun-orion-1:fast | vlmrun-orion-1:pro | vlmrun-orion-2 | vlmrun-orion-2:auto | string | null",
+            "description": "VLM Run Agent model to use for completion. When omitted, the skill's vlmrun.yaml model is used; otherwise the agent default."
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ role?: user | assistant | system | developer | tool, content?: string | { type: text | image_url | video_url | audio_url | file_url | input_file, text?: string | null, image_url?: { url: string, detail?: auto | low | high } | string | null, video_url?: { url: string } | null, audio_url?: { url: string } | null, file_url?: { url: string } | null, file_id?: string | null }[] | null, name?: string | null, tool_call_id?: string | null, tool_calls?: { id: string, function: { arguments: string, name: string }, type: function }[] | null }[]",
+            "description": "Messages to complete"
+          },
+          {
+            "key": "max_tokens",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of tokens to generate"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of completions to generate"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number",
+            "description": "Temperature of the sampling distribution"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number",
+            "description": "Cumulative probability of parameter highest probability vocabulary tokens to keep for nucleus sampling"
+          },
+          {
+            "key": "top_k",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of highest probability vocabulary tokens to keep for top-k-filtering"
+          },
+          {
+            "key": "logprobs",
+            "optional": true,
+            "type": "number | null",
+            "description": "Include the log probabilities on the logprobs most likely tokens, as well the chosen tokens"
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "false",
+            "description": "This operation returns a JSON completion. Leave stream off."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "OpenAI-compatible client tool definitions. By default (``tool_execution=client``) the endpoint returns model ``tool_calls`` for the client to execute (OpenRouter / OpenAI / pydantic-ai protocol). Set ``tool_execution=hybrid`` to also enable server-side tools such as ``execute_code``."
+          },
+          {
+            "key": "tool_choice",
+            "optional": true,
+            "type": "string | {} | null",
+            "description": "OpenAI-compatible tool_choice (``none`` / ``auto`` / ``required`` / specific function). Only used when ``tools`` is set."
+          },
+          {
+            "key": "tool_execution",
+            "optional": true,
+            "type": "client | hybrid | null",
+            "description": "How tools are executed when ``tools`` is set. ``client`` (default): passthrough — all tool_calls returned to the caller. ``hybrid``: server tools (see ``server_tools``) run in-process; only client tool_calls are returned with ``finish_reason=tool_calls``."
+          },
+          {
+            "key": "server_tools",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Server-owned tool names to inject and execute when ``tool_execution=hybrid``. Defaults to ``[\"execute_code\"]``. Unknown names are rejected."
+          },
+          {
+            "key": "expose_server_tool_calls",
+            "optional": true,
+            "type": "boolean",
+            "description": "When True on the native (no client ``tools``) path, stream OpenAI-compatible ``delta.tool_calls`` for server-side tool invocations. Default False keeps the opaque server harness loop (text / preview / think markers only). External agent harnesses that need visible tool_calls should prefer ``tool_execution=hybrid`` instead."
+          },
+          {
+            "key": "preview",
+            "optional": true,
+            "type": "boolean | string[] | null",
+            "description": "Preview card selection for the agent. Accepts: ``True`` to enable all known card types, a ``list[str]`` of card discriminator names (e.g. ``[\"preview.image\", \"preview.grid\"]``) for a focused set, or ``False``/``None`` to disable structured preview output. When enabled, the agent streams ``<preview data='{...json...}'/>`` lines through ``vlmrun.log.print(...)`` for the chosen card types."
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "{ type?: json_schema, schema: {} } | { type?: json_object } | { type?: json_schema, json_schema: {}, name: string, strict?: boolean } | null",
+            "description": "Format of the response"
+          },
+          {
+            "key": "service_tier",
+            "optional": true,
+            "type": "auto | default | standard | flex | priority | null",
+            "description": "Delivery tier for the request. 'standard'/'default' uses baseline rates, 'flex' applies a 50% discount with higher latency, and 'priority' applies a 1.8x premium for highest reliability. When omitted (or 'auto'), the server default ('standard') applies — opt into 'flex'/'priority' explicitly."
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string",
+            "description": "Session UUID for persisting the chat history"
+          },
+          {
+            "key": "session_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "Client-minted session token for IDOR protection (base64url, >=256-bit)"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Additional metadata for the request (e.g., dataset_name, experiment_id, etc.)"
+          },
+          {
+            "key": "skills",
+            "optional": true,
+            "type": "{ type?: string, skill_id?: string | null, skill_name?: string | null, skill_version?: number | string, version?: number | string | null, name?: string | null, description?: string | null, source?: { type?: base64, media_type?: string, data: string } | null, bundle?: string | null }[] | null",
+            "description": "List of agent skills to enable for this request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | any"
+      }
+    },
+    {
+      "path": "vlmrun.api.agentExecutions.create",
+      "shortPath": "agentExecutions.create",
+      "description": "Start a paid execution of a selected agent with a prompt and any referenced files. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ environment?: dev | staging | prod, session_id?: string | null, allow_logging?: boolean, allow_training?: boolean, allow_retention?: boolean, extra?: {} }",
+            "description": "Metadata for the request. Typically captured in {\"vlmrun\": {\"metadata\": {\"environment\": <environment>, ...}}."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ prompt?: string | null, json_schema?: {} | null, tools_type?: document | image | video | multimodal | null, skills?: { type?: string, skill_id?: string | null, skill_name?: string | null, skill_version?: number | string, version?: number | string | null, name?: string | null, description?: string | null, source?: { type?: base64, media_type?: string, data: string } | null, bundle?: string | null }[] | null, selected_tools?: string[] | null, use_context_cache?: boolean, service_tier?: auto | default | standard | flex | priority | null, mode?: agent | program }",
+            "description": "Configuration for the agent execution request."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL to call when the request is completed."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "vlmrun-orion-1 | vlmrun-orion-1:auto | vlmrun-orion-1:fast | vlmrun-orion-1:pro | vlmrun-orion-2 | vlmrun-orion-2:auto | vlmrun-orion-2:pro | string | null",
+            "description": "VLM Run Agent model to use for execution. When omitted, the skill's vlmrun.yaml model is used; otherwise the agent default."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the agent. If not provided, we use the prompt to identify the unique agent."
+          },
+          {
+            "key": "batch",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to process the document in batch mode (async)."
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The inputs to the agent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ elements_processed?: number | null | null, element_type?: string | null | null, credits_used?: number | null | null, steps?: number | null | null, message?: string | null | null, duration_seconds?: number | null, service_tier?: string | null | null, mode_multiplier?: number | null | null, standard_cost_dollars?: number | null | null, cost_dollars?: number | null | null, savings_dollars?: number | null | null } | null",
+            "description": "Response model for credit usage metrics."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier of the agent execution response."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the agent"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "any | null",
+            "description": "The response from the model."
+          },
+          {
+            "key": "execution_mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "How the execution ran: `program` when a cached skill pipeline.py ran as fixed code (no LLM agent loop), else `agent`. Always `agent` for non-Orion-2 models."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the job."
+          },
+          {
+            "key": "fallback",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when the JSON was produced by a fallback model. False when the primary model succeeded."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the execution was created (in UTC timezone)"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date and time when the execution was completed (in UTC timezone)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.agentExecutions.get",
+      "shortPath": "agentExecutions.get",
+      "description": "Get agent execution by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ elements_processed?: number | null | null, element_type?: string | null | null, credits_used?: number | null | null, steps?: number | null | null, message?: string | null | null, duration_seconds?: number | null, service_tier?: string | null | null, mode_multiplier?: number | null | null, standard_cost_dollars?: number | null | null, cost_dollars?: number | null | null, savings_dollars?: number | null | null } | null",
+            "description": "Response model for credit usage metrics."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier of the agent execution response."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the agent"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "any | null",
+            "description": "The response from the model."
+          },
+          {
+            "key": "execution_mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "How the execution ran: `program` when a cached skill pipeline.py ran as fixed code (no LLM agent loop), else `agent`. Always `agent` for non-Orion-2 models."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the job."
+          },
+          {
+            "key": "fallback",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when the JSON was produced by a fallback model. False when the primary model succeeded."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the execution was created (in UTC timezone)"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date and time when the execution was completed (in UTC timezone)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.agentExecutions.list",
+      "shortPath": "agentExecutions.list",
+      "description": "Get all agent executions for the user organization with pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of items to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ usage?: { elements_processed?: number | null | null, element_type?: string | null | null, credits_used?: number | null | null, steps?: number | null | null, message?: string | null | null, duration_seconds?: number | null, service_tier?: string | null | null, mode_multiplier?: number | null | null, standard_cost_dollars?: number | null | null, cost_dollars?: number | null | null, savings_dollars?: number | null | null } | null, id?: string | null, name?: string | null, response?: any | null, execution_mode?: string | null, status?: string | null, fallback?: boolean | null, created_at?: string | null, completed_at?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "vlmrun.api.agents.create",
+      "shortPath": "agents.create",
+      "description": "Save an agent definition in the organization for use in later executions. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ prompt?: string | null, json_schema?: {} | null, tools_type?: document | image | video | multimodal | null, skills?: { type?: string, skill_id?: string | null, skill_name?: string | null, skill_version?: number | string, version?: number | string | null, name?: string | null, description?: string | null, source?: { type?: base64, media_type?: string, data: string } | null, bundle?: string | null }[] | null, selected_tools?: string[] | null, use_context_cache?: boolean, service_tier?: auto | default | standard | flex | priority | null }",
+            "description": "Configuration for the agent creation request."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL to call when the request is completed."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "vlmrun-orion-1 | vlmrun-orion-1:auto | vlmrun-orion-1:fast | vlmrun-orion-1:pro | vlmrun-orion-2 | vlmrun-orion-2:auto | vlmrun-orion-2:pro | string | null",
+            "description": "VLM Run Agent model to use for agent creation. When omitted, the skill's vlmrun.yaml model is used; otherwise the agent default."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the agent. If not provided, a pretty-name will be generated."
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The inputs to the agent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the agent"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the agent"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the job."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the agent was created (in UTC timezone)"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the agent was updated (in UTC timezone)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.agents.getModel",
+      "shortPath": "agents.getModel",
+      "description": "Get model information. The request uses your VLM Run organization key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "owned_by",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.agents.list",
+      "shortPath": "agents.list",
+      "description": "List the configured agents accessible to your organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, description?: string | null, prompt?: string | null, json_schema?: {} | null | null, json_sample?: {} | null | null, created_at?: string | null, updated_at?: string | null | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "vlmrun.api.agents.listModels",
+      "shortPath": "agents.listModels",
+      "description": "List all available models.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, created?: number | null, owned_by?: string | null }[] | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.agents.lookup",
+      "shortPath": "agents.lookup",
+      "description": "Find an existing agent using the lookup fields in the request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The full name of the agent (e.g. 'accounting-invoice:latest')"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the agent (lookup either by name + version or by id alone)"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "The prompt of the agent (if not provided, the latest version will be returned)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the agent"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the agent"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the agent"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "The prompt of the agent"
+          },
+          {
+            "key": "json_schema",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "The JSON schema of the agent's sample response"
+          },
+          {
+            "key": "json_sample",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "The sample JSON response from the model."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the agent was created (in UTC timezone)"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date and time when the agent was updated (in UTC timezone)"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the job."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.artifacts.download",
+      "shortPath": "artifacts.download",
+      "description": "Download an existing execution or chat artifact by its object ID or filename.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Session ID for the artifacts"
+          },
+          {
+            "key": "execution_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Execution ID for the artifacts"
+          },
+          {
+            "key": "object_id",
+            "optional": true,
+            "type": "string",
+            "description": "Object ID to retrieve a single artifact"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "Workspace filename to retrieve an artifact."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.artifacts.list",
+      "shortPath": "artifacts.list",
+      "description": "List paginated artifact metadata for a chat session or agent execution.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Session ID for the artifacts"
+          },
+          {
+            "key": "execution_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Execution ID for the artifacts"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "vlmrun.api.audio.generate",
+      "shortPath": "audio.generate",
+      "description": "Generate a structured prediction for the given audio file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ environment?: dev | staging | prod, session_id?: string | null, allow_logging?: boolean, allow_training?: boolean, allow_retention?: boolean, extra?: {} }",
+            "description": "Metadata for the request. Typically captured in {\"vlmrun\": {\"metadata\": {\"environment\": <environment>, ...}}."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ prompt?: string | null, detail?: auto | hi | lo, json_schema?: {} | null, skills?: { type?: string, skill_id?: string | null, skill_name?: string | null, skill_version?: number | string, version?: number | string | null, name?: string | null, description?: string | null, source?: { type?: base64, media_type?: string, data: string } | null, bundle?: string | null }[] | null, gql_stmt?: string | null, max_retries?: number, max_tokens?: number, temperature?: number, confidence?: boolean, grounding?: boolean, keyframes?: boolean, video_segment_duration?: number | null, video_frames_per_segment?: number | null, video_model?: string | null, video_input_mode?: frames | native_video | null, video_transcribe_audio?: boolean, chat_context?: string | null, page_indices?: number[] | null, use_context_cache?: boolean, service_tier?: auto | default | standard | flex | priority | null }",
+            "description": "Request configuration for image/document/video generation."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL of the file (provide either `file_id` or `url`)."
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the uploaded file (provide either `file_id` or `url`)."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL to call when the request is completed."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "vlm-1 | vlm-1:auto | vlm-1:fast | vlm-1:pro | string",
+            "description": "The model to use for generating the response."
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "audio.transcription | audio.transcription-summary | string",
+            "description": "The domain identifier for the model (e.g. `audio.transcription`)."
+          },
+          {
+            "key": "batch",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to process the document in batch mode (async)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "vlmrun.api.chats.downloadMedia",
+      "shortPath": "chats.downloadMedia",
+      "description": "Download a linked attachment by session ID and zero-based message and content indexes. Signed links stay inside the SDK. Downloads are limited to 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "session_token",
+            "optional": true,
+            "type": "string",
+            "description": "Session token required when accessing a private token-bearing chat you do not own."
+          },
+          {
+            "key": "message_index",
+            "optional": false,
+            "type": "number",
+            "description": "Zero-based message index in the chat history."
+          },
+          {
+            "key": "content_index",
+            "optional": false,
+            "type": "number",
+            "description": "Zero-based content index in the chat history."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.chats.list",
+      "shortPath": "chats.list",
+      "description": "List all chat threads for a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ session_id?: string | null, title?: string | null | null, summary?: string | null | null, messages_count?: number | null, source?: string | null, tags?: string[] | null, is_pinned?: boolean | null, created_at?: string | null, last_accessed_at?: string | null | null, updated_at?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "vlmrun.api.chats.listMessages",
+      "shortPath": "chats.listMessages",
+      "description": "List a session’s messages. A private chat you do not own requires its session token. Use chats.downloadMedia for linked attachments and files.download for file IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "session_token",
+            "optional": true,
+            "type": "string",
+            "description": "Session token required when accessing a private token-bearing chat you do not own."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ role?: string | null, content?: string | { type?: string | null, text?: string | null | null, image_url?: { url?: string | null, detail?: string | null } | string | null | null, video_url?: { url?: string | null } | null | null, audio_url?: { url?: string | null } | null | null, file_url?: { url?: string | null } | null | null, file_id?: string | null | null }[] | null | null, name?: string | null | null, tool_call_id?: string | null | null, tool_calls?: { id?: string | null, function?: { arguments?: string | null, name?: string | null } | null, type?: string | null }[] | null | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_token",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.decisions.create",
+      "shortPath": "decisions.create",
+      "description": "Send state and typed questions to a Decision model and receive typed answers with probabilities. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard. A request that times out may still be charged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string | {} | any[]"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "questions",
+            "optional": false,
+            "type": "Record<string, { type: noul, instructions?: string | {} | any[] | null, criteria?: { true?: string | {} | any[] | null, false?: string | {} | any[] | null } | null } | { type: choice, instructions?: string | {} | any[] | null, criteria: Record<string, string | {} | any[] | null> } | { type: score, instructions?: string | {} | any[] | null, criteria: (string | {} | any[])[] } | { type: box, instructions?: string | {} | any[] | null } | { type: text, instructions?: string | {} | any[] | null } | { type: number, instructions?: string | {} | any[] | null, decimals?: number | null } | { type: date, instructions?: string | {} | any[] | null } | { type: list, instructions?: string | {} | any[] | null, items?: text | number | date }>",
+            "description": "Typed questions to answer, keyed by caller id. At most 16 per decision."
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "Record<string, { type?: image, format?: png | jpg | jpeg | null, data_base64?: string | null, part?: string | null, detail?: auto | low | high }> | null",
+            "description": "Images for this request, keyed by the reference that stands for each one. A reference is replaced by its image wherever it appears in the state, in a question's instructions or in its criteria; an asset nothing references is a 422."
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "({ type: text, text: string } | { type: image_url, image_url: { url: string, detail?: auto | low | high } } | { type: file, file: { filename?: string | null, file_data: string, detail?: auto | low | high } } | { type: document_url, document_url: { url: string, detail?: auto | low | high } })[] | null",
+            "description": "Media for this request, as OpenAI content parts: `image_url` (max 8, data:image/…;base64 or http(s), ≤5 MB each), or one `file` or `document_url` PDF whose first `document_max_pages` (≤16) pages are read as images. Text is read after the state."
+          },
+          {
+            "key": "document_max_pages",
+            "optional": true,
+            "type": "number | null",
+            "description": "Pages of the document to read, from the first. Default and maximum 16."
+          },
+          {
+            "key": "document_pages",
+            "optional": true,
+            "type": "(number | any[])[] | null",
+            "description": "Which pages to read, 0-indexed: page indices or half-open `[start, stop]` ranges, negative counting from the end, read in the order given. Unset reads from the first page. `document_max_pages` caps the selection."
+          },
+          {
+            "key": "document_dpi",
+            "optional": true,
+            "type": "number | null",
+            "description": "Resolution the document's pages are rendered at. Default 96; raise it for small or faint print."
+          },
+          {
+            "key": "reasoning_effort",
+            "optional": true,
+            "type": "none | minimal | low | medium | high | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "number | null",
+            "description": "Denoise steps per read; Jev's contract is 1."
+          },
+          {
+            "key": "samples",
+            "optional": true,
+            "type": "number | null",
+            "description": "Fixed number of noise draws to average. Unset: one read, re-read on high entropy."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "answers",
+            "optional": true,
+            "type": "Record<string, { type: noul } & { type?: string | null, noul?: number | null } | { type: choice } & { type?: string | null, choice?: string | null, probabilities?: Record<string, number> | null, confidence?: number | null } | { type: score } & { type?: string | null, score?: number | null, legend?: Record<string, string | {} | any[]> | null, probabilities?: Record<string, number> | null, confidence?: number | null } | { type: box } & { type?: string | null, box?: { top?: number | null, bottom?: number | null, left?: number | null, right?: number | null } | null, confidence?: number | null | null } | { type: text | number | date | list } & { type?: string | null, value?: number | number | string | (number | number | string)[] | null | null, confidence?: number | null | null, p_null?: number | null | null, span?: [number, number] | null | null, spans?: ([number, number] | null)[] | null | null } | { type: refusal } & { type?: string | null } | { type: string }> | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ input_tokens?: number | null, output_tokens?: number | null, input_tokens_details?: { cached_tokens?: number | null, image_tokens?: number | null, text_tokens?: number | null } | null, reads?: number | null, cost?: number | null } | null",
+            "description": "Jev's two counters, plus what the gateway bills for them. ``cost`` is this gateway's addition. TypeSafe's decoder ignores a field it does not model, so the official SDK still parses the response; a client that reads the raw JSON (the ``vlmrun`` CLI) can show the price of a read."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.decisions.listModels",
+      "shortPath": "decisions.listModels",
+      "description": "List models that can answer structured Gateway Decisions requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": true,
+            "type": "{ name?: string | null, description?: string | null, release_date?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.documents.generate",
+      "shortPath": "documents.generate",
+      "description": "Generate a structured prediction for the given document. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ environment?: dev | staging | prod, session_id?: string | null, allow_logging?: boolean, allow_training?: boolean, allow_retention?: boolean, extra?: {} }",
+            "description": "Metadata for the request. Typically captured in {\"vlmrun\": {\"metadata\": {\"environment\": <environment>, ...}}."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ prompt?: string | null, detail?: auto | hi | lo, json_schema?: {} | null, skills?: { type?: string, skill_id?: string | null, skill_name?: string | null, skill_version?: number | string, version?: number | string | null, name?: string | null, description?: string | null, source?: { type?: base64, media_type?: string, data: string } | null, bundle?: string | null }[] | null, gql_stmt?: string | null, max_retries?: number, max_tokens?: number, temperature?: number, confidence?: boolean, grounding?: boolean, keyframes?: boolean, video_segment_duration?: number | null, video_frames_per_segment?: number | null, video_model?: string | null, video_input_mode?: frames | native_video | null, video_transcribe_audio?: boolean, chat_context?: string | null, page_indices?: number[] | null, use_context_cache?: boolean, service_tier?: auto | default | standard | flex | priority | null }",
+            "description": "Request configuration for image/document/video generation."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL of the file (provide either `file_id` or `url`)."
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the uploaded file (provide either `file_id` or `url`)."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL to call when the request is completed."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "vlm-1 | vlm-1:auto | vlm-1:fast | vlm-1:pro | string",
+            "description": "The model to use for generating the response."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "document.invoice | document.markdown | document.receipt | document.resume | document.us-drivers-license | document.layout-detection | construction.blueprint | healthcare.patient-referral | healthcare.patient-identification | healthcare.physician-order | healthcare.claims-processing | healthcare.phi-redaction | healthcare.phi-edit-replace | healthcare.lab-report | healthcare.prior-authorization-request | healthcare.explanation-of-benefits | string | null",
+            "description": "The domain identifier (e.g. `document.invoice`). Optional when a skill is provided via config.skills."
+          },
+          {
+            "key": "batch",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to process the document in batch mode (async)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ elements_processed?: number | null | null, element_type?: string | null | null, credits_used?: number | null | null, steps?: number | null | null, message?: string | null | null, duration_seconds?: number | null, service_tier?: string | null | null, mode_multiplier?: number | null | null, standard_cost_dollars?: number | null | null, cost_dollars?: number | null | null, savings_dollars?: number | null | null } | null",
+            "description": "Response model for credit usage metrics."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier of the response."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date and time when the response was completed (in UTC timezone)"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "any | null",
+            "description": "The response from the model. May be an empty dict/list when the model found no extractable content (valid for status=completed)."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the job."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The domain of the prediction (e.g. document.invoice, image.caption)."
+          },
+          {
+            "key": "fallback",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when the JSON was produced by a fallback model. False when the primary model succeeded."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Why the job failed. Set only when status=failed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.domains.getSchema",
+      "shortPath": "domains.getSchema",
+      "description": "Get the JSON schema for a given domain (document.invoice, document.receipt, etc).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ prompt?: string | null, detail?: auto | hi | lo, json_schema?: {} | null, skills?: { type?: string, skill_id?: string | null, skill_name?: string | null, skill_version?: number | string, version?: number | string | null, name?: string | null, description?: string | null, source?: { type?: base64, media_type?: string, data: string } | null, bundle?: string | null }[] | null, gql_stmt?: string | null, max_retries?: number, max_tokens?: number, temperature?: number, confidence?: boolean, grounding?: boolean, keyframes?: boolean, video_segment_duration?: number | null, video_frames_per_segment?: number | null, video_model?: string | null, video_input_mode?: frames | native_video | null, video_transcribe_audio?: boolean, chat_context?: string | null, page_indices?: number[] | null, use_context_cache?: boolean, service_tier?: auto | default | standard | flex | priority | null }",
+            "description": "Request configuration for image/document/video generation."
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "The domain to get the schema for (e.g. document.invoice)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null",
+            "description": "The domain to get the schema for."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "The description of the domain."
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "string | null",
+            "description": "The specific version of the schema."
+          },
+          {
+            "key": "schema_hash",
+            "optional": true,
+            "type": "string | null",
+            "description": "The sha256 hash of the schema."
+          },
+          {
+            "key": "gql_stmt",
+            "optional": true,
+            "type": "string | null",
+            "description": "The GraphQL statement for the domain."
+          },
+          {
+            "key": "json_schema",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The JSON schema for the domain."
+          },
+          {
+            "key": "json_sample",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "A sample JSON object that matches the schema."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.domains.list",
+      "shortPath": "domains.list",
+      "description": "Get the list of supported domains.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ domain?: string | null }[]"
+      }
+    },
+    {
+      "path": "vlmrun.api.embeddings.create",
+      "shortPath": "embeddings.create",
+      "description": "Generate and return embeddings for text or media using a Gateway model. Billing is based on input usage at the model rate in USD. Authenticated requests have no per-call dollar cap.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string | string[] | number[] | number[][] | { type: text | image_url | video_url | audio_url | input_audio | document_url | file, text?: string | null, image_url?: { url: string, detail?: auto | low | high } | null, video_url?: { url: string } | null, audio_url?: { url: string } | null, input_audio?: { data: string, format?: string | null } | null, document_url?: { url: string } | null, file?: { filename?: string | null, file_data: string } | null }[] | { type: text | image_url | video_url | audio_url | input_audio | document_url | file, text?: string | null, image_url?: { url: string, detail?: auto | low | high } | null, video_url?: { url: string } | null, audio_url?: { url: string } | null, input_audio?: { data: string, format?: string | null } | null, document_url?: { url: string } | null, file?: { filename?: string | null, file_data: string } | null }[][] | (string | { type: text | image_url | video_url | audio_url | input_audio | document_url | file, text?: string | null, image_url?: { url: string, detail?: auto | low | high } | null, video_url?: { url: string } | null, audio_url?: { url: string } | null, input_audio?: { data: string, format?: string | null } | null, document_url?: { url: string } | null, file?: { filename?: string | null, file_data: string } | null }[])[]"
+          },
+          {
+            "key": "encoding_format",
+            "optional": true,
+            "type": "float | base64"
+          },
+          {
+            "key": "dimensions",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prompt_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "video_fps",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "video_max_frames",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "low | auto | high | null"
+          },
+          {
+            "key": "video_detail",
+            "optional": true,
+            "type": "low | auto | high | null"
+          },
+          {
+            "key": "document_pages",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "document_max_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "truncate_prompt_tokens",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ object?: string | null, index?: number | null, embedding?: number[] | string | null }[] | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ prompt_tokens?: number | null, total_tokens?: number | null, cost?: number | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.evaluations.optimize",
+      "shortPath": "evaluations.optimize",
+      "description": "Optimize a skill using evaluation data. Fetches model responses and human corrections for the given skill, runs LLM-based optimization to improve the prompt and JSON schema, and saves a new skill version with the same name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skill_id",
+            "optional": false,
+            "type": "string",
+            "description": "Skill ID (UUID) to optimize"
+          },
+          {
+            "key": "skill_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Additional skill IDs whose executions should be included in the evaluation data."
+          },
+          {
+            "key": "data_from",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO date filter start"
+          },
+          {
+            "key": "data_to",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO date filter end"
+          },
+          {
+            "key": "infer_corrections",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use LLM to produce corrected JSON from notes-only feedback."
+          },
+          {
+            "key": "n_samples",
+            "optional": true,
+            "type": "number",
+            "description": "Number of response/correction pairs to randomly sample for the LLM optimization."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skill_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the newly created optimized skill"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Skill name (same as the original)"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null",
+            "description": "Auto-generated version for the new skill"
+          },
+          {
+            "key": "original_skill_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the original skill that was optimized"
+          },
+          {
+            "key": "total_pairs",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of response/correction pairs available"
+          },
+          {
+            "key": "sampled_pairs",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of pairs actually sent to the LLM"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Creation timestamp of the new skill"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.evaluations.rerun",
+      "shortPath": "evaluations.rerun",
+      "description": "Re-run an evaluation with a different skill. If skill_id is omitted the source skill is optimized first. Returns the skill_id immediately while processing continues in the background.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluation_id",
+            "optional": false,
+            "type": "string",
+            "description": "Existing evaluation run ID to rerun against"
+          },
+          {
+            "key": "skill_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "New skill ID to evaluate. If omitted, the source skill is optimized first."
+          },
+          {
+            "key": "evaluators",
+            "optional": true,
+            "type": "(field_accuracy | fuzzy_field_match | llm_judge | equals_expected)[] | null",
+            "description": "Evaluators to run on the re-processed responses. When omitted, inherited from the original run's stored config (falls back to ['field_accuracy'] for legacy runs without config)."
+          },
+          {
+            "key": "infer_corrections",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Use LLM to produce corrected JSON from notes-only feedback. When omitted, inherited from the original run's stored config (defaults to True for legacy runs)."
+          },
+          {
+            "key": "n_samples",
+            "optional": true,
+            "type": "number",
+            "description": "Number of response/correction pairs to sample when auto-optimizing."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Restrict evaluation to these field names (top-level keys or dotted leaf-path prefixes, e.g. ['name', 'address', 'items']). When omitted, inherited from the original run's stored config (defaults to all fields for legacy runs)."
+          },
+          {
+            "key": "skip_null_expected",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "When true, fields where the ground-truth (expected) value is null are excluded from evaluation. When omitted, inherited from the original run's stored config (defaults to True for legacy runs)."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model to use when re-running inference (e.g. 'vlmrun-orion-2:pro'). When omitted, uses the model from the original requests. If results for this model already exist on the target skill, inference is skipped and the evaluation runs directly on those existing results."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluation_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the new evaluation run"
+          },
+          {
+            "key": "skill_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Skill ID being used for the rerun"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status of the evaluation run; always 'running' on return. Poll by ID for 'completed' or 'failed'."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.evaluations.run",
+      "shortPath": "evaluations.run",
+      "description": "Run evaluation with pluggable evaluators (field_accuracy, fuzzy_field_match, llm_judge, equals_expected). Set infer_corrections=true for notes-only feedback. Returns immediately with status=running.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source_type",
+            "optional": false,
+            "type": "string",
+            "description": "'agent', 'request_domain', or 'skill'"
+          },
+          {
+            "key": "source_id",
+            "optional": false,
+            "type": "string",
+            "description": "Agent ID, domain name, or skill ID"
+          },
+          {
+            "key": "source_label",
+            "optional": false,
+            "type": "string",
+            "description": "Display label for the source"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "Model used to produce the evaluated responses (e.g. 'vlmrun-orion-1:fast'). Stored with the run and reported in the performance section."
+          },
+          {
+            "key": "execution_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Agent execution IDs to evaluate"
+          },
+          {
+            "key": "request_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Request IDs to evaluate"
+          },
+          {
+            "key": "skill_ids",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Skill IDs to evaluate"
+          },
+          {
+            "key": "data_from",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO date filter start"
+          },
+          {
+            "key": "data_to",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO date filter end"
+          },
+          {
+            "key": "evaluators",
+            "optional": true,
+            "type": "(field_accuracy | fuzzy_field_match | llm_judge | equals_expected)[]",
+            "description": "Evaluators to run; each produces its own section in the response."
+          },
+          {
+            "key": "infer_corrections",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use LLM to produce corrected JSON from notes-only feedback."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Restrict evaluation to these field names (top-level keys or dotted leaf-path prefixes, e.g. ['name', 'address', 'items']). When omitted, all fields are evaluated."
+          },
+          {
+            "key": "skip_null_expected",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true (default), fields where the ground-truth (expected) value is null are excluded from evaluation. This avoids penalizing the model for extracting values that the ground-truth left empty."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "vlmrun.api.feedback.list",
+      "shortPath": "feedback.list",
+      "description": "Get all feedbacks for a specific entity by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Type of entity: request, agent_execution, or chat"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The unique identifier for the request."
+          },
+          {
+            "key": "agent_execution_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The unique identifier for the agent execution."
+          },
+          {
+            "key": "chat_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The unique identifier for the chat."
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ request_id?: string | null | null, agent_execution_id?: string | null | null, chat_id?: string | null | null, created_at?: string | null, response?: {} | null | null, notes?: string | null | null }[] | null",
+            "description": "The list of feedback items for the entity."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.feedback.submit",
+      "shortPath": "feedback.submit",
+      "description": "Submit feedback for a request, execution, or chat by its ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for the request."
+          },
+          {
+            "key": "agent_execution_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for the agent execution."
+          },
+          {
+            "key": "chat_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for the chat."
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The updated response for the entity."
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null",
+            "description": "The notes for the feedback."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for the feedback."
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The unique identifier for the request."
+          },
+          {
+            "key": "agent_execution_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The unique identifier for the agent execution."
+          },
+          {
+            "key": "chat_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The unique identifier for the chat."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the feedback was submitted (in UTC timezone)"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The notes for the feedback."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.files.createUploadUrl",
+      "shortPath": "files.createUploadUrl",
+      "description": "Generate a presigned URL for file upload.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the file to be uploaded"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "assistants | batch | fine-tune | vision | datasets",
+            "description": "Purpose of the file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Unique identifier of the file"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null",
+            "description": "The filename of the file"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Content type of the file"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The presigned URL for uploading the file"
+          },
+          {
+            "key": "upload_method",
+            "optional": true,
+            "type": "string | null",
+            "description": "HTTP method to use for uploading"
+          },
+          {
+            "key": "public_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL for previewing the file after upload"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the file was created (in UTC timezone)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete a file by ID. Only available for Pro and Enterprise users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Unique identifier of the file"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the file"
+          },
+          {
+            "key": "bytes",
+            "optional": true,
+            "type": "number | null",
+            "description": "Size of the file in bytes"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null",
+            "description": "Purpose of the file"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the file was created (in UTC timezone)"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of the file"
+          },
+          {
+            "key": "public_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Presigned URL of the file"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.files.download",
+      "shortPath": "files.download",
+      "description": "Retrieve the existing file as bytes using a fresh signed URL internally. Downloads are limited to 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.files.findByHash",
+      "shortPath": "files.findByHash",
+      "description": "Look up file metadata by its hash. Use its file ID with files.download to retrieve bytes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_hash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Unique identifier of the file"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the file"
+          },
+          {
+            "key": "bytes",
+            "optional": true,
+            "type": "number | null",
+            "description": "Size of the file in bytes"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null",
+            "description": "Purpose of the file"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the file was created (in UTC timezone)"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of the file"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.files.get",
+      "shortPath": "files.get",
+      "description": "Get file metadata by ID. Use files.download to retrieve its bytes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Unique identifier of the file"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the file"
+          },
+          {
+            "key": "bytes",
+            "optional": true,
+            "type": "number | null",
+            "description": "Size of the file in bytes"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null",
+            "description": "Purpose of the file"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the file was created (in UTC timezone)"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of the file"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.files.list",
+      "shortPath": "files.list",
+      "description": "List the account’s uploaded files using skip and limit. The response omits signed links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of items to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null | null, filename?: string | null | null, bytes?: number | null, purpose?: string | null, created_at?: string | null, object?: string | null }[]"
+      }
+    },
+    {
+      "path": "vlmrun.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file. The request uses your VLM Run organization key.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "assistants | batch | fine-tune | vision | datasets"
+          },
+          {
+            "key": "generate_public_url",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to generate a public URL for the uploaded file"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Unique identifier of the file"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the file"
+          },
+          {
+            "key": "bytes",
+            "optional": true,
+            "type": "number | null",
+            "description": "Size of the file in bytes"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null",
+            "description": "Purpose of the file"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the file was created (in UTC timezone)"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of the file"
+          },
+          {
+            "key": "public_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Presigned URL of the file"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.files.verifyUpload",
+      "shortPath": "files.verifyUpload",
+      "description": "Verify an upload and read the file metadata. The response omits the signed link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Unique identifier of the file"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the file"
+          },
+          {
+            "key": "bytes",
+            "optional": true,
+            "type": "number | null",
+            "description": "Size of the file in bytes"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null",
+            "description": "Purpose of the file"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the file was created (in UTC timezone)"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "Type of the file"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.gatewayChat.create",
+      "shortPath": "gatewayChat.create",
+      "description": "Generate a non-streamed chat completion with a Gateway vision or language model. The selected gateway model bills the request in USD by input and output usage. Authenticated requests have no per-call dollar cap. A request that times out may still be charged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ role: system | user | assistant | tool, content?: string | { type: text | image_url | video_url | document_url | file_url | file, text?: string | null, image_url?: { url: string, detail?: auto | low | high } | null, video_url?: { url: string } | null, document_url?: { url: string } | null, file_url?: { url: string } | null, file?: { filename?: string | null, file_data: string } | null }[] | null, tool_calls?: {}[] | null, tool_call_id?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_tokens",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "frequency_penalty",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "presence_penalty",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stop",
+            "optional": true,
+            "type": "string | string[] | null"
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "false",
+            "description": "This operation returns a JSON completion. Leave stream off."
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "reasoning_effort",
+            "optional": true,
+            "type": "none | minimal | low | medium | high | xhigh | null"
+          },
+          {
+            "key": "chat_template_kwargs",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "llm",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "method",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "document_method",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "method_params",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "video_max_frames",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "video_fps",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "video_encoder",
+            "optional": true,
+            "type": "native | null"
+          },
+          {
+            "key": "video_encoder_params",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "image_resolution",
+            "optional": true,
+            "type": "224x224 | 336x336 | 384x384 | 448x448 | 512x512 | 768x768 | null"
+          },
+          {
+            "key": "video_resolution",
+            "optional": true,
+            "type": "256x192 | 320x240 | 448x336 | 512x384 | 640x480 | null"
+          },
+          {
+            "key": "document_dpi",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "document_max_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "document_pages",
+            "optional": true,
+            "type": "(number | any[])[] | null"
+          },
+          {
+            "key": "document_mode",
+            "optional": true,
+            "type": "page | document | null"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "{ type?: text | json_object | json_schema, json_schema?: {} | null } | null",
+            "description": "Requested serialization of the assistant reply. Mirrors the OpenAI ``response_format`` object so existing client code keeps working: - ``{\"type\": \"text\"}`` (the default) returns the reply verbatim. - ``{\"type\": \"json_object\"}`` returns the reply as a single valid JSON object string: structured results (detections, OCR regions, document pages) are emitted as parseable JSON under a top-level ``data`` key. - ``{\"type\": \"json_schema\"}`` **constrains generation** to the supplied schema, on the models that declare :attr:`ModelCapabilities.supports_json_schema` — the chat VLMs served by vLLM and the routed provider models. Anything else (the OCR and detection models, whose reply is an envelope this gateway builds rather than text the model is free to shape) rejects it with a 400 capability violation instead of accepting it and ignoring it."
+          },
+          {
+            "key": "precision",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "choices",
+            "optional": true,
+            "type": "{ index?: number | null, message?: { role?: string | null, content?: string | null, refusal?: string | null | null, annotations?: any[] | null | null, audio?: {} | null | null, function_call?: {} | null | null, reasoning?: string | null | null } | null, logprobs?: {} | null | null, finish_reason?: string | null }[] | null"
+          },
+          {
+            "key": "service_tier",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ prompt_tokens?: number | null, completion_tokens?: number | null, total_tokens?: number | null, prompt_tokens_details?: { cached_tokens?: number | null } | null | null, completion_tokens_details?: { reasoning_tokens?: number | null } | null | null, cost?: number | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.gatewayCompletions.get",
+      "shortPath": "gatewayCompletions.get",
+      "description": "Read usage and cost details for a completion served by the Gateway.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "completion_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The completion id (``chatcmpl-…`` or ``transcription-…``)."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "The model id echoed on the response."
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Metered cost of the request in US dollars, or null when the request was not priced."
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Usage block: prompt/completion/total tokens for chat, or input_tokens/output_tokens/input_audio_seconds for transcription."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Billing status (completed / failed)."
+          },
+          {
+            "key": "latency_ms",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "End-to-end latency in milliseconds."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.gatewayFiles.download",
+      "shortPath": "gatewayFiles.download",
+      "description": "Retrieve the existing file as bytes using a fresh signed URL internally. Downloads are limited to 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.gatewayFiles.get",
+      "shortPath": "gatewayFiles.get",
+      "description": "Get metadata for a Gateway file by ID. Use gatewayFiles.download to retrieve its bytes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bytes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Upload time, Unix seconds."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.gatewayFiles.upload",
+      "shortPath": "gatewayFiles.upload",
+      "description": "Upload a file to use as a model input in a new Gateway request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "assistants | batch | fine-tune | vision | datasets"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bytes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Upload time, Unix seconds."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Signed URL of the file. Pass it in any `*_url` content part; `GET /openai/files/{file_id}` returns a new one."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.gatewayModels.get",
+      "shortPath": "gatewayModels.get",
+      "description": "Retrieve capabilities and configuration for a Gateway model ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hf_model_id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "context_length",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "architecture",
+            "optional": true,
+            "type": "{ input_modalities?: string[] | null, output_modalities?: string[] | null, modality?: string | null } | null"
+          },
+          {
+            "key": "capabilities",
+            "optional": true,
+            "type": "{ max_images?: number | null | null, max_videos?: number | null | null, supports_text_only?: boolean | null, supports_document_url?: boolean | null, supports_json_object?: boolean | null, supports_json_schema?: boolean | null, supports_reasoning?: boolean | null, supported_input_types?: string[] | null } | null",
+            "description": "Declared input capabilities exposed via ``GET /openai/models``. Describes how many images / videos a model accepts, whether it supports text-only prompts, and whether it can constrain generation to a JSON schema, so clients can validate a request before sending it. ``None`` means unlimited (no cap on that input type)."
+          },
+          {
+            "key": "aliases",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "methods",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "default_method",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "task_capabilities",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "supported_parameters",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "pricing",
+            "optional": true,
+            "type": "{ prompt?: number | null, completion?: number | null, input_cache_read?: number | null, input_cache_write?: number | null, image?: number | null, video?: number | null } | null",
+            "description": "USD per 1M tokens (``image`` / ``video`` are per-1M input equivalents)."
+          },
+          {
+            "key": "realtime",
+            "optional": true,
+            "type": "{ max_fps?: number | null, usd_per_hour?: number | null, streams?: string[] | null, socket_only?: boolean | null } | null | null",
+            "description": "How the model reads frames on ``WS /v1/ws``: one reply per frame, priced by the hour a session is open."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.gatewayModels.list",
+      "shortPath": "gatewayModels.list",
+      "description": "List the model IDs and capabilities available on the VLM Run Gateway.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "vlmrun.api.health.get",
+      "shortPath": "health.get",
+      "description": "Check the VLM Run Agents service health.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "vlmrun.api.hub.getVersion",
+      "shortPath": "hub.getVersion",
+      "description": "Read the version and basic metadata of the hosted schema hub.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null",
+            "description": "The version of the hub."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.images.generate",
+      "shortPath": "images.generate",
+      "description": "Generate a structured prediction for the given image. The default waits for the result in the same request. Set batch to true to return a pending prediction for predictions.get or set callback_url to receive completion. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ environment?: dev | staging | prod, session_id?: string | null, allow_logging?: boolean, allow_training?: boolean, allow_retention?: boolean, extra?: {} }",
+            "description": "Metadata for the request. Typically captured in {\"vlmrun\": {\"metadata\": {\"environment\": <environment>, ...}}."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ prompt?: string | null, detail?: auto | hi | lo, json_schema?: {} | null, skills?: { type?: string, skill_id?: string | null, skill_name?: string | null, skill_version?: number | string, version?: number | string | null, name?: string | null, description?: string | null, source?: { type?: base64, media_type?: string, data: string } | null, bundle?: string | null }[] | null, gql_stmt?: string | null, max_retries?: number, max_tokens?: number, temperature?: number, confidence?: boolean, grounding?: boolean, keyframes?: boolean, video_segment_duration?: number | null, video_frames_per_segment?: number | null, video_model?: string | null, video_input_mode?: frames | native_video | null, video_transcribe_audio?: boolean, chat_context?: string | null, page_indices?: number[] | null, use_context_cache?: boolean, service_tier?: auto | default | standard | flex | priority | null }",
+            "description": "Request configuration for image/document/video generation."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL to call when the request is completed."
+          },
+          {
+            "key": "images",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of base64 encoded images or URLs to the images."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "vlm-1 | vlm-1:auto | vlm-1:fast | vlm-1:pro | string",
+            "description": "The model to use for generating the response."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "aerospace.remote-sensing | document.invoice | document.markdown | document.receipt | document.resume | image.caption | image.object-detection | image.person-detection | retail.product-catalog | document.invoice | document.markdown | document.receipt | document.resume | document.us-drivers-license | document.layout-detection | construction.blueprint | healthcare.patient-referral | healthcare.patient-identification | healthcare.physician-order | healthcare.claims-processing | healthcare.phi-redaction | healthcare.phi-edit-replace | healthcare.lab-report | healthcare.prior-authorization-request | healthcare.explanation-of-benefits | string | null",
+            "description": "The domain identifier (e.g. `image.caption`). Optional when a skill is provided via config.skills."
+          },
+          {
+            "key": "batch",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to process the image in batch mode (async)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ elements_processed?: number | null | null, element_type?: string | null | null, credits_used?: number | null | null, steps?: number | null | null, message?: string | null | null, duration_seconds?: number | null, service_tier?: string | null | null, mode_multiplier?: number | null | null, standard_cost_dollars?: number | null | null, cost_dollars?: number | null | null, savings_dollars?: number | null | null } | null",
+            "description": "Response model for credit usage metrics."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier of the response."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date and time when the response was completed (in UTC timezone)"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "any | null",
+            "description": "The response from the model. May be an empty dict/list when the model found no extractable content (valid for status=completed)."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the job."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The domain of the prediction (e.g. document.invoice, image.caption)."
+          },
+          {
+            "key": "fallback",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when the JSON was produced by a fallback model. False when the primary model succeeded."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Why the job failed. Set only when status=failed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.models.list",
+      "shortPath": "models.list",
+      "description": "Get the list of supported models.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ domain?: string | null, model?: string | string | null }[]"
+      }
+    },
+    {
+      "path": "vlmrun.api.predictions.get",
+      "shortPath": "predictions.get",
+      "description": "Get prediction JSON by request ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ elements_processed?: number | null | null, element_type?: string | null | null, credits_used?: number | null | null, steps?: number | null | null, message?: string | null | null, duration_seconds?: number | null, service_tier?: string | null | null, mode_multiplier?: number | null | null, standard_cost_dollars?: number | null | null, cost_dollars?: number | null | null, savings_dollars?: number | null | null } | null",
+            "description": "Response model for credit usage metrics."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier of the response."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date and time when the response was completed (in UTC timezone)"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "any | null",
+            "description": "The response from the model. May be an empty dict/list when the model found no extractable content (valid for status=completed)."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the job."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The domain of the prediction (e.g. document.invoice, image.caption)."
+          },
+          {
+            "key": "fallback",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when the JSON was produced by a fallback model. False when the primary model succeeded."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Why the job failed. Set only when status=failed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.predictions.getDomain",
+      "shortPath": "predictions.getDomain",
+      "description": "Get the domain name and additional info for a prediction by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null",
+            "description": "The domain to get the info for."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null",
+            "description": "The model used for the prediction."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "The type of prediction (file, image, etc.)."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "The status of the prediction."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the prediction was created."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.predictions.list",
+      "shortPath": "predictions.list",
+      "description": "Get all predictions uploaded by the user with pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum number of items to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ usage?: { elements_processed?: number | null | null, element_type?: string | null | null, credits_used?: number | null | null, steps?: number | null | null, message?: string | null | null, duration_seconds?: number | null, service_tier?: string | null | null, mode_multiplier?: number | null | null, standard_cost_dollars?: number | null | null, cost_dollars?: number | null | null, savings_dollars?: number | null | null } | null, id?: string | null, created_at?: string | null, completed_at?: string | null | null, response?: any | null, status?: string | null, domain?: string | null | null, fallback?: boolean | null, error?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "vlmrun.api.skills.create",
+      "shortPath": "skills.create",
+      "description": "Create a skill from a file, prompt, or chat session. Three creation modes (provide exactly one source): A. file_id: Use an already-uploaded skill zip (must contain SKILL.md). B. prompt (+ optional json_schema): Auto-generate SKILL.md and schema.json, package and upload. C. session_id: Retrieve chat history as the prompt, auto-generate SKILL.md. All modes produce a skill zip stored in GCS and deduplicate by content hash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the skill (required for file_id, auto-generated for prompt/session_id)"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the skill (required for file_id, auto-generated for prompt/session_id)"
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "File ID from file upload API (the uploaded skill zip)"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Prompt text that becomes the SKILL.md body (auto-generates skill zip)"
+          },
+          {
+            "key": "json_schema",
+            "optional": true,
+            "type": "{} | null",
+            "description": "JSON schema that becomes schema.json in the skill zip"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Chat session ID to retrieve chat history as the prompt"
+          },
+          {
+            "key": "is_public",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the skill is publicly accessible"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the created skill"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the skill (may differ from request if LLM-generated)"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the skill (may differ from request if LLM-generated)"
+          },
+          {
+            "key": "skill_version",
+            "optional": true,
+            "type": "string | null",
+            "description": "Auto-generated version of the skill (e.g. '20260512-abc12345')"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status of the skill creation"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the skill was created"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the skill was updated"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.skills.get",
+      "shortPath": "skills.get",
+      "description": "Get a skill by ID. - Authenticated user: can access their org's skills and public skills. - Guest / unauthenticated user: can only access public skills.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skill_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique skill identifier"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the skill"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the skill"
+          },
+          {
+            "key": "skill_version",
+            "optional": true,
+            "type": "string | null",
+            "description": "Version of the skill"
+          },
+          {
+            "key": "skill_uri",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "GCS URI of the skill zip file"
+          },
+          {
+            "key": "is_public",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the skill is publicly accessible"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date and time when the skill was created"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date and time when the skill was updated"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.skills.getDownloadUrl",
+      "shortPath": "skills.getDownloadUrl",
+      "description": "Get a presigned download URL for a skill zip file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skill_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number",
+            "description": "URL expiration time in seconds"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Skill ID"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Skill name"
+          },
+          {
+            "key": "skill_version",
+            "optional": true,
+            "type": "string | null",
+            "description": "Skill version"
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Presigned URL for downloading the skill zip"
+          },
+          {
+            "key": "expires_in",
+            "optional": true,
+            "type": "number | null",
+            "description": "URL expiration time in seconds"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.skills.list",
+      "shortPath": "skills.list",
+      "description": "List all skills from the database. - Authenticated user: returns their org's skills + public skills. - Guest user: returns public skills only (guest org has no skills). Query parameters: - limit/offset: Pagination controls. - order_by: Sort field (created_at, updated_at, name). Default: created_at. - descending: Sort direction. Default: true. - grouped: When true, returns only the latest version of each skill name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items to skip"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string",
+            "description": "Field to order by (created_at, updated_at, name)"
+          },
+          {
+            "key": "descending",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sort in descending order"
+          },
+          {
+            "key": "grouped",
+            "optional": true,
+            "type": "boolean",
+            "description": "Group by skill name, returning only the latest version of each"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, description?: string | null, skill_version?: string | null, skill_uri?: string | null | null, is_public?: boolean | null, created_at?: string | null | null, updated_at?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "vlmrun.api.skills.lookup",
+      "shortPath": "skills.lookup",
+      "description": "Lookup a skill by ID, name, or name+version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the skill (e.g. 'pillow', 'batch-processing')"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the skill (UUID)"
+          },
+          {
+            "key": "skill_version",
+            "optional": true,
+            "type": "string | null",
+            "description": "Skill version to look up (e.g. '20260219-abc123'). When provided with name, filters by exact version instead of returning latest."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null",
+            "description": "DEPRECATED: Use 'skill_version' instead."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique skill identifier"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the skill"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the skill"
+          },
+          {
+            "key": "skill_version",
+            "optional": true,
+            "type": "string | null",
+            "description": "Version of the skill"
+          },
+          {
+            "key": "skill_uri",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "GCS URI of the skill zip file"
+          },
+          {
+            "key": "is_public",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the skill is publicly accessible"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date and time when the skill was created"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date and time when the skill was updated"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.skills.update",
+      "shortPath": "skills.update",
+      "description": "Create a new version of an existing skill. This creates a NEW database record with: - A new unique ID - The same name as the original skill - A new auto-generated version (format: YYYYMMDD-<8-char-sha256>) Workflow: 1. Upload new skill zip via POST /v1/files -> get file_id 2. Call this endpoint with the original skill_id and new file_id to create a new version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skill_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string",
+            "description": "File ID from file upload API (the new skill zip)"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Updated description of the skill"
+          },
+          {
+            "key": "is_public",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Updated public accessibility"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the created skill"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the skill (may differ from request if LLM-generated)"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the skill (may differ from request if LLM-generated)"
+          },
+          {
+            "key": "skill_version",
+            "optional": true,
+            "type": "string | null",
+            "description": "Auto-generated version of the skill (e.g. '20260512-abc12345')"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status of the skill creation"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the skill was created"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Date and time when the skill was updated"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vlmrun.api.transcriptions.create",
+      "shortPath": "transcriptions.create",
+      "description": "Upload a supported audio file and transcribe it with a Gateway model. Billing is based on input audio duration at the model rate in USD. Authenticated requests have no per-call dollar cap. A request that times out may still be charged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom | null",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "json | verbose_json | text | srt | vtt"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timestamp_granularities[]",
+            "optional": true,
+            "type": "(segment | word)[] | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { text?: string | null }"
+      }
+    },
+    {
+      "path": "vlmrun.api.videos.generate",
+      "shortPath": "videos.generate",
+      "description": "Generate a structured prediction for the given video file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ environment?: dev | staging | prod, session_id?: string | null, allow_logging?: boolean, allow_training?: boolean, allow_retention?: boolean, extra?: {} }",
+            "description": "Metadata for the request. Typically captured in {\"vlmrun\": {\"metadata\": {\"environment\": <environment>, ...}}."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ prompt?: string | null, detail?: auto | hi | lo, json_schema?: {} | null, skills?: { type?: string, skill_id?: string | null, skill_name?: string | null, skill_version?: number | string, version?: number | string | null, name?: string | null, description?: string | null, source?: { type?: base64, media_type?: string, data: string } | null, bundle?: string | null }[] | null, gql_stmt?: string | null, max_retries?: number, max_tokens?: number, temperature?: number, confidence?: boolean, grounding?: boolean, keyframes?: boolean, video_segment_duration?: number | null, video_frames_per_segment?: number | null, video_model?: string | null, video_input_mode?: frames | native_video | null, video_transcribe_audio?: boolean, chat_context?: string | null, page_indices?: number[] | null, use_context_cache?: boolean, service_tier?: auto | default | standard | flex | priority | null }",
+            "description": "Request configuration for image/document/video generation."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL of the file (provide either `file_id` or `url`)."
+          },
+          {
+            "key": "file_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the uploaded file (provide either `file_id` or `url`)."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier of the request."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string",
+            "description": "Date and time when the request was created (in UTC timezone)"
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL to call when the request is completed."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "vlm-1 | vlm-1:auto | vlm-1:fast | vlm-1:pro | string",
+            "description": "The model to use for generating the response."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "video.transcription | video.transcription-summary | video.summary | string | null",
+            "description": "The domain identifier for the model (e.g. `video.transcription`). Optional when a skill is provided via config.skills."
+          },
+          {
+            "key": "batch",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to process the document in batch mode (async)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "vlmrun.webhooks.completed",
+      "shortPath": "completed",
+      "description": "An asynchronous extraction finished and returned its prediction.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "completed"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fallback",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "responseType": "{ id: string, status: completed, domain?: string | null, created_at?: string | null, completed_at?: string | null, usage?: {} | null, response?: any, error?: string | null, fallback?: boolean }",
+      "usageExample": "vlmrun({\n    webhookHooks: {\n        completed: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "vlmrun.webhooks.failed",
+      "shortPath": "failed",
+      "description": "An asynchronous extraction failed. The payload includes its prediction ID and failure reason.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "failed"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "any"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fallback",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "responseType": "{ id: string, status: failed, domain?: string | null, created_at?: string | null, completed_at?: string | null, usage?: {} | null, response?: any, error?: string | null, fallback?: boolean }",
+      "usageExample": "vlmrun({\n    webhookHooks: {\n        failed: {\n            before(ctx, args) {\n                return { ctx, args };\n            },\n            after(ctx, response) {\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,215 @@
+---
+title: "PlanetScale API: Database Sleeps"
+sidebarTitle: "Database Sleeps"
+description: "PlanetScale API reference for Database Sleeps: 2 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## sleepDatabase
+
+`databaseSleeps.sleepDatabase`
+
+Sleep a database (POST /organizations/&#123;organization&#125;/databases/&#123;database&#125;/sleep).
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.databaseSleeps.sleepDatabase({ organization: 'myorg', database: 'bookstore' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `force` | `boolean` | No | Sleep without waiting for WAL to be archived; writes not yet archived may be lost on wake. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the database |
+| `url` | `string \| null` | No | The URL to the database API endpoint |
+| `branches_url` | `string \| null` | No | The URL to retrieve this database's branches via the API |
+| `branches_count` | `number \| null` | No | The total number of database branches |
+| `open_schema_recommendations_count` | `number \| null` | No | The total number of schema recommendations |
+| `development_branches_count` | `number \| null` | No | The total number of database development branches |
+| `development_branches_limit` | `number \| null` | No | The current maximum number of development branches. Change it with development_branches_limit on the database PATCH endpoint, up to 5000. |
+| `production_branches_count` | `number \| null` | No | The total number of database production branches |
+| `issues_count` | `number \| null \| null` | No | The total number of ongoing issues within a database |
+| `multiple_admins_required_for_deletion` | `boolean \| null` | No | If the database requires multiple admins for deletion |
+| `ready` | `boolean \| null` | No | If the database is ready to be used |
+| `at_backup_restore_branches_limit` | `boolean \| null` | No | If the database has reached its backup restored branch limit |
+| `at_development_branch_usage_limit` | `boolean \| null` | No | If the database has reached its development branch limit |
+| `region` | `object \| null` | No | — |
+| `html_url` | `string \| null` | No | The URL to see this database's branches in the web UI |
+| `name` | `string \| null` | No | Name of the database |
+| `state` | `string \| null` | No | State of the database |
+| `sharded` | `boolean \| null` | No | If the database is sharded |
+| `default_branch_shard_count` | `number \| null` | No | Number of shards in the default branch |
+| `default_branch_read_only_regions_count` | `number \| null` | No | Number of read only regions in the default branch |
+| `default_branch_table_count` | `number \| null` | No | Number of tables in the default branch schema |
+| `default_branch` | `string \| null` | No | The default branch for the database |
+| `require_approval_for_deploy` | `boolean \| null` | No | Whether an approval is required to deploy schema changes to this database |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the database |
+| `resizing` | `boolean \| null` | No | True if a branch is currently resizing |
+| `resize_queued` | `boolean \| null` | No | True if a branch has a queued resize request |
+| `config_changing` | `boolean \| null` | No | True if a config change is in progress |
+| `config_change_queued` | `boolean \| null` | No | True if a config change is queued for maintenance window |
+| `allow_data_branching` | `boolean \| null` | No | Whether seeding branches with data is enabled for all branches |
+| `foreign_keys_enabled` | `boolean \| null` | No | Whether foreign key constraints are enabled |
+| `automatic_migrations` | `boolean \| null \| null` | No | Whether to automatically manage Rails migrations during deploy requests. |
+| `restrict_branch_region` | `boolean \| null` | No | Whether to restrict branch creation to one region |
+| `prefer_instant` | `boolean \| null` | No | Whether deploy requests default to instant deploy when it is available |
+| `insights_raw_queries` | `boolean \| null` | No | Whether raw SQL queries are collected |
+| `plan` | `string \| null` | No | The database plan |
+| `insights_enabled` | `boolean \| null` | No | True if query insights is enabled for the database |
+| `production_branch_web_console` | `boolean \| null` | No | Whether web console is enabled for production branches |
+| `migration_table_name` | `string \| null \| null` | No | Table name to use for copying schema migration data. |
+| `migration_framework` | `string \| null \| null` | No | Framework used for applying migrations. |
+| `created_at` | `string \| null` | No | When the database was created |
+| `updated_at` | `string \| null` | No | When the database was last updated |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the default branch schema was last changed. |
+| `kind` | `string \| null` | No | The kind of database |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+
+<AccordionGroup>
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## wakeDatabase
+
+`databaseSleeps.wakeDatabase`
+
+Wake a database (POST /organizations/&#123;organization&#125;/databases/&#123;database&#125;/wake).
+
+**Risk:** `write`
+
+```ts
+await corsair.planetscale.api.databaseSleeps.wakeDatabase({ organization: 'myorg', database: 'bookstore' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the database |
+| `url` | `string \| null` | No | The URL to the database API endpoint |
+| `branches_url` | `string \| null` | No | The URL to retrieve this database's branches via the API |
+| `branches_count` | `number \| null` | No | The total number of database branches |
+| `open_schema_recommendations_count` | `number \| null` | No | The total number of schema recommendations |
+| `development_branches_count` | `number \| null` | No | The total number of database development branches |
+| `development_branches_limit` | `number \| null` | No | The current maximum number of development branches. Change it with development_branches_limit on the database PATCH endpoint, up to 5000. |
+| `production_branches_count` | `number \| null` | No | The total number of database production branches |
+| `issues_count` | `number \| null \| null` | No | The total number of ongoing issues within a database |
+| `multiple_admins_required_for_deletion` | `boolean \| null` | No | If the database requires multiple admins for deletion |
+| `ready` | `boolean \| null` | No | If the database is ready to be used |
+| `at_backup_restore_branches_limit` | `boolean \| null` | No | If the database has reached its backup restored branch limit |
+| `at_development_branch_usage_limit` | `boolean \| null` | No | If the database has reached its development branch limit |
+| `region` | `object \| null` | No | — |
+| `html_url` | `string \| null` | No | The URL to see this database's branches in the web UI |
+| `name` | `string \| null` | No | Name of the database |
+| `state` | `string \| null` | No | State of the database |
+| `sharded` | `boolean \| null` | No | If the database is sharded |
+| `default_branch_shard_count` | `number \| null` | No | Number of shards in the default branch |
+| `default_branch_read_only_regions_count` | `number \| null` | No | Number of read only regions in the default branch |
+| `default_branch_table_count` | `number \| null` | No | Number of tables in the default branch schema |
+| `default_branch` | `string \| null` | No | The default branch for the database |
+| `require_approval_for_deploy` | `boolean \| null` | No | Whether an approval is required to deploy schema changes to this database |
+| `deletion_protected` | `boolean \| null` | No | Whether deletion protection is enabled for the database |
+| `resizing` | `boolean \| null` | No | True if a branch is currently resizing |
+| `resize_queued` | `boolean \| null` | No | True if a branch has a queued resize request |
+| `config_changing` | `boolean \| null` | No | True if a config change is in progress |
+| `config_change_queued` | `boolean \| null` | No | True if a config change is queued for maintenance window |
+| `allow_data_branching` | `boolean \| null` | No | Whether seeding branches with data is enabled for all branches |
+| `foreign_keys_enabled` | `boolean \| null` | No | Whether foreign key constraints are enabled |
+| `automatic_migrations` | `boolean \| null \| null` | No | Whether to automatically manage Rails migrations during deploy requests. |
+| `restrict_branch_region` | `boolean \| null` | No | Whether to restrict branch creation to one region |
+| `prefer_instant` | `boolean \| null` | No | Whether deploy requests default to instant deploy when it is available |
+| `insights_raw_queries` | `boolean \| null` | No | Whether raw SQL queries are collected |
+| `plan` | `string \| null` | No | The database plan |
+| `insights_enabled` | `boolean \| null` | No | True if query insights is enabled for the database |
+| `production_branch_web_console` | `boolean \| null` | No | Whether web console is enabled for production branches |
+| `migration_table_name` | `string \| null \| null` | No | Table name to use for copying schema migration data. |
+| `migration_framework` | `string \| null \| null` | No | Framework used for applying migrations. |
+| `created_at` | `string \| null` | No | When the database was created |
+| `updated_at` | `string \| null` | No | When the database was last updated |
+| `schema_last_updated_at` | `string \| null \| null` | No | When the default branch schema was last changed. |
+| `kind` | `string \| null` | No | The kind of database |
+| `encryption_key_id` | `string \| null \| null` | No | Beta: the ARN of the multi-region KMS key that encrypts the database's backups and EBS volumes (on Metal, backups only) |
+
+<AccordionGroup>
+<Accordion title="region full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  public_ip_addresses?: string[] | null,
+  display_name?: string | null,
+  location?: string | null,
+  slug?: string | null,
+  current_default?: boolean | null,
+  mysql_supported?: boolean | null,
+  postgresql_supported?: boolean | null,
+  neki_supported?: boolean | null,
+  tenancy?: string | null,
+  available?: boolean | null | null,
+  availability_zones?: {
+    name?: string | null,
+    id?: string | null | null,
+    default?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

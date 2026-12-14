@@ -1,0 +1,1545 @@
+---
+title: "Reverse Contact API: Lists"
+sidebarTitle: "Lists"
+description: "Reverse Contact API reference for Lists: 11 `reversecontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reverse Contact API reference](/plugins/reversecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`lists.addMembers`
+
+Adds up to 1,000 Signals and answers when they are done, with one result per Signal in request order (results[]: added, already_present, not_found, refused, failed, not_reached). A person is found from a Social URL, an email, or a first and last name with a company. It reads saved data only: a new member is charged its identity price, 1 credit for a Social URL (0 within the daily cached allowance of a paid plan), 5 for an email or a name. A member already on the List is free and left as it is; a Signal no one matches is kept as Pending Intake, free. A Social URL not in saved data comes back not_found with reason not_in_database: to fetch it live, use the import (intake/signals) with live: true. One invalid Signal refuses the request with details.signalIndex. For more Signals, data families, a credit ceiling, a live fetch or a webhook, use the import (intake/signals). Free to call. It reads saved data only. Each new person costs 1 credit from a Social profile URL found in saved data (free within the daily cached allowance of a paid plan), 5 from an email or a name. Each new company costs 1 credit from a company page URL or a company id, 5 from a domain. A member already on the List or a Signal no one matches is free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reversecontact.api.lists.addMembers({
+	listId: '0195be44-1a0d-718a-967b-042c9d17ffd7',
+	signals: [{ linkedinUrl: 'https://www.linkedin.com/in/example-person' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id |
+| `signals` | `object[]` | Yes | — |
+| `source` | `file \| paste` | No | — |
+| `live` | `boolean` | No | Accepted for compatibility and not used: this add reads saved data only (1 credit for a Social URL). To fetch a Social URL live, use the import (intake/signals) with live: true. |
+
+<AccordionGroup>
+<Accordion title="signals full type">
+
+```text
+{
+  linkedinUrl?: string,
+  url?: string,
+  email?: string,
+  firstName?: string,
+  lastName?: string,
+  companyDomain?: string,
+  companyName?: string,
+  domain?: string,
+  companyId?: string,
+  externalId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  inserted?: number | null,
+  skipped?: number | null,
+  refused?: number | null,
+  creditsConsumed?: number | null,
+  unresolvedCount?: number | null,
+  stoppedReason?: string | null,
+  results?: {
+    index?: number | null,
+    outcome?: string | null,
+    externalId?: string | null,
+    memberId?: string | null,
+    entityId?: string | null,
+    pendingId?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelImport
+
+`lists.cancelImport`
+
+Stops an import of this workspace, whichever key started it. Lines already in flight finish and are charged as usual; lines not started are never charged and read not_reached in the per-line results. Cancelling is final: replaying the import with the same operationId returns the cancelled operation, and a new run needs a new operationId. Cancelling a cancelled operation answers it again. The import webhookUrl receives the cancelled state. Credits: 0. Free. Lines that had not started are never charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reversecontact.api.lists.cancelImport({ listId: '0195be44-1a0d-718a-967b-042c9d17ffd7', operationId: '0195be44-1a0d-718a-967b-042c9d17ffd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id |
+| `operationId` | `string` | Yes | Operation id (operationId of the acknowledgement) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  operationId?: string | null,
+  listId?: string | null,
+  kind?: string | null,
+  status?: string | null,
+  clientAction?: string | null,
+  progress?: {
+    processed?: number | null,
+    total?: number | null,
+    succeeded?: number | null,
+    failed?: number | null,
+    skipped?: number | null,
+    remaining?: number | null,
+    unknownCount?: number | null
+  } | null,
+  creditsConsumed?: number | null,
+  creditsPending?: number | null,
+  creditsEstimated?: number | null,
+  maxCredits?: number | null | null,
+  estimatedSeconds?: number | null | null,
+  estimateBlockedUntil?: string | null | null,
+  pollAfterSeconds?: number | null,
+  pollUrl?: string | null | null,
+  stopReason?: string | null | null,
+  nextStep?: any | null,
+  errorMessage?: string | null | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  rows?: {
+    items?: {
+      index?: number | null | null,
+      rowNumber?: number | null,
+      outcome?: string | null,
+      externalId?: string | null | null,
+      memberId?: string | null | null,
+      errorCode?: string | null | null,
+      reason?: string | null | null,
+      signal?: {
+      } | null
+    }[] | null,
+    nextCursor?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`lists.create`
+
+Creates a people or companies List (never mixed; 200 Lists per workspace, 1 on a trial). Send an Idempotency-Key header to retry safely: the same key returns the List the first request created instead of a second "Name (2)". Credits: 0. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.reversecontact.api.lists.create({ name: 'Example contacts', entity: 'persons' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Your key for this creation (1 to 200 printable ASCII characters, no spaces). Reused for the other entity: 409 IDEMPOTENCY_KEY_REUSED. |
+| `name` | `string` | Yes | List name |
+| `entity` | `persons \| companies` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  id?: string | null,
+  name?: string | null,
+  entity?: string | null,
+  memberCount?: number | null,
+  pendingIntakeCount?: number | null,
+  revision?: number | null,
+  archivedAt?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  originQuery?: {
+  } | null | null,
+  originLastFind?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportFile
+
+`lists.exportFile`
+
+Downloads the List as the dashboard shows it, streamed: one row per line of the List, members and Not found rows (Pending Intake) mixed in the order they were added. format=csv (default) is the file the dashboard downloads: a member carries its stored data, where a value typed over a cell replaces the enriched one; a Not found row carries what was pasted or typed on it. fields chooses its columns. format=ndjson (JSON Lines) gives one ListExportLine per line: the row GET /v2/lists/&#123;listId&#125;/members returns, plus person (a persons List, in the /v2/enrich/persons shape), company (a companies List, or the Company details of a person member, in the /v2/enrich/companies shape), isFullProfile and customColumns. An NDJSON line carries every field: fields is refused with it (400 LIST_INVALID_INPUT). A workspace exports one List at a time: while one runs, another answers 429 LIST_EXPORT_IN_PROGRESS; 429 LIST_EXPORT_BUSY means the server is serving another workspace, retry after Retry-After. Credits: 0 (free). Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.lists.exportFile({ listId: '0195be44-1a0d-718a-967b-042c9d17ffd7', format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id |
+| `format` | `csv \| ndjson` | No | csv (default) or ndjson (one JSON object per line, JSON Lines) |
+| `fields` | `string` | No | CSV only: the columns of the file, in order, comma-separated. Catalog fields (the default columns and the other fields of a List row), enrich.&lt;field path&gt; for a field the rows hold, user.&lt;column id&gt; for a custom column. Without it the file keeps the default columns, then every custom column. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Returns the List and one page of its rows: List Members (kind member) and Not found lines kept as Pending Intake (kind pending), ordered by added date. Pass nextCursor back as cursor, with the same kind, for the next page; a malformed cursor, or one sent with other filters, is refused with 400. Credits: 0. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.lists.get({ listId: '0195be44-1a0d-718a-967b-042c9d17ffd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id |
+| `perPage` | `number` | No | Rows per page (1-1000, default 100) |
+| `cursor` | `string` | No | Opaque cursor: the nextCursor of the previous page, sent with the same filters. A malformed cursor, or one sent with other filters, is refused with 400. |
+| `kind` | `all \| members \| pending` | No | Row query. all mixes List Members and Pending Intake by added_at; members or pending restricts the server read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  list?: {
+    id?: string | null,
+    name?: string | null,
+    entity?: string | null,
+    memberCount?: number | null,
+    pendingIntakeCount?: number | null,
+    revision?: number | null,
+    archivedAt?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    originQuery?: {
+    } | null | null,
+    originLastFind?: {
+    } | null | null
+  } | null,
+  members?: (
+    {
+      kind?: string | null,
+      id?: string | null,
+      entityId?: string | null,
+      linkedinUrl?: string | null | null,
+      status?: string | null,
+      fields?: {
+      } | null,
+      addedAt?: string | null,
+      families?: {
+      } | null,
+      externalId?: string | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      signal?: {
+      } | null,
+      source?: string | null,
+      addedAt?: string | null,
+      fields?: Record<string, string> | null
+    }
+  )[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getImport
+
+`lists.getImport`
+
+Reads an operation started by an import (its pollUrl). While clientAction is poll, read again no sooner than pollAfterSeconds; with wait=N (0 to 20) the request is held and answers as soon as the operation settles, pauses or stops, or still running when the wait ends. completed means the data can be read. When it stops (clientAction resume), stopReason and nextStep say what to do. With rows=true, also returns one page of per-line results (index in the request, externalId, outcome, memberId); pass rows.nextCursor back as cursor for the next page, with perPage from 1 to 1000 (default 200). Free, also at a zero balance, and never counted against rate limits. Credits: 0. Free, also at a zero balance, and never counted against the rate limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.lists.getImport({ listId: '0195be44-1a0d-718a-967b-042c9d17ffd7', operationId: '0195be44-1a0d-718a-967b-042c9d17ffd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id |
+| `operationId` | `string` | Yes | Operation id (operationId of the acknowledgement) |
+| `wait` | `number` | No | Hold the request up to this many seconds while it runs |
+| `rows` | `true \| false` | No | Add per-line results |
+| `cursor` | `string` | No | With rows=true: rows.nextCursor of the previous page of lines |
+| `perPage` | `number` | No | With rows=true: lines per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  operationId?: string | null,
+  listId?: string | null,
+  kind?: string | null,
+  status?: string | null,
+  clientAction?: string | null,
+  progress?: {
+    processed?: number | null,
+    total?: number | null,
+    succeeded?: number | null,
+    failed?: number | null,
+    skipped?: number | null,
+    remaining?: number | null,
+    unknownCount?: number | null
+  } | null,
+  creditsConsumed?: number | null,
+  creditsPending?: number | null,
+  creditsEstimated?: number | null,
+  maxCredits?: number | null | null,
+  estimatedSeconds?: number | null | null,
+  estimateBlockedUntil?: string | null | null,
+  pollAfterSeconds?: number | null,
+  pollUrl?: string | null | null,
+  stopReason?: string | null | null,
+  nextStep?: any | null,
+  errorMessage?: string | null | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  rows?: {
+    items?: {
+      index?: number | null | null,
+      rowNumber?: number | null,
+      outcome?: string | null,
+      externalId?: string | null | null,
+      memberId?: string | null | null,
+      errorCode?: string | null | null,
+      reason?: string | null | null,
+      signal?: {
+      } | null
+    }[] | null,
+    nextCursor?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lists.list`
+
+Returns the workspace Lists with their member and Pending Intake counts, newest first. A page holds 200 Lists by default, the most a workspace can have; pass nextCursor back as cursor for the next page. Credits: 0. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perPage` | `number` | No | Lists per page (1-200, default 200) |
+| `cursor` | `string` | No | Opaque cursor: the nextCursor of the previous page, sent with the same filters. A malformed cursor, or one sent with other filters, is refused with 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    entity?: string | null,
+    memberCount?: number | null,
+    pendingIntakeCount?: number | null,
+    revision?: number | null,
+    archivedAt?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    originQuery?: {
+    } | null | null,
+    originLastFind?: {
+    } | null | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`lists.listMembers`
+
+Returns one page of List rows. Each row has kind member or pending (a Not found line kept as Pending Intake). Use kind=members for List Members only, kind=pending for Pending Intake only, or kind=all to mix both by added date. Pass nextCursor back as cursor, with the same filters, for the next page. With externalId, returns the members carrying that identifier of yours, paged the same way. Credits: 0. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.lists.listMembers({ listId: '0195be44-1a0d-718a-967b-042c9d17ffd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id |
+| `perPage` | `number` | No | Rows per page (1-1000, default 100) |
+| `cursor` | `string` | No | Opaque cursor: the nextCursor of the previous page, sent with the same filters. A malformed cursor, or one sent with other filters, is refused with 400. |
+| `kind` | `all \| members \| pending` | No | Row query. all mixes List Members and Pending Intake by added_at; members or pending restricts the server read. |
+| `externalId` | `string` | No | Find the members carrying this identifier of yours |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  items?: (
+    {
+      kind?: string | null,
+      id?: string | null,
+      entityId?: string | null,
+      linkedinUrl?: string | null | null,
+      status?: string | null,
+      fields?: {
+      } | null,
+      addedAt?: string | null,
+      families?: {
+      } | null,
+      externalId?: string | null | null
+    } | {
+      kind?: string | null,
+      id?: string | null,
+      signal?: {
+      } | null,
+      source?: string | null,
+      addedAt?: string | null,
+      fields?: Record<string, string> | null
+    }
+  )[] | null,
+  memberCount?: number | null,
+  pendingIntakeCount?: number | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`lists.remove`
+
+Deletes the List, its members, their stored data and its Pending Intake. Credits: 0. Free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reversecontact.api.lists.remove({ listId: '0195be44-1a0d-718a-967b-042c9d17ffd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMembers
+
+`lists.removeMembers`
+
+Removes List Members and their stored data, and/or dismisses Pending Intake rows. Removing members never dismisses Pending Intake unless pendingIds are given. Credits: 0. Free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reversecontact.api.lists.removeMembers({
+	listId: '0195be44-1a0d-718a-967b-042c9d17ffd7',
+	memberIds: ['0195be44-1a0d-718a-967b-042c9d17ffd7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id |
+| `memberIds` | `string[]` | No | — |
+| `pendingIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  removed?: number | null,
+  dismissed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startImport
+
+`lists.startImport`
+
+Queues up to 25,000 Signals (or a public CSV / Google Sheet URL) as one operation and answers at once with operationId and pollUrl. Each line is identified like an add, from saved data; with live: true, a Social URL not in saved data is fetched live (3 credits, charged only when it becomes a new member; not found or failed costs 0). With families, the data you ask for (profile, company, contact_email, contact_phone) is then fetched for each member, new or already on the List. Data a member already holds is not bought again. Above 25 credits of worst-case estimate, a request with families needs maxCredits, the most it may spend: the operation stops at that ceiling (stopReason max_credits) and can be resumed with a higher one. With webhookUrl (public HTTPS), that URL receives one POST each time the operation stops moving (completed, stopped, cancelled); the event carries no member data, read the operation at its pollUrl. Lines naming the same identity with the same externalId are deduplicated. Replaying with the same operationId returns the same operation and never charges twice. To stop it, cancel it (operations/&#123;operationId&#125;/cancel): cancelling is final, a new run needs a new operationId. Free to queue. Each new member costs its identity price (1 credit from a Social URL in saved data, 3 when it is read live, 5 from an email, a name or a domain). Each data family you ask for costs what its endpoint costs, up to your maxCredits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.reversecontact.api.lists.startImport({
+	listId: '0195be44-1a0d-718a-967b-042c9d17ffd7',
+	signals: [{ linkedinUrl: 'https://www.linkedin.com/in/example-person' }],
+	maxCredits: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | List id |
+| `signals` | `object[]` | No | — |
+| `sourceUrl` | `string` | No | Public CSV or Google Sheet URL (instead of signals) |
+| `live` | `boolean` | No | true fetches live a Social URL not in saved data (3 credits, only for a new member); omitted or false uses saved data |
+| `families` | `(profile \| company \| contact_email \| contact_phone)[]` | No | — |
+| `maxCredits` | `number` | No | The most this operation may spend |
+| `operationId` | `string` | No | Your operation id: replaying it returns the same operation |
+| `webhookUrl` | `string` | No | Public HTTPS URL told when the operation stops moving |
+
+<AccordionGroup>
+<Accordion title="signals full type">
+
+```text
+{
+  linkedinUrl?: string,
+  url?: string,
+  email?: string,
+  firstName?: string,
+  lastName?: string,
+  companyDomain?: string,
+  companyName?: string,
+  domain?: string,
+  companyId?: string,
+  externalId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  operationId?: string | null,
+  pollUrl?: string | null,
+  totalRows?: number | null,
+  duplicateCount?: number | null,
+  task?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,588 @@
+---
+title: "Podio API: Contacts"
+sidebarTitle: "Contacts"
+description: "Podio API reference for Contacts: 18 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSpaceContact
+
+`contacts.createSpaceContact`
+
+Create space contact. Creates a new space contact for use by everyone on the space. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.contacts.createSpaceContact({
+	space_id: 7413206,
+	name: 'Dana Kim',
+	organization: 'Acme Corp',
+	mail: ['dana.kim@acme.com'],
+	phone: '+1 212 555 0148',
+	title: 'Head of Sales',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `external_id` | `string` | No | An optional external id for the contact |
+| `name` | `string` | No | The full name. |
+| `avatar` | `number` | No | The file id of the avatar. |
+| `birthdate` | `string` | No | The birthdate, as YYYY-MM-DD. |
+| `organization` | `string` | No | The organization or company the person is associated with. |
+| `department` | `string` | No | The department of the organization. |
+| `skype` | `string` | No | The Skype username. |
+| `about` | `string` | No | Short text about the person. |
+| `address` | `string \| string[]` | No | The address where the person lives or works (one or a list). |
+| `zip` | `string` | No | The zip code of the address. |
+| `city` | `string` | No | The city. |
+| `state` | `string` | No | The state, only in some countries. |
+| `country` | `string` | No | The country. |
+| `location` | `string \| string[]` | No | The location of the person (one or a list). |
+| `mail` | `string \| string[]` | No | Email address (one or a list). |
+| `phone` | `string \| string[]` | No | Phone number (one or a list). |
+| `title` | `string \| string[]` | No | The person's title, usually the work title (one or a list). |
+| `linkedin` | `string` | No | The full URL of the LinkedIn profile. |
+| `twitter` | `string` | No | The Twitter profile name. |
+| `url` | `string \| string[]` | No | The homepage of the person or the company (one or a list). |
+| `skill` | `string \| string[]` | No | A skill (one or a list). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete contact(s). Deletes the contact(s) with the given id(s). It is currently only allowed to delete contacts of type "space". Podio's API has no way to restore it. Works with app authentication.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.contacts.delete({ profile_ids: '180473201,180473202' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_ids` | `string` | Yes | Comma-separated ids. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get contact(s). Returns all the contact details about the contact(s) with the given profile id(s). Profile ids can be separated by comma.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.get({ profile_ids: '180473201,180473202' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_ids` | `string` | Yes | Comma-separated ids. |
+| `space_id` | `number` | No | If set the role and removable property will be set in the context of the given space. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getLinkedAccountContact
+
+`contacts.getLinkedAccountContact`
+
+Get linked account contact. Loads the contact from the given linked account with the given external id. The linked account must support the "contacts" capability.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.getLinkedAccountContact({ linked_account_id: 77821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linked_account_id` | `number` | Yes | — |
+| `external_contact_id` | `number` | No | The external id of the contact from the provider |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getSpaceTotals
+
+`contacts.getSpaceTotals`
+
+Get space contact totals. Returns the total number of contacts on the space.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.getSpaceTotals({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getTotals
+
+`contacts.getTotals`
+
+Get contact totals. Returns the total number of contacts for the active user.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.getTotals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude_self` | `boolean` | No | True to exclude self, False to include self. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getTotalsV3
+
+`contacts.getTotalsV3`
+
+Get contact totals (v3). Returns the total number of contacts for the active user.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.getTotalsV3({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## getUser
+
+`contacts.getUser`
+
+Get user contact. Returns the contact with the given user id.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.getUser({ user_id: 5129873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getUserField
+
+`contacts.getUserField`
+
+Get user contact field. Returns the value of a contact with the specific field. For the possible keys to use, see the area.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.getUserField({ user_id: 5129873, key: 'phone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | — |
+| `key` | `string` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## getVcard
+
+`contacts.getVcard`
+
+Get vCard. Returns the vCard for the given contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.getVcard({ profile_id: 180473201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Podio answered with. |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Get contacts. Used to get a list of contacts for the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `{field}` | `string` | No | A value for the required field. For text fields partial matches will be returned. |
+| `contact_type` | `user \| space` | No | The types of contacts to return, can be either "user" or "space". Separate by comma to get multiple types, or leave blank for all contacts. |
+| `exclude_self` | `boolean` | No | True to exclude self, False to include self. |
+| `external_id` | `string` | No | The external id of the contact |
+| `limit` | `number` | No | The maximum number of contacts that should be returned |
+| `offset` | `number` | No | The offset to use when returning contacts |
+| `order` | `string` | No | The order in which the contacts can be returned. See the area for details on the ordering options. |
+| `required` | `string` | No | A comma-separated list of fields that should exist for the contacts returned. Useful for only getting contacts with an email address or phone number. |
+| `type` | `string` | No | Determines the way the result is returned. Valid options are "mini" and "full". |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listByApp
+
+`contacts.listByApp`
+
+Get space contacts on app. Returns all the space contacts referenced by the given app. Works with app authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.listByApp({ app_id: 26394110 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `number` | Yes | — |
+| `{field}` | `string` | No | A value for the required field. For text fields partial matches will be returned. |
+| `limit` | `number` | No | The maximum number of contacts that should be returned |
+| `offset` | `number` | No | The offset to use when returning contacts |
+| `order` | `string` | No | The order in which the contacts can be returned. See the area for details on the ordering options. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listByOrg
+
+`contacts.listByOrg`
+
+Get organization contacts. Returns all the profiles of the users contacts on the given organization. For the details of the possible return values, see the area.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.listByOrg({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `{field}` | `string` | No | A value for the required field. For text fields partial matches will be returned. |
+| `contact_type` | `user \| space` | No | The types of contacts to return, can be either "user" or "space". Separate by comma to get multiple types, or leave blank for all contacts. |
+| `exclude_self` | `boolean` | No | True to exclude self, False to include self. |
+| `limit` | `number` | No | The maximum number of contacts that should be returned |
+| `offset` | `number` | No | The offset to use when returning contacts |
+| `order` | `string` | No | The order in which the contacts can be returned. See the area for details on the ordering options. |
+| `required` | `string` | No | A comma-separated list of fields that should exist for the contacts returned. Useful for only getting contacts with an email address or phone number. |
+| `type` | `string` | No | Determines the way the result is returned. Valid options are "mini" and "full". |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listBySpace
+
+`contacts.listBySpace`
+
+Get space contacts. Returns all the profiles of the users contacts on the given space. For the details of the possible return values, see the area.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.listBySpace({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `{field}` | `string` | No | A value for the required field. For text fields partial matches will be returned. |
+| `contact_type` | `user \| space` | No | The types of contacts to return, can be either "user" or "space". Separate by comma to get multiple types, or leave blank for all contacts. |
+| `exclude_self` | `boolean` | No | True to exclude self, False to include self. |
+| `limit` | `number` | No | The maximum number of contacts that should be returned |
+| `offset` | `number` | No | The offset to use when returning contacts |
+| `order` | `string` | No | The order in which the contacts can be returned. See the area for details on the ordering options. |
+| `required` | `string` | No | A comma-separated list of fields that should exist for the contacts returned. Useful for only getting contacts with an email address or phone number. |
+| `type` | `string` | No | Determines the way the result is returned. Valid options are "mini" and "full". |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listLinkedAccountContacts
+
+`contacts.listLinkedAccountContacts`
+
+Get linked account contacts. Loads the contacts from the given linked account. The linked account must support the "contacts" capability.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.listLinkedAccountContacts({ linked_account_id: 77821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linked_account_id` | `number` | Yes | — |
+| `contactable` | `boolean` | No | True if the contacts returned should be contactable (for invite, task assignment, etc.). False if this is not required. |
+| `limit` | `number` | No | The limit on the number of results returned |
+| `name` | `string` | No | A partial name to search for |
+| `offset` | `number` | No | The offset to use when returning the list |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listSkills
+
+`contacts.listSkills`
+
+Get skills. Returns the skills of related contacts, ordered by most frequently used.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.contacts.listSkills({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of skills to return |
+| `text` | `string` | No | The optional text to search for in the skills |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update contact. Updates the contact with the given profile id. It is currently only possible to update contacts of type "space". Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.contacts.update({
+	profile_id: 180473201,
+	body: {
+		title: 'VP Sales',
+		phone: ['+1 212 555 0148'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number` | Yes | — |
+| `body` | `object` | Yes | The contact fields to change, by name (see contacts.createSpaceContact for the fields). A field takes one value or a list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateField
+
+`contacts.updateField`
+
+Update contact field. Updates the given field on the given contact. Updates are currently only allowed from contacts of type "space". Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.contacts.updateField({ profile_id: 180473201, key: 'phone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `number` | Yes | — |
+| `key` | `string` | Yes | — |
+| `value` | `any` | No | The new value for the profile field. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

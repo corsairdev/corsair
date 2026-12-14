@@ -1,0 +1,127 @@
+---
+title: "VLM Run API: Evaluations"
+sidebarTitle: "Evaluations"
+description: "VLM Run API reference for Evaluations: 3 `vlmrun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## optimize
+
+`evaluations.optimize`
+
+Optimize a skill using evaluation data. Fetches model responses and human corrections for the given skill, runs LLM-based optimization to improve the prompt and JSON schema, and saves a new skill version with the same name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.evaluations.optimize({ skill_id: 'skill_a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | Skill ID (UUID) to optimize |
+| `skill_ids` | `string[] \| null` | No | Additional skill IDs whose executions should be included in the evaluation data. |
+| `data_from` | `string \| null` | No | ISO date filter start |
+| `data_to` | `string \| null` | No | ISO date filter end |
+| `infer_corrections` | `boolean` | No | Use LLM to produce corrected JSON from notes-only feedback. |
+| `n_samples` | `number` | No | Number of response/correction pairs to randomly sample for the LLM optimization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string \| null` | No | ID of the newly created optimized skill |
+| `name` | `string \| null` | No | Skill name (same as the original) |
+| `version` | `string \| null` | No | Auto-generated version for the new skill |
+| `original_skill_id` | `string \| null` | No | ID of the original skill that was optimized |
+| `total_pairs` | `number \| null` | No | Number of response/correction pairs available |
+| `sampled_pairs` | `number \| null` | No | Number of pairs actually sent to the LLM |
+| `created_at` | `string \| null` | No | Creation timestamp of the new skill |
+
+
+
+---
+
+## rerun
+
+`evaluations.rerun`
+
+Re-run an evaluation with a different skill. If skill_id is omitted the source skill is optimized first. Returns the skill_id immediately while processing continues in the background.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.evaluations.rerun({ evaluation_id: 'eval_a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluation_id` | `string` | Yes | Existing evaluation run ID to rerun against |
+| `skill_id` | `string \| null` | No | New skill ID to evaluate. If omitted, the source skill is optimized first. |
+| `evaluators` | `(field_accuracy \| fuzzy_field_match \| llm_judge \| equals_expected)[] \| null` | No | Evaluators to run on the re-processed responses. When omitted, inherited from the original run's stored config (falls back to ['field_accuracy'] for legacy runs without config). |
+| `infer_corrections` | `boolean \| null` | No | Use LLM to produce corrected JSON from notes-only feedback. When omitted, inherited from the original run's stored config (defaults to True for legacy runs). |
+| `n_samples` | `number` | No | Number of response/correction pairs to sample when auto-optimizing. |
+| `fields` | `string[] \| null` | No | Restrict evaluation to these field names (top-level keys or dotted leaf-path prefixes, e.g. ['name', 'address', 'items']). When omitted, inherited from the original run's stored config (defaults to all fields for legacy runs). |
+| `skip_null_expected` | `boolean \| null` | No | When true, fields where the ground-truth (expected) value is null are excluded from evaluation. When omitted, inherited from the original run's stored config (defaults to True for legacy runs). |
+| `model` | `string \| null` | No | Model to use when re-running inference (e.g. 'vlmrun-orion-2:pro'). When omitted, uses the model from the original requests. If results for this model already exist on the target skill, inference is skipped and the evaluation runs directly on those existing results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluation_id` | `string \| null` | No | ID of the new evaluation run |
+| `skill_id` | `string \| null` | No | Skill ID being used for the rerun |
+| `status` | `string \| null` | No | Status of the evaluation run; always 'running' on return. Poll by ID for 'completed' or 'failed'. |
+
+
+
+---
+
+## run
+
+`evaluations.run`
+
+Run evaluation with pluggable evaluators (field_accuracy, fuzzy_field_match, llm_judge, equals_expected). Set infer_corrections=true for notes-only feedback. Returns immediately with status=running.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.evaluations.run({ source_type: 'skill', source_id: 'skill_a1b2c3', source_label: 'Invoice fields' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_type` | `string` | Yes | 'agent', 'request_domain', or 'skill' |
+| `source_id` | `string` | Yes | Agent ID, domain name, or skill ID |
+| `source_label` | `string` | Yes | Display label for the source |
+| `model` | `string \| null` | No | Model used to produce the evaluated responses (e.g. 'vlmrun-orion-1:fast'). Stored with the run and reported in the performance section. |
+| `execution_ids` | `string[] \| null` | No | Agent execution IDs to evaluate |
+| `request_ids` | `string[] \| null` | No | Request IDs to evaluate |
+| `skill_ids` | `string[] \| null` | No | Skill IDs to evaluate |
+| `data_from` | `string \| null` | No | ISO date filter start |
+| `data_to` | `string \| null` | No | ISO date filter end |
+| `evaluators` | `(field_accuracy \| fuzzy_field_match \| llm_judge \| equals_expected)[]` | No | Evaluators to run; each produces its own section in the response. |
+| `infer_corrections` | `boolean` | No | Use LLM to produce corrected JSON from notes-only feedback. |
+| `fields` | `string[] \| null` | No | Restrict evaluation to these field names (top-level keys or dotted leaf-path prefixes, e.g. ['name', 'address', 'items']). When omitted, all fields are evaluated. |
+| `skip_null_expected` | `boolean` | No | When true (default), fields where the ground-truth (expected) value is null are excluded from evaluation. This avoids penalizing the model for extracting values that the ground-truth left empty. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

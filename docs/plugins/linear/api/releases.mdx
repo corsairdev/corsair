@@ -1,0 +1,1269 @@
+---
+title: "Linear API: Releases"
+sidebarTitle: "Releases"
+description: "Linear API reference for Releases: 11 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`releases.archive`
+
+Archives a release.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releases.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the release to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  canceledAt?: string | null,
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  currentProgress?: any | null,
+  description?: string | null,
+  id?: string | null,
+  issueCount?: number | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  progressHistory?: any | null,
+  releaseNotes?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  slugId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## complete
+
+`releases.complete`
+
+Completes the release identified by pipeline and version, or the latest started release when version is omitted. Completing a scheduled release may move its open issues to the next release, according to the pipeline’s rollover setting.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releases.complete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The input containing the pipeline ID and optional version. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  commitSha?: string | null,
+  description?: string | null,
+  documents?: {
+    content: string,
+    title: string
+  }[] | null,
+  links?: {
+    label?: string | null,
+    url: string
+  }[] | null,
+  name?: string | null,
+  pipelineId: string,
+  releaseNotes?: {
+    content: string,
+    title?: string | null
+  } | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `release` | `object \| null` | No | The release that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="release full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  canceledAt?: string | null,
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  currentProgress?: any | null,
+  description?: string | null,
+  id?: string | null,
+  issueCount?: number | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  progressHistory?: any | null,
+  releaseNotes?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  slugId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`releases.create`
+
+Creates a new release in a pipeline. If no stage is specified, defaults to the first completed stage for continuous pipelines or the first started stage for scheduled pipelines.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releases.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The release to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  id?: string | null,
+  name: string,
+  pipelineId: string,
+  stageId?: string | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `release` | `object \| null` | No | The release that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="release full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  canceledAt?: string | null,
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  currentProgress?: any | null,
+  description?: string | null,
+  id?: string | null,
+  issueCount?: number | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  progressHistory?: any | null,
+  releaseNotes?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  slugId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`releases.delete`
+
+Moves a release to trash for permanent deletion after the retention period. Use releaseUnarchive to restore it before deletion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.releases.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the release to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  canceledAt?: string | null,
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  currentProgress?: any | null,
+  description?: string | null,
+  id?: string | null,
+  issueCount?: number | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  progressHistory?: any | null,
+  releaseNotes?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  slugId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`releases.get`
+
+Fetch a single release by its UUID or slug identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.releases.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The release UUID or slug ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `autoArchivedAt` | `string \| null` | No | When the release was automatically archived. Null if it has not been automatically archived. |
+| `canceledAt` | `string \| null` | No | The time at which the release was canceled. Set automatically when the release moves to a canceled stage. Reset to null if the release moves back to a non-canceled stage. |
+| `commitSha` | `string \| null` | No | The Git commit SHA for the release. Used to identify repeated sync or completion requests. Null if no commit is set. |
+| `completedAt` | `string \| null` | No | The time at which the release was completed. Set automatically when the release moves to a completed stage. Reset to null if the release moves back to a non-completed stage. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The user who created the release. Null if the release was created by a non-user context such as an access key or automation. |
+| `currentProgress` | `any \| null` | No | The current progress summary for the release, including counts of issues by workflow state type (e.g., completed, in progress, unstarted). |
+| `description` | `string \| null` | No | The description of the release in plain text or markdown. Null if no description has been set. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `issueCount` | `number \| null` | No | Number of issues associated with the release. |
+| `name` | `string \| null` | No | The name of the release. |
+| `pipeline` | `object \| null` | No | The pipeline that owns the release. A release cannot move between pipelines. |
+| `progressHistory` | `any \| null` | No | The historical progress snapshots for the release, tracking how issue completion has evolved over time. |
+| `releaseNotes` | `object[] \| null` | No | Release notes for the release. |
+| `slugId` | `string \| null` | No | The release's unique URL slug, used to construct human-readable URLs for the release. |
+| `stage` | `object \| null` | No | The current stage. Stage changes update lifecycle dates; completing a scheduled release can move open issues to the next release. |
+| `startDate` | `string \| null` | No | The planned start date in YYYY-MM-DD format. Set to today when the release first enters a started stage if no date is set. |
+| `startedAt` | `string \| null` | No | The time at which the release first entered a started stage. Null if the release has not yet been started. |
+| `targetDate` | `string \| null` | No | The planned completion date in YYYY-MM-DD format. Null if no target date is set. |
+| `trashed` | `boolean \| null` | No | A flag that indicates whether the release is in the trash bin. Trashed releases are archived and will be permanently deleted after a retention period. Null when the release is not trashed. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `url` | `string \| null` | No | The URL to the release page in the Linear app. |
+| `version` | `string \| null` | No | The version identifier for this release (e.g., 'v1.2.3' or a short commit hash). Must be unique within the pipeline. Null if no version has been assigned. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="releaseNotes full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stage full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`releases.list`
+
+All releases in the workspace, with optional filtering and sorting. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.releases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned releases. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+| `sort` | `object[] \| null` | No | Sort returned releases. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  completedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    null?: boolean | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  hasReleaseNotes?: {
+    eq?: boolean | null,
+    neq?: boolean | null
+  } | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  name?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  pipeline?: Record<string, any> | null,
+  stage?: Record<string, any> | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  version?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  stage?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  canceledAt?: string | null,
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  currentProgress?: any | null,
+  description?: string | null,
+  id?: string | null,
+  issueCount?: number | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  progressHistory?: any | null,
+  releaseNotes?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  slugId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`releases.search`
+
+Search releases with optional text matching against name, version, and pipeline name. When no search term is provided, returns releases ordered by stage priority (started &gt; planned &gt; completed &gt; canceled).
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.releases.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object \| null` | No | Filter to apply to the release results. |
+| `first` | `number \| null` | No | Maximum results. Capped at 50. |
+| `term` | `string \| null` | No | Search term to match against release name, version, and pipeline name. When omitted, returns releases ordered by stage priority. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  completedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    null?: boolean | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  hasReleaseNotes?: {
+    eq?: boolean | null,
+    neq?: boolean | null
+  } | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  name?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  pipeline?: Record<string, any> | null,
+  stage?: Record<string, any> | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  version?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  canceledAt?: string | null,
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  currentProgress?: any | null,
+  description?: string | null,
+  id?: string | null,
+  issueCount?: number | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  progressHistory?: any | null,
+  releaseNotes?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  slugId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sync
+
+`releases.sync`
+
+Associates issues found in issue or pull request references with a release. Continuous pipelines create completed releases and reuse an existing version only when its commit SHA matches. Scheduled pipelines accumulate issues in an open release or use the supplied version.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releases.sync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The release data to sync. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  commitSha: string,
+  debugSink?: {
+    includePaths?: string[] | null,
+    includeSubjects?: string[] | null,
+    inspectedShas: string[],
+    issuePattern?: string | null,
+    issues: {
+    } | any[] | string | number | boolean,
+    pullRequests: any[],
+    revertedIssues?: any | null
+  } | null,
+  description?: string | null,
+  documents?: {
+    content: string,
+    title: string
+  }[] | null,
+  issueReferences?: {
+    commitSha: string,
+    identifier: string
+  }[] | null,
+  links?: {
+    label?: string | null,
+    url: string
+  }[] | null,
+  name?: string | null,
+  pipelineId: string,
+  preserveStoredCommitSha?: boolean | null,
+  pullRequestReferences?: {
+    number: number,
+    repositoryName: string,
+    repositoryOwner: string
+  }[] | null,
+  releaseNotes?: {
+    content: string,
+    title?: string | null
+  } | null,
+  repository?: {
+    name: string,
+    owner: string,
+    provider: string,
+    url: string
+  } | null,
+  revertedIssueReferences?: {
+    commitSha: string,
+    identifier: string
+  }[] | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `release` | `object \| null` | No | The release that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="release full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  canceledAt?: string | null,
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  currentProgress?: any | null,
+  description?: string | null,
+  id?: string | null,
+  issueCount?: number | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  progressHistory?: any | null,
+  releaseNotes?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  slugId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`releases.unarchive`
+
+Restores an archived or trashed release before it is permanently deleted. The release keeps its pipeline and saved issue associations.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releases.unarchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the release to unarchive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  canceledAt?: string | null,
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  currentProgress?: any | null,
+  description?: string | null,
+  id?: string | null,
+  issueCount?: number | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  progressHistory?: any | null,
+  releaseNotes?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  slugId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`releases.update`
+
+Updates a release by ID. Omitted fields remain unchanged. A release cannot move to another pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releases.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the release to update. |
+| `input` | `object` | Yes | A partial Release object to update the Release with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  commitSha?: string | null,
+  completedAt?: string | null,
+  description?: string | null,
+  name?: string | null,
+  stageId?: string | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `release` | `object \| null` | No | The release that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="release full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  canceledAt?: string | null,
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  currentProgress?: any | null,
+  description?: string | null,
+  id?: string | null,
+  issueCount?: number | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  progressHistory?: any | null,
+  releaseNotes?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  slugId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateByPipeline
+
+`releases.updateByPipeline`
+
+Updates a release by pipeline identifier. Finds the release by version, otherwise the latest started release or else the planned release with the earliest target date, and optionally transitions it to a new stage by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.releases.updateByPipeline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The input containing the pipeline ID, optional version, and optional stage name. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  description?: string | null,
+  documents?: {
+    content: string,
+    title: string
+  }[] | null,
+  links?: {
+    label?: string | null,
+    url: string
+  }[] | null,
+  name?: string | null,
+  pipelineId: string,
+  releaseNotes?: {
+    content: string,
+    title?: string | null
+  } | null,
+  stage?: string | null,
+  version?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `release` | `object \| null` | No | The release that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="release full type">
+
+```text
+{
+  archivedAt?: string | null,
+  autoArchivedAt?: string | null,
+  canceledAt?: string | null,
+  commitSha?: string | null,
+  completedAt?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  currentProgress?: any | null,
+  description?: string | null,
+  id?: string | null,
+  issueCount?: number | null,
+  name?: string | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  progressHistory?: any | null,
+  releaseNotes?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  slugId?: string | null,
+  stage?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  startDate?: string | null,
+  startedAt?: string | null,
+  targetDate?: string | null,
+  trashed?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

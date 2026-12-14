@@ -1,0 +1,1262 @@
+---
+title: "beehiiv webhooks"
+sidebarTitle: "Webhooks"
+description: "beehiiv incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The beehiiv plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/beehiiv/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `newsletterListSubscriptions`
+  - `paused` (`newsletterListSubscriptions.paused`)
+  - `resumed` (`newsletterListSubscriptions.resumed`)
+  - `subscribed` (`newsletterListSubscriptions.subscribed`)
+  - `unsubscribed` (`newsletterListSubscriptions.unsubscribed`)
+- `podcastEpisodes`
+  - `archived` (`podcastEpisodes.archived`)
+  - `deleted` (`podcastEpisodes.deleted`)
+  - `published` (`podcastEpisodes.published`)
+  - `updated` (`podcastEpisodes.updated`)
+- `podcastPrivateFeeds`
+  - `accessRevoked` (`podcastPrivateFeeds.accessRevoked`)
+  - `activated` (`podcastPrivateFeeds.activated`)
+  - `deactivated` (`podcastPrivateFeeds.deactivated`)
+- `posts`
+  - `scheduled` (`posts.scheduled`)
+  - `sent` (`posts.sent`)
+  - `updated` (`posts.updated`)
+- `subscriptions`
+  - `confirmed` (`subscriptions.confirmed`)
+  - `created` (`subscriptions.created`)
+  - `deleted` (`subscriptions.deleted`)
+  - `downgraded` (`subscriptions.downgraded`)
+  - `paused` (`subscriptions.paused`)
+  - `resumed` (`subscriptions.resumed`)
+  - `upgraded` (`subscriptions.upgraded`)
+- `subscriptionTiers`
+  - `created` (`subscriptionTiers.created`)
+  - `deleted` (`subscriptionTiers.deleted`)
+  - `paused` (`subscriptionTiers.paused`)
+  - `resumed` (`subscriptionTiers.resumed`)
+- `surveys`
+  - `responseSubmitted` (`surveys.responseSubmitted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Newsletter List Subscriptions
+
+### Paused
+
+`newsletterListSubscriptions.paused`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `newsletter_list_subscription.paused` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        newsletterListSubscriptions: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resumed
+
+`newsletterListSubscriptions.resumed`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `newsletter_list_subscription.resumed` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        newsletterListSubscriptions: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Subscribed
+
+`newsletterListSubscriptions.subscribed`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `newsletter_list_subscription.subscribed` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        newsletterListSubscriptions: {
+            subscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unsubscribed
+
+`newsletterListSubscriptions.unsubscribed`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `newsletter_list_subscription.unsubscribed` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        newsletterListSubscriptions: {
+            unsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Podcast Episodes
+
+### Archived
+
+`podcastEpisodes.archived`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `podcasts.episode.archived` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastEpisodes: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`podcastEpisodes.deleted`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `podcasts.episode.deleted` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastEpisodes: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`podcastEpisodes.published`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `podcasts.episode.published` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastEpisodes: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`podcastEpisodes.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `podcasts.episode.updated` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastEpisodes: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Podcast Private Feeds
+
+### Access Revoked
+
+`podcastPrivateFeeds.accessRevoked`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `podcasts.private_feed.access_revoked` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastPrivateFeeds: {
+            accessRevoked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Activated
+
+`podcastPrivateFeeds.activated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `podcasts.private_feed.activated` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastPrivateFeeds: {
+            activated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deactivated
+
+`podcastPrivateFeeds.deactivated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `podcasts.private_feed.deactivated` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        podcastPrivateFeeds: {
+            deactivated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Posts
+
+### Scheduled
+
+`posts.scheduled`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `post.scheduled` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        posts: {
+            scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`posts.sent`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `post.sent` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        posts: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`posts.updated`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `post.updated` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        posts: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Confirmed
+
+`subscriptions.confirmed`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.confirmed` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            confirmed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`subscriptions.created`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.created` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`subscriptions.deleted`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.deleted` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Downgraded
+
+`subscriptions.downgraded`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.downgraded` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            downgraded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paused
+
+`subscriptions.paused`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.paused` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resumed
+
+`subscriptions.resumed`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.resumed` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Upgraded
+
+`subscriptions.upgraded`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.upgraded` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptions: {
+            upgraded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription Tiers
+
+### Created
+
+`subscriptionTiers.created`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.tier.created` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptionTiers: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`subscriptionTiers.deleted`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.tier.deleted` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptionTiers: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paused
+
+`subscriptionTiers.paused`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.tier.paused` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptionTiers: {
+            paused: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resumed
+
+`subscriptionTiers.resumed`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription.tier.resumed` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        subscriptionTiers: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Surveys
+
+### Response Submitted
+
+`surveys.responseSubmitted`
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `survey.response_submitted` | Yes | — |
+| `event_timestamp` | `number` | No | — |
+| `uid` | `string` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+beehiiv({
+    webhookHooks: {
+        surveys: {
+            responseSubmitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

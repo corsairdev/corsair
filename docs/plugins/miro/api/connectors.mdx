@@ -1,0 +1,400 @@
+---
+title: "Miro API: Connectors"
+sidebarTitle: "Connectors"
+description: "Miro API reference for Connectors: 5 `miro.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Miro API reference](/plugins/miro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`connectors.create`
+
+Connect two existing items with an arrow, line style, caps and captions; both endpoints must already exist
+
+**Risk:** `write`
+
+```ts
+await corsair.miro.api.connectors.create({ boardId: 'uXjVK1abcd=', startItemId: '3458764513820541002', endItemId: '3458764513820541003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `startItemId` | `string` | Yes | The item the connector starts from. |
+| `endItemId` | `string` | Yes | The item the connector points at. |
+| `shape` | `straight \| elbowed \| elbow \| curved` | No | The route the line takes. Defaults to `curved`. |
+| `strokeColor` | `string` | No | Line colour, such as #4262ff. |
+| `strokeWidth` | `string` | No | — |
+| `strokeStyle` | `normal \| dotted \| dashed` | No | — |
+| `startStrokeCap` | `none \| stealth \| rounded_stealth \| arrow \| triangle \| filled_triangle` | No | — |
+| `endStrokeCap` | `none \| stealth \| rounded_stealth \| arrow \| triangle \| filled_triangle` | No | — |
+| `captions` | `string[]` | No | Labels shown along the line: up to 20, each up to 200 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  modifiedAt?: string | null,
+  modifiedBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  startItem?: {
+    id?: string | null,
+    links?: {
+      self?: string | null
+    } | null
+  } | null,
+  endItem?: {
+    id?: string | null,
+    links?: {
+      self?: string | null
+    } | null
+  } | null,
+  shape?: string | null,
+  style?: {
+    strokeColor?: string | null,
+    strokeWidth?: string | null,
+    strokeStyle?: string | null,
+    startStrokeCap?: string | null,
+    endStrokeCap?: string | null
+  } | null,
+  captions?: {
+    content?: string | null,
+    position?: string | null,
+    textAlignVertical?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`connectors.get`
+
+Read one connector by id
+
+**Risk:** `read`
+
+```ts
+await corsair.miro.api.connectors.get({ boardId: 'uXjVK1abcd=', connectorId: '3458764513820541007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `connectorId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  modifiedAt?: string | null,
+  modifiedBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  startItem?: {
+    id?: string | null,
+    links?: {
+      self?: string | null
+    } | null
+  } | null,
+  endItem?: {
+    id?: string | null,
+    links?: {
+      self?: string | null
+    } | null
+  } | null,
+  shape?: string | null,
+  style?: {
+    strokeColor?: string | null,
+    strokeWidth?: string | null,
+    strokeStyle?: string | null,
+    startStrokeCap?: string | null,
+    endStrokeCap?: string | null
+  } | null,
+  captions?: {
+    content?: string | null,
+    position?: string | null,
+    textAlignVertical?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`connectors.list`
+
+Page through the connectors on a board, with their endpoints and style
+
+**Risk:** `read`
+
+```ts
+await corsair.miro.api.connectors.list({ boardId: 'uXjVK1abcd=', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `limit` | `number` | No | Results per page, 10 to 50. Defaults to 10; Miro rejects anything below 10 on this route. |
+| `cursor` | `string` | No | The `cursor` from the previous page; omit for the first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectors` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connectors full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  modifiedAt?: string | null,
+  modifiedBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  startItem?: {
+    id?: string | null,
+    links?: {
+      self?: string | null
+    } | null
+  } | null,
+  endItem?: {
+    id?: string | null,
+    links?: {
+      self?: string | null
+    } | null
+  } | null,
+  shape?: string | null,
+  style?: {
+    strokeColor?: string | null,
+    strokeWidth?: string | null,
+    strokeStyle?: string | null,
+    startStrokeCap?: string | null,
+    endStrokeCap?: string | null
+  } | null,
+  captions?: {
+    content?: string | null,
+    position?: string | null,
+    textAlignVertical?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`connectors.remove`
+
+Delete a connector; the two items it joined stay on the board
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.miro.api.connectors.remove({ boardId: 'uXjVK1abcd=', connectorId: '3458764513820541007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `connectorId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`connectors.update`
+
+Change a connector shape, stroke style or captions
+
+**Risk:** `write`
+
+```ts
+await corsair.miro.api.connectors.update({ boardId: 'uXjVK1abcd=', connectorId: '3458764513820541007', strokeColor: '#f24726' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | The board id, as shown in the board URL. |
+| `connectorId` | `string` | Yes | — |
+| `shape` | `straight \| elbowed \| elbow \| curved` | No | — |
+| `strokeColor` | `string` | No | — |
+| `strokeWidth` | `string` | No | — |
+| `strokeStyle` | `normal \| dotted \| dashed` | No | — |
+| `captions` | `string[]` | No | Replaces the labels; pass an empty list to remove them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  modifiedAt?: string | null,
+  modifiedBy?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  startItem?: {
+    id?: string | null,
+    links?: {
+      self?: string | null
+    } | null
+  } | null,
+  endItem?: {
+    id?: string | null,
+    links?: {
+      self?: string | null
+    } | null
+  } | null,
+  shape?: string | null,
+  style?: {
+    strokeColor?: string | null,
+    strokeWidth?: string | null,
+    strokeStyle?: string | null,
+    startStrokeCap?: string | null,
+    endStrokeCap?: string | null
+  } | null,
+  captions?: {
+    content?: string | null,
+    position?: string | null,
+    textAlignVertical?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

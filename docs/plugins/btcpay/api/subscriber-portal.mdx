@@ -1,0 +1,314 @@
+---
+title: "BTCPay Server API: Subscriber Portal"
+sidebarTitle: "Subscriber Portal"
+description: "BTCPay Server API reference for Subscriber Portal: 2 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSession
+
+`subscriberPortal.createSession`
+
+Creates a portal session that allows a subscriber to manage their subscriptions, view billing details, or update account information. Body: storeId, offeringId, customerSelector, durationMinutes. Permission: btcpay.store.canmanagesubscribers. The answer's url opens the subscriber's portal (plan, credit, payment) for whoever has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.subscriberPortal.createSession({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	offeringId: 'offering_7nB3kX2pLq',
+	customerSelector: 'maya@ridgelinecoffee.com',
+	durationMinutes: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Store ID of the item |
+| `offeringId` | `string` | No | Offering's ID |
+| `customerSelector` | `string` | No | Flexible identifier for selecting a customer. Supports: customer ID (e.g., `cust_abc123`), an email (e.g., `user@example.com`), or a key/value identity (e.g., `Email:user@example.com`). |
+| `durationMinutes` | `number \| null` | No | Duration in minutes before the portal session expires. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseUrl` | `string \| null` | No | Base URL of the BTCPay Server instance. |
+| `id` | `string \| null` | No | Identifier of the portal session. |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+| `expiration` | `number \| null \| null` | No | Expiration timestamp for the portal session. |
+| `isExpired` | `boolean \| null` | No | Indicates whether the portal session is expired. |
+| `url` | `string \| null` | No | Public URL where the subscriber can access the portal session. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSession
+
+`subscriberPortal.getSession`
+
+Retrieves the details of an existing subscriber portal session. Authentication is optional. Callers without the btcpay.store.canmanagesubscribers permission for the subscriber's store receive null for every metadata field, 0 for every memberCount, and only the subscriber's current and next plans and the plans they can change to, with their features, in subscriber.offering. Permission: btcpay.store.canmanagesubscribers. The answer's url opens the subscriber's portal (plan, credit, payment) for whoever has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.subscriberPortal.getSession({ portalSessionId: 'portal_6kD1vN9xBe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portalSessionId` | `string` | Yes | Identifier of the portal session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseUrl` | `string \| null` | No | Base URL of the BTCPay Server instance. |
+| `id` | `string \| null` | No | Identifier of the portal session. |
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+| `expiration` | `number \| null \| null` | No | Expiration timestamp for the portal session. |
+| `isExpired` | `boolean \| null` | No | Indicates whether the portal session is expired. |
+| `url` | `string \| null` | No | Public URL where the subscriber can access the portal session. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

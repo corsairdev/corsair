@@ -1,0 +1,348 @@
+---
+title: "Factorial API: Contacts"
+sidebarTitle: "Contacts"
+description: "Factorial API reference for Contacts: 4 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Creates a Contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.contacts.create({
+	name: 'Google',
+	tax_id: 'X1234567',
+	legal_name: 'Google engineering vendor',
+	address: {
+		line1: 'REG',
+		city: 'REG',
+		postal_code: 'REG',
+		state: 'REG',
+		country_code: 'REG',
+	},
+	iban: 'GB25ZFXH46063029945396',
+	bank_code: 'BABCESMM',
+	external_id: 'EXT-CONTACT-001',
+	website: 'https://www.example.com',
+	email: 'contact@example.com',
+	phone_number: '+1234567890',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The commercial name of the Contact. |
+| `tax_id` | `string` | No | Tax identification number assigned to the Contact. |
+| `legal_name` | `string` | No | The official or legal name of the Contact. |
+| `address` | `object` | Yes | The address object containing street, city, etc. |
+| `iban` | `string` | No | International Bank Account Number if provided. |
+| `bank_code` | `string` | No | Bank or branch code for the Contact if relevant. |
+| `external_id` | `string` | No | The external id of the contact. |
+| `project_ids` | `string[]` | No | List of project IDs associated with the Contact. |
+| `website` | `string` | No | The website of the Contact. |
+| `email` | `string` | No | The email of the Contact. |
+| `phone_number` | `string` | No | The phone number of the Contact. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1: string,
+  line2?: string,
+  city: string,
+  postal_code: string,
+  state: string,
+  country_code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  legal_name?: string | null,
+  tax_id?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    postal_code?: string | null,
+    state?: string | null,
+    country_code?: string | null
+  } | null,
+  external_id?: string | null,
+  updated_at?: string | null,
+  iban?: string | null,
+  bank_code?: string | null,
+  preferred_payment_method?: string | null,
+  website?: string | null,
+  email?: string | null,
+  phone_number?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`contacts.get`
+
+Reads a single Contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.contacts.get({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | List of Contact IDs to filter by. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  legal_name?: string | null,
+  tax_id?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    postal_code?: string | null,
+    state?: string | null,
+    country_code?: string | null
+  } | null,
+  external_id?: string | null,
+  updated_at?: string | null,
+  iban?: string | null,
+  bank_code?: string | null,
+  preferred_payment_method?: string | null,
+  website?: string | null,
+  email?: string | null,
+  phone_number?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contacts.list`
+
+Reads all Contacts. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | List of Contact IDs to filter by. |
+| `tax_ids` | `string[]` | No | List of Tax IDs to filter by. |
+| `legal_name` | `string` | No | Filter by partial match of a contact's legal name. |
+| `name` | `string` | No | The commercial name of the Contact. |
+| `contact_type` | `client \| vendor` | No | Type of the contact (defaults to Vendor). |
+| `website` | `string` | No | The website of the Contact. |
+| `email` | `string` | No | The email of the Contact. |
+| `phone_number` | `string` | No | The phone number of the Contact. |
+| `updated_from` | `string` | No | Start date for filtering Contacts records based on their last update. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    legal_name?: string | null,
+    tax_id?: string | null,
+    address?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      postal_code?: string | null,
+      state?: string | null,
+      country_code?: string | null
+    } | null,
+    external_id?: string | null,
+    updated_at?: string | null,
+    iban?: string | null,
+    bank_code?: string | null,
+    preferred_payment_method?: string | null,
+    website?: string | null,
+    email?: string | null,
+    phone_number?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Updates a Contact. Use a company API key for this operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.contacts.update({
+	id: '123',
+	tax_id: 'X1234567',
+	legal_name: 'Google engineering vendor',
+	name: 'Google',
+	address: {
+		line1: 'REG',
+		city: 'REG',
+		postal_code: 'REG',
+		state: 'REG',
+		country_code: 'REG',
+	},
+	website: 'https://www.example.com',
+	email: 'contact@example.com',
+	phone_number: '+1234567890',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Contact to update. |
+| `tax_id` | `string` | No | Tax identification number assigned to the Contact. |
+| `legal_name` | `string` | No | The official or legal name of the Contact. |
+| `name` | `string` | No | The commercial name of the Contact. |
+| `address` | `object` | Yes | The address object containing street, city, etc. Example: &#123; "city": "East Ariana", "country_code": "SC", "line1": "93402 Spencer Points", "line2": "Apt. 555", "postal_code": "61471", "state": "Oklahoma" &#125; |
+| `website` | `string` | No | The website of the Contact. |
+| `email` | `string` | No | The email of the Contact. |
+| `phone_number` | `string` | No | The phone number of the Contact. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1: string,
+  line2?: string,
+  city: string,
+  postal_code: string,
+  state: string,
+  country_code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  name?: string | null,
+  legal_name?: string | null,
+  tax_id?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    postal_code?: string | null,
+    state?: string | null,
+    country_code?: string | null
+  } | null,
+  external_id?: string | null,
+  updated_at?: string | null,
+  iban?: string | null,
+  bank_code?: string | null,
+  preferred_payment_method?: string | null,
+  website?: string | null,
+  email?: string | null,
+  phone_number?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

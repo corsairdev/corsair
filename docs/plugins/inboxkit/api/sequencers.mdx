@@ -1,0 +1,530 @@
+---
+title: "InboxKit API: Sequencers"
+sidebarTitle: "Sequencers"
+description: "InboxKit API reference for Sequencers: 9 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`sequencers.add`
+
+Connect a sequencer account such as Instantly, Smartlead or Lemlist, with the fields sequencers.listPlatforms names for that platform. Most take a login and password, and a few take only an API key. No mailboxes go to it until sequencers.exportMailboxes, unless Auto Export is on for it in the InboxKit dashboard.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.sequencers.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `name` | `string` | Yes | Display name for the sequencer in your workspace. |
+| `platform` | `string` | Yes | Sequencer platform identifier (for example: instantly, smartlead, lemlist, emailbison). Use List sequencer platforms to discover supported values. |
+| `sequencer_login` | `string` | No | Username or email for the sequencer account. Some platforms use a different field name — check List sequencer platforms for the exact name. |
+| `sequencer_password` | `string` | No | Password for the sequencer account. |
+| `sequencer_workspace` | `string` | No | Workspace or organization name on the sequencer. Used by platforms with multiple workspaces (instantly, emailbison, lemlist, plusvibe, reachinbox, manyreach, hothawk, automailer). |
+| `workspace_id` | `string` | No | Workspace identifier on the sequencer. Used by salesforge and warmforge (optional) and by masterinbox, where it is REQUIRED. |
+| `app_url` | `string` | No | Application URL for self-hosted instances (e.g., your EmailBison subdomain). |
+| `client_id` | `string` | No | OAuth client ID from your sequencer account (used by EmailBison to authenticate and link mailboxes). |
+| `api_key` | `string` | No | API key for the sequencer account. Optional in general, but required to enable warmup configuration, tag assignment, and the auto_reconnect_mailboxes flag. Validated against the platform when supplied. |
+| `tags` | `string[]` | No | Tag IDs to assign to this sequencer (use Get sequencer tags to retrieve available IDs). Requires a valid API key. |
+| `enable_warmup` | `boolean` | No | Turn on the platform's built-in warmup for mailboxes connected to this sequencer. Requires a valid API key. |
+| `warmup_enable_custom_tracking` | `boolean` | No | Use custom tracking domains during warmup. Requires a valid API key. |
+| `warmup_limit` | `number` | No | Maximum number of warmup emails sent per mailbox per day. Requires a valid API key. |
+| `warmup_replyrate` | `number` | No | Target reply rate for warmup emails, as a percentage (0–100). Requires a valid API key. |
+| `warmup_increment` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| disable \| disabled` | No | How many additional warmup emails to add each day. For Smartlead the minimum is "5". For Instantly the maximum is "4". Requires a valid API key. |
+| `auto_reconnect_mailboxes` | `boolean` | No | Automatically reconnect mailboxes to this sequencer if they get disconnected. Setting this to true requires an API key on the sequencer (the platform's API is used to perform the reconnect). |
+| `sender_name` | `string` | No | Sender name for the mailboxes. MailToaster requires it. |
+
+InboxKit's API also takes `auto_export_enabled`. The plugin leaves it out because it sends new mailboxes' credentials to the sequencer with no further call; turn it on in the dashboard if you want it. InboxKit's docs write `warmup_increment` with stray quotes and its MCP server says `disable` where the docs say `disabled`, so both spellings are accepted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `uid` | `string \| null` | No | Created sequencer unique identifier |
+
+
+
+---
+
+## delete
+
+`sequencers.delete`
+
+Remove sequencers from the workspace. Mailboxes can no longer be exported to them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.sequencers.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | Array of sequencer UIDs to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deletedCount?: number | null,
+  requestedCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportMailboxes
+
+`sequencers.exportMailboxes`
+
+Send mailboxes into a sequencer, which receives their credentials. Runs in the background; follow it with sequencers.getExportStatus.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.sequencers.exportMailboxes({ sequencer_uid: '<sequencer uid>', mailbox_uids: ['<mailbox uid>'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `sequencer_uid` | `string` | Yes | — |
+| `mailbox_uids` | `string[]` | Yes | — |
+
+The sequencer receives each mailbox's credentials. Mailboxes already connected to it are skipped, and weekly export limits apply per mailbox.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+| `exports` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  total_mailboxes?: number | null,
+  new_exports_created?: number | null,
+  duplicate_exports_skipped?: number | null,
+  weekly_limit_reached?: number | null,
+  active_exports_to_this_sequencer?: number | null,
+  weekly_export_limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exports full type">
+
+```text
+{
+  created?: {
+    uid?: string | null,
+    sequencer_uid?: string | null,
+    mailbox_uid?: string | null,
+    mailbox_email?: string | null,
+    status?: string | null,
+    client_id_processed?: boolean | null,
+    created_at?: string | null
+  }[] | null,
+  duplicates?: {
+    mailbox_uid?: string | null,
+    mailbox_email?: string | null,
+    status?: string | null,
+    existing_sequencer_uid?: string | null,
+    restriction_reason?: string | null,
+    next_available_at?: any,
+    last_export_date?: string | null,
+    weekly_exports_used?: number | null,
+    weekly_exports_limit?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExportStatus
+
+`sequencers.getExportStatus`
+
+Status of mailbox exports, with the error if a connection failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.sequencers.getExportStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | No | Filter the response to a specific set of export job IDs. |
+| `limit` | `number` | No | How many results to return per page (1–100, default 50). |
+| `offset` | `number` | No | Number of results to skip for pagination. Default 0. |
+| `status` | `queued \| pending \| processing \| completed \| errored \| failed \| cancelled` | No | Return only export jobs in this status. |
+| `sequencer_uid` | `string` | No | Return only export jobs that targeted this sequencer. |
+| `mailbox_uids` | `string[]` | No | Return only export jobs for these mailboxes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | List of export jobs, each with the sequencer it targeted and the mailbox it tried to connect. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  uid?: string | null,
+  sequencer_uid?: string | null,
+  sequencer_platform?: string | null,
+  sequencer_name?: string | null,
+  sequencer_platform_name?: string | null,
+  sequencer_logo?: string | null,
+  mailbox_uid?: string | null,
+  mailbox_email?: string | null,
+  mailbox_count?: number | null,
+  status?: string | null,
+  error_message?: string | null,
+  attempts?: number | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  failure_details?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTags
+
+`sequencers.getTags`
+
+Tags on a sequencer account, using its platform and API key. Only Instantly has them today.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.sequencers.getTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `platform` | `string` | Yes | Sequencer platform identifier (for example: instantly, smartlead, lemlist, emailbison). |
+| `api_key` | `string` | Yes | API key for the sequencer account. The key is validated against the platform before tags are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | List of available tags |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sequencers.list`
+
+Sequencers connected to the workspace, filtered by platform, status, keyword or uid.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.sequencers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sequencer_platforms` | `string[]` | No | — |
+| `keyword` | `string` | No | — |
+| `status` | `string` | No | — |
+| `uids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  uid?: string | null,
+  name?: string | null,
+  platform?: string | null,
+  username?: string | null,
+  status?: string | null,
+  status_reason?: string | null,
+  workspace_name?: string | null,
+  consent_url?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  platform_metadata?: {
+    platform_name?: string | null,
+    logo?: string | null,
+    client_id?: string | null,
+    cname?: string | null,
+    version?: string | null,
+    ui_config?: {
+      theme?: string | null,
+      layout?: string | null,
+      submit_button_text?: string | null,
+      loading_text?: string | null,
+      responsive?: boolean | null
+    } | null,
+    fields?: (Record<string, any> | null)[] | null
+  } | null,
+  status_reason_type?: string | null,
+  status_reason_updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPlatforms
+
+`sequencers.listPlatforms`
+
+Every sequencer platform InboxKit supports, with the fields each one needs to connect.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.sequencers.listPlatforms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `platforms` | `object[] \| null` | No | Sequencer platforms available in your workspace. |
+
+<AccordionGroup>
+<Accordion title="platforms full type">
+
+```text
+{
+  platform?: string | null,
+  name?: string | null,
+  logo?: string | null,
+  fields?: {
+    name?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sequencers.update`
+
+Rename a sequencer, rotate its credentials or change its auto-reconnect setting.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.sequencers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | ID of the sequencer to update. |
+| `name` | `string` | Yes | Display name for the sequencer in your workspace. |
+| `platform` | `string` | Yes | Sequencer platform identifier (for example: instantly, smartlead, lemlist, emailbison). |
+| `username` | `string` | No | Username or email for the sequencer account. Optional: leave it out to keep the current one. |
+| `password` | `string` | No | Password for the sequencer account. Optional: leave it out to keep the current one. Not used by `sendkit`, `brandjet`, `supersend`, `ken`, `automailer`, `mailstrike`, and `outboundry`. |
+| `api_key` | `string` | No | API key for the sequencer account. Validated against the platform when changed. |
+| `workspace_name` | `string` | No | Workspace or organization name for platforms that have multiple workspaces. Pass an empty string to clear. |
+| `auto_reconnect_mailboxes` | `boolean` | No | Automatically reconnect mailboxes to this sequencer if they get disconnected. Setting this to true requires the sequencer to have an API key (either already saved or supplied in this request). |
+
+InboxKit's API also takes `auto_export_enabled`. The plugin leaves it out for the same reason as on `sequencers.add`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `uid` | `string \| null` | No | Updated sequencer unique identifier |
+
+
+
+---
+
+## verifyLemlistOtp
+
+`sequencers.verifyLemlistOtp`
+
+Resume a Lemlist connection paused with verification_required, using the link and code from its email.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.sequencers.verifyLemlistOtp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `verification_id` | `string` | Yes | From the /v1/api/sequencers/add 202 response. |
+| `verification_url` | `string` | Yes | The confirmation URL from the Lemlist verification email. Right-click the verify button in the email and choose Copy link address. |
+| `otp` | `string` | Yes | 6-digit code from the verification email |
+| `email` | `string` | Yes | Same email passed to /v1/api/sequencers/add. |
+| `password` | `string` | Yes | Same password passed to /v1/api/sequencers/add. |
+| `name` | `string` | No | Optional display name for the sequencer record (same as /v1/api/sequencers/add). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `uid` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,788 @@
+---
+title: "Procore API: Project Field Rules"
+sidebarTitle: "Project Field Rules"
+description: "Procore API reference for Project Field Rules: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreateScope
+
+`projectFieldRules.bulkCreateScope`
+
+Bulk Create Field Rules (Project Scope). Creates multiple project-scoped field rules in a single request. Each item follows the single-create contract: send rule_type FIELD_DEFAULTS for field defaults, because an omitted rule_type is treated as NAMING. Send up to 100 items. Each item is validated independently; the response reports successes and failures per item.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectFieldRules.bulkCreateScope({
+	company_id: '8',
+	project_id: '6778',
+	items: [{
+		definition: {
+			expression_fields: [{ order: 1, type: 'LITERAL' }],
+		},
+		trigger_field: 'Project field rule trigger field',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  rule_type?: NAMING | FIELD_DEFAULTS | VALIDATION | CROSS_FIELD | MANDATORY | WARNING | FORMULA,
+  asset_type_id?: string,
+  fieldset_id?: string,
+  trigger_field: string,
+  rule_name?: string,
+  description?: string,
+  is_active?: boolean,
+  rule_group_id?: string,
+  conditions?: {
+    schema_version: number,
+    root: {
+    }
+  },
+  definition: {
+    expression_fields: {
+      type: LITERAL | REF | DELIMITER | SEQ,
+      order: number,
+      value?: string,
+      field?: string,
+      fallback?: string,
+      skip_if_empty?: boolean,
+      dedupe_parent_segments?: boolean,
+      digits?: number,
+      start_value?: number,
+      char?: string
+    }[]
+  } | {
+    actions: {
+      type: SET_DEFAULT | SET_READ_ONLY,
+      value?: {
+      },
+      data_type?: boolean | cost_code | datetime | datetime/time | datetime/mm_yyyy | datetime/yyyy | decimal | decimal/currency | location | login_information | login_information/project_directory | login_informations | lov_entries | lov_entry | lov_entry/radio_button | lov_entry/with_code | prequal_file_uploads | prostore_files | rich_text | rich_text/read_only | string | string/phone_number | vendor,
+      message?: string
+    }[]
+  } | {
+    message?: string
+  } | {
+    expression?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  succeeded?: {
+    id?: string | number | null,
+    company_id?: number | string | null,
+    project_id?: number | string | null,
+    asset_type_id?: string | number | null,
+    fieldset_id?: string | number | null,
+    rule_type?: string | null,
+    trigger_field?: string | number | null,
+    rule_name?: string | number | null,
+    description?: string | number | null,
+    definition?: {
+      expression_fields?: {
+        type?: string | null,
+        order?: number | string | null,
+        value?: string | number | null,
+        field?: string | number | null,
+        fallback?: string | number | null,
+        skip_if_empty?: boolean | null,
+        dedupe_parent_segments?: boolean | null,
+        digits?: number | string | null,
+        start_value?: number | string | null,
+        char?: string | number | null
+      }[] | null
+    } | {
+      actions?: {
+        type?: string | null,
+        value?: {
+        } | null,
+        data_type?: string | null,
+        message?: string | number | null
+      }[] | null
+    } | {
+      message?: string | number | null
+    } | {
+      schema_version?: number | string | null,
+      mode?: string | null,
+      result_type?: string | null,
+      expression?: string | number | null,
+      root?: {
+      } | null
+    } | null,
+    conditions?: {
+      schema_version?: number | string | null,
+      root?: {
+      } | null
+    } | null,
+    rule_group_id?: string | number | null,
+    expression?: string | number | null,
+    operand_fields?: (string | number)[] | null,
+    read_only?: boolean | null,
+    is_active?: boolean | null,
+    lov_fields?: Record<string, {
+      id?: string | number | null,
+      label?: string | number | null,
+      code?: string | number | null,
+      active?: boolean | null
+    }[]> | null,
+    validation_errors?: {
+      code?: string | null,
+      severity?: string | number | null,
+      cause?: string | number | null,
+      effect?: string | number | null,
+      remedy?: string | number | null
+    }[] | null,
+    overridden?: boolean | null,
+    created_at?: string | number | null,
+    modified_at?: string | number | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    modified_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null
+  }[] | null,
+  failures?: {
+    index?: number | string | null,
+    rule_id?: string | number | null,
+    trigger_field?: string | number | null,
+    error?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdateScope
+
+`projectFieldRules.bulkUpdateScope`
+
+Bulk Update Field Rules (Project Scope). Updates multiple project-scoped field rules in a single request. Send up to 100 items. Each item carries its own rule_id, must belong to the given project, and is validated independently; the response reports successes and failures per item.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectFieldRules.bulkUpdateScope({
+	company_id: '8',
+	project_id: '6778',
+	items: [{ rule_id: '559163' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  rule_id: string,
+  rule_type?: NAMING | FIELD_DEFAULTS | VALIDATION | CROSS_FIELD | MANDATORY | WARNING | FORMULA,
+  fieldset_id?: string,
+  rule_name?: string,
+  description?: string,
+  definition?: {
+  },
+  is_active?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  succeeded?: {
+    id?: string | number | null,
+    company_id?: number | string | null,
+    project_id?: number | string | null,
+    asset_type_id?: string | number | null,
+    fieldset_id?: string | number | null,
+    rule_type?: string | null,
+    trigger_field?: string | number | null,
+    rule_name?: string | number | null,
+    description?: string | number | null,
+    definition?: {
+      expression_fields?: {
+        type?: string | null,
+        order?: number | string | null,
+        value?: string | number | null,
+        field?: string | number | null,
+        fallback?: string | number | null,
+        skip_if_empty?: boolean | null,
+        dedupe_parent_segments?: boolean | null,
+        digits?: number | string | null,
+        start_value?: number | string | null,
+        char?: string | number | null
+      }[] | null
+    } | {
+      actions?: {
+        type?: string | null,
+        value?: {
+        } | null,
+        data_type?: string | null,
+        message?: string | number | null
+      }[] | null
+    } | {
+      message?: string | number | null
+    } | {
+      schema_version?: number | string | null,
+      mode?: string | null,
+      result_type?: string | null,
+      expression?: string | number | null,
+      root?: {
+      } | null
+    } | null,
+    conditions?: {
+      schema_version?: number | string | null,
+      root?: {
+      } | null
+    } | null,
+    rule_group_id?: string | number | null,
+    expression?: string | number | null,
+    operand_fields?: (string | number)[] | null,
+    read_only?: boolean | null,
+    is_active?: boolean | null,
+    lov_fields?: Record<string, {
+      id?: string | number | null,
+      label?: string | number | null,
+      code?: string | number | null,
+      active?: boolean | null
+    }[]> | null,
+    validation_errors?: {
+      code?: string | null,
+      severity?: string | number | null,
+      cause?: string | number | null,
+      effect?: string | number | null,
+      remedy?: string | number | null
+    }[] | null,
+    overridden?: boolean | null,
+    created_at?: string | number | null,
+    modified_at?: string | number | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    modified_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | null
+  }[] | null,
+  failures?: {
+    index?: number | string | null,
+    rule_id?: string | number | null,
+    trigger_field?: string | number | null,
+    error?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createScope
+
+`projectFieldRules.createScope`
+
+Create Field Rule (Project Scope). Creates a project-scoped rule. Send rule_type FIELD_DEFAULTS for a field-defaults rule; when rule_type is omitted the request is treated as NAMING. A FIELD_DEFAULTS rule fully overrides the company configuration for its field at this project (value + editability). The asset type must be visible at the project, and the (asset type, fieldset, trigger field) scope must be unique among the project's active rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectFieldRules.createScope({
+	company_id: '8',
+	project_id: '6778',
+	definition: {
+		expression_fields: [{ order: 1, type: 'LITERAL' }],
+	},
+	trigger_field: 'Project field rule trigger field',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `rule_type` | `NAMING \| FIELD_DEFAULTS \| VALIDATION \| CROSS_FIELD \| MANDATORY \| WARNING \| FORMULA` | No | Rule type. Send FIELD_DEFAULTS to create a field-defaults rule. When omitted the request is treated as NAMING (kept for backward compatibility), and definition must then be a naming definition. Accepted values are NAMING, FIELD_DEFAULTS, MANDATORY, WARNING, and FORMULA. |
+| `asset_type_id` | `string` | No | Asset type id (required for FIELD_DEFAULTS; null for NAMING). |
+| `fieldset_id` | `string` | No | Fieldset id (required for FIELD_DEFAULTS). '-1' for Procore default fields; external configurable fieldset id for custom fields. Null for NAMING. |
+| `trigger_field` | `string` | Yes | Trigger field. For NAMING: asset_code. For FIELD_DEFAULTS: the field this rule configures (e.g., custom_field_1234, trade_id). |
+| `rule_name` | `string` | No | Display name for the rule. Optional: when omitted or blank, the backend auto-generates a scope-indicative name of the form '&#123;rule_type&#125;::&#123;company_id&#125;::&#123;asset_type_id\|NA&#125;::&#123;fieldset_id\|NA&#125;::&#123;trigger_field&#125;'. |
+| `description` | `string` | No | Optional description |
+| `is_active` | `boolean` | No | Whether the rule is created active. Absent/null defaults to active. Set false to create an inactive rule directly (e.g. a draft); for MANDATORY/WARNING rules an inactive rule skips conflict validation because inactive rules never conflict. |
+| `rule_group_id` | `string` | No | Groups granular rules created from a single admin UI row (MANDATORY/WARNING). Normally set by the grouped create API; optional and null for standalone/legacy clients. |
+| `conditions` | `object` | No | Conditions AST for a conditional-validation rule |
+| `definition` | `object` | Yes | Structured rule definition. Shape depends on rule_type: FieldRuleDefinitionDTO for NAMING, FieldDefaultsDefinitionDTO for FIELD_DEFAULTS, ConditionalValidationDefinitionDTO for MANDATORY/WARNING, FormulaDefinitionDTO for FORMULA. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  schema_version: number,
+  root: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="definition full type">
+
+```text
+{
+  expression_fields: {
+    type: LITERAL | REF | DELIMITER | SEQ,
+    order: number,
+    value?: string,
+    field?: string,
+    fallback?: string,
+    skip_if_empty?: boolean,
+    dedupe_parent_segments?: boolean,
+    digits?: number,
+    start_value?: number,
+    char?: string
+  }[]
+} | {
+  actions: {
+    type: SET_DEFAULT | SET_READ_ONLY,
+    value?: {
+    },
+    data_type?: boolean | cost_code | datetime | datetime/time | datetime/mm_yyyy | datetime/yyyy | decimal | decimal/currency | location | login_information | login_information/project_directory | login_informations | lov_entries | lov_entry | lov_entry/radio_button | lov_entry/with_code | prequal_file_uploads | prostore_files | rich_text | rich_text/read_only | string | string/phone_number | vendor,
+    message?: string
+  }[]
+} | {
+  message?: string
+} | {
+  expression?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: number | string | null,
+  project_id?: number | string | null,
+  asset_type_id?: string | number | null,
+  fieldset_id?: string | number | null,
+  rule_type?: string | null,
+  trigger_field?: string | number | null,
+  rule_name?: string | number | null,
+  description?: string | number | null,
+  definition?: {
+    expression_fields?: {
+      type?: string | null,
+      order?: number | string | null,
+      value?: string | number | null,
+      field?: string | number | null,
+      fallback?: string | number | null,
+      skip_if_empty?: boolean | null,
+      dedupe_parent_segments?: boolean | null,
+      digits?: number | string | null,
+      start_value?: number | string | null,
+      char?: string | number | null
+    }[] | null
+  } | {
+    actions?: {
+      type?: string | null,
+      value?: {
+      } | null,
+      data_type?: string | null,
+      message?: string | number | null
+    }[] | null
+  } | {
+    message?: string | number | null
+  } | {
+    schema_version?: number | string | null,
+    mode?: string | null,
+    result_type?: string | null,
+    expression?: string | number | null,
+    root?: {
+    } | null
+  } | null,
+  conditions?: {
+    schema_version?: number | string | null,
+    root?: {
+    } | null
+  } | null,
+  rule_group_id?: string | number | null,
+  expression?: string | number | null,
+  operand_fields?: (string | number)[] | null,
+  read_only?: boolean | null,
+  is_active?: boolean | null,
+  lov_fields?: Record<string, {
+    id?: string | number | null,
+    label?: string | number | null,
+    code?: string | number | null,
+    active?: boolean | null
+  }[]> | null,
+  validation_errors?: {
+    code?: string | null,
+    severity?: string | number | null,
+    cause?: string | number | null,
+    effect?: string | number | null,
+    remedy?: string | number | null
+  }[] | null,
+  overridden?: boolean | null,
+  created_at?: string | number | null,
+  modified_at?: string | number | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  modified_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteScope
+
+`projectFieldRules.deleteScope`
+
+Delete Field Rule (Project Scope). Deletes a project-scoped field rule. This reverts the field to the inherited company configuration at the project. The rule must belong to the given project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.projectFieldRules.deleteScope({ company_id: '8', project_id: '6778', rule_id: '559163' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `rule_id` | `string` | Yes | Unique identifier for the field rule. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateScope
+
+`projectFieldRules.updateScope`
+
+Update Field Rule (Project Scope). Updates a project-scoped field rule's definition / metadata. The rule must belong to the given project. rule_type, asset_type_id, and trigger_field cannot be changed. fieldset_id can be sent only for a FIELD_DEFAULTS rule, to recover a rule whose asset type's fieldset was changed; it must match the asset type's current fieldset.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectFieldRules.updateScope({
+	company_id: '8',
+	project_id: '6778',
+	rule_id: '559163',
+	rule_type: 'NAMING',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `rule_id` | `string` | Yes | Unique identifier for the field rule. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `rule_type` | `NAMING \| FIELD_DEFAULTS \| VALIDATION \| CROSS_FIELD \| MANDATORY \| WARNING \| FORMULA` | No | Optional metadata. NOT updatable: if provided, must match the existing rule's type; the server rejects mismatches. |
+| `fieldset_id` | `string` | No | New fieldset id. FIELD_DEFAULTS only; ignored / rejected for NAMING. Provided to recover a rule whose asset type's fieldset has been changed by an admin. Must match the asset type's current fieldset and must contain the rule's trigger_field. |
+| `rule_name` | `string` | No | Display name for the rule |
+| `description` | `string` | No | Optional description |
+| `definition` | `object` | No | Rule definition. Shape must match the rule's stored type — for NAMING, supply expression_fields; for FIELD_DEFAULTS, supply actions. Sent as a raw JSON object; the server converts it to the correct subtype and runs explicit validation. Omit entirely to update only metadata (e.g. is_active toggles). |
+| `is_active` | `boolean` | No | Whether the rule is active. Set to false to deactivate. |
+| `conditions` | `object` | No | Conditions AST for a conditional-validation rule |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  schema_version: number,
+  root: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: number | string | null,
+  project_id?: number | string | null,
+  asset_type_id?: string | number | null,
+  fieldset_id?: string | number | null,
+  rule_type?: string | null,
+  trigger_field?: string | number | null,
+  rule_name?: string | number | null,
+  description?: string | number | null,
+  definition?: {
+    expression_fields?: {
+      type?: string | null,
+      order?: number | string | null,
+      value?: string | number | null,
+      field?: string | number | null,
+      fallback?: string | number | null,
+      skip_if_empty?: boolean | null,
+      dedupe_parent_segments?: boolean | null,
+      digits?: number | string | null,
+      start_value?: number | string | null,
+      char?: string | number | null
+    }[] | null
+  } | {
+    actions?: {
+      type?: string | null,
+      value?: {
+      } | null,
+      data_type?: string | null,
+      message?: string | number | null
+    }[] | null
+  } | {
+    message?: string | number | null
+  } | {
+    schema_version?: number | string | null,
+    mode?: string | null,
+    result_type?: string | null,
+    expression?: string | number | null,
+    root?: {
+    } | null
+  } | null,
+  conditions?: {
+    schema_version?: number | string | null,
+    root?: {
+    } | null
+  } | null,
+  rule_group_id?: string | number | null,
+  expression?: string | number | null,
+  operand_fields?: (string | number)[] | null,
+  read_only?: boolean | null,
+  is_active?: boolean | null,
+  lov_fields?: Record<string, {
+    id?: string | number | null,
+    label?: string | number | null,
+    code?: string | number | null,
+    active?: boolean | null
+  }[]> | null,
+  validation_errors?: {
+    code?: string | null,
+    severity?: string | number | null,
+    cause?: string | number | null,
+    effect?: string | number | null,
+    remedy?: string | number | null
+  }[] | null,
+  overridden?: boolean | null,
+  created_at?: string | number | null,
+  modified_at?: string | number | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  modified_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateScope
+
+`projectFieldRules.validateScope`
+
+Validate Field Rule (Project Scope). Project-scoped dry-run validation for a FORMULA rule. The body and the all-asset-types rule for asset_type_ids are the same as the company validate operation. Always returns HTTP 200.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.projectFieldRules.validateScope({
+	company_id: '8',
+	project_id: '6778',
+	rule_type: 'NAMING',
+	trigger_fields: ['Project field rule trigger field'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `rule_type` | `NAMING \| FIELD_DEFAULTS \| VALIDATION \| CROSS_FIELD \| MANDATORY \| WARNING \| FORMULA` | Yes | Rule type to validate; must be FORMULA |
+| `rule_group_id` | `string` | No | Optional group id. An edit dry-run excludes every row in this group from the duplicate-scope check. Accepted so the body matches grouped create. |
+| `asset_type_ids` | `string[]` | No | Asset type ids the formula applies to. Omit, send an empty list, or send a single null entry to mean all asset types. Grouped create is stricter: it requires a non-empty list, so use a single null entry there. Do not mix a null entry with explicit ids. |
+| `trigger_fields` | `string[]` | Yes | Target fields the formula writes. Same as grouped create. Send at least one. |
+| `conditions` | `object` | No | Conditions AST for a conditional-validation rule |
+| `is_active` | `boolean` | No | Whether the created rules would be active |
+| `message` | `string` | No | Optional message. Ignored for FORMULA; accepted so the body matches grouped create. |
+| `expression` | `string` | No | Infix expression for FORMULA. Same top-level field as grouped create. Do not send root. Maximum 512 characters. |
+| `rule_id` | `string` | No | Existing rule id when validating an update; omit for create |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  schema_version: number,
+  root: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  valid?: boolean | null,
+  result_type?: string | null,
+  expression?: string | number | null,
+  operand_fields?: (string | number)[] | null,
+  errors?: {
+    code?: string | number | null,
+    message?: string | number | null,
+    column?: number | string | null,
+    token?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

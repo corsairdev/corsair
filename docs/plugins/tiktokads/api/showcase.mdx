@@ -1,0 +1,189 @@
+---
+title: "TikTok Ads API: Showcase"
+sidebarTitle: "Showcase"
+description: "TikTok Ads API reference for Showcase: 3 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getIdentity
+
+`showcase.getIdentity`
+
+Use this endpoint to get identities with Showcase permission under an ad account. Note that only identities with Showcase permission can be used to create Video Shopping Ads with products from Showcase. See here to learn more about the detailed steps. Permission scope: Ads Management &gt; Ad &gt; Read Ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.showcase.getIdentity({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identity_id?: any | null,
+  identity_type?: any | null,
+  identity_authorized_bc_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProduct
+
+`showcase.getProduct`
+
+Use this endpoint to get the Showcase products that can be used to target the specified country or region. Permission scope: Ads Management &gt; Ad &gt; Read Ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.showcase.getProduct({
+	identity_id: '7056789012345678901',
+	identity_type: 'TT_USER',
+	advertiser_id: '7012345678901234567',
+	region_codes: ['ID'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `identity_id` | `string` | Yes | The ID of the identity that is bound to a Showcase and the identity needs to have permission of the Showcase. |
+| `identity_type` | `string` | Yes | Identity type. Enum values: - `TT_USER`: TikTok User. - `BC_AUTH_TT`: TikTok Account User in Business Center. See Identities to learn more about different identity types. |
+| `identity_authorized_bc_id` | `string` | No | Required when `identity_type` is `BC_AUTH_TT`. ID of the Business Center that a TikTok Account User in Business Center identity is associated with. |
+| `region_codes` | `string[]` | Yes | The list of country or region codes that you want to use products in the Showcase to target. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: [1, 1000]. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  item_group_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  showcase_products?: (
+    {
+      item_group_id?: any | null,
+      title?: any | null,
+      product_image_url?: any | null,
+      min_price?: any | null,
+      max_price?: any | null,
+      currency?: any | null,
+      category?: any | null,
+      status?: any | null,
+      catalog_id?: any | null,
+      store_id?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRegion
+
+`showcase.getRegion`
+
+Use this endpoint to get the countries or regions that a Showcase can target by specifying the identity that is bound to the Showcase, and has permission of the Showcase. Permission scope: Ads Management &gt; Ad &gt; Read Ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.showcase.getRegion({ identity_id: '7056789012345678901', identity_type: 'TT_USER', advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `identity_id` | `string` | Yes | The ID of the identity that is bound to a Showcase and the identity needs to have permission of the Showcase. |
+| `identity_type` | `string` | Yes | Identity type. Enum values: - `TT_USER`: TikTok User. - `BC_AUTH_TT`: TikTok Account User in Business Center. See Identities to learn more about different identity types. |
+| `identity_authorized_bc_id` | `string` | No | Required when `identity_type` is `BC_AUTH_TT`. ID of the Business Center that a TikTok Account User in Business Center identity is associated with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  region_codes?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,163 @@
+---
+title: "PromptLayer API: Folders"
+sidebarTitle: "Folders"
+description: "PromptLayer API reference for Folders: 3 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`folders.create`
+
+Creates a new folder in the workspace. Folders can be nested within other folders by providing a parent_id. The folder name must be unique within its parent folder (or at the root level if no parent is specified).
+
+**Risk:** `write`
+
+```ts
+await corsair.promptlayer.api.folders.create({ name: 'My Folder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the folder. Must be unique within its parent folder. |
+| `parent_id` | `number \| null` | No | The ID of the parent folder. If null or not provided, the folder will be created at the root level of the workspace. |
+| `workspace_id` | `number` | No | Optional workspace ID. If not provided, uses the workspace associated with your API key. |
+| `external_ids` | `object[]` | No | Identifiers from other systems. |
+
+<AccordionGroup>
+<Accordion title="external_ids full type">
+
+```text
+{
+  source: string,
+  external_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates if the operation was successful |
+| `folder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  path?: {
+  }[] | null | null,
+  workspace_id?: number | null,
+  parent_id?: number | null | null,
+  external_ids?: {
+    source?: string | null,
+    external_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolveId
+
+`folders.resolveId`
+
+Resolves a folder's ID from its dot-separated path (e.g., `"My Folder.Subfolder"`). Useful for programmatically navigating the folder hierarchy when you know the folder names but not the IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.folders.resolveId({ workspace_id: 123, path: 'My Folder.Subfolder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number` | No | The ID of the workspace containing the folder. |
+| `path` | `string` | Yes | Dot-separated folder path to resolve (e.g., "My Folder.Subfolder"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the resolved folder. |
+
+
+
+---
+
+## update
+
+`folders.update`
+
+Renames an existing folder. The new name must be unique within the folder's parent (or at root level). The folder must belong to a workspace accessible by the authenticated user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.folders.update({ folder_id: 123, name: 'Incoming reviews' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `number` | Yes | The ID of the folder to update. |
+| `name` | `string` | Yes | The new name for the folder. Must be unique within its parent folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates if the operation was successful |
+| `folder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  path?: {
+  }[] | null | null,
+  workspace_id?: number | null,
+  parent_id?: number | null | null,
+  external_ids?: {
+    source?: string | null,
+    external_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

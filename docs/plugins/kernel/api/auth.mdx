@@ -1,0 +1,1904 @@
+---
+title: "Kernel API: Auth"
+sidebarTitle: "Auth"
+description: "Kernel API reference for Auth: 10 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connections.create
+
+`auth.connections.create`
+
+Set up managed login for a site: one connection per profile and domain (the profile is created if missing). Then start a login with auth.connections.login.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.auth.connections.create({ domain: 'app.acme.com', profile_name: 'acme-login' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_domains` | `string[]` | No | Additional hostname roots valid for this auth flow, besides the primary domain. Each value allows credential entry on that exact hostname and its subdomains. Leading `www.` and `*.` labels are normalized away. When omitted or empty, credential entry is unrestricted. The following SSO/OAuth provider domains are automatically allowed by default and do not need to be specified: - Google: accounts.google.com - Microsoft/Azure AD: login.microsoftonline.com, login.live.com - Okta: *.okta.com, *.oktapreview.com - Auth0: *.auth0.com, *.us.auth0.com, *.eu.auth0.com, *.au.auth0.com - Apple: appleid.apple.com - GitHub: github.com - Facebook/Meta: www.facebook.com - LinkedIn: www.linkedin.com - Amazon Cognito: *.amazoncognito.com - OneLogin: *.onelogin.com - Ping Identity: *.pingone.com, *.pingidentity.com |
+| `auto_reauth` | `boolean` | No | Whether to permit automatic re-authentication when a scheduled health check detects an expired session. This is an opt-in flag only — it does not check whether re-auth is actually feasible. Even when true, re-auth only runs when the system has what it needs to perform it (for example, saved credentials for the required login fields), and only after a scheduled health check detects an expired session — so this flag has no effect when `health_checks` is false. When false, expired sessions are marked as `NEEDS_AUTH` instead of attempting re-auth. Defaults to true. |
+| `browser` | `object` | No | — |
+| `browser_telemetry` | `object \| null` | No | — |
+| `credential` | `object` | No | — |
+| `domain` | `string` | Yes | Domain for authentication |
+| `health_check_interval` | `number` | No | Interval in seconds between automatic health checks. When set, the system periodically verifies the authentication status and triggers re-authentication if needed. Maximum is 86400 (24 hours). Default is 3600 (1 hour) or your plan minimum, whichever is larger. The minimum depends on your plan: Enterprise: 300 (5 minutes), Startup: 1200 (20 minutes), Hobbyist: 3600 (1 hour), Free: 21600 (6 hours). |
+| `health_checks` | `boolean` | No | Whether to enable periodic health checks. When false, the system will not automatically verify authentication status, and `auto_reauth` has no effect on the automatic flow (since re-auth is only triggered by a failed scheduled health check). Defaults to true. |
+| `hitl` | `boolean` | No | Whether a login blocked by a CAPTCHA the browser cannot solve pauses for a person instead of failing. The flow moves to AWAITING_HUMAN_INTERVENTION with a `human_intervention` choice; the person completes the challenge in `live_view_url`, then submits that choice to resume. Reauthentication never pauses. Defaults to false. |
+| `login_url` | `string` | No | Optional login page URL to skip discovery |
+| `profile_name` | `string` | Yes | Name of the profile to manage authentication for. If the profile does not exist, it is created automatically. |
+| `proxy` | `object` | No | — |
+| `record_session` | `boolean` | No | Whether to record browser sessions for this connection by default. Useful for debugging. Can be overridden per-login. Defaults to false. |
+| `save_credentials` | `boolean` | No | Whether to save credentials after every successful login. Defaults to true. One-time codes (TOTP, SMS, etc.) are not saved. |
+
+<AccordionGroup>
+<Accordion title="browser full type">
+
+```text
+{
+  captcha_solver?: {
+    enabled: boolean
+  },
+  location?: {
+    locale?: string | null
+  },
+  proxy?: {
+    id?: string,
+    mode?: direct | default,
+    name?: string
+  },
+  region?: us-east | us-west | eu-west | ap-southeast,
+  stealth?: boolean,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean
+      },
+      connection?: {
+        enabled?: boolean
+      },
+      console?: {
+        enabled?: boolean
+      },
+      control?: {
+        cdp?: {
+          excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+        },
+        enabled?: boolean
+      },
+      interaction?: {
+        enabled?: boolean
+      },
+      network?: {
+        enabled?: boolean
+      },
+      page?: {
+        enabled?: boolean
+      },
+      platform?: {
+        enabled?: boolean
+      },
+      screenshot?: {
+        enabled?: boolean
+      },
+      system?: {
+        enabled?: boolean
+      }
+    },
+    enabled?: boolean,
+    export?: {
+      otlp?: {
+        destination?: {
+          id?: string,
+          name?: string
+        },
+        enabled?: boolean
+      }
+    },
+    storage?: {
+      enabled?: boolean
+    }
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="browser_telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean
+    },
+    connection?: {
+      enabled?: boolean
+    },
+    console?: {
+      enabled?: boolean
+    },
+    control?: {
+      cdp?: {
+        excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+      },
+      enabled?: boolean
+    },
+    interaction?: {
+      enabled?: boolean
+    },
+    network?: {
+      enabled?: boolean
+    },
+    page?: {
+      enabled?: boolean
+    },
+    platform?: {
+      enabled?: boolean
+    },
+    screenshot?: {
+      enabled?: boolean
+    },
+    system?: {
+      enabled?: boolean
+    }
+  },
+  enabled?: boolean,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string,
+        name?: string
+      },
+      enabled?: boolean
+    }
+  },
+  storage?: {
+    enabled?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="credential full type">
+
+```text
+{
+  auto?: boolean,
+  name?: string,
+  path?: string,
+  provider?: string
+}
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_domains` | `string[] \| null` | No | Additional hostname roots valid for this auth flow, besides the primary domain. Each value allows credential entry on that exact hostname and its subdomains. Leading `www.` and `*.` labels are normalized away. When omitted or empty, credential entry is unrestricted. The following SSO/OAuth provider domains are automatically allowed by default and do not need to be specified: - Google: accounts.google.com - Microsoft/Azure AD: login.microsoftonline.com, login.live.com - Okta: *.okta.com, *.oktapreview.com - Auth0: *.auth0.com, *.us.auth0.com, *.eu.auth0.com, *.au.auth0.com - Apple: appleid.apple.com - GitHub: github.com - Facebook/Meta: www.facebook.com - LinkedIn: www.linkedin.com - Amazon Cognito: *.amazoncognito.com - OneLogin: *.onelogin.com - Ping Identity: *.pingone.com, *.pingidentity.com |
+| `auto_reauth` | `boolean \| null` | No | Whether automatic re-authentication is permitted for this connection. This is an opt-in flag only — it does not check whether re-auth is actually feasible. Even when true, re-auth only runs when the system has what it needs to perform it (for example, saved credentials for the required login fields), and only after a scheduled health check detects an expired session — so this flag has no effect when `health_checks` is false. When false, expired sessions detected by a health check are marked as `NEEDS_AUTH` instead of attempting re-auth. |
+| `browser` | `object \| null` | No | — |
+| `browser_session_id` | `string \| null \| null` | No | ID of the underlying browser session driving the current flow (present when flow in progress). Use this to inspect or terminate the browser session via the `/browsers` API. |
+| `browser_telemetry` | `object \| null` | No | — |
+| `can_reauth` | `boolean \| null` | No | Whether this connection's stored requirements are eligible for unattended re-authentication. A true value can represent either fully satisfiable requirements or a best-effort attempt. It does not account for whether automatic re-authentication is enabled or parent workflow state such as an active flow or circuit-breaker cooldown, so it does not guarantee an attempt on the next health check. See `can_reauth_reason` for the specific outcome. |
+| `can_reauth_reason` | `string \| null` | No | Machine-readable reason for the current value of `can_reauth`. Affirmative values (requirements are eligible for unattended re-authentication): - `external_credential` — an external credential provider is attached - `cua_has_credential` — CUA flow with a stored credential - `has_credential` — Kernel credential is attached (optimistic; plan viability not checked) - `viable_plans_found` — at least one stored login plan can be replayed - `no_requirements_recorded` — no recorded credential requirements to fail against - `totp_reauth_allowed` — TOTP is the only recorded requirement and a stored secret can generate the code - `optimistic_totp_attempt` — TOTP was previously required but no reusable secret is stored; the connection remains eligible for a circuit-breaker-bounded attempt because the site may not challenge returning sessions - `requirements_satisfiable` — recorded requirements contain no recognized blocker Negative values (a human must complete the login flow): - `no_prior_successful_login` — connection has never completed a successful login - `no_credential` — no Kernel or external credential attached - `no_viable_plans` — credential attached but no replayable login plan exists yet - `viable_plans_require_external_action` — stored plans need an external step (email link, push, etc.) - `requires_external_action` — recorded requirements include an external step - `requires_totp_without_secret` — flow needs a TOTP code but no TOTP secret is stored - `requires_sms_code` — flow needs an SMS code that cannot be received automatically - `requires_email_code` — flow needs an email code that cannot be received automatically - `requires_customer_input` — flow needs another field or choice that is unavailable during unattended re-authentication |
+| `choices` | `object[] \| null` | No | Canonical choices awaiting selection. Prefer this over pending_sso_buttons, mfa_options, and sign_in_options when present. |
+| `credential` | `object \| null` | No | — |
+| `discovered_fields` | `object[] \| null` | No | Fields awaiting input (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions) |
+| `domain` | `string \| null` | No | Target domain for authentication |
+| `error_code` | `string \| null \| null` | No | Machine-readable error code (present when flow_status=failed) |
+| `error_message` | `string \| null \| null` | No | Error message (present when flow_status=failed) |
+| `external_action_message` | `string \| null \| null` | No | Instructions for external action (present when flow_step=awaiting_external_action) |
+| `fields` | `object[] \| null` | No | Canonical fields awaiting input. Prefer this over discovered_fields when present. |
+| `flow_expires_at` | `string \| null \| null` | No | When the current flow expires (null when no flow in progress). A flow past this timestamp is no longer valid and its `flow_status` will be `EXPIRED`. Clients may start a new login to supersede a stale `IN_PROGRESS` flow past this timestamp. |
+| `flow_status` | `string \| null \| null` | No | Current flow status (null when no flow in progress) |
+| `flow_step` | `string \| null \| null` | No | Current step in the flow (null when no flow in progress) |
+| `flow_type` | `string \| null \| null` | No | Type of the current flow (null when no flow in progress) |
+| `health_check_interval` | `number \| null \| null` | No | Interval in seconds between automatic health checks. When set, the system periodically verifies the authentication status and triggers re-authentication if needed. Maximum is 86400 (24 hours). Default is 3600 (1 hour) or your plan minimum, whichever is larger. The minimum depends on your plan: Enterprise: 300 (5 minutes), Startup: 1200 (20 minutes), Hobbyist: 3600 (1 hour), Free: 21600 (6 hours). |
+| `health_check_unavailable_reason` | `string \| null` | No | Why health checks cannot verify this connection. Present when health checks are enabled but no auth check URL is available; a recent last_auth_check_at is not evidence of a valid session. |
+| `health_checks` | `boolean \| null` | No | Whether periodic health checks are enabled for this connection. When false, the system will not automatically verify authentication status, and `auto_reauth` has no effect on the automatic flow (since re-auth is only triggered by a failed scheduled health check). Manually triggering a health check via the API still works regardless of this setting. |
+| `hitl` | `boolean \| null` | No | Whether a login blocked by a CAPTCHA the browser cannot solve pauses at AWAITING_HUMAN_INTERVENTION so a person can complete it in the live view. |
+| `hosted_url` | `string \| null \| null` | No | URL to redirect user to for hosted login (present when flow in progress) |
+| `id` | `string \| null` | No | Unique identifier for the auth connection |
+| `interaction_id` | `string \| null \| null` | No | Opaque identifier for the current canonical interaction. Required when submitting fields or choices and changes for each new actionable pause. |
+| `last_auth_at` | `string \| null` | No | Deprecated alias for `last_auth_check_at`. Despite the name, this is the last health-check timestamp, not the last successful authentication. Use `last_auth_check_at` instead. |
+| `last_auth_check_at` | `string \| null` | No | When the most recent auth health check ran for this connection, regardless of outcome. Updated on every health check and does not by itself indicate that the profile is currently authenticated - use `status` for that. May be newer than `flow_expires_at` when a flow is still in progress because health checks continue to run in parallel. |
+| `live_view_url` | `string \| null \| null` | No | Browser live view URL for debugging (present when flow in progress) |
+| `login_url` | `string \| null` | No | Optional login page URL to skip discovery |
+| `mfa_options` | `object[] \| null` | No | MFA method options (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions) |
+| `pending_sso_buttons` | `object[] \| null` | No | SSO buttons available (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions) |
+| `post_login_url` | `string \| null` | No | URL where the browser landed after successful login |
+| `profile_name` | `string \| null` | No | Name of the profile associated with this auth connection |
+| `proxy_id` | `string \| null` | No | Deprecated. Read browser.proxy instead. Retained during migration for existing clients. |
+| `record_session` | `boolean \| null` | No | Whether to record browser session replays for this connection by default. Useful for debugging login flows. Can be overridden per-login. |
+| `save_credentials` | `boolean \| null` | No | Whether credentials are saved after every successful login. One-time codes (TOTP, SMS, etc.) are not saved. |
+| `sign_in_options` | `object[] \| null` | No | Non-MFA choices presented during the auth flow, such as account selection or org pickers (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions). |
+| `sso_provider` | `string \| null \| null` | No | SSO provider being used (e.g., google, github, microsoft) |
+| `status` | `string \| null` | No | Last known authentication status of the managed profile. An inconclusive health check preserves this status and does not verify the current session. |
+| `website_error` | `string \| null \| null` | No | Visible error message from the website (e.g., 'Incorrect password'). Present when the website displays an error during login. |
+
+<AccordionGroup>
+<Accordion title="browser full type">
+
+```text
+{
+  captcha_solver?: {
+    enabled?: boolean | null
+  } | null,
+  location?: {
+    locale?: string | null | null
+  } | null,
+  proxy?: {
+    id?: string | null,
+    mode?: string | null,
+    name?: string | null
+  } | null,
+  region?: string | null,
+  stealth?: boolean | null,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean | null
+      } | null,
+      connection?: {
+        enabled?: boolean | null
+      } | null,
+      console?: {
+        enabled?: boolean | null
+      } | null,
+      control?: {
+        cdp?: {
+          excluded_methods?: string[] | null
+        } | null,
+        enabled?: boolean | null
+      } | null,
+      interaction?: {
+        enabled?: boolean | null
+      } | null,
+      network?: {
+        enabled?: boolean | null
+      } | null,
+      page?: {
+        enabled?: boolean | null
+      } | null,
+      platform?: {
+        enabled?: boolean | null
+      } | null,
+      screenshot?: {
+        enabled?: boolean | null
+      } | null,
+      system?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    enabled?: boolean | null,
+    export?: {
+      otlp?: {
+        destination?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        enabled?: boolean | null
+      } | null
+    } | null,
+    storage?: {
+      enabled?: boolean | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="browser_telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean | null
+    } | null,
+    connection?: {
+      enabled?: boolean | null
+    } | null,
+    console?: {
+      enabled?: boolean | null
+    } | null,
+    control?: {
+      cdp?: {
+        excluded_methods?: string[] | null
+      } | null,
+      enabled?: boolean | null
+    } | null,
+    interaction?: {
+      enabled?: boolean | null
+    } | null,
+    network?: {
+      enabled?: boolean | null
+    } | null,
+    page?: {
+      enabled?: boolean | null
+    } | null,
+    platform?: {
+      enabled?: boolean | null
+    } | null,
+    screenshot?: {
+      enabled?: boolean | null
+    } | null,
+    system?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  enabled?: boolean | null,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      enabled?: boolean | null
+    } | null
+  } | null,
+  storage?: {
+    enabled?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="choices full type">
+
+```text
+{
+  context?: string | null | null,
+  description?: string | null | null,
+  display_text?: string | null | null,
+  id?: string | null,
+  label?: string | null,
+  masked_destination?: string | null | null,
+  mfa_type?: string | null | null,
+  observed_selector?: string | null | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credential full type">
+
+```text
+{
+  auto?: boolean | null,
+  name?: string | null,
+  path?: string | null,
+  provider?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discovered_fields full type">
+
+```text
+{
+  hint?: string | null,
+  label?: string | null,
+  linked_mfa_type?: string | null | null,
+  name?: string | null,
+  placeholder?: string | null,
+  required?: boolean | null,
+  selector?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  hint?: string | null,
+  id?: string | null,
+  input_mode?: string | null,
+  label?: string | null,
+  observed_selector?: string | null | null,
+  reason?: string | null,
+  ref?: string | null,
+  required?: boolean | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="mfa_options full type">
+
+```text
+{
+  description?: string | null | null,
+  label?: string | null,
+  target?: string | null | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pending_sso_buttons full type">
+
+```text
+{
+  label?: string | null,
+  provider?: string | null,
+  selector?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="sign_in_options full type">
+
+```text
+{
+  description?: string | null | null,
+  id?: string | null,
+  label?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.delete
+
+`auth.connections.delete`
+
+Delete a managed auth connection and stop its health checks and logins. Cannot be undone; the profile stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.auth.connections.delete({ id: 'auth_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Auth connection ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## connections.exchange
+
+`auth.connections.exchange`
+
+Exchange a login handoff code for a short-lived token, as Kernel's hosted login page does.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.auth.connections.exchange({ id: 'auth_123', code: 'return 1;' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Auth connection ID |
+| `code` | `string` | Yes | Handoff code from start endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invocation_id` | `string \| null` | No | Invocation ID |
+| `jwt` | `string \| null` | No | JWT token with invocation_id claim (30 minute TTL) |
+
+
+
+---
+
+## connections.get
+
+`auth.connections.get`
+
+Get a managed auth connection and its current login flow: status, step, the fields it is waiting for, and hosted_url or live_view_url for a person to finish it. Poll this while a login runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.auth.connections.get({ id: 'auth_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Auth connection ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_domains` | `string[] \| null` | No | Additional hostname roots valid for this auth flow, besides the primary domain. Each value allows credential entry on that exact hostname and its subdomains. Leading `www.` and `*.` labels are normalized away. When omitted or empty, credential entry is unrestricted. The following SSO/OAuth provider domains are automatically allowed by default and do not need to be specified: - Google: accounts.google.com - Microsoft/Azure AD: login.microsoftonline.com, login.live.com - Okta: *.okta.com, *.oktapreview.com - Auth0: *.auth0.com, *.us.auth0.com, *.eu.auth0.com, *.au.auth0.com - Apple: appleid.apple.com - GitHub: github.com - Facebook/Meta: www.facebook.com - LinkedIn: www.linkedin.com - Amazon Cognito: *.amazoncognito.com - OneLogin: *.onelogin.com - Ping Identity: *.pingone.com, *.pingidentity.com |
+| `auto_reauth` | `boolean \| null` | No | Whether automatic re-authentication is permitted for this connection. This is an opt-in flag only — it does not check whether re-auth is actually feasible. Even when true, re-auth only runs when the system has what it needs to perform it (for example, saved credentials for the required login fields), and only after a scheduled health check detects an expired session — so this flag has no effect when `health_checks` is false. When false, expired sessions detected by a health check are marked as `NEEDS_AUTH` instead of attempting re-auth. |
+| `browser` | `object \| null` | No | — |
+| `browser_session_id` | `string \| null \| null` | No | ID of the underlying browser session driving the current flow (present when flow in progress). Use this to inspect or terminate the browser session via the `/browsers` API. |
+| `browser_telemetry` | `object \| null` | No | — |
+| `can_reauth` | `boolean \| null` | No | Whether this connection's stored requirements are eligible for unattended re-authentication. A true value can represent either fully satisfiable requirements or a best-effort attempt. It does not account for whether automatic re-authentication is enabled or parent workflow state such as an active flow or circuit-breaker cooldown, so it does not guarantee an attempt on the next health check. See `can_reauth_reason` for the specific outcome. |
+| `can_reauth_reason` | `string \| null` | No | Machine-readable reason for the current value of `can_reauth`. Affirmative values (requirements are eligible for unattended re-authentication): - `external_credential` — an external credential provider is attached - `cua_has_credential` — CUA flow with a stored credential - `has_credential` — Kernel credential is attached (optimistic; plan viability not checked) - `viable_plans_found` — at least one stored login plan can be replayed - `no_requirements_recorded` — no recorded credential requirements to fail against - `totp_reauth_allowed` — TOTP is the only recorded requirement and a stored secret can generate the code - `optimistic_totp_attempt` — TOTP was previously required but no reusable secret is stored; the connection remains eligible for a circuit-breaker-bounded attempt because the site may not challenge returning sessions - `requirements_satisfiable` — recorded requirements contain no recognized blocker Negative values (a human must complete the login flow): - `no_prior_successful_login` — connection has never completed a successful login - `no_credential` — no Kernel or external credential attached - `no_viable_plans` — credential attached but no replayable login plan exists yet - `viable_plans_require_external_action` — stored plans need an external step (email link, push, etc.) - `requires_external_action` — recorded requirements include an external step - `requires_totp_without_secret` — flow needs a TOTP code but no TOTP secret is stored - `requires_sms_code` — flow needs an SMS code that cannot be received automatically - `requires_email_code` — flow needs an email code that cannot be received automatically - `requires_customer_input` — flow needs another field or choice that is unavailable during unattended re-authentication |
+| `choices` | `object[] \| null` | No | Canonical choices awaiting selection. Prefer this over pending_sso_buttons, mfa_options, and sign_in_options when present. |
+| `credential` | `object \| null` | No | — |
+| `discovered_fields` | `object[] \| null` | No | Fields awaiting input (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions) |
+| `domain` | `string \| null` | No | Target domain for authentication |
+| `error_code` | `string \| null \| null` | No | Machine-readable error code (present when flow_status=failed) |
+| `error_message` | `string \| null \| null` | No | Error message (present when flow_status=failed) |
+| `external_action_message` | `string \| null \| null` | No | Instructions for external action (present when flow_step=awaiting_external_action) |
+| `fields` | `object[] \| null` | No | Canonical fields awaiting input. Prefer this over discovered_fields when present. |
+| `flow_expires_at` | `string \| null \| null` | No | When the current flow expires (null when no flow in progress). A flow past this timestamp is no longer valid and its `flow_status` will be `EXPIRED`. Clients may start a new login to supersede a stale `IN_PROGRESS` flow past this timestamp. |
+| `flow_status` | `string \| null \| null` | No | Current flow status (null when no flow in progress) |
+| `flow_step` | `string \| null \| null` | No | Current step in the flow (null when no flow in progress) |
+| `flow_type` | `string \| null \| null` | No | Type of the current flow (null when no flow in progress) |
+| `health_check_interval` | `number \| null \| null` | No | Interval in seconds between automatic health checks. When set, the system periodically verifies the authentication status and triggers re-authentication if needed. Maximum is 86400 (24 hours). Default is 3600 (1 hour) or your plan minimum, whichever is larger. The minimum depends on your plan: Enterprise: 300 (5 minutes), Startup: 1200 (20 minutes), Hobbyist: 3600 (1 hour), Free: 21600 (6 hours). |
+| `health_check_unavailable_reason` | `string \| null` | No | Why health checks cannot verify this connection. Present when health checks are enabled but no auth check URL is available; a recent last_auth_check_at is not evidence of a valid session. |
+| `health_checks` | `boolean \| null` | No | Whether periodic health checks are enabled for this connection. When false, the system will not automatically verify authentication status, and `auto_reauth` has no effect on the automatic flow (since re-auth is only triggered by a failed scheduled health check). Manually triggering a health check via the API still works regardless of this setting. |
+| `hitl` | `boolean \| null` | No | Whether a login blocked by a CAPTCHA the browser cannot solve pauses at AWAITING_HUMAN_INTERVENTION so a person can complete it in the live view. |
+| `hosted_url` | `string \| null \| null` | No | URL to redirect user to for hosted login (present when flow in progress) |
+| `id` | `string \| null` | No | Unique identifier for the auth connection |
+| `interaction_id` | `string \| null \| null` | No | Opaque identifier for the current canonical interaction. Required when submitting fields or choices and changes for each new actionable pause. |
+| `last_auth_at` | `string \| null` | No | Deprecated alias for `last_auth_check_at`. Despite the name, this is the last health-check timestamp, not the last successful authentication. Use `last_auth_check_at` instead. |
+| `last_auth_check_at` | `string \| null` | No | When the most recent auth health check ran for this connection, regardless of outcome. Updated on every health check and does not by itself indicate that the profile is currently authenticated - use `status` for that. May be newer than `flow_expires_at` when a flow is still in progress because health checks continue to run in parallel. |
+| `live_view_url` | `string \| null \| null` | No | Browser live view URL for debugging (present when flow in progress) |
+| `login_url` | `string \| null` | No | Optional login page URL to skip discovery |
+| `mfa_options` | `object[] \| null` | No | MFA method options (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions) |
+| `pending_sso_buttons` | `object[] \| null` | No | SSO buttons available (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions) |
+| `post_login_url` | `string \| null` | No | URL where the browser landed after successful login |
+| `profile_name` | `string \| null` | No | Name of the profile associated with this auth connection |
+| `proxy_id` | `string \| null` | No | Deprecated. Read browser.proxy instead. Retained during migration for existing clients. |
+| `record_session` | `boolean \| null` | No | Whether to record browser session replays for this connection by default. Useful for debugging login flows. Can be overridden per-login. |
+| `save_credentials` | `boolean \| null` | No | Whether credentials are saved after every successful login. One-time codes (TOTP, SMS, etc.) are not saved. |
+| `sign_in_options` | `object[] \| null` | No | Non-MFA choices presented during the auth flow, such as account selection or org pickers (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions). |
+| `sso_provider` | `string \| null \| null` | No | SSO provider being used (e.g., google, github, microsoft) |
+| `status` | `string \| null` | No | Last known authentication status of the managed profile. An inconclusive health check preserves this status and does not verify the current session. |
+| `website_error` | `string \| null \| null` | No | Visible error message from the website (e.g., 'Incorrect password'). Present when the website displays an error during login. |
+
+<AccordionGroup>
+<Accordion title="browser full type">
+
+```text
+{
+  captcha_solver?: {
+    enabled?: boolean | null
+  } | null,
+  location?: {
+    locale?: string | null | null
+  } | null,
+  proxy?: {
+    id?: string | null,
+    mode?: string | null,
+    name?: string | null
+  } | null,
+  region?: string | null,
+  stealth?: boolean | null,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean | null
+      } | null,
+      connection?: {
+        enabled?: boolean | null
+      } | null,
+      console?: {
+        enabled?: boolean | null
+      } | null,
+      control?: {
+        cdp?: {
+          excluded_methods?: string[] | null
+        } | null,
+        enabled?: boolean | null
+      } | null,
+      interaction?: {
+        enabled?: boolean | null
+      } | null,
+      network?: {
+        enabled?: boolean | null
+      } | null,
+      page?: {
+        enabled?: boolean | null
+      } | null,
+      platform?: {
+        enabled?: boolean | null
+      } | null,
+      screenshot?: {
+        enabled?: boolean | null
+      } | null,
+      system?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    enabled?: boolean | null,
+    export?: {
+      otlp?: {
+        destination?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        enabled?: boolean | null
+      } | null
+    } | null,
+    storage?: {
+      enabled?: boolean | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="browser_telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean | null
+    } | null,
+    connection?: {
+      enabled?: boolean | null
+    } | null,
+    console?: {
+      enabled?: boolean | null
+    } | null,
+    control?: {
+      cdp?: {
+        excluded_methods?: string[] | null
+      } | null,
+      enabled?: boolean | null
+    } | null,
+    interaction?: {
+      enabled?: boolean | null
+    } | null,
+    network?: {
+      enabled?: boolean | null
+    } | null,
+    page?: {
+      enabled?: boolean | null
+    } | null,
+    platform?: {
+      enabled?: boolean | null
+    } | null,
+    screenshot?: {
+      enabled?: boolean | null
+    } | null,
+    system?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  enabled?: boolean | null,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      enabled?: boolean | null
+    } | null
+  } | null,
+  storage?: {
+    enabled?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="choices full type">
+
+```text
+{
+  context?: string | null | null,
+  description?: string | null | null,
+  display_text?: string | null | null,
+  id?: string | null,
+  label?: string | null,
+  masked_destination?: string | null | null,
+  mfa_type?: string | null | null,
+  observed_selector?: string | null | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credential full type">
+
+```text
+{
+  auto?: boolean | null,
+  name?: string | null,
+  path?: string | null,
+  provider?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discovered_fields full type">
+
+```text
+{
+  hint?: string | null,
+  label?: string | null,
+  linked_mfa_type?: string | null | null,
+  name?: string | null,
+  placeholder?: string | null,
+  required?: boolean | null,
+  selector?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  hint?: string | null,
+  id?: string | null,
+  input_mode?: string | null,
+  label?: string | null,
+  observed_selector?: string | null | null,
+  reason?: string | null,
+  ref?: string | null,
+  required?: boolean | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="mfa_options full type">
+
+```text
+{
+  description?: string | null | null,
+  label?: string | null,
+  target?: string | null | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pending_sso_buttons full type">
+
+```text
+{
+  label?: string | null,
+  provider?: string | null,
+  selector?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="sign_in_options full type">
+
+```text
+{
+  description?: string | null | null,
+  id?: string | null,
+  label?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.list
+
+`auth.connections.list`
+
+List managed auth connections (site logins Kernel keeps signed in), filtered by profile or domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.auth.connections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_name` | `string` | No | Filter by profile name |
+| `domain` | `string` | No | Filter by domain |
+| `limit` | `number` | No | Maximum number of results to return |
+| `offset` | `number` | No | Number of results to skip |
+| `query` | `string` | No | Search auth connections by ID, domain, or profile name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  allowed_domains?: string[] | null,
+  auto_reauth?: boolean | null,
+  browser?: {
+    captcha_solver?: {
+      enabled?: boolean | null
+    } | null,
+    location?: {
+      locale?: string | null | null
+    } | null,
+    proxy?: {
+      id?: string | null,
+      mode?: string | null,
+      name?: string | null
+    } | null,
+    region?: string | null,
+    stealth?: boolean | null,
+    telemetry?: {
+      browser?: {
+        captcha?: {
+          enabled?: boolean | null
+        } | null,
+        connection?: {
+          enabled?: boolean | null
+        } | null,
+        console?: {
+          enabled?: boolean | null
+        } | null,
+        control?: {
+          cdp?: {
+            excluded_methods?: string[] | null
+          } | null,
+          enabled?: boolean | null
+        } | null,
+        interaction?: {
+          enabled?: boolean | null
+        } | null,
+        network?: {
+          enabled?: boolean | null
+        } | null,
+        page?: {
+          enabled?: boolean | null
+        } | null,
+        platform?: {
+          enabled?: boolean | null
+        } | null,
+        screenshot?: {
+          enabled?: boolean | null
+        } | null,
+        system?: {
+          enabled?: boolean | null
+        } | null
+      } | null,
+      enabled?: boolean | null,
+      export?: {
+        otlp?: {
+          destination?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          enabled?: boolean | null
+        } | null
+      } | null,
+      storage?: {
+        enabled?: boolean | null
+      } | null
+    } | null | null
+  } | null,
+  browser_session_id?: string | null | null,
+  browser_telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean | null
+      } | null,
+      connection?: {
+        enabled?: boolean | null
+      } | null,
+      console?: {
+        enabled?: boolean | null
+      } | null,
+      control?: {
+        cdp?: {
+          excluded_methods?: string[] | null
+        } | null,
+        enabled?: boolean | null
+      } | null,
+      interaction?: {
+        enabled?: boolean | null
+      } | null,
+      network?: {
+        enabled?: boolean | null
+      } | null,
+      page?: {
+        enabled?: boolean | null
+      } | null,
+      platform?: {
+        enabled?: boolean | null
+      } | null,
+      screenshot?: {
+        enabled?: boolean | null
+      } | null,
+      system?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    enabled?: boolean | null,
+    export?: {
+      otlp?: {
+        destination?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        enabled?: boolean | null
+      } | null
+    } | null,
+    storage?: {
+      enabled?: boolean | null
+    } | null
+  } | null | null,
+  can_reauth?: boolean | null,
+  can_reauth_reason?: string | null,
+  choices?: {
+    context?: string | null | null,
+    description?: string | null | null,
+    display_text?: string | null | null,
+    id?: string | null,
+    label?: string | null,
+    masked_destination?: string | null | null,
+    mfa_type?: string | null | null,
+    observed_selector?: string | null | null,
+    type?: string | null
+  }[] | null | null,
+  credential?: {
+    auto?: boolean | null,
+    name?: string | null,
+    path?: string | null,
+    provider?: string | null
+  } | null,
+  discovered_fields?: {
+    hint?: string | null,
+    label?: string | null,
+    linked_mfa_type?: string | null | null,
+    name?: string | null,
+    placeholder?: string | null,
+    required?: boolean | null,
+    selector?: string | null,
+    type?: string | null
+  }[] | null | null,
+  domain?: string | null,
+  error_code?: string | null | null,
+  error_message?: string | null | null,
+  external_action_message?: string | null | null,
+  fields?: {
+    hint?: string | null,
+    id?: string | null,
+    input_mode?: string | null,
+    label?: string | null,
+    observed_selector?: string | null | null,
+    reason?: string | null,
+    ref?: string | null,
+    required?: boolean | null,
+    type?: string | null
+  }[] | null | null,
+  flow_expires_at?: string | null | null,
+  flow_status?: string | null | null,
+  flow_step?: string | null | null,
+  flow_type?: string | null | null,
+  health_check_interval?: number | null | null,
+  health_check_unavailable_reason?: string | null,
+  health_checks?: boolean | null,
+  hitl?: boolean | null,
+  hosted_url?: string | null | null,
+  id?: string | null,
+  interaction_id?: string | null | null,
+  last_auth_at?: string | null,
+  last_auth_check_at?: string | null,
+  live_view_url?: string | null | null,
+  login_url?: string | null,
+  mfa_options?: {
+    description?: string | null | null,
+    label?: string | null,
+    target?: string | null | null,
+    type?: string | null
+  }[] | null | null,
+  pending_sso_buttons?: {
+    label?: string | null,
+    provider?: string | null,
+    selector?: string | null
+  }[] | null | null,
+  post_login_url?: string | null,
+  profile_name?: string | null,
+  proxy_id?: string | null,
+  record_session?: boolean | null,
+  save_credentials?: boolean | null,
+  sign_in_options?: {
+    description?: string | null | null,
+    id?: string | null,
+    label?: string | null
+  }[] | null | null,
+  sso_provider?: string | null | null,
+  status?: string | null,
+  website_error?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.login
+
+`auth.connections.login`
+
+Start a login for a managed auth connection. Returns hosted_url (and live_view_url) for a person to complete it, or logs in by itself when credentials are stored. Then poll auth.connections.get, and send asked-for fields with auth.connections.submit.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.auth.connections.login({ id: 'conn_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Auth connection ID |
+| `browser` | `object` | No | — |
+| `browser_telemetry` | `object \| null` | No | — |
+| `proxy` | `object` | No | — |
+| `record_session` | `boolean` | No | Override the connection's default for recording this login's browser session. When omitted, the connection's record_session default is used. |
+| `skill_mode` | `enabled \| disabled` | No | Controls whether this login reads and writes learned domain skills. Automatic reauths inherit the selected mode until a later accepted login sets enabled or omits this field. Defaults to enabled when omitted. |
+
+<AccordionGroup>
+<Accordion title="browser full type">
+
+```text
+{
+  captcha_solver?: {
+    enabled: boolean
+  },
+  location?: {
+    locale?: string | null
+  },
+  proxy?: {
+    id?: string,
+    mode?: direct | default,
+    name?: string
+  },
+  region?: us-east | us-west | eu-west | ap-southeast,
+  stealth?: boolean,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean
+      },
+      connection?: {
+        enabled?: boolean
+      },
+      console?: {
+        enabled?: boolean
+      },
+      control?: {
+        cdp?: {
+          excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+        },
+        enabled?: boolean
+      },
+      interaction?: {
+        enabled?: boolean
+      },
+      network?: {
+        enabled?: boolean
+      },
+      page?: {
+        enabled?: boolean
+      },
+      platform?: {
+        enabled?: boolean
+      },
+      screenshot?: {
+        enabled?: boolean
+      },
+      system?: {
+        enabled?: boolean
+      }
+    },
+    enabled?: boolean,
+    export?: {
+      otlp?: {
+        destination?: {
+          id?: string,
+          name?: string
+        },
+        enabled?: boolean
+      }
+    },
+    storage?: {
+      enabled?: boolean
+    }
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="browser_telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean
+    },
+    connection?: {
+      enabled?: boolean
+    },
+    console?: {
+      enabled?: boolean
+    },
+    control?: {
+      cdp?: {
+        excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+      },
+      enabled?: boolean
+    },
+    interaction?: {
+      enabled?: boolean
+    },
+    network?: {
+      enabled?: boolean
+    },
+    page?: {
+      enabled?: boolean
+    },
+    platform?: {
+      enabled?: boolean
+    },
+    screenshot?: {
+      enabled?: boolean
+    },
+    system?: {
+      enabled?: boolean
+    }
+  },
+  enabled?: boolean,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string,
+        name?: string
+      },
+      enabled?: boolean
+    }
+  },
+  storage?: {
+    enabled?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_expires_at` | `string \| null` | No | When the login flow expires |
+| `flow_type` | `string \| null` | No | Type of login flow started |
+| `handoff_code` | `string \| null` | No | One-time code for handoff (internal use) |
+| `hosted_url` | `string \| null` | No | URL to redirect user to for login |
+| `id` | `string \| null` | No | Auth connection ID |
+| `live_view_url` | `string \| null` | No | Browser live view URL for watching the login flow |
+
+
+
+---
+
+## connections.submit
+
+`auth.connections.submit`
+
+Send the values a running login asks for (a username, password, one-time code, or a choice) to a managed auth connection. Poll auth.connections.get for the result.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.auth.connections.submit({ id: 'auth_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Auth connection ID |
+| `field_values` | `Record<string, string>` | No | Canonical map of field ID to submitted value. |
+| `fields` | `Record<string, string>` | No | Map of field name to value |
+| `interaction_id` | `string` | No | Opaque interaction ID returned with canonical fields and choices. Required for canonical submissions. |
+| `mfa_option_id` | `string` | No | The MFA method type to select (when mfa_options were returned) |
+| `selected_choice_id` | `string` | No | Canonical choice ID selected by the user. |
+| `sign_in_option_id` | `string` | No | The sign-in option ID to select (when sign_in_options were returned) |
+| `sso_button_selector` | `string` | No | XPath selector for the SSO button to click (ODA). Use sso_provider instead for CUA. |
+| `sso_provider` | `string` | No | SSO provider to click, matching the provider field from pending_sso_buttons (e.g., "google", "github"). Cannot be used with sso_button_selector. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `boolean \| null` | No | Whether the submission was accepted for processing |
+
+
+
+---
+
+## connections.timeline
+
+`auth.connections.timeline`
+
+List a managed auth connection's history (logins, re-auths, health checks), newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.auth.connections.timeline({ id: 'auth_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Auth connection ID |
+| `type` | `login \| reauth \| health_check` | No | Filter the timeline to a single event type. |
+| `limit` | `number` | No | Maximum number of events to return |
+| `offset` | `number` | No | Number of events to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  browser_session_id?: string | null,
+  completed_at?: string | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  id?: string | null,
+  previous_status?: string | null,
+  replay_id?: string | null,
+  status?: string | null,
+  step?: string | null,
+  telemetry_captured?: boolean | null,
+  timestamp?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  website_error?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.update
+
+`auth.connections.update`
+
+Change a managed auth connection's settings: health checks, auto re-auth, credential, proxy, login URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.auth.connections.update({ id: 'auth_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Auth connection ID |
+| `allowed_domains` | `string[]` | No | Additional hostname roots valid for this auth flow. Each value allows credential entry on that exact hostname and its subdomains; leading `www.` and `*.` labels are normalized away. An empty list leaves credential entry unrestricted. Replaces the existing list. |
+| `auto_reauth` | `boolean` | No | Whether automatic re-authentication is permitted for this connection. This is an opt-in flag only — it does not check whether re-auth is actually feasible. Even when true, re-auth only runs when the system has what it needs to perform it (for example, saved credentials for the required login fields), and only after a scheduled health check detects an expired session — so this flag has no effect when `health_checks` is false. When false, expired sessions detected by a health check are marked as `NEEDS_AUTH` instead of attempting re-auth. |
+| `browser` | `object` | No | — |
+| `browser_telemetry` | `object \| null` | No | — |
+| `credential` | `object` | No | — |
+| `health_check_interval` | `number` | No | Interval in seconds between automatic health checks |
+| `health_checks` | `boolean` | No | Whether periodic health checks are enabled. When set to false, the system will not automatically verify authentication status, and `auto_reauth` has no effect on the automatic flow (since re-auth is only triggered by a failed scheduled health check). |
+| `hitl` | `boolean` | No | Whether a login blocked by a CAPTCHA the browser cannot solve pauses for a person instead of failing |
+| `login_url` | `string` | No | Login page URL. Set to empty string to clear. |
+| `proxy` | `object` | No | — |
+| `record_session` | `boolean` | No | Whether to record browser sessions for this connection by default |
+| `save_credentials` | `boolean` | No | Whether to save credentials after every successful login |
+
+<AccordionGroup>
+<Accordion title="browser full type">
+
+```text
+{
+  captcha_solver?: {
+    enabled: boolean
+  },
+  location?: {
+    locale?: string | null
+  },
+  proxy?: {
+    id?: string,
+    mode?: direct | default,
+    name?: string
+  },
+  region?: us-east | us-west | eu-west | ap-southeast,
+  stealth?: boolean,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean
+      },
+      connection?: {
+        enabled?: boolean
+      },
+      console?: {
+        enabled?: boolean
+      },
+      control?: {
+        cdp?: {
+          excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+        },
+        enabled?: boolean
+      },
+      interaction?: {
+        enabled?: boolean
+      },
+      network?: {
+        enabled?: boolean
+      },
+      page?: {
+        enabled?: boolean
+      },
+      platform?: {
+        enabled?: boolean
+      },
+      screenshot?: {
+        enabled?: boolean
+      },
+      system?: {
+        enabled?: boolean
+      }
+    },
+    enabled?: boolean,
+    export?: {
+      otlp?: {
+        destination?: {
+          id?: string,
+          name?: string
+        },
+        enabled?: boolean
+      }
+    },
+    storage?: {
+      enabled?: boolean
+    }
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="browser_telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean
+    },
+    connection?: {
+      enabled?: boolean
+    },
+    console?: {
+      enabled?: boolean
+    },
+    control?: {
+      cdp?: {
+        excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+      },
+      enabled?: boolean
+    },
+    interaction?: {
+      enabled?: boolean
+    },
+    network?: {
+      enabled?: boolean
+    },
+    page?: {
+      enabled?: boolean
+    },
+    platform?: {
+      enabled?: boolean
+    },
+    screenshot?: {
+      enabled?: boolean
+    },
+    system?: {
+      enabled?: boolean
+    }
+  },
+  enabled?: boolean,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string,
+        name?: string
+      },
+      enabled?: boolean
+    }
+  },
+  storage?: {
+    enabled?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="credential full type">
+
+```text
+{
+  auto?: boolean,
+  name?: string,
+  path?: string,
+  provider?: string
+}
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_domains` | `string[] \| null` | No | Additional hostname roots valid for this auth flow, besides the primary domain. Each value allows credential entry on that exact hostname and its subdomains. Leading `www.` and `*.` labels are normalized away. When omitted or empty, credential entry is unrestricted. The following SSO/OAuth provider domains are automatically allowed by default and do not need to be specified: - Google: accounts.google.com - Microsoft/Azure AD: login.microsoftonline.com, login.live.com - Okta: *.okta.com, *.oktapreview.com - Auth0: *.auth0.com, *.us.auth0.com, *.eu.auth0.com, *.au.auth0.com - Apple: appleid.apple.com - GitHub: github.com - Facebook/Meta: www.facebook.com - LinkedIn: www.linkedin.com - Amazon Cognito: *.amazoncognito.com - OneLogin: *.onelogin.com - Ping Identity: *.pingone.com, *.pingidentity.com |
+| `auto_reauth` | `boolean \| null` | No | Whether automatic re-authentication is permitted for this connection. This is an opt-in flag only — it does not check whether re-auth is actually feasible. Even when true, re-auth only runs when the system has what it needs to perform it (for example, saved credentials for the required login fields), and only after a scheduled health check detects an expired session — so this flag has no effect when `health_checks` is false. When false, expired sessions detected by a health check are marked as `NEEDS_AUTH` instead of attempting re-auth. |
+| `browser` | `object \| null` | No | — |
+| `browser_session_id` | `string \| null \| null` | No | ID of the underlying browser session driving the current flow (present when flow in progress). Use this to inspect or terminate the browser session via the `/browsers` API. |
+| `browser_telemetry` | `object \| null` | No | — |
+| `can_reauth` | `boolean \| null` | No | Whether this connection's stored requirements are eligible for unattended re-authentication. A true value can represent either fully satisfiable requirements or a best-effort attempt. It does not account for whether automatic re-authentication is enabled or parent workflow state such as an active flow or circuit-breaker cooldown, so it does not guarantee an attempt on the next health check. See `can_reauth_reason` for the specific outcome. |
+| `can_reauth_reason` | `string \| null` | No | Machine-readable reason for the current value of `can_reauth`. Affirmative values (requirements are eligible for unattended re-authentication): - `external_credential` — an external credential provider is attached - `cua_has_credential` — CUA flow with a stored credential - `has_credential` — Kernel credential is attached (optimistic; plan viability not checked) - `viable_plans_found` — at least one stored login plan can be replayed - `no_requirements_recorded` — no recorded credential requirements to fail against - `totp_reauth_allowed` — TOTP is the only recorded requirement and a stored secret can generate the code - `optimistic_totp_attempt` — TOTP was previously required but no reusable secret is stored; the connection remains eligible for a circuit-breaker-bounded attempt because the site may not challenge returning sessions - `requirements_satisfiable` — recorded requirements contain no recognized blocker Negative values (a human must complete the login flow): - `no_prior_successful_login` — connection has never completed a successful login - `no_credential` — no Kernel or external credential attached - `no_viable_plans` — credential attached but no replayable login plan exists yet - `viable_plans_require_external_action` — stored plans need an external step (email link, push, etc.) - `requires_external_action` — recorded requirements include an external step - `requires_totp_without_secret` — flow needs a TOTP code but no TOTP secret is stored - `requires_sms_code` — flow needs an SMS code that cannot be received automatically - `requires_email_code` — flow needs an email code that cannot be received automatically - `requires_customer_input` — flow needs another field or choice that is unavailable during unattended re-authentication |
+| `choices` | `object[] \| null` | No | Canonical choices awaiting selection. Prefer this over pending_sso_buttons, mfa_options, and sign_in_options when present. |
+| `credential` | `object \| null` | No | — |
+| `discovered_fields` | `object[] \| null` | No | Fields awaiting input (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions) |
+| `domain` | `string \| null` | No | Target domain for authentication |
+| `error_code` | `string \| null \| null` | No | Machine-readable error code (present when flow_status=failed) |
+| `error_message` | `string \| null \| null` | No | Error message (present when flow_status=failed) |
+| `external_action_message` | `string \| null \| null` | No | Instructions for external action (present when flow_step=awaiting_external_action) |
+| `fields` | `object[] \| null` | No | Canonical fields awaiting input. Prefer this over discovered_fields when present. |
+| `flow_expires_at` | `string \| null \| null` | No | When the current flow expires (null when no flow in progress). A flow past this timestamp is no longer valid and its `flow_status` will be `EXPIRED`. Clients may start a new login to supersede a stale `IN_PROGRESS` flow past this timestamp. |
+| `flow_status` | `string \| null \| null` | No | Current flow status (null when no flow in progress) |
+| `flow_step` | `string \| null \| null` | No | Current step in the flow (null when no flow in progress) |
+| `flow_type` | `string \| null \| null` | No | Type of the current flow (null when no flow in progress) |
+| `health_check_interval` | `number \| null \| null` | No | Interval in seconds between automatic health checks. When set, the system periodically verifies the authentication status and triggers re-authentication if needed. Maximum is 86400 (24 hours). Default is 3600 (1 hour) or your plan minimum, whichever is larger. The minimum depends on your plan: Enterprise: 300 (5 minutes), Startup: 1200 (20 minutes), Hobbyist: 3600 (1 hour), Free: 21600 (6 hours). |
+| `health_check_unavailable_reason` | `string \| null` | No | Why health checks cannot verify this connection. Present when health checks are enabled but no auth check URL is available; a recent last_auth_check_at is not evidence of a valid session. |
+| `health_checks` | `boolean \| null` | No | Whether periodic health checks are enabled for this connection. When false, the system will not automatically verify authentication status, and `auto_reauth` has no effect on the automatic flow (since re-auth is only triggered by a failed scheduled health check). Manually triggering a health check via the API still works regardless of this setting. |
+| `hitl` | `boolean \| null` | No | Whether a login blocked by a CAPTCHA the browser cannot solve pauses at AWAITING_HUMAN_INTERVENTION so a person can complete it in the live view. |
+| `hosted_url` | `string \| null \| null` | No | URL to redirect user to for hosted login (present when flow in progress) |
+| `id` | `string \| null` | No | Unique identifier for the auth connection |
+| `interaction_id` | `string \| null \| null` | No | Opaque identifier for the current canonical interaction. Required when submitting fields or choices and changes for each new actionable pause. |
+| `last_auth_at` | `string \| null` | No | Deprecated alias for `last_auth_check_at`. Despite the name, this is the last health-check timestamp, not the last successful authentication. Use `last_auth_check_at` instead. |
+| `last_auth_check_at` | `string \| null` | No | When the most recent auth health check ran for this connection, regardless of outcome. Updated on every health check and does not by itself indicate that the profile is currently authenticated - use `status` for that. May be newer than `flow_expires_at` when a flow is still in progress because health checks continue to run in parallel. |
+| `live_view_url` | `string \| null \| null` | No | Browser live view URL for debugging (present when flow in progress) |
+| `login_url` | `string \| null` | No | Optional login page URL to skip discovery |
+| `mfa_options` | `object[] \| null` | No | MFA method options (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions) |
+| `pending_sso_buttons` | `object[] \| null` | No | SSO buttons available (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions) |
+| `post_login_url` | `string \| null` | No | URL where the browser landed after successful login |
+| `profile_name` | `string \| null` | No | Name of the profile associated with this auth connection |
+| `proxy_id` | `string \| null` | No | Deprecated. Read browser.proxy instead. Retained during migration for existing clients. |
+| `record_session` | `boolean \| null` | No | Whether to record browser session replays for this connection by default. Useful for debugging login flows. Can be overridden per-login. |
+| `save_credentials` | `boolean \| null` | No | Whether credentials are saved after every successful login. One-time codes (TOTP, SMS, etc.) are not saved. |
+| `sign_in_options` | `object[] \| null` | No | Non-MFA choices presented during the auth flow, such as account selection or org pickers (present when flow_step=awaiting_input; may also be present with awaiting_external_action as fallback actions). |
+| `sso_provider` | `string \| null \| null` | No | SSO provider being used (e.g., google, github, microsoft) |
+| `status` | `string \| null` | No | Last known authentication status of the managed profile. An inconclusive health check preserves this status and does not verify the current session. |
+| `website_error` | `string \| null \| null` | No | Visible error message from the website (e.g., 'Incorrect password'). Present when the website displays an error during login. |
+
+<AccordionGroup>
+<Accordion title="browser full type">
+
+```text
+{
+  captcha_solver?: {
+    enabled?: boolean | null
+  } | null,
+  location?: {
+    locale?: string | null | null
+  } | null,
+  proxy?: {
+    id?: string | null,
+    mode?: string | null,
+    name?: string | null
+  } | null,
+  region?: string | null,
+  stealth?: boolean | null,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean | null
+      } | null,
+      connection?: {
+        enabled?: boolean | null
+      } | null,
+      console?: {
+        enabled?: boolean | null
+      } | null,
+      control?: {
+        cdp?: {
+          excluded_methods?: string[] | null
+        } | null,
+        enabled?: boolean | null
+      } | null,
+      interaction?: {
+        enabled?: boolean | null
+      } | null,
+      network?: {
+        enabled?: boolean | null
+      } | null,
+      page?: {
+        enabled?: boolean | null
+      } | null,
+      platform?: {
+        enabled?: boolean | null
+      } | null,
+      screenshot?: {
+        enabled?: boolean | null
+      } | null,
+      system?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    enabled?: boolean | null,
+    export?: {
+      otlp?: {
+        destination?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        enabled?: boolean | null
+      } | null
+    } | null,
+    storage?: {
+      enabled?: boolean | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="browser_telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean | null
+    } | null,
+    connection?: {
+      enabled?: boolean | null
+    } | null,
+    console?: {
+      enabled?: boolean | null
+    } | null,
+    control?: {
+      cdp?: {
+        excluded_methods?: string[] | null
+      } | null,
+      enabled?: boolean | null
+    } | null,
+    interaction?: {
+      enabled?: boolean | null
+    } | null,
+    network?: {
+      enabled?: boolean | null
+    } | null,
+    page?: {
+      enabled?: boolean | null
+    } | null,
+    platform?: {
+      enabled?: boolean | null
+    } | null,
+    screenshot?: {
+      enabled?: boolean | null
+    } | null,
+    system?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  enabled?: boolean | null,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      enabled?: boolean | null
+    } | null
+  } | null,
+  storage?: {
+    enabled?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="choices full type">
+
+```text
+{
+  context?: string | null | null,
+  description?: string | null | null,
+  display_text?: string | null | null,
+  id?: string | null,
+  label?: string | null,
+  masked_destination?: string | null | null,
+  mfa_type?: string | null | null,
+  observed_selector?: string | null | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="credential full type">
+
+```text
+{
+  auto?: boolean | null,
+  name?: string | null,
+  path?: string | null,
+  provider?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discovered_fields full type">
+
+```text
+{
+  hint?: string | null,
+  label?: string | null,
+  linked_mfa_type?: string | null | null,
+  name?: string | null,
+  placeholder?: string | null,
+  required?: boolean | null,
+  selector?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  hint?: string | null,
+  id?: string | null,
+  input_mode?: string | null,
+  label?: string | null,
+  observed_selector?: string | null | null,
+  reason?: string | null,
+  ref?: string | null,
+  required?: boolean | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="mfa_options full type">
+
+```text
+{
+  description?: string | null | null,
+  label?: string | null,
+  target?: string | null | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pending_sso_buttons full type">
+
+```text
+{
+  label?: string | null,
+  provider?: string | null,
+  selector?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="sign_in_options full type">
+
+```text
+{
+  description?: string | null | null,
+  id?: string | null,
+  label?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## context.get
+
+`auth.context.get`
+
+Show who the API key is: its organization, project and scopes.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.auth.context.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authentication` | `object \| null` | No | — |
+| `authorization` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `principal` | `object \| null` | No | — |
+| `workload_identity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authentication full type">
+
+```text
+{
+  credential_id?: string | null | null,
+  method?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorization full type">
+
+```text
+{
+  credential_scope?: {
+    project_id?: string | null | null
+  } | null,
+  effective_policy?: {
+    statements?: {
+      action?: string | null,
+      condition?: {
+        key?: string | null,
+        operator?: string | null,
+        values?: string[] | null
+      } | null,
+      resource?: string | null
+    }[] | null
+  } | null,
+  effective_scope?: {
+    project_id?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="principal full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workload_identity full type">
+
+```text
+{
+  external_subject_digest?: string | null,
+  federation_rule_id?: string | null,
+  issuer_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,306 @@
+---
+title: "DefiLlama API: Coins"
+sidebarTitle: "Coins"
+description: "DefiLlama API reference for Coins: 7 `defillama.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DefiLlama API reference](/plugins/defillama/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchHistorical
+
+`coins.batchHistorical`
+
+Get historical prices for multiple tokens at multiple different timestamps
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.coins.batchHistorical({ coins: '{"coingecko:ethereum": [1764547200, 1764633600]}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `string` | Yes | object where keys are coins in the form &#123;chain&#125;:&#123;address&#125;, and values are arrays of requested timestamps |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coins full type">
+
+```text
+Record<string, {
+  symbol?: string | null,
+  prices?: {
+    timestamp?: number | null,
+    price?: number | null,
+    confidence?: number | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## block
+
+`coins.block`
+
+Get the closest block to a timestamp
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.coins.block({ chain: 'Ethereum', timestamp: 1764547200 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain` | `string` | Yes | Chain which you want to get the block from |
+| `timestamp` | `number` | Yes | UNIX timestamp of the block you are searching for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `height` | `number \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+
+
+
+---
+
+## chart
+
+`coins.chart`
+
+Get token prices at regular time intervals
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.coins.chart({ coins: 'coingecko:ethereum,ethereum:0xdac17f958d2ee523a2206206994597c13d831ec7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `string` | Yes | set of comma-separated tokens defined as &#123;chain&#125;:&#123;address&#125; |
+| `start` | `number` | No | unix timestamp of earliest data point requested |
+| `end` | `number` | No | unix timestamp of latest data point requested |
+| `span` | `number` | No | number of data points returned, defaults to 0 |
+| `period` | `string` | No | duration between data points, defaults to 24 hours |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coins full type">
+
+```text
+Record<string, {
+  decimals?: number | null,
+  confidence?: number | null,
+  prices?: {
+    timestamp?: number | null,
+    price?: number | null
+  }[] | null,
+  symbol?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## current
+
+`coins.current`
+
+Get current prices of tokens by contract address
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.coins.current({ coins: 'coingecko:ethereum,coingecko:bitcoin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `string` | Yes | set of comma-separated tokens defined as &#123;chain&#125;:&#123;address&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coins full type">
+
+```text
+Record<string, {
+  decimals?: number | null,
+  price?: number | null,
+  symbol?: string | null,
+  timestamp?: number | null,
+  confidence?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## first
+
+`coins.first`
+
+Get earliest timestamp price record for coins
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.coins.first({ coins: 'coingecko:ethereum,ethereum:0xdac17f958d2ee523a2206206994597c13d831ec7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `string` | Yes | set of comma-separated tokens defined as &#123;chain&#125;:&#123;address&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coins full type">
+
+```text
+Record<string, {
+  price?: number | null,
+  symbol?: string | null,
+  timestamp?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## historical
+
+`coins.historical`
+
+Get historical prices of tokens by contract address
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.coins.historical({ coins: 'coingecko:ethereum,ethereum:0xdac17f958d2ee523a2206206994597c13d831ec7', timestamp: 1764547200 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `string` | Yes | set of comma-separated tokens defined as &#123;chain&#125;:&#123;address&#125; |
+| `timestamp` | `number` | Yes | UNIX timestamp of time when you want historical prices |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coins full type">
+
+```text
+Record<string, {
+  decimals?: number | null,
+  price?: number | null,
+  symbol?: string | null,
+  timestamp?: number | null,
+  confidence?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## percentageChange
+
+`coins.percentageChange`
+
+Get percentage change in price over time
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.coins.percentageChange({ coins: 'coingecko:ethereum,ethereum:0xdac17f958d2ee523a2206206994597c13d831ec7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `string` | Yes | set of comma-separated tokens defined as &#123;chain&#125;:&#123;address&#125; |
+| `timestamp` | `number` | No | timestamp of data point requested, defaults to time now |
+| `lookForward` | `boolean` | No | whether you want the duration after your given timestamp or not, defaults to false (looking back) |
+| `period` | `string` | No | duration between data points, defaults to 24 hours |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coins` | `Record<string, number> \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,973 @@
+---
+title: "Semrush API: Site Audit"
+sidebarTitle: "Site Audit"
+description: "Semrush API reference for Site Audit: 16 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## abortAudit
+
+`siteAudit.abortAudit`
+
+This request aborts the campaign’s in-progress audit and discards its partial results. To stop the audit and keep the pages crawled so far, use the Stop Audit endpoint instead. Discards the partial results of the running audit. Cost: 0 API units per request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.siteAudit.abortAudit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## createCampaign
+
+`siteAudit.createCampaign`
+
+This request sets up Site Audit for a project by creating its campaign with the initial crawl settings. A successful call returns 201 Created. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.siteAudit.createCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | ID of the project to create the campaign for. The new campaign’s campaign_id is this project ID. Learn how to get your project ID › |
+| `settings` | `object` | No | Crawl settings the campaign starts with. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  domain: string,
+  page_limit: number,
+  scheme?: string,
+  crawl_source?: {
+    website?: Record<string, any>,
+    sitemap_on_site?: Record<string, any>,
+    custom_sitemap?: {
+      url: string
+    },
+    list_of_urls?: Record<string, any>
+  },
+  schedule?: string,
+  user_agent_type: string,
+  js_rendering?: string,
+  crawl_subdomains?: boolean,
+  email_notification_enabled?: boolean,
+  excluded_issues?: string[],
+  removed_parameters?: string[],
+  path_masks?: {
+    allow?: string[],
+    disallow?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: number | null,
+  name?: string | null,
+  initial_audit_url?: string | null,
+  settings?: {
+    domain?: string | null,
+    page_limit?: number | null,
+    scheme?: string | null,
+    crawl_source?: {
+      website?: {
+      } | null
+    } | null,
+    schedule?: string | null,
+    user_agent_type?: string | null,
+    js_rendering?: string | null,
+    crawl_subdomains?: boolean | null,
+    email_notification_enabled?: boolean | null,
+    excluded_issues?: string[] | null,
+    removed_parameters?: string[] | null
+  } | null,
+  basic_auth_configured?: boolean | null,
+  web_bot_auth_configured?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBasicAuth
+
+`siteAudit.deleteBasicAuth`
+
+This request removes the campaign’s stored basic auth credentials. After that, the crawler reaches only publicly accessible content. The request is idempotent and does not affect web bot auth settings. Cost: 0 API units per request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.siteAudit.deleteBasicAuth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## deleteWebBotAuth
+
+`siteAudit.deleteWebBotAuth`
+
+This request removes the campaign’s stored Web Bot Auth signature. After that, the crawler crawls as unverified traffic. The request is idempotent and does not affect basic auth settings. Cost: 0 API units per request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.siteAudit.deleteWebBotAuth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getCampaign
+
+`siteAudit.getCampaign`
+
+This request returns a campaign’s metadata: its identity, current state, last successful audit report, and audit schedule. To get the campaign’s crawl configuration, use the Get Campaign Settings endpoint. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAudit.getCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: number | null,
+  name?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  last_success_audit_report_id?: string | null,
+  last_audit_at?: string | null,
+  last_failed_audit_at?: string | null,
+  next_audit_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProgress
+
+`siteAudit.getProgress`
+
+This request returns the stage and crawl counters of the campaign’s current audit. When no audit is running, it returns the final values of the latest audit. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAudit.getProgress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: number | null,
+  pages_crawled?: number | null,
+  pages_limit?: number | null,
+  precrawl_status?: string | null,
+  resources_crawled?: number | null,
+  resources_total?: number | null,
+  stage?: string | null,
+  stoppable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`siteAudit.getSettings`
+
+This request returns the crawl settings of a Site Audit campaign. The response does not include crawl credentials, only whether HTTP basic auth and Web Bot Auth are configured. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAudit.getSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: number | null,
+  name?: string | null,
+  initial_audit_url?: string | null,
+  settings?: {
+    domain?: string | null,
+    scheme?: string | null,
+    crawl_source?: {
+      website?: {
+      } | null
+    } | null,
+    schedule?: string | null,
+    user_agent_type?: string | null,
+    js_rendering?: string | null,
+    page_limit?: number | null,
+    crawl_subdomains?: boolean | null,
+    email_notification_enabled?: boolean | null,
+    excluded_issues?: string[] | null,
+    removed_parameters?: string[] | null,
+    path_masks?: {
+      allow?: string[] | null,
+      disallow?: string[] | null
+    } | null
+  } | null,
+  basic_auth_configured?: boolean | null,
+  web_bot_auth_configured?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCampaigns
+
+`siteAudit.listCampaigns`
+
+This request returns your Site Audit campaigns, one page at a time. Use statuses to filter campaigns by state, and order_by and direction to sort them. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAudit.listCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Number of campaigns to skip before returning results. Defaults to 0. |
+| `limit` | `number` | No | Maximum number of campaigns to return. Defaults to 10, maximum 100; a larger value is refused. |
+| `statuses` | `string[]` | No | Return only campaigns in these states. Omit to return all campaigns.- IN_PROGRESS: An audit is running, at any stage. - FINISHED: The audit finished successfully. - ERROR: The audit failed. |
+| `order_by` | `string` | No | Field to sort campaigns by. Defaults to LAST_AUDIT_AT. Ties are broken by campaign ID, so paging is stable.- LAST_AUDIT_AT: When the last audit finished, successfully or not. |
+| `direction` | `string` | No | Sort direction. Defaults to DESC. Supported values: ASC, DESC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  statuses?: string[] | null,
+  order_by?: string | null,
+  direction?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: number | null,
+  name?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  last_success_audit_report_id?: string | null,
+  last_audit_at?: string | null,
+  last_failed_audit_at?: string | null,
+  next_audit_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCrawlUrls
+
+`siteAudit.listCrawlUrls`
+
+This request returns the seed URLs configured for a campaign, one page at a time. The crawler uses this list only when the campaign’s crawl source is list_of_urls. To replace the list, use the Update Crawl URLs endpoint. Cost: 0 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAudit.listCrawlUrls({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `offset` | `number` | No | Number of URLs to skip before returning results. Defaults to 0. |
+| `limit` | `number` | No | Maximum number of URLs to return. Defaults to 100, maximum 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  limit?: number | null,
+  offset?: number | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceCrawlUrls
+
+`siteAudit.replaceCrawlUrls`
+
+This request replaces a campaign’s seed URL list in full. The campaign’s crawl source must already be list_of_urls; otherwise the request is refused. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.siteAudit.replaceCrawlUrls({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `urls` | `string[]` | Yes | New seed URL list, from 1 to 100,000 entries. Each entry is an absolute http or https URL on the campaign domain or one of its subdomains, or a path starting with /.Example: ["https://example.com/", "... |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: number | null,
+  total_count?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceSettings
+
+`siteAudit.replaceSettings`
+
+This request replaces the crawl settings of a Site Audit campaign in full. Any settings field you omit, or send with its default or empty value, is reset to its default. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.siteAudit.replaceSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `settings` | `object` | No | Full crawl settings. They replace the stored settings as a whole. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  domain: string,
+  scheme?: string,
+  crawl_source?: {
+    website?: Record<string, any>,
+    sitemap_on_site?: Record<string, any>,
+    custom_sitemap?: {
+      url: string
+    },
+    list_of_urls?: Record<string, any>
+  },
+  schedule?: string,
+  user_agent_type: string,
+  js_rendering?: string,
+  page_limit: number,
+  crawl_subdomains?: boolean,
+  email_notification_enabled?: boolean,
+  excluded_issues?: string[],
+  removed_parameters?: string[],
+  path_masks?: {
+    allow?: string[],
+    disallow?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: number | null,
+  name?: string | null,
+  initial_audit_url?: string | null,
+  settings?: {
+    domain?: string | null,
+    scheme?: string | null,
+    crawl_source?: {
+      website?: {
+      } | null
+    } | null,
+    schedule?: string | null,
+    user_agent_type?: string | null,
+    js_rendering?: string | null,
+    page_limit?: number | null,
+    crawl_subdomains?: boolean | null,
+    email_notification_enabled?: boolean | null,
+    excluded_issues?: string[] | null,
+    removed_parameters?: string[] | null,
+    path_masks?: {
+      allow?: string[] | null,
+      disallow?: string[] | null
+    } | null
+  } | null,
+  basic_auth_configured?: boolean | null,
+  web_bot_auth_configured?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setBasicAuth
+
+`siteAudit.setBasicAuth`
+
+This request sets the login and password the crawler uses to access a site behind an HTTP basic authentication prompt (RFC 7617), such as a staging environment. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.siteAudit.setBasicAuth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `basic_auth` | `object` | Yes | Credentials to store. Both fields must be non-empty. To stop sending credentials, use the Delete Basic Auth endpoint. |
+
+<AccordionGroup>
+<Accordion title="basic_auth full type">
+
+```text
+{
+  login?: string,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setWebBotAuth
+
+`siteAudit.setWebBotAuth`
+
+This request sets the Web Bot Auth signature the crawler presents to a site’s bot protection, so the crawler is identified as the bot it claims to be and is not blocked. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.siteAudit.setWebBotAuth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `web_bot_auth` | `object` | Yes | Signature headers to store. All three fields must be non-empty. To stop sending them, use the Delete Web Bot Auth endpoint. |
+
+<AccordionGroup>
+<Accordion title="web_bot_auth full type">
+
+```text
+{
+  signature_agent?: string,
+  signature_input?: string,
+  signature?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## startAudit
+
+`siteAudit.startAudit`
+
+This request starts a new audit for the campaign. The campaign must have crawl settings configured. Spends API units and starts a crawl of the site. Cost: 100 API units per request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semrush.api.siteAudit.startAudit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+
+Spends 100 API units and starts an asynchronous crawl. Poll `siteAudit.getProgress` (free) until it finishes.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  audit_report_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopAudit
+
+`siteAudit.stopAudit`
+
+This request gracefully stops the campaign’s in-progress audit. Pages crawled so far are kept. To discard the partial results instead, use the Abort Audit endpoint. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.siteAudit.stopAudit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateSettings
+
+`siteAudit.updateSettings`
+
+This request updates selected crawl settings of a Site Audit campaign. Only the fields listed in update_mask are applied; the other stored settings stay unchanged. Cost: 0 API units per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.siteAudit.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `update_mask` | `string[]` | Yes | Names of top-level settings fields to apply, such as domain, page_limit, schedule, or excluded_issues. |
+| `settings` | `object` | No | Crawl settings carrying the new values for the fields listed in update_mask . Fields not listed there are ignored. |
+
+Only the fields named in `update_mask` are written; array and object fields are replaced as a whole.
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  domain?: string,
+  scheme?: string,
+  crawl_source?: {
+    website?: Record<string, any>,
+    sitemap_on_site?: Record<string, any>,
+    custom_sitemap?: {
+      url: string
+    },
+    list_of_urls?: Record<string, any>
+  },
+  schedule?: string,
+  user_agent_type?: string,
+  js_rendering?: string,
+  page_limit?: number,
+  crawl_subdomains?: boolean,
+  email_notification_enabled?: boolean,
+  excluded_issues?: string[],
+  removed_parameters?: string[],
+  path_masks?: {
+    allow?: string[],
+    disallow?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaign_id?: number | null,
+  name?: string | null,
+  initial_audit_url?: string | null,
+  settings?: {
+    domain?: string | null,
+    scheme?: string | null,
+    crawl_source?: {
+      website?: {
+      } | null
+    } | null,
+    schedule?: string | null,
+    user_agent_type?: string | null,
+    js_rendering?: string | null,
+    page_limit?: number | null,
+    crawl_subdomains?: boolean | null,
+    email_notification_enabled?: boolean | null,
+    excluded_issues?: string[] | null,
+    removed_parameters?: string[] | null,
+    path_masks?: {
+      allow?: string[] | null,
+      disallow?: string[] | null
+    } | null
+  } | null,
+  basic_auth_configured?: boolean | null,
+  web_bot_auth_configured?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

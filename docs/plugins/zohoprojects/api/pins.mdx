@@ -1,0 +1,186 @@
+---
+title: "Zoho Projects API: Pins"
+sidebarTitle: "Pins"
+description: "Zoho Projects API reference for Pins: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTimeLogPin
+
+`pins.createTimeLogPin`
+
+Pin a time log in the Zoho Projects Portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.pins.createTimeLogPin({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | No | Enter the project ID. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `module` | `object` | No | Enter the item to pin: its ID and its type. For a general time log, the ID is the project ID and gen_log_title is required. |
+| `is_billing` | `boolean` | No | Specify whether time log is billable. Accepted values: true or false. |
+| `zpuid` | `string` | No | Enter the ZPUID of the user. You can obtain it from the [Get Portal Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "id" field in the response). |
+| `sequence` | `number` | No | Enter the sequence for the pinned time logs. |
+
+<AccordionGroup>
+<Accordion title="module full type">
+
+```text
+{
+  id?: string,
+  type?: task | issue | general,
+  gen_log_title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`pins.delete`
+
+Remove a pinned time log from the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.pins.delete({ portal_id: '123456789', pin_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `pin_id` | `string` | Yes | Identifier of a pin. Obtained from the [Get Pins API](time_logs/pins#time_logs-pins-get_pinned_time_logs_portal) - the "id" field in the response corresponds to pin_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## getPinnedTimeLogsPortal
+
+`pins.getPinnedTimeLogsPortal`
+
+Retrieve all pinned entries from the time logs weekly form for a specific portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.pins.getPinnedTimeLogsPortal({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `pinId` | `string` | No | Enter the pin ID. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`pins.list`
+
+Retrieve all pinned entries from the time logs weekly form for a specific project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.pins.list({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `userId` | `string` | No | Enter the ZPUID of the user. You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`pins.update`
+
+Update an existing pinned entry in the time logs for a portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.pins.update({ portal_id: '123456789', pin_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `pin_id` | `string` | Yes | Identifier of a pin. Obtained from the [Get Pins API](time_logs/pins#time_logs-pins-get_pinned_time_logs_portal) - the "id" field in the response corresponds to pin_id. |
+| `project_id` | `string` | No | Enter the project ID. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `module` | `object` | No | Enter the item to pin: its ID and its type. For a general time log, the ID is the project ID and gen_log_title is required. |
+| `is_billing` | `boolean` | No | Specify whether time log is billable. Accepted values: true or false. |
+| `zpuid` | `string` | No | Enter the ZPUID of the user. You can obtain it from the [Get Portal Users API](users#users-get_all_portal_users_client_users_and_contacts) (the "id" field in the response). |
+| `sequence` | `number` | No | Enter the sequence for the pinned time logs. |
+
+<AccordionGroup>
+<Accordion title="module full type">
+
+```text
+{
+  id?: string,
+  type?: task | issue | general,
+  gen_log_title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,3114 @@
+---
+title: "Sentry API: Detectors"
+sidebarTitle: "Detectors"
+description: "Sentry API reference for Detectors: 7 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`detectors.bulkDelete`
+
+Bulk Delete Monitors. Bulk delete Monitors for a given organization. Token scopes (any one): alerts:write, org:admin, org:read, org:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.detectors.bulkDelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `query` | `string` | No | An optional search query for filtering monitors. Available fields are: - `name` - `type`: e.g. `error`, `metric_issue`, `issue_stream` - `assignee`: email, username, #team, me, none |
+| `sortBy` | `string` | No | The property to sort results by. If not specified, the results are sorted by id. Available fields are: - `name` - `id` - `type` - `connectedWorkflows` - `latestGroup` - `openIssues` Prefix with `-` to sort in descending order. |
+| `id` | `(number \| string)[] \| number \| string` | No | The ID of the monitor you'd like to query. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## bulkUpdate
+
+`detectors.bulkUpdate`
+
+Mutate an Organization's Monitors. Bulk enable or disable an Organization's Monitors. Token scopes (any one): alerts:write, org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.detectors.bulkUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `query` | `string` | No | An optional search query for filtering monitors. Available fields are: - `name` - `type`: e.g. `error`, `metric_issue`, `issue_stream` - `assignee`: email, username, #team, me, none |
+| `id` | `(number \| string)[] \| number \| string` | No | The ID of the monitor you'd like to query. |
+| `enabled` | `boolean` | Yes | Whether to enable or disable the monitors |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    owner?: {
+      type?: user | team | string | null,
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null | null,
+    createdBy?: string | null | null,
+    latestGroup?: {
+      id?: string | null,
+      title?: string | null,
+      culprit?: string | null | null,
+      shortId?: string | null | null,
+      level?: sample | debug | info | warning | error | fatal | unknown | string | null,
+      status?: resolved | ignored | pending_deletion | pending_merge | reprocessing | unresolved | string | null,
+      substatus?: archived_until_escalating | archived_until_condition_met | archived_forever | escalating | ongoing | regressed | new | string | null | null | null,
+      platform?: string | null | null,
+      project?: {
+        id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        platform?: string | null | null
+      } | null,
+      type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+      issueType?: string | null,
+      issueCategory?: string | null,
+      metadata?: {
+        title?: string | null,
+        value?: string | null,
+        type?: string | null,
+        synthetic?: boolean | null,
+        filename?: string | null,
+        function?: string | null,
+        message?: string | null,
+        uri?: string | null,
+        directive?: string | null,
+        origin?: string | null,
+        name?: string | null,
+        contact_email?: string | null,
+        source?: string | null,
+        in_app_frame_mix?: string | null,
+        stripped_crash?: boolean | null,
+        sdk?: {
+          name?: string | null,
+          name_normalized?: string | null
+        } | null,
+        severity?: number | null,
+        severity_reason?: string | null,
+        initial_priority?: number | null
+      } | null,
+      numComments?: number | null,
+      firstSeen?: string | null | null,
+      lastSeen?: string | null | null
+    } | null | null,
+    description?: string | null | null,
+    id?: string | null,
+    projectId?: string | null | null,
+    name?: string | null,
+    type?: string | null,
+    workflowIds?: (string | null)[] | null | null,
+    dateCreated?: string | null,
+    dateUpdated?: string | null,
+    dataSources?: (
+      {
+        id?: string | null,
+        organizationId?: string | null,
+        type?: snuba_query_subscription | cron_monitor | uptime_subscription | string | null,
+        sourceId?: string | null,
+        queryObj?: {
+          id?: string | null,
+          status?: number | null,
+          subscription?: string | null | null,
+          snubaQuery?: {
+            id?: string | null,
+            dataset?: string | null,
+            query?: string | null,
+            aggregate?: string | null,
+            timeWindow?: number | null,
+            environment?: string | null | null,
+            eventTypes?: (string | null)[] | null,
+            extrapolationMode?: string | null | null
+          } | null
+        } | {
+          id?: string | null,
+          name?: string | null,
+          slug?: string | null,
+          status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+          isMuted?: boolean | null,
+          isUpserting?: boolean | null,
+          config?: {
+            schedule_type?: crontab | interval | string | null,
+            schedule?: string | (number | year | month | week | day | hour | minute | string | null)[] | null,
+            checkin_margin?: number | null | null,
+            max_runtime?: number | null | null,
+            timezone?: string | null | null,
+            failure_issue_threshold?: number | null | null,
+            recovery_threshold?: number | null | null,
+            alert_rule_id?: number | null | null
+          } | null,
+          dateCreated?: string | null,
+          project?: {
+            stats?: ((number | null)[] | null)[] | {
+            } | null,
+            transactionStats?: ((number | null)[] | null)[] | null,
+            sessionStats?: {
+            } | null,
+            id?: string | null,
+            slug?: string | null,
+            name?: string | null,
+            platform?: string | null | null,
+            dateCreated?: string | null,
+            isBookmarked?: boolean | null,
+            isMember?: boolean | null,
+            features?: (string | null)[] | null,
+            firstEvent?: string | null | null,
+            firstTransactionEvent?: boolean | null,
+            access?: (string | null)[] | null,
+            hasAccess?: boolean | null,
+            hasFeedbacks?: boolean | null,
+            hasFlags?: boolean | null,
+            hasMinifiedStackTrace?: boolean | null,
+            hasMonitors?: boolean | null,
+            hasNewFeedbacks?: boolean | null,
+            hasProfiles?: boolean | null,
+            hasReplays?: boolean | null,
+            hasSessions?: boolean | null,
+            hasInsightsHttp?: boolean | null,
+            hasInsightsDb?: boolean | null,
+            hasInsightsAssets?: boolean | null,
+            hasInsightsAppStart?: boolean | null,
+            hasInsightsScreenLoad?: boolean | null,
+            hasInsightsVitals?: boolean | null,
+            hasInsightsCaches?: boolean | null,
+            hasInsightsQueues?: boolean | null,
+            hasInsightsAgentMonitoring?: boolean | null,
+            hasInsightsMCP?: boolean | null,
+            hasLogs?: boolean | null,
+            hasTraceMetrics?: boolean | null,
+            isInternal?: boolean | null,
+            isPublic?: boolean | null,
+            avatar?: {
+            } | null,
+            color?: string | null,
+            status?: string | null
+          } | null,
+          environments?: (
+            {
+              name?: string | null,
+              status?: active | disabled | pending_deletion | deletion_in_progress | ok | error | string | null,
+              isMuted?: boolean | null,
+              dateCreated?: string | null,
+              lastCheckIn?: string | null | null,
+              nextCheckIn?: string | null | null,
+              nextCheckInLatest?: string | null | null,
+              activeIncident?: {
+                startingTimestamp?: string | null | null,
+                resolvingTimestamp?: string | null | null,
+                brokenNotice?: {
+                  userNotifiedTimestamp?: string | null | null,
+                  environmentMutedTimestamp?: string | null | null
+                } | null | null
+              } | null | null
+            } | null
+          )[] | null,
+          owner?: {
+            type?: user | team | string | null,
+            id?: string | null,
+            name?: string | null,
+            email?: string | null
+          } | null | null
+        } | {
+          url?: string | null,
+          method?: string | null,
+          body?: string | null | null,
+          headers?: ((string | null)[] | null)[] | null,
+          intervalSeconds?: number | null,
+          timeoutMs?: number | null,
+          traceSampling?: boolean | null,
+          responseCaptureEnabled?: boolean | null,
+          assertion?: {
+            root?: {
+              op?: and | string | null,
+              children?: (
+                {
+                } | null
+              )[] | null
+            } | {
+              op?: or | string | null,
+              children?: (
+                {
+                } | null
+              )[] | null
+            } | {
+              op?: not | string | null,
+              operand?: {
+              } | null
+            } | {
+              value?: number | null,
+              operator?: always | never | less_than | greater_than | equals | not_equals | string | null | null
+            } | {
+              op?: json_path | string | null,
+              value?: string | null,
+              operator?: always | never | less_than | greater_than | equals | not_equals | string | null | null | null,
+              operand?: {
+                header_op?: glob | string | null,
+                pattern?: {
+                  value?: string | null
+                } | null
+              } | {
+                jsonpath_op?: literal | string | null,
+                value?: string | null
+              } | {
+                header_op?: none | string | null
+              } | null | null
+            } | {
+              key_op?: always | never | less_than | greater_than | equals | not_equals | string | null | null,
+              key_operand?: {
+                header_op?: glob | string | null,
+                pattern?: {
+                  value?: string | null
+                } | null
+              } | {
+                header_op?: literal | string | null,
+                value?: string | null
+              } | {
+                header_op?: none | string | null
+              } | null,
+              value_op?: always | never | less_than | greater_than | equals | not_equals | string | null | null,
+              value_operand?: {
+                header_op?: glob | string | null,
+                pattern?: {
+                  value?: string | null
+                } | null
+              } | {
+                header_op?: literal | string | null,
+                value?: string | null
+              } | {
+                header_op?: none | string | null
+              } | null
+            } | null
+          } | null | null
+        } | null | null
+      } | null
+    )[] | null | null,
+    conditionGroup?: {
+      id?: string | null,
+      organizationId?: string | null,
+      logicType?: any | any-short | all | none | string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          type?: string | null,
+          comparison?: number | string | boolean | {
+            comparisonType?: older | newer | string | null,
+            value?: number | null,
+            time?: minute | hour | day | week | string | null
+          } | {
+            sensitivity?: low | medium | high | string | null,
+            seasonality?: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly | string | null,
+            thresholdType?: 0 | 1 | 2 | null
+          } | {
+            targetType?: Unassigned | Team | Member | string | null,
+            targetIdentifier?: number | string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | number | {
+            interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            value?: number | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | {
+            interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            value?: number | null,
+            comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | {
+            interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            value?: number | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | {
+            interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            value?: number | null,
+            comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | {
+            value?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 19 | null,
+            include?: boolean | null
+          } | {
+            value?: number | null
+          } | 25 | 50 | 75 | 1 | {
+            value?: performance_slow_db_query | performance_render_blocking_asset_span | performance_n_plus_one_db_queries | performance_n_plus_one_db_queries_experimental | performance_consecutive_db_queries | performance_file_io_main_thread | performance_consecutive_http | performance_n_plus_one_api_calls | performance_n_plus_one_api_calls_experimental | performance_m_n_plus_one_db_queries | performance_m_n_plus_one_db_queries_experimental | performance_uncompressed_assets | performance_db_main_thread | performance_large_http_payload | performance_http_overhead | performance_p95_endpoint_regression | performance_streamed_spans_exp | db_query_injection_vulnerability | query_injection_vulnerability | profile_file_io_main_thread | profile_image_decode_main_thread | profile_json_decode_main_thread | profile_regex_main_thread | profile_frame_drop | profile_function_regression | llm_detected_experimental | llm_detected_experimental_v2 | ai_detected_http | ai_detected_db | ai_detected_runtime_performance | ai_detected_security | ai_detected_code_health | ai_detected_general | replay_click_rage | replay_hydration_error | feedback | web_vitals | issue_stream | metric_issue | error | uptime_domain_failure | send-test-notification | monitor_check_in_failure | sourcemap_configuration | low_value_span_configuration | preprod_size_analysis | string | null,
+            include?: boolean | null
+          } | {
+            releaseAgeType?: oldest | newest | string | null,
+            ageComparison?: older | newer | string | null,
+            environment?: string | null
+          } | {
+            level?: 0 | 10 | 20 | 30 | 40 | 50 | null,
+            match?: eq | gte | lte | string | null
+          } | {
+            interval?: 1m | 5m | 10m | 30m | 1h | string | null,
+            value?: number | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | {
+            interval?: 1m | 5m | 10m | 30m | 1h | string | null,
+            value?: number | null,
+            comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | (rca_completed | solution_completed | coding_completed | pr_ready_for_review | string | null)[] | {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null,
+          conditionResult?: boolean | number | number | null | null
+        } | null
+      )[] | null,
+      actions?: (
+        {
+          id?: string | null,
+          type?: slack | slack_staging | msteams | discord | pagerduty | opsgenie | github | github_enterprise | jira | jira_server | vsts | email | sentry_app | plugin | webhook | seer_workflow | string | null,
+          integrationId?: string | null | null,
+          data?: {
+            tags?: string | null
+          } | {
+            fallthroughType?: AllMembers | ActiveMembers | NoOne | string | null
+          } | {
+            dynamicFormFields?: (
+              {
+                name?: string | null,
+                label?: string | null,
+                type?: string | null
+              } | null
+            )[] | null,
+            additionalFields?: {
+              repo?: string | null,
+              labels?: (string | null)[] | null | null,
+              assignee?: string | null | null
+            } | null
+          } | {
+            dynamicFormFields?: (
+              {
+                name?: string | null,
+                label?: string | null,
+                type?: string | null
+              } | null
+            )[] | null,
+            additionalFields?: {
+            } | null
+          } | {
+          } | {
+            priority?: P1 | P2 | P3 | P4 | P5 | string | null
+          } | {
+            priority?: default | critical | warning | error | info | string | null
+          } | {
+          } | {
+          } | {
+            settings?: (any | null)[] | null
+          } | {
+            tags?: string | null,
+            notes?: string | null
+          } | null,
+          config?: {
+            targetIdentifier?: string | null,
+            targetDisplay?: string | null | null,
+            targetType?: specific | string | null
+          } | {
+            targetIdentifier?: string | null | null,
+            targetDisplay?: null | null,
+            targetType?: user | team | issue_owners | string | null
+          } | {
+            targetIdentifier?: null | null,
+            targetDisplay?: null | null,
+            targetType?: specific | string | null
+          } | {
+            targetIdentifier?: string | null,
+            targetDisplay?: string | null,
+            targetType?: specific | string | null
+          } | {
+            targetIdentifier?: string | null,
+            targetDisplay?: string | null | null,
+            targetType?: specific | string | null
+          } | {
+            targetIdentifier?: string | null | null,
+            targetDisplay?: string | null | null,
+            targetType?: null | null
+          } | {
+          } | {
+            targetIdentifier?: string | null,
+            targetDisplay?: string | null | null,
+            targetType?: sentry_app | string | null
+          } | {
+            targetIdentifier?: string | null,
+            targetDisplay?: string | null,
+            targetType?: specific | string | null
+          } | {
+            targetIdentifier?: string | null,
+            targetDisplay?: null | null,
+            targetType?: null | null
+          } | null,
+          status?: active | disabled | pending_deletion | deletion_in_progress | string | null
+        } | null
+      )[] | null
+    } | null | null,
+    config?: {
+    } | {
+      sentry:fingerprintingRules?: string | null,
+      sentry:resolveAge?: number | null
+    } | {
+      organizationId?: number | null
+    } | {
+      comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000 | null,
+      detectionType?: static | percent | dynamic | string | null
+    } | {
+      thresholdType?: absolute_diff | absolute | relative_diff | string | null,
+      measurement?: install_size | download_size | string | null,
+      query?: string | null
+    } | {
+      mode?: 1 | 2 | 3 | null,
+      environment?: string | null | null,
+      recoveryThreshold?: number | null,
+      downtimeThreshold?: number | null
+    } | null,
+    enabled?: boolean | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`detectors.create`
+
+Create a Monitor for a project. Token scopes (any one): alerts:write, project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.detectors.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `name` | `string` | Yes | Name of the monitor. |
+| `type` | `string \| metric_issue \| monitor_check_in_failure \| preprod_size_analysis \| uptime_domain_failure` | Yes | — |
+| `workflowIds` | `number[]` | No | The IDs of the alerts to connect this monitor to. Use the 'Fetch Alerts' endpoint to find the IDs. |
+| `dataSources` | `object[]` | No | — |
+| `config` | `object` | No | — |
+| `conditionGroup` | `object` | No | — |
+| `owner` | `string \| null` | No | The ID user or team who owns the monitor or alert prefaced by the string 'user' or 'team'. **User** ``json "user:123456" `` **Team** ``json "team:456789" `` |
+| `description` | `string \| null` | No | A description of the monitor. Will be used in the resulting issue. |
+| `enabled` | `boolean` | No | Set to False if you want to disable the monitor. |
+
+<AccordionGroup>
+<Accordion title="dataSources full type">
+
+```text
+(
+  {
+    query_type?: 0,
+    dataset: events,
+    query: string,
+    aggregate: count() | count_unique(user) | count_unique(dist) | count_unique(release) | count_unique(tags[
+      sentry:user
+    ]) | count_unique(tags[
+      sentry:dist
+    ]) | count_unique(tags[
+      sentry:release
+    ]),
+    time_window: number,
+    environment: string | null,
+    event_types: (error | default)[],
+    extrapolation_mode?: string | null
+  } | {
+    query_type?: 1,
+    dataset: events_analytics_platform,
+    query: string,
+    aggregate: string,
+    time_window: number,
+    environment: string | null,
+    event_types: trace_item_span[],
+    extrapolation_mode?: string | null
+  } | {
+    query_type?: 1,
+    dataset: events_analytics_platform,
+    query: string,
+    aggregate: string,
+    time_window: number,
+    environment: string | null,
+    event_types: trace_item_log[],
+    extrapolation_mode?: string | null
+  } | {
+    query_type?: 1,
+    dataset: events_analytics_platform,
+    query: string,
+    aggregate: string,
+    time_window: number,
+    environment: string | null,
+    event_types: trace_item_metric[],
+    extrapolation_mode?: string | null
+  } | {
+    query_type?: 2,
+    dataset: metrics,
+    query: string,
+    aggregate: string,
+    time_window: number,
+    environment: string | null,
+    event_types: string[],
+    extrapolation_mode?: string | null
+  }
+)[] | {
+  query_type?: number,
+  dataset: string,
+  query: string,
+  aggregate: string,
+  time_window: number,
+  environment: string | null,
+  event_types: string[],
+  group_by?: string[],
+  extrapolation_mode?: string | null
+}[] | {
+  name?: string,
+  slug?: string,
+  status?: string,
+  owner?: string | null,
+  is_muted?: boolean,
+  config: {
+  }
+}[] | {
+  url: string,
+  headers?: {
+  },
+  timeout_ms: number,
+  method?: GET | POST | HEAD | PUT | DELETE | PATCH | OPTIONS,
+  trace_sampling?: boolean,
+  response_capture_enabled?: boolean,
+  body?: string | null,
+  interval_seconds: 60 | 300 | 600 | 1200 | 1800 | 3600,
+  assertion?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | {
+  comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000,
+  detectionType: static
+} | {
+  comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000,
+  detectionType: percent
+} | {
+  comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000,
+  detectionType: dynamic
+} | {
+} | {
+  thresholdType: absolute_diff | absolute | relative_diff,
+  measurement: install_size | download_size,
+  query?: string
+} | {
+  mode: 1 | 2 | 3,
+  environment: string | null,
+  recoveryThreshold: number,
+  downtimeThreshold: number
+}
+```
+</Accordion>
+
+<Accordion title="conditionGroup full type">
+
+```text
+{
+  id?: number,
+  logicType: any | any-short | all | none,
+  conditions?: any[]
+} | {
+  id?: number,
+  logicType: any | any-short | all | none,
+  conditions: (
+    {
+      id?: number,
+      conditionResult: 0 | 50 | 75,
+      type: gt | lt | gte | lte,
+      comparison: number
+    } | {
+      id?: number,
+      conditionResult: 0 | 50 | 75,
+      type: anomaly_detection,
+      comparison: {
+        sensitivity: low | medium | high,
+        seasonality: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly,
+        thresholdType: 0 | 1 | 2
+      }
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `object \| null` | No | Team or user that owns the monitor |
+| `createdBy` | `string \| null \| null` | No | ID of the user who created the monitor |
+| `latestGroup` | `object \| null` | No | Latest issue the monitor created |
+| `description` | `string \| null \| null` | No | Description of the monitor |
+| `id` | `string \| null` | No | Monitor ID |
+| `projectId` | `string \| null \| null` | No | ID of the project the monitor belongs to |
+| `name` | `string \| null` | No | Monitor name |
+| `type` | `string \| null` | No | Type of the monitor, such as metric_issue or error |
+| `workflowIds` | `(string \| null)[] \| null \| null` | No | IDs of the alerts connected to the monitor |
+| `dateCreated` | `string \| null` | No | When the monitor was created (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the monitor was last updated (ISO 8601) |
+| `dataSources` | `object[] \| null` | No | Data sources the monitor evaluates, such as a query subscription |
+| `conditionGroup` | `object \| null` | No | Conditions that decide the monitor's status |
+| `config` | `object \| null` | No | Configuration of the monitor, which depends on its type |
+| `enabled` | `boolean \| null` | No | Whether the monitor is enabled |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: user | team | string | null,
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latestGroup full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  culprit?: string | null | null,
+  shortId?: string | null | null,
+  level?: sample | debug | info | warning | error | fatal | unknown | string | null,
+  status?: resolved | ignored | pending_deletion | pending_merge | reprocessing | unresolved | string | null,
+  substatus?: archived_until_escalating | archived_until_condition_met | archived_forever | escalating | ongoing | regressed | new | string | null | null | null,
+  platform?: string | null | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    platform?: string | null | null
+  } | null,
+  type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+  issueType?: string | null,
+  issueCategory?: string | null,
+  metadata?: {
+    title?: string | null,
+    value?: string | null,
+    type?: string | null,
+    synthetic?: boolean | null,
+    filename?: string | null,
+    function?: string | null,
+    message?: string | null,
+    uri?: string | null,
+    directive?: string | null,
+    origin?: string | null,
+    name?: string | null,
+    contact_email?: string | null,
+    source?: string | null,
+    in_app_frame_mix?: string | null,
+    stripped_crash?: boolean | null,
+    sdk?: {
+      name?: string | null,
+      name_normalized?: string | null
+    } | null,
+    severity?: number | null,
+    severity_reason?: string | null,
+    initial_priority?: number | null
+  } | null,
+  numComments?: number | null,
+  firstSeen?: string | null | null,
+  lastSeen?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dataSources full type">
+
+```text
+(
+  {
+    id?: string | null,
+    organizationId?: string | null,
+    type?: snuba_query_subscription | cron_monitor | uptime_subscription | string | null,
+    sourceId?: string | null,
+    queryObj?: {
+      id?: string | null,
+      status?: number | null,
+      subscription?: string | null | null,
+      snubaQuery?: {
+        id?: string | null,
+        dataset?: string | null,
+        query?: string | null,
+        aggregate?: string | null,
+        timeWindow?: number | null,
+        environment?: string | null | null,
+        eventTypes?: (string | null)[] | null,
+        extrapolationMode?: string | null | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+      isMuted?: boolean | null,
+      isUpserting?: boolean | null,
+      config?: {
+        schedule_type?: crontab | interval | string | null,
+        schedule?: string | (number | year | month | week | day | hour | minute | string | null)[] | null,
+        checkin_margin?: number | null | null,
+        max_runtime?: number | null | null,
+        timezone?: string | null | null,
+        failure_issue_threshold?: number | null | null,
+        recovery_threshold?: number | null | null,
+        alert_rule_id?: number | null | null
+      } | null,
+      dateCreated?: string | null,
+      project?: {
+        stats?: ((number | null)[] | null)[] | {
+        } | null,
+        transactionStats?: ((number | null)[] | null)[] | null,
+        sessionStats?: {
+          currentCrashFreeRate?: number | null | null,
+          previousCrashFreeRate?: number | null | null,
+          hasHealthData?: boolean | null
+        } | null,
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null,
+        platform?: string | null | null,
+        dateCreated?: string | null,
+        isBookmarked?: boolean | null,
+        isMember?: boolean | null,
+        features?: (string | null)[] | null,
+        firstEvent?: string | null | null,
+        firstTransactionEvent?: boolean | null,
+        access?: (string | null)[] | null,
+        hasAccess?: boolean | null,
+        hasFeedbacks?: boolean | null,
+        hasFlags?: boolean | null,
+        hasMinifiedStackTrace?: boolean | null,
+        hasMonitors?: boolean | null,
+        hasNewFeedbacks?: boolean | null,
+        hasProfiles?: boolean | null,
+        hasReplays?: boolean | null,
+        hasSessions?: boolean | null,
+        hasInsightsHttp?: boolean | null,
+        hasInsightsDb?: boolean | null,
+        hasInsightsAssets?: boolean | null,
+        hasInsightsAppStart?: boolean | null,
+        hasInsightsScreenLoad?: boolean | null,
+        hasInsightsVitals?: boolean | null,
+        hasInsightsCaches?: boolean | null,
+        hasInsightsQueues?: boolean | null,
+        hasInsightsAgentMonitoring?: boolean | null,
+        hasInsightsMCP?: boolean | null,
+        hasLogs?: boolean | null,
+        hasTraceMetrics?: boolean | null,
+        isInternal?: boolean | null,
+        isPublic?: boolean | null,
+        avatar?: {
+          avatarType?: letter_avatar | upload | gravatar | string | null,
+          avatarUuid?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null,
+        color?: string | null,
+        status?: string | null
+      } | null,
+      environments?: (
+        {
+          name?: string | null,
+          status?: active | disabled | pending_deletion | deletion_in_progress | ok | error | string | null,
+          isMuted?: boolean | null,
+          dateCreated?: string | null,
+          lastCheckIn?: string | null | null,
+          nextCheckIn?: string | null | null,
+          nextCheckInLatest?: string | null | null,
+          activeIncident?: {
+            startingTimestamp?: string | null | null,
+            resolvingTimestamp?: string | null | null,
+            brokenNotice?: {
+              userNotifiedTimestamp?: string | null | null,
+              environmentMutedTimestamp?: string | null | null
+            } | null | null
+          } | null | null
+        } | null
+      )[] | null,
+      owner?: {
+        type?: user | team | string | null,
+        id?: string | null,
+        name?: string | null,
+        email?: string | null
+      } | null | null
+    } | {
+      url?: string | null,
+      method?: string | null,
+      body?: string | null | null,
+      headers?: ((string | null)[] | null)[] | null,
+      intervalSeconds?: number | null,
+      timeoutMs?: number | null,
+      traceSampling?: boolean | null,
+      responseCaptureEnabled?: boolean | null,
+      assertion?: {
+        root?: {
+          op?: and | string | null,
+          children?: (
+            {
+            } | null
+          )[] | null
+        } | {
+          op?: or | string | null,
+          children?: (
+            {
+            } | null
+          )[] | null
+        } | {
+          op?: not | string | null,
+          operand?: {
+          } | null
+        } | {
+          value?: number | null,
+          operator?: always | never | less_than | greater_than | equals | not_equals | string | null | null
+        } | {
+          op?: json_path | string | null,
+          value?: string | null,
+          operator?: always | never | less_than | greater_than | equals | not_equals | string | null | null | null,
+          operand?: {
+            header_op?: glob | string | null,
+            pattern?: {
+              value?: string | null
+            } | null
+          } | {
+            jsonpath_op?: literal | string | null,
+            value?: string | null
+          } | {
+            header_op?: none | string | null
+          } | null | null
+        } | {
+          key_op?: always | never | less_than | greater_than | equals | not_equals | string | null | null,
+          key_operand?: {
+            header_op?: glob | string | null,
+            pattern?: {
+              value?: string | null
+            } | null
+          } | {
+            header_op?: literal | string | null,
+            value?: string | null
+          } | {
+            header_op?: none | string | null
+          } | null,
+          value_op?: always | never | less_than | greater_than | equals | not_equals | string | null | null,
+          value_operand?: {
+            header_op?: glob | string | null,
+            pattern?: {
+              value?: string | null
+            } | null
+          } | {
+            header_op?: literal | string | null,
+            value?: string | null
+          } | {
+            header_op?: none | string | null
+          } | null
+        } | null
+      } | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="conditionGroup full type">
+
+```text
+{
+  id?: string | null,
+  organizationId?: string | null,
+  logicType?: any | any-short | all | none | string | null,
+  conditions?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      comparison?: number | string | boolean | {
+        comparisonType?: older | newer | string | null,
+        value?: number | null,
+        time?: minute | hour | day | week | string | null
+      } | {
+        sensitivity?: low | medium | high | string | null,
+        seasonality?: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly | string | null,
+        thresholdType?: 0 | 1 | 2 | null
+      } | {
+        targetType?: Unassigned | Team | Member | string | null,
+        targetIdentifier?: number | string | null
+      } | {
+        attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+        match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+        value?: string | null
+      } | number | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        value?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 19 | null,
+        include?: boolean | null
+      } | {
+        value?: number | null
+      } | 25 | 50 | 75 | 1 | {
+        value?: performance_slow_db_query | performance_render_blocking_asset_span | performance_n_plus_one_db_queries | performance_n_plus_one_db_queries_experimental | performance_consecutive_db_queries | performance_file_io_main_thread | performance_consecutive_http | performance_n_plus_one_api_calls | performance_n_plus_one_api_calls_experimental | performance_m_n_plus_one_db_queries | performance_m_n_plus_one_db_queries_experimental | performance_uncompressed_assets | performance_db_main_thread | performance_large_http_payload | performance_http_overhead | performance_p95_endpoint_regression | performance_streamed_spans_exp | db_query_injection_vulnerability | query_injection_vulnerability | profile_file_io_main_thread | profile_image_decode_main_thread | profile_json_decode_main_thread | profile_regex_main_thread | profile_frame_drop | profile_function_regression | llm_detected_experimental | llm_detected_experimental_v2 | ai_detected_http | ai_detected_db | ai_detected_runtime_performance | ai_detected_security | ai_detected_code_health | ai_detected_general | replay_click_rage | replay_hydration_error | feedback | web_vitals | issue_stream | metric_issue | error | uptime_domain_failure | send-test-notification | monitor_check_in_failure | sourcemap_configuration | low_value_span_configuration | preprod_size_analysis | string | null,
+        include?: boolean | null
+      } | {
+        releaseAgeType?: oldest | newest | string | null,
+        ageComparison?: older | newer | string | null,
+        environment?: string | null
+      } | {
+        level?: 0 | 10 | 20 | 30 | 40 | 50 | null,
+        match?: eq | gte | lte | string | null
+      } | {
+        interval?: 1m | 5m | 10m | 30m | 1h | string | null,
+        value?: number | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 10m | 30m | 1h | string | null,
+        value?: number | null,
+        comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | (rca_completed | solution_completed | coding_completed | pr_ready_for_review | string | null)[] | {
+        key?: string | null,
+        match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+        value?: string | null
+      } | null,
+      conditionResult?: boolean | number | number | null | null
+    } | null
+  )[] | null,
+  actions?: (
+    {
+      id?: string | null,
+      type?: slack | slack_staging | msteams | discord | pagerduty | opsgenie | github | github_enterprise | jira | jira_server | vsts | email | sentry_app | plugin | webhook | seer_workflow | string | null,
+      integrationId?: string | null | null,
+      data?: {
+        tags?: string | null
+      } | {
+        fallthroughType?: AllMembers | ActiveMembers | NoOne | string | null
+      } | {
+        dynamicFormFields?: (
+          {
+            name?: string | null,
+            label?: string | null,
+            type?: string | null
+          } | null
+        )[] | null,
+        additionalFields?: {
+          repo?: string | null,
+          labels?: (string | null)[] | null | null,
+          assignee?: string | null | null
+        } | null
+      } | {
+        dynamicFormFields?: (
+          {
+            name?: string | null,
+            label?: string | null,
+            type?: string | null
+          } | null
+        )[] | null,
+        additionalFields?: {
+        } | null
+      } | {
+      } | {
+        priority?: P1 | P2 | P3 | P4 | P5 | string | null
+      } | {
+        priority?: default | critical | warning | error | info | string | null
+      } | {
+      } | {
+      } | {
+        settings?: (any | null)[] | null
+      } | {
+        tags?: string | null,
+        notes?: string | null
+      } | null,
+      config?: {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null | null,
+        targetDisplay?: null | null,
+        targetType?: user | team | issue_owners | string | null
+      } | {
+        targetIdentifier?: null | null,
+        targetDisplay?: null | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null | null,
+        targetDisplay?: string | null | null,
+        targetType?: null | null
+      } | {
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null | null,
+        targetType?: sentry_app | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: null | null,
+        targetType?: null | null
+      } | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | {
+  sentry:fingerprintingRules?: string | null,
+  sentry:resolveAge?: number | null
+} | {
+  organizationId?: number | null
+} | {
+  comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000 | null,
+  detectionType?: static | percent | dynamic | string | null
+} | {
+  thresholdType?: absolute_diff | absolute | relative_diff | string | null,
+  measurement?: install_size | download_size | string | null,
+  query?: string | null
+} | {
+  mode?: 1 | 2 | 3 | null,
+  environment?: string | null | null,
+  recoveryThreshold?: number | null,
+  downtimeThreshold?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`detectors.delete`
+
+Delete a monitor. Token scopes (any one): alerts:write, org:admin, org:read, org:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.detectors.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `detector_id` | `number \| string` | Yes | The ID of the monitor you'd like to query. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`detectors.get`
+
+Fetch a Monitor. Return details on an individual monitor. Token scopes (any one): alerts:read, org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.detectors.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `detector_id` | `number \| string` | Yes | The ID of the monitor you'd like to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `object \| null` | No | Team or user that owns the monitor |
+| `createdBy` | `string \| null \| null` | No | ID of the user who created the monitor |
+| `latestGroup` | `object \| null` | No | Latest issue the monitor created |
+| `description` | `string \| null \| null` | No | Description of the monitor |
+| `id` | `string \| null` | No | Monitor ID |
+| `projectId` | `string \| null \| null` | No | ID of the project the monitor belongs to |
+| `name` | `string \| null` | No | Monitor name |
+| `type` | `string \| null` | No | Type of the monitor, such as metric_issue or error |
+| `workflowIds` | `(string \| null)[] \| null \| null` | No | IDs of the alerts connected to the monitor |
+| `dateCreated` | `string \| null` | No | When the monitor was created (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the monitor was last updated (ISO 8601) |
+| `dataSources` | `object[] \| null` | No | Data sources the monitor evaluates, such as a query subscription |
+| `conditionGroup` | `object \| null` | No | Conditions that decide the monitor's status |
+| `config` | `object \| null` | No | Configuration of the monitor, which depends on its type |
+| `enabled` | `boolean \| null` | No | Whether the monitor is enabled |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: user | team | string | null,
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latestGroup full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  culprit?: string | null | null,
+  shortId?: string | null | null,
+  level?: sample | debug | info | warning | error | fatal | unknown | string | null,
+  status?: resolved | ignored | pending_deletion | pending_merge | reprocessing | unresolved | string | null,
+  substatus?: archived_until_escalating | archived_until_condition_met | archived_forever | escalating | ongoing | regressed | new | string | null | null | null,
+  platform?: string | null | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    platform?: string | null | null
+  } | null,
+  type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+  issueType?: string | null,
+  issueCategory?: string | null,
+  metadata?: {
+    title?: string | null,
+    value?: string | null,
+    type?: string | null,
+    synthetic?: boolean | null,
+    filename?: string | null,
+    function?: string | null,
+    message?: string | null,
+    uri?: string | null,
+    directive?: string | null,
+    origin?: string | null,
+    name?: string | null,
+    contact_email?: string | null,
+    source?: string | null,
+    in_app_frame_mix?: string | null,
+    stripped_crash?: boolean | null,
+    sdk?: {
+      name?: string | null,
+      name_normalized?: string | null
+    } | null,
+    severity?: number | null,
+    severity_reason?: string | null,
+    initial_priority?: number | null
+  } | null,
+  numComments?: number | null,
+  firstSeen?: string | null | null,
+  lastSeen?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dataSources full type">
+
+```text
+(
+  {
+    id?: string | null,
+    organizationId?: string | null,
+    type?: snuba_query_subscription | cron_monitor | uptime_subscription | string | null,
+    sourceId?: string | null,
+    queryObj?: {
+      id?: string | null,
+      status?: number | null,
+      subscription?: string | null | null,
+      snubaQuery?: {
+        id?: string | null,
+        dataset?: string | null,
+        query?: string | null,
+        aggregate?: string | null,
+        timeWindow?: number | null,
+        environment?: string | null | null,
+        eventTypes?: (string | null)[] | null,
+        extrapolationMode?: string | null | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+      isMuted?: boolean | null,
+      isUpserting?: boolean | null,
+      config?: {
+        schedule_type?: crontab | interval | string | null,
+        schedule?: string | (number | year | month | week | day | hour | minute | string | null)[] | null,
+        checkin_margin?: number | null | null,
+        max_runtime?: number | null | null,
+        timezone?: string | null | null,
+        failure_issue_threshold?: number | null | null,
+        recovery_threshold?: number | null | null,
+        alert_rule_id?: number | null | null
+      } | null,
+      dateCreated?: string | null,
+      project?: {
+        stats?: ((number | null)[] | null)[] | {
+        } | null,
+        transactionStats?: ((number | null)[] | null)[] | null,
+        sessionStats?: {
+          currentCrashFreeRate?: number | null | null,
+          previousCrashFreeRate?: number | null | null,
+          hasHealthData?: boolean | null
+        } | null,
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null,
+        platform?: string | null | null,
+        dateCreated?: string | null,
+        isBookmarked?: boolean | null,
+        isMember?: boolean | null,
+        features?: (string | null)[] | null,
+        firstEvent?: string | null | null,
+        firstTransactionEvent?: boolean | null,
+        access?: (string | null)[] | null,
+        hasAccess?: boolean | null,
+        hasFeedbacks?: boolean | null,
+        hasFlags?: boolean | null,
+        hasMinifiedStackTrace?: boolean | null,
+        hasMonitors?: boolean | null,
+        hasNewFeedbacks?: boolean | null,
+        hasProfiles?: boolean | null,
+        hasReplays?: boolean | null,
+        hasSessions?: boolean | null,
+        hasInsightsHttp?: boolean | null,
+        hasInsightsDb?: boolean | null,
+        hasInsightsAssets?: boolean | null,
+        hasInsightsAppStart?: boolean | null,
+        hasInsightsScreenLoad?: boolean | null,
+        hasInsightsVitals?: boolean | null,
+        hasInsightsCaches?: boolean | null,
+        hasInsightsQueues?: boolean | null,
+        hasInsightsAgentMonitoring?: boolean | null,
+        hasInsightsMCP?: boolean | null,
+        hasLogs?: boolean | null,
+        hasTraceMetrics?: boolean | null,
+        isInternal?: boolean | null,
+        isPublic?: boolean | null,
+        avatar?: {
+          avatarType?: letter_avatar | upload | gravatar | string | null,
+          avatarUuid?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null,
+        color?: string | null,
+        status?: string | null
+      } | null,
+      environments?: (
+        {
+          name?: string | null,
+          status?: active | disabled | pending_deletion | deletion_in_progress | ok | error | string | null,
+          isMuted?: boolean | null,
+          dateCreated?: string | null,
+          lastCheckIn?: string | null | null,
+          nextCheckIn?: string | null | null,
+          nextCheckInLatest?: string | null | null,
+          activeIncident?: {
+            startingTimestamp?: string | null | null,
+            resolvingTimestamp?: string | null | null,
+            brokenNotice?: {
+              userNotifiedTimestamp?: string | null | null,
+              environmentMutedTimestamp?: string | null | null
+            } | null | null
+          } | null | null
+        } | null
+      )[] | null,
+      owner?: {
+        type?: user | team | string | null,
+        id?: string | null,
+        name?: string | null,
+        email?: string | null
+      } | null | null
+    } | {
+      url?: string | null,
+      method?: string | null,
+      body?: string | null | null,
+      headers?: ((string | null)[] | null)[] | null,
+      intervalSeconds?: number | null,
+      timeoutMs?: number | null,
+      traceSampling?: boolean | null,
+      responseCaptureEnabled?: boolean | null,
+      assertion?: {
+        root?: {
+          op?: and | string | null,
+          children?: (
+            {
+            } | null
+          )[] | null
+        } | {
+          op?: or | string | null,
+          children?: (
+            {
+            } | null
+          )[] | null
+        } | {
+          op?: not | string | null,
+          operand?: {
+          } | null
+        } | {
+          value?: number | null,
+          operator?: always | never | less_than | greater_than | equals | not_equals | string | null | null
+        } | {
+          op?: json_path | string | null,
+          value?: string | null,
+          operator?: always | never | less_than | greater_than | equals | not_equals | string | null | null | null,
+          operand?: {
+            header_op?: glob | string | null,
+            pattern?: {
+              value?: string | null
+            } | null
+          } | {
+            jsonpath_op?: literal | string | null,
+            value?: string | null
+          } | {
+            header_op?: none | string | null
+          } | null | null
+        } | {
+          key_op?: always | never | less_than | greater_than | equals | not_equals | string | null | null,
+          key_operand?: {
+            header_op?: glob | string | null,
+            pattern?: {
+              value?: string | null
+            } | null
+          } | {
+            header_op?: literal | string | null,
+            value?: string | null
+          } | {
+            header_op?: none | string | null
+          } | null,
+          value_op?: always | never | less_than | greater_than | equals | not_equals | string | null | null,
+          value_operand?: {
+            header_op?: glob | string | null,
+            pattern?: {
+              value?: string | null
+            } | null
+          } | {
+            header_op?: literal | string | null,
+            value?: string | null
+          } | {
+            header_op?: none | string | null
+          } | null
+        } | null
+      } | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="conditionGroup full type">
+
+```text
+{
+  id?: string | null,
+  organizationId?: string | null,
+  logicType?: any | any-short | all | none | string | null,
+  conditions?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      comparison?: number | string | boolean | {
+        comparisonType?: older | newer | string | null,
+        value?: number | null,
+        time?: minute | hour | day | week | string | null
+      } | {
+        sensitivity?: low | medium | high | string | null,
+        seasonality?: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly | string | null,
+        thresholdType?: 0 | 1 | 2 | null
+      } | {
+        targetType?: Unassigned | Team | Member | string | null,
+        targetIdentifier?: number | string | null
+      } | {
+        attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+        match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+        value?: string | null
+      } | number | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        value?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 19 | null,
+        include?: boolean | null
+      } | {
+        value?: number | null
+      } | 25 | 50 | 75 | 1 | {
+        value?: performance_slow_db_query | performance_render_blocking_asset_span | performance_n_plus_one_db_queries | performance_n_plus_one_db_queries_experimental | performance_consecutive_db_queries | performance_file_io_main_thread | performance_consecutive_http | performance_n_plus_one_api_calls | performance_n_plus_one_api_calls_experimental | performance_m_n_plus_one_db_queries | performance_m_n_plus_one_db_queries_experimental | performance_uncompressed_assets | performance_db_main_thread | performance_large_http_payload | performance_http_overhead | performance_p95_endpoint_regression | performance_streamed_spans_exp | db_query_injection_vulnerability | query_injection_vulnerability | profile_file_io_main_thread | profile_image_decode_main_thread | profile_json_decode_main_thread | profile_regex_main_thread | profile_frame_drop | profile_function_regression | llm_detected_experimental | llm_detected_experimental_v2 | ai_detected_http | ai_detected_db | ai_detected_runtime_performance | ai_detected_security | ai_detected_code_health | ai_detected_general | replay_click_rage | replay_hydration_error | feedback | web_vitals | issue_stream | metric_issue | error | uptime_domain_failure | send-test-notification | monitor_check_in_failure | sourcemap_configuration | low_value_span_configuration | preprod_size_analysis | string | null,
+        include?: boolean | null
+      } | {
+        releaseAgeType?: oldest | newest | string | null,
+        ageComparison?: older | newer | string | null,
+        environment?: string | null
+      } | {
+        level?: 0 | 10 | 20 | 30 | 40 | 50 | null,
+        match?: eq | gte | lte | string | null
+      } | {
+        interval?: 1m | 5m | 10m | 30m | 1h | string | null,
+        value?: number | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 10m | 30m | 1h | string | null,
+        value?: number | null,
+        comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | (rca_completed | solution_completed | coding_completed | pr_ready_for_review | string | null)[] | {
+        key?: string | null,
+        match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+        value?: string | null
+      } | null,
+      conditionResult?: boolean | number | number | null | null
+    } | null
+  )[] | null,
+  actions?: (
+    {
+      id?: string | null,
+      type?: slack | slack_staging | msteams | discord | pagerduty | opsgenie | github | github_enterprise | jira | jira_server | vsts | email | sentry_app | plugin | webhook | seer_workflow | string | null,
+      integrationId?: string | null | null,
+      data?: {
+        tags?: string | null
+      } | {
+        fallthroughType?: AllMembers | ActiveMembers | NoOne | string | null
+      } | {
+        dynamicFormFields?: (
+          {
+            name?: string | null,
+            label?: string | null,
+            type?: string | null
+          } | null
+        )[] | null,
+        additionalFields?: {
+          repo?: string | null,
+          labels?: (string | null)[] | null | null,
+          assignee?: string | null | null
+        } | null
+      } | {
+        dynamicFormFields?: (
+          {
+            name?: string | null,
+            label?: string | null,
+            type?: string | null
+          } | null
+        )[] | null,
+        additionalFields?: {
+        } | null
+      } | {
+      } | {
+        priority?: P1 | P2 | P3 | P4 | P5 | string | null
+      } | {
+        priority?: default | critical | warning | error | info | string | null
+      } | {
+      } | {
+      } | {
+        settings?: (any | null)[] | null
+      } | {
+        tags?: string | null,
+        notes?: string | null
+      } | null,
+      config?: {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null | null,
+        targetDisplay?: null | null,
+        targetType?: user | team | issue_owners | string | null
+      } | {
+        targetIdentifier?: null | null,
+        targetDisplay?: null | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null | null,
+        targetDisplay?: string | null | null,
+        targetType?: null | null
+      } | {
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null | null,
+        targetType?: sentry_app | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: null | null,
+        targetType?: null | null
+      } | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | {
+  sentry:fingerprintingRules?: string | null,
+  sentry:resolveAge?: number | null
+} | {
+  organizationId?: number | null
+} | {
+  comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000 | null,
+  detectionType?: static | percent | dynamic | string | null
+} | {
+  thresholdType?: absolute_diff | absolute | relative_diff | string | null,
+  measurement?: install_size | download_size | string | null,
+  query?: string | null
+} | {
+  mode?: 1 | 2 | 3 | null,
+  environment?: string | null | null,
+  recoveryThreshold?: number | null,
+  downtimeThreshold?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`detectors.list`
+
+Fetch an Organization's Monitors. List an Organization's Monitors. Token scopes (any one): alerts:read, org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.detectors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `query` | `string` | No | An optional search query for filtering monitors. Available fields are: - `name` - `type`: e.g. `error`, `metric_issue`, `issue_stream` - `assignee`: email, username, #team, me, none |
+| `sortBy` | `string` | No | The property to sort results by. If not specified, the results are sorted by id. Available fields are: - `name` - `id` - `type` - `connectedWorkflows` - `latestGroup` - `openIssues` Prefix with `-` to sort in descending order. |
+| `id` | `(number \| string)[] \| number \| string` | No | The ID of the monitor you'd like to query. |
+| `type` | `string[] \| string` | No | Filter by monitor type(s). Can be specified multiple times. |
+| `enabled` | `boolean` | No | Filter by whether monitors are enabled. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    owner?: {
+      type?: user | team | string | null,
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    } | null | null,
+    createdBy?: string | null | null,
+    latestGroup?: {
+      id?: string | null,
+      title?: string | null,
+      culprit?: string | null | null,
+      shortId?: string | null | null,
+      level?: sample | debug | info | warning | error | fatal | unknown | string | null,
+      status?: resolved | ignored | pending_deletion | pending_merge | reprocessing | unresolved | string | null,
+      substatus?: archived_until_escalating | archived_until_condition_met | archived_forever | escalating | ongoing | regressed | new | string | null | null | null,
+      platform?: string | null | null,
+      project?: {
+        id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        platform?: string | null | null
+      } | null,
+      type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+      issueType?: string | null,
+      issueCategory?: string | null,
+      metadata?: {
+        title?: string | null,
+        value?: string | null,
+        type?: string | null,
+        synthetic?: boolean | null,
+        filename?: string | null,
+        function?: string | null,
+        message?: string | null,
+        uri?: string | null,
+        directive?: string | null,
+        origin?: string | null,
+        name?: string | null,
+        contact_email?: string | null,
+        source?: string | null,
+        in_app_frame_mix?: string | null,
+        stripped_crash?: boolean | null,
+        sdk?: {
+          name?: string | null,
+          name_normalized?: string | null
+        } | null,
+        severity?: number | null,
+        severity_reason?: string | null,
+        initial_priority?: number | null
+      } | null,
+      numComments?: number | null,
+      firstSeen?: string | null | null,
+      lastSeen?: string | null | null
+    } | null | null,
+    description?: string | null | null,
+    id?: string | null,
+    projectId?: string | null | null,
+    name?: string | null,
+    type?: string | null,
+    workflowIds?: (string | null)[] | null | null,
+    dateCreated?: string | null,
+    dateUpdated?: string | null,
+    dataSources?: (
+      {
+        id?: string | null,
+        organizationId?: string | null,
+        type?: snuba_query_subscription | cron_monitor | uptime_subscription | string | null,
+        sourceId?: string | null,
+        queryObj?: {
+          id?: string | null,
+          status?: number | null,
+          subscription?: string | null | null,
+          snubaQuery?: {
+            id?: string | null,
+            dataset?: string | null,
+            query?: string | null,
+            aggregate?: string | null,
+            timeWindow?: number | null,
+            environment?: string | null | null,
+            eventTypes?: (string | null)[] | null,
+            extrapolationMode?: string | null | null
+          } | null
+        } | {
+          id?: string | null,
+          name?: string | null,
+          slug?: string | null,
+          status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+          isMuted?: boolean | null,
+          isUpserting?: boolean | null,
+          config?: {
+            schedule_type?: crontab | interval | string | null,
+            schedule?: string | (number | year | month | week | day | hour | minute | string | null)[] | null,
+            checkin_margin?: number | null | null,
+            max_runtime?: number | null | null,
+            timezone?: string | null | null,
+            failure_issue_threshold?: number | null | null,
+            recovery_threshold?: number | null | null,
+            alert_rule_id?: number | null | null
+          } | null,
+          dateCreated?: string | null,
+          project?: {
+            stats?: ((number | null)[] | null)[] | {
+            } | null,
+            transactionStats?: ((number | null)[] | null)[] | null,
+            sessionStats?: {
+            } | null,
+            id?: string | null,
+            slug?: string | null,
+            name?: string | null,
+            platform?: string | null | null,
+            dateCreated?: string | null,
+            isBookmarked?: boolean | null,
+            isMember?: boolean | null,
+            features?: (string | null)[] | null,
+            firstEvent?: string | null | null,
+            firstTransactionEvent?: boolean | null,
+            access?: (string | null)[] | null,
+            hasAccess?: boolean | null,
+            hasFeedbacks?: boolean | null,
+            hasFlags?: boolean | null,
+            hasMinifiedStackTrace?: boolean | null,
+            hasMonitors?: boolean | null,
+            hasNewFeedbacks?: boolean | null,
+            hasProfiles?: boolean | null,
+            hasReplays?: boolean | null,
+            hasSessions?: boolean | null,
+            hasInsightsHttp?: boolean | null,
+            hasInsightsDb?: boolean | null,
+            hasInsightsAssets?: boolean | null,
+            hasInsightsAppStart?: boolean | null,
+            hasInsightsScreenLoad?: boolean | null,
+            hasInsightsVitals?: boolean | null,
+            hasInsightsCaches?: boolean | null,
+            hasInsightsQueues?: boolean | null,
+            hasInsightsAgentMonitoring?: boolean | null,
+            hasInsightsMCP?: boolean | null,
+            hasLogs?: boolean | null,
+            hasTraceMetrics?: boolean | null,
+            isInternal?: boolean | null,
+            isPublic?: boolean | null,
+            avatar?: {
+            } | null,
+            color?: string | null,
+            status?: string | null
+          } | null,
+          environments?: (
+            {
+              name?: string | null,
+              status?: active | disabled | pending_deletion | deletion_in_progress | ok | error | string | null,
+              isMuted?: boolean | null,
+              dateCreated?: string | null,
+              lastCheckIn?: string | null | null,
+              nextCheckIn?: string | null | null,
+              nextCheckInLatest?: string | null | null,
+              activeIncident?: {
+                startingTimestamp?: string | null | null,
+                resolvingTimestamp?: string | null | null,
+                brokenNotice?: {
+                  userNotifiedTimestamp?: string | null | null,
+                  environmentMutedTimestamp?: string | null | null
+                } | null | null
+              } | null | null
+            } | null
+          )[] | null,
+          owner?: {
+            type?: user | team | string | null,
+            id?: string | null,
+            name?: string | null,
+            email?: string | null
+          } | null | null
+        } | {
+          url?: string | null,
+          method?: string | null,
+          body?: string | null | null,
+          headers?: ((string | null)[] | null)[] | null,
+          intervalSeconds?: number | null,
+          timeoutMs?: number | null,
+          traceSampling?: boolean | null,
+          responseCaptureEnabled?: boolean | null,
+          assertion?: {
+            root?: {
+              op?: and | string | null,
+              children?: (
+                {
+                } | null
+              )[] | null
+            } | {
+              op?: or | string | null,
+              children?: (
+                {
+                } | null
+              )[] | null
+            } | {
+              op?: not | string | null,
+              operand?: {
+              } | null
+            } | {
+              value?: number | null,
+              operator?: always | never | less_than | greater_than | equals | not_equals | string | null | null
+            } | {
+              op?: json_path | string | null,
+              value?: string | null,
+              operator?: always | never | less_than | greater_than | equals | not_equals | string | null | null | null,
+              operand?: {
+                header_op?: glob | string | null,
+                pattern?: {
+                  value?: string | null
+                } | null
+              } | {
+                jsonpath_op?: literal | string | null,
+                value?: string | null
+              } | {
+                header_op?: none | string | null
+              } | null | null
+            } | {
+              key_op?: always | never | less_than | greater_than | equals | not_equals | string | null | null,
+              key_operand?: {
+                header_op?: glob | string | null,
+                pattern?: {
+                  value?: string | null
+                } | null
+              } | {
+                header_op?: literal | string | null,
+                value?: string | null
+              } | {
+                header_op?: none | string | null
+              } | null,
+              value_op?: always | never | less_than | greater_than | equals | not_equals | string | null | null,
+              value_operand?: {
+                header_op?: glob | string | null,
+                pattern?: {
+                  value?: string | null
+                } | null
+              } | {
+                header_op?: literal | string | null,
+                value?: string | null
+              } | {
+                header_op?: none | string | null
+              } | null
+            } | null
+          } | null | null
+        } | null | null
+      } | null
+    )[] | null | null,
+    conditionGroup?: {
+      id?: string | null,
+      organizationId?: string | null,
+      logicType?: any | any-short | all | none | string | null,
+      conditions?: (
+        {
+          id?: string | null,
+          type?: string | null,
+          comparison?: number | string | boolean | {
+            comparisonType?: older | newer | string | null,
+            value?: number | null,
+            time?: minute | hour | day | week | string | null
+          } | {
+            sensitivity?: low | medium | high | string | null,
+            seasonality?: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly | string | null,
+            thresholdType?: 0 | 1 | 2 | null
+          } | {
+            targetType?: Unassigned | Team | Member | string | null,
+            targetIdentifier?: number | string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | number | {
+            interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            value?: number | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | {
+            interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            value?: number | null,
+            comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | {
+            interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            value?: number | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | {
+            interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            value?: number | null,
+            comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | {
+            value?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 19 | null,
+            include?: boolean | null
+          } | {
+            value?: number | null
+          } | 25 | 50 | 75 | 1 | {
+            value?: performance_slow_db_query | performance_render_blocking_asset_span | performance_n_plus_one_db_queries | performance_n_plus_one_db_queries_experimental | performance_consecutive_db_queries | performance_file_io_main_thread | performance_consecutive_http | performance_n_plus_one_api_calls | performance_n_plus_one_api_calls_experimental | performance_m_n_plus_one_db_queries | performance_m_n_plus_one_db_queries_experimental | performance_uncompressed_assets | performance_db_main_thread | performance_large_http_payload | performance_http_overhead | performance_p95_endpoint_regression | performance_streamed_spans_exp | db_query_injection_vulnerability | query_injection_vulnerability | profile_file_io_main_thread | profile_image_decode_main_thread | profile_json_decode_main_thread | profile_regex_main_thread | profile_frame_drop | profile_function_regression | llm_detected_experimental | llm_detected_experimental_v2 | ai_detected_http | ai_detected_db | ai_detected_runtime_performance | ai_detected_security | ai_detected_code_health | ai_detected_general | replay_click_rage | replay_hydration_error | feedback | web_vitals | issue_stream | metric_issue | error | uptime_domain_failure | send-test-notification | monitor_check_in_failure | sourcemap_configuration | low_value_span_configuration | preprod_size_analysis | string | null,
+            include?: boolean | null
+          } | {
+            releaseAgeType?: oldest | newest | string | null,
+            ageComparison?: older | newer | string | null,
+            environment?: string | null
+          } | {
+            level?: 0 | 10 | 20 | 30 | 40 | 50 | null,
+            match?: eq | gte | lte | string | null
+          } | {
+            interval?: 1m | 5m | 10m | 30m | 1h | string | null,
+            value?: number | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | {
+            interval?: 1m | 5m | 10m | 30m | 1h | string | null,
+            value?: number | null,
+            comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+            filters?: (
+              {
+                key?: string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | {
+                attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+                match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+                value?: string | null
+              } | null
+            )[] | null
+          } | (rca_completed | solution_completed | coding_completed | pr_ready_for_review | string | null)[] | {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null,
+          conditionResult?: boolean | number | number | null | null
+        } | null
+      )[] | null,
+      actions?: (
+        {
+          id?: string | null,
+          type?: slack | slack_staging | msteams | discord | pagerduty | opsgenie | github | github_enterprise | jira | jira_server | vsts | email | sentry_app | plugin | webhook | seer_workflow | string | null,
+          integrationId?: string | null | null,
+          data?: {
+            tags?: string | null
+          } | {
+            fallthroughType?: AllMembers | ActiveMembers | NoOne | string | null
+          } | {
+            dynamicFormFields?: (
+              {
+                name?: string | null,
+                label?: string | null,
+                type?: string | null
+              } | null
+            )[] | null,
+            additionalFields?: {
+              repo?: string | null,
+              labels?: (string | null)[] | null | null,
+              assignee?: string | null | null
+            } | null
+          } | {
+            dynamicFormFields?: (
+              {
+                name?: string | null,
+                label?: string | null,
+                type?: string | null
+              } | null
+            )[] | null,
+            additionalFields?: {
+            } | null
+          } | {
+          } | {
+            priority?: P1 | P2 | P3 | P4 | P5 | string | null
+          } | {
+            priority?: default | critical | warning | error | info | string | null
+          } | {
+          } | {
+          } | {
+            settings?: (any | null)[] | null
+          } | {
+            tags?: string | null,
+            notes?: string | null
+          } | null,
+          config?: {
+            targetIdentifier?: string | null,
+            targetDisplay?: string | null | null,
+            targetType?: specific | string | null
+          } | {
+            targetIdentifier?: string | null | null,
+            targetDisplay?: null | null,
+            targetType?: user | team | issue_owners | string | null
+          } | {
+            targetIdentifier?: null | null,
+            targetDisplay?: null | null,
+            targetType?: specific | string | null
+          } | {
+            targetIdentifier?: string | null,
+            targetDisplay?: string | null,
+            targetType?: specific | string | null
+          } | {
+            targetIdentifier?: string | null,
+            targetDisplay?: string | null | null,
+            targetType?: specific | string | null
+          } | {
+            targetIdentifier?: string | null | null,
+            targetDisplay?: string | null | null,
+            targetType?: null | null
+          } | {
+          } | {
+            targetIdentifier?: string | null,
+            targetDisplay?: string | null | null,
+            targetType?: sentry_app | string | null
+          } | {
+            targetIdentifier?: string | null,
+            targetDisplay?: string | null,
+            targetType?: specific | string | null
+          } | {
+            targetIdentifier?: string | null,
+            targetDisplay?: null | null,
+            targetType?: null | null
+          } | null,
+          status?: active | disabled | pending_deletion | deletion_in_progress | string | null
+        } | null
+      )[] | null
+    } | null | null,
+    config?: {
+    } | {
+      sentry:fingerprintingRules?: string | null,
+      sentry:resolveAge?: number | null
+    } | {
+      organizationId?: number | null
+    } | {
+      comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000 | null,
+      detectionType?: static | percent | dynamic | string | null
+    } | {
+      thresholdType?: absolute_diff | absolute | relative_diff | string | null,
+      measurement?: install_size | download_size | string | null,
+      query?: string | null
+    } | {
+      mode?: 1 | 2 | 3 | null,
+      environment?: string | null | null,
+      recoveryThreshold?: number | null,
+      downtimeThreshold?: number | null
+    } | null,
+    enabled?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`detectors.update`
+
+Update a Monitor by ID. Update an existing monitor. Token scopes (any one): alerts:write, org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.detectors.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `detector_id` | `number \| string` | Yes | The ID of the monitor you'd like to query. |
+| `name` | `string` | No | Name of the monitor. |
+| `type` | `string \| error \| metric_issue \| monitor_check_in_failure \| preprod_size_analysis \| uptime_domain_failure` | No | — |
+| `workflowIds` | `number[]` | No | The IDs of the alerts to connect this monitor to. Use the 'Fetch Alerts' endpoint to find the IDs. |
+| `dataSources` | `object[]` | No | — |
+| `config` | `object` | No | — |
+| `conditionGroup` | `object \| null` | No | — |
+| `owner` | `string \| null` | No | The ID user or team who owns the monitor or alert prefaced by the string 'user' or 'team'. **User** ``json "user:123456" `` **Team** ``json "team:456789" `` |
+| `description` | `string \| null` | No | A description of the monitor. Will be used in the resulting issue. |
+| `enabled` | `boolean` | No | Set to False if you want to disable the monitor. |
+| `fingerprintingRules` | `string \| null` | No | — |
+| `resolveAge` | `number \| null` | No | Automatically resolve an issue if it hasn't been seen for this many hours. Set to `0` to disable auto-resolve. |
+
+<AccordionGroup>
+<Accordion title="dataSources full type">
+
+```text
+(
+  {
+    query_type?: 0,
+    dataset: events,
+    query: string,
+    aggregate: count() | count_unique(user) | count_unique(dist) | count_unique(release) | count_unique(tags[
+      sentry:user
+    ]) | count_unique(tags[
+      sentry:dist
+    ]) | count_unique(tags[
+      sentry:release
+    ]),
+    time_window: number,
+    environment: string | null,
+    event_types: (error | default)[],
+    extrapolation_mode?: string | null
+  } | {
+    query_type?: 1,
+    dataset: events_analytics_platform,
+    query: string,
+    aggregate: string,
+    time_window: number,
+    environment: string | null,
+    event_types: trace_item_span[],
+    extrapolation_mode?: string | null
+  } | {
+    query_type?: 1,
+    dataset: events_analytics_platform,
+    query: string,
+    aggregate: string,
+    time_window: number,
+    environment: string | null,
+    event_types: trace_item_log[],
+    extrapolation_mode?: string | null
+  } | {
+    query_type?: 1,
+    dataset: events_analytics_platform,
+    query: string,
+    aggregate: string,
+    time_window: number,
+    environment: string | null,
+    event_types: trace_item_metric[],
+    extrapolation_mode?: string | null
+  } | {
+    query_type?: 2,
+    dataset: metrics,
+    query: string,
+    aggregate: string,
+    time_window: number,
+    environment: string | null,
+    event_types: string[],
+    extrapolation_mode?: string | null
+  }
+)[] | {
+  query_type?: number,
+  dataset: string,
+  query: string,
+  aggregate: string,
+  time_window: number,
+  environment: string | null,
+  event_types: string[],
+  group_by?: string[],
+  extrapolation_mode?: string | null
+}[] | {
+  name?: string,
+  slug?: string,
+  status?: string,
+  owner?: string | null,
+  is_muted?: boolean,
+  config: {
+  }
+}[] | {
+  url: string,
+  headers?: {
+  },
+  timeout_ms: number,
+  method?: GET | POST | HEAD | PUT | DELETE | PATCH | OPTIONS,
+  trace_sampling?: boolean,
+  response_capture_enabled?: boolean,
+  body?: string | null,
+  interval_seconds: 60 | 300 | 600 | 1200 | 1800 | 3600,
+  assertion?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | {
+} | {
+  comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000,
+  detectionType: static
+} | {
+  comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000,
+  detectionType: percent
+} | {
+  comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000,
+  detectionType: dynamic
+} | {
+} | {
+  thresholdType: absolute_diff | absolute | relative_diff,
+  measurement: install_size | download_size,
+  query?: string
+} | {
+  mode: 1 | 2 | 3,
+  environment: string | null,
+  recoveryThreshold: number,
+  downtimeThreshold: number
+}
+```
+</Accordion>
+
+<Accordion title="conditionGroup full type">
+
+```text
+{
+  id?: number,
+  logicType: any | any-short | all | none,
+  conditions?: any[]
+} | {
+} | null | {
+  id?: number,
+  logicType: any | any-short | all | none,
+  conditions: (
+    {
+      id?: number,
+      conditionResult: 0 | 50 | 75,
+      type: gt | lt | gte | lte,
+      comparison: number
+    } | {
+      id?: number,
+      conditionResult: 0 | 50 | 75,
+      type: anomaly_detection,
+      comparison: {
+        sensitivity: low | medium | high,
+        seasonality: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly,
+        thresholdType: 0 | 1 | 2
+      }
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `object \| null` | No | Team or user that owns the monitor |
+| `createdBy` | `string \| null \| null` | No | ID of the user who created the monitor |
+| `latestGroup` | `object \| null` | No | Latest issue the monitor created |
+| `description` | `string \| null \| null` | No | Description of the monitor |
+| `id` | `string \| null` | No | Monitor ID |
+| `projectId` | `string \| null \| null` | No | ID of the project the monitor belongs to |
+| `name` | `string \| null` | No | Monitor name |
+| `type` | `string \| null` | No | Type of the monitor, such as metric_issue or error |
+| `workflowIds` | `(string \| null)[] \| null \| null` | No | IDs of the alerts connected to the monitor |
+| `dateCreated` | `string \| null` | No | When the monitor was created (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the monitor was last updated (ISO 8601) |
+| `dataSources` | `object[] \| null` | No | Data sources the monitor evaluates, such as a query subscription |
+| `conditionGroup` | `object \| null` | No | Conditions that decide the monitor's status |
+| `config` | `object \| null` | No | Configuration of the monitor, which depends on its type |
+| `enabled` | `boolean \| null` | No | Whether the monitor is enabled |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: user | team | string | null,
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latestGroup full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  culprit?: string | null | null,
+  shortId?: string | null | null,
+  level?: sample | debug | info | warning | error | fatal | unknown | string | null,
+  status?: resolved | ignored | pending_deletion | pending_merge | reprocessing | unresolved | string | null,
+  substatus?: archived_until_escalating | archived_until_condition_met | archived_forever | escalating | ongoing | regressed | new | string | null | null | null,
+  platform?: string | null | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    platform?: string | null | null
+  } | null,
+  type?: default | error | csp | nel | hpkp | expectct | expectstaple | transaction | generic | feedback | string | null,
+  issueType?: string | null,
+  issueCategory?: string | null,
+  metadata?: {
+    title?: string | null,
+    value?: string | null,
+    type?: string | null,
+    synthetic?: boolean | null,
+    filename?: string | null,
+    function?: string | null,
+    message?: string | null,
+    uri?: string | null,
+    directive?: string | null,
+    origin?: string | null,
+    name?: string | null,
+    contact_email?: string | null,
+    source?: string | null,
+    in_app_frame_mix?: string | null,
+    stripped_crash?: boolean | null,
+    sdk?: {
+      name?: string | null,
+      name_normalized?: string | null
+    } | null,
+    severity?: number | null,
+    severity_reason?: string | null,
+    initial_priority?: number | null
+  } | null,
+  numComments?: number | null,
+  firstSeen?: string | null | null,
+  lastSeen?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dataSources full type">
+
+```text
+(
+  {
+    id?: string | null,
+    organizationId?: string | null,
+    type?: snuba_query_subscription | cron_monitor | uptime_subscription | string | null,
+    sourceId?: string | null,
+    queryObj?: {
+      id?: string | null,
+      status?: number | null,
+      subscription?: string | null | null,
+      snubaQuery?: {
+        id?: string | null,
+        dataset?: string | null,
+        query?: string | null,
+        aggregate?: string | null,
+        timeWindow?: number | null,
+        environment?: string | null | null,
+        eventTypes?: (string | null)[] | null,
+        extrapolationMode?: string | null | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+      isMuted?: boolean | null,
+      isUpserting?: boolean | null,
+      config?: {
+        schedule_type?: crontab | interval | string | null,
+        schedule?: string | (number | year | month | week | day | hour | minute | string | null)[] | null,
+        checkin_margin?: number | null | null,
+        max_runtime?: number | null | null,
+        timezone?: string | null | null,
+        failure_issue_threshold?: number | null | null,
+        recovery_threshold?: number | null | null,
+        alert_rule_id?: number | null | null
+      } | null,
+      dateCreated?: string | null,
+      project?: {
+        stats?: ((number | null)[] | null)[] | {
+        } | null,
+        transactionStats?: ((number | null)[] | null)[] | null,
+        sessionStats?: {
+          currentCrashFreeRate?: number | null | null,
+          previousCrashFreeRate?: number | null | null,
+          hasHealthData?: boolean | null
+        } | null,
+        id?: string | null,
+        slug?: string | null,
+        name?: string | null,
+        platform?: string | null | null,
+        dateCreated?: string | null,
+        isBookmarked?: boolean | null,
+        isMember?: boolean | null,
+        features?: (string | null)[] | null,
+        firstEvent?: string | null | null,
+        firstTransactionEvent?: boolean | null,
+        access?: (string | null)[] | null,
+        hasAccess?: boolean | null,
+        hasFeedbacks?: boolean | null,
+        hasFlags?: boolean | null,
+        hasMinifiedStackTrace?: boolean | null,
+        hasMonitors?: boolean | null,
+        hasNewFeedbacks?: boolean | null,
+        hasProfiles?: boolean | null,
+        hasReplays?: boolean | null,
+        hasSessions?: boolean | null,
+        hasInsightsHttp?: boolean | null,
+        hasInsightsDb?: boolean | null,
+        hasInsightsAssets?: boolean | null,
+        hasInsightsAppStart?: boolean | null,
+        hasInsightsScreenLoad?: boolean | null,
+        hasInsightsVitals?: boolean | null,
+        hasInsightsCaches?: boolean | null,
+        hasInsightsQueues?: boolean | null,
+        hasInsightsAgentMonitoring?: boolean | null,
+        hasInsightsMCP?: boolean | null,
+        hasLogs?: boolean | null,
+        hasTraceMetrics?: boolean | null,
+        isInternal?: boolean | null,
+        isPublic?: boolean | null,
+        avatar?: {
+          avatarType?: letter_avatar | upload | gravatar | string | null,
+          avatarUuid?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null,
+        color?: string | null,
+        status?: string | null
+      } | null,
+      environments?: (
+        {
+          name?: string | null,
+          status?: active | disabled | pending_deletion | deletion_in_progress | ok | error | string | null,
+          isMuted?: boolean | null,
+          dateCreated?: string | null,
+          lastCheckIn?: string | null | null,
+          nextCheckIn?: string | null | null,
+          nextCheckInLatest?: string | null | null,
+          activeIncident?: {
+            startingTimestamp?: string | null | null,
+            resolvingTimestamp?: string | null | null,
+            brokenNotice?: {
+              userNotifiedTimestamp?: string | null | null,
+              environmentMutedTimestamp?: string | null | null
+            } | null | null
+          } | null | null
+        } | null
+      )[] | null,
+      owner?: {
+        type?: user | team | string | null,
+        id?: string | null,
+        name?: string | null,
+        email?: string | null
+      } | null | null
+    } | {
+      url?: string | null,
+      method?: string | null,
+      body?: string | null | null,
+      headers?: ((string | null)[] | null)[] | null,
+      intervalSeconds?: number | null,
+      timeoutMs?: number | null,
+      traceSampling?: boolean | null,
+      responseCaptureEnabled?: boolean | null,
+      assertion?: {
+        root?: {
+          op?: and | string | null,
+          children?: (
+            {
+            } | null
+          )[] | null
+        } | {
+          op?: or | string | null,
+          children?: (
+            {
+            } | null
+          )[] | null
+        } | {
+          op?: not | string | null,
+          operand?: {
+          } | null
+        } | {
+          value?: number | null,
+          operator?: always | never | less_than | greater_than | equals | not_equals | string | null | null
+        } | {
+          op?: json_path | string | null,
+          value?: string | null,
+          operator?: always | never | less_than | greater_than | equals | not_equals | string | null | null | null,
+          operand?: {
+            header_op?: glob | string | null,
+            pattern?: {
+              value?: string | null
+            } | null
+          } | {
+            jsonpath_op?: literal | string | null,
+            value?: string | null
+          } | {
+            header_op?: none | string | null
+          } | null | null
+        } | {
+          key_op?: always | never | less_than | greater_than | equals | not_equals | string | null | null,
+          key_operand?: {
+            header_op?: glob | string | null,
+            pattern?: {
+              value?: string | null
+            } | null
+          } | {
+            header_op?: literal | string | null,
+            value?: string | null
+          } | {
+            header_op?: none | string | null
+          } | null,
+          value_op?: always | never | less_than | greater_than | equals | not_equals | string | null | null,
+          value_operand?: {
+            header_op?: glob | string | null,
+            pattern?: {
+              value?: string | null
+            } | null
+          } | {
+            header_op?: literal | string | null,
+            value?: string | null
+          } | {
+            header_op?: none | string | null
+          } | null
+        } | null
+      } | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="conditionGroup full type">
+
+```text
+{
+  id?: string | null,
+  organizationId?: string | null,
+  logicType?: any | any-short | all | none | string | null,
+  conditions?: (
+    {
+      id?: string | null,
+      type?: string | null,
+      comparison?: number | string | boolean | {
+        comparisonType?: older | newer | string | null,
+        value?: number | null,
+        time?: minute | hour | day | week | string | null
+      } | {
+        sensitivity?: low | medium | high | string | null,
+        seasonality?: auto | hourly | daily | weekly | hourly_daily | hourly_weekly | hourly_daily_weekly | daily_weekly | string | null,
+        thresholdType?: 0 | 1 | 2 | null
+      } | {
+        targetType?: Unassigned | Team | Member | string | null,
+        targetIdentifier?: number | string | null
+      } | {
+        attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+        match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+        value?: string | null
+      } | number | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        value?: number | null,
+        comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        value?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 19 | null,
+        include?: boolean | null
+      } | {
+        value?: number | null
+      } | 25 | 50 | 75 | 1 | {
+        value?: performance_slow_db_query | performance_render_blocking_asset_span | performance_n_plus_one_db_queries | performance_n_plus_one_db_queries_experimental | performance_consecutive_db_queries | performance_file_io_main_thread | performance_consecutive_http | performance_n_plus_one_api_calls | performance_n_plus_one_api_calls_experimental | performance_m_n_plus_one_db_queries | performance_m_n_plus_one_db_queries_experimental | performance_uncompressed_assets | performance_db_main_thread | performance_large_http_payload | performance_http_overhead | performance_p95_endpoint_regression | performance_streamed_spans_exp | db_query_injection_vulnerability | query_injection_vulnerability | profile_file_io_main_thread | profile_image_decode_main_thread | profile_json_decode_main_thread | profile_regex_main_thread | profile_frame_drop | profile_function_regression | llm_detected_experimental | llm_detected_experimental_v2 | ai_detected_http | ai_detected_db | ai_detected_runtime_performance | ai_detected_security | ai_detected_code_health | ai_detected_general | replay_click_rage | replay_hydration_error | feedback | web_vitals | issue_stream | metric_issue | error | uptime_domain_failure | send-test-notification | monitor_check_in_failure | sourcemap_configuration | low_value_span_configuration | preprod_size_analysis | string | null,
+        include?: boolean | null
+      } | {
+        releaseAgeType?: oldest | newest | string | null,
+        ageComparison?: older | newer | string | null,
+        environment?: string | null
+      } | {
+        level?: 0 | 10 | 20 | 30 | 40 | 50 | null,
+        match?: eq | gte | lte | string | null
+      } | {
+        interval?: 1m | 5m | 10m | 30m | 1h | string | null,
+        value?: number | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | {
+        interval?: 1m | 5m | 10m | 30m | 1h | string | null,
+        value?: number | null,
+        comparisonInterval?: 5m | 15m | 1h | 1d | 1w | 30d | string | null,
+        filters?: (
+          {
+            key?: string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | {
+            attribute?: message | platform | environment | type | error.handled | error.unhandled | error.main_thread | exception.type | exception.value | user.id | user.email | user.username | user.ip_address | http.method | http.url | http.status_code | sdk.name | stacktrace.code | stacktrace.module | stacktrace.filename | stacktrace.abs_path | stacktrace.package | unreal.crash_type | app.in_foreground | os.distribution_name | os.distribution_version | symbolicated_in_app | ota_updates.channel | ota_updates.runtime_version | ota_updates.update_id | string | null,
+            match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+            value?: string | null
+          } | null
+        )[] | null
+      } | (rca_completed | solution_completed | coding_completed | pr_ready_for_review | string | null)[] | {
+        key?: string | null,
+        match?: co | ew | eq | is | in | nc | new | ne | ns | nsw | nin | sw | string | null,
+        value?: string | null
+      } | null,
+      conditionResult?: boolean | number | number | null | null
+    } | null
+  )[] | null,
+  actions?: (
+    {
+      id?: string | null,
+      type?: slack | slack_staging | msteams | discord | pagerduty | opsgenie | github | github_enterprise | jira | jira_server | vsts | email | sentry_app | plugin | webhook | seer_workflow | string | null,
+      integrationId?: string | null | null,
+      data?: {
+        tags?: string | null
+      } | {
+        fallthroughType?: AllMembers | ActiveMembers | NoOne | string | null
+      } | {
+        dynamicFormFields?: (
+          {
+            name?: string | null,
+            label?: string | null,
+            type?: string | null
+          } | null
+        )[] | null,
+        additionalFields?: {
+          repo?: string | null,
+          labels?: (string | null)[] | null | null,
+          assignee?: string | null | null
+        } | null
+      } | {
+        dynamicFormFields?: (
+          {
+            name?: string | null,
+            label?: string | null,
+            type?: string | null
+          } | null
+        )[] | null,
+        additionalFields?: {
+        } | null
+      } | {
+      } | {
+        priority?: P1 | P2 | P3 | P4 | P5 | string | null
+      } | {
+        priority?: default | critical | warning | error | info | string | null
+      } | {
+      } | {
+      } | {
+        settings?: (any | null)[] | null
+      } | {
+        tags?: string | null,
+        notes?: string | null
+      } | null,
+      config?: {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null | null,
+        targetDisplay?: null | null,
+        targetType?: user | team | issue_owners | string | null
+      } | {
+        targetIdentifier?: null | null,
+        targetDisplay?: null | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null | null,
+        targetDisplay?: string | null | null,
+        targetType?: null | null
+      } | {
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null | null,
+        targetType?: sentry_app | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: string | null,
+        targetType?: specific | string | null
+      } | {
+        targetIdentifier?: string | null,
+        targetDisplay?: null | null,
+        targetType?: null | null
+      } | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | {
+  sentry:fingerprintingRules?: string | null,
+  sentry:resolveAge?: number | null
+} | {
+  organizationId?: number | null
+} | {
+  comparisonDelta?: 300 | 900 | 3600 | 86400 | 604800 | 2592000 | null,
+  detectionType?: static | percent | dynamic | string | null
+} | {
+  thresholdType?: absolute_diff | absolute | relative_diff | string | null,
+  measurement?: install_size | download_size | string | null,
+  query?: string | null
+} | {
+  mode?: 1 | 2 | 3 | null,
+  environment?: string | null | null,
+  recoveryThreshold?: number | null,
+  downtimeThreshold?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

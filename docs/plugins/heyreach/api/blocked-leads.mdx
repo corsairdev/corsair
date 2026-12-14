@@ -1,0 +1,162 @@
+---
+title: "HeyReach API: Blocked Leads"
+sidebarTitle: "Blocked Leads"
+description: "HeyReach API reference for Blocked Leads: 3 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMany
+
+`blockedLeads.addMany`
+
+Add up to **100** leads to your workspace's blacklist in one call. A blacklisted lead is excluded from your campaigns.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.blockedLeads.addMany({
+	leads: [{ profileUrl: 'https://www.linkedin.com/in/jane-doe' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  profileUrl: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `number \| null` | No | — |
+| `duplicates` | `string[] \| null` | No | — |
+| `validationErrors` | `string[] \| null` | No | — |
+| `entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  inputIndex?: number | null,
+  id?: number | null,
+  created?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`blockedLeads.list`
+
+Get a paginated collection of the blacklisted leads in your workspace, newest first. The blacklist is workspace-scoped - each workspace keeps its own, and an API key only ever sees its own workspace's entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.blockedLeads.list({
+	offset: 0,
+	limit: 25,
+	search: 'Northwind',
+	matchingStatus: 'Matched',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `search` | `string` | Yes | — |
+| `matchingStatus` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  profileUrl?: string | null,
+  email?: string | null,
+  fullName?: string | null,
+  imageUrl?: string | null,
+  companyName?: string | null,
+  position?: string | null,
+  linkedInProfileId?: string | null,
+  matchingStatus?: string | null,
+  resolutionStage?: string | null,
+  resolutionError?: any | null | null,
+  creationTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMany
+
+`blockedLeads.removeMany`
+
+Remove up to **100** leads from your workspace's blacklist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.blockedLeads.removeMany({
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+

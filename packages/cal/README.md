@@ -12,7 +12,7 @@ pnpm add @corsair-dev/cal
 
 Use `bookings.list({ limit: 25 })` for the first page and pass `pagination.nextCursor` as `cursor` for the next page. Calls with `take` or `skip` use the legacy offset API. Use one pagination mode per call.
 
-The default is `api_key`. With `oauth_2`, register an OAuth client in Cal.com and wait for Cal's approval before other users connect. Set `oauthScopes` to a subset of the scopes registered on your client. The defaults request profile, booking, event type, and schedule reads. Team, organization, and write scopes are opt-in. Public clients use PKCE.
+The default is `api_key`. With `managed`, people sign in through Corsair Hub with Corsair's Cal OAuth client, and Hub refreshes their tokens; pass `hub` to `createCorsair()`. With `oauth_2`, register an OAuth client in Cal.com and wait for Cal's approval before other users connect. Set `oauthScopes` to a subset of the scopes registered on your client. The defaults request profile, booking, event type, and schedule reads. Team, organization, and write scopes are opt-in. Public clients use PKCE.
 
 ## API coverage
 
@@ -447,7 +447,7 @@ Webhooks and API responses keep stored bookings current. Cal can send events out
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+Auth: API key, OAuth 2.0, Managed OAuth (default API key). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

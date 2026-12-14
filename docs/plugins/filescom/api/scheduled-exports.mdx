@@ -1,0 +1,370 @@
+---
+title: "Files.com API: Scheduled Exports"
+sidebarTitle: "Scheduled Exports"
+description: "Files.com API reference for Scheduled Exports: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduledExports.create`
+
+Create Scheduled Export.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.scheduledExports.create({ name: 'Project Alpha', export_type: 'permission_audit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name for this scheduled export. |
+| `export_type` | `string` | Yes | Export report type. Valid values: folder_size_audit, group_membership_audit, permission_audit, share_link_audit |
+| `export_options` | `object` | No | Options for the report selected by export_type. |
+| `user_id` | `number` | No | Site Admin user who receives the completed export e-mail. |
+| `disabled` | `boolean` | No | If true, this scheduled export will not run. |
+| `trigger` | `daily \| custom_schedule` | No | Schedule trigger type: `daily` or `custom_schedule`. |
+| `interval` | `string` | No | If trigger is `daily`, this specifies how often to run the scheduled export. |
+| `recurring_day` | `number` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[]` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the scheduled export's schedule fields. |
+| `schedule_days_of_week` | `number[]` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[]` | No | Times of day in HH:MM format for the scheduled export schedule. |
+| `schedule_time_zone` | `string` | No | Time zone used by the scheduled export schedule. |
+| `holiday_region` | `string` | No | Optional holiday region used by the scheduled export schedule. |
+
+<AccordionGroup>
+<Accordion title="export_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Scheduled Export ID |
+| `name` | `string \| null` | No | Name for this scheduled export. |
+| `export_type` | `string \| null` | No | Export report type. Valid values: folder_size_audit, group_membership_audit, permission_audit, share_link_audit |
+| `report_name` | `string \| null` | No | Human-readable report name. |
+| `export_options` | `object \| null` | No | Options for the report selected by export_type. |
+| `user_id` | `number \| null` | No | Site Admin user who receives the completed export e-mail. |
+| `disabled` | `boolean \| null` | No | If true, this scheduled export will not run. |
+| `trigger` | `string \| null` | No | Schedule trigger type: `daily` or `custom_schedule`. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run the scheduled export. |
+| `recurring_day` | `number \| null` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[] \| null` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the scheduled export's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format for the scheduled export schedule. |
+| `schedule_time_zone` | `string \| null` | No | Time zone used by the scheduled export schedule. |
+| `holiday_region` | `string \| null` | No | Optional holiday region used by the scheduled export schedule. |
+| `human_readable_schedule` | `string \| null` | No | Human-readable schedule description. |
+| `last_run_at` | `string \| null` | No | Most recent scheduled attempt time, including attempts that failed validation. |
+| `last_export_id` | `number \| null` | No | Most recent Export ID created by this schedule. |
+| `last_error` | `string \| null` | No | Validation error from the most recent scheduled attempt. The schedule remains enabled and retries at its next scheduled time. Cleared when an export is successfully created; does not describe errors during export generation. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+<AccordionGroup>
+<Accordion title="export_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`scheduledExports.delete`
+
+Delete Scheduled Export.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.scheduledExports.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Scheduled Export ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`scheduledExports.get`
+
+Show Scheduled Export.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.scheduledExports.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Scheduled Export ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Scheduled Export ID |
+| `name` | `string \| null` | No | Name for this scheduled export. |
+| `export_type` | `string \| null` | No | Export report type. Valid values: folder_size_audit, group_membership_audit, permission_audit, share_link_audit |
+| `report_name` | `string \| null` | No | Human-readable report name. |
+| `export_options` | `object \| null` | No | Options for the report selected by export_type. |
+| `user_id` | `number \| null` | No | Site Admin user who receives the completed export e-mail. |
+| `disabled` | `boolean \| null` | No | If true, this scheduled export will not run. |
+| `trigger` | `string \| null` | No | Schedule trigger type: `daily` or `custom_schedule`. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run the scheduled export. |
+| `recurring_day` | `number \| null` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[] \| null` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the scheduled export's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format for the scheduled export schedule. |
+| `schedule_time_zone` | `string \| null` | No | Time zone used by the scheduled export schedule. |
+| `holiday_region` | `string \| null` | No | Optional holiday region used by the scheduled export schedule. |
+| `human_readable_schedule` | `string \| null` | No | Human-readable schedule description. |
+| `last_run_at` | `string \| null` | No | Most recent scheduled attempt time, including attempts that failed validation. |
+| `last_export_id` | `number \| null` | No | Most recent Export ID created by this schedule. |
+| `last_error` | `string \| null` | No | Validation error from the most recent scheduled attempt. The schedule remains enabled and retries at its next scheduled time. Cleared when an export is successfully created; does not describe errors during export generation. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+<AccordionGroup>
+<Accordion title="export_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scheduledExports.list`
+
+List Scheduled Exports.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.scheduledExports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `name`, `export_type` or `disabled`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `disabled` and `export_type`. |
+| `filter_prefix` | `object` | No | If set, return records where the specified field is prefixed by the supplied value. Valid fields are `export_type`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_prefix full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  export_type?: string | null,
+  report_name?: string | null,
+  export_options?: {
+  } | null,
+  user_id?: number | null,
+  disabled?: boolean | null,
+  trigger?: string | null,
+  interval?: string | null,
+  recurring_day?: number | null,
+  recurring_days?: number[] | null,
+  schedule_id?: number | null,
+  schedule_days_of_week?: number[] | null,
+  schedule_interval_minutes?: number | null,
+  schedule_times_of_day?: string[] | null,
+  schedule_time_zone?: string | null,
+  holiday_region?: string | null,
+  human_readable_schedule?: string | null,
+  last_run_at?: string | null,
+  last_export_id?: number | null,
+  last_error?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`scheduledExports.update`
+
+Update Scheduled Export.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.scheduledExports.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Scheduled Export ID. |
+| `name` | `string` | No | Name for this scheduled export. |
+| `export_type` | `string` | No | Export report type. Valid values: folder_size_audit, group_membership_audit, permission_audit, share_link_audit |
+| `export_options` | `object` | No | Options for the report selected by export_type. |
+| `user_id` | `number` | No | Site Admin user who receives the completed export e-mail. |
+| `disabled` | `boolean` | No | If true, this scheduled export will not run. |
+| `trigger` | `daily \| custom_schedule` | No | Schedule trigger type: `daily` or `custom_schedule`. |
+| `interval` | `string` | No | If trigger is `daily`, this specifies how often to run the scheduled export. |
+| `recurring_day` | `number` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[]` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the scheduled export's schedule fields. |
+| `schedule_days_of_week` | `number[]` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[]` | No | Times of day in HH:MM format for the scheduled export schedule. |
+| `schedule_time_zone` | `string` | No | Time zone used by the scheduled export schedule. |
+| `holiday_region` | `string` | No | Optional holiday region used by the scheduled export schedule. |
+
+<AccordionGroup>
+<Accordion title="export_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Scheduled Export ID |
+| `name` | `string \| null` | No | Name for this scheduled export. |
+| `export_type` | `string \| null` | No | Export report type. Valid values: folder_size_audit, group_membership_audit, permission_audit, share_link_audit |
+| `report_name` | `string \| null` | No | Human-readable report name. |
+| `export_options` | `object \| null` | No | Options for the report selected by export_type. |
+| `user_id` | `number \| null` | No | Site Admin user who receives the completed export e-mail. |
+| `disabled` | `boolean \| null` | No | If true, this scheduled export will not run. |
+| `trigger` | `string \| null` | No | Schedule trigger type: `daily` or `custom_schedule`. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run the scheduled export. |
+| `recurring_day` | `number \| null` | No | If trigger is `daily`, this selects the day number inside the chosen interval. |
+| `recurring_days` | `number[] \| null` | No | If trigger is `daily`, this selects one or more day numbers inside a `week`, `month`, `quarter`, or `year` interval. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the scheduled export's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, the 0-based weekdays used by the schedule. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day in HH:MM format for the scheduled export schedule. |
+| `schedule_time_zone` | `string \| null` | No | Time zone used by the scheduled export schedule. |
+| `holiday_region` | `string \| null` | No | Optional holiday region used by the scheduled export schedule. |
+| `human_readable_schedule` | `string \| null` | No | Human-readable schedule description. |
+| `last_run_at` | `string \| null` | No | Most recent scheduled attempt time, including attempts that failed validation. |
+| `last_export_id` | `number \| null` | No | Most recent Export ID created by this schedule. |
+| `last_error` | `string \| null` | No | Validation error from the most recent scheduled attempt. The schedule remains enabled and retries at its next scheduled time. Cleared when an export is successfully created; does not describe errors during export generation. |
+| `created_at` | `string \| null` | No | Creation time. |
+| `updated_at` | `string \| null` | No | Last update time. |
+
+<AccordionGroup>
+<Accordion title="export_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

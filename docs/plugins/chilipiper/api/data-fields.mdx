@@ -1,0 +1,613 @@
+---
+title: "Chili Piper API: Data Fields"
+sidebarTitle: "Data Fields"
+description: "Chili Piper API reference for Data Fields: 6 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataFields.create`
+
+[operation: data-field-create] MUTATING Create a custom data field and publish it. Creates a new custom data field and publishes it in a single call — the underlying draft/publish steps are handled internally. Request body: &#123;label, description?, objectType: "Person"|"Company"|"DeanonymizedCompany"|"DeanonymizedPerson", dataType, mappings?: [...], smartParameters?: ["email", ...]&#125; → &#123;reference, objectType, label, dataType, mappings: [...], smartParameters: [...]&#125; Note: dataType list variants (Picklist/RadioButton/Checkbox) require a non-empty values list. smartParameters are lowercase slugs, each unique across the tenant's fields. see: data-field-update (edit it), data-field-set-smart-parameters (change aliases), data-field-list (find references).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.dataFields.create({
+	label: 'example',
+	objectType: 'Person',
+	dataType: {
+		values: ['example'],
+		type: 'Checkbox',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | Human-readable name of the data field. |
+| `description` | `string` | No | Optional free-text description of the data field. |
+| `objectType` | `Person \| Company \| DeanonymizedCompany \| DeanonymizedPerson` | Yes | — |
+| `dataType` | `object` | Yes | — |
+| `mappings` | `object[]` | No | Per-CRM mappings of the data field to a concrete CRM object/field. |
+| `smartParameters` | `string[]` | No | Optional URL-parameter aliases for the new field (lowercase slugs matching [-0-9a-z_]+); each must be unique across the tenant's data fields. Omit to create with none. |
+
+<AccordionGroup>
+<Accordion title="dataType full type">
+
+```text
+{
+  values: string[],
+  type: Checkbox
+} | {
+  type: Date
+} | {
+  type: DateTime
+} | {
+  type: Email
+} | {
+  type: LongText
+} | {
+  type: Number
+} | {
+  type: Phone
+} | {
+  values: string[],
+  type: Picklist
+} | {
+  values: string[],
+  type: RadioButton
+} | {
+  type: ShortText
+} | {
+  type: TrueFalse
+}
+```
+</Accordion>
+
+<Accordion title="mappings full type">
+
+```text
+(
+  {
+    object: string,
+    property: string,
+    overwrite: boolean,
+    type: Hubspot
+  } | {
+    object: string,
+    field: string,
+    overwrite: boolean,
+    type: Marketo
+  } | {
+    object: string,
+    field: string,
+    overwrite: boolean,
+    type: Salesforce
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reference?: string | null,
+  objectType?: string | null,
+  label?: string | null,
+  dataType?: {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  mappings?: (
+    {
+      object?: string | null,
+      property?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    } | {
+      object?: string | null,
+      field?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    } | {
+      object?: string | null,
+      field?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    }
+  )[] | null,
+  smartParameters?: string[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`dataFields.delete`
+
+[operation: data-field-delete] MUTATING — DESTRUCTIVE Delete a custom data field. Deletes a custom data field by reference. Returns 204 No Content on success. Only custom fields can be deleted — default/internal references are rejected. → &#123;&#125; ⚠ irreversible via API see: data-field-get (confirm the field before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.dataFields.delete({ reference: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | The data field's reference: a custom field's UUID, or a default/internal field's stable name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`dataFields.get`
+
+[operation: data-field-get] READ-ONLY Fetch one data field by reference. Fetches one data field by its reference (a custom field's UUID, or a default/internal field's stable name). → &#123;reference, objectType, label, dataType, mappings: [...], smartParameters: [...]&#125; see: data-field-list (find references).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.dataFields.get({ reference: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | The data field's reference: a custom field's UUID, or a default/internal field's stable name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reference?: string | null,
+  objectType?: string | null,
+  label?: string | null,
+  dataType?: {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  mappings?: (
+    {
+      object?: string | null,
+      property?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    } | {
+      object?: string | null,
+      field?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    } | {
+      object?: string | null,
+      field?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    }
+  )[] | null,
+  smartParameters?: string[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`dataFields.list`
+
+[operation: data-field-list] READ-ONLY List the tenant's data fields (custom, default and internal), optionally filtered. Lists the tenant's data fields — custom, default and internal — each with its reference, object type, label, value type and per-CRM mappings. With no filter, returns every field. Optional filters (combined with AND; values in one list combine with OR): name (case-insensitive substring of the label), references, objectTypes, dataTypes (the dataType `type`, e.g. Picklist, Email). → [&#123;reference, objectType: "Person"|"Company"|"DeanonymizedCompany"|"DeanonymizedPerson", label, dataType, mappings: [...], smartParameters: [...]&#125;] Note: reference is a UUID for custom fields, or a stable name for default/internal fields. Only custom fields can be created, updated or deleted; smart parameters can be set on any field. see: data-field-get (one by reference), data-field-create (add a custom field).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.dataFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Case-insensitive substring match on the field label. |
+| `references` | `string[]` | No | Only these references (repeatable): custom UUIDs or default/internal names. |
+| `objectTypes` | `(Person \| Company \| DeanonymizedCompany \| DeanonymizedPerson)[]` | No | Only fields of these object types (repeatable). |
+| `dataTypes` | `(Picklist \| RadioButton \| Checkbox \| TrueFalse \| Phone \| Number \| Email \| ShortText \| LongText \| DateTime \| Date)[]` | No | Only fields of these value types (repeatable), e.g. `Picklist`, `Email`. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reference?: string | null,
+  objectType?: string | null,
+  label?: string | null,
+  dataType?: {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  mappings?: (
+    {
+      object?: string | null,
+      property?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    } | {
+      object?: string | null,
+      field?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    } | {
+      object?: string | null,
+      field?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    }
+  )[] | null,
+  smartParameters?: string[] | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`dataFields.update`
+
+[operation: data-field-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Edit a custom data field and republish. Patches a custom data field, then republishes it. Every field is optional; send only what you want to change and omitted fields keep their current value. Only custom fields can be updated. &#123;label?, description?, objectType?, dataType?, mappings?: [...]&#125; → &#123;reference, objectType, label, dataType, mappings: [...], smartParameters: [...]&#125; Note: this patch does not touch smart parameters; use data-field-set-smart-parameters to change them. see: data-field-get (check the current field before patching), data-field-set-smart-parameters (change aliases).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.dataFields.update({ reference: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | The data field's reference: a custom field's UUID, or a default/internal field's stable name. |
+| `label` | `string` | No | New human-readable name; omit to keep the current name. |
+| `description` | `string` | No | New free-text description; omit to keep the current one. |
+| `objectType` | `Person \| Company \| DeanonymizedCompany \| DeanonymizedPerson` | No | — |
+| `dataType` | `object` | No | — |
+| `mappings` | `object[]` | No | Replacement per-CRM mappings; omit to keep the current mappings. |
+
+<AccordionGroup>
+<Accordion title="dataType full type">
+
+```text
+{
+  values: string[],
+  type: Checkbox
+} | {
+  type: Date
+} | {
+  type: DateTime
+} | {
+  type: Email
+} | {
+  type: LongText
+} | {
+  type: Number
+} | {
+  type: Phone
+} | {
+  values: string[],
+  type: Picklist
+} | {
+  values: string[],
+  type: RadioButton
+} | {
+  type: ShortText
+} | {
+  type: TrueFalse
+}
+```
+</Accordion>
+
+<Accordion title="mappings full type">
+
+```text
+(
+  {
+    object: string,
+    property: string,
+    overwrite: boolean,
+    type: Hubspot
+  } | {
+    object: string,
+    field: string,
+    overwrite: boolean,
+    type: Marketo
+  } | {
+    object: string,
+    field: string,
+    overwrite: boolean,
+    type: Salesforce
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reference?: string | null,
+  objectType?: string | null,
+  label?: string | null,
+  dataType?: {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  mappings?: (
+    {
+      object?: string | null,
+      property?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    } | {
+      object?: string | null,
+      field?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    } | {
+      object?: string | null,
+      field?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    }
+  )[] | null,
+  smartParameters?: string[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSmartParameters
+
+`dataFields.updateSmartParameters`
+
+[operation: data-field-set-smart-parameters] MUTATING — DESTRUCTIVE, IDEMPOTENT Replace a data field's smart parameters (URL-parameter aliases). Replaces the smart parameters (URL-parameter aliases) of a data field, identified by reference. Smart parameters are the lowercase slugs a booking/concierge link can carry as ? = to pre-fill the field. Send the complete desired set; the previous set is replaced. Works for custom, default AND internal fields (unlike update, which is custom-only). Request body: &#123;smartParameters: ["email", "linkedin_email"]&#125; → &#123;reference, objectType, label, dataType, mappings: [...], smartParameters: [...]&#125; Note: each value must be a lowercase slug matching [-0-9a-z_]+ and unique across the tenant's data fields; a duplicate is rejected. Send an empty list to clear all. see: data-field-get (inspect current smart parameters).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.dataFields.updateSmartParameters({ reference: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | The data field's reference: a custom field's UUID, or a default/internal field's stable name. |
+| `smartParameters` | `string[]` | No | The complete desired set of URL-parameter aliases (lowercase slugs matching [-0-9a-z_]+); replaces the field's current smart parameters. Each must be unique across the tenant's data fields. Send an empty list to clear all. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reference?: string | null,
+  objectType?: string | null,
+  label?: string | null,
+  dataType?: {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    values?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  mappings?: (
+    {
+      object?: string | null,
+      property?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    } | {
+      object?: string | null,
+      field?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    } | {
+      object?: string | null,
+      field?: string | null,
+      overwrite?: boolean | null,
+      type?: string | null
+    }
+  )[] | null,
+  smartParameters?: string[] | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

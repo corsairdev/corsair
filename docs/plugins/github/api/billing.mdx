@@ -1,0 +1,884 @@
+---
+title: "GitHub API: Billing"
+sidebarTitle: "Billing"
+description: "GitHub API reference for Billing: 13 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrganizationBudget
+
+`billing.createOrganizationBudget`
+
+Create a budget for an organization. Creates a new budget for an organization. The authenticated user must be an organization admin or billing manager. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.billing.createOrganizationBudget({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `budget_amount` | `number` | No | The budget amount in whole dollars. For license-based products, this represents the number of licenses. |
+| `prevent_further_usage` | `boolean` | No | Whether to prevent additional spending once the budget is exceeded. Set to `false` for an alerting-only budget, including user-level scopes. |
+| `budget_alerting` | `object` | No | — |
+| `budget_scope` | `organization \| repository \| multi_user_customer \| user` | No | The scope of the budget for this organization. - `organization`: Apply the budget to the organization. - `repository`: Apply the budget to a specific repository in the organization. - `multi_user_customer`: Apply a universal budget to all users in the organization. - `user`: Apply the budget to a single user in the organization. `user` and `multi_user_customer` scopes are only supported when `budget_product_sku` is `ai_credits` or `premium_requests`. |
+| `budget_entity_name` | `string` | No | The entity to apply the budget to. The expected value depends on `budget_scope`. - `repository`: The repository name, or `owner/repo`. - `organization`, `multi_user_customer`, and `user`: Not used. For `user`, set the `user` field instead. |
+| `budget_type` | `BundlePricing \| ProductPricing \| SkuPricing` | No | The type of pricing model used by the budget. Determines how `budget_product_sku` is interpreted. - `BundlePricing`: Covers all AI credit SKUs. Set `budget_product_sku` to `ai_credits`. - `ProductPricing`: Covers all SKUs that belong to a product. Set `budget_product_sku` to a product such as `actions` or `packages`. - `SkuPricing`: Covers a single, specific SKU. Set `budget_product_sku` to a SKU such as `actions_linux`. |
+| `budget_product_sku` | `string` | No | A single product or SKU that will be covered in the budget |
+| `user` | `string` | No | The username of the user for `user` scope budgets. This field is required when `budget_scope` is `user`. |
+| `expires_at` | `string` | No | The date the budget will expire in `YYYY-MM-DD` format. Only dates in the future are accepted. If not provided, the budget will not expire. Only supported for budgets with `budget_scope` of `user` |
+
+<AccordionGroup>
+<Accordion title="budget_alerting full type">
+
+```text
+{
+  will_alert?: boolean,
+  alert_recipients?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A message indicating the result of the create operation |
+| `budget` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="budget full type">
+
+```text
+{
+  id?: string | null,
+  budget_scope?: enterprise | organization | repository | cost_center | multi_user_customer | multi_user_cost_center | user | string | null,
+  budget_entity_name?: string | null,
+  user?: string | null,
+  consumed_amount?: number | null,
+  budget_amount?: number | null,
+  prevent_further_usage?: boolean | null,
+  budget_product_sku?: string | null,
+  budget_type?: ProductPricing | string | SkuPricing | string | null,
+  budget_alerting?: {
+    will_alert?: boolean | null,
+    alert_recipients?: (string | null)[] | null
+  } | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBudgetOrg
+
+`billing.deleteBudgetOrg`
+
+Delete a budget for an organization. Deletes a budget by ID for an organization. The authenticated user must be an organization admin or billing manager. GitHub App permission: organization_administration (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.billing.deleteBudgetOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `budget_id` | `string` | Yes | The ID corresponding to the budget. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A message indicating the result of the deletion operation |
+| `id` | `string \| null` | No | The ID of the deleted budget |
+
+
+
+---
+
+## getAllBudgetsOrg
+
+`billing.getAllBudgetsOrg`
+
+Get all budgets for an organization. Gets all budgets for an organization. The authenticated user must be an organization admin or billing manager. Each page returns up to 100 budgets. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.billing.getAllBudgetsOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `per_page` | `number` | No | The number of results per page (max 100). |
+| `scope` | `enterprise \| organization \| repository \| cost_center \| multi_user_customer \| user` | No | Filter budgets by scope type. - `organization`: Budgets scoped to the organization. - `repository`: Budgets scoped to a repository. - `multi_user_customer`: Universal budgets that apply to all users in the organization. - `user`: Budgets scoped to an individual user. |
+| `user` | `string` | No | Filter consumed amount details for budgets by the specified user login. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgets` | `object[] \| null` | No | Array of budget objects for the enterprise |
+| `user` | `string \| null` | No | User login included when the response is scoped with the `user` query parameter. |
+| `effective_budget` | `object \| null` | No | Effective user-level budget details returned when the response is scoped with the `user` query parameter. |
+| `has_next_page` | `boolean \| null` | No | Indicates if there are more pages of results available |
+| `total_count` | `number \| null` | No | Total number of budgets matching the query |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```text
+(
+  {
+    id?: string | null,
+    budget_type?: SkuPricing | string | ProductPricing | string | null,
+    budget_amount?: number | null,
+    prevent_further_usage?: boolean | null,
+    budget_scope?: enterprise | organization | repository | cost_center | multi_user_customer | multi_user_cost_center | user | string | null,
+    budget_entity_name?: string | null,
+    user?: string | null,
+    consumed_amount?: number | null,
+    budget_product_sku?: string | null,
+    budget_alerting?: {
+      will_alert?: boolean | null,
+      alert_recipients?: (string | null)[] | null
+    } | null,
+    expires_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="effective_budget full type">
+
+```text
+{
+  id?: string | null,
+  budget_amount?: number | null,
+  consumed_amount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBudgetOrg
+
+`billing.getBudgetOrg`
+
+Get a budget by ID for an organization. Gets a budget by ID. The authenticated user must be an organization admin or billing manager. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.billing.getBudgetOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `budget_id` | `string` | Yes | The ID corresponding to the budget. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the budget. |
+| `budget_scope` | `enterprise \| organization \| repository \| cost_center \| multi_user_customer \| multi_user_cost_center \| user \| string \| null` | No | The type of scope for the budget |
+| `budget_entity_name` | `string \| null` | No | The name of the entity to apply the budget to |
+| `user` | `string \| null` | No | The user login when the budget is scoped to a single user (`user` scope). |
+| `budget_amount` | `number \| null` | No | The budget amount in whole dollars. For license-based products, this represents the number of licenses. |
+| `prevent_further_usage` | `boolean \| null` | No | Whether to prevent additional spending once the budget is exceeded |
+| `budget_product_sku` | `string \| null` | No | A single product or sku to apply the budget to. |
+| `budget_type` | `ProductPricing \| string \| SkuPricing \| string \| null` | No | The type of pricing for the budget |
+| `budget_alerting` | `object \| null` | No | — |
+| `consumed_amount` | `number \| null` | No | The current usage amount counted toward the budget. How usage is calculated may vary by budget type. |
+
+<AccordionGroup>
+<Accordion title="budget_alerting full type">
+
+```text
+{
+  will_alert?: boolean | null,
+  alert_recipients?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGithubBillingAiCreditUsageReportOrg
+
+`billing.getGithubBillingAiCreditUsageReportOrg`
+
+Get billing AI credit usage report for an organization. Gets a report of AI credit usage for an organization. To use this endpoint, you must be an administrator of an organization within an enterprise or an organization account. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.billing.getGithubBillingAiCreditUsageReportOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `year` | `number` | No | If specified, only return results for a single year. The value of `year` is an integer with four digits representing a year. For example, `2025`. Default value is the current year. |
+| `month` | `number` | No | If specified, only return results for a single month. The value of `month` is an integer between `1` and `12`. Default value is the current month. If no year is specified the default `year` is used. |
+| `day` | `number` | No | If specified, only return results for a single day. The value of `day` is an integer between `1` and `31`. If no `year` or `month` is specified, the default `year` and `month` are used. |
+| `user` | `string` | No | The user name to query usage for. The name is not case sensitive. |
+| `model` | `string` | No | The model name to query usage for. The name is not case sensitive. |
+| `product` | `string` | No | The product name to query usage for. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timePeriod` | `object \| null` | No | — |
+| `organization` | `string \| null` | No | The unique identifier of the organization. |
+| `user` | `string \| null` | No | The name of the user for the usage report. |
+| `product` | `string \| null` | No | The product for the usage report. |
+| `model` | `string \| null` | No | The model for the usage report. |
+| `usageItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timePeriod full type">
+
+```text
+{
+  year?: number | null,
+  month?: number | null,
+  day?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usageItems full type">
+
+```text
+(
+  {
+    product?: string | null,
+    sku?: string | null,
+    model?: string | null,
+    unitType?: string | null,
+    pricePerUnit?: number | null,
+    grossQuantity?: number | null,
+    grossAmount?: number | null,
+    discountQuantity?: number | null,
+    discountAmount?: number | null,
+    netQuantity?: number | null,
+    netAmount?: number | null,
+    tokenInput?: number | null,
+    tokenOutput?: number | null,
+    tokenImageInput?: number | null,
+    tokenImageOutput?: number | null,
+    tokenCacheRead?: number | null,
+    tokenCacheWrite?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGithubBillingAiCreditUsageReportUser
+
+`billing.getGithubBillingAiCreditUsageReportUser`
+
+Get billing AI credit usage report for a user. Gets a report of AI credit usage for a user. GitHub App permission: plan (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.billing.getGithubBillingAiCreditUsageReportUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `year` | `number` | No | If specified, only return results for a single year. The value of `year` is an integer with four digits representing a year. For example, `2025`. Default value is the current year. |
+| `month` | `number` | No | If specified, only return results for a single month. The value of `month` is an integer between `1` and `12`. Default value is the current month. If no year is specified the default `year` is used. |
+| `day` | `number` | No | If specified, only return results for a single day. The value of `day` is an integer between `1` and `31`. If no `year` or `month` is specified, the default `year` and `month` are used. |
+| `model` | `string` | No | The model name to query usage for. The name is not case sensitive. |
+| `product` | `string` | No | The product name to query usage for. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timePeriod` | `object \| null` | No | — |
+| `user` | `string \| null` | No | The unique identifier of the user. |
+| `product` | `string \| null` | No | The product for the usage report. |
+| `model` | `string \| null` | No | The model for the usage report. |
+| `usageItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timePeriod full type">
+
+```text
+{
+  year?: number | null,
+  month?: number | null,
+  day?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usageItems full type">
+
+```text
+(
+  {
+    product?: string | null,
+    sku?: string | null,
+    model?: string | null,
+    unitType?: string | null,
+    pricePerUnit?: number | null,
+    grossQuantity?: number | null,
+    grossAmount?: number | null,
+    discountQuantity?: number | null,
+    discountAmount?: number | null,
+    netQuantity?: number | null,
+    netAmount?: number | null,
+    tokenInput?: number | null,
+    tokenOutput?: number | null,
+    tokenImageInput?: number | null,
+    tokenImageOutput?: number | null,
+    tokenCacheRead?: number | null,
+    tokenCacheWrite?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGithubBillingPremiumRequestUsageReportOrg
+
+`billing.getGithubBillingPremiumRequestUsageReportOrg`
+
+Get billing premium request usage report for an organization. Gets a report of premium request usage for an organization. To use this endpoint, you must be an administrator of an organization within an enterprise or an organization account. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.billing.getGithubBillingPremiumRequestUsageReportOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `year` | `number` | No | If specified, only return results for a single year. The value of `year` is an integer with four digits representing a year. For example, `2025`. Default value is the current year. |
+| `month` | `number` | No | If specified, only return results for a single month. The value of `month` is an integer between `1` and `12`. Default value is the current month. If no year is specified the default `year` is used. |
+| `day` | `number` | No | If specified, only return results for a single day. The value of `day` is an integer between `1` and `31`. If no `year` or `month` is specified, the default `year` and `month` are used. |
+| `user` | `string` | No | The user name to query usage for. The name is not case sensitive. |
+| `model` | `string` | No | The model name to query usage for. The name is not case sensitive. |
+| `product` | `string` | No | The product name to query usage for. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timePeriod` | `object \| null` | No | — |
+| `organization` | `string \| null` | No | The unique identifier of the organization. |
+| `user` | `string \| null` | No | The name of the user for the usage report. |
+| `product` | `string \| null` | No | The product for the usage report. |
+| `model` | `string \| null` | No | The model for the usage report. |
+| `usageItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timePeriod full type">
+
+```text
+{
+  year?: number | null,
+  month?: number | null,
+  day?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usageItems full type">
+
+```text
+(
+  {
+    product?: string | null,
+    sku?: string | null,
+    model?: string | null,
+    unitType?: string | null,
+    pricePerUnit?: number | null,
+    grossQuantity?: number | null,
+    grossAmount?: number | null,
+    discountQuantity?: number | null,
+    discountAmount?: number | null,
+    netQuantity?: number | null,
+    netAmount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGithubBillingPremiumRequestUsageReportUser
+
+`billing.getGithubBillingPremiumRequestUsageReportUser`
+
+Get billing premium request usage report for a user. Gets a report of premium request usage for a user. GitHub App permission: plan (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.billing.getGithubBillingPremiumRequestUsageReportUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `year` | `number` | No | If specified, only return results for a single year. The value of `year` is an integer with four digits representing a year. For example, `2025`. Default value is the current year. |
+| `month` | `number` | No | If specified, only return results for a single month. The value of `month` is an integer between `1` and `12`. Default value is the current month. If no year is specified the default `year` is used. |
+| `day` | `number` | No | If specified, only return results for a single day. The value of `day` is an integer between `1` and `31`. If no `year` or `month` is specified, the default `year` and `month` are used. |
+| `model` | `string` | No | The model name to query usage for. The name is not case sensitive. |
+| `product` | `string` | No | The product name to query usage for. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timePeriod` | `object \| null` | No | — |
+| `user` | `string \| null` | No | The unique identifier of the user. |
+| `product` | `string \| null` | No | The product for the usage report. |
+| `model` | `string \| null` | No | The model for the usage report. |
+| `usageItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timePeriod full type">
+
+```text
+{
+  year?: number | null,
+  month?: number | null,
+  day?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usageItems full type">
+
+```text
+(
+  {
+    product?: string | null,
+    sku?: string | null,
+    model?: string | null,
+    unitType?: string | null,
+    pricePerUnit?: number | null,
+    grossQuantity?: number | null,
+    grossAmount?: number | null,
+    discountQuantity?: number | null,
+    discountAmount?: number | null,
+    netQuantity?: number | null,
+    netAmount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGithubBillingUsageReportOrg
+
+`billing.getGithubBillingUsageReportOrg`
+
+Get billing usage report for an organization. Gets a report of the total usage for an organization. To use this endpoint, you must be an administrator of an organization within an enterprise or an organization account. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.billing.getGithubBillingUsageReportOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `year` | `number` | No | If specified, only return results for a single year. The value of `year` is an integer with four digits representing a year. For example, `2025`. Default value is the current year. |
+| `month` | `number` | No | If specified, only return results for a single month. The value of `month` is an integer between `1` and `12`. If no year is specified the default `year` is used. |
+| `day` | `number` | No | If specified, only return results for a single day. The value of `day` is an integer between `1` and `31`. If no `year` or `month` is specified, the default `year` and `month` are used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usageItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usageItems full type">
+
+```text
+(
+  {
+    date?: string | null,
+    product?: string | null,
+    sku?: string | null,
+    quantity?: number | null,
+    unitType?: string | null,
+    pricePerUnit?: number | null,
+    grossAmount?: number | null,
+    discountAmount?: number | null,
+    netAmount?: number | null,
+    organizationName?: string | null,
+    repositoryName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGithubBillingUsageReportUser
+
+`billing.getGithubBillingUsageReportUser`
+
+Get billing usage report for a user. Gets a report of the total usage for a user. GitHub App permission: plan (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.billing.getGithubBillingUsageReportUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `year` | `number` | No | If specified, only return results for a single year. The value of `year` is an integer with four digits representing a year. For example, `2025`. Default value is the current year. |
+| `month` | `number` | No | If specified, only return results for a single month. The value of `month` is an integer between `1` and `12`. If no year is specified the default `year` is used. |
+| `day` | `number` | No | If specified, only return results for a single day. The value of `day` is an integer between `1` and `31`. If no `year` or `month` is specified, the default `year` and `month` are used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usageItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usageItems full type">
+
+```text
+(
+  {
+    date?: string | null,
+    product?: string | null,
+    sku?: string | null,
+    quantity?: number | null,
+    unitType?: string | null,
+    pricePerUnit?: number | null,
+    grossAmount?: number | null,
+    discountAmount?: number | null,
+    netAmount?: number | null,
+    repositoryName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGithubBillingUsageSummaryReportOrg
+
+`billing.getGithubBillingUsageSummaryReportOrg`
+
+Get billing usage summary for an organization. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.billing.getGithubBillingUsageSummaryReportOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `year` | `number` | No | If specified, only return results for a single year. The value of `year` is an integer with four digits representing a year. For example, `2025`. Default value is the current year. |
+| `month` | `number` | No | If specified, only return results for a single month. The value of `month` is an integer between `1` and `12`. Default value is the current month. If no year is specified the default `year` is used. |
+| `day` | `number` | No | If specified, only return results for a single day. The value of `day` is an integer between `1` and `31`. If no `year` or `month` is specified, the default `year` and `month` are used. |
+| `repository` | `string` | No | The repository name to query for usage in the format owner/repository. |
+| `product` | `string` | No | The product name to query usage for. The name is not case sensitive. |
+| `sku` | `string` | No | The SKU to query for usage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timePeriod` | `object \| null` | No | — |
+| `organization` | `string \| null` | No | The unique identifier of the organization. |
+| `repository` | `string \| null` | No | The name of the repository for the usage report. |
+| `product` | `string \| null` | No | The product for the usage report. |
+| `sku` | `string \| null` | No | The SKU for the usage report. |
+| `usageItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timePeriod full type">
+
+```text
+{
+  year?: number | null,
+  month?: number | null,
+  day?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usageItems full type">
+
+```text
+(
+  {
+    product?: string | null,
+    sku?: string | null,
+    unitType?: string | null,
+    pricePerUnit?: number | null,
+    grossQuantity?: number | null,
+    grossAmount?: number | null,
+    discountQuantity?: number | null,
+    discountAmount?: number | null,
+    netQuantity?: number | null,
+    netAmount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGithubBillingUsageSummaryReportUser
+
+`billing.getGithubBillingUsageSummaryReportUser`
+
+Get billing usage summary for a user. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. GitHub App permission: plan (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.billing.getGithubBillingUsageSummaryReportUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `year` | `number` | No | If specified, only return results for a single year. The value of `year` is an integer with four digits representing a year. For example, `2025`. Default value is the current year. |
+| `month` | `number` | No | If specified, only return results for a single month. The value of `month` is an integer between `1` and `12`. Default value is the current month. If no year is specified the default `year` is used. |
+| `day` | `number` | No | If specified, only return results for a single day. The value of `day` is an integer between `1` and `31`. If no `year` or `month` is specified, the default `year` and `month` are used. |
+| `repository` | `string` | No | The repository name to query for usage in the format owner/repository. |
+| `product` | `string` | No | The product name to query usage for. The name is not case sensitive. |
+| `sku` | `string` | No | The SKU to query for usage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timePeriod` | `object \| null` | No | — |
+| `user` | `string \| null` | No | The unique identifier of the user. |
+| `repository` | `string \| null` | No | The name of the repository for the usage report. |
+| `product` | `string \| null` | No | The product for the usage report. |
+| `sku` | `string \| null` | No | The SKU for the usage report. |
+| `usageItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timePeriod full type">
+
+```text
+{
+  year?: number | null,
+  month?: number | null,
+  day?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usageItems full type">
+
+```text
+(
+  {
+    product?: string | null,
+    sku?: string | null,
+    unitType?: string | null,
+    pricePerUnit?: number | null,
+    grossQuantity?: number | null,
+    grossAmount?: number | null,
+    discountQuantity?: number | null,
+    discountAmount?: number | null,
+    netQuantity?: number | null,
+    netAmount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBudgetOrg
+
+`billing.updateBudgetOrg`
+
+Update a budget for an organization. Updates an existing budget for an organization. The authenticated user must be an organization admin or billing manager. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.billing.updateBudgetOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `budget_id` | `string` | Yes | The ID corresponding to the budget. |
+| `budget_amount` | `number` | No | The budget amount in whole dollars. For license-based products, this represents the number of licenses. |
+| `prevent_further_usage` | `boolean` | No | Whether to prevent additional spending once the budget is exceeded. Set to `false` for an alerting-only budget, including user-level scopes. |
+| `budget_alerting` | `object` | No | — |
+| `expires_at` | `string \| null \| 0` | No | The date the budget will expire in `YYYY-MM-DD` format. Only dates in the future are accepted. If not set, the budget will not expire. Setting to `null` or `0` will remove the expiration date from a budget if set. Only supported for existing user-scoped budgets. |
+
+<AccordionGroup>
+<Accordion title="budget_alerting full type">
+
+```text
+{
+  will_alert?: boolean,
+  alert_recipients?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A message indicating the result of the update operation |
+| `budget` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="budget full type">
+
+```text
+{
+  id?: string | null,
+  budget_scope?: enterprise | organization | repository | cost_center | multi_user_customer | multi_user_cost_center | user | string | null,
+  budget_entity_name?: string | null,
+  user?: string | null,
+  consumed_amount?: number | null,
+  budget_amount?: number | null,
+  prevent_further_usage?: boolean | null,
+  budget_product_sku?: string | null,
+  budget_type?: ProductPricing | string | SkuPricing | string | null,
+  budget_alerting?: {
+    will_alert?: boolean | null,
+    alert_recipients?: (string | null)[] | null
+  } | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

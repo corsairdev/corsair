@@ -1,0 +1,273 @@
+---
+title: "Teamleader Focus API: Deal Pipelines"
+sidebarTitle: "Deal Pipelines"
+description: "Teamleader Focus API reference for Deal Pipelines: 6 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dealPipelines.create`
+
+Create a new deal pipeline. Needs `name`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.dealPipelines.create({ name: 'Primary Pipeline' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`dealPipelines.delete`
+
+Delete a deal pipeline. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.dealPipelines.delete({
+	id: 'f350e48a-fbc3-0a79-e62a-53aa1ae86d44',
+	migrate_phases: [{ old_phase_id: '57785244-0d45-0f01-9c18-5ce1cb68e4c1', new_phase_id: '29648aea-52f9-09f7-8e1e-cc5c08b4c742' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `migrate_phases` | `object[]` | No | Array of phase ids to migrate deals to |
+
+<AccordionGroup>
+<Accordion title="migrate_phases full type">
+
+```text
+{
+  old_phase_id: string,
+  new_phase_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## duplicate
+
+`dealPipelines.duplicate`
+
+Create a new deal pipeline by duplicating an existing one. Needs `id`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.dealPipelines.duplicate({ id: 'f350e48a-fbc3-0a79-e62a-53aa1ae86d44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id from source pipeline |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`dealPipelines.list`
+
+Get a list of all deal pipelines. Takes `filter`, `page`. Filters: `ids`, `status`, `term`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.dealPipelines.list({
+	filter: {
+		ids: ['3453e3c8-7ef6-598e-8f19-28f155e705fd'],
+		status: ['open'],
+		term: 'Sales',
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  status?: (open | pending_deletion)[],
+  term?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  meta?: {
+    page?: {
+      size?: number | null,
+      number?: number | null
+    } | null,
+    matches?: number & number | null,
+    default?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markAsDefault
+
+`dealPipelines.markAsDefault`
+
+Mark a pipeline as default. Needs `id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.dealPipelines.markAsDefault({ id: 'f350e48a-fbc3-0a79-e62a-53aa1ae86d44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`dealPipelines.update`
+
+Update a single deal pipeline. Needs `id`, `name`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.dealPipelines.update({ id: '254dc5ee-f8de-0791-9e31-a4f7817e64d2', name: 'Main Pipeline' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

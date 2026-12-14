@@ -1,0 +1,161 @@
+---
+title: "Procore API: Specification Uploads"
+sidebarTitle: "Specification Uploads"
+description: "Procore API reference for Specification Uploads: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`specificationUploads.create`
+
+Create specification upload. Upload Specifications that will be pending review.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.specificationUploads.create({ project_id: 6778, specification_set_id: 1144, spec_format: 'CSI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | The ID of the project to upload to |
+| `specification_set_id` | `number` | Yes | The ID of the specification set to upload to |
+| `specification_section_id` | `number` | No | The ID of a Specification Section to apply to all pages in the attached file. If present, the upload will not require review unless the Specification Section is deleted during processing. |
+| `default_revision` | `string` | No | A default revision designation to be applied to Specification Section Revisions generated from this upload |
+| `files` | `string[]` | No | One or more files in PDF format to include in the upload (limited to one if specification_section_id is set). *To upload drawings you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `files[]` as files. *Required only if upload_uuids is empty |
+| `upload_uuids` | `string[]` | No | Array of uploaded files UUIDs. *Required only if files is empty |
+| `issued_date` | `string` | No | The date when the specifications were issued by the design team |
+| `received_date` | `string` | No | The date when the specifications were received by the GC |
+| `ignore_number` | `string` | No | Numbers that resemble a spec section number can make it difficult to accurately split up and auto-label the spec sections. This field contains a number flagged to be ignored by the OCR technology and therefore not read as a spec section number, which should improve upload results |
+| `spec_format` | `CSI \| NCS \| no_format` | Yes | Specification format to apply to the upload. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  issued_date?: string | number | null | null,
+  received_date?: string | number | null | null,
+  status?: string | number | null,
+  spec_format?: string | null,
+  specification_set_id?: number | string | null,
+  locale?: string | number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`specificationUploads.delete`
+
+Delete Specification Upload. Delete an existing Specification Upload in the specified Project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.specificationUploads.delete({ company_id: '8', project_id: '6778', specification_upload_id: '229884' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `specification_upload_id` | `string` | Yes | Unique identifier for the specification upload. |
+| `specification_area_id` | `string` | No | Unique identifier for the specification area. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`specificationUploads.list`
+
+List Specification Uploads. List the Specification Uploads in a Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.specificationUploads.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | The ID of the project to upload to |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: string,
+  specification_set_id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  issued_date?: string | number | null | null,
+  received_date?: string | number | null | null,
+  status?: string | number | null,
+  spec_format?: string | null,
+  specification_set_id?: number | string | null,
+  locale?: string | number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

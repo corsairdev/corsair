@@ -1,0 +1,1135 @@
+---
+title: "DeployHQ API: Deployments"
+sidebarTitle: "Deployments"
+description: "DeployHQ API reference for Deployments: 7 `deployhq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DeployHQ API reference](/plugins/deployhq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## abortProjectDeployment
+
+`deployments.abortProjectDeployment`
+
+Abort a running deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deployhq.api.deployments.abortProjectDeployment({ project_id: 'test', id: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## createProjectDeployment
+
+`deployments.createProjectDeployment`
+
+Queue, preview or schedule a deployment
+
+**Risk:** `write`
+
+```ts
+await corsair.deployhq.api.deployments.createProjectDeployment({
+	project_id: 'test',
+	body: {
+		deployment: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  deployment: {
+    start_revision?: string,
+    end_revision?: string,
+    copy_config_files?: boolean,
+    notification_addresses?: string,
+    branch?: string,
+    parent_identifier?: string,
+    server_identifier?: string,
+    run_build_commands?: boolean,
+    use_build_cache?: boolean,
+    config_files_deployment?: boolean,
+    mode?: string,
+    use_latest?: boolean,
+    skip_if_not_changes?: boolean
+  },
+  schedule?: {
+    frequency?: string,
+    future?: {
+      day?: number,
+      month?: number,
+      year?: number,
+      hour?: number,
+      minute?: number
+    },
+    daily?: {
+      hour?: number,
+      minute?: number
+    },
+    weekly?: {
+      weekday?: number,
+      hour?: number,
+      minute?: number
+    },
+    monthly?: {
+      day?: number,
+      hour?: number,
+      minute?: number
+    },
+    custom?: {
+      schedule?: string,
+      hour?: number,
+      minute?: number
+    }
+  },
+  save_server_branch?: string,
+  deployment_overview?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| null` | No | — |
+| `servers` | `object[] \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `deployer` | `null \| string \| null` | No | — |
+| `deployer_avatar` | `null \| string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `start_revision` | `object \| null` | No | — |
+| `end_revision` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timestamps` | `object \| null` | No | — |
+| `files` | `object \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `legacy` | `boolean \| null` | No | — |
+| `deferred` | `boolean \| null` | No | — |
+| `config_files_deployment` | `boolean \| null` | No | — |
+| `overview` | `null \| string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `archived_at` | `null \| string \| null` | No | — |
+| `log_summary` | `null \| string \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="servers full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null,
+  name?: string | null,
+  protocol_type?: string | null,
+  server_path?: string | null,
+  last_revision?: string | null,
+  preferred_branch?: string | null,
+  branch?: string | null,
+  notify_email?: string | null,
+  server_group_identifier?: null | string | null,
+  auto_deploy?: boolean | null,
+  environment?: string | null,
+  enabled?: boolean | null,
+  agent?: null | string | null,
+  atomic?: boolean | null,
+  atomic_strategy?: string | null,
+  atomic_retention?: number | null,
+  use_compression?: boolean | null,
+  use_accelerated_transfer?: boolean | null,
+  use_parallel_upload?: boolean | null,
+  root_path?: string | null,
+  position?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  connection_checked_at?: null | string | null,
+  connection_error_message?: null | string | null,
+  hostname?: string | null,
+  username?: string | null,
+  port?: string | number | null,
+  use_ssh_keys?: boolean | null,
+  host_key?: string | null,
+  unlink_before_upload?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | null,
+  permalink?: string | null,
+  identifier?: string | null,
+  public_key?: string | null,
+  repository?: {
+    scm_type?: string | null,
+    url?: string | null,
+    port?: null | number | null,
+    username?: null | string | null,
+    branch?: string | null,
+    cached?: boolean | null,
+    hosting_service?: {
+      name?: string | null,
+      url?: string | null,
+      tree_url?: string | null,
+      commits_url?: string | null
+    } | null
+  } | null,
+  repository_url?: string | null,
+  zone?: string | null,
+  last_deployed_at?: string | null,
+  folder?: null | string | null,
+  auto_deploy_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="start_revision full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="end_revision full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timestamps full type">
+
+```text
+{
+  queued_at?: string | null,
+  started_at?: null | string | null,
+  completed_at?: null | string | null,
+  duration?: null | string | null,
+  runs_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+Record<string, {
+  changed?: JsonValue[] | null,
+  removed?: JsonValue[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  copy_config_files?: boolean | null,
+  notification_addresses?: string | null,
+  skip_project_files?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  stage?: string | null,
+  identifier?: string | null,
+  server?: null | string | null,
+  total_items?: null | string | null,
+  completed_items?: null | string | null,
+  description?: string | null,
+  status?: string | null,
+  logs?: boolean | null,
+  explainable?: boolean | null,
+  deployment_started_at?: null | string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectDeploymentById
+
+`deployments.getProjectDeploymentById`
+
+View a deployment
+
+**Risk:** `read`
+
+```ts
+await corsair.deployhq.api.deployments.getProjectDeploymentById({ project_id: 'test', id: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| null` | No | — |
+| `servers` | `object[] \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `deployer` | `null \| string \| null` | No | — |
+| `deployer_avatar` | `null \| string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `start_revision` | `object \| null` | No | — |
+| `end_revision` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timestamps` | `object \| null` | No | — |
+| `files` | `object \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `legacy` | `boolean \| null` | No | — |
+| `deferred` | `boolean \| null` | No | — |
+| `config_files_deployment` | `boolean \| null` | No | — |
+| `overview` | `null \| string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `archived_at` | `null \| string \| null` | No | — |
+| `log_summary` | `null \| string \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="servers full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null,
+  name?: string | null,
+  protocol_type?: string | null,
+  server_path?: string | null,
+  last_revision?: string | null,
+  preferred_branch?: string | null,
+  branch?: string | null,
+  notify_email?: string | null,
+  server_group_identifier?: null | string | null,
+  auto_deploy?: boolean | null,
+  environment?: string | null,
+  enabled?: boolean | null,
+  agent?: null | string | null,
+  atomic?: boolean | null,
+  atomic_strategy?: string | null,
+  atomic_retention?: number | null,
+  use_compression?: boolean | null,
+  use_accelerated_transfer?: boolean | null,
+  use_parallel_upload?: boolean | null,
+  root_path?: string | null,
+  position?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  connection_checked_at?: null | string | null,
+  connection_error_message?: null | string | null,
+  hostname?: string | null,
+  username?: string | null,
+  port?: string | number | null,
+  use_ssh_keys?: boolean | null,
+  host_key?: string | null,
+  unlink_before_upload?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | null,
+  permalink?: string | null,
+  identifier?: string | null,
+  public_key?: string | null,
+  repository?: {
+    scm_type?: string | null,
+    url?: string | null,
+    port?: null | number | null,
+    username?: null | string | null,
+    branch?: string | null,
+    cached?: boolean | null,
+    hosting_service?: {
+      name?: string | null,
+      url?: string | null,
+      tree_url?: string | null,
+      commits_url?: string | null
+    } | null
+  } | null,
+  repository_url?: string | null,
+  zone?: string | null,
+  last_deployed_at?: string | null,
+  folder?: null | string | null,
+  auto_deploy_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="start_revision full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="end_revision full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timestamps full type">
+
+```text
+{
+  queued_at?: string | null,
+  started_at?: null | string | null,
+  completed_at?: null | string | null,
+  duration?: null | string | null,
+  runs_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+Record<string, {
+  changed?: JsonValue[] | null,
+  removed?: JsonValue[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  copy_config_files?: boolean | null,
+  notification_addresses?: string | null,
+  skip_project_files?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  stage?: string | null,
+  identifier?: string | null,
+  server?: null | string | null,
+  total_items?: null | string | null,
+  completed_items?: null | string | null,
+  description?: string | null,
+  status?: string | null,
+  logs?: boolean | null,
+  explainable?: boolean | null,
+  deployment_started_at?: null | string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectDeployments
+
+`deployments.listProjectDeployments`
+
+List deployments for a project
+
+**Risk:** `read`
+
+```ts
+await corsair.deployhq.api.deployments.listProjectDeployments({
+	project_id: 'test',
+	page: 1,
+	per_page: 1,
+	to: 'test',
+	currently_running: 'test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `to` | `string` | No | — |
+| `currently_running` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  offset?: number | null,
+  total_records?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+{
+  identifier?: string | null,
+  servers?: {
+    id?: number | null,
+    identifier?: string | null,
+    name?: string | null,
+    protocol_type?: string | null,
+    server_path?: string | null,
+    last_revision?: string | null,
+    preferred_branch?: string | null,
+    branch?: string | null,
+    notify_email?: string | null,
+    server_group_identifier?: null | string | null,
+    auto_deploy?: boolean | null,
+    environment?: string | null,
+    enabled?: boolean | null,
+    agent?: null | string | null,
+    atomic?: boolean | null,
+    atomic_strategy?: string | null,
+    atomic_retention?: number | null,
+    use_compression?: boolean | null,
+    use_accelerated_transfer?: boolean | null,
+    use_parallel_upload?: boolean | null,
+    root_path?: string | null,
+    position?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    connection_checked_at?: null | string | null,
+    connection_error_message?: null | string | null,
+    hostname?: string | null,
+    username?: string | null,
+    port?: string | number | null,
+    use_ssh_keys?: boolean | null,
+    host_key?: string | null,
+    unlink_before_upload?: boolean | null
+  }[] | null,
+  project?: {
+    name?: string | null,
+    permalink?: string | null,
+    identifier?: string | null,
+    public_key?: string | null,
+    repository?: {
+      scm_type?: string | null,
+      url?: string | null,
+      port?: null | number | null,
+      username?: null | string | null,
+      branch?: string | null,
+      cached?: boolean | null,
+      hosting_service?: {
+        name?: string | null,
+        url?: string | null,
+        tree_url?: string | null,
+        commits_url?: string | null
+      } | null
+    } | null,
+    repository_url?: string | null,
+    zone?: string | null,
+    last_deployed_at?: string | null,
+    folder?: null | string | null,
+    auto_deploy_url?: string | null
+  } | null,
+  deployer?: null | string | null,
+  deployer_avatar?: null | string | null,
+  branch?: string | null,
+  start_revision?: {
+    ref?: string | null
+  } | null,
+  end_revision?: {
+    ref?: string | null
+  } | null,
+  status?: string | null,
+  timestamps?: {
+    queued_at?: string | null,
+    started_at?: null | string | null,
+    completed_at?: null | string | null,
+    duration?: null | string | null,
+    runs_at?: string | null
+  } | null,
+  files?: Record<string, {
+    changed?: JsonValue[] | null,
+    removed?: JsonValue[] | null
+  }> | null,
+  configuration?: {
+    copy_config_files?: boolean | null,
+    notification_addresses?: string | null,
+    skip_project_files?: boolean | null
+  } | null,
+  legacy?: boolean | null,
+  deferred?: boolean | null,
+  config_files_deployment?: boolean | null,
+  overview?: null | string | null,
+  metadata?: {
+  } | null,
+  archived?: boolean | null,
+  archived_at?: null | string | null,
+  log_summary?: null | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectDeploymentStepLogs
+
+`deployments.listProjectDeploymentStepLogs`
+
+List log entries for a deployment step
+
+**Risk:** `read`
+
+```ts
+await corsair.deployhq.api.deployments.listProjectDeploymentStepLogs({
+	project_id: 'test',
+	deployment_id: 'test',
+	step_id: 'test',
+	before: 1,
+	download: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `step_id` | `string` | Yes | — |
+| `before` | `number` | No | — |
+| `download` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  step?: string | null,
+  message?: string | null,
+  detail?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retryProjectDeploymentRetry
+
+`deployments.retryProjectDeploymentRetry`
+
+Retry a deployment
+
+**Risk:** `write`
+
+```ts
+await corsair.deployhq.api.deployments.retryProjectDeploymentRetry({ project_id: 'test', id: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| null` | No | — |
+| `servers` | `object[] \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `deployer` | `null \| string \| null` | No | — |
+| `deployer_avatar` | `null \| string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `start_revision` | `object \| null` | No | — |
+| `end_revision` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timestamps` | `object \| null` | No | — |
+| `files` | `object \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `legacy` | `boolean \| null` | No | — |
+| `deferred` | `boolean \| null` | No | — |
+| `config_files_deployment` | `boolean \| null` | No | — |
+| `overview` | `null \| string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `archived_at` | `null \| string \| null` | No | — |
+| `log_summary` | `null \| string \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="servers full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null,
+  name?: string | null,
+  protocol_type?: string | null,
+  server_path?: string | null,
+  last_revision?: string | null,
+  preferred_branch?: string | null,
+  branch?: string | null,
+  notify_email?: string | null,
+  server_group_identifier?: null | string | null,
+  auto_deploy?: boolean | null,
+  environment?: string | null,
+  enabled?: boolean | null,
+  agent?: null | string | null,
+  atomic?: boolean | null,
+  atomic_strategy?: string | null,
+  atomic_retention?: number | null,
+  use_compression?: boolean | null,
+  use_accelerated_transfer?: boolean | null,
+  use_parallel_upload?: boolean | null,
+  root_path?: string | null,
+  position?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  connection_checked_at?: null | string | null,
+  connection_error_message?: null | string | null,
+  hostname?: string | null,
+  username?: string | null,
+  port?: string | number | null,
+  use_ssh_keys?: boolean | null,
+  host_key?: string | null,
+  unlink_before_upload?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | null,
+  permalink?: string | null,
+  identifier?: string | null,
+  public_key?: string | null,
+  repository?: {
+    scm_type?: string | null,
+    url?: string | null,
+    port?: null | number | null,
+    username?: null | string | null,
+    branch?: string | null,
+    cached?: boolean | null,
+    hosting_service?: {
+      name?: string | null,
+      url?: string | null,
+      tree_url?: string | null,
+      commits_url?: string | null
+    } | null
+  } | null,
+  repository_url?: string | null,
+  zone?: string | null,
+  last_deployed_at?: string | null,
+  folder?: null | string | null,
+  auto_deploy_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="start_revision full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="end_revision full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timestamps full type">
+
+```text
+{
+  queued_at?: string | null,
+  started_at?: null | string | null,
+  completed_at?: null | string | null,
+  duration?: null | string | null,
+  runs_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+Record<string, {
+  changed?: JsonValue[] | null,
+  removed?: JsonValue[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  copy_config_files?: boolean | null,
+  notification_addresses?: string | null,
+  skip_project_files?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  stage?: string | null,
+  identifier?: string | null,
+  server?: null | string | null,
+  total_items?: null | string | null,
+  completed_items?: null | string | null,
+  description?: string | null,
+  status?: string | null,
+  logs?: boolean | null,
+  explainable?: boolean | null,
+  deployment_started_at?: null | string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rollbackProjectDeployment
+
+`deployments.rollbackProjectDeployment`
+
+Rollback a deployment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deployhq.api.deployments.rollbackProjectDeployment({
+	project_id: 'test',
+	id: 'test',
+	mode: 'test',
+	copy_config_files: false,
+	run_build_commands: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `mode` | `string` | No | — |
+| `copy_config_files` | `boolean` | No | — |
+| `run_build_commands` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| null` | No | — |
+| `servers` | `object[] \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `deployer` | `null \| string \| null` | No | — |
+| `deployer_avatar` | `null \| string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `start_revision` | `object \| null` | No | — |
+| `end_revision` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `timestamps` | `object \| null` | No | — |
+| `files` | `object \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `legacy` | `boolean \| null` | No | — |
+| `deferred` | `boolean \| null` | No | — |
+| `config_files_deployment` | `boolean \| null` | No | — |
+| `overview` | `null \| string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `archived_at` | `null \| string \| null` | No | — |
+| `log_summary` | `null \| string \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="servers full type">
+
+```text
+{
+  id?: number | null,
+  identifier?: string | null,
+  name?: string | null,
+  protocol_type?: string | null,
+  server_path?: string | null,
+  last_revision?: string | null,
+  preferred_branch?: string | null,
+  branch?: string | null,
+  notify_email?: string | null,
+  server_group_identifier?: null | string | null,
+  auto_deploy?: boolean | null,
+  environment?: string | null,
+  enabled?: boolean | null,
+  agent?: null | string | null,
+  atomic?: boolean | null,
+  atomic_strategy?: string | null,
+  atomic_retention?: number | null,
+  use_compression?: boolean | null,
+  use_accelerated_transfer?: boolean | null,
+  use_parallel_upload?: boolean | null,
+  root_path?: string | null,
+  position?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  connection_checked_at?: null | string | null,
+  connection_error_message?: null | string | null,
+  hostname?: string | null,
+  username?: string | null,
+  port?: string | number | null,
+  use_ssh_keys?: boolean | null,
+  host_key?: string | null,
+  unlink_before_upload?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | null,
+  permalink?: string | null,
+  identifier?: string | null,
+  public_key?: string | null,
+  repository?: {
+    scm_type?: string | null,
+    url?: string | null,
+    port?: null | number | null,
+    username?: null | string | null,
+    branch?: string | null,
+    cached?: boolean | null,
+    hosting_service?: {
+      name?: string | null,
+      url?: string | null,
+      tree_url?: string | null,
+      commits_url?: string | null
+    } | null
+  } | null,
+  repository_url?: string | null,
+  zone?: string | null,
+  last_deployed_at?: string | null,
+  folder?: null | string | null,
+  auto_deploy_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="start_revision full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="end_revision full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timestamps full type">
+
+```text
+{
+  queued_at?: string | null,
+  started_at?: null | string | null,
+  completed_at?: null | string | null,
+  duration?: null | string | null,
+  runs_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+Record<string, {
+  changed?: JsonValue[] | null,
+  removed?: JsonValue[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  copy_config_files?: boolean | null,
+  notification_addresses?: string | null,
+  skip_project_files?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  stage?: string | null,
+  identifier?: string | null,
+  server?: null | string | null,
+  total_items?: null | string | null,
+  completed_items?: null | string | null,
+  description?: string | null,
+  status?: string | null,
+  logs?: boolean | null,
+  explainable?: boolean | null,
+  deployment_started_at?: null | string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

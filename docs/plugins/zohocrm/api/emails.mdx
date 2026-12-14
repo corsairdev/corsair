@@ -1,0 +1,950 @@
+---
+title: "Zoho CRM API: Emails"
+sidebarTitle: "Emails"
+description: "Zoho CRM API reference for Emails: 15 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associate
+
+`emails.associate`
+
+Associate Email. Associates an email with a specific record in a module, creating a link between the email and the CRM record.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.emails.associate({
+	module: 'Leads',
+	recordId: '4876876000000333001',
+	data: [{
+		from: { email: 'ada@example.com' },
+		to: [{ email: 'ada@example.com' }],
+		subject: 'example',
+		content: 'example',
+		original_message_id: 'example',
+		sent: true,
+		date_time: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | The API name of the module containing the record. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module API names. |
+| `recordId` | `string` | Yes | The unique ID of the record to associate the email with. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve record IDs. |
+| `data` | `object[]` | Yes | List of email objects to associate with the record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from: {
+    user_name?: string,
+    email: string
+  },
+  to: {
+    user_name?: string,
+    email: string
+  }[],
+  cc?: {
+    user_name?: string,
+    email: string
+  }[],
+  bcc?: {
+    user_name?: string,
+    email: string
+  }[],
+  subject: string,
+  content: string,
+  mail_format?: text | html,
+  original_message_id: string,
+  sent: boolean,
+  date_time: string,
+  attachments?: {
+    id: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Emails` | `object[] \| null` | No | Array of result statuses for each email association operation. |
+
+<AccordionGroup>
+<Accordion title="Emails full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    message_id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadAttachments
+
+`emails.downloadAttachments`
+
+Download an email attachment. To download the binary content of an attachment that belongs to an email associated with a record in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.emails.downloadAttachments({
+	module: 'Leads',
+	recordId: '4876876000000333001',
+	user_id: 1,
+	message_id: 'example',
+	id: '4876876000000333001',
+	name: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the CRM module that contains the record associated with the email. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for module details. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record that the email is associated with. |
+| `user_id` | `number \| string` | Yes | Specify the unique ID of the user who sent the email. Refer to the [Get Users](users.yaml#$.paths./users.get) resource for valid values. |
+| `message_id` | `string` | Yes | The message ID you get in the response when you send an email. Refer to the "message_id" key in the response of [Send Mail API](send_mail.yaml#$.paths.//&#123;moduleName&#125;/&#123;id&#125;/actions/send_mail.post) or [Get Emails](emails.yaml#$.paths./&#123;moduleApiName&#125;/&#123;id&#125;/Emails.get) of a Record API to get the message ID. |
+| `id` | `string` | Yes | Specify the unique ID of the attachment to download. |
+| `name` | `string` | Yes | Specify the file name of the attachment to download. You can get this from the response of [Get Emails API](emails.yaml#$.paths./&#123;moduleApiName&#125;/&#123;id&#125;/Emails.get). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadInlineImages
+
+`emails.downloadInlineImages`
+
+Download an inline image from an email. To download an inline image embedded in an email associated with a record in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.emails.downloadInlineImages({
+	module: 'Leads',
+	recordId: '4876876000000333001',
+	user_id: 1,
+	message_id: 'example',
+	id: '4876876000000333001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module to which the record belongs. Supported modules include Leads, Accounts, Contacts, Deals, Quotes, Invoices, Sales Orders, Purchase Orders, and custom modules. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record associated with the email containing the inline image. |
+| `user_id` | `number \| string` | Yes | The unique ID of the record owner whose email you want to retrieve. Use the [Get Users API](users.yaml#$.paths./users.get) to get the user's ID. |
+| `message_id` | `string` | Yes | Specify the message ID of the email containing the inline image. Refer to the **message_id** key in the response of [Send Mail API](send_mail.yaml#$.paths./&#123;moduleName&#125;/&#123;id&#125;/actions/send_mail.post) or [Get Emails API](emails.yaml#$.paths./&#123;moduleApiName&#125;/&#123;id&#125;/Emails.get) to obtain this ID. |
+| `id` | `string` | Yes | Specify the unique ID of the inline image to download. Refer to the **img_id** property in the **content** key of the [Get Emails API](emails.yaml#$.paths./&#123;moduleApiName&#125;/&#123;id&#125;/Emails.get) response to obtain this ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getSharingDetails
+
+`emails.getSharingDetails`
+
+Get email sharing details for a record. To retrieve the email sharing details for a specific record in your Zoho CRM organization, including the users whose email accounts are accessible and the available email filter options for the record's email view.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.emails.getSharingDetails({ moduleApiName: 'Leads', id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `Leads \| Contacts \| Accounts \| Deals \| CustomModule1` | Yes | Specifies the **API name** of the module for which you want to retrieve the email sharing details. Possible values: **Leads**, **Contacts**, **Accounts**, **Deals**, **CustomModule1**. Refer to the [Retrieve CRM module metadata](modules.json#$.paths./settings/modules.get) resource for valid values. |
+| `id` | `string` | Yes | Specify the **ID** of the **record** for which you want to retrieve the email sharing details. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __emails_sharing_details?: {
+    shared_from_users?: {
+      name?: string | null,
+      _type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    available_types?: string[] | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## link
+
+`emails.link`
+
+Link Deal Email. Links an email to a specified record in CRM.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.emails.link({ contactId: '4876876000000333001', messageId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The ID of the contact to which the email is to be linked or unlinked |
+| `messageId` | `string` | Yes | The ID of the email message to be linked or unlinked |
+| `Emails` | `object[]` | No | List of emails to be linked to records |
+
+<AccordionGroup>
+<Accordion title="Emails full type">
+
+```text
+{
+  owner: {
+    id?: string
+  },
+  linked_record: {
+    module: {
+      api_name?: string,
+      id: string
+    },
+    name?: string,
+    id: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Emails` | `object[] \| null` | No | List of email link operation results |
+
+<AccordionGroup>
+<Accordion title="Emails full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    message_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkMany
+
+`emails.linkMany`
+
+Link Emails to Deals. To link a deal with one or more of a contact's emails. An email can only be linked to a single deal at a time. Zoho CRM automatically links a contact's incoming emails to the deals using the Deal Prediction Mechanism.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.emails.linkMany({ contactId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The ID of the contact to which the email is to be linked or unlinked |
+| `Emails` | `object[]` | No | Array containing the details of the emails to link to deals. Mandatory. |
+
+<AccordionGroup>
+<Accordion title="Emails full type">
+
+```text
+{
+  message_id: string,
+  owner: {
+    id?: string
+  },
+  linked_record: {
+    module: {
+      api_name?: string,
+      id: string
+    },
+    name?: string,
+    id: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Emails` | `object[] \| null` | No | List of email link operation results |
+
+<AccordionGroup>
+<Accordion title="Emails full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    message_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emails.send`
+
+Send an email to a record. To send an email to a specific record in your Zoho CRM organization using a template or custom email content. Sends the email from Zoho CRM to the recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocrm.api.emails.send({
+	moduleName: 'Leads',
+	id: '4876876000000333001',
+	data: [{
+		from: { email: 'ada@example.com' },
+		to: [{ email: 'ada@example.com' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Specify the API name of the Zoho CRM module for which the record exists. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. Supported modules: Leads, Contacts, Deals, Accounts, Sales Orders, Purchase Orders, Invoices, Quotes, Cases, Vendors, and Custom Modules. |
+| `id` | `string` | Yes | Specify the unique ID of the record to send the email to. |
+| `data` | `object[]` | Yes | Contains the list of email configuration objects to send. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from: {
+    user_name?: string,
+    email: string
+  },
+  to: {
+    user_name?: string,
+    email: string
+  }[],
+  cc?: {
+    user_name?: string,
+    email: string
+  }[],
+  bcc?: {
+    user_name?: string,
+    email: string
+  }[],
+  reply_to?: {
+    user_name?: string,
+    email: string
+  },
+  subject?: string,
+  content?: string,
+  mail_format?: html | text,
+  org_email?: boolean,
+  scheduled_time?: string,
+  consent_email?: boolean,
+  template?: {
+    id?: string
+  },
+  inventory_details?: {
+    inventory_template?: {
+      id?: string,
+      name?: string
+    },
+    paper_type?: default | A4 | us_letter,
+    view_type?: portrait | landscape
+  },
+  data_subject_request?: {
+    id?: string,
+    type?: access | rectify | export
+  },
+  attachments?: {
+    id?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the list of mail-send results, one item per email request. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  status?: string | null,
+  message?: string | null,
+  details?: {
+    message_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`emails.share`
+
+Share Record Emails. To share email threads linked to a specific CRM record with colleagues in the same organization. Requires custom email sharing to be enabled in the organization and a valid email configuration for the user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocrm.api.emails.share({ moduleApiName: 'Leads', id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `Leads \| Contacts \| Accounts \| Deals \| CustomModule1` | Yes | Specify the API name of the module that contains the record whose emails you want to share. Refer to [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve available module API names. |
+| `id` | `string` | Yes | Specify the unique identifier of the record whose emails you want to manage. The ID must belong to a record in the specified module. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the list of per-record email sharing results. Always present in the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shareMany
+
+`emails.shareMany`
+
+Share Record Emails. To share email threads linked to multiple CRM records with colleagues in the same organization. Accepts up to 100 record IDs per request. Supports partial success - each record in the response is processed independently, and individual results indicate success or failure.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocrm.api.emails.shareMany({
+	moduleApiName: 'Leads',
+	ids: ['4876876000000333001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `Leads \| Contacts \| Accounts \| Deals \| CustomModule1` | Yes | Specify the API name of the module that contains the records whose emails you want to share. Refer to [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve available module API names. |
+| `ids` | `string[]` | Yes | Specify the list of record IDs whose emails you want to share. Accepts up to 100 record IDs per request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: (
+    {
+      code?: string | null,
+      details?: {
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        resource_path_index?: number | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unblock
+
+`emails.unblock`
+
+Unblock email for a single record. To unblock a soft-bounced email address for a single record in your Zoho CRM organization. When an email sent from CRM bounces temporarily, the Email field on the affected record is blocked. This operation removes that block so email communication with the record can resume.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.emails.unblock({
+	module: 'Leads',
+	id: '4876876000000333001',
+	unblock_fields: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Represents the module API name. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to get valid values. |
+| `id` | `string` | Yes | Represents the unique ID of the record. Use the [Get Records API](record.yaml#$.paths./&#123;module&#125;.get) to get valid values. |
+| `unblock_fields` | `string[]` | Yes | To unblock emails, specify one or both of the system-defined fields : **Email** and **Secondary_Email**. &gt; **Note** &gt; - The permanently blocked emails cannot be unblocked. &gt; - A temporarily blocked email can be unblocked up to **5 times**. &gt; - A **custom email field** cannot be unblocked. &gt; - You cannot merge records that are **locked** or in an **Approval Process/Review Process**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Represents the status code of the unblock operation. Example: "SUCCESS". |
+| `details` | `object \| null` | No | Contains the details of the record for which the email was unblocked. |
+| `message` | `string \| null` | No | Represents the descriptive message returned by the server for the unblock operation. |
+| `status` | `string \| null` | No | Represents the overall status of the unblock operation for the record. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unblockMany
+
+`emails.unblockMany`
+
+Unblock emails for multiple records in a module. To unblock soft-bounced email addresses for multiple records in your Zoho CRM organization. When emails sent from CRM bounce temporarily, the Email field on the affected records is blocked. This operation removes those blocks in bulk so email communication with the records can resume.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.emails.unblockMany({
+	module: 'Leads',
+	ids: ['4876876000000333001'],
+	unblock_fields: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Represents the module API name. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to get valid values. |
+| `ids` | `string[]` | Yes | Specify the record IDs for which you want to unblock the email fields. Use the [Get Records API](record.yaml#$.paths./&#123;module&#125;.get) to get valid values. You can specify up to 500 record IDs. |
+| `unblock_fields` | `string[]` | Yes | To unblock emails, specify one or both of the system-defined fields : **Email** and **Secondary_Email**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Contains the list of per-record results for the bulk email unblock operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlink
+
+`emails.unlink`
+
+Unlink Deal Email. Unlinks an email from a specified record in CRM. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.emails.unlink({ contactId: '4876876000000333001', messageId: 'example', owner_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The ID of the contact to which the email is to be linked or unlinked |
+| `messageId` | `string` | Yes | The ID of the email message to be linked or unlinked |
+| `owner_id` | `string` | Yes | The ID of the owner of the contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Emails` | `object[] \| null` | No | List of email unlink operation results |
+
+<AccordionGroup>
+<Accordion title="Emails full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    message_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlinkMany
+
+`emails.unlinkMany`
+
+Unlink Emails from Deals. To unlink deals from one or more of a contact's emails. An email will only be linked to a single deal at a time. When you call this API, the specified email(s) will be unlinked from them. The user's profile requires "View" permission for Deals and Contacts modules to use this API. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.emails.unlinkMany({ contactId: '4876876000000333001', message_ids: 'example', owner_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The ID of the contact to which the email is to be linked or unlinked |
+| `message_ids` | `string` | Yes | The IDs of the email messages to be linked |
+| `owner_id` | `string` | Yes | The ID of the owner of the contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Emails` | `object[] \| null` | No | List of email unlink operation results |
+
+<AccordionGroup>
+<Accordion title="Emails full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    message_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unshare
+
+`emails.unshare`
+
+Unshare Record Emails. To revoke email sharing for a specific CRM record, making the linked email threads no longer visible to colleagues. Requires custom email sharing to be enabled in the organization and a valid email configuration for the user.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.emails.unshare({ moduleApiName: 'Leads', id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `Leads \| Contacts \| Accounts \| Deals \| CustomModule1` | Yes | Specify the API name of the module that contains the record whose email sharing you want to revoke. Refer to [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve available module API names. |
+| `id` | `string` | Yes | Specify the unique identifier of the record whose emails you want to manage. The ID must belong to a record in the specified module. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the list of per-record email unsharing results. Always present in the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unshareMany
+
+`emails.unshareMany`
+
+Unshare emails in bulk. To revoke email sharing for multiple CRM records in a single request. Accepts up to 100 record IDs per request. The data array in the 207 response contains an item for each record, indicating success or failure.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.emails.unshareMany({
+	moduleApiName: 'Leads',
+	ids: ['4876876000000333001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `Leads \| Contacts \| Accounts \| Deals \| CustomModule1` | Yes | Specify the API name of the module that contains the records whose email sharing you want to revoke. Refer to [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve available module API names. |
+| `ids` | `string[]` | Yes | Specify the list of record IDs whose email sharing you want to revoke. Accepts up to 100 record IDs per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the list of per-record results for the bulk email unsharing operation. Always present in the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  } | {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  } | {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  } | {
+    code?: string | null,
+    details?: {
+      resource_path_index?: number | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  } | {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

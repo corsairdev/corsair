@@ -1,0 +1,582 @@
+---
+title: "Krea API: Video Enhance"
+sidebarTitle: "Video Enhance"
+description: "Krea API reference for Video Enhance: 8 `krea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Krea API reference](/plugins/krea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## fluxVideoUpscale
+
+`videoEnhance.fluxVideoUpscale`
+
+Enhance or upscale with Flux Video Upscale (Black Forest Labs). Super-resolution with precise or creative modes. Sources up to 2560px and 20s; output up to 3x and 4K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.videoEnhance.fluxVideoUpscale({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `creativity` | `precise \| creative` | No | 'precise' is a source-faithful upscale; 'creative' adds generated detail. Priced differently. |
+| `upscale_factor` | `number` | No | Output scaling factor (1.5 to 3). The source aspect ratio is preserved. |
+| `prompt` | `string` | No | Optional description used to guide creative detail enhancement. |
+| `video_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runwayRuby
+
+`videoEnhance.runwayRuby`
+
+Enhance or upscale with Runway Ruby. Runway's SDR→HDR converter. True HDR from any clip up to 30s — resolution, pixels, and audio untouched. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.videoEnhance.runwayRuby({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `output_format` | `hdr10 \| hlg \| hdr_prores` | No | HDR output format: hdr10 (HEVC Main 10 BT.2020+PQ .mp4), hlg (HEVC Main 10 BT.2020+HLG .mp4), or hdr_prores (BT.2020+PQ ProRes .mov). |
+| `video_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `prores_profile` | `422 \| 4444 \| 422 HQ` | No | ProRes profile, only valid with hdr_prores (defaults to 422 HQ). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## seedvr2
+
+`videoEnhance.seedvr2`
+
+Enhance or upscale with SeedVR 2 (ByteDance). Fast video upscaler. Max 4K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.videoEnhance.seedvr2({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `target_width` | `number` | No | Target output width in pixels (max 3840). Must upscale the source. Omit both dimensions for 2x, capped at 3840x2160. |
+| `target_height` | `number` | No | Target output height in pixels. Used only when target_width is omitted; effective output is capped at 2160 high. Must upscale the source. Omit both dimensions for 2x, capped at 3840x2160. |
+| `noise_scale` | `number` | No | Denoising strength applied during restoration (0 to 1). |
+| `video_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topazAstra2
+
+`videoEnhance.topazAstra2`
+
+Enhance or upscale with Topaz Astra 2. Creative diffusion-based video upscaler with prompt guidance, creativity, and sharpness controls. Max 4K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.videoEnhance.topazAstra2({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `target_width` | `number` | No | Output width in pixels. Defaults to the source width; output is scaled proportionally to at least 1920x1080 pixels in area. |
+| `target_height` | `number` | No | Output height in pixels. Defaults to the source height; output is scaled proportionally to at least 1920x1080 pixels in area. |
+| `crop_to_fit` | `boolean` | No | Crop the video to fill the target dimensions instead of preserving the source aspect ratio. |
+| `creativity` | `low \| middle \| high` | No | How much creative detail Astra 2 adds while enhancing. |
+| `sharp` | `number` | No | Sharpening strength (0 to 1). |
+| `realism` | `number` | No | Realism strength (0 to 1); higher pushes toward photoreal detail. |
+| `video_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `prompt` | `string` | No | Optional prompt guiding the enhancement. |
+| `frame_interpolation` | `boolean` | No | Interpolate extra frames to raise the output frame rate. |
+| `frame_interpolation_fps` | `number` | No | Target output frame rate (frame interpolation only). |
+| `frame_interpolation_model` | `apo-8 \| apf-2 \| chr-2 \| chf-3` | No | Frame interpolation model. |
+| `frame_interpolation_slowmo` | `number` | No | Slow-motion factor, 1 keeps the original speed (frame interpolation only). |
+| `frame_interpolation_fix_duplicate_frames` | `boolean` | No | Detect and drop duplicate frames before interpolating. |
+| `frame_interpolation_duplicate_sensitivity` | `number` | No | Sensitivity of duplicate-frame detection (only when fix duplicate frames is on). |
+| `video_output_preset` | `h264-high \| h265-main \| h265-main10 \| prores-422-proxy \| prores-422-lt \| prores-422-std \| prores-422-hq \| av1-8-bit \| av1-10-bit \| vp9-good \| vp9-best` | No | Output encoder profile: codec, container, and bit depth. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topazHyperion
+
+`videoEnhance.topazHyperion`
+
+Enhance or upscale with Topaz Hyperion 2.5. Topaz's SDR to HDR conversion model. Expands SDR footage to HDR (BT.2100 PQ) with 10-bit output. Max 4K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.videoEnhance.topazHyperion({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `target_width` | `number` | No | Output width in pixels. Defaults to the source video width. |
+| `target_height` | `number` | No | Output height in pixels. Defaults to the source video height. |
+| `crop_to_fit` | `boolean` | No | Crop the video to fill the target dimensions instead of preserving the source aspect ratio. |
+| `video_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `frame_interpolation` | `boolean` | No | Interpolate extra frames to raise the output frame rate. |
+| `frame_interpolation_fps` | `number` | No | Target output frame rate (frame interpolation only). |
+| `frame_interpolation_model` | `apo-8 \| apf-2 \| chr-2 \| chf-3` | No | Frame interpolation model. |
+| `frame_interpolation_slowmo` | `number` | No | Slow-motion factor, 1 keeps the original speed (frame interpolation only). |
+| `frame_interpolation_fix_duplicate_frames` | `boolean` | No | Detect and drop duplicate frames before interpolating. |
+| `frame_interpolation_duplicate_sensitivity` | `number` | No | Sensitivity of duplicate-frame detection (only when fix duplicate frames is on). |
+| `video_output_preset` | `h264-high \| h265-main \| h265-main10 \| prores-422-proxy \| prores-422-lt \| prores-422-std \| prores-422-hq \| av1-8-bit \| av1-10-bit \| vp9-good \| vp9-best` | No | Output encoder profile: codec, container, and bit depth. HDR output requires a 10-bit profile. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topazStarlightFast3
+
+`videoEnhance.topazStarlightFast3`
+
+Enhance or upscale with Topaz Starlight Fast 3. Fast diffusion-based AI upscaler from Topaz that restores low-resolution and degraded video. Max 4K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.videoEnhance.topazStarlightFast3({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `target_width` | `number` | No | Output width in pixels. Defaults to the source width; output is scaled proportionally to at least 1920x1080 pixels in area. |
+| `target_height` | `number` | No | Output height in pixels. Defaults to the source height; output is scaled proportionally to at least 1920x1080 pixels in area. |
+| `crop_to_fit` | `boolean` | No | Crop the video to fill the target dimensions instead of preserving the source aspect ratio. |
+| `video_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `frame_interpolation` | `boolean` | No | Interpolate extra frames to raise the output frame rate. |
+| `frame_interpolation_fps` | `number` | No | Target output frame rate (frame interpolation only). |
+| `frame_interpolation_model` | `apo-8 \| apf-2 \| chr-2 \| chf-3` | No | Frame interpolation model. |
+| `frame_interpolation_slowmo` | `number` | No | Slow-motion factor, 1 keeps the original speed (frame interpolation only). |
+| `frame_interpolation_fix_duplicate_frames` | `boolean` | No | Detect and drop duplicate frames before interpolating. |
+| `frame_interpolation_duplicate_sensitivity` | `number` | No | Sensitivity of duplicate-frame detection (only when fix duplicate frames is on). |
+| `video_output_preset` | `h264-high \| h265-main \| h265-main10 \| prores-422-proxy \| prores-422-lt \| prores-422-std \| prores-422-hq \| av1-8-bit \| av1-10-bit \| vp9-good \| vp9-best` | No | Output encoder profile: codec, container, and bit depth. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topazStarlightPrecise25
+
+`videoEnhance.topazStarlightPrecise25`
+
+Enhance or upscale with Topaz Starlight Precise 2.5. The latest diffusion-based AI upscaler from Topaz. Sharper results with fewer artifacts than the original Starlight. Max 4K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.videoEnhance.topazStarlightPrecise25({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `target_width` | `number` | No | Output width in pixels. Defaults to the source video width. |
+| `target_height` | `number` | No | Output height in pixels. Defaults to the source video height. |
+| `crop_to_fit` | `boolean` | No | Crop the video to fill the target dimensions instead of preserving the source aspect ratio. |
+| `video_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `frame_interpolation` | `boolean` | No | Interpolate extra frames to raise the output frame rate. |
+| `frame_interpolation_fps` | `number` | No | Target output frame rate (frame interpolation only). |
+| `frame_interpolation_model` | `apo-8 \| apf-2 \| chr-2 \| chf-3` | No | Frame interpolation model. |
+| `frame_interpolation_slowmo` | `number` | No | Slow-motion factor, 1 keeps the original speed (frame interpolation only). |
+| `frame_interpolation_fix_duplicate_frames` | `boolean` | No | Detect and drop duplicate frames before interpolating. |
+| `frame_interpolation_duplicate_sensitivity` | `number` | No | Sensitivity of duplicate-frame detection (only when fix duplicate frames is on). |
+| `video_output_preset` | `h264-high \| h265-main \| h265-main10 \| prores-422-proxy \| prores-422-lt \| prores-422-std \| prores-422-hq \| av1-8-bit \| av1-10-bit \| vp9-good \| vp9-best` | No | Output encoder profile: codec, container, and bit depth. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topazVideoUpscale
+
+`videoEnhance.topazVideoUpscale`
+
+Enhance or upscale with Topaz Video Upscale. Topaz's powerful AI upscaler. Add frames and grain, fix focus, and more. Max 8K. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.videoEnhance.topazVideoUpscale({ video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `target_width` | `number` | No | Output width in pixels. Defaults to the source video width. |
+| `target_height` | `number` | No | Output height in pixels. Defaults to the source video height. |
+| `crop_to_fit` | `boolean` | No | Crop the video to fill the target dimensions instead of preserving the source aspect ratio. |
+| `video_url` | `string` | Yes | Can be an external URL, base64 data URI, or uploaded asset URL. |
+| `enhancement` | `boolean` | No | Run the Topaz enhancement (upscaling / cleanup) pass. |
+| `enhancement_video_type` | `Progressive \| Interlaced \| ProgressiveInterlaced` | No | Whether the source is progressive, interlaced, or mixed. |
+| `enhancement_model` | `aaa-9 \| ahq-12 \| alq-13 \| alqs-2 \| amq-13 \| amqs-2 \| ddv-3 \| dtd-4 \| dtds-2 \| dtv-4 \| dtvs-2 \| gcg-5 \| ghq-5 \| iris-2 \| iris-3 \| nxf-1 \| nyx-3 \| prob-4 \| rhea-1 \| sl-1 \| thd-3 \| thf-4 \| thm-2` | No | Enhancement AI model. Valid options depend on the video type (Progressive — Artemis, Gaia, Iris, Nyx, Proteus, Rhea, Theia; Interlaced — Dione DV, Dione TV, Dione Dehalo, Iris LQ, Iris MQ, Proteus; Progressive + Interlaced — Dione Robust, Dione Robust Dehalo, Iris LQ, Iris MQ, Proteus). |
+| `enhancement_focus_fix` | `None \| Normal \| Strong` | No | Focus correction strength applied to blurry footage. |
+| `enhancement_parameters` | `Auto \| Manual` | No | `Auto` lets the AI pick settings; `Manual` uses the sliders below. |
+| `enhancement_compression` | `number` | No | Revert compression artifacts (Manual only). |
+| `enhancement_recover_details` | `number` | No | Recover original detail (Manual only). |
+| `enhancement_sharpen` | `number` | No | Sharpen amount (Manual only). |
+| `enhancement_reduce_noise` | `number` | No | Noise reduction (Manual only). |
+| `enhancement_reduce_halo` | `number` | No | Halo reduction (Manual only). |
+| `enhancement_preblur` | `number` | No | Anti-alias / deblur strength (Manual only). |
+| `frame_interpolation` | `boolean` | No | Interpolate extra frames to raise the output frame rate. |
+| `frame_interpolation_fps` | `number` | No | Target output frame rate (frame interpolation only). |
+| `frame_interpolation_model` | `apo-8 \| apf-2 \| chr-2 \| chf-3` | No | Frame interpolation model. |
+| `frame_interpolation_slowmo` | `number` | No | Slow-motion factor, 1 keeps the original speed (frame interpolation only). |
+| `frame_interpolation_fix_duplicate_frames` | `boolean` | No | Detect and drop duplicate frames before interpolating. |
+| `frame_interpolation_duplicate_sensitivity` | `number` | No | Sensitivity of duplicate-frame detection (only when fix duplicate frames is on). |
+| `grain` | `boolean` | No | Add artificial film grain. |
+| `grain_strength` | `number` | No | Film grain strength (grain only). |
+| `grain_size` | `number` | No | Film grain particle size (grain only). |
+| `video_output_preset` | `h264-high \| h265-main \| h265-main10 \| prores-422-proxy \| prores-422-lt \| prores-422-std \| prores-422-hq \| av1-8-bit \| av1-10-bit \| vp9-good \| vp9-best` | No | Output encoder profile: codec, container, and bit depth. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,794 @@
+---
+title: "Zyte API: Product Lists"
+sidebarTitle: "Product Lists"
+description: "Zyte API reference for Product Lists: 1 `zyte.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Zyte API reference](/plugins/zyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## extract
+
+`productLists.extract`
+
+Extract the list of products from a product listing or search results page.
+
+**Risk:** `read`
+
+```ts
+await corsair.zyte.api.productLists.extract({ url: 'https://books.toscrape.com/catalogue/category/books/travel_2/index.html', extractFrom: 'httpResponseBody' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | An absolute URL to extract data from. The host name must be a domain name, it cannot be an IP address. |
+| `geolocation` | `AW \| AF \| AO \| AI \| AX \| AL \| AD \| AE \| AR \| AM \| AS \| AQ \| TF \| AG \| AU \| AT \| AZ \| BI \| BE \| BJ \| BQ \| BF \| BD \| BG \| BH \| BS \| BA \| BL \| BY \| BZ \| BM \| BO \| BR \| BB \| BN \| BT \| BV \| BW \| CF \| CA \| CC \| CH \| CL \| CN \| CI \| CM \| CD \| CG \| CK \| CO \| KM \| CV \| CR \| CU \| CW \| CX \| KY \| CY \| CZ \| DE \| DJ \| DM \| DK \| DO \| DZ \| EC \| EG \| ER \| EH \| ES \| EE \| ET \| FI \| FJ \| FK \| FR \| FO \| FM \| GA \| GB \| GE \| GG \| GH \| GI \| GN \| GP \| GM \| GW \| GQ \| GR \| GD \| GL \| GT \| GF \| GU \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IM \| IN \| IO \| IE \| IR \| IQ \| IS \| IL \| IT \| JM \| JE \| JO \| JP \| KZ \| KE \| KG \| KH \| KI \| KN \| KR \| KW \| LA \| LB \| LR \| LY \| LC \| LI \| LK \| LS \| LT \| LU \| LV \| MO \| MF \| MA \| MC \| MD \| MG \| MV \| MX \| MH \| MK \| ML \| MT \| MM \| ME \| MN \| MP \| MZ \| MR \| MS \| MQ \| MU \| MW \| MY \| YT \| NA \| NC \| NE \| NF \| NG \| NI \| NU \| NL \| NO \| NP \| NR \| NZ \| OM \| PK \| PA \| PN \| PE \| PH \| PW \| PG \| PL \| PR \| KP \| PT \| PY \| PS \| PF \| QA \| RE \| RO \| RU \| RW \| SA \| SD \| SN \| SG \| GS \| SH \| SJ \| SB \| SL \| SV \| SM \| SO \| PM \| RS \| SS \| ST \| SR \| SK \| SI \| SE \| SZ \| SX \| SC \| SY \| TC \| TD \| TG \| TH \| TJ \| TK \| TM \| TL \| TO \| TT \| TN \| TR \| TV \| TW \| TZ \| UG \| UA \| UM \| UY \| US \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| ZA \| ZM \| ZW` | No | [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) code of a country from which the request should be sent, i.e. the request [geolocation](features.html#zapi-geolocation). If not specified, Zyte API will use a geolocation that, for the target website, does not cause bans or unexpected locale changes in the response data, such as the wrong language, currency, date format, time zone, etc. If you believe Zyte API is using the wrong default geolocation for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). For some websites, however, you might want to set a custom geolocation. For example, you may be interested in visiting the same URL from different locations. Zyte API provides 2 sets of geolocations. Standard geolocations are `AU`, `BE`, `BR`, `CA`, `CN`, `DE`, `ES`, `FR`, `GB`, `IN`, `IT`, `JP`, `KR`, `MX`, `NL`, `PL`, `RU`, `TR`, `US`, and `ZA`. All other geolocations are [extended geolocations](features.html#zapi-extended-geolocations). [See an example](features.html#zapi-geolocation). |
+| `ipType` | `datacenter \| residential` | No | [Type of IP address](features.html#zapi-ip-type) from which the request should be sent. If not specified, Zyte API will use an IP type that, for the target website, does not cause bans or unexpected response data. If you believe Zyte API is using the wrong default IP type for a website, please [reach out to our expert anti-ban team](https://support.zyte.com/support/tickets/new). [See an example](features.html#zapi-ip-type). |
+| `tags` | `Record<string, string \| null> \| null` | No | Assign arbitrary key-value pairs to the request that you can use for filtering in the [Stats API](stats.html). Keys must be strings. Values must be strings or `null`. For example: `{"tags": {"foo": "bar", "baz": null}}`. |
+| `echoData` | `any` | No | This field is returned in the [echoData](#operation/extract/response/200/echoData) response field, verbatim. This field can be useful, for example, to keep track of the original request order when [sending multiple requests in parallel](optimize.html#zapi-parallel). The request can be rejected if the data is too big. [See an example](features.html#zapi-metadata). See also: [jobId](#operation/extract/request/jobId). |
+| `jobId` | `string` | No | ID of the [Scrapy Cloud](../../scrapy-cloud/get-started.html) job from which this request has been sent, to be returned in the [jobId](#operation/extract/response/200/jobId) response field. This field is meant to help with request tracking. [scrapy-zyte-api](https://scrapy-zyte-api.readthedocs.io/en/latest/index.html) fills this request field automatically. [See an example](features.html#zapi-metadata). See also: [echoData](#operation/extract/request/echoData). |
+| `session` | `object` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
+| `sessionContext` | `object[]` | No | User-defined name-value pairs to [request a server-managed session](features.html#zapi-session-contexts) initialized with [sessionContextParameters](#operation/extract/request/sessionContextParameters)). For every subsequent request with the same session context, Zyte API will either reuse an available session created for the same session context or create a new session using [sessionContextParameters](#operation/extract/request/sessionContextParameters)). Server-managed sessions expire after 4 hours or 3 ban responses. If you are targeting websites that silently expire their sessions before the 4-hour mark, i.e. they revert the effects of your [sessionContextParameters](#operation/extract/request/sessionContextParameters) but requests continue working as expected otherwise, consider using [client-managed sessions](features.html#client-managed-sessions) for higher session control. [See an example](features.html#zapi-session-contexts). See also: [requestCookies](#operation/extract/request/requestCookies), [responseCookies](#operation/extract/request/responseCookies). |
+| `sessionContextParameters` | `object` | No | Parameters to create a server-managed session for a given [sessionContext](#operation/extract/request/sessionContext)). [See an example](features.html#zapi-session-contexts). See also: [actions](#operation/extract/request/actions). |
+| `cookieManagement` | `auto \| discard` | No | Cookie management method It determines how to handle user cookies, defined through [requestCookies](#operation/extract/request/requestCookies), and automatic cookies, cookies automatically generated by Zyte API. `auto` (default) uses user cookies if defined, or automatic cookies otherwise. `discard` uses user cookies if defined, or no cookies otherwise. |
+| `requestCookies` | `object[]` | No | A list of cookies to be sent with a request. You can use the contents of the [responseCookies](#operation/extract/response/200/responseCookies) response field as a value for this request field. [See an example](features.html#zapi-cookies). |
+| `responseCookies` | `boolean` | No | Set to `true` to get the list of cookies set during a request in the [responseCookies](#operation/extract/response/200/responseCookies) response field. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
+| `extractFrom` | `httpResponseBody \| browserHtml \| userHtml` | No | [Extraction source](extract/index.html#zapi-extract-from). `httpResponseBody` extracts from [httpResponseBody](#operation/extract/response/200/httpResponseBody). It is usually faster and cheaper. `browserHtml` extracts from both [browserHtml](#operation/extract/response/200/browserHtml) and [screenshot](#operation/extract/response/200/screenshot). It typically improves quality over `httpResponseBody`, but is not as robust in case of rendering issues. `userHtml` extracts from user-provided HTML content. When this option is set, the [userHtml](#operation/extract/request/userHtml) field must contain the HTML to extract from. No download request is performed and no browser rendering takes place. The [url](#operation/extract/request/url) field is still required. If not specified, `browserHtml` is currently used by default for [AI extraction](extract/index.html#ai-extraction), while `httpResponseBody` is used by default for [non-AI extraction](extract/index.html#non-ai-extraction). In the future, the default value may depend on the target website. This field does not work with [serp](#operation/extract/request/serp); for `serp`, use [serpOptions.extractFrom](#operation/extract/request/serpOptions.extractFrom) instead. |
+| `productListOptions` | `object` | No | Options for automatic extraction. |
+
+<AccordionGroup>
+<Accordion title="session full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="sessionContext full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="sessionContextParameters full type">
+
+```text
+{
+  actions?: (
+    {
+      action: click,
+      selector: {
+        type: css | xpath,
+        value: string,
+        state?: attached | visible | hidden
+      },
+      button?: left | right | middle,
+      delay?: number,
+      waitForNavigationTimeout?: number,
+      onError?: continue | return
+    } | {
+      action: doubleClick,
+      selector: {
+        type: css | xpath,
+        value: string,
+        state?: attached | visible | hidden
+      },
+      onError?: continue | return
+    } | {
+      action: evaluate,
+      source: string,
+      onError?: continue | return
+    } | {
+      action: goto,
+      url: string,
+      options?: {
+        waitUntil?: load | networkidle0 | domcontentloaded,
+        timeout?: number
+      },
+      onError?: continue | return
+    } | {
+      action: hide,
+      selector: {
+        type: css | xpath,
+        value: string,
+        state?: attached | visible | hidden
+      },
+      onError?: continue | return
+    } | {
+      action: hover,
+      selector: {
+        type: css | xpath,
+        value: string,
+        state?: attached | visible | hidden
+      },
+      onError?: continue | return
+    } | {
+      action: interaction,
+      id: string,
+      args?: {
+      },
+      onError?: continue | return
+    } | {
+      action: keyPress,
+      key: string,
+      onError?: continue | return
+    } | {
+      action: reload,
+      options?: {
+        waitUntil?: load | networkidle0 | domcontentloaded,
+        timeout?: number
+      },
+      onError?: continue | return
+    } | {
+      action: scrollBottom,
+      timeout?: number,
+      maxScrollDelay?: number,
+      maxPageHeight?: number,
+      maxScrollCount?: number,
+      scrollStep?: number,
+      onError?: continue | return
+    } | {
+      action: scrollTo,
+      top?: number,
+      left?: number,
+      selector?: {
+        type: css | xpath,
+        value: string,
+        state?: attached | visible | hidden
+      }& any,
+      onError?: continue | return
+    } | {
+      action: searchKeyword,
+      keyword: string,
+      onError?: continue | return
+    } | {
+      action: select,
+      selector: {
+        type: css | xpath,
+        value: string,
+        state?: attached | visible | hidden
+      },
+      values: string[],
+      onError?: continue | return
+    } | {
+      action: setLocation,
+      address?: {
+        addressCountry?: string,
+        addressRegion?: string,
+        streetAddress?: string,
+        postalCode?: string
+      },
+      onError?: continue | return
+    } | {
+      action: type,
+      selector: {
+        type: css | xpath,
+        value: string,
+        state?: attached | visible | hidden
+      },
+      text: string,
+      delay?: number,
+      onError?: continue | return
+    } | {
+      action: waitForNavigation,
+      timeout: number,
+      waitUntil?: load | domcontentloaded | networkidle0,
+      onError?: continue | return
+    } | {
+      action: waitForRequest,
+      urlPattern: string,
+      urlMatchingOptions?: startsWith | endsWith | contains | exact,
+      timeout?: number,
+      onError?: continue | return
+    } | {
+      action: waitForResponse,
+      urlPattern: string,
+      urlMatchingOptions?: startsWith | endsWith | contains | exact,
+      timeout?: number,
+      onError?: continue | return
+    } | {
+      action: waitForSelector,
+      selector: {
+        type: css | xpath,
+        value: string,
+        state?: attached | visible | hidden
+      },
+      timeout?: number,
+      onError?: continue | return
+    } | {
+      action: waitForTimeout,
+      timeout?: number,
+      onError?: continue | return
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="requestCookies full type">
+
+```text
+{
+  name: string,
+  value: string,
+  domain: string,
+  path?: string,
+  expires?: number,
+  httpOnly?: boolean,
+  secure?: boolean,
+  sameSite?: Strict | Lax | Extended | None
+}[]
+```
+</Accordion>
+
+<Accordion title="productListOptions full type">
+
+```text
+{
+  extractFrom?: httpResponseBody | browserHtml | userHtml,
+  userHtml?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL the data was extracted from. Could be different from the input URL in case of [redirection](http.html#zapi-redirection). See also: [statusCode](#operation/extract/response/200/statusCode). |
+| `statusCode` | `number \| null` | No | The HTTP status code retrieved from the target page. If [redirection is followed](http.html#zapi-redirection), this is the status code of the response *after* redirection. See also: [url](#operation/extract/response/200/url). |
+| `httpResponseBody` | `string \| null` | No | [Base64-encoded](https://en.wikipedia.org/wiki/Base64) HTTP response body. To get this response field, set the [httpResponseBody](#operation/extract/request/httpResponseBody) request field to `true`. Unlike [browserHtml](#operation/extract/response/200/browserHtml), this field supports binary response bodies, such as image files or PDF files. This is the reason why this field is Base64-encoded, JSON does not support binary data. [See an example](http.html#example-httpresponsebody). |
+| `httpResponseHeaders` | `object[] \| null` | No | HTTP response headers. To get this response field, set the [httpResponseHeaders](#operation/extract/request/httpResponseHeaders) request field to `true`. The `Content-Encoding` header value (e.g. `gzip`, `br`, etc.) should not be used to decompress [httpResponseBody](#operation/extract/response/200/httpResponseBody), Zyte API already decompresses the body of compressed responses. The `Set-Cookie` header value, when present, contains the header value received from the main HTTP response. These cookies could have changed later on, e.g. during browser rendering. Usually you will want to ignore this header in favor of [responseCookies](#operation/extract/response/200/responseCookies), which provides the *final* cookies. [See an example](features.html#zapi-headers). |
+| `browserHtml` | `string \| null` | No | [Browser HTML](browser.html#zapi-browser-html). To get this response field, set the [browserHtml](#operation/extract/request/browserHtml) request field to `true`. Browser HTML does not include the contents of [iframes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe) or the [shadow DOM](https://developer.mozilla.org/en-US/docs/Web/Web_Components/Using_shadow_DOM). [See an example](browser.html#zapi-browser-html). |
+| `markdown` | `string \| null` | No | The page as Markdown. To get this response field, set the [markdown](#operation/extract/request/markdown) request field to `true`. Headings, paragraphs, lists, tables, links and images are kept, and link and image URLs are absolute. Text content other than HTML, such as JSON, XML or plain text, is returned as a fenced code block. Content that cannot be converted, such as a PDF or an image, is described by a short message instead. |
+| `session` | `object \| null` | No | Parameters to create or reuse a [client-managed session](features.html#client-managed-sessions). If `id` does not match one of your running sessions, a new session is created with that session ID. Otherwise, the matching running session is reused. Client-managed sessions may expire due to any of the following: - 15 minutes (900 seconds) have passed since the session was created. - 2 minutes (120 seconds) have passed since the session use. - For 3 times in a row, requests using this session got banned. For 5-10 minutes after a session expires, Zyte API keeps track of the expired session and does not allow re-using it. After that time, attempts to reuse the session will instead create a new session. [See an example](features.html#client-managed-sessions). |
+| `screenshot` | `string \| null` | No | [Base64-encoded](https://en.wikipedia.org/wiki/Base64) page screenshot file data. To get this response field, set the [screenshot](#operation/extract/request/screenshot) request field to `true`. [screenshotOptions.format](#operation/extract/request/screenshotOptions) determines the file format of the screenshot data. [See an example](browser.html#zapi-screenshot). |
+| `article` | `object \| null` | No | — |
+| `articleList` | `object \| null` | No | — |
+| `articleNavigation` | `object \| null` | No | — |
+| `forumThread` | `object \| null` | No | — |
+| `jobPosting` | `object \| null` | No | — |
+| `jobPostingNavigation` | `object \| null` | No | — |
+| `pageContent` | `object \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `productList` | `object \| null` | No | — |
+| `productNavigation` | `object \| null` | No | — |
+| `customAttributes` | `object \| null` | No | — |
+| `echoData` | `any \| null` | No | Arbitrary data set on the [echoData](#operation/extract/request/echoData) request field. [See an example](features.html#zapi-metadata). |
+| `jobId` | `string \| null` | No | [Scrapy Cloud](../../scrapy-cloud/get-started.html) job ID set on the [jobId](#operation/extract/request/jobId) request field. [See an example](features.html#zapi-metadata). |
+| `actions` | `object[] \| null` | No | Debug information about the execution of the action sequence set in the [actions](#operation/extract/request/actions) request field. Action order in the response always matches that of the request. |
+| `responseCookies` | `object[] \| null` | No | List of cookies set during the request. To get this response field, set the [responseCookies](#operation/extract/request/responseCookies) request field to `true`. [See an example](features.html#zapi-cookies). See also: [requestCookies](#operation/extract/request/requestCookies). |
+| `networkCapture` | `object[] \| null` | No | Responses captured by filters specified in the [networkCapture](#operation/extract/request/networkCapture) request parameter. |
+| `serp` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="httpResponseHeaders full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="session full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="article full type">
+
+```text
+{
+  headline?: string | null,
+  articleBody?: string | null,
+  articleBodyHtml?: string | null,
+  description?: string | null,
+  datePublished?: string | null,
+  datePublishedRaw?: string | null,
+  dateModified?: string | null,
+  dateModifiedRaw?: string | null,
+  authors?: {
+    name?: string | null,
+    nameRaw?: string | null
+  }[] | null,
+  inLanguage?: string | null,
+  breadcrumbs?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  mainImage?: {
+    url?: string | null
+  } | null,
+  images?: {
+    url?: string | null
+  }[] | null,
+  videos?: {
+    url?: string | null
+  }[] | null,
+  audios?: {
+    url?: string | null
+  }[] | null,
+  url?: string | null,
+  canonicalUrl?: string | null,
+  metadata?: {
+    probability?: number | null,
+    dateDownloaded?: string | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="articleList full type">
+
+```text
+{
+  articles?: {
+    url?: string | null,
+    headline?: string | null,
+    articleBody?: string | null,
+    datePublished?: string | null,
+    datePublishedRaw?: string | null,
+    authors?: {
+      name?: string | null,
+      nameRaw?: string | null
+    }[] | null,
+    inLanguage?: string | null,
+    mainImage?: {
+      url?: string | null
+    } | null,
+    images?: {
+      url?: string | null
+    }[] | null,
+    metadata?: {
+      probability?: number | null
+    } | null
+  }[] | null,
+  url?: string | null,
+  metadata?: {
+    dateDownloaded?: string | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="articleNavigation full type">
+
+```text
+{
+  nextPage?: {
+    url?: string | null,
+    name?: string | null
+  } | null,
+  pageNumber?: number | null,
+  items?: {
+    url?: string | null,
+    name?: string | null,
+    datePublished?: string | null,
+    datePublishedRaw?: string | null,
+    metadata?: {
+      probability?: number | null
+    } | null
+  }[] | null,
+  url?: string | null,
+  metadata?: {
+    dateDownloaded?: string | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="forumThread full type">
+
+```text
+{
+  topic?: {
+    name?: string | null
+  } | null,
+  posts?: {
+    text?: string | null,
+    datePublished?: string | null,
+    datePublishedRaw?: string | null,
+    reactions?: {
+      likes?: number | null,
+      replies?: number | null
+    } | null,
+    metadata?: {
+      probability?: number | null
+    } | null
+  }[] | null,
+  url?: string | null,
+  metadata?: {
+    dateDownloaded?: string | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="jobPosting full type">
+
+```text
+{
+  jobTitle?: string | null,
+  datePublished?: string | null,
+  datePublishedRaw?: string | null,
+  validThrough?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  employmentType?: string | null,
+  hiringOrganization?: {
+    name?: string | null
+  } | null,
+  baseSalary?: {
+    raw?: string | null,
+    valueMax?: string | null,
+    currency?: string | null,
+    currencyRaw?: string | null
+  } | null,
+  jobLocation?: {
+    raw?: string | null
+  } | null,
+  url?: string | null,
+  metadata?: {
+    probability?: number | null,
+    dateDownloaded?: string | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="jobPostingNavigation full type">
+
+```text
+{
+  nextPage?: {
+    url?: string | null,
+    name?: string | null
+  } | null,
+  pageNumber?: number | null,
+  items?: {
+    url?: string | null,
+    name?: string | null,
+    metadata?: {
+      probability?: number | null
+    } | null
+  }[] | null,
+  url?: string | null,
+  metadata?: {
+    dateDownloaded?: string | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="pageContent full type">
+
+```text
+{
+  breadcrumbs?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  headline?: string | null,
+  title?: string | null,
+  itemMain?: string | null,
+  itemMainXPath?: string | null,
+  navigationHeader?: {
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  navigationFooter?: {
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  navigationSidebar?: {
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  pagination?: {
+    url?: string | null,
+    name?: string | null
+  }[] | null,
+  nextPage?: {
+    url?: string | null,
+    name?: string | null
+  } | null,
+  url?: string | null,
+  canonicalUrl?: string | null,
+  metadata?: {
+    probability?: number | null,
+    dateDownloaded?: string | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  name?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  currencyRaw?: string | null,
+  regularPrice?: string | null,
+  availability?: string | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtin?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  brand?: {
+    name?: string | null
+  } | null,
+  breadcrumbs?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  mainImage?: {
+    url?: string | null
+  } | null,
+  images?: {
+    url?: string | null
+  }[] | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  aggregateRating?: {
+    ratingValue?: number | null,
+    bestRating?: number | null,
+    reviewCount?: number | null
+  } | null,
+  color?: string | null,
+  size?: string | null,
+  weight?: {
+    value?: number | null,
+    unit?: string | null,
+    rawUnit?: string | null
+  } | null,
+  material?: string | null,
+  style?: string | null,
+  additionalProperties?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  features?: string[] | null,
+  url?: string | null,
+  canonicalUrl?: string | null,
+  metadata?: {
+    probability?: number | null,
+    dateDownloaded?: string | null
+  } | null,
+  variants?: {
+    name?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    currencyRaw?: string | null,
+    regularPrice?: string | null,
+    availability?: string | null,
+    sku?: string | null,
+    mpn?: string | null,
+    gtin?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null,
+    mainImage?: {
+      url?: string | null
+    } | null,
+    images?: {
+      url?: string | null
+    }[] | null,
+    color?: string | null,
+    size?: string | null,
+    style?: string | null,
+    additionalProperties?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    url?: string | null,
+    canonicalUrl?: string | null
+  }[] | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="productList full type">
+
+```text
+{
+  breadcrumbs?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  products?: {
+    url?: string | null,
+    name?: string | null,
+    price?: string | null,
+    currencyRaw?: string | null,
+    currency?: string | null,
+    regularPrice?: string | null,
+    mainImage?: {
+      url?: string | null
+    } | null,
+    metadata?: {
+      probability?: number | null
+    } | null
+  }[] | null,
+  url?: string | null,
+  metadata?: {
+    dateDownloaded?: string | null
+  } | null,
+  categoryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="productNavigation full type">
+
+```text
+{
+  categoryName?: string | null,
+  nextPage?: {
+    url?: string | null,
+    name?: string | null
+  } | null,
+  pageNumber?: number | null,
+  items?: {
+    url?: string | null,
+    name?: string | null,
+    method?: string | null,
+    headers?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    body?: string | null,
+    metadata?: {
+      probability?: number | null
+    } | null
+  }[] | null,
+  subCategories?: {
+    url?: string | null,
+    name?: string | null,
+    method?: string | null,
+    headers?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    body?: string | null,
+    metadata?: {
+      probability?: number | null
+    } | null
+  }[] | null,
+  url?: string | null,
+  metadata?: {
+    dateDownloaded?: string | null
+  } | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="customAttributes full type">
+
+```text
+{
+  values?: {
+  } | null,
+  metadata?: {
+    inputTokens?: number | null,
+    outputTokens?: number | null,
+    textInputTokens?: number | null,
+    textInputTokensBeforeTruncation?: number | null,
+    maxInputTokens?: number | null,
+    excludedPIIAttributes?: string[] | null,
+    error?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action?: string | null,
+  elapsedTime?: number | null,
+  status?: string | null,
+  error?: string | null,
+  interactionLogs?: {
+    time?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responseCookies full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  domain?: string | null,
+  path?: string | null,
+  expires?: number | null,
+  httpOnly?: boolean | null,
+  secure?: boolean | null,
+  sameSite?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="networkCapture full type">
+
+```text
+{
+  interceptionStatus?: {
+    status?: string | null,
+    error?: string | null
+  } | null,
+  statusCode?: number | null,
+  httpResponseBody?: string | null,
+  url?: string | null,
+  headers?: {
+  } | null,
+  filter?: {
+    filterType?: string | null,
+    httpResponseBody?: boolean | null
+  } | null,
+  request?: {
+    url?: string | null,
+    headers?: {
+    } | null,
+    method?: string | null,
+    body?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="serp full type">
+
+```text
+{
+  organicResults?: {
+    description?: string | null,
+    name?: string | null,
+    url?: string | null,
+    rank?: number | null,
+    displayedUrlText?: string | null
+  }[] | null,
+  url?: string | null,
+  pageNumber?: number | null,
+  metadata?: {
+    displayedQuery?: string | null,
+    searchedQuery?: string | null,
+    totalOrganicResults?: number | null,
+    dateDownloaded?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,48 @@
+---
+title: "Steel API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Steel API reference for Api Keys: 1 `steel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Steel API reference](/plugins/steel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create an API key. Create a project-scoped API key using a global (organization-scoped) API key. Supply projectId for an active project in the authenticated organization; scopeType must be project or omitted. Project-scoped API keys cannot create keys, and global keys cannot create other global keys. Mints a new API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.steel.api.apiKeys.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | A human-readable label for the new key. Defaults to Default. |
+| `projectId` | `string` | No | The active project to bind the new key to, belonging to the authenticated organization. Required when authenticating with a global API key. Dashboard users may omit it to use their default project. |
+| `scopeType` | `project \| global` | No | Defaults to `project`. Global API keys may only create project-scoped keys. Only organization admins using dashboard authentication may create a `global` key; projectId is ignored for those keys. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `key` | `string \| null` | No | The full secret on creation or rotation only. Metadata reads return a masked preview. Store a newly created secret securely; it cannot be retrieved later. |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | The pinned project, or null for a global key, which binds to no project. |
+| `scopeType` | `string \| null` | No | `project` pins the key to one project. `global` authorizes access across the organization and has no project binding. |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

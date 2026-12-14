@@ -1,0 +1,291 @@
+---
+title: "InboxKit API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "InboxKit API reference for Workspaces: 7 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+Create a workspace. All team members are copied into it unless admins_only is set. Set a webhook URL afterwards with workspaces.updateWebhook.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.workspaces.create({ name: 'Client A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Workspace name |
+| `admins_only` | `boolean` | No | Optional. If true, only team members with role=admin are copied into the new workspace as initial members; member-role rows (people invited to specific previous workspaces) are skipped. Default false. |
+
+InboxKit's API also takes `webhook_url` here. The plugin leaves it out because that URL can receive mailbox passwords; set it with `workspaces.updateWebhook`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `uid` | `string \| null` | No | Created workspace unique identifier |
+
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Delete a workspace permanently.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.workspaces.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Workspace unique identifier to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`workspaces.get`
+
+One workspace by uid.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.workspaces.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Workspace unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `workspace` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  webhook_url?: string | null,
+  use_shared_billing?: boolean | null,
+  members?: {
+    email?: string | null,
+    role?: string | null,
+    full_name?: string | null,
+    uid?: string | null
+  }[] | null,
+  domains?: number | null,
+  assigned_domains?: number | null,
+  assignable_domains?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteMember
+
+`workspaces.inviteMember`
+
+Invite someone to a workspace, or resend an invite. Sends them an email and gives them access to its domains and mailboxes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.workspaces.inviteMember({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the person to invite |
+| `name` | `string` | No | Display name for the member. Defaults to email prefix if omitted. |
+| `role` | `admin \| member` | Yes | Role to assign. admin = full access including member management. member = standard access. |
+| `workspace_uid` | `string` | Yes | UID of the workspace to invite the member to. Get this from the List Workspaces endpoint. |
+| `resend` | `boolean` | No | Set to true to resend a pending invitation that was already sent. Default false. |
+
+Sends the person an email and gives them access to the workspace's domains and mailboxes.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `invitation_sent` | `boolean \| null` | No | true if the invitation email was successfully delivered to the upstream provider. |
+| `message` | `string \| null` | No | Human-readable status. On invitation_sent=true: "Workspace invitation sent successfully.". |
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+Every workspace in the team, with its uid. Pass a uid as workspaceId to the operations that act on one workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.workspaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `workspaces` | `object[] \| null` | No | List of workspaces |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  uid?: string | null,
+  name?: string | null,
+  team?: string | null,
+  webhook_url?: string | null,
+  use_shared_billing?: boolean | null,
+  domains?: number | null,
+  assigned_domains?: number | null,
+  assignable_domains?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Rename a workspace and set its webhook URL. That URL can receive mailbox passwords in plaintext, so only point it at an endpoint you control.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.workspaces.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Workspace unique identifier |
+| `name` | `string` | Yes | New workspace name |
+| `webhook_url` | `string` | Yes | New webhook URL for notifications |
+
+`webhook_url` can receive mailbox passwords in plaintext for this workspace when the team has no team-level URL. Only point it at an endpoint you control, over HTTPS.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateWebhook
+
+`workspaces.updateWebhook`
+
+Set a workspace's webhook URL. That URL can receive mailbox passwords in plaintext, so only point it at an endpoint you control.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.workspaces.updateWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | Workspace unique identifier |
+| `webhook_url` | `string` | Yes | New webhook URL for notifications |
+
+This URL can receive mailbox passwords in plaintext for this workspace when the team has no team-level URL. Only point it at an endpoint you control, over HTTPS.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

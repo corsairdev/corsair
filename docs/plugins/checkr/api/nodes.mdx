@@ -1,0 +1,168 @@
+---
+title: "Checkr API: Nodes"
+sidebarTitle: "Nodes"
+description: "Checkr API reference for Nodes: 4 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`nodes.delete`
+
+Delete an existing node. Deletes an existing node by custom_id. Parent nodes and nodes assigned to continuous check subscriptions or legacy subscriptions cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.nodes.delete({ custom_id: '337729' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_id` | `string` | Yes | custom_id of the Node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | The name for the node. This name will be displayed in the Checkr Dashboard. |
+| `custom_id` | `string \| number \| null` | No | Customer-defined unique ID for the node. Must be unique within your account. &lt;b&gt;Note: &lt;/b&gt;Custom IDs may contain only letters, numbers, spaces, hyphens, colons, ampersands, and/or underscores. |
+| `tier` | `string \| number \| null` | No | Customer-defined label for this level of the hierarchy. (For example "Department" or "Division".) |
+| `parent_custom_id` | `string \| number \| null` | No | The `custom_id` for the parent of this node. If not provided, this node will be placed at the top level of the hierarchy. &lt;b&gt;Note: &lt;/b&gt;If provided, this node must be a valid and previously loaded `custom_id`, and may contain only letters, numbers, spaces, hyphens, colons, ampersands, and/or underscores. |
+| `packages` | `(string \| number)[] \| null` | No | List of slugs for packages that are visible to this node (through either direct assignment to the node, or assignment to one of the node's ancestors). Only provided if "include=packages" is included in the query. |
+
+
+
+---
+
+## get
+
+`nodes.get`
+
+Retrieve an existing node. Returns an existing node by custom_id. * If `include=packages` is passed, the response will include a "packages" field. This will be an array of strings representing the slugs of the account Packages that are assigned (directly or indirectly) to the given Node. This field can be used to build UIs that truncate the list of Packages displayed to a requester, or to display only the nodes that are relevant to the requester. * If `include=packages` is not passed, no package information will be included in the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.nodes.get({ custom_id: '337729' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_id` | `string` | Yes | custom_id of the Node. |
+| `include` | `packages` | No | Includes a "packages" array with each Node object, containing a list of slugs for packages that are assigned to that node or its ancestors. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | The name for the node. This name will be displayed in the Checkr Dashboard. |
+| `custom_id` | `string \| number \| null` | No | Customer-defined unique ID for the node. Must be unique within your account. &lt;b&gt;Note: &lt;/b&gt;Custom IDs may contain only letters, numbers, spaces, hyphens, colons, ampersands, and/or underscores. |
+| `tier` | `string \| number \| null` | No | Customer-defined label for this level of the hierarchy. (For example "Department" or "Division".) |
+| `parent_custom_id` | `string \| number \| null` | No | The `custom_id` for the parent of this node. If not provided, this node will be placed at the top level of the hierarchy. &lt;b&gt;Note: &lt;/b&gt;If provided, this node must be a valid and previously loaded `custom_id`, and may contain only letters, numbers, spaces, hyphens, colons, ampersands, and/or underscores. |
+| `packages` | `(string \| number)[] \| null` | No | List of slugs for packages that are visible to this node (through either direct assignment to the node, or assignment to one of the node's ancestors). Only provided if "include=packages" is included in the query. |
+
+
+
+---
+
+## list
+
+`nodes.list`
+
+List existing Nodes. Returns a list of existing Nodes that make up the current Account Hierarchy. * If `include=packages` is passed, each Node object in the response will include a "packages" field. This will be an array of strings representing the slugs of the account Packages that are assigned (directly or indirectly) to the given Node. This field can be used to build UIs that truncate the list of Packages displayed to a requester, or to display only the nodes that are relevant to the requester. * If `include=packages` is not passed, no package information will be included in the response. This endpoint uses pagination; please see the corresponding reference page (docs.checkr.com/apis/reference#pagination) for details.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.nodes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `packages` | No | Includes a "packages" array with each Node object, containing a list of slugs for packages that are assigned to that node or its ancestors. |
+| `page` | `number \| null` | No | Specifies the page number to retrieve. |
+| `per_page` | `number \| null` | No | Indicates how many records each page should contain. The default value is 25 records. |
+| `order_by` | `custom_id \| created_at \| null` | No | Returns records sorted by custom_id or created_at. If neither is specified, records will be sorted by created_at. |
+| `order` | `asc \| desc \| null` | No | Returns records arranged in order as specified by the `order_by` parameter. If neither is specified, records will be listed in ascending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | A list |
+| `next_href` | `string \| number \| null` | No | — |
+| `previous_href` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  custom_id?: string | number | null,
+  tier?: string | number | null,
+  parent_custom_id?: string | number | null,
+  packages?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`nodes.update`
+
+Update an existing node. Updates the name and tier on an existing node by custom_id. Needs approval: it changes a hierarchy node that scopes access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.nodes.update({ custom_id: '337729', name: 'Operations', tier: 'Department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_id` | `string` | Yes | custom_id of the Node. |
+| `name` | `string` | No | The name for the node. This name will be displayed in the Checkr Dashboard. |
+| `tier` | `string` | No | Customer-defined label for this level of the hierarchy. (For example "Department" or "Division".) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | The name for the node. This name will be displayed in the Checkr Dashboard. |
+| `custom_id` | `string \| number \| null` | No | Customer-defined unique ID for the node. Must be unique within your account. &lt;b&gt;Note: &lt;/b&gt;Custom IDs may contain only letters, numbers, spaces, hyphens, colons, ampersands, and/or underscores. |
+| `tier` | `string \| number \| null` | No | Customer-defined label for this level of the hierarchy. (For example "Department" or "Division".) |
+| `parent_custom_id` | `string \| number \| null` | No | The `custom_id` for the parent of this node. If not provided, this node will be placed at the top level of the hierarchy. &lt;b&gt;Note: &lt;/b&gt;If provided, this node must be a valid and previously loaded `custom_id`, and may contain only letters, numbers, spaces, hyphens, colons, ampersands, and/or underscores. |
+| `packages` | `(string \| number)[] \| null` | No | List of slugs for packages that are visible to this node (through either direct assignment to the node, or assignment to one of the node's ancestors). Only provided if "include=packages" is included in the query. |
+
+
+
+---
+

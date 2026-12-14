@@ -1,0 +1,986 @@
+---
+title: "Autobound API: Alerts"
+sidebarTitle: "Alerts"
+description: "Autobound API reference for Alerts: 9 `autobound.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Autobound API reference](/plugins/autobound/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alerts.create`
+
+Watch companies or people for new signals. Autobound checks on the schedule you pick and sends only the signals it has not sent before. The same alert shows on the portal Alerts page, and back. What to watch (`target.kind`): - `domains`: up to 2,000 company domains. Company signals by default; pick people signals in `choices` to also watch people at those companies. - `saved_companies` / `saved_contacts`: the records your workspace saved. - `any` / `any_contacts`: every company or every person that matches `filters`. These need at least one filter (400 without one). - `hubspot_list`: a list in your connected HubSpot. Each send reads the list and watches its companies by website domain. Which signals (`choices`): ids from `GET /v1/alerts/signal-options`, or `type:<signal_type>` / `sub:<signal_type>:<subtype>`. Empty = every signal. At most 60 choices and 25 subtypes for companies or for people. `filters.signalFilters` (behind a flag) filters on the data of each signal, like the search's `signal_filters`; every pick must have the field, and the schedule must fit the days these filters read (see `AlertFilters`). Without the flag they are refused (400). Where it goes (`channels`, at least one on): email, Slack, HubSpot (a note on the company or person, and an optional task), or the pull API (`GET /v1/alerts/{id}/signals`). The pull API works for every alert. Email limits: up to 10 addresses per alert. Across all its alerts, a workspace can email 25 different addresses outside its team (workspace members do not count); a save that adds the 26th is a 400. A workspace gets at most 500 alert emails a day; signals over the limit wait for the next send. Emails and Slack messages can show two links for each company or person: "Find contacts" (the portal Search page, People tab, for that company) and "Draft outreach" (the portal Sandbox with a draft prompt; nothing is sent until you press Send). How often (`schedule.cadence`): `daily`, `weekly`, `every_2_weeks` or `monthly`, at a local time. At most once a day. The first send looks back 7 days (14 for every 2 weeks, 30 for monthly). A send with nothing new sends no message. Credit cost: 0 to create. Each send of a `domains`, `any`, `any_contacts` or `hubspot_list` alert runs the paid search: 2 credits for each company or person it returns with new signals, at most 50 per send (100 credits). `saved_companies` and `saved_contacts` alerts are free. When credits run out, the alert pauses (`paused_reason: credits`) and the owner gets an email. Limits: 200 alerts per workspace. The key must belong to a workspace. Configure incoming Slack webhook URLs in the Autobound portal. The API integration accepts connected Slack channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.autobound.api.alerts.create({
+	name: 'Funding at my accounts',
+	target: {
+		kind: 'domains',
+		domains: ['stripe.com', 'ramp.com'],
+		source: 'typed',
+	},
+	choices: ['money-funding'],
+	schedule: { cadence: 'daily', time: '08:00', timeZone: 'America/New_York' },
+	channels: {
+		api: { on: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `name` | `string` | Yes | — |
+| `on` | `boolean` | No | true = the alert sends on its schedule. false = paused. |
+| `target` | `object` | Yes | What to watch. `kind` decides which other fields count. - `domains`: `domains` (1 to 2,000 company domains; `https://`, `www.` and paths are removed), optional `source` and `label`. - `saved_companies`, `saved_contacts`: no other field. The workspace's saved records. Free to send. - `any`, `any_contacts`: no other field. Every company or person that matches `filters`; at least one filter is needed. - `hubspot_list`: `connectionId`, `listId`, `objectType`, optional `label`. Connect HubSpot on the portal first. Each send reads the list and watches its companies by website domain. |
+| `choices` | `string[]` | No | Ids from `GET /v1/alerts/signal-options`, or `type:<signal_type>` / `sub:<signal_type>:<subtype>`. Empty = every signal. At most 25 subtypes for companies and 25 for people. People signals need people to watch, and company signals need companies (400 if not). |
+| `filters` | `object` | No | The search filters. Values come from `GET /v1/filters`. Company filters also apply to the company of a person. `seniority`, `department` and `jobTitle` apply to people only. Each list takes at most 25 values. |
+| `schedule` | `object` | Yes | How often the alert sends: `daily`, `weekly`, `every_2_weeks` or `monthly`. At most once a day. `hourly` is refused (400). An alert saved as hourly before reads as daily at its time. |
+| `channels` | `object` | Yes | Where to send. At least one of `email`, `slack`, `hubspot` or `api` must be on. Every alert can also be read with the pull API. Emails and Slack messages can show two links for each company or person: "Find contacts" opens the portal Search page on its People tab for that company. "Draft outreach" opens the portal Sandbox with a draft prompt about the signal; nothing is sent until you press Send. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  kind: domains | saved_companies | saved_contacts | any | any_contacts | hubspot_list,
+  domains?: string[],
+  source?: typed | csv | saved_search,
+  label?: string | null,
+  connectionId?: string,
+  listId?: string,
+  objectType?: companies | contacts
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  industries?: string[],
+  employeeMin?: number,
+  employeeMax?: number,
+  revenueMin?: string,
+  revenueMax?: string,
+  country?: string[],
+  seniority?: string[],
+  department?: string[],
+  jobTitle?: string,
+  keywords?: string[],
+  signalFilters?: {
+    field: string,
+    op: gte | lte | in | contains | not_contains | eq,
+    value: number | string | boolean | string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cadence: daily | weekly | every_2_weeks | monthly,
+  time?: string,
+  day?: monday | tuesday | wednesday | thursday | friday | saturday | sunday,
+  dayOfMonth?: number | last,
+  timeZone?: string
+}
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  email?: {
+    on?: boolean,
+    to?: string[]
+  },
+  slack?: {
+    on?: boolean,
+    connectionId?: string | null,
+    channelId?: string | null,
+    channelLabel?: string | null
+  },
+  hubspot?: {
+    on?: boolean,
+    connectionId?: string | null,
+    task?: boolean,
+    createMissing?: boolean
+  },
+  api?: {
+    on?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alert?: {
+    id?: string | null,
+    name?: string | null,
+    on?: boolean | null,
+    target?: {
+      kind?: string | null,
+      domains?: string[] | null,
+      source?: string | null,
+      label?: string | null | null,
+      connectionId?: string | null,
+      listId?: string | null,
+      objectType?: string | null
+    } | null,
+    choices?: string[] | null,
+    filters?: {
+      industries?: string[] | null,
+      employeeMin?: number | null,
+      employeeMax?: number | null,
+      revenueMin?: string | null,
+      revenueMax?: string | null,
+      country?: string[] | null,
+      seniority?: string[] | null,
+      department?: string[] | null,
+      jobTitle?: string | null,
+      keywords?: string[] | null,
+      signalFilters?: {
+        field?: string | null,
+        op?: string | null,
+        value?: number | string | boolean | string[] | null
+      }[] | null
+    } | null,
+    schedule?: {
+      cadence?: string | null,
+      time?: string | null,
+      day?: string | null,
+      dayOfMonth?: number | string | null,
+      anchor?: string | null,
+      timeZone?: string | null
+    } | null,
+    channels?: {
+      email?: {
+        on?: boolean | null,
+        to?: string[] | null
+      } | null,
+      slack?: {
+        on?: boolean | null,
+        connectionId?: string | null | null,
+        channelId?: string | null | null,
+        channelLabel?: string | null | null
+      } | null,
+      hubspot?: {
+        on?: boolean | null,
+        connectionId?: string | null | null,
+        task?: boolean | null,
+        createMissing?: boolean | null
+      } | null,
+      api?: {
+        on?: boolean | null
+      } | null
+    } | null,
+    owner_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    last_run_at?: string | null | null,
+    next_run_at?: string | null | null,
+    last_run_status?: string | null | null,
+    last_error?: string | null | null,
+    paused_reason?: string | null | null,
+    signals_sent_30d?: number | null
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`alerts.delete`
+
+Deletes the alert and its send history. This cannot be undone. To stop it for a while, pause it instead (`PATCH` with `{"on": false}`). Credit cost: 0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.autobound.api.alerts.delete({ id: 'al_7c6e0da7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The alert id, from `POST /v1/alerts` or `GET /v1/alerts`. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  id?: string | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`alerts.get`
+
+One alert of the API key's workspace, with its settings and its last and next send. Credit cost: 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.alerts.get({ id: 'al_7c6e0da7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The alert id, from `POST /v1/alerts` or `GET /v1/alerts`. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alert?: {
+    id?: string | null,
+    name?: string | null,
+    on?: boolean | null,
+    target?: {
+      kind?: string | null,
+      domains?: string[] | null,
+      source?: string | null,
+      label?: string | null | null,
+      connectionId?: string | null,
+      listId?: string | null,
+      objectType?: string | null
+    } | null,
+    choices?: string[] | null,
+    filters?: {
+      industries?: string[] | null,
+      employeeMin?: number | null,
+      employeeMax?: number | null,
+      revenueMin?: string | null,
+      revenueMax?: string | null,
+      country?: string[] | null,
+      seniority?: string[] | null,
+      department?: string[] | null,
+      jobTitle?: string | null,
+      keywords?: string[] | null,
+      signalFilters?: {
+        field?: string | null,
+        op?: string | null,
+        value?: number | string | boolean | string[] | null
+      }[] | null
+    } | null,
+    schedule?: {
+      cadence?: string | null,
+      time?: string | null,
+      day?: string | null,
+      dayOfMonth?: number | string | null,
+      anchor?: string | null,
+      timeZone?: string | null
+    } | null,
+    channels?: {
+      email?: {
+        on?: boolean | null,
+        to?: string[] | null
+      } | null,
+      slack?: {
+        on?: boolean | null,
+        connectionId?: string | null | null,
+        channelId?: string | null | null,
+        channelLabel?: string | null | null
+      } | null,
+      hubspot?: {
+        on?: boolean | null,
+        connectionId?: string | null | null,
+        task?: boolean | null,
+        createMissing?: boolean | null
+      } | null,
+      api?: {
+        on?: boolean | null
+      } | null
+    } | null,
+    owner_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    last_run_at?: string | null | null,
+    next_run_at?: string | null | null,
+    last_run_status?: string | null | null,
+    last_error?: string | null | null,
+    paused_reason?: string | null | null,
+    signals_sent_30d?: number | null
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`alerts.list`
+
+Every alert of the API key's workspace, newest first. This includes alerts made on the portal. Each alert shows when it last ran, when it runs next, and how many signals it sent in the last 30 days. Credit cost: 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.alerts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alerts?: {
+    id?: string | null,
+    name?: string | null,
+    on?: boolean | null,
+    target?: {
+      kind?: string | null,
+      domains?: string[] | null,
+      source?: string | null,
+      label?: string | null | null,
+      connectionId?: string | null,
+      listId?: string | null,
+      objectType?: string | null
+    } | null,
+    choices?: string[] | null,
+    filters?: {
+      industries?: string[] | null,
+      employeeMin?: number | null,
+      employeeMax?: number | null,
+      revenueMin?: string | null,
+      revenueMax?: string | null,
+      country?: string[] | null,
+      seniority?: string[] | null,
+      department?: string[] | null,
+      jobTitle?: string | null,
+      keywords?: string[] | null,
+      signalFilters?: {
+        field?: string | null,
+        op?: string | null,
+        value?: number | string | boolean | string[] | null
+      }[] | null
+    } | null,
+    schedule?: {
+      cadence?: string | null,
+      time?: string | null,
+      day?: string | null,
+      dayOfMonth?: number | string | null,
+      anchor?: string | null,
+      timeZone?: string | null
+    } | null,
+    channels?: {
+      email?: {
+        on?: boolean | null,
+        to?: string[] | null
+      } | null,
+      slack?: {
+        on?: boolean | null,
+        connectionId?: string | null | null,
+        channelId?: string | null | null,
+        channelLabel?: string | null | null
+      } | null,
+      hubspot?: {
+        on?: boolean | null,
+        connectionId?: string | null | null,
+        task?: boolean | null,
+        createMissing?: boolean | null
+      } | null,
+      api?: {
+        on?: boolean | null
+      } | null
+    } | null,
+    owner_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    last_run_at?: string | null | null,
+    next_run_at?: string | null | null,
+    last_run_status?: string | null | null,
+    last_error?: string | null | null,
+    paused_reason?: string | null | null,
+    signals_sent_30d?: number | null
+  }[] | null,
+  total?: number | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRuns
+
+`alerts.listRuns`
+
+The last sends, newest first. Each send says when it ran, which time window it read, how many signals it found and sent, and what happened to the email and the Slack message. A send with nothing new has `status: empty` and sends no message. Credit cost: 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.alerts.listRuns({ id: 'al_7c6e0da7', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The alert id, from `POST /v1/alerts` or `GET /v1/alerts`. |
+| `limit` | `number` | No | The most sends to return. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  runs?: {
+    id?: string | null,
+    trigger?: string | null,
+    status?: string | null,
+    started_at?: string | null,
+    finished_at?: string | null,
+    window_start?: string | null,
+    window_end?: string | null,
+    found?: number | null,
+    sent?: number | null,
+    window_note?: string | null,
+    error?: string | null | null,
+    email?: {
+      status?: string | null,
+      to?: string[] | null,
+      error?: string | null | null
+    } | null | null,
+    slack?: {
+      status?: string | null,
+      error?: string | null | null
+    } | null | null
+  }[] | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSignalOptions
+
+`alerts.listSignalOptions`
+
+The values the alert settings take: - `groups`: the ready-made signal choices, grouped like the portal. Use each `id` in `choices`. - `library_choice_formats`: the other ids `choices` takes, for any signal type or subtype in `GET /v1/signals/types`. - `targets` and `cadences`: the values of `target.kind` and `schedule.cadence`. `hubspot_list` also works as a target; it needs HubSpot connected on the portal. Filter values come from `GET /v1/filters`. Credit cost: 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.alerts.listSignalOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  groups?: {
+    id?: string | null,
+    label?: string | null,
+    choices?: {
+      id?: string | null,
+      label?: string | null,
+      signal_type?: string | null,
+      signal_subtypes?: string[] | null,
+      entity?: string | null
+    }[] | null
+  }[] | null,
+  library_choice_formats?: string[] | null,
+  targets?: string[] | null,
+  cadences?: string[] | null,
+  filters_from?: string | null,
+  signal_types_from?: string | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSignals
+
+`alerts.listSignals`
+
+The pull API: the signals of the alert's sends, oldest send first. Use it to load alert signals into your own system on your own schedule. There is no push to your server. 1. The first call has no `after`. It returns the signals of the last 50 sends. 2. Keep the `cursor` of the answer. 3. Next time, pass it as `after`. You get only the sends after it. 4. `has_more: true` = more sends are waiting. Call again with the new `cursor`. A send is never split across calls, so the cursor never skips a signal. A call can return fewer signals than `limit`. One send that alone is bigger than `limit` comes back whole. The pull reads only the last 50 sends of an alert, so call at least once every 50 sends. Credit cost: 0. The send already paid for its signals.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.alerts.listSignals({ after: '2026-11-21T13:00:04.112Z', id: 'al_7c6e0da7', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The alert id, from `POST /v1/alerts` or `GET /v1/alerts`. |
+| `after` | `string` | No | The `cursor` of the last call (the start time of a send, ISO 8601). Leave it out for the last 50 sends. |
+| `limit` | `number` | No | The most signals to return. Whole sends only. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  signals?: {
+    id?: string | null,
+    type?: string | null,
+    subtype?: string | null | null,
+    kind?: string | null,
+    headline?: string | null,
+    detectedAt?: string | null,
+    url?: string | null | null,
+    summary?: string | null | null,
+    details?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    sourceName?: string | null | null,
+    company?: {
+      name?: string | null,
+      domain?: string | null | null,
+      website?: string | null | null,
+      industry?: string | null | null,
+      employeesLow?: number | null | null,
+      employeesHigh?: number | null | null,
+      revenue?: string | null | null,
+      hqCity?: string | null | null,
+      hqCountry?: string | null | null,
+      linkedinUrl?: string | null | null
+    } | null | null,
+    contact?: {
+      id?: string | null | null,
+      name?: string | null,
+      title?: string | null | null,
+      email?: string | null | null,
+      linkedinUrl?: string | null | null,
+      seniority?: string | null | null,
+      department?: string | null | null,
+      location?: string | null | null
+    } | null | null,
+    card?: {
+      kicker?: string | null,
+      headline?: string | null,
+      body?: string | null | null,
+      facts?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      primaryLink?: {
+        label?: string | null,
+        url?: string | null
+      } | null | null,
+      date?: string | null
+    } | null
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preview
+
+`alerts.preview`
+
+What the saved alert would have found in the last 7 days, and what that would cost. It uses the free preview search and sends nothing. No request body. One page is read and scaled up to the whole target: the first 25 matches, or the first 100 companies of a `domains` list. `note` says when a number is an estimate or a lowest value. A `hubspot_list` alert cannot be dry run yet: every number is `null` and `note` says why. Credit cost: 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.alerts.preview({ id: 'al_7c6e0da7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The alert id, from `POST /v1/alerts` or `GET /v1/alerts`. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  signals_last_7_days?: number | null | null,
+  entities?: number | null | null,
+  paid_rows_last_7_days?: number | null | null,
+  sample?: {
+    type?: string | null,
+    subtype?: string | null | null,
+    headline?: string | null | null,
+    detected_at?: string | null | null,
+    name?: string | null | null,
+    domain?: string | null | null
+  }[] | null,
+  note?: string | null | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`alerts.update`
+
+Send only the fields to change. - Pause: `{"on": false}`. Resume: `{"on": true}`. Resume also clears `paused_reason` and sets a new next send. - `schedule` and each channel in `channels` merge with the saved values. For example, `{"channels": {"slack": {"on": false}}}` turns off Slack and keeps the email. - `target`, `choices` and `filters` replace the saved value whole. - A new schedule sets a new next send. An `any` or `any_contacts` alert with no filter keeps running, and you can pause or resume it. Any other change needs at least one filter (400 without one). Credit cost: 0. Configure incoming Slack webhook URLs in the Autobound portal. The API integration accepts connected Slack channels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.autobound.api.alerts.update({ id: 'al_7c6e0da7', on: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The alert id, from `POST /v1/alerts` or `GET /v1/alerts`. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `name` | `string` | No | — |
+| `on` | `boolean` | No | false = pause. true = resume (also clears `paused_reason`). |
+| `target` | `object` | No | What to watch. `kind` decides which other fields count. - `domains`: `domains` (1 to 2,000 company domains; `https://`, `www.` and paths are removed), optional `source` and `label`. - `saved_companies`, `saved_contacts`: no other field. The workspace's saved records. Free to send. - `any`, `any_contacts`: no other field. Every company or person that matches `filters`; at least one filter is needed. - `hubspot_list`: `connectionId`, `listId`, `objectType`, optional `label`. Connect HubSpot on the portal first. Each send reads the list and watches its companies by website domain. |
+| `choices` | `string[]` | No | — |
+| `filters` | `object` | No | The search filters. Values come from `GET /v1/filters`. Company filters also apply to the company of a person. `seniority`, `department` and `jobTitle` apply to people only. Each list takes at most 25 values. |
+| `schedule` | `object` | No | How often the alert sends: `daily`, `weekly`, `every_2_weeks` or `monthly`. At most once a day. `hourly` is refused (400). An alert saved as hourly before reads as daily at its time. |
+| `channels` | `object` | No | Where to send. At least one of `email`, `slack`, `hubspot` or `api` must be on. Every alert can also be read with the pull API. Emails and Slack messages can show two links for each company or person: "Find contacts" opens the portal Search page on its People tab for that company. "Draft outreach" opens the portal Sandbox with a draft prompt about the signal; nothing is sent until you press Send. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  kind: domains | saved_companies | saved_contacts | any | any_contacts | hubspot_list,
+  domains?: string[],
+  source?: typed | csv | saved_search,
+  label?: string | null,
+  connectionId?: string,
+  listId?: string,
+  objectType?: companies | contacts
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  industries?: string[],
+  employeeMin?: number,
+  employeeMax?: number,
+  revenueMin?: string,
+  revenueMax?: string,
+  country?: string[],
+  seniority?: string[],
+  department?: string[],
+  jobTitle?: string,
+  keywords?: string[],
+  signalFilters?: {
+    field: string,
+    op: gte | lte | in | contains | not_contains | eq,
+    value: number | string | boolean | string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  cadence?: daily | weekly | every_2_weeks | monthly,
+  time?: string,
+  day?: monday | tuesday | wednesday | thursday | friday | saturday | sunday,
+  dayOfMonth?: number | last,
+  timeZone?: string
+}
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  email?: {
+    on?: boolean,
+    to?: string[]
+  },
+  slack?: {
+    on?: boolean,
+    connectionId?: string | null,
+    channelId?: string | null,
+    channelLabel?: string | null
+  },
+  hubspot?: {
+    on?: boolean,
+    connectionId?: string | null,
+    task?: boolean,
+    createMissing?: boolean
+  },
+  api?: {
+    on?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alert?: {
+    id?: string | null,
+    name?: string | null,
+    on?: boolean | null,
+    target?: {
+      kind?: string | null,
+      domains?: string[] | null,
+      source?: string | null,
+      label?: string | null | null,
+      connectionId?: string | null,
+      listId?: string | null,
+      objectType?: string | null
+    } | null,
+    choices?: string[] | null,
+    filters?: {
+      industries?: string[] | null,
+      employeeMin?: number | null,
+      employeeMax?: number | null,
+      revenueMin?: string | null,
+      revenueMax?: string | null,
+      country?: string[] | null,
+      seniority?: string[] | null,
+      department?: string[] | null,
+      jobTitle?: string | null,
+      keywords?: string[] | null,
+      signalFilters?: {
+        field?: string | null,
+        op?: string | null,
+        value?: number | string | boolean | string[] | null
+      }[] | null
+    } | null,
+    schedule?: {
+      cadence?: string | null,
+      time?: string | null,
+      day?: string | null,
+      dayOfMonth?: number | string | null,
+      anchor?: string | null,
+      timeZone?: string | null
+    } | null,
+    channels?: {
+      email?: {
+        on?: boolean | null,
+        to?: string[] | null
+      } | null,
+      slack?: {
+        on?: boolean | null,
+        connectionId?: string | null | null,
+        channelId?: string | null | null,
+        channelLabel?: string | null | null
+      } | null,
+      hubspot?: {
+        on?: boolean | null,
+        connectionId?: string | null | null,
+        task?: boolean | null,
+        createMissing?: boolean | null
+      } | null,
+      api?: {
+        on?: boolean | null
+      } | null
+    } | null,
+    owner_id?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    last_run_at?: string | null | null,
+    next_run_at?: string | null | null,
+    last_run_status?: string | null | null,
+    last_error?: string | null | null,
+    paused_reason?: string | null | null,
+    signals_sent_30d?: number | null
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

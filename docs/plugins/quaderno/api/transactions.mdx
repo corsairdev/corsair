@@ -1,0 +1,149 @@
+---
+title: "Quaderno API: Transactions"
+sidebarTitle: "Transactions"
+description: "Quaderno API reference for Transactions: 1 `quaderno.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Quaderno API reference](/plugins/quaderno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transactions.create`
+
+Records a sale or a refund in one call: it creates the document and its payment together, which is what distinguishes it from `invoices.create`. The body is not an invoice body: the buyer is `customer`, each line carries its total as `amount`, and `payment.method` is required. A real financial record.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.transactions.create({ customer: { id: 78395726 }, items: [{ description: "Consulting hour", amount: 150 }], payment: { method: "cash" }, date: "2026-11-10" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `sale \| refund` | No | `sale` or `refund`. Quaderno treats it as a sale when omitted. |
+| `customer` | `object` | Yes | The customer, by contact id. |
+| `items` | `object[]` | Yes | — |
+| `payment` | `object` | Yes | The payment for the transaction. Required. |
+| `currency` | `string` | No | — |
+| `date` | `string` | No | ISO date of the transaction. Defaults to today. |
+| `processor` | `string` | No | The platform that processed the sale, such as `shopify`. |
+| `processor_id` | `string` | No | The id of the sale in that platform. Use the same id on a refund to link it to its sale. |
+| `po_number` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `tags` | `string` | No | Tags as one comma-separated string, such as `a,b`. |
+
+Not an invoice body. The buyer is `customer`, each line carries its total as `amount`, and `payment.method` is required.
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  description?: string,
+  product_code?: string,
+  quantity?: number,
+  amount: number,
+  discount_rate?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  method: credit_card | cash | wire_transfer | direct_debit | check | iou | paypal | other,
+  processor?: string,
+  processor_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

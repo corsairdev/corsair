@@ -1,0 +1,1703 @@
+---
+title: "Crisp API: Helpdesk"
+sidebarTitle: "Helpdesk"
+description: "Crisp API reference for Helpdesk: 30 `crisp.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crisp API reference](/plugins/crisp/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`helpdesk.check`
+
+Check If Helpdesk Exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.check({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crisp accepted the call; it answered with no body. |
+
+
+
+---
+
+## feedbackList.list
+
+`helpdesk.feedbackList.list`
+
+List Helpdesk Locale Feedbacks.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.feedbackList.list({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	page_number: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `page_number` | `number` | Yes | The page number (paging in feedbacks list) |
+| `filter_date_start` | `string` | No | When to start relative to feedback creation date (date, ISO 8601) |
+| `filter_date_end` | `string` | No | When to end relative to feedback creation date (date, ISO 8601) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Rating for feedback |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rating?: string | null,
+  comment?: string | null,
+  article?: {
+    article_id?: string | null,
+    title?: string | null,
+    url?: string | null
+  } | null,
+  session?: {
+    session_id?: string | null,
+    nickname?: string | null,
+    email?: string | null,
+    avatar?: string | null,
+    geolocation?: {
+      country?: string | null,
+      region?: string | null,
+      city?: string | null,
+      coordinates?: {
+        latitude?: number | null,
+        longitude?: number | null
+      } | null
+    } | null,
+    assigned?: {
+      user_id?: string | null
+    } | null
+  } | null,
+  created_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## feedbackRatings.get
+
+`helpdesk.feedbackRatings.get`
+
+Map Helpdesk Locale Feedback Ratings.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.feedbackRatings.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', locale: 'en', type: 'articles' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `filter_date_start` | `string` | No | When to start relative to feedback creation date (date, ISO 8601) |
+| `filter_date_end` | `string` | No | When to end relative to feedback creation date (date, ISO 8601) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Ratings map |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ratings?: {
+    helpful?: number | null,
+    unhelpful?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`helpdesk.get`
+
+Resolve Helpdesk (GET /v1/website/&#123;website_id&#125;/helpdesk).
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Name of the helpdesk |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locale.check
+
+`helpdesk.locale.check`
+
+Check If Helpdesk Locale Exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.locale.check({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', locale: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crisp accepted the call; it answered with no body. |
+
+
+
+---
+
+## locale.create
+
+`helpdesk.locale.create`
+
+Add Helpdesk Locale.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.helpdesk.locale.create({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', locale: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | Locale code for helpdesk to add (ISO 639-1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locale.delete
+
+`helpdesk.locale.delete`
+
+Delete Helpdesk Locale.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crisp.api.helpdesk.locale.delete({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', locale: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locale.get
+
+`helpdesk.locale.get`
+
+Resolve Helpdesk Locale.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.locale.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', locale: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Locale identifier |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  locale_id?: string | null,
+  locale?: string | null,
+  url?: string | null,
+  statistics?: {
+    articles?: {
+      entries?: number | null,
+      groups?: number | null
+    } | null,
+    guides?: {
+      entries?: number | null,
+      groups?: number | null
+    } | null,
+    references?: {
+      entries?: number | null,
+      groups?: number | null
+    } | null,
+    news?: {
+      entries?: number | null,
+      groups?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locales.list
+
+`helpdesk.locales.list`
+
+List Helpdesk Locales.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.locales.list({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', page_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `page_number` | `number` | Yes | Page number for locales paging |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Locale identifier |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  locale_id?: string | null,
+  locale?: string | null,
+  url?: string | null,
+  statistics?: {
+    articles?: {
+      entries?: number | null,
+      groups?: number | null
+    } | null,
+    guides?: {
+      entries?: number | null,
+      groups?: number | null
+    } | null,
+    references?: {
+      entries?: number | null,
+      groups?: number | null
+    } | null,
+    news?: {
+      entries?: number | null,
+      groups?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pageEntity.get
+
+`helpdesk.pageEntity.get`
+
+Resolve Helpdesk Page Entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.pageEntity.get({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	entity_id: '328caaff-08d6-4461-bd52-bb2fbd556420',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `entity_id` | `string` | Yes | The content entity identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Content entity identifier |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entity_id?: string | null,
+  title?: string | null,
+  tree_path?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pageList.list
+
+`helpdesk.pageList.list`
+
+List Helpdesk Pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.pageList.list({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	page_number: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `page_number` | `number` | Yes | The page number (paging in pages list) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Content entity identifier |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entity_id?: string | null,
+  title?: string | null,
+  tree_path?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redirection.check
+
+`helpdesk.redirection.check`
+
+Check If Helpdesk Redirection Exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.redirection.check({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', redirection_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `redirection_id` | `string` | Yes | The redirection identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crisp accepted the call; it answered with no body. |
+
+
+
+---
+
+## redirection.create
+
+`helpdesk.redirection.create`
+
+Add Helpdesk Redirection.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.helpdesk.redirection.create({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', path: '/en/article/how-can-i-automatically-set-custom-user-data/', target: '/en/article/how-can-i-automatically-set-custom-user-data-1xh7pqk/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `path` | `string` | Yes | Redirection source path |
+| `target` | `string` | Yes | Redirection destination target path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  redirection_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redirection.delete
+
+`helpdesk.redirection.delete`
+
+Delete Helpdesk Redirection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crisp.api.helpdesk.redirection.delete({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', redirection_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `redirection_id` | `string` | Yes | The redirection identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redirection.get
+
+`helpdesk.redirection.get`
+
+Resolve Helpdesk Redirection.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.redirection.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', redirection_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `redirection_id` | `string` | Yes | The redirection identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Redirection identifier |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  redirection_id?: string | null,
+  path?: string | null,
+  target?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redirections.list
+
+`helpdesk.redirections.list`
+
+List Helpdesk Redirections.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.redirections.list({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', page_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `page_number` | `number` | Yes | Page number for redirections paging |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Redirection identifier |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  redirection_id?: string | null,
+  path?: string | null,
+  target?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.get
+
+`helpdesk.settings.get`
+
+Resolve Helpdesk Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.settings.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Name of the helpdesk |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  appearance?: {
+    color?: {
+      mode?: string | null,
+      mode_changeable?: boolean | null
+    } | null,
+    logos?: {
+      favicon?: string | null | null,
+      header?: string | null | null,
+      footer?: string | null | null
+    } | null,
+    banner?: string | null | null
+  } | null,
+  localization?: {
+    writing_locale?: string | null,
+    translated_automatic?: boolean | null,
+    translated_locales_readonly?: boolean | null
+  } | null,
+  section?: {
+    articles?: string | null,
+    guides?: string | null,
+    references?: string | null,
+    news?: string | null
+  } | null,
+  behavior?: {
+    frequently_read?: boolean | null,
+    show_category_images?: boolean | null,
+    show_chatbox?: boolean | null,
+    ask_feedback?: boolean | null,
+    serve_markdown?: boolean | null,
+    agent_copy_button?: boolean | null,
+    table_of_contents?: boolean | null,
+    locale_picker?: boolean | null,
+    refer_link?: boolean | null,
+    forbid_indexing?: boolean | null,
+    status_health_dead?: boolean | null
+  } | null,
+  service?: {
+    mcp_server?: boolean | null
+  } | null,
+  include?: {
+    html?: string | null | null
+  } | null,
+  access?: {
+    restrict_mode?: string | null,
+    password?: string | null | null,
+    jwt_secret?: string | null | null,
+    jwt_auth_url?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.update
+
+`helpdesk.settings.update`
+
+Save Helpdesk Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.helpdesk.settings.update({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', name: 'Support Help Center' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `name` | `string` | No | Name of the helpdesk |
+| `appearance` | `object` | No | Appearance configuration of the helpdesk |
+| `localization` | `object` | No | Localization configuration of the helpdesk |
+| `section` | `object` | No | Visibility configuration for helpdesk content sections |
+| `behavior` | `object` | No | Behavior configuration of the helpdesk |
+| `service` | `object` | No | Helpdesk service configuration |
+| `include` | `object` | No | Include configuration for the helpdesk |
+| `access` | `object` | No | Access restrictions for the helpdesk |
+
+<AccordionGroup>
+<Accordion title="appearance full type">
+
+```text
+{
+  color?: {
+    mode?: chatbox | auto | light | dark,
+    mode_changeable?: boolean
+  },
+  logos?: {
+    favicon?: string | null,
+    header?: string | null,
+    footer?: string | null
+  },
+  banner?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="localization full type">
+
+```text
+{
+  writing_locale?: string,
+  translated_automatic?: boolean,
+  translated_locales_readonly?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="section full type">
+
+```text
+{
+  articles?: automatic | enabled | disabled | hidden,
+  guides?: automatic | enabled | disabled | hidden,
+  references?: automatic | enabled | disabled | hidden,
+  news?: automatic | enabled | disabled | hidden
+}
+```
+</Accordion>
+
+<Accordion title="behavior full type">
+
+```text
+{
+  frequently_read?: boolean,
+  show_category_images?: boolean,
+  show_chatbox?: boolean,
+  ask_feedback?: boolean,
+  serve_markdown?: boolean,
+  agent_copy_button?: boolean,
+  table_of_contents?: boolean,
+  locale_picker?: boolean,
+  refer_link?: boolean,
+  forbid_indexing?: boolean,
+  status_health_dead?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  mcp_server?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="include full type">
+
+```text
+{
+  html?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  restrict_mode?: none | password | jwt,
+  password?: string | null,
+  jwt_auth_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treeAlternates.list
+
+`helpdesk.treeAlternates.list`
+
+List Helpdesk Tree Alternates.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.treeAlternates.list({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: '328caaff-08d6-4461-bd52-bb2fbd556420',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The source locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The tree path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Alternate tree paths, by target locale code |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fr?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treeAlternates.update
+
+`helpdesk.treeAlternates.update`
+
+Update Helpdesk Tree Alternates.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.helpdesk.treeAlternates.update({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: 'support',
+	fr: 'comment-utiliser-sdk-javascript.md',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The source locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The source tree path |
+| `<locale>` | `string \| null` | No | Target tree path for this locale (or null to remove the alternate link) |
+| `fr` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treeContent.get
+
+`helpdesk.treeContent.get`
+
+Resolve Helpdesk Tree Content.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.treeContent.get({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: '328caaff-08d6-4461-bd52-bb2fbd556420',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The tree file path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Content file body |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treeContent.replace
+
+`helpdesk.treeContent.replace`
+
+Save Helpdesk Tree Content.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.helpdesk.treeContent.replace({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: 'support',
+	content: '# Using the JavaScript SDK',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The tree file path |
+| `content` | `string` | Yes | Content file body |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treeList.list
+
+`helpdesk.treeList.list`
+
+List Helpdesk Tree (GET /v1/website/&#123;website_id&#125;/helpdesk/tree/list/&#123;locale&#125;/&#123;type&#125;/&#123;page_number&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.treeList.list({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	page_number: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `page_number` | `number` | Yes | The page number (paging in content tree entries) |
+| `sub_path` | `string` | No | Tree subdirectory path to list (defaults to / ) |
+| `search_title` | `string` | No | Title text to search for |
+| `search_filter_status` | `visible \| hidden \| draft \| featured` | No | Filter entries by status |
+| `filter_date_start` | `string` | No | When to start relative to entry update date (date, ISO 8601) |
+| `filter_date_end` | `string` | No | When to end relative to entry update date (date, ISO 8601) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Tree entry type |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  slug?: string | null,
+  order_indexed?: boolean | null,
+  title?: string | null,
+  state?: {
+  } | null,
+  children?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treeMetadata.get
+
+`helpdesk.treeMetadata.get`
+
+Resolve Helpdesk Tree Metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.treeMetadata.get({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: '328caaff-08d6-4461-bd52-bb2fbd556420',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The tree path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Metadata format |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  format?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  state?: {
+    published?: boolean | null,
+    hidden?: boolean | null,
+    featured?: boolean | null
+  } | null,
+  author?: {
+    user_id?: string | null
+  } | null,
+  color?: string | null,
+  image?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treeMetadata.update
+
+`helpdesk.treeMetadata.update`
+
+Update Helpdesk Tree Metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.helpdesk.treeMetadata.update({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: 'support',
+	format: 'articles',
+	title: 'How to use $crisp JavaScript SDK?',
+	state: { published: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The tree path |
+| `format` | `articles \| categories \| sections` | Yes | Metadata format |
+| `title` | `string` | No | Content title |
+| `description` | `string` | No | Content description |
+| `state` | `object` | No | Content state (if supported for format) |
+| `author` | `object` | No | Content author (if articles ) |
+| `color` | `string` | No | Color for content (if categories ) |
+| `image` | `string` | No | Content image URL (if categories ) |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  published?: boolean,
+  hidden?: boolean,
+  featured?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  user_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treePage.get
+
+`helpdesk.treePage.get`
+
+Resolve Helpdesk Tree Page.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.treePage.get({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: '328caaff-08d6-4461-bd52-bb2fbd556420',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The tree file path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Content page title |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treePath.create
+
+`helpdesk.treePath.create`
+
+Create Helpdesk Tree Path.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.helpdesk.treePath.create({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: 'support',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The tree path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treePath.delete
+
+`helpdesk.treePath.delete`
+
+Delete Helpdesk Tree Path.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crisp.api.helpdesk.treePath.delete({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: '328caaff-08d6-4461-bd52-bb2fbd556420',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The tree path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treePath.get
+
+`helpdesk.treePath.get`
+
+Resolve Helpdesk Tree Path.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.helpdesk.treePath.get({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: '328caaff-08d6-4461-bd52-bb2fbd556420',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The tree path |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Tree entry type |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  slug?: string | null,
+  title?: string | null,
+  state?: {
+    published?: boolean | null,
+    hidden?: boolean | null,
+    featured?: boolean | null
+  } | null,
+  children?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treePath.update
+
+`helpdesk.treePath.update`
+
+Update Helpdesk Tree Path.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.helpdesk.treePath.update({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	locale: 'en',
+	type: 'articles',
+	path: 'support',
+	action: 'move',
+	destination: { to: 'getting-started/javascript-sdk' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `locale` | `string` | Yes | The locale code |
+| `type` | `articles \| guides \| references \| news` | Yes | The helpdesk content type |
+| `path` | `string` | Yes | The tree path |
+| `action` | `move \| order` | Yes | Requested path operation |
+| `destination` | `object` | No | Destination path for move action |
+| `position` | `number` | No | Display position for order action (set -1 to unset the position) |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+{
+  to: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

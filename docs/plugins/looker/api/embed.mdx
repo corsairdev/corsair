@@ -1,0 +1,237 @@
+---
+title: "Looker API: Embed"
+sidebarTitle: "Embed"
+description: "Looker API reference for Embed: 6 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cookielessSession.delete
+
+`embed.cookielessSession.delete`
+
+Delete cookieless embed session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.embed.cookielessSession.delete({ session_reference_token: '<embed session reference token>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_reference_token` | `string` | Yes | Embed session reference token |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cookielessSessionAcquire.create
+
+`embed.cookielessSessionAcquire.create`
+
+Create Acquire cookieless embed session.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.embed.cookielessSessionAcquire.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_length` | `number \| null` | No | Number of seconds the signed embed session will be valid after the embed session is started. Defaults to 300 seconds. Maximum session length accepted is 2592000 seconds (30 days). |
+| `force_logout_login` | `boolean` | No | When true, the embed session will purge any residual Looker login state (such as in browser cookies) before creating a new login state with the given embed user info. Defaults to true. |
+| `external_user_id` | `string \| null` | No | A value from an external system that uniquely identifies the embed user. Since the user_ids of Looker embed users may change with every embed session, external_user_id provides a way to assign a known, stable user identifier across multiple embed sessions. When the same external user id value is used for a new embed session, any existing session is terminated and existing access grants are replaced with the access grants associated with the new embed session. |
+| `first_name` | `string \| null` | No | First name of the embed user. Defaults to 'Embed' if not specified |
+| `last_name` | `string \| null` | No | Last name of the embed user. Defaults to 'User' if not specified |
+| `user_timezone` | `string \| null` | No | Sets the user timezone for the embed user session, if the User Specific Timezones setting is enabled in the Looker admin settings. A value of `null` forces the embed user to use the Looker Application Default Timezone. You MUST omit this property from the request if the User Specific Timezones setting is disabled. Timezone values are validated against the IANA Timezone standard and can be seen in the Application Time Zone dropdown list on the Looker General Settings admin page. |
+| `permissions` | `string[] \| null` | No | List of Looker permission names to grant to the embed user. Requested permissions will be filtered to permissions allowed for embed sessions. |
+| `models` | `string[] \| null` | No | List of model names that the embed user may access |
+| `group_ids` | `string[] \| null` | No | List of Looker group ids in which to enroll the embed user |
+| `external_group_id` | `string \| null` | No | A unique value identifying an embed-exclusive group. Multiple embed users using the same `external_group_id` value will be able to share Looker content with each other. Content and embed users associated with the `external_group_id` will not be accessible to normal Looker users or embed users not associated with this `external_group_id`. |
+| `user_attributes` | `Record<string, any> \| null` | No | A dictionary of name-value pairs associating a Looker user attribute name with a value. |
+| `embed_domain` | `string \| null` | No | The domain of the server embedding the Looker IFRAME. This is an alternative to specifying the domain in the embedded domain allow list in the Looker embed admin page. |
+| `session_reference_token` | `string \| null` | No | Token referencing the embed session and is used to generate new authentication, navigation and api tokens. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authentication_token` | `string \| null \| null` | No | One time token used to create or to attach to an embedded session in the Looker application server. |
+| `authentication_token_ttl` | `number \| null \| null` | No | Authentication token time to live in seconds. |
+| `navigation_token` | `string \| null \| null` | No | Token used to load and navigate between Looker pages. |
+| `navigation_token_ttl` | `number \| null \| null` | No | Navigation token time to live in seconds. |
+| `api_token` | `string \| null \| null` | No | Token to used to call Looker APIs. |
+| `api_token_ttl` | `number \| null \| null` | No | Api token time to live in seconds. |
+| `session_reference_token` | `string \| null \| null` | No | Token referencing the actual embed session. It is used to generate new api, navigation and authentication tokens. api and navigation tokens are short lived and must be refreshed regularly. A new authentication token must be acquired for each IFRAME that is created. The session_reference_token should be kept secure, ideally in the embed hosts application server. |
+| `session_reference_token_ttl` | `number \| null \| null` | No | Session reference token time to live in seconds. Note that this is the same as actual embed session. The session is expired when the value is set to zero. It is important to note that the generate token endpoint does NOT return an error when the embed session has expired. If an embedding application needs to monitor expiration of embed sessions, check this property for a value of zero. |
+
+
+
+---
+
+## cookielessSessionGenerateTokens.update
+
+`embed.cookielessSessionGenerateTokens.update`
+
+Generate tokens for cookieless embed session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.embed.cookielessSessionGenerateTokens.update({ session_reference_token: '<embed session reference token>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_reference_token` | `string` | Yes | Token referencing the embed session and is used to generate new authentication, navigation and api tokens. |
+| `navigation_token` | `string \| null` | No | Token used to load and navigate between Looker pages. |
+| `api_token` | `string \| null` | No | Token to used to call Looker APIs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `navigation_token` | `string \| null \| null` | No | Token used to load and navigate between Looker pages. |
+| `navigation_token_ttl` | `number \| null \| null` | No | Navigation token time to live in seconds. |
+| `api_token` | `string \| null \| null` | No | Token to used to call Looker APIs. |
+| `api_token_ttl` | `number \| null \| null` | No | Api token time to live in seconds. |
+| `session_reference_token` | `string \| null` | No | Token referencing the embed session and is used to generate new authentication, navigation and api tokens. |
+| `session_reference_token_ttl` | `number \| null \| null` | No | Session reference token time to live in seconds. Note that this is the same as actual session. |
+
+
+
+---
+
+## sso.validate
+
+`embed.sso.validate`
+
+Get Embed URL Validation.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.embed.sso.validate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | URL to validate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The embed URL. Any modification to this string will make the URL unusable. |
+
+
+
+---
+
+## ssoUrl.create
+
+`embed.ssoUrl.create`
+
+Create Signed Embed Url.
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.embed.ssoUrl.create({ target_url: 'https://portal.northwind.test/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_url` | `string` | Yes | The complete URL of the Looker UI page to display in the embed context. For example, to display the dashboard with id 34, `target_url` would look like: `https://mycompany.looker.com:9999/dashboards/34`. `target_uri` MUST contain a scheme (HTTPS), domain name, and URL path. Port must be included if it is required to reach the Looker server from browser clients. If the Looker instance is behind a load balancer or other proxy, `target_uri` must be the public-facing domain name and port required to reach the Looker instance, not the actual internal network machine name of the Looker instance. |
+| `session_length` | `number \| null` | No | Number of seconds the signed embed session will be valid after the embed session is started. Defaults to 300 seconds. Maximum session length accepted is 2592000 seconds (30 days). |
+| `force_logout_login` | `boolean` | No | When true, the embed session will purge any residual Looker login state (such as in browser cookies) before creating a new login state with the given embed user info. Defaults to true. |
+| `external_user_id` | `string \| null` | No | A value from an external system that uniquely identifies the embed user. Since the user_ids of Looker embed users may change with every embed session, external_user_id provides a way to assign a known, stable user identifier across multiple embed sessions. When the same external user id value is used for a new embed session, any existing session is terminated and existing access grants are replaced with the access grants associated with the new embed session. |
+| `first_name` | `string \| null` | No | First name of the embed user. Defaults to 'Embed' if not specified |
+| `last_name` | `string \| null` | No | Last name of the embed user. Defaults to 'User' if not specified |
+| `user_timezone` | `string \| null` | No | Sets the user timezone for the embed user session, if the User Specific Timezones setting is enabled in the Looker admin settings. A value of `null` forces the embed user to use the Looker Application Default Timezone. You MUST omit this property from the request if the User Specific Timezones setting is disabled. Timezone values are validated against the IANA Timezone standard and can be seen in the Application Time Zone dropdown list on the Looker General Settings admin page. |
+| `permissions` | `string[] \| null` | No | List of Looker permission names to grant to the embed user. Requested permissions will be filtered to permissions allowed for embed sessions. |
+| `models` | `string[] \| null` | No | List of model names that the embed user may access |
+| `group_ids` | `string[] \| null` | No | List of Looker group ids in which to enroll the embed user |
+| `external_group_id` | `string \| null` | No | A unique value identifying an embed-exclusive group. Multiple embed users using the same `external_group_id` value will be able to share Looker content with each other. Content and embed users associated with the `external_group_id` will not be accessible to normal Looker users or embed users not associated with this `external_group_id`. |
+| `user_attributes` | `Record<string, any> \| null` | No | A dictionary of name-value pairs associating a Looker user attribute name with a value. |
+| `secret_id` | `string \| null` | No | Id of the embed secret to use to sign this SSO url. If specified, the value must be an id of a valid (active) secret defined in the Looker instance. If not specified, the URL will be signed with the newest active embed secret defined in the Looker instance. |
+| `embed_domain` | `string \| null` | No | Optional. URL of the domain hosting the signed embed URL. If provided and valid, the embed_domain will be added to the embed domain allowlist if it is not currently in the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The embed URL. Any modification to this string will make the URL unusable. |
+
+
+
+---
+
+## tokenUrlMe.create
+
+`embed.tokenUrlMe.create`
+
+Create Embed URL (POST /embed/token_url/me).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.looker.api.embed.tokenUrlMe.create({ target_url: 'https://portal.northwind.test/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_url` | `string` | Yes | The complete URL of the Looker UI page to display in the embed context. For example, to display the dashboard with id 34, `target_url` would look like: `https://mycompany.looker.com:9999/dashboards/34`. `target_uri` MUST contain a scheme (HTTPS), domain name, and URL path. Port must be included if it is required to reach the Looker server from browser clients. If the Looker instance is behind a load balancer or other proxy, `target_uri` must be the public-facing domain name and port required to reach the Looker instance, not the actual internal network machine name of the Looker instance. |
+| `session_length` | `number \| null` | No | Number of seconds the signed embed session will be valid after the embed session is started. Defaults to 300 seconds. Maximum session length accepted is 2592000 seconds (30 days). |
+| `force_logout_login` | `boolean` | No | When true, the embed session will purge any residual Looker login state (such as in browser cookies) before creating a new login state with the given embed user info. Defaults to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The embed URL. Any modification to this string will make the URL unusable. |
+
+
+
+---
+

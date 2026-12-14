@@ -1,0 +1,165 @@
+---
+title: "Hex API: Users"
+sidebarTitle: "Users"
+description: "Hex API reference for Users: 3 `hex.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hex API reference](/plugins/hex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deactivate
+
+`users.deactivate`
+
+Deactivate a user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hex.api.users.deactivate({ userId: '00000000-0000-4000-8000-000000000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  email: string,
+  role: ADMIN | MANAGER | EDITOR | EXPLORER | MEMBER | GUEST | EMBEDDED_USER | ANONYMOUS | string,
+  lastLoginDate: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List all users in the workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.users.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `sortBy` | `NAME \| EMAIL` | No | — |
+| `sortDirection` | `ASC \| DESC` | No | — |
+| `groupId` | `string \| null` | No | — |
+| `userIds` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  email: string,
+  role: ADMIN | MANAGER | EDITOR | EXPLORER | MEMBER | GUEST | EMBEDDED_USER | ANONYMOUS | string,
+  lastLoginDate: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  before: string | null,
+  after: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## me
+
+`users.me`
+
+Returns information about the current logged in user.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string | null,
+  email: string,
+  role: ADMIN | MANAGER | EDITOR | EXPLORER | MEMBER | GUEST | EMBEDDED_USER | ANONYMOUS | string,
+  lastLoginDate: string | null,
+  org: {
+    id: string
+  },
+  token?: {
+    exp: number | null
+  } | null
+} | {
+  org: {
+    id: string
+  },
+  token?: {
+    exp: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

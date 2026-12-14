@@ -1,0 +1,401 @@
+---
+title: "GitHub API: Api Insights"
+sidebarTitle: "Api Insights"
+description: "GitHub API reference for Api Insights: 9 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRouteStatsByActor
+
+`apiInsights.getRouteStatsByActor`
+
+Get route stats by actor. Get API request count statistics for an actor broken down by route within a specified time frame. GitHub App permission: organization_api_insights (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.apiInsights.getRouteStatsByActor({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `actor_type` | `installation \| classic_pat \| fine_grained_pat \| oauth_app \| github_app_user_to_server` | Yes | The type of the actor |
+| `actor_id` | `number \| string` | Yes | The ID of the actor |
+| `min_timestamp` | `string` | Yes | The minimum timestamp to query for stats. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `max_timestamp` | `string` | No | The maximum timestamp to query for stats. Defaults to the time 30 days ago. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `sort` | `(last_rate_limited_timestamp \| last_request_timestamp \| rate_limited_request_count \| http_method \| api_route \| total_request_count)[]` | No | The property to sort the results by. |
+| `api_route_substring` | `string` | No | Providing a substring will filter results where the API route contains the substring. This is a case-insensitive search. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    http_method?: string | null,
+    api_route?: string | null,
+    total_request_count?: number | null,
+    rate_limited_request_count?: number | null,
+    last_rate_limited_timestamp?: string | null | null,
+    last_request_timestamp?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSubjectStats
+
+`apiInsights.getSubjectStats`
+
+Get subject stats. Get API request statistics for all subjects within an organization within a specified time frame. Subjects can be users or GitHub Apps. GitHub App permission: organization_api_insights (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.apiInsights.getSubjectStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `min_timestamp` | `string` | Yes | The minimum timestamp to query for stats. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `max_timestamp` | `string` | No | The maximum timestamp to query for stats. Defaults to the time 30 days ago. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `sort` | `(last_rate_limited_timestamp \| last_request_timestamp \| rate_limited_request_count \| subject_name \| total_request_count)[]` | No | The property to sort the results by. |
+| `subject_name_substring` | `string` | No | Providing a substring will filter results where the subject name contains the substring. This is a case-insensitive search. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    subject_type?: string | null,
+    subject_name?: string | null,
+    subject_id?: number | null,
+    total_request_count?: number | null,
+    rate_limited_request_count?: number | null,
+    last_rate_limited_timestamp?: string | null | null,
+    last_request_timestamp?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSummaryStats
+
+`apiInsights.getSummaryStats`
+
+Get summary stats. Get overall statistics of API requests made within an organization by all users and apps within a specified time frame. GitHub App permission: organization_api_insights (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.apiInsights.getSummaryStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `min_timestamp` | `string` | Yes | The minimum timestamp to query for stats. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `max_timestamp` | `string` | No | The maximum timestamp to query for stats. Defaults to the time 30 days ago. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_request_count` | `number \| null` | No | The total number of requests within the queried time period |
+| `rate_limited_request_count` | `number \| null` | No | The total number of requests that were rate limited within the queried time period |
+
+
+
+---
+
+## getSummaryStatsByActor
+
+`apiInsights.getSummaryStatsByActor`
+
+Get summary stats by actor. Get overall statistics of API requests within the organization made by a specific actor. Actors can be GitHub App installations, OAuth apps or other tokens on behalf of a user. GitHub App permission: organization_api_insights (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.apiInsights.getSummaryStatsByActor({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `min_timestamp` | `string` | Yes | The minimum timestamp to query for stats. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `max_timestamp` | `string` | No | The maximum timestamp to query for stats. Defaults to the time 30 days ago. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `actor_type` | `installation \| classic_pat \| fine_grained_pat \| oauth_app \| github_app_user_to_server` | Yes | The type of the actor |
+| `actor_id` | `number \| string` | Yes | The ID of the actor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_request_count` | `number \| null` | No | The total number of requests within the queried time period |
+| `rate_limited_request_count` | `number \| null` | No | The total number of requests that were rate limited within the queried time period |
+
+
+
+---
+
+## getSummaryStatsByUser
+
+`apiInsights.getSummaryStatsByUser`
+
+Get summary stats by user. Get overall statistics of API requests within the organization for a user. GitHub App permission: organization_api_insights (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.apiInsights.getSummaryStatsByUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `user_id` | `string` | Yes | The ID of the user to query for stats |
+| `min_timestamp` | `string` | Yes | The minimum timestamp to query for stats. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `max_timestamp` | `string` | No | The maximum timestamp to query for stats. Defaults to the time 30 days ago. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_request_count` | `number \| null` | No | The total number of requests within the queried time period |
+| `rate_limited_request_count` | `number \| null` | No | The total number of requests that were rate limited within the queried time period |
+
+
+
+---
+
+## getTimeStats
+
+`apiInsights.getTimeStats`
+
+Get time stats. Get the number of API requests and rate-limited requests made within an organization over a specified time period. GitHub App permission: organization_api_insights (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.apiInsights.getTimeStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `min_timestamp` | `string` | Yes | The minimum timestamp to query for stats. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `max_timestamp` | `string` | No | The maximum timestamp to query for stats. Defaults to the time 30 days ago. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `timestamp_increment` | `string` | Yes | The increment of time used to breakdown the query results (5m, 10m, 1h, etc.) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    timestamp?: string | null,
+    total_request_count?: number | null,
+    rate_limited_request_count?: number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTimeStatsByActor
+
+`apiInsights.getTimeStatsByActor`
+
+Get time stats by actor. Get the number of API requests and rate-limited requests made within an organization by a specific actor within a specified time period. GitHub App permission: organization_api_insights (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.apiInsights.getTimeStatsByActor({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `actor_type` | `installation \| classic_pat \| fine_grained_pat \| oauth_app \| github_app_user_to_server` | Yes | The type of the actor |
+| `actor_id` | `number \| string` | Yes | The ID of the actor |
+| `min_timestamp` | `string` | Yes | The minimum timestamp to query for stats. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `max_timestamp` | `string` | No | The maximum timestamp to query for stats. Defaults to the time 30 days ago. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `timestamp_increment` | `string` | Yes | The increment of time used to breakdown the query results (5m, 10m, 1h, etc.) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    timestamp?: string | null,
+    total_request_count?: number | null,
+    rate_limited_request_count?: number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTimeStatsByUser
+
+`apiInsights.getTimeStatsByUser`
+
+Get time stats by user. Get the number of API requests and rate-limited requests made within an organization by a specific user over a specified time period. GitHub App permission: organization_api_insights (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.apiInsights.getTimeStatsByUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `user_id` | `string` | Yes | The ID of the user to query for stats |
+| `min_timestamp` | `string` | Yes | The minimum timestamp to query for stats. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `max_timestamp` | `string` | No | The maximum timestamp to query for stats. Defaults to the time 30 days ago. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `timestamp_increment` | `string` | Yes | The increment of time used to breakdown the query results (5m, 10m, 1h, etc.) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    timestamp?: string | null,
+    total_request_count?: number | null,
+    rate_limited_request_count?: number | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUserStats
+
+`apiInsights.getUserStats`
+
+Get user stats. Get API usage statistics within an organization for a user broken down by the type of access. GitHub App permission: organization_api_insights (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.apiInsights.getUserStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `user_id` | `string` | Yes | The ID of the user to query for stats |
+| `min_timestamp` | `string` | Yes | The minimum timestamp to query for stats. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `max_timestamp` | `string` | No | The maximum timestamp to query for stats. Defaults to the time 30 days ago. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `sort` | `(last_rate_limited_timestamp \| last_request_timestamp \| rate_limited_request_count \| subject_name \| total_request_count)[]` | No | The property to sort the results by. |
+| `actor_name_substring` | `string` | No | Providing a substring will filter results where the actor name contains the substring. This is a case-insensitive search. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    actor_type?: string | null,
+    actor_name?: string | null,
+    actor_id?: number | null,
+    integration_id?: number | null | null,
+    oauth_application_id?: number | null | null,
+    total_request_count?: number | null,
+    rate_limited_request_count?: number | null,
+    last_rate_limited_timestamp?: string | null | null,
+    last_request_timestamp?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

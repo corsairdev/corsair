@@ -1,0 +1,1010 @@
+---
+title: "Microsoft Fabric API: Mirrored Databases"
+sidebarTitle: "Mirrored Databases"
+description: "Microsoft Fabric API reference for Mirrored Databases: 11 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mirroredDatabases.create`
+
+Creates a mirrored database in the specified workspace. This API does not support creating a mirrored database without a definition. To create Mirrored database with definition, refer to Mirrored database definition article.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.create({
+	workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1',
+	displayName: 'Mirrored database 1',
+	description: 'A mirrored database description',
+	definition: {
+		parts: [{ path: 'mirroring.json', payload: 'eyAicHJvcGVydGllcy..WJsZSIgfSB9IH0gXSB9IH0', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The mirrored database display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The mirrored database description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the mirrored database is created with the workspace as its folder. |
+| `definition` | `object` | Yes | Mirrored database public definition object. Refer to this article for more details on the structure of the Mirrored database definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    oneLakeTablesPath?: string | null,
+    sqlEndpointProperties?: {
+      id?: string | null,
+      connectionString?: string | null,
+      provisioningStatus?: string | null
+    } | null,
+    defaultSchema?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`mirroredDatabases.delete`
+
+Deletes the specified mirrored database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.delete({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', mirroredDatabaseId: 'b1b1b1b1-cccc-dddd-eeee-f2f2f2f2f2f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredDatabaseId` | `string` | Yes | The mirrored database ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`mirroredDatabases.get`
+
+Returns properties of the specified mirrored database.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.get({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', mirroredDatabaseId: 'b1b1b1b1-cccc-dddd-eeee-f2f2f2f2f2f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredDatabaseId` | `string` | Yes | The mirrored database ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    oneLakeTablesPath?: string | null,
+    sqlEndpointProperties?: {
+      id?: string | null,
+      connectionString?: string | null,
+      provisioningStatus?: string | null
+    } | null,
+    defaultSchema?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefinition
+
+`mirroredDatabases.getDefinition`
+
+Returns the specified mirrored database public definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.getDefinition({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', mirroredDatabaseId: 'b1b1b1b1-cccc-dddd-eeee-f2f2f2f2f2f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredDatabaseId` | `string` | Yes | The mirrored database ID. |
+| `format` | `string` | No | The format of the Mirrored Database public definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMirroringStatus
+
+`mirroredDatabases.getMirroringStatus`
+
+Get the status of the mirrored database.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.getMirroringStatus({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', mirroredDatabaseId: 'b1b1b1b1-cccc-dddd-eeee-f2f2f2f2f2f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredDatabaseId` | `string` | Yes | The mirrored database ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  error?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null,
+    requestId?: string | null,
+    moreDetails?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null
+    }[] | null,
+    isRetriable?: boolean | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTablesMirroringStatus
+
+`mirroredDatabases.getTablesMirroringStatus`
+
+Get the mirroring status of the tables.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.getTablesMirroringStatus({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', mirroredDatabaseId: 'b1b1b1b1-cccc-dddd-eeee-f2f2f2f2f2f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredDatabaseId` | `string` | Yes | The mirrored database ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  data?: {
+    sourceObjectType?: string | null,
+    sourceSchemaName?: string | null,
+    sourceTableName?: string | null,
+    status?: string | null,
+    metrics?: {
+      processedBytes?: number | null,
+      processedRows?: number | null,
+      lastSyncDateTime?: string | null,
+      lastSyncLatencyInSeconds?: number | null
+    } | null,
+    error?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null,
+      requestId?: string | null,
+      moreDetails?: {
+        errorCode?: string | null,
+        message?: string | null,
+        relatedResource?: {
+          resourceId?: string | null,
+          resourceType?: string | null
+        } | null,
+        parameters?: {
+          name?: string | null,
+          value?: string | null,
+          message?: string | null
+        }[] | null
+      }[] | null,
+      isRetriable?: boolean | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`mirroredDatabases.list`
+
+Returns a list of mirrored databases from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.list({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null,
+    properties?: {
+      oneLakeTablesPath?: string | null,
+      sqlEndpointProperties?: {
+        id?: string | null,
+        connectionString?: string | null,
+        provisioningStatus?: string | null
+      } | null,
+      defaultSchema?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startMirroring
+
+`mirroredDatabases.startMirroring`
+
+Starts the mirroring.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.startMirroring({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', mirroredDatabaseId: 'b1b1b1b1-cccc-dddd-eeee-f2f2f2f2f2f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredDatabaseId` | `string` | Yes | The mirrored database ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stopMirroring
+
+`mirroredDatabases.stopMirroring`
+
+Stops the mirroring.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.stopMirroring({ workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1', mirroredDatabaseId: 'b1b1b1b1-cccc-dddd-eeee-f2f2f2f2f2f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredDatabaseId` | `string` | Yes | The mirrored database ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`mirroredDatabases.update`
+
+Updates the properties of the specified mirrored database.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.update({
+	workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1',
+	mirroredDatabaseId: 'b1b1b1b1-cccc-dddd-eeee-f2f2f2f2f2f2',
+	displayName: 'MirroredDatabase\'s New name',
+	description: 'A new description for mirrored database.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredDatabaseId` | `string` | Yes | The mirrored database ID. |
+| `displayName` | `string` | No | The mirrored database display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The mirrored database description. Maximum length is 256 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    oneLakeTablesPath?: string | null,
+    sqlEndpointProperties?: {
+      id?: string | null,
+      connectionString?: string | null,
+      provisioningStatus?: string | null
+    } | null,
+    defaultSchema?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefinition
+
+`mirroredDatabases.updateDefinition`
+
+Overrides the definition for the specified mirrored database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.mirroredDatabases.updateDefinition({
+	workspaceId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1',
+	mirroredDatabaseId: 'b1b1b1b1-cccc-dddd-eeee-f2f2f2f2f2f2',
+	definition: {
+		parts: [{ path: 'mirroring.json', payload: 'eyAicHJvcGVydGllcy..WJsZSIgfSB9IH0gXSB9IH0', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ZG90UGxhdGZvcm1CYXNlNjRTdHJpbmc=', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredDatabaseId` | `string` | Yes | The mirrored database ID. |
+| `definition` | `object` | Yes | Mirrored database public definition object. Refer to this article for more details on the structure of the Mirrored database definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path?: string,
+    payload?: string,
+    payloadType?: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

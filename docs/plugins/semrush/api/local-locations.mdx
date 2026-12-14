@@ -1,0 +1,1047 @@
+---
+title: "Semrush API: Local Locations"
+sidebarTitle: "Local Locations"
+description: "Semrush API reference for Local Locations: 15 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`localLocations.create`
+
+Create a location. To use this endpoint, you need a pre-paid Local Pro limit. If a location’s status results in FAILED, your Local Pro limit will be released. Uses a prepaid Semrush Local Pro location slot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semrush.api.localLocations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `validate_only` | `boolean` | No | Set to false by default. If set to true, the system validates the data without applying any changes. |
+| `business_name` | `string` | No | Official public name of the business. Max. length is 125 characters. |
+| `phone_number` | `string` | No | Primary contact phone number for the business. International format is required. For example: "+49 351 8629318", "+1 541-754-3010" |
+| `country` | `string` | No | Two-letter country code where the business is located, as defined by the ISO 3166-1 code reference (the Alpha-2 code column). |
+| `region` | `string` | No | Highest administrative subdivision for postal addresses in a country or region. For example, a state, province, oblast, or prefecture. |
+| `city` | `string` | No | City or locality name. Max. length is 64 characters. |
+| `zip` | `string` | No | Postal or ZIP code. Required for the following countries: US, AU, FR, DE, GB, CA, IN, ES, IT, NL, BR, AT, BE, DK, FI, NO, PL, SE, CH, JP, MX, IL, NZ, SG, ZA, TR, ID, VN, PK, CO, IE, BD, MY, SA, RO, CL... |
+| `address_line_1` | `string` | No | Street address, including house number and street name. Max. length is 190 characters. |
+| `address_line_2` | `string` | No | Supplemental address information (for example, suite, floor, or building). Max. length is 64 characters. |
+| `website_url` | `string` | No | URL for the business. Must start with `https://`. If possible, use a URL specific to this location rather than a generic brand website. Max. length is 255 characters. |
+| `description` | `string` | No | Detailed description of the business and its services. Min. length is 10 characters. Max. length is 750 characters. |
+| `business_hours` | `Record<string, any>` | No | The Business Hours object. |
+| `special_hours` | `any[]` | No | List of Special Hours objects. |
+| `more_hours` | `any[]` | No | List of More Hours objects. |
+| `service_area_places` | `any[]` | No | List of Service Area Place objects. |
+| `category_ids` | `string[]` | No | List of category identifiers (max. 10) that describe the business and help customers find relevant services. The first category in the list is the primary category. |
+| `gbp_category_ids` | `string[]` | No | List of category identifiers (max. 10) that describe the business and help customers find relevant services in GBP.The first category in the list is the primary category. |
+| `gbp_attributes` | `any[]` | No | List of Attribute objects for the location (for example, wi_fi, wheelchair_accessible). These attributes are category-specific and provide additional details about the business. |
+| `suppress_address` | `boolean` | No | If set to true, the physical address is hidden from public listings and search results. If the address is hidden, service_area_places must be populated to define the business’s geographic reach. |
+| `coordinates` | `Record<string, any>` | No | The Coordinates object. |
+| `featured_message` | `string` | No | Promotional message or announcement displayed on the business profile. Max. length is 50 characters. |
+| `featured_message_url` | `string` | No | Call-to-action URL associated with the featured message. Example: "https://www.semrush.com/local-business/start/"Max. length is 255 characters. |
+| `youtube_video` | `string` | No | URL of a YouTube video showcasing the business. Example: "https://www.youtube.com/watch?v=ndJB4J951_k"Max. length is 150 characters. |
+| `instagram_username` | `string` | No | Instagram profile handle. Example: semrushMax. length is 30 characters. |
+| `twitter_username` | `string` | No | X (formerly Twitter) profile handle. Example: semrushMax. length is 15 characters. |
+| `reopen_date` | `string` | No | Date ("YYYY-MM-DD") when a temporarily closed location is scheduled to reopen. This must be a future date and is only applicable if the location status is set to temporarily closed. |
+| `payment_options` | `string[]` | No | Supported payment methods for the business. Identifiers must be retrieved from the Get Payment Options endpoint. |
+
+Uses a prepaid Semrush Local Pro location slot. A 200 response does not mean the location exists yet: poll `localLocations.get` until `location_status` is `COMPLETED`. Pass `validate_only: true` to check the data without creating anything.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  validate_only?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  business_name?: string | null,
+  phone_number?: string | null,
+  country?: string | null,
+  region?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  website_url?: string | null,
+  description?: string | null,
+  special_hours?: any[] | null,
+  service_area_places?: any[] | null,
+  category_ids?: string[] | null,
+  suppress_address?: boolean | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  featured_message?: string | null,
+  featured_message_url?: string | null,
+  youtube_video?: string | null,
+  instagram_username?: string | null,
+  twitter_username?: string | null,
+  location_id?: string | null,
+  location_status?: string | null,
+  frozen?: boolean | null,
+  submit_date?: string | null,
+  errors?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createImage
+
+`localLocations.createImage`
+
+Adds an image to a location. If the location is frozen or the user doesn’t have permission, an error is returned. You can check if a location is frozen by checking the frozen field in the Location object.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.localLocations.createImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Path parameter. The ID of the location related to this image. |
+| `content` | `string` | Yes | Base64-encoded image data. Supported formats: JPEG, JPG, PNG.Max. size: 4MB. |
+| `type` | `string` | Yes | Intended use of the image. Supported values: PHOTO, PROFILE, COVER.Dimension constraints: COVER: 480x270 px (min) to 2120x1192 px (max) PHOTO: 270x270 px (min) to 5000x5000 px (max) PROFILE: 250x250 p... |
+| `description` | `string` | No | Caption describing the image content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  description?: string | null,
+  create_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`localLocations.delete`
+
+Permanently removes a location by its ID.A location can be deleted no earlier than 30 days after its creation or no earlier than 30 days after the healthcare functionality was enabled (if applicable), whichever happened later.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.localLocations.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Unique identifier of the location to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteImage
+
+`localLocations.deleteImage`
+
+Permanently removes an image from a location’s profile.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.localLocations.deleteImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_id` | `string` | Yes | Unique identifier of the image to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableListing
+
+`localLocations.disableListing`
+
+Disables a location listing. To be disabled, a listing must be controllable and have one of the following statuses: CONNECTED, SUBMITTED, or UNAVAILABLE.You can check if a listing is controllable by using the Get Listings endpoint...
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.localLocations.disableListing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `string` | Yes | Unique identifier of the listing to disable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableListing
+
+`localLocations.enableListing`
+
+Enables a location listing. To be enabled, a listing must be controllable and have a status of DISCONNECTED.You can check if a listing is controllable by using the Get Listings endpoint and looking at the controllable field in the...
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.localLocations.enableListing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `string` | Yes | Unique identifier of the listing to enable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`localLocations.get`
+
+Get a single location by its ID. If there is no location with the given ID, an error is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localLocations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Path parameter. Unique identifier for this location. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  business_name?: string | null,
+  phone_number?: string | null,
+  country?: string | null,
+  region?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  website_url?: string | null,
+  description?: string | null,
+  business_hours?: {
+    monday_hours?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday_hours?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday_hours?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday_hours?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday_hours?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday_hours?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday_hours?: any[] | null
+  } | null,
+  special_hours?: {
+    type?: string | null,
+    day?: string | null,
+    times?: any[] | null
+  }[] | null,
+  service_area_places?: {
+    name?: string | null,
+    place_id?: string | null
+  }[] | null,
+  category_ids?: string[] | null,
+  suppress_address?: boolean | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  featured_message?: string | null,
+  featured_message_url?: string | null,
+  youtube_video?: string | null,
+  instagram_username?: string | null,
+  twitter_username?: string | null,
+  location_id?: string | null,
+  location_status?: string | null,
+  submit_date?: string | null,
+  errors?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMoreHourTypes
+
+`localLocations.getMoreHourTypes`
+
+Returns the list of hour types available for a specific location. Use the returned type values in the more_hours field when updating a location.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localLocations.getMoreHourTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Unique identifier of the location for which you want to retrieve available hour types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  more_hour_types?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentOptions
+
+`localLocations.getPaymentOptions`
+
+Returns the list of payment option identifiers available for a specific location. Use the returned values to populate the payment_options field when updating a location.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localLocations.getPaymentOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Unique identifier of the location for which you want to retrieve payment options. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  payment_options?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`localLocations.list`
+
+Returns a paginated list of all locations associated with the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localLocations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_statuses` | `string[]` | No | Supported values: "COMPLETED", "PROCESSING", "FAILED" Filter locations by status. |
+| `limit` | `number` | No | Maximum number of locations to be returned in a single paginated response. Default is 50. Max. is 50. |
+| `offset` | `number` | No | Starting point for the subset of records to be returned. Default is 0. |
+| `frozen` | `boolean` | No | Filters locations by their frozen status. If true, returns only frozen locations. If false, returns only non-frozen locations. If omitted, returns all locations regardless of frozen status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  business_name?: string | null,
+  phone_number?: string | null,
+  country?: string | null,
+  region?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  address_line_1?: string | null,
+  special_hours?: any[] | null,
+  service_area_places?: any[] | null,
+  category_ids?: string[] | null,
+  suppress_address?: boolean | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  featured_message?: string | null,
+  instagram_username?: string | null,
+  twitter_username?: string | null,
+  location_id?: string | null,
+  location_status?: string | null,
+  submit_date?: string | null,
+  errors?: any[] | null,
+  website_url?: string | null,
+  description?: string | null,
+  business_hours?: {
+    monday_hours?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday_hours?: any[] | null,
+    wednesday_hours?: any[] | null,
+    thursday_hours?: any[] | null,
+    friday_hours?: any[] | null,
+    saturday_hours?: any[] | null,
+    sunday_hours?: any[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`localLocations.listCategories`
+
+Returns a paginated list of location categories supported within a specific country. These categories are used for location management across the listings and differ from GBP categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localLocations.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | Filter categories by country, as defined by the ISO 3166-1 code reference (the Alpha-2 code column). |
+| `limit` | `number` | No | Maximum number of categories to be returned in a single paginated response. Default is 1000. Max. is 1000. |
+| `offset` | `number` | No | Starting point for the subset of records to be returned. Default is 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  parent_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImages
+
+`localLocations.listImages`
+
+Returns a paginated list of images associated with a location. If the location is frozen or the user doesn’t have permission, an error is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localLocations.listImages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | ID of the location for which you need to get the images. |
+| `image_types` | `string[]` | No | Filters results to one or more image types. Supported values: PHOTO, PROFILE, COVER. |
+| `offset` | `number` | No | Starting point for the subset of records to be returned. Default is 0. |
+| `limit` | `number` | No | Maximum number of images to return in a single response. Default is 50. Max. is 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  description?: string | null,
+  create_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listListings
+
+`localLocations.listListings`
+
+Returns the listings associated with a specific location. Use the optional listing_statuses filter to narrow results by connection state. If the location is frozen or the user doesn’t have permission, an error is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localLocations.listListings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Unique identifier of the location for which you want to retrieve the listings. |
+| `listing_statuses` | `string[]` | No | Filters the results to listings with the specified statuses. Multiple values can be provided. Supported values: CONNECTED, SUBMITTED, UNAVAILABLE, DISCONNECTED, PROCESSING. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  controllable?: boolean | null,
+  url?: string | null,
+  parent_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`localLocations.update`
+
+Update a single location by its ID.The Update Location endpoint follows PATCH standards. You only need to provide the fields you wish to modify. You must provide a non-empty update_mask parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.localLocations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `update_mask` | `string[]` | Yes | Supported values: business_name, address_line_1, address_line_2, city, zip, phone_number, category_ids, region, featured_message, featured_message_url, website_url, description, instagram_username, tw... |
+| `validate_only` | `boolean` | No | Set to false by default. If set to true, the system validates the data without applying any changes. |
+| `business_name` | `string` | No | Official public name of the business. Max. length is 125 characters. |
+| `phone_number` | `string` | No | Primary contact phone number for the business. International format is required. For example: "+49 351 8629318", "+1 541-754-3010" |
+| `country` | `string` | No | Two-letter country code where the business is located, as defined by the ISO 3166-1 code reference (the Alpha-2 code column). |
+| `region` | `string` | No | Highest administrative subdivision for postal addresses in a country or region. For example, a state, province, oblast, or prefecture. |
+| `city` | `string` | No | City or locality name. Max. length is 64 characters. |
+| `zip` | `string` | No | Postal or ZIP code. Required for the following countries: US, AU, FR, DE, GB, CA, IN, ES, IT, NL, BR, AT, BE, DK, FI, NO, PL, SE, CH, JP, MX, IL, NZ, SG, ZA, TR, ID, VN, PK, CO, IE, BD, MY, SA, RO, CL... |
+| `address_line_1` | `string` | No | Street address, including house number and street name. Max. length is 190 characters. |
+| `address_line_2` | `string` | No | Supplemental address information (for example, suite, floor, or building). Max. length is 64 characters. |
+| `website_url` | `string` | No | URL for the business. Must start with `https://`. If possible, use a URL specific to this location rather than a generic brand website. Max. length is 255 characters. |
+| `description` | `string` | No | Detailed description of the business and its services. Min. length is 10 characters. Max. length is 750 characters. |
+| `business_hours` | `Record<string, any>` | No | The Business Hours object. |
+| `special_hours` | `any[]` | No | List of Special Hours objects. |
+| `more_hours` | `any[]` | No | List of More Hours objects. |
+| `service_area_places` | `any[]` | No | List of Service Area Place objects. |
+| `category_ids` | `string[]` | No | List of category identifiers (max. 10) that describe the business and help customers find relevant services. The first category in the list is the primary category. |
+| `gbp_category_ids` | `string[]` | No | List of category identifiers (max. 10) that describe the business and help customers find relevant services in GBP.The first category in the list is the primary category. |
+| `gbp_attributes` | `any[]` | No | List of Attribute objects for the location (for example, wi_fi, wheelchair_accessible). These attributes are category-specific and provide additional details about the business. |
+| `suppress_address` | `boolean` | No | If set to true, the physical address is hidden from public listings and search results. If the address is hidden, service_area_places must be populated to define the business’s geographic reach. |
+| `coordinates` | `Record<string, any>` | No | The Coordinates object. |
+| `featured_message` | `string` | No | Promotional message or announcement displayed on the business profile. Max. length is 50 characters. |
+| `featured_message_url` | `string` | No | Call-to-action URL associated with the featured message. Example: "https://www.semrush.com/local-business/start/"Max. length is 255 characters. |
+| `youtube_video` | `string` | No | URL of a YouTube video showcasing the business. Example: "https://www.youtube.com/watch?v=ndJB4J951_k"Max. length is 150 characters. |
+| `instagram_username` | `string` | No | Instagram profile handle. Example: semrushMax. length is 30 characters. |
+| `twitter_username` | `string` | No | X (formerly Twitter) profile handle. Example: semrushMax. length is 15 characters. |
+| `reopen_date` | `string` | No | Date ("YYYY-MM-DD") when a temporarily closed location is scheduled to reopen. This must be a future date and is only applicable if the location status is set to temporarily closed. |
+| `payment_options` | `string[]` | No | Supported payment methods for the business. Identifiers must be retrieved from the Get Payment Options endpoint. |
+| `location_id` | `string` | Yes | Path identifier. |
+
+`update_mask` lists the fields to write; a field must appear in both `update_mask` and the input to change.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  update_mask?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  business_name?: string | null,
+  phone_number?: string | null,
+  country?: string | null,
+  region?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  address_line_1?: string | null,
+  website_url?: string | null,
+  description?: string | null,
+  special_hours?: any[] | null,
+  service_area_places?: {
+    name?: string | null,
+    place_id?: string | null
+  }[] | null,
+  category_ids?: string[] | null,
+  suppress_address?: boolean | null,
+  coordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  instagram_username?: string | null,
+  twitter_username?: string | null,
+  location_id?: string | null,
+  location_status?: string | null,
+  submit_date?: string | null,
+  errors?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateImage
+
+`localLocations.updateImage`
+
+Updates the metadata of an existing location image, such as its caption.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.localLocations.updateImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_id` | `string` | Yes | Unique identifier of the image to update. |
+| `description` | `string` | No | Caption describing the image content. Max. length is 255 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  description?: string | null,
+  create_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,211 @@
+---
+title: "n8n API: Ai Preferences"
+sidebarTitle: "Ai Preferences"
+description: "n8n API reference for Ai Preferences: 5 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`aiPreferences.create`
+
+Create an AI preference. Create an AI preference for yourself (scope user), for a project (scope project, with projectId), or for the whole instance (scope instance). A preference for the instance or for another user needs the aiPreference:create permission. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.aiPreferences.create({ content: 'example', scope: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `content` | `string` | Yes | One instruction, written as the user would say it. At most 2000 characters. A scope that already holds 50 preferences refuses a new one, so edit or delete one first. |
+| `scope` | `user \| project \| instance` | Yes | — |
+| `projectId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `userId` | `string \| null \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`aiPreferences.delete`
+
+Delete an AI preference. Delete an AI preference. Requires the aiPreference:delete API key scope. Added in n8n 2.50; older instances answer 404. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.aiPreferences.delete({ aiPreferenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aiPreferenceId` | `string` | Yes | The ID of the AI preference. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`aiPreferences.get`
+
+Retrieve an AI preference. Retrieve one AI preference by ID. The content, scope, userId and projectId fields form the body that the update endpoint takes. Requires the aiPreference:read API key scope. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.aiPreferences.get({ aiPreferenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aiPreferenceId` | `string` | Yes | The ID of the AI preference. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `userId` | `string \| null \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`aiPreferences.list`
+
+List AI preferences. List the AI preferences you can read: the instance preferences, your own preferences, and the preferences of the projects where you hold the projectAiPreference:list permission. With the aiPreference:list permission, the list also has the preferences of other users. Filter with scope and projectId. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.aiPreferences.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `scope` | `user \| project \| instance` | No | — |
+| `projectId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  scope?: string | null,
+  userId?: string | null | null,
+  projectId?: string | null | null,
+  source?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`aiPreferences.update`
+
+Update an AI preference. Replace an AI preference with the full body: content, scope, and the userId or projectId of the scope. A user preference names its user in userId, and a project preference names its project in projectId. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.aiPreferences.update({ aiPreferenceId: 'example', content: 'example', scope: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aiPreferenceId` | `string` | Yes | The ID of the AI preference. |
+| `content` | `string` | Yes | One instruction, written as the user would say it. At most 2000 characters. A scope that already holds 50 preferences refuses a new one, so edit or delete one first. |
+| `scope` | `user \| project \| instance` | Yes | — |
+| `projectId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `userId` | `string \| null \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

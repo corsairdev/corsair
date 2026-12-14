@@ -1,0 +1,4418 @@
+---
+title: "Stripe API: Tax"
+sidebarTitle: "Tax"
+description: "Stripe API reference for Tax: 17 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associations.find
+
+`tax.associations.find`
+
+Find a Tax Association. Finds a tax association object by PaymentIntent id.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tax.associations.find({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `payment_intent` | `string` | Yes | Valid [PaymentIntent](https://docs.stripe.com/api/payment_intents/object) id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calculation` | `string \| null` | No | The [Tax Calculation](https://docs.stripe.com/api/tax/calculations/object) that was included in PaymentIntent. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `object` | `tax.association \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `payment_intent` | `string \| null` | No | The [PaymentIntent](https://docs.stripe.com/api/payment_intents/object) that this Tax Association is tracking. |
+| `tax_transaction_attempts` | `object[] \| null` | No | Information about the tax transactions linked to this payment intent |
+
+<AccordionGroup>
+<Accordion title="tax_transaction_attempts full type">
+
+```text
+(
+  {
+    committed?: {
+      transaction?: string | null
+    } | null,
+    errored?: {
+      reason?: another_payment_associated_with_calculation | calculation_expired | currency_mismatch | original_transaction_voided | unique_reference_violation | string | null
+    } | null,
+    source?: string | null,
+    status?: string | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calculations.create
+
+`tax.calculations.create`
+
+Create a Calculation. Calculates tax based on the input and returns a Tax Calculation object.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.tax.calculations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string` | Yes | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string` | No | The ID of an existing customer to use for this calculation. If provided, the customer's address and tax IDs are copied to `customer_details`. |
+| `customer_details` | `object` | No | Details about the customer, including address and tax IDs. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `line_items` | `object[]` | Yes | A list of items the customer is purchasing. You can pass up to 100 line items, or 1,000 if your account has an increased limit. |
+| `ship_from_details` | `object` | No | Details about the address from which the goods are being shipped. |
+| `shipping_cost` | `object` | No | Shipping cost details to be used for the calculation. |
+| `tax_date` | `number` | No | The calculation uses the tax rules and rates that are in effect at this timestamp. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window. |
+
+<AccordionGroup>
+<Accordion title="customer_details full type">
+
+```text
+{
+  address?: {
+    city?: string | "",
+    country: string,
+    line1?: string | "",
+    line2?: string | "",
+    postal_code?: string | "",
+    state?: string | ""
+  },
+  address_source?: billing | shipping,
+  ip_address?: string,
+  tax_ids?: {
+    type: ad_nrt | ae_trn | al_tin | am_tin | ao_tin | ar_cuit | au_abn | au_acn | au_arn | au_wpn | aw_tin | az_tin | ba_tin | bb_tin | bd_bin | bf_ifu | bg_uic | bh_vat | bj_ifu | bo_tin | br_cnpj | br_cpf | bs_tin | bw_vat | by_tin | ca_bn | ca_gst_hst | ca_pst_bc | ca_pst_mb | ca_pst_sk | ca_qst | cd_nif | ch_uid | ch_vat | ci_vat | cl_tin | cm_niu | cn_tin | co_nit | cr_tin | cv_nif | cz_dic | de_stn | do_rcn | ec_ruc | eg_tin | es_cif | et_tin | eu_oss_vat | eu_vat | fo_vat | fr_siren | fr_siret | fr_spi | gb_vat | ge_vat | gh_tin | gi_tin | gn_nif | hk_br | hr_oib | hu_tin | ic_nif | id_npwp | il_vat | in_gst | is_kt | is_vat | it_cf | jp_cn | jp_rn | jp_trn | ke_pin | kg_tin | kh_tin | kr_brn | kz_bin | la_tin | li_uid | li_vat | lk_vat | ma_vat | md_cf | md_vat | me_pib | mk_vat | mr_nif | mu_vat | mx_rfc | my_frp | my_itn | my_sst | mz_nuit | ng_tin | no_vat | no_voec | np_pan | nz_bn | nz_gst | om_vat | pe_ruc | ph_tin | pl_nip | pt_nif | py_ruc | ro_tin | rs_pib | ru_inn | ru_kpp | sa_vat | sg_gst | sg_uen | si_tin | sm_coe | sn_ninea | sr_fin | sv_nit | th_vat | tj_tin | tr_tin | tt_bir | tt_vat | tw_vat | tz_vat | ua_vat | ug_tin | us_ein | uy_ruc | uz_tin | uz_vat | ve_rif | vn_tin | za_vat | zm_tin | zw_tin,
+    value: string
+  }[],
+  taxability_override?: customer_exempt | none | reverse_charge
+}
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  amount: number,
+  metadata?: {
+  },
+  performance_location?: string,
+  product?: string,
+  quantity?: number,
+  reference?: string,
+  tax_behavior?: exclusive | inclusive,
+  tax_code?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ship_from_details full type">
+
+```text
+{
+  address: {
+    city?: string | "",
+    country: string,
+    line1?: string | "",
+    line2?: string | "",
+    postal_code?: string | "",
+    state?: string | ""
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount?: number,
+  shipping_rate?: string,
+  tax_behavior?: exclusive | inclusive,
+  tax_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_total` | `number \| null` | No | Total amount after taxes in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units). |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| null \| null` | No | The ID of an existing [Customer](https://docs.stripe.com/api/customers/object) used for the resource. |
+| `customer_details` | `object \| null` | No | — |
+| `expires_at` | `number \| null \| null` | No | Timestamp of date at which the tax calculation will expire. |
+| `id` | `string \| null \| null` | No | Unique identifier for the calculation. |
+| `line_items` | `object \| null` | No | The list of items the customer is purchasing. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `tax.calculation \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `ship_from_details` | `object \| null` | No | The details of the ship from location, such as the address. |
+| `shipping_cost` | `object \| null` | No | The shipping cost details for the calculation. |
+| `tax_amount_exclusive` | `number \| null` | No | The amount of tax to be collected on top of the line item prices. |
+| `tax_amount_inclusive` | `number \| null` | No | The amount of tax already included in the line item prices. |
+| `tax_breakdown` | `object[] \| null` | No | Breakdown of individual tax amounts that add up to the total. |
+| `tax_date` | `number \| null` | No | The calculation uses the tax rules and rates that are in effect at this timestamp. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window. |
+
+<AccordionGroup>
+<Accordion title="customer_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  address_source?: billing | shipping | string | null | null,
+  ip_address?: string | null | null,
+  tax_ids?: (
+    {
+      type?: ad_nrt | ae_trn | al_tin | am_tin | ao_tin | ar_cuit | au_abn | au_acn | au_arn | au_wpn | aw_tin | az_tin | ba_tin | bb_tin | bd_bin | bf_ifu | bg_uic | bh_vat | bj_ifu | bo_tin | br_cnpj | br_cpf | bs_tin | bw_vat | by_tin | ca_bn | ca_gst_hst | ca_pst_bc | ca_pst_mb | ca_pst_sk | ca_qst | cd_nif | ch_uid | ch_vat | ci_vat | cl_tin | cm_niu | cn_tin | co_nit | cr_tin | cv_nif | cz_dic | de_stn | do_rcn | ec_ruc | eg_tin | es_cif | et_tin | eu_oss_vat | eu_vat | fo_vat | fr_siren | fr_siret | fr_spi | gb_vat | ge_vat | gh_tin | gi_tin | gn_nif | hk_br | hr_oib | hu_tin | ic_nif | id_npwp | il_vat | in_gst | is_kt | is_vat | it_cf | jp_cn | jp_rn | jp_trn | ke_pin | kg_tin | kh_tin | kr_brn | kz_bin | la_tin | li_uid | li_vat | lk_vat | ma_vat | md_cf | md_vat | me_pib | mk_vat | mr_nif | mu_vat | mx_rfc | my_frp | my_itn | my_sst | mz_nuit | ng_tin | no_vat | no_voec | np_pan | nz_bn | nz_gst | om_vat | pe_ruc | ph_tin | pl_nip | pt_nif | py_ruc | ro_tin | rs_pib | ru_inn | ru_kpp | sa_vat | sg_gst | sg_uen | si_tin | sm_coe | sn_ninea | sr_fin | sv_nit | th_vat | tj_tin | tr_tin | tt_bir | tt_vat | tw_vat | tz_vat | ua_vat | ug_tin | unknown | us_ein | uy_ruc | uz_tin | uz_vat | ve_rif | vn_tin | za_vat | zm_tin | zw_tin | string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  taxability_override?: customer_exempt | none | reverse_charge | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  data?: (
+    {
+      amount?: number | null,
+      amount_tax?: number | null,
+      id?: string | null,
+      livemode?: boolean | null,
+      metadata?: {
+      } | null | null,
+      object?: tax.calculation_line_item | string | null,
+      performance_location?: string | null | null,
+      product?: string | null | null,
+      quantity?: number | null,
+      reference?: string | null,
+      tax_behavior?: exclusive | inclusive | string | null,
+      tax_breakdown?: (
+        {
+          amount?: number | null,
+          jurisdiction?: {
+            id?: string | null,
+            object?: string | null
+          } | null,
+          sourcing?: destination | origin | performance | string | null,
+          tax_rate_details?: {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null,
+          taxable_amount?: number | null
+        } | null
+      )[] | null | null,
+      tax_code?: string | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ship_from_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount?: number | null,
+  amount_tax?: number | null,
+  shipping_rate?: string | null,
+  tax_behavior?: exclusive | inclusive | string | null,
+  tax_breakdown?: (
+    {
+      amount?: number | null,
+      jurisdiction?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      sourcing?: destination | origin | performance | string | null,
+      tax_rate_details?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null,
+      taxable_amount?: number | null
+    } | null
+  )[] | null,
+  tax_code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tax_breakdown full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    inclusive?: boolean | null,
+    tax_rate_details?: {
+      country?: string | null | null,
+      flat_amount?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      percentage_decimal?: string | null,
+      rate_type?: flat_amount | percentage | string | null | null,
+      state?: string | null | null,
+      tax_type?: admissions_tax | amusement_tax | attendance_tax | communications_tax | digital_excise_tax | entertainment_tax | get_fund | gross_receipts_tax | gst | hospitality_tax | hst | igst | jct | lease_tax | luxury_tax | mass_transit_parking_tax | nhil | parking_tax | pst | qst | recycling_fee | resort_tax | retail_delivery_fee | rst | sales_tax | service_tax | tourism_tax | utility_users_tax | vat | string | null | null
+    } | null,
+    taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null,
+    taxable_amount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calculations.get
+
+`tax.calculations.get`
+
+Retrieve a Calculation. Retrieves a Tax Calculation object, if the calculation hasn’t expired.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tax.calculations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calculation` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_total` | `number \| null` | No | Total amount after taxes in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units). |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| null \| null` | No | The ID of an existing [Customer](https://docs.stripe.com/api/customers/object) used for the resource. |
+| `customer_details` | `object \| null` | No | — |
+| `expires_at` | `number \| null \| null` | No | Timestamp of date at which the tax calculation will expire. |
+| `id` | `string \| null \| null` | No | Unique identifier for the calculation. |
+| `line_items` | `object \| null` | No | The list of items the customer is purchasing. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `tax.calculation \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `ship_from_details` | `object \| null` | No | The details of the ship from location, such as the address. |
+| `shipping_cost` | `object \| null` | No | The shipping cost details for the calculation. |
+| `tax_amount_exclusive` | `number \| null` | No | The amount of tax to be collected on top of the line item prices. |
+| `tax_amount_inclusive` | `number \| null` | No | The amount of tax already included in the line item prices. |
+| `tax_breakdown` | `object[] \| null` | No | Breakdown of individual tax amounts that add up to the total. |
+| `tax_date` | `number \| null` | No | The calculation uses the tax rules and rates that are in effect at this timestamp. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window. |
+
+<AccordionGroup>
+<Accordion title="customer_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  address_source?: billing | shipping | string | null | null,
+  ip_address?: string | null | null,
+  tax_ids?: (
+    {
+      type?: ad_nrt | ae_trn | al_tin | am_tin | ao_tin | ar_cuit | au_abn | au_acn | au_arn | au_wpn | aw_tin | az_tin | ba_tin | bb_tin | bd_bin | bf_ifu | bg_uic | bh_vat | bj_ifu | bo_tin | br_cnpj | br_cpf | bs_tin | bw_vat | by_tin | ca_bn | ca_gst_hst | ca_pst_bc | ca_pst_mb | ca_pst_sk | ca_qst | cd_nif | ch_uid | ch_vat | ci_vat | cl_tin | cm_niu | cn_tin | co_nit | cr_tin | cv_nif | cz_dic | de_stn | do_rcn | ec_ruc | eg_tin | es_cif | et_tin | eu_oss_vat | eu_vat | fo_vat | fr_siren | fr_siret | fr_spi | gb_vat | ge_vat | gh_tin | gi_tin | gn_nif | hk_br | hr_oib | hu_tin | ic_nif | id_npwp | il_vat | in_gst | is_kt | is_vat | it_cf | jp_cn | jp_rn | jp_trn | ke_pin | kg_tin | kh_tin | kr_brn | kz_bin | la_tin | li_uid | li_vat | lk_vat | ma_vat | md_cf | md_vat | me_pib | mk_vat | mr_nif | mu_vat | mx_rfc | my_frp | my_itn | my_sst | mz_nuit | ng_tin | no_vat | no_voec | np_pan | nz_bn | nz_gst | om_vat | pe_ruc | ph_tin | pl_nip | pt_nif | py_ruc | ro_tin | rs_pib | ru_inn | ru_kpp | sa_vat | sg_gst | sg_uen | si_tin | sm_coe | sn_ninea | sr_fin | sv_nit | th_vat | tj_tin | tr_tin | tt_bir | tt_vat | tw_vat | tz_vat | ua_vat | ug_tin | unknown | us_ein | uy_ruc | uz_tin | uz_vat | ve_rif | vn_tin | za_vat | zm_tin | zw_tin | string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  taxability_override?: customer_exempt | none | reverse_charge | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  data?: (
+    {
+      amount?: number | null,
+      amount_tax?: number | null,
+      id?: string | null,
+      livemode?: boolean | null,
+      metadata?: {
+      } | null | null,
+      object?: tax.calculation_line_item | string | null,
+      performance_location?: string | null | null,
+      product?: string | null | null,
+      quantity?: number | null,
+      reference?: string | null,
+      tax_behavior?: exclusive | inclusive | string | null,
+      tax_breakdown?: (
+        {
+          amount?: number | null,
+          jurisdiction?: {
+            id?: string | null,
+            object?: string | null
+          } | null,
+          sourcing?: destination | origin | performance | string | null,
+          tax_rate_details?: {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null,
+          taxable_amount?: number | null
+        } | null
+      )[] | null | null,
+      tax_code?: string | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ship_from_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount?: number | null,
+  amount_tax?: number | null,
+  shipping_rate?: string | null,
+  tax_behavior?: exclusive | inclusive | string | null,
+  tax_breakdown?: (
+    {
+      amount?: number | null,
+      jurisdiction?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      sourcing?: destination | origin | performance | string | null,
+      tax_rate_details?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null,
+      taxable_amount?: number | null
+    } | null
+  )[] | null,
+  tax_code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tax_breakdown full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    inclusive?: boolean | null,
+    tax_rate_details?: {
+      country?: string | null | null,
+      flat_amount?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      percentage_decimal?: string | null,
+      rate_type?: flat_amount | percentage | string | null | null,
+      state?: string | null | null,
+      tax_type?: admissions_tax | amusement_tax | attendance_tax | communications_tax | digital_excise_tax | entertainment_tax | get_fund | gross_receipts_tax | gst | hospitality_tax | hst | igst | jct | lease_tax | luxury_tax | mass_transit_parking_tax | nhil | parking_tax | pst | qst | recycling_fee | resort_tax | retail_delivery_fee | rst | sales_tax | service_tax | tourism_tax | utility_users_tax | vat | string | null | null
+    } | null,
+    taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null,
+    taxable_amount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calculations.listLineItems
+
+`tax.calculations.listLineItems`
+
+Retrieve a Calculation's line items. Retrieves the line items of a tax calculation as a collection, if the calculation hasn’t expired.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tax.calculations.listLineItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calculation` | `string` | Yes | Unique identifier for the object. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Details about each object. |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    amount_tax?: number | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    metadata?: {
+    } | null | null,
+    object?: tax.calculation_line_item | string | null,
+    performance_location?: string | null | null,
+    product?: string | null | null,
+    quantity?: number | null,
+    reference?: string | null,
+    tax_behavior?: exclusive | inclusive | string | null,
+    tax_breakdown?: (
+      {
+        amount?: number | null,
+        jurisdiction?: {
+          country?: string | null,
+          display_name?: string | null,
+          level?: city | country | county | district | state | string | null,
+          state?: string | null | null
+        } | null,
+        sourcing?: destination | origin | performance | string | null,
+        tax_rate_details?: {
+          display_name?: string | null,
+          percentage_decimal?: string | null,
+          tax_type?: admissions_tax | amusement_tax | attendance_tax | communications_tax | digital_excise_tax | entertainment_tax | get_fund | gross_receipts_tax | gst | hospitality_tax | hst | igst | jct | lease_tax | luxury_tax | mass_transit_parking_tax | nhil | parking_tax | pst | qst | recycling_fee | resort_tax | retail_delivery_fee | rst | sales_tax | service_tax | tourism_tax | utility_users_tax | vat | string | null
+        } | null | null,
+        taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null,
+        taxable_amount?: number | null
+      } | null
+    )[] | null | null,
+    tax_code?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.create
+
+`tax.locations.create`
+
+Create a tax location. Create a tax location to use in calculating taxes for a service, ticket, or other type of product. The resulting object contains the ID, address, type, and description of the tax location.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.tax.locations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object` | Yes | The physical address of the tax location. |
+| `description` | `string` | No | Details to identify the tax location by its venue, types of events held, or available services, such as "A spacious auditorium suitable for large concerts and events.". |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `type` | `performance` | Yes | The type of tax location. The only supported value is "performance". |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | "",
+  country: string,
+  line1?: string | "",
+  line2?: string | "",
+  postal_code?: string | "",
+  state?: string | ""
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `description` | `string \| null \| null` | No | A descriptive text providing additional context about the tax location. This can include information about the venue, types of events held, services available, or any relevant details for better identification (for example, "A spacious auditorium suitable for large concerts and events."). |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `tax.location \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `type` | `performance \| string \| null` | No | The type of tax location to be defined. Currently the only option is `performance`. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | null | null,
+  country?: string | null | null,
+  line1?: string | null | null,
+  line2?: string | null | null,
+  postal_code?: string | null | null,
+  state?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.get
+
+`tax.locations.get`
+
+Retrieve a tax location. Fetch the details of a specific tax location using its unique identifier. Use a tax location to calculate taxes based on the location of the end product, such as a performance, instead of the customer address. For more details, check the integration guide.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tax.locations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `location` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `description` | `string \| null \| null` | No | A descriptive text providing additional context about the tax location. This can include information about the venue, types of events held, services available, or any relevant details for better identification (for example, "A spacious auditorium suitable for large concerts and events."). |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `tax.location \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `type` | `performance \| string \| null` | No | The type of tax location to be defined. Currently the only option is `performance`. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | null | null,
+  country?: string | null | null,
+  line1?: string | null | null,
+  line2?: string | null | null,
+  postal_code?: string | null | null,
+  state?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.list
+
+`tax.locations.list`
+
+List tax locations. Retrieve a list of all tax locations. Tax locations can represent the venues for services, tickets, or other product types.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tax.locations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `type` | `performance` | Yes | Type of the tax location. Currently the only option is `performance`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Details about each object. |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    address?: {
+      city?: string | null | null,
+      country?: string | null | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      state?: string | null | null
+    } | null,
+    description?: string | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    object?: tax.location | string | null,
+    type?: performance | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registrations.create
+
+`tax.registrations.create`
+
+Create a registration. Creates a new Tax Registration object.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.tax.registrations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_from` | `now \| number` | Yes | Time at which the Tax Registration becomes active. It can be either `now` to indicate the current time, or a future timestamp measured in seconds since the Unix epoch. |
+| `country` | `string` | Yes | Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)). |
+| `country_options` | `object` | Yes | Specific options for a registration in the specified `country`. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `expires_at` | `number` | No | If set, the Tax Registration stops being active at this time. If not set, the Tax Registration will be active indefinitely. Timestamp measured in seconds since the Unix epoch. |
+
+<AccordionGroup>
+<Accordion title="country_options full type">
+
+```text
+{
+  ae?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  al?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  am?: {
+    type: simplified
+  },
+  ao?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  at?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  au?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  aw?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  az?: {
+    type: simplified
+  },
+  ba?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  bb?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  bd?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  be?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  bf?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  bg?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  bh?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  bj?: {
+    type: simplified
+  },
+  bs?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  bw?: {
+    type: simplified
+  },
+  by?: {
+    type: simplified
+  },
+  ca?: {
+    province_standard?: {
+      province: string
+    },
+    type: province_standard | simplified | standard
+  },
+  cd?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  ch?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  ci?: {
+    type: simplified
+  },
+  cl?: {
+    type: simplified
+  },
+  cm?: {
+    type: simplified
+  },
+  co?: {
+    type: simplified
+  },
+  cr?: {
+    type: simplified
+  },
+  cv?: {
+    type: simplified
+  },
+  cy?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  cz?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  de?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  dk?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  ec?: {
+    type: simplified
+  },
+  ee?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  eg?: {
+    type: simplified
+  },
+  es?: {
+    igic?: {
+      place_of_supply_scheme: inbound_goods | standard
+    },
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: igic | ioss | oss_non_union | oss_union | standard
+  },
+  et?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  fi?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  fr?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  gb?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  ge?: {
+    type: simplified
+  },
+  gh?: {
+    type: simplified
+  },
+  gn?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  gr?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  hr?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  hu?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  id?: {
+    type: simplified
+  },
+  ie?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  in?: {
+    type: simplified
+  },
+  is?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  it?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  jp?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  ke?: {
+    type: simplified
+  },
+  kg?: {
+    type: simplified
+  },
+  kh?: {
+    type: simplified
+  },
+  kr?: {
+    type: simplified
+  },
+  kz?: {
+    type: simplified
+  },
+  la?: {
+    type: simplified
+  },
+  lk?: {
+    type: simplified
+  },
+  lt?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  lu?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  lv?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  ma?: {
+    type: simplified
+  },
+  md?: {
+    type: simplified
+  },
+  me?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  mk?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  mr?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  mt?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  mu?: {
+    type: simplified
+  },
+  mx?: {
+    type: simplified
+  },
+  my?: {
+    type: simplified
+  },
+  ng?: {
+    type: simplified
+  },
+  nl?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  no?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  np?: {
+    type: simplified
+  },
+  nz?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  om?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  pe?: {
+    type: simplified
+  },
+  ph?: {
+    type: simplified
+  },
+  pl?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  pt?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  ro?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  rs?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  ru?: {
+    type: simplified
+  },
+  sa?: {
+    type: simplified
+  },
+  se?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  sg?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  si?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  sk?: {
+    standard?: {
+      place_of_supply_scheme: inbound_goods | small_seller | standard
+    },
+    type: ioss | oss_non_union | oss_union | standard
+  },
+  sn?: {
+    type: simplified
+  },
+  sr?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  th?: {
+    type: simplified
+  },
+  tj?: {
+    type: simplified
+  },
+  tr?: {
+    type: simplified
+  },
+  tw?: {
+    type: simplified
+  },
+  tz?: {
+    type: simplified
+  },
+  ua?: {
+    type: simplified
+  },
+  ug?: {
+    type: simplified
+  },
+  us?: {
+    admissions_tax?: {
+      jurisdiction: string
+    },
+    attendance_tax?: {
+      jurisdiction: string
+    },
+    entertainment_tax?: {
+      jurisdiction: string
+    },
+    gross_receipts_tax?: {
+      jurisdiction: string
+    },
+    hospitality_tax?: {
+      jurisdiction: string
+    },
+    local_amusement_tax?: {
+      jurisdiction: string
+    },
+    local_lease_tax?: {
+      jurisdiction: string
+    },
+    luxury_tax?: {
+      jurisdiction: string
+    },
+    mass_transit_parking_tax?: {
+      jurisdiction: string
+    },
+    parking_tax?: {
+      jurisdiction: string
+    },
+    resort_tax?: {
+      jurisdiction: string
+    },
+    state: string,
+    state_sales_tax?: {
+      elections: {
+        jurisdiction?: string,
+        type: local_use_tax | simplified_sellers_use_tax | single_local_use_tax
+      }[]
+    },
+    tourism_tax?: {
+      jurisdiction: string
+    },
+    type: admissions_tax | attendance_tax | digital_excise_tax | entertainment_tax | gross_receipts_tax | hospitality_tax | local_amusement_tax | local_lease_tax | luxury_tax | mass_transit_parking_tax | parking_tax | resort_tax | state_communications_tax | state_retail_delivery_fee | state_sales_tax | tourism_tax | utility_users_tax,
+    utility_users_tax?: {
+      jurisdiction: string
+    }
+  },
+  uy?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  uz?: {
+    type: simplified
+  },
+  vn?: {
+    type: simplified
+  },
+  za?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  },
+  zm?: {
+    type: simplified
+  },
+  zw?: {
+    standard?: {
+      place_of_supply_scheme?: inbound_goods | standard
+    },
+    type: standard
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_from` | `number \| null` | No | Time at which the registration becomes active. Measured in seconds since the Unix epoch. |
+| `country` | `string \| null` | No | Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)). |
+| `country_options` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `expires_at` | `number \| null \| null` | No | If set, the registration stops being active at this time. If not set, the registration will be active indefinitely. Measured in seconds since the Unix epoch. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `tax.registration \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `active \| expired \| scheduled \| string \| null` | No | The status of the registration. This field is present for convenience and can be deduced from `active_from` and `expires_at`. |
+
+<AccordionGroup>
+<Accordion title="country_options full type">
+
+```text
+{
+  ae?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  al?: {
+    type?: standard | string | null
+  } | null,
+  am?: {
+    type?: simplified | string | null
+  } | null,
+  ao?: {
+    type?: standard | string | null
+  } | null,
+  at?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  au?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  aw?: {
+    type?: standard | string | null
+  } | null,
+  az?: {
+    type?: simplified | string | null
+  } | null,
+  ba?: {
+    type?: standard | string | null
+  } | null,
+  bb?: {
+    type?: standard | string | null
+  } | null,
+  bd?: {
+    type?: standard | string | null
+  } | null,
+  be?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  bf?: {
+    type?: standard | string | null
+  } | null,
+  bg?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  bh?: {
+    type?: standard | string | null
+  } | null,
+  bj?: {
+    type?: simplified | string | null
+  } | null,
+  bs?: {
+    type?: standard | string | null
+  } | null,
+  bw?: {
+    type?: simplified | string | null
+  } | null,
+  by?: {
+    type?: simplified | string | null
+  } | null,
+  ca?: {
+    province_standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: province_standard | simplified | standard | string | null
+  } | null,
+  cd?: {
+    type?: standard | string | null
+  } | null,
+  ch?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  ci?: {
+    type?: simplified | string | null
+  } | null,
+  cl?: {
+    type?: simplified | string | null
+  } | null,
+  cm?: {
+    type?: simplified | string | null
+  } | null,
+  co?: {
+    type?: simplified | string | null
+  } | null,
+  cr?: {
+    type?: simplified | string | null
+  } | null,
+  cv?: {
+    type?: simplified | string | null
+  } | null,
+  cy?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  cz?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  de?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  dk?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  ec?: {
+    type?: simplified | string | null
+  } | null,
+  ee?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  eg?: {
+    type?: simplified | string | null
+  } | null,
+  es?: {
+    igic?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: igic | ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  et?: {
+    type?: standard | string | null
+  } | null,
+  fi?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  fr?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  gb?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  ge?: {
+    type?: simplified | string | null
+  } | null,
+  gh?: {
+    type?: simplified | string | null
+  } | null,
+  gn?: {
+    type?: standard | string | null
+  } | null,
+  gr?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  hr?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  hu?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  id?: {
+    type?: simplified | string | null
+  } | null,
+  ie?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  in?: {
+    type?: simplified | string | null
+  } | null,
+  is?: {
+    type?: standard | string | null
+  } | null,
+  it?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  jp?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  ke?: {
+    type?: simplified | string | null
+  } | null,
+  kg?: {
+    type?: simplified | string | null
+  } | null,
+  kh?: {
+    type?: simplified | string | null
+  } | null,
+  kr?: {
+    type?: simplified | string | null
+  } | null,
+  kz?: {
+    type?: simplified | string | null
+  } | null,
+  la?: {
+    type?: simplified | string | null
+  } | null,
+  lk?: {
+    type?: simplified | string | null
+  } | null,
+  lt?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  lu?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  lv?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  ma?: {
+    type?: simplified | string | null
+  } | null,
+  md?: {
+    type?: simplified | string | null
+  } | null,
+  me?: {
+    type?: standard | string | null
+  } | null,
+  mk?: {
+    type?: standard | string | null
+  } | null,
+  mr?: {
+    type?: standard | string | null
+  } | null,
+  mt?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  mu?: {
+    type?: simplified | string | null
+  } | null,
+  mx?: {
+    type?: simplified | string | null
+  } | null,
+  my?: {
+    type?: simplified | string | null
+  } | null,
+  ng?: {
+    type?: simplified | string | null
+  } | null,
+  nl?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  no?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  np?: {
+    type?: simplified | string | null
+  } | null,
+  nz?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  om?: {
+    type?: standard | string | null
+  } | null,
+  pe?: {
+    type?: simplified | string | null
+  } | null,
+  ph?: {
+    type?: simplified | string | null
+  } | null,
+  pl?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  pt?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  ro?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  rs?: {
+    type?: standard | string | null
+  } | null,
+  ru?: {
+    type?: simplified | string | null
+  } | null,
+  sa?: {
+    type?: simplified | string | null
+  } | null,
+  se?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  sg?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  si?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  sk?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  sn?: {
+    type?: simplified | string | null
+  } | null,
+  sr?: {
+    type?: standard | string | null
+  } | null,
+  th?: {
+    type?: simplified | string | null
+  } | null,
+  tj?: {
+    type?: simplified | string | null
+  } | null,
+  tr?: {
+    type?: simplified | string | null
+  } | null,
+  tw?: {
+    type?: simplified | string | null
+  } | null,
+  tz?: {
+    type?: simplified | string | null
+  } | null,
+  ua?: {
+    type?: simplified | string | null
+  } | null,
+  ug?: {
+    type?: simplified | string | null
+  } | null,
+  us?: {
+    admissions_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    attendance_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    entertainment_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    gross_receipts_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    hospitality_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    local_amusement_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    local_lease_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    luxury_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    mass_transit_parking_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    parking_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    resort_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    state?: string | null,
+    state_sales_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    tourism_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: admissions_tax | attendance_tax | digital_excise_tax | entertainment_tax | gross_receipts_tax | hospitality_tax | local_amusement_tax | local_lease_tax | luxury_tax | mass_transit_parking_tax | parking_tax | resort_tax | state_communications_tax | state_retail_delivery_fee | state_sales_tax | tourism_tax | utility_users_tax | string | null,
+    utility_users_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  uy?: {
+    type?: standard | string | null
+  } | null,
+  uz?: {
+    type?: simplified | string | null
+  } | null,
+  vn?: {
+    type?: simplified | string | null
+  } | null,
+  za?: {
+    type?: standard | string | null
+  } | null,
+  zm?: {
+    type?: simplified | string | null
+  } | null,
+  zw?: {
+    type?: standard | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registrations.get
+
+`tax.registrations.get`
+
+Retrieve a registration. Returns a Tax Registration object.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tax.registrations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `id` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_from` | `number \| null` | No | Time at which the registration becomes active. Measured in seconds since the Unix epoch. |
+| `country` | `string \| null` | No | Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)). |
+| `country_options` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `expires_at` | `number \| null \| null` | No | If set, the registration stops being active at this time. If not set, the registration will be active indefinitely. Measured in seconds since the Unix epoch. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `tax.registration \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `active \| expired \| scheduled \| string \| null` | No | The status of the registration. This field is present for convenience and can be deduced from `active_from` and `expires_at`. |
+
+<AccordionGroup>
+<Accordion title="country_options full type">
+
+```text
+{
+  ae?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  al?: {
+    type?: standard | string | null
+  } | null,
+  am?: {
+    type?: simplified | string | null
+  } | null,
+  ao?: {
+    type?: standard | string | null
+  } | null,
+  at?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  au?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  aw?: {
+    type?: standard | string | null
+  } | null,
+  az?: {
+    type?: simplified | string | null
+  } | null,
+  ba?: {
+    type?: standard | string | null
+  } | null,
+  bb?: {
+    type?: standard | string | null
+  } | null,
+  bd?: {
+    type?: standard | string | null
+  } | null,
+  be?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  bf?: {
+    type?: standard | string | null
+  } | null,
+  bg?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  bh?: {
+    type?: standard | string | null
+  } | null,
+  bj?: {
+    type?: simplified | string | null
+  } | null,
+  bs?: {
+    type?: standard | string | null
+  } | null,
+  bw?: {
+    type?: simplified | string | null
+  } | null,
+  by?: {
+    type?: simplified | string | null
+  } | null,
+  ca?: {
+    province_standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: province_standard | simplified | standard | string | null
+  } | null,
+  cd?: {
+    type?: standard | string | null
+  } | null,
+  ch?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  ci?: {
+    type?: simplified | string | null
+  } | null,
+  cl?: {
+    type?: simplified | string | null
+  } | null,
+  cm?: {
+    type?: simplified | string | null
+  } | null,
+  co?: {
+    type?: simplified | string | null
+  } | null,
+  cr?: {
+    type?: simplified | string | null
+  } | null,
+  cv?: {
+    type?: simplified | string | null
+  } | null,
+  cy?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  cz?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  de?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  dk?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  ec?: {
+    type?: simplified | string | null
+  } | null,
+  ee?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  eg?: {
+    type?: simplified | string | null
+  } | null,
+  es?: {
+    igic?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: igic | ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  et?: {
+    type?: standard | string | null
+  } | null,
+  fi?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  fr?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  gb?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  ge?: {
+    type?: simplified | string | null
+  } | null,
+  gh?: {
+    type?: simplified | string | null
+  } | null,
+  gn?: {
+    type?: standard | string | null
+  } | null,
+  gr?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  hr?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  hu?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  id?: {
+    type?: simplified | string | null
+  } | null,
+  ie?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  in?: {
+    type?: simplified | string | null
+  } | null,
+  is?: {
+    type?: standard | string | null
+  } | null,
+  it?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  jp?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  ke?: {
+    type?: simplified | string | null
+  } | null,
+  kg?: {
+    type?: simplified | string | null
+  } | null,
+  kh?: {
+    type?: simplified | string | null
+  } | null,
+  kr?: {
+    type?: simplified | string | null
+  } | null,
+  kz?: {
+    type?: simplified | string | null
+  } | null,
+  la?: {
+    type?: simplified | string | null
+  } | null,
+  lk?: {
+    type?: simplified | string | null
+  } | null,
+  lt?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  lu?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  lv?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  ma?: {
+    type?: simplified | string | null
+  } | null,
+  md?: {
+    type?: simplified | string | null
+  } | null,
+  me?: {
+    type?: standard | string | null
+  } | null,
+  mk?: {
+    type?: standard | string | null
+  } | null,
+  mr?: {
+    type?: standard | string | null
+  } | null,
+  mt?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  mu?: {
+    type?: simplified | string | null
+  } | null,
+  mx?: {
+    type?: simplified | string | null
+  } | null,
+  my?: {
+    type?: simplified | string | null
+  } | null,
+  ng?: {
+    type?: simplified | string | null
+  } | null,
+  nl?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  no?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  np?: {
+    type?: simplified | string | null
+  } | null,
+  nz?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  om?: {
+    type?: standard | string | null
+  } | null,
+  pe?: {
+    type?: simplified | string | null
+  } | null,
+  ph?: {
+    type?: simplified | string | null
+  } | null,
+  pl?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  pt?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  ro?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  rs?: {
+    type?: standard | string | null
+  } | null,
+  ru?: {
+    type?: simplified | string | null
+  } | null,
+  sa?: {
+    type?: simplified | string | null
+  } | null,
+  se?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  sg?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  si?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  sk?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  sn?: {
+    type?: simplified | string | null
+  } | null,
+  sr?: {
+    type?: standard | string | null
+  } | null,
+  th?: {
+    type?: simplified | string | null
+  } | null,
+  tj?: {
+    type?: simplified | string | null
+  } | null,
+  tr?: {
+    type?: simplified | string | null
+  } | null,
+  tw?: {
+    type?: simplified | string | null
+  } | null,
+  tz?: {
+    type?: simplified | string | null
+  } | null,
+  ua?: {
+    type?: simplified | string | null
+  } | null,
+  ug?: {
+    type?: simplified | string | null
+  } | null,
+  us?: {
+    admissions_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    attendance_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    entertainment_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    gross_receipts_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    hospitality_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    local_amusement_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    local_lease_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    luxury_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    mass_transit_parking_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    parking_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    resort_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    state?: string | null,
+    state_sales_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    tourism_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: admissions_tax | attendance_tax | digital_excise_tax | entertainment_tax | gross_receipts_tax | hospitality_tax | local_amusement_tax | local_lease_tax | luxury_tax | mass_transit_parking_tax | parking_tax | resort_tax | state_communications_tax | state_retail_delivery_fee | state_sales_tax | tourism_tax | utility_users_tax | string | null,
+    utility_users_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  uy?: {
+    type?: standard | string | null
+  } | null,
+  uz?: {
+    type?: simplified | string | null
+  } | null,
+  vn?: {
+    type?: simplified | string | null
+  } | null,
+  za?: {
+    type?: standard | string | null
+  } | null,
+  zm?: {
+    type?: simplified | string | null
+  } | null,
+  zw?: {
+    type?: standard | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registrations.list
+
+`tax.registrations.list`
+
+List registrations. Returns a list of Tax Registration objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tax.registrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `status` | `active \| all \| expired \| scheduled` | No | The status of the Tax Registration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    active_from?: number | null,
+    country?: string | null,
+    country_options?: {
+      ae?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: standard | string | null
+      } | null,
+      al?: {
+        type?: standard | string | null
+      } | null,
+      am?: {
+        type?: simplified | string | null
+      } | null,
+      ao?: {
+        type?: standard | string | null
+      } | null,
+      at?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      au?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: standard | string | null
+      } | null,
+      aw?: {
+        type?: standard | string | null
+      } | null,
+      az?: {
+        type?: simplified | string | null
+      } | null,
+      ba?: {
+        type?: standard | string | null
+      } | null,
+      bb?: {
+        type?: standard | string | null
+      } | null,
+      bd?: {
+        type?: standard | string | null
+      } | null,
+      be?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      bf?: {
+        type?: standard | string | null
+      } | null,
+      bg?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      bh?: {
+        type?: standard | string | null
+      } | null,
+      bj?: {
+        type?: simplified | string | null
+      } | null,
+      bs?: {
+        type?: standard | string | null
+      } | null,
+      bw?: {
+        type?: simplified | string | null
+      } | null,
+      by?: {
+        type?: simplified | string | null
+      } | null,
+      ca?: {
+        province_standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: province_standard | simplified | standard | string | null
+      } | null,
+      cd?: {
+        type?: standard | string | null
+      } | null,
+      ch?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: standard | string | null
+      } | null,
+      ci?: {
+        type?: simplified | string | null
+      } | null,
+      cl?: {
+        type?: simplified | string | null
+      } | null,
+      cm?: {
+        type?: simplified | string | null
+      } | null,
+      co?: {
+        type?: simplified | string | null
+      } | null,
+      cr?: {
+        type?: simplified | string | null
+      } | null,
+      cv?: {
+        type?: simplified | string | null
+      } | null,
+      cy?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      cz?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      de?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      dk?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      ec?: {
+        type?: simplified | string | null
+      } | null,
+      ee?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      eg?: {
+        type?: simplified | string | null
+      } | null,
+      es?: {
+        igic?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: igic | ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      et?: {
+        type?: standard | string | null
+      } | null,
+      fi?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      fr?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      gb?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: standard | string | null
+      } | null,
+      ge?: {
+        type?: simplified | string | null
+      } | null,
+      gh?: {
+        type?: simplified | string | null
+      } | null,
+      gn?: {
+        type?: standard | string | null
+      } | null,
+      gr?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      hr?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      hu?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      id?: {
+        type?: simplified | string | null
+      } | null,
+      ie?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      in?: {
+        type?: simplified | string | null
+      } | null,
+      is?: {
+        type?: standard | string | null
+      } | null,
+      it?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      jp?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: standard | string | null
+      } | null,
+      ke?: {
+        type?: simplified | string | null
+      } | null,
+      kg?: {
+        type?: simplified | string | null
+      } | null,
+      kh?: {
+        type?: simplified | string | null
+      } | null,
+      kr?: {
+        type?: simplified | string | null
+      } | null,
+      kz?: {
+        type?: simplified | string | null
+      } | null,
+      la?: {
+        type?: simplified | string | null
+      } | null,
+      lk?: {
+        type?: simplified | string | null
+      } | null,
+      lt?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      lu?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      lv?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      ma?: {
+        type?: simplified | string | null
+      } | null,
+      md?: {
+        type?: simplified | string | null
+      } | null,
+      me?: {
+        type?: standard | string | null
+      } | null,
+      mk?: {
+        type?: standard | string | null
+      } | null,
+      mr?: {
+        type?: standard | string | null
+      } | null,
+      mt?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      mu?: {
+        type?: simplified | string | null
+      } | null,
+      mx?: {
+        type?: simplified | string | null
+      } | null,
+      my?: {
+        type?: simplified | string | null
+      } | null,
+      ng?: {
+        type?: simplified | string | null
+      } | null,
+      nl?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      no?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: standard | string | null
+      } | null,
+      np?: {
+        type?: simplified | string | null
+      } | null,
+      nz?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: standard | string | null
+      } | null,
+      om?: {
+        type?: standard | string | null
+      } | null,
+      pe?: {
+        type?: simplified | string | null
+      } | null,
+      ph?: {
+        type?: simplified | string | null
+      } | null,
+      pl?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      pt?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      ro?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      rs?: {
+        type?: standard | string | null
+      } | null,
+      ru?: {
+        type?: simplified | string | null
+      } | null,
+      sa?: {
+        type?: simplified | string | null
+      } | null,
+      se?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      sg?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: standard | string | null
+      } | null,
+      si?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      sk?: {
+        standard?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: ioss | oss_non_union | oss_union | standard | string | null
+      } | null,
+      sn?: {
+        type?: simplified | string | null
+      } | null,
+      sr?: {
+        type?: standard | string | null
+      } | null,
+      th?: {
+        type?: simplified | string | null
+      } | null,
+      tj?: {
+        type?: simplified | string | null
+      } | null,
+      tr?: {
+        type?: simplified | string | null
+      } | null,
+      tw?: {
+        type?: simplified | string | null
+      } | null,
+      tz?: {
+        type?: simplified | string | null
+      } | null,
+      ua?: {
+        type?: simplified | string | null
+      } | null,
+      ug?: {
+        type?: simplified | string | null
+      } | null,
+      us?: {
+        admissions_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        attendance_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        entertainment_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        gross_receipts_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        hospitality_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        local_amusement_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        local_lease_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        luxury_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        mass_transit_parking_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        parking_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        resort_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        state?: string | null,
+        state_sales_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        tourism_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: admissions_tax | attendance_tax | digital_excise_tax | entertainment_tax | gross_receipts_tax | hospitality_tax | local_amusement_tax | local_lease_tax | luxury_tax | mass_transit_parking_tax | parking_tax | resort_tax | state_communications_tax | state_retail_delivery_fee | state_sales_tax | tourism_tax | utility_users_tax | string | null,
+        utility_users_tax?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      uy?: {
+        type?: standard | string | null
+      } | null,
+      uz?: {
+        type?: simplified | string | null
+      } | null,
+      vn?: {
+        type?: simplified | string | null
+      } | null,
+      za?: {
+        type?: standard | string | null
+      } | null,
+      zm?: {
+        type?: simplified | string | null
+      } | null,
+      zw?: {
+        type?: standard | string | null
+      } | null
+    } | null,
+    created?: number | null,
+    expires_at?: number | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    object?: tax.registration | string | null,
+    status?: active | expired | scheduled | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registrations.update
+
+`tax.registrations.update`
+
+Update a registration. Updates an existing Tax Registration object.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.tax.registrations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the object. |
+| `active_from` | `now \| number` | No | Time at which the registration becomes active. It can be either `now` to indicate the current time, or a timestamp measured in seconds since the Unix epoch. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `expires_at` | `now \| number \| ""` | No | If set, the registration stops being active at this time. If not set, the registration will be active indefinitely. It can be either `now` to indicate the current time, or a timestamp measured in seconds since the Unix epoch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_from` | `number \| null` | No | Time at which the registration becomes active. Measured in seconds since the Unix epoch. |
+| `country` | `string \| null` | No | Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)). |
+| `country_options` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `expires_at` | `number \| null \| null` | No | If set, the registration stops being active at this time. If not set, the registration will be active indefinitely. Measured in seconds since the Unix epoch. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `tax.registration \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `active \| expired \| scheduled \| string \| null` | No | The status of the registration. This field is present for convenience and can be deduced from `active_from` and `expires_at`. |
+
+<AccordionGroup>
+<Accordion title="country_options full type">
+
+```text
+{
+  ae?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  al?: {
+    type?: standard | string | null
+  } | null,
+  am?: {
+    type?: simplified | string | null
+  } | null,
+  ao?: {
+    type?: standard | string | null
+  } | null,
+  at?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  au?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  aw?: {
+    type?: standard | string | null
+  } | null,
+  az?: {
+    type?: simplified | string | null
+  } | null,
+  ba?: {
+    type?: standard | string | null
+  } | null,
+  bb?: {
+    type?: standard | string | null
+  } | null,
+  bd?: {
+    type?: standard | string | null
+  } | null,
+  be?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  bf?: {
+    type?: standard | string | null
+  } | null,
+  bg?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  bh?: {
+    type?: standard | string | null
+  } | null,
+  bj?: {
+    type?: simplified | string | null
+  } | null,
+  bs?: {
+    type?: standard | string | null
+  } | null,
+  bw?: {
+    type?: simplified | string | null
+  } | null,
+  by?: {
+    type?: simplified | string | null
+  } | null,
+  ca?: {
+    province_standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: province_standard | simplified | standard | string | null
+  } | null,
+  cd?: {
+    type?: standard | string | null
+  } | null,
+  ch?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  ci?: {
+    type?: simplified | string | null
+  } | null,
+  cl?: {
+    type?: simplified | string | null
+  } | null,
+  cm?: {
+    type?: simplified | string | null
+  } | null,
+  co?: {
+    type?: simplified | string | null
+  } | null,
+  cr?: {
+    type?: simplified | string | null
+  } | null,
+  cv?: {
+    type?: simplified | string | null
+  } | null,
+  cy?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  cz?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  de?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  dk?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  ec?: {
+    type?: simplified | string | null
+  } | null,
+  ee?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  eg?: {
+    type?: simplified | string | null
+  } | null,
+  es?: {
+    igic?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: igic | ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  et?: {
+    type?: standard | string | null
+  } | null,
+  fi?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  fr?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  gb?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  ge?: {
+    type?: simplified | string | null
+  } | null,
+  gh?: {
+    type?: simplified | string | null
+  } | null,
+  gn?: {
+    type?: standard | string | null
+  } | null,
+  gr?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  hr?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  hu?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  id?: {
+    type?: simplified | string | null
+  } | null,
+  ie?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  in?: {
+    type?: simplified | string | null
+  } | null,
+  is?: {
+    type?: standard | string | null
+  } | null,
+  it?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  jp?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  ke?: {
+    type?: simplified | string | null
+  } | null,
+  kg?: {
+    type?: simplified | string | null
+  } | null,
+  kh?: {
+    type?: simplified | string | null
+  } | null,
+  kr?: {
+    type?: simplified | string | null
+  } | null,
+  kz?: {
+    type?: simplified | string | null
+  } | null,
+  la?: {
+    type?: simplified | string | null
+  } | null,
+  lk?: {
+    type?: simplified | string | null
+  } | null,
+  lt?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  lu?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  lv?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  ma?: {
+    type?: simplified | string | null
+  } | null,
+  md?: {
+    type?: simplified | string | null
+  } | null,
+  me?: {
+    type?: standard | string | null
+  } | null,
+  mk?: {
+    type?: standard | string | null
+  } | null,
+  mr?: {
+    type?: standard | string | null
+  } | null,
+  mt?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  mu?: {
+    type?: simplified | string | null
+  } | null,
+  mx?: {
+    type?: simplified | string | null
+  } | null,
+  my?: {
+    type?: simplified | string | null
+  } | null,
+  ng?: {
+    type?: simplified | string | null
+  } | null,
+  nl?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  no?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  np?: {
+    type?: simplified | string | null
+  } | null,
+  nz?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  om?: {
+    type?: standard | string | null
+  } | null,
+  pe?: {
+    type?: simplified | string | null
+  } | null,
+  ph?: {
+    type?: simplified | string | null
+  } | null,
+  pl?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  pt?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  ro?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  rs?: {
+    type?: standard | string | null
+  } | null,
+  ru?: {
+    type?: simplified | string | null
+  } | null,
+  sa?: {
+    type?: simplified | string | null
+  } | null,
+  se?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  sg?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: standard | string | null
+  } | null,
+  si?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  sk?: {
+    standard?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: ioss | oss_non_union | oss_union | standard | string | null
+  } | null,
+  sn?: {
+    type?: simplified | string | null
+  } | null,
+  sr?: {
+    type?: standard | string | null
+  } | null,
+  th?: {
+    type?: simplified | string | null
+  } | null,
+  tj?: {
+    type?: simplified | string | null
+  } | null,
+  tr?: {
+    type?: simplified | string | null
+  } | null,
+  tw?: {
+    type?: simplified | string | null
+  } | null,
+  tz?: {
+    type?: simplified | string | null
+  } | null,
+  ua?: {
+    type?: simplified | string | null
+  } | null,
+  ug?: {
+    type?: simplified | string | null
+  } | null,
+  us?: {
+    admissions_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    attendance_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    entertainment_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    gross_receipts_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    hospitality_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    local_amusement_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    local_lease_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    luxury_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    mass_transit_parking_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    parking_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    resort_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    state?: string | null,
+    state_sales_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    tourism_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: admissions_tax | attendance_tax | digital_excise_tax | entertainment_tax | gross_receipts_tax | hospitality_tax | local_amusement_tax | local_lease_tax | luxury_tax | mass_transit_parking_tax | parking_tax | resort_tax | state_communications_tax | state_retail_delivery_fee | state_sales_tax | tourism_tax | utility_users_tax | string | null,
+    utility_users_tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  uy?: {
+    type?: standard | string | null
+  } | null,
+  uz?: {
+    type?: simplified | string | null
+  } | null,
+  vn?: {
+    type?: simplified | string | null
+  } | null,
+  za?: {
+    type?: standard | string | null
+  } | null,
+  zm?: {
+    type?: simplified | string | null
+  } | null,
+  zw?: {
+    type?: standard | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.get
+
+`tax.settings.get`
+
+Retrieve settings. Retrieves Tax Settings for a merchant.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tax.settings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaults` | `object \| null` | No | — |
+| `head_office` | `object \| null` | No | The place where your business is located. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `tax.settings \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `active \| pending \| string \| null` | No | Whether these settings have the information Stripe Tax needs to calculate tax. It doesn't reflect whether your integration is ready to collect tax. |
+| `status_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaults full type">
+
+```text
+{
+  provider?: anrok | avalara | sphere | stripe | string | null,
+  tax_behavior?: exclusive | inclusive | inferred_by_currency | string | null | null,
+  tax_code?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="head_office full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  active?: {
+  } | null,
+  pending?: {
+    missing_fields?: (string | null)[] | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.update
+
+`tax.settings.update`
+
+Update settings. Updates Tax Settings parameters used in tax calculations. All parameters are editable but none can be removed once set. Check the returned Tax Settings object and validate that its status is active.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.tax.settings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaults` | `object` | No | Default configuration to be used on Stripe Tax calculations. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `head_office` | `object` | No | The place where your business is located. |
+
+<AccordionGroup>
+<Accordion title="defaults full type">
+
+```text
+{
+  tax_behavior?: exclusive | inclusive | inferred_by_currency,
+  tax_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="head_office full type">
+
+```text
+{
+  address: {
+    city?: string,
+    country?: string,
+    line1?: string,
+    line2?: string,
+    postal_code?: string,
+    state?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `defaults` | `object \| null` | No | — |
+| `head_office` | `object \| null` | No | The place where your business is located. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `tax.settings \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `active \| pending \| string \| null` | No | Whether these settings have the information Stripe Tax needs to calculate tax. It doesn't reflect whether your integration is ready to collect tax. |
+| `status_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaults full type">
+
+```text
+{
+  provider?: anrok | avalara | sphere | stripe | string | null,
+  tax_behavior?: exclusive | inclusive | inferred_by_currency | string | null | null,
+  tax_code?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="head_office full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  active?: {
+  } | null,
+  pending?: {
+    missing_fields?: (string | null)[] | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.createFromCalculation
+
+`tax.transactions.createFromCalculation`
+
+Create a Transaction from a Calculation. Creates a Tax Transaction from a calculation, if that calculation hasn’t expired. Calculations expire after 90 days.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.tax.transactions.createFromCalculation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calculation` | `string` | Yes | Tax Calculation ID to be used as input when creating the transaction. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `posted_at` | `number` | No | The Unix timestamp representing when the tax liability is assumed or reduced, which determines the liability posting period and handling in tax liability reports. The timestamp must fall within the `tax_date` and the current time, unless the `tax_date` is scheduled in advance. Defaults to the current time. |
+| `reference` | `string` | Yes | A custom order or sale identifier, such as 'myOrder_123'. Must be unique across all transactions, including reversals. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| null \| null` | No | The ID of an existing [Customer](https://docs.stripe.com/api/customers/object) used for the resource. |
+| `customer_details` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the transaction. |
+| `line_items` | `object \| null` | No | The tax collected or refunded, by line item. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `tax.transaction \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `posted_at` | `number \| null` | No | The Unix timestamp representing when the tax liability is assumed or reduced. |
+| `reference` | `string \| null` | No | A custom unique identifier, such as 'myOrder_123'. |
+| `reversal` | `object \| null` | No | If `type=reversal`, contains information about what was reversed. |
+| `ship_from_details` | `object \| null` | No | The details of the ship from location, such as the address. |
+| `shipping_cost` | `object \| null` | No | The shipping cost details for the transaction. |
+| `tax_date` | `number \| null` | No | The calculation uses the tax rules and rates that are in effect at this timestamp. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window. |
+| `type` | `reversal \| transaction \| string \| null` | No | If `reversal`, this transaction reverses an earlier transaction. |
+
+<AccordionGroup>
+<Accordion title="customer_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  address_source?: billing | shipping | string | null | null,
+  ip_address?: string | null | null,
+  tax_ids?: (
+    {
+      type?: ad_nrt | ae_trn | al_tin | am_tin | ao_tin | ar_cuit | au_abn | au_acn | au_arn | au_wpn | aw_tin | az_tin | ba_tin | bb_tin | bd_bin | bf_ifu | bg_uic | bh_vat | bj_ifu | bo_tin | br_cnpj | br_cpf | bs_tin | bw_vat | by_tin | ca_bn | ca_gst_hst | ca_pst_bc | ca_pst_mb | ca_pst_sk | ca_qst | cd_nif | ch_uid | ch_vat | ci_vat | cl_tin | cm_niu | cn_tin | co_nit | cr_tin | cv_nif | cz_dic | de_stn | do_rcn | ec_ruc | eg_tin | es_cif | et_tin | eu_oss_vat | eu_vat | fo_vat | fr_siren | fr_siret | fr_spi | gb_vat | ge_vat | gh_tin | gi_tin | gn_nif | hk_br | hr_oib | hu_tin | ic_nif | id_npwp | il_vat | in_gst | is_kt | is_vat | it_cf | jp_cn | jp_rn | jp_trn | ke_pin | kg_tin | kh_tin | kr_brn | kz_bin | la_tin | li_uid | li_vat | lk_vat | ma_vat | md_cf | md_vat | me_pib | mk_vat | mr_nif | mu_vat | mx_rfc | my_frp | my_itn | my_sst | mz_nuit | ng_tin | no_vat | no_voec | np_pan | nz_bn | nz_gst | om_vat | pe_ruc | ph_tin | pl_nip | pt_nif | py_ruc | ro_tin | rs_pib | ru_inn | ru_kpp | sa_vat | sg_gst | sg_uen | si_tin | sm_coe | sn_ninea | sr_fin | sv_nit | th_vat | tj_tin | tr_tin | tt_bir | tt_vat | tw_vat | tz_vat | ua_vat | ug_tin | unknown | us_ein | uy_ruc | uz_tin | uz_vat | ve_rif | vn_tin | za_vat | zm_tin | zw_tin | string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  taxability_override?: customer_exempt | none | reverse_charge | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  data?: (
+    {
+      amount?: number | null,
+      amount_tax?: number | null,
+      id?: string | null,
+      livemode?: boolean | null,
+      metadata?: {
+      } | null | null,
+      object?: tax.transaction_line_item | string | null,
+      product?: string | null | null,
+      quantity?: number | null,
+      reference?: string | null,
+      reversal?: {
+        original_line_item?: string | null
+      } | null | null,
+      tax_behavior?: exclusive | inclusive | string | null,
+      tax_code?: string | null,
+      type?: reversal | transaction | string | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reversal full type">
+
+```text
+{
+  original_transaction?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ship_from_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount?: number | null,
+  amount_tax?: number | null,
+  shipping_rate?: string | null,
+  tax_behavior?: exclusive | inclusive | string | null,
+  tax_breakdown?: (
+    {
+      amount?: number | null,
+      jurisdiction?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      sourcing?: destination | origin | performance | string | null,
+      tax_rate_details?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null,
+      taxable_amount?: number | null
+    } | null
+  )[] | null,
+  tax_code?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.createReversal
+
+`tax.transactions.createReversal`
+
+Create a reversal Transaction. Partially or fully reverses a previously created Transaction.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.tax.transactions.createReversal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `flat_amount` | `number` | No | A flat amount to reverse across the entire transaction, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) in negative. This value represents the total amount to refund from the transaction, including taxes. |
+| `line_items` | `object[]` | No | The line item amounts to reverse. |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `mode` | `full \| partial` | Yes | If `partial`, the provided line item or shipping cost amounts are reversed. If `full`, the original transaction is fully reversed. |
+| `original_transaction` | `string` | Yes | The ID of the Transaction to partially or fully reverse. |
+| `reference` | `string` | Yes | A custom identifier for this reversal, such as `myOrder_123-refund_1`, which must be unique across all transactions. The reference helps identify this reversal transaction in exported [tax reports](https://docs.stripe.com/tax/reports). |
+| `shipping_cost` | `object` | No | The shipping cost to reverse. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  amount: number,
+  amount_tax: number,
+  metadata?: {
+  },
+  original_line_item: string,
+  quantity?: number,
+  reference: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount: number,
+  amount_tax: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| null \| null` | No | The ID of an existing [Customer](https://docs.stripe.com/api/customers/object) used for the resource. |
+| `customer_details` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the transaction. |
+| `line_items` | `object \| null` | No | The tax collected or refunded, by line item. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `tax.transaction \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `posted_at` | `number \| null` | No | The Unix timestamp representing when the tax liability is assumed or reduced. |
+| `reference` | `string \| null` | No | A custom unique identifier, such as 'myOrder_123'. |
+| `reversal` | `object \| null` | No | If `type=reversal`, contains information about what was reversed. |
+| `ship_from_details` | `object \| null` | No | The details of the ship from location, such as the address. |
+| `shipping_cost` | `object \| null` | No | The shipping cost details for the transaction. |
+| `tax_date` | `number \| null` | No | The calculation uses the tax rules and rates that are in effect at this timestamp. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window. |
+| `type` | `reversal \| transaction \| string \| null` | No | If `reversal`, this transaction reverses an earlier transaction. |
+
+<AccordionGroup>
+<Accordion title="customer_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  address_source?: billing | shipping | string | null | null,
+  ip_address?: string | null | null,
+  tax_ids?: (
+    {
+      type?: ad_nrt | ae_trn | al_tin | am_tin | ao_tin | ar_cuit | au_abn | au_acn | au_arn | au_wpn | aw_tin | az_tin | ba_tin | bb_tin | bd_bin | bf_ifu | bg_uic | bh_vat | bj_ifu | bo_tin | br_cnpj | br_cpf | bs_tin | bw_vat | by_tin | ca_bn | ca_gst_hst | ca_pst_bc | ca_pst_mb | ca_pst_sk | ca_qst | cd_nif | ch_uid | ch_vat | ci_vat | cl_tin | cm_niu | cn_tin | co_nit | cr_tin | cv_nif | cz_dic | de_stn | do_rcn | ec_ruc | eg_tin | es_cif | et_tin | eu_oss_vat | eu_vat | fo_vat | fr_siren | fr_siret | fr_spi | gb_vat | ge_vat | gh_tin | gi_tin | gn_nif | hk_br | hr_oib | hu_tin | ic_nif | id_npwp | il_vat | in_gst | is_kt | is_vat | it_cf | jp_cn | jp_rn | jp_trn | ke_pin | kg_tin | kh_tin | kr_brn | kz_bin | la_tin | li_uid | li_vat | lk_vat | ma_vat | md_cf | md_vat | me_pib | mk_vat | mr_nif | mu_vat | mx_rfc | my_frp | my_itn | my_sst | mz_nuit | ng_tin | no_vat | no_voec | np_pan | nz_bn | nz_gst | om_vat | pe_ruc | ph_tin | pl_nip | pt_nif | py_ruc | ro_tin | rs_pib | ru_inn | ru_kpp | sa_vat | sg_gst | sg_uen | si_tin | sm_coe | sn_ninea | sr_fin | sv_nit | th_vat | tj_tin | tr_tin | tt_bir | tt_vat | tw_vat | tz_vat | ua_vat | ug_tin | unknown | us_ein | uy_ruc | uz_tin | uz_vat | ve_rif | vn_tin | za_vat | zm_tin | zw_tin | string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  taxability_override?: customer_exempt | none | reverse_charge | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  data?: (
+    {
+      amount?: number | null,
+      amount_tax?: number | null,
+      id?: string | null,
+      livemode?: boolean | null,
+      metadata?: {
+      } | null | null,
+      object?: tax.transaction_line_item | string | null,
+      product?: string | null | null,
+      quantity?: number | null,
+      reference?: string | null,
+      reversal?: {
+        original_line_item?: string | null
+      } | null | null,
+      tax_behavior?: exclusive | inclusive | string | null,
+      tax_code?: string | null,
+      type?: reversal | transaction | string | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reversal full type">
+
+```text
+{
+  original_transaction?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ship_from_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount?: number | null,
+  amount_tax?: number | null,
+  shipping_rate?: string | null,
+  tax_behavior?: exclusive | inclusive | string | null,
+  tax_breakdown?: (
+    {
+      amount?: number | null,
+      jurisdiction?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      sourcing?: destination | origin | performance | string | null,
+      tax_rate_details?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null,
+      taxable_amount?: number | null
+    } | null
+  )[] | null,
+  tax_code?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.get
+
+`tax.transactions.get`
+
+Retrieve a Transaction. Retrieves a Tax Transaction object.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tax.transactions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `transaction` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| null \| null` | No | The ID of an existing [Customer](https://docs.stripe.com/api/customers/object) used for the resource. |
+| `customer_details` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the transaction. |
+| `line_items` | `object \| null` | No | The tax collected or refunded, by line item. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `tax.transaction \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `posted_at` | `number \| null` | No | The Unix timestamp representing when the tax liability is assumed or reduced. |
+| `reference` | `string \| null` | No | A custom unique identifier, such as 'myOrder_123'. |
+| `reversal` | `object \| null` | No | If `type=reversal`, contains information about what was reversed. |
+| `ship_from_details` | `object \| null` | No | The details of the ship from location, such as the address. |
+| `shipping_cost` | `object \| null` | No | The shipping cost details for the transaction. |
+| `tax_date` | `number \| null` | No | The calculation uses the tax rules and rates that are in effect at this timestamp. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window. |
+| `type` | `reversal \| transaction \| string \| null` | No | If `reversal`, this transaction reverses an earlier transaction. |
+
+<AccordionGroup>
+<Accordion title="customer_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  address_source?: billing | shipping | string | null | null,
+  ip_address?: string | null | null,
+  tax_ids?: (
+    {
+      type?: ad_nrt | ae_trn | al_tin | am_tin | ao_tin | ar_cuit | au_abn | au_acn | au_arn | au_wpn | aw_tin | az_tin | ba_tin | bb_tin | bd_bin | bf_ifu | bg_uic | bh_vat | bj_ifu | bo_tin | br_cnpj | br_cpf | bs_tin | bw_vat | by_tin | ca_bn | ca_gst_hst | ca_pst_bc | ca_pst_mb | ca_pst_sk | ca_qst | cd_nif | ch_uid | ch_vat | ci_vat | cl_tin | cm_niu | cn_tin | co_nit | cr_tin | cv_nif | cz_dic | de_stn | do_rcn | ec_ruc | eg_tin | es_cif | et_tin | eu_oss_vat | eu_vat | fo_vat | fr_siren | fr_siret | fr_spi | gb_vat | ge_vat | gh_tin | gi_tin | gn_nif | hk_br | hr_oib | hu_tin | ic_nif | id_npwp | il_vat | in_gst | is_kt | is_vat | it_cf | jp_cn | jp_rn | jp_trn | ke_pin | kg_tin | kh_tin | kr_brn | kz_bin | la_tin | li_uid | li_vat | lk_vat | ma_vat | md_cf | md_vat | me_pib | mk_vat | mr_nif | mu_vat | mx_rfc | my_frp | my_itn | my_sst | mz_nuit | ng_tin | no_vat | no_voec | np_pan | nz_bn | nz_gst | om_vat | pe_ruc | ph_tin | pl_nip | pt_nif | py_ruc | ro_tin | rs_pib | ru_inn | ru_kpp | sa_vat | sg_gst | sg_uen | si_tin | sm_coe | sn_ninea | sr_fin | sv_nit | th_vat | tj_tin | tr_tin | tt_bir | tt_vat | tw_vat | tz_vat | ua_vat | ug_tin | unknown | us_ein | uy_ruc | uz_tin | uz_vat | ve_rif | vn_tin | za_vat | zm_tin | zw_tin | string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  taxability_override?: customer_exempt | none | reverse_charge | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  data?: (
+    {
+      amount?: number | null,
+      amount_tax?: number | null,
+      id?: string | null,
+      livemode?: boolean | null,
+      metadata?: {
+      } | null | null,
+      object?: tax.transaction_line_item | string | null,
+      product?: string | null | null,
+      quantity?: number | null,
+      reference?: string | null,
+      reversal?: {
+        original_line_item?: string | null
+      } | null | null,
+      tax_behavior?: exclusive | inclusive | string | null,
+      tax_code?: string | null,
+      type?: reversal | transaction | string | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reversal full type">
+
+```text
+{
+  original_transaction?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ship_from_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount?: number | null,
+  amount_tax?: number | null,
+  shipping_rate?: string | null,
+  tax_behavior?: exclusive | inclusive | string | null,
+  tax_breakdown?: (
+    {
+      amount?: number | null,
+      jurisdiction?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      sourcing?: destination | origin | performance | string | null,
+      tax_rate_details?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null,
+      taxable_amount?: number | null
+    } | null
+  )[] | null,
+  tax_code?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.listLineItems
+
+`tax.transactions.listLineItems`
+
+Retrieve a Transaction's line items. Retrieves the line items of a committed standalone transaction as a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.tax.transactions.listLineItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `transaction` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Details about each object. |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    amount_tax?: number | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    metadata?: {
+    } | null | null,
+    object?: tax.transaction_line_item | string | null,
+    product?: string | null | null,
+    quantity?: number | null,
+    reference?: string | null,
+    reversal?: {
+      original_line_item?: string | null
+    } | null | null,
+    tax_behavior?: exclusive | inclusive | string | null,
+    tax_code?: string | null,
+    type?: reversal | transaction | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

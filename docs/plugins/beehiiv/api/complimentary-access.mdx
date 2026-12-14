@@ -1,0 +1,155 @@
+---
+title: "beehiiv API: Complimentary Access"
+sidebarTitle: "Complimentary Access"
+description: "beehiiv API reference for Complimentary Access: 2 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`complimentaryAccess.get`
+
+Get complimentary access &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: complimentary_access:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.complimentaryAccess.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', complimentaryAccessId: 'comp_access_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `complimentaryAccessId` | `string` | Yes | The prefixed ID of the complimentary access object. |
+| `expand[]` | `(string \| null)[]` | No | Optional list of expandable objects.&lt;br&gt;`tier` - Returns the full tier object associated with this complimentary access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The complimentary access object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  duration?: number | null | null,
+  time_unit?: string | null,
+  description?: string | null,
+  tier_id?: string | null | null,
+  tier?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    description?: string | null | null,
+    stats?: {
+      active_subscriptions?: number | null
+    } | null | null,
+    prices?: {
+      id?: string | null | null,
+      currency?: string | null | null,
+      amount_cents?: number | null | null,
+      enabled?: boolean | null | null,
+      interval?: string | null | null,
+      denominator?: string | null | null,
+      cta?: string | null | null,
+      features?: string[] | null | null
+    }[] | null | null
+  } | null | null,
+  stats?: {
+    total_granted?: number | null,
+    active_granted?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`complimentaryAccess.list`
+
+List complimentary access &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: complimentary_access:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.complimentaryAccess.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `expand[]` | `(string \| null)[]` | No | Optional list of expandable objects.&lt;br&gt;`tier` - Returns the full tier object associated with this complimentary access.&lt;br&gt;`stats` - Returns granted subscription counts. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | Use this opaque cursor token to fetch the next page of results. Obtain the value from `next_cursor` in a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. Defaults to 10 if not specified. |
+| `has_more` | `boolean \| null \| null` | No | Indicates whether there are more results available after the current page. |
+| `next_cursor` | `string \| null \| null` | No | The cursor token to use for fetching the next page of results. This will be null if has_more is false. |
+| `total_results` | `number \| null \| null` | No | The total number of results from all pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  duration?: number | null | null,
+  time_unit?: string | null,
+  description?: string | null,
+  tier_id?: string | null | null,
+  tier?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    description?: string | null | null,
+    stats?: {
+      active_subscriptions?: number | null
+    } | null | null,
+    prices?: {
+      id?: string | null | null,
+      currency?: string | null | null,
+      amount_cents?: number | null | null,
+      enabled?: boolean | null | null,
+      interval?: string | null | null,
+      denominator?: string | null | null,
+      cta?: string | null | null,
+      features?: string[] | null | null
+    }[] | null | null
+  } | null | null,
+  stats?: {
+    total_granted?: number | null,
+    active_granted?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

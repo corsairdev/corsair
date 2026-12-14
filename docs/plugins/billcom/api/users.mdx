@@ -1,0 +1,330 @@
+---
+title: "BILL API: Users"
+sidebarTitle: "Users"
+description: "BILL API reference for Users: 6 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`users.archive`
+
+Archive an existing user. " You can restore an archived user with `POST /v3/users/{userId}/restore`. There is no change when you archive an archived user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.users.archive({ userId: '00601QZKWRXTLPJM8s1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | BILL-generated ID of the user. The value begins with `006`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the user. The value begins with `006`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the user is archived |
+| `firstName` | `string \| null` | No | User first name |
+| `lastName` | `string \| null` | No | User last name |
+| `email` | `string \| null` | No | User email address |
+| `role` | `object \| null` | No | User role information |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`users.create`
+
+Create a new user. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. When you create a user, BILL sends an email to the user for them to complete their sign-up. After user sign-up is complete, the user can access features in your BILL organization depending on the user role. BILL guide "Organizations and Users": https://developer.bill.com/docs/organizations-users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.users.create({
+	firstName: 'Clark',
+	lastName: 'Billenterson',
+	email: 'info@happymusicsupplies.org',
+	roleId: '0po01KQZWRXTLPJM3r5d',
+	acceptTermsOfService: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | User first name |
+| `lastName` | `string` | Yes | User last name |
+| `email` | `string` | Yes | User email address |
+| `roleId` | `string` | Yes | BILL-generated ID of the user role. The value begins with `0po`. If you do not set `roleId`, the default `ADMINISTRATOR` user role is assigned to the created user. You can get the list of available user roles with `GET /v3/roles`. |
+| `acceptTermsOfService` | `boolean` | Yes | Set as `true` if the user accepts the BILL terms of service |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the user. The value begins with `006`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the user is archived |
+| `firstName` | `string \| null` | No | User first name |
+| `lastName` | `string \| null` | No | User last name |
+| `email` | `string \| null` | No | User email address |
+| `role` | `object \| null` | No | User role information |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get details about an existing user.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.users.get({ userId: '00601QZKWRXTLPJM8s1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | BILL-generated ID of the user. The value begins with `006`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the user. The value begins with `006`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the user is archived |
+| `firstName` | `string \| null` | No | User first name |
+| `lastName` | `string \| null` | No | User last name |
+| `email` | `string \| null` | No | User email address |
+| `role` | `object \| null` | No | User role information |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Get a list of user objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  role?: {
+    id?: string | null,
+    type?: string | null,
+    description?: string | null
+  } | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`users.restore`
+
+Restore an archived user. You can perform any valid BILL operation on restored users. There is no change when you restore a restored user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.users.restore({ userId: '00601QZKWRXTLPJM8s1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | BILL-generated ID of the user. The value begins with `006`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the user. The value begins with `006`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the user is archived |
+| `firstName` | `string \| null` | No | User first name |
+| `lastName` | `string \| null` | No | User last name |
+| `email` | `string \| null` | No | User email address |
+| `role` | `object \| null` | No | User role information |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update details about an existing user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.users.update({ userId: '00601QZKWRXTLPJM8s1e', lastName: 'Billson' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | BILL-generated ID of the user. The value begins with `006`. |
+| `firstName` | `string` | No | User first name |
+| `lastName` | `string` | No | User last name |
+| `roleId` | `string` | No | BILL-generated ID of the user role. The value begins with `0po`. If you do not set `roleId`, the default `ADMINISTRATOR` user role is assigned to the created user. You can get the list of available user roles with `GET /v3/roles`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the user. The value begins with `006`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the user is archived |
+| `firstName` | `string \| null` | No | User first name |
+| `lastName` | `string \| null` | No | User last name |
+| `email` | `string \| null` | No | User email address |
+| `role` | `object \| null` | No | User role information |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,185 @@
+---
+title: "RingCentral API: Ring Out"
+sidebarTitle: "Ring Out"
+description: "RingCentral API reference for Ring Out: 3 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## call
+
+`ringOut.call`
+
+Make RingOut Call. Makes a 2-legged RingOut call. RingCentral calls the `from` number, then connects it to the `to` number (a real, billed call). App permission: RingOut. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.ringOut.call({
+	accountId: '~',
+	extensionId: '~',
+	from: { phoneNumber: '+16505550100' },
+	to: { phoneNumber: '+14155550123' },
+	playPrompt: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `from` | `object` | Yes | Phone number of a caller. This number corresponds to the 1st leg of a RingOut call. This number can be one of the user's configured forwarding numbers or an arbitrary number |
+| `to` | `object` | Yes | Phone number of a called party. This number corresponds to the 2nd leg of a RingOut call |
+| `callerId` | `object` | No | Phone number which will be displayed to the called party |
+| `playPrompt` | `boolean` | No | Audio prompt that a calling party hears when a call is connected |
+| `country` | `object` | No | Optional. Dialing plan country data. If not specified, then an extension home country is applied by default |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string,
+  forwardingNumberId?: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="callerId full type">
+
+```text
+{
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="country full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a RingOut call |
+| `uri` | `string \| null` | No | Link to a RingOut call resource |
+| `status` | `object \| null` | No | RingOut status information |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  callStatus?: string | null,
+  callerStatus?: string | null,
+  calleeStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`ringOut.cancel`
+
+Cancel RingOut Call. Cancels a 2-legged RingOut call. App permission: RingOut. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.ringOut.cancel({ accountId: '~', extensionId: '~', ringoutId: 'Y3s-4FJbDWxaUA-7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `ringoutId` | `string` | Yes | Internal identifier of a RingOut call |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`ringOut.get`
+
+Get RingOut Call Status. Returns a status of a 2-legged RingOut call. App permission: RingOut. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.ringOut.get({ accountId: '~', extensionId: '~', ringoutId: 'Y3s-4FJbDWxaUA-7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `ringoutId` | `string` | Yes | Internal identifier of a RingOut call |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a RingOut call |
+| `uri` | `string \| null` | No | Link to a RingOut call resource |
+| `status` | `object \| null` | No | RingOut status information |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  callStatus?: string | null,
+  callerStatus?: string | null,
+  calleeStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,871 @@
+---
+title: "Dify API: Documents"
+sidebarTitle: "Documents"
+description: "Dify API reference for Documents: 11 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFromFile
+
+`documents.createFromFile`
+
+Creates a document in a knowledge base from an uploaded file. Common formats such as PDF, TXT, and DOCX are supported. Indexing runs asynchronously; track it with the returned `batch` ID via Get Document Indexing Status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.documents.createFromFile({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	file: { base64: 'UmVmdW5kcyBhcmUgaXNzdWVkIHRvIHRoZSBvcmlnaW5hbCBwYXltZW50IG1ldGhvZCB3aXRoaW4gNSBidXNpbmVzcyBkYXlzIG9mIGFwcHJvdmFsLgo=', filename: 'refund-policy.txt', contentType: 'text/plain' },
+	data: '{"indexing_technique": "high_quality", "process_rule": {"mode": "automatic"}}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `data` | `string` | No | JSON string containing configuration. Accepts the same fields as [Create Document by Text](https://docs.dify.ai/en/api-reference/documents/create-document-by-text) (`indexing_technique`, `doc_form`, `doc_language`, `process_rule`, `retrieval_model`, `embedding_model`, `embedding_model_provider`) except `name` and `text`. |
+| `file` | `string \| object \| custom` | Yes | File to upload, capped at 15 MB by default. Self-hosted deployments adjust the limit with the `UPLOAD_FILE_SIZE_LIMIT` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments). On Dify Cloud, Professional and Team plans raise the cap to 50 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch` | `string \| null` | No | Batch ID for tracking indexing progress. |
+| `document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  archived?: boolean | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  created_from?: string | null,
+  data_source_detail_dict?: {
+  } | null,
+  data_source_info?: {
+  } | null,
+  data_source_type?: string | null,
+  dataset_process_rule_id?: string | null,
+  disabled_at?: number | null | null,
+  disabled_by?: string | null | null,
+  display_status?: string | null,
+  doc_form?: string | null,
+  doc_metadata?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  enabled?: boolean | null,
+  error?: string | null | null,
+  hit_count?: number | null,
+  id?: string | null,
+  indexing_status?: string | null,
+  name?: string | null,
+  need_summary?: boolean | null,
+  position?: number | null,
+  summary_index_status?: string | null | null,
+  tokens?: number | null,
+  word_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromText
+
+`documents.createFromText`
+
+Creates a document in a knowledge base from raw text. Indexing runs asynchronously; track it with the returned `batch` ID via Get Document Indexing Status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.documents.createFromText({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	name: 'Refund policy',
+	text: 'Refunds are issued to the original payment method within 5 business days of approval.',
+	indexing_technique: 'high_quality',
+	process_rule: { mode: 'automatic' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `doc_form` | `text_model \| hierarchical_model \| qa_model` | No | Chunk structure: `text_model` for standard text chunking, `hierarchical_model` for parent-child chunks, `qa_model` for question-answer pairs. Must match the knowledge base's existing chunk structure. When omitted, the knowledge base's existing structure is used, or `text_model` if it doesn't have one yet. |
+| `doc_language` | `string` | No | Language of the document for processing optimization. |
+| `embedding_model` | `string` | No | Embedding model name. Use the `model` field from [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models) with `model_type=text-embedding`. |
+| `embedding_model_provider` | `string` | No | Embedding model provider. Use the `provider` field from [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models) with `model_type=text-embedding`. |
+| `indexing_technique` | `high_quality \| economy` | No | Required when adding the first document to a knowledge base. Subsequent documents inherit the knowledge base's indexing technique if omitted. `high_quality` uses embedding models for precise search; `economy` uses keyword-based indexing. |
+| `name` | `string` | Yes | Document name. |
+| `original_document_id` | `string` | No | Original document ID for versioning. Get it from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `process_rule` | `object` | No | Processing rules for chunking. |
+| `retrieval_model` | `object` | No | — |
+| `text` | `string` | Yes | Document text content. |
+
+<AccordionGroup>
+<Accordion title="process_rule full type">
+
+```text
+{
+  mode: automatic | custom | hierarchical,
+  rules?: {
+    pre_processing_rules?: {
+      enabled?: boolean,
+      id?: remove_stopwords | remove_extra_spaces | remove_urls_emails
+    }[],
+    segmentation?: {
+      chunk_overlap?: number,
+      max_tokens?: number,
+      separator?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="retrieval_model full type">
+
+```text
+{
+  metadata_filtering_conditions?: {
+    conditions?: (
+      {
+        comparison_operator: contains | not contains | start with | end with | is | is not | empty | not empty | in | not in | = | ≠ |
+      > | < | ≥ | ≤ | before | after, name: string, value?: string | string[] | number | null}
+    )[] | null,
+    logical_operator?: and | or | null
+  } | null,
+  reranking_enable: boolean,
+  reranking_mode?: reranking_model | weighted_score | null,
+  reranking_model?: {
+    reranking_model_name?: string,
+    reranking_provider_name?: string
+  },
+  score_threshold?: number | null,
+  score_threshold_enabled: boolean,
+  search_method: keyword_search | semantic_search | full_text_search | hybrid_search,
+  top_k: number,
+  weights?: {
+    keyword_setting?: {
+      keyword_weight?: number
+    },
+    vector_setting?: {
+      embedding_model_name?: string,
+      embedding_provider_name?: string,
+      vector_weight?: number
+    },
+    weight_type?: semantic_first | keyword_first | customized
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch` | `string \| null` | No | Batch ID for tracking indexing progress. |
+| `document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  archived?: boolean | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  created_from?: string | null,
+  data_source_detail_dict?: {
+  } | null,
+  data_source_info?: {
+  } | null,
+  data_source_type?: string | null,
+  dataset_process_rule_id?: string | null,
+  disabled_at?: number | null | null,
+  disabled_by?: string | null | null,
+  display_status?: string | null,
+  doc_form?: string | null,
+  doc_metadata?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  enabled?: boolean | null,
+  error?: string | null | null,
+  hit_count?: number | null,
+  id?: string | null,
+  indexing_status?: string | null,
+  name?: string | null,
+  need_summary?: boolean | null,
+  position?: number | null,
+  summary_index_status?: string | null | null,
+  tokens?: number | null,
+  word_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Permanently deletes a document and all its chunks from the knowledge base.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.documents.delete({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dify accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`documents.download`
+
+Returns a signed URL for downloading a document's original uploaded file.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documents.download({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Signed URL to download the original uploaded file. |
+
+
+
+---
+
+## downloadZip
+
+`documents.downloadZip`
+
+Downloads one or more documents as a single ZIP archive. Only documents that were uploaded as files can be included.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documents.downloadZip({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_ids: ['a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_ids` | `string[]` | Yes | Document IDs to include in the archive. Get them from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Returns detailed information for a single document.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documents.get({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `metadata` | `all \| only \| without` | No | `all` returns all fields including metadata. `only` returns only `id`, `doc_type`, and `doc_metadata`. `without` returns all fields except `doc_type` and `doc_metadata`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean \| null` | No | Whether the document is archived. |
+| `average_segment_length` | `number \| null` | No | Average character length of chunks. |
+| `completed_at` | `number \| null \| null` | No | Unix timestamp when processing completed, `null` if not yet completed. |
+| `created_at` | `number \| null` | No | Unix timestamp of document creation. |
+| `created_by` | `string \| null` | No | ID of the user who created the document. |
+| `created_from` | `string \| null` | No | Origin of the document. `api` for API creation, `web` for UI creation. |
+| `data_source_info` | `object \| null` | No | Data source details. For file uploads, this detail endpoint returns the full file object under `upload_file` (the list endpoint returns only `upload_file_id`). |
+| `data_source_type` | `string \| null` | No | How the document was uploaded. `upload_file` for file uploads, `notion_import` for Notion imports. |
+| `dataset_process_rule` | `object \| null` | No | Knowledge-base-level processing rule configuration. |
+| `dataset_process_rule_id` | `string \| null` | No | ID of the processing rule applied to this document. |
+| `disabled_at` | `number \| null \| null` | No | Unix timestamp when the document was disabled, `null` if enabled. |
+| `disabled_by` | `string \| null \| null` | No | ID of the user who disabled the document, `null` if enabled. |
+| `display_status` | `string \| null` | No | Display-friendly indexing status for the UI. |
+| `doc_form` | `string \| null` | No | Document chunking mode. `text_model` for standard text, `hierarchical_model` for parent-child, `qa_model` for QA pairs. |
+| `doc_language` | `string \| null` | No | Language of the document content. |
+| `doc_metadata` | `object[] \| null` | No | Custom metadata key-value pairs for this document. |
+| `doc_type` | `string \| null \| null` | No | Document type classification, `null` if not set. |
+| `document_process_rule` | `object \| null` | No | Document-level processing rule configuration. |
+| `enabled` | `boolean \| null` | No | Whether the document is enabled for retrieval. |
+| `error` | `string \| null \| null` | No | Error message if indexing failed, `null` otherwise. |
+| `hit_count` | `number \| null` | No | Number of times this document has been retrieved. |
+| `id` | `string \| null` | No | Document identifier. |
+| `indexing_latency` | `number \| null \| null` | No | Time taken for indexing in seconds, `null` if not completed. |
+| `indexing_status` | `string \| null` | No | Current indexing status, e.g. `waiting`, `parsing`, `cleaning`, `splitting`, `indexing`, `completed`, `error`, `paused`. |
+| `name` | `string \| null` | No | Document name. |
+| `need_summary` | `boolean \| null` | No | Whether the document needs summary generation. |
+| `position` | `number \| null` | No | Position index within the knowledge base. |
+| `segment_count` | `number \| null` | No | Number of chunks in the document. |
+| `summary_index_status` | `string \| null \| null` | No | Status of summary indexing, `null` if summary index is not enabled. |
+| `tokens` | `number \| null` | No | Number of tokens in the document. |
+| `updated_at` | `number \| null \| null` | No | Unix timestamp of last update, `null` if never updated. |
+
+<AccordionGroup>
+<Accordion title="data_source_info full type">
+
+```text
+{
+  upload_file?: {
+    created_at?: number | null,
+    created_by?: string | null,
+    extension?: string | null,
+    id?: string | null,
+    mime_type?: string | null,
+    name?: string | null,
+    size?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataset_process_rule full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="doc_metadata full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="document_process_rule full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIndexingStatus
+
+`documents.getIndexingStatus`
+
+Returns indexing progress for every document in a batch: the current stage and chunk completion counts. Poll until each `indexing_status` reaches `completed` or `error`. Status advances through `waiting` → `parsing` → `cleaning` → `splitting` → `indexing` → `completed`.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documents.getIndexingStatus({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', batch: '20251128151937129185' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `batch` | `string` | Yes | Batch ID returned when you create or update a document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of indexing status entries. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cleaning_completed_at?: number | null | null,
+  completed_at?: number | null | null,
+  completed_segments?: number | null,
+  error?: string | null | null,
+  id?: string | null,
+  indexing_status?: string | null,
+  parsing_completed_at?: number | null | null,
+  paused_at?: number | null | null,
+  processing_started_at?: number | null | null,
+  splitting_completed_at?: number | null | null,
+  stopped_at?: number | null | null,
+  total_segments?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+Returns a paginated list of documents in a knowledge base.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.documents.list({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `page` | `number` | No | Page number. Values below `1` are treated as `1`. |
+| `limit` | `number` | No | Number of items per page. Server caps at `100`, and values below `1` are treated as `1`. |
+| `keyword` | `string` | No | Search keyword to filter by document name. |
+| `status` | `queuing \| indexing \| paused \| error \| available \| disabled \| archived` | No | Filter by display status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of document objects. |
+| `has_more` | `boolean \| null` | No | Whether more items exist on the next page. |
+| `limit` | `number \| null` | No | Number of items per page. |
+| `page` | `number \| null` | No | Current page number. |
+| `total` | `number \| null` | No | Total number of matching items. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archived?: boolean | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  created_from?: string | null,
+  data_source_detail_dict?: {
+  } | null,
+  data_source_info?: {
+  } | null,
+  data_source_type?: string | null,
+  dataset_process_rule_id?: string | null,
+  disabled_at?: number | null | null,
+  disabled_by?: string | null | null,
+  display_status?: string | null,
+  doc_form?: string | null,
+  doc_metadata?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  enabled?: boolean | null,
+  error?: string | null | null,
+  hit_count?: number | null,
+  id?: string | null,
+  indexing_status?: string | null,
+  name?: string | null,
+  need_summary?: boolean | null,
+  position?: number | null,
+  summary_index_status?: string | null | null,
+  tokens?: number | null,
+  word_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Updates a document by uploading a new file, then re-indexes it. This is the canonical endpoint for file-based document updates. Track progress with the returned `batch` ID via Get Document Indexing Status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.documents.update({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a',
+	file: { base64: 'UmVmdW5kcyBhcmUgaXNzdWVkIHRvIHRoZSBvcmlnaW5hbCBwYXltZW50IG1ldGhvZCB3aXRoaW4gNyBidXNpbmVzcyBkYXlzIG9mIGFwcHJvdmFsLgo=', filename: 'refund-policy.txt', contentType: 'text/plain' },
+	data: '{"doc_form": "text_model", "process_rule": {"mode": "automatic"}}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `data` | `string` | No | JSON string containing configuration. Accepts the same fields as [Create Document by Text](https://docs.dify.ai/en/api-reference/documents/create-document-by-text) (`doc_form`, `doc_language`, `process_rule`, `retrieval_model`, `embedding_model`, `embedding_model_provider`) except `name` and `text`. |
+| `file` | `string \| object \| custom` | No | File to upload, capped at 15 MB by default. Self-hosted deployments adjust the limit with the `UPLOAD_FILE_SIZE_LIMIT` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments). On Dify Cloud, Professional and Team plans raise the cap to 50 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch` | `string \| null` | No | Batch ID for tracking indexing progress. |
+| `document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  archived?: boolean | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  created_from?: string | null,
+  data_source_detail_dict?: {
+  } | null,
+  data_source_info?: {
+  } | null,
+  data_source_type?: string | null,
+  dataset_process_rule_id?: string | null,
+  disabled_at?: number | null | null,
+  disabled_by?: string | null | null,
+  display_status?: string | null,
+  doc_form?: string | null,
+  doc_metadata?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  enabled?: boolean | null,
+  error?: string | null | null,
+  hit_count?: number | null,
+  id?: string | null,
+  indexing_status?: string | null,
+  name?: string | null,
+  need_summary?: boolean | null,
+  position?: number | null,
+  summary_index_status?: string | null | null,
+  tokens?: number | null,
+  word_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFromText
+
+`documents.updateFromText`
+
+Updates a document's text content, name, or processing configuration. Re-indexes the document when its text changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.documents.updateFromText({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a',
+	name: 'Refund policy',
+	text: 'Refunds are issued to the original payment method within 7 business days of approval.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `document_id` | `string` | Yes | Document ID. From [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+| `doc_form` | `text_model \| hierarchical_model \| qa_model` | No | Chunk structure: `text_model` for standard text chunking, `hierarchical_model` for parent-child chunks, `qa_model` for question-answer pairs. Must match the knowledge base's existing chunk structure. When omitted, the knowledge base's existing structure is used, or `text_model` if it doesn't have one yet. |
+| `doc_language` | `string` | No | Language of the document for processing optimization. |
+| `name` | `string` | No | Document name. Required when `text` is provided. |
+| `process_rule` | `object` | No | Processing rules for chunking. |
+| `retrieval_model` | `object` | No | — |
+| `text` | `string` | No | Document text content. |
+
+<AccordionGroup>
+<Accordion title="process_rule full type">
+
+```text
+{
+  mode: automatic | custom | hierarchical,
+  rules?: {
+    pre_processing_rules?: {
+      enabled?: boolean,
+      id?: remove_stopwords | remove_extra_spaces | remove_urls_emails
+    }[],
+    segmentation?: {
+      chunk_overlap?: number,
+      max_tokens?: number,
+      separator?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="retrieval_model full type">
+
+```text
+{
+  metadata_filtering_conditions?: {
+    conditions?: (
+      {
+        comparison_operator: contains | not contains | start with | end with | is | is not | empty | not empty | in | not in | = | ≠ |
+      > | < | ≥ | ≤ | before | after, name: string, value?: string | string[] | number | null}
+    )[] | null,
+    logical_operator?: and | or | null
+  } | null,
+  reranking_enable: boolean,
+  reranking_mode?: reranking_model | weighted_score | null,
+  reranking_model?: {
+    reranking_model_name?: string,
+    reranking_provider_name?: string
+  },
+  score_threshold?: number | null,
+  score_threshold_enabled: boolean,
+  search_method: keyword_search | semantic_search | full_text_search | hybrid_search,
+  top_k: number,
+  weights?: {
+    keyword_setting?: {
+      keyword_weight?: number
+    },
+    vector_setting?: {
+      embedding_model_name?: string,
+      embedding_provider_name?: string,
+      vector_weight?: number
+    },
+    weight_type?: semantic_first | keyword_first | customized
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch` | `string \| null` | No | Batch ID for tracking indexing progress. |
+| `document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  archived?: boolean | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  created_from?: string | null,
+  data_source_detail_dict?: {
+  } | null,
+  data_source_info?: {
+  } | null,
+  data_source_type?: string | null,
+  dataset_process_rule_id?: string | null,
+  disabled_at?: number | null | null,
+  disabled_by?: string | null | null,
+  display_status?: string | null,
+  doc_form?: string | null,
+  doc_metadata?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  enabled?: boolean | null,
+  error?: string | null | null,
+  hit_count?: number | null,
+  id?: string | null,
+  indexing_status?: string | null,
+  name?: string | null,
+  need_summary?: boolean | null,
+  position?: number | null,
+  summary_index_status?: string | null | null,
+  tokens?: number | null,
+  word_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`documents.updateStatus`
+
+Enables, disables, archives, or unarchives multiple documents in one request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.documents.updateStatus({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	action: 'enable',
+	document_ids: ['a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `action` | `enable \| disable \| archive \| un_archive` | Yes | `enable` activates documents for retrieval, `disable` deactivates them, `archive` moves them to the archive, `un_archive` restores them from the archive. |
+| `document_ids` | `string[]` | Yes | Document IDs to update. Get them from [List Documents](https://docs.dify.ai/en/api-reference/documents/list-documents). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Operation result. |
+
+
+
+---
+

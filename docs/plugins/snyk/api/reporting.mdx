@@ -1,0 +1,623 @@
+---
+title: "Snyk API: Reporting"
+sidebarTitle: "Reporting"
+description: "Snyk API reference for Reporting: 7 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countIssues
+
+`reporting.countIssues`
+
+Returns issue counts within a time frame. This data can take up to 9 hours to refresh.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.reporting.countIssues({
+	from: '2017-07-01',
+	to: '2017-07-03',
+	filters: {
+		orgs: [],
+		severity: ['critical', 'high', 'medium', 'low'],
+		types: ['vuln', 'license', 'configuration'],
+		languages: ['node', 'javascript', 'ruby', 'java', 'scala', 'python', 'golang', 'php', 'dotnet', 'swift-objective-c', 'elixir', 'docker', 'linux', 'dockerfile'],
+		projects: [],
+		ignored: false,
+		patched: false,
+		fixable: false,
+		isUpgradable: false,
+		isPatchable: false,
+		isPinnable: false,
+		priorityScore: { min: 0, max: 1000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date you wish to fetch results from, in the format `YYYY-MM-DD` |
+| `to` | `string` | Yes | The date you wish to fetch results until, in the format `YYYY-MM-DD` |
+| `groupBy` | `(severity \| fixable \| project,[severity\|fixable]) & any` | No | The field to group results by |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  orgs: string[],
+  severity?: string[],
+  types?: string[],
+  languages?: string[],
+  projects?: string[],
+  ignored?: boolean,
+  patched?: boolean,
+  fixable?: boolean,
+  isUpgradable?: boolean,
+  isPatchable?: boolean,
+  isPinnable?: boolean,
+  priorityScore?: {
+    min?: number,
+    max?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of issue counts by day |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  day?: string | null,
+  count?: number | null,
+  severity?: {
+    critical?: number | null,
+    high?: number | null,
+    medium?: number | null,
+    low?: number | null
+  } | null,
+  fixable?: {
+    true?: number | null,
+    false?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countLatestIssues
+
+`reporting.countLatestIssues`
+
+Returns the number of issues currently in existence. This data can take up to 9 hours to refresh.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.reporting.countLatestIssues({
+	filters: {
+		orgs: [],
+		severity: ['critical', 'high', 'medium', 'low'],
+		types: ['vuln', 'license', 'configuration'],
+		languages: ['node', 'javascript', 'ruby', 'java', 'scala', 'python', 'golang', 'php', 'dotnet', 'swift-objective-c', 'elixir', 'docker', 'linux', 'dockerfile'],
+		projects: [],
+		ignored: false,
+		patched: false,
+		fixable: false,
+		isUpgradable: false,
+		isPatchable: false,
+		isPinnable: false,
+		priorityScore: { min: 0, max: 1000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupBy` | `(severity \| fixable \| project,[severity\|fixable]) & any` | No | The field to group results by |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  orgs: string[],
+  severity?: string[],
+  types?: string[],
+  languages?: string[],
+  projects?: string[],
+  ignored?: boolean,
+  patched?: boolean,
+  fixable?: boolean,
+  isUpgradable?: boolean,
+  isPatchable?: boolean,
+  isPinnable?: boolean,
+  priorityScore?: {
+    min?: number,
+    max?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of issue counts by day |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  day?: string | null,
+  count?: number | null,
+  severity?: {
+    critical?: number | null,
+    high?: number | null,
+    medium?: number | null,
+    low?: number | null
+  } | null,
+  fixable?: {
+    true?: number | null,
+    false?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countLatestProjects
+
+`reporting.countLatestProjects`
+
+Returns the number of projects currently in existence. This data can take up to 9 hours to refresh. + Params.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.reporting.countLatestProjects({
+	filters: {
+		orgs: [],
+		languages: ['node', 'javascript', 'ruby', 'java', 'scala', 'python', 'golang', 'php', 'dotnet', 'swift-objective-c', 'elixir', 'docker', 'linux', 'dockerfile'],
+		projects: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  orgs: string[],
+  languages?: string[],
+  projects?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of project counts by day |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  day?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countProjects
+
+`reporting.countProjects`
+
+Returns project counts within a time frame. This data can take up to 9 hours to refresh.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.reporting.countProjects({
+	from: '2017-07-01',
+	to: '2017-07-03',
+	filters: {
+		orgs: [],
+		languages: ['node', 'javascript', 'ruby', 'java', 'scala', 'python', 'golang', 'php', 'dotnet', 'swift-objective-c', 'elixir', 'docker', 'linux', 'dockerfile'],
+		projects: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date you wish to fetch results from, in the format `YYYY-MM-DD` |
+| `to` | `string` | Yes | The date you wish to fetch results until, in the format `YYYY-MM-DD` |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  orgs: string[],
+  languages?: string[],
+  projects?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of project counts by day |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  day?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countTests
+
+`reporting.countTests`
+
+Returns the number of tests conducted within a time frame. This data is updated in real time.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.reporting.countTests({
+	from: '2017-07-01',
+	to: '2017-07-03',
+	filters: {
+		orgs: [],
+		isPrivate: false,
+		issuesPrevented: false,
+		projects: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date you wish to count tests from, in the format `YYYY-MM-DD` |
+| `to` | `string` | Yes | The date you wish to count tests until, in the format `YYYY-MM-DD` |
+| `groupBy` | `(isPrivate \| issuesPrevented) & any` | No | The field to group results by |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  orgs: string[],
+  isPrivate?: boolean,
+  issuesPrevented?: boolean,
+  projects?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of test counts |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  count?: number | null,
+  isPrivate?: {
+    true?: number | null,
+    false?: number | null
+  } | null,
+  issuesPrevented?: {
+    true?: number | null,
+    false?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIssues
+
+`reporting.listIssues`
+
+Returns any issues that are present during the specified timeframe. For example, if an issue from 2018 is still considered a vulnerable today, it will show up in all reports from its inception to the current day. This data can take up to 9 hours to refresh. Note: A vulnerability that was introduced and then resolved on the same day will not show up in the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.reporting.listIssues({
+	from: '2017-07-01',
+	to: '2017-07-07',
+	filters: {
+		orgs: [],
+		severity: ['critical', 'high', 'medium', 'low'],
+		exploitMaturity: ['mature', 'proof-of-concept', 'no-known-exploit', 'no-data'],
+		types: ['vuln', 'license', 'configuration'],
+		languages: ['node', 'javascript', 'ruby', 'java', 'scala', 'python', 'golang', 'php', 'dotnet', 'swift-objective-c', 'elixir', 'docker', 'linux', 'dockerfile'],
+		projects: [],
+		issues: [],
+		identifier: '',
+		ignored: false,
+		patched: false,
+		fixable: false,
+		isFixed: false,
+		isUpgradable: false,
+		isPatchable: false,
+		isPinnable: false,
+		priorityScore: { min: 0, max: 1000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The date you wish to fetch results from, in the format `YYYY-MM-DD` |
+| `to` | `string` | Yes | The date you wish to fetch results until, in the format `YYYY-MM-DD` |
+| `page` | `number` | No | The page of results to request |
+| `perPage` | `number` | No | The number of results to return per page (Maximum: 1000) |
+| `sortBy` | `(severity \| issueTitle \| projectName \| isFixed \| isPatched \| isIgnored \| introducedDate \| isUpgradable \| isPatchable \| priorityScore) & any` | No | The key to sort results by |
+| `order` | `string` | No | The direction to sort results. |
+| `groupBy` | `issue & any` | No | Set to issue to group the same issue in multiple projects |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  orgs: string[],
+  severity?: string[],
+  exploitMaturity?: string[],
+  types?: string[],
+  languages?: string[],
+  projects?: string[],
+  issues?: string[],
+  identifier?: string,
+  ignored?: boolean,
+  patched?: boolean,
+  fixable?: boolean,
+  isFixed?: boolean,
+  isUpgradable?: boolean,
+  isPatchable?: boolean,
+  isPinnable?: boolean,
+  priorityScore?: {
+    min?: number,
+    max?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of issues |
+| `total` | `number \| null` | No | The total number of results found |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    url?: string | null,
+    id?: string | null,
+    name?: string | null,
+    source?: string | null,
+    packageManager?: string | null,
+    targetFile?: string | null
+  }[] | {
+    url?: string | null,
+    id?: string | null,
+    name?: string | null,
+    source?: string | null,
+    packageManager?: string | null,
+    targetFile?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLatestIssues
+
+`reporting.listLatestIssues`
+
+Returns issues currently in existence. This data can take up to 9 hours to refresh.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.reporting.listLatestIssues({
+	filters: {
+		orgs: [],
+		severity: ['critical', 'high', 'medium', 'low'],
+		exploitMaturity: ['mature', 'proof-of-concept', 'no-known-exploit', 'no-data'],
+		types: ['vuln', 'license', 'configuration'],
+		languages: ['node', 'javascript', 'ruby', 'java', 'scala', 'python', 'golang', 'php', 'dotnet', 'swift-objective-c', 'elixir', 'docker', 'linux', 'dockerfile'],
+		projects: [],
+		issues: [],
+		identifier: '',
+		ignored: false,
+		patched: false,
+		fixable: false,
+		isFixed: false,
+		isUpgradable: false,
+		isPatchable: false,
+		isPinnable: false,
+		priorityScore: { min: 0, max: 1000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of results to request |
+| `perPage` | `number` | No | The number of results to return per page (Maximum: 1000) |
+| `sortBy` | `(severity \| issueTitle \| projectName \| isFixed \| isPatched \| isIgnored \| introducedDate \| isUpgradable \| isPatchable \| priorityScore) & any` | No | The key to sort results by |
+| `order` | `string` | No | The direction to sort results. |
+| `groupBy` | `issue & any` | No | Set to issue to group the same issue in multiple projects |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  orgs: string[],
+  severity?: string[],
+  exploitMaturity?: string[],
+  types?: string[],
+  languages?: string[],
+  projects?: string[],
+  issues?: string[],
+  identifier?: string,
+  ignored?: boolean,
+  patched?: boolean,
+  fixable?: boolean,
+  isFixed?: boolean,
+  isUpgradable?: boolean,
+  isPatchable?: boolean,
+  isPinnable?: boolean,
+  priorityScore?: {
+    min?: number,
+    max?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of issues |
+| `total` | `number \| null` | No | The total number of results found |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    url?: string | null,
+    id?: string | null,
+    name?: string | null,
+    source?: string | null,
+    packageManager?: string | null,
+    targetFile?: string | null
+  }[] | {
+    url?: string | null,
+    id?: string | null,
+    name?: string | null,
+    source?: string | null,
+    packageManager?: string | null,
+    targetFile?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

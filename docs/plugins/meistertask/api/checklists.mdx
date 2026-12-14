@@ -1,0 +1,288 @@
+---
+title: "MeisterTask API: Checklists"
+sidebarTitle: "Checklists"
+description: "MeisterTask API reference for Checklists: 7 `meistertask.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MeisterTask API reference](/plugins/meistertask/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createForProject
+
+`checklists.createForProject`
+
+Create a checklist in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.meistertask.api.checklists.createForProject({ project_id: 6, name: 'The Checklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | The ID of the parent project. |
+| `name` | `string` | Yes | The name of the checklist. |
+| `sequence` | `number` | No | The sequence of the checklist in the project, used for sorting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sequence` | `number \| null` | No | — |
+| `task_id` | `any \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+
+
+
+---
+
+## createForTask
+
+`checklists.createForTask`
+
+Create a checklist in a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.meistertask.api.checklists.createForTask({ task_id: 15, name: 'The Checklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | The ID of the parent task. |
+| `name` | `string` | Yes | The name of the checklist. |
+| `sequence` | `number` | No | The sequence of the checklist in the task, used for sorting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sequence` | `number \| null` | No | — |
+| `task_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`checklists.delete`
+
+Delete a checklist. Supply the record identifier to remove it from MeisterTask.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meistertask.api.checklists.delete({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the checklist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`checklists.get`
+
+Get a checklist. Supply the record identifier to retrieve its current details.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.checklists.get({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the checklist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sequence` | `number \| null` | No | — |
+| `task_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+
+
+
+---
+
+## listByProject
+
+`checklists.listByProject`
+
+Get all checklists of a project. The response includes page metadata and the next page number when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.checklists.listByProject({ project_id: 6, page: 1, items: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | The ID of the parent project. |
+| `items` | `number` | No | Controls how many items should be shown on each page. See [Pagination](doc:pagination) for more information. |
+| `page` | `number` | No | Controls which page to view. See [Pagination](doc:pagination) for more information. |
+| `sort` | `string` | No | Controls how to sort results. See [Sorting](doc:sorting) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageItems` | `number \| null` | No | — |
+| `nextPage` | `number \| null` | No | — |
+| `link` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  sequence?: number | null,
+  task_id?: any | null,
+  project_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTask
+
+`checklists.listByTask`
+
+Get all checklists of a task. The response includes page metadata and the next page number when present.
+
+**Risk:** `read`
+
+```ts
+await corsair.meistertask.api.checklists.listByTask({ task_id: 12, page: 1, items: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | The ID of the parent task. |
+| `items` | `number` | No | Controls how many items should be shown on each page. See [Pagination](doc:pagination) for more information. |
+| `page` | `number` | No | Controls which page to view. See [Pagination](doc:pagination) for more information. |
+| `sort` | `string` | No | Controls how to sort results. See [Sorting](doc:sorting) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `currentPage` | `number \| null` | No | — |
+| `pageItems` | `number \| null` | No | — |
+| `nextPage` | `number \| null` | No | — |
+| `link` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  sequence?: number | null,
+  task_id?: number | null,
+  project_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`checklists.update`
+
+Update a checklist. Supply the values to save in MeisterTask.
+
+**Risk:** `write`
+
+```ts
+await corsair.meistertask.api.checklists.update({ id: 2, name: 'The Checklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the checklist. |
+| `name` | `string` | No | The name of the checklist. |
+| `sequence` | `number` | No | The sequence of the checklist in the task or project, used for sorting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `sequence` | `number \| null` | No | — |
+| `task_id` | `number \| null` | No | — |
+| `project_id` | `number \| null` | No | — |
+
+
+
+---
+

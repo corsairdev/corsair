@@ -1,0 +1,996 @@
+---
+title: "Semrush API: Site Audit Reports"
+sidebarTitle: "Site Audit Reports"
+description: "Semrush API reference for Site Audit Reports: 10 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`siteAuditReports.get`
+
+This request returns the full details of a single audit report. It returns a not-found error when the ID belongs to an audit that has not finished successfully, or to a report already removed by data retention. Cost: 10000 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAuditReports.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `audit_report_id` | `string` | Yes | Audit report ID, as returned by the List Audit Reports endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  audit_report_id?: string | null,
+  start_date?: string | null,
+  finish_date?: string | null,
+  pages_crawled?: number | null,
+  pages_limit?: number | null,
+  is_pages_limit_reached?: boolean | null,
+  settings_changed?: boolean | null,
+  user_agent_type?: string | null,
+  js_rendering?: string | null,
+  total_score?: {
+    value?: number | null,
+    delta?: number | null
+  } | null,
+  ai_search_score?: {
+    value?: number | null,
+    delta?: number | null
+  } | null,
+  thematic_scores?: {
+    crawlability?: {
+      value?: number | null,
+      delta?: number | null
+    } | null,
+    https?: {
+      value?: number | null,
+      delta?: number | null
+    } | null,
+    int_seo?: {
+      value?: number | null,
+      delta?: number | null
+    } | null,
+    linking?: {
+      value?: number | null,
+      delta?: number | null
+    } | null,
+    markups?: {
+      value?: number | null,
+      delta?: number | null
+    } | null,
+    performance?: {
+      value?: number | null,
+      delta?: number | null
+    } | null
+  } | null,
+  status_code_groups?: {
+    group?: string | null,
+    count?: number | null
+  }[] | null,
+  errors?: {
+    issue_type?: string | null,
+    count?: number | null,
+    delta?: number | null,
+    checks?: number | null
+  }[] | null,
+  warnings?: {
+    issue_type?: string | null,
+    count?: number | null,
+    delta?: number | null,
+    checks?: number | null
+  }[] | null,
+  notices?: {
+    issue_type?: string | null,
+    count?: number | null,
+    delta?: number | null,
+    checks?: number | null
+  }[] | null,
+  new_issues?: {
+    issue_type?: string | null,
+    count?: number | null
+  }[] | null,
+  fixed_issues?: {
+    issue_type?: string | null,
+    count?: number | null
+  }[] | null,
+  hidden_issues?: {
+    issue_type?: string | null,
+    count?: number | null
+  }[] | null,
+  excluded_issues?: any[] | null,
+  top_issues?: string[] | null,
+  top_insights?: string[] | null,
+  blocked_page_stats?: {
+    ai_search?: {
+      agent?: string | null,
+      count?: number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIssue
+
+`siteAuditReports.getIssue`
+
+Each returned issue occurrence counts as one line. This request returns the occurrences of a single issue type in the campaign’s latest successful audit, with pagination, sorting, and filtering. Cost: 100 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAuditReports.getIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `issue_type` | `string` | Yes | Issue type. Supported values: HTTP_5XX, HTTP_4XX, TITLE_EMPTY, BOT_BLOCKED, TITLE_DUPLICATE, CONTENT_DUPLICATE, INTERNAL_LINK_BROKEN, CRAWLING_BAD, CRAWLING_DNS_BAD, CRAWLING_URL_BAD, EXTERNAL_LINK_BR... |
+| `offset` | `number` | No | Number of occurrences to skip before returning results. Defaults to 0. |
+| `limit` | `number` | No | Maximum number of occurrences to return. Defaults to 10, maximum 100. |
+| `order_by` | `string` | No | Field to sort by. Defaults to SOURCE_URL.- SOURCE_URL: URL of the page the issue was found on (the occurrence’s source_url field). |
+| `direction` | `string` | No | Sort direction: ASC or DESC. Defaults to ASC. |
+| `filter` | `string` | No | Filter expression for occurrences. Available fields: source_url and discovered. Combine conditions with AND, OR, and NOT. |
+| `visibility` | `string[]` | No | Occurrences to return, by visibility. Defaults to VISIBLE only; pass VISIBLE,HIDDEN to return both.- VISIBLE: Visible occurrences. - HIDDEN: Occurrences hidden by the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  audit_report_id?: string | null,
+  offset?: number | null,
+  limit?: number | null,
+  order_by?: string | null,
+  direction?: string | null,
+  visibility?: string[] | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  page_id?: string | null,
+  page_title?: string | null,
+  source_url?: string | null,
+  target_url?: string | null,
+  discovered?: string | null,
+  occurrence_number?: number | null,
+  visibility?: string | null,
+  info?: {
+    title_duplicate_info?: {
+      count?: number | null,
+      urls?: string[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPage
+
+`siteAuditReports.getPage`
+
+This request returns the full report for a single audited page: its summary stats, the internal pages that link to it, and the pages that declare it as canonical. Cost: 40 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAuditReports.getPage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `page_id` | `string` | Yes | Unique identifier of the audited page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  page?: {
+    page_id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    meta_description?: string | null,
+    status_code?: number | null,
+    errors?: number | null,
+    warnings?: number | null,
+    notices?: number | null,
+    total?: number | null,
+    issues_sum?: {
+      issue_type?: string | null,
+      count?: number | null
+    }[] | null,
+    markups?: string[] | null,
+    markups_total?: number | null,
+    depth?: number | null,
+    issue_priority?: number | null,
+    is_auditing?: boolean | null,
+    with_amp?: boolean | null,
+    hreflangs?: number | null,
+    with_hreflang?: boolean | null,
+    hreflang_issues_count?: number | null,
+    canonicalization?: string | null,
+    canonical?: string | null,
+    page_group?: string | null,
+    type?: string | null,
+    page_load_time?: number | null,
+    js_css_amount?: number | null,
+    js_css_total_size?: number | null,
+    js_css_total_size_greater_than?: boolean | null,
+    ga?: {
+      page_views?: number | null
+    } | null,
+    incoming_internal_links?: number | null,
+    outgoing_internal_links_count?: number | null,
+    outgoing_external_links_count?: number | null,
+    page_rank_score?: number | null,
+    is_new_page?: boolean | null,
+    google_structured_data?: {
+      type?: string | null,
+      valid?: number | null,
+      invalid?: number | null
+    }[] | null,
+    blocked_stats?: {
+      ai_search?: {
+        blocked?: boolean | null,
+        reasons?: any[] | null
+      } | null
+    } | null
+  } | null,
+  linking_pages?: {
+    pages?: {
+      page_id?: string | null,
+      url?: string | null
+    }[] | null,
+    total?: number | null
+  } | null,
+  canonicalizing_pages?: {
+    pages?: {
+      page_id?: string | null,
+      url?: string | null
+    }[] | null,
+    total?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPageIssues
+
+`siteAuditReports.getPageIssues`
+
+Each returned issue occurrence counts as one line, across all groups. This request returns the issues found on a single audited page, grouped by issue type. Cost: 100 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAuditReports.getPageIssues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `page_id` | `string` | Yes | Unique identifier of the audited page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  severity?: string | null,
+  issue_type?: string | null,
+  issues?: {
+    page_id?: string | null,
+    page_title?: string | null,
+    source_url?: string | null,
+    target_url?: string | null,
+    discovered?: string | null,
+    occurrence_number?: number | null,
+    info?: {
+      http_code_info?: {
+        code?: number | null
+      } | null
+    } | null,
+    visibility?: string | null
+  }[] | null,
+  total?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jsImpactChangedPages
+
+`siteAuditReports.jsImpactChangedPages`
+
+This request returns the number of pages in a Site Audit campaign whose content changed after JavaScript rendering. To check what changed on each page, use the Get JS Impact Details endpoint. Cost: 20 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAuditReports.jsImpactChangedPages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  changed_pages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jsImpactDetails
+
+`siteAuditReports.jsImpactDetails`
+
+This request returns, page by page, how JavaScript rendering affects key page parameters in a Site Audit campaign. For each parameter, the response gives its value in the raw HTML (before JavaScript runs) and after rendering. Cost: 20 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAuditReports.jsImpactDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `offset` | `number` | No | Number of pages to skip before returning results. Defaults to 0. |
+| `limit` | `number` | No | Maximum number of pages to return. Defaults to 10, maximum 100. |
+| `order_by` | `string` | No | Field to sort by. Defaults to URL. Supported values: URL. |
+| `direction` | `string` | No | Sort direction. Defaults to ASC. Supported values: ASC, DESC. |
+| `change_status` | `string` | No | Pages to return, by whether JavaScript rendering changed them. Defaults to ALL.- ALL: All pages. - CHANGED: Pages where at least one tracked parameter differs after JavaScript rendering. |
+| `parameters` | `string[]` | No | Return only rows for the listed page parameters. Omit to return all.- TITLE: Page title. - WORDS_COUNT: Word count of the body content. - LINKS_COUNT: Number of outgoing links on the page. |
+| `url_contains` | `string` | No | Return only pages whose URL contains this substring. Example: /blog/ |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  offset?: number | null,
+  limit?: number | null,
+  order_by?: string | null,
+  direction?: string | null,
+  change_status?: string | null,
+  url_contains?: string | null,
+  total_pages?: number | null,
+  changed_pages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  changed?: boolean | null,
+  title?: {
+    value_before_js?: string | null,
+    value_after_js?: string | null
+  } | null,
+  words_count?: {
+    value_before_js?: number | null,
+    value_after_js?: number | null
+  } | null,
+  links_count?: {
+    value_before_js?: number | null,
+    value_after_js?: number | null
+  } | null,
+  canonical?: {
+    value_before_js?: string | null,
+    value_after_js?: string | null
+  } | null,
+  meta_description?: {
+    value_before_js?: string | null,
+    value_after_js?: string | null
+  } | null,
+  meta_robots?: {
+    value_before_js?: string | null,
+    value_after_js?: string | null
+  } | null,
+  client_side_redirect?: {
+    value_before_js?: string | null,
+    value_after_js?: string | null
+  } | null,
+  google_structured_data?: {
+    value_before_js?: number | null,
+    value_after_js?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linking
+
+`siteAuditReports.linking`
+
+This request returns the internal linking report of a Site Audit campaign. Cost: 20 API units per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAuditReports.linking({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  incoming_internal_links_groups?: {
+    lower_bound?: number | null,
+    upper_bound?: number | null,
+    pages_count?: number | null
+  }[] | null,
+  outgoing_internal_links_groups?: {
+    lower_bound?: number | null,
+    upper_bound?: number | null,
+    pages_count?: number | null
+  }[] | null,
+  internal_links_issues?: {
+    issue_type?: string | null,
+    count?: number | null,
+    checks?: number | null
+  }[] | null,
+  prospective_pages?: {
+    id?: string | null,
+    url?: string | null,
+    depth?: number | null,
+    page_rank_score?: number | null,
+    outgoing_links_total?: number | null,
+    ga?: {
+      page_views?: number | null
+    } | null
+  }[] | null,
+  link_distribution?: {
+    groups?: {
+      group?: string | null,
+      lower_bound?: number | null,
+      upper_bound?: number | null,
+      pages_count?: number | null,
+      incoming_links_count?: number | null
+    }[] | null,
+    pages_total?: number | null,
+    links_total?: number | null
+  } | null,
+  depths?: {
+    1?: number | null,
+    2?: number | null,
+    3?: number | null,
+    4?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`siteAuditReports.list`
+
+This request returns a campaign’s audit reports, newest first by default. Only successfully finished audits produce a report: an audit that is still running or that failed is not listed. Cost: 10000 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAuditReports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `offset` | `number` | No | Number of audit reports to skip before returning results. Defaults to 0. |
+| `limit` | `number` | No | Maximum number of audit reports to return. Defaults to 10, maximum 100. |
+| `order_by` | `string` | No | Field to sort by. Supported value: FINISH_DATE (default), the date the audit finished. |
+| `direction` | `string` | No | Sort direction: ASC or DESC. Defaults to DESC (newest first). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  offset?: number | null,
+  limit?: number | null,
+  order_by?: string | null,
+  direction?: string | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  audit_report_id?: string | null,
+  start_date?: string | null,
+  finish_date?: string | null,
+  pages_crawled?: number | null,
+  pages_limit?: number | null,
+  is_pages_limit_reached?: boolean | null,
+  settings_changed?: boolean | null,
+  user_agent_type?: string | null,
+  js_rendering?: string | null,
+  total_score?: {
+    value?: number | null,
+    delta?: number | null
+  } | null,
+  ai_search_score?: {
+    value?: number | null,
+    delta?: number | null
+  } | null,
+  thematic_scores?: {
+    crawlability?: {
+      value?: number | null,
+      delta?: number | null
+    } | null,
+    https?: {
+      value?: number | null,
+      delta?: number | null
+    } | null,
+    int_seo?: {
+      value?: number | null,
+      delta?: number | null
+    } | null,
+    linking?: {
+      value?: number | null,
+      delta?: number | null
+    } | null,
+    markups?: {
+      value?: number | null,
+      delta?: number | null
+    } | null,
+    performance?: {
+      value?: number | null,
+      delta?: number | null
+    } | null
+  } | null,
+  status_code_groups?: {
+    group?: string | null,
+    count?: number | null
+  }[] | null,
+  errors?: {
+    issue_type?: string | null,
+    count?: number | null,
+    delta?: number | null,
+    checks?: number | null
+  }[] | null,
+  warnings?: {
+    issue_type?: string | null,
+    count?: number | null,
+    delta?: number | null,
+    checks?: number | null
+  }[] | null,
+  notices?: {
+    issue_type?: string | null,
+    count?: number | null,
+    delta?: number | null,
+    checks?: number | null
+  }[] | null,
+  new_issues?: {
+    issue_type?: string | null,
+    count?: number | null
+  }[] | null,
+  fixed_issues?: {
+    issue_type?: string | null,
+    count?: number | null
+  }[] | null,
+  hidden_issues?: {
+    issue_type?: string | null,
+    count?: number | null
+  }[] | null,
+  excluded_issues?: any[] | null,
+  top_issues?: string[] | null,
+  top_insights?: string[] | null,
+  blocked_page_stats?: {
+    ai_search?: {
+      agent?: string | null,
+      count?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIssues
+
+`siteAuditReports.listIssues`
+
+Each issue occurrence returned in the issues_preview lists counts as one line. Cost: 100 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAuditReports.listIssues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `visibility` | `string[]` | No | Occurrences to return, by visibility. Defaults to VISIBLE only; pass VISIBLE,HIDDEN to return both.- VISIBLE: Visible occurrences. - HIDDEN: Occurrences hidden by the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  audit_report_id?: string | null,
+  visibility?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  issue_type?: string | null,
+  severity?: string | null,
+  total_issues_count?: number | null,
+  issues_preview?: {
+    page_id?: string | null,
+    page_title?: string | null,
+    source_url?: string | null,
+    target_url?: string | null,
+    discovered?: string | null,
+    occurrence_number?: number | null,
+    visibility?: string | null,
+    info?: {
+      title_duplicate_info?: {
+        count?: number | null,
+        urls?: string[] | null
+      } | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`siteAuditReports.listPages`
+
+This request returns the pages crawled in a campaign’s audit, with summary stats for each page. Use order_by and direction to sort the list, filter to narrow it by URL or title, and limit and offset to page through it. Cost: 40 API units per line.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.siteAuditReports.listPages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | Campaign ID, the same as the project ID. |
+| `offset` | `number` | No | Number of pages to skip before returning results. Defaults to 0. |
+| `limit` | `number` | No | Maximum number of pages to return. Defaults to 10, maximum 100. |
+| `order_by` | `string` | No | Field to sort pages by. Defaults to URL.- URL: Page URL. - ISSUE_PRIORITY: Relative priority of the page’s issues. - MARKUPS_TOTAL: Total number of markups detected on the page. |
+| `direction` | `string` | No | Sort direction: ASC or DESC. Defaults to ASC. |
+| `filter` | `string` | No | Filter expression for pages. Available fields: url and title. Combine conditions with AND, OR, and NOT. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  order_by?: string | null,
+  direction?: string | null,
+  limit?: number | null,
+  offset?: number | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  page_id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  meta_description?: string | null,
+  status_code?: number | null,
+  errors?: number | null,
+  warnings?: number | null,
+  notices?: number | null,
+  total?: number | null,
+  issues_sum?: {
+    issue_type?: string | null,
+    count?: number | null
+  }[] | null,
+  markups?: string[] | null,
+  markups_total?: number | null,
+  depth?: number | null,
+  issue_priority?: number | null,
+  is_auditing?: boolean | null,
+  with_amp?: boolean | null,
+  hreflangs?: number | null,
+  with_hreflang?: boolean | null,
+  hreflang_issues_count?: number | null,
+  canonicalization?: string | null,
+  canonical?: string | null,
+  page_group?: string | null,
+  type?: string | null,
+  page_load_time?: number | null,
+  js_css_amount?: number | null,
+  js_css_total_size?: number | null,
+  js_css_total_size_greater_than?: boolean | null,
+  ga?: {
+    page_views?: number | null
+  } | null,
+  incoming_internal_links?: number | null,
+  outgoing_internal_links_count?: number | null,
+  outgoing_external_links_count?: number | null,
+  page_rank_score?: number | null,
+  is_new_page?: boolean | null,
+  google_structured_data?: {
+    type?: string | null,
+    valid?: number | null,
+    invalid?: number | null
+  }[] | null,
+  blocked_stats?: {
+    ai_search?: {
+      blocked?: boolean | null,
+      reasons?: any[] | null
+    } | null
+  } | null,
+  in_sitemap?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

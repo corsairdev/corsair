@@ -1,0 +1,271 @@
+---
+title: "Phrase Strings API: Release Triggers"
+sidebarTitle: "Release Triggers"
+description: "Phrase Strings API reference for Release Triggers: 5 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`releaseTriggers.create`
+
+Create a new recurring release. New releases will be published automatically, based on the cron schedule provided. Currently, only one release trigger can exist per distribution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.releaseTriggers.create({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+| `cron_schedule` | `string` | No | Cron schedule for the scheduler. Read more about the format of this field at https://en.wikipedia.org/wiki/Cron |
+| `time_zone` | `string` | No | Time zone for the scheduler |
+| `locale_ids` | `string[]` | No | List of locale ids that will be included in the release. |
+| `tags` | `string[]` | No | Only include tagged keys in the release. For a key to be included it must be tagged with all tags provided |
+| `branch` | `string` | No | Branch used for release |
+| `app_min_version` | `string` | No | The created releases will be available only for apps with version greater or equal to this value |
+| `app_max_version` | `string` | No | The created releases will be available only for apps with version less or equal to this value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `cron_schedule` | `string \| null` | No | Cron schedule for the scheduler. Read more about the format of this field at https://en.wikipedia.org/wiki/Cron |
+| `time_zone` | `string \| null` | No | Time zone for the scheduler |
+| `next_run_at` | `string \| null` | No | The next time a release will be created for this trigger |
+| `app_min_version` | `string \| null` | No | — |
+| `app_max_version` | `string \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`releaseTriggers.delete`
+
+Delete a single release trigger.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.releaseTriggers.delete({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`releaseTriggers.get`
+
+Get details of a single release trigger.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.releaseTriggers.get({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `cron_schedule` | `string \| null` | No | Cron schedule for the scheduler. Read more about the format of this field at https://en.wikipedia.org/wiki/Cron |
+| `time_zone` | `string \| null` | No | Time zone for the scheduler |
+| `next_run_at` | `string \| null` | No | The next time a release will be created for this trigger |
+| `app_min_version` | `string \| null` | No | — |
+| `app_max_version` | `string \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`releaseTriggers.list`
+
+List all release triggers for the given distribution. Note: Currently only one release trigger can exist per distribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.releaseTriggers.list({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  branch?: string | null,
+  cron_schedule?: string | null,
+  time_zone?: string | null,
+  next_run_at?: string | null,
+  app_min_version?: string | null,
+  app_max_version?: string | null,
+  locales?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`releaseTriggers.update`
+
+Update a recurring release.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.releaseTriggers.update({ account_id: 'abcd1234', distribution_id: '3a5c7e9a1c3e5a7c9e1a3c5e7a9c1e3a', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `distribution_id` | `string` | Yes | Distribution ID |
+| `id` | `string` | Yes | ID |
+| `cron_schedule` | `string` | No | Cron schedule for the scheduler. Read more about the format of this field at https://en.wikipedia.org/wiki/Cron |
+| `time_zone` | `string` | No | Time zone for the scheduler |
+| `locale_ids` | `string[]` | No | List of locale ids that will be included in the release. |
+| `tags` | `string[]` | No | Only include tagged keys in the release. For a key to be included it must be tagged with all tags provided |
+| `branch` | `string` | No | Branch used for release |
+| `app_min_version` | `string` | No | The created releases will be available only for apps with version greater or equal to this value |
+| `app_max_version` | `string` | No | The created releases will be available only for apps with version less or equal to this value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `cron_schedule` | `string \| null` | No | Cron schedule for the scheduler. Read more about the format of this field at https://en.wikipedia.org/wiki/Cron |
+| `time_zone` | `string \| null` | No | Time zone for the scheduler |
+| `next_run_at` | `string \| null` | No | The next time a release will be created for this trigger |
+| `app_min_version` | `string \| null` | No | — |
+| `app_max_version` | `string \| null` | No | — |
+| `locales` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locales full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

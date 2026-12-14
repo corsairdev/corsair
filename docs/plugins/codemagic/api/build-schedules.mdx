@@ -1,0 +1,210 @@
+---
+title: "Codemagic API: Build Schedules"
+sidebarTitle: "Build Schedules"
+description: "Codemagic API reference for Build Schedules: 4 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`buildSchedules.create`
+
+Creates a schedule that starts builds of a workflow on a branch at set times. Each scheduled build uses build minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.buildSchedules.create({
+	app_id: '6172cc7d57278d06d4e915f1',
+	workflow_id: 'release',
+	workflow_source: 'file',
+	branch: 'main',
+	weekdays: ['monday'],
+	hour: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `workflow_id` | `string` | Yes | Workflow the schedule builds: a workflow id from the Workflow Editor, or the workflow key in `codemagic.yaml` for file workflows. |
+| `workflow_source` | `file \| ui` | Yes | Where configuration is defined: in `codemagic.yaml` (`file`) or in the Workflow Editor (`ui`). |
+| `branch` | `string` | Yes | Branch the scheduled build runs on. |
+| `weekdays` | `(monday \| tuesday \| wednesday \| thursday \| friday \| saturday \| sunday)[]` | Yes | Days of the week the build runs on. |
+| `hour` | `number` | Yes | Hour of the day, in UTC, the build starts at. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  workflow_id?: string | null,
+  workflow_source?: string | null,
+  branch?: string | null,
+  weekdays?: string[] | null,
+  hour?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`buildSchedules.delete`
+
+Deletes a build schedule of an app; builds it already started keep running.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.buildSchedules.delete({ app_id: '6172cc7d57278d06d4e915f1', build_schedule_id: '657a0e3c9d2b4f0011e8a5c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `build_schedule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`buildSchedules.list`
+
+Lists an app's build schedules. A schedule starts one workflow on the given weekdays at the given hour (UTC); schedules are started once an hour, so a change counts from the next full hour. A schedule runs only while its workflow_source (ui for the Workflow Editor, file for codemagic.yaml) matches how the app is configured; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.buildSchedules.list({ app_id: '6172cc7d57278d06d4e915f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  workflow_id?: string | null,
+  workflow_source?: string | null,
+  branch?: string | null,
+  weekdays?: string[] | null,
+  hour?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`buildSchedules.update`
+
+Replaces a build schedule's workflow, branch and times. Each scheduled build uses build minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.buildSchedules.update({
+	app_id: '6172cc7d57278d06d4e915f1',
+	build_schedule_id: '657a0e3c9d2b4f0011e8a5c2',
+	workflow_id: 'release',
+	workflow_source: 'file',
+	branch: 'main',
+	weekdays: ['monday'],
+	hour: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | — |
+| `build_schedule_id` | `string` | Yes | — |
+| `workflow_id` | `string` | Yes | Workflow the schedule builds: a workflow id from the Workflow Editor, or the workflow key in `codemagic.yaml` for file workflows. |
+| `workflow_source` | `file \| ui` | Yes | Where configuration is defined: in `codemagic.yaml` (`file`) or in the Workflow Editor (`ui`). |
+| `branch` | `string` | Yes | Branch the scheduled build runs on. |
+| `weekdays` | `(monday \| tuesday \| wednesday \| thursday \| friday \| saturday \| sunday)[]` | Yes | Days of the week the build runs on. |
+| `hour` | `number` | Yes | Hour of the day, in UTC, the build starts at. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  workflow_id?: string | null,
+  workflow_source?: string | null,
+  branch?: string | null,
+  weekdays?: string[] | null,
+  hour?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,383 @@
+---
+title: "Sentry API: Stats"
+sidebarTitle: "Stats"
+description: "Sentry API reference for Stats: 6 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSessions
+
+`stats.getSessions`
+
+Retrieve Release Health Session Statistics. Returns a time series of release health session statistics for projects bound to an organization. The interval and date range are subject to certain restrictions and rounding rules. The date range is rounded to align with the interval, and is rounded to at least one hour. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.stats.getSessions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `field` | `string[] \| string` | Yes | The list of fields to query. The available fields are - `sum(session)` - `count_unique(user)` - `avg`, `p50`, `p75`, `p90`, `p95`, `p99`, `max` applied to `session.duration`. For example, `p99(session.duration)`. Session duration is no longer being recorded (https://github.com/getsentry/sentry/discussions/42716) as of on Jan 12, 2023. Returned data may be incomplete. - `crash_rate`,... |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `per_page` | `number \| string` | No | The number of groups to return per request. |
+| `interval` | `string` | No | Resolution of the time series, given in the same format as `statsPeriod`. The default and the minimum interval is `1h`. |
+| `groupBy` | `string[] \| string` | No | The list of properties to group by. The available groupBy conditions are `project`, `release`, `environment` and `session.status`. |
+| `orderBy` | `string` | No | An optional field to order by, which must be one of the fields provided in `field`. Use `-` for descending order, for example, `-sum(session)` |
+| `includeTotals` | `number \| string` | No | Specify `0` to exclude totals from the response. The default is `1` |
+| `includeSeries` | `number \| string` | No | Specify `0` to exclude series from the response. The default is `1` |
+| `query` | `string` | No | Filters results by using [query syntax](/product/sentry-basics/search/). Example: `query=(transaction:foo AND release:abc) OR (transaction:[bar,baz] AND release:def)` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| null` | No | Start of the queried time range (ISO 8601) |
+| `end` | `string \| null` | No | End of the queried time range (ISO 8601) |
+| `intervals` | `(string \| null)[] \| null` | No | Start of each interval in the series (ISO 8601) |
+| `groups` | `object[] \| null` | No | Result for each group |
+| `query` | `string \| null` | No | Search query that filtered the sessions |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+(
+  {
+    by?: {
+      project?: number | null,
+      release?: string | null,
+      environment?: string | null,
+      session.status?: string | null
+    } | null,
+    series?: {
+    } | null,
+    totals?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`stats.getSummary`
+
+Retrieve an Organization's Events Count by Project. Query summarized event counts by project for your Organization. Also see https://docs.sentry.io/api/organizations/retrieve-event-counts-for-an-organization-v2/ for reference. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.stats.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `field` | `sum(quantity) \| sum(times_seen)` | Yes | the `sum(quantity)` field is bytes for attachments, and all others the 'event' count for those types of events. `sum(times_seen)` sums the number of times an event has been seen. For 'normal' event types, this will be equal to `sum(quantity)` for now. For sessions, quantity will sum the total number of events seen in a session, while `times_seen` will be the unique number of sessions. and for... |
+| `statsPeriod` | `string` | No | This defines the range of the time series, relative to now. The range is given in a `` format. For example `1d` for a one day range. Possible units are `m` for minutes, `h` for hours, `d` for days and `w` for weeks. You must either provide a `statsPeriod`, or a `start` and `end`. |
+| `interval` | `string` | No | This is the resolution of the time series, given in the same format as `statsPeriod`. The default resolution is `1h` and the minimum resolution is currently restricted to `1h` as well. Intervals larger than `1d` are not supported, and the interval has to cleanly divide one day. |
+| `start` | `string` | No | This defines the start of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds. Use along with `end` instead of `statsPeriod`. |
+| `end` | `string` | No | This defines the inclusive end of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds. Use along with `start` instead of `statsPeriod`. |
+| `project` | `any[] \| any` | No | The ID of the projects to filter by. |
+| `category` | `error \| transaction \| attachment \| replays \| profiles` | No | If filtering by attachments, you cannot filter by any other category due to quantity values becoming nonsensical (combining bytes and event counts). If filtering by `error`, it will automatically add `default` and `security` as we currently roll those two categories into `error` for displaying. * `error` * `transaction` * `attachment` * `replays` * `profiles` |
+| `outcome` | `accepted \| filtered \| rate_limited \| invalid \| abuse \| client_discard \| cardinality_limited` | No | See https://docs.sentry.io/product/stats/ for more information on outcome statuses. * `accepted` * `filtered` * `rate_limited` * `invalid` * `abuse` * `client_discard` * `cardinality_limited` |
+| `reason` | `string` | No | The reason field will contain why an event was filtered/dropped. |
+| `download` | `boolean` | No | Download the API response in as a csv file |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  start?: string | null,
+  end?: string | null,
+  projects?: (
+    {
+      id?: number | null,
+      slug?: string | null,
+      stats?: (
+        {
+          category?: string | null,
+          outcomes?: {
+          } | null,
+          totals?: {
+          } | null,
+          reason?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDroppedEvents
+
+`stats.listDroppedEvents`
+
+Query Dropped and Accepted Events/Stats by Outcome and Reason. Return the events Sentry received but dropped (rate limited, filtered, invalid, abuse, client discarded, cardinality limited) bucketed over the requested interval, alongside the accepted volume per bucket so a caller can compute the dropped share. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.stats.listDroppedEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `dataset` | `errors \| logs \| profile_functions \| spans \| tracemetrics \| uptime_results` | Yes | Which dataset to query. The chosen dataset determines which fields are queryable. - `errors` - Error events. - `logs` - Structured log events. - `profile_functions` - Function-level Profiling data. - `spans` - Distributed tracing span events. - `tracemetrics` - Application Metrics. - `uptime_results` - Uptime monitoring check results. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `interval` | `number \| string` | No | The size of the bucket for the timeseries to have, must be a value smaller than the window being queried. Either a number of seconds, or a number with a unit suffix of `s`, `m`, `h`, `d`, or `w`, such as `5m` or `1h`. If the interval is invalid a default interval will be selected instead |
+| `outcome` | `filtered \| rate_limited \| invalid \| abuse \| client_discard \| cardinality_limited` | No | Narrow the dropped events (only) to a single top-level drop classification (e.g. `rate_limited`, `filtered`). * `filtered` * `rate_limited` * `invalid` * `abuse` * `client_discard` * `cardinality_limited` |
+| `reason` | `string` | No | Narrow the dropped events to a single reason, the sub-classification within an outcome (e.g. `spike_protection` within `rate_limited`). Should be combined with `outcome`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Metadata about the query |
+| `droppedEvents` | `object[] \| null` | No | Dropped event volume, one entry per bucket, outcome and reason |
+| `acceptedEvents` | `object[] \| null` | No | Accepted event volume, one entry per bucket |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  dataset?: string | null,
+  start?: number | null,
+  end?: number | null,
+  interval?: number | null,
+  suppressedDrops?: (
+    {
+      cause?: string | null,
+      category?: string | null,
+      outcome?: string | null,
+      reason?: string | null,
+      count?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="droppedEvents full type">
+
+```text
+(
+  {
+    type?: string | null,
+    category?: string | null,
+    outcome?: string | null,
+    reason?: string | null,
+    start?: number | null,
+    end?: number | null,
+    count?: number | null,
+    tags?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="acceptedEvents full type">
+
+```text
+(
+  {
+    type?: string | null,
+    category?: string | null,
+    outcome?: string | null,
+    reason?: string | null,
+    start?: number | null,
+    end?: number | null,
+    count?: number | null,
+    tags?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`stats.listForProject`
+
+Retrieve Event Counts for a Project. Return a set of points representing a normalized timestamp and the number of events seen in the period. Query ranges are limited to Sentry's configured time-series resolutions. This endpoint may change in the future without notice. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.stats.listForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `stat` | `blacklisted \| generated \| received \| rejected` | No | The name of the stat to query. Defaults to `received`. |
+| `since` | `number` | No | A UNIX timestamp (in seconds) that sets the start of the query range. |
+| `until` | `number` | No | A UNIX timestamp (in seconds) that sets the end of the query range. |
+| `resolution` | `10s \| 1d \| 1h` | No | An explicit time series resolution. |
+
+
+
+**Output:** `((number \| null)[] \| null)[]`
+
+
+---
+
+## listRelayUsage
+
+`stats.listRelayUsage`
+
+List an Organization's trusted Relays. Return a list of trusted relays bound to an organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.stats.listRelayUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    relayId?: string | null,
+    version?: string | null,
+    publicKey?: string | null | null,
+    firstSeen?: string | null,
+    lastSeen?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## query
+
+`stats.query`
+
+Retrieve Event Counts for an Organization (v2). Query event counts for your Organization. Select a field, define a date range, and group or filter by columns. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.stats.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `groupBy` | `(outcome \| category \| reason \| project)[] \| outcome \| category \| reason \| project` | Yes | can pass multiple groupBy parameters to group by multiple, e.g. `groupBy=project&groupBy=outcome` to group by multiple dimensions. Note that grouping by project can cause missing rows if the number of projects / interval is large. If you have a large number of projects, we recommend filtering and querying by them individually.Also note that grouping by projects does not currently support... |
+| `field` | `sum(quantity) \| sum(times_seen)` | Yes | the `sum(quantity)` field is bytes for attachments, and all others the 'event' count for those types of events. `sum(times_seen)` sums the number of times an event has been seen. For 'normal' event types, this will be equal to `sum(quantity)` for now. For sessions, quantity will sum the total number of events seen in a session, while `times_seen` will be the unique number of sessions. and for... |
+| `statsPeriod` | `string` | No | This defines the range of the time series, relative to now. The range is given in a `` format. For example `1d` for a one day range. Possible units are `m` for minutes, `h` for hours, `d` for days and `w` for weeks. You must either provide a `statsPeriod`, or a `start` and `end`. |
+| `interval` | `string` | No | This is the resolution of the time series, given in the same format as `statsPeriod`. The default resolution is `1h` and the minimum resolution is currently restricted to `1h` as well. Intervals larger than `1d` are not supported, and the interval has to cleanly divide one day. |
+| `start` | `string` | No | This defines the start of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds. Use along with `end` instead of `statsPeriod`. |
+| `end` | `string` | No | This defines the inclusive end of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds. Use along with `start` instead of `statsPeriod`. |
+| `project` | `any[] \| any` | No | The ID of the projects to filter by. Use `-1` to include all accessible projects. |
+| `category` | `error \| transaction \| attachment \| replay \| profile \| profile_duration \| profile_duration_ui \| profile_chunk \| profile_chunk_ui \| monitor` | No | Filter by data category. Each category represents a different type of data: - `error`: Error events (includes `default` and `security` categories) - `transaction`: Transaction events - `attachment`: File attachments (note: cannot be combined with other categories since quantity represents bytes) - `replay`: Session replay events - `profile`: Performance profiles - `profile_duration`: Profile... |
+| `outcome` | `accepted \| filtered \| rate_limited \| invalid \| abuse \| client_discard \| cardinality_limited` | No | See https://docs.sentry.io/product/stats/ for more information on outcome statuses. * `accepted` * `filtered` * `rate_limited` * `invalid` * `abuse` * `client_discard` * `cardinality_limited` |
+| `reason` | `string` | No | The reason field will contain why an event was filtered/dropped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| null` | No | Start of the queried time range (ISO 8601) |
+| `end` | `string \| null` | No | End of the queried time range (ISO 8601) |
+| `intervals` | `(string \| null)[] \| null` | No | Start of each interval in the series (ISO 8601) |
+| `groups` | `object[] \| null` | No | Result for each group |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+(
+  {
+    by?: {
+    } | null,
+    totals?: {
+    } | null,
+    series?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

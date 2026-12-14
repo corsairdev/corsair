@@ -1,0 +1,36 @@
+displayName: Serper
+description: Search Google web, images, videos, places, maps, news, shopping, and scholar through Serper, billed per query.
+domain: serper.dev
+recommendedAuth: api_key
+overviewNote: |
+  Create a key at https://serper.dev and pass it as `key`. It is sent as the `X-API-KEY` header.
+
+  With `authType: 'managed_pricing'`, searches run on Corsair's Serper key and are billed in Corsair credits. Do not pass `key` with managed pricing.
+
+  Each call posts `{ "q": "..." }` to one Serper search type. The result is one list of rows with a title, link and snippet, plus what each search type adds: price and rating for shopping, address, rating and coordinates for places and maps, date and source for news, the image URL for images, year and citation count for scholar. `credits` is what Serper charged: most searches cost 1, maps 3 and shopping 2 in live runs.
+
+  With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments can include search queries and any location supplied. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.
+examples:
+  read:
+    path: web.search
+    title: Search the web
+    args: {"q": "corsair"}
+apiExamples:
+  web.search:
+    args: {"q": "corsair"}
+  images.search:
+    args: {"q": "golden gate bridge"}
+  videos.search:
+    args: {"q": "rust programming"}
+  places.search:
+    args: {"q": "coffee", "location": "san francisco"}
+  maps.search:
+    args: {"q": "coffee", "ll": "@37.7749,-122.4194,14z"}
+  news.search:
+    args: {"q": "serper api"}
+  shopping.search:
+    args: {"q": "mechanical keyboard"}
+  scholar.search:
+    args: {"q": "pagerank"}
+  autocomplete.search:
+    args: {"q": "hello wor"}

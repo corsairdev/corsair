@@ -1,0 +1,192 @@
+---
+title: "Holded API: Numbering Series"
+sidebarTitle: "Numbering Series"
+description: "Holded API reference for Numbering Series: 4 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`numberingSeries.create`
+
+Required permission: `sales:invoicing-settings.write` Creates a new numbering series for a document type. Numbering series control the format and sequence of document numbers (e.g. INV-2024-001). Each series tracks its own counter independently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.numberingSeries.create({ type: 'invoice', name: 'example', format: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `invoice \| salesreceipt \| creditnote \| estimate \| proform \| waybill \| salesorder \| purchase \| purchaserefund \| order \| purchaseshipment \| receiptnote \| productionorder` | Yes | Document type for the numbering series |
+| `name` | `string` | Yes | Name shown for this series in the invoicing settings. |
+| `format` | `string` | Yes | Pattern the document number is built from. Exactly one group of consecutive `%` holds the counter, and its length is the minimum number of digits: `%%%` numbers 001, and 1000 once past 999. `[YYYY]` and `[YY]` are the only placeholders and expand to the year. A format with no `%`, or with two groups of them, is rejected. Changing it never renumbers documents already issued. |
+| `last` | `number` | No | Last number already used in this series. The next document takes `last + 1`, so a series whose last invoice was INV-2026-1234 carries `last: 1234`, not 1235. |
+| `refund_numbering_series_id` | `string \| null` | No | Id of the credit note series used for refunds of documents in this series. Null when no refund series is linked. |
+| `verifactu_excluded` | `boolean` | No | Whether documents in this series stay outside VeriFactu reporting. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`numberingSeries.delete`
+
+Required permission: `sales:invoicing-settings.write` Permanently deletes a numbering series. You cannot delete a series that is currently in use by documents. If you need to stop using a series, consider renaming it to indicate it is retired rather than deleting it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.numberingSeries.delete({ type: 'invoice', numberingSeriesId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `invoice \| salesreceipt \| creditnote \| estimate \| proform \| waybill \| salesorder \| purchase \| purchaserefund \| order \| purchaseshipment \| receiptnote \| productionorder` | Yes | Document type for the numbering series |
+| `numberingSeriesId` | `string` | Yes | Numbering series ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`numberingSeries.list`
+
+Required permission: `sales:invoicing-settings.read` Returns the list of all numbering series configured in your account, grouped by document type. Use this endpoint to discover available series before creating documents with a specific `number_line_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.numberingSeries.list({ type: 'invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `invoice \| salesreceipt \| creditnote \| estimate \| proform \| waybill \| salesorder \| purchase \| purchaserefund \| order \| purchaseshipment \| receiptnote \| productionorder` | Yes | Document type for the numbering series |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    format?: string | null,
+    last?: number | null,
+    type?: string | null,
+    refund_numbering_series_id?: string | null | null,
+    verifactu_excluded?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`numberingSeries.update`
+
+Required permission: `sales:invoicing-settings.write` Updates an existing numbering series. Omitting `last` leaves the counter unchanged. `refund_numbering_series_id` and `verifactu_excluded` are the exception: omit them and the refund series is unlinked, and an excluded series comes back into VeriFactu scope. Read the series first and send back every field you are not changing. Changing the format does not affect previously issued document numbers — only new documents will use the updated format.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.numberingSeries.update({
+	type: 'invoice',
+	numberingSeriesId: '507f1f77bcf86cd799439011',
+	name: 'example',
+	format: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `invoice \| salesreceipt \| creditnote \| estimate \| proform \| waybill \| salesorder \| purchase \| purchaserefund \| order \| purchaseshipment \| receiptnote \| productionorder` | Yes | Document type for the numbering series |
+| `numberingSeriesId` | `string` | Yes | Numbering series ID (24-char hex ObjectId) |
+| `name` | `string` | Yes | Name shown for this series in the invoicing settings. |
+| `format` | `string` | Yes | Pattern the document number is built from. Exactly one group of consecutive `%` holds the counter, and its length is the minimum number of digits: `%%%` numbers 001, and 1000 once past 999. `[YYYY]` and `[YY]` are the only placeholders and expand to the year. A format with no `%`, or with two groups of them, is rejected. Changing it never renumbers documents already issued. |
+| `last` | `number` | No | Last number already used in this series. The next document takes `last + 1`, so a series whose last invoice was INV-2026-1234 carries `last: 1234`, not 1235. |
+| `refund_numbering_series_id` | `string \| null` | No | Id of the credit note series used for refunds of documents in this series. Null when no refund series is linked. |
+| `verifactu_excluded` | `boolean` | No | Whether documents in this series stay outside VeriFactu reporting. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  format?: string | null,
+  last?: number | null,
+  type?: string | null,
+  refund_numbering_series_id?: string | null | null,
+  verifactu_excluded?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

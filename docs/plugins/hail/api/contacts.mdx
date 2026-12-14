@@ -1,0 +1,191 @@
+---
+title: "Hail API: Contacts"
+sidebarTitle: "Contacts"
+description: "Hail API reference for Contacts: 4 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a manual contact with a phone, an email or an extension. Requires at least one of phone_e164, email or extension (an extension on your connected phone system, for handover). Fails with 409 if a contact with the same phone or email already exists in this organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.hail.api.contacts.create({ name: 'Front desk', phone_e164: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the contact. |
+| `phone_e164` | `string \| null` | No | Phone number, E.164 format. At least one of phone_e164, email or extension is required. |
+| `email` | `string \| null` | No | Email address, stored lowercased. At least one of phone_e164, email or extension is required. |
+| `extension` | `string \| null` | No | Extension on your connected phone system (1 to 6 digits, * or #), for handover on calls to a connected number. At least one of phone_e164, email or extension is required. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  phone_e164?: string | null | null,
+  email?: string | null | null,
+  extension?: string | null | null,
+  role?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Permanently remove a manual contact. Manual contacts only — a member: id returns 422; org members are removed via the membership APIs, not this route. Irreversible.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.contacts.delete({ contact_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts for the caller's organization, newest first. Merges two sources into one list: org members (kind="member", ids prefixed "member:", managed via membership — not editable here) and manually-created contacts (kind="manual", editable via PATCH/DELETE /contacts/&#123;contact_id&#125;). Cursor-paginated; q does a substring search over name/phone/email.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    kind?: string | null,
+    name?: string | null,
+    phone_e164?: string | null | null,
+    email?: string | null | null,
+    extension?: string | null | null,
+    role?: string | null | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a manual contact's fields. Only fields present in the body change. Manual contacts only — a member: id (org members synced from membership) returns 422; edit those via the membership APIs instead. The contact must still have at least one of phone_e164, email or extension after the update. Fails with 409 on a duplicate phone/email.
+
+**Risk:** `write`
+
+```ts
+await corsair.hail.api.contacts.update({ name: 'Front desk', contact_id: '31559560-5f99-404d-86c3-e66399e5d83f', extension: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | New display name. Omit to leave unchanged; cannot be set to null. |
+| `phone_e164` | `string \| null` | No | New phone number, E.164 format. Omit to leave unchanged; explicit null clears it. The contact must keep at least one of phone_e164, email or extension. |
+| `email` | `string \| null` | No | New email address, stored lowercased. Omit to leave unchanged; explicit null clears it. The contact must keep at least one of phone_e164, email or extension. |
+| `extension` | `string \| null` | No | New extension on your connected phone system (1 to 6 digits, * or #). Omit to leave unchanged; explicit null clears it. The contact must keep at least one of phone_e164, email or extension. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  phone_e164?: string | null | null,
+  email?: string | null | null,
+  extension?: string | null | null,
+  role?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

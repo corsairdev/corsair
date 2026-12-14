@@ -1,0 +1,85 @@
+---
+title: "GMI Cloud API: Media Requests"
+sidebarTitle: "Media Requests"
+description: "GMI Cloud API reference for Media Requests: 2 `gmicloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GMI Cloud API reference](/plugins/gmicloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mediaRequests.create`
+
+Queue a video, image, or audio generation request; poll mediaRequests.get for the outcome (billed)
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.mediaRequests.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Model ID from mediaModels.list |
+| `payload` | `Record<string, any>` | Yes | Model parameters, e.g. &#123; prompt, durationSeconds, aspectRatio &#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `string` | Yes | dispatched, processing, success, failed, or another queue state |
+| `created_at` | `number \| null` | No | — |
+| `updated_at` | `number \| null` | No | — |
+| `queued_at` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`mediaRequests.get`
+
+Get the status of a queued media request and, once it succeeds, its output file URLs
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.mediaRequests.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `status` | `string` | Yes | dispatched, processing, success, failed, or another queue state |
+| `created_at` | `number \| null` | No | — |
+| `updated_at` | `number \| null` | No | — |
+| `queued_at` | `number \| null` | No | — |
+| `org_id` | `string \| null` | No | — |
+| `is_public` | `boolean \| null` | No | — |
+| `payload` | `Record<string, any> \| null` | No | — |
+| `outcome` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+

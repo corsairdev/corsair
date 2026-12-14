@@ -1,0 +1,116 @@
+---
+title: "Phrase Strings API: Upload Batches"
+sidebarTitle: "Upload Batches"
+description: "Phrase Strings API reference for Upload Batches: 1 `phrase.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`uploadBatches.create`
+
+Groups multiple file uploads into a single batch. Optionally, launches the deletion of unmentioned translation keys after all uploads in the batch are completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.uploadBatches.create({
+	project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d',
+	upload_ids: ['6e8a0c2e4a6c8e0a2c4e6a8c0e2a4c6e'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `delete_unmentioned_keys` | `boolean` | No | If set to true, after all uploads in the batch are completed, translation keys that were not mentioned in any of the uploaded files will be deleted. |
+| `upload_ids` | `string[]` | Yes | Array of upload IDs to include in the batch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Processing state of the upload batch |
+| `delete_unmentioned_keys` | `boolean \| null` | No | Indicates whether unmentioned keys will be deleted after processing all uploads in the batch |
+| `uploads_count` | `number \| null` | No | Number of uploads attached to this batch. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `uploads` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="uploads full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  format?: string | null,
+  state?: string | null,
+  error_message?: string | null | null,
+  tag?: string | null,
+  tags?: string[] | null,
+  url?: string | null,
+  user?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  summary?: {
+    locales_created?: number | null,
+    translation_keys_created?: number | null,
+    translation_keys_updated?: number | null,
+    translation_keys_unmentioned?: number | null,
+    translations_created?: number | null,
+    translations_updated?: number | null,
+    tags_created?: number | null,
+    translation_keys_ignored?: number | null,
+    processed_translations?: number | null,
+    upload_total_translations?: number | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

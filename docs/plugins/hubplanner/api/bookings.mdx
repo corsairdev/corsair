@@ -1,0 +1,439 @@
+---
+title: "Hub Planner API: Bookings"
+sidebarTitle: "Bookings"
+description: "Hub Planner API reference for Bookings: 8 `hubplanner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hub Planner API reference](/plugins/hubplanner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bookings.create`
+
+Create a new resource schedule booking
+
+**Risk:** `write`
+
+```ts
+await corsair.hubplanner.api.bookings.create({
+	resource: '5ba09b645ff58f149a2c2222',
+	project: '5ba09b645ff58f149a2cf521',
+	start: '2026-12-01',
+	end: '2026-12-05',
+	title: 'Sprint Planning',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `state` | `string` | No | — |
+| `stateValue` | `number` | No | — |
+| `title` | `string` | No | — |
+| `note` | `string` | No | — |
+| `allDay` | `boolean` | No | — |
+| `allowOverschedule` | `boolean` | No | — |
+| `repeat` | `boolean` | No | — |
+| `interval` | `string` | No | — |
+| `repeatEndsAfterTimes` | `number` | No | — |
+| `repeatEndsOnDate` | `string` | No | — |
+| `type` | `string` | No | — |
+
+Requires `resource`, `project`, `start`, and `end` dates (YYYY-MM-DD). Use `allowOverschedule: true` to bypass schedule warning thresholds. `type: 'WAITING_FOR_APPROVAL'` creates a booking request (requesting & approval extension).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `allDay` | `boolean \| null` | No | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `stateValue` | `number \| null` | No | — |
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `note` | `string \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `updatedDate` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `categoryTemplateId` | `string \| null` | No | — |
+| `categoryName` | `string \| null` | No | — |
+| `bookingCreatorId` | `string \| null` | No | — |
+| `customFields` | `any[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`bookings.delete`
+
+Delete a specific booking by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubplanner.api.bookings.delete({ bookingId: '5b1977ade02d407011112222' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+
+
+
+---
+
+## deleteBulk
+
+`bookings.deleteBulk`
+
+Bulk delete bookings by IDs, or every booking of one resource or one project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubplanner.api.bookings.deleteBulk({
+	ids: ['5b1977ade02d407011112222'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | — |
+| `resourceId` | `string` | No | — |
+| `projectId` | `string` | No | — |
+
+Pass exactly one of `ids`, `resourceId` or `projectId`. `resourceId` and `projectId` delete every booking of that resource or project.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `deletedCount` | `number` | Yes | — |
+
+
+
+---
+
+## get
+
+`bookings.get`
+
+Get booking details by booking ID
+
+**Risk:** `read`
+
+```ts
+await corsair.hubplanner.api.bookings.get({ bookingId: '5b1977ade02d407011112222' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `allDay` | `boolean \| null` | No | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `stateValue` | `number \| null` | No | — |
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `note` | `string \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `updatedDate` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `categoryTemplateId` | `string \| null` | No | — |
+| `categoryName` | `string \| null` | No | — |
+| `bookingCreatorId` | `string \| null` | No | — |
+| `customFields` | `any[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`bookings.list`
+
+List scheduled bookings with pagination and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.hubplanner.api.bookings.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `skip` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `deleted` | `boolean` | No | — |
+| `dependencies` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  title?: string | null,
+  state?: string | null,
+  allDay?: boolean | null,
+  start: string,
+  end: string,
+  stateValue?: number | null,
+  resource: string,
+  project: string,
+  note?: string | null,
+  createdDate?: string | null,
+  updatedDate?: string | null,
+  metadata?: string | null,
+  type?: string | null,
+  categoryTemplateId?: string | null,
+  categoryName?: string | null,
+  bookingCreatorId?: string | null,
+  customFields?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`bookings.patch`
+
+Patch specific properties of a booking or approve/reject booking requests
+
+**Risk:** `write`
+
+```ts
+await corsair.hubplanner.api.bookings.patch({ bookingId: '5b1977ade02d407011112222', type: 'APPROVED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `approvalInfo` | `Record<string, any>` | No | — |
+| `allowOverschedule` | `boolean` | No | — |
+| `state` | `string` | No | — |
+| `stateValue` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `title` | `string` | No | — |
+| `note` | `string` | No | — |
+
+Used for partial updates or for approving/rejecting booking requests with `type: 'APPROVED'` or `'REJECTED'`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `allDay` | `boolean \| null` | No | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `stateValue` | `number \| null` | No | — |
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `note` | `string \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `updatedDate` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `categoryTemplateId` | `string \| null` | No | — |
+| `categoryName` | `string \| null` | No | — |
+| `bookingCreatorId` | `string \| null` | No | — |
+| `customFields` | `any[] \| null` | No | — |
+
+
+
+---
+
+## search
+
+`bookings.search`
+
+Search bookings matching criteria such as date range or project
+
+**Risk:** `read`
+
+```ts
+await corsair.hubplanner.api.bookings.search({
+	query: { project: '5ba09b645ff58f149a2cf521' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `Record<string, any>` | No | — |
+| `dependencies` | `boolean` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  title?: string | null,
+  state?: string | null,
+  allDay?: boolean | null,
+  start: string,
+  end: string,
+  stateValue?: number | null,
+  resource: string,
+  project: string,
+  note?: string | null,
+  createdDate?: string | null,
+  updatedDate?: string | null,
+  metadata?: string | null,
+  type?: string | null,
+  categoryTemplateId?: string | null,
+  categoryName?: string | null,
+  bookingCreatorId?: string | null,
+  customFields?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`bookings.update`
+
+Update all properties of an existing booking
+
+**Risk:** `write`
+
+```ts
+await corsair.hubplanner.api.bookings.update({
+	bookingId: '5b1977ade02d407011112222',
+	resource: '5ba09b645ff58f149a2c2222',
+	project: '5ba09b645ff58f149a2cf521',
+	start: '2026-12-01',
+	end: '2026-12-06',
+	title: 'Sprint Planning',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingId` | `string` | Yes | — |
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `state` | `string` | No | — |
+| `stateValue` | `number` | No | — |
+| `title` | `string` | No | — |
+| `note` | `string` | No | — |
+| `allDay` | `boolean` | No | — |
+| `allowOverschedule` | `boolean` | No | — |
+| `type` | `string` | No | — |
+| `metadata` | `string` | No | — |
+| `categoryTemplateId` | `string` | No | — |
+| `customFields` | `Record<string, any>[]` | No | — |
+
+PUT replaces the booking: send every stored field you want to keep (title, note, type, metadata, categoryTemplateId, customFields), or use bookings.patch for a partial change.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `allDay` | `boolean \| null` | No | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `stateValue` | `number \| null` | No | — |
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `note` | `string \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `updatedDate` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `categoryTemplateId` | `string \| null` | No | — |
+| `categoryName` | `string \| null` | No | — |
+| `bookingCreatorId` | `string \| null` | No | — |
+| `customFields` | `any[] \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,336 @@
+---
+title: "Zendesk Sell API: Notes"
+sidebarTitle: "Notes"
+description: "Zendesk Sell API reference for Notes: 5 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Create a new note and associate it with one of the resources listed below: - Leads - Contacts - Deals.
+
+**Risk:** `write`
+
+```ts
+await corsair.zendesksell.api.notes.create({
+	data: {
+		resource_type: 'lead',
+		resource_id: 1,
+		content: 'Highly important.',
+		is_important: true,
+		tags: ['premium'],
+		type: 'regular',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resource_type: lead | contact | deal,
+  resource_id: number,
+  content: string,
+  is_important?: boolean,
+  tags?: string[],
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content?: string | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  is_important?: boolean | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  tags?: string[] | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete an existing note. If the note ID does not exist, this request will return an error. This operation cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.notes.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the note. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`notes.get`
+
+Returns a single note available to the user, according to the unique note ID provided. If the note ID does not exist, this request will return an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.notes.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the note. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content?: string | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  is_important?: boolean | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  tags?: string[] | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+Returns all notes available to the user, according to the parameters provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.notes.list({ resource_type: 'deals' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1, and omitting the `page` parameter will return the first page. |
+| `per_page` | `number` | No | Number of records to return per page. The default limit is _25_ and the maximum number that can be returned at one time is _100_. |
+| `sort_by` | `string` | No | A field to sort by. **Default** ordering is **ascending**. If you want to change the sort ordering to descending, append `:desc` to the field e.g. `sort_by=resource_type:desc`. Possible values, `resource_type`, `created_at`, `updated_at` |
+| `ids` | `string` | No | Comma-separated list of note IDs to be returned in a request. |
+| `creator_id` | `number` | No | Unique identifier of the user. Returns all notes created by the user. |
+| `q` | `string` | No | A query string to search for. Performs a full text search on the `content` field. |
+| `resource_type` | `lead \| contact \| deal \| leads \| contacts \| deals` | No | Name of the type of resource to search for. Possible values: `lead`, `contact`, `deal` |
+| `resource_id` | `number` | No | Unique identifier of the resource to search for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    content?: string | null,
+    created_at?: string | null,
+    creator_id?: number | null,
+    id?: number | null,
+    is_important?: boolean | null,
+    resource_id?: number | null,
+    resource_type?: string | null,
+    tags?: string[] | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  meta?: {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Updates note information. If the note ID does not exist, this request will return an error. Providing tags replaces the entire tag set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.notes.update({
+	id: 1,
+	data: { content: 'Highly important. Assign to Tom.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resource_type?: lead | contact | deal,
+  resource_id?: number,
+  content?: string,
+  is_important?: boolean,
+  tags?: string[],
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content?: string | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  is_important?: boolean | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  tags?: string[] | null,
+  type?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

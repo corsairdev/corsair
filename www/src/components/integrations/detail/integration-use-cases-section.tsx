@@ -23,15 +23,15 @@ export function IntegrationUseCasesSection({
 		return (
 			<section id="use-cases" className="scroll-mt-24 pt-8 pb-2 md:pt-10">
 				<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-					<h2 className="font-[family-name:var(--landing-font-serif)] text-[clamp(1.5rem,3vw,2rem)] font-light tracking-[-0.03em] text-[#1c1c1c]">
+					<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
 						Try {displayName} with your agent
 					</h2>
-					<p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#1c1c1c99]">
+					<p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
 						Connect {displayName}, then paste this into Claude, ChatGPT or
 						Cursor. For ideas from other apps,{' '}
 						<Link
 							href="/use-cases"
-							className="font-medium text-[#4a38f5] no-underline hover:underline"
+							className="font-medium text-primary no-underline hover:underline"
 						>
 							see the use cases
 						</Link>
@@ -50,17 +50,17 @@ export function IntegrationUseCasesSection({
 		<section id="use-cases" className="scroll-mt-24 pt-8 pb-2 md:pt-10">
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
 				<div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-					<h2 className="font-[family-name:var(--landing-font-serif)] text-[clamp(1.5rem,3vw,2rem)] font-light tracking-[-0.03em] text-[#1c1c1c]">
+					<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
 						Try these with {displayName}
 					</h2>
 					<Link
 						href="/use-cases"
-						className="text-[14px] font-medium text-[#4a38f5] no-underline hover:underline"
+						className="text-[14px] font-medium text-primary no-underline hover:underline"
 					>
 						All use cases
 					</Link>
 				</div>
-				<p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#1c1c1c99]">
+				<p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
 					Connect {displayName}, then paste a prompt into Claude, ChatGPT or
 					Cursor. A prompt that says when to run becomes a routine Corsair runs
 					for you.

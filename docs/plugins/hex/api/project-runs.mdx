@@ -1,0 +1,316 @@
+---
+title: "Hex API: Project Runs"
+sidebarTitle: "Project Runs"
+description: "Hex API reference for Project Runs: 5 `hex.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hex API reference](/plugins/hex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`projectRuns.cancel`
+
+Cancel a project run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hex.api.projectRuns.cancel({ projectId: '00000000-0000-4000-8000-000000000001', runId: '00000000-0000-4000-8000-000000000007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## getChartImage
+
+`projectRuns.getChartImage`
+
+Get the rendered PNG image of a chart cell from a completed run by staticCellId.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.projectRuns.getChartImage({
+	projectId: '00000000-0000-4000-8000-000000000001',
+	runId: '00000000-0000-4000-8000-000000000007',
+	staticId: 'chart-cell-1',
+	width: 800,
+	height: 600,
+	includeTitle: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+| `staticId` | `string` | Yes | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `includeTitle` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+| `staticId` | `string` | Yes | — |
+| `imageBase64` | `string` | Yes | — |
+| `mimeType` | `string` | Yes | — |
+
+
+
+---
+
+## getStatus
+
+`projectRuns.getStatus`
+
+Get the status of a project run.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.projectRuns.getStatus({ projectId: '00000000-0000-4000-8000-000000000001', runId: '00000000-0000-4000-8000-000000000007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+| `enableExpandedStats` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `projectVersion` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+| `runUrl` | `string` | Yes | — |
+| `status` | `PENDING \| RUNNING \| ERRORED \| COMPLETED \| KILLED \| UNABLE_TO_ALLOCATE_KERNEL \| string` | Yes | — |
+| `runTrigger` | `API \| SCHEDULED \| APP_REFRESH \| string` | Yes | — |
+| `startTime` | `string \| null` | Yes | — |
+| `endTime` | `string \| null` | Yes | — |
+| `elapsedTime` | `number \| null` | Yes | — |
+| `flagConfigOverride` | `string` | No | — |
+| `traceId` | `string` | Yes | — |
+| `notifications` | `object[]` | No | — |
+| `stateEvents` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  type: SUCCESS | FAILURE | ALL | string,
+  subject?: string,
+  body?: string,
+  recipientType: USER | GROUP | SLACK_CHANNEL | string,
+  includeSuccessScreenshot: boolean,
+  screenshotFormat?: (png | pdf | string)[],
+  recipient: {
+    id: string,
+    name: string,
+    isPrivate?: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="stateEvents full type">
+
+```text
+{
+  type: string,
+  value: string,
+  timestamp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectRuns.list`
+
+Get the status of runs of a project. By default, all run types are returned (API-triggered, scheduled, and publish/refresh runs). Use the `runTriggerFilter` parameter to filter to a specific type.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.projectRuns.list({ projectId: '00000000-0000-4000-8000-000000000001', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `statusFilter` | `PENDING \| RUNNING \| ERRORED \| COMPLETED \| KILLED \| UNABLE_TO_ALLOCATE_KERNEL` | No | — |
+| `runTriggerFilter` | `SCHEDULED \| API \| APP_REFRESH \| ALL` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | Yes | — |
+| `previousPage` | `string \| null` | Yes | — |
+| `traceId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  projectId: string,
+  projectVersion: string,
+  runId: string,
+  runUrl: string,
+  status: PENDING | RUNNING | ERRORED | COMPLETED | KILLED | UNABLE_TO_ALLOCATE_KERNEL | string,
+  runTrigger: API | SCHEDULED | APP_REFRESH | string,
+  startTime: string | null,
+  endTime: string | null,
+  elapsedTime: number | null,
+  flagConfigOverride?: string,
+  traceId: string,
+  notifications?: {
+    type: SUCCESS | FAILURE | ALL | string,
+    subject?: string,
+    body?: string,
+    recipientType: USER | GROUP | SLACK_CHANNEL | string,
+    includeSuccessScreenshot: boolean,
+    screenshotFormat?: (png | pdf | string)[],
+    recipient: {
+      id: string,
+      name: string,
+      isPrivate?: boolean
+    }
+  }[],
+  stateEvents?: {
+    type: string,
+    value: string,
+    timestamp: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`projectRuns.run`
+
+Trigger a run of the latest published version of a project. Runs execute project code and may send configured notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hex.api.projectRuns.run({ projectId: '00000000-0000-4000-8000-000000000001', dryRun: false, updatePublishedResults: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `inputParams` | `Record<string, any>` | No | — |
+| `dryRun` | `boolean` | No | — |
+| `updateCache` | `boolean` | No | — |
+| `notifications` | `object[]` | No | — |
+| `updatePublishedResults` | `boolean` | No | — |
+| `useCachedSqlResults` | `boolean` | No | — |
+| `viewId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  type: SUCCESS | FAILURE | ALL,
+  includeSuccessScreenshot: boolean,
+  screenshotFormat?: png | pdf,
+  slackChannelIds?: string[],
+  userIds?: string[],
+  groupIds?: string[],
+  subject?: string,
+  body?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+| `runUrl` | `string` | Yes | — |
+| `runStatusUrl` | `string` | Yes | — |
+| `traceId` | `string` | Yes | — |
+| `projectVersion` | `number` | Yes | — |
+| `notifications` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  type: SUCCESS | FAILURE | ALL | string,
+  subject?: string,
+  body?: string,
+  recipientType: USER | GROUP | SLACK_CHANNEL | string,
+  includeSuccessScreenshot: boolean,
+  screenshotFormat?: (png | pdf | string)[],
+  recipient: {
+    id: string,
+    name: string,
+    isPrivate?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

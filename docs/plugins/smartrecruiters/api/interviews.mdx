@@ -1,0 +1,419 @@
+---
+title: "SmartRecruiters API: Interviews"
+sidebarTitle: "Interviews"
+description: "SmartRecruiters API reference for Interviews: 7 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`interviews.create`
+
+Creates an interview. It schedules the candidate and interviewers, who can be sent the interview invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.interviews.create({
+	candidate: { id: 'b4e8c2d1-6f3a-4a9e-8c7b-1e2d3f4a5b6c' },
+	jobId: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f',
+	organizerId: '5f3a1c9e2b7d4e8a6c0f1b2d',
+	timezone: 'America/New_York',
+	timeslots: [{
+		startsOn: '2026-04-09T14:00:00Z',
+		endsOn: '2026-04-09T15:00:00Z',
+		interviewers: [{ id: '5f3a1c9e2b7d4e8a6c0f1b2d', status: 'pending' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `candidate` | `object` | Yes | — |
+| `jobId` | `string` | Yes | — |
+| `location` | `string` | No | — |
+| `organizerId` | `string` | Yes | Id of a user from User API |
+| `timezone` | `string` | Yes | Name of the timezone as described in TZ database |
+| `timeslots` | `object[]` | Yes | — |
+| `createdOn` | `string` | No | If not set it defaults to current time |
+| `refUrl` | `string` | No | — |
+| `refId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="candidate full type">
+
+```text
+{
+  id: string,
+  status?: accepted | declined | pending | tentative | null
+}
+```
+</Accordion>
+
+<Accordion title="timeslots full type">
+
+```text
+{
+  id?: string,
+  interviewType?: string,
+  title?: string,
+  place?: string,
+  startsOn: string,
+  endsOn: string,
+  interviewers: {
+    id: string,
+    status: accepted | declined | pending | tentative
+  }[],
+  candidateStatus?: accepted | declined | pending | tentative,
+  noShow?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `candidate` | `object \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+| `location` | `string \| null` | No | Address, video link, phone number, etc. vary based on the locationType |
+| `locationType` | `string \| null` | No | Type of the location field: * **ONSITE_JOB**: Interview at the job's physical location * **ONSITE**: Interview at any physical location (not necessarily the job site) * **PHONE**: Phone number * **VIDEO**: Generic video meeting link * **VIDEO_CALENDAR**: Video meeting link scheduled through calendar integration * **VIDEO_MEETING_ZOOM**: Zoom video meeting link * **OTHER**: Any other location information |
+| `organizerId` | `string \| null` | No | Id of a user from User API |
+| `timezone` | `string \| null` | No | Name of the timezone as described in TZ database |
+| `timeslots` | `object[] \| null` | No | — |
+| `createdOn` | `string \| null` | No | If not set it defaults to current time |
+| `refUrl` | `string \| null` | No | — |
+| `refId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="candidate full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timeslots full type">
+
+```text
+{
+  id?: string | null,
+  interviewType?: string | null,
+  title?: string | null,
+  place?: string | null,
+  startsOn?: string | null,
+  endsOn?: string | null,
+  interviewers?: {
+    id?: string | null,
+    status?: string | null
+  }[] | null,
+  candidateStatus?: string | null,
+  noShow?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`interviews.delete`
+
+Deletes an interview. Supported only for interviews created via the Public API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartrecruiters.api.interviews.delete({ interviewId: 'e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`interviews.get`
+
+Retrieves an interview. Interview details.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.interviews.get({ interviewId: 'e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `candidate` | `object \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+| `location` | `string \| null` | No | Address, video link, phone number, etc. vary based on the locationType |
+| `locationType` | `string \| null` | No | Type of the location field: * **ONSITE_JOB**: Interview at the job's physical location * **ONSITE**: Interview at any physical location (not necessarily the job site) * **PHONE**: Phone number * **VIDEO**: Generic video meeting link * **VIDEO_CALENDAR**: Video meeting link scheduled through calendar integration * **VIDEO_MEETING_ZOOM**: Zoom video meeting link * **OTHER**: Any other location information |
+| `organizerId` | `string \| null` | No | Id of a user from User API |
+| `timezone` | `string \| null` | No | Name of the timezone as described in TZ database |
+| `timeslots` | `object[] \| null` | No | — |
+| `createdOn` | `string \| null` | No | If not set it defaults to current time |
+| `refUrl` | `string \| null` | No | — |
+| `refId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="candidate full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timeslots full type">
+
+```text
+{
+  id?: string | null,
+  interviewType?: string | null,
+  title?: string | null,
+  place?: string | null,
+  startsOn?: string | null,
+  endsOn?: string | null,
+  interviewers?: {
+    id?: string | null,
+    status?: string | null
+  }[] | null,
+  candidateStatus?: string | null,
+  noShow?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`interviews.list`
+
+Retrieves a list of interviews. List of interviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.interviews.list({ applicationId: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  candidate?: {
+    id?: string | null,
+    status?: string | null | null
+  } | null,
+  jobId?: string | null,
+  location?: string | null,
+  locationType?: string | null,
+  organizerId?: string | null,
+  timezone?: string | null,
+  timeslots?: {
+    id?: string | null,
+    interviewType?: string | null,
+    title?: string | null,
+    place?: string | null,
+    startsOn?: string | null,
+    endsOn?: string | null,
+    interviewers?: {
+      id?: string | null,
+      status?: string | null
+    }[] | null,
+    candidateStatus?: string | null,
+    noShow?: boolean | null
+  }[] | null,
+  createdOn?: string | null,
+  refUrl?: string | null,
+  refId?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCandidateStatus
+
+`interviews.setCandidateStatus`
+
+Changes a candidate's status in given timeslot. Supported only for interviews created via the Public API.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartrecruiters.api.interviews.setCandidateStatus({ interviewId: 'e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e', timeslotId: 'f1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d', status: 'accepted' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+| `timeslotId` | `string` | Yes | — |
+| `status` | `accepted \| declined \| pending \| tentative` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## setInterviewerStatus
+
+`interviews.setInterviewerStatus`
+
+Changes a interviewer's status in given timeslot. Supported only for interviews created via the Public API.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartrecruiters.api.interviews.setInterviewerStatus({
+	interviewId: 'e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e',
+	timeslotId: 'f1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+	userId: '5f3a1c9e2b7d4e8a6c0f1b2d',
+	status: 'accepted',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+| `timeslotId` | `string` | Yes | — |
+| `userId` | `string` | Yes | Id of a user from User API |
+| `status` | `accepted \| declined \| pending \| tentative` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`interviews.update`
+
+Modifies an interview. Supported only for interviews created via the Public API. The candidate and interviewers can be sent the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.interviews.update({ interviewId: 'e2a9c6b3-1d4f-4e7a-9b8c-5f6a7b8c9d0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interviewId` | `string` | Yes | — |
+| `location` | `string` | No | — |
+| `timezone` | `string` | No | Name of the timezone as described in TZ database |
+| `candidate` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="candidate full type">
+
+```text
+{
+  status: accepted | declined | pending | tentative
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,240 @@
+---
+title: "Bird API: Esim Offers"
+sidebarTitle: "Esim Offers"
+description: "Bird API reference for Esim Offers: 3 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`esimOffers.get`
+
+Get an eSIM offer using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esimOffers.get({ offer_id: 'eof_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activation_window_days` | `number \| null \| null` | No | Guaranteed days from purchase (order acceptance) to first network use for a new eSIM. The activation window is separate from package validity. Null means the activation window is unconfirmed, not unlimited. This window does not restart when topping up an existing eSIM. |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Display name of the offer. |
+| `revision` | `number \| null` | No | Increments whenever the offer's terms change. Orders lock the revision they were quoted at. |
+| `zone_id` | `string \| null` | No | Coverage zone the offer sells. Offers for the same footprint share one zone. |
+| `zone` | `object \| null` | No | The offer's coverage zone, embedded so one read answers "where does this work". The zone resource is authoritative. |
+| `speed` | `string \| null` | No | Speed class. For reduced-speed offers, the bundle's data.throttled_after_bytes carries the full-speed allowance. |
+| `stackable` | `boolean \| null` | No | Whether packages from this offer can be held alongside packages from other zones on the same eSIM, subject to the eSIM's package_limit. |
+| `phone` | `object \| null` | No | Phone service that comes with the plan, or null when the plan includes no phone number. When present, `included` says how the number is provided and the flags state which call and text directions work. |
+| `pricing` | `object \| null` | No | Commercial terms of the offer. Every offer in the current catalog is a bundle: a fixed allowance with a validity period for a fixed price. Match on the pricing type; treat an unrecognized type as an offer your integration cannot order yet. |
+| `product` | `string \| null` | No | Billing product the offer's charges post under, as it appears on your invoice line items. |
+| `status` | `string \| null` | No | Availability of an offer. - `draft`: being curated; never returned on the customer surface and not purchasable. - `active`: purchasable. - `retired`: no longer purchasable; packages already sold are unaffected. |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="zone full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  revision?: number | null,
+  type?: string | null,
+  countries?: string[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  included?: string | null,
+  voice_inbound?: boolean | null,
+  voice_outbound?: boolean | null,
+  sms_inbound?: boolean | null,
+  sms_outbound?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  type?: string | null,
+  data?: {
+    amount_bytes?: number | null,
+    throttled_after_bytes?: number | null | null
+  } | null,
+  validity?: {
+    type?: string | null,
+    unit?: string | null,
+    value?: number | null,
+    minimum_periods?: number | null | null
+  } | null,
+  price?: {
+    amount?: string | null,
+    currency_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRequirements
+
+`esimOffers.getRequirements`
+
+Get country identification requirements for an eSIM offer.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esimOffers.getRequirements({ offer_id: 'eof_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  country_code?: string | null,
+  schema_revision?: string | null,
+  schema?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`esimOffers.list`
+
+List eSIM offers using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.esimOffers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at` | No | Field to sort offers by. Only `created_at` is supported. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country code. |
+| `zone_id` | `string` | No | — |
+| `status` | `draft \| active \| retired` | No | Availability of an offer. - `draft`: being curated; never returned on the customer surface and not purchasable. - `active`: purchasable. - `retired`: no longer purchasable; packages already sold are unaffected. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Offers, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  activation_window_days?: number | null | null,
+  id?: string | null,
+  name?: string | null,
+  revision?: number | null,
+  zone_id?: string | null,
+  speed?: string | null,
+  stackable?: boolean | null,
+  phone?: {
+    included?: string | null,
+    voice_inbound?: boolean | null,
+    voice_outbound?: boolean | null,
+    sms_inbound?: boolean | null,
+    sms_outbound?: boolean | null
+  } | null | null,
+  pricing?: {
+    type?: string | null,
+    data?: {
+      amount_bytes?: number | null,
+      throttled_after_bytes?: number | null | null
+    } | null,
+    validity?: {
+      type?: string | null,
+      unit?: string | null,
+      value?: number | null,
+      minimum_periods?: number | null | null
+    } | null,
+    price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null
+  } | null,
+  product?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

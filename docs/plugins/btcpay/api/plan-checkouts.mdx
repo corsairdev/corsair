@@ -1,0 +1,685 @@
+---
+title: "BTCPay Server API: Plan Checkouts"
+sidebarTitle: "Plan Checkouts"
+description: "BTCPay Server API reference for Plan Checkouts: 3 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`planCheckouts.create`
+
+Creates a checkout session for purchasing or activating a plan. Body: storeId, offeringId, planId, customerSelector, durationMinutes, onPayBehavior, newSubscriberMetadata, invoiceMetadata, metadata, isTrial, and more. Permission: btcpay.store.canmanagesubscribers. The checkout url is a public page: whoever has the link can pay it for the plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.planCheckouts.create({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	offeringId: 'offering_7nB3kX2pLq',
+	planId: 'plan_4vT9sQ1mWz',
+	newSubscriberEmail: 'maya@ridgelinecoffee.com',
+	durationMinutes: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Store ID of the item |
+| `offeringId` | `string` | No | Offering's ID |
+| `planId` | `string` | No | Plan's ID |
+| `customerSelector` | `string` | No | Flexible identifier for selecting a customer. Supports: customer ID (e.g., `cust_abc123`), an email (e.g., `user@example.com`), or a key/value identity (e.g., `Email:user@example.com`). |
+| `durationMinutes` | `number \| null` | No | How long the checkout session is valid, in minutes. |
+| `onPayBehavior` | `HardMigration \| SoftMigration \| null` | No | Defines how the system should behave when payment is processed during a plan checkout or migration. * `SoftMigration`: Starts the plan only if payment is due. If no payment is due yet, the amount is added as credit instead of starting the plan. * `HardMigration`: Starts the plan immediately, even if payment is not due. If the user already paid for unused time, the unused portion is refunded before starting the plan. |
+| `newSubscriberMetadata` | `object` | No | Metadata used when creating a new subscriber. |
+| `invoiceMetadata` | `object` | No | Metadata attached to the created invoice. |
+| `metadata` | `object` | No | Custom metadata for the checkout session. |
+| `isTrial` | `boolean \| null` | No | Indicates if the checkout starts a trial. |
+| `creditPurchase` | `string \| null` | No | Amount of credit to purchase. |
+| `successRedirectLink` | `string` | No | URL to redirect the user after checkout success. (This default to offering's successRedirectLink, also, the `checkoutPlanId` query parameter will be added to the URL.) |
+| `newSubscriberEmail` | `string \| null` | No | Email address for creating a new subscriber. Keep `null` to let the user choose an email address in the checkout page. |
+
+<AccordionGroup>
+<Accordion title="newSubscriberMetadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="invoiceMetadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+| `plan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `baseUrl` | `string \| null` | No | Base URL of the BTCPay Server instance. |
+| `id` | `string \| null` | No | Unique identifier of the plan checkout session. |
+| `invoiceId` | `string \| null` | No | The invoice ID |
+| `successRedirectUrl` | `string \| null \| null` | No | Configured URL to redirect the user after checkout success. Before the plan starts, this is `null` for callers without permission to manage subscribers for the checkout's store. |
+| `expiration` | `number \| null` | No | Checkout expiration timestamp. |
+| `redirectUrl` | `string \| null \| null` | No | Checkout success redirect URL with the `checkoutPlanId` query parameter added. Before the plan starts, this is `null` for callers without permission to manage subscribers for the checkout's store. |
+| `invoiceMetadata` | `object \| null` | No | Custom metadata that will be attached to the invoice when it is created. |
+| `metadata` | `object \| null` | No | Custom metadata for the checkout. |
+| `newSubscriber` | `boolean \| null` | No | Indicates whether the checkout is for a new subscriber. |
+| `isTrial` | `boolean \| null` | No | Indicates if the checkout activates a trial. |
+| `created` | `number \| null` | No | Timestamp when checkout was created. |
+| `planStarted` | `boolean \| null` | No | Indicates if the plan has already been activated. |
+| `newSubscriberMetadata` | `object \| null` | No | Metadata for creating a new subscriber. |
+| `refundAmount` | `string \| null \| null` | No | Refund amount applied during migration. |
+| `creditedByInvoice` | `string \| null` | No | Amount credited from invoice payments. |
+| `onPayBehavior` | `string \| null` | No | Defines how the system should behave when payment is processed during a plan checkout or migration. * `SoftMigration`: Starts the plan only if payment is due. If no payment is due yet, the amount is added as credit instead of starting the plan. * `HardMigration`: Starts the plan immediately, even if payment is not due. If the user already paid for unused time, the unused portion is refunded before starting the plan. |
+| `isExpired` | `boolean \| null` | No | Indicates whether the checkout session has expired. |
+| `url` | `string \| null` | No | Public URL for accessing the checkout session. |
+| `creditPurchase` | `string \| null \| null` | No | Credit amount to purchase to top-up the account. Used when the user wants to top-up his credits. This will not automatically renew the plan. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoiceMetadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="newSubscriberMetadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`planCheckouts.get`
+
+Retrieves the details of a plan checkout session. Authentication is optional. Before the plan starts, callers without the btcpay.store.canmanagesubscribers permission for the checkout's store receive null for successRedirectUrl, redirectUrl, and subscriber.offering.successRedirectUrl. After the plan starts, these values are returned to all callers. Regardless of whether the plan has started, callers without this permission receive null for every metadata field (including invoiceMetadata and newSubscriberMetadata), 0 for every memberCount, and only the checkout's plan and the subscriber's current and next plans, with their features, in subscriber.offering. Permission: btcpay.store.canmanagesubscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.planCheckouts.get({ checkoutId: 'checkout_2mR8wQ5tYp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | Unique identifier of the plan checkout session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+| `plan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `baseUrl` | `string \| null` | No | Base URL of the BTCPay Server instance. |
+| `id` | `string \| null` | No | Unique identifier of the plan checkout session. |
+| `invoiceId` | `string \| null` | No | The invoice ID |
+| `successRedirectUrl` | `string \| null \| null` | No | Configured URL to redirect the user after checkout success. Before the plan starts, this is `null` for callers without permission to manage subscribers for the checkout's store. |
+| `expiration` | `number \| null` | No | Checkout expiration timestamp. |
+| `redirectUrl` | `string \| null \| null` | No | Checkout success redirect URL with the `checkoutPlanId` query parameter added. Before the plan starts, this is `null` for callers without permission to manage subscribers for the checkout's store. |
+| `invoiceMetadata` | `object \| null` | No | Custom metadata that will be attached to the invoice when it is created. |
+| `metadata` | `object \| null` | No | Custom metadata for the checkout. |
+| `newSubscriber` | `boolean \| null` | No | Indicates whether the checkout is for a new subscriber. |
+| `isTrial` | `boolean \| null` | No | Indicates if the checkout activates a trial. |
+| `created` | `number \| null` | No | Timestamp when checkout was created. |
+| `planStarted` | `boolean \| null` | No | Indicates if the plan has already been activated. |
+| `newSubscriberMetadata` | `object \| null` | No | Metadata for creating a new subscriber. |
+| `refundAmount` | `string \| null \| null` | No | Refund amount applied during migration. |
+| `creditedByInvoice` | `string \| null` | No | Amount credited from invoice payments. |
+| `onPayBehavior` | `string \| null` | No | Defines how the system should behave when payment is processed during a plan checkout or migration. * `SoftMigration`: Starts the plan only if payment is due. If no payment is due yet, the amount is added as credit instead of starting the plan. * `HardMigration`: Starts the plan immediately, even if payment is not due. If the user already paid for unused time, the unused portion is refunded before starting the plan. |
+| `isExpired` | `boolean \| null` | No | Indicates whether the checkout session has expired. |
+| `url` | `string \| null` | No | Public URL for accessing the checkout session. |
+| `creditPurchase` | `string \| null \| null` | No | Credit amount to purchase to top-up the account. Used when the user wants to top-up his credits. This will not automatically renew the plan. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoiceMetadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="newSubscriberMetadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## proceed
+
+`planCheckouts.proceed`
+
+Continues a plan checkout session. Behavior: ; If payment is required, the checkout assigns a BTCPay Server invoice and invoiceId will be set. Repeated or concurrent requests reuse the existing invoice unless it is expired or invalid. ; If no payment is required (for example, the subscriber already has enough credit or no credit purchase is needed), the plan will start immediately and planStarted will be true. ; Before the plan starts, callers without the btcpay.store.canmanagesubscribers permission for the checkout's store receive null for successRedirectUrl, redirectUrl, and subscriber.offering.successRedirectUrl. ; Regardless of whether the plan has started, callers without this permission receive null for every metadata field (including invoiceMetadata and newSubscriberMetadata), 0 for every memberCount, and only the checkout's plan and the subscriber's current and next plans, with their features, in subscriber.offering. Query: email. Permission: btcpay.store.canmanagesubscribers. Starts the plan for the subscriber (an invoice to pay, or at once for a free trial).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.planCheckouts.proceed({ checkoutId: 'checkout_2mR8wQ5tYp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | Unique identifier of the plan checkout session. |
+| `email` | `string` | No | Optional customer email used when proceeding with the checkout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber` | `object \| null` | No | Represents a subscriber of an offering. |
+| `plan` | `object \| null` | No | Represents a pricing plan for an offering. |
+| `baseUrl` | `string \| null` | No | Base URL of the BTCPay Server instance. |
+| `id` | `string \| null` | No | Unique identifier of the plan checkout session. |
+| `invoiceId` | `string \| null` | No | The invoice ID |
+| `successRedirectUrl` | `string \| null \| null` | No | Configured URL to redirect the user after checkout success. Before the plan starts, this is `null` for callers without permission to manage subscribers for the checkout's store. |
+| `expiration` | `number \| null` | No | Checkout expiration timestamp. |
+| `redirectUrl` | `string \| null \| null` | No | Checkout success redirect URL with the `checkoutPlanId` query parameter added. Before the plan starts, this is `null` for callers without permission to manage subscribers for the checkout's store. |
+| `invoiceMetadata` | `object \| null` | No | Custom metadata that will be attached to the invoice when it is created. |
+| `metadata` | `object \| null` | No | Custom metadata for the checkout. |
+| `newSubscriber` | `boolean \| null` | No | Indicates whether the checkout is for a new subscriber. |
+| `isTrial` | `boolean \| null` | No | Indicates if the checkout activates a trial. |
+| `created` | `number \| null` | No | Timestamp when checkout was created. |
+| `planStarted` | `boolean \| null` | No | Indicates if the plan has already been activated. |
+| `newSubscriberMetadata` | `object \| null` | No | Metadata for creating a new subscriber. |
+| `refundAmount` | `string \| null \| null` | No | Refund amount applied during migration. |
+| `creditedByInvoice` | `string \| null` | No | Amount credited from invoice payments. |
+| `onPayBehavior` | `string \| null` | No | Defines how the system should behave when payment is processed during a plan checkout or migration. * `SoftMigration`: Starts the plan only if payment is due. If no payment is due yet, the amount is added as credit instead of starting the plan. * `HardMigration`: Starts the plan immediately, even if payment is not due. If the user already paid for unused time, the unused portion is refunded before starting the plan. |
+| `isExpired` | `boolean \| null` | No | Indicates whether the checkout session has expired. |
+| `url` | `string \| null` | No | Public URL for accessing the checkout session. |
+| `creditPurchase` | `string \| null \| null` | No | Credit amount to purchase to top-up the account. Used when the user wants to top-up his credits. This will not automatically renew the plan. |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  created?: number | null,
+  customer?: {
+    storeId?: string | null,
+    id?: string | null,
+    externalId?: string | null,
+    identities?: {
+    } | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  offering?: {
+    appName?: string | null | null,
+    successRedirectUrl?: string | null | null,
+    metadata?: {
+    } | null | null,
+    features?: {
+      id?: string | null,
+      description?: string | null
+    }[] | null | null,
+    id?: string | null,
+    storeId?: string | null,
+    appId?: string | null,
+    plans?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      price?: string | null,
+      currency?: string | null,
+      recurringType?: string | null,
+      gracePeriodDays?: number | null,
+      trialDays?: number | null,
+      description?: string | null,
+      memberCount?: number | null,
+      optimisticActivation?: boolean | null,
+      features?: string[] | null,
+      renewable?: boolean | null,
+      metadata?: {
+      } | null | null
+    }[] | null | null
+  } | null,
+  plan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  periodEnd?: number | null | null,
+  trialEnd?: number | null | null,
+  gracePeriodEnd?: number | null | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  suspensionReason?: string | null | null,
+  autoRenew?: boolean | null,
+  metadata?: {
+  } | null | null,
+  processingInvoiceId?: string | null | null,
+  nextPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlan?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    recurringType?: string | null,
+    gracePeriodDays?: number | null,
+    trialDays?: number | null,
+    description?: string | null,
+    memberCount?: number | null,
+    optimisticActivation?: boolean | null,
+    features?: string[] | null,
+    renewable?: boolean | null,
+    metadata?: {
+    } | null | null
+  } | null | null,
+  scheduledPlanActivatesAt?: number | null | null,
+  phase?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  recurringType?: string | null,
+  gracePeriodDays?: number | null,
+  trialDays?: number | null,
+  description?: string | null,
+  memberCount?: number | null,
+  optimisticActivation?: boolean | null,
+  features?: string[] | null,
+  renewable?: boolean | null,
+  metadata?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoiceMetadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="newSubscriberMetadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

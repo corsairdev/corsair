@@ -1,0 +1,1402 @@
+---
+title: "Adyen API: Payment Links"
+sidebarTitle: "Payment Links"
+description: "Adyen API reference for Payment Links: 3 `adyen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adyen API reference](/plugins/adyen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentLinks.create`
+
+Create a payment link.
+
+**Risk:** `write`
+
+```ts
+await corsair.adyen.api.paymentLinks.create({
+	amount: { currency: 'EUR', value: 1 },
+	merchantAccount: 'YOUR_MERCHANT_ACCOUNT',
+	reference: 'shopper-reference-ekvL83',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique identifier for the message with a maximum of 64 characters (we recommend a UUID). |
+| `allowedPaymentMethods` | `string[]` | No | List of payment methods to be presented to the shopper. To refer to payment methods, use their [payment method type](https://docs.adyen.com/payment-methods/payment-method-types). Example: `"allowedPaymentMethods":["ideal","applepay"]` |
+| `amount` | `object` | Yes | — |
+| `applicationInfo` | `object` | No | — |
+| `billingAddress` | `object` | No | — |
+| `blockedPaymentMethods` | `string[]` | No | List of payment methods to be hidden from the shopper. To refer to payment methods, use their [payment method type](https://docs.adyen.com/payment-methods/payment-method-types). Example: `"blockedPaymentMethods":["ideal","applepay"]` |
+| `captureDelayHours` | `number` | No | The delay between the authorisation and scheduled auto-capture, specified in hours. |
+| `countryCode` | `string` | No | The shopper's two-letter country code. |
+| `dateOfBirth` | `string` | No | The shopper's date of birth. Format [ISO-8601](https://www.w3.org/TR/NOTE-datetime): YYYY-MM-DD |
+| `deliverAt` | `string` | No | The date and time when the purchased goods should be delivered. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. |
+| `deliveryAddress` | `object` | No | — |
+| `description` | `string` | No | A short description visible on the payment page. Maximum length: 280 characters. |
+| `expiresAt` | `string` | No | The date when the payment link expires. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format with time zone offset: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. The maximum expiry date is 70 days after the payment link is created. If not provided, the payment link expires 24 hours after it was created. |
+| `fundOrigin` | `object` | No | — |
+| `fundRecipient` | `object` | No | — |
+| `installmentOptions` | `object` | No | A set of key-value pairs that specifies the installment options available per payment method. The key must be a payment method name in lowercase. For example, **card** to specify installment options for all cards, or **visa** or **mc**. The value must be an object containing the installment options. |
+| `lineItems` | `object[]` | No | Price and product information about the purchased items, to be included on the invoice sent to the shopper. &gt; This field is required for 3x 4x Oney, Affirm, Afterpay, Clearpay, Klarna, Ratepay, and Riverty. |
+| `manualCapture` | `boolean` | No | Indicates if the payment must be [captured manually](https://docs.adyen.com/online-payments/capture). |
+| `mcc` | `string` | No | The [merchant category code](https://en.wikipedia.org/wiki/Merchant_category_code) (MCC) is a four-digit number, which relates to a particular market segment. This code reflects the predominant activity that is conducted by the merchant. |
+| `merchantAccount` | `string` | Yes | The merchant account identifier for which the payment link is created. |
+| `merchantOrderReference` | `string` | No | This reference allows linking multiple transactions to each other for reporting purposes (for example, order auth-rate). The reference should be unique per billing cycle. |
+| `metadata` | `Record<string, string>` | No | Metadata consists of entries, each of which includes a key and a value. Limitations: * Maximum 20 key-value pairs per request. Otherwise, error "177" occurs: "Metadata size exceeds limit" * Maximum 20 characters per key. Otherwise, error "178" occurs: "Metadata key size exceeds limit" * A key cannot have the name `checkout.linkId`. Any value that you provide with this key is going to be replaced by the real payment link ID. |
+| `platformChargebackLogic` | `object` | No | — |
+| `recurringProcessingModel` | `CardOnFile \| Subscription \| UnscheduledCardOnFile` | No | Defines a recurring payment type. Required when `storePaymentMethodMode` is set to **askForConsent** or **enabled**. Possible values: * **Subscription** – A transaction for a fixed or variable amount, which follows a fixed schedule. * **CardOnFile** – With a card-on-file (CoF) transaction, card details are stored to enable one-click or omnichannel journeys, or simply to streamline the checkout process. Any subscription not following a fixed schedule is also considered a card-on-file transaction. * **UnscheduledCardOnFile** – An unscheduled card-on-file (UCoF) transaction is a transaction that occurs on a non-fixed schedule and/or has variable amounts. For example, automatic top-ups when a cardholder's balance drops below a certain amount. |
+| `reference` | `string` | Yes | A reference that is used to uniquely identify the payment in future communications about the payment status. |
+| `requiredShopperFields` | `(billingAddress \| deliveryAddress \| shopperEmail \| shopperName \| telephoneNumber)[]` | No | List of fields that the shopper has to provide on the payment page before completing the payment. For more information, refer to [Provide shopper information](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#shopper-information). Possible values: * **billingAddress** – The address where to send the invoice. * **deliveryAddress** – The address where the purchased goods should be delivered. * **shopperEmail** – The shopper's email address. * **shopperName** – The shopper's full name. * **telephoneNumber** – The shopper's phone number. |
+| `returnUrl` | `string` | No | Website URL used for redirection after payment is completed. If provided, a **Continue** button will be shown on the payment page. If shoppers select the button, they are redirected to the specified URL. |
+| `reusable` | `boolean` | No | Indicates whether the payment link can be reused for multiple payments. If not provided, this defaults to **false** which means the link can be used for one successful payment only. |
+| `riskData` | `object` | No | — |
+| `shopperEmail` | `string` | No | The shopper's email address. |
+| `shopperLocale` | `string` | No | The language to be used in the payment page, specified by a combination of a language and country code. For example, `en-US`. For a list of shopper locales that Pay by Link supports, refer to [Language and localization](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#language). |
+| `shopperName` | `object` | No | — |
+| `shopperReference` | `string` | No | Your reference to uniquely identify this shopper, for example user ID or account ID. The value is case-sensitive and must be at least three characters. &gt; Your reference must not include personally identifiable information (PII) such as name or email address. |
+| `shopperStatement` | `string` | No | The text to be shown on the shopper's bank statement. We recommend sending a maximum of 22 characters, otherwise banks might truncate the string. Allowed characters: **a-z**, **A-Z**, **0-9**, spaces, and special characters **. , ' _ - ? + * /**. |
+| `showRemovePaymentMethodButton` | `boolean` | No | Set to **false** to hide the button that lets the shopper remove a stored payment method. |
+| `socialSecurityNumber` | `string` | No | The shopper's social security number. |
+| `splitCardFundingSources` | `boolean` | No | Boolean value indicating whether the card payment method should be split into separate debit and credit options. |
+| `splits` | `object[]` | No | An array of objects specifying how to split a payment when using [Adyen for Platforms](https://docs.adyen.com/platforms/process-payments#providing-split-information), [Classic Platforms integration](https://docs.adyen.com/classic-platforms/processing-payments#providing-split-information), or [Issuing](https://docs.adyen.com/issuing/manage-funds#split). |
+| `store` | `string` | No | The physical store, for which this payment is processed. |
+| `storePaymentMethodMode` | `askForConsent \| disabled \| enabled` | No | Indicates if the details of the payment method will be stored for the shopper. Possible values: * **disabled** – No details will be stored (default). * **askForConsent** – If the `shopperReference` is provided, the Drop-in/Component shows a checkbox where the shopper can select to store their payment details for card payments. * **enabled** – If the `shopperReference` is provided, the details will be stored without asking the shopper for consent. When set to **askForConsent** or **enabled**, you must also include the `recurringProcessingModel` parameter. |
+| `telephoneNumber` | `string` | No | The shopper's telephone number. The phone number must include a plus sign (+) and a country code (1-3 digits), followed by the number (4-15 digits). If the value you provide does not follow the guidelines, we do not submit it for authentication. &gt; Required for Visa and JCB transactions that require 3D Secure 2 authentication, if you did not include the `shopperEmail`. |
+| `themeId` | `string` | No | A [theme](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#themes) to customize the appearance of the payment page. If not specified, the payment page is rendered according to the theme set as default in your Customer Area. |
+| `threeDS2RequestData` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: number
+}
+```
+</Accordion>
+
+<Accordion title="applicationInfo full type">
+
+```text
+{
+  adyenLibrary?: {
+    name?: string,
+    version?: string
+  },
+  adyenPaymentSource?: {
+    name?: string,
+    version?: string
+  },
+  externalPlatform?: {
+    integrator?: string,
+    name?: string,
+    version?: string
+  },
+  merchantApplication?: {
+    name?: string,
+    version?: string
+  },
+  merchantDevice?: {
+    os?: string,
+    osVersion?: string,
+    reference?: string
+  },
+  shopperInteractionDevice?: {
+    locale?: string,
+    os?: string,
+    osVersion?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city: string,
+  country: string,
+  houseNumberOrName: string,
+  postalCode: string,
+  stateOrProvince?: string,
+  street: string
+}
+```
+</Accordion>
+
+<Accordion title="deliveryAddress full type">
+
+```text
+{
+  city: string,
+  country: string,
+  houseNumberOrName: string,
+  postalCode: string,
+  stateOrProvince?: string,
+  street: string
+}
+```
+</Accordion>
+
+<Accordion title="fundOrigin full type">
+
+```text
+{
+  billingAddress?: {
+    city: string,
+    country: string,
+    houseNumberOrName: string,
+    postalCode: string,
+    stateOrProvince?: string,
+    street: string
+  },
+  shopperEmail?: string,
+  shopperName?: {
+    firstName: string,
+    lastName: string
+  },
+  telephoneNumber?: string,
+  walletIdentifier?: string
+}
+```
+</Accordion>
+
+<Accordion title="fundRecipient full type">
+
+```text
+{
+  IBAN?: string,
+  billingAddress?: {
+    city: string,
+    country: string,
+    houseNumberOrName: string,
+    postalCode: string,
+    stateOrProvince?: string,
+    street: string
+  },
+  paymentMethod?: {
+    billingSequenceNumber?: string,
+    brand?: string,
+    checkoutAttemptId?: string,
+    cupsecureplus.smscode?: string,
+    cvc?: string,
+    encryptedCard?: string,
+    encryptedCardNumber?: string,
+    encryptedExpiryMonth?: string,
+    encryptedExpiryYear?: string,
+    encryptedPassword?: string,
+    encryptedSecurityCode?: string,
+    expiryMonth?: string,
+    expiryYear?: string,
+    fastlaneData?: string,
+    fundingSource?: credit | debit | prepaid,
+    holderName?: string,
+    networkPaymentReference?: string,
+    number?: string,
+    recurringDetailReference?: string,
+    sdkData?: string,
+    shopperNotificationReference?: string,
+    srcCorrelationId?: string,
+    srcDigitalCardId?: string,
+    srcScheme?: string,
+    srcTokenReference?: string,
+    storeClickToPayProfile?: boolean,
+    storedPaymentMethodId?: string,
+    threeDS2SdkVersion?: string,
+    type?: bcmc | scheme | networkToken | giftcard | card | clicktopay
+  },
+  shopperEmail?: string,
+  shopperName?: {
+    firstName: string,
+    lastName: string
+  },
+  shopperReference?: string,
+  storedPaymentMethodId?: string,
+  subMerchant?: {
+    city?: string,
+    country?: string,
+    mcc?: string,
+    name?: string,
+    taxId?: string
+  },
+  telephoneNumber?: string,
+  walletIdentifier?: string,
+  walletOwnerTaxId?: string,
+  walletPurpose?: identifiedBoleto | transferDifferentWallet | transferOwnWallet | transferSameWallet | unidentifiedBoleto
+}
+```
+</Accordion>
+
+<Accordion title="installmentOptions full type">
+
+```text
+Record<string, {
+  maxValue?: number,
+  plans?: (bonus | buynow_paylater | interes_refund_prctg | interest_bonus | nointeres_refund_prctg | nointerest_bonus | refund_prctg | regular | revolving | with_interest)[],
+  preselectedValue?: number,
+  values?: number[]
+}>
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  amountExcludingTax?: number,
+  amountIncludingTax?: number,
+  brand?: string,
+  color?: string,
+  description?: string,
+  id?: string,
+  imageUrl?: string,
+  itemCategory?: string,
+  manufacturer?: string,
+  marketplaceSellerId?: string,
+  productUrl?: string,
+  quantity?: number,
+  receiverEmail?: string,
+  returnShippingCompany?: string,
+  returnTrackingNumber?: string,
+  returnTrackingUri?: string,
+  riskCategory?: string,
+  shippingCompany?: string,
+  shippingMethod?: string,
+  size?: string,
+  sku?: string,
+  taxAmount?: number,
+  taxPercentage?: number,
+  trackingNumber?: string,
+  trackingUri?: string,
+  upc?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="platformChargebackLogic full type">
+
+```text
+{
+  behavior?: deductFromOneBalanceAccount | deductAccordingToSplitRatio | deductFromLiableAccount,
+  costAllocationAccount?: string,
+  targetAccount?: string
+}
+```
+</Accordion>
+
+<Accordion title="riskData full type">
+
+```text
+{
+  clientData?: string,
+  customFields?: Record<string, string>,
+  fraudOffset?: number,
+  profileReference?: string
+}
+```
+</Accordion>
+
+<Accordion title="shopperName full type">
+
+```text
+{
+  firstName: string,
+  lastName: string
+}
+```
+</Accordion>
+
+<Accordion title="splits full type">
+
+```text
+{
+  account?: string,
+  amount?: {
+    currency?: string,
+    value: number
+  },
+  description?: string,
+  reference?: string,
+  type: AcquiringFees | AdyenCommission | AdyenFees | AdyenMarkup | BalanceAccount | Commission | Default | Interchange | MarketPlace | PaymentFee | Remainder | SchemeFee | Surcharge | Tip | TopUp | VAT
+}[]
+```
+</Accordion>
+
+<Accordion title="threeDS2RequestData full type">
+
+```text
+{
+  homePhone?: {
+    cc?: string,
+    subscriber?: string
+  },
+  mobilePhone?: {
+    cc?: string,
+    subscriber?: string
+  },
+  threeDSRequestorChallengeInd?: 01 | 02 | 03 | 04 | 05 | 06,
+  workPhone?: {
+    cc?: string,
+    subscriber?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedPaymentMethods` | `string[] \| null` | No | List of payment methods to be presented to the shopper. To refer to payment methods, use their [payment method type](https://docs.adyen.com/payment-methods/payment-method-types). Example: `"allowedPaymentMethods":["ideal","applepay"]` |
+| `amount` | `object \| null` | No | — |
+| `applicationInfo` | `object \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+| `blockedPaymentMethods` | `string[] \| null` | No | List of payment methods to be hidden from the shopper. To refer to payment methods, use their [payment method type](https://docs.adyen.com/payment-methods/payment-method-types). Example: `"blockedPaymentMethods":["ideal","applepay"]` |
+| `captureDelayHours` | `number \| null` | No | The delay between the authorisation and scheduled auto-capture, specified in hours. |
+| `countryCode` | `string \| null` | No | The shopper's two-letter country code. |
+| `dateOfBirth` | `string \| null` | No | The shopper's date of birth. Format [ISO-8601](https://www.w3.org/TR/NOTE-datetime): YYYY-MM-DD |
+| `deliverAt` | `string \| null` | No | The date and time when the purchased goods should be delivered. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. |
+| `deliveryAddress` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A short description visible on the payment page. Maximum length: 280 characters. |
+| `expiresAt` | `string \| null` | No | The date when the payment link expires. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format with time zone offset: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. The maximum expiry date is 70 days after the payment link is created. If not provided, the payment link expires 24 hours after it was created. |
+| `fundOrigin` | `object \| null` | No | — |
+| `fundRecipient` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A unique identifier of the payment link. |
+| `installmentOptions` | `object \| null` | No | A set of key-value pairs that specifies the installment options available per payment method. The key must be a payment method name in lowercase. For example, **card** to specify installment options for all cards, or **visa** or **mc**. The value must be an object containing the installment options. |
+| `lineItems` | `object[] \| null` | No | Price and product information about the purchased items, to be included on the invoice sent to the shopper. &gt; This field is required for 3x 4x Oney, Affirm, Afterpay, Clearpay, Klarna, Ratepay, and Riverty. |
+| `manualCapture` | `boolean \| null` | No | Indicates if the payment must be [captured manually](https://docs.adyen.com/online-payments/capture). |
+| `mcc` | `string \| null` | No | The [merchant category code](https://en.wikipedia.org/wiki/Merchant_category_code) (MCC) is a four-digit number, which relates to a particular market segment. This code reflects the predominant activity that is conducted by the merchant. |
+| `merchantAccount` | `string \| null` | No | The merchant account identifier for which the payment link is created. |
+| `merchantOrderReference` | `string \| null` | No | This reference allows linking multiple transactions to each other for reporting purposes (for example, order auth-rate). The reference should be unique per billing cycle. |
+| `metadata` | `Record<string, string> \| null` | No | Metadata consists of entries, each of which includes a key and a value. Limitations: * Maximum 20 key-value pairs per request. Otherwise, error "177" occurs: "Metadata size exceeds limit" * Maximum 20 characters per key. Otherwise, error "178" occurs: "Metadata key size exceeds limit" * A key cannot have the name `checkout.linkId`. Any value that you provide with this key is going to be replaced by the real payment link ID. |
+| `platformChargebackLogic` | `object \| null` | No | — |
+| `recurringProcessingModel` | `string \| null` | No | Defines a recurring payment type. Required when `storePaymentMethodMode` is set to **askForConsent** or **enabled**. Possible values: * **Subscription** – A transaction for a fixed or variable amount, which follows a fixed schedule. * **CardOnFile** – With a card-on-file (CoF) transaction, card details are stored to enable one-click or omnichannel journeys, or simply to streamline the checkout process. Any subscription not following a fixed schedule is also considered a card-on-file transaction. * **UnscheduledCardOnFile** – An unscheduled card-on-file (UCoF) transaction is a transaction that occurs on a non-fixed schedule and/or has variable amounts. For example, automatic top-ups when a cardholder's balance drops below a certain amount. |
+| `reference` | `string \| null` | No | A reference that is used to uniquely identify the payment in future communications about the payment status. |
+| `requiredShopperFields` | `string[] \| null` | No | List of fields that the shopper has to provide on the payment page before completing the payment. For more information, refer to [Provide shopper information](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#shopper-information). Possible values: * **billingAddress** – The address where to send the invoice. * **deliveryAddress** – The address where the purchased goods should be delivered. * **shopperEmail** – The shopper's email address. * **shopperName** – The shopper's full name. * **telephoneNumber** – The shopper's phone number. |
+| `returnUrl` | `string \| null` | No | Website URL used for redirection after payment is completed. If provided, a **Continue** button will be shown on the payment page. If shoppers select the button, they are redirected to the specified URL. |
+| `reusable` | `boolean \| null` | No | Indicates whether the payment link can be reused for multiple payments. If not provided, this defaults to **false** which means the link can be used for one successful payment only. |
+| `riskData` | `object \| null` | No | — |
+| `shopperEmail` | `string \| null` | No | The shopper's email address. |
+| `shopperLocale` | `string \| null` | No | The language to be used in the payment page, specified by a combination of a language and country code. For example, `en-US`. For a list of shopper locales that Pay by Link supports, refer to [Language and localization](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#language). |
+| `shopperName` | `object \| null` | No | — |
+| `shopperReference` | `string \| null` | No | Your reference to uniquely identify this shopper, for example user ID or account ID. The value is case-sensitive and must be at least three characters. &gt; Your reference must not include personally identifiable information (PII) such as name or email address. |
+| `shopperStatement` | `string \| null` | No | The text to be shown on the shopper's bank statement. We recommend sending a maximum of 22 characters, otherwise banks might truncate the string. Allowed characters: **a-z**, **A-Z**, **0-9**, spaces, and special characters **. , ' _ - ? + * /**. |
+| `showRemovePaymentMethodButton` | `boolean \| null` | No | Set to **false** to hide the button that lets the shopper remove a stored payment method. |
+| `socialSecurityNumber` | `string \| null` | No | The shopper's social security number. |
+| `splitCardFundingSources` | `boolean \| null` | No | Boolean value indicating whether the card payment method should be split into separate debit and credit options. |
+| `splits` | `object[] \| null` | No | An array of objects specifying how to split a payment when using [Adyen for Platforms](https://docs.adyen.com/platforms/process-payments#providing-split-information), [Classic Platforms integration](https://docs.adyen.com/classic-platforms/processing-payments#providing-split-information), or [Issuing](https://docs.adyen.com/issuing/manage-funds#split). |
+| `status` | `string \| null` | No | Status of the payment link. Possible values: * **active**: The link can be used to make payments. * **expired**: The expiry date for the payment link has passed. Shoppers can no longer use the link to make payments. * **completed**: The shopper completed the payment. * **paymentPending**: The shopper is in the process of making the payment. Applies to payment methods with an asynchronous flow. |
+| `store` | `string \| null` | No | The physical store, for which this payment is processed. |
+| `storePaymentMethodMode` | `string \| null` | No | Indicates if the details of the payment method will be stored for the shopper. Possible values: * **disabled** – No details will be stored (default). * **askForConsent** – If the `shopperReference` is provided, the Drop-in/Component shows a checkbox where the shopper can select to store their payment details for card payments. * **enabled** – If the `shopperReference` is provided, the details will be stored without asking the shopper for consent. When set to **askForConsent** or **enabled**, you must also include the `recurringProcessingModel` parameter. |
+| `telephoneNumber` | `string \| null` | No | The shopper's telephone number. The phone number must include a plus sign (+) and a country code (1-3 digits), followed by the number (4-15 digits). If the value you provide does not follow the guidelines, we do not submit it for authentication. &gt; Required for Visa and JCB transactions that require 3D Secure 2 authentication, if you did not include the `shopperEmail`. |
+| `themeId` | `string \| null` | No | A [theme](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#themes) to customize the appearance of the payment page. If not specified, the payment page is rendered according to the theme set as default in your Customer Area. |
+| `threeDS2RequestData` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The date when the payment link status was updated. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. |
+| `url` | `string \| null` | No | The URL at which the shopper can complete the payment. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationInfo full type">
+
+```text
+{
+  adyenLibrary?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  adyenPaymentSource?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  externalPlatform?: {
+    integrator?: string | null,
+    name?: string | null,
+    version?: string | null
+  } | null,
+  merchantApplication?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  merchantDevice?: {
+    os?: string | null,
+    osVersion?: string | null,
+    reference?: string | null
+  } | null,
+  shopperInteractionDevice?: {
+    locale?: string | null,
+    os?: string | null,
+    osVersion?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  houseNumberOrName?: string | null,
+  postalCode?: string | null,
+  stateOrProvince?: string | null,
+  street?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliveryAddress full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  houseNumberOrName?: string | null,
+  postalCode?: string | null,
+  stateOrProvince?: string | null,
+  street?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fundOrigin full type">
+
+```text
+{
+  billingAddress?: {
+    city?: string | null,
+    country?: string | null,
+    houseNumberOrName?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null,
+    street?: string | null
+  } | null,
+  shopperEmail?: string | null,
+  shopperName?: {
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  telephoneNumber?: string | null,
+  walletIdentifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fundRecipient full type">
+
+```text
+{
+  IBAN?: string | null,
+  billingAddress?: {
+    city?: string | null,
+    country?: string | null,
+    houseNumberOrName?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null,
+    street?: string | null
+  } | null,
+  paymentMethod?: {
+    billingSequenceNumber?: string | null,
+    brand?: string | null,
+    checkoutAttemptId?: string | null,
+    cupsecureplus.smscode?: string | null,
+    cvc?: string | null,
+    encryptedCard?: string | null,
+    encryptedCardNumber?: string | null,
+    encryptedExpiryMonth?: string | null,
+    encryptedExpiryYear?: string | null,
+    encryptedPassword?: string | null,
+    encryptedSecurityCode?: string | null,
+    expiryMonth?: string | null,
+    expiryYear?: string | null,
+    fastlaneData?: string | null,
+    fundingSource?: string | null,
+    holderName?: string | null,
+    networkPaymentReference?: string | null,
+    number?: string | null,
+    recurringDetailReference?: string | null,
+    sdkData?: string | null,
+    shopperNotificationReference?: string | null,
+    srcCorrelationId?: string | null,
+    srcDigitalCardId?: string | null,
+    srcScheme?: string | null,
+    srcTokenReference?: string | null,
+    storeClickToPayProfile?: boolean | null,
+    storedPaymentMethodId?: string | null,
+    threeDS2SdkVersion?: string | null,
+    type?: string | null
+  } | null,
+  shopperEmail?: string | null,
+  shopperName?: {
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  shopperReference?: string | null,
+  storedPaymentMethodId?: string | null,
+  subMerchant?: {
+    city?: string | null,
+    country?: string | null,
+    mcc?: string | null,
+    name?: string | null,
+    taxId?: string | null
+  } | null,
+  telephoneNumber?: string | null,
+  walletIdentifier?: string | null,
+  walletOwnerTaxId?: string | null,
+  walletPurpose?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installmentOptions full type">
+
+```text
+Record<string, {
+  maxValue?: number | null,
+  plans?: string[] | null,
+  preselectedValue?: number | null,
+  values?: number[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  amountExcludingTax?: number | null,
+  amountIncludingTax?: number | null,
+  brand?: string | null,
+  color?: string | null,
+  description?: string | null,
+  id?: string | null,
+  imageUrl?: string | null,
+  itemCategory?: string | null,
+  manufacturer?: string | null,
+  marketplaceSellerId?: string | null,
+  productUrl?: string | null,
+  quantity?: number | null,
+  receiverEmail?: string | null,
+  returnShippingCompany?: string | null,
+  returnTrackingNumber?: string | null,
+  returnTrackingUri?: string | null,
+  riskCategory?: string | null,
+  shippingCompany?: string | null,
+  shippingMethod?: string | null,
+  size?: string | null,
+  sku?: string | null,
+  taxAmount?: number | null,
+  taxPercentage?: number | null,
+  trackingNumber?: string | null,
+  trackingUri?: string | null,
+  upc?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="platformChargebackLogic full type">
+
+```text
+{
+  behavior?: string | null,
+  costAllocationAccount?: string | null,
+  targetAccount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="riskData full type">
+
+```text
+{
+  clientData?: string | null,
+  customFields?: Record<string, string> | null,
+  fraudOffset?: number | null,
+  profileReference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shopperName full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="splits full type">
+
+```text
+{
+  account?: string | null,
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  description?: string | null,
+  reference?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="threeDS2RequestData full type">
+
+```text
+{
+  homePhone?: {
+    cc?: string | null,
+    subscriber?: string | null
+  } | null,
+  mobilePhone?: {
+    cc?: string | null,
+    subscriber?: string | null
+  } | null,
+  threeDSRequestorChallengeInd?: string | null,
+  workPhone?: {
+    cc?: string | null,
+    subscriber?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentLinks.get`
+
+Get a payment link (GET /v72/paymentLinks/&#123;linkId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.adyen.api.paymentLinks.get({ linkId: 'PL7F2W8CBLZVWGM3LLD8K8G6JN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | Unique identifier of the payment link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedPaymentMethods` | `string[] \| null` | No | List of payment methods to be presented to the shopper. To refer to payment methods, use their [payment method type](https://docs.adyen.com/payment-methods/payment-method-types). Example: `"allowedPaymentMethods":["ideal","applepay"]` |
+| `amount` | `object \| null` | No | — |
+| `applicationInfo` | `object \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+| `blockedPaymentMethods` | `string[] \| null` | No | List of payment methods to be hidden from the shopper. To refer to payment methods, use their [payment method type](https://docs.adyen.com/payment-methods/payment-method-types). Example: `"blockedPaymentMethods":["ideal","applepay"]` |
+| `captureDelayHours` | `number \| null` | No | The delay between the authorisation and scheduled auto-capture, specified in hours. |
+| `countryCode` | `string \| null` | No | The shopper's two-letter country code. |
+| `dateOfBirth` | `string \| null` | No | The shopper's date of birth. Format [ISO-8601](https://www.w3.org/TR/NOTE-datetime): YYYY-MM-DD |
+| `deliverAt` | `string \| null` | No | The date and time when the purchased goods should be delivered. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. |
+| `deliveryAddress` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A short description visible on the payment page. Maximum length: 280 characters. |
+| `expiresAt` | `string \| null` | No | The date when the payment link expires. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format with time zone offset: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. The maximum expiry date is 70 days after the payment link is created. If not provided, the payment link expires 24 hours after it was created. |
+| `fundOrigin` | `object \| null` | No | — |
+| `fundRecipient` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A unique identifier of the payment link. |
+| `installmentOptions` | `object \| null` | No | A set of key-value pairs that specifies the installment options available per payment method. The key must be a payment method name in lowercase. For example, **card** to specify installment options for all cards, or **visa** or **mc**. The value must be an object containing the installment options. |
+| `lineItems` | `object[] \| null` | No | Price and product information about the purchased items, to be included on the invoice sent to the shopper. &gt; This field is required for 3x 4x Oney, Affirm, Afterpay, Clearpay, Klarna, Ratepay, and Riverty. |
+| `manualCapture` | `boolean \| null` | No | Indicates if the payment must be [captured manually](https://docs.adyen.com/online-payments/capture). |
+| `mcc` | `string \| null` | No | The [merchant category code](https://en.wikipedia.org/wiki/Merchant_category_code) (MCC) is a four-digit number, which relates to a particular market segment. This code reflects the predominant activity that is conducted by the merchant. |
+| `merchantAccount` | `string \| null` | No | The merchant account identifier for which the payment link is created. |
+| `merchantOrderReference` | `string \| null` | No | This reference allows linking multiple transactions to each other for reporting purposes (for example, order auth-rate). The reference should be unique per billing cycle. |
+| `metadata` | `Record<string, string> \| null` | No | Metadata consists of entries, each of which includes a key and a value. Limitations: * Maximum 20 key-value pairs per request. Otherwise, error "177" occurs: "Metadata size exceeds limit" * Maximum 20 characters per key. Otherwise, error "178" occurs: "Metadata key size exceeds limit" * A key cannot have the name `checkout.linkId`. Any value that you provide with this key is going to be replaced by the real payment link ID. |
+| `platformChargebackLogic` | `object \| null` | No | — |
+| `recurringProcessingModel` | `string \| null` | No | Defines a recurring payment type. Required when `storePaymentMethodMode` is set to **askForConsent** or **enabled**. Possible values: * **Subscription** – A transaction for a fixed or variable amount, which follows a fixed schedule. * **CardOnFile** – With a card-on-file (CoF) transaction, card details are stored to enable one-click or omnichannel journeys, or simply to streamline the checkout process. Any subscription not following a fixed schedule is also considered a card-on-file transaction. * **UnscheduledCardOnFile** – An unscheduled card-on-file (UCoF) transaction is a transaction that occurs on a non-fixed schedule and/or has variable amounts. For example, automatic top-ups when a cardholder's balance drops below a certain amount. |
+| `reference` | `string \| null` | No | A reference that is used to uniquely identify the payment in future communications about the payment status. |
+| `requiredShopperFields` | `string[] \| null` | No | List of fields that the shopper has to provide on the payment page before completing the payment. For more information, refer to [Provide shopper information](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#shopper-information). Possible values: * **billingAddress** – The address where to send the invoice. * **deliveryAddress** – The address where the purchased goods should be delivered. * **shopperEmail** – The shopper's email address. * **shopperName** – The shopper's full name. * **telephoneNumber** – The shopper's phone number. |
+| `returnUrl` | `string \| null` | No | Website URL used for redirection after payment is completed. If provided, a **Continue** button will be shown on the payment page. If shoppers select the button, they are redirected to the specified URL. |
+| `reusable` | `boolean \| null` | No | Indicates whether the payment link can be reused for multiple payments. If not provided, this defaults to **false** which means the link can be used for one successful payment only. |
+| `riskData` | `object \| null` | No | — |
+| `shopperEmail` | `string \| null` | No | The shopper's email address. |
+| `shopperLocale` | `string \| null` | No | The language to be used in the payment page, specified by a combination of a language and country code. For example, `en-US`. For a list of shopper locales that Pay by Link supports, refer to [Language and localization](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#language). |
+| `shopperName` | `object \| null` | No | — |
+| `shopperReference` | `string \| null` | No | Your reference to uniquely identify this shopper, for example user ID or account ID. The value is case-sensitive and must be at least three characters. &gt; Your reference must not include personally identifiable information (PII) such as name or email address. |
+| `shopperStatement` | `string \| null` | No | The text to be shown on the shopper's bank statement. We recommend sending a maximum of 22 characters, otherwise banks might truncate the string. Allowed characters: **a-z**, **A-Z**, **0-9**, spaces, and special characters **. , ' _ - ? + * /**. |
+| `showRemovePaymentMethodButton` | `boolean \| null` | No | Set to **false** to hide the button that lets the shopper remove a stored payment method. |
+| `socialSecurityNumber` | `string \| null` | No | The shopper's social security number. |
+| `splitCardFundingSources` | `boolean \| null` | No | Boolean value indicating whether the card payment method should be split into separate debit and credit options. |
+| `splits` | `object[] \| null` | No | An array of objects specifying how to split a payment when using [Adyen for Platforms](https://docs.adyen.com/platforms/process-payments#providing-split-information), [Classic Platforms integration](https://docs.adyen.com/classic-platforms/processing-payments#providing-split-information), or [Issuing](https://docs.adyen.com/issuing/manage-funds#split). |
+| `status` | `string \| null` | No | Status of the payment link. Possible values: * **active**: The link can be used to make payments. * **expired**: The expiry date for the payment link has passed. Shoppers can no longer use the link to make payments. * **completed**: The shopper completed the payment. * **paymentPending**: The shopper is in the process of making the payment. Applies to payment methods with an asynchronous flow. |
+| `store` | `string \| null` | No | The physical store, for which this payment is processed. |
+| `storePaymentMethodMode` | `string \| null` | No | Indicates if the details of the payment method will be stored for the shopper. Possible values: * **disabled** – No details will be stored (default). * **askForConsent** – If the `shopperReference` is provided, the Drop-in/Component shows a checkbox where the shopper can select to store their payment details for card payments. * **enabled** – If the `shopperReference` is provided, the details will be stored without asking the shopper for consent. When set to **askForConsent** or **enabled**, you must also include the `recurringProcessingModel` parameter. |
+| `telephoneNumber` | `string \| null` | No | The shopper's telephone number. The phone number must include a plus sign (+) and a country code (1-3 digits), followed by the number (4-15 digits). If the value you provide does not follow the guidelines, we do not submit it for authentication. &gt; Required for Visa and JCB transactions that require 3D Secure 2 authentication, if you did not include the `shopperEmail`. |
+| `themeId` | `string \| null` | No | A [theme](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#themes) to customize the appearance of the payment page. If not specified, the payment page is rendered according to the theme set as default in your Customer Area. |
+| `threeDS2RequestData` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The date when the payment link status was updated. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. |
+| `url` | `string \| null` | No | The URL at which the shopper can complete the payment. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationInfo full type">
+
+```text
+{
+  adyenLibrary?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  adyenPaymentSource?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  externalPlatform?: {
+    integrator?: string | null,
+    name?: string | null,
+    version?: string | null
+  } | null,
+  merchantApplication?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  merchantDevice?: {
+    os?: string | null,
+    osVersion?: string | null,
+    reference?: string | null
+  } | null,
+  shopperInteractionDevice?: {
+    locale?: string | null,
+    os?: string | null,
+    osVersion?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  houseNumberOrName?: string | null,
+  postalCode?: string | null,
+  stateOrProvince?: string | null,
+  street?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliveryAddress full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  houseNumberOrName?: string | null,
+  postalCode?: string | null,
+  stateOrProvince?: string | null,
+  street?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fundOrigin full type">
+
+```text
+{
+  billingAddress?: {
+    city?: string | null,
+    country?: string | null,
+    houseNumberOrName?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null,
+    street?: string | null
+  } | null,
+  shopperEmail?: string | null,
+  shopperName?: {
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  telephoneNumber?: string | null,
+  walletIdentifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fundRecipient full type">
+
+```text
+{
+  IBAN?: string | null,
+  billingAddress?: {
+    city?: string | null,
+    country?: string | null,
+    houseNumberOrName?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null,
+    street?: string | null
+  } | null,
+  paymentMethod?: {
+    billingSequenceNumber?: string | null,
+    brand?: string | null,
+    checkoutAttemptId?: string | null,
+    cupsecureplus.smscode?: string | null,
+    cvc?: string | null,
+    encryptedCard?: string | null,
+    encryptedCardNumber?: string | null,
+    encryptedExpiryMonth?: string | null,
+    encryptedExpiryYear?: string | null,
+    encryptedPassword?: string | null,
+    encryptedSecurityCode?: string | null,
+    expiryMonth?: string | null,
+    expiryYear?: string | null,
+    fastlaneData?: string | null,
+    fundingSource?: string | null,
+    holderName?: string | null,
+    networkPaymentReference?: string | null,
+    number?: string | null,
+    recurringDetailReference?: string | null,
+    sdkData?: string | null,
+    shopperNotificationReference?: string | null,
+    srcCorrelationId?: string | null,
+    srcDigitalCardId?: string | null,
+    srcScheme?: string | null,
+    srcTokenReference?: string | null,
+    storeClickToPayProfile?: boolean | null,
+    storedPaymentMethodId?: string | null,
+    threeDS2SdkVersion?: string | null,
+    type?: string | null
+  } | null,
+  shopperEmail?: string | null,
+  shopperName?: {
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  shopperReference?: string | null,
+  storedPaymentMethodId?: string | null,
+  subMerchant?: {
+    city?: string | null,
+    country?: string | null,
+    mcc?: string | null,
+    name?: string | null,
+    taxId?: string | null
+  } | null,
+  telephoneNumber?: string | null,
+  walletIdentifier?: string | null,
+  walletOwnerTaxId?: string | null,
+  walletPurpose?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installmentOptions full type">
+
+```text
+Record<string, {
+  maxValue?: number | null,
+  plans?: string[] | null,
+  preselectedValue?: number | null,
+  values?: number[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  amountExcludingTax?: number | null,
+  amountIncludingTax?: number | null,
+  brand?: string | null,
+  color?: string | null,
+  description?: string | null,
+  id?: string | null,
+  imageUrl?: string | null,
+  itemCategory?: string | null,
+  manufacturer?: string | null,
+  marketplaceSellerId?: string | null,
+  productUrl?: string | null,
+  quantity?: number | null,
+  receiverEmail?: string | null,
+  returnShippingCompany?: string | null,
+  returnTrackingNumber?: string | null,
+  returnTrackingUri?: string | null,
+  riskCategory?: string | null,
+  shippingCompany?: string | null,
+  shippingMethod?: string | null,
+  size?: string | null,
+  sku?: string | null,
+  taxAmount?: number | null,
+  taxPercentage?: number | null,
+  trackingNumber?: string | null,
+  trackingUri?: string | null,
+  upc?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="platformChargebackLogic full type">
+
+```text
+{
+  behavior?: string | null,
+  costAllocationAccount?: string | null,
+  targetAccount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="riskData full type">
+
+```text
+{
+  clientData?: string | null,
+  customFields?: Record<string, string> | null,
+  fraudOffset?: number | null,
+  profileReference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shopperName full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="splits full type">
+
+```text
+{
+  account?: string | null,
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  description?: string | null,
+  reference?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="threeDS2RequestData full type">
+
+```text
+{
+  homePhone?: {
+    cc?: string | null,
+    subscriber?: string | null
+  } | null,
+  mobilePhone?: {
+    cc?: string | null,
+    subscriber?: string | null
+  } | null,
+  threeDSRequestorChallengeInd?: string | null,
+  workPhone?: {
+    cc?: string | null,
+    subscriber?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentLinks.update`
+
+Update the status of a payment link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adyen.api.paymentLinks.update({ linkId: 'PL7F2W8CBLZVWGM3LLD8K8G6JN', status: 'expired' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | Unique identifier of the payment link. |
+| `status` | `expired` | Yes | Status of the payment link. Possible values: * **expired** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedPaymentMethods` | `string[] \| null` | No | List of payment methods to be presented to the shopper. To refer to payment methods, use their [payment method type](https://docs.adyen.com/payment-methods/payment-method-types). Example: `"allowedPaymentMethods":["ideal","applepay"]` |
+| `amount` | `object \| null` | No | — |
+| `applicationInfo` | `object \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+| `blockedPaymentMethods` | `string[] \| null` | No | List of payment methods to be hidden from the shopper. To refer to payment methods, use their [payment method type](https://docs.adyen.com/payment-methods/payment-method-types). Example: `"blockedPaymentMethods":["ideal","applepay"]` |
+| `captureDelayHours` | `number \| null` | No | The delay between the authorisation and scheduled auto-capture, specified in hours. |
+| `countryCode` | `string \| null` | No | The shopper's two-letter country code. |
+| `dateOfBirth` | `string \| null` | No | The shopper's date of birth. Format [ISO-8601](https://www.w3.org/TR/NOTE-datetime): YYYY-MM-DD |
+| `deliverAt` | `string \| null` | No | The date and time when the purchased goods should be delivered. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. |
+| `deliveryAddress` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A short description visible on the payment page. Maximum length: 280 characters. |
+| `expiresAt` | `string \| null` | No | The date when the payment link expires. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format with time zone offset: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. The maximum expiry date is 70 days after the payment link is created. If not provided, the payment link expires 24 hours after it was created. |
+| `fundOrigin` | `object \| null` | No | — |
+| `fundRecipient` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A unique identifier of the payment link. |
+| `installmentOptions` | `object \| null` | No | A set of key-value pairs that specifies the installment options available per payment method. The key must be a payment method name in lowercase. For example, **card** to specify installment options for all cards, or **visa** or **mc**. The value must be an object containing the installment options. |
+| `lineItems` | `object[] \| null` | No | Price and product information about the purchased items, to be included on the invoice sent to the shopper. &gt; This field is required for 3x 4x Oney, Affirm, Afterpay, Clearpay, Klarna, Ratepay, and Riverty. |
+| `manualCapture` | `boolean \| null` | No | Indicates if the payment must be [captured manually](https://docs.adyen.com/online-payments/capture). |
+| `mcc` | `string \| null` | No | The [merchant category code](https://en.wikipedia.org/wiki/Merchant_category_code) (MCC) is a four-digit number, which relates to a particular market segment. This code reflects the predominant activity that is conducted by the merchant. |
+| `merchantAccount` | `string \| null` | No | The merchant account identifier for which the payment link is created. |
+| `merchantOrderReference` | `string \| null` | No | This reference allows linking multiple transactions to each other for reporting purposes (for example, order auth-rate). The reference should be unique per billing cycle. |
+| `metadata` | `Record<string, string> \| null` | No | Metadata consists of entries, each of which includes a key and a value. Limitations: * Maximum 20 key-value pairs per request. Otherwise, error "177" occurs: "Metadata size exceeds limit" * Maximum 20 characters per key. Otherwise, error "178" occurs: "Metadata key size exceeds limit" * A key cannot have the name `checkout.linkId`. Any value that you provide with this key is going to be replaced by the real payment link ID. |
+| `platformChargebackLogic` | `object \| null` | No | — |
+| `recurringProcessingModel` | `string \| null` | No | Defines a recurring payment type. Required when `storePaymentMethodMode` is set to **askForConsent** or **enabled**. Possible values: * **Subscription** – A transaction for a fixed or variable amount, which follows a fixed schedule. * **CardOnFile** – With a card-on-file (CoF) transaction, card details are stored to enable one-click or omnichannel journeys, or simply to streamline the checkout process. Any subscription not following a fixed schedule is also considered a card-on-file transaction. * **UnscheduledCardOnFile** – An unscheduled card-on-file (UCoF) transaction is a transaction that occurs on a non-fixed schedule and/or has variable amounts. For example, automatic top-ups when a cardholder's balance drops below a certain amount. |
+| `reference` | `string \| null` | No | A reference that is used to uniquely identify the payment in future communications about the payment status. |
+| `requiredShopperFields` | `string[] \| null` | No | List of fields that the shopper has to provide on the payment page before completing the payment. For more information, refer to [Provide shopper information](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#shopper-information). Possible values: * **billingAddress** – The address where to send the invoice. * **deliveryAddress** – The address where the purchased goods should be delivered. * **shopperEmail** – The shopper's email address. * **shopperName** – The shopper's full name. * **telephoneNumber** – The shopper's phone number. |
+| `returnUrl` | `string \| null` | No | Website URL used for redirection after payment is completed. If provided, a **Continue** button will be shown on the payment page. If shoppers select the button, they are redirected to the specified URL. |
+| `reusable` | `boolean \| null` | No | Indicates whether the payment link can be reused for multiple payments. If not provided, this defaults to **false** which means the link can be used for one successful payment only. |
+| `riskData` | `object \| null` | No | — |
+| `shopperEmail` | `string \| null` | No | The shopper's email address. |
+| `shopperLocale` | `string \| null` | No | The language to be used in the payment page, specified by a combination of a language and country code. For example, `en-US`. For a list of shopper locales that Pay by Link supports, refer to [Language and localization](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#language). |
+| `shopperName` | `object \| null` | No | — |
+| `shopperReference` | `string \| null` | No | Your reference to uniquely identify this shopper, for example user ID or account ID. The value is case-sensitive and must be at least three characters. &gt; Your reference must not include personally identifiable information (PII) such as name or email address. |
+| `shopperStatement` | `string \| null` | No | The text to be shown on the shopper's bank statement. We recommend sending a maximum of 22 characters, otherwise banks might truncate the string. Allowed characters: **a-z**, **A-Z**, **0-9**, spaces, and special characters **. , ' _ - ? + * /**. |
+| `showRemovePaymentMethodButton` | `boolean \| null` | No | Set to **false** to hide the button that lets the shopper remove a stored payment method. |
+| `socialSecurityNumber` | `string \| null` | No | The shopper's social security number. |
+| `splitCardFundingSources` | `boolean \| null` | No | Boolean value indicating whether the card payment method should be split into separate debit and credit options. |
+| `splits` | `object[] \| null` | No | An array of objects specifying how to split a payment when using [Adyen for Platforms](https://docs.adyen.com/platforms/process-payments#providing-split-information), [Classic Platforms integration](https://docs.adyen.com/classic-platforms/processing-payments#providing-split-information), or [Issuing](https://docs.adyen.com/issuing/manage-funds#split). |
+| `status` | `string \| null` | No | Status of the payment link. Possible values: * **active**: The link can be used to make payments. * **expired**: The expiry date for the payment link has passed. Shoppers can no longer use the link to make payments. * **completed**: The shopper completed the payment. * **paymentPending**: The shopper is in the process of making the payment. Applies to payment methods with an asynchronous flow. |
+| `store` | `string \| null` | No | The physical store, for which this payment is processed. |
+| `storePaymentMethodMode` | `string \| null` | No | Indicates if the details of the payment method will be stored for the shopper. Possible values: * **disabled** – No details will be stored (default). * **askForConsent** – If the `shopperReference` is provided, the Drop-in/Component shows a checkbox where the shopper can select to store their payment details for card payments. * **enabled** – If the `shopperReference` is provided, the details will be stored without asking the shopper for consent. When set to **askForConsent** or **enabled**, you must also include the `recurringProcessingModel` parameter. |
+| `telephoneNumber` | `string \| null` | No | The shopper's telephone number. The phone number must include a plus sign (+) and a country code (1-3 digits), followed by the number (4-15 digits). If the value you provide does not follow the guidelines, we do not submit it for authentication. &gt; Required for Visa and JCB transactions that require 3D Secure 2 authentication, if you did not include the `shopperEmail`. |
+| `themeId` | `string \| null` | No | A [theme](https://docs.adyen.com/unified-commerce/pay-by-link/payment-links/api#themes) to customize the appearance of the payment page. If not specified, the payment page is rendered according to the theme set as default in your Customer Area. |
+| `threeDS2RequestData` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The date when the payment link status was updated. [ISO 8601](https://www.w3.org/TR/NOTE-datetime) format: YYYY-MM-DDThh:mm:ss+TZD, for example, **2020-12-18T10:15:30+01:00**. |
+| `url` | `string \| null` | No | The URL at which the shopper can complete the payment. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applicationInfo full type">
+
+```text
+{
+  adyenLibrary?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  adyenPaymentSource?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  externalPlatform?: {
+    integrator?: string | null,
+    name?: string | null,
+    version?: string | null
+  } | null,
+  merchantApplication?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  merchantDevice?: {
+    os?: string | null,
+    osVersion?: string | null,
+    reference?: string | null
+  } | null,
+  shopperInteractionDevice?: {
+    locale?: string | null,
+    os?: string | null,
+    osVersion?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  houseNumberOrName?: string | null,
+  postalCode?: string | null,
+  stateOrProvince?: string | null,
+  street?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliveryAddress full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  houseNumberOrName?: string | null,
+  postalCode?: string | null,
+  stateOrProvince?: string | null,
+  street?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fundOrigin full type">
+
+```text
+{
+  billingAddress?: {
+    city?: string | null,
+    country?: string | null,
+    houseNumberOrName?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null,
+    street?: string | null
+  } | null,
+  shopperEmail?: string | null,
+  shopperName?: {
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  telephoneNumber?: string | null,
+  walletIdentifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fundRecipient full type">
+
+```text
+{
+  IBAN?: string | null,
+  billingAddress?: {
+    city?: string | null,
+    country?: string | null,
+    houseNumberOrName?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null,
+    street?: string | null
+  } | null,
+  paymentMethod?: {
+    billingSequenceNumber?: string | null,
+    brand?: string | null,
+    checkoutAttemptId?: string | null,
+    cupsecureplus.smscode?: string | null,
+    cvc?: string | null,
+    encryptedCard?: string | null,
+    encryptedCardNumber?: string | null,
+    encryptedExpiryMonth?: string | null,
+    encryptedExpiryYear?: string | null,
+    encryptedPassword?: string | null,
+    encryptedSecurityCode?: string | null,
+    expiryMonth?: string | null,
+    expiryYear?: string | null,
+    fastlaneData?: string | null,
+    fundingSource?: string | null,
+    holderName?: string | null,
+    networkPaymentReference?: string | null,
+    number?: string | null,
+    recurringDetailReference?: string | null,
+    sdkData?: string | null,
+    shopperNotificationReference?: string | null,
+    srcCorrelationId?: string | null,
+    srcDigitalCardId?: string | null,
+    srcScheme?: string | null,
+    srcTokenReference?: string | null,
+    storeClickToPayProfile?: boolean | null,
+    storedPaymentMethodId?: string | null,
+    threeDS2SdkVersion?: string | null,
+    type?: string | null
+  } | null,
+  shopperEmail?: string | null,
+  shopperName?: {
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  shopperReference?: string | null,
+  storedPaymentMethodId?: string | null,
+  subMerchant?: {
+    city?: string | null,
+    country?: string | null,
+    mcc?: string | null,
+    name?: string | null,
+    taxId?: string | null
+  } | null,
+  telephoneNumber?: string | null,
+  walletIdentifier?: string | null,
+  walletOwnerTaxId?: string | null,
+  walletPurpose?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="installmentOptions full type">
+
+```text
+Record<string, {
+  maxValue?: number | null,
+  plans?: string[] | null,
+  preselectedValue?: number | null,
+  values?: number[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  amountExcludingTax?: number | null,
+  amountIncludingTax?: number | null,
+  brand?: string | null,
+  color?: string | null,
+  description?: string | null,
+  id?: string | null,
+  imageUrl?: string | null,
+  itemCategory?: string | null,
+  manufacturer?: string | null,
+  marketplaceSellerId?: string | null,
+  productUrl?: string | null,
+  quantity?: number | null,
+  receiverEmail?: string | null,
+  returnShippingCompany?: string | null,
+  returnTrackingNumber?: string | null,
+  returnTrackingUri?: string | null,
+  riskCategory?: string | null,
+  shippingCompany?: string | null,
+  shippingMethod?: string | null,
+  size?: string | null,
+  sku?: string | null,
+  taxAmount?: number | null,
+  taxPercentage?: number | null,
+  trackingNumber?: string | null,
+  trackingUri?: string | null,
+  upc?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="platformChargebackLogic full type">
+
+```text
+{
+  behavior?: string | null,
+  costAllocationAccount?: string | null,
+  targetAccount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="riskData full type">
+
+```text
+{
+  clientData?: string | null,
+  customFields?: Record<string, string> | null,
+  fraudOffset?: number | null,
+  profileReference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shopperName full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="splits full type">
+
+```text
+{
+  account?: string | null,
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  description?: string | null,
+  reference?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="threeDS2RequestData full type">
+
+```text
+{
+  homePhone?: {
+    cc?: string | null,
+    subscriber?: string | null
+  } | null,
+  mobilePhone?: {
+    cc?: string | null,
+    subscriber?: string | null
+  } | null,
+  threeDSRequestorChallengeInd?: string | null,
+  workPhone?: {
+    cc?: string | null,
+    subscriber?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

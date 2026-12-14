@@ -1,0 +1,638 @@
+---
+title: "NationBuilder API: Events"
+sidebarTitle: "Events"
+description: "NationBuilder API reference for Events: 5 `nationbuilder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NationBuilder API reference](/plugins/nationbuilder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Create events with the provided payload. Events must be created with a page resource, which can be sideposted as shown in the example payload. Events must also have a start_at time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.events.create({
+	data: {
+		type: 'events',
+		attributes: { content: 'Event description' },
+	},
+	included: [{
+		type: 'pages',
+		'temp-id': 'new-id',
+		attributes: {
+			site_id: '1',
+			parent_id: '1',
+			author_id: '1',
+			external_id: 'abc',
+			slug: 'your-slug',
+			status: 'unlisted',
+			name: 'Page Name',
+			headline: 'Page headline',
+			title: 'Page Title',
+			excerpt: 'Page excerpt...',
+			page_type_name: 'Event',
+			permission_level: 'anyone',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(auto_response_broadcaster \| event_ticket_levels \| page \| point_person \| rsvps \| tracking_code)[]` | No | Comma-delimited list of sideloaded resources to include as part of the event index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[events]` | `(accept_rsvps \| additional_rsvps_count \| allow_guests \| attending_count \| auto_response_broadcaster_id \| auto_response_content \| auto_response_subject \| capacity_count \| contact_email \| contact_email_private \| contact_name \| contact_phone_number \| contact_phone_private \| content \| donation_tracking_code_id \| duration \| event_form_address \| event_form_phone \| gather_volunteers \| page_id \| point_person_id \| private \| sends_auto_response \| show_guests \| start_at \| time_zone \| user_ticket_currency \| user_ticket_price_in_cents \| user_ticket_purchase_url \| uses_shifts \| uses_tickets \| venue_name)[]` | No | Comma-delimited list of event attributes to only return in the response |
+| `extra_fields[events]` | `venue_address[]` | No | Comma-delimited list of extra event attributes, which are only returned in the response if requested. |
+| `data` | `object` | Yes | — |
+| `included` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: events,
+  attributes?: {
+    accept_rsvps?: boolean,
+    additional_rsvps_count?: number | null,
+    allow_guests?: boolean | null,
+    attending_count?: number | null,
+    auto_response_broadcaster_id?: string | null,
+    auto_response_content?: string | null,
+    auto_response_subject?: string | null,
+    capacity_count?: number | null,
+    contact_email?: string | null,
+    contact_email_private?: boolean | null,
+    contact_name?: string | null,
+    contact_phone_number?: string | null,
+    contact_phone_private?: boolean | null,
+    content?: string | null,
+    donation_tracking_code_id?: string | null,
+    duration?: number | null,
+    event_form_address?: required | optional | hidden | null,
+    event_form_phone?: required | optional | hidden | null,
+    gather_volunteers?: boolean | null,
+    point_person_id?: string | null,
+    private?: boolean | null,
+    sends_auto_response?: boolean | null,
+    show_guests?: boolean | null,
+    start_at?: string | null,
+    time_zone?: Abu Dhabi | Adelaide | Alaska | Almaty | America/Adak | America/Edmonton | America/Inuvik | America/Vancouver | America/Winnipeg | American Samoa | Amsterdam | Antarctica/Troll | Arizona | Astana | Athens | Atlantic Time (Canada) | Auckland | Australia/Eucla | Australia/Lord_Howe | Azores | Baghdad | Baku | Bangkok | Beijing | Belgrade | Berlin | Bern | Bogota | Brasilia | Bratislava | Brisbane | Brussels | Bucharest | Budapest | Buenos Aires | Cairo | Canada/Yukon | Canberra | Cape Verde Is. | Caracas | Casablanca | Central America | Central Time (US & Canada) | Chatham Is. | Chennai | Chihuahua | Chongqing | Copenhagen | Darwin | Dhaka | Dublin | Eastern Time (US & Canada) | Edinburgh | Ekaterinburg | Fiji | Georgetown | Greenland | Guadalajara | Guam | Hanoi | Harare | Hawaii | Helsinki | Hobart | Hong Kong | Indiana (East) | International Date Line West | Irkutsk | Islamabad | Istanbul | Jakarta | Jerusalem | Kabul | Kaliningrad | Kamchatka | Karachi | Kathmandu | Kolkata | Krasnoyarsk | Kuala Lumpur | Kuwait | Kyiv | La Paz | Lima | Lisbon | Ljubljana | London | Madrid | Magadan | Marshall Is. | Mazatlan | Melbourne | Mexico City | Mid-Atlantic | Midway Island | Minsk | Monrovia | Monterrey | Montevideo | Moscow | Mountain Time (US & Canada) | Mumbai | Muscat | Nairobi | New Caledonia | New Delhi | Newfoundland | Novosibirsk | Nuku'alofa | Osaka | Pacific Time (US & Canada) | Pacific/Gambier | Pacific/Kiritimati | Pacific/Marquesas | Pacific/Pitcairn | Paris | Perth | Port Moresby | Prague | Pretoria | Puerto Rico | Quito | Rangoon | Riga | Riyadh | Rome | Samara | Samoa | Santiago | Sapporo | Sarajevo | Saskatchewan | Seoul | Singapore | Skopje | Sofia | Solomon Is. | Srednekolymsk | Sri Jayawardenepura | St. Petersburg | Stockholm | Sydney | Taipei | Tallinn | Tashkent | Tbilisi | Tehran | Tijuana | Tokelau Is. | Tokyo | UTC | Ulaanbaatar | Urumqi | Vienna | Vilnius | Vladivostok | Volgograd | Warsaw | Wellington | West Central Africa | Yakutsk | Yerevan | Zagreb | Zurich | null,
+    user_ticket_currency?: string | null,
+    user_ticket_price_in_cents?: number | null,
+    user_ticket_purchase_url?: string | null,
+    uses_shifts?: boolean | null,
+    uses_tickets?: boolean | null,
+    venue_name?: string | null,
+    venue_address_attributes?: {
+    } | null
+  },
+  relationships?: {
+    page?: {
+      data?: {
+        type: pages,
+        id?: string,
+        temp-id?: string,
+        method?: create | update | destroy | disassociate
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: pages,
+  temp-id?: string,
+  attributes?: {
+    author_id?: string | null,
+    excerpt?: string | null,
+    external_id?: string | null,
+    headline?: string | null,
+    name?: string,
+    parent_id?: string | null,
+    permission_level?: anyone | logged_in | members | control_panel_users | admins,
+    site_id?: string,
+    slug?: string,
+    status?: archived | deleted | expired | hidden | published | rule_violated | unlisted,
+    title?: string,
+    page_type_name?: Event
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    accept_rsvps?: boolean | null,
+    additional_rsvps_count?: number | null | null,
+    allow_guests?: boolean | null | null,
+    attending_count?: number | null | null,
+    auto_response_broadcaster_id?: string | null | null,
+    auto_response_content?: string | null | null,
+    auto_response_subject?: string | null | null,
+    capacity_count?: number | null | null,
+    contact_email?: string | null | null,
+    contact_email_private?: boolean | null | null,
+    contact_name?: string | null | null,
+    contact_phone_number?: string | null | null,
+    contact_phone_private?: boolean | null | null,
+    content?: string | null | null,
+    donation_tracking_code_id?: string | null | null,
+    duration?: number | null | null,
+    event_form_address?: string | null | null,
+    event_form_phone?: string | null | null,
+    gather_volunteers?: boolean | null | null,
+    point_person_id?: string | null | null,
+    private?: boolean | null | null,
+    sends_auto_response?: boolean | null | null,
+    show_guests?: boolean | null | null,
+    start_at?: string | null | null,
+    time_zone?: string | null | null,
+    user_ticket_currency?: string | null | null,
+    user_ticket_price_in_cents?: number | null | null,
+    user_ticket_purchase_url?: string | null | null,
+    uses_shifts?: boolean | null | null,
+    uses_tickets?: boolean | null | null,
+    venue_name?: string | null | null,
+    page_id?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`events.delete`
+
+Permanently removes the event that matches the given ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.events.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(auto_response_broadcaster \| event_ticket_levels \| page \| point_person \| rsvps \| tracking_code)[]` | No | Comma-delimited list of sideloaded resources to include as part of the event response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[events]` | `(accept_rsvps \| additional_rsvps_count \| allow_guests \| attending_count \| auto_response_broadcaster_id \| auto_response_content \| auto_response_subject \| capacity_count \| contact_email \| contact_email_private \| contact_name \| contact_phone_number \| contact_phone_private \| content \| donation_tracking_code_id \| duration \| event_form_address \| event_form_phone \| gather_volunteers \| page_id \| point_person_id \| private \| sends_auto_response \| show_guests \| start_at \| time_zone \| user_ticket_currency \| user_ticket_price_in_cents \| user_ticket_purchase_url \| uses_shifts \| uses_tickets \| venue_name)[]` | No | Comma-delimited list of event attributes to only return in the response |
+| `extra_fields[events]` | `venue_address[]` | No | Comma-delimited list of extra event attributes, which are only returned in the response if requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`events.get`
+
+Returns the event that matches the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.events.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(auto_response_broadcaster \| event_ticket_levels \| page \| point_person \| rsvps \| tracking_code)[]` | No | Comma-delimited list of sideloaded resources to include as part of the event response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[events]` | `(accept_rsvps \| additional_rsvps_count \| allow_guests \| attending_count \| auto_response_broadcaster_id \| auto_response_content \| auto_response_subject \| capacity_count \| contact_email \| contact_email_private \| contact_name \| contact_phone_number \| contact_phone_private \| content \| donation_tracking_code_id \| duration \| event_form_address \| event_form_phone \| gather_volunteers \| page_id \| point_person_id \| private \| sends_auto_response \| show_guests \| start_at \| time_zone \| user_ticket_currency \| user_ticket_price_in_cents \| user_ticket_purchase_url \| uses_shifts \| uses_tickets \| venue_name)[]` | No | Comma-delimited list of event attributes to only return in the response |
+| `extra_fields[events]` | `venue_address[]` | No | Comma-delimited list of extra event attributes, which are only returned in the response if requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    accept_rsvps?: boolean | null,
+    additional_rsvps_count?: number | null | null,
+    allow_guests?: boolean | null | null,
+    attending_count?: number | null | null,
+    auto_response_broadcaster_id?: string | null | null,
+    auto_response_content?: string | null | null,
+    auto_response_subject?: string | null | null,
+    capacity_count?: number | null | null,
+    contact_email?: string | null | null,
+    contact_email_private?: boolean | null | null,
+    contact_name?: string | null | null,
+    contact_phone_number?: string | null | null,
+    contact_phone_private?: boolean | null | null,
+    content?: string | null | null,
+    donation_tracking_code_id?: string | null | null,
+    duration?: number | null | null,
+    event_form_address?: string | null | null,
+    event_form_phone?: string | null | null,
+    gather_volunteers?: boolean | null | null,
+    point_person_id?: string | null | null,
+    private?: boolean | null | null,
+    sends_auto_response?: boolean | null | null,
+    show_guests?: boolean | null | null,
+    start_at?: string | null | null,
+    time_zone?: string | null | null,
+    user_ticket_currency?: string | null | null,
+    user_ticket_price_in_cents?: number | null | null,
+    user_ticket_purchase_url?: string | null | null,
+    uses_shifts?: boolean | null | null,
+    uses_tickets?: boolean | null | null,
+    venue_name?: string | null | null,
+    page_id?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+Lists all events within a nation.
+
+**Risk:** `read`
+
+```ts
+await corsair.nationbuilder.api.events.list({ 'page[number]': '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(auto_response_broadcaster \| event_ticket_levels \| page \| point_person \| rsvps \| tracking_code)[]` | No | Comma-delimited list of sideloaded resources to include as part of the event index response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[events]` | `(accept_rsvps \| additional_rsvps_count \| allow_guests \| attending_count \| auto_response_broadcaster_id \| auto_response_content \| auto_response_subject \| capacity_count \| contact_email \| contact_email_private \| contact_name \| contact_phone_number \| contact_phone_private \| content \| donation_tracking_code_id \| duration \| event_form_address \| event_form_phone \| gather_volunteers \| page_id \| point_person_id \| private \| sends_auto_response \| show_guests \| start_at \| time_zone \| user_ticket_currency \| user_ticket_price_in_cents \| user_ticket_purchase_url \| uses_shifts \| uses_tickets \| venue_name)[]` | No | Comma-delimited list of event attributes to only return in the response |
+| `extra_fields[events]` | `venue_address[]` | No | Comma-delimited list of extra event attributes, which are only returned in the response if requested. |
+| `page[number]` | `string` | No | Page number to list (starting at 1) |
+| `page[size]` | `string` | No | Number of results to display per page (default: 20, max: 100, min: 1) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of resource objects for this collection; each resource binds its concrete item schema here via allOf composition. |
+| `links` | `object \| null` | No | JSON:API pagination links for the pages of a collection. A key whose page is unavailable, or that the server's pagination strategy does not provide, is omitted or null. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document, such as requested statistics. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    accept_rsvps?: boolean | null,
+    additional_rsvps_count?: number | null | null,
+    allow_guests?: boolean | null | null,
+    attending_count?: number | null | null,
+    auto_response_broadcaster_id?: string | null | null,
+    auto_response_content?: string | null | null,
+    auto_response_subject?: string | null | null,
+    capacity_count?: number | null | null,
+    contact_email?: string | null | null,
+    contact_email_private?: boolean | null | null,
+    contact_name?: string | null | null,
+    contact_phone_number?: string | null | null,
+    contact_phone_private?: boolean | null | null,
+    content?: string | null | null,
+    donation_tracking_code_id?: string | null | null,
+    duration?: number | null | null,
+    event_form_address?: string | null | null,
+    event_form_phone?: string | null | null,
+    gather_volunteers?: boolean | null | null,
+    point_person_id?: string | null | null,
+    private?: boolean | null | null,
+    sends_auto_response?: boolean | null | null,
+    show_guests?: boolean | null | null,
+    start_at?: string | null | null,
+    time_zone?: string | null | null,
+    user_ticket_currency?: string | null | null,
+    user_ticket_price_in_cents?: number | null | null,
+    user_ticket_purchase_url?: string | null | null,
+    uses_shifts?: boolean | null | null,
+    uses_tickets?: boolean | null | null,
+    venue_name?: string | null | null,
+    page_id?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  first?: string | null | null,
+  last?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`events.update`
+
+Updates an existing event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nationbuilder.api.events.update({
+	id: '1',
+	data: {
+		id: '1',
+		type: 'events',
+		attributes: { content: 'Event description' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `include` | `(auto_response_broadcaster \| event_ticket_levels \| page \| point_person \| rsvps \| tracking_code)[]` | No | Comma-delimited list of sideloaded resources to include as part of the event response. See guidance [here](https://support.nationbuilder.com/en/articles/9899245-api-v2-walkthrough#h_2d5333adab) about sideloading large numbers of resources and pagination. |
+| `fields[events]` | `(accept_rsvps \| additional_rsvps_count \| allow_guests \| attending_count \| auto_response_broadcaster_id \| auto_response_content \| auto_response_subject \| capacity_count \| contact_email \| contact_email_private \| contact_name \| contact_phone_number \| contact_phone_private \| content \| donation_tracking_code_id \| duration \| event_form_address \| event_form_phone \| gather_volunteers \| page_id \| point_person_id \| private \| sends_auto_response \| show_guests \| start_at \| time_zone \| user_ticket_currency \| user_ticket_price_in_cents \| user_ticket_purchase_url \| uses_shifts \| uses_tickets \| venue_name)[]` | No | Comma-delimited list of event attributes to only return in the response |
+| `extra_fields[events]` | `venue_address[]` | No | Comma-delimited list of extra event attributes, which are only returned in the response if requested. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: events,
+  attributes?: {
+    accept_rsvps?: boolean,
+    additional_rsvps_count?: number | null,
+    allow_guests?: boolean | null,
+    attending_count?: number | null,
+    auto_response_broadcaster_id?: string | null,
+    auto_response_content?: string | null,
+    auto_response_subject?: string | null,
+    capacity_count?: number | null,
+    contact_email?: string | null,
+    contact_email_private?: boolean | null,
+    contact_name?: string | null,
+    contact_phone_number?: string | null,
+    contact_phone_private?: boolean | null,
+    content?: string | null,
+    donation_tracking_code_id?: string | null,
+    duration?: number | null,
+    event_form_address?: required | optional | hidden | null,
+    event_form_phone?: required | optional | hidden | null,
+    gather_volunteers?: boolean | null,
+    point_person_id?: string | null,
+    private?: boolean | null,
+    sends_auto_response?: boolean | null,
+    show_guests?: boolean | null,
+    start_at?: string | null,
+    time_zone?: Abu Dhabi | Adelaide | Alaska | Almaty | America/Adak | America/Edmonton | America/Inuvik | America/Vancouver | America/Winnipeg | American Samoa | Amsterdam | Antarctica/Troll | Arizona | Astana | Athens | Atlantic Time (Canada) | Auckland | Australia/Eucla | Australia/Lord_Howe | Azores | Baghdad | Baku | Bangkok | Beijing | Belgrade | Berlin | Bern | Bogota | Brasilia | Bratislava | Brisbane | Brussels | Bucharest | Budapest | Buenos Aires | Cairo | Canada/Yukon | Canberra | Cape Verde Is. | Caracas | Casablanca | Central America | Central Time (US & Canada) | Chatham Is. | Chennai | Chihuahua | Chongqing | Copenhagen | Darwin | Dhaka | Dublin | Eastern Time (US & Canada) | Edinburgh | Ekaterinburg | Fiji | Georgetown | Greenland | Guadalajara | Guam | Hanoi | Harare | Hawaii | Helsinki | Hobart | Hong Kong | Indiana (East) | International Date Line West | Irkutsk | Islamabad | Istanbul | Jakarta | Jerusalem | Kabul | Kaliningrad | Kamchatka | Karachi | Kathmandu | Kolkata | Krasnoyarsk | Kuala Lumpur | Kuwait | Kyiv | La Paz | Lima | Lisbon | Ljubljana | London | Madrid | Magadan | Marshall Is. | Mazatlan | Melbourne | Mexico City | Mid-Atlantic | Midway Island | Minsk | Monrovia | Monterrey | Montevideo | Moscow | Mountain Time (US & Canada) | Mumbai | Muscat | Nairobi | New Caledonia | New Delhi | Newfoundland | Novosibirsk | Nuku'alofa | Osaka | Pacific Time (US & Canada) | Pacific/Gambier | Pacific/Kiritimati | Pacific/Marquesas | Pacific/Pitcairn | Paris | Perth | Port Moresby | Prague | Pretoria | Puerto Rico | Quito | Rangoon | Riga | Riyadh | Rome | Samara | Samoa | Santiago | Sapporo | Sarajevo | Saskatchewan | Seoul | Singapore | Skopje | Sofia | Solomon Is. | Srednekolymsk | Sri Jayawardenepura | St. Petersburg | Stockholm | Sydney | Taipei | Tallinn | Tashkent | Tbilisi | Tehran | Tijuana | Tokelau Is. | Tokyo | UTC | Ulaanbaatar | Urumqi | Vienna | Vilnius | Vladivostok | Volgograd | Warsaw | Wellington | West Central Africa | Yakutsk | Yerevan | Zagreb | Zurich | null,
+    user_ticket_currency?: string | null,
+    user_ticket_price_in_cents?: number | null,
+    user_ticket_purchase_url?: string | null,
+    uses_shifts?: boolean | null,
+    uses_tickets?: boolean | null,
+    venue_name?: string | null,
+    venue_address_attributes?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A JSON:API resource identifier object, the type/id pair that uniquely identifies a single resource. |
+| `included` | `object[] \| null` | No | Sideloaded resources requested via the include query parameter. Each entry is a full resource object whose shape is documented under its own resource type. |
+| `meta` | `object \| null` | No | Non-standard information about the document. Empty unless the endpoint has metadata to convey. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    accept_rsvps?: boolean | null,
+    additional_rsvps_count?: number | null | null,
+    allow_guests?: boolean | null | null,
+    attending_count?: number | null | null,
+    auto_response_broadcaster_id?: string | null | null,
+    auto_response_content?: string | null | null,
+    auto_response_subject?: string | null | null,
+    capacity_count?: number | null | null,
+    contact_email?: string | null | null,
+    contact_email_private?: boolean | null | null,
+    contact_name?: string | null | null,
+    contact_phone_number?: string | null | null,
+    contact_phone_private?: boolean | null | null,
+    content?: string | null | null,
+    donation_tracking_code_id?: string | null | null,
+    duration?: number | null | null,
+    event_form_address?: string | null | null,
+    event_form_phone?: string | null | null,
+    gather_volunteers?: boolean | null | null,
+    point_person_id?: string | null | null,
+    private?: boolean | null | null,
+    sends_auto_response?: boolean | null | null,
+    show_guests?: boolean | null | null,
+    start_at?: string | null | null,
+    time_zone?: string | null | null,
+    user_ticket_currency?: string | null | null,
+    user_ticket_price_in_cents?: number | null | null,
+    user_ticket_purchase_url?: string | null | null,
+    uses_shifts?: boolean | null | null,
+    uses_tickets?: boolean | null | null,
+    venue_name?: string | null | null,
+    page_id?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

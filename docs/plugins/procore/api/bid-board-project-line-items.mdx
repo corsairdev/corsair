@@ -1,0 +1,626 @@
+---
+title: "Procore API: Bid Board Project Line Items"
+sidebarTitle: "Bid Board Project Line Items"
+description: "Procore API reference for Bid Board Project Line Items: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEstimateInProposal
+
+`bidBoardProjectLineItems.createEstimateInProposal`
+
+Create an estimate line item in the proposal. Provide either `type` (e.g. `LINEAR`, `AREA`) or `cost_item.unit` (e.g. `FT`, `SQ_FT`); the other is inferred from what you supply. If both are provided, they must be compatible or the request is rejected with 400.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bidBoardProjectLineItems.createEstimateInProposal({
+	proposal_id: '184219',
+	company_id: '8',
+	bid_board_project_id: '354897',
+	type: 'COUNT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+| `name` | `string \| null` | No | Display name of the line item. |
+| `group_id` | `string \| null` | No | Line item group ID. Omit or leave empty to use the default group. |
+| `cost_item` | `object \| null` | No | Cost item associated with the line item. Provide custom pricing or omit to use a generic cost item based on type. When provided, the entire cost item is replaced (no partial updates). At least one of `cost_item.unit` or `type` must be provided so the line item's measurement basis is determined. |
+| `labor_factor` | `number \| null` | No | Labor difficulty factor applied to the cost item. |
+| `quantity` | `number` | No | Quantity from the estimating table (manual entry). Updated when using estimating or takeoff tab. |
+| `tag` | `string \| null` | No | Optional tag for filtering or grouping. |
+| `type` | `UNKNOWN \| COUNT \| DESIGN \| LINEAR \| LINEAR_WITH_DROP \| LINEAR_AVG_WITH_DROP \| LINEAR_EACH \| AREA \| VERTICAL_AREA \| NONE \| null` | No | How the line item quantity is measured (count, linear, area, etc.). At least one of `type` or `cost_item.unit` must be provided; the other is inferred when omitted. If both are provided, they must be compatible (see endpoint description). |
+
+<AccordionGroup>
+<Accordion title="cost_item full type">
+
+```text
+{
+  type?: PART | ASSEMBLY | CUSTOM | EQUIPMENT | SUBCONTRACTOR | TRAVEL | LABOR,
+  name?: string | null,
+  description?: string | null,
+  unit_cost?: number,
+  unit_labor?: number,
+  labor_time_unit?: MINUTES | HOURS | DAYS | WEEKS | MONTHS,
+  unit_labor_cost?: number,
+  manufacturer?: string | null,
+  catalog_number?: string | null,
+  url?: string | null,
+  supplier?: string | null,
+  waste?: number | null,
+  material_waste?: number | null,
+  item_margin?: number | null,
+  labor_margin?: number | null,
+  unit_labor_rate?: number | null,
+  is_untaxed?: boolean,
+  unit?: EA | FT | SQ_FT | CU_FT | GAL | LB | YD | SQ_YD | CU_YD | SQUARE | NONE | MINUTES | HOURS | DAYS | TON | WEEKS | MONTHS | LUMP_SUM,
+  notes?: string | null,
+  id?: string | null,
+  color?: string | null,
+  symbol_id?: string | null,
+  delivery_unit?: number | null,
+  catalog_id?: string | null,
+  parts?: {
+    type?: PART | ASSEMBLY | CUSTOM | EQUIPMENT | SUBCONTRACTOR | TRAVEL | LABOR,
+    name?: string | null,
+    description?: string | null,
+    unit_cost?: number,
+    unit_labor?: number,
+    labor_time_unit?: MINUTES | HOURS | DAYS | WEEKS | MONTHS,
+    unit_labor_cost?: number,
+    manufacturer?: string | null,
+    catalog_number?: string | null,
+    url?: string | null,
+    supplier?: string | null,
+    waste?: number | null,
+    material_waste?: number | null,
+    item_margin?: number | null,
+    labor_margin?: number | null,
+    unit_labor_rate?: number | null,
+    is_untaxed?: boolean,
+    unit?: EA | FT | SQ_FT | CU_FT | GAL | LB | YD | SQ_YD | CU_YD | SQUARE | NONE | MINUTES | HOURS | DAYS | TON | WEEKS | MONTHS | LUMP_SUM,
+    notes?: string | null,
+    multiplier?: number,
+    multiplier_string?: string | null,
+    dynamic_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null | null,
+  group_id?: string | number | null | null,
+  cost_item?: {
+    type?: string | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    unit_cost?: number | string | null,
+    unit_labor?: number | string | null,
+    labor_time_unit?: string | null,
+    unit_labor_cost?: number | string | null,
+    manufacturer?: string | number | null | null,
+    catalog_number?: string | number | null | null,
+    url?: string | number | null | null,
+    supplier?: string | number | null | null,
+    waste?: number | string | null | null,
+    material_waste?: number | string | null | null,
+    item_margin?: number | string | null | null,
+    labor_margin?: number | string | null | null,
+    unit_labor_rate?: number | string | null | null,
+    is_untaxed?: boolean | null,
+    unit?: string | null,
+    notes?: string | number | null | null,
+    id?: string | number | null | null,
+    color?: string | number | null | null,
+    symbol_id?: string | number | null | null,
+    delivery_unit?: number | string | null | null,
+    catalog_id?: string | number | null | null,
+    parts?: {
+      type?: string | null,
+      name?: string | number | null | null,
+      description?: string | number | null | null,
+      unit_cost?: number | string | null,
+      unit_labor?: number | string | null,
+      labor_time_unit?: string | null,
+      unit_labor_cost?: number | string | null,
+      manufacturer?: string | number | null | null,
+      catalog_number?: string | number | null | null,
+      url?: string | number | null | null,
+      supplier?: string | number | null | null,
+      waste?: number | string | null | null,
+      material_waste?: number | string | null | null,
+      item_margin?: number | string | null | null,
+      labor_margin?: number | string | null | null,
+      unit_labor_rate?: number | string | null | null,
+      is_untaxed?: boolean | null,
+      unit?: string | null,
+      notes?: string | number | null | null,
+      multiplier?: number | string | null,
+      multiplier_string?: string | number | null | null,
+      dynamic_type?: string | number | null | null
+    }[] | null | null
+  } | null | null,
+  labor_factor?: number | string | null | null,
+  quantity?: number | string | null,
+  tag?: string | number | null | null,
+  id?: string | number | null | null,
+  type?: string | null,
+  takeoff_quantity?: number | string | null,
+  item_cost?: number | string | null,
+  item_sales?: number | string | null,
+  labor_cost?: number | string | null,
+  labor_sales?: number | string | null,
+  profit?: number | string | null,
+  updated_at?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEstimateFromProposal
+
+`bidBoardProjectLineItems.deleteEstimateFromProposal`
+
+Delete an estimate line item from the proposal. Company-level: takes the company id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bidBoardProjectLineItems.deleteEstimateFromProposal({
+	proposal_id: '184219',
+	line_item_id: '403236',
+	company_id: '8',
+	bid_board_project_id: '354897',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `line_item_id` | `string` | Yes | Line Item Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getById
+
+`bidBoardProjectLineItems.getById`
+
+Retrieve a line item by Id. Company-level: takes the company id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidBoardProjectLineItems.getById({
+	proposal_id: '184219',
+	line_item_id: '403236',
+	company_id: '8',
+	bid_board_project_id: '354897',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `line_item_id` | `string` | Yes | Line Item Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null | null,
+  group_id?: string | number | null | null,
+  cost_item?: {
+    type?: string | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    unit_cost?: number | string | null,
+    unit_labor?: number | string | null,
+    labor_time_unit?: string | null,
+    unit_labor_cost?: number | string | null,
+    manufacturer?: string | number | null | null,
+    catalog_number?: string | number | null | null,
+    url?: string | number | null | null,
+    supplier?: string | number | null | null,
+    waste?: number | string | null | null,
+    material_waste?: number | string | null | null,
+    item_margin?: number | string | null | null,
+    labor_margin?: number | string | null | null,
+    unit_labor_rate?: number | string | null | null,
+    is_untaxed?: boolean | null,
+    unit?: string | null,
+    notes?: string | number | null | null,
+    id?: string | number | null | null,
+    color?: string | number | null | null,
+    symbol_id?: string | number | null | null,
+    delivery_unit?: number | string | null | null,
+    catalog_id?: string | number | null | null,
+    parts?: {
+      type?: string | null,
+      name?: string | number | null | null,
+      description?: string | number | null | null,
+      unit_cost?: number | string | null,
+      unit_labor?: number | string | null,
+      labor_time_unit?: string | null,
+      unit_labor_cost?: number | string | null,
+      manufacturer?: string | number | null | null,
+      catalog_number?: string | number | null | null,
+      url?: string | number | null | null,
+      supplier?: string | number | null | null,
+      waste?: number | string | null | null,
+      material_waste?: number | string | null | null,
+      item_margin?: number | string | null | null,
+      labor_margin?: number | string | null | null,
+      unit_labor_rate?: number | string | null | null,
+      is_untaxed?: boolean | null,
+      unit?: string | null,
+      notes?: string | number | null | null,
+      multiplier?: number | string | null,
+      multiplier_string?: string | number | null | null,
+      dynamic_type?: string | number | null | null
+    }[] | null | null
+  } | null | null,
+  labor_factor?: number | string | null | null,
+  quantity?: number | string | null,
+  tag?: string | number | null | null,
+  id?: string | number | null | null,
+  type?: string | null,
+  takeoff_quantity?: number | string | null,
+  item_cost?: number | string | null,
+  item_sales?: number | string | null,
+  labor_cost?: number | string | null,
+  labor_sales?: number | string | null,
+  profit?: number | string | null,
+  updated_at?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProposal
+
+`bidBoardProjectLineItems.listProposal`
+
+Retrieve all line items of a proposal. Company-level: takes the company id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidBoardProjectLineItems.listProposal({ proposal_id: '184219', company_id: '8', bid_board_project_id: '354897' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Items per page |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    name?: string | number | null | null,
+    group_id?: string | number | null | null,
+    cost_item?: {
+      type?: string | null,
+      name?: string | number | null | null,
+      description?: string | number | null | null,
+      unit_cost?: number | string | null,
+      unit_labor?: number | string | null,
+      labor_time_unit?: string | null,
+      unit_labor_cost?: number | string | null,
+      manufacturer?: string | number | null | null,
+      catalog_number?: string | number | null | null,
+      url?: string | number | null | null,
+      supplier?: string | number | null | null,
+      waste?: number | string | null | null,
+      material_waste?: number | string | null | null,
+      item_margin?: number | string | null | null,
+      labor_margin?: number | string | null | null,
+      unit_labor_rate?: number | string | null | null,
+      is_untaxed?: boolean | null,
+      unit?: string | null,
+      notes?: string | number | null | null,
+      id?: string | number | null | null,
+      color?: string | number | null | null,
+      symbol_id?: string | number | null | null,
+      delivery_unit?: number | string | null | null,
+      catalog_id?: string | number | null | null,
+      parts?: {
+        type?: string | null,
+        name?: string | number | null | null,
+        description?: string | number | null | null,
+        unit_cost?: number | string | null,
+        unit_labor?: number | string | null,
+        labor_time_unit?: string | null,
+        unit_labor_cost?: number | string | null,
+        manufacturer?: string | number | null | null,
+        catalog_number?: string | number | null | null,
+        url?: string | number | null | null,
+        supplier?: string | number | null | null,
+        waste?: number | string | null | null,
+        material_waste?: number | string | null | null,
+        item_margin?: number | string | null | null,
+        labor_margin?: number | string | null | null,
+        unit_labor_rate?: number | string | null | null,
+        is_untaxed?: boolean | null,
+        unit?: string | null,
+        notes?: string | number | null | null,
+        multiplier?: number | string | null,
+        multiplier_string?: string | number | null | null,
+        dynamic_type?: string | number | null | null
+      }[] | null | null
+    } | null | null,
+    labor_factor?: number | string | null | null,
+    quantity?: number | string | null,
+    tag?: string | number | null | null,
+    id?: string | number | null | null,
+    type?: string | null,
+    takeoff_quantity?: number | string | null,
+    item_cost?: number | string | null,
+    item_sales?: number | string | null,
+    labor_cost?: number | string | null,
+    labor_sales?: number | string | null,
+    profit?: number | string | null,
+    updated_at?: string | number | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEstimateProposal
+
+`bidBoardProjectLineItems.updateEstimateProposal`
+
+Update an estimate line item of the proposal. Company-level: takes the company id.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bidBoardProjectLineItems.updateEstimateProposal({
+	proposal_id: '184219',
+	line_item_id: '403236',
+	company_id: '8',
+	bid_board_project_id: '354897',
+	name: 'Bid board project line item A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `string` | Yes | Proposal Id |
+| `line_item_id` | `string` | Yes | Line Item Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `bid_board_project_id` | `string` | Yes | Unique BidBoard project identifier |
+| `name` | `string` | No | Display name of the line item. |
+| `group_id` | `string` | No | Line item group ID. |
+| `cost_item` | `object \| null` | No | Cost item fields to update. Only provided fields will be updated. Omit to leave unchanged. If the line item has no existing cost item, a new one will be created. Cost item cannot be removed. |
+| `labor_factor` | `number` | No | Labor difficulty factor applied to the cost item. |
+| `quantity` | `number` | No | Quantity from the estimating table (manual entry). Updated when using estimating or takeoff tab. |
+| `tag` | `string` | No | Optional tag for filtering or grouping. |
+
+<AccordionGroup>
+<Accordion title="cost_item full type">
+
+```text
+{
+  id?: string,
+  type?: string,
+  name?: string,
+  description?: string,
+  unit_cost?: number,
+  unit_labor?: number,
+  labor_time_unit?: string,
+  unit_labor_cost?: number,
+  manufacturer?: string,
+  catalog_number?: string,
+  url?: string,
+  supplier?: string,
+  waste?: number,
+  material_waste?: number,
+  item_margin?: number,
+  labor_margin?: number,
+  unit_labor_rate?: number,
+  is_untaxed?: boolean,
+  unit?: string,
+  notes?: string,
+  color?: string,
+  symbol_id?: string,
+  delivery_unit?: number,
+  catalog_id?: string,
+  parts?: {
+    type?: PART | ASSEMBLY | CUSTOM | EQUIPMENT | SUBCONTRACTOR | TRAVEL | LABOR,
+    name?: string | null,
+    description?: string | null,
+    unit_cost?: number,
+    unit_labor?: number,
+    labor_time_unit?: MINUTES | HOURS | DAYS | WEEKS | MONTHS,
+    unit_labor_cost?: number,
+    manufacturer?: string | null,
+    catalog_number?: string | null,
+    url?: string | null,
+    supplier?: string | null,
+    waste?: number | null,
+    material_waste?: number | null,
+    item_margin?: number | null,
+    labor_margin?: number | null,
+    unit_labor_rate?: number | null,
+    is_untaxed?: boolean,
+    unit?: EA | FT | SQ_FT | CU_FT | GAL | LB | YD | SQ_YD | CU_YD | SQUARE | NONE | MINUTES | HOURS | DAYS | TON | WEEKS | MONTHS | LUMP_SUM,
+    notes?: string | null,
+    multiplier?: number,
+    multiplier_string?: string | null,
+    dynamic_type?: string | null
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null | null,
+  group_id?: string | number | null | null,
+  cost_item?: {
+    type?: string | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    unit_cost?: number | string | null,
+    unit_labor?: number | string | null,
+    labor_time_unit?: string | null,
+    unit_labor_cost?: number | string | null,
+    manufacturer?: string | number | null | null,
+    catalog_number?: string | number | null | null,
+    url?: string | number | null | null,
+    supplier?: string | number | null | null,
+    waste?: number | string | null | null,
+    material_waste?: number | string | null | null,
+    item_margin?: number | string | null | null,
+    labor_margin?: number | string | null | null,
+    unit_labor_rate?: number | string | null | null,
+    is_untaxed?: boolean | null,
+    unit?: string | null,
+    notes?: string | number | null | null,
+    id?: string | number | null | null,
+    color?: string | number | null | null,
+    symbol_id?: string | number | null | null,
+    delivery_unit?: number | string | null | null,
+    catalog_id?: string | number | null | null,
+    parts?: {
+      type?: string | null,
+      name?: string | number | null | null,
+      description?: string | number | null | null,
+      unit_cost?: number | string | null,
+      unit_labor?: number | string | null,
+      labor_time_unit?: string | null,
+      unit_labor_cost?: number | string | null,
+      manufacturer?: string | number | null | null,
+      catalog_number?: string | number | null | null,
+      url?: string | number | null | null,
+      supplier?: string | number | null | null,
+      waste?: number | string | null | null,
+      material_waste?: number | string | null | null,
+      item_margin?: number | string | null | null,
+      labor_margin?: number | string | null | null,
+      unit_labor_rate?: number | string | null | null,
+      is_untaxed?: boolean | null,
+      unit?: string | null,
+      notes?: string | number | null | null,
+      multiplier?: number | string | null,
+      multiplier_string?: string | number | null | null,
+      dynamic_type?: string | number | null | null
+    }[] | null | null
+  } | null | null,
+  labor_factor?: number | string | null | null,
+  quantity?: number | string | null,
+  tag?: string | number | null | null,
+  id?: string | number | null | null,
+  type?: string | null,
+  takeoff_quantity?: number | string | null,
+  item_cost?: number | string | null,
+  item_sales?: number | string | null,
+  labor_cost?: number | string | null,
+  labor_sales?: number | string | null,
+  profit?: number | string | null,
+  updated_at?: string | number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

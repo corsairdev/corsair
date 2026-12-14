@@ -1,0 +1,648 @@
+---
+title: "Fiber AI API: Social Media Lookup"
+sidebarTitle: "Social Media Lookup"
+description: "Fiber AI API reference for Social Media Lookup: 5 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## socialMediaLookupBatchPolling
+
+`socialMediaLookup.socialMediaLookupBatchPolling`
+
+Poll for the results of a batch social media lookup. Returns partial results as they become available, with overall progress statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.socialMediaLookup.socialMediaLookupBatchPolling({ runId: 'run_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | The ID of the batch run returned by the batch trigger endpoint. |
+| `nextPageToken` | `string \| null` | No | Token from the previous response to fetch the next page. Omit for the first page. |
+| `pageSize` | `number` | No | Number of results to return per page (default 50, max 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  status?: string | null,
+  overallStats?: {
+    totalPeople?: number | null,
+    numCompleted?: number | null,
+    numFailed?: number | null,
+    numRemaining?: number | null
+  } | null,
+  results?: {
+    fullName?: string | null,
+    customerProvidedId?: string | null | null,
+    outcome?: string | null | null,
+    candidates?: {
+      platform?: string | null,
+      handle?: string | null,
+      profileUrl?: string | null | null,
+      displayName?: string | null | null,
+      bio?: string | null | null,
+      location?: string | null | null,
+      followerCount?: number | null | null,
+      isVerified?: boolean | null | null,
+      confidenceOutOf10?: number | null,
+      rationale?: string | null | null
+    }[] | null,
+    errorMessage?: string | null | null
+  }[] | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## socialMediaLookupBatchTrigger
+
+`socialMediaLookup.socialMediaLookupBatchTrigger`
+
+Start a batch social media lookup for multiple people. Find X (Twitter) and Instagram profiles using LinkedIn URLs, user IDs, or manual name+context. Results are available via the batch polling endpoint. 3 credits per platform searched per person. The plugin caps each call at 25 entries. Cost: up to 150 credits searching both platforms for 25 people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.socialMediaLookup.socialMediaLookupBatchTrigger({
+	people: [{ inputType: 'linkedinUrl', linkedinUrl: 'https://www.linkedin.com/in/williamhgates' }],
+	platforms: ['TWITTER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overallContext` | `string \| null` | No | Optional context about this batch to help disambiguation (e.g. 'AI startup founders'). Applied to all people in the batch. |
+| `platforms` | `(TWITTER \| INSTAGRAM)[]` | No | Which social media platforms to search. Defaults to Twitter/X. |
+| `people` | `object[]` | Yes | Array of people to look up (1-100). Each person can be identified by LinkedIn URL, LinkedIn user ID, or manual name+context. This plugin accepts at most 25 entries per call. |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+(
+  {
+    customerProvidedId?: string | null,
+    inputType: linkedinUrl,
+    linkedinUrl: string
+  } | {
+    customerProvidedId?: string | null,
+    inputType: linkedinUserId,
+    linkedinUserId: string
+  } | {
+    customerProvidedId?: string | null,
+    inputType: manual,
+    fullName: string,
+    company?: string | null,
+    jobTitle?: string | null,
+    workEmail?: string | null,
+    linkedinUrl?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  runId?: string | null,
+  numPeopleEnqueued?: number | null,
+  numDuplicatesSkipped?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## socialMediaLookupPolling
+
+`socialMediaLookup.socialMediaLookupPolling`
+
+Poll for the results of a social media lookup task.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.socialMediaLookup.socialMediaLookupPolling({ socialMediaFinderRunId: 'run_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `socialMediaFinderRunId` | `string` | Yes | The ID of the social media finder run returned by the trigger endpoint. |
+| `cursor` | `string \| null` | No | Cursor from the previous response to fetch the next page. Omit for the first page. |
+| `pageSize` | `number` | No | Number of results to return per page. Defaults to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    fullName?: string | null,
+    customerProvidedId?: string | null | null,
+    outcome?: string | null | null,
+    candidates?: {
+      platform?: string | null,
+      handle?: string | null,
+      profileUrl?: string | null | null,
+      displayName?: string | null | null,
+      bio?: string | null | null,
+      location?: string | null | null,
+      followerCount?: number | null | null,
+      isVerified?: boolean | null | null,
+      confidenceOutOf10?: number | null,
+      rationale?: string | null | null
+    }[] | null,
+    errorMessage?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## socialMediaLookupTrigger
+
+`socialMediaLookup.socialMediaLookupTrigger`
+
+Find social media profiles (Twitter, Instagram) for a person using name and optional context like LinkedIn URL, work email, company, and job title. 3 credits per platform searched.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.socialMediaLookup.socialMediaLookupTrigger({
+	person: { inputType: 'linkedinUrl', linkedinUrl: 'https://www.linkedin.com/in/williamhgates' },
+	platforms: ['TWITTER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overallContext` | `string \| null` | No | Optional context about the person to help disambiguation (e.g. "AI researcher at OpenAI"). Useful for common names. Max 1000 characters. |
+| `platforms` | `(TWITTER \| INSTAGRAM)[]` | No | Which social media platforms to search. Defaults to Twitter. Supported: TWITTER, INSTAGRAM. |
+| `person` | `object` | Yes | The person to look up. |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  customerProvidedId?: string | null,
+  inputType: linkedinUrl,
+  linkedinUrl: string
+} | {
+  customerProvidedId?: string | null,
+  inputType: linkedinUserId,
+  linkedinUserId: string
+} | {
+  customerProvidedId?: string | null,
+  inputType: manual,
+  fullName: string,
+  company?: string | null,
+  jobTitle?: string | null,
+  workEmail?: string | null,
+  linkedinUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  socialMediaFinderRunId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## twitterHandleToLinkedinUrl
+
+`socialMediaLookup.twitterHandleToLinkedinUrl`
+
+Given an X (Twitter) handle, find the person's LinkedIn profile URL. Accepts bare handles (with or without '@') and full X / Twitter profile URLs. 3 credits per X→LinkedIn lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.socialMediaLookup.twitterHandleToLinkedinUrl({ handle: 'BillGates' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Twitter/X handle to look up. Accepts a bare handle with or without a leading '@' (e.g. 'elonmusk', '@elonmusk'), or a full X/Twitter profile URL (e.g. 'https://x.com/elonmusk', 'twitter.com/@elonmusk'). |
+| `context` | `string \| null` | No | Optional hint about the person, used to disambiguate common-name handles (e.g. "VC at a16z" or "YC W23 founder"). Improves accuracy on ambiguous handles. Max 1000 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  linkedInUrl?: string | null | null,
+  confidenceOutOf10?: number | null,
+  rationale?: string | null | null,
+  xProfile?: {
+    handle?: string | null,
+    displayName?: string | null | null,
+    bio?: string | null | null,
+    location?: string | null | null,
+    externalUrl?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

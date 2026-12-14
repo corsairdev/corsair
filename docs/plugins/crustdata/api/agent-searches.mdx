@@ -1,0 +1,317 @@
+---
+title: "Crustdata API: Agent Searches"
+sidebarTitle: "Agent Searches"
+description: "Crustdata API reference for Agent Searches: 5 `crustdata.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`agentSearches.cancel`
+
+Cancel an agent search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.agentSearches.cancel({ search_id: 'search_01JC6ESJ6SNSQ4F0FZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | The `search_id` that the start returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string \| null` | No | The id of the search. Use it on every other route. |
+| `state` | `string \| null` | No | The state of a search. `succeeded`, `failed` and `cancelled` are end states. Every search in progress is `running` today. `queued` is not returned today; a later release adds it for a search that waits in a queue. Treat every state that is not an end state as in progress. This enum is closed. |
+
+
+
+---
+
+## events.list
+
+`agentSearches.events.list`
+
+Read the events of an agent search.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.agentSearches.events.list({ search_id: 'search_01JC6ESJ6SNSQ4F0FZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | The `search_id` that the start returned. |
+| `after` | `number` | No | Return the events after this `seq`, a whole number from 0 to 2147483647. Default 0. |
+| `lastEventId` | `string` | No | The same cursor as `after`, as an event-stream client sends it on a reconnect. It wins over `after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  seq?: number | null,
+  type?: string | null,
+  version?: number | null,
+  search_id?: string | null,
+  created_at?: string | null,
+  message?: string | null,
+  data?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agentSearches.get`
+
+Read an agent search.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.agentSearches.get({ search_id: 'search_01JC6ESJ6SNSQ4F0FZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | The `search_id` that the start returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string \| null` | No | The id that the start returned. |
+| `query` | `string \| null` | No | The question as you sent it. |
+| `state` | `string \| null` | No | The state of a search. `succeeded`, `failed` and `cancelled` are end states. Every search in progress is `running` today. `queued` is not returned today; a later release adds it for a search that waits in a queue. Treat every state that is not an end state as in progress. This enum is closed. |
+| `created_at` | `string \| null` | No | When the search started. |
+| `output` | `object \| null` | No | The answer. It is set only when `state` is `succeeded`. |
+| `credits_used` | `object \| null` | No | The charge, in credits. It grows with the effort of the search. Every key is 0 until the search is charged. A search that finds nothing, fails, or is cancelled costs 0. The price of each part is rounded up to the next 0.01 credit, so every part and `total_cost` have at most 2 decimal places. In `contact_cost`, each contact type is rounded up on its own, and then the types are added. `total_cost` is the sum of the 4 parts. |
+| `error` | `object \| null` | No | Why the search failed. It is set only when `state` is `failed`. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  note?: string | null | null,
+  reason?: string | null | null,
+  person?: {
+    constraints?: {
+      id?: string | null,
+      text?: string | null,
+      importance?: string | null
+    }[] | null,
+    columns?: {
+      key?: string | null,
+      label?: string | null,
+      field?: string | null | null
+    }[] | null,
+    rows?: {
+      id?: number | null,
+      values?: Record<string, string | number | boolean | (string | number | boolean)[] | null> | null,
+      constraints?: {
+        constraint_id?: string | null,
+        assessment?: string | null,
+        evidence?: string | null,
+        fields?: string[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  company?: {
+    constraints?: {
+      id?: string | null,
+      text?: string | null,
+      importance?: string | null
+    }[] | null,
+    columns?: {
+      key?: string | null,
+      label?: string | null,
+      field?: string | null | null
+    }[] | null,
+    rows?: {
+      id?: number | null,
+      values?: Record<string, string | number | boolean | (string | number | boolean)[] | null> | null,
+      constraints?: {
+        constraint_id?: string | null,
+        assessment?: string | null,
+        evidence?: string | null,
+        fields?: string[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  job?: {
+    constraints?: {
+      id?: string | null,
+      text?: string | null,
+      importance?: string | null
+    }[] | null,
+    columns?: {
+      key?: string | null,
+      label?: string | null,
+      field?: string | null | null
+    }[] | null,
+    rows?: {
+      id?: number | null,
+      values?: Record<string, string | number | boolean | (string | number | boolean)[] | null> | null,
+      constraints?: {
+        constraint_id?: string | null,
+        assessment?: string | null,
+        evidence?: string | null,
+        fields?: string[] | null
+      }[] | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="credits_used full type">
+
+```text
+{
+  agent_cost?: number | null,
+  search_cost?: number | null,
+  enrich_cost?: number | null,
+  contact_cost?: number | null,
+  total_cost?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  message?: string | null,
+  metadata?: {
+    retryable?: boolean | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentSearches.list`
+
+List your agent searches.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.agentSearches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The most entries on one page, from 1 to 100. |
+| `cursor` | `string` | No | The `next_cursor` of the page before. Leave it out for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searches` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Send it as `cursor` to get the next page. It is `null` on the last page. |
+| `has_more` | `boolean \| null` | No | `true` when another page follows. |
+
+<AccordionGroup>
+<Accordion title="searches full type">
+
+```text
+{
+  search_id?: string | null,
+  query?: string | null,
+  created_at?: string | null,
+  credits_used?: {
+    agent_cost?: number | null,
+    search_cost?: number | null,
+    enrich_cost?: number | null,
+    contact_cost?: number | null,
+    total_cost?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`agentSearches.run`
+
+Start an agent search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.agentSearches.run({ query: 'data infrastructure' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1 to 255 printable ASCII characters. A start that repeats a key of your account with the same query returns the first search instead of starting a new one. The same key with a different query returns `409`. |
+| `query` | `string` | Yes | The question in plain words, with no NUL character. Name the entity you want (people, companies or jobs) and the requirements. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string \| null` | No | The id of the search. Use it on every other route. |
+| `state` | `string \| null` | No | The state of a search. `succeeded`, `failed` and `cancelled` are end states. Every search in progress is `running` today. `queued` is not returned today; a later release adds it for a search that waits in a queue. Treat every state that is not an end state as in progress. This enum is closed. |
+
+
+
+---
+

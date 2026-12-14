@@ -1,0 +1,181 @@
+---
+title: "Companies House API: Filings"
+sidebarTitle: "Filings"
+description: "Companies House API reference for Filings: 2 `companieshouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Companies House API reference](/plugins/companieshouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`filings.get`
+
+Get the filing history entry for a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.filings.get({ company_number: '00000006', transaction_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number that the single filing is required for. |
+| `transaction_id` | `string` | Yes | The transaction id that the filing history is required for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotations` | `object[] \| null` | No | Annotations for the filing |
+| `associated_filings` | `object[] \| null` | No | Any filings associated with the current item |
+| `barcode` | `string \| null` | No | The barcode of the document. |
+| `transaction_id` | `string \| null` | No | The transaction ID of the filing. |
+| `category` | `string \| null` | No | The category of the document filed. |
+| `date` | `string \| null` | No | The date the filing was processed. |
+| `description` | `string \| null` | No | A description of the filing. For enumeration descriptions see `description` section in the [enumeration mappings](https://github.com/companieshouse/api-enumerations/blob/master/filing_history_descriptions.yml) file. |
+| `links` | `object \| null` | No | Links to other resources associated with this filing history item. |
+| `pages` | `number \| null` | No | Number of pages within the PDF document (links.document_metadata) |
+| `paper_filed` | `boolean \| null` | No | If true, indicates this is a paper filing. |
+| `resolutions` | `object[] \| null` | No | Resolutions for the filing |
+| `subcategory` | `string \| null` | No | The sub-category of the document filed. |
+| `type` | `string \| null` | No | The type of filing. |
+
+<AccordionGroup>
+<Accordion title="annotations full type">
+
+```text
+{
+  annotation?: string | null,
+  date?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="associated_filings full type">
+
+```text
+{
+  date?: string | null,
+  description?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  document_metadata?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolutions full type">
+
+```text
+{
+  category?: string | null,
+  description?: string | null,
+  document_id?: string | null,
+  receive_date?: string | null,
+  subcategory?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`filings.list`
+
+List filings for a company in register order.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.filings.list({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | One or more comma-separated categories to filter by (inclusive). |
+| `company_number` | `string` | Yes | The company number that the filing history is required for. |
+| `items_per_page` | `number` | No | The number of filing history items to return per page. |
+| `start_index` | `number` | No | The index into the entire result set that this result page starts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filing_history_status` | `string \| null` | No | The status of this filing history. |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `items` | `object[] \| null` | No | The filing history items. |
+| `items_per_page` | `number \| null` | No | The number of filing history items returned per page. |
+| `kind` | `string \| null` | No | Indicates this resource is a filing history. |
+| `start_index` | `number \| null` | No | The index into the entire result set that this result page starts. |
+| `total_count` | `number \| null` | No | The total number of filing history items for this company. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  annotations?: {
+    annotation?: string | null,
+    date?: string | null,
+    description?: string | null
+  }[] | null,
+  associated_filings?: {
+    date?: string | null,
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  barcode?: string | null,
+  transaction_id?: string | null,
+  category?: string | null,
+  date?: string | null,
+  description?: string | null,
+  links?: {
+    self?: string | null,
+    document_metadata?: string | null
+  } | null,
+  pages?: number | null,
+  paper_filed?: boolean | null,
+  resolutions?: {
+    category?: string | null,
+    description?: string | null,
+    document_id?: string | null,
+    receive_date?: string | null,
+    subcategory?: string | null,
+    type?: string | null
+  }[] | null,
+  subcategory?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,584 @@
+---
+title: "Bland AI API: Disposition Extractors"
+sidebarTitle: "Disposition Extractors"
+description: "Bland AI API reference for Disposition Extractors: 6 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dispositionExtractors.create`
+
+Create an extractor with its first editable version.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.dispositionExtractors.create({
+	agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	key: 'appointment_outcome',
+	name: 'Appointment outcome',
+	promptMd: 'Decide whether the caller booked, rescheduled, or declined an appointment. Return unclear if the call ended before a decision.',
+	outputSchema: { kind: 'enum' },
+	inferenceConfig: {
+		contextSources: ['transcript'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+| `key` | `string` | Yes | Stable machine key for the extractor. 1 to 64 characters matching `^[a-z][a-z0-9_]*$`. Must be unique within your organization; a duplicate returns `409 CONFLICT`. |
+| `name` | `string` | Yes | Display name. 1 to 120 characters. |
+| `description` | `string \| null` | No | Optional description, up to 2000 characters. |
+| `scopedToAgent` | `boolean` | No | `true` limits the extractor to this agent. When `false` or omitted, the extractor is organization-wide and available to every agent's dispositions. Default: false. |
+| `systemPromptMd` | `string` | No | Optional system prompt in Markdown. Up to 8000 characters and 8000 UTF-8 bytes. |
+| `promptMd` | `string` | Yes | The extraction prompt in Markdown. 1 to 8000 characters, up to 8000 UTF-8 bytes, and must contain non-whitespace text. `systemPromptMd` and `promptMd` together may not exceed 16000 UTF-8 bytes. |
+| `outputSchema` | `object` | Yes | The shape of the value the extractor produces. A schema node is an object with a `kind` plus kind-specific fields; `array` and `object` nodes nest further schema nodes. The whole schema may nest at most 8 levels deep, contain at most 200 nodes, and serialize to at most 64 KB. |
+| `inferenceConfig` | `object` | Yes | How the extractor runs. Unknown fields are rejected. |
+
+<AccordionGroup>
+<Accordion title="outputSchema full type">
+
+```text
+{
+  kind: string,
+  description?: string,
+  format?: string,
+  options?: any[],
+  items?: Record<string, any>,
+  minItems?: number,
+  maxItems?: number,
+  properties?: Record<string, any>,
+  required?: any[]
+}
+```
+</Accordion>
+
+<Accordion title="inferenceConfig full type">
+
+```text
+{
+  contextSources: any[],
+  modelProfileKey?: string,
+  temperature?: number | null,
+  maxOutputTokens?: number | null,
+  thinking?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  extractor?: {
+    id?: string | null,
+    agentId?: string | null | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    currentVersionId?: string | null,
+    activeVersionId?: any | null | null,
+    draftRevision?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  currentVersion?: {
+    id?: string | null,
+    extractorId?: string | null,
+    versionNumber?: number | null,
+    state?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    systemPromptMd?: string | null,
+    promptMd?: string | null,
+    outputSchema?: {
+      kind?: string | null,
+      description?: string | null,
+      options?: {
+        key?: string | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    inferenceConfig?: {
+      modelProfileKey?: string | null,
+      thinking?: string | null,
+      contextSources?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dispositionExtractors.get`
+
+Retrieve an extractor with its draft and published versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositionExtractors.get({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', extractor_id: '7710509b-1646-4217-95e5-82b2e92d7b93' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+| `extractor_id` | `string` | Yes | The extractor's unique identifier. Must be organization-wide or scoped to this agent; otherwise returns `404`. A malformed id returns `400` with the message `extractorId must be a valid UUID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  extractor?: {
+    id?: string | null,
+    agentId?: string | null | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    currentVersionId?: string | null,
+    activeVersionId?: string | null | null,
+    draftRevision?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  currentVersion?: {
+    id?: string | null,
+    extractorId?: string | null,
+    versionNumber?: number | null,
+    state?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    systemPromptMd?: string | null,
+    promptMd?: string | null,
+    outputSchema?: {
+      kind?: string | null,
+      description?: string | null,
+      options?: {
+        key?: string | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    inferenceConfig?: {
+      modelProfileKey?: string | null,
+      thinking?: string | null,
+      contextSources?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  activeVersion?: {
+    id?: string | null,
+    extractorId?: string | null,
+    versionNumber?: number | null,
+    state?: string | null,
+    name?: string | null,
+    description?: string | null,
+    systemPromptMd?: string | null,
+    promptMd?: string | null,
+    outputSchema?: {
+      kind?: string | null,
+      description?: string | null,
+      options?: {
+        key?: string | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    inferenceConfig?: {
+      modelProfileKey?: string | null,
+      thinking?: string | null,
+      contextSources?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`dispositionExtractors.getVersion`
+
+Retrieve one version of an extractor.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositionExtractors.getVersion({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', extractor_id: '7710509b-1646-4217-95e5-82b2e92d7b93', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+| `extractor_id` | `string` | Yes | The extractor's unique identifier. Must be organization-wide or scoped to this agent; otherwise returns `404` with the message `Disposition extractor not found`. A malformed id returns `400` with the message `extractorId must be a valid UUID`. |
+| `version_id` | `string` | Yes | The version's unique identifier. Must belong to `extractor_id`; otherwise returns `404` with the message `Disposition extractor version not found`. A malformed id returns `400` with the message `versionId must be a valid UUID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The extractor version. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  extractorId?: string | null,
+  versionNumber?: number | null,
+  state?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  systemPromptMd?: string | null,
+  promptMd?: string | null,
+  outputSchema?: {
+    kind?: string | null,
+    properties?: {
+      requested?: {
+        kind?: string | null,
+        description?: string | null
+      } | null,
+      window_start?: {
+        kind?: string | null,
+        format?: string | null
+      } | null,
+      window_end?: {
+        kind?: string | null,
+        format?: string | null
+      } | null
+    } | null,
+    required?: string[] | null
+  } | null,
+  inferenceConfig?: {
+    modelProfileKey?: string | null,
+    temperature?: number | null,
+    maxOutputTokens?: number | null,
+    thinking?: string | null,
+    contextSources?: string[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dispositionExtractors.list`
+
+List the extractors available to an agent's dispositions.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositionExtractors.list({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of extractor objects. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null | null,
+  key?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  currentVersionId?: string | null,
+  activeVersionId?: string | null | null,
+  draftRevision?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`dispositionExtractors.publish`
+
+Publish an extractor draft as an immutable version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dispositionExtractors.publish({
+	agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	extractor_id: '7710509b-1646-4217-95e5-82b2e92d7b93',
+	expectedVersionId: '5d807088-411f-42b4-8193-a66f1949cd90',
+	expectedDraftRevision: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+| `extractor_id` | `string` | Yes | The extractor's unique identifier. Must be organization-wide or scoped to this agent; otherwise returns `404` with the message `Disposition extractor not found`. A malformed id returns `400` with the message `extractorId must be a valid UUID`. |
+| `expectedVersionId` | `string` | Yes | The extractor's current `currentVersionId`, the draft being published. If another update or publish has moved it, the request returns `409 CONFLICT` with the message `Extractor draft changed; refresh and try again`. |
+| `expectedDraftRevision` | `number` | Yes | The extractor's current `draftRevision`. Minimum `1`. A stale value returns the same `409 CONFLICT`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  extractor?: {
+    id?: string | null,
+    agentId?: string | null | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    currentVersionId?: string | null,
+    activeVersionId?: string | null,
+    draftRevision?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  publishedVersion?: {
+    id?: string | null,
+    extractorId?: string | null,
+    versionNumber?: number | null,
+    state?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    systemPromptMd?: string | null,
+    promptMd?: string | null,
+    outputSchema?: {
+      kind?: string | null,
+      description?: string | null,
+      options?: {
+        key?: string | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    inferenceConfig?: {
+      modelProfileKey?: string | null,
+      thinking?: string | null,
+      contextSources?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  currentVersion?: {
+    id?: string | null,
+    extractorId?: string | null,
+    versionNumber?: number | null,
+    state?: string | null,
+    name?: string | null,
+    description?: string | null,
+    systemPromptMd?: string | null,
+    promptMd?: string | null,
+    outputSchema?: {
+      kind?: string | null,
+      description?: string | null,
+      options?: {
+        key?: string | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    inferenceConfig?: {
+      modelProfileKey?: string | null,
+      thinking?: string | null,
+      contextSources?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDraft
+
+`dispositionExtractors.updateDraft`
+
+Edit an extractor's editable draft version.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.dispositionExtractors.updateDraft({
+	agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	extractor_id: '7710509b-1646-4217-95e5-82b2e92d7b93',
+	expectedVersionId: '5d807088-411f-42b4-8193-a66f1949cd90',
+	expectedDraftRevision: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. A malformed id returns `400` with the message `agentId must be a valid UUID`. |
+| `extractor_id` | `string` | Yes | The extractor's unique identifier. Must be organization-wide or scoped to this agent; otherwise returns `404` with the message `Disposition extractor not found`. A malformed id returns `400` with the message `extractorId must be a valid UUID`. |
+| `expectedVersionId` | `string` | Yes | The extractor's current `currentVersionId`. If another update or publish has moved it, the request returns `409 CONFLICT` with the message `Extractor draft changed; refresh and try again`. |
+| `expectedDraftRevision` | `number` | Yes | The extractor's current `draftRevision`. Minimum `1`. A stale value returns the same `409 CONFLICT`. |
+| `name` | `string` | No | New display name, 1 to 120 characters. Updates both the extractor record and the draft version. |
+| `description` | `string \| null` | No | New description, up to 2000 characters. Send `null` to clear it. Updates both the extractor record and the draft version. |
+| `systemPromptMd` | `string` | No | New system prompt in Markdown. Up to 8000 characters and 8000 UTF-8 bytes. |
+| `promptMd` | `string` | No | New extraction prompt in Markdown. 1 to 8000 characters, up to 8000 UTF-8 bytes, and must contain non-whitespace text. `systemPromptMd` and `promptMd` together may not exceed 16000 UTF-8 bytes. |
+| `outputSchema` | `Record<string, any>` | No | Replaces the whole output schema. Same shape and limits as on [Create Disposition Extractor](https://docs.bland.ai/api-v2/post/agents-id-dispositions-extractors). |
+| `inferenceConfig` | `Record<string, any>` | No | Replaces the whole inference configuration, so `contextSources` is required inside it. Same fields and limits as on [Create Disposition Extractor](https://docs.bland.ai/api-v2/post/agents-id-dispositions-extractors). `modelProfileKey` defaults to `balanced` when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  extractor?: {
+    id?: string | null,
+    agentId?: string | null | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    currentVersionId?: string | null,
+    activeVersionId?: string | null | null,
+    draftRevision?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  currentVersion?: {
+    id?: string | null,
+    extractorId?: string | null,
+    versionNumber?: number | null,
+    state?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    systemPromptMd?: string | null,
+    promptMd?: string | null,
+    outputSchema?: {
+      kind?: string | null,
+      properties?: {
+        requested?: {
+          kind?: string | null,
+          description?: string | null
+        } | null,
+        window_start?: {
+          kind?: string | null,
+          format?: string | null
+        } | null,
+        window_end?: {
+          kind?: string | null,
+          format?: string | null
+        } | null
+      } | null,
+      required?: string[] | null
+    } | null,
+    inferenceConfig?: {
+      modelProfileKey?: string | null,
+      temperature?: number | null,
+      thinking?: string | null,
+      contextSources?: string[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

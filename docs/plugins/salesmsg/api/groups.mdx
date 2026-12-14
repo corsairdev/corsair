@@ -1,0 +1,437 @@
+---
+title: "Salesmsg API: Groups"
+sidebarTitle: "Groups"
+description: "Salesmsg API reference for Groups: 10 `salesmsg.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesmsg API reference](/plugins/salesmsg/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCreateIntegrationGroup
+
+`groups.createCreateIntegrationGroup`
+
+REQUIRED SCOPES ['groups:write'] Creates a new integration group and attaches all users of the organization to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.groups.createCreateIntegrationGroup({ integration_team_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_team_id` | `number` | Yes | The ID of the integration team |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the group |
+| `name` | `string \| null` | No | The name of the group |
+| `description` | `string \| null \| null` | No | The description of the group |
+| `members` | `object[] \| null` | No | List of group members (lightweight user info) |
+| `is_integration_team` | `boolean \| null` | No | Indicates whether the group is an integration team |
+| `integration_team` | `object \| null` | No | Nested object if this group is linked to an integration team |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  photo_url?: string | null | null,
+  email?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="integration_team full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGroups
+
+`groups.createGroups`
+
+REQUIRED SCOPES ['groups:write'] Creates a new group with specified details and member associations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.groups.createGroups({
+	name: 'example',
+	members: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `members` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the group |
+| `name` | `string \| null` | No | The name of the group |
+| `description` | `string \| null \| null` | No | The description of the group |
+| `members` | `object[] \| null` | No | List of group members (lightweight user info) |
+| `is_integration_team` | `boolean \| null` | No | Indicates whether the group is an integration team |
+| `integration_team` | `object \| null` | No | Nested object if this group is linked to an integration team |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  photo_url?: string | null | null,
+  email?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="integration_team full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteByGroupId
+
+`groups.deleteByGroupId`
+
+REQUIRED SCOPES ['groups:write'] Delete a specific group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.groups.deleteByGroupId({ group_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number` | Yes | ID of the group to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesmsg accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteClientMappingByOrganization
+
+`groups.deleteClientMappingByOrganization`
+
+REQUIRED SCOPES ['groups:write'] Remove client team mapping.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.groups.deleteClientMappingByOrganization({ organization: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `number` | Yes | The ID of the Organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesmsg accepted the call; it answered with no body. |
+
+
+
+---
+
+## getImportIntegrationTeams
+
+`groups.getImportIntegrationTeams`
+
+REQUIRED SCOPES ['groups:read'] Imports integration teams from HubSpot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.groups.getImportIntegrationTeams({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+
+
+
+---
+
+## getIntegrationTeams
+
+`groups.getIntegrationTeams`
+
+REQUIRED SCOPES ['groups:read'] Get groups integrations teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.groups.getIntegrationTeams({ organization: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `number` | Yes | The ID of the Organization |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRefreshIntegrationTeamContactsByGroup
+
+`groups.getRefreshIntegrationTeamContactsByGroup`
+
+REQUIRED SCOPES ['groups:read'] Refresh integration team contacts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.groups.getRefreshIntegrationTeamContactsByGroup({ group: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `number` | Yes | Group ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+
+
+
+---
+
+## listGroups
+
+`groups.listGroups`
+
+REQUIRED SCOPES ['groups:read'] Retrieve a list of groups based on query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.groups.listGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search term to filter groups by name or description |
+| `length` | `number` | No | Number of groups to return per page |
+| `page` | `number` | No | Page number to retrieve |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  members?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    photo_url?: string | null | null,
+    email?: string | null | null
+  }[] | null,
+  is_integration_team?: boolean | null,
+  integration_team?: {
+    id?: number | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMapClientByOrganization
+
+`groups.updateMapClientByOrganization`
+
+REQUIRED SCOPES ['groups:write'] Map client to teams.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.groups.updateMapClientByOrganization({ organization: 1, integrationTeamIds: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `number` | Yes | The ID of the Organization |
+| `integrationTeamIds` | `number` | Yes | The IDs of the Teams |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `info` | `string \| null` | No | — |
+
+
+
+---
+
+## updateUpdate
+
+`groups.updateUpdate`
+
+REQUIRED SCOPES ['groups:write'] Update details of a specific group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.groups.updateUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `members` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the group |
+| `name` | `string \| null` | No | The name of the group |
+| `description` | `string \| null \| null` | No | The description of the group |
+| `members` | `object[] \| null` | No | List of group members (lightweight user info) |
+| `is_integration_team` | `boolean \| null` | No | Indicates whether the group is an integration team |
+| `integration_team` | `object \| null` | No | Nested object if this group is linked to an integration team |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  photo_url?: string | null | null,
+  email?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="integration_team full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,312 @@
+---
+title: "Celigo API: Users"
+sidebarTitle: "Users"
+description: "Celigo API reference for Users: 6 `celigo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Celigo API reference](/plugins/celigo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`users.delete`
+
+Remove a user from the account
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.celigo.api.users.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get a user share by id
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.users.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `accessLevel` | `string` | No | — |
+| `accepted` | `boolean` | No | — |
+| `disabled` | `boolean` | No | — |
+| `sharedWithUser` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharedWithUser full type">
+
+```text
+{
+  _id?: string,
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`users.invite`
+
+Invite one user by email with account or integration access
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.users.invite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `accessLevel` | `monitor \| manage \| administrator \| none` | No | Account-wide access level |
+| `integrationAccessLevel` | `object[]` | No | — |
+| `accountSSORequired` | `boolean` | No | — |
+| `accountMFARequired` | `boolean` | No | — |
+| `allowAccessToAPIM` | `boolean` | No | — |
+| `allowToEditRetryData` | `boolean` | No | — |
+| `allowIntegrationWorkspaceCreation` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrationAccessLevel full type">
+
+```text
+{
+  _integrationId: string,
+  accessLevel: monitor | manage | administrator | none
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `accessLevel` | `string` | No | — |
+| `accepted` | `boolean` | No | — |
+| `disabled` | `boolean` | No | — |
+| `sharedWithUser` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sharedWithUser full type">
+
+```text
+{
+  _id?: string,
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteMultiple
+
+`users.inviteMultiple`
+
+Invite several users by email with the same access
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.users.inviteMultiple({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | — |
+| `accessLevel` | `monitor \| manage \| administrator \| none` | No | Account-wide access level |
+| `integrationAccessLevel` | `object[]` | No | — |
+| `accountSSORequired` | `boolean` | No | — |
+| `accountMFARequired` | `boolean` | No | — |
+| `allowAccessToAPIM` | `boolean` | No | — |
+| `allowToEditRetryData` | `boolean` | No | — |
+| `allowIntegrationWorkspaceCreation` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrationAccessLevel full type">
+
+```text
+{
+  _integrationId: string,
+  accessLevel: monitor | manage | administrator | none
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  statusCode?: number,
+  doc?: {
+    _id: string,
+    accessLevel?: string,
+    accepted?: boolean,
+    disabled?: boolean,
+    sharedWithUser?: {
+      _id?: string,
+      email?: string,
+      name?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+List users the account is shared with
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userType` | `workspace \| end-user` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  accessLevel?: string,
+  accepted?: boolean,
+  disabled?: boolean,
+  sharedWithUser?: {
+    _id?: string,
+    email?: string,
+    name?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`users.update`
+
+Change a user share access level
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.users.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `accessLevel` | `monitor \| manage \| administrator \| none` | No | Account-wide access level |
+| `integrationAccessLevel` | `object[]` | No | — |
+| `accountSSORequired` | `boolean` | No | — |
+| `accountMFARequired` | `boolean` | No | — |
+| `allowAccessToAPIM` | `boolean` | No | — |
+| `allowToEditRetryData` | `boolean` | No | — |
+| `allowIntegrationWorkspaceCreation` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrationAccessLevel full type">
+
+```text
+{
+  _integrationId: string,
+  accessLevel: monitor | manage | administrator | none
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

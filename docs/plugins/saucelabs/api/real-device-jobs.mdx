@@ -1,0 +1,742 @@
+---
+title: "Sauce Labs API: Real Device Jobs"
+sidebarTitle: "Real Device Jobs"
+description: "Sauce Labs API reference for Real Device Jobs: 7 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`realDeviceJobs.delete`
+
+Deletes a test and all of its results — video, screenshots, logs — from your test history. This cannot be undone. Only the user who started the test, an admin of that user's team, or an organization admin can delete it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saucelabs.api.realDeviceJobs.delete({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The id of the test, as listed by [Get Real Device Jobs](#tag/jobs/GET/v1/rdc/jobs) or shown in the test's URL in the Sauce Labs UI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## downloadAsset
+
+`realDeviceJobs.downloadAsset`
+
+Downloads one result file of a test: the video, the device log, the framework log, the list of test cases, screenshots, the network capture and so on. Which files exist depends on the test framework and on the features that were on during the test; a test's `*_url` fields point at the files it has.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.realDeviceJobs.downloadAsset({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90', asset: 'deviceLogs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The id of the test, as listed by [Get Real Device Jobs](#tag/jobs/GET/v1/rdc/jobs) or shown in the test's URL in the Sauce Labs UI. |
+| `asset` | `deviceLogs \| appiumLogs \| appiumRequests \| wdaLogs \| xcuitestLogs \| testCases \| junit.xml \| video.mp4 \| screenshots.zip \| network.har \| insights.json \| crash.json \| deviceEvents.json` | Yes | The file to download, from the table above. |
+| `download` | `boolean` | No | Any value (for example `true`) returns a log as plain text even when the request asks for `application/json`. Has no effect on other assets. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`realDeviceJobs.get`
+
+Returns everything about one test: its status and result, the device it ran on, the app under test, when it was created, started and finished, and the links to download its video, logs, screenshots and other results. Following a running test. `status` is `in progress` while the test runs and becomes `passed`, `failed`, `error` or `complete` when it ends; `passed` is `null` until there is a result. Poll this endpoint until the status changes, then download the results from the `*_url` links. Links. A `*_url` field is `null` when the test has no such result: Appium tests have `framework_log_url` (the Appium log) and `requests_url`; Espresso and XCUITest tests have `test_cases_url` and `junit_log_url`; `network_log_url`, `testfairy_log_url` (device vitals) and `crash_log_url` are set only when the feature was on for the test. All links are asset downloads of this test.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.realDeviceJobs.get({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The id of the test, as listed by [Get Real Device Jobs](#tag/jobs/GET/v1/rdc/jobs) or shown in the test's URL in the Sauce Labs UI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the test. |
+| `name` | `string \| null` | No | The name of the test. |
+| `status` | `string \| null` | No | The status of a test. - `in progress` — the test is queued or running. - `passed` — the test ran and passed. - `failed` — the test ran and at least one test case failed, or the test was marked as failed. - `error` — the test could not run or was stopped; the reason is in `error`. - `complete` — the test ended without a pass/fail result, for example a Live Testing session. |
+| `consolidated_status` | `string \| null` | No | Same as `status`. |
+| `passed` | `boolean \| null \| null` | No | `true` or `false` once the test has a result; `null` while it is running or when it has no pass/fail result. |
+| `error` | `string \| null \| null` | No | Why the test ended with status `error`, for example the app could not be installed, no device matched, or the test was stopped. `null` otherwise. |
+| `warnings` | `object[] \| null` | No | Warnings raised while the test ran that you should know about. |
+| `test_report_type` | `string \| null` | No | The type of a test. - `APPIUM` — an Appium test. - `ANDROID_INSTRUMENTATION` — an Espresso test. - `XCUITEST` — an XCUITest or XCTest test. - `LIVE` — a Live Testing session. - `API` — a Real Device Access API session. - `VIRTUAL_USB` — a Virtual USB session. |
+| `automation_backend` | `string \| null \| null` | No | The automation framework of an automated test, or `null` for a Live Testing or Virtual USB session. |
+| `manual` | `boolean \| null` | No | `true` for a Live Testing or Virtual USB session, `false` for an automated test. |
+| `owner_sauce` | `string \| null` | No | The username of the user who started the test. |
+| `client` | `string \| null \| null` | No | The client that started the test, from its `User-Agent`, for example `saucectl/0.215.0`. |
+| `build` | `string \| null \| null` | No | The build the test belongs to, or `null`. |
+| `tags` | `string[] \| null` | No | The tags of the test. |
+| `creation_time` | `number \| null` | No | When the test was requested, as Unix time in milliseconds (what `Date.now()` returns in JavaScript). |
+| `start_time` | `number \| null` | No | When the test started on the device, as Unix time in milliseconds (what `Date.now()` returns in JavaScript). |
+| `end_time` | `number \| null` | No | When the test ended, as Unix time in milliseconds (what `Date.now()` returns in JavaScript). Equal to `start_time` while the test is running. |
+| `device_name` | `string \| null \| null` | No | The name of the device the test ran on, or `null` while no device is assigned. |
+| `os` | `string \| null \| null` | No | `Android` or `iOS`, or `null` while no device is assigned. |
+| `os_version` | `string \| null \| null` | No | The OS version of the device, or `null` while no device is assigned. |
+| `device_descriptor` | `object \| null` | No | The device the test ran on, or `null` while no device is assigned. |
+| `application_summary` | `object \| null` | No | The app under test, from App Storage. `null` when the test did not use an app from App Storage. |
+| `app_settings` | `object \| null` | No | The settings the app ran with. `null` when `application_summary` is `null`. |
+| `xctestrunfile_info` | `object \| null` | No | For an XCTest test, the `.xctestrun` file from App Storage. `null` otherwise. |
+| `video_url` | `string \| null \| null` | No | Download link for the video of the test, or `null` when there is none. |
+| `device_log_url` | `string \| null` | No | Download link for the device log. |
+| `framework_log_url` | `string \| null \| null` | No | Download link for the Appium log (Appium tests, and Access API sessions that requested it) or the XCUITest log (XCUITest and XCTest tests). `null` for Espresso tests and Live Testing sessions. |
+| `requests_url` | `string \| null \| null` | No | Download link for the Appium requests of an Appium test. `null` otherwise. |
+| `wda_log_url` | `string \| null \| null` | No | Download link for the WebDriverAgent log of an Appium test on iOS, when one was captured. `null` otherwise. |
+| `test_cases_url` | `string \| null \| null` | No | Download link for the test cases of an Espresso, XCUITest or XCTest test. `null` otherwise. |
+| `junit_log_url` | `string \| null \| null` | No | Download link for the JUnit report of an Espresso, XCUITest or XCTest test. `null` otherwise. |
+| `network_log_url` | `string \| null \| null` | No | Download link for the network capture (HAR), when network capture was on. `null` otherwise. |
+| `testfairy_log_url` | `string \| null \| null` | No | Device vitals (field name kept for compatibility): download link, when vitals were on. `null` otherwise. |
+| `crash_log_url` | `string \| null \| null` | No | Download link for the crash report, when a crash was captured. `null` otherwise. |
+| `device_events_url` | `string \| null \| null` | No | Download link for the device events of an Appium test, when captured. `null` otherwise. |
+| `backtrace_url` | `string \| null \| null` | No | Link to the crash and error reports of the app in Sauce Labs Error Reporting, when enabled. `null` otherwise. |
+| `screenshots` | `object[] \| null` | No | The screenshots taken during the test, each with its download link. |
+| `record_video` | `boolean \| null` | No | Whether a video was recorded. Always `true` except for Access API sessions that opted out. |
+| `assigned_tunnel_id` | `string \| null \| null` | No | The name of the Sauce Connect tunnel used by the test, or `null`. |
+| `proxied` | `boolean \| null` | No | `true` when the test used a Sauce Connect tunnel. |
+| `has_network_conditioning` | `boolean \| null` | No | `true` when the test ran with a network profile or custom network conditions. |
+| `appium_session_id` | `string \| null \| null` | No | The Appium session id of an Appium test. `null` otherwise. |
+| `appium_version` | `string \| null \| null` | No | The Appium version of an Appium test, as requested (for example `latest` or `2.11.0`). `null` otherwise. |
+| `api_session_id` | `string \| null \| null` | No | The session id of a Real Device Access API session. `null` otherwise. |
+| `device_context_id` | `string \| null \| null` | No | Quote this id when contacting Sauce Labs support about the test. `null` while no device is assigned. |
+| `custom-data` | `object \| null` | No | The custom data set on an Appium test with the `custom-data` capability. `null` otherwise. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="device_descriptor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  manufacturer?: string[] | null,
+  modelNumber?: string | null,
+  os?: string | null,
+  osVersion?: string | null,
+  apiLevel?: number | null,
+  abiType?: string | null,
+  cpuType?: string | null,
+  isArm?: boolean | null,
+  cpuCores?: number | null,
+  cpuFrequency?: number | null,
+  ramSize?: number | null,
+  internalStorageSize?: number | null,
+  sdCardSize?: number | null,
+  screenSize?: number | null,
+  resolutionWidth?: number | null,
+  resolutionHeight?: number | null,
+  dpi?: number | null,
+  dpiName?: string | null,
+  pixelsPerPoint?: number | null,
+  isTablet?: boolean | null,
+  deviceFamily?: string | null,
+  defaultOrientation?: string | null,
+  hasOnScreenButtons?: boolean | null,
+  isPrivate?: boolean | null,
+  supportsAppiumWebAppTesting?: boolean | null,
+  supportsMockLocations?: boolean | null,
+  supportsGlobalProxy?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="application_summary full type">
+
+```text
+{
+  appStorageId?: string | null,
+  groupId?: number | null,
+  filename?: string | null,
+  name?: string | null | null,
+  packageName?: string | null | null,
+  version?: string | null | null,
+  versionCode?: string | null | null,
+  shortVersion?: string | null | null,
+  minSdkLevel?: number | null | null,
+  targetSdkLevel?: number | null | null,
+  minOsVersion?: string | null | null,
+  targetOsVersion?: string | null | null,
+  tags?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="app_settings full type">
+
+```text
+{
+  proxy?: {
+    enabled?: boolean | null,
+    hostname?: string | null,
+    port?: number | null
+  } | null,
+  deviceOrientation?: string | null | null,
+  locale?: string | null | null,
+  resigningEnabled?: boolean | null,
+  systemAlertsDelayEnabled?: boolean | null,
+  biometricsInterceptionEnabled?: boolean | null,
+  groupFolderRedirectEnabled?: boolean | null,
+  imageInjectionEnabled?: boolean | null,
+  audioInjectionEnabled?: boolean | null,
+  networkCaptureEnabled?: boolean | null,
+  vitalsEnabled?: boolean | null,
+  testfairyEnabled?: boolean | null,
+  backtraceEnabled?: boolean | null,
+  bypassScreenshotRestrictionEnabled?: boolean | null,
+  audioSupportEnabled?: boolean | null,
+  setupDeviceLock?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="xctestrunfile_info full type">
+
+```text
+{
+  appStorageId?: string | null,
+  groupId?: number | null,
+  filename?: string | null,
+  name?: string | null | null,
+  packageName?: string | null | null,
+  version?: string | null | null,
+  versionCode?: string | null | null,
+  shortVersion?: string | null | null,
+  minSdkLevel?: number | null | null,
+  targetSdkLevel?: number | null | null,
+  minOsVersion?: string | null | null,
+  targetOsVersion?: string | null | null,
+  tags?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="screenshots full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom-data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`realDeviceJobs.list`
+
+Returns your organization's real device tests of the last 60 days, newest first, one page at a time. Each entry is a summary; use Get a Specific Real Device Job with the `id` for the full details and the links to the video and logs. Which tests you see. Tests of your own team. Organization admins, and every user of an organization with cross-team job sharing enabled, see the tests of all teams and can narrow them with `team_id`. Which test types. Without `type`, the list holds the automated tests: Appium, Espresso, XCUITest (XCTest runs are listed as XCUITest) and Real Device Access API sessions. Pass `type` to pick other types, for example `type=LIVE` for Live Testing sessions. Paging. `limit` sets the page size and `offset` the position of the first entry, starting at 1.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.realDeviceJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of tests per page, from 1 to 1000. A larger value is reduced to 1000; a value below 1 returns `400`. |
+| `offset` | `number` | No | The position of the first test to return, starting at 1. `0` is treated as `1`; a negative value returns `400`. |
+| `type` | `(APPIUM \| ESPRESSO \| XCUITEST \| LIVE \| VIRTUAL_USB \| API)[]` | No | Return only tests of these types. Repeat the parameter for several types (`?type=ESPRESSO&type=XCUITEST`). Values must be upper case exactly as listed; any other value returns `404` with an empty body. Without `type`, the list holds `APPIUM`, `ESPRESSO`, `XCUITEST` and `API` tests. |
+| `status` | `(in progress \| passed \| failed \| error \| complete)[]` | No | Return only tests with these statuses (see the `status` field of a test). Repeat the parameter for several statuses; a value that is not a status is ignored. `in progress` must be URL-encoded (`in%20progress`). |
+| `owner` | `string` | No | Return only the tests started by this Sauce Labs username. |
+| `team_id` | `string` | No | Return only the tests of this team, by team id. Honoured for organization admins and in organizations with cross-team job sharing; other users always get their own team's tests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `metaData` | `object \| null` | No | The page you received. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  consolidated_status?: string | null,
+  test_report_type?: string | null,
+  automation_backend?: string | null | null,
+  manual?: boolean | null,
+  owner_sauce?: string | null,
+  device_name?: string | null | null,
+  os?: string | null | null,
+  os_version?: string | null | null,
+  creation_time?: number | null,
+  start_time?: number | null,
+  end_time?: number | null,
+  assigned_tunnel_id?: string | null | null,
+  has_crashed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metaData full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null,
+  moreAvailable?: boolean | null,
+  sortDirection?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startNativeTest
+
+`realDeviceJobs.startNativeTest`
+
+Runs your Espresso, XCUITest or XCTest tests on a real device — the same test runs you can start with `saucectl` (https://docs.saucelabs.com/dev/cli/saucectl/), from any HTTP client. How it works 1. Upload your app and your test bundle to App Storage (https://docs.saucelabs.com/mobile-apps/app-storage/) (an `.apk` and an `androidTest` `.apk` for Espresso; an `.ipa` and a `-Runner.ipa` for XCUITest; an `.ipa` and an `.xctestrun` file for XCTest). 2. Call this endpoint with the two files, the device you want, and any options — test selection, environment variables, a Sauce Connect tunnel, network throttling, device language and orientation. 3. The response gives you the test id and a link to the test in the Sauce Labs UI, immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.realDeviceJobs.startNativeTest({
+	test_framework: 'ANDROID_INSTRUMENTATION',
+	app_id: 'storage:filename=checkout-app.apk',
+	test_app_id: 'storage:filename=checkout-app-androidTest.apk',
+	device_query: { type: 'DynamicDeviceQuery', device_name: 'Google Pixel.*' },
+	test_name: 'corsair-plugin-test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_framework` | `ANDROID_INSTRUMENTATION \| XCUITEST \| XCTEST` | Yes | — |
+| `app_id` | `string` | Yes | Your app under test in App Storage: an `.apk` for Espresso, an `.ipa` built for real devices for XCUITest and XCTest. |
+| `device_query` | `object` | Yes | The device to run on. Either describe the device you want with `DynamicDeviceQuery` and Sauce Labs picks the first available match, or name one exact device with `HardcodedDeviceQuery`. The platform is implied by `test_framework`, so you do not specify Android or iOS here. |
+| `test_name` | `string` | No | The name shown for this test in the Sauce Labs UI. Defaults to `<test_framework>-test`, for example `XCUITEST-test`. |
+| `build` | `string` | No | Groups this test with other tests of the same build in the Sauce Labs UI. Use an existing build name or create a new one. |
+| `tags` | `string[]` | No | Tags for finding and filtering this test in the Sauce Labs UI. |
+| `other_apps` | `string[]` | No | Up to seven additional apps to install on the device before your test runs, for example a companion app your test opens. Same reference format as `app_id`; each app must be built for the same platform as `app_id`. |
+| `tunnel_name` | `string` | No | Name of an active [Sauce Connect](https://docs.saucelabs.com/secure-connections/sauce-connect-5/) tunnel, to let the device reach servers behind your firewall. |
+| `tunnel_identifier` | `string` | No | Former name of `tunnel_name`. Still accepted; used only when `tunnel_name` is not set. |
+| `tunnel_owner` | `string` | No | Username of the user who started the tunnel, when it is not you (a teammate's shared tunnel). |
+| `network_profile` | `no-throttling \| no-network \| 2G-packet-loss \| 2G \| 3G-slow \| 3G-fast \| 4G-slow \| 4G-fast` | No | Simulate a network condition for the whole test with one of the predefined profiles. Case insensitive. Ignored when `network_conditions` is also set. |
+| `network_conditions` | `object` | No | Simulate a custom network condition for the whole test. Takes precedence over `network_profile`. |
+| `test_app_id` | `string \| string` | No | — |
+| `use_test_orchestrator` | `boolean` | No | Run each test in its own `Instrumentation` instance with [Android Test Orchestrator](https://docs.saucelabs.com/mobile-apps/automated-testing/espresso-xcuitest/espresso/#usetestorchestrator), so shared state and crashes do not leak between tests. Combine with `test_options.clearPackageData` to also clear the app's data between tests. |
+| `test_options` | `Record<string, string>` | No | Which tests to run and how, as string key/value pairs — the same options as [`testOptions`](https://docs.saucelabs.com/mobile-apps/automated-testing/espresso-xcuitest/espresso/#testoptions) in `saucectl`: `class`, `notClass`, `package`, `notPackage`, `size`, `annotation`, `notAnnotation`, `func`, `unit`, `perf`, `filter`, `runnerBuilder`, `listener`, `newRunListenerMode`, `numShards` / `shardIndex`, `clearPackageData`, plus any custom key your tests read as an instrumentation argument. Values must be strings, so write `"true"` rather than `true`. The keys `testFile`, `notTestFile`, `debug`, `log`, `emma` and `coverageFile` are reserved and ignored. |
+| `settings_overwrite` | `object` | No | — |
+| `tests_to_run` | `string[]` | No | Run only these tests. Each entry is a test class, `TestTarget.TestClass`, or a single test, `TestTarget.TestClass/testMethod`. Leave the field out to run every test; an empty list runs none. |
+| `tests_to_skip` | `string[]` | No | Run every test except these. Same entry format as `tests_to_run`. |
+| `env` | `Record<string, string>` | No | Environment variables passed to the test runner process, which your tests can read with `ProcessInfo.processInfo.environment`, as string key/value pairs. |
+| `xc_test_run_file` | `string` | No | Your `.xctestrun` file in App Storage, produced by `xcodebuild build-for-testing`. It defines which tests run and with which settings. Reference it by file id — `<id>`, `storage:<id>` or `storage://<id>`; the `storage:filename=` form is only available for `.apk` and `.ipa` files. |
+
+<AccordionGroup>
+<Accordion title="device_query full type">
+
+```text
+{
+  type: DynamicDeviceQuery,
+  device_name?: string,
+  platform_version?: string,
+  requested_device_type?: ANY | PHONE | TABLET,
+  private_devices_only?: boolean,
+  carrier_connectivity_requested?: boolean
+} | {
+  type: HardcodedDeviceQuery,
+  device_descriptor_id: string,
+  private_devices_only?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="network_conditions full type">
+
+```text
+{
+  download_speed?: number,
+  upload_speed?: number,
+  latency?: number,
+  loss?: number
+}
+```
+</Accordion>
+
+<Accordion title="settings_overwrite full type">
+
+```text
+{
+  lang?: string,
+  orientation?: PORTRAIT | LANDSCAPE,
+  audio_capture?: boolean,
+  proxy_enabled?: boolean,
+  proxy?: {
+    host: string,
+    port: number
+  },
+  instrumentation_enabled?: boolean,
+  instrumentation?: {
+    image_injection?: boolean,
+    network_capture?: boolean,
+    vitals?: boolean,
+    group_folder_redirect?: boolean,
+    biometrics?: boolean,
+    sys_alerts_delay?: boolean,
+    bypass_screenshot_restriction?: boolean
+  }
+} | {
+  lang?: string,
+  orientation?: PORTRAIT | LANDSCAPE,
+  audio_capture?: boolean,
+  proxy_enabled?: boolean,
+  proxy?: {
+    host: string,
+    port: number
+  },
+  resigning_enabled?: boolean,
+  resigning?: {
+    image_injection?: boolean,
+    network_capture?: boolean,
+    vitals?: boolean,
+    group_directory?: boolean,
+    biometrics?: boolean,
+    sys_alerts_delay?: boolean,
+    bypass_screenshot_restriction?: boolean,
+    group_folder_redirect?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_report` | `object \| null` | No | The test that was started. |
+
+<AccordionGroup>
+<Accordion title="test_report full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`realDeviceJobs.stop`
+
+Stops a test that is `in progress`: an Appium, Espresso, XCUITest, XCTest or Live Testing test. The test ends with status `error` and the message `User Abandoned Test -- User terminated` in its `error` field; the video and logs recorded up to that point stay available, and an Espresso or XCUITest test keeps a JUnit report with one cancelled test case. A test that has already ended (`status` is `passed`, `failed`, `error` or `complete`) cannot be stopped: the call returns `400` and the test keeps its result. An Appium test that is still waiting for a device is cancelled before it starts. One that has a device but no Appium session yet cannot be stopped at that moment: retry a little later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.realDeviceJobs.stop({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The id of the test, as listed by [Get Real Device Jobs](#tag/jobs/GET/v1/rdc/jobs) or shown in the test's URL in the Sauce Labs UI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`realDeviceJobs.update`
+
+Changes the name, build, tags or pass/fail result of a test, at any time — also while it is running. Only the fields you send are changed; a field you leave out keeps its value. A field you send replaces the old value entirely: to add a tag, send the whole list of tags you want. The response is the updated test, in the same shape as Get a Specific Real Device Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.realDeviceJobs.update({ job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The id of the test, as listed by [Get Real Device Jobs](#tag/jobs/GET/v1/rdc/jobs) or shown in the test's URL in the Sauce Labs UI. |
+| `name` | `string` | No | A new name for the test: 1 to 255 characters, not blank, no emojis. Leading and trailing spaces are removed. |
+| `build` | `string` | No | The build to assign the test to; an existing build name or a new one. 1 to 255 characters: letters, digits, underscores and punctuation, no spaces. |
+| `passed` | `boolean` | No | `true` marks the test as passed, `false` as failed. This sets the test's status and result as you see them in the UI and in the Jobs API. |
+| `tags` | `string[]` | No | The complete set of tags for the test; at most 10. Each tag is 1 to 255 characters: letters, digits, underscores and punctuation, no spaces. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the test. |
+| `name` | `string \| null` | No | The name of the test. |
+| `status` | `string \| null` | No | The status of a test. - `in progress` — the test is queued or running. - `passed` — the test ran and passed. - `failed` — the test ran and at least one test case failed, or the test was marked as failed. - `error` — the test could not run or was stopped; the reason is in `error`. - `complete` — the test ended without a pass/fail result, for example a Live Testing session. |
+| `consolidated_status` | `string \| null` | No | Same as `status`. |
+| `passed` | `boolean \| null \| null` | No | `true` or `false` once the test has a result; `null` while it is running or when it has no pass/fail result. |
+| `error` | `string \| null \| null` | No | Why the test ended with status `error`, for example the app could not be installed, no device matched, or the test was stopped. `null` otherwise. |
+| `warnings` | `object[] \| null` | No | Warnings raised while the test ran that you should know about. |
+| `test_report_type` | `string \| null` | No | The type of a test. - `APPIUM` — an Appium test. - `ANDROID_INSTRUMENTATION` — an Espresso test. - `XCUITEST` — an XCUITest or XCTest test. - `LIVE` — a Live Testing session. - `API` — a Real Device Access API session. - `VIRTUAL_USB` — a Virtual USB session. |
+| `automation_backend` | `string \| null \| null` | No | The automation framework of an automated test, or `null` for a Live Testing or Virtual USB session. |
+| `manual` | `boolean \| null` | No | `true` for a Live Testing or Virtual USB session, `false` for an automated test. |
+| `owner_sauce` | `string \| null` | No | The username of the user who started the test. |
+| `client` | `string \| null \| null` | No | The client that started the test, from its `User-Agent`, for example `saucectl/0.215.0`. |
+| `build` | `string \| null \| null` | No | The build the test belongs to, or `null`. |
+| `tags` | `string[] \| null` | No | The tags of the test. |
+| `creation_time` | `number \| null` | No | When the test was requested, as Unix time in milliseconds (what `Date.now()` returns in JavaScript). |
+| `start_time` | `number \| null` | No | When the test started on the device, as Unix time in milliseconds (what `Date.now()` returns in JavaScript). |
+| `end_time` | `number \| null` | No | When the test ended, as Unix time in milliseconds (what `Date.now()` returns in JavaScript). Equal to `start_time` while the test is running. |
+| `device_name` | `string \| null \| null` | No | The name of the device the test ran on, or `null` while no device is assigned. |
+| `os` | `string \| null \| null` | No | `Android` or `iOS`, or `null` while no device is assigned. |
+| `os_version` | `string \| null \| null` | No | The OS version of the device, or `null` while no device is assigned. |
+| `device_descriptor` | `object \| null` | No | The device the test ran on, or `null` while no device is assigned. |
+| `application_summary` | `object \| null` | No | The app under test, from App Storage. `null` when the test did not use an app from App Storage. |
+| `app_settings` | `object \| null` | No | The settings the app ran with. `null` when `application_summary` is `null`. |
+| `xctestrunfile_info` | `object \| null` | No | For an XCTest test, the `.xctestrun` file from App Storage. `null` otherwise. |
+| `video_url` | `string \| null \| null` | No | Download link for the video of the test, or `null` when there is none. |
+| `device_log_url` | `string \| null` | No | Download link for the device log. |
+| `framework_log_url` | `string \| null \| null` | No | Download link for the Appium log (Appium tests, and Access API sessions that requested it) or the XCUITest log (XCUITest and XCTest tests). `null` for Espresso tests and Live Testing sessions. |
+| `requests_url` | `string \| null \| null` | No | Download link for the Appium requests of an Appium test. `null` otherwise. |
+| `wda_log_url` | `string \| null \| null` | No | Download link for the WebDriverAgent log of an Appium test on iOS, when one was captured. `null` otherwise. |
+| `test_cases_url` | `string \| null \| null` | No | Download link for the test cases of an Espresso, XCUITest or XCTest test. `null` otherwise. |
+| `junit_log_url` | `string \| null \| null` | No | Download link for the JUnit report of an Espresso, XCUITest or XCTest test. `null` otherwise. |
+| `network_log_url` | `string \| null \| null` | No | Download link for the network capture (HAR), when network capture was on. `null` otherwise. |
+| `testfairy_log_url` | `string \| null \| null` | No | Device vitals (field name kept for compatibility): download link, when vitals were on. `null` otherwise. |
+| `crash_log_url` | `string \| null \| null` | No | Download link for the crash report, when a crash was captured. `null` otherwise. |
+| `device_events_url` | `string \| null \| null` | No | Download link for the device events of an Appium test, when captured. `null` otherwise. |
+| `backtrace_url` | `string \| null \| null` | No | Link to the crash and error reports of the app in Sauce Labs Error Reporting, when enabled. `null` otherwise. |
+| `screenshots` | `object[] \| null` | No | The screenshots taken during the test, each with its download link. |
+| `record_video` | `boolean \| null` | No | Whether a video was recorded. Always `true` except for Access API sessions that opted out. |
+| `assigned_tunnel_id` | `string \| null \| null` | No | The name of the Sauce Connect tunnel used by the test, or `null`. |
+| `proxied` | `boolean \| null` | No | `true` when the test used a Sauce Connect tunnel. |
+| `has_network_conditioning` | `boolean \| null` | No | `true` when the test ran with a network profile or custom network conditions. |
+| `appium_session_id` | `string \| null \| null` | No | The Appium session id of an Appium test. `null` otherwise. |
+| `appium_version` | `string \| null \| null` | No | The Appium version of an Appium test, as requested (for example `latest` or `2.11.0`). `null` otherwise. |
+| `api_session_id` | `string \| null \| null` | No | The session id of a Real Device Access API session. `null` otherwise. |
+| `device_context_id` | `string \| null \| null` | No | Quote this id when contacting Sauce Labs support about the test. `null` while no device is assigned. |
+| `custom-data` | `object \| null` | No | The custom data set on an Appium test with the `custom-data` capability. `null` otherwise. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="device_descriptor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  manufacturer?: string[] | null,
+  modelNumber?: string | null,
+  os?: string | null,
+  osVersion?: string | null,
+  apiLevel?: number | null,
+  abiType?: string | null,
+  cpuType?: string | null,
+  isArm?: boolean | null,
+  cpuCores?: number | null,
+  cpuFrequency?: number | null,
+  ramSize?: number | null,
+  internalStorageSize?: number | null,
+  sdCardSize?: number | null,
+  screenSize?: number | null,
+  resolutionWidth?: number | null,
+  resolutionHeight?: number | null,
+  dpi?: number | null,
+  dpiName?: string | null,
+  pixelsPerPoint?: number | null,
+  isTablet?: boolean | null,
+  deviceFamily?: string | null,
+  defaultOrientation?: string | null,
+  hasOnScreenButtons?: boolean | null,
+  isPrivate?: boolean | null,
+  supportsAppiumWebAppTesting?: boolean | null,
+  supportsMockLocations?: boolean | null,
+  supportsGlobalProxy?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="application_summary full type">
+
+```text
+{
+  appStorageId?: string | null,
+  groupId?: number | null,
+  filename?: string | null,
+  name?: string | null | null,
+  packageName?: string | null | null,
+  version?: string | null | null,
+  versionCode?: string | null | null,
+  shortVersion?: string | null | null,
+  minSdkLevel?: number | null | null,
+  targetSdkLevel?: number | null | null,
+  minOsVersion?: string | null | null,
+  targetOsVersion?: string | null | null,
+  tags?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="app_settings full type">
+
+```text
+{
+  proxy?: {
+    enabled?: boolean | null,
+    hostname?: string | null,
+    port?: number | null
+  } | null,
+  deviceOrientation?: string | null | null,
+  locale?: string | null | null,
+  resigningEnabled?: boolean | null,
+  systemAlertsDelayEnabled?: boolean | null,
+  biometricsInterceptionEnabled?: boolean | null,
+  groupFolderRedirectEnabled?: boolean | null,
+  imageInjectionEnabled?: boolean | null,
+  audioInjectionEnabled?: boolean | null,
+  networkCaptureEnabled?: boolean | null,
+  vitalsEnabled?: boolean | null,
+  testfairyEnabled?: boolean | null,
+  backtraceEnabled?: boolean | null,
+  bypassScreenshotRestrictionEnabled?: boolean | null,
+  audioSupportEnabled?: boolean | null,
+  setupDeviceLock?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="xctestrunfile_info full type">
+
+```text
+{
+  appStorageId?: string | null,
+  groupId?: number | null,
+  filename?: string | null,
+  name?: string | null | null,
+  packageName?: string | null | null,
+  version?: string | null | null,
+  versionCode?: string | null | null,
+  shortVersion?: string | null | null,
+  minSdkLevel?: number | null | null,
+  targetSdkLevel?: number | null | null,
+  minOsVersion?: string | null | null,
+  targetOsVersion?: string | null | null,
+  tags?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="screenshots full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom-data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

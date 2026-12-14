@@ -1,0 +1,284 @@
+---
+title: "Bland AI API: Pathway Versions"
+sidebarTitle: "Pathway Versions"
+description: "Bland AI API reference for Pathway Versions: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pathwayVersions.create`
+
+Creates a new version of a specific pathway, including its name, nodes, and edges.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.pathwayVersions.create({
+	pathway_id: 'pathway_123',
+	name: 'Improved Customer Flow',
+	nodes: [{}],
+	edges: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The ID of the pathway for which to create a new version. |
+| `name` | `string` | Yes | The name of the new pathway version. |
+| `nodes` | `object[]` | Yes | An array of node objects defining the structure of the pathway. - `id` — Unique identifier of the node - `type` — Type of the node (e.g., "Default", "End Call", "Webhook") - `data` — Object containing node-specific data - `name` — Name of the node - `text` or `prompt` — Text or prompt associated with the node - Other properties specific to the node type |
+| `edges` | `object[]` | Yes | An array of edge objects defining the connections between nodes. - `id` — Unique identifier of the edge - `source` — ID of the source node - `target` — ID of the target node - `label` — Label for this edge |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the operation (e.g., "success"). |
+| `message` | `string \| null` | No | A message describing the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  version_number?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pathwayVersions.delete`
+
+Marks a specific version of a pathway as archived, effectively deleting it from active use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.pathwayVersions.delete({ pathway_id: 'pathway_123', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The ID of the pathway containing the version to be deleted. |
+| `version_id` | `string` | Yes | The ID of the version to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the operation (e.g., "success"). |
+| `message` | `string \| null` | No | A message describing the result of the operation. |
+
+
+
+---
+
+## get
+
+`pathwayVersions.get`
+
+Retrieves a specific version of a pathway, including its name, nodes, edges, version number, and latest status.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.pathwayVersions.get({ pathway_id: 'pathway_123', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The ID of the pathway. |
+| `version_id` | `string` | Yes | The ID of the version to retrieve. Use 0 for the live pathway. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the pathway version. |
+| `nodes` | `object[] \| null` | No | Data about all the nodes in the pathway version. - `id` — Unique identifier of the node - `type` — Type of the node (e.g., "Default", "End Call", "Webhook") - `data` — Object containing node-specific data - `name` — Name of the node - `text` or `prompt` — Text or prompt associated with the node - Other properties specific to the node type |
+| `edges` | `object[] \| null` | No | Data about all the edges in the pathway version. - `id` — Unique identifier of the edge - `source` — ID of the source node - `target` — ID of the target node - `label` — Label for this edge |
+| `version_number` | `number \| null` | No | The version number of this pathway version. |
+| `is_latest` | `boolean \| null` | No | Indicates whether this is the latest version of the pathway. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  data?: {
+    name?: string | null,
+    text?: string | null,
+    isStart?: boolean | null,
+    prompt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  id?: string | null,
+  source?: string | null,
+  target?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pathwayVersions.list`
+
+Retrieves all versions of a specific pathway, including version number, creation date, name, and latest status.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.pathwayVersions.list({ pathway_id: 'pathway_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The ID of the pathway for which to retrieve versions. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  version_number?: number | null,
+  created_at?: string | null,
+  name?: string | null,
+  is_latest?: boolean | null
+} | {
+  id?: string | null,
+  version_number?: number | null,
+  created_at?: string | null,
+  name?: string | null,
+  is_latest?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`pathwayVersions.update`
+
+Updates a specific version of a pathway, including its version name, nodes, and edges.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.pathwayVersions.update({
+	pathway_id: 'pathway_123',
+	version_number: 1,
+	name: 'Appointment booking v2',
+	nodes: [{}],
+	edges: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The ID of the pathway for which to create a new version. |
+| `version_number` | `number` | Yes | The version number of the pathway to update. |
+| `name` | `string` | Yes | The name of the new pathway version. |
+| `nodes` | `object[]` | Yes | An array of node objects defining the structure of the pathway. - `id` — Unique identifier of the node - `type` — Type of the node (e.g., "Default", "End Call", "Webhook") - `data` — Object containing node-specific data - `name` — Name of the node - `text` or `prompt` — Text or prompt associated with the node - Other properties specific to the node type |
+| `edges` | `object[]` | Yes | An array of edge objects defining the connections between nodes. - `id` — Unique identifier of the edge - `source` — ID of the source node - `target` — ID of the target node - `label` — Label for this edge |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the operation (e.g., "success"). |
+| `message` | `string \| null` | No | A message describing the result of the operation. |
+
+
+
+---
+

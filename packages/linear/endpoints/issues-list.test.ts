@@ -1,7 +1,10 @@
 import { request } from 'corsair/http';
 import { LinearIssue } from '../schema/database';
 import { get, list } from './issues';
-import { LinearEndpointInputSchemas } from './types';
+import {
+	LinearEndpointInputSchemas,
+	LinearEndpointOutputSchemas,
+} from './types';
 
 jest.mock('corsair/http', () => {
 	const actual = jest.requireActual('corsair/http');
@@ -176,6 +179,29 @@ describe('linear issue rows keep assignee and state', () => {
 
 	beforeEach(() => upsert.mockReset());
 
+	it.each(['duplicate', 'triage'] as const)(
+		'accepts %s in a filter and a matching issue reply',
+		(stateType) => {
+			expect(
+				LinearEndpointInputSchemas.issuesList.parse({ stateType }).stateType,
+			).toBe(stateType);
+			const user = { id: 'user', name: 'User', displayName: 'user' };
+			const parsed = LinearEndpointOutputSchemas.issuesList.parse({
+				nodes: [
+					{
+						...node,
+						sortOrder: 1,
+						team: { id: 'team', name: 'Engineering', key: 'ENG' },
+						assignee: null,
+						creator: user,
+						state: { ...node.state, type: stateType },
+					},
+				],
+				pageInfo: { hasNextPage: false, hasPreviousPage: false },
+			});
+			expect(parsed.nodes[0]?.state.type).toBe(stateType);
+		},
+	);
 	it('list stores assignee and state as nested objects', async () => {
 		mockRequest.mockResolvedValue({ data: { issues: { nodes: [node] } } });
 		await list(dbCtx, {});

@@ -213,40 +213,49 @@ async function makeGithubRequestWithToken<T>(
 		// GitHub REST returns snake_case; the plugin is camelCase throughout.
 		return convertKeysToCamelCase(response) as T;
 	} catch (error) {
-		if (
-			error &&
-			typeof error === 'object' &&
-			'status' in error &&
-			typeof error.status === 'number'
-		) {
-			const statusText =
-				'statusText' in error && typeof error.statusText === 'string'
-					? error.statusText
-					: error instanceof Error
-						? error.message
-						: undefined;
-			const rawBody = 'body' in error ? error.body : undefined;
-			const body = withoutEchoedValues(rawBody);
-			const { message, documentationUrl } = describeGithubError(
-				error.status,
-				statusText,
-				rawBody,
-				endpoint,
-			);
-			const retryAfter =
-				'retryAfter' in error && typeof error.retryAfter === 'number'
-					? error.retryAfter
-					: undefined;
-			throw new GithubAPIError(message, error.status, documentationUrl, {
-				statusText,
-				body,
-				retryAfter,
-			});
-		}
-		throw new GithubAPIError(
-			error instanceof Error ? error.message : 'Unknown error',
-		);
+		throw toGithubError(error, endpoint);
 	}
+}
+
+/**
+ * GitHub's error as a GithubAPIError: the message carries GitHub's own reason,
+ * and `status`, `statusText`, `body` and `retryAfter` stay readable.
+ */
+function toGithubError(error: unknown, endpoint: string): GithubAPIError {
+	if (error instanceof GithubAPIError) return error;
+	if (
+		error &&
+		typeof error === 'object' &&
+		'status' in error &&
+		typeof error.status === 'number'
+	) {
+		const statusText =
+			'statusText' in error && typeof error.statusText === 'string'
+				? error.statusText
+				: error instanceof Error
+					? error.message
+					: undefined;
+		const rawBody = 'body' in error ? error.body : undefined;
+		const body = withoutEchoedValues(rawBody);
+		const { message, documentationUrl } = describeGithubError(
+			error.status,
+			statusText,
+			rawBody,
+			endpoint,
+		);
+		const retryAfter =
+			'retryAfter' in error && typeof error.retryAfter === 'number'
+				? error.retryAfter
+				: undefined;
+		return new GithubAPIError(message, error.status, documentationUrl, {
+			statusText,
+			body,
+			retryAfter,
+		});
+	}
+	return new GithubAPIError(
+		error instanceof Error ? error.message : 'Unknown error',
+	);
 }
 
 export async function makeGithubRequest<T>(
@@ -263,6 +272,48 @@ export async function makeGithubRequest<T>(
 		if (isUnauthorizedError(error) && refreshAuth) {
 			const freshToken = await refreshAuth();
 			return await makeGithubRequestWithToken<T>(endpoint, freshToken, options);
+		}
+		throw error;
+	}
+}
+
+/** The REST API version the generated operations were built from. */
+export const GITHUB_API_VERSION = '2022-11-28';
+
+/**
+ * A request for the generated operations: GitHub's own field names both ways
+ * (no camelCase conversion), the pinned API version, and the same errors and
+ * 401 refresh as makeGithubRequest.
+ */
+export async function makeGithubApiRequest<T>(
+	auth: string | GithubAuthContext,
+	options: ApiRequestOptions,
+	host: string = GITHUB_API_BASE,
+): Promise<T> {
+	const send = (token: string) =>
+		request<T>(
+			{
+				BASE: host,
+				VERSION: '',
+				WITH_CREDENTIALS: false,
+				CREDENTIALS: 'omit',
+				TOKEN: token,
+				HEADERS: {
+					Accept: 'application/vnd.github+json',
+					'X-GitHub-Api-Version': GITHUB_API_VERSION,
+				},
+			},
+			options,
+		).catch((error: unknown) => {
+			throw toGithubError(error, options.url);
+		});
+	const token = typeof auth === 'string' ? auth : auth.key;
+	const refreshAuth = typeof auth === 'string' ? undefined : auth._refreshAuth;
+	try {
+		return await send(token);
+	} catch (error) {
+		if (isUnauthorizedError(error) && refreshAuth) {
+			return await send(await refreshAuth());
 		}
 		throw error;
 	}

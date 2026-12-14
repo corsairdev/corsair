@@ -1,0 +1,2244 @@
+---
+title: "AWS API: Rds, part 3 of 3"
+sidebarTitle: "Rds (3/3)"
+description: "AWS API reference for Rds, part 3 of 3: 14 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `rds.restoreDBInstanceToPointInTime` to `rds.switchoverReadReplica`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## restoreDBInstanceToPointInTime
+
+`rds.restoreDBInstanceToPointInTime`
+
+Restores a DB instance to an arbitrary point in time. You can restore to any point in time before the time identified by the LatestRestorableTime property. You can restore to a point up to the number of days specified by the BackupRetentionPeriod property.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.restoreDBInstanceToPointInTime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SourceDBInstanceIdentifier` | `string` | No | The identifier of the source DB instance from which to restore. Constraints: Must match the identifier of an existing DB instance. |
+| `TargetDBInstanceIdentifier` | `string` | Yes | The name of the new DB instance to create. Constraints: Must contain from 1 to 63 letters, numbers, or hyphens. First character must be a letter. |
+| `RestoreTime` | `string \| number \| Date` | No | The date and time to restore from. Constraints: Must be a time in Universal Coordinated Time (UTC) format. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `UseLatestRestorableTime` | `boolean` | No | Specifies whether the DB instance is restored from the latest backup time. By default, the DB instance isn't restored from the latest backup time. |
+| `DBInstanceClass` | `string` | No | The compute and memory capacity of the Amazon RDS DB instance, for example db.m4.large. |
+| `Port` | `number` | No | The port number on which the database accepts connections. Default: The same port as the original DB instance. |
+| `AvailabilityZone` | `string` | No | The Availability Zone (AZ) where the DB instance will be created. Default: A random, system-chosen Availability Zone. |
+| `DBSubnetGroupName` | `string` | No | The DB subnet group name to use for the new instance. Constraints: If supplied, must match the name of an existing DB subnet group. |
+| `MultiAZ` | `boolean` | No | Secifies whether the DB instance is a Multi-AZ deployment. This setting doesn't apply to RDS Custom. |
+| `PubliclyAccessible` | `boolean` | No | Specifies whether the DB instance is publicly accessible. When the DB cluster is publicly accessible, its Domain Name System (DNS) endpoint resolves t… |
+| `AutoMinorVersionUpgrade` | `boolean` | No | Specifies whether minor version upgrades are applied automatically to the DB instance during the maintenance window. |
+| `LicenseModel` | `string` | No | The license model information for the restored DB instance. License models for RDS for Db2 require additional configuration. |
+| `DBName` | `string` | No | The database name for the restored DB instance. This parameter doesn't apply to the following DB instances: RDS Custom RDS for Db2 RDS for MariaDB RDS… |
+| `Engine` | `string` | No | The database engine to use for the new instance. This setting doesn't apply to RDS Custom. |
+| `Iops` | `number` | No | The amount of Provisioned IOPS (input/output operations per second) to initially allocate for the DB instance. |
+| `StorageThroughput` | `number` | No | The storage throughput value for the DB instance. This setting doesn't apply to RDS Custom or Amazon Aurora. |
+| `OptionGroupName` | `string` | No | The name of the option group to use for the restored DB instance. |
+| `CopyTagsToSnapshot` | `boolean` | No | Specifies whether to copy all tags from the restored DB instance to snapshots of the DB instance. By default, tags are not copied. |
+| `Tags` | `object[]` | No | — |
+| `StorageType` | `string` | No | The storage type to associate with the DB instance. Valid Values: gp2 \| gp3 \| io1 \| io2 \| standard Default: io1, if the Iops parameter is specified. |
+| `TdeCredentialArn` | `string` | No | The ARN from the key store with which to associate the instance for TDE encryption. This setting doesn't apply to RDS Custom. |
+| `TdeCredentialPassword` | `string` | No | The password for the given ARN from the key store in order to access the device. This setting doesn't apply to RDS Custom. |
+| `VpcSecurityGroupIds` | `string[]` | No | A list of EC2 VPC security groups to associate with this DB instance. Default: The default EC2 VPC security group for the DB subnet group's VPC. |
+| `Domain` | `string` | No | The Active Directory directory ID to restore the DB instance in. Create the domain before running this command. |
+| `DomainIAMRoleName` | `string` | No | The name of the IAM role to use when making API calls to the Directory Service. This setting doesn't apply to RDS Custom DB instances. |
+| `DomainFqdn` | `string` | No | The fully qualified domain name (FQDN) of an Active Directory domain. Constraints: Can't be longer than 64 characters. |
+| `DomainOu` | `string` | No | The Active Directory organizational unit for your DB instance to join. Constraints: Must be in the distinguished name format. |
+| `DomainAuthSecretArn` | `string` | No | The ARN for the Secrets Manager secret with the credentials for the user joining the domain. Constraints: Can't be longer than 64 characters. |
+| `DomainDnsIps` | `string[]` | No | The IPv4 DNS IP addresses of your primary and secondary Active Directory domain controllers. Constraints: Two IP addresses must be provided. |
+| `EnableIAMDatabaseAuthentication` | `boolean` | No | Specifies whether to enable mapping of Amazon Web Services Identity and Access Management (IAM) accounts to database accounts. |
+| `EnableCloudwatchLogsExports` | `string[]` | No | The list of logs that the restored DB instance is to export to CloudWatch Logs. The values in the list depend on the DB engine being used. |
+| `ProcessorFeatures` | `object[]` | No | The number of CPU cores and the number of threads per core for the DB instance class of the DB instance. This setting doesn't apply to RDS Custom. |
+| `UseDefaultProcessorFeatures` | `boolean` | No | Specifies whether the DB instance class of the DB instance uses its default processor features. This setting doesn't apply to RDS Custom. |
+| `DBParameterGroupName` | `string` | No | The name of the DB parameter group to associate with this DB instance. |
+| `DeletionProtection` | `boolean` | No | Specifies whether the DB instance has deletion protection enabled. The database can't be deleted when deletion protection is enabled. |
+| `SourceDbiResourceId` | `string` | No | The resource ID of the source DB instance from which to restore. |
+| `MaxAllocatedStorage` | `number` | No | The upper limit in gibibytes (GiB) to which Amazon RDS can automatically scale the storage of the DB instance. |
+| `EnableCustomerOwnedIp` | `boolean` | No | Specifies whether to enable a customer-owned IP address (CoIP) for an RDS on Outposts DB instance. |
+| `NetworkType` | `string` | No | The network type of the DB instance. The network type is determined by the DBSubnetGroup specified for the DB instance. |
+| `SourceDBInstanceAutomatedBackupsArn` | `string` | No | The Amazon Resource Name (ARN) of the replicated automated backups from which to restore, for example, arn:aws:rds:us-east-1:123456789012:auto-backup:… |
+| `BackupTarget` | `string` | No | The location for storing automated backups and manual snapshots for the restored DB instance. |
+| `CustomIamInstanceProfile` | `string` | No | The instance profile associated with the underlying Amazon EC2 instance of an RDS Custom DB instance. |
+| `AllocatedStorage` | `number` | No | The amount of storage (in gibibytes) to allocate initially for the DB instance. Follow the allocation rules specified in CreateDBInstance. |
+| `BackupRetentionPeriod` | `number` | No | The number of days to retain automated backups. Setting this parameter to a positive number enables backups. |
+| `PreferredBackupWindow` | `string` | No | The daily time range during which automated backups are created if automated backups are enabled, as determined by the BackupRetentionPeriod parameter… |
+| `DBCapacityReservationIdentifier` | `string` | No | The identifier or the name of the DB capacity reservation to associate with this DB instance. |
+| `DedicatedLogVolume` | `boolean` | No | Specifies whether to enable a dedicated log volume (DLV) for the DB instance. |
+| `CACertificateIdentifier` | `string` | No | The CA certificate identifier to use for the DB instance's server certificate. This setting doesn't apply to RDS Custom DB instances. |
+| `EngineLifecycleSupport` | `string` | No | The lifecycle type for this DB instance. By default, this value is set to open-source-rds-extended-support, which enrolls your DB instance into Amazon… |
+| `AdditionalStorageVolumes` | `object[]` | No | A list of additional storage volumes to restore to the DB instance. |
+| `TagSpecifications` | `object[]` | No | Tags to assign to resources associated with the DB instance. Valid Values: auto-backup - The DB instance's automated backup. |
+| `ManageMasterUserPassword` | `boolean` | No | Specifies whether to manage the master user password with Amazon Web Services Secrets Manager in the restored DB instance. |
+| `MasterUserSecretKmsKeyId` | `string` | No | The Amazon Web Services KMS key identifier to encrypt a secret that is automatically generated and managed in Amazon Web Services Secrets Manager. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key?: string,
+  Value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ProcessorFeatures full type">
+
+```text
+{
+  Name?: string,
+  Value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="AdditionalStorageVolumes full type">
+
+```text
+{
+  VolumeName: string,
+  AllocatedStorage?: number,
+  IOPS?: number,
+  MaxAllocatedStorage?: number,
+  StorageThroughput?: number,
+  StorageType?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBInstance full type">
+
+```text
+{
+  DBInstanceIdentifier?: string | null,
+  DBInstanceClass?: string | null,
+  Engine?: string | null,
+  DBInstanceStatus?: string | null,
+  MasterUsername?: string | null,
+  DBName?: string | null,
+  Endpoint?: {
+    Address?: string | null,
+    Port?: number | null,
+    HostedZoneId?: string | null
+  } | null,
+  PrimaryEndpoint?: {
+    Address?: string | null,
+    HostedZoneId?: string | null
+  } | null,
+  AllocatedStorage?: number | null,
+  InstanceCreateTime?: string | null,
+  PreferredBackupWindow?: string | null,
+  BackupRetentionPeriod?: number | null,
+  DBSecurityGroups?: (
+    {
+      DBSecurityGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  VpcSecurityGroups?: (
+    {
+      VpcSecurityGroupId?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  DBParameterGroups?: (
+    {
+      DBParameterGroupName?: string | null,
+      ParameterApplyStatus?: string | null
+    } | null
+  )[] | null,
+  AvailabilityZone?: string | null,
+  DBSubnetGroup?: {
+    DBSubnetGroupName?: string | null,
+    DBSubnetGroupDescription?: string | null,
+    VpcId?: string | null,
+    SubnetGroupStatus?: string | null,
+    Subnets?: (
+      {
+        SubnetIdentifier?: string | null,
+        SubnetAvailabilityZone?: {
+          Name?: string | null
+        } | null,
+        SubnetOutpost?: {
+          Arn?: string | null
+        } | null,
+        SubnetStatus?: string | null
+      } | null
+    )[] | null,
+    DBSubnetGroupArn?: string | null,
+    SupportedNetworkTypes?: (string | null)[] | null
+  } | null,
+  PreferredMaintenanceWindow?: string | null,
+  UpgradeRolloutOrder?: string | null,
+  PendingModifiedValues?: {
+    DBInstanceClass?: string | null,
+    AllocatedStorage?: number | null,
+    MasterUserPassword?: string | null,
+    Port?: number | null,
+    BackupRetentionPeriod?: number | null,
+    MultiAZ?: boolean | null,
+    EngineVersion?: string | null,
+    LicenseModel?: string | null,
+    Iops?: number | null,
+    StorageThroughput?: number | null,
+    DBInstanceIdentifier?: string | null,
+    StorageType?: string | null,
+    CACertificateIdentifier?: string | null,
+    DBSubnetGroupName?: string | null,
+    PendingCloudwatchLogsExports?: {
+      LogTypesToEnable?: (string | null)[] | null,
+      LogTypesToDisable?: (string | null)[] | null
+    } | null,
+    ProcessorFeatures?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    AutomationMode?: string | null,
+    ResumeFullAutomationModeTime?: string | null,
+    MultiTenant?: boolean | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    DedicatedLogVolume?: boolean | null,
+    Engine?: string | null,
+    AdditionalStorageVolumes?: (
+      {
+        VolumeName?: string | null,
+        AllocatedStorage?: number | null,
+        IOPS?: number | null,
+        MaxAllocatedStorage?: number | null,
+        StorageThroughput?: number | null,
+        StorageType?: string | null
+      } | null
+    )[] | null,
+    DBCapacityReservationIdentifier?: string | null
+  } | null,
+  LatestRestorableTime?: string | null,
+  MultiAZ?: boolean | null,
+  EngineVersion?: string | null,
+  AutoMinorVersionUpgrade?: boolean | null,
+  ReadReplicaSourceDBInstanceIdentifier?: string | null,
+  ReadReplicaDBInstanceIdentifiers?: (string | null)[] | null,
+  ReadReplicaDBClusterIdentifiers?: (string | null)[] | null,
+  ReplicaMode?: string | null,
+  LicenseModel?: string | null,
+  Iops?: number | null,
+  StorageThroughput?: number | null,
+  OptionGroupMemberships?: (
+    {
+      OptionGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  CharacterSetName?: string | null,
+  NcharCharacterSetName?: string | null,
+  SecondaryAvailabilityZone?: string | null,
+  PubliclyAccessible?: boolean | null,
+  StatusInfos?: (
+    {
+      StatusType?: string | null,
+      Normal?: boolean | null,
+      Status?: string | null,
+      Message?: string | null
+    } | null
+  )[] | null,
+  StorageType?: string | null,
+  StorageEncryptionType?: string | null,
+  TdeCredentialArn?: string | null,
+  DbInstancePort?: number | null,
+  DBClusterIdentifier?: string | null,
+  StorageEncrypted?: boolean | null,
+  KmsKeyId?: string | null,
+  DbiResourceId?: string | null,
+  CACertificateIdentifier?: string | null,
+  DomainMemberships?: (
+    {
+      Domain?: string | null,
+      Status?: string | null,
+      FQDN?: string | null,
+      IAMRoleName?: string | null,
+      OU?: string | null,
+      AuthSecretArn?: string | null,
+      DnsIps?: (string | null)[] | null
+    } | null
+  )[] | null,
+  CopyTagsToSnapshot?: boolean | null,
+  MonitoringInterval?: number | null,
+  EnhancedMonitoringResourceArn?: string | null,
+  MonitoringRoleArn?: string | null,
+  PromotionTier?: number | null,
+  DBInstanceArn?: string | null,
+  Timezone?: string | null,
+  IAMDatabaseAuthenticationEnabled?: boolean | null,
+  DatabaseInsightsMode?: string | null,
+  PerformanceInsightsEnabled?: boolean | null,
+  PerformanceInsightsKMSKeyId?: string | null,
+  PerformanceInsightsRetentionPeriod?: number | null,
+  EnabledCloudwatchLogsExports?: (string | null)[] | null,
+  ProcessorFeatures?: (
+    {
+      Name?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  DeletionProtection?: boolean | null,
+  AssociatedRoles?: (
+    {
+      RoleArn?: string | null,
+      FeatureName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  ListenerEndpoint?: {
+    Address?: string | null,
+    Port?: number | null,
+    HostedZoneId?: string | null
+  } | null,
+  MaxAllocatedStorage?: number | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  AutomationMode?: string | null,
+  ResumeFullAutomationModeTime?: string | null,
+  CustomerOwnedIpEnabled?: boolean | null,
+  NetworkType?: string | null,
+  ActivityStreamStatus?: string | null,
+  ActivityStreamKmsKeyId?: string | null,
+  ActivityStreamKinesisStreamName?: string | null,
+  ActivityStreamMode?: string | null,
+  ActivityStreamEngineNativeAuditFieldsIncluded?: boolean | null,
+  AwsBackupRecoveryPointArn?: string | null,
+  DBInstanceAutomatedBackupsReplications?: (
+    {
+      DBInstanceAutomatedBackupsArn?: string | null
+    } | null
+  )[] | null,
+  BackupTarget?: string | null,
+  AutomaticRestartTime?: string | null,
+  CustomIamInstanceProfile?: string | null,
+  ActivityStreamPolicyStatus?: string | null,
+  CertificateDetails?: {
+    CAIdentifier?: string | null,
+    ValidTill?: string | null
+  } | null,
+  DBSystemId?: string | null,
+  MasterUserSecret?: {
+    SecretArn?: string | null,
+    SecretStatus?: string | null,
+    KmsKeyId?: string | null
+  } | null,
+  ReadReplicaSourceDBClusterIdentifier?: string | null,
+  PercentProgress?: string | null,
+  MultiTenant?: boolean | null,
+  DedicatedLogVolume?: boolean | null,
+  IsStorageConfigUpgradeAvailable?: boolean | null,
+  EngineLifecycleSupport?: string | null,
+  AdditionalStorageVolumes?: (
+    {
+      VolumeName?: string | null,
+      StorageVolumeStatus?: string | null,
+      StorageOperationStatus?: string | null,
+      StorageOperationPercentProgress?: number | null,
+      AllocatedStorage?: number | null,
+      IOPS?: number | null,
+      MaxAllocatedStorage?: number | null,
+      StorageThroughput?: number | null,
+      StorageType?: string | null
+    } | null
+  )[] | null,
+  StorageVolumeStatus?: string | null,
+  StorageOperationStatus?: string | null,
+  StorageOperationPercentProgress?: number | null,
+  DBCapacityReservationIdentifier?: string | null,
+  VPCNetworkingEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeDBSecurityGroupIngress
+
+`rds.revokeDBSecurityGroupIngress`
+
+Revokes ingress from a DBSecurityGroup for previously authorized IP ranges or EC2 or VPC security groups. Required parameters for this API are one of CIDRIP, EC2SecurityGroupId for VPC, or (EC2SecurityGroupOwnerId and either EC2SecurityGroupName or EC2SecurityGroupId).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.revokeDBSecurityGroupIngress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBSecurityGroupName` | `string` | Yes | The name of the DB security group to revoke ingress from. |
+| `CIDRIP` | `string` | No | The IP range to revoke access from. Must be a valid CIDR range. |
+| `EC2SecurityGroupName` | `string` | No | The name of the EC2 security group to revoke access from. For VPC DB security groups, EC2SecurityGroupId must be provided. |
+| `EC2SecurityGroupId` | `string` | No | The id of the EC2 security group to revoke access from. For VPC DB security groups, EC2SecurityGroupId must be provided. |
+| `EC2SecurityGroupOwnerId` | `string` | No | The Amazon Web Services account number of the owner of the EC2 security group specified in the EC2SecurityGroupName parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBSecurityGroup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBSecurityGroup full type">
+
+```text
+{
+  OwnerId?: string | null,
+  DBSecurityGroupName?: string | null,
+  DBSecurityGroupDescription?: string | null,
+  VpcId?: string | null,
+  EC2SecurityGroups?: (
+    {
+      Status?: string | null,
+      EC2SecurityGroupName?: string | null,
+      EC2SecurityGroupId?: string | null,
+      EC2SecurityGroupOwnerId?: string | null
+    } | null
+  )[] | null,
+  IPRanges?: (
+    {
+      Status?: string | null,
+      CIDRIP?: string | null
+    } | null
+  )[] | null,
+  DBSecurityGroupArn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startActivityStream
+
+`rds.startActivityStream`
+
+Starts a database activity stream to monitor activity on the database. For more information, see Monitoring Amazon Aurora with Database Activity Streams in the Amazon Aurora User Guide or Monitoring Amazon RDS with Database Activity Streams in the Amazon RDS User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.startActivityStream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the DB cluster, for example, arn:aws:rds:us-east-1:12345667890:cluster:das-cluster. |
+| `Mode` | `string` | Yes | Specifies the mode of the database activity stream. Database events such as a change or access generate an activity stream event. One of: sync, async. |
+| `KmsKeyId` | `string` | Yes | The Amazon Web Services KMS key identifier for encrypting messages in the database activity stream. |
+| `ApplyImmediately` | `boolean` | No | Specifies whether or not the database activity stream is to start as soon as possible, regardless of the maintenance window for the database. |
+| `EngineNativeAuditFieldsIncluded` | `boolean` | No | Specifies whether the database activity stream includes engine-native audit fields. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KmsKeyId` | `string \| null` | No | The Amazon Web Services KMS key identifier for encryption of messages in the database activity stream. |
+| `KinesisStreamName` | `string \| null` | No | The name of the Amazon Kinesis data stream to be used for the database activity stream. |
+| `Status` | `string \| null` | No | The status of the database activity stream. One of: stopped, starting, started, stopping. |
+| `Mode` | `string \| null` | No | The mode of the database activity stream. One of: sync, async. |
+| `EngineNativeAuditFieldsIncluded` | `boolean \| null` | No | Indicates whether engine-native audit fields are included in the database activity stream. |
+| `ApplyImmediately` | `boolean \| null` | No | Indicates whether or not the database activity stream will start as soon as possible, regardless of the maintenance window for the database. |
+
+
+
+---
+
+## startDBCluster
+
+`rds.startDBCluster`
+
+Starts an Amazon Aurora DB cluster that was stopped using the Amazon Web Services console, the stop-db-cluster CLI command, or the StopDBCluster operation. For more information, see Stopping and Starting an Aurora Cluster in the Amazon Aurora User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.startDBCluster({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterIdentifier` | `string` | Yes | The DB cluster identifier of the Amazon Aurora DB cluster to be started. This parameter is stored as a lowercase string. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBCluster` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBCluster full type">
+
+```text
+{
+  AllocatedStorage?: number | null,
+  AvailabilityZones?: (string | null)[] | null,
+  BackupRetentionPeriod?: number | null,
+  CharacterSetName?: string | null,
+  DatabaseName?: string | null,
+  DBClusterIdentifier?: string | null,
+  DBClusterParameterGroup?: string | null,
+  DBSubnetGroup?: string | null,
+  Status?: string | null,
+  PercentProgress?: string | null,
+  EarliestRestorableTime?: string | null,
+  Endpoint?: string | null,
+  ReaderEndpoint?: string | null,
+  CustomEndpoints?: (string | null)[] | null,
+  MultiAZ?: boolean | null,
+  Engine?: string | null,
+  EngineVersion?: string | null,
+  LatestRestorableTime?: string | null,
+  Port?: number | null,
+  MasterUsername?: string | null,
+  DBClusterOptionGroupMemberships?: (
+    {
+      DBClusterOptionGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  PreferredBackupWindow?: string | null,
+  PreferredMaintenanceWindow?: string | null,
+  UpgradeRolloutOrder?: string | null,
+  ReplicationSourceIdentifier?: string | null,
+  ReadReplicaIdentifiers?: (string | null)[] | null,
+  StatusInfos?: (
+    {
+      StatusType?: string | null,
+      Normal?: boolean | null,
+      Status?: string | null,
+      Message?: string | null
+    } | null
+  )[] | null,
+  DBClusterMembers?: (
+    {
+      DBInstanceIdentifier?: string | null,
+      IsClusterWriter?: boolean | null,
+      DBClusterParameterGroupStatus?: string | null,
+      PromotionTier?: number | null
+    } | null
+  )[] | null,
+  VpcSecurityGroups?: (
+    {
+      VpcSecurityGroupId?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  HostedZoneId?: string | null,
+  StorageEncrypted?: boolean | null,
+  StorageEncryptionType?: string | null,
+  KmsKeyId?: string | null,
+  DbClusterResourceId?: string | null,
+  DBClusterArn?: string | null,
+  AssociatedRoles?: (
+    {
+      RoleArn?: string | null,
+      Status?: string | null,
+      FeatureName?: string | null
+    } | null
+  )[] | null,
+  IAMDatabaseAuthenticationEnabled?: boolean | null,
+  CloneGroupId?: string | null,
+  ClusterCreateTime?: string | null,
+  EarliestBacktrackTime?: string | null,
+  BacktrackWindow?: number | null,
+  BacktrackConsumedChangeRecords?: number | null,
+  EnabledCloudwatchLogsExports?: (string | null)[] | null,
+  Capacity?: number | null,
+  PendingModifiedValues?: {
+    PendingCloudwatchLogsExports?: {
+      LogTypesToEnable?: (string | null)[] | null,
+      LogTypesToDisable?: (string | null)[] | null
+    } | null,
+    DBClusterIdentifier?: string | null,
+    MasterUserPassword?: string | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    EngineVersion?: string | null,
+    BackupRetentionPeriod?: number | null,
+    StorageType?: string | null,
+    AllocatedStorage?: number | null,
+    RdsCustomClusterConfiguration?: {
+      InterconnectSubnetId?: string | null,
+      TransitGatewayMulticastDomainId?: string | null,
+      ReplicaMode?: string | null
+    } | null,
+    Iops?: number | null,
+    CertificateDetails?: {
+      CAIdentifier?: string | null,
+      ValidTill?: string | null
+    } | null,
+    VPCNetworkingEnabled?: boolean | null,
+    InternetAccessGatewayEnabled?: boolean | null
+  } | null,
+  EngineMode?: string | null,
+  ScalingConfigurationInfo?: {
+    MinCapacity?: number | null,
+    MaxCapacity?: number | null,
+    AutoPause?: boolean | null,
+    SecondsUntilAutoPause?: number | null,
+    TimeoutAction?: string | null,
+    SecondsBeforeTimeout?: number | null
+  } | null,
+  RdsCustomClusterConfiguration?: {
+    InterconnectSubnetId?: string | null,
+    TransitGatewayMulticastDomainId?: string | null,
+    ReplicaMode?: string | null
+  } | null,
+  DBClusterInstanceClass?: string | null,
+  StorageType?: string | null,
+  Iops?: number | null,
+  StorageThroughput?: number | null,
+  IOOptimizedNextAllowedModificationTime?: string | null,
+  PubliclyAccessible?: boolean | null,
+  AutoMinorVersionUpgrade?: boolean | null,
+  DeletionProtection?: boolean | null,
+  HttpEndpointEnabled?: boolean | null,
+  ActivityStreamMode?: string | null,
+  ActivityStreamStatus?: string | null,
+  ActivityStreamKmsKeyId?: string | null,
+  ActivityStreamKinesisStreamName?: string | null,
+  CopyTagsToSnapshot?: boolean | null,
+  CrossAccountClone?: boolean | null,
+  DomainMemberships?: (
+    {
+      Domain?: string | null,
+      Status?: string | null,
+      FQDN?: string | null,
+      IAMRoleName?: string | null,
+      OU?: string | null,
+      AuthSecretArn?: string | null,
+      DnsIps?: (string | null)[] | null
+    } | null
+  )[] | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  GlobalClusterIdentifier?: string | null,
+  GlobalWriteForwardingStatus?: string | null,
+  GlobalWriteForwardingRequested?: boolean | null,
+  NetworkType?: string | null,
+  AutomaticRestartTime?: string | null,
+  ServerlessV2ScalingConfiguration?: {
+    MinCapacity?: number | null,
+    MaxCapacity?: number | null,
+    SecondsUntilAutoPause?: number | null
+  } | null,
+  ServerlessV2PlatformVersion?: string | null,
+  MonitoringInterval?: number | null,
+  MonitoringRoleArn?: string | null,
+  DatabaseInsightsMode?: string | null,
+  PerformanceInsightsEnabled?: boolean | null,
+  PerformanceInsightsKMSKeyId?: string | null,
+  PerformanceInsightsRetentionPeriod?: number | null,
+  DBSystemId?: string | null,
+  MasterUserSecret?: {
+    SecretArn?: string | null,
+    SecretStatus?: string | null,
+    KmsKeyId?: string | null
+  } | null,
+  LocalWriteForwardingStatus?: string | null,
+  AwsBackupRecoveryPointArn?: string | null,
+  LimitlessDatabase?: {
+    Status?: string | null,
+    MinRequiredACU?: number | null
+  } | null,
+  ClusterScalabilityType?: string | null,
+  CertificateDetails?: {
+    CAIdentifier?: string | null,
+    ValidTill?: string | null
+  } | null,
+  EngineLifecycleSupport?: string | null,
+  VPCNetworkingEnabled?: boolean | null,
+  InternetAccessGatewayEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startDBInstance
+
+`rds.startDBInstance`
+
+Starts an Amazon RDS DB instance that was stopped using the Amazon Web Services console, the stop-db-instance CLI command, or the StopDBInstance operation. For more information, see Starting an Amazon RDS DB instance That Was Previously Stopped in the Amazon RDS User Guide.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.startDBInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | Yes | The user-supplied instance identifier. |
+| `DBCapacityReservationIdentifier` | `string` | No | The identifier or the name of the DB capacity reservation for the DB instance to use after it starts. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBInstance full type">
+
+```text
+{
+  DBInstanceIdentifier?: string | null,
+  DBInstanceClass?: string | null,
+  Engine?: string | null,
+  DBInstanceStatus?: string | null,
+  MasterUsername?: string | null,
+  DBName?: string | null,
+  Endpoint?: {
+    Address?: string | null,
+    Port?: number | null,
+    HostedZoneId?: string | null
+  } | null,
+  PrimaryEndpoint?: {
+    Address?: string | null,
+    HostedZoneId?: string | null
+  } | null,
+  AllocatedStorage?: number | null,
+  InstanceCreateTime?: string | null,
+  PreferredBackupWindow?: string | null,
+  BackupRetentionPeriod?: number | null,
+  DBSecurityGroups?: (
+    {
+      DBSecurityGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  VpcSecurityGroups?: (
+    {
+      VpcSecurityGroupId?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  DBParameterGroups?: (
+    {
+      DBParameterGroupName?: string | null,
+      ParameterApplyStatus?: string | null
+    } | null
+  )[] | null,
+  AvailabilityZone?: string | null,
+  DBSubnetGroup?: {
+    DBSubnetGroupName?: string | null,
+    DBSubnetGroupDescription?: string | null,
+    VpcId?: string | null,
+    SubnetGroupStatus?: string | null,
+    Subnets?: (
+      {
+        SubnetIdentifier?: string | null,
+        SubnetAvailabilityZone?: {
+          Name?: string | null
+        } | null,
+        SubnetOutpost?: {
+          Arn?: string | null
+        } | null,
+        SubnetStatus?: string | null
+      } | null
+    )[] | null,
+    DBSubnetGroupArn?: string | null,
+    SupportedNetworkTypes?: (string | null)[] | null
+  } | null,
+  PreferredMaintenanceWindow?: string | null,
+  UpgradeRolloutOrder?: string | null,
+  PendingModifiedValues?: {
+    DBInstanceClass?: string | null,
+    AllocatedStorage?: number | null,
+    MasterUserPassword?: string | null,
+    Port?: number | null,
+    BackupRetentionPeriod?: number | null,
+    MultiAZ?: boolean | null,
+    EngineVersion?: string | null,
+    LicenseModel?: string | null,
+    Iops?: number | null,
+    StorageThroughput?: number | null,
+    DBInstanceIdentifier?: string | null,
+    StorageType?: string | null,
+    CACertificateIdentifier?: string | null,
+    DBSubnetGroupName?: string | null,
+    PendingCloudwatchLogsExports?: {
+      LogTypesToEnable?: (string | null)[] | null,
+      LogTypesToDisable?: (string | null)[] | null
+    } | null,
+    ProcessorFeatures?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    AutomationMode?: string | null,
+    ResumeFullAutomationModeTime?: string | null,
+    MultiTenant?: boolean | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    DedicatedLogVolume?: boolean | null,
+    Engine?: string | null,
+    AdditionalStorageVolumes?: (
+      {
+        VolumeName?: string | null,
+        AllocatedStorage?: number | null,
+        IOPS?: number | null,
+        MaxAllocatedStorage?: number | null,
+        StorageThroughput?: number | null,
+        StorageType?: string | null
+      } | null
+    )[] | null,
+    DBCapacityReservationIdentifier?: string | null
+  } | null,
+  LatestRestorableTime?: string | null,
+  MultiAZ?: boolean | null,
+  EngineVersion?: string | null,
+  AutoMinorVersionUpgrade?: boolean | null,
+  ReadReplicaSourceDBInstanceIdentifier?: string | null,
+  ReadReplicaDBInstanceIdentifiers?: (string | null)[] | null,
+  ReadReplicaDBClusterIdentifiers?: (string | null)[] | null,
+  ReplicaMode?: string | null,
+  LicenseModel?: string | null,
+  Iops?: number | null,
+  StorageThroughput?: number | null,
+  OptionGroupMemberships?: (
+    {
+      OptionGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  CharacterSetName?: string | null,
+  NcharCharacterSetName?: string | null,
+  SecondaryAvailabilityZone?: string | null,
+  PubliclyAccessible?: boolean | null,
+  StatusInfos?: (
+    {
+      StatusType?: string | null,
+      Normal?: boolean | null,
+      Status?: string | null,
+      Message?: string | null
+    } | null
+  )[] | null,
+  StorageType?: string | null,
+  StorageEncryptionType?: string | null,
+  TdeCredentialArn?: string | null,
+  DbInstancePort?: number | null,
+  DBClusterIdentifier?: string | null,
+  StorageEncrypted?: boolean | null,
+  KmsKeyId?: string | null,
+  DbiResourceId?: string | null,
+  CACertificateIdentifier?: string | null,
+  DomainMemberships?: (
+    {
+      Domain?: string | null,
+      Status?: string | null,
+      FQDN?: string | null,
+      IAMRoleName?: string | null,
+      OU?: string | null,
+      AuthSecretArn?: string | null,
+      DnsIps?: (string | null)[] | null
+    } | null
+  )[] | null,
+  CopyTagsToSnapshot?: boolean | null,
+  MonitoringInterval?: number | null,
+  EnhancedMonitoringResourceArn?: string | null,
+  MonitoringRoleArn?: string | null,
+  PromotionTier?: number | null,
+  DBInstanceArn?: string | null,
+  Timezone?: string | null,
+  IAMDatabaseAuthenticationEnabled?: boolean | null,
+  DatabaseInsightsMode?: string | null,
+  PerformanceInsightsEnabled?: boolean | null,
+  PerformanceInsightsKMSKeyId?: string | null,
+  PerformanceInsightsRetentionPeriod?: number | null,
+  EnabledCloudwatchLogsExports?: (string | null)[] | null,
+  ProcessorFeatures?: (
+    {
+      Name?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  DeletionProtection?: boolean | null,
+  AssociatedRoles?: (
+    {
+      RoleArn?: string | null,
+      FeatureName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  ListenerEndpoint?: {
+    Address?: string | null,
+    Port?: number | null,
+    HostedZoneId?: string | null
+  } | null,
+  MaxAllocatedStorage?: number | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  AutomationMode?: string | null,
+  ResumeFullAutomationModeTime?: string | null,
+  CustomerOwnedIpEnabled?: boolean | null,
+  NetworkType?: string | null,
+  ActivityStreamStatus?: string | null,
+  ActivityStreamKmsKeyId?: string | null,
+  ActivityStreamKinesisStreamName?: string | null,
+  ActivityStreamMode?: string | null,
+  ActivityStreamEngineNativeAuditFieldsIncluded?: boolean | null,
+  AwsBackupRecoveryPointArn?: string | null,
+  DBInstanceAutomatedBackupsReplications?: (
+    {
+      DBInstanceAutomatedBackupsArn?: string | null
+    } | null
+  )[] | null,
+  BackupTarget?: string | null,
+  AutomaticRestartTime?: string | null,
+  CustomIamInstanceProfile?: string | null,
+  ActivityStreamPolicyStatus?: string | null,
+  CertificateDetails?: {
+    CAIdentifier?: string | null,
+    ValidTill?: string | null
+  } | null,
+  DBSystemId?: string | null,
+  MasterUserSecret?: {
+    SecretArn?: string | null,
+    SecretStatus?: string | null,
+    KmsKeyId?: string | null
+  } | null,
+  ReadReplicaSourceDBClusterIdentifier?: string | null,
+  PercentProgress?: string | null,
+  MultiTenant?: boolean | null,
+  DedicatedLogVolume?: boolean | null,
+  IsStorageConfigUpgradeAvailable?: boolean | null,
+  EngineLifecycleSupport?: string | null,
+  AdditionalStorageVolumes?: (
+    {
+      VolumeName?: string | null,
+      StorageVolumeStatus?: string | null,
+      StorageOperationStatus?: string | null,
+      StorageOperationPercentProgress?: number | null,
+      AllocatedStorage?: number | null,
+      IOPS?: number | null,
+      MaxAllocatedStorage?: number | null,
+      StorageThroughput?: number | null,
+      StorageType?: string | null
+    } | null
+  )[] | null,
+  StorageVolumeStatus?: string | null,
+  StorageOperationStatus?: string | null,
+  StorageOperationPercentProgress?: number | null,
+  DBCapacityReservationIdentifier?: string | null,
+  VPCNetworkingEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startDBInstanceAutomatedBackupsReplication
+
+`rds.startDBInstanceAutomatedBackupsReplication`
+
+Enables replication of automated backups to a different Amazon Web Services Region. This command doesn't apply to RDS Custom. For more information, see Replicating Automated Backups to Another Amazon Web Services Region in the Amazon RDS User Guide.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.startDBInstanceAutomatedBackupsReplication({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SourceDBInstanceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the source DB instance for the replicated automated backups, for example, arn:aws:rds:us-west-2:123456789012:db:myda… |
+| `BackupRetentionPeriod` | `number` | No | The retention period for the replicated automated backups. |
+| `KmsKeyId` | `string` | No | The Amazon Web Services KMS key identifier for encryption of the replicated automated backups. |
+| `PreSignedUrl` | `string` | No | In an Amazon Web Services GovCloud (US) Region, an URL that contains a Signature Version 4 signed request for the StartDBInstanceAutomatedBackupsRepli… |
+| `Tags` | `object[]` | No | A list of tags to associate with the replicated automated backups. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key?: string,
+  Value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceAutomatedBackup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBInstanceAutomatedBackup full type">
+
+```text
+{
+  DBInstanceArn?: string | null,
+  DbiResourceId?: string | null,
+  Region?: string | null,
+  DBInstanceIdentifier?: string | null,
+  RestoreWindow?: {
+    EarliestTime?: string | null,
+    LatestTime?: string | null
+  } | null,
+  AllocatedStorage?: number | null,
+  Status?: string | null,
+  Port?: number | null,
+  AvailabilityZone?: string | null,
+  VpcId?: string | null,
+  InstanceCreateTime?: string | null,
+  MasterUsername?: string | null,
+  Engine?: string | null,
+  EngineVersion?: string | null,
+  LicenseModel?: string | null,
+  Iops?: number | null,
+  StorageThroughput?: number | null,
+  OptionGroupName?: string | null,
+  TdeCredentialArn?: string | null,
+  Encrypted?: boolean | null,
+  StorageEncryptionType?: string | null,
+  StorageType?: string | null,
+  KmsKeyId?: string | null,
+  Timezone?: string | null,
+  IAMDatabaseAuthenticationEnabled?: boolean | null,
+  BackupRetentionPeriod?: number | null,
+  PreferredBackupWindow?: string | null,
+  DBInstanceAutomatedBackupsArn?: string | null,
+  DBInstanceAutomatedBackupsReplications?: (
+    {
+      DBInstanceAutomatedBackupsArn?: string | null
+    } | null
+  )[] | null,
+  BackupTarget?: string | null,
+  MultiTenant?: boolean | null,
+  AwsBackupRecoveryPointArn?: string | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  DedicatedLogVolume?: boolean | null,
+  AdditionalStorageVolumes?: (
+    {
+      VolumeName?: string | null,
+      AllocatedStorage?: number | null,
+      IOPS?: number | null,
+      MaxAllocatedStorage?: number | null,
+      StorageThroughput?: number | null,
+      StorageType?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startExportTask
+
+`rds.startExportTask`
+
+Starts an export of DB snapshot or DB cluster data to Amazon S3. The provided IAM role must have access to the S3 bucket. You can't export snapshot data from RDS Custom DB instances. For more information, see Supported Regions and DB engines for exporting snapshots to S3 in Amazon RDS.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.startExportTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportTaskIdentifier` | `string` | Yes | A unique identifier for the export task. This ID isn't an identifier for the Amazon S3 bucket where the data is to be exported. |
+| `SourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the snapshot or cluster to export to Amazon S3. |
+| `S3BucketName` | `string` | Yes | The name of the Amazon S3 bucket to export the snapshot or cluster data to. |
+| `IamRoleArn` | `string` | Yes | The name of the IAM role to use for writing to the Amazon S3 bucket when exporting a snapshot or cluster. |
+| `KmsKeyId` | `string` | Yes | The ID of the Amazon Web Services KMS key to use to encrypt the data exported to Amazon S3. |
+| `S3Prefix` | `string` | No | The Amazon S3 bucket prefix to use as the file name and path of the exported data. |
+| `ExportOnly` | `string[]` | No | The data to be exported from the snapshot or cluster. If this parameter isn't provided, all of the data is exported. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportTaskIdentifier` | `string \| null` | No | A unique identifier for the snapshot or cluster export task. This ID isn't an identifier for the Amazon S3 bucket where the data is exported. |
+| `SourceArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the snapshot or cluster exported to Amazon S3. |
+| `ExportOnly` | `(string \| null)[] \| null` | No | The data exported from the snapshot or cluster. Valid Values: database - Export all the data from a specified database. |
+| `SnapshotTime` | `string \| null` | No | The time when the snapshot was created. ISO 8601 date-time. |
+| `TaskStartTime` | `string \| null` | No | The time when the snapshot or cluster export task started. ISO 8601 date-time. |
+| `TaskEndTime` | `string \| null` | No | The time when the snapshot or cluster export task ended. ISO 8601 date-time. |
+| `S3Bucket` | `string \| null` | No | The Amazon S3 bucket where the snapshot or cluster is exported to. |
+| `S3Prefix` | `string \| null` | No | The Amazon S3 bucket prefix that is the file name and path of the exported data. |
+| `IamRoleArn` | `string \| null` | No | The name of the IAM role that is used to write to Amazon S3 when exporting a snapshot or cluster. |
+| `KmsKeyId` | `string \| null` | No | The key identifier of the Amazon Web Services KMS key that is used to encrypt the data when it's exported to Amazon S3. |
+| `Status` | `string \| null` | No | The progress status of the export task. The status can be one of the following: CANCELED CANCELING COMPLETE FAILED IN_PROGRESS STARTING |
+| `PercentProgress` | `number \| null` | No | The progress of the snapshot or cluster export task as a percentage. |
+| `TotalExtractedDataInGB` | `number \| null` | No | The total amount of data exported, in gigabytes. |
+| `FailureCause` | `string \| null` | No | The reason the export failed, if it failed. |
+| `WarningMessage` | `string \| null` | No | A warning about the snapshot or cluster export task. |
+| `SourceType` | `string \| null` | No | The type of source for the export. One of: SNAPSHOT, CLUSTER. |
+
+
+
+---
+
+## stopActivityStream
+
+`rds.stopActivityStream`
+
+Stops a database activity stream that was started using the Amazon Web Services console, the start-activity-stream CLI command, or the StartActivityStream operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.stopActivityStream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the DB cluster for the database activity stream. For example, arn:aws:rds:us-east-1:12345667890:cluster:das-cluster. |
+| `ApplyImmediately` | `boolean` | No | Specifies whether or not the database activity stream is to stop as soon as possible, regardless of the maintenance window for the database. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KmsKeyId` | `string \| null` | No | The Amazon Web Services KMS key identifier used for encrypting messages in the database activity stream. |
+| `KinesisStreamName` | `string \| null` | No | The name of the Amazon Kinesis data stream used for the database activity stream. |
+| `Status` | `string \| null` | No | The status of the database activity stream. One of: stopped, starting, started, stopping. |
+
+
+
+---
+
+## stopDBCluster
+
+`rds.stopDBCluster`
+
+Stops an Amazon Aurora DB cluster. When you stop a DB cluster, Aurora retains the DB cluster's metadata, including its endpoints and DB parameter groups. Aurora also retains the transaction logs so you can do a point-in-time restore if necessary.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.stopDBCluster({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterIdentifier` | `string` | Yes | The DB cluster identifier of the Amazon Aurora DB cluster to be stopped. This parameter is stored as a lowercase string. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBCluster` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBCluster full type">
+
+```text
+{
+  AllocatedStorage?: number | null,
+  AvailabilityZones?: (string | null)[] | null,
+  BackupRetentionPeriod?: number | null,
+  CharacterSetName?: string | null,
+  DatabaseName?: string | null,
+  DBClusterIdentifier?: string | null,
+  DBClusterParameterGroup?: string | null,
+  DBSubnetGroup?: string | null,
+  Status?: string | null,
+  PercentProgress?: string | null,
+  EarliestRestorableTime?: string | null,
+  Endpoint?: string | null,
+  ReaderEndpoint?: string | null,
+  CustomEndpoints?: (string | null)[] | null,
+  MultiAZ?: boolean | null,
+  Engine?: string | null,
+  EngineVersion?: string | null,
+  LatestRestorableTime?: string | null,
+  Port?: number | null,
+  MasterUsername?: string | null,
+  DBClusterOptionGroupMemberships?: (
+    {
+      DBClusterOptionGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  PreferredBackupWindow?: string | null,
+  PreferredMaintenanceWindow?: string | null,
+  UpgradeRolloutOrder?: string | null,
+  ReplicationSourceIdentifier?: string | null,
+  ReadReplicaIdentifiers?: (string | null)[] | null,
+  StatusInfos?: (
+    {
+      StatusType?: string | null,
+      Normal?: boolean | null,
+      Status?: string | null,
+      Message?: string | null
+    } | null
+  )[] | null,
+  DBClusterMembers?: (
+    {
+      DBInstanceIdentifier?: string | null,
+      IsClusterWriter?: boolean | null,
+      DBClusterParameterGroupStatus?: string | null,
+      PromotionTier?: number | null
+    } | null
+  )[] | null,
+  VpcSecurityGroups?: (
+    {
+      VpcSecurityGroupId?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  HostedZoneId?: string | null,
+  StorageEncrypted?: boolean | null,
+  StorageEncryptionType?: string | null,
+  KmsKeyId?: string | null,
+  DbClusterResourceId?: string | null,
+  DBClusterArn?: string | null,
+  AssociatedRoles?: (
+    {
+      RoleArn?: string | null,
+      Status?: string | null,
+      FeatureName?: string | null
+    } | null
+  )[] | null,
+  IAMDatabaseAuthenticationEnabled?: boolean | null,
+  CloneGroupId?: string | null,
+  ClusterCreateTime?: string | null,
+  EarliestBacktrackTime?: string | null,
+  BacktrackWindow?: number | null,
+  BacktrackConsumedChangeRecords?: number | null,
+  EnabledCloudwatchLogsExports?: (string | null)[] | null,
+  Capacity?: number | null,
+  PendingModifiedValues?: {
+    PendingCloudwatchLogsExports?: {
+      LogTypesToEnable?: (string | null)[] | null,
+      LogTypesToDisable?: (string | null)[] | null
+    } | null,
+    DBClusterIdentifier?: string | null,
+    MasterUserPassword?: string | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    EngineVersion?: string | null,
+    BackupRetentionPeriod?: number | null,
+    StorageType?: string | null,
+    AllocatedStorage?: number | null,
+    RdsCustomClusterConfiguration?: {
+      InterconnectSubnetId?: string | null,
+      TransitGatewayMulticastDomainId?: string | null,
+      ReplicaMode?: string | null
+    } | null,
+    Iops?: number | null,
+    CertificateDetails?: {
+      CAIdentifier?: string | null,
+      ValidTill?: string | null
+    } | null,
+    VPCNetworkingEnabled?: boolean | null,
+    InternetAccessGatewayEnabled?: boolean | null
+  } | null,
+  EngineMode?: string | null,
+  ScalingConfigurationInfo?: {
+    MinCapacity?: number | null,
+    MaxCapacity?: number | null,
+    AutoPause?: boolean | null,
+    SecondsUntilAutoPause?: number | null,
+    TimeoutAction?: string | null,
+    SecondsBeforeTimeout?: number | null
+  } | null,
+  RdsCustomClusterConfiguration?: {
+    InterconnectSubnetId?: string | null,
+    TransitGatewayMulticastDomainId?: string | null,
+    ReplicaMode?: string | null
+  } | null,
+  DBClusterInstanceClass?: string | null,
+  StorageType?: string | null,
+  Iops?: number | null,
+  StorageThroughput?: number | null,
+  IOOptimizedNextAllowedModificationTime?: string | null,
+  PubliclyAccessible?: boolean | null,
+  AutoMinorVersionUpgrade?: boolean | null,
+  DeletionProtection?: boolean | null,
+  HttpEndpointEnabled?: boolean | null,
+  ActivityStreamMode?: string | null,
+  ActivityStreamStatus?: string | null,
+  ActivityStreamKmsKeyId?: string | null,
+  ActivityStreamKinesisStreamName?: string | null,
+  CopyTagsToSnapshot?: boolean | null,
+  CrossAccountClone?: boolean | null,
+  DomainMemberships?: (
+    {
+      Domain?: string | null,
+      Status?: string | null,
+      FQDN?: string | null,
+      IAMRoleName?: string | null,
+      OU?: string | null,
+      AuthSecretArn?: string | null,
+      DnsIps?: (string | null)[] | null
+    } | null
+  )[] | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  GlobalClusterIdentifier?: string | null,
+  GlobalWriteForwardingStatus?: string | null,
+  GlobalWriteForwardingRequested?: boolean | null,
+  NetworkType?: string | null,
+  AutomaticRestartTime?: string | null,
+  ServerlessV2ScalingConfiguration?: {
+    MinCapacity?: number | null,
+    MaxCapacity?: number | null,
+    SecondsUntilAutoPause?: number | null
+  } | null,
+  ServerlessV2PlatformVersion?: string | null,
+  MonitoringInterval?: number | null,
+  MonitoringRoleArn?: string | null,
+  DatabaseInsightsMode?: string | null,
+  PerformanceInsightsEnabled?: boolean | null,
+  PerformanceInsightsKMSKeyId?: string | null,
+  PerformanceInsightsRetentionPeriod?: number | null,
+  DBSystemId?: string | null,
+  MasterUserSecret?: {
+    SecretArn?: string | null,
+    SecretStatus?: string | null,
+    KmsKeyId?: string | null
+  } | null,
+  LocalWriteForwardingStatus?: string | null,
+  AwsBackupRecoveryPointArn?: string | null,
+  LimitlessDatabase?: {
+    Status?: string | null,
+    MinRequiredACU?: number | null
+  } | null,
+  ClusterScalabilityType?: string | null,
+  CertificateDetails?: {
+    CAIdentifier?: string | null,
+    ValidTill?: string | null
+  } | null,
+  EngineLifecycleSupport?: string | null,
+  VPCNetworkingEnabled?: boolean | null,
+  InternetAccessGatewayEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopDBInstance
+
+`rds.stopDBInstance`
+
+Stops an Amazon RDS DB instance temporarily. When you stop a DB instance, Amazon RDS retains the DB instance's metadata, including its endpoint, DB parameter group, and option group membership. Amazon RDS also retains the transaction logs so you can do a point-in-time restore if necessary.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.stopDBInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | Yes | The user-supplied instance identifier. |
+| `DBSnapshotIdentifier` | `string` | No | The user-supplied instance identifier of the DB Snapshot created immediately before the DB instance is stopped. |
+| `DetachFromDBCapacityReservation` | `boolean` | No | Specifies whether the DB instance stops using its DB capacity reservation when the DB instance stops. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBInstance full type">
+
+```text
+{
+  DBInstanceIdentifier?: string | null,
+  DBInstanceClass?: string | null,
+  Engine?: string | null,
+  DBInstanceStatus?: string | null,
+  MasterUsername?: string | null,
+  DBName?: string | null,
+  Endpoint?: {
+    Address?: string | null,
+    Port?: number | null,
+    HostedZoneId?: string | null
+  } | null,
+  PrimaryEndpoint?: {
+    Address?: string | null,
+    HostedZoneId?: string | null
+  } | null,
+  AllocatedStorage?: number | null,
+  InstanceCreateTime?: string | null,
+  PreferredBackupWindow?: string | null,
+  BackupRetentionPeriod?: number | null,
+  DBSecurityGroups?: (
+    {
+      DBSecurityGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  VpcSecurityGroups?: (
+    {
+      VpcSecurityGroupId?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  DBParameterGroups?: (
+    {
+      DBParameterGroupName?: string | null,
+      ParameterApplyStatus?: string | null
+    } | null
+  )[] | null,
+  AvailabilityZone?: string | null,
+  DBSubnetGroup?: {
+    DBSubnetGroupName?: string | null,
+    DBSubnetGroupDescription?: string | null,
+    VpcId?: string | null,
+    SubnetGroupStatus?: string | null,
+    Subnets?: (
+      {
+        SubnetIdentifier?: string | null,
+        SubnetAvailabilityZone?: {
+          Name?: string | null
+        } | null,
+        SubnetOutpost?: {
+          Arn?: string | null
+        } | null,
+        SubnetStatus?: string | null
+      } | null
+    )[] | null,
+    DBSubnetGroupArn?: string | null,
+    SupportedNetworkTypes?: (string | null)[] | null
+  } | null,
+  PreferredMaintenanceWindow?: string | null,
+  UpgradeRolloutOrder?: string | null,
+  PendingModifiedValues?: {
+    DBInstanceClass?: string | null,
+    AllocatedStorage?: number | null,
+    MasterUserPassword?: string | null,
+    Port?: number | null,
+    BackupRetentionPeriod?: number | null,
+    MultiAZ?: boolean | null,
+    EngineVersion?: string | null,
+    LicenseModel?: string | null,
+    Iops?: number | null,
+    StorageThroughput?: number | null,
+    DBInstanceIdentifier?: string | null,
+    StorageType?: string | null,
+    CACertificateIdentifier?: string | null,
+    DBSubnetGroupName?: string | null,
+    PendingCloudwatchLogsExports?: {
+      LogTypesToEnable?: (string | null)[] | null,
+      LogTypesToDisable?: (string | null)[] | null
+    } | null,
+    ProcessorFeatures?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    AutomationMode?: string | null,
+    ResumeFullAutomationModeTime?: string | null,
+    MultiTenant?: boolean | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    DedicatedLogVolume?: boolean | null,
+    Engine?: string | null,
+    AdditionalStorageVolumes?: (
+      {
+        VolumeName?: string | null,
+        AllocatedStorage?: number | null,
+        IOPS?: number | null,
+        MaxAllocatedStorage?: number | null,
+        StorageThroughput?: number | null,
+        StorageType?: string | null
+      } | null
+    )[] | null,
+    DBCapacityReservationIdentifier?: string | null
+  } | null,
+  LatestRestorableTime?: string | null,
+  MultiAZ?: boolean | null,
+  EngineVersion?: string | null,
+  AutoMinorVersionUpgrade?: boolean | null,
+  ReadReplicaSourceDBInstanceIdentifier?: string | null,
+  ReadReplicaDBInstanceIdentifiers?: (string | null)[] | null,
+  ReadReplicaDBClusterIdentifiers?: (string | null)[] | null,
+  ReplicaMode?: string | null,
+  LicenseModel?: string | null,
+  Iops?: number | null,
+  StorageThroughput?: number | null,
+  OptionGroupMemberships?: (
+    {
+      OptionGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  CharacterSetName?: string | null,
+  NcharCharacterSetName?: string | null,
+  SecondaryAvailabilityZone?: string | null,
+  PubliclyAccessible?: boolean | null,
+  StatusInfos?: (
+    {
+      StatusType?: string | null,
+      Normal?: boolean | null,
+      Status?: string | null,
+      Message?: string | null
+    } | null
+  )[] | null,
+  StorageType?: string | null,
+  StorageEncryptionType?: string | null,
+  TdeCredentialArn?: string | null,
+  DbInstancePort?: number | null,
+  DBClusterIdentifier?: string | null,
+  StorageEncrypted?: boolean | null,
+  KmsKeyId?: string | null,
+  DbiResourceId?: string | null,
+  CACertificateIdentifier?: string | null,
+  DomainMemberships?: (
+    {
+      Domain?: string | null,
+      Status?: string | null,
+      FQDN?: string | null,
+      IAMRoleName?: string | null,
+      OU?: string | null,
+      AuthSecretArn?: string | null,
+      DnsIps?: (string | null)[] | null
+    } | null
+  )[] | null,
+  CopyTagsToSnapshot?: boolean | null,
+  MonitoringInterval?: number | null,
+  EnhancedMonitoringResourceArn?: string | null,
+  MonitoringRoleArn?: string | null,
+  PromotionTier?: number | null,
+  DBInstanceArn?: string | null,
+  Timezone?: string | null,
+  IAMDatabaseAuthenticationEnabled?: boolean | null,
+  DatabaseInsightsMode?: string | null,
+  PerformanceInsightsEnabled?: boolean | null,
+  PerformanceInsightsKMSKeyId?: string | null,
+  PerformanceInsightsRetentionPeriod?: number | null,
+  EnabledCloudwatchLogsExports?: (string | null)[] | null,
+  ProcessorFeatures?: (
+    {
+      Name?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  DeletionProtection?: boolean | null,
+  AssociatedRoles?: (
+    {
+      RoleArn?: string | null,
+      FeatureName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  ListenerEndpoint?: {
+    Address?: string | null,
+    Port?: number | null,
+    HostedZoneId?: string | null
+  } | null,
+  MaxAllocatedStorage?: number | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  AutomationMode?: string | null,
+  ResumeFullAutomationModeTime?: string | null,
+  CustomerOwnedIpEnabled?: boolean | null,
+  NetworkType?: string | null,
+  ActivityStreamStatus?: string | null,
+  ActivityStreamKmsKeyId?: string | null,
+  ActivityStreamKinesisStreamName?: string | null,
+  ActivityStreamMode?: string | null,
+  ActivityStreamEngineNativeAuditFieldsIncluded?: boolean | null,
+  AwsBackupRecoveryPointArn?: string | null,
+  DBInstanceAutomatedBackupsReplications?: (
+    {
+      DBInstanceAutomatedBackupsArn?: string | null
+    } | null
+  )[] | null,
+  BackupTarget?: string | null,
+  AutomaticRestartTime?: string | null,
+  CustomIamInstanceProfile?: string | null,
+  ActivityStreamPolicyStatus?: string | null,
+  CertificateDetails?: {
+    CAIdentifier?: string | null,
+    ValidTill?: string | null
+  } | null,
+  DBSystemId?: string | null,
+  MasterUserSecret?: {
+    SecretArn?: string | null,
+    SecretStatus?: string | null,
+    KmsKeyId?: string | null
+  } | null,
+  ReadReplicaSourceDBClusterIdentifier?: string | null,
+  PercentProgress?: string | null,
+  MultiTenant?: boolean | null,
+  DedicatedLogVolume?: boolean | null,
+  IsStorageConfigUpgradeAvailable?: boolean | null,
+  EngineLifecycleSupport?: string | null,
+  AdditionalStorageVolumes?: (
+    {
+      VolumeName?: string | null,
+      StorageVolumeStatus?: string | null,
+      StorageOperationStatus?: string | null,
+      StorageOperationPercentProgress?: number | null,
+      AllocatedStorage?: number | null,
+      IOPS?: number | null,
+      MaxAllocatedStorage?: number | null,
+      StorageThroughput?: number | null,
+      StorageType?: string | null
+    } | null
+  )[] | null,
+  StorageVolumeStatus?: string | null,
+  StorageOperationStatus?: string | null,
+  StorageOperationPercentProgress?: number | null,
+  DBCapacityReservationIdentifier?: string | null,
+  VPCNetworkingEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopDBInstanceAutomatedBackupsReplication
+
+`rds.stopDBInstanceAutomatedBackupsReplication`
+
+Stops automated backup replication for a DB instance. This command doesn't apply to RDS Custom, Aurora MySQL, and Aurora PostgreSQL. For more information, see Replicating Automated Backups to Another Amazon Web Services Region in the Amazon RDS User Guide.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.stopDBInstanceAutomatedBackupsReplication({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SourceDBInstanceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the source DB instance for which to stop replicating automate backups, for example, arn:aws:rds:us-west-2:1234567890… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceAutomatedBackup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBInstanceAutomatedBackup full type">
+
+```text
+{
+  DBInstanceArn?: string | null,
+  DbiResourceId?: string | null,
+  Region?: string | null,
+  DBInstanceIdentifier?: string | null,
+  RestoreWindow?: {
+    EarliestTime?: string | null,
+    LatestTime?: string | null
+  } | null,
+  AllocatedStorage?: number | null,
+  Status?: string | null,
+  Port?: number | null,
+  AvailabilityZone?: string | null,
+  VpcId?: string | null,
+  InstanceCreateTime?: string | null,
+  MasterUsername?: string | null,
+  Engine?: string | null,
+  EngineVersion?: string | null,
+  LicenseModel?: string | null,
+  Iops?: number | null,
+  StorageThroughput?: number | null,
+  OptionGroupName?: string | null,
+  TdeCredentialArn?: string | null,
+  Encrypted?: boolean | null,
+  StorageEncryptionType?: string | null,
+  StorageType?: string | null,
+  KmsKeyId?: string | null,
+  Timezone?: string | null,
+  IAMDatabaseAuthenticationEnabled?: boolean | null,
+  BackupRetentionPeriod?: number | null,
+  PreferredBackupWindow?: string | null,
+  DBInstanceAutomatedBackupsArn?: string | null,
+  DBInstanceAutomatedBackupsReplications?: (
+    {
+      DBInstanceAutomatedBackupsArn?: string | null
+    } | null
+  )[] | null,
+  BackupTarget?: string | null,
+  MultiTenant?: boolean | null,
+  AwsBackupRecoveryPointArn?: string | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  DedicatedLogVolume?: boolean | null,
+  AdditionalStorageVolumes?: (
+    {
+      VolumeName?: string | null,
+      AllocatedStorage?: number | null,
+      IOPS?: number | null,
+      MaxAllocatedStorage?: number | null,
+      StorageThroughput?: number | null,
+      StorageType?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## switchoverBlueGreenDeployment
+
+`rds.switchoverBlueGreenDeployment`
+
+Switches over a blue/green deployment. Before you switch over, production traffic is routed to the databases in the blue environment. After you switch over, production traffic is routed to the databases in the green environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.switchoverBlueGreenDeployment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BlueGreenDeploymentIdentifier` | `string` | Yes | The resource ID of the blue/green deployment. Constraints: Must match an existing blue/green deployment resource ID. |
+| `SwitchoverTimeout` | `number` | No | The amount of time, in seconds, for the switchover to complete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BlueGreenDeployment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BlueGreenDeployment full type">
+
+```text
+{
+  BlueGreenDeploymentIdentifier?: string | null,
+  BlueGreenDeploymentName?: string | null,
+  Source?: string | null,
+  Target?: string | null,
+  SwitchoverDetails?: (
+    {
+      SourceMember?: string | null,
+      TargetMember?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  Tasks?: (
+    {
+      Name?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  Status?: string | null,
+  StatusDetails?: string | null,
+  CreateTime?: string | null,
+  DeleteTime?: string | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## switchoverGlobalCluster
+
+`rds.switchoverGlobalCluster`
+
+Switches over the specified secondary DB cluster to be the new primary DB cluster in the global database cluster. Switchover operations were previously called "managed planned failovers." Aurora promotes the specified secondary cluster to assume full read/write capabilities and demotes the current p…
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.switchoverGlobalCluster({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalClusterIdentifier` | `string` | Yes | The identifier of the global database cluster to switch over. This parameter isn't case-sensitive. |
+| `TargetDbClusterIdentifier` | `string` | Yes | The identifier of the secondary Aurora DB cluster to promote to the new primary for the global database cluster. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalCluster` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="GlobalCluster full type">
+
+```text
+{
+  GlobalClusterIdentifier?: string | null,
+  GlobalClusterResourceId?: string | null,
+  GlobalClusterArn?: string | null,
+  Status?: string | null,
+  Engine?: string | null,
+  EngineVersion?: string | null,
+  EngineLifecycleSupport?: string | null,
+  DatabaseName?: string | null,
+  StorageEncrypted?: boolean | null,
+  StorageEncryptionType?: string | null,
+  DeletionProtection?: boolean | null,
+  GlobalClusterMembers?: (
+    {
+      DBClusterArn?: string | null,
+      Readers?: (string | null)[] | null,
+      IsWriter?: boolean | null,
+      GlobalWriteForwardingStatus?: string | null,
+      SynchronizationStatus?: string | null
+    } | null
+  )[] | null,
+  Endpoint?: string | null,
+  FailoverState?: {
+    Status?: string | null,
+    FromDbClusterArn?: string | null,
+    ToDbClusterArn?: string | null,
+    IsDataLossAllowed?: boolean | null
+  } | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## switchoverReadReplica
+
+`rds.switchoverReadReplica`
+
+Switches over an Oracle standby database in an Oracle Data Guard environment, making it the new primary database. Issue this command in the Region that hosts the current standby database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.switchoverReadReplica({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | Yes | The DB instance identifier of the current standby database. This value is stored as a lowercase string. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBInstance full type">
+
+```text
+{
+  DBInstanceIdentifier?: string | null,
+  DBInstanceClass?: string | null,
+  Engine?: string | null,
+  DBInstanceStatus?: string | null,
+  MasterUsername?: string | null,
+  DBName?: string | null,
+  Endpoint?: {
+    Address?: string | null,
+    Port?: number | null,
+    HostedZoneId?: string | null
+  } | null,
+  PrimaryEndpoint?: {
+    Address?: string | null,
+    HostedZoneId?: string | null
+  } | null,
+  AllocatedStorage?: number | null,
+  InstanceCreateTime?: string | null,
+  PreferredBackupWindow?: string | null,
+  BackupRetentionPeriod?: number | null,
+  DBSecurityGroups?: (
+    {
+      DBSecurityGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  VpcSecurityGroups?: (
+    {
+      VpcSecurityGroupId?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  DBParameterGroups?: (
+    {
+      DBParameterGroupName?: string | null,
+      ParameterApplyStatus?: string | null
+    } | null
+  )[] | null,
+  AvailabilityZone?: string | null,
+  DBSubnetGroup?: {
+    DBSubnetGroupName?: string | null,
+    DBSubnetGroupDescription?: string | null,
+    VpcId?: string | null,
+    SubnetGroupStatus?: string | null,
+    Subnets?: (
+      {
+        SubnetIdentifier?: string | null,
+        SubnetAvailabilityZone?: {
+          Name?: string | null
+        } | null,
+        SubnetOutpost?: {
+          Arn?: string | null
+        } | null,
+        SubnetStatus?: string | null
+      } | null
+    )[] | null,
+    DBSubnetGroupArn?: string | null,
+    SupportedNetworkTypes?: (string | null)[] | null
+  } | null,
+  PreferredMaintenanceWindow?: string | null,
+  UpgradeRolloutOrder?: string | null,
+  PendingModifiedValues?: {
+    DBInstanceClass?: string | null,
+    AllocatedStorage?: number | null,
+    MasterUserPassword?: string | null,
+    Port?: number | null,
+    BackupRetentionPeriod?: number | null,
+    MultiAZ?: boolean | null,
+    EngineVersion?: string | null,
+    LicenseModel?: string | null,
+    Iops?: number | null,
+    StorageThroughput?: number | null,
+    DBInstanceIdentifier?: string | null,
+    StorageType?: string | null,
+    CACertificateIdentifier?: string | null,
+    DBSubnetGroupName?: string | null,
+    PendingCloudwatchLogsExports?: {
+      LogTypesToEnable?: (string | null)[] | null,
+      LogTypesToDisable?: (string | null)[] | null
+    } | null,
+    ProcessorFeatures?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    AutomationMode?: string | null,
+    ResumeFullAutomationModeTime?: string | null,
+    MultiTenant?: boolean | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    DedicatedLogVolume?: boolean | null,
+    Engine?: string | null,
+    AdditionalStorageVolumes?: (
+      {
+        VolumeName?: string | null,
+        AllocatedStorage?: number | null,
+        IOPS?: number | null,
+        MaxAllocatedStorage?: number | null,
+        StorageThroughput?: number | null,
+        StorageType?: string | null
+      } | null
+    )[] | null,
+    DBCapacityReservationIdentifier?: string | null
+  } | null,
+  LatestRestorableTime?: string | null,
+  MultiAZ?: boolean | null,
+  EngineVersion?: string | null,
+  AutoMinorVersionUpgrade?: boolean | null,
+  ReadReplicaSourceDBInstanceIdentifier?: string | null,
+  ReadReplicaDBInstanceIdentifiers?: (string | null)[] | null,
+  ReadReplicaDBClusterIdentifiers?: (string | null)[] | null,
+  ReplicaMode?: string | null,
+  LicenseModel?: string | null,
+  Iops?: number | null,
+  StorageThroughput?: number | null,
+  OptionGroupMemberships?: (
+    {
+      OptionGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  CharacterSetName?: string | null,
+  NcharCharacterSetName?: string | null,
+  SecondaryAvailabilityZone?: string | null,
+  PubliclyAccessible?: boolean | null,
+  StatusInfos?: (
+    {
+      StatusType?: string | null,
+      Normal?: boolean | null,
+      Status?: string | null,
+      Message?: string | null
+    } | null
+  )[] | null,
+  StorageType?: string | null,
+  StorageEncryptionType?: string | null,
+  TdeCredentialArn?: string | null,
+  DbInstancePort?: number | null,
+  DBClusterIdentifier?: string | null,
+  StorageEncrypted?: boolean | null,
+  KmsKeyId?: string | null,
+  DbiResourceId?: string | null,
+  CACertificateIdentifier?: string | null,
+  DomainMemberships?: (
+    {
+      Domain?: string | null,
+      Status?: string | null,
+      FQDN?: string | null,
+      IAMRoleName?: string | null,
+      OU?: string | null,
+      AuthSecretArn?: string | null,
+      DnsIps?: (string | null)[] | null
+    } | null
+  )[] | null,
+  CopyTagsToSnapshot?: boolean | null,
+  MonitoringInterval?: number | null,
+  EnhancedMonitoringResourceArn?: string | null,
+  MonitoringRoleArn?: string | null,
+  PromotionTier?: number | null,
+  DBInstanceArn?: string | null,
+  Timezone?: string | null,
+  IAMDatabaseAuthenticationEnabled?: boolean | null,
+  DatabaseInsightsMode?: string | null,
+  PerformanceInsightsEnabled?: boolean | null,
+  PerformanceInsightsKMSKeyId?: string | null,
+  PerformanceInsightsRetentionPeriod?: number | null,
+  EnabledCloudwatchLogsExports?: (string | null)[] | null,
+  ProcessorFeatures?: (
+    {
+      Name?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  DeletionProtection?: boolean | null,
+  AssociatedRoles?: (
+    {
+      RoleArn?: string | null,
+      FeatureName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  ListenerEndpoint?: {
+    Address?: string | null,
+    Port?: number | null,
+    HostedZoneId?: string | null
+  } | null,
+  MaxAllocatedStorage?: number | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  AutomationMode?: string | null,
+  ResumeFullAutomationModeTime?: string | null,
+  CustomerOwnedIpEnabled?: boolean | null,
+  NetworkType?: string | null,
+  ActivityStreamStatus?: string | null,
+  ActivityStreamKmsKeyId?: string | null,
+  ActivityStreamKinesisStreamName?: string | null,
+  ActivityStreamMode?: string | null,
+  ActivityStreamEngineNativeAuditFieldsIncluded?: boolean | null,
+  AwsBackupRecoveryPointArn?: string | null,
+  DBInstanceAutomatedBackupsReplications?: (
+    {
+      DBInstanceAutomatedBackupsArn?: string | null
+    } | null
+  )[] | null,
+  BackupTarget?: string | null,
+  AutomaticRestartTime?: string | null,
+  CustomIamInstanceProfile?: string | null,
+  ActivityStreamPolicyStatus?: string | null,
+  CertificateDetails?: {
+    CAIdentifier?: string | null,
+    ValidTill?: string | null
+  } | null,
+  DBSystemId?: string | null,
+  MasterUserSecret?: {
+    SecretArn?: string | null,
+    SecretStatus?: string | null,
+    KmsKeyId?: string | null
+  } | null,
+  ReadReplicaSourceDBClusterIdentifier?: string | null,
+  PercentProgress?: string | null,
+  MultiTenant?: boolean | null,
+  DedicatedLogVolume?: boolean | null,
+  IsStorageConfigUpgradeAvailable?: boolean | null,
+  EngineLifecycleSupport?: string | null,
+  AdditionalStorageVolumes?: (
+    {
+      VolumeName?: string | null,
+      StorageVolumeStatus?: string | null,
+      StorageOperationStatus?: string | null,
+      StorageOperationPercentProgress?: number | null,
+      AllocatedStorage?: number | null,
+      IOPS?: number | null,
+      MaxAllocatedStorage?: number | null,
+      StorageThroughput?: number | null,
+      StorageType?: string | null
+    } | null
+  )[] | null,
+  StorageVolumeStatus?: string | null,
+  StorageOperationStatus?: string | null,
+  StorageOperationPercentProgress?: number | null,
+  DBCapacityReservationIdentifier?: string | null,
+  VPCNetworkingEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

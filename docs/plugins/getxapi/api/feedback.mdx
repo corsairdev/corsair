@@ -1,0 +1,192 @@
+---
+title: "GetXAPI API: Feedback"
+sidebarTitle: "Feedback"
+description: "GetXAPI API reference for Feedback: 3 `getxapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetXAPI API reference](/plugins/getxapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`feedback.get`
+
+One report by id: its state (new, triaged, shipped, declined) and any note from us. Free, no credits used.
+
+**Risk:** `read`
+
+```ts
+await corsair.getxapi.api.feedback.get({ id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Feedback id returned by POST /feedback. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `area` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | `new`: received, not yet read. `triaged`: read and on the list. `shipped`: done, live. `declined`: not doing this one, see `response`. |
+| `response` | `string \| null \| null` | No | A short note from us, when there is something worth saying. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | Last time the status or response changed. |
+| `attachments` | `object[] \| null` | No | Screenshots stored with the report: type and size only. The files themselves are private. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  content_type?: string | null,
+  bytes?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`feedback.list`
+
+Your account's reports, newest first, optionally filtered by state. Recovers an id you did not save. Free, no credits used.
+
+**Risk:** `read`
+
+```ts
+await corsair.getxapi.api.feedback.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `new \| triaged \| shipped \| declined` | No | Only reports in this state. |
+| `limit` | `number` | No | Max reports to return, 1-50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `feedback` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="feedback full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  title?: string | null,
+  area?: string | null | null,
+  status?: string | null,
+  response?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  attachments?: {
+    content_type?: string | null,
+    bytes?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`feedback.send`
+
+Open a report with GetXAPI: a bug, a missing capability, or an idea. Tied to your account so we can follow up. Free, no credits used, 10 calls/min across the feedback endpoints and 50 new reports a day.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getxapi.api.feedback.send({
+	type: 'bug',
+	title: 'user/followers stops after ~800 results for large accounts',
+	details: 'GET /twitter/user/followers?userName=nasa pages fine until roughly the 40th cursor, then returns has_more: false with an empty list. The account has 90M followers. Reproduced 3 times between 09:00 and 09:30 UTC.',
+	area: 'user/followers',
+	evidence: { userName: 'nasa', last_cursor: 'DAABCgABG...', pages_received: 40 },
+	client: 'acme-crawler/3.2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `bug \| idea \| missing_capability` | Yes | `bug` when an existing endpoint misbehaves. `missing_capability` when you need data or an action GetXAPI does not expose. `idea` for anything else. |
+| `title` | `string` | Yes | A single line, up to 120 characters. Say what is wrong. |
+| `details` | `string` | Yes | Up to 8000 characters. The exact request, the response you got, the response you expected, and how often it happens. No secrets. |
+| `area` | `string` | No | Which endpoint or feature, e.g. `user/followers` or `monitoring`. |
+| `evidence` | `object` | No | A small JSON object of identifiers we can look up: tweet ids, user ids, status codes, timestamps, client version. 4 KB max. Never credentials. |
+| `client` | `string` | No | The tool sending the report, e.g. `getxapi-mcp/0.1.1` or `acme-crawler/3.2`. |
+| `images` | `object[]` | No | Up to 3 screenshots, inline. Each item is `{ "data": "<base64>" }` (a `data:image/...;base64,` URL is accepted too). PNG, JPEG, WebP, or GIF, 2 MB each, detected from the file bytes. 30 MB per account per day. |
+
+<AccordionGroup>
+<Accordion title="evidence full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  data: string,
+  content_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  attachments?: {
+    content_type?: string | null,
+    bytes?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

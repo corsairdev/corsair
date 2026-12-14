@@ -1,0 +1,729 @@
+---
+title: "Kalshi API: Communications"
+sidebarTitle: "Communications"
+description: "Kalshi API reference for Communications: 16 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## blockTrades.accept
+
+`communications.blockTrades.accept`
+
+Accept Block Trade Proposal
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.communications.blockTrades.accept({ block_trade_proposal_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_trade_proposal_id` | `string` | Yes | Block trade proposal ID |
+| `subtrader_id` | `string` | No | Subtrader ID to book your side onto. It may differ from the one the proposal named. Omit both this and subaccount to keep the proposal's. Provide either this or subaccount, not both. |
+| `subaccount` | `number` | No | User-managed subaccount number to book your side onto (0 for primary, 1-63 for numbered subaccounts). It may differ from the one the proposal named. Omit both this and subtrader_id to keep the proposal's. Provide either this or subtrader_id, not both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+
+## blockTrades.cancel
+
+`communications.blockTrades.cancel`
+
+Cancel Block Trade Proposal
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.communications.blockTrades.cancel({ block_trade_proposal_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_trade_proposal_id` | `string` | Yes | Block trade proposal ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+
+## blockTrades.list
+
+`communications.blockTrades.list`
+
+Get Block Trade Proposals
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.communications.blockTrades.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `market_ticker` | `string` | No | Filter by market ticker |
+| `limit` | `number` | No | Parameter to specify the number of results per page. Defaults to 100. |
+| `status` | `string` | No | Filter block trade proposals by status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_trade_proposals` | `object[] \| null` | No | List of block trade proposals |
+| `cursor` | `string \| null` | No | Cursor for pagination to get the next page of results |
+
+<AccordionGroup>
+<Accordion title="block_trade_proposals full type">
+
+```text
+{
+  id?: string | null,
+  proposer_user_id?: string | null,
+  buyer_user_id?: string | null,
+  buyer_subtrader_id?: string | null,
+  seller_user_id?: string | null,
+  seller_subtrader_id?: string | null,
+  market_ticker?: string | null,
+  price_centi_cents?: number | null,
+  centicount?: number | null,
+  maker_side?: string | null,
+  expiration_ts?: string | null,
+  status?: string | null,
+  created_ts?: string | null,
+  updated_ts?: string | null,
+  buyer_accepted?: boolean | null,
+  seller_accepted?: boolean | null,
+  buyer_accepted_ts?: string | null,
+  seller_accepted_ts?: string | null,
+  executed_ts?: string | null,
+  buyer_order_id?: string | null,
+  seller_order_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blockTrades.propose
+
+`communications.blockTrades.propose`
+
+Propose Block Trade
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.communications.blockTrades.propose({
+	buyer_user_id: 'example',
+	seller_user_id: 'example',
+	market_ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
+	price_centi_cents: 1,
+	centicount: 1,
+	maker_side: 'yes',
+	expiration_ts: '2026-04-09T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buyer_user_id` | `string` | Yes | User ID of the buyer |
+| `buyer_subtrader_id` | `string` | No | Subtrader ID of the buyer. Provide either this or buyer_subaccount, not both. |
+| `buyer_subaccount` | `number` | No | User-managed subaccount number of the buyer (0 for primary, 1-63 for numbered subaccounts). Provide either this or buyer_subtrader_id, not both. |
+| `seller_user_id` | `string` | Yes | User ID of the seller |
+| `seller_subtrader_id` | `string` | No | Subtrader ID of the seller. Provide either this or seller_subaccount, not both. |
+| `seller_subaccount` | `number` | No | User-managed subaccount number of the seller (0 for primary, 1-63 for numbered subaccounts). Provide either this or seller_subtrader_id, not both. |
+| `market_ticker` | `string` | Yes | The ticker of the market for this block trade |
+| `price_centi_cents` | `number` | Yes | Price in centi-cents |
+| `centicount` | `number` | Yes | Number of contracts in centicounts |
+| `maker_side` | `yes \| no` | Yes | The maker side of the trade |
+| `expiration_ts` | `string` | Yes | Expiration time of the proposal |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_trade_proposal_id` | `string \| null` | No | The ID of the newly created block trade proposal |
+
+
+
+---
+
+## blockTrades.reject
+
+`communications.blockTrades.reject`
+
+Reject Block Trade Proposal
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.communications.blockTrades.reject({ block_trade_proposal_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_trade_proposal_id` | `string` | Yes | Block trade proposal ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+
+## id
+
+`communications.id`
+
+Get Communications ID
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.communications.id({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `communications_id` | `string \| null` | No | A public communications ID which is used to identify the user |
+
+
+
+---
+
+## quotes.create
+
+`communications.quotes.create`
+
+Create Quote
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.communications.quotes.create({
+	rfq_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	yes_bid: '0.5600',
+	no_bid: '0.5600',
+	rest_remainder: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq_id` | `string` | Yes | The UUID of the RFQ to quote on. Pass the RFQ ID unchanged; malformed IDs return HTTP 400. |
+| `yes_bid` | `string` | Yes | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `no_bid` | `string` | Yes | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `rest_remainder` | `boolean` | Yes | Whether to rest the remainder of the quote after execution |
+| `post_only` | `boolean` | No | If true, the quote creator's resting order will be cancelled rather than crossed if it would take liquidity. Defaults to false. |
+| `subaccount` | `number` | No | Optional subaccount number to place the quote under (0 for primary, 1-63 for subaccounts) |
+| `allowed_leg_misses` | `number` | No | The `allowed_leg_misses` of the RFQ, as you priced it. Required when that value is above `0`: a quote on a combo that allows leg misses is rejected with `allowed_leg_misses_required` unless it states the same value, and with `allowed_leg_misses_mismatch` if it states another. Optional otherwise; `0` and omitting it mean the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | UUID of the newly created quote. Pass it unchanged in subsequent requests. |
+
+
+
+---
+
+## quotes.list
+
+`communications.quotes.list`
+
+Get Quotes
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.communications.quotes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `min_ts` | `number` | No | Restricts the response to quotes last updated after a timestamp, formatted as a Unix Timestamp |
+| `max_ts` | `number` | No | Restricts the response to quotes last updated before a timestamp, formatted as a Unix Timestamp |
+| `limit` | `number` | No | Parameter to specify the number of results per page. Defaults to 500. |
+| `status` | `string` | No | Filter quotes by status |
+| `quote_creator_user_id` | `string` | No | Filter quotes by quote creator user ID |
+| `user_filter` | `self \| ""` | No | Omit or leave empty to return all results. Use `self` to filter by the authenticated user. |
+| `rfq_user_filter` | `self \| ""` | No | Omit or leave empty to return all results. Use `self` to filter by the authenticated user. |
+| `rfq_creator_user_id` | `string` | No | Filter quotes by RFQ creator user ID |
+| `rfq_creator_subtrader_id` | `string` | No | Filter quotes by RFQ creator subtrader ID (FCM members only) |
+| `rfq_id` | `string` | No | Filter quotes by RFQ UUID. Pass the RFQ ID unchanged; malformed IDs return HTTP 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotes` | `object[] \| null` | No | List of quotes matching the query criteria |
+| `cursor` | `string \| null` | No | Cursor for pagination to get the next page of results |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+{
+  id?: string | null,
+  rfq_id?: string | null,
+  creator_id?: string | null,
+  rfq_creator_id?: string | null,
+  market_ticker?: string | null,
+  contracts_fp?: string | null,
+  yes_bid_dollars?: string | null,
+  no_bid_dollars?: string | null,
+  created_ts?: string | null,
+  updated_ts?: string | null,
+  status?: string | null,
+  accepted_side?: string | null,
+  accepted_ts?: string | null,
+  confirmed_ts?: string | null,
+  executed_ts?: string | null,
+  cancelled_ts?: string | null,
+  rest_remainder?: boolean | null,
+  post_only?: boolean | null,
+  cancellation_reason?: string | null,
+  creator_user_id?: string | null,
+  rfq_creator_user_id?: string | null,
+  rfq_target_cost_dollars?: string | null,
+  target_cost_excludes_fees?: boolean | null,
+  rfq_creator_order_id?: string | null,
+  creator_order_id?: string | null,
+  creator_subaccount?: number | null,
+  rfq_creator_subaccount?: number | null,
+  yes_contracts_fp?: string | null,
+  no_contracts_fp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rfqs.create
+
+`communications.rfqs.create`
+
+Create a request for quotes, which other traders see and can quote on. With replace_existing, Kalshi also closes your older RFQs in the same subaccount
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.communications.rfqs.create({ market_ticker: 'KXNBAGAME-26DEC06LACMIN-MIN', rest_remainder: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market_ticker` | `string` | Yes | The ticker of the market for which to create an RFQ |
+| `contracts` | `number` | No | Whole-contract count for the RFQ. Use contracts_fp for partial contract values; if both are provided, they must match. |
+| `contracts_fp` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `target_cost_centi_cents` | `number` | No | DEPRECATED: The target cost for the RFQ in centi-cents. Use target_cost_dollars instead. |
+| `target_cost_dollars` | `string` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `target_cost_excludes_fees` | `boolean` | No | Sizes quotes against the target cost as principal only (contracts = target cost / price), with your taker fees charged on top of the target cost. By default (false) the target cost caps principal plus Kalshi fees, and quote sizes are reduced to make room for the fees. Only valid together with a target cost. |
+| `obscure_creator_id` | `boolean` | No | Replace the RFQ creator's public communications ID with a shared empty-input SHA-256 hash for other users. Applies to RFQ responses and broadcasts, and to quotes before successful execution. Successful execution reveals the normal ID in subsequent RFQ responses and in the executed quote. Accepting or confirming a quote does not reveal the ID. The creator always sees their normal ID. See the RFQ guide for the placeholder and visibility rules. |
+| `rest_remainder` | `boolean` | Yes | Whether to rest the remainder of the RFQ after execution |
+| `replace_existing` | `boolean` | No | Whether to close your older open RFQs to make room for this one. When true, the oldest open RFQs on the subaccount are closed, on any market, until at most two remain open including this one. An RFQ with a confirmed quote, or with an accepted quote still inside its confirmation window, is never closed, so the RFQ that stays open is not always the newest. If too few RFQs can be closed, the request fails with `expired`. It also skips the one-open-RFQ-per-market check. |
+| `subtrader_id` | `string` | No | The subtrader to create the RFQ for (FCM members only) |
+| `subaccount` | `number` | No | The subaccount number to create the RFQ for (direct members only; 0 for primary, 1-63 for subaccounts) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | UUID of the newly created RFQ. Pass it unchanged in subsequent requests. |
+
+
+
+---
+
+## rfqs.delete
+
+`communications.rfqs.delete`
+
+Delete RFQ
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.communications.rfqs.delete({ rfq_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq_id` | `string` | Yes | RFQ UUID returned when the RFQ was created. Pass it unchanged; malformed IDs return HTTP 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+
+## rfqs.get
+
+`communications.rfqs.get`
+
+Get RFQ
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.communications.rfqs.get({ rfq_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq_id` | `string` | Yes | RFQ UUID returned when the RFQ was created. Pass it unchanged; malformed IDs return HTTP 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rfq full type">
+
+```text
+{
+  id?: string | null,
+  creator_id?: string | null,
+  market_ticker?: string | null,
+  contracts_fp?: string | null,
+  target_cost_dollars?: string | null,
+  target_cost_excludes_fees?: boolean | null,
+  status?: string | null,
+  created_ts?: string | null,
+  mve_collection_ticker?: string | null,
+  mve_selected_legs?: {
+    event_ticker?: string | null,
+    market_ticker?: string | null,
+    side?: string | null,
+    yes_settlement_value_dollars?: string | null | null
+  }[] | null,
+  allowed_leg_misses?: number | null,
+  rest_remainder?: boolean | null,
+  cancellation_reason?: string | null,
+  creator_user_id?: string | null,
+  creator_subaccount?: number | null,
+  cancelled_ts?: string | null,
+  updated_ts?: string | null,
+  rfq_batch_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rfqs.list
+
+`communications.rfqs.list`
+
+Get RFQs
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.communications.rfqs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `event_ticker` | `string` | No | Event ticker to filter by. Only a single event ticker is supported. |
+| `market_ticker` | `string` | No | Filter by market ticker |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
+| `limit` | `number` | No | Parameter to specify the number of results per page. Defaults to 100. |
+| `status` | `string` | No | Filter RFQs by status |
+| `creator_user_id` | `string` | No | Filter RFQs by creator user UUID. Use user_filter=self for the authenticated user. |
+| `user_filter` | `self \| ""` | No | Omit or leave empty to return all results. Use `self` to filter by the authenticated user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfqs` | `object[] \| null` | No | List of RFQs matching the query criteria |
+| `cursor` | `string \| null` | No | Cursor for pagination to get the next page of results |
+
+<AccordionGroup>
+<Accordion title="rfqs full type">
+
+```text
+{
+  id?: string | null,
+  creator_id?: string | null,
+  market_ticker?: string | null,
+  contracts_fp?: string | null,
+  target_cost_dollars?: string | null,
+  target_cost_excludes_fees?: boolean | null,
+  status?: string | null,
+  created_ts?: string | null,
+  mve_collection_ticker?: string | null,
+  mve_selected_legs?: {
+    event_ticker?: string | null,
+    market_ticker?: string | null,
+    side?: string | null,
+    yes_settlement_value_dollars?: string | null | null
+  }[] | null,
+  allowed_leg_misses?: number | null,
+  rest_remainder?: boolean | null,
+  cancellation_reason?: string | null,
+  creator_user_id?: string | null,
+  creator_subaccount?: number | null,
+  cancelled_ts?: string | null,
+  updated_ts?: string | null,
+  rfq_batch_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rfqs.quotes.accept
+
+`communications.rfqs.quotes.accept`
+
+Accept RFQ Quote
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.communications.rfqs.quotes.accept({ rfq_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', quote_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', accepted_side: 'yes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq_id` | `string` | Yes | RFQ UUID returned when the RFQ was created. Pass it unchanged; malformed IDs return HTTP 400. |
+| `quote_id` | `string` | Yes | Quote UUID. Pass the ID exactly as received when the quote was created; malformed IDs return HTTP 400. |
+| `accepted_side` | `yes \| no` | Yes | The side of the quote to accept (yes or no) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+
+## rfqs.quotes.confirm
+
+`communications.rfqs.quotes.confirm`
+
+Confirm RFQ Quote
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.communications.rfqs.quotes.confirm({ rfq_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', quote_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq_id` | `string` | Yes | RFQ UUID returned when the RFQ was created. Pass it unchanged; malformed IDs return HTTP 400. |
+| `quote_id` | `string` | Yes | Quote UUID. Pass the ID exactly as received when the quote was created; malformed IDs return HTTP 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+
+## rfqs.quotes.delete
+
+`communications.rfqs.quotes.delete`
+
+Delete RFQ Quote
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.communications.rfqs.quotes.delete({ rfq_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', quote_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq_id` | `string` | Yes | RFQ UUID returned when the RFQ was created. Pass it unchanged; malformed IDs return HTTP 400. |
+| `quote_id` | `string` | Yes | Quote UUID. Pass the ID exactly as received when the quote was created; malformed IDs return HTTP 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+
+## rfqs.quotes.get
+
+`communications.rfqs.quotes.get`
+
+Get RFQ Quote
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.communications.rfqs.quotes.get({ rfq_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', quote_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rfq_id` | `string` | Yes | RFQ UUID returned when the RFQ was created. Pass it unchanged; malformed IDs return HTTP 400. |
+| `quote_id` | `string` | Yes | Quote UUID. Pass the ID exactly as received when the quote was created; malformed IDs return HTTP 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quote full type">
+
+```text
+{
+  id?: string | null,
+  rfq_id?: string | null,
+  creator_id?: string | null,
+  rfq_creator_id?: string | null,
+  market_ticker?: string | null,
+  contracts_fp?: string | null,
+  yes_bid_dollars?: string | null,
+  no_bid_dollars?: string | null,
+  created_ts?: string | null,
+  updated_ts?: string | null,
+  status?: string | null,
+  accepted_side?: string | null,
+  accepted_ts?: string | null,
+  confirmed_ts?: string | null,
+  executed_ts?: string | null,
+  cancelled_ts?: string | null,
+  rest_remainder?: boolean | null,
+  post_only?: boolean | null,
+  cancellation_reason?: string | null,
+  creator_user_id?: string | null,
+  rfq_creator_user_id?: string | null,
+  rfq_target_cost_dollars?: string | null,
+  target_cost_excludes_fees?: boolean | null,
+  rfq_creator_order_id?: string | null,
+  creator_order_id?: string | null,
+  creator_subaccount?: number | null,
+  rfq_creator_subaccount?: number | null,
+  yes_contracts_fp?: string | null,
+  no_contracts_fp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

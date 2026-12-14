@@ -1,0 +1,447 @@
+---
+title: "PingOne API: Sessions"
+sidebarTitle: "Sessions"
+description: "PingOne API reference for Sessions: 5 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`sessions.delete`
+
+Deletes an existing, unexpired session based on the specified `sessionID`. You can't delete your current session. Needs the PingOne permission `authn:delete:sessions`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.sessions.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', sessionID: 'fface113-8d58-58d1-90aa-5f406cbb0786' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `sessionID` | `string` | Yes | The ID of the session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`sessions.get`
+
+Retrieves information about an existing, unexpired session based on the specified `sessionID`. Needs the PingOne permission `authn:read:sessions`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.sessions.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', sessionID: 'fface113-8d58-58d1-90aa-5f406cbb0786' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `sessionID` | `string` | Yes | The ID of the session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `activeAt` | `string \| null` | No | — |
+| `idleTimeoutInMinutes` | `number \| null` | No | — |
+| `userAgent` | `string \| null` | No | — |
+| `browser` | `object \| null` | No | — |
+| `operatingSystem` | `object \| null` | No | — |
+| `device` | `object \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `lastSignOn` | `object \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="browser full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operatingSystem full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  at?: string | null,
+  remoteIp?: string | null,
+  city?: string | null,
+  state?: string | null,
+  region?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lastSignOn full type">
+
+```text
+{
+  remoteIp?: string | null,
+  authenticators?: string[] | null,
+  withAuthenticator?: {
+    pwd?: {
+      policy?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      at?: string | null
+    } | null
+  } | null,
+  policy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSloParticipants
+
+`sessions.listSloParticipants`
+
+Retrieves information about single logout (SLO) participants for a session. Needs the PingOne permission `authn:read:sessions`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.sessions.listSloParticipants({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', sessionID: 'fface113-8d58-58d1-90aa-5f406cbb0786' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `sessionID` | `string` | Yes | The ID of the session. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## logout
+
+`sessions.logout`
+
+Resets an existing session based on the specified `sessionID`. This effectively signs the user out of the existing SSO session. The user is then required to be authenticated again for the SSO session indicated by `sessionID`. You need to include in the header, the Content-Type `application/vnd.pingidentity.sso.session.logout`. The request body is empty. A successful execution returns 204 No Content. Needs the PingOne permission `authn:create:sessions`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.sessions.logout({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', sessionID: 'fface113-8d58-58d1-90aa-5f406cbb0786' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `sessionID` | `string` | Yes | The ID of the session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`sessions.update`
+
+Updates an existing, unexpired session. A session token can't be updated by this request, only by Update session by session token. Needs the PingOne permission `authn:update:sessions`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.sessions.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	sessionID: 'fface113-8d58-58d1-90aa-5f406cbb0786',
+	activeAt: '2026-12-09T12:00:00.000Z',
+	idleTimeoutInMinutes: 72000,
+	lastSignOn: {
+		authenticators: ['pwd'],
+		remoteIp: '174.1.62.19',
+		withAuthenticator: {
+			pwd: {
+				at: '2022-08-17T01:21:30.116Z',
+				policy: { id: 'e37b80d3-4d15-5831-b844-53bfff5cb9a9', type: 'PINGONE' },
+			},
+		},
+	},
+	user: { id: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae' },
+	userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:103.0) Gecko/20100101 Firefox/103.0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `sessionID` | `string` | Yes | The ID of the session. |
+| `activeAt` | `string` | Yes | — |
+| `idleTimeoutInMinutes` | `number` | No | — |
+| `lastSignOn` | `object` | Yes | — |
+| `user` | `object` | No | — |
+| `userAgent` | `string` | Yes | — |
+| `id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="lastSignOn full type">
+
+```text
+{
+  authenticators: string[],
+  remoteIp: string,
+  withAuthenticator: {
+    pwd?: {
+      at?: string,
+      policy?: {
+        id?: string,
+        type?: string
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `activeAt` | `string \| null` | No | — |
+| `idleTimeoutInMinutes` | `number \| null` | No | — |
+| `userAgent` | `string \| null` | No | — |
+| `browser` | `object \| null` | No | — |
+| `operatingSystem` | `object \| null` | No | — |
+| `device` | `object \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `lastSignOn` | `object \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="browser full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operatingSystem full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  at?: string | null,
+  remoteIp?: string | null,
+  city?: string | null,
+  state?: string | null,
+  region?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lastSignOn full type">
+
+```text
+{
+  remoteIp?: string | null,
+  authenticators?: string[] | null,
+  withAuthenticator?: {
+    pwd?: {
+      policy?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      at?: string | null
+    } | null
+  } | null,
+  policy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

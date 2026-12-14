@@ -1,0 +1,989 @@
+---
+title: "MongoDB Atlas API: Invoices"
+sidebarTitle: "Invoices"
+description: "MongoDB Atlas API reference for Invoices: 14 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCostExplorerProcess
+
+`invoices.createCostExplorerProcess`
+
+Create One Cost Explorer Query Process: creates a query process within the Cost Explorer for the given parameters
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.invoices.createCostExplorerProcess({ orgId: '5f43e7f0a1b2c3d4e5f60718', endDate: '2026-04-09', startDate: '2026-04-09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `clusters` | `string[]` | No | The list of clusters to be included in the Cost Explorer Query. |
+| `endDate` | `string` | Yes | The exclusive ending date for the Cost Explorer query. The date must be the start of a month. |
+| `groupBy` | `organizations \| projects \| clusters \| services` | No | The dimension to group the returned usage results by. At least one filter value needs to be provided for a dimension to be used. |
+| `includePartialMatches` | `boolean` | No | Flag to control whether usage that matches the filter criteria, but does not have values for all filter criteria is included in response. Default is false, which excludes the partially matching data. |
+| `organizations` | `string[]` | No | The list of organizations to be included in the Cost Explorer Query. |
+| `projects` | `string[]` | No | The list of projects to be included in the Cost Explorer Query. |
+| `services` | `string[]` | No | The list of SKU services to be included in the Cost Explorer Query. |
+| `startDate` | `string` | Yes | The inclusive starting date for the Cost Explorer query. The date must be the start of a month. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | The token used to identify the created Cost Explorer query. |
+
+
+
+---
+
+## createOrgInvoiceReport
+
+`invoices.createOrgInvoiceReport`
+
+Create One Invoice Report: requests asynchronous generation of a report for the specified invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.invoices.createOrgInvoiceReport({
+	orgId: '5f43e7f0a1b2c3d4e5f60718',
+	invoiceId: '5f43e7f0a1b2c3d4e5f60718',
+	reportFormat: 'CSV',
+	reportType: 'FOCUS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `invoiceId` | `string` | Yes | Unique string that identifies the invoice for which to generate the report. |
+| `formatSpecVersion` | `string` | No | Version of the report format specification. |
+| `reportFormat` | `CSV` | Yes | Format of the report. |
+| `reportType` | `FOCUS` | Yes | Type of report to generate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloadUrl` | `string \| null` | No | URL to download the report. Present only when the report has succeeded. |
+| `expiresAt` | `string \| null` | No | Time at which the download URL expires. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Present only when the report has succeeded. |
+| `failureReason` | `string \| null` | No | Reason the report failed. Present only when the report has failed. |
+| `formatSpecVersion` | `string \| null` | No | Version of the report format specification. |
+| `invoiceId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the invoice. |
+| `reportFormat` | `string \| null` | No | Format of the generated report. |
+| `reportId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the report. |
+| `reportType` | `string \| null` | No | Type of the generated report. |
+| `state` | `string \| null` | No | Current state of the report generation. |
+
+
+
+---
+
+## getCostExplorerUsage
+
+`invoices.getCostExplorerUsage`
+
+Return Usage Details for One Cost Explorer Query: returns the usage details for a Cost Explorer query, if the query is finished and the data is ready to be viewed
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.getCostExplorerUsage({ orgId: '5f43e7f0a1b2c3d4e5f60718', token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `token` | `string` | Yes | Unique 64 digit string that identifies the Cost Explorer query. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getInvoice
+
+`invoices.getInvoice`
+
+Return One Invoice for One Organization: returns one invoice that MongoDB issued to the specified organization
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.getInvoice({ orgId: '5f43e7f0a1b2c3d4e5f60718', invoiceId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `invoiceId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the invoice submitted to the specified organization. Charges typically post the next day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amountBilledCents` | `number \| null` | No | Sum of services that the specified organization consumed in the period covered in this invoice. This parameter expresses its value in cents (100ths of one US Dollar). |
+| `amountPaidCents` | `number \| null` | No | Sum that the specified organization paid toward this invoice. This parameter expresses its value in cents (100ths of one US Dollar). |
+| `created` | `string \| null` | No | Date and time when MongoDB Cloud created this invoice. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `creditsCents` | `number \| null` | No | Sum that MongoDB credited the specified organization toward this invoice. This parameter expresses its value in cents (100ths of one US Dollar). |
+| `endDate` | `string \| null` | No | Date and time when MongoDB Cloud finished the billing period that this invoice covers. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the invoice submitted to the specified organization. Charges typically post the next day. |
+| `lineItems` | `object[] \| null` | No | List that contains individual services included in this invoice. |
+| `linkedInvoices` | `object[] \| null` | No | List that contains the invoices for organizations linked to the paying organization. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `orgId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the organization charged for services consumed from MongoDB Cloud. |
+| `payments` | `object[] \| null` | No | List that contains funds transferred to MongoDB to cover the specified service noted in this invoice. |
+| `refunds` | `object[] \| null` | No | List that contains payments that MongoDB returned to the organization for this invoice. |
+| `salesTaxCents` | `number \| null` | No | Sum of sales tax applied to this invoice. This parameter expresses its value in cents (100ths of one US Dollar). |
+| `startDate` | `string \| null` | No | Date and time when MongoDB Cloud began the billing period that this invoice covers. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `startingBalanceCents` | `number \| null` | No | Sum that the specified organization owed to MongoDB when MongoDB issued this invoice. This parameter expresses its value in US Dollars. |
+| `statusName` | `string \| null` | No | Phase of payment processing in which this invoice exists when you made this request. Accepted phases include: - `CLOSED`: MongoDB finalized all charges in the billing cycle but has yet to charge the customer. - `FAILED`: MongoDB attempted to charge the provided credit card but charge for that amount failed. - `FORGIVEN`: Customer initiated payment which MongoDB later forgave. - `FREE`: All charges totalled zero so the customer won't be charged. - `INVOICED`: MongoDB handled these charges using e |
+| `subtotalCents` | `number \| null` | No | Sum of all positive invoice line items contained in this invoice. This parameter expresses its value in cents (100ths of one US Dollar). |
+| `updated` | `string \| null` | No | Date and time when MongoDB Cloud last updated the value of this payment. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+
+<AccordionGroup>
+<Accordion title="lineItems full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  clusterName?: string | null,
+  created?: string | null,
+  discountCents?: number | null,
+  endDate?: string | null,
+  groupId?: string | null,
+  groupName?: string | null,
+  note?: string | null,
+  percentDiscount?: number | null,
+  quantity?: number | null,
+  sku?: string | null,
+  startDate?: string | null,
+  stitchAppName?: string | null,
+  tags?: Record<string, string[]> | null,
+  tierLowerBound?: number | null,
+  tierUpperBound?: number | null,
+  totalPriceCents?: number | null,
+  unit?: string | null,
+  unitPriceDollars?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linkedInvoices full type">
+
+```text
+{
+  amountBilledCents?: number | null,
+  amountPaidCents?: number | null,
+  created?: string | null,
+  creditsCents?: number | null,
+  endDate?: string | null,
+  id?: string | null,
+  lineItems?: {
+    cloudProvider?: string | null,
+    clusterName?: string | null,
+    created?: string | null,
+    discountCents?: number | null,
+    endDate?: string | null,
+    groupId?: string | null,
+    groupName?: string | null,
+    note?: string | null,
+    percentDiscount?: number | null,
+    quantity?: number | null,
+    sku?: string | null,
+    startDate?: string | null,
+    stitchAppName?: string | null,
+    tags?: Record<string, string[]> | null,
+    tierLowerBound?: number | null,
+    tierUpperBound?: number | null,
+    totalPriceCents?: number | null,
+    unit?: string | null,
+    unitPriceDollars?: number | null
+  }[] | null,
+  linkedInvoices?: (recursive)[] | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  orgId?: string | null,
+  payments?: {
+    amountBilledCents?: number | null,
+    amountPaidCents?: number | null,
+    created?: string | null,
+    currency?: string | null,
+    id?: string | null,
+    salesTaxCents?: number | null,
+    statusName?: string | null,
+    subtotalCents?: number | null,
+    unitPrice?: string | null,
+    updated?: string | null
+  }[] | null,
+  refunds?: {
+    amountCents?: number | null,
+    created?: string | null,
+    paymentId?: string | null,
+    reason?: string | null
+  }[] | null,
+  salesTaxCents?: number | null,
+  startDate?: string | null,
+  startingBalanceCents?: number | null,
+  statusName?: string | null,
+  subtotalCents?: number | null,
+  updated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  amountBilledCents?: number | null,
+  amountPaidCents?: number | null,
+  created?: string | null,
+  currency?: string | null,
+  id?: string | null,
+  salesTaxCents?: number | null,
+  statusName?: string | null,
+  subtotalCents?: number | null,
+  unitPrice?: string | null,
+  updated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  amountCents?: number | null,
+  created?: string | null,
+  paymentId?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoiceCsv
+
+`invoices.getInvoiceCsv`
+
+Return One Invoice as CSV for One Organization: returns one invoice that MongoDB issued to the specified organization in CSV format (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.getInvoiceCsv({ orgId: '5f43e7f0a1b2c3d4e5f60718', invoiceId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `invoiceId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the invoice submitted to the specified organization. Charges typically post the next day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getOrgAssociatedInvoices
+
+`invoices.getOrgAssociatedInvoices`
+
+Return Associated Invoices: returns a list of invoice IDs for the specified organization and month/year
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.getOrgAssociatedInvoices({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `month` | `number` | No | The month for which to retrieve invoices (1-12). Defaults to current month. |
+| `year` | `number` | No | The year for which to retrieve invoices. Defaults to current year. |
+| `includeLinkedOrgs` | `boolean` | No | Whether to include invoices from linked organizations. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `associatedInvoices` | `object[] \| null` | No | List of invoices associated with the organization for the specified period. |
+| `month` | `string \| null` | No | Two-digit number that represents the month of the associated invoices. |
+| `year` | `string \| null` | No | Four-digit number that represents the year of the associated invoices. |
+
+<AccordionGroup>
+<Accordion title="associatedInvoices full type">
+
+```text
+{
+  invoiceId?: string | null,
+  orgId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrgInvoiceReport
+
+`invoices.getOrgInvoiceReport`
+
+Return One Invoice Report: returns the status and details of a previously requested invoice report
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.getOrgInvoiceReport({ orgId: '5f43e7f0a1b2c3d4e5f60718', invoiceId: '5f43e7f0a1b2c3d4e5f60718', reportId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `invoiceId` | `string` | Yes | Unique string that identifies the invoice the report was generated for. |
+| `reportId` | `string` | Yes | Unique string that identifies the report to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloadUrl` | `string \| null` | No | URL to download the report. Present only when the report has succeeded. |
+| `expiresAt` | `string \| null` | No | Time at which the download URL expires. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Present only when the report has succeeded. |
+| `failureReason` | `string \| null` | No | Reason the report failed. Present only when the report has failed. |
+| `formatSpecVersion` | `string \| null` | No | Version of the report format specification. |
+| `invoiceId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the invoice. |
+| `reportFormat` | `string \| null` | No | Format of the generated report. |
+| `reportId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the report. |
+| `reportType` | `string \| null` | No | Type of the generated report. |
+| `state` | `string \| null` | No | Current state of the report generation. |
+
+
+
+---
+
+## getSku
+
+`invoices.getSku`
+
+Return One Stock Keeping Unit: returns details about a single SKU (Stock Keeping Unit) by its identifier
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.getSku({ skuId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skuId` | `string` | Yes | Unique identifier of the SKU to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Human-readable short summary of what this SKU represents. |
+| `id` | `string \| null` | No | Unique string that identifies the SKU. |
+
+
+
+---
+
+## listInvoicePending
+
+`invoices.listInvoicePending`
+
+Return All Pending Invoices for One Organization: returns all invoices accruing charges for the current billing cycle for the specified organization
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.listInvoicePending({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  amountBilledCents?: number | null,
+  amountPaidCents?: number | null,
+  created?: string | null,
+  creditsCents?: number | null,
+  endDate?: string | null,
+  id?: string | null,
+  lineItems?: {
+    cloudProvider?: string | null,
+    clusterName?: string | null,
+    created?: string | null,
+    discountCents?: number | null,
+    endDate?: string | null,
+    groupId?: string | null,
+    groupName?: string | null,
+    note?: string | null,
+    percentDiscount?: number | null,
+    quantity?: number | null,
+    sku?: string | null,
+    startDate?: string | null,
+    stitchAppName?: string | null,
+    tags?: Record<string, string[]> | null,
+    tierLowerBound?: number | null,
+    tierUpperBound?: number | null,
+    totalPriceCents?: number | null,
+    unit?: string | null,
+    unitPriceDollars?: number | null
+  }[] | null,
+  linkedInvoices?: {
+    amountBilledCents?: number | null,
+    amountPaidCents?: number | null,
+    created?: string | null,
+    creditsCents?: number | null,
+    endDate?: string | null,
+    id?: string | null,
+    lineItems?: {
+      cloudProvider?: string | null,
+      clusterName?: string | null,
+      created?: string | null,
+      discountCents?: number | null,
+      endDate?: string | null,
+      groupId?: string | null,
+      groupName?: string | null,
+      note?: string | null,
+      percentDiscount?: number | null,
+      quantity?: number | null,
+      sku?: string | null,
+      startDate?: string | null,
+      stitchAppName?: string | null,
+      tags?: Record<string, string[]> | null,
+      tierLowerBound?: number | null,
+      tierUpperBound?: number | null,
+      totalPriceCents?: number | null,
+      unit?: string | null,
+      unitPriceDollars?: number | null
+    }[] | null,
+    linkedInvoices?: (recursive)[] | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null,
+    orgId?: string | null,
+    payments?: {
+      amountBilledCents?: number | null,
+      amountPaidCents?: number | null,
+      created?: string | null,
+      currency?: string | null,
+      id?: string | null,
+      salesTaxCents?: number | null,
+      statusName?: string | null,
+      subtotalCents?: number | null,
+      unitPrice?: string | null,
+      updated?: string | null
+    }[] | null,
+    refunds?: {
+      amountCents?: number | null,
+      created?: string | null,
+      paymentId?: string | null,
+      reason?: string | null
+    }[] | null,
+    salesTaxCents?: number | null,
+    startDate?: string | null,
+    startingBalanceCents?: number | null,
+    statusName?: string | null,
+    subtotalCents?: number | null,
+    updated?: string | null
+  }[] | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  orgId?: string | null,
+  payments?: {
+    amountBilledCents?: number | null,
+    amountPaidCents?: number | null,
+    created?: string | null,
+    currency?: string | null,
+    id?: string | null,
+    salesTaxCents?: number | null,
+    statusName?: string | null,
+    subtotalCents?: number | null,
+    unitPrice?: string | null,
+    updated?: string | null
+  }[] | null,
+  refunds?: {
+    amountCents?: number | null,
+    created?: string | null,
+    paymentId?: string | null,
+    reason?: string | null
+  }[] | null,
+  salesTaxCents?: number | null,
+  startDate?: string | null,
+  startingBalanceCents?: number | null,
+  statusName?: string | null,
+  subtotalCents?: number | null,
+  updated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoices
+
+`invoices.listInvoices`
+
+Return All Invoices for One Organization: returns all invoices that MongoDB issued to the specified organization (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.listInvoices({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `viewLinkedInvoices` | `boolean` | No | Flag that indicates whether to return linked invoices in the `linkedInvoices` field. |
+| `statusNames` | `(PENDING \| CLOSED \| FORGIVEN \| FAILED \| PAID \| FREE \| PREPAID \| INVOICED)[]` | No | Statuses of the invoice to be retrieved. Omit to return invoices of all statuses. |
+| `fromDate` | `string` | No | Retrieve the invoices the `startDates` of which are greater than or equal to the `fromDate`. If omit, the invoices return will go back to earliest `startDate`. |
+| `toDate` | `string` | No | Retrieve the invoices the `endDates` of which are smaller than or equal to the `toDate`. If omit, the invoices return will go further to latest `endDate`. |
+| `sortBy` | `START_DATE \| END_DATE` | No | Field used to sort the returned invoices by. Use in combination with `orderBy` parameter to control the order of the result. |
+| `orderBy` | `desc \| asc` | No | Field used to order the returned invoices by. Use in combination of `sortBy` parameter to control the order of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  amountBilledCents?: number | null,
+  amountPaidCents?: number | null,
+  created?: string | null,
+  creditsCents?: number | null,
+  endDate?: string | null,
+  id?: string | null,
+  linkedInvoices?: {
+    amountBilledCents?: number | null,
+    amountPaidCents?: number | null,
+    created?: string | null,
+    creditsCents?: number | null,
+    endDate?: string | null,
+    id?: string | null,
+    linkedInvoices?: (recursive)[] | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null,
+    orgId?: string | null,
+    salesTaxCents?: number | null,
+    startDate?: string | null,
+    startingBalanceCents?: number | null,
+    statusName?: string | null,
+    subtotalCents?: number | null,
+    updated?: string | null
+  }[] | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  orgId?: string | null,
+  salesTaxCents?: number | null,
+  startDate?: string | null,
+  startingBalanceCents?: number | null,
+  statusName?: string | null,
+  subtotalCents?: number | null,
+  updated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgInvoiceReports
+
+`invoices.listOrgInvoiceReports`
+
+Return All Invoice Reports for One Invoice: returns all unexpired reports for the specified invoice, newest first (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.listOrgInvoiceReports({ orgId: '5f43e7f0a1b2c3d4e5f60718', invoiceId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `invoiceId` | `string` | Yes | Unique string that identifies the invoice to list reports for. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  downloadUrl?: string | null,
+  expiresAt?: string | null,
+  failureReason?: string | null,
+  formatSpecVersion?: string | null,
+  invoiceId?: string | null,
+  reportFormat?: string | null,
+  reportId?: string | null,
+  reportType?: string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSkus
+
+`invoices.listSkus`
+
+Return All Stock Keeping Units: returns all available SKUs (Stock Keeping Units) that can appear on MongoDB invoices (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.listSkus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSkuServices
+
+`invoices.listSkuServices`
+
+Return All Stock Keeping Unit Services: returns all launched SKU services (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.listSkuServices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchInvoiceLineItems
+
+`invoices.searchInvoiceLineItems`
+
+Return All Line Items for One Invoice by Invoice ID: query the `lineItems` of the specified invoice and return the result JSON (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.invoices.searchInvoiceLineItems({ orgId: '5f43e7f0a1b2c3d4e5f60718', invoiceId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `invoiceId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the invoice submitted to the specified organization. Charges typically post the next day. |
+| `filters` | `object` | No | Request body which contains various fields to filter line items as part of certain Invoice Usage Details queries. |
+| `sortField` | `USAGE_DATES \| BILL_DATES \| TOTAL_PRICE_CENTS` | No | Specify the field used to specify how to sort query results. Default to bill date. |
+| `sortOrder` | `ASCENDING \| DESCENDING` | No | Specify the sort order (ascending / descending) used to specify how to sort query results. Defaults to descending. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  billEndDate?: string,
+  billStartDate?: string,
+  clusterIds?: string[],
+  groupIds?: string[],
+  includeZeroCentLineItems?: boolean,
+  skuServices?: string[],
+  usageEndDate?: string,
+  usageStartDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  additionalData?: {
+    processorId?: string | null,
+    processorName?: string | null,
+    workspace?: string | null
+  } | null,
+  billDate?: string | null,
+  cloudProvider?: string | null,
+  clusterName?: string | null,
+  description?: string | null,
+  groupId?: string | null,
+  quantity?: number | null,
+  totalPriceCents?: number | null,
+  unitPriceDollars?: number | null,
+  usageDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

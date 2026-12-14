@@ -1,0 +1,174 @@
+---
+title: "JumpCloud API: Organizations"
+sidebarTitle: "Organizations"
+description: "JumpCloud API reference for Organizations: 2 `jumpcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [JumpCloud API reference](/plugins/jumpcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organizations.get`
+
+Get a JumpCloud organization by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpcloud.api.organizations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id (path) |
+| `fields` | `string` | No | Use a space seperated string of field parameters to include the data in the response. If omitted, the default list of fields will be returned.<br /> |
+| `filter` | `string` | No | A filter to apply to the query. See the supported operators below. For more complex searches,<br />see the related `/search/<domain>` endpoints,<br />e.g. `/search/systems`.<br /><br />**Filter structure**: The filter syntax follows a consistent pattern of `<field>:<operator>:<value>` (e.g. `department:$eq:Finance`)<br /><br />* |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `customEmailSettings` | `object \| null` | No | Custom email settings for an organization |
+| `displayName` | `string \| null` | No | — |
+| `entitlement` | `object \| null` | No | — |
+| `hasStripeCustomerId` | `boolean \| null` | No | — |
+| `hasCreditCard` | `boolean \| null` | No | — |
+| `lastEstimateCalculationTimeStamp` | `string \| null` | No | — |
+| `lastSfdcSyncStatus` | `Record<string, any> \| null` | No | — |
+| `accountsReceivable` | `string \| null` | No | — |
+| `accessRestriction` | `string \| null` | No | — |
+| `accountType` | `Alliance \| Distributor \| MSP \| VAR \| Direct \| Indirect \| Tenant \| Deleted Organization \| Partner \| Customer \| Prospective Customer \| Prospective Partner \| string \| null` | No | Salesforce Account Type (`Account_Type__c`) written back to the org via BSS sync. Returned only when requested via the `fields` query parameter. |
+| `logoUrl` | `any \| null` | No | — |
+| `provider` | `any \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `totalBillingEstimate` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customEmailSettings full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entitlement full type">
+
+```text
+{
+  billingModel?: string | null,
+  capUserQuantity?: boolean | null,
+  maxUserQuantity?: number | null,
+  purchaseChannel?: string | null,
+  entitlementProducts?: Record<string, any>[] | null,
+  isManuallyBilled?: boolean | null,
+  pricePerUserSum?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  agentVersion?: string | null,
+  betaFeatures?: Record<string, any> | null,
+  chromeDTCEnabled?: boolean | null,
+  contactEmail?: string | null,
+  contactName?: string | null,
+  disableCommandRunner?: boolean | null,
+  disableLdap?: boolean | null,
+  disableUM?: boolean | null,
+  duplicateLDAPGroups?: boolean | null,
+  emailDisclaimer?: string | null,
+  enableGoogleApps?: boolean | null,
+  enableManagedUID?: boolean | null,
+  enableO365?: boolean | null,
+  enableUserPortalAgentInstall?: boolean | null,
+  features?: Record<string, any> | null,
+  growthData?: Record<string, any> | null,
+  logo?: string | null,
+  name?: string | null,
+  newSystemUserStateDefaults?: Record<string, any> | null,
+  passwordCompliance?: custom | pci3 | windows | string | null,
+  passwordPolicy?: Record<string, any> | null,
+  pendingDelete?: boolean | null,
+  requireAdminMFA?: boolean | null,
+  showIntro?: boolean | null,
+  systemUserDefaults?: Record<string, any> | null,
+  systemUserPasswordExpirationInDays?: number | null,
+  systemUsersCanEdit?: boolean | null,
+  disableGoogleLogin?: boolean | null,
+  userPortal?: Record<string, any> | null,
+  deviceIdentificationEnabled?: boolean | null,
+  trustedAppConfig?: any | null,
+  maxSystemUsers?: number | null,
+  windowsMDM?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`organizations.list`
+
+List JumpCloud organizations
+
+**Risk:** `read`
+
+```ts
+await corsair.jumpcloud.api.organizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Use a space seperated string of field parameters to include the data in the response. If omitted, the default list of fields will be returned.<br /> |
+| `filter` | `string` | No | A filter to apply to the query. See the supported operators below. For more complex searches,<br />see the related `/search/<domain>` endpoints,<br />e.g. `/search/systems`.<br /><br />**Filter structure**: The filter syntax follows a consistent pattern of `<field>:<operator>:<value>` (e.g. `department:$eq:Finance`)<br /><br />* |
+| `limit` | `number` | No | The number of records to return at once. Limited to 100. |
+| `search` | `string` | No | A nested object containing a `searchTerm` string or array of strings and a list of `fields` to search on. |
+| `skip` | `number` | No | The offset into the records to return. |
+| `sort` | `string` | No | Use space separated sort parameters to sort the collection.<br />Default sort is ascending. Prefix with `-` to sort descending.<br /> |
+| `sortIgnoreCase` | `string` | No | Use space separated sort parameters to sort the collection, ignoring case.<br />Default sort is ascending. Prefix with `-` to sort descending.<br /> |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The list of organizations. |
+| `totalCount` | `number \| null` | No | The total number of organizations.  |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | null,
+  displayName?: string | null,
+  logoUrl?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

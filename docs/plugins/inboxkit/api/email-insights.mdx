@@ -1,0 +1,1430 @@
+---
+title: "InboxKit API: Email Insights"
+sidebarTitle: "Email Insights"
+description: "InboxKit API reference for Email Insights: 25 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCampaignReplyRate
+
+`emailInsights.getCampaignReplyRate`
+
+Reply rate for each campaign and sequence step.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getCampaignReplyRate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rows?: {
+    campaign_id?: string | null,
+    sequence_step?: number | null,
+    sent?: number | null,
+    replied?: number | null,
+    reply_rate?: number | null,
+    replied_attribution?: string | null
+  }[] | null,
+  total?: number | null,
+  data_available_from?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDailyStats
+
+`emailInsights.getDailyStats`
+
+Daily email volume across the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getDailyStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `days` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  days?: number | null,
+  daily?: {
+    date?: string | null,
+    sent?: number | null,
+    received?: number | null,
+    replies?: number | null,
+    bounces?: number | null,
+    total?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHighBounceMailboxes
+
+`emailInsights.getHighBounceMailboxes`
+
+Mailboxes whose bounce rate is above a threshold.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getHighBounceMailboxes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `threshold` | `number` | No | Bounce rate to filter on, as a percentage. Defaults to 7. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mailboxes?: {
+    mailbox_id?: string | null,
+    bounce_rate?: number | null,
+    total_sent?: number | null,
+    total_bounces?: number | null
+  }[] | null,
+  threshold?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxActivity
+
+`emailInsights.getMailboxActivity`
+
+Most recent email events for one mailbox, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxActivity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 50. |
+| `offset` | `number` | No | Rows to skip before returning results. Accepts 0 to 100000. Defaults to 0. |
+| `event_type` | `string` | No | Return only this event type. One of sent, received, reply, auto_reply, bounce_hard or bounce_soft. Returns all types when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event_id?: string | null,
+  mailbox_id?: string | null,
+  event_type?: string | null,
+  from?: string | null,
+  subject?: string | null,
+  received_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxAuthFailures
+
+`emailInsights.getMailboxAuthFailures`
+
+Inbound messages to one mailbox that did not pass SPF, DKIM or DMARC.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxAuthFailures({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+| `protocol` | `string` | No | Which check to report on. One of spf, dkim or dmarc. Defaults to dkim. |
+| `warmup` | `string` | No | Set to true to report on warmup pool messages instead of regular mail. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  protocol?: string | null,
+  period_days?: number | null,
+  total_received?: number | null,
+  total_failing?: number | null,
+  samples?: {
+    received_at?: string | null,
+    from?: string | null,
+    from_domain?: string | null,
+    subject?: string | null,
+    spf_verdict?: string | null,
+    dkim_verdict?: string | null,
+    dkim_signing_domain?: string | null,
+    dmarc_verdict?: string | null,
+    dmarc_action?: string | null,
+    auth_results_raw?: string | null,
+    provider_message_id?: string | null,
+    message_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxBodyTemplates
+
+`emailInsights.getMailboxBodyTemplates`
+
+Groups of outbound emails from one mailbox that share a body structure.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxBodyTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 30. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mailbox?: {
+    uid?: string | null,
+    email?: string | null,
+    provider?: string | null
+  } | null,
+  templates?: {
+    skeleton_hash?: string | null,
+    sends?: number | null,
+    warmup_sends?: number | null,
+    unique_recipients?: number | null,
+    sample_subject?: string | null,
+    sample_preview?: string | null,
+    avg_length?: number | null,
+    has_spin_tax?: number | null,
+    has_personalization?: number | null,
+    tight_variants?: number | null,
+    first_seen?: string | null,
+    last_seen?: string | null
+  }[] | null,
+  total_sent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxBounceEvents
+
+`emailInsights.getMailboxBounceEvents`
+
+Delivery failures for one mailbox, with the reason the receiving server gave.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxBounceEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 100. |
+| `offset` | `number` | No | Rows to skip before returning results. Accepts 0 to 100000. Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  events?: {
+    message_id?: string | null,
+    subject?: string | null,
+    from?: string | null,
+    to?: string | null,
+    failed_recipients?: (string | null)[] | null,
+    received_at?: string | null,
+    event_type?: string | null,
+    bounce_cause?: string | null,
+    bounce_smtp_code?: number | null,
+    bounce_enhanced_code?: string | null,
+    bounce_reporting_mta?: string | null,
+    snippet?: string | null,
+    body_text?: string | null
+  }[] | null,
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxDeliverability
+
+`emailInsights.getMailboxDeliverability`
+
+Bounce and authentication detail for one mailbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxDeliverability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bounce_rate_percent?: number | null,
+  hard_bounces?: number | null,
+  soft_bounces?: number | null,
+  total_bounces?: number | null,
+  orphan_bounces?: number | null,
+  auto_reply_count?: number | null,
+  auto_reply_rate_percent?: number | null,
+  bounce_cause_breakdown?: {
+    cause?: string | null,
+    count?: number | null
+  }[] | null,
+  bounced_recipients?: {
+    recipient_email?: string | null,
+    bounce_count?: number | null,
+    hard_bounces?: number | null,
+    soft_bounces?: number | null,
+    last_bounce_timestamp?: string | null
+  }[] | null,
+  bounced_domains?: {
+    domain?: string | null,
+    total_bounces?: number | null,
+    hard_bounces?: number | null,
+    soft_bounces?: number | null
+  }[] | null,
+  spf_pass_rate?: number | null,
+  dkim_pass_rate?: number | null,
+  dmarc_pass_rate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxesHealth
+
+`emailInsights.getMailboxesHealth`
+
+Seven-day activity summary for each mailbox in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxesHealth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Page of results to return, starting at 1. Defaults to 1. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mailbox_id?: string | null,
+  status?: string | null,
+  total_7d?: number | null,
+  sent_7d?: number | null,
+  received_7d?: number | null,
+  reply_7d?: number | null,
+  bounce_7d?: number | null,
+  reply_rate_percent?: number | null,
+  bounce_rate_percent?: number | null,
+  last_event_at?: string | null,
+  sent_non_warmup_7d?: number | null,
+  sent_with_reply_7d?: number | null,
+  attributed_reply_rate_percent?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxFirstTouchFunnel
+
+`emailInsights.getMailboxFirstTouchFunnel`
+
+Recipients one mailbox contacted for the first time, by day.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxFirstTouchFunnel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `recent_days` | `number` | No | Also return individual recipients first contacted in this many days. Accepts 1 to 90. Omit to return daily counts only. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  daily?: {
+    date?: string | null,
+    recipient_count?: number | null
+  }[] | null,
+  recent?: {
+    recipient?: string | null,
+    first_sent?: string | null
+  }[] | null,
+  data_from_parser_v4?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxHealth
+
+`emailInsights.getMailboxHealth`
+
+Activity status for one mailbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxHealth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mailbox_id?: string | null,
+  status?: string | null,
+  total_7d?: number | null,
+  total_30d?: number | null,
+  last_event_at?: string | null,
+  first_event_at?: string | null,
+  bounce_rate_30d?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxMessageBreakdown
+
+`emailInsights.getMailboxMessageBreakdown`
+
+Sent and received messages for one mailbox, by type and by day.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxMessageBreakdown({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mailbox?: {
+    uid?: string | null,
+    email?: string | null,
+    provider?: string | null
+  } | null,
+  sent?: {
+    total_sent?: number | null,
+    new_emails?: number | null,
+    replies?: number | null
+  } | null,
+  received?: {
+    total_received?: number | null,
+    regular?: number | null,
+    auto_replies?: number | null,
+    bounces_hard?: number | null,
+    bounces_soft?: number | null
+  } | null,
+  by_day?: {
+    date?: string | null,
+    sent?: number | null,
+    received?: number | null,
+    replies?: number | null,
+    bounces?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxRecipientEspBreakdown
+
+`emailInsights.getMailboxRecipientEspBreakdown`
+
+Sending volume and reply rate for one mailbox, by the recipient's email provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxRecipientEspBreakdown({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rows?: {
+    esp_provider?: string | null,
+    esp_category?: string | null,
+    domain_count?: number | null,
+    recipient_count?: number | null,
+    send_count?: number | null,
+    replied_count?: number | null,
+    auto_replied_count?: number | null,
+    reply_rate?: number | null,
+    send_share?: number | null,
+    sample_domain?: string | null
+  }[] | null,
+  total_sends?: number | null,
+  total_replied?: number | null,
+  total_auto_replied?: number | null,
+  total_reply_rate?: number | null,
+  total_domains?: number | null,
+  total_recipients?: number | null,
+  classified_pct?: number | null,
+  period_days?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxReplyRateByDomain
+
+`emailInsights.getMailboxReplyRateByDomain`
+
+Emails sent and replies received for one mailbox, by recipient domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxReplyRateByDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rows?: {
+    domain?: string | null,
+    sent?: number | null,
+    replied?: number | null,
+    reply_rate?: number | null
+  }[] | null,
+  total_sent?: number | null,
+  total_replied?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxReplyTimeHeatmap
+
+`emailInsights.getMailboxReplyTimeHeatmap`
+
+How quickly replies arrive at one mailbox, by day of week and hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxReplyTimeHeatmap({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cells?: {
+    dow?: number | null,
+    hour?: number | null,
+    p50_seconds?: number | null,
+    p95_seconds?: number | null,
+    count?: number | null
+  }[] | null,
+  total_replies?: number | null,
+  data_from_parser_v4?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxSendingIpBreakdown
+
+`emailInsights.getMailboxSendingIpBreakdown`
+
+Sending IPs one mailbox used, with Gmail placement and blacklist status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxSendingIpBreakdown({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rows?: {
+    ip?: string | null,
+    sent?: number | null,
+    gmail_inbox_count?: number | null,
+    gmail_promotions_count?: number | null,
+    gmail_spam_count?: number | null,
+    gmail_unknown_count?: number | null,
+    inbox_rate?: number | null,
+    first_seen_at?: string | null,
+    last_seen_at?: string | null,
+    hostname?: string | null,
+    hostname_checked_at?: string | null,
+    blacklist_hits?: number | null,
+    blacklist_providers?: (string | null)[] | null,
+    blacklist_checked_at?: string | null
+  }[] | null,
+  total_sent?: number | null,
+  unique_ips?: number | null,
+  data_from_parser_v4?: string | null,
+  unknown_ip_excluded?: boolean | null,
+  notes?: {
+    bounce_attribution?: string | null,
+    placement_support?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxStats
+
+`emailInsights.getMailboxStats`
+
+Event totals and rates for one mailbox over a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxStats({ uid: '<mailbox uid>', period: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  sent?: number | null,
+  received?: number | null,
+  reply?: number | null,
+  auto_reply?: number | null,
+  bounce_hard?: number | null,
+  bounce_soft?: number | null,
+  warmup_sent?: number | null,
+  warmup_received?: number | null,
+  first_event_at?: string | null,
+  last_event_at?: string | null,
+  bounce_rate?: number | null,
+  response_rate?: number | null,
+  bounce_rate_percent?: number | null,
+  reply_rate_percent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxSubjectAnalysis
+
+`emailInsights.getMailboxSubjectAnalysis`
+
+Most common subject line keywords for one mailbox, with length statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxSubjectAnalysis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 20. |
+| `direction` | `string` | No | Which messages to analyse. One of sent, received or all. Defaults to sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period_days?: number | null,
+  common_keywords?: {
+    keyword?: string | null,
+    count?: number | null
+  }[] | null,
+  subject_length_stats?: {
+    avg_length?: number | null,
+    min_length?: number | null,
+    max_length?: number | null
+  } | null,
+  warmup_messages_filtered?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxTopRecipientDomains
+
+`emailInsights.getMailboxTopRecipientDomains`
+
+Domains one mailbox sent to most often.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxTopRecipientDomains({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mailbox?: {
+    uid?: string | null,
+    email?: string | null,
+    provider?: string | null
+  } | null,
+  domains?: {
+    domain?: string | null,
+    email_count?: number | null,
+    unique_recipients?: number | null,
+    last_sent?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxTopRecipients
+
+`emailInsights.getMailboxTopRecipients`
+
+Addresses one mailbox sent to most often.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxTopRecipients({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  mailbox?: {
+    uid?: string | null,
+    email?: string | null,
+    provider?: string | null
+  } | null,
+  recipients?: {
+    email?: string | null,
+    email_count?: number | null,
+    last_sent?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxTrends
+
+`emailInsights.getMailboxTrends`
+
+Daily event counts for one mailbox, oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxTrends({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bucket?: string | null,
+  total?: number | null,
+  sent?: number | null,
+  received?: number | null,
+  reply?: number | null,
+  auto_reply?: number | null,
+  bounce_hard?: number | null,
+  bounce_soft?: number | null,
+  warmup_sent?: number | null,
+  warmup_received?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxVelocityOverlay
+
+`emailInsights.getMailboxVelocityOverlay`
+
+Hourly sending and reply volume for one mailbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxVelocityOverlay({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  series?: {
+    hour?: string | null,
+    sent?: number | null,
+    replies?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxWarmupStats
+
+`emailInsights.getMailboxWarmupStats`
+
+Warmup volume for one mailbox compared with real sending, with SPF, DKIM and DMARC pass rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getMailboxWarmupStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  period_days?: number | null,
+  total_sent?: number | null,
+  warmup_sent?: number | null,
+  gross_sent?: number | null,
+  warmup_share_pct?: number | null,
+  daily?: {
+    date?: string | null,
+    warmup_sent?: number | null,
+    real_sent?: number | null
+  }[] | null,
+  reasons?: {
+    reason?: string | null,
+    count?: number | null
+  }[] | null,
+  top_peer_domains?: {
+    domain?: string | null,
+    count?: number | null
+  }[] | null,
+  sample_subjects?: (string | null)[] | null,
+  warmup_received?: number | null,
+  warmup_spf_pass_rate?: number | null,
+  warmup_dkim_pass_rate?: number | null,
+  warmup_dmarc_pass_rate?: number | null,
+  warmup_peer_senders?: {
+    domain?: string | null,
+    count?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOverview
+
+`emailInsights.getOverview`
+
+Totals and rates across every mailbox in the workspace for a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getOverview({ period: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `period` | `number` | No | Number of days to report on. Accepts 1 to 90. Defaults to 30. Larger values return the last 90 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  sent?: number | null,
+  received?: number | null,
+  reply?: number | null,
+  auto_reply?: number | null,
+  bounce_hard?: number | null,
+  bounce_soft?: number | null,
+  active_mailboxes?: number | null,
+  bounce_rate?: number | null,
+  reply_rate?: number | null,
+  last_updated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkspaceActivity
+
+`emailInsights.getWorkspaceActivity`
+
+Most recent email events across the workspace, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.emailInsights.getWorkspaceActivity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `limit` | `number` | No | Maximum rows to return. Accepts 1 to 1000. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the request succeeded. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event_id?: string | null,
+  mailbox_id?: string | null,
+  event_type?: string | null,
+  from?: string | null,
+  subject?: string | null,
+  received_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

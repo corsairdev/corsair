@@ -1,0 +1,2086 @@
+---
+title: "TheirStack API: Saved Searches"
+sidebarTitle: "Saved Searches"
+description: "TheirStack API reference for Saved Searches: 5 `theirstack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TheirStack API reference](/plugins/theirstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`savedSearches.archive`
+
+Archive Saved Search.
+
+**Risk:** `write`
+
+```ts
+await corsair.theirstack.api.savedSearches.archive({ search_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `number` | Yes | The ID of the saved search |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## create
+
+`savedSearches.create`
+
+Save a job or company search so you can run it again, open it in the app or attach a webhook to it. The body takes the same filters as the job or company search. Saving costs no credits, and a name is generated from the filters when none is given.
+
+**Risk:** `write`
+
+```ts
+await corsair.theirstack.api.savedSearches.create({
+	body: {},
+	type: 'companies',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the saved search |
+| `body` | `object` | Yes | Filters. CompanySearchFilters if type is 'companies', JobSearchFilters if type is 'jobs' |
+| `type` | `companies \| jobs` | Yes | — |
+| `is_alert_active` | `boolean` | No | Email new results to the creator of the saved search, weekly by default. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expand_technology_slugs?: string[],
+  order_by?: {
+    desc?: boolean,
+    field: relevance | name | num_jobs | num_jobs_last_30_days | num_jobs_found | employee_count | alexa_ranking | founded_year | annual_revenue_usd | total_funding_usd | last_funding_round_date | confidence | jobs | first_date_found
+  }[],
+  company_name_or?: string[],
+  company_name_case_insensitive_or?: string[],
+  company_id_or?: string[],
+  company_id_not?: string[],
+  company_domain_or?: string[],
+  company_domain_not?: string[],
+  company_name_not?: string[],
+  company_name_partial_match_or?: string[],
+  company_name_partial_match_not?: string[],
+  company_linkedin_url_or?: string[],
+  property_exists_or?: (domain | linkedin_url)[],
+  property_exists_and?: (domain | linkedin_url)[],
+  offset?: number,
+  page?: number,
+  limit?: number,
+  cursor?: string | null,
+  company_description_pattern_or?: string[],
+  company_description_pattern_not?: string[],
+  company_description_pattern_accent_insensitive?: boolean | null,
+  min_revenue_usd?: number | null,
+  max_revenue_usd?: number | null,
+  min_revenue_usd_or_null?: number | null,
+  max_revenue_usd_or_null?: number | null,
+  min_employee_count?: number | null,
+  max_employee_count?: number | null,
+  min_employee_count_or_null?: number | null,
+  max_employee_count_or_null?: number | null,
+  min_funding_usd?: number | null,
+  max_funding_usd?: number | null,
+  funding_stage_or?: string[],
+  industry_or?: string[],
+  industry_not?: string[],
+  industry_id_or?: number[],
+  industry_id_not?: number[],
+  industry_id_not_or_null?: number[],
+  company_tags_or?: string[],
+  company_type?: recruiting_agency | direct_employer | all | null,
+  company_investors_or?: string[],
+  company_investors_partial_match_or?: string[],
+  company_technology_slug_or?: string[],
+  company_technology_slug_and?: string[],
+  company_technology_slug_not?: string[],
+  company_keyword_slug_or?: string[],
+  company_keyword_slug_and?: string[],
+  company_keyword_slug_not?: string[],
+  only_yc_companies?: boolean | null,
+  company_location_pattern_or?: string[],
+  company_country_code_or?: string[],
+  company_country_code_not?: string[],
+  company_country_code_not_or_null?: string[],
+  company_list_id_or?: number[],
+  company_list_id_not?: number[],
+  company_crm_status_or?: string[],
+  company_crm_status_not?: string[],
+  company_linkedin_url_exists?: boolean | null,
+  revealed_company_data?: boolean | null,
+  company_revealed_layers_or?: (profile | technographics | buying_intents)[],
+  company_revealed_at_gte?: string | null,
+  company_revealed_at_lte?: string | null,
+  company_not_revealed_at_gte?: string | null,
+  company_not_revealed_at_lte?: string | null,
+  company_revealed_within_hours?: number | null,
+  company_not_revealed_within_hours?: number | null,
+  last_funding_round_date_lte?: string | null,
+  last_funding_round_date_gte?: string | null,
+  include_total_results?: boolean,
+  job_filters?: {
+    job_title_or?: string[],
+    job_title_not?: string[],
+    job_title_pattern_and?: string[],
+    job_title_pattern_or?: string[],
+    job_title_pattern_not?: string[],
+    job_country_code_or?: string[],
+    job_country_code_not?: string[],
+    posted_at_max_age_days?: number | null,
+    posted_at_min_age_days?: number | null,
+    posted_at_gte?: string | null,
+    posted_at_lte?: string | null,
+    discovered_at_max_age_days?: number | null,
+    discovered_at_min_age_days?: number | null,
+    discovered_at_gte?: string | string | null,
+    discovered_at_lte?: string | string | null,
+    job_description_pattern_or?: string[],
+    job_description_pattern_not?: string[],
+    job_description_pattern_and?: string[],
+    job_description_pattern_is_case_insensitive?: boolean | null,
+    job_description_contains_or?: string[],
+    job_description_contains_not?: string[],
+    job_description_pattern_case_sensitive_or?: string[],
+    remote?: boolean | null,
+    workplace_types_or?: (on_site | hybrid | remote)[] | null,
+    only_jobs_with_reports_to?: boolean | null,
+    reports_to_exists?: boolean | null,
+    final_url_exists?: boolean | null,
+    only_jobs_with_hiring_managers?: boolean | null,
+    hiring_managers_exists?: boolean | null,
+    job_id_or?: number[],
+    job_id_not?: number[],
+    job_export_key_or?: {
+      neg_posted_at_timestamp: number,
+      url_hashed: number,
+      company_name_slug: string
+    }[],
+    job_ids?: number[],
+    job_seniority_or?: (c_level | staff | senior | junior | mid_level)[],
+    min_salary_usd?: number | null,
+    max_salary_usd?: number | null,
+    job_technology_slug_or?: string[],
+    job_technology_slug_not?: string[],
+    job_technology_slug_and?: string[],
+    job_keyword_slug_or?: string[],
+    job_keyword_slug_and?: string[],
+    job_keyword_slug_not?: string[],
+    job_location_pattern_or?: string[],
+    job_location_pattern_not?: string[],
+    job_location_or?: (number | {
+      id?: number | null
+    })[],
+    job_location_not?: (number | {
+      id?: number | null
+    })[],
+    url_domain_or?: string[],
+    url_domain_not?: string[],
+    scraper_name_pattern_or?: string[],
+    easy_apply?: boolean | null,
+    easy_apply_or_null?: boolean | null,
+    employment_statuses_or?: (full_time | part_time | temporary | internship | contract | freelance | co_founder | apprenticeship | seasonal | volunteer | other)[] | null,
+    is_closed?: boolean | null,
+    closed_at_gte?: string | null,
+    closed_at_lte?: string | null,
+    property_exists_or?: (final_url | hiring_team | employment_statuses)[],
+    property_exists_and?: (final_url | hiring_team | employment_statuses)[]
+  } | null,
+  min_num_jobs_found?: number | null,
+  tech_filters?: {
+    keyword_slug_or?: string[],
+    keyword_category_slug_or?: string[],
+    keyword_parent_category_slug_or?: string[],
+    technology_slug_or?: string[],
+    technology_category_slug_or?: string[],
+    technology_parent_category_slug_or?: string[],
+    max_rank?: number | null,
+    min_jobs?: number | null,
+    max_jobs?: number | null,
+    min_relative_occurrence?: number | null,
+    first_date_found_gte?: string | null,
+    first_date_found_lte?: string | null,
+    last_date_found_gte?: string | null,
+    last_date_found_lte?: string | null,
+    confidence_or?: (low | medium | high)[]
+  } | null
+} | {
+  order_by?: {
+    desc?: boolean,
+    field?: date_posted | discovered_at | salary | job_title | company | num_jobs
+  }[],
+  offset?: number,
+  page?: number,
+  limit?: number,
+  cursor?: string | null,
+  job_title_or?: string[],
+  job_title_not?: string[],
+  job_title_pattern_and?: string[],
+  job_title_pattern_or?: string[],
+  job_title_pattern_not?: string[],
+  job_country_code_or?: string[],
+  job_country_code_not?: string[],
+  posted_at_max_age_days?: number | null,
+  posted_at_min_age_days?: number | null,
+  posted_at_gte?: string | null,
+  posted_at_lte?: string | null,
+  discovered_at_max_age_days?: number | null,
+  discovered_at_min_age_days?: number | null,
+  discovered_at_gte?: string | string | null,
+  discovered_at_lte?: string | string | null,
+  job_description_pattern_or?: string[],
+  job_description_pattern_not?: string[],
+  job_description_pattern_and?: string[],
+  job_description_pattern_is_case_insensitive?: boolean | null,
+  job_description_contains_or?: string[],
+  job_description_contains_not?: string[],
+  job_description_pattern_case_sensitive_or?: string[],
+  remote?: boolean | null,
+  workplace_types_or?: (on_site | hybrid | remote)[] | null,
+  only_jobs_with_reports_to?: boolean | null,
+  reports_to_exists?: boolean | null,
+  final_url_exists?: boolean | null,
+  only_jobs_with_hiring_managers?: boolean | null,
+  hiring_managers_exists?: boolean | null,
+  job_id_or?: number[],
+  job_id_not?: number[],
+  job_export_key_or?: {
+    neg_posted_at_timestamp: number,
+    url_hashed: number,
+    company_name_slug: string
+  }[],
+  job_ids?: number[],
+  job_seniority_or?: (c_level | staff | senior | junior | mid_level)[],
+  min_salary_usd?: number | null,
+  max_salary_usd?: number | null,
+  job_technology_slug_or?: string[],
+  job_technology_slug_not?: string[],
+  job_technology_slug_and?: string[],
+  job_keyword_slug_or?: string[],
+  job_keyword_slug_and?: string[],
+  job_keyword_slug_not?: string[],
+  job_location_pattern_or?: string[],
+  job_location_pattern_not?: string[],
+  job_location_or?: (number | {
+    id?: number | null
+  })[],
+  job_location_not?: (number | {
+    id?: number | null
+  })[],
+  url_domain_or?: string[],
+  url_domain_not?: string[],
+  scraper_name_pattern_or?: string[],
+  easy_apply?: boolean | null,
+  easy_apply_or_null?: boolean | null,
+  employment_statuses_or?: (full_time | part_time | temporary | internship | contract | freelance | co_founder | apprenticeship | seasonal | volunteer | other)[] | null,
+  is_closed?: boolean | null,
+  closed_at_gte?: string | null,
+  closed_at_lte?: string | null,
+  property_exists_or?: (company_object.domain | company_object.linkedin_url | final_url | hiring_team | employment_statuses)[],
+  property_exists_and?: (company_object.domain | company_object.linkedin_url | final_url | hiring_team | employment_statuses)[],
+  company_name_or?: string[],
+  company_name_case_insensitive_or?: string[],
+  company_id_or?: string[],
+  company_id_not?: string[],
+  company_domain_or?: string[],
+  company_domain_not?: string[],
+  company_name_not?: string[],
+  company_name_partial_match_or?: string[],
+  company_name_partial_match_not?: string[],
+  company_linkedin_url_or?: string[],
+  company_description_pattern_or?: string[],
+  company_description_pattern_not?: string[],
+  company_description_pattern_accent_insensitive?: boolean | null,
+  min_revenue_usd?: number | null,
+  max_revenue_usd?: number | null,
+  min_revenue_usd_or_null?: number | null,
+  max_revenue_usd_or_null?: number | null,
+  min_employee_count?: number | null,
+  max_employee_count?: number | null,
+  min_employee_count_or_null?: number | null,
+  max_employee_count_or_null?: number | null,
+  min_funding_usd?: number | null,
+  max_funding_usd?: number | null,
+  funding_stage_or?: string[],
+  industry_or?: string[],
+  industry_not?: string[],
+  industry_id_or?: number[],
+  industry_id_not?: number[],
+  industry_id_not_or_null?: number[],
+  company_tags_or?: string[],
+  company_type?: recruiting_agency | direct_employer | all | null,
+  company_investors_or?: string[],
+  company_investors_partial_match_or?: string[],
+  company_technology_slug_or?: string[],
+  company_technology_slug_and?: string[],
+  company_technology_slug_not?: string[],
+  company_keyword_slug_or?: string[],
+  company_keyword_slug_and?: string[],
+  company_keyword_slug_not?: string[],
+  only_yc_companies?: boolean | null,
+  company_location_pattern_or?: string[],
+  company_country_code_or?: string[],
+  company_country_code_not?: string[],
+  company_country_code_not_or_null?: string[],
+  company_list_id_or?: number[],
+  company_list_id_not?: number[],
+  company_crm_status_or?: string[],
+  company_crm_status_not?: string[],
+  company_linkedin_url_exists?: boolean | null,
+  revealed_company_data?: boolean | null,
+  company_revealed_layers_or?: (profile | technographics | buying_intents)[],
+  company_revealed_at_gte?: string | null,
+  company_revealed_at_lte?: string | null,
+  company_not_revealed_at_gte?: string | null,
+  company_not_revealed_at_lte?: string | null,
+  company_revealed_within_hours?: number | null,
+  company_not_revealed_within_hours?: number | null,
+  last_funding_round_date_lte?: string | null,
+  last_funding_round_date_gte?: string | null,
+  include_total_results?: boolean,
+  job_revealed?: boolean | null,
+  job_revealed_at_gte?: string | null,
+  job_revealed_at_lte?: string | null,
+  job_not_revealed_at_gte?: string | null,
+  job_not_revealed_at_lte?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the saved search |
+| `name` | `string \| null` | No | Name of the saved search |
+| `type` | `string \| null` | No | — |
+| `body` | `object \| null` | No | Filters. CompanySearchFilters if type is 'companies', JobSearchFilters if type is 'jobs' |
+| `is_alert_active` | `boolean \| null` | No | Is the alert active |
+| `user_id` | `number \| null` | No | Owner of the saved search |
+| `team_id` | `number \| null` | No | Team of the saved search |
+| `created_at` | `string \| null` | No | Date and time when the saved search was created |
+| `updated_at` | `string \| null` | No | Date and time when the saved search was last updated |
+| `query` | `string \| null \| null` | No | Query of the request |
+| `path` | `string \| null \| null` | No | Path of the request |
+| `querystring_params` | `object \| null` | No | Dictionary containing the querystring parameters of the request. |
+| `creator` | `object \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | Is the saved search archived |
+| `has_active_webhooks` | `boolean \| null` | No | Has active webhooks |
+| `origin` | `string \| null` | No | — |
+| `frequency` | `string \| null \| null` | No | Frequency of emails alerts sent. |
+| `emails_subscribed` | `string[] \| null \| null` | No | The creator's email, recorded when the saved search was created. Alerts are sent to the creator. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expand_technology_slugs?: string[] | null,
+  order_by?: {
+    desc?: boolean | null,
+    field?: string | null
+  }[] | null,
+  company_name_or?: string[] | null,
+  company_name_case_insensitive_or?: string[] | null,
+  company_id_or?: string[] | null,
+  company_id_not?: string[] | null,
+  company_domain_or?: string[] | null,
+  company_domain_not?: string[] | null,
+  company_name_not?: string[] | null,
+  company_name_partial_match_or?: string[] | null,
+  company_name_partial_match_not?: string[] | null,
+  company_linkedin_url_or?: string[] | null,
+  property_exists_or?: string[] | null,
+  property_exists_and?: string[] | null,
+  offset?: number | null,
+  page?: number | null,
+  limit?: number | null,
+  company_description_pattern_or?: string[] | null,
+  company_description_pattern_not?: string[] | null,
+  company_description_pattern_accent_insensitive?: boolean | null | null,
+  min_revenue_usd?: number | null | null,
+  max_revenue_usd?: number | null | null,
+  min_revenue_usd_or_null?: number | null | null,
+  max_revenue_usd_or_null?: number | null | null,
+  min_employee_count?: number | null | null,
+  max_employee_count?: number | null | null,
+  min_employee_count_or_null?: number | null | null,
+  max_employee_count_or_null?: number | null | null,
+  min_funding_usd?: number | null | null,
+  max_funding_usd?: number | null | null,
+  funding_stage_or?: string[] | null,
+  industry_or?: string[] | null,
+  industry_not?: string[] | null,
+  industry_id_or?: number[] | null,
+  industry_id_not?: number[] | null,
+  industry_id_not_or_null?: number[] | null,
+  company_tags_or?: string[] | null,
+  company_type?: string | null | null,
+  company_investors_or?: string[] | null,
+  company_investors_partial_match_or?: string[] | null,
+  company_technology_slug_or?: string[] | null,
+  company_technology_slug_and?: string[] | null,
+  company_technology_slug_not?: string[] | null,
+  company_keyword_slug_or?: string[] | null,
+  company_keyword_slug_and?: string[] | null,
+  company_keyword_slug_not?: string[] | null,
+  only_yc_companies?: boolean | null | null,
+  company_location_pattern_or?: string[] | null,
+  company_country_code_or?: string[] | null,
+  company_country_code_not?: string[] | null,
+  company_country_code_not_or_null?: string[] | null,
+  company_list_id_or?: number[] | null,
+  company_list_id_not?: number[] | null,
+  company_crm_status_or?: string[] | null,
+  company_crm_status_not?: string[] | null,
+  company_linkedin_url_exists?: boolean | null | null,
+  revealed_company_data?: boolean | null | null,
+  company_revealed_layers_or?: string[] | null,
+  company_revealed_at_gte?: string | null | null,
+  company_revealed_at_lte?: string | null | null,
+  company_not_revealed_at_gte?: string | null | null,
+  company_not_revealed_at_lte?: string | null | null,
+  company_revealed_within_hours?: number | null | null,
+  company_not_revealed_within_hours?: number | null | null,
+  last_funding_round_date_lte?: string | null | null,
+  last_funding_round_date_gte?: string | null | null,
+  include_total_results?: boolean | null,
+  job_filters?: {
+    job_title_or?: string[] | null,
+    job_title_not?: string[] | null,
+    job_title_pattern_and?: string[] | null,
+    job_title_pattern_or?: string[] | null,
+    job_title_pattern_not?: string[] | null,
+    job_country_code_or?: string[] | null,
+    job_country_code_not?: string[] | null,
+    posted_at_max_age_days?: number | null | null,
+    posted_at_min_age_days?: number | null | null,
+    posted_at_gte?: string | null | null,
+    posted_at_lte?: string | null | null,
+    discovered_at_max_age_days?: number | null | null,
+    discovered_at_min_age_days?: number | null | null,
+    discovered_at_gte?: string | string | null | null,
+    discovered_at_lte?: string | string | null | null,
+    job_description_pattern_or?: string[] | null,
+    job_description_pattern_not?: string[] | null,
+    job_description_pattern_and?: string[] | null,
+    job_description_pattern_is_case_insensitive?: boolean | null | null,
+    job_description_contains_or?: string[] | null,
+    job_description_contains_not?: string[] | null,
+    job_description_pattern_case_sensitive_or?: string[] | null,
+    remote?: boolean | null | null,
+    workplace_types_or?: string[] | null | null,
+    only_jobs_with_reports_to?: boolean | null | null,
+    reports_to_exists?: boolean | null | null,
+    final_url_exists?: boolean | null | null,
+    only_jobs_with_hiring_managers?: boolean | null | null,
+    hiring_managers_exists?: boolean | null | null,
+    job_id_or?: number[] | null,
+    job_id_not?: number[] | null,
+    job_ids?: number[] | null,
+    job_seniority_or?: string[] | null,
+    min_salary_usd?: number | null | null,
+    max_salary_usd?: number | null | null,
+    job_technology_slug_or?: string[] | null,
+    job_technology_slug_not?: string[] | null,
+    job_technology_slug_and?: string[] | null,
+    job_keyword_slug_or?: string[] | null,
+    job_keyword_slug_and?: string[] | null,
+    job_keyword_slug_not?: string[] | null,
+    job_location_pattern_or?: string[] | null,
+    job_location_pattern_not?: string[] | null,
+    job_location_or?: {
+      id?: number | null | null
+    }[] | null,
+    job_location_not?: {
+      id?: number | null | null
+    }[] | null,
+    url_domain_or?: string[] | null,
+    url_domain_not?: string[] | null,
+    scraper_name_pattern_or?: string[] | null,
+    easy_apply?: boolean | null | null,
+    easy_apply_or_null?: boolean | null | null,
+    employment_statuses_or?: string[] | null | null,
+    is_closed?: boolean | null | null,
+    closed_at_gte?: string | null | null,
+    closed_at_lte?: string | null | null,
+    property_exists_or?: string[] | null,
+    property_exists_and?: string[] | null
+  } | null | null,
+  min_num_jobs_found?: number | null | null,
+  tech_filters?: {
+    keyword_slug_or?: string[] | null,
+    keyword_category_slug_or?: string[] | null,
+    keyword_parent_category_slug_or?: string[] | null,
+    technology_slug_or?: string[] | null,
+    technology_category_slug_or?: string[] | null,
+    technology_parent_category_slug_or?: string[] | null,
+    max_rank?: number | null | null,
+    min_jobs?: number | null | null,
+    max_jobs?: number | null | null,
+    min_relative_occurrence?: number | null | null,
+    first_date_found_gte?: string | null | null,
+    first_date_found_lte?: string | null | null,
+    last_date_found_gte?: string | null | null,
+    last_date_found_lte?: string | null | null,
+    confidence_or?: string[] | null
+  } | null | null
+} | {
+  order_by?: {
+    desc?: boolean | null,
+    field?: string | null
+  }[] | null,
+  offset?: number | null,
+  page?: number | null,
+  limit?: number | null,
+  job_title_or?: string[] | null,
+  job_title_not?: string[] | null,
+  job_title_pattern_and?: string[] | null,
+  job_title_pattern_or?: string[] | null,
+  job_title_pattern_not?: string[] | null,
+  job_country_code_or?: string[] | null,
+  job_country_code_not?: string[] | null,
+  posted_at_max_age_days?: number | null | null,
+  posted_at_min_age_days?: number | null | null,
+  posted_at_gte?: string | null | null,
+  posted_at_lte?: string | null | null,
+  discovered_at_max_age_days?: number | null | null,
+  discovered_at_min_age_days?: number | null | null,
+  discovered_at_gte?: string | string | null | null,
+  discovered_at_lte?: string | string | null | null,
+  job_description_pattern_or?: string[] | null,
+  job_description_pattern_not?: string[] | null,
+  job_description_pattern_and?: string[] | null,
+  job_description_pattern_is_case_insensitive?: boolean | null | null,
+  job_description_contains_or?: string[] | null,
+  job_description_contains_not?: string[] | null,
+  job_description_pattern_case_sensitive_or?: string[] | null,
+  remote?: boolean | null | null,
+  workplace_types_or?: string[] | null | null,
+  only_jobs_with_reports_to?: boolean | null | null,
+  reports_to_exists?: boolean | null | null,
+  final_url_exists?: boolean | null | null,
+  only_jobs_with_hiring_managers?: boolean | null | null,
+  hiring_managers_exists?: boolean | null | null,
+  job_id_or?: number[] | null,
+  job_id_not?: number[] | null,
+  job_ids?: number[] | null,
+  job_seniority_or?: string[] | null,
+  min_salary_usd?: number | null | null,
+  max_salary_usd?: number | null | null,
+  job_technology_slug_or?: string[] | null,
+  job_technology_slug_not?: string[] | null,
+  job_technology_slug_and?: string[] | null,
+  job_keyword_slug_or?: string[] | null,
+  job_keyword_slug_and?: string[] | null,
+  job_keyword_slug_not?: string[] | null,
+  job_location_pattern_or?: string[] | null,
+  job_location_pattern_not?: string[] | null,
+  job_location_or?: {
+    id?: number | null | null
+  }[] | null,
+  job_location_not?: {
+    id?: number | null | null
+  }[] | null,
+  url_domain_or?: string[] | null,
+  url_domain_not?: string[] | null,
+  scraper_name_pattern_or?: string[] | null,
+  easy_apply?: boolean | null | null,
+  easy_apply_or_null?: boolean | null | null,
+  employment_statuses_or?: string[] | null | null,
+  is_closed?: boolean | null | null,
+  closed_at_gte?: string | null | null,
+  closed_at_lte?: string | null | null,
+  property_exists_or?: string[] | null,
+  property_exists_and?: string[] | null,
+  company_name_or?: string[] | null,
+  company_name_case_insensitive_or?: string[] | null,
+  company_id_or?: string[] | null,
+  company_id_not?: string[] | null,
+  company_domain_or?: string[] | null,
+  company_domain_not?: string[] | null,
+  company_name_not?: string[] | null,
+  company_name_partial_match_or?: string[] | null,
+  company_name_partial_match_not?: string[] | null,
+  company_linkedin_url_or?: string[] | null,
+  company_description_pattern_or?: string[] | null,
+  company_description_pattern_not?: string[] | null,
+  company_description_pattern_accent_insensitive?: boolean | null | null,
+  min_revenue_usd?: number | null | null,
+  max_revenue_usd?: number | null | null,
+  min_revenue_usd_or_null?: number | null | null,
+  max_revenue_usd_or_null?: number | null | null,
+  min_employee_count?: number | null | null,
+  max_employee_count?: number | null | null,
+  min_employee_count_or_null?: number | null | null,
+  max_employee_count_or_null?: number | null | null,
+  min_funding_usd?: number | null | null,
+  max_funding_usd?: number | null | null,
+  funding_stage_or?: string[] | null,
+  industry_or?: string[] | null,
+  industry_not?: string[] | null,
+  industry_id_or?: number[] | null,
+  industry_id_not?: number[] | null,
+  industry_id_not_or_null?: number[] | null,
+  company_tags_or?: string[] | null,
+  company_type?: string | null | null,
+  company_investors_or?: string[] | null,
+  company_investors_partial_match_or?: string[] | null,
+  company_technology_slug_or?: string[] | null,
+  company_technology_slug_and?: string[] | null,
+  company_technology_slug_not?: string[] | null,
+  company_keyword_slug_or?: string[] | null,
+  company_keyword_slug_and?: string[] | null,
+  company_keyword_slug_not?: string[] | null,
+  only_yc_companies?: boolean | null | null,
+  company_location_pattern_or?: string[] | null,
+  company_country_code_or?: string[] | null,
+  company_country_code_not?: string[] | null,
+  company_country_code_not_or_null?: string[] | null,
+  company_list_id_or?: number[] | null,
+  company_list_id_not?: number[] | null,
+  company_crm_status_or?: string[] | null,
+  company_crm_status_not?: string[] | null,
+  company_linkedin_url_exists?: boolean | null | null,
+  revealed_company_data?: boolean | null | null,
+  company_revealed_layers_or?: string[] | null,
+  company_revealed_at_gte?: string | null | null,
+  company_revealed_at_lte?: string | null | null,
+  company_not_revealed_at_gte?: string | null | null,
+  company_not_revealed_at_lte?: string | null | null,
+  company_revealed_within_hours?: number | null | null,
+  company_not_revealed_within_hours?: number | null | null,
+  last_funding_round_date_lte?: string | null | null,
+  last_funding_round_date_gte?: string | null | null,
+  include_total_results?: boolean | null,
+  job_revealed?: boolean | null | null,
+  job_revealed_at_gte?: string | null | null,
+  job_revealed_at_lte?: string | null | null,
+  job_not_revealed_at_gte?: string | null | null,
+  job_not_revealed_at_lte?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="querystring_params full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  email?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  picture_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`savedSearches.get`
+
+Get one of the team's saved searches by ID: its name, type, filters, email alert settings and whether a webhook is active on it.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.savedSearches.get({ search_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `number` | Yes | The ID of the saved search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the saved search |
+| `name` | `string \| null` | No | Name of the saved search |
+| `type` | `string \| null` | No | — |
+| `body` | `object \| null` | No | Filters. CompanySearchFilters if type is 'companies', JobSearchFilters if type is 'jobs' |
+| `is_alert_active` | `boolean \| null` | No | Is the alert active |
+| `user_id` | `number \| null` | No | Owner of the saved search |
+| `team_id` | `number \| null` | No | Team of the saved search |
+| `created_at` | `string \| null` | No | Date and time when the saved search was created |
+| `updated_at` | `string \| null` | No | Date and time when the saved search was last updated |
+| `query` | `string \| null \| null` | No | Query of the request |
+| `path` | `string \| null \| null` | No | Path of the request |
+| `querystring_params` | `object \| null` | No | Dictionary containing the querystring parameters of the request. |
+| `creator` | `object \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | Is the saved search archived |
+| `has_active_webhooks` | `boolean \| null` | No | Has active webhooks |
+| `origin` | `string \| null` | No | — |
+| `frequency` | `string \| null \| null` | No | Frequency of emails alerts sent. |
+| `emails_subscribed` | `string[] \| null \| null` | No | The creator's email, recorded when the saved search was created. Alerts are sent to the creator. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expand_technology_slugs?: string[] | null,
+  order_by?: {
+    desc?: boolean | null,
+    field?: string | null
+  }[] | null,
+  company_name_or?: string[] | null,
+  company_name_case_insensitive_or?: string[] | null,
+  company_id_or?: string[] | null,
+  company_id_not?: string[] | null,
+  company_domain_or?: string[] | null,
+  company_domain_not?: string[] | null,
+  company_name_not?: string[] | null,
+  company_name_partial_match_or?: string[] | null,
+  company_name_partial_match_not?: string[] | null,
+  company_linkedin_url_or?: string[] | null,
+  property_exists_or?: string[] | null,
+  property_exists_and?: string[] | null,
+  offset?: number | null,
+  page?: number | null,
+  limit?: number | null,
+  company_description_pattern_or?: string[] | null,
+  company_description_pattern_not?: string[] | null,
+  company_description_pattern_accent_insensitive?: boolean | null | null,
+  min_revenue_usd?: number | null | null,
+  max_revenue_usd?: number | null | null,
+  min_revenue_usd_or_null?: number | null | null,
+  max_revenue_usd_or_null?: number | null | null,
+  min_employee_count?: number | null | null,
+  max_employee_count?: number | null | null,
+  min_employee_count_or_null?: number | null | null,
+  max_employee_count_or_null?: number | null | null,
+  min_funding_usd?: number | null | null,
+  max_funding_usd?: number | null | null,
+  funding_stage_or?: string[] | null,
+  industry_or?: string[] | null,
+  industry_not?: string[] | null,
+  industry_id_or?: number[] | null,
+  industry_id_not?: number[] | null,
+  industry_id_not_or_null?: number[] | null,
+  company_tags_or?: string[] | null,
+  company_type?: string | null | null,
+  company_investors_or?: string[] | null,
+  company_investors_partial_match_or?: string[] | null,
+  company_technology_slug_or?: string[] | null,
+  company_technology_slug_and?: string[] | null,
+  company_technology_slug_not?: string[] | null,
+  company_keyword_slug_or?: string[] | null,
+  company_keyword_slug_and?: string[] | null,
+  company_keyword_slug_not?: string[] | null,
+  only_yc_companies?: boolean | null | null,
+  company_location_pattern_or?: string[] | null,
+  company_country_code_or?: string[] | null,
+  company_country_code_not?: string[] | null,
+  company_country_code_not_or_null?: string[] | null,
+  company_list_id_or?: number[] | null,
+  company_list_id_not?: number[] | null,
+  company_crm_status_or?: string[] | null,
+  company_crm_status_not?: string[] | null,
+  company_linkedin_url_exists?: boolean | null | null,
+  revealed_company_data?: boolean | null | null,
+  company_revealed_layers_or?: string[] | null,
+  company_revealed_at_gte?: string | null | null,
+  company_revealed_at_lte?: string | null | null,
+  company_not_revealed_at_gte?: string | null | null,
+  company_not_revealed_at_lte?: string | null | null,
+  company_revealed_within_hours?: number | null | null,
+  company_not_revealed_within_hours?: number | null | null,
+  last_funding_round_date_lte?: string | null | null,
+  last_funding_round_date_gte?: string | null | null,
+  include_total_results?: boolean | null,
+  job_filters?: {
+    job_title_or?: string[] | null,
+    job_title_not?: string[] | null,
+    job_title_pattern_and?: string[] | null,
+    job_title_pattern_or?: string[] | null,
+    job_title_pattern_not?: string[] | null,
+    job_country_code_or?: string[] | null,
+    job_country_code_not?: string[] | null,
+    posted_at_max_age_days?: number | null | null,
+    posted_at_min_age_days?: number | null | null,
+    posted_at_gte?: string | null | null,
+    posted_at_lte?: string | null | null,
+    discovered_at_max_age_days?: number | null | null,
+    discovered_at_min_age_days?: number | null | null,
+    discovered_at_gte?: string | string | null | null,
+    discovered_at_lte?: string | string | null | null,
+    job_description_pattern_or?: string[] | null,
+    job_description_pattern_not?: string[] | null,
+    job_description_pattern_and?: string[] | null,
+    job_description_pattern_is_case_insensitive?: boolean | null | null,
+    job_description_contains_or?: string[] | null,
+    job_description_contains_not?: string[] | null,
+    job_description_pattern_case_sensitive_or?: string[] | null,
+    remote?: boolean | null | null,
+    workplace_types_or?: string[] | null | null,
+    only_jobs_with_reports_to?: boolean | null | null,
+    reports_to_exists?: boolean | null | null,
+    final_url_exists?: boolean | null | null,
+    only_jobs_with_hiring_managers?: boolean | null | null,
+    hiring_managers_exists?: boolean | null | null,
+    job_id_or?: number[] | null,
+    job_id_not?: number[] | null,
+    job_ids?: number[] | null,
+    job_seniority_or?: string[] | null,
+    min_salary_usd?: number | null | null,
+    max_salary_usd?: number | null | null,
+    job_technology_slug_or?: string[] | null,
+    job_technology_slug_not?: string[] | null,
+    job_technology_slug_and?: string[] | null,
+    job_keyword_slug_or?: string[] | null,
+    job_keyword_slug_and?: string[] | null,
+    job_keyword_slug_not?: string[] | null,
+    job_location_pattern_or?: string[] | null,
+    job_location_pattern_not?: string[] | null,
+    job_location_or?: {
+      id?: number | null | null
+    }[] | null,
+    job_location_not?: {
+      id?: number | null | null
+    }[] | null,
+    url_domain_or?: string[] | null,
+    url_domain_not?: string[] | null,
+    scraper_name_pattern_or?: string[] | null,
+    easy_apply?: boolean | null | null,
+    easy_apply_or_null?: boolean | null | null,
+    employment_statuses_or?: string[] | null | null,
+    is_closed?: boolean | null | null,
+    closed_at_gte?: string | null | null,
+    closed_at_lte?: string | null | null,
+    property_exists_or?: string[] | null,
+    property_exists_and?: string[] | null
+  } | null | null,
+  min_num_jobs_found?: number | null | null,
+  tech_filters?: {
+    keyword_slug_or?: string[] | null,
+    keyword_category_slug_or?: string[] | null,
+    keyword_parent_category_slug_or?: string[] | null,
+    technology_slug_or?: string[] | null,
+    technology_category_slug_or?: string[] | null,
+    technology_parent_category_slug_or?: string[] | null,
+    max_rank?: number | null | null,
+    min_jobs?: number | null | null,
+    max_jobs?: number | null | null,
+    min_relative_occurrence?: number | null | null,
+    first_date_found_gte?: string | null | null,
+    first_date_found_lte?: string | null | null,
+    last_date_found_gte?: string | null | null,
+    last_date_found_lte?: string | null | null,
+    confidence_or?: string[] | null
+  } | null | null
+} | {
+  order_by?: {
+    desc?: boolean | null,
+    field?: string | null
+  }[] | null,
+  offset?: number | null,
+  page?: number | null,
+  limit?: number | null,
+  job_title_or?: string[] | null,
+  job_title_not?: string[] | null,
+  job_title_pattern_and?: string[] | null,
+  job_title_pattern_or?: string[] | null,
+  job_title_pattern_not?: string[] | null,
+  job_country_code_or?: string[] | null,
+  job_country_code_not?: string[] | null,
+  posted_at_max_age_days?: number | null | null,
+  posted_at_min_age_days?: number | null | null,
+  posted_at_gte?: string | null | null,
+  posted_at_lte?: string | null | null,
+  discovered_at_max_age_days?: number | null | null,
+  discovered_at_min_age_days?: number | null | null,
+  discovered_at_gte?: string | string | null | null,
+  discovered_at_lte?: string | string | null | null,
+  job_description_pattern_or?: string[] | null,
+  job_description_pattern_not?: string[] | null,
+  job_description_pattern_and?: string[] | null,
+  job_description_pattern_is_case_insensitive?: boolean | null | null,
+  job_description_contains_or?: string[] | null,
+  job_description_contains_not?: string[] | null,
+  job_description_pattern_case_sensitive_or?: string[] | null,
+  remote?: boolean | null | null,
+  workplace_types_or?: string[] | null | null,
+  only_jobs_with_reports_to?: boolean | null | null,
+  reports_to_exists?: boolean | null | null,
+  final_url_exists?: boolean | null | null,
+  only_jobs_with_hiring_managers?: boolean | null | null,
+  hiring_managers_exists?: boolean | null | null,
+  job_id_or?: number[] | null,
+  job_id_not?: number[] | null,
+  job_ids?: number[] | null,
+  job_seniority_or?: string[] | null,
+  min_salary_usd?: number | null | null,
+  max_salary_usd?: number | null | null,
+  job_technology_slug_or?: string[] | null,
+  job_technology_slug_not?: string[] | null,
+  job_technology_slug_and?: string[] | null,
+  job_keyword_slug_or?: string[] | null,
+  job_keyword_slug_and?: string[] | null,
+  job_keyword_slug_not?: string[] | null,
+  job_location_pattern_or?: string[] | null,
+  job_location_pattern_not?: string[] | null,
+  job_location_or?: {
+    id?: number | null | null
+  }[] | null,
+  job_location_not?: {
+    id?: number | null | null
+  }[] | null,
+  url_domain_or?: string[] | null,
+  url_domain_not?: string[] | null,
+  scraper_name_pattern_or?: string[] | null,
+  easy_apply?: boolean | null | null,
+  easy_apply_or_null?: boolean | null | null,
+  employment_statuses_or?: string[] | null | null,
+  is_closed?: boolean | null | null,
+  closed_at_gte?: string | null | null,
+  closed_at_lte?: string | null | null,
+  property_exists_or?: string[] | null,
+  property_exists_and?: string[] | null,
+  company_name_or?: string[] | null,
+  company_name_case_insensitive_or?: string[] | null,
+  company_id_or?: string[] | null,
+  company_id_not?: string[] | null,
+  company_domain_or?: string[] | null,
+  company_domain_not?: string[] | null,
+  company_name_not?: string[] | null,
+  company_name_partial_match_or?: string[] | null,
+  company_name_partial_match_not?: string[] | null,
+  company_linkedin_url_or?: string[] | null,
+  company_description_pattern_or?: string[] | null,
+  company_description_pattern_not?: string[] | null,
+  company_description_pattern_accent_insensitive?: boolean | null | null,
+  min_revenue_usd?: number | null | null,
+  max_revenue_usd?: number | null | null,
+  min_revenue_usd_or_null?: number | null | null,
+  max_revenue_usd_or_null?: number | null | null,
+  min_employee_count?: number | null | null,
+  max_employee_count?: number | null | null,
+  min_employee_count_or_null?: number | null | null,
+  max_employee_count_or_null?: number | null | null,
+  min_funding_usd?: number | null | null,
+  max_funding_usd?: number | null | null,
+  funding_stage_or?: string[] | null,
+  industry_or?: string[] | null,
+  industry_not?: string[] | null,
+  industry_id_or?: number[] | null,
+  industry_id_not?: number[] | null,
+  industry_id_not_or_null?: number[] | null,
+  company_tags_or?: string[] | null,
+  company_type?: string | null | null,
+  company_investors_or?: string[] | null,
+  company_investors_partial_match_or?: string[] | null,
+  company_technology_slug_or?: string[] | null,
+  company_technology_slug_and?: string[] | null,
+  company_technology_slug_not?: string[] | null,
+  company_keyword_slug_or?: string[] | null,
+  company_keyword_slug_and?: string[] | null,
+  company_keyword_slug_not?: string[] | null,
+  only_yc_companies?: boolean | null | null,
+  company_location_pattern_or?: string[] | null,
+  company_country_code_or?: string[] | null,
+  company_country_code_not?: string[] | null,
+  company_country_code_not_or_null?: string[] | null,
+  company_list_id_or?: number[] | null,
+  company_list_id_not?: number[] | null,
+  company_crm_status_or?: string[] | null,
+  company_crm_status_not?: string[] | null,
+  company_linkedin_url_exists?: boolean | null | null,
+  revealed_company_data?: boolean | null | null,
+  company_revealed_layers_or?: string[] | null,
+  company_revealed_at_gte?: string | null | null,
+  company_revealed_at_lte?: string | null | null,
+  company_not_revealed_at_gte?: string | null | null,
+  company_not_revealed_at_lte?: string | null | null,
+  company_revealed_within_hours?: number | null | null,
+  company_not_revealed_within_hours?: number | null | null,
+  last_funding_round_date_lte?: string | null | null,
+  last_funding_round_date_gte?: string | null | null,
+  include_total_results?: boolean | null,
+  job_revealed?: boolean | null | null,
+  job_revealed_at_gte?: string | null | null,
+  job_revealed_at_lte?: string | null | null,
+  job_not_revealed_at_gte?: string | null | null,
+  job_not_revealed_at_lte?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="querystring_params full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  email?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  picture_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`savedSearches.list`
+
+Retrieve all active saved searches of the current team, including search filters, type, and creation date. Archived searches are left out, and so are the ones that hold a sales signal's filters, which you can still read by ID. Filter by user IDs or search type and sort by name, created, or updated date.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.savedSearches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `number[]` | No | Get saved searches from users with these IDs. The IDs must be from people in the current users' team. |
+| `types` | `(companies \| jobs)[] \| null` | No | Filter by type of search |
+| `order_by` | `name \| created_at \| updated_at` | No | Order by field |
+| `order_direction` | `asc \| desc` | No | Order direction |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  body?: {
+    expand_technology_slugs?: string[] | null,
+    order_by?: {
+      desc?: boolean | null,
+      field?: string | null
+    }[] | null,
+    company_name_or?: string[] | null,
+    company_name_case_insensitive_or?: string[] | null,
+    company_id_or?: string[] | null,
+    company_id_not?: string[] | null,
+    company_domain_or?: string[] | null,
+    company_domain_not?: string[] | null,
+    company_name_not?: string[] | null,
+    company_name_partial_match_or?: string[] | null,
+    company_name_partial_match_not?: string[] | null,
+    company_linkedin_url_or?: string[] | null,
+    property_exists_or?: string[] | null,
+    property_exists_and?: string[] | null,
+    offset?: number | null,
+    page?: number | null,
+    limit?: number | null,
+    company_description_pattern_or?: string[] | null,
+    company_description_pattern_not?: string[] | null,
+    company_description_pattern_accent_insensitive?: boolean | null | null,
+    min_revenue_usd?: number | null | null,
+    max_revenue_usd?: number | null | null,
+    min_revenue_usd_or_null?: number | null | null,
+    max_revenue_usd_or_null?: number | null | null,
+    min_employee_count?: number | null | null,
+    max_employee_count?: number | null | null,
+    min_employee_count_or_null?: number | null | null,
+    max_employee_count_or_null?: number | null | null,
+    min_funding_usd?: number | null | null,
+    max_funding_usd?: number | null | null,
+    funding_stage_or?: string[] | null,
+    industry_or?: string[] | null,
+    industry_not?: string[] | null,
+    industry_id_or?: number[] | null,
+    industry_id_not?: number[] | null,
+    industry_id_not_or_null?: number[] | null,
+    company_tags_or?: string[] | null,
+    company_type?: string | null | null,
+    company_investors_or?: string[] | null,
+    company_investors_partial_match_or?: string[] | null,
+    company_technology_slug_or?: string[] | null,
+    company_technology_slug_and?: string[] | null,
+    company_technology_slug_not?: string[] | null,
+    company_keyword_slug_or?: string[] | null,
+    company_keyword_slug_and?: string[] | null,
+    company_keyword_slug_not?: string[] | null,
+    only_yc_companies?: boolean | null | null,
+    company_location_pattern_or?: string[] | null,
+    company_country_code_or?: string[] | null,
+    company_country_code_not?: string[] | null,
+    company_country_code_not_or_null?: string[] | null,
+    company_list_id_or?: number[] | null,
+    company_list_id_not?: number[] | null,
+    company_crm_status_or?: string[] | null,
+    company_crm_status_not?: string[] | null,
+    company_linkedin_url_exists?: boolean | null | null,
+    revealed_company_data?: boolean | null | null,
+    company_revealed_layers_or?: string[] | null,
+    company_revealed_at_gte?: string | null | null,
+    company_revealed_at_lte?: string | null | null,
+    company_not_revealed_at_gte?: string | null | null,
+    company_not_revealed_at_lte?: string | null | null,
+    company_revealed_within_hours?: number | null | null,
+    company_not_revealed_within_hours?: number | null | null,
+    last_funding_round_date_lte?: string | null | null,
+    last_funding_round_date_gte?: string | null | null,
+    include_total_results?: boolean | null,
+    job_filters?: {
+      job_title_or?: string[] | null,
+      job_title_not?: string[] | null,
+      job_title_pattern_and?: string[] | null,
+      job_title_pattern_or?: string[] | null,
+      job_title_pattern_not?: string[] | null,
+      job_country_code_or?: string[] | null,
+      job_country_code_not?: string[] | null,
+      posted_at_max_age_days?: number | null | null,
+      posted_at_min_age_days?: number | null | null,
+      posted_at_gte?: string | null | null,
+      posted_at_lte?: string | null | null,
+      discovered_at_max_age_days?: number | null | null,
+      discovered_at_min_age_days?: number | null | null,
+      discovered_at_gte?: string | string | null | null,
+      discovered_at_lte?: string | string | null | null,
+      job_description_pattern_or?: string[] | null,
+      job_description_pattern_not?: string[] | null,
+      job_description_pattern_and?: string[] | null,
+      job_description_pattern_is_case_insensitive?: boolean | null | null,
+      job_description_contains_or?: string[] | null,
+      job_description_contains_not?: string[] | null,
+      job_description_pattern_case_sensitive_or?: string[] | null,
+      remote?: boolean | null | null,
+      workplace_types_or?: string[] | null | null,
+      only_jobs_with_reports_to?: boolean | null | null,
+      reports_to_exists?: boolean | null | null,
+      final_url_exists?: boolean | null | null,
+      only_jobs_with_hiring_managers?: boolean | null | null,
+      hiring_managers_exists?: boolean | null | null,
+      job_id_or?: number[] | null,
+      job_id_not?: number[] | null,
+      job_ids?: number[] | null,
+      job_seniority_or?: string[] | null,
+      min_salary_usd?: number | null | null,
+      max_salary_usd?: number | null | null,
+      job_technology_slug_or?: string[] | null,
+      job_technology_slug_not?: string[] | null,
+      job_technology_slug_and?: string[] | null,
+      job_keyword_slug_or?: string[] | null,
+      job_keyword_slug_and?: string[] | null,
+      job_keyword_slug_not?: string[] | null,
+      job_location_pattern_or?: string[] | null,
+      job_location_pattern_not?: string[] | null,
+      job_location_or?: {
+        id?: number | null | null
+      }[] | null,
+      job_location_not?: {
+        id?: number | null | null
+      }[] | null,
+      url_domain_or?: string[] | null,
+      url_domain_not?: string[] | null,
+      scraper_name_pattern_or?: string[] | null,
+      easy_apply?: boolean | null | null,
+      easy_apply_or_null?: boolean | null | null,
+      employment_statuses_or?: string[] | null | null,
+      is_closed?: boolean | null | null,
+      closed_at_gte?: string | null | null,
+      closed_at_lte?: string | null | null,
+      property_exists_or?: string[] | null,
+      property_exists_and?: string[] | null
+    } | null | null,
+    min_num_jobs_found?: number | null | null,
+    tech_filters?: {
+      keyword_slug_or?: string[] | null,
+      keyword_category_slug_or?: string[] | null,
+      keyword_parent_category_slug_or?: string[] | null,
+      technology_slug_or?: string[] | null,
+      technology_category_slug_or?: string[] | null,
+      technology_parent_category_slug_or?: string[] | null,
+      max_rank?: number | null | null,
+      min_jobs?: number | null | null,
+      max_jobs?: number | null | null,
+      min_relative_occurrence?: number | null | null,
+      first_date_found_gte?: string | null | null,
+      first_date_found_lte?: string | null | null,
+      last_date_found_gte?: string | null | null,
+      last_date_found_lte?: string | null | null,
+      confidence_or?: string[] | null
+    } | null | null
+  } | {
+    order_by?: {
+      desc?: boolean | null,
+      field?: string | null
+    }[] | null,
+    offset?: number | null,
+    page?: number | null,
+    limit?: number | null,
+    job_title_or?: string[] | null,
+    job_title_not?: string[] | null,
+    job_title_pattern_and?: string[] | null,
+    job_title_pattern_or?: string[] | null,
+    job_title_pattern_not?: string[] | null,
+    job_country_code_or?: string[] | null,
+    job_country_code_not?: string[] | null,
+    posted_at_max_age_days?: number | null | null,
+    posted_at_min_age_days?: number | null | null,
+    posted_at_gte?: string | null | null,
+    posted_at_lte?: string | null | null,
+    discovered_at_max_age_days?: number | null | null,
+    discovered_at_min_age_days?: number | null | null,
+    discovered_at_gte?: string | string | null | null,
+    discovered_at_lte?: string | string | null | null,
+    job_description_pattern_or?: string[] | null,
+    job_description_pattern_not?: string[] | null,
+    job_description_pattern_and?: string[] | null,
+    job_description_pattern_is_case_insensitive?: boolean | null | null,
+    job_description_contains_or?: string[] | null,
+    job_description_contains_not?: string[] | null,
+    job_description_pattern_case_sensitive_or?: string[] | null,
+    remote?: boolean | null | null,
+    workplace_types_or?: string[] | null | null,
+    only_jobs_with_reports_to?: boolean | null | null,
+    reports_to_exists?: boolean | null | null,
+    final_url_exists?: boolean | null | null,
+    only_jobs_with_hiring_managers?: boolean | null | null,
+    hiring_managers_exists?: boolean | null | null,
+    job_id_or?: number[] | null,
+    job_id_not?: number[] | null,
+    job_ids?: number[] | null,
+    job_seniority_or?: string[] | null,
+    min_salary_usd?: number | null | null,
+    max_salary_usd?: number | null | null,
+    job_technology_slug_or?: string[] | null,
+    job_technology_slug_not?: string[] | null,
+    job_technology_slug_and?: string[] | null,
+    job_keyword_slug_or?: string[] | null,
+    job_keyword_slug_and?: string[] | null,
+    job_keyword_slug_not?: string[] | null,
+    job_location_pattern_or?: string[] | null,
+    job_location_pattern_not?: string[] | null,
+    job_location_or?: {
+      id?: number | null | null
+    }[] | null,
+    job_location_not?: {
+      id?: number | null | null
+    }[] | null,
+    url_domain_or?: string[] | null,
+    url_domain_not?: string[] | null,
+    scraper_name_pattern_or?: string[] | null,
+    easy_apply?: boolean | null | null,
+    easy_apply_or_null?: boolean | null | null,
+    employment_statuses_or?: string[] | null | null,
+    is_closed?: boolean | null | null,
+    closed_at_gte?: string | null | null,
+    closed_at_lte?: string | null | null,
+    property_exists_or?: string[] | null,
+    property_exists_and?: string[] | null,
+    company_name_or?: string[] | null,
+    company_name_case_insensitive_or?: string[] | null,
+    company_id_or?: string[] | null,
+    company_id_not?: string[] | null,
+    company_domain_or?: string[] | null,
+    company_domain_not?: string[] | null,
+    company_name_not?: string[] | null,
+    company_name_partial_match_or?: string[] | null,
+    company_name_partial_match_not?: string[] | null,
+    company_linkedin_url_or?: string[] | null,
+    company_description_pattern_or?: string[] | null,
+    company_description_pattern_not?: string[] | null,
+    company_description_pattern_accent_insensitive?: boolean | null | null,
+    min_revenue_usd?: number | null | null,
+    max_revenue_usd?: number | null | null,
+    min_revenue_usd_or_null?: number | null | null,
+    max_revenue_usd_or_null?: number | null | null,
+    min_employee_count?: number | null | null,
+    max_employee_count?: number | null | null,
+    min_employee_count_or_null?: number | null | null,
+    max_employee_count_or_null?: number | null | null,
+    min_funding_usd?: number | null | null,
+    max_funding_usd?: number | null | null,
+    funding_stage_or?: string[] | null,
+    industry_or?: string[] | null,
+    industry_not?: string[] | null,
+    industry_id_or?: number[] | null,
+    industry_id_not?: number[] | null,
+    industry_id_not_or_null?: number[] | null,
+    company_tags_or?: string[] | null,
+    company_type?: string | null | null,
+    company_investors_or?: string[] | null,
+    company_investors_partial_match_or?: string[] | null,
+    company_technology_slug_or?: string[] | null,
+    company_technology_slug_and?: string[] | null,
+    company_technology_slug_not?: string[] | null,
+    company_keyword_slug_or?: string[] | null,
+    company_keyword_slug_and?: string[] | null,
+    company_keyword_slug_not?: string[] | null,
+    only_yc_companies?: boolean | null | null,
+    company_location_pattern_or?: string[] | null,
+    company_country_code_or?: string[] | null,
+    company_country_code_not?: string[] | null,
+    company_country_code_not_or_null?: string[] | null,
+    company_list_id_or?: number[] | null,
+    company_list_id_not?: number[] | null,
+    company_crm_status_or?: string[] | null,
+    company_crm_status_not?: string[] | null,
+    company_linkedin_url_exists?: boolean | null | null,
+    revealed_company_data?: boolean | null | null,
+    company_revealed_layers_or?: string[] | null,
+    company_revealed_at_gte?: string | null | null,
+    company_revealed_at_lte?: string | null | null,
+    company_not_revealed_at_gte?: string | null | null,
+    company_not_revealed_at_lte?: string | null | null,
+    company_revealed_within_hours?: number | null | null,
+    company_not_revealed_within_hours?: number | null | null,
+    last_funding_round_date_lte?: string | null | null,
+    last_funding_round_date_gte?: string | null | null,
+    include_total_results?: boolean | null,
+    job_revealed?: boolean | null | null,
+    job_revealed_at_gte?: string | null | null,
+    job_revealed_at_lte?: string | null | null,
+    job_not_revealed_at_gte?: string | null | null,
+    job_not_revealed_at_lte?: string | null | null
+  } | null,
+  is_alert_active?: boolean | null,
+  user_id?: number | null,
+  team_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  query?: string | null | null,
+  path?: string | null | null,
+  querystring_params?: {
+  } | null | null,
+  creator?: {
+    id?: number | null,
+    email?: string | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    picture_url?: string | null | null
+  } | null,
+  is_archived?: boolean | null,
+  has_active_webhooks?: boolean | null,
+  origin?: string | null,
+  frequency?: string | null | null,
+  emails_subscribed?: string[] | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`savedSearches.update`
+
+Change a saved search's name, filters, type or email alert. Only the fields you send change. New filters also change what any webhook on this saved search delivers from then on. The saved search of a sales signal is refused; change its filters from the signal.
+
+**Risk:** `write`
+
+```ts
+await corsair.theirstack.api.savedSearches.update({ search_id: 1, name: 'Engineering hiring' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `number` | Yes | The ID of the saved search |
+| `name` | `string \| null` | No | Name of the saved search |
+| `body` | `object \| null` | No | Filters. CompanySearchFilters if type is 'companies', JobSearchFilters if type is 'jobs' |
+| `type` | `companies \| jobs \| null` | No | Type of the saved search. |
+| `is_alert_active` | `boolean \| null` | No | Email new results to the creator of the saved search. Alerts only go to the creator. |
+| `frequency` | `daily \| weekly \| null` | No | How often the alert email is sent. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expand_technology_slugs?: string[],
+  order_by?: {
+    desc?: boolean,
+    field: relevance | name | num_jobs | num_jobs_last_30_days | num_jobs_found | employee_count | alexa_ranking | founded_year | annual_revenue_usd | total_funding_usd | last_funding_round_date | confidence | jobs | first_date_found
+  }[],
+  company_name_or?: string[],
+  company_name_case_insensitive_or?: string[],
+  company_id_or?: string[],
+  company_id_not?: string[],
+  company_domain_or?: string[],
+  company_domain_not?: string[],
+  company_name_not?: string[],
+  company_name_partial_match_or?: string[],
+  company_name_partial_match_not?: string[],
+  company_linkedin_url_or?: string[],
+  property_exists_or?: (domain | linkedin_url)[],
+  property_exists_and?: (domain | linkedin_url)[],
+  offset?: number,
+  page?: number,
+  limit?: number,
+  cursor?: string | null,
+  company_description_pattern_or?: string[],
+  company_description_pattern_not?: string[],
+  company_description_pattern_accent_insensitive?: boolean | null,
+  min_revenue_usd?: number | null,
+  max_revenue_usd?: number | null,
+  min_revenue_usd_or_null?: number | null,
+  max_revenue_usd_or_null?: number | null,
+  min_employee_count?: number | null,
+  max_employee_count?: number | null,
+  min_employee_count_or_null?: number | null,
+  max_employee_count_or_null?: number | null,
+  min_funding_usd?: number | null,
+  max_funding_usd?: number | null,
+  funding_stage_or?: string[],
+  industry_or?: string[],
+  industry_not?: string[],
+  industry_id_or?: number[],
+  industry_id_not?: number[],
+  industry_id_not_or_null?: number[],
+  company_tags_or?: string[],
+  company_type?: recruiting_agency | direct_employer | all | null,
+  company_investors_or?: string[],
+  company_investors_partial_match_or?: string[],
+  company_technology_slug_or?: string[],
+  company_technology_slug_and?: string[],
+  company_technology_slug_not?: string[],
+  company_keyword_slug_or?: string[],
+  company_keyword_slug_and?: string[],
+  company_keyword_slug_not?: string[],
+  only_yc_companies?: boolean | null,
+  company_location_pattern_or?: string[],
+  company_country_code_or?: string[],
+  company_country_code_not?: string[],
+  company_country_code_not_or_null?: string[],
+  company_list_id_or?: number[],
+  company_list_id_not?: number[],
+  company_crm_status_or?: string[],
+  company_crm_status_not?: string[],
+  company_linkedin_url_exists?: boolean | null,
+  revealed_company_data?: boolean | null,
+  company_revealed_layers_or?: (profile | technographics | buying_intents)[],
+  company_revealed_at_gte?: string | null,
+  company_revealed_at_lte?: string | null,
+  company_not_revealed_at_gte?: string | null,
+  company_not_revealed_at_lte?: string | null,
+  company_revealed_within_hours?: number | null,
+  company_not_revealed_within_hours?: number | null,
+  last_funding_round_date_lte?: string | null,
+  last_funding_round_date_gte?: string | null,
+  include_total_results?: boolean,
+  job_filters?: {
+    job_title_or?: string[],
+    job_title_not?: string[],
+    job_title_pattern_and?: string[],
+    job_title_pattern_or?: string[],
+    job_title_pattern_not?: string[],
+    job_country_code_or?: string[],
+    job_country_code_not?: string[],
+    posted_at_max_age_days?: number | null,
+    posted_at_min_age_days?: number | null,
+    posted_at_gte?: string | null,
+    posted_at_lte?: string | null,
+    discovered_at_max_age_days?: number | null,
+    discovered_at_min_age_days?: number | null,
+    discovered_at_gte?: string | string | null,
+    discovered_at_lte?: string | string | null,
+    job_description_pattern_or?: string[],
+    job_description_pattern_not?: string[],
+    job_description_pattern_and?: string[],
+    job_description_pattern_is_case_insensitive?: boolean | null,
+    job_description_contains_or?: string[],
+    job_description_contains_not?: string[],
+    job_description_pattern_case_sensitive_or?: string[],
+    remote?: boolean | null,
+    workplace_types_or?: (on_site | hybrid | remote)[] | null,
+    only_jobs_with_reports_to?: boolean | null,
+    reports_to_exists?: boolean | null,
+    final_url_exists?: boolean | null,
+    only_jobs_with_hiring_managers?: boolean | null,
+    hiring_managers_exists?: boolean | null,
+    job_id_or?: number[],
+    job_id_not?: number[],
+    job_export_key_or?: {
+      neg_posted_at_timestamp: number,
+      url_hashed: number,
+      company_name_slug: string
+    }[],
+    job_ids?: number[],
+    job_seniority_or?: (c_level | staff | senior | junior | mid_level)[],
+    min_salary_usd?: number | null,
+    max_salary_usd?: number | null,
+    job_technology_slug_or?: string[],
+    job_technology_slug_not?: string[],
+    job_technology_slug_and?: string[],
+    job_keyword_slug_or?: string[],
+    job_keyword_slug_and?: string[],
+    job_keyword_slug_not?: string[],
+    job_location_pattern_or?: string[],
+    job_location_pattern_not?: string[],
+    job_location_or?: (number | {
+      id?: number | null
+    })[],
+    job_location_not?: (number | {
+      id?: number | null
+    })[],
+    url_domain_or?: string[],
+    url_domain_not?: string[],
+    scraper_name_pattern_or?: string[],
+    easy_apply?: boolean | null,
+    easy_apply_or_null?: boolean | null,
+    employment_statuses_or?: (full_time | part_time | temporary | internship | contract | freelance | co_founder | apprenticeship | seasonal | volunteer | other)[] | null,
+    is_closed?: boolean | null,
+    closed_at_gte?: string | null,
+    closed_at_lte?: string | null,
+    property_exists_or?: (final_url | hiring_team | employment_statuses)[],
+    property_exists_and?: (final_url | hiring_team | employment_statuses)[]
+  } | null,
+  min_num_jobs_found?: number | null,
+  tech_filters?: {
+    keyword_slug_or?: string[],
+    keyword_category_slug_or?: string[],
+    keyword_parent_category_slug_or?: string[],
+    technology_slug_or?: string[],
+    technology_category_slug_or?: string[],
+    technology_parent_category_slug_or?: string[],
+    max_rank?: number | null,
+    min_jobs?: number | null,
+    max_jobs?: number | null,
+    min_relative_occurrence?: number | null,
+    first_date_found_gte?: string | null,
+    first_date_found_lte?: string | null,
+    last_date_found_gte?: string | null,
+    last_date_found_lte?: string | null,
+    confidence_or?: (low | medium | high)[]
+  } | null
+} | {
+  order_by?: {
+    desc?: boolean,
+    field?: date_posted | discovered_at | salary | job_title | company | num_jobs
+  }[],
+  offset?: number,
+  page?: number,
+  limit?: number,
+  cursor?: string | null,
+  job_title_or?: string[],
+  job_title_not?: string[],
+  job_title_pattern_and?: string[],
+  job_title_pattern_or?: string[],
+  job_title_pattern_not?: string[],
+  job_country_code_or?: string[],
+  job_country_code_not?: string[],
+  posted_at_max_age_days?: number | null,
+  posted_at_min_age_days?: number | null,
+  posted_at_gte?: string | null,
+  posted_at_lte?: string | null,
+  discovered_at_max_age_days?: number | null,
+  discovered_at_min_age_days?: number | null,
+  discovered_at_gte?: string | string | null,
+  discovered_at_lte?: string | string | null,
+  job_description_pattern_or?: string[],
+  job_description_pattern_not?: string[],
+  job_description_pattern_and?: string[],
+  job_description_pattern_is_case_insensitive?: boolean | null,
+  job_description_contains_or?: string[],
+  job_description_contains_not?: string[],
+  job_description_pattern_case_sensitive_or?: string[],
+  remote?: boolean | null,
+  workplace_types_or?: (on_site | hybrid | remote)[] | null,
+  only_jobs_with_reports_to?: boolean | null,
+  reports_to_exists?: boolean | null,
+  final_url_exists?: boolean | null,
+  only_jobs_with_hiring_managers?: boolean | null,
+  hiring_managers_exists?: boolean | null,
+  job_id_or?: number[],
+  job_id_not?: number[],
+  job_export_key_or?: {
+    neg_posted_at_timestamp: number,
+    url_hashed: number,
+    company_name_slug: string
+  }[],
+  job_ids?: number[],
+  job_seniority_or?: (c_level | staff | senior | junior | mid_level)[],
+  min_salary_usd?: number | null,
+  max_salary_usd?: number | null,
+  job_technology_slug_or?: string[],
+  job_technology_slug_not?: string[],
+  job_technology_slug_and?: string[],
+  job_keyword_slug_or?: string[],
+  job_keyword_slug_and?: string[],
+  job_keyword_slug_not?: string[],
+  job_location_pattern_or?: string[],
+  job_location_pattern_not?: string[],
+  job_location_or?: (number | {
+    id?: number | null
+  })[],
+  job_location_not?: (number | {
+    id?: number | null
+  })[],
+  url_domain_or?: string[],
+  url_domain_not?: string[],
+  scraper_name_pattern_or?: string[],
+  easy_apply?: boolean | null,
+  easy_apply_or_null?: boolean | null,
+  employment_statuses_or?: (full_time | part_time | temporary | internship | contract | freelance | co_founder | apprenticeship | seasonal | volunteer | other)[] | null,
+  is_closed?: boolean | null,
+  closed_at_gte?: string | null,
+  closed_at_lte?: string | null,
+  property_exists_or?: (company_object.domain | company_object.linkedin_url | final_url | hiring_team | employment_statuses)[],
+  property_exists_and?: (company_object.domain | company_object.linkedin_url | final_url | hiring_team | employment_statuses)[],
+  company_name_or?: string[],
+  company_name_case_insensitive_or?: string[],
+  company_id_or?: string[],
+  company_id_not?: string[],
+  company_domain_or?: string[],
+  company_domain_not?: string[],
+  company_name_not?: string[],
+  company_name_partial_match_or?: string[],
+  company_name_partial_match_not?: string[],
+  company_linkedin_url_or?: string[],
+  company_description_pattern_or?: string[],
+  company_description_pattern_not?: string[],
+  company_description_pattern_accent_insensitive?: boolean | null,
+  min_revenue_usd?: number | null,
+  max_revenue_usd?: number | null,
+  min_revenue_usd_or_null?: number | null,
+  max_revenue_usd_or_null?: number | null,
+  min_employee_count?: number | null,
+  max_employee_count?: number | null,
+  min_employee_count_or_null?: number | null,
+  max_employee_count_or_null?: number | null,
+  min_funding_usd?: number | null,
+  max_funding_usd?: number | null,
+  funding_stage_or?: string[],
+  industry_or?: string[],
+  industry_not?: string[],
+  industry_id_or?: number[],
+  industry_id_not?: number[],
+  industry_id_not_or_null?: number[],
+  company_tags_or?: string[],
+  company_type?: recruiting_agency | direct_employer | all | null,
+  company_investors_or?: string[],
+  company_investors_partial_match_or?: string[],
+  company_technology_slug_or?: string[],
+  company_technology_slug_and?: string[],
+  company_technology_slug_not?: string[],
+  company_keyword_slug_or?: string[],
+  company_keyword_slug_and?: string[],
+  company_keyword_slug_not?: string[],
+  only_yc_companies?: boolean | null,
+  company_location_pattern_or?: string[],
+  company_country_code_or?: string[],
+  company_country_code_not?: string[],
+  company_country_code_not_or_null?: string[],
+  company_list_id_or?: number[],
+  company_list_id_not?: number[],
+  company_crm_status_or?: string[],
+  company_crm_status_not?: string[],
+  company_linkedin_url_exists?: boolean | null,
+  revealed_company_data?: boolean | null,
+  company_revealed_layers_or?: (profile | technographics | buying_intents)[],
+  company_revealed_at_gte?: string | null,
+  company_revealed_at_lte?: string | null,
+  company_not_revealed_at_gte?: string | null,
+  company_not_revealed_at_lte?: string | null,
+  company_revealed_within_hours?: number | null,
+  company_not_revealed_within_hours?: number | null,
+  last_funding_round_date_lte?: string | null,
+  last_funding_round_date_gte?: string | null,
+  include_total_results?: boolean,
+  job_revealed?: boolean | null,
+  job_revealed_at_gte?: string | null,
+  job_revealed_at_lte?: string | null,
+  job_not_revealed_at_gte?: string | null,
+  job_not_revealed_at_lte?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the saved search |
+| `name` | `string \| null` | No | Name of the saved search |
+| `type` | `string \| null` | No | — |
+| `body` | `object \| null` | No | Filters. CompanySearchFilters if type is 'companies', JobSearchFilters if type is 'jobs' |
+| `is_alert_active` | `boolean \| null` | No | Is the alert active |
+| `user_id` | `number \| null` | No | Owner of the saved search |
+| `team_id` | `number \| null` | No | Team of the saved search |
+| `created_at` | `string \| null` | No | Date and time when the saved search was created |
+| `updated_at` | `string \| null` | No | Date and time when the saved search was last updated |
+| `query` | `string \| null \| null` | No | Query of the request |
+| `path` | `string \| null \| null` | No | Path of the request |
+| `querystring_params` | `object \| null` | No | Dictionary containing the querystring parameters of the request. |
+| `creator` | `object \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | Is the saved search archived |
+| `has_active_webhooks` | `boolean \| null` | No | Has active webhooks |
+| `origin` | `string \| null` | No | — |
+| `frequency` | `string \| null \| null` | No | Frequency of emails alerts sent. |
+| `emails_subscribed` | `string[] \| null \| null` | No | The creator's email, recorded when the saved search was created. Alerts are sent to the creator. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expand_technology_slugs?: string[] | null,
+  order_by?: {
+    desc?: boolean | null,
+    field?: string | null
+  }[] | null,
+  company_name_or?: string[] | null,
+  company_name_case_insensitive_or?: string[] | null,
+  company_id_or?: string[] | null,
+  company_id_not?: string[] | null,
+  company_domain_or?: string[] | null,
+  company_domain_not?: string[] | null,
+  company_name_not?: string[] | null,
+  company_name_partial_match_or?: string[] | null,
+  company_name_partial_match_not?: string[] | null,
+  company_linkedin_url_or?: string[] | null,
+  property_exists_or?: string[] | null,
+  property_exists_and?: string[] | null,
+  offset?: number | null,
+  page?: number | null,
+  limit?: number | null,
+  company_description_pattern_or?: string[] | null,
+  company_description_pattern_not?: string[] | null,
+  company_description_pattern_accent_insensitive?: boolean | null | null,
+  min_revenue_usd?: number | null | null,
+  max_revenue_usd?: number | null | null,
+  min_revenue_usd_or_null?: number | null | null,
+  max_revenue_usd_or_null?: number | null | null,
+  min_employee_count?: number | null | null,
+  max_employee_count?: number | null | null,
+  min_employee_count_or_null?: number | null | null,
+  max_employee_count_or_null?: number | null | null,
+  min_funding_usd?: number | null | null,
+  max_funding_usd?: number | null | null,
+  funding_stage_or?: string[] | null,
+  industry_or?: string[] | null,
+  industry_not?: string[] | null,
+  industry_id_or?: number[] | null,
+  industry_id_not?: number[] | null,
+  industry_id_not_or_null?: number[] | null,
+  company_tags_or?: string[] | null,
+  company_type?: string | null | null,
+  company_investors_or?: string[] | null,
+  company_investors_partial_match_or?: string[] | null,
+  company_technology_slug_or?: string[] | null,
+  company_technology_slug_and?: string[] | null,
+  company_technology_slug_not?: string[] | null,
+  company_keyword_slug_or?: string[] | null,
+  company_keyword_slug_and?: string[] | null,
+  company_keyword_slug_not?: string[] | null,
+  only_yc_companies?: boolean | null | null,
+  company_location_pattern_or?: string[] | null,
+  company_country_code_or?: string[] | null,
+  company_country_code_not?: string[] | null,
+  company_country_code_not_or_null?: string[] | null,
+  company_list_id_or?: number[] | null,
+  company_list_id_not?: number[] | null,
+  company_crm_status_or?: string[] | null,
+  company_crm_status_not?: string[] | null,
+  company_linkedin_url_exists?: boolean | null | null,
+  revealed_company_data?: boolean | null | null,
+  company_revealed_layers_or?: string[] | null,
+  company_revealed_at_gte?: string | null | null,
+  company_revealed_at_lte?: string | null | null,
+  company_not_revealed_at_gte?: string | null | null,
+  company_not_revealed_at_lte?: string | null | null,
+  company_revealed_within_hours?: number | null | null,
+  company_not_revealed_within_hours?: number | null | null,
+  last_funding_round_date_lte?: string | null | null,
+  last_funding_round_date_gte?: string | null | null,
+  include_total_results?: boolean | null,
+  job_filters?: {
+    job_title_or?: string[] | null,
+    job_title_not?: string[] | null,
+    job_title_pattern_and?: string[] | null,
+    job_title_pattern_or?: string[] | null,
+    job_title_pattern_not?: string[] | null,
+    job_country_code_or?: string[] | null,
+    job_country_code_not?: string[] | null,
+    posted_at_max_age_days?: number | null | null,
+    posted_at_min_age_days?: number | null | null,
+    posted_at_gte?: string | null | null,
+    posted_at_lte?: string | null | null,
+    discovered_at_max_age_days?: number | null | null,
+    discovered_at_min_age_days?: number | null | null,
+    discovered_at_gte?: string | string | null | null,
+    discovered_at_lte?: string | string | null | null,
+    job_description_pattern_or?: string[] | null,
+    job_description_pattern_not?: string[] | null,
+    job_description_pattern_and?: string[] | null,
+    job_description_pattern_is_case_insensitive?: boolean | null | null,
+    job_description_contains_or?: string[] | null,
+    job_description_contains_not?: string[] | null,
+    job_description_pattern_case_sensitive_or?: string[] | null,
+    remote?: boolean | null | null,
+    workplace_types_or?: string[] | null | null,
+    only_jobs_with_reports_to?: boolean | null | null,
+    reports_to_exists?: boolean | null | null,
+    final_url_exists?: boolean | null | null,
+    only_jobs_with_hiring_managers?: boolean | null | null,
+    hiring_managers_exists?: boolean | null | null,
+    job_id_or?: number[] | null,
+    job_id_not?: number[] | null,
+    job_ids?: number[] | null,
+    job_seniority_or?: string[] | null,
+    min_salary_usd?: number | null | null,
+    max_salary_usd?: number | null | null,
+    job_technology_slug_or?: string[] | null,
+    job_technology_slug_not?: string[] | null,
+    job_technology_slug_and?: string[] | null,
+    job_keyword_slug_or?: string[] | null,
+    job_keyword_slug_and?: string[] | null,
+    job_keyword_slug_not?: string[] | null,
+    job_location_pattern_or?: string[] | null,
+    job_location_pattern_not?: string[] | null,
+    job_location_or?: {
+      id?: number | null | null
+    }[] | null,
+    job_location_not?: {
+      id?: number | null | null
+    }[] | null,
+    url_domain_or?: string[] | null,
+    url_domain_not?: string[] | null,
+    scraper_name_pattern_or?: string[] | null,
+    easy_apply?: boolean | null | null,
+    easy_apply_or_null?: boolean | null | null,
+    employment_statuses_or?: string[] | null | null,
+    is_closed?: boolean | null | null,
+    closed_at_gte?: string | null | null,
+    closed_at_lte?: string | null | null,
+    property_exists_or?: string[] | null,
+    property_exists_and?: string[] | null
+  } | null | null,
+  min_num_jobs_found?: number | null | null,
+  tech_filters?: {
+    keyword_slug_or?: string[] | null,
+    keyword_category_slug_or?: string[] | null,
+    keyword_parent_category_slug_or?: string[] | null,
+    technology_slug_or?: string[] | null,
+    technology_category_slug_or?: string[] | null,
+    technology_parent_category_slug_or?: string[] | null,
+    max_rank?: number | null | null,
+    min_jobs?: number | null | null,
+    max_jobs?: number | null | null,
+    min_relative_occurrence?: number | null | null,
+    first_date_found_gte?: string | null | null,
+    first_date_found_lte?: string | null | null,
+    last_date_found_gte?: string | null | null,
+    last_date_found_lte?: string | null | null,
+    confidence_or?: string[] | null
+  } | null | null
+} | {
+  order_by?: {
+    desc?: boolean | null,
+    field?: string | null
+  }[] | null,
+  offset?: number | null,
+  page?: number | null,
+  limit?: number | null,
+  job_title_or?: string[] | null,
+  job_title_not?: string[] | null,
+  job_title_pattern_and?: string[] | null,
+  job_title_pattern_or?: string[] | null,
+  job_title_pattern_not?: string[] | null,
+  job_country_code_or?: string[] | null,
+  job_country_code_not?: string[] | null,
+  posted_at_max_age_days?: number | null | null,
+  posted_at_min_age_days?: number | null | null,
+  posted_at_gte?: string | null | null,
+  posted_at_lte?: string | null | null,
+  discovered_at_max_age_days?: number | null | null,
+  discovered_at_min_age_days?: number | null | null,
+  discovered_at_gte?: string | string | null | null,
+  discovered_at_lte?: string | string | null | null,
+  job_description_pattern_or?: string[] | null,
+  job_description_pattern_not?: string[] | null,
+  job_description_pattern_and?: string[] | null,
+  job_description_pattern_is_case_insensitive?: boolean | null | null,
+  job_description_contains_or?: string[] | null,
+  job_description_contains_not?: string[] | null,
+  job_description_pattern_case_sensitive_or?: string[] | null,
+  remote?: boolean | null | null,
+  workplace_types_or?: string[] | null | null,
+  only_jobs_with_reports_to?: boolean | null | null,
+  reports_to_exists?: boolean | null | null,
+  final_url_exists?: boolean | null | null,
+  only_jobs_with_hiring_managers?: boolean | null | null,
+  hiring_managers_exists?: boolean | null | null,
+  job_id_or?: number[] | null,
+  job_id_not?: number[] | null,
+  job_ids?: number[] | null,
+  job_seniority_or?: string[] | null,
+  min_salary_usd?: number | null | null,
+  max_salary_usd?: number | null | null,
+  job_technology_slug_or?: string[] | null,
+  job_technology_slug_not?: string[] | null,
+  job_technology_slug_and?: string[] | null,
+  job_keyword_slug_or?: string[] | null,
+  job_keyword_slug_and?: string[] | null,
+  job_keyword_slug_not?: string[] | null,
+  job_location_pattern_or?: string[] | null,
+  job_location_pattern_not?: string[] | null,
+  job_location_or?: {
+    id?: number | null | null
+  }[] | null,
+  job_location_not?: {
+    id?: number | null | null
+  }[] | null,
+  url_domain_or?: string[] | null,
+  url_domain_not?: string[] | null,
+  scraper_name_pattern_or?: string[] | null,
+  easy_apply?: boolean | null | null,
+  easy_apply_or_null?: boolean | null | null,
+  employment_statuses_or?: string[] | null | null,
+  is_closed?: boolean | null | null,
+  closed_at_gte?: string | null | null,
+  closed_at_lte?: string | null | null,
+  property_exists_or?: string[] | null,
+  property_exists_and?: string[] | null,
+  company_name_or?: string[] | null,
+  company_name_case_insensitive_or?: string[] | null,
+  company_id_or?: string[] | null,
+  company_id_not?: string[] | null,
+  company_domain_or?: string[] | null,
+  company_domain_not?: string[] | null,
+  company_name_not?: string[] | null,
+  company_name_partial_match_or?: string[] | null,
+  company_name_partial_match_not?: string[] | null,
+  company_linkedin_url_or?: string[] | null,
+  company_description_pattern_or?: string[] | null,
+  company_description_pattern_not?: string[] | null,
+  company_description_pattern_accent_insensitive?: boolean | null | null,
+  min_revenue_usd?: number | null | null,
+  max_revenue_usd?: number | null | null,
+  min_revenue_usd_or_null?: number | null | null,
+  max_revenue_usd_or_null?: number | null | null,
+  min_employee_count?: number | null | null,
+  max_employee_count?: number | null | null,
+  min_employee_count_or_null?: number | null | null,
+  max_employee_count_or_null?: number | null | null,
+  min_funding_usd?: number | null | null,
+  max_funding_usd?: number | null | null,
+  funding_stage_or?: string[] | null,
+  industry_or?: string[] | null,
+  industry_not?: string[] | null,
+  industry_id_or?: number[] | null,
+  industry_id_not?: number[] | null,
+  industry_id_not_or_null?: number[] | null,
+  company_tags_or?: string[] | null,
+  company_type?: string | null | null,
+  company_investors_or?: string[] | null,
+  company_investors_partial_match_or?: string[] | null,
+  company_technology_slug_or?: string[] | null,
+  company_technology_slug_and?: string[] | null,
+  company_technology_slug_not?: string[] | null,
+  company_keyword_slug_or?: string[] | null,
+  company_keyword_slug_and?: string[] | null,
+  company_keyword_slug_not?: string[] | null,
+  only_yc_companies?: boolean | null | null,
+  company_location_pattern_or?: string[] | null,
+  company_country_code_or?: string[] | null,
+  company_country_code_not?: string[] | null,
+  company_country_code_not_or_null?: string[] | null,
+  company_list_id_or?: number[] | null,
+  company_list_id_not?: number[] | null,
+  company_crm_status_or?: string[] | null,
+  company_crm_status_not?: string[] | null,
+  company_linkedin_url_exists?: boolean | null | null,
+  revealed_company_data?: boolean | null | null,
+  company_revealed_layers_or?: string[] | null,
+  company_revealed_at_gte?: string | null | null,
+  company_revealed_at_lte?: string | null | null,
+  company_not_revealed_at_gte?: string | null | null,
+  company_not_revealed_at_lte?: string | null | null,
+  company_revealed_within_hours?: number | null | null,
+  company_not_revealed_within_hours?: number | null | null,
+  last_funding_round_date_lte?: string | null | null,
+  last_funding_round_date_gte?: string | null | null,
+  include_total_results?: boolean | null,
+  job_revealed?: boolean | null | null,
+  job_revealed_at_gte?: string | null | null,
+  job_revealed_at_lte?: string | null | null,
+  job_not_revealed_at_gte?: string | null | null,
+  job_not_revealed_at_lte?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="querystring_params full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  email?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  picture_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

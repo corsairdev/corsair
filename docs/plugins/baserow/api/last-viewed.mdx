@@ -1,0 +1,86 @@
+---
+title: "Baserow API: Last Viewed"
+sidebarTitle: "Last Viewed"
+description: "Baserow API reference for Last Viewed: 1 `baserow.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listItems
+
+`lastViewed.listItems`
+
+Lists the views, application pages, dashboards, automation workflows and agents the authenticated user opened most recently, newest first. Only items the user can still access are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.lastViewed.listItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The `next_cursor` of the previous page, omitted for the first page. The next page continues after the last item of the previous one, even when items were viewed in between. |
+| `limit` | `number` | No | Maximum number of items to return, 20 by default and 100 at most. |
+| `types` | `string` | No | Comma separated item types, optionally limited to a sub type with `type:sub_type`, like `database_view:grid,builder_page`. Defaults to every type. |
+| `workspace_ids` | `string` | No | Comma separated ids of the workspaces to list items of. Defaults to every workspace the user is a member of. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to get the next page, `null` when no more items follow. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  type?: string | null,
+  sub_type?: string | null | null,
+  last_viewed?: string | null,
+  application?: {
+    id?: number | null,
+    name?: string | null,
+    type?: any | null
+  } | null,
+  workspace?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  item?: {
+    id?: number | null,
+    name?: string | null,
+    table?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    name?: string | null
+  } | {
+    id?: number | null,
+    name?: string | null
+  } | {
+    id?: number | null,
+    name?: string | null
+  } | {
+    id?: number | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

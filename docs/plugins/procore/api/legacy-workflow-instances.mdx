@@ -1,0 +1,291 @@
+---
+title: "Procore API: Legacy Workflow Instances"
+sidebarTitle: "Legacy Workflow Instances"
+description: "Procore API reference for Legacy Workflow Instances: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`legacyWorkflowInstances.get`
+
+Show Workflow Instance. Get information about a Workflow Instance. By default, `id` identifies the workflow instance. Alternatively, supply both `filters[workflowed_object_type]` and `filters[workflowed_object_id]` to resolve the instance from its workflowed object. The complete filter pair takes precedence over `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.legacyWorkflowInstances.get({ company_id: 8, id: 712054 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Workflow Instance ID. When both workflowed object filters are supplied, those filters identify the instance and this path value is ignored; object-addressed callers should provide the workflowed object ID here. |
+| `project_id` | `number` | No | Project ID. Required when resolving a change-order workflowed object. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  workflowed_object_type?: string,
+  workflowed_object_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `becomes_overdue_at` | `string \| number \| null \| null` | No | — |
+| `current_state_set_at` | `string \| number \| null` | No | — |
+| `workflowed_object_id` | `number \| string \| null` | No | — |
+| `workflowed_object_type` | `string \| number \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `current_workflow_activities` | `object[] \| null` | No | — |
+| `current_workflow_state` | `object \| null` | No | — |
+| `workflow` | `object \| null` | No | — |
+| `terminated_at` | `string \| number \| null \| null` | No | — |
+| `terminated_by` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  name?: string | number | null,
+  id?: number | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="current_workflow_activities full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  workflow_user_role?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    assignee?: {
+      id?: number | string | null,
+      avatar?: string | number | null | null,
+      initials?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  perform_activity?: {
+    url?: string | number | null,
+    method?: string | number | null,
+    data?: {
+      workflow_activity_history?: {
+        workflow_activity_id?: number | string | null,
+        workflow_instance_id?: number | string | null,
+        workflow_user_role_id?: number | string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="current_workflow_state full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null | null,
+  status?: string | number | null,
+  ball_in_court?: {
+    name?: string | number | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="workflow full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null | null,
+  description?: string | number | null | null,
+  class_name?: string | number | null,
+  friendly_name?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  domain?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminated_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_view?: boolean | null,
+  can_respond?: boolean | null,
+  can_act_on_behalf_of?: boolean | null,
+  can_edit_roles?: boolean | null,
+  can_terminate?: boolean | null,
+  can_restart?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`legacyWorkflowInstances.list`
+
+List Workflow Instances. Return a list of workflow instances for a workflow. Any resource using workflow should have a workflow instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.legacyWorkflowInstances.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `project_id` | `number` | No | Project ID. Required when resolving a change-order workflowed object. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  workflowed_object_id?: number,
+  workflowed_object_type?: string,
+  project_id?: number,
+  domain_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  becomes_overdue_at?: string | number | null | null,
+  current_state_set_at?: string | number | null,
+  workflowed_object_id?: number | string | null,
+  workflowed_object_type?: string | number | null,
+  project?: {
+    name?: string | number | null,
+    id?: number | string | null
+  } | null | null,
+  current_workflow_activities?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    workflow_user_role?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      assignee?: {
+        id?: number | string | null,
+        avatar?: string | number | null | null,
+        initials?: string | number | null,
+        name?: string | number | null
+      } | null
+    } | null,
+    perform_activity?: {
+      url?: string | number | null,
+      method?: string | number | null,
+      data?: {
+        workflow_activity_history?: {
+          workflow_activity_id?: number | string | null,
+          workflow_instance_id?: number | string | null,
+          workflow_user_role_id?: number | string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  current_workflow_state?: {
+    id?: number | string | null,
+    name?: string | number | null | null,
+    status?: string | number | null,
+    ball_in_court?: {
+      name?: string | number | null
+    }[] | null
+  } | null | null,
+  workflow?: {
+    id?: number | string | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null,
+    class_name?: string | number | null,
+    friendly_name?: string | number | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    domain?: string | number | null | null
+  } | null,
+  terminated_at?: string | number | null | null,
+  terminated_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null | null,
+  permissions?: {
+    can_view?: boolean | null,
+    can_respond?: boolean | null,
+    can_act_on_behalf_of?: boolean | null,
+    can_edit_roles?: boolean | null,
+    can_terminate?: boolean | null,
+    can_restart?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

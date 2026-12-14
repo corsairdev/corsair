@@ -1,0 +1,633 @@
+---
+title: "Deel API: Timesheets"
+sidebarTitle: "Timesheets"
+description: "Deel API reference for Timesheets: 9 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timesheets.create`
+
+Creates a timesheet entry for an hourly contractor, recording the contract, date, hours worked, and an optional description. The entry is immediately placed into a review workflow upon creation. Deel scope: timesheets:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timesheets.create({
+	data: {
+		quantity: 1,
+		contract_id: '3kx9m2p',
+		description: 'API integration work, sprint 14',
+		date_submitted: '2026-04-09',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | Payload attributes required to create one timesheet entry with optional approval, preset, and grouping metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  quantity: number,
+  group_key?: string | null,
+  contract_id: string,
+  description: string,
+  date_submitted: string,
+  is_auto_approved?: boolean,
+  hourly_report_preset_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Container object with identifiers, status, and creation metadata for the newly created timesheet entry. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null | null,
+  created?: boolean | null,
+  created_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timesheets.delete`
+
+Permanently deletes a timesheet entry. An optional `reason` query parameter may be provided to record the rationale for deletion. Deel scope: timesheets:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.timesheets.delete({ timesheet_id: 'c141e947-6951-5cb8-a7c7-87f50e6817ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheet_id` | `string` | Yes | ID of an existing timesheet |
+| `reason` | `string` | No | Reason for deleting an existing task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Container object confirming the outcome of the delete operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadAttachment
+
+`timesheets.downloadAttachment`
+
+Finds the timesheet entry in the contract's timesheets (Deel has no single-entry route that carries the attachment; the filters narrow the search) and returns its attached file. Deel answers with a time-limited link; the plugin downloads the file and returns it, never the link. Deel scope: timesheets:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timesheets.downloadAttachment({ contract_id: '3kx9m2p', timesheet_id: 'c141e947-6951-5cb8-a7c7-87f50e6817ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `contract_types` | `(ongoing_time_based \| milestones \| time_based \| pay_as_you_go_time_based \| commission \| payg_milestones \| payg_tasks \| eor \| unknown \| employee \| global_payroll \| shield_msa \| hris_direct_employee \| peo)[]` | No | Filter results to timesheets associated with the specified contract types. |
+| `statuses` | `(approved \| declined \| new \| not_payable \| paid \| pending \| processing)[]` | No | Filter results to timesheets with the specified statuses. |
+| `reporter_id` | `string` | No | Filter results to timesheets submitted by this user ID. |
+| `date_from` | `string` | No | Filter results to timesheets submitted on or after this date (inclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. |
+| `date_to` | `string` | No | Filter results to timesheets submitted before this date (exclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. |
+| `timesheet_id` | `string` | Yes | The timesheet entry whose attachment to download, from timesheets.listForContract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`timesheets.get`
+
+Returns a single timesheet entry. Deel scope: timesheets:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timesheets.get({ timesheet_id: 'c141e947-6951-5cb8-a7c7-87f50e6817ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheet_id` | `string` | Yes | ID of an existing timesheet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Timesheet entry combining its core fields with any approver decisions recorded against it. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  scale?: string | null | null,
+  status?: string | null | null,
+  contract?: {
+    id?: string | null,
+    type?: string | null,
+    title?: string | null
+  } | null,
+  quantity?: number | null | null,
+  worksheet?: {
+    days?: number | null,
+    hours?: number | null,
+    weeks?: number | null,
+    minutes?: number | null
+  } | null | null,
+  attachment?: {
+    key?: string | null,
+    filename?: string | null
+  } | null | null,
+  created_at?: string | null,
+  description?: string | null,
+  reported_by?: {
+    id?: string | number | null,
+    full_name?: string | null
+  } | null,
+  reviewed_by?: {
+    id?: string | number | null,
+    remarks?: string | null,
+    full_name?: string | null,
+    reviewed_at?: string | null
+  } | null | null,
+  custom_scale?: string | null | null,
+  total_amount?: string | null,
+  currency_code?: string | null,
+  payment_cycle?: {
+    end_date?: string | null | null,
+    start_date?: string | null | null
+  } | null,
+  date_submitted?: string | null,
+  hourly_report_preset?: {
+    id?: string | null | null,
+    rate?: number | null | null,
+    title?: string | null | null,
+    description?: string | null | null
+  } | null | null,
+  approvers?: {
+    email?: string | null,
+    approved?: boolean | null,
+    full_name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timesheets.list`
+
+Lists timesheet entries across all contracts you can access, for a cross-contract view. Organization admins get the organization-wide set, while other callers get only the entries they can access. To stay within one contract use `timesheets.listForContract`, or use `timesheets.get` when you already have an id. The attachments' `download_url` (a signed link that expires within minutes) is left out of the answer; timesheets.downloadAttachment returns the file itself. Deel scope: timesheets:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timesheets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | No | Filter results to timesheets belonging to this Deel contract ID. |
+| `contract_types` | `(ongoing_time_based \| pay_as_you_go_time_based \| payg_milestones \| payg_tasks)[]` | No | Filter results to timesheets associated with the specified contract types. |
+| `statuses` | `(approved \| declined \| new \| not_payable \| paid \| pending \| processing)[]` | No | Filter results to timesheets with the specified statuses. |
+| `reporter_id` | `string` | No | Filter results to timesheets submitted by this user ID. |
+| `date_from` | `string` | No | Filter results to timesheets submitted on or after this date (inclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. |
+| `date_to` | `string` | No | Filter results to timesheets submitted before this date (exclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. |
+| `limit` | `string` | No | Maximum number of records to return per page. NOTE: query parameters are passed as strings. |
+| `offset` | `string` | No | Number of records to skip before starting to return results. NOTE: query parameters are passed as strings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of timesheet entries matching the requested filters. |
+| `page` | `object \| null` | No | Pagination metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  scale?: string | null | null,
+  status?: string | null | null,
+  contract?: {
+    id?: string | null,
+    type?: string | null,
+    title?: string | null
+  } | null,
+  quantity?: number | null | null,
+  worksheet?: {
+    days?: number | null,
+    hours?: number | null,
+    weeks?: number | null,
+    minutes?: number | null
+  } | null | null,
+  attachment?: {
+    key?: string | null,
+    filename?: string | null
+  } | null | null,
+  created_at?: string | null,
+  description?: string | null,
+  reported_by?: {
+    id?: string | null,
+    full_name?: string | null
+  } | null,
+  reviewed_by?: {
+    id?: string | null,
+    remarks?: string | null,
+    full_name?: string | null,
+    reviewed_at?: string | null
+  } | null | null,
+  custom_scale?: string | null | null,
+  total_amount?: string | null,
+  currency_code?: string | null | null,
+  payment_cycle?: {
+    end_date?: string | null | null,
+    start_date?: string | null | null
+  } | null,
+  date_submitted?: string | null | null,
+  hourly_report_preset?: {
+    id?: string | null | null,
+    rate?: number | null | null,
+    title?: string | null | null,
+    description?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContract
+
+`timesheets.listForContract`
+
+Lists the timesheet entries of one contract, for when you already know the contract. It applies the same access rules as `timesheets.list`, which is the cross-contract list. Use `timesheets.get` when you already have an id. The attachments' `download_url` (a signed link that expires within minutes) is left out of the answer; timesheets.downloadAttachment returns the file itself. Deel scope: timesheets:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timesheets.listForContract({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `contract_types` | `(ongoing_time_based \| milestones \| time_based \| pay_as_you_go_time_based \| commission \| payg_milestones \| payg_tasks \| eor \| unknown \| employee \| global_payroll \| shield_msa \| hris_direct_employee \| peo)[]` | No | Filter results to timesheets associated with the specified contract types. |
+| `statuses` | `(approved \| declined \| new \| not_payable \| paid \| pending \| processing)[]` | No | Filter results to timesheets with the specified statuses. |
+| `reporter_id` | `string` | No | Filter results to timesheets submitted by this user ID. |
+| `date_from` | `string` | No | Filter results to timesheets submitted on or after this date (inclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. |
+| `date_to` | `string` | No | Filter results to timesheets submitted before this date (exclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. |
+| `limit` | `string` | No | Maximum number of records to return per page. NOTE: query parameters are passed as strings. |
+| `offset` | `string` | No | Number of records to skip before starting to return results. NOTE: query parameters are passed as strings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of timesheet entries associated with the specified contract. |
+| `page` | `object \| null` | No | Pagination metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  scale?: string | null | null,
+  status?: string | null | null,
+  contract?: {
+    id?: string | null,
+    type?: string | null,
+    title?: string | null
+  } | null,
+  quantity?: number | null | null,
+  worksheet?: {
+    days?: number | null,
+    hours?: number | null,
+    weeks?: number | null,
+    minutes?: number | null
+  } | null | null,
+  attachment?: {
+    key?: string | null,
+    filename?: string | null
+  } | null | null,
+  created_at?: string | null,
+  description?: string | null,
+  reported_by?: {
+    id?: string | null,
+    full_name?: string | null
+  } | null,
+  reviewed_by?: {
+    id?: string | null,
+    remarks?: string | null,
+    full_name?: string | null,
+    reviewed_at?: string | null
+  } | null | null,
+  custom_scale?: string | null | null,
+  total_amount?: string | null,
+  currency_code?: string | null | null,
+  payment_cycle?: {
+    end_date?: string | null | null,
+    start_date?: string | null | null
+  } | null,
+  date_submitted?: string | null | null,
+  hourly_report_preset?: {
+    id?: string | null | null,
+    rate?: number | null | null,
+    title?: string | null | null,
+    description?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## review
+
+`timesheets.review`
+
+Submits an approve or reject decision for a timesheet entry. Approved timesheets are queued for inclusion in the next payment cycle. Deel scope: timesheets:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timesheets.review({
+	timesheet_id: 'c141e947-6951-5cb8-a7c7-87f50e6817ac',
+	data: { status: 'approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheet_id` | `string` | Yes | ID of an existing timesheet |
+| `data` | `object` | Yes | Review decision payload to apply to the timesheet entry. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reason?: string | null,
+  status: approved | declined
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Container object confirming the outcome of the review operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewMany
+
+`timesheets.reviewMany`
+
+Review a batch of timesheets to approve or reject submitted work. Deel scope: timesheets:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timesheets.reviewMany({
+	data: {
+		ids: ['c141e947-6951-5cb8-a7c7-87f50e6817ac'],
+		status: 'approved',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ids: string[],
+  reason?: string | null,
+  status: approved | declined
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timesheets.update`
+
+Partially updates an existing timesheet entry; only fields supplied in the request body are modified. Both clients and contractors may perform this operation. Deel scope: timesheets:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.timesheets.update({
+	timesheet_id: 'c141e947-6951-5cb8-a7c7-87f50e6817ac',
+	data: { quantity: 1, description: 'API integration work and code review, sprint 14' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheet_id` | `string` | Yes | ID of an existing timesheet. |
+| `data` | `object` | Yes | Fields to update on the existing timesheet entry. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  quantity: number,
+  description: string,
+  hourly_report_preset_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Container object confirming the outcome of the update operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

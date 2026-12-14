@@ -1,0 +1,281 @@
+---
+title: "Tailscale API: Services"
+sidebarTitle: "Services"
+description: "Tailscale API reference for Services: 7 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`services.delete`
+
+Delete a Tailscale Service; its address stops answering on every host.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tailscale.api.services.delete({ serviceName: 'svc:mcp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `serviceName` | `string` | Yes | The unique name of a Service. The name should be prefixed with "svc:". It should be unique across the tailnet, so names already used for a machine cannot be reused for a Service. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`services.get`
+
+Get a Tailscale Service: its addresses, ports, tags and comment. serviceName is svc:&lt;name&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.services.get({ serviceName: 'svc:mcp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `serviceName` | `string` | Yes | The unique name of a Service. The name should be prefixed with "svc:". It should be unique across the tailnet, so names already used for a machine cannot be reused for a Service. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The unique name of the Service. |
+| `displayName` | `string \| null` | No | An optional human-readable label for the Service, shown in the Tailscale admin console and to clients with access to the Service. Must be 64 characters or fewer. |
+| `addrs` | `string[] \| null` | No | The IP addresses assigned to the Service: the IPv4 followed by the IPv6. |
+| `comment` | `string \| null` | No | An optional comment for the Service. |
+| `ports` | `string[] \| null` | No | A list of protocol:port pairs to be exposed by the Service. The only supported protocol is "tcp" at this time. "do-not-validate" can be used to skip validation. |
+| `tags` | `string[] \| null` | No | A list of optional tags associated with the Service. |
+
+
+
+---
+
+## hosts.getApproval
+
+`services.hosts.getApproval`
+
+Get whether a device is approved to serve a Tailscale Service.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.services.hosts.getApproval({ serviceName: 'svc:mcp', deviceId: 'nKLggijBzX11CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `serviceName` | `string` | Yes | The unique name of a Service. The name should be prefixed with "svc:". It should be unique across the tailnet, so names already used for a machine cannot be reused for a Service. |
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approved` | `boolean \| null` | No | Indicates whether the Service is approved on the device. |
+| `autoApproved` | `boolean \| null` | No | Indicates whether the Service was auto-approved by an auto-approver. |
+
+
+
+---
+
+## hosts.list
+
+`services.hosts.list`
+
+List the devices that advertise a Tailscale Service and whether each is approved to serve it.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.services.hosts.list({ serviceName: 'svc:mcp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `serviceName` | `string` | Yes | The unique name of a Service. The name should be prefixed with "svc:". It should be unique across the tailnet, so names already used for a machine cannot be reused for a Service. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hosts full type">
+
+```text
+{
+  stableNodeID?: string | null,
+  approvalLevel?: string | null,
+  configured?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hosts.setApproval
+
+`services.hosts.setApproval`
+
+Approve (approved: true) or stop (false) a device serving a Tailscale Service, when its tags are not auto-approved.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.services.hosts.setApproval({ serviceName: 'svc:mcp', deviceId: 'nKLggijBzX11CNTRL', approved: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `serviceName` | `string` | Yes | The unique name of a Service. The name should be prefixed with "svc:". It should be unique across the tailnet, so names already used for a machine cannot be reused for a Service. |
+| `deviceId` | `string` | Yes | ID of the device. Using the device's `nodeId` is preferred, but its numeric `id` value can also be used. |
+| `approved` | `boolean` | No | Indicates whether to approve or revoke approval for the Service on the device. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approved` | `boolean \| null` | No | Indicates whether the Service is approved on the device. |
+| `autoApproved` | `boolean \| null` | No | Indicates whether the Service was auto-approved by an auto-approver. |
+
+
+
+---
+
+## list
+
+`services.list`
+
+List Tailscale Services: named virtual endpoints (svc:&lt;name&gt;) with their own Tailscale IPs and MagicDNS name, served by one or more hosts. Use them to give an internal app or MCP server a stable address on the tailnet.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.services.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vipServices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vipServices full type">
+
+```text
+{
+  name?: string | null,
+  displayName?: string | null,
+  addrs?: string[] | null,
+  comment?: string | null,
+  ports?: string[] | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`services.update`
+
+Create or replace a Tailscale Service (serviceName svc:&lt;name&gt;; name defaults to it): ports ("tcp:443", "do-not-validate") and tags. Hosts then advertise it with `tailscale serve --service=svc:<name>`, and the policy file grants who may reach it.
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.services.update({
+	serviceName: 'svc:mcp',
+	ports: ['tcp:443'],
+	tags: ['tag:mcp'],
+	comment: 'MCP server for agents',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `serviceName` | `string` | Yes | The unique name of a Service. The name should be prefixed with "svc:". It should be unique across the tailnet, so names already used for a machine cannot be reused for a Service. |
+| `addrs` | `string[]` | No | The IP addresses assigned to the Service: the IPv4 followed by the IPv6. |
+| `name` | `string` | No | The unique name of the Service. |
+| `displayName` | `string` | No | An optional human-readable label for the Service, shown in the Tailscale admin console and to clients with access to the Service. Must be 64 characters or fewer. |
+| `comment` | `string` | No | An optional comment for the Service. |
+| `ports` | `string[]` | No | A list of protocol:port pairs to be exposed by the Service. The only supported protocol is "tcp" at this time. "do-not-validate" can be used to skip validation. |
+| `tags` | `string[]` | No | A list of optional tags associated with the Service. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The unique name of the Service. |
+| `displayName` | `string \| null` | No | An optional human-readable label for the Service, shown in the Tailscale admin console and to clients with access to the Service. Must be 64 characters or fewer. |
+| `addrs` | `string[] \| null` | No | The IP addresses assigned to the Service: the IPv4 followed by the IPv6. |
+| `comment` | `string \| null` | No | An optional comment for the Service. |
+| `ports` | `string[] \| null` | No | A list of protocol:port pairs to be exposed by the Service. The only supported protocol is "tcp" at this time. "do-not-validate" can be used to skip validation. |
+| `tags` | `string[] \| null` | No | A list of optional tags associated with the Service. |
+
+
+
+---
+

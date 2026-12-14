@@ -1,0 +1,128 @@
+---
+title: "Pennylane API: Journals"
+sidebarTitle: "Journals"
+description: "Pennylane API reference for Journals: 3 `pennylane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pennylane API reference](/plugins/pennylane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`journals.create`
+
+Create a journal &gt; ℹ️ &gt; This endpoint requires the following scope: `journals:all`. This operation applies to the authorized Pennylane company.
+
+**Risk:** `write`
+
+```ts
+await corsair.pennylane.api.journals.create({ code: 'RB', label: 'Journal de Reprise Balance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `code` | `string` | Yes | 2 to 5 letters that represents the journal |
+| `label` | `string` | Yes | Label that describes the journal |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`journals.get`
+
+Retrieve a journal &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `journals:readonly`, `journals:all`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.journals.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the journal |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`journals.list`
+
+List journals. By default, returns journals ordered by descending IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.journals.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `filter` | `string` | No | You can choose to filter items on specific fields. Available fields and values: - `type`: `eq`, `not_eq`, `in`, `not_in` |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : - `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  code?: string | null,
+  id?: number | null,
+  label?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

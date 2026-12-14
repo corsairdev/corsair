@@ -1,0 +1,642 @@
+---
+title: "Braintree API: Disputes"
+sidebarTitle: "Disputes"
+description: "Braintree API reference for Disputes: 7 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`disputes.accept`
+
+Accepts a dispute and returns a payload that includes the dispute that was accepted. Only disputes with a status of OPEN can be accepted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.disputes.accept({
+	input: { disputeId: 'ZGlzcHV0ZV83ODEyMzQ' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for accepting a dispute. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  disputeId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `dispute` | `object \| null` | No | [A case raised by a customer to either request information about or to challenge a charge](https://articles.braintreepayments.com/risk-and-security/chargebacks-retrievals/overview). These are initiated via a customer's payment provider, such as their bank, and require a merchant to provide evidence or further information. |
+
+<AccordionGroup>
+<Accordion title="dispute full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  caseNumber?: string | null,
+  createdAt?: any | null,
+  receivedDate?: string | null,
+  referenceNumber?: string | null,
+  responseDeadline?: any | null,
+  replyByDate?: string | null,
+  type?: string | null,
+  status?: string | null,
+  protectionLevel?: string | null,
+  preDisputeProgram?: string | null,
+  remainingFileEvidenceStorage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addFileEvidence
+
+`disputes.addFileEvidence`
+
+Uploads an evidence file and associates it with a dispute. **Note:**: file upload requires a special request format. See the ['Uploading Files' integration guide](https://graphql.braintreepayments.com/integration_guides/uploading_files) for instructions on how to perform this mutation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.disputes.addFileEvidence({
+	input: { disputeId: 'ZGlzcHV0ZV83ODEyMzQ' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for adding file evidence to a dispute. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  disputeId: string,
+  category?: GENERAL | LEGIT_PAYMENTS_FOR_SAME_MERCHANDISE | MERCHANT_WEBSITE_OR_APP_ACCESS | PROFILE_SETUP_OR_APP_ACCESS | PROOF_OF_3D_SECURE | PROOF_OF_AUTHORIZED_SIGNER | PROOF_OF_DELIVERY | PROOF_OF_DELIVERY_EMP_ADDRESS | PROOF_OF_POSSESSION_OR_USAGE | SIGNED_DELIVERY_FORM | SIGNED_ORDER_FORM | TICKET_PROOF
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `evidence` | `object \| null` | No | Images, files, or other evidence supporting a dispute case. |
+| `dispute` | `object \| null` | No | [A case raised by a customer to either request information about or to challenge a charge](https://articles.braintreepayments.com/risk-and-security/chargebacks-retrievals/overview). These are initiated via a customer's payment provider, such as their bank, and require a merchant to provide evidence or further information. |
+
+<AccordionGroup>
+<Accordion title="evidence full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  sentToProcessorAt?: any | null,
+  url?: string | null,
+  category?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dispute full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  caseNumber?: string | null,
+  createdAt?: any | null,
+  receivedDate?: string | null,
+  referenceNumber?: string | null,
+  responseDeadline?: any | null,
+  replyByDate?: string | null,
+  type?: string | null,
+  status?: string | null,
+  protectionLevel?: string | null,
+  preDisputeProgram?: string | null,
+  remainingFileEvidenceStorage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTextEvidence
+
+`disputes.addTextEvidence`
+
+Creates text evidence to a dispute and returns a payload that includes the evidence that was created. Only disputes with a status of OPEN can have text evidence created for them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.disputes.addTextEvidence({
+	input: { disputeId: 'ZGlzcHV0ZV83ODEyMzQ', content: '<base64-encoded dispute evidence>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for creating text evidence for a dispute. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  disputeId: string,
+  category?: AVS_RESPONSE | CARRIER_NAME | CREDIT_ISSUED_AMOUNT | CREDIT_ISSUED_ARN | CREDIT_ISSUED_DATE_TIME | DEVICE_ID | DEVICE_NAME | DOWNLOAD_DATE_TIME | GENERAL | GEOGRAPHICAL_LOCATION | PRIOR_DIGITAL_GOODS_TRANSACTION_ARN | PRIOR_DIGITAL_GOODS_TRANSACTION_DATE_TIME | PRIOR_DIGITAL_GOODS_TRANSACTION_ID | PRIOR_NON_DISPUTED_TRANSACTION_ARN | PRIOR_NON_DISPUTED_TRANSACTION_DATE_TIME | PRIOR_NON_DISPUTED_TRANSACTION_EMAIL_ADDRESS | PRIOR_NON_DISPUTED_TRANSACTION_ID | PRIOR_NON_DISPUTED_TRANSACTION_IP_ADDRESS | PRIOR_NON_DISPUTED_TRANSACTION_PHONE_NUMBER | PRIOR_NON_DISPUTED_TRANSACTION_PHYSICAL_ADDRESS | PURCHASER_EMAIL_ADDRESS | PURCHASER_IP_ADDRESS | PURCHASER_NAME | RECURRING_TRANSACTION_ARN | RECURRING_TRANSACTION_DATE_TIME | RECURRING_TRANSACTION_ID | REFUND_ID | TRACKING_NUMBER,
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `evidence` | `object \| null` | No | Text evidence supporting a dispute case. |
+
+<AccordionGroup>
+<Accordion title="evidence full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  sentToProcessorAt?: any | null,
+  content?: string | null,
+  category?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEvidence
+
+`disputes.deleteEvidence`
+
+Deletes evidence from a dispute.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braintree.api.disputes.deleteEvidence({
+	input: { evidenceId: 'ZXZpZGVuY2VfNzgxMjM0', disputeId: 'ZGlzcHV0ZV83ODEyMzQ' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for deleting dispute evidence. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  evidenceId: string,
+  disputeId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+
+
+
+---
+
+## finalize
+
+`disputes.finalize`
+
+Finalizes a dispute and returns a payload that includes the dispute that was finalized. Only disputes with a status of OPEN can be finalized.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.disputes.finalize({
+	input: { disputeId: 'ZGlzcHV0ZV83ODEyMzQ' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for finalizing a dispute. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  disputeId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `dispute` | `object \| null` | No | [A case raised by a customer to either request information about or to challenge a charge](https://articles.braintreepayments.com/risk-and-security/chargebacks-retrievals/overview). These are initiated via a customer's payment provider, such as their bank, and require a merchant to provide evidence or further information. |
+
+<AccordionGroup>
+<Accordion title="dispute full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  caseNumber?: string | null,
+  createdAt?: any | null,
+  receivedDate?: string | null,
+  referenceNumber?: string | null,
+  responseDeadline?: any | null,
+  replyByDate?: string | null,
+  type?: string | null,
+  status?: string | null,
+  protectionLevel?: string | null,
+  preDisputeProgram?: string | null,
+  remainingFileEvidenceStorage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`disputes.list`
+
+A paginated list of disputes that match the DisputeSearchInput.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.disputes.list({
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for searching for Disputes. |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    in?: string[]
+  },
+  status?: {
+    is?: ACCEPTED | AUTO_ACCEPTED | DISPUTED | EXPIRED | LOST | OPEN | UNDER_REVIEW | WON,
+    in?: (ACCEPTED | AUTO_ACCEPTED | DISPUTED | EXPIRED | LOST | OPEN | UNDER_REVIEW | WON)[]
+  },
+  type?: {
+    is?: CHARGEBACK | PRE_ARBITRATION | RETRIEVAL,
+    in?: (CHARGEBACK | PRE_ARBITRATION | RETRIEVAL)[]
+  },
+  reason?: {
+    in?: (CANCELLED_RECURRING_TRANSACTION | CREDIT_NOT_PROCESSED | DUPLICATE | FRAUD | GENERAL | INVALID_ACCOUNT | NOT_RECOGNIZED | PRODUCT_NOT_RECEIVED | PRODUCT_UNSATISFACTORY | RETRIEVAL | TRANSACTION_AMOUNT_DIFFERS)[]
+  },
+  caseNumber?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  referenceNumber?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  amountDisputed?: {
+    value?: {
+      is?: string,
+      greaterThanOrEqualTo?: string,
+      lessThanOrEqualTo?: string
+    },
+    currencyCode?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    }
+  },
+  amountWon?: {
+    value?: {
+      is?: string,
+      greaterThanOrEqualTo?: string,
+      lessThanOrEqualTo?: string
+    },
+    currencyCode?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    }
+  },
+  receivedDate?: {
+    greaterThanOrEqualTo?: string,
+    lessThanOrEqualTo?: string
+  },
+  replyByDate?: {
+    greaterThanOrEqualTo?: string,
+    lessThanOrEqualTo?: string
+  },
+  effectiveDate?: {
+    greaterThanOrEqualTo?: string,
+    lessThanOrEqualTo?: string
+  },
+  transaction?: {
+    transactionId?: {
+      is?: string,
+      in?: string[]
+    },
+    customerId?: {
+      is?: string,
+      in?: string[]
+    },
+    transactionSource?: {
+      in?: (API | CONTROL_PANEL | PAYMENT_READER | RECURRING | UNKNOWN)[]
+    },
+    paymentMethodSnapshotType?: {
+      is?: ALIPAY_VIA_PAYPAL | BANCOMATPAY_VIA_PAYPAL | BANCONTACT_VIA_PAYPAL | BIZUM_VIA_PAYPAL | BLIK_PAY_LATER_VIA_PAYPAL | BLIK_VIA_PAYPAL | BOLETOBANCARIO_VIA_PAYPAL | CREDIT_CARD | CREDIT_CARD_VIA_APPLE_PAY | CREDIT_CARD_VIA_GOOGLE_PAY | CREDIT_CARD_VIA_MASTERPASS | CREDIT_CARD_VIA_META_CHECKOUT | CREDIT_CARD_VIA_NETWORK_TOKEN | CREDIT_CARD_VIA_SAMSUNG_PAY | CREDIT_CARD_VIA_VISA_CHECKOUT | CRYPTO_VIA_PAYPAL | EPS_VIA_PAYPAL | GIROPAY_VIA_PAYPAL | GRABPAY_VIA_PAYPAL | IDEAL_VIA_PAYPAL | KLARNA_VIA_PAYPAL | LOCAL_PAYMENT | MBWAY_VIA_PAYPAL | MULTIBANCO_VIA_PAYPAL | MYBANK_VIA_PAYPAL | OXXO_PAY_VIA_PAYPAL | OXXO_VIA_PAYPAL | P24_VIA_PAYPAL | PAYPAL | PAYU_VIA_PAYPAL | PAY_UPON_INVOICE_VIA_PAYPAL | PIX_INTERNATIONAL_VIA_PAYPAL | SATISPAY_VIA_PAYPAL | SEPA_DIRECT_DEBIT | SEPA_VIA_PAYPAL | SKRILL_VIA_PAYPAL | SOFORT_VIA_PAYPAL | SWISH_VIA_PAYPAL | TRUSTLY_VIA_PAYPAL | TWINT_VIA_PAYPAL | US_BANK_ACCOUNT | VENMO_ACCOUNT | VERKKOPANKKI_VIA_PAYPAL | VIPPS_VIA_PAYPAL | WECHAT_PAY_VIA_PAYPAL,
+      in?: (ALIPAY_VIA_PAYPAL | BANCOMATPAY_VIA_PAYPAL | BANCONTACT_VIA_PAYPAL | BIZUM_VIA_PAYPAL | BLIK_PAY_LATER_VIA_PAYPAL | BLIK_VIA_PAYPAL | BOLETOBANCARIO_VIA_PAYPAL | CREDIT_CARD | CREDIT_CARD_VIA_APPLE_PAY | CREDIT_CARD_VIA_GOOGLE_PAY | CREDIT_CARD_VIA_MASTERPASS | CREDIT_CARD_VIA_META_CHECKOUT | CREDIT_CARD_VIA_NETWORK_TOKEN | CREDIT_CARD_VIA_SAMSUNG_PAY | CREDIT_CARD_VIA_VISA_CHECKOUT | CRYPTO_VIA_PAYPAL | EPS_VIA_PAYPAL | GIROPAY_VIA_PAYPAL | GRABPAY_VIA_PAYPAL | IDEAL_VIA_PAYPAL | KLARNA_VIA_PAYPAL | LOCAL_PAYMENT | MBWAY_VIA_PAYPAL | MULTIBANCO_VIA_PAYPAL | MYBANK_VIA_PAYPAL | OXXO_PAY_VIA_PAYPAL | OXXO_VIA_PAYPAL | P24_VIA_PAYPAL | PAYPAL | PAYU_VIA_PAYPAL | PAY_UPON_INVOICE_VIA_PAYPAL | PIX_INTERNATIONAL_VIA_PAYPAL | SATISPAY_VIA_PAYPAL | SEPA_DIRECT_DEBIT | SEPA_VIA_PAYPAL | SKRILL_VIA_PAYPAL | SOFORT_VIA_PAYPAL | SWISH_VIA_PAYPAL | TRUSTLY_VIA_PAYPAL | TWINT_VIA_PAYPAL | US_BANK_ACCOUNT | VENMO_ACCOUNT | VERKKOPANKKI_VIA_PAYPAL | VIPPS_VIA_PAYPAL | WECHAT_PAY_VIA_PAYPAL)[]
+    },
+    facilitatorOAuthApplicationClientId?: {
+      is?: string,
+      in?: string[]
+    },
+    disbursementDate?: {
+      greaterThanOrEqualTo?: string,
+      lessThanOrEqualTo?: string
+    },
+    merchantAccountId?: {
+      is?: string,
+      in?: string[],
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string
+    }
+  },
+  protectionLevel?: {
+    is?: CHARGEBACK_PROTECTION_TOOL | EFFORTLESS_CHARGEBACK_PROTECTION_TOOL | NO_PROTECTION,
+    in?: (CHARGEBACK_PROTECTION_TOOL | EFFORTLESS_CHARGEBACK_PROTECTION_TOOL | NO_PROTECTION)[]
+  },
+  preDisputeProgram?: {
+    is?: NONE | VISA_RDR,
+    in?: (NONE | VISA_RDR)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  amountDisputed?: {
+    value?: string | null,
+    currencyCode?: any | null
+  } | null,
+  amountWon?: {
+    value?: string | null,
+    currencyCode?: any | null
+  } | null,
+  caseNumber?: string | null,
+  createdAt?: any | null,
+  receivedDate?: string | null,
+  referenceNumber?: string | null,
+  responseDeadline?: any | null,
+  replyByDate?: string | null,
+  type?: string | null,
+  evidence?: {
+    __typename?: string | null,
+    id?: string | null,
+    legacyId?: string | null,
+    createdAt?: any | null,
+    sentToProcessorAt?: any | null,
+    category?: string | null
+  }[] | null,
+  originalDispute?: {
+    id?: string | null,
+    legacyId?: string | null,
+    caseNumber?: string | null,
+    createdAt?: any | null,
+    receivedDate?: string | null,
+    referenceNumber?: string | null,
+    responseDeadline?: any | null,
+    replyByDate?: string | null,
+    type?: string | null,
+    status?: string | null,
+    protectionLevel?: string | null,
+    preDisputeProgram?: string | null,
+    remainingFileEvidenceStorage?: number | null
+  } | null,
+  processorResponse?: {
+    processorComments?: string | null,
+    reason?: string | null,
+    reasonCode?: string | null,
+    reasonDescription?: string | null,
+    receivedDate?: string | null,
+    referenceNumber?: string | null
+  } | null,
+  status?: string | null,
+  statusHistory?: {
+    disbursementDate?: string | null,
+    status?: string | null,
+    timestamp?: any | null,
+    effectiveDate?: string | null
+  }[] | null,
+  transaction?: {
+    id?: string | null,
+    legacyId?: string | null,
+    createdAt?: any | null,
+    merchantId?: string | null,
+    merchantAccountId?: string | null,
+    merchantName?: string | null,
+    orderId?: string | null,
+    purchaseOrderNumber?: string | null,
+    status?: string | null,
+    channel?: string | null,
+    source?: string | null,
+    scaExemptionRequested?: string | null,
+    discountAmount?: string | null,
+    surchargeAmount?: string | null,
+    retried?: boolean | null,
+    upcomingRetryDate?: string | null,
+    paymentInitiatedAt?: any | null,
+    processingMode?: string | null,
+    partiallyAuthorized?: boolean | null
+  } | null,
+  protectionLevel?: string | null,
+  preDisputeProgram?: string | null,
+  remainingFileEvidenceStorage?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitFeedback
+
+`disputes.submitFeedback`
+
+Submit feedback of a dispute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.disputes.submitFeedback({
+	input: { externalTransactionId: 'order-78214', disputeReason: 'CANCELLED_RECURRING_TRANSACTION', disputeStatus: 'ACCEPTED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for submitting dispute feedback. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  externalTransactionId: string,
+  amountDisputed?: string,
+  disputeReason: CANCELLED_RECURRING_TRANSACTION | CREDIT_NOT_PROCESSED | DUPLICATE | FRAUD | GENERAL | INVALID_ACCOUNT | NOT_RECOGNIZED | PRODUCT_NOT_RECEIVED | PRODUCT_UNSATISFACTORY | RETRIEVAL | TRANSACTION_AMOUNT_DIFFERS,
+  disputeStatus: ACCEPTED | AUTO_ACCEPTED | DISPUTED | EXPIRED | LOST | OPEN | UNDER_REVIEW | WON,
+  disputeCreatedAt?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+
+
+
+---
+

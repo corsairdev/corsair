@@ -1,0 +1,168 @@
+---
+title: "Zendesk Sell API: Documents"
+sidebarTitle: "Documents"
+description: "Zendesk Sell API reference for Documents: 3 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`documents.download`
+
+Get a fresh document link from Sell and return the file content as bytes. The signed link stays inside the plugin.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.documents.download({ document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`documents.get`
+
+Returns a single document available to the user, according to the unique document ID provided. If the docuemnt ID does not exist, this request will return an error. To download file content, use the link provided in request response: bash.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.documents.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  content_type?: string | null,
+  created_at?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  name?: string | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  size?: number | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+Returns all docuements attached to the specific resource, according to the parameters provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.documents.list({ resource_type: 'deal,contact', resource_id: '5,6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_type` | `string` | Yes | Comma-separated list of names of the type of resource to search for. Possible values:"lead", "contact", "sales_account", "deal" |
+| `resource_id` | `string` | Yes | Comma-separated list of unique identifiers of the resource to search for. |
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1, and omitting the `page` parameter will return the first page. |
+| `per_page` | `number` | No | Number of records to return per page. The default limit is _25_ and the maximum number that can be returned at one time is _100_. |
+| `sort_by` | `string` | No | A field to sort by. **Default** ordering is **ascending**. If you want to change the sort ordering to descending, append `:desc` to the field e.g. `sort_by=created_at:desc`. Possible values: "id", "created_at", "updated_at" |
+| `ids` | `string` | No | Comma-separated list of document IDs to be returned in a request. |
+| `name` | `string` | No | Filename of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    content_type?: string | null,
+    created_at?: string | null,
+    creator_id?: number | null,
+    id?: number | null,
+    name?: string | null,
+    resource_id?: number | null,
+    resource_type?: string | null,
+    size?: number | null,
+    updated_at?: string | null
+  } | null,
+  meta?: {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

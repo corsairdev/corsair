@@ -1,0 +1,2978 @@
+---
+title: "Firebase API: Auth"
+sidebarTitle: "Auth"
+description: "Firebase API reference for Auth: 41 `firebase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firebase API reference](/plugins/firebase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accounts.createAuthUri
+
+`auth.accounts.createAuthUri`
+
+If an email identifier is specified, checks and returns if any user account is registered with the email. If there is a registered account, fetches all providers associated with the account's email
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.accounts.createAuthUri({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostedDomain` | `string` | No | Used for the Google provider. The G Suite hosted domain of the user in order to restrict sign-in to users at that domain. |
+| `continueUri` | `string` | No | A valid URL for the IdP to redirect the user back to. The URL cannot contain fragments or the reserved `state` query parameter. |
+| `oauthScope` | `string` | No | Additional space-delimited OAuth 2.0 scopes specifying the scope of the authentication request with the IdP. Used for OAuth 2.0 IdPs. For the Google provider, the authorization code flow will be used if this field is set. |
+| `appId` | `string` | No | — |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant to create an authorization URI or lookup an email identifier for. If not set, the operation will be performed in the default Identity Platform instance in the project. |
+| `otaApp` | `string` | No | — |
+| `authFlowType` | `string` | No | Used for the Google provider. The type of the authentication flow to be used. If present, this should be `CODE_FLOW` to specify the authorization code flow. Otherwise, the default ID Token flow will be used. |
+| `sessionId` | `string` | No | A session ID that can be verified against in SignInWithIdp to prevent session fixation attacks. If absent, a random string will be generated and returned as the session ID. |
+| `oauthConsumerKey` | `string` | No | — |
+| `providerId` | `string` | No | The provider ID of the IdP for the user to sign in with. This should be a provider ID enabled for sign-in, which is either from the list of [default supported IdPs](https://cloud.google.com/identity-platform/docs/reference/rest/v2/defaultSupportedIdps/list), or of the format `oidc.*` or `saml.*`. Some examples are `google.com`, `facebook.com`, `oidc.testapp`, and `saml.testapp`. At least one of the fields `identifier` and `provider_id` must be set. |
+| `context` | `string` | No | An opaque string used to maintain contextual information between the authentication request and the callback from the IdP. |
+| `identifier` | `string` | No | The email identifier of the user account to fetch associated providers for. At least one of the fields `identifier` and `provider_id` must be set. The length of the email address should be less than 256 characters and in the format of `name@domain.tld`. The email address should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. |
+| `openidRealm` | `string` | No | — |
+| `customParameter` | `Record<string, string>` | No | Additional customized query parameters to be added to the authorization URI. The following parameters are reserved and cannot be added: `client_id`, `response_type`, `scope`, `redirect_uri`, `state`. For the Microsoft provider, the Azure AD tenant to sign-in to can be specified in the `tenant` custom parameter. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `string \| null` | No | The provider ID from the request, if provided. |
+| `allProviders` | `string[] \| null` | No | — |
+| `forExistingProvider` | `boolean \| null` | No | Whether the user has previously signed in with the provider ID in the request. Present only when a registered email identifier is set in the request. |
+| `authUri` | `string \| null` | No | The authorization URI for the requested provider. Present only when a provider ID is set in the request. |
+| `registered` | `boolean \| null` | No | Whether the email identifier represents an existing account. Present only when an email identifier is set in the request. |
+| `signinMethods` | `string[] \| null` | No | The list of sign-in methods that the user has previously used. Each element is one of `password`, `emailLink`, or the provider ID of an IdP. Present only when a registered email identifier is set in the request. If [email enumeration protection](https://cloud.google.com/identity-platform/docs/admin/email-enumeration-protection) is enabled, this method returns an empty list. |
+| `captchaRequired` | `boolean \| null` | No | Whether a CAPTCHA is needed because there have been too many failed login attempts by the user. Present only when a registered email identifier is set in the request. |
+| `sessionId` | `string \| null` | No | The session ID from the request, or a random string generated by CreateAuthUri if absent. It is used to prevent session fixation attacks. |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## accounts.delete
+
+`auth.accounts.delete`
+
+Deletes a user's account
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.auth.accounts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `targetProjectId` | `string` | No | The ID of the project which the account belongs to. Should only be specified in authenticated requests that specify local_id of an account. |
+| `idToken` | `string` | No | The Identity Platform ID token of the account to delete. Require to be specified for requests from end users that lack Google OAuth 2.0 credential. Authenticated requests bearing a Google OAuth2 credential with proper permissions may pass local_id to specify the account to delete alternatively. |
+| `tenantId` | `string` | No | The ID of the tenant that the account belongs to, if applicable. Only require to be specified for authenticated requests bearing a Google OAuth 2.0 credential that specify local_id of an account that belongs to an Identity Platform tenant. |
+| `localId` | `string` | No | The ID of user account to delete. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). Requests from users lacking the credential should pass an ID token instead. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## accounts.issueSamlResponse
+
+`auth.accounts.issueSamlResponse`
+
+Experimental
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.accounts.issueSamlResponse({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idToken` | `string` | No | The Identity Platform ID token. It will be verified and then converted to a new SAMLResponse. |
+| `samlAppEntityId` | `string` | No | SAML app entity id specified in Google Admin Console for each app. If developers want to redirect to a third-party app rather than a G Suite app, they'll probably they need this. When it's used, we'll return a RelayState. This includes a SAMLRequest, which can be used to trigger a SP-initiated SAML flow to redirect to the real app. |
+| `rpId` | `string` | No | Relying Party identifier, which is the audience of issued SAMLResponse. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string \| null` | No | First name of the user. |
+| `samlResponse` | `string \| null` | No | Signed SAMLResponse created for the Relying Party. |
+| `lastName` | `string \| null` | No | Last name of the user. |
+| `email` | `string \| null` | No | Email of the user. |
+| `relayState` | `string \| null` | No | Generated RelayState. |
+| `isNewUser` | `boolean \| null` | No | Whether the logged in user was created by this request. |
+| `acsEndpoint` | `string \| null` | No | The ACS endpoint which consumes the returned SAMLResponse. |
+
+
+
+---
+
+## accounts.lookup
+
+`auth.accounts.lookup`
+
+Gets account information for all matched accounts. For an end user request, retrieves the account of the end user
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.accounts.lookup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string[]` | No | The phone number of one or more accounts to fetch. Should only be specified by authenticated requests from a developer and should be in E.164 format, for example, +15555555555. |
+| `tenantId` | `string` | No | The ID of the tenant that the account belongs to. Should only be specified by authenticated requests from a developer. |
+| `initialEmail` | `string[]` | No | The initial email of one or more accounts to fetch. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. Should only be specified by authenticated requests from a developer. |
+| `targetProjectId` | `string` | No | The ID of the Google Cloud project that the account or the Identity Platform tenant specified by `tenant_id` belongs to. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `email` | `string[]` | No | The email address of one or more accounts to fetch. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. Should only be specified by authenticated requests from a developer. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `localId` | `string[]` | No | The ID of one or more accounts to fetch. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `idToken` | `string` | No | The Identity Platform ID token of the account to fetch. Require to be specified for requests from end users. |
+| `federatedUserId` | `object[]` | No | The federated user identifier of one or more accounts to fetch. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+<AccordionGroup>
+<Accordion title="federatedUserId full type">
+
+```text
+{
+  rawId?: string,
+  providerId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | The information of specific user account(s) matching the parameters in the request. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  screenName?: string | null,
+  passwordUpdatedAt?: number | null,
+  dateOfBirth?: string | null,
+  salt?: string | null,
+  phoneNumber?: string | null,
+  photoUrl?: string | null,
+  mfaInfo?: {
+    displayName?: string | null,
+    phoneInfo?: string | null,
+    emailInfo?: {
+      emailAddress?: string | null
+    } | null,
+    totpInfo?: {
+    } | null,
+    unobfuscatedPhoneInfo?: string | null,
+    enrolledAt?: string | null,
+    mfaEnrollmentId?: string | null
+  }[] | null,
+  emailVerified?: boolean | null,
+  localId?: string | null,
+  email?: string | null,
+  rawPassword?: string | null,
+  customAttributes?: string | null,
+  lastLoginAt?: string | number | null,
+  tenantId?: string | null,
+  displayName?: string | null,
+  initialEmail?: string | null,
+  timeZone?: string | null,
+  language?: string | null,
+  createdAt?: string | number | null,
+  version?: number | null,
+  lastRefreshAt?: string | null,
+  emailLinkSignin?: boolean | null,
+  validSince?: string | number | null,
+  customAuth?: boolean | null,
+  providerUserInfo?: {
+    providerId?: string | null,
+    phoneNumber?: string | null,
+    email?: string | null,
+    federatedId?: string | null,
+    rawId?: string | null,
+    screenName?: string | null,
+    photoUrl?: string | null,
+    displayName?: string | null
+  }[] | null,
+  disabled?: boolean | null,
+  passwordHash?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.resetPassword
+
+`auth.accounts.resetPassword`
+
+Resets the password of an account either using an out-of-band code generated by sendOobCode or by specifying the email and password of the account to be modified. Can also check the purpose of an out-of-band code without consuming it
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.accounts.resetPassword({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oobCode` | `string` | No | An out-of-band (OOB) code generated by GetOobCode request. Specify only this parameter (or only this parameter and a tenant ID) to get the out-of-band code's type in the response without mutating the account's state. Only a PASSWORD_RESET out-of-band code can be consumed via this method. |
+| `newPassword` | `string` | No | The new password to be set for this account. Specifying this field will result in a change to the account and consume the out-of-band code if one was specified and it was of type PASSWORD_RESET. |
+| `oldPassword` | `string` | No | The current password of the account to be modified. Specify this and email to change an account's password without using an out-of-band code. |
+| `email` | `string` | No | Optional. The email of the account to be modified. Specify this and the old password in order to change an account's password without using an out-of-band code. |
+| `tenantId` | `string` | No | Optional. The tenant ID of the Identity Platform tenant the account belongs to. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestType` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `mfaInfo` | `object \| null` | No | Information on which multi-factor authentication (MFA) providers are enabled for an account. |
+| `email` | `string \| null` | No | The email associated with the out-of-band code that was used. |
+| `newEmail` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mfaInfo full type">
+
+```text
+{
+  displayName?: string | null,
+  phoneInfo?: string | null,
+  emailInfo?: {
+    emailAddress?: string | null
+  } | null,
+  totpInfo?: {
+  } | null,
+  unobfuscatedPhoneInfo?: string | null,
+  enrolledAt?: string | null,
+  mfaEnrollmentId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.sendOobCode
+
+`auth.accounts.sendOobCode`
+
+Sends an out-of-band confirmation code for an account. Requests from a authenticated request can optionally return a link including the OOB code instead of sending it
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.auth.accounts.sendOobCode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `captchaResp` | `string` | No | For a PASSWORD_RESET request, a reCaptcha response is required when the system detects possible abuse activity. In those cases, this is the response from the reCaptcha challenge used to verify the caller. |
+| `email` | `string` | No | The account's email address to send the OOB code to, and generally the email address of the account that needs to be updated. Required for PASSWORD_RESET, EMAIL_SIGNIN, and VERIFY_EMAIL. Only required for VERIFY_AND_CHANGE_EMAIL requests when return_oob_link is set to true. In this case, it is the original email of the user. |
+| `clientType` | `CLIENT_TYPE_UNSPECIFIED \| CLIENT_TYPE_WEB \| CLIENT_TYPE_ANDROID \| CLIENT_TYPE_IOS` | No | The client type: web, Android or iOS. Required when reCAPTCHA Enterprise protection is enabled. |
+| `targetProjectId` | `string` | No | The Project ID of the Identity Platform project which the account belongs to. To specify this field, it requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `continueUrl` | `string` | No | The Url to continue after user clicks the link sent in email. This is the url that will allow the web widget to handle the OOB code. |
+| `tenantId` | `string` | No | The tenant ID of the Identity Platform tenant the account belongs to. |
+| `androidMinimumVersion` | `string` | No | If an associated android app can handle the OOB code, the minimum version of the app. If the version on the device is lower than this version then the user is taken to Google Play Store to upgrade the app. |
+| `dynamicLinkDomain` | `string` | No | In order to ensure that the url used can be easily opened up in iOS or android, we create a [Firebase Dynamic Link](https://firebase.google.com/docs/dynamic-links). Most Identity Platform projects will only have one Dynamic Link domain enabled, and can leave this field blank. This field contains a specified Dynamic Link domain for projects that have multiple enabled. |
+| `idToken` | `string` | No | An ID token for the account. It is required for VERIFY_AND_CHANGE_EMAIL and VERIFY_EMAIL requests unless return_oob_link is set to true. |
+| `challenge` | `string` | No | — |
+| `requestType` | `OOB_REQ_TYPE_UNSPECIFIED \| PASSWORD_RESET \| OLD_EMAIL_AGREE \| NEW_EMAIL_ACCEPT \| VERIFY_EMAIL \| RECOVER_EMAIL \| EMAIL_SIGNIN \| VERIFY_AND_CHANGE_EMAIL \| REVERT_SECOND_FACTOR_ADDITION` | No | Required. The type of out-of-band (OOB) code to send. Depending on this value, other fields in this request will be required and/or have different meanings. There are 4 different OOB codes that can be sent: * PASSWORD_RESET * EMAIL_SIGNIN * VERIFY_EMAIL * VERIFY_AND_CHANGE_EMAIL |
+| `canHandleCodeInApp` | `boolean` | No | When set to true, the OOB code link will be be sent as a Universal Link or an Android App Link and will be opened by the corresponding app if installed. If not set, or set to false, the OOB code will be sent to the web widget first and then on continue will redirect to the app if installed. |
+| `newEmail` | `string` | No | The email address the account is being updated to. Required only for VERIFY_AND_CHANGE_EMAIL requests. |
+| `iOSBundleId` | `string` | No | If an associated iOS app can handle the OOB code, the iOS bundle id of this app. This will allow the correct app to open if it is already installed. |
+| `iOSAppStoreId` | `string` | No | If an associated iOS app can handle the OOB code, the App Store id of this app. This will allow App Store to open to the correct app if the app is not yet installed. |
+| `recaptchaVersion` | `RECAPTCHA_VERSION_UNSPECIFIED \| RECAPTCHA_ENTERPRISE` | No | The reCAPTCHA version of the reCAPTCHA token in the captcha_response. |
+| `androidPackageName` | `string` | No | If an associated android app can handle the OOB code, the Android package name of the android app that will handle the callback when this OOB code is used. This will allow the correct app to open if it is already installed, or allow Google Play Store to open to the correct app if it is not yet installed. |
+| `userIp` | `string` | No | The IP address of the caller. Required only for PASSWORD_RESET requests. |
+| `linkDomain` | `string` | No | Optional. In order to ensure that the url used can be easily opened in iOS or Android, we create a Hosting link '/__/auth/links'. This optional field contains the domain to use when constructing a Hosting link. If not set, '.firebaseapp.com' domain will be used. |
+| `androidInstallApp` | `boolean` | No | If an associated android app can handle the OOB code, whether or not to install the android app on the device where the link is opened if the app is not already installed. |
+| `returnOobLink` | `boolean` | No | Whether the confirmation link containing the OOB code should be returned in the response (no email is sent). Used when a developer wants to construct the email template and send it on their own. By default this is false; to specify this field, and to set it to true, it requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control) |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `email` | `string \| null` | No | If return_oob_link is false in the request, the email address the verification was sent to. |
+| `oobLink` | `string \| null` | No | If return_oob_link is true in the request, the OOB link to be sent to the user. This returns the constructed link including [Firebase Dynamic Link](https://firebase.google.com/docs/dynamic-links) related parameters. |
+| `oobCode` | `string \| null` | No | If return_oob_link is true in the request, the OOB code to send. |
+
+
+
+---
+
+## accounts.sendVerificationCode
+
+`auth.accounts.sendVerificationCode`
+
+Sends a SMS verification code for phone number sign-in. To localize the text of the SMS sent to the user, set the HTTP header `X-Firebase-Locale` to the language code that corresponds with the user's locale
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.auth.accounts.sendVerificationCode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recaptchaVersion` | `RECAPTCHA_VERSION_UNSPECIFIED \| RECAPTCHA_ENTERPRISE` | No | Optional. The reCAPTCHA version of the reCAPTCHA token in the captcha_response. Required when reCAPTCHA Enterprise is enabled. |
+| `playIntegrityToken` | `string` | No | Android only. Used to assert application identity in place of a recaptcha token (and safety_net_token). At least one of (`ios_receipt` and `ios_secret`), `recaptcha_token`, , or `play_integrity_token` must be specified to verify the verification code is being sent on behalf of a real app and not an emulator, if 'captcha_response' is not used (reCAPTCHA enterprise is not enabled). A Play Integrity Token can be generated via the [PlayIntegrity API](https://developer.android.com/google/play/integrity) with applying SHA256 to the `phone_number` field as the nonce. |
+| `autoRetrievalInfo` | `object` | No | The information required to auto-retrieve an SMS. |
+| `captchaResponse` | `string` | No | Optional. The reCAPTCHA Enterprise token provided by the reCAPTCHA client-side integration. Required when reCAPTCHA enterprise is enabled. |
+| `recaptchaToken` | `string` | No | Recaptcha token for app verification. At least one of (`ios_receipt` and `ios_secret`), `recaptcha_token`, or `play_integrity_token` must be specified to verify the verification code is being sent on behalf of a real app and not an emulator, if 'captcha_response' is not used (reCAPTCHA enterprise is not enabled). The recaptcha should be generated by calling getRecaptchaParams and the recaptcha token will be generated on user completion of the recaptcha challenge. |
+| `phoneNumber` | `string` | No | The phone number to send the verification code to in E.164 format. |
+| `iosReceipt` | `string` | No | Receipt of successful iOS app token validation. At least one of (`ios_receipt` and `ios_secret`), `recaptcha_token`, or `play_integrity_token` must be specified to verify the verification code is being sent on behalf of a real app and not an emulator, if 'captcha_response' is not used (reCAPTCHA enterprise is not enabled). This should come from the response of verifyIosClient. If present, the caller should also provide the `ios_secret`, as well as a bundle ID in the `x-ios-bundle-identifier` header, which must match the bundle ID from the verifyIosClient request. |
+| `clientType` | `CLIENT_TYPE_UNSPECIFIED \| CLIENT_TYPE_WEB \| CLIENT_TYPE_ANDROID \| CLIENT_TYPE_IOS` | No | Optional. The client type, web, android or ios. Required when reCAPTCHA Enterprise is enabled. |
+| `safetyNetToken` | `string` | No | Android only. Safety Net has been deprecated. Use play_integrity_token instead. |
+| `tenantId` | `string` | No | Tenant ID of the Identity Platform tenant the user is signing in to. |
+| `iosSecret` | `string` | No | Secret delivered to iOS app as a push notification. Should be passed with an `ios_receipt` as well as the `x-ios-bundle-identifier` header. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+| `iosBundleId` | `string` | No | The iOS app's bundle id (X-Ios-Bundle-Identifier); needed when verifying with an iOS receipt. |
+
+<AccordionGroup>
+<Accordion title="autoRetrievalInfo full type">
+
+```text
+{
+  appSignatureHash?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionInfo` | `string \| null` | No | Encrypted session information. This can be used in signInWithPhoneNumber to authenticate the phone number. |
+
+
+
+---
+
+## accounts.signInWithCustomToken
+
+`auth.accounts.signInWithCustomToken`
+
+Signs in or signs up a user by exchanging a custom Auth token. Upon a successful sign-in or sign-up, a new Identity Platform ID token and refresh token are issued for the user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.auth.accounts.signInWithCustomToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the user is signing in to. If present, the ID should match the tenant_id in the token. |
+| `returnSecureToken` | `boolean` | No | Should always be true. |
+| `instanceId` | `string` | No | — |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `token` | `string` | No | Required. The custom Auth token asserted by the developer. The token should be a [JSON Web Token (JWT)](https://tools.ietf.org/html/rfc7519) that includes the claims listed in the [API reference](https://cloud.google.com/identity-platform/docs/reference/rest/client/) under the "Custom Token Claims" section. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the ID token expires. |
+| `isNewUser` | `boolean \| null` | No | Whether the authenticated user was created by this request. |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the authenticated user. |
+| `kind` | `string \| null` | No | — |
+| `refreshToken` | `string \| null` | No | An Identity Platform refresh token for the authenticated user. |
+
+
+
+---
+
+## accounts.signInWithEmailLink
+
+`auth.accounts.signInWithEmailLink`
+
+Signs in or signs up a user with a out-of-band code from an email link. If a user does not exist with the given email address, a user record will be created
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.accounts.signInWithEmailLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Required. The email address the sign-in link was sent to. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. |
+| `oobCode` | `string` | No | Required. The out-of-band code from the email link. |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the user is signing in to. If not set, the user will sign in to the default Identity Platform project. |
+| `idToken` | `string` | No | A valid ID token for an Identity Platform account. If passed, this request will link the email address to the user represented by this ID token and enable sign-in with email link on the account for the future. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mfaInfo` | `object[] \| null` | No | Info on which multi-factor authentication providers are enabled. Present if the user needs to complete the sign-in using multi-factor authentication. |
+| `refreshToken` | `string \| null` | No | Refresh token for the authenticated user. |
+| `mfaPendingCredential` | `string \| null` | No | An opaque string that functions as proof that the user has successfully passed the first factor check. |
+| `localId` | `string \| null` | No | The ID of the authenticated user. Always present in the response. |
+| `email` | `string \| null` | No | The email the user signed in with. Always present in the response. |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the authenticated user. |
+| `kind` | `string \| null` | No | — |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the ID token expires. |
+| `isNewUser` | `boolean \| null` | No | Whether the authenticated user was created by this request. |
+
+<AccordionGroup>
+<Accordion title="mfaInfo full type">
+
+```text
+{
+  displayName?: string | null,
+  phoneInfo?: string | null,
+  emailInfo?: {
+    emailAddress?: string | null
+  } | null,
+  totpInfo?: {
+  } | null,
+  unobfuscatedPhoneInfo?: string | null,
+  enrolledAt?: string | null,
+  mfaEnrollmentId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.signInWithGameCenter
+
+`auth.accounts.signInWithGameCenter`
+
+Signs in or signs up a user with iOS Game Center credentials. If the sign-in succeeds, a new Identity Platform ID token and refresh token are issued for the authenticated user
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.accounts.signInWithGameCenter({ iosBundleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salt` | `string` | No | Required. A random string used to generate the given signature. |
+| `timestamp` | `string \| number` | No | Required. The time when the signature was created by Apple, in milliseconds since the epoch. |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the user is signing in to. |
+| `signature` | `string` | No | Required. The verification signature data generated by Apple. |
+| `publicKeyUrl` | `string` | No | Required. The URL to fetch the Apple public key in order to verify the given signature is signed by Apple. |
+| `idToken` | `string` | No | A valid ID token for an Identity Platform account. If present, this request will link the Game Center player ID to the account represented by this ID token. |
+| `playerId` | `string` | No | Required. The user's Game Center player ID. Deprecated by Apple. Pass `playerID` along with `gamePlayerID` and `teamPlayerID` to initiate the migration of a user's Game Center player ID to `gamePlayerID`. |
+| `gamePlayerId` | `string` | No | The user's Game Center game player ID. A unique identifier for a player of the game. https://developer.apple.com/documentation/gamekit/gkplayer/3113960-gameplayerid |
+| `displayName` | `string` | No | The user's Game Center display name. |
+| `teamPlayerId` | `string` | No | The user's Game Center team player ID. A unique identifier for a player of all the games that you distribute using your developer account. https://developer.apple.com/documentation/gamekit/gkplayer/3174857-teamplayerid |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+| `iosBundleId` | `string` | Yes | The iOS app's bundle id (X-Ios-Bundle-Identifier). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamPlayerId` | `string \| null` | No | The user's Game Center team player ID. A unique identifier for a player of all the games that you distribute using your developer account. https://developer.apple.com/documentation/gamekit/gkplayer/3174857-teamplayerid |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the ID token expires. |
+| `isNewUser` | `boolean \| null` | No | Whether the logged in user was created by this request. |
+| `gamePlayerId` | `string \| null` | No | The user's Game Center game player ID. A unique identifier for a player of the game. https://developer.apple.com/documentation/gamekit/gkplayer/3113960-gameplayerid |
+| `playerId` | `string \| null` | No | The user's Game Center player ID. Pass `playerID` along with `gamePlayerID` and `teamPlayerID` to initiate the migration of a user's Game Center player ID to `gamePlayerID`. |
+| `localId` | `string \| null` | No | The ID of the authenticated user. Always present in the response. |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the authenticated user. |
+| `displayName` | `string \| null` | No | Display name of the authenticated user. |
+| `refreshToken` | `string \| null` | No | An Identity Platform refresh token for the authenticated user. |
+
+
+
+---
+
+## accounts.signInWithIdp
+
+`auth.accounts.signInWithIdp`
+
+Signs in or signs up a user using credentials from an Identity Provider (IdP). This is done by manually providing an IdP credential, or by providing the authorization response obtained via the authorization request from CreateAuthUri
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.accounts.signInWithIdp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idToken` | `string` | No | A valid Identity Platform ID token. If passed, the user's account at the IdP will be linked to the account represented by this ID token. |
+| `sessionId` | `string` | No | The session ID returned from a previous CreateAuthUri call. This field is verified against that session ID to prevent session fixation attacks. Required if the user is signing in with an authorization response from a previous CreateAuthUri authorization request. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `requestUri` | `string` | No | Required. The URL to which the IdP redirects the user back. This can be set to `http://localhost` if the user is signing in with a manually provided IdP credential. |
+| `autoCreate` | `boolean` | No | — |
+| `postBody` | `string` | No | If the user is signing in with an authorization response obtained via a previous CreateAuthUri authorization request, this is the body of the HTTP POST callback from the IdP, if present. Otherwise, if the user is signing in with a manually provided IdP credential, this should be a URL-encoded form that contains the credential (e.g. an ID token or access token for OAuth 2.0 IdPs) and the provider ID of the IdP that issued the credential. |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the user is signing in to. If not set, the user will sign in to the default Identity Platform project. |
+| `returnSecureToken` | `boolean` | No | Should always be true. |
+| `returnIdpCredential` | `boolean` | No | Whether or not to return OAuth credentials from the IdP on the following errors: `FEDERATED_USER_ID_ALREADY_LINKED` and `EMAIL_EXISTS`. |
+| `pendingToken` | `string` | No | An opaque string from a previous SignInWithIdp response. If set, it can be used to repeat the sign-in operation from the previous SignInWithIdp operation. This may be present if the user needs to confirm their account information as part of a previous federated login attempt, or perform account linking. |
+| `returnRefreshToken` | `boolean` | No | Whether or not to return the OAuth refresh token from the IdP, if available. |
+| `pendingIdToken` | `string` | No | — |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The email address of the user's account at the IdP. |
+| `displayName` | `string \| null` | No | The display name for the user's account at the IdP. |
+| `providerId` | `string \| null` | No | The provider ID of the IdP that the user is signing in to. Always present in the response. |
+| `rawUserInfo` | `string \| null` | No | The stringified JSON response containing all the data corresponding to the user's account at the IdP. |
+| `localId` | `string \| null` | No | The ID of the authenticated Identity Platform user. Always present in the response. |
+| `fullName` | `string \| null` | No | The full name for the user's account at the IdP. |
+| `tenantId` | `string \| null` | No | The value of the `tenant_id` field in the request. |
+| `screenName` | `string \| null` | No | The screen name for the user's account at the Twitter IdP or the login name for the user's account at the GitHub IdP. |
+| `lastName` | `string \| null` | No | The last name for the user's account at the IdP. |
+| `inputEmail` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `mfaInfo` | `object[] \| null` | No | Info on which multi-factor authentication providers are enabled for the account. Present if the user needs to complete the sign-in using multi-factor authentication. |
+| `context` | `string \| null` | No | The opaque string set in CreateAuthUri that is used to maintain contextual information between the authentication request and the callback from the IdP. |
+| `oauthRefreshToken` | `string \| null` | No | The OAuth 2.0 refresh token from the IdP, if available and `return_refresh_token` is set to `true`. |
+| `photoUrl` | `string \| null` | No | The URL of the user's profile picture at the IdP. |
+| `oauthAccessToken` | `string \| null` | No | The OAuth access token from the IdP, if available. |
+| `originalEmail` | `string \| null` | No | The main (top-level) email address of the user's Identity Platform account, if different from the email address at the IdP. Only present if the "One account per email address" setting is enabled. |
+| `oauthExpireIn` | `number \| null` | No | The number of seconds until the OAuth access token from the IdP expires. |
+| `refreshToken` | `string \| null` | No | An Identity Platform refresh token for the authenticated user. |
+| `mfaPendingCredential` | `string \| null` | No | An opaque string that functions as proof that the user has successfully passed the first factor authentication. |
+| `emailVerified` | `boolean \| null` | No | Whether the user account's email address is verified. |
+| `dateOfBirth` | `string \| null` | No | The date of birth for the user's account at the IdP. |
+| `nickName` | `string \| null` | No | The nickname for the user's account at the IdP. |
+| `federatedId` | `string \| null` | No | The user's account ID at the IdP. Always present in the response. |
+| `oauthAuthorizationCode` | `string \| null` | No | The OAuth 2.0 authorization code, if available. Only present for the Google provider. |
+| `needEmail` | `boolean \| null` | No | — |
+| `oauthIdToken` | `string \| null` | No | The OpenID Connect ID token from the IdP, if available. |
+| `pendingToken` | `string \| null` | No | An opaque string that can be used as a credential from the IdP the user is signing into. The pending token obtained here can be set in a future SignInWithIdp request to sign the same user in with the IdP again. |
+| `language` | `string \| null` | No | The language preference for the user's account at the IdP. |
+| `timeZone` | `string \| null` | No | The time zone for the user's account at the IdP. |
+| `emailRecycled` | `boolean \| null` | No | Whether or not there is an existing Identity Platform user account with the same email address but linked to a different account at the same IdP. Only present if the "One account per email address" setting is enabled and the email address at the IdP is verified. |
+| `errorMessage` | `string \| null` | No | The error message returned if `return_idp_credential` is set to `true` and either the `FEDERATED_USER_ID_ALREADY_LINKED` or `EMAIL_EXISTS` error is encountered. This field's value is either `FEDERATED_USER_ID_ALREADY_LINKED` or `EMAIL_EXISTS`. |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the Identity Platform ID token expires. |
+| `isNewUser` | `boolean \| null` | No | Whether or not a new Identity Platform account was created for the authenticated user. |
+| `needConfirmation` | `boolean \| null` | No | Whether or not there is an existing Identity Platform user account with the same email address as the current account signed in at the IdP, and the account's email address is not verified at the IdP. The user will need to sign in to the existing Identity Platform account and then link the current credential from the IdP to it. Only present if the "One account per email address" setting is enabled. |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the authenticated user. |
+| `verifiedProvider` | `string[] \| null` | No | A list of provider IDs that the user can sign in to in order to resolve a `need_confirmation` error. Only present if `need_confirmation` is set to `true`. |
+| `firstName` | `string \| null` | No | The first name for the user's account at the IdP. |
+| `oauthTokenSecret` | `string \| null` | No | The OAuth 1.0 token secret from the IdP, if available. Only present for the Twitter provider. |
+
+<AccordionGroup>
+<Accordion title="mfaInfo full type">
+
+```text
+{
+  displayName?: string | null,
+  phoneInfo?: string | null,
+  emailInfo?: {
+    emailAddress?: string | null
+  } | null,
+  totpInfo?: {
+  } | null,
+  unobfuscatedPhoneInfo?: string | null,
+  enrolledAt?: string | null,
+  mfaEnrollmentId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.signInWithPassword
+
+`auth.accounts.signInWithPassword`
+
+Signs in a user with email and password. If the sign-in succeeds, a new Identity Platform ID token and refresh token are issued for the authenticated user
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.accounts.signInWithPassword({
+	apiKey: 'AIzaSyExampleWebApiKey',
+	email: 'ada@example.com',
+	password: 'correct-horse-battery-staple',
+	returnSecureToken: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idToken` | `string` | No | — |
+| `captchaChallenge` | `string` | No | — |
+| `captchaResponse` | `string` | No | The reCAPTCHA token provided by the reCAPTCHA client-side integration. reCAPTCHA Enterprise uses it for risk assessment. Required when reCAPTCHA Enterprise is enabled. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `recaptchaVersion` | `RECAPTCHA_VERSION_UNSPECIFIED \| RECAPTCHA_ENTERPRISE` | No | The reCAPTCHA version of the reCAPTCHA token in the captcha_response. |
+| `instanceId` | `string` | No | — |
+| `clientType` | `CLIENT_TYPE_UNSPECIFIED \| CLIENT_TYPE_WEB \| CLIENT_TYPE_ANDROID \| CLIENT_TYPE_IOS` | No | The client type, web, android or ios. Required when reCAPTCHA Enterprise is enabled. |
+| `email` | `string` | No | Required. The email the user is signing in with. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. |
+| `returnSecureToken` | `boolean` | No | Should always be true. |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the user is signing in to. If not set, the user will sign in to the default Identity Platform instance in the project. |
+| `password` | `string` | No | Required. The password the user provides to sign in to the account. |
+| `pendingIdToken` | `string` | No | — |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | The user's display name stored in the account's attributes. |
+| `userNotifications` | `object[] \| null` | No | Warning notifications for the user. |
+| `mfaInfo` | `object[] \| null` | No | Info on which multi-factor authentication providers are enabled for the account. Present if the user needs to complete the sign-in using multi-factor authentication. |
+| `registered` | `boolean \| null` | No | Whether the email is for an existing account. Always true. |
+| `email` | `string \| null` | No | The email of the authenticated user. Always present in the response. |
+| `refreshToken` | `string \| null` | No | An Identity Platform refresh token for the authenticated user. |
+| `oauthExpireIn` | `number \| null` | No | The access token expiration time in seconds. |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the Identity Platform ID token expires. |
+| `oauthAuthorizationCode` | `string \| null` | No | — |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the authenticated user. |
+| `profilePicture` | `string \| null` | No | The user's profile picture stored in the account's attributes. |
+| `kind` | `string \| null` | No | — |
+| `mfaPendingCredential` | `string \| null` | No | An opaque string that functions as proof that the user has successfully passed the first factor authentication. |
+| `localId` | `string \| null` | No | The ID of the authenticated user. Always present in the response. |
+| `oauthAccessToken` | `string \| null` | No | The OAuth2 access token. |
+
+<AccordionGroup>
+<Accordion title="userNotifications full type">
+
+```text
+{
+  notificationCode?: string | null,
+  notificationMessage?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mfaInfo full type">
+
+```text
+{
+  displayName?: string | null,
+  phoneInfo?: string | null,
+  emailInfo?: {
+    emailAddress?: string | null
+  } | null,
+  totpInfo?: {
+  } | null,
+  unobfuscatedPhoneInfo?: string | null,
+  enrolledAt?: string | null,
+  mfaEnrollmentId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.signInWithPhoneNumber
+
+`auth.accounts.signInWithPhoneNumber`
+
+Completes a phone number authentication attempt. If a user already exists with the given phone number, an ID token is minted for that user
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.accounts.signInWithPhoneNumber({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionInfo` | `string` | No | Encrypted session information from the response of sendVerificationCode. In the case of authenticating with an SMS code this must be specified, but in the case of using a temporary proof it can be unspecified. |
+| `verificationProof` | `string` | No | Do not use. |
+| `operation` | `VERIFY_OP_UNSPECIFIED \| SIGN_UP_OR_IN \| REAUTH \| UPDATE \| LINK` | No | — |
+| `phoneNumber` | `string` | No | The user's phone number to sign in with. This is necessary in the case of uing a temporary proof, in which case it must match the phone number that was authenticated in the request that generated the temporary proof. This field is ignored if a session info is passed. |
+| `code` | `string` | No | User-entered verification code from an SMS sent to the user's phone. |
+| `idToken` | `string` | No | A valid ID token for an Identity Platform account. If passed, this request will link the phone number to the user represented by this ID token if the phone number is not in use, or will reauthenticate the user if the phone number is already linked to the user. |
+| `temporaryProof` | `string` | No | A proof of the phone number verification, provided from a previous signInWithPhoneNumber request. If this is passed, the caller must also pass in the phone_number field the phone number that was verified in the previous request. |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the user is signing in to. If not set, the user will sign in to the default Identity Platform project. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `temporaryProof` | `string \| null` | No | A proof of the phone number verification, provided if a phone authentication is successful but the user operation fails. This happens when the request tries to link a phone number to a user with an ID token or reauthenticate with an ID token but the phone number is linked to a different user. |
+| `verificationProofExpiresIn` | `string \| number \| null` | No | Do not use. |
+| `verificationProof` | `string \| null` | No | Do not use. |
+| `phoneNumber` | `string \| null` | No | Phone number of the authenticated user. Always present in the response. |
+| `temporaryProofExpiresIn` | `string \| number \| null` | No | The number of seconds until the temporary proof expires. |
+| `idToken` | `string \| null` | No | Identity Platform ID token for the authenticated user. |
+| `refreshToken` | `string \| null` | No | Refresh token for the authenticated user. |
+| `localId` | `string \| null` | No | The id of the authenticated user. Present in the case of a successful authentication. In the case when the phone could be verified but the account operation could not be performed, a temporary proof will be returned instead. |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the ID token expires. |
+| `isNewUser` | `boolean \| null` | No | Whether the authenticated user was created by this request. |
+
+
+
+---
+
+## accounts.signUp
+
+`auth.accounts.signUp`
+
+Signs up a new email and password user or anonymous user, or upgrades an anonymous user to email and password. For an admin request with a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control), creates a new anonymous, email and password, or phone number user
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.accounts.signUp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email to assign to the created user. The length of the email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. An anonymous user will be created if not provided. |
+| `password` | `string` | No | The password to assign to the created user. The password must be be at least 6 characters long. If set, the `email` field must also be set. |
+| `photoUrl` | `string` | No | The profile photo url of the user to create. |
+| `instanceId` | `string` | No | — |
+| `targetProjectId` | `string` | No | The project ID of the project which the user should belong to. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). If this is not set, the target project is inferred from the scope associated to the Bearer access token. |
+| `localId` | `string` | No | The ID of the user to create. The ID must be unique within the project that the user is being created under. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant to create a user under. If not set, the user will be created under the default Identity Platform project. |
+| `emailVerified` | `boolean` | No | Whether the user's email is verified. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `captchaChallenge` | `string` | No | — |
+| `mfaInfo` | `object[]` | No | The multi-factor authentication providers for the user to create. |
+| `disabled` | `boolean` | No | Whether the user will be disabled upon creation. Disabled accounts are inaccessible except for requests bearing a Google OAuth2 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `clientType` | `CLIENT_TYPE_UNSPECIFIED \| CLIENT_TYPE_WEB \| CLIENT_TYPE_ANDROID \| CLIENT_TYPE_IOS` | No | The client type: web, Android or iOS. Required when enabling reCAPTCHA enterprise protection. |
+| `displayName` | `string` | No | The display name of the user to be created. |
+| `idToken` | `string` | No | A valid ID token for an Identity Platform user. If set, this request will link the authentication credential to the user represented by this ID token. For a non-admin request, both the `email` and `password` fields must be set. For an admin request, `local_id` must not be set. |
+| `recaptchaVersion` | `RECAPTCHA_VERSION_UNSPECIFIED \| RECAPTCHA_ENTERPRISE` | No | The reCAPTCHA version of the reCAPTCHA token in the captcha_response. |
+| `captchaResponse` | `string` | No | The reCAPTCHA token provided by the reCAPTCHA client-side integration. reCAPTCHA Enterprise uses it for assessment. Required when reCAPTCHA enterprise is enabled. |
+| `phoneNumber` | `string` | No | The phone number of the user to create. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+<AccordionGroup>
+<Accordion title="mfaInfo full type">
+
+```text
+{
+  phoneInfo?: string,
+  displayName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `localId` | `string \| null` | No | The ID of the created user. Always present in the response. |
+| `displayName` | `string \| null` | No | The created user's display name. |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the ID token expires. |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the created user. This field is only set for non-admin requests. |
+| `refreshToken` | `string \| null` | No | An Identity Platform refresh token for the created user. This field is only set for non-admin requests. |
+| `email` | `string \| null` | No | The created user's email. |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## accounts.update
+
+`auth.accounts.update`
+
+Updates account-related information for the specified user by setting specific fields or applying action codes. Requests from administrators and end users are supported
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.accounts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailVerified` | `boolean` | No | Whether the user's email has been verified. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). |
+| `email` | `string` | No | The user's new email to be updated in the account's attributes. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. If [email enumeration protection](https://cloud.google.com/identity-platform/docs/admin/email-enumeration-protection) is enabled, the email cannot be changed by the user without verifying the email first, but it can be changed by an administrator. |
+| `localId` | `string` | No | The ID of the user. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). For requests from end-users, an ID token should be passed instead. |
+| `mfa` | `object` | No | Multi-factor authentication related information. |
+| `captchaChallenge` | `string` | No | — |
+| `phoneNumber` | `string` | No | The phone number to be updated in the account's attributes. |
+| `upgradeToFederatedLogin` | `boolean` | No | Whether the account should be restricted to only using federated login. |
+| `validSince` | `string \| number` | No | Specifies the minimum timestamp in seconds for an Identity Platform ID token to be considered valid. |
+| `lastLoginAt` | `string \| number` | No | The timestamp in milliseconds when the account last logged in. |
+| `captchaResponse` | `string` | No | The response from reCaptcha challenge. This is required when the system detects possible abuse activities. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `createdAt` | `string \| number` | No | The timestamp in milliseconds when the account was created. |
+| `customAttributes` | `string` | No | JSON formatted custom attributes to be stored in the Identity Platform ID token. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). |
+| `provider` | `string[]` | No | The Identity Providers that the account should be associated with. |
+| `tenantId` | `string` | No | The tenant ID of the Identity Platform tenant that the account belongs to. Requests from end users should pass an Identity Platform ID token rather than setting this field. |
+| `instanceId` | `string` | No | — |
+| `deleteProvider` | `string[]` | No | The Identity Providers to unlink from the user's account. |
+| `displayName` | `string` | No | The user's new display name to be updated in the account's attributes. The length of the display name must be less than or equal to 256 characters. |
+| `deleteAttribute` | `(USER_ATTRIBUTE_NAME_UNSPECIFIED \| EMAIL \| DISPLAY_NAME \| PROVIDER \| PHOTO_URL \| PASSWORD \| RAW_USER_INFO)[]` | No | The account's attributes to be deleted. |
+| `targetProjectId` | `string` | No | The project ID for the project that the account belongs to. Specifying this field requires Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). Requests from end users should pass an Identity Platform ID token instead. |
+| `oobCode` | `string` | No | The out-of-band code to be applied on the user's account. The following out-of-band code types are supported: * VERIFY_EMAIL * RECOVER_EMAIL * REVERT_SECOND_FACTOR_ADDITION * VERIFY_AND_CHANGE_EMAIL |
+| `returnSecureToken` | `boolean` | No | Whether or not to return an ID and refresh token. Should always be true. |
+| `password` | `string` | No | The user's new password to be updated in the account's attributes. The password must be at least 6 characters long. |
+| `photoUrl` | `string` | No | The user's new photo URL for the account's profile photo to be updated in the account's attributes. The length of the URL must be less than or equal to 2048 characters. |
+| `idToken` | `string` | No | A valid Identity Platform ID token. Required when attempting to change user-related information. |
+| `linkProviderUserInfo` | `object` | No | Information about the user as provided by various Identity Providers. |
+| `disableUser` | `boolean` | No | If true, marks the account as disabled, meaning the user will no longer be able to sign-in. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+<AccordionGroup>
+<Accordion title="mfa full type">
+
+```text
+{
+  enrollments?: {
+    displayName?: string,
+    phoneInfo?: string,
+    emailInfo?: {
+      emailAddress?: string
+    },
+    totpInfo?: {
+    },
+    enrolledAt?: string,
+    mfaEnrollmentId?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="linkProviderUserInfo full type">
+
+```text
+{
+  providerId?: string,
+  phoneNumber?: string,
+  email?: string,
+  federatedId?: string,
+  rawId?: string,
+  screenName?: string,
+  photoUrl?: string,
+  displayName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | The account's display name. |
+| `passwordHash` | `string \| null` | No | Deprecated. No actual password hash is currently returned. |
+| `emailVerified` | `boolean \| null` | No | Whether the account's email has been verified. |
+| `email` | `string \| null` | No | The account's email address. |
+| `newEmail` | `string \| null` | No | The new email that has been set on the user's account attributes. |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the Identity Platform ID token expires. |
+| `kind` | `string \| null` | No | — |
+| `refreshToken` | `string \| null` | No | A refresh token for the account. This is used for legacy user sign up. |
+| `photoUrl` | `string \| null` | No | The user's photo URL for the account's profile photo. |
+| `localId` | `string \| null` | No | The ID of the authenticated user. |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the account. This is used for legacy user sign up. |
+| `providerUserInfo` | `object[] \| null` | No | The linked Identity Providers on the account. |
+
+<AccordionGroup>
+<Accordion title="providerUserInfo full type">
+
+```text
+{
+  providerId?: string | null,
+  phoneNumber?: string | null,
+  email?: string | null,
+  federatedId?: string | null,
+  rawId?: string | null,
+  screenName?: string | null,
+  photoUrl?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accounts.verifyIosClient
+
+`auth.accounts.verifyIosClient`
+
+Verifies an iOS client is a real iOS device. If the request is valid, a receipt will be sent in the response and a secret will be sent via Apple Push Notification Service
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.accounts.verifyIosClient({ iosBundleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appToken` | `string` | No | A device token that the iOS client gets after registering to APNs (Apple Push Notification service). |
+| `isSandbox` | `boolean` | No | Whether the app token is in the iOS sandbox. If false, the app token is in the production environment. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+| `iosBundleId` | `string` | Yes | The iOS app's bundle id (X-Ios-Bundle-Identifier). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestedTimeout` | `string \| number \| null` | No | Suggested time that the client should wait in seconds for delivery of the push notification. |
+| `receipt` | `string \| null` | No | Receipt of successful app token validation. |
+
+
+
+---
+
+## getProjects
+
+`auth.getProjects`
+
+Gets a project's public Identity Toolkit configuration. (Legacy) This method also supports authenticated calls from a developer to retrieve non-public configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.getProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firebaseAppId` | `string` | No | The Firebase app ID, for applications that use Firebase. This can be found in the Firebase console for your project. If set, a check will be performed to ensure that the app ID is valid for the retrieved project. If not valid, the request will be rejected with a client error. |
+| `clientId` | `string` | No | The RP OAuth client ID. If set, a check will be performed to ensure that the OAuth client is valid for the retrieved project and the request rejected with a client error if not valid. |
+| `delegatedProjectNumber` | `string \| number` | No | Project Number of the delegated project request. This field should only be used as part of the Firebase V1 migration. |
+| `sha1Cert` | `string` | No | SHA-1 Android application cert hash. If set, a check will be performed to ensure that the cert hash is valid for the retrieved project and android_package_name. |
+| `iosBundleId` | `string` | No | iOS bundle id to check against the real ios bundle id. If this field is provided, the action will throw an error if this does not match the real iOS bundle id. |
+| `androidPackageName` | `string` | No | Android package name to check against the real android package name. If this field is provided, and sha1_cert_hash is not provided, the action will throw an error if this does not match the real android package name. |
+| `returnDynamicLink` | `boolean` | No | Whether dynamic link should be returned. |
+| `projectNumber` | `string \| number` | No | Project number of the configuration to retrieve. This field is deprecated and should not be used by new integrations. |
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| null` | No | The project id of the retrieved configuration. |
+| `apiKey` | `string \| null` | No | Google Cloud API key. This field is only returned for authenticated calls from a developer. |
+| `resetPasswordTemplate` | `object \| null` | No | Email template |
+| `allowPasswordUser` | `boolean \| null` | No | Whether to allow password account sign up. This field is only returned for authenticated calls from a developer. |
+| `legacyResetPasswordTemplate` | `object \| null` | No | Email template |
+| `verifyEmailTemplate` | `object \| null` | No | Email template |
+| `enableAnonymousUser` | `boolean \| null` | No | Whether anonymous user is enabled. This field is only returned for authenticated calls from a developer. |
+| `useEmailSending` | `boolean \| null` | No | Whether to use email sending. This field is only returned for authenticated calls from a developer. |
+| `changeEmailTemplate` | `object \| null` | No | Email template |
+| `revertSecondFactorAdditionTemplate` | `object \| null` | No | Email template |
+| `authorizedDomains` | `string[] \| null` | No | Authorized domains for widget redirect. |
+| `dynamicLinksDomain` | `string \| null` | No | The Firebase Dynamic Links domain used to construct links for redirects to native apps. |
+| `idpConfig` | `object[] \| null` | No | OAuth2 provider config. This field is only returned for authenticated calls from a developer. |
+
+<AccordionGroup>
+<Accordion title="resetPasswordTemplate full type">
+
+```text
+{
+  customized?: boolean | null,
+  from?: string | null,
+  locale?: string | null,
+  disabled?: boolean | null,
+  fromDisplayName?: string | null,
+  fromLocalPart?: string | null,
+  subject?: string | null,
+  replyTo?: string | null,
+  body?: string | null,
+  format?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="legacyResetPasswordTemplate full type">
+
+```text
+{
+  customized?: boolean | null,
+  from?: string | null,
+  locale?: string | null,
+  disabled?: boolean | null,
+  fromDisplayName?: string | null,
+  fromLocalPart?: string | null,
+  subject?: string | null,
+  replyTo?: string | null,
+  body?: string | null,
+  format?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verifyEmailTemplate full type">
+
+```text
+{
+  customized?: boolean | null,
+  from?: string | null,
+  locale?: string | null,
+  disabled?: boolean | null,
+  fromDisplayName?: string | null,
+  fromLocalPart?: string | null,
+  subject?: string | null,
+  replyTo?: string | null,
+  body?: string | null,
+  format?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changeEmailTemplate full type">
+
+```text
+{
+  customized?: boolean | null,
+  from?: string | null,
+  locale?: string | null,
+  disabled?: boolean | null,
+  fromDisplayName?: string | null,
+  fromLocalPart?: string | null,
+  subject?: string | null,
+  replyTo?: string | null,
+  body?: string | null,
+  format?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="revertSecondFactorAdditionTemplate full type">
+
+```text
+{
+  customized?: boolean | null,
+  from?: string | null,
+  locale?: string | null,
+  disabled?: boolean | null,
+  fromDisplayName?: string | null,
+  fromLocalPart?: string | null,
+  subject?: string | null,
+  replyTo?: string | null,
+  body?: string | null,
+  format?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="idpConfig full type">
+
+```text
+{
+  secret?: string | null,
+  experimentPercent?: number | null,
+  enabled?: boolean | null,
+  whitelistedAudiences?: string[] | null,
+  provider?: string | null,
+  clientId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPublicKeys
+
+`auth.getPublicKeys`
+
+Retrieves public keys of the legacy Identity Toolkit token signer to enable third parties to verify the legacy ID token. For now the X509 pem cert is the only format supported
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.getPublicKeys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## getRecaptchaParams
+
+`auth.getRecaptchaParams`
+
+Gets parameters needed for generating a reCAPTCHA challenge
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.getRecaptchaParams({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `producerProjectNumber` | `string \| null` | No | The producer project number used to generate PIA tokens |
+| `recaptchaStoken` | `string \| null` | No | — |
+| `recaptchaSiteKey` | `string \| null` | No | The reCAPTCHA v2 site key used to invoke the reCAPTCHA service. Always present. |
+
+
+
+---
+
+## getSessionCookiePublicKeys
+
+`auth.getSessionCookiePublicKeys`
+
+Retrieves the set of public keys of the session cookie JSON Web Token (JWT) signer that can be used to validate the session cookie created through createSessionCookie
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.getSessionCookiePublicKeys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKey` | `string` | No | The project's Web API key (Firebase console &gt; Project settings &gt; General). The client sign-in calls need it; with the service account alone Google may refuse them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[] \| null` | No | Public keys of the session cookie signer, formatted as [JSON Web Keys (JWK)](https://tools.ietf.org/html/rfc7517). |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  n?: string | null,
+  e?: string | null,
+  kty?: string | null,
+  kid?: string | null,
+  use?: string | null,
+  alg?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.accounts.batchCreate
+
+`auth.projects.accounts.batchCreate`
+
+Uploads multiple accounts into the Google Cloud project. If there is a problem uploading one or more of the accounts, the rest will be uploaded, and a list of the errors will be returned
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.projects.accounts.batchCreate({ targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The Project ID of the Identity Platform project which the account belongs to. Format: `<id>`. |
+| `cpuMemCost` | `number` | No | The CPU memory cost parameter to be used by the STANDARD_SCRYPT hashing function. This parameter, along with block_size and cpu_mem_cost help tune the resources needed to hash a password, and should be tuned as processor speeds and memory technologies advance. |
+| `hashAlgorithm` | `string` | No | Required. The hashing function used to hash the account passwords. Must be one of the following: * HMAC_SHA256 * HMAC_SHA1 * HMAC_MD5 * SCRYPT * PBKDF_SHA1 * MD5 * HMAC_SHA512 * SHA1 * BCRYPT * PBKDF2_SHA256 * SHA256 * SHA512 * STANDARD_SCRYPT * ARGON2 |
+| `passwordHashOrder` | `UNSPECIFIED_ORDER \| SALT_AND_PASSWORD \| PASSWORD_AND_SALT` | No | Password and salt order when verify password. |
+| `parallelization` | `number` | No | The parallelization cost parameter to be used by the STANDARD_SCRYPT hashing function. This parameter, along with block_size and cpu_mem_cost help tune the resources needed to hash a password, and should be tuned as processor speeds and memory technologies advance. |
+| `dkLen` | `number` | No | The desired key length for the STANDARD_SCRYPT hashing function. Must be at least 1. |
+| `saltSeparator` | `string` | No | One or more bytes to be inserted between the salt and plain text password. For stronger security, this should be a single non-printable character. (base64) |
+| `users` | `object[]` | No | A list of accounts to upload. `local_id` is required for each user; everything else is optional. |
+| `signerKey` | `string` | No | The signer key used to hash the password. Required for the following hashing functions: * SCRYPT, * HMAC_MD5, * HMAC_SHA1, * HMAC_SHA256, * HMAC_SHA512 (base64) |
+| `sanityCheck` | `boolean` | No | If true, the service will do the following list of checks before an account is uploaded: * Duplicate emails * Duplicate federated IDs * Federated ID provider validation If the duplication exists within the list of accounts to be uploaded, it will prevent the entire list from being uploaded. If the email or federated ID is a duplicate of a user already within the project/tenant, the account will not be uploaded, but the rest of the accounts will be unaffected. If false, these checks will be skipped. |
+| `rounds` | `number` | No | The number of rounds used for hash calculation. Only required for the following hashing functions: * MD5 * SHA1 * SHA256 * SHA512 * PBKDF_SHA1 * PBKDF2_SHA256 * SCRYPT |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the account belongs to. |
+| `memoryCost` | `number` | No | Memory cost for hash calculation. Only required when the hashing function is SCRYPT. |
+| `argon2Parameters` | `object` | No | The parameters for Argon2 hashing algorithm. |
+| `blockSize` | `number` | No | The block size parameter used by the STANDARD_SCRYPT hashing function. This parameter, along with parallelization and cpu_mem_cost help tune the resources needed to hash a password, and should be tuned as processor speeds and memory technologies advance. |
+| `allowOverwrite` | `boolean` | No | Whether to overwrite an existing account in Identity Platform with a matching `local_id` in the request. If true, the existing account will be overwritten. If false, an error will be returned. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  passwordUpdatedAt?: number,
+  salt?: string,
+  phoneNumber?: string,
+  photoUrl?: string,
+  mfaInfo?: {
+    displayName?: string,
+    phoneInfo?: string,
+    emailInfo?: {
+      emailAddress?: string
+    },
+    totpInfo?: {
+    },
+    enrolledAt?: string,
+    mfaEnrollmentId?: string
+  }[],
+  emailVerified?: boolean,
+  localId?: string,
+  email?: string,
+  rawPassword?: string,
+  customAttributes?: string,
+  lastLoginAt?: string | number,
+  tenantId?: string,
+  displayName?: string,
+  initialEmail?: string,
+  createdAt?: string | number,
+  version?: number,
+  lastRefreshAt?: string,
+  validSince?: string | number,
+  providerUserInfo?: {
+    providerId?: string,
+    phoneNumber?: string,
+    email?: string,
+    federatedId?: string,
+    rawId?: string,
+    screenName?: string,
+    photoUrl?: string,
+    displayName?: string
+  }[],
+  disabled?: boolean,
+  passwordHash?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="argon2Parameters full type">
+
+```text
+{
+  associatedData?: string,
+  iterations?: number,
+  hashLengthBytes?: number,
+  parallelism?: number,
+  memoryCostKib?: number,
+  version?: VERSION_UNSPECIFIED | VERSION_10 | VERSION_13,
+  hashType?: HASH_TYPE_UNSPECIFIED | ARGON2_D | ARGON2_ID | ARGON2_I
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `object[] \| null` | No | Detailed error info for accounts that cannot be uploaded. |
+| `kind` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  index?: number | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.accounts.batchDelete
+
+`auth.projects.accounts.batchDelete`
+
+Batch deletes multiple accounts. For accounts that fail to be deleted, error info is contained in the response
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.auth.projects.accounts.batchDelete({ targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | If `tenant_id` is specified, the ID of the Google Cloud project that the Identity Platform tenant belongs to. Otherwise, the ID of the Google Cloud project that accounts belong to. Format: `<id>`. |
+| `tenantId` | `string` | No | If the accounts belong to an Identity Platform tenant, the ID of the tenant. If the accounts belong to a default Identity Platform project, the field is not needed. |
+| `force` | `boolean` | No | Whether to force deleting accounts that are not in disabled state. If false, only disabled accounts will be deleted, and accounts that are not disabled will be added to the `errors`. |
+| `localIds` | `string[]` | No | Required. List of user IDs to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Detailed error info for accounts that cannot be deleted. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  message?: string | null,
+  localId?: string | null,
+  index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.accounts.batchGet
+
+`auth.projects.accounts.batchGet`
+
+Download account information for all accounts on the project in a paginated manner. To use this method requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.projects.accounts.batchGet({ targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant the accounts belongs to. If not specified, accounts on the Identity Platform project are returned. |
+| `maxResults` | `number` | No | The maximum number of results to return. Must be at least 1 and no greater than 1000. By default, it is 20. |
+| `nextPageToken` | `string` | No | The pagination token from the response of a previous request. |
+| `targetProjectId` | `string` | Yes | If `tenant_id` is specified, the ID of the Google Cloud project that the Identity Platform tenant belongs to. Otherwise, the ID of the Google Cloud project that the accounts belong to. Format: `<id>`. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | All accounts belonging to the project/tenant limited by max_results in the request. |
+| `nextPageToken` | `string \| null` | No | If there are more accounts to be downloaded, a token that can be passed back to DownloadAccount to get more accounts. Otherwise, this is blank. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  screenName?: string | null,
+  passwordUpdatedAt?: number | null,
+  dateOfBirth?: string | null,
+  salt?: string | null,
+  phoneNumber?: string | null,
+  photoUrl?: string | null,
+  mfaInfo?: {
+    displayName?: string | null,
+    phoneInfo?: string | null,
+    emailInfo?: {
+      emailAddress?: string | null
+    } | null,
+    totpInfo?: {
+    } | null,
+    unobfuscatedPhoneInfo?: string | null,
+    enrolledAt?: string | null,
+    mfaEnrollmentId?: string | null
+  }[] | null,
+  emailVerified?: boolean | null,
+  localId?: string | null,
+  email?: string | null,
+  rawPassword?: string | null,
+  customAttributes?: string | null,
+  lastLoginAt?: string | number | null,
+  tenantId?: string | null,
+  displayName?: string | null,
+  initialEmail?: string | null,
+  timeZone?: string | null,
+  language?: string | null,
+  createdAt?: string | number | null,
+  version?: number | null,
+  lastRefreshAt?: string | null,
+  emailLinkSignin?: boolean | null,
+  validSince?: string | number | null,
+  customAuth?: boolean | null,
+  providerUserInfo?: {
+    providerId?: string | null,
+    phoneNumber?: string | null,
+    email?: string | null,
+    federatedId?: string | null,
+    rawId?: string | null,
+    screenName?: string | null,
+    photoUrl?: string | null,
+    displayName?: string | null
+  }[] | null,
+  disabled?: boolean | null,
+  passwordHash?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.accounts.create
+
+`auth.projects.accounts.create`
+
+Signs up a new email and password user or anonymous user, or upgrades an anonymous user to email and password. For an admin request with a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control), creates a new anonymous, email and password, or phone number user
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.projects.accounts.create({ targetProjectId: 'demo-project', email: 'ada@example.com', password: 'correct-horse-battery-staple' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The project ID of the project which the user should belong to. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). If this is not set, the target project is inferred from the scope associated to the Bearer access token. Format: `<id>`. |
+| `email` | `string` | No | The email to assign to the created user. The length of the email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. An anonymous user will be created if not provided. |
+| `password` | `string` | No | The password to assign to the created user. The password must be be at least 6 characters long. If set, the `email` field must also be set. |
+| `photoUrl` | `string` | No | The profile photo url of the user to create. |
+| `instanceId` | `string` | No | — |
+| `body_targetProjectId` | `string` | No | The project ID of the project which the user should belong to. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). If this is not set, the target project is inferred from the scope associated to the Bearer access token. |
+| `localId` | `string` | No | The ID of the user to create. The ID must be unique within the project that the user is being created under. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `tenantId` | `string` | No | The ID of the Identity Platform tenant to create a user under. If not set, the user will be created under the default Identity Platform project. |
+| `emailVerified` | `boolean` | No | Whether the user's email is verified. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `captchaChallenge` | `string` | No | — |
+| `mfaInfo` | `object[]` | No | The multi-factor authentication providers for the user to create. |
+| `disabled` | `boolean` | No | Whether the user will be disabled upon creation. Disabled accounts are inaccessible except for requests bearing a Google OAuth2 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `clientType` | `CLIENT_TYPE_UNSPECIFIED \| CLIENT_TYPE_WEB \| CLIENT_TYPE_ANDROID \| CLIENT_TYPE_IOS` | No | The client type: web, Android or iOS. Required when enabling reCAPTCHA enterprise protection. |
+| `displayName` | `string` | No | The display name of the user to be created. |
+| `idToken` | `string` | No | A valid ID token for an Identity Platform user. If set, this request will link the authentication credential to the user represented by this ID token. For a non-admin request, both the `email` and `password` fields must be set. For an admin request, `local_id` must not be set. |
+| `recaptchaVersion` | `RECAPTCHA_VERSION_UNSPECIFIED \| RECAPTCHA_ENTERPRISE` | No | The reCAPTCHA version of the reCAPTCHA token in the captcha_response. |
+| `captchaResponse` | `string` | No | The reCAPTCHA token provided by the reCAPTCHA client-side integration. reCAPTCHA Enterprise uses it for assessment. Required when reCAPTCHA enterprise is enabled. |
+| `phoneNumber` | `string` | No | The phone number of the user to create. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+
+<AccordionGroup>
+<Accordion title="mfaInfo full type">
+
+```text
+{
+  phoneInfo?: string,
+  displayName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `localId` | `string \| null` | No | The ID of the created user. Always present in the response. |
+| `displayName` | `string \| null` | No | The created user's display name. |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the ID token expires. |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the created user. This field is only set for non-admin requests. |
+| `refreshToken` | `string \| null` | No | An Identity Platform refresh token for the created user. This field is only set for non-admin requests. |
+| `email` | `string \| null` | No | The created user's email. |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## projects.accounts.delete
+
+`auth.projects.accounts.delete`
+
+Deletes a user's account
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.auth.projects.accounts.delete({ targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The ID of the project which the account belongs to. Should only be specified in authenticated requests that specify local_id of an account. Format: `<id>`. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `body_targetProjectId` | `string` | No | The ID of the project which the account belongs to. Should only be specified in authenticated requests that specify local_id of an account. |
+| `idToken` | `string` | No | The Identity Platform ID token of the account to delete. Require to be specified for requests from end users that lack Google OAuth 2.0 credential. Authenticated requests bearing a Google OAuth2 credential with proper permissions may pass local_id to specify the account to delete alternatively. |
+| `tenantId` | `string` | No | The ID of the tenant that the account belongs to, if applicable. Only require to be specified for authenticated requests bearing a Google OAuth 2.0 credential that specify local_id of an account that belongs to an Identity Platform tenant. |
+| `localId` | `string` | No | The ID of user account to delete. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). Requests from users lacking the credential should pass an ID token instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## projects.accounts.lookup
+
+`auth.projects.accounts.lookup`
+
+Gets account information for all matched accounts. For an end user request, retrieves the account of the end user
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.projects.accounts.lookup({ targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The ID of the Google Cloud project that the account or the Identity Platform tenant specified by `tenant_id` belongs to. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). Format: `<id>`. |
+| `phoneNumber` | `string[]` | No | The phone number of one or more accounts to fetch. Should only be specified by authenticated requests from a developer and should be in E.164 format, for example, +15555555555. |
+| `tenantId` | `string` | No | The ID of the tenant that the account belongs to. Should only be specified by authenticated requests from a developer. |
+| `initialEmail` | `string[]` | No | The initial email of one or more accounts to fetch. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. Should only be specified by authenticated requests from a developer. |
+| `body_targetProjectId` | `string` | No | The ID of the Google Cloud project that the account or the Identity Platform tenant specified by `tenant_id` belongs to. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `email` | `string[]` | No | The email address of one or more accounts to fetch. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. Should only be specified by authenticated requests from a developer. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `localId` | `string[]` | No | The ID of one or more accounts to fetch. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `idToken` | `string` | No | The Identity Platform ID token of the account to fetch. Require to be specified for requests from end users. |
+| `federatedUserId` | `object[]` | No | The federated user identifier of one or more accounts to fetch. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+
+<AccordionGroup>
+<Accordion title="federatedUserId full type">
+
+```text
+{
+  rawId?: string,
+  providerId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | The information of specific user account(s) matching the parameters in the request. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  screenName?: string | null,
+  passwordUpdatedAt?: number | null,
+  dateOfBirth?: string | null,
+  salt?: string | null,
+  phoneNumber?: string | null,
+  photoUrl?: string | null,
+  mfaInfo?: {
+    displayName?: string | null,
+    phoneInfo?: string | null,
+    emailInfo?: {
+      emailAddress?: string | null
+    } | null,
+    totpInfo?: {
+    } | null,
+    unobfuscatedPhoneInfo?: string | null,
+    enrolledAt?: string | null,
+    mfaEnrollmentId?: string | null
+  }[] | null,
+  emailVerified?: boolean | null,
+  localId?: string | null,
+  email?: string | null,
+  rawPassword?: string | null,
+  customAttributes?: string | null,
+  lastLoginAt?: string | number | null,
+  tenantId?: string | null,
+  displayName?: string | null,
+  initialEmail?: string | null,
+  timeZone?: string | null,
+  language?: string | null,
+  createdAt?: string | number | null,
+  version?: number | null,
+  lastRefreshAt?: string | null,
+  emailLinkSignin?: boolean | null,
+  validSince?: string | number | null,
+  customAuth?: boolean | null,
+  providerUserInfo?: {
+    providerId?: string | null,
+    phoneNumber?: string | null,
+    email?: string | null,
+    federatedId?: string | null,
+    rawId?: string | null,
+    screenName?: string | null,
+    photoUrl?: string | null,
+    displayName?: string | null
+  }[] | null,
+  disabled?: boolean | null,
+  passwordHash?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.accounts.query
+
+`auth.projects.accounts.query`
+
+Looks up user accounts within a project or a tenant based on conditions in the request
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.projects.accounts.query({ targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The ID of the project to which the result is scoped. Format: `<id>`. |
+| `returnUserInfo` | `boolean` | No | If `true`, this request will return the accounts matching the query. If `false`, only the __count__ of accounts matching the query will be returned. Defaults to `true`. |
+| `limit` | `string \| number` | No | The maximum number of accounts to return with an upper limit of __500__. Defaults to _500_. Only valid when `return_user_info` is set to `true`. |
+| `sortBy` | `SORT_BY_FIELD_UNSPECIFIED \| USER_ID \| NAME \| CREATED_AT \| LAST_LOGIN_AT \| USER_EMAIL` | No | The field to use for sorting user accounts. Defaults to `USER_ID`. Note: when `phone_number` is specified in `expression`, the result ignores the sorting. Only valid when `return_user_info` is set to `true`. |
+| `expression` | `object[]` | No | Query conditions used to filter results. If more than one is passed, only the first SqlExpression is evaluated. |
+| `tenantId` | `string` | No | The ID of the tenant to which the result is scoped. |
+| `order` | `ORDER_UNSPECIFIED \| ASC \| DESC` | No | The order for sorting query result. Defaults to __ascending__ order. Only valid when `return_user_info` is set to `true`. |
+| `offset` | `string \| number` | No | The number of accounts to skip from the beginning of matching records. Only valid when `return_user_info` is set to `true`. |
+
+<AccordionGroup>
+<Accordion title="expression full type">
+
+```text
+{
+  userId?: string,
+  phoneNumber?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordsCount` | `string \| number \| null` | No | If `return_user_info` in the request is true, this is the number of returned accounts in this message. Otherwise, this is the total number of accounts matching the query. |
+| `userInfo` | `object[] \| null` | No | If `return_user_info` in the request is true, this is the accounts matching the query. |
+
+<AccordionGroup>
+<Accordion title="userInfo full type">
+
+```text
+{
+  screenName?: string | null,
+  passwordUpdatedAt?: number | null,
+  dateOfBirth?: string | null,
+  salt?: string | null,
+  phoneNumber?: string | null,
+  photoUrl?: string | null,
+  mfaInfo?: {
+    displayName?: string | null,
+    phoneInfo?: string | null,
+    emailInfo?: {
+      emailAddress?: string | null
+    } | null,
+    totpInfo?: {
+    } | null,
+    unobfuscatedPhoneInfo?: string | null,
+    enrolledAt?: string | null,
+    mfaEnrollmentId?: string | null
+  }[] | null,
+  emailVerified?: boolean | null,
+  localId?: string | null,
+  email?: string | null,
+  rawPassword?: string | null,
+  customAttributes?: string | null,
+  lastLoginAt?: string | number | null,
+  tenantId?: string | null,
+  displayName?: string | null,
+  initialEmail?: string | null,
+  timeZone?: string | null,
+  language?: string | null,
+  createdAt?: string | number | null,
+  version?: number | null,
+  lastRefreshAt?: string | null,
+  emailLinkSignin?: boolean | null,
+  validSince?: string | number | null,
+  customAuth?: boolean | null,
+  providerUserInfo?: {
+    providerId?: string | null,
+    phoneNumber?: string | null,
+    email?: string | null,
+    federatedId?: string | null,
+    rawId?: string | null,
+    screenName?: string | null,
+    photoUrl?: string | null,
+    displayName?: string | null
+  }[] | null,
+  disabled?: boolean | null,
+  passwordHash?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.accounts.sendOobCode
+
+`auth.projects.accounts.sendOobCode`
+
+Sends an out-of-band confirmation code for an account. Requests from a authenticated request can optionally return a link including the OOB code instead of sending it
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.auth.projects.accounts.sendOobCode({ targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The Project ID of the Identity Platform project which the account belongs to. To specify this field, it requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). Format: `<id>`. |
+| `captchaResp` | `string` | No | For a PASSWORD_RESET request, a reCaptcha response is required when the system detects possible abuse activity. In those cases, this is the response from the reCaptcha challenge used to verify the caller. |
+| `email` | `string` | No | The account's email address to send the OOB code to, and generally the email address of the account that needs to be updated. Required for PASSWORD_RESET, EMAIL_SIGNIN, and VERIFY_EMAIL. Only required for VERIFY_AND_CHANGE_EMAIL requests when return_oob_link is set to true. In this case, it is the original email of the user. |
+| `clientType` | `CLIENT_TYPE_UNSPECIFIED \| CLIENT_TYPE_WEB \| CLIENT_TYPE_ANDROID \| CLIENT_TYPE_IOS` | No | The client type: web, Android or iOS. Required when reCAPTCHA Enterprise protection is enabled. |
+| `body_targetProjectId` | `string` | No | The Project ID of the Identity Platform project which the account belongs to. To specify this field, it requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `continueUrl` | `string` | No | The Url to continue after user clicks the link sent in email. This is the url that will allow the web widget to handle the OOB code. |
+| `tenantId` | `string` | No | The tenant ID of the Identity Platform tenant the account belongs to. |
+| `androidMinimumVersion` | `string` | No | If an associated android app can handle the OOB code, the minimum version of the app. If the version on the device is lower than this version then the user is taken to Google Play Store to upgrade the app. |
+| `dynamicLinkDomain` | `string` | No | In order to ensure that the url used can be easily opened up in iOS or android, we create a [Firebase Dynamic Link](https://firebase.google.com/docs/dynamic-links). Most Identity Platform projects will only have one Dynamic Link domain enabled, and can leave this field blank. This field contains a specified Dynamic Link domain for projects that have multiple enabled. |
+| `idToken` | `string` | No | An ID token for the account. It is required for VERIFY_AND_CHANGE_EMAIL and VERIFY_EMAIL requests unless return_oob_link is set to true. |
+| `challenge` | `string` | No | — |
+| `requestType` | `OOB_REQ_TYPE_UNSPECIFIED \| PASSWORD_RESET \| OLD_EMAIL_AGREE \| NEW_EMAIL_ACCEPT \| VERIFY_EMAIL \| RECOVER_EMAIL \| EMAIL_SIGNIN \| VERIFY_AND_CHANGE_EMAIL \| REVERT_SECOND_FACTOR_ADDITION` | No | Required. The type of out-of-band (OOB) code to send. Depending on this value, other fields in this request will be required and/or have different meanings. There are 4 different OOB codes that can be sent: * PASSWORD_RESET * EMAIL_SIGNIN * VERIFY_EMAIL * VERIFY_AND_CHANGE_EMAIL |
+| `canHandleCodeInApp` | `boolean` | No | When set to true, the OOB code link will be be sent as a Universal Link or an Android App Link and will be opened by the corresponding app if installed. If not set, or set to false, the OOB code will be sent to the web widget first and then on continue will redirect to the app if installed. |
+| `newEmail` | `string` | No | The email address the account is being updated to. Required only for VERIFY_AND_CHANGE_EMAIL requests. |
+| `iOSBundleId` | `string` | No | If an associated iOS app can handle the OOB code, the iOS bundle id of this app. This will allow the correct app to open if it is already installed. |
+| `iOSAppStoreId` | `string` | No | If an associated iOS app can handle the OOB code, the App Store id of this app. This will allow App Store to open to the correct app if the app is not yet installed. |
+| `recaptchaVersion` | `RECAPTCHA_VERSION_UNSPECIFIED \| RECAPTCHA_ENTERPRISE` | No | The reCAPTCHA version of the reCAPTCHA token in the captcha_response. |
+| `androidPackageName` | `string` | No | If an associated android app can handle the OOB code, the Android package name of the android app that will handle the callback when this OOB code is used. This will allow the correct app to open if it is already installed, or allow Google Play Store to open to the correct app if it is not yet installed. |
+| `userIp` | `string` | No | The IP address of the caller. Required only for PASSWORD_RESET requests. |
+| `linkDomain` | `string` | No | Optional. In order to ensure that the url used can be easily opened in iOS or Android, we create a Hosting link '/__/auth/links'. This optional field contains the domain to use when constructing a Hosting link. If not set, '.firebaseapp.com' domain will be used. |
+| `androidInstallApp` | `boolean` | No | If an associated android app can handle the OOB code, whether or not to install the android app on the device where the link is opened if the app is not already installed. |
+| `returnOobLink` | `boolean` | No | Whether the confirmation link containing the OOB code should be returned in the response (no email is sent). Used when a developer wants to construct the email template and send it on their own. By default this is false; to specify this field, and to set it to true, it requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `email` | `string \| null` | No | If return_oob_link is false in the request, the email address the verification was sent to. |
+| `oobLink` | `string \| null` | No | If return_oob_link is true in the request, the OOB link to be sent to the user. This returns the constructed link including [Firebase Dynamic Link](https://firebase.google.com/docs/dynamic-links) related parameters. |
+| `oobCode` | `string \| null` | No | If return_oob_link is true in the request, the OOB code to send. |
+
+
+
+---
+
+## projects.accounts.update
+
+`auth.projects.accounts.update`
+
+Updates account-related information for the specified user by setting specific fields or applying action codes. Requests from administrators and end users are supported
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.projects.accounts.update({ targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The project ID for the project that the account belongs to. Specifying this field requires Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). Requests from end users should pass an Identity Platform ID token instead. Format: `<id>`. |
+| `emailVerified` | `boolean` | No | Whether the user's email has been verified. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). |
+| `email` | `string` | No | The user's new email to be updated in the account's attributes. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. If [email enumeration protection](https://cloud.google.com/identity-platform/docs/admin/email-enumeration-protection) is enabled, the email cannot be changed by the user without verifying the email first, but it can be changed by an administrator. |
+| `localId` | `string` | No | The ID of the user. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). For requests from end-users, an ID token should be passed instead. |
+| `mfa` | `object` | No | Multi-factor authentication related information. |
+| `captchaChallenge` | `string` | No | — |
+| `phoneNumber` | `string` | No | The phone number to be updated in the account's attributes. |
+| `upgradeToFederatedLogin` | `boolean` | No | Whether the account should be restricted to only using federated login. |
+| `validSince` | `string \| number` | No | Specifies the minimum timestamp in seconds for an Identity Platform ID token to be considered valid. |
+| `lastLoginAt` | `string \| number` | No | The timestamp in milliseconds when the account last logged in. |
+| `captchaResponse` | `string` | No | The response from reCaptcha challenge. This is required when the system detects possible abuse activities. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `createdAt` | `string \| number` | No | The timestamp in milliseconds when the account was created. |
+| `customAttributes` | `string` | No | JSON formatted custom attributes to be stored in the Identity Platform ID token. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). |
+| `provider` | `string[]` | No | The Identity Providers that the account should be associated with. |
+| `tenantId` | `string` | No | The tenant ID of the Identity Platform tenant that the account belongs to. Requests from end users should pass an Identity Platform ID token rather than setting this field. |
+| `instanceId` | `string` | No | — |
+| `deleteProvider` | `string[]` | No | The Identity Providers to unlink from the user's account. |
+| `displayName` | `string` | No | The user's new display name to be updated in the account's attributes. The length of the display name must be less than or equal to 256 characters. |
+| `deleteAttribute` | `(USER_ATTRIBUTE_NAME_UNSPECIFIED \| EMAIL \| DISPLAY_NAME \| PROVIDER \| PHOTO_URL \| PASSWORD \| RAW_USER_INFO)[]` | No | The account's attributes to be deleted. |
+| `body_targetProjectId` | `string` | No | The project ID for the project that the account belongs to. Specifying this field requires Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). Requests from end users should pass an Identity Platform ID token instead. |
+| `oobCode` | `string` | No | The out-of-band code to be applied on the user's account. The following out-of-band code types are supported: * VERIFY_EMAIL * RECOVER_EMAIL * REVERT_SECOND_FACTOR_ADDITION * VERIFY_AND_CHANGE_EMAIL |
+| `returnSecureToken` | `boolean` | No | Whether or not to return an ID and refresh token. Should always be true. |
+| `password` | `string` | No | The user's new password to be updated in the account's attributes. The password must be at least 6 characters long. |
+| `photoUrl` | `string` | No | The user's new photo URL for the account's profile photo to be updated in the account's attributes. The length of the URL must be less than or equal to 2048 characters. |
+| `idToken` | `string` | No | A valid Identity Platform ID token. Required when attempting to change user-related information. |
+| `linkProviderUserInfo` | `object` | No | Information about the user as provided by various Identity Providers. |
+| `disableUser` | `boolean` | No | If true, marks the account as disabled, meaning the user will no longer be able to sign-in. |
+
+<AccordionGroup>
+<Accordion title="mfa full type">
+
+```text
+{
+  enrollments?: {
+    displayName?: string,
+    phoneInfo?: string,
+    emailInfo?: {
+      emailAddress?: string
+    },
+    totpInfo?: {
+    },
+    enrolledAt?: string,
+    mfaEnrollmentId?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="linkProviderUserInfo full type">
+
+```text
+{
+  providerId?: string,
+  phoneNumber?: string,
+  email?: string,
+  federatedId?: string,
+  rawId?: string,
+  screenName?: string,
+  photoUrl?: string,
+  displayName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | The account's display name. |
+| `passwordHash` | `string \| null` | No | Deprecated. No actual password hash is currently returned. |
+| `emailVerified` | `boolean \| null` | No | Whether the account's email has been verified. |
+| `email` | `string \| null` | No | The account's email address. |
+| `newEmail` | `string \| null` | No | The new email that has been set on the user's account attributes. |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the Identity Platform ID token expires. |
+| `kind` | `string \| null` | No | — |
+| `refreshToken` | `string \| null` | No | A refresh token for the account. This is used for legacy user sign up. |
+| `photoUrl` | `string \| null` | No | The user's photo URL for the account's profile photo. |
+| `localId` | `string \| null` | No | The ID of the authenticated user. |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the account. This is used for legacy user sign up. |
+| `providerUserInfo` | `object[] \| null` | No | The linked Identity Providers on the account. |
+
+<AccordionGroup>
+<Accordion title="providerUserInfo full type">
+
+```text
+{
+  providerId?: string | null,
+  phoneNumber?: string | null,
+  email?: string | null,
+  federatedId?: string | null,
+  rawId?: string | null,
+  screenName?: string | null,
+  photoUrl?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.createSessionCookie
+
+`auth.projects.createSessionCookie`
+
+Creates a session cookie for the given Identity Platform ID token. The session cookie is used by the client to preserve the user's login state
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.auth.projects.createSessionCookie({ targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The ID of the project that the account belongs to. Format: `<id>`. |
+| `idToken` | `string` | No | Required. A valid Identity Platform ID token. |
+| `validDuration` | `string \| number` | No | The number of seconds until the session cookie expires. Specify a duration in seconds, between five minutes and fourteen days, inclusively. |
+| `tenantId` | `string` | No | The tenant ID of the Identity Platform tenant the account belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionCookie` | `string \| null` | No | The session cookie that has been created from the Identity Platform ID token specified in the request. It is in the form of a JSON Web Token (JWT). Always present. |
+
+
+
+---
+
+## projects.queryAccounts
+
+`auth.projects.queryAccounts`
+
+Looks up user accounts within a project or a tenant based on conditions in the request
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.projects.queryAccounts({ targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The ID of the project to which the result is scoped. Format: `<id>`. |
+| `returnUserInfo` | `boolean` | No | If `true`, this request will return the accounts matching the query. If `false`, only the __count__ of accounts matching the query will be returned. Defaults to `true`. |
+| `limit` | `string \| number` | No | The maximum number of accounts to return with an upper limit of __500__. Defaults to _500_. Only valid when `return_user_info` is set to `true`. |
+| `sortBy` | `SORT_BY_FIELD_UNSPECIFIED \| USER_ID \| NAME \| CREATED_AT \| LAST_LOGIN_AT \| USER_EMAIL` | No | The field to use for sorting user accounts. Defaults to `USER_ID`. Note: when `phone_number` is specified in `expression`, the result ignores the sorting. Only valid when `return_user_info` is set to `true`. |
+| `expression` | `object[]` | No | Query conditions used to filter results. If more than one is passed, only the first SqlExpression is evaluated. |
+| `tenantId` | `string` | No | The ID of the tenant to which the result is scoped. |
+| `order` | `ORDER_UNSPECIFIED \| ASC \| DESC` | No | The order for sorting query result. Defaults to __ascending__ order. Only valid when `return_user_info` is set to `true`. |
+| `offset` | `string \| number` | No | The number of accounts to skip from the beginning of matching records. Only valid when `return_user_info` is set to `true`. |
+
+<AccordionGroup>
+<Accordion title="expression full type">
+
+```text
+{
+  userId?: string,
+  phoneNumber?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordsCount` | `string \| number \| null` | No | If `return_user_info` in the request is true, this is the number of returned accounts in this message. Otherwise, this is the total number of accounts matching the query. |
+| `userInfo` | `object[] \| null` | No | If `return_user_info` in the request is true, this is the accounts matching the query. |
+
+<AccordionGroup>
+<Accordion title="userInfo full type">
+
+```text
+{
+  screenName?: string | null,
+  passwordUpdatedAt?: number | null,
+  dateOfBirth?: string | null,
+  salt?: string | null,
+  phoneNumber?: string | null,
+  photoUrl?: string | null,
+  mfaInfo?: {
+    displayName?: string | null,
+    phoneInfo?: string | null,
+    emailInfo?: {
+      emailAddress?: string | null
+    } | null,
+    totpInfo?: {
+    } | null,
+    unobfuscatedPhoneInfo?: string | null,
+    enrolledAt?: string | null,
+    mfaEnrollmentId?: string | null
+  }[] | null,
+  emailVerified?: boolean | null,
+  localId?: string | null,
+  email?: string | null,
+  rawPassword?: string | null,
+  customAttributes?: string | null,
+  lastLoginAt?: string | number | null,
+  tenantId?: string | null,
+  displayName?: string | null,
+  initialEmail?: string | null,
+  timeZone?: string | null,
+  language?: string | null,
+  createdAt?: string | number | null,
+  version?: number | null,
+  lastRefreshAt?: string | null,
+  emailLinkSignin?: boolean | null,
+  validSince?: string | number | null,
+  customAuth?: boolean | null,
+  providerUserInfo?: {
+    providerId?: string | null,
+    phoneNumber?: string | null,
+    email?: string | null,
+    federatedId?: string | null,
+    rawId?: string | null,
+    screenName?: string | null,
+    photoUrl?: string | null,
+    displayName?: string | null
+  }[] | null,
+  disabled?: boolean | null,
+  passwordHash?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.tenants.accounts.batchCreate
+
+`auth.projects.tenants.accounts.batchCreate`
+
+Uploads multiple accounts into the Google Cloud project. If there is a problem uploading one or more of the accounts, the rest will be uploaded, and a list of the errors will be returned
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.projects.tenants.accounts.batchCreate({ tenantId: 'x1', targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenantId` | `string` | Yes | The ID of the Identity Platform tenant the account belongs to. Format: `<id>`. |
+| `targetProjectId` | `string` | Yes | The Project ID of the Identity Platform project which the account belongs to. Format: `<id>`. |
+| `cpuMemCost` | `number` | No | The CPU memory cost parameter to be used by the STANDARD_SCRYPT hashing function. This parameter, along with block_size and cpu_mem_cost help tune the resources needed to hash a password, and should be tuned as processor speeds and memory technologies advance. |
+| `hashAlgorithm` | `string` | No | Required. The hashing function used to hash the account passwords. Must be one of the following: * HMAC_SHA256 * HMAC_SHA1 * HMAC_MD5 * SCRYPT * PBKDF_SHA1 * MD5 * HMAC_SHA512 * SHA1 * BCRYPT * PBKDF2_SHA256 * SHA256 * SHA512 * STANDARD_SCRYPT * ARGON2 |
+| `passwordHashOrder` | `UNSPECIFIED_ORDER \| SALT_AND_PASSWORD \| PASSWORD_AND_SALT` | No | Password and salt order when verify password. |
+| `parallelization` | `number` | No | The parallelization cost parameter to be used by the STANDARD_SCRYPT hashing function. This parameter, along with block_size and cpu_mem_cost help tune the resources needed to hash a password, and should be tuned as processor speeds and memory technologies advance. |
+| `dkLen` | `number` | No | The desired key length for the STANDARD_SCRYPT hashing function. Must be at least 1. |
+| `saltSeparator` | `string` | No | One or more bytes to be inserted between the salt and plain text password. For stronger security, this should be a single non-printable character. (base64) |
+| `users` | `object[]` | No | A list of accounts to upload. `local_id` is required for each user; everything else is optional. |
+| `signerKey` | `string` | No | The signer key used to hash the password. Required for the following hashing functions: * SCRYPT, * HMAC_MD5, * HMAC_SHA1, * HMAC_SHA256, * HMAC_SHA512 (base64) |
+| `sanityCheck` | `boolean` | No | If true, the service will do the following list of checks before an account is uploaded: * Duplicate emails * Duplicate federated IDs * Federated ID provider validation If the duplication exists within the list of accounts to be uploaded, it will prevent the entire list from being uploaded. If the email or federated ID is a duplicate of a user already within the project/tenant, the account will not be uploaded, but the rest of the accounts will be unaffected. If false, these checks will be skipped. |
+| `rounds` | `number` | No | The number of rounds used for hash calculation. Only required for the following hashing functions: * MD5 * SHA1 * SHA256 * SHA512 * PBKDF_SHA1 * PBKDF2_SHA256 * SCRYPT |
+| `body_tenantId` | `string` | No | The ID of the Identity Platform tenant the account belongs to. |
+| `memoryCost` | `number` | No | Memory cost for hash calculation. Only required when the hashing function is SCRYPT. |
+| `argon2Parameters` | `object` | No | The parameters for Argon2 hashing algorithm. |
+| `blockSize` | `number` | No | The block size parameter used by the STANDARD_SCRYPT hashing function. This parameter, along with parallelization and cpu_mem_cost help tune the resources needed to hash a password, and should be tuned as processor speeds and memory technologies advance. |
+| `allowOverwrite` | `boolean` | No | Whether to overwrite an existing account in Identity Platform with a matching `local_id` in the request. If true, the existing account will be overwritten. If false, an error will be returned. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  passwordUpdatedAt?: number,
+  salt?: string,
+  phoneNumber?: string,
+  photoUrl?: string,
+  mfaInfo?: {
+    displayName?: string,
+    phoneInfo?: string,
+    emailInfo?: {
+      emailAddress?: string
+    },
+    totpInfo?: {
+    },
+    enrolledAt?: string,
+    mfaEnrollmentId?: string
+  }[],
+  emailVerified?: boolean,
+  localId?: string,
+  email?: string,
+  rawPassword?: string,
+  customAttributes?: string,
+  lastLoginAt?: string | number,
+  tenantId?: string,
+  displayName?: string,
+  initialEmail?: string,
+  createdAt?: string | number,
+  version?: number,
+  lastRefreshAt?: string,
+  validSince?: string | number,
+  providerUserInfo?: {
+    providerId?: string,
+    phoneNumber?: string,
+    email?: string,
+    federatedId?: string,
+    rawId?: string,
+    screenName?: string,
+    photoUrl?: string,
+    displayName?: string
+  }[],
+  disabled?: boolean,
+  passwordHash?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="argon2Parameters full type">
+
+```text
+{
+  associatedData?: string,
+  iterations?: number,
+  hashLengthBytes?: number,
+  parallelism?: number,
+  memoryCostKib?: number,
+  version?: VERSION_UNSPECIFIED | VERSION_10 | VERSION_13,
+  hashType?: HASH_TYPE_UNSPECIFIED | ARGON2_D | ARGON2_ID | ARGON2_I
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `object[] \| null` | No | Detailed error info for accounts that cannot be uploaded. |
+| `kind` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  index?: number | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.tenants.accounts.batchDelete
+
+`auth.projects.tenants.accounts.batchDelete`
+
+Batch deletes multiple accounts. For accounts that fail to be deleted, error info is contained in the response
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.auth.projects.tenants.accounts.batchDelete({ targetProjectId: 'x1', tenantId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | If `tenant_id` is specified, the ID of the Google Cloud project that the Identity Platform tenant belongs to. Otherwise, the ID of the Google Cloud project that accounts belong to. Format: `<id>`. |
+| `tenantId` | `string` | Yes | If the accounts belong to an Identity Platform tenant, the ID of the tenant. If the accounts belong to a default Identity Platform project, the field is not needed. Format: `<id>`. |
+| `body_tenantId` | `string` | No | If the accounts belong to an Identity Platform tenant, the ID of the tenant. If the accounts belong to a default Identity Platform project, the field is not needed. |
+| `force` | `boolean` | No | Whether to force deleting accounts that are not in disabled state. If false, only disabled accounts will be deleted, and accounts that are not disabled will be added to the `errors`. |
+| `localIds` | `string[]` | No | Required. List of user IDs to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Detailed error info for accounts that cannot be deleted. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  message?: string | null,
+  localId?: string | null,
+  index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.tenants.accounts.batchGet
+
+`auth.projects.tenants.accounts.batchGet`
+
+Download account information for all accounts on the project in a paginated manner. To use this method requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.projects.tenants.accounts.batchGet({ targetProjectId: 'x1', tenantId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `nextPageToken` | `string` | No | The pagination token from the response of a previous request. |
+| `maxResults` | `number` | No | The maximum number of results to return. Must be at least 1 and no greater than 1000. By default, it is 20. |
+| `targetProjectId` | `string` | Yes | If `tenant_id` is specified, the ID of the Google Cloud project that the Identity Platform tenant belongs to. Otherwise, the ID of the Google Cloud project that the accounts belong to. Format: `<id>`. |
+| `tenantId` | `string` | Yes | The ID of the Identity Platform tenant the accounts belongs to. If not specified, accounts on the Identity Platform project are returned. Format: `<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | All accounts belonging to the project/tenant limited by max_results in the request. |
+| `nextPageToken` | `string \| null` | No | If there are more accounts to be downloaded, a token that can be passed back to DownloadAccount to get more accounts. Otherwise, this is blank. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  screenName?: string | null,
+  passwordUpdatedAt?: number | null,
+  dateOfBirth?: string | null,
+  salt?: string | null,
+  phoneNumber?: string | null,
+  photoUrl?: string | null,
+  mfaInfo?: {
+    displayName?: string | null,
+    phoneInfo?: string | null,
+    emailInfo?: {
+      emailAddress?: string | null
+    } | null,
+    totpInfo?: {
+    } | null,
+    unobfuscatedPhoneInfo?: string | null,
+    enrolledAt?: string | null,
+    mfaEnrollmentId?: string | null
+  }[] | null,
+  emailVerified?: boolean | null,
+  localId?: string | null,
+  email?: string | null,
+  rawPassword?: string | null,
+  customAttributes?: string | null,
+  lastLoginAt?: string | number | null,
+  tenantId?: string | null,
+  displayName?: string | null,
+  initialEmail?: string | null,
+  timeZone?: string | null,
+  language?: string | null,
+  createdAt?: string | number | null,
+  version?: number | null,
+  lastRefreshAt?: string | null,
+  emailLinkSignin?: boolean | null,
+  validSince?: string | number | null,
+  customAuth?: boolean | null,
+  providerUserInfo?: {
+    providerId?: string | null,
+    phoneNumber?: string | null,
+    email?: string | null,
+    federatedId?: string | null,
+    rawId?: string | null,
+    screenName?: string | null,
+    photoUrl?: string | null,
+    displayName?: string | null
+  }[] | null,
+  disabled?: boolean | null,
+  passwordHash?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.tenants.accounts.create
+
+`auth.projects.tenants.accounts.create`
+
+Signs up a new email and password user or anonymous user, or upgrades an anonymous user to email and password. For an admin request with a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control), creates a new anonymous, email and password, or phone number user
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.projects.tenants.accounts.create({ targetProjectId: 'x1', tenantId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The project ID of the project which the user should belong to. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). If this is not set, the target project is inferred from the scope associated to the Bearer access token. Format: `<id>`. |
+| `tenantId` | `string` | Yes | The ID of the Identity Platform tenant to create a user under. If not set, the user will be created under the default Identity Platform project. Format: `<id>`. |
+| `email` | `string` | No | The email to assign to the created user. The length of the email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. An anonymous user will be created if not provided. |
+| `password` | `string` | No | The password to assign to the created user. The password must be be at least 6 characters long. If set, the `email` field must also be set. |
+| `photoUrl` | `string` | No | The profile photo url of the user to create. |
+| `instanceId` | `string` | No | — |
+| `body_targetProjectId` | `string` | No | The project ID of the project which the user should belong to. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). If this is not set, the target project is inferred from the scope associated to the Bearer access token. |
+| `localId` | `string` | No | The ID of the user to create. The ID must be unique within the project that the user is being created under. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `body_tenantId` | `string` | No | The ID of the Identity Platform tenant to create a user under. If not set, the user will be created under the default Identity Platform project. |
+| `emailVerified` | `boolean` | No | Whether the user's email is verified. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `captchaChallenge` | `string` | No | — |
+| `mfaInfo` | `object[]` | No | The multi-factor authentication providers for the user to create. |
+| `disabled` | `boolean` | No | Whether the user will be disabled upon creation. Disabled accounts are inaccessible except for requests bearing a Google OAuth2 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `clientType` | `CLIENT_TYPE_UNSPECIFIED \| CLIENT_TYPE_WEB \| CLIENT_TYPE_ANDROID \| CLIENT_TYPE_IOS` | No | The client type: web, Android or iOS. Required when enabling reCAPTCHA enterprise protection. |
+| `displayName` | `string` | No | The display name of the user to be created. |
+| `idToken` | `string` | No | A valid ID token for an Identity Platform user. If set, this request will link the authentication credential to the user represented by this ID token. For a non-admin request, both the `email` and `password` fields must be set. For an admin request, `local_id` must not be set. |
+| `recaptchaVersion` | `RECAPTCHA_VERSION_UNSPECIFIED \| RECAPTCHA_ENTERPRISE` | No | The reCAPTCHA version of the reCAPTCHA token in the captcha_response. |
+| `captchaResponse` | `string` | No | The reCAPTCHA token provided by the reCAPTCHA client-side integration. reCAPTCHA Enterprise uses it for assessment. Required when reCAPTCHA enterprise is enabled. |
+| `phoneNumber` | `string` | No | The phone number of the user to create. Specifying this field requires a Google OAuth 2.0 credential with the proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+
+<AccordionGroup>
+<Accordion title="mfaInfo full type">
+
+```text
+{
+  phoneInfo?: string,
+  displayName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `localId` | `string \| null` | No | The ID of the created user. Always present in the response. |
+| `displayName` | `string \| null` | No | The created user's display name. |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the ID token expires. |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the created user. This field is only set for non-admin requests. |
+| `refreshToken` | `string \| null` | No | An Identity Platform refresh token for the created user. This field is only set for non-admin requests. |
+| `email` | `string \| null` | No | The created user's email. |
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## projects.tenants.accounts.delete
+
+`auth.projects.tenants.accounts.delete`
+
+Deletes a user's account
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.auth.projects.tenants.accounts.delete({ targetProjectId: 'x1', tenantId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The ID of the project which the account belongs to. Should only be specified in authenticated requests that specify local_id of an account. Format: `<id>`. |
+| `tenantId` | `string` | Yes | The ID of the tenant that the account belongs to, if applicable. Only require to be specified for authenticated requests bearing a Google OAuth 2.0 credential that specify local_id of an account that belongs to an Identity Platform tenant. Format: `<id>`. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `body_targetProjectId` | `string` | No | The ID of the project which the account belongs to. Should only be specified in authenticated requests that specify local_id of an account. |
+| `idToken` | `string` | No | The Identity Platform ID token of the account to delete. Require to be specified for requests from end users that lack Google OAuth 2.0 credential. Authenticated requests bearing a Google OAuth2 credential with proper permissions may pass local_id to specify the account to delete alternatively. |
+| `body_tenantId` | `string` | No | The ID of the tenant that the account belongs to, if applicable. Only require to be specified for authenticated requests bearing a Google OAuth 2.0 credential that specify local_id of an account that belongs to an Identity Platform tenant. |
+| `localId` | `string` | No | The ID of user account to delete. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). Requests from users lacking the credential should pass an ID token instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+
+
+
+---
+
+## projects.tenants.accounts.lookup
+
+`auth.projects.tenants.accounts.lookup`
+
+Gets account information for all matched accounts. For an end user request, retrieves the account of the end user
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.projects.tenants.accounts.lookup({ targetProjectId: 'x1', tenantId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The ID of the Google Cloud project that the account or the Identity Platform tenant specified by `tenant_id` belongs to. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). Format: `<id>`. |
+| `tenantId` | `string` | Yes | The ID of the tenant that the account belongs to. Should only be specified by authenticated requests from a developer. Format: `<id>`. |
+| `phoneNumber` | `string[]` | No | The phone number of one or more accounts to fetch. Should only be specified by authenticated requests from a developer and should be in E.164 format, for example, +15555555555. |
+| `body_tenantId` | `string` | No | The ID of the tenant that the account belongs to. Should only be specified by authenticated requests from a developer. |
+| `initialEmail` | `string[]` | No | The initial email of one or more accounts to fetch. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. Should only be specified by authenticated requests from a developer. |
+| `body_targetProjectId` | `string` | No | The ID of the Google Cloud project that the account or the Identity Platform tenant specified by `tenant_id` belongs to. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `email` | `string[]` | No | The email address of one or more accounts to fetch. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. Should only be specified by authenticated requests from a developer. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `localId` | `string[]` | No | The ID of one or more accounts to fetch. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `idToken` | `string` | No | The Identity Platform ID token of the account to fetch. Require to be specified for requests from end users. |
+| `federatedUserId` | `object[]` | No | The federated user identifier of one or more accounts to fetch. Should only be specified by authenticated requests bearing a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+
+<AccordionGroup>
+<Accordion title="federatedUserId full type">
+
+```text
+{
+  rawId?: string,
+  providerId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `users` | `object[] \| null` | No | The information of specific user account(s) matching the parameters in the request. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  screenName?: string | null,
+  passwordUpdatedAt?: number | null,
+  dateOfBirth?: string | null,
+  salt?: string | null,
+  phoneNumber?: string | null,
+  photoUrl?: string | null,
+  mfaInfo?: {
+    displayName?: string | null,
+    phoneInfo?: string | null,
+    emailInfo?: {
+      emailAddress?: string | null
+    } | null,
+    totpInfo?: {
+    } | null,
+    unobfuscatedPhoneInfo?: string | null,
+    enrolledAt?: string | null,
+    mfaEnrollmentId?: string | null
+  }[] | null,
+  emailVerified?: boolean | null,
+  localId?: string | null,
+  email?: string | null,
+  rawPassword?: string | null,
+  customAttributes?: string | null,
+  lastLoginAt?: string | number | null,
+  tenantId?: string | null,
+  displayName?: string | null,
+  initialEmail?: string | null,
+  timeZone?: string | null,
+  language?: string | null,
+  createdAt?: string | number | null,
+  version?: number | null,
+  lastRefreshAt?: string | null,
+  emailLinkSignin?: boolean | null,
+  validSince?: string | number | null,
+  customAuth?: boolean | null,
+  providerUserInfo?: {
+    providerId?: string | null,
+    phoneNumber?: string | null,
+    email?: string | null,
+    federatedId?: string | null,
+    rawId?: string | null,
+    screenName?: string | null,
+    photoUrl?: string | null,
+    displayName?: string | null
+  }[] | null,
+  disabled?: boolean | null,
+  passwordHash?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.tenants.accounts.query
+
+`auth.projects.tenants.accounts.query`
+
+Looks up user accounts within a project or a tenant based on conditions in the request
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.auth.projects.tenants.accounts.query({ targetProjectId: 'x1', tenantId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The ID of the project to which the result is scoped. Format: `<id>`. |
+| `tenantId` | `string` | Yes | The ID of the tenant to which the result is scoped. Format: `<id>`. |
+| `returnUserInfo` | `boolean` | No | If `true`, this request will return the accounts matching the query. If `false`, only the __count__ of accounts matching the query will be returned. Defaults to `true`. |
+| `limit` | `string \| number` | No | The maximum number of accounts to return with an upper limit of __500__. Defaults to _500_. Only valid when `return_user_info` is set to `true`. |
+| `sortBy` | `SORT_BY_FIELD_UNSPECIFIED \| USER_ID \| NAME \| CREATED_AT \| LAST_LOGIN_AT \| USER_EMAIL` | No | The field to use for sorting user accounts. Defaults to `USER_ID`. Note: when `phone_number` is specified in `expression`, the result ignores the sorting. Only valid when `return_user_info` is set to `true`. |
+| `expression` | `object[]` | No | Query conditions used to filter results. If more than one is passed, only the first SqlExpression is evaluated. |
+| `body_tenantId` | `string` | No | The ID of the tenant to which the result is scoped. |
+| `order` | `ORDER_UNSPECIFIED \| ASC \| DESC` | No | The order for sorting query result. Defaults to __ascending__ order. Only valid when `return_user_info` is set to `true`. |
+| `offset` | `string \| number` | No | The number of accounts to skip from the beginning of matching records. Only valid when `return_user_info` is set to `true`. |
+
+<AccordionGroup>
+<Accordion title="expression full type">
+
+```text
+{
+  userId?: string,
+  phoneNumber?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordsCount` | `string \| number \| null` | No | If `return_user_info` in the request is true, this is the number of returned accounts in this message. Otherwise, this is the total number of accounts matching the query. |
+| `userInfo` | `object[] \| null` | No | If `return_user_info` in the request is true, this is the accounts matching the query. |
+
+<AccordionGroup>
+<Accordion title="userInfo full type">
+
+```text
+{
+  screenName?: string | null,
+  passwordUpdatedAt?: number | null,
+  dateOfBirth?: string | null,
+  salt?: string | null,
+  phoneNumber?: string | null,
+  photoUrl?: string | null,
+  mfaInfo?: {
+    displayName?: string | null,
+    phoneInfo?: string | null,
+    emailInfo?: {
+      emailAddress?: string | null
+    } | null,
+    totpInfo?: {
+    } | null,
+    unobfuscatedPhoneInfo?: string | null,
+    enrolledAt?: string | null,
+    mfaEnrollmentId?: string | null
+  }[] | null,
+  emailVerified?: boolean | null,
+  localId?: string | null,
+  email?: string | null,
+  rawPassword?: string | null,
+  customAttributes?: string | null,
+  lastLoginAt?: string | number | null,
+  tenantId?: string | null,
+  displayName?: string | null,
+  initialEmail?: string | null,
+  timeZone?: string | null,
+  language?: string | null,
+  createdAt?: string | number | null,
+  version?: number | null,
+  lastRefreshAt?: string | null,
+  emailLinkSignin?: boolean | null,
+  validSince?: string | number | null,
+  customAuth?: boolean | null,
+  providerUserInfo?: {
+    providerId?: string | null,
+    phoneNumber?: string | null,
+    email?: string | null,
+    federatedId?: string | null,
+    rawId?: string | null,
+    screenName?: string | null,
+    photoUrl?: string | null,
+    displayName?: string | null
+  }[] | null,
+  disabled?: boolean | null,
+  passwordHash?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.tenants.accounts.sendOobCode
+
+`auth.projects.tenants.accounts.sendOobCode`
+
+Sends an out-of-band confirmation code for an account. Requests from a authenticated request can optionally return a link including the OOB code instead of sending it
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.auth.projects.tenants.accounts.sendOobCode({ targetProjectId: 'x1', tenantId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The Project ID of the Identity Platform project which the account belongs to. To specify this field, it requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). Format: `<id>`. |
+| `tenantId` | `string` | Yes | The tenant ID of the Identity Platform tenant the account belongs to. Format: `<id>`. |
+| `captchaResp` | `string` | No | For a PASSWORD_RESET request, a reCaptcha response is required when the system detects possible abuse activity. In those cases, this is the response from the reCaptcha challenge used to verify the caller. |
+| `email` | `string` | No | The account's email address to send the OOB code to, and generally the email address of the account that needs to be updated. Required for PASSWORD_RESET, EMAIL_SIGNIN, and VERIFY_EMAIL. Only required for VERIFY_AND_CHANGE_EMAIL requests when return_oob_link is set to true. In this case, it is the original email of the user. |
+| `clientType` | `CLIENT_TYPE_UNSPECIFIED \| CLIENT_TYPE_WEB \| CLIENT_TYPE_ANDROID \| CLIENT_TYPE_IOS` | No | The client type: web, Android or iOS. Required when reCAPTCHA Enterprise protection is enabled. |
+| `body_targetProjectId` | `string` | No | The Project ID of the Identity Platform project which the account belongs to. To specify this field, it requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control). |
+| `continueUrl` | `string` | No | The Url to continue after user clicks the link sent in email. This is the url that will allow the web widget to handle the OOB code. |
+| `body_tenantId` | `string` | No | The tenant ID of the Identity Platform tenant the account belongs to. |
+| `androidMinimumVersion` | `string` | No | If an associated android app can handle the OOB code, the minimum version of the app. If the version on the device is lower than this version then the user is taken to Google Play Store to upgrade the app. |
+| `dynamicLinkDomain` | `string` | No | In order to ensure that the url used can be easily opened up in iOS or android, we create a [Firebase Dynamic Link](https://firebase.google.com/docs/dynamic-links). Most Identity Platform projects will only have one Dynamic Link domain enabled, and can leave this field blank. This field contains a specified Dynamic Link domain for projects that have multiple enabled. |
+| `idToken` | `string` | No | An ID token for the account. It is required for VERIFY_AND_CHANGE_EMAIL and VERIFY_EMAIL requests unless return_oob_link is set to true. |
+| `challenge` | `string` | No | — |
+| `requestType` | `OOB_REQ_TYPE_UNSPECIFIED \| PASSWORD_RESET \| OLD_EMAIL_AGREE \| NEW_EMAIL_ACCEPT \| VERIFY_EMAIL \| RECOVER_EMAIL \| EMAIL_SIGNIN \| VERIFY_AND_CHANGE_EMAIL \| REVERT_SECOND_FACTOR_ADDITION` | No | Required. The type of out-of-band (OOB) code to send. Depending on this value, other fields in this request will be required and/or have different meanings. There are 4 different OOB codes that can be sent: * PASSWORD_RESET * EMAIL_SIGNIN * VERIFY_EMAIL * VERIFY_AND_CHANGE_EMAIL |
+| `canHandleCodeInApp` | `boolean` | No | When set to true, the OOB code link will be be sent as a Universal Link or an Android App Link and will be opened by the corresponding app if installed. If not set, or set to false, the OOB code will be sent to the web widget first and then on continue will redirect to the app if installed. |
+| `newEmail` | `string` | No | The email address the account is being updated to. Required only for VERIFY_AND_CHANGE_EMAIL requests. |
+| `iOSBundleId` | `string` | No | If an associated iOS app can handle the OOB code, the iOS bundle id of this app. This will allow the correct app to open if it is already installed. |
+| `iOSAppStoreId` | `string` | No | If an associated iOS app can handle the OOB code, the App Store id of this app. This will allow App Store to open to the correct app if the app is not yet installed. |
+| `recaptchaVersion` | `RECAPTCHA_VERSION_UNSPECIFIED \| RECAPTCHA_ENTERPRISE` | No | The reCAPTCHA version of the reCAPTCHA token in the captcha_response. |
+| `androidPackageName` | `string` | No | If an associated android app can handle the OOB code, the Android package name of the android app that will handle the callback when this OOB code is used. This will allow the correct app to open if it is already installed, or allow Google Play Store to open to the correct app if it is not yet installed. |
+| `userIp` | `string` | No | The IP address of the caller. Required only for PASSWORD_RESET requests. |
+| `linkDomain` | `string` | No | Optional. In order to ensure that the url used can be easily opened in iOS or Android, we create a Hosting link '/__/auth/links'. This optional field contains the domain to use when constructing a Hosting link. If not set, '.firebaseapp.com' domain will be used. |
+| `androidInstallApp` | `boolean` | No | If an associated android app can handle the OOB code, whether or not to install the android app on the device where the link is opened if the app is not already installed. |
+| `returnOobLink` | `boolean` | No | Whether the confirmation link containing the OOB code should be returned in the response (no email is sent). Used when a developer wants to construct the email template and send it on their own. By default this is false; to specify this field, and to set it to true, it requires a Google OAuth 2.0 credential with proper [permissions](https://cloud.google.com/identity-platform/docs/access-control) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | — |
+| `email` | `string \| null` | No | If return_oob_link is false in the request, the email address the verification was sent to. |
+| `oobLink` | `string \| null` | No | If return_oob_link is true in the request, the OOB link to be sent to the user. This returns the constructed link including [Firebase Dynamic Link](https://firebase.google.com/docs/dynamic-links) related parameters. |
+| `oobCode` | `string \| null` | No | If return_oob_link is true in the request, the OOB code to send. |
+
+
+
+---
+
+## projects.tenants.accounts.update
+
+`auth.projects.tenants.accounts.update`
+
+Updates account-related information for the specified user by setting specific fields or applying action codes. Requests from administrators and end users are supported
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.auth.projects.tenants.accounts.update({ tenantId: 'x1', targetProjectId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tenantId` | `string` | Yes | The tenant ID of the Identity Platform tenant that the account belongs to. Requests from end users should pass an Identity Platform ID token rather than setting this field. Format: `<id>`. |
+| `targetProjectId` | `string` | Yes | The project ID for the project that the account belongs to. Specifying this field requires Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). Requests from end users should pass an Identity Platform ID token instead. Format: `<id>`. |
+| `emailVerified` | `boolean` | No | Whether the user's email has been verified. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). |
+| `email` | `string` | No | The user's new email to be updated in the account's attributes. The length of email should be less than 256 characters and in the format of `name@domain.tld`. The email should also match the [RFC 822](https://tools.ietf.org/html/rfc822) addr-spec production. If [email enumeration protection](https://cloud.google.com/identity-platform/docs/admin/email-enumeration-protection) is enabled, the email cannot be changed by the user without verifying the email first, but it can be changed by an administrator. |
+| `localId` | `string` | No | The ID of the user. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). For requests from end-users, an ID token should be passed instead. |
+| `mfa` | `object` | No | Multi-factor authentication related information. |
+| `captchaChallenge` | `string` | No | — |
+| `phoneNumber` | `string` | No | The phone number to be updated in the account's attributes. |
+| `upgradeToFederatedLogin` | `boolean` | No | Whether the account should be restricted to only using federated login. |
+| `validSince` | `string \| number` | No | Specifies the minimum timestamp in seconds for an Identity Platform ID token to be considered valid. |
+| `lastLoginAt` | `string \| number` | No | The timestamp in milliseconds when the account last logged in. |
+| `captchaResponse` | `string` | No | The response from reCaptcha challenge. This is required when the system detects possible abuse activities. |
+| `delegatedProjectNumber` | `string \| number` | No | — |
+| `createdAt` | `string \| number` | No | The timestamp in milliseconds when the account was created. |
+| `customAttributes` | `string` | No | JSON formatted custom attributes to be stored in the Identity Platform ID token. Specifying this field requires a Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). |
+| `provider` | `string[]` | No | The Identity Providers that the account should be associated with. |
+| `body_tenantId` | `string` | No | The tenant ID of the Identity Platform tenant that the account belongs to. Requests from end users should pass an Identity Platform ID token rather than setting this field. |
+| `instanceId` | `string` | No | — |
+| `deleteProvider` | `string[]` | No | The Identity Providers to unlink from the user's account. |
+| `displayName` | `string` | No | The user's new display name to be updated in the account's attributes. The length of the display name must be less than or equal to 256 characters. |
+| `deleteAttribute` | `(USER_ATTRIBUTE_NAME_UNSPECIFIED \| EMAIL \| DISPLAY_NAME \| PROVIDER \| PHOTO_URL \| PASSWORD \| RAW_USER_INFO)[]` | No | The account's attributes to be deleted. |
+| `body_targetProjectId` | `string` | No | The project ID for the project that the account belongs to. Specifying this field requires Google OAuth 2.0 credential with proper [permissions] (https://cloud.google.com/identity-platform/docs/access-control). Requests from end users should pass an Identity Platform ID token instead. |
+| `oobCode` | `string` | No | The out-of-band code to be applied on the user's account. The following out-of-band code types are supported: * VERIFY_EMAIL * RECOVER_EMAIL * REVERT_SECOND_FACTOR_ADDITION * VERIFY_AND_CHANGE_EMAIL |
+| `returnSecureToken` | `boolean` | No | Whether or not to return an ID and refresh token. Should always be true. |
+| `password` | `string` | No | The user's new password to be updated in the account's attributes. The password must be at least 6 characters long. |
+| `photoUrl` | `string` | No | The user's new photo URL for the account's profile photo to be updated in the account's attributes. The length of the URL must be less than or equal to 2048 characters. |
+| `idToken` | `string` | No | A valid Identity Platform ID token. Required when attempting to change user-related information. |
+| `linkProviderUserInfo` | `object` | No | Information about the user as provided by various Identity Providers. |
+| `disableUser` | `boolean` | No | If true, marks the account as disabled, meaning the user will no longer be able to sign-in. |
+
+<AccordionGroup>
+<Accordion title="mfa full type">
+
+```text
+{
+  enrollments?: {
+    displayName?: string,
+    phoneInfo?: string,
+    emailInfo?: {
+      emailAddress?: string
+    },
+    totpInfo?: {
+    },
+    enrolledAt?: string,
+    mfaEnrollmentId?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="linkProviderUserInfo full type">
+
+```text
+{
+  providerId?: string,
+  phoneNumber?: string,
+  email?: string,
+  federatedId?: string,
+  rawId?: string,
+  screenName?: string,
+  photoUrl?: string,
+  displayName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | The account's display name. |
+| `passwordHash` | `string \| null` | No | Deprecated. No actual password hash is currently returned. |
+| `emailVerified` | `boolean \| null` | No | Whether the account's email has been verified. |
+| `email` | `string \| null` | No | The account's email address. |
+| `newEmail` | `string \| null` | No | The new email that has been set on the user's account attributes. |
+| `expiresIn` | `string \| number \| null` | No | The number of seconds until the Identity Platform ID token expires. |
+| `kind` | `string \| null` | No | — |
+| `refreshToken` | `string \| null` | No | A refresh token for the account. This is used for legacy user sign up. |
+| `photoUrl` | `string \| null` | No | The user's photo URL for the account's profile photo. |
+| `localId` | `string \| null` | No | The ID of the authenticated user. |
+| `idToken` | `string \| null` | No | An Identity Platform ID token for the account. This is used for legacy user sign up. |
+| `providerUserInfo` | `object[] \| null` | No | The linked Identity Providers on the account. |
+
+<AccordionGroup>
+<Accordion title="providerUserInfo full type">
+
+```text
+{
+  providerId?: string | null,
+  phoneNumber?: string | null,
+  email?: string | null,
+  federatedId?: string | null,
+  rawId?: string | null,
+  screenName?: string | null,
+  photoUrl?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.tenants.createSessionCookie
+
+`auth.projects.tenants.createSessionCookie`
+
+Creates a session cookie for the given Identity Platform ID token. The session cookie is used by the client to preserve the user's login state
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.auth.projects.tenants.createSessionCookie({ targetProjectId: 'x1', tenantId: 'x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetProjectId` | `string` | Yes | The ID of the project that the account belongs to. Format: `<id>`. |
+| `tenantId` | `string` | Yes | The tenant ID of the Identity Platform tenant the account belongs to. Format: `<id>`. |
+| `idToken` | `string` | No | Required. A valid Identity Platform ID token. |
+| `validDuration` | `string \| number` | No | The number of seconds until the session cookie expires. Specify a duration in seconds, between five minutes and fourteen days, inclusively. |
+| `body_tenantId` | `string` | No | The tenant ID of the Identity Platform tenant the account belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionCookie` | `string \| null` | No | The session cookie that has been created from the Identity Platform ID token specified in the request. It is in the form of a JSON Web Token (JWT). Always present. |
+
+
+
+---
+

@@ -1,0 +1,614 @@
+---
+title: "Employment Hero API: Timesheets"
+sidebarTitle: "Timesheets"
+description: "Employment Hero API reference for Timesheets: 9 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`timesheets.approve`
+
+Approve.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.timesheets.approve({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `id` | `string` | Yes | The ID of the timesheet entry to approve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkApprove
+
+`timesheets.bulkApprove`
+
+Bulk Approve.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.timesheets.bulkApprove({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	ids: ['16a62c0d-bb91-45e4-ad47-a325117c87eb', 'f2b3c4d5-e6f7-8901-abcd-ef2345678901'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `ids` | `string[]` | Yes | Array of timesheet entry UUIDs to approve. Must contain between 1 and 10 entries. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      date?: string | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      status?: string | null,
+      units?: number | null,
+      unit_type?: string | null,
+      break_units?: number | null,
+      breaks?: {
+        start_time?: string | null,
+        end_time?: string | null,
+        paid?: boolean | null
+      }[] | null,
+      reason?: string | null | null,
+      comment?: string | null,
+      time?: number | null,
+      cost_centre?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null,
+      work_site_id?: string | null | null,
+      work_site_name?: string | null | null,
+      position_id?: string | null | null,
+      position_name?: string | null | null
+    }[] | null,
+    summary?: {
+      total_approved?: number | null,
+      total_failed?: number | null
+    } | null,
+    errors?: {
+      id?: string | null,
+      errors?: string[] | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkDecline
+
+`timesheets.bulkDecline`
+
+Bulk Decline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.timesheets.bulkDecline({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	ids: ['16a62c0d-bb91-45e4-ad47-a325117c87eb', 'f2b3c4d5-e6f7-8901-abcd-ef2345678901'],
+	reason: 'Incorrect hours reported',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `ids` | `string[]` | Yes | Array of timesheet entry UUIDs to decline. Must contain between 1 and 10 entries. |
+| `reason` | `string` | No | Optional reason applied uniformly to every successfully declined entry. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      date?: string | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      status?: string | null,
+      units?: number | null,
+      unit_type?: string | null,
+      break_units?: number | null,
+      breaks?: {
+        start_time?: string | null,
+        end_time?: string | null,
+        paid?: boolean | null
+      }[] | null,
+      reason?: string | null | null,
+      comment?: string | null,
+      time?: number | null,
+      cost_centre?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null,
+      work_site_id?: string | null | null,
+      work_site_name?: string | null | null,
+      position_id?: string | null | null,
+      position_name?: string | null | null
+    }[] | null,
+    summary?: {
+      total_declined?: number | null,
+      total_failed?: number | null
+    } | null,
+    errors?: {
+      id?: string | null,
+      errors?: string[] | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`timesheets.create`
+
+Timesheet Entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.timesheets.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	timesheets: [{
+		employee_id: '001c20e3-c752-4a46-81a1-a5e476e42d06',
+		date: '2024-01-15',
+		start_time: '2024-01-15T09:00:00+11:00',
+		end_time: '2024-01-15T17:00:00+11:00',
+		comment: 'Regular work day',
+		breaks: [{ start_time: '2024-01-15T12:00:00+11:00', end_time: '2024-01-15T13:00:00+11:00', paid: false }],
+		units: 7.5,
+		position_id: '87f926ac-1a21-45aa-a86e-302815e7e781',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `timesheets` | `object[]` | No | Array of timesheet entries to create (maximum 10 per request) |
+
+<AccordionGroup>
+<Accordion title="timesheets full type">
+
+```text
+{
+  employee_id: string,
+  date: string,
+  start_time?: string,
+  end_time?: string,
+  comment?: string,
+  breaks?: {
+    start_time?: string,
+    end_time?: string,
+    paid?: boolean
+  }[],
+  units?: number,
+  position_id?: string,
+  require_approval?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+    }[] | null,
+    summary?: {
+      total_created?: number | null,
+      total_failed?: number | null
+    } | null,
+    errors?: {
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## decline
+
+`timesheets.decline`
+
+Decline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.timesheets.decline({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', id: 'ba967883-a3db-44a0-b807-bfac746599f7', reason: 'Incorrect hours reported' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `id` | `string` | Yes | The ID of the timesheet entry to decline. |
+| `reason` | `string` | No | Optional reason for declining the entry. Stored on the entry and visible to the employee. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`timesheets.delete`
+
+Delete timesheet entry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.timesheets.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `id` | `string` | Yes | The ID of the timesheet entry to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`timesheets.list`
+
+Timesheet Entries. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.timesheets.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation to retrieve |
+| `employee_id` | `string` | Yes | The ID of the employee to retrieve, we also support the wildcard collection id "-" for searching for all timesheet across all employees |
+| `start_date` | `string` | No | The start date of time range for date field (`dd/mm/yyyy`) |
+| `end_date` | `string` | No | The end date of time range for date field (`dd/mm/yyyy`) |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      employee_id?: string | null,
+      employee_name?: string | null | null,
+      date?: string | null,
+      start_time?: string | null | null,
+      end_time?: string | null | null,
+      status?: string | null,
+      units?: number | null,
+      unit_type?: string | null,
+      break_units?: number | null,
+      breaks?: {
+        start_time?: string | null,
+        end_time?: string | null,
+        paid?: boolean | null
+      }[] | null,
+      reason?: string | null | null,
+      comment?: string | null,
+      time?: number | null,
+      cost_centre?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null,
+      work_site_id?: string | null | null,
+      work_site_name?: string | null | null,
+      position_id?: string | null | null,
+      position_name?: string | null | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTimesheetEntries
+
+`timesheets.listByTimesheetEntries`
+
+Timesheet Entries. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.timesheets.listByTimesheetEntries({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `from_date` | `string` | No | The start date of the range, inclusive, in `YYYY-MM-DD` format. Must be on or before `to_date`. |
+| `to_date` | `string` | No | The end date of the range, inclusive, in `YYYY-MM-DD` format. Must be on or after `from_date`. |
+| `page_index` | `number` | No | Page number. Starts at 1. |
+| `item_per_page` | `number` | No | Number of timesheet entries per page. Defaults to 20, maximum 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      employee_id?: string | null,
+      date?: string | null,
+      start_time?: string | null | null,
+      end_time?: string | null | null,
+      status?: string | null,
+      units?: number | null | null,
+      unit_type?: string | null,
+      total_hours?: number | null | null,
+      break_units?: number | null,
+      breaks?: {
+        start_time?: string | null,
+        end_time?: string | null,
+        paid?: boolean | null
+      }[] | null,
+      reason?: string | null | null,
+      comment?: string | null | null,
+      time?: number | null,
+      cost_centre?: {
+        id?: string | null | null,
+        name?: string | null | null
+      } | null,
+      work_site_id?: string | null | null,
+      work_site_name?: string | null | null,
+      position_id?: string | null | null,
+      position_name?: string | null | null,
+      work_type_id?: string | null | null,
+      work_type_name?: string | null | null,
+      classification_id?: string | null | null,
+      classification_name?: string | null | null,
+      shift_condition?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null,
+    item_per_page?: number | null,
+    page_index?: number | null,
+    total_items?: number | null,
+    total_pages?: number | null,
+    total_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timesheets.update`
+
+Update timesheet entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.timesheets.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	date: '2025-05-01',
+	start_time: '2025-05-01T09:00:00+10:00',
+	end_time: '2025-05-01T17:00:00+10:00',
+	comment: 'Updated shift hours',
+	breaks: [{ start_time: '2025-05-01T12:00:00+10:00', end_time: '2025-05-01T12:30:00+10:00' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `id` | `string` | Yes | The ID of the timesheet entry to update. |
+| `employee_id` | `string` | No | UUID of the employee to reassign the entry to. |
+| `date` | `string` | No | Date of the timesheet entry in YYYY-MM-DD format. |
+| `start_time` | `string` | No | Start time of the shift in ISO 8601 format. |
+| `end_time` | `string` | No | End time of the shift in ISO 8601 format. |
+| `units` | `number` | No | Number of hours worked. Must be greater than 0 and no more than 24. Used for hours-based entries only. |
+| `comment` | `string` | No | Optional comment for the timesheet entry. |
+| `position_id` | `string` | No | UUID of the HR position associated with the entry. |
+| `work_type_id` | `string` | No | UUID of the work type associated with the entry. |
+| `breaks` | `object[]` | No | Array of break periods. Fully replaces the existing break list on the entry. |
+
+<AccordionGroup>
+<Accordion title="breaks full type">
+
+```text
+{
+  start_time: string,
+  end_time: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

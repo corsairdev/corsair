@@ -1,0 +1,637 @@
+---
+title: "OneDesk API: Items"
+sidebarTitle: "Items"
+description: "OneDesk API reference for Items: 5 `onedesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OneDesk API reference](/plugins/onedesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`items.create`
+
+Create a work item such as a ticket or task, optionally with requesters, followers, a project and custom fields
+
+**Risk:** `write`
+
+```ts
+await corsair.onedesk.api.items.create({ name: 'The blue button does not work', type: 'Problem' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the work item. |
+| `type` | `string` | No | Work item type name, for example 'Ticket'. Read the valid names with organization.itemTypes. |
+| `description` | `string` | No | — |
+| `attachmentExternalIds` | `string[]` | No | — |
+| `projectExternalId` | `string` | No | — |
+| `priority` | `0 \| 20 \| 40 \| 60 \| 80 \| 100` | No | Star rating: 0, 20, 40, 60, 80 or 100 for zero to five stars. No other value is accepted. |
+| `requesterExternalIds` | `string[]` | No | — |
+| `requesterEmails` | `string[]` | No | — |
+| `followerExternalIds` | `string[]` | No | — |
+| `plannedHour` | `number` | No | — |
+| `plannedStart` | `string` | No | — |
+| `plannedFinish` | `string` | No | — |
+| `customFields` | `Record<string, string \| number \| boolean \| string[]>` | No | Custom field name to value. |
+| `authorExternalId` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## filter
+
+`items.filter`
+
+List work item external ids by type and filter, with paging and a total count
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.items.filter({ itemType: ['Problem'], limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | No | Property comparisons to apply. |
+| `limit` | `number` | No | Rows to return. OneDesk caps this at 200 for id requests and 50 for detail requests. |
+| `offset` | `number` | No | Index of the first row to return. Defaults to 0. |
+| `isAsc` | `boolean` | No | Sort by creation time ascending. OneDesk defaults to false, newest first. |
+| `itemType` | `string[]` | Yes | One or more work item type names, for example ['Ticket']. A bare string is rejected by the API. Read the valid names with organization.itemTypes. |
+| `customFields` | `object[]` | No | — |
+
+`itemType` is an array of names this organization defines; a bare string is rejected with a 400. Read the valid names with `organization.itemTypes`. Returns external ids only. Use `items.filterDetails` for full records, which caps `limit` at 50.
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `string[]` | Yes | — |
+| `totalNum` | `number \| null` | No | — |
+| `appliedPropertyFilters` | `object[] \| null` | No | — |
+| `appliedCustomFieldFilters` | `object[] \| null` | No | — |
+| `notAppliedPropertyFilters` | `string[] \| null` | No | — |
+| `notAppliedCustomFieldFilters` | `string[] \| null` | No | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="appliedPropertyFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="appliedCustomFieldFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## filterDetails
+
+`items.filterDetails`
+
+List work items with their details by type and filter, including assignees and lifecycle status
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.items.filterDetails({ itemType: ['Problem'], limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | No | Property comparisons to apply. |
+| `limit` | `number` | No | Rows to return. OneDesk caps this at 200 for id requests and 50 for detail requests. |
+| `offset` | `number` | No | Index of the first row to return. Defaults to 0. |
+| `isAsc` | `boolean` | No | Sort by creation time ascending. OneDesk defaults to false, newest first. |
+| `itemType` | `string[]` | Yes | One or more work item type names, for example ['Ticket']. A bare string is rejected by the API. Read the valid names with organization.itemTypes. |
+| `customFields` | `object[]` | No | — |
+
+Returns full item records. OneDesk caps `limit` at 50 on the details variants, against 200 on the id variants.
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `totalNum` | `number \| null` | No | — |
+| `appliedPropertyFilters` | `object[] \| null` | No | — |
+| `appliedCustomFieldFilters` | `object[] \| null` | No | — |
+| `notAppliedPropertyFilters` | `string[] \| null` | No | — |
+| `notAppliedCustomFieldFilters` | `string[] \| null` | No | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  externalId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: {
+    name?: string | null
+  } | null,
+  lifecycleStatus?: {
+    name?: string | null,
+    externalId?: string | null,
+    state?: string | null
+  } | null,
+  priority?: number | null,
+  created?: string | null,
+  edited?: string | null,
+  latestInProgress?: string | null,
+  latestClose?: string | null,
+  author?: {
+    typeName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    teamName?: string | null,
+    externalId?: string | null
+  } | null,
+  assignees?: {
+    typeName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    teamName?: string | null,
+    externalId?: string | null
+  }[] | null,
+  project?: {
+    externalId?: string | null,
+    name?: string | null
+  } | null,
+  timesheets?: string[] | null,
+  agilePoints?: number | null,
+  assignedTeams?: {
+    name?: string | null,
+    externalId?: string | null
+  }[] | null,
+  published?: boolean | null,
+  attachments?: {
+    id?: string | number | null,
+    name?: string | null,
+    contentType?: string | null,
+    creationDate?: string | null,
+    authorExternalId?: string | null,
+    url?: string | null
+  }[] | null,
+  customFields?: {
+    name?: string | null,
+    value?: string | number | boolean | (string | number | boolean)[] | null
+  }[] | null,
+  sla?: string | null,
+  satisfactionRating?: string | null,
+  incomingEmailQueueName?: string | null,
+  workItemUrl?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="appliedPropertyFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="appliedCustomFieldFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`items.get`
+
+Read one work item by external id or numeric id
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.items.get({ externalId: '0abb5fgh-0000-0000-0000-c75df7969bad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | No | The item's external id. |
+| `id` | `number` | No | The item's numeric id in this organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  externalId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: {
+    name?: string | null
+  } | null,
+  lifecycleStatus?: {
+    name?: string | null,
+    externalId?: string | null,
+    state?: string | null
+  } | null,
+  priority?: number | null,
+  created?: string | null,
+  edited?: string | null,
+  latestInProgress?: string | null,
+  latestClose?: string | null,
+  author?: {
+    typeName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    teamName?: string | null,
+    externalId?: string | null
+  } | null,
+  assignees?: {
+    typeName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    teamName?: string | null,
+    externalId?: string | null
+  }[] | null,
+  project?: {
+    externalId?: string | null,
+    name?: string | null
+  } | null,
+  timesheets?: string[] | null,
+  agilePoints?: number | null,
+  assignedTeams?: {
+    name?: string | null,
+    externalId?: string | null
+  }[] | null,
+  published?: boolean | null,
+  attachments?: {
+    id?: string | number | null,
+    name?: string | null,
+    contentType?: string | null,
+    creationDate?: string | null,
+    authorExternalId?: string | null,
+    url?: string | null
+  }[] | null,
+  customFields?: {
+    name?: string | null,
+    value?: string | number | boolean | (string | number | boolean)[] | null
+  }[] | null,
+  sla?: string | null,
+  satisfactionRating?: string | null,
+  incomingEmailQueueName?: string | null,
+  workItemUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`items.update`
+
+Change a work item: name, status, assignment, priority, dates, links and custom fields
+
+**Risk:** `write`
+
+```ts
+await corsair.onedesk.api.items.update({ externalId: '0abb5fgh-0000-0000-0000-c75df7969bad', name: 'Renamed item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | No | The item's external id. |
+| `id` | `number` | No | The item's numeric id. |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `type` | `string` | No | — |
+| `projectExternalId` | `string` | No | — |
+| `agilePoints` | `number` | No | — |
+| `priority` | `0 \| 20 \| 40 \| 60 \| 80 \| 100` | No | Star rating: 0, 20, 40, 60, 80 or 100 for zero to five stars. No other value is accepted. |
+| `percentComplete` | `number` | No | — |
+| `relatedItemExternalIds` | `object` | No | — |
+| `duplicatesItemExternalIds` | `object` | No | — |
+| `duplicatedByItemExternalIds` | `object` | No | — |
+| `blocksItemExternalIds` | `object` | No | — |
+| `blockedByItemExternalIds` | `object` | No | — |
+| `precededByItemExternalIds` | `object` | No | — |
+| `succeededByItemExternalIds` | `object` | No | — |
+| `customFields` | `Record<string, string \| number \| boolean \| string[]>` | No | — |
+| `lifecycleStatusName` | `string` | No | New lifecycle status by name. Read the valid names with organization.lifecycleStatus. |
+| `attachmentExternalIds` | `object` | No | — |
+| `plannedStart` | `string` | No | — |
+| `plannedFinish` | `string` | No | — |
+| `plannedHours` | `number` | No | — |
+| `actualStart` | `string` | No | — |
+| `actualFinish` | `string` | No | — |
+| `actualHours` | `number` | No | — |
+| `followerUserAndCustomerExternalIds` | `object` | No | — |
+| `followerTeamAndCustomerOrganizationExternalIds` | `object` | No | — |
+| `assignedUserExternalIds` | `object` | No | — |
+| `assignedTeamExternalIds` | `object` | No | — |
+| `requesterUserAndCustomerExternalIds` | `object` | No | — |
+| `requesterTeamAndCustomerOrganizationExternalIds` | `object` | No | — |
+| `archived` | `boolean` | No | — |
+
+Related and assigned lists take a list update object rather than an array: `{ replace: true, newValue: [ids] }` sets the whole list, and `add` or `remove` change it while keeping the rest.
+
+<AccordionGroup>
+<Accordion title="relatedItemExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="duplicatesItemExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="duplicatedByItemExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="blocksItemExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="blockedByItemExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="precededByItemExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="succeededByItemExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="attachmentExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="followerUserAndCustomerExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="followerTeamAndCustomerOrganizationExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="assignedUserExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="assignedTeamExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="requesterUserAndCustomerExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="requesterTeamAndCustomerOrganizationExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,1485 @@
+---
+title: "AWS API: Sns"
+sidebarTitle: "Sns"
+description: "AWS API reference for Sns: 42 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPermission
+
+`sns.addPermission`
+
+Adds a statement to a topic's access control policy, granting access for the specified Amazon Web Services accounts to the specified actions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sns.addPermission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string` | Yes | The ARN of the topic whose access control policy you wish to modify. |
+| `Label` | `string` | Yes | A unique identifier for the new policy statement. |
+| `AWSAccountId` | `string[]` | Yes | The Amazon Web Services account IDs of the users (principals) who will be given access to the specified actions. |
+| `ActionName` | `string[]` | Yes | The action you want to allow for the specified principal(s). Valid values: Any Amazon SNS action name, for example Publish. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## checkIfPhoneNumberIsOptedOut
+
+`sns.checkIfPhoneNumberIsOptedOut`
+
+Accepts a phone number and indicates whether the phone holder has opted out of receiving SMS messages from your Amazon Web Services account. You cannot send SMS messages to a number that is opted out. To resume sending messages, you can opt in the number by using the OptInPhoneNumber action.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.checkIfPhoneNumberIsOptedOut({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | The phone number for which you want to check the opt out status. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isOptedOut` | `boolean \| null` | No | Indicates whether the phone number is opted out: true – The phone number is opted out, meaning you cannot publish SMS messages to it. |
+
+
+
+---
+
+## confirmSubscription
+
+`sns.confirmSubscription`
+
+Verifies an endpoint owner's intent to receive messages by validating the token sent to the endpoint by an earlier Subscribe action. If the token is valid, the action creates a new subscription and returns its Amazon Resource Name (ARN).
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.confirmSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string` | Yes | The ARN of the topic for which you wish to confirm a subscription. |
+| `Token` | `string` | Yes | Short-lived token sent to an endpoint during the Subscribe action. |
+| `AuthenticateOnUnsubscribe` | `string` | No | Disallows unauthenticated unsubscribes of the subscription. If the value of this parameter is true and the request has an Amazon Web Services signatur… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionArn` | `string \| null` | No | The ARN of the created subscription. |
+
+
+
+---
+
+## createPlatformApplication
+
+`sns.createPlatformApplication`
+
+Creates a platform application object for one of the supported push notification services, such as APNS and GCM (Firebase Cloud Messaging), to which devices and mobile apps may register.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.createPlatformApplication({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | Application names must be made up of only uppercase and lowercase ASCII letters, numbers, underscores, hyphens, and periods, and must be between 1 and… |
+| `Platform` | `string` | Yes | The following platforms are supported: ADM (Amazon Device Messaging), APNS (Apple Push Notification Service), APNS_SANDBOX, and GCM (Firebase Cloud Me… |
+| `Attributes` | `Record<string, string>` | Yes | For a list of attributes, see SetPlatformApplicationAttributes . |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PlatformApplicationArn` | `string \| null` | No | PlatformApplicationArn is returned. |
+
+
+
+---
+
+## createPlatformEndpoint
+
+`sns.createPlatformEndpoint`
+
+Creates an endpoint for a device and mobile app on one of the supported push notification services, such as GCM (Firebase Cloud Messaging) and APNS. CreatePlatformEndpoint requires the PlatformApplicationArn that is returned from CreatePlatformApplication.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.createPlatformEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PlatformApplicationArn` | `string` | Yes | PlatformApplicationArn returned from CreatePlatformApplication is used to create a an endpoint. |
+| `Token` | `string` | Yes | Unique identifier created by the notification service for an app on a device. |
+| `CustomUserData` | `string` | No | Arbitrary user data to associate with the endpoint. Amazon SNS does not use this data. The data must be in UTF-8 format and less than 2KB. |
+| `Attributes` | `Record<string, string>` | No | For a list of attributes, see SetEndpointAttributes . |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndpointArn` | `string \| null` | No | EndpointArn returned from CreateEndpoint action. |
+
+
+
+---
+
+## createSMSSandboxPhoneNumber
+
+`sns.createSMSSandboxPhoneNumber`
+
+Adds a destination phone number to an Amazon Web Services account in the SMS sandbox and sends a one-time password (OTP) to that phone number. When you start using Amazon SNS to send SMS messages, your Amazon Web Services account is in the SMS sandbox .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sns.createSMSSandboxPhoneNumber({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PhoneNumber` | `string` | Yes | The destination phone number to verify. On verification, Amazon SNS adds this phone number to the list of verified phone numbers that you can send SMS… |
+| `LanguageCode` | `string` | No | The language to use for sending the OTP. The default value is en-US. One of: en-US, en-GB, es-419, es-ES, de-DE, fr-CA, fr-FR, it-IT, ja-JP, pt-BR, kr-KR, zh-CN, zh-TW. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createTopic
+
+`sns.createTopic`
+
+Creates a topic to which notifications can be published. Users can create at most 100,000 standard topics (at most 1,000 FIFO topics). For more information, see Creating an Amazon SNS topic in the Amazon SNS Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.createTopic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the topic you want to create. Constraints: Topic names must be made up of only uppercase and lowercase ASCII letters, numbers, underscores… |
+| `Attributes` | `Record<string, string>` | No | A map of attributes with their corresponding values. The following lists names, descriptions, and values of the special request parameters that the Cr… |
+| `Tags` | `object[]` | No | The list of tags to add to a new topic. To be able to tag a topic on creation, you must have the sns:CreateTopic and sns:TagResource permissions. |
+| `DataProtectionPolicy` | `string` | No | Amazon SNS message data protection is no longer available to new customers. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string \| null` | No | The Amazon Resource Name (ARN) assigned to the created topic. |
+
+
+
+---
+
+## deleteEndpoint
+
+`sns.deleteEndpoint`
+
+Deletes the endpoint for a device and mobile app from Amazon SNS. This action is idempotent. For more information, see Using Amazon SNS Mobile Push Notifications. When you delete an endpoint that is also subscribed to a topic, then you must also unsubscribe the endpoint from the topic.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sns.deleteEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndpointArn` | `string` | Yes | EndpointArn of endpoint to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deletePlatformApplication
+
+`sns.deletePlatformApplication`
+
+Deletes a platform application object for one of the supported push notification services, such as APNS and GCM (Firebase Cloud Messaging). For more information, see Using Amazon SNS Mobile Push Notifications.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sns.deletePlatformApplication({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PlatformApplicationArn` | `string` | Yes | PlatformApplicationArn of platform application object to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteSMSSandboxPhoneNumber
+
+`sns.deleteSMSSandboxPhoneNumber`
+
+Deletes an Amazon Web Services account's verified or pending phone number from the SMS sandbox. When you start using Amazon SNS to send SMS messages, your Amazon Web Services account is in the SMS sandbox .
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sns.deleteSMSSandboxPhoneNumber({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PhoneNumber` | `string` | Yes | The destination phone number to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteTopic
+
+`sns.deleteTopic`
+
+Deletes a topic and all its subscriptions. Deleting a topic might prevent some messages previously sent to the topic from being delivered to subscribers. This action is idempotent, so deleting a topic that does not exist does not result in an error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sns.deleteTopic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string` | Yes | The ARN of the topic you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getDataProtectionPolicy
+
+`sns.getDataProtectionPolicy`
+
+Amazon SNS message data protection is no longer available to new customers. For more information and guidance on alternatives, see Amazon SNS message data protection availability change. Retrieves the specified inline DataProtectionPolicy document that is stored in the specified Amazon SNS topic.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.getDataProtectionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The ARN of the topic whose DataProtectionPolicy you want to get. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DataProtectionPolicy` | `string \| null` | No | Retrieves the DataProtectionPolicy in JSON string format. |
+
+
+
+---
+
+## getEndpointAttributes
+
+`sns.getEndpointAttributes`
+
+Retrieves the endpoint attributes for a device on one of the supported push notification services, such as GCM (Firebase Cloud Messaging) and APNS. For more information, see Using Amazon SNS Mobile Push Notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.getEndpointAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndpointArn` | `string` | Yes | EndpointArn for GetEndpointAttributes input. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attributes` | `Record<string, string \| null> \| null` | No | Attributes include the following: CustomUserData – arbitrary user data to associate with the endpoint. Amazon SNS does not use this data. |
+
+
+
+---
+
+## getPlatformApplicationAttributes
+
+`sns.getPlatformApplicationAttributes`
+
+Retrieves the attributes of the platform application object for the supported push notification services, such as APNS and GCM (Firebase Cloud Messaging). For more information, see Using Amazon SNS Mobile Push Notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.getPlatformApplicationAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PlatformApplicationArn` | `string` | Yes | PlatformApplicationArn for GetPlatformApplicationAttributesInput. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attributes` | `Record<string, string \| null> \| null` | No | Attributes include the following: AppleCertificateExpiryDate – The expiry date of the SSL certificate used to configure certificate-based authenticati… |
+
+
+
+---
+
+## getSMSAttributes
+
+`sns.getSMSAttributes`
+
+Returns the settings for sending SMS messages from your Amazon Web Services account. These settings are set with the SetSMSAttributes action.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.getSMSAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `string[]` | No | A list of the individual attribute names, such as MonthlySpendLimit, for which you want values. For all attribute names, see SetSMSAttributes. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, string \| null> \| null` | No | The SMS attribute names and their values. |
+
+
+
+---
+
+## getSMSSandboxAccountStatus
+
+`sns.getSMSSandboxAccountStatus`
+
+Retrieves the SMS sandbox status for the calling Amazon Web Services account in the target Amazon Web Services Region. When you start using Amazon SNS to send SMS messages, your Amazon Web Services account is in the SMS sandbox .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.getSMSSandboxAccountStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IsInSandbox` | `boolean \| null` | No | Indicates whether the calling Amazon Web Services account is in the SMS sandbox. |
+
+
+
+---
+
+## getSubscriptionAttributes
+
+`sns.getSubscriptionAttributes`
+
+Returns all of the properties of a subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.getSubscriptionAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionArn` | `string` | Yes | The ARN of the subscription whose properties you want to get. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attributes` | `Record<string, string \| null> \| null` | No | A map of the subscription's attributes. Attributes in this map include the following: ConfirmationWasAuthenticated – true if the subscription confirma… |
+
+
+
+---
+
+## getTopicAttributes
+
+`sns.getTopicAttributes`
+
+Returns all of the properties of a topic. Topic properties returned might differ based on the authorization of the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.getTopicAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string` | Yes | The ARN of the topic whose properties you want to get. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attributes` | `Record<string, string \| null> \| null` | No | A map of the topic's attributes. Attributes in this map include the following: DeliveryPolicy – The JSON serialization of the topic's delivery policy.… |
+
+
+
+---
+
+## listEndpointsByPlatformApplication
+
+`sns.listEndpointsByPlatformApplication`
+
+Lists the endpoints and endpoint attributes for devices in a supported push notification service, such as GCM (Firebase Cloud Messaging) and APNS. The results for ListEndpointsByPlatformApplication are paginated and return a limited list of endpoints, up to 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.listEndpointsByPlatformApplication({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PlatformApplicationArn` | `string` | Yes | PlatformApplicationArn for ListEndpointsByPlatformApplicationInput action. |
+| `NextToken` | `string` | No | NextToken string is used when calling ListEndpointsByPlatformApplication action to retrieve additional records that are available after the first page… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Endpoints` | `object[] \| null` | No | Endpoints returned for ListEndpointsByPlatformApplication action. |
+| `NextToken` | `string \| null` | No | NextToken string is returned when calling ListEndpointsByPlatformApplication action if additional records are available after the first page results. |
+
+<AccordionGroup>
+<Accordion title="Endpoints full type">
+
+```text
+(
+  {
+    EndpointArn?: string | null,
+    Attributes?: Record<string, string | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOriginationNumbers
+
+`sns.listOriginationNumbers`
+
+Lists the calling Amazon Web Services account's dedicated origination numbers and their metadata. For more information about origination numbers, see Origination numbers in the Amazon SNS Developer Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.listOriginationNumbers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | Token that the previous ListOriginationNumbers request returns. |
+| `MaxResults` | `number` | No | The maximum number of origination numbers to return. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | A NextToken string is returned when you call the ListOriginationNumbers operation if additional pages of records are available. |
+| `PhoneNumbers` | `object[] \| null` | No | A list of the calling account's verified and pending origination numbers. |
+
+<AccordionGroup>
+<Accordion title="PhoneNumbers full type">
+
+```text
+(
+  {
+    CreatedAt?: string | null,
+    PhoneNumber?: string | null,
+    Status?: string | null,
+    Iso2CountryCode?: string | null,
+    RouteType?: string | null,
+    NumberCapabilities?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPhoneNumbersOptedOut
+
+`sns.listPhoneNumbersOptedOut`
+
+Returns a list of phone numbers that are opted out, meaning you cannot send SMS messages to them. The results for ListPhoneNumbersOptedOut are paginated, and each page returns up to 100 phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.listPhoneNumbersOptedOut({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string` | No | A NextToken string is used when you call the ListPhoneNumbersOptedOut action to retrieve additional records that are available after the first page of… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumbers` | `(string \| null)[] \| null` | No | A list of phone numbers that are opted out of receiving SMS messages. The list is paginated, and each page can contain up to 100 phone numbers. |
+| `nextToken` | `string \| null` | No | A NextToken string is returned when you call the ListPhoneNumbersOptedOut action if additional records are available after the first page of results. |
+
+
+
+---
+
+## listPlatformApplications
+
+`sns.listPlatformApplications`
+
+Lists the platform application objects for the supported push notification services, such as APNS and GCM (Firebase Cloud Messaging). The results for ListPlatformApplications are paginated and return a limited list of applications, up to 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.listPlatformApplications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | NextToken string is used when calling ListPlatformApplications action to retrieve additional records that are available after the first page results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PlatformApplications` | `object[] \| null` | No | Platform applications returned when calling ListPlatformApplications action. |
+| `NextToken` | `string \| null` | No | NextToken string is returned when calling ListPlatformApplications action if additional records are available after the first page results. |
+
+<AccordionGroup>
+<Accordion title="PlatformApplications full type">
+
+```text
+(
+  {
+    PlatformApplicationArn?: string | null,
+    Attributes?: Record<string, string | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSMSSandboxPhoneNumbers
+
+`sns.listSMSSandboxPhoneNumbers`
+
+Lists the calling Amazon Web Services account's current verified and pending destination phone numbers in the SMS sandbox. When you start using Amazon SNS to send SMS messages, your Amazon Web Services account is in the SMS sandbox .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.listSMSSandboxPhoneNumbers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | Token that the previous ListSMSSandboxPhoneNumbersInput request returns. |
+| `MaxResults` | `number` | No | The maximum number of phone numbers to return. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PhoneNumbers` | `object[] \| null` | No | A list of the calling account's pending and verified phone numbers. |
+| `NextToken` | `string \| null` | No | A NextToken string is returned when you call the ListSMSSandboxPhoneNumbersInput operation if additional pages of records are available. |
+
+<AccordionGroup>
+<Accordion title="PhoneNumbers full type">
+
+```text
+(
+  {
+    PhoneNumber?: string | null,
+    Status?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptions
+
+`sns.listSubscriptions`
+
+Returns a list of the requester's subscriptions. Each call returns a limited list of subscriptions, up to 100. If there are more subscriptions, a NextToken is also returned. Use the NextToken parameter in a new ListSubscriptions call to get further results.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.listSubscriptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | Token returned by the previous ListSubscriptions request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Subscriptions` | `object[] \| null` | No | A list of subscriptions. |
+| `NextToken` | `string \| null` | No | Token to pass along to the next ListSubscriptions request. This element is returned if there are more subscriptions to retrieve. |
+
+<AccordionGroup>
+<Accordion title="Subscriptions full type">
+
+```text
+(
+  {
+    SubscriptionArn?: string | null,
+    Owner?: string | null,
+    Protocol?: string | null,
+    Endpoint?: string | null,
+    TopicArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptionsByTopic
+
+`sns.listSubscriptionsByTopic`
+
+Returns a list of the subscriptions to a specific topic. Each call returns a limited list of subscriptions, up to 100. If there are more subscriptions, a NextToken is also returned. Use the NextToken parameter in a new ListSubscriptionsByTopic call to get further results.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.listSubscriptionsByTopic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string` | Yes | The ARN of the topic for which you wish to find subscriptions. |
+| `NextToken` | `string` | No | Token returned by the previous ListSubscriptionsByTopic request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Subscriptions` | `object[] \| null` | No | A list of subscriptions. |
+| `NextToken` | `string \| null` | No | Token to pass along to the next ListSubscriptionsByTopic request. This element is returned if there are more subscriptions to retrieve. |
+
+<AccordionGroup>
+<Accordion title="Subscriptions full type">
+
+```text
+(
+  {
+    SubscriptionArn?: string | null,
+    Owner?: string | null,
+    Protocol?: string | null,
+    Endpoint?: string | null,
+    TopicArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagsForResource
+
+`sns.listTagsForResource`
+
+List all tags added to the specified Amazon SNS topic. For an overview, see Amazon SNS Tags in the Amazon Simple Notification Service Developer Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.listTagsForResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The ARN of the topic for which to list tags. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tags` | `object[] \| null` | No | The tags associated with the specified topic. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopics
+
+`sns.listTopics`
+
+Returns a list of the requester's topics. Each call returns a limited list of topics, up to 100. If there are more topics, a NextToken is also returned. Use the NextToken parameter in a new ListTopics call to get further results. This action is throttled at 30 transactions per second (TPS).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.listTopics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | Token returned by the previous ListTopics request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Topics` | `object[] \| null` | No | A list of topic ARNs. |
+| `NextToken` | `string \| null` | No | Token to pass along to the next ListTopics request. This element is returned if there are additional topics to retrieve. |
+
+<AccordionGroup>
+<Accordion title="Topics full type">
+
+```text
+(
+  {
+    TopicArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## optInPhoneNumber
+
+`sns.optInPhoneNumber`
+
+Use this request to opt in a phone number that is opted out, which enables you to resume sending SMS messages to the number. You can opt in a phone number only once every 30 days.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.optInPhoneNumber({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | The phone number to opt in. Use E.164 format. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## publish
+
+`sns.publish`
+
+Sends a message to an Amazon SNS topic, a text message (SMS message) directly to a phone number, or a message to a mobile platform endpoint (when you specify the TargetArn). If you send a message to a topic, Amazon SNS delivers the message to each endpoint that is subscribed to the topic.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sns.publish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string` | No | The topic you want to publish to. If you don't specify a value for the TopicArn parameter, you must specify a value for the PhoneNumber or TargetArn p… |
+| `TargetArn` | `string` | No | If you don't specify a value for the TargetArn parameter, you must specify a value for the PhoneNumber or TopicArn parameters. |
+| `PhoneNumber` | `string` | No | The phone number to which you want to deliver an SMS message. Use E.164 format. |
+| `Message` | `string` | Yes | The message you want to send. If you are publishing to a topic and you want to send the same message to all transport protocols, include the text of t… |
+| `Subject` | `string` | No | Optional parameter to be used as the "Subject" line when the message is delivered to email endpoints. |
+| `MessageStructure` | `string` | No | Set MessageStructure to json if you want to send a different message for each protocol. |
+| `MessageAttributes` | `object` | No | Message attributes for Publish action. |
+| `MessageDeduplicationId` | `string` | No | This parameter applies only to FIFO (first-in-first-out) topics. |
+| `MessageGroupId` | `string` | No | The MessageGroupId can contain up to 128 alphanumeric characters (a-z, A-Z, 0-9) and punctuation (!"#$%&'()*+,-./:; ?@[\\]^_`&#123;\|&#125;~). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="MessageAttributes full type">
+
+```text
+Record<string, {
+  DataType: string,
+  StringValue?: string,
+  BinaryValue?: string | {
+    base64: string
+  } | custom
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MessageId` | `string \| null` | No | Unique identifier assigned to the published message. Length Constraint: Maximum 100 characters |
+| `SequenceNumber` | `string \| null` | No | This response element applies only to FIFO (first-in-first-out) topics. |
+
+
+
+---
+
+## publishBatch
+
+`sns.publishBatch`
+
+Publishes up to 10 messages to the specified topic in a single batch. This is a batch version of the Publish API. If you try to send more than 10 messages in a single batch request, you will receive a TooManyEntriesInBatchRequest exception.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.sns.publishBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string` | Yes | The Amazon resource name (ARN) of the topic you want to batch publish to. |
+| `PublishBatchRequestEntries` | `object[]` | Yes | A list of PublishBatch request entries to be sent to the SNS topic. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PublishBatchRequestEntries full type">
+
+```text
+{
+  Id: string,
+  Message: string,
+  Subject?: string,
+  MessageStructure?: string,
+  MessageAttributes?: Record<string, {
+    DataType: string,
+    StringValue?: string,
+    BinaryValue?: string | {
+      base64: string
+    } | custom
+  }>,
+  MessageDeduplicationId?: string,
+  MessageGroupId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Successful` | `object[] \| null` | No | A list of successful PublishBatch responses. |
+| `Failed` | `object[] \| null` | No | A list of failed PublishBatch responses. |
+
+<AccordionGroup>
+<Accordion title="Successful full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    MessageId?: string | null,
+    SequenceNumber?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Failed full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Code?: string | null,
+    Message?: string | null,
+    SenderFault?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putDataProtectionPolicy
+
+`sns.putDataProtectionPolicy`
+
+Amazon SNS message data protection is no longer available to new customers. For more information and guidance on alternatives, see Amazon SNS message data protection availability change. Adds or updates an inline policy document that is stored in the specified Amazon SNS topic.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.putDataProtectionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The ARN of the topic whose DataProtectionPolicy you want to add or update. |
+| `DataProtectionPolicy` | `string` | Yes | The JSON serialization of the topic's DataProtectionPolicy. The DataProtectionPolicy must be in JSON string format. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## removePermission
+
+`sns.removePermission`
+
+Removes a statement from a topic's access control policy. To remove the ability to change topic permissions, you must deny permissions to the AddPermission, RemovePermission, and SetTopicAttributes actions in your IAM policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sns.removePermission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string` | Yes | The ARN of the topic whose access control policy you wish to modify. |
+| `Label` | `string` | Yes | The unique label of the statement you want to remove. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setEndpointAttributes
+
+`sns.setEndpointAttributes`
+
+Sets the attributes for an endpoint for a device on one of the supported push notification services, such as GCM (Firebase Cloud Messaging) and APNS. For more information, see Using Amazon SNS Mobile Push Notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.setEndpointAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndpointArn` | `string` | Yes | EndpointArn used for SetEndpointAttributes action. |
+| `Attributes` | `Record<string, string>` | Yes | A map of the endpoint attributes. Attributes in this map include the following: CustomUserData – arbitrary user data to associate with the endpoint. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setPlatformApplicationAttributes
+
+`sns.setPlatformApplicationAttributes`
+
+Sets the attributes of the platform application object for the supported push notification services, such as APNS and GCM (Firebase Cloud Messaging). For more information, see Using Amazon SNS Mobile Push Notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.setPlatformApplicationAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PlatformApplicationArn` | `string` | Yes | PlatformApplicationArn for SetPlatformApplicationAttributes action. |
+| `Attributes` | `Record<string, string>` | Yes | A map of the platform application attributes. Attributes in this map include the following: PlatformCredential – The credential received from the noti… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setSMSAttributes
+
+`sns.setSMSAttributes`
+
+Use this request to set the default settings for sending SMS messages and receiving daily SMS usage reports. You can override some of these settings for a single message when you use the Publish action with the MessageAttributes.entry.N parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.setSMSAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, string>` | Yes | The default settings for sending SMS messages from your Amazon Web Services account. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setSubscriptionAttributes
+
+`sns.setSubscriptionAttributes`
+
+Allows a subscription owner to set an attribute of the subscription to a new value.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.setSubscriptionAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionArn` | `string` | Yes | The ARN of the subscription to modify. |
+| `AttributeName` | `string` | Yes | A map of attributes with their corresponding values. The following lists the names, descriptions, and values of the special request parameters that th… |
+| `AttributeValue` | `string` | No | The new value for the attribute in JSON format. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setTopicAttributes
+
+`sns.setTopicAttributes`
+
+Allows a topic owner to set an attribute of the topic to a new value. To remove the ability to change topic permissions, you must deny permissions to the AddPermission, RemovePermission, and SetTopicAttributes actions in your IAM policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sns.setTopicAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string` | Yes | The ARN of the topic to modify. |
+| `AttributeName` | `string` | Yes | A map of attributes with their corresponding values. The following lists the names, descriptions, and values of the special request parameters that th… |
+| `AttributeValue` | `string` | No | The new value for the attribute. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## subscribe
+
+`sns.subscribe`
+
+Subscribes an endpoint to an Amazon SNS topic. If the endpoint type is HTTP/S or email, or if the endpoint and the topic are not in the same Amazon Web Services account, the endpoint owner must run the ConfirmSubscription action to confirm the subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sns.subscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopicArn` | `string` | Yes | The ARN of the topic you want to subscribe to. |
+| `Protocol` | `string` | Yes | The protocol that you want to use. Supported protocols include: http – delivery of JSON-encoded message via HTTP POST https – delivery of JSON-encoded… |
+| `Endpoint` | `string` | No | The endpoint that you want to receive notifications. Endpoints vary by protocol: For the http protocol, the (public) endpoint is a URL beginning with… |
+| `Attributes` | `Record<string, string>` | No | A map of attributes with their corresponding values. The following lists the names, descriptions, and values of the special request parameters that th… |
+| `ReturnSubscriptionArn` | `boolean` | No | Sets whether the response from the Subscribe request includes the subscription ARN, even if the subscription is not yet confirmed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionArn` | `string \| null` | No | The ARN of the subscription if it is confirmed, or the string "pending confirmation" if the subscription requires confirmation. |
+
+
+
+---
+
+## tagResource
+
+`sns.tagResource`
+
+Add tags to the specified Amazon SNS topic. For an overview, see Amazon SNS Tags in the Amazon SNS Developer Guide . When you use topic tags, keep the following guidelines in mind: Adding more than 50 tags to a topic isn't recommended. Tags don't have any semantic meaning.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.tagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The ARN of the topic to which to add tags. |
+| `Tags` | `object[]` | Yes | The tags to be added to the specified topic. A tag consists of a required key and an optional value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## unsubscribe
+
+`sns.unsubscribe`
+
+Deletes a subscription. If the subscription requires authentication for deletion, only the owner of the subscription or the topic's owner can unsubscribe, and an Amazon Web Services signature is required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.sns.unsubscribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionArn` | `string` | Yes | The ARN of the subscription to be deleted. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagResource
+
+`sns.untagResource`
+
+Remove tags from the specified Amazon SNS topic. For an overview, see Amazon SNS Tags in the Amazon SNS Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.sns.untagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The ARN of the topic from which to remove tags. |
+| `TagKeys` | `string[]` | Yes | The list of tag keys to remove from the specified topic. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## verifySMSSandboxPhoneNumber
+
+`sns.verifySMSSandboxPhoneNumber`
+
+Verifies a destination phone number with a one-time password (OTP) for the calling Amazon Web Services account. When you start using Amazon SNS to send SMS messages, your Amazon Web Services account is in the SMS sandbox .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.sns.verifySMSSandboxPhoneNumber({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PhoneNumber` | `string` | Yes | The destination phone number to verify. |
+| `OneTimePassword` | `string` | Yes | The OTP sent to the destination number from the CreateSMSSandBoxPhoneNumber call. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

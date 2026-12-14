@@ -1,0 +1,1093 @@
+---
+title: "Frame.io API: Shares"
+sidebarTitle: "Shares"
+description: "Frame.io API reference for Shares: 12 `frameio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAsset
+
+`shares.addAsset`
+
+Add new asset share. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.shares.addAsset({
+	data: { asset_id: 'b27b5836-5b1b-49cf-9e16-43e25419a53d' },
+	account_id: 'a53ecae9-53fc-4777-ae0b-9f9baeb73f56',
+	share_id: '7156f1e9-8ce0-4e39-a332-07c521138472',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `share_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card_info_enabled?: boolean | null,
+  enabled?: boolean | null,
+  icons_visible_on_list?: boolean | null,
+  access?: string | null,
+  last_viewed_at?: string | null | null,
+  theme?: string | null,
+  updated_at?: string | null,
+  editable_fields_enabled?: boolean | null,
+  card_aspect_ratio?: string | null,
+  commenting_enabled?: boolean | null,
+  passphrase?: string | null | null,
+  description?: string | null | null,
+  sort_by?: {
+    direction?: string | null,
+    field_definition_id?: string | null
+  } | null,
+  created_at?: string | null,
+  forensic_watermark_enabled?: boolean | null,
+  list_row_size?: string | null,
+  name?: string | null | null,
+  collection_id?: string | null,
+  short_url?: string | null | null,
+  card_size?: string | null,
+  reel_card_aspect_ratio?: string | null,
+  drm_enabled?: boolean | null,
+  show_asset_name_in_reel_layout?: boolean | null,
+  captions_enabled?: boolean | null | null,
+  transcripts_enabled?: boolean | null | null,
+  watermark_enabled?: boolean | null | null,
+  reel_card_fit_image?: boolean | null,
+  featured_field_definition_id?: string | null | null,
+  open_in_viewer_enabled?: boolean | null,
+  downloading_enabled?: boolean | null,
+  accent_color?: string | null | null,
+  layout?: string | null,
+  show_all_asset_versions?: boolean | null | null,
+  id?: string | null,
+  name_column_width?: number | null | null,
+  thumbnail_scale?: string | null,
+  title_line_count?: number | null,
+  expiration?: string | null | null,
+  visible_field_definition_ids?: string[] | null,
+  asset_added?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addReviewers
+
+`shares.addReviewers`
+
+For secure shares, adds the specified users as reviewers. For public shares, sends email notifications to the specified recipients. Supports four identifier types: `adobe_user_id`, `email`, `user_id`, and `share_list_id`. A request can only include one identifier type parameter. `email` is the only identifier able to add reviewers to a Share who don't have a Frame account member on the account where the Share belongs. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.shares.addReviewers({
+	data: {
+		message: 'Please join my share!',
+		notify_by_email: true,
+		reviewers: {
+			emails: ['email1@domain.com', 'email2@domain.com'],
+		},
+	},
+	account_id: 'd5fa6509-3d5f-4398-a37b-2df94bf6243d',
+	share_id: 'bdce69b9-01a8-4401-8bd6-d2d4a97b1db6',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `share_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message: string,
+  notify_by_email?: boolean,
+  reviewers: {
+    adobe_user_ids?: string[],
+    emails?: string[],
+    share_list_ids?: string[],
+    user_ids?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`shares.create`
+
+Create share. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.shares.create({
+	data: {
+		accent_color: '#FF6600',
+		access: 'public',
+		asset_ids: ['5953b5d8-b5ba-4442-8314-eb6f4105f84f', 'f7185d7b-4153-4e31-b70d-26759b3fa73a'],
+		captions_enabled: true,
+		card_aspect_ratio: 'square',
+		card_info_enabled: true,
+		card_size: 'medium',
+		commenting_enabled: true,
+		downloading_enabled: true,
+		drm_enabled: false,
+		editable_fields_enabled: false,
+		enabled: true,
+		expiration: '2026-12-11T01:26:21.064463Z',
+		featured_field_definition_id: '3846b10f-33b4-4c70-a5b7-6e03ce0adb0d',
+		forensic_watermark_enabled: false,
+		layout: 'grid',
+		name: 'Share Name',
+		open_in_viewer_enabled: true,
+		passphrase: 'as!dfj39sd(*',
+		show_all_asset_versions: true,
+		sort_by: { direction: 'asc', field_definition_id: '87fa794e-95af-4b27-9ad7-b76e0bb608ba' },
+		theme: 'dark',
+		thumbnail_scale: 'fill',
+		title_line_count: 1,
+		transcripts_enabled: true,
+		type: 'asset',
+		visible_field_definition_ids: ['87abaf6e-0f2f-4a3b-bbc4-2eb1265348c7'],
+		watermark_enabled: true,
+	},
+	account_id: '34336d61-cf6c-4c6e-ab13-baa1f5d1b491',
+	project_id: '0d5c6f72-7d13-474f-94e9-f9a92f486778',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `project_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card_info_enabled?: boolean,
+  enabled?: boolean,
+  icons_visible_on_list?: boolean,
+  access: public | secure,
+  theme?: dark | light | neutral,
+  editable_fields_enabled?: boolean,
+  asset_ids?: string[],
+  card_aspect_ratio?: horizontal | square | vertical,
+  commenting_enabled?: boolean,
+  passphrase?: string | null,
+  description?: string | null,
+  sort_by?: {
+    direction: asc | desc,
+    field_definition_id: string
+  },
+  forensic_watermark_enabled?: boolean,
+  list_row_size?: small | medium | large,
+  name: string,
+  card_size?: small | medium | large,
+  reel_card_aspect_ratio?: horizontal | square | vertical,
+  type: asset,
+  drm_enabled?: boolean,
+  show_asset_name_in_reel_layout?: boolean,
+  captions_enabled?: boolean | null,
+  transcripts_enabled?: boolean | null,
+  watermark_enabled?: boolean | null,
+  reel_card_fit_image?: boolean,
+  featured_field_definition_id?: string | null,
+  open_in_viewer_enabled?: boolean,
+  downloading_enabled?: boolean,
+  accent_color?: string | null,
+  layout?: grid | list | reel,
+  show_all_asset_versions?: boolean | null,
+  name_column_width?: number | null,
+  thumbnail_scale?: fit | fill,
+  title_line_count?: number,
+  expiration?: string | null,
+  visible_field_definition_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card_info_enabled?: boolean | null,
+  enabled?: boolean | null,
+  icons_visible_on_list?: boolean | null,
+  access?: string | null,
+  last_viewed_at?: string | null | null,
+  theme?: string | null,
+  updated_at?: string | null,
+  editable_fields_enabled?: boolean | null,
+  card_aspect_ratio?: string | null,
+  commenting_enabled?: boolean | null,
+  passphrase?: string | null | null,
+  description?: string | null | null,
+  sort_by?: {
+    direction?: string | null,
+    field_definition_id?: string | null
+  } | null,
+  created_at?: string | null,
+  forensic_watermark_enabled?: boolean | null,
+  list_row_size?: string | null,
+  name?: string | null | null,
+  collection_id?: string | null,
+  short_url?: string | null | null,
+  card_size?: string | null,
+  reel_card_aspect_ratio?: string | null,
+  drm_enabled?: boolean | null,
+  show_asset_name_in_reel_layout?: boolean | null,
+  captions_enabled?: boolean | null | null,
+  transcripts_enabled?: boolean | null | null,
+  watermark_enabled?: boolean | null | null,
+  reel_card_fit_image?: boolean | null,
+  featured_field_definition_id?: string | null | null,
+  open_in_viewer_enabled?: boolean | null,
+  downloading_enabled?: boolean | null,
+  accent_color?: string | null | null,
+  layout?: string | null,
+  show_all_asset_versions?: boolean | null | null,
+  id?: string | null,
+  name_column_width?: number | null | null,
+  thumbnail_scale?: string | null,
+  title_line_count?: number | null,
+  expiration?: string | null | null,
+  visible_field_definition_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shares.delete`
+
+Delete a share. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.shares.delete({ account_id: '842fac07-9c38-472f-8808-49004b70f805', share_id: '52c6d74e-7afd-4e16-96b8-eb49a26cfe4b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `share_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`shares.get`
+
+Show a single Share. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.shares.get({ account_id: '9b3873e4-6fc2-415c-9534-9c3e80e5bead', share_id: '0eb4c5dd-3f26-42c2-b64a-6f0b7d2f1a0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `share_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card_info_enabled?: boolean | null,
+  enabled?: boolean | null,
+  icons_visible_on_list?: boolean | null,
+  access?: string | null,
+  last_viewed_at?: string | null | null,
+  theme?: string | null,
+  updated_at?: string | null,
+  editable_fields_enabled?: boolean | null,
+  card_aspect_ratio?: string | null,
+  commenting_enabled?: boolean | null,
+  passphrase?: string | null | null,
+  description?: string | null | null,
+  sort_by?: {
+    direction?: string | null,
+    field_definition_id?: string | null
+  } | null,
+  created_at?: string | null,
+  forensic_watermark_enabled?: boolean | null,
+  list_row_size?: string | null,
+  name?: string | null | null,
+  collection_id?: string | null,
+  short_url?: string | null | null,
+  card_size?: string | null,
+  reel_card_aspect_ratio?: string | null,
+  drm_enabled?: boolean | null,
+  show_asset_name_in_reel_layout?: boolean | null,
+  captions_enabled?: boolean | null | null,
+  transcripts_enabled?: boolean | null | null,
+  watermark_enabled?: boolean | null | null,
+  reel_card_fit_image?: boolean | null,
+  featured_field_definition_id?: string | null | null,
+  open_in_viewer_enabled?: boolean | null,
+  downloading_enabled?: boolean | null,
+  accent_color?: string | null | null,
+  layout?: string | null,
+  show_all_asset_versions?: boolean | null | null,
+  id?: string | null,
+  name_column_width?: number | null | null,
+  thumbnail_scale?: string | null,
+  title_line_count?: number | null,
+  expiration?: string | null | null,
+  visible_field_definition_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shares.list`
+
+List shares on a project. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.shares.list({ account_id: '5b31811a-ad1e-49d5-8182-bdb04799ea6f', project_id: 'e60116f3-05c4-4813-9ed2-52d0f463f66c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `project_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `sort` | `name_asc \| created_at_asc \| name_desc \| created_at_desc` | No | Sort shares by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Shares |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card_info_enabled?: boolean | null,
+  enabled?: boolean | null,
+  icons_visible_on_list?: boolean | null,
+  access?: string | null,
+  last_viewed_at?: string | null | null,
+  theme?: string | null,
+  updated_at?: string | null,
+  editable_fields_enabled?: boolean | null,
+  card_aspect_ratio?: string | null,
+  commenting_enabled?: boolean | null,
+  passphrase?: string | null | null,
+  description?: string | null | null,
+  sort_by?: {
+    direction?: string | null,
+    field_definition_id?: string | null
+  } | null,
+  created_at?: string | null,
+  forensic_watermark_enabled?: boolean | null,
+  list_row_size?: string | null,
+  name?: string | null | null,
+  collection_id?: string | null,
+  short_url?: string | null | null,
+  card_size?: string | null,
+  reel_card_aspect_ratio?: string | null,
+  drm_enabled?: boolean | null,
+  show_asset_name_in_reel_layout?: boolean | null,
+  captions_enabled?: boolean | null | null,
+  transcripts_enabled?: boolean | null | null,
+  watermark_enabled?: boolean | null | null,
+  reel_card_fit_image?: boolean | null,
+  featured_field_definition_id?: string | null | null,
+  open_in_viewer_enabled?: boolean | null,
+  downloading_enabled?: boolean | null,
+  accent_color?: string | null | null,
+  layout?: string | null,
+  show_all_asset_versions?: boolean | null | null,
+  id?: string | null,
+  name_column_width?: number | null | null,
+  thumbnail_scale?: string | null,
+  title_line_count?: number | null,
+  expiration?: string | null | null,
+  visible_field_definition_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`shares.listActivities`
+
+List all activity events for a share. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.shares.listActivities({ account_id: '5c01cfca-26ff-4d50-998c-83f6947e6a79', share_id: 'a2d41426-444f-48e9-a5db-6c2fb707d8c7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `share_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `include` | `user` | No | Include query parameter for share activities |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Activity records |
+| `links` | `object \| null` | No | Links to paginated data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset_id?: string | null | null,
+  id?: string | null,
+  inserted_at?: string | null,
+  type?: string | null,
+  user?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null | null,
+  user_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssets
+
+`shares.listAssets`
+
+List the assets included in a share as a recursively flat list. The response includes every direct member of the share's collection (files, folders, and version stacks), plus every descendant of any shared folder or version stack — expanded into its own row in the flat list. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.shares.listAssets({ account_id: 'fe7b1d3a-dc8c-45ff-bf40-d4237e25b0be', share_id: 'f2bdf35a-da36-4e80-8ce2-901dfacf2899' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `share_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `include` | `media_links.original \| media_links.thumbnail \| media_links.thumbnail_high_quality \| media_links.video_h264_180 \| media_links.high_quality \| media_links.efficient \| media_links.scrub_sheet \| media_links.hls_manifest \| creator \| project \| metadata` | No | Supported include query parameter values for endpoints that return files with media links |
+| `sort` | `name_asc \| created_at_asc \| updated_at_asc \| name_desc \| created_at_desc \| updated_at_desc` | No | Sort assets by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Files, folders, and version stacks in the share |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    adobe_version_id?: string | null | null,
+    file_size?: number | null,
+    id?: string & string | null,
+    media_links?: any | null,
+    media_type?: string | null | null,
+    name?: string & string | null,
+    parent?: any | any | null | null,
+    status?: string | null,
+    adobe_id?: string | null | null,
+    created_at?: string | null,
+    creator?: any | null,
+    metadata?: any[] | null,
+    parent_id?: string | null | null,
+    project?: any | null,
+    project_id?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    view_url?: string | null
+  } | {
+    cover_file_id?: string | null | null,
+    id?: string & string | null,
+    name?: string & string | null,
+    parent_id?: (string | null)& (string | null) | null,
+    restricted?: boolean | null,
+    adobe_id?: string | null | null,
+    created_at?: string | null,
+    creator?: any | null,
+    metadata?: any[] | null,
+    project?: any | null,
+    project_id?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    view_url?: string | null
+  } | {
+    head_version?: {
+      adobe_version_id?: string | null | null,
+      file_size?: number | null,
+      id?: string & string | null,
+      media_links?: any | null,
+      media_type?: string | null | null,
+      name?: string & string | null,
+      parent?: any | any | null | null,
+      status?: string | null,
+      adobe_id?: string | null | null,
+      created_at?: string | null,
+      creator?: any | null,
+      metadata?: any[] | null,
+      parent_id?: string | null | null,
+      project?: any | null,
+      project_id?: string | null,
+      type?: string | null,
+      updated_at?: string | null,
+      view_url?: string | null
+    } | null | null,
+    id?: string & string | null,
+    name?: string & string | null,
+    parent_id?: (string | null)& (string | null) | null,
+    adobe_id?: string | null | null,
+    created_at?: string | null,
+    creator?: any | null,
+    metadata?: any[] | null,
+    project?: any | null,
+    project_id?: string | null,
+    type?: string | null,
+    updated_at?: string | null,
+    view_url?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReviewers
+
+`shares.listReviewers`
+
+List share reviewers. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.shares.listReviewers({ account_id: '8c7a64f3-5499-4c48-a80b-274774210a6c', share_id: '61d23d5f-3657-4caa-9005-8253ba2c2e36' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `share_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `sort` | `name_asc \| active \| name_desc \| inactive` | No | Sort share reviewers by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Share reviewer details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean | null | null,
+  adobe_user_id?: string | null | null,
+  avatar_url?: string | null | null,
+  email?: string | null,
+  id?: string | null | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAsset
+
+`shares.removeAsset`
+
+Remove an asset currently in the share from that share. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.shares.removeAsset({ account_id: '82460cc6-25f9-48ba-8154-8f2a80e4e816', share_id: '1a5ff0f7-d495-4e1e-8265-d857395e52d0', asset_id: '3aa82eba-7d91-49de-8e31-0a84d0de9fe3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `share_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `asset_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card_info_enabled?: boolean | null,
+  enabled?: boolean | null,
+  icons_visible_on_list?: boolean | null,
+  access?: string | null,
+  last_viewed_at?: string | null | null,
+  theme?: string | null,
+  updated_at?: string | null,
+  editable_fields_enabled?: boolean | null,
+  card_aspect_ratio?: string | null,
+  commenting_enabled?: boolean | null,
+  passphrase?: string | null | null,
+  description?: string | null | null,
+  sort_by?: {
+    direction?: string | null,
+    field_definition_id?: string | null
+  } | null,
+  created_at?: string | null,
+  forensic_watermark_enabled?: boolean | null,
+  list_row_size?: string | null,
+  name?: string | null | null,
+  collection_id?: string | null,
+  short_url?: string | null | null,
+  card_size?: string | null,
+  reel_card_aspect_ratio?: string | null,
+  drm_enabled?: boolean | null,
+  show_asset_name_in_reel_layout?: boolean | null,
+  captions_enabled?: boolean | null | null,
+  transcripts_enabled?: boolean | null | null,
+  watermark_enabled?: boolean | null | null,
+  reel_card_fit_image?: boolean | null,
+  featured_field_definition_id?: string | null | null,
+  open_in_viewer_enabled?: boolean | null,
+  downloading_enabled?: boolean | null,
+  accent_color?: string | null | null,
+  layout?: string | null,
+  show_all_asset_versions?: boolean | null | null,
+  id?: string | null,
+  name_column_width?: number | null | null,
+  thumbnail_scale?: string | null,
+  title_line_count?: number | null,
+  expiration?: string | null | null,
+  visible_field_definition_ids?: string[] | null,
+  asset_removed?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeReviewers
+
+`shares.removeReviewers`
+
+Removes reviewers from secure Share by three identifier types: `adobe_user_id`, `email`, and `user_id`. A request can only include one identifier type parameter. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.shares.removeReviewers({
+	data: {
+		reviewers: {
+			adobe_user_ids: ['2A3C1A3D66C621B20A494021@176719f5667c82b4499999.e'],
+		},
+	},
+	account_id: '39ef6338-3eb4-4577-9eed-d1cdc12cf667',
+	share_id: '9f5f97cf-aa96-4252-8960-11b2e86d835b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `share_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reviewers: {
+    adobe_user_ids?: string[],
+    emails?: string[],
+    user_ids?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`shares.update`
+
+Update share. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.shares.update({
+	data: {
+		accent_color: '#FF0000',
+		access: 'public',
+		captions_enabled: true,
+		card_aspect_ratio: 'square',
+		card_info_enabled: true,
+		card_size: 'medium',
+		commenting_enabled: true,
+		description: 'A descriptive summary of the share',
+		downloading_enabled: true,
+		drm_enabled: false,
+		editable_fields_enabled: true,
+		enabled: true,
+		expiration: '2026-12-11T01:26:21.064463Z',
+		featured_field_definition_id: null,
+		forensic_watermark_enabled: false,
+		layout: 'grid',
+		name: 'Share Name',
+		open_in_viewer_enabled: true,
+		passphrase: 'as!dfj39sd(*',
+		show_all_asset_versions: true,
+		sort_by: { direction: 'asc', field_definition_id: '716286df-1a0a-42e3-88bb-fb8d1b3b05ed' },
+		theme: 'dark',
+		thumbnail_scale: 'fill',
+		title_line_count: 1,
+		transcripts_enabled: true,
+		visible_field_definition_ids: [],
+		watermark_enabled: true,
+	},
+	account_id: '037efdf9-334a-42ae-8841-5fff5385630c',
+	share_id: 'ddf1821b-5e5a-4c0f-a3de-100c6101faa6',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `share_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card_info_enabled?: boolean,
+  enabled?: boolean,
+  icons_visible_on_list?: boolean,
+  access?: public | secure,
+  theme?: dark | light | neutral,
+  editable_fields_enabled?: boolean,
+  card_aspect_ratio?: horizontal | square | vertical,
+  commenting_enabled?: boolean,
+  passphrase?: string | null,
+  description?: string | null,
+  sort_by?: {
+    direction: asc | desc,
+    field_definition_id: string
+  },
+  forensic_watermark_enabled?: boolean,
+  list_row_size?: small | medium | large,
+  name?: string | null,
+  card_size?: small | medium | large,
+  reel_card_aspect_ratio?: horizontal | square | vertical,
+  drm_enabled?: boolean,
+  show_asset_name_in_reel_layout?: boolean,
+  captions_enabled?: boolean | null,
+  transcripts_enabled?: boolean | null,
+  watermark_enabled?: boolean | null,
+  reel_card_fit_image?: boolean,
+  featured_field_definition_id?: string | null,
+  open_in_viewer_enabled?: boolean,
+  downloading_enabled?: boolean,
+  accent_color?: string | null,
+  layout?: grid | list | reel,
+  show_all_asset_versions?: boolean | null,
+  name_column_width?: number | null,
+  thumbnail_scale?: fit | fill,
+  title_line_count?: number,
+  expiration?: string | null,
+  visible_field_definition_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card_info_enabled?: boolean | null,
+  enabled?: boolean | null,
+  icons_visible_on_list?: boolean | null,
+  access?: string | null,
+  last_viewed_at?: string | null | null,
+  theme?: string | null,
+  updated_at?: string | null,
+  editable_fields_enabled?: boolean | null,
+  card_aspect_ratio?: string | null,
+  commenting_enabled?: boolean | null,
+  passphrase?: string | null | null,
+  description?: string | null | null,
+  sort_by?: {
+    direction?: string | null,
+    field_definition_id?: string | null
+  } | null,
+  created_at?: string | null,
+  forensic_watermark_enabled?: boolean | null,
+  list_row_size?: string | null,
+  name?: string | null | null,
+  collection_id?: string | null,
+  short_url?: string | null | null,
+  card_size?: string | null,
+  reel_card_aspect_ratio?: string | null,
+  drm_enabled?: boolean | null,
+  show_asset_name_in_reel_layout?: boolean | null,
+  captions_enabled?: boolean | null | null,
+  transcripts_enabled?: boolean | null | null,
+  watermark_enabled?: boolean | null | null,
+  reel_card_fit_image?: boolean | null,
+  featured_field_definition_id?: string | null | null,
+  open_in_viewer_enabled?: boolean | null,
+  downloading_enabled?: boolean | null,
+  accent_color?: string | null | null,
+  layout?: string | null,
+  show_all_asset_versions?: boolean | null | null,
+  id?: string | null,
+  name_column_width?: number | null | null,
+  thumbnail_scale?: string | null,
+  title_line_count?: number | null,
+  expiration?: string | null | null,
+  visible_field_definition_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

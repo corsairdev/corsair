@@ -1,0 +1,122 @@
+---
+title: "Factorial API: Po Field Values"
+sidebarTitle: "Po Field Values"
+description: "Factorial API reference for Po Field Values: 2 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`poFieldValues.get`
+
+Fetch field values for a purchase order.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.poFieldValues.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An array of field value IDs to filter by. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  purchase_order_id?: string | null,
+  field_definition_id?: string | null,
+  line_item_id?: string | null,
+  value?: string | null,
+  display_value?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`poFieldValues.list`
+
+Fetch field values for a purchase order. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.poFieldValues.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | An array of field value IDs to filter by. |
+| `purchase_order_ids` | `string[]` | No | An array of purchase order IDs to filter values for. |
+| `line_item_ids` | `string[]` | No | Restrict results to values belonging to these line items. Header-level values (not associated with any line item) are never returned when this is set. Mutually exclusive with `exclude_line_items=true` — combining both returns no results. |
+| `exclude_line_items` | `boolean` | No | When true, excludes per-line values and returns only values not associated with any line item (i.e. header-level). Mutually exclusive with `line_item_ids`. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    company_id?: string | null,
+    purchase_order_id?: string | null,
+    field_definition_id?: string | null,
+    line_item_id?: string | null,
+    value?: string | null,
+    display_value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

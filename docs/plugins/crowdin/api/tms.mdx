@@ -1,0 +1,1047 @@
+---
+title: "Crowdin API: Tms"
+sidebarTitle: "Tms"
+description: "Crowdin API reference for Tms: 18 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## concordance.create
+
+`tms.concordance.create`
+
+Concordance search in TMs.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.tms.concordance.create({
+	sourceLanguageId: 'en',
+	targetLanguageId: 'de',
+	autoSubstitution: true,
+	minRelevant: 1,
+	expressions: ['status = translated'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceLanguageId` | `string` | Yes | Source Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `targetLanguageId` | `string` | Yes | Target Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `autoSubstitution` | `boolean` | Yes | Improves TM suggestions |
+| `minRelevant` | `number` | Yes | Show TM suggestions with specified minimum match |
+| `expressions` | `string[]` | Yes | Expressions to search |
+| `userId` | `number \| null` | No | Owner (user) whose translation memories to search. Only translation memories you own or manage are searched. Defaults to your own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    tm?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    recordId?: number | null,
+    source?: string | null,
+    target?: string | null,
+    relevant?: number | null,
+    substituted?: string | null | null,
+    updatedAt?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tms.create`
+
+Create a translation memory.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.tms.create({ name: 'Checkout', languageId: 'fr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Translation Memory name |
+| `languageId` | `string` | Yes | Translation Memory Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `isShared` | `boolean` | No | Whether TM should be shared to all projects within the account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null | null,
+  name?: string | null,
+  languageId?: string | null | null,
+  languageIds?: string[] | null | null,
+  segmentsCount?: number | null,
+  defaultProjectIds?: number[] | null,
+  projectIds?: number[] | null | null,
+  isShared?: boolean | null,
+  createdAt?: string | null | null,
+  managerIds?: number[] | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tms.delete`
+
+Delete TM (DELETE /tms/&#123;tmId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.tms.delete({ tmId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## exports.create
+
+`tms.exports.create`
+
+Export TM (POST /tms/&#123;tmId&#125;/exports).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.tms.exports.create({ tmId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `sourceLanguageId` | `string` | No | Defines Source Language in language pair. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `targetLanguageId` | `string` | No | Defines Target Language in language pair. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `format` | `tmx \| csv \| xlsx` | No | Defines TMs file format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    sourceLanguageId?: string | null,
+    targetLanguageId?: string | null,
+    format?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exports.download
+
+`tms.exports.download`
+
+Download TM (GET /tms/&#123;tmId&#125;/exports/&#123;exportId&#125;/download).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.tms.exports.download({ tmId: 1, exportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `exportId` | `string` | Yes | Export Identifier, consists of 36 characters. Get via [Export TM](#operation/api.tms.exports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exports.get
+
+`tms.exports.get`
+
+Check TM Export Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.tms.exports.get({ tmId: 1, exportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `exportId` | `string` | Yes | Export Identifier, consists of 36 characters. Get via [Export TM](#operation/api.tms.exports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    sourceLanguageId?: string | null,
+    targetLanguageId?: string | null,
+    format?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tms.get`
+
+Get TM (GET /tms/&#123;tmId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.tms.get({ tmId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null | null,
+  name?: string | null,
+  languageId?: string | null | null,
+  languageIds?: string[] | null | null,
+  segmentsCount?: number | null,
+  defaultProjectIds?: number[] | null,
+  projectIds?: number[] | null | null,
+  isShared?: boolean | null,
+  createdAt?: string | null | null,
+  managerIds?: number[] | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## imports.create
+
+`tms.imports.create`
+
+Import TM (POST /tms/&#123;tmId&#125;/imports).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.tms.imports.create({ tmId: 1, storageId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `storageId` | `number` | Yes | Storage Identifier. Get via [List Storages](#operation/api.storages.getMany) Supported file formats: * TMX * CSV * XLS/XLSX See TMX 1.4b Specification |
+| `firstLineContainsHeader` | `boolean` | No | Defines whether file includes first row header that should not be imported __Note:__ Used for upload of CSV or XLS/XLSX files only |
+| `scheme` | `Record<string, number>` | No | Defines data columns mapping. The passed value should be an associative array containing both language id and column number: * `{languageId}` – Crowdin id for the specified language. Get via [List Supported Languages](#operation/api.languages.getMany) * `{columnNumber}` – a column number. Please note, that column numbering starts at 0 __Note:__ Required for CSV or XLS/XLSX files |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    tmId?: number | null,
+    storageId?: number | null,
+    firstLineContainsHeader?: boolean | null | null,
+    scheme?: {
+      en?: number | null,
+      de?: number | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## imports.get
+
+`tms.imports.get`
+
+Check TM Import Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.tms.imports.get({ tmId: 1, importId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `importId` | `string` | Yes | Import Identifier, consists of 36 characters. Get via [Import TM](#operation/api.tms.imports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    tmId?: number | null,
+    storageId?: number | null,
+    firstLineContainsHeader?: boolean | null | null,
+    scheme?: {
+      en?: number | null,
+      de?: number | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tms.list`
+
+List TMs (GET /tms).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.tms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderBy` | `id \| name \| userId \| createdAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `filter` | `string` | No | Filter TMs by `name` |
+| `userId` | `number` | No | Project Member Identifier. Get via [List Project Members](#operation/api.projects.members.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    userId?: number | null | null,
+    name?: string | null,
+    languageId?: string | null | null,
+    languageIds?: string[] | null | null,
+    segmentsCount?: number | null,
+    defaultProjectIds?: number[] | null,
+    projectIds?: number[] | null | null,
+    isShared?: boolean | null,
+    createdAt?: string | null | null,
+    managerIds?: number[] | null,
+    webUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## segments.create
+
+`tms.segments.create`
+
+Create TM Segment (POST /tms/&#123;tmId&#125;/segments).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.tms.segments.create({
+	tmId: 1,
+	records: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  languageId?: string,
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  records?: {
+    id?: number | null,
+    languageId?: string | null,
+    text?: string | null,
+    usageCount?: number | null,
+    createdBy?: number | null,
+    updatedBy?: number | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null
+  }[] | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## segments.delete
+
+`tms.segments.delete`
+
+Delete TM Segment (DELETE /tms/&#123;tmId&#125;/segments/&#123;segmentId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.tms.segments.delete({ tmId: 1, segmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `segmentId` | `number` | Yes | TM Segment Identifier. Get via [List TM Segments](#operation/api.tms.segments.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## segments.deleteMany
+
+`tms.segments.deleteMany`
+
+Clear TM (DELETE /tms/&#123;tmId&#125;/segments).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.tms.segments.deleteMany({ tmId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## segments.get
+
+`tms.segments.get`
+
+Get TM Segment (GET /tms/&#123;tmId&#125;/segments/&#123;segmentId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.tms.segments.get({ tmId: 1, segmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `segmentId` | `number` | Yes | TM Segment Identifier. Get via [List TM Segments](#operation/api.tms.segments.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  records?: {
+    id?: number | null,
+    languageId?: string | null,
+    text?: string | null,
+    usageCount?: number | null,
+    createdBy?: number | null,
+    updatedBy?: number | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null
+  }[] | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## segments.list
+
+`tms.segments.list`
+
+List TM Segments (GET /tms/&#123;tmId&#125;/segments).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.tms.segments.list({ tmId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `orderBy` | `id` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `croql` | `string` | No | Filter segments by [CroQL](https://developer.crowdin.com/croql/) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    records?: {
+      id?: number | null,
+      languageId?: string | null,
+      text?: string | null,
+      usageCount?: number | null,
+      createdBy?: number | null,
+      updatedBy?: number | null,
+      createdAt?: string | null | null,
+      updatedAt?: string | null | null
+    }[] | null,
+    webUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## segments.update
+
+`tms.segments.update`
+
+Edit TM Segment (PATCH /tms/&#123;tmId&#125;/segments/&#123;segmentId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.tms.segments.update({ tmId: 1, segmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `segmentId` | `number` | Yes | TM Segment Identifier. Get via [List TM Segments](#operation/api.tms.segments.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: add | replace | remove,
+  path: /records/- | /records/{
+    recordId
+  }/text | /records/{
+    recordId
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    records?: {
+      id?: number | null,
+      languageId?: string | null,
+      text?: string | null,
+      usageCount?: number | null,
+      createdBy?: number | null,
+      updatedBy?: number | null,
+      createdAt?: string | null | null,
+      updatedAt?: string | null | null
+    }[] | null,
+    webUrl?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## segments.updateMany
+
+`tms.segments.updateMany`
+
+TM Segment Batch Operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.tms.segments.updateMany({ tmId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+(
+  {
+    op?: add,
+    path?: /-,
+    value: {
+      records: {
+        languageId?: string,
+        text?: string
+      }[]
+    }
+  } | {
+    op?: add,
+    path?: /{
+      segmentId
+    }/records/-,
+    value: {
+      languageId?: string,
+      text?: string
+    }
+  } | {
+    op?: remove,
+    path?: /{
+      segmentId
+    }
+  } | {
+    op?: remove,
+    path?: /{
+      segmentId
+    }/records/{
+      recordId
+    }
+  } | {
+    op?: replace,
+    path?: /{
+      segmentId
+    }/records/{
+      recordId
+    }/text,
+    value: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    records?: {
+      id?: number | null,
+      languageId?: string | null,
+      text?: string | null,
+      usageCount?: number | null,
+      createdBy?: number | null,
+      updatedBy?: number | null,
+      createdAt?: string | null | null,
+      updatedAt?: string | null | null
+    }[] | null,
+    webUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tms.update`
+
+Edit TM (PATCH /tms/&#123;tmId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.tms.update({ tmId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmId` | `number` | Yes | TM Identifier. Get via [List TMs](#operation/api.tms.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test | remove,
+  path: /name | /languageId | /isShared | /managerIds/{
+    managerId
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null | null,
+  name?: string | null,
+  languageId?: string | null | null,
+  languageIds?: string[] | null | null,
+  segmentsCount?: number | null,
+  defaultProjectIds?: number[] | null,
+  projectIds?: number[] | null | null,
+  isShared?: boolean | null,
+  createdAt?: string | null | null,
+  managerIds?: number[] | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

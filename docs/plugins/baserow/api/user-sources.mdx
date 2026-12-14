@@ -1,0 +1,648 @@
+---
+title: "Baserow API: User Sources"
+sidebarTitle: "User Sources"
+description: "Baserow API reference for User Sources: 11 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`userSources.create`
+
+Creates a new user_source. (POST /api/application/&#123;application_id&#125;/user-sources/)
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.userSources.create({
+	application_id: 1,
+	integration_id: 1,
+	name: 'example',
+	type: 'local_baserow',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `application_id` | `number \| string` | Yes | Creates an user_source for the application related to the provided value. |
+| `before_id` | `number` | No | If provided, creates the user_source before the user_source with the given id. |
+| `type` | `local_baserow` | Yes | The type of the user_source. * `local_baserow` - local_baserow |
+| `name` | `string` | Yes | — |
+| `integration_id` | `number` | Yes | The related integration id. |
+| `auth_providers` | `object[]` | No | Auth providers related to this user source. |
+| `table_id` | `number \| null` | No | The id of the Baserow table we want the data for. |
+| `email_field_id` | `number \| null` | No | The id of the field to use as email for the user account. |
+| `name_field_id` | `number \| null` | No | The id of the field that contains the user name. |
+| `role_field_id` | `number \| null` | No | The id of the field that contains the user role. |
+
+<AccordionGroup>
+<Accordion title="auth_providers full type">
+
+```text
+(
+  {
+    type: local_baserow_password | saml | openid_connect,
+    domain?: string | null,
+    password_field_id?: number | null
+  } | {
+    type: local_baserow_password | saml | openid_connect,
+    domain?: string | null,
+    metadata: string,
+    email_attr_key?: string,
+    first_name_attr_key?: string,
+    last_name_attr_key?: string
+  } | {
+    type: local_baserow_password | saml | openid_connect,
+    domain?: string | null,
+    name: string,
+    base_url: string,
+    client_id: string,
+    secret: string,
+    use_id_token?: boolean,
+    email_attr_key?: string,
+    first_name_attr_key?: string,
+    last_name_attr_key?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `uid` | `any \| null` | No | Unique id for this user source. |
+| `application_id` | `number \| null` | No | — |
+| `integration_id` | `number \| null \| null` | No | The Integration used to establish the connection with the service. |
+| `type` | `any \| null` | No | The type of the user_source. |
+| `name` | `any \| null` | No | — |
+| `order` | `string \| null` | No | Lowest first. |
+| `auth_providers` | `object[] \| null` | No | Auth providers related to this user source. |
+| `user_count` | `number \| null` | No | The total number of users in the user source. |
+| `user_count_updated_at` | `string \| null` | No | When the last user count took place. |
+| `table_id` | `number \| null \| null` | No | The id of the Baserow table we want the data for. |
+| `email_field_id` | `number \| null \| null` | No | The id of the field to use as email for the user account. |
+| `name_field_id` | `number \| null \| null` | No | The id of the field that contains the user name. |
+| `role_field_id` | `number \| null \| null` | No | The id of the field that contains the user role. |
+
+<AccordionGroup>
+<Accordion title="auth_providers full type">
+
+```text
+(
+  {
+    type?: any | null,
+    id?: number | null,
+    domain?: string | null | null,
+    password_field_id?: number | null | null
+  } | {
+    type?: any | null,
+    id?: number | null,
+    domain?: string | null | null,
+    metadata?: string | null,
+    is_verified?: boolean | null,
+    email_attr_key?: string | null,
+    first_name_attr_key?: string | null,
+    last_name_attr_key?: string | null
+  } | {
+    type?: any | null,
+    id?: number | null,
+    domain?: string | null | null,
+    name?: string | null,
+    base_url?: string | null,
+    client_id?: string | null,
+    secret?: string | null,
+    use_id_token?: boolean | null,
+    email_attr_key?: string | null,
+    first_name_attr_key?: string | null,
+    last_name_attr_key?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`userSources.delete`
+
+Deletes the user_source related by the given id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.userSources.delete({ user_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `user_source_id` | `number \| string` | Yes | The id of the user_source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## forceTokenAuth
+
+`userSources.forceTokenAuth`
+
+Force authenticates an existing user based on their ID. If successful, an access token and a refresh token will be returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.userSources.forceTokenAuth({ user_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_source_id` | `number \| string` | Yes | The user source to use to authenticate the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string \| null` | No | 'access_token' can be used to authorize for other endpoints that require authorization. This token will be valid for 10 minutes. |
+| `refresh_token` | `string \| null` | No | 'refresh_token' can be used to get a new valid 'access_token'. This token will be valid for 168 hours. |
+
+
+
+---
+
+## list
+
+`userSources.list`
+
+Lists all the user_sources of the application related to the provided parameter if the user has access to the related application's workspace. If the workspace is related to a template, then this endpoint will be publicly accessible.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.userSources.list({ application_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number \| string` | Yes | Returns only the user_sources of the application related to the provided Id. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uid?: any | null,
+  application_id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  name?: any | null,
+  order?: string | null,
+  auth_providers?: (
+    {
+      type?: any | null,
+      id?: number | null,
+      domain?: string | null | null,
+      password_field_id?: number | null | null
+    } | {
+      type?: any | null,
+      id?: number | null,
+      domain?: string | null | null,
+      metadata?: string | null,
+      is_verified?: boolean | null,
+      email_attr_key?: string | null,
+      first_name_attr_key?: string | null,
+      last_name_attr_key?: string | null
+    } | {
+      type?: any | null,
+      id?: number | null,
+      domain?: string | null | null,
+      name?: string | null,
+      base_url?: string | null,
+      client_id?: string | null,
+      secret?: string | null,
+      use_id_token?: boolean | null,
+      email_attr_key?: string | null,
+      first_name_attr_key?: string | null,
+      last_name_attr_key?: string | null
+    }
+  )[] | null,
+  user_count?: number | null,
+  user_count_updated_at?: string | null,
+  table_id?: number | null | null,
+  email_field_id?: number | null | null,
+  name_field_id?: number | null | null,
+  role_field_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsers
+
+`userSources.listUsers`
+
+List per user sources the first 5 users available.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.userSources.listUsers({ application_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number \| string` | Yes | The application we want the users for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users_per_user_sources` | `object \| null` | No | An object keyed by the id of the user source and the value being the list of users for this user source. |
+
+<AccordionGroup>
+<Accordion title="users_per_user_sources full type">
+
+```text
+Record<string, {
+  id?: number | null,
+  username?: string | null,
+  email?: string | null,
+  user_source_id?: number | null,
+  role?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`userSources.move`
+
+Moves the user_source in the application before another user_source or at the end of the application if no before user_source is given. The user_sources must belong to the same application.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.userSources.move({ user_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `user_source_id` | `number \| string` | Yes | The id of the user_source to move |
+| `before_id` | `number \| null` | No | If provided, the user_source is moved before the user_source with this Id. Otherwise the user_source is placed at the end of the page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `uid` | `any \| null` | No | Unique id for this user source. |
+| `application_id` | `number \| null` | No | — |
+| `integration_id` | `number \| null \| null` | No | The Integration used to establish the connection with the service. |
+| `type` | `any \| null` | No | The type of the user_source. |
+| `name` | `any \| null` | No | — |
+| `order` | `string \| null` | No | Lowest first. |
+| `auth_providers` | `object[] \| null` | No | Auth providers related to this user source. |
+| `user_count` | `number \| null` | No | The total number of users in the user source. |
+| `user_count_updated_at` | `string \| null` | No | When the last user count took place. |
+| `table_id` | `number \| null \| null` | No | The id of the Baserow table we want the data for. |
+| `email_field_id` | `number \| null \| null` | No | The id of the field to use as email for the user account. |
+| `name_field_id` | `number \| null \| null` | No | The id of the field that contains the user name. |
+| `role_field_id` | `number \| null \| null` | No | The id of the field that contains the user role. |
+
+<AccordionGroup>
+<Accordion title="auth_providers full type">
+
+```text
+(
+  {
+    type?: any | null,
+    id?: number | null,
+    domain?: string | null | null,
+    password_field_id?: number | null | null
+  } | {
+    type?: any | null,
+    id?: number | null,
+    domain?: string | null | null,
+    metadata?: string | null,
+    is_verified?: boolean | null,
+    email_attr_key?: string | null,
+    first_name_attr_key?: string | null,
+    last_name_attr_key?: string | null
+  } | {
+    type?: any | null,
+    id?: number | null,
+    domain?: string | null | null,
+    name?: string | null,
+    base_url?: string | null,
+    client_id?: string | null,
+    secret?: string | null,
+    use_id_token?: boolean | null,
+    email_attr_key?: string | null,
+    first_name_attr_key?: string | null,
+    last_name_attr_key?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.list
+
+`userSources.roles.list`
+
+Lists all the roles of the application related to the provided parameter if the user has access to the related application's workspace. If the workspace is related to a template, then this endpoint will be publicly accessible.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.userSources.roles.list({ application_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `number \| string` | Yes | Returns only the roles of the application related to the provided Id. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tokenAuth
+
+`userSources.tokenAuth`
+
+Authenticates an existing user against a user source based on their credentials. If successful, an access token and a refresh token will be returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.userSources.tokenAuth({ user_source_id: 1, password: 'example-password', username: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_source_id` | `number \| string` | Yes | The id of the user_source to move |
+| `username` | `string` | Yes | — |
+| `password` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string \| null` | No | 'access_token' can be used to authorize for other endpoints that require authorization. This token will be valid for 10 minutes. |
+| `refresh_token` | `string \| null` | No | 'refresh_token' can be used to get a new valid 'access_token'. This token will be valid for 168 hours. |
+
+
+
+---
+
+## tokenBlacklist
+
+`userSources.tokenBlacklist`
+
+Blacklists the provided user source token. This can be used the sign the user off. Public: no sign-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.userSources.tokenBlacklist({ refresh: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refresh` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## tokenRefresh
+
+`userSources.tokenRefresh`
+
+Generate a new access_token that can be used to continue operating on Baserow with a user source user starting from a valid refresh token.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.userSources.tokenRefresh({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string \| null` | No | 'access_token' can be used to authorize for other endpoints that require authorization. This token will be valid for 10 minutes. |
+
+
+
+---
+
+## update
+
+`userSources.update`
+
+Updates an existing user_source. (PATCH /api/user-source/&#123;user_source_id&#125;/)
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.userSources.update({ user_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `user_source_id` | `number \| string` | Yes | The id of the user_source |
+| `name` | `string` | No | — |
+| `integration_id` | `number` | No | The related integration id. |
+| `auth_providers` | `object[]` | No | Auth providers related to this user source. |
+| `table_id` | `number \| null` | No | The id of the Baserow table we want the data for. |
+| `email_field_id` | `number \| null` | No | The id of the field to use as email for the user account. |
+| `name_field_id` | `number \| null` | No | The id of the field that contains the user name. |
+| `role_field_id` | `number \| null` | No | The id of the field that contains the user role. |
+
+<AccordionGroup>
+<Accordion title="auth_providers full type">
+
+```text
+(
+  {
+    type: local_baserow_password | saml | openid_connect,
+    domain?: string | null,
+    password_field_id?: number | null
+  } | {
+    type: local_baserow_password | saml | openid_connect,
+    domain?: string | null,
+    metadata: string,
+    email_attr_key?: string,
+    first_name_attr_key?: string,
+    last_name_attr_key?: string
+  } | {
+    type: local_baserow_password | saml | openid_connect,
+    domain?: string | null,
+    name: string,
+    base_url: string,
+    client_id: string,
+    secret: string,
+    use_id_token?: boolean,
+    email_attr_key?: string,
+    first_name_attr_key?: string,
+    last_name_attr_key?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `uid` | `any \| null` | No | Unique id for this user source. |
+| `application_id` | `number \| null` | No | — |
+| `integration_id` | `number \| null \| null` | No | The Integration used to establish the connection with the service. |
+| `type` | `any \| null` | No | The type of the user_source. |
+| `name` | `any \| null` | No | — |
+| `order` | `string \| null` | No | Lowest first. |
+| `auth_providers` | `object[] \| null` | No | Auth providers related to this user source. |
+| `user_count` | `number \| null` | No | The total number of users in the user source. |
+| `user_count_updated_at` | `string \| null` | No | When the last user count took place. |
+| `table_id` | `number \| null \| null` | No | The id of the Baserow table we want the data for. |
+| `email_field_id` | `number \| null \| null` | No | The id of the field to use as email for the user account. |
+| `name_field_id` | `number \| null \| null` | No | The id of the field that contains the user name. |
+| `role_field_id` | `number \| null \| null` | No | The id of the field that contains the user role. |
+
+<AccordionGroup>
+<Accordion title="auth_providers full type">
+
+```text
+(
+  {
+    type?: any | null,
+    id?: number | null,
+    domain?: string | null | null,
+    password_field_id?: number | null | null
+  } | {
+    type?: any | null,
+    id?: number | null,
+    domain?: string | null | null,
+    metadata?: string | null,
+    is_verified?: boolean | null,
+    email_attr_key?: string | null,
+    first_name_attr_key?: string | null,
+    last_name_attr_key?: string | null
+  } | {
+    type?: any | null,
+    id?: number | null,
+    domain?: string | null | null,
+    name?: string | null,
+    base_url?: string | null,
+    client_id?: string | null,
+    secret?: string | null,
+    use_id_token?: boolean | null,
+    email_attr_key?: string | null,
+    first_name_attr_key?: string | null,
+    last_name_attr_key?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

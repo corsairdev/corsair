@@ -1,0 +1,144 @@
+---
+title: "Rippling API: Candidate Applications"
+sidebarTitle: "Candidate Applications"
+description: "Rippling API reference for Candidate Applications: 1 `rippling.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`candidateApplications.list`
+
+List applications for at least one candidate, job requisition, or job post. Use the standard OData filter parameter, for example filter=job_id eq '...'. The named candidate_id, job_id, and job_post_id parameters remain supported as aliases. The job_post_id filter requires Recruiting Platform API (Beta) access with either syntax. Rippling scope: candidate-applications.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.candidateApplications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter expression in Rippling's syntax: `field eq 'value'`, with `ne`, `gt`, `ge`, `lt`, `le`, `in ('a','b')` and `and`/`or` (dates as `YYYY-MM-DDTHH:MM:SS`, at most 64 nodes). Fields: candidate_id, job_id, job_post_id. |
+| `expand` | `(candidate \| job_post \| job_post.job_requisition \| job_post.work_locations \| job)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `candidate_id` | `string` | No | The candidate whose applications to list. May be combined with another resource filter. |
+| `job_id` | `string` | No | The job requisition whose applications to list. May be combined with another resource filter. |
+| `job_post_id` | `string` | No | The job post whose applications to list. May be combined with another resource filter. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  status?: string | null | null,
+  stage?: string | null | null,
+  stage_id?: string | null | null,
+  applied_at?: string | null | null,
+  candidate_id?: string | null | null,
+  candidate?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null,
+    phone_number?: string | null | null,
+    timezone?: string | null | null
+  } | null | null,
+  job_id?: string | null | null,
+  job_post_id?: string | null | null,
+  job_post?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    job_requisition_id?: string | null | null,
+    job_requisition?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      status?: string | null | null,
+      requisition_id?: string | null | null
+    } | null | null,
+    name?: string | null,
+    published?: boolean | null,
+    locations?: {
+      work_location_id?: string | null | null,
+      manual_location_id?: string | null | null,
+      name?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country_code?: string | null | null,
+      workplace_type?: string | null | null
+    }[] | null,
+    work_location_ids?: string[] | null | null,
+    work_locations?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null
+    }[] | null | null,
+    public_url?: string | null | null,
+    language?: string | null | null
+  } | null | null,
+  job?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    status?: string | null | null,
+    requisition_id?: string | null | null
+  } | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

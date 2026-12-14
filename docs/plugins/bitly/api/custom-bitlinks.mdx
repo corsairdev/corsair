@@ -1,0 +1,406 @@
+---
+title: "Bitly API: Custom Bitlinks"
+sidebarTitle: "Custom Bitlinks"
+description: "Bitly API reference for Custom Bitlinks: 5 `bitly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bitly API reference](/plugins/bitly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customBitlinks.create`
+
+Add a keyword (or "custom back-half") to a Bitlink with a Custom Domain (domains must match). This endpoint can also be used for initial redirects to a link.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitly.api.customBitlinks.create({ custom_bitlink: 'chauncey.ly/documentation', bitlink_id: 'chauncey.ly/1234abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_bitlink` | `string` | No | — |
+| `bitlink_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_bitlink` | `string \| null` | No | — |
+| `bitlink` | `object \| null` | No | — |
+| `bitlink_history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bitlink full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  link?: string | null,
+  id?: string | null,
+  long_url?: string | null,
+  title?: string | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  client_id?: string | null,
+  custom_bitlinks?: string[] | null,
+  tags?: string[] | null,
+  launchpad_ids?: string[] | null,
+  qr_code_ids?: string[] | null,
+  deeplinks?: {
+    guid?: string | null,
+    bitlink?: string | null,
+    app_uri_path?: string | null,
+    install_url?: string | null,
+    app_guid?: string | null,
+    os?: string | null,
+    install_type?: string | null,
+    created?: string | null,
+    modified?: string | null,
+    brand_guid?: string | null
+  }[] | null,
+  is_deleted?: boolean | null,
+  campaign_ids?: string[] | null,
+  expiration_at?: string | null,
+  dynamic_routing?: {
+    long_url?: string | null,
+    country_match?: string[] | null,
+    country_exclude?: string[] | null,
+    region_match?: string[] | null,
+    region_exclude?: string[] | null,
+    device_match?: string[] | null,
+    device_exclude?: string[] | null,
+    os_match?: string[] | null,
+    os_exclude?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bitlink_history full type">
+
+```text
+{
+  group_guid?: string | null,
+  keyword?: string | null,
+  bsd?: string | null,
+  hash?: string | null,
+  login?: string | null,
+  long_url?: string | null,
+  created?: string | null,
+  first_created?: string | null,
+  deactivated?: string | null,
+  is_active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customBitlinks.get`
+
+Returns the details and history of the specified link.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.customBitlinks.get({ custom_bitlink: 'chauncey.ly/chauncey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_bitlink` | `string` | Yes | A Custom Bitlink made of the domain and keyword |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_bitlink` | `string \| null` | No | — |
+| `bitlink` | `object \| null` | No | — |
+| `bitlink_history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bitlink full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  link?: string | null,
+  id?: string | null,
+  long_url?: string | null,
+  title?: string | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  client_id?: string | null,
+  custom_bitlinks?: string[] | null,
+  tags?: string[] | null,
+  launchpad_ids?: string[] | null,
+  qr_code_ids?: string[] | null,
+  deeplinks?: {
+    guid?: string | null,
+    bitlink?: string | null,
+    app_uri_path?: string | null,
+    install_url?: string | null,
+    app_guid?: string | null,
+    os?: string | null,
+    install_type?: string | null,
+    created?: string | null,
+    modified?: string | null,
+    brand_guid?: string | null
+  }[] | null,
+  is_deleted?: boolean | null,
+  campaign_ids?: string[] | null,
+  expiration_at?: string | null,
+  dynamic_routing?: {
+    long_url?: string | null,
+    country_match?: string[] | null,
+    country_exclude?: string[] | null,
+    region_match?: string[] | null,
+    region_exclude?: string[] | null,
+    device_match?: string[] | null,
+    device_exclude?: string[] | null,
+    os_match?: string[] | null,
+    os_exclude?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bitlink_history full type">
+
+```text
+{
+  group_guid?: string | null,
+  keyword?: string | null,
+  bsd?: string | null,
+  hash?: string | null,
+  login?: string | null,
+  long_url?: string | null,
+  created?: string | null,
+  first_created?: string | null,
+  deactivated?: string | null,
+  is_active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClicks
+
+`customBitlinks.getClicks`
+
+Returns the click counts for the specified link. This returns an array with clicks based on a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.customBitlinks.getClicks({ custom_bitlink: 'chauncey.ly/chauncey', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_bitlink` | `string` | Yes | A Custom Bitlink made of the domain and keyword |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_clicks` | `object[] \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="link_clicks full type">
+
+```text
+{
+  clicks?: number | null,
+  date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClicksByDestination
+
+`customBitlinks.getClicksByDestination`
+
+Returns click metrics for the specified link by its historical destinations.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.customBitlinks.getClicksByDestination({ custom_bitlink: 'chauncey.ly/chauncey', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_bitlink` | `string` | Yes | A Custom Bitlink made of the domain and keyword |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customBitlinks.update`
+
+Move a keyword (or custom back-half) to a different Bitlink (domains must match).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.customBitlinks.update({ custom_bitlink: 'chauncey.ly/chauncey', bitlink_id: 'chauncey.ly/1234abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_bitlink` | `string` | Yes | A Custom Bitlink made of the domain and keyword |
+| `bitlink_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_bitlink` | `string \| null` | No | — |
+| `bitlink` | `object \| null` | No | — |
+| `bitlink_history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bitlink full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  link?: string | null,
+  id?: string | null,
+  long_url?: string | null,
+  title?: string | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  client_id?: string | null,
+  custom_bitlinks?: string[] | null,
+  tags?: string[] | null,
+  launchpad_ids?: string[] | null,
+  qr_code_ids?: string[] | null,
+  deeplinks?: {
+    guid?: string | null,
+    bitlink?: string | null,
+    app_uri_path?: string | null,
+    install_url?: string | null,
+    app_guid?: string | null,
+    os?: string | null,
+    install_type?: string | null,
+    created?: string | null,
+    modified?: string | null,
+    brand_guid?: string | null
+  }[] | null,
+  is_deleted?: boolean | null,
+  campaign_ids?: string[] | null,
+  expiration_at?: string | null,
+  dynamic_routing?: {
+    long_url?: string | null,
+    country_match?: string[] | null,
+    country_exclude?: string[] | null,
+    region_match?: string[] | null,
+    region_exclude?: string[] | null,
+    device_match?: string[] | null,
+    device_exclude?: string[] | null,
+    os_match?: string[] | null,
+    os_exclude?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bitlink_history full type">
+
+```text
+{
+  group_guid?: string | null,
+  keyword?: string | null,
+  bsd?: string | null,
+  hash?: string | null,
+  login?: string | null,
+  long_url?: string | null,
+  created?: string | null,
+  first_created?: string | null,
+  deactivated?: string | null,
+  is_active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

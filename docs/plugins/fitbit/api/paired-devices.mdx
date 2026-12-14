@@ -1,0 +1,99 @@
+---
+title: "Fitbit API: Paired Devices"
+sidebarTitle: "Paired Devices"
+description: "Fitbit API reference for Paired Devices: 2 `fitbit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fitbit API reference](/plugins/fitbit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`pairedDevices.get`
+
+Returns one paired device, including its `macAddress`.
+
+**Risk:** `read`
+
+```ts
+await corsair.fitbit.api.pairedDevices.get({ user: 'me', deviceId: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | `me` for the signed-in user, or their numeric Health User ID from `identity.get`. |
+| `deviceId` | `string` | Yes | The paired device id, the last segment of its `name` (`users/me/pairedDevices/123456`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncTime` | `string \| null` | No | Output only. The time of last sync with the Fitbit mobile application. |
+| `batteryStatus` | `string \| null` | No | Output only. The battery status of the device. Supported: High \| Medium \| Low \| Empty |
+| `features` | `string[] \| null` | No | Output only. Lists of unique features supported by the device. Comprehensive list of supported features: Fitness Tracking - `ACTIVE_MINUTES`: Legacy active minutes. - `AUTOSTRIDE`: Automatic stride length calculation. - `BIKE_ONBOARDING`: Cycling UI support. - `CALORIES`: Daily burned calories. - `DISTANCE`: Daily distance tracking. - `ELEVATION`: Floors climbed. - `INACTIVITY_ALERTS`: Reminders to move. - `SEDENTARY_TIME`: Tracks inactive time. - `STEPS`: Daily steps. - `SWIM`: Swim tracking (laps/strokes). - `AUTORUN`: Automatic run detection. - `ACTIVE_ZONE_MINUTES`: Active Zone Minutes (AZM). Heart Rate & Health - `HEART_RATE`: Continuous heart rate (PPG). - `BAT_SIGNAL`: High/Low Heart Rate Alerts. Advanced Sensors - `SPO2`: Blood oxygen saturation. - `NIGHTTIME_OXYGEN_SATURATION`: Sleep SpO2. - `ESTIMATED_OXYGEN_VARIATION`: Estimated Oxygen Variation. - `EDA`: Electrodermal Activity (stress). - `SKIN_TEMPERATURE`: Skin temperature variation. - `INTERNAL_DEVICE_TEMPERATURE`: Internal device temperature. Sleep & Wellness - `SLEEP`: Basic sleep tracking. - `SMART_SLEEP`: Advanced sleep tracking (stages/score). - `BEDTIME_REMINDER`: Bedtime reminders. - `SOUNDSCAPE`: Snore and noise detection. Advanced Workouts - `WB`: Custom Workout Builder. - `AUTOCUES`: Auto Cues / Auto Lap. - `DWR_RUN`: Daily Run Recommendations. - `ADVANCED_RUNNING`: Advanced Running Dynamics (e.g., GCT, VO). GPS & Location - `GPS`: Built-in GPS. - `CONNECTED_GPS`: Connected GPS (uses phone). - `LOCATION_HINT`: Location helper. Payments & NFC - `PAYMENTS`: NFC payments (Fitbit Pay/Google Wallet). - `FELICA`: FeliCa support (Japan payments/transit). Activity Detection - `GROK`: SmartTrack automatic activity detection. - `RETRO_AR`: Retroactive Activity Recognition prompts. Smart Features & UI - `ALARMS`: Silent alarms. - `BLE_MUSIC_CONTROL`: BLE music control. - `MUSIC`: Direct music storage/control. - `YOUTUBE_MUSIC_SUPPORTED`: YouTube Music support. - `GALLERY`: App Gallery. - `TUTORIAL_SUPPORTED`: On-screen tutorials. - `SMILEY_EMOTE`: Legacy Zip face. - `MOBILE_TO_DEVICE_DEEPLINK`: Mobile to device settings deep link. - `HIDE_GALLERY`: Option to hide Gallery. - `HIDE_GOAL_SELECTION`: Option to hide goal selection. - `DIGITAL_WARRANTY_SUPPORTED`: Digital warranty display. - `DIRECT_DEVICE_SETTINGS_SUPPORTED`: Direct device settings management. Gym HR Broadcasting - `ASPEN_SUPPORTED`: Broadcast HR to gym equipment. - `ASPEN_REMOTE_UI_SUPPORTED`: Remote UI for HR sharing. Privacy & Security - `FINITE_IMPROBABILITY`: BLE Resolvable Private Address (RPA) privacy. - `DOMAIN_KEY_SYNC`: Domain key synchronization. BLE Protocol - `BONDING`: Secure BLE bonding. - `ADVERTISES_SERIAL`: Advertises serial number. - `STATUS_CHARACTERISTIC`: BLE Status Characteristic. - `TRACKER_CHANNEL_CHARACTERISTIC`: BLE Tracker Channel Characteristic. - `PING_CHARACTERISTIC`: BLE Ping Characteristic. Cellular & Wi-Fi - `MOBILE_DATA`: LTE cellular support. - `SINGLE_AP_WIFI`: Single AP Wi-Fi. - `MULTI_AP_WIFI`: Multi AP Wi-Fi. - `WIFI_FWUP`: Firmware updates over Wi-Fi. Data Sync & Transfer - `APP_SYNC`: Background app sync. - `LIVE_DATA`: Real-time data streaming. - `EVENT_BASED_SYNC_SUPPORTED`: Event-based sync. - `TIME_SERVICE`: Time synchronization service. - `REMOTE_FILE_PROVIDER`: Remote file transfer. - `DIRECT_COMMS_ALARMS`: Direct communication for alarms. - `DIRECT_COMMS_EXERCISE`: Direct communication for exercise. - `DIRECT_COMMS_BATTERY_ALERTS`: Direct communication for battery alerts. Google Integrations - `PARROT_TREE_SUPPORTED`: Find My Device support. |
+| `name` | `string \| null` | No | Identifier. The resource name of this Device resource. Format: `users/{user}/pairedDevices/{paired_device}` Example: `users/1234567890/pairedDevices/123` or `users/me/pairedDevices/123` |
+| `macAddress` | `string \| null` | No | Output only. Mac ID number of the device. |
+| `deviceVersion` | `string \| null` | No | Output only. The product name of the device |
+| `batteryLevel` | `number \| null` | No | Output only. The battery level of the device. |
+| `deviceType` | `string \| null` | No | Output only. The device type. Supported: TRACKER \| SCALE Values: `DEVICE_TYPE_UNSPECIFIED`: Device type is not specified.; `TRACKER`: Device type is tracker.; `SCALE`: Device type is scale.. |
+
+
+
+---
+
+## list
+
+`pairedDevices.list`
+
+Returns the user's paired Fitbit trackers, scales and Pixel Watches with battery, last sync and features. The list leaves out each device's `macAddress`; pairedDevices.get returns it.
+
+**Risk:** `read`
+
+```ts
+await corsair.fitbit.api.pairedDevices.list({ user: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | `me` for the signed-in user, or their numeric Health User ID from `identity.get`. |
+| `pageSize` | `number` | No | Optional. The maximum number of devices to return. The service may return fewer than this value. If unspecified, at most 5 devices will be returned. The maximum value is 100. values above 100 will be coerced to 100. |
+| `pageToken` | `string` | No | Optional. A page token, received from a previous `ListPairedDevices` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListPairedDevices` must match the call that provided the page token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pairedDevices` | `object[] \| null` | No | The paired devices of the user. |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+
+<AccordionGroup>
+<Accordion title="pairedDevices full type">
+
+```text
+{
+  lastSyncTime?: string | null,
+  batteryStatus?: string | null,
+  features?: string[] | null,
+  name?: string | null,
+  macAddress?: string | null,
+  deviceVersion?: string | null,
+  batteryLevel?: number | null,
+  deviceType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

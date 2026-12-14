@@ -1,0 +1,651 @@
+---
+title: "Phrase Strings API: Repo Syncs"
+sidebarTitle: "Repo Syncs"
+description: "Phrase Strings API reference for Repo Syncs: 8 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`repoSyncs.activate`
+
+Activate a deactivated Repo Sync. Active syncs can be used to import and export translations, and imports to Phrase are automatically triggered by pushes to the repository, if configured.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.repoSyncs.activate({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | Optional custom display name for this repo sync. When null or blank, the sync is displayed using the associated project name. |
+| `project` | `object \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `auto_import` | `boolean \| null` | No | — |
+| `repo_name` | `string \| null` | No | — |
+| `pr_branch` | `string \| null \| null` | No | Branch used as the source of exports/PRs. May be `null` when the sync is configured to push directly to `base_branch`. |
+| `created_at` | `string \| null` | No | — |
+| `last_import_at` | `string \| null \| null` | No | — |
+| `last_export_at` | `string \| null \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `export_triggers` | `string[] \| null` | No | Events that trigger an automatic export. Only present when the automatic export feature is enabled for the account. Possible values: `schedule` (runs on the configured schedule), `branch_merged` (runs when a branch is merged in the connected repository), `job_completed` (runs when a translation job completes in the project). |
+| `export_schedule` | `object \| null` | No | Schedule configuration for automatic exports. Only present when the automatic export feature is enabled for the account. `null` when the `schedule` trigger is not active. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_schedule full type">
+
+```text
+{
+  frequency?: string | null,
+  cron_schedule?: string | null,
+  time_zone?: string | null,
+  next_run_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`repoSyncs.create`
+
+Creates a Repo Sync between a project and a GitHub, GitLab or Bitbucket repository: the repository name, base branch, branch for pull requests, the git provider access token (a secret), automatic import on push and export triggers or schedule. Imports and exports follow the .phrase.yml file in the repository. Returns the Repo Sync.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.repoSyncs.create({
+	account_id: 'abcd1234',
+	project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d',
+	connection_type: 'token',
+	repo_name: 'my-org/my-repo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `project_id` | `string` | Yes | ID of the project to connect the Repo Sync to. |
+| `name` | `string \| null` | No | Optional custom display name for this repo sync. Defaults to null; when null the project name is used as the display name. |
+| `git_provider` | `github \| gitlab \| bitbucket` | No | The Git provider to use. |
+| `connection_type` | `token \| github_app \| self_hosted` | Yes | The authentication method used to connect to the Git provider. Defaults to `token` if not specified. Valid values: - `token` — Personal access token stored on the Repo Sync. Supported by all providers. - `github_app` — Authenticate via the Phrase GitHub App installation on your account. GitHub only. The account must already have the GitHub App installed; if not, the response will include a `github_app_installation_url`. - `self_hosted` — Token-based auth for self-hosted Git instances. Requires `custom_api_endpoint`. |
+| `repo_name` | `string` | Yes | Full repository name including the owner, e.g. `my-org/my-repo`. |
+| `base_branch` | `string` | No | The default branch to use for imports and exports. |
+| `pr_branch` | `string` | No | Branch that translations are exported to before opening a pull request. If omitted, exports go directly to `base_branch`. |
+| `auto_import` | `boolean` | No | Enable automatic import of translations triggered by pushes to the repository. |
+| `access_token` | `string` | No | Personal access token for the Git provider. Required when `connection_type` is `token` or `self_hosted`. Not used for `github_app`. |
+| `custom_api_endpoint` | `string` | No | Custom API endpoint URL for self-hosted Git instances. Required when `connection_type` is `self_hosted`. |
+| `owner_id` | `string` | No | Code of the user who will own this repo sync. Automated actions run as this user. Defaults to the account owner when not set. |
+| `export_triggers` | `(schedule \| branch_merged \| job_completed)[]` | No | Events that should trigger an automatic export. Requires the automatic export feature to be enabled for the account; returns `422` otherwise. Accepted values: `schedule`, `branch_merged`, `job_completed`. |
+| `export_schedule` | `object` | No | Schedule settings for automatic exports. Required when `export_triggers` includes `schedule`. Requires the automatic export feature to be enabled. |
+
+<AccordionGroup>
+<Accordion title="export_schedule full type">
+
+```text
+{
+  frequency?: hour | day | week | month | cron,
+  time?: string,
+  time_zone?: string,
+  days_of_week?: string,
+  day_of_month?: number,
+  cron_schedule?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | Optional custom display name for this repo sync. When null or blank, the sync is displayed using the associated project name. |
+| `project` | `object \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `auto_import` | `boolean \| null` | No | — |
+| `repo_name` | `string \| null` | No | — |
+| `pr_branch` | `string \| null \| null` | No | Branch used as the source of exports/PRs. May be `null` when the sync is configured to push directly to `base_branch`. |
+| `created_at` | `string \| null` | No | — |
+| `last_import_at` | `string \| null \| null` | No | — |
+| `last_export_at` | `string \| null \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `export_triggers` | `string[] \| null` | No | Events that trigger an automatic export. Only present when the automatic export feature is enabled for the account. Possible values: `schedule` (runs on the configured schedule), `branch_merged` (runs when a branch is merged in the connected repository), `job_completed` (runs when a translation job completes in the project). |
+| `export_schedule` | `object \| null` | No | Schedule configuration for automatic exports. Only present when the automatic export feature is enabled for the account. `null` when the `schedule` trigger is not active. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_schedule full type">
+
+```text
+{
+  frequency?: string | null,
+  cron_schedule?: string | null,
+  time_zone?: string | null,
+  next_run_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`repoSyncs.deactivate`
+
+Deactivate an active Repo Sync. Import and export can't be performed on deactivated syncs and the pushes to the repository won't trigger the import to Phrase.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.repoSyncs.deactivate({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | Optional custom display name for this repo sync. When null or blank, the sync is displayed using the associated project name. |
+| `project` | `object \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `auto_import` | `boolean \| null` | No | — |
+| `repo_name` | `string \| null` | No | — |
+| `pr_branch` | `string \| null \| null` | No | Branch used as the source of exports/PRs. May be `null` when the sync is configured to push directly to `base_branch`. |
+| `created_at` | `string \| null` | No | — |
+| `last_import_at` | `string \| null \| null` | No | — |
+| `last_export_at` | `string \| null \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `export_triggers` | `string[] \| null` | No | Events that trigger an automatic export. Only present when the automatic export feature is enabled for the account. Possible values: `schedule` (runs on the configured schedule), `branch_merged` (runs when a branch is merged in the connected repository), `job_completed` (runs when a translation job completes in the project). |
+| `export_schedule` | `object \| null` | No | Schedule configuration for automatic exports. Only present when the automatic export feature is enabled for the account. `null` when the `schedule` trigger is not active. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_schedule full type">
+
+```text
+{
+  frequency?: string | null,
+  cron_schedule?: string | null,
+  time_zone?: string | null,
+  next_run_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`repoSyncs.export`
+
+Export translations from Phrase Strings to repository provider according to the .phrase.yml file within the code repository. *Export is done asynchronously and may take several seconds depending on the project size.*.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.repoSyncs.export({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+| `pr_branch` | `string` | No | Source branch to open a pull request from |
+| `branch` | `string` | No | Strings branch to export from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `automatic` | `boolean \| null` | No | When `true`, the sync was triggered automatically (for example by a Zero Touch Localization rule or an automation). When `false`, it was triggered manually. |
+| `pull_request_url` | `string \| null` | No | URL of the pull request created on export |
+| `auto_import` | `boolean \| null` | No | **Deprecated.** Use `automatic` instead. Only present on import events. Indicates whether the import was triggered automatically. |
+| `errors` | `string[] \| null` | No | List of error messages, in case of failure |
+| `uploads` | `object[] \| null` | No | The uploads associated with this import event, or `null` if no upload batch has been created yet. Each entry identifies a single file upload by its public code (`id`) and its current public state (`state`). Present on show responses only; absent from list responses. Possible `state` values: `initialized`, `waiting_for_preview`, `processing`, `success`, `error`. |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`repoSyncs.get`
+
+Shows a single Repo Sync setting.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.repoSyncs.get({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | Optional custom display name for this repo sync. When null or blank, the sync is displayed using the associated project name. |
+| `project` | `object \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `auto_import` | `boolean \| null` | No | — |
+| `repo_name` | `string \| null` | No | — |
+| `pr_branch` | `string \| null \| null` | No | Branch used as the source of exports/PRs. May be `null` when the sync is configured to push directly to `base_branch`. |
+| `created_at` | `string \| null` | No | — |
+| `last_import_at` | `string \| null \| null` | No | — |
+| `last_export_at` | `string \| null \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `export_triggers` | `string[] \| null` | No | Events that trigger an automatic export. Only present when the automatic export feature is enabled for the account. Possible values: `schedule` (runs on the configured schedule), `branch_merged` (runs when a branch is merged in the connected repository), `job_completed` (runs when a translation job completes in the project). |
+| `export_schedule` | `object \| null` | No | Schedule configuration for automatic exports. Only present when the automatic export feature is enabled for the account. `null` when the `schedule` trigger is not active. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_schedule full type">
+
+```text
+{
+  frequency?: string | null,
+  cron_schedule?: string | null,
+  time_zone?: string | null,
+  next_run_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`repoSyncs.import`
+
+Import translations from repository provider to Phrase Strings according to the .phrase.yml file within the code repository. _Import is done asynchronously and may take several seconds depending on the project size._.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.repoSyncs.import({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+| `repository_branch` | `string` | No | Branch to import from |
+| `branch` | `string` | No | Strings branch to import to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `automatic` | `boolean \| null` | No | When `true`, the sync was triggered automatically (for example by a Zero Touch Localization rule or an automation). When `false`, it was triggered manually. |
+| `pull_request_url` | `string \| null` | No | URL of the pull request created on export |
+| `auto_import` | `boolean \| null` | No | **Deprecated.** Use `automatic` instead. Only present on import events. Indicates whether the import was triggered automatically. |
+| `errors` | `string[] \| null` | No | List of error messages, in case of failure |
+| `uploads` | `object[] \| null` | No | The uploads associated with this import event, or `null` if no upload batch has been created yet. Each entry identifies a single file upload by its public code (`id`) and its current public state (`state`). Present on show responses only; absent from list responses. Possible `state` values: `initialized`, `waiting_for_preview`, `processing`, `success`, `error`. |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`repoSyncs.list`
+
+Lists all Repo Syncs from an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.repoSyncs.list({ account_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  project?: {
+    id?: string | null,
+    name?: string | null,
+    main_format?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  provider?: string | null,
+  enabled?: boolean | null,
+  auto_import?: boolean | null,
+  repo_name?: string | null,
+  pr_branch?: string | null | null,
+  created_at?: string | null,
+  last_import_at?: string | null | null,
+  last_export_at?: string | null | null,
+  owner?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  export_triggers?: string[] | null,
+  export_schedule?: {
+    frequency?: string | null,
+    cron_schedule?: string | null,
+    time_zone?: string | null,
+    next_run_at?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`repoSyncs.update`
+
+Update settings for an existing Repo Sync. Sending `owner_id`, `export_triggers`, or `export_schedule` requires the caller to have `manage_github_sync?` permission on the project (returns `403` otherwise). Sending `export_triggers` or `export_schedule` when the automatic export feature is not enabled for the account returns `422`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.repoSyncs.update({ account_id: 'abcd1234', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `id` | `string` | Yes | ID |
+| `name` | `string` | No | Display name for the repo sync. |
+| `owner_id` | `string` | No | Code of the user to assign as owner. Requires `manage_github_sync?` permission on the project; returns `403` if not satisfied. |
+| `export_triggers` | `(schedule \| branch_merged \| job_completed)[]` | No | Replaces the current set of automatic export triggers. Requires `manage_github_sync?` permission on the project and the automatic export feature to be enabled for the account. Accepted values: `schedule`, `branch_merged`, `job_completed`. |
+| `export_schedule` | `object` | No | Updates the schedule for automatic exports. Only applied when `export_triggers` includes `schedule`. Requires `manage_github_sync?` permission and the automatic export feature to be enabled. |
+
+<AccordionGroup>
+<Accordion title="export_schedule full type">
+
+```text
+{
+  frequency?: hour | day | week | month | cron,
+  time?: string,
+  time_zone?: string,
+  days_of_week?: string,
+  day_of_month?: number,
+  cron_schedule?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | Optional custom display name for this repo sync. When null or blank, the sync is displayed using the associated project name. |
+| `project` | `object \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `auto_import` | `boolean \| null` | No | — |
+| `repo_name` | `string \| null` | No | — |
+| `pr_branch` | `string \| null \| null` | No | Branch used as the source of exports/PRs. May be `null` when the sync is configured to push directly to `base_branch`. |
+| `created_at` | `string \| null` | No | — |
+| `last_import_at` | `string \| null \| null` | No | — |
+| `last_export_at` | `string \| null \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `export_triggers` | `string[] \| null` | No | Events that trigger an automatic export. Only present when the automatic export feature is enabled for the account. Possible values: `schedule` (runs on the configured schedule), `branch_merged` (runs when a branch is merged in the connected repository), `job_completed` (runs when a translation job completes in the project). |
+| `export_schedule` | `object \| null` | No | Schedule configuration for automatic exports. Only present when the automatic export feature is enabled for the account. `null` when the `schedule` trigger is not active. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  main_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_schedule full type">
+
+```text
+{
+  frequency?: string | null,
+  cron_schedule?: string | null,
+  time_zone?: string | null,
+  next_run_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

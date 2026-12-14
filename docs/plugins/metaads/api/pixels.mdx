@@ -1,0 +1,147 @@
+---
+title: "Meta Ads API: Pixels"
+sidebarTitle: "Pixels"
+description: "Meta Ads API reference for Pixels: 3 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pixels.create`
+
+Create a pixel measurement asset for an ad account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.pixels.create({ accountId: '1234567890', name: 'Website pixel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+
+Creates an Ads Pixel for an account; Meta allows at most one pixel per account in the documented error contract.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`pixels.get`
+
+Read documented scalar fields from an ads pixel
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.pixels.get({
+	pixelId: '1234567894',
+	fields: ['id', 'name', 'data_use_setting'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pixelId` | `string` | Yes | — |
+| `fields` | `(id \| automatic_matching_fields \| can_proxy \| code \| config \| creation_time \| data_use_setting \| description \| duplicate_entries \| enable_auto_assign_to_accounts \| enable_automatic_matching \| event_stats \| event_time_max \| event_time_min \| first_party_cookie_status \| has_1p_pixel_event \| is_consolidated_container \| is_created_by_business \| is_crm \| is_mta_use \| is_restricted_use \| is_unavailable \| last_fired_time \| last_upload_app \| last_upload_app_changed_time \| match_rate_approx \| matched_entries \| name \| valid_entries)[]` | No | — |
+
+Only the documented scalar AdsPixel fields are selectable; nested creator, owner-business and usage objects are not exposed.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `automatic_matching_fields` | `string[]` | No | — |
+| `can_proxy` | `boolean` | No | — |
+| `code` | `string` | No | — |
+| `config` | `string` | No | — |
+| `creation_time` | `string` | No | — |
+| `data_use_setting` | `string` | No | — |
+| `description` | `string` | No | — |
+| `duplicate_entries` | `number` | No | — |
+| `enable_auto_assign_to_accounts` | `boolean` | No | — |
+| `enable_automatic_matching` | `boolean` | No | — |
+| `event_stats` | `string` | No | — |
+| `event_time_max` | `number` | No | — |
+| `event_time_min` | `number` | No | — |
+| `first_party_cookie_status` | `string` | No | — |
+| `has_1p_pixel_event` | `boolean` | No | — |
+| `is_consolidated_container` | `boolean` | No | — |
+| `is_created_by_business` | `boolean` | No | — |
+| `is_crm` | `boolean` | No | — |
+| `is_mta_use` | `boolean` | No | — |
+| `is_restricted_use` | `boolean` | No | — |
+| `is_unavailable` | `boolean` | No | — |
+| `last_fired_time` | `string` | No | — |
+| `last_upload_app` | `string` | No | — |
+| `last_upload_app_changed_time` | `number` | No | — |
+| `match_rate_approx` | `number` | No | — |
+| `matched_entries` | `number` | No | — |
+| `name` | `string` | No | — |
+| `valid_entries` | `number` | No | — |
+
+
+
+---
+
+## update
+
+`pixels.update`
+
+Change pixel data-use, matching, or business-access settings
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.pixels.update({ pixelId: "1234567894", name: "Updated pixel", dataUseSetting: "ANALYTICS_ONLY", enableAutomaticMatching: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pixelId` | `string` | Yes | — |
+| `automaticMatchingFields` | `(em \| fn \| ln \| ph \| ge \| zp \| ct \| st \| country \| db \| external_id)[]` | No | — |
+| `dataUseSetting` | `EMPTY \| ADVERTISING_AND_ANALYTICS \| ANALYTICS_ONLY` | No | — |
+| `enableAutomaticMatching` | `boolean` | No | — |
+| `firstPartyCookieStatus` | `EMPTY \| FIRST_PARTY_COOKIE_ENABLED \| FIRST_PARTY_COOKIE_DISABLED` | No | — |
+| `name` | `string` | No | — |
+| `serverEventsBusinessIds` | `string[]` | No | — |
+| `serverEventsBusinessIdsAdd` | `string[]` | No | — |
+| `serverEventsBusinessIdsRemove` | `string[]` | No | — |
+
+Updates only documented AdsPixel fields; server_events_business_ids changes access and are marked destructive with the request body removed from propagated errors.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

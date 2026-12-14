@@ -1,0 +1,285 @@
+---
+title: "Procore API: Cost Catalogs"
+sidebarTitle: "Cost Catalogs"
+description: "Procore API reference for Cost Catalogs: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`costCatalogs.create`
+
+Create Catalog. Creates new Cost Catalog. Takes `company_id`; optional `name`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.costCatalogs.create({ company_id: '8', name: 'Cost catalog A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `name` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null | null,
+  id?: string | number | null | null,
+  custom?: boolean | null,
+  sealed?: boolean | null,
+  catalogs?: {
+    name?: string | number | null | null,
+    id?: string | number | null | null,
+    custom?: boolean | null,
+    sealed?: boolean | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNewSub
+
+`costCatalogs.createNewSub`
+
+Create new sub Cost Catalog. There can be created only one level sub-catalog.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.costCatalogs.createNewSub({ catalog_id: '380769', company_id: '8', name: 'Cost catalog A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Parent Catalog Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `name` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null | null,
+  id?: string | number | null | null,
+  custom?: boolean | null,
+  sealed?: boolean | null,
+  catalogs?: {
+    name?: string | number | null | null,
+    id?: string | number | null | null,
+    custom?: boolean | null,
+    sealed?: boolean | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`costCatalogs.delete`
+
+Delete Catalog. Deletes Catalog Takes `catalog_id`, `company_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.costCatalogs.delete({ catalog_id: '380769', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Catalog Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`costCatalogs.list`
+
+Get Catalogs. Returns all Cost Catalogs. Takes `company_id`; optional `page`, `per_page`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.costCatalogs.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Items per page |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    name?: string | number | null | null,
+    id?: string | number | null | null,
+    custom?: boolean | null,
+    sealed?: boolean | null,
+    catalogs?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null,
+      custom?: boolean | null,
+      sealed?: boolean | null
+    }[] | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`costCatalogs.move`
+
+Move Catalog. Moves Catalog under Parent Catalog Takes `catalog_id`, `parent_catalog_id`, `company_id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.costCatalogs.move({ catalog_id: '380769', parent_catalog_id: '666359', company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Catalog Id |
+| `parent_catalog_id` | `string` | Yes | Parent Catalog Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`costCatalogs.update`
+
+Update Catalog. Updates Catalog Takes `catalog_id`, `company_id`; optional `name`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.costCatalogs.update({ catalog_id: '380769', company_id: '8', name: 'Cost catalog A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Catalog Id |
+| `company_id` | `string` | Yes | Unique company identifier associated with the Procore User Account. |
+| `name` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null | null,
+  id?: string | number | null | null,
+  custom?: boolean | null,
+  sealed?: boolean | null,
+  catalogs?: {
+    name?: string | number | null | null,
+    id?: string | number | null | null,
+    custom?: boolean | null,
+    sealed?: boolean | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

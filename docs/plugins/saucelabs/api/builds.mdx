@@ -1,0 +1,281 @@
+---
+title: "Sauce Labs API: Builds"
+sidebarTitle: "Builds"
+description: "Sauce Labs API reference for Builds: 4 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`builds.get`
+
+Returns a build by id: name, status, owner, start and end times and job counts per status. build_source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.builds.get({ build_source: 'vdc', build_id: '7e2f1c9a8b3d4e5f6a7b8c9d0e1f2a3b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_source` | `string` | Yes | The type of test device associated with the build. Valid values are: - rdc - Real Device Builds - vdc - Emulator or Simulator Builds |
+| `build_id` | `string` | Yes | The unique identifier of the build to retrieve. You can look up build IDs in your organization using the Lookup Builds endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creation_time` | `number \| null` | No | — |
+| `deletion_time` | `any \| null` | No | — |
+| `end_time` | `number \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `jobs` | `object \| null` | No | — |
+| `modification_time` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `org_id` | `string \| null` | No | — |
+| `owner_id` | `string \| null` | No | — |
+| `passed` | `any \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+| `run` | `number \| null` | No | — |
+| `start_time` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `team_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  completed?: number | null,
+  errored?: number | null,
+  failed?: number | null,
+  finished?: number | null,
+  passed?: number | null,
+  public?: number | null,
+  queued?: number | null,
+  running?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForJob
+
+`builds.getForJob`
+
+Returns the build a job belongs to, from the job id. build_source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.builds.getForJob({ build_source: 'vdc', job_id: '4ac8b7c2e9d54d2c9c6b2a1f3e7d8c90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_source` | `string` | Yes | The type of test device associated with the job and build. Valid values are: - rdc - Real Device Builds - vdc - Emulator or Simulator Builds |
+| `job_id` | `string` | Yes | The unique identifier of the job whose build you are looking up. You can look up job IDs in your organization using the Get Jobs endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creation_time` | `number \| null` | No | — |
+| `deletion_time` | `any \| null` | No | — |
+| `end_time` | `number \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `jobs` | `object \| null` | No | — |
+| `modification_time` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `org_id` | `string \| null` | No | — |
+| `owner_id` | `string \| null` | No | — |
+| `passed` | `any \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+| `run` | `number \| null` | No | — |
+| `start_time` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `team_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  completed?: number | null,
+  errored?: number | null,
+  failed?: number | null,
+  finished?: number | null,
+  passed?: number | null,
+  public?: number | null,
+  queued?: number | null,
+  running?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`builds.list`
+
+Queries the requesting account and returns a summary of each build matching the query, including the `ID` value, which may be a required parameter of other API calls related to a specific build. You can narrow the results of your query using any of the optional filtering parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.builds.list({ build_source: 'vdc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_source` | `string` | Yes | The type of device for which you are getting builds. Valid values are: - rdc - Real Device Builds - vdc - Emulator or Simulator Builds |
+| `user_id` | `string` | No | Returns any builds owned by the specified user that the authenticated user is authorized to view. You can look up the IDs of users in your organization using the Lookup Users endpoint. |
+| `org_id` | `string` | No | Returns all builds in the specified organization that the authenticated user is authorized to view. |
+| `group_id` | `string` | No | Returns all builds associated with the specified group that the authenticated user is authorized to view. |
+| `team_id` | `string` | No | Returns all builds for the specified team that the authenticated user is authorized to view. |
+| `status` | `string[]` | No | Returns only builds where the status matches the list of values specified. Valid values are: - running - Any job in the build has a state of running, new, or queued. - error - The build is not running and at least one job in the build has a state of errored. - failed - The build is not running or error and at least one job in the build has a state of failed. - complete - The build is not running, error, or failed, but the number of jobs with a state of finished does not equal the number of jobs marked passed, so at least one job has a state other than passed. - success -- All jobs in the build have a state of passed. |
+| `start` | `string` | No | Returns only builds where the earliest job ran on or after this Unix timestamp. |
+| `end` | `string` | No | Returns only builds where the latest job ran on or before this Unix timestamp. |
+| `limit` | `number` | No | The maximum number of builds to return in the response. |
+| `name` | `string` | No | Returns builds with a matching build name. |
+| `offset` | `number` | No | Begins the set of results at this index number. |
+| `sort` | `string` | No | Sorts the results in alphabetically ascending or descending order. Valid values are: - asc - Ascending - desc - Descending |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `builds` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="builds full type">
+
+```text
+{
+  creation_time?: number | null,
+  deletion_time?: any | null,
+  end_time?: number | null,
+  group_id?: string | null,
+  id?: string | null,
+  jobs?: {
+    completed?: number | null,
+    errored?: number | null,
+    failed?: number | null,
+    finished?: number | null,
+    passed?: number | null,
+    public?: number | null,
+    queued?: number | null,
+    running?: number | null
+  } | null,
+  modification_time?: number | null,
+  name?: string | null,
+  org_id?: string | null,
+  owner_id?: string | null,
+  passed?: any | null,
+  public?: boolean | null,
+  run?: number | null,
+  start_time?: number | null,
+  status?: string | null,
+  team_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobs
+
+`builds.listJobs`
+
+Returns information about all jobs associated with the specified build. You can limit which jobs are returned using any of the optional filtering parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.builds.listJobs({ build_source: 'vdc', build_id: '7e2f1c9a8b3d4e5f6a7b8c9d0e1f2a3b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_source` | `string` | Yes | The type of test device associated with the build and its jobs. Valid values are: - rdc - Real Device Builds - vdc - Emulator or Simulator Builds |
+| `build_id` | `string` | Yes | The unique identifier of the build whose jobs you are looking up. You can look up build IDs in your organization using the Lookup Builds endpoint. |
+| `modified_since` | `string` | No | Returns only jobs that have been modified after this unicode timestamp. |
+| `completed` | `boolean` | No | Returns jobs based on whether they completed, meaning the tests ran uninterrupted to completion: - true - Return jobs that have a completed state of true. - false - Return jobs that have a completed state of false. |
+| `errored` | `boolean` | No | Returns jobs based on their errored state: - true - Return jobs that have an errored state of true. - false - Return jobs that have an errored state of false. |
+| `failed` | `boolean` | No | Returns jobs based on their failed state: - true - Return jobs that have a failed state of true. - false - Return jobs that have a failed state of false. |
+| `finished` | `boolean` | No | Returns jobs based on whether they have finished, meaning they are no longer running, but may not have run to completion: - true - Return jobs that have a finished state of true. - false - Return jobs that have a finished state of false. |
+| `new` | `boolean` | No | Returns jobs based on their new state: - true - Return jobs that have a new state of true. - false - Return jobs that have a new state of false. |
+| `passed` | `boolean` | No | Returns jobs based on their passed state: - true - Return jobs that have a passed state of true. - false - Return jobs that have a passed state of false. |
+| `public` | `boolean` | No | Returns jobs based on whether they were run on public devices: - true - Return jobs that have a public state of true. - false - Return jobs that have a public state of false. |
+| `queued` | `boolean` | No | Returns jobs based on whether their current state is queued: - true - Return jobs that have a queued state of true. - false - Return jobs that have a queued state of false. |
+| `running` | `boolean` | No | Returns jobs based on whether they are currently in a running state: - true - Return jobs that are currently running. - false - Return jobs that are not currently running. |
+| `faulty` | `boolean` | No | Returns jobs based on whether they are identified as faulty, meaning either errored or failed state is true. - true - Return jobs that have a faulty state of true. - false - Return jobs that have a faulty state of false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  creation_time?: number | null,
+  deletion_time?: any | null,
+  id?: string | null,
+  modification_time?: number | null,
+  state?: {
+    completed?: boolean | null,
+    errored?: boolean | null,
+    failed?: boolean | null,
+    finished?: boolean | null,
+    new?: boolean | null,
+    passed?: boolean | null,
+    public?: boolean | null,
+    queued?: boolean | null,
+    running?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

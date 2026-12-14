@@ -1,0 +1,1770 @@
+---
+title: "JobAdder API: Notes"
+sidebarTitle: "Notes"
+description: "JobAdder API reference for Notes: 6 `jobadder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [JobAdder API reference](/plugins/jobadder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachments.create
+
+`notes.attachments.create`
+
+The file can be submitted either as multipart/form-data with a single part containing only the file, or as binary data.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobadder.api.notes.attachments.create({
+	noteId: 'example',
+	fileData: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+| `fileData` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="fileData full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | JobAdder accepted the call; it answered with no body. |
+
+
+
+---
+
+## attachments.download
+
+`notes.attachments.download`
+
+Get a note attachment. Requested note attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobadder.api.notes.attachments.download({ noteId: 'example', attachmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Note Id |
+| `attachmentId` | `string` | Yes | Attachment Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## create
+
+`notes.create`
+
+Add a note in the connected JobAdder account.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobadder.api.notes.create({ text: 'Confirmed the interview schedule.', type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `text` | `string` | Yes | Note content |
+| `jobId` | `number[] \| null` | No | — |
+| `requisitionId` | `number[] \| null` | No | — |
+| `candidateId` | `number[] \| null` | No | — |
+| `applicationId` | `number[] \| null` | No | — |
+| `placementId` | `number[] \| null` | No | — |
+| `companyId` | `number[] \| null` | No | — |
+| `contactId` | `number[] \| null` | No | — |
+| `createdByIntegration` | `boolean` | No | — |
+| `reference` | `string \| null` | No | Optional reference string used to identify a note or group of notes |
+| `createdBy` | `object` | No | The user creating the note if not the authenticated user.&lt;br /&gt; Specify either userId or email. |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  userId?: number | null,
+  email?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| null` | No | — |
+| `type` | `string \| null \| null` | No | — |
+| `source` | `string \| null \| null` | No | — |
+| `text` | `string \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `reference` | `string \| null \| null` | No | — |
+| `readonly` | `boolean \| null` | No | This note cannot be updated |
+| `attachments` | `object[] \| null` | No | — |
+| `jobs` | `object[] \| null` | No | — |
+| `requisitions` | `object[] \| null` | No | — |
+| `candidates` | `object[] \| null` | No | — |
+| `applications` | `object[] \| null` | No | — |
+| `placements` | `object[] \| null` | No | — |
+| `companies` | `object[] \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedBy` | `object \| null` | No | — |
+| `updatedAt` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  attachmentId?: string | null,
+  fileName?: string | null | null,
+  fileType?: string | null | null,
+  createdBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  createdAt?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jobs full type">
+
+```text
+{
+  jobId?: number | null,
+  jobTitle?: string | null | null,
+  location?: {
+    locationId?: number | null,
+    name?: string | null,
+    area?: {
+      areaId?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  company?: {
+    companyId?: number | null,
+    name?: string | null | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  contact?: {
+    contactId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    salutation?: string | null | null,
+    unsubscribed?: boolean | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    mobileNormalized?: string | null | null,
+    inactive?: boolean | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    default?: boolean | null
+  } | null,
+  source?: string | null | null,
+  owner?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="requisitions full type">
+
+```text
+{
+  requisitionId?: number | null,
+  status?: string | null,
+  workflowStageIndex?: number | null | null,
+  jobTitle?: string | null,
+  jobOrderId?: number | null | null,
+  company?: {
+    companyId?: number | null,
+    name?: string | null | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  hiringManager?: {
+    contactId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    salutation?: string | null | null,
+    unsubscribed?: boolean | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    mobileNormalized?: string | null | null,
+    inactive?: boolean | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="candidates full type">
+
+```text
+{
+  candidateId?: number | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  mobile?: string | null | null,
+  mobileNormalized?: string | null | null,
+  contactMethod?: string | null | null,
+  salutation?: string | null | null,
+  unsubscribed?: boolean | null,
+  address?: {
+    street?: string[] | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    postalCode?: string | null | null,
+    country?: string | null | null,
+    countryCode?: string | null | null
+  } | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    default?: boolean | null
+  } | null,
+  rating?: string | null | null,
+  source?: string | null | null,
+  seeking?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  applicationId?: number | null,
+  jobTitle?: string | null | null,
+  jobReference?: string | null | null,
+  manual?: boolean | null,
+  source?: string | null | null,
+  rating?: number | null | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    rejected?: boolean | null,
+    default?: boolean | null,
+    defaultRejected?: boolean | null,
+    workflow?: {
+      stage?: string | null,
+      stageIndex?: number | null | null,
+      step?: number | null | null,
+      progress?: string | null
+    } | null
+  } | null,
+  review?: {
+    stage?: string | null,
+    submittedAt?: string | null | null,
+    submittedBy?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null,
+    reviewedAt?: string | null | null,
+    reviewedBy?: {
+      contactId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      salutation?: string | null | null,
+      unsubscribed?: boolean | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      mobileNormalized?: string | null | null,
+      inactive?: boolean | null,
+      status?: {
+        statusId?: number | null,
+        name?: string | null,
+        active?: boolean | null,
+        default?: boolean | null
+      } | null,
+      owner?: {
+        userId?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        mobile?: string | null | null,
+        inactive?: boolean | null,
+        deleted?: boolean | null
+      } | null
+    } | null
+  } | null,
+  candidate?: {
+    candidateId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    mobileNormalized?: string | null | null,
+    contactMethod?: string | null | null,
+    salutation?: string | null | null,
+    unsubscribed?: boolean | null,
+    address?: {
+      street?: string[] | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      postalCode?: string | null | null,
+      country?: string | null | null,
+      countryCode?: string | null | null
+    } | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    rating?: string | null | null,
+    source?: string | null | null,
+    seeking?: string | null
+  } | null,
+  job?: {
+    jobId?: number | null,
+    jobTitle?: string | null | null,
+    location?: {
+      locationId?: number | null,
+      name?: string | null,
+      area?: {
+        areaId?: number | null,
+        name?: string | null
+      } | null
+    } | null,
+    company?: {
+      companyId?: number | null,
+      name?: string | null | null,
+      status?: {
+        statusId?: number | null,
+        name?: string | null,
+        active?: boolean | null,
+        default?: boolean | null
+      } | null,
+      owner?: {
+        userId?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        mobile?: string | null | null,
+        inactive?: boolean | null,
+        deleted?: boolean | null
+      } | null
+    } | null,
+    contact?: {
+      contactId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      salutation?: string | null | null,
+      unsubscribed?: boolean | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      mobileNormalized?: string | null | null,
+      inactive?: boolean | null,
+      status?: {
+        statusId?: number | null,
+        name?: string | null,
+        active?: boolean | null,
+        default?: boolean | null
+      } | null,
+      owner?: {
+        userId?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        mobile?: string | null | null,
+        inactive?: boolean | null,
+        deleted?: boolean | null
+      } | null
+    } | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    source?: string | null | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  jobAd?: {
+    adId?: number | null,
+    state?: string | null | null,
+    title?: string | null | null,
+    reference?: string | null | null,
+    summary?: string | null | null,
+    bulletPoints?: string[] | null | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null,
+    postAt?: string | null | null,
+    expireAt?: string | null | null
+  } | null,
+  owner?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  createdBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  createdAt?: string | null | null,
+  updatedBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  updatedAt?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="placements full type">
+
+```text
+{
+  placementId?: number | null,
+  jobTitle?: string | null | null,
+  job?: {
+    jobId?: number | null,
+    jobTitle?: string | null | null,
+    location?: {
+      locationId?: number | null,
+      name?: string | null,
+      area?: {
+        areaId?: number | null,
+        name?: string | null
+      } | null
+    } | null,
+    company?: {
+      companyId?: number | null,
+      name?: string | null | null,
+      status?: {
+        statusId?: number | null,
+        name?: string | null,
+        active?: boolean | null,
+        default?: boolean | null
+      } | null,
+      owner?: {
+        userId?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        mobile?: string | null | null,
+        inactive?: boolean | null,
+        deleted?: boolean | null
+      } | null
+    } | null,
+    contact?: {
+      contactId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      salutation?: string | null | null,
+      unsubscribed?: boolean | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      mobileNormalized?: string | null | null,
+      inactive?: boolean | null,
+      status?: {
+        statusId?: number | null,
+        name?: string | null,
+        active?: boolean | null,
+        default?: boolean | null
+      } | null,
+      owner?: {
+        userId?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        mobile?: string | null | null,
+        inactive?: boolean | null,
+        deleted?: boolean | null
+      } | null
+    } | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    source?: string | null | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  candidate?: {
+    candidateId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    mobileNormalized?: string | null | null,
+    contactMethod?: string | null | null,
+    salutation?: string | null | null,
+    unsubscribed?: boolean | null,
+    address?: {
+      street?: string[] | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      postalCode?: string | null | null,
+      country?: string | null | null,
+      countryCode?: string | null | null
+    } | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    rating?: string | null | null,
+    source?: string | null | null,
+    seeking?: string | null,
+    dateOfBirth?: string | null | null
+  } | null,
+  approved?: boolean | null,
+  approvedAt?: string | null | null,
+  type?: string | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    default?: boolean | null
+  } | null,
+  startDate?: string | null | null,
+  endDate?: string | null | null,
+  createdBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  createdAt?: string | null | null,
+  updatedBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  updatedAt?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  companyId?: number | null,
+  name?: string | null | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    default?: boolean | null
+  } | null,
+  owner?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  contactId?: number | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  position?: string | null | null,
+  salutation?: string | null | null,
+  unsubscribed?: boolean | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  mobile?: string | null | null,
+  mobileNormalized?: string | null | null,
+  inactive?: boolean | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    default?: boolean | null
+  } | null,
+  owner?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  userId?: number | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  position?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  mobile?: string | null | null,
+  inactive?: boolean | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedBy full type">
+
+```text
+{
+  userId?: number | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  position?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  mobile?: string | null | null,
+  inactive?: boolean | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Get a note. Requested note details.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobadder.api.notes.get({ noteId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | Note Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string \| null` | No | — |
+| `type` | `string \| null \| null` | No | — |
+| `source` | `string \| null \| null` | No | — |
+| `text` | `string \| null \| null` | No | — |
+| `subject` | `string \| null \| null` | No | — |
+| `reference` | `string \| null \| null` | No | — |
+| `readonly` | `boolean \| null` | No | This note cannot be updated |
+| `attachments` | `object[] \| null` | No | — |
+| `jobs` | `object[] \| null` | No | — |
+| `requisitions` | `object[] \| null` | No | — |
+| `candidates` | `object[] \| null` | No | — |
+| `applications` | `object[] \| null` | No | — |
+| `placements` | `object[] \| null` | No | — |
+| `companies` | `object[] \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedBy` | `object \| null` | No | — |
+| `updatedAt` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  attachmentId?: string | null,
+  fileName?: string | null | null,
+  fileType?: string | null | null,
+  createdBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  createdAt?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="jobs full type">
+
+```text
+{
+  jobId?: number | null,
+  jobTitle?: string | null | null,
+  location?: {
+    locationId?: number | null,
+    name?: string | null,
+    area?: {
+      areaId?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  company?: {
+    companyId?: number | null,
+    name?: string | null | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  contact?: {
+    contactId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    salutation?: string | null | null,
+    unsubscribed?: boolean | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    mobileNormalized?: string | null | null,
+    inactive?: boolean | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    default?: boolean | null
+  } | null,
+  source?: string | null | null,
+  owner?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="requisitions full type">
+
+```text
+{
+  requisitionId?: number | null,
+  status?: string | null,
+  workflowStageIndex?: number | null | null,
+  jobTitle?: string | null,
+  jobOrderId?: number | null | null,
+  company?: {
+    companyId?: number | null,
+    name?: string | null | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  hiringManager?: {
+    contactId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    salutation?: string | null | null,
+    unsubscribed?: boolean | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    mobileNormalized?: string | null | null,
+    inactive?: boolean | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="candidates full type">
+
+```text
+{
+  candidateId?: number | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  mobile?: string | null | null,
+  mobileNormalized?: string | null | null,
+  contactMethod?: string | null | null,
+  salutation?: string | null | null,
+  unsubscribed?: boolean | null,
+  address?: {
+    street?: string[] | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    postalCode?: string | null | null,
+    country?: string | null | null,
+    countryCode?: string | null | null
+  } | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    default?: boolean | null
+  } | null,
+  rating?: string | null | null,
+  source?: string | null | null,
+  seeking?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  applicationId?: number | null,
+  jobTitle?: string | null | null,
+  jobReference?: string | null | null,
+  manual?: boolean | null,
+  source?: string | null | null,
+  rating?: number | null | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    rejected?: boolean | null,
+    default?: boolean | null,
+    defaultRejected?: boolean | null,
+    workflow?: {
+      stage?: string | null,
+      stageIndex?: number | null | null,
+      step?: number | null | null,
+      progress?: string | null
+    } | null
+  } | null,
+  review?: {
+    stage?: string | null,
+    submittedAt?: string | null | null,
+    submittedBy?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null,
+    reviewedAt?: string | null | null,
+    reviewedBy?: {
+      contactId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      salutation?: string | null | null,
+      unsubscribed?: boolean | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      mobileNormalized?: string | null | null,
+      inactive?: boolean | null,
+      status?: {
+        statusId?: number | null,
+        name?: string | null,
+        active?: boolean | null,
+        default?: boolean | null
+      } | null,
+      owner?: {
+        userId?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        mobile?: string | null | null,
+        inactive?: boolean | null,
+        deleted?: boolean | null
+      } | null
+    } | null
+  } | null,
+  candidate?: {
+    candidateId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    mobileNormalized?: string | null | null,
+    contactMethod?: string | null | null,
+    salutation?: string | null | null,
+    unsubscribed?: boolean | null,
+    address?: {
+      street?: string[] | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      postalCode?: string | null | null,
+      country?: string | null | null,
+      countryCode?: string | null | null
+    } | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    rating?: string | null | null,
+    source?: string | null | null,
+    seeking?: string | null
+  } | null,
+  job?: {
+    jobId?: number | null,
+    jobTitle?: string | null | null,
+    location?: {
+      locationId?: number | null,
+      name?: string | null,
+      area?: {
+        areaId?: number | null,
+        name?: string | null
+      } | null
+    } | null,
+    company?: {
+      companyId?: number | null,
+      name?: string | null | null,
+      status?: {
+        statusId?: number | null,
+        name?: string | null,
+        active?: boolean | null,
+        default?: boolean | null
+      } | null,
+      owner?: {
+        userId?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        mobile?: string | null | null,
+        inactive?: boolean | null,
+        deleted?: boolean | null
+      } | null
+    } | null,
+    contact?: {
+      contactId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      salutation?: string | null | null,
+      unsubscribed?: boolean | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      mobileNormalized?: string | null | null,
+      inactive?: boolean | null,
+      status?: {
+        statusId?: number | null,
+        name?: string | null,
+        active?: boolean | null,
+        default?: boolean | null
+      } | null,
+      owner?: {
+        userId?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        mobile?: string | null | null,
+        inactive?: boolean | null,
+        deleted?: boolean | null
+      } | null
+    } | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    source?: string | null | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  jobAd?: {
+    adId?: number | null,
+    state?: string | null | null,
+    title?: string | null | null,
+    reference?: string | null | null,
+    summary?: string | null | null,
+    bulletPoints?: string[] | null | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null,
+    postAt?: string | null | null,
+    expireAt?: string | null | null
+  } | null,
+  owner?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  createdBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  createdAt?: string | null | null,
+  updatedBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  updatedAt?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="placements full type">
+
+```text
+{
+  placementId?: number | null,
+  jobTitle?: string | null | null,
+  job?: {
+    jobId?: number | null,
+    jobTitle?: string | null | null,
+    location?: {
+      locationId?: number | null,
+      name?: string | null,
+      area?: {
+        areaId?: number | null,
+        name?: string | null
+      } | null
+    } | null,
+    company?: {
+      companyId?: number | null,
+      name?: string | null | null,
+      status?: {
+        statusId?: number | null,
+        name?: string | null,
+        active?: boolean | null,
+        default?: boolean | null
+      } | null,
+      owner?: {
+        userId?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        mobile?: string | null | null,
+        inactive?: boolean | null,
+        deleted?: boolean | null
+      } | null
+    } | null,
+    contact?: {
+      contactId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      salutation?: string | null | null,
+      unsubscribed?: boolean | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      mobileNormalized?: string | null | null,
+      inactive?: boolean | null,
+      status?: {
+        statusId?: number | null,
+        name?: string | null,
+        active?: boolean | null,
+        default?: boolean | null
+      } | null,
+      owner?: {
+        userId?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        position?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        mobile?: string | null | null,
+        inactive?: boolean | null,
+        deleted?: boolean | null
+      } | null
+    } | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    source?: string | null | null,
+    owner?: {
+      userId?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      position?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      mobile?: string | null | null,
+      inactive?: boolean | null,
+      deleted?: boolean | null
+    } | null
+  } | null,
+  candidate?: {
+    candidateId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    mobileNormalized?: string | null | null,
+    contactMethod?: string | null | null,
+    salutation?: string | null | null,
+    unsubscribed?: boolean | null,
+    address?: {
+      street?: string[] | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      postalCode?: string | null | null,
+      country?: string | null | null,
+      countryCode?: string | null | null
+    } | null,
+    status?: {
+      statusId?: number | null,
+      name?: string | null,
+      active?: boolean | null,
+      default?: boolean | null
+    } | null,
+    rating?: string | null | null,
+    source?: string | null | null,
+    seeking?: string | null,
+    dateOfBirth?: string | null | null
+  } | null,
+  approved?: boolean | null,
+  approvedAt?: string | null | null,
+  type?: string | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    default?: boolean | null
+  } | null,
+  startDate?: string | null | null,
+  endDate?: string | null | null,
+  createdBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  createdAt?: string | null | null,
+  updatedBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  updatedAt?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+  companyId?: number | null,
+  name?: string | null | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    default?: boolean | null
+  } | null,
+  owner?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  contactId?: number | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  position?: string | null | null,
+  salutation?: string | null | null,
+  unsubscribed?: boolean | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  mobile?: string | null | null,
+  mobileNormalized?: string | null | null,
+  inactive?: boolean | null,
+  status?: {
+    statusId?: number | null,
+    name?: string | null,
+    active?: boolean | null,
+    default?: boolean | null
+  } | null,
+  owner?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  userId?: number | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  position?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  mobile?: string | null | null,
+  inactive?: boolean | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedBy full type">
+
+```text
+{
+  userId?: number | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  position?: string | null | null,
+  email?: string | null | null,
+  phone?: string | null | null,
+  mobile?: string | null | null,
+  inactive?: boolean | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+Find notes. List of notes matching the specified criteria. Set Offset and Limit to request subsequent pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobadder.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CandidateId` | `number[]` | No | Candidate Id |
+| `CompanyId` | `number[]` | No | Company Id |
+| `ContactId` | `number[]` | No | Contact Id |
+| `JobId` | `number[]` | No | Job Id |
+| `RequisitionId` | `number[]` | No | Requisition Id |
+| `ApplicationId` | `number[]` | No | Job Application Id |
+| `PlacementId` | `number[]` | No | Placement Id |
+| `EntityType` | `string` | No | Filter notes by Entity Type.&lt;br /&gt; Entity Type must be any of: candidate, contact, company, job, placement, requisition |
+| `Embed` | `string[]` | No | Embed related resources.&lt;br /&gt; Resources available to embed are: self, candidates, contacts, placements, jobs, jobapplications, companies, requisitions Note: embed=self everything is embeded by default |
+| `NoteId` | `string[]` | No | Note Id |
+| `Type` | `string[]` | No | Note type |
+| `Reference` | `string[]` | No | Reference value used to identify a note or group of notes |
+| `CreatedAt` | `string[]` | No | Search for notes created at a specific date and time (UTC assumed, [ISO date-time](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6)). Prefix with ```<``` or ```>``` to search dates before or after (inclusive) the specified date and time. Specify multiple times to search for a range. |
+| `UpdatedAt` | `string[]` | No | Search for notes updated at a specific date and time (UTC assumed, [ISO date-time](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6)). Prefix with ```<``` or ```>``` to search dates before or after (inclusive) the specified date and time. Specify multiple times to search for a range. |
+| `Sort` | `string[]` | No | Sort the results by one or multiple fields, prefix with "-" to sort descending.&lt;br /&gt; Fields available for sorting are: type, createdAt, updatedAt |
+| `Fields` | `string[]` | No | Additional fields to include with the results.&lt;br /&gt; Fields available to include are: text |
+| `Offset` | `number` | No | The index of the first entry to return from the resource collection |
+| `Limit` | `number` | No | The maximum number of entries to return.&lt;br /&gt; Setting to 0 will return only the total count of matching resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  noteId?: string | null,
+  type?: string | null | null,
+  textPartial?: string | null | null,
+  reference?: string | null | null,
+  readonly?: boolean | null,
+  createdBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  updatedAt?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null,
+  last?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Update a note for the supplied noteId.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobadder.api.notes.update({ noteId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+| `type` | `string \| null` | No | Note type |
+| `text` | `string \| null` | No | Note content |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | JobAdder accepted the call; it answered with no body. |
+
+
+
+---

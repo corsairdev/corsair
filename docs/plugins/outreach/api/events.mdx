@@ -1,0 +1,329 @@
+---
+title: "Outreach API: Events"
+sidebarTitle: "Events"
+description: "Outreach API reference for Events: 2 `outreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outreach API reference](/plugins/outreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`events.get`
+
+Get an Event by ID. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `mailbox_created`, `account_created`, `prospect_stage_changed`); Outreach's API reference lists every event type.
+
+**Risk:** `read`
+
+```ts
+await corsair.outreach.api.events.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `include` | `string` | No | Comma-separated relationships to return in `included` (e.g. `account,owner`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Application events, capturing details around the initiator, recipient, etc. \| name \| description \| \| --- \| --- \| \| account_assignment_created \| A user or team was assigned a role on an account. \| \| account_assignment_destroyed \| A user or team role assignment was removed from an account. \| \| account_created \| A new account record was created. \| \| account_destroyed \| An account record was deleted. \| \| account_merged \| Two account records were merged into one. \| \| account_owner_changed \| The owner of an account was changed. \| \| account_prospect_added \| A prospect was associated with an account. \| \| account_prospect_removed \| A prospect was disassociated from an account. \| \| account_updated \| One or more fields on an account were updated. \| \| bounced_message \| An outbound email was rejected by the recipient's mail server. \| \| calendar_created \| A calendar was connected to Outreach. \| \| calendar_destroyed \| A calendar was disconnected from Outreach. \| \| calendar_event_attendee_NoResponseReceived \| A meeting attendee's response status changed to no response received. \| \| calendar_event_attendee_accepted \| A meeting attendee accepted the calendar invite. \| \| calendar_event_attendee_declined \| A meeting attendee declined the calendar invite. \| \| calendar_event_attendee_notResponded \| A meeting attendee has not yet responded to the calendar invite. \| \| calendar_event_attendee_tentative \| A meeting attendee responded tentatively to the calendar invite. \| \| calendar_event_attendee_tentativelyAccepted \| A meeting attendee tentatively accepted the calendar invite. \| \| calendar_event_canceled \| A scheduled meeting was canceled. \| \| calendar_event_created_inbound \| A prospect booked a meeting via an Outreach scheduling link. \| \| calendar_event_created_outbound \| A rep created or scheduled a meeting from Outreach. \| \| calendar_event_no_show \| A prospect did not attend a scheduled meeting. \| \| calendar_event_updated \| A scheduled meeting's details were updated. \| \| calendar_updated \| A connected calendar's settings were updated. \| \| calls_opt_out \| A prospect was opted out of calls. \| \| calls_opt_out_revert \| A prospect's call opt-out was reversed. \| \| complete_task \| A task was marked as completed. \| \| contact_created \| A contact record was created, typically via a CRM sync. \| \| contact_destroyed \| A contact record was deleted. \| \| custom_validation_created \| A custom field validation rule was created. \| \| custom_validation_updated \| A custom field validation rule was updated. \| \| emails_opt_out \| A prospect was opted out of emails. \| \| emails_opt_out_revert \| A prospect's email opt-out was reversed. \| \| favorite_created \| A user favorited a record. \| \| favorite_destroyed \| A user removed a record from their favorites. \| \| import_created \| A data import was initiated. \| \| inbound_call_completed \| An inbound call was answered and completed. \| \| inbound_call_no_answer \| An inbound call was not answered. \| \| inbound_call_updated \| An inbound call record was updated. \| \| inbound_message \| An inbound email reply was received from a prospect. \| \| mailbox_created \| An email mailbox was connected to Outreach. \| \| mailbox_updated \| A connected email mailbox's settings were updated. \| \| meeting_held \| A meeting was recorded as held. \| \| message_clicked \| A prospect clicked a tracked link in an outbound email. \| \| message_clicked_sender \| A rep clicked a link in their own email. \| \| message_opened \| A prospect opened an outbound email. \| \| message_opened_sender \| A rep opened their own email. \| \| note_call_created \| A call note was logged on a record. \| \| note_coffee_created \| An informal meeting note was logged on a record. \| \| note_created \| A general note was created on a record. \| \| note_meeting_created \| A meeting note was logged on a record. \| \| opportunity_assignment_created \| A user or team was assigned a role on an opportunity. \| \| opportunity_assignment_destroyed \| A user or team role assignment was removed from an opportunity. \| \| opportunity_created \| A new opportunity was created. \| \| opportunity_line_item_created \| A product line item was added to an opportunity. \| \| opportunity_prospect_role_created \| A prospect was linked to an opportunity with a role. \| \| opportunity_prospect_role_destroyed \| A prospect's role on an opportunity was removed. \| \| opportunity_updated \| One or more fields on an opportunity were updated. \| \| opt_out \| A prospect was globally opted out of all communications (legacy). \| \| opt_out_revert \| A prospect's global opt-out was reversed (legacy). \| \| org_updated \| Organization-wide settings were updated. \| \| outbound_call_completed \| An outbound call was placed and completed. \| \| outbound_call_no_answer \| An outbound call was placed but not answered. \| \| outbound_call_updated \| An outbound call record was updated. \| \| outbound_message \| An outbound email was sent to a prospect. \| \| phone_created \| A voice/phone configuration was added. \| \| phone_destroyed \| A voice/phone configuration was removed. \| \| phone_number_created \| A phone number was added to a record. \| \| phone_number_destroyed \| A phone number was removed from a record. \| \| plugin_created \| A new integration plugin was set up. \| \| plugin_failed \| An integration plugin operation encountered an error. \| \| plugin_field_mapping_created \| A field mapping between Outreach and an external system was created. \| \| plugin_field_mapping_destroyed \| A field mapping between Outreach and an external system was deleted. \| \| plugin_field_mapping_updated \| A field mapping between Outreach and an external system was updated. \| \| plugin_mapping_created \| A legacy plugin record mapping was created. \| \| plugin_mapping_destroyed \| A legacy plugin record mapping was deleted. \| \| plugin_mapping_pushed \| A record was pushed to an external system via an integration mapping. \| \| plugin_type_mapping_failed \| An integration object type mapping operation failed. \| \| plugin_type_mapping_updated \| An integration object type mapping was updated. \| \| plugin_updated \| An integration plugin's configuration was updated. \| \| product_created \| A product was added to the product catalog. \| \| product_updated \| A product in the catalog was updated. \| \| prospect_assignment_created \| A user or team was assigned a role on a prospect. \| \| prospect_assignment_destroyed \| A user or team role assignment was removed from a prospect. \| \| prospect_created \| A new prospect record was created. \| \| prospect_destroyed \| A prospect record was deleted. \| \| prospect_email_data_deleted \| A prospect's email data was deleted for privacy compliance. \| \| prospect_merged \| Two prospect records were merged into one. \| \| prospect_owner_changed \| The owner of a prospect was changed. \| \| prospect_stage_changed \| A prospect's stage was changed. \| \| prospect_updated \| One or more fields on a prospect were updated. \| \| purchase_created \| A product purchase was added to an opportunity. \| \| purchase_updated \| A product purchase on an opportunity was updated. \| \| ruleset_created \| An automation ruleset was created. \| \| ruleset_updated \| An automation ruleset was updated. \| \| schedule_created \| A user availability schedule was created. \| \| schedule_updated \| A user availability schedule was updated. \| \| sequence_archived \| A sequence was archived. \| \| sequence_created \| A new sequence was created. \| \| sequence_destroyed \| A sequence was permanently deleted. \| \| sequence_disabled \| A sequence was deactivated. \| \| sequence_enabled \| A sequence was activated. \| \| sequence_owner_changed \| The owner of a sequence was changed. \| \| sequence_restored \| A sequence was restored from archive. \| \| sequence_state_advanced \| A prospect moved to the next step in a sequence. \| \| sequence_state_continued \| A sequence enrollment continued after being held. \| \| sequence_state_created \| A prospect was enrolled in a sequence. \| \| sequence_state_destroyed \| A prospect was removed from a sequence. \| \| sequence_state_finished \| A prospect completed all steps in a sequence. \| \| sequence_state_mailbox_changed \| The sending mailbox for a prospect's sequence enrollment was changed. \| \| sequence_state_paused \| A prospect's sequence enrollment was paused. \| \| sequence_state_resumed \| A paused sequence enrollment was resumed. \| \| sequence_step_created \| A step was added to a sequence. \| \| sequence_step_destroyed \| A step was removed from a sequence. \| \| sequence_step_updated \| A sequence step was updated. \| \| sequence_template_created \| A template was linked to a sequence step. \| \| sequence_template_destroyed \| A template was unlinked from a sequence step. \| \| sequence_template_disabled \| A template on a sequence step was disabled. \| \| sequence_template_enabled \| A template on a sequence step was enabled. \| \| sequence_template_updated \| A template association on a sequence step was updated. \| \| sequence_updated \| A sequence's settings or metadata were updated. \| \| skip_task \| A task was skipped. \| \| sms_conversation_touched \| An SMS conversation with a prospect was updated or a message was sent. \| \| sms_opt_out \| A prospect was opted out of SMS messages. \| \| sms_opt_out_revert \| A prospect's SMS opt-out was reversed. \| \| snippet_created \| A content snippet was created. \| \| snippet_destroyed \| A content snippet was deleted. \| \| snippet_updated \| A content snippet was updated. \| \| stage_created \| A prospect stage was created. \| \| stage_destroyed \| A prospect stage was deleted. \| \| stage_updated \| A prospect stage was updated. \| \| tag_created \| A tag was created. \| \| tag_destroyed \| A tag was deleted. \| \| task_created \| A task was created. \| \| task_destroyed \| A task was deleted. \| \| task_owner_changed \| The owner of a task was changed. \| \| task_updated \| A task was updated. \| \| team_created \| A team was created. \| \| team_destroyed \| A team was deleted. \| \| team_membership_created \| A user was added to a team. \| \| team_membership_destroyed \| A user was removed from a team. \| \| team_membership_updated \| A user's membership attributes within a team were updated. \| \| team_updated \| A team's settings or metadata were updated. \| \| template_archived \| An email template was archived. \| \| template_created \| A new email template was created. \| \| template_destroyed \| An email template was permanently deleted. \| \| template_owner_changed \| The owner of an email template was changed. \| \| template_restored \| An email template was restored from archive. \| \| template_updated \| An email template was updated. \| \| trigger_created \| An automation trigger was created. \| \| trigger_destroyed \| An automation trigger was deleted. \| \| trigger_owner_changed \| The owner of an automation trigger was changed. \| \| trigger_updated \| An automation trigger was updated. \| \| user_created \| A new user was provisioned in the org. \| \| user_updated \| A user's profile or settings were updated. \| \| webhook_created \| A webhook was created. \| |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    body?: string | null | null,
+    createdAt?: string | null | null,
+    eventAt?: string | null | null,
+    externalUrl?: string | null | null,
+    name?: string | null | null,
+    payload?: {
+    } | null | null,
+    requestCity?: string | null | null,
+    requestDevice?: string | null | null,
+    requestHost?: string | null | null,
+    requestProxied?: boolean | null | null,
+    requestRegion?: string | null | null
+  } | null,
+  relationships?: {
+    account?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    call?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    mailing?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    opportunity?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    prospect?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    task?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    user?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+Get a Collection of Events. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `mailbox_created`, `account_created`, `prospect_stage_changed`); Outreach's API reference lists every event type.
+
+**Risk:** `read`
+
+```ts
+await corsair.outreach.api.events.list({ sort: '-eventAt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[] \| Record<string, string \| number \| boolean \| (string \| number)[]>>` | No | Filters as `filter[<attribute>]=<value>`. A value can be exact (`"Sally"`), a comma list (`"1,2,3"`), a range (`"5..10"`, `"2017-01-01..inf"`, `"neginf..2017-01-01"`), `"__null__"` or `"__notnull__"`; a list (`["Sally", "Katie"]`) or `{gte, lte}` object switches the request to the new filter syntax (`newFilterSyntax=true`). Filterable attributes: createdAt, eventAt, name. Relationships that filter: account, call, mailing, opportunity, prospect, task, user (e.g. `{"account": {"id": 1}}`). |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (e.g. `-updatedAt`). Sortable: createdAt, eventAt. |
+| `include` | `string` | No | Comma-separated relationships to return in `included` (e.g. `account,owner`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). |
+| `pageSize` | `number` | No | Page size, 1 to 1000 (Outreach answers 50 by default). |
+| `pageAfter` | `string` | No | The cursor from the `page[after]` value of `links.next` of the previous page. |
+| `pageBefore` | `string` | No | The cursor from the `page[before]` value of `links.prev`. |
+| `count` | `boolean` | No | true adds `meta.count` (the total matching records; stops at 2,000,000). false is faster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Cursor links: pass the `page[after]` value of `next` as `pageAfter` to read the next page. |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    body?: string | null | null,
+    createdAt?: string | null | null,
+    eventAt?: string | null | null,
+    externalUrl?: string | null | null,
+    name?: string | null | null,
+    payload?: {
+    } | null | null,
+    requestCity?: string | null | null,
+    requestDevice?: string | null | null,
+    requestHost?: string | null | null,
+    requestProxied?: boolean | null | null,
+    requestRegion?: string | null | null
+  } | null,
+  relationships?: {
+    account?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    call?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    mailing?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    opportunity?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    prospect?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    task?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    user?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null,
+  last?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  count_truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,131 @@
+---
+title: "Lark API: Batch Messages"
+sidebarTitle: "Batch Messages"
+description: "Lark API reference for Batch Messages: 3 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getProgress
+
+`batchMessages.getProgress`
+
+Query the overall progress of a batch message. Based on the Query the number of users to whom a batch message is pushed and the number of users who have read the batch message , this API increases the number of valid userids in batch requests and the recall progress data of batch messages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message:send_multi_depts`, `im:message:send_multi_users`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.batchMessages.getProgress({ batch_message_id: 'bm-0b3d5d1b2df7c6d5dbd1abe2c91e2217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_message_id` | `string` | Yes | Task ID of the batch message to be queried, obtained by the return value of the Send messages in batches API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_message_send_progress` | `object \| null` | No | Sending progress of the batch message |
+| `batch_message_recall_progress` | `object \| null` | No | Recall progress of the batch message |
+
+<AccordionGroup>
+<Accordion title="batch_message_send_progress full type">
+
+```text
+{
+  valid_user_ids_count?: number | null,
+  success_user_ids_count?: number | null,
+  read_user_ids_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="batch_message_recall_progress full type">
+
+```text
+{
+  recall?: boolean | null,
+  recall_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReadCounts
+
+`batchMessages.getReadCounts`
+
+Query the number of pushers and readers of batch messages. After sending messages in batches, you can use this API to query the total number of people and readers of the batch messages pushed. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message:send_multi_depts`, `im:message:send_multi_users`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.batchMessages.getReadCounts({ batch_message_id: 'bm_dc13264520392913993dd051dba21dcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_message_id` | `string` | Yes | Task ID of the batch message to be queried, obtained by the return value of the Send messages in batches API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `read_user` | `object \| null` | No | Read status of the batch message |
+
+<AccordionGroup>
+<Accordion title="read_user full type">
+
+```text
+{
+  read_count?: string | null,
+  total_count?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recall
+
+`batchMessages.recall`
+
+Recall messages in batches Recall messages sent through the Send messages in batches API. Every message of the batch disappears for its receivers. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message:send_multi_depts`, `im:message:send_multi_users`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.batchMessages.recall({ batch_message_id: 'bm-dc13264520392913993dd051dba21dcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_message_id` | `string` | Yes | Task ID of the batch message that you need to recall, which is the `message_id` field in the return value of the Send a batch message API, which is used to identify a batch message request. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

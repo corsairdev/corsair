@@ -1,0 +1,622 @@
+---
+title: "Zoho CRM API: User Groups"
+sidebarTitle: "User Groups"
+description: "Zoho CRM API reference for User Groups: 10 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`userGroups.create`
+
+Create a user group. To create a new user group in your Zoho CRM organization with a specified name, optional description, and member sources (users, roles, or territories).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.userGroups.create({
+	user_groups: [{
+		name: 'example',
+		sources: [{
+			type: 'territories',
+			source: { id: '4876876000000333001' },
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_groups` | `object[]` | Yes | Specify an array containing up to 10 user group objects to create. |
+
+<AccordionGroup>
+<Accordion title="user_groups full type">
+
+```text
+{
+  description?: string | null,
+  name: string,
+  sources: {
+    type: territories | roles | users,
+    source: {
+      id: string
+    },
+    subordinates?: boolean | null,
+    sub_territories?: boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_groups` | `object[] \| null` | No | Represents the array containing the result of the user group creation operation. |
+
+<AccordionGroup>
+<Accordion title="user_groups full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`userGroups.delete`
+
+Delete a user group. To delete an existing user group from your Zoho CRM organization. The deletion may be immediate or scheduled for background processing, depending on group size and active references. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.userGroups.delete({ group: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | Specify the unique ID of the user group to operate on. From API v9 onwards, UUID format is also accepted. Example: `1234567890`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_groups` | `object[] \| null` | No | Represents the array containing the result of the user group deletion operation. |
+
+<AccordionGroup>
+<Accordion title="user_groups full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null
+  } | {
+    job_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`userGroups.get`
+
+Get a user group. To retrieve the details of a specific user group in your Zoho CRM organization by its unique ID, with optional inclusion of member source counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.userGroups.get({ group: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | Specify the unique ID of the user group to operate on. From API v9 onwards, UUID format is also accepted. Example: `1234567890`. |
+| `include` | `sources_count \| sources` | No | Specify additional related data to include in the response. Possible values: **sources** - Include the list of sources for each group. **sources_count** - Include the count of sources for each group. |
+| `filters` | `string` | No | Filter criteria to narrow the results. Specify conditions as a structured filter expression. Maximum 250 characters. |
+| `ids` | `string` | No | Specify a comma-separated list of unique user group IDs to filter the results by. |
+| `name` | `string` | No | Specify the name of the user group to filter the results by. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user_groups?: {
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_time?: string | null | null,
+    created_time?: string | null,
+    description?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    sources_count?: {
+      territories?: number | null,
+      roles?: number | null,
+      groups?: number | null,
+      users?: number | null
+    } | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAssociatedUsersCount
+
+`userGroups.getAssociatedUsersCount`
+
+Get associated users count per user group. To retrieve the count of users associated with user groups in your Zoho CRM organization, optionally filtered by group criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.userGroups.getAssociatedUsersCount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string` | No | Filter criteria to narrow the results. Specify conditions as a structured filter expression. Maximum 250 characters. |
+| `page` | `number \| string` | No | Specify the page number to retrieve paginated results. Default is 1. Minimum value is 1. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. Default is 200. Maximum value is 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  associated_users_count?: {
+    user_group?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    count?: number | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAssociations
+
+`userGroups.getAssociations`
+
+Get associations for a user group. To retrieve the list of CRM resources, such as sharing rules, workflows, assignment rules, and approval processes, that are associated with a specific user group in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.userGroups.getAssociations({ group: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | Specify the unique ID of the user group to operate on. From API v9 onwards, UUID format is also accepted. Example: `1234567890`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  associations?: {
+    resource?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    details?: {
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null
+    } | null | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSources
+
+`userGroups.getSources`
+
+Get sources for a user group. To retrieve the paginated list of member sources configured for a specific user group in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.userGroups.getSources({ group: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | Specify the unique ID of the user group to operate on. From API v9 onwards, UUID format is also accepted. Example: `1234567890`. |
+| `filters` | `string` | No | Filter criteria to narrow the results. Specify conditions as a structured filter expression. Maximum 250 characters. |
+| `include` | `sources_count \| sources` | No | Specify additional related data to include in the response. Possible values: **sources** - Include the list of sources for each group. **sources_count** - Include the count of sources for each group. |
+| `type` | `users \| roles \| territories \| groups` | No | Filter sources by source type. Possible values: **users** - Return only user-type sources. **roles** - Return only role-type sources. **territories** - Return only territory-type sources. **groups** - Return only group-type sources. |
+| `user_type` | `string` | No | Filter user-type sources by the user's status or type classification. |
+| `page` | `number \| string` | No | Specify the page number to retrieve paginated results. Default is 1. Minimum value is 1. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. Default is 200. Maximum value is 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sources?: {
+    source?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    type?: string | null,
+    subordinates?: boolean | null,
+    sub_territories?: boolean | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSourcesCount
+
+`userGroups.getSourcesCount`
+
+Get source counts for a user group. To retrieve the count of member sources by type (users, roles, territories, and groups) for a specific user group in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.userGroups.getSourcesCount({ group: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | Specify the unique ID of the user group to operate on. From API v9 onwards, UUID format is also accepted. Example: `1234567890`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sources_count?: {
+    territories?: number | null,
+    roles?: number | null,
+    groups?: number | null,
+    users?: {
+      inactive?: number | null,
+      deleted?: number | null,
+      active?: number | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`userGroups.list`
+
+Get user groups. To retrieve a paginated list of user groups configured in your Zoho CRM organization, with optional filtering by name or criteria, and optional inclusion of member source counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.userGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string` | No | Filter criteria to narrow the results. Specify conditions as a structured filter expression. Maximum 250 characters. |
+| `include` | `sources_count \| sources` | No | Specify additional related data to include in the response. Possible values: **sources** - Include the list of sources for each group. **sources_count** - Include the count of sources for each group. |
+| `ids` | `string` | No | Specify a comma-separated list of unique user group IDs to filter the results by. |
+| `name` | `string` | No | Specify the name of the user group to filter the results by. |
+| `page` | `number \| string` | No | Specify the page number to retrieve paginated results. Default is 1. Minimum value is 1. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. Default is 200. Maximum value is 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user_groups?: {
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_time?: string | null | null,
+    created_time?: string | null,
+    description?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    sources_count?: {
+      territories?: number | null,
+      roles?: number | null,
+      groups?: number | null,
+      users?: number | null
+    } | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForUser
+
+`userGroups.listForUser`
+
+Get associated groups for a user. To retrieve the paginated list of user groups associated with a specific user in your Zoho CRM organization, with optional inclusion of member sources and source counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.userGroups.listForUser({ user: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | Specifies the unique ID of the user whose associated groups you want to retrieve. Use the [Get Users](users#$.paths./users.get) API to obtain user IDs. From API v9 onwards, UUID format is also accepted. |
+| `include` | `sources_count \| sources` | No | Specify additional related data to include in the response. Possible values: **sources** - Include the list of sources for each group. **sources_count** - Include the count of sources for each group. |
+| `page` | `number \| string` | No | Specify the page number to retrieve paginated results. Default is 1. Minimum value is 1. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. Default is 200. Maximum value is 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user_groups?: {
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_time?: string | null | null,
+    created_time?: string | null,
+    description?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    sources?: {
+      source?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      type?: string | null,
+      subordinates?: boolean | null,
+      sub_territories?: boolean | null
+    }[] | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`userGroups.update`
+
+Update a user group. To update the name, description, and member sources of an existing user group in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.userGroups.update({
+	group: 'example',
+	user_groups: [{
+		name: 'example',
+		sources: [{
+			type: 'territories',
+			source: { id: '4876876000000333001' },
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | Specify the unique ID of the user group to operate on. From API v9 onwards, UUID format is also accepted. Example: `1234567890`. |
+| `user_groups` | `object[]` | Yes | Specify an array containing one user group object to update. |
+
+<AccordionGroup>
+<Accordion title="user_groups full type">
+
+```text
+{
+  description?: string | null,
+  name: string,
+  sources: {
+    type: territories | roles | users,
+    source: {
+      id: string
+    },
+    subordinates?: boolean | null,
+    sub_territories?: boolean | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_groups` | `object[] \| null` | No | Represents the array containing the result of the user group update operation. |
+
+<AccordionGroup>
+<Accordion title="user_groups full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

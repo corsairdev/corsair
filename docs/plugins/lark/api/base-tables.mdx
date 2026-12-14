@@ -1,0 +1,302 @@
+---
+title: "Lark API: Base Tables"
+sidebarTitle: "Base Tables"
+description: "Lark API reference for Base Tables: 6 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`baseTables.create`
+
+Create table. Access this API, you can add an empty data table containing only index columns, or specify some initial fields. Scopes (any one): `base:table:create`, `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseTables.create({
+	app_token: 'appbcbWCzen6D8dezhoCH2RpMAh',
+	table: {
+		name: 'table name',
+		default_view_name: 'Grid',
+		fields: [{ field_name: 'Text', type: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Unique identifier for Base app_token parameter description |
+| `table` | `object` | No | table |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  name?: string,
+  default_view_name?: string,
+  fields?: {
+    field_name: string,
+    type: 1 | 2 | 3 | 4 | 5 | 7 | 11 | 13 | 15 | 17 | 18 | 20 | 21 | 22 | 23 | 1001 | 1002 | 1003 | 1004 | 1005,
+    ui_type?: Text | Barcode | Number | Progress | Currency | Rating | SingleSelect | MultiSelect | DateTime | Checkbox | User | GroupChat | Phone | Url | Attachment | SingleLink | Formula | DuplexLink | Location | CreatedTime | ModifiedTime | CreatedUser | ModifiedUser | AutoNumber,
+    property?: {
+      options?: {
+        name?: string,
+        id?: string,
+        color?: number
+      }[],
+      formatter?: string,
+      date_formatter?: string,
+      auto_fill?: boolean,
+      multiple?: boolean,
+      table_id?: string,
+      table_name?: string,
+      back_field_name?: string,
+      auto_serial?: {
+        type: custom | auto_increment_number,
+        options?: {
+          type: system_number | fixed_text | created_time,
+          value: string
+        }[]
+      },
+      location?: {
+        input_type: only_mobile | not_limit
+      },
+      formula_expression?: string,
+      allowed_edit_modes?: {
+        manual?: boolean,
+        scan?: boolean
+      },
+      min?: number,
+      max?: number,
+      range_customize?: boolean,
+      currency_code?: string,
+      rating?: {
+        symbol?: string
+      },
+      type?: {
+        data_type: 1 | 2 | 3 | 4 | 5 | 7 | 11 | 13 | 15 | 17 | 18 | 20 | 21 | 22 | 23 | 1001 | 1002 | 1003 | 1004 | 1005,
+        ui_property?: {
+          currency_code?: string,
+          formatter?: string,
+          range_customize?: boolean,
+          min?: number,
+          max?: number,
+          date_formatter?: string,
+          rating?: {
+            symbol?: string
+          }
+        },
+        ui_type?: Number | Progress | Currency | Rating | DateTime
+      }
+    },
+    description?: {
+      disable_sync?: boolean,
+      text?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string \| null` | No | Bitable data table unique device identifier table_id parameter description |
+| `default_view_id` | `string \| null` | No | The id of the default table view, which is returned only if default_view_name or fields are filled in the request parameters |
+| `field_id_list` | `string[] \| null` | No | The id list of the initial field of the data table, which will only be returned if fields are filled in the request parameter |
+
+
+
+---
+
+## createMany
+
+`baseTables.createMany`
+
+Batch create table. Scopes (any one): `base:table:create`, `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseTables.createMany({
+	app_token: 'appbcbWCzen6D8dezhoCH2RpMAh',
+	tables: [{ name: 'table name' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Unique identifier for Base app_token parameter description |
+| `tables` | `object[]` | No | tables |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+{
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_ids` | `string[] \| null` | No | table ids |
+
+
+
+---
+
+## delete
+
+`baseTables.delete`
+
+Delete Table. Delete a table. Scopes (any one): `base:table:delete`, `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.baseTables.delete({ app_token: 'appbcbWCzen6D8dezhoCH2RpMAh', table_id: 'tblsRc9GRRXKqhvW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_id` | `string` | Yes | Base data table unique device identifier table_id description |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMany
+
+`baseTables.deleteMany`
+
+Batch delete table. Scopes (any one): `base:table:delete`, `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.baseTables.deleteMany({
+	app_token: 'appbcbWCzen6D8dezhoCH2RpMAh',
+	table_ids: ['tbl1TkhyTWDkSoZ3'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_ids` | `string[]` | No | Base data table unique device identifier,Currently supports up to 50 data tables in one operationtable_id description |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`baseTables.list`
+
+List all tables. According to app_token, get all tables under app. Scopes (any one): `base:table:read`, `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseTables.list({ app_token: 'appbcbWCzen6D8dezhoCH2RpMAh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | — |
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `total` | `number \| null` | No | Total |
+| `items` | `object[] \| null` | No | Table information |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  table_id?: string | null,
+  revision?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`baseTables.rename`
+
+Update data table. This interface is used to update the basic information of the data table, including the name of the data table, etc. Scopes (any one): `base:table:update`, `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.baseTables.rename({ app_token: 'XrgTb4y1haKYnasu0xXb1g7lcSg', table_id: 'tbl1TkhyTWDkSoZ3', name: 'new name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `table_id` | `string` | Yes | Base data table unique device identifier table_id description |
+| `name` | `string` | No | The new name for the data table. Please note: 1. The first and last spaces in the name will be removed. 2. If the name is empty or the same as the old name, the interface will still return success, but the name will not be changed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the data table |
+
+
+
+---
+

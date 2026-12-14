@@ -1,0 +1,227 @@
+---
+title: "QuickBooks Time API: Reminders"
+sidebarTitle: "Reminders"
+description: "QuickBooks Time API reference for Reminders: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reminders.create`
+
+Add one or more user-specific or company-wide reminders. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tsheets.api.reminders.create({
+	data: [{
+		user_id: 37,
+		reminder_type: 'clock-in',
+		due_time: '08:10:00',
+		due_days_of_week: 'Mon,Tue,Sat,Sun',
+		distribution_methods: 'Push,SMS,Email',
+		active: true,
+		enabled: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reminder_type: string,
+  due_time: string,
+  due_days_of_week: string,
+  distribution_methods: string,
+  active: boolean,
+  enabled: boolean,
+  user_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    reminders?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      user_id?: number | null,
+      reminder_type?: string | null,
+      due_time?: string | null,
+      due_days_of_week?: string | null,
+      distribution_methods?: string | null,
+      active?: boolean | null,
+      enabled?: boolean | null,
+      id?: string | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`reminders.list`
+
+Retrieves a list of reminders associated with your employees or company, with filters to narrow down the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.reminders.list({
+	user_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `number[]` | Yes | Comma-separated list of one or more user ids to retrieve reminders for. Include a `user_id` of _0_ to retrieve company-wide reminders. |
+| `reminder_types` | `string[]` | No | Comma-separated list of one or more reminder types to retrieve reminders for. Current legal values are 'clock-in' and 'clock-out'. For example, specify 'clock-in,clock-out' to retrieve both clock-in and clock-out reminders. |
+| `modified_since` | `string` | No | Only reminders modified since this date/time will be returned, in ISO 8601 format (YYYY-MM-DDThh:mm:ss±hh:mm) |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    reminders?: Record<string, {
+      id?: number | null,
+      reminder_type?: string | null,
+      due_time?: string | null,
+      due_days_of_week?: string | null,
+      distribution_methods?: string | null,
+      active?: boolean | null,
+      enabled?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null,
+      user_id?: number | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`reminders.update`
+
+Edit one or more reminders for employees within your company. Inspect the per-item status before retrying a batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tsheets.api.reminders.update({
+	data: [{
+		id: 73033,
+		due_time: '07:50:00',
+		due_days_of_week: 'Mon,Tue,Wed,Thu,Fri',
+		active: true,
+		enabled: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reminder_type?: string,
+  due_time?: string,
+  due_days_of_week?: string,
+  distribution_methods?: string,
+  active?: boolean,
+  enabled?: boolean,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    reminders?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      reminder_type?: string | null,
+      due_time?: string | null,
+      due_days_of_week?: string | null,
+      distribution_methods?: string | null,
+      active?: boolean | null,
+      enabled?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null,
+      user_id?: number | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

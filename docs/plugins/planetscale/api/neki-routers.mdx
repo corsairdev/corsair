@@ -1,0 +1,365 @@
+---
+title: "PlanetScale API: Neki Routers"
+sidebarTitle: "Neki Routers"
+description: "PlanetScale API reference for Neki Routers: 6 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`nekiRouters.create`
+
+Create a router for a Neki branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.nekiRouters.create({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	name: 'feature-invoices',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `name` | `string` | Yes | The name of the router group. Lowercase letters, digits, and dashes (an RFC 1123 DNS label); 1-16 characters; cannot start or end with a dash. `new`, `primary`, and `replica` are reserved. Clients connect through the group by appending it to the username, e.g. `user\|my-router`. |
+| `router_size` | `string` | No | The router size SKU, e.g. `NKR_1`. Defaults to the service's default size. |
+| `replicas_per_cell` | `number` | No | The number of router instances per availability zone. Defaults to the service's default count. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the router |
+| `name` | `string \| null` | No | The name of the router |
+| `default` | `boolean \| null` | No | Whether this is the default router |
+| `sku` | `object \| null` | No | — |
+| `router_size` | `string \| null` | No | The router size SKU name |
+| `replicas_per_cell` | `number \| null` | No | The count of replicas in each cell |
+| `autoscaling` | `boolean \| null` | No | Whether the router scales horizontally within each cell |
+| `max_replicas_per_cell` | `number \| null \| null` | No | The maximum count of replicas in each cell when autoscaling |
+| `target_cpu_utilization` | `number \| null \| null` | No | The target average CPU utilization percentage when autoscaling, one of 40, 50, 60 or 70 |
+| `state` | `string \| null` | No | The current state of the router |
+| `created_at` | `string \| null` | No | When the router was created |
+| `updated_at` | `string \| null` | No | When the router was last updated |
+
+<AccordionGroup>
+<Accordion title="sku full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  cpu?: string | null,
+  ram?: number | null,
+  sort_order?: number | null,
+  rate?: number | null | null,
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`nekiRouters.delete`
+
+Delete a router from a Neki branch.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.nekiRouters.delete({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	router: 'orders-router',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `router` | `string` | Yes | Name from `list_routers`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`nekiRouters.get`
+
+Get a router for a Neki branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.nekiRouters.get({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	router: 'orders-router',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `router` | `string` | Yes | Name from `list_routers`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the router |
+| `name` | `string \| null` | No | The name of the router |
+| `default` | `boolean \| null` | No | Whether this is the default router |
+| `sku` | `object \| null` | No | — |
+| `router_size` | `string \| null` | No | The router size SKU name |
+| `replicas_per_cell` | `number \| null` | No | The count of replicas in each cell |
+| `autoscaling` | `boolean \| null` | No | Whether the router scales horizontally within each cell |
+| `max_replicas_per_cell` | `number \| null \| null` | No | The maximum count of replicas in each cell when autoscaling |
+| `target_cpu_utilization` | `number \| null \| null` | No | The target average CPU utilization percentage when autoscaling, one of 40, 50, 60 or 70 |
+| `state` | `string \| null` | No | The current state of the router |
+| `created_at` | `string \| null` | No | When the router was created |
+| `updated_at` | `string \| null` | No | When the router was last updated |
+
+<AccordionGroup>
+<Accordion title="sku full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  cpu?: string | null,
+  ram?: number | null,
+  sort_order?: number | null,
+  rate?: number | null | null,
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRouters
+
+`nekiRouters.listRouters`
+
+List routers for a Neki branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.nekiRouters.listRouters({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  default?: boolean | null,
+  sku?: {
+    name?: string | null,
+    display_name?: string | null,
+    cpu?: string | null,
+    ram?: number | null,
+    sort_order?: number | null,
+    rate?: number | null | null,
+    enabled?: boolean | null
+  } | null,
+  router_size?: string | null,
+  replicas_per_cell?: number | null,
+  autoscaling?: boolean | null,
+  max_replicas_per_cell?: number | null | null,
+  target_cpu_utilization?: number | null | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRouterSizeSkus
+
+`nekiRouters.listRouterSizeSkus`
+
+List router size SKUs for a Neki branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.nekiRouters.listRouterSizeSkus({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  cpu?: string | null,
+  ram?: number | null,
+  sort_order?: number | null,
+  rate?: number | null | null,
+  enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`nekiRouters.update`
+
+Update a router for a Neki branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.nekiRouters.update({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	router: 'orders-router',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `router` | `string` | Yes | Name from `list_routers`. |
+| `router_size` | `string` | No | The new router size for the router |
+| `replicas_per_cell` | `number` | No | The new number of replicas in each cell |
+| `autoscaling` | `boolean` | No | Whether the router scales horizontally within each cell |
+| `max_replicas_per_cell` | `number` | No | The maximum number of replicas in each cell when autoscaling |
+| `target_cpu_utilization` | `number` | No | The target average CPU utilization percentage when autoscaling |
+| `parameters` | `object` | No | Router parameters nested by namespace (e.g., &#123;"router": &#123;"replication-lag-tolerable-max": "15m"&#125;&#125;) |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the router |
+| `name` | `string \| null` | No | The name of the router |
+| `default` | `boolean \| null` | No | Whether this is the default router |
+| `sku` | `object \| null` | No | — |
+| `router_size` | `string \| null` | No | The router size SKU name |
+| `replicas_per_cell` | `number \| null` | No | The count of replicas in each cell |
+| `autoscaling` | `boolean \| null` | No | Whether the router scales horizontally within each cell |
+| `max_replicas_per_cell` | `number \| null \| null` | No | The maximum count of replicas in each cell when autoscaling |
+| `target_cpu_utilization` | `number \| null \| null` | No | The target average CPU utilization percentage when autoscaling, one of 40, 50, 60 or 70 |
+| `state` | `string \| null` | No | The current state of the router |
+| `created_at` | `string \| null` | No | When the router was created |
+| `updated_at` | `string \| null` | No | When the router was last updated |
+
+<AccordionGroup>
+<Accordion title="sku full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  cpu?: string | null,
+  ram?: number | null,
+  sort_order?: number | null,
+  rate?: number | null | null,
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

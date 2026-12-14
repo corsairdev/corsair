@@ -1,0 +1,101 @@
+---
+title: "Sentry API: Profiling"
+sidebarTitle: "Profiling"
+description: "Sentry API reference for Profiling: 3 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFlamegraph
+
+`profiling.getFlamegraph`
+
+Retrieve a Flamegraph for an Organization. Retrieve an aggregated flamegraph for the organization, built from the requested data source (transactions, profiles, functions, or spans). Pass `expand=metrics` to include aggregated function metrics in the response. Requires profiling to be enabled for the organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.profiling.getFlamegraph({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `fingerprint` | `number \| string` | No | A UInt32 function fingerprint. Only valid when `dataSource=functions`. |
+| `dataSource` | `transactions \| profiles \| functions \| spans` | No | Source dataset to build the flamegraph from. Defaults to `functions` when `fingerprint` is set and `transactions` otherwise. * `transactions` * `profiles` * `functions` * `spans` |
+| `query` | `string` | No | Sentry search syntax (https://docs.sentry.io/concepts/search/) to filter the candidate profiles. |
+| `expand` | `metrics[] \| metrics` | No | Optional expansions. Pass `metrics` to include flamegraph metric aggregates in the response. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getProfile
+
+`profiling.getProfile`
+
+Retrieve a Profile. Retrieve a single profile by its ID. The response includes the profile's metadata, its sampled stack data, and the associated release, when one is found. Requires profiling to be enabled for the organization. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.profiling.getProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `profile_id` | `string` | Yes | The ID of the profile. Either a numeric ID or a 32-character hexadecimal string. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listChunks
+
+`profiling.listChunks`
+
+Retrieve Profile Chunks for an Organization. Retrieve continuous profiling data for a profiler over a time range. Exactly one project must be specified via the `project` query parameter. Requires continuous profiling to be enabled for the organization. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.profiling.listChunks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `string` | Yes | The ID or slug of the project to fetch chunks for. Exactly one project must be specified. |
+| `profiler_id` | `string` | Yes | The continuous-profiler ID to fetch chunks for. |
+| `statsPeriod` | `string` | No | The period of time for the query, will override the start & end parameters, a number followed by one of: - `d` for days - `h` for hours - `m` for minutes - `s` for seconds - `w` for weeks For example, `24h`, to mean query data starting from 24 hours ago to now. |
+| `start` | `string` | No | The start of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+| `end` | `string` | No | The end of the period of time for the query, expected in ISO-8601 format. For example, `2001-12-14T12:34:56.7890`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

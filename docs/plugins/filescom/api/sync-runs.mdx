@@ -1,0 +1,209 @@
+---
+title: "Files.com API: Sync Runs"
+sidebarTitle: "Sync Runs"
+description: "Files.com API reference for Sync Runs: 2 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`syncRuns.get`
+
+Show Sync Run (GET /api/rest/v1/sync_runs/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.syncRuns.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Sync Run ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | SyncRun ID |
+| `body` | `string \| null` | No | Log or summary body for this run |
+| `bytes_synced` | `number \| null` | No | Total bytes synced in this run |
+| `compared_files` | `number \| null` | No | Number of files compared |
+| `compared_folders` | `number \| null` | No | Number of folders compared |
+| `completed_at` | `string \| null` | No | When this run was completed |
+| `created_at` | `string \| null` | No | When this run was created |
+| `dest_remote_server_type` | `string \| null` | No | Destination remote server type, if any |
+| `dry_run` | `boolean \| null` | No | Whether this run was a dry run (no actual changes made) |
+| `errored_files` | `number \| null` | No | Number of files that errored |
+| `estimated_bytes_count` | `number \| null` | No | Estimated bytes count for this run |
+| `event_errors` | `string[] \| null` | No | Array of errors encountered during the run |
+| `log_url` | `string \| null` | No | Link to external log file. |
+| `runtime` | `number \| null` | No | Total runtime in seconds |
+| `site_id` | `number \| null` | No | Site ID |
+| `workspace_id` | `number \| null` | No | Workspace ID |
+| `src_remote_server_type` | `string \| null` | No | Source remote server type, if any |
+| `status` | `string \| null` | No | Status of the sync run (success, failure, partial_failure, in_progress, skipped) |
+| `successful_files` | `number \| null` | No | Number of files successfully synced |
+| `sync_id` | `number \| null` | No | ID of the Sync this run belongs to |
+| `sync_name` | `string \| null` | No | Name of the Sync this run belongs to |
+| `updated_at` | `string \| null` | No | When this run was last updated |
+| `live_transfers` | `object[] \| null` | No | Array of in-progress file transfers with progress data. Only present when the sync run status is in_progress. |
+
+<AccordionGroup>
+<Accordion title="live_transfers full type">
+
+```text
+{
+  path?: string | null,
+  status?: string | null,
+  bytes_copied?: number | null,
+  bytes_total?: number | null,
+  percentage?: number | null,
+  eta?: string | null,
+  started_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`syncRuns.list`
+
+List Sync Runs (GET /api/rest/v1/sync_runs).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.syncRuns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `site_id`, `workspace_id`, `sync_id`, `created_at` or `status`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `created_at`, `status`, `dry_run`, `workspace_id`, `src_remote_server_type`, `dest_remote_server_type` or `sync_id`. Valid field combinations are `[ status, created_at ]`, `[ workspace_id, created_at ]`, `[ src_remote_server_type, created_at ]`, `[ dest_remote_server_type, created_at ]`, `[ sync_id, created_at ]`, `[ workspace_id, status ]`, `[ src_remote_server_type, status ]`, `[ dest_remote_server_type, status ]`, `[ sync_id, status ]`, `[ workspace_id, src_remote_server_type ]`, `[ workspace_id, dest_remote_server_type ]`, `[ workspace_id, sync_id ]`, `[ workspace_id, status, created_at ]`, `[ src_remote_server_type, status, created_at ]`, `[ dest_remote_server_type, status, created_at ]`, `[ sync_id, status, created_at ]`, `[ workspace_id, src_remote_server_type, created_at ]`, `[ workspace_id, dest_remote_server_type, created_at ]`, `[ workspace_id, sync_id, created_at ]`, `[ workspace_id, src_remote_server_type, status ]`, `[ workspace_id, dest_remote_server_type, status ]`, `[ workspace_id, sync_id, status ]`, `[ workspace_id, src_remote_server_type, status, created_at ]`, `[ workspace_id, dest_remote_server_type, status, created_at ]` or `[ workspace_id, sync_id, status, created_at ]`. |
+| `filter_gt` | `object` | No | If set, return records where the specified field is greater than the supplied value. Valid fields are `created_at`. |
+| `filter_gteq` | `object` | No | If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `created_at`. |
+| `filter_lt` | `object` | No | If set, return records where the specified field is less than the supplied value. Valid fields are `created_at`. |
+| `filter_lteq` | `object` | No | If set, return records where the specified field is less than or equal the supplied value. Valid fields are `created_at`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  body?: string | null,
+  bytes_synced?: number | null,
+  compared_files?: number | null,
+  compared_folders?: number | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  dest_remote_server_type?: string | null,
+  dry_run?: boolean | null,
+  errored_files?: number | null,
+  estimated_bytes_count?: number | null,
+  event_errors?: string[] | null,
+  log_url?: string | null,
+  runtime?: number | null,
+  site_id?: number | null,
+  workspace_id?: number | null,
+  src_remote_server_type?: string | null,
+  status?: string | null,
+  successful_files?: number | null,
+  sync_id?: number | null,
+  sync_name?: string | null,
+  updated_at?: string | null,
+  live_transfers?: {
+    path?: string | null,
+    status?: string | null,
+    bytes_copied?: number | null,
+    bytes_total?: number | null,
+    percentage?: number | null,
+    eta?: string | null,
+    started_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

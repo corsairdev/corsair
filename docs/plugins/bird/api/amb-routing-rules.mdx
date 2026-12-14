@@ -1,0 +1,233 @@
+---
+title: "Bird API: Amb Routing Rules"
+sidebarTitle: "Amb Routing Rules"
+description: "Bird API reference for Amb Routing Rules: 5 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ambRoutingRules.create`
+
+Create an Apple Messages for Business routing rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.ambRoutingRules.create({ business_account_id: 'abz_01krdgeqcxet5s7t44vh8rt9mg', match_kind: 'intent', queue: 'billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `business_account_id` | `string` | Yes | — |
+| `match_kind` | `intent \| group \| both \| intent \| group \| both` | Yes | — |
+| `match_intent_id` | `string \| null \| string` | No | — |
+| `match_group_id` | `string \| null \| string` | No | — |
+| `queue` | `string` | Yes | Queue label used for routing and filtering conversations. |
+| `precedence` | `number` | No | Evaluation order among this business's rules. The highest-precedence rule a conversation matches wins. Omit it to default to 0. |
+| `is_default` | `boolean` | No | Set to make this the rule that catches a conversation matching nothing else. A business can have only one; creating a second while one exists returns a `409`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null` | No | — |
+| `match_kind` | `string \| null` | No | What a routing rule matches against the entry point that started the conversation. - `intent` matches on the entry point's intent alone: `match_intent_id` is set and `match_group_id` is null. - `group` matches on the entry point's group alone: `match_group_id` is set and `match_intent_id` is null. - `both` matches only when the entry point carries the given intent and the given group together, so `match_intent_id` and `match_group_id` are both set. There are two match fields rather than one because `both` needs to carry an intent and a group at once. |
+| `match_intent_id` | `string \| null \| null` | No | The entry point intent this rule matches, as sent in Apple's `intentID`. Set when `match_kind` is `intent` or `both`, null when it is `group`. |
+| `match_group_id` | `string \| null \| null` | No | The entry point group this rule matches, as sent in Apple's `groupID`. Set when `match_kind` is `group` or `both`, null when it is `intent`. |
+| `queue` | `string \| null` | No | The queue a matching conversation is filed into. A queue is a label your console filters by rather than a resource you create ahead of time, so any value routes. |
+| `precedence` | `number \| null` | No | Evaluation order among this business's rules. The highest-precedence rule a conversation matches wins; rules tied on precedence are evaluated by their `id`. |
+| `is_default` | `boolean \| null` | No | Whether this rule catches a conversation that matches nothing else. A business has at most one. A conversation created or reopened while none exists routes to an empty queue, which the console lists as unrouted. |
+
+
+
+---
+
+## delete
+
+`ambRoutingRules.delete`
+
+Delete an Apple Messages for Business routing rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.ambRoutingRules.delete({ routing_rule_id: 'arr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routing_rule_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`ambRoutingRules.get`
+
+Get an Apple Messages for Business routing rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambRoutingRules.get({ routing_rule_id: 'arr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routing_rule_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null` | No | — |
+| `match_kind` | `string \| null` | No | What a routing rule matches against the entry point that started the conversation. - `intent` matches on the entry point's intent alone: `match_intent_id` is set and `match_group_id` is null. - `group` matches on the entry point's group alone: `match_group_id` is set and `match_intent_id` is null. - `both` matches only when the entry point carries the given intent and the given group together, so `match_intent_id` and `match_group_id` are both set. There are two match fields rather than one because `both` needs to carry an intent and a group at once. |
+| `match_intent_id` | `string \| null \| null` | No | The entry point intent this rule matches, as sent in Apple's `intentID`. Set when `match_kind` is `intent` or `both`, null when it is `group`. |
+| `match_group_id` | `string \| null \| null` | No | The entry point group this rule matches, as sent in Apple's `groupID`. Set when `match_kind` is `group` or `both`, null when it is `intent`. |
+| `queue` | `string \| null` | No | The queue a matching conversation is filed into. A queue is a label your console filters by rather than a resource you create ahead of time, so any value routes. |
+| `precedence` | `number \| null` | No | Evaluation order among this business's rules. The highest-precedence rule a conversation matches wins; rules tied on precedence are evaluated by their `id`. |
+| `is_default` | `boolean \| null` | No | Whether this rule catches a conversation that matches nothing else. A business has at most one. A conversation created or reopened while none exists routes to an empty queue, which the console lists as unrouted. |
+
+
+
+---
+
+## list
+
+`ambRoutingRules.list`
+
+List Apple Messages for Business routing rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambRoutingRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_id` | `string` | No | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The workspace's routing rules, optionally filtered by business, highest precedence first and ties broken by `id`. Rules are evaluated within their business in this order. The set is returned in full; this list is not paginated. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  id?: string | null,
+  business_account_id?: string | null,
+  match_kind?: string | null,
+  match_intent_id?: string | null | null,
+  match_group_id?: string | null | null,
+  queue?: string | null,
+  precedence?: number | null,
+  is_default?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ambRoutingRules.update`
+
+Update an Apple Messages for Business routing rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.ambRoutingRules.update({ routing_rule_id: 'arr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routing_rule_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `business_account_id` | `string` | No | — |
+| `match_kind` | `intent \| group \| both` | No | What a routing rule matches against the entry point that started the conversation. - `intent` matches on the entry point's intent alone: `match_intent_id` is set and `match_group_id` is null. - `group` matches on the entry point's group alone: `match_group_id` is set and `match_intent_id` is null. - `both` matches only when the entry point carries the given intent and the given group together, so `match_intent_id` and `match_group_id` are both set. There are two match fields rather than one because `both` needs to carry an intent and a group at once. |
+| `match_intent_id` | `string` | No | The entry point intent to match, as sent in Apple's `intentID`. Requires `match_kind`: required when it is `intent` or `both`, and rejected when it is `group`. |
+| `match_group_id` | `string` | No | The entry point group to match, as sent in Apple's `groupID`. Requires `match_kind`: required when it is `group` or `both`, and rejected when it is `intent`. |
+| `queue` | `string` | No | Queue label used for routing and filtering conversations. |
+| `precedence` | `number` | No | Change this rule's evaluation order among the business's other rules. |
+| `is_default` | `boolean` | No | Set to true to make this the rule that catches a conversation matching nothing else, or to false to stop it from being the default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `business_account_id` | `string \| null` | No | — |
+| `match_kind` | `string \| null` | No | What a routing rule matches against the entry point that started the conversation. - `intent` matches on the entry point's intent alone: `match_intent_id` is set and `match_group_id` is null. - `group` matches on the entry point's group alone: `match_group_id` is set and `match_intent_id` is null. - `both` matches only when the entry point carries the given intent and the given group together, so `match_intent_id` and `match_group_id` are both set. There are two match fields rather than one because `both` needs to carry an intent and a group at once. |
+| `match_intent_id` | `string \| null \| null` | No | The entry point intent this rule matches, as sent in Apple's `intentID`. Set when `match_kind` is `intent` or `both`, null when it is `group`. |
+| `match_group_id` | `string \| null \| null` | No | The entry point group this rule matches, as sent in Apple's `groupID`. Set when `match_kind` is `group` or `both`, null when it is `intent`. |
+| `queue` | `string \| null` | No | The queue a matching conversation is filed into. A queue is a label your console filters by rather than a resource you create ahead of time, so any value routes. |
+| `precedence` | `number \| null` | No | Evaluation order among this business's rules. The highest-precedence rule a conversation matches wins; rules tied on precedence are evaluated by their `id`. |
+| `is_default` | `boolean \| null` | No | Whether this rule catches a conversation that matches nothing else. A business has at most one. A conversation created or reopened while none exists routes to an empty queue, which the console lists as unrouted. |
+
+
+
+---
+

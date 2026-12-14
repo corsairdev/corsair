@@ -1,0 +1,463 @@
+---
+title: "InboxKit API: Inbox Placement"
+sidebarTitle: "Inbox Placement"
+description: "InboxKit API reference for Inbox Placement: 8 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTest
+
+`inboxPlacement.createTest`
+
+SPENDS MONEY. Run an inbox placement test from your mailboxes, once or on a schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.inboxPlacement.createTest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `sender_mailbox_ids` | `string[]` | Yes | Array of mailbox UIDs (UUID format, not MongoDB _id) |
+| `test_name` | `string` | Yes | Name for the test (required) |
+| `frequency` | `once \| weekly \| biweekly \| monthly \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday \| sunday` | No | Test frequency. Use 'once' for one-time test, or specify recurring schedule. Default "once". |
+| `types` | `(personal_gmail \| personal_outlook \| business_gmail \| business_outlook)[]` | No | Receiver mailbox types to test against. If not specified, all types are used. |
+| `custom_subject` | `string` | No | Custom email subject line (max 500 characters) |
+| `custom_body` | `string` | No | Custom email body content (max 50000 characters) |
+| `sending_interval` | `number` | No | Interval between sending emails in minutes (1-60). Default 1. |
+| `payment_method` | `CREDITS \| INBOX_PLACEMENT_TOKENS` | No | Payment method to use. CREDITS uses wallet balance ($0.05/mailbox), INBOX_PLACEMENT_TOKENS uses tokens (1 token/mailbox). Default "CREDITS". |
+
+Spends money, from the wallet or credits. With a `frequency`, it repeats and is charged each time.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `test` | `object \| null` | No | — |
+| `schedule` | `object \| null` | No | Only present if frequency is not 'once' |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="test full type">
+
+```text
+{
+  id?: string | null,
+  test_code?: string | null,
+  test_name?: string | null,
+  status?: string | null,
+  sender_mailboxes?: {
+    email?: string | null,
+    platform?: string | null,
+    profile_picture?: string | null,
+    full_name?: string | null
+  }[] | null,
+  receiver_mailboxes?: {
+    email?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | null,
+  frequency?: string | null,
+  next_run_at?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  amount_charged?: number | null,
+  currency?: string | null,
+  payment_method?: string | null,
+  balance_remaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteScheduled
+
+`inboxPlacement.deleteScheduled`
+
+Delete a scheduled inbox placement test.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.inboxPlacement.deleteScheduled({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The scheduled test ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getScheduled
+
+`inboxPlacement.getScheduled`
+
+One scheduled inbox placement test.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.inboxPlacement.getScheduled({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The scheduled test ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `schedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | null,
+  test_name?: string | null,
+  frequency?: string | null,
+  status?: string | null,
+  next_run_at?: string | null,
+  last_run_at?: string | null,
+  total_runs?: number | null,
+  sender_mailbox_ids?: (string | null)[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTest
+
+`inboxPlacement.getTest`
+
+Results of one inbox placement test.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.inboxPlacement.getTest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testCode` | `string` | Yes | The test code (e.g., IPT-ABC123XYZ) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `test` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="test full type">
+
+```text
+{
+  id?: string | null,
+  test_code?: string | null,
+  test_name?: string | null,
+  status?: string | null,
+  sender_mailboxes?: {
+    email?: string | null,
+    platform?: string | null,
+    mailbox_id?: string | null,
+    profile_picture?: string | null,
+    full_name?: string | null
+  }[] | null,
+  receiver_mailboxes?: {
+    email?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  started_at?: string | null,
+  completed_at?: string | null,
+  expires_at?: string | null,
+  estimated_completion_at?: string | null,
+  summary?: {
+    totalFound?: number | null,
+    totalPrimary?: number | null,
+    totalSpam?: number | null,
+    totalPromotions?: number | null,
+    totalOther?: number | null,
+    totalNotFound?: number | null,
+    overallScore?: number | null,
+    byProvider?: Record<string, any> | null
+  } | null,
+  results?: {
+    receiverEmail?: string | null,
+    receiverType?: string | null,
+    senders?: (Record<string, any> | null)[] | null
+  }[] | null,
+  errors?: {
+    message?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  emails_sent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScheduled
+
+`inboxPlacement.listScheduled`
+
+Scheduled inbox placement tests.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.inboxPlacement.listScheduled({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `schedules` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedules full type">
+
+```text
+{
+  id?: string | null,
+  test_name?: string | null,
+  frequency?: string | null,
+  status?: string | null,
+  next_run_at?: string | null,
+  last_run_at?: string | null,
+  total_runs?: number | null,
+  sender_mailbox_ids?: (string | null)[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTests
+
+`inboxPlacement.listTests`
+
+Inbox placement tests.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.inboxPlacement.listTests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination |
+| `limit` | `number` | No | Results per page (max 100) |
+| `status` | `string` | No | Filter by status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `tests` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tests full type">
+
+```text
+{
+  id?: string | null,
+  test_code?: string | null,
+  test_name?: string | null,
+  status?: string | null,
+  sender_mailboxes?: {
+    email?: string | null,
+    platform?: string | null,
+    profile_picture?: string | null,
+    full_name?: string | null
+  }[] | null,
+  receiver_mailboxes?: {
+    email?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  started_at?: string | null,
+  completed_at?: string | null,
+  summary?: {
+    totalFound?: number | null,
+    totalPrimary?: number | null,
+    totalSpam?: number | null,
+    totalPromotions?: number | null,
+    totalOther?: number | null,
+    totalNotFound?: number | null,
+    overallScore?: number | null,
+    byProvider?: Record<string, any> | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseScheduled
+
+`inboxPlacement.pauseScheduled`
+
+Pause a scheduled inbox placement test.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.inboxPlacement.pauseScheduled({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The scheduled test ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## resumeScheduled
+
+`inboxPlacement.resumeScheduled`
+
+CAN SPEND MONEY. Resume a scheduled inbox placement test, so its later runs are charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.inboxPlacement.resumeScheduled({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The scheduled test ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `next_run_at` | `string \| null` | No | — |
+
+
+
+---
+

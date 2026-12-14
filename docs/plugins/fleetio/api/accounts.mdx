@@ -1,0 +1,225 @@
+---
+title: "Fleetio API: Accounts"
+sidebarTitle: "Accounts"
+description: "Fleetio API reference for Accounts: 1 `fleetio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`accounts.list`
+
+Allows you to see information about the corresponding account(s) related to a given API key or Organization, such as the company name and address. :::info This endpoint does not require you to pass in the `Account-Token` header. When not using an Organization Token, the API key must be passed in via the Authorization header as this API key is what is used to lookup the associated accounts. If this endpoint is authenticated using an Organization Token, all owner account memberships for accounts associated with the organization will be returned. :::. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  account_name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  account_url_token?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      account_name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      account_url_token?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      updated_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_membership_id?: number | null,
+    name?: string | null,
+    logo_url?: string | null | null,
+    user_type?: string | null,
+    token?: string | null,
+    time_24_format?: boolean | null,
+    currency_symbol?: string | null,
+    organization_id?: number | null | null,
+    organization_type?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    street_address?: string | null | null,
+    street_address_line_2?: string | null | null,
+    country?: string | null | null,
+    read_vehicles?: boolean | null,
+    manage_vehicles?: boolean | null,
+    create_vehicles?: boolean | null,
+    read_fuel_entries?: boolean | null,
+    manage_fuel_entries?: boolean | null,
+    read_service_entries?: boolean | null,
+    manage_service_entries?: boolean | null,
+    read_issues?: boolean | null,
+    manage_issues?: boolean | null,
+    read_work_orders?: boolean | null,
+    manage_work_orders?: boolean | null,
+    read_service_reminders?: boolean | null,
+    manage_service_reminders?: boolean | null,
+    read_vehicle_renewal_reminders?: boolean | null,
+    manage_vehicle_renewal_reminders?: boolean | null,
+    read_comments?: boolean | null,
+    manage_comments?: boolean | null,
+    read_meter_entries?: boolean | null,
+    manage_meter_entries?: boolean | null,
+    read_groups?: boolean | null,
+    read_contacts?: boolean | null,
+    fleetio_manage?: boolean | null,
+    inspections?: boolean | null,
+    update_parts?: boolean | null,
+    update_inventory?: boolean | null,
+    allowed_part_location_ids?: number[] | null,
+    new_inventory_permissions?: boolean | null,
+    plan?: string | null,
+    state?: string | null,
+    default_meter_unit?: string | null | null,
+    default_fuel_volume_unit?: string | null | null,
+    default_system_of_measurement?: string | null | null,
+    tax_settings?: {
+      tax_free_labor?: boolean | null | null,
+      tax_2?: boolean | null | null,
+      default_tax_1?: string | null | null,
+      default_tax_2?: string | null | null,
+      default_tax_type?: string | null | null
+    } | null,
+    next_work_order_number?: number | null,
+    offline_inspections?: boolean | null | null,
+    inspections_new_item_type_beta?: boolean | null | null,
+    paying_customer?: boolean | null | null,
+    is_demo?: boolean | null | null,
+    require_group?: boolean | null | null,
+    require_a_meter_entry_on_service_entry_or_completed_work_order?: boolean | null | null,
+    excluded_vehicle_type_ids_from_required_meter_readings?: number[] | null,
+    excluded_vehicle_type_ids_from_required_repair_priority_class?: number[] | null,
+    has_ro_notification_subscription?: boolean | null | null,
+    require_an_inventory_location_on_wo_part_line_items?: boolean | null | null,
+    use_forecasted_dates_for_service_reminders?: boolean | null | null,
+    require_a_rpc_on_service_entry_or_completed_work_order?: boolean | null | null,
+    vmrs_system_enabled?: boolean | null | null,
+    vmrs_assembly_enabled?: boolean | null | null,
+    vmrs_component_enabled?: boolean | null | null,
+    disable_reason_for_repair_editing?: boolean | null | null,
+    disable_system_assembly_component_editing?: boolean | null | null,
+    require_vmrs_reason_for_repair_on_service_line_items_as_of?: string | null | null,
+    require_vmrs_system_group_on_service_line_items_as_of?: string | null | null,
+    go_session_timeout_minutes?: string | null | null,
+    live_map_enabled?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

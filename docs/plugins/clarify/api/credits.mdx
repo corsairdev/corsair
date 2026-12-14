@@ -1,0 +1,156 @@
+---
+title: "Clarify API: Credits"
+sidebarTitle: "Credits"
+description: "Clarify API reference for Credits: 3 `clarify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clarify API reference](/plugins/clarify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStats
+
+`credits.getStats`
+
+Returns the credits included, spent, and remaining in the current billing period, with the overage settings and spend. The member spend limit fields describe the calling user. For an API key with no user, `userSpend` is 0 and `seatLimit` is null.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.credits.getStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  allowed?: number | null,
+  used?: number | null,
+  remaining?: number | null,
+  overagesAllowed?: boolean | null,
+  overageSpend?: number | null,
+  overageSpendLimit?: number | null | null,
+  overageCreditCost?: number | null,
+  currentPeriod?: {
+    start?: string | null,
+    end?: string | null
+  } | null,
+  seatLimitPeriod?: {
+    start?: string | null,
+    end?: string | null,
+    resetsAt?: string | null
+  } | null,
+  userSpend?: number | null,
+  seatLimit?: number | null | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPeriods
+
+`credits.listPeriods`
+
+Returns the total credits spent in each recent billing period, newest first. The first entry is the current billing period and older entries are monthly. Periods before the workspace was created are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.credits.listPeriods({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | How many recent periods to return, from 1 to 12. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  used?: number | null
+}[] | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsage
+
+`credits.listUsage`
+
+Returns the credits the workspace spent on each UTC day, split by feature. Without a date range, the last 28 days are returned. Days with no spend are left out. Results can be up to 5 minutes old. The splits by source and by member are returned only to a caller who can manage billing. API keys never receive them.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.credits.listUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | The first UTC day to return, in YYYY-MM-DD format. Send it together with endDate. With neither, the last 28 days are returned. |
+| `endDate` | `string` | No | The last UTC day to return, inclusive, in YYYY-MM-DD format. At most 1100 days after startDate. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  day?: string | null,
+  credits?: number | null,
+  breakdown?: Record<string, {
+    credits?: number | null,
+    usage?: number | null,
+    sources?: Record<string, {
+      name?: string | null,
+      credits?: number | null,
+      usage?: number | null,
+      metrics?: Record<string, number> | null
+    }> | null,
+    users?: Record<string, {
+      credits?: number | null,
+      usage?: number | null
+    }> | null
+  }> | null
+}[] | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

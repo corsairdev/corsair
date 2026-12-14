@@ -1,0 +1,658 @@
+---
+title: "BambooHR API: Benefits"
+sidebarTitle: "Benefits"
+description: "BambooHR API reference for Benefits: 10 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEmployeeDependent
+
+`benefits.createEmployeeDependent`
+
+Creates a new dependent record for an employee. `employeeId` is required and must reference a valid employee. `relationship` must be a valid relationship type and `gender` must be a valid gender value. `isUsCitizen` and `isStudent` accept "yes" or "no". `state` accepts a state code (e.g. "UT") and `country` accepts an ISO 3166-1 alpha-2 country code (e.g. "US"). `dateOfBirth` must be in YYYY-MM-DD format. SSN and SIN are accepted as plain text and stored encrypted. Accepts both `application/json` and `application/xml` request bodies. The response format mirrors the request `Content-Type` (not the `Accept` header): JSON request bodies receive a JSON response; XML request bodies receive an XML response. A successful creation fires an internal dependent-created event that may trigger downstream benefit enrollment processing. OAuth Scopes: employee:dependent.write, employee:dependent:ssn.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.benefits.createEmployeeDependent({ employeeId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee this dependent belongs to. Required. |
+| `firstName` | `string` | No | The dependent's first name. |
+| `middleName` | `string` | No | The dependent's middle name. |
+| `lastName` | `string` | No | The dependent's last name. |
+| `relationship` | `string` | No | The dependent's relationship to the employee (e.g. "spouse", "child", "domestic_partner"). |
+| `gender` | `string` | No | The dependent's gender. |
+| `ssn` | `string` | No | The dependent's Social Security Number, provided as plain text. Stored encrypted. Returned as a masked value (e.g. "xxx-xx-1234") on read. |
+| `sin` | `string` | No | The dependent's Social Insurance Number (Canadian equivalent of SSN), provided as plain text. Stored encrypted. Returned as a masked value on read. |
+| `dateOfBirth` | `string` | No | The dependent's date of birth in YYYY-MM-DD format. |
+| `addressLine1` | `string` | No | The first line of the dependent's address. |
+| `addressLine2` | `string` | No | The second line of the dependent's address. |
+| `city` | `string` | No | The dependent's city. |
+| `state` | `string` | No | The dependent's state, provided as a state code (e.g. "UT"). Returned as a full state name on read. |
+| `zipCode` | `string` | No | The dependent's ZIP or postal code. |
+| `homePhone` | `string` | No | The dependent's home phone number. |
+| `country` | `string` | No | The dependent's country, provided as an ISO 3166-1 alpha-2 country code (e.g. "US"). Returned as a full country name on read. |
+| `isUsCitizen` | `yes \| no` | No | Whether the dependent is a US citizen. Accepted values: "yes" or "no". |
+| `isStudent` | `yes \| no` | No | Whether the dependent is currently a student. Accepted values: "yes" or "no". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Employee Dependents` | `object[] \| null` | No | Array of employee dependent objects. |
+
+<AccordionGroup>
+<Accordion title="Employee Dependents full type">
+
+```text
+{
+  id?: string | null,
+  employeeId?: string | null,
+  firstName?: string | null,
+  middleName?: string | null | null,
+  lastName?: string | null,
+  relationship?: string | null,
+  gender?: string | null,
+  maskedSSN?: string | null | null,
+  maskedSIN?: string | null | null,
+  dateOfBirth?: string | null,
+  addressLine1?: string | null | null,
+  addressLine2?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zipCode?: string | null | null,
+  homePhone?: string | null | null,
+  country?: string | null | null,
+  isUsCitizen?: string | null | null,
+  isStudent?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmployeeDependent
+
+`benefits.getEmployeeDependent`
+
+Returns the details of a single employee dependent by their dependent ID. The response is a JSON object with a top-level key "Employee Dependents" containing a single-element array. SSN and SIN are returned as masked values (e.g. "xxx-xx-1234"). State and country are returned as full names. Supports both JSON and XML response formats via the Accept header. Requires Benefits Administration permissions. OAuth Scopes: employee:dependent, employee:dependent:ssn
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.benefits.getEmployeeDependent({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+| `id` | `number` | Yes | The numeric ID of the employee dependent to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Employee Dependents` | `object[] \| null` | No | Array of employee dependent objects. |
+
+<AccordionGroup>
+<Accordion title="Employee Dependents full type">
+
+```text
+{
+  id?: string | null,
+  employeeId?: string | null,
+  firstName?: string | null,
+  middleName?: string | null | null,
+  lastName?: string | null,
+  relationship?: string | null,
+  gender?: string | null,
+  maskedSSN?: string | null | null,
+  maskedSIN?: string | null | null,
+  dateOfBirth?: string | null,
+  addressLine1?: string | null | null,
+  addressLine2?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zipCode?: string | null | null,
+  homePhone?: string | null | null,
+  country?: string | null | null,
+  isUsCitizen?: string | null | null,
+  isStudent?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBenefitCoverages
+
+`benefits.listBenefitCoverages`
+
+Returns all benefit coverage levels configured in the company, such as Employee Only, Employee + Spouse, and Employee + Family. The JSON response wraps results under a "Benefit Coverages" key. Each coverage level includes an ID, short name, optional description, sort order, and an associated benefit plan ID (null for company-wide levels). Requires Benefits Administration permissions or owner/admin access. OAuth Scopes: benefit
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.benefits.listBenefitCoverages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Benefit Coverages` | `object[] \| null` | No | Array of benefit coverage level objects. |
+
+<AccordionGroup>
+<Accordion title="Benefit Coverages full type">
+
+```text
+{
+  id?: string | null,
+  shortName?: string | null,
+  description?: string | null | null,
+  sortOrder?: string | null,
+  benefitPlanId?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBenefitDeductionTypes
+
+`benefits.listBenefitDeductionTypes`
+
+Returns all benefit deduction types available in the system. Each deduction type describes a category of payroll deduction (e.g. 401(k), HSA, Section 125) along with its allowable benefit plan types, default deduction code, and optional sub-types. Some deduction types are grouped under a parent with sub-types (e.g. Pre-Tax groups Health, Dental, etc.); in that case the parent entry has a non-empty `subTypes` array. Requires Benefits Administration permissions. OAuth Scopes: benefit
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.benefits.listBenefitDeductionTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  deductionTypeName?: string | null,
+  defaultDeductionCode?: string | null,
+  allowableBenefitTypes?: string[] | null,
+  nonBenefitDeductionType?: boolean | null,
+  canBeCollectedByTrax?: boolean | null,
+  additionalDescription?: string | null,
+  hideAnnualMax?: boolean | null,
+  managedDeductionType?: string | null | null,
+  subTypes?: {
+    id?: number | null,
+    deductionTypeName?: string | null,
+    defaultDeductionCode?: string | null,
+    allowableBenefitTypes?: string[] | null,
+    nonBenefitDeductionType?: boolean | null,
+    canBeCollectedByTrax?: boolean | null,
+    additionalDescription?: string | null,
+    hideAnnualMax?: boolean | null,
+    managedDeductionType?: string | null | null,
+    subTypes?: {
+    }[] | null,
+    subTypeText?: string | null,
+    deductionNote?: string | null,
+    deductionNoteLink?: string | null,
+    deductionNoteLinkText?: string | null
+  }[] | null,
+  subTypeText?: string | null,
+  deductionNote?: string | null,
+  deductionNoteLink?: string | null,
+  deductionNoteLinkText?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCompanyPlans
+
+`benefits.listCompanyPlans`
+
+Returns all active (non-deleted) company benefit plans for the account. Each plan includes summary-level fields such as name, benefit category type, associated vendor and deduction IDs, effective date range, and catch-up eligibility flags. Deleted plans are excluded. To retrieve full detail for a specific plan (including SSO URL, description, and ACA fields), use "Get a company benefit". OAuth Scopes: benefit
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.benefits.listCompanyPlans({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyBenefits` | `object[] \| null` | No | List of company benefit plan summaries. |
+
+<AccordionGroup>
+<Accordion title="companyBenefits full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  benefitVendorId?: string | null | null,
+  deductionTypeId?: string | null | null,
+  companyDeductionId?: string | null | null,
+  startDate?: string | null | null,
+  endDate?: string | null | null,
+  allowsCatchUp?: boolean | null | null,
+  allowsSuperCatchUp?: boolean | null | null,
+  isDraft?: boolean | null,
+  editable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmployeeDependents
+
+`benefits.listEmployeeDependents`
+
+Returns employee dependents for the company. When `employeeid` is provided, only dependents for that employee are returned. When omitted, all dependents across all employees are returned. The response is a JSON object with a top-level key "Employee Dependents" containing an array of dependent objects. SSN and SIN are returned as masked values (e.g. "xxx-xx-1234"). State and country are returned as full names. Supports both JSON and XML response formats via the Accept header. Requires Benefits Administration permissions. OAuth Scopes: employee:dependent, employee:dependent:ssn
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.benefits.listEmployeeDependents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptHeaderParameter` | `application/xml \| application/json` | No | This endpoint can produce either JSON or XML. |
+| `employeeid` | `number` | No | The internal employee ID to filter dependents by. When provided, only dependents for that employee are returned. When omitted, all company dependents are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Employee Dependents` | `object[] \| null` | No | Array of employee dependent objects. |
+
+<AccordionGroup>
+<Accordion title="Employee Dependents full type">
+
+```text
+{
+  id?: string | null,
+  employeeId?: string | null,
+  firstName?: string | null,
+  middleName?: string | null | null,
+  lastName?: string | null,
+  relationship?: string | null,
+  gender?: string | null,
+  maskedSSN?: string | null | null,
+  maskedSIN?: string | null | null,
+  dateOfBirth?: string | null,
+  addressLine1?: string | null | null,
+  addressLine2?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zipCode?: string | null | null,
+  homePhone?: string | null | null,
+  country?: string | null | null,
+  isUsCitizen?: string | null | null,
+  isStudent?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmployeePlans
+
+`benefits.listEmployeePlans`
+
+Returns current and scheduled-future benefit enrollment records, grouped by employee. The response is a JSON object with a single `employeeBenefits` array where each entry contains the internal employee ID, the employee's current pay frequency (null when no pay schedule is set), and an `employeeBenefit` array of per-plan records that includes both the current enrollment record and any scheduled future-change records for that plan. Each record includes enrollment status, deduction date range, currency, occurrences-per-year, and the full employee/employer cost-sharing fields. A JSON request body with a `filters` object is required, and the `filters` object must contain at least one of `employeeId`, `companyBenefitId`, or `enrollmentStatusEffectiveDate`. Any combination is accepted. Providing no `filters` object or an empty `filters` object returns a 400 validation error. Filtering by `companyBenefitId` or `enrollmentStatusEffectiveDate` returns enrollments for every accessible employee,
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.benefits.listEmployeePlans({
+	filters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | Yes | Scope filters for the request. At least one of `employeeId`, `companyBenefitId`, or `enrollmentStatusEffectiveDate` must be provided; none of the three is individually required, but omitting all three returns a 400 validation error. Any combination of the three is accepted. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  employeeId?: number,
+  companyBenefitId?: number,
+  enrollmentStatusEffectiveDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeBenefits` | `object[] \| null` | No | List of per-employee benefit enrollment records. |
+
+<AccordionGroup>
+<Accordion title="employeeBenefits full type">
+
+```text
+{
+  employeeId?: number | null,
+  payFrequency?: string | null | null,
+  employeeBenefit?: {
+    companyBenefitId?: string | null,
+    companyBenefitName?: string | null,
+    coverageLevel?: string | null | null,
+    deductionEndDate?: string | null | null,
+    deductionStartDate?: string | null | null,
+    enrollmentStatus?: string | null,
+    enrollmentStatusEffectiveDate?: string | null,
+    currencyCode?: string | null | null,
+    employeeAmount?: number | null | null,
+    employeeAmountType?: string | null | null,
+    employeePercentBasedOn?: string | null | null,
+    employeeCapAmount?: number | null | null,
+    employeeCapAmountType?: string | null | null,
+    employeeAnnualMax?: number | null | null,
+    companyAmount?: number | null | null,
+    companyAmountType?: string | null | null,
+    companyPercentBasedOn?: string | null | null,
+    companyCapAmount?: number | null | null,
+    companyCapAmountType?: string | null | null,
+    companyAnnualMax?: number | null | null,
+    occurrencesPerYear?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMemberBenefitEvents
+
+`benefits.listMemberBenefitEvents`
+
+Returns benefit enrollment events for all employees and their dependents over the past year, organized by member. Each entry identifies a member (employee or dependent) and lists their per-plan coverage events (eligibility granted, enrolled, or loss of coverage), sorted chronologically. Requires benefit settings access. OAuth Scopes: benefit
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.benefits.listMemberBenefitEvents({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | List of member benefit event records, one entry per employee or dependent. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  memberId?: string | null,
+  coverages?: {
+    planId?: string | null,
+    events?: {
+      effectiveDate?: string | null,
+      type?: string | null,
+      premiumTierId?: string | null | null,
+      monthlyPremiumInCents?: number | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMemberPlans
+
+`benefits.listMemberPlans`
+
+Returns a paginated list of benefit enrollment records for all members (employees and dependents) in the company for a given calendar year. Each record represents one member and includes the plans they held and the date ranges during which they held each enrollment status. Dependents appear alongside their subscribing employee via subscriberId. Use "List Company Benefits" to get valid planId values. OAuth Scopes: benefit
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.benefits.listMemberPlans({ calendarYear: '2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarYear` | `string` | Yes | The 4-digit calendar year (YYYY) to retrieve benefit enrollment data for. |
+| `page` | `string` | No | The 1-based page number for pagination. The value is cast to an integer; values that cast to 0 or below are rejected with a 400. Defaults to 1. |
+| `pageSize` | `string` | No | The number of items per page. The value is cast to an integer; values that cast to 0 or below, or to 100 or above, are rejected with a 400. Defaults to 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  memberId?: string | null,
+  subscriberId?: string | null,
+  plans?: {
+    planId?: string | null,
+    dateRanges?: {
+      startDate?: string | null,
+      endDate?: string | null | null,
+      status?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null
+  } | null,
+  prev?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmployeeDependent
+
+`benefits.updateEmployeeDependent`
+
+Replaces all fields on an existing employee dependent record. The request body must contain the full desired state of the dependent — omitted fields are written as empty or null, not preserved. `employeeId` is required and must reference a valid employee. `relationship` must be a valid relationship type and `gender` must be a valid gender value. `isUsCitizen` and `isStudent` accept "yes" or "no". `state` accepts a state code (e.g. "UT") and `country` accepts an ISO 3166-1 alpha-2 country code (e.g. "US"). `dateOfBirth` must be in YYYY-MM-DD format. SSN and SIN are accepted as plain text and stored encrypted. Accepts both `application/json` and `application/xml` request bodies. The response format mirrors the request `Content-Type` (not the `Accept` header): JSON request bodies receive a JSON response; XML request bodies receive an XML response. A successful update fires an internal dependent-updated event that may trigger downstream benefit enrollment processing. OAuth Scopes: employee
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.benefits.updateEmployeeDependent({
+	id: 1,
+	employeeId: '42',
+	firstName: 'Sam',
+	middleName: 'Lee',
+	lastName: 'Jordan',
+	relationship: 'child',
+	gender: 'X',
+	dateOfBirth: '2010-05-12',
+	addressLine1: '123 Example Street',
+	addressLine2: 'Unit 2',
+	city: 'Salt Lake City',
+	state: 'UT',
+	zipCode: '84101',
+	country: 'US',
+	homePhone: '+12025550110',
+	isUsCitizen: 'yes',
+	isStudent: 'yes',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The numeric ID of the employee dependent to update. |
+| `employeeId` | `string` | Yes | The internal employee ID of the employee this dependent belongs to. Required. |
+| `firstName` | `string` | No | The dependent's first name. |
+| `middleName` | `string` | No | The dependent's middle name. |
+| `lastName` | `string` | No | The dependent's last name. |
+| `relationship` | `string` | No | The dependent's relationship to the employee (e.g. "spouse", "child", "domestic_partner"). |
+| `gender` | `string` | No | The dependent's gender. |
+| `ssn` | `string` | No | The dependent's Social Security Number, provided as plain text. Stored encrypted. Returned as a masked value (e.g. "xxx-xx-1234") on read. |
+| `sin` | `string` | No | The dependent's Social Insurance Number (Canadian equivalent of SSN), provided as plain text. Stored encrypted. Returned as a masked value on read. |
+| `dateOfBirth` | `string` | No | The dependent's date of birth in YYYY-MM-DD format. |
+| `addressLine1` | `string` | No | The first line of the dependent's address. |
+| `addressLine2` | `string` | No | The second line of the dependent's address. |
+| `city` | `string` | No | The dependent's city. |
+| `state` | `string` | No | The dependent's state, provided as a state code (e.g. "UT"). Returned as a full state name on read. |
+| `zipCode` | `string` | No | The dependent's ZIP or postal code. |
+| `homePhone` | `string` | No | The dependent's home phone number. |
+| `country` | `string` | No | The dependent's country, provided as an ISO 3166-1 alpha-2 country code (e.g. "US"). Returned as a full country name on read. |
+| `isUsCitizen` | `yes \| no` | No | Whether the dependent is a US citizen. Accepted values: "yes" or "no". |
+| `isStudent` | `yes \| no` | No | Whether the dependent is currently a student. Accepted values: "yes" or "no". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Employee Dependents` | `object[] \| null` | No | Array of employee dependent objects. |
+
+<AccordionGroup>
+<Accordion title="Employee Dependents full type">
+
+```text
+{
+  id?: string | null,
+  employeeId?: string | null,
+  firstName?: string | null,
+  middleName?: string | null | null,
+  lastName?: string | null,
+  relationship?: string | null,
+  gender?: string | null,
+  maskedSSN?: string | null | null,
+  maskedSIN?: string | null | null,
+  dateOfBirth?: string | null,
+  addressLine1?: string | null | null,
+  addressLine2?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zipCode?: string | null | null,
+  homePhone?: string | null | null,
+  country?: string | null | null,
+  isUsCitizen?: string | null | null,
+  isStudent?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,847 @@
+---
+title: "Sentry API: Scim"
+sidebarTitle: "Scim"
+description: "Sentry API reference for Scim: 14 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteGroup
+
+`scim.deleteGroup`
+
+Delete an Individual Team. Delete a team with a SCIM Group DELETE Request. Token scopes (any one): team:admin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.scim.deleteGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `team_id_or_slug` | `string` | Yes | The ID or slug of the team the resource belongs to. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteUser
+
+`scim.deleteUser`
+
+Delete an Organization Member via SCIM. Delete an organization member with a SCIM User DELETE Request. Token scopes (any one): member:admin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.scim.deleteUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `member_id` | `string` | Yes | The ID of the member to delete. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getGroup
+
+`scim.getGroup`
+
+Query an Individual Team. Query an individual team with a SCIM Group GET Request. - Note that the members field will only contain up to 10000 members. Token scopes (any one): team:admin, team:read, team:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.scim.getGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id_or_slug` | `string` | Yes | The ID or slug of the team the resource belongs to. |
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `(string \| null)[] \| null` | No | SCIM schema URIs of the resource |
+| `id` | `string \| null` | No | Team ID |
+| `displayName` | `string \| null` | No | Display name of the team |
+| `meta` | `object \| null` | No | SCIM resource metadata |
+| `members` | `object[] \| null` | No | Members of the team. Included only when members are requested |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+(
+  {
+    value?: string | null,
+    display?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResourceType
+
+`scim.getResourceType`
+
+Query an Individual SCIM Resource Type. Return a single SCIM resource type by name (`User` or `Group`). Token scopes (any one): member:admin, member:read, member:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.scim.getResourceType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `resource_type_name` | `string` | Yes | The SCIM resource type name: `User` or `Group`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `(string \| null)[] \| null` | No | SCIM schema URIs of the resource type, always the ResourceType schema |
+| `id` | `string \| null` | No | ID of the resource type: User or Group |
+| `name` | `string \| null` | No | Name of the resource type: User or Group |
+| `description` | `string \| null` | No | What the resource type maps to in Sentry |
+| `endpoint` | `string \| null` | No | Path of the resource type's endpoint, relative to the SCIM base URL |
+| `schema` | `string \| null` | No | URI of the resource type's core schema |
+| `meta` | `object \| null` | No | Resource type and location of the resource type |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchema
+
+`scim.getSchema`
+
+Query an Individual SCIM Schema. Return a single SCIM schema definition by its URI. Sentry supports the core User and Group schemas. Token scopes (any one): member:admin, member:read, member:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.scim.getSchema({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `schema_uri` | `string` | Yes | The SCIM schema URI, e.g. `urn:ietf:params:scim:schemas:core:2.0:User`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `(string \| null)[] \| null` | No | SCIM schema URIs of the response, always the Schema schema |
+| `id` | `string \| null` | No | URI of the schema |
+| `name` | `string \| null` | No | Name of the schema: User or Group |
+| `description` | `string \| null` | No | What the schema's resources map to in Sentry |
+| `attributes` | `object[] \| null` | No | Attributes of the schema, as SCIM attribute definitions |
+| `meta` | `object \| null` | No | Resource type and location of the schema |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+(
+  {
+    name?: string | null,
+    type?: string | boolean | decimal | integer | dateTime | reference | complex | binary | string | null,
+    multiValued?: boolean | null,
+    description?: string | null,
+    required?: boolean | null,
+    caseExact?: boolean | null,
+    canonicalValues?: (string | null)[] | null,
+    mutability?: readOnly | readWrite | immutable | writeOnly | string | null,
+    returned?: always | never | default | request | string | null,
+    uniqueness?: none | server | global | string | null,
+    subAttributes?: (
+      {
+        name?: string | null,
+        type?: string | boolean | decimal | integer | dateTime | reference | complex | binary | string | null,
+        multiValued?: boolean | null,
+        description?: string | null,
+        required?: boolean | null,
+        caseExact?: boolean | null,
+        canonicalValues?: (string | null)[] | null,
+        mutability?: readOnly | readWrite | immutable | writeOnly | string | null,
+        returned?: always | never | default | request | string | null,
+        uniqueness?: none | server | global | string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceProviderConfig
+
+`scim.getServiceProviderConfig`
+
+Retrieve the SCIM Service Provider Configuration. Return the SCIM Service Provider Configuration, which describes the SCIM 2.0 protocol features Sentry supports (RFC 7643 section 5). Token scopes (any one): member:admin, member:read, member:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.scim.getServiceProviderConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `(string \| null)[] \| null` | No | SCIM schema URIs of the response, always the ServiceProviderConfig schema |
+| `documentationUri` | `string \| null` | No | URL of Sentry's SCIM documentation |
+| `patch` | `object \| null` | No | Whether PATCH operations are supported |
+| `bulk` | `object \| null` | No | Bulk operation support |
+| `filter` | `object \| null` | No | Filter support |
+| `changePassword` | `object \| null` | No | Whether password changes are supported |
+| `sort` | `object \| null` | No | Whether sorting is supported |
+| `etag` | `object \| null` | No | Whether ETags are supported |
+| `authenticationSchemes` | `object[] \| null` | No | Authentication schemes the SCIM API accepts |
+| `meta` | `object \| null` | No | Resource type and location of the configuration |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+{
+  supported?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bulk full type">
+
+```text
+{
+  supported?: boolean | null,
+  maxOperations?: number | null,
+  maxPayloadSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  supported?: boolean | null,
+  maxResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changePassword full type">
+
+```text
+{
+  supported?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  supported?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="etag full type">
+
+```text
+{
+  supported?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticationSchemes full type">
+
+```text
+(
+  {
+    type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    specUri?: string | null,
+    primary?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`scim.getUser`
+
+Query an Individual Organization Member. Query an individual organization member with a SCIM User GET Request. - The `name` object will contain fields `firstName` and `lastName` with the values of `N/A`. Sentry's SCIM API does not currently support these fields but returns them for compatibility purposes. Token scopes (any one): member:admin, member:read, member:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.scim.getUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `member_id` | `string` | Yes | The ID of the member to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Always true when included. Sentry doesn't use this field, but SCIM expects it |
+| `schemas` | `(string \| null)[] \| null` | No | SCIM schema URIs of the resource |
+| `id` | `string \| null` | No | Organization member ID |
+| `userName` | `string \| null` | No | Email address of the member |
+| `name` | `object \| null` | No | Name of the member |
+| `emails` | `object[] \| null` | No | Email addresses of the member |
+| `meta` | `object \| null` | No | SCIM resource metadata |
+| `sentryOrgRole` | `string \| null` | No | ID of the member's organization role |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  givenName?: string | null,
+  familyName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+(
+  {
+    primary?: boolean | null,
+    value?: string | null,
+    type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`scim.listGroups`
+
+List an Organization's Paginated Teams. Returns a paginated list of teams bound to a organization with a SCIM Groups GET Request. Note that the members field will only contain up to 10,000 members. Token scopes (any one): team:admin, team:read, team:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.scim.listGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `startIndex` | `number \| string` | No | SCIM 1-offset based index for pagination. |
+| `count` | `number \| string` | No | The maximum number of results the query should return, maximum of 100. |
+| `filter` | `string` | No | A SCIM filter expression. The only operator currently supported is `eq`. |
+| `excludedAttributes` | `string[] \| string` | No | Fields that should be left off of return values. Right now the only supported field for this query is members. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `(string \| null)[] \| null` | No | SCIM schema URIs of the response, always the ListResponse message schema |
+| `totalResults` | `number \| null` | No | Total number of resources that match the query |
+| `startIndex` | `number \| null` | No | 1-based index of the first resource in this page |
+| `itemsPerPage` | `number \| null` | No | Number of resources in this page |
+| `Resources` | `object[] \| null` | No | Teams in this page, as SCIM groups |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+(
+  {
+    schemas?: (string | null)[] | null,
+    id?: string | null,
+    displayName?: string | null,
+    meta?: {
+      resourceType?: string | null
+    } | null,
+    members?: (
+      {
+        value?: string | null,
+        display?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceTypes
+
+`scim.listResourceTypes`
+
+List the SCIM Resource Types. List the resource types available via SCIM: User (organization members) and Group (teams). Pagination parameters are ignored per RFC 7644 section 4; both resource types are always returned. Token scopes (any one): member:admin, member:read, member:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.scim.listResourceTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `(string \| null)[] \| null` | No | SCIM schema URIs of the response, always the ListResponse message schema |
+| `totalResults` | `number \| null` | No | Total number of resources that match the query |
+| `startIndex` | `number \| null` | No | 1-based index of the first resource in this page |
+| `itemsPerPage` | `number \| null` | No | Number of resources in this page |
+| `Resources` | `object[] \| null` | No | SCIM resource types Sentry supports |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+(
+  {
+    schemas?: (string | null)[] | null,
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    endpoint?: string | null,
+    schema?: string | null,
+    meta?: {
+      resourceType?: string | null,
+      location?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`scim.listUsers`
+
+List an Organization's SCIM Members. Returns a paginated list of members bound to a organization with a SCIM Users GET Request. Token scopes (any one): member:admin, member:read, member:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.scim.listUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `startIndex` | `number \| string` | No | SCIM 1-offset based index for pagination. |
+| `count` | `number \| string` | No | The maximum number of results the query should return, maximum of 100. |
+| `filter` | `string` | No | A SCIM filter expression. The only operator currently supported is `eq`. |
+| `excludedAttributes` | `string[] \| string` | No | Fields that should be left off of return values. Right now the only supported field for this query is members. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `(string \| null)[] \| null` | No | SCIM schema URIs of the response, always the ListResponse message schema |
+| `totalResults` | `number \| null` | No | Total number of resources that match the query |
+| `startIndex` | `number \| null` | No | 1-based index of the first resource in this page |
+| `itemsPerPage` | `number \| null` | No | Number of resources in this page |
+| `Resources` | `object[] \| null` | No | Organization members in this page, as SCIM users |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+(
+  {
+    active?: boolean | null,
+    schemas?: (string | null)[] | null,
+    id?: string | null,
+    userName?: string | null,
+    name?: {
+      givenName?: string | null,
+      familyName?: string | null
+    } | null,
+    emails?: (
+      {
+        primary?: boolean | null,
+        value?: string | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    meta?: {
+      resourceType?: string | null
+    } | null,
+    sentryOrgRole?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## provisionGroup
+
+`scim.provisionGroup`
+
+Provision a New Team. Create a new team bound to an organization via a SCIM Groups POST Request. The slug will have a normalization of uppercases/spaces to lowercases and dashes. Note that teams are always created with an empty member set. Token scopes (any one): team:admin, team:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.scim.provisionGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `displayName` | `string` | Yes | The slug of the team that is shown in the UI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `(string \| null)[] \| null` | No | SCIM schema URIs of the resource |
+| `id` | `string \| null` | No | Team ID |
+| `displayName` | `string \| null` | No | Display name of the team |
+| `meta` | `object \| null` | No | SCIM resource metadata |
+| `members` | `object[] \| null` | No | Members of the team. Included only when members are requested |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+(
+  {
+    value?: string | null,
+    display?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## provisionUser
+
+`scim.provisionUser`
+
+Provision a New Organization Member. Create a new Organization Member via a SCIM Users POST Request. Note that this API does not support setting secondary emails. Token scopes (any one): member:admin, member:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.scim.provisionUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `userName` | `string` | Yes | The SAML field used for email. |
+| `sentryOrgRole` | `billing \| member \| manager \| admin` | No | The organization role of the member. If unspecified, this will be set to the organization's default role. The options are: * `billing` - Can manage payment and compliance details. * `member` - Can view and act on events, as well as view most other data within the organization. * `manager` - Has full management access to all teams and projects. Can also manage the organization's membership. *... |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Always true when included. Sentry doesn't use this field, but SCIM expects it |
+| `schemas` | `(string \| null)[] \| null` | No | SCIM schema URIs of the resource |
+| `id` | `string \| null` | No | Organization member ID |
+| `userName` | `string \| null` | No | Email address of the member |
+| `name` | `object \| null` | No | Name of the member |
+| `emails` | `object[] \| null` | No | Email addresses of the member |
+| `meta` | `object \| null` | No | SCIM resource metadata |
+| `sentryOrgRole` | `string \| null` | No | ID of the member's organization role |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  givenName?: string | null,
+  familyName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+(
+  {
+    primary?: boolean | null,
+    value?: string | null,
+    type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGroup
+
+`scim.updateGroup`
+
+Update a Team's Attributes. Update a team's attributes with a SCIM Group PATCH Request. Token scopes (any one): team:admin, team:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.scim.updateGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `team_id_or_slug` | `string` | Yes | The ID or slug of the team the resource belongs to. |
+| `schemas` | `string[]` | Yes | SCIM schema URIs identifying the request format. Must be the PatchOp schema. |
+| `Operations` | `object[]` | Yes | The list of operations to perform. Valid operations are: * Renaming a team: ``json { "Operations": [{ "op": "replace", "value": { "id": 23, "displayName": "newName" } }] } `` * Adding a member to a team: ``json { "Operations": [{ "op": "add", "path": "members", "value": [ { "value": 23, "display": "testexample@example.com" } ] }] } `` * Removing a member from a team: ``json &#123; "Operations": [&#123;... |
+
+<AccordionGroup>
+<Accordion title="Operations full type">
+
+```text
+{
+  op: string,
+  value?: {
+  },
+  path?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updateUser
+
+`scim.updateUser`
+
+Update an Organization Member's Attributes. Update an organization member's attributes with a SCIM PATCH Request. Token scopes (any one): member:admin, member:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.scim.updateUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `member_id` | `string` | Yes | The ID of the member to update. |
+| `Operations` | `object[]` | Yes | A list of operations to perform. Currently, the only valid operation is setting a member's `active` attribute to false, after which the member will be permanently deleted. ``json { "Operations": [{ "op": "replace", "path": "active", "value": False }] } `` |
+| `schemas` | `string[]` | No | SCIM schema URIs identifying the request format. Must be the PatchOp schema. |
+
+<AccordionGroup>
+<Accordion title="Operations full type">
+
+```text
+{
+  op: string,
+  value: any,
+  path?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+

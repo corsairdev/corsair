@@ -1,0 +1,175 @@
+---
+title: "Smartlead API: Account"
+sidebarTitle: "Account"
+description: "Smartlead API reference for Account: 3 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Check an API key and see which account and plan it belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  uuid?: string | null,
+  provider?: string | null,
+  access_info?: {
+  } | null,
+  plan_details?: {
+    id?: number | null,
+    plan_type?: string | null,
+    trial_start_date?: string | null,
+    trial_end_date?: string | null,
+    new_feature_access?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKeyInfo
+
+`account.getKeyInfo`
+
+See which account or client the API key you are calling with belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.account.getKeyInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  key_type?: string | null,
+  key_id?: number | null,
+  key_name?: string | null,
+  user_id?: number | null,
+  client_id?: any | null,
+  name?: string | null,
+  email?: string | null,
+  access?: string | null,
+  can_spend?: boolean | null
+} | {
+  ok?: boolean | null,
+  key_type?: string | null,
+  key_id?: any | null,
+  key_name?: any | null,
+  user_id?: number | null,
+  client_id?: number | null,
+  name?: string | null,
+  email?: string | null,
+  access?: string | null,
+  can_spend?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendSingleEmail
+
+`account.sendSingleEmail`
+
+Send one-off transactional email outside of campaigns with attachments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.account.sendSingleEmail({ to: 'jane.doe@northwind.test', subject: 'Customer kickoff', body: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string` | Yes | Recipient email address |
+| `subject` | `string` | Yes | Email subject line |
+| `body` | `string` | Yes | Email body content (HTML or plain text) |
+| `fromEmail` | `string` | No | Sender email address. Either `fromEmail` or `fromEmailId` is required |
+| `fromEmailId` | `number` | No | ID of the sender email account. Either `fromEmail` or `fromEmailId` is required |
+| `fromName` | `string` | No | Display name for the sender (optional) |
+| `replyTo` | `string` | No | Reply-to email address (optional) |
+| `attachments` | `object[]` | No | Array of attachment objects (optional). Each attachment requires: - `filename` (string): Name of the file - `content` (string): Base64-encoded file content - `mimeType` (string): MIME type of the file (e.g., "application/pdf") |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content: string,
+  mimeType: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trackId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

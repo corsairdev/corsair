@@ -1,0 +1,1314 @@
+---
+title: "Amazon Selling Partner API: Vendor Df Shipping"
+sidebarTitle: "Vendor Df Shipping"
+description: "Amazon Selling Partner API reference for Vendor Df Shipping: 11 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createContainerLabel
+
+`vendorDfShipping.createContainerLabel`
+
+Creates a container (pallet) label for packages of a direct fulfillment shipment and returns it. Body: sellingParty (required), shipFromParty (required), carrierId (required), vendorContainerId (required), packages (required). Creates the carrier label for a container (pallet) of the shipment, as the shipping labels are. Amazon allows createContainerLabel 10 calls a second (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.createContainerLabel({
+	sellingParty: { partyId: 'NWVEN' },
+	shipFromParty: { partyId: 'NWVEN' },
+	carrierId: 'SWA',
+	vendorContainerId: 'NW-PALLET-0042',
+	packages: [{ packageTrackingNumber: '1Z999AA10123456784' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellingParty` | `object` | Yes | The ID of the selling party or vendor. |
+| `shipFromParty` | `object` | Yes | The warehouse code of the vendor. |
+| `carrierId` | `SWA` | Yes | The container (pallet) label's carrier. |
+| `vendorContainerId` | `string` | Yes | The vendor's unique identifier for the container. |
+| `packages` | `object[]` | Yes | An array of package objects that associate shipment packages with a container. |
+
+<AccordionGroup>
+<Accordion title="sellingParty full type">
+
+```text
+{
+  partyId: string,
+  address?: {
+    name: string,
+    addressLine1: string,
+    addressLine2?: string,
+    addressLine3?: string,
+    city?: string,
+    county?: string,
+    district?: string,
+    stateOrRegion?: string,
+    postalCode?: string,
+    countryCode: string,
+    phone?: string
+  },
+  taxRegistrationDetails?: {
+    taxRegistrationType?: VAT | GST,
+    taxRegistrationNumber: string,
+    taxRegistrationAddress?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationMessages?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="shipFromParty full type">
+
+```text
+{
+  partyId: string,
+  address?: {
+    name: string,
+    addressLine1: string,
+    addressLine2?: string,
+    addressLine3?: string,
+    city?: string,
+    county?: string,
+    district?: string,
+    stateOrRegion?: string,
+    postalCode?: string,
+    countryCode: string,
+    phone?: string
+  },
+  taxRegistrationDetails?: {
+    taxRegistrationType?: VAT | GST,
+    taxRegistrationNumber: string,
+    taxRegistrationAddress?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationMessages?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  packageTrackingNumber: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerLabel` | `object \| null` | No | The label data for the container label. |
+
+<AccordionGroup>
+<Accordion title="containerLabel full type">
+
+```text
+{
+  containerTrackingNumber?: string | null,
+  content?: string | null,
+  format?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShippingLabels
+
+`vendorDfShipping.createShippingLabels`
+
+Creates the shipping labels for a direct fulfillment purchase order and returns them. Body: sellingParty (required), shipFromParty (required), containers. Buys the shipping labels for the purchase order. Amazon allows createShippingLabels 10 calls a second (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.createShippingLabels({
+	purchaseOrderNumber: '2JK3S9VC',
+	sellingParty: { partyId: 'NWVEN' },
+	shipFromParty: { partyId: 'NWVEN' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderNumber` | `string` | Yes | The purchase order number for which you want to return the shipping labels. It should be the same number as the `purchaseOrderNumber` in the order. |
+| `sellingParty` | `object` | Yes | ID of the selling party or vendor. |
+| `shipFromParty` | `object` | Yes | Warehouse code of vendor. |
+| `containers` | `object[]` | No | A list of the packages in this shipment. |
+
+<AccordionGroup>
+<Accordion title="sellingParty full type">
+
+```text
+{
+  partyId: string,
+  address?: {
+    name: string,
+    addressLine1: string,
+    addressLine2?: string,
+    addressLine3?: string,
+    city?: string,
+    county?: string,
+    district?: string,
+    stateOrRegion?: string,
+    postalCode?: string,
+    countryCode: string,
+    phone?: string
+  },
+  taxRegistrationDetails?: {
+    taxRegistrationType?: VAT | GST,
+    taxRegistrationNumber: string,
+    taxRegistrationAddress?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationMessages?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="shipFromParty full type">
+
+```text
+{
+  partyId: string,
+  address?: {
+    name: string,
+    addressLine1: string,
+    addressLine2?: string,
+    addressLine3?: string,
+    city?: string,
+    county?: string,
+    district?: string,
+    stateOrRegion?: string,
+    postalCode?: string,
+    countryCode: string,
+    phone?: string
+  },
+  taxRegistrationDetails?: {
+    taxRegistrationType?: VAT | GST,
+    taxRegistrationNumber: string,
+    taxRegistrationAddress?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationMessages?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="containers full type">
+
+```text
+{
+  containerType: Carton | Pallet,
+  containerIdentifier: string,
+  trackingNumber?: string,
+  manifestId?: string,
+  manifestDate?: string,
+  shipMethod?: string,
+  scacCode?: string,
+  carrier?: string,
+  containerSequenceNumber?: number,
+  dimensions?: {
+    length: string,
+    width: string,
+    height: string,
+    unitOfMeasure: IN | CM
+  },
+  weight: {
+    unitOfMeasure: KG | LB,
+    value: string
+  },
+  packedItems: {
+    itemSequenceNumber: number,
+    buyerProductIdentifier?: string,
+    pieceNumber?: number,
+    vendorProductIdentifier?: string,
+    packedQuantity: {
+      amount: number,
+      unitOfMeasure: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderNumber` | `string \| null` | No | This field will contain the Purchase Order Number for this order. |
+| `sellingParty` | `object \| null` | No | ID of the selling party or vendor. |
+| `shipFromParty` | `object \| null` | No | Warehouse code of vendor. |
+| `labelFormat` | `string \| null` | No | Format of the label. |
+| `labelData` | `object[] \| null` | No | Provides the details of the packages in this shipment. |
+
+<AccordionGroup>
+<Accordion title="sellingParty full type">
+
+```text
+{
+  partyId?: string | null,
+  address?: {
+    name?: string | null,
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    city?: string | null,
+    county?: string | null,
+    district?: string | null,
+    stateOrRegion?: string | null,
+    postalCode?: string | null,
+    countryCode?: string | null,
+    phone?: string | null
+  } | null,
+  taxRegistrationDetails?: {
+    taxRegistrationType?: string | null,
+    taxRegistrationNumber?: string | null,
+    taxRegistrationAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      county?: string | null,
+      district?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null,
+    taxRegistrationMessages?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipFromParty full type">
+
+```text
+{
+  partyId?: string | null,
+  address?: {
+    name?: string | null,
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    city?: string | null,
+    county?: string | null,
+    district?: string | null,
+    stateOrRegion?: string | null,
+    postalCode?: string | null,
+    countryCode?: string | null,
+    phone?: string | null
+  } | null,
+  taxRegistrationDetails?: {
+    taxRegistrationType?: string | null,
+    taxRegistrationNumber?: string | null,
+    taxRegistrationAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      county?: string | null,
+      district?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null,
+    taxRegistrationMessages?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labelData full type">
+
+```text
+{
+  packageIdentifier?: string | null,
+  trackingNumber?: string | null,
+  shipMethod?: string | null,
+  shipMethodName?: string | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomerInvoice
+
+`vendorDfShipping.getCustomerInvoice`
+
+Returns a customer invoice based on the purchaseOrderNumber that you specify. Restricted data (vendorDfShipping API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getCustomerInvoice 10 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.getCustomerInvoice({ purchaseOrderNumber: '2JK3S9VC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderNumber` | `string` | Yes | Purchase order number of the shipment for which to return the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderNumber` | `string \| null` | No | The purchase order number for this order. |
+| `content` | `string \| null` | No | The Base64 customer invoice. |
+
+
+
+---
+
+## getCustomerInvoices
+
+`vendorDfShipping.getCustomerInvoices`
+
+Returns a list of customer invoices created during a time frame that you specify. You define the time frame using the createdAfter and createdBefore parameters. You must use both of these parameters. The date range to search must be no more than 7 days. Query: shipFromPartyId, limit, createdAfter (required), createdBefore (required), sortOrder, nextToken. Restricted data (vendorDfShipping API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getCustomerInvoices 10 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.getCustomerInvoices({ createdAfter: '2026-11-01T00:00:00Z', createdBefore: '2026-12-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipFromPartyId` | `string` | No | The vendor warehouseId for order fulfillment. If not specified, the result will contain orders for all warehouses. |
+| `limit` | `number` | No | The limit to the number of records returned |
+| `createdAfter` | `string` | Yes | Orders that became available after this date and time will be included in the result. Values are in ISO 8601 date-time format. |
+| `createdBefore` | `string` | Yes | Orders that became available before this date and time will be included in the result. Values are in ISO 8601 date-time format. |
+| `sortOrder` | `ASC \| DESC` | No | Sort ASC or DESC by order creation date. |
+| `nextToken` | `string` | No | Used for pagination when there are more orders than the specified result size limit. The token value is returned in the previous API call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination elements required to retrieve the remaining data. |
+| `customerInvoices` | `object[] \| null` | No | Represents a customer invoice within the `CustomerInvoiceList`. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customerInvoices full type">
+
+```text
+{
+  purchaseOrderNumber?: string | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPackingSlip
+
+`vendorDfShipping.getPackingSlip`
+
+Returns a packing slip based on the purchaseOrderNumber that you specify. Restricted data (vendorDfShipping API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getPackingSlip 10 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.getPackingSlip({ purchaseOrderNumber: '2JK3S9VC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderNumber` | `string` | Yes | The `purchaseOrderNumber` for the packing slip that you want. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderNumber` | `string \| null` | No | Purchase order number of the shipment that the packing slip is for. |
+| `content` | `string \| null` | No | A Base64 string of the packing slip PDF. |
+| `contentType` | `string \| null` | No | The format of the file such as PDF, JPEG etc. |
+
+
+
+---
+
+## getPackingSlips
+
+`vendorDfShipping.getPackingSlips`
+
+Returns a list of packing slips for the purchase orders that match the criteria specified. Date range to search must not be more than 7 days. Query: shipFromPartyId, limit, createdAfter (required), createdBefore (required), sortOrder, nextToken. Restricted data (vendorDfShipping API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getPackingSlips 10 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.getPackingSlips({ createdAfter: '2026-11-01T00:00:00Z', createdBefore: '2026-12-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipFromPartyId` | `string` | No | The vendor `warehouseId` for order fulfillment. If not specified, the result contains orders for all warehouses. |
+| `limit` | `number` | No | The maximum number of records to return. |
+| `createdAfter` | `string` | Yes | Packing slips that become available after this date and time will be included in the result. Values are in ISO 8601 date-time format. |
+| `createdBefore` | `string` | Yes | Packing slips that became available before this date and time will be included in the result. Values are in ISO 8601 date-time format. |
+| `sortOrder` | `ASC \| DESC` | No | The packing slip creation dates, which are sorted by ascending or descending order. |
+| `nextToken` | `string` | No | Used for pagination when there are more packing slips than the specified result size limit. The token value is returned in the previous API call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination elements required to retrieve the remaining data. |
+| `packingSlips` | `object[] \| null` | No | An array of packing slip objects. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="packingSlips full type">
+
+```text
+{
+  purchaseOrderNumber?: string | null,
+  content?: string | null,
+  contentType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShippingLabel
+
+`vendorDfShipping.getShippingLabel`
+
+Returns a shipping label for the `purchaseOrderNumber` that you specify. Restricted data (vendorDfShipping API): the answer has buyer personal data, so the app needs Amazon's restricted role; the plugin gets a Restricted Data Token for the call and never returns it. Amazon allows getShippingLabel 10 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.getShippingLabel({ purchaseOrderNumber: '2JK3S9VC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderNumber` | `string` | Yes | The purchase order number for which you want to return the shipping label. It should be the same `purchaseOrderNumber` that you received in the order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderNumber` | `string \| null` | No | This field will contain the Purchase Order Number for this order. |
+| `sellingParty` | `object \| null` | No | ID of the selling party or vendor. |
+| `shipFromParty` | `object \| null` | No | Warehouse code of vendor. |
+| `labelFormat` | `string \| null` | No | Format of the label. |
+| `labelData` | `object[] \| null` | No | Provides the details of the packages in this shipment. |
+
+<AccordionGroup>
+<Accordion title="sellingParty full type">
+
+```text
+{
+  partyId?: string | null,
+  address?: {
+    name?: string | null,
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    city?: string | null,
+    county?: string | null,
+    district?: string | null,
+    stateOrRegion?: string | null,
+    postalCode?: string | null,
+    countryCode?: string | null,
+    phone?: string | null
+  } | null,
+  taxRegistrationDetails?: {
+    taxRegistrationType?: string | null,
+    taxRegistrationNumber?: string | null,
+    taxRegistrationAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      county?: string | null,
+      district?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null,
+    taxRegistrationMessages?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipFromParty full type">
+
+```text
+{
+  partyId?: string | null,
+  address?: {
+    name?: string | null,
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    addressLine3?: string | null,
+    city?: string | null,
+    county?: string | null,
+    district?: string | null,
+    stateOrRegion?: string | null,
+    postalCode?: string | null,
+    countryCode?: string | null,
+    phone?: string | null
+  } | null,
+  taxRegistrationDetails?: {
+    taxRegistrationType?: string | null,
+    taxRegistrationNumber?: string | null,
+    taxRegistrationAddress?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      county?: string | null,
+      district?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null,
+    taxRegistrationMessages?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labelData full type">
+
+```text
+{
+  packageIdentifier?: string | null,
+  trackingNumber?: string | null,
+  shipMethod?: string | null,
+  shipMethodName?: string | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShippingLabels
+
+`vendorDfShipping.getShippingLabels`
+
+Returns a list of shipping labels created during the time frame that you specify. Use the `createdAfter` and `createdBefore` parameters to define the time frame. You must use both of these parameters. The date range to search must not be more than seven days. Query: shipFromPartyId, limit, createdAfter (required), createdBefore (required), sortOrder, nextToken. Amazon allows getShippingLabels 10 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.getShippingLabels({ createdAfter: '2026-11-01T00:00:00Z', createdBefore: '2026-12-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipFromPartyId` | `string` | No | The vendor `warehouseId` for order fulfillment. If not specified, the result contains orders for all warehouses. |
+| `limit` | `number` | No | The limit to the number of records returned. |
+| `createdAfter` | `string` | Yes | Shipping labels that became available after this date and time will be included in the result. Values are in ISO 8601 date-time format. |
+| `createdBefore` | `string` | Yes | Shipping labels that became available before this date and time will be included in the result. Values are in ISO 8601 date-time format. |
+| `sortOrder` | `ASC \| DESC` | No | The sort order creation date. You can choose between ascending (`ASC`) or descending (`DESC`) sort order. |
+| `nextToken` | `string` | No | Used for pagination when there are more ship labels than the specified result size limit. The token value is returned in the previous API call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | The pagination elements required to retrieve the remaining data. |
+| `shippingLabels` | `object[] \| null` | No | An array containing the details of the generated shipping labels. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingLabels full type">
+
+```text
+{
+  purchaseOrderNumber?: string | null,
+  sellingParty?: {
+    partyId?: string | null,
+    address?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      county?: string | null,
+      district?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null,
+    taxRegistrationDetails?: {
+      taxRegistrationType?: string | null,
+      taxRegistrationNumber?: string | null,
+      taxRegistrationAddress?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        county?: string | null,
+        district?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null
+      } | null,
+      taxRegistrationMessages?: string | null
+    }[] | null
+  } | null,
+  shipFromParty?: {
+    partyId?: string | null,
+    address?: {
+      name?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      addressLine3?: string | null,
+      city?: string | null,
+      county?: string | null,
+      district?: string | null,
+      stateOrRegion?: string | null,
+      postalCode?: string | null,
+      countryCode?: string | null,
+      phone?: string | null
+    } | null,
+    taxRegistrationDetails?: {
+      taxRegistrationType?: string | null,
+      taxRegistrationNumber?: string | null,
+      taxRegistrationAddress?: {
+        name?: string | null,
+        addressLine1?: string | null,
+        addressLine2?: string | null,
+        addressLine3?: string | null,
+        city?: string | null,
+        county?: string | null,
+        district?: string | null,
+        stateOrRegion?: string | null,
+        postalCode?: string | null,
+        countryCode?: string | null,
+        phone?: string | null
+      } | null,
+      taxRegistrationMessages?: string | null
+    }[] | null
+  } | null,
+  labelFormat?: string | null,
+  labelData?: {
+    packageIdentifier?: string | null,
+    trackingNumber?: string | null,
+    shipMethod?: string | null,
+    shipMethodName?: string | null,
+    content?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitShipmentConfirmations
+
+`vendorDfShipping.submitShipmentConfirmations`
+
+Submits shipment confirmations (carrier, tracking, items) for direct fulfillment orders and returns a transactionId. Body: shipmentConfirmations. Confirms the orders shipped: Amazon tells the buyers. Amazon allows submitShipmentConfirmations 10 calls a second (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.submitShipmentConfirmations({
+	shipmentConfirmations: [{
+		purchaseOrderNumber: '2JK3S9VC',
+		shipmentDetails: { shippedDate: '2026-12-05T17:00:00Z', shipmentStatus: 'SHIPPED', vendorOrderNumber: 'NW-VO-0042' },
+		sellingParty: { partyId: 'NWVEN' },
+		shipFromParty: { partyId: 'NWVEN' },
+		items: [{
+			itemSequenceNumber: 1,
+			shippedQuantity: { amount: 1, unitOfMeasure: 'Each' },
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentConfirmations` | `object[]` | No | Array of `ShipmentConfirmation` objects. Each `ShipmentConfirmation` object represents the confirmation details for a specific shipment. |
+
+<AccordionGroup>
+<Accordion title="shipmentConfirmations full type">
+
+```text
+{
+  purchaseOrderNumber: string,
+  shipmentDetails: {
+    shippedDate: string,
+    shipmentStatus: SHIPPED | FLOOR_DENIAL,
+    isPriorityShipment?: boolean,
+    vendorOrderNumber?: string,
+    estimatedDeliveryDate?: string
+  },
+  sellingParty: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city?: string,
+        county?: string,
+        district?: string,
+        stateOrRegion?: string,
+        postalCode?: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessages?: string
+    }[]
+  },
+  shipFromParty: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city?: string,
+        county?: string,
+        district?: string,
+        stateOrRegion?: string,
+        postalCode?: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessages?: string
+    }[]
+  },
+  items: {
+    itemSequenceNumber: number,
+    buyerProductIdentifier?: string,
+    vendorProductIdentifier?: string,
+    shippedQuantity: {
+      amount: number,
+      unitOfMeasure: string
+    }
+  }[],
+  containers?: {
+    containerType: Carton | Pallet,
+    containerIdentifier: string,
+    trackingNumber?: string,
+    manifestId?: string,
+    manifestDate?: string,
+    shipMethod?: string,
+    scacCode?: string,
+    carrier?: string,
+    containerSequenceNumber?: number,
+    dimensions?: {
+      length: string,
+      width: string,
+      height: string,
+      unitOfMeasure: IN | CM
+    },
+    weight: {
+      unitOfMeasure: KG | LB,
+      value: string
+    },
+    packedItems: {
+      itemSequenceNumber: number,
+      buyerProductIdentifier?: string,
+      pieceNumber?: number,
+      vendorProductIdentifier?: string,
+      packedQuantity: {
+        amount: number,
+        unitOfMeasure: string
+      }
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| null` | No | GUID to identify this transaction. This value can be used with the Transaction Status API to return the status of this transaction. |
+
+
+
+---
+
+## submitShipmentStatusUpdates
+
+`vendorDfShipping.submitShipmentStatusUpdates`
+
+Submits status updates for direct fulfillment shipments (for vendors who use their own carriers) and returns a transactionId. Body: shipmentStatusUpdates. Updates the shipments' delivery status shown to the buyers. Amazon allows submitShipmentStatusUpdates 10 calls a second (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.submitShipmentStatusUpdates({
+	shipmentStatusUpdates: [{
+		purchaseOrderNumber: '2JK3S9VC',
+		sellingParty: { partyId: 'NWVEN' },
+		shipFromParty: { partyId: 'NWVEN' },
+		statusUpdateDetails: {
+			trackingNumber: '1Z999AA10123456784',
+			statusCode: 'D1',
+			reasonCode: 'NS',
+			statusDateTime: '2026-12-05T17:00:00Z',
+			statusLocationAddress: {
+				city: 'Seattle',
+				stateOrRegion: 'WA',
+				postalCode: '98109',
+				countryCode: 'US',
+				addressLine1: '2201 Westlake Ave',
+				name: 'Northwind Outdoor',
+			},
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentStatusUpdates` | `object[]` | No | Contains a list of one or more `ShipmentStatusUpdate` objects. Each `ShipmentStatusUpdate` object represents an update to the status of a specific shipment. |
+
+<AccordionGroup>
+<Accordion title="shipmentStatusUpdates full type">
+
+```text
+{
+  purchaseOrderNumber: string,
+  sellingParty: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city?: string,
+        county?: string,
+        district?: string,
+        stateOrRegion?: string,
+        postalCode?: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessages?: string
+    }[]
+  },
+  shipFromParty: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city?: string,
+        county?: string,
+        district?: string,
+        stateOrRegion?: string,
+        postalCode?: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessages?: string
+    }[]
+  },
+  statusUpdateDetails: {
+    trackingNumber: string,
+    statusCode: string,
+    reasonCode: string,
+    statusDateTime: string,
+    statusLocationAddress: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    shipmentSchedule?: {
+      estimatedDeliveryDateTime?: string,
+      apptWindowStartDateTime?: string,
+      apptWindowEndDateTime?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| null` | No | GUID to identify this transaction. This value can be used with the Transaction Status API to return the status of this transaction. |
+
+
+
+---
+
+## submitShippingLabelRequest
+
+`vendorDfShipping.submitShippingLabelRequest`
+
+Asks Amazon to create shipping labels for direct fulfillment purchase orders and returns a transactionId; vendorTransactionStatus.getTransaction reports the result. Body: shippingLabelRequests. Buys the shipping labels for the purchase orders. Amazon allows submitShippingLabelRequest 10 calls a second (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfShipping.submitShippingLabelRequest({
+	shippingLabelRequests: [{
+		purchaseOrderNumber: '2JK3S9VC',
+		sellingParty: { partyId: 'NWVEN' },
+		shipFromParty: { partyId: 'NWVEN' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingLabelRequests` | `object[]` | No | An array of shipping label requests to be processed. |
+
+<AccordionGroup>
+<Accordion title="shippingLabelRequests full type">
+
+```text
+{
+  purchaseOrderNumber: string,
+  sellingParty: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city?: string,
+        county?: string,
+        district?: string,
+        stateOrRegion?: string,
+        postalCode?: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessages?: string
+    }[]
+  },
+  shipFromParty: {
+    partyId: string,
+    address?: {
+      name: string,
+      addressLine1: string,
+      addressLine2?: string,
+      addressLine3?: string,
+      city?: string,
+      county?: string,
+      district?: string,
+      stateOrRegion?: string,
+      postalCode?: string,
+      countryCode: string,
+      phone?: string
+    },
+    taxRegistrationDetails?: {
+      taxRegistrationType?: VAT | GST,
+      taxRegistrationNumber: string,
+      taxRegistrationAddress?: {
+        name: string,
+        addressLine1: string,
+        addressLine2?: string,
+        addressLine3?: string,
+        city?: string,
+        county?: string,
+        district?: string,
+        stateOrRegion?: string,
+        postalCode?: string,
+        countryCode: string,
+        phone?: string
+      },
+      taxRegistrationMessages?: string
+    }[]
+  },
+  containers?: {
+    containerType: Carton | Pallet,
+    containerIdentifier: string,
+    trackingNumber?: string,
+    manifestId?: string,
+    manifestDate?: string,
+    shipMethod?: string,
+    scacCode?: string,
+    carrier?: string,
+    containerSequenceNumber?: number,
+    dimensions?: {
+      length: string,
+      width: string,
+      height: string,
+      unitOfMeasure: IN | CM
+    },
+    weight: {
+      unitOfMeasure: KG | LB,
+      value: string
+    },
+    packedItems: {
+      itemSequenceNumber: number,
+      buyerProductIdentifier?: string,
+      pieceNumber?: number,
+      vendorProductIdentifier?: string,
+      packedQuantity: {
+        amount: number,
+        unitOfMeasure: string
+      }
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| null` | No | GUID to identify this transaction. This value can be used with the Transaction Status API to return the status of this transaction. |
+
+
+
+---
+

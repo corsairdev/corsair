@@ -1,0 +1,286 @@
+---
+title: "Constant Contact API: Lists"
+sidebarTitle: "Lists"
+description: "Constant Contact API reference for Lists: 6 `constantcontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Constant Contact API reference](/plugins/constantcontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lists.create`
+
+POST (create) a List.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.lists.create({ favorite: true, name: 'Facebook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name given to the contact list |
+| `favorite` | `boolean` | Yes | Identifies whether or not the account has favorited the contact list. |
+| `description` | `string` | No | Text describing the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | Unique ID for the contact list |
+| `name` | `string \| null` | No | The name given to the contact list |
+| `description` | `string \| null` | No | Text describing the list. |
+| `favorite` | `boolean \| null` | No | Identifies whether or not the account has favorited the contact list. |
+| `created_at` | `string \| null` | No | System generated date and time that the resource was created, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Date and time that the list was last updated, in ISO-8601 format. System generated. |
+| `deleted_at` | `string \| null` | No | If the list was deleted, this property shows the date and time it was deleted, in ISO-8601 format. System generated. |
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Deletes the specified contact list and its membership.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.lists.delete({ list_id: '06526938-56dd-11e9-932a-fa163ea075fa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Unique ID of the list to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | Unique ID for the delete list batch job. |
+| `state` | `string \| null` | No | The state of the request: &lt;p&gt;&lt;ul&gt; &lt;li&gt;initialized - request has been received&lt;/li&gt; &lt;li&gt;processing - request is being processed&lt;/li&gt; &lt;li&gt;completed - job completed&lt;/li&gt; &lt;li&gt;cancelled - request was cancelled&lt;/li&gt; &lt;li&gt;failed - job failed to complete&lt;/li&gt; &lt;li&gt;timed_out - the request timed out before completing"&lt;/li&gt; &lt;/ul&gt; &lt;/p&gt; |
+| `created_at` | `string \| null` | No | Date and time that the request was received, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Date and time that the request status was updated, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | Job completion percentage |
+| `activity_errors` | `string[] \| null` | No | Array of messages describing the errors that occurred. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Use this method to get details about a specific contact list (`list_id`).
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.lists.get({ list_id: '06526938-56dd-11e9-932a-fa163ea075fa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The system generated ID that uniquely identifies a contact list. |
+| `include_membership_count` | `all \| active` | No | Returns the total number of contacts per list that meet your selection criteria. Set the `include_membership_count` to `active`, to count only active contacts, or `all` to include all contacts in the count. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | Unique ID for the contact list |
+| `name` | `string \| null` | No | The name given to the contact list |
+| `description` | `string \| null` | No | Text describing the list. |
+| `favorite` | `boolean \| null` | No | Identifies whether or not the account has favorited the contact list. |
+| `created_at` | `string \| null` | No | System generated date and time that the resource was created, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Date and time that the list was last updated, in ISO-8601 format. System generated. |
+| `deleted_at` | `string \| null` | No | If the list was deleted, this property shows the date and time it was deleted, in ISO-8601 format. System generated. |
+| `membership_count` | `number \| null` | No | The total number of contacts that are members in a list. Does not apply to segment type lists. |
+
+
+
+---
+
+## getLegacyIdMappings
+
+`lists.getLegacyIdMappings`
+
+GET a collection of V2 and V3 API List IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.lists.getLegacyIdMappings({
+	sequence_ids: ['northwind-sequenceids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequence_ids` | `string[]` | Yes | Comma delimited list of V2 API list `ids` to cross-reference with the V3 API `list_id` value. Endpoint accepts a maximum of 500 ids at a time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xrefs` | `object[] \| null` | No | An array of cross-referenced V3 API &lt;code&gt;list_id&lt;/code&gt; and V2 API &lt;code&gt;sequence_id&lt;/code&gt; properties. Response is sorted ascending by &lt;code&gt;sequence_id&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="xrefs full type">
+
+```text
+{
+  sequence_id?: string | null,
+  list_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lists.list`
+
+GET Lists Collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Use to specify the number of results displayed per page of output, from 1 - 500, default = 50. |
+| `include_count` | `boolean` | No | Set `include_count` to `true` to return the total number of contact lists that meet your selection criteria. |
+| `include_membership_count` | `all \| active` | No | Use to include the total number of contacts per list. Set to `active`, to count only active (mailable) contacts, or `all` to count all contacts. |
+| `name` | `string` | No | Use to get details for a single list by entering the full name of the list. |
+| `status` | `all \| active \| deleted` | No | Use to get lists by status. Accepts comma-separated status values. |
+| `channel_type` | `email \| sms` | No | Use to return lists by channel type. The default value is `email`. |
+| `include_sms_membership_count` | `boolean` | No | Set to `true` to return the total number of SMS members in each list. Only applicable when `channel_type` is `sms`. Default is `false`. |
+| `cursor` | `string` | No | Opaque cursor from the response's next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[] \| null` | No | — |
+| `lists_count` | `number \| null` | No | The total number of contact lists. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  list_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  favorite?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null,
+  membership_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Updates an existing contact list resource, specified by `list_id`.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.lists.update({ list_id: '06526938-56dd-11e9-932a-fa163ea075fa', favorite: true, name: 'Facebook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Unique ID of the contact list to update |
+| `name` | `string` | Yes | The name given to the contact list |
+| `favorite` | `boolean` | Yes | Identifies whether or not the account has favorited the contact list. |
+| `description` | `string` | No | Text describing the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | Unique ID for the contact list |
+| `name` | `string \| null` | No | The name given to the contact list |
+| `description` | `string \| null` | No | Text describing the list. |
+| `favorite` | `boolean \| null` | No | Identifies whether or not the account has favorited the contact list. |
+| `created_at` | `string \| null` | No | System generated date and time that the resource was created, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | Date and time that the list was last updated, in ISO-8601 format. System generated. |
+| `deleted_at` | `string \| null` | No | If the list was deleted, this property shows the date and time it was deleted, in ISO-8601 format. System generated. |
+
+
+
+---
+

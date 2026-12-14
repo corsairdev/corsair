@@ -1,0 +1,1281 @@
+---
+title: "DocuSeal API: Templates"
+sidebarTitle: "Templates"
+description: "DocuSeal API reference for Templates: 10 `docuseal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DocuSeal API reference](/plugins/docuseal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`templates.archive`
+
+Archive a template; DocuSeal has no hard delete, so it can be restored with templates.update and archived: false
+
+**Risk:** `write`
+
+```ts
+await corsair.docuseal.api.templates.archive({ id: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The template to archive. DocuSeal has no hard delete; restore it with `templates.update` and `archived: false`. |
+
+DocuSeal archives instead of deleting. Restore an archived template with `templates.update` and `archived: false`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+
+
+
+---
+
+## clone
+
+`templates.clone`
+
+Copy an existing template into a new one
+
+**Risk:** `write`
+
+```ts
+await corsair.docuseal.api.templates.clone({ id: 123456, name: 'Rental agreement copy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The template to clone. |
+| `name` | `string` | No | — |
+| `folder_name` | `string` | No | — |
+| `external_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `preferences` | `Record<string, any>` | Yes | — |
+| `schema` | `object[]` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `variables_schema` | `Record<string, any>` | Yes | — |
+| `submitters` | `object[]` | Yes | — |
+| `author_id` | `number` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `folder_id` | `number \| null` | No | — |
+| `folder_name` | `string \| null` | No | — |
+| `shared_link` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  attachment_uuid: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid: string,
+  submitter_uuid: string,
+  name?: string | null,
+  type: string,
+  required?: boolean | null,
+  preferences?: {
+    font_size?: number | null,
+    font_type?: string | null,
+    font?: string | null,
+    color?: string | null,
+    background?: string | null,
+    align?: string | null,
+    valign?: string | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: string | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  } | null,
+  areas?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    attachment_uuid: string,
+    page: number
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="submitters full type">
+
+```text
+{
+  name: string,
+  uuid: string
+}[]
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id: number,
+  first_name?: string | null,
+  last_name?: string | null,
+  email: string
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  id: number,
+  uuid: string,
+  url: string,
+  preview_image_url?: string | null,
+  filename: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromDocx
+
+`templates.createFromDocx`
+
+Build a template from base64-encoded DOCX files with &#123;&#123;...&#125;&#125; tags; may require a paid (Pro) plan
+
+**Risk:** `write`
+
+```ts
+await corsair.docuseal.api.templates.createFromDocx({ documents: [{ name: 'agreement.docx', file: '<base64 DOCX>' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `folder_name` | `string` | No | — |
+| `shared_link` | `boolean` | No | DocuSeal defaults to true. |
+| `documents` | `object[]` | Yes | May require a paid (Pro) plan. |
+
+Files travel base64-encoded. DOCX templates may require a paid (Pro) plan.
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  name: string,
+  file: string,
+  dynamic?: boolean,
+  fields?: {
+    name?: string,
+    type?: heading | text | signature | initials | date | number | image | checkbox | multiple | file | radio | select | cells | stamp | payment | phone | verification | kba | strikethrough,
+    role?: string,
+    required?: boolean,
+    title?: string,
+    description?: string,
+    areas?: {
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      page: number,
+      option?: string
+    }[],
+    options?: string[],
+    validation?: {
+      pattern?: string,
+      message?: string,
+      min?: number | string | null,
+      max?: number | string | null,
+      step?: number | null
+    },
+    preferences?: {
+      font_size?: number | null,
+      font_type?: bold | italic | bold_italic | null,
+      font?: Times | Helvetica | Courier | null,
+      color?: string | null,
+      background?: string | null,
+      align?: left | center | right | null,
+      valign?: top | center | bottom | null,
+      format?: string | null,
+      price?: number | null,
+      currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null,
+      mask?: boolean | number | null,
+      reasons?: string[] | null
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `preferences` | `Record<string, any>` | Yes | — |
+| `schema` | `object[]` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `variables_schema` | `Record<string, any>` | Yes | — |
+| `submitters` | `object[]` | Yes | — |
+| `author_id` | `number` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `folder_id` | `number \| null` | No | — |
+| `folder_name` | `string \| null` | No | — |
+| `shared_link` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  attachment_uuid: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid: string,
+  submitter_uuid: string,
+  name?: string | null,
+  type: string,
+  required?: boolean | null,
+  preferences?: {
+    font_size?: number | null,
+    font_type?: string | null,
+    font?: string | null,
+    color?: string | null,
+    background?: string | null,
+    align?: string | null,
+    valign?: string | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: string | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  } | null,
+  areas?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    attachment_uuid: string,
+    page: number
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="submitters full type">
+
+```text
+{
+  name: string,
+  uuid: string
+}[]
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id: number,
+  first_name?: string | null,
+  last_name?: string | null,
+  email: string
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  id: number,
+  uuid: string,
+  url: string,
+  preview_image_url?: string | null,
+  filename: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromHtml
+
+`templates.createFromHtml`
+
+Build a template from an HTML document with fillable field tags
+
+**Risk:** `write`
+
+```ts
+await corsair.docuseal.api.templates.createFromHtml({ html: '<p>Sign below</p>', name: 'One page agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string` | No | HTML document with field tags such as `<text-field name="Name" role="Signer"></text-field>` and `<signature-field>`. Required unless `documents` is given. |
+| `html_header` | `string` | No | — |
+| `html_footer` | `string` | No | — |
+| `name` | `string` | No | — |
+| `size` | `Letter \| Legal \| Tabloid \| Ledger \| A0 \| A1 \| A2 \| A3 \| A4 \| A5 \| A6` | No | Page size for the generated PDF. DocuSeal defaults to Letter. |
+| `external_id` | `string` | No | — |
+| `folder_name` | `string` | No | — |
+| `shared_link` | `boolean` | No | DocuSeal defaults to true. |
+| `documents` | `object[]` | No | Documents of the template; use instead of `html` for several documents. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  html: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `preferences` | `Record<string, any>` | Yes | — |
+| `schema` | `object[]` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `variables_schema` | `Record<string, any>` | Yes | — |
+| `submitters` | `object[]` | Yes | — |
+| `author_id` | `number` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `folder_id` | `number \| null` | No | — |
+| `folder_name` | `string \| null` | No | — |
+| `shared_link` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  attachment_uuid: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid: string,
+  submitter_uuid: string,
+  name?: string | null,
+  type: string,
+  required?: boolean | null,
+  preferences?: {
+    font_size?: number | null,
+    font_type?: string | null,
+    font?: string | null,
+    color?: string | null,
+    background?: string | null,
+    align?: string | null,
+    valign?: string | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: string | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  } | null,
+  areas?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    attachment_uuid: string,
+    page: number
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="submitters full type">
+
+```text
+{
+  name: string,
+  uuid: string
+}[]
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id: number,
+  first_name?: string | null,
+  last_name?: string | null,
+  email: string
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  id: number,
+  uuid: string,
+  url: string,
+  preview_image_url?: string | null,
+  filename: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromPdf
+
+`templates.createFromPdf`
+
+Build a template from base64-encoded PDF files, optionally placing signature fields up front; may require a paid (Pro) plan
+
+**Risk:** `write`
+
+```ts
+await corsair.docuseal.api.templates.createFromPdf({ documents: [{ name: 'agreement.pdf', file: '<base64 PDF>' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `folder_name` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `shared_link` | `boolean` | No | DocuSeal defaults to true. |
+| `documents` | `object[]` | Yes | One entry per PDF; place signature fields with `fields`. |
+| `flatten` | `boolean` | No | DocuSeal defaults to false. |
+| `remove_tags` | `boolean` | No | DocuSeal defaults to true. |
+
+Files travel base64-encoded. May require a paid (Pro) plan.
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  name: string,
+  file: string,
+  position?: number | null,
+  fields?: {
+    name?: string,
+    type?: heading | text | signature | initials | date | number | image | checkbox | multiple | file | radio | select | cells | stamp | payment | phone | verification | kba | strikethrough,
+    role?: string,
+    required?: boolean,
+    title?: string,
+    description?: string,
+    areas?: {
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      page: number,
+      option?: string
+    }[],
+    options?: string[],
+    validation?: {
+      pattern?: string,
+      message?: string,
+      min?: number | string | null,
+      max?: number | string | null,
+      step?: number | null
+    },
+    preferences?: {
+      font_size?: number | null,
+      font_type?: bold | italic | bold_italic | null,
+      font?: Times | Helvetica | Courier | null,
+      color?: string | null,
+      background?: string | null,
+      align?: left | center | right | null,
+      valign?: top | center | bottom | null,
+      format?: string | null,
+      price?: number | null,
+      currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null,
+      mask?: boolean | number | null,
+      reasons?: string[] | null
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `preferences` | `Record<string, any>` | Yes | — |
+| `schema` | `object[]` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `variables_schema` | `Record<string, any>` | Yes | — |
+| `submitters` | `object[]` | Yes | — |
+| `author_id` | `number` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `folder_id` | `number \| null` | No | — |
+| `folder_name` | `string \| null` | No | — |
+| `shared_link` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  attachment_uuid: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid: string,
+  submitter_uuid: string,
+  name?: string | null,
+  type: string,
+  required?: boolean | null,
+  preferences?: {
+    font_size?: number | null,
+    font_type?: string | null,
+    font?: string | null,
+    color?: string | null,
+    background?: string | null,
+    align?: string | null,
+    valign?: string | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: string | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  } | null,
+  areas?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    attachment_uuid: string,
+    page: number
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="submitters full type">
+
+```text
+{
+  name: string,
+  uuid: string
+}[]
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id: number,
+  first_name?: string | null,
+  last_name?: string | null,
+  email: string
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  id: number,
+  uuid: string,
+  url: string,
+  preview_image_url?: string | null,
+  filename: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Read one template with its documents, field schema and signing roles
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.templates.get({ id: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The resource id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `preferences` | `Record<string, any>` | Yes | — |
+| `schema` | `object[]` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `variables_schema` | `Record<string, any>` | Yes | — |
+| `submitters` | `object[]` | Yes | — |
+| `author_id` | `number` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `folder_id` | `number \| null` | No | — |
+| `folder_name` | `string \| null` | No | — |
+| `shared_link` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  attachment_uuid: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid: string,
+  submitter_uuid: string,
+  name?: string | null,
+  type: string,
+  required?: boolean | null,
+  preferences?: {
+    font_size?: number | null,
+    font_type?: string | null,
+    font?: string | null,
+    color?: string | null,
+    background?: string | null,
+    align?: string | null,
+    valign?: string | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: string | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  } | null,
+  areas?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    attachment_uuid: string,
+    page: number
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="submitters full type">
+
+```text
+{
+  name: string,
+  uuid: string
+}[]
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id: number,
+  first_name?: string | null,
+  last_name?: string | null,
+  email: string
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  id: number,
+  uuid: string,
+  url: string,
+  preview_image_url?: string | null,
+  filename: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+List templates with search and folder filters, newest id first, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.templates.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Filter by template name. |
+| `slug` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `folder` | `string` | No | Only templates in this folder name. |
+| `archived` | `boolean` | No | List archived templates instead of active ones. |
+| `shared` | `boolean` | No | — |
+| `limit` | `number` | No | Results per page, 1-100. DocuSeal defaults to 10. |
+| `after` | `number` | No | Id cursor: pass `pagination.next` from the previous page. Cloud returns records with a larger id; self-hosted 3.4.0 pages by descending id, so the cursor selects smaller ids there. |
+| `before` | `number` | No | Id cursor for the other direction (`pagination.prev`); its sense is reversed on self-hosted 3.4.0 like `after`. |
+
+Pages by id cursor: pass `pagination.next` from one page as `after` on the next. Page size is capped at 100; DocuSeal defaults to 10.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  slug: string,
+  name: string,
+  preferences: Record<string, any>,
+  schema: {
+    attachment_uuid: string,
+    name: string
+  }[],
+  fields: {
+    uuid: string,
+    submitter_uuid: string,
+    name?: string | null,
+    type: string,
+    required?: boolean | null,
+    preferences?: {
+      font_size?: number | null,
+      font_type?: string | null,
+      font?: string | null,
+      color?: string | null,
+      background?: string | null,
+      align?: string | null,
+      valign?: string | null,
+      format?: string | null,
+      price?: number | null,
+      currency?: string | null,
+      mask?: boolean | number | null,
+      reasons?: string[] | null
+    } | null,
+    areas?: {
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      attachment_uuid: string,
+      page: number
+    }[] | null
+  }[],
+  variables_schema: Record<string, any>,
+  submitters: {
+    name: string,
+    uuid: string
+  }[],
+  author_id: number,
+  archived_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  source: string,
+  external_id?: string | null,
+  folder_id?: number | null,
+  folder_name?: string | null,
+  shared_link?: boolean | null,
+  author?: {
+    id: number,
+    first_name?: string | null,
+    last_name?: string | null,
+    email: string
+  } | null,
+  documents: {
+    id: number,
+    uuid: string,
+    url: string,
+    preview_image_url?: string | null,
+    filename: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  next?: number | null,
+  prev?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`templates.merge`
+
+Combine several templates into one new template; the sources are kept; may require a paid (Pro) plan
+
+**Risk:** `write`
+
+```ts
+await corsair.docuseal.api.templates.merge({ template_ids: [123456, 123457], name: 'Combined agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ids` | `number[]` | Yes | Templates to merge, in order; the sources are kept. |
+| `name` | `string` | No | — |
+| `folder_name` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `shared_link` | `boolean` | No | DocuSeal defaults to true. |
+| `roles` | `string[]` | No | Rename the combined roles, in order. |
+
+The source templates are kept; the merge produces a new one. May require a paid (Pro) plan.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `preferences` | `Record<string, any>` | Yes | — |
+| `schema` | `object[]` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `variables_schema` | `Record<string, any>` | Yes | — |
+| `submitters` | `object[]` | Yes | — |
+| `author_id` | `number` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `folder_id` | `number \| null` | No | — |
+| `folder_name` | `string \| null` | No | — |
+| `shared_link` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  attachment_uuid: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid: string,
+  submitter_uuid: string,
+  name?: string | null,
+  type: string,
+  required?: boolean | null,
+  preferences?: {
+    font_size?: number | null,
+    font_type?: string | null,
+    font?: string | null,
+    color?: string | null,
+    background?: string | null,
+    align?: string | null,
+    valign?: string | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: string | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  } | null,
+  areas?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    attachment_uuid: string,
+    page: number
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="submitters full type">
+
+```text
+{
+  name: string,
+  uuid: string
+}[]
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id: number,
+  first_name?: string | null,
+  last_name?: string | null,
+  email: string
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  id: number,
+  uuid: string,
+  url: string,
+  preview_image_url?: string | null,
+  filename: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Rename a template, move it to a folder, rename its roles, or archive and restore it with the archived flag
+
+**Risk:** `write`
+
+```ts
+await corsair.docuseal.api.templates.update({ id: 123456, name: 'Rental agreement v2', folder_name: 'Legal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The resource id. |
+| `name` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `folder_name` | `string` | No | — |
+| `roles` | `string[]` | No | Rename the signing roles, in order. |
+| `archived` | `boolean` | No | True archives the template; false restores an archived one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## updateDocuments
+
+`templates.updateDocuments`
+
+Add, replace or remove the documents attached to a template, or merge them into one PDF; a removed document can only come back by uploading it again; may require a paid (Pro) plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docuseal.api.templates.updateDocuments({ id: 123456, documents: [{ html: '<p>Appendix</p>', position: 0, replace: true }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The template whose documents change. |
+| `documents` | `object[]` | No | Add, replace or remove documents on the template; leave out to only merge the existing ones. |
+| `merge` | `boolean` | No | Merge all of the template's documents into one PDF. DocuSeal defaults to false. |
+
+Add, replace or remove documents on an existing template. `replace: true` replaces the document at `position`; `remove: true` removes the document at `position`, or the one with that `name`; an entry with neither adds a document (at `position`, or at the end). `merge: true` alone merges the existing documents. May require a paid (Pro) plan.
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  name?: string | null,
+  file?: string | null,
+  html?: string | null,
+  position?: number | null,
+  replace?: boolean,
+  remove?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `preferences` | `Record<string, any>` | Yes | — |
+| `schema` | `object[]` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `variables_schema` | `Record<string, any>` | Yes | — |
+| `submitters` | `object[]` | Yes | — |
+| `author_id` | `number` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `folder_id` | `number \| null` | No | — |
+| `folder_name` | `string \| null` | No | — |
+| `shared_link` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  attachment_uuid: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid: string,
+  submitter_uuid: string,
+  name?: string | null,
+  type: string,
+  required?: boolean | null,
+  preferences?: {
+    font_size?: number | null,
+    font_type?: string | null,
+    font?: string | null,
+    color?: string | null,
+    background?: string | null,
+    align?: string | null,
+    valign?: string | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: string | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  } | null,
+  areas?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    attachment_uuid: string,
+    page: number
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="submitters full type">
+
+```text
+{
+  name: string,
+  uuid: string
+}[]
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id: number,
+  first_name?: string | null,
+  last_name?: string | null,
+  email: string
+} | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  id: number,
+  uuid: string,
+  url: string,
+  preview_image_url?: string | null,
+  filename: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,285 @@
+---
+title: "TikTok Ads API: Playables"
+sidebarTitle: "Playables"
+description: "TikTok Ads API reference for Playables: 5 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`playables.delete`
+
+Use this endpoint to delete a playable asset. Only saved playable assets can be deleted. You can use /playable/save/ to save a playable asset. Permission scope: Creative Management &gt; Playable Ads &gt; Create/Manage Playable Ads.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.playables.delete({ advertiser_id: '7012345678901234567', playable_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `playable_id` | `string` | Yes | Playable asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  playable_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`playables.list`
+
+Use this endpoint to get a list of playable assets. Permission scope: Creative Management &gt; Playable Ads &gt; Read Playable Ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.playables.list({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `playable_id` | `string` | No | Playable asset ID to filter the results by. |
+| `playable_name` | `string` | No | Playable asset name to filter the results by. |
+| `playable_url` | `string` | No | Playable URL. |
+| `status` | `string` | No | Playable asset status . Enum values:`AUDIT_FAIL`, `AUDIT_SUCCESS`,`VALIDATE_FAIL`,`VALIDATE_SUCCESS`,`VALIDATING`. |
+| `operation_status` | `string` | No | Playable asset operation status. Enum values:`UPLOADED`,`SAVED`,`DELETED`. Default value: `SAVED`. |
+| `page` | `number` | No | Current number of pages. Value range: ≥ 1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-100. Default value: 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      advertiser_id?: any | null,
+      playable_id?: any | null,
+      playable_url?: any | null,
+      playable_name?: any | null,
+      playable_orientation?: any | null,
+      status?: any | null,
+      operation_status?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`playables.save`
+
+Use this endpoint to save a playable asset. Permission scope: Creative Management &gt; Playable Ads &gt; Create/Manage Playable Ads.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.playables.save({ advertiser_id: '7012345678901234567', playable_id: '7012345678901230000', playable_name: 'Trail run mini game' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `playable_id` | `string` | Yes | Playable asset ID. |
+| `playable_name` | `string` | Yes | Playable asset name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  playable_id?: any | null,
+  playable_url?: any | null,
+  playable_name?: any | null,
+  playable_orientation?: any | null,
+  status?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`playables.upload`
+
+Use this endpoint to upload a playable asset. Permission scope: Creative Management &gt; Playable Ads &gt; Create/Manage Playable Ads.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.playables.upload({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `upload_type` | `string` | No | The way you upload your playable assets. Enum values: `UPLOAD_BY_FILE`, `UPLOAD_BY_FILE_ID`. Default value: `UPLOAD_BY_FILE`. |
+| `playable_package` | `string \| object \| custom` | No | Required when `upload_type` is `UPLOAD_BY_FILE`. The playable asset file. Specification requirements: 1. The format is ZIP, and the size is no more than 5 MB. 2. Playable JS-SDK has been accessed, and the calling method is `window.openAppStore();` 3. |
+| `file_id` | `string` | No | Required when `upload_type` is `UPLOAD_BY_FILE_ID`. The `file_id` of the file that you want to upload. This field is for files that are uploaded to the file repository. You can get `file_id` via the Files endpoints. |
+
+<AccordionGroup>
+<Accordion title="playable_package full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  playable_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`playables.validate`
+
+Use this endpoint to check the validation and audit status of the uploaded playable asset. Permission scope: Creative Management &gt; Playable Ads &gt; Read Playable Ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.playables.validate({ advertiser_id: '7012345678901234567', playable_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `playable_id` | `string` | Yes | Playable asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  playable_id?: any | null,
+  playable_url?: any | null,
+  playable_orientation?: any | null,
+  status?: any | null,
+  fail_message?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,265 @@
+---
+title: "Snyk API: Dep Graphs"
+sidebarTitle: "Dep Graphs"
+description: "Snyk API reference for Dep Graphs: 2 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## monitor
+
+`depGraphs.monitor`
+
+Experimental: it may change, and Snyk turns it on per account (ask support@snyk.io). The following package managers are supported: deb, gomodules, gradle, maven, nuget, paket, pip, rpm, rubygems, cocoapods, npm, yarn. The name of the root node in the dep-graph is used as the project name when creating a project. This should be unique for your organization. In the example given below 'my-maven-app' will be the project name. To inform Snyk that some dependencies in your project have changed ensure subsequent requests use the same root node name. Use this endpoint to monitor a DepGraph data object.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.depGraphs.monitor({
+	depGraph: {
+		schemaVersion: '1.2.0',
+		pkgManager: { name: 'maven' },
+		pkgs: [{
+			id: 'my-maven-app@1.0.0',
+			info: { name: 'my-maven-app', version: '1.0.0' },
+		}, {
+			id: 'ch.qos.logback:logback-core@1.0.13',
+			info: { name: 'ch.qos.logback:logback-core', version: '1.0.13' },
+		}],
+		graph: {
+			rootNodeId: 'root-node',
+			nodes: [{
+				nodeId: 'root-node',
+				pkgId: 'my-maven-app@1.0.0',
+				deps: [{ nodeId: 'ch.qos.logback:logback-core@1.0.13' }],
+			}, {
+				nodeId: 'ch.qos.logback:logback-core@1.0.13',
+				pkgId: 'ch.qos.logback:logback-core@1.0.13',
+				deps: [],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | The organization to test the package with. |
+| `prune-dep-graph` | `boolean` | No | Will prune large dep-graphs by removing identical sub-graphs under a top level dependency. If you receive a 422 error, it's likely that your dep-graph is too large to monitor. Pruning can help reduce the number of repetative paths but still retain at least one fully resolved path to ensure vulnerablities are not missed. |
+| `depGraph` | `object` | Yes | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="depGraph full type">
+
+```text
+{
+  schemaVersion: string,
+  pkgManager: {
+    name: string,
+    repositories?: {
+      alias?: string
+    }[]
+  },
+  pkgs: {
+    id: string,
+    info: {
+      name: string,
+      version: string
+    }
+  }[],
+  graph: {
+    rootNodeId: string,
+    nodes: {
+      nodeId: string,
+      pkgId: string,
+      deps?: {
+        nodeId: string
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  targetFramework?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+
+
+
+---
+
+## test
+
+`depGraphs.test`
+
+Test for issues in a Snyk dependency graph. Experimental: it may change, and Snyk turns it on per account (ask support@snyk.io). The following package managers are supported: deb, gomodules, gradle, maven, nuget, paket, pip, rpm, rubygems, cocoapods, npm, yarn. Use this endpoint to find issues in a DepGraph data object.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.depGraphs.test({
+	depGraph: {
+		schemaVersion: '1.2.0',
+		pkgManager: { name: 'maven' },
+		pkgs: [{
+			id: 'app@1.0.0',
+			info: { name: 'app', version: '1.0.0' },
+		}, {
+			id: 'ch.qos.logback:logback-core@1.0.13',
+			info: { name: 'ch.qos.logback:logback-core', version: '1.0.13' },
+		}],
+		graph: {
+			rootNodeId: 'root-node',
+			nodes: [{
+				nodeId: 'root-node',
+				pkgId: 'app@1.0.0',
+				deps: [{ nodeId: 'ch.qos.logback:logback-core@1.0.13' }],
+			}, {
+				nodeId: 'ch.qos.logback:logback-core@1.0.13',
+				pkgId: 'ch.qos.logback:logback-core@1.0.13',
+				deps: [],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | The organization to test the package with. |
+| `depGraph` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="depGraph full type">
+
+```text
+{
+  schemaVersion: string,
+  pkgManager: {
+    name: string,
+    repositories?: {
+      alias?: string
+    }[]
+  },
+  pkgs: {
+    id: string,
+    info: {
+      name: string,
+      version: string
+    }
+  }[],
+  graph: {
+    rootNodeId: string,
+    nodes: {
+      nodeId: string,
+      pkgId: string,
+      deps?: {
+        nodeId: string
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `packageManager` | `string \| null` | No | — |
+| `issuesData` | `object \| null` | No | — |
+| `issues` | `object[] \| null` | No | — |
+| `org` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="issuesData full type">
+
+```text
+{
+  SNYK-JAVA-CHQOSLOGBACK-30208?: {
+    CVSSv3?: string | null,
+    credit?: string[] | null,
+    cvssScore?: number | null,
+    description?: string | null,
+    disclosureTime?: string | null,
+    fixedIn?: string[] | null,
+    id?: string | null,
+    identifiers?: {
+      CVE?: string[] | null,
+      CWE?: string[] | null
+    } | null,
+    language?: string | null,
+    mavenModuleName?: {
+      artifactId?: string | null,
+      groupId?: string | null
+    } | null,
+    moduleName?: string | null,
+    packageManager?: string | null,
+    packageName?: string | null,
+    patches?: string[] | null,
+    semver?: {
+      vulnerable?: string[] | null
+    } | null,
+    severity?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  pkgName?: string | null,
+  pkgVersion?: string | null,
+  issueId?: string | null,
+  fixInfo?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="org full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

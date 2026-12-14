@@ -1,0 +1,160 @@
+---
+title: "Deputy API: Subscription"
+sidebarTitle: "Subscription"
+description: "Deputy API reference for Subscription: 3 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`subscription.get`
+
+Get product subscription details.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.subscription.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `currentPlan` | `object \| null` | No | — |
+| `features` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currentPlan full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  paywall?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    cta?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAddOns
+
+`subscription.listAddOns`
+
+Get all add on products details.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.subscription.listAddOns({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `productAddOns` | `object[] \| null` | No | — |
+| `availableProductAddOns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="productAddOns full type">
+
+```text
+{
+  planIdentifier?: string | null,
+  trialAvailable?: boolean | null,
+  status?: string | null,
+  trialStartDate?: string | null,
+  trialEndDate?: string | null,
+  terminationDate?: string | null,
+  canAccess?: boolean | null,
+  parentAddOn?: string | null,
+  equivalentPaymentFrequencyPlans?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="availableProductAddOns full type">
+
+```text
+{
+  name?: string | null,
+  identifier?: string | null,
+  trialDays?: number | null,
+  prices?: Record<string, {
+    plans?: Record<string, {
+      price?: number | null,
+      priceInactive?: number | null,
+      period?: string | null
+    }> | null
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAddOns
+
+`subscription.updateAddOns`
+
+Update. It changes the account's paid add-ons, which changes what Deputy bills.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.subscription.updateAddOns({ productIdentifier: 'deputy-hr', isTrial: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productIdentifier` | `string` | No | — |
+| `isTrial` | `boolean` | No | — |
+| `promoCode` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+

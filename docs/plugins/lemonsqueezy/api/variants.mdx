@@ -1,0 +1,213 @@
+---
+title: "Lemon Squeezy API: Variants"
+sidebarTitle: "Variants"
+description: "Lemon Squeezy API reference for Variants: 2 `lemonsqueezy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemon Squeezy API reference](/plugins/lemonsqueezy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`variants.get`
+
+Read one variant, with its license settings and checkout links
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.variants.get({ variantId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variantId` | `string` | Yes | The variant id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    product_id?: number | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    has_license_keys?: boolean | null,
+    license_activation_limit?: number | null,
+    is_license_limit_unlimited?: boolean | null,
+    license_length_value?: number | null,
+    license_length_unit?: string | null,
+    is_license_length_unlimited?: boolean | null,
+    sort?: number | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variants.list`
+
+List variants, optionally for one product or status
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.variants.list({ productId: 1, status: 'published' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The page to read, starting at 1. |
+| `pageSize` | `number` | No | Items per page. Lemon Squeezy caps this at 100. |
+| `sort` | `string` | No | Field to sort by, prefixed with `-` for descending, such as `-createdAt`. The allowed fields differ per resource; an unsupported one answers 400. |
+| `include` | `string[]` | No | Related resources to embed, such as ["subscription-items"]. They arrive in the answer's `included` array. |
+| `productId` | `number` | No | Only variants of this product. |
+| `status` | `pending \| draft \| published` | No | Only variants in this status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | Yes | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    product_id?: number | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    has_license_keys?: boolean | null,
+    license_activation_limit?: number | null,
+    is_license_limit_unlimited?: boolean | null,
+    license_length_value?: number | null,
+    license_length_unit?: string | null,
+    is_license_length_unlimited?: boolean | null,
+    sort?: number | null,
+    status?: string | null,
+    status_formatted?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page: {
+    currentPage: number,
+    from?: number | null,
+    lastPage: number,
+    perPage: number,
+    to?: number | null,
+    total?: number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

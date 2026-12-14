@@ -1,0 +1,422 @@
+---
+title: "Procore API: Resource Requests"
+sidebarTitle: "Resource Requests"
+description: "Procore API reference for Resource Requests: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOnProject
+
+`resourceRequests.createOnProject`
+
+Create a Resource Request on a Project. Creates a new Resource Request for a specified project within a given company. Resource requests can be based on work hours (start_time and end_time) or percent allocation (percent_allocated).
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourceRequests.createOnProject({
+	company_id: 8,
+	project_id: 6778,
+	start_day: '2023-06-11T00:00:00Z',
+	end_day: '2023-06-19T00:00:00Z',
+	start_time: '7:30 am',
+	end_time: '3:30 pm',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `start_day` | `string` | Yes | The first day the requested resource is needed (ISO 8601). |
+| `end_day` | `string` | Yes | The last day the requested resource is needed (ISO 8601). |
+| `start_time` | `string` | No | Start time of the request (HH:MM am/pm format). |
+| `end_time` | `string` | No | End time of the request (HH:MM am/pm format). |
+| `percent_allocated` | `number` | No | Allocation percentage if the request is not hour-based. |
+| `quantity` | `number` | No | Number of resource requests to create. |
+| `job_title_id` | `string` | No | Job Title UUID for this request. |
+| `category_id` | `string` | No | UUID of the Project Category. |
+| `subcategory_id` | `string` | No | UUID of the Project Subcategory. |
+| `state_id` | `string` | No | UUID of the Assignment State. |
+| `work_scope_text` | `string` | No | Scope of Work for the Resource Request. |
+| `instruction_text` | `string` | No | Instructions for the Resource Request. |
+| `tag_ids` | `string[]` | No | Array of UUIDs representing Tags. |
+| `work_days` | `object` | No | Object to control working days (Sunday - Saturday as 0-6 index). |
+
+<AccordionGroup>
+<Accordion title="work_days full type">
+
+```text
+{
+  0?: boolean,
+  1?: boolean,
+  2?: boolean,
+  3?: boolean,
+  4?: boolean,
+  5?: boolean,
+  6?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `start_day` | `string \| number \| null` | No | — |
+| `end_day` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `percent_allocated` | `number \| string \| null` | No | — |
+| `work_days` | `object \| null` | No | — |
+| `job_title_id` | `string \| number \| null` | No | — |
+| `category_id` | `string \| number \| null` | No | — |
+| `subcategory_id` | `string \| number \| null` | No | — |
+| `work_scope_text` | `string \| number \| null` | No | — |
+| `instruction_text` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_days full type">
+
+```text
+{
+  0?: boolean | null,
+  1?: boolean | null,
+  2?: boolean | null,
+  3?: boolean | null,
+  4?: boolean | null,
+  5?: boolean | null,
+  6?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`resourceRequests.delete`
+
+Delete a Resource Request. Deletes an existing Resource Request within a company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.resourceRequests.delete({ company_id: 8, request_id: '00000000-0000-0000-4000-00018237fb7c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `request_id` | `string` | Yes | Unique identifier for the Resource Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listForProject
+
+`resourceRequests.listForProject`
+
+Get All Resource Requests for a Single Project. Retrieves all Resource Requests for a specified Project within a company. This is a pageable endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourceRequests.listForProject({ company_id: 8, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `project_id` | `number` | Yes | Unique identifier for the project |
+| `page` | `number` | No | This is a **0-based index** representing the page slice of the data you want to retrieve. Each page contains up to **400 items**. ### **📌 Pageable Endpoints** People endpoints that return multiple records **support pagination**. It is recommended to use this feature to prevent network timeouts from excessively large data requests. ### **📌 Response Structure** A successful response will include the following properties: - **`possible_pages`** *(integer)* → Total number of pages available to retrieve all data. - **`current_page`** *(integer)* → The **0-based index** of the page retrieved. - **`data`** *(array)* → List of records returned for the requested page (up to 400 items per page). If a **page value exceeds** `possible_pages`, the `data` property will return an **empty array**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  possible_pages?: number | string | null,
+  current_page?: number | string | null,
+  data?: {
+    id?: string | number | null,
+    creator_id?: string | number | null | null,
+    project_id?: string | number | null,
+    start_day?: string | number | null,
+    end_day?: string | number | null,
+    start_time?: string | number | null,
+    end_time?: string | number | null,
+    percent_allocated?: number | string | null | null,
+    job_title_id?: string | number | null | null,
+    category_id?: string | number | null | null,
+    subcategory_id?: string | number | null | null,
+    state_id?: string | number | null | null,
+    work_scope_text?: string | number | null | null,
+    instruction_text?: string | number | null | null,
+    work_days?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProjectsInGroup
+
+`resourceRequests.listForProjectsInGroup`
+
+Get All Resource Requests for Projects in a Single Group. Retrieves all Resource Requests for projects within a specified group. This is a pageable endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourceRequests.listForProjectsInGroup({ company_id: 8, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+| `page` | `number` | No | This is a **0-based index** representing the page slice of the data you want to retrieve. Each page contains up to **400 items**. ### **📌 Pageable Endpoints** People endpoints that return multiple records **support pagination**. It is recommended to use this feature to prevent network timeouts from excessively large data requests. ### **📌 Response Structure** A successful response will include the following properties: - **`possible_pages`** *(integer)* → Total number of pages available to retrieve all data. - **`current_page`** *(integer)* → The **0-based index** of the page retrieved. - **`data`** *(array)* → List of records returned for the requested page (up to 400 items per page). If a **page value exceeds** `possible_pages`, the `data` property will return an **empty array**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  possible_pages?: number | string | null,
+  current_page?: number | string | null,
+  data?: {
+    id?: string | number | null,
+    creator_id?: string | number | null | null,
+    project_id?: string | number | null,
+    start_day?: string | number | null,
+    end_day?: string | number | null,
+    start_time?: string | number | null,
+    end_time?: string | number | null,
+    percent_allocated?: number | string | null | null,
+    job_title_id?: string | number | null | null,
+    category_id?: string | number | null | null,
+    subcategory_id?: string | number | null | null,
+    state_id?: string | number | null | null,
+    work_scope_text?: string | number | null | null,
+    instruction_text?: string | number | null | null,
+    work_days?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInCompany
+
+`resourceRequests.listInCompany`
+
+Get All Resource Requests in a Company. Retrieves all Resource Requests across a company. This is a pageable endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.resourceRequests.listInCompany({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `page` | `number` | No | This is a **0-based index** representing the page slice of the data you want to retrieve. Each page contains up to **400 items**. ### **📌 Pageable Endpoints** People endpoints that return multiple records **support pagination**. It is recommended to use this feature to prevent network timeouts from excessively large data requests. ### **📌 Response Structure** A successful response will include the following properties: - **`possible_pages`** *(integer)* → Total number of pages available to retrieve all data. - **`current_page`** *(integer)* → The **0-based index** of the page retrieved. - **`data`** *(array)* → List of records returned for the requested page (up to 400 items per page). If a **page value exceeds** `possible_pages`, the `data` property will return an **empty array**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  possible_pages?: number | string | null,
+  current_page?: number | string | null,
+  data?: {
+    id?: string | number | null,
+    creator_id?: string | number | null | null,
+    project_id?: string | number | null,
+    start_day?: string | number | null,
+    end_day?: string | number | null,
+    start_time?: string | number | null,
+    end_time?: string | number | null,
+    percent_allocated?: number | string | null | null,
+    job_title_id?: string | number | null | null,
+    category_id?: string | number | null | null,
+    subcategory_id?: string | number | null | null,
+    state_id?: string | number | null | null,
+    work_scope_text?: string | number | null | null,
+    instruction_text?: string | number | null | null,
+    work_days?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`resourceRequests.update`
+
+Update a Single Resource Request. Updates an existing Resource Request within a company. Only specified properties in the request body will be updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.resourceRequests.update({ company_id: 8, request_id: '00000000-0000-0000-4000-00018237fb7c', start_day: '2023-06-11T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `request_id` | `string` | Yes | Unique identifier for the Resource Request. |
+| `start_day` | `string` | No | The first day the requested resource is needed (ISO 8601). |
+| `end_day` | `string` | No | The last day the requested resource is needed (ISO 8601). |
+| `start_time` | `string` | No | Start time of the request (HH:MM am/pm format). |
+| `end_time` | `string` | No | End time of the request (HH:MM am/pm format). |
+| `percent_allocated` | `number` | No | Allocation percentage if the request is not hour-based. |
+| `job_title_id` | `string` | No | Job Title UUID for this request. |
+| `category_id` | `string` | No | UUID of the Project Category. |
+| `subcategory_id` | `string` | No | UUID of the Project Subcategory. |
+| `state_id` | `string` | No | UUID of the Assignment State. |
+| `work_scope_text` | `string` | No | Scope of Work for the Resource Request. |
+| `instruction_text` | `string` | No | Instructions for the Resource Request. |
+| `work_days` | `object` | No | Object to control working days (Sunday - Saturday as 0-6 index). |
+
+<AccordionGroup>
+<Accordion title="work_days full type">
+
+```text
+{
+  0?: boolean,
+  1?: boolean,
+  2?: boolean,
+  3?: boolean,
+  4?: boolean,
+  5?: boolean,
+  6?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `start_day` | `string \| number \| null` | No | — |
+| `end_day` | `string \| number \| null` | No | — |
+| `start_time` | `string \| number \| null` | No | — |
+| `end_time` | `string \| number \| null` | No | — |
+| `percent_allocated` | `number \| string \| null` | No | — |
+| `work_days` | `object \| null` | No | — |
+| `job_title_id` | `string \| number \| null` | No | — |
+| `category_id` | `string \| number \| null` | No | — |
+| `subcategory_id` | `string \| number \| null` | No | — |
+| `work_scope_text` | `string \| number \| null` | No | — |
+| `instruction_text` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_days full type">
+
+```text
+{
+  0?: boolean | null,
+  1?: boolean | null,
+  2?: boolean | null,
+  3?: boolean | null,
+  4?: boolean | null,
+  5?: boolean | null,
+  6?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

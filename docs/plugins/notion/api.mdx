@@ -8,1614 +8,183 @@ description: "API reference for the Notion plugin in Corsair: every `notion.api.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+Notion has 74 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Agents
+
+Reference: [Agents](/plugins/notion/api/agents)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agents.batch`](/plugins/notion/api/agents#batch) | `destructive` | Apply many agent changes (update_status, update_credit_limit, delete) in one async task; poll it with asyncTasks.get. |
+| [`agents.delete`](/plugins/notion/api/agents#delete) | `destructive` | Soft-delete a Custom Agent. |
+| [`agents.get`](/plugins/notion/api/agents#get) | `read` | One Custom Agent's settings, triggers and connections. |
+| [`agents.getInsights`](/plugins/notion/api/agents#getinsights) | `read` | Credits used and runs completed by an agent in a time range (unix seconds). |
+| [`agents.query`](/plugins/notion/api/agents#query) | `read` | Find the Custom Agents shared with this connection (and, with a personal access token, its user's agents plus the personal agent notion_ai). |
+| [`agents.update`](/plugins/notion/api/agents#update) | `write` | Change a Custom Agent's name, description, model or status (active or disabled). |
+| [`agents.updateCreditLimit`](/plugins/notion/api/agents#updatecreditlimit) | `write` | Set or clear (null) a Custom Agent's credit limit. |
+
+## Async Tasks
+
+Reference: [Async Tasks](/plugins/notion/api/async-tasks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`asyncTasks.get`](/plugins/notion/api/async-tasks#get) | `read` | Status and result of an async task (from pages.updateMarkdown with allow_async, or agents.batch). |
+
 ## Blocks
 
-### appendBlock
+Reference: [Blocks](/plugins/notion/api/blocks)
 
-`blocks.appendBlock`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`blocks.appendBlock`](/plugins/notion/api/blocks#appendblock) | `write` | Append new blocks to a block or page |
+| [`blocks.delete`](/plugins/notion/api/blocks#delete) | `destructive` | Send a block, or a page by its id, to trash. |
+| [`blocks.get`](/plugins/notion/api/blocks#get) | `read` | One block by id. |
+| [`blocks.getManyChildBlocks`](/plugins/notion/api/blocks#getmanychildblocks) | `read` | Page body as blocks, one level only. |
+| [`blocks.update`](/plugins/notion/api/blocks#update) | `destructive` | Change a block's content (send the object under its type, e.g. |
 
-Append new blocks to a block or page
+## Comments
 
-**Risk:** `write`
+Reference: [Comments](/plugins/notion/api/comments)
 
-```ts
-await corsair.notion.api.blocks.appendBlock({});
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`comments.create`](/plugins/notion/api/comments#create) | `destructive` | Start a discussion on a page or block with parent, or reply to one with discussion_id (one of the two, not both). |
+| [`comments.delete`](/plugins/notion/api/comments#delete) | `destructive` | Delete a comment created by the connection. |
+| [`comments.get`](/plugins/notion/api/comments#get) | `read` | Retrieve one comment by ID. |
+| [`comments.list`](/plugins/notion/api/comments#list) | `read` | List unresolved comments on a page or block. |
+| [`comments.update`](/plugins/notion/api/comments#update) | `write` | Edit the content of a comment created by the connection. |
 
-**Input**
+## Custom Emojis
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `block_id` | `string` | Yes | — |
-| `children` | `object[]` | Yes | — |
+Reference: [Custom Emojis](/plugins/notion/api/custom-emojis)
 
-<AccordionGroup>
-<Accordion title="children full type">
-
-```ts
-{
-  object: block,
-  id: string,
-  type: string,
-  created_time?: string,
-  created_by?: {
-    object: user,
-    id: string
-  },
-  last_edited_time?: string,
-  last_edited_by?: {
-    object: user,
-    id: string
-  },
-  archived?: boolean,
-  has_children?: boolean,
-  parent?: {
-    type: workspace,
-    workspace: boolean
-  } | {
-    type: page_id,
-    page_id: string
-  } | {
-    type: database_id,
-    database_id: string
-  } | {
-    type: block_id,
-    block_id: string
-  }
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `list` | Yes | — |
-| `results` | `object[]` | Yes | — |
-| `next_cursor` | `string \| null` | Yes | — |
-| `has_more` | `boolean` | Yes | — |
-| `type` | `string` | No | — |
-| `page_or_database` | `Record<string, any>` | No | — |
-| `request_id` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  object: block,
-  id: string,
-  type: string,
-  created_time?: string,
-  created_by?: {
-    object: user,
-    id: string
-  },
-  last_edited_time?: string,
-  last_edited_by?: {
-    object: user,
-    id: string
-  },
-  archived?: boolean,
-  has_children?: boolean,
-  parent?: {
-    type: workspace,
-    workspace: boolean
-  } | {
-    type: page_id,
-    page_id: string
-  } | {
-    type: database_id,
-    database_id: string
-  } | {
-    type: block_id,
-    block_id: string
-  }
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getManyChildBlocks
-
-`blocks.getManyChildBlocks`
-
-Page body as blocks, one level only. Call again with the id of any block that has has_children true. Pass the page id as block_id for top-level content. Up to 100 blocks per call; while has_more is true, pass next_cursor as start_cursor
-
-**Risk:** `read`
-
-```ts
-await corsair.notion.api.blocks.getManyChildBlocks({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `block_id` | `string` | Yes | Block id, or a page id for the top level of that page. |
-| `start_cursor` | `string` | No | next_cursor from the previous response; omit for the first page. |
-| `page_size` | `number` | No | Default and maximum 100. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `list` | Yes | — |
-| `results` | `object[]` | Yes | — |
-| `next_cursor` | `string \| null` | Yes | — |
-| `has_more` | `boolean` | Yes | — |
-| `type` | `string` | No | — |
-| `page_or_database` | `Record<string, any>` | No | — |
-| `request_id` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  object: block,
-  id: string,
-  type: string,
-  created_time?: string,
-  created_by?: {
-    object: user,
-    id: string
-  },
-  last_edited_time?: string,
-  last_edited_by?: {
-    object: user,
-    id: string
-  },
-  archived?: boolean,
-  has_children?: boolean,
-  parent?: {
-    type: workspace,
-    workspace: boolean
-  } | {
-    type: page_id,
-    page_id: string
-  } | {
-    type: database_id,
-    database_id: string
-  } | {
-    type: block_id,
-    block_id: string
-  }
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customEmojis.list`](/plugins/notion/api/custom-emojis#list) | `read` | Custom emojis in the workspace; name finds one by its exact name. |
 
 ## Database Pages
 
-### createDatabasePage
-
-`databasePages.createDatabasePage`
-
-Create a new page in a database
-
-**Risk:** `write`
-
-```ts
-await corsair.notion.api.databasePages.createDatabasePage({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database_id` | `string` | Yes | — |
-| `properties` | `Record<string, any>` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `page` | Yes | — |
-| `id` | `string` | Yes | — |
-| `created_time` | `string` | Yes | — |
-| `created_by` | `object` | No | — |
-| `last_edited_time` | `string` | Yes | — |
-| `last_edited_by` | `object` | No | — |
-| `cover` | `object \| null` | No | — |
-| `icon` | `object \| null` | No | — |
-| `parent` | `object` | Yes | — |
-| `archived` | `boolean` | Yes | — |
-| `in_trash` | `boolean` | No | — |
-| `is_locked` | `boolean` | No | — |
-| `properties` | `Record<string, any>` | Yes | — |
-| `url` | `string` | Yes | — |
-| `public_url` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="created_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="last_edited_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="cover full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  file?: {
-    url: string
-  }
-} | null
-```
-</Accordion>
-
-<Accordion title="icon full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  emoji?: string
-} | null
-```
-</Accordion>
-
-<Accordion title="parent full type">
-
-```ts
-{
-  type: workspace,
-  workspace: boolean
-} | {
-  type: page_id,
-  page_id: string
-} | {
-  type: database_id,
-  database_id: string
-} | {
-  type: block_id,
-  block_id: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getDatabasePage
-
-`databasePages.getDatabasePage`
-
-Properties of any page by id, not its body; read the body with blocks.getManyChildBlocks using the page id
-
-**Risk:** `read`
-
-```ts
-await corsair.notion.api.databasePages.getDatabasePage({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `page` | Yes | — |
-| `id` | `string` | Yes | — |
-| `created_time` | `string` | Yes | — |
-| `created_by` | `object` | No | — |
-| `last_edited_time` | `string` | Yes | — |
-| `last_edited_by` | `object` | No | — |
-| `cover` | `object \| null` | No | — |
-| `icon` | `object \| null` | No | — |
-| `parent` | `object` | Yes | — |
-| `archived` | `boolean` | Yes | — |
-| `in_trash` | `boolean` | No | — |
-| `is_locked` | `boolean` | No | — |
-| `properties` | `Record<string, any>` | Yes | — |
-| `url` | `string` | Yes | — |
-| `public_url` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="created_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="last_edited_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="cover full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  file?: {
-    url: string
-  }
-} | null
-```
-</Accordion>
-
-<Accordion title="icon full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  emoji?: string
-} | null
-```
-</Accordion>
-
-<Accordion title="parent full type">
-
-```ts
-{
-  type: workspace,
-  workspace: boolean
-} | {
-  type: page_id,
-  page_id: string
-} | {
-  type: database_id,
-  database_id: string
-} | {
-  type: block_id,
-  block_id: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getManyDatabasePages
-
-`databasePages.getManyDatabasePages`
-
-Rows of one database, properties only. Read property names with databases.getDatabase first; a 404 means the database id is wrong or the database is not shared with the integration
-
-**Risk:** `read`
-
-```ts
-await corsair.notion.api.databasePages.getManyDatabasePages({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database_id` | `string` | Yes | — |
-| `filter` | `any` | No | &#123;"property":"Status","select":&#123;"equals":"Done"&#125;&#125;: the inner key is the property type. Combine with &#123;"and":[...]&#125; or &#123;"or":[...]&#125;. |
-| `sorts` | `any[]` | No | [&#123;"property":"Due","direction":"ascending"&#125;] |
-| `start_cursor` | `string` | No | — |
-| `page_size` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `list` | Yes | — |
-| `results` | `object[]` | Yes | — |
-| `next_cursor` | `string \| null` | Yes | — |
-| `has_more` | `boolean` | Yes | — |
-| `type` | `string` | No | — |
-| `page_or_database` | `Record<string, any>` | No | — |
-| `request_id` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  object: page,
-  id: string,
-  created_time: string,
-  created_by?: {
-    object: user,
-    id: string
-  },
-  last_edited_time: string,
-  last_edited_by?: {
-    object: user,
-    id: string
-  },
-  cover?: {
-    type: string,
-    external?: {
-      url: string
-    },
-    file?: {
-      url: string
-    }
-  } | null,
-  icon?: {
-    type: string,
-    external?: {
-      url: string
-    },
-    emoji?: string
-  } | null,
-  parent: {
-    type: workspace,
-    workspace: boolean
-  } | {
-    type: page_id,
-    page_id: string
-  } | {
-    type: database_id,
-    database_id: string
-  } | {
-    type: block_id,
-    block_id: string
-  },
-  archived: boolean,
-  in_trash?: boolean,
-  is_locked?: boolean,
-  properties: Record<string, any>,
-  url: string,
-  public_url?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### updateDatabasePage
-
-`databasePages.updateDatabasePage`
-
-Update properties of a database page
-
-**Risk:** `write`
-
-```ts
-await corsair.notion.api.databasePages.updateDatabasePage({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page_id` | `string` | Yes | — |
-| `properties` | `Record<string, any>` | No | — |
-| `archived` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `page` | Yes | — |
-| `id` | `string` | Yes | — |
-| `created_time` | `string` | Yes | — |
-| `created_by` | `object` | No | — |
-| `last_edited_time` | `string` | Yes | — |
-| `last_edited_by` | `object` | No | — |
-| `cover` | `object \| null` | No | — |
-| `icon` | `object \| null` | No | — |
-| `parent` | `object` | Yes | — |
-| `archived` | `boolean` | Yes | — |
-| `in_trash` | `boolean` | No | — |
-| `is_locked` | `boolean` | No | — |
-| `properties` | `Record<string, any>` | Yes | — |
-| `url` | `string` | Yes | — |
-| `public_url` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="created_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="last_edited_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="cover full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  file?: {
-    url: string
-  }
-} | null
-```
-</Accordion>
-
-<Accordion title="icon full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  emoji?: string
-} | null
-```
-</Accordion>
-
-<Accordion title="parent full type">
-
-```ts
-{
-  type: workspace,
-  workspace: boolean
-} | {
-  type: page_id,
-  page_id: string
-} | {
-  type: database_id,
-  database_id: string
-} | {
-  type: block_id,
-  block_id: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+Reference: [Database Pages](/plugins/notion/api/database-pages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`databasePages.createDatabasePage`](/plugins/notion/api/database-pages#createdatabasepage) | `write` | Create a new page in a database |
+| [`databasePages.getDatabasePage`](/plugins/notion/api/database-pages#getdatabasepage) | `read` | Properties of any page by id, not its body; read the body with blocks.getManyChildBlocks using the page id |
+| [`databasePages.getManyDatabasePages`](/plugins/notion/api/database-pages#getmanydatabasepages) | `read` | Rows of one database, properties only. |
+| [`databasePages.updateDatabasePage`](/plugins/notion/api/database-pages#updatedatabasepage) | `write` | Update properties of a database page |
 
 ## Databases
 
-### getDatabase
+Reference: [Databases](/plugins/notion/api/databases)
 
-`databases.getDatabase`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`databases.create`](/plugins/notion/api/databases#create) | `write` | Create a database (with its first data source) under a page, or at the workspace level with a public integration. |
+| [`databases.getDatabase`](/plugins/notion/api/databases#getdatabase) | `read` | Get info about a database |
+| [`databases.getManyDatabases`](/plugins/notion/api/databases#getmanydatabases) | `read` | List databases accessible to the integration |
+| [`databases.listDataSources`](/plugins/notion/api/databases#listdatasources) | `read` | List data source IDs and names in one database. |
+| [`databases.searchDatabase`](/plugins/notion/api/databases#searchdatabase) | `read` | Search databases by title only. |
+| [`databases.update`](/plugins/notion/api/databases#update) | `destructive` | Change a database's title, description, icon, cover, inline state or lock, move it, or send it to trash. |
 
-Get info about a database
+## Data Sources
 
-**Risk:** `read`
+Reference: [Data Sources](/plugins/notion/api/data-sources)
 
-```ts
-await corsair.notion.api.databases.getDatabase({});
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dataSources.create`](/plugins/notion/api/data-sources#create) | `write` | Create a data source in an existing database. |
+| [`dataSources.createPage`](/plugins/notion/api/data-sources#createpage) | `write` | Create a row with properties matching the selected data source. |
+| [`dataSources.get`](/plugins/notion/api/data-sources#get) | `read` | Retrieve a data source and its property schema. |
+| [`dataSources.listTemplates`](/plugins/notion/api/data-sources#listtemplates) | `read` | List page templates for a data source. |
+| [`dataSources.query`](/plugins/notion/api/data-sources#query) | `read` | Query rows with filters, sorting and pagination. |
+| [`dataSources.search`](/plugins/notion/api/data-sources#search) | `read` | Find accessible data sources by title, with cursor pagination. |
+| [`dataSources.update`](/plugins/notion/api/data-sources#update) | `destructive` | Change a data source schema, move it, or send it to trash. |
 
-**Input**
+## File Uploads
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database_id` | `string` | Yes | — |
+Reference: [File Uploads](/plugins/notion/api/file-uploads)
 
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`fileUploads.complete`](/plugins/notion/api/file-uploads#complete) | `write` | Finish a multi_part file upload after every part was sent. |
+| [`fileUploads.create`](/plugins/notion/api/file-uploads#create) | `write` | Start a file upload: single_part (up to 20 MB, then fileUploads.send), multi_part (fileUploads.send per part, then fileUploads.complete) or… |
+| [`fileUploads.get`](/plugins/notion/api/file-uploads#get) | `read` | One file upload and its status. |
+| [`fileUploads.list`](/plugins/notion/api/file-uploads#list) | `read` | File uploads made by this connection, newest first. |
+| [`fileUploads.send`](/plugins/notion/api/file-uploads#send) | `write` | Send the file bytes (multipart) for a file upload. |
 
+## Meeting Notes
 
-**Output**
+Reference: [Meeting Notes](/plugins/notion/api/meeting-notes)
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `database` | Yes | — |
-| `id` | `string` | Yes | — |
-| `cover` | `object \| null` | No | — |
-| `icon` | `object \| null` | No | — |
-| `created_time` | `string` | Yes | — |
-| `created_by` | `object` | No | — |
-| `last_edited_time` | `string` | Yes | — |
-| `last_edited_by` | `object` | No | — |
-| `title` | `object[]` | Yes | — |
-| `description` | `object[]` | Yes | — |
-| `is_inline` | `boolean` | Yes | — |
-| `properties` | `Record<string, any>` | Yes | — |
-| `parent` | `object` | Yes | — |
-| `url` | `string` | Yes | — |
-| `public_url` | `string \| null` | No | — |
-| `archived` | `boolean` | Yes | — |
-| `in_trash` | `boolean` | No | — |
-
-<AccordionGroup>
-<Accordion title="cover full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  }
-} | null
-```
-</Accordion>
-
-<Accordion title="icon full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  emoji?: string
-} | null
-```
-</Accordion>
-
-<Accordion title="created_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="last_edited_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="title full type">
-
-```ts
-{
-  type: string,
-  text?: {
-    content: string,
-    link?: {
-      url: string
-    } | null
-  },
-  annotations?: {
-    bold?: boolean,
-    italic?: boolean,
-    strikethrough?: boolean,
-    underline?: boolean,
-    code?: boolean,
-    color?: string
-  },
-  plain_text?: string,
-  href?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="description full type">
-
-```ts
-{
-  type: string,
-  text?: {
-    content: string,
-    link?: {
-      url: string
-    } | null
-  },
-  annotations?: {
-    bold?: boolean,
-    italic?: boolean,
-    strikethrough?: boolean,
-    underline?: boolean,
-    code?: boolean,
-    color?: string
-  },
-  plain_text?: string,
-  href?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="parent full type">
-
-```ts
-{
-  type: workspace,
-  workspace: boolean
-} | {
-  type: page_id,
-  page_id: string
-} | {
-  type: database_id,
-  database_id: string
-} | {
-  type: block_id,
-  block_id: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getManyDatabases
-
-`databases.getManyDatabases`
-
-List databases accessible to the integration
-
-**Risk:** `read`
-
-```ts
-await corsair.notion.api.databases.getManyDatabases({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `start_cursor` | `string` | No | — |
-| `page_size` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `list` | Yes | — |
-| `results` | `object[]` | Yes | — |
-| `next_cursor` | `string \| null` | Yes | — |
-| `has_more` | `boolean` | Yes | — |
-| `type` | `string` | No | — |
-| `page_or_database` | `Record<string, any>` | No | — |
-| `request_id` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  object: database,
-  id: string,
-  cover?: {
-    type: string,
-    external?: {
-      url: string
-    }
-  } | null,
-  icon?: {
-    type: string,
-    external?: {
-      url: string
-    },
-    emoji?: string
-  } | null,
-  created_time: string,
-  created_by?: {
-    object: user,
-    id: string
-  },
-  last_edited_time: string,
-  last_edited_by?: {
-    object: user,
-    id: string
-  },
-  title: {
-    type: string,
-    text?: {
-      content: string,
-      link?: {
-        url: string
-      } | null
-    },
-    annotations?: {
-      bold?: boolean,
-      italic?: boolean,
-      strikethrough?: boolean,
-      underline?: boolean,
-      code?: boolean,
-      color?: string
-    },
-    plain_text?: string,
-    href?: string | null
-  }[],
-  description: {
-    type: string,
-    text?: {
-      content: string,
-      link?: {
-        url: string
-      } | null
-    },
-    annotations?: {
-      bold?: boolean,
-      italic?: boolean,
-      strikethrough?: boolean,
-      underline?: boolean,
-      code?: boolean,
-      color?: string
-    },
-    plain_text?: string,
-    href?: string | null
-  }[],
-  is_inline: boolean,
-  properties: Record<string, any>,
-  parent: {
-    type: workspace,
-    workspace: boolean
-  } | {
-    type: page_id,
-    page_id: string
-  } | {
-    type: database_id,
-    database_id: string
-  } | {
-    type: block_id,
-    block_id: string
-  },
-  url: string,
-  public_url?: string | null,
-  archived: boolean,
-  in_trash?: boolean
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### searchDatabase
-
-`databases.searchDatabase`
-
-Search databases by title only. To filter rows inside a database use databasePages.getManyDatabasePages
-
-**Risk:** `read`
-
-```ts
-await corsair.notion.api.databases.searchDatabase({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `query` | `string` | No | Text matched against database titles only. |
-| `sort` | `any` | No | &#123;"timestamp":"last_edited_time","direction":"descending"&#125; |
-| `filter` | `any` | No | Defaults to databases only, &#123;"property":"object","value":"database"&#125;. |
-| `start_cursor` | `string` | No | — |
-| `page_size` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `list` | Yes | — |
-| `results` | `object[]` | Yes | — |
-| `next_cursor` | `string \| null` | Yes | — |
-| `has_more` | `boolean` | Yes | — |
-| `type` | `string` | No | — |
-| `page_or_database` | `Record<string, any>` | No | — |
-| `request_id` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  object: database,
-  id: string,
-  cover?: {
-    type: string,
-    external?: {
-      url: string
-    }
-  } | null,
-  icon?: {
-    type: string,
-    external?: {
-      url: string
-    },
-    emoji?: string
-  } | null,
-  created_time: string,
-  created_by?: {
-    object: user,
-    id: string
-  },
-  last_edited_time: string,
-  last_edited_by?: {
-    object: user,
-    id: string
-  },
-  title: {
-    type: string,
-    text?: {
-      content: string,
-      link?: {
-        url: string
-      } | null
-    },
-    annotations?: {
-      bold?: boolean,
-      italic?: boolean,
-      strikethrough?: boolean,
-      underline?: boolean,
-      code?: boolean,
-      color?: string
-    },
-    plain_text?: string,
-    href?: string | null
-  }[],
-  description: {
-    type: string,
-    text?: {
-      content: string,
-      link?: {
-        url: string
-      } | null
-    },
-    annotations?: {
-      bold?: boolean,
-      italic?: boolean,
-      strikethrough?: boolean,
-      underline?: boolean,
-      code?: boolean,
-      color?: string
-    },
-    plain_text?: string,
-    href?: string | null
-  }[],
-  is_inline: boolean,
-  properties: Record<string, any>,
-  parent: {
-    type: workspace,
-    workspace: boolean
-  } | {
-    type: page_id,
-    page_id: string
-  } | {
-    type: database_id,
-    database_id: string
-  } | {
-    type: block_id,
-    block_id: string
-  },
-  url: string,
-  public_url?: string | null,
-  archived: boolean,
-  in_trash?: boolean
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`meetingNotes.create`](/plugins/notion/api/meeting-notes#create) | `destructive` | Create AI meeting notes (a transcription block) from an uploaded audio or video file. |
+| [`meetingNotes.createPage`](/plugins/notion/api/meeting-notes#createpage) | `write` | Create a full-page meeting note, or get or create the one for a calendar event. |
+| [`meetingNotes.query`](/plugins/notion/api/meeting-notes#query) | `read` | Find AI meeting notes in the workspace with filters, sorts and a limit. |
+| [`meetingNotes.updatePage`](/plugins/notion/api/meeting-notes#updatepage) | `write` | Link a full-page meeting note to a calendar event. |
 
 ## Pages
 
-### archivePage
-
-`pages.archivePage`
-
-Archive (trash) a page
-
-**Risk:** `destructive`
-
-```ts
-await corsair.notion.api.pages.archivePage({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `page` | Yes | — |
-| `id` | `string` | Yes | — |
-| `created_time` | `string` | Yes | — |
-| `created_by` | `object` | No | — |
-| `last_edited_time` | `string` | Yes | — |
-| `last_edited_by` | `object` | No | — |
-| `cover` | `object \| null` | No | — |
-| `icon` | `object \| null` | No | — |
-| `parent` | `object` | Yes | — |
-| `archived` | `boolean` | Yes | — |
-| `in_trash` | `boolean` | No | — |
-| `is_locked` | `boolean` | No | — |
-| `properties` | `Record<string, any>` | Yes | — |
-| `url` | `string` | Yes | — |
-| `public_url` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="created_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="last_edited_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="cover full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  file?: {
-    url: string
-  }
-} | null
-```
-</Accordion>
-
-<Accordion title="icon full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  emoji?: string
-} | null
-```
-</Accordion>
-
-<Accordion title="parent full type">
-
-```ts
-{
-  type: workspace,
-  workspace: boolean
-} | {
-  type: page_id,
-  page_id: string
-} | {
-  type: database_id,
-  database_id: string
-} | {
-  type: block_id,
-  block_id: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### createPage
-
-`pages.createPage`
-
-Create a new page
-
-**Risk:** `write`
-
-```ts
-await corsair.notion.api.pages.createPage({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `parent` | `object` | Yes | — |
-| `properties` | `Record<string, any>` | No | — |
-| `children` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="parent full type">
-
-```ts
-{
-  type: page_id,
-  page_id: string
-} | {
-  type: database_id,
-  database_id: string
-} | {
-  type: workspace,
-  workspace: boolean
-}
-```
-</Accordion>
-
-<Accordion title="children full type">
-
-```ts
-{
-  object: block,
-  id: string,
-  type: string,
-  created_time?: string,
-  created_by?: {
-    object: user,
-    id: string
-  },
-  last_edited_time?: string,
-  last_edited_by?: {
-    object: user,
-    id: string
-  },
-  archived?: boolean,
-  has_children?: boolean,
-  parent?: {
-    type: workspace,
-    workspace: boolean
-  } | {
-    type: page_id,
-    page_id: string
-  } | {
-    type: database_id,
-    database_id: string
-  } | {
-    type: block_id,
-    block_id: string
-  }
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `page` | Yes | — |
-| `id` | `string` | Yes | — |
-| `created_time` | `string` | Yes | — |
-| `created_by` | `object` | No | — |
-| `last_edited_time` | `string` | Yes | — |
-| `last_edited_by` | `object` | No | — |
-| `cover` | `object \| null` | No | — |
-| `icon` | `object \| null` | No | — |
-| `parent` | `object` | Yes | — |
-| `archived` | `boolean` | Yes | — |
-| `in_trash` | `boolean` | No | — |
-| `is_locked` | `boolean` | No | — |
-| `properties` | `Record<string, any>` | Yes | — |
-| `url` | `string` | Yes | — |
-| `public_url` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="created_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="last_edited_by full type">
-
-```ts
-{
-  object: user,
-  id: string
-}
-```
-</Accordion>
-
-<Accordion title="cover full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  file?: {
-    url: string
-  }
-} | null
-```
-</Accordion>
-
-<Accordion title="icon full type">
-
-```ts
-{
-  type: string,
-  external?: {
-    url: string
-  },
-  emoji?: string
-} | null
-```
-</Accordion>
-
-<Accordion title="parent full type">
-
-```ts
-{
-  type: workspace,
-  workspace: boolean
-} | {
-  type: page_id,
-  page_id: string
-} | {
-  type: database_id,
-  database_id: string
-} | {
-  type: block_id,
-  block_id: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### searchPage
-
-`pages.searchPage`
-
-Matches titles only, not page text, and only items shared with the integration, so a miss does not mean the page is absent. Pass filter &#123;"property":"object","value":"page"&#125; for pages only
-
-**Risk:** `read`
-
-```ts
-await corsair.notion.api.pages.searchPage({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `query` | `string` | No | Text matched against page and database titles only. |
-| `sort` | `any` | No | &#123;"timestamp":"last_edited_time","direction":"descending"&#125; |
-| `filter` | `any` | No | Results include pages and databases unless this is &#123;"property":"object","value":"page"&#125;. |
-| `start_cursor` | `string` | No | — |
-| `page_size` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `list` | Yes | — |
-| `results` | `object[]` | Yes | — |
-| `next_cursor` | `string \| null` | Yes | — |
-| `has_more` | `boolean` | Yes | — |
-| `type` | `string` | No | — |
-| `page_or_database` | `Record<string, any>` | No | — |
-| `request_id` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-(
-  {
-    object: page,
-    id: string,
-    created_time: string,
-    created_by?: {
-      object: user,
-      id: string
-    },
-    last_edited_time: string,
-    last_edited_by?: {
-      object: user,
-      id: string
-    },
-    cover?: {
-      type: string,
-      external?: {
-        url: string
-      },
-      file?: {
-        url: string
-      }
-    } | null,
-    icon?: {
-      type: string,
-      external?: {
-        url: string
-      },
-      emoji?: string
-    } | null,
-    parent: {
-      type: workspace,
-      workspace: boolean
-    } | {
-      type: page_id,
-      page_id: string
-    } | {
-      type: database_id,
-      database_id: string
-    } | {
-      type: block_id,
-      block_id: string
-    },
-    archived: boolean,
-    in_trash?: boolean,
-    is_locked?: boolean,
-    properties: Record<string, any>,
-    url: string,
-    public_url?: string | null
-  } | {
-    object: database,
-    id: string,
-    cover?: {
-      type: string,
-      external?: {
-        url: string
-      }
-    } | null,
-    icon?: {
-      type: string,
-      external?: {
-        url: string
-      },
-      emoji?: string
-    } | null,
-    created_time: string,
-    created_by?: {
-      object: user,
-      id: string
-    },
-    last_edited_time: string,
-    last_edited_by?: {
-      object: user,
-      id: string
-    },
-    title: {
-      type: string,
-      text?: {
-        content: string,
-        link?: {
-          url: string
-        } | null
-      },
-      annotations?: {
-        bold?: boolean,
-        italic?: boolean,
-        strikethrough?: boolean,
-        underline?: boolean,
-        code?: boolean,
-        color?: string
-      },
-      plain_text?: string,
-      href?: string | null
-    }[],
-    description: {
-      type: string,
-      text?: {
-        content: string,
-        link?: {
-          url: string
-        } | null
-      },
-      annotations?: {
-        bold?: boolean,
-        italic?: boolean,
-        strikethrough?: boolean,
-        underline?: boolean,
-        code?: boolean,
-        color?: string
-      },
-      plain_text?: string,
-      href?: string | null
-    }[],
-    is_inline: boolean,
-    properties: Record<string, any>,
-    parent: {
-      type: workspace,
-      workspace: boolean
-    } | {
-      type: page_id,
-      page_id: string
-    } | {
-      type: database_id,
-      database_id: string
-    } | {
-      type: block_id,
-      block_id: string
-    },
-    url: string,
-    public_url?: string | null,
-    archived: boolean,
-    in_trash?: boolean
-  }
-)[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+Reference: [Pages](/plugins/notion/api/pages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`pages.archivePage`](/plugins/notion/api/pages#archivepage) | `destructive` | Archive (trash) a page |
+| [`pages.createPage`](/plugins/notion/api/pages#createpage) | `write` | Create a new page |
+| [`pages.get`](/plugins/notion/api/pages#get) | `read` | A page's properties (not its content) on Notion-Version 2026-12-01, where database rows have a data_source_id parent. |
+| [`pages.getMarkdown`](/plugins/notion/api/pages#getmarkdown) | `read` | A page's content as Notion-flavored Markdown (v2). |
+| [`pages.getProperty`](/plugins/notion/api/pages#getproperty) | `read` | One property value of a page. |
+| [`pages.move`](/plugins/notion/api/pages#move) | `write` | Move a page under another page or into a data source. |
+| [`pages.searchPage`](/plugins/notion/api/pages#searchpage) | `read` | Matches titles only, not page text, and only items shared with the integration, so a miss does not mean the page is absent. |
+| [`pages.update`](/plugins/notion/api/pages#update) | `destructive` | Change a page's properties, icon, cover or lock; apply a template; erase_content clears the body and in_trash sends the page to trash. |
+| [`pages.updateMarkdown`](/plugins/notion/api/pages#updatemarkdown) | `destructive` | Edit a page's content with Markdown: type insert_content, update_content (search and replace), replace_content_range or replace_content… |
+
+## Sessions
+
+Reference: [Sessions](/plugins/notion/api/sessions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sessions.cancel`](/plugins/notion/api/sessions#cancel) | `write` | Cancel a session that is queued, running or waiting for an action. |
+| [`sessions.get`](/plugins/notion/api/sessions#get) | `read` | A session's status, title and required actions. |
+| [`sessions.query`](/plugins/notion/api/sessions#query) | `read` | Find agent sessions this connection can read, with filters and sorts. |
+| [`sessions.queryEvents`](/plugins/notion/api/sessions#queryevents) | `read` | Messages, tool calls and status changes in a session, in order. |
+| [`sessions.send`](/plugins/notion/api/sessions#send) | `destructive` | Talk to a Custom Agent: omit session_id with agent_id and message to start a session, give session_id to send another message, or actions… |
+
+## Skills
+
+Reference: [Skills](/plugins/notion/api/skills)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`skills.get`](/plugins/notion/api/skills#get) | `read` | A temporary download URL for a skill directory (instructions and files); the id is the skill page id. |
+| [`skills.getPlugin`](/plugins/notion/api/skills#getplugin) | `read` | A temporary download URL for a plugin directory (its skills and files). |
+| [`skills.listPlugins`](/plugins/notion/api/skills#listplugins) | `read` | Skills plugins available to this connection. |
+| [`skills.upload`](/plugins/notion/api/skills#upload) | `write` | Replace a skill page's files with a gzip-compressed tar archive (up to 20 MiB). |
 
 ## Users
 
-### getManyUsers
+Reference: [Users](/plugins/notion/api/users)
 
-`users.getManyUsers`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`users.getManyUsers`](/plugins/notion/api/users#getmanyusers) | `read` | List all users in the workspace |
+| [`users.getUser`](/plugins/notion/api/users#getuser) | `read` | Get info about a user |
+| [`users.me`](/plugins/notion/api/users#me) | `read` | The bot user of the token in use, with its owner and workspace name. |
 
-List all users in the workspace
+## Views
 
-**Risk:** `read`
+Reference: [Views](/plugins/notion/api/views)
 
-```ts
-await corsair.notion.api.users.getManyUsers({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `start_cursor` | `string` | No | — |
-| `page_size` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `list` | Yes | — |
-| `results` | `object[]` | Yes | — |
-| `next_cursor` | `string \| null` | Yes | — |
-| `has_more` | `boolean` | Yes | — |
-| `type` | `string` | No | — |
-| `page_or_database` | `Record<string, any>` | No | — |
-| `request_id` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```ts
-{
-  object: user,
-  id: string,
-  type: person | bot,
-  name?: string | null,
-  avatar_url?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getUser
-
-`users.getUser`
-
-Get info about a user
-
-**Risk:** `read`
-
-```ts
-await corsair.notion.api.users.getUser({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `user` | Yes | — |
-| `id` | `string` | Yes | — |
-| `type` | `person \| bot` | Yes | — |
-| `name` | `string \| null` | No | — |
-| `avatar_url` | `string \| null` | No | — |
-
-
-
----
-
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`views.create`](/plugins/notion/api/views#create) | `write` | Create a view (table, board, list, calendar, timeline, gallery, form, chart, map, dashboard) on a data source, with optional filter, sorts… |
+| [`views.createQuery`](/plugins/notion/api/views#createquery) | `read` | Run a view's filter and sorts and return the first page of rows (partial pages: ids only) plus a query id. |
+| [`views.delete`](/plugins/notion/api/views#delete) | `destructive` · irreversible | Delete a view from its database. |
+| [`views.deleteQuery`](/plugins/notion/api/views#deletequery) | `write` | Drop a cached view query before it expires. |
+| [`views.get`](/plugins/notion/api/views#get) | `read` | One view with its filter, sorts and configuration. |
+| [`views.getQueryResults`](/plugins/notion/api/views#getqueryresults) | `read` | Another page of results of a view query from views.createQuery. |
+| [`views.list`](/plugins/notion/api/views#list) | `read` | Views of a database (database_id) or data source (data_source_id). |
+| [`views.update`](/plugins/notion/api/views#update) | `write` | Change a view's name, filter, sorts, quick filters or configuration. |

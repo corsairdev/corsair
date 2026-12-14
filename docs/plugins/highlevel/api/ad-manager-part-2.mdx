@@ -1,0 +1,350 @@
+---
+title: "HighLevel API: Ad Manager, part 2 of 2"
+sidebarTitle: "Ad Manager (2/2)"
+description: "HighLevel API reference for Ad Manager, part 2 of 2: 6 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `adManager.adPublishingLinkedinMe.get` to `adManager.adPublishingLinkedinTargeting.search`. Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adPublishingLinkedinMe.get
+
+`adManager.adPublishingLinkedinMe.get`
+
+Get current LinkedIn user.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.adManager.adPublishingLinkedinMe.get({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | LinkedIn member id |
+| `name` | `string \| null` | No | Display name, joined from the profile first and last name |
+| `profilePicture` | `string \| null` | No | Profile photo URL, taken from the largest display image LinkedIn returns |
+
+
+
+---
+
+## adPublishingLinkedinReporting.get
+
+`adManager.adPublishingLinkedinReporting.get`
+
+Get ad analytics (GET /ad-publishing/linkedin/reporting).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.adManager.adPublishingLinkedinReporting.get({ locationId: '5DP41231LkQsiKESj6rh', startDate: '2022-01-11', endDate: '2022-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID |
+| `pivot` | `ACCOUNT \| CAMPAIGN \| CAMPAIGN_GROUP \| CREATIVE` | No | Analytics pivot type |
+| `groupBy` | `day \| month \| year` | No | Time granularity for analytics |
+| `startDate` | `string` | Yes | Start date in yyyy-mm-dd format |
+| `endDate` | `string` | Yes | End date in yyyy-mm-dd format |
+| `entityUrns` | `string` | No | Comma-separated list of entity URNs |
+| `fields` | `(clicks \| oneClickLeads \| costInLocalCurrency \| impressions \| costInUsd \| ctr \| cpc \| cpm \| cpl \| externalWebsitePostClickConversions \| conversionRate)[]` | No | Reporting fields. Pass as comma-separated values on the wire (e.g. ?fields=impressions,clicks). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grouped` | `object[] \| null` | No | One entry per pivot bucket |
+| `totals` | `object \| null` | No | Metrics summed across every bucket |
+
+<AccordionGroup>
+<Accordion title="grouped full type">
+
+```text
+{
+  impressions?: number | null,
+  clicks?: number | null,
+  oneClickLeads?: number | null,
+  externalWebsitePostClickConversions?: number | null,
+  ctr?: number | null | null,
+  cpc?: number | null | null,
+  cpm?: number | null | null,
+  cpl?: number | null | null,
+  conversionRate?: number | null | null,
+  pivotValues?: string[] | null,
+  dateStart?: string | null,
+  dateEnd?: string | null,
+  costInUsd?: string | null,
+  costInLocalCurrency?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  impressions?: number | null,
+  clicks?: number | null,
+  oneClickLeads?: number | null,
+  externalWebsitePostClickConversions?: number | null,
+  ctr?: number | null | null,
+  cpc?: number | null | null,
+  cpm?: number | null | null,
+  cpl?: number | null | null,
+  conversionRate?: number | null | null,
+  costInUsd?: number | null,
+  costInLocalCurrency?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## adPublishingLinkedinReportingCampaignGroup.get
+
+`adManager.adPublishingLinkedinReportingCampaignGroup.get`
+
+Get campaign group reporting.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.adManager.adPublishingLinkedinReportingCampaignGroup.get({
+	campaignGroupId: '87654321',
+	locationId: '5DP41231LkQsiKESj6rh',
+	startDate: '2022-01-11',
+	endDate: '2022-01-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignGroupId` | `string` | Yes | Campaign group identifier |
+| `locationId` | `string` | Yes | Location ID |
+| `startDate` | `string` | Yes | Start date in yyyy-mm-dd format |
+| `endDate` | `string` | Yes | End date in yyyy-mm-dd format |
+| `fields` | `(clicks \| oneClickLeads \| costInLocalCurrency \| impressions \| costInUsd \| ctr \| cpc \| cpm \| cpl \| externalWebsitePostClickConversions \| conversionRate)[]` | No | Reporting fields. Pass as comma-separated values on the wire (e.g. ?fields=impressions,clicks). |
+| `queryCampaignGroupId` | `string` | No | Campaign group ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `impressions` | `number \| null` | No | Impressions |
+| `clicks` | `number \| null` | No | Clicks |
+| `oneClickLeads` | `number \| null` | No | Leads captured through a one-click lead form |
+| `externalWebsitePostClickConversions` | `number \| null` | No | Conversions recorded on an external site after a click |
+| `ctr` | `number \| null \| null` | No | Click-through rate as a percentage, e.g. 1.40 means 1.40%. Null when it cannot be computed. |
+| `cpc` | `number \| null \| null` | No | Cost per click in the account currency. Null when it cannot be computed. |
+| `cpm` | `number \| null \| null` | No | Cost per thousand impressions. Null when it cannot be computed. |
+| `cpl` | `number \| null \| null` | No | Cost per lead. Null when it cannot be computed. |
+| `conversionRate` | `number \| null \| null` | No | Conversion rate as a percentage. Null when it cannot be computed. |
+| `pivotValues` | `string[] \| null` | No | URNs of the entity this row is pivoted on — a sponsored account, campaign group or creative depending on the request. This is not the time bucket; that is carried by `dateStart`/`dateEnd`. |
+| `dateStart` | `string \| null` | No | First day covered by the row |
+| `dateEnd` | `string \| null` | No | Last day covered by the row |
+| `costInUsd` | `string \| null` | No | Spend in USD. Returned as a **string** on grouped rows, unlike in `totals`, and at full source precision — e.g. `899.99999999999988713`. Parse as a decimal rather than a float. |
+| `costInLocalCurrency` | `string \| null` | No | Spend in the account currency. Returned as a **string** on grouped rows, unlike in `totals`, and at full source precision. Parse as a decimal rather than a float. |
+| `_id` | `string \| null` | No | Campaign group record id, as `_id` rather than `id` |
+| `__v` | `number \| null` | No | Mongoose internal version key |
+| `name` | `string \| null` | No | Campaign group name |
+| `locationId` | `string \| null` | No | Location identifier |
+| `linkedInAdAccountId` | `string \| null` | No | LinkedIn ad account id |
+| `publishingStatus` | `string \| null` | No | Publishing status |
+| `objectiveType` | `string \| null` | No | Campaign objective |
+| `adBudgetOptimization` | `string \| null` | No | Budget optimisation mode |
+| `budget` | `object \| null` | No | Budget configuration |
+| `adCampaignGroupId` | `string \| null` | No | LinkedIn campaign group id, set once published |
+| `linkedInError` | `string \| null` | No | Publish or review error. Empty string when there is none. |
+| `createdAt` | `string \| null` | No | Created at |
+| `updatedAt` | `string \| null` | No | Updated at |
+
+<AccordionGroup>
+<Accordion title="budget full type">
+
+```text
+{
+  budgetType?: string | null,
+  amount?: number | null,
+  scheduleStartDate?: string | null,
+  scheduleEndDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## adPublishingLinkedinReportingList.list
+
+`adManager.adPublishingLinkedinReportingList.list`
+
+Get reporting list (GET /ad-publishing/linkedin/reporting/list).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.adManager.adPublishingLinkedinReportingList.list({
+	locationId: '5DP41231LkQsiKESj6rh',
+	listType: 'campaignGroups',
+	campaignId: '507f1f77bcf86cd799439011',
+	campaignGroupId: '87654321',
+	startDate: '2022-01-11',
+	endDate: '2022-01-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID |
+| `listType` | `campaignGroups \| campaigns \| ads` | Yes | List type |
+| `campaignId` | `string` | Yes | Campaign ID |
+| `campaignGroupId` | `string` | Yes | Campaign group ID |
+| `startDate` | `string` | Yes | Start date in yyyy-mm-dd format |
+| `endDate` | `string` | Yes | End date in yyyy-mm-dd format |
+| `fields` | `(clicks \| oneClickLeads \| costInLocalCurrency \| impressions \| costInUsd \| ctr \| cpc \| cpm \| cpl \| externalWebsitePostClickConversions \| conversionRate)[]` | No | Reporting fields. Pass as comma-separated values on the wire (e.g. ?fields=impressions,clicks). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  impressions?: number | null,
+  clicks?: number | null,
+  oneClickLeads?: number | null,
+  externalWebsitePostClickConversions?: number | null,
+  ctr?: number | null | null,
+  cpc?: number | null | null,
+  cpm?: number | null | null,
+  cpl?: number | null | null,
+  conversionRate?: number | null | null,
+  pivotValues?: string[] | null,
+  dateStart?: string | null,
+  dateEnd?: string | null,
+  costInUsd?: string | null,
+  costInLocalCurrency?: string | null,
+  _id?: string | null,
+  name?: string | null,
+  publishingStatus?: string | null,
+  adCampaignGroupId?: string | null,
+  adCampaignId?: string | null,
+  adId?: string | null,
+  campaignName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## adPublishingLinkedinStatus.update
+
+`adManager.adPublishingLinkedinStatus.update`
+
+Update ad status (PATCH /ad-publishing/linkedin/&#123;adId&#125;/status).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.adManager.adPublishingLinkedinStatus.update({
+	adId: '507f1f77bcf86cd799439013',
+	locationId: '5DP41231LkQsiKESj6rh',
+	operationType: 'PAUSED',
+	type: 'adGroup',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adId` | `string` | Yes | Ad identifier |
+| `locationId` | `string` | Yes | Location identifier |
+| `operationType` | `PAUSED \| ARCHIVED \| RESUME` | Yes | Update operation |
+| `type` | `adGroup \| adCampaign \| ad` | Yes | Ad object type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | True when the operation succeeded |
+
+
+
+---
+
+## adPublishingLinkedinTargeting.search
+
+`adManager.adPublishingLinkedinTargeting.search`
+
+Search targeting options.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.adManager.adPublishingLinkedinTargeting.search({ locationId: '5DP41231LkQsiKESj6rh', facet: 'locations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location identifier |
+| `facet` | `string` | Yes | Targeting facet |
+| `query` | `string` | No | Search query |
+| `q` | `string` | No | Query parameter |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  urn?: string | null,
+  facetUrn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

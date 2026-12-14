@@ -1,0 +1,609 @@
+---
+title: "PingOne API: Phone Delivery Settings"
+sidebarTitle: "Phone Delivery Settings"
+description: "PingOne API reference for Phone Delivery Settings: 5 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`phoneDeliverySettings.create`
+
+Defines a custom provider for SMS and voice notifications. Needs the PingOne permission `notifications:update:notificationsSettings`. The reference documents these request shapes: Syniverse channels; Syniverse; Twilio messaging service; Twilio verify; Twilio; custom; custom, OAUTH2 JWT; custom, OAUTH2 credentials; custom, custom header.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.phoneDeliverySettings.create({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', provider: 'CUSTOM_TWILIO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `environment` | `object` | No | — |
+| `provider` | `CUSTOM_TWILIO \| CUSTOM_SYNIVERSE \| CUSTOM_PROVIDER \| CUSTOM_TWILIO_VERIFY` | Yes | The ID of the provider of phone delivery service. Possible values: `PINGONE_TWILIO`: Specifies that Ping Identity's Twilio account is the SMS/voice provider. `CUSTOM_TWILIO`: Specifies that your Twilio account is the SMS/voice provider. `CUSTOM_SYNIVERSE`: Specifies that your Syniverse account is the SMS/voice provider. `CUSTOM_PROVIDER`: Specifies a custom-defined SMS provider (excluding Twilio and Syniverse). `CUSTOM_TWILIO_VERIFY`: Specifies that your Twilio account is the SMS/voice provider, using the Twilio Verify service. |
+| `name` | `string` | No | The customer provider's name. |
+| `requests` | `object[]` | No | — |
+| `authentication` | `object` | No | — |
+| `numbers` | `object[]` | No | — |
+| `sid` | `string` | No | The public ID of the Twilio account. Relevant to Twilio only. |
+| `authToken` | `string` | No | The secret key of the Twilio or Syniverse account. |
+| `verifyServiceId` | `string` | No | The Twilio Verify service ID. Required when `provider=CUSTOM_TWILIO_VERIFY`. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```text
+{
+  deliveryMethod: SMS | VOICE,
+  url: string,
+  body?: string,
+  headers?: Record<string, string>,
+  method: GET | POST,
+  phoneNumberFormat: FULL | NUMBER_ONLY,
+  beforeTag?: string,
+  afterTag?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  method: BASIC | BEARER | OAUTH2 | CUSTOM_HEADER,
+  username?: string,
+  password?: string,
+  authToken?: string,
+  authUrl?: string,
+  grantType?: JWT_BEARER | CLIENT_CREDENTIALS,
+  assertion?: string,
+  clientId?: string,
+  clientSecret?: string,
+  scopes?: string[],
+  headerName?: string,
+  headerValue?: string,
+  clientAuthenticationMethod?: BASIC_AUTH_HEADER | BODY
+}
+```
+</Accordion>
+
+<Accordion title="numbers full type">
+
+```text
+{
+  number: string,
+  type: SHORT_CODE | TOLL_FREE | PHONE_NUMBER,
+  selected?: boolean,
+  available?: boolean,
+  capabilities?: (SMS | VOICE)[],
+  supportedCountries?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  provider?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  requests?: {
+    deliveryMethod?: string | null,
+    url?: string | null,
+    body?: string | null,
+    headers?: Record<string, string> | null,
+    method?: string | null,
+    phoneNumberFormat?: string | null,
+    beforeTag?: string | null,
+    afterTag?: string | null
+  }[] | null,
+  authentication?: {
+    method?: string | null,
+    username?: string | null,
+    password?: string | null,
+    authToken?: string | null,
+    authUrl?: string | null,
+    grantType?: string | null,
+    assertion?: string | null,
+    clientId?: string | null,
+    clientSecret?: string | null,
+    scopes?: string[] | null,
+    headerName?: string | null,
+    headerValue?: string | null,
+    clientAuthenticationMethod?: string | null
+  } | null,
+  numbers?: {
+    number?: string | null,
+    type?: string | null,
+    selected?: boolean | null,
+    available?: boolean | null,
+    capabilities?: string[] | null,
+    supportedCountries?: string[] | null
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  provider?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  sid?: string | null,
+  authToken?: string | null,
+  verifyServiceId?: string | null,
+  numbers?: {
+    number?: string | null,
+    type?: string | null,
+    selected?: boolean | null,
+    available?: boolean | null,
+    capabilities?: string[] | null,
+    supportedCountries?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`phoneDeliverySettings.delete`
+
+Deletes the specified phone delivery settings in the specified environment. A successful DELETE operation returns an HTTP 204 OK status. Needs the PingOne permission `notifications:delete:notificationsSettings`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.phoneDeliverySettings.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', phoneDeliverySettingsID: 'd6565b65-a612-5d7f-b852-27fb8e6bb45f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `phoneDeliverySettingsID` | `string` | Yes | The ID of the phone delivery settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`phoneDeliverySettings.get`
+
+Returns data only for the phone delivery settings resource specified in the request URL. Needs the PingOne permission `notifications:read:notificationsSettings`. The reference documents these request shapes: include verify templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.phoneDeliverySettings.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', phoneDeliverySettingsID: 'd6565b65-a612-5d7f-b852-27fb8e6bb45f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `phoneDeliverySettingsID` | `string` | Yes | The ID of the phone delivery settings. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  provider?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  requests?: {
+    deliveryMethod?: string | null,
+    url?: string | null,
+    body?: string | null,
+    headers?: Record<string, string> | null,
+    method?: string | null,
+    phoneNumberFormat?: string | null,
+    beforeTag?: string | null,
+    afterTag?: string | null
+  }[] | null,
+  authentication?: {
+    method?: string | null,
+    username?: string | null,
+    password?: string | null,
+    authToken?: string | null,
+    authUrl?: string | null,
+    grantType?: string | null,
+    assertion?: string | null,
+    clientId?: string | null,
+    clientSecret?: string | null,
+    scopes?: string[] | null,
+    headerName?: string | null,
+    headerValue?: string | null,
+    clientAuthenticationMethod?: string | null
+  } | null,
+  numbers?: {
+    number?: string | null,
+    type?: string | null,
+    selected?: boolean | null,
+    available?: boolean | null,
+    capabilities?: string[] | null,
+    supportedCountries?: string[] | null
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  provider?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  sid?: string | null,
+  authToken?: string | null,
+  verifyServiceId?: string | null,
+  numbers?: {
+    number?: string | null,
+    type?: string | null,
+    selected?: boolean | null,
+    available?: boolean | null,
+    capabilities?: string[] | null,
+    supportedCountries?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`phoneDeliverySettings.list`
+
+Returns all phone delivery settings for a specified environment. You can include the `expand` query parameter set to `twilioverifytemplates` if you want the response to also include the relevant information for all of the Twilio Verify templates associated with your Twilio account. You'll need this information when creating SMS/Voice notification content that uses a Verify template. Refer to the Create SMS content (including Twilio verify template) example. Needs the PingOne permission `notifications:read:notificationsSettings`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.phoneDeliverySettings.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `expand` | `string` | No | Set to twilioverifytemplates to include the Twilio Verify templates of each Twilio account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  phoneDeliverySettings?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      provider?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      name?: string | null,
+      requests?: {
+        deliveryMethod?: string | null,
+        url?: string | null,
+        body?: string | null,
+        headers?: Record<string, string> | null,
+        method?: string | null,
+        phoneNumberFormat?: string | null,
+        beforeTag?: string | null,
+        afterTag?: string | null
+      }[] | null,
+      authentication?: {
+        method?: string | null,
+        username?: string | null,
+        password?: string | null,
+        authToken?: string | null,
+        authUrl?: string | null,
+        grantType?: string | null,
+        assertion?: string | null,
+        clientId?: string | null,
+        clientSecret?: string | null,
+        scopes?: string[] | null,
+        headerName?: string | null,
+        headerValue?: string | null,
+        clientAuthenticationMethod?: string | null
+      } | null,
+      numbers?: {
+        number?: string | null,
+        type?: string | null,
+        selected?: boolean | null,
+        available?: boolean | null,
+        capabilities?: string[] | null,
+        supportedCountries?: string[] | null
+      }[] | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      provider?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      sid?: string | null,
+      authToken?: string | null,
+      verifyServiceId?: string | null,
+      numbers?: {
+        number?: string | null,
+        type?: string | null,
+        selected?: boolean | null,
+        available?: boolean | null,
+        capabilities?: string[] | null,
+        supportedCountries?: string[] | null
+      }[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`phoneDeliverySettings.update`
+
+Updates the specified phone delivery settings in a specified environment. Note the value of `CUSTOM_PROVIDER` assigned to `provider` in the request body. Needs the PingOne permission `notifications:update:notificationsSettings`. The reference documents these request shapes: Twilio; select Syniverse channels; select Twilio messaging service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.phoneDeliverySettings.update({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', phoneDeliverySettingsID: 'd6565b65-a612-5d7f-b852-27fb8e6bb45f', provider: 'CUSTOM_TWILIO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `phoneDeliverySettingsID` | `string` | Yes | The ID of the phone delivery settings. |
+| `environment` | `object` | No | — |
+| `provider` | `CUSTOM_TWILIO \| CUSTOM_SYNIVERSE \| CUSTOM_PROVIDER \| CUSTOM_TWILIO_VERIFY` | Yes | The ID of the provider of phone delivery service. Possible values: `PINGONE_TWILIO`: Specifies that Ping Identity's Twilio account is the SMS/voice provider. `CUSTOM_TWILIO`: Specifies that your Twilio account is the SMS/voice provider. `CUSTOM_SYNIVERSE`: Specifies that your Syniverse account is the SMS/voice provider. `CUSTOM_PROVIDER`: Specifies a custom-defined SMS provider (excluding Twilio and Syniverse). `CUSTOM_TWILIO_VERIFY`: Specifies that your Twilio account is the SMS/voice provider, using the Twilio Verify service. |
+| `name` | `string` | No | The customer provider's name. |
+| `requests` | `object[]` | No | — |
+| `authentication` | `object` | No | — |
+| `numbers` | `object[]` | No | — |
+| `sid` | `string` | No | The public ID of the Twilio account. Relevant to Twilio only. |
+| `authToken` | `string` | No | The secret key of the Twilio or Syniverse account. |
+| `verifyServiceId` | `string` | No | The Twilio Verify service ID. Required when `provider=CUSTOM_TWILIO_VERIFY`. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```text
+{
+  deliveryMethod: SMS | VOICE,
+  url: string,
+  body?: string,
+  headers?: Record<string, string>,
+  method: GET | POST,
+  phoneNumberFormat: FULL | NUMBER_ONLY,
+  beforeTag?: string,
+  afterTag?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="authentication full type">
+
+```text
+{
+  method: BASIC | BEARER | OAUTH2 | CUSTOM_HEADER,
+  username?: string,
+  password?: string,
+  authToken?: string,
+  authUrl?: string,
+  grantType?: JWT_BEARER | CLIENT_CREDENTIALS,
+  assertion?: string,
+  clientId?: string,
+  clientSecret?: string,
+  scopes?: string[],
+  headerName?: string,
+  headerValue?: string,
+  clientAuthenticationMethod?: BASIC_AUTH_HEADER | BODY
+}
+```
+</Accordion>
+
+<Accordion title="numbers full type">
+
+```text
+{
+  number: string,
+  type: SHORT_CODE | TOLL_FREE | PHONE_NUMBER,
+  selected?: boolean,
+  available?: boolean,
+  capabilities?: (SMS | VOICE)[],
+  supportedCountries?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  provider?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  requests?: {
+    deliveryMethod?: string | null,
+    url?: string | null,
+    body?: string | null,
+    headers?: Record<string, string> | null,
+    method?: string | null,
+    phoneNumberFormat?: string | null,
+    beforeTag?: string | null,
+    afterTag?: string | null
+  }[] | null,
+  authentication?: {
+    method?: string | null,
+    username?: string | null,
+    password?: string | null,
+    authToken?: string | null,
+    authUrl?: string | null,
+    grantType?: string | null,
+    assertion?: string | null,
+    clientId?: string | null,
+    clientSecret?: string | null,
+    scopes?: string[] | null,
+    headerName?: string | null,
+    headerValue?: string | null,
+    clientAuthenticationMethod?: string | null
+  } | null,
+  numbers?: {
+    number?: string | null,
+    type?: string | null,
+    selected?: boolean | null,
+    available?: boolean | null,
+    capabilities?: string[] | null,
+    supportedCountries?: string[] | null
+  }[] | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  provider?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  sid?: string | null,
+  authToken?: string | null,
+  verifyServiceId?: string | null,
+  numbers?: {
+    number?: string | null,
+    type?: string | null,
+    selected?: boolean | null,
+    available?: boolean | null,
+    capabilities?: string[] | null,
+    supportedCountries?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,105 @@
+---
+title: "Zoho Projects API: Bulk Read"
+sidebarTitle: "Bulk Read"
+description: "Zoho Projects API reference for Bulk Read: 2 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createJob
+
+`bulkRead.createJob`
+
+Create a bulk read job to export records of a module from the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.bulkRead.createJob({
+	portal_id: '123456789',
+	module_name: 'tasks',
+	export_type: 'initialfetch',
+	follow_url: 'https://example.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_ids` | `string[]` | No | Enter the project IDs. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `module_name` | `string` | Yes | Enter the module name. Accepted values: projects,projects_comments,projects_status_timeline,milestones,tasks,timesheets,timelog_groups,bugs,users,teams,tags,milestone_invoice,portal_users,project_groups,portal_clients,project_clients,task_workhrs,project_group_users,task_status_timeline,custom_status,task_invoice,issue_comments,milestone_comments,issue_status_timeline,milestone_status_timeline |
+| `export_type` | `initialfetch \| syncfetch \| deleted` | Yes | Specify the export type. Accepted values: initialfetch, syncfetch or deleted. |
+| `time_period` | `string` | No | Enter the time period for 'syncfetch' export type. E.g. 2025-06-20T10:00:00Z |
+| `follow_url` | `string` | Yes | Enter a valid callback URL to receive export completion status. |
+| `fields` | `string` | No | Enter the field names to include in the export in a comma separated list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFields
+
+`bulkRead.getFields`
+
+Retrieve the field metadata for the specified modules from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.bulkRead.getFields({ portal_id: '123456789', module: 'tasks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module` | `string` | Yes | Enter the module names in a comma-separated list. Accepted values: projects,projects_comments,projects_status_timeline,milestones,tasks,timesheets,bugs,users,teams,tags,milestone_invoice,portal_users,project_groups,portal_clients,project_clients,task_workhrs,project_group_users,task_status_timeline,custom_status,task_invoice,issue_comments,milestone_comments,issue_status_timeline,milestone_status_timeline |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="modules full type">
+
+```text
+{
+  is_custom?: boolean | null,
+  module_name?: string | null,
+  display_name?: string | null,
+  fields?: {
+    name?: string | null,
+    is_custom_field?: boolean | null,
+    key?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

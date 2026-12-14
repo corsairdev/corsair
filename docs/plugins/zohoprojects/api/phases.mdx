@@ -1,0 +1,547 @@
+---
+title: "Zoho Projects API: Phases"
+sidebarTitle: "Phases"
+description: "Zoho Projects API reference for Phases: 10 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clonePhase
+
+`phases.clonePhase`
+
+Clone a phase within a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.phases.clonePhase({ portal_id: '123456789', project_id: '123456789', milestone_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `milestone_id` | `string` | Yes | Identifier of the milestone. You can obtain it from the [Get Milestones API](phases#phases-get_phases) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`phases.create`
+
+Create a phase in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.phases.create({ portal_id: '123456789', project_id: '123456789', name: 'Zylker Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `name` | `string` | Yes | Enter the name of the phase. |
+| `flag` | `internal \| external` | No | Specify the flag type of the phase. Accepted values: &lt;b&gt;Internal&lt;/b&gt; or &lt;b&gt;External&lt;/b&gt;. |
+| `owner` | `object` | No | Specify the owner of the phase. |
+| `status` | `object` | No | Specify the status of the phase. |
+| `start_date` | `string` | No | Enter the start date of the phase, in ISO 8601 format (YYYY-MM-DD). |
+| `end_date` | `string` | No | Enter the end date of the phase, in ISO 8601 format (YYYY-MM-DD). |
+| `tags` | `object[]` | No | Specify the IDs of the tags to be associated with the phase. |
+| `color` | `string` | No | Enter the hex color code to be used for the phase's Gantt bar. |
+| `position` | `object` | No | Specify the position at which the phase is to be placed. |
+| `template_settings` | `object` | No | Specify the template settings of the phase. Applicable only when the project is of type &lt;b&gt;template&lt;/b&gt;. |
+| `budget_info` | `object` | No | Enter the budget details of the phase. Applicable only when budget is enabled at both the portal and project level. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  zpuid: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="position full type">
+
+```text
+{
+  before_id?: string,
+  after_id?: string,
+  exact_position?: number,
+  known_position?: first | last
+}
+```
+</Accordion>
+
+<Accordion title="template_settings full type">
+
+```text
+{
+  start_after?: number,
+  frequency_unit?: days | weeks | months,
+  duration?: number
+}
+```
+</Accordion>
+
+<Accordion title="budget_info full type">
+
+```text
+{
+  cost_budget?: {
+    amount?: number
+  },
+  cost_budget_threshold?: {
+    amount?: number
+  },
+  revenue_budget?: {
+    amount?: number
+  },
+  hourly_budget?: string,
+  hourly_budget_threshold?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`phases.delete`
+
+Trash a phase from a project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.phases.delete({ portal_id: '123456789', project_id: '123456789', phase_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `phase_id` | `string` | Yes | Unique, immutable identifier of the phase within the specified project. You can obtain it from the [Get Project Phases API](phases#phases-get_project_phases) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`phases.get`
+
+Retrieve details of a phase.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.phases.get({ portal_id: '123456789', project_id: '123456789', phase_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `phase_id` | `string` | Yes | Unique, immutable identifier of the phase within the specified project. You can obtain it from the [Get Project Phases API](phases#phases-get_project_phases) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getActivities
+
+`phases.getActivities`
+
+Get activities performed on a phase.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.phases.getActivities({ portal_id: '123456789', project_id: '123456789', milestone_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `milestone_id` | `string` | Yes | Identifier of the milestone. You can obtain it from the [Get Milestones API](phases#phases-get_phases) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to display per page |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getStatusTransition
+
+`phases.getStatusTransition`
+
+Retrieve the status transition history of a phase.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.phases.getStatusTransition({ portal_id: '123456789', project_id: '123456789', milestone_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `milestone_id` | `string` | Yes | Identifier of the milestone. You can obtain it from the [Get Milestones API](phases#phases-get_phases) (the "id" field in the response). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  updated_status?: {
+    color?: string | null,
+    name?: string | null,
+    id?: string | null,
+    is_closed?: boolean | null
+  } | null,
+  updated_on?: string | null,
+  updated_by?: {
+    zpuid?: string | null,
+    id?: string | null,
+    display_name?: string | null,
+    email?: string | null
+  } | null,
+  previous_status?: {
+    color?: string | null,
+    name?: string | null,
+    id?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`phases.list`
+
+Retrieve phases from a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.phases.list({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `sort_by` | `string` | No | Enter the sort criteria. Accepted values: &lt;code&gt;ASC(field_name)&lt;/code&gt; or &lt;code&gt;DESC(field_name)&lt;/code&gt;. |
+| `view_id` | `string` | No | Enter the ID of the custom view. |
+| `filter` | `object` | No | Enter the filter criteria for the phases. |
+| `phase_ids` | `string` | No | Enter the specific phase IDs to fetch. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    cfid?: string,
+    api_name?: string,
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    relative_columns?: {
+      cfid?: string,
+      offset?: number,
+      unit?: days | hours,
+      prior?: before | after | add | subtract
+    }[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## listByPortal
+
+`phases.listByPortal`
+
+Retrieve all phases from the portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.phases.listByPortal({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `sort_by` | `string` | No | Enter the sort criteria. Accepted values: &lt;code&gt;ASC(field_name)&lt;/code&gt; or &lt;code&gt;DESC(field_name)&lt;/code&gt;. |
+| `view_id` | `string` | No | Enter the ID of the custom view. |
+| `filter` | `object` | No | Enter the filter criteria for the phases. |
+| `phase_ids` | `string` | No | Enter the specific phase IDs to fetch. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    cfid?: string,
+    api_name?: string,
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    relative_columns?: {
+      cfid?: string,
+      offset?: number,
+      unit?: days | hours,
+      prior?: before | after | add | subtract
+    }[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## move
+
+`phases.move`
+
+Move a phase to another project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.phases.move({ portal_id: '123456789', project_id: '123456789', milestone_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `milestone_id` | `string` | Yes | Identifier of the milestone. You can obtain it from the [Get Milestones API](phases#phases-get_phases) (the "id" field in the response). |
+| `to_project` | `string` | No | Enter the ID of the project to which the phase should move You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`phases.update`
+
+Update a phase in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.phases.update({ portal_id: '123456789', project_id: '123456789', phase_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `phase_id` | `string` | Yes | Unique, immutable identifier of the phase within the specified project. You can obtain it from the [Get Project Phases API](phases#phases-get_project_phases) (the "id" field in the response). |
+| `name` | `string` | No | Enter the name of the phase. |
+| `flag` | `internal \| external` | No | Specify the flag type of the phase. Accepted values: &lt;b&gt;Internal&lt;/b&gt; or &lt;b&gt;External&lt;/b&gt;. |
+| `owner` | `object` | No | Specify the owner of the phase. |
+| `status` | `object` | No | Specify the status of the phase. |
+| `start_date` | `string` | No | Enter the start date of the phase, in ISO 8601 format (YYYY-MM-DD). |
+| `end_date` | `string` | No | Enter the end date of the phase, in ISO 8601 format (YYYY-MM-DD). |
+| `completed_date` | `string` | No | Enter the date on which the phase was completed, in ISO 8601 format (YYYY-MM-DD). Accepted only when the phase is in closed status type. |
+| `tags` | `object[]` | No | Specify the IDs of the tags to be associated with the phase. |
+| `color` | `string` | No | Enter the hex color code to be used for the phase's Gantt bar. |
+| `position` | `object` | No | Specify the position at which the phase is to be placed. |
+| `template_settings` | `object` | No | Specify the template settings of the phase. Applicable only when the project is of type &lt;b&gt;template&lt;/b&gt;. |
+| `budget_info` | `object` | No | Enter the budget details of the phase. Applicable only when budget is enabled at both the portal and project level. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  zpuid: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="position full type">
+
+```text
+{
+  before_id?: string,
+  after_id?: string,
+  exact_position?: number,
+  known_position?: first | last
+}
+```
+</Accordion>
+
+<Accordion title="template_settings full type">
+
+```text
+{
+  start_after?: number,
+  frequency_unit?: days | weeks | months,
+  duration?: number
+}
+```
+</Accordion>
+
+<Accordion title="budget_info full type">
+
+```text
+{
+  cost_budget?: {
+    amount?: number
+  },
+  cost_budget_threshold?: {
+    amount?: number
+  },
+  revenue_budget?: {
+    amount?: number
+  },
+  hourly_budget?: string,
+  hourly_budget_threshold?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

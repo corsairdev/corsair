@@ -1,0 +1,264 @@
+---
+title: "Glean API: Admin Requests"
+sidebarTitle: "Admin Requests"
+description: "Glean API reference for Admin Requests: 4 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`adminRequests.create`
+
+Requires usage.limit_increase_requests:write, the same scope as personal creation, and current edit permission on the agent, not billing permissions. The caller supplies the agent, client, and a business justification, which returns 400 when blank and the workspace requires one for agent requests. Requester identity comes from authentication; the server assigns the request identifier and current UTC month. Requires shared Platform authentication with the required scope, experimental opt-in, and the existing request-more enablement flag. Missing opt-in or a disabled flag returns 404. This operation uses the Glean Platform beta API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.adminRequests.create({ agent_id: '3e58ccf6251242119d17907d69dfee55', client_id: 'glean', business_justification: 'Monthly onboarding assistant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | Identifier of the agent whose limit the request concerns. |
+| `client_id` | `string` | Yes | Explicit opaque spend-client ID, retained without normalization and not inferred from the authenticating OAuth application. Control characters and the synthetic __deleted_clients__ aggregation ID are not valid spend-client IDs. |
+| `business_justification` | `string` | No | Explanation of why the increase is needed. Required, and nonblank, when the workspace's request-more configuration requires an amount and business justification. |
+| `desired_limit_amount` | `string` | No | Desired new total monthly limit in the applicable limit's denomination, encoded as a positive plain decimal string, not an additive increase. Required on creation when the workspace requires an amount and business justification; otherwise optional. The backend stores float32 values, not arbitrary-precision decimals. This is a request, not an approval. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | A request as its requester or agent editor sees it: the outcome, approved amount, and note, but not who resolved it or how broadly. The Glean app shows those details only to billing readers, through AdministrativeLimitIncreaseRequest. |
+| `request_id` | `string \| null` | No | Trace identifier, distinct from the resource ID. |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  desired_limit_amount?: string | null,
+  request_id?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  client_id?: string | null,
+  requester_user_id?: string | null,
+  business_justification?: string | null,
+  period?: string | null,
+  status?: string | null,
+  approved_increase_amount?: string | null,
+  resolution_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`adminRequests.get`
+
+Requires admin.usage.limit_increase_requests:read and current workspace billing read permission. Authorization precedes resource disclosure. Owner-only agent reads are not supported. Supported token issuance, experimental opt-in, and request-more enablement are required. Missing opt-in or a disabled flag returns 404. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.adminRequests.get({ request_id: 'req_7f8a9b0c1d2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Opaque request identifier; never an authorization grant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | A request as a billing reader sees it: every PersonalLimitIncreaseRequest field, plus who resolved it and the approval's scope and breadth. |
+| `request_id` | `string \| null` | No | Trace identifier, distinct from the resource ID. |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  desired_limit_amount?: string | null,
+  request_id?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  client_id?: string | null,
+  requester_user_id?: string | null,
+  business_justification?: string | null,
+  period?: string | null,
+  status?: string | null,
+  resolved_by_user_id?: string | null,
+  approved_increase_amount?: string | null,
+  scope?: string | null,
+  resolution_target?: string | null,
+  resolution_target_id?: string | null,
+  resolution_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`adminRequests.list`
+
+Requires admin.usage.limit_increase_requests:read and current workspace billing read permission. Agent ownership is not queue access. Cursors bind filters and current authorization context. Supported token issuance, experimental opt-in, and request-more enablement are required. Missing opt-in or a disabled flag returns 404, not a successful empty page. A page leaves out a stored request that this API cannot represent; reading that request by identifier returns 503. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.adminRequests.list({ page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Maximum page size; defaults to 20 and cannot exceed 100. A page may contain fewer results. |
+| `cursor` | `string` | No | Opaque cursor bound to filter fields, values, operators, and current authorization context. |
+| `filters` | `object[]` | No | JSON-encoded filters. Only the field status and operator EQUALS are supported. Multiple values OR within a filter. Multiple filters AND together. Cursors bind all filter fields, values, and operators. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  values: (PENDING | APPROVED | DENIED)[],
+  operator?: EQUALS | NOT_EQUALS | GT | GTE | LT | LTE
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Requests visible to the caller under the current filters and authorization. |
+| `has_more` | `boolean \| null` | No | Whether a further page is available through next_cursor. |
+| `next_cursor` | `string \| null \| null` | No | Opaque nonempty continuation when has_more is true; null or omitted otherwise. |
+| `request_id` | `string \| null` | No | Trace identifier for this list response, not a request resource ID. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  desired_limit_amount?: string | null,
+  request_id?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  client_id?: string | null,
+  requester_user_id?: string | null,
+  business_justification?: string | null,
+  period?: string | null,
+  status?: string | null,
+  resolved_by_user_id?: string | null,
+  approved_increase_amount?: string | null,
+  scope?: string | null,
+  resolution_target?: string | null,
+  resolution_target_id?: string | null,
+  resolution_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`adminRequests.resolve`
+
+Update a pending request with an approval decision or denial. Requires admin.usage.limit_increase_requests:write and current billing edit permission. A pending request can record an approved positive increase amount or be denied with an optional resolution note. PERIOD approval retains the request's stored month and requires the current UTC month; expired approvals return 409 before mutation or approval writes. A successful approval write triggers spend-limit cache refresh before reload; refresh failure logs a warning without failing the decision. The existing backend consumes eligible USER and AGENT current-period grants to raise evaluated and enforced headroom without changing standing rules. This does not add capacity for other targets, integrate usage settings, or promise new delivery or atomicity guarantees. Supported token issuance, experimental opt-in, and request-more enablement are required. Missing opt-in or a disabled flag returns 404. Once enabled and opted in, ONGOING returns typed 503 without reading or modifying the request; its private policy preparation is not shared with this adapter. Use the existing app operation for ongoing user approvals. This operation uses the Glean Platform beta API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glean.api.adminRequests.resolve({ request_id: 'req_7f8a9b0c1d2e', status: 'DENIED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Opaque request identifier; never an authorization grant. |
+| `scope` | `PERIOD \| ONGOING` | No | PERIOD records a decision for the stored request month; approval requires the current UTC month. Existing enforcement consumes eligible USER and AGENT current-period grants without changing standing rules; no capacity is added for other targets. ONGOING identifies a standing-rule approval in existing app records; this API does not support creating ONGOING approvals. |
+| `resolution_target` | `(USER \| ALL \| DEPARTMENT \| GROUP) & (USER \| ALL)` | No | Approval breadth; USER or ALL only. Required for an ONGOING approval. |
+| `resolution_target_id` | `string` | No | Not accepted for new approvals. Stored GROUP and DEPARTMENT records retain their identifiers in administrative request responses. |
+| `status` | `APPROVED \| DENIED` | Yes | Requested terminal state. |
+| `approved_increase_amount` | `string` | No | Recorded positive additive increase in the applicable rule's denomination, encoded as a plain decimal string. Existing enforcement consumes eligible USER and AGENT current-period grants without changing standing rules. This does not add capacity for other targets. The backend stores float32 values, not arbitrary-precision decimals. |
+| `resolution_note` | `string` | No | Optional note recorded when denying the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | A request as a billing reader sees it: every PersonalLimitIncreaseRequest field, plus who resolved it and the approval's scope and breadth. |
+| `request_id` | `string \| null` | No | Trace identifier, distinct from the resource ID. |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  desired_limit_amount?: string | null,
+  request_id?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  client_id?: string | null,
+  requester_user_id?: string | null,
+  business_justification?: string | null,
+  period?: string | null,
+  status?: string | null,
+  resolved_by_user_id?: string | null,
+  approved_increase_amount?: string | null,
+  scope?: string | null,
+  resolution_target?: string | null,
+  resolution_target_id?: string | null,
+  resolution_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

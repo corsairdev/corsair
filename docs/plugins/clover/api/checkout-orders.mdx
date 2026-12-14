@@ -1,0 +1,2228 @@
+---
+title: "Clover API: Checkout Orders"
+sidebarTitle: "Checkout Orders"
+description: "Clover API reference for Checkout Orders: 5 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkoutOrders.create`
+
+Create an order. Clover POST /v1/orders.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.checkoutOrders.create({ currency: 'USD', email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string` | Yes | Three-letter [ISO 4217 currency code](https://www.iso.org/iso-4217-currency-codes.html). Format: Lower case Length: Max 3 |
+| `customer` | `string` | No | Displays order details for the customer placing the order. |
+| `email` | `string` | Yes | Email address of the customer placing the order. |
+| `expand` | `string[]` | No | Additional information is provided as an expanded response, for example, related objects nested within the parent. See [Use expandable fields](https://docs.clover.com/docs/expanding-fields). |
+| `items` | `object[]` | No | List of items in the order. An order can have 25 items. |
+| `metadata` | `Record<string, string>` | No | Set of key-value pairs that you can attach to the object. This parameter is useful for storing additional information about the object in a structured format. Length: Maximum 500 characters |
+| `shipping` | `object` | No | Shipping details for the order. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  amount: number,
+  currency?: string,
+  description?: string,
+  inventory_id?: string,
+  parent?: string,
+  quantity?: number,
+  tax_rates?: (
+    {
+      name?: string,
+      rate?: number
+    } | {
+      name?: string,
+      tax_amount?: number
+    } | {
+      name?: string,
+      tax_rate_uuid?: string
+    }
+  )[],
+  type?: shipping | sku
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address: {
+    city: string,
+    country?: string,
+    line1: string,
+    line2?: string,
+    postal_code: string,
+    state: string
+  },
+  name: string,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Total order amount in the smallest monetary unit of the merchant's currency. |
+| `amount_paid` | `number \| null` | No | Amount currently paid toward the order total. |
+| `amount_due` | `number \| null` | No | Amount still due toward the order total. |
+| `tax_amount` | `number \| null` | No | Merchant-defined flat tax amount for the order. Format: Cents |
+| `tax_amount_paid` | `number \| null` | No | Amount currently paid toward the tax total. |
+| `tip_amount` | `number \| null` | No | Amount paid in tips. This value is automatically added to the total amount when the transaction is finalized. |
+| `partial_auth` | `boolean \| null` | No | Indicates if partial approval has occurred. |
+| `additional_charges` | `object \| null` | No | Additional surcharge or other fee applied on the transaction. |
+| `threeds` | `object \| null` | No | 3DSecure validation result. |
+| `gift_card` | `object \| null` | No | Indicates meta data of the gift card. |
+| `saved_credentials_on_file` | `object \| null` | No | Data about any surcharge or other fee applied to a transaction. |
+| `amount_returned` | `number \| null \| null` | No | — |
+| `charge` | `string \| null` | No | Charge identifier. Returns the result when the order status is `paid`, `fulfilled`, or `refunded`. |
+| `auth_code` | `string \| null \| null` | No | Authorization code of the charge, if available. |
+| `external_coupon_code` | `string \| null` | No | External coupon code available for this order. |
+| `upstream_id` | `string \| null` | No | Billing address country, if provided. |
+| `updated` | `number \| null` | No | Time stamps when the order was last updated. |
+| `first6` | `string \| null` | No | First 6 numbers of the primary account number. |
+| `amount_preauthorized` | `number \| null` | No | Displays the pre-authorized amount for the order. If any. |
+| `ref_num` | `string \| null \| null` | No | If available, the reference number returned from the payment gateway if the transaction is successful. |
+| `warning_message` | `string \| null \| null` | No | Detailed warning information about the order or associated charge (for example, missing original transaction id for c-token). |
+| `ecomind` | `string \| null` | No | Indicates who entered the card data used for a charge - customer (ecom) or merchant (moto). |
+| `created` | `number \| null` | No | Displays results based on the object's created field. Values: String with a Unix timestamp (in milliseconds) or Dictionary of multiple options describing a time range. |
+| `currency` | `string \| null` | No | Three-letter ISO 4217 currency code. |
+| `customer` | `string \| null` | No | Customer identifier. |
+| `email` | `string \| null \| null` | No | Email address of the customer placing the order. |
+| `external_reference_id` | `string \| null` | No | An identifier such as an invoice or PO number, passed to the merchant's gateway and ultimately appears in settlement records. Note: Applicable for US customers, spaces are allowed in the reference number. Length: Max 12 (including alphanumeric characters) |
+| `external_customer_reference` | `string \| null` | No | Customer reference number from the merchant's order management system. |
+| `id` | `string \| null` | No | Order identifier. |
+| `items` | `object[] \| null` | No | Displays a list of items in an order. |
+| `past_charges` | `object[] \| null` | No | List of previous applicable charges on the order. |
+| `livemode` | `boolean \| null` | No | Indicates whether the item is in production or sandbox. True - Item is in production False - Item is in sandbox |
+| `metadata` | `Record<string, string> \| null` | No | Set of key-value pairs that you can attach to the object. This parameter is useful for storing additional information about the object in a structured format. Length: Maximum 500 characters |
+| `object` | `string \| null` | No | Object type. Objects with the same type have the same value. |
+| `returns` | `object \| null` | No | — |
+| `selected_shipping_method` | `string \| null \| null` | No | Selected shipping method of the order. If present, the value is set from the `shipping_methods` list. For multiple shipping methods, the first method is automatically selected. |
+| `shipping` | `object \| null` | No | Shipping address of the order. |
+| `shipping_methods` | `object[] \| null` | No | List of supported shipping methods for the order. The shipping method can be set when paying for the order and updated as needed before the order ships. |
+| `source` | `object \| null` | No | Payment source of the charge. This can be a token or an alternate tender. |
+| `status` | `string \| null` | No | Current order status. |
+| `status_transitions` | `object \| null` | No | Timestamps (in milliseconds) for all order status updates. |
+
+<AccordionGroup>
+<Accordion title="additional_charges full type">
+
+```text
+{
+  amount?: number | null,
+  id?: string | null,
+  rate?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="threeds full type">
+
+```text
+{
+  validation_result?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gift_card full type">
+
+```text
+{
+  previous_balance?: number | null,
+  new_balance?: number | null,
+  lock_amount?: number | null,
+  expiration_date?: string | null,
+  lock_id?: number | null,
+  number?: string | null,
+  security_card_value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="saved_credentials_on_file full type">
+
+```text
+{
+  tokenType?: string | null,
+  value?: number | null,
+  ref_num?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  description?: string | null,
+  inventory_id?: string | {
+    active?: boolean | null,
+    attributes?: Record<string, string> | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    image?: string | null | null,
+    livemode?: boolean | null,
+    metadata?: Record<string, string> | null,
+    object?: string | null,
+    updated?: number | null
+  } | null | null,
+  object?: string | null,
+  parent?: string | {
+    active?: boolean | null,
+    attributes?: Record<string, string> | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    image?: string | null | null,
+    livemode?: boolean | null,
+    metadata?: Record<string, string> | null,
+    object?: string | null,
+    updated?: number | null
+  } | null | null,
+  quantity?: number | null | null,
+  tax_rates?: (
+    {
+      name?: string | null,
+      rate?: number | null
+    } | {
+      name?: string | null,
+      tax_amount?: number | null
+    } | {
+      name?: string | null,
+      tax_rate_uuid?: string | null
+    }
+  )[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="past_charges full type">
+
+```text
+{
+  amount?: number | null,
+  tax_amount?: number | null,
+  tip_amount?: number | null,
+  additional_charges?: {
+    amount?: number | null,
+    id?: string | null,
+    rate?: number | null,
+    type?: string | null
+  } | null,
+  amount_refunded?: number | null,
+  partial_auth?: boolean | null,
+  billing_details?: {
+    address?: {
+      city?: string | null | null,
+      country?: string | null | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      state?: string | null | null
+    } | null | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    phone?: string | null | null
+  } | null,
+  captured?: boolean | null,
+  created?: number | null,
+  currency?: string | null,
+  customer?: string | null,
+  description?: string | null | null,
+  external_reference_id?: string | null,
+  external_customer_reference?: string | null,
+  auth_code?: string | null | null,
+  ref_num?: string | null | null,
+  failure_code?: string | null | null,
+  failure_message?: string | null | null,
+  warning_message?: string | null | null,
+  id?: string | null,
+  livemode?: boolean | null,
+  metadata?: string | null,
+  object?: string | null,
+  order?: string | null,
+  outcome?: any | {
+    network_status?: string | null,
+    reason?: string | null | null,
+    rule?: string | null,
+    seller_message?: string | null,
+    type?: string | null
+  } | null,
+  paid?: boolean | null,
+  payment_method_details?: string | null,
+  on_behalf_of?: boolean | null,
+  debt_payment?: string | null,
+  receipt_email?: string | null | null,
+  receipt_number?: string | null | null,
+  receipt_url?: string | null,
+  site_url?: string | null,
+  refunded?: boolean | null,
+  shipping?: {
+    address?: {
+      city?: string | null | null,
+      country?: string | null | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      state?: string | null | null
+    } | null,
+    carrier?: string | null | null,
+    name?: string | null | null,
+    phone?: string | null | null,
+    tracking_number?: string | null | null
+  } | null | null,
+  source?: {
+    id?: string | null,
+    object?: string | null,
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line1_check?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip?: string | null | null,
+    address_zip_check?: string | null | null,
+    brand?: string | null | null,
+    country?: string | null | null,
+    cvc_check?: string | null | null,
+    exp_month?: string | null,
+    exp_year?: string | null,
+    fingerprint?: string | null,
+    first6?: string | null,
+    funding?: string | null,
+    last4?: string | null,
+    name?: string | null
+  } | null | null,
+  status?: string | null,
+  stored_credentials?: {
+    sequence?: string | null,
+    is_scheduled?: boolean | null,
+    initiator?: string | null,
+    installment_info?: {
+      bill_pay_indicator?: string | null,
+      invoice_number?: string | null,
+      description?: string | null,
+      total_count?: number | null,
+      total_amount?: number | null,
+      sequence_number?: number | null,
+      amount_type?: string | null,
+      interval?: string | null,
+      interval_count?: number | null
+    } | null
+  } | null,
+  soft_descriptor?: {
+    dba_name?: string | null,
+    street?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null,
+    merchant_contact_info?: string | null
+  } | null,
+  threeds?: {
+    validation_result?: string | null,
+    source?: string | null
+  } | null,
+  gift_card?: {
+    previous_balance?: number | null,
+    new_balance?: number | null,
+    lock_amount?: number | null,
+    expiration_date?: string | null,
+    lock_id?: number | null,
+    number?: string | null,
+    security_card_value?: string | null
+  } | null,
+  level2?: {
+    tax_amount?: number | null,
+    tax_indicator?: number | null,
+    purchase_identifier?: string | null,
+    pc_order_number?: string | null,
+    discount_amount?: number | null,
+    freight_amount?: number | null,
+    duty_amount?: number | null,
+    destination_postal_code?: string | null,
+    ship_from_postal_code?: string | null,
+    destination_country_code?: number | null,
+    merchant_tax_id?: string | null,
+    product_description?: string | null
+  } | null,
+  level3?: {
+    service_code?: string | null,
+    magnetic_Stripe_Ind?: boolean | null,
+    level3_line_items?: {
+      item_description?: string | null,
+      product_code?: string | null,
+      unit_cost?: number | null,
+      quantity?: number | null,
+      discount_amount?: number | null,
+      unit_of_measure?: string | null,
+      commodity_code?: string | null
+    }[] | null
+  } | null,
+  saved_credentials_on_file?: {
+    tokenType?: string | null,
+    value?: number | null,
+    ref_num?: string | null
+  } | null,
+  ecomind?: string | null,
+  amount_captured?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="returns full type">
+
+```text
+{
+  data?: {
+    amount?: number | null,
+    additional_charges?: {
+      amount?: number | null,
+      id?: string | null,
+      rate?: number | null,
+      type?: string | null
+    } | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    items?: {
+      amount?: number | null,
+      currency?: string | null,
+      description?: string | null,
+      inventory_id?: string | {
+        active?: boolean | null,
+        attributes?: Record<string, string> | null,
+        created?: number | null,
+        currency?: string | null,
+        id?: string | null,
+        image?: string | null | null,
+        livemode?: boolean | null,
+        metadata?: Record<string, string> | null,
+        object?: string | null,
+        updated?: number | null
+      } | null | null,
+      object?: string | null,
+      parent?: string | {
+        active?: boolean | null,
+        attributes?: Record<string, string> | null,
+        created?: number | null,
+        currency?: string | null,
+        id?: string | null,
+        image?: string | null | null,
+        livemode?: boolean | null,
+        metadata?: Record<string, string> | null,
+        object?: string | null,
+        updated?: number | null
+      } | null | null,
+      quantity?: number | null | null,
+      tax_rates?: (
+        {
+          name?: string | null,
+          rate?: number | null
+        } | {
+          name?: string | null,
+          tax_amount?: number | null
+        } | {
+          name?: string | null,
+          tax_rate_uuid?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    }[] | null,
+    livemode?: boolean | null,
+    object?: string | null,
+    order?: string | null,
+    refund?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  object?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null,
+  carrier?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  tracking_number?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_methods full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  description?: string | null,
+  id?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  address_city?: string | null | null,
+  address_country?: string | null | null,
+  address_line1?: string | null | null,
+  address_line1_check?: string | null | null,
+  address_line2?: string | null | null,
+  address_state?: string | null | null,
+  address_zip?: string | null | null,
+  address_zip_check?: string | null | null,
+  brand?: string | null | null,
+  country?: string | null | null,
+  cvc_check?: string | null | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  fingerprint?: string | null,
+  first6?: string | null,
+  funding?: string | null,
+  last4?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled?: number | null | null,
+  fulfilled?: number | null | null,
+  paid?: number | null | null,
+  returned?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createReturns
+
+`checkoutOrders.createReturns`
+
+Return an order. Clover POST /v1/orders/&#123;orderId&#125;/returns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.checkoutOrders.createReturns({ orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | Order identifier. |
+| `expand` | `string[]` | No | Additional information is provided as an expanded response, for example, related objects nested within the parent. See [Use expandable fields](https://docs.clover.com/docs/expanding-fields). |
+| `items` | `object[]` | No | Displays a list of items in an order. |
+| `refund_amounts` | `any` | No | Displays a list of items in an order. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  amount?: number,
+  currency?: string,
+  description?: string,
+  inventory_id?: string,
+  parent?: string,
+  quantity?: number,
+  tax_rates?: (
+    {
+      name?: string,
+      rate?: number
+    } | {
+      name?: string,
+      tax_amount?: number
+    } | {
+      name?: string,
+      tax_rate_uuid?: string
+    }
+  )[],
+  type?: shipping | sku
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Total amount for the return in the smallest monetary unit of the merchant's currency. |
+| `additional_charges` | `object \| null` | No | Additional surcharge or other fee applied on the transaction. |
+| `created` | `number \| null` | No | Creation time of the object (Unix timestamp in milliseconds). |
+| `currency` | `string \| null` | No | Three-letter ISO 4217 currency code (in lowercase). |
+| `id` | `string \| null` | No | Unique object identifier. |
+| `items` | `object[] \| null` | No | The item or items being returned. |
+| `livemode` | `boolean \| null` | No | Set to `true` if the object is in production. Set to `false` if the object is in sandbox. |
+| `object` | `string \| null` | No | Object type. Objects with the same type have the same value. |
+| `order` | `string \| null` | No | Order identifier. |
+| `refund` | `string \| null` | No | Refund identifier. |
+
+<AccordionGroup>
+<Accordion title="additional_charges full type">
+
+```text
+{
+  amount?: number | null,
+  id?: string | null,
+  rate?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  description?: string | null,
+  inventory_id?: string | {
+    active?: boolean | null,
+    attributes?: Record<string, string> | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    image?: string | null | null,
+    livemode?: boolean | null,
+    metadata?: Record<string, string> | null,
+    object?: string | null,
+    updated?: number | null
+  } | null | null,
+  object?: string | null,
+  parent?: string | {
+    active?: boolean | null,
+    attributes?: Record<string, string> | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    image?: string | null | null,
+    livemode?: boolean | null,
+    metadata?: Record<string, string> | null,
+    object?: string | null,
+    updated?: number | null
+  } | null | null,
+  quantity?: number | null | null,
+  tax_rates?: (
+    {
+      name?: string | null,
+      rate?: number | null
+    } | {
+      name?: string | null,
+      tax_amount?: number | null
+    } | {
+      name?: string | null,
+      tax_rate_uuid?: string | null
+    }
+  )[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`checkoutOrders.get`
+
+Get an order. Clover GET /v1/orders/&#123;orderId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.checkoutOrders.get({ orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Additional information is provided as an expanded response, for example, a related object nested within the parent. See [Use expandable fields](https://docs.clover.com/docs/expanding-fields). |
+| `orderId` | `string` | Yes | Universally unique identifier (UUID) of the order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Total order amount in the smallest monetary unit of the merchant's currency. |
+| `amount_paid` | `number \| null` | No | Amount currently paid toward the order total. |
+| `amount_due` | `number \| null` | No | Amount still due toward the order total. |
+| `tax_amount` | `number \| null` | No | Merchant-defined flat tax amount for the order. Format: Cents |
+| `tax_amount_paid` | `number \| null` | No | Amount currently paid toward the tax total. |
+| `tip_amount` | `number \| null` | No | Amount paid in tips. This value is automatically added to the total amount when the transaction is finalized. |
+| `partial_auth` | `boolean \| null` | No | Indicates if partial approval has occurred. |
+| `additional_charges` | `object \| null` | No | Additional surcharge or other fee applied on the transaction. |
+| `threeds` | `object \| null` | No | 3DSecure validation result. |
+| `gift_card` | `object \| null` | No | Indicates meta data of the gift card. |
+| `saved_credentials_on_file` | `object \| null` | No | Data about any surcharge or other fee applied to a transaction. |
+| `amount_returned` | `number \| null \| null` | No | — |
+| `charge` | `string \| null` | No | Charge identifier. Returns the result when the order status is `paid`, `fulfilled`, or `refunded`. |
+| `auth_code` | `string \| null \| null` | No | Authorization code of the charge, if available. |
+| `external_coupon_code` | `string \| null` | No | External coupon code available for this order. |
+| `upstream_id` | `string \| null` | No | Billing address country, if provided. |
+| `updated` | `number \| null` | No | Time stamps when the order was last updated. |
+| `first6` | `string \| null` | No | First 6 numbers of the primary account number. |
+| `amount_preauthorized` | `number \| null` | No | Displays the pre-authorized amount for the order. If any. |
+| `ref_num` | `string \| null \| null` | No | If available, the reference number returned from the payment gateway if the transaction is successful. |
+| `warning_message` | `string \| null \| null` | No | Detailed warning information about the order or associated charge (for example, missing original transaction id for c-token). |
+| `ecomind` | `string \| null` | No | Indicates who entered the card data used for a charge - customer (ecom) or merchant (moto). |
+| `created` | `number \| null` | No | Displays results based on the object's created field. Values: String with a Unix timestamp (in milliseconds) or Dictionary of multiple options describing a time range. |
+| `currency` | `string \| null` | No | Three-letter ISO 4217 currency code. |
+| `customer` | `string \| null` | No | Customer identifier. |
+| `email` | `string \| null \| null` | No | Email address of the customer placing the order. |
+| `external_reference_id` | `string \| null` | No | An identifier such as an invoice or PO number, passed to the merchant's gateway and ultimately appears in settlement records. Note: Applicable for US customers, spaces are allowed in the reference number. Length: Max 12 (including alphanumeric characters) |
+| `external_customer_reference` | `string \| null` | No | Customer reference number from the merchant's order management system. |
+| `id` | `string \| null` | No | Order identifier. |
+| `items` | `object[] \| null` | No | Displays a list of items in an order. |
+| `past_charges` | `object[] \| null` | No | List of previous applicable charges on the order. |
+| `livemode` | `boolean \| null` | No | Indicates whether the item is in production or sandbox. True - Item is in production False - Item is in sandbox |
+| `metadata` | `Record<string, string> \| null` | No | Set of key-value pairs that you can attach to the object. This parameter is useful for storing additional information about the object in a structured format. Length: Maximum 500 characters |
+| `object` | `string \| null` | No | Object type. Objects with the same type have the same value. |
+| `returns` | `object \| null` | No | — |
+| `selected_shipping_method` | `string \| null \| null` | No | Selected shipping method of the order. If present, the value is set from the `shipping_methods` list. For multiple shipping methods, the first method is automatically selected. |
+| `shipping` | `object \| null` | No | Shipping address of the order. |
+| `shipping_methods` | `object[] \| null` | No | List of supported shipping methods for the order. The shipping method can be set when paying for the order and updated as needed before the order ships. |
+| `source` | `object \| null` | No | Payment source of the charge. This can be a token or an alternate tender. |
+| `status` | `string \| null` | No | Current order status. |
+| `status_transitions` | `object \| null` | No | Timestamps (in milliseconds) for all order status updates. |
+
+<AccordionGroup>
+<Accordion title="additional_charges full type">
+
+```text
+{
+  amount?: number | null,
+  id?: string | null,
+  rate?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="threeds full type">
+
+```text
+{
+  validation_result?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gift_card full type">
+
+```text
+{
+  previous_balance?: number | null,
+  new_balance?: number | null,
+  lock_amount?: number | null,
+  expiration_date?: string | null,
+  lock_id?: number | null,
+  number?: string | null,
+  security_card_value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="saved_credentials_on_file full type">
+
+```text
+{
+  tokenType?: string | null,
+  value?: number | null,
+  ref_num?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  description?: string | null,
+  inventory_id?: string | {
+    active?: boolean | null,
+    attributes?: Record<string, string> | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    image?: string | null | null,
+    livemode?: boolean | null,
+    metadata?: Record<string, string> | null,
+    object?: string | null,
+    updated?: number | null
+  } | null | null,
+  object?: string | null,
+  parent?: string | {
+    active?: boolean | null,
+    attributes?: Record<string, string> | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    image?: string | null | null,
+    livemode?: boolean | null,
+    metadata?: Record<string, string> | null,
+    object?: string | null,
+    updated?: number | null
+  } | null | null,
+  quantity?: number | null | null,
+  tax_rates?: (
+    {
+      name?: string | null,
+      rate?: number | null
+    } | {
+      name?: string | null,
+      tax_amount?: number | null
+    } | {
+      name?: string | null,
+      tax_rate_uuid?: string | null
+    }
+  )[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="past_charges full type">
+
+```text
+{
+  amount?: number | null,
+  tax_amount?: number | null,
+  tip_amount?: number | null,
+  additional_charges?: {
+    amount?: number | null,
+    id?: string | null,
+    rate?: number | null,
+    type?: string | null
+  } | null,
+  amount_refunded?: number | null,
+  partial_auth?: boolean | null,
+  billing_details?: {
+    address?: {
+      city?: string | null | null,
+      country?: string | null | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      state?: string | null | null
+    } | null | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    phone?: string | null | null
+  } | null,
+  captured?: boolean | null,
+  created?: number | null,
+  currency?: string | null,
+  customer?: string | null,
+  description?: string | null | null,
+  external_reference_id?: string | null,
+  external_customer_reference?: string | null,
+  auth_code?: string | null | null,
+  ref_num?: string | null | null,
+  failure_code?: string | null | null,
+  failure_message?: string | null | null,
+  warning_message?: string | null | null,
+  id?: string | null,
+  livemode?: boolean | null,
+  metadata?: string | null,
+  object?: string | null,
+  order?: string | null,
+  outcome?: any | {
+    network_status?: string | null,
+    reason?: string | null | null,
+    rule?: string | null,
+    seller_message?: string | null,
+    type?: string | null
+  } | null,
+  paid?: boolean | null,
+  payment_method_details?: string | null,
+  on_behalf_of?: boolean | null,
+  debt_payment?: string | null,
+  receipt_email?: string | null | null,
+  receipt_number?: string | null | null,
+  receipt_url?: string | null,
+  site_url?: string | null,
+  refunded?: boolean | null,
+  shipping?: {
+    address?: {
+      city?: string | null | null,
+      country?: string | null | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      state?: string | null | null
+    } | null,
+    carrier?: string | null | null,
+    name?: string | null | null,
+    phone?: string | null | null,
+    tracking_number?: string | null | null
+  } | null | null,
+  source?: {
+    id?: string | null,
+    object?: string | null,
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line1_check?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip?: string | null | null,
+    address_zip_check?: string | null | null,
+    brand?: string | null | null,
+    country?: string | null | null,
+    cvc_check?: string | null | null,
+    exp_month?: string | null,
+    exp_year?: string | null,
+    fingerprint?: string | null,
+    first6?: string | null,
+    funding?: string | null,
+    last4?: string | null,
+    name?: string | null
+  } | null | null,
+  status?: string | null,
+  stored_credentials?: {
+    sequence?: string | null,
+    is_scheduled?: boolean | null,
+    initiator?: string | null,
+    installment_info?: {
+      bill_pay_indicator?: string | null,
+      invoice_number?: string | null,
+      description?: string | null,
+      total_count?: number | null,
+      total_amount?: number | null,
+      sequence_number?: number | null,
+      amount_type?: string | null,
+      interval?: string | null,
+      interval_count?: number | null
+    } | null
+  } | null,
+  soft_descriptor?: {
+    dba_name?: string | null,
+    street?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null,
+    merchant_contact_info?: string | null
+  } | null,
+  threeds?: {
+    validation_result?: string | null,
+    source?: string | null
+  } | null,
+  gift_card?: {
+    previous_balance?: number | null,
+    new_balance?: number | null,
+    lock_amount?: number | null,
+    expiration_date?: string | null,
+    lock_id?: number | null,
+    number?: string | null,
+    security_card_value?: string | null
+  } | null,
+  level2?: {
+    tax_amount?: number | null,
+    tax_indicator?: number | null,
+    purchase_identifier?: string | null,
+    pc_order_number?: string | null,
+    discount_amount?: number | null,
+    freight_amount?: number | null,
+    duty_amount?: number | null,
+    destination_postal_code?: string | null,
+    ship_from_postal_code?: string | null,
+    destination_country_code?: number | null,
+    merchant_tax_id?: string | null,
+    product_description?: string | null
+  } | null,
+  level3?: {
+    service_code?: string | null,
+    magnetic_Stripe_Ind?: boolean | null,
+    level3_line_items?: {
+      item_description?: string | null,
+      product_code?: string | null,
+      unit_cost?: number | null,
+      quantity?: number | null,
+      discount_amount?: number | null,
+      unit_of_measure?: string | null,
+      commodity_code?: string | null
+    }[] | null
+  } | null,
+  saved_credentials_on_file?: {
+    tokenType?: string | null,
+    value?: number | null,
+    ref_num?: string | null
+  } | null,
+  ecomind?: string | null,
+  amount_captured?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="returns full type">
+
+```text
+{
+  data?: {
+    amount?: number | null,
+    additional_charges?: {
+      amount?: number | null,
+      id?: string | null,
+      rate?: number | null,
+      type?: string | null
+    } | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    items?: {
+      amount?: number | null,
+      currency?: string | null,
+      description?: string | null,
+      inventory_id?: string | {
+        active?: boolean | null,
+        attributes?: Record<string, string> | null,
+        created?: number | null,
+        currency?: string | null,
+        id?: string | null,
+        image?: string | null | null,
+        livemode?: boolean | null,
+        metadata?: Record<string, string> | null,
+        object?: string | null,
+        updated?: number | null
+      } | null | null,
+      object?: string | null,
+      parent?: string | {
+        active?: boolean | null,
+        attributes?: Record<string, string> | null,
+        created?: number | null,
+        currency?: string | null,
+        id?: string | null,
+        image?: string | null | null,
+        livemode?: boolean | null,
+        metadata?: Record<string, string> | null,
+        object?: string | null,
+        updated?: number | null
+      } | null | null,
+      quantity?: number | null | null,
+      tax_rates?: (
+        {
+          name?: string | null,
+          rate?: number | null
+        } | {
+          name?: string | null,
+          tax_amount?: number | null
+        } | {
+          name?: string | null,
+          tax_rate_uuid?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    }[] | null,
+    livemode?: boolean | null,
+    object?: string | null,
+    order?: string | null,
+    refund?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  object?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null,
+  carrier?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  tracking_number?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_methods full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  description?: string | null,
+  id?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  address_city?: string | null | null,
+  address_country?: string | null | null,
+  address_line1?: string | null | null,
+  address_line1_check?: string | null | null,
+  address_line2?: string | null | null,
+  address_state?: string | null | null,
+  address_zip?: string | null | null,
+  address_zip_check?: string | null | null,
+  brand?: string | null | null,
+  country?: string | null | null,
+  cvc_check?: string | null | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  fingerprint?: string | null,
+  first6?: string | null,
+  funding?: string | null,
+  last4?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled?: number | null | null,
+  fulfilled?: number | null | null,
+  paid?: number | null | null,
+  returned?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkoutOrders.list`
+
+Get orders. Clover GET /v1/orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.checkoutOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `object` | No | Displays results based on an open- or closed-ended date and time range. Each filter part requires the parameter name, such as `created or status_transitions`, a comparison operator (`gt`, `gte`, `lt`, or `lte`), and a `date-time` or `Unix timestamp` (in milliseconds). The query string uses one of the following formats: `{parameterName}.{comparisonOperator}=yyyy-MM-dd HH:mm:ss` or `{parameterName}.{comparisonOperator}={timestamp}` For example, to filter the results for objects created after January 12, 2021 but before January 15 at 3 PM, add the following to the request: `created.gt=2021-01-12` & `created.lte=2021-01-15 15:00:00`. |
+| `customer` | `string` | No | Returns orders for a specific customer. |
+| `ending_before` | `string` | No | Cursor used in pagination. The ending_before object ID sets your place in the list. For example, if you receive 100 objects in a list starting with obj_bar, add ending_before=obj_bar in your subsequent request to retrieve the previous page of the list. |
+| `expand` | `string[]` | No | Additional information provided as an expanded response, for example, related object nested within the parent. See [Use expandable fields](https://docs.clover.com/docs/expanding-fields). |
+| `ids` | `string[]` | No | Universally unique identifier (UUID) of the order. |
+| `limit` | `number` | No | Number of objects returned by the request, ranging between 1 and 100. Default value: 10 |
+| `starting_after` | `string` | No | Cursor used in pagination. The starting_after object ID sets your place in the list. For example, if you receive 100 objects in a list starting with obj_foo, add starting_after=obj_foo in your subsequent request to retrieve the next page of the list. |
+| `status` | `string` | No | Displays orders based on status—created, paid, fulfilled, or refunded. |
+| `status_transitions` | `object` | No | Displays orders based on the time of a status change—paid, fulfilled, canceled, or returned. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled?: {
+    gt?: number,
+    gte?: number,
+    lt?: number,
+    lte?: number
+  } | number,
+  fulfilled?: {
+    gt?: number,
+    gte?: number,
+    lt?: number,
+    lte?: number
+  } | number,
+  paid?: {
+    gt?: number,
+    gte?: number,
+    lt?: number,
+    lte?: number
+  } | number,
+  returned?: {
+    gt?: number,
+    gte?: number,
+    lt?: number,
+    lte?: number
+  } | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Set to `true` if there is another page of list items after the current page |
+| `object` | `string \| null` | No | Object type, set to list. Objects with the same type have the same value. |
+| `url` | `string \| null` | No | URL of the list |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | null,
+  amount_paid?: number | null,
+  amount_due?: number | null,
+  tax_amount?: number | null,
+  tax_amount_paid?: number | null,
+  tip_amount?: number | null,
+  partial_auth?: boolean | null,
+  additional_charges?: {
+    amount?: number | null,
+    id?: string | null,
+    rate?: number | null,
+    type?: string | null
+  } | null,
+  threeds?: {
+    validation_result?: string | null,
+    source?: string | null
+  } | null,
+  gift_card?: {
+    previous_balance?: number | null,
+    new_balance?: number | null,
+    lock_amount?: number | null,
+    expiration_date?: string | null,
+    lock_id?: number | null,
+    number?: string | null,
+    security_card_value?: string | null
+  } | null,
+  saved_credentials_on_file?: {
+    tokenType?: string | null,
+    value?: number | null,
+    ref_num?: string | null
+  } | null,
+  amount_returned?: number | null | null,
+  charge?: string | null,
+  auth_code?: string | null | null,
+  external_coupon_code?: string | null,
+  upstream_id?: string | null,
+  updated?: number | null,
+  first6?: string | null,
+  amount_preauthorized?: number | null,
+  ref_num?: string | null | null,
+  warning_message?: string | null | null,
+  ecomind?: string | null,
+  created?: number | null,
+  currency?: string | null,
+  customer?: string | null,
+  email?: string | null | null,
+  external_reference_id?: string | null,
+  external_customer_reference?: string | null,
+  id?: string | null,
+  items?: {
+    amount?: number | null,
+    currency?: string | null,
+    description?: string | null,
+    inventory_id?: string | {
+      active?: boolean | null,
+      attributes?: Record<string, string> | null,
+      created?: number | null,
+      currency?: string | null,
+      id?: string | null,
+      image?: string | null | null,
+      livemode?: boolean | null,
+      metadata?: Record<string, string> | null,
+      object?: string | null,
+      updated?: number | null
+    } | null | null,
+    object?: string | null,
+    parent?: string | {
+      active?: boolean | null,
+      attributes?: Record<string, string> | null,
+      created?: number | null,
+      currency?: string | null,
+      id?: string | null,
+      image?: string | null | null,
+      livemode?: boolean | null,
+      metadata?: Record<string, string> | null,
+      object?: string | null,
+      updated?: number | null
+    } | null | null,
+    quantity?: number | null | null,
+    tax_rates?: (
+      {
+        name?: string | null,
+        rate?: number | null
+      } | {
+        name?: string | null,
+        tax_amount?: number | null
+      } | {
+        name?: string | null,
+        tax_rate_uuid?: string | null
+      }
+    )[] | null,
+    type?: string | null
+  }[] | null,
+  past_charges?: {
+    amount?: number | null,
+    tax_amount?: number | null,
+    tip_amount?: number | null,
+    additional_charges?: {
+      amount?: number | null,
+      id?: string | null,
+      rate?: number | null,
+      type?: string | null
+    } | null,
+    amount_refunded?: number | null,
+    partial_auth?: boolean | null,
+    billing_details?: {
+      address?: {
+        city?: string | null | null,
+        country?: string | null | null,
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        state?: string | null | null
+      } | null | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      phone?: string | null | null
+    } | null,
+    captured?: boolean | null,
+    created?: number | null,
+    currency?: string | null,
+    customer?: string | null,
+    description?: string | null | null,
+    external_reference_id?: string | null,
+    external_customer_reference?: string | null,
+    auth_code?: string | null | null,
+    ref_num?: string | null | null,
+    failure_code?: string | null | null,
+    failure_message?: string | null | null,
+    warning_message?: string | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    metadata?: string | null,
+    object?: string | null,
+    order?: string | null,
+    outcome?: any | {
+      network_status?: string | null,
+      reason?: string | null | null,
+      rule?: string | null,
+      seller_message?: string | null,
+      type?: string | null
+    } | null,
+    paid?: boolean | null,
+    payment_method_details?: string | null,
+    on_behalf_of?: boolean | null,
+    debt_payment?: string | null,
+    receipt_email?: string | null | null,
+    receipt_number?: string | null | null,
+    receipt_url?: string | null,
+    site_url?: string | null,
+    refunded?: boolean | null,
+    shipping?: {
+      address?: {
+        city?: string | null | null,
+        country?: string | null | null,
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        state?: string | null | null
+      } | null,
+      carrier?: string | null | null,
+      name?: string | null | null,
+      phone?: string | null | null,
+      tracking_number?: string | null | null
+    } | null | null,
+    source?: {
+      id?: string | null,
+      object?: string | null,
+      address_city?: string | null | null,
+      address_country?: string | null | null,
+      address_line1?: string | null | null,
+      address_line1_check?: string | null | null,
+      address_line2?: string | null | null,
+      address_state?: string | null | null,
+      address_zip?: string | null | null,
+      address_zip_check?: string | null | null,
+      brand?: string | null | null,
+      country?: string | null | null,
+      cvc_check?: string | null | null,
+      exp_month?: string | null,
+      exp_year?: string | null,
+      fingerprint?: string | null,
+      first6?: string | null,
+      funding?: string | null,
+      last4?: string | null,
+      name?: string | null
+    } | null | null,
+    status?: string | null,
+    stored_credentials?: {
+      sequence?: string | null,
+      is_scheduled?: boolean | null,
+      initiator?: string | null,
+      installment_info?: {
+        bill_pay_indicator?: string | null,
+        invoice_number?: string | null,
+        description?: string | null,
+        total_count?: number | null,
+        total_amount?: number | null,
+        sequence_number?: number | null,
+        amount_type?: string | null,
+        interval?: string | null,
+        interval_count?: number | null
+      } | null
+    } | null,
+    soft_descriptor?: {
+      dba_name?: string | null,
+      street?: string | null,
+      city?: string | null,
+      region?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      merchant_contact_info?: string | null
+    } | null,
+    threeds?: {
+      validation_result?: string | null,
+      source?: string | null
+    } | null,
+    gift_card?: {
+      previous_balance?: number | null,
+      new_balance?: number | null,
+      lock_amount?: number | null,
+      expiration_date?: string | null,
+      lock_id?: number | null,
+      number?: string | null,
+      security_card_value?: string | null
+    } | null,
+    level2?: {
+      tax_amount?: number | null,
+      tax_indicator?: number | null,
+      purchase_identifier?: string | null,
+      pc_order_number?: string | null,
+      discount_amount?: number | null,
+      freight_amount?: number | null,
+      duty_amount?: number | null,
+      destination_postal_code?: string | null,
+      ship_from_postal_code?: string | null,
+      destination_country_code?: number | null,
+      merchant_tax_id?: string | null,
+      product_description?: string | null
+    } | null,
+    level3?: {
+      service_code?: string | null,
+      magnetic_Stripe_Ind?: boolean | null,
+      level3_line_items?: {
+        item_description?: string | null,
+        product_code?: string | null,
+        unit_cost?: number | null,
+        quantity?: number | null,
+        discount_amount?: number | null,
+        unit_of_measure?: string | null,
+        commodity_code?: string | null
+      }[] | null
+    } | null,
+    saved_credentials_on_file?: {
+      tokenType?: string | null,
+      value?: number | null,
+      ref_num?: string | null
+    } | null,
+    ecomind?: string | null,
+    amount_captured?: number | null
+  }[] | null,
+  livemode?: boolean | null,
+  metadata?: Record<string, string> | null,
+  object?: string | null,
+  returns?: {
+    data?: {
+      amount?: number | null,
+      additional_charges?: {
+        amount?: number | null,
+        id?: string | null,
+        rate?: number | null,
+        type?: string | null
+      } | null,
+      created?: number | null,
+      currency?: string | null,
+      id?: string | null,
+      items?: {
+        amount?: number | null,
+        currency?: string | null,
+        description?: string | null,
+        inventory_id?: string | {
+          active?: boolean | null,
+          attributes?: Record<string, string> | null,
+          created?: number | null,
+          currency?: string | null,
+          id?: string | null,
+          image?: string | null | null,
+          livemode?: boolean | null,
+          metadata?: Record<string, string> | null,
+          object?: string | null,
+          updated?: number | null
+        } | null | null,
+        object?: string | null,
+        parent?: string | {
+          active?: boolean | null,
+          attributes?: Record<string, string> | null,
+          created?: number | null,
+          currency?: string | null,
+          id?: string | null,
+          image?: string | null | null,
+          livemode?: boolean | null,
+          metadata?: Record<string, string> | null,
+          object?: string | null,
+          updated?: number | null
+        } | null | null,
+        quantity?: number | null | null,
+        tax_rates?: (
+          {
+            name?: string | null,
+            rate?: number | null
+          } | {
+            name?: string | null,
+            tax_amount?: number | null
+          } | {
+            name?: string | null,
+            tax_rate_uuid?: string | null
+          }
+        )[] | null,
+        type?: string | null
+      }[] | null,
+      livemode?: boolean | null,
+      object?: string | null,
+      order?: string | null,
+      refund?: string | null
+    }[] | null,
+    has_more?: boolean | null,
+    object?: string | null,
+    url?: string | null
+  } | null | null,
+  selected_shipping_method?: string | null | null,
+  shipping?: {
+    address?: {
+      city?: string | null | null,
+      country?: string | null | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      state?: string | null | null
+    } | null,
+    carrier?: string | null | null,
+    name?: string | null | null,
+    phone?: string | null | null,
+    tracking_number?: string | null | null
+  } | null | null,
+  shipping_methods?: {
+    amount?: number | null,
+    currency?: string | null,
+    description?: string | null,
+    id?: string | null
+  }[] | null | null,
+  source?: {
+    id?: string | null,
+    object?: string | null,
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line1_check?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip?: string | null | null,
+    address_zip_check?: string | null | null,
+    brand?: string | null | null,
+    country?: string | null | null,
+    cvc_check?: string | null | null,
+    exp_month?: string | null,
+    exp_year?: string | null,
+    fingerprint?: string | null,
+    first6?: string | null,
+    funding?: string | null,
+    last4?: string | null,
+    name?: string | null
+  } | null | null,
+  status?: string | null,
+  status_transitions?: {
+    canceled?: number | null | null,
+    fulfilled?: number | null | null,
+    paid?: number | null | null,
+    returned?: number | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pay
+
+`checkoutOrders.pay`
+
+Pay for an order. Clover POST /v1/orders/&#123;orderId&#125;/pay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.checkoutOrders.pay({ orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3', customer: 'northwind-customer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | Universally unique identifier (UUID) of the order. |
+| `forwardedFor` | `string` | No | Client internet protocol (IP) address of the web browser from which the customer’s payment originates. `Note:` Header x-forwarded-for is required for enhanced security and accuracy of Clover services. Requests that don’t include the header are not successful. |
+| `customer` | `string` | Yes | Universally unique identifier (UUID) of the customer being charged for the order. The customer indicated here is charged instead of the customer associated with the order creation. See [Create a customer](https://docs.clover.com/reference/createcustomer). **Important:** Either a payment `source` or `customer` must be associated with an order for payment. If a customer is not attached to the order, then the `source` in this field is charged for the order. |
+| `ecomind` | `ecom \| moto` | No | Indicates who entered the card data used for a charge - customer (ecom) or merchant (moto). |
+| `email` | `string` | No | Email address of the customer placing the order. Required if the email address is not provided when creating the order. |
+| `amount` | `number` | No | Charge amount. If the charge request includes tax (`tax_rate_uuid` or `tax_amount`), this value must be the sum of any item prices and any tax or tip. For example: If the item cost = $10 and the tax is $1, the amount is 1100 cents ($11). Format: Cents |
+| `currency` | `string` | No | Three-letter [ISO 4217 currency code](https://www.iso.org/iso-4217-currency-codes.html). Format: Lower case Length: Maximum 3 |
+| `partial_redemption` | `boolean` | No | Indicates whether the charge can be authorized for a lesser amount. Values: True False - Default |
+| `expand` | `string[]` | No | Additional information provided as an expanded response, for example, related objects nested within the parent. See [Use expandable fields](https://docs.clover.com/docs/expanding-fields). |
+| `level2` | `object` | No | Additional data for purchase card transactions (US only). |
+| `level3` | `object` | No | Additional data for purchase card level3 transactions (US only). Supported for Mastercard&reg; and Visa&reg only. Purchase card level2 is mandatory for level3 transactions. |
+| `external_reference_id` | `string` | No | Unique identifier (ID), such as an invoice or purchase order (PO) number, that is sent to the merchant's gateway and displayed in settlement records. Format: Supported for US—alphanumeric characters with in-between spaces. Length: Maximum 12, including spaces and alphanumeric characters. |
+| `external_customer_reference` | `string` | No | Customer reference number from the merchant's order management system. |
+| `metadata` | `Record<string, string>` | No | Set of key-value pairs that you can attach to the object. This parameter is useful for storing additional information about the object in a structured format. Length: Maximum 500 characters |
+| `source` | `string` | No | Payment source to charge, such as `token` or `alternate_tender`. See [Create a card token](https://docs.clover.com/reference/create-card-token). or [Create an ACH token](https://docs.clover.com/reference/create-ach-token). **Important:** Either a payment `source` or `customer` must be associated with an order for payment. If a customer is not attached to the order, then the `source` in this field is charged for the order. |
+| `intent` | `save_credential_on_file` | No | Intent of the external token. **Note:** For a new TransArmor&lt;sup&gt;®&lt;/sup&gt; token, select `save_credential_on_file`. |
+| `stored_credentials` | `object` | No | Stored credentials for a transaction. For initial and subsequent payments with a saved card, stored credentials are available only with multi-pay (mTokens) tokens. Please ensure the `sequence` field within this object is correctly set to `FIRST` for the initial transaction or `SUBSEQUENT` for all others. See [Save a card for future transactions](https://docs.clover.com/dev/docs/save-a-card-for-future-transactions) for more information. |
+| `tip_amount` | `number` | No | Amount paid in tips. This value is automatically added to the total amount when the transaction is finalized. |
+| `tender` | `object` | No | Custom tender to charge or pay for the order, for example: cash or check. |
+
+<AccordionGroup>
+<Accordion title="level2 full type">
+
+```text
+{
+  tax_amount?: number,
+  tax_indicator?: 0 | 1 | 2,
+  purchase_identifier?: string,
+  pc_order_number?: string,
+  discount_amount?: number,
+  freight_amount?: number,
+  duty_amount?: number,
+  destination_postal_code?: string,
+  ship_from_postal_code?: string,
+  destination_country_code?: number,
+  merchant_tax_id?: string,
+  product_description?: string
+}
+```
+</Accordion>
+
+<Accordion title="level3 full type">
+
+```text
+{
+  service_code?: string,
+  magnetic_Stripe_Ind?: boolean,
+  level3_line_items?: {
+    item_description: string,
+    product_code: string,
+    unit_cost: number,
+    quantity: number,
+    discount_amount?: number,
+    unit_of_measure: string,
+    commodity_code?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="stored_credentials full type">
+
+```text
+{
+  sequence?: FIRST | SUBSEQUENT,
+  is_scheduled?: boolean,
+  initiator?: MERCHANT | CARDHOLDER,
+  installment_info?: {
+    bill_pay_indicator?: Recurring | Installment,
+    invoice_number?: string,
+    description?: string,
+    total_count?: number,
+    total_amount?: number,
+    sequence_number?: number,
+    amount_type?: Fixed | Variable,
+    interval?: DAY | WEEK | MONTH | YEAR | SEMI_MONTH,
+    interval_count?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tender full type">
+
+```text
+{
+  label_key?: com.clover.tender.cash | com.clover.tender.check,
+  label?: string,
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Total order amount in the smallest monetary unit of the merchant's currency. |
+| `amount_paid` | `number \| null` | No | Amount currently paid toward the order total. |
+| `amount_due` | `number \| null` | No | Amount still due toward the order total. |
+| `tax_amount` | `number \| null` | No | Merchant-defined flat tax amount for the order. Format: Cents |
+| `tax_amount_paid` | `number \| null` | No | Amount currently paid toward the tax total. |
+| `tip_amount` | `number \| null` | No | Amount paid in tips. This value is automatically added to the total amount when the transaction is finalized. |
+| `partial_auth` | `boolean \| null` | No | Indicates if partial approval has occurred. |
+| `additional_charges` | `object \| null` | No | Additional surcharge or other fee applied on the transaction. |
+| `threeds` | `object \| null` | No | 3DSecure validation result. |
+| `gift_card` | `object \| null` | No | Indicates meta data of the gift card. |
+| `saved_credentials_on_file` | `object \| null` | No | Data about any surcharge or other fee applied to a transaction. |
+| `amount_returned` | `number \| null \| null` | No | — |
+| `charge` | `string \| null` | No | Charge identifier. Returns the result when the order status is `paid`, `fulfilled`, or `refunded`. |
+| `auth_code` | `string \| null \| null` | No | Authorization code of the charge, if available. |
+| `external_coupon_code` | `string \| null` | No | External coupon code available for this order. |
+| `upstream_id` | `string \| null` | No | Billing address country, if provided. |
+| `updated` | `number \| null` | No | Time stamps when the order was last updated. |
+| `first6` | `string \| null` | No | First 6 numbers of the primary account number. |
+| `amount_preauthorized` | `number \| null` | No | Displays the pre-authorized amount for the order. If any. |
+| `ref_num` | `string \| null \| null` | No | If available, the reference number returned from the payment gateway if the transaction is successful. |
+| `warning_message` | `string \| null \| null` | No | Detailed warning information about the order or associated charge (for example, missing original transaction id for c-token). |
+| `ecomind` | `string \| null` | No | Indicates who entered the card data used for a charge - customer (ecom) or merchant (moto). |
+| `created` | `number \| null` | No | Displays results based on the object's created field. Values: String with a Unix timestamp (in milliseconds) or Dictionary of multiple options describing a time range. |
+| `currency` | `string \| null` | No | Three-letter ISO 4217 currency code. |
+| `customer` | `string \| null` | No | Customer identifier. |
+| `email` | `string \| null \| null` | No | Email address of the customer placing the order. |
+| `external_reference_id` | `string \| null` | No | An identifier such as an invoice or PO number, passed to the merchant's gateway and ultimately appears in settlement records. Note: Applicable for US customers, spaces are allowed in the reference number. Length: Max 12 (including alphanumeric characters) |
+| `external_customer_reference` | `string \| null` | No | Customer reference number from the merchant's order management system. |
+| `id` | `string \| null` | No | Order identifier. |
+| `items` | `object[] \| null` | No | Displays a list of items in an order. |
+| `past_charges` | `object[] \| null` | No | List of previous applicable charges on the order. |
+| `livemode` | `boolean \| null` | No | Indicates whether the item is in production or sandbox. True - Item is in production False - Item is in sandbox |
+| `metadata` | `Record<string, string> \| null` | No | Set of key-value pairs that you can attach to the object. This parameter is useful for storing additional information about the object in a structured format. Length: Maximum 500 characters |
+| `object` | `string \| null` | No | Object type. Objects with the same type have the same value. |
+| `returns` | `object \| null` | No | — |
+| `selected_shipping_method` | `string \| null \| null` | No | Selected shipping method of the order. If present, the value is set from the `shipping_methods` list. For multiple shipping methods, the first method is automatically selected. |
+| `shipping` | `object \| null` | No | Shipping address of the order. |
+| `shipping_methods` | `object[] \| null` | No | List of supported shipping methods for the order. The shipping method can be set when paying for the order and updated as needed before the order ships. |
+| `source` | `object \| null` | No | Payment source of the charge. This can be a token or an alternate tender. |
+| `status` | `string \| null` | No | Current order status. |
+| `status_transitions` | `object \| null` | No | Timestamps (in milliseconds) for all order status updates. |
+
+<AccordionGroup>
+<Accordion title="additional_charges full type">
+
+```text
+{
+  amount?: number | null,
+  id?: string | null,
+  rate?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="threeds full type">
+
+```text
+{
+  validation_result?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gift_card full type">
+
+```text
+{
+  previous_balance?: number | null,
+  new_balance?: number | null,
+  lock_amount?: number | null,
+  expiration_date?: string | null,
+  lock_id?: number | null,
+  number?: string | null,
+  security_card_value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="saved_credentials_on_file full type">
+
+```text
+{
+  tokenType?: string | null,
+  value?: number | null,
+  ref_num?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  description?: string | null,
+  inventory_id?: string | {
+    active?: boolean | null,
+    attributes?: Record<string, string> | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    image?: string | null | null,
+    livemode?: boolean | null,
+    metadata?: Record<string, string> | null,
+    object?: string | null,
+    updated?: number | null
+  } | null | null,
+  object?: string | null,
+  parent?: string | {
+    active?: boolean | null,
+    attributes?: Record<string, string> | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    image?: string | null | null,
+    livemode?: boolean | null,
+    metadata?: Record<string, string> | null,
+    object?: string | null,
+    updated?: number | null
+  } | null | null,
+  quantity?: number | null | null,
+  tax_rates?: (
+    {
+      name?: string | null,
+      rate?: number | null
+    } | {
+      name?: string | null,
+      tax_amount?: number | null
+    } | {
+      name?: string | null,
+      tax_rate_uuid?: string | null
+    }
+  )[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="past_charges full type">
+
+```text
+{
+  amount?: number | null,
+  tax_amount?: number | null,
+  tip_amount?: number | null,
+  additional_charges?: {
+    amount?: number | null,
+    id?: string | null,
+    rate?: number | null,
+    type?: string | null
+  } | null,
+  amount_refunded?: number | null,
+  partial_auth?: boolean | null,
+  billing_details?: {
+    address?: {
+      city?: string | null | null,
+      country?: string | null | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      state?: string | null | null
+    } | null | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    phone?: string | null | null
+  } | null,
+  captured?: boolean | null,
+  created?: number | null,
+  currency?: string | null,
+  customer?: string | null,
+  description?: string | null | null,
+  external_reference_id?: string | null,
+  external_customer_reference?: string | null,
+  auth_code?: string | null | null,
+  ref_num?: string | null | null,
+  failure_code?: string | null | null,
+  failure_message?: string | null | null,
+  warning_message?: string | null | null,
+  id?: string | null,
+  livemode?: boolean | null,
+  metadata?: string | null,
+  object?: string | null,
+  order?: string | null,
+  outcome?: any | {
+    network_status?: string | null,
+    reason?: string | null | null,
+    rule?: string | null,
+    seller_message?: string | null,
+    type?: string | null
+  } | null,
+  paid?: boolean | null,
+  payment_method_details?: string | null,
+  on_behalf_of?: boolean | null,
+  debt_payment?: string | null,
+  receipt_email?: string | null | null,
+  receipt_number?: string | null | null,
+  receipt_url?: string | null,
+  site_url?: string | null,
+  refunded?: boolean | null,
+  shipping?: {
+    address?: {
+      city?: string | null | null,
+      country?: string | null | null,
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      state?: string | null | null
+    } | null,
+    carrier?: string | null | null,
+    name?: string | null | null,
+    phone?: string | null | null,
+    tracking_number?: string | null | null
+  } | null | null,
+  source?: {
+    id?: string | null,
+    object?: string | null,
+    address_city?: string | null | null,
+    address_country?: string | null | null,
+    address_line1?: string | null | null,
+    address_line1_check?: string | null | null,
+    address_line2?: string | null | null,
+    address_state?: string | null | null,
+    address_zip?: string | null | null,
+    address_zip_check?: string | null | null,
+    brand?: string | null | null,
+    country?: string | null | null,
+    cvc_check?: string | null | null,
+    exp_month?: string | null,
+    exp_year?: string | null,
+    fingerprint?: string | null,
+    first6?: string | null,
+    funding?: string | null,
+    last4?: string | null,
+    name?: string | null
+  } | null | null,
+  status?: string | null,
+  stored_credentials?: {
+    sequence?: string | null,
+    is_scheduled?: boolean | null,
+    initiator?: string | null,
+    installment_info?: {
+      bill_pay_indicator?: string | null,
+      invoice_number?: string | null,
+      description?: string | null,
+      total_count?: number | null,
+      total_amount?: number | null,
+      sequence_number?: number | null,
+      amount_type?: string | null,
+      interval?: string | null,
+      interval_count?: number | null
+    } | null
+  } | null,
+  soft_descriptor?: {
+    dba_name?: string | null,
+    street?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null,
+    merchant_contact_info?: string | null
+  } | null,
+  threeds?: {
+    validation_result?: string | null,
+    source?: string | null
+  } | null,
+  gift_card?: {
+    previous_balance?: number | null,
+    new_balance?: number | null,
+    lock_amount?: number | null,
+    expiration_date?: string | null,
+    lock_id?: number | null,
+    number?: string | null,
+    security_card_value?: string | null
+  } | null,
+  level2?: {
+    tax_amount?: number | null,
+    tax_indicator?: number | null,
+    purchase_identifier?: string | null,
+    pc_order_number?: string | null,
+    discount_amount?: number | null,
+    freight_amount?: number | null,
+    duty_amount?: number | null,
+    destination_postal_code?: string | null,
+    ship_from_postal_code?: string | null,
+    destination_country_code?: number | null,
+    merchant_tax_id?: string | null,
+    product_description?: string | null
+  } | null,
+  level3?: {
+    service_code?: string | null,
+    magnetic_Stripe_Ind?: boolean | null,
+    level3_line_items?: {
+      item_description?: string | null,
+      product_code?: string | null,
+      unit_cost?: number | null,
+      quantity?: number | null,
+      discount_amount?: number | null,
+      unit_of_measure?: string | null,
+      commodity_code?: string | null
+    }[] | null
+  } | null,
+  saved_credentials_on_file?: {
+    tokenType?: string | null,
+    value?: number | null,
+    ref_num?: string | null
+  } | null,
+  ecomind?: string | null,
+  amount_captured?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="returns full type">
+
+```text
+{
+  data?: {
+    amount?: number | null,
+    additional_charges?: {
+      amount?: number | null,
+      id?: string | null,
+      rate?: number | null,
+      type?: string | null
+    } | null,
+    created?: number | null,
+    currency?: string | null,
+    id?: string | null,
+    items?: {
+      amount?: number | null,
+      currency?: string | null,
+      description?: string | null,
+      inventory_id?: string | {
+        active?: boolean | null,
+        attributes?: Record<string, string> | null,
+        created?: number | null,
+        currency?: string | null,
+        id?: string | null,
+        image?: string | null | null,
+        livemode?: boolean | null,
+        metadata?: Record<string, string> | null,
+        object?: string | null,
+        updated?: number | null
+      } | null | null,
+      object?: string | null,
+      parent?: string | {
+        active?: boolean | null,
+        attributes?: Record<string, string> | null,
+        created?: number | null,
+        currency?: string | null,
+        id?: string | null,
+        image?: string | null | null,
+        livemode?: boolean | null,
+        metadata?: Record<string, string> | null,
+        object?: string | null,
+        updated?: number | null
+      } | null | null,
+      quantity?: number | null | null,
+      tax_rates?: (
+        {
+          name?: string | null,
+          rate?: number | null
+        } | {
+          name?: string | null,
+          tax_amount?: number | null
+        } | {
+          name?: string | null,
+          tax_rate_uuid?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    }[] | null,
+    livemode?: boolean | null,
+    object?: string | null,
+    order?: string | null,
+    refund?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  object?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null,
+  carrier?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  tracking_number?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_methods full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  description?: string | null,
+  id?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  address_city?: string | null | null,
+  address_country?: string | null | null,
+  address_line1?: string | null | null,
+  address_line1_check?: string | null | null,
+  address_line2?: string | null | null,
+  address_state?: string | null | null,
+  address_zip?: string | null | null,
+  address_zip_check?: string | null | null,
+  brand?: string | null | null,
+  country?: string | null | null,
+  cvc_check?: string | null | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  fingerprint?: string | null,
+  first6?: string | null,
+  funding?: string | null,
+  last4?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled?: number | null | null,
+  fulfilled?: number | null | null,
+  paid?: number | null | null,
+  returned?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

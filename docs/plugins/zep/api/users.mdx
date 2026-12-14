@@ -1,0 +1,597 @@
+---
+title: "Zep API: Users"
+sidebarTitle: "Users"
+description: "Zep API reference for Users: 11 `zep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zep API reference](/plugins/zep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create user. (POST /users)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.users.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_policy` | `object` | No | — |
+| `disable_default_ontology` | `boolean` | No | When true, disables the default ontology for the user's graph. |
+| `email` | `string` | No | The email address of the user. |
+| `first_name` | `string` | No | The user's first name. |
+| `last_name` | `string` | No | The user's last name. |
+| `metadata` | `Record<string, any>` | No | Metadata to store on the user. |
+| `time_zone` | `string` | No | The user's IANA time zone. |
+| `user_id` | `string` | No | An optional external identity identifier, such as an identity-provider subject claim. Zep uses it to match an identity-provider sign-in to this user. It is not an address; use uuid to address the user in v4. It is unique within the project, can contain at most 500 characters, and cannot be changed after creation. |
+
+<AccordionGroup>
+<Accordion title="content_policy full type">
+
+```text
+{
+  categories?: {
+    description?: string,
+    key?: string
+  }[],
+  project_revision?: number,
+  rules?: {
+    action?: exclude | include,
+    category_key?: string,
+    condition?: string,
+    description?: string,
+    edge_types?: string[],
+    entity_types?: string[],
+    patterns?: string[],
+    permitted_examples?: string[],
+    prohibited_examples?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the user was created. |
+| `disable_default_ontology` | `boolean \| null` | No | When true, disables the use of the default fallback ontology for the user's graph. |
+| `email` | `string \| null` | No | The email address of the user. |
+| `first_name` | `string \| null` | No | The first name of the user. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the user's graph, populated when the user is created. |
+| `last_name` | `string \| null` | No | The last name of the user. |
+| `metadata` | `Record<string, any> \| null` | No | Arbitrary key-value metadata attached to the user. |
+| `time_zone` | `string \| null` | No | The user's IANA time zone, used to localize dates in generated context. |
+| `user_id` | `string \| null` | No | An optional external identity identifier, such as an identity-provider subject claim. Zep uses it to match an identity-provider sign-in to this user. It is not an address; use uuid to address the user in v4. It is unique within the project, can contain at most 500 characters, and cannot be changed after creation. v4 sets it on create; v3 users keep their existing value. |
+| `uuid` | `string \| null` | No | The unique identifier of the user. |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete user. Cannot be undone. (DELETE /users/&#123;user_uuid&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.users.delete({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | User UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get user. (GET /users/&#123;user_uuid&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.users.get({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | User UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the user was created. |
+| `disable_default_ontology` | `boolean \| null` | No | When true, disables the use of the default fallback ontology for the user's graph. |
+| `email` | `string \| null` | No | The email address of the user. |
+| `first_name` | `string \| null` | No | The first name of the user. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the user's graph, populated when the user is created. |
+| `last_name` | `string \| null` | No | The last name of the user. |
+| `metadata` | `Record<string, any> \| null` | No | Arbitrary key-value metadata attached to the user. |
+| `time_zone` | `string \| null` | No | The user's IANA time zone, used to localize dates in generated context. |
+| `user_id` | `string \| null` | No | An optional external identity identifier, such as an identity-provider subject claim. Zep uses it to match an identity-provider sign-in to this user. It is not an address; use uuid to address the user in v4. It is unique within the project, can contain at most 500 characters, and cannot be changed after creation. v4 sets it on create; v3 users keep their existing value. |
+| `uuid` | `string \| null` | No | The unique identifier of the user. |
+
+
+
+---
+
+## getByEmail
+
+`users.getByEmail`
+
+Get user by email. Send &#123;"email": "jane@example.com"&#125; to get the user with this email. An email matches only when the stored and requested values are equal after normalization. Normalization lowercases both values and trims leading and trailing whitespace.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.users.getByEmail({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The user's email address. Matching ignores case and leading and trailing whitespace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the user was created. |
+| `disable_default_ontology` | `boolean \| null` | No | When true, disables the use of the default fallback ontology for the user's graph. |
+| `email` | `string \| null` | No | The email address of the user. |
+| `first_name` | `string \| null` | No | The first name of the user. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the user's graph, populated when the user is created. |
+| `last_name` | `string \| null` | No | The last name of the user. |
+| `metadata` | `Record<string, any> \| null` | No | Arbitrary key-value metadata attached to the user. |
+| `time_zone` | `string \| null` | No | The user's IANA time zone, used to localize dates in generated context. |
+| `user_id` | `string \| null` | No | An optional external identity identifier, such as an identity-provider subject claim. Zep uses it to match an identity-provider sign-in to this user. It is not an address; use uuid to address the user in v4. It is unique within the project, can contain at most 500 characters, and cannot be changed after creation. v4 sets it on create; v3 users keep their existing value. |
+| `uuid` | `string \| null` | No | The unique identifier of the user. |
+
+
+
+---
+
+## getNode
+
+`users.getNode`
+
+Get user node. (GET /users/&#123;user_uuid&#125;/node)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.users.getNode({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | User UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, any> \| null` | No | Additional attributes of the node, as defined by its entity type. |
+| `created_at` | `string \| null` | No | The time the node was created. |
+| `degree` | `number \| null` | No | The count of live entity edges that touch this node, in both directions. Present only when the list request orders by `degree`. |
+| `episode_uuids` | `string[] \| null` | No | The UUIDs of the live episodes that mention this node, newest first. The list is complete when `episode_uuids_truncated` is false. The list holds the newest 100 when the node has more than 100 source episodes; list episodes with the `mentioned_node_uuids` filter to read them all. |
+| `episode_uuids_truncated` | `boolean \| null` | No | True when the node has more than 100 source episodes, so `episode_uuids` holds only the newest 100, or when provenance is unavailable. False means `episode_uuids` is the complete set. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this node belongs to. |
+| `labels` | `string[] \| null` | No | The entity type labels assigned to the node. |
+| `name` | `string \| null` | No | The name of the entity that the node represents. |
+| `relevance` | `number \| null` | No | A cross-encoder-derived relevance score, present only when the cross-encoder reranker scored this result; like score, it is omitted from plain list results. |
+| `score` | `number \| null` | No | The ranking score returned with every search result; omitted when the node appears in a plain list rather than a search result. |
+| `summary` | `string \| null` | No | A generated summary of the entity that the node represents. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user that owns the graph. Present only when the graph is a user graph. |
+| `uuid` | `string \| null` | No | The node UUID, assigned by Zep. |
+
+
+
+---
+
+## getSummaryInstructions
+
+`users.getSummaryInstructions`
+
+Get user summary instructions. (GET /users/&#123;user_uuid&#125;/summary-instructions)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.users.getSummaryInstructions({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | User UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inherited` | `boolean \| null` | No | Whether this is the project's default value rather than an override set on this graph. |
+| `instructions` | `object[] \| null` | No | The custom instructions used when generating a user's summary at this scope, each with a name and text. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+  name?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List users. (POST /users/list)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `created_at \| user_id \| email \| uuid` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `search` | `string` | No | Filters results to users whose user ID, email, or name contains this text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The users on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | The total number of matching users, counted at the time of this response. It does not indicate whether more pages remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  disable_default_ontology?: boolean | null,
+  email?: string | null,
+  first_name?: string | null,
+  graph_uuid?: string | null,
+  last_name?: string | null,
+  metadata?: Record<string, any> | null,
+  time_zone?: string | null,
+  user_id?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserGroups
+
+`users.listUserGroups`
+
+List user groups for a user. Requires attribute-based access control to be enabled for your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.users.listUserGroups({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | User UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The user groups on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | The total number of matching user groups, counted at the time of this response. It does not indicate whether more pages remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  name?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`users.lookup`
+
+Lookup user by developer id. (POST /users/lookup)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.users.lookup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The developer-assigned graph ID to resolve to a UUID. Mutually exclusive with user_id and thread_id. |
+| `thread_id` | `string` | No | The developer-assigned thread ID to resolve to a UUID. Mutually exclusive with user_id and graph_id. |
+| `user_id` | `string` | No | The developer-assigned user ID to resolve to a UUID. Mutually exclusive with thread_id and graph_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the user was created. |
+| `disable_default_ontology` | `boolean \| null` | No | When true, disables the use of the default fallback ontology for the user's graph. |
+| `email` | `string \| null` | No | The email address of the user. |
+| `first_name` | `string \| null` | No | The first name of the user. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the user's graph, populated when the user is created. |
+| `last_name` | `string \| null` | No | The last name of the user. |
+| `metadata` | `Record<string, any> \| null` | No | Arbitrary key-value metadata attached to the user. |
+| `time_zone` | `string \| null` | No | The user's IANA time zone, used to localize dates in generated context. |
+| `user_id` | `string \| null` | No | An optional external identity identifier, such as an identity-provider subject claim. Zep uses it to match an identity-provider sign-in to this user. It is not an address; use uuid to address the user in v4. It is unique within the project, can contain at most 500 characters, and cannot be changed after creation. v4 sets it on create; v3 users keep their existing value. |
+| `uuid` | `string \| null` | No | The unique identifier of the user. |
+
+
+
+---
+
+## setSummaryInstructions
+
+`users.setSummaryInstructions`
+
+Set user summary instructions. (PUT /users/&#123;user_uuid&#125;/summary-instructions)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.users.setSummaryInstructions({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | User UUID |
+| `inherited` | `boolean` | No | Whether this is the project's default value rather than an override set on this graph. |
+| `instructions` | `object[]` | No | The custom instructions used when generating a user's summary at this scope, each with a name and text. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+  name: string,
+  text: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inherited` | `boolean \| null` | No | Whether this is the project's default value rather than an override set on this graph. |
+| `instructions` | `object[] \| null` | No | The custom instructions used when generating a user's summary at this scope, each with a name and text. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+  name?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update user. (PATCH /users/&#123;user_uuid&#125;)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.users.update({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | User UUID |
+| `disable_default_ontology` | `boolean` | No | When true, disables the default ontology for the user's graph. |
+| `email` | `string` | No | The email address of the user. |
+| `first_name` | `string` | No | The user's first name. |
+| `last_name` | `string` | No | The user's last name. |
+| `metadata` | `object \| null` | No | Metadata to merge onto the user; a key set to null is removed. |
+| `time_zone` | `string` | No | The user's IANA time zone. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the user was created. |
+| `disable_default_ontology` | `boolean \| null` | No | When true, disables the use of the default fallback ontology for the user's graph. |
+| `email` | `string \| null` | No | The email address of the user. |
+| `first_name` | `string \| null` | No | The first name of the user. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the user's graph, populated when the user is created. |
+| `last_name` | `string \| null` | No | The last name of the user. |
+| `metadata` | `Record<string, any> \| null` | No | Arbitrary key-value metadata attached to the user. |
+| `time_zone` | `string \| null` | No | The user's IANA time zone, used to localize dates in generated context. |
+| `user_id` | `string \| null` | No | An optional external identity identifier, such as an identity-provider subject claim. Zep uses it to match an identity-provider sign-in to this user. It is not an address; use uuid to address the user in v4. It is unique within the project, can contain at most 500 characters, and cannot be changed after creation. v4 sets it on create; v3 users keep their existing value. |
+| `uuid` | `string \| null` | No | The unique identifier of the user. |
+
+
+
+---
+

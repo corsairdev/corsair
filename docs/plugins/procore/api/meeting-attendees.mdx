@@ -1,0 +1,175 @@
+---
+title: "Procore API: Meeting Attendees"
+sidebarTitle: "Meeting Attendees"
+description: "Procore API reference for Meeting Attendees: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meetingAttendees.create`
+
+Create meeting attendee record. Create a new Meeting Attendee record. This associates a user with a meeting.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.meetingAttendees.create({
+	project_id: 6778,
+	meeting_id: 678822,
+	meeting_attendee_record: { status: 'Present' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `meeting_id` | `number` | Yes | ID of the Meeting |
+| `meeting_attendee_record` | `object` | Yes | Attributes for the meeting attendee record to create or update. |
+
+<AccordionGroup>
+<Accordion title="meeting_attendee_record full type">
+
+```text
+{
+  status?: Present | Absent | For Distribution Only | Conference,
+  login_information_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `meeting_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `login_information` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="login_information full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`meetingAttendees.delete`
+
+Delete meeting attendee record. Delete a specified meeting attendee record, disassociating a given user from a meeting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.meetingAttendees.delete({ meeting_id: 678822, project_id: 6778, id: 424721 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `meeting_id` | `number` | Yes | ID of the Meeting |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Meeting Attendee record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`meetingAttendees.update`
+
+Update meeting attendee record. Update a Meeting Attendee record.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.meetingAttendees.update({
+	meeting_id: 678822,
+	project_id: 6778,
+	id: 424721,
+	meeting_attendee_record: { status: 'Present' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `meeting_id` | `number` | Yes | ID of the Meeting |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the Meeting Attendee record |
+| `meeting_attendee_record` | `object` | Yes | Attributes for the meeting attendee record to create or update. |
+
+<AccordionGroup>
+<Accordion title="meeting_attendee_record full type">
+
+```text
+{
+  status?: Present | Absent | For Distribution Only | Conference,
+  login_information_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `meeting_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `login_information` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="login_information full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

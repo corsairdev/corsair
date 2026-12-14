@@ -1,0 +1,563 @@
+---
+title: "dbt Cloud API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "dbt Cloud API reference for Webhooks: 8 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a new webhook subscription. Needs approval: Sends run events to the URL it names and returns the webhook's signing secret (hmac_secret).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.webhooks.create({
+	account_id: 43786,
+	active: true,
+	client_url: 'https://hooks.acmeanalytics.dev/dbt',
+	event_types: ['job.run.completed'],
+	name: 'Run alerts',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. |
+| `id` | `string` | No | — |
+| `name` | `string` | Yes | Webhook name |
+| `description` | `string` | No | Webhook description |
+| `event_types` | `any[]` | Yes | Event types that trigger this webhook. Must not be empty. |
+| `job_ids` | `number[]` | No | Job IDs that trigger this webhook. Leave empty to trigger for all jobs. |
+| `client_url` | `string` | Yes | Endpoint where events are sent |
+| `active` | `boolean` | Yes | Whether or not this Webhook is currently active |
+| `http_status_code` | `string` | No | The latest HTTP status code received from the client URL. 0 indicates that the webhook has not been dispatched. |
+| `dispatched_at` | `string` | No | Timestamp of when the webhook was last dispatched. |
+| `deactivate_reason` | `string` | No | Reason for deactivation |
+| `account_identifier` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  event_types?: any[] | null,
+  job_ids?: number[] | null,
+  client_url?: string | null,
+  active?: boolean | null,
+  http_status_code?: string | null,
+  dispatched_at?: string | null,
+  deactivate_reason?: string | null,
+  account_id?: number | null,
+  account_identifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a specific subscription. Needs approval: Deletes the webhook; its URL gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.webhooks.delete({ account_id: 43786, subscription_id: 'wsu_12345abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a specific subscription with a subscription id.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.webhooks.get({ account_id: 43786, subscription_id: 'wsu_12345abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  event_types?: any[] | null,
+  job_ids?: number[] | null,
+  client_url?: string | null,
+  active?: boolean | null,
+  http_status_code?: string | null,
+  dispatched_at?: string | null,
+  deactivate_reason?: string | null,
+  account_id?: number | null,
+  account_identifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Given an account id list all webhook subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.webhooks.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  event_types?: any[] | null,
+  job_ids?: number[] | null,
+  client_url?: string | null,
+  active?: boolean | null,
+  http_status_code?: string | null,
+  dispatched_at?: string | null,
+  deactivate_reason?: string | null,
+  account_id?: number | null,
+  account_identifier?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  pagination?: {
+    total_count?: number | null,
+    count?: number | null
+  } | null,
+  filters?: {
+    offset?: number | null,
+    limit?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventReceipts
+
+`webhooks.listEventReceipts`
+
+Get the receipt for a given subscription id and event id.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.webhooks.listEventReceipts({ account_id: 43786, event_id: 'wev_2iQ8ko5h4Hbe1u2KANNCkRbwBdr', subscription_id: 'wsu_12345abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  event_id?: string | null,
+  subscription_id?: string | null,
+  dispatched_at?: string | null,
+  http_status_code?: string | null,
+  error_info?: string | null,
+  request_body?: string | null,
+  request_headers?: string | null,
+  response_body?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`webhooks.listEvents`
+
+Get all events for a specific subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.webhooks.listEvents({ account_id: 43786, subscription_id: 'wsu_12345abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  account_identifier?: string | null,
+  job_id?: string | null,
+  trigger_event_type?: string | null,
+  payload?: string | null,
+  http_status_code?: string | null,
+  account_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  pagination?: {
+    total_count?: number | null,
+    count?: number | null
+  } | null,
+  filters?: {
+    offset?: number | null,
+    limit?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Test the client endpoint for a given subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.webhooks.test({ account_id: 43786, subscription_id: 'wsu_12345abcde' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Edit a subscription given a subscription id. Needs approval: Can change the URL run events go to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.webhooks.update({
+	account_id: 43786,
+	subscription_id: 'wsu_12345abcde',
+	active: true,
+	client_url: 'https://hooks.acmeanalytics.dev/dbt',
+	event_types: ['job.run.completed'],
+	name: 'Run alerts',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `subscription_id` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `name` | `string` | Yes | Webhook name |
+| `description` | `string` | No | Webhook description |
+| `event_types` | `any[]` | Yes | Event types that trigger this webhook. Must not be empty. |
+| `job_ids` | `number[]` | No | Job IDs that trigger this webhook. Leave empty to trigger for all jobs. |
+| `client_url` | `string` | Yes | Endpoint where events are sent |
+| `active` | `boolean` | Yes | Whether or not this Webhook is currently active |
+| `http_status_code` | `string` | No | The latest HTTP status code received from the client URL. 0 indicates that the webhook has not been dispatched. |
+| `dispatched_at` | `string` | No | Timestamp of when the webhook was last dispatched. |
+| `deactivate_reason` | `string` | No | Reason for deactivation |
+| `account_identifier` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  event_types?: any[] | null,
+  job_ids?: number[] | null,
+  client_url?: string | null,
+  active?: boolean | null,
+  http_status_code?: string | null,
+  dispatched_at?: string | null,
+  deactivate_reason?: string | null,
+  account_id?: number | null,
+  account_identifier?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

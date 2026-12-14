@@ -1,0 +1,1783 @@
+---
+title: "TikTok Ads API: Ad Groups"
+sidebarTitle: "Ad Groups"
+description: "TikTok Ads API reference for Ad Groups: 11 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## appeal
+
+`adGroups.appeal`
+
+Use this endpoint to appeal the rejection decision, that is, to request for the ad group to be re-evaluated, when your ad group is rejected during review. After the appeal, you need to wait for some time and call the /adgroup/review_info/ endpoint to check the appeal status and see if the review status is updated.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.adGroups.appeal({ advertiser_id: '7012345678901234567', adgroup_id: '1790123456789345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `adgroup_id` | `string` | Yes | Ad group ID. |
+| `ad_id` | `string` | No | Ad ID. Optional. |
+| `appeal_reason` | `string` | No | The reason for the appeal. |
+| `attachment_list` | `string[]` | No | List of attachment links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`adGroups.create`
+
+Use this endpoint to create a Manual Ad Group. At the ad group level, you can configure placement, audience settings (see Ad Targeting), budget, schedules, as well as bidding and optimization options for ads. To learn about the procedure and the essential data fields to create an ad group, see Create an Ad Group. Permission scope: Ads Management &gt; Ad Group &gt; Create and Update Ad Groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.adGroups.create({
+	advertiser_id: '7012345678901234567',
+	campaign_id: '1790123456789012',
+	adgroup_name: 'Trail gear spring push - US 18-34',
+	budget_mode: 'BUDGET_MODE_TOTAL',
+	budget: 100,
+	schedule_type: 'SCHEDULE_START_END',
+	schedule_start_time: '2026-12-15 09:00:00',
+	optimization_goal: 'CLICK',
+	billing_event: 'CPC',
+	pacing: 'PACING_MODE_SMOOTH',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | The ID of the campaign that the ad group belongs to. |
+| `adgroup_name` | `string` | Yes | Ad group name. Length limit: 512 characters and cannot contain emoji. |
+| `request_id` | `string` | No | Request ID with which you can create ad groups with duplicate names. To create ad groups with duplicate names, send two requests for creating ad groups with the same `adgroup_name` and different `request_id`. |
+| `shopping_ads_type` | `string` | No | Required and valid only when `objective_type` is `PRODUCT_SALES`. Shopping ads type. Enum values: - `VIDEO`: Video Shopping Ads. - `LIVE`: Live Shopping Ads. - `PRODUCT_SHOPPING_ADS`: Product Shopping Ads. |
+| `identity_id` | `string` | No | Required and valid only when `shopping_ads_type` is `VIDEO` and `product_source` is `SHOWCASE` or `shopping_ads_type` is `LIVE`. Identity ID. |
+| `identity_type` | `string` | No | Required and valid only when `shopping_ads_type` is `VIDEO` and `product_source` is `SHOWCASE` or `shopping_ads_type` is `LIVE`. Identity type. |
+| `identity_authorized_bc_id` | `string` | No | Required when `identity_type` is `BC_AUTH_TT`. ID of the Business Center that a TikTok Account User in Business Center identity is associated with. |
+| `product_source` | `string` | No | Required only for Video Shopping Ads and Product Shopping Ads. Product source where you want to get products for promotion. Enum values: `UNSET` ,`CATALOG`(Catalog) , `STORE` (TikTok Shop),`SHOWCASE`(TikTok Showcase). |
+| `catalog_id` | `string` | No | - When `product_source` is `CATALOG` or `STORE`, this field is required. - When `shopping_ads_type` is `LIVE`, the parameters `catalog_id`, `catalog_authorized_bc_id`, `store_id`, `store_authorized_bc_id` are optional. |
+| `catalog_authorized_bc_id` | `string` | No | - Required when `shopping_ads_type` is `VIDEO` and `product_source` is `CATALOG` or `STORE`. - Optional when `shopping_ads_type` is `LIVE`. - Not supported when `shopping_ads_type` is `PRODUCT_SHOPPING_ADS` and `product_source` is `STORE`. |
+| `store_id` | `string` | No | - Required in any of the following scenarios: - `shopping_ads_type` is `VIDEO` and `product_source` is `STORE`. - `shopping_ads_type` is `PRODUCT_SHOPPING_ADS` and `product_source` is `STORE`. - Optional when `shopping_ads_type` is `LIVE`. ID of the TikTok Shop. |
+| `store_authorized_bc_id` | `string` | No | Required when `store_id` is passed. ID of the Business Center that is authorized to access the store (`store_id`). |
+| `promotion_type` | `string` | No | Promotion type (Optimization location). You need to specify the field when advertising objective (`objective_type`) for your campaign is NOT set as `REACH`, `VIDEO_VIEWS`, or `ENGAGEMENT`. For enum values, see Enumeration - Promotion Type. |
+| `promotion_target_type` | `string` | No | Valid when `objective_type` at the campaign level is `LEAD_GENERATION`. The promotion type for Lead Generation objective. You can find out how to create lead generation ads in Lead Generation Ads. Enum values: - `INSTANT_PAGE`：Instant Form. |
+| `messaging_app_type` | `string` | No | Valid only when `promotion_type` is `LEAD_GEN_CLICK_TO_SOCIAL_MEDIA_APP_MESSAGE`. - When `optimization_goal` is `CONVERSATION`, this field is required. - When `optimization_goal` is `CLICK`, the default value for this field is `IM_URL`. |
+| `messaging_app_account_id` | `string` | No | - Required when `messaging_app_type` is `MESSENGER` or `LINE`. - Ignored when `messaging_app_type` is `WHATSAPP`, `ZALO`, or `IM_URL`. The ID of the instant messaging app account. - When `messaging_app_type` is `MESSENGER`, specify the Facebook Page ID via this field. |
+| `phone_region_code` | `string` | No | Required when `messaging_app_type` is `WHATSAPP` or `ZALO`. The region code for the WhatsApp or Zalo phone number. Example: `US`. |
+| `phone_region_calling_code` | `string` | No | Required when `messaging_app_type` is `WHATSAPP` or `ZALO`. The region calling code for the WhatsApp or Zalo phone number. Example: `+1`. |
+| `phone_number` | `string` | No | Required when `messaging_app_type` is `WHATSAPP` or `ZALO`. The WhatsApp or Zalo phone number. For WhatsApp, use the same WhatsApp phone number connected to the Messagement Management Tool (MMT). Note : Once set, this field cannot be updated. |
+| `promotion_website_type` | `string` | No | TikTok Instant Page type in the ad group. Enum values: - `UNSET`: To not use TikTok Instant Page. - `TIKTOK_NATIVE_PAGE`: To use TikTok Instant Page. |
+| `app_id` | `string` | No | The App ID of the app to promote. You can get `app_id` by using the /app/list/ endpoint. Required in the following use cases: - When `objective_type` is `APP_PROMOTION` and `app_promotion_type` is `APP_RETARGETING` (App retargeting). |
+| `pixel_id` | `string` | No | - Required when `optimization_goal` is set to `CONVERT` or `VALUE`. - Not supported when `optimization_goal` is not set to `CONVERT` or `VALUE`. Pixel ID. To obtain the list of Pixel IDs within your ad account, use /pixel/list/. |
+| `optimization_event` | `string` | No | Required in any of the following scenarios: - `pixel_id` is specified. - `pixel_id` is not specified and `optimization_goal` is `IN_APP_EVENT` or `VALUE`. Conversion event. For the supported app and pixel events, see Conversion events. |
+| `custom_conversion_id` | `string` | No | The ID of the Custom Conversion to use in the ad group. Valid only when the following conditions are all met: - Either `pixel_id` or `app_id` is specified. - A Custom Conversion has been configured for the `pixel_id` or `app_id`. - The `optimization_goal` is set to `CONVERT` or `IN_APP_EVENT`. |
+| `app_config` | `object[]` | No | Required when `sales_destination` is `WEB_AND_APP` at the campaign level. Details of the app or apps to promote. Max size: 2. You can specify any of the following in this field: - an Android app - an iOS app - an Android app and an iOS app |
+| `deep_funnel_optimization_status` | `string` | No | Valid only when `promotion_type` is `LEAD_GENERATION`. The status of deep funnel optimization. Deep funnel optimization optimizes both your upper funnel events and deeper funnel events. |
+| `deep_funnel_event_source` | `string` | No | Required when `deep_funnel_optimization_status` is `ON`. The event source type. Enum values: - `PIXEL`: Pixel. - `OFFLINE`: Offline Event Set. - `CRM`: CRM Event Set. |
+| `deep_funnel_event_source_id` | `string` | No | Required when `deep_funnel_optimization_status` is `ON`. Event Source ID. - When `deep_funnel_event_source` is `PIXEL`, specify a Pixel ID via this field. - To obtain a list of Pixels, use /pixel/list/. - When `deep_funnel_event_source` is `OFFLINE`, specify an Offline Event Set ID via this field. |
+| `deep_funnel_optimization_event` | `string` | No | Required when `deep_funnel_optimization_status` is `ON`. Deep funnel optimization event. - To find out the supported values for Standard Events available for Pixels, Offline Event Sets, and CRM Event Sets, see the "Event name for ad creation" column in Supported Pixel events. |
+| `placement_type` | `string` | No | The placement strategy that decides where your ads will be shown. Enum values: - `PLACEMENT_TYPE_AUTOMATIC`: Automatic placement. TikTok's ad system will use smart calculations to give you the best combination of ad placements across all apps. - `PLACEMENT_TYPE_NORMAL`: Select placement. |
+| `placements` | `string[]` | No | - When `placement_type` is `PLACEMENT_TYPE_NORMAL`, this field is required. - When `placement_type` is `PLACEMENT_TYPE_AUTOMATIC`, this field is ignored and overwritten to the combination of ad placements that the TikTok ad system selects for your ad. The apps where you want to deliver your ads. |
+| `tiktok_subplacements` | `string[]` | No | Valid only when the following conditions are met: - At the campaign level: `objective_type` is `REACH`, `VIDEO_VIEWS`, or `ENGAGEMENT`. - At the ad group level: `placements` is `["PLACEMENT_TIKTOK"]` and `placement_type` is `PLACEMENT_TYPE_NORMAL`. |
+| `search_result_enabled` | `boolean` | No | Whether to include your ads in Search Ads, namely to show your ads to users when they search for your business on TikTok. |
+| `automated_keywords_enabled` | `boolean` | No | Valid only when at the campaign level `is_search_campaign` is `true`. Whether to enable automated keywords and let the system automatically generate keywords after you add ads. This expands high-quality traffic to improve performance. View high-performing automated keywords in reporting. |
+| `search_keywords` | `object[]` | No | - Required for Search Ads Campaigns (`is_search_campaign` is `true` at the campaign level). - Not supported for non-Search Ads Campaigns (`is_search_campaign` is `false` at the campaign level). |
+| `comment_disabled` | `boolean` | No | Whether to disable comments on ads in the ad group. Supported values: `true`, `false`. |
+| `video_download_disabled` | `boolean` | No | Whether to disable downloading videos fromads in the ad group. Supported values: `true`, `false`. |
+| `share_disabled` | `boolean` | No | Whether to disable sharing of ads in the ad group to third-party platforms. Supported values: `true`, `false`. Default value: `false`. |
+| `blocked_pangle_app_ids` | `string[]` | No | Pangle app block list ID. You can get an ID via the `app_package_id` field returned by Get Pangle block list. It only takes effect when Pangle placement is selected. |
+| `saved_audience_id` | `string` | No | This field is supported under the following conditions: - The category of Housing, Employment, or Credit (`specical_industries`) is NOT specified in your campaign. - AND the advertising objective (`objective_type`) is NOT Product Sales (`PRODUCT_SALES`) in your campaign. |
+| `auto_targeting_enabled` | `boolean` | No | Whether to enable automated targeting. Note : Starting June, 2024, you can no longer enable Automatic targeting or Targeting expansion for your ad groups. To ensure a smooth API integration, we recommend you migrate to Smart Targeting. |
+| `shopping_ads_retargeting_type` | `string` | No | Required when `shopping_ads_type` is `VIDEO` and `product_source` is `CATALOG`. The retargeting type of shopping ads. Enum values: - `LAB1`: Retargeting audiences who viewed products or added products to cart but didn't purchase products. |
+| `shopping_ads_retargeting_actions_days` | `number` | No | Required when `shopping_ads_retargeting_type` is `LAB1` or `LAB2`. The valid time range for the specified audience action. Audiences who have completed the specified action within the time range will be retargeted by the shopping ads. Value range: 1, 2, 3, 7, 14, 30, 60, 90, 180. |
+| `included_custom_actions` | `object[]` | No | When `shopping_ads_retargeting_type` is `LAB3`, you need to pass in either `included_custom_actions` or `excluded_custom_actions`. The custom action that you want to use as "Include" conditions for filtering out the shopping ads audiences to be retargeted. |
+| `excluded_custom_actions` | `object[]` | No | When `shopping_ads_retargeting_type` is `LAB3`, you need to pass in either `included_custom_actions` or `excluded_custom_actions`. The custom action that you want to use as "Exclude" conditions for filtering out the shopping ads audiences to be retargeted. |
+| `shopping_ads_retargeting_custom_audience_relation` | `string` | No | Valid only when the following conditions are all met: - `shopping_ads_type` is set to `VIDEO`. - `product_source` is set to `CATALOG`. - `shopping_ads_retargeting_type` is passed and set to `LAB1`, `LAB2`, or `LAB3`. - `audience_ids` is passed. |
+| `location_ids` | `string[]` | No | You need to set `location_ids` or `zipcode_ids` or both. IDs of the locations that you want to target. Max size: 3,000. If you provide both `location_ids` and `zipcode_ids`, the combined total of location IDs, zip code IDs, and postal code IDs cannot exceed 3,000 per ad group. |
+| `zipcode_ids` | `string[]` | No | You need to set `location_ids` or `zipcode_ids` or both. Zip code IDs or postal code IDs that you want to use to target locations. Max size: 3,000. |
+| `languages` | `string[]` | No | Codes of the languages that you want to target. For the list of languages codes supported, see Enumeration - Language Code. You can get language codes via /tool/language/, and if you don't want to limit the languages you target, assign an empty value to this field or do not pass in this field. |
+| `gender` | `string` | No | Gender that you want to target. Enum values: `GENDER_FEMALE`,`GENDER_MALE`,`GENDER_UNLIMITED`. |
+| `age_groups` | `string[]` | No | Age groups you want to target. For enum values, see Enumeration - Age Group. In certain scenarios, creation of ad groups that target the age group 13-17 (`AGE_13_17`) in the US, Latin America, the European Economic Area, the UK, Switzerland, or Canada will not be allowed. |
+| `spending_power` | `string` | No | Spending power that you want to target. Enum values: `ALL`, `HIGH`. If it is set to `HIGH`, you can target high spending users who typically spend more on purchases on TikTok ads than average users. |
+| `household_income` | `string[]` | No | Household income that you want to target. Enum values: `TOP5`(Top 5% of ZIP codes), `TOP10`(Top 10% of ZIP codes), `TOP10_25`(Top 10% -25% of ZIP codes), `TOP25_50`(Top 25% - 50% of ZIP codes). Note : - It only supports the ad objectives for Auction ads. See Advertising objectives for details. |
+| `audience_ids` | `string[]` | No | List of audience IDs. You can get audience IDs by using the /dmp/custom_audience/list/ endpoint. |
+| `smart_audience_enabled` | `boolean` | No | Whether to turn on Smart audience. Supported values: `true`, `false`. To learn more about Smart audience and how to turn on Smart audience, see Smart Targeting. |
+| `excluded_audience_ids` | `string[]` | No | List of audience ID to be excluded. You can get audience IDs by using the /dmp/custom_audience/list/ endpoint. |
+| `interest_category_ids` | `string[]` | No | IDs of general interest categories that you want to use to target audiences. - To search for or list general interest category IDs, use /targeting/search/ (recommended) or /tool/interest_category/. |
+| `interest_keyword_ids` | `string[]` | No | IDs of additional interest categories that you want to use to target audience. To search for additional interest categories, use /targeting/search/ (recommended) or /tool/interest_keyword/recommend/. |
+| `purchase_intention_keyword_ids` | `string[]` | No | IDs of purchase intention categories that you want to use to target audiences with an interest in purchases related to a content category. To search for or list purchase intention category IDs, use /targeting/search/. |
+| `actions` | `object[]` | No | A list of targeting behavioral category objects. |
+| `smart_interest_behavior_enabled` | `boolean` | No | Whether to turn on Smart interests & behaviors. Supported values: `true`, `false`. To learn more about Smart interests & behaviors and how to turn on Smart interests & behaviors, see Smart Targeting. |
+| `included_pangle_audience_package_ids` | `string[]` | No | Valid only for Pangle placement. Do not specify this field and `excluded_pangle_audience_package_ids` at the same time. IDs of the Pangle audiences that you want to include. You can get audience IDs (`package_id`) by using the /pangle_audience_package/get/ endpoint. |
+| `excluded_pangle_audience_package_ids` | `string[]` | No | Valid only for Pangle placement. Do not specify this field and `included_pangle_audience_package_ids` at the same time. IDs of the Pangle audiences that you want to exclude. You can get audience IDs (`package_id`) by using the /pangle_audience_package/get/ endpoint. |
+| `operating_systems` | `string[]` | No | Device operating systems that you want to target. Only one value is allowed. Enum values: `ANDROID`, `IOS`. This field is required in two scenarios: - `objective_type` is `APP_PROMOTION` - `objective_type` is `TRAFFIC` and `promotion_type` is `APP_IOS` or `APP_ANDROID` |
+| `min_android_version` | `string` | No | Minimum device Android version. For enum values, see Enumeration - Minimum Android Version. |
+| `ios14_targeting` | `string` | No | Required and must be specified as `IOS14_PLUS` when `campaign_type` at the campaign level is `IOS14_CAMPAIGN`. The iOS devices that you want to target. Enum values: - `UNSET`: Devices with iOS 14.4 or earlier versions. |
+| `min_ios_version` | `string` | No | Required when `ios14_targeting` is specified. Minimum iOS version. For enum values, see Enumeration - Minimum iOS Version. |
+| `device_model_ids` | `string[]` | No | IDs of the device models that you want to target. Use /tool/device_model/ to get the complete list of device model IDs and their statuses, and only active devices (`is_active` = `True` in the response of /tool/device_model/) can be used to create ads. |
+| `network_types` | `string[]` | No | Device connection types that you want to target. For enum values, see Enumeration - Connection Type. |
+| `carrier_ids` | `string[]` | No | Carriers that you want to target. The carriers must be consistent with the location(s) that you want to target. Use /tool/carrier/ to get the enum values. A carrier is valid only when the `in_use` field for the carrier is `true`. |
+| `isp_ids` | `string[]` | No | Valid only when you specify a valid location ID at the country or region level via `location_ids` at the same time. IDs of the Internet service providers (ISP) that you want to target. You can use /tool/targeting/list/ to get the ISP IDs that you can target for a location ID. |
+| `device_price_ranges` | `number[]` | No | Targeting device price range. 10000 means 1000+. The numbers must be in multiples of 50. Important : The upper limit you set will be added by 50 and the resulting new number will be used as the actual upper limit for device targeting. |
+| `targeting_expansion` | `object` | No | Settings about targeting expansion. Note : Starting June, 2024, you can no longer enable Automatic targeting or Targeting expansion for your ad groups. To ensure a smooth API integration, we recommend you migrate to Smart Targeting. |
+| `audience_type` | `string` | No | - Required and valid only when `app_promotion_type` is `APP_RETARGETING` at the campaign level. - Not supported when `app_promotion_type` is not set to `APP_RETARGETING` at the campaign level. App retargeting audience type. Enum value:`NEW_CUSTOM_AUDIENCE` (retargeting custom audience). |
+| `audience_rule` | `object` | No | Rules that specify your audience, valid if `objective_type` is `TRAFFIC` or `APP_PROMOTION`. For details, see Audience Rules. |
+| `contextual_tag_ids` | `string[]` | No | Contextual tag IDs. You can use /tool/contextual_tag/get/ to get available contextual tags. See Contextual targeting to learn more about how to use contextual targeting. Note : - This is an allowlist-only feature. If you would like to access it, please contact your TikTok representative. |
+| `brand_safety_type` | `string` | No | Valid only when `placements` is set to `["PLACEMENT_TIKTOK"]`. Brand safety type. Default value: `NO_BRAND_SAFETY`. Enum values: - `NO_BRAND_SAFETY` (to be deprecated in the next API version): To not use any brand safety solution. |
+| `brand_safety_partner` | `string` | No | Required only when `brand_safety_type` is `THIRD_PARTY`, and `placements` needs to be set to `["PLACEMENT_TIKTOK"]`. Brand safety partner. Enum values: `IAS`, `OPEN_SLATE`(The partner is named DoubleVerify on TikTok Ads Manager because the partner has been acquired by DoubleVerify). |
+| `category_exclusion_ids` | `string[]` | No | Valid only when the following conditions are met: - At the campaign level: - `objective_type` is `REACH`, `VIDEO_VIEWS`, `ENGAGEMENT`, `RF_REACH`, `APP_PROMOTION`,`WEB_CONVERSIONS`,`TRAFFIC`, or `LEAD_GENERATION`. - At the ad group level: - `placements` is set to `["PLACEMENT_TIKTOK"]`. |
+| `vertical_sensitivity_id` | `string` | No | Valid only when the following conditions are met: - At the campaign level: - `objective_type` is `REACH`, `VIDEO_VIEWS` or `ENGAGEMENT`. - At the ad group level: - `placements` is set to `["PLACEMENT_TIKTOK"]`. - `brand_safety_type` is set to `STANDARD_INVENTORY` or `LIMITED_INVENTORY`. |
+| `budget_mode` | `string` | Yes | Ad group budget mode. When Campaign Budget Optimization (CBO) is enabled, `budget_mode` at the ad group level will be ignored. When CBO is disabled, `budget_mode` at the ad group level supports the following enum values: - `BUDGET_MODE_TOTAL`: Lifetime budget. |
+| `budget` | `number` | Yes | Ad group budget. The setting will be ignored when Campaign Budget Optimization (`budget_optimize_on` = `TRUE`) is enabled. For how to configure budget settings, see Budget. To directly see the daily budget value range for a currency, see Currency-Daily budget value range. |
+| `schedule_type` | `string` | Yes | The schedule type can be either `SCHEDULE_START_END` or `SCHEDULE_FROM_NOW`. - If you choose `SCHEDULE_START_END`, you need to specify a start time and an end time. |
+| `schedule_start_time` | `string` | Yes | Schedule start time (UTC+0), in the format of `"YYYY-MM-DD HH:MM:SS"`. The start time can be up to 12 hours earlier than the current time, but cannot be later than `"2028-01-01 00:00:00"`. |
+| `schedule_end_time` | `string` | No | Required when `schedule_type` is `SCHEDULE_START_END` or `budget_mode` is `BUDGET_MODE_TOTAL`. Schedule end time (UTC+0), in the format of `"YYYY-MM-DD HH:MM:SS"`. The end time cannot be later than `"2038-01-01 00:00:00"`. |
+| `dayparting` | `string` | No | Ad delivery arrangement, in the format of a string that consists of 48 x 7 characters. Each character is mapped to a 30-minute timeframe from Monday to Sunday. Each character can be set to either 0 or 1. |
+| `optimization_goal` | `string` | Yes | The measurable results you'd like to drive with your ads. For a complete list of enum values, see Enumeration - Optimization Goal. For enum values supported for CBO campaigns, see Campaign Budget Optimization-Supported optimization goals. |
+| `secondary_optimization_event` | `string` | No | The secondary goal when optimization goal (`optimization_goal`) is Install (`INSTALL`) or Value (`VALUE`). For enum values, see Conversion events - Secondary-goal events. |
+| `message_event_set_id` | `string` | No | Required when the following conditions are met: - `promotion_type` is `LEAD_GEN_CLICK_TO_SOCIAL_MEDIA_APP_MESSAGE`. - `optimization_goal` is `CONVERSATION`. - The instant messaging app account in your ad group settings doesn't match any existing message event set. |
+| `frequency` | `number` | No | Frequency, together with `frequency_schedule`, controls how often people see your ad (only available for `REACH` ads). The below conditions should be both met: - 1 - 1 For example, `frequency` = 2 & `frequency_schedule` = 3 means "show ads no more than twice every 3 day". |
+| `frequency_schedule` | `number` | No | Frequency schedule, together with `frequency`, controls how often people see your ad (only available for `REACH` ads). See `frequency` fields for more. |
+| `bid_price` | `number` | No | Required when `bid_type` is `BID_TYPE_CUSTOM` and `billing_event` is `CPC`, `CPM`, or `CPV`. Bid price. The average cost per result that you want to achieve (for Cost Cap bidding strategy). |
+| `conversion_bid_price` | `number` | No | Required when `bid_type` is `BID_TYPE_CUSTOM` and `billing_event` is `OCPM`. Where you can set a target cost per conversion for oCPM(Optimized Cost per Mille). `conversion_bid_price` needs to be lower than budget set at the campaign level and ad group level. |
+| `deep_bid_type` | `string` | No | Bidding strategy for in-app events. Required when Campaign Budget Optimization (CBO) is enabled (`budget_optimize_on` = `true`) and `optimization_goal` is `VALUE`. Enum values: `VO_MIN_ROAS` (allowlisted), `VO_HIGHEST_VALUE` (allowlisted). For details, see Enumeration - Deep Event Bidding Strategy. |
+| `roas_bid` | `number` | No | Required when `deep_bid_type` is `VO_MIN_ROAS`. ROAS goal for Value Optimization. Value range: - For in-app advertising scenarios (`objective_type` is `APP_PROMOTION`, `optimization_goal` is `VALUE`, and `optimization_event` is `AD_REVENUE_VALUE`): 0.01-10. |
+| `vbo_window` | `string` | No | The time window of the specified bidding strategy for VBO IAA (Value-Based Optimization for in-app advertising) or VBO IAP (Value-Based Optimization for in-app purchase). Enum values: - `SEVEN_DAYS`: The first seven days (day 7). - `ZERO_DAY`: The current day (day 0). Default value: `SEVEN_DAYS`. |
+| `bid_display_mode` | `string` | No | Required and must be set to `CPV`(Cost per One View) when `objective_type` is `VIDEO_VIEW`. How you calculate and measure Cost per View. Note : - `bid_display_mode` cannot be updated after creation. - You don't need to specify this field if your `objective_type` is not `VIDEO_VIEW`. |
+| `next_day_retention` | `number` | No | Valid only when `placements` is `PLACEMENT_PANGLE` and `secondary_optimization_event` is `NEXT_DAY_OPEN`. Day 2 retention ratio. Formula: `next_day_retention` = `conversion_bid_price`/`deep_cpa_bid`. Value range: (0,1]. |
+| `click_attribution_window` | `string` | No | Click-through window for the ad group. This attribution window is the time between when a person clicks your ad and then takes an action. Use this field to define the timeframe during which conversions can be attributed to the ad group. Enum values: - `OFF`: Off. - `ONE_DAY`: 1-day click. |
+| `engaged_view_attribution_window` | `string` | No | Engaged view-through window for the ad group. This attribution window is the time after someone watches at least 6 seconds of your video ad that a conversion is counted. Use this field to define the timeframe during which conversions can be attributed to the ad group. |
+| `view_attribution_window` | `string` | No | View-through window for the ad group. This attribution window is the time between when a person views your ad and then takes an action. Use this field to define the timeframe during which conversions can be attributed to the ad group. Enum values: - `OFF`: Off. - `ONE_DAY`: 1-day view. |
+| `attribution_event_count` | `string` | No | Event count (Statistic type) for the ad group. The way that people's actions are counted after only viewing or clicking an ad. Enum values: - `UNSET`: Unset. - `EVERY`: Every. To count multiple events from someone as separate conversions. - `ONCE`: Once. |
+| `billing_event` | `string` | Yes | Events that you want to pay for. For enum values, see Enumeration - Billing Event. To learn about the billing event associated with a specific optimization goal, see Corresponding billing event for an optimization goal . |
+| `pacing` | `string` | Yes | You can choose between `PACING_MODE_SMOOTH` and `PACING_MODE_FAST`. For `PACING_MODE_SMOOTH`, the budget is allocated evenly within the scheduled time. `PACING_MODE_FAST` would consume budget and produce results as soon as possible. |
+| `statistic_type` | `string` | No | Conversion bid statistic type, bid for `EVERYTIME` (Each Purchase)/ `NONE` (Unique Purchase). You can get `statistic_type` values suitable for your app event by using the /app/optimization_event/ endpoint. |
+| `is_hfss` | `boolean` | No | Whether the promoted content is HFSS (High Fat, Salt, Sugar) Product/Brand. If your ad is promoting or prominently featuring a product/brand classed as high in fat, salt or sugar, set this field to `true`. In regulated regions, HFSS ads must only be targeted to users aged 18 or over. |
+| `is_lhf_compliance` | `boolean` | No | Whether the promoted content complies with LHF (Less Healthy Foods) regulations. By setting `is_lhf_compliance` to `true`, you confirm that any food or drink products you advertise on TikTok in the UK comply with the 2024 Less Healthy Foods Regulations and all other applicable laws. |
+| `operation_status` | `string` | No | The status of the ad group when created. Enum values: - `ENABLE` : The ad group is enabled when created. - `DISABLE` : The ad group is disabled when created. Default value: `ENABLE`. If you want to update the status of the ad group after creation, use the /adgroup/status/update/ endpoint. |
+| `creative_material_mode` | `string` | No | The strategy that your creatives will be delivered. Enum values: CUSTOM (custom). Default value: CUSTOM (custom). Note : Automated ads ( creative_material_mode = DYNAMIC ) have been deprecated. |
+| `adgroup_app_profile_page_state` | `string` | No | Whether to use App Profile Page or not. Enum values: `ON`, `OFF`. Note : App Profile Page is not supported in a Dedicated Campaign with optimization goal as in-app event and bid strategy as cost cap. |
+| `conversion_window` | `string` | No | The time frame when you would like a conversion to happen after a user clicks on or views your ad. Your ad delivery will be optimized using the conversion data during the time frame you select. This setting will not impact your attribution data. |
+
+<AccordionGroup>
+<Accordion title="app_config full type">
+
+```text
+{
+  app_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="search_keywords full type">
+
+```text
+{
+  keyword?: string,
+  match_type?: string,
+  keyword_bid_type?: string,
+  keyword_bid?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="included_custom_actions full type">
+
+```text
+{
+  code?: string,
+  days?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="excluded_custom_actions full type">
+
+```text
+{
+  code?: string,
+  days?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action_scene?: string,
+  action_period?: number,
+  video_user_actions?: string[],
+  action_category_ids?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="targeting_expansion full type">
+
+```text
+{
+  expansion_enabled?: boolean,
+  expansion_types?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="audience_rule full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  campaign_name?: any | null,
+  adgroup_id?: any | null,
+  adgroup_name?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  shopping_ads_type?: any | null,
+  identity_id?: any | null,
+  identity_type?: any | null,
+  identity_authorized_bc_id?: any | null,
+  product_source?: any | null,
+  catalog_id?: any | null,
+  catalog_authorized_bc_id?: any | null,
+  store_id?: any | null,
+  store_authorized_bc_id?: any | null,
+  promotion_type?: any | null,
+  promotion_target_type?: any | null,
+  messaging_app_type?: any | null,
+  messaging_app_account_id?: any | null,
+  phone_region_code?: any | null,
+  phone_region_calling_code?: any | null,
+  phone_number?: any | null,
+  promotion_website_type?: any | null,
+  app_id?: any | null,
+  app_type?: any | null,
+  app_download_url?: any | null,
+  pixel_id?: any | null,
+  optimization_event?: any | null,
+  custom_conversion_id?: any | null,
+  app_config?: (
+    {
+      app_id?: any | null
+    } | null
+  )[] | null | null,
+  deep_funnel_optimization_status?: any | null,
+  deep_funnel_event_source?: any | null,
+  deep_funnel_event_source_id?: any | null,
+  deep_funnel_optimization_event?: any | null,
+  placement_type?: any | null,
+  placements?: any[] | null | null,
+  tiktok_subplacements?: any[] | null | null,
+  search_result_enabled?: any | null,
+  automated_keywords_enabled?: any | null,
+  search_keywords?: (
+    {
+      keyword?: any | null,
+      match_type?: any | null,
+      keyword_bid_type?: any | null,
+      keyword_bid?: any | null,
+      audit_status?: any | null,
+      reject_info?: (
+        {
+          forbidden_location?: any | null,
+          reject_reasons?: (
+            {
+              reason?: any | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  comment_disabled?: any | null,
+  video_download_disabled?: any | null,
+  share_disabled?: any | null,
+  blocked_pangle_app_ids?: any[] | null | null,
+  audience_rule?: {
+  } | null | null,
+  audience_type?: any | null,
+  saved_audience_id?: any | null,
+  auto_targeting_enabled?: any | null,
+  shopping_ads_retargeting_type?: any | null,
+  shopping_ads_retargeting_actions_days?: any | null,
+  included_custom_actions?: (
+    {
+      code?: any | null,
+      days?: any | null
+    } | null
+  )[] | null | null,
+  excluded_custom_actions?: (
+    {
+      code?: any | null,
+      days?: any | null
+    } | null
+  )[] | null | null,
+  shopping_ads_retargeting_custom_audience_relation?: any | null,
+  location_ids?: any[] | null | null,
+  zipcode_ids?: any[] | null | null,
+  languages?: any[] | null | null,
+  gender?: any | null,
+  age_groups?: any[] | null | null,
+  spending_power?: any | null,
+  household_income?: any[] | null | null,
+  audience_ids?: any[] | null | null,
+  smart_audience_enabled?: any | null,
+  excluded_audience_ids?: any[] | null | null,
+  interest_category_ids?: any[] | null | null,
+  interest_keyword_ids?: any[] | null | null,
+  purchase_intention_keyword_ids?: any[] | null | null,
+  actions?: (
+    {
+      action_scene?: any | null,
+      action_period?: any | null,
+      video_user_actions?: any[] | null | null,
+      action_category_ids?: any[] | null | null
+    } | null
+  )[] | null | null,
+  smart_interest_behavior_enabled?: any | null,
+  included_pangle_audience_package_ids?: any[] | null | null,
+  excluded_pangle_audience_package_ids?: any[] | null | null,
+  operating_systems?: any[] | null | null,
+  min_android_version?: any | null,
+  ios14_targeting?: any | null,
+  min_ios_version?: any | null,
+  ios14_quota_type?: any | null,
+  device_model_ids?: any[] | null | null,
+  network_types?: any[] | null | null,
+  carrier_ids?: any[] | null | null,
+  isp_ids?: any[] | null | null,
+  device_price_ranges?: any[] | null | null,
+  targeting_expansion?: {
+    expansion_enabled?: any | null,
+    expansion_types?: any[] | null | null
+  } | null | null,
+  contextual_tag_ids?: any[] | null | null,
+  brand_safety_type?: any | null,
+  brand_safety_partner?: any | null,
+  inventory_filter_enabled?: any | null,
+  category_exclusion_ids?: any[] | null | null,
+  vertical_sensitivity_id?: any | null,
+  budget_mode?: any | null,
+  budget?: any | null,
+  scheduled_budget?: any | null,
+  schedule_type?: any | null,
+  schedule_start_time?: any | null,
+  schedule_end_time?: any | null,
+  delivery_mode?: any | null,
+  dayparting?: any | null,
+  optimization_goal?: any | null,
+  secondary_optimization_event?: any | null,
+  message_event_set_id?: any | null,
+  frequency?: any | null,
+  frequency_schedule?: any | null,
+  bid_type?: any | null,
+  bid_price?: any | null,
+  conversion_bid_price?: any | null,
+  deep_bid_type?: any | null,
+  roas_bid?: any | null,
+  vbo_window?: any | null,
+  bid_display_mode?: any | null,
+  deep_cpa_bid?: any | null,
+  cpv_video_duration?: any | null,
+  next_day_retention?: any | null,
+  click_attribution_window?: any | null,
+  engaged_view_attribution_window?: any | null,
+  view_attribution_window?: any | null,
+  attribution_event_count?: any | null,
+  billing_event?: any | null,
+  pacing?: any | null,
+  operation_status?: any | null,
+  secondary_status?: any | null,
+  statistic_type?: any | null,
+  is_hfss?: any | null,
+  is_lhf_compliance?: any | null,
+  creative_material_mode?: any | null,
+  adgroup_app_profile_page_state?: any | null,
+  rf_purchased_type?: any | null,
+  purchased_impression?: any | null,
+  purchased_reach?: any | null,
+  rf_estimated_cpr?: any | null,
+  rf_estimated_frequency?: any | null,
+  is_new_structure?: any | null,
+  skip_learning_phase?: any | null,
+  conversion_window?: any | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRf
+
+`adGroups.createRf`
+
+Use this endpoint to create a Reach & Frequency ad group. See Create a Reach & Frequency campaign for detailed instructions. Permission scope: Reach & Frequency &gt; Create and Update Ad Groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.adGroups.createRf({
+	request_id: '1d7739f8-48e2-5033-83fc-607420e30401',
+	advertiser_id: '7012345678901234567',
+	campaign_id: '1790123456789012',
+	adgroup_name: 'Trail gear spring push - US 18-34',
+	promotion_type: 'APP_ANDROID',
+	location_ids: ['6252001'],
+	rf_purchased_type: 'FIXED_SHOW',
+	budget: 100,
+	purchased_impression: 1,
+	purchased_reach: 1,
+	schedule_start_time: '2026-12-15 09:00:00',
+	schedule_end_time: '2026-12-31 23:59:59',
+	frequency: 1,
+	frequency_schedule: 1,
+	optimization_goal: 'REACH',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request ID with which you can create ad groups with duplicate names. It also supports idempotency to prevent you from sending the same request twice. It is different from the `request_id` returned in the response parameters, which is used to uniquely identify an HTTP request. |
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | The campaign the ad group belongs to. |
+| `share_disabled` | `boolean` | No | Whether sharing to third-party platforms is disabled for ads in this ad group. Default value: `False`. |
+| `adgroup_name` | `string` | Yes | Name of the ad group. It must not exceed 100 characters or contain any emojis. |
+| `promotion_type` | `string` | Yes | Promotion type and you can decide where you'd like to promote your products using this field. Enum values: `APP_ANDROID`, `APP_IOS`, `WEBSITE`, `WEBSITE_OR_DISPLAY`. If `objective_type` is `RF_REACH`, set this field to `WEBSITE_OR_DISPLAY`. |
+| `optimization_event` | `string` | No | Conversion event for the ad group. It is required when the promoted object is an App with tracking urls. For the supported app events, see Conversion events. You can use the /app/external_action/ endpoint to find out the supported events for your app. |
+| `app_id` | `string` | No | ID of the promoted mobile application. |
+| `comment_disabled` | `boolean` | No | Whether to prohibit users from commenting on your ads on TikTok. Default value: `False`. |
+| `audience_ids` | `string[]` | No | IDs of the audiences that you want to target. For an audience to be targeted or excluded in R&F ads, you must set `audience_sub_type` to `REACH_FREQUENCY` when creating or updating the audience. Note : You cannot use Lookalike Audience in R&F ads. Otherwise, an error will occur. |
+| `excluded_audience_ids` | `string[]` | No | IDs of the audiences that you want to exclude. For an audience to be targeted or excluded in R&F ads, you must set `audience_sub_type` to `REACH_FREQUENCY` when creating or updating the audience. Note : You cannot use Lookalike Audience in R&F ads. Otherwise, an error will occur. |
+| `age_groups` | `string[]` | No | Age groups you want to target. If your targeting locations include Israel or Brazil, `AGE_13_17` cannot be used. For enum values, see Enumeration - Age Group. In certain scenarios, creation of ad groups that target the age group 13-17 (`AGE_13_17`) in the US will not be allowed. |
+| `gender` | `string` | No | Audience gender. For more details, see Enumeration - Audience Gender. |
+| `languages` | `string[]` | No | Codes of the languages that you want to target. For the list of languages codes supported, see Enumeration - Language Code. |
+| `location_ids` | `string[]` | Yes | IDs of the targeted locations. The location can be at the country or region level, the Province, DMA (Designated Market Area) or Metropolitan level, or the city level. Location targeting supports a single country or region only. |
+| `is_hfss` | `boolean` | No | Whether the promoted content is HFSS foods (foods that are high in fat, salt, or sugar). Please note that the European market prohibits the promotion of HFSS foods to underage users. |
+| `operating_systems` | `string[]` | No | Device operating systems that you want to target. Enum values: `ANDROID`, `IOS`, `PC`. |
+| `network_types` | `string[]` | No | Device connection types that you want to target. Default value: `unlimited`. For enum values, see Enumeration - Connection Type. |
+| `device_model_ids` | `string[]` | No | IDs of the device models that you want to target. Currently only brand-level model IDs are supported. When this field is specified, `device_price_ranges` must not be specified. For enum values of device model IDs on different levels, please see Device Models. |
+| `device_price_ranges` | `number[]` | No | Targeting device price range. 10000 means 1000+. The numbers must be in multiples of 50. Important : The upper limit you set will be added by 50 and the resulting new number will be used as the actual upper limit for device targeting. |
+| `carrier_ids` | `string[]` | No | Carriers that you want to target. A carrier is valid only when the `in_use` field for the carrier is `true`. The carriers must be consistent with the location(s) that you want to target. Use Get Carriers to get carrier IDs. |
+| `interest_category_ids` | `string[]` | No | List of interest categories that you want to target. Use /tool/interest_category/ endpoint to get the complete list of interest categories. |
+| `rf_purchased_type` | `string` | Yes | Buying type. Allowed values: - `FIXED_SHOW`: Purchase to achieve a fixed amount of impressions. - `FIXED_REACH`: Purchase to reach a fixed number of users. - `FIXED_BUDGET`: Purchase with a fixed budget. |
+| `budget` | `number` | Yes | Budget. Please fill in this number based on the data returned via the ad inventory estimate API. See Create a Reach & Frequency campaign - Step 4 for how to specify the field. |
+| `purchased_impression` | `number` | Yes | Impressions to be purchased, in the unit of 1,000 . Please fill in this number based on the data returned via the ad inventory estimate API. See Create a Reach & Frequency campaign - Step 4 for how to specify the field. |
+| `purchased_reach` | `number` | Yes | Purchased user reach, in the unit of 1,000 . Please fill in this number based on the data returned via the ad inventory estimate API. See Create a Reach & Frequency campaign - Step 4 for how to specify the field. |
+| `schedule_start_time` | `string` | Yes | Schedule start time (UTC+0), in the format of `YYYY-MM-DD HH:MM:SS`. The time interval between `schedule_start_time` and `schedule_end_time` must not exceed 90 days. The value of this field must be at `YYYY-MM-DD HH:00:00` for the time zone where the ad will be delivered. |
+| `schedule_end_time` | `string` | Yes | Schedule end time (UTC+0), in the format of `YYYY-MM-DD HH:MM:SS`. The time interval between `schedule_start_time` and `schedule_end_time` must not exceed 90 days. The value of this field must be at `YYYY-MM-DD HH:59:59` for the time zone where the ad will be delivered. |
+| `frequency` | `number` | Yes | `frequency`, together with `frequency_schedule`, controls how often people see your ad (only available for `REACH` ads). For example, `frequency` = 2 & `frequency_schedule` = 3 means "show ads no more than twice every 3 days". |
+| `frequency_schedule` | `number` | Yes | `frequency_schedule`, together with `frequency`, controls how often people see your ad (only available for `REACH` ads). See `frequency` field for more. |
+| `optimization_goal` | `string` | Yes | The measurable results you'd like to drive with your ads. It must be aligned with the value for `objective_type` on the campaign level. Enum values: `REACH`, `VIDEO_VIEW`, `CLICK`, `POST_ENGAGEMENT`, `INSTALL`. |
+| `cpv_video_duration` | `string` | No | Required when `optimization_goal` is `VIDEO_VIEW` or when you want to use the 6s view-through rate (View+) optimization goal. The target video view duration. Enum value: `SIX_SECONDS`. |
+| `brand_safety_type` | `string` | No | Brand safety type for Reach and Frequency ads. Default value: `NO_BRAND_SAFETY`. Enum values: - `NO_BRAND_SAFETY`: To not use any brand safety solution. Full inventory, which means your ads may appear next to some content featuring mature themes. |
+| `brand_safety_partner` | `string` | No | Brand safety partner for Reach and Frequency ads. Required when `brand_safety_type` is `THIRD_PARTY`. Enum values: `IAS`, `OPEN_SLATE`(The partner is named DoubleVerify on TikTok Ads Manager because the partner has been acquired by DoubleVerify). |
+| `category_exclusion_ids` | `string[]` | No | Valid when `brand_safety_type` is set to `STANDARD_INVENTORY` or `LIMITED_INVENTORY`. Content exclusion category IDs. You can use /tool/content_exclusion/get/ to get a list of content category IDs (`excluded_category_list`) that can be excluded from being displayed next to your ads. |
+| `video_download_disabled` | `boolean` | No | Whether users can download your video ads on TikTok(cannot be updated once created). Default value: `false`. |
+| `feed_type` | `string` | No | Feed type option. Enum values: `STANDARD_FEED`, `TOP_FEED`. `STANDARD_FEED` refers to large inventory with normal CPM price while `TOP_FEED`refers to limited inventory with higher CPM price. |
+| `delivery_mode` | `string` | No | The strategy for sequencing and scheduling your ad delivery. Enum values: - `STANDARD`: Standard delivery. Your ads will be distributed evenly and are expected to achieve similar traffic size. |
+| `schedule_infos` | `object[]` | No | Ad delivery information. When `delivery_mode` is set to `SEQUENCE`, the number of objects in this array represents the number of ads that you will specify the sequence for. |
+| `contextual_tag_ids` | `string[]` | No | - Not supported when `brand_safety_type` is set to `THIRD_PARTY`. - Not supported when `feed_type` is set to `TOP_FEED`. Contextual tag IDs. You can use /tool/contextual_tag/get/ to get available contextual tags. |
+
+<AccordionGroup>
+<Accordion title="schedule_infos full type">
+
+```text
+{
+  schedules?: {
+    start_time?: string,
+    end_time?: string
+  }[],
+  expected_orders?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  adgroup_id?: any | null,
+  share_disabled?: any | null,
+  adgroup_name?: any | null,
+  promotion_type?: any | null,
+  optimization_event?: any | null,
+  app_id?: any | null,
+  comment_disabled?: any | null,
+  audience_ids?: any[] | null | null,
+  excluded_audience_ids?: any[] | null | null,
+  age_groups?: any[] | null | null,
+  gender?: any | null,
+  languages?: any[] | null | null,
+  location_ids?: any[] | null | null,
+  is_hfss?: any | null,
+  operating_systems?: any[] | null | null,
+  network_types?: any[] | null | null,
+  device_model_ids?: any[] | null | null,
+  device_price_ranges?: any[] | null | null,
+  carrier_ids?: any[] | null | null,
+  interest_category_ids?: any[] | null | null,
+  rf_purchased_type?: any | null,
+  budget?: any | null,
+  purchased_impression?: any | null,
+  purchased_reach?: any | null,
+  schedule_start_time?: any | null,
+  schedule_end_time?: any | null,
+  frequency?: any | null,
+  frequency_schedule?: any | null,
+  optimization_goal?: any | null,
+  cpv_video_duration?: any | null,
+  brand_safety_type?: any | null,
+  brand_safety_partner?: any | null,
+  category_exclusion_ids?: any[] | null | null,
+  video_download_disabled?: any | null,
+  feed_type?: any | null,
+  delivery_mode?: any | null,
+  schedule_infos?: (
+    {
+      schedules?: (
+        {
+          start_time?: any | null,
+          end_time?: any | null
+        } | null
+      )[] | null | null,
+      expected_orders?: any[] | null | null,
+      is_draft?: any | null,
+      schedule_id?: any | null
+    } | null
+  )[] | null | null,
+  notice?: any | null,
+  contextual_tag_ids?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQuota
+
+`adGroups.getQuota`
+
+Use this endpoint to get the dynamic quota on the number of active auction ad groups that an advertiser can have. Permission scope: Ads Management &gt; Ad Group &gt; Read Ad Groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.adGroups.getQuota({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_adgroup_quota?: any | null,
+  used_adgroup_quota?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReviewInfo
+
+`adGroups.getReviewInfo`
+
+Use this endpoint to get information about the review of ad groups. An ad group needs to be approved before it can be deployed, and it may get rejected due to various reasons, such as incorrect placement or targeting selections. Based on the rejection reasons and suggestions you get, you can adjust your ad group accordingly. Permission scope: Ads Management &gt; Ad Group&gt; Read Ad Groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.adGroups.getReviewInfo({
+	advertiser_id: '7012345678901234567',
+	adgroup_ids: ['1790123456789345'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `adgroup_ids` | `string[]` | Yes | The list of ad group IDs. Currently, we support a maximum of 20 ad group IDs in the request. |
+| `lang` | `string` | No | Language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ad_review_map?: {
+    ad_id?: any | null,
+    is_approved?: any | null,
+    review_status?: any | null,
+    appeal_status?: any | null,
+    forbidden_placements?: any[] | null | null,
+    forbidden_ages?: any[] | null | null,
+    forbidden_locations?: any[] | null | null,
+    forbidden_operation_systems?: any[] | null | null,
+    last_audit_time?: any | null,
+    reject_info?: (
+      {
+        suggestion?: any | null,
+        reasons?: any[] | null | null,
+        forbidden_ages?: any[] | null | null,
+        forbidden_locations?: any[] | null | null,
+        forbidden_placements?: any[] | null | null,
+        content_info?: {
+          image_content?: {
+            image_id?: any | null
+          } | null | null,
+          video_content?: {
+            video_id?: any | null
+          } | null | null,
+          text_content?: any | null,
+          content_type?: any | null,
+          carousel_music_content?: {
+            music_id?: any | null
+          } | null | null
+        } | null | null
+      } | null
+    )[] | null | null
+  } | null | null,
+  ad_group_review_map?: {
+    adgroup_id?: any | null,
+    is_approved?: any | null,
+    review_status?: any | null,
+    appeal_status?: any | null,
+    forbidden_placements?: any[] | null | null,
+    forbidden_ages?: any[] | null | null,
+    forbidden_locations?: any[] | null | null,
+    forbidden_operation_systems?: any[] | null | null,
+    last_audit_time?: any | null,
+    contain_rejected_ads?: any | null,
+    reject_info?: (
+      {
+        suggestion?: any | null,
+        reasons?: any[] | null | null,
+        forbidden_ages?: any[] | null | null,
+        forbidden_locations?: any[] | null | null,
+        forbidden_placements?: any[] | null | null,
+        content_info?: {
+          image_content?: {
+            image_id?: any | null
+          } | null | null,
+          video_content?: {
+            video_id?: any | null
+          } | null | null,
+          text_content?: any | null,
+          content_type?: any | null,
+          carousel_music_content?: {
+            music_id?: any | null
+          } | null | null
+        } | null | null
+      } | null
+    )[] | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRfEstimated
+
+`adGroups.getRfEstimated`
+
+Use this endpoint to query the estimated daily cost and frequency distribution. If the adgroup does not have a valid estimate, no corresponding record will be returned. Permission scope: Reach & Frequency &gt; Create and Update Ad Groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.adGroups.getRfEstimated({
+	advertiser_id: '7012345678901234567',
+	adgroup_ids: ['1790123456789345'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser id |
+| `adgroup_ids` | `string[]` | Yes | Ad group ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  estimated_info?: (
+    {
+      adgroup_id?: any | null,
+      base_info?: {
+        budget?: any | null,
+        cpm?: any | null,
+        impression?: any | null,
+        reach?: any | null,
+        average_frequency?: any | null
+      } | null | null,
+      daily_cost?: {
+        cost?: any | null,
+        date?: any | null
+      } | null | null,
+      frequency_per_person?: {
+        frequency?: any | null,
+        percentage?: any | null
+      } | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`adGroups.list`
+
+Use this endpoint to obtain detailed information of an ad group or ad groups. The returned information from this query can be customized by specifying the information needed in the `fields` field of the request. Use the `filtering` field to specify which ad group is returned. Permission scope: Ads Management &gt; Ad Group &gt; Read Ad Groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.adGroups.list({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `fields` | `string[]` | No | Fields that you want to get. When not specified, all fields are returned by default. For allowed fields, see the fields under `list` in the response section. |
+| `exclude_field_types_in_response` | `string[]` | No | The type of fields that you want to remove from the response. Allowed enum values: - `NULL_FIELD`: Fields with null values. |
+| `filtering` | `object` | No | Filter conditions. Set these conditions according to your requirements. If not set, all ad groups under the advertiser will be returned. Example: `filtering={"campaign_automation_type":"UPGRADED_SMART_PLUS"}` |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value is: 10. Value range: 1-1,000. Note : If you use the enum value `RESERVATION_TOP_VIEW` for the filter field `buying_types`, the maximum value you can specify for this field is 100. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  campaign_automation_type?: string,
+  campaign_ids?: string[],
+  campaign_system_origins?: string[],
+  adgroup_ids?: string[],
+  adgroup_name?: string,
+  primary_status?: string,
+  secondary_status?: string,
+  objective_type?: string,
+  buying_types?: string[],
+  optimization_goal?: string,
+  promotion_type?: string,
+  bid_strategy?: string,
+  creative_material_mode?: string,
+  billing_events?: string[],
+  creation_filter_start_time?: string,
+  creation_filter_end_time?: string,
+  split_test_enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      advertiser_id?: any | null,
+      campaign_id?: any | null,
+      campaign_name?: any | null,
+      campaign_system_origin?: any | null,
+      campaign_automation_type?: any | null,
+      is_smart_performance_campaign?: any | null,
+      adgroup_id?: any | null,
+      adgroup_name?: any | null,
+      create_time?: any | null,
+      modify_time?: any | null,
+      shopping_ads_type?: any | null,
+      identity_id?: any | null,
+      identity_type?: any | null,
+      identity_authorized_bc_id?: any | null,
+      product_source?: any | null,
+      catalog_id?: any | null,
+      catalog_authorized_bc_id?: any | null,
+      store_id?: any | null,
+      store_authorized_bc_id?: any | null,
+      promotion_type?: any | null,
+      promotion_target_type?: any | null,
+      messaging_app_type?: any | null,
+      messaging_app_account_id?: any | null,
+      phone_region_code?: any | null,
+      phone_region_calling_code?: any | null,
+      phone_number?: any | null,
+      promotion_website_type?: any | null,
+      app_id?: any | null,
+      app_type?: any | null,
+      app_download_url?: any | null,
+      pixel_id?: any | null,
+      optimization_event?: any | null,
+      custom_conversion_id?: any | null,
+      app_config?: (
+        {
+          app_id?: any | null
+        } | null
+      )[] | null | null,
+      deep_funnel_optimization_status?: any | null,
+      deep_funnel_event_source?: any | null,
+      deep_funnel_event_source_id?: any | null,
+      deep_funnel_optimization_event?: any | null,
+      placement_type?: any | null,
+      placements?: any[] | null | null,
+      tiktok_subplacements?: any[] | null | null,
+      search_result_enabled?: any | null,
+      automated_keywords_enabled?: any | null,
+      search_keywords?: (
+        {
+          keyword?: any | null,
+          match_type?: any | null,
+          keyword_bid_type?: any | null,
+          keyword_bid?: any | null,
+          audit_status?: any | null,
+          reject_info?: (
+            {
+              forbidden_location?: any | null,
+              reject_reasons?: (
+                {
+                  reason?: any | null
+                } | null
+              )[] | null | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null,
+      comment_disabled?: any | null,
+      video_download_disabled?: any | null,
+      share_disabled?: any | null,
+      blocked_pangle_app_ids?: any[] | null | null,
+      audience_type?: any | null,
+      audience_rule?: {
+      } | null | null,
+      auto_targeting_enabled?: any | null,
+      shopping_ads_retargeting_type?: any | null,
+      shopping_ads_retargeting_actions_days?: any | null,
+      included_custom_actions?: (
+        {
+          code?: any | null,
+          days?: any | null
+        } | null
+      )[] | null | null,
+      excluded_custom_actions?: (
+        {
+          code?: any | null,
+          days?: any | null
+        } | null
+      )[] | null | null,
+      shopping_ads_retargeting_custom_audience_relation?: any | null,
+      location_ids?: any[] | null | null,
+      zipcode_ids?: any[] | null | null,
+      languages?: any[] | null | null,
+      gender?: any | null,
+      age_groups?: any[] | null | null,
+      spending_power?: any | null,
+      household_income?: any[] | null | null,
+      audience_ids?: any[] | null | null,
+      smart_audience_enabled?: any | null,
+      excluded_audience_ids?: any[] | null | null,
+      interest_category_ids?: any[] | null | null,
+      interest_keyword_ids?: any[] | null | null,
+      purchase_intention_keyword_ids?: any[] | null | null,
+      actions?: (
+        {
+          action_scene?: any | null,
+          action_period?: any | null,
+          video_user_actions?: any[] | null | null,
+          action_category_ids?: any[] | null | null
+        } | null
+      )[] | null | null,
+      smart_interest_behavior_enabled?: any | null,
+      included_pangle_audience_package_ids?: any[] | null | null,
+      excluded_pangle_audience_package_ids?: any[] | null | null,
+      operating_systems?: any[] | null | null,
+      min_android_version?: any | null,
+      ios14_targeting?: any | null,
+      min_ios_version?: any | null,
+      ios14_quota_type?: any | null,
+      device_model_ids?: any[] | null | null,
+      network_types?: any[] | null | null,
+      carrier_ids?: any[] | null | null,
+      isp_ids?: any[] | null | null,
+      device_price_ranges?: any[] | null | null,
+      targeting_expansion?: {
+        expansion_enabled?: any | null,
+        expansion_types?: any[] | null | null
+      } | null | null,
+      saved_audience_id?: any | null,
+      contextual_tag_ids?: any[] | null | null,
+      brand_safety_type?: any | null,
+      brand_safety_partner?: any | null,
+      inventory_filter_enabled?: any | null,
+      category_exclusion_ids?: any[] | null | null,
+      vertical_sensitivity_id?: any | null,
+      budget_mode?: any | null,
+      budget?: any | null,
+      scheduled_budget?: any | null,
+      schedule_type?: any | null,
+      schedule_start_time?: any | null,
+      schedule_end_time?: any | null,
+      predict_impression?: any | null,
+      topview_reach_range?: any[] | null | null,
+      pre_discount_cpm?: any | null,
+      cpm?: any | null,
+      discount_type?: any | null,
+      discount_amount?: any | null,
+      discount_percentage?: any | null,
+      pre_discount_budget?: any | null,
+      schedule_infos?: (
+        {
+          schedules?: (
+            {
+              start_time?: any | null,
+              end_time?: any | null
+            } | null
+          )[] | null | null,
+          expected_orders?: any[] | null | null,
+          is_draft?: any | null,
+          schedule_id?: any | null
+        } | null
+      )[] | null | null,
+      delivery_mode?: any | null,
+      dayparting?: any | null,
+      optimization_goal?: any | null,
+      secondary_optimization_event?: any | null,
+      message_event_set_id?: any | null,
+      frequency?: any | null,
+      frequency_schedule?: any | null,
+      bid_type?: any | null,
+      bid_price?: any | null,
+      conversion_bid_price?: any | null,
+      deep_bid_type?: any | null,
+      roas_bid?: any | null,
+      vbo_window?: any | null,
+      bid_display_mode?: any | null,
+      deep_cpa_bid?: any | null,
+      cpv_video_duration?: any | null,
+      next_day_retention?: any | null,
+      click_attribution_window?: any | null,
+      engaged_view_attribution_window?: any | null,
+      view_attribution_window?: any | null,
+      attribution_event_count?: any | null,
+      billing_event?: any | null,
+      pacing?: any | null,
+      operation_status?: any | null,
+      secondary_status?: any | null,
+      statistic_type?: any | null,
+      is_hfss?: any | null,
+      is_lhf_compliance?: any | null,
+      creative_material_mode?: any | null,
+      adgroup_app_profile_page_state?: any | null,
+      feed_type?: any | null,
+      rf_purchased_type?: any | null,
+      purchased_impression?: any | null,
+      purchased_reach?: any | null,
+      rf_estimated_cpr?: any | null,
+      rf_estimated_frequency?: any | null,
+      split_test_group_id?: any | null,
+      split_test_status?: any | null,
+      is_new_structure?: any | null,
+      skip_learning_phase?: any | null,
+      conversion_window?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`adGroups.update`
+
+Use this endpoint to update an ad group. Not all information of an ad group can be modified (For example, placement). Important This update mode of this endpoint is full replacement, not incremental update. Even if you only want to update one data field, you need to specify all required data fields. Permission scope: Ads Management &gt; Ad Group &gt; Create and Update Ad Groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.adGroups.update({ advertiser_id: '7012345678901234567', adgroup_id: '1790123456789345', adgroup_name: 'Trail gear spring push - US 18-34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adgroup_id` | `string` | Yes | Ad group ID. |
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `adgroup_name` | `string` | No | Ad group name, maximum character allowed is 512 and it cannot contain emoji. |
+| `catalog_authorized_bc_id` | `string` | No | For catalogs in Business Center, you must specify the ID of the Business Center that a catalog belongs to. Note : Starting June 30th, 2024, when `product_source` is `STORE`, you can no longer use `catalog_authorized_bc_id` to update the ad group because it will be ignored. |
+| `deep_funnel_optimization_status` | `string` | No | Valid only when `promotion_type` is `LEAD_GENERATION`. The status of deep funnel optimization. Deep funnel optimization optimizes both your upper funnel events and deeper funnel events. |
+| `deep_funnel_event_source` | `string` | No | Required when `deep_funnel_optimization_status` is `ON`. The event source type. Enum values: - `PIXEL`: Pixel. - `OFFLINE`: Offline Event Set. - `CRM`: CRM Event Set. |
+| `deep_funnel_event_source_id` | `string` | No | Required when `deep_funnel_optimization_status` is `ON`. Event Source ID. - When `deep_funnel_event_source` is `PIXEL`, specify a Pixel ID via this field. - To obtain a list of Pixels, use /pixel/list/. - When `deep_funnel_event_source` is `OFFLINE`, specify an Offline Event Set ID via this field. |
+| `deep_funnel_optimization_event` | `string` | No | Required when `deep_funnel_optimization_status` is `ON`. Deep funnel optimization event. - To find out the supported values for Standard Events available for Pixels, Offline Event Sets, and CRM Event Sets, see the "Event name for ad creation" column in Supported Pixel events. |
+| `comment_disabled` | `boolean` | No | Whether to disable comments on ads in the ad group. Note : When deep funnel optimization is enabled, you cannot update `deep_funnel_event_source`, `deep_funnel_event_source_id`, and `deep_funnel_optimization_event`. |
+| `share_disabled` | `boolean` | No | Whether to disable sharing of ads in the ad group to third-party platforms. The value `true`is valid when the conditions below are all met: - `objective_type` at the campaign level is set as one of the following objectives: `APP_PROMOTION`, `WEB_CONVERSIONS`, `REACH`, `TRAFFIC`, `VIDEO_VIEWS`, `ENGA... |
+| `blocked_pangle_app_ids` | `string[]` | No | Pangle app block list ID. You can get an ID via the `app_package_id` field returned by Get Pangle block list. It only takes effect when Pangle placement is selected. |
+| `search_result_enabled` | `boolean` | No | Whether to include your ads in Search Ads, namely to show your ads to users when they search for your business on TikTok. |
+| `automated_keywords_enabled` | `boolean` | No | Valid only when at the campaign level `is_search_campaign` is `true`. Whether to enable automated keywords and let the system automatically generate keywords after you add ads. This expands high-quality traffic to improve performance. View high-performing automated keywords in reporting. |
+| `search_keywords` | `object[]` | No | Valid only in Search Ads Campaigns. A list of search keywords, that is, words or phrases that are used to match your ads with the terms people are searching for. Max size: 1,000. |
+| `audience_type` | `string` | No | - Required and valid only when `app_promotion_type` is `APP_RETARGETING` at the campaign level. - Not supported when `app_promotion_type` is not set to `APP_RETARGETING` at the campaign level. App retargeting audience type. You need to use the same settings as when creating the ad group. |
+| `audience_rule` | `object` | No | Rules that specify your audience. Valid if objective_type is `TRAFFIC` or `APP_PROMOTION`. For details, see Audience Rules. |
+| `saved_audience_id` | `string` | No | This field is supported under the following conditions: - The category of Housing, Employment, or Credit (`specical_industries`) is NOT specified in your campaign. - AND the advertising objective (`objective_type`) is NOT Product Sales (`PRODUCT_SALES`) in your campaign. |
+| `auto_targeting_enabled` | `boolean` | No | Whether to enable automated targeting. Enum values: `true`, `false`. Note : Starting June, 2024, you can no longer enable Automatic targeting or Targeting expansion for your ad groups. To ensure a smooth API integration, we recommend you migrate to Smart Targeting. |
+| `shopping_ads_retargeting_type` | `string` | No | Valid when `shopping_ads_type` is `VIDEO` and `product_source` is `CATALOG`. The retargeting type of shopping ads. Enum values: - `LAB1`: Retargeting audiences who viewed products or added products to cart but didn't purchase products. |
+| `shopping_ads_retargeting_actions_days` | `number` | No | The valid time range for the specified audience action. Audiences who have completed the specified action within the time range will be retargeted by the shopping ads. Required when `shopping_ads_retargeting_type` is `LAB1` or `LAB2`. Value range: 1, 2, 3, 7, 14, 30, 60, 90, 180. |
+| `included_custom_actions` | `object[]` | No | The custom action that you want to use as "Include" conditions for filtering out the shopping ads audiences to be retargeted. When `shopping_ads_retargeting_type` is `LAB3`, you need to pass in either `included_custom_actions` or `excluded_custom_actions`. |
+| `excluded_custom_actions` | `object[]` | No | The custom action that you want to use as "Exclude" conditions for filtering out the shopping ads audiences to be retargeted. When `shopping_ads_retargeting_type` is `LAB3`, you need to pass in either `included_custom_actions` or `excluded_custom_actions`. |
+| `shopping_ads_retargeting_custom_audience_relation` | `string` | No | Valid only when the following conditions are all met: - `shopping_ads_type` is set to `VIDEO`. - `product_source` is set to `CATALOG`. - `shopping_ads_retargeting_type` is passed and set to `LAB1`, `LAB2`, or `LAB3`. - `audience_ids` is passed. |
+| `location_ids` | `string[]` | No | IDs of the locations that you want to target. You can set `location_ids` or `zipcode_ids` or both. Max size: 3,000. If you provide both `location_ids` and `zipcode_ids`, the combined total of location IDs, zip code IDs, and postal code IDs cannot exceed 3,000 per ad group. |
+| `zipcode_ids` | `string[]` | No | Zip code IDs or postal code IDs that you want to use to target locations. You need to set `location_ids` or `zipcode_ids` or both. Max size: 3,000. |
+| `languages` | `string[]` | No | Codes of the languages that you want to target. For the list of languages codes supported, see Enumeration - Language Code. You can get language codes via /tool/language/, and if you don't want to limit the languages you target, assign an empty value to this field or do not pass in this field. |
+| `gender` | `string` | No | Gender that you want to target. Enum: `GENDER_FEMALE`,`GENDER_MALE`,`GENDER_UNLIMITED` |
+| `age_groups` | `string[]` | No | Age groups you want to target. For enum values, see Enumeration - Age Group. - In certain scenarios, creation of ad groups that target the age group 13-17 (`AGE_13_17`) in the US, Latin America, the European Economic Area, the UK, Switzerland, or Canada will not be allowed. |
+| `exclude_age_under_eighteen` | `boolean` | No | Whether to exclude the ages younger than 18. Use this field only in scenarios where targeting the age group 13-17 (`AGE_13_17`) in the US, Latin America, the European Economic Area, the UK, Switzerland, or Canada is not supported. In other scenarios, this field is not supported. |
+| `spending_power` | `string` | No | Spending power that you want to target. Enum values: `ALL`, `HIGH`. If it is set to `HIGH`, you can target high spending users who typically spend more on purchases on TikTok ads than average users. |
+| `household_income` | `string[]` | No | Household income that you want to target. Enum values: `TOP5`(Top 5% of ZIP codes), `TOP10`(Top 10% of ZIP codes), `TOP10_25`(Top 10% -25% of ZIP codes), `TOP25_50`(Top 25% - 50% of ZIP codes). Currently, this field has the following limitations: - Not supported in Reach&Frequency type ads. |
+| `audience_ids` | `string[]` | No | An list of audience IDs. You can get audience IDs by using the /dmp/custom_audience/list/ endpoint. |
+| `smart_audience_enabled` | `boolean` | No | Whether to turn on Smart audience. Enum values: `true`, `false`. To learn more about Smart audience and how to turn on Smart audience, see Smart Targeting. |
+| `excluded_audience_ids` | `string[]` | No | A list of audience IDs to be excluded. You can get audience IDs by using the /dmp/custom_audience/list/ endpoint. |
+| `interest_category_ids` | `string[]` | No | IDs of general interest categories that you want to use to target audiences. - To search for or list general interest category IDs, use /targeting/search/ (recommended) or /tool/interest_category/. |
+| `interest_keyword_ids` | `string[]` | No | IDs of additional interest categories that you want to use to target audience. To search for additional interest categories, use /targeting/search/ (recommended) or /tool/interest_keyword/recommend/. |
+| `purchase_intention_keyword_ids` | `string[]` | No | IDs of purchase intention categories that you want to use to target audiences with an interest in purchases related to a content category. To search for or list purchase intention category IDs, use /targeting/search/. |
+| `actions` | `object[]` | No | A list of targeting behavioral category objects. |
+| `smart_interest_behavior_enabled` | `boolean` | No | Whether to turn on Smart interests & behaviors. Enum values: `true`, `false`. To learn more about Smart interests & behaviors and how to turn on Smart interests & behaviors, see Smart Targeting. |
+| `included_pangle_audience_package_ids` | `string[]` | No | IDs of the Pangle audiences that you want to include. Valid only for Pangle placement. You can get audience IDs (`package_id`) by using the /pangle_audience_package/get/ endpoint. You need to set `bind_type` to `INCLUDE`. |
+| `excluded_pangle_audience_package_ids` | `string[]` | No | IDs of the Pangle audiences that you want to exclude. Valid only for Pangle placement. You can get audience IDs (`package_id`) by using the /pangle_audience_package/get/ endpoint. You need to set `bind_type` to `EXCLUDE`. |
+| `operating_systems` | `string[]` | No | Device operating systems that you want to target. Only one value is allowed. Enum values: `ANDROID`, `IOS`. This field is required in two scenarios: - `objective_type` is `APP_PROMOTION` - `objective_type` is `TRAFFIC` and `promotion_type` is `APP_IOS` or `APP_ANDROID` |
+| `min_android_version` | `string` | No | Minimum Android version. For enum values, see Enumeration - Minimum Android Version. |
+| `ios14_targeting` | `string` | No | Required and must be specified as `IOS14_PLUS` when `campaign_type` at the campaign level is `IOS14_CAMPAIGN`. The iOS devices that you want to target. Enum values: - `UNSET`: Devices with iOS 14.4 or earlier versions. |
+| `min_ios_version` | `string` | No | Required when `ios14_targeting` is specified. Minimum iOS version. For enum values, see Enumeration - Minimum iOS Version. |
+| `device_model_ids` | `string[]` | No | IDs of the device models that you want to target. Use /tool/device_model/ to get the complete list of device model IDs and their statuses, and only active devices (`is_active` = `True` in the response of /tool/device_model/) can be used to create ads. |
+| `network_types` | `string[]` | No | Device connection types that you want to target. For enum values, see Enumeration - Connection Type. |
+| `carrier_ids` | `string[]` | No | Carriers that you want to target. A carrier is valid only when the `in_use` field for the carrier is `true`. The carriers must be consistent with the location(s) that you want to target. See Get Carriers for detailed information. |
+| `isp_ids` | `string[]` | No | IDs of the Internet service providers (ISP) that you want to target. Valid only when you specify a valid location ID at the country or region level via `location_ids` at the same time. You can use /tool/targeting/list/ to get the ISP IDs that you can target for a location ID. |
+| `device_price_ranges` | `number[]` | No | Targeting device price range. 10000 means 1000+. The numbers must be in multiples of 50. Important : The upper limit you set will be added by 50 and the resulting new number will be used as the actual upper limit for device targeting. |
+| `targeting_expansion` | `object` | No | Settings about targeting expansion. Note : Starting June, 2024, you can no longer enable Automatic targeting or Targeting expansion for your ad groups. To ensure a smooth API integration, we recommend you migrate to Smart Targeting. |
+| `contextual_tag_ids` | `string[]` | No | Contextual tag IDs. You can use /tool/contextual_tag/get/ to get available contextual tags. See Contextual targeting to learn more about how to use contextual targeting. Note : - This is an allowlist-only feature. If you would like to access it, please contact your TikTok representative. |
+| `brand_safety_type` | `string` | No | To learn about the eligibility for updating this field, see Eligibility for updating pre-bid brand safety filtering settings. Brand safety type. Enum values: - `EXPANDED_INVENTORY`: Use TikTok's brand safety solution. |
+| `category_exclusion_ids` | `string[]` | No | This field can only be updated when any of the following conditions is met: - `schedule_start_time` of the ad group has not been reached. - `schedule_start_time` of the ad group has been reached, but the `operation_status` is `DISABLE` and the cost is 0. |
+| `vertical_sensitivity_id` | `string` | No | This field can only be updated when any of the following conditions is met: - `schedule_start_time` of the ad group has not been reached. - `schedule_start_time` of the ad group has been reached, but the `operation_status` is `DISABLE` and the cost is 0. |
+| `budget` | `number` | No | Advertising budget. It cannot be updated when Campaign Budget Optimization (`budget_optimize_on`) is on. For how to configure budget settings, see Budget. To directly see the daily budget value range for a currency, see Currency-Daily budget value range. |
+| `schedule_type` | `string` | No | The schedule type can be either `SCHEDULE_START_END` or `SCHEDULE_FROM_NOW`. - If you choose `SCHEDULE_START_END`, you need to specify a start time and an end time. |
+| `schedule_start_time` | `string` | No | Required when you pass in `schedule_type`. Schedule start time (UTC+0), in the format of `"YYYY-MM-DD HH:MM:SS"`. The start time can be up to 12 hours earlier than the current time, but cannot be later than `"2028-01-01 00:00:00"`. |
+| `schedule_end_time` | `string` | No | Required when schedule_type is `SCHEDULE_START_END`. Schedule end time (UTC+0), in the format of `"YYYY-MM-DD HH:MM:SS"`. The end time cannot be later than `"2038-01-01 00:00:00"`. |
+| `dayparting` | `string` | No | Ad delivery arrangement, in the format of a string that consists of 48 x 7 characters. Each character is mapped to a 30-minute timeframe from Monday to Sunday. Each character can be set to either 0 or 1. |
+| `frequency` | `number` | No | Frequency, together with `frequency_schedule`, controls how often people see your ad (only available for `REACH` ads). The below conditions should be both met: - 1 - 1 For example, `frequency` = 2 & `frequency_schedule` = 3 means "show ads no more than twice every 3 day". |
+| `frequency_schedule` | `number` | No | Frequency schedule, together with `frequency`, controls how often people see your ad (only available for `REACH` ads). See `frequency` fields for more. |
+| `secondary_optimization_event` | `string` | No | The secondary goal when optimization goal (`optimization_goal`) is Install (`INSTALL`) or Value (`VALUE`). For enum values, see Conversion events - Secondary-goal events. Note : When `secondary_optimization_event` is specified, you need to pass in `deep_bid_type` at the same time. |
+| `bid_price` | `number` | No | Valid only when `bid_type` is `BID_TYPE_CUSTOM` and `billing_event` is `CPC`, `CPM`, or `CPV`. Bid price. The average cost per result that you want to achieve (for Cost Cap bidding strategy). |
+| `conversion_bid_price` | `number` | No | Valid only when `bid_type` is `BID_TYPE_CUSTOM` and `billing_event` is `OCPM`. Where you can set a target cost per conversion for oCPM (Optimized Cost per Mille). `conversion_bid_price` needs to be lower than budget set at the campaign level and ad group level. |
+| `deep_bid_type` | `string` | No | Bidding strategy for in-app events. For enum values and their descriptions, see Enumeration - Deep-level Bidding Strategy. Note : When `secondary_optimization_event` is specified, you need to pass in `deep_bid_type` at the same time. |
+| `roas_bid` | `number` | No | Required when `deep_bid_type` is `VO_MIN_ROAS`. ROAS goal for Value Optimization. Value range: - For in-app advertising scenarios (`objective_type` is `APP_PROMOTION`, `optimization_goal` is `VALUE`, and `optimization_event` is `AD_REVENUE_VALUE`): 0.01-10. |
+| `deep_cpa_bid` | `number` | No | Specify bid price in this field after you've chosen a bidding strategy for in-app events, for example VO_MIN. |
+| `next_day_retention` | `number` | No | Day 2 retention ratio. Formula: `next_day_retention` = `conversion_bid_price`/`deep_cpa_bid`. Value range is (0, 1]. Only valid when `placements` is `PLACEMENT_PANGLE` and `secondary_optimization_event` is `NEXT_DAY_OPEN`. |
+| `pacing` | `string` | No | You can choose between `PACING_MODE_SMOOTH` and `PACING_MODE_FAST`. For `PACING_MODE_SMOOTH`, the budget is allocated evenly within the scheduled time. `PACING_MODE_FAST` would consume budget and produce results as soon as possible. |
+| `is_hfss` | `boolean` | No | Whether the promoted content is HFSS (High Fat, Salt, Sugar) Product/Brand. If your ad is promoting or prominently featuring a product/brand classed as high in fat, salt or sugar, set this field to `true`. In regulated regions, HFSS ads must only be targeted to users aged 18 or over. |
+| `is_lhf_compliance` | `boolean` | No | Whether the promoted content complies with LHF (Less Healthy Foods) regulations. By setting `is_lhf_compliance` to `true`, you confirm that any food or drink products you advertise on TikTok in the UK comply with the 2024 Less Healthy Foods Regulations and all other applicable laws. |
+
+<AccordionGroup>
+<Accordion title="search_keywords full type">
+
+```text
+{
+  keyword?: string,
+  match_type?: string,
+  keyword_bid_type?: string,
+  keyword_bid?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="audience_rule full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="included_custom_actions full type">
+
+```text
+{
+  code?: string,
+  days?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="excluded_custom_actions full type">
+
+```text
+{
+  code?: string,
+  days?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action_scene?: string,
+  action_period?: number,
+  video_user_actions?: string[],
+  action_category_ids?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="targeting_expansion full type">
+
+```text
+{
+  expansion_enabled?: boolean,
+  expansion_types?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  campaign_name?: any | null,
+  adgroup_id?: any | null,
+  adgroup_name?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  shopping_ads_type?: any | null,
+  identity_id?: any | null,
+  identity_type?: any | null,
+  identity_authorized_bc_id?: any | null,
+  product_source?: any | null,
+  catalog_id?: any | null,
+  catalog_authorized_bc_id?: any | null,
+  store_id?: any | null,
+  store_authorized_bc_id?: any | null,
+  promotion_type?: any | null,
+  promotion_target_type?: any | null,
+  messaging_app_type?: any | null,
+  messaging_app_account_id?: any | null,
+  phone_region_code?: any | null,
+  phone_region_calling_code?: any | null,
+  phone_number?: any | null,
+  promotion_website_type?: any | null,
+  app_id?: any | null,
+  app_type?: any | null,
+  app_download_url?: any | null,
+  pixel_id?: any | null,
+  optimization_event?: any | null,
+  custom_conversion_id?: any | null,
+  app_config?: (
+    {
+      app_id?: any | null
+    } | null
+  )[] | null | null,
+  deep_funnel_optimization_status?: any | null,
+  deep_funnel_event_source?: any | null,
+  deep_funnel_event_source_id?: any | null,
+  deep_funnel_optimization_event?: any | null,
+  placement_type?: any | null,
+  placements?: any[] | null | null,
+  tiktok_subplacements?: any[] | null | null,
+  search_result_enabled?: any | null,
+  automated_keywords_enabled?: any | null,
+  search_keywords?: (
+    {
+      keyword?: any | null,
+      match_type?: any | null,
+      keyword_bid_type?: any | null,
+      keyword_bid?: any | null,
+      audit_status?: any | null,
+      reject_info?: (
+        {
+          forbidden_location?: any | null,
+          reject_reasons?: (
+            {
+              reason?: any | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  comment_disabled?: any | null,
+  video_download_disabled?: any | null,
+  share_disabled?: any | null,
+  blocked_pangle_app_ids?: any[] | null | null,
+  audience_type?: any | null,
+  audience_rule?: {
+  } | null | null,
+  saved_audience_id?: any | null,
+  auto_targeting_enabled?: any | null,
+  shopping_ads_retargeting_type?: any | null,
+  shopping_ads_retargeting_actions_days?: any | null,
+  included_custom_actions?: (
+    {
+      code?: any | null,
+      days?: any | null
+    } | null
+  )[] | null | null,
+  excluded_custom_actions?: (
+    {
+      code?: any | null,
+      days?: any | null
+    } | null
+  )[] | null | null,
+  shopping_ads_retargeting_custom_audience_relation?: any | null,
+  location_ids?: any[] | null | null,
+  zipcode_ids?: any[] | null | null,
+  languages?: any[] | null | null,
+  gender?: any | null,
+  age_groups?: any[] | null | null,
+  spending_power?: any | null,
+  household_income?: any[] | null | null,
+  audience_ids?: any[] | null | null,
+  smart_audience_enabled?: any | null,
+  excluded_audience_ids?: any[] | null | null,
+  interest_category_ids?: any[] | null | null,
+  interest_keyword_ids?: any[] | null | null,
+  purchase_intention_keyword_ids?: any[] | null | null,
+  actions?: (
+    {
+      action_scene?: any | null,
+      action_period?: any | null,
+      video_user_actions?: any[] | null | null,
+      action_category_ids?: any[] | null | null
+    } | null
+  )[] | null | null,
+  smart_interest_behavior_enabled?: any | null,
+  included_pangle_audience_package_ids?: any[] | null | null,
+  excluded_pangle_audience_package_ids?: any[] | null | null,
+  operating_systems?: any[] | null | null,
+  min_android_version?: any | null,
+  ios14_targeting?: any | null,
+  min_ios_version?: any | null,
+  ios14_quota_type?: any | null,
+  device_model_ids?: any[] | null | null,
+  network_types?: any[] | null | null,
+  carrier_ids?: any[] | null | null,
+  isp_ids?: any[] | null | null,
+  device_price_ranges?: any[] | null | null,
+  targeting_expansion?: {
+    expansion_enabled?: any | null,
+    expansion_types?: any[] | null | null
+  } | null | null,
+  contextual_tag_ids?: any[] | null | null,
+  brand_safety_type?: any | null,
+  brand_safety_partner?: any | null,
+  inventory_filter_enabled?: any | null,
+  category_exclusion_ids?: any[] | null | null,
+  vertical_sensitivity_id?: any | null,
+  budget_mode?: any | null,
+  budget?: any | null,
+  scheduled_budget?: any | null,
+  schedule_type?: any | null,
+  schedule_start_time?: any | null,
+  schedule_end_time?: any | null,
+  delivery_mode?: any | null,
+  dayparting?: any | null,
+  optimization_goal?: any | null,
+  secondary_optimization_event?: any | null,
+  message_event_set_id?: any | null,
+  frequency?: any | null,
+  frequency_schedule?: any | null,
+  bid_type?: any | null,
+  bid_price?: any | null,
+  conversion_bid_price?: any | null,
+  deep_bid_type?: any | null,
+  roas_bid?: any | null,
+  vbo_window?: any | null,
+  bid_display_mode?: any | null,
+  deep_cpa_bid?: any | null,
+  cpv_video_duration?: any | null,
+  next_day_retention?: any | null,
+  click_attribution_window?: any | null,
+  engaged_view_attribution_window?: any | null,
+  view_attribution_window?: any | null,
+  attribution_event_count?: any | null,
+  billing_event?: any | null,
+  pacing?: any | null,
+  operation_status?: any | null,
+  secondary_status?: any | null,
+  statistic_type?: any | null,
+  is_hfss?: any | null,
+  is_lhf_compliance?: any | null,
+  creative_material_mode?: any | null,
+  adgroup_app_profile_page_state?: any | null,
+  feed_type?: any | null,
+  rf_purchased_type?: any | null,
+  purchased_impression?: any | null,
+  purchased_reach?: any | null,
+  rf_estimated_cpr?: any | null,
+  rf_estimated_frequency?: any | null,
+  is_new_structure?: any | null,
+  skip_learning_phase?: any | null,
+  conversion_window?: any | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBudget
+
+`adGroups.updateBudget`
+
+Use this endpoint to update the lifetime budgets of one or more ad groups or set a scheduled budget changes to the daily budgets or dynamic daily budgets of one or more ad groups. The scheduled budget changes will take effect starting around 00:00 a.m. the next day in the ad account's time zone. Permission scope: Ads Management &gt; Ad Group &gt; Create and Update Ad Groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.adGroups.updateBudget({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `budget` | `object[]` | No | Either `budget` or `scheduled_budget` has to be set. - To update the lifetime budgets of one or more ad groups, specify `budget`. - To update the daily budgets or dynamic daily budgets of one or more ad groups, specify `scheduled_budget`. |
+| `scheduled_budget` | `object[]` | No | Either `budget` or `scheduled_budget` has to be set. - To update the lifetime budgets of one or more ad groups, specify `budget`. - To update the daily budgets or dynamic daily budgets of one or more ad groups, specify `scheduled_budget`. |
+
+<AccordionGroup>
+<Accordion title="budget full type">
+
+```text
+{
+  adgroup_id?: string,
+  budget?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="scheduled_budget full type">
+
+```text
+{
+  adgroup_id?: string,
+  scheduled_budget?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRf
+
+`adGroups.updateRf`
+
+Use this endpoint to update Reach & Frequency ad groups. Permission scope: Reach & Frequency &gt; Create and Update Ad Groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.adGroups.updateRf({ advertiser_id: '7012345678901234567', adgroup_id: '1790123456789345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `adgroup_id` | `string` | Yes | ID of the ad group to be modified. The `objective_type` of the campaign it belongs to must be `RF_REACH`. |
+| `share_disabled` | `boolean` | No | Whether sharing to third-party platforms is disabled for ads in this ad group |
+| `adgroup_name` | `string` | No | Name of the ad group. It must not exceed 100 characters or contain any emojis. |
+| `comment_disabled` | `boolean` | No | Whether to prohibit users from posting comments to your ads on TikTok. |
+| `audience_ids` | `string[]` | No | IDs of the audiences that you want to target. For an audience to be targeted or excluded in R&F ads, you must set `audience_sub_type` to `REACH_FREQUENCY` when creating or updating the audience. Note : You cannot use Lookalike Audience in R&F ads. Otherwise, an error will occur. |
+| `excluded_audience_ids` | `string[]` | No | IDs of the audiences that you want to exclude. For an audience to be targeted or excluded in R&F ads, you must set `audience_sub_type` to `REACH_FREQUENCY` when creating or updating the audience. Note : You cannot use Lookalike Audience in R&F ads. Otherwise, an error will occur. |
+| `age_groups` | `string[]` | No | Audience age range. If your targeting locations include Israel or Brazil, `AGE_13_17` cannot be used. For enum values, see Appendix - Enumeration - Audience Age Range. In certain scenarios, creation of ad groups that target the age group 13-17 (`AGE_13_17`) in the US will not be allowed. |
+| `gender` | `string` | No | Target gender. For enum values, see Appendix - Enumeration - Audience Gender. |
+| `languages` | `string[]` | No | Audience language. Available values: see Appendix - Enumeration - Audience Language. |
+| `location_ids` | `string[]` | No | IDs of the targeted locations. The location can be at the country or region level, the Province, DMA (Designated Market Area) or Metropolitan level, or the city level. Location targeting supports a single country or region only. |
+| `is_hfss` | `boolean` | No | Whether the promoted content is HFSS foods (foods that are high in fat, salt, or sugar). Please note that the European market prohibits the promotion of HFSS foods to underage users. |
+| `operating_systems` | `string[]` | No | Operating system. See Appendix - Enumeration - Audience Operating System. |
+| `network_types` | `string[]` | No | Device connection types that you want to target. Default value: `unlimited`. For enum values, see Enumeration - Connection Type. |
+| `device_model_ids` | `string[]` | No | IDs of the device models that you want to target. Currently only brand-level model IDs are supported. When this field is specified, `device_price_ranges` must not be specified. For enum values of device model IDs on different levels, please see Device Models. |
+| `device_price_ranges` | `number[]` | No | Targeting device price range. 10000 means 1000+. The numbers must be in multiples of 50. Important : The upper limit you set will be added by 50 and the resulting new number will be used as the actual upper limit for device targeting. |
+| `carrier_ids` | `string[]` | No | Carriers that you want to target. A carrier is valid only when the `in_use` field for the carrier is `true`. The carriers must be consistent with the location(s) that you want to target. For enum values (`carrier_id`), see Appendix - Carriers. |
+| `interest_category_ids` | `string[]` | No | Interest classification. If the interest is specified, users that do not meet interest target will be excluded during delivery. Do not specify if you wish to target everyone. |
+| `rf_purchased_type` | `string` | No | Buying type. Allowed values: - `FIXED_SHOW`: Purchase to achieve a fixed amount of impressions. - `FIXED_REACH`: Purchase to reach a fixed number of users. - `FIXED_BUDGE`: Purchase with a fixed budget. |
+| `budget` | `number` | No | Budget. Please fill in this number based on the data returned via the ad inventory estimate API. |
+| `purchased_impression` | `number` | No | Impressions to be purchased, in the unit of 1,000 . Please fill in this number based on the data returned via the ad inventory estimate API. |
+| `purchased_reach` | `number` | No | Number of users reached to be purchased, in the unit of 1,000 . Please fill in this number based on the results of inventory estimation. |
+| `schedule_start_time` | `string` | No | Schedule start time (UTC+0), in the format of `YYYY-MM-DD HH:MM:SS`. The time interval between `schedule_start_time` and `schedule_end_time` must not exceed 90 days. The value of this field must be at `YYYY-MM-DD HH:00:00` for the time zone where the ad will be delivered. |
+| `schedule_end_time` | `string` | No | Schedule end time (UTC+0), in the format of `YYYY-MM-DD HH:MM:SS`. The time interval between `schedule_start_time` and `schedule_end_time` must not exceed 90 days. The value of this field must be at `YYYY-MM-DD HH:59:59` for the time zone where the ad will be delivered. |
+| `frequency` | `number` | No | `frequency`, together with `frequency_schedule`, controls how often people see your ad (only available for `REACH` ads). For example, `frequency` = 2 & `frequency_schedule` = 3 means "show ads no more than twice every 3 days". |
+| `frequency_schedule` | `number` | No | `frequency_schedule`, together with `frequency`, controls how often people see your ad (only available for `REACH` ads). See `frequency` field for more. |
+| `feed_type` | `string` | No | Feed type option. Enum: `STANDARD_FEED`, `TOP_FEED`. `STANDARD_FEED` refers to large inventory with normal CPM price while `TOP_FEED`refers to limited inventory with higher CPM price. |
+| `delivery_mode` | `string` | No | The strategy for sequencing and scheduling your ad delivery. Enum values: - `STANDARD`: Standard delivery. Your ads will be distributed evenly and are expected to achieve similar traffic size. |
+| `schedule_infos` | `object[]` | No | Ad delivery information. When `delivery_mode` is set to `SEQUENCE`, the number of objects in this array represents the number of ads that you will specify the sequence for. |
+| `contextual_tag_ids` | `string[]` | No | Contextual tag IDs. You can use /tool/contextual_tag/get/ to get available contextual tags. Note : - This is an allowlist-only feature. If you would like to access it, please contact your TikTok representative. - Only supports `RF_REACH` as objectives (`objective_type`) at the campaign level. |
+| `brand_safety_type` | `string` | No | To learn about the eligibility for updating this field, see Eligibility for updating pre-bid brand safety filtering settings. Brand safety type. Enum values: - `EXPANDED_INVENTORY`: Use TikTok's brand safety solution. |
+| `category_exclusion_ids` | `string[]` | No | This field can only be updated when any of the following conditions is met: - `schedule_start_time` of the ad group has not been reached. - `schedule_start_time` of the ad group has been reached, but the `operation_status` is `DISABLE` and the cost is 0. |
+
+<AccordionGroup>
+<Accordion title="schedule_infos full type">
+
+```text
+{
+  schedules?: {
+    start_time?: string,
+    end_time?: string
+  }[],
+  expected_orders?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  adgroup_id?: any | null,
+  share_disabled?: any | null,
+  adgroup_name?: any | null,
+  promotion_type?: any | null,
+  optimization_event?: any | null,
+  app_id?: any | null,
+  comment_disabled?: any | null,
+  audience_ids?: any[] | null | null,
+  excluded_audience_ids?: any[] | null | null,
+  age_groups?: any[] | null | null,
+  gender?: any | null,
+  languages?: any[] | null | null,
+  location_ids?: any[] | null | null,
+  is_hfss?: any | null,
+  operating_systems?: any[] | null | null,
+  network_types?: any[] | null | null,
+  device_model_ids?: any[] | null | null,
+  device_price_ranges?: any[] | null | null,
+  carrier_ids?: any[] | null | null,
+  interest_category_ids?: any[] | null | null,
+  rf_purchased_type?: any | null,
+  budget?: any | null,
+  purchased_impression?: any | null,
+  purchased_reach?: any | null,
+  schedule_start_time?: any | null,
+  schedule_end_time?: any | null,
+  frequency?: any | null,
+  frequency_schedule?: any | null,
+  optimization_goal?: any | null,
+  cpv_video_duration?: any | null,
+  brand_safety_type?: any | null,
+  brand_safety_partner?: any | null,
+  category_exclusion_ids?: any[] | null | null,
+  video_download_disabled?: any | null,
+  feed_type?: any | null,
+  delivery_mode?: any | null,
+  schedule_infos?: (
+    {
+      schedules?: (
+        {
+          start_time?: any | null,
+          end_time?: any | null
+        } | null
+      )[] | null | null,
+      expected_orders?: any[] | null | null,
+      is_draft?: any | null,
+      schedule_id?: any | null
+    } | null
+  )[] | null | null,
+  notice?: any | null,
+  contextual_tag_ids?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`adGroups.updateStatus`
+
+Use this endpoint to enable, disable or delete an ad group. You can: - Enable the ad group and deliver it to your audience with a specified delivery plan. - Disable the ad group, suspend the delivery. - Delete the ad group. Note: - The ad group in a Dedicated Campaign cannot be deleted. To delete such an ad group, you have to delete the campaign. Permission scope: Ads Management &gt; Ad Group &gt; Create and Update Ad Groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.adGroups.updateStatus({
+	advertiser_id: '7012345678901234567',
+	adgroup_ids: ['1790123456789345'],
+	operation_status: 'DISABLE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `adgroup_ids` | `string[]` | Yes | The IDs of the ad groups to be operated on. Size range: 1-20. |
+| `operation_status` | `string` | Yes | The operation to be performed on the ad groups. Enum values: `DISABLE` (pause), `ENABLE` (enable), `DELETE` (delete). Note : - The status of deleted ad groups or ad groups in deleted campaigns cannot be modified. - `ENABLE` and `DISABLE` operations are not supported for R&F ad groups. |
+| `allow_partial_success` | `boolean` | No | Whether to allow partial success for the operation. Enum values: `true`, `false`. Default value: `false`. If this field is set to `true` and you specify an operation for multiple ad groups, the operation can succeed for only some of the specified ad groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adgroup_ids?: any[] | null | null,
+  status?: any | null,
+  error_list?: (
+    {
+      adgroup_id?: any | null,
+      error_message?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

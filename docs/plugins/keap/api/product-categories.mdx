@@ -1,0 +1,358 @@
+---
+title: "Keap API: Product Categories"
+sidebarTitle: "Product Categories"
+description: "Keap API reference for Product Categories: 9 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignProducts
+
+`productCategories.assignProducts`
+
+Updates the list of products assigned to a Product Category. **Note:** The full list of product IDs that should remain assigned must be provided; any IDs omitted are removed automatically. Products left out of `product_ids` are taken off the category.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.productCategories.assignProducts({
+	category_id: '3',
+	product_ids: ['12', '13'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | — |
+| `product_ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`productCategories.create`
+
+Creates a new Product Category.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.productCategories.create({ name: 'Plans' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The category name |
+| `display_order_index` | `number` | No | Display order of the category |
+| `parent_category_id` | `string` | No | Parent category ID for subcategories |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product category ID |
+| `name` | `string \| null` | No | The category name |
+| `display_order_index` | `number \| null` | No | Display order of the category |
+| `parent_category_id` | `string \| null` | No | Parent category ID for subcategories |
+
+
+
+---
+
+## createImage
+
+`productCategories.createImage`
+
+Creates the product category image file and uploads it to the specified product category.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.productCategories.createImage({
+	category_id: '3',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', filename: 'banner.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | File to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`productCategories.delete`
+
+Deletes the specified Product Category, its sub-categories, and removes products from it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.productCategories.delete({ category_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteImage
+
+`productCategories.deleteImage`
+
+Deletes the image from the specified product category.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.productCategories.deleteImage({ category_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`productCategories.get`
+
+Gets a single Product Category.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.productCategories.get({ category_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product category ID |
+| `name` | `string \| null` | No | The category name |
+| `display_order_index` | `number \| null` | No | Display order of the category |
+| `parent_category_id` | `string \| null` | No | Parent category ID for subcategories |
+
+
+
+---
+
+## list
+
+`productCategories.list`
+
+Retrieves a list of Product Categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.productCategories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `product_id` - (String) `name` - Wildcard matching allowed - (Number) `product_category_id` - supports comparison operators: `==`,`!=`, `>`, `<`, `>=`, `<=` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` For the filters listed above, here are some examples: - `filter=product_id%3D%3D29` - `filter=name%3D%3DTestSearch` - `filter=name%3D%3DElec*` (starts with "Elec") - `filter=product_category_id>5` (category ID greater than 5) - `filter=product_category_id>=10` (category ID greater than or equal to 10) - `filter=product_category_id%3D%3D42` (category ID equals 42) - `filter=name%3D%3DElec*%3Bproduct_category_id>5` (multiple filters combined) The plugin refuses a term on any other field. |
+| `order_by` | `id \| id asc \| id desc` | No | Attribute and direction to order items. One of the following fields: - `id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_categories` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  display_order_index?: number | null,
+  parent_category_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignedProducts
+
+`productCategories.listAssignedProducts`
+
+Retrieves a list of Products assigned to Product Categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.productCategories.listAssignedProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (List[String]) `product_ids` - (List[String]) `product_category_ids` The plugin refuses a term on any other field. |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `product_category_id \| product_category_id asc \| product_category_id desc` | No | Attribute and direction to order items. One of the following fields: - `product_category_id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigned_product_categories` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assigned_product_categories full type">
+
+```text
+{
+  product_category_id?: string | null,
+  product_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`productCategories.update`
+
+Updates a single Product Category.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.productCategories.update({
+	category_id: '3',
+	update_mask: ['name'],
+	name: 'Plans',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | — |
+| `update_mask` | `(name \| display_order_index \| parent_category_id)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | The category name |
+| `display_order_index` | `number` | No | Display order of the category |
+| `parent_category_id` | `string` | No | Parent category ID for subcategories |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product category ID |
+| `name` | `string \| null` | No | The category name |
+| `display_order_index` | `number \| null` | No | Display order of the category |
+| `parent_category_id` | `string \| null` | No | Parent category ID for subcategories |
+
+
+
+---
+

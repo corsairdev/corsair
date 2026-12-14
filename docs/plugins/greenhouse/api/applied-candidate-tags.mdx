@@ -1,0 +1,157 @@
+---
+title: "Greenhouse API: Applied Candidate Tags"
+sidebarTitle: "Applied Candidate Tags"
+description: "Greenhouse API reference for Applied Candidate Tags: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appliedCandidateTags.create`
+
+Applies an existing candidate tag to a candidate and returns the applied candidate tag. If the candidate already has the tag, returns the existing applied candidate tag. To create a new tag first, use `POST /v3/candidate_tags`. Requires harvest:applied_candidate_tags:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.appliedCandidateTags.create({ candidate_id: 1, candidate_tag_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `number` | Yes | Id of the candidate to tag. From `GET /v3/candidates`. |
+| `candidate_tag_id` | `number` | Yes | Id of the tag to apply. From `GET /v3/candidate_tags`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `candidate_tag_id` | `number \| null` | No | Id of the tag in your organization's candidate-tag dictionary. References a `/v3/candidate_tags` row. |
+| `candidate_id` | `number \| null` | No | Id of the candidate (person) the tag is applied to. |
+
+
+
+---
+
+## delete
+
+`appliedCandidateTags.delete`
+
+Removes a tag from a candidate by deleting the applied candidate tag with this id, from `GET /v3/applied_candidate_tags`. The tag stays in the organization. To delete it from every candidate, use `DELETE /v3/candidate_tags/{id}`. Requires harvest:applied_candidate_tags:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.appliedCandidateTags.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`appliedCandidateTags.list`
+
+Lists applied candidate tags, each linking one candidate to one candidate tag by id. Read tag names from `GET /v3/candidate_tags`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:applied_candidate_tags:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.appliedCandidateTags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `candidate_tag_ids` | `number[]` | No | Comma separated list |
+| `candidate_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(candidate_id \| candidate_tag_id \| created_at \| id \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  candidate_tag_id?: number | null,
+  candidate_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

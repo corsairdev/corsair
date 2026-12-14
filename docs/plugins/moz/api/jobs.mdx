@@ -1,0 +1,74 @@
+---
+title: "Moz API: Jobs"
+sidebarTitle: "Jobs"
+description: "Moz API reference for Jobs: 1 `moz.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Moz API reference](/plugins/moz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## lookup
+
+`jobs.lookup`
+
+Fetch an `async_call` by ID to retrieve the result or error. Free (no quota).
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.jobs.lookup({ id: (await corsair.moz.api.test.pingAsync({ message: 'hi' })).async_call?.id ?? '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the `async_call` to lookup. This is the `async_call.id` returned by the asynchronous action that started the request. |
+
+`async.call.lookup` is free and safe to poll every five seconds. Pass
+the `async_call.id` from the async method's response (above, a
+test.pingAsync call). A
+completed call carries exactly one of async_call.result and
+async_call.error. Poll within the current `ttl`: once a completed call
+is first retrieved, Moz keeps it for twenty more seconds, so use the
+result or error from that first completed response.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_call` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="async_call full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  status?: string | null,
+  ttl?: number | null,
+  result?: Record<string, any> | null,
+  error?: {
+    message?: string | null,
+    code?: number | null,
+    status?: number | null,
+    data?: {
+      explanation?: string | null,
+      issue?: string | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

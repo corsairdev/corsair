@@ -1,0 +1,566 @@
+---
+title: "BambooHR API: Applicant Tracking"
+sidebarTitle: "Applicant Tracking"
+description: "BambooHR API reference for Applicant Tracking: 9 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createApplicationComment
+
+`applicantTracking.createApplicationComment`
+
+Add a comment to a job application in Applicant Tracking. Use this only for job applications; it doesn't comment on recognition posts or other records. To comment on a goal, use Goals &gt; Create Goal Comment (`create-goal-comment`) instead. The authenticated caller must have access to ATS settings. The `type` field defaults to `comment` if omitted. OAuth Scopes: hiring:applications.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.applicantTracking.createApplicationComment({ applicationId: '4312', comment: 'Approved for the afternoon shift.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The ID of the job application to add a comment to. |
+| `type` | `string` | No | The comment type. Defaults to `comment` if omitted. |
+| `comment` | `string` | Yes | The comment being posted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The type of comment created, e.g. 'comment' |
+| `id` | `number \| null` | No | The ID of the newly created comment |
+
+
+
+---
+
+## createCandidate
+
+`applicantTracking.createCandidate`
+
+Create a new candidate application for a job opening. The authenticated caller must have access to ATS settings. On success, returns the new candidate ID. Only fields required by the target job opening's standard questions need to be provided beyond firstName, lastName, and jobId. OAuth Scopes: hiring:applications.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.applicantTracking.createCandidate({ firstName: 'Taylor', jobId: 1, lastName: 'Jordan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | The first name of the candidate. |
+| `lastName` | `string` | Yes | The last name of the candidate. |
+| `email` | `string` | No | The email address of the candidate. Must be a valid email address. |
+| `phoneNumber` | `string` | No | The phone number of the candidate. |
+| `source` | `string` | No | The source of the candidate application, e.g. LinkedIn, Indeed, etc. |
+| `jobId` | `number` | Yes | The id of the job opening for the candidate application. |
+| `address` | `string` | No | The street address of the candidate. |
+| `city` | `string` | No | The city of the candidate. |
+| `state` | `string` | No | The state or province of the candidate. Accepts state name, abbreviation, or ISO code. |
+| `zip` | `string` | No | The zip code or postal code of the candidate. |
+| `country` | `string` | No | The country of the candidate. Accepts country name or ISO code. |
+| `linkedinUrl` | `string` | No | The LinkedIn profile URL of the candidate. Must match `https?://(.*\\.)?linkedin.com/...`. |
+| `dateAvailable` | `string` | No | The available start date of the candidate. Format: `Y-m-d` (e.g. `2024-06-01`). |
+| `desiredSalary` | `string` | No | The desired salary of the candidate. |
+| `referredBy` | `string` | No | The person or entity that referred the candidate. |
+| `websiteUrl` | `string` | No | The personal website, blog, or online portfolio of the candidate. Must be a valid URL. |
+| `highestEducation` | `GED or Equivalent \| High School \| Some College \| College - Associates \| College - Bachelor of Arts \| College - Bachelor of Fine Arts \| College - Bachelor of Science \| College - Master of Arts \| College - Master of Fine Arts \| College - Master of Science \| College - Master of Business Administration \| College - Doctorate \| Medical Doctor \| Other` | No | The highest completed education level of the candidate. |
+| `collegeName` | `string` | No | The college or university of the candidate. |
+| `references` | `string` | No | A list of references supplied by the candidate. |
+| `resume` | `string \| object \| custom` | No | Resume file for the candidate. Accepted MIME types: `application/pdf`, `application/msword`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `text/plain`, `application/rtf`, `image/jpeg`, `image/gif`, `image/png`, `image/tiff`, `image/bmp`. |
+| `coverLetter` | `string \| object \| custom` | No | Cover letter file for the candidate. Accepted MIME types: `application/pdf`, `application/msword`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `text/plain`, `application/rtf`, `image/jpeg`, `image/gif`, `image/png`, `image/tiff`, `image/bmp`. |
+
+<AccordionGroup>
+<Accordion title="resume full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="coverLetter full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Always 'success' on a successful request |
+| `candidateId` | `number \| null` | No | The ID of the newly created candidate |
+
+
+
+---
+
+## createJobOpening
+
+`applicantTracking.createJobOpening`
+
+Create a new job opening. The authenticated caller must have access to ATS settings. Use the Get Company Locations and Get Hiring Leads endpoints to obtain valid IDs for `jobLocation` and `hiringLead`. On success, returns the new job opening ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.applicantTracking.createJobOpening({
+	employmentType: 'Full-Time',
+	hiringLead: 1,
+	jobDescription: 'Build and maintain the payroll integration.',
+	jobStatus: 'Draft',
+	postingTitle: 'Software Engineer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postingTitle` | `string` | Yes | The posting title of the job opening. |
+| `jobStatus` | `Draft \| Open \| On Hold \| Filled \| Canceled` | Yes | The status of the job opening. |
+| `hiringLead` | `number` | Yes | The internal employee ID of the hiring lead for the job opening. Use `employeeId` from Get Hiring Leads (`get-hiring-leads`). |
+| `department` | `string` | No | The department of the job opening. |
+| `employmentType` | `string` | Yes | The type of employment offered in the job opening, e.g. Full-Time, Part-Time, Contractor, etc. |
+| `minimumExperience` | `Entry-level \| Mid-level \| Experienced \| Manager/Supervisor \| Senior Manager/Supervisor' \| Executive \| Senior Executive` | No | The minimum experience level that qualifies a candidate for the job opening. |
+| `compensation` | `string` | No | The pay rate or compensation for the job opening. |
+| `jobLocation` | `number` | No | The location id (from the v1/applicant_tracking/locations endpoint) of the job opening. Omit this parameter for a remote job location. |
+| `jobDescription` | `string` | Yes | The long-form text description of the job opening. |
+| `applicationQuestionResume` | `true \| false \| Required` | No | Whether the job opening application has a standard question for resume (true) or not (false) or if uploading a resume is mandatory (required). |
+| `applicationQuestionAddress` | `true \| false \| Required` | No | Whether the job opening application has a standard question for address (true) or not (false) or if entering an address is mandatory (required). |
+| `applicationQuestionLinkedinUrl` | `true \| false \| Required` | No | Whether the job opening application has a standard question for LinkedIn profile url (true) or not (false) or if entering a LinkedIn profile url is mandatory (required). |
+| `applicationQuestionDateAvailable` | `true \| false \| Required` | No | Whether the job opening application has a standard question for availability date (true) or not (false) or if entering an availability date is mandatory (required). |
+| `applicationQuestionDesiredSalary` | `true \| false \| Required` | No | Whether the job opening application has a standard question for desired salary (true) or not (false) or if entering a desired salary is mandatory (required). |
+| `applicationQuestionCoverLetter` | `true \| false \| Required` | No | Whether the job opening application has a standard question for cover letter (true) or not (false) or if uploading a cover letter is mandatory (required). |
+| `applicationQuestionReferredBy` | `true \| false \| Required` | No | Whether the job opening application has a standard question for referred by (true) or not (false) or if entering referred by is mandatory (required). |
+| `applicationQuestionWebsiteUrl` | `true \| false \| Required` | No | Whether the job opening application has a standard question for website url (true) or not (false) or if entering a website url is mandatory (required). |
+| `applicationQuestionHighestEducation` | `true \| false \| Required` | No | Whether the job opening application has a standard question for highest education (true) or not (false) or if entering highest education is mandatory (required). |
+| `applicationQuestionCollege` | `true \| false \| Required` | No | Whether the job opening application has a standard question for college (true) or not (false) or if entering a college is mandatory (required). |
+| `applicationQuestionReferences` | `true \| false \| Required` | No | Whether the job opening application has a standard question for references (true) or not (false) or if entering references is mandatory (required). |
+| `internalJobCode` | `string` | No | The internal job code for the job opening. |
+| `locationType` | `0 \| 1 \| 2` | No | The location type for the job opening. `0` = on-site (requires `jobLocation`), `1` = remote (no `jobLocation`), `2` = hybrid (requires `jobLocation`). Defaults to `1` if omitted and no `jobLocation` is provided, or `0` if `jobLocation` is provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Always 'success' on a successful request |
+| `jobOpeningId` | `string \| null` | No | The ID of the newly created job opening |
+
+
+
+---
+
+## getApplication
+
+`applicantTracking.getApplication`
+
+Get the full details of a single application including applicant info, job details, questions and answers, and status history. The authenticated caller must have access to ATS settings. OAuth Scopes: hiring:applications
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.applicantTracking.getApplication({ applicationId: '4312' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The ID of the application to retrieve details for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Application ID |
+| `appliedDate` | `string \| null` | No | ISO 8601 datetime when the application was submitted |
+| `status` | `object \| null` | No | — |
+| `rating` | `number \| null \| null` | No | Applicant rating (1-5), or null if not yet rated |
+| `resumeFileId` | `number \| null \| null` | No | ID of the attached resume file, or null if not provided |
+| `coverLetterFileId` | `number \| null \| null` | No | ID of the attached cover letter file, or null if not provided |
+| `attachmentCount` | `number \| null \| null` | No | Total number of attachments on this application, or null |
+| `attachments` | `object[] \| null` | No | List of attachments on this application, or null if none exist |
+| `movedTo` | `object[] \| null` | No | List of applications this applicant was moved to, or null if not moved |
+| `movedFrom` | `object[] \| null` | No | List of applications this applicant was moved from, or null if not moved |
+| `alsoConsideredForCount` | `number \| null` | No | Count of other job openings this applicant is also being considered for |
+| `duplicateApplicationCount` | `number \| null` | No | Count of duplicate applications from this applicant |
+| `referredBy` | `string \| null \| null` | No | Name of the person who referred this applicant, or null |
+| `desiredSalary` | `string \| null \| null` | No | Applicant's desired salary, or null if not provided |
+| `commentCount` | `number \| null` | No | Number of comments on this application |
+| `emailCount` | `number \| null` | No | Number of emails sent for this application |
+| `eventCount` | `number \| null` | No | Number of events associated with this application |
+| `questionsAndAnswers` | `object[] \| null` | No | List of custom application questions and the applicant's answers |
+| `applicationReferences` | `string \| null \| null` | No | Free-text references provided by the applicant, or null |
+| `applicant` | `object \| null` | No | Information about the applicant |
+| `job` | `object \| null` | No | Information about the job position applied to |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  dateChanged?: string | null,
+  changedByUser?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  fileUrl?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="movedTo full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="movedFrom full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="questionsAndAnswers full type">
+
+```text
+{
+  question?: {
+    id?: number | null,
+    label?: string | null
+  } | null,
+  answer?: {
+    id?: number | null,
+    label?: string | null
+  } | null,
+  hasRevisions?: boolean | null | null,
+  isArchived?: boolean | null | null,
+  archivedDate?: string | null | null,
+  editedDate?: string | null | null,
+  editedEndDate?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="applicant full type">
+
+```text
+{
+  id?: number | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  phoneNumber?: string | null | null,
+  avatar?: string | null | null,
+  source?: string | null | null,
+  twitterUsername?: string | null | null,
+  address?: {
+  } | null | null,
+  linkedinUrl?: string | null | null,
+  websiteUrl?: string | null | null,
+  availableStartDate?: string | null | null,
+  education?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```text
+{
+  id?: number | null,
+  title?: {
+    id?: number | null | null,
+    label?: string | null
+  } | null,
+  hiringLead?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApplications
+
+`applicantTracking.listApplications`
+
+Get a list of applications. The authenticated caller must have access to ATS settings. Combine as many different optional parameter filters as you like. OAuth Scopes: hiring:applications
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.applicantTracking.listApplications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number |
+| `jobId` | `number` | No | A Job Id to limit results to |
+| `applicationStatusId` | `string` | No | One or more application status IDs to filter by, comma-separated (e.g. `1,2,3`). |
+| `applicationStatus` | `string` | No | One or more application status group codes to filter by, comma-separated (e.g. `NEW,ACTIVE`). Allowed values: `ALL`, `ALL_ACTIVE`, `NEW`, `ACTIVE`, `INACTIVE`, `HIRED`. |
+| `jobStatusGroups` | `string` | No | One or more position status groups to filter by, comma-separated (e.g. `Draft,Open`). Allowed values: `ALL`, `DRAFT_AND_OPEN`, `Open`, `Filled`, `Draft`, `Deleted`, `On Hold`, `Canceled`. |
+| `searchString` | `string` | No | A general search criteria by which to find applications. |
+| `sortBy` | `first_name \| job_title \| rating \| phone \| status \| last_updated \| created_date` | No | A specific field to sort the results by. |
+| `sortOrder` | `ASC \| DESC` | No | Order by which to sort results. |
+| `newSince` | `string` | No | Only return applications submitted after this UTC timestamp. Format: `Y-m-d H:i:s` (e.g. `2024-01-01 13:00:00`). Do NOT use ISO 8601 format (no `T` separator or `Z` suffix). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paginationComplete` | `boolean \| null` | No | Indicates whether there are more pages of results available |
+| `nextPageUrl` | `string \| null \| null` | No | URL to fetch the next page of results, or null if there are no more results |
+| `applications` | `object[] \| null` | No | List of application objects |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  id?: number | null,
+  appliedDate?: string | null,
+  status?: {
+    id?: number | null,
+    label?: string | null
+  } | null,
+  rating?: number | null | null,
+  applicant?: {
+    id?: number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatar?: string | null | null,
+    email?: string | null,
+    source?: string | null
+  } | null,
+  job?: {
+    id?: number | null,
+    title?: {
+      id?: number | null | null,
+      label?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHiringLeads
+
+`applicantTracking.listHiringLeads`
+
+Get the list of employees who can be assigned as a hiring lead when creating a new job opening. The authenticated caller must have access to ATS settings. Use the returned `employeeId` values as the `hiringLead` field when calling the Create Job Opening endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.applicantTracking.listHiringLeads({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  employeeId?: number | null,
+  preferredFullName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listJobSummaries
+
+`applicantTracking.listJobSummaries`
+
+Get a list of job opening summaries. The authenticated caller must have access to ATS settings. Results can be filtered by status group and sorted by various fields. By default returns all non-deleted job openings. OAuth Scopes: hiring:applications
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.applicantTracking.listJobSummaries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusGroups` | `string` | No | One or more status groups to filter positions by, comma-separated (e.g. `Draft,Open`). Allowed values: `ALL`, `DRAFT_AND_OPEN`, `Open`, `Filled`, `Draft`, `Deleted`, `On Hold`, `Canceled`. Defaults to all non-deleted positions. |
+| `status_ids` | `string` | No | One or more specific job opening status IDs to filter by, comma-separated (e.g. `1,2`). Combined with `statusGroups` when both are provided. |
+| `sortBy` | `count \| title \| lead \| created \| status` | No | A specific field to sort the results by. |
+| `sortOrder` | `ASC \| DESC` | No | Order by which to sort results. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  title?: {
+    id?: number | null | null,
+    label?: string | null
+  } | null,
+  postedDate?: string | null,
+  location?: {
+  } | null | null,
+  department?: {
+  } | null | null,
+  status?: {
+    id?: number | null,
+    label?: string | null
+  } | null,
+  hiringLead?: {
+  } | null | null,
+  newApplicantsCount?: number | null,
+  activeApplicantsCount?: number | null,
+  totalApplicantsCount?: number | null,
+  postingUrl?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStatuses
+
+`applicantTracking.listStatuses`
+
+Get a list of applicant statuses configured for the company. The authenticated caller must have access to ATS settings. Returns both system-defined and custom statuses. OAuth Scopes: hiring:applications
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.applicantTracking.listStatuses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  code?: string | null | null,
+  name?: string | null,
+  translatedName?: string | null,
+  description?: string | null | null,
+  enabled?: boolean | null,
+  manageable?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateApplicantStatus
+
+`applicantTracking.updateApplicantStatus`
+
+Update the status of an application. The authenticated caller must have access to ATS settings. Use the Get Applicant Statuses endpoint to obtain valid status IDs. OAuth Scopes: hiring:applications.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.applicantTracking.updateApplicantStatus({ applicationId: 1, status: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number` | Yes | The ID of the application whose status should be updated. |
+| `status` | `number` | Yes | The ID of the status to assign to the application. Use the Get Applicant Statuses endpoint to get available status IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Always 'positionApplicantStatus' |
+| `id` | `number \| null` | No | The ID of the created status change record |
+
+
+
+---
+

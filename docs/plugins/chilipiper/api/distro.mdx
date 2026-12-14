@@ -1,0 +1,4626 @@
+---
+title: "Chili Piper API: Distro"
+sidebarTitle: "Distro"
+description: "Chili Piper API reference for Distro: 9 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activateRoutersActivate
+
+`distro.activateRoutersActivate`
+
+[operation: distro-router-activate] MUTATING — IDEMPOTENT Turn a Distro router on so it starts routing records. Turns a Distro router on (inactive → active) so it starts routing records. This is the step that makes a distro-router-create'd router (published but INACTIVE) live. Idempotent — activating an already-active router is a no-op. → &#123;id, workspaceId, name?, description?, status, trigger: &#123;objectType, eventTypes: [&#123;type, ...&#125;], evaluation?, delay?&#125;, routing: &#123;known, representable, rows, catchAll?, routingSteps&#125;&#125; Note: status is one of &#123;type:"Active"&#125; | &#123;type:"Inactive"&#125; | &#123;type:"Activating"&#125; | &#123;type:"Deactivating"&#125; | &#123;type:"Error", message&#125;; activation completes asynchronously, so status may read Activating until the backend settles it to Active ⚠ activation is REJECTED (422) if the backend validation fails (e.g. the trigger object type is not enabled for the workspace) — the router stays inactive; fix the cause and retry see: distro-router-create (creates a router inactive), distro-router-deactivate (turn it off), distro-router-get (check status).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.distro.activateRoutersActivate({ routerId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routerId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    message?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  trigger?: {
+    objectType?: {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      value?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    eventTypes?: (
+      {
+        type?: string | null
+      } | {
+        expression?: {
+          fieldName?: string | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        schedulerId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        expression?: {
+          fieldName?: string | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      }
+    )[] | null,
+    evaluation?: string | null,
+    delay?: {
+      duration?: string | null,
+      type?: string | null
+    } | {
+      duration?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  routing?: {
+    known?: boolean | null,
+    representable?: boolean | null,
+    rows?: {
+      ruleId?: string | null,
+      outcome?: {
+        distributionId?: string | null,
+        assignee?: {
+          distributionId?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        actions?: (
+          {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            field?: string | null,
+            value?: any | null,
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          } | {
+            field?: string | null,
+            value?: {
+              unit?: {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | null,
+              offset?: number | null,
+              timeZone?: string | null,
+              type?: string | null
+            } | {
+              text?: string | null,
+              type?: string | null
+            } | {
+              variableId?: string | null,
+              field?: string | null,
+              relation?: (
+                {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  value?: string | null,
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | null,
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          } | {
+            respectWorkingHours?: boolean | null,
+            sendSlackNotification?: boolean | null,
+            sendEmailNotification?: boolean | null,
+            matchBy?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          }
+        )[] | null,
+        convertLead?: {
+          convertedStatus?: string | null,
+          accountSettings?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          opportunitySettings?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null
+        } | null,
+        addToCampaign?: {
+          campaignId?: string | null,
+          status?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        kind?: string | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    catchAll?: {
+      distributionId?: string | null,
+      assignee?: {
+        distributionId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      actions?: (
+        {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          field?: string | null,
+          value?: any | null,
+          objectType?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            value?: string | null,
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          field?: string | null,
+          value?: {
+            unit?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            offset?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            text?: string | null,
+            type?: string | null
+          } | {
+            variableId?: string | null,
+            field?: string | null,
+            relation?: (
+              {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                value?: string | null,
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            type?: string | null
+          } | null,
+          objectType?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            value?: string | null,
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          respectWorkingHours?: boolean | null,
+          sendSlackNotification?: boolean | null,
+          sendEmailNotification?: boolean | null,
+          matchBy?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      convertLead?: {
+        convertedStatus?: string | null,
+        accountSettings?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        opportunitySettings?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null
+      } | null,
+      addToCampaign?: {
+        campaignId?: string | null,
+        status?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      kind?: string | null,
+      type?: string | null
+    } | null,
+    routingSteps?: (
+      {
+        id?: string | null,
+        fieldMappings?: {
+          variableId?: string | null,
+          field?: string | null,
+          waterfallId?: string | null,
+          overwriteExisting?: boolean | null,
+          relation?: (
+            {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            }
+          )[] | null
+        }[] | null,
+        type?: string | null
+      } | {
+        id?: string | null,
+        salesforceWrite?: {
+          scoreField?: string | null,
+          otherFields?: {
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            field?: string | null,
+            value?: any | null
+          }[] | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        kind?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRouters
+
+`distro.createRouters`
+
+[operation: distro-router-create] MUTATING Create and publish a Distro router, left inactive until activated. Creates a Distro router and publishes it, but leaves it INACTIVE — it routes nothing until you call distro-router-activate. Publish is implicit; activation is a deliberate separate step. Distro routes CRM records (leads), so a router needs a trigger and its routes carry NO meeting type. workspaceId must be a team workspace of this tenant (400 otherwise). - routing (req): the lead-routing matrix — a trigger, ordered rules evaluated top-down, a mandatory catch-all, plus optional pre-distribution routing steps. Each route/catch-all carries an assignee (who) AND at least one of: CRM actions (what), convertLead, or addToCampaign (that minimum is required to publish): &#123;trigger: &#123;objectType, eventTypes: [&#123;type, ...&#125;], evaluation?, delay?&#125;, routes: [&#123;ruleId, assignee: assignee, actions: [action], convertLead?, addToCampaign?&#125;], catchAll: &#123;distributionId, actions: [action], convertLead?, addToCampaign?&#125;, routingSteps?: [routingStep]&#125; assignee (one of): &#123;type: "Distribution", distributionId&#125; | &#123;type: "UseAssignmentTable"&#125; | &#123;type: "Owner"&#125; action (one of): &#123;type: "ReassignRecord"&#125; | &#123;type: "UpdateOwnership", respectWorkingHours?, sendSlackNotification?, sendEmailNotification?, matchBy?&#125; | &#123;type: "UpdateField", field, value?, objectType?&#125; | &#123;type: "UpdateFieldDynamic", field, value: dynamicValue, objectType?&#125; | &#123;type: "SendSlackToAssignee"&#125; | &#123;type: "SendEmailReminderToAssignee"&#125; dynamicValue (one of): &#123;type: "RelativeDate", unit: "Day"|"Week"|"Month"|"Quarter"|"Year", offset?, timeZone?&#125; | &#123;type: "TemplateText", text&#125; | &#123;type: "VariableField", variableId, field, relation?&#125; convertLead: &#123;convertedStatus, accountSettings: &#123;type: "CreateNewAccount"&#125; | &#123;type: "MatchAccount"&#125;, opportunitySettings: &#123;type: "CreateNewOpportunity"&#125; | &#123;type: "DoNotCreateOpportunity"&#125;&#125; addToCampaign: &#123;campaignId, status&#125; routingStep (one of): &#123;type: "Enrichment", id?, fieldMappings: [&#123;variableId, field, waterfallId, overwriteExisting?, relation?&#125;]&#125; | &#123;type: "SpamCheck", id?, salesforceWrite: &#123;type: "Off"&#125; | &#123;type: "Enabled", scoreField?, otherFields: [&#123;objectType, field, value?&#125;]&#125;&#125; trigger.objectType is the CRM object (Lead, Contact, Account, Opportunity, …); trigger.eventTypes is a non-empty list of trigger events (e.g. &#123;type:"NewRecord"&#125;, &#123;type:"UpdateField", expression&#125;, &#123;type:"Signal"&#125;, &#123;type:"Scheduled", schedulerId&#125;). Each route row: if its rule matches, route the record to its assignee and run its actions. A row's assignee is Distribution (round-robin over distributionId), UseAssignmentTable (assignee looked up in the assignment table of the row's own ruleId, which must be an assignment-table rule — see rule-create) or Owner (keep the record's current owner); the legacy `distributionId` field on a row is still accepted as shorthand for a Distribution assignee (if both are sent they must name the same distribution). The catchAll takes only distributionId (Distro allows no other catch-all assignee). ruleId is required on every row; an always-match route is the catchAll (used when no row matches). routes may be empty (then only the catchAll applies). No meeting type anywhere — Distro routes leads, it does not book meetings. trigger.evaluation (opt) is a ruleId used as the router's entry rule (records that fail it are not routed); trigger.delay (opt) delays evaluation — &#123;type:"AfterRecordEval"|"BeforeRecordEval", duration&#125;. The assignee picks WHO gets the record; actions decide WHAT happens to the chosen assignee. A route publishes with at least one of &#123;an action, convertLead, addToCampaign&#125; — a route with none of these fails to publish (so a convert-lead-only route with no actions is valid). ReassignRecord (and UpdateOwnership, with optional working-hours / notification / Id-vs-Email match controls) assign the record's owner to the distributed user; UpdateField sets a CRM field to a static value (objectType defaults to the trigger object, omit value to clear it); UpdateFieldDynamic sets a field to a value resolved at routing time — a relative date (&#123;type:"RelativeDate", unit, offset&#125;), &#123;!variable.Field&#125; template text, or a variable-field reference; SendSlackToAssignee / SendEmailReminderToAssignee notify the chosen assignee. convertLead converts a matched Lead into a Contact when the route fires — convertedStatus is the Salesforce lead status label to set, accountSettings chooses CreateNewAccount vs MatchAccount, opportunitySettings chooses CreateNewOpportunity vs DoNotCreateOpportunity (a new contact is always created). A route or catch-all that sets convertLead REQUIRES trigger.objectType to be Lead (rejected otherwise). addToCampaign adds the routed record to the Salesforce campaign campaignId with campaign-member status. routingSteps (opt, default empty) run before the rows: Enrichment writes data-waterfall output to CRM fields (its variableId / waterfallId reference the router's variables & configured waterfalls — passed through, not validated here); SpamCheck scores the record and, when Enabled, writes the score to scoreField plus any otherFields. Supply a step id to keep it stable; omit it to mint a fresh one. → &#123;id, workspaceId, name?, description?, status, trigger: &#123;objectType, eventTypes: [&#123;type, ...&#125;], evaluation?, delay?&#125;, routing: &#123;known, representable, rows: [&#123;ruleId?, outcome&#125;], catchAll?: outcome, routingSteps: [routingStep]&#125;&#125; Note: the created router's status is Inactive — it does NOT route records until you call distro-router-activate. The returned routing is the per-row summary (same shape as distro-router-get) — representable rows echo back the assignee + actions, and routingSteps echo back, not necessarily the exact matrix object you sent ⚠ create is all-or-nothing: if any step (configure or publish — e.g. an invalid routing matrix) fails, the partially-created router is rolled back (deleted) and a typed 422 error is returned — nothing is left behind, so resolve the cause and retry (if the delete also fails, the 422 names the left-behind router to delete) ⚠ every distributionId and ruleId the routing references must exist in this tenant — the backend rejects an unknown one (rules on the draft write, distributions at publish), the router is deleted again and a typed 404 (edge.router-resource-not-found) naming the resource kind and ids is returned see: distro-router-activate (make the new router live), workspace-list (find a workspaceId), rule-list (find ruleIds), distribution-list (find distributionIds), distro-router-update (replace config afterwards).
+
+**Risk:** `write`
+
+```ts
+await corsair.chilipiper.api.distro.createRouters({
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	name: 'Inbound routing',
+	routing: {
+		trigger: {
+			objectType: { type: 'Account' },
+			eventTypes: [{ type: 'NewRecord' }],
+		},
+		catchAll: { distributionId: '123e4567-e89b-12d3-a456-426614174000' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | Router display name. |
+| `routing` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="routing full type">
+
+```text
+{
+  trigger: {
+    objectType: {
+      type: Account
+    } | {
+      type: AccountTeamMember
+    } | {
+      type: Case
+    } | {
+      type: Contact
+    } | {
+      value: string,
+      type: CustomObject
+    } | {
+      type: DuplicateContact
+    } | {
+      type: DuplicateLead
+    } | {
+      type: Lead
+    } | {
+      type: Opportunity
+    } | {
+      type: OpportunityTeamMember
+    } | {
+      type: Task
+    },
+    eventTypes: (
+      {
+        type: NewRecord
+      } | {
+        expression: {
+          fieldName: string,
+          type: FieldUpdate
+        } | {
+          expressions: (
+            {
+              fieldName: string,
+              type: FieldUpdate
+            } | {
+              expressions: (recursive)[],
+              type: FieldUpdateAnd
+            } | {
+              expressions: (
+                {
+                  fieldName: string,
+                  type: FieldUpdate
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateAnd
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateOr
+                }
+              )[],
+              type: FieldUpdateOr
+            }
+          )[],
+          type: FieldUpdateAnd
+        } | {
+          expressions: (
+            {
+              fieldName: string,
+              type: FieldUpdate
+            } | {
+              expressions: (
+                {
+                  fieldName: string,
+                  type: FieldUpdate
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateAnd
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateOr
+                }
+              )[],
+              type: FieldUpdateAnd
+            } | {
+              expressions: (recursive)[],
+              type: FieldUpdateOr
+            }
+          )[],
+          type: FieldUpdateOr
+        },
+        type: NewRecordOrUpdateField
+      } | {
+        schedulerId: string,
+        type: Scheduled
+      } | {
+        type: Signal
+      } | {
+        expression: {
+          fieldName: string,
+          type: FieldUpdate
+        } | {
+          expressions: (
+            {
+              fieldName: string,
+              type: FieldUpdate
+            } | {
+              expressions: (recursive)[],
+              type: FieldUpdateAnd
+            } | {
+              expressions: (
+                {
+                  fieldName: string,
+                  type: FieldUpdate
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateAnd
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateOr
+                }
+              )[],
+              type: FieldUpdateOr
+            }
+          )[],
+          type: FieldUpdateAnd
+        } | {
+          expressions: (
+            {
+              fieldName: string,
+              type: FieldUpdate
+            } | {
+              expressions: (
+                {
+                  fieldName: string,
+                  type: FieldUpdate
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateAnd
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateOr
+                }
+              )[],
+              type: FieldUpdateAnd
+            } | {
+              expressions: (recursive)[],
+              type: FieldUpdateOr
+            }
+          )[],
+          type: FieldUpdateOr
+        },
+        type: UpdateField
+      }
+    )[],
+    evaluation?: string,
+    delay?: {
+      duration: string,
+      type: AfterRecordEval
+    } | {
+      duration: string,
+      type: BeforeRecordEval
+    }
+  },
+  routes?: {
+    ruleId?: string,
+    distributionId?: string,
+    assignee?: {
+      distributionId: string,
+      type: Distribution
+    } | {
+      type: Owner
+    } | {
+      type: UseAssignmentTable
+    },
+    actions?: (
+      {
+        type: ReassignRecord
+      } | {
+        type: SendEmailReminderToAssignee
+      } | {
+        type: SendSlackToAssignee
+      } | {
+        field: string,
+        value?: any,
+        objectType?: {
+          type: Account
+        } | {
+          type: AccountTeamMember
+        } | {
+          type: Case
+        } | {
+          type: Contact
+        } | {
+          value: string,
+          type: CustomObject
+        } | {
+          type: DuplicateContact
+        } | {
+          type: DuplicateLead
+        } | {
+          type: Lead
+        } | {
+          type: Opportunity
+        } | {
+          type: OpportunityTeamMember
+        } | {
+          type: Task
+        },
+        type: UpdateField
+      } | {
+        field: string,
+        value: {
+          unit: {
+            type: Day
+          } | {
+            type: Month
+          } | {
+            type: Quarter
+          } | {
+            type: Week
+          } | {
+            type: Year
+          },
+          offset?: number,
+          timeZone?: string,
+          type: RelativeDate
+        } | {
+          text: string,
+          type: TemplateText
+        } | {
+          variableId: string,
+          field: string,
+          relation?: (
+            {
+              type: Account
+            } | {
+              type: AccountTeamMember
+            } | {
+              type: Case
+            } | {
+              type: Contact
+            } | {
+              value: string,
+              type: CustomObject
+            } | {
+              type: DuplicateContact
+            } | {
+              type: DuplicateLead
+            } | {
+              type: Lead
+            } | {
+              type: Opportunity
+            } | {
+              type: OpportunityTeamMember
+            } | {
+              type: Task
+            }
+          )[],
+          type: VariableField
+        },
+        objectType?: {
+          type: Account
+        } | {
+          type: AccountTeamMember
+        } | {
+          type: Case
+        } | {
+          type: Contact
+        } | {
+          value: string,
+          type: CustomObject
+        } | {
+          type: DuplicateContact
+        } | {
+          type: DuplicateLead
+        } | {
+          type: Lead
+        } | {
+          type: Opportunity
+        } | {
+          type: OpportunityTeamMember
+        } | {
+          type: Task
+        },
+        type: UpdateFieldDynamic
+      } | {
+        respectWorkingHours?: boolean,
+        sendSlackNotification?: boolean,
+        sendEmailNotification?: boolean,
+        matchBy?: {
+          type: Email
+        } | {
+          type: Id
+        },
+        type: UpdateOwnership
+      }
+    )[],
+    convertLead?: {
+      convertedStatus: string,
+      accountSettings: {
+        type: CreateNewAccount
+      } | {
+        type: MatchAccount
+      },
+      opportunitySettings: {
+        type: CreateNewOpportunity
+      } | {
+        type: DoNotCreateOpportunity
+      }
+    },
+    addToCampaign?: {
+      campaignId: string,
+      status: string
+    }
+  }[],
+  catchAll: {
+    distributionId: string,
+    actions?: (
+      {
+        type: ReassignRecord
+      } | {
+        type: SendEmailReminderToAssignee
+      } | {
+        type: SendSlackToAssignee
+      } | {
+        field: string,
+        value?: any,
+        objectType?: {
+          type: Account
+        } | {
+          type: AccountTeamMember
+        } | {
+          type: Case
+        } | {
+          type: Contact
+        } | {
+          value: string,
+          type: CustomObject
+        } | {
+          type: DuplicateContact
+        } | {
+          type: DuplicateLead
+        } | {
+          type: Lead
+        } | {
+          type: Opportunity
+        } | {
+          type: OpportunityTeamMember
+        } | {
+          type: Task
+        },
+        type: UpdateField
+      } | {
+        field: string,
+        value: {
+          unit: {
+            type: Day
+          } | {
+            type: Month
+          } | {
+            type: Quarter
+          } | {
+            type: Week
+          } | {
+            type: Year
+          },
+          offset?: number,
+          timeZone?: string,
+          type: RelativeDate
+        } | {
+          text: string,
+          type: TemplateText
+        } | {
+          variableId: string,
+          field: string,
+          relation?: (
+            {
+              type: Account
+            } | {
+              type: AccountTeamMember
+            } | {
+              type: Case
+            } | {
+              type: Contact
+            } | {
+              value: string,
+              type: CustomObject
+            } | {
+              type: DuplicateContact
+            } | {
+              type: DuplicateLead
+            } | {
+              type: Lead
+            } | {
+              type: Opportunity
+            } | {
+              type: OpportunityTeamMember
+            } | {
+              type: Task
+            }
+          )[],
+          type: VariableField
+        },
+        objectType?: {
+          type: Account
+        } | {
+          type: AccountTeamMember
+        } | {
+          type: Case
+        } | {
+          type: Contact
+        } | {
+          value: string,
+          type: CustomObject
+        } | {
+          type: DuplicateContact
+        } | {
+          type: DuplicateLead
+        } | {
+          type: Lead
+        } | {
+          type: Opportunity
+        } | {
+          type: OpportunityTeamMember
+        } | {
+          type: Task
+        },
+        type: UpdateFieldDynamic
+      } | {
+        respectWorkingHours?: boolean,
+        sendSlackNotification?: boolean,
+        sendEmailNotification?: boolean,
+        matchBy?: {
+          type: Email
+        } | {
+          type: Id
+        },
+        type: UpdateOwnership
+      }
+    )[],
+    convertLead?: {
+      convertedStatus: string,
+      accountSettings: {
+        type: CreateNewAccount
+      } | {
+        type: MatchAccount
+      },
+      opportunitySettings: {
+        type: CreateNewOpportunity
+      } | {
+        type: DoNotCreateOpportunity
+      }
+    },
+    addToCampaign?: {
+      campaignId: string,
+      status: string
+    }
+  },
+  routingSteps?: (
+    {
+      id?: string,
+      fieldMappings?: {
+        variableId: string,
+        field: string,
+        waterfallId: string,
+        overwriteExisting?: boolean,
+        relation?: (
+          {
+            type: Account
+          } | {
+            type: AccountTeamMember
+          } | {
+            type: Case
+          } | {
+            type: Contact
+          } | {
+            value: string,
+            type: CustomObject
+          } | {
+            type: DuplicateContact
+          } | {
+            type: DuplicateLead
+          } | {
+            type: Lead
+          } | {
+            type: Opportunity
+          } | {
+            type: OpportunityTeamMember
+          } | {
+            type: Task
+          }
+        )[]
+      }[],
+      type: Enrichment
+    } | {
+      id?: string,
+      salesforceWrite?: {
+        scoreField?: string,
+        otherFields?: {
+          objectType: {
+            type: Account
+          } | {
+            type: AccountTeamMember
+          } | {
+            type: Case
+          } | {
+            type: Contact
+          } | {
+            value: string,
+            type: CustomObject
+          } | {
+            type: DuplicateContact
+          } | {
+            type: DuplicateLead
+          } | {
+            type: Lead
+          } | {
+            type: Opportunity
+          } | {
+            type: OpportunityTeamMember
+          } | {
+            type: Task
+          },
+          field: string,
+          value?: any
+        }[],
+        type: Enabled
+      } | {
+        type: Off
+      },
+      type: SpamCheck
+    } | {
+      kind: string,
+      type: Unrepresentable
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    message?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  trigger?: {
+    objectType?: {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      value?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    eventTypes?: (
+      {
+        type?: string | null
+      } | {
+        expression?: {
+          fieldName?: string | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        schedulerId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        expression?: {
+          fieldName?: string | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      }
+    )[] | null,
+    evaluation?: string | null,
+    delay?: {
+      duration?: string | null,
+      type?: string | null
+    } | {
+      duration?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  routing?: {
+    known?: boolean | null,
+    representable?: boolean | null,
+    rows?: {
+      ruleId?: string | null,
+      outcome?: {
+        distributionId?: string | null,
+        assignee?: {
+          distributionId?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        actions?: (
+          {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            field?: string | null,
+            value?: any | null,
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          } | {
+            field?: string | null,
+            value?: {
+              unit?: {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | null,
+              offset?: number | null,
+              timeZone?: string | null,
+              type?: string | null
+            } | {
+              text?: string | null,
+              type?: string | null
+            } | {
+              variableId?: string | null,
+              field?: string | null,
+              relation?: (
+                {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  value?: string | null,
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | null,
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          } | {
+            respectWorkingHours?: boolean | null,
+            sendSlackNotification?: boolean | null,
+            sendEmailNotification?: boolean | null,
+            matchBy?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          }
+        )[] | null,
+        convertLead?: {
+          convertedStatus?: string | null,
+          accountSettings?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          opportunitySettings?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null
+        } | null,
+        addToCampaign?: {
+          campaignId?: string | null,
+          status?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        kind?: string | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    catchAll?: {
+      distributionId?: string | null,
+      assignee?: {
+        distributionId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      actions?: (
+        {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          field?: string | null,
+          value?: any | null,
+          objectType?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            value?: string | null,
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          field?: string | null,
+          value?: {
+            unit?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            offset?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            text?: string | null,
+            type?: string | null
+          } | {
+            variableId?: string | null,
+            field?: string | null,
+            relation?: (
+              {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                value?: string | null,
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            type?: string | null
+          } | null,
+          objectType?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            value?: string | null,
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          respectWorkingHours?: boolean | null,
+          sendSlackNotification?: boolean | null,
+          sendEmailNotification?: boolean | null,
+          matchBy?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      convertLead?: {
+        convertedStatus?: string | null,
+        accountSettings?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        opportunitySettings?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null
+      } | null,
+      addToCampaign?: {
+        campaignId?: string | null,
+        status?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      kind?: string | null,
+      type?: string | null
+    } | null,
+    routingSteps?: (
+      {
+        id?: string | null,
+        fieldMappings?: {
+          variableId?: string | null,
+          field?: string | null,
+          waterfallId?: string | null,
+          overwriteExisting?: boolean | null,
+          relation?: (
+            {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            }
+          )[] | null
+        }[] | null,
+        type?: string | null
+      } | {
+        id?: string | null,
+        salesforceWrite?: {
+          scoreField?: string | null,
+          otherFields?: {
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            field?: string | null,
+            value?: any | null
+          }[] | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        kind?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deactivateRoutersDeactivate
+
+`distro.deactivateRoutersDeactivate`
+
+[operation: distro-router-deactivate] MUTATING — DESTRUCTIVE, IDEMPOTENT Turn a Distro router off so it stops routing records. Turns a Distro router off (active → inactive) so it stops routing records. Also the prerequisite for deletion: an active router cannot be deleted, so deactivate and wait for Inactive before distro-router-delete. Idempotent — deactivating an already-inactive router is a no-op. Set force=true to deactivate even when the router's revision is stale. → &#123;id, workspaceId, name?, description?, status, trigger: &#123;objectType, eventTypes: [&#123;type, ...&#125;], evaluation?, delay?&#125;, routing: &#123;known, representable, rows, catchAll?, routingSteps&#125;&#125; Note: deactivation completes asynchronously, so status typically reads &#123;type:"Deactivating"&#125; on return and settles to &#123;type:"Inactive"&#125; shortly after — poll distro-router-get until Inactive before calling distro-router-delete see: distro-router-activate (turn it back on), distro-router-delete (delete once inactive), distro-router-get (check status).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.distro.deactivateRoutersDeactivate({ routerId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routerId` | `string` | Yes | — |
+| `force` | `boolean` | No | Force deactivation even if the router's revision is stale (default: false). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    message?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  trigger?: {
+    objectType?: {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      value?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    eventTypes?: (
+      {
+        type?: string | null
+      } | {
+        expression?: {
+          fieldName?: string | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        schedulerId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        expression?: {
+          fieldName?: string | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      }
+    )[] | null,
+    evaluation?: string | null,
+    delay?: {
+      duration?: string | null,
+      type?: string | null
+    } | {
+      duration?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  routing?: {
+    known?: boolean | null,
+    representable?: boolean | null,
+    rows?: {
+      ruleId?: string | null,
+      outcome?: {
+        distributionId?: string | null,
+        assignee?: {
+          distributionId?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        actions?: (
+          {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            field?: string | null,
+            value?: any | null,
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          } | {
+            field?: string | null,
+            value?: {
+              unit?: {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | null,
+              offset?: number | null,
+              timeZone?: string | null,
+              type?: string | null
+            } | {
+              text?: string | null,
+              type?: string | null
+            } | {
+              variableId?: string | null,
+              field?: string | null,
+              relation?: (
+                {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  value?: string | null,
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | null,
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          } | {
+            respectWorkingHours?: boolean | null,
+            sendSlackNotification?: boolean | null,
+            sendEmailNotification?: boolean | null,
+            matchBy?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          }
+        )[] | null,
+        convertLead?: {
+          convertedStatus?: string | null,
+          accountSettings?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          opportunitySettings?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null
+        } | null,
+        addToCampaign?: {
+          campaignId?: string | null,
+          status?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        kind?: string | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    catchAll?: {
+      distributionId?: string | null,
+      assignee?: {
+        distributionId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      actions?: (
+        {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          field?: string | null,
+          value?: any | null,
+          objectType?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            value?: string | null,
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          field?: string | null,
+          value?: {
+            unit?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            offset?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            text?: string | null,
+            type?: string | null
+          } | {
+            variableId?: string | null,
+            field?: string | null,
+            relation?: (
+              {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                value?: string | null,
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            type?: string | null
+          } | null,
+          objectType?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            value?: string | null,
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          respectWorkingHours?: boolean | null,
+          sendSlackNotification?: boolean | null,
+          sendEmailNotification?: boolean | null,
+          matchBy?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      convertLead?: {
+        convertedStatus?: string | null,
+        accountSettings?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        opportunitySettings?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null
+      } | null,
+      addToCampaign?: {
+        campaignId?: string | null,
+        status?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      kind?: string | null,
+      type?: string | null
+    } | null,
+    routingSteps?: (
+      {
+        id?: string | null,
+        fieldMappings?: {
+          variableId?: string | null,
+          field?: string | null,
+          waterfallId?: string | null,
+          overwriteExisting?: boolean | null,
+          relation?: (
+            {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            }
+          )[] | null
+        }[] | null,
+        type?: string | null
+      } | {
+        id?: string | null,
+        salesforceWrite?: {
+          scoreField?: string | null,
+          otherFields?: {
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            field?: string | null,
+            value?: any | null
+          }[] | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        kind?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRouters
+
+`distro.deleteRouters`
+
+[operation: distro-router-delete] MUTATING — DESTRUCTIVE Permanently delete a Distro router. Permanently deletes a Distro router. The router must be INACTIVE first — deactivate it via distro-router-deactivate and wait until distro-router-get shows Inactive before deleting. ⚠ REJECTED (409) when the router is still active (or mid-transition) — deactivate it first via distro-router-deactivate, then delete once distro-router-get shows status inactive ⚠ irreversible via API; any triggers or links pointing at this router stop working see: distro-router-deactivate (deactivate before deleting), distro-list-routers or distro-router-get (confirm the id and status before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.distro.deleteRouters({ routerId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routerId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## getLogs
+
+`distro.getLogs`
+
+[operation: distro-log-get] READ-ONLY Get the per-record evaluation trace explaining one Distro routing decision. Drills into a single Distro log to explain a routing decision — the per-record evaluation trace that answers "why did this record route here / why didn't it route". Use after distro-logs to debug a specific record; take logId and routerId from the log entry. → &#123;log: &#123;id, workspaceId, routerId, status, assignments, trigger?, createdAt, updatedAt&#125;, events: [&#123;stage, status, trigger?, triggerValidation?, changeEvaluation?, entryRule?, route?, slaRules, enrichments, assignments, error?, createdAt, updatedAt&#125;]&#125; Note: stage is the internal processing-stage name of the event (e.g. "ActionsSuccessful", "RuleEvalFailedV2"); entryRule, route.rules and slaRules entries are rule evaluations: &#123;ruleId?, ruleName?, matched, logic?, conditions: [&#123;index, conditionId?, kind, field?, recordId?, resolvedValue?, operator?, expectedValue?, expectedField?, matched, owners, error?&#125;]&#125;. Note: each condition shows the data-source field as source.object.field with the rule-builder source code (e.g. "SF.Lead.Email" for Salesforce), the resolved record id and value, the expected value(s) and whether it matched; logic combines condition indexes, e.g. "(1 and 2) or 3". Enrichment steps list per-field existing vs enriched values; route.matchers and route.duplicateMatches cover path matching and duplicate-match ownership. see: distro-logs (list logs to obtain logId and routerId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.distro.getLogs({ logId: '123e4567-e89b-12d3-a456-426614174000', routerId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logId` | `string` | Yes | Log id, as returned by the distro logs list endpoint. |
+| `routerId` | `string` | Yes | Router the log belongs to, as returned by the distro logs list endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  log?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    routerId?: string | null,
+    status?: string | null,
+    assignments?: {
+      userId?: string | null,
+      distributionId?: string | null,
+      method?: string | null
+    }[] | null,
+    trigger?: {
+      entityId?: string | null,
+      entityType?: string | null,
+      eventType?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  events?: {
+    stage?: string | null,
+    status?: string | null,
+    trigger?: {
+      entityId?: string | null,
+      entityType?: string | null,
+      eventType?: string | null
+    } | null,
+    triggerValidation?: string | null,
+    changeEvaluation?: string | null,
+    entryRule?: {
+      ruleId?: string | null,
+      ruleName?: string | null,
+      matched?: boolean | null,
+      logic?: string | null,
+      conditions?: {
+        index?: number | null,
+        conditionId?: string | null,
+        kind?: string | null,
+        field?: string | null,
+        recordId?: string | null,
+        resolvedValue?: any | null,
+        operator?: string | null,
+        expectedValue?: any | null,
+        expectedField?: string | null,
+        matched?: boolean | null,
+        owners?: {
+          userId?: string | null,
+          email?: string | null
+        }[] | null,
+        error?: string | null
+      }[] | null
+    } | null,
+    route?: {
+      routeId?: string | null,
+      ruleName?: string | null,
+      matchers?: {
+        routeId?: string | null,
+        kind?: string | null,
+        objectType?: string | null,
+        exists?: boolean | null,
+        matchToAccountOwner?: boolean | null,
+        matched?: boolean | null,
+        recordId?: string | null
+      }[] | null,
+      rules?: {
+        ruleId?: string | null,
+        ruleName?: string | null,
+        matched?: boolean | null,
+        logic?: string | null,
+        conditions?: {
+          index?: number | null,
+          conditionId?: string | null,
+          kind?: string | null,
+          field?: string | null,
+          recordId?: string | null,
+          resolvedValue?: any | null,
+          operator?: string | null,
+          expectedValue?: any | null,
+          expectedField?: string | null,
+          matched?: boolean | null,
+          owners?: {
+            userId?: string | null,
+            email?: string | null
+          }[] | null,
+          error?: string | null
+        }[] | null
+      }[] | null,
+      duplicateMatches?: {
+        routeId?: string | null,
+        objectType?: string | null,
+        objectId?: string | null,
+        ownerId?: string | null,
+        ownerEmail?: string | null
+      }[] | null
+    } | null,
+    slaRules?: {
+      ruleId?: string | null,
+      ruleName?: string | null,
+      matched?: boolean | null,
+      logic?: string | null,
+      conditions?: {
+        index?: number | null,
+        conditionId?: string | null,
+        kind?: string | null,
+        field?: string | null,
+        recordId?: string | null,
+        resolvedValue?: any | null,
+        operator?: string | null,
+        expectedValue?: any | null,
+        expectedField?: string | null,
+        matched?: boolean | null,
+        owners?: {
+          userId?: string | null,
+          email?: string | null
+        }[] | null,
+        error?: string | null
+      }[] | null
+    }[] | null,
+    enrichments?: {
+      stepId?: string | null,
+      fields?: {
+        field?: string | null,
+        provider?: string | null,
+        existingValue?: any | null,
+        enrichedValue?: any | null,
+        overwriteEnabled?: boolean | null,
+        overwriteExisting?: boolean | null
+      }[] | null,
+      errors?: string[] | null
+    }[] | null,
+    assignments?: {
+      userId?: string | null,
+      distributionId?: string | null,
+      method?: string | null
+    }[] | null,
+    error?: {
+      errorType?: string | null,
+      message?: string | null,
+      errorCode?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRouters
+
+`distro.getRouters`
+
+[operation: distro-router-get] READ-ONLY Fetch one Distro router's identity, activation status, trigger and routing summary. Fetches one Distro router: its identity, activation status, trigger, and a lossy per-row summary of its lead-routing. Call this before distro-router-update to read back the current routing (update overlays your changes onto it — matching rows by ruleId — and preserves advanced config it can't show you) and to check status. (Implemented by filtering the router list — there is no internal get-by-id endpoint.) → &#123;id, workspaceId, name?, description?, status, trigger: &#123;objectType, eventTypes: [&#123;type, ...&#125;], evaluation?, delay?&#125;, routing: &#123;known, representable, rows: [&#123;ruleId?, outcome&#125;], catchAll?: outcome, routingSteps: [routingStep]&#125;&#125; status (one of): &#123;type: "Active"&#125; | &#123;type: "Inactive"&#125; | &#123;type: "Activating"&#125; | &#123;type: "Deactivating"&#125; | &#123;type: "Error", message&#125; outcome (one of): &#123;type: "Route", distributionId?, assignee?: assignee, actions: [action], convertLead?, addToCampaign?&#125; | &#123;type: "Unrepresentable", kind&#125; assignee (one of): &#123;type: "Distribution", distributionId&#125; | &#123;type: "UseAssignmentTable"&#125; | &#123;type: "Owner"&#125; action (one of): &#123;type: "ReassignRecord"&#125; | &#123;type: "UpdateOwnership", respectWorkingHours?, sendSlackNotification?, sendEmailNotification?, matchBy?&#125; | &#123;type: "UpdateField", field, value?, objectType?&#125; | &#123;type: "UpdateFieldDynamic", field, value: dynamicValue, objectType?&#125; | &#123;type: "SendSlackToAssignee"&#125; | &#123;type: "SendEmailReminderToAssignee"&#125; dynamicValue (one of): &#123;type: "RelativeDate", unit: "Day"|"Week"|"Month"|"Quarter"|"Year", offset?, timeZone?&#125; | &#123;type: "TemplateText", text&#125; | &#123;type: "VariableField", variableId, field, relation?&#125; convertLead: &#123;convertedStatus, accountSettings: &#123;type: "CreateNewAccount"&#125; | &#123;type: "MatchAccount"&#125;, opportunitySettings: &#123;type: "CreateNewOpportunity"&#125; | &#123;type: "DoNotCreateOpportunity"&#125;&#125; addToCampaign: &#123;campaignId, status&#125; routingStep (one of): &#123;type: "Enrichment", id?, fieldMappings: [&#123;variableId, field, waterfallId, overwriteExisting?, relation?&#125;]&#125; | &#123;type: "SpamCheck", id?, salesforceWrite: &#123;type: "Off"&#125; | &#123;type: "Enabled", scoreField?, otherFields: [&#123;objectType, field, value?&#125;]&#125;&#125; | &#123;type: "Unrepresentable", kind&#125; Note: a Route outcome carries the assignee (who: a round-robin distribution, the row rule's assignment table, or the record owner; distributionId is also set for a Distribution assignee), the CRM actions performed on the chosen assignee (what), and the two round-trippable route-level side effects — convertLead (convert a matched Lead to a Contact; only when the trigger object is Lead) and addToCampaign (add the record to a Salesforce campaign); it round-trips into distro-router-update. Unrepresentable rows use app-only features and carry a short kind, not the detail — e.g. "side-effect" (SLAs, send-to-routers), "matchers", "app-only-action", "no-assignee" (no distribution), "assignee-fallback" (unavailable / capping fallbacks), "explicit-assignment" — but an update still edits them safely: the overlay changes only the assignee + actions + convertLead + addToCampaign you send for a matched ruleId and leaves that advanced config untouched Note: trigger is the same shape distro-list-routers returns and distro-router-update accepts as routing.trigger, so it round-trips as-is (a null evaluation or delay means none and is accepted on write; drop null fields if your client validates arguments against the input schema, where both are optional but not nullable); when an entry of trigger.eventTypes has type=Scheduled it carries schedulerId (the resourceSchedulerId for resource-scheduler-run) Note: routingSteps are the pre-distribution steps (enrichment, spam-check) the router runs before the rows; they round-trip into distro-router-update. A routing step Edge cannot model reads back as &#123;type:"Unrepresentable", kind&#125; Note: routing.representable indicates only whether this lossy summary round-trips EXACTLY (every row, the catch-all AND every routing step representable); it is advisory — an update is accepted either way, because the overlay preserves advanced config rather than replacing it Note: status is the router's activation state; a router created via the API is Inactive until distro-router-activate is called, and must be Inactive to be deleted see: distro-list-routers (browse to find a routerId), distro-router-update (overlay routing), distro-router-activate / distro-router-deactivate (toggle status).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.distro.getRouters({ routerId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routerId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    message?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  trigger?: {
+    objectType?: {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      value?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    eventTypes?: (
+      {
+        type?: string | null
+      } | {
+        expression?: {
+          fieldName?: string | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        schedulerId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        expression?: {
+          fieldName?: string | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      }
+    )[] | null,
+    evaluation?: string | null,
+    delay?: {
+      duration?: string | null,
+      type?: string | null
+    } | {
+      duration?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  routing?: {
+    known?: boolean | null,
+    representable?: boolean | null,
+    rows?: {
+      ruleId?: string | null,
+      outcome?: {
+        distributionId?: string | null,
+        assignee?: {
+          distributionId?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        actions?: (
+          {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            field?: string | null,
+            value?: any | null,
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          } | {
+            field?: string | null,
+            value?: {
+              unit?: {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | null,
+              offset?: number | null,
+              timeZone?: string | null,
+              type?: string | null
+            } | {
+              text?: string | null,
+              type?: string | null
+            } | {
+              variableId?: string | null,
+              field?: string | null,
+              relation?: (
+                {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  value?: string | null,
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | null,
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          } | {
+            respectWorkingHours?: boolean | null,
+            sendSlackNotification?: boolean | null,
+            sendEmailNotification?: boolean | null,
+            matchBy?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          }
+        )[] | null,
+        convertLead?: {
+          convertedStatus?: string | null,
+          accountSettings?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          opportunitySettings?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null
+        } | null,
+        addToCampaign?: {
+          campaignId?: string | null,
+          status?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        kind?: string | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    catchAll?: {
+      distributionId?: string | null,
+      assignee?: {
+        distributionId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      actions?: (
+        {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          field?: string | null,
+          value?: any | null,
+          objectType?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            value?: string | null,
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          field?: string | null,
+          value?: {
+            unit?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            offset?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            text?: string | null,
+            type?: string | null
+          } | {
+            variableId?: string | null,
+            field?: string | null,
+            relation?: (
+              {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                value?: string | null,
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            type?: string | null
+          } | null,
+          objectType?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            value?: string | null,
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          respectWorkingHours?: boolean | null,
+          sendSlackNotification?: boolean | null,
+          sendEmailNotification?: boolean | null,
+          matchBy?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      convertLead?: {
+        convertedStatus?: string | null,
+        accountSettings?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        opportunitySettings?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null
+      } | null,
+      addToCampaign?: {
+        campaignId?: string | null,
+        status?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      kind?: string | null,
+      type?: string | null
+    } | null,
+    routingSteps?: (
+      {
+        id?: string | null,
+        fieldMappings?: {
+          variableId?: string | null,
+          field?: string | null,
+          waterfallId?: string | null,
+          overwriteExisting?: boolean | null,
+          relation?: (
+            {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            }
+          )[] | null
+        }[] | null,
+        type?: string | null
+      } | {
+        id?: string | null,
+        salesforceWrite?: {
+          scoreField?: string | null,
+          otherFields?: {
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            field?: string | null,
+            value?: any | null
+          }[] | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        kind?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLogs
+
+`distro.listLogs`
+
+[operation: distro-logs] READ-ONLY Audit a workspace's Distro router runs — a paginated record-level trail. Audits a workspace's Distro router runs — a paginated, record-level trail of which records were routed, to whom, and how. Use distro-log-get afterwards to drill into why a single record routed the way it did. Paging defaults to page 0 / pageSize 10. - body (req; send `{}` for no filtering): filter with optional fields: - userIds (opt): filter by assignee user IDs - status (opt): flow lifecycle outcome; one of: "NotTriggered" | "NotMatchedEntryRule" | "DelayInProgress" | "WorkingHours" | "SlaInProgress" | "NotRouted" | "NotRoutedDueToCapping" | "SpamBlocked" | "Finished" | "SlaFinished" | "Error" - distributionMethod (opt): how the user was picked (a distribution-level decision, not a distro-level state); one of: "FromOwnershipArs" | "RoundRobinEvaluationSuccess" | "EvaluatedFromRoundRobinArs" | "FallbackTeam" | "FallbackUser" | "DuplicateMatchOwner" | "AssignmentTable" | "NoDistribution" | "NoUserAvailable" | "ClientError" - search (opt): text search - from (opt): start time (ISO8601 with zone, e.g. "2024-01-01T00:00:00Z") - to (opt): end time (ISO8601 with zone) → &#123;results: [&#123;log: &#123;id, workspaceId, routerId, status, assignments: [&#123;userId, distributionId?, method&#125;], trigger?: &#123;entityId, entityType, eventType&#125;, createdAt, updatedAt&#125;, router: &#123;id, name, workspaceId&#125;&#125;], total, page, pageSize&#125; see: distro-list-routers (find routers), distro-router-get (find a router's workspaceId).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.distro.listLogs({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+| `workspaceId` | `string` | Yes | Id of the workspace |
+| `userIds` | `string[]` | No | Restrict to logs assigning any of these users. |
+| `status` | `(NotTriggered \| NotMatchedEntryRule \| DelayInProgress \| WorkingHours \| SlaInProgress \| NotRouted \| NotRoutedDueToCapping \| SpamBlocked \| Finished \| SlaFinished \| Error)[]` | No | Restrict to logs in any of these statuses. |
+| `distributionMethod` | `(FromOwnershipArs \| RoundRobinEvaluationSuccess \| EvaluatedFromRoundRobinArs \| FallbackTeam \| FallbackUser \| DuplicateMatchOwner \| AssignmentTable \| NoDistribution \| NoUserAvailable \| ClientError)[]` | No | Restrict to logs using any of these distribution methods. |
+| `search` | `string` | No | Free-text search across the routed record. |
+| `from` | `string` | No | Lower bound (inclusive) on log creation time. |
+| `to` | `string` | No | Upper bound (inclusive) on log creation time. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    log?: {
+      id?: string | null,
+      workspaceId?: string | null,
+      routerId?: string | null,
+      status?: string | null,
+      assignments?: {
+        userId?: string | null,
+        distributionId?: string | null,
+        method?: string | null
+      }[] | null,
+      trigger?: {
+        entityId?: string | null,
+        entityType?: string | null,
+        eventType?: string | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null,
+    router?: {
+      id?: string | null,
+      name?: string | null,
+      workspaceId?: string | null
+    } | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRouters
+
+`distro.listRouters`
+
+[operation: distro-list-routers] READ-ONLY Browse every Distro router to find routerIds, status and triggers. Browses every Distro router in the org to discover routerIds, activation status, and triggers. A Distro router routes CRM records (leads) to users via distributions, driven by a trigger. → &#123;routers: [&#123;id, name, status, trigger: &#123;objectType, eventTypes: [&#123;type, ...&#125;], evaluation, delay&#125;&#125;]&#125; Note: status is the router's activation state — one of &#123;type:"Active"&#125; | &#123;type:"Inactive"&#125; | &#123;type:"Activating"&#125; | &#123;type:"Deactivating"&#125; | &#123;type:"Error", message&#125;. A router created via the API is Inactive until distro-router-activate is called. Note: when an entry of trigger.eventTypes has type=Scheduled it carries schedulerId — that is the resourceSchedulerId expected by resource-scheduler-run. see: resource-scheduler-run (run a scheduled router on demand using schedulerId from a Scheduled trigger), distro-router-activate / distro-router-deactivate (toggle a router's status).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.distro.listRouters({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  routers?: {
+    id?: string | null,
+    name?: string | null,
+    status?: {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      message?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    trigger?: {
+      objectType?: {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        value?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      eventTypes?: (
+        {
+          type?: string | null
+        } | {
+          expression?: {
+            fieldName?: string | null,
+            type?: string | null
+          } | {
+            expressions?: (
+              {
+                fieldName?: string | null,
+                type?: string | null
+              } | {
+                expressions?: (recursive)[] | null,
+                type?: string | null
+              } | {
+                expressions?: (
+                  {
+                    fieldName?: string | null,
+                    type?: string | null
+                  } | {
+                    expressions?: (recursive)[] | null,
+                    type?: string | null
+                  } | {
+                    expressions?: (recursive)[] | null,
+                    type?: string | null
+                  }
+                )[] | null,
+                type?: string | null
+              }
+            )[] | null,
+            type?: string | null
+          } | {
+            expressions?: (
+              {
+                fieldName?: string | null,
+                type?: string | null
+              } | {
+                expressions?: (
+                  {
+                    fieldName?: string | null,
+                    type?: string | null
+                  } | {
+                    expressions?: (recursive)[] | null,
+                    type?: string | null
+                  } | {
+                    expressions?: (recursive)[] | null,
+                    type?: string | null
+                  }
+                )[] | null,
+                type?: string | null
+              } | {
+                expressions?: (recursive)[] | null,
+                type?: string | null
+              }
+            )[] | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          schedulerId?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          expression?: {
+            fieldName?: string | null,
+            type?: string | null
+          } | {
+            expressions?: (
+              {
+                fieldName?: string | null,
+                type?: string | null
+              } | {
+                expressions?: (recursive)[] | null,
+                type?: string | null
+              } | {
+                expressions?: (
+                  {
+                    fieldName?: string | null,
+                    type?: string | null
+                  } | {
+                    expressions?: (recursive)[] | null,
+                    type?: string | null
+                  } | {
+                    expressions?: (recursive)[] | null,
+                    type?: string | null
+                  }
+                )[] | null,
+                type?: string | null
+              }
+            )[] | null,
+            type?: string | null
+          } | {
+            expressions?: (
+              {
+                fieldName?: string | null,
+                type?: string | null
+              } | {
+                expressions?: (
+                  {
+                    fieldName?: string | null,
+                    type?: string | null
+                  } | {
+                    expressions?: (recursive)[] | null,
+                    type?: string | null
+                  } | {
+                    expressions?: (recursive)[] | null,
+                    type?: string | null
+                  }
+                )[] | null,
+                type?: string | null
+              } | {
+                expressions?: (recursive)[] | null,
+                type?: string | null
+              }
+            )[] | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      evaluation?: string | null,
+      delay?: {
+        duration?: string | null,
+        type?: string | null
+      } | {
+        duration?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRouters
+
+`distro.updateRouters`
+
+[operation: distro-router-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Edit a Distro router and republish it, preserving activation. Edits a Distro router and republishes it, preserving its activation — an active router stays active with the new config live immediately, an inactive one stays inactive (use distro-router-activate / distro-router-deactivate to change activation deliberately). routing is REQUIRED; it is OVERLAID onto the router's current routing (routes matched by ruleId), NOT a blind full-replace — advanced config Edge can't model (SLAs, matchers, duplicate-matching, assignee fallbacks, app-only actions) is preserved, so ANY router can be edited (there is no longer a not-representable rejection). To change only name/description, resend the current routing (from distro-router-get) alongside them. - name (opt): new display name - description (opt): new description - routing (req): the lead-routing matrix, applied as an OVERLAY. The trigger and routing steps are replaced from what you send; each route/catch-all is matched to the router's existing routing by ruleId (catch-all to catch-all) and its assignee (who), CRM actions (what), convertLead and addToCampaign are swapped in from the patch (a row sent without an assignee keeps its current one; sending convertLead / addToCampaign absent clears them on that row) — matchers, SLAs, send-to-routers, duplicate-matching and any app-only actions on that route are PRESERVED. A row whose ruleId matches nothing is appended as a new route. Distro still requires at least one of &#123;an action, convertLead, addToCampaign&#125; per route AND on the catch-all to publish (a matched route keeps its existing actions, so supply actions only where you change them or on new rows): &#123;trigger: &#123;objectType, eventTypes: [&#123;type, ...&#125;], evaluation?, delay?&#125;, routes: [&#123;ruleId, assignee: assignee, actions: [action], convertLead?, addToCampaign?&#125;], catchAll: &#123;distributionId, actions: [action], convertLead?, addToCampaign?&#125;, routingSteps?: [routingStep]&#125; assignee (one of): &#123;type: "Distribution", distributionId&#125; | &#123;type: "UseAssignmentTable"&#125; | &#123;type: "Owner"&#125; action (one of): &#123;type: "ReassignRecord"&#125; | &#123;type: "UpdateOwnership", respectWorkingHours?, sendSlackNotification?, sendEmailNotification?, matchBy?&#125; | &#123;type: "UpdateField", field, value?, objectType?&#125; | &#123;type: "UpdateFieldDynamic", field, value: dynamicValue, objectType?&#125; | &#123;type: "SendSlackToAssignee"&#125; | &#123;type: "SendEmailReminderToAssignee"&#125; dynamicValue (one of): &#123;type: "RelativeDate", unit: "Day"|"Week"|"Month"|"Quarter"|"Year", offset?, timeZone?&#125; | &#123;type: "TemplateText", text&#125; | &#123;type: "VariableField", variableId, field, relation?&#125; convertLead: &#123;convertedStatus, accountSettings: &#123;type: "CreateNewAccount"&#125; | &#123;type: "MatchAccount"&#125;, opportunitySettings: &#123;type: "CreateNewOpportunity"&#125; | &#123;type: "DoNotCreateOpportunity"&#125;&#125; addToCampaign: &#123;campaignId, status&#125; routingStep (one of): &#123;type: "Enrichment", id?, fieldMappings: [&#123;variableId, field, waterfallId, overwriteExisting?, relation?&#125;]&#125; | &#123;type: "SpamCheck", id?, salesforceWrite: &#123;type: "Off"&#125; | &#123;type: "Enabled", scoreField?, otherFields: [&#123;objectType, field, value?&#125;]&#125;&#125; trigger.objectType is the CRM object (Lead, Contact, Account, Opportunity, …); trigger.eventTypes is a non-empty list of trigger events (&#123;type:"NewRecord"&#125;, &#123;type:"UpdateField", expression&#125;, &#123;type:"Signal"&#125;, &#123;type:"Scheduled", schedulerId&#125;). Each route row: if its rule matches, route to its assignee (Distribution | UseAssignmentTable | Owner, or the legacy distributionId shorthand — see distro-router-create) and run its actions; the catchAll takes only distributionId. ruleId is required on every row; an always-match route is the catchAll. routes may be empty (then only the catchAll applies). No meeting type — Distro routes leads. trigger.evaluation (opt) is a ruleId used as the router's entry rule (records that fail it are not routed); trigger.delay (opt) delays evaluation — &#123;type:"AfterRecordEval"|"BeforeRecordEval", duration&#125;. The assignee picks WHO; actions decide WHAT (assign owner, set a field, notify the assignee). A route publishes with at least one of &#123;an action, convertLead, addToCampaign&#125;. convertLead (convert a matched Lead to a Contact) REQUIRES trigger.objectType to be Lead; addToCampaign adds the record to a Salesforce campaign. See distro-router-create for the action, convertLead, addToCampaign and routing-step catalogue. routingSteps (opt) within routing REPLACE the router's pre-distribution steps (enrichment, spam-check); an empty/absent list within routing CLEARS them, so to keep existing steps read them from distro-router-get first and send them back. Carry each step's id to keep it (and any variables that reference it) stable. → &#123;id, workspaceId, name?, description?, status, trigger: &#123;objectType, eventTypes: [&#123;type, ...&#125;], evaluation?, delay?&#125;, routing: &#123;known, representable, rows: [&#123;ruleId?, outcome&#125;], catchAll?: outcome, routingSteps: [routingStep]&#125;&#125; Note: status reflects the PRESERVED activation (an update never silently flips it); the returned routing is the per-row summary (same shape as distro-router-get) — representable rows echo back the assignee + actions and the routing steps, not necessarily the exact matrix object you sent ⚠ routing is REQUIRED (it is how you address rows to overlay, matched by ruleId) — an update without routing is REJECTED (400). The trigger and routing steps ARE replaced from what you send (an empty/absent routingSteps list CLEARS them), while per-route assignee + actions overlay onto existing rows; to change only name/description, resend the current routing (from distro-router-get) alongside them. ⚠ every update overlays onto and republishes the router's current editable DRAFT (Distro resolves the draft, or materializes one from the published router) — unpublished edits made in the Distro app are the base of the overlay (preserved), and the overlaid result goes live on publish ⚠ if the publish step is rejected, the previous draft is written back, so the prior config stays live and the rejected changes are not kept (the 422 says whether the restore worked); if the router was active and the re-activation fails the new config is published but the router is left INACTIVE (typed 422) — activate it with distro-router-activate ⚠ every distributionId and ruleId the routing references must exist in this tenant — the backend rejects an unknown one (rules on the draft write, distributions at publish), the previous draft is written back and a typed 404 (edge.router-resource-not-found) naming the resource kind and ids is returned see: distro-router-get (read current routing and status before overlaying), distro-router-activate / distro-router-deactivate (change activation), rule-list (find ruleIds), distribution-list (find distributionIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.distro.updateRouters({ routerId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `routerId` | `string` | Yes | — |
+| `name` | `string` | No | New router name, if changing it. |
+| `description` | `string` | No | New router description, if changing it. |
+| `routing` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="routing full type">
+
+```text
+{
+  trigger: {
+    objectType: {
+      type: Account
+    } | {
+      type: AccountTeamMember
+    } | {
+      type: Case
+    } | {
+      type: Contact
+    } | {
+      value: string,
+      type: CustomObject
+    } | {
+      type: DuplicateContact
+    } | {
+      type: DuplicateLead
+    } | {
+      type: Lead
+    } | {
+      type: Opportunity
+    } | {
+      type: OpportunityTeamMember
+    } | {
+      type: Task
+    },
+    eventTypes: (
+      {
+        type: NewRecord
+      } | {
+        expression: {
+          fieldName: string,
+          type: FieldUpdate
+        } | {
+          expressions: (
+            {
+              fieldName: string,
+              type: FieldUpdate
+            } | {
+              expressions: (recursive)[],
+              type: FieldUpdateAnd
+            } | {
+              expressions: (
+                {
+                  fieldName: string,
+                  type: FieldUpdate
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateAnd
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateOr
+                }
+              )[],
+              type: FieldUpdateOr
+            }
+          )[],
+          type: FieldUpdateAnd
+        } | {
+          expressions: (
+            {
+              fieldName: string,
+              type: FieldUpdate
+            } | {
+              expressions: (
+                {
+                  fieldName: string,
+                  type: FieldUpdate
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateAnd
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateOr
+                }
+              )[],
+              type: FieldUpdateAnd
+            } | {
+              expressions: (recursive)[],
+              type: FieldUpdateOr
+            }
+          )[],
+          type: FieldUpdateOr
+        },
+        type: NewRecordOrUpdateField
+      } | {
+        schedulerId: string,
+        type: Scheduled
+      } | {
+        type: Signal
+      } | {
+        expression: {
+          fieldName: string,
+          type: FieldUpdate
+        } | {
+          expressions: (
+            {
+              fieldName: string,
+              type: FieldUpdate
+            } | {
+              expressions: (recursive)[],
+              type: FieldUpdateAnd
+            } | {
+              expressions: (
+                {
+                  fieldName: string,
+                  type: FieldUpdate
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateAnd
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateOr
+                }
+              )[],
+              type: FieldUpdateOr
+            }
+          )[],
+          type: FieldUpdateAnd
+        } | {
+          expressions: (
+            {
+              fieldName: string,
+              type: FieldUpdate
+            } | {
+              expressions: (
+                {
+                  fieldName: string,
+                  type: FieldUpdate
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateAnd
+                } | {
+                  expressions: (recursive)[],
+                  type: FieldUpdateOr
+                }
+              )[],
+              type: FieldUpdateAnd
+            } | {
+              expressions: (recursive)[],
+              type: FieldUpdateOr
+            }
+          )[],
+          type: FieldUpdateOr
+        },
+        type: UpdateField
+      }
+    )[],
+    evaluation?: string,
+    delay?: {
+      duration: string,
+      type: AfterRecordEval
+    } | {
+      duration: string,
+      type: BeforeRecordEval
+    }
+  },
+  routes?: {
+    ruleId?: string,
+    distributionId?: string,
+    assignee?: {
+      distributionId: string,
+      type: Distribution
+    } | {
+      type: Owner
+    } | {
+      type: UseAssignmentTable
+    },
+    actions?: (
+      {
+        type: ReassignRecord
+      } | {
+        type: SendEmailReminderToAssignee
+      } | {
+        type: SendSlackToAssignee
+      } | {
+        field: string,
+        value?: any,
+        objectType?: {
+          type: Account
+        } | {
+          type: AccountTeamMember
+        } | {
+          type: Case
+        } | {
+          type: Contact
+        } | {
+          value: string,
+          type: CustomObject
+        } | {
+          type: DuplicateContact
+        } | {
+          type: DuplicateLead
+        } | {
+          type: Lead
+        } | {
+          type: Opportunity
+        } | {
+          type: OpportunityTeamMember
+        } | {
+          type: Task
+        },
+        type: UpdateField
+      } | {
+        field: string,
+        value: {
+          unit: {
+            type: Day
+          } | {
+            type: Month
+          } | {
+            type: Quarter
+          } | {
+            type: Week
+          } | {
+            type: Year
+          },
+          offset?: number,
+          timeZone?: string,
+          type: RelativeDate
+        } | {
+          text: string,
+          type: TemplateText
+        } | {
+          variableId: string,
+          field: string,
+          relation?: (
+            {
+              type: Account
+            } | {
+              type: AccountTeamMember
+            } | {
+              type: Case
+            } | {
+              type: Contact
+            } | {
+              value: string,
+              type: CustomObject
+            } | {
+              type: DuplicateContact
+            } | {
+              type: DuplicateLead
+            } | {
+              type: Lead
+            } | {
+              type: Opportunity
+            } | {
+              type: OpportunityTeamMember
+            } | {
+              type: Task
+            }
+          )[],
+          type: VariableField
+        },
+        objectType?: {
+          type: Account
+        } | {
+          type: AccountTeamMember
+        } | {
+          type: Case
+        } | {
+          type: Contact
+        } | {
+          value: string,
+          type: CustomObject
+        } | {
+          type: DuplicateContact
+        } | {
+          type: DuplicateLead
+        } | {
+          type: Lead
+        } | {
+          type: Opportunity
+        } | {
+          type: OpportunityTeamMember
+        } | {
+          type: Task
+        },
+        type: UpdateFieldDynamic
+      } | {
+        respectWorkingHours?: boolean,
+        sendSlackNotification?: boolean,
+        sendEmailNotification?: boolean,
+        matchBy?: {
+          type: Email
+        } | {
+          type: Id
+        },
+        type: UpdateOwnership
+      }
+    )[],
+    convertLead?: {
+      convertedStatus: string,
+      accountSettings: {
+        type: CreateNewAccount
+      } | {
+        type: MatchAccount
+      },
+      opportunitySettings: {
+        type: CreateNewOpportunity
+      } | {
+        type: DoNotCreateOpportunity
+      }
+    },
+    addToCampaign?: {
+      campaignId: string,
+      status: string
+    }
+  }[],
+  catchAll: {
+    distributionId: string,
+    actions?: (
+      {
+        type: ReassignRecord
+      } | {
+        type: SendEmailReminderToAssignee
+      } | {
+        type: SendSlackToAssignee
+      } | {
+        field: string,
+        value?: any,
+        objectType?: {
+          type: Account
+        } | {
+          type: AccountTeamMember
+        } | {
+          type: Case
+        } | {
+          type: Contact
+        } | {
+          value: string,
+          type: CustomObject
+        } | {
+          type: DuplicateContact
+        } | {
+          type: DuplicateLead
+        } | {
+          type: Lead
+        } | {
+          type: Opportunity
+        } | {
+          type: OpportunityTeamMember
+        } | {
+          type: Task
+        },
+        type: UpdateField
+      } | {
+        field: string,
+        value: {
+          unit: {
+            type: Day
+          } | {
+            type: Month
+          } | {
+            type: Quarter
+          } | {
+            type: Week
+          } | {
+            type: Year
+          },
+          offset?: number,
+          timeZone?: string,
+          type: RelativeDate
+        } | {
+          text: string,
+          type: TemplateText
+        } | {
+          variableId: string,
+          field: string,
+          relation?: (
+            {
+              type: Account
+            } | {
+              type: AccountTeamMember
+            } | {
+              type: Case
+            } | {
+              type: Contact
+            } | {
+              value: string,
+              type: CustomObject
+            } | {
+              type: DuplicateContact
+            } | {
+              type: DuplicateLead
+            } | {
+              type: Lead
+            } | {
+              type: Opportunity
+            } | {
+              type: OpportunityTeamMember
+            } | {
+              type: Task
+            }
+          )[],
+          type: VariableField
+        },
+        objectType?: {
+          type: Account
+        } | {
+          type: AccountTeamMember
+        } | {
+          type: Case
+        } | {
+          type: Contact
+        } | {
+          value: string,
+          type: CustomObject
+        } | {
+          type: DuplicateContact
+        } | {
+          type: DuplicateLead
+        } | {
+          type: Lead
+        } | {
+          type: Opportunity
+        } | {
+          type: OpportunityTeamMember
+        } | {
+          type: Task
+        },
+        type: UpdateFieldDynamic
+      } | {
+        respectWorkingHours?: boolean,
+        sendSlackNotification?: boolean,
+        sendEmailNotification?: boolean,
+        matchBy?: {
+          type: Email
+        } | {
+          type: Id
+        },
+        type: UpdateOwnership
+      }
+    )[],
+    convertLead?: {
+      convertedStatus: string,
+      accountSettings: {
+        type: CreateNewAccount
+      } | {
+        type: MatchAccount
+      },
+      opportunitySettings: {
+        type: CreateNewOpportunity
+      } | {
+        type: DoNotCreateOpportunity
+      }
+    },
+    addToCampaign?: {
+      campaignId: string,
+      status: string
+    }
+  },
+  routingSteps?: (
+    {
+      id?: string,
+      fieldMappings?: {
+        variableId: string,
+        field: string,
+        waterfallId: string,
+        overwriteExisting?: boolean,
+        relation?: (
+          {
+            type: Account
+          } | {
+            type: AccountTeamMember
+          } | {
+            type: Case
+          } | {
+            type: Contact
+          } | {
+            value: string,
+            type: CustomObject
+          } | {
+            type: DuplicateContact
+          } | {
+            type: DuplicateLead
+          } | {
+            type: Lead
+          } | {
+            type: Opportunity
+          } | {
+            type: OpportunityTeamMember
+          } | {
+            type: Task
+          }
+        )[]
+      }[],
+      type: Enrichment
+    } | {
+      id?: string,
+      salesforceWrite?: {
+        scoreField?: string,
+        otherFields?: {
+          objectType: {
+            type: Account
+          } | {
+            type: AccountTeamMember
+          } | {
+            type: Case
+          } | {
+            type: Contact
+          } | {
+            value: string,
+            type: CustomObject
+          } | {
+            type: DuplicateContact
+          } | {
+            type: DuplicateLead
+          } | {
+            type: Lead
+          } | {
+            type: Opportunity
+          } | {
+            type: OpportunityTeamMember
+          } | {
+            type: Task
+          },
+          field: string,
+          value?: any
+        }[],
+        type: Enabled
+      } | {
+        type: Off
+      },
+      type: SpamCheck
+    } | {
+      kind: string,
+      type: Unrepresentable
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    message?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  trigger?: {
+    objectType?: {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      value?: string | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    eventTypes?: (
+      {
+        type?: string | null
+      } | {
+        expression?: {
+          fieldName?: string | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        schedulerId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        expression?: {
+          fieldName?: string | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | {
+          expressions?: (
+            {
+              fieldName?: string | null,
+              type?: string | null
+            } | {
+              expressions?: (
+                {
+                  fieldName?: string | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                } | {
+                  expressions?: (recursive)[] | null,
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | {
+              expressions?: (recursive)[] | null,
+              type?: string | null
+            }
+          )[] | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      }
+    )[] | null,
+    evaluation?: string | null,
+    delay?: {
+      duration?: string | null,
+      type?: string | null
+    } | {
+      duration?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  routing?: {
+    known?: boolean | null,
+    representable?: boolean | null,
+    rows?: {
+      ruleId?: string | null,
+      outcome?: {
+        distributionId?: string | null,
+        assignee?: {
+          distributionId?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        actions?: (
+          {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            field?: string | null,
+            value?: any | null,
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          } | {
+            field?: string | null,
+            value?: {
+              unit?: {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | null,
+              offset?: number | null,
+              timeZone?: string | null,
+              type?: string | null
+            } | {
+              text?: string | null,
+              type?: string | null
+            } | {
+              variableId?: string | null,
+              field?: string | null,
+              relation?: (
+                {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  value?: string | null,
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                } | {
+                  type?: string | null
+                }
+              )[] | null,
+              type?: string | null
+            } | null,
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          } | {
+            respectWorkingHours?: boolean | null,
+            sendSlackNotification?: boolean | null,
+            sendEmailNotification?: boolean | null,
+            matchBy?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            type?: string | null
+          }
+        )[] | null,
+        convertLead?: {
+          convertedStatus?: string | null,
+          accountSettings?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          opportunitySettings?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null
+        } | null,
+        addToCampaign?: {
+          campaignId?: string | null,
+          status?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        kind?: string | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    catchAll?: {
+      distributionId?: string | null,
+      assignee?: {
+        distributionId?: string | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null
+      } | null,
+      actions?: (
+        {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          field?: string | null,
+          value?: any | null,
+          objectType?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            value?: string | null,
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          field?: string | null,
+          value?: {
+            unit?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            offset?: number | null,
+            timeZone?: string | null,
+            type?: string | null
+          } | {
+            text?: string | null,
+            type?: string | null
+          } | {
+            variableId?: string | null,
+            field?: string | null,
+            relation?: (
+              {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                value?: string | null,
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            type?: string | null
+          } | null,
+          objectType?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            value?: string | null,
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          respectWorkingHours?: boolean | null,
+          sendSlackNotification?: boolean | null,
+          sendEmailNotification?: boolean | null,
+          matchBy?: {
+            type?: string | null
+          } | {
+            type?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      convertLead?: {
+        convertedStatus?: string | null,
+        accountSettings?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        opportunitySettings?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null
+      } | null,
+      addToCampaign?: {
+        campaignId?: string | null,
+        status?: string | null
+      } | null,
+      type?: string | null
+    } | {
+      kind?: string | null,
+      type?: string | null
+    } | null,
+    routingSteps?: (
+      {
+        id?: string | null,
+        fieldMappings?: {
+          variableId?: string | null,
+          field?: string | null,
+          waterfallId?: string | null,
+          overwriteExisting?: boolean | null,
+          relation?: (
+            {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            }
+          )[] | null
+        }[] | null,
+        type?: string | null
+      } | {
+        id?: string | null,
+        salesforceWrite?: {
+          scoreField?: string | null,
+          otherFields?: {
+            objectType?: {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              value?: string | null,
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            field?: string | null,
+            value?: any | null
+          }[] | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        kind?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

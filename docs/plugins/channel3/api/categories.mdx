@@ -1,0 +1,181 @@
+---
+title: "Channel3 API: Categories"
+sidebarTitle: "Categories"
+description: "Channel3 API reference for Categories: 3 `channel3.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Channel3 API reference](/plugins/channel3/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`categories.get`
+
+Look up a category by slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.categories.get({ slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | URL-friendly slug (e.g. 'sofas') |
+| `title` | `string \| null` | No | Human-readable category title |
+| `path` | `object[] \| null` | No | Hierarchical path as a structured list, root first; the last entry is this category itself |
+| `has_children` | `boolean \| null` | No | Whether this category has subcategories |
+| `description` | `string \| null \| null` | No | Natural-language description of products in this category |
+| `children` | `object[] \| null` | No | Direct subcategories only (one level) |
+| `attributes` | `object[] \| null` | No | Structured attributes applicable to this category, with their allowed values. Enum attributes are usable as keys in `SearchFilters.attributes`, numeric ones in `SearchFilters.numeric_attributes`. Includes the variant axes ('color', 'size', 'shoe-size') where the category defines them; those match against each offer's variant options. |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  slug?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  slug?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  slug?: string | null,
+  name?: string | null,
+  values?: string[] | null,
+  type?: string | null,
+  subtype?: string | null | null,
+  units?: (string | string | string | string | string | string | string | string | string | string | string | string)[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`categories.list`
+
+Paginated list of all categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.categories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roots_only` | `boolean` | No | If true, return only top-level (root) categories. |
+| `page` | `number` | No | 1-indexed page number. |
+| `page_size` | `number` | No | Items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Categories in this page |
+| `page` | `number \| null` | No | 1-indexed page number returned |
+| `page_size` | `number \| null` | No | Number of items per page |
+| `total` | `number \| null` | No | Total number of categories matching the query |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  slug?: string | null,
+  title?: string | null,
+  path?: {
+    slug?: string | null,
+    title?: string | null
+  }[] | null,
+  has_children?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`categories.search`
+
+Search categories by keyword match and semantic similarity.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.categories.search({ query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Free-text query (e.g. 'sofas', 'yoga mats'). |
+| `limit` | `number` | No | Maximum number of categories to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | Categories matching the query, ordered by relevance. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  slug?: string | null,
+  title?: string | null,
+  path?: {
+    slug?: string | null,
+    title?: string | null
+  }[] | null,
+  has_children?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,696 @@
+---
+title: "Altoviz API: Customers"
+sidebarTitle: "Customers"
+description: "Altoviz API reference for Customers: 8 `altoviz.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Altoviz API reference](/plugins/altoviz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Create a customer. type is Business | Consumer | Government - NOT the Company/Individual the catalog description documents.
+
+**Risk:** `write`
+
+```ts
+await corsair.altoviz.api.customers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Business \| Consumer \| Government` | Yes | — |
+| `companyName` | `string` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `cellPhone` | `string` | No | — |
+| `title` | `string` | No | — |
+| `number` | `string` | No | — |
+| `internalId` | `string` | No | — |
+| `active` | `boolean` | No | — |
+| `billingAddress` | `object` | No | — |
+| `shippingAddress` | `object` | No | — |
+| `billingOptions` | `Record<string, any>` | No | — |
+| `companyInformations` | `Record<string, any>` | No | — |
+| `familyId` | `number` | No | — |
+| `internalNotes` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  zipCode?: string,
+  city?: string,
+  countryCode?: string
+}
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  zipCode?: string,
+  city?: string,
+  countryCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `cellPhone` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `internalId` | `string \| null` | No | — |
+| `internalNotes` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `billingOptions` | `Record<string, any> \| null` | No | — |
+| `companyInformations` | `Record<string, any> \| null` | No | — |
+| `family` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="family full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer. Evicts the auto-created contact from the mirror if one is cached.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.altoviz.api.customers.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+## find
+
+`customers.find`
+
+Find customers by email, internalId or number - returns an array, possibly empty
+
+**Risk:** `read`
+
+```ts
+await corsair.altoviz.api.customers.find({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `internalId` | `string` | No | — |
+| `number` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  type?: string | null,
+  companyName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  cellPhone?: string | null,
+  title?: string | null,
+  number?: string | null,
+  internalId?: string | null,
+  internalNotes?: string | null,
+  active?: boolean | null,
+  billingAddress?: {
+    city?: string | null,
+    countryIso?: string | null,
+    countryName?: string | null,
+    formattedAddress?: string | null,
+    inlineAddress?: string | null,
+    street?: string | null,
+    zipcode?: string | null
+  } | null,
+  shippingAddress?: {
+    city?: string | null,
+    countryIso?: string | null,
+    countryName?: string | null,
+    formattedAddress?: string | null,
+    inlineAddress?: string | null,
+    street?: string | null,
+    zipcode?: string | null
+  } | null,
+  billingOptions?: Record<string, any> | null,
+  companyInformations?: Record<string, any> | null,
+  family?: {
+    id?: number | null,
+    label?: string | null,
+    number?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customers.get`
+
+Get a customer by id
+
+**Risk:** `read`
+
+```ts
+await corsair.altoviz.api.customers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `cellPhone` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `internalId` | `string \| null` | No | — |
+| `internalNotes` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `billingOptions` | `Record<string, any> \| null` | No | — |
+| `companyInformations` | `Record<string, any> \| null` | No | — |
+| `family` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="family full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByInternalId
+
+`customers.getByInternalId`
+
+Get a customer by the caller-supplied internalId
+
+**Risk:** `read`
+
+```ts
+await corsair.altoviz.api.customers.getByInternalId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `internalId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `cellPhone` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `internalId` | `string \| null` | No | — |
+| `internalNotes` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `billingOptions` | `Record<string, any> \| null` | No | — |
+| `companyInformations` | `Record<string, any> \| null` | No | — |
+| `family` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="family full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContacts
+
+`customers.getContacts`
+
+List a customer's contacts, including the one auto-created when the customer was created
+
+**Risk:** `read`
+
+```ts
+await corsair.altoviz.api.customers.getContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  displayName?: string | null,
+  invertedDisplayName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  cellPhone?: string | null,
+  function?: string | null,
+  service?: string | null,
+  title?: string | null,
+  internalId?: string | null,
+  isMain?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customers.list`
+
+List customers, paged (PageIndex is 1-based)
+
+**Risk:** `read`
+
+```ts
+await corsair.altoviz.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageIndex` | `number` | No | Defaults to 1. |
+| `pageSize` | `number` | No | — |
+| `orderBy` | `string` | No | — |
+| `query` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  type?: string | null,
+  companyName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  cellPhone?: string | null,
+  title?: string | null,
+  number?: string | null,
+  internalId?: string | null,
+  internalNotes?: string | null,
+  active?: boolean | null,
+  billingAddress?: {
+    city?: string | null,
+    countryIso?: string | null,
+    countryName?: string | null,
+    formattedAddress?: string | null,
+    inlineAddress?: string | null,
+    street?: string | null,
+    zipcode?: string | null
+  } | null,
+  shippingAddress?: {
+    city?: string | null,
+    countryIso?: string | null,
+    countryName?: string | null,
+    formattedAddress?: string | null,
+    inlineAddress?: string | null,
+    street?: string | null,
+    zipcode?: string | null
+  } | null,
+  billingOptions?: Record<string, any> | null,
+  companyInformations?: Record<string, any> | null,
+  family?: {
+    id?: number | null,
+    label?: string | null,
+    number?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customers.update`
+
+Update a customer. Read-modify-write internally, because Altoviz PUT clears any field the caller omits.
+
+**Risk:** `write`
+
+```ts
+await corsair.altoviz.api.customers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `number` | Yes | — |
+| `type` | `Business \| Consumer \| Government` | No | — |
+| `companyName` | `string` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `cellPhone` | `string` | No | — |
+| `title` | `string` | No | — |
+| `number` | `string` | No | — |
+| `internalId` | `string` | No | — |
+| `active` | `boolean` | No | — |
+| `billingAddress` | `object` | No | — |
+| `shippingAddress` | `object` | No | — |
+| `billingOptions` | `Record<string, any>` | No | — |
+| `companyInformations` | `Record<string, any>` | No | — |
+| `familyId` | `number` | No | — |
+| `internalNotes` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  zipCode?: string,
+  city?: string,
+  countryCode?: string
+}
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  zipCode?: string,
+  city?: string,
+  countryCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `cellPhone` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `internalId` | `string \| null` | No | — |
+| `internalNotes` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `billingOptions` | `Record<string, any> \| null` | No | — |
+| `companyInformations` | `Record<string, any> \| null` | No | — |
+| `family` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  city?: string | null,
+  countryIso?: string | null,
+  countryName?: string | null,
+  formattedAddress?: string | null,
+  inlineAddress?: string | null,
+  street?: string | null,
+  zipcode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="family full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

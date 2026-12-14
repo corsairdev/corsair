@@ -1,0 +1,427 @@
+---
+title: "Wistia API: Series"
+sidebarTitle: "Series"
+description: "Wistia API reference for Series: 7 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`series.copy`
+
+Duplicates a series, copying its settings (registration, branding, email, speakers, and schedule) into a new series.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.series.copy({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The hashed ID of the series to copy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the series |
+| `hashed_id` | `string \| null` | No | The hashed ID of the series. Identical to `id`, named to match every other Wistia resource. |
+| `title` | `string \| null` | No | The title of the series |
+| `description` | `string \| null \| null` | No | The description of the series |
+| `thumbnail_alt_text` | `string \| null \| null` | No | Alt text for the series thumbnail image |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the series thumbnail image, or null if no thumbnail has been set |
+| `created_at` | `string \| null` | No | When the series was created (UTC) |
+| `updated_at` | `string \| null` | No | When the series was last updated (UTC) |
+| `folder` | `object \| null` | No | The folder (project) this series belongs to |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`series.create`
+
+Creates a new webinar series.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.series.create({ title: 'Spring collection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | The title of the series |
+| `description` | `string` | No | The description of the series |
+| `thumbnail_alt_text` | `string` | No | Alt text for the series thumbnail image |
+| `folder_id` | `string` | No | Hashed ID of the folder to place this series in. Defaults to the account's default webinar folder if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the series |
+| `hashed_id` | `string \| null` | No | The hashed ID of the series. Identical to `id`, named to match every other Wistia resource. |
+| `title` | `string \| null` | No | The title of the series |
+| `description` | `string \| null \| null` | No | The description of the series |
+| `thumbnail_alt_text` | `string \| null \| null` | No | Alt text for the series thumbnail image |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the series thumbnail image, or null if no thumbnail has been set |
+| `created_at` | `string \| null` | No | When the series was created (UTC) |
+| `updated_at` | `string \| null` | No | When the series was last updated (UTC) |
+| `folder` | `object \| null` | No | The folder (project) this series belongs to |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWebinar
+
+`series.createWebinar`
+
+Create Webinar in Series.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.series.createWebinar({
+	series_id: '86a3f058-a7a2-5cfa-8b39-0aa27878d2e0',
+	title: 'Spring collection',
+	scheduled_for: 'northwind-scheduledfor',
+	event_duration: 15,
+	time_zone: 'northwind-timezone',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series_id` | `string` | Yes | The hashed ID of the series |
+| `title` | `string` | Yes | The title of the webinar |
+| `description` | `string` | No | The description of the webinar |
+| `scheduled_for` | `string` | Yes | The scheduled start time as a UTC formatted ISO 8601 string (offset `Z` or `+00:00`). |
+| `event_duration` | `number` | Yes | Duration of the event in minutes (minimum 15) |
+| `time_zone` | `string` | Yes | The IANA time zone identifier the webinar is scheduled in. |
+| `folder_id` | `string` | No | Hashed ID of the folder to place this webinar in. Defaults to the account's default webinar folder if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the webinar |
+| `hashed_id` | `string \| null` | No | The hashed ID of the webinar. Identical to `id`, named to match every other Wistia resource. |
+| `title` | `string \| null` | No | The title of the webinar |
+| `description` | `string \| null \| null` | No | The description of the webinar |
+| `scheduled_for` | `string \| null \| null` | No | The scheduled start time in W3C format with timezone |
+| `event_duration` | `number \| null \| null` | No | Duration of the webinar in minutes |
+| `time_zone` | `string \| null` | No | The IANA time zone identifier the webinar is scheduled in |
+| `lifecycle_status` | `string \| null` | No | The current lifecycle status of the webinar. This is a read-only, system-managed field that Wistia updates as the event moves through its lifecycle; it cannot be set or changed via the API. |
+| `registration_status` | `string \| null` | No | Registration status of the event |
+| `created_at` | `string \| null` | No | When the event was created (UTC) |
+| `updated_at` | `string \| null` | No | When the event was last updated (UTC) |
+| `audience_link` | `string \| null` | No | Link for the audience to join the event |
+| `host_link` | `string \| null` | No | Link for the host to manage the event |
+| `panelist_link` | `string \| null` | No | Link for panelists to join the event |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the webinar's custom thumbnail image, or null if no custom thumbnail has been set |
+| `folder` | `object \| null` | No | The folder (project) this webinar belongs to |
+| `series` | `object \| null` | No | The series this webinar belongs to, or null if it is not part of a series |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`series.deleteMany`
+
+Deletes an existing webinar series and all of its webinars.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.series.deleteMany({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The hashed ID of the series |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the series |
+| `hashed_id` | `string \| null` | No | The hashed ID of the series. Identical to `id`, named to match every other Wistia resource. |
+| `title` | `string \| null` | No | The title of the series |
+| `description` | `string \| null \| null` | No | The description of the series |
+| `thumbnail_alt_text` | `string \| null \| null` | No | Alt text for the series thumbnail image |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the series thumbnail image, or null if no thumbnail has been set |
+| `created_at` | `string \| null` | No | When the series was created (UTC) |
+| `updated_at` | `string \| null` | No | When the series was last updated (UTC) |
+| `folder` | `object \| null` | No | The folder (project) this series belongs to |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`series.get`
+
+Returns the webinar series associated with the hashed id.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.series.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The hashed ID of the series |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the series |
+| `hashed_id` | `string \| null` | No | The hashed ID of the series. Identical to `id`, named to match every other Wistia resource. |
+| `title` | `string \| null` | No | The title of the series |
+| `description` | `string \| null \| null` | No | The description of the series |
+| `thumbnail_alt_text` | `string \| null \| null` | No | Alt text for the series thumbnail image |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the series thumbnail image, or null if no thumbnail has been set |
+| `created_at` | `string \| null` | No | When the series was created (UTC) |
+| `updated_at` | `string \| null` | No | When the series was last updated (UTC) |
+| `folder` | `object \| null` | No | The folder (project) this series belongs to |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`series.list`
+
+Lists webinar series belonging to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.series.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+| `sort_by` | `created \| updated \| title \| id` | No | Field to sort by. When using cursor pagination (see cursor param), only `id` and `created` are supported. All other sort_by options (`title`, `updated`) require offset pagination. |
+| `sort_direction` | `0 \| 1` | No | Sort direction (0 = desc, 1 = asc; default is 1) |
+| `hashed_ids[]` | `string[]` | No | Filter by specific series IDs |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  hashed_id?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  thumbnail_alt_text?: string | null | null,
+  thumbnail_url?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  folder?: {
+    id?: string | null,
+    index_url?: string | null,
+    url?: string | null
+  } | null | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`series.update`
+
+Updates an existing webinar series.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.series.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The hashed ID of the series |
+| `title` | `string` | No | The title of the series |
+| `description` | `string` | No | The description of the series |
+| `thumbnail_alt_text` | `string` | No | Alt text for the series thumbnail image |
+| `folder_id` | `string` | No | Hashed ID of the folder to move this series to. Webinars still in the series' old folder move with it; webinars with their own folder stay put. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the series |
+| `hashed_id` | `string \| null` | No | The hashed ID of the series. Identical to `id`, named to match every other Wistia resource. |
+| `title` | `string \| null` | No | The title of the series |
+| `description` | `string \| null \| null` | No | The description of the series |
+| `thumbnail_alt_text` | `string \| null \| null` | No | Alt text for the series thumbnail image |
+| `thumbnail_url` | `string \| null \| null` | No | URL of the series thumbnail image, or null if no thumbnail has been set |
+| `created_at` | `string \| null` | No | When the series was created (UTC) |
+| `updated_at` | `string \| null` | No | When the series was last updated (UTC) |
+| `folder` | `object \| null` | No | The folder (project) this series belongs to |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  index_url?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

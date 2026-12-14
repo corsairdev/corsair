@@ -1,0 +1,416 @@
+---
+title: "Procore API: Budget Line Items"
+sidebarTitle: "Budget Line Items"
+description: "Procore API reference for Budget Line Items: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`budgetLineItems.create`
+
+Create Budget Line Item. Add a new line item to a budget. On a locked budget, a non-zero original_budget_amount returns 400, and amount, unit cost and calculation strategy are not saved; they are also not saved when the user lacks the Modify Original Budget Amount permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.budgetLineItems.create({
+	project_id: 12345,
+	budget_line_item: { wbs_code_id: 67890 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `budget_line_item` | `object` | Yes | Budget Line Item object |
+
+<AccordionGroup>
+<Accordion title="budget_line_item full type">
+
+```text
+{
+  wbs_code_id: number,
+  original_budget_amount?: number,
+  uom?: Any value present in the Company list of Units of Measure,
+  quantity?: number,
+  unit_cost?: number,
+  calculation_strategy?: automatic | manual
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `original_budget_amount` | `number \| string \| null` | No | — |
+| `uom` | `string \| number \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `unit_cost` | `number \| string \| null` | No | — |
+| `calculation_strategy` | `string \| number \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | string | null,
+  flat_code?: string | number | null,
+  description?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`budgetLineItems.delete`
+
+Delete Budget Line Item. Deletes a specified budget line item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.budgetLineItems.delete({ company_id: '8', project_id: '6778', id: '782280' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | ID of the company |
+| `project_id` | `string` | Yes | ID of the project |
+| `id` | `string` | Yes | ID of the budget line item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`budgetLineItems.get`
+
+Show Budget Line Item. Return information about a Budget Line Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetLineItems.get({ id: 782280, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `original_budget_amount` | `number \| string \| null` | No | — |
+| `uom` | `string \| number \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `unit_cost` | `number \| string \| null` | No | — |
+| `calculation_strategy` | `string \| number \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | string | null,
+  flat_code?: string | number | null,
+  description?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`budgetLineItems.list`
+
+List Budget Line Items. Returns a paginated list of budget line items for a project. Each page has a maximum of 100 items.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetLineItems.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | ID of the company |
+| `project_id` | `string` | Yes | ID of the project |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  wbs_code_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    original_budget_amount?: string | number | null,
+    quantity?: number | string | null | null,
+    uom?: string | number | null | null,
+    unit_cost?: string | number | null | null,
+    calculation_strategy?: string | null,
+    project_id?: string | number | null,
+    company_id?: string | number | null,
+    updated_at?: string | number | null,
+    created_at?: string | number | null,
+    wbs_code?: {
+      id?: string | number | null,
+      flat_code?: string | number | null | null,
+      description?: string | number | null | null
+    } | null | null,
+    currency_configuration?: {
+      base_currency_iso_code?: string | number | null | null,
+      currency_iso_code?: string | number | null | null,
+      currency_exchange_rate?: string | number | null | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`budgetLineItems.sync`
+
+Sync Budget Line Items. Create or update up to 500 budget line items in one all-or-nothing request. If any row fails, nothing is saved and the 400 body lists each failure with the index of its row. Rows are matched to existing line items by wbs_code_id; a row whose budget code already has a line item updates it, otherwise a new line item is created. On a locked budget, a row that sets a non-zero original_budget_amount fails unless it is sent with id only (no wbs_code_id) and the amount is unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.budgetLineItems.sync({
+	project_id: 12345,
+	budget_line_items: [{ wbs_code_id: 67890 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | ID of the project whose budget line items are synced. |
+| `budget_line_items` | `object[]` | Yes | Line items to create or update, at most 500 per request. Each row needs wbs_code_id, or the id of an existing line item to take the budget code from. |
+
+<AccordionGroup>
+<Accordion title="budget_line_items full type">
+
+```text
+{
+  wbs_code_id: number,
+  original_budget_amount?: number,
+  uom?: Any value present in the Company list of Units of Measure,
+  quantity?: number,
+  unit_cost?: number,
+  calculation_strategy?: automatic | manual,
+  id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  original_budget_amount?: number | string | null,
+  uom?: string | number | null,
+  quantity?: number | string | null,
+  unit_cost?: number | string | null,
+  calculation_strategy?: string | number | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null
+  } | null,
+  currency_configuration?: {
+    currency_iso_code?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`budgetLineItems.update`
+
+Update Budget Line Item. Update a line item of a specified budget. Omitting calculation_strategy resets it to manual. On a locked budget, any request that includes original_budget_amount, even 0, returns 400; amount, unit cost and calculation strategy are also not saved when the user lacks the Modify Original Budget Amount permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.budgetLineItems.update({
+	id: 782280,
+	project_id: 12345,
+	budget_line_item: { wbs_code_id: 67890 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `budget_line_item` | `object` | Yes | Budget Line Item object |
+
+<AccordionGroup>
+<Accordion title="budget_line_item full type">
+
+```text
+{
+  wbs_code_id?: number,
+  original_budget_amount?: number,
+  uom?: Any value present in the Company list of Units of Measure,
+  quantity?: number,
+  unit_cost?: number,
+  calculation_strategy?: automatic | manual
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `original_budget_amount` | `number \| string \| null` | No | — |
+| `uom` | `string \| number \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `unit_cost` | `number \| string \| null` | No | — |
+| `calculation_strategy` | `string \| number \| null` | No | — |
+| `wbs_code` | `object \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="wbs_code full type">
+
+```text
+{
+  id?: number | string | null,
+  flat_code?: string | number | null,
+  description?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  currency_iso_code?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

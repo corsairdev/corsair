@@ -1,0 +1,119 @@
+---
+title: "Maritime API: Templates"
+sidebarTitle: "Templates"
+description: "Maritime API reference for Templates: 4 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Registers a customer template and starts its build (201, usually ``building``)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.templates.create({ name: 'build-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The template name; pass it as from to sandboxes.create. |
+| `image` | `string` | No | A public image reference. Give image or dockerfile, not both. |
+| `dockerfile` | `string` | No | Dockerfile text, at most 64 KiB. Give image or dockerfile, not both. |
+| `startCmd` | `string` | No | The command that starts in every new sandbox. |
+| `readyCmd` | `string` | No | The command whose success means a new sandbox is ready. |
+| `size` | `small \| medium \| large \| xlarge` | No | A size preset: small (default), medium, large or xlarge. vcpu, memoryMib and diskGib override its values. |
+| `vcpu` | `number` | No | vCPUs, 1 to 16. |
+| `memoryMib` | `number` | No | Memory in MiB: 1,024 to 65,536, whole GiB. |
+| `diskGib` | `number` | No | Disk in GiB, 5 to 500. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Deletes a customer template and frees its name
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.templates.delete({ name: 'build-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`templates.get`
+
+Get one customer or stock template
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.templates.get({ name: 'build-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`templates.list`
+
+Lists the account's templates, newest first, then the stock templates, as ``{ data, nextCursor }``
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Page size, 1 to 100 (Maritime default 50). |
+| `cursor` | `string` | No | The previous page's nextCursor. |
+
+
+
+**Output:** `any`
+
+
+---
+

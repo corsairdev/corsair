@@ -1,0 +1,105 @@
+---
+title: "Hive API: Dashboard Widgets"
+sidebarTitle: "Dashboard Widgets"
+description: "Hive API reference for Dashboard Widgets: 3 `hive.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hive API reference](/plugins/hive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## data.get
+
+`dashboardWidgets.data.get`
+
+Returns processed dashboard widget data. Provide user_filter_id, or provide workspace_id so the server can locate the dashboard user filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.hive.api.dashboardWidgets.data.get({ widgetId: '6675ce0624f0c978e83c4dfa', workspace_id: '6675ce0624f0c978e83c4dfa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetId` | `string` | Yes | widgetId identifier. |
+| `workspace_id` | `string` | No | Workspace ID that owns the widget. Required when user_filter_id is not supplied. |
+| `user_filter_id` | `string` | No | Optional saved filter ID. If omitted, workspace_id is required. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## export
+
+`dashboardWidgets.export`
+
+Returns a temporary download URL for a CSV export of dashboard widget data. Large exports may take several minutes.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.dashboardWidgets.export({ widgetId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetId` | `string` | Yes | widgetId identifier. |
+| `type` | `default \| detailed` | No | Export detail level. |
+| `format` | `csv \| json` | No | Export format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileUrl` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExport
+
+`dashboardWidgets.listExport`
+
+Exports a list widget's rows.
+
+**Risk:** `write`
+
+```ts
+await corsair.hive.api.dashboardWidgets.listExport({ widgetId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widgetId` | `string` | Yes | Dashboard widget ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

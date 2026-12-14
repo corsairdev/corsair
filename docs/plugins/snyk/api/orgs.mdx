@@ -1,0 +1,785 @@
+---
+title: "Snyk API: Orgs"
+sidebarTitle: "Orgs"
+description: "Snyk API reference for Orgs: 9 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orgs.create`
+
+An organization can be created as part of a group, or independently. If the groupId is not provided, a Personal Org will be created independent of a group. Needs approval: With `sourceOrgId`, copies that organization's integrations (with their stored credentials), policies and ignore settings into the new one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.orgs.create({ name: 'new-org', groupId: '4a18d42f-0706-4ad0-b127-24078731fbed', sourceOrgId: '6b4a3261-b68f-43a0-9218-1f082e77f879' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the new organization |
+| `groupId` | `string` | No | The group ID. The `API_KEY` must have access to this group. |
+| `sourceOrgId` | `string` | No | The id of an organization to copy settings from. If provided, this organization must be associated with the same group. The items that will be copied are: Source control integrations (GitHub, GitLab, BitBucket); Container registries integrations (ACR, Docker Hub, ECR, GCR); Container orchestrators integrations (Kubernetes); PaaS and Serverless Integrations (Heroku, AWS Lambda); Notification integrations (Slack, Jira); Policies; Ignore settings; Language settings; Infrastructure as Code settings; Snyk Code settings The following will not be copied across: Service accounts; Members; Projects; Notification preferences |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orgs.delete`
+
+Remove an organization, with its settings and integrations. Needs approval: Deletes the organization with its settings and integrations (Snyk deletes only an organization with no projects).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.orgs.delete({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. The `API_KEY` must have permission to delete the provided organization. Currently this operation is only supported for organizations without any projects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`orgs.get`
+
+Get organization. Get the full details of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.orgs.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Unique identifier for org |
+| `expand` | `tenant[]` | No | Expand the specified related resources in the response to include their attributes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    group_id?: string | null,
+    is_personal?: boolean | null,
+    name?: string | null,
+    slug?: string | null,
+    updated_at?: string | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    tenant?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNotificationSettings
+
+`orgs.getNotificationSettings`
+
+Manage the default settings for organization notifications. These will be used as defaults, but can be re-defined by organization members.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.orgs.getNotificationSettings({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new-issues-remediations` | `object \| null` | No | — |
+| `project-imported` | `object \| null` | No | — |
+| `test-limit` | `object \| null` | No | — |
+| `weekly-report` | `object \| null` | No | — |
+| `request-updates` | `object \| null` | No | — |
+| `pending-requests` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new-issues-remediations full type">
+
+```text
+{
+  enabled?: boolean | null,
+  issueSeverity?: string & any | null,
+  issueType?: string & any | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project-imported full type">
+
+```text
+{
+  enabled?: boolean | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="test-limit full type">
+
+```text
+{
+  enabled?: boolean | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weekly-report full type">
+
+```text
+{
+  enabled?: boolean | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="request-updates full type">
+
+```text
+{
+  enabled?: boolean | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pending-requests full type">
+
+```text
+{
+  enabled?: boolean | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`orgs.getSettings`
+
+View organization settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.orgs.getSettings({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAccess` | `object \| null` | No | — |
+| `ignores` | `object \| null` | No | Will only be returned if `API_KEY` has read access to ignore settings. |
+
+<AccordionGroup>
+<Accordion title="requestAccess full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ignores full type">
+
+```text
+{
+  autoApproveIgnores?: boolean | null,
+  reasonRequired?: boolean | null,
+  disregardFilesystemIgnores?: boolean | null,
+  approvalWorkflowEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orgs.list`
+
+List accessible organizations. Get a paginated list of organizations you have access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.orgs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+| `group_id` | `string` | No | If set, only return organizations within the specified group |
+| `is_personal` | `boolean` | No | If true, only return organizations that are not part of a group. |
+| `slug` | `string` | No | Only return orgs whose slug exactly matches this value. |
+| `name` | `string` | No | Only return orgs whose name contains this value. |
+| `expand` | `member_role[]` | No | Expand the specified related resources in the response to include their attributes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    access_requests_enabled?: boolean | null,
+    created_at?: string | null,
+    group_id?: string | null,
+    is_personal?: boolean | null,
+    name?: string | null,
+    slug?: string | null,
+    updated_at?: string | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    member_role?: {
+      data?: {
+        attributes?: {
+          name?: string | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orgs.update`
+
+Update organization. Update the details of an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.orgs.update({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+		type: 'org',
+		attributes: { name: 'Acme Payments' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Unique identifier for org |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    name: string
+  },
+  id: string,
+  type: org
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    attributes?: {
+      access_requests_enabled?: boolean | null,
+      created_at?: string | null,
+      group_id?: string | null,
+      is_personal?: boolean | null,
+      name?: string | null,
+      slug?: string | null,
+      updated_at?: string | null
+    } | null,
+    id?: string | null,
+    relationships?: {
+      member_role?: {
+        data?: {
+          attributes?: {
+            name?: string | null
+          } | null,
+          id?: string | null,
+          type?: string | null
+        } | null
+      } | null | null
+    } | null,
+    type?: string | null
+  } | null,
+  jsonapi?: {
+    version?: string | null
+  } | null,
+  links?: {
+    self?: string | {
+      href?: string | null,
+      meta?: {
+      } | null
+    } | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateNotificationSettings
+
+`orgs.updateNotificationSettings`
+
+Manage the default settings for organization notifications. These will be used as defaults, but can be re-defined by organization members. Needs approval: Changes which Snyk emails every member of the organization gets by default.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.orgs.updateNotificationSettings({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	'new-issues-remediations': { enabled: true, issueSeverity: 'high', issueType: 'vuln' },
+	'project-imported': { enabled: true },
+	'test-limit': { enabled: true },
+	'weekly-report': { enabled: true },
+	'request-updates': { enabled: true },
+	'pending-requests': { enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `new-issues-remediations` | `object` | No | — |
+| `project-imported` | `object` | No | — |
+| `test-limit` | `object` | No | — |
+| `weekly-report` | `object` | No | — |
+| `request-updates` | `object` | No | — |
+| `pending-requests` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="new-issues-remediations full type">
+
+```text
+{
+  enabled: boolean,
+  issueSeverity: (all | high)& any,
+  issueType: (all | vuln | license | none)& any
+}
+```
+</Accordion>
+
+<Accordion title="project-imported full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="test-limit full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="weekly-report full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="request-updates full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="pending-requests full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new-issues-remediations` | `object \| null` | No | — |
+| `project-imported` | `object \| null` | No | — |
+| `test-limit` | `object \| null` | No | — |
+| `weekly-report` | `object \| null` | No | — |
+| `request-updates` | `object \| null` | No | — |
+| `pending-requests` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new-issues-remediations full type">
+
+```text
+{
+  enabled?: boolean | null,
+  issueSeverity?: string & any | null,
+  issueType?: string & any | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project-imported full type">
+
+```text
+{
+  enabled?: boolean | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="test-limit full type">
+
+```text
+{
+  enabled?: boolean | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weekly-report full type">
+
+```text
+{
+  enabled?: boolean | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="request-updates full type">
+
+```text
+{
+  enabled?: boolean | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pending-requests full type">
+
+```text
+{
+  enabled?: boolean | null,
+  inherited?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`orgs.updateSettings`
+
+Update organization settings. Settings that are not provided will not be modified. Needs approval: Can turn on auto-approval of pending ignores, turn off the ignore approval workflow, or let users request access to the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.orgs.updateSettings({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	requestAccess: { enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. The `API_KEY` must have admin access to this organization. |
+| `requestAccess` | `object` | No | — |
+| `ignores` | `object` | No | Will only be returned if `API_KEY` has read access to ignore settings. |
+
+<AccordionGroup>
+<Accordion title="requestAccess full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="ignores full type">
+
+```text
+{
+  autoApproveIgnores?: boolean,
+  reasonRequired?: boolean,
+  disregardFilesystemIgnores?: boolean,
+  approvalWorkflowEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAccess` | `object \| null` | No | — |
+| `ignores` | `object \| null` | No | Will only be returned if `API_KEY` has read access to ignore settings. |
+
+<AccordionGroup>
+<Accordion title="requestAccess full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ignores full type">
+
+```text
+{
+  autoApproveIgnores?: boolean | null,
+  reasonRequired?: boolean | null,
+  disregardFilesystemIgnores?: boolean | null,
+  approvalWorkflowEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

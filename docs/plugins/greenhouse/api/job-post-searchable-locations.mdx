@@ -1,0 +1,97 @@
+---
+title: "Greenhouse API: Job Post Searchable Locations"
+sidebarTitle: "Job Post Searchable Locations"
+description: "Greenhouse API reference for Job Post Searchable Locations: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`jobPostSearchableLocations.list`
+
+Lists the structured locations of job posts that job board feeds use, with city, region, postal code, country and coordinates. Job board feeds such as Indeed can identify each location as `{job_post_id}_{id}`, built from the two ids returned here. For the locations shown on a post, use `GET /v3/job_post_locations`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_post_searchable_locations:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobPostSearchableLocations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `job_post_ids` | `number[]` | No | Return only the searchable locations attached to these job posts. Accepts a comma-separated list of job post ids (the `job_post_id` on each location); look them up via `GET /v3/job_posts`. |
+| `fields` | `(city \| country_long_name \| country_short_name \| county \| created_at \| id \| job_post_id \| latitude \| location \| longitude \| postal_code \| region_long_name \| region_short_name \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_post_id?: number | null | null,
+  location?: string | null | null,
+  city?: string | null | null,
+  region_short_name?: string | null | null,
+  region_long_name?: string | null | null,
+  postal_code?: string | null | null,
+  county?: string | null | null,
+  country_short_name?: string | null | null,
+  country_long_name?: string | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

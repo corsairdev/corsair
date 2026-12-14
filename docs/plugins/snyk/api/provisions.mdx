@@ -1,0 +1,115 @@
+---
+title: "Snyk API: Provisions"
+sidebarTitle: "Provisions"
+description: "Snyk API reference for Provisions: 3 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`provisions.create`
+
+This endpoint allows Snyk Admins to provision user access to Snyk Orgs prior to the user login to the Snyk platform, and does not send out invitation emails to the Snyk platform. When the provisioned user logs into Snyk for the first time, the user will automatically be granted the appropriate Snyk org access and role permissions specified in the API call. This endpoint can be called multiple times to provision a user to multiple Snyk orgs. The API token used requires Org Admin permisisons, and must be part of a Snyk group with a valid SSO connection. Service accounts are restricted from invoking this API. Needs approval: Provisions a user into the organization with a role before they first sign in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.provisions.create({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', email: 'example@snyk.io' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. The `API_KEY` must not exceed the permissions being granted to the provisioned user. |
+| `email` | `string` | Yes | The email of the user. |
+| `rolePublicId` | `string` | No | ID of the role to grant this user. |
+| `role` | `ADMIN \| COLLABORATOR \| RESTRICTED_COLLABORATOR` | No | Deprecated. Name of the role to grant this user. Must be one of `ADMIN`, `COLLABORATOR`, or `RESTRICTED_COLLABORATOR`. This field is invalid if `rolePublicId` is supplied with the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The email of the user. |
+| `role` | `string \| null` | No | Name of the role granted for this user. |
+| `rolePublicId` | `string \| null` | No | ID of the role to granted for this user. |
+| `created` | `string \| null` | No | Timestamp of when this provision record was created. |
+
+
+
+---
+
+## delete
+
+`provisions.delete`
+
+Delete a pending provision of a user to the organization (made with provisions.create): the user no longer gets that access when they first sign in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.provisions.delete({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | Deletion succeeded. |
+
+
+
+---
+
+## list
+
+`provisions.list`
+
+This endpoint allows Snyk Admins to provision user access to Snyk Orgs prior to the user login to the Snyk platform, and does not send out invitation emails to the Snyk platform. When the provisioned user logs into Snyk for the first time, the user will automatically be granted the appropriate Snyk org access and role permissions specified in the API call. This endpoint can be called multiple times to provision a user to multiple Snyk orgs. The API token used requires Org Admin permisisons, and must be part of a Snyk group with a valid SSO connection. Service accounts are restricted from invoking this API.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.provisions.list({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  role?: string | null,
+  rolePublicId?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,38 @@
+---
+title: "Meshy API: Balance"
+sidebarTitle: "Balance"
+description: "Meshy API reference for Balance: 1 `meshy.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`balance.get`
+
+Returns the credit balance of the account that owns the API key. On a team with a shared credit pool, the values are the pool's. Calling it is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.meshy.api.balance.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `number \| null` | No | The credits you can spend right now. Usually `monthly_credits` plus `permanent_credits`; lower when a member credit limit or an Enterprise workspace credit limit applies to you. An API key credit limit isn't counted here. |
+| `monthly_credits` | `number \| null` | No | Credits from your plan's monthly allowance. Unused ones are cleared at the next monthly refresh, at `monthly_resets_at`. |
+| `permanent_credits` | `number \| null` | No | Credits that don't expire, such as purchased credit packs and rewards. |
+| `monthly_resets_at` | `number \| null \| null` | No | The next monthly refresh, in Unix milliseconds. `null` when the account has no refresh date. On an account that doesn't refresh monthly, it can be a time in the past. |
+
+
+
+---
+

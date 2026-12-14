@@ -1,0 +1,106 @@
+---
+title: "Digits API: Source Projects"
+sidebarTitle: "Source Projects"
+description: "Digits API reference for Source Projects: 2 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`sourceProjects.list`
+
+List the projects provided by this source. Requires scope: `source:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.sourceProjects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  externalId?: string | null,
+  digitsId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`sourceProjects.sync`
+
+Batch sync endpoint to create, update, and delete projects. Idempotence and deduplication is handled via the external_id field on each project. Requires scope: `source:sync`.
+
+**Risk:** `write`
+
+```ts
+await corsair.digits.api.sourceProjects.sync({
+	projects: [{ externalId: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[]` | Yes | — |
+| `entity` | `object` | No | Entity whose connection scopes the request. Optional unless using an organization-level token. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  externalId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---

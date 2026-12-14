@@ -1,0 +1,709 @@
+---
+title: "FreshBooks API: Expenses"
+sidebarTitle: "Expenses"
+description: "FreshBooks API reference for Expenses: 7 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`expenses.create`
+
+Create a expense. Fields go in `expense`.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.expenses.create({
+	expense: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `include` | `(attachment \| category \| expense_profile \| project \| account)[]` | No | Extra data to include: attachment (Includes attachment details assocatied with expense receipts); category (Include expense category in expense); expense_profile (Include expense profile info in expense); project (Include related projects in expense); account (Include account info in expense) |
+| `expense` | `object` | Yes | The expense fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  transactionid?: any,
+  status?: any,
+  has_receipt?: any,
+  always_remember?: any,
+  is_cogs?: any,
+  account_name?: any,
+  include_receipt?: any,
+  amount?: {
+    amount?: any,
+    code?: any
+  },
+  notes?: any,
+  vendor?: any,
+  date?: any,
+  staffid?: any,
+  author_name?: any,
+  taxName1?: any,
+  taxName2?: any,
+  taxAmount1?: {
+    amount?: any,
+    code?: any
+  },
+  taxPercent1?: any,
+  taxPercent2?: any,
+  markup_percent?: any,
+  invoiceid?: any,
+  attachment?: {
+    jwt?: any,
+    media_type?: any,
+    expenseid?: any
+  },
+  categoryid?: any,
+  category_name?: any,
+  clientid?: any,
+  converse_projectid?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  account_name?: any | null,
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  attachment?: {
+    attachmentid?: any | null,
+    id?: any | null,
+    jwt?: any | null,
+    media_type?: any | null
+  } | null,
+  background_jobid?: any | null,
+  bank_name?: any | null,
+  categoryid?: any | null,
+  clientid?: any | null,
+  compounded_tax?: any | null,
+  date?: any | null,
+  expenseid?: any | null,
+  ext_invoiceid?: any | null,
+  ext_systemid?: any | null,
+  from_bulk_import?: any | null,
+  has_receipt?: any | null,
+  id?: any | null,
+  include_receipt?: any | null,
+  invoiceid?: any | null,
+  is_cogs?: any | null,
+  isduplicate?: any | null,
+  markup_percent?: any | null,
+  notes?: any | null,
+  profileid?: any | null,
+  projectid?: any | null,
+  staffid?: any | null,
+  status?: any | null,
+  taxAmount1?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  taxAmount2?: any | null,
+  taxName1?: any | null,
+  taxName2?: any | null,
+  taxPercent1?: any | null,
+  taxPercent2?: any | null,
+  transactionid?: any | null,
+  updated?: any | null,
+  vendor?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`expenses.delete`
+
+Delete a expense (sets vis_state to 1). FreshBooks keeps it: an update with vis_state 0 restores it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.expenses.delete({ expenseId: '99881' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `expenseId` | `string \| number` | Yes | The expense id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  expense?: {
+    account_name?: any | null,
+    accountid?: any | null,
+    accounting_systemid?: any | null,
+    amount?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    background_jobid?: any | null,
+    bank_name?: any | null,
+    categoryid?: any | null,
+    clientid?: any | null,
+    compounded_tax?: any | null,
+    date?: any | null,
+    expenseid?: any | null,
+    ext_invoiceid?: any | null,
+    ext_systemid?: any | null,
+    from_bulk_import?: any | null,
+    has_receipt?: any | null,
+    id?: any | null,
+    include_receipt?: any | null,
+    invoiceid?: any | null,
+    is_cogs?: any | null,
+    isduplicate?: any | null,
+    markup_percent?: any | null,
+    notes?: any | null,
+    profileid?: any | null,
+    projectid?: any | null,
+    staffid?: any | null,
+    status?: any | null,
+    taxAmount1?: {
+      amount?: any | null,
+      code?: any | null
+    } | null,
+    taxAmount2?: any | null,
+    taxName1?: any | null,
+    taxName2?: any | null,
+    taxPercent1?: any | null,
+    taxPercent2?: any | null,
+    transactionid?: any | null,
+    updated?: any | null,
+    vendor?: any | null,
+    vis_state?: any | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`expenses.get`
+
+Read one expense. (GET /accounting/account/&#123;accountId&#125;/expenses/expenses/&#123;expenseId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.expenses.get({ expenseId: '99881' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `expenseId` | `string \| number` | Yes | The expense id. |
+| `include` | `(attachment \| category \| expense_profile \| project \| account)[]` | No | Extra data to include: attachment (Includes attachment details assocatied with expense receipts); category (Include expense category in expense); expense_profile (Include expense profile info in expense); project (Include related projects in expense); account (Include account info in expense) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  account_name?: any | null,
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  background_jobid?: any | null,
+  bank_name?: any | null,
+  categoryid?: any | null,
+  clientid?: any | null,
+  compounded_tax?: any | null,
+  date?: any | null,
+  expenseid?: any | null,
+  ext_invoiceid?: any | null,
+  ext_systemid?: any | null,
+  from_bulk_import?: any | null,
+  has_receipt?: any | null,
+  id?: any | null,
+  include_receipt?: any | null,
+  invoiceid?: any | null,
+  is_cogs?: any | null,
+  isduplicate?: any | null,
+  markup_percent?: any | null,
+  notes?: any | null,
+  profileid?: any | null,
+  projectid?: any | null,
+  staffid?: any | null,
+  status?: any | null,
+  taxAmount1?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  taxAmount2?: any | null,
+  taxName1?: any | null,
+  taxName2?: any | null,
+  taxPercent1?: any | null,
+  taxPercent2?: any | null,
+  transactionid?: any | null,
+  updated?: any | null,
+  vendor?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+List expenses, newest first, with search filters, includes and paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.expenses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `search` | `object` | No | Search filters, sent as search[&lt;name&gt;]=&lt;value&gt;. |
+| `include` | `(attachment \| category \| expense_profile \| project \| account)[]` | No | Extra data to include: attachment (Includes attachment details assocatied with expense receipts); category (Include expense category in expense); expense_profile (Include expense profile info in expense); project (Include related projects in expense); account (Include account info in expense) |
+| `sort` | `string` | No | Sort field, `<field>_asc` or `<field>_desc`. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expenses` | `object[] \| null` | No | — |
+| `page` | `any \| null` | No | — |
+| `pages` | `any \| null` | No | — |
+| `per_page` | `any \| null` | No | — |
+| `total` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  account_name?: any | null,
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  attachment?: {
+    attachmentid?: any | null,
+    id?: any | null,
+    jwt?: any | null,
+    media_type?: any | null
+  } | null,
+  background_jobid?: any | null,
+  bank_name?: any | null,
+  category?: {
+    category?: any | null,
+    categoryid?: any | null,
+    created_at?: any | null,
+    id?: any | null,
+    is_cogs?: any | null,
+    is_editable?: any | null,
+    parentid?: any | null,
+    updated_at?: any | null,
+    vis_state?: any | null
+  } | null,
+  categoryid?: any | null,
+  clientid?: any | null,
+  compounded_tax?: any | null,
+  date?: any | null,
+  expense_profile?: any | null,
+  expenseid?: any | null,
+  ext_invoiceid?: any | null,
+  ext_systemid?: any | null,
+  from_bulk_import?: any | null,
+  has_receipt?: any | null,
+  id?: any | null,
+  include_receipt?: any | null,
+  invoiceid?: any | null,
+  is_cogs?: any | null,
+  isduplicate?: any | null,
+  markup_percent?: any | null,
+  notes?: any | null,
+  profileid?: any | null,
+  project?: any | null,
+  projectid?: any | null,
+  staffid?: any | null,
+  status?: any | null,
+  taxAmount1?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  taxAmount2?: any | null,
+  taxName1?: any | null,
+  taxName2?: any | null,
+  taxPercent1?: any | null,
+  taxPercent2?: any | null,
+  transactionid?: any | null,
+  updated?: any | null,
+  vendor?: any | null,
+  vis_state?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVendors
+
+`expenses.listVendors`
+
+List the vendor names used on expenses. (GET /accounting/account/&#123;accountId&#125;/expenses/vendors)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.expenses.listVendors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  account_name?: any | null,
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  background_jobid?: any | null,
+  bank_name?: any | null,
+  categoryid?: any | null,
+  clientid?: any | null,
+  compounded_tax?: any | null,
+  date?: any | null,
+  expenseid?: any | null,
+  ext_invoiceid?: any | null,
+  ext_systemid?: any | null,
+  from_bulk_import?: any | null,
+  has_receipt?: any | null,
+  id?: any | null,
+  include_receipt?: any | null,
+  invoiceid?: any | null,
+  is_cogs?: any | null,
+  isduplicate?: any | null,
+  markup_percent?: any | null,
+  notes?: any | null,
+  profileid?: any | null,
+  projectid?: any | null,
+  staffid?: any | null,
+  status?: any | null,
+  taxAmount1?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  taxAmount2?: any | null,
+  taxName1?: any | null,
+  taxName2?: any | null,
+  taxPercent1?: any | null,
+  taxPercent2?: any | null,
+  transactionid?: any | null,
+  updated?: any | null,
+  vendor?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summaries
+
+`expenses.summaries`
+
+Read expense totals grouped by category and period.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.expenses.summaries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `search` | `object` | No | Search filters, sent as search[&lt;name&gt;]=&lt;value&gt;. |
+| `sort` | `string` | No | Sort field, `<field>_asc` or `<field>_desc`. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summaries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summaries full type">
+
+```text
+{
+  amounts?: {
+    amount?: any | null,
+    code?: any | null,
+    count?: any | null
+  }[] | null,
+  counts?: any | null,
+  id?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`expenses.update`
+
+Change fields of a expense. FreshBooks updates one phase of fields per call: send vis_state on its own.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.expenses.update({
+	expenseId: '99881',
+	expense: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `expenseId` | `string \| number` | Yes | The expense id. |
+| `include` | `(attachment \| category \| expense_profile \| project \| account)[]` | No | Extra data to include: attachment (Includes attachment details assocatied with expense receipts); category (Include expense category in expense); expense_profile (Include expense profile info in expense); project (Include related projects in expense); account (Include account info in expense) |
+| `expense` | `object` | Yes | The expense fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  vendor?: any,
+  transactionid?: any,
+  status?: any,
+  has_receipt?: any,
+  always_remember?: any,
+  is_cogs?: any,
+  account_name?: any,
+  include_receipt?: any,
+  amount?: {
+    amount?: any,
+    code?: any
+  },
+  notes?: any,
+  date?: any,
+  staffid?: any,
+  author_name?: any,
+  taxName1?: any,
+  taxName2?: any,
+  taxAmount1?: {
+    amount?: any,
+    code?: any
+  },
+  taxPercent1?: any,
+  taxPercent2?: any,
+  markup_percent?: any,
+  invoiceid?: any,
+  attachment?: {
+    jwt?: any,
+    media_type?: any,
+    expenseid?: any
+  },
+  categoryid?: any,
+  clientid?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expense full type">
+
+```text
+{
+  account_name?: any | null,
+  accountid?: any | null,
+  accounting_systemid?: any | null,
+  amount?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  background_jobid?: any | null,
+  bank_name?: any | null,
+  categoryid?: any | null,
+  clientid?: any | null,
+  compounded_tax?: any | null,
+  date?: any | null,
+  expenseid?: any | null,
+  ext_invoiceid?: any | null,
+  ext_systemid?: any | null,
+  from_bulk_import?: any | null,
+  has_receipt?: any | null,
+  id?: any | null,
+  include_receipt?: any | null,
+  invoiceid?: any | null,
+  is_cogs?: any | null,
+  isduplicate?: any | null,
+  markup_percent?: any | null,
+  notes?: any | null,
+  profileid?: any | null,
+  projectid?: any | null,
+  staffid?: any | null,
+  status?: any | null,
+  taxAmount1?: {
+    amount?: any | null,
+    code?: any | null
+  } | null,
+  taxAmount2?: any | null,
+  taxName1?: any | null,
+  taxName2?: any | null,
+  taxPercent1?: any | null,
+  taxPercent2?: any | null,
+  transactionid?: any | null,
+  updated?: any | null,
+  vendor?: any | null,
+  vis_state?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

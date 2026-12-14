@@ -1,0 +1,1008 @@
+---
+title: "Bird API: Email Mailboxes"
+sidebarTitle: "Email Mailboxes"
+description: "Bird API reference for Email Mailboxes: 12 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMailbox
+
+`emailMailboxes.createMailbox`
+
+Create a mailbox using the Bird API.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailMailboxes.createMailbox({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `local_part` | `string` | No | The local part of the mailbox address (the part before `@`). Letters, digits, dots, underscores, and hyphens. Stored lowercase. On the shared `inbox.ai` domain, separators must sit between letters or digits. Leading, trailing, and repeated separators are not allowed. Reserved names such as `postmaster` and `abuse` are unavailable. Choosing your own local part uses one of your plan's custom-handle allowance slots; generated addresses remain available. Omit this field to generate a random local part. |
+| `domain` | `string` | No | The domain the address lives under. Defaults to `inbox.ai`, our shared mailbox domain. Creating a mailbox claims the shared address for your organization on a first-come, first-served basis. The address remains reserved to your organization after the mailbox is deleted. You can instead use one of your own domains. On a domain enabled for receiving, mail arrives directly. On a domain this workspace has verified (its `status` is `verified`) that is not set up for receiving, the mailbox gets a `forwarding_address`: forward mail for the address there from your current email provider, with no MX change. If another workspace receives the domain's mail, creation fails with `E17009`. |
+| `name` | `string` | No | Optional sender name recipients see in the From header of outgoing mail. We recommend setting it so recipients can recognize the sender. Must contain a non-whitespace character and cannot contain carriage returns or line feeds. |
+| `display_name` | `string` | No | Name shown to your team in the dashboard and tools. Defaults to `name` when omitted. |
+| `default_reply_to` | `string` | No | Default `Reply-To` address stamped on mail sent from this mailbox. |
+| `receive_policy` | `open \| replies_only \| allowlist \| drop` | No | Which inbound mail the mailbox accepts: - `open`: Accepts everything not blocked by a rule. - `replies_only`: Accepts only replies to messages this mailbox has sent. A reply must match a message the mailbox sent. Landing in an existing thread by itself does not count. - `allowlist`: Accepts only senders matching an allow rule. - `drop`: Stores nothing. |
+| `retention_tier` | `30d \| 90d \| 1y` | No | How long message metadata, extracted text, and attachments are kept. Original bodies and inbound raw MIME are limited to 30 days on every tier. Longer tiers require a plan that includes them. |
+| `metadata` | `object` | No | Your own key/value data to attach to the mailbox. Up to 2 KB. Keys starting with `__bird` are reserved. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `address` | `string \| null` | No | The mailbox's email address. Immutable once created. |
+| `forwarding_address` | `string \| null \| null` | No | An address we generate on our receiving domain, either when the mailbox is created on a domain not set up for receiving with us or later, when you set up forwarding for the mailbox. Forward mail for `address` here from your current email provider, and it lands in this mailbox. Replies still go out from `address`. Immutable once set. It stops receiving while the mailbox is deleted, works again with the same value after a restore, and keeps working if you later enable or disable receiving on the domain. `null` until set up; always `null` on the shared domain, which receives directly. |
+| `name` | `string \| null \| null` | No | Optional sender name recipients see in the From header of outgoing mail. We recommend setting it so recipients can recognize the sender. `null` when unset. |
+| `display_name` | `string \| null \| null` | No | Name shown to your team in the dashboard and tools. Defaults to `name` when no override is set. |
+| `default_reply_to` | `string \| null \| null` | No | Default `Reply-To` address stamped on mail sent from this mailbox. `null` when unset. |
+| `receive_policy` | `string \| null` | No | Which inbound mail the mailbox accepts: - `open`: Accepts everything not blocked by a rule. - `replies_only`: Accepts only replies to messages this mailbox has sent. A reply must match a message the mailbox sent. Landing in an existing thread by itself does not count. - `allowlist`: Accepts only senders matching an allow rule. Replies to prior outbound mail are always admitted unless blocked. - `drop`: Stores nothing. |
+| `state` | `string \| null` | No | Lifecycle state. `active` means the mailbox can send, receive, and expose conversations. `suspended` pauses sending, conversation reads, and events; inbound mail is retained with the `blocked` label until you resume it. |
+| `channel` | `string \| null` | No | The channel this mailbox receives on. Always `email`. |
+| `owner` | `object \| null` | No | The principal that owns the mailbox. Always the workspace. |
+| `inbound_address_id` | `string \| null` | No | — |
+| `retention_tier` | `string \| null` | No | How long message metadata, extracted text, and attachments are kept. Original bodies and inbound raw MIME are limited to 30 days on every tier. |
+| `message_count` | `number \| null` | No | Number of retained messages across all threads. |
+| `thread_count` | `number \| null` | No | Number of retained threads. |
+| `size_bytes` | `number \| null` | No | Stored bytes across the mailbox's retained messages: subject, preview, extracted text, and attachment bytes. Message bodies and raw MIME expire after 30 days and do not count. Maintained with each message written or deleted, so the value is current; messages stored before the counter existed are not counted. |
+| `unread_thread_count` | `number \| null \| null` | No | Number of threads with unread messages in this mailbox, excluding trash. `null` on create/update responses. |
+| `metadata` | `object \| null` | No | Your own key/value data attached to the mailbox. Up to 2 KB. Keys starting with `__bird` are reserved. |
+| `local_part_generated` | `boolean \| null` | No | Whether we generated the local part of the address. `false` means a custom handle was chosen at creation. On the shared `inbox.ai` domain a custom handle counts against your plan's custom-handle allowance. |
+| `last_message_at` | `string \| null \| null` | No | When the mailbox last sent or received a message. Bird records this activity from 26 August 2026, so compare `null` with `created_at`: a mailbox created after that date has had no activity, while an older one has had none since that date. |
+| `created_at` | `string \| null` | No | When the mailbox was created. |
+| `updated_at` | `string \| null` | No | When the mailbox was last updated. |
+| `deleted_at` | `string \| null \| null` | No | When the mailbox was deleted, or `null` if active. Deletion stops receiving; restore is available for 30 days unless permanent erasure has started. |
+| `next` | `object[] \| null` | No | What to do next with this mailbox. The response that creates it suggests subscribing to the mail it receives. Forwarding-address setup suggests configuring the email provider. Create and update responses recommend setting the sender name when it is unset. Other single-mailbox responses return an empty list, and lists omit this field. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMailboxForwardingAddress
+
+`emailMailboxes.createMailboxForwardingAddress`
+
+Create a mailbox forwarding address.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailMailboxes.createMailboxForwardingAddress({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `address` | `string \| null` | No | The mailbox's email address. Immutable once created. |
+| `forwarding_address` | `string \| null \| null` | No | An address we generate on our receiving domain, either when the mailbox is created on a domain not set up for receiving with us or later, when you set up forwarding for the mailbox. Forward mail for `address` here from your current email provider, and it lands in this mailbox. Replies still go out from `address`. Immutable once set. It stops receiving while the mailbox is deleted, works again with the same value after a restore, and keeps working if you later enable or disable receiving on the domain. `null` until set up; always `null` on the shared domain, which receives directly. |
+| `name` | `string \| null \| null` | No | Optional sender name recipients see in the From header of outgoing mail. We recommend setting it so recipients can recognize the sender. `null` when unset. |
+| `display_name` | `string \| null \| null` | No | Name shown to your team in the dashboard and tools. Defaults to `name` when no override is set. |
+| `default_reply_to` | `string \| null \| null` | No | Default `Reply-To` address stamped on mail sent from this mailbox. `null` when unset. |
+| `receive_policy` | `string \| null` | No | Which inbound mail the mailbox accepts: - `open`: Accepts everything not blocked by a rule. - `replies_only`: Accepts only replies to messages this mailbox has sent. A reply must match a message the mailbox sent. Landing in an existing thread by itself does not count. - `allowlist`: Accepts only senders matching an allow rule. Replies to prior outbound mail are always admitted unless blocked. - `drop`: Stores nothing. |
+| `state` | `string \| null` | No | Lifecycle state. `active` means the mailbox can send, receive, and expose conversations. `suspended` pauses sending, conversation reads, and events; inbound mail is retained with the `blocked` label until you resume it. |
+| `channel` | `string \| null` | No | The channel this mailbox receives on. Always `email`. |
+| `owner` | `object \| null` | No | The principal that owns the mailbox. Always the workspace. |
+| `inbound_address_id` | `string \| null` | No | — |
+| `retention_tier` | `string \| null` | No | How long message metadata, extracted text, and attachments are kept. Original bodies and inbound raw MIME are limited to 30 days on every tier. |
+| `message_count` | `number \| null` | No | Number of retained messages across all threads. |
+| `thread_count` | `number \| null` | No | Number of retained threads. |
+| `size_bytes` | `number \| null` | No | Stored bytes across the mailbox's retained messages: subject, preview, extracted text, and attachment bytes. Message bodies and raw MIME expire after 30 days and do not count. Maintained with each message written or deleted, so the value is current; messages stored before the counter existed are not counted. |
+| `unread_thread_count` | `number \| null \| null` | No | Number of threads with unread messages in this mailbox, excluding trash. `null` on create/update responses. |
+| `metadata` | `object \| null` | No | Your own key/value data attached to the mailbox. Up to 2 KB. Keys starting with `__bird` are reserved. |
+| `local_part_generated` | `boolean \| null` | No | Whether we generated the local part of the address. `false` means a custom handle was chosen at creation. On the shared `inbox.ai` domain a custom handle counts against your plan's custom-handle allowance. |
+| `last_message_at` | `string \| null \| null` | No | When the mailbox last sent or received a message. Bird records this activity from 26 August 2026, so compare `null` with `created_at`: a mailbox created after that date has had no activity, while an older one has had none since that date. |
+| `created_at` | `string \| null` | No | When the mailbox was created. |
+| `updated_at` | `string \| null` | No | When the mailbox was last updated. |
+| `deleted_at` | `string \| null \| null` | No | When the mailbox was deleted, or `null` if active. Deletion stops receiving; restore is available for 30 days unless permanent erasure has started. |
+| `next` | `object[] \| null` | No | What to do next with this mailbox. The response that creates it suggests subscribing to the mail it receives. Forwarding-address setup suggests configuring the email provider. Create and update responses recommend setting the sender name when it is unset. Other single-mailbox responses return an empty list, and lists omit this field. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMailboxReceiveRule
+
+`emailMailboxes.createMailboxReceiveRule`
+
+Create a receive rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailMailboxes.createMailboxReceiveRule({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', action: 'allow', entry: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `action` | `allow \| block` | Yes | What the rule does when it matches. Block rules always win. To flip an entry's action, delete the existing rule and re-create it. |
+| `entry` | `string` | Yes | The sender address (`alice@example.com`) or domain (`example.com`) to match. Domains also match their subdomains. Stored lowercase. |
+| `note` | `string` | No | Your own note about why the rule exists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `action` | `string \| null` | No | What the rule does when it matches. Block rules always win: over allow rules and over the reply admission on allowlist mailboxes. |
+| `entry` | `string \| null` | No | The sender address or domain the rule matches. Domains also match their subdomains. |
+| `entry_type` | `string \| null` | No | Whether the entry is a full address or a domain. |
+| `note` | `string \| null \| null` | No | Your own note about why the rule exists. `null` when unset. |
+| `created_at` | `string \| null` | No | When the rule was created. |
+
+
+
+---
+
+## createRestoreMailbox
+
+`emailMailboxes.createRestoreMailbox`
+
+Restore a deleted mailbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailMailboxes.createRestoreMailbox({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `address` | `string \| null` | No | The mailbox's email address. Immutable once created. |
+| `forwarding_address` | `string \| null \| null` | No | An address we generate on our receiving domain, either when the mailbox is created on a domain not set up for receiving with us or later, when you set up forwarding for the mailbox. Forward mail for `address` here from your current email provider, and it lands in this mailbox. Replies still go out from `address`. Immutable once set. It stops receiving while the mailbox is deleted, works again with the same value after a restore, and keeps working if you later enable or disable receiving on the domain. `null` until set up; always `null` on the shared domain, which receives directly. |
+| `name` | `string \| null \| null` | No | Optional sender name recipients see in the From header of outgoing mail. We recommend setting it so recipients can recognize the sender. `null` when unset. |
+| `display_name` | `string \| null \| null` | No | Name shown to your team in the dashboard and tools. Defaults to `name` when no override is set. |
+| `default_reply_to` | `string \| null \| null` | No | Default `Reply-To` address stamped on mail sent from this mailbox. `null` when unset. |
+| `receive_policy` | `string \| null` | No | Which inbound mail the mailbox accepts: - `open`: Accepts everything not blocked by a rule. - `replies_only`: Accepts only replies to messages this mailbox has sent. A reply must match a message the mailbox sent. Landing in an existing thread by itself does not count. - `allowlist`: Accepts only senders matching an allow rule. Replies to prior outbound mail are always admitted unless blocked. - `drop`: Stores nothing. |
+| `state` | `string \| null` | No | Lifecycle state. `active` means the mailbox can send, receive, and expose conversations. `suspended` pauses sending, conversation reads, and events; inbound mail is retained with the `blocked` label until you resume it. |
+| `channel` | `string \| null` | No | The channel this mailbox receives on. Always `email`. |
+| `owner` | `object \| null` | No | The principal that owns the mailbox. Always the workspace. |
+| `inbound_address_id` | `string \| null` | No | — |
+| `retention_tier` | `string \| null` | No | How long message metadata, extracted text, and attachments are kept. Original bodies and inbound raw MIME are limited to 30 days on every tier. |
+| `message_count` | `number \| null` | No | Number of retained messages across all threads. |
+| `thread_count` | `number \| null` | No | Number of retained threads. |
+| `size_bytes` | `number \| null` | No | Stored bytes across the mailbox's retained messages: subject, preview, extracted text, and attachment bytes. Message bodies and raw MIME expire after 30 days and do not count. Maintained with each message written or deleted, so the value is current; messages stored before the counter existed are not counted. |
+| `unread_thread_count` | `number \| null \| null` | No | Number of threads with unread messages in this mailbox, excluding trash. `null` on create/update responses. |
+| `metadata` | `object \| null` | No | Your own key/value data attached to the mailbox. Up to 2 KB. Keys starting with `__bird` are reserved. |
+| `local_part_generated` | `boolean \| null` | No | Whether we generated the local part of the address. `false` means a custom handle was chosen at creation. On the shared `inbox.ai` domain a custom handle counts against your plan's custom-handle allowance. |
+| `last_message_at` | `string \| null \| null` | No | When the mailbox last sent or received a message. Bird records this activity from 26 August 2026, so compare `null` with `created_at`: a mailbox created after that date has had no activity, while an older one has had none since that date. |
+| `created_at` | `string \| null` | No | When the mailbox was created. |
+| `updated_at` | `string \| null` | No | When the mailbox was last updated. |
+| `deleted_at` | `string \| null \| null` | No | When the mailbox was deleted, or `null` if active. Deletion stops receiving; restore is available for 30 days unless permanent erasure has started. |
+| `next` | `object[] \| null` | No | What to do next with this mailbox. The response that creates it suggests subscribing to the mail it receives. Forwarding-address setup suggests configuring the email provider. Create and update responses recommend setting the sender name when it is unset. Other single-mailbox responses return an empty list, and lists omit this field. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMailbox
+
+`emailMailboxes.deleteMailbox`
+
+Delete a mailbox using the Bird API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.emailMailboxes.deleteMailbox({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMailboxReceiveRule
+
+`emailMailboxes.deleteMailboxReceiveRule`
+
+Delete a receive rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.emailMailboxes.deleteMailboxReceiveRule({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', rule_id: 'erl_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `rule_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## getMailbox
+
+`emailMailboxes.getMailbox`
+
+Get a mailbox using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailMailboxes.getMailbox({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `address` | `string \| null` | No | The mailbox's email address. Immutable once created. |
+| `forwarding_address` | `string \| null \| null` | No | An address we generate on our receiving domain, either when the mailbox is created on a domain not set up for receiving with us or later, when you set up forwarding for the mailbox. Forward mail for `address` here from your current email provider, and it lands in this mailbox. Replies still go out from `address`. Immutable once set. It stops receiving while the mailbox is deleted, works again with the same value after a restore, and keeps working if you later enable or disable receiving on the domain. `null` until set up; always `null` on the shared domain, which receives directly. |
+| `name` | `string \| null \| null` | No | Optional sender name recipients see in the From header of outgoing mail. We recommend setting it so recipients can recognize the sender. `null` when unset. |
+| `display_name` | `string \| null \| null` | No | Name shown to your team in the dashboard and tools. Defaults to `name` when no override is set. |
+| `default_reply_to` | `string \| null \| null` | No | Default `Reply-To` address stamped on mail sent from this mailbox. `null` when unset. |
+| `receive_policy` | `string \| null` | No | Which inbound mail the mailbox accepts: - `open`: Accepts everything not blocked by a rule. - `replies_only`: Accepts only replies to messages this mailbox has sent. A reply must match a message the mailbox sent. Landing in an existing thread by itself does not count. - `allowlist`: Accepts only senders matching an allow rule. Replies to prior outbound mail are always admitted unless blocked. - `drop`: Stores nothing. |
+| `state` | `string \| null` | No | Lifecycle state. `active` means the mailbox can send, receive, and expose conversations. `suspended` pauses sending, conversation reads, and events; inbound mail is retained with the `blocked` label until you resume it. |
+| `channel` | `string \| null` | No | The channel this mailbox receives on. Always `email`. |
+| `owner` | `object \| null` | No | The principal that owns the mailbox. Always the workspace. |
+| `inbound_address_id` | `string \| null` | No | — |
+| `retention_tier` | `string \| null` | No | How long message metadata, extracted text, and attachments are kept. Original bodies and inbound raw MIME are limited to 30 days on every tier. |
+| `message_count` | `number \| null` | No | Number of retained messages across all threads. |
+| `thread_count` | `number \| null` | No | Number of retained threads. |
+| `size_bytes` | `number \| null` | No | Stored bytes across the mailbox's retained messages: subject, preview, extracted text, and attachment bytes. Message bodies and raw MIME expire after 30 days and do not count. Maintained with each message written or deleted, so the value is current; messages stored before the counter existed are not counted. |
+| `unread_thread_count` | `number \| null \| null` | No | Number of threads with unread messages in this mailbox, excluding trash. `null` on create/update responses. |
+| `metadata` | `object \| null` | No | Your own key/value data attached to the mailbox. Up to 2 KB. Keys starting with `__bird` are reserved. |
+| `local_part_generated` | `boolean \| null` | No | Whether we generated the local part of the address. `false` means a custom handle was chosen at creation. On the shared `inbox.ai` domain a custom handle counts against your plan's custom-handle allowance. |
+| `last_message_at` | `string \| null \| null` | No | When the mailbox last sent or received a message. Bird records this activity from 26 August 2026, so compare `null` with `created_at`: a mailbox created after that date has had no activity, while an older one has had none since that date. |
+| `created_at` | `string \| null` | No | When the mailbox was created. |
+| `updated_at` | `string \| null` | No | When the mailbox was last updated. |
+| `deleted_at` | `string \| null \| null` | No | When the mailbox was deleted, or `null` if active. Deletion stops receiving; restore is available for 30 days unless permanent erasure has started. |
+| `next` | `object[] \| null` | No | What to do next with this mailbox. The response that creates it suggests subscribing to the mail it receives. Forwarding-address setup suggests configuring the email provider. Create and update responses recommend setting the sender name when it is unset. Other single-mailbox responses return an empty list, and lists omit this field. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxStats
+
+`emailMailboxes.getMailboxStats`
+
+Get mailbox email statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailMailboxes.getMailboxStats({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `from` | `string` | No | Inclusive start of the window: a calendar day (`YYYY-MM-DD`, `day` granularity only) or an RFC 3339 instant rounded down to the hour (`hour` granularity only). Interpreted in `timezone`, or in UTC when `timezone` is omitted. A numeric UTC offset is rejected when `timezone` is set; use a calendar day or a `Z` (UTC) instant. Must use the same form as `to`. Defaults to 30 days before `to` at `day` granularity and 7 days before `to` at `hour`, when omitted. |
+| `to` | `string` | No | Inclusive end of the window: a calendar day (`YYYY-MM-DD`, `day` granularity only) or an RFC 3339 instant rounded down to the hour (`hour` granularity only). Interpreted in `timezone`, or in UTC when `timezone` is omitted. A numeric UTC offset is rejected when `timezone` is set; use a calendar day or a `Z` (UTC) instant. Must use the same form as `from`. Defaults to today (day) or the current hour (hour) in that timezone when omitted. Window may not exceed 365 days at `day` or 30 days at `hour` granularity. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `granularity` | `day \| hour` | No | Granularity of the series: `day` (default) or `hour`. Echoed back as `period.grain`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window and bucket grain the response covers, echoed from the request, plus the freshness boundary the data is current to. |
+| `summary` | `object \| null` | No | Single-row aggregate of the mailbox's email activity across the full requested period. Counts use each field's message, recipient, or event identity across the whole window. Repeat opens, clicks, and unsubscribes from the same recipient contribute as separate events; unique engagement fields count distinct recipients. Adding per-bucket distinct counts can overstate the summary. Latency percentiles are computed across the whole period. Rates are `null` when their denominator is zero. |
+| `data` | `object[] \| null` | No | One row per bucket in the period, in chronological order. Buckets with no activity are included with zero counts. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  grain?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  sends_accepted?: number | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  received?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bucket?: string | null,
+  sends_accepted?: number | null,
+  delivery?: {
+    accepted?: number | null,
+    processed?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    bounces?: {
+      hard?: number | null,
+      soft?: number | null,
+      admin?: number | null,
+      block?: number | null,
+      undetermined?: number | null,
+      hard_rate?: number | null | null,
+      soft_rate?: number | null | null,
+      admin_rate?: number | null | null,
+      block_rate?: number | null | null,
+      undetermined_rate?: number | null | null
+    } | null,
+    complained?: number | null,
+    deferred?: number | null,
+    rejected?: number | null,
+    oob_bounces?: number | null,
+    effective_delivered?: number | null,
+    all_bounces?: number | null,
+    oob_rate?: number | null | null,
+    delivery_rate?: number | null | null,
+    bounce_rate?: number | null | null,
+    complaint_rate?: number | null | null
+  } | null,
+  engagement?: {
+    opens?: number | null,
+    opens_non_prefetched?: number | null,
+    unique_opens?: number | null,
+    unique_opens_non_prefetched?: number | null,
+    clicks?: number | null,
+    unique_clicks?: number | null,
+    unsubscribes?: number | null,
+    open_rate?: number | null | null,
+    click_rate?: number | null | null,
+    unsubscribe_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    delivery?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null,
+    total?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  received?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emailMailboxes.list`
+
+List mailboxes using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailMailboxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | No | Filter to the mailbox with exactly this address. |
+| `q` | `string` | No | Case-insensitive substring match on the mailbox's `address`, `name`, or `display_name`. |
+| `state` | `active \| suspended` | No | Return only `active` or `suspended` mailboxes. Use `include_deleted` for restorable deleted mailboxes. |
+| `domain` | `string` | No | Filter to mailboxes whose address is on this domain. |
+| `include_deleted` | `boolean` | No | Include mailboxes deleted within their 30-day restore window. Defaults to false, so only active and suspended mailboxes are returned. A deleted mailbox has `deleted_at` set. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  address?: string | null,
+  forwarding_address?: string | null | null,
+  name?: string | null | null,
+  display_name?: string | null | null,
+  default_reply_to?: string | null | null,
+  receive_policy?: string | null,
+  state?: string | null,
+  channel?: string | null,
+  owner?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  inbound_address_id?: string | null,
+  retention_tier?: string | null,
+  message_count?: number | null,
+  thread_count?: number | null,
+  size_bytes?: number | null,
+  unread_thread_count?: number | null | null,
+  metadata?: {
+  } | null,
+  local_part_generated?: boolean | null,
+  last_message_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMailboxReceiveRules
+
+`emailMailboxes.listMailboxReceiveRules`
+
+List receive rules using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailMailboxes.listMailboxReceiveRules({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `action` | `allow \| block` | No | Return only `allow` or `block` rules; omit to return both actions. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  action?: string | null,
+  entry?: string | null,
+  entry_type?: string | null,
+  note?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeMailbox
+
+`emailMailboxes.resumeMailbox`
+
+Resume a suspended mailbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailMailboxes.resumeMailbox({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `address` | `string \| null` | No | The mailbox's email address. Immutable once created. |
+| `forwarding_address` | `string \| null \| null` | No | An address we generate on our receiving domain, either when the mailbox is created on a domain not set up for receiving with us or later, when you set up forwarding for the mailbox. Forward mail for `address` here from your current email provider, and it lands in this mailbox. Replies still go out from `address`. Immutable once set. It stops receiving while the mailbox is deleted, works again with the same value after a restore, and keeps working if you later enable or disable receiving on the domain. `null` until set up; always `null` on the shared domain, which receives directly. |
+| `name` | `string \| null \| null` | No | Optional sender name recipients see in the From header of outgoing mail. We recommend setting it so recipients can recognize the sender. `null` when unset. |
+| `display_name` | `string \| null \| null` | No | Name shown to your team in the dashboard and tools. Defaults to `name` when no override is set. |
+| `default_reply_to` | `string \| null \| null` | No | Default `Reply-To` address stamped on mail sent from this mailbox. `null` when unset. |
+| `receive_policy` | `string \| null` | No | Which inbound mail the mailbox accepts: - `open`: Accepts everything not blocked by a rule. - `replies_only`: Accepts only replies to messages this mailbox has sent. A reply must match a message the mailbox sent. Landing in an existing thread by itself does not count. - `allowlist`: Accepts only senders matching an allow rule. Replies to prior outbound mail are always admitted unless blocked. - `drop`: Stores nothing. |
+| `state` | `string \| null` | No | Lifecycle state. `active` means the mailbox can send, receive, and expose conversations. `suspended` pauses sending, conversation reads, and events; inbound mail is retained with the `blocked` label until you resume it. |
+| `channel` | `string \| null` | No | The channel this mailbox receives on. Always `email`. |
+| `owner` | `object \| null` | No | The principal that owns the mailbox. Always the workspace. |
+| `inbound_address_id` | `string \| null` | No | — |
+| `retention_tier` | `string \| null` | No | How long message metadata, extracted text, and attachments are kept. Original bodies and inbound raw MIME are limited to 30 days on every tier. |
+| `message_count` | `number \| null` | No | Number of retained messages across all threads. |
+| `thread_count` | `number \| null` | No | Number of retained threads. |
+| `size_bytes` | `number \| null` | No | Stored bytes across the mailbox's retained messages: subject, preview, extracted text, and attachment bytes. Message bodies and raw MIME expire after 30 days and do not count. Maintained with each message written or deleted, so the value is current; messages stored before the counter existed are not counted. |
+| `unread_thread_count` | `number \| null \| null` | No | Number of threads with unread messages in this mailbox, excluding trash. `null` on create/update responses. |
+| `metadata` | `object \| null` | No | Your own key/value data attached to the mailbox. Up to 2 KB. Keys starting with `__bird` are reserved. |
+| `local_part_generated` | `boolean \| null` | No | Whether we generated the local part of the address. `false` means a custom handle was chosen at creation. On the shared `inbox.ai` domain a custom handle counts against your plan's custom-handle allowance. |
+| `last_message_at` | `string \| null \| null` | No | When the mailbox last sent or received a message. Bird records this activity from 26 August 2026, so compare `null` with `created_at`: a mailbox created after that date has had no activity, while an older one has had none since that date. |
+| `created_at` | `string \| null` | No | When the mailbox was created. |
+| `updated_at` | `string \| null` | No | When the mailbox was last updated. |
+| `deleted_at` | `string \| null \| null` | No | When the mailbox was deleted, or `null` if active. Deletion stops receiving; restore is available for 30 days unless permanent erasure has started. |
+| `next` | `object[] \| null` | No | What to do next with this mailbox. The response that creates it suggests subscribing to the mail it receives. Forwarding-address setup suggests configuring the email provider. Create and update responses recommend setting the sender name when it is unset. Other single-mailbox responses return an empty list, and lists omit this field. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMailbox
+
+`emailMailboxes.updateMailbox`
+
+Update a mailbox using the Bird API.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailMailboxes.updateMailbox({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `confirm` | `boolean` | No | Set to `true` when lowering `retention_tier` would make remembered messages older than the new cutoff eligible for deletion. The request is rejected without it in that case. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string \| null` | No | Optional sender name recipients see in the From header of outgoing mail. We recommend setting it so recipients can recognize the sender. Must contain a non-whitespace character and cannot contain carriage returns or line feeds. `null` clears it. |
+| `display_name` | `string \| null` | No | Name shown to your team in the dashboard and tools. `null` clears the override and uses `name`. |
+| `default_reply_to` | `string \| null` | No | Default `Reply-To` address stamped on mail sent from this mailbox. `null` clears it. |
+| `receive_policy` | `open \| replies_only \| allowlist \| drop` | No | Which inbound mail the mailbox accepts: - `open`: Accepts everything not blocked by a rule. - `replies_only`: Accepts only replies to messages this mailbox has sent. A reply must match a message the mailbox sent. Landing in an existing thread by itself does not count. - `allowlist`: Accepts only senders matching an allow rule. - `drop`: Stores nothing. |
+| `retention_tier` | `30d \| 90d \| 1y` | No | How long message metadata, extracted text, and attachments are kept. Original bodies and inbound raw MIME are limited to 30 days on every tier. Longer tiers require a plan that includes them. Lowering the tier requires `confirm=true` when messages would be affected; accepted changes hide those messages immediately. Deletion waits at least ten minutes and until the retention update finishes. |
+| `metadata` | `object` | No | Replaces the mailbox's key/value data. Up to 2 KB. Keys starting with `__bird` are reserved. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `address` | `string \| null` | No | The mailbox's email address. Immutable once created. |
+| `forwarding_address` | `string \| null \| null` | No | An address we generate on our receiving domain, either when the mailbox is created on a domain not set up for receiving with us or later, when you set up forwarding for the mailbox. Forward mail for `address` here from your current email provider, and it lands in this mailbox. Replies still go out from `address`. Immutable once set. It stops receiving while the mailbox is deleted, works again with the same value after a restore, and keeps working if you later enable or disable receiving on the domain. `null` until set up; always `null` on the shared domain, which receives directly. |
+| `name` | `string \| null \| null` | No | Optional sender name recipients see in the From header of outgoing mail. We recommend setting it so recipients can recognize the sender. `null` when unset. |
+| `display_name` | `string \| null \| null` | No | Name shown to your team in the dashboard and tools. Defaults to `name` when no override is set. |
+| `default_reply_to` | `string \| null \| null` | No | Default `Reply-To` address stamped on mail sent from this mailbox. `null` when unset. |
+| `receive_policy` | `string \| null` | No | Which inbound mail the mailbox accepts: - `open`: Accepts everything not blocked by a rule. - `replies_only`: Accepts only replies to messages this mailbox has sent. A reply must match a message the mailbox sent. Landing in an existing thread by itself does not count. - `allowlist`: Accepts only senders matching an allow rule. Replies to prior outbound mail are always admitted unless blocked. - `drop`: Stores nothing. |
+| `state` | `string \| null` | No | Lifecycle state. `active` means the mailbox can send, receive, and expose conversations. `suspended` pauses sending, conversation reads, and events; inbound mail is retained with the `blocked` label until you resume it. |
+| `channel` | `string \| null` | No | The channel this mailbox receives on. Always `email`. |
+| `owner` | `object \| null` | No | The principal that owns the mailbox. Always the workspace. |
+| `inbound_address_id` | `string \| null` | No | — |
+| `retention_tier` | `string \| null` | No | How long message metadata, extracted text, and attachments are kept. Original bodies and inbound raw MIME are limited to 30 days on every tier. |
+| `message_count` | `number \| null` | No | Number of retained messages across all threads. |
+| `thread_count` | `number \| null` | No | Number of retained threads. |
+| `size_bytes` | `number \| null` | No | Stored bytes across the mailbox's retained messages: subject, preview, extracted text, and attachment bytes. Message bodies and raw MIME expire after 30 days and do not count. Maintained with each message written or deleted, so the value is current; messages stored before the counter existed are not counted. |
+| `unread_thread_count` | `number \| null \| null` | No | Number of threads with unread messages in this mailbox, excluding trash. `null` on create/update responses. |
+| `metadata` | `object \| null` | No | Your own key/value data attached to the mailbox. Up to 2 KB. Keys starting with `__bird` are reserved. |
+| `local_part_generated` | `boolean \| null` | No | Whether we generated the local part of the address. `false` means a custom handle was chosen at creation. On the shared `inbox.ai` domain a custom handle counts against your plan's custom-handle allowance. |
+| `last_message_at` | `string \| null \| null` | No | When the mailbox last sent or received a message. Bird records this activity from 26 August 2026, so compare `null` with `created_at`: a mailbox created after that date has had no activity, while an older one has had none since that date. |
+| `created_at` | `string \| null` | No | When the mailbox was created. |
+| `updated_at` | `string \| null` | No | When the mailbox was last updated. |
+| `deleted_at` | `string \| null \| null` | No | When the mailbox was deleted, or `null` if active. Deletion stops receiving; restore is available for 30 days unless permanent erasure has started. |
+| `next` | `object[] \| null` | No | What to do next with this mailbox. The response that creates it suggests subscribing to the mail it receives. Forwarding-address setup suggests configuring the email provider. Create and update responses recommend setting the sender name when it is unset. Other single-mailbox responses return an empty list, and lists omit this field. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

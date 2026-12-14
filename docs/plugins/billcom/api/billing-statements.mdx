@@ -1,0 +1,141 @@
+---
+title: "BILL API: Billing Statements"
+sidebarTitle: "Billing Statements"
+description: "BILL API reference for Billing Statements: 2 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`billingStatements.get`
+
+Get details about a billing statement for the organization. BILL generates a monthly billing invoice statement for all the billing activities in the organization. From the response, use `downloadLink` in a GET request to download a billing statement. The download links may open the statement for anyone who has them, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.billingStatements.get({ organizationId: '00802DEVKGROHKDIY4zy', billingStatementId: '0S001XKQZWRTLPJM9c3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | BILL-generated ID of the organization. The value begins with `008`. |
+| `billingStatementId` | `string` | Yes | BILL-generated ID of the billing statement. The value begins with `0S0`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the billing statement. The value begins with `0S0`. |
+| `invoiceNumber` | `string \| null` | No | Billing invoice number |
+| `invoiceDate` | `string \| null` | No | Billing invoice date |
+| `description` | `string \| null` | No | Billing invoice description |
+| `billingPeriod` | `object \| null` | No | Billing period information |
+| `paymentStatus` | `string \| null` | No | Billing invoice payment status |
+| `paymentDate` | `string \| null` | No | Billing invoice payment date |
+| `amount` | `number \| null` | No | Billing invoice amount |
+| `statementDetails` | `object[] \| null` | No | Statement details. This includes billing invoice line item information. |
+| `downloadLink` | `object \| null` | No | Billing statement download link information |
+
+<AccordionGroup>
+<Accordion title="billingPeriod full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statementDetails full type">
+
+```text
+{
+  quantity?: number | null,
+  description?: string | null,
+  type?: string | null,
+  amount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="downloadLink full type">
+
+```text
+{
+  csv?: string | null,
+  pdf?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`billingStatements.list`
+
+Get a list of billing statements for the organization. BILL generates a monthly billing invoice statement for all the billing activities in the organization. In the request, set `invoiceDateFrom` and `invoiceDateTo` to get the billing invoice statements for the specified date range. You can set `max` and `page` in the request only when both `invoiceDateFrom` and `invoiceDateTo` are not set.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.billingStatements.list({ organizationId: '00802DEVKGROHKDIY4zy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | BILL-generated ID of the organization. The value begins with `008`. |
+| `max` | `number \| null` | No | Maximum number of results. You can set `max` only when both `invoiceDateFrom` and `invoiceDateTo` are not set. |
+| `invoiceDateFrom` | `string \| null` | No | Billing invoice start date. The value is in the `yyyy-MM-dd` format. This field is required if `invoiceDateTo` is set. |
+| `invoiceDateTo` | `string \| null` | No | Billing invoice end date. The value is in the `yyyy-MM-dd` format. This field is required if `invoiceDateFrom` is set. |
+| `page` | `string \| null` | No | Next page of results. You can set `page` only when both `invoiceDateFrom` and `invoiceDateTo` are not set. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null,
+  description?: string | null,
+  billingPeriod?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | null,
+  paymentStatus?: string | null,
+  paymentDate?: string | null,
+  amount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

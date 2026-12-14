@@ -1,0 +1,380 @@
+---
+title: "FreshBooks API: Retainers"
+sidebarTitle: "Retainers"
+description: "FreshBooks API reference for Retainers: 6 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`retainers.create`
+
+Create a retainer for a client. (POST /comments/business/&#123;businessId&#125;/retainers)
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.retainers.create({
+	retainer: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `retainer` | `object` | Yes | The retainer fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="retainer full type">
+
+```text
+{
+  client_user_id?: any,
+  start_date?: any,
+  next_period_start_date?: any,
+  fee?: any,
+  excess_rate?: any,
+  budgeted_time?: any,
+  active?: any,
+  frequency?: any,
+  number_recurring?: any,
+  is_infinitely_recurring?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retainer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="retainer full type">
+
+```text
+{
+  id?: any | null,
+  business_id?: any | null,
+  system_id?: any | null,
+  invoice_profile_id?: any | null,
+  client_user_id?: any | null,
+  start_date?: any | null,
+  next_period_start_date?: any | null,
+  fee?: any | null,
+  excess_rate?: any | null,
+  budgeted_time?: any | null,
+  active?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`retainers.delete`
+
+Delete a retainer (sets vis_state to 1; retainers.undelete restores it).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freshbooks.api.retainers.delete({ retainerId: '501' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `retainerId` | `string \| number` | Yes | The retainer id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  retainer?: {
+    id?: any | null,
+    business_id?: any | null,
+    system_id?: any | null,
+    invoice_profile_id?: any | null,
+    client_user_id?: any | null,
+    start_date?: any | null,
+    next_period_start_date?: any | null,
+    fee?: any | null,
+    excess_rate?: any | null,
+    budgeted_time?: any | null,
+    active?: any | null,
+    created_at?: any | null,
+    updated_at?: any | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`retainers.get`
+
+Read one retainer. (GET /comments/business/&#123;businessId&#125;/retainer/&#123;retainerId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.retainers.get({ retainerId: '501' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `retainerId` | `string \| number` | Yes | The retainer id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retainer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="retainer full type">
+
+```text
+{
+  id?: any | null,
+  business_id?: any | null,
+  system_id?: any | null,
+  invoice_profile_id?: any | null,
+  client_user_id?: any | null,
+  start_date?: any | null,
+  next_period_start_date?: any | null,
+  fee?: any | null,
+  excess_rate?: any | null,
+  budgeted_time?: any | null,
+  active?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`retainers.list`
+
+List retainers (recurring prepaid client agreements).
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.retainers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retainers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="retainers full type">
+
+```text
+{
+  id?: any | null,
+  business_id?: any | null,
+  system_id?: any | null,
+  invoice_profile_id?: any | null,
+  client_user_id?: any | null,
+  start_date?: any | null,
+  next_period_start_date?: any | null,
+  fee?: any | null,
+  excess_rate?: any | null,
+  budgeted_time?: any | null,
+  active?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undelete
+
+`retainers.undelete`
+
+Restore a deleted retainer (sets vis_state to 0).
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.retainers.undelete({ retainerId: '501' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `retainerId` | `string \| number` | Yes | The retainer id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retainer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="retainer full type">
+
+```text
+{
+  id?: any | null,
+  business_id?: any | null,
+  system_id?: any | null,
+  invoice_profile_id?: any | null,
+  client_user_id?: any | null,
+  start_date?: any | null,
+  next_period_start_date?: any | null,
+  fee?: any | null,
+  excess_rate?: any | null,
+  budgeted_time?: any | null,
+  active?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`retainers.update`
+
+Change a retainer. (PUT /comments/business/&#123;businessId&#125;/retainer/&#123;retainerId&#125;)
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.retainers.update({
+	retainerId: '501',
+	retainer: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | No | The numeric business id. Left out, the plugin reads it from users.me (or the businessId option). |
+| `retainerId` | `string \| number` | Yes | The retainer id. |
+| `retainer` | `object` | Yes | The retainer fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="retainer full type">
+
+```text
+{
+  client_user_id?: any,
+  start_date?: any,
+  next_period_start_date?: any,
+  fee?: any,
+  excess_rate?: any,
+  budgeted_time?: any,
+  active?: any,
+  frequency?: any,
+  number_recurring?: any,
+  is_infinitely_recurring?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retainer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="retainer full type">
+
+```text
+{
+  id?: any | null,
+  business_id?: any | null,
+  system_id?: any | null,
+  invoice_profile_id?: any | null,
+  client_user_id?: any | null,
+  start_date?: any | null,
+  next_period_start_date?: any | null,
+  fee?: any | null,
+  excess_rate?: any | null,
+  budgeted_time?: any | null,
+  active?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

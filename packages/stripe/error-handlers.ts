@@ -1,5 +1,28 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { stripeGeneratedEndpointMeta } from './endpoints/generated/catalog';
+
+/**
+ * Operations safe to send again after a dropped connection. A write may have
+ * reached Stripe before the connection dropped, and core reruns the whole
+ * call, so a write would run twice (each attempt carries a new idempotency
+ * key). Reads are the hand-written ones below plus every generated `read`.
+ */
+const READS = new Set<string>([
+	'balance.get',
+	'charges.get',
+	'charges.list',
+	'coupons.list',
+	'customers.get',
+	'customers.list',
+	'paymentIntents.get',
+	'paymentIntents.list',
+	'prices.list',
+	'sources.get',
+	...Object.entries(stripeGeneratedEndpointMeta)
+		.filter(([, meta]) => meta.riskLevel === 'read')
+		.map(([id]) => id),
+]);
 
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
@@ -109,12 +132,13 @@ export const errorHandlers = {
 			);
 		},
 		handler: async (error, context) => {
+			const read = READS.has(context.operation);
 			console.warn(
-				`[STRIPE:${context.operation}] Network error: ${error.message}`,
+				`[STRIPE:${context.operation}] Network error${read ? '' : ' on a write, not retried'}: ${error.message}`,
 			);
 
 			return {
-				maxRetries: 3,
+				maxRetries: read ? 3 : 0,
 			};
 		},
 	},

@@ -1,0 +1,1341 @@
+---
+title: "Fleetio API: Equipment"
+sidebarTitle: "Equipment"
+description: "Fleetio API reference for Equipment: 7 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`equipment.archive`
+
+Archive an Equipment record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.equipment.archive({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`equipment.create`
+
+Creates a new Equipment.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.equipment.create({ name: 'Unit 42', type_id: 1, status_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name for this Equipment. |
+| `brand` | `string` | No | The name of the brand which makes this Equipment. |
+| `model` | `string` | No | The model name of this Equipment. |
+| `serial_number` | `string` | No | The serial number of this Equipment. |
+| `type_id` | `number` | Yes | — |
+| `status_id` | `number` | Yes | — |
+| `group_id` | `number \| null` | No | — |
+| `group_hierarchy` | `string` | No | A pipe delimited group hierarchy. Ex: "Level 1\|Level 2\|Level 3". Where Level 1 is the parent of Level 2, and 2 is the parent of 3. Any missing nodes in the hierarchy will be created. |
+| `purchase_vendor_id` | `number \| null` | No | — |
+| `purchase_price` | `number` | No | The price at which the Equipment was purchased. |
+| `purchase_date` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `warranty_expiration_date` | `string` | No | The date on which the Equipment warranty expires. |
+| `purchase_comments` | `string` | No | Any comments about the purchase of this Equipment. |
+| `in_service_date` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `estimated_service_life` | `number` | No | The estimated duration in months of the service life for this Equipment. |
+| `estimated_resale_price` | `number` | No | The estimated resale price of this Equipment. |
+| `out_of_service_date` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `linked_vehicle_id` | `number \| null` | No | — |
+| `assignee_id` | `number \| null` | No | — |
+| `default_image` | `string \| null` | No | The default image URL for this Equipment. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+| `documents_attributes` | `object[]` | No | An array of one or more document objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+| `images_attributes` | `object[]` | No | An array of one or more image objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="documents_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="images_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  name?: string | null,
+  brand?: string | null | null,
+  model?: string | null | null,
+  serial_number?: string | null | null,
+  equipment_type_id?: number | null,
+  equipment_status_id?: number | null,
+  group_id?: number | null | null,
+  purchase_vendor_id?: number | null | null,
+  purchase_price_cents?: number | null | null,
+  purchase_date?: string | null | null,
+  warranty_expiration_date?: string | null | null,
+  purchase_comments?: string | null | null,
+  custom_fields?: {
+  } | null | null,
+  in_service_date?: string | null | null,
+  estimated_service_life?: number | null | null,
+  out_of_service_date?: string | null | null,
+  archived_at?: string | null | null,
+  current_location_entry_id?: number | null | null,
+  watchers_count?: number | null,
+  watchable_options?: {
+  } | null,
+  bulk_watch_record?: boolean | null,
+  estimated_resale_price_cents?: number | null | null,
+  label_list?: string[] | null,
+  skip_automatic_watchers_callbacks?: boolean | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`equipment.delete`
+
+Delete an Equipment record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.equipment.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`equipment.get`
+
+Retrieve the details of an existing Equipment.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.equipment.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  brand?: string | null | null,
+  model?: string | null | null,
+  serial_number?: string | null | null,
+  equipment_type_id?: number | null,
+  type_name?: string | null,
+  equipment_status_id?: number | null,
+  status_name?: string | null,
+  group_id?: number | null | null,
+  group_name?: string | null | null,
+  purchase_vendor_id?: number | null | null,
+  purchase_price_cents?: number | null | null,
+  purchase_date?: string | null | null,
+  estimated_resale_price?: number | null | null,
+  warranty_expiration_date?: string | null | null,
+  purchase_comments?: string | null | null,
+  custom_fields?: {
+  } | null | null,
+  primary_asset_value?: string | null | null,
+  in_service_date?: string | null | null,
+  estimated_service_life?: number | null | null,
+  out_of_service_date?: string | null | null,
+  archived_at?: string | null | null,
+  status_color?: string | null | null,
+  linked_vehicle?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    archived_at?: string | null | null,
+    fuel_type_id?: number | null | null,
+    fuel_type_name?: string | null | null,
+    fuel_volume_units?: string | null,
+    group_id?: number | null | null,
+    group_name?: string | null | null,
+    meter_unit?: string | null | null,
+    name?: string | null,
+    ownership?: string | null,
+    secondary_meter?: boolean | null,
+    secondary_meter_unit?: string | null | null,
+    system_of_measurement?: string | null,
+    labels?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null
+    }[] | null,
+    vehicle_status_id?: number | null,
+    vehicle_status_name?: string | null,
+    vehicle_status_color?: string | null | null,
+    vehicle_type_id?: number | null,
+    vehicle_type_name?: string | null,
+    fuel_entries_count?: number | null,
+    service_entries_count?: number | null,
+    service_reminders_count?: number | null,
+    vehicle_renewal_reminders_count?: number | null,
+    comments_count?: number | null,
+    documents_count?: number | null,
+    images_count?: number | null,
+    current_location_entry_id?: number | null | null,
+    is_sample?: boolean | null,
+    in_service_date?: string | null | null,
+    in_service_meter?: number | null | null,
+    estimated_service_months?: number | null | null,
+    estimated_replacement_mileage?: number | null | null,
+    estimated_resale_price?: {
+      cents?: number | null,
+      currency_iso?: string | null
+    } | null | null,
+    out_of_service_date?: string | null | null,
+    out_of_service_meter?: number | null | null,
+    meter_name?: string | null,
+    secondary_meter_name?: string | null,
+    primary_meter_usage_per_day?: string | null | null,
+    secondary_meter_usage_per_day?: string | null | null,
+    current_meter_value?: number | null | null,
+    current_meter_date?: string | null | null,
+    secondary_meter_value?: number | null | null,
+    secondary_meter_date?: string | null | null,
+    group_ancestry?: string | null | null,
+    color?: string | null | null,
+    license_plate?: string | null | null,
+    vin?: string | null | null,
+    year?: number | null | null,
+    make?: string | null | null,
+    model?: string | null | null,
+    trim?: string | null | null,
+    registration_expiration_month?: number | null | null,
+    registration_state?: string | null | null,
+    loan_account_number?: string | null | null,
+    loan_ended_at?: string | null | null,
+    loan_interest_rate?: number | null | null,
+    loan_notes?: string | null | null,
+    loan_started_at?: string | null | null,
+    loan_vendor_id?: number | null | null,
+    loan_vendor_name?: string | null | null,
+    custom_fields?: {
+    } | null | null,
+    primary_asset_value?: string | null | null,
+    inspection_schedules_count?: number | null,
+    issues_count?: number | null,
+    work_orders_count?: number | null,
+    type_name?: string | null | null,
+    default_image_url?: string | null | null,
+    default_image_url_medium?: string | null | null,
+    default_image_url_small?: string | null | null,
+    default_image_url_large?: string | null | null,
+    specs?: {
+      id?: number | null,
+      vehicle_id?: number | null,
+      account_id?: number | null,
+      body_type?: string | null | null,
+      body_subtype?: string | null | null,
+      drive_type?: string | null | null,
+      brake_system?: string | null | null,
+      msrp_cents?: number | null | null,
+      fuel_tank_capacity?: number | null | null,
+      fuel_tank_2_capacity?: number | null | null,
+      front_track_width?: number | null | null,
+      ground_clearance?: number | null | null,
+      height?: number | null | null,
+      length?: number | null | null,
+      rear_track_width?: number | null | null,
+      width?: number | null | null,
+      wheelbase?: number | null | null,
+      front_tire_psi?: string | null | null,
+      rear_tire_psi?: string | null | null,
+      base_towing_capacity?: number | null | null,
+      curb_weight?: number | null | null,
+      gross_vehicle_weight_rating?: number | null | null,
+      bed_length?: string | null | null,
+      max_payload?: number | null | null,
+      rear_axle_type?: string | null,
+      front_tire_type?: string | null,
+      front_wheel_diameter?: string | null,
+      rear_tire_type?: string | null,
+      rear_wheel_diameter?: string | null,
+      epa_city?: number | null | null,
+      epa_highway?: number | null | null,
+      epa_combined?: number | null | null,
+      engine_description?: string | null,
+      engine_brand?: string | null,
+      engine_aspiration?: string | null | null,
+      engine_block_type?: string | null | null,
+      engine_bore?: number | null | null,
+      engine_cam_type?: string | null | null,
+      engine_compression?: number | null | null,
+      engine_cylinders?: number | null | null,
+      engine_displacement?: number | null | null,
+      fuel_induction?: string | null | null,
+      fuel_quality?: string | null,
+      max_hp?: number | null | null,
+      max_torque?: number | null | null,
+      oil_capacity?: number | null | null,
+      redline_rpm?: string | null,
+      engine_stroke?: number | null | null,
+      engine_valves?: number | null | null,
+      transmission_description?: string | null,
+      transmission_brand?: string | null,
+      transmission_type?: string | null | null,
+      transmission_gears?: number | null | null,
+      cargo_volume?: number | null | null,
+      interior_volume?: number | null | null,
+      passenger_volume?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      duty_type?: string | null | null,
+      weight_class?: string | null | null,
+      engine_bore_with_units?: string | null | null,
+      wheelbase_with_units?: string | null | null,
+      msrp?: string | null | null
+    } | null,
+    external_ids?: {
+    } | null,
+    ai_enabled?: boolean | null,
+    assetable_type?: string | null,
+    driver?: {
+      id?: number | null | null,
+      first_name?: string | null | null,
+      last_name?: string | null | null,
+      full_name?: string | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null,
+    current_location_entry?: {
+      id?: number | null,
+      locatable_type?: string | null,
+      locatable_id?: number | null,
+      date?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      contact_id?: number | null,
+      address?: string | null,
+      is_current?: boolean | null,
+      item_type?: string | null,
+      item_id?: number | null,
+      location?: string | null,
+      address_components?: {
+        street_number?: string | null,
+        street?: string | null,
+        city?: string | null,
+        region?: string | null,
+        region_short?: string | null,
+        country?: string | null,
+        country_short?: string | null,
+        postal_code?: string | null
+      } | null,
+      geolocation?: {
+        latitude?: number | null,
+        longitude?: number | null
+      } | null
+    } | null | null,
+    loan_amount?: number | null | null,
+    loan_payment?: number | null | null,
+    warranties_active_count?: number | null,
+    warranties_count?: number | null,
+    residual_value?: number | null | null,
+    axle_config_id?: number | null | null
+  } | null | null,
+  assigned_contact?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    first_name?: string | null | null,
+    middle_name?: string | null | null,
+    last_name?: string | null | null,
+    images_count?: number | null,
+    documents_count?: number | null,
+    comments_count?: number | null,
+    group_id?: number | null | null,
+    group_name?: string | null | null,
+    group_hierarchy?: string | null | null,
+    technician?: boolean | null | null,
+    vehicle_operator?: boolean | null | null,
+    employee?: boolean | null | null,
+    birth_date?: string | null | null,
+    street_address?: string | null | null,
+    street_address_line_2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null,
+    employee_number?: string | null | null,
+    job_title?: string | null | null,
+    license_class?: string | null | null,
+    license_number?: string | null | null,
+    license_state?: string | null | null,
+    license_expiration?: string | null | null,
+    home_phone_number?: string | null | null,
+    mobile_phone_number?: string | null | null,
+    work_phone_number?: string | null | null,
+    other_phone_number?: string | null | null,
+    start_date?: string | null | null,
+    leave_date?: string | null | null,
+    hourly_labor_rate?: number | null | null,
+    custom_fields?: {
+    } | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    default_image_url?: string | null | null,
+    user?: {
+    } | null | null,
+    account_membership_id?: number | null | null,
+    last_api_request?: string | null | null,
+    last_web_access?: string | null | null,
+    last_mobile_app_access?: string | null | null
+  } | null | null,
+  attachment_permissions?: {
+    read_photos?: boolean | null,
+    manage_photos?: boolean | null,
+    read_documents?: boolean | null,
+    manage_documents?: boolean | null
+  } | null | null,
+  default_image_url?: string | null | null,
+  assetable_type?: string | null | null,
+  issues_count?: number | null,
+  current_location_entry?: {
+    id?: number | null,
+    locatable_type?: string | null,
+    locatable_id?: number | null,
+    date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    contact_id?: number | null,
+    address?: string | null,
+    is_current?: boolean | null,
+    item_type?: string | null,
+    item_id?: number | null,
+    location?: string | null,
+    address_components?: {
+      street_number?: string | null,
+      street?: string | null,
+      city?: string | null,
+      region?: string | null,
+      region_short?: string | null,
+      country?: string | null,
+      country_short?: string | null,
+      postal_code?: string | null
+    } | null,
+    geolocation?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null
+  } | null | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  is_watched?: boolean | null,
+  watchers_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`equipment.list`
+
+Returns a list of your Equipment. Archived Equipment is not included in the results. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.equipment.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  brand?: {
+    like: string
+  } | {
+    eq: string
+  },
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  model?: {
+    like: string
+  } | {
+    eq: string
+  },
+  serial_number?: {
+    like: string
+  } | {
+    eq: string
+  },
+  labels?: {
+    include: string | string[]
+  },
+  current_location_entry_id?: {
+    eq: string
+  },
+  group_id?: {
+    eq: string
+  },
+  in_service_date?: {
+    eq: string
+  } | {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  out_of_service_date?: {
+    eq: string
+  } | {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  purchase_date?: {
+    eq: string
+  } | {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  in_service_date?: asc | desc,
+  out_of_service_date?: asc | desc,
+  purchase_date?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      brand?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      model?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      serial_number?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      labels?: {
+        include?: string | string[] | null
+      } | null
+    } | {
+      current_location_entry_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      group_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      in_service_date?: {
+        eq?: string | null
+      } | {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      out_of_service_date?: {
+        eq?: string | null
+      } | {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      purchase_date?: {
+        eq?: string | null
+      } | {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      in_service_date?: string | null
+    } | {
+      out_of_service_date?: string | null
+    } | {
+      purchase_date?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    created_at?: string | null,
+    updated_at?: string | null,
+    id?: number | null,
+    name?: string | null,
+    brand?: string | null | null,
+    model?: string | null | null,
+    serial_number?: string | null | null,
+    equipment_type_id?: number | null,
+    type_name?: string | null,
+    equipment_status_id?: number | null,
+    status_name?: string | null,
+    group_id?: number | null | null,
+    purchase_vendor_id?: number | null | null,
+    purchase_price_cents?: number | null | null,
+    purchase_date?: string | null | null,
+    estimated_resale_price_cents?: number | null | null,
+    warranty_expiration_date?: string | null | null,
+    purchase_comments?: string | null | null,
+    custom_fields?: {
+    } | null | null,
+    in_service_date?: string | null | null,
+    estimated_service_life?: number | null | null,
+    out_of_service_date?: string | null | null,
+    archived_at?: string | null | null,
+    status_color?: string | null | null,
+    purchase_vendor?: {
+      name?: string | null,
+      phone?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null,
+      external_id?: string | null | null
+    } | null | null,
+    linked_vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null
+    } | null,
+    assigned_contact?: {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    default_image_url?: string | null | null,
+    assetable_type?: string | null | null,
+    comments_count?: number | null,
+    documents_count?: number | null,
+    images_count?: number | null,
+    is_watched?: boolean | null,
+    watchers_count?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`equipment.restore`
+
+Restore an Equipment record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.equipment.restore({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`equipment.update`
+
+Update a Equipment.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.equipment.update({ id: '42', name: 'Unit 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `name` | `string` | No | The name for this Equipment. |
+| `brand` | `string` | No | The name of the brand which makes this Equipment. |
+| `model` | `string` | No | The model name of this Equipment. |
+| `serial_number` | `string` | No | The serial number of this Equipment. |
+| `type_id` | `number` | No | — |
+| `status_id` | `number` | No | — |
+| `group_id` | `number \| null` | No | — |
+| `group_hierarchy` | `string` | No | A pipe delimited group hierarchy. Ex: "Level 1\|Level 2\|Level 3". Where Level 1 is the parent of Level 2, and 2 is the parent of 3. Any missing nodes in the hierarchy will be created. |
+| `purchase_vendor_id` | `number \| null` | No | — |
+| `purchase_price` | `number` | No | The price at which the Equipment was purchased. |
+| `purchase_date` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `warranty_expiration_date` | `string` | No | The date on which the Equipment warranty expires. |
+| `purchase_comments` | `string` | No | Any comments about the purchase of this Equipment. |
+| `in_service_date` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `estimated_service_life` | `number` | No | The estimated duration in months of the service life for this Equipment. |
+| `estimated_resale_price` | `number` | No | The estimated resale price of this Equipment. |
+| `out_of_service_date` | `string` | No | We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `linked_vehicle_id` | `number \| null` | No | — |
+| `assignee_id` | `number \| null` | No | — |
+| `default_image` | `string \| null` | No | The default image URL for this Equipment. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+| `documents_attributes` | `object[]` | No | An array of one or more document objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+| `images_attributes` | `object[]` | No | An array of one or more image objects to add to the record. Follow our [Attaching Documents and Images](/docs/overview/attaching-documents-and-images) guide to upload to our third party storage provider in order to obtain `file_url`. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="documents_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="images_attributes full type">
+
+```text
+{
+  name?: string,
+  file_url?: string,
+  file_mime_type?: string,
+  file_name?: string,
+  file_size?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  brand?: string | null | null,
+  model?: string | null | null,
+  serial_number?: string | null | null,
+  equipment_type_id?: number | null,
+  type_name?: string | null,
+  equipment_status_id?: number | null,
+  status_name?: string | null,
+  group_id?: number | null | null,
+  group_name?: string | null | null,
+  purchase_vendor_id?: number | null | null,
+  purchase_price_cents?: number | null | null,
+  purchase_date?: string | null | null,
+  estimated_resale_price?: number | null | null,
+  warranty_expiration_date?: string | null | null,
+  purchase_comments?: string | null | null,
+  custom_fields?: {
+  } | null | null,
+  primary_asset_value?: string | null | null,
+  in_service_date?: string | null | null,
+  estimated_service_life?: number | null | null,
+  out_of_service_date?: string | null | null,
+  archived_at?: string | null | null,
+  status_color?: string | null | null,
+  linked_vehicle?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    account_id?: number | null,
+    archived_at?: string | null | null,
+    fuel_type_id?: number | null | null,
+    fuel_type_name?: string | null | null,
+    fuel_volume_units?: string | null,
+    group_id?: number | null | null,
+    group_name?: string | null | null,
+    meter_unit?: string | null | null,
+    name?: string | null,
+    ownership?: string | null,
+    secondary_meter?: boolean | null,
+    secondary_meter_unit?: string | null | null,
+    system_of_measurement?: string | null,
+    labels?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null
+    }[] | null,
+    vehicle_status_id?: number | null,
+    vehicle_status_name?: string | null,
+    vehicle_status_color?: string | null | null,
+    vehicle_type_id?: number | null,
+    vehicle_type_name?: string | null,
+    fuel_entries_count?: number | null,
+    service_entries_count?: number | null,
+    service_reminders_count?: number | null,
+    vehicle_renewal_reminders_count?: number | null,
+    comments_count?: number | null,
+    documents_count?: number | null,
+    images_count?: number | null,
+    current_location_entry_id?: number | null | null,
+    is_sample?: boolean | null,
+    in_service_date?: string | null | null,
+    in_service_meter?: number | null | null,
+    estimated_service_months?: number | null | null,
+    estimated_replacement_mileage?: number | null | null,
+    estimated_resale_price?: {
+      cents?: number | null,
+      currency_iso?: string | null
+    } | null | null,
+    out_of_service_date?: string | null | null,
+    out_of_service_meter?: number | null | null,
+    meter_name?: string | null,
+    secondary_meter_name?: string | null,
+    primary_meter_usage_per_day?: string | null | null,
+    secondary_meter_usage_per_day?: string | null | null,
+    current_meter_value?: number | null | null,
+    current_meter_date?: string | null | null,
+    secondary_meter_value?: number | null | null,
+    secondary_meter_date?: string | null | null,
+    group_ancestry?: string | null | null,
+    color?: string | null | null,
+    license_plate?: string | null | null,
+    vin?: string | null | null,
+    year?: number | null | null,
+    make?: string | null | null,
+    model?: string | null | null,
+    trim?: string | null | null,
+    registration_expiration_month?: number | null | null,
+    registration_state?: string | null | null,
+    loan_account_number?: string | null | null,
+    loan_ended_at?: string | null | null,
+    loan_interest_rate?: number | null | null,
+    loan_notes?: string | null | null,
+    loan_started_at?: string | null | null,
+    loan_vendor_id?: number | null | null,
+    loan_vendor_name?: string | null | null,
+    custom_fields?: {
+    } | null | null,
+    primary_asset_value?: string | null | null,
+    inspection_schedules_count?: number | null,
+    issues_count?: number | null,
+    work_orders_count?: number | null,
+    type_name?: string | null | null,
+    default_image_url?: string | null | null,
+    default_image_url_medium?: string | null | null,
+    default_image_url_small?: string | null | null,
+    default_image_url_large?: string | null | null,
+    specs?: {
+      id?: number | null,
+      vehicle_id?: number | null,
+      account_id?: number | null,
+      body_type?: string | null | null,
+      body_subtype?: string | null | null,
+      drive_type?: string | null | null,
+      brake_system?: string | null | null,
+      msrp_cents?: number | null | null,
+      fuel_tank_capacity?: number | null | null,
+      fuel_tank_2_capacity?: number | null | null,
+      front_track_width?: number | null | null,
+      ground_clearance?: number | null | null,
+      height?: number | null | null,
+      length?: number | null | null,
+      rear_track_width?: number | null | null,
+      width?: number | null | null,
+      wheelbase?: number | null | null,
+      front_tire_psi?: string | null | null,
+      rear_tire_psi?: string | null | null,
+      base_towing_capacity?: number | null | null,
+      curb_weight?: number | null | null,
+      gross_vehicle_weight_rating?: number | null | null,
+      bed_length?: string | null | null,
+      max_payload?: number | null | null,
+      rear_axle_type?: string | null,
+      front_tire_type?: string | null,
+      front_wheel_diameter?: string | null,
+      rear_tire_type?: string | null,
+      rear_wheel_diameter?: string | null,
+      epa_city?: number | null | null,
+      epa_highway?: number | null | null,
+      epa_combined?: number | null | null,
+      engine_description?: string | null,
+      engine_brand?: string | null,
+      engine_aspiration?: string | null | null,
+      engine_block_type?: string | null | null,
+      engine_bore?: number | null | null,
+      engine_cam_type?: string | null | null,
+      engine_compression?: number | null | null,
+      engine_cylinders?: number | null | null,
+      engine_displacement?: number | null | null,
+      fuel_induction?: string | null | null,
+      fuel_quality?: string | null,
+      max_hp?: number | null | null,
+      max_torque?: number | null | null,
+      oil_capacity?: number | null | null,
+      redline_rpm?: string | null,
+      engine_stroke?: number | null | null,
+      engine_valves?: number | null | null,
+      transmission_description?: string | null,
+      transmission_brand?: string | null,
+      transmission_type?: string | null | null,
+      transmission_gears?: number | null | null,
+      cargo_volume?: number | null | null,
+      interior_volume?: number | null | null,
+      passenger_volume?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      duty_type?: string | null | null,
+      weight_class?: string | null | null,
+      engine_bore_with_units?: string | null | null,
+      wheelbase_with_units?: string | null | null,
+      msrp?: string | null | null
+    } | null,
+    external_ids?: {
+    } | null,
+    ai_enabled?: boolean | null,
+    assetable_type?: string | null,
+    driver?: {
+      id?: number | null | null,
+      first_name?: string | null | null,
+      last_name?: string | null | null,
+      full_name?: string | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null,
+    current_location_entry?: {
+      id?: number | null,
+      locatable_type?: string | null,
+      locatable_id?: number | null,
+      date?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      contact_id?: number | null,
+      address?: string | null,
+      is_current?: boolean | null,
+      item_type?: string | null,
+      item_id?: number | null,
+      location?: string | null,
+      address_components?: {
+        street_number?: string | null,
+        street?: string | null,
+        city?: string | null,
+        region?: string | null,
+        region_short?: string | null,
+        country?: string | null,
+        country_short?: string | null,
+        postal_code?: string | null
+      } | null,
+      geolocation?: {
+        latitude?: number | null,
+        longitude?: number | null
+      } | null
+    } | null | null,
+    loan_amount?: number | null | null,
+    loan_payment?: number | null | null,
+    warranties_active_count?: number | null,
+    warranties_count?: number | null,
+    residual_value?: number | null | null,
+    axle_config_id?: number | null | null
+  } | null | null,
+  assigned_contact?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    first_name?: string | null | null,
+    middle_name?: string | null | null,
+    last_name?: string | null | null,
+    images_count?: number | null,
+    documents_count?: number | null,
+    comments_count?: number | null,
+    group_id?: number | null | null,
+    group_name?: string | null | null,
+    group_hierarchy?: string | null | null,
+    technician?: boolean | null | null,
+    vehicle_operator?: boolean | null | null,
+    employee?: boolean | null | null,
+    birth_date?: string | null | null,
+    street_address?: string | null | null,
+    street_address_line_2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null,
+    employee_number?: string | null | null,
+    job_title?: string | null | null,
+    license_class?: string | null | null,
+    license_number?: string | null | null,
+    license_state?: string | null | null,
+    license_expiration?: string | null | null,
+    home_phone_number?: string | null | null,
+    mobile_phone_number?: string | null | null,
+    work_phone_number?: string | null | null,
+    other_phone_number?: string | null | null,
+    start_date?: string | null | null,
+    leave_date?: string | null | null,
+    hourly_labor_rate?: number | null | null,
+    custom_fields?: {
+    } | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    default_image_url?: string | null | null,
+    user?: {
+    } | null | null,
+    account_membership_id?: number | null | null,
+    last_api_request?: string | null | null,
+    last_web_access?: string | null | null,
+    last_mobile_app_access?: string | null | null
+  } | null | null,
+  attachment_permissions?: {
+    read_photos?: boolean | null,
+    manage_photos?: boolean | null,
+    read_documents?: boolean | null,
+    manage_documents?: boolean | null
+  } | null | null,
+  default_image_url?: string | null | null,
+  assetable_type?: string | null | null,
+  issues_count?: number | null,
+  current_location_entry?: {
+    id?: number | null,
+    locatable_type?: string | null,
+    locatable_id?: number | null,
+    date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    contact_id?: number | null,
+    address?: string | null,
+    is_current?: boolean | null,
+    item_type?: string | null,
+    item_id?: number | null,
+    location?: string | null,
+    address_components?: {
+      street_number?: string | null,
+      street?: string | null,
+      city?: string | null,
+      region?: string | null,
+      region_short?: string | null,
+      country?: string | null,
+      country_short?: string | null,
+      postal_code?: string | null
+    } | null,
+    geolocation?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null
+  } | null | null,
+  comments_count?: number | null,
+  documents_count?: number | null,
+  images_count?: number | null,
+  is_watched?: boolean | null,
+  watchers_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

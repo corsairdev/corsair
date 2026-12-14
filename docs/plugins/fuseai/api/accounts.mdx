@@ -1,0 +1,755 @@
+---
+title: "Fuse AI API: Accounts"
+sidebarTitle: "Accounts"
+description: "Fuse AI API reference for Accounts: 11 `fuseai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connectSmtpMailbox
+
+`accounts.connectSmtpMailbox`
+
+Connect an SMTP/IMAP mailbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.accounts.connectSmtpMailbox({
+	body: {
+		emailAddress: 'person@example.com',
+		smtpHost: 'example',
+		imapHost: 'example',
+		password: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emailAddress: string,
+  name?: string,
+  smtpHost: string,
+  smtpPort?: number,
+  smtpSecure?: boolean,
+  imapHost: string,
+  imapPort?: number,
+  imapSecure?: boolean,
+  authUser?: string,
+  password: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  account?: {
+    id?: string | null,
+    emailAddress?: string | null,
+    name?: string | null | null,
+    provider?: string | null,
+    isActive?: boolean | null,
+    isConnected?: boolean | null,
+    dailyCapacity?: number | null,
+    availableCapacity?: number | null,
+    needsReauthAt?: string | null | null,
+    needsReauthReason?: string | null | null,
+    warmup?: {
+      status?: any | null,
+      startedAt?: any | null,
+      daysActive?: any | null,
+      last7Days?: any | null,
+      dnsGrade?: any | null
+    } | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disconnectSendingAccount
+
+`accounts.disconnectSendingAccount`
+
+Disconnect a sending account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.accounts.disconnectSendingAccount({ channel: 'email', accountId: 'person@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| linkedin` | Yes | — |
+| `accountId` | `string \| string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSendingAccount
+
+`accounts.getSendingAccount`
+
+Get one sending account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.accounts.getSendingAccount({ channel: 'email', accountId: 'person@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| linkedin` | Yes | — |
+| `accountId` | `string \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  emailAddress?: string | null,
+  name?: any | null,
+  provider?: string | null,
+  isActive?: boolean | null,
+  isConnected?: boolean | null,
+  dailyCapacity?: number | null,
+  availableCapacity?: number | null,
+  needsReauthAt?: any | null,
+  needsReauthReason?: any | null,
+  warmup?: any | null,
+  signature?: string | null
+} | {
+  id?: string | null,
+  name?: any | null,
+  email?: any | null,
+  publicIdentifier?: any | null,
+  type?: string | null,
+  isActive?: boolean | null,
+  isConnected?: boolean | null,
+  status?: any | null,
+  dailyLimits?: {
+    invitations?: any | null,
+    messages?: any | null
+  } | null,
+  dailyRemaining?: {
+    invitations?: any | null,
+    messages?: any | null
+  } | null,
+  weeklyLimits?: {
+    invitations?: any | null,
+    messages?: any | null
+  } | null,
+  weeklyRemaining?: {
+    invitations?: any | null,
+    messages?: any | null
+  } | null,
+  signature?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSmtpMailboxImportStatus
+
+`accounts.getSmtpMailboxImportStatus`
+
+SMTP import status. Whether an SMTP import is still connecting mailboxes, as the app's accounts page shows while one runs. The flag is kept per user, not per import: every import you start, over the API or in the app, sets it when it is accepted with mailboxes to connect, and any import's job clears it when it finishes (it also lapses after 2 hours). Rate limit: 120 requests per minute, 10000 per day, shared with GET /business/accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.accounts.getSmtpMailboxImportStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isImporting` | `boolean \| null` | No | — |
+| `startedAt` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## importSmtpMailboxes
+
+`accounts.importSmtpMailboxes`
+
+Import SMTP/IMAP mailboxes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.accounts.importSmtpMailboxes({
+	body: {
+		mailboxes: [{
+			emailAddress: 'person@example.com',
+			smtpHost: 'example',
+			imapHost: 'example',
+			password: 'example',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mailboxes: {
+    emailAddress: string,
+    name?: string,
+    smtpHost: string,
+    smtpPort?: number,
+    smtpSecure?: boolean,
+    imapHost: string,
+    imapPort?: number,
+    imapSecure?: boolean,
+    authUser?: string,
+    password: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  totalRows?: number | null,
+  connectingRows?: number | null,
+  skipped?: {
+    index?: number | null,
+    reason?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`accounts.list`
+
+Connected sending accounts by channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.accounts.list({ channel: 'email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| linkedin` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+(
+  {
+    id?: string | null,
+    emailAddress?: string | null,
+    name?: any | null,
+    provider?: string | null,
+    isActive?: boolean | null,
+    isConnected?: boolean | null,
+    dailyCapacity?: number | null,
+    availableCapacity?: number | null,
+    needsReauthAt?: any | null,
+    needsReauthReason?: any | null,
+    warmup?: any | null
+  } | {
+    id?: string | null,
+    name?: any | null,
+    email?: any | null,
+    publicIdentifier?: any | null,
+    type?: string | null,
+    isActive?: boolean | null,
+    isConnected?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseMailbox
+
+`accounts.pauseMailbox`
+
+Pause a mailbox's sending.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.accounts.pauseMailbox({ accountId: 'person@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  account?: {
+    id?: string | null,
+    emailAddress?: string | null,
+    name?: string | null | null,
+    provider?: string | null,
+    isActive?: boolean | null,
+    isConnected?: boolean | null,
+    dailyCapacity?: number | null,
+    availableCapacity?: number | null,
+    needsReauthAt?: string | null | null,
+    needsReauthReason?: string | null | null,
+    warmup?: {
+      status?: any | null,
+      startedAt?: any | null,
+      daysActive?: any | null,
+      last7Days?: any | null,
+      dnsGrade?: any | null
+    } | null | null,
+    signature?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pauseMailboxWarmup
+
+`accounts.pauseMailboxWarmup`
+
+Pause a mailbox's warmup. Pauses the mailbox's running warmup, as turning off its Deliverability switch in the app does, and answers the mailbox as GET /business/accounts/email/&#123;accountId&#125; returns it, with its `warmup`. The days it already ran count when it starts again. A paused warmup is left as it is. Rate limit: 20 requests per minute, 600 per day, shared by every route under /business/accounts/ except the SMTP import and its status.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.accounts.pauseMailboxWarmup({ accountId: 'person@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  account?: {
+    id?: string | null,
+    emailAddress?: string | null,
+    name?: string | null | null,
+    provider?: string | null,
+    isActive?: boolean | null,
+    isConnected?: boolean | null,
+    dailyCapacity?: number | null,
+    availableCapacity?: number | null,
+    needsReauthAt?: string | null | null,
+    needsReauthReason?: string | null | null,
+    warmup?: {
+      status?: any | null,
+      startedAt?: any | null,
+      daysActive?: any | null,
+      last7Days?: any | null,
+      dnsGrade?: any | null
+    } | null | null,
+    signature?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resumeMailbox
+
+`accounts.resumeMailbox`
+
+Resume a mailbox's sending. Lets campaigns send from the mailbox again, as turning its Status switch on in the app's account settings does, and answers the mailbox as GET /business/accounts/email/&#123;accountId&#125; returns it, `isActive` true. It clears the reason Fuse recorded if it switched the mailbox off itself. You may resume a mailbox you own or one a teammate shared with you for campaign use; for a shared one the change applies for everyone who uses it. Rate limit: 20 requests per minute, 600 per day, shared by every route under /business/accounts/ except the SMTP import and its status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.accounts.resumeMailbox({ accountId: 'person@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  account?: {
+    id?: string | null,
+    emailAddress?: string | null,
+    name?: string | null | null,
+    provider?: string | null,
+    isActive?: boolean | null,
+    isConnected?: boolean | null,
+    dailyCapacity?: number | null,
+    availableCapacity?: number | null,
+    needsReauthAt?: string | null | null,
+    needsReauthReason?: string | null | null,
+    warmup?: {
+      status?: any | null,
+      startedAt?: any | null,
+      daysActive?: any | null,
+      last7Days?: any | null,
+      dnsGrade?: any | null
+    } | null | null,
+    signature?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startMailboxWarmup
+
+`accounts.startMailboxWarmup`
+
+Start a mailbox's warmup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.accounts.startMailboxWarmup({
+	accountId: 'person@example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appPassword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  account?: {
+    id?: string | null,
+    emailAddress?: string | null,
+    name?: string | null | null,
+    provider?: string | null,
+    isActive?: boolean | null,
+    isConnected?: boolean | null,
+    dailyCapacity?: number | null,
+    availableCapacity?: number | null,
+    needsReauthAt?: string | null | null,
+    needsReauthReason?: string | null | null,
+    warmup?: {
+      status?: any | null,
+      startedAt?: any | null,
+      daysActive?: any | null,
+      last7Days?: any | null,
+      dnsGrade?: any | null
+    } | null | null,
+    signature?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSendingAccount
+
+`accounts.updateSendingAccount`
+
+Change a sending account's settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.accounts.updateSendingAccount({
+	channel: 'email',
+	accountId: 'person@example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `email \| linkedin` | Yes | — |
+| `accountId` | `string \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  dailyCapacity?: number,
+  signature?: string
+} | {
+  dailyLimits?: {
+    invitations: number,
+    messages: number
+  },
+  weeklyLimits?: {
+    invitations: number,
+    messages: number
+  },
+  signature?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel?: string | null,
+  account?: {
+    id?: string | null,
+    emailAddress?: string | null,
+    name?: any | null,
+    provider?: string | null,
+    isActive?: boolean | null,
+    isConnected?: boolean | null,
+    dailyCapacity?: number | null,
+    availableCapacity?: number | null,
+    needsReauthAt?: any | null,
+    needsReauthReason?: any | null,
+    warmup?: any | null,
+    signature?: string | null
+  } | {
+    id?: string | null,
+    name?: any | null,
+    email?: any | null,
+    publicIdentifier?: any | null,
+    type?: string | null,
+    isActive?: boolean | null,
+    isConnected?: boolean | null,
+    status?: any | null,
+    dailyLimits?: {
+      invitations?: any | null,
+      messages?: any | null
+    } | null,
+    dailyRemaining?: {
+      invitations?: any | null,
+      messages?: any | null
+    } | null,
+    weeklyLimits?: {
+      invitations?: any | null,
+      messages?: any | null
+    } | null,
+    weeklyRemaining?: {
+      invitations?: any | null,
+      messages?: any | null
+    } | null,
+    signature?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

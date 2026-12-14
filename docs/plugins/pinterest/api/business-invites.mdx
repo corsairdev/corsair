@@ -1,0 +1,408 @@
+---
+title: "Pinterest API: Business Invites"
+sidebarTitle: "Business Invites"
+description: "Pinterest API reference for Business Invites: 5 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignAssets
+
+`businessInvites.assignAssets`
+
+Assign asset permissions information to an existing invite/request. Can be used to: - Request access to a partner's asset. Note: This is only for when no existing partnership exists. If an existing partnership exists, use "Create a request to access an existing partner's assets" to request access to your partner's assets. - invite_type="PARTNER_REQUEST" - Invite a partner to access your business assets. Note: This is only for when there is no existing partnership.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessInvites.assignAssets({
+	business_id: '689613899099765649',
+	invites: [{ invite_id: '5229509131303440095', invite_type: 'MEMBER_INVITE' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `invites` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```text
+{
+  asset_id_to_permissions?: Record<string, (ADMIN | ANALYST | FINANCE_MANAGER | FINANCE_EDIT | FINANCE_VIEW | AUDIENCE_MANAGER | CAMPAIGN_MANAGER | CATALOGS_MANAGER | CATALOGS_VIEWER | PROFILE_PUBLISHER | CONSUMER_USER | BIZ_PINNER_LIST_SHARER | BIZ_CONVERSION_SEGMENT_SHARER | BIZ_CONVERSION_SEGMENT_RESTRICTED_SHARER)[]>,
+  invite_id: string,
+  invite_type: MEMBER_INVITE | PARTNER_INVITE | PARTNER_REQUEST
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of invite/Request action status. If there is an error, an exception object will be returned. If the action was successfully completed, an invite object will be returned. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  exception?: {
+    code?: number | null,
+    invite_or_request_id?: string | null | null,
+    message?: string | null,
+    users_or_partner_ids?: string[] | null
+  } | null | null,
+  invite?: {
+    created_by_business_id?: string | null,
+    created_by_user_id?: string | null,
+    id?: string | null,
+    invite_data?: {
+      invite_expiration?: number | null,
+      invite_status?: string | null,
+      invite_type?: string | null,
+      last_updated_time?: number | null,
+      sent_at?: number | null
+    } | null,
+    is_received_invite?: boolean | null,
+    user?: {
+      email?: string | null | null,
+      id?: string | null | null,
+      username?: string | null | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`businessInvites.cancel`
+
+Cancels membership or partnership invites and requests the business sent (`invite_ids`) and returns each cancelled invite or the exception for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessInvites.cancel({
+	business_id: '689613899099765649',
+	invite_ids: ['5229509131303440095'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `invite_ids` | `string[]` | Yes | A list of invite/request ids to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  exception?: {
+    invite_id?: string | null,
+    message?: string | null
+  } | null | null,
+  invite?: {
+    id?: string | null,
+    invite_data?: {
+      invite_expiration?: number | null,
+      invite_status?: string | null,
+      invite_type?: string | null,
+      last_updated_time?: number | null,
+      sent_at?: number | null
+    } | null,
+    is_received_invite?: boolean | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      username?: string | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`businessInvites.create`
+
+Create batch invites or requests. Can create batch invites or requests as described below. - Invite members to join the business. This would required specifying the following: - invite_type="MEMBER_INVITE" - business_role="EMPLOYEE" OR business_role="BIZ_ADMIN" (To learn more about business roles, visit https://help.pinterest.com/en/business/article/profile-permissions-in-business-access.) - members - Invite partners to access your business assets.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessInvites.create({ business_id: '689613899099765649', business_role: 'EMPLOYEE', invite_type: 'MEMBER_INVITE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `business_role` | `EMPLOYEE \| BIZ_ADMIN \| PARTNER` | Yes | The business access level to grant member/partner. Note, values are case-sensitive. - EMPLOYEE: Can only view and access assets you assign them to. They cannot see details about other employees, partners, or other assets. - BIZ_ADMIN: Have full control of roles and can add employees and partners as well as grant asset access. - PARTNER: Can only view and access assets you assign them to/or they assign to you. |
+| `invite_type` | `MEMBER_INVITE \| PARTNER_INVITE \| PARTNER_REQUEST` | Yes | The type of invite. MEMBER_INVITE invites a member to access your business assets. PARTNER_INVITE invites a partner to access your business assets. PARTNER_REQUEST requests access to a partner's business assets. |
+| `members` | `string[]` | No | A list of usernames, emails, or a mix of them. Should be used if invite_type is MEMBER_INVITE |
+| `partners` | `string[]` | No | A list of partner_id. Should be used if invite_type is PARTNER_INVITE or PARTNER_REQUEST |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of invite/request creation status. If there is an error, an exception object will be returned. If the action was successfully completed, an invite object will be returned. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  exception?: {
+    code?: number | null,
+    invite_or_request_id?: string | null | null,
+    message?: string | null,
+    users_or_partner_ids?: string[] | null
+  } | null | null,
+  invite?: {
+    created_by_business_id?: string | null,
+    created_by_user_id?: string | null,
+    id?: string | null,
+    invite_data?: {
+      invite_expiration?: number | null,
+      invite_status?: string | null,
+      invite_type?: string | null,
+      last_updated_time?: number | null,
+      sent_at?: number | null
+    } | null,
+    is_received_invite?: boolean | null,
+    user?: {
+      email?: string | null | null,
+      id?: string | null | null,
+      username?: string | null | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`businessInvites.list`
+
+Get the membership/partnership invites and/or requests for the authorized user.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.businessInvites.list({ business_id: '689613899099765649' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `assets_summary` | `boolean` | No | Include assets summary in the response if this is true. The assets summary returns a dictionary representing a summary of the assets the member or partner will be granted access to. |
+| `is_member` | `boolean` | No | A boolean field to indicate whether the invite is to create a partnership or a membership. |
+| `invite_status` | `(PENDING \| EXPIRED)[]` | No | A list of invite statuses to filter invites by. Only invites whose status is in the provided statuses will be returned. |
+| `invite_type` | `MEMBER_INVITE \| PARTNER_INVITE \| PARTNER_REQUEST` | No | The type of invite. MEMBER_INVITE invites a member to access your business assets. PARTNER_INVITE invites a partner to access your business assets. PARTNER_REQUEST requests access to a partner's business assets. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    assets_summary?: {
+      ad_accounts?: {
+        id?: string | null,
+        permissions?: string[] | null
+      }[] | null,
+      audiences?: {
+        id?: string | null,
+        permissions?: string[] | null
+      }[] | null,
+      catalogs?: {
+        id?: string | null,
+        permissions?: string[] | null
+      }[] | null,
+      conversion_segments?: {
+        id?: string | null,
+        permissions?: string[] | null
+      }[] | null,
+      profiles?: {
+        id?: string | null,
+        permissions?: string[] | null
+      }[] | null
+    } | null | null,
+    business_partner_type?: string | null,
+    business_roles?: string[] | null,
+    created_by_business?: {
+      email?: string | null | null,
+      id?: string | null | null,
+      username?: string | null | null
+    } | null,
+    created_by_user?: {
+      email?: string | null | null,
+      id?: string | null | null,
+      username?: string | null | null
+    } | null,
+    created_time?: number | null,
+    id?: string | null,
+    invite_data?: {
+      invite_expiration?: number | null,
+      invite_status?: string | null,
+      invite_type?: string | null,
+      last_updated_time?: number | null,
+      sent_at?: number | null
+    } | null,
+    is_received_invite?: boolean | null,
+    rmn_invite_data?: {
+      dedicated_resource_id?: string | null,
+      domain_restrictions?: string[] | null,
+      rmn_contract_id?: string | null
+    } | null,
+    user?: {
+      email?: string | null | null,
+      id?: string | null | null,
+      username?: string | null | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## respond
+
+`businessInvites.respond`
+
+Accepts or declines invites or requests sent to the connected user: each item names its `invite_id` and `accept_invite` (true or false), optionally with asset permissions. Returns each invite or the exception for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessInvites.respond({
+	invites: [{
+		action: { accept_invite: true },
+		invite_id: '5229509131303440095',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invites` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```text
+{
+  action: {
+    accept_invite: boolean,
+    asset_id_to_permissions?: Record<string, (ADMIN | ANALYST | FINANCE_MANAGER | FINANCE_EDIT | FINANCE_VIEW | AUDIENCE_MANAGER | CAMPAIGN_MANAGER | CATALOGS_MANAGER | CATALOGS_VIEWER | PROFILE_PUBLISHER | CONSUMER_USER | BIZ_PINNER_LIST_SHARER | BIZ_CONVERSION_SEGMENT_SHARER | BIZ_CONVERSION_SEGMENT_RESTRICTED_SHARER)[]>
+  },
+  invite_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of invite/request accept/decline status. If there is an error, an exception object will be returned. If the invite/request was successfully accepted/declined, an invite object will be returned. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  exception?: {
+    code?: number | null,
+    invite_or_request_id?: string | null | null,
+    message?: string | null,
+    users_or_partner_ids?: string[] | null
+  } | null | null,
+  invite?: {
+    id?: string | null,
+    invite_data?: {
+      invite_expiration?: number | null,
+      invite_status?: string | null,
+      invite_type?: string | null,
+      last_updated_time?: number | null,
+      sent_at?: number | null
+    } | null,
+    is_received_invite?: boolean | null,
+    user?: {
+      email?: string | null | null,
+      id?: string | null | null,
+      username?: string | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

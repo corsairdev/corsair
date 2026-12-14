@@ -1,0 +1,90 @@
+---
+title: "Microsoft Fabric API: Real Time Intelligence"
+sidebarTitle: "Real Time Intelligence"
+description: "Microsoft Fabric API reference for Real Time Intelligence: 1 `microsoftfabric.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## nlToKql
+
+`realTimeIntelligence.nlToKql`
+
+Returns a KQL query generated from natural language (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.realTimeIntelligence.nlToKql({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	clusterUrl: 'https://trd-2cucrmayps3jqfwk92.z9.kusto.fabric.microsoft.com',
+	itemIdForBilling: '5b218778-e7a5-4d73-8187-f10824047715',
+	naturalLanguage: 'Generate a query for counting records in the Products table',
+	databaseName: 'b74e4636-0f20-4368-8cc1-a5a1003252af',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemIdForBilling` | `string` | Yes | The ID of the item for the request. This can be a KQLQueryset, KQLDashboard, or Eventhouse item. This item is used for billing the request. |
+| `clusterUrl` | `string` | Yes | The cluster URL for the request |
+| `naturalLanguage` | `string` | Yes | The natural language to generate the KQL query from. |
+| `databaseName` | `string` | Yes | The name of the database for the request. |
+| `userShots` | `object[]` | No | The user shots for the request. This consists of user provided pairs of natural language and KQL queries in order to help in generating the current requested KQL query. |
+| `chatMessages` | `object[]` | No | The chat messages for the request. The chat messages provide additional context for generating the KQL query if necessary. |
+
+<AccordionGroup>
+<Accordion title="userShots full type">
+
+```text
+{
+  naturalLanguage: string,
+  kqlQuery: string
+}[]
+```
+</Accordion>
+
+<Accordion title="chatMessages full type">
+
+```text
+{
+  role: System | User | Assistant,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kqlQuery?: string | null,
+  error?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,272 @@
+---
+title: "LeadMagic API: Ads"
+sidebarTitle: "Ads"
+description: "LeadMagic API reference for Ads: 4 `leadmagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadMagic API reference](/plugins/leadmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getB2bDetails
+
+`ads.getB2bDetails`
+
+Get detailed information about a specific B2B ad using its ad library URL, path, or numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.ads.getB2bDetails({ ad_url: '1234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_url` | `string` | Yes | B2B ad library URL, path (/ad-library/detail/&#123;id&#125;), or numeric ad ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `ad_details` | `object \| null` | No | Normalized ad object (same shape as B2B Ads Search) plus raw source payload |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  name?: string | null | null,
+  domain?: string | null | null,
+  industry?: string | null | null,
+  company_size?: string | null | null,
+  linkedin_url?: string | null | null,
+  logo_url?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ad_details full type">
+
+```text
+{
+  ad_id?: string | null,
+  headline?: string | null | null,
+  description?: string | null | null,
+  content?: string | null,
+  link?: string | null,
+  ad_url?: string | null,
+  ad_type?: string | null | null,
+  creative_type?: string | null | null,
+  advertiser?: string | null | null,
+  advertiser_linkedin_url?: string | null | null,
+  cta_text?: string | null | null,
+  landing_page_url?: string | null | null,
+  image_url?: string | null | null,
+  carousel_images?: string[] | null,
+  video_url?: string | null | null,
+  targeting?: {
+  } | null | null,
+  total_impressions?: string | null | null,
+  impressions_by_country?: any[] | null,
+  message_ad?: {
+  } | null | null,
+  raw?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchB2b
+
+`ads.searchB2b`
+
+Search for B2B ads by company domain or name. Charged 1 base credit plus 1 credit per ad returned (minimum 1 credit).
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.ads.searchB2b({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_domain` | `string` | No | Company domain name |
+| `company_name` | `string` | No | Company name |
+| `limit` | `number` | No | Maximum number of ads to return. Because you are charged 1 credit per ad returned, this also caps the per-ad credits spent on the request; the 1 base credit per search still applies. Omit to return every ad found. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `ads_count` | `number \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `ads` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  name?: string | null | null,
+  domain?: string | null | null,
+  industry?: string | null | null,
+  company_size?: string | null | null,
+  linkedin_url?: string | null | null,
+  logo_url?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ads full type">
+
+```text
+{
+  ad_id?: string | null,
+  headline?: string | null | null,
+  description?: string | null | null,
+  content?: string | null,
+  link?: string | null,
+  ad_url?: string | null,
+  image_url?: string | null | null,
+  carousel_images?: string[] | null,
+  ad_type?: string | null | null,
+  creative_type?: string | null | null,
+  advertiser?: string | null | null,
+  advertiser_linkedin_url?: string | null | null,
+  cta_text?: string | null | null,
+  landing_page_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchGoogle
+
+`ads.searchGoogle`
+
+Search for Google Ads run by a company to understand their advertising strategy.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.ads.searchGoogle({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_domain` | `string` | No | Company domain name |
+| `company_name` | `string` | No | Company name |
+| `limit` | `number` | No | Maximum number of ads to return. Because you are charged 1 credit per ad returned, this also caps the credits spent on the request. Omit to return every ad found. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `ads_count` | `number \| null` | No | — |
+| `ads` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ads full type">
+
+```text
+{
+  advertiser_id?: string | null,
+  creative_id?: string | null,
+  original_url?: string | null,
+  variants?: {
+    content?: string | null,
+    height?: number | null | null,
+    width?: number | null | null
+  }[] | null,
+  start?: string | null,
+  last_seen?: string | null,
+  advertiser_name?: string | null,
+  format?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMeta
+
+`ads.searchMeta`
+
+Search for Meta Ads by company domain or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.ads.searchMeta({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_domain` | `string` | No | Company domain name |
+| `company_name` | `string` | No | Company name |
+| `limit` | `number` | No | Maximum number of ads to return. Because you are charged 1 credit per ad returned, this also caps the credits spent on the request. Omit to return every ad found. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+| `ads_count` | `number \| null` | No | — |
+| `ads` | `object[] \| null` | No | Array of ad objects (structure varies by ad type) |
+
+<AccordionGroup>
+<Accordion title="ads full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,268 @@
+---
+title: "Clover API: Discounts"
+sidebarTitle: "Discounts"
+description: "Clover API reference for Discounts: 5 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discounts.create`
+
+Create a discount. Clover POST /v3/merchants/&#123;mId&#125;/discounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.discounts.create({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', name: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `id` | `string` | No | Unique identifier |
+| `discount` | `object` | No | If this item is based on a standard discount, this will point to the appropriate inventory.Discount |
+| `approver` | `object` | No | The person that authorized a discount |
+| `name` | `string` | Yes | Name of the discount |
+| `amount` | `number` | No | Discount amount in fraction of currency unit (e.g. cents) based on currency fraction digits supported. |
+| `percentage` | `number` | No | Discount amount in percent |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`discounts.delete`
+
+Delete a discount. Clover DELETE /v3/merchants/&#123;mId&#125;/discounts/&#123;discountId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.discounts.delete({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', discountId: 'd4749ec3-fca5-5919-9455-eca2924dcf3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `discountId` | `string` | Yes | Discount Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`discounts.get`
+
+Get a single discount. Clover GET /v3/merchants/&#123;mId&#125;/discounts/&#123;discountId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.discounts.get({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', discountId: 'd4749ec3-fca5-5919-9455-eca2924dcf3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `discountId` | `string` | Yes | Discount Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `discount` | `object \| null` | No | If this item is based on a standard discount, this will point to the appropriate inventory.Discount |
+| `approver` | `object \| null` | No | The person that authorized a discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `amount` | `number \| null` | No | Discount amount in fraction of currency unit (e.g. cents) based on currency fraction digits supported |
+| `percentage` | `number \| null` | No | Discount amount in percent |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discounts.list`
+
+Get all discounts. Clover GET /v3/merchants/&#123;mId&#125;/discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.discounts.list({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [amount, modifiedtime, percentage, id] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier. |
+| `discount` | `object \| null` | No | If the item is based on a standard discount, this points to the appropriate inventory. |
+| `approver` | `object \| null` | No | Authorized approver of the discount. |
+| `name` | `string \| null` | No | Discount name. |
+| `amount` | `number \| null` | No | Discount amount in fraction of the currency unit, such as Cents, based on currency fraction digits supported. |
+| `percentage` | `number \| null` | No | Discount amount in percent. |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discounts.update`
+
+Update an discount. Clover POST /v3/merchants/&#123;mId&#125;/discounts/&#123;discountId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.discounts.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', discountId: 'd4749ec3-fca5-5919-9455-eca2924dcf3e', name: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `discountId` | `string` | Yes | Discount Id |
+| `id` | `string` | No | Unique identifier |
+| `discount` | `object` | No | If this item is based on a standard discount, this will point to the appropriate inventory.Discount |
+| `approver` | `object` | No | The person that authorized a discount |
+| `name` | `string` | Yes | Name of the discount |
+| `amount` | `number` | No | Discount amount in fraction of currency unit (e.g. cents) based on currency fraction digits supported |
+| `percentage` | `number` | No | Discount amount in percent |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,379 @@
+---
+title: "Zoho Analytics API: Reports"
+sidebarTitle: "Reports"
+description: "Zoho Analytics API reference for Reports: 3 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Create Report in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.reports.create({
+	workspace_id: '35130000001055707',
+	CONFIG: {
+		baseTableName: 'Zylker Orders',
+		reportType: 'chart',
+		axisColumns: [{ type: 'xaxis', columnName: 'Zylker Orders', operation: 'actual' }],
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization that owns the workspace. |
+| `workspace_id` | `string` | Yes | ID of the workspace in which the analysis view is created. |
+| `CONFIG` | `object` | Yes | Configuration of the report to be created. Maximum encoded size 10,000,000 characters. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  baseTableName: string,
+  reportType: chart | pivot | summary,
+  axisColumns: {
+    type: xaxis | xAxis | XAxis | yaxis | yAxis | YAxis | textaxis | textAxis | coloraxis | colorAxis | sizeaxis | latlng | latLng | tooltip | toolTip | custom | row | column | data | groupby | groupBy | summarize,
+    columnName: string,
+    columnId?: number,
+    tableName?: string,
+    tableId?: number,
+    displayName?: string,
+    operation: actual | sum | min | max | average | avg | stddev | median | mode | percentile | count | variance | dc | distinctcount | measure | dimension | range | geo | year | quarter | month | week | weekday | day | hour | quarteryear | absquarter | monthyear | absmonth | weekyear | absweek | fulldate | datetime | maxdate | mindate | ydc | mydc | wydc | qydc | ddc | dtdc | qdc | wdc | wddc | dmdc | hdc | mdc,
+    sort?: asc | desc,
+    rangeSize?: number,
+    geoRole?: continent | country | state | province | county | district | city | zipcode | airport | latitude | longitude,
+    windowFunction?: {
+      type?: normal | runtotal | pctoftotal | difffrom | pctdifffrom | pctofprevval | hundredpctgrp | movingcalc | movingcalculation | pctofrow | pctofcol | pctofparrow | pctofparcol,
+      baseField?: string,
+      baseTable?: string,
+      baseFieldPosition?: xAxis | yAxis | row | column,
+      baseFunction?: actual | sum | min | max | average | avg | stddev | median | mode | percentile | count | variance | dc | distinctcount | measure | dimension | range | geo | year | quarter | month | week | weekday | day | hour | quarteryear | absquarter | monthyear | absmonth | weekyear | absweek | fulldate | datetime | maxdate | mindate | ydc | mydc | wydc | qydc | ddc | dtdc | qdc | wdc | wddc | dmdc | hdc | mdc,
+      percentileVal?: number,
+      movingCalculation?: {
+        calculation?: average | sum | min | max,
+        previous?: number,
+        next?: number,
+        includeCurrent?: true | false,
+        includeNull?: true | false
+      }
+    },
+    format?: {
+      type?: number | currency | percentage | date | text,
+      displayName?: string,
+      currencyFormat?: string,
+      alignment?: left | center | right,
+      thousandSeparator?: 0 | 1,
+      decimalPlaces?: number,
+      decimalSeparator?: 0 | 1,
+      showSymbol?: true | false,
+      showNegativeSign?: true | false,
+      numberingType?: 0 | 1 | 2 | 3,
+      unitsList?: string,
+      displayLabel?: string,
+      dateFormat?: string,
+      userLocale?: true | false
+    }
+  }[],
+  title?: string,
+  description?: string,
+  folderId?: number,
+  chartType?: area | area with points | area without points | area with markers | area without markers | smooth area | smooth area with points | smooth area without points | smooth area with markers | smooth area without markers | stacked area | stacked area with points | stacked smooth area | stacked smooth area with points | stacked smooth area without points | stacked smooth area with markers | stacked smooth area without markers | bar | horizontal bar | stacked bar | horizontal stacked bar | butterfly | line | line with points | line without points | line with markers | line without markers | smooth line | smooth line with points | smooth line without points | smooth line with markers | smooth line without markers | step | pie | ring | semi pie | semi ring | funnel | pyramid | bubble | packed bubble | scatter | combo | combo bar with smooth line | map area | map filled | map bubble | map pie | map pie bubble | map bubble pie | map scatter | geo heat map | web | web with fill | web without fill | heat map | table chart,
+  isAxisMerge?: boolean,
+  mergeAxisInfo?: {
+    axisIndex?: number[],
+    labelName?: string
+  }[],
+  filters?: {
+    columnName: string,
+    columnId?: number,
+    tableName?: string,
+    tableId?: number,
+    operation: actual | measure | dimension | aggregate | sum | min | max | average | stddev | std | count | variance | dc | distinctcount | median | mode | geo | range | daterange | seasonal | relative,
+    filterType: individualvalues | individual | range | ranking | rankingpct | wildcard | year | quarter | month | week | weekday | day | hour | quarteryear | absquarter | monthyear | absmonth | weekyear | absweek | date | fulldate | datetime | daterange | common,
+    values: string[],
+    rankingColumn?: string,
+    rankingColumnDateSubType?: string,
+    exclude: boolean,
+    wildcard?: {
+      criteria?: {
+        operation?: CONTAINS | DOES_NOT_CONTAIN | IS | IS_NOT | STARTS_WITH | DOES_NOT_START_WITH | ENDS_WITH | DOES_NOT_END_WITH,
+        value?: string
+      }[],
+      expression?: string
+    },
+    additionalDetails?: {
+      type?: userFilter | timeLineFilter | drillThrough | reportAsFilter,
+      label?: string,
+      isFromDashboard?: true | false,
+      fromViewId?: number
+    }
+  }[],
+  userFilters?: {
+    tableName?: string,
+    columnName: string,
+    operation?: actual | seasonal | relative | range | daterange | sum | min | max | average | stddev | std | count | variance | dc | distinctcount | median | mode | measure | dimension | aggregate,
+    compType?: singleSelect | multiSelect | slider | dateRange,
+    filterType?: individualvalues | individual | range | ranking | rankingpct | wildcard | year | quarter | month | week | weekday | day | hour | quarteryear | absquarter | monthyear | absmonth | weekyear | absweek | date | fulldate | datetime | daterange | common,
+    isallval?: boolean,
+    values?: string[],
+    defaultFilterValues?: string[],
+    exclude?: boolean,
+    behaviour?: ListAllValues | ListOnlyRelevantValues | ListRelevantValues
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. |
+| `summary` | `string \| null` | No | Human readable message describing the result. |
+| `data` | `object \| null` | No | Identifiers of the newly created analysis view. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  viewId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetadata
+
+`reports.getMetadata`
+
+Read Report Metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.reports.getMetadata({ workspace_id: '35130000001055707', view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization that owns the workspace. |
+| `workspace_id` | `string` | Yes | ID of the workspace that contains the analysis view. |
+| `view_id` | `string` | Yes | ID of the report (view) whose metadata is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Result of the request. |
+| `summary` | `string \| null` | No | Human readable message describing the result. |
+| `data` | `object \| null` | No | Wrapper holding the stored view configuration. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reportConfig?: {
+    title?: string | null,
+    description?: string | null,
+    reportType?: string | null,
+    chartType?: string | null,
+    baseTableName?: string | null,
+    isAxisMerge?: boolean | null,
+    mergeAxisInfo?: {
+      axisIndex?: number[] | null,
+      labelName?: string | null
+    }[] | null,
+    axisColumns?: {
+      type?: string | null,
+      columnName?: string | null,
+      tableName?: string | null,
+      operation?: string | null
+    }[] | null,
+    filters?: {
+      tableName?: string | null,
+      columnName?: string | null,
+      operation?: string | null,
+      filterType?: string | null,
+      values?: string[] | null,
+      exclude?: boolean | null
+    }[] | null,
+    userFilters?: {
+      tableName?: string | null,
+      columnName?: string | null,
+      operation?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reports.update`
+
+Update Report in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.reports.update({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: {
+		reportType: 'chart',
+		axisColumns: [{ type: 'xaxis', columnName: 'Zylker Orders', operation: 'actual' }],
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | ID of the organization that owns the workspace. |
+| `workspace_id` | `string` | Yes | ID of the workspace that contains the analysis view. |
+| `view_id` | `string` | Yes | ID of the report (view) to update. |
+| `CONFIG` | `object` | Yes | Replacement configuration for an existing report. The report is rebuilt from scratch on every call: omitted filters, userFilters and description are cleared. baseTableName, drillActionConfig and modifiedPaths are not accepted (8542). |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  reportType: chart | pivot | summary,
+  axisColumns: {
+    type: xaxis | xAxis | XAxis | yaxis | yAxis | YAxis | textaxis | textAxis | coloraxis | colorAxis | sizeaxis | latlng | latLng | tooltip | toolTip | custom | row | column | data | groupby | groupBy | summarize,
+    columnName: string,
+    columnId?: number,
+    tableName?: string,
+    tableId?: number,
+    displayName?: string,
+    operation: actual | sum | min | max | average | avg | stddev | median | mode | percentile | count | variance | dc | distinctcount | measure | dimension | range | geo | year | quarter | month | week | weekday | day | hour | quarteryear | absquarter | monthyear | absmonth | weekyear | absweek | fulldate | datetime | maxdate | mindate | ydc | mydc | wydc | qydc | ddc | dtdc | qdc | wdc | wddc | dmdc | hdc | mdc,
+    sort?: asc | desc,
+    rangeSize?: number,
+    geoRole?: continent | country | state | province | county | district | city | zipcode | airport | latitude | longitude,
+    windowFunction?: {
+      type?: normal | runtotal | pctoftotal | difffrom | pctdifffrom | pctofprevval | hundredpctgrp | movingcalc | movingcalculation | pctofrow | pctofcol | pctofparrow | pctofparcol,
+      baseField?: string,
+      baseTable?: string,
+      baseFieldPosition?: xAxis | yAxis | row | column,
+      baseFunction?: actual | sum | min | max | average | avg | stddev | median | mode | percentile | count | variance | dc | distinctcount | measure | dimension | range | geo | year | quarter | month | week | weekday | day | hour | quarteryear | absquarter | monthyear | absmonth | weekyear | absweek | fulldate | datetime | maxdate | mindate | ydc | mydc | wydc | qydc | ddc | dtdc | qdc | wdc | wddc | dmdc | hdc | mdc,
+      percentileVal?: number,
+      movingCalculation?: {
+        calculation?: average | sum | min | max,
+        previous?: number,
+        next?: number,
+        includeCurrent?: true | false,
+        includeNull?: true | false
+      }
+    },
+    format?: {
+      type?: number | currency | percentage | date | text,
+      displayName?: string,
+      currencyFormat?: string,
+      alignment?: left | center | right,
+      thousandSeparator?: 0 | 1,
+      decimalPlaces?: number,
+      decimalSeparator?: 0 | 1,
+      showSymbol?: true | false,
+      showNegativeSign?: true | false,
+      numberingType?: 0 | 1 | 2 | 3,
+      unitsList?: string,
+      displayLabel?: string,
+      dateFormat?: string,
+      userLocale?: true | false
+    }
+  }[],
+  title?: string,
+  description?: string,
+  chartType?: area | area with points | area without points | area with markers | area without markers | smooth area | smooth area with points | smooth area without points | smooth area with markers | smooth area without markers | stacked area | stacked area with points | stacked smooth area | stacked smooth area with points | stacked smooth area without points | stacked smooth area with markers | stacked smooth area without markers | bar | horizontal bar | stacked bar | horizontal stacked bar | butterfly | line | line with points | line without points | line with markers | line without markers | smooth line | smooth line with points | smooth line without points | smooth line with markers | smooth line without markers | step | pie | ring | semi pie | semi ring | funnel | pyramid | bubble | packed bubble | scatter | combo | combo bar with smooth line | map area | map filled | map bubble | map pie | map pie bubble | map bubble pie | map scatter | geo heat map | web | web with fill | web without fill | heat map | table chart,
+  isAxisMerge?: boolean,
+  mergeAxisInfo?: {
+    axisIndex?: number[],
+    labelName?: string
+  }[],
+  filters?: {
+    columnName: string,
+    columnId?: number,
+    tableName?: string,
+    tableId?: number,
+    operation: actual | measure | dimension | aggregate | sum | min | max | average | stddev | std | count | variance | dc | distinctcount | median | mode | geo | range | daterange | seasonal | relative,
+    filterType: individualvalues | individual | range | ranking | rankingpct | wildcard | year | quarter | month | week | weekday | day | hour | quarteryear | absquarter | monthyear | absmonth | weekyear | absweek | date | fulldate | datetime | daterange | common,
+    values: string[],
+    rankingColumn?: string,
+    rankingColumnDateSubType?: string,
+    exclude: boolean,
+    wildcard?: {
+      criteria?: {
+        operation?: CONTAINS | DOES_NOT_CONTAIN | IS | IS_NOT | STARTS_WITH | DOES_NOT_START_WITH | ENDS_WITH | DOES_NOT_END_WITH,
+        value?: string
+      }[],
+      expression?: string
+    },
+    additionalDetails?: {
+      type?: userFilter | timeLineFilter | drillThrough | reportAsFilter,
+      label?: string,
+      isFromDashboard?: true | false,
+      fromViewId?: number
+    }
+  }[],
+  userFilters?: {
+    tableName?: string,
+    columnName: string,
+    operation?: actual | seasonal | relative | range | daterange | sum | min | max | average | stddev | std | count | variance | dc | distinctcount | median | mode | measure | dimension | aggregate,
+    compType?: singleSelect | multiSelect | slider | dateRange,
+    filterType?: individualvalues | individual | range | ranking | rankingpct | wildcard | year | quarter | month | week | weekday | day | hour | quarteryear | absquarter | monthyear | absmonth | weekyear | absweek | date | fulldate | datetime | daterange | common,
+    isallval?: boolean,
+    values?: string[],
+    defaultFilterValues?: string[],
+    exclude?: boolean,
+    behaviour?: ListAllValues | ListOnlyRelevantValues | ListRelevantValues
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+

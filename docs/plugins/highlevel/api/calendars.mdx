@@ -1,0 +1,2802 @@
+---
+title: "HighLevel API: Calendars"
+sidebarTitle: "Calendars"
+description: "HighLevel API reference for Calendars: 41 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## appointmentsNotes.create
+
+`calendars.appointmentsNotes.create`
+
+Create Note (POST /calendars/appointments/&#123;appointmentId&#125;/notes).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.appointmentsNotes.create({ appointmentId: 'ocQHyuzHvysMo5N5VsXc', body: 'By submitting...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `string` | Yes | Appointment ID |
+| `userId` | `string` | No | User ID of the note author. Send it to attribute the note: public API tokens carry no user, so without it the note has no author. |
+| `body` | `string` | Yes | Note body |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note` | `object \| null` | No | The created or updated note |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  userId?: string | null,
+  dateAdded?: string | null,
+  contactId?: string | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## appointmentsNotes.delete
+
+`calendars.appointmentsNotes.delete`
+
+Delete Note (DELETE /calendars/appointments/&#123;appointmentId&#125;/notes/&#123;noteId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.calendars.appointmentsNotes.delete({ appointmentId: 'ocQHyuzHvysMo5N5VsXc', noteId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `string` | Yes | Appointment ID |
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the note was successfully deleted |
+
+
+
+---
+
+## appointmentsNotes.get
+
+`calendars.appointmentsNotes.get`
+
+Get Notes (GET /calendars/appointments/&#123;appointmentId&#125;/notes).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.appointmentsNotes.get({ limit: 1, offset: 1, appointmentId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | How many notes to return (at most 20). Required: the request fails without it. |
+| `offset` | `number` | Yes | Offset of notes to fetch |
+| `appointmentId` | `string` | Yes | Appointment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[] \| null` | No | List of appointment notes |
+| `hasMore` | `boolean \| null` | No | Whether more notes are available |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  userId?: string | null,
+  dateAdded?: string | null,
+  contactId?: string | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## appointmentsNotes.update
+
+`calendars.appointmentsNotes.update`
+
+Update Note (PUT /calendars/appointments/&#123;appointmentId&#125;/notes/&#123;noteId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.appointmentsNotes.update({ appointmentId: 'ocQHyuzHvysMo5N5VsXc', noteId: '328caaff-08d6-4461-bd52-bb2fbd556420', body: 'By submitting...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointmentId` | `string` | Yes | Appointment ID |
+| `noteId` | `string` | Yes | — |
+| `userId` | `string` | No | User ID of the note author. Send it to attribute the note: public API tokens carry no user, so without it the note has no author. |
+| `body` | `string` | Yes | Note body |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note` | `object \| null` | No | The created or updated note |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  userId?: string | null,
+  dateAdded?: string | null,
+  contactId?: string | null,
+  createdBy?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blockedSlots.get
+
+`calendars.blockedSlots.get`
+
+Get Blocked Slots (GET /calendars/blocked-slots).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.blockedSlots.get({ locationId: '5DP41231LkQsiKESj6rh', startTime: '1680373800000', endTime: '1680978599999' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `userId` | `string` | No | User Id - Owner of an appointment. Either of userId, groupId or calendarId is required |
+| `calendarId` | `string` | No | Either of calendarId, userId or groupId is required |
+| `groupId` | `string` | No | Either of groupId, calendarId or userId is required |
+| `startTime` | `string` | Yes | Start of the range, epoch milliseconds |
+| `endTime` | `string` | Yes | End of the range, epoch milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | List of calendar events |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  address?: string | null,
+  title?: string | null,
+  calendarId?: string | null,
+  locationId?: string | null,
+  contactId?: string | null,
+  groupId?: string | null,
+  appointmentStatus?: string | null,
+  assignedUserId?: string | null,
+  users?: string[] | null,
+  notes?: string | null,
+  description?: string | null,
+  isRecurring?: boolean | null,
+  rrule?: string | null,
+  deleted?: boolean | null,
+  startTime?: {
+  } | null,
+  endTime?: {
+  } | null,
+  dateAdded?: {
+  } | null,
+  dateUpdated?: {
+  } | null,
+  assignedResources?: string[] | null,
+  createdBy?: {
+    userId?: string | null,
+    source?: string | null
+  } | null,
+  masterEventId?: string | null,
+  rescheduledAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`calendars.create`
+
+Create Calendar (POST /calendars/).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.create({ locationId: '5DP41231LkQsiKESj6rh', name: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isActive` | `boolean` | No | Should the created calendar be active or draft |
+| `notifications` | `object[]` | No | 🚨 Deprecated! Please use 'Calendar Notifications APIs' instead. |
+| `locationId` | `string` | Yes | Location ID |
+| `groupId` | `string` | No | Group Id |
+| `teamMembers` | `object[]` | No | Team members are required for calendars of type: Round Robin, Collective, Class, Service. Personal calendar must have exactly one team member. |
+| `eventType` | `RoundRobin_OptimizeForAvailability \| RoundRobin_OptimizeForEqualDistribution` | No | Event type for round robin distribution |
+| `name` | `string` | Yes | Calendar name |
+| `description` | `string` | No | Calendar description |
+| `slug` | `string` | No | Legacy calendar slug. The booking page does not read it: set widgetSlug to change the booking link. |
+| `widgetSlug` | `string` | No | Booking link slug: the booking page URL ends with /widget/bookings/&#123;widgetSlug&#125;. Must be unique. |
+| `calendarType` | `round_robin \| event \| class_booking \| collective \| service_booking \| personal` | No | Calendar type |
+| `widgetType` | `default \| classic` | No | Calendar widget type. Choose "default" for "neo" and "classic" for "classic" layout. |
+| `eventTitle` | `string` | No | Title for calendar events |
+| `eventColor` | `string` | No | Color for calendar events in hex format |
+| `locationConfigurations` | `object[]` | No | Meeting location configuration for event calendar |
+| `slotDuration` | `number` | No | This controls the duration of the meeting |
+| `slotDurationUnit` | `mins \| hours` | No | Unit for slot duration. |
+| `slotInterval` | `number` | No | Slot interval reflects the amount of time the between booking slots that will be shown in the calendar. |
+| `slotIntervalUnit` | `mins \| hours` | No | Unit for slot interval. |
+| `slotBuffer` | `number` | No | Buffer after each meeting: extra time blocked after an appointment, to wrap up. Unit: slotBufferUnit. |
+| `slotBufferUnit` | `mins \| hours` | No | Unit for slot buffer. |
+| `preBuffer` | `number` | No | Buffer before each meeting: extra time blocked before an appointment, to get ready. Unit: preBufferUnit. |
+| `preBufferUnit` | `mins \| hours` | No | Unit for pre-buffer. |
+| `appoinmentPerSlot` | `number` | No | Deprecated: use appointmentPerSlot instead. Maximum bookings per slot (per user). Maximum seats per slot in case of Class Booking Calendar. |
+| `appoinmentPerDay` | `number` | No | Deprecated: use appointmentPerDay instead. Daily booking limit (unset = no limit). |
+| `allowBookingAfter` | `number` | No | Minimum scheduling notice before a booking (unit: allowBookingAfterUnit). 0 = no minimum. |
+| `allowBookingAfterUnit` | `hours \| days \| weeks \| months \| mins` | No | Unit for minimum scheduling notice |
+| `allowBookingFor` | `number` | No | Booking window: how far ahead bookings are allowed (unit: allowBookingForUnit). 0 = no limit. |
+| `allowBookingForUnit` | `days \| weeks \| months` | No | Unit for controlling the duration for which booking would be allowed for |
+| `openHours` | `object[]` | No | While we will support this property for backward compatibility, it is recommended to use 'Availability' APIs instead. |
+| `enableRecurring` | `boolean` | No | Enable recurring appointments for the calendars. Please note that only one member should be added in the calendar to enable this |
+| `recurring` | `object` | No | Recurring appointment configuration |
+| `formId` | `string` | No | Form ID to be used for booking |
+| `stickyContact` | `boolean` | No | Enable sticky contact assignment |
+| `isLivePaymentMode` | `boolean` | No | Whether payment mode is live |
+| `autoConfirm` | `boolean` | No | Auto-confirm appointments |
+| `shouldSendAlertEmailsToAssignedMember` | `boolean` | No | Send alert emails to assigned team member |
+| `alertEmail` | `string` | No | Alert email address |
+| `googleInvitationEmails` | `boolean` | No | Send Google invitation emails |
+| `allowReschedule` | `boolean` | No | Allow rescheduling of appointments |
+| `allowCancellation` | `boolean` | No | Allow cancellation of appointments |
+| `shouldAssignContactToTeamMember` | `boolean` | No | Assign contact to team member on booking |
+| `shouldSkipAssigningContactForExisting` | `boolean` | No | Skip assigning contact if contact already exists |
+| `notes` | `string` | No | Notes for the calendar |
+| `pixelId` | `string` | No | Facebook Pixel ID for tracking |
+| `formSubmitType` | `RedirectURL \| ThankYouMessage` | No | Action after form submission |
+| `formSubmitRedirectURL` | `string` | No | Redirect URL after form submission |
+| `formSubmitThanksMessage` | `string` | No | Thank you message displayed after form submission |
+| `availabilityType` | `0 \| 1` | No | While we will support this property for backward compatibility, it is not required anymore. |
+| `availabilities` | `object[]` | No | While we will support this property for backward compatibility, it is recommended to use 'Availability' APIs instead. |
+| `guestType` | `count_only \| collect_detail` | No | Type of guest allowed |
+| `consentLabel` | `string` | No | Consent label text |
+| `calendarCoverImage` | `string` | No | Calendar cover image URL |
+| `lookBusyConfig` | `object` | No | Look Busy Configuration |
+| `appointmentPerSlot` | `number` | No | Maximum bookings per slot (per user). Maximum seats per slot in case of Class Booking Calendar. |
+| `appointmentPerDay` | `number` | No | Daily booking limit: appointments that can be booked per day. Unset = no limit; 0 allows none. |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  type?: email,
+  shouldSendToContact: boolean,
+  shouldSendToGuest: boolean,
+  shouldSendToUser: boolean,
+  shouldSendToSelectedUsers: boolean,
+  selectedUsers: string
+}[]
+```
+</Accordion>
+
+<Accordion title="teamMembers full type">
+
+```text
+{
+  userId: string,
+  priority?: 0 | 0.5 | 1,
+  isPrimary?: boolean,
+  locationConfigurations?: {
+    kind: custom | zoom_conference | google_conference | inbound_call | outbound_call | physical | booker | ms_teams_conference,
+    location?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="locationConfigurations full type">
+
+```text
+{
+  kind: custom | zoom_conference | google_conference | inbound_call | outbound_call | physical | booker | ms_teams_conference,
+  location?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="openHours full type">
+
+```text
+{
+  daysOfTheWeek: number[],
+  hours: {
+    openHour: number,
+    openMinute: number,
+    closeHour: number,
+    closeMinute: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  freq?: DAILY | WEEKLY | MONTHLY,
+  count?: number,
+  bookingOption?: skip | continue | book_next,
+  bookingOverlapDefaultStatus?: confirmed | new
+}
+```
+</Accordion>
+
+<Accordion title="availabilities full type">
+
+```text
+{
+  date: string,
+  hours: {
+    openHour: number,
+    openMinute: number,
+    closeHour: number,
+    closeMinute: number
+  }[],
+  deleted?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="lookBusyConfig full type">
+
+```text
+{
+  enabled: boolean,
+  lookBusyPercentage: number,
+  LookBusyPercentage?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `object \| null` | No | Calendar details |
+
+<AccordionGroup>
+<Accordion title="calendar full type">
+
+```text
+{
+  isActive?: boolean | null,
+  notifications?: {
+    type?: string | null,
+    shouldSendToContact?: boolean | null,
+    shouldSendToGuest?: boolean | null,
+    shouldSendToUser?: boolean | null,
+    shouldSendToSelectedUsers?: boolean | null,
+    selectedUsers?: string | null
+  }[] | null,
+  locationId?: string | null,
+  groupId?: string | null,
+  teamMembers?: {
+    userId?: string | null,
+    priority?: number | null,
+    meetingLocationType?: string | null,
+    meetingLocation?: string | null,
+    isPrimary?: boolean | null,
+    locationConfigurations?: {
+      kind?: string | null,
+      location?: string | null,
+      meetingId?: string | null
+    }[] | null
+  }[] | null,
+  eventType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  slug?: string | null,
+  widgetSlug?: string | null,
+  calendarType?: string | null,
+  widgetType?: string | null,
+  eventTitle?: string | null,
+  eventColor?: string | null,
+  meetingLocation?: string | null,
+  locationConfigurations?: {
+    kind?: string | null,
+    location?: string | null,
+    meetingId?: string | null
+  }[] | null,
+  slotDuration?: number | null,
+  slotDurationUnit?: string | null,
+  slotInterval?: number | null,
+  slotIntervalUnit?: string | null,
+  slotBuffer?: number | null,
+  slotBufferUnit?: string | null,
+  preBuffer?: number | null,
+  preBufferUnit?: string | null,
+  appoinmentPerSlot?: number | null,
+  appoinmentPerDay?: number | null,
+  allowBookingAfter?: number | null,
+  allowBookingAfterUnit?: string | null,
+  allowBookingFor?: number | null,
+  allowBookingForUnit?: string | null,
+  openHours?: {
+    daysOfTheWeek?: number[] | null,
+    hours?: {
+      openHour?: number | null,
+      openMinute?: number | null,
+      closeHour?: number | null,
+      closeMinute?: number | null
+    }[] | null
+  }[] | null,
+  enableRecurring?: boolean | null,
+  recurring?: {
+    freq?: string | null,
+    count?: number | null,
+    bookingOption?: string | null,
+    bookingOverlapDefaultStatus?: string | null
+  } | null,
+  formId?: string | null,
+  stickyContact?: boolean | null,
+  isLivePaymentMode?: boolean | null,
+  autoConfirm?: boolean | null,
+  shouldSendAlertEmailsToAssignedMember?: boolean | null,
+  alertEmail?: string | null,
+  googleInvitationEmails?: boolean | null,
+  allowReschedule?: boolean | null,
+  allowCancellation?: boolean | null,
+  shouldAssignContactToTeamMember?: boolean | null,
+  shouldSkipAssigningContactForExisting?: boolean | null,
+  notes?: string | null,
+  pixelId?: string | null,
+  formSubmitType?: string | null,
+  formSubmitRedirectURL?: string | null,
+  formSubmitThanksMessage?: string | null,
+  availabilityType?: number | null,
+  availabilities?: {
+    date?: string | null,
+    hours?: {
+      openHour?: number | null,
+      openMinute?: number | null,
+      closeHour?: number | null,
+      closeMinute?: number | null
+    }[] | null,
+    deleted?: boolean | null
+  }[] | null,
+  guestType?: string | null,
+  consentLabel?: string | null,
+  calendarCoverImage?: string | null,
+  lookBusyConfig?: {
+    enabled?: boolean | null,
+    lookBusyPercentage?: number | null,
+    LookBusyPercentage?: number | null
+  } | null,
+  id?: string | null,
+  appointmentPerSlot?: number | null,
+  appointmentPerDay?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`calendars.delete`
+
+Delete Calendar (DELETE /calendars/&#123;calendarId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.calendars.delete({ calendarId: 'BqTwX8QFwXzpegMve9EQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success |
+
+
+
+---
+
+## events.delete
+
+`calendars.events.delete`
+
+Delete Event (DELETE /calendars/events/&#123;eventId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.calendars.events.delete({ eventId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | Event Id or Instance id. For recurring appointments send masterEventId to modify original series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether the event was successfully deleted |
+
+
+
+---
+
+## events.get
+
+`calendars.events.get`
+
+Get Calendar Events.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.events.get({ locationId: '5DP41231LkQsiKESj6rh', startTime: '1680373800000', endTime: '1680978599999' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `userId` | `string` | No | User Id - Owner of an appointment. Either of userId, groupId or calendarId is required |
+| `calendarId` | `string` | No | Either of calendarId, userId or groupId is required |
+| `groupId` | `string` | No | Either of groupId, calendarId or userId is required |
+| `startTime` | `string` | Yes | Start of the range, epoch milliseconds |
+| `endTime` | `string` | Yes | End of the range, epoch milliseconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | List of calendar events |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  address?: string | null,
+  title?: string | null,
+  calendarId?: string | null,
+  locationId?: string | null,
+  contactId?: string | null,
+  groupId?: string | null,
+  appointmentStatus?: string | null,
+  assignedUserId?: string | null,
+  users?: string[] | null,
+  notes?: string | null,
+  description?: string | null,
+  isRecurring?: boolean | null,
+  rrule?: string | null,
+  deleted?: boolean | null,
+  startTime?: {
+  } | null,
+  endTime?: {
+  } | null,
+  dateAdded?: {
+  } | null,
+  dateUpdated?: {
+  } | null,
+  assignedResources?: string[] | null,
+  createdBy?: {
+    userId?: string | null,
+    source?: string | null
+  } | null,
+  masterEventId?: string | null,
+  rescheduledAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## eventsAppointments.create
+
+`calendars.eventsAppointments.create`
+
+Create appointment (POST /calendars/events/appointments).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.calendars.eventsAppointments.create({
+	calendarId: 'BqTwX8QFwXzpegMve9EQ',
+	locationId: '5DP41231LkQsiKESj6rh',
+	contactId: 'ocQHyuzHvysMo5N5VsXc',
+	startTime: '1680373800000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Title |
+| `meetingLocationType` | `custom \| zoom \| gmeet \| phone \| address \| ms_teams \| google` | No | Meeting location type. - If `address` is provided in the request body, the `meetingLocationType` defaults to **custom**. |
+| `meetingLocationId` | `string` | No | The unique identifier for the meeting location. - This value can be found in `calendar.locationConfigurations`or `calendar.teamMembers[].locationConfigurations` |
+| `overrideLocationConfig` | `boolean` | No | Flag to override location config - **false** - If only `meetingLocationId` is provided - **true** - If only `meetingLocationType` is provided |
+| `appointmentStatus` | `new \| confirmed \| cancelled \| showed \| noshow \| invalid \| completed \| active` | No | Appointment status: new (unconfirmed), confirmed, cancelled, showed, noshow or invalid (completed and active are also accepted). On update, a change of status alone skips the free-slot check. |
+| `assignedUserId` | `string` | No | The host (user id). Must be on the calendar's team (not checked for collective or event calendars). On update, a new host reassigns the appointment and must be free at that time unless ignoreFreeSlotValidation is true. Event calendars ignore it. |
+| `description` | `string` | No | Appointment Description |
+| `address` | `string` | No | Appointment Address |
+| `ignoreDateRange` | `boolean` | No | If set to true, the minimum scheduling notice and date range would be ignored |
+| `toNotify` | `boolean` | No | If set to false, the automations will not run. Defaults to true |
+| `ignoreFreeSlotValidation` | `boolean` | No | If true the time slot validation would be avoided for any appointment creation (even the ignoreDateRange) |
+| `rrule` | `string` | No | RRULE as per the iCalendar (RFC 5545) specification for recurring events. DTSTART is not required, instance ids are calculated on the basis of startTime of the event. The rrule only be applied if ignoreFreeSlotValidation is true. |
+| `calendarId` | `string` | Yes | Calendar Id |
+| `locationId` | `string` | Yes | Location Id |
+| `contactId` | `string` | Yes | Contact Id |
+| `startTime` | `string` | Yes | Start Time |
+| `endTime` | `string` | No | End Time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| null` | No | Calendar Id |
+| `locationId` | `string \| null` | No | Location Id |
+| `contactId` | `string \| null` | No | Contact Id |
+| `startTime` | `string \| null` | No | Start Time |
+| `endTime` | `string \| null` | No | End Time |
+| `title` | `string \| null` | No | Title |
+| `meetingLocationType` | `string \| null` | No | Meeting Location Type |
+| `appointmentStatus` | `string \| null` | No | Appointment status |
+| `assignedUserId` | `string \| null` | No | Assigned User Id |
+| `address` | `string \| null` | No | Appointment Address |
+| `isRecurring` | `boolean \| null` | No | true if the event is recurring otherwise false |
+| `rrule` | `string \| null` | No | RRULE as per the iCalendar (RFC 5545) specification for recurring events |
+| `dateAdded` | `string \| null` | No | Date Added |
+| `dateUpdated` | `string \| null` | No | Date Updated |
+| `id` | `string \| null` | No | Id |
+
+
+
+---
+
+## eventsAppointments.get
+
+`calendars.eventsAppointments.get`
+
+Get Appointment (GET /calendars/events/appointments/&#123;eventId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.eventsAppointments.get({ eventId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | Event Id or Instance id. For recurring appointments send masterEventId to modify original series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | Calendar event object |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | null,
+  address?: string | null,
+  title?: string | null,
+  calendarId?: string | null,
+  locationId?: string | null,
+  contactId?: string | null,
+  groupId?: string | null,
+  appointmentStatus?: string | null,
+  assignedUserId?: string | null,
+  users?: string[] | null,
+  notes?: string | null,
+  description?: string | null,
+  isRecurring?: boolean | null,
+  rrule?: string | null,
+  deleted?: boolean | null,
+  startTime?: {
+  } | null,
+  endTime?: {
+  } | null,
+  dateAdded?: {
+  } | null,
+  dateUpdated?: {
+  } | null,
+  assignedResources?: string[] | null,
+  createdBy?: {
+    userId?: string | null,
+    source?: string | null
+  } | null,
+  masterEventId?: string | null,
+  rescheduledAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## eventsAppointments.update
+
+`calendars.eventsAppointments.update`
+
+Update Appointment (PUT /calendars/events/appointments/&#123;eventId&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.calendars.eventsAppointments.update({ eventId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | Event Id or Instance id. For recurring appointments send masterEventId to modify original series. |
+| `title` | `string` | No | Title |
+| `meetingLocationType` | `custom \| zoom \| gmeet \| phone \| address \| ms_teams \| google` | No | Meeting location type. - If `address` is provided in the request body, the `meetingLocationType` defaults to **custom**. |
+| `meetingLocationId` | `string` | No | The unique identifier for the meeting location. - This value can be found in `calendar.locationConfigurations`or `calendar.teamMembers[].locationConfigurations` |
+| `overrideLocationConfig` | `boolean` | No | Flag to override location config - **false** - If only `meetingLocationId` is provided - **true** - If only `meetingLocationType` is provided |
+| `appointmentStatus` | `new \| confirmed \| cancelled \| showed \| noshow \| invalid \| completed \| active` | No | Appointment status: new (unconfirmed), confirmed, cancelled, showed, noshow or invalid (completed and active are also accepted). On update, a change of status alone skips the free-slot check. |
+| `assignedUserId` | `string` | No | The host (user id). Must be on the calendar's team (not checked for collective or event calendars). On update, a new host reassigns the appointment and must be free at that time unless ignoreFreeSlotValidation is true. Event calendars ignore it. |
+| `description` | `string` | No | Appointment Description |
+| `address` | `string` | No | Appointment Address |
+| `ignoreDateRange` | `boolean` | No | If set to true, the minimum scheduling notice and date range would be ignored |
+| `toNotify` | `boolean` | No | If set to false, the automations will not run. Defaults to true |
+| `ignoreFreeSlotValidation` | `boolean` | No | If true the time slot validation would be avoided for any appointment creation (even the ignoreDateRange) |
+| `rrule` | `string` | No | RRULE as per the iCalendar (RFC 5545) specification for recurring events. DTSTART is not required, instance ids are calculated on the basis of startTime of the event. The rrule only be applied if ignoreFreeSlotValidation is true. |
+| `calendarId` | `string` | No | Move the appointment to another calendar. Leave out to keep it on its calendar. |
+| `startTime` | `string` | No | New start time, ISO 8601 with the UTC offset. Sent without endTime, the appointment keeps its current length (the calendar's slot duration is used when the appointment moves to another calendar). The new time must be an open slot on the calendar (for the host, on team calendars) unless ignoreFreeSlotValidation is true. |
+| `endTime` | `string` | No | New end time, ISO 8601 with the UTC offset. Ignored unless startTime is sent too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| null` | No | Calendar Id |
+| `locationId` | `string \| null` | No | Location Id |
+| `contactId` | `string \| null` | No | Contact Id |
+| `startTime` | `string \| null` | No | Start Time |
+| `endTime` | `string \| null` | No | End Time |
+| `title` | `string \| null` | No | Title |
+| `meetingLocationType` | `string \| null` | No | Meeting Location Type |
+| `appointmentStatus` | `string \| null` | No | Appointment status |
+| `assignedUserId` | `string \| null` | No | Assigned User Id |
+| `address` | `string \| null` | No | Appointment Address |
+| `isRecurring` | `boolean \| null` | No | true if the event is recurring otherwise false |
+| `rrule` | `string \| null` | No | RRULE as per the iCalendar (RFC 5545) specification for recurring events |
+| `dateAdded` | `string \| null` | No | Date Added |
+| `dateUpdated` | `string \| null` | No | Date Updated |
+| `id` | `string \| null` | No | Id |
+
+
+
+---
+
+## eventsBlockSlots.create
+
+`calendars.eventsBlockSlots.create`
+
+Create Block Slot (POST /calendars/events/block-slots).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.eventsBlockSlots.create({ calendarId: 'BqTwX8QFwXzpegMve9EQ', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Title |
+| `calendarId` | `string` | Yes | Either calendarId or assignedUserId can be set, not both. Event (class) calendars only. To block time on any other calendar type, leave calendarId out and set assignedUserId to the host's user id: that blocks the host on every calendar they host. |
+| `assignedUserId` | `string` | No | Either calendarId or assignedUserId can be set, not both. The user whose time is blocked. Use this, not calendarId, for personal, round robin and collective calendars. |
+| `locationId` | `string` | Yes | Location Id |
+| `startTime` | `string` | No | Start Time. ISO 8601 with the UTC offset, e.g. 2026-11-09T14:00:00+05:30. A time without an offset is read as UTC. |
+| `endTime` | `string` | No | End Time. ISO 8601 with the UTC offset, e.g. 2026-11-09T14:00:00+05:30. A time without an offset is read as UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id |
+| `locationId` | `string \| null` | No | Location Id |
+| `title` | `string \| null` | No | Title |
+| `startTime` | `object \| null` | No | Start Time |
+| `endTime` | `object \| null` | No | End Time |
+| `calendarId` | `string \| null` | No | The event calendar the block is on, for blocks made with calendarId. |
+| `assignedUserId` | `string \| null` | No | The host whose time is blocked on every calendar they host, for blocks made with assignedUserId. |
+
+<AccordionGroup>
+<Accordion title="startTime full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="endTime full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## eventsBlockSlots.update
+
+`calendars.eventsBlockSlots.update`
+
+Update Block Slot (PUT /calendars/events/block-slots/&#123;eventId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.eventsBlockSlots.update({ eventId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | Event Id or Instance id. For recurring appointments send masterEventId to modify original series. |
+| `title` | `string` | No | Title |
+| `calendarId` | `string` | No | Either calendarId or assignedUserId can be set, not both. Leave both out to keep the block where it is. Event (class) calendars only. To block time on any other calendar type, leave calendarId out and set assignedUserId to the host's user id: that blocks the host on every calendar they host. |
+| `assignedUserId` | `string` | No | Either calendarId or assignedUserId can be set, not both. The user whose time is blocked. Use this, not calendarId, for personal, round robin and collective calendars. |
+| `locationId` | `string` | No | Location Id |
+| `startTime` | `string` | No | Start Time. ISO 8601 with the UTC offset, e.g. 2026-11-09T14:00:00+05:30. A time without an offset is read as UTC. To move or resize a block, send both startTime and endTime. If you send only one of them, the block's other stored time is used: the start must stay before the end, or the update fails with 422 "Invalid slot range". |
+| `endTime` | `string` | No | End Time. ISO 8601 with the UTC offset, e.g. 2026-11-09T14:00:00+05:30. A time without an offset is read as UTC. Must be after the start (the block's stored start when startTime is not sent), or the update fails with 422 "Invalid slot range". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id |
+| `locationId` | `string \| null` | No | Location Id |
+| `title` | `string \| null` | No | Title |
+| `startTime` | `object \| null` | No | Start Time |
+| `endTime` | `object \| null` | No | End Time |
+| `calendarId` | `string \| null` | No | The event calendar the block is on, for blocks made with calendarId. |
+| `assignedUserId` | `string \| null` | No | The host whose time is blocked on every calendar they host, for blocks made with assignedUserId. |
+
+<AccordionGroup>
+<Accordion title="startTime full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="endTime full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## freeSlots.get
+
+`calendars.freeSlots.get`
+
+Get Free Slots (GET /calendars/&#123;calendarId&#125;/free-slots).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.freeSlots.get({ calendarId: 'BqTwX8QFwXzpegMve9EQ', startDate: 1, endDate: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar Id |
+| `startDate` | `number` | Yes | Start Date (**⚠️ Important:** Date range cannot be more than 31 days) |
+| `endDate` | `number` | Yes | End Date (**⚠️ Important:** Date range cannot be more than 31 days). Exclusive: the range ends just before this time. To include a whole day, end at the start of the next day (for Nov 9 only: startDate = Nov 9 00:00, endDate = Nov 10 00:00, both in epoch milliseconds). |
+| `timezone` | `string` | No | The timezone in which the free slots are returned |
+| `userId` | `string` | No | The user for whom the free slots are returned |
+| `userIds` | `string[]` | No | The users for whom the free slots are returned |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  slots?: string[] | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`calendars.get`
+
+Get Calendar (GET /calendars/&#123;calendarId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.get({ calendarId: 'BqTwX8QFwXzpegMve9EQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `object \| null` | No | Calendar details |
+
+<AccordionGroup>
+<Accordion title="calendar full type">
+
+```text
+{
+  isActive?: boolean | null,
+  notifications?: {
+    type?: string | null,
+    shouldSendToContact?: boolean | null,
+    shouldSendToGuest?: boolean | null,
+    shouldSendToUser?: boolean | null,
+    shouldSendToSelectedUsers?: boolean | null,
+    selectedUsers?: string | null
+  }[] | null,
+  locationId?: string | null,
+  groupId?: string | null,
+  teamMembers?: {
+    userId?: string | null,
+    priority?: number | null,
+    meetingLocationType?: string | null,
+    meetingLocation?: string | null,
+    isPrimary?: boolean | null,
+    locationConfigurations?: {
+      kind?: string | null,
+      location?: string | null,
+      meetingId?: string | null
+    }[] | null
+  }[] | null,
+  eventType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  slug?: string | null,
+  widgetSlug?: string | null,
+  calendarType?: string | null,
+  widgetType?: string | null,
+  eventTitle?: string | null,
+  eventColor?: string | null,
+  meetingLocation?: string | null,
+  locationConfigurations?: {
+    kind?: string | null,
+    location?: string | null,
+    meetingId?: string | null
+  }[] | null,
+  slotDuration?: number | null,
+  slotDurationUnit?: string | null,
+  slotInterval?: number | null,
+  slotIntervalUnit?: string | null,
+  slotBuffer?: number | null,
+  slotBufferUnit?: string | null,
+  preBuffer?: number | null,
+  preBufferUnit?: string | null,
+  appoinmentPerSlot?: number | null,
+  appoinmentPerDay?: number | null,
+  allowBookingAfter?: number | null,
+  allowBookingAfterUnit?: string | null,
+  allowBookingFor?: number | null,
+  allowBookingForUnit?: string | null,
+  openHours?: {
+    daysOfTheWeek?: number[] | null,
+    hours?: {
+      openHour?: number | null,
+      openMinute?: number | null,
+      closeHour?: number | null,
+      closeMinute?: number | null
+    }[] | null
+  }[] | null,
+  enableRecurring?: boolean | null,
+  recurring?: {
+    freq?: string | null,
+    count?: number | null,
+    bookingOption?: string | null,
+    bookingOverlapDefaultStatus?: string | null
+  } | null,
+  formId?: string | null,
+  stickyContact?: boolean | null,
+  isLivePaymentMode?: boolean | null,
+  autoConfirm?: boolean | null,
+  shouldSendAlertEmailsToAssignedMember?: boolean | null,
+  alertEmail?: string | null,
+  googleInvitationEmails?: boolean | null,
+  allowReschedule?: boolean | null,
+  allowCancellation?: boolean | null,
+  shouldAssignContactToTeamMember?: boolean | null,
+  shouldSkipAssigningContactForExisting?: boolean | null,
+  notes?: string | null,
+  pixelId?: string | null,
+  formSubmitType?: string | null,
+  formSubmitRedirectURL?: string | null,
+  formSubmitThanksMessage?: string | null,
+  availabilityType?: number | null,
+  availabilities?: {
+    date?: string | null,
+    hours?: {
+      openHour?: number | null,
+      openMinute?: number | null,
+      closeHour?: number | null,
+      closeMinute?: number | null
+    }[] | null,
+    deleted?: boolean | null
+  }[] | null,
+  guestType?: string | null,
+  consentLabel?: string | null,
+  calendarCoverImage?: string | null,
+  lookBusyConfig?: {
+    enabled?: boolean | null,
+    lookBusyPercentage?: number | null,
+    LookBusyPercentage?: number | null
+  } | null,
+  id?: string | null,
+  appointmentPerSlot?: number | null,
+  appointmentPerDay?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.create
+
+`calendars.groups.create`
+
+Create Calendar Group.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.groups.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	name: 'Quarterly planning',
+	description: 'Lookalike audience from website visitors',
+	slug: '15-mins',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID |
+| `name` | `string` | Yes | Group name |
+| `description` | `string` | Yes | Group description. Required: send an empty string for none. |
+| `slug` | `string` | Yes | The group's booking link slug: lowercase letters, numbers and hyphens. Slugs are unique across all sub-accounts: a taken slug returns 400 "Group slug is already taken", so check it with Validate group slug first. |
+| `isActive` | `boolean` | No | Whether the group is active. To enable or disable a group later, use Disable Group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | The created group object |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  slug?: string | null,
+  isActive?: boolean | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.delete
+
+`calendars.groups.delete`
+
+Delete Group (DELETE /calendars/groups/&#123;groupId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.calendars.groups.delete({ groupId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Group Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success |
+
+
+
+---
+
+## groups.get
+
+`calendars.groups.get`
+
+Get Groups (GET /calendars/groups).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.groups.get({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | List of calendar groups |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  slug?: string | null,
+  isActive?: boolean | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.update
+
+`calendars.groups.update`
+
+Update Group (PUT /calendars/groups/&#123;groupId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.groups.update({ groupId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Group Id |
+| `name` | `string` | No | Group name. Leave out to keep it. |
+| `description` | `string` | No | Group description. Leave out to keep it; an empty string also keeps it. |
+| `slug` | `string` | No | The group's booking link slug. Leave out to keep it. A new slug must be lowercase letters, numbers and hyphens (422 otherwise). Slugs are unique across all sub-accounts: a taken slug returns 400 "Group slug is already taken", so check it with Validate group slug first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | The created group object |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  slug?: string | null,
+  isActive?: boolean | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groupsStatus.update
+
+`calendars.groupsStatus.update`
+
+Disable Group (PUT /calendars/groups/&#123;groupId&#125;/status).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.groupsStatus.update({ groupId: 'ocQHyuzHvysMo5N5VsXc', isActive: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Group Id |
+| `isActive` | `boolean` | Yes | true enables the group, false disables it. Every calendar in the group is enabled or disabled with it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success |
+
+
+
+---
+
+## groupsValidateSlug.create
+
+`calendars.groupsValidateSlug.create`
+
+Validate group slug.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.groupsValidateSlug.create({ locationId: '5DP41231LkQsiKESj6rh', slug: '15-mins' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `slug` | `string` | Yes | The group slug to check: lowercase letters, numbers and hyphens. Slugs are unique across all sub-accounts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available` | `boolean \| null` | No | Whether the slug is free to use for a group |
+
+
+
+---
+
+## list
+
+`calendars.list`
+
+Get Calendars (GET /calendars/).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.list({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `groupId` | `string` | No | Group Id |
+| `showDrafted` | `boolean` | No | Show drafted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendars` | `object[] \| null` | No | List of calendars |
+
+<AccordionGroup>
+<Accordion title="calendars full type">
+
+```text
+{
+  isActive?: boolean | null,
+  notifications?: {
+    type?: string | null,
+    shouldSendToContact?: boolean | null,
+    shouldSendToGuest?: boolean | null,
+    shouldSendToUser?: boolean | null,
+    shouldSendToSelectedUsers?: boolean | null,
+    selectedUsers?: string | null
+  }[] | null,
+  locationId?: string | null,
+  groupId?: string | null,
+  teamMembers?: {
+    userId?: string | null,
+    priority?: number | null,
+    meetingLocationType?: string | null,
+    meetingLocation?: string | null,
+    isPrimary?: boolean | null,
+    locationConfigurations?: {
+      kind?: string | null,
+      location?: string | null,
+      meetingId?: string | null
+    }[] | null
+  }[] | null,
+  eventType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  slug?: string | null,
+  widgetSlug?: string | null,
+  calendarType?: string | null,
+  widgetType?: string | null,
+  eventTitle?: string | null,
+  eventColor?: string | null,
+  meetingLocation?: string | null,
+  locationConfigurations?: {
+    kind?: string | null,
+    location?: string | null,
+    meetingId?: string | null
+  }[] | null,
+  slotDuration?: number | null,
+  slotDurationUnit?: string | null,
+  slotInterval?: number | null,
+  slotIntervalUnit?: string | null,
+  slotBuffer?: number | null,
+  slotBufferUnit?: string | null,
+  preBuffer?: number | null,
+  preBufferUnit?: string | null,
+  appoinmentPerSlot?: number | null,
+  appoinmentPerDay?: number | null,
+  allowBookingAfter?: number | null,
+  allowBookingAfterUnit?: string | null,
+  allowBookingFor?: number | null,
+  allowBookingForUnit?: string | null,
+  openHours?: {
+    daysOfTheWeek?: number[] | null,
+    hours?: {
+      openHour?: number | null,
+      openMinute?: number | null,
+      closeHour?: number | null,
+      closeMinute?: number | null
+    }[] | null
+  }[] | null,
+  enableRecurring?: boolean | null,
+  recurring?: {
+    freq?: string | null,
+    count?: number | null,
+    bookingOption?: string | null,
+    bookingOverlapDefaultStatus?: string | null
+  } | null,
+  formId?: string | null,
+  stickyContact?: boolean | null,
+  isLivePaymentMode?: boolean | null,
+  autoConfirm?: boolean | null,
+  shouldSendAlertEmailsToAssignedMember?: boolean | null,
+  alertEmail?: string | null,
+  googleInvitationEmails?: boolean | null,
+  allowReschedule?: boolean | null,
+  allowCancellation?: boolean | null,
+  shouldAssignContactToTeamMember?: boolean | null,
+  shouldSkipAssigningContactForExisting?: boolean | null,
+  notes?: string | null,
+  pixelId?: string | null,
+  formSubmitType?: string | null,
+  formSubmitRedirectURL?: string | null,
+  formSubmitThanksMessage?: string | null,
+  availabilityType?: number | null,
+  availabilities?: {
+    date?: string | null,
+    hours?: {
+      openHour?: number | null,
+      openMinute?: number | null,
+      closeHour?: number | null,
+      closeMinute?: number | null
+    }[] | null,
+    deleted?: boolean | null
+  }[] | null,
+  guestType?: string | null,
+  consentLabel?: string | null,
+  calendarCoverImage?: string | null,
+  lookBusyConfig?: {
+    enabled?: boolean | null,
+    lookBusyPercentage?: number | null,
+    LookBusyPercentage?: number | null
+  } | null,
+  id?: string | null,
+  appointmentPerSlot?: number | null,
+  appointmentPerDay?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notifications.create
+
+`calendars.notifications.create`
+
+Create notification.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.notifications.create({
+	calendarId: 'BqTwX8QFwXzpegMve9EQ',
+	body: [{ receiverType: 'contact', channel: 'email', notificationType: 'booked' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar ID |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  receiverType: contact | guest | assignedUser | emails | phoneNumbers | business,
+  channel: email | inApp | sms | whatsapp,
+  notificationType: booked | confirmation | cancellation | reminder | followup | reschedule,
+  isActive?: boolean,
+  templateId?: string,
+  body?: string,
+  subject?: string,
+  afterTime?: {
+    timeOffset?: number,
+    unit?: minutes | hours | days
+  }[],
+  beforeTime?: {
+    timeOffset?: number,
+    unit?: minutes | hours | days
+  }[],
+  additionalEmailIds?: string[],
+  additionalPhoneNumbers?: string[],
+  selectedUsers?: string[],
+  fromAddress?: string,
+  fromName?: string,
+  fromNumber?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  receiverType?: string | null,
+  additionalEmailIds?: string[] | null,
+  additionalPhoneNumbers?: string[] | null,
+  channel?: string | null,
+  notificationType?: string | null,
+  isActive?: boolean | null,
+  additionalWhatsappNumbers?: string[] | null,
+  templateId?: string | null,
+  body?: string | null,
+  subject?: string | null,
+  afterTime?: {
+    timeOffset?: number | null,
+    unit?: string | null
+  }[] | null,
+  beforeTime?: {
+    timeOffset?: number | null,
+    unit?: string | null
+  }[] | null,
+  selectedUsers?: string[] | null,
+  deleted?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## notifications.delete
+
+`calendars.notifications.delete`
+
+Delete Notification.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.calendars.notifications.delete({ calendarId: 'BqTwX8QFwXzpegMve9EQ', notificationId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar ID |
+| `notificationId` | `string` | Yes | Notification ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Result of delete/update operation |
+
+
+
+---
+
+## notifications.getByCalendarId
+
+`calendars.notifications.getByCalendarId`
+
+Get notifications (GET /calendars/&#123;calendarId&#125;/notifications).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.notifications.getByCalendarId({ calendarId: 'BqTwX8QFwXzpegMve9EQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar ID |
+| `isActive` | `boolean` | No | Filter by active status |
+| `deleted` | `boolean` | No | Include deleted notifications |
+| `limit` | `number` | No | Number of records to return |
+| `skip` | `number` | No | Number of records to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  receiverType?: string | null,
+  additionalEmailIds?: string[] | null,
+  additionalPhoneNumbers?: string[] | null,
+  channel?: string | null,
+  notificationType?: string | null,
+  isActive?: boolean | null,
+  additionalWhatsappNumbers?: string[] | null,
+  templateId?: string | null,
+  body?: string | null,
+  subject?: string | null,
+  afterTime?: {
+    timeOffset?: number | null,
+    unit?: string | null
+  }[] | null,
+  beforeTime?: {
+    timeOffset?: number | null,
+    unit?: string | null
+  }[] | null,
+  selectedUsers?: string[] | null,
+  deleted?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## notifications.getByNotificationId
+
+`calendars.notifications.getByNotificationId`
+
+Get notification (GET /calendars/&#123;calendarId&#125;/notifications/&#123;notificationId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.notifications.getByNotificationId({ calendarId: 'BqTwX8QFwXzpegMve9EQ', notificationId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar ID |
+| `notificationId` | `string` | Yes | Notification ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Notification ID |
+| `receiverType` | `string \| null` | No | Who receives it. contact: the booked contact. guest: the appointment's guests. assignedUser: the appointment's host. emails: the addresses in additionalEmailIds. phoneNumbers: the numbers in additionalPhoneNumbers (SMS or WhatsApp). business: service and rental notifications only. In-app notifications go to selectedUsers. |
+| `additionalEmailIds` | `string[] \| null` | No | Additional email addresses to receive notifications |
+| `additionalPhoneNumbers` | `string[] \| null` | No | Additional phone numbers to receive notifications |
+| `channel` | `string \| null` | No | Channel: email, sms, whatsapp or inApp (in-app notification for users) |
+| `notificationType` | `string \| null` | No | When it is sent. booked: an appointment becomes unconfirmed (new). confirmation: it becomes confirmed. cancellation: it is cancelled or marked invalid or no-show. reschedule: its time changes. reminder: before the appointment (beforeTime). followup: after it (afterTime). The visit-* types are for Field Services only. |
+| `isActive` | `boolean \| null` | No | Whether the notification is active |
+| `additionalWhatsappNumbers` | `string[] \| null` | No | Additional WhatsApp numbers to receive notifications |
+| `templateId` | `string \| null` | No | Template ID for the notification |
+| `body` | `string \| null` | No | Notification body content |
+| `subject` | `string \| null` | No | Notification subject line |
+| `afterTime` | `object[] \| null` | No | Time schedules after which follow-up notifications are sent |
+| `beforeTime` | `object[] \| null` | No | Time schedules before which reminder notifications are sent |
+| `selectedUsers` | `string[] \| null` | No | Selected user IDs for the notification |
+| `deleted` | `boolean \| null` | No | Whether the notification is deleted |
+
+<AccordionGroup>
+<Accordion title="afterTime full type">
+
+```text
+{
+  timeOffset?: number | null,
+  unit?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="beforeTime full type">
+
+```text
+{
+  timeOffset?: number | null,
+  unit?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notifications.update
+
+`calendars.notifications.update`
+
+Update notification.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.notifications.update({ calendarId: 'BqTwX8QFwXzpegMve9EQ', notificationId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar ID |
+| `notificationId` | `string` | Yes | Notification ID |
+| `receiverType` | `contact \| guest \| assignedUser \| emails \| phoneNumbers \| business` | No | Who receives it. contact: the booked contact. guest: the appointment's guests. assignedUser: the appointment's host. emails: the addresses in additionalEmailIds. phoneNumbers: the numbers in additionalPhoneNumbers (SMS or WhatsApp). business: service and rental notifications only. In-app notifications go to selectedUsers. |
+| `additionalEmailIds` | `string[]` | No | Additional email addresses to receive notifications. |
+| `additionalPhoneNumbers` | `string[]` | No | Additional phone numbers to receive notifications. |
+| `selectedUsers` | `string[]` | No | Selected users for in-App and business email notifications. Supports user IDs and special keyword "sub_account_admin" |
+| `channel` | `email \| inApp \| sms \| whatsapp` | No | Channel: email, sms, whatsapp or inApp (in-app notification for users) |
+| `notificationType` | `booked \| confirmation \| cancellation \| reminder \| followup \| reschedule` | No | When it is sent. booked: an appointment becomes unconfirmed (new). confirmation: it becomes confirmed. cancellation: it is cancelled or marked invalid or no-show. reschedule: its time changes. reminder: before the appointment (beforeTime). followup: after it (afterTime). The visit-* types are for Field Services only. |
+| `isActive` | `boolean` | No | Is the notification active |
+| `deleted` | `boolean` | No | true deletes the notification (soft delete). Leave out to keep it. |
+| `templateId` | `string` | No | Template id: an email template (used instead of subject and body), or the WhatsApp template for whatsapp. |
+| `body` | `string` | No | Message body for email or SMS. Not used for WhatsApp (templateId) or in-app notifications. |
+| `subject` | `string` | No | Email subject. Used only when body is set too: an email with a subject but no body sends the default subject and body. Not used for SMS, WhatsApp or in-app notifications. |
+| `afterTime` | `object[]` | No | When to send a followup: up to 3 entries, each a separate send after the appointment ends. Only for notificationType followup. |
+| `beforeTime` | `object[]` | No | When to send a reminder: up to 3 entries, each a separate send before the appointment starts. Only for notificationType reminder. |
+| `fromAddress` | `string` | No | From address for email notification |
+| `fromNumber` | `string` | No | from number for sms notification |
+| `fromName` | `string` | No | From name for email/sms notification |
+
+<AccordionGroup>
+<Accordion title="afterTime full type">
+
+```text
+{
+  timeOffset?: number,
+  unit?: minutes | hours | days
+}[]
+```
+</Accordion>
+
+<Accordion title="beforeTime full type">
+
+```text
+{
+  timeOffset?: number,
+  unit?: minutes | hours | days
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Result of delete/update operation |
+
+
+
+---
+
+## resources.create
+
+`calendars.resources.create`
+
+Create Calendar Resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.resources.create({
+	resourceType: 'equipments',
+	locationId: '5DP41231LkQsiKESj6rh',
+	name: 'Quarterly planning',
+	description: 'Lookalike audience from website visitors',
+	quantity: 1,
+	outOfService: 1,
+	capacity: 1,
+	calendarIds: ['BqTwX8QFwXzpegMve9EQ'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `equipments \| rooms` | Yes | Calendar Resource Type |
+| `locationId` | `string` | Yes | Location ID |
+| `name` | `string` | Yes | Name of the calendar resource |
+| `description` | `string` | Yes | Description of the calendar resource |
+| `quantity` | `number` | Yes | Quantity of the equipment. |
+| `outOfService` | `number` | Yes | Quantity of the out of service equipment. |
+| `capacity` | `number` | Yes | Capacity of the room. |
+| `calendarIds` | `string[]` | Yes | Service calendar IDs to be mapped with the resource. One equipment can only be mapped with one service calendar. One room can be mapped with multiple service calendars. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | Location ID of the resource |
+| `name` | `string \| null` | No | Name of the resource |
+| `resourceType` | `string \| null` | No | Type of the calendar resource |
+| `isActive` | `boolean \| null` | No | Whether the resource is active |
+| `description` | `string \| null` | No | Description of the resource |
+| `quantity` | `number \| null` | No | Quantity of the resource |
+| `outOfService` | `number \| null` | No | Indicates if the resource is out of service |
+| `capacity` | `number \| null` | No | Capacity of the resource |
+| `calendarIds` | `string[] \| null` | No | Calendar IDs |
+
+
+
+---
+
+## resources.delete
+
+`calendars.resources.delete`
+
+Delete Calendar Resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.calendars.resources.delete({ resourceType: 'equipments', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `equipments \| rooms` | Yes | Calendar Resource Type |
+| `id` | `string` | Yes | Calendar Resource ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success |
+
+
+
+---
+
+## resources.getById
+
+`calendars.resources.getById`
+
+Get Calendar Resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.resources.getById({ resourceType: 'equipments', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `equipments \| rooms` | Yes | Calendar Resource Type |
+| `id` | `string` | Yes | Calendar Resource ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | Location ID of the resource |
+| `name` | `string \| null` | No | Name of the resource |
+| `resourceType` | `string \| null` | No | Type of the calendar resource |
+| `isActive` | `boolean \| null` | No | Whether the resource is active |
+| `description` | `string \| null` | No | Description of the resource |
+| `quantity` | `number \| null` | No | Quantity of the resource |
+| `outOfService` | `number \| null` | No | Indicates if the resource is out of service |
+| `capacity` | `number \| null` | No | Capacity of the resource |
+| `calendarIds` | `string[] \| null` | No | Calendar IDs |
+
+
+
+---
+
+## resources.getByResourceType
+
+`calendars.resources.getByResourceType`
+
+List Calendar Resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.resources.getByResourceType({
+	resourceType: 'equipments',
+	locationId: '5DP41231LkQsiKESj6rh',
+	limit: 1,
+	skip: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `equipments \| rooms` | Yes | Calendar Resource Type |
+| `locationId` | `string` | Yes | Location ID |
+| `limit` | `number` | Yes | Maximum number of results |
+| `skip` | `number` | Yes | Number of results to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  resourceType?: string | null,
+  isActive?: boolean | null,
+  description?: string | null,
+  quantity?: number | null,
+  outOfService?: number | null,
+  capacity?: number | null,
+  calendarIds?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resources.update
+
+`calendars.resources.update`
+
+Update Calendar Resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.resources.update({ resourceType: 'equipments', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `equipments \| rooms` | Yes | Calendar Resource Type |
+| `id` | `string` | Yes | Calendar Resource ID |
+| `locationId` | `string` | No | Location ID |
+| `name` | `string` | No | Name of the calendar resource |
+| `description` | `string` | No | Description of the calendar resource |
+| `quantity` | `number` | No | Quantity of the equipment. |
+| `outOfService` | `number` | No | Quantity of the out of service equipment. |
+| `capacity` | `number` | No | Capacity of the room. |
+| `calendarIds` | `string[]` | No | Service calendar IDs to be mapped with the resource. One equipment can only be mapped with one service calendar. One room can be mapped with multiple service calendars. |
+| `isActive` | `boolean` | No | Whether the resource is active |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | Location ID of the resource |
+| `name` | `string \| null` | No | Name of the resource |
+| `resourceType` | `string \| null` | No | Type of the calendar resource |
+| `isActive` | `boolean \| null` | No | Whether the resource is active |
+| `description` | `string \| null` | No | Description of the resource |
+| `quantity` | `number \| null` | No | Quantity of the resource |
+| `outOfService` | `number \| null` | No | Indicates if the resource is out of service |
+| `capacity` | `number \| null` | No | Capacity of the resource |
+
+
+
+---
+
+## schedules.create
+
+`calendars.schedules.create`
+
+Create user availability schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.schedules.create({
+	timezone: 'America/Chihuahua',
+	locationId: '5DP41231LkQsiKESj6rh',
+	name: 'Quarterly planning',
+	userId: 'CVokAlI8fgw4WYWoCtQz',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object[]` | No | The full set of rules: one wday rule per working day, plus date rules for dates that differ. A weekday with no rule is unavailable. |
+| `timezone` | `string` | Yes | Timezone for the schedule (IANA timezone identifier) |
+| `locationId` | `string` | Yes | Location ID where this schedule applies |
+| `name` | `string` | Yes | Human-readable name for the schedule |
+| `userId` | `string` | Yes | The user whose working hours these are (a host of the calendars in calendarIds) |
+| `calendarIds` | `string[]` | No | Calendars these hours apply to. Each must be a non-event calendar with this user on its team. One schedule can apply to several calendars: changing it changes all of them. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  type: wday | date,
+  intervals?: {
+    from: string,
+    to: string
+  }[],
+  date?: string,
+  day?: sunday | monday | tuesday | wednesday | thursday | friday | saturday
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `object \| null` | No | Schedule |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locationId?: string | null,
+  rules?: {
+    type?: string | null,
+    intervals?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    date?: string | null,
+    day?: string | null
+  }[] | null,
+  timezone?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  userId?: string | null,
+  calendarIds?: string[] | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.delete
+
+`calendars.schedules.delete`
+
+Delete user availability schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.calendars.schedules.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the schedule to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deletion was successful |
+
+
+
+---
+
+## schedules.get
+
+`calendars.schedules.get`
+
+Get user availability schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.schedules.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the schedule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `object \| null` | No | Schedule |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locationId?: string | null,
+  rules?: {
+    type?: string | null,
+    intervals?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    date?: string | null,
+    day?: string | null
+  }[] | null,
+  timezone?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  userId?: string | null,
+  calendarIds?: string[] | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.search
+
+`calendars.schedules.search`
+
+List user availability schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.calendars.schedules.search({ locationId: '5DP41231LkQsiKESj6rh', userId: 'CVokAlI8fgw4WYWoCtQz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location ID to filter schedules by |
+| `userId` | `string` | Yes | User ID to filter schedules by specific user |
+| `calendarId` | `string` | No | Calendar ID for filtering schedules by specific calendar |
+| `skip` | `number` | No | Number of items to skip for pagination |
+| `limit` | `number` | No | Maximum number of items to return (max 500) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedules` | `object[] \| null` | No | Array of schedules |
+
+<AccordionGroup>
+<Accordion title="schedules full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locationId?: string | null,
+  rules?: {
+    type?: string | null,
+    intervals?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    date?: string | null,
+    day?: string | null
+  }[] | null,
+  timezone?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  userId?: string | null,
+  calendarIds?: string[] | null,
+  deleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.update
+
+`calendars.schedules.update`
+
+Update user availability schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.schedules.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the schedule to update |
+| `name` | `string` | No | Human-readable name for the schedule |
+| `rules` | `object[]` | No | Replaces the whole list of rules: to change one day, read the schedule and send every rule with that change. One wday rule per working day, plus date rules for dates that differ. |
+| `timezone` | `string` | No | Updated timezone for the schedule (IANA timezone identifier) |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  type: wday | date,
+  intervals?: {
+    from: string,
+    to: string
+  }[],
+  date?: string,
+  day?: sunday | monday | tuesday | wednesday | thursday | friday | saturday
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `object \| null` | No | Schedule |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locationId?: string | null,
+  rules?: {
+    type?: string | null,
+    intervals?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    date?: string | null,
+    day?: string | null
+  }[] | null,
+  timezone?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  userId?: string | null,
+  calendarIds?: string[] | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedulesAssociations.delete
+
+`calendars.schedulesAssociations.delete`
+
+Remove user availability schedule from a calendar.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.calendars.schedulesAssociations.delete({ id: 'doc_8f2k1x9q', calendarId: 'BqTwX8QFwXzpegMve9EQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the schedule |
+| `calendarId` | `string` | Yes | Unique identifier of the calendar to remove from the schedule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful |
+
+
+
+---
+
+## schedulesAssociations.update
+
+`calendars.schedulesAssociations.update`
+
+Apply user availability schedule to a calendar.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.schedulesAssociations.update({ id: 'doc_8f2k1x9q', calendarId: 'BqTwX8QFwXzpegMve9EQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the schedule |
+| `calendarId` | `string` | Yes | Unique identifier of the team calendar to add to the schedule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the operation was successful |
+
+
+
+---
+
+## update
+
+`calendars.update`
+
+Update Calendar (PUT /calendars/&#123;calendarId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.calendars.update({ calendarId: 'BqTwX8QFwXzpegMve9EQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string` | Yes | Calendar Id |
+| `notifications` | `object[]` | No | 🚨 Deprecated! Please use 'Calendar Notifications APIs' instead. |
+| `groupId` | `string` | No | Group Id |
+| `teamMembers` | `object[]` | No | Team members are required for calendars of type: Round Robin, Collective, Class, Service. Personal calendar must have exactly one team member. On update this replaces the whole list. Collective calendars: every update must include teamMembers, with at least one host isPrimary: true. |
+| `eventType` | `RoundRobin_OptimizeForAvailability \| RoundRobin_OptimizeForEqualDistribution` | No | Event type for round robin distribution |
+| `name` | `string` | No | Calendar name |
+| `description` | `string` | No | Calendar description |
+| `slug` | `string` | No | Legacy calendar slug. The booking page does not read it: set widgetSlug to change the booking link. |
+| `widgetSlug` | `string` | No | Booking link slug: the booking page URL ends with /widget/bookings/&#123;widgetSlug&#125;. Must be unique. |
+| `widgetType` | `default \| classic` | No | Calendar widget type. Choose "default" for "neo" and "classic" for "classic" layout. |
+| `eventTitle` | `string` | No | Title for calendar events |
+| `eventColor` | `string` | No | Color for calendar events in hex format |
+| `locationConfigurations` | `object[]` | No | Meeting location configuration for event calendar |
+| `slotDuration` | `number` | No | This controls the duration of the meeting |
+| `slotDurationUnit` | `mins \| hours` | No | Unit for slot duration. |
+| `preBufferUnit` | `mins \| hours` | No | Unit for pre-buffer. |
+| `slotInterval` | `number` | No | Slot interval reflects the amount of time the between booking slots that will be shown in the calendar. |
+| `slotIntervalUnit` | `mins \| hours` | No | Unit for slot interval. |
+| `slotBuffer` | `number` | No | Buffer after each meeting: extra time blocked after an appointment, to wrap up. Unit: slotBufferUnit. |
+| `preBuffer` | `number` | No | Buffer before each meeting: extra time blocked before an appointment, to get ready. Unit: preBufferUnit. |
+| `appoinmentPerSlot` | `number` | No | Deprecated: use appointmentPerSlot instead. Maximum bookings per slot (per user) |
+| `appoinmentPerDay` | `number` | No | Deprecated: use appointmentPerDay instead. Daily booking limit (unset = no limit). |
+| `allowBookingAfter` | `number` | No | Minimum scheduling notice before a booking (unit: allowBookingAfterUnit). 0 = no minimum. |
+| `allowBookingAfterUnit` | `hours \| days \| weeks \| months \| mins` | No | Unit for minimum scheduling notice |
+| `allowBookingFor` | `number` | No | Booking window: how far ahead bookings are allowed (unit: allowBookingForUnit). 0 = no limit. |
+| `allowBookingForUnit` | `days \| weeks \| months` | No | Unit for controlling the duration for which booking would be allowed for |
+| `openHours` | `object[]` | No | While we will support this property for backward compatibility, it is recommended to use 'Availability' APIs instead. |
+| `enableRecurring` | `boolean` | No | Enable recurring appointments for the calendars. Please note that only one member should be added in the calendar to enable this |
+| `recurring` | `object` | No | Recurring appointment configuration |
+| `formId` | `string` | No | Form ID to be used for booking |
+| `stickyContact` | `boolean` | No | Enable sticky contact assignment |
+| `isLivePaymentMode` | `boolean` | No | Whether payment mode is live |
+| `autoConfirm` | `boolean` | No | Auto-confirm appointments |
+| `shouldSendAlertEmailsToAssignedMember` | `boolean` | No | Send alert emails to assigned team member |
+| `alertEmail` | `string` | No | Alert email address |
+| `googleInvitationEmails` | `boolean` | No | Send Google invitation emails |
+| `allowReschedule` | `boolean` | No | Allow rescheduling of appointments |
+| `allowCancellation` | `boolean` | No | Allow cancellation of appointments |
+| `shouldAssignContactToTeamMember` | `boolean` | No | Assign contact to team member on booking |
+| `shouldSkipAssigningContactForExisting` | `boolean` | No | Skip assigning contact if contact already exists |
+| `notes` | `string` | No | Notes for the calendar |
+| `pixelId` | `string` | No | Facebook Pixel ID for tracking |
+| `formSubmitType` | `RedirectURL \| ThankYouMessage` | No | Action after form submission |
+| `formSubmitRedirectURL` | `string` | No | Redirect URL after form submission |
+| `formSubmitThanksMessage` | `string` | No | Thank you message displayed after form submission |
+| `availabilityType` | `0 \| 1` | No | While we will support this property for backward compatibility, it is not required anymore. |
+| `availabilities` | `object[]` | No | While we will support this property for backward compatibility, it is recommended to use 'Availability' APIs instead. |
+| `guestType` | `count_only \| collect_detail` | No | Type of guest allowed |
+| `consentLabel` | `string` | No | Consent label text |
+| `calendarCoverImage` | `string` | No | Calendar cover image URL |
+| `lookBusyConfig` | `object` | No | Look Busy Configuration |
+| `isActive` | `boolean` | No | Whether the calendar is active |
+| `appointmentPerSlot` | `number` | No | Maximum bookings per slot (per user) |
+| `appointmentPerDay` | `number` | No | Daily booking limit: appointments that can be booked per day. Unset = no limit; 0 allows none. |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  type?: email,
+  shouldSendToContact: boolean,
+  shouldSendToGuest: boolean,
+  shouldSendToUser: boolean,
+  shouldSendToSelectedUsers: boolean,
+  selectedUsers: string
+}[]
+```
+</Accordion>
+
+<Accordion title="teamMembers full type">
+
+```text
+{
+  userId: string,
+  priority?: 0 | 0.5 | 1,
+  isPrimary?: boolean,
+  locationConfigurations?: {
+    kind: custom | zoom_conference | google_conference | inbound_call | outbound_call | physical | booker | ms_teams_conference,
+    location?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="locationConfigurations full type">
+
+```text
+{
+  kind: custom | zoom_conference | google_conference | inbound_call | outbound_call | physical | booker | ms_teams_conference,
+  location?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="openHours full type">
+
+```text
+{
+  daysOfTheWeek: number[],
+  hours: {
+    openHour: number,
+    openMinute: number,
+    closeHour: number,
+    closeMinute: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="recurring full type">
+
+```text
+{
+  freq?: DAILY | WEEKLY | MONTHLY,
+  count?: number,
+  bookingOption?: skip | continue | book_next,
+  bookingOverlapDefaultStatus?: confirmed | new
+}
+```
+</Accordion>
+
+<Accordion title="availabilities full type">
+
+```text
+{
+  date: string,
+  hours: {
+    openHour: number,
+    openMinute: number,
+    closeHour: number,
+    closeMinute: number
+  }[],
+  deleted?: boolean,
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lookBusyConfig full type">
+
+```text
+{
+  enabled: boolean,
+  lookBusyPercentage: number,
+  LookBusyPercentage?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar` | `object \| null` | No | Calendar details |
+
+<AccordionGroup>
+<Accordion title="calendar full type">
+
+```text
+{
+  isActive?: boolean | null,
+  notifications?: {
+    type?: string | null,
+    shouldSendToContact?: boolean | null,
+    shouldSendToGuest?: boolean | null,
+    shouldSendToUser?: boolean | null,
+    shouldSendToSelectedUsers?: boolean | null,
+    selectedUsers?: string | null
+  }[] | null,
+  locationId?: string | null,
+  groupId?: string | null,
+  teamMembers?: {
+    userId?: string | null,
+    priority?: number | null,
+    meetingLocationType?: string | null,
+    meetingLocation?: string | null,
+    isPrimary?: boolean | null,
+    locationConfigurations?: {
+      kind?: string | null,
+      location?: string | null,
+      meetingId?: string | null
+    }[] | null
+  }[] | null,
+  eventType?: string | null,
+  name?: string | null,
+  description?: string | null,
+  slug?: string | null,
+  widgetSlug?: string | null,
+  calendarType?: string | null,
+  widgetType?: string | null,
+  eventTitle?: string | null,
+  eventColor?: string | null,
+  meetingLocation?: string | null,
+  locationConfigurations?: {
+    kind?: string | null,
+    location?: string | null,
+    meetingId?: string | null
+  }[] | null,
+  slotDuration?: number | null,
+  slotDurationUnit?: string | null,
+  slotInterval?: number | null,
+  slotIntervalUnit?: string | null,
+  slotBuffer?: number | null,
+  slotBufferUnit?: string | null,
+  preBuffer?: number | null,
+  preBufferUnit?: string | null,
+  appoinmentPerSlot?: number | null,
+  appoinmentPerDay?: number | null,
+  allowBookingAfter?: number | null,
+  allowBookingAfterUnit?: string | null,
+  allowBookingFor?: number | null,
+  allowBookingForUnit?: string | null,
+  openHours?: {
+    daysOfTheWeek?: number[] | null,
+    hours?: {
+      openHour?: number | null,
+      openMinute?: number | null,
+      closeHour?: number | null,
+      closeMinute?: number | null
+    }[] | null
+  }[] | null,
+  enableRecurring?: boolean | null,
+  recurring?: {
+    freq?: string | null,
+    count?: number | null,
+    bookingOption?: string | null,
+    bookingOverlapDefaultStatus?: string | null
+  } | null,
+  formId?: string | null,
+  stickyContact?: boolean | null,
+  isLivePaymentMode?: boolean | null,
+  autoConfirm?: boolean | null,
+  shouldSendAlertEmailsToAssignedMember?: boolean | null,
+  alertEmail?: string | null,
+  googleInvitationEmails?: boolean | null,
+  allowReschedule?: boolean | null,
+  allowCancellation?: boolean | null,
+  shouldAssignContactToTeamMember?: boolean | null,
+  shouldSkipAssigningContactForExisting?: boolean | null,
+  notes?: string | null,
+  pixelId?: string | null,
+  formSubmitType?: string | null,
+  formSubmitRedirectURL?: string | null,
+  formSubmitThanksMessage?: string | null,
+  availabilityType?: number | null,
+  availabilities?: {
+    date?: string | null,
+    hours?: {
+      openHour?: number | null,
+      openMinute?: number | null,
+      closeHour?: number | null,
+      closeMinute?: number | null
+    }[] | null,
+    deleted?: boolean | null
+  }[] | null,
+  guestType?: string | null,
+  consentLabel?: string | null,
+  calendarCoverImage?: string | null,
+  lookBusyConfig?: {
+    enabled?: boolean | null,
+    lookBusyPercentage?: number | null,
+    LookBusyPercentage?: number | null
+  } | null,
+  id?: string | null,
+  appointmentPerSlot?: number | null,
+  appointmentPerDay?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

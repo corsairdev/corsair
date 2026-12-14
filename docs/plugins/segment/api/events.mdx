@@ -1,0 +1,103 @@
+---
+title: "Segment API: Events"
+sidebarTitle: "Events"
+description: "Segment API reference for Events: 1 `segment.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getVolume
+
+`events.getVolume`
+
+Get Events Volume from Workspace. Enumerates the Workspace event volumes over time in minute increments.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.events.getVolume({ granularity: 'DAY', startTime: 'example', endTime: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `granularity` | `DAY \| HOUR \| MINUTE` | Yes | The size of each bucket in the requested window. This parameter exists in v1. |
+| `startTime` | `string` | Yes | The ISO8601 formatted timestamp that corresponds to the beginning of the requested time frame, inclusive. This parameter exists in v1. |
+| `endTime` | `string` | Yes | The ISO8601 formatted timestamp that corresponds to the end of the requested time frame, noninclusive. Segment recommends that you lag queries 1 minute behind clock time to reduce the risk for latency to impact the counts. This parameter exists in v1. |
+| `groupBy` | `string[]` | No | A comma-delimited list of strings that represents the dimensions to group the result by. The options are: `eventName`, `eventType` and `source`. This parameter exists in v1. |
+| `sourceId` | `string[]` | No | A list of strings which filters the results to the given SourceIds. This parameter exists in v1. |
+| `eventName` | `string[]` | No | A list of strings which filters the results to the given EventNames. This parameter exists in v1. |
+| `eventType` | `string[]` | No | A list of strings which filters the results to the given EventTypes. This parameter exists in v1. |
+| `appVersion` | `string[]` | No | A list of strings which filters the results to the given AppVersions. This parameter exists in v1. |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | GetEventsVolumeFromWorkspaceV1Output represents the results given the input query. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  path?: string | null,
+  query?: {
+    workspaceId?: string | null,
+    granularity?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    groupBy?: string[] | null,
+    sourceId?: string[] | null,
+    eventName?: string[] | null,
+    eventType?: string[] | null,
+    appVersion?: string[] | null,
+    limit?: number | null
+  } | null,
+  result?: {
+    source?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null
+    } | null,
+    eventName?: string | null,
+    eventType?: string | null,
+    total?: number | null,
+    series?: {
+      time?: string | null,
+      count?: number | null
+    }[] | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,633 @@
+{
+  "id": "stepfun",
+  "displayName": "StepFun",
+  "description": "Run StepFun language and audio models and read model, voice and account information.",
+  "npmPackageName": "@corsair-dev/stepfun",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "stepfun.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the account balance and cash and voucher totals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { object?: string | null, type?: string | null, balance?: number | null, total_cash_balance?: number | null, total_voucher_balance?: number | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.audio.generate",
+      "shortPath": "audio.generate",
+      "description": "Generate designed speech or sounds and return the temporary audio URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "stepaudio-3-gen-preview"
+          },
+          {
+            "key": "task",
+            "optional": false,
+            "type": "text_to_audio"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "{ name?: string, description?: string }[]"
+          },
+          {
+            "key": "scripts",
+            "optional": true,
+            "type": "{ speaker?: string, text: string }[]"
+          },
+          {
+            "key": "instruction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pronunciation_map",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "text_normalization",
+            "optional": true,
+            "type": "standard | enhanced"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "wav | mp3 | flac | opus | pcm"
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "volume",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sample_rate",
+            "optional": true,
+            "type": "8000 | 16000 | 22050 | 24000 | 48000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { created?: number | null, data?: { url?: string | null } | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.audio.synthesize",
+      "shortPath": "audio.synthesize",
+      "description": "Synthesize speech and return the temporary audio URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "stepaudio-3-tts | stepaudio-2.5-tts | step-tts-vivid"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "voice",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "zh | en | ja | ko | fr | es"
+          },
+          {
+            "key": "instruction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pronunciation_map",
+            "optional": true,
+            "type": "{ tone: string[] } | (string | { tone: string })[]"
+          },
+          {
+            "key": "markdown_filter",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "wav | mp3 | flac | opus | pcm"
+          },
+          {
+            "key": "speed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "volume",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sample_rate",
+            "optional": true,
+            "type": "8000 | 16000 | 22050 | 24000 | 48000"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { created?: number | null, data?: { url?: string | null } | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.chat.complete",
+      "shortPath": "chat.complete",
+      "description": "Create a non-streaming OpenAI-compatible chat completion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "false"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "({ role: system, content: string } | { role: user, content: string | ({ type: text, text: string } | { type: image_url, image_url: { url: string, detail?: low | high } } | { type: video_url, video_url: { url: string } } | { type: input_audio, input_audio: { data: string } })[] } | { role: assistant, content: string | null, reasoning?: string, reasoning_content?: string, tool_calls?: { id: string, type: function, function: { name: string, arguments: string } }[] } | { role: tool, content: string, tool_call_id: string })[]"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ type: function, function: { name: string, description?: string, parameters?: {} } }[]"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_tokens",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stop",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "frequency_penalty",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "{ type: text | json_object }"
+          },
+          {
+            "key": "reasoning_format",
+            "optional": true,
+            "type": "general | deepseek-style"
+          },
+          {
+            "key": "reasoning_effort",
+            "optional": true,
+            "type": "low | medium | high | xhigh | max"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, object?: string | null, created?: number | null, model?: string | null, choices?: { index?: number | null, finish_reason?: string | null | null, message?: { role?: string | null, content?: string | null | null, reasoning?: string | null | null, reasoning_content?: string | null | null, tool_calls?: { id?: string | null, type?: string | null, function?: { name?: string | null, arguments?: string | null } | null }[] | null } | null }[] | null, usage?: { prompt_tokens?: number | null, cached_tokens?: number | null, completion_tokens?: number | null, total_tokens?: number | null } | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.messages.create",
+      "shortPath": "messages.create",
+      "description": "Create a non-streaming Anthropic-compatible message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "false"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ role: user | assistant, content: string | { type: string, text?: string, source?: {}, id?: string, name?: string, input?: {}, tool_use_id?: string, content?: string | {}[], is_error?: boolean, thinking?: string, signature?: string }[] }[]"
+          },
+          {
+            "key": "max_tokens",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "system",
+            "optional": true,
+            "type": "string | { type: text, text: string }[]"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ name: string, description?: string, input_schema: {} }[]"
+          },
+          {
+            "key": "output_config",
+            "optional": true,
+            "type": "{ effort?: low | medium | high | xhigh | max }"
+          },
+          {
+            "key": "top_k",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stop_sequences",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, type?: string | null, role?: string | null, model?: string | null, content?: { type?: string | null, text?: string | null, source?: {} | null, id?: string | null, name?: string | null, input?: {} | null, tool_use_id?: string | null, content?: string | {}[] | null, is_error?: boolean | null, thinking?: string | null, signature?: string | null }[] | null, stop_reason?: string | null | null, stop_sequence?: string | null | null, usage?: { input_tokens?: number | null, output_tokens?: number | null, cache_creation_input_tokens?: number | null, cache_read_input_tokens?: number | null } | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.models.get",
+      "shortPath": "models.get",
+      "description": "Get a model by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, created?: number | null, object?: string | null, owned_by?: string | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.models.list",
+      "shortPath": "models.list",
+      "description": "List models available to this key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { object?: string | null, data?: { id?: string | null, created?: number | null, object?: string | null, owned_by?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.music.get",
+      "shortPath": "music.get",
+      "description": "Query an existing music generation task by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { status?: string | null, task?: string | null, caption?: string | null, lyrics?: string | null, response_format?: string | null, sample_rate?: number | null, audio?: string | null, rewritten_caption?: string | null, rewritten_lyrics?: string | null, error?: {} | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.music.submit",
+      "shortPath": "music.submit",
+      "description": "Start an asynchronous music generation task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "text_to_music | music_cover | vocal_to_music"
+          },
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "stepaudio-3-music-preview"
+          },
+          {
+            "key": "caption",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lyrics",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "instrumental",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "song_audio",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "vocal_audio",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "wav | mp3 | flac | opus | pcm"
+          },
+          {
+            "key": "sample_rate",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "bit_rate",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lyrics_rewrite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disable_caption_rewrite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "max_tokens",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "top_k",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repetition_penalty",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { task_id?: string | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.responses.create",
+      "shortPath": "responses.create",
+      "description": "Create a non-streaming OpenAI-compatible Responses result.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "stream",
+            "optional": true,
+            "type": "false"
+          },
+          {
+            "key": "temperature",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "top_p",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string | { id?: string, type?: string, role?: string, content?: string | {}[], call_id?: string, output?: string, name?: string, arguments?: string }[]"
+          },
+          {
+            "key": "instructions",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "max_output_tokens",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "reasoning",
+            "optional": true,
+            "type": "{ effort?: low | medium | high | xhigh | max, summary?: string }"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ type: function, name: string, description?: string, parameters?: {}, strict?: boolean }[]"
+          },
+          {
+            "key": "tool_choice",
+            "optional": true,
+            "type": "string | {}"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, object?: string | null, created_at?: number | null, completed_at?: number | null | null, status?: string | null, error?: {} | null | null, incomplete_details?: {} | null | null, model?: string | null, output?: { id?: string | null, type?: string | null, role?: string | null, content?: {}[] | null, status?: string | null, name?: string | null, arguments?: string | null, call_id?: string | null }[] | null, usage?: { input_tokens?: number | null, output_tokens?: number | null, total_tokens?: number | null, input_tokens_details?: {} | null, output_tokens_details?: {} | null } | null | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.tokens.count",
+      "shortPath": "tokens.count",
+      "description": "Count tokens in a model conversation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "({ role: system, content: string } | { role: user, content: string | ({ type: text, text: string } | { type: image_url, image_url: { url: string, detail?: low | high } } | { type: video_url, video_url: { url: string } } | { type: input_audio, input_audio: { data: string } })[] } | { role: assistant, content: string | null, reasoning?: string, reasoning_content?: string, tool_calls?: { id: string, type: function, function: { name: string, arguments: string } }[] } | { role: tool, content: string, tool_call_id: string })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { data?: { total_tokens?: number | null } | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.voices.listCloned",
+      "shortPath": "voices.listCloned",
+      "description": "List the account’s existing cloned voices, with cursor pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { object?: string | null, data?: { id?: string | null, file_id?: string | null, created_at?: number | null }[] | null, has_more?: boolean | null, first_id?: string | null | null, last_id?: string | null | null }"
+      }
+    },
+    {
+      "path": "stepfun.api.voices.listSystem",
+      "shortPath": "voices.listSystem",
+      "description": "List built-in voices supported by the StepAudio 2.5 TTS model.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "stepaudio-2.5-tts"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { voices?: string[] | null, voices-details?: Record<string, { voice-name?: string | null, voice-description?: string | null, recommended_scene?: string | null }> | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

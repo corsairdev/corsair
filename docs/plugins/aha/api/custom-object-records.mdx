@@ -1,0 +1,188 @@
+---
+title: "Aha! API: Custom Object Records"
+sidebarTitle: "Custom Object Records"
+description: "Aha! API reference for Custom Object Records: 3 `aha.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aha! API reference](/plugins/aha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`customObjectRecords.delete`
+
+Delete a custom table record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aha.api.customObjectRecords.delete({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aha! accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customObjectRecords.get`
+
+Get a specific custom table record.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.customObjectRecords.get({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_object_records` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_object_records full type">
+
+```text
+{
+  id?: string | null,
+  product_id?: string | null,
+  key?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: string[] | null,
+  custom_object_links?: string[] | null,
+  linked_records?: any[] | null,
+  created_by_user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  total_pages?: number | null,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithPut
+
+`customObjectRecords.updateWithPut`
+
+Link custom table records to another custom table record.
+
+**Risk:** `write`
+
+```ts
+await corsair.aha.api.customObjectRecords.updateWithPut({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id identifier |
+| `requirement` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="requirement full type">
+
+```text
+{
+  custom_object_links?: {
+    customers?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_object_record` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_object_record full type">
+
+```text
+{
+  id?: string | null,
+  product_id?: string | null,
+  key?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  custom_object_links?: any[] | null,
+  linked_records?: {
+    key?: string | null,
+    name?: string | null,
+    record_type?: string | null,
+    record_id?: string | null
+  }[] | null,
+  created_by_user?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

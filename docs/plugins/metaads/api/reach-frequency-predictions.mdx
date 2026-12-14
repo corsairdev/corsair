@@ -1,0 +1,340 @@
+---
+title: "Meta Ads API: Reach Frequency Predictions"
+sidebarTitle: "Reach Frequency Predictions"
+description: "Meta Ads API reference for Reach Frequency Predictions: 3 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reachFrequencyPredictions.create`
+
+Create a non-idempotent reach/frequency forecast or reservation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.reachFrequencyPredictions.create({
+  accountId: "1234567890",
+  budget: 500000,
+  predictionMode: 1,
+  startTime: 1800000000,
+  stopTime: 1800086400,
+  dayPartingSchedule: [{ startMinute: 360, endMinute: 1440, days: [0, 1, 2, 3, 4, 5, 6] }],
+  targetSpec: { geo_locations: { countries: ["US"] } },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `budget` | `number` | No | — |
+| `campaignGroupId` | `string \| number` | No | — |
+| `dayPartingSchedule` | `object[]` | No | — |
+| `dealId` | `string \| number` | No | — |
+| `destinationId` | `string \| number` | No | — |
+| `destinationIds` | `(string \| number)[]` | No | — |
+| `endTime` | `number` | No | — |
+| `frequencyCap` | `number` | No | — |
+| `instreamPackages` | `(NORMAL \| PREMIUM \| SPORTS \| ENTERTAINMENT \| BEAUTY \| FOOD \| SPANISH \| REGULAR_ANIMALS_PETS \| REGULAR_FOOD \| REGULAR_GAMES \| REGULAR_POLITICS \| REGULAR_SPORTS \| REGULAR_STYLE \| REGULAR_TV_MOVIES)[]` | No | — |
+| `intervalFrequencyCapResetPeriod` | `number` | No | — |
+| `numCurvePoints` | `number` | No | — |
+| `objective` | `BRAND_AWARENESS \| LINK_CLICKS \| POST_ENGAGEMENT \| MOBILE_APP_INSTALLS \| WEBSITE_CONVERSIONS \| REACH \| VIDEO_VIEWS` | No | — |
+| `optimizationGoal` | `string` | No | — |
+| `predictionMode` | `0 \| 1` | No | — |
+| `reach` | `number` | No | — |
+| `rfPredictionIdToShare` | `string \| number` | No | — |
+| `startTime` | `number` | No | — |
+| `stopTime` | `number` | No | — |
+| `storyEventType` | `0 \| 128 \| 256 \| 384` | No | — |
+| `targetSpec` | `Record<string, any>` | No | — |
+| `metaMomentMakerSpec` | `Record<string, any>` | No | — |
+| `trendingTopicsSpec` | `object` | No | — |
+
+Creates a non-idempotent forecast/reservation. predictionMode 0 requires reach; mode 1 requires budget. Day-part entries require at least three hours. Country and budget thresholds remain provider enforced.
+
+<AccordionGroup>
+<Accordion title="dayPartingSchedule full type">
+
+```text
+{
+  startMinute: number,
+  endMinute: number,
+  days: number[],
+  timezoneType?: USER | ADVERTISER
+}[]
+```
+</Accordion>
+
+<Accordion title="trendingTopicsSpec full type">
+
+```text
+{
+  isAllTrending?: boolean,
+  isSpecialBudgetAlloc?: boolean,
+  trendingTopics?: (TRENDING_ALL | TRENDING_FASHION | TRENDING_BEAUTY | TRENDING_SPORTS | TRENDING_FOOD | TRENDING_CARS | TRENDING_BEAUTY_FASHION | TRENDING_FITNESS | TRENDING_MOVIES | TRENDING_PETS_ANIMALS | TRENDING_VIDEO_GAMING | TRENDING_ALL_VERIFIED | TRENDING_MUSIC | TRENDING_SUPERBOWL | TRENDING_NBC_WINTER_OLYMPICS | TRENDING_BASKETBALL | TRENDING_TRAVEL | TRENDING_BUSINESS_FINANCE | TRENDING_BASKETBALL_NBA_PLAYOFFS | TRENDING_DISNEY_WOMENS_MARCH_MADNESS_2026 | TRENDING_DISNEY_SPORTS | TRENDING_VANITY_FAIR_OSCARS_2026 | TRENDING_VANITY_FAIR_ALL | TRENDING_SOCCER | TRENDING_ELECTRONICS_TECHNOLOGY | TRENDING_HEALTH_WELLNESS | TRENDING_DISNEY_NBA_2026 | TRENDING_VOGUE_METGALA_2026 | TRENDING_CONDE_METGALA_2026 | TRENDING_CONDE_ALL | TRENDING_FOX_SPORTS | TRENDING_NBC_LOVE_ISLAND_2026 | TRENDING_PEACOCK_ALL | TRENDING_BACK_TO_SCHOOL | TRENDING_CAR_RACING | TRENDING_SPANISH | TRENDING_BASKETBALL_PEAK_SEASON | TRENDING_AGRIBUSINESS | TRENDING_LIBERTADORES | TRENDING_FOOTBALL | TRENDING_TENNIS_US_OPEN | TRENDING_LIBERTADORES_LALIGA | POE_SPORTS | POE_FOOD | POE_TRAVEL | POE_MOVIES | POE_MUSIC | POE_TOY)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`reachFrequencyPredictions.get`
+
+Read documented scalar fields from a reach/frequency prediction
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.reachFrequencyPredictions.get({
+	predictionId: '1234567900',
+	fields: ['id', 'name', 'prediction_mode', 'prediction_progress'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `predictionId` | `string` | Yes | — |
+| `fields` | `(id \| account_id \| audience_size_lower_bound \| audience_size_upper_bound \| campaign_group_id \| campaign_id \| campaign_time_start \| campaign_time_stop \| curve_budget_reach \| daily_impression_curve \| destination_id \| expiration_time \| external_budget \| external_impression \| external_maximum_budget \| external_maximum_impression \| external_maximum_reach \| external_minimum_budget \| external_minimum_impression \| external_minimum_reach \| external_reach \| frequency_cap \| frequency_distribution_map \| frequency_distribution_map_agg \| grp_dmas_audience_size \| holdout_percentage \| instagram_destination_id \| interval_frequency_cap \| interval_frequency_cap_reset_period \| is_io \| name \| placement_breakdown \| prediction_mode \| prediction_progress \| reservation_status \| status \| story_event_type \| target_spec \| time_created \| time_updated)[]` | No | — |
+
+Reads selected documented prediction fields; pause_periods is omitted because its item field types are not specified.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `account_id` | `string \| number` | No | — |
+| `audience_size_lower_bound` | `number` | No | — |
+| `audience_size_upper_bound` | `number` | No | — |
+| `campaign_group_id` | `string \| number` | No | — |
+| `campaign_id` | `string` | No | — |
+| `campaign_time_start` | `string` | No | — |
+| `campaign_time_stop` | `string` | No | — |
+| `curve_budget_reach` | `string` | No | — |
+| `daily_impression_curve` | `number[]` | No | — |
+| `destination_id` | `string \| number` | No | — |
+| `expiration_time` | `string` | No | — |
+| `external_budget` | `number` | No | — |
+| `external_impression` | `number` | No | — |
+| `external_maximum_budget` | `number` | No | — |
+| `external_maximum_impression` | `number` | No | — |
+| `external_maximum_reach` | `number` | No | — |
+| `external_minimum_budget` | `number` | No | — |
+| `external_minimum_impression` | `number` | No | — |
+| `external_minimum_reach` | `number` | No | — |
+| `external_reach` | `number` | No | — |
+| `frequency_cap` | `number` | No | — |
+| `frequency_distribution_map` | `object[]` | No | — |
+| `frequency_distribution_map_agg` | `object[]` | No | — |
+| `grp_dmas_audience_size` | `number` | No | — |
+| `holdout_percentage` | `number` | No | — |
+| `instagram_destination_id` | `string` | No | — |
+| `interval_frequency_cap` | `number` | No | — |
+| `interval_frequency_cap_reset_period` | `number` | No | — |
+| `is_io` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `placement_breakdown` | `object` | No | — |
+| `prediction_mode` | `number` | No | — |
+| `prediction_progress` | `number` | No | — |
+| `reservation_status` | `number` | No | — |
+| `status` | `number` | No | — |
+| `story_event_type` | `number` | No | — |
+| `target_spec` | `string` | No | — |
+| `time_created` | `string` | No | — |
+| `time_updated` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="frequency_distribution_map full type">
+
+```text
+{
+  key: number,
+  value: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="frequency_distribution_map_agg full type">
+
+```text
+{
+  key: number,
+  value: number[]
+}[]
+```
+</Accordion>
+
+<Accordion title="placement_breakdown full type">
+
+```text
+{
+  msite?: number,
+  android?: number,
+  ios?: number,
+  desktop?: number,
+  ig_android?: number,
+  ig_ios?: number,
+  ig_reels?: number,
+  ig_story?: number,
+  explore_home?: number,
+  ig_others?: number,
+  audience_network?: number,
+  instant_articles?: number,
+  instream_videos?: number,
+  suggested_videos?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reachFrequencyPredictions.list`
+
+List reach/frequency predictions with safe documented fields
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.reachFrequencyPredictions.list({
+	accountId: '1234567890',
+	fields: ['id', 'name', 'prediction_mode', 'prediction_progress'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `fields` | `(id \| account_id \| audience_size_lower_bound \| audience_size_upper_bound \| campaign_group_id \| campaign_id \| campaign_time_start \| campaign_time_stop \| curve_budget_reach \| daily_impression_curve \| destination_id \| expiration_time \| external_budget \| external_impression \| external_maximum_budget \| external_maximum_impression \| external_maximum_reach \| external_minimum_budget \| external_minimum_impression \| external_minimum_reach \| external_reach \| frequency_cap \| frequency_distribution_map \| frequency_distribution_map_agg \| grp_dmas_audience_size \| holdout_percentage \| instagram_destination_id \| interval_frequency_cap \| interval_frequency_cap_reset_period \| is_io \| name \| placement_breakdown \| prediction_mode \| prediction_progress \| reservation_status \| status \| story_event_type \| target_spec \| time_created \| time_updated)[]` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists safe documented prediction fields and supports cursor pagination; pause_periods is omitted because its item field types are not specified.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string | number,
+  audience_size_lower_bound?: number,
+  audience_size_upper_bound?: number,
+  campaign_group_id?: string | number,
+  campaign_id?: string,
+  campaign_time_start?: string,
+  campaign_time_stop?: string,
+  curve_budget_reach?: string,
+  daily_impression_curve?: number[],
+  destination_id?: string | number,
+  expiration_time?: string,
+  external_budget?: number,
+  external_impression?: number,
+  external_maximum_budget?: number,
+  external_maximum_impression?: number,
+  external_maximum_reach?: number,
+  external_minimum_budget?: number,
+  external_minimum_impression?: number,
+  external_minimum_reach?: number,
+  external_reach?: number,
+  frequency_cap?: number,
+  frequency_distribution_map?: {
+    key: number,
+    value: number[]
+  }[],
+  frequency_distribution_map_agg?: {
+    key: number,
+    value: number[]
+  }[],
+  grp_dmas_audience_size?: number,
+  holdout_percentage?: number,
+  instagram_destination_id?: string,
+  interval_frequency_cap?: number,
+  interval_frequency_cap_reset_period?: number,
+  is_io?: boolean,
+  name?: string,
+  placement_breakdown?: {
+    msite?: number,
+    android?: number,
+    ios?: number,
+    desktop?: number,
+    ig_android?: number,
+    ig_ios?: number,
+    ig_reels?: number,
+    ig_story?: number,
+    explore_home?: number,
+    ig_others?: number,
+    audience_network?: number,
+    instant_articles?: number,
+    instream_videos?: number,
+    suggested_videos?: number
+  },
+  prediction_mode?: number,
+  prediction_progress?: number,
+  reservation_status?: number,
+  status?: number,
+  story_event_type?: number,
+  target_spec?: string,
+  time_created?: string,
+  time_updated?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

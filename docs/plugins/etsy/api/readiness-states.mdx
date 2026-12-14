@@ -1,0 +1,210 @@
+---
+title: "Etsy API: Readiness States"
+sidebarTitle: "Readiness States"
+description: "Etsy API reference for Readiness States: 5 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`readinessStates.create`
+
+Creates a processing profile (readiness state definition): whether products are `ready_to_ship` or `made_to_order`, and the processing time range (`min_processing_time`, `max_processing_time`, in `processing_time_unit`).
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.readinessStates.create({
+	shop_id: 12345678,
+	readiness_state: 'ready_to_ship',
+	min_processing_time: 1,
+	max_processing_time: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `readiness_state` | `ready_to_ship \| made_to_order` | Yes | The readiness state of a product: \\"1\\" means \\"ready_to_ship\\", and \\"2\\" means \\"made_to_order\\" |
+| `min_processing_time` | `number` | Yes | The minimum number of days or weeks for processing a specific product. |
+| `max_processing_time` | `number` | Yes | The maximum number of days or weeks for processing a specific product. |
+| `processing_time_unit` | `days \| weeks` | No | The unit used to represent how long a processing time is. A week is equivalent to how many days the seller works per week as stated in their processing schedule. If none is provided, the unit is set to \\"days\\". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `readiness_state_id` | `number \| null` | No | The numeric ID of the [processing profile](/documentation/reference#operation/getShopReadinessStateDefinition) associated with the listing. Returned only when the listing is `active` and of type `physical`, and the endpoint is either shop-scoped (path contains `shop_id`) or a single-listing request such as `getListing`. For every other case this field can be null. |
+| `readiness_state` | `string \| null` | No | The readiness state of a product: \\"1\\" means \\"ready_to_ship\\", and \\"2\\" means \\"made_to_order\\" |
+| `min_processing_days` | `number \| null` | No | The minimum number of days for processing a specific product. |
+| `max_processing_days` | `number \| null` | No | The maximum number of days for processing a specific product. |
+| `processing_days_display_label` | `string \| null` | No | Translated display label string for processing days, for example "3 - 5 days". |
+
+
+
+---
+
+## delete
+
+`readinessStates.delete`
+
+Deletes a ReadinessStateDefinition by given readiness state definition ID. If there any active offerings linked to the definition, this endpoint will throw a Bad Request error. If you want to delete a ReadinessStateDefinition that is linked to active offerings, you must link the offerings to a different readiness state definition.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.readinessStates.delete({ shop_id: 12345678, readiness_state_definition_id: 18201076875 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `readiness_state_definition_id` | `number` | Yes | The numeric ID of the [processing profile](/documentation/reference#operation/getShopReadinessStateDefinition) associated with the listing. Returned only when the listing is `active` and of type `physical`, and the endpoint is either shop-scoped (path contains `shop_id`) or a single-listing request such as `getListing`. For every other case this field can be null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`readinessStates.get`
+
+Retrieves a ProcessingProfile referenced by readiness state definition ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.readinessStates.get({ shop_id: 12345678, readiness_state_definition_id: 18201076875 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `readiness_state_definition_id` | `number` | Yes | The numeric ID of the [processing profile](/documentation/reference#operation/getShopReadinessStateDefinition) associated with the listing. Returned only when the listing is `active` and of type `physical`, and the endpoint is either shop-scoped (path contains `shop_id`) or a single-listing request such as `getListing`. For every other case this field can be null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `readiness_state_id` | `number \| null` | No | The numeric ID of the [processing profile](/documentation/reference#operation/getShopReadinessStateDefinition) associated with the listing. Returned only when the listing is `active` and of type `physical`, and the endpoint is either shop-scoped (path contains `shop_id`) or a single-listing request such as `getListing`. For every other case this field can be null. |
+| `readiness_state` | `string \| null` | No | The readiness state of a product: \\"1\\" means \\"ready_to_ship\\", and \\"2\\" means \\"made_to_order\\" |
+| `min_processing_days` | `number \| null` | No | The minimum number of days for processing a specific product. |
+| `max_processing_days` | `number \| null` | No | The maximum number of days for processing a specific product. |
+| `processing_days_display_label` | `string \| null` | No | Translated display label string for processing days, for example "3 - 5 days". |
+
+
+
+---
+
+## list
+
+`readinessStates.list`
+
+Retrieves a list of ProcessingProfiles available in the specific Etsy shop identified by its shop ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.readinessStates.list({ shop_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The number of records to skip before selecting the first result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  shop_id?: number | null,
+  readiness_state_id?: number | null,
+  readiness_state?: string | null,
+  min_processing_days?: number | null,
+  max_processing_days?: number | null,
+  processing_days_display_label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`readinessStates.update`
+
+Updates a processing profile (readiness state definition) by `readiness_state_definition_id`: its readiness state and processing time range.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.readinessStates.update({ shop_id: 12345678, readiness_state_definition_id: 18201076875 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `readiness_state_definition_id` | `number` | Yes | The numeric ID of the [processing profile](/documentation/reference#operation/getShopReadinessStateDefinition) associated with the listing. Returned only when the listing is `active` and of type `physical`, and the endpoint is either shop-scoped (path contains `shop_id`) or a single-listing request such as `getListing`. For every other case this field can be null. |
+| `readiness_state` | `ready_to_ship \| made_to_order` | No | The readiness state of a product: \\"1\\" means \\"ready_to_ship\\", and \\"2\\" means \\"made_to_order\\" |
+| `min_processing_time` | `number` | No | The minimum number of days or weeks for processing a specific product. |
+| `max_processing_time` | `number` | No | The maximum number of days or weeks for processing a specific product. |
+| `processing_time_unit` | `days \| weeks` | No | The unit used to represent how long a processing time is. A week is equivalent to how many days the seller works per week as stated in their processing schedule. If none is provided, the unit is set to \\"days\\". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number \| null` | No | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `readiness_state_id` | `number \| null` | No | The numeric ID of the [processing profile](/documentation/reference#operation/getShopReadinessStateDefinition) associated with the listing. Returned only when the listing is `active` and of type `physical`, and the endpoint is either shop-scoped (path contains `shop_id`) or a single-listing request such as `getListing`. For every other case this field can be null. |
+| `readiness_state` | `string \| null` | No | The readiness state of a product: \\"1\\" means \\"ready_to_ship\\", and \\"2\\" means \\"made_to_order\\" |
+| `min_processing_days` | `number \| null` | No | The minimum number of days for processing a specific product. |
+| `max_processing_days` | `number \| null` | No | The maximum number of days for processing a specific product. |
+| `processing_days_display_label` | `string \| null` | No | Translated display label string for processing days, for example "3 - 5 days". |
+
+
+
+---
+

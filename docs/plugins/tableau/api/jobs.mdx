@@ -1,0 +1,155 @@
+---
+title: "Tableau API: Jobs"
+sidebarTitle: "Jobs"
+description: "Tableau API reference for Jobs: 3 `tableau.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tableau API reference](/plugins/tableau/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`jobs.cancel`
+
+Cancel a background job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.jobs.cancel({ jobId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tableau accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get the details and state of a background job.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.jobs.get({ jobId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List background jobs on the signed-in site.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backgroundJobs` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backgroundJobs full type">
+
+```text
+{
+  backgroundJob?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNumber?: number | string | null,
+  pageSize?: number | string | null,
+  totalAvailable?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,270 @@
+---
+title: "Looker API: Artifact"
+sidebarTitle: "Artifact"
+description: "Looker API reference for Artifact: 7 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`artifact.delete`
+
+Delete one or more artifacts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.artifact.delete({ namespace: 'sales', key: 'orders-per-region' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Artifact storage namespace |
+| `key` | `string` | Yes | Comma-delimited list of keys. Wildcards not allowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Looker accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`artifact.list`
+
+Get one or more artifacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.artifact.list({ namespace: 'sales', key: 'orders-per-region' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Artifact storage namespace |
+| `key` | `string` | Yes | Comma-delimited list of keys. Wildcards not allowed. |
+| `fields` | `string` | No | Comma-delimited names of fields to return in responses. Omit for all fields |
+| `limit` | `number` | No | Number of results to return. (used with offset) |
+| `offset` | `number` | No | Number of results to skip before returning any. (used with limit) |
+| `tally` | `boolean` | No | Return the full count of results in the X-Total-Count response header. (Slight performance hit.) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  content_type?: string | null | null,
+  version?: number | null,
+  namespace?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  value_size?: number | null,
+  created_by_userid?: string | null,
+  updated_by_userid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## namespaces.list
+
+`artifact.namespaces.list`
+
+Get namespaces and counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.artifact.namespaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-delimited names of fields to return in responses. Omit for all fields |
+| `limit` | `number` | No | Number of results to return. (used with offset) |
+| `offset` | `number` | No | Number of results to skip before returning any. (used with limit) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  namespace?: string | null,
+  count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## purge.deleteAll
+
+`artifact.purge.deleteAll`
+
+Purge artifacts (DELETE /artifact/&#123;namespace&#125;/purge).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.looker.api.artifact.purge.deleteAll({ namespace: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Artifact storage namespace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Looker accepted the call; it answered with no body. |
+
+
+
+---
+
+## search
+
+`artifact.search`
+
+Search artifacts (GET /artifact/&#123;namespace&#125;/search).
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.artifact.search({ namespace: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Artifact storage namespace |
+| `fields` | `string` | No | Comma-delimited names of fields to return in responses. Omit for all fields |
+| `key` | `string` | No | Key pattern to match |
+| `user_ids` | `string` | No | Ids of users who created or updated the artifact (comma-delimited list) |
+| `min_size` | `number` | No | Minimum storage size of the artifact |
+| `max_size` | `number` | No | Maximum storage size of the artifact |
+| `limit` | `number` | No | Number of results to return. (used with offset) |
+| `offset` | `number` | No | Number of results to skip before returning any. (used with limit) |
+| `tally` | `boolean` | No | Return the full count of results in the X-Total-Count response header. (Slight performance hit.) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  content_type?: string | null | null,
+  version?: number | null,
+  namespace?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  value_size?: number | null,
+  created_by_userid?: string | null,
+  updated_by_userid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## usage.get
+
+`artifact.usage.get`
+
+Artifact store usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.artifact.usage.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-delimited names of fields to return in responses. Omit for all fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_size` | `number \| null` | No | The configured maximum size in bytes of the entire artifact store. |
+| `usage` | `number \| null` | No | The currently used storage size in bytes of the entire artifact store. |
+
+
+
+---
+
+## value.get
+
+`artifact.value.get`
+
+Get an artifact value.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.artifact.value.get({ namespace: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Artifact storage namespace |
+| `key` | `string` | No | Artifact storage key. Namespace + Key must be unique |
+
+
+
+**Output:** `string`
+
+
+---
+

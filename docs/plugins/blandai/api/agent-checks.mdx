@@ -1,0 +1,529 @@
+---
+title: "Bland AI API: Agent Checks"
+sidebarTitle: "Agent Checks"
+description: "Bland AI API reference for Agent Checks: 8 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelRun
+
+`agentChecks.cancelRun`
+
+Cancel a pending or running check run.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentChecks.cancelRun({ agent_id: '358f36b8-91ea-4c19-90ed-f1ebc9f861c9', run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `run_id` | `string` | Yes | The check run's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The cancelled run, with `status` set to `CANCELLED` and `completed_at` set to the cancellation time. |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  env_type?: string | null,
+  agent_version_id?: string | null,
+  semver?: string | null | null,
+  version_name?: string | null | null,
+  status?: string | null,
+  judge_names?: string[] | null,
+  scenario_count?: number | null,
+  simulations_count?: number | null,
+  overall_passed?: boolean | null | null,
+  verdicts?: any[] | null | null,
+  simulation_set_id?: string | null | null,
+  eval_run_id?: string | null | null,
+  error_message?: string | null | null,
+  triggered_by?: string | null | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`agentChecks.delete`
+
+Remove an environment's check config.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentChecks.delete({ agent_id: '3a5dff19-707a-4776-943e-809520a3592a', env: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `env` | `string` | Yes | `staging` or `production`. Any other value returns `400 BAD_REQUEST`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agentChecks.get`
+
+Retrieve an environment's check config.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentChecks.get({ agent_id: '73237018-be24-4b18-a511-15229010ed10', env: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `env` | `string` | Yes | `staging` or `production`. Checks do not attach to `dev`. Any other value returns `400 BAD_REQUEST`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The environment's check config, or `null` when no checks are configured. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  env_type?: string | null,
+  enabled?: boolean | null,
+  scenario_ids?: string[] | null,
+  scenario_names?: string[] | null,
+  simulations_count?: number | null,
+  evals?: {
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    name?: string | null,
+    target_level_keys?: string[] | null,
+    required?: boolean | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`agentChecks.getRun`
+
+Retrieve a check run and its verdicts.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentChecks.getRun({ agent_id: '3a5dff19-707a-4776-943e-809520a3592a', run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `run_id` | `string` | Yes | The check run's unique identifier, from the `id` returned by [Start Check Run](https://docs.bland.ai/api-v2/post/agents-id-environments-env-check-runs). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The check run. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  env_type?: string | null,
+  agent_version_id?: string | null,
+  semver?: string | null | null,
+  version_name?: string | null | null,
+  status?: string | null,
+  judge_names?: string[] | null,
+  scenario_count?: number | null,
+  simulations_count?: number | null,
+  overall_passed?: boolean | null | null,
+  verdicts?: {
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    name?: string | null,
+    required?: boolean | null,
+    target_level_keys?: string[] | null,
+    match_rate?: number | null | null,
+    score?: number | null | null,
+    passed?: boolean | null | null
+  }[] | null | null,
+  simulation_set_id?: string | null | null,
+  eval_run_id?: string | null | null,
+  error_message?: string | null | null,
+  triggered_by?: string | null | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`agentChecks.listRuns`
+
+List an agent's check runs for one environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentChecks.listRuns({ agent_id: '35675d2f-3e9d-4d61-a43c-4cf4db5bddc9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `env` | `string` | No | The environment to list runs for: `staging` or `production`. Any other value falls back to `production`. |
+| `limit` | `number` | No | Maximum number of runs to return. Minimum `1`, maximum `100`. Values outside that range are clamped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of check run objects, newest first. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  env_type?: string | null,
+  agent_version_id?: string | null,
+  semver?: string | null | null,
+  version_name?: string | null | null,
+  status?: string | null,
+  judge_names?: string[] | null,
+  scenario_count?: number | null,
+  simulations_count?: number | null,
+  overall_passed?: boolean | null | null,
+  verdicts?: {
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    name?: string | null,
+    required?: boolean | null,
+    target_level_keys?: string[] | null,
+    match_rate?: number | null,
+    score?: number | null,
+    passed?: boolean | null
+  }[] | null | null,
+  simulation_set_id?: string | null | null,
+  eval_run_id?: string | null | null,
+  error_message?: string | null | null,
+  triggered_by?: string | null | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeEval
+
+`agentChecks.removeEval`
+
+Drop one eval from an environment's promotion checks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentChecks.removeEval({ agent_id: '3a5dff19-707a-4776-943e-809520a3592a', env: 'production', eval_agent_id: '3fec6d8e-053b-4d6b-9544-4bf559a13a1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `env` | `string` | Yes | Which environment's checks to change. Must be `staging` or `production`; `dev` is not gated and returns `400 BAD_REQUEST`. |
+| `eval_agent_id` | `string` | Yes | The eval to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  removed?: boolean | null,
+  config?: {
+    env_type?: string | null,
+    simulations_count?: number | null,
+    evals?: {
+      eval_agent_id?: string | null,
+      eval_agent_version_id?: string | null,
+      passing_level?: string | null
+    }[] | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`agentChecks.set`
+
+Replace an environment's check config.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentChecks.set({
+	agent_id: 'fd497648-881e-4c22-8641-b7b1d08810bc',
+	env: 'production',
+	scenario_ids: ['b29848b2-2dda-47c6-be10-67d32a0818e7'],
+	evals: [{ eval_agent_id: '43209e25-b51c-421b-b080-653b1fbbba97', eval_agent_version_id: '66640bc3-47f1-4dc9-9c09-b8adf4d58205' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `env` | `string` | Yes | `staging` or `production`. Checks do not attach to `dev`. Any other value returns `400 BAD_REQUEST`. |
+| `scenario_ids` | `any[]` | Yes | IDs of this agent's test scenarios, 1 to 5 after duplicates are removed. Every ID must belong to this agent and must target the agent rather than a pathway. Returns `400 BAD_REQUEST` otherwise. |
+| `evals` | `object[]` | Yes | The judges to attach. At least one, and each judge may appear once. Returns `400 BAD_REQUEST` when a judge or judge version is not found in your organization, the version does not belong to the judge, or the version is not runnable. |
+| `enabled` | `boolean` | No | Whether check runs can be started for this environment. Because this endpoint replaces the whole config, omitting it re-enables a disabled config. |
+| `simulations_count` | `number` | No | Conversations to generate per scenario on each run. Fractional values are floored and the result is clamped to 1 to 50, then rejected with `400 BAD_REQUEST` if it exceeds your organization's per-scenario limit (10 unless raised for your account). |
+
+<AccordionGroup>
+<Accordion title="evals full type">
+
+```text
+{
+  eval_agent_id: string,
+  eval_agent_version_id: string,
+  target_level_keys?: any[],
+  required?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The saved check config. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  env_type?: string | null,
+  enabled?: boolean | null,
+  scenario_ids?: string[] | null,
+  scenario_names?: string[] | null,
+  simulations_count?: number | null,
+  evals?: {
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    name?: string | null,
+    target_level_keys?: string[] | null,
+    required?: boolean | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startRun
+
+`agentChecks.startRun`
+
+Start a check run against a candidate version. Runs the environment's eval checks, billed like an eval run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentChecks.startRun({ agent_id: '9b97c1a6-3171-4139-b83d-b9119586080d', env: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `env` | `string` | Yes | `staging` or `production`. Any other value returns `400 BAD_REQUEST`. |
+| `version_id` | `string` | No | The version to score. Must be a version of this agent; any version qualifies, so you can re-check an older one. Omit it (or pass an empty string) to score what a promotion into this environment would deploy: for `production`, the version pinned to `staging`; for `staging`, the newest version saved on the main line. Returns `400 BAD_REQUEST` when the ID is not a version of this agent, or when the default cannot be resolved (staging is unpinned, or the agent has no saved versions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The new check run. |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  env_type?: string | null,
+  agent_version_id?: string | null,
+  semver?: string | null | null,
+  version_name?: string | null | null,
+  status?: string | null,
+  judge_names?: string[] | null,
+  scenario_count?: number | null,
+  simulations_count?: number | null,
+  overall_passed?: boolean | null | null,
+  verdicts?: any[] | null | null,
+  simulation_set_id?: string | null | null,
+  eval_run_id?: string | null | null,
+  error_message?: string | null | null,
+  triggered_by?: string | null | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

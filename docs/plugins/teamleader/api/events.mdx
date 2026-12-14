@@ -1,0 +1,374 @@
+---
+title: "Teamleader Focus API: Events"
+sidebarTitle: "Events"
+description: "Teamleader Focus API reference for Events: 5 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`events.cancel`
+
+Cancel a calendar event (for all attendees). Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamleader.api.events.cancel({ id: 'b519491e-ca80-4efb-bb7b-3f08544936b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`events.create`
+
+Create a new calendar event. Needs `title`, `activity_type_id`, `starts_at`, `ends_at`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.events.create({
+	title: 'Meeting with stakeholders',
+	activity_type_id: 'b0a9ace5-fe82-4827-9d90-fc52f2c93050',
+	starts_at: '2016-02-04T16:00:00+00:00',
+	ends_at: '2016-02-04T18:00:00+00:00',
+	work_type_id: 'b37e2bc7-dea0-4fda-88e9-c092fb65667d',
+	attendees: [{ type: 'user', id: '6ddd2666-65a0-497f-9f01-54c4343ec1a6' }],
+	links: [{ type: 'company', id: 'c9258836-f9a5-40cb-aa2a-d55c22991b93' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `activity_type_id` | `string` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `ends_at` | `string` | Yes | — |
+| `location` | `string` | No | — |
+| `work_type_id` | `string` | No | Required when `activity_type_id` is a task. Not allowed for meetings and calls. |
+| `attendees` | `object[]` | No | Only allowed when `activity_type_id` is a meeting. |
+| `links` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  type: user | contact,
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  id: string,
+  type: string & (contact | company | deal)
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`events.get`
+
+Get details for a single calendar event. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.events.get({ id: '9a5a3984-abfc-40cd-a880-f97683c6a99c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null,
+    creator?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    task?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    activity_type?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    location?: string | null,
+    attendees?: {
+      type?: string | null,
+      id?: string | null
+    }[] | null,
+    links?: {
+      id?: string | null,
+      type?: string & string | null
+    }[] | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`events.list`
+
+Get a list of calendar events. Takes `filter`, `page`, `sort`. Filters: `ids`, `user_id`, `activity_type_id`, `ends_after`, `starts_before`, `term`, `attendee`, `link` and more. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `starts_at`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.events.list({
+	filter: {
+		ids: ['3453e3c8-7ef6-598e-8f19-28f155e705fd'],
+		user_id: '5309c8c9-e313-47b0-90ba-6850c3dc3e33',
+		activity_type_id: 'edd94120-63e2-4b10-80ed-fdfcfaa0a515',
+		ends_after: '2017-01-01T00:00:00+00:00',
+		starts_before: '2018-01-01T00:00:00+00:00',
+		term: 'coffee',
+		attendee: { type: 'contact', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+		link: { id: 'eab232c6-49b2-4b7e-a977-5e1148dad471', type: 'contact' },
+		task_id: '5309c8c9-e313-47b0-90ba-6850c3dc3e33',
+		done: false,
+	},
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'starts_at', order: 'asc' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  user_id?: string,
+  activity_type_id?: string,
+  ends_after?: string,
+  starts_before?: string,
+  term?: string,
+  attendee?: {
+    type: contact,
+    id: string
+  },
+  link?: {
+    id: string,
+    type: string & (contact | company | deal)
+  },
+  task_id?: string,
+  done?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & starts_at,
+  order?: (asc | desc)& (asc | desc)
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    creator?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    task?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    activity_type?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    title?: string | null,
+    description?: string | null,
+    starts_at?: string | null,
+    ends_at?: string | null,
+    location?: string | null,
+    attendees?: {
+      type?: string | null,
+      id?: string | null
+    }[] | null,
+    links?: {
+      id?: string | null,
+      type?: string & string | null
+    }[] | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`events.update`
+
+Update a calendar event. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.events.update({
+	id: 'f22fc69d-5d07-40cf-af46-015698a74b63',
+	title: 'Meeting with stakeholders',
+	starts_at: '2016-02-04T16:00:00+00:00',
+	ends_at: '2016-02-04T18:00:00+00:00',
+	work_type_id: 'b37e2bc7-dea0-4fda-88e9-c092fb65667d',
+	attendees: [{ type: 'user', id: '6ddd2666-65a0-497f-9f01-54c4343ec1a6' }],
+	links: [{ type: 'company', id: 'c9258836-f9a5-40cb-aa2a-d55c22991b93' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `starts_at` | `string` | No | — |
+| `ends_at` | `string` | No | — |
+| `location` | `string` | No | — |
+| `work_type_id` | `string` | No | Only allowed when the event is a task. |
+| `attendees` | `object[]` | No | Only allowed when the event is a meeting. Tasks and calls accept only an empty array. |
+| `links` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  type: user | contact,
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  id: string,
+  type: string & (contact | company | deal)
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

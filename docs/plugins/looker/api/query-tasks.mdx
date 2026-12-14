@@ -1,0 +1,247 @@
+---
+title: "Looker API: Query Tasks"
+sidebarTitle: "Query Tasks"
+description: "Looker API reference for Query Tasks: 4 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`queryTasks.create`
+
+Run Query Async (POST /query_tasks).
+
+**Risk:** `write`
+
+```ts
+await corsair.looker.api.queryTasks.create({ query_id: '80', result_format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Row limit (may override the limit in the saved query). |
+| `apply_formatting` | `boolean` | No | Apply model-specified formatting to each result. |
+| `apply_vis` | `boolean` | No | Apply visualization options to results. |
+| `cache` | `boolean` | No | Get results from cache if available. |
+| `generate_drill_links` | `boolean` | No | Generate drill links (only applicable to 'json_detail' format. |
+| `force_production` | `boolean` | No | Force use of production models even if the user is in development mode. Note that this flag being false does not guarantee development models will be used. |
+| `cache_only` | `boolean` | No | Retrieve any results from cache even if the results have expired. |
+| `path_prefix` | `string` | No | Prefix to use for drill links (url encoded). |
+| `rebuild_pdts` | `boolean` | No | Rebuild PDTS used in query. |
+| `server_table_calcs` | `boolean` | No | Perform table calculations on query results |
+| `fields` | `string` | No | Requested fields |
+| `query_id` | `string \| null` | Yes | Id of query to run |
+| `result_format` | `inline_json \| json \| json_detail \| json_fe \| json_bi \| csv \| html \| md \| txt \| xlsx \| gsxml \| sql \| odc \| null` | Yes | Desired async query result format. Valid values are: "inline_json", "json", "json_detail", "json_fe", "json_bi", "csv", "html", "md", "txt", "xlsx", "gsxml", "sql", "odc". |
+| `source` | `string \| null` | No | Source of query task |
+| `deferred` | `boolean` | No | Create the task but defer execution |
+| `look_id` | `string \| null` | No | Id of look associated with query. |
+| `dashboard_id` | `string \| null` | No | Id of dashboard associated with query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `query_id` | `string \| null \| null` | No | Id of query |
+| `query` | `object \| null` | No | — |
+| `generate_links` | `boolean \| null` | No | whether or not to generate links in the query response. |
+| `force_production` | `boolean \| null` | No | Use production models to run query (even is user is in dev mode). |
+| `path_prefix` | `string \| null \| null` | No | Prefix to use for drill links. |
+| `cache` | `boolean \| null` | No | Whether or not to use the cache |
+| `server_table_calcs` | `boolean \| null` | No | Whether or not to run table calculations on the server |
+| `cache_only` | `boolean \| null` | No | Retrieve any results from cache even if the results have expired. |
+| `cache_key` | `string \| null \| null` | No | cache key used to cache query. |
+| `status` | `string \| null \| null` | No | Status of query task. |
+| `source` | `string \| null \| null` | No | Source of query task. |
+| `runtime` | `number \| null \| null` | No | Runtime of prior queries. |
+| `rebuild_pdts` | `boolean \| null` | No | Rebuild PDTS used in query. |
+| `result_source` | `string \| null \| null` | No | Source of the results of the query. |
+| `look_id` | `string \| null \| null` | No | Id of look associated with query. |
+| `dashboard_id` | `string \| null \| null` | No | Id of dashboard associated with query. |
+| `result_format` | `string \| null \| null` | No | The data format of the query results. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  model?: string | null,
+  view?: string | null,
+  fields?: string[] | null | null,
+  pivots?: string[] | null | null,
+  fill_fields?: string[] | null | null,
+  filters?: Record<string, string> | null | null,
+  filter_expression?: string | null | null,
+  sorts?: string[] | null | null,
+  limit?: string | null | null,
+  column_limit?: string | null | null,
+  total?: boolean | null | null,
+  row_total?: string | null | null,
+  subtotals?: string[] | null | null,
+  vis_config?: Record<string, any> | null | null,
+  filter_config?: Record<string, any> | null | null,
+  visible_ui_sections?: string | null | null,
+  slug?: string | null | null,
+  dynamic_fields?: string | null | null,
+  client_id?: string | null | null,
+  share_url?: string | null | null,
+  expanded_share_url?: string | null | null,
+  url?: string | null | null,
+  query_timezone?: string | null | null,
+  has_table_calculations?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`queryTasks.get`
+
+Get Async Query Info.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.queryTasks.get({ query_task_id: '113' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_task_id` | `string` | Yes | ID of the Query Task |
+| `fields` | `string` | No | Requested fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can` | `Record<string, boolean> \| null` | No | Operations the current user is able to perform on this object |
+| `id` | `string \| null` | No | Unique Id |
+| `query_id` | `string \| null \| null` | No | Id of query |
+| `query` | `object \| null` | No | — |
+| `generate_links` | `boolean \| null` | No | whether or not to generate links in the query response. |
+| `force_production` | `boolean \| null` | No | Use production models to run query (even is user is in dev mode). |
+| `path_prefix` | `string \| null \| null` | No | Prefix to use for drill links. |
+| `cache` | `boolean \| null` | No | Whether or not to use the cache |
+| `server_table_calcs` | `boolean \| null` | No | Whether or not to run table calculations on the server |
+| `cache_only` | `boolean \| null` | No | Retrieve any results from cache even if the results have expired. |
+| `cache_key` | `string \| null \| null` | No | cache key used to cache query. |
+| `status` | `string \| null \| null` | No | Status of query task. |
+| `source` | `string \| null \| null` | No | Source of query task. |
+| `runtime` | `number \| null \| null` | No | Runtime of prior queries. |
+| `rebuild_pdts` | `boolean \| null` | No | Rebuild PDTS used in query. |
+| `result_source` | `string \| null \| null` | No | Source of the results of the query. |
+| `look_id` | `string \| null \| null` | No | Id of look associated with query. |
+| `dashboard_id` | `string \| null \| null` | No | Id of dashboard associated with query. |
+| `result_format` | `string \| null \| null` | No | The data format of the query results. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  can?: Record<string, boolean> | null,
+  id?: string | null,
+  model?: string | null,
+  view?: string | null,
+  fields?: string[] | null | null,
+  pivots?: string[] | null | null,
+  fill_fields?: string[] | null | null,
+  filters?: Record<string, string> | null | null,
+  filter_expression?: string | null | null,
+  sorts?: string[] | null | null,
+  limit?: string | null | null,
+  column_limit?: string | null | null,
+  total?: boolean | null | null,
+  row_total?: string | null | null,
+  subtotals?: string[] | null | null,
+  vis_config?: Record<string, any> | null | null,
+  filter_config?: Record<string, any> | null | null,
+  visible_ui_sections?: string | null | null,
+  slug?: string | null | null,
+  dynamic_fields?: string | null | null,
+  client_id?: string | null | null,
+  share_url?: string | null | null,
+  expanded_share_url?: string | null | null,
+  url?: string | null | null,
+  query_timezone?: string | null | null,
+  has_table_calculations?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## multiResults.get
+
+`queryTasks.multiResults.get`
+
+Get Multiple Async Query Results.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.queryTasks.multiResults.get({
+	query_task_ids: ['113'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_task_ids` | `string[]` | Yes | List of Query Task IDs |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## results.get
+
+`queryTasks.results.get`
+
+Get Async Query Results.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.queryTasks.results.get({ query_task_id: '113' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query_task_id` | `string` | Yes | ID of the Query Task |
+
+
+
+**Output:** `string`
+
+
+---
+

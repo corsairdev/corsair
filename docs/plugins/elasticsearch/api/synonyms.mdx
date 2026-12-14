@@ -1,0 +1,389 @@
+---
+title: "Elasticsearch API: Synonyms"
+sidebarTitle: "Synonyms"
+description: "Elasticsearch API reference for Synonyms: 7 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## synonym.delete
+
+`synonyms.synonym.delete`
+
+Delete a synonym set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.synonyms.synonym.delete({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## synonym.get
+
+`synonyms.synonym.get`
+
+Get a synonym set (GET /_synonyms/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.synonyms.synonym.get({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `from` | `number` | No | The starting offset for synonym rules to retrieve. |
+| `size` | `number` | No | The max number of synonym rules to retrieve. |
+| `search_after` | `string` | No | The synonym rule ID to use as a cursor for pagination. The next page of results will start after this rule ID. This parameter cannot be used with `from`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total number of synonyms rules that the synonyms set contains. |
+| `synonyms_set` | `object[] \| null` | No | Synonym rule details. |
+
+<AccordionGroup>
+<Accordion title="synonyms_set full type">
+
+```text
+{
+  id?: string | null,
+  synonyms?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## synonym.replace
+
+`synonyms.synonym.replace`
+
+Create or update a synonym set.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.synonyms.synonym.replace({
+	id: 'checkout-synonyms',
+	synonyms_set: [{ id: 'cart', synonyms: 'cart, basket' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `refresh` | `boolean` | No | If `true`, the request will refresh the analyzers with the new synonyms set and wait for the new synonyms to be available before returning. If `false`, analyzers will not be reloaded with the new synonym set |
+| `append` | `boolean` | No | If `true`, the provided synonym rules are appended to the existing set, with matching IDs overwriting existing rules. If `false`, the entire synonyms set is replaced with the new synonym rules definitions. |
+| `synonyms_set` | `object \| object[]` | Yes | The synonym rules definitions for the synonyms set. |
+
+<AccordionGroup>
+<Accordion title="synonyms_set full type">
+
+```text
+{
+  id?: string,
+  synonyms: string
+} | {
+  id?: string,
+  synonyms: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | The update operation result. |
+| `reload_analyzers_details` | `object \| null` | No | Updating a synonyms set can reload the associated analyzers in case refresh is set to true. This information is the analyzers reloading result. |
+
+<AccordionGroup>
+<Accordion title="reload_analyzers_details full type">
+
+```text
+{
+  reload_details?: {
+    index?: string | null,
+    reloaded_analyzers?: string[] | null,
+    reloaded_node_ids?: string[] | null
+  }[] | null,
+  _shards?: {
+    failed?: number | null,
+    successful?: number | null,
+    total?: number | null,
+    failures?: {
+      index?: string | null,
+      node?: string | null,
+      reason?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: (recursive) | null,
+        root_cause?: (recursive)[] | null,
+        suppressed?: (recursive)[] | null
+      } | null,
+      shard?: number | null,
+      status?: string | null,
+      primary?: boolean | null
+    }[] | null,
+    skipped?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## synonymRule.delete
+
+`synonyms.synonymRule.delete`
+
+Delete a synonym rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.synonyms.synonymRule.delete({ set_id: 'checkout-synonyms', rule_id: 'checkout-search-rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `set_id` | `string` | Yes | — |
+| `rule_id` | `string` | Yes | — |
+| `refresh` | `boolean` | No | If `true`, the request will refresh the analyzers with the deleted synonym rule and wait for the new synonyms to be available before returning. If `false`, analyzers will not be reloaded with the deleted synonym rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | The update operation result. |
+| `reload_analyzers_details` | `object \| null` | No | Updating synonyms in a synonym set can reload the associated analyzers in case refresh is set to true. This information is the analyzers reloading result. |
+
+<AccordionGroup>
+<Accordion title="reload_analyzers_details full type">
+
+```text
+{
+  reload_details?: {
+    index?: string | null,
+    reloaded_analyzers?: string[] | null,
+    reloaded_node_ids?: string[] | null
+  }[] | null,
+  _shards?: {
+    failed?: number | null,
+    successful?: number | null,
+    total?: number | null,
+    failures?: {
+      index?: string | null,
+      node?: string | null,
+      reason?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: (recursive) | null,
+        root_cause?: (recursive)[] | null,
+        suppressed?: (recursive)[] | null
+      } | null,
+      shard?: number | null,
+      status?: string | null,
+      primary?: boolean | null
+    }[] | null,
+    skipped?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## synonymRule.get
+
+`synonyms.synonymRule.get`
+
+Get a synonym rule (GET /_synonyms/&#123;set_id&#125;/&#123;rule_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.synonyms.synonymRule.get({ set_id: 'checkout-synonyms', rule_id: 'checkout-search-rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `set_id` | `string` | Yes | — |
+| `rule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The identifier for the synonym rule. If you do not specify a synonym rule ID when you create a rule, an identifier is created automatically by Elasticsearch. |
+| `synonyms` | `string \| null` | No | The synonyms that conform the synonym rule in Solr format. |
+
+
+
+---
+
+## synonymRule.replace
+
+`synonyms.synonymRule.replace`
+
+Create or update a synonym rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.synonyms.synonymRule.replace({ set_id: 'checkout-synonyms', rule_id: 'checkout-search-rule', synonyms: 'iphone, i phone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `set_id` | `string` | Yes | — |
+| `rule_id` | `string` | Yes | — |
+| `refresh` | `boolean` | No | If `true`, the request will refresh the analyzers with the new synonym rule and wait for the new synonyms to be available before returning. If `false`, analyzers will not be reloaded with the new synonym rule |
+| `synonyms` | `string` | Yes | The synonym rule information definition, which must be in Solr format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | The update operation result. |
+| `reload_analyzers_details` | `object \| null` | No | Updating synonyms in a synonym set can reload the associated analyzers in case refresh is set to true. This information is the analyzers reloading result. |
+
+<AccordionGroup>
+<Accordion title="reload_analyzers_details full type">
+
+```text
+{
+  reload_details?: {
+    index?: string | null,
+    reloaded_analyzers?: string[] | null,
+    reloaded_node_ids?: string[] | null
+  }[] | null,
+  _shards?: {
+    failed?: number | null,
+    successful?: number | null,
+    total?: number | null,
+    failures?: {
+      index?: string | null,
+      node?: string | null,
+      reason?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: (recursive) | null,
+        root_cause?: (recursive)[] | null,
+        suppressed?: (recursive)[] | null
+      } | null,
+      shard?: number | null,
+      status?: string | null,
+      primary?: boolean | null
+    }[] | null,
+    skipped?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## synonymsSets.get
+
+`synonyms.synonymsSets.get`
+
+Get all synonym sets.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.synonyms.synonymsSets.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `number` | No | The starting offset for synonyms sets to retrieve. |
+| `size` | `number` | No | The maximum number of synonyms sets to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total number of synonyms sets defined. |
+| `results` | `object[] \| null` | No | The identifier and total number of defined synonym rules for each synonyms set. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  synonyms_set?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

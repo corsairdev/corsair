@@ -1,0 +1,216 @@
+---
+title: "Lark API: Cell Styles"
+sidebarTitle: "Cell Styles"
+description: "Lark API reference for Cell Styles: 2 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## set
+
+`cellStyles.set`
+
+Set Cell Style. This API is used to set the style of some cells based on the spreadsheetToken, range and style information. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.cellStyles.set({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	appendStyle: {
+		range: 'BzY8T5!A3:C4',
+		style: {
+			font: {
+				bold: true,
+				italic: true,
+				fontSize: '10pt/1.5',
+				clean: false,
+			},
+			textDecoration: 0,
+			formatter: '',
+			hAlign: 0,
+			vAlign: 0,
+			foreColor: '#000000',
+			backColor: '#21d11f',
+			borderType: 'FULL_BORDER',
+			borderColor: '#ff0000',
+			clean: false,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. |
+| `appendStyle` | `object` | Yes | Set cell style |
+
+<AccordionGroup>
+<Accordion title="appendStyle full type">
+
+```text
+{
+  range: string,
+  style: {
+    font?: {
+      bold?: boolean,
+      italic?: boolean,
+      fontSize?: string,
+      clean?: boolean
+    },
+    textDecoration?: number,
+    formatter?: string,
+    hAlign?: number,
+    vAlign?: number,
+    foreColor?: string,
+    backColor?: string,
+    borderType?: FULL_BORDER | OUTER_BORDER | INNER_BORDER | NO_BORDER | LEFT_BORDER | RIGHT_BORDER | TOP_BORDER | BOTTOM_BORDER,
+    borderColor?: string,
+    clean?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string \| null` | No | spreadsheet token |
+| `updatedRange` | `string \| null` | No | Range for which to set the style |
+| `updatedRows` | `number \| null` | No | Number of rows for which to set the style |
+| `updatedColumns` | `number \| null` | No | Number of columns for which to set the style |
+| `updatedCells` | `number \| null` | No | Total cells for which to set the style |
+| `revision` | `number \| null` | No | Version number of sheet |
+
+
+
+---
+
+## setMany
+
+`cellStyles.setMany`
+
+Batch Set Cell Style. This API is used to batch update cell style based on the spreadsheetToken, range parameter and style information. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.cellStyles.setMany({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	data: [{
+		ranges: ['Q7PlXT!C7:E12', 'Q7PlXT!I20:K27'],
+		style: {
+			font: {
+				bold: true,
+				italic: true,
+				fontSize: '10pt/1.5',
+				clean: false,
+			},
+			textDecoration: 0,
+			formatter: '',
+			hAlign: 0,
+			vAlign: 0,
+			foreColor: '#000000',
+			backColor: '#21d11f',
+			borderType: 'FULL_BORDER',
+			borderColor: '#ff0000',
+			clean: false,
+		},
+	}, {
+		ranges: ['BzY8T5!A1:C2'],
+		style: {
+			font: {
+				bold: true,
+				italic: true,
+				fontSize: '10pt/1.5',
+				clean: false,
+			},
+			textDecoration: 0,
+			formatter: '',
+			hAlign: 0,
+			vAlign: 0,
+			foreColor: '#000000',
+			backColor: '#21d11f',
+			borderType: 'FULL_BORDER',
+			borderColor: '#ff0000',
+			clean: false,
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `data` | `object[]` | Yes | Request data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ranges: string[],
+  style: {
+    font?: {
+      bold?: boolean,
+      italic?: boolean,
+      fontSize?: string,
+      clean?: boolean
+    },
+    textDecoration?: number,
+    formatter?: string,
+    hAlign?: number,
+    vAlign?: number,
+    foreColor?: string,
+    backColor?: string,
+    borderType?: FULL_BORDER | OUTER_BORDER | INNER_BORDER | NO_BORDER | LEFT_BORDER | RIGHT_BORDER | TOP_BORDER | BOTTOM_BORDER,
+    borderColor?: string,
+    clean?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string \| null` | No | Spreadsheet token |
+| `totalUpdatedRows` | `number \| null` | No | Total rows for which to set the style |
+| `totalUpdatedColumns` | `number \| null` | No | Total columns for which to set the style |
+| `totalUpdatedCells` | `number \| null` | No | Total cells for which to set the style |
+| `revision` | `number \| null` | No | Version number of sheet |
+| `responses` | `object \| null` | No | Range and number of rows and columns for which to set the cell style for each range |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  spreadsheetToken?: string | null,
+  updatedRange?: string | null,
+  updatedRows?: number | null,
+  updatedColumns?: number | null,
+  updatedCells?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

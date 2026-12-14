@@ -1,0 +1,618 @@
+---
+title: "Avoma API: Calls"
+sidebarTitle: "Calls"
+description: "Avoma API reference for Calls: 4 `avoma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avoma API reference](/plugins/avoma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calls.create`
+
+Register an external call with Avoma for recording and analysis.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avoma.api.calls.create({
+	direction: 'Outbound',
+	external_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	frm: '+11234567890',
+	participants: [{ email: 'jane.doe@northwind.test' }],
+	recording_url: 'https://northwind.test/callback',
+	source: 'ringcentral',
+	start_at: '2026-04-09T10:00:00Z',
+	to: '+12234567890',
+	user_email: 'jane.doe@northwind.test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_details` | `string \| null` | No | Additional details of the call. This should be a JSON object. |
+| `answered` | `boolean \| null` | No | Whether the call was answered, e.g true, false |
+| `crm_association` | `object[]` | No | CRM association object |
+| `direction` | `string \| null` | Yes | Direction of the call, e.g. Inbound, Outbound |
+| `end_at` | `string \| null` | No | End time of the call. |
+| `external_id` | `string` | Yes | Unique id of the call from the dialer system like hubspot, twilio, zoom, etc. |
+| `frm` | `string \| null` | Yes | Phone number from which call was made. |
+| `frm_name` | `string \| null` | No | Name of the caller who made the call. |
+| `is_voicemail` | `boolean` | No | Indicates if the call is a voicemail. |
+| `participants` | `object[]` | Yes | List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. |
+| `recording_url` | `string \| null` | Yes | URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL. |
+| `source` | `string \| null` | Yes | Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc. |
+| `start_at` | `string \| null` | Yes | Start time of the call. |
+| `to` | `string \| null` | Yes | Phone number to which call was made. |
+| `to_name` | `string \| null` | No | Name of the person to whom call was made. |
+| `transcript` | `object` | No | Optional transcript of the call with speakers. When given, Avoma stores it instead of transcribing the recording, then generates notes from it. The user in user_email must have the recording feature and recording minutes left; otherwise the request fails with 403. Not supported when source is platform. Send the request as JSON to include a transcript. |
+| `user_email` | `string` | Yes | Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call. |
+
+<AccordionGroup>
+<Accordion title="crm_association full type">
+
+```text
+{
+  crm_obj_id?: string,
+  crm_obj_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  crm_association?: {
+    crm_obj_id?: string,
+    crm_obj_type?: string
+  }[],
+  email: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="transcript full type">
+
+```text
+{
+  language?: string,
+  speakers: {
+    id: string,
+    email?: string | null,
+    name?: string | null
+  }[],
+  phrases: {
+    speaker_id: string,
+    start: number,
+    end: number,
+    text: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_details` | `string \| null \| null` | No | Additional details of the call. This should be a JSON object. |
+| `answered` | `boolean \| null \| null` | No | Whether the call was answered, e.g true, false |
+| `crm_association` | `object[] \| null` | No | CRM association object |
+| `direction` | `string \| null \| null` | No | Direction of the call, e.g. Inbound, Outbound |
+| `end_at` | `string \| null \| null` | No | End time of the call. |
+| `external_id` | `string \| null` | No | Unique id of the call from the dialer system like hubspot, twilio, zoom, etc. |
+| `frm` | `string \| null \| null` | No | Phone number from which call was made. |
+| `frm_name` | `string \| null \| null` | No | Name of the caller who made the call. |
+| `is_voicemail` | `boolean \| null` | No | Indicates if the call is a voicemail. |
+| `meeting` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `participants` | `object[] \| null` | No | List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. |
+| `recording_url` | `string \| null \| null` | No | URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL. |
+| `source` | `string \| null \| null` | No | Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc. |
+| `start_at` | `string \| null \| null` | No | Start time of the call. |
+| `state` | `string \| null` | No | — |
+| `to` | `string \| null \| null` | No | Phone number to which call was made. |
+| `to_name` | `string \| null \| null` | No | Name of the person to whom call was made. |
+| `user_email` | `string \| null` | No | Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call. |
+
+<AccordionGroup>
+<Accordion title="crm_association full type">
+
+```text
+{
+  crm_obj_id?: string | null,
+  crm_obj_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meeting full type">
+
+```text
+{
+  created?: string | null,
+  end_at?: string | null | null,
+  external_id?: string | null,
+  id?: number | null,
+  is_call?: boolean | null,
+  is_disclaimer_added?: boolean | null,
+  is_dummy?: boolean | null,
+  is_impromptu?: boolean | null,
+  is_internal?: boolean | null,
+  is_original?: boolean | null,
+  is_private?: boolean | null,
+  is_split_processed?: boolean | null,
+  location?: string | null | null,
+  meeting_url?: string | null | null,
+  modified?: string | null,
+  org_not_found?: boolean | null,
+  organization?: number | null | null,
+  organizer_email?: string | null,
+  original_meeting?: number | null | null,
+  original_model_counts?: {
+  } | null | null,
+  original_org_count?: number | null,
+  recurring_master?: number | null | null,
+  start_at?: string | null | null,
+  state?: string | null,
+  subject?: string | null | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  created?: string | null,
+  domain?: string | null,
+  id?: number | null,
+  is_marked_for_deletion?: boolean | null,
+  modified?: string | null,
+  name?: string | null,
+  timezone?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  crm_association?: {
+    crm_obj_id?: string | null,
+    crm_obj_type?: string | null
+  }[] | null,
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`calls.get`
+
+Retrieve the Avoma call registered with this external identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.calls.get({ external_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_details` | `string \| null \| null` | No | Additional details of the call. This should be a JSON object. |
+| `answered` | `boolean \| null \| null` | No | Whether the call was answered, e.g true, false |
+| `crm_association` | `object[] \| null` | No | CRM association object |
+| `direction` | `string \| null \| null` | No | Direction of the call, e.g. Inbound, Outbound |
+| `end_at` | `string \| null \| null` | No | End time of the call. |
+| `external_id` | `string \| null` | No | Unique id of the call from the dialer system like hubspot, twilio, zoom, etc. |
+| `frm` | `string \| null \| null` | No | Phone number from which call was made. |
+| `frm_name` | `string \| null \| null` | No | Name of the caller who made the call. |
+| `is_voicemail` | `boolean \| null` | No | Indicates if the call is a voicemail. |
+| `meeting` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `participants` | `object[] \| null` | No | List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. |
+| `recording_url` | `string \| null \| null` | No | URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL. |
+| `source` | `string \| null \| null` | No | Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc. |
+| `start_at` | `string \| null \| null` | No | Start time of the call. |
+| `state` | `string \| null` | No | — |
+| `to` | `string \| null \| null` | No | Phone number to which call was made. |
+| `to_name` | `string \| null \| null` | No | Name of the person to whom call was made. |
+| `user_email` | `string \| null` | No | Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call. |
+
+<AccordionGroup>
+<Accordion title="crm_association full type">
+
+```text
+{
+  crm_obj_id?: string | null,
+  crm_obj_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meeting full type">
+
+```text
+{
+  created?: string | null,
+  end_at?: string | null | null,
+  external_id?: string | null,
+  id?: number | null,
+  is_call?: boolean | null,
+  is_disclaimer_added?: boolean | null,
+  is_dummy?: boolean | null,
+  is_impromptu?: boolean | null,
+  is_internal?: boolean | null,
+  is_original?: boolean | null,
+  is_private?: boolean | null,
+  is_split_processed?: boolean | null,
+  location?: string | null | null,
+  meeting_url?: string | null | null,
+  modified?: string | null,
+  org_not_found?: boolean | null,
+  organization?: number | null | null,
+  organizer_email?: string | null,
+  original_meeting?: number | null | null,
+  original_model_counts?: {
+  } | null | null,
+  original_org_count?: number | null,
+  recurring_master?: number | null | null,
+  start_at?: string | null | null,
+  state?: string | null,
+  subject?: string | null | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  created?: string | null,
+  domain?: string | null,
+  id?: number | null,
+  is_marked_for_deletion?: boolean | null,
+  modified?: string | null,
+  name?: string | null,
+  timezone?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  crm_association?: {
+    crm_obj_id?: string | null,
+    crm_obj_type?: string | null
+  }[] | null,
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calls.list`
+
+List calls using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.calls.list({ from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | To retrieve calls started at or started after given date-time(UTC). |
+| `to_date` | `string` | Yes | To retrieve calls started at or started before given date-time(UTC). |
+| `direction` | `string` | No | - `inbound`: Get only inbound calls. - `outbound`: Get only outbound calls. |
+| `page` | `number` | No | Page number from the next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Actual response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  additional_details?: string | null | null,
+  answered?: boolean | null | null,
+  crm_association?: {
+    crm_obj_id?: string | null,
+    crm_obj_type?: string | null
+  }[] | null,
+  direction?: string | null | null,
+  end_at?: string | null | null,
+  external_id?: string | null,
+  frm?: string | null | null,
+  frm_name?: string | null | null,
+  is_voicemail?: boolean | null,
+  meeting?: {
+    created?: string | null,
+    end_at?: string | null | null,
+    external_id?: string | null,
+    id?: number | null,
+    is_call?: boolean | null,
+    is_disclaimer_added?: boolean | null,
+    is_dummy?: boolean | null,
+    is_impromptu?: boolean | null,
+    is_internal?: boolean | null,
+    is_original?: boolean | null,
+    is_private?: boolean | null,
+    is_split_processed?: boolean | null,
+    location?: string | null | null,
+    meeting_url?: string | null | null,
+    modified?: string | null,
+    org_not_found?: boolean | null,
+    organization?: number | null | null,
+    organizer_email?: string | null,
+    original_meeting?: number | null | null,
+    original_model_counts?: {
+    } | null | null,
+    original_org_count?: number | null,
+    recurring_master?: number | null | null,
+    start_at?: string | null | null,
+    state?: string | null,
+    subject?: string | null | null,
+    uuid?: string | null
+  } | null,
+  organization?: {
+    created?: string | null,
+    domain?: string | null,
+    id?: number | null,
+    is_marked_for_deletion?: boolean | null,
+    modified?: string | null,
+    name?: string | null,
+    timezone?: string | null,
+    uuid?: string | null
+  } | null,
+  participants?: {
+    crm_association?: {
+      crm_obj_id?: string | null,
+      crm_obj_type?: string | null
+    }[] | null,
+    email?: string | null,
+    name?: string | null
+  }[] | null,
+  recording_url?: string | null | null,
+  source?: string | null | null,
+  start_at?: string | null | null,
+  state?: string | null,
+  to?: string | null | null,
+  to_name?: string | null | null,
+  user_email?: string | null,
+  subject?: string | null | null,
+  meeting_purpose_uuid?: string | null | null,
+  meeting_outcome_uuid?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`calls.update`
+
+Update an external call already registered in Avoma.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avoma.api.calls.update({ external_id: 'call_3001', subject: 'Updated customer call' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | External ID of the call to update |
+| `additional_details` | `string` | No | Additional call metadata in JSON format |
+| `is_voicemail` | `boolean` | No | Whether the call is a voicemail |
+| `answered` | `boolean` | No | Whether the call was answered |
+| `frm_name` | `string` | No | Name of the caller (from participant) |
+| `to_name` | `string` | No | Name of the callee (to participant) |
+| `subject` | `string` | No | Meeting subject/topic |
+| `meeting_purpose_uuid` | `string` | No | Unique ID of the meeting purpose/type |
+| `meeting_outcome_uuid` | `string` | No | Unique ID of the meeting outcome |
+| `crm_association` | `object[]` | No | CRM association object |
+
+<AccordionGroup>
+<Accordion title="crm_association full type">
+
+```text
+{
+  crm_obj_id?: string,
+  crm_obj_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string \| null` | No | Unique id of the call from the dialer system like hubspot, twilio, zoom, etc. |
+| `user_email` | `string \| null` | No | Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call. |
+| `organization` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `frm` | `string \| null \| null` | No | Phone number from which call was made. |
+| `frm_name` | `string \| null \| null` | No | Name of the caller who made the call. |
+| `to` | `string \| null \| null` | No | Phone number to which call was made. |
+| `to_name` | `string \| null \| null` | No | Name of the person to whom call was made. |
+| `start_at` | `string \| null \| null` | No | Start time of the call. |
+| `end_at` | `string \| null \| null` | No | End time of the call. |
+| `recording_url` | `string \| null \| null` | No | URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL. |
+| `direction` | `string \| null \| null` | No | Direction of the call, e.g. Inbound, Outbound |
+| `answered` | `boolean \| null \| null` | No | Whether the call was answered, e.g true, false |
+| `additional_details` | `string \| null \| null` | No | Additional details of the call. This should be a JSON object. |
+| `meeting` | `object \| null` | No | — |
+| `is_voicemail` | `boolean \| null` | No | Indicates if the call is a voicemail. |
+| `source` | `string \| null \| null` | No | Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc. |
+| `subject` | `string \| null \| null` | No | Subject of the meeting associated with the call. |
+| `meeting_purpose_uuid` | `string \| null \| null` | No | UUID of the meeting purpose/type associated with the call. |
+| `meeting_outcome_uuid` | `string \| null \| null` | No | UUID of the meeting outcome associated with the call. |
+| `participants` | `object[] \| null` | No | List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma. |
+| `crm_association` | `object[] \| null` | No | CRM association object |
+| `transcript` | `object \| null` | No | Optional transcript of the call with speakers. When given, Avoma stores it instead of transcribing the recording, then generates notes from it. The user in user_email must have the recording feature and recording minutes left; otherwise the request fails with 403. Not supported when source is platform. |
+| `required` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  domain?: string | null,
+  timezone?: string | null,
+  is_marked_for_deletion?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meeting full type">
+
+```text
+{
+  id?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  uuid?: string | null,
+  subject?: string | null | null,
+  organizer_email?: string | null,
+  external_id?: string | null,
+  state?: string | null,
+  start_at?: string | null | null,
+  end_at?: string | null | null,
+  location?: string | null | null,
+  meeting_url?: string | null | null,
+  is_call?: boolean | null,
+  is_internal?: boolean | null,
+  is_dummy?: boolean | null,
+  is_impromptu?: boolean | null,
+  is_private?: boolean | null,
+  is_disclaimer_added?: boolean | null,
+  is_original?: boolean | null,
+  is_split_processed?: boolean | null,
+  original_model_counts?: {
+  } | null | null,
+  original_org_count?: number | null,
+  org_not_found?: boolean | null,
+  organization?: number | null | null,
+  recurring_master?: number | null | null,
+  original_meeting?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null,
+  crm_association?: {
+    crm_obj_id?: string | null,
+    crm_obj_type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="crm_association full type">
+
+```text
+{
+  crm_obj_id?: string | null,
+  crm_obj_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transcript full type">
+
+```text
+{
+  language?: string | null,
+  speakers?: {
+    id?: string | null,
+    email?: string | null | null,
+    name?: string | null | null
+  }[] | null,
+  phrases?: {
+    speaker_id?: string | null,
+    start?: number | null,
+    end?: number | null,
+    text?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

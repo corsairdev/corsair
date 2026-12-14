@@ -1,0 +1,157 @@
+---
+title: "Greenhouse API: Custom Field Departments"
+sidebarTitle: "Custom Field Departments"
+description: "Greenhouse API reference for Custom Field Departments: 3 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFieldDepartments.create`
+
+Makes a custom field visible on one more department and returns the pairing. Once a field has any department rows, it is visible only on those departments. The custom field must have a `field_type` of `job`, `offer`, `opening` or `agency_question`. The user must be a Site Admin or have the Manage custom fields permission. Requires harvest:custom_field_departments:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.customFieldDepartments.create({ department_id: 1, custom_field_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `number` | Yes | Id of the custom field to scope, from `GET /v3/custom_fields`. Once the field is linked to any department, it shows only on records in its linked departments. |
+| `department_id` | `number` | Yes | Id of the department to grant visibility to. Must belong to the same organization as the custom field. From `GET /v3/departments`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `custom_field_id` | `number \| null` | No | Id of the custom field whose visibility is being scoped. References a `/v3/custom_fields` row. |
+| `department_id` | `number \| null` | No | Id of the department the custom field is restricted to. References a `/v3/departments` row. |
+
+
+
+---
+
+## delete
+
+`customFieldDepartments.delete`
+
+Removes a department from a custom field's visibility list. Deleting a field's last department row makes it visible on every department again. The user must be a Site Admin or have the Manage custom fields permission. Requires harvest:custom_field_departments:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.customFieldDepartments.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customFieldDepartments.list`
+
+Lists the department pairings that restrict where custom fields are visible. A custom field with no department pairings is visible on every department. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:custom_field_departments:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.customFieldDepartments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `custom_field_ids` | `number[]` | No | Comma separated list |
+| `department_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(created_at \| custom_field_id \| department_id \| id \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_field_id?: number | null,
+  department_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

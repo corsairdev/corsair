@@ -1,0 +1,435 @@
+---
+title: "Clio API: Report Presets"
+sidebarTitle: "Report Presets"
+description: "Clio API reference for Report Presets: 6 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reportPresets.create`
+
+Create a new ReportPreset. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, kind, format, last_generated_at, created_at, updated_at, category, options, disabled, disabled_reason, report_schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.reportPresets.create({
+	data: {
+		name: 'Report preset A',
+		format: 'csv',
+		kind: 'accounts_receivable',
+		options: 'Report preset options',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  format: csv | html | json | pdf | xlsx | zip,
+  kind: accounts_receivable | accounts_receivable_aging | bank_account_activity | billing_history | billing_rate | client_activity | client_ledger | clio_payments_deposit | clio_payments_ledger | clio_payments_monthly_statement | clio_payments_sales_tax | clio_payments_transaction | contact_information | currency_conversion_gain_loss | disbursement_payment | fee_allocation | general_ledger | grant_matters | invoice_payments_v2 | law_society_of_alberta | law_society_of_alberta_al | law_society_of_alberta_bar | law_society_of_alberta_tl | law_society_of_alberta_tt | matter | matter_balance_summary | matter_ledger_full | matter_productivity_by_user | matters_by_responsible_attorney | originating_attorney_revenue | other_revenue | potential_trust_to_office | productivity_by_client | productivity_by_user | revenue | task_productivity_by_user | task_progress_by_user | trust_ledger | trust_ledger_nsw | trust_listing | trust_management | work_in_progress,
+  name: string,
+  options: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  kind?: string | null,
+  format?: string | null,
+  last_generated_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  category?: string | null,
+  options?: string | number | null,
+  disabled?: boolean | null,
+  disabled_reason?: string | number | null,
+  report_schedule?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    time_of_day?: string | number | null,
+    frequency?: string | null,
+    days_of_week?: (number | string)[] | null,
+    day_of_month?: number | string | null,
+    status?: string | null,
+    status_updated_at?: string | number | null,
+    next_scheduled_date?: string | number | null,
+    time_zone?: string | number | null,
+    report_preset_id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    every_no_of_months?: number | string | null,
+    effective_from?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reportPresets.delete`
+
+Delete a single ReportPreset. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.reportPresets.delete({ id: 60212 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the ReportPreset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## generateReport
+
+`reportPresets.generateReport`
+
+Generate a new report for a given preset.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.reportPresets.generateReport({ id: 60212 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the ReportPreset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  state?: string | null,
+  kind?: string | null,
+  format?: string | null,
+  progress?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  category?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`reportPresets.get`
+
+Return the data for a single ReportPreset. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, kind, format, last_generated_at, created_at, updated_at, category, options, disabled, disabled_reason, report_schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.reportPresets.get({ id: 60212, fields: 'id,name,kind,format' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the ReportPreset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  kind?: string | null,
+  format?: string | null,
+  last_generated_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  category?: string | null,
+  options?: string | number | null,
+  disabled?: boolean | null,
+  disabled_reason?: string | number | null,
+  report_schedule?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    time_of_day?: string | number | null,
+    frequency?: string | null,
+    days_of_week?: (number | string)[] | null,
+    day_of_month?: number | string | null,
+    status?: string | null,
+    status_updated_at?: string | number | null,
+    next_scheduled_date?: string | number | null,
+    time_zone?: string | number | null,
+    report_preset_id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    every_no_of_months?: number | string | null,
+    effective_from?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reportPresets.list`
+
+Return the data for all ReportPresets. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, kind, format, last_generated_at, created_at, updated_at, category, options, disabled, disabled_reason, report_schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.reportPresets.list({ fields: 'id,name,kind,format' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `billing \| client \| compliance \| financial \| matter \| online_payments \| productivity \| revenue \| task` | No | Filters ReportPreset data by category. |
+| `created_since` | `string` | No | Filter ReportPreset records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `has_schedule` | `boolean` | No | Filters ReportPreset records to those that have or do not have a Report Schedule. |
+| `ids` | `number[]` | No | Filter ReportPreset records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of ReportPreset records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `order` | `created_at(asc) \| created_at(desc) \| last_generated_at(asc) \| last_generated_at(desc) \| last_modified_at(asc) \| last_modified_at(desc) \| name(asc) \| name(desc) \| next_scheduled_date(asc) \| next_scheduled_date(desc)` | No | Orders the ReportPreset records by the given field. Default: `id(asc)`. |
+| `output_format` | `string` | No | Filters ReportPreset data by format. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `query` | `string` | No | Wildcard search for ReportPreset name. |
+| `schedule_frequency` | `daily \| weekly \| monthly` | No | Filters ReportPreset records to those that have a Report Schedule of the specified frequency. |
+| `updated_since` | `string` | No | Filter ReportPreset records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | ReportPreset List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  kind?: string | null,
+  format?: string | null,
+  last_generated_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  category?: string | null,
+  options?: string | number | null,
+  disabled?: boolean | null,
+  disabled_reason?: string | number | null,
+  report_schedule?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    time_of_day?: string | number | null,
+    frequency?: string | null,
+    days_of_week?: (number | string)[] | null,
+    day_of_month?: number | string | null,
+    status?: string | null,
+    status_updated_at?: string | number | null,
+    next_scheduled_date?: string | number | null,
+    time_zone?: string | number | null,
+    report_preset_id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    every_no_of_months?: number | string | null,
+    effective_from?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reportPresets.update`
+
+Update a single ReportPreset. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, kind, format, last_generated_at, created_at, updated_at, category, options, disabled, disabled_reason, report_schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.reportPresets.update({
+	id: 60212,
+	data: { format: 'csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the ReportPreset. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  format?: csv | html | json | pdf | xlsx | zip,
+  kind?: accounts_receivable | accounts_receivable_aging | bank_account_activity | billing_history | billing_rate | client_activity | client_ledger | clio_payments_deposit | clio_payments_ledger | clio_payments_monthly_statement | clio_payments_sales_tax | clio_payments_transaction | contact_information | currency_conversion_gain_loss | disbursement_payment | fee_allocation | general_ledger | grant_matters | invoice_payments_v2 | law_society_of_alberta | law_society_of_alberta_al | law_society_of_alberta_bar | law_society_of_alberta_tl | law_society_of_alberta_tt | matter | matter_balance_summary | matter_ledger_full | matter_productivity_by_user | matters_by_responsible_attorney | originating_attorney_revenue | other_revenue | potential_trust_to_office | productivity_by_client | productivity_by_user | revenue | task_productivity_by_user | task_progress_by_user | trust_ledger | trust_ledger_nsw | trust_listing | trust_management | work_in_progress,
+  name?: string,
+  options?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  kind?: string | null,
+  format?: string | null,
+  last_generated_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  category?: string | null,
+  options?: string | number | null,
+  disabled?: boolean | null,
+  disabled_reason?: string | number | null,
+  report_schedule?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    time_of_day?: string | number | null,
+    frequency?: string | null,
+    days_of_week?: (number | string)[] | null,
+    day_of_month?: number | string | null,
+    status?: string | null,
+    status_updated_at?: string | number | null,
+    next_scheduled_date?: string | number | null,
+    time_zone?: string | number | null,
+    report_preset_id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    every_no_of_months?: number | string | null,
+    effective_from?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

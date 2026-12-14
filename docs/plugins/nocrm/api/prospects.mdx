@@ -1,0 +1,627 @@
+---
+title: "noCRM API: Prospects"
+sidebarTitle: "Prospects"
+description: "noCRM API reference for Prospects: 10 `nocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [noCRM API reference](/plugins/nocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`prospects.add`
+
+Add the prospects (new rows) at the end of the specified prospecting list. The number of rows is limited to 100.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.prospects.add({ spreadsheetId: 348410, content: [['Acme Corp', 'jane@acme.example']] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `number` | Yes | Prospecting list's identifier. |
+| `content` | `(string \| number \| null)[][]` | Yes | Content of the prospects as a json string corresponding of an array of an array of data. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  lead_id?: any | null,
+  is_active?: boolean | null,
+  content?: (string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comment
+
+`prospects.comment`
+
+Create a comment on a prospect.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.prospects.comment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `number` | Yes | Prospecting list's identifier. |
+| `prospectId` | `number` | Yes | Prospect's identifier. |
+| `content` | `string` | Yes | Content of the comment. |
+| `userId` | `number \| string` | No | User’s email address or id to whom the comment should belong. This parameter is ignored in case of the login method to authenticate is used. (USER token) |
+| `attachments` | `object` | No | Attachment to add on the comment |
+| `activityId` | `number` | No | Activity's id to set on the comment |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  contentType: string,
+  base64: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `commented_item` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `activity_id` | `any \| null` | No | — |
+| `is_pinned` | `boolean \| null` | No | — |
+| `raw_content` | `string \| null` | No | — |
+| `extended_info` | `any \| null` | No | — |
+| `reactions` | `any[] \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commented_item full type">
+
+```text
+{
+  item?: string | null,
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile_phone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLead
+
+`prospects.createLead`
+
+Create a lead from a prospect and associate the new lead created to the prospect in the prospecting list
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.prospects.createLead({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `number` | Yes | Prospecting list's identifier. |
+| `id` | `number` | Yes | Prospect's identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `pipeline` | `any \| null` | No | — |
+| `step` | `string \| null` | No | — |
+| `step_id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `probability` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `next_action_at` | `string \| null` | No | — |
+| `remind_date` | `any \| null` | No | — |
+| `remind_time` | `any \| null` | No | — |
+| `reminder_at` | `any \| null` | No | — |
+| `reminder_duration` | `any \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `estimated_closing_date` | `any \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `second_number` | `any \| null` | No | — |
+| `amount_percentage` | `any \| null` | No | — |
+| `reminder_activity_id` | `any \| null` | No | — |
+| `reminder_activity_log_id` | `any \| null` | No | — |
+| `reminder_note` | `string \| null` | No | — |
+| `comment_count` | `number \| string \| null` | No | — |
+| `closed_at` | `any \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `html_description` | `string \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+| `created_from` | `string \| null` | No | — |
+| `created_by_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `team_id` | `any \| null` | No | — |
+| `client_folder_id` | `any \| null` | No | — |
+| `client_folder_name` | `any \| null` | No | — |
+| `attachment_count` | `number \| string \| null` | No | — |
+| `extended_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extended_info full type">
+
+```text
+{
+  first_contact_email?: string | null,
+  all_contact_emails?: (string | null)[] | null,
+  permalink?: string | null,
+  fields?: {
+    email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    address?: string | null,
+    web?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    job?: string | null,
+    fax?: any | null,
+    vat?: any | null
+  } | null,
+  fields_by_name?: {
+    Firstname?: string | null,
+    Lastname?: string | null,
+    Full name?: string | null,
+    Email?: string | null,
+    Phone?: string | null,
+    Mobile?: string | null,
+    Address?: string | null,
+    Web?: string | null,
+    Department?: string | null
+  } | null,
+  comment_count?: number | string | null,
+  bcc_count?: number | string | null,
+  team?: any | null,
+  user?: {
+    id?: number | string | null,
+    lastname?: string | null,
+    firstname?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    mobile_phone?: string | null
+  } | null,
+  client_folder?: any | null,
+  created_by?: {
+    id?: number | string | null,
+    lastname?: string | null,
+    firstname?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    mobile_phone?: string | null
+  } | null,
+  business_card_id?: any | null,
+  visible_by_count?: number | string | null,
+  follow_ups?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`prospects.delete`
+
+Delete a prospect in a prospecting list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nocrm.api.prospects.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `number` | Yes | Prospecting list's identifier. |
+| `id` | `number` | Yes | Prospect's identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## find
+
+`prospects.find`
+
+Find prospects by email or by field.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.prospects.find({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address in the column of the prospect. |
+| `fieldKey` | `string` | No | Field name entered as column for the prospect. It has to be used with the field_value parameter. |
+| `fieldValue` | `string` | No | Field value corresponding to the field_key parameter. Return the prospects containing this value in the field_key. It has to be used with the field_key parameter |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  lead_id?: any | null,
+  is_active?: boolean | null,
+  content?: (string | null)[] | null,
+  spreadsheet_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## findCalled
+
+`prospects.findCalled`
+
+List all prospects called with the specified phone number from the noCRM application. All prospects called outside of noCRM are not retrieved.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.prospects.findCalled({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | The phone number which has been called from a prospect. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  lead_id?: any | null,
+  is_active?: boolean | null,
+  content?: (string | null)[] | null,
+  spreadsheet_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## logCall
+
+`prospects.logCall`
+
+Create a call on a prospect. This endpoint is only available for registered integrations. You must pass an HTTP header X-API-PARTNER-KEY with a partner public key. Registered noCRM partner integrations only: needs the partnerKey option (sent as X-API-PARTNER-KEY). Deprecated by noCRM and due to be removed.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.prospects.logCall({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `number` | Yes | Prospecting list's identifier. |
+| `id` | `number` | Yes | Prospect's id. The identifier of the prospect (present in url). |
+| `calledNumber` | `string` | No | The phone number called. This parameter is required in case of outbound call |
+| `fromNumber` | `string` | No | The phone number who initiated the call. This parameter is required in case of inbound call |
+| `direction` | `inbound \| outbound` | Yes | Must be inbound or outbound |
+| `userId` | `number \| string` | No | User’s email address or id to whom the call should belong. |
+| `startedAt` | `string` | No | Date of call's start with the following format: YYYY-MM-DD HH:MM:SS in the time zone of the account and the time in 24h format. The time can also be in UTC with this specific format: YYYY-MM-DDTHH:MM:SS.sssZ. Warning : started_at &lt; ended_at |
+| `endedAt` | `string` | No | Date of call's end with the following format: YYYY-MM-DD HH:MM:SS in the time zone of the account and the time in 24h format. The time can also be in UTC with this specific format: YYYY-MM-DDTHH:MM:SS.sssZ. Warning : started_at &lt; ended_at |
+| `recordLink` | `string` | No | Link to the record |
+| `extCallKey` | `string` | No | Call ID from the partner side |
+| `feedback` | `string` | No | A text that the customer could fill up to have feedback on the call and might add insight regarding the call |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `ext_call_key` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `called_number` | `string \| null` | No | — |
+| `from_number` | `string \| null` | No | — |
+| `record_link` | `string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `ended_at` | `string \| null` | No | — |
+| `sent_at` | `any \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `called_item` | `object \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+| `text_content` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile_phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="called_item full type">
+
+```text
+{
+  item?: string | null,
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comment full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  activity_id?: number | string | null,
+  is_pinned?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`prospects.update`
+
+Update a prospect in a prospecting list.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.prospects.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `number` | Yes | Prospecting list's identifier. |
+| `id` | `number` | Yes | Prospect's identifier. |
+| `content` | `(string \| number \| null)[]` | Yes | Content of the prospect as a json string corresponding of an array of data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `lead_id` | `any \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `content` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## updateComment
+
+`prospects.updateComment`
+
+Update a comment on a prospect
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.prospects.updateComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `number` | Yes | Spreadsheet id. |
+| `prospectId` | `number` | Yes | Prospect id. |
+| `id` | `number` | Yes | Id. |
+| `content` | `string` | Yes | Replace existing content |
+| `activityId` | `number` | No | Activity's id to set on the comment |
+| `isPinned` | `boolean` | No | Pinned the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `commented_item` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `activity_id` | `number \| string \| null` | No | — |
+| `is_pinned` | `boolean \| null` | No | — |
+| `raw_content` | `string \| null` | No | — |
+| `extended_info` | `any \| null` | No | — |
+| `reactions` | `any[] \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commented_item full type">
+
+```text
+{
+  item?: string | null,
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | string | null,
+  lastname?: string | null,
+  firstname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile_phone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activity full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  kind?: string | null,
+  duration?: any | null,
+  icon?: string | null,
+  color?: string | null,
+  created_at?: string | null,
+  is_outcome?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFields
+
+`prospects.updateFields`
+
+Update fields on a prospect in a prospecting list.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.prospects.updateFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetId` | `number` | Yes | Prospecting list's identifier. |
+| `id` | `number` | Yes | Prospect's identifier. |
+| `fields` | `Record<string, any>` | Yes | Fields to update on the prospect, as a JSON hash turned into a string. Each key corresponding to a column's name of the prospecting list. |
+
+PUT .../rows/&#123;id&#125;/update_fields with fields keyed by column name; unknown names answer 422 "Columns not found".
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `lead_id` | `any \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `content` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,713 @@
+---
+title: "Readwise webhooks"
+sidebarTitle: "Webhooks"
+description: "Readwise incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Readwise plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/readwise/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `documents`
+  - `anyCreated` (`documents.anyCreated`)
+  - `archived` (`documents.archived`)
+  - `feedCreated` (`documents.feedCreated`)
+  - `finished` (`documents.finished`)
+  - `movedToInbox` (`documents.movedToInbox`)
+  - `movedToLater` (`documents.movedToLater`)
+  - `nonFeedCreated` (`documents.nonFeedCreated`)
+  - `shortlisted` (`documents.shortlisted`)
+  - `tagsUpdated` (`documents.tagsUpdated`)
+- `endpoint`
+  - `tested` (`endpoint.tested`)
+- `highlights`
+  - `created` (`highlights.created`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Documents
+
+### Any Created
+
+`documents.anyCreated`
+
+Any document was added to Reader: an article, a PDF, a feed item (`reader.any_document.created`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `reader.any_document.created` | Yes | — |
+| `id` | `string` | Yes | The Reader document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `tags` | `Record<string, any> \| null` | No | Tags, keyed by tag key. |
+| `site_name` | `string \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+| `reading_time` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `published_date` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `source_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `reading_progress` | `number \| null` | No | — |
+| `listening_time` | `any` | No | — |
+| `highlight_offset` | `number \| null` | No | — |
+| `highlight_location` | `string \| null` | No | — |
+| `first_opened_at` | `string \| null` | No | — |
+| `last_opened_at` | `string \| null` | No | — |
+| `saved_at` | `string \| null` | No | — |
+| `last_moved_at` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        documents: {
+            anyCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Archived
+
+`documents.archived`
+
+A document was archived (`reader.document.archived`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `reader.document.archived` | Yes | — |
+| `id` | `string` | Yes | The Reader document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `tags` | `Record<string, any> \| null` | No | Tags, keyed by tag key. |
+| `site_name` | `string \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+| `reading_time` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `published_date` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `source_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `reading_progress` | `number \| null` | No | — |
+| `listening_time` | `any` | No | — |
+| `highlight_offset` | `number \| null` | No | — |
+| `highlight_location` | `string \| null` | No | — |
+| `first_opened_at` | `string \| null` | No | — |
+| `last_opened_at` | `string \| null` | No | — |
+| `saved_at` | `string \| null` | No | — |
+| `last_moved_at` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        documents: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Feed Created
+
+`documents.feedCreated`
+
+A document arrived from an RSS feed or a newsletter subscription (`reader.feed_document.created`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `reader.feed_document.created` | Yes | — |
+| `id` | `string` | Yes | The Reader document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `tags` | `Record<string, any> \| null` | No | Tags, keyed by tag key. |
+| `site_name` | `string \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+| `reading_time` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `published_date` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `source_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `reading_progress` | `number \| null` | No | — |
+| `listening_time` | `any` | No | — |
+| `highlight_offset` | `number \| null` | No | — |
+| `highlight_location` | `string \| null` | No | — |
+| `first_opened_at` | `string \| null` | No | — |
+| `last_opened_at` | `string \| null` | No | — |
+| `saved_at` | `string \| null` | No | — |
+| `last_moved_at` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        documents: {
+            feedCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Finished
+
+`documents.finished`
+
+A document was marked finished (read) (`reader.document.finished`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `reader.document.finished` | Yes | — |
+| `id` | `string` | Yes | The Reader document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `tags` | `Record<string, any> \| null` | No | Tags, keyed by tag key. |
+| `site_name` | `string \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+| `reading_time` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `published_date` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `source_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `reading_progress` | `number \| null` | No | — |
+| `listening_time` | `any` | No | — |
+| `highlight_offset` | `number \| null` | No | — |
+| `highlight_location` | `string \| null` | No | — |
+| `first_opened_at` | `string \| null` | No | — |
+| `last_opened_at` | `string \| null` | No | — |
+| `saved_at` | `string \| null` | No | — |
+| `last_moved_at` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        documents: {
+            finished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Moved To Inbox
+
+`documents.movedToInbox`
+
+A document was moved back to the inbox (`reader.document.moved_to_inbox`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `reader.document.moved_to_inbox` | Yes | — |
+| `id` | `string` | Yes | The Reader document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `tags` | `Record<string, any> \| null` | No | Tags, keyed by tag key. |
+| `site_name` | `string \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+| `reading_time` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `published_date` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `source_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `reading_progress` | `number \| null` | No | — |
+| `listening_time` | `any` | No | — |
+| `highlight_offset` | `number \| null` | No | — |
+| `highlight_location` | `string \| null` | No | — |
+| `first_opened_at` | `string \| null` | No | — |
+| `last_opened_at` | `string \| null` | No | — |
+| `saved_at` | `string \| null` | No | — |
+| `last_moved_at` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        documents: {
+            movedToInbox: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Moved To Later
+
+`documents.movedToLater`
+
+A document was moved to the Later queue (`reader.document.moved_to_later`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `reader.document.moved_to_later` | Yes | — |
+| `id` | `string` | Yes | The Reader document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `tags` | `Record<string, any> \| null` | No | Tags, keyed by tag key. |
+| `site_name` | `string \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+| `reading_time` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `published_date` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `source_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `reading_progress` | `number \| null` | No | — |
+| `listening_time` | `any` | No | — |
+| `highlight_offset` | `number \| null` | No | — |
+| `highlight_location` | `string \| null` | No | — |
+| `first_opened_at` | `string \| null` | No | — |
+| `last_opened_at` | `string \| null` | No | — |
+| `saved_at` | `string \| null` | No | — |
+| `last_moved_at` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        documents: {
+            movedToLater: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Non Feed Created
+
+`documents.nonFeedCreated`
+
+A document was added by hand, not from a feed (`reader.non_feed_document.created`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `reader.non_feed_document.created` | Yes | — |
+| `id` | `string` | Yes | The Reader document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `tags` | `Record<string, any> \| null` | No | Tags, keyed by tag key. |
+| `site_name` | `string \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+| `reading_time` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `published_date` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `source_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `reading_progress` | `number \| null` | No | — |
+| `listening_time` | `any` | No | — |
+| `highlight_offset` | `number \| null` | No | — |
+| `highlight_location` | `string \| null` | No | — |
+| `first_opened_at` | `string \| null` | No | — |
+| `last_opened_at` | `string \| null` | No | — |
+| `saved_at` | `string \| null` | No | — |
+| `last_moved_at` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        documents: {
+            nonFeedCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shortlisted
+
+`documents.shortlisted`
+
+A document was added to the shortlist (`reader.document.shortlisted`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `reader.document.shortlisted` | Yes | — |
+| `id` | `string` | Yes | The Reader document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `tags` | `Record<string, any> \| null` | No | Tags, keyed by tag key. |
+| `site_name` | `string \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+| `reading_time` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `published_date` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `source_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `reading_progress` | `number \| null` | No | — |
+| `listening_time` | `any` | No | — |
+| `highlight_offset` | `number \| null` | No | — |
+| `highlight_location` | `string \| null` | No | — |
+| `first_opened_at` | `string \| null` | No | — |
+| `last_opened_at` | `string \| null` | No | — |
+| `saved_at` | `string \| null` | No | — |
+| `last_moved_at` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        documents: {
+            shortlisted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tags Updated
+
+`documents.tagsUpdated`
+
+A document's tags were added, removed or changed (`reader.document.tags_updated`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `reader.document.tags_updated` | Yes | — |
+| `id` | `string` | Yes | The Reader document id. |
+| `url` | `string \| null` | No | The document in the Reader web app. |
+| `title` | `string \| null` | No | — |
+| `author` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `tags` | `Record<string, any> \| null` | No | Tags, keyed by tag key. |
+| `site_name` | `string \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+| `reading_time` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `published_date` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `source_url` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `reading_progress` | `number \| null` | No | — |
+| `listening_time` | `any` | No | — |
+| `highlight_offset` | `number \| null` | No | — |
+| `highlight_location` | `string \| null` | No | — |
+| `first_opened_at` | `string \| null` | No | — |
+| `last_opened_at` | `string \| null` | No | — |
+| `saved_at` | `string \| null` | No | — |
+| `last_moved_at` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        documents: {
+            tagsUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Endpoint
+
+### Tested
+
+`endpoint.tested`
+
+Readwise's Test Endpoint button on readwise.io/webhook, which must pass before a webhook can be created: an empty POST with no content type, no secret and no data, answered with success (a 200). Nothing is checked and the handler gets an empty object. It reaches this event when the delivery names the plugin (`processWebhook(..., { plugin: 'readwise' })`); with no plugin named, an empty body matches no plugin.
+
+**Payload:** _empty object_
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        endpoint: {
+            tested: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Highlights
+
+### Created
+
+`highlights.created`
+
+A highlight was created in the Readwise library (`readwise.highlight.created`).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `readwise.highlight.created` | Yes | — |
+| `id` | `number` | Yes | The highlight id. |
+| `text` | `string` | Yes | The highlighted text. |
+| `note` | `string \| null` | No | — |
+| `location` | `number \| null` | No | — |
+| `location_type` | `string \| null` | No | — |
+| `highlighted_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `book_id` | `number \| null` | No | The book (source) it belongs to. |
+| `tags` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `end_location` | `number \| null` | No | — |
+| `readwise_url` | `string \| null` | No | The highlight in the Readwise web app. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number,
+  name?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+readwise({
+    webhookHooks: {
+        highlights: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

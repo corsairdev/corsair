@@ -1,0 +1,409 @@
+---
+title: "Segment API: Regulations"
+sidebarTitle: "Regulations"
+description: "Segment API reference for Regulations: 7 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`regulations.create`
+
+Create Workspace Regulation. Creates a Workspace-scoped regulation. Config API omitted fields:. - attributes,. - userAgent. Rate limit headers will be updated to reflect regulation-specific limits (tracked separately for Segment-only vs Segment & Destination regulation types):. Starts a deletion or suppression run over the subject ids. It cannot be cancelled and deleted data cannot be recovered; poll regulations.get until overallStatus is FINISHED, PARTIAL_SUCCESS or FAILED.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.regulations.create({
+	regulationType: 'DELETE_INTERNAL',
+	subjectType: 'OBJECT_ID',
+	subjectIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regulationType` | `DELETE_INTERNAL \| DELETE_ONLY \| SUPPRESS_ONLY \| SUPPRESS_WITH_DELETE \| SUPPRESS_WITH_DELETE_INTERNAL \| UNSUPPRESS` | Yes | The regulation type to create. |
+| `subjectType` | `OBJECT_ID \| USER_ID` | Yes | The subject type. Use `objectId` for Cloud Source regulations. |
+| `subjectIds` | `string[]` | Yes | The list of `userId` or `objectId` values of the subjects to regulate. Config API note: equal to `parent` but allows an array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The output of a create Workspace regulation call. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  regulateId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForCloudSource
+
+`regulations.createForCloudSource`
+
+Create Cloud Source Regulation. Creates a Source-scoped regulation. Please Note: Suppression rules at the Workspace level take precedence over those at the Source level. Starts a deletion run on a cloud-mode source. It cannot be cancelled and deleted data cannot be recovered.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.regulations.createForCloudSource({
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	regulationType: 'DELETE_INTERNAL',
+	subjectType: 'OBJECT_ID',
+	subjectIds: ['example'],
+	collection: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `regulationType` | `DELETE_INTERNAL \| DELETE_ONLY \| SUPPRESS_ONLY \| SUPPRESS_WITH_DELETE \| SUPPRESS_WITH_DELETE_INTERNAL \| UNSUPPRESS` | Yes | The regulation type to create. |
+| `subjectType` | `OBJECT_ID` | Yes | The subject type. Must be `objectId` for Cloud Sources. |
+| `subjectIds` | `string[]` | Yes | The list of `userId` or `objectId` values of the subjects to regulate. Config API note: equal to `parent` but allows an array. |
+| `collection` | `string` | Yes | The Cloud Source collection to regulate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The output of a create Cloud Source regulation call. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  regulateId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForSource
+
+`regulations.createForSource`
+
+Create Source Regulation. Creates a Source-scoped regulation. Please Note: Suppression rules at the Workspace level take precedence over those at the Source level. Starts a deletion or suppression run limited to one source. It cannot be cancelled and deleted data cannot be recovered.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.regulations.createForSource({
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	regulationType: 'DELETE_ARCHIVE_ONLY',
+	subjectType: 'ANONYMOUS_ID',
+	subjectIds: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `regulationType` | `DELETE_ARCHIVE_ONLY \| DELETE_INTERNAL \| DELETE_ONLY \| SUPPRESS_ONLY \| SUPPRESS_WITH_DELETE \| SUPPRESS_WITH_DELETE_INTERNAL \| UNSUPPRESS` | Yes | The regulation type to create. Please note that `DELETE_ARCHIVE_ONLY` is only supported for limited Workspaces for Source-scoped regulations. |
+| `subjectType` | `ANONYMOUS_ID \| USER_ID` | Yes | The subject type. Note: `ANONYMOUS_ID` is only supported for limited Workspaces for Source-scoped regulations. `ANONYMOUS_ID` is only supported when regulationType is `DELETE_ARCHIVE_ONLY`. |
+| `subjectIds` | `string[]` | Yes | The list of `userId` or `objectId` or `anonymousId` values of the subjects to regulate. Config API note: equal to `parent` but allows an array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The output of a create Source regulation call. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  regulateId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`regulations.get`
+
+Get Regulation. Gets a regulation from the Workspace. Config API omitted fields:. - parent.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.regulations.get({ regulateId: '1nLCEJpL8XG9wMDBw4Ixl9w1Jlh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regulateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The regulate request returned. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  regulation?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    overallStatus?: string | null,
+    finishedAt?: string | null,
+    createdAt?: string | null,
+    streamStatus?: {
+      id?: string | null,
+      destinationStatus?: {
+        name?: string | null,
+        id?: string | null,
+        status?: string | null,
+        errString?: string | null,
+        finishedAt?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`regulations.list`
+
+List Workspace Regulations. Lists all Workspace-scoped regulations. Please note: List Workspace regulations only returns deletion requests from the past 90 days. Deletion requests older than 90 days are not retained and will result in 404 resource not found.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.regulations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `FAILED \| FINISHED \| INITIALIZED \| INVALID \| NOT_SUPPORTED \| PARTIAL_SUCCESS \| RUNNING` | No | The status on which to filter the returned regulations. This parameter exists in v1. |
+| `regulationTypes` | `(DELETE_INTERNAL \| DELETE_ONLY \| SUPPRESS_ONLY \| SUPPRESS_WITH_DELETE \| SUPPRESS_WITH_DELETE_INTERNAL \| UNSUPPRESS)[]` | No | The regulation types on which to filter returned regulations. This parameter exists in v1. |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of all Workspace-scoped regulations in a given Workspace. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  regulations?: {
+    id?: string | null,
+    subjectType?: string | null,
+    subjects?: string[] | null,
+    status?: string | null,
+    createdAt?: string | null,
+    regulationType?: string | null,
+    finishedAt?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForSource
+
+`regulations.listForSource`
+
+List Regulations from Source. Lists all Source-scoped regulations. Please note: List regulations for Source only returns deletion requests from the past 90 days. Deletion requests older than 90 days are not retained and will result in 404 resource not found.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.regulations.listForSource({ sourceId: 'qQEHquLrjRDN9j1ByrChyn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string` | Yes | — |
+| `status` | `FAILED \| FINISHED \| INITIALIZED \| INVALID \| NOT_SUPPORTED \| PARTIAL_SUCCESS \| RUNNING` | No | The status on which to filter returned regulations. This parameter exists in v1. |
+| `regulationTypes` | `(DELETE_ARCHIVE_ONLY \| DELETE_INTERNAL \| DELETE_ONLY \| SUPPRESS_ONLY \| SUPPRESS_WITH_DELETE \| SUPPRESS_WITH_DELETE_INTERNAL \| UNSUPPRESS)[]` | No | The regulation types on which to filter returned regulations. This parameter exists in v1. |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of all Source-scoped regulations. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  regulations?: {
+    id?: string | null,
+    subjectType?: string | null,
+    subjects?: string[] | null,
+    status?: string | null,
+    createdAt?: string | null,
+    regulationType?: string | null,
+    finishedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuppressions
+
+`regulations.listSuppressions`
+
+List Suppressions. Lists all suppressions in a given Workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.regulations.listSuppressions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The output of a list suppressed call for a Workspace. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  suppressed?: {
+    subjectType?: string | null,
+    subjectIds?: string[] | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

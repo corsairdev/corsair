@@ -1,0 +1,767 @@
+---
+title: "HTML/CSS to Image API: Recordings"
+sidebarTitle: "Recordings"
+description: "HTML/CSS to Image API reference for Recordings: 9 `htmlcsstoimage.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HTML/CSS to Image API reference](/plugins/htmlcsstoimage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recordings.create`
+
+Start an asynchronous recording from HTML or a URL. A request can consume up to 38 image credits at the maximum target duration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.recordings.create({
+	url: 'https://example.com/',
+	viewport_width: 1280,
+	viewport_height: 720,
+	duration_ms: 10000,
+	actions: [{ type: 'simple_scroll' }],
+	output: { format: 'mp4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `google_fonts` | `string \| null` | No | Google fonts to load. Separate multiple fonts with a pipe, such as 'Roboto\|OpenSans', and set font-family in the CSS to use them. |
+| `html` | `string` | No | HTML document or fragment to capture. HTML fragments are rendered in a wrapper document unless a complete HTML document is supplied. Required for HTML requests. |
+| `css` | `string \| null` | No | Optional CSS for either source. With `html`, it styles the supplied markup; with `url`, it is injected after the page loads to override page styles. |
+| `device_scale` | `number \| string \| null` | No | Adjusts the pixel ratio used for capture. Minimum: 0.1. Maximum: 3. HTML and template renders default to 2; URL renders default to 1. |
+| `viewport_height` | `number \| string \| null` | No | Sets the height of Chrome's viewport in CSS pixels. For screenshots, setting a viewport disables automatic cropping. Minimum: 1. Maximum: 6000. Both viewport dimensions must be supplied together. |
+| `viewport_width` | `number \| string \| null` | No | Sets the width of Chrome's viewport in CSS pixels. For screenshots, setting a viewport disables automatic cropping. Minimum: 1. Maximum: 6000. Both viewport dimensions must be supplied together. |
+| `disable_twemoji` | `boolean \| null` | No | HTML/CSS captures use Twemoji by default; set `disable_twemoji: true` to disable it. URL captures inject Twemoji only with explicit `disable_twemoji: false`; omitted, null, or true leaves the page's emoji handling unchanged. |
+| `dedupe_duration_s` | `number \| string \| null` | No | Reuse an existing capture with identical content if it was created within this many seconds. Minimum: 0. Maximum: 31536000. Availability and maximum effective duration depend on the account plan. |
+| `color_scheme` | `light \| dark \| null \| null` | No | — |
+| `timezone` | `string \| null` | No | Sets the IANA timezone used by Chrome while rendering. Must be a recognized IANA timezone identifier. |
+| `viewport_mobile` | `boolean \| null` | No | Specifies whether the page uses mobile viewport behavior, including its viewport meta tag. |
+| `viewport_landscape` | `boolean \| null` | No | Specifies whether the emulated viewport is in landscape orientation. |
+| `viewport_touch` | `boolean \| null` | No | Specifies whether the emulated viewport supports touch events. |
+| `media_type` | `print \| screen \| null \| null` | No | — |
+| `proxy_id` | `string \| null` | No | Specifies which configured organization proxy to use when rendering. |
+| `storage_destination_id` | `string \| null` | No | Specifies which configured organization storage destination receives the rendered output. |
+| `request_overrides` | `object[] \| null` | No | Rules that override browser network requests. The block action blocks requests matching a URL wildcard pattern and/or resource types. When both matchers are supplied, both must match. A request is blocked if any block rule matches. Omitted, null, or an empty array adds no overrides. Requires a paid plan. Supply a JSON array with at most 100 rules. URL patterns have a maximum of 512 characters. Each block rule requires a nonempty URL pattern or at least one resource type; supplied matchers cannot be empty. |
+| `duration_ms` | `number \| string` | Yes | Requested recording duration in milliseconds, measured after the trigger fires and interpreted by duration_mode. Minimum: 500. Maximum: 30000, or 90000 in target mode. |
+| `trigger` | `object \| null` | No | Controls when capture and actions start, after page preparation. Select a trigger with the type discriminator. |
+| `actions` | `any[] \| null` | No | Optional ordered actions to execute while recording. Omitted, null, or empty actions record the page for duration_ms without interactions. Supports simple_scroll, scroll, stall, click, locate_selector, execute_javascript, and error. Branches return to the parent sequence when complete. Branch nesting is limited to 16 levels. An error action must be last in its array. |
+| `output` | `object \| null` | No | Output format, frame rate, and scaling for a recording. |
+| `duration_mode` | `fixed \| target \| at_least \| at_most \| null \| null` | No | — |
+| `defer_render` | `boolean \| null` | No | When true, a new recording waits for an explicit media or store request before rendering. Defaults to false. Does not reset recordings reused through deduplication. |
+| `skip_scroll_preload` | `boolean \| null` | No | Skip the preparation scroll that loads lazy content before capture when any action or nested branch scrolls. Defaults to false. This does not remove scrolling actions from the recording. |
+| `audio` | `object \| null` | No | Supply exactly one source, asset_id or url. |
+| `url` | `string` | No | Public HTTP or HTTPS URL to capture. Required for URL requests. |
+| `block_consent_banners` | `boolean \| null` | No | Attempt to block cookie/consent banners from displaying. |
+| `identify_as_hcti` | `boolean \| null` | No | Identify the top-level page navigation as an HCTI capture request using the X-HCTI-SCREENSHOT header. |
+| `headers` | `Record<string, string> \| null` | No | HTTP headers to include on top-level page navigations to the requested URL's origin and any additional_header_origins. Supports up to 20 headers with names up to 512 ASCII characters and values up to 8192 UTF-8 bytes. |
+| `additional_header_origins` | `string[] \| null` | No | Additional exact HTTP or HTTPS origins allowed to receive custom headers. Supports up to 20 unique origins of up to 512 UTF-8 bytes each. Origins must use the format scheme://host[:port] without a path; duplicates are ignored. |
+| `include_headers_on_subrequests` | `boolean \| null` | No | Include custom headers on subrequests to the requested URL's origin and any additional_header_origins. Defaults to false. Requires at least one header. |
+
+The actions array takes the documented recording action types and allows up to sixteen nested branch levels. See https://docs.htmlcsstoimage.com/parameters/actions/ for details.
+
+<AccordionGroup>
+<Accordion title="request_overrides full type">
+
+```text
+{
+  action?: block,
+  url?: string | null,
+  resource_types?: (beacon | document | stylesheet | image | image_set | media | font | script | text_track | xhr | fetch | event_source | manifest | ping | img | other)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  type?: immediate
+} | {
+  type?: element_visible,
+  selector: string,
+  timeout_ms?: number | string
+} | {
+  type?: function_call,
+  timeout_ms?: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  format?: mp4 | webm | gif | null | null,
+  fps?: number | string | null,
+  scale?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audio full type">
+
+```text
+{
+  source_start_ms?: number | string,
+  delay_ms?: number | string,
+  when_audio_ends?: silence | loop | trim_video,
+  error_on_source_invalid?: boolean | null,
+  asset_id: string,
+  url?: null
+} | {
+  source_start_ms?: number | string,
+  delay_ms?: number | string,
+  when_audio_ends?: silence | loop | trim_video,
+  error_on_source_invalid?: boolean | null,
+  url: string,
+  asset_id?: null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique recording ID. |
+| `status_url` | `string \| null` | No | Authenticated endpoint for checking recording status. |
+| `recording_url` | `string \| null` | No | Media URL with its format extension. Retrieving it starts deferred rendering and waits for processing. Media is hosted here only when HCTI storage is enabled. |
+| `creditsConsumed` | `number \| null` | No | — |
+| `creditsUsed` | `number \| null` | No | — |
+| `creditsAllowed` | `number \| null` | No | — |
+
+
+
+---
+
+## createBatch
+
+`recordings.createBatch`
+
+Start up to 10 asynchronous recordings with shared defaults and per-recording variations. Each can consume up to 38 image credits for a maximum of 380 credits per request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.recordings.createBatch({
+	default_options: {
+		url: 'https://example.com/',
+		duration_ms: 4000,
+		duration_mode: 'fixed',
+		actions: [{ type: 'simple_scroll' }],
+		viewport_width: 1280,
+		viewport_height: 720,
+	},
+	variations: [{}, { viewport_width: 390, viewport_height: 844, viewport_mobile: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_options` | `object \| null` | No | — |
+| `variations` | `object[]` | Yes | One variation per recording, within your plan's batch limit. An omitted or zero duration_ms inherits the shared duration. Each merged request needs HTML or a URL and a valid duration. Results preserve this order. |
+
+Each requested recording can use the shared default actions or supply its own action array. See https://docs.htmlcsstoimage.com/parameters/actions/ for the supported action types.
+
+<AccordionGroup>
+<Accordion title="default_options full type">
+
+```text
+{
+  css?: string | null,
+  device_scale?: number | string | null,
+  google_fonts?: string | null,
+  html?: string | null,
+  url?: string | null,
+  viewport_height?: number | string | null,
+  viewport_width?: number | string | null,
+  disable_twemoji?: boolean | null,
+  dedupe_duration_s?: number | string | null,
+  color_scheme?: light | dark | null | null,
+  timezone?: string | null,
+  block_consent_banners?: boolean | null,
+  identify_as_hcti?: boolean | null,
+  headers?: Record<string, string> | null,
+  additional_header_origins?: string[] | null,
+  include_headers_on_subrequests?: boolean | null,
+  viewport_mobile?: boolean | null,
+  viewport_landscape?: boolean | null,
+  viewport_touch?: boolean | null,
+  media_type?: print | screen | null | null,
+  proxy_id?: string | null,
+  storage_destination_id?: string | null,
+  request_overrides?: {
+    action?: block,
+    url?: string | null,
+    resource_types?: (beacon | document | stylesheet | image | image_set | media | font | script | text_track | xhr | fetch | event_source | manifest | ping | img | other)[] | null
+  }[] | null,
+  duration_ms?: number | string,
+  trigger?: {
+    type?: immediate
+  } | {
+    type?: element_visible,
+    selector: string,
+    timeout_ms?: number | string
+  } | {
+    type?: function_call,
+    timeout_ms?: number | string
+  } | null,
+  actions?: any[] | null,
+  output?: {
+    format?: mp4 | webm | gif | null | null,
+    fps?: number | string | null,
+    scale?: number | string | null
+  } | null,
+  duration_mode?: fixed | target | at_least | at_most | null | null,
+  defer_render?: boolean | null,
+  skip_scroll_preload?: boolean | null,
+  audio?: {
+    source_start_ms?: number | string,
+    delay_ms?: number | string,
+    when_audio_ends?: silence | loop | trim_video,
+    error_on_source_invalid?: boolean | null,
+    asset_id: string,
+    url?: null
+  } | {
+    source_start_ms?: number | string,
+    delay_ms?: number | string,
+    when_audio_ends?: silence | loop | trim_video,
+    error_on_source_invalid?: boolean | null,
+    url: string,
+    asset_id?: null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variations full type">
+
+```text
+{
+  css?: string | null,
+  device_scale?: number | string | null,
+  google_fonts?: string | null,
+  html?: string | null,
+  url?: string | null,
+  viewport_height?: number | string | null,
+  viewport_width?: number | string | null,
+  disable_twemoji?: boolean | null,
+  dedupe_duration_s?: number | string | null,
+  color_scheme?: light | dark | null | null,
+  timezone?: string | null,
+  block_consent_banners?: boolean | null,
+  identify_as_hcti?: boolean | null,
+  headers?: Record<string, string> | null,
+  additional_header_origins?: string[] | null,
+  include_headers_on_subrequests?: boolean | null,
+  viewport_mobile?: boolean | null,
+  viewport_landscape?: boolean | null,
+  viewport_touch?: boolean | null,
+  media_type?: print | screen | null | null,
+  proxy_id?: string | null,
+  storage_destination_id?: string | null,
+  request_overrides?: {
+    action?: block,
+    url?: string | null,
+    resource_types?: (beacon | document | stylesheet | image | image_set | media | font | script | text_track | xhr | fetch | event_source | manifest | ping | img | other)[] | null
+  }[] | null,
+  duration_ms?: number | string,
+  trigger?: {
+    type?: immediate
+  } | {
+    type?: element_visible,
+    selector: string,
+    timeout_ms?: number | string
+  } | {
+    type?: function_call,
+    timeout_ms?: number | string
+  } | null,
+  actions?: any[] | null,
+  output?: {
+    format?: mp4 | webm | gif | null | null,
+    fps?: number | string | null,
+    scale?: number | string | null
+  } | null,
+  duration_mode?: fixed | target | at_least | at_most | null | null,
+  defer_render?: boolean | null,
+  skip_scroll_preload?: boolean | null,
+  audio?: {
+    source_start_ms?: number | string,
+    delay_ms?: number | string,
+    when_audio_ends?: silence | loop | trim_video,
+    error_on_source_invalid?: boolean | null,
+    asset_id: string,
+    url?: null
+  } | {
+    source_start_ms?: number | string,
+    delay_ms?: number | string,
+    when_audio_ends?: silence | loop | trim_video,
+    error_on_source_invalid?: boolean | null,
+    url: string,
+    asset_id?: null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordings` | `object[] \| null` | No | — |
+| `creditsConsumed` | `number \| null` | No | — |
+| `creditsUsed` | `number \| null` | No | — |
+| `creditsAllowed` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  status_url?: string | null,
+  recording_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`recordings.delete`
+
+Delete a recording. Existing copies at your storage destination remain. Deleting does not refund credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.recordings.delete({ id: '01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteBatch
+
+`recordings.deleteBatch`
+
+Permanently delete up to 25 recordings and purge their CDN copies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.recordings.deleteBatch({
+	ids: ['01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b', '01a1b2c4-0000-7f60-8a9b-0c1d2e3f4a5c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Up to 25 ids of images to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`recordings.get`
+
+Read one recording’s capture settings, status and usage metadata. Use recordings.renderFormat with the recording ID to retrieve bytes.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.recordings.get({ id: '01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  recording_type?: string | null,
+  css?: string | null | null,
+  device_scale?: number | string | null | null,
+  google_fonts?: string | null | null,
+  html?: string | null | null,
+  metadata?: Record<string, string> | null | null,
+  viewport_height?: number | string | null | null,
+  viewport_width?: number | string | null | null,
+  disable_twemoji?: boolean | null | null,
+  color_scheme?: string | null | null | null,
+  timezone?: string | null | null,
+  viewport_mobile?: boolean | null | null,
+  viewport_landscape?: boolean | null | null,
+  viewport_touch?: boolean | null | null,
+  media_type?: string | null | null | null,
+  proxy_id?: string | null | null,
+  storage_destination_id?: string | null | null,
+  request_overrides?: {
+    action?: string | null,
+    url?: string | null | null,
+    resource_types?: string[] | null | null
+  }[] | null | null,
+  duration_ms?: number | string | null,
+  trigger?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    selector?: string | null,
+    timeout_ms?: number | string | null
+  } | {
+    type?: string | null,
+    timeout_ms?: number | string | null
+  } | null | null,
+  actions?: any[] | null | null,
+  output?: {
+    format?: string | null | null | null,
+    fps?: number | string | null | null,
+    scale?: number | string | null | null
+  } | null | null,
+  duration_mode?: string | null | null | null,
+  skip_scroll_preload?: boolean | null | null,
+  audio?: {
+    source_start_ms?: number | string | null,
+    delay_ms?: number | string | null,
+    when_audio_ends?: string | null,
+    error_on_source_invalid?: boolean | null | null,
+    asset_id?: string | null,
+    url?: null | null
+  } | {
+    source_start_ms?: number | string | null,
+    delay_ms?: number | string | null,
+    when_audio_ends?: string | null,
+    error_on_source_invalid?: boolean | null | null,
+    url?: string | null,
+    asset_id?: null | null
+  } | null | null,
+  recording_url?: string | null,
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  status_entered_at?: string | null,
+  attempt_count?: number | string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    occurred_at?: string | null,
+    retryable?: boolean | null,
+    action_path?: string | null | null
+  } | null | null,
+  credit_count?: number | string | null,
+  stored_duration_ms?: number | string | null | null,
+  last_render_stored_at?: string | null | null,
+  saved_to_storage_destination_at?: string | null | null,
+  storage_destination_hcti_storage_disabled?: boolean | null | null
+} | {
+  recording_type?: string | null,
+  css?: string | null | null,
+  device_scale?: number | string | null | null,
+  metadata?: Record<string, string> | null | null,
+  url?: string | null | null,
+  viewport_height?: number | string | null | null,
+  viewport_width?: number | string | null | null,
+  disable_twemoji?: boolean | null | null,
+  color_scheme?: string | null | null | null,
+  timezone?: string | null | null,
+  block_consent_banners?: boolean | null | null,
+  identify_as_hcti?: boolean | null | null,
+  headers?: Record<string, string> | null | null,
+  additional_header_origins?: string[] | null | null,
+  include_headers_on_subrequests?: boolean | null | null,
+  viewport_mobile?: boolean | null | null,
+  viewport_landscape?: boolean | null | null,
+  viewport_touch?: boolean | null | null,
+  media_type?: string | null | null | null,
+  proxy_id?: string | null | null,
+  storage_destination_id?: string | null | null,
+  request_overrides?: {
+    action?: string | null,
+    url?: string | null | null,
+    resource_types?: string[] | null | null
+  }[] | null | null,
+  duration_ms?: number | string | null,
+  trigger?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    selector?: string | null,
+    timeout_ms?: number | string | null
+  } | {
+    type?: string | null,
+    timeout_ms?: number | string | null
+  } | null | null,
+  actions?: any[] | null | null,
+  output?: {
+    format?: string | null | null | null,
+    fps?: number | string | null | null,
+    scale?: number | string | null | null
+  } | null | null,
+  duration_mode?: string | null | null | null,
+  skip_scroll_preload?: boolean | null | null,
+  audio?: {
+    source_start_ms?: number | string | null,
+    delay_ms?: number | string | null,
+    when_audio_ends?: string | null,
+    error_on_source_invalid?: boolean | null | null,
+    asset_id?: string | null,
+    url?: null | null
+  } | {
+    source_start_ms?: number | string | null,
+    delay_ms?: number | string | null,
+    when_audio_ends?: string | null,
+    error_on_source_invalid?: boolean | null | null,
+    url?: string | null,
+    asset_id?: null | null
+  } | null | null,
+  recording_url?: string | null,
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  status_entered_at?: string | null,
+  attempt_count?: number | string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    occurred_at?: string | null,
+    retryable?: boolean | null,
+    action_path?: string | null | null
+  } | null | null,
+  credit_count?: number | string | null,
+  stored_duration_ms?: number | string | null | null,
+  last_render_stored_at?: string | null | null,
+  saved_to_storage_destination_at?: string | null | null,
+  storage_destination_hcti_storage_disabled?: boolean | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`recordings.list`
+
+List recordings and their statuses using the page token returned by the preceding request.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.recordings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | — |
+| `count` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordings` | `object[] \| null` | No | Recording summaries returned on this page. |
+| `next_page_token` | `string \| null` | No | Opaque continuation token. Pass this value as page_token to retrieve the next page when has_next_page is true. Empty when no next page is available. |
+| `has_next_page` | `boolean \| null` | No | Whether another page of results is available. |
+
+<AccordionGroup>
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  status_entered_at?: string | null,
+  attempt_count?: number | string | null,
+  recording_url?: string | null,
+  status_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## renderFormat
+
+`recordings.renderFormat`
+
+Retrieve a recording using its original output.format (MP4, WebM or GIF). A deferred recording starts when the file is first requested and can spend credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.recordings.renderFormat({ id: '01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b', format: 'mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `format` | `mp4 \| webm \| gif` | Yes | The recording’s original output.format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## status
+
+`recordings.status`
+
+Check the current state of a recording. A pending recording can return HTTP 202 with the same status object.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.recordings.status({ id: '01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stored_duration_ms` | `number \| string \| null \| null` | No | Duration of the saved media in milliseconds, or null until measured. This is the output duration, not processing time. |
+| `storage_destination_hcti_storage_disabled` | `boolean \| null \| null` | No | When true, media is saved only to the configured customer storage destination and is not hosted at recording_url. |
+| `recording_url` | `string \| null` | No | URL for retrieving the recorded media, including its format extension. |
+| `id` | `string \| null` | No | Unique recording ID. |
+| `status` | `string \| null` | No | Public recording lifecycle status. Awaiting_render, processing, and pending_retry are nonterminal; ready, failed, and cancelled are terminal. |
+| `status_entered_at` | `string \| null` | No | Date and time of the most recent processing-state transition, in UTC. This can change while the public status remains processing. |
+| `attempt_count` | `number \| string \| null` | No | Number of recording attempts started, including retries. |
+| `error` | `object \| null` | No | Error information from a recording attempt. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  occurred_at?: string | null,
+  retryable?: boolean | null,
+  action_path?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## store
+
+`recordings.store`
+
+Store a recording at its configured destination. This starts a deferred recording and can spend recording credits. Poll recordings.status for completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.recordings.store({ id: '01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+

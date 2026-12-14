@@ -1,0 +1,99 @@
+---
+title: "X (Twitter) API: Tweets"
+sidebarTitle: "Tweets"
+description: "X (Twitter) API reference for Tweets: 2 `twitter.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [X (Twitter) API reference](/plugins/twitter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tweets.create`
+
+Publish a post on X as the connected user (camelCase inputs; posts.create takes X's own fields). Billed by X: $0.015 per post, $0.20 for a post that contains a URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitter.api.tweets.create({ text: 'Shipping the new release today.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Post text (up to 280 weighted characters) |
+| `quoteTweetId` | `string` | No | ID of the post to quote. X removed quote posts from the self-serve tiers on 2026-04-20, so this may answer 403. |
+| `mediaIds` | `string[]` | No | Up to 4 media IDs to attach (from media.upload.*) |
+| `replySettings` | `following \| mentionedUsers \| subscribers` | No | Restricts who can reply to this post |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createReply
+
+`tweets.createReply`
+
+Reply to a post on X as the connected user. Billed by X: $0.015 per post, $0.20 for a post that contains a URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitter.api.tweets.createReply({ text: 'Thanks for the report, fixed in 1.2.1.', inReplyToTweetId: '1460323737035677698' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Reply text (up to 280 weighted characters) |
+| `inReplyToTweetId` | `string` | Yes | ID of the post to reply to |
+| `excludeReplyUserIds` | `string[]` | No | User IDs to leave out of the reply's @mentions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

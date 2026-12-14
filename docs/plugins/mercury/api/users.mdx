@@ -1,0 +1,103 @@
+---
+title: "Mercury API: Users"
+sidebarTitle: "Users"
+description: "Mercury API reference for Users: 2 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Get user by ID. Mercury GET /api/v1/users/&#123;userId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.users.get({ userId: 'c2b2dc68-43e1-5d37-b6d6-c20a7e2a0f1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID for the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | User's email address |
+| `firstName` | `string \| null` | No | User's first name |
+| `lastName` | `string \| null` | No | User's last name |
+| `organizationRole` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | ID for the user |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Get all users. Mercury GET /api/v1/users.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the user to start the page after (exclusive). When provided, results will begin with the user immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the user to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | Pagination information including cursors for navigating to next/previous pages |
+| `users` | `object[] \| null` | No | List of users in the current page |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  organizationRole?: string | null,
+  userId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

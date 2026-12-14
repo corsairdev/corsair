@@ -1,0 +1,401 @@
+---
+title: "Fleetio API: Inventory Journal Entries"
+sidebarTitle: "Inventory Journal Entries"
+description: "Fleetio API reference for Inventory Journal Entries: 3 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`inventoryJournalEntries.create`
+
+This endpoint provides the ability to adjust parts inventory.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.inventoryJournalEntries.create({
+	inventory_adjustment_reason_id: 1,
+	part_id: 1,
+	part_location_detail_id: 1,
+	adjustment_quantity: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adjustment_quantity` | `number` | No | The quantity adjustment to be made to the `Part`'s count. |
+| `inventory_adjustment_reason_id` | `number` | Yes | The ID of the [Inventory Adjustment Reason](/docs/api/inventory-adjustment-reasons) associated with the entry. |
+| `current_quantity` | `number` | No | The current quantity of the `Part` after adjustments. |
+| `part_id` | `number` | Yes | The ID of the `Part` associated with the entry. |
+| `part_location_detail_id` | `number` | Yes | This ID refers to the details of the `Part` at a specific `Part Location`. You can send a GET request to `https://secure.fleetio.com/api/v1/parts/:id` to get any `part_location_detail_id`(s) for a `Part`. The `id` attribute under the `part_locations` object is the value that corresponds to this parameter. |
+| `comments_attributes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments_attributes full type">
+
+```text
+{
+  title?: string,
+  comment?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  user_id?: number | null,
+  part_id?: number | null,
+  part_location_detail_id?: number | null,
+  previous_quantity?: string | null,
+  current_quantity?: string | null,
+  adjustment_quantity?: string | null,
+  work_order_part_line_item_id?: number | null | null,
+  inventory_adjustment_reason_id?: number | null | null,
+  comments_count?: number | null,
+  adjustment_type?: string | null,
+  transfer_part_location_id?: number | null | null,
+  purchase_order_line_item_id?: number | null | null,
+  work_order_id?: number | null | null,
+  unit_cost_cents?: string | null | null,
+  total_inventory_value_cents?: string | null | null,
+  vendor_id?: number | null | null,
+  metadata?: {
+    id?: number | null,
+    number?: string | null,
+    type?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`inventoryJournalEntries.get`
+
+Retrieve the details of an existing Journal Entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.inventoryJournalEntries.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  user_id?: number | null,
+  part_id?: number | null,
+  part?: {
+    number?: string | null,
+    id?: number | null
+  } | null,
+  part_location_detail_id?: number | null,
+  part_location?: {
+    name?: string | null,
+    id?: number | null
+  } | null,
+  previous_quantity?: string | null,
+  current_quantity?: string | null,
+  adjustment_quantity?: string | null,
+  work_order?: {
+    number?: string | null,
+    id?: number | null
+  } | null | null,
+  work_order_part_line_item_id?: number | null | null,
+  inventory_adjustment_reason_id?: number | null | null,
+  inventory_adjustment_reason?: {
+    name?: string | null
+  } | null | null,
+  comments_count?: number | null,
+  adjustment_type?: string | null,
+  transfer_part_location_id?: number | null | null,
+  purchase_order?: {
+    number?: string | null,
+    id?: number | null
+  } | null | null,
+  purchase_order_line_item_id?: number | null | null,
+  work_order_id?: number | null | null,
+  vendor_id?: number | null | null,
+  vendor?: {
+    name?: string | null,
+    id?: number | null
+  } | null | null,
+  user?: {
+    email?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`inventoryJournalEntries.list`
+
+Returns a list of Inventory Journal Entries belonging to your account. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.inventoryJournalEntries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  adjustment_type?: {
+    include: string | string[]
+  },
+  user_id?: {
+    eq: string
+  },
+  part_id?: {
+    eq: string
+  },
+  part_location_detail_id?: {
+    eq: string
+  },
+  transfer_part_location_id?: {
+    eq: string
+  },
+  inventory_adjustment_reason_id?: {
+    eq: string
+  },
+  purchase_order_line_item_id?: {
+    eq: string
+  },
+  work_order_id?: {
+    eq: string
+  },
+  vendor_id?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      adjustment_type?: {
+        include?: string | string[] | null
+      } | null
+    } | {
+      user_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      part_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      part_location_detail_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      transfer_part_location_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      inventory_adjustment_reason_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      purchase_order_line_item_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      work_order_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      vendor_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      updated_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    account_id?: number | null,
+    user_id?: number | null,
+    part_id?: number | null,
+    part_location_detail_id?: number | null,
+    part_location?: {
+      name?: string | null,
+      id?: number | null
+    } | null,
+    previous_quantity?: string | null,
+    current_quantity?: string | null,
+    adjustment_quantity?: string | null,
+    work_order_part_line_item_id?: number | null | null,
+    inventory_adjustment_reason_id?: number | null | null,
+    inventory_adjustment_reason?: {
+      name?: string | null
+    } | null | null,
+    comments_count?: number | null,
+    adjustment_type?: string | null,
+    transfer_part_location_id?: number | null | null,
+    purchase_order_line_item_id?: number | null | null,
+    work_order_id?: number | null | null,
+    vendor_id?: number | null | null,
+    user?: {
+      email?: string | null
+    } | null,
+    part?: {
+      id?: number | null,
+      description?: string | null | null,
+      manufacturer_part_number?: string | null | null,
+      measurement_unit_id?: number | null | null,
+      number?: string | null,
+      part_category_id?: number | null | null,
+      part_manufacturer_id?: number | null | null,
+      upc?: string | null | null,
+      average_unit_cost_cents?: number | null | null,
+      unit_cost_cents?: number | null | null,
+      archived_at?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

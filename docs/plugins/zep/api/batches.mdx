@@ -1,0 +1,485 @@
+---
+title: "Zep API: Batches"
+sidebarTitle: "Batches"
+description: "Zep API reference for Batches: 7 `zep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zep API reference](/plugins/zep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItems
+
+`batches.addItems`
+
+Add batch items. (POST /batches/&#123;batch_uuid&#125;/items)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.batches.addItems({
+	batch_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	items: [{ type: 'graph_episode' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_uuid` | `string` | Yes | Batch UUID |
+| `items` | `object[]` | Yes | The batch items to append, each identified by its type field. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  content?: string,
+  data?: string,
+  data_type?: text | json | message | fact_triple,
+  document_id?: string,
+  graph_uuid?: string,
+  metadata?: Record<string, any>,
+  name?: string,
+  reference_time?: string,
+  role?: system | assistant | user | function | tool,
+  source_description?: string,
+  thread_uuid?: string,
+  type: graph_episode | thread_message,
+  user_uuid?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The batch items that were added, in the order they were appended. |
+| `rejected_items` | `object[] \| null` | No | The request items that were rejected because their graph was not found. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  content_policy?: {
+    category_keys?: string[] | null,
+    dropped_count?: number | null,
+    retained_count?: number | null,
+    revision?: number | null,
+    status?: string | null,
+    violated?: boolean | null
+  } | null,
+  created_at?: string | null,
+  episode_uuid?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  graph_uuid?: string | null,
+  sequence_index?: number | null,
+  source_uuid?: string | null,
+  status?: string | null,
+  thread_uuid?: string | null,
+  type?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rejected_items full type">
+
+```text
+{
+  index?: number | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`batches.create`
+
+Create batch. (POST /batches)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.batches.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignore_roles` | `string[]` | No | Message roles to skip during graph extraction for thread message items in this batch. |
+| `metadata` | `Record<string, any>` | No | Metadata to store on the batch. |
+| `strict_ontology` | `boolean` | No | When true, prevents extraction of generic entity nodes that do not match the configured ontology for episodes in this batch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the batch was created. |
+| `metadata` | `Record<string, any> \| null` | No | Custom metadata associated with the batch, supplied when it was created. |
+| `progress` | `object \| null` | No | — |
+| `status` | `string \| null` | No | The processing status of the batch: draft, invalid, queued, processing, succeeded, partial, failed, or canceled. |
+| `strict_ontology` | `boolean \| null` | No | Whether ontology enforcement is applied when this batch is processed, rejecting entities that do not match the configured ontology. |
+| `uuid` | `string \| null` | No | The unique identifier of the batch. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  failed_items?: number | null,
+  processing_items?: number | null,
+  stage?: string | null,
+  succeeded_items?: number | null,
+  total_items?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`batches.delete`
+
+Delete batch. Cannot be undone. (DELETE /batches/&#123;batch_uuid&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.batches.delete({ batch_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_uuid` | `string` | Yes | Batch UUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`batches.get`
+
+Get batch. (GET /batches/&#123;batch_uuid&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.batches.get({ batch_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_uuid` | `string` | Yes | Batch UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the batch was created. |
+| `metadata` | `Record<string, any> \| null` | No | Custom metadata associated with the batch, supplied when it was created. |
+| `progress` | `object \| null` | No | — |
+| `status` | `string \| null` | No | The processing status of the batch: draft, invalid, queued, processing, succeeded, partial, failed, or canceled. |
+| `strict_ontology` | `boolean \| null` | No | Whether ontology enforcement is applied when this batch is processed, rejecting entities that do not match the configured ontology. |
+| `uuid` | `string \| null` | No | The unique identifier of the batch. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  failed_items?: number | null,
+  processing_items?: number | null,
+  stage?: string | null,
+  succeeded_items?: number | null,
+  total_items?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batches.list`
+
+List batches. (GET /batches)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.batches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `status` | `draft \| invalid \| queued \| processing \| succeeded \| partial \| failed \| canceled` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The batches on this page. |
+| `next_cursor` | `string \| null` | No | Opaque cursor for retrieving the next page, present only when more results are available. |
+| `total_size` | `number \| null` | No | The total number of batches that match the request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  metadata?: Record<string, any> | null,
+  progress?: {
+    failed_items?: number | null,
+    processing_items?: number | null,
+    stage?: string | null,
+    succeeded_items?: number | null,
+    total_items?: number | null
+  } | null,
+  status?: string | null,
+  strict_ontology?: boolean | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`batches.listItems`
+
+List batch items. (GET /batches/&#123;batch_uuid&#125;/items)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.batches.listItems({ batch_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_uuid` | `string` | Yes | Batch UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The batch items on this page. |
+| `next_cursor` | `string \| null` | No | Opaque cursor for retrieving the next page, present only when more results are available. |
+| `total_size` | `number \| null` | No | The total number of items in the batch that match the request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  content_policy?: {
+    category_keys?: string[] | null,
+    dropped_count?: number | null,
+    retained_count?: number | null,
+    revision?: number | null,
+    status?: string | null,
+    violated?: boolean | null
+  } | null,
+  created_at?: string | null,
+  episode_uuid?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  graph_uuid?: string | null,
+  sequence_index?: number | null,
+  source_uuid?: string | null,
+  status?: string | null,
+  thread_uuid?: string | null,
+  type?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process
+
+`batches.process`
+
+Process batch. (POST /batches/&#123;batch_uuid&#125;/process)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.batches.process({ batch_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_uuid` | `string` | Yes | Batch UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="batch full type">
+
+```text
+{
+  created_at?: string | null,
+  metadata?: Record<string, any> | null,
+  progress?: {
+    failed_items?: number | null,
+    processing_items?: number | null,
+    stage?: string | null,
+    succeeded_items?: number | null,
+    total_items?: number | null
+  } | null,
+  status?: string | null,
+  strict_ontology?: boolean | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

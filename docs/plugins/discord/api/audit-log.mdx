@@ -1,0 +1,216 @@
+---
+title: "Discord API: Audit Log"
+sidebarTitle: "Audit Log"
+description: "Discord API reference for Audit Log: 1 `discord.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Discord API reference](/plugins/discord/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLog.list`
+
+Read a server's audit log, filtered by user or action type (limit up to 100). With no cursor or with before (an entry id) entries come newest first; with after they come oldest first. Needs VIEW_AUDIT_LOG
+
+**Risk:** `read`
+
+```ts
+await corsair.discord.api.auditLog.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+| `user_id` | `string` | No | Entries by this user |
+| `action_type` | `number` | No | Audit log event type, e.g. 72 message delete, 22 ban add |
+| `before` | `string` | No | Entry id: entries older than this, newest first (also the order with no cursor) |
+| `after` | `string` | No | Entry id: entries newer than this, oldest first |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit_log_entries` | `object[]` | Yes | — |
+| `users` | `object[]` | Yes | — |
+| `threads` | `object[]` | Yes | — |
+| `guild_scheduled_events` | `object[]` | Yes | — |
+| `application_commands` | `Record<string, any>[]` | Yes | — |
+| `auto_moderation_rules` | `Record<string, any>[]` | Yes | — |
+| `integrations` | `Record<string, any>[]` | Yes | — |
+| `webhooks` | `Record<string, any>[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="audit_log_entries full type">
+
+```text
+{
+  id: string,
+  target_id: string | null,
+  user_id: string | null,
+  action_type: number,
+  changes?: {
+    key: string,
+    new_value?: any,
+    old_value?: any
+  }[],
+  options?: Record<string, any>,
+  reason?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id: string,
+  username: string,
+  discriminator: string,
+  global_name: string | null,
+  avatar: string | null,
+  bot?: boolean,
+  system?: boolean,
+  email?: string | null,
+  verified?: boolean,
+  locale?: string,
+  premium_type?: number,
+  public_flags?: number,
+  flags?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="threads full type">
+
+```text
+{
+  id: string,
+  type: number,
+  guild_id?: string,
+  name?: string | null,
+  topic?: string | null,
+  position?: number,
+  parent_id?: string | null,
+  last_message_id?: string | null,
+  owner_id?: string,
+  nsfw?: boolean,
+  rate_limit_per_user?: number,
+  permission_overwrites?: {
+    id: string,
+    type: 0 | 1,
+    allow?: string | null,
+    deny?: string | null
+  }[],
+  flags?: number,
+  last_pin_timestamp?: string | null,
+  default_auto_archive_duration?: number,
+  available_tags?: {
+    id: string,
+    name: string,
+    moderated: boolean,
+    emoji_id: string | null,
+    emoji_name: string | null
+  }[],
+  applied_tags?: string[],
+  message_count?: number,
+  member_count?: number,
+  total_message_sent?: number,
+  member?: {
+    id?: string,
+    user_id?: string,
+    join_timestamp: string,
+    flags: number,
+    member?: {
+      user?: {
+        id: string,
+        username: string,
+        discriminator: string,
+        global_name: string | null,
+        avatar: string | null,
+        bot?: boolean,
+        system?: boolean,
+        email?: string | null,
+        verified?: boolean,
+        locale?: string,
+        premium_type?: number,
+        public_flags?: number,
+        flags?: number
+      },
+      nick?: string | null,
+      avatar?: string | null,
+      banner?: string | null,
+      roles: string[],
+      joined_at: string | null,
+      premium_since?: string | null,
+      deaf: boolean,
+      mute: boolean,
+      flags: number,
+      pending?: boolean,
+      communication_disabled_until?: string | null
+    }
+  },
+  thread_metadata?: {
+    archived: boolean,
+    auto_archive_duration: number,
+    archive_timestamp: string,
+    locked: boolean,
+    invitable?: boolean,
+    create_timestamp?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="guild_scheduled_events full type">
+
+```text
+{
+  id: string,
+  guild_id: string,
+  channel_id: string | null,
+  creator_id?: string | null,
+  name: string,
+  description?: string | null,
+  scheduled_start_time: string,
+  scheduled_end_time: string | null,
+  privacy_level: number,
+  status: number,
+  entity_type: number,
+  entity_id: string | null,
+  entity_metadata?: {
+    location?: string
+  } | null,
+  creator?: {
+    id: string,
+    username: string,
+    discriminator: string,
+    global_name: string | null,
+    avatar: string | null,
+    bot?: boolean,
+    system?: boolean,
+    email?: string | null,
+    verified?: boolean,
+    locale?: string,
+    premium_type?: number,
+    public_flags?: number,
+    flags?: number
+  },
+  user_count?: number,
+  image?: string | null,
+  recurrence_rule?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

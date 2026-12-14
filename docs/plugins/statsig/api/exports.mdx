@@ -1,0 +1,81 @@
+---
+title: "Statsig API: Exports"
+sidebarTitle: "Exports"
+description: "Statsig API reference for Exports: 1 `statsig.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`exports.getStatus`
+
+List warehouse export status.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.exports.getStatus({ startDate: '2026-09-16', endDate: '2026-09-23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | Inclusive start date (YYYY-MM-DD, UTC). Must be a real calendar date. Range with endDate cannot exceed 90 days. |
+| `endDate` | `string` | Yes | Inclusive end date (YYYY-MM-DD, UTC). Must be a real calendar date and &gt;= startDate. Range cannot exceed 90 days. |
+| `dataset` | `exposures \| events` | No | Warehouse export dataset. Omit to return both exposures and events. A missing day is either not run or exported 0 rows that day. |
+| `status` | `success \| failed` | No | Uses the same rule as each row. success = ROWS_INSERTED/FILE_CREATED/%Other, or any unknown code that does not contain "error". failed = ERROR/EXPORT_ERROR/INTERNAL_SERVER_ERROR, or any unknown code that contains "error". |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  dataset?: string | null,
+  destination?: {
+    type?: string | null | null
+  } | null,
+  status?: string | null,
+  status_code?: string | null,
+  rows_exported?: number | null,
+  message?: string | null | null,
+  reported_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

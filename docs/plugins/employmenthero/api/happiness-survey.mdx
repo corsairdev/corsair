@@ -1,0 +1,275 @@
+---
+title: "Employment Hero API: Happiness Survey"
+sidebarTitle: "Happiness Survey"
+description: "Employment Hero API reference for Happiness Survey: 5 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configuration
+
+`happinessSurvey.configuration`
+
+Configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.happinessSurvey.configuration({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', survey_duration: 7, status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `frequency_type` | `weekly \| fortnightly \| monthly \| quarterly` | No | How often the survey is sent. Required when no survey exists yet. If omitted, the existing frequency is kept. |
+| `send_date` | `string` | No | Cannot be in the past. Required when no survey exists yet. |
+| `survey_duration` | `number` | No | Whole number of days the survey stays open, 1 or more. Cannot exceed 6 days for weekly, 13 for fortnightly, 27 for monthly or 90 for quarterly, checked against the new `frequency_type` if supplied, otherwise the current one. Required when no survey exists yet. |
+| `status` | `active \| off` | No | `active` turns the survey on and it sends on its send date. Frequency, send date and duration must be set, or supplied in the same request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`happinessSurvey.get`
+
+Get happiness survey.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.happinessSurvey.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', survey_period_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `survey_period_id` | `string` | Yes | The ID of the survey period. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: any | null,
+    send_date?: any | null,
+    end_date?: any | null,
+    status?: any | null,
+    average_score?: any | null,
+    response_rate?: any | null,
+    questions?: {
+      question_text?: string | null,
+      question_type?: string | null,
+      score_counts?: {
+        1?: number | null,
+        2?: number | null,
+        3?: number | null,
+        4?: number | null,
+        5?: number | null,
+        6?: number | null,
+        7?: number | null,
+        8?: number | null,
+        9?: number | null,
+        10?: number | null
+      } | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConfiguration
+
+`happinessSurvey.getConfiguration`
+
+Configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.happinessSurvey.getConfiguration({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    status?: string | null,
+    frequency_type?: string | null | null,
+    send_date?: string | null | null,
+    end_date?: string | null | null,
+    survey_duration?: number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`happinessSurvey.list`
+
+Periods. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.happinessSurvey.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `start_date` | `string` | No | Only return periods whose send date is on or after this date. |
+| `end_date` | `string` | No | Only return periods whose send date is on or before this date. Must be on or after `start_date`. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      send_date?: string | null,
+      end_date?: string | null,
+      status?: string | null,
+      average_score?: number | null | null,
+      response_rate?: number | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByAnswers
+
+`happinessSurvey.listByAnswers`
+
+Answers. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.happinessSurvey.listByAnswers({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', survey_period_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `survey_period_id` | `string` | Yes | The ID of the survey period. |
+| `page_index` | `any` | No | — |
+| `item_per_page` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      submitted_at?: string | null,
+      score?: number | null,
+      comment?: string | null | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: any | null,
+    total_pages?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

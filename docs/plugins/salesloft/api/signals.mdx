@@ -1,0 +1,120 @@
+---
+title: "Salesloft API: Signals"
+sidebarTitle: "Signals"
+description: "Salesloft API reference for Signals: 1 `salesloft.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`signals.create`
+
+Deliver a Signal to Salesloft. Signals must follow the structure defined on the Signal Registration. For additional information on sending Signals, visit the signals details page (https://developers.salesloft.com/docs/platform/rhythm-resources/sending-signals). A signal runs every Play registered for its indicators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.signals.create({
+	type: 'product_usage_person',
+	broadcast_notification: true,
+	data: { product_name: 'Marketing Platform', product_percentage: 0.75 },
+	indicators: [{
+		key: 'passed_key_milestone',
+		metadata: { product_percentage: 0.75 },
+	}],
+	idempotency_key: '9b2f0d7e-3c4a-4e61-8f5b-1a2c3d4e5f60',
+	occurred_at: '2024-05-01T14:44:56.621018-04:00',
+	urgency: 'medium',
+	attribution: { person_id: 207550815 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urgency` | `high \| medium \| low` | Yes | A way for the partner to define the urgency level. Accepted values are: high, medium, and low. |
+| `type` | `string` | Yes | Signal type |
+| `occurred_at` | `string` | Yes | The ISO 8601 timestamp of when the signal happened on the partner's system. |
+| `indicators` | `object[]` | Yes | Array of signal events that happened during the session. Example: ``` [ { "key": "shared", "metadata":{ "share_count": 8 } } ] ``` |
+| `idempotency_key` | `string` | Yes | A UUID4 that uniquely identifies the signal in the partner system. If we receive two signals with the same idempotency_key one of them will be dropped. The first one wins. |
+| `data` | `object` | Yes | The object containing the context metadata that could be shown to the end user. Example: ``` { "video_url": "https://salesloft_video.com/some-video", "video_date": "2018-11-13" } ``` |
+| `broadcast_notification` | `boolean` | No | Determines if the signal will display in the user's live feed. Defaults to true. |
+| `attribution` | `object` | Yes | The object containing Salesloft object IDs that were defined on signal_type registration. These ids can be retrieved using Salesloft API or integration context. Example: ``` { "person_id": 12, "account_id": 22 } ``` |
+
+<AccordionGroup>
+<Accordion title="indicators full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attribution full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  attribution?: {
+  } | null,
+  broadcast_notification?: boolean | null,
+  data?: {
+  } | null,
+  description?: Record<string, string> | null,
+  idempotency_key?: string | null,
+  indicators?: {
+    key?: string | null,
+    description?: Record<string, string> | null,
+    metadata?: {
+    } | null
+  }[] | null,
+  integration?: {
+    _href?: string | null,
+    id?: number | null
+  } | null,
+  registration?: {
+    _href?: string | null,
+    id?: number | null
+  } | null,
+  occurred_at?: string | null,
+  received_at?: string | null,
+  urgency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

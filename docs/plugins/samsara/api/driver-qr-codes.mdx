@@ -1,0 +1,126 @@
+---
+title: "Samsara API: Driver Qr Codes"
+sidebarTitle: "Driver Qr Codes"
+description: "Samsara API reference for Driver Qr Codes: 3 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`driverQrCodes.create`
+
+Create new QR code for driver. Assign a new QR code for the requested driver. Return error if an active QR code already exists. Rate limit: 100 requests/min. Token scope: Write Drivers (Drivers).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.driverQrCodes.create({ driverId: 494123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverId` | `number` | Yes | Unique ID of the driver. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A single document. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  driverId?: number | string | null,
+  qrCodeLink?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`driverQrCodes.delete`
+
+Revoke driver's QR code. Revoke requested driver's currently active QR code. Rate limit: 100 requests/min. Token scope: Write Drivers (Drivers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.driverQrCodes.delete({ driverId: 494123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverId` | `number` | Yes | Unique ID of the driver. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`driverQrCodes.get`
+
+Get driver QR codes. Get details for requested driver(s) QR code, used for driver trip assignment. Rate limit: 5 requests/sec. Token scope: Read Drivers (Drivers).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.driverQrCodes.get({
+	driverIds: ['Driver qr code driverId'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverIds` | `string[]` | Yes | String of comma separated driver IDs. List of driver - QR codes for specified driver(s) will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of driver QR codes. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  driverId?: number | string | null,
+  qrCodeLink?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

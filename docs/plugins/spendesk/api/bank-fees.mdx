@@ -1,0 +1,69 @@
+---
+title: "Spendesk API: Bank Fees"
+sidebarTitle: "Bank Fees"
+description: "Spendesk API reference for Bank Fees: 1 `spendesk.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`bankFees.list`
+
+Allowed Scopes: `bank-fee:read` Returns bank fees. For more information about bank fees, see this guide. Bank fees data are cached for up to 24 hours. Changes, including those made through the API, can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.bankFees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `from` | `string` | No | Start date of the requested period, with timezone offset (`Z` for UTC). |
+| `to` | `string` | No | End date of the requested period, with timezone offset (`Z` for UTC). |
+| `settlementIds` | `string[]` | No | An array of settlement IDs, exploded `(settlementIds=1&settlementIds=2)`. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amount?: number | null,
+    bankFeeId?: string | null,
+    chargedAt?: string | null,
+    currency?: string | null,
+    id?: string | null,
+    kind?: string | null,
+    settlementId?: string | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

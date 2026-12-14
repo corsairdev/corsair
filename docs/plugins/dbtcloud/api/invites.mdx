@@ -1,0 +1,242 @@
+---
+title: "dbt Cloud API: Invites"
+sidebarTitle: "Invites"
+description: "dbt Cloud API reference for Invites: 3 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invites.create`
+
+Send email invites to users who you wish to add to this account. Needs approval: Emails invitations that give people access to the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.invites.create({
+	account_id: 43786,
+	email_addresses: ['priya.natarajan@acmeanalytics.dev'],
+	license_type: 'developer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | No | — |
+| `email_addresses` | `string[]` | Yes | — |
+| `license_type` | `developer \| read_only \| analyst \| it` | Yes | * `developer` - DEVELOPER * `read_only` - READ_ONLY * `analyst` - ANALYST * `it` - IT |
+| `group_ids` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sent?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invites.get`
+
+Get one invitation to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.invites.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  email_address?: string | null,
+  license_type?: string | null,
+  status?: number | null,
+  type?: string | null,
+  group_ids?: number[] | null,
+  redeemed_at?: string | null,
+  created_at?: string | null,
+  account?: {
+    name?: string | null,
+    default_license_type?: string | null,
+    state?: number | null,
+    docs_job_id?: number | null,
+    freshness_job_id?: number | null
+  } | null,
+  groups?: {
+    account_id?: number | null,
+    name?: string | null,
+    state?: number | null,
+    assign_by_default?: boolean | null,
+    sso_mapping_groups?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invites.list`
+
+List pending invitations to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.invites.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  email_address?: string | null,
+  license_type?: string | null,
+  status?: number | null,
+  type?: string | null,
+  group_ids?: number[] | null,
+  redeemed_at?: string | null,
+  created_at?: string | null,
+  account?: {
+    name?: string | null,
+    default_license_type?: string | null,
+    state?: number | null,
+    docs_job_id?: number | null,
+    freshness_job_id?: number | null
+  } | null,
+  groups?: {
+    account_id?: number | null,
+    name?: string | null,
+    state?: number | null,
+    assign_by_default?: boolean | null,
+    sso_mapping_groups?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

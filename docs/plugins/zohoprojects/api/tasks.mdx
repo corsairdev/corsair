@@ -1,0 +1,2286 @@
+---
+title: "Zoho Projects API: Tasks"
+sidebarTitle: "Tasks"
+description: "Zoho Projects API reference for Tasks: 17 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdateTasks
+
+`tasks.bulkUpdateTasks`
+
+Modify multiple tasks at once in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.bulkUpdateTasks({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `tasks` | `object[]` | No | Enter the task details to update. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  status?: {
+    id?: string
+  },
+  priority?: none | low | medium | high,
+  start_date?: string,
+  end_date?: string,
+  duration?: {
+    value: string,
+    type: days | hours
+  },
+  completion_percentage?: number,
+  billing_type?: none | billable | non_billable,
+  attachments?: string[],
+  owners_and_work?: {
+    owners?: {
+      add?: {
+        zpuid?: string,
+        work_values?: string
+      }[],
+      remove?: {
+        zpuid?: string
+      }[]
+    }[],
+    work_type?: flexible | standard,
+    unit?: string,
+    copy_task_duration?: true | false,
+    refresh_business_hours?: true | false
+  },
+  tags?: {
+    add?: {
+      id?: number
+    }[],
+    remove?: {
+      id?: number
+    }[],
+    id?: string
+  }[],
+  teams?: {
+    add?: {
+      id?: number
+    }[],
+    remove?: {
+      id?: number
+    }[],
+    id?: string
+  }[],
+  budget_info?: {
+    rate_per_hour?: number,
+    budget?: string,
+    threshold?: string,
+    hourly_budget?: string,
+    hourly_budget_threshold?: string,
+    revenue_budget?: number,
+    cost_rate_per_hour?: number
+  },
+  color?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## cloneATask
+
+`tasks.cloneATask`
+
+Clone a task to create multiple instances within the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.cloneATask({
+	portal_id: '123456789',
+	project_id: '123456789',
+	task_id: '123456789',
+	no_of_instances: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `no_of_instances` | `number` | Yes | Enter the number of instances to be created |
+
+
+
+**Output:** `any`
+
+
+---
+
+## convertToSubtask
+
+`tasks.convertToSubtask`
+
+Convert a task into a subtask under a specified parent task in the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.convertToSubtask({
+	portal_id: '123456789',
+	project_id: '123456789',
+	task_id: '123456789',
+	parent_id: '3888833000000114027',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `parent_id` | `string` | Yes | Enter the ID of the parent task under which the task will be nested as a subtask. |
+| `positional_info` | `object` | No | Specify the placement of the converted subtask among the parent task's existing subtasks. If omitted, the task is placed at the end of the parent task's subtask list. |
+
+<AccordionGroup>
+<Accordion title="positional_info full type">
+
+```text
+{
+  previous_task_id?: string,
+  next_task_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklist` | `object \| null` | No | Task list the converted subtask belongs to. |
+| `id` | `string \| null` | No | Identifier of the converted subtask. |
+| `prefix` | `string \| null` | No | Human readable task code shown in the Zoho Projects UI. |
+| `name` | `string \| null` | No | Name of the converted subtask. |
+| `status` | `object \| null` | No | Status the converted subtask currently holds. |
+| `sequence` | `object \| null` | No | Placement of the converted subtask among its siblings. |
+| `depth` | `number \| null` | No | Nesting level of the converted subtask in the task hierarchy. A root task has depth 0. |
+| `parental_info` | `object \| null` | No | Position of the converted subtask within the task hierarchy. |
+| `association_info` | `object \| null` | No | Associations the converted subtask currently carries. |
+| `last_modified_time` | `string \| null` | No | Time at which the task was last modified, in ISO 8601 format. |
+| `is_completed` | `boolean \| null` | No | Indicates whether the task is completed. |
+
+<AccordionGroup>
+<Accordion title="tasklist full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  color_hexcode?: string | null,
+  is_closed_type?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  sequence?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parental_info full type">
+
+```text
+{
+  parent_task_id?: string | null,
+  root_task_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="association_info full type">
+
+```text
+{
+  has_subtasks?: boolean | null,
+  has_attachments?: boolean | null,
+  has_comments?: boolean | null,
+  has_reminder?: boolean | null,
+  has_forums?: boolean | null,
+  has_recurrence?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## convertToTask
+
+`tasks.convertToTask`
+
+Convert a subtask into a root task in the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.convertToTask({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `positional_info` | `object` | No | Specify the placement of the converted root task within the task list. If omitted, the task is placed at the end of the task list. |
+
+<AccordionGroup>
+<Accordion title="positional_info full type">
+
+```text
+{
+  previous_task_id?: string,
+  next_task_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklist` | `object \| null` | No | Task list the converted root task belongs to. |
+| `id` | `string \| null` | No | Identifier of the converted root task. |
+| `prefix` | `string \| null` | No | Human readable task code shown in the Zoho Projects UI. |
+| `name` | `string \| null` | No | Name of the converted root task. |
+| `status` | `object \| null` | No | Status the converted root task currently holds. |
+| `sequence` | `object \| null` | No | Placement of the converted root task among its siblings. |
+| `depth` | `number \| null` | No | Nesting level of the converted task in the task hierarchy. A root task has depth 0. |
+| `parental_info` | `object \| null` | No | Position of the converted task within the task hierarchy. Both members are null once the task is a root task. |
+| `association_info` | `object \| null` | No | Associations the converted root task currently carries. |
+| `last_modified_time` | `string \| null` | No | Time at which the task was last modified, in ISO 8601 format. |
+| `is_completed` | `boolean \| null` | No | Indicates whether the task is completed. |
+
+<AccordionGroup>
+<Accordion title="tasklist full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  color_hexcode?: string | null,
+  is_closed_type?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  sequence?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parental_info full type">
+
+```text
+{
+  parent_task_id?: any | null,
+  root_task_id?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="association_info full type">
+
+```text
+{
+  has_subtasks?: boolean | null,
+  has_attachments?: boolean | null,
+  has_comments?: boolean | null,
+  has_reminder?: boolean | null,
+  has_forums?: boolean | null,
+  has_recurrence?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Add a task to the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.create({ portal_id: '123456789', project_id: '123456789', name: 'Zylker Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `milestone` | `object` | No | Enter the milestone details to associate with the task. |
+| `tasklist` | `object` | No | Enter the task list details. Uses the general task list when task list details are not provided; the project must have a general task list or an exception is thrown. To create one, use the [Create Default Task List](task_lists#task_lists-create_default_tasklist) |
+| `parental_info` | `object` | No | Enter parent task details if sub task is need to be created |
+| `name` | `string` | Yes | Enter the task name |
+| `description` | `string` | No | Enter the task description |
+| `status` | `object` | No | Enter the task status details if not provided default open will be taken |
+| `priority` | `none \| low \| medium \| high` | No | Enter the task priority Possible values are &lt;code&gt;none&lt;/code&gt;,&lt;code&gt;low&lt;/code&gt;,&lt;code&gt;medium&lt;/code&gt;,&lt;code&gt;high&lt;/code&gt; |
+| `start_after` | `object` | No | Enter the start after of the task |
+| `start_date` | `string` | No | Enter the start date of the task in ISO 8601 format. Use &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss'Z'&lt;/code&gt; for UTC or &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss[+\|-]HH:mm&lt;/code&gt; for other time zones. |
+| `end_date` | `string` | No | Enter the end date of the task in ISO 8601 format. Use &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss'Z'&lt;/code&gt; for UTC or &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss[+\|-]HH:mm&lt;/code&gt; for other time zones. |
+| `duration` | `object` | No | Enter the duration of the task |
+| `completion_percentage` | `number` | No | Enter the task completion percentage |
+| `billing_type` | `none \| billable \| non_billable` | No | Enter the billing type for the task Possible values are &lt;code&gt;none&lt;/code&gt;,&lt;code&gt;billable&lt;/code&gt;,&lt;code&gt;non_billable&lt;/code&gt; |
+| `attachments` | `string[]` | No | Enter the IDs of files to be uploaded You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. You can pass up to 50 IDs. To get the thirdPartyId, refer to the [WorkDrive API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile) User who does not have upload permission to the folder/team folder can upload file upto 20 MB only. |
+| `owners_and_work` | `object` | No | Enter the task owner name and work details |
+| `tags` | `object[]` | No | Enter the tags for the task |
+| `teams` | `object[]` | No | Add or remove teams associated with the task |
+| `recurrence` | `object` | No | Enter recurrence details of the task |
+| `reminder` | `object` | No | Enter the Reminder details of the task |
+| `budget_info` | `object` | No | Enter the Budget details of the task |
+| `<field_name>` | `string` | No | Enter the value for a task custom field. Replace `<field_name>` with the custom field's API name in snake_case, as listed in the [Custom Fields Guide](/guides/custom-fields). Note: The type is shown as `String` by default since most basic custom fields accept string values. The actual expected value format and input structure depend on the custom field type. Refer to the [Custom Fields Guide](/guides/custom-fields) for details. |
+
+<AccordionGroup>
+<Accordion title="milestone full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="tasklist full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="parental_info full type">
+
+```text
+{
+  parent_task_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="start_after full type">
+
+```text
+{
+  value?: string,
+  unit?: days | weeks | months | hrs
+}
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  value: string,
+  type: days | hours
+}
+```
+</Accordion>
+
+<Accordion title="owners_and_work full type">
+
+```text
+{
+  owners?: {
+    add?: {
+      zpuid?: string,
+      zuid?: string,
+      email?: string,
+      work_values?: string
+    }[],
+    remove?: {
+      zpuid?: string,
+      zuid?: string,
+      email?: string
+    }[],
+    zpuid?: string,
+    zuid?: string,
+    email?: string,
+    work_values?: string
+  }[],
+  work_type?: flexible | standard,
+  unit?: string,
+  copy_task_duration?: true | false,
+  refresh_business_hours?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  frequency?: none | daily | weekly | monthly | yearly | after,
+  interval?: number,
+  end_after_occurrences?: string,
+  set_to_previous_businessday?: true | false,
+  next_recurrence_after_close?: true | false,
+  trigger_type?: on_schedule | on_complete | first_to_occur,
+  date_based?: {
+    name?: string,
+    schedule_datetime?: string,
+    repetative_type?: once | daily | weekly | monthly | yearly,
+    time_span?: number,
+    days_of_week?: string[],
+    months_of_year?: string[],
+    repeat_on_type?: number,
+    repeat_on_value?: string,
+    ends_after_type?: none | date | count,
+    ends_after_value?: string,
+    skip_type?: skip | execute | prepone | postpone,
+    mail_to_user?: {
+      zpuid?: string[]
+    },
+    duration_type?: hours | days,
+    no_of_duration?: number,
+    field_name?: string,
+    time?: string
+  },
+  scheduler_based?: {
+    name?: string,
+    schedule_datetime?: string,
+    repetative_type?: once | daily | weekly | monthly | yearly,
+    time_span?: number,
+    days_of_week?: string[],
+    months_of_year?: string[],
+    repeat_on_type?: number,
+    repeat_on_value?: string,
+    ends_after_type?: none | date | count,
+    ends_after_value?: string,
+    skip_type?: skip | execute | prepone | postpone,
+    mail_to_user?: {
+      zpuid?: string[]
+    },
+    duration_type?: hours | days,
+    no_of_duration?: number,
+    field_name?: string,
+    time?: string
+  },
+  retain_comments?: true | false,
+  retain_subtasks?: true | false,
+  retain_config?: {
+    comments?: true | false,
+    billing_type?: true | false,
+    followers?: true | false,
+    description?: true | false,
+    subtasks?: true | false,
+    tags?: true | false,
+    attachments?: true | false,
+    teams?: true | false
+  }
+}
+```
+</Accordion>
+
+<Accordion title="reminder full type">
+
+```text
+{
+  reminder_criteria: none | daily | on | before | after,
+  field_type?: string,
+  custom_date?: string,
+  no_of_duration?: string,
+  time?: string,
+  duration_type?: days | hours,
+  emailtemplate_id?: string,
+  reminder_notify_users: {
+    type: string,
+    values: string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="budget_info full type">
+
+```text
+{
+  rate_per_hour?: number,
+  budget?: string,
+  threshold?: string,
+  hourly_budget?: string,
+  hourly_budget_threshold?: string,
+  revenue_budget?: number,
+  cost_rate_per_hour?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | — |
+| `milestone` | `object \| null` | No | — |
+| `tasklist` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `owners_and_work` | `object \| null` | No | — |
+| `duration` | `object \| null` | No | — |
+| `completion_percentage` | `number \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+| `depth` | `number \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `last_modified_time` | `string \| null` | No | — |
+| `is_completed` | `boolean \| null` | No | — |
+| `created_via` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `billing_type` | `string \| null` | No | — |
+| `log_hours` | `object \| null` | No | — |
+| `association_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="milestone full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasklist full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  color_hexcode?: string | null,
+  is_closed_type?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owners_and_work full type">
+
+```text
+{
+  work_type?: string | null,
+  total_work?: string | null,
+  unit?: string | null,
+  copy_task_duration?: boolean | null,
+  owners?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    work_values?: string | null
+  }[] | null,
+  refresh_business_hours?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  sequence?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  zuid?: number | null,
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  zuid?: number | null,
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="log_hours full type">
+
+```text
+{
+  billable_hours?: string | null,
+  non_billable_hours?: string | null,
+  total_hours?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="association_info full type">
+
+```text
+{
+  has_reminder?: boolean | null,
+  has_recurrence?: boolean | null,
+  has_comments?: boolean | null,
+  has_attachments?: boolean | null,
+  has_forums?: boolean | null,
+  has_subtasks?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMultipleTasks
+
+`tasks.createMultipleTasks`
+
+Add a task to the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.createMultipleTasks({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `tasks` | `object[]` | No | Enter associated task data |
+| `skip_mandatory_parameters` | `boolean` | No | Skip any mandatory fields. Accepted values: true or false |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string,
+  tasklist?: {
+    id?: string
+  },
+  parental_info?: {
+    parent_task_id?: string
+  },
+  name: string,
+  description?: string,
+  status?: {
+    id?: string
+  },
+  priority?: none | low | medium | high,
+  start_date?: string,
+  end_date?: string,
+  duration?: {
+    value: string,
+    type: days | hours
+  },
+  completion_percentage?: number,
+  billing_type?: none | billable | non_billable,
+  attachments?: string[],
+  owners_and_work?: {
+    owners?: {
+      add?: {
+        zpuid?: string,
+        work_values?: string
+      }[],
+      remove?: {
+        zpuid?: string
+      }[],
+      zpuid?: string,
+      work_values?: string,
+      zuid?: string,
+      email?: string
+    }[],
+    work_type?: flexible | standard,
+    unit?: string,
+    copy_task_duration?: true | false,
+    refresh_business_hours?: true | false
+  },
+  tags?: {
+    add?: {
+      id?: string
+    }[],
+    remove?: {
+      id?: string
+    }[],
+    id?: string
+  }[],
+  teams?: {
+    add?: {
+      id?: string
+    }[],
+    remove?: {
+      id?: string
+    }[],
+    id?: string
+  }[],
+  recurrence?: {
+    frequency: none | daily | weekly | monthly | yearly,
+    interval?: number,
+    end_after_occurrences?: string,
+    set_to_previous_businessday?: true | false,
+    retain_comments?: true | false,
+    retain_subtasks?: true | false,
+    next_recurrence_after_close?: true | false,
+    trigger_type?: on_schedule | on_complete | first_to_occur,
+    date_based?: {
+      name?: string,
+      schedule_datetime?: string,
+      repetative_type?: string,
+      time_span?: number,
+      days_of_week?: number[],
+      months_of_year?: number[],
+      repeat_on_type?: number,
+      repeat_on_value?: string,
+      ends_after_type?: string,
+      ends_after_value?: string,
+      skip_type?: string,
+      mail_to_user?: {
+        zpuid?: string[]
+      },
+      duration_type?: hours | days,
+      no_of_duration?: number,
+      field_name?: string,
+      time?: string
+    },
+    scheduler_based?: {
+      name?: string,
+      schedule_datetime?: string,
+      repetative_type?: string,
+      time_span?: number,
+      days_of_week?: number[],
+      months_of_year?: number[],
+      repeat_on_type?: number,
+      repeat_on_value?: string,
+      ends_after_type?: string,
+      ends_after_value?: string,
+      skip_type?: string,
+      mail_to_user?: {
+        zpuid?: string[]
+      },
+      duration_type?: hours | days,
+      no_of_duration?: number,
+      field_name?: string,
+      time?: string
+    },
+    retain_config?: {
+      comments?: true | false,
+      billing_type?: true | false,
+      followers?: true | false,
+      description?: true | false,
+      subtasks?: true | false,
+      tags?: true | false,
+      attachments?: true | false,
+      teams?: true | false
+    }
+  },
+  reminder?: {
+    reminder_criteria: none | daily | on | before | after,
+    field_type?: string,
+    custom_date?: string,
+    no_of_duration?: string,
+    time?: string,
+    duration_type?: days | hours,
+    emailtemplate_id?: string,
+    reminder_notify_users: {
+      type: string,
+      values: string[]
+    }[]
+  },
+  budget_info?: {
+    rate_per_hour?: number,
+    budget?: string,
+    threshold?: string,
+    hourly_budget?: string,
+    hourly_budget_threshold?: string,
+    revenue_budget?: number,
+    cost_rate_per_hour?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  milestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  tasklist?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  prefix?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null,
+    color_hexcode?: string | null,
+    is_closed_type?: boolean | null
+  } | null,
+  priority?: string | null,
+  owners_and_work?: {
+    work_type?: string | null,
+    total_work?: string | null,
+    unit?: string | null,
+    copy_task_duration?: boolean | null,
+    owners?: {
+      zuid?: number | null,
+      zpuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      work_values?: string | null
+    }[] | null,
+    refresh_business_hours?: boolean | null
+  } | null,
+  duration?: {
+    value?: string | null,
+    type?: string | null
+  } | null,
+  completion_percentage?: number | null,
+  sequence?: {
+    sequence?: number | null
+  } | null,
+  depth?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  is_completed?: boolean | null,
+  created_via?: string | null,
+  created_by?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  billing_type?: string | null,
+  log_hours?: {
+    billable_hours?: string | null,
+    non_billable_hours?: string | null,
+    total_hours?: string | null
+  } | null,
+  association_info?: {
+    has_reminder?: boolean | null,
+    has_recurrence?: boolean | null,
+    has_comments?: boolean | null,
+    has_attachments?: boolean | null,
+    has_forums?: boolean | null,
+    has_subtasks?: boolean | null
+  } | null,
+  check_box?: boolean | null,
+  checkboxfiled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Remove a task from the project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.tasks.delete({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Retrieve the details of a specific task in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.tasks.get({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklist` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `owners_and_work` | `object \| null` | No | — |
+| `duration` | `object \| null` | No | — |
+| `completion_percentage` | `number \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+| `depth` | `number \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `last_modified_time` | `string \| null` | No | — |
+| `is_completed` | `boolean \| null` | No | — |
+| `created_via` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `billing_type` | `string \| null` | No | — |
+| `budget_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasklist full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  color_hexcode?: string | null,
+  is_closed_type?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owners_and_work full type">
+
+```text
+{
+  work_type?: string | null,
+  total_work?: string | null,
+  unit?: string | null,
+  copy_task_duration?: boolean | null,
+  owners?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    work_values?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  sequence?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  zuid?: number | null,
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="budget_info full type">
+
+```text
+{
+  exchange_rate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachments
+
+`tasks.getAttachments`
+
+Get Tasks Attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.tasks.getAttachments({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_task_map` | `object` | No | Id's of the project |
+
+<AccordionGroup>
+<Accordion title="project_task_map full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`tasks.list`
+
+Retrieve all tasks from a specific project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.tasks.list({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number to retrieve. |
+| `per_page` | `number` | No | Enter the number of entries to display per page. |
+| `filter` | `object` | No | Specify the filter criteria to apply to the task list. |
+| `sort_by` | `string` | No | Enter the sort criteria. Accepted values: ASC(field_name) or DESC(field_name). Fields you can sort by include &lt;code&gt;id&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;start_date&lt;/code&gt;, &lt;code&gt;end_date&lt;/code&gt;, &lt;code&gt;completion_percentage&lt;/code&gt;, &lt;code&gt;created_time&lt;/code&gt;, &lt;code&gt;last_modified_time&lt;/code&gt;, &lt;code&gt;created_by&lt;/code&gt; and &lt;code&gt;is_completed&lt;/code&gt;. |
+| `view_id` | `string` | No | Enter the custom view ID. You can obtain it from the [Get Task Custom Views API](tasks/task_custom_view#tasks-task_custom_view-get_task_custom_views_in_project) (the "id" field in the response). |
+| `last_modified_time` | `string` | No | Enter the start date of the task |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    module_name?: tasklist | milestone | projects | task | phase
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  page_count?: number | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  milestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  tasklist?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  prefix?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null,
+    color_hexcode?: string | null,
+    is_closed_type?: boolean | null
+  } | null,
+  priority?: string | null,
+  owners_and_work?: {
+    work_type?: string | null,
+    total_work?: string | null,
+    unit?: string | null,
+    copy_task_duration?: boolean | null,
+    owners?: {
+      zuid?: number | null,
+      zpuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      work_values?: string | null
+    }[] | null,
+    refresh_business_hours?: boolean | null
+  } | null,
+  duration?: {
+    value?: string | null,
+    type?: string | null
+  } | null,
+  completion_percentage?: number | null,
+  sequence?: {
+    sequence?: number | null
+  } | null,
+  depth?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  is_completed?: boolean | null,
+  created_via?: string | null,
+  created_by?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  updated_by?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  billing_type?: string | null,
+  log_hours?: {
+    billable_hours?: string | null,
+    non_billable_hours?: string | null,
+    total_hours?: string | null
+  } | null,
+  association_info?: {
+    has_reminder?: boolean | null,
+    has_recurrence?: boolean | null,
+    has_comments?: boolean | null,
+    has_attachments?: boolean | null,
+    has_forums?: boolean | null,
+    has_subtasks?: boolean | null
+  } | null,
+  start_after?: {
+    value?: string | null,
+    unit?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByPortal
+
+`tasks.listByPortal`
+
+Retrieve all tasks across the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.tasks.listByPortal({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number to retrieve. |
+| `per_page` | `number` | No | Enter the number of entries to display per page. |
+| `filter` | `object` | No | Specify the filter criteria to apply to the task list. |
+| `sort_by` | `string` | No | Enter the sort criteria. Accepted values: ASC(field_name) or DESC(field_name). Fields you can sort by include &lt;code&gt;id&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;start_date&lt;/code&gt;, &lt;code&gt;end_date&lt;/code&gt;, &lt;code&gt;completion_percentage&lt;/code&gt;, &lt;code&gt;created_time&lt;/code&gt;, &lt;code&gt;last_modified_time&lt;/code&gt;, &lt;code&gt;created_by&lt;/code&gt; and &lt;code&gt;is_completed&lt;/code&gt;. |
+| `view_id` | `string` | No | Enter the custom view ID. |
+| `last_modified_time` | `string` | No | Enter the start date of the task |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    module_name?: tasklist | milestone | projects | task | phase
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  page_count?: number | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  milestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  tasklist?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  prefix?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null,
+    color_hexcode?: string | null,
+    is_closed_type?: boolean | null
+  } | null,
+  priority?: string | null,
+  owners_and_work?: {
+    work_type?: string | null,
+    total_work?: string | null,
+    unit?: string | null,
+    copy_task_duration?: boolean | null,
+    owners?: {
+      zuid?: number | null,
+      zpuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      first_name?: string | null,
+      last_name?: string | null
+    }[] | null,
+    refresh_business_hours?: boolean | null
+  } | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  completed_on?: string | null,
+  duration?: {
+    value?: string | null,
+    type?: string | null
+  } | null,
+  completion_percentage?: number | null,
+  sequence?: {
+    sequence?: number | null
+  } | null,
+  depth?: number | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  is_completed?: boolean | null,
+  created_via?: string | null,
+  created_by?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  updated_by?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  billing_type?: string | null,
+  budget_info?: {
+    rate_per_hour?: string | null
+  } | null,
+  log_hours?: {
+    billable_hours?: string | null,
+    non_billable_hours?: string | null,
+    total_hours?: string | null
+  } | null,
+  association_info?: {
+    has_reminder?: boolean | null,
+    has_recurrence?: boolean | null,
+    has_comments?: boolean | null,
+    has_attachments?: boolean | null,
+    has_forums?: boolean | null,
+    has_subtasks?: boolean | null
+  } | null,
+  integrations?: {
+    zoho_desk?: {
+      task_id?: string | null,
+      desk_task_id?: string | null,
+      ticket_id?: string | null,
+      ticket_number?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## makeAsTasklist
+
+`tasks.makeAsTasklist`
+
+to make the parent task as Tasklist.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.makeAsTasklist({
+	portal_id: '123456789',
+	project_id: '123456789',
+	task_id: '123456789',
+	name: 'Zylker Inventory',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `name` | `string` | Yes | Enter the name of the task list |
+| `milestone` | `object` | No | Enter the associated milestone ID. |
+| `flag` | `internal \| external` | No | Set the task list flag. Accepted values: &lt;code&gt;internal&lt;/code&gt;,&lt;code&gt;external&lt;/code&gt; . |
+| `status` | `active \| completed` | No | Enter the status of the task list. |
+| `tags` | `object[]` | No | Enter the tag details. |
+
+<AccordionGroup>
+<Accordion title="milestone full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## move
+
+`tasks.move`
+
+Move a task to a different task list or milestone within a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.move({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `target_tasklist_id` | `string` | No | Identifier of the target task list. You can obtain it from the [Get Task Lists API](task_lists#task_lists-get_all_project_task_lists) (the "id" field in the response). |
+| `target_milestone_id` | `string` | No | Identifier of the target milestone. You can obtain it from the [Get Project Milestones API](phases#phases-get_project_phases) (the "id" field in the response). |
+| `status_mapping` | `object[]` | No | Status Mapping if status not available in the moved layout |
+
+<AccordionGroup>
+<Accordion title="status_mapping full type">
+
+```text
+{
+  old_status?: {
+    id?: string,
+    name?: string,
+    color?: string,
+    type?: open | closed
+  },
+  new_status?: {
+    id?: string,
+    name?: string,
+    color?: string,
+    type?: open | closed
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## reorder
+
+`tasks.reorder`
+
+Update the order of tasks within a task list.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.reorder({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `before` | `string` | No | Enter the ID of the task before which this task should be placed. Provide only one of &lt;code&gt;before&lt;/code&gt;, &lt;code&gt;after&lt;/code&gt;, or &lt;code&gt;position&lt;/code&gt;. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `after` | `string` | No | Enter the ID of the task after which this task should be placed. Provide only one of &lt;code&gt;before&lt;/code&gt;, &lt;code&gt;after&lt;/code&gt;, or &lt;code&gt;position&lt;/code&gt;. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `position` | `first \| last` | No | Relative placement of the task within the task list. Accepted values: &lt;code&gt;first&lt;/code&gt; or &lt;code&gt;last&lt;/code&gt;. Ignored if &lt;code&gt;before&lt;/code&gt; or &lt;code&gt;after&lt;/code&gt; is specified (those take precedence). Applies only to top-level tasks; has no effect on subtasks. If none of &lt;code&gt;before&lt;/code&gt;, &lt;code&gt;after&lt;/code&gt;, or &lt;code&gt;position&lt;/code&gt; are specified, the task retains its current position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## taskCountByProject
+
+`tasks.taskCountByProject`
+
+Displays the total number of tasks associated with each project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.tasks.taskCountByProject({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `view_id` | `string` | No | Id of the Custom View You can obtain it from the [Get Task Custom Views API](tasks/task_custom_view#tasks-task_custom_view-get_task_custom_views_in_project) (the "id" field in the response). |
+| `filter` | `object` | No | Specify the filter criteria to apply to the task count. |
+| `criteria` | `string` | No | Enter the criteria. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    module?: string,
+    field_name?: string,
+    module_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    relative_columns?: {
+      cfid?: number,
+      field_name?: string,
+      offset?: number,
+      unit?: string,
+      prior?: string,
+      is_this_today?: boolean
+    }[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_count` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Modify details of the task in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.update({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `tasklist` | `object` | No | Enter the task list details. Uses the general task list when task list details are not provided; the project must have a general task list or an exception is thrown. To create one, use the [Create Default Task List](task_lists#task_lists-create_default_tasklist) |
+| `parental_info` | `object` | No | Enter parent task details if sub task is need to be created |
+| `name` | `string` | No | Enter the task name |
+| `description` | `string` | No | Enter the task description |
+| `status` | `object` | No | Enter the task status details if not provided default open will be taken |
+| `priority` | `none \| low \| medium \| high` | No | Enter the task priority Possible values are &lt;code&gt;none&lt;/code&gt;,&lt;code&gt;low&lt;/code&gt;,&lt;code&gt;medium&lt;/code&gt;,&lt;code&gt;high&lt;/code&gt; |
+| `start_date` | `string` | No | Enter the start date of the task in ISO 8601 format. Use &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss'Z'&lt;/code&gt; for UTC or &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss[+\|-]HH:mm&lt;/code&gt; for other time zones. |
+| `end_date` | `string` | No | Enter the end date of the task in ISO 8601 format. Use &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss'Z'&lt;/code&gt; for UTC or &lt;code&gt;yyyy-MM-dd'T'HH:mm:ss[+\|-]HH:mm&lt;/code&gt; for other time zones. |
+| `duration` | `object` | No | Enter the duration of the task |
+| `completion_percentage` | `number` | No | Enter the task completion percentage |
+| `billing_type` | `none \| billable \| non_billable` | No | Enter the billing type for the task Possible values are &lt;code&gt;none&lt;/code&gt;,&lt;code&gt;billable&lt;/code&gt;,&lt;code&gt;non_billable&lt;/code&gt; |
+| `attachments` | `string[]` | No | Enter the IDs of files to be uploaded You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. You can pass up to 50 IDs. To get the thirdPartyId, refer to the [WorkDrive API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile) User who does not have upload permission to the folder/team folder can upload file upto 20 MB only. |
+| `owners_and_work` | `object` | No | Enter the task owner name and work details |
+| `tags` | `object[]` | No | Enter the tags for the task |
+| `teams` | `object[]` | No | Add or remove teams associated with the task |
+| `recurrence` | `object` | No | Enter the recurrence details for the task. To remove recurrence from the task, pass an empty object. |
+| `reminder` | `object` | No | Enter the Reminder details of the task |
+| `budget_info` | `object` | No | Enter the Budget details of the task |
+| `color` | `string` | No | Enter the color of the task. |
+| `<field_name>` | `string` | No | Enter the value for a task custom field. Replace `<field_name>` with the custom field's API name in snake_case, as listed in the [Custom Fields Guide](/guides/custom-fields). Note: The type is shown as `String` by default since most basic custom fields accept string values. The actual expected value format and input structure depend on the custom field type. Refer to the [Custom Fields Guide](/guides/custom-fields) for details. |
+| `remove_dependency_lag` | `boolean` | No | Specify whether to forcefully remove the lag from task dependencies. Accepted values: &lt;code&gt;true&lt;/code&gt;, &lt;code&gt;false&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="tasklist full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="parental_info full type">
+
+```text
+{
+  parent_task_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  value: string,
+  type: days | hours
+}
+```
+</Accordion>
+
+<Accordion title="owners_and_work full type">
+
+```text
+{
+  owners?: {
+    add?: {
+      zpuid?: string,
+      zuid?: string,
+      email?: string,
+      work_values?: string
+    }[],
+    remove?: {
+      zpuid?: string,
+      zuid?: string,
+      email?: string
+    }[],
+    zpuid?: string,
+    zuid?: string,
+    email?: string,
+    work_values?: string
+  }[],
+  work_type?: flexible | standard,
+  unit?: string,
+  copy_task_duration?: true | false,
+  refresh_business_hours?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  frequency?: none | daily | weekly | monthly | yearly | after,
+  interval?: number,
+  end_after_occurrences?: string,
+  set_to_previous_businessday?: true | false,
+  next_recurrence_after_close?: true | false,
+  trigger_type?: on_schedule | on_complete | first_to_occur,
+  date_based?: {
+    name?: string,
+    schedule_datetime?: string,
+    repetative_type?: once | daily | weekly | monthly | yearly,
+    time_span?: number,
+    days_of_week?: string[],
+    months_of_year?: string[],
+    repeat_on_type?: number,
+    repeat_on_value?: string,
+    ends_after_type?: none | date | count,
+    ends_after_value?: string,
+    skip_type?: skip | execute | prepone | postpone,
+    mail_to_user?: {
+      zpuid?: string[]
+    },
+    duration_type?: hours | days,
+    no_of_duration?: number,
+    field_name?: string,
+    time?: string
+  },
+  scheduler_based?: {
+    name?: string,
+    schedule_datetime?: string,
+    repetative_type?: once | daily | weekly | monthly | yearly,
+    time_span?: number,
+    days_of_week?: string[],
+    months_of_year?: string[],
+    repeat_on_type?: number,
+    repeat_on_value?: string,
+    ends_after_type?: none | date | count,
+    ends_after_value?: string,
+    skip_type?: skip | execute | prepone | postpone,
+    mail_to_user?: {
+      zpuid?: string[]
+    },
+    duration_type?: hours | days,
+    no_of_duration?: number,
+    field_name?: string,
+    time?: string
+  },
+  retain_comments?: true | false,
+  retain_subtasks?: true | false,
+  retain_config?: {
+    comments?: true | false,
+    billing_type?: true | false,
+    followers?: true | false,
+    description?: true | false,
+    subtasks?: true | false,
+    tags?: true | false,
+    attachments?: true | false,
+    teams?: true | false
+  }
+}
+```
+</Accordion>
+
+<Accordion title="reminder full type">
+
+```text
+{
+  reminder_criteria: none | daily | on | before | after,
+  field_type?: string,
+  custom_date?: string,
+  no_of_duration?: string,
+  time?: string,
+  duration_type?: days | hours,
+  emailtemplate_id?: string,
+  reminder_notify_users: {
+    type: string,
+    values: string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="budget_info full type">
+
+```text
+{
+  rate_per_hour?: number,
+  budget?: string,
+  threshold?: string,
+  hourly_budget?: string,
+  hourly_budget_threshold?: string,
+  revenue_budget?: number,
+  cost_rate_per_hour?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | — |
+| `milestone` | `object \| null` | No | — |
+| `tasklist` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `owners_and_work` | `object \| null` | No | — |
+| `duration` | `object \| null` | No | — |
+| `completion_percentage` | `number \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+| `depth` | `number \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `last_modified_time` | `string \| null` | No | — |
+| `is_completed` | `boolean \| null` | No | — |
+| `created_via` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `billing_type` | `string \| null` | No | — |
+| `log_hours` | `object \| null` | No | — |
+| `association_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="milestone full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasklist full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  color_hexcode?: string | null,
+  is_closed_type?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owners_and_work full type">
+
+```text
+{
+  work_type?: string | null,
+  total_work?: string | null,
+  unit?: string | null,
+  copy_task_duration?: boolean | null,
+  owners?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    work_values?: string | null
+  }[] | null,
+  refresh_business_hours?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duration full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  sequence?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  zuid?: number | null,
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  zuid?: number | null,
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="log_hours full type">
+
+```text
+{
+  billable_hours?: string | null,
+  non_billable_hours?: string | null,
+  total_hours?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="association_info full type">
+
+```text
+{
+  has_reminder?: boolean | null,
+  has_recurrence?: boolean | null,
+  has_comments?: boolean | null,
+  has_attachments?: boolean | null,
+  has_forums?: boolean | null,
+  has_subtasks?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadPdfLogo
+
+`tasks.uploadPdfLogo`
+
+Upload PDF Logo in Zoho Projects.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.tasks.uploadPdfLogo({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `uploadlogo` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="uploadlogo full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+

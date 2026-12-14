@@ -1,0 +1,323 @@
+---
+title: "MailerLite API: Segments"
+sidebarTitle: "Segments"
+description: "MailerLite API reference for Segments: 4 `mailerlite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerLite API reference](/plugins/mailerlite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`segments.delete`
+
+MailerLite delete segments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.segments.delete({ segmentId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## list
+
+`segments.list`
+
+MailerLite list segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  sort?: id | name | total | open_rate | click_rate | created_at | -id | -name | -total | -open_rate | -click_rate | -created_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  total?: number | null,
+  open_rate?: number | {
+    float?: number,
+    string: string
+  } | null,
+  click_rate?: number | {
+    float?: number,
+    string: string
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribers
+
+`segments.subscribers`
+
+MailerLite subscribers segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.segments.subscribers({ segmentId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter[
+    status
+  ]?: active | unsubscribed | unconfirmed | bounced | junk,
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string,
+  status?: active | unsubscribed | unconfirmed | bounced | junk,
+  source?: string | null,
+  sent?: number | null,
+  opens_count?: number | null,
+  clicks_count?: number | null,
+  open_rate?: number | null,
+  click_rate?: number | null,
+  ip_address?: string | null,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  opted_in_at?: string | null,
+  optin_ip?: string | null,
+  deleted_at?: string | null,
+  forget_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: Record<string, string | number | boolean | null>,
+  groups?: {
+    id: string | number,
+    name?: string | null,
+    active_count?: number | null,
+    sent_count?: number | null,
+    opens_count?: number | null,
+    clicks_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    total?: number | null,
+    unsubscribed_count?: number | null,
+    unconfirmed_count?: number | null,
+    bounced_count?: number | null,
+    junk_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+MailerLite update segments.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.segments.update({
+	segmentId: '1',
+	body: { name: 'Active subscribers' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  total?: number | null,
+  open_rate?: number | {
+    float?: number,
+    string: string
+  } | null,
+  click_rate?: number | {
+    float?: number,
+    string: string
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

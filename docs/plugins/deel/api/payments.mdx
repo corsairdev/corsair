@@ -1,0 +1,360 @@
+---
+title: "Deel API: Payments"
+sidebarTitle: "Payments"
+description: "Deel API reference for Payments: 4 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBreakdown
+
+`payments.getBreakdown`
+
+Returns the per-invoice breakdown of a single payment, including the worker each invoice relates to and the amounts. Use it after finding a payment with `payments.list` when invoice or worker detail is needed, since that response does not always include them. Deel scope: accounting:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payments.getBreakdown({ payment_id: '31e6ee40-b66a-5a71-8337-ac1ff8c261a5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | Unique identifier for the payment to retrieve the breakdown. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  work?: string | null,
+  bonus?: string | null,
+  total?: string | null,
+  others?: string | null,
+  currency?: string | null,
+  expenses?: string | null,
+  group_id?: string | string | null,
+  overtime?: string | null,
+  pro_rata?: string | null,
+  approvers?: string | null,
+  frequency?: string | null,
+  adjustment?: string | null,
+  deductions?: string | null,
+  invoice_id?: string | null,
+  commissions?: string | null,
+  contract_id?: string | null | null,
+  approve_date?: string | string | null,
+  payment_date?: string | null,
+  contract_type?: string | null | null,
+  processing_fee?: string | null,
+  contract_country?: string | null,
+  contractor_email?: string | null,
+  payment_currency?: string | null,
+  contractor_pic_url?: string | null | null,
+  contract_start_date?: string | string | null,
+  general_ledger_account?: string | null,
+  total_payment_currency?: string | null,
+  contractor_employee_name?: string | null,
+  contractor_unique_identifier?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatement
+
+`payments.getStatement`
+
+Retrieves a payment statement's status and settlement details. Use it to check whether a statement has been paid, to see which invoices it covers, including any invoices Deel added automatically, and to get where to send the funds: the beneficiary bank account for bank transfers and Mercury, the deposit address for stablecoin, or the account email for Coinbase and Wise. Deel scope: payment-statements:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payments.getStatement({ payment_statement_id: '8bf89587-d258-501a-a785-3b63ad4e5f85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_statement_id` | `string` | Yes | Unique identifier of the payment statement to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null | null,
+  status?: string | null,
+  paid_at?: string | null | null,
+  invoices?: {
+    id?: string | null,
+    label?: string | null | null,
+    amount?: string | null,
+    currency?: string | null,
+    is_auto_added?: boolean | null
+  }[] | null,
+  reference?: string | null | null,
+  amount_due?: string | null | null,
+  created_at?: string | null,
+  payment_method?: string | null | null,
+  balance_applied?: string | null,
+  payment_currency?: string | null | null,
+  beneficiary_details?: {
+    iban?: string | null | null,
+    email?: string | null | null,
+    swift?: string | null | null,
+    address?: string | null | null,
+    country?: string | null | null,
+    network?: string | null | null,
+    bsb_code?: string | null | null,
+    currency?: string | null | null,
+    bank_code?: string | null | null,
+    bank_name?: string | null | null,
+    ifsc_code?: string | null | null,
+    sort_code?: string | null | null,
+    branch_code?: string | null | null,
+    deposit_uri?: string | null | null,
+    account_type?: string | null | null,
+    bank_address?: string | null | null,
+    account_holder?: string | null | null,
+    account_number?: string | null | null,
+    routing_number?: string | null | null,
+    deposit_address?: string | null | null,
+    intermediary_bank?: {
+      swift?: string | null | null,
+      bank_name?: string | null | null
+    } | null | null,
+    ach_routing_number?: string | null | null,
+    wire_routing_number?: string | null | null
+  } | null | null,
+  fee_credits_applied?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+Lists payment statements to Deel with status, totals, currency and payment method, so use it to find payments first. Use `payments.getBreakdown` to retrieve the child invoices and per-worker details breakdown of a payment. Deel scope: accounting:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `string` | No | Filters results to include payments created on or after this date (in ISO 8601 format). |
+| `date_to` | `string` | No | Filters results to include payments created before this date (in ISO 8601 format). |
+| `cursor` | `string` | No | A cursor for pagination. Use the value returned in the 'next_cursor' field to get the next page of results. |
+| `currencies` | `string[]` | No | Filters payments by their currency codes. Can be a single currency code or an array of codes. |
+| `entities` | `(individual \| company)[]` | No | Filters payments by legal entity type (e.g., 'individual' or 'company'). Can be a single entity type or an array. |
+| `statuses` | `(paid \| processing)[]` | No | Filters payments by their status (e.g., 'paid' or 'processing'). Can be a single status type or an array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rows?: {
+    id?: string | null,
+    label?: string | null,
+    total?: string | null,
+    status?: string | null,
+    paid_at?: string | null,
+    timezone?: string | null,
+    total_due?: string | null,
+    created_at?: string | null,
+    deel_reference?: string | null | null,
+    payment_method?: {
+      type?: string | null
+    } | null,
+    payment_currency?: string | null,
+    general_funds_used?: {
+      amount?: string | null,
+      original_amount?: string | null | null,
+      original_currency?: string | null | null
+    } | null,
+    deel_granted_credits_used?: {
+      amount?: string | null,
+      original_amount?: string | null | null,
+      original_currency?: string | null | null
+    } | null,
+    prepaid_billing_credits_used?: {
+      amount?: string | null,
+      original_amount?: string | null | null,
+      original_currency?: string | null | null
+    } | null,
+    eor_early_invoicing_funds_used?: {
+      amount?: string | null,
+      original_amount?: string | null | null,
+      original_currency?: string | null | null
+    } | null
+  }[] | null,
+  total?: number | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payStatement
+
+`payments.payStatement`
+
+Creates a payment statement for the requested invoices and pays it in a single call, instead of creating and paying in two separate steps. The statement is paid by bank transfer unless payment.method names another push method, such as a stablecoin transfer. Use it when all invoices belong in one statement, grouped by statement type and legal entity. Every invoice must also be pending and not already locked in another payment. Submit invoices that span more than one statement in separate calls. Deel scope: payment-statements:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.payments.payStatement({
+	data: {
+		payment: { currency: 'USD' },
+		invoice_ids: ['7568acf4-42f7-59f7-9a88-c6fa3c51dbbc'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Unique key that makes the request idempotent. Replaying the same key returns the original response without creating a duplicate statement. Reusing a key with a different body returns 409 idempotency_conflict. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payment: {
+    method?: BANK_TRANSFER | STABLECOIN_TRANSFER,
+    country?: string,
+    network?: ETHEREUM | BASE | SOLANA | POLYGON | TRON,
+    currency: string
+  },
+  invoice_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `idempotency_key` | `string \| null` | No | The Idempotency-Key the plugin sent (yours, or one it made). Send it again as `idempotency_key` to repeat this call without doing it twice. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null | null,
+  status?: string | null,
+  paid_at?: string | null | null,
+  invoices?: {
+    id?: string | null,
+    label?: string | null | null,
+    amount?: string | null,
+    currency?: string | null,
+    is_auto_added?: boolean | null
+  }[] | null,
+  reference?: string | null | null,
+  amount_due?: string | null | null,
+  created_at?: string | null,
+  payment_method?: string | null | null,
+  balance_applied?: string | null,
+  payment_currency?: string | null | null,
+  beneficiary_details?: {
+    iban?: string | null | null,
+    email?: string | null | null,
+    swift?: string | null | null,
+    address?: string | null | null,
+    country?: string | null | null,
+    network?: string | null | null,
+    bsb_code?: string | null | null,
+    currency?: string | null | null,
+    bank_code?: string | null | null,
+    bank_name?: string | null | null,
+    ifsc_code?: string | null | null,
+    sort_code?: string | null | null,
+    branch_code?: string | null | null,
+    deposit_uri?: string | null | null,
+    account_type?: string | null | null,
+    bank_address?: string | null | null,
+    account_holder?: string | null | null,
+    account_number?: string | null | null,
+    routing_number?: string | null | null,
+    deposit_address?: string | null | null,
+    intermediary_bank?: {
+      swift?: string | null | null,
+      bank_name?: string | null | null
+    } | null | null,
+    ach_routing_number?: string | null | null,
+    wire_routing_number?: string | null | null
+  } | null | null,
+  fee_credits_applied?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

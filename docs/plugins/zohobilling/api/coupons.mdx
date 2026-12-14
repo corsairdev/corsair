@@ -1,0 +1,541 @@
+---
+title: "Zoho Billing API: Coupons"
+sidebarTitle: "Coupons"
+description: "Zoho Billing API reference for Coupons: 11 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkMarkSetsAsActive
+
+`coupons.bulkMarkSetsAsActive`
+
+Bulk mark coupon sets as active.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.coupons.bulkMarkSetsAsActive({ coupon_ids: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_ids` | `string` | Yes | Comma-separated IDs of the coupon sets to mark as active. Maximum 200 IDs allowed. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## bulkMarkSetsAsInactive
+
+`coupons.bulkMarkSetsAsInactive`
+
+Bulk mark coupon sets as inactive.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.coupons.bulkMarkSetsAsInactive({ coupon_ids: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_ids` | `string` | Yes | Comma-separated IDs of the coupon sets to mark as inactive. Maximum 200 IDs allowed. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`coupons.create`
+
+Create an coupon in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.coupons.create({
+	coupon_code: 'summer',
+	name: 'Monthly plan',
+	type: 'one_time',
+	duration: 1,
+	discount_by: 'Zylker Orders',
+	product_id: '3888833000000114027',
+	addons: [{ addon_code: 'support' }],
+	plans: [{ plan_code: 'monthly' }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `coupon_code` | `string` | Yes | Unique string of your choice which lets you identify this coupon. |
+| `name` | `string` | Yes | Name of the coupon to be displayed in the interface and invoices. |
+| `description` | `string` | No | A small description about the coupon. |
+| `type` | `one_time \| duration \| forever` | Yes | This indicates whether the coupon is to be applied only once, particular number of times or every time an invoice is raised for the subscription. It can either be &lt;code&gt;one_time&lt;/code&gt;, &lt;code&gt;duration&lt;/code&gt;, &lt;code&gt;forever&lt;/code&gt;. |
+| `duration` | `number` | Yes | This indicates the number of times the coupon has to applied to the invoices generated for a particular subscription. |
+| `discount_by` | `string` | Yes | Percentage off or Flat rate discounts can be offered. The value can either be &lt;code&gt;flat&lt;/code&gt; or &lt;code&gt;percentage&lt;/code&gt;. |
+| `discount_value` | `number` | No | Represents the coupon discount value, applied as either a percentage or a flat amount based on discount_by, and deducted from the total price of applicable plans/addons.For percentage discounts, the value should include the % symbol (e.g., 10%).For example,on Rs.1000,a 10% discount results in Rs.900,while a flat Rs.200 discount results in Rs.800. |
+| `product_id` | `string` | Yes | The Product ID of the product for which the coupon has to be created. |
+| `max_redemption` | `number` | No | Maximum number of subscriptions the coupon can be used for. The status of the coupon will be changed to &lt;code&gt;maxed_out&lt;/code&gt; once this limit is reached. |
+| `expiry_at` | `string` | No | Date on which the coupon expires. The coupon cannot be applied to new subscriptions after this date. However, coupons with &lt;code&gt;type&lt;/code&gt;=&lt;code&gt;forever&lt;/code&gt; already applied to subscriptions can still be redeemed. |
+| `apply_to_plans` | `string` | No | The coupon can be applied to all existing plans, selected plans or none of the existing plans. The values can be &lt;code&gt;all&lt;/code&gt;, &lt;code&gt;none&lt;/code&gt; or &lt;code&gt;select&lt;/code&gt;. |
+| `plans` | `object[]` | Yes | List of plans that the coupon needs to be associated with. If a coupon is to be associated with only two plans - "basic" and "professional", then &lt;code&gt;apply_to_plans&lt;/code&gt; is set to be selected. Only the plan codes of the plans that need to be associated with the coupon are required. |
+| `apply_to_addons` | `string` | No | The coupon can be applied to all one-time addons,all recurring addons,all addons, selected addons or none of the existing addons. The values can be &lt;code&gt;all_addons&lt;/code&gt;, &lt;code&gt;all_recurring&lt;/code&gt;,&lt;code&gt;all_onetime&lt;/code&gt;, &lt;code&gt;none&lt;/code&gt; or &lt;code&gt;select&lt;/code&gt;. |
+| `addons` | `object[]` | Yes | List of addons that the coupon needs to be associated with. If a coupon is to be associated with only two addons - "Email Basic" and "Email Professional", then &lt;code&gt;apply_to_addons&lt;/code&gt; is set to be selected. Only the addon codes of the addons that need to be associated with the coupon are required. |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```text
+{
+  plan_code: string
+}[]
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  addon_code: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `coupon` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  coupon_code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  status?: string | null,
+  discount_by?: string | null,
+  discount_value?: number | null,
+  product_id?: string | null,
+  max_redemption?: number | null,
+  redemption_count?: number | null,
+  expiry_at?: string | null,
+  apply_to_plans?: string | null,
+  plans?: {
+    plan_code?: string | null,
+    name?: any | null
+  }[] | null,
+  apply_to_addons?: string | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null
+  }[] | null,
+  created_time?: string | null,
+  updated_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`coupons.delete`
+
+Delete a coupon in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.coupons.delete({ coupon_code: 'summer', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_code` | `string` | Yes | Unique code of a coupon. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`coupons.get`
+
+Retrieve a coupon in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.coupons.get({ coupon_code: 'summer', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_code` | `string` | Yes | Unique code of a coupon. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `coupon` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  coupon_code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  status?: string | null,
+  discount_by?: string | null,
+  discount_value?: number | null,
+  product_id?: string | null,
+  max_redemption?: number | null,
+  redemption_count?: number | null,
+  expiry_at?: string | null,
+  apply_to_plans?: string | null,
+  plans?: {
+    plan_code?: string | null,
+    name?: any | null
+  }[] | null,
+  apply_to_addons?: string | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null
+  }[] | null,
+  created_time?: string | null,
+  updated_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`coupons.list`
+
+List all coupons in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.coupons.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `filter_by` | `CouponStatus.All \| CouponStatus.ACTIVE \| CouponStatus.INACTIVE \| CouponStatus.EXPIRED` | No | Filter coupons by status. |
+| `product_id` | `string` | No | To list Coupons of a particular product use the parameter &lt;code&gt;product_id&lt;/code&gt;. |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `coupons` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coupons full type">
+
+```text
+{
+  coupon_code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  status?: string | null,
+  discount_by?: string | null,
+  discount_value?: number | null,
+  product_id?: string | null,
+  max_redemption?: number | null,
+  redemption_count?: number | null,
+  expiry_at?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsActive
+
+`coupons.markAsActive`
+
+Mark as active in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.coupons.markAsActive({ coupon_code: 'summer', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_code` | `string` | Yes | Unique code of a coupon. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markAsInactive
+
+`coupons.markAsInactive`
+
+Mark as inactive in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.coupons.markAsInactive({ coupon_code: 'summer', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_code` | `string` | Yes | Unique code of a coupon. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markSetAsActive
+
+`coupons.markSetAsActive`
+
+Mark coupon set as active.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.coupons.markSetAsActive({ coupon_set_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_set_id` | `string` | Yes | ID of the coupon set. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markSetAsInactive
+
+`coupons.markSetAsInactive`
+
+Mark coupon set as inactive.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.coupons.markSetAsInactive({ coupon_set_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_set_id` | `string` | Yes | ID of the coupon set. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`coupons.update`
+
+Update a coupon in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.coupons.update({ coupon_code: 'summer', name: 'Monthly plan', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon_code` | `string` | Yes | Unique code of a coupon. |
+| `organization_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the coupon to be displayed in the interface and invoices. |
+| `description` | `string` | No | A small description about the coupon. |
+| `max_redemption` | `number` | No | Maximum number of subscriptions the coupon can be used for. The status of the coupon will be changed to &lt;code&gt;maxed_out&lt;/code&gt; once this limit is reached. |
+| `expiry_at` | `string` | No | Date on which the coupon expires. The coupon cannot be applied to new subscriptions after this date. However, coupons with &lt;code&gt;type&lt;/code&gt;=&lt;code&gt;forever&lt;/code&gt; already applied to subscriptions can still be redeemed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `coupon` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coupon full type">
+
+```text
+{
+  coupon_code?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  status?: string | null,
+  discount_by?: string | null,
+  discount_value?: number | null,
+  product_id?: string | null,
+  max_redemption?: number | null,
+  redemption_count?: number | null,
+  expiry_at?: string | null,
+  apply_to_plans?: string | null,
+  plans?: {
+    plan_code?: string | null,
+    name?: any | null
+  }[] | null,
+  apply_to_addons?: string | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null
+  }[] | null,
+  created_time?: string | null,
+  updated_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

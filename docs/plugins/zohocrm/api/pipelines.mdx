@@ -1,0 +1,560 @@
+---
+title: "Zoho CRM API: Pipelines"
+sidebarTitle: "Pipelines"
+description: "Zoho CRM API reference for Pipelines: 8 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pipelines.create`
+
+Pipeline. Create a new pipeline for the specified Deals layout by providing a pipeline display label and one or more mapped stages.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.pipelines.create({
+	layout_id: '4876876000000333001',
+	pipeline: [{
+		display_value: 'example',
+		maps: [{ id: '4876876000000333001' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layout_id` | `string` | Yes | Specify the Layout ID of the Deals module. Use the [Get Layouts Metadata API](layouts.yaml#$.paths./settings/layouts.get) to retrieve the Layout ID. |
+| `pipeline` | `object[]` | Yes | Array of pipeline picklist configurations to create or update. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  display_value: string,
+  default?: boolean,
+  maps: {
+    id: string,
+    display_value?: string,
+    sequence_number?: number | string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline` | `object[] \| null` | No | Array of individual success responses matching the request pipeline items. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`pipelines.get`
+
+Specific Pipeline. Retrieve a specific pipeline by pipeline ID for the specified Deals layout.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.pipelines.get({ layout_id: '4876876000000333001', pipelineIdentifier: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layout_id` | `string` | Yes | Specify the Layout ID of the Deals module. Use the [Get Layouts Metadata API](layouts.yaml#$.paths./settings/layouts.get) to retrieve the Layout ID. |
+| `pipelineIdentifier` | `string` | Yes | Specify the Pipeline ID. Use the [Get Pipeline API](pipeline.yaml#$.paths./settings/pipeline.get) to get the Pipeline ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pipeline?: {
+    display_value?: string | null,
+    default?: boolean | null,
+    maps?: {
+      display_value?: string | null,
+      sequence_number?: number | null,
+      colour_code?: string | null,
+      forecast_category?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      actual_value?: string | null,
+      id?: string | null,
+      forecast_type?: string | null
+    }[] | null,
+    actual_value?: string | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`pipelines.list`
+
+Pipelines. Retrieve all pipelines available for the specified Deals layout. Use the required layout_id query parameter to identify the layout.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.pipelines.list({ layout_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layout_id` | `string` | Yes | Specify the Layout ID of the Deals module. Use the [Get Layouts Metadata API](layouts.yaml#$.paths./settings/layouts.get) to retrieve the Layout ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pipeline?: {
+    display_value?: string | null,
+    default?: boolean | null,
+    maps?: {
+      display_value?: string | null,
+      sequence_number?: number | null,
+      colour_code?: string | null,
+      forecast_category?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      actual_value?: string | null,
+      id?: string | null,
+      forecast_type?: string | null
+    }[] | null,
+    actual_value?: string | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`pipelines.replace`
+
+Pipeline. Update or replace a specific pipeline identified by the path ID for the specified layout.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.pipelines.replace({
+	pipelineIdentifier: 'example',
+	layout_id: '4876876000000333001',
+	pipeline: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineIdentifier` | `string` | Yes | Specify the Pipeline ID. Use the [Get Pipeline API](pipeline.yaml#$.paths./settings/pipeline.get) to get the Pipeline ID. |
+| `layout_id` | `string` | Yes | Specify the Layout ID of the Deals module. Use the [Get Layouts Metadata API](layouts.yaml#$.paths./settings/layouts.get) to retrieve the Layout ID. |
+| `pipeline` | `object[]` | Yes | Array of pipeline picklist configurations to create or update. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  display_value?: string,
+  _delete?: {
+    permanent: any | null
+  },
+  default?: boolean,
+  maps?: {
+    id: string,
+    display_value?: string,
+    _delete?: {
+      permanent: any | null
+    },
+    sequence_number?: number | string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline` | `object[] \| null` | No | Array of individual success responses matching the request pipeline items. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceMany
+
+`pipelines.replaceMany`
+
+Pipeline. Update, or delete a pipeline for the specified layout using the supplied pipeline configuration in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.pipelines.replaceMany({
+	layout_id: '4876876000000333001',
+	pipeline: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layout_id` | `string` | Yes | Specify the Layout ID of the Deals module. Use the [Get Layouts Metadata API](layouts.yaml#$.paths./settings/layouts.get) to retrieve the Layout ID. |
+| `pipeline` | `object[]` | Yes | Array of pipeline picklist configurations to create or update. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  id: string,
+  display_value?: string,
+  _delete?: {
+    permanent: any | null
+  },
+  default?: boolean,
+  maps?: {
+    id: string,
+    display_value?: string,
+    _delete?: {
+      permanent: any | null
+    },
+    sequence_number?: number | string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline` | `object[] \| null` | No | Array of individual success responses matching the request pipeline items. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transferAndDelete
+
+`pipelines.transferAndDelete`
+
+Transfer Pipeline. Transfer records and stage mappings from one pipeline to another in the specified layout, and delete the source pipeline after the transfer is scheduled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.pipelines.transferAndDelete({
+	layout_id: '4876876000000333001',
+	transfer_pipeline: [{
+		pipeline: { from: 'example', to: 'example' },
+		stages: [{ from: 'example', to: 'example' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layout_id` | `string` | Yes | Specify the Layout ID of the Deals module. Use the [Get Layouts Metadata API](layouts.yaml#$.paths./settings/layouts.get) to retrieve the Layout ID. |
+| `transfer_pipeline` | `object[]` | Yes | Array of pipeline transfer mappings showing source and target configurations. |
+
+<AccordionGroup>
+<Accordion title="transfer_pipeline full type">
+
+```text
+{
+  pipeline: {
+    from: string,
+    to: string
+  },
+  stages: {
+    from: string,
+    to: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transfer_pipeline` | `object[] \| null` | No | Array of pipeline transfer scheduling results maintaining 1:1 correspondence with request. |
+
+<AccordionGroup>
+<Accordion title="transfer_pipeline full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    job_id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pipelines.update`
+
+Pipeline. Update or delete a specific pipeline identified by the path ID within the specified layout.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.pipelines.update({
+	pipelineIdentifier: 'example',
+	layout_id: '4876876000000333001',
+	pipeline: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelineIdentifier` | `string` | Yes | Specify the Pipeline ID. Use the [Get Pipeline API](pipeline.yaml#$.paths./settings/pipeline.get) to get the Pipeline ID. |
+| `layout_id` | `string` | Yes | Specify the Layout ID of the Deals module. Use the [Get Layouts Metadata API](layouts.yaml#$.paths./settings/layouts.get) to retrieve the Layout ID. |
+| `pipeline` | `object[]` | Yes | Array of pipeline picklist configurations to create or update. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  display_value?: string,
+  _delete?: {
+    permanent: any | null
+  },
+  default?: boolean,
+  maps?: {
+    id: string,
+    display_value?: string,
+    _delete?: {
+      permanent: any | null
+    },
+    sequence_number?: number | string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline` | `object[] \| null` | No | Array of individual success responses matching the request pipeline items. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`pipelines.updateMany`
+
+Pipeline. Update or delete a pipeline for the specified layout using a request body that identifies the pipeline and its stage mappings.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.pipelines.updateMany({
+	layout_id: '4876876000000333001',
+	pipeline: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layout_id` | `string` | Yes | Specify the Layout ID of the Deals module. Use the [Get Layouts Metadata API](layouts.yaml#$.paths./settings/layouts.get) to retrieve the Layout ID. |
+| `pipeline` | `object[]` | Yes | Array of pipeline picklist configurations to create or update. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  id: string,
+  display_value?: string,
+  _delete?: {
+    permanent: any | null
+  },
+  default?: boolean,
+  maps?: {
+    id: string,
+    display_value?: string,
+    _delete?: {
+      permanent: any | null
+    },
+    sequence_number?: number | string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline` | `object[] \| null` | No | Array of individual success responses matching the request pipeline items. |
+
+<AccordionGroup>
+<Accordion title="pipeline full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

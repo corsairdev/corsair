@@ -1,0 +1,1789 @@
+---
+title: "Slack API: Channels"
+sidebarTitle: "Channels"
+description: "Slack API reference for Channels: 29 `slack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptSharedInvite
+
+`channels.acceptSharedInvite`
+
+Accepts an invitation to a Slack Connect channel.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.acceptSharedInvite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_name` | `string` | Yes | Name of the channel. If the channel does not exist already in your workspace, this name is the one that the channel will take. Example: puppies-r-us. |
+| `is_private` | `boolean` | No | Whether the channel should be private. Example: true. |
+| `free_trial_accepted` | `boolean` | No | Whether you'd like to use your workspace's free trial to begin using Slack Connect. |
+| `invite_id` | `string` | No | ID of the invite that you’d like to accept. Must provide either `invite_id` or `channel_id`. See the `shared_channel_invite_received` event payload for more details on how to retrieve the ID of the invitation. |
+| `channel_id` | `string` | No | ID of the channel that you'd like to accept. Must provide either `invite_id` or `channel_id`. |
+| `team_id` | `string` | No | The ID of the workspace to accept the channel in. If an org-level token is used to call this method, the `team_id` argument is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `implicit_approval` | `boolean \| null` | No | — |
+| `channel_id` | `string \| number \| null` | No | — |
+| `invite_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## approveSharedInvite
+
+`channels.approveSharedInvite`
+
+Approves an invitation to a Slack Connect channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.approveSharedInvite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `string` | Yes | ID of the shared channel invite to approve |
+| `target_team` | `string` | No | The team or enterprise ID of the receiving party involved in the invitation you are approving |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## archive
+
+`channels.archive`
+
+Archive a Slack channel
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.channels.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## close
+
+`channels.close`
+
+Close a direct message or multi-party DM
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.close({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `no_op` | `boolean` | No | — |
+| `already_closed` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`channels.create`
+
+Create a new Slack channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `is_private` | `boolean` | No | — |
+| `team_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_channel?: boolean,
+  is_group?: boolean,
+  is_im?: boolean,
+  is_mpim?: boolean,
+  is_private?: boolean,
+  created?: number,
+  is_archived?: boolean,
+  is_general?: boolean,
+  unlinked?: number,
+  name_normalized?: string,
+  is_shared?: boolean,
+  is_org_shared?: boolean,
+  is_pending_ext_shared?: boolean,
+  pending_shared?: string[],
+  context_team_id?: string,
+  updated?: number,
+  creator?: string,
+  is_member?: boolean,
+  num_members?: number,
+  topic?: {
+    value: string,
+    creator: string,
+    last_set: number
+  },
+  purpose?: {
+    value: string,
+    creator: string,
+    last_set: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCanvas
+
+`channels.createCanvas`
+
+Create a channel canvas for a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.createCanvas({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel ID of the channel the canvas will be tabbed in. |
+| `document_content` | `object \| string` | No | Structure describing the type and value of the content to create. The markdown content is limited to 1 MiB (1,048,576 characters). |
+| `title` | `string` | No | Title of the newly created canvas Example: The Coolest Title Ever. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+<AccordionGroup>
+<Accordion title="document_content full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `canvas_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## declineSharedInvite
+
+`channels.declineSharedInvite`
+
+Declines a Slack Connect channel invite.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.declineSharedInvite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `string` | Yes | ID of the Slack Connect invite to decline. Subscribe to the `shared_channel_invite_accepted` event to receive IDs of Slack Connect channel invites that have been accepted and are awaiting approval. |
+| `target_team` | `string` | No | The team or enterprise id of the other party involved in the invitation you are declining |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## externalInvitePermissionsSet
+
+`channels.externalInvitePermissionsSet`
+
+Upgrade or downgrade Slack Connect channel permissions between 'can post only' and 'can post and invite'.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.externalInvitePermissionsSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | The channel ID to change external invite permissions for Example: C123456. |
+| `target_team` | `string` | Yes | The encoded team ID of the target team. Must be in the specified channel. Example: T726G27TT. |
+| `action` | `upgrade \| downgrade` | Yes | Type of action to be taken: upgrade or downgrade Example: upgrade. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`channels.get`
+
+Get info about a channel
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.channels.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `include_locale` | `boolean` | No | — |
+| `include_num_members` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_channel?: boolean,
+  is_group?: boolean,
+  is_im?: boolean,
+  is_mpim?: boolean,
+  is_private?: boolean,
+  created?: number,
+  is_archived?: boolean,
+  is_general?: boolean,
+  unlinked?: number,
+  name_normalized?: string,
+  is_shared?: boolean,
+  is_org_shared?: boolean,
+  is_pending_ext_shared?: boolean,
+  pending_shared?: string[],
+  context_team_id?: string,
+  updated?: number,
+  creator?: string,
+  is_member?: boolean,
+  num_members?: number,
+  topic?: {
+    value: string,
+    creator: string,
+    last_set: number
+  },
+  purpose?: {
+    value: string,
+    creator: string,
+    last_set: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`channels.getHistory`
+
+Top-level messages of one conversation. Thread replies are not included; use channels.getReplies.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.channels.getHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | Conversation id such as C0123ABCD, not the name. channels.list and channels.listMine return ids. |
+| `latest` | `string` | No | Unix timestamp such as "1700000000.000000", not an ISO date. Only messages before it. |
+| `oldest` | `string` | No | Unix timestamp such as "1700000000.000000", not an ISO date. Only messages after it. |
+| `inclusive` | `boolean` | No | Also return messages at exactly oldest or latest. Ignored unless one is set. |
+| `include_all_metadata` | `boolean` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | Default 100, at most 999. A page can be shorter; follow the cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `messages` | `object[]` | No | — |
+| `has_more` | `boolean` | No | — |
+| `pin_count` | `number` | No | — |
+| `channel_actions_count` | `number` | No | — |
+| `channel_actions_ts` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string,
+  subtype?: string,
+  text?: string,
+  ts?: string,
+  user?: string,
+  bot_id?: string,
+  app_id?: string,
+  team?: string,
+  username?: string,
+  icons?: {
+    emoji?: string,
+    image_36?: string,
+    image_48?: string,
+    image_72?: string
+  },
+  blocks?: {
+    type: string
+  }[],
+  attachments?: Record<string, any>[],
+  thread_ts?: string,
+  parent_user_id?: string,
+  reply_count?: number,
+  reply_users_count?: number,
+  latest_reply?: string,
+  reply_users?: string[],
+  is_locked?: boolean,
+  subscribed?: boolean,
+  reactions?: {
+    name: string,
+    count: number,
+    users: string[]
+  }[],
+  edited?: {
+    user: string,
+    ts: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMembers
+
+`channels.getMembers`
+
+List members of a channel
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.channels.getMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `members` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReplies
+
+`channels.getReplies`
+
+Messages of one thread. ts is the parent message's ts, from channels.getHistory or messages.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.channels.getReplies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | Conversation id such as C0123ABCD, not the name. |
+| `ts` | `string` | Yes | ts of the thread parent, or of a message in the thread, e.g. "1700000000.000100". With no replies only that message comes back. |
+| `latest` | `string` | No | Unix timestamp such as "1700000000.000000". Only messages before it. |
+| `oldest` | `string` | No | Unix timestamp such as "1700000000.000000". Only messages after it. |
+| `inclusive` | `boolean` | No | Also return messages at exactly oldest or latest. Ignored unless one is set. |
+| `include_all_metadata` | `boolean` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | Default 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `messages` | `object[]` | No | — |
+| `has_more` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string,
+  subtype?: string,
+  text?: string,
+  ts?: string,
+  user?: string,
+  bot_id?: string,
+  app_id?: string,
+  team?: string,
+  username?: string,
+  icons?: {
+    emoji?: string,
+    image_36?: string,
+    image_48?: string,
+    image_72?: string
+  },
+  blocks?: {
+    type: string
+  }[],
+  attachments?: Record<string, any>[],
+  thread_ts?: string,
+  parent_user_id?: string,
+  reply_count?: number,
+  reply_users_count?: number,
+  latest_reply?: string,
+  reply_users?: string[],
+  is_locked?: boolean,
+  subscribed?: boolean,
+  reactions?: {
+    name: string,
+    count: number,
+    users: string[]
+  }[],
+  edited?: {
+    user: string,
+    ts: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`channels.invite`
+
+Invite users to a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.invite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `users` | `string` | Yes | — |
+| `force` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_channel?: boolean,
+  is_group?: boolean,
+  is_im?: boolean,
+  is_mpim?: boolean,
+  is_private?: boolean,
+  created?: number,
+  is_archived?: boolean,
+  is_general?: boolean,
+  unlinked?: number,
+  name_normalized?: string,
+  is_shared?: boolean,
+  is_org_shared?: boolean,
+  is_pending_ext_shared?: boolean,
+  pending_shared?: string[],
+  context_team_id?: string,
+  updated?: number,
+  creator?: string,
+  is_member?: boolean,
+  num_members?: number,
+  topic?: {
+    value: string,
+    creator: string,
+    last_set: number
+  },
+  purpose?: {
+    value: string,
+    creator: string,
+    last_set: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteShared
+
+`channels.inviteShared`
+
+Sends an invitation to a Slack Connect channel
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.channels.inviteShared({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | ID of the channel on your team that you'd like to share |
+| `emails` | `any[] \| string` | No | Optional email to receive this invite. Either `emails` or `user_ids` must be provided. Only one email or one user ID may be invited at a time. |
+| `user_ids` | `any[] \| string` | No | Optional user\\_id to receive this invite. Either `emails` or `user_ids` must be provided. Only one email or one user ID may be invited at a time. |
+| `external_limited` | `boolean` | No | Optional boolean on whether invite is to an external limited member. Defaults to `true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `invite_id` | `string \| number \| null` | No | — |
+| `is_legacy_shared_channel` | `boolean \| null` | No | — |
+
+
+
+---
+
+## join
+
+`channels.join`
+
+Join a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.join({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `object` | No | — |
+| `warning` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_channel?: boolean,
+  is_group?: boolean,
+  is_im?: boolean,
+  is_mpim?: boolean,
+  is_private?: boolean,
+  created?: number,
+  is_archived?: boolean,
+  is_general?: boolean,
+  unlinked?: number,
+  name_normalized?: string,
+  is_shared?: boolean,
+  is_org_shared?: boolean,
+  is_pending_ext_shared?: boolean,
+  pending_shared?: string[],
+  context_team_id?: string,
+  updated?: number,
+  creator?: string,
+  is_member?: boolean,
+  num_members?: number,
+  topic?: {
+    value: string,
+    creator: string,
+    last_set: number
+  },
+  purpose?: {
+    value: string,
+    creator: string,
+    last_set: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kick
+
+`channels.kick`
+
+Remove a user from a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.kick({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `user` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leave
+
+`channels.leave`
+
+Leave a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.leave({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `not_in_channel` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`channels.list`
+
+List channels the app can see. Public only unless types includes private_channel, which adds private ones the app was added to. channels.listMine lists a user's own conversations
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.channels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude_archived` | `boolean` | No | — |
+| `types` | `string` | No | Comma-separated: public_channel, private_channel, mpim, im. Slack returns only public_channel when omitted, so pass "public_channel,private_channel" to include private ones. |
+| `team_id` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channels` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_channel?: boolean,
+  is_group?: boolean,
+  is_im?: boolean,
+  is_mpim?: boolean,
+  is_private?: boolean,
+  created?: number,
+  is_archived?: boolean,
+  is_general?: boolean,
+  unlinked?: number,
+  name_normalized?: string,
+  is_shared?: boolean,
+  is_org_shared?: boolean,
+  is_pending_ext_shared?: boolean,
+  pending_shared?: string[],
+  context_team_id?: string,
+  updated?: number,
+  creator?: string,
+  is_member?: boolean,
+  num_members?: number,
+  topic?: {
+    value: string,
+    creator: string,
+    last_set: number
+  },
+  purpose?: {
+    value: string,
+    creator: string,
+    last_set: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConnectInvites
+
+`channels.listConnectInvites`
+
+Lists shared channel invites that have been generated or received but have not been approved by all parties
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.channels.listConnectInvites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | No | Encoded team id for the workspace to retrieve invites for, required if org token is used |
+| `count` | `number` | No | Maximum number of invites to return |
+| `cursor` | `string` | No | Set to `next_cursor` returned by previous call to list items in subsequent page Example: 5c3e53d5. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## listMine
+
+`channels.listMine`
+
+List the conversations the connected user is in. Public only unless types includes private_channel, mpim or im. Needs a user token; with only a bot token it lists the bot's conversations
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.channels.listMine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | No | — |
+| `types` | `string` | No | Comma-separated: public_channel, private_channel, mpim, im. Slack returns only public_channel when omitted, so pass "public_channel,private_channel" to include private ones. |
+| `exclude_archived` | `boolean` | No | — |
+| `team_id` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channels` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_channel?: boolean,
+  is_group?: boolean,
+  is_im?: boolean,
+  is_mpim?: boolean,
+  is_private?: boolean,
+  created?: number,
+  is_archived?: boolean,
+  is_general?: boolean,
+  unlinked?: number,
+  name_normalized?: string,
+  is_shared?: boolean,
+  is_org_shared?: boolean,
+  is_pending_ext_shared?: boolean,
+  pending_shared?: string[],
+  context_team_id?: string,
+  updated?: number,
+  creator?: string,
+  is_member?: boolean,
+  num_members?: number,
+  topic?: {
+    value: string,
+    creator: string,
+    last_set: number
+  },
+  purpose?: {
+    value: string,
+    creator: string,
+    last_set: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`channels.markRead`
+
+Sets the read cursor in a channel. Moves the person's read cursor in the conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.markRead({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | Channel or conversation to set the read cursor for. Example: C012345678. |
+| `ts` | `string` | Yes | Unique identifier of message you want marked as most recently seen in this conversation. Example: 1593473566.000200. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## open
+
+`channels.open`
+
+Open a direct message or multi-party DM
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.open({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | No | — |
+| `users` | `string` | No | — |
+| `prevent_creation` | `boolean` | No | — |
+| `return_im` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `object` | No | — |
+| `no_op` | `boolean` | No | — |
+| `already_open` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_channel?: boolean,
+  is_group?: boolean,
+  is_im?: boolean,
+  is_mpim?: boolean,
+  is_private?: boolean,
+  created?: number,
+  is_archived?: boolean,
+  is_general?: boolean,
+  unlinked?: number,
+  name_normalized?: string,
+  is_shared?: boolean,
+  is_org_shared?: boolean,
+  is_pending_ext_shared?: boolean,
+  pending_shared?: string[],
+  context_team_id?: string,
+  updated?: number,
+  creator?: string,
+  is_member?: boolean,
+  num_members?: number,
+  topic?: {
+    value: string,
+    creator: string,
+    last_set: number
+  },
+  purpose?: {
+    value: string,
+    creator: string,
+    last_set: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`channels.rename`
+
+Rename a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.rename({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_channel?: boolean,
+  is_group?: boolean,
+  is_im?: boolean,
+  is_mpim?: boolean,
+  is_private?: boolean,
+  created?: number,
+  is_archived?: boolean,
+  is_general?: boolean,
+  unlinked?: number,
+  name_normalized?: string,
+  is_shared?: boolean,
+  is_org_shared?: boolean,
+  is_pending_ext_shared?: boolean,
+  pending_shared?: string[],
+  context_team_id?: string,
+  updated?: number,
+  creator?: string,
+  is_member?: boolean,
+  num_members?: number,
+  topic?: {
+    value: string,
+    creator: string,
+    last_set: number
+  },
+  purpose?: {
+    value: string,
+    creator: string,
+    last_set: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestSharedInviteApprove
+
+`channels.requestSharedInviteApprove`
+
+Approves a request to add an external user to a channel and sends them a Slack Connect invite
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.requestSharedInviteApprove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `string` | Yes | ID of the requested shared channel invite to approve. |
+| `is_external_limited` | `boolean` | No | Optional boolean on whether the invited team will have post-only permissions in the channel. Will override the value on the requested invite. |
+| `channel_id` | `string` | No | Optional channel\\_id to which external user will be invited to. Will override the value on the requested invite. |
+| `message` | `object \| string` | No | Object describing the text to send along with the invite. If this object is specified, both `text` and `is_override` are required properties. If `is_override` is set to `true`, `text` will override the original invitation message. Otherwise, `text` will be appended to the original invitation message. The total length of the message cannot exceed 560 characters. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `invite_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## requestSharedInviteDeny
+
+`channels.requestSharedInviteDeny`
+
+Denies a request to invite an external user to a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.requestSharedInviteDeny({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `string` | Yes | ID of the requested shared channel invite to deny. |
+| `message` | `string` | No | Optional message explaining why the request to invite was denied. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `invite_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## requestSharedInviteList
+
+`channels.requestSharedInviteList`
+
+Lists requests to add external users to channels with ability to filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.channels.requestSharedInviteList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | Optional filter to return invitation requests for the inviting user. |
+| `include_expired` | `boolean` | No | When true expired invitation requests will be returned, otherwise they will be excluded |
+| `include_approved` | `boolean` | No | When true approved invitation requests will be returned, otherwise they will be excluded |
+| `include_denied` | `boolean` | No | When true denied invitation requests will be returned, otherwise they will be excluded |
+| `invite_ids` | `any[] \| string` | No | An optional list of invitation ids to look up _Minimum:_ `1` _Maximum:_ `1000` |
+| `limit` | `number` | No | The number of items to return. Must be between 1 - 1000 (inclusive). |
+| `cursor` | `string` | No | Paginate through collections of data by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request's `response_metadata`. See pagination for more detail. Example: bG9nX2lkOjc5NjQ1NA==. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `invite_requests` | `object[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invite_requests full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPurpose
+
+`channels.setPurpose`
+
+Set the purpose of a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.setPurpose({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `purpose` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `object` | No | — |
+| `purpose` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_channel?: boolean,
+  is_group?: boolean,
+  is_im?: boolean,
+  is_mpim?: boolean,
+  is_private?: boolean,
+  created?: number,
+  is_archived?: boolean,
+  is_general?: boolean,
+  unlinked?: number,
+  name_normalized?: string,
+  is_shared?: boolean,
+  is_org_shared?: boolean,
+  is_pending_ext_shared?: boolean,
+  pending_shared?: string[],
+  context_team_id?: string,
+  updated?: number,
+  creator?: string,
+  is_member?: boolean,
+  num_members?: number,
+  topic?: {
+    value: string,
+    creator: string,
+    last_set: number
+  },
+  purpose?: {
+    value: string,
+    creator: string,
+    last_set: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTopic
+
+`channels.setTopic`
+
+Set the topic of a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.setTopic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+| `topic` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+| `channel` | `object` | No | — |
+| `topic` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_channel?: boolean,
+  is_group?: boolean,
+  is_im?: boolean,
+  is_mpim?: boolean,
+  is_private?: boolean,
+  created?: number,
+  is_archived?: boolean,
+  is_general?: boolean,
+  unlinked?: number,
+  name_normalized?: string,
+  is_shared?: boolean,
+  is_org_shared?: boolean,
+  is_pending_ext_shared?: boolean,
+  pending_shared?: string[],
+  context_team_id?: string,
+  updated?: number,
+  creator?: string,
+  is_member?: boolean,
+  num_members?: number,
+  topic?: {
+    value: string,
+    creator: string,
+    last_set: number
+  },
+  purpose?: {
+    value: string,
+    creator: string,
+    last_set: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`channels.unarchive`
+
+Unarchive a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.channels.unarchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `response_metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

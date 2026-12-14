@@ -1,0 +1,158 @@
+---
+title: "Phrase Strings API: Check Issues"
+sidebarTitle: "Check Issues"
+description: "Phrase Strings API reference for Check Issues: 2 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dismiss
+
+`checkIssues.dismiss`
+
+Note: The Checks API is still in development and might change in subsequent releases. Mark a check issue as dismissed so it no longer appears on the list of active check issues.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.checkIssues.dismiss({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | Check Issue ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `check_name` | `string \| null` | No | Identifier of the check that reported this issue. One of: `translation_content_length`, `translation_placeholder_usage`, `translation_glossary_usage`. |
+| `state` | `string \| null` | No | Current state of the check issue. One of: `active`, `solved`, `dismissed`. |
+| `description` | `string \| null` | No | Human-readable description of the reported issue, always in English. This message is intended for display only. Its wording may change at any time and it should not be parsed or relied upon programmatically. |
+| `dismissed_at` | `string \| null \| null` | No | — |
+| `solved_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `translation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  unverified?: boolean | null,
+  excluded?: boolean | null,
+  plural_suffix?: string | null,
+  key?: {
+    id?: string | null,
+    name?: string | null,
+    plural?: boolean | null,
+    use_ordinal_rules?: boolean | null
+  } | null,
+  locale?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  placeholders?: string[] | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  linked_translation?: {
+    id?: string | null,
+    content?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkIssues.list`
+
+Note: The Checks API is still in development and might change in subsequent releases. List check issues for the given project. Results can be filtered by locale, check name, and state.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.checkIssues.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `state` | `active \| solved \| dismissed \| all` | No | Filter by state of the check issue. Can be one of: `active`, `solved`, `dismissed`, `all`. Defaults to `active`. |
+| `locale_ids` | `string[]` | No | Filter by one or more locale IDs. |
+| `check_names` | `(translation_content_length \| translation_placeholder_usage \| translation_glossary_usage)[]` | No | Filter by one or more check names. Valid values are: - `translation_content_length` — the translation exceeds the maximum character limit configured for the key. - `translation_placeholder_usage` — the translation is missing placeholders present in the source, or contains unexpected ones. - `translation_glossary_usage` — the translation does not follow the glossary term translations. |
+| `created_since` | `string` | No | Return only check issues created on or after this ISO 8601 datetime. Returns 400 if the value is not a valid date-time. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  check_name?: string | null,
+  state?: string | null,
+  description?: string | null,
+  dismissed_at?: string | null | null,
+  solved_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  translation?: {
+    id?: string | null,
+    content?: string | null,
+    unverified?: boolean | null,
+    excluded?: boolean | null,
+    plural_suffix?: string | null,
+    key?: {
+      id?: string | null,
+      name?: string | null,
+      plural?: boolean | null,
+      use_ordinal_rules?: boolean | null
+    } | null,
+    locale?: {
+      id?: string | null,
+      name?: string | null,
+      code?: string | null
+    } | null,
+    placeholders?: string[] | null,
+    state?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    linked_translation?: {
+      id?: string | null,
+      content?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

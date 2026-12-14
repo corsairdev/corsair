@@ -1,0 +1,275 @@
+---
+title: "Letta API: Templates"
+sidebarTitle: "Templates"
+description: "Letta API reference for Templates: 6 `letta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Letta API reference](/plugins/letta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agents.create
+
+`templates.agents.create`
+
+Create Agents From Template. Creates an Agent or multiple Agents from a template. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.templates.agents.create({ template_version: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_version` | `string` | Yes | — |
+| `agent_name` | `string` | No | The name of the agent, optional otherwise a random one will be assigned |
+| `identity_ids` | `string[]` | No | The identity ids to assign to the agent |
+| `initial_message_sequence` | `object[]` | No | Set an initial sequence of messages, if not provided, the agent will start with the default message sequence, if an empty array is provided, the agent will start with no messages |
+| `memory_variables` | `Record<string, string>` | No | The memory variables to assign to the agent |
+| `tags` | `string[]` | No | The tags to assign to the agent |
+| `tool_variables` | `Record<string, string>` | No | The tool variables to assign to the agent |
+
+<AccordionGroup>
+<Accordion title="initial_message_sequence full type">
+
+```text
+{
+  content: string,
+  role: user | system | assistant,
+  batch_item_id?: string,
+  group_id?: string,
+  name?: string,
+  otid?: string,
+  sender_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_ids` | `string[] \| null` | No | Array of created agent IDs |
+| `deployment_id` | `string \| null` | No | The deployment ID for the created agents |
+| `group_id` | `string \| null` | No | Optional group ID if agents were created in a group |
+
+
+
+---
+
+## create
+
+`templates.create`
+
+Create template (Cloud-only). Creates a new template from an existing agent or agent file. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.templates.create({
+	body: { agent_id: 'example', type: 'agent' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | The type of template to create, currently only agent templates are supported |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  agent_id: string,
+  type: agent,
+  name?: string
+} | {
+  agent_file: {
+  },
+  type: agent_file,
+  name?: string,
+  update_existing_tools?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `latest_version` | `string \| null` | No | The latest version of the template |
+| `name` | `string \| null` | No | The exact name of the template |
+| `project_id` | `string \| null` | No | — |
+| `project_slug` | `string \| null` | No | — |
+| `template_deployment_slug` | `string \| null` | No | The full name of the template, including version and project slug |
+| `updated_at` | `string \| null` | No | When the template was last updated |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete template (Cloud-only). Deletes all versions of a template with the specified name. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.templates.delete({ template_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## rollback
+
+`templates.rollback`
+
+Rollback template to previous version (Cloud-only). Rollback the current working version of a template to a previous saved version. If the current version has unsaved changes, they will be automatically saved as a new version before rollback. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.templates.rollback({ template_name: 'example', version: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | — |
+| `version` | `string` | Yes | The target version to rollback to (e.g., "1", "2", "latest"). Cannot be "current" or "dev". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## save
+
+`templates.save`
+
+Save template version (Cloud-only). Saves the current version of the template as a new version. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.templates.save({ template_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | — |
+| `block_reconciliation_strategy` | `reconcile-all \| preserve-deleted` | No | Strategy for reconciling memory blocks during migration: "reconcile-all" deletes blocks not in the template, "preserve-deleted" keeps them. Defaults to "preserve-deleted". |
+| `message` | `string` | No | A message to describe the changes made in this template version |
+| `migrate_agents` | `boolean` | No | If true, existing agents attached to this template will be migrated to the new template version |
+| `preserve_core_memories_on_migration` | `boolean` | No | If true, the core memories will be preserved in the template version when migrating agents |
+| `preserve_environment_variables_on_migration` | `boolean` | No | If true, the environment variables will be preserved in the template version when migrating agents |
+| `preserve_sources_on_migration` | `boolean` | No | If true, existing agent folders/sources will be preserved and merged with template sources during migration. If false, agent sources will be replaced with template sources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `latest_version` | `string \| null` | No | The latest version of the template |
+| `name` | `string \| null` | No | The exact name of the template |
+| `project_id` | `string \| null` | No | — |
+| `project_slug` | `string \| null` | No | — |
+| `template_deployment_slug` | `string \| null` | No | The full name of the template, including version and project slug |
+| `updated_at` | `string \| null` | No | When the template was last updated |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Update current template from agent file (Cloud-only). Updates the current working version of a template from an agent file. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.templates.update({
+	template_name: 'example',
+	agent_file_json: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_name` | `string` | Yes | — |
+| `agent_file_json` | `object` | Yes | The agent file to update the current template version from |
+| `save_existing_changes` | `boolean` | No | If true, Letta will automatically save any changes as a version before updating the template |
+| `update_existing_tools` | `boolean` | No | If true, update existing custom tools source_code and json_schema (source_type cannot be changed) |
+
+<AccordionGroup>
+<Accordion title="agent_file_json full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

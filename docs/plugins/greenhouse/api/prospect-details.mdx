@@ -1,0 +1,97 @@
+---
+title: "Greenhouse API: Prospect Details"
+sidebarTitle: "Prospect Details"
+description: "Greenhouse API reference for Prospect Details: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`prospectDetails.list`
+
+Lists each prospect's CRM record, with its current pool, pool stage, owner, department and office. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:prospect_details:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.prospectDetails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `application_ids` | `number[]` | No | Comma separated list |
+| `pool_ids` | `number[]` | No | Comma separated list |
+| `pool_stage_ids` | `number[]` | No | Return only prospect details whose current prospect pool stage matches one of these stage ids. Stage ids are unique across pools, so this can be used without also passing `pool_ids`. |
+| `prospect_owner_ids` | `number[]` | No | Return only prospect details owned by these Greenhouse user ids. |
+| `department_ids` | `number[]` | No | Return only prospect details whose underlying application is being considered for one of these department ids (matches the prospective department, not the application's hiring plan department). |
+| `office_ids` | `number[]` | No | Return only prospect details whose underlying application is being considered for one of these office ids (matches the prospective department's office, not the application's hiring plan office). |
+| `fields` | `(application_id \| created_at \| department_id \| id \| office_id \| pool_id \| pool_stage_id \| prospect_owner_id \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  application_id?: number | null,
+  pool_id?: number | null | null,
+  pool_stage_id?: number | null | null,
+  prospect_owner_id?: number | null | null,
+  department_id?: number | null | null,
+  office_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

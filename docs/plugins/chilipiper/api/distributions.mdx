@@ -1,0 +1,870 @@
+---
+title: "Chili Piper API: Distributions"
+sidebarTitle: "Distributions"
+description: "Chili Piper API reference for Distributions: 7 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`distributions.create`
+
+[operation: distribution-update-v3] MUTATING — DESTRUCTIVE, IDEMPOTENT Overwrite a distribution's full config and publish it (preferred update). Overwrites a distribution's full config and publishes immediately — the preferred update path (v1 distribution-update lacks assignmentTypeConfig, capping, and teamId). Full REPLACE, not a merge: `weights` (userId→weight), `manualCalibration`, and `capping` each supersede all existing values, so omitted assignees drop to weight 0 — send the complete desired maps. `resetDistribution` (default false) zeroes counters first; `teamId` moves the distribution to another team, effective immediately. - assignmentTypeConfig (opt): discriminated by `type`: &#123;type: "Record", handling: &#123;type: "WorkingHours"&#125;|&#123;type: "Strict"&#125;&#125; &#123;type: "Meeting", handling: &#123;type: "Flexible", reassignmentType: "SameUser"|"AnyTeamMember", allowPickingAssignee: bool&#125; |&#123;type: "Strict", hideAssignee: bool&#125;, limits: &#123;type: "MeetingLimitUnset"&#125; |&#123;type: "MeetingLimitSet", userCaps: [&#123;userId, limit&#125;], resetPeriodicity: &#125;&#125; &#123;type: "Conversation"&#125; - capping (opt): &#123;userCaps: [&#123;userId, limit&#125;], resetPeriodicity: &#125; - reset shapes: two different models are both named Daily/Weekly/Monthly; do not mix their fields: meeting-limit reset — only for limits.resetPeriodicity of a Meeting config (same shape as availability meeting limits): &#123;type: "Daily", every, startsOn (YYYY-MM-DD), resetLocalTime (HH:MM), timezone&#125; &#123;type: "Weekly", every, startsOn, resetDayOfWeek ("MONDAY".."SUNDAY"), timezone&#125; &#123;type: "Monthly", every, startsOn, resetDay (1-28), timezone&#125; assignment-cap reset — only for capping.resetPeriodicity: &#123;type: "HourlyRolling"&#125;|&#123;type: "Daily", timeZone&#125;|&#123;type: "Weekly", timeZone, dayOfWeek (1-7)&#125;|&#123;type: "Monthly", timeZone&#125; Note: every = reset every N days/weeks/months, counted from startsOn. Casing differs: timezone (meeting limit) vs timeZone (assignment cap). → &#123;&#125; ⚠ replace semantics (omitted assignees → weight 0); live immediately see: distribution-list (get distributionId and verify after), team-list (find teamId).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.distributions.create({ distributionId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distributionId` | `string` | Yes | — |
+| `resetDistribution` | `boolean` | No | When true, reset the distribution's assignment counters and statistics to zero. Defaults to false. |
+| `weights` | `object[]` | No | Replacement per-user weights (absolute values). Omit to leave weights unchanged. |
+| `manualCalibration` | `object[]` | No | Replacement per-user manual calibration offsets. Omit to leave calibration unchanged. |
+| `assignmentTypeConfig` | `object` | No | — |
+| `capping` | `object` | No | — |
+| `teamId` | `string` | No | Move the distribution to this team. Omit to keep the current team. |
+
+<AccordionGroup>
+<Accordion title="weights full type">
+
+```text
+{
+  userId: string,
+  weight: number
+}[]
+```
+</Accordion>
+
+<Accordion title="manualCalibration full type">
+
+```text
+{
+  userId: string,
+  calibration: number
+}[]
+```
+</Accordion>
+
+<Accordion title="assignmentTypeConfig full type">
+
+```text
+{
+  type: Conversation
+} | {
+  handling: {
+    reassignmentType: SameUser | AnyTeamMember,
+    allowPickingAssignee: boolean,
+    type: Flexible
+  } | {
+    hideAssignee: boolean,
+    type: Strict
+  },
+  limits: {
+    userCaps?: {
+      userId: string,
+      limit: number
+    }[],
+    resetPeriodicity: {
+      every: number,
+      startsOn: string,
+      resetLocalTime: string,
+      timezone: string,
+      type: Daily
+    } | {
+      every: number,
+      startsOn: string,
+      resetDay: number,
+      timezone: string,
+      type: Monthly
+    } | {
+      every: number,
+      startsOn: string,
+      resetDayOfWeek: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+      timezone: string,
+      type: Weekly
+    },
+    type: MeetingLimitSet
+  } | {
+    type: MeetingLimitUnset
+  },
+  type: Meeting
+} | {
+  handling: {
+    type: Strict
+  } | {
+    type: WorkingHours
+  },
+  type: Record
+}
+```
+</Accordion>
+
+<Accordion title="capping full type">
+
+```text
+{
+  userCaps?: {
+    userId: string,
+    limit: number
+  }[],
+  resetPeriodicity: {
+    timeZone: string,
+    type: Daily
+  } | {
+    type: HourlyRolling
+  } | {
+    timeZone: string,
+    type: Monthly
+  } | {
+    timeZone: string,
+    dayOfWeek: number,
+    type: Weekly
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## createAdjust
+
+`distributions.createAdjust`
+
+[operation: distribution-adjust-v3] MUTATING — DESTRUCTIVE Nudge a distribution by per-user deltas and publish it (preferred adjust). Nudges a distribution and publishes immediately, MERGING rather than replacing — the preferred adjust path (v1 distribution-adjust lacks assignmentTypeConfig and teamId). `weights` and `manualCalibration` are per-userId DELTAS added to current values; assignees you omit are untouched. Use this to tweak a live distribution without restating its whole config; use distribution-update-v3 to overwrite. `resetDistribution` (default false) zeroes counters first; `teamId` moves the distribution to another team, effective immediately. - assignmentTypeConfig (opt): discriminated by `type` (see distribution-update-v3 for full structure): &#123;type: "Record", handling: &#123;type: "WorkingHours"&#125;|&#123;type: "Strict"&#125;&#125; &#123;type: "Meeting", handling: &#123;type: "Flexible"|"Strict", ...&#125;, limits: &#123;type: "MeetingLimitUnset"&#125;|&#123;type: "MeetingLimitSet", ...&#125;&#125; &#123;type: "Conversation"&#125; → &#123;&#125; ⚠ live immediately see: distribution-list (get distributionId and verify after), team-list (find teamId), distribution-update-v3 (assignmentTypeConfig full structure).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.distributions.createAdjust({ distributionId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distributionId` | `string` | Yes | — |
+| `resetDistribution` | `boolean` | No | When true, reset the distribution's assignment counters and statistics to zero. Defaults to false. |
+| `weights` | `object[]` | No | Per-user weight deltas added to current weights (signed). Omit to leave weights unchanged. |
+| `manualCalibration` | `object[]` | No | Per-user calibration deltas added to current calibration (signed). Omit to leave unchanged. |
+| `assignmentTypeConfig` | `object` | No | — |
+| `teamId` | `string` | No | Move the distribution to this team. Omit to keep the current team. |
+
+<AccordionGroup>
+<Accordion title="weights full type">
+
+```text
+{
+  userId: string,
+  adjustment: number
+}[]
+```
+</Accordion>
+
+<Accordion title="manualCalibration full type">
+
+```text
+{
+  userId: string,
+  adjustment: number
+}[]
+```
+</Accordion>
+
+<Accordion title="assignmentTypeConfig full type">
+
+```text
+{
+  userCaps?: {
+    userId: string,
+    limit: number
+  }[],
+  resetPeriodicity: {
+    timeZone: string,
+    type: Daily
+  } | {
+    type: HourlyRolling
+  } | {
+    timeZone: string,
+    type: Monthly
+  } | {
+    timeZone: string,
+    dayOfWeek: number,
+    type: Weekly
+  },
+  type: EdgeConversation
+} | {
+  handling?: {
+    reassignmentType: SameUser | AnyTeamMember,
+    allowPickingAssignee: boolean,
+    type: Flexible
+  } | {
+    hideAssignee: boolean,
+    type: Strict
+  },
+  limits: {
+    userCaps?: {
+      userId: string,
+      limit: number
+    }[],
+    resetPeriodicity: {
+      every: number,
+      startsOn: string,
+      resetLocalTime: string,
+      timezone: string,
+      type: Daily
+    } | {
+      every: number,
+      startsOn: string,
+      resetDay: number,
+      timezone: string,
+      type: Monthly
+    } | {
+      every: number,
+      startsOn: string,
+      resetDayOfWeek: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+      timezone: string,
+      type: Weekly
+    },
+    type: EdgeMeetingLimitSet
+  } | {
+    type: EdgeMeetingLimitUnset
+  },
+  type: EdgeMeeting
+} | {
+  userCaps?: {
+    userId: string,
+    limit: number
+  }[],
+  resetPeriodicity: {
+    timeZone: string,
+    type: Daily
+  } | {
+    type: HourlyRolling
+  } | {
+    timeZone: string,
+    type: Monthly
+  } | {
+    timeZone: string,
+    dayOfWeek: number,
+    type: Weekly
+  },
+  type: EdgeRecord
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## createPost
+
+`distributions.createPost`
+
+[operation: distribution-create] MUTATING Create and publish a distribution — a reusable assignment pool for routing. Creates and immediately publishes a distribution — a reusable assignment pool that routing rules and round-robin scheduling links reference. `name` is required: a nameless distribution is a legacy (v1) one that never appears in distribution-list and cannot be used until named. `assignmentTypeConfig` fixes what it distributes (records, meetings, or conversations). Tune weights/caps afterwards with distribution-update-v3 or distribution-adjust-v3. - assignmentTypeConfig (req): discriminated by `type`: &#123;type: "Record", handling: &#123;type: "WorkingHours"&#125;|&#123;type: "Strict"&#125;&#125; &#123;type: "Meeting", handling: &#123;type: "Flexible", reassignmentType: "SameUser"|"AnyTeamMember", allowPickingAssignee: bool&#125; |&#123;type: "Strict", hideAssignee: bool&#125;, limits: &#123;type: "MeetingLimitUnset"&#125; |&#123;type: "MeetingLimitSet", userCaps: [&#123;userId, limit&#125;], resetPeriodicity: &#125;&#125; &#123;type: "Conversation"&#125; - weights (opt): [&#123;userId, weight&#125;]; manualCalibration (opt): [&#123;userId, count&#125;] - capping (opt): &#123;userCaps: [&#123;userId, limit&#125;], resetPeriodicity: &#125; - reset shapes: two different models are both named Daily/Weekly/Monthly; do not mix their fields: meeting-limit reset — only for limits.resetPeriodicity of a Meeting config (same shape as availability meeting limits): &#123;type: "Daily", every, startsOn (YYYY-MM-DD), resetLocalTime (HH:MM), timezone&#125; &#123;type: "Weekly", every, startsOn, resetDayOfWeek ("MONDAY".."SUNDAY"), timezone&#125; &#123;type: "Monthly", every, startsOn, resetDay (1-28), timezone&#125; assignment-cap reset — only for capping.resetPeriodicity: &#123;type: "HourlyRolling"&#125;|&#123;type: "Daily", timeZone&#125;|&#123;type: "Weekly", timeZone, dayOfWeek (1-7)&#125;|&#123;type: "Monthly", timeZone&#125; Note: every = reset every N days/weeks/months, counted from startsOn. Casing differs: timezone (meeting limit) vs timeZone (assignment cap). → &#123;distributionId&#125; see: team-list (find teamId), distribution-list (verify after).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.distributions.createPost({
+	teamId: '123e4567-e89b-12d3-a456-426614174000',
+	workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+	assignmentTypeConfig: { type: 'Conversation' },
+	name: 'Inbound routing',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `workspaceId` | `string` | Yes | — |
+| `assignmentTypeConfig` | `object` | Yes | — |
+| `weights` | `object[]` | No | Initial per-user weights. Omit to use the default weight for all users. |
+| `manualCalibration` | `object[]` | No | Initial per-user manual calibration offsets. Omit for none. |
+| `capping` | `object` | No | — |
+| `name` | `string` | Yes | Human-readable name for the distribution. |
+
+<AccordionGroup>
+<Accordion title="assignmentTypeConfig full type">
+
+```text
+{
+  type: Conversation
+} | {
+  handling: {
+    reassignmentType: SameUser | AnyTeamMember,
+    allowPickingAssignee: boolean,
+    type: Flexible
+  } | {
+    hideAssignee: boolean,
+    type: Strict
+  },
+  limits: {
+    userCaps?: {
+      userId: string,
+      limit: number
+    }[],
+    resetPeriodicity: {
+      every: number,
+      startsOn: string,
+      resetLocalTime: string,
+      timezone: string,
+      type: Daily
+    } | {
+      every: number,
+      startsOn: string,
+      resetDay: number,
+      timezone: string,
+      type: Monthly
+    } | {
+      every: number,
+      startsOn: string,
+      resetDayOfWeek: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+      timezone: string,
+      type: Weekly
+    },
+    type: MeetingLimitSet
+  } | {
+    type: MeetingLimitUnset
+  },
+  type: Meeting
+} | {
+  handling: {
+    type: Strict
+  } | {
+    type: WorkingHours
+  },
+  type: Record
+}
+```
+</Accordion>
+
+<Accordion title="weights full type">
+
+```text
+{
+  userId: string,
+  weight: number
+}[]
+```
+</Accordion>
+
+<Accordion title="manualCalibration full type">
+
+```text
+{
+  userId: string,
+  calibration: number
+}[]
+```
+</Accordion>
+
+<Accordion title="capping full type">
+
+```text
+{
+  userCaps?: {
+    userId: string,
+    limit: number
+  }[],
+  resetPeriodicity: {
+    timeZone: string,
+    type: Daily
+  } | {
+    type: HourlyRolling
+  } | {
+    timeZone: string,
+    type: Monthly
+  } | {
+    timeZone: string,
+    dayOfWeek: number,
+    type: Weekly
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  distributionId?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`distributions.delete`
+
+[operation: distribution-delete] MUTATING — DESTRUCTIVE Permanently delete a distribution. Permanently (hard) deletes a distribution. Uses HTTP DELETE on the same path as distribution-update (DELETE /v1/org/distribution/&#123;distributionId&#125;) — there is no separate /delete path. Deletion does NOT cascade: fix referencing routing rules and round-robin scheduling links yourself first, or they dangle. → &#123;&#125; ⚠ irreversible; routing rules referencing this distributionId become dangling — audit and update/delete them first; round-robin scheduling links pointing to it become broken — no cascade cleanup see: distribution-list (confirm id), rule-list (find referencing rules to fix first), scheduling-link-list-round-robin (find affected links).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.distributions.delete({ distributionId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distributionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## getWorkspaceSettings
+
+`distributions.getWorkspaceSettings`
+
+[operation: distribution-workspace-settings-get] READ-ONLY Read a workspace's round-robin distribution (fairness/leveling) settings. Returns the workspace-level round-robin settings that shape the fairness/leveling equation applied on top of each distribution's per-user weights and calibration. These knobs are shared by every distribution in the workspace, so an analysis skill should read them before reasoning about how assignments are balanced (otherwise it may misassume the leveling rules). Reflects the published (live) settings only. Pass the target `workspaceId` (from workspace-list). → &#123;calibrateVacation, creditBackCancelled, creditBackNoShow, orderIfEqualState ("Random"|"AsConfigured"), resetPeriodicity, vacationBuffer: &#123;daysBeforeStart, daysBeforeEnd, recognitionEnabled, freshness ("RealTime"|"Cached")&#125;&#125; - resetPeriodicity: discriminated by `type`: &#123;type: "Monthly", timeZone&#125; &#123;type: "Quarterly", firstMonth (1-3), timeZone&#125; &#123;type: "Yearly", monthOfYear (1-12), timeZone&#125; &#123;type: "Never"&#125; Note: creditBackCancelled / creditBackNoShow move a user back up the queue when a meeting is cancelled / no-showed; calibrateVacation excuses vacationing users from the fairness penalty. see: distribution-workspace-settings-update (edit these settings), workspace-list (resolve workspaceId), distribution-list-put (per-distribution weights/calibration).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.distributions.getWorkspaceSettings({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Id of the workspace |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  calibrateVacation?: boolean | null,
+  creditBackCancelled?: boolean | null,
+  creditBackNoShow?: boolean | null,
+  orderIfEqualState?: string | null,
+  resetPeriodicity?: {
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    firstMonth?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    dayOfWeek?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    monthOfYear?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | null,
+  vacationBuffer?: {
+    daysBeforeStart?: number | null,
+    daysBeforeEnd?: number | null,
+    recognitionEnabled?: boolean | null,
+    freshness?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`distributions.list`
+
+[operation: distribution-list-put] READ-ONLY Browse published distributions in the org (preferred list). Browses published distributions in the org — the preferred, non-deprecated list. Filters go in the request body (avoiding query-string length limits): workspaceIds, name (substring match), assignmentType ("Record" | "Meeting" | "Conversation"), and member (user ids; keeps distributions in which any of them is a current, not removed, member). Paginated: HTTP default pageSize 10; MCP returns up to 200 when pagination is omitted. → &#123;results: [&#123;id, published: &#123;distributionId, workspaceId, name, teamRef: &#123;id, revision&#125;, weights, manualCalibration, assignmentTypeConfig, capping, metadata&#125;, state: &#123;userStates, lastReset&#125;, prioritization: &#123;queue, onVacation, reachedCap&#125;&#125;], total, page, pageSize&#125; Note: total is the full count across all pages (use it to paginate); page/pageSize echo the request. ⚠ End-User MCP sessions must pass member = [your own user id]; they see only the distributions they are in. see: distribution-list (GET equivalent).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.distributions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceIds` | `string[]` | No | Restrict results to these workspaces. Omit to search all accessible workspaces. |
+| `page` | `number` | No | Zero-based page index. Defaults to 0. |
+| `pageSize` | `number` | No | Number of distributions per page. |
+| `name` | `string` | No | Filter to distributions matching this name. |
+| `assignmentType` | `Record \| Meeting \| Conversation` | No | — |
+| `member` | `string[]` | No | Restrict results to distributions in which any of these users is a current (not removed) member. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    published?: {
+      distributionId?: string | null,
+      workspaceId?: string | null,
+      assignmentTypeConfig?: {
+        type?: string | null
+      } | {
+        handling?: {
+          reassignmentType?: string | null,
+          allowPickingAssignee?: boolean | null,
+          type?: string | null
+        } | {
+          hideAssignee?: boolean | null,
+          type?: string | null
+        } | null,
+        limits?: {
+          userCaps?: {
+            userId?: string | null,
+            limit?: number | null
+          }[] | null,
+          resetPeriodicity?: {
+            every?: number | null,
+            startsOn?: string | null,
+            resetLocalTime?: string | null,
+            timezone?: string | null,
+            type?: string | null
+          } | {
+            every?: number | null,
+            startsOn?: string | null,
+            resetDay?: number | null,
+            timezone?: string | null,
+            type?: string | null
+          } | {
+            every?: number | null,
+            startsOn?: string | null,
+            resetDayOfWeek?: string | null,
+            timezone?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        handling?: {
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | null,
+      teamRef?: {
+        id?: string | null,
+        revision?: number | null
+      } | null,
+      weights?: {
+        userId?: string | null,
+        weight?: number | null
+      }[] | null,
+      name?: string | null,
+      manualCalibration?: {
+        userId?: string | null,
+        calibration?: number | null
+      }[] | null,
+      capping?: {
+        userCaps?: {
+          userId?: string | null,
+          limit?: number | null
+        }[] | null,
+        resetPeriodicity?: {
+          timeZone?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | {
+          timeZone?: string | null,
+          type?: string | null
+        } | {
+          timeZone?: string | null,
+          dayOfWeek?: number | null,
+          type?: string | null
+        } | null
+      } | null,
+      metadata?: {
+        createdAt?: string | null,
+        createdBy?: string | null,
+        updatedAt?: string | null,
+        updatedBy?: string | null,
+        revision?: number | null
+      } | null
+    } | null,
+    state?: {
+      userStates?: (
+        {
+          userId?: string | null,
+          total?: number | null,
+          level?: {
+            current?: number | null,
+            nextAssignmentDelta?: number | null,
+            calibrationDelta?: number | null,
+            total?: number | null
+          } | null,
+          statistics?: {
+            assigned?: number | null,
+            cancelled?: number | null,
+            noShow?: number | null,
+            reassignedToThis?: number | null,
+            reassignedFromThis?: number | null
+          } | null,
+          type?: string | null
+        } | {
+          userId?: string | null,
+          total?: number | null,
+          statistics?: {
+            assigned?: number | null,
+            cancelled?: number | null,
+            noShow?: number | null,
+            reassignedToThis?: number | null,
+            reassignedFromThis?: number | null
+          } | null,
+          type?: string | null
+        } | {
+          userId?: string | null,
+          total?: number | null,
+          disabledAt?: string | null,
+          statistics?: {
+            assigned?: number | null,
+            cancelled?: number | null,
+            noShow?: number | null,
+            reassignedToThis?: number | null,
+            reassignedFromThis?: number | null
+          } | null,
+          type?: string | null
+        } | {
+          userId?: string | null,
+          total?: number | null,
+          licenseRemovedAt?: string | null,
+          statistics?: {
+            assigned?: number | null,
+            cancelled?: number | null,
+            noShow?: number | null,
+            reassignedToThis?: number | null,
+            reassignedFromThis?: number | null
+          } | null,
+          type?: string | null
+        } | {
+          userId?: string | null,
+          total?: number | null,
+          removedAt?: string | null,
+          statistics?: {
+            assigned?: number | null,
+            cancelled?: number | null,
+            noShow?: number | null,
+            reassignedToThis?: number | null,
+            reassignedFromThis?: number | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      lastReset?: string | null
+    } | null,
+    prioritization?: {
+      queue?: string[] | null,
+      onVacation?: string[] | null,
+      reachedCap?: string[] | null
+    } | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateWorkspaceSettings
+
+`distributions.updateWorkspaceSettings`
+
+[operation: distribution-workspace-settings-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Update a workspace's round-robin distribution (fairness/leveling) settings. Updates the workspace-level round-robin settings read by distribution-workspace-settings-get, publishing immediately (they apply to every distribution in the workspace). MERGE semantics, not replace: every field is optional — a field you omit keeps its current value, a field you send is overwritten. `orderIfEqualState` is derived upstream and cannot be set. Returns the full updated settings. - resetPeriodicity (opt): replaces the whole value; discriminated by `type`: &#123;type: "Monthly", timeZone&#125; &#123;type: "Quarterly", firstMonth (1-3), timeZone&#125; &#123;type: "Yearly", monthOfYear (1-12), timeZone&#125; &#123;type: "Never"&#125; - vacationBuffer (opt): replaces the whole value: &#123;daysBeforeStart (&gt;=0), daysBeforeEnd (&gt;=0), recognitionEnabled, freshness ("RealTime"|"Cached")&#125; → &#123;calibrateVacation, creditBackCancelled, creditBackNoShow, orderIfEqualState, resetPeriodicity, vacationBuffer&#125; ⚠ applies immediately to all distributions in the workspace see: distribution-workspace-settings-get (read current), workspace-list (resolve workspaceId).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.distributions.updateWorkspaceSettings({ workspaceId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Id of the workspace |
+| `calibrateVacation` | `boolean` | No | If set, overwrites `calibrateVacation`; omit to keep the current value. |
+| `creditBackCancelled` | `boolean` | No | If set, overwrites `creditBackCancelled`; omit to keep the current value. |
+| `creditBackNoShow` | `boolean` | No | If set, overwrites `creditBackNoShow`; omit to keep the current value. |
+| `resetPeriodicity` | `object` | No | — |
+| `vacationBuffer` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resetPeriodicity full type">
+
+```text
+{
+  timeZone: string,
+  type: Daily
+} | {
+  timeZone: string,
+  type: Monthly
+} | {
+  type: Never
+} | {
+  firstMonth: number,
+  timeZone: string,
+  type: Quarterly
+} | {
+  dayOfWeek: number,
+  timeZone: string,
+  type: Weekly
+} | {
+  monthOfYear: number,
+  timeZone: string,
+  type: Yearly
+}
+```
+</Accordion>
+
+<Accordion title="vacationBuffer full type">
+
+```text
+{
+  daysBeforeStart: number,
+  daysBeforeEnd: number,
+  recognitionEnabled: boolean,
+  freshness: Cached | RealTime
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  calibrateVacation?: boolean | null,
+  creditBackCancelled?: boolean | null,
+  creditBackNoShow?: boolean | null,
+  orderIfEqualState?: string | null,
+  resetPeriodicity?: {
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    firstMonth?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    dayOfWeek?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | {
+    monthOfYear?: number | null,
+    timeZone?: string | null,
+    type?: string | null
+  } | null,
+  vacationBuffer?: {
+    daysBeforeStart?: number | null,
+    daysBeforeEnd?: number | null,
+    recognitionEnabled?: boolean | null,
+    freshness?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

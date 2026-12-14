@@ -1,0 +1,726 @@
+---
+title: "Zoho CRM API: Services"
+sidebarTitle: "Services"
+description: "Zoho CRM API reference for Services: 7 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`services.create`
+
+Create service records in Zoho CRM. To create one or more service records in your Zoho CRM organization, submitting up to 100 service objects per request, each configurable with a name, duration, price, location, members, availability type, and availability window.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.services.create({
+	data: [{
+		Availability_Type: 'Specific Day(s)',
+		Duration: 1,
+		Location: 'Business Address',
+		Members: [{}],
+		Price: 1,
+		Service_Name: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Specify the array of service objects to be created. You can include up to 100 objects. |
+| `skip_mandatory` | `boolean \| null` | No | Specify whether to skip mandatory-field validation when creating service records. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Job_Sheet_Required?: Yes | No | null,
+  Owner?: {
+    full_name?: string | null,
+    name?: string | null,
+    id?: string | null
+  },
+  Available_Timings?: {
+    From?: string | null,
+    To?: string | null
+  }[] | null,
+  Description?: string | null,
+  Available_From?: string | null,
+  Service_Name: string,
+  Available_Till?: string | null,
+  Available_Days?: string[] | null,
+  Duration: number | string,
+  Tax?: {
+    id?: null,
+    value?: string | null
+  }[] | null,
+  Price: number | string,
+  Layout?: {
+    id?: string | null
+  },
+  zia_suggested_users?: {
+  } | null,
+  Availability_Type: Specific Day(s) | Specific Date Range | Every Business Days | Specific Date(s),
+  $zia_owner_assignment?: string | null,
+  Members: {
+    name?: string | null,
+    Members?: {
+      name?: string | null,
+      Members?: (recursive),
+      id?: string | null
+    },
+    id?: string | null
+  }[],
+  Available_Dates?: string[] | null,
+  Location: Business Address | Business Address and Client Address | Client Address
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    details?: {
+      Modified_Time?: string | null,
+      Modified_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Created_Time?: string | null,
+      id?: string | null,
+      Created_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: (
+    {
+      details?: {
+        Modified_Time?: string | null,
+        Modified_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null,
+        Created_Time?: string | null,
+        id?: string | null,
+        Created_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null
+      } | null,
+      code?: string | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`services.delete`
+
+Delete a service record by ID. To delete a service record from your Zoho CRM organization by its unique ID. When a service record is removed, all appointments associated with that service are also removed; however, deals created upon completion of an appointment under the service are not affected. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.services.delete({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique ID of the service record to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the per-record status array containing the result for each deleted service record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    Modified_Time?: string | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    Created_Time?: string | null,
+    id?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`services.deleteMany`
+
+Delete one or more service records. To delete one or more service records from your Zoho CRM organization. All appointments associated with the deleted services are also deleted; however, deals created upon completion of those appointments are not deleted. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.services.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number` | No | Specify the IDs of the service records to be deleted. Provide them as comma-separated values with a maximum of **100** IDs per request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    details?: {
+      Modified_Time?: string | null,
+      Modified_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Created_Time?: string | null,
+      id?: string | null,
+      Created_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: (
+    {
+      details?: {
+        Modified_Time?: string | null,
+        Modified_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null,
+        Created_Time?: string | null,
+        id?: string | null,
+        Created_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null
+      } | null,
+      code?: string | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`services.get`
+
+Retrieve a specific service record by ID. To retrieve the full details of a single service record from your Zoho CRM organization using its unique ID, including its availability configuration, members, pricing, tax details, and subform data.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.services.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique ID of the service record to be retrieved, updated, or deleted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    Job_Sheet_Required?: string | null,
+    Owner?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Description?: string | null | null,
+    $currency_symbol?: string | null,
+    $field_states?: null | null,
+    $photo_id?: null | null,
+    Available_Days?: any[] | null,
+    Tax?: any[] | null,
+    $sharing_permission?: string | null,
+    Unavailable_From?: string | null | null,
+    Last_Activity_Time?: string | null,
+    Record_Image?: null | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    id?: string | null,
+    Available_Dates?: any[] | null,
+    Status?: string | null,
+    Modified_Time?: string | null,
+    Available_Timings?: {
+      From?: string | null,
+      To?: string | null
+    }[] | null | null,
+    Service_Name?: string | null,
+    Available_From?: string | null,
+    $data_source_details?: {
+    } | null,
+    Created_Time?: string | null,
+    Available_Till?: string | null | null,
+    $editable?: boolean | null,
+    Duration?: number | null,
+    Job_Sheet_Section__s?: null | null,
+    Record_Status__s?: string | null,
+    Price?: number | null,
+    $status?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Tag?: string[] | null | null,
+    Availability_Type?: string | null,
+    Members?: {
+      id?: string | null,
+      Members?: {
+        module?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    }[] | null,
+    Location?: string | null,
+    Unavailable_Till?: null | null,
+    $has_more?: {
+      Members?: boolean | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`services.list`
+
+Get services. To retrieve the list of service records in your Zoho CRM organization that match the specified filter criteria. Supports pagination using either the page or page_token parameter and can return up to 100,000 services across paginated requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.services.list({ fields: 'Last_Name,Email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | Yes | Specify a comma-separated list of field API names to include in the response. Use the [Get Fields Metadata API](fields.yaml#$.paths./settings/fields.get) to retrieve the field IDs and API names. |
+| `cvid` | `string` | No | Specify the unique ID of the Custom View. Use the [Get Custom Views Metadata API](custom_views.yaml#$.paths./settings/custom_views.get) to retrieve the Custom View IDs. |
+| `page_token` | `string` | No | Specify the page token to retrieve records beyond the first 2,000 results. Use the **next_page_token** value from a previous response to access the next page of results. |
+| `page` | `number \| string` | No | Specify the page number to retrieve. Starts at 1. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. Maximum is 200. |
+| `sort_order` | `desc \| asc` | No | Specify the sort order for the records.&lt;br/&gt; &lt;b&gt;Possible values:&lt;/b&gt; &lt;br/&gt;desc - Returns records in descending order.&lt;br/&gt; asc - Returns records in ascending order. |
+| `sort_by` | `id \| Created_Time \| Modified_Time` | No | Specify the field to sort records by. Possible values:**id** - Sorts by record ID. **Created_Time** - Sorts by creation timestamp. **Modified_Time** - Sorts by last modification timestamp. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    Job_Sheet_Required?: string | null,
+    Owner?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Description?: string | null | null,
+    $currency_symbol?: string | null,
+    $field_states?: null | null,
+    $photo_id?: null | null,
+    Available_Days?: any[] | null,
+    Tax?: any[] | null,
+    $sharing_permission?: string | null,
+    Unavailable_From?: string | null | null,
+    Last_Activity_Time?: string | null,
+    Record_Image?: null | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    id?: string | null,
+    Available_Dates?: any[] | null,
+    Status?: string | null,
+    Modified_Time?: string | null,
+    Available_Timings?: {
+      From?: string | null,
+      To?: string | null
+    }[] | null | null,
+    Service_Name?: string | null,
+    Available_From?: string | null,
+    $data_source_details?: {
+    } | null,
+    Created_Time?: string | null,
+    Available_Till?: string | null | null,
+    $editable?: boolean | null,
+    Duration?: number | null,
+    Job_Sheet_Section__s?: null | null,
+    Record_Status__s?: string | null,
+    Price?: number | null,
+    $status?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Tag?: string[] | null | null,
+    Availability_Type?: string | null,
+    Members?: {
+      id?: string | null,
+      Members?: {
+        module?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    }[] | null,
+    Location?: string | null,
+    Unavailable_Till?: null | null,
+    $has_more?: {
+      Members?: boolean | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`services.update`
+
+Update a specific service record by ID. To update a single service record in your Zoho CRM organization, identified by its unique ID. Only the fields supplied in the request payload are modified on the targeted service.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.services.update({
+	id: '4876876000000333001',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affected_data` | `boolean` | No | Specify whether to include the affected_data details in the response. Set to true to receive the IDs of records whose process flows were affected by the update. |
+| `id` | `string` | Yes | Specify the unique ID of the service record to be retrieved, updated, or deleted. |
+| `data` | `object[]` | Yes | Specify the array containing the single service object to be updated. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Job_Sheet_Required?: Yes | No | null,
+  Status?: Available | Temporarily Unavailable | Not in Use | Scheduled | null,
+  Owner?: {
+    name?: (string | null)& (string | null),
+    id?: (string | null)& (string | null),
+    email: (string | null)& (string | null)
+  },
+  Description?: string | null,
+  Available_Timings?: string | null,
+  Service_Name?: string | null,
+  Available_From?: string | null,
+  Available_Till?: 2026-01-13 | 2026-01-29 | null,
+  Available_Days?: string[] | null,
+  Tax?: string[] | null,
+  Duration?: number | string | null,
+  Job_Sheet_Section__s?: string | null,
+  Unavailable_From?: string | null,
+  Record_Image?: string | null,
+  Price?: number | string | null,
+  id?: string | null,
+  Tag?: string[] | null,
+  Availability_Type?: Specific Day(s) | Specific Date Range | Every Business Days | Specific Date(s) | null,
+  Available_Dates?: string[] | null,
+  Members?: {
+    id?: string | null,
+    Members?: {
+      module?: string | null,
+      name?: string | null,
+      id?: string | null
+    }
+  }[] | null,
+  Location?: Business Address | Business Address and Client Address | Client Address | null,
+  Unavailable_Till?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the per-record status array containing the result for the updated service record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    Modified_Time?: string | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    Created_Time?: string | null,
+    id?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`services.updateMany`
+
+Update service records. To update one or more existing service records in your Zoho CRM organization. Each request can include up to 100 service objects identified by their record IDs; only the fields supplied in the payload are modified.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.services.updateMany({
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affected_data` | `boolean` | No | Specify whether to include the affected_data details in the response. Set to true to receive the IDs of records whose process flows were affected by the update. |
+| `data` | `object[]` | Yes | Specify the array of service objects to be updated. You can include up to 100 objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Job_Sheet_Required?: Yes | No | null,
+  Status?: Available | Temporarily Unavailable | Not in Use | Scheduled | null,
+  Owner?: {
+    name?: (string | null)& (string | null),
+    id?: (string | null)& (string | null),
+    email: (string | null)& (string | null)
+  },
+  Description?: string | null,
+  Available_Timings?: string | null,
+  Service_Name?: string | null,
+  Available_From?: string | null,
+  Available_Till?: 2026-01-13 | 2026-01-29 | null,
+  Available_Days?: string[] | null,
+  Tax?: string[] | null,
+  Duration?: number | string | null,
+  Job_Sheet_Section__s?: string | null,
+  Unavailable_From?: string | null,
+  Record_Image?: string | null,
+  Price?: number | string | null,
+  id?: string | null,
+  Tag?: string[] | null,
+  Availability_Type?: Specific Day(s) | Specific Date Range | Every Business Days | Specific Date(s) | null,
+  Available_Dates?: string[] | null,
+  Members?: {
+    id?: string | null,
+    Members?: {
+      module?: string | null,
+      name?: string | null,
+      id?: string | null
+    }
+  }[] | null,
+  Location?: Business Address | Business Address and Client Address | Client Address | null,
+  Unavailable_Till?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    details?: {
+      Modified_Time?: string | null,
+      Modified_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Created_Time?: string | null,
+      id?: string | null,
+      Created_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: (
+    {
+      details?: {
+        Modified_Time?: string | null,
+        Modified_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null,
+        Created_Time?: string | null,
+        id?: string | null,
+        Created_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null
+      } | null,
+      code?: string | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      code?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

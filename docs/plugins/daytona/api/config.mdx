@@ -1,0 +1,138 @@
+---
+title: "Daytona API: Config"
+sidebarTitle: "Config"
+description: "Daytona API reference for Config: 1 `daytona.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Daytona API reference](/plugins/daytona/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`config.get`
+
+Get config
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.config.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | Daytona version |
+| `buildSha` | `string \| null` | No | Commit sha of the source the app was built from |
+| `posthog` | `object \| null` | No | PostHog configuration |
+| `oidc` | `object \| null` | No | OIDC configuration |
+| `ssoOidc` | `object \| null` | No | OIDC configuration for org-SSO logins (Daytona Auth issuer). Present only when the secondary (org-SSO) issuer is configured; the dashboard uses it as its authority when entered via an organization SSO link. |
+| `forcedFeatureFlags` | `string[] \| null` | No | Feature flags forced on for this deployment regardless of PostHog targeting. Lets environments without PostHog (previews, local dev) enable flag-gated dashboard features. |
+| `linkedAccountsEnabled` | `boolean \| null` | No | Whether linked accounts are enabled |
+| `announcements` | `object \| null` | No | System announcements |
+| `pylonAppId` | `string \| null` | No | Pylon application ID |
+| `proxyTemplateUrl` | `string \| null` | No | Proxy template URL |
+| `proxyToolboxUrl` | `string \| null` | No | Toolbox template URL |
+| `defaultSnapshot` | `string \| null` | No | Default snapshot for sandboxes |
+| `dashboardUrl` | `string \| null` | No | Dashboard URL |
+| `maxAutoArchiveInterval` | `number \| null` | No | Maximum auto-archive interval in minutes |
+| `maintananceMode` | `boolean \| null` | No | Whether maintenance mode is enabled |
+| `environment` | `string \| null` | No | Current environment |
+| `billingApiUrl` | `string \| null` | No | Billing API URL |
+| `analyticsApiUrl` | `string \| null` | No | Analytics API URL |
+| `v2DashboardUrl` | `string \| null` | No | Base URL of the new Daytona dashboard. The dashboard links to it, with the selected organization id appended, from its "Switch to the new Daytona" entry point when that is enabled for the organization. Absent when the deployment does not advertise one. |
+| `stripePublishableKey` | `string \| null` | No | Stripe publishable key for client-side Stripe.js |
+| `sshGatewayCommand` | `string \| null` | No | SSH Gateway command |
+| `sshGatewayPublicKey` | `string \| null` | No | Base64 encoded SSH Gateway public key |
+| `sshGatewayHost` | `string \| null` | No | Hostname of the SSH Gateway that sandbox SSH connections terminate at |
+| `sshGatewayPort` | `number \| null` | No | TCP port of the SSH Gateway |
+| `sshGatewayHostKeys` | `string[] \| null` | No | SSH host public keys presented by the SSH Gateway, as OpenSSH public key lines (`<type> <base64>`). To build a known_hosts entry, prefix each with `sshGatewayHost` when `sshGatewayPort` is 22, or with `[sshGatewayHost]:sshGatewayPort` otherwise. |
+| `sshGatewayHostKeyFingerprints` | `string[] \| null` | No | SHA256 fingerprints of sshGatewayHostKeys, in the same order, in `ssh-keygen -lf` format. Compare against the fingerprint published at https://github.com/daytona/.github/blob/main/SECURITY.md#ssh-host-key-verification |
+| `rateLimit` | `object \| null` | No | Rate limit configuration |
+
+<AccordionGroup>
+<Accordion title="posthog full type">
+
+```text
+{
+  apiKey?: string | null,
+  host?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oidc full type">
+
+```text
+{
+  issuer?: string | null,
+  clientId?: string | null,
+  audience?: string | null,
+  provider?: string | null,
+  authApiHostname?: string | null,
+  cli?: {
+    issuer?: string | null,
+    clientId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ssoOidc full type">
+
+```text
+{
+  issuer?: string | null,
+  clientId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="announcements full type">
+
+```text
+Record<string, {
+  text?: string | null,
+  learnMoreUrl?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="rateLimit full type">
+
+```text
+{
+  failedAuth?: {
+    ttl?: number | null,
+    limit?: number | null
+  } | null,
+  authenticated?: {
+    ttl?: number | null,
+    limit?: number | null
+  } | null,
+  sandboxCreate?: {
+    ttl?: number | null,
+    limit?: number | null
+  } | null,
+  sandboxLifecycle?: {
+    ttl?: number | null,
+    limit?: number | null
+  } | null,
+  sandboxList?: {
+    ttl?: number | null,
+    limit?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

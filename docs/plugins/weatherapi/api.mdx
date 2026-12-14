@@ -1,0 +1,561 @@
+---
+title: "WeatherAPI API reference"
+sidebarTitle: "API"
+description: "API reference for the WeatherAPI plugin in Corsair: every `weatherapi.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Alerts
+
+### list
+
+`alerts.list`
+
+List active government weather warnings.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherapi.api.alerts.list({ q: 'London' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `alerts` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  lat: number,
+  lon: number,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="alerts full type">
+
+```text
+{
+  alert: {
+    headline?: string | null,
+    event?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Astronomy
+
+### get
+
+`astronomy.get`
+
+Get solar and lunar events in local time.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherapi.api.astronomy.get({ q: 'London', dt: '2026-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `dt` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `astronomy` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  lat: number,
+  lon: number,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="astronomy full type">
+
+```text
+{
+  astro: {
+    sunrise: string,
+    sunset: string,
+    moon_phase?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Current
+
+### get
+
+`current.get`
+
+Read current conditions and optional air quality or pollen data.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherapi.api.current.get({ q: 'London', aqi: 'no' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `aqi` | `yes \| no` | No | — |
+| `pollen` | `yes \| no` | No | — |
+| `lang` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `current` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  lat: number,
+  lon: number,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="current full type">
+
+```text
+{
+  temp_c: number,
+  temp_f?: number,
+  humidity?: number,
+  condition?: {
+    text: string,
+    code: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Forecast
+
+### get
+
+`forecast.get`
+
+Read daily and hourly forecasts for up to 14 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherapi.api.forecast.get({ q: 'London', days: 3, alerts: 'yes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `days` | `number` | No | — |
+| `dt` | `string` | No | — |
+| `hour` | `number` | No | — |
+| `lang` | `string` | No | — |
+| `alerts` | `yes \| no` | No | — |
+| `aqi` | `yes \| no` | No | — |
+| `pollen` | `yes \| no` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `forecast` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  lat: number,
+  lon: number,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="forecast full type">
+
+```text
+{
+  forecastday: {
+    date: string,
+    day: {
+      maxtemp_c?: number,
+      mintemp_c?: number
+    },
+    hour?: {
+      time: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Future
+
+### get
+
+`future.get`
+
+Read a three-hourly outlook for a date 14 to 300 days ahead.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherapi.api.future.get({ q: 'London', dt: '2027-03-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `dt` | `string` | Yes | — |
+| `lang` | `string` | No | — |
+| `pollen` | `yes \| no` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `forecast` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  lat: number,
+  lon: number,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="forecast full type">
+
+```text
+{
+  forecastday: {
+    date: string,
+    day: {
+      maxtemp_c?: number,
+      mintemp_c?: number
+    },
+    hour?: {
+      time: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## History
+
+### get
+
+`history.get`
+
+Get historical conditions by date. A date range requires Pro+ or higher.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherapi.api.history.get({ q: 'London', dt: '2026-01-01', hour: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `dt` | `string` | Yes | — |
+| `end_dt` | `string` | No | — |
+| `hour` | `number` | No | — |
+| `lang` | `string` | No | — |
+| `pollen` | `yes \| no` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `forecast` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  lat: number,
+  lon: number,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="forecast full type">
+
+```text
+{
+  forecastday: {
+    date: string,
+    day: {
+      maxtemp_c?: number,
+      mintemp_c?: number
+    },
+    hour?: {
+      time: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Locations
+
+### list
+
+`locations.list`
+
+Find cities and towns and their location IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherapi.api.locations.list({ q: 'London' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  lat: number,
+  lon: number,
+  country?: string,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Marine
+
+### get
+
+`marine.get`
+
+Read marine forecasts and optional tides at a coastal location.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherapi.api.marine.get({ q: '50.1,-5.2', days: 2, tides: 'yes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `days` | `number` | No | — |
+| `tides` | `yes \| no` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `forecast` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  lat: number,
+  lon: number,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="forecast full type">
+
+```text
+{
+  forecastday: {
+    date: string,
+    day: {
+      maxtemp_c?: number,
+      mintemp_c?: number
+    },
+    hour?: {
+      time: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Timezone
+
+### get
+
+`timezone.get`
+
+Read the time zone and current local time.
+
+**Risk:** `read`
+
+```ts
+await corsair.weatherapi.api.timezone.get({ q: 'London' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  lat: number,
+  lon: number,
+  country?: string,
+  tz_id: string,
+  localtime: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

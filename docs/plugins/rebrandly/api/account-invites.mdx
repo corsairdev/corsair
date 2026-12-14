@@ -1,0 +1,364 @@
+---
+title: "Rebrandly API: Account Invites"
+sidebarTitle: "Account Invites"
+description: "Rebrandly API reference for Account Invites: 9 `rebrandly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rebrandly API reference](/plugins/rebrandly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`accountInvites.count`
+
+Count invites by status.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountInvites.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `pending \| accepted \| expired` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countWorkspaces
+
+`accountInvites.countWorkspaces`
+
+Count workspaces the invite will grant access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountInvites.countWorkspaces({ invite_id: 'c19b7c7def8f4acbed5efd3a8b9cadbe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `term` | `string` | No | Search term |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`accountInvites.create`
+
+Create a new invite to add a teammate. Requires: `collaboration.teammates` feature flag. Emails the invitee an invitation to join the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountInvites.create({ email: 'jane.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to invite |
+| `role` | `admin \| user \| guest \| viewer` | No | Role to grant (default is user) |
+| `workspaces` | `string[]` | No | Workspace IDs to grant access to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Invite public ID |
+| `email` | `string \| null` | No | Invitee's email address |
+| `role` | `string \| null` | No | Role to be granted upon acceptance |
+| `status` | `string \| null` | No | Invite status |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | When the invite expires |
+| `workspaces` | `object[] \| null` | No | Workspaces the invitee will have access to |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`accountInvites.createMany`
+
+Create invites to add teammates to the account and optionally to workspaces. Emails each invitee an invitation to join the account and its workspaces.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountInvites.createMany({
+	emails: ['jane.doe@acme.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | — |
+| `workspaces` | `string[]` | No | Workspace IDs to invite to |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`accountInvites.delete`
+
+Delete Account Invite.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rebrandly.api.accountInvites.delete({ invite_id: 'c19b7c7def8f4acbed5efd3a8b9cadbe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`accountInvites.get`
+
+Get details of a specific invite.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountInvites.get({ invite_id: 'c19b7c7def8f4acbed5efd3a8b9cadbe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Invite public ID |
+| `email` | `string \| null` | No | Invitee's email address |
+| `role` | `string \| null` | No | Role to be granted upon acceptance |
+| `status` | `string \| null` | No | Invite status |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | When the invite expires |
+| `workspaces` | `object[] \| null` | No | Workspaces the invitee will have access to |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accountInvites.list`
+
+List all invites sent from the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountInvites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `status` | `pending \| accepted \| expired` | No | Filter by invite status |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  role?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  workspaces?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWorkspaces
+
+`accountInvites.listWorkspaces`
+
+List workspaces the invite will grant access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountInvites.listWorkspaces({ invite_id: 'c19b7c7def8f4acbed5efd3a8b9cadbe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `term` | `string` | No | Search term |
+| `type` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  avatarUrl?: string | null,
+  links?: number | null,
+  teammates?: number | null,
+  domains?: number | null,
+  owner?: {
+    id?: string | null,
+    email?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  default?: boolean | null,
+  revoked?: boolean | null,
+  role?: string | null,
+  clicks?: number | null,
+  sessions?: number | null,
+  expiration?: {
+    ttl?: number | null
+  } | null,
+  conversionTracking?: {
+    enabled?: boolean | null,
+    attributionWindow?: number | null | null,
+    apiKeyCreatedByOwner?: boolean | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resend
+
+`accountInvites.resend`
+
+Re-send the invite email to the invitee. Requires: Invites scope. Emails the invitation again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountInvites.resend({ invite_id: 'c19b7c7def8f4acbed5efd3a8b9cadbe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+

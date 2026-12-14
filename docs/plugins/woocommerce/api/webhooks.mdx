@@ -1,0 +1,194 @@
+---
+title: "WooCommerce API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "WooCommerce API reference for Webhooks: 6 `woocommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WooCommerce API reference](/plugins/woocommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batch
+
+`webhooks.batch`
+
+Create, update and delete up to 100 webhooks in one call
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.webhooks.batch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create` | `Record<string, any>[]` | No | Records to create, each with the same fields as the create operation. |
+| `update` | `Record<string, any>[]` | No | Records to update, each with its `id` (settings: `id` and `value`) and the fields to change. |
+| `delete` | `number[]` | No | Ids of records to delete (permanently). |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## create
+
+`webhooks.create`
+
+Create a webhook: a topic (order.created, product.updated, customer.deleted, coupon.restored or action.&lt;hook&gt;), a delivery URL and a secret. With a secret, the plugin's webhooks verify the deliveries
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.webhooks.create({
+	name: 'Order created',
+	topic: 'order.created',
+	delivery_url: 'https://example.com/hooks/corsair',
+	secret: 'a-long-random-secret',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | A friendly name for the webhook. |
+| `status` | `active \| paused \| disabled` | No | Webhook status. |
+| `topic` | `string` | Yes | Webhook topic. |
+| `secret` | `string` | No | Secret key used to generate a hash of the delivered webhook and provided in the request headers. This will default to a MD5 hash from the current user's ID\|username if not provided. |
+| `delivery_url` | `string` | Yes | Webhook delivery URL. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook (WooCommerce needs force true)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.webhooks.delete({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `force` | `boolean` | No | Required to be true, as resource does not support trashing. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.webhooks.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks, one page at a time, with search and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `after` | `string` | No | Limit response to resources published after a given ISO8601 compliant date. |
+| `before` | `string` | No | Limit response to resources published before a given ISO8601 compliant date. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific ids. |
+| `offset` | `number` | No | Offset the result set by a specific number of items. Takes precedence over the page parameter. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `date \| id \| title` | No | Sort collection by object attribute. |
+| `status` | `all \| active \| paused \| disabled` | No | Limit result set to webhooks assigned a specific status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook: only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.webhooks.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `name` | `string` | No | A friendly name for the webhook. |
+| `status` | `active \| paused \| disabled` | No | Webhook status. |
+| `topic` | `string` | No | Webhook topic. |
+| `secret` | `string` | No | Secret key used to generate a hash of the delivered webhook and provided in the request headers. This will default to a MD5 hash from the current user's ID\|username if not provided. |
+
+
+
+**Output:** `unknown`
+
+
+---
+

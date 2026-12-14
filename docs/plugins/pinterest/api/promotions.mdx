@@ -1,0 +1,521 @@
+---
+title: "Pinterest API: Promotions"
+sidebarTitle: "Promotions"
+description: "Pinterest API reference for Promotions: 6 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`promotions.create`
+
+Creates up to 30 promotions (discount offers shown on ads); each needs `promotion_type` and `promotion_title`, with optional promotion code, start and end times and template values. Returns each created promotion or the exception for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.promotions.create({
+	ad_account_id: '549755885175',
+	items: [{ promotion_title: 'northwind-promotiontitle', promotion_type: 'VARIABLE' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `items` | `object[]` | Yes | List of promotions to create. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  discount_status?: OTHER | ACTIVE | PAUSED | SCHEDULED | EXPIRED,
+  end_time?: number,
+  external_id?: string,
+  platform_type?: string,
+  promotion_code?: string,
+  promotion_custom_id?: string,
+  promotion_title: string,
+  promotion_type: VARIABLE | SITEWIDE | CHECKOUT | SAVE_X_ON_Y | BUY_X_GET_Y | SPEND_X_SAVE_Y | FREE_SHIPPING | FREE_SHIPPING_MINIMUM | FREE_SHIPPING_WITH_DISCOUNT | SITEWIDE_IN_STORES | EXTRA_PERCENT_OFF | GIFT_WITH_PURCHASE | GIFT_WITH_PURCHASE_MINIMUM | FIXED | PERCENT_OFF_CLEARANCE | X_OFF_Y | GIFT_WITH_FIRST_PURCHASE | BUY_X_GET_ONE_FREE | CASH_BACK | POINTS_ON_ALL_PURCHASES | BONUS | POINTS_WITH_PURCHASE | CUSTOM,
+  start_time?: number,
+  template_values?: {
+    amount?: number,
+    currency_code?: UNK | AED | ARS | AUD | BGN | BHD | BOB | BRL | CAD | CHF | CLP | COP | CRC | CZK | DKK | DOP | DZD | EGP | EUR | GBP | GTQ | HKD | HUF | IDR | ILS | INR | IQD | JPY | KRW | KWD | KZT | MAD | MDL | MKD | MXN | MYR | NGN | NOK | NZD | OMR | PEN | PHP | PKR | PLN | QAR | RON | RSD | SAR | SEK | SGD | THB | TRY | TWD | USD | VED | VND | ZAR,
+    custom_text?: string,
+    percent?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="promotions full type">
+
+```text
+{
+  data?: {
+    ad_account_id?: string | null,
+    discount_status?: string | null,
+    end_time?: number | null,
+    external_id?: string | null,
+    id?: string | null,
+    platform_type?: string | null,
+    promotion_code?: string | null,
+    promotion_custom_id?: string | null,
+    promotion_title?: string | null,
+    promotion_type?: string | null,
+    start_time?: number | null,
+    status?: string | null,
+    template_values?: {
+      amount?: number | null,
+      currency_code?: string | null,
+      custom_text?: string | null,
+      percent?: number | null
+    }[] | null
+  } | null,
+  exception?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`promotions.delete`
+
+Deletes one promotion from the ad account and returns the deleted promotion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.promotions.delete({ promotion_id: '7834020347906', ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion_id` | `string` | Yes | Promotion ID |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  discount_status?: string | null,
+  end_time?: number | null,
+  external_id?: string | null,
+  id?: string | null,
+  platform_type?: string | null,
+  promotion_code?: string | null,
+  promotion_custom_id?: string | null,
+  promotion_title?: string | null,
+  promotion_type?: string | null,
+  start_time?: number | null,
+  status?: string | null,
+  template_values?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    custom_text?: string | null,
+    percent?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`promotions.get`
+
+Get a promotion by its Pinterest-specific id. It must be associated with the provided ad account id.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.promotions.get({ promotion_id: '7834020347906', ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotion_id` | `string` | Yes | Promotion ID |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | The Ad Account ID that this promotion belongs to. |
+| `discount_status` | `string \| null` | No | Discount status based on the current time and start and end time of discount |
+| `end_time` | `number \| null` | No | Promotion end time. Unix timestamp in seconds. Independent of campaign end time. |
+| `external_id` | `string \| null` | No | Platform-specific ID for this promotion. Will be null for promotions first created within Pinterest. |
+| `id` | `string \| null` | No | Promotion ID |
+| `platform_type` | `string \| null` | No | The source integration platform used when creating the promotion. Currently supported values are 'DEFAULT' and 'SHOPIFY'. |
+| `promotion_code` | `string \| null` | No | Code that can be used to redeem a promotion. |
+| `promotion_custom_id` | `string \| null` | No | An optional field for user defined promotion ID for this promotion. Will copy from Pinterest system generated ID if user did not provide one. |
+| `promotion_title` | `string \| null` | No | Internal name for the promotion. |
+| `promotion_type` | `string \| null` | No | Determines the displayed promotion text along with what parameters (if any) are needed to complete the template. |
+| `start_time` | `number \| null` | No | Promotion start time. Unix timestamp in seconds. Independent of campaign start time. |
+| `status` | `string \| null` | No | Entity status |
+| `template_values` | `object[] \| null` | No | List of values to be inserted in the promotion type-specific template. |
+
+<AccordionGroup>
+<Accordion title="template_values full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  custom_text?: string | null,
+  percent?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`promotions.list`
+
+Gets all promotions associated with an ad account ID that can be applied to an ad group. Can be either internally-saved promotions or external promotions imported from a commerce integration.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.promotions.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+| `order` | `ASCENDING \| DESCENDING` | No | — |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  discount_status?: string | null,
+  end_time?: number | null,
+  external_id?: string | null,
+  id?: string | null,
+  platform_type?: string | null,
+  promotion_code?: string | null,
+  promotion_custom_id?: string | null,
+  promotion_title?: string | null,
+  promotion_type?: string | null,
+  start_time?: number | null,
+  status?: string | null,
+  template_values?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    custom_text?: string | null,
+    percent?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAppliedEntities
+
+`promotions.listAppliedEntities`
+
+Get a list of ad groups that are associated with those promotion ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.promotions.listAppliedEntities({
+	ad_account_id: '549755885175',
+	promotion_ids: ['7834020347906'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+| `order` | `ASCENDING \| DESCENDING` | No | — |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `promotion_ids` | `string[]` | Yes | List of Promotion IDs to use to filter the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  base_ad_group_id?: string | null,
+  bid_in_micro_currency?: number | null | null,
+  bid_strategy_type?: string | null | null,
+  billable_event?: string | null,
+  budget_in_micro_currency?: number | null | null,
+  campaign_id?: string | null,
+  conversion_learning_mode_type?: string | null | null,
+  created_time?: number | null,
+  customer_segment_id?: string | null,
+  dca_assets?: any | null,
+  enable_offsite_placement?: boolean | null,
+  end_time?: number | null | null,
+  ext_features?: {
+    enabled?: string[] | null
+  } | null | null,
+  feed_profile_id?: string | null,
+  id?: string | null,
+  is_creative_optimization?: boolean | null | null,
+  is_local_inventory?: boolean | null,
+  lifetime_frequency_cap?: number | null,
+  local_ad_radius_in_miles?: number | null,
+  local_inventory_radius_in_miles?: number | null,
+  name?: string | null,
+  optimization_goal_metadata?: {
+    conversion_tag_v3_goal_metadata?: {
+      attribution_windows?: {
+        click_window_days?: number | null,
+        engagement_window_days?: number | null,
+        install_window_days?: number | null,
+        view_window_days?: number | null
+      } | null,
+      conversion_event?: string | null,
+      conversion_tag_id?: string | null,
+      cpa_goal_value_in_micro_currency?: string | null,
+      is_roas_optimized?: boolean | null | null,
+      reporting_event?: string | null
+    } | null,
+    frequency_goal_metadata?: {
+      frequency?: number | null,
+      timerange?: string | null
+    } | null,
+    scrollup_goal_metadata?: {
+      scrollup_goal_value_in_micro_currency?: string | null | null
+    } | null
+  } | null | null,
+  overlay_application_level?: string | null,
+  overlay_ids?: string[] | null | null,
+  overlay_smart_adjust_settings?: {
+    smart_layout_enabled?: boolean | null,
+    smart_resize_enabled?: boolean | null
+  } | null | null,
+  performance_plus_campaign_settings?: {
+    boost_prospecting_ad_group_bid?: boolean | null,
+    pinner_list_exclusions?: string[] | null
+  } | null | null,
+  performance_plus_value_strategies?: string[] | null,
+  placement_group?: string | null,
+  placement_traffic_type?: string | null | null | null,
+  promotion_application_level?: string | null | null | null,
+  promotion_id?: string | null | null,
+  promotion_ids?: string[] | null,
+  start_time?: number | null | null,
+  status?: string | null,
+  summary_status?: string | null,
+  targeting_spec?: {
+    AGE_BUCKET?: string[] | null | null,
+    APPTYPE?: string[] | null | null,
+    AUDIENCE_EXCLUDE?: string[] | null | null,
+    AUDIENCE_INCLUDE?: string[] | null | null,
+    GENDER?: string[] | null | null,
+    GEO?: string[] | null | null,
+    GEO_EXCLUDE?: string[] | null,
+    INTEREST?: string[] | null,
+    LOCALE?: string[] | null | null,
+    LOCATION?: string[] | null | null,
+    LOCATION_EXCLUDE?: string[] | null,
+    MAXIMUM_AGE?: string | null,
+    MINIMUM_AGE?: string | null,
+    SHOPPING_RETARGETING?: {
+      exclusion_window?: number | null,
+      lookback_window?: number | null,
+      tag_types?: number[] | null
+    }[] | null | null,
+    TARGETING_STRATEGY?: string[] | null | null
+  } | null,
+  targeting_template_ids?: string[] | null | null,
+  tracking_urls?: {
+    audience_verification?: string[] | null,
+    buyable_button?: string[] | null,
+    click?: string[] | null,
+    engagement?: string[] | null,
+    impression?: string[] | null
+  } | null | null,
+  type?: string | null,
+  updated_time?: number | null,
+  use_performance_plus_dynamic_retargeting?: boolean | null,
+  auto_targeting_enabled?: boolean | null | null,
+  bid_multiplier?: number | null | null,
+  budget_type?: string | null,
+  pacing_delivery_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`promotions.update`
+
+Updates up to 30 promotions; each item names its `id` and the fields to change (title, code, type, start and end times, template values). Returns each updated promotion or the exception for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.promotions.update({
+	ad_account_id: '549755885175',
+	items: [{ id: '1106385754497' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `items` | `object[]` | Yes | List of promotion data updates keyed on promotion id. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  discount_status?: OTHER | ACTIVE | PAUSED | SCHEDULED | EXPIRED,
+  end_time?: number,
+  external_id?: string,
+  id: string,
+  platform_type?: string,
+  promotion_code?: string,
+  promotion_custom_id?: string,
+  promotion_title?: string,
+  promotion_type?: VARIABLE | SITEWIDE | CHECKOUT | SAVE_X_ON_Y | BUY_X_GET_Y | SPEND_X_SAVE_Y | FREE_SHIPPING | FREE_SHIPPING_MINIMUM | FREE_SHIPPING_WITH_DISCOUNT | SITEWIDE_IN_STORES | EXTRA_PERCENT_OFF | GIFT_WITH_PURCHASE | GIFT_WITH_PURCHASE_MINIMUM | FIXED | PERCENT_OFF_CLEARANCE | X_OFF_Y | GIFT_WITH_FIRST_PURCHASE | BUY_X_GET_ONE_FREE | CASH_BACK | POINTS_ON_ALL_PURCHASES | BONUS | POINTS_WITH_PURCHASE | CUSTOM,
+  start_time?: number,
+  template_values?: {
+    amount?: number,
+    currency_code?: UNK | AED | ARS | AUD | BGN | BHD | BOB | BRL | CAD | CHF | CLP | COP | CRC | CZK | DKK | DOP | DZD | EGP | EUR | GBP | GTQ | HKD | HUF | IDR | ILS | INR | IQD | JPY | KRW | KWD | KZT | MAD | MDL | MKD | MXN | MYR | NGN | NOK | NZD | OMR | PEN | PHP | PKR | PLN | QAR | RON | RSD | SAR | SEK | SGD | THB | TRY | TWD | USD | VED | VND | ZAR,
+    custom_text?: string,
+    percent?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="promotions full type">
+
+```text
+{
+  data?: {
+    ad_account_id?: string | null,
+    discount_status?: string | null,
+    end_time?: number | null,
+    external_id?: string | null,
+    id?: string | null,
+    platform_type?: string | null,
+    promotion_code?: string | null,
+    promotion_custom_id?: string | null,
+    promotion_title?: string | null,
+    promotion_type?: string | null,
+    start_time?: number | null,
+    status?: string | null,
+    template_values?: {
+      amount?: number | null,
+      currency_code?: string | null,
+      custom_text?: string | null,
+      percent?: number | null
+    }[] | null
+  } | null,
+  exception?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

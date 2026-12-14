@@ -1,0 +1,64 @@
+---
+title: "Keap API: Task Appointments"
+sidebarTitle: "Task Appointments"
+description: "Keap API reference for Task Appointments: 1 `keap.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`taskAppointments.list`
+
+Retrieves a paginated list of Task Appointments.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.taskAppointments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply. Allowed fields: - `contact_id`, `user_id` - `start_time`, `end_time`, `create_time`, `update_time` - ISO 8601 date/time - Custom field names - reference a custom field by its name (e.g. `priority`, `location_type`). Standard field names take precedence over a custom field sharing the same name. Allowable operators: - `contact_id`, `user_id`: `==` - time fields, and numeric/date custom fields: `==`, `<`, `<=`, `>`, `>=` - text/choice/multi-select custom fields: `==` (prefix wildcard supported, e.g. `value*`) URL-encode operators (`==` → `%3D%3D`, `>` → `%3E`, `<` → `%3C`) and combine filters with `;` (AND). Examples: - `filter=contact_id%3D%3D123` - `filter=start_time%3E%3D2024-01-01T00:00:00Z%3Bend_time%3C2024-02-01T00:00:00Z` - `filter=priority%3D%3DHigh` (custom field) |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `start_time \| start_time asc \| start_time desc \| end_time \| end_time asc \| end_time desc \| create_time \| create_time asc \| create_time desc \| update_time \| update_time asc \| update_time desc` | No | Attribute and direction to order items. One of the following fields: - `start_time` - `end_time` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` Example: `order_by=start_time asc` If omitted, appointments are returned in a stable default order (ascending by internal sequence) so that pagination remains consistent across pages. |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskAppointments` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taskAppointments full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  contact_id?: string | null,
+  user_id?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  create_time?: string | null,
+  update_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

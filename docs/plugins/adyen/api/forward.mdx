@@ -1,0 +1,149 @@
+---
+title: "Adyen API: Forward"
+sidebarTitle: "Forward"
+description: "Adyen API reference for Forward: 1 `adyen.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Adyen API reference](/plugins/adyen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forward.create`
+
+Forward stored payment details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adyen.api.forward.create({
+	baseUrl: 'http://thirdparty.example.com',
+	merchantAccount: 'YOUR_MERCHANT_ACCOUNT',
+	request: { body: 'Thank you for your donation.', httpMethod: 'post' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique identifier for the message with a maximum of 64 characters (we recommend a UUID). |
+| `amount` | `object` | No | — |
+| `baseUrl` | `string` | Yes | The base URL of the third party API, where Adyen will send the request to forward the payment details. |
+| `merchantAccount` | `string` | Yes | Your merchant account. |
+| `merchantReference` | `string` | No | Merchant defined payment reference. |
+| `options` | `object` | No | — |
+| `paymentMethod` | `object` | No | — |
+| `request` | `object` | Yes | — |
+| `shopperReference` | `string` | No | Your reference to uniquely identify this shopper, for example user ID or account ID. The value is case-sensitive and must be at least three characters. This parameter is required unless the request is for PAN forwarding and `options.tokenize` is false (the default). &gt; Your reference must not include personally identifiable information (PII) such as name or email address. |
+| `storedPaymentMethodId` | `string` | No | The unique identifier of the token that you want to forward to the third party. This is the `storedPaymentMethodId` you received in the webhook after you created the token. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: number
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  accountUpdate?: boolean,
+  dryRun?: boolean,
+  networkToken?: {
+    includeCryptogram?: boolean,
+    useNetworkToken?: boolean
+  },
+  networkTxReferencePaths?: string[],
+  tokenize?: boolean,
+  transactionLinkIdPaths?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  cvc?: string,
+  encryptedCardNumber?: string,
+  encryptedExpiryMonth?: string,
+  encryptedExpiryYear?: string,
+  encryptedSecurityCode?: string,
+  expiryMonth?: string,
+  expiryYear?: string,
+  holderName?: string,
+  number?: string,
+  type?: scheme
+}
+```
+</Accordion>
+
+<Accordion title="request full type">
+
+```text
+{
+  body: string,
+  credentials?: string,
+  headers?: Record<string, string>,
+  httpMethod: post | put | patch,
+  urlSuffix?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountUpdate` | `object \| null` | No | — |
+| `merchantReference` | `string \| null` | No | Merchant defined payment reference. |
+| `networkToken` | `object \| null` | No | — |
+| `pspReference` | `string \| null` | No | Adyen's 16-character reference associated with the transaction/request. This value is globally unique. Use this reference when you communicate with us about this request. |
+| `response` | `object \| null` | No | — |
+| `storedPaymentMethodId` | `string \| null` | No | The unique identifier of the token. |
+
+<AccordionGroup>
+<Accordion title="accountUpdate full type">
+
+```text
+{
+  result?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="networkToken full type">
+
+```text
+{
+  swapped?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  body?: string | null,
+  headers?: Record<string, string> | null,
+  status?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

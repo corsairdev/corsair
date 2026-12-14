@@ -1,0 +1,556 @@
+---
+title: "Honeybadger API: Sites"
+sidebarTitle: "Sites"
+description: "Honeybadger API reference for Sites: 7 `honeybadger.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeybadger API reference](/plugins/honeybadger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checks
+
+`sites.checks`
+
+List a site's individual uptime check results, newest page first
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.sites.checks({ project_id: 'Xk9mZp', site_id: '9f8b6d2e-4c1a-4b7f-9e35-2a6c8d0f1b47', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `site_id` | `string` | Yes | The uptime site ID, a UUID. |
+| `limit` | `number` | No | Maximum items to return, 1 to 100. Defaults to 25. |
+| `created_after` | `number` | No | A Unix timestamp in seconds, not an ISO 8601 string. |
+| `created_before` | `number` | No | A Unix timestamp in seconds, not an ISO 8601 string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  duration?: number | null,
+  location?: string | null,
+  up?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  has_older?: boolean,
+  has_newer?: boolean,
+  oldest_cursor?: string | null,
+  newest_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  older?: string | null,
+  newer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`sites.create`
+
+Create an uptime site; `match` is required for every match type except `success`, which refuses it, and `timeout` must be shorter than the check interval
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.sites.create({ project_id: 'Xk9mZp', url: 'https://www.example.com/health', name: 'Marketing site' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `url` | `string` | Yes | URL to monitor. |
+| `name` | `string` | No | Name shown for the site in Honeybadger and on status pages. |
+| `match_type` | `success \| exact \| include \| exclude \| jmespath \| null` | No | How a check decides the site is up. Null resets it to `success`. |
+| `match` | `string \| null` | No | What `match_type` compares against. Required unless `match_type` is `success`, and refused with `success`. Null clears it. |
+| `request_method` | `GET \| POST \| PUT \| PATCH \| DELETE \| null` | No | HTTP method each check sends. Null resets it to `GET`. |
+| `validate_ssl` | `boolean \| null` | No | Fail the check when the TLS certificate does not validate. Null resets it to true. |
+| `request_body` | `string \| null` | No | Body to send with the request, up to 32 KB. Null clears it. |
+| `request_headers` | `Record<string, string> \| null` | No | Headers to send with the request. Replaces the stored headers; null or `{}` clears them. |
+| `frequency` | `1 \| 2 \| 5 \| 15 \| null` | No | Minutes between checks. The plan sets the most frequent allowed. Null resets it to 5. |
+| `locations` | `(Virginia \| Frankfurt \| Singapore \| London \| Oregon)[] \| null` | No | Locations checks run from. Null or empty means every location. |
+| `outage_threshold` | `number \| null` | No | Consecutive failures before an outage is declared. Null means down once failures reach half the locations. |
+| `active` | `boolean \| null` | No | Whether monitoring is active. Null resets it to true. |
+| `timeout` | `number \| null` | No | Request timeout in seconds, 1 to 120, and less than the frequency in seconds. Requires the uptime timeout feature on the account. |
+
+`match` is required for every match type except `success`, which refuses it. `timeout` must be less than the frequency in seconds.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name?: string | null,
+  url?: string | null,
+  active?: boolean | null,
+  state?: string | null,
+  last_checked_at?: string | null,
+  match_type?: string | null,
+  match?: string | null,
+  request_method?: string | null,
+  frequency?: number | null,
+  locations?: string[] | null,
+  validate_ssl?: boolean | null,
+  request_headers?: Record<string, string> | null,
+  request_body?: string | null,
+  outage_threshold?: number | null,
+  timeout?: number | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sites.delete`
+
+Delete an uptime site and stop monitoring it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeybadger.api.sites.delete({ project_id: 'Xk9mZp', site_id: '9f8b6d2e-4c1a-4b7f-9e35-2a6c8d0f1b47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `site_id` | `string` | Yes | The uptime site ID, a UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `site_id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`sites.get`
+
+Read one uptime site with its URL, match rule and current state
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.sites.get({ project_id: 'Xk9mZp', site_id: '9f8b6d2e-4c1a-4b7f-9e35-2a6c8d0f1b47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `site_id` | `string` | Yes | The uptime site ID, a UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name?: string | null,
+  url?: string | null,
+  active?: boolean | null,
+  state?: string | null,
+  last_checked_at?: string | null,
+  match_type?: string | null,
+  match?: string | null,
+  request_method?: string | null,
+  frequency?: number | null,
+  locations?: string[] | null,
+  validate_ssl?: boolean | null,
+  request_headers?: Record<string, string> | null,
+  request_body?: string | null,
+  outage_threshold?: number | null,
+  timeout?: number | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sites.list`
+
+List a project's uptime monitoring sites with their URLs and current state
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.sites.list({ project_id: 'Xk9mZp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `page` | `number` | No | Page number, 1-indexed. Defaults to 1. |
+| `per_page` | `number` | No | Items per page, 1 to 100. Defaults to 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Root-relative paths, to be resolved against the API host. |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name?: string | null,
+  url?: string | null,
+  active?: boolean | null,
+  state?: string | null,
+  last_checked_at?: string | null,
+  match_type?: string | null,
+  match?: string | null,
+  request_method?: string | null,
+  frequency?: number | null,
+  locations?: string[] | null,
+  validate_ssl?: boolean | null,
+  request_headers?: Record<string, string> | null,
+  request_body?: string | null,
+  outage_threshold?: number | null,
+  timeout?: number | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  per_page?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## outages
+
+`sites.outages`
+
+List a site's outage periods, with the status and reason each failed
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.sites.outages({ project_id: 'Xk9mZp', site_id: '9f8b6d2e-4c1a-4b7f-9e35-2a6c8d0f1b47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `site_id` | `string` | Yes | The uptime site ID, a UUID. |
+| `limit` | `number` | No | Maximum items to return, 1 to 100. Defaults to 25. |
+| `created_after` | `number` | No | A Unix timestamp in seconds, not an ISO 8601 string. |
+| `created_before` | `number` | No | A Unix timestamp in seconds, not an ISO 8601 string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  site_id: string,
+  down_at?: string | null,
+  up_at?: string | null,
+  status?: number | null,
+  reason?: string | null,
+  headers?: Record<string, string> | null,
+  duration_seconds?: number | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  has_older?: boolean,
+  has_newer?: boolean,
+  oldest_cursor?: string | null,
+  newest_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  older?: string | null,
+  newer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sites.update`
+
+Change an uptime site's URL, matching, headers, locations, frequency or active state
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.sites.update({ project_id: 'Xk9mZp', site_id: '9f8b6d2e-4c1a-4b7f-9e35-2a6c8d0f1b47', frequency: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `site_id` | `string` | Yes | The uptime site ID, a UUID. |
+| `url` | `string` | No | URL to monitor. |
+| `name` | `string` | No | Name shown for the site in Honeybadger and on status pages. |
+| `match_type` | `success \| exact \| include \| exclude \| jmespath \| null` | No | How a check decides the site is up. Null resets it to `success`. |
+| `match` | `string \| null` | No | What `match_type` compares against. Required unless `match_type` is `success`, and refused with `success`. Null clears it. |
+| `request_method` | `GET \| POST \| PUT \| PATCH \| DELETE \| null` | No | HTTP method each check sends. Null resets it to `GET`. |
+| `validate_ssl` | `boolean \| null` | No | Fail the check when the TLS certificate does not validate. Null resets it to true. |
+| `request_body` | `string \| null` | No | Body to send with the request, up to 32 KB. Null clears it. |
+| `request_headers` | `Record<string, string> \| null` | No | Headers to send with the request. Replaces the stored headers; null or `{}` clears them. |
+| `frequency` | `1 \| 2 \| 5 \| 15 \| null` | No | Minutes between checks. The plan sets the most frequent allowed. Null resets it to 5. |
+| `locations` | `(Virginia \| Frankfurt \| Singapore \| London \| Oregon)[] \| null` | No | Locations checks run from. Null or empty means every location. |
+| `outage_threshold` | `number \| null` | No | Consecutive failures before an outage is declared. Null means down once failures reach half the locations. |
+| `active` | `boolean \| null` | No | Whether monitoring is active. Null resets it to true. |
+| `timeout` | `number \| null` | No | Request timeout in seconds, 1 to 120, and less than the frequency in seconds. Requires the uptime timeout feature on the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name?: string | null,
+  url?: string | null,
+  active?: boolean | null,
+  state?: string | null,
+  last_checked_at?: string | null,
+  match_type?: string | null,
+  match?: string | null,
+  request_method?: string | null,
+  frequency?: number | null,
+  locations?: string[] | null,
+  validate_ssl?: boolean | null,
+  request_headers?: Record<string, string> | null,
+  request_body?: string | null,
+  outage_threshold?: number | null,
+  timeout?: number | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,837 @@
+---
+title: "Front API: Message Templates"
+sidebarTitle: "Message Templates"
+description: "Front API reference for Message Templates: 11 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messageTemplates.create`
+
+Create a new message template in the oldest active workspace that the token has access to. If you need to specify the workspace, we recommend using the [Create team message template](https://dev.frontapp.com/reference/create-team-message-template) endpoint instead. Required scope: `message_templates:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.messageTemplates.create({ name: 'Customer Support', body: 'I reviewed the request and will follow up tomorrow.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the message template |
+| `subject` | `string` | No | Subject of the message template. |
+| `body` | `string` | Yes | Body of the message template. You can supply HTML with inline CSS to structure and style your template. |
+| `folder_id` | `string` | No | ID of the message template folder to place this message template in |
+| `inbox_ids` | `string[]` | No | The specific inboxes this template is available in. If unspecified or null, then it will be available in all inboxes. Array should be non-empty. |
+| `attachments` | `object[]` | No | Binary data of attached files. Must use `Content-Type: multipart/form-data` if specified. See [example](https://dev.frontapp.com/docs/attachments-1). Max 25 MB. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the message template |
+| `name` | `string \| null` | No | Name of the message template |
+| `subject` | `string \| null \| null` | No | Subject of the message template |
+| `body` | `string \| null` | No | Body of the message template |
+| `attachments` | `object[] \| null` | No | List of files attached to the response |
+| `is_available_for_all_inboxes` | `boolean \| null` | No | Whether or not the template is available in all inboxes. |
+| `inbox_ids` | `string[] \| null \| null` | No | List of inboxes the template is available in. Null if there are no restrictions. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    owner?: string | null | null,
+    parent_folder?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  url?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  metadata?: {
+    is_inline?: boolean | null,
+    cid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createByMessageTemplateFolders
+
+`messageTemplates.createByMessageTemplateFolders`
+
+Create a new message template as a child of the given folder Required scope: `message_templates:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.messageTemplates.createByMessageTemplateFolders({ message_template_folder_id: 'rsf_3qhl', name: 'Customer Support', body: 'I reviewed the request and will follow up tomorrow.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_template_folder_id` | `string` | Yes | The parent message template folder ID |
+| `name` | `string` | Yes | Name of the message template |
+| `subject` | `string` | No | Subject of the message template. |
+| `body` | `string` | Yes | Body of the message template. You can supply HTML with inline CSS to structure and style your template. |
+| `inbox_ids` | `string[]` | No | The specific inboxes this template is available in. If unspecified or null, then it will be available in all inboxes. Array should be non-empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the message template |
+| `name` | `string \| null` | No | Name of the message template |
+| `subject` | `string \| null \| null` | No | Subject of the message template |
+| `body` | `string \| null` | No | Body of the message template |
+| `attachments` | `object[] \| null` | No | List of files attached to the response |
+| `is_available_for_all_inboxes` | `boolean \| null` | No | Whether or not the template is available in all inboxes. |
+| `inbox_ids` | `string[] \| null \| null` | No | List of inboxes the template is available in. Null if there are no restrictions. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    owner?: string | null | null,
+    parent_folder?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  url?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  metadata?: {
+    is_inline?: boolean | null,
+    cid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createByTeammates
+
+`messageTemplates.createByTeammates`
+
+Create a new message template for the given teammate Required scope: `message_templates:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.messageTemplates.createByTeammates({ teammate_id: 'tea_37j', name: 'Customer Support', body: 'I reviewed the request and will follow up tomorrow.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `name` | `string` | Yes | Name of the message template |
+| `subject` | `string` | No | Subject of the message template. |
+| `body` | `string` | Yes | Body of the message template. You can supply HTML with inline CSS to structure and style your template. |
+| `folder_id` | `string` | No | ID of the message template folder to place this message template in |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the message template |
+| `name` | `string \| null` | No | Name of the message template |
+| `subject` | `string \| null \| null` | No | Subject of the message template |
+| `body` | `string \| null` | No | Body of the message template |
+| `attachments` | `object[] \| null` | No | List of files attached to the response |
+| `is_available_for_all_inboxes` | `boolean \| null` | No | Whether or not the template is available in all inboxes. |
+| `inbox_ids` | `string[] \| null \| null` | No | List of inboxes the template is available in. Null if there are no restrictions. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    owner?: string | null | null,
+    parent_folder?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  url?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  metadata?: {
+    is_inline?: boolean | null,
+    cid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createByTeams
+
+`messageTemplates.createByTeams`
+
+Create a new message template for the given team (workspace). Required scope: `message_templates:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.messageTemplates.createByTeams({ team_id: 'tim_3qhl', name: 'Customer Support', body: 'I reviewed the request and will follow up tomorrow.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team ID |
+| `name` | `string` | Yes | Name of the message template |
+| `subject` | `string` | No | Subject of the message template. |
+| `body` | `string` | Yes | Body of the message template. You can supply HTML with inline CSS to structure and style your template. |
+| `folder_id` | `string` | No | ID of the message template folder to place this message template in |
+| `inbox_ids` | `string[]` | No | The specific inboxes this template is available in. If unspecified or null, then it will be available in all inboxes. Array should be non-empty. |
+| `attachments` | `object[]` | No | Binary data of attached files. Must use `Content-Type: multipart/form-data` if specified. See [example](https://dev.frontapp.com/docs/attachments-1). Max 25 MB. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the message template |
+| `name` | `string \| null` | No | Name of the message template |
+| `subject` | `string \| null \| null` | No | Subject of the message template |
+| `body` | `string \| null` | No | Body of the message template |
+| `attachments` | `object[] \| null` | No | List of files attached to the response |
+| `is_available_for_all_inboxes` | `boolean \| null` | No | Whether or not the template is available in all inboxes. |
+| `inbox_ids` | `string[] \| null \| null` | No | List of inboxes the template is available in. Null if there are no restrictions. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    owner?: string | null | null,
+    parent_folder?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  url?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  metadata?: {
+    is_inline?: boolean | null,
+    cid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`messageTemplates.delete`
+
+Delete a message template Required scope: `message_templates:delete`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.messageTemplates.delete({ message_template_id: 'rsp_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_template_id` | `string` | Yes | The message template ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`messageTemplates.get`
+
+Fetch a message template. Required scope: `message_templates:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.messageTemplates.get({ message_template_id: 'rsp_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_template_id` | `string` | Yes | The message template ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the message template |
+| `name` | `string \| null` | No | Name of the message template |
+| `subject` | `string \| null \| null` | No | Subject of the message template |
+| `body` | `string \| null` | No | Body of the message template |
+| `attachments` | `object[] \| null` | No | List of files attached to the response |
+| `is_available_for_all_inboxes` | `boolean \| null` | No | Whether or not the template is available in all inboxes. |
+| `inbox_ids` | `string[] \| null \| null` | No | List of inboxes the template is available in. Null if there are no restrictions. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    owner?: string | null | null,
+    parent_folder?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  url?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  metadata?: {
+    is_inline?: boolean | null,
+    cid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messageTemplates.list`
+
+List the message templates. Required scope: `message_templates:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.messageTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_by` | `string` | No | Field used to sort the message templates. Either `created_at`, `updated_at`, or `sort_order`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      owner?: string | null | null,
+      parent_folder?: string | null | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  subject?: string | null | null,
+  body?: string | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    url?: string | null,
+    content_type?: string | null,
+    size?: number | null,
+    metadata?: {
+      is_inline?: boolean | null,
+      cid?: string | null
+    } | null
+  }[] | null,
+  is_available_for_all_inboxes?: boolean | null,
+  inbox_ids?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByMessageTemplateFolders
+
+`messageTemplates.listByMessageTemplateFolders`
+
+Fetch the child message templates of a message template folder. Required scope: `message_templates:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.messageTemplates.listByMessageTemplateFolders({ message_template_folder_id: 'rsf_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_template_folder_id` | `string` | Yes | The message template folder ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      owner?: string | null | null,
+      parent_folder?: string | null | null,
+      child_folders?: string | null | null,
+      child_answers?: string | null | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeammates
+
+`messageTemplates.listByTeammates`
+
+List the message templates belonging to the requested teammate. Required scope: `message_templates:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.messageTemplates.listByTeammates({ teammate_id: 'tea_37j' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `sort_by` | `string` | No | Field used to sort the message templates. Either `created_at`, `updated_at`, or `sort_order`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      owner?: string | null | null,
+      parent_folder?: string | null | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  subject?: string | null | null,
+  body?: string | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    url?: string | null,
+    content_type?: string | null,
+    size?: number | null,
+    metadata?: {
+      is_inline?: boolean | null,
+      cid?: string | null
+    } | null
+  }[] | null,
+  is_available_for_all_inboxes?: boolean | null,
+  inbox_ids?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeams
+
+`messageTemplates.listByTeams`
+
+List the message templates belonging to the requested team (workspace). Required scope: `message_templates:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.messageTemplates.listByTeams({ team_id: 'tim_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team ID |
+| `sort_by` | `string` | No | Field used to sort the message templates. Either `created_at`, `updated_at`, or `sort_order`. |
+| `sort_order` | `asc \| desc` | No | Order by which results should be sorted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      owner?: string | null | null,
+      parent_folder?: string | null | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  subject?: string | null | null,
+  body?: string | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    url?: string | null,
+    content_type?: string | null,
+    size?: number | null,
+    metadata?: {
+      is_inline?: boolean | null,
+      cid?: string | null
+    } | null
+  }[] | null,
+  is_available_for_all_inboxes?: boolean | null,
+  inbox_ids?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`messageTemplates.update`
+
+Update a message template. Required scope: `message_templates:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.messageTemplates.update({ message_template_id: 'rsp_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_template_id` | `string` | Yes | The message template ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the message template |
+| `name` | `string \| null` | No | Name of the message template |
+| `subject` | `string \| null \| null` | No | Subject of the message template |
+| `body` | `string \| null` | No | Body of the message template |
+| `attachments` | `object[] \| null` | No | List of files attached to the response |
+| `is_available_for_all_inboxes` | `boolean \| null` | No | Whether or not the template is available in all inboxes. |
+| `inbox_ids` | `string[] \| null \| null` | No | List of inboxes the template is available in. Null if there are no restrictions. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    owner?: string | null | null,
+    parent_folder?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  url?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  metadata?: {
+    is_inline?: boolean | null,
+    cid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

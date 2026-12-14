@@ -1,0 +1,280 @@
+---
+title: "Snyk API: Ecosystem Packages"
+sidebarTitle: "Ecosystem Packages"
+description: "Snyk API reference for Ecosystem Packages: 2 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`ecosystemPackages.get`
+
+Get package metadata for a specific package from an ecosystem. Important: The security section of `package_health` refers to the `latest_version` of the package, not all versions. Since the `overall_rating` is computed from all health sections (including security), it is also influenced by the latest version's security data. Supported Ecosystems: npm, pypi, maven, nuget, golang. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.ecosystemPackages.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', ecosystem: 'npm', package_name: 'express' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `ecosystem` | `npm \| pypi \| maven \| nuget \| golang` | Yes | The package ecosystem |
+| `package_name` | `string` | Yes | Package name (URL encoded if needed) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | package resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    description?: string | null,
+    ecosystem?: string | null,
+    keywords?: string[] | null,
+    language?: string | null,
+    owner_details?: {
+      followers_count?: number | null,
+      location?: string | null,
+      name?: string | null,
+      repositories_count?: number | null,
+      total_stars?: number | null
+    } | null,
+    package_health?: {
+      community?: {
+        description?: string | null,
+        has_code_of_conduct_file?: boolean | null,
+        has_contributing_file?: boolean | null,
+        has_funding_file?: boolean | null,
+        has_readme_file?: boolean | null,
+        rating?: string | null,
+        stargazers_count?: number | null
+      } | null,
+      description?: string | null,
+      maintenance?: {
+        description?: string | null,
+        first_release_published_at?: string | null,
+        forks_count?: number | null,
+        is_archived?: boolean | null,
+        is_forked?: boolean | null,
+        latest_release_number?: string | null,
+        latest_release_published_at?: string | null,
+        lifecycle?: string | null,
+        rating?: string | null,
+        total_versions_count?: number | null
+      } | null,
+      overall_rating?: string | null,
+      popularity?: {
+        dependent_packages_count?: number | null,
+        dependent_repos_count?: number | null,
+        description?: string | null,
+        downloads?: number | null,
+        rating?: string | null
+      } | null,
+      security?: {
+        description?: string | null,
+        direct_vulnerabilities?: boolean | null,
+        direct_vulnerabilities_counts?: {
+          critical?: number | null,
+          high?: number | null,
+          low?: number | null,
+          medium?: number | null
+        } | null,
+        direct_vulnerabilities_total?: number | null,
+        rating?: string | null
+      } | null
+    } | null,
+    package_id?: string | null,
+    package_name?: string | null,
+    latest_version?: string | null,
+    package_details?: {
+      homepage_url?: string | null,
+      registry_url?: string | null,
+      repository_url?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`ecosystemPackages.getVersion`
+
+Get package version metadata for a specific version of a package from an ecosystem. Important: The security section of `package_health` refers to the specific version in the request, not the latest version. Since the `overall_rating` is computed from all health sections (including security), it is also influenced by this version's security data. Supported Ecosystems: npm, pypi, maven, nuget, golang Version Format: Accepts standard semantic versioning formats (e.g., `1.2.3`, `v1.2.3`). Note: Golang commit hashes are NOT supported as version identifiers. Use tagged versions only. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.ecosystemPackages.getVersion({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	ecosystem: 'npm',
+	package_name: 'express',
+	package_version: '4.19.2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `ecosystem` | `npm \| pypi \| maven \| nuget \| golang` | Yes | The package ecosystem |
+| `package_name` | `string` | Yes | Package name (URL encoded if needed) |
+| `package_version` | `string` | Yes | Package version (URL encoded if needed). Accepts semantic versioning formats (e.g., 1.2.3, v1.2.3). Note: Golang commit hashes are NOT supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | package version resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    description?: string | null,
+    ecosystem?: string | null,
+    keywords?: string[] | null,
+    language?: string | null,
+    owner_details?: {
+      followers_count?: number | null,
+      location?: string | null,
+      name?: string | null,
+      repositories_count?: number | null,
+      total_stars?: number | null
+    } | null,
+    package_health?: {
+      community?: {
+        description?: string | null,
+        has_code_of_conduct_file?: boolean | null,
+        has_contributing_file?: boolean | null,
+        has_funding_file?: boolean | null,
+        has_readme_file?: boolean | null,
+        rating?: string | null,
+        stargazers_count?: number | null
+      } | null,
+      description?: string | null,
+      maintenance?: {
+        description?: string | null,
+        first_release_published_at?: string | null,
+        forks_count?: number | null,
+        is_archived?: boolean | null,
+        is_forked?: boolean | null,
+        latest_release_number?: string | null,
+        latest_release_published_at?: string | null,
+        lifecycle?: string | null,
+        rating?: string | null,
+        total_versions_count?: number | null
+      } | null,
+      overall_rating?: string | null,
+      popularity?: {
+        dependent_packages_count?: number | null,
+        dependent_repos_count?: number | null,
+        description?: string | null,
+        downloads?: number | null,
+        rating?: string | null
+      } | null,
+      security?: {
+        description?: string | null,
+        direct_vulnerabilities?: boolean | null,
+        direct_vulnerabilities_counts?: {
+          critical?: number | null,
+          high?: number | null,
+          low?: number | null,
+          medium?: number | null
+        } | null,
+        direct_vulnerabilities_total?: number | null,
+        rating?: string | null
+      } | null
+    } | null,
+    package_id?: string | null,
+    package_name?: string | null,
+    latest_version_indicator?: boolean | null,
+    package_details?: {
+      homepage_url?: string | null,
+      registry_url?: string | null,
+      repository_url?: string | null,
+      download_url?: string | null,
+      registry_version_url?: string | null
+    } | null,
+    package_version?: string | null,
+    package_version_id?: string | null,
+    published_at?: string | null
+  } | null,
+  id?: string | null,
+  package_version?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

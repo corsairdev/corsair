@@ -1,0 +1,226 @@
+---
+title: "n8n API: Folders"
+sidebarTitle: "Folders"
+description: "n8n API reference for Folders: 5 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`folders.create`
+
+Create a folder. Create a folder within a project. Requires the folder:create API key scope. Needs folders in the licence (the free registered Community licence has them): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.folders.create({ projectId: 'VmwOO9HeTEj20kxM', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `projectId` | `string` | Yes | The ID of the project, or `personal` for the calling user's own personal project. |
+| `name` | `string` | Yes | — |
+| `parentFolderId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parentFolderId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Delete a folder. Delete a folder within a project. When transferToFolderId is provided, workflows and sub-folders are moved to the target folder before deletion. When omitted, workflows are moved to the project root and archived, and child folders are deleted. Requires the folder:delete API key scope. Needs folders in the licence (the free registered Community licence has them): without it n8n answers 403. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.folders.delete({ projectId: 'VmwOO9HeTEj20kxM', folderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project, or `personal` for the calling user's own personal project. |
+| `folderId` | `string` | Yes | The ID of the folder. |
+| `transferToFolderId` | `string` | No | Optional target folder ID to move workflows and sub-folders into before deleting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`folders.get`
+
+Get folder details. Get folder details including sub-folder and workflow counts. Requires the folder:read API key scope. Needs folders in the licence (the free registered Community licence has them): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.folders.get({ projectId: 'VmwOO9HeTEj20kxM', folderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project, or `personal` for the calling user's own personal project. |
+| `folderId` | `string` | Yes | The ID of the folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parentFolderId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `totalSubFolders` | `number \| null` | No | Total number of sub-folders (recursive). |
+| `totalWorkflows` | `number \| null` | No | Total number of workflows (recursive). |
+
+
+
+---
+
+## list
+
+`folders.list`
+
+Retrieve folders. Retrieve folders within a project. Supports filtering, sorting, field selection, and pagination. Requires the folder:list API key scope. Needs folders in the licence (the free registered Community licence has them): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.folders.list({ projectId: 'VmwOO9HeTEj20kxM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project, or `personal` for the calling user's own personal project. |
+| `filter` | `string` | No | JSON-encoded filter object. Supported fields — parentFolderId, name, tags (array of tag names), excludeFolderIdAndDescendants. |
+| `select` | `string` | No | JSON-encoded array of fields to include. Valid fields — id, name, createdAt, updatedAt, project, tags, parentFolder, workflowCount, subFolderCount, path. |
+| `sortBy` | `name:asc \| name:desc \| createdAt:asc \| createdAt:desc \| updatedAt:asc \| updatedAt:desc` | No | Sort order for results. |
+| `skip` | `string` | No | Number of items to skip for pagination. Defaults to 0. |
+| `take` | `string` | No | Number of items to return. Defaults to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of folders matching the query. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parentFolderId?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  homeProject?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null,
+      color?: string | null
+    } | null | null
+  } | null,
+  parentFolder?: {
+    id?: string | null,
+    name?: string | null,
+    parentFolderId?: string | null | null
+  } | null | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  workflowCount?: number | null,
+  subFolderCount?: number | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`folders.update`
+
+Update a folder. Update folder name or parent folder. Requires the folder:update API key scope. Needs folders in the licence (the free registered Community licence has them): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.folders.update({ projectId: 'VmwOO9HeTEj20kxM', folderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project, or `personal` for the calling user's own personal project. |
+| `folderId` | `string` | Yes | The ID of the folder. |
+| `name` | `string` | No | — |
+| `parentFolderId` | `string` | No | ID of the parent folder to move this folder into. Set to "0" to move the folder to the project root. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `parentFolderId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

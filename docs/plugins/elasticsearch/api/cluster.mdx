@@ -1,0 +1,1785 @@
+---
+title: "Elasticsearch API: Cluster"
+sidebarTitle: "Cluster"
+description: "Elasticsearch API reference for Cluster: 17 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## allocationExplain
+
+`cluster.allocationExplain`
+
+Explain the shard allocations.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.allocationExplain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | No | — |
+| `shard` | `number` | No | An identifier for the shard that you would like an explanation for. |
+| `primary` | `boolean` | No | If true, returns an explanation for the primary shard for the specified shard ID. |
+| `current_node` | `string` | No | — |
+| `include_disk_info` | `boolean` | No | If true, returns information about disk usage and shard sizes. |
+| `include_yes_decisions` | `boolean` | No | If true, returns YES decisions in explanation. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+| `bodyIndex` | `string` | No | The name of the index that you would like an explanation for. |
+| `bodyShard` | `number` | No | An identifier for the shard that you would like an explanation for. |
+| `bodyPrimary` | `boolean` | No | If true, returns an explanation for the primary shard for the specified shard ID. |
+| `bodyCurrent_node` | `string` | No | Explain a shard only if it is currently located on the specified node name or node ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allocate_explanation` | `string \| null` | No | — |
+| `allocation_delay` | `string \| string \| string \| null` | No | — |
+| `allocation_delay_in_millis` | `number \| null` | No | — |
+| `can_allocate` | `string \| null` | No | — |
+| `can_move_to_other_node` | `string \| null` | No | — |
+| `can_rebalance_cluster` | `string \| null` | No | — |
+| `can_rebalance_cluster_decisions` | `object[] \| null` | No | — |
+| `can_rebalance_to_other_node` | `string \| null` | No | — |
+| `can_remain_decisions` | `object[] \| null` | No | — |
+| `can_remain_on_current_node` | `string \| null` | No | — |
+| `cluster_info` | `object \| null` | No | — |
+| `configured_delay` | `string \| string \| string \| null` | No | — |
+| `configured_delay_in_millis` | `number \| null` | No | — |
+| `current_node` | `object \| null` | No | — |
+| `current_state` | `string \| null` | No | — |
+| `index` | `string \| null` | No | — |
+| `move_explanation` | `string \| null` | No | — |
+| `node_allocation_decisions` | `object[] \| null` | No | — |
+| `primary` | `boolean \| null` | No | — |
+| `rebalance_explanation` | `string \| null` | No | — |
+| `remaining_delay` | `string \| string \| string \| null` | No | — |
+| `remaining_delay_in_millis` | `number \| null` | No | — |
+| `shard` | `number \| null` | No | — |
+| `unassigned_info` | `object \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="can_rebalance_cluster_decisions full type">
+
+```text
+{
+  decider?: string | null,
+  decision?: string | null,
+  explanation?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="can_remain_decisions full type">
+
+```text
+{
+  decider?: string | null,
+  decision?: string | null,
+  explanation?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cluster_info full type">
+
+```text
+{
+  nodes?: Record<string, {
+    node_name?: string | null,
+    least_available?: {
+      path?: string | null,
+      total_bytes?: number | null,
+      used_bytes?: number | null,
+      free_bytes?: number | null,
+      free_disk_percent?: number | null,
+      used_disk_percent?: number | null
+    } | null,
+    most_available?: {
+      path?: string | null,
+      total_bytes?: number | null,
+      used_bytes?: number | null,
+      free_bytes?: number | null,
+      free_disk_percent?: number | null,
+      used_disk_percent?: number | null
+    } | null
+  }> | null,
+  shard_sizes?: Record<string, number> | null,
+  shard_data_set_sizes?: Record<string, string> | null,
+  shard_paths?: Record<string, string> | null,
+  reserved_sizes?: {
+    node_id?: string | null,
+    path?: string | null,
+    total?: number | null,
+    shards?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="current_node full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  roles?: string[] | null,
+  attributes?: Record<string, string> | null,
+  transport_address?: string | null,
+  weight_ranking?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="node_allocation_decisions full type">
+
+```text
+{
+  deciders?: {
+    decider?: string | null,
+    decision?: string | null,
+    explanation?: string | null
+  }[] | null,
+  node_attributes?: Record<string, string> | null,
+  node_decision?: string | null,
+  node_id?: string | null,
+  node_name?: string | null,
+  roles?: string[] | null,
+  store?: {
+    allocation_id?: string | null,
+    found?: boolean | null,
+    in_sync?: boolean | null,
+    matching_size_in_bytes?: number | null,
+    matching_sync_id?: boolean | null,
+    store_exception?: string | null
+  } | null,
+  transport_address?: string | null,
+  weight_ranking?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="unassigned_info full type">
+
+```text
+{
+  at?: string | number | null,
+  last_allocation_status?: string | null,
+  reason?: string | null,
+  details?: string | null,
+  failed_allocation_attempts?: number | null,
+  delayed?: boolean | null,
+  allocation_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClusterInfo
+
+`cluster.getClusterInfo`
+
+Get cluster subsystem info.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.getClusterInfo({ target: '_all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `_all \| http \| ingest \| thread_pool \| script \| (_all \| http \| ingest \| thread_pool \| script)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_name` | `string \| null` | No | — |
+| `http` | `object \| null` | No | — |
+| `ingest` | `object \| null` | No | — |
+| `thread_pool` | `object \| null` | No | — |
+| `script` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="http full type">
+
+```text
+{
+  current_open?: number | null,
+  total_opened?: number | null,
+  clients?: {
+    id?: number | null,
+    agent?: string | null,
+    local_address?: string | null,
+    remote_address?: string | null,
+    last_uri?: string | null,
+    opened_time?: string | null,
+    opened_time_millis?: number | null,
+    closed_time?: string | null,
+    closed_time_millis?: number | null,
+    last_request_time?: string | null,
+    last_request_time_millis?: number | null,
+    request_count?: number | null,
+    request_size_bytes?: number | null,
+    x_opaque_id?: string | null
+  }[] | null,
+  routes?: Record<string, {
+    requests?: {
+      count?: number | null,
+      total_size?: number | string | null,
+      total_size_in_bytes?: number | null,
+      size_histogram?: {
+        count?: number | null,
+        ge?: number | string | null,
+        ge_bytes?: number | null,
+        lt?: number | string | null,
+        lt_bytes?: number | null
+      }[] | null
+    } | null,
+    responses?: {
+      count?: number | null,
+      total_size?: number | string | null,
+      total_size_in_bytes?: number | null,
+      handling_time_histogram?: {
+        count?: number | null,
+        ge?: string | string | string | null,
+        ge_millis?: number | null,
+        lt?: string | string | string | null,
+        lt_millis?: number | null
+      }[] | null,
+      size_histogram?: {
+        count?: number | null,
+        ge?: number | string | null,
+        ge_bytes?: number | null,
+        lt?: number | string | null,
+        lt_bytes?: number | null
+      }[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ingest full type">
+
+```text
+{
+  pipelines?: Record<string, {
+    count?: number | null,
+    current?: number | null,
+    failed?: number | null,
+    processors?: Record<string, {
+      stats?: {
+        count?: number | null,
+        current?: number | null,
+        failed?: number | null,
+        time?: string | string | string | null,
+        time_in_millis?: number | null
+      } | null,
+      type?: string | null
+    }>[] | null,
+    time?: string | string | string | null,
+    time_in_millis?: number | null,
+    ingested_as_first_pipeline?: number | string | null,
+    ingested_as_first_pipeline_in_bytes?: number | null,
+    produced_as_first_pipeline?: number | string | null,
+    produced_as_first_pipeline_in_bytes?: number | null
+  }> | null,
+  total?: {
+    count?: number | null,
+    current?: number | null,
+    failed?: number | null,
+    time?: string | string | string | null,
+    time_in_millis?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thread_pool full type">
+
+```text
+Record<string, {
+  active?: number | null,
+  completed?: number | null,
+  largest?: number | null,
+  queue?: number | null,
+  rejected?: number | null,
+  threads?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="script full type">
+
+```text
+{
+  cache_evictions?: number | null,
+  compilations?: number | null,
+  compilations_history?: Record<string, number> | null,
+  compilation_limit_triggered?: number | null,
+  contexts?: {
+    context?: string | null,
+    compilations?: number | null,
+    cache_evictions?: number | null,
+    compilation_limit_triggered?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`cluster.getSettings`
+
+Get cluster-wide settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.getSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flat_settings` | `boolean` | No | If `true`, returns settings in flat format. |
+| `include_defaults` | `boolean` | No | If `true`, also returns the values of all other cluster settings set in the `elasticsearch.yml` file on one of the nodes in your cluster, together with the default values of all other cluster settings on that node. The default value of each setting may depend on the values of other settings on that node. If the nodes in your cluster do not all have the same configuration then the values returned by this API may vary from invocation to invocation and may not reflect the values that Elasticsearch uses in all situations. Use the `GET _nodes/settings` API to fetch the settings for each individual node in your cluster. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persistent` | `object \| null` | No | The settings that persist after the cluster restarts. |
+| `transient` | `object \| null` | No | The settings that do not persist after the cluster restarts. |
+| `defaults` | `object \| null` | No | The default setting values. |
+
+<AccordionGroup>
+<Accordion title="persistent full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="transient full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="defaults full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## health
+
+`cluster.health`
+
+Get the cluster health status.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.health({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Expand wildcard expression to concrete indices that are open, closed or both. |
+| `level` | `cluster \| indices \| shards` | No | Return health information at a specific level of detail. |
+| `local` | `boolean` | No | If true, retrieve information from the local node only. If false, retrieve information from the master node. |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | Wait for the specified number of active shards. Use `all` to wait for all shards in the cluster to be active. Use `0` to not wait. |
+| `wait_for_events` | `immediate \| urgent \| high \| normal \| low \| languid` | No | — |
+| `wait_for_nodes` | `string \| number` | No | — |
+| `wait_for_no_initializing_shards` | `boolean` | No | Wait (until the timeout expires) for the cluster to have no shard initializations. If false, the request does not wait for initializing shards. |
+| `wait_for_no_relocating_shards` | `boolean` | No | Wait (until the timeout expires) for the cluster to have no shard relocations. If false, the request not wait for relocating shards. |
+| `wait_for_status` | `green \| GREEN \| yellow \| YELLOW \| red \| RED \| unknown \| unavailable` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_primary_shards` | `number \| null` | No | The number of active primary shards. |
+| `active_shards` | `number \| null` | No | The total number of active primary and replica shards. |
+| `active_shards_percent` | `string \| null` | No | The ratio of active shards in the cluster expressed as a string formatted percentage. |
+| `active_shards_percent_as_number` | `number \| null` | No | The ratio of active shards in the cluster expressed as a percentage. |
+| `cluster_name` | `string \| null` | No | The name of the cluster. |
+| `delayed_unassigned_shards` | `number \| null` | No | The number of shards whose allocation has been delayed by the timeout settings. |
+| `indices` | `object \| null` | No | — |
+| `initializing_shards` | `number \| null` | No | The number of shards that are under initialization. |
+| `number_of_data_nodes` | `number \| null` | No | The number of nodes that are dedicated data nodes. |
+| `number_of_in_flight_fetch` | `number \| null` | No | The number of unfinished fetches. |
+| `number_of_nodes` | `number \| null` | No | The number of nodes within the cluster. |
+| `number_of_pending_tasks` | `number \| null` | No | The number of cluster-level changes that have not yet been executed. |
+| `relocating_shards` | `number \| null` | No | The number of shards that are under relocation. |
+| `status` | `string \| null` | No | — |
+| `task_max_waiting_in_queue` | `string \| string \| string \| null` | No | The time since the earliest initiated task is waiting for being performed. |
+| `task_max_waiting_in_queue_millis` | `number \| null` | No | The time expressed in milliseconds since the earliest initiated task is waiting for being performed. |
+| `timed_out` | `boolean \| null` | No | If false the response returned within the period of time that is specified by the timeout parameter (30s by default) |
+| `unassigned_primary_shards` | `number \| null` | No | The number of primary shards that are not allocated. |
+| `unassigned_shards` | `number \| null` | No | The number of shards that are not allocated. |
+
+<AccordionGroup>
+<Accordion title="indices full type">
+
+```text
+Record<string, {
+  active_primary_shards?: number | null,
+  active_shards?: number | null,
+  initializing_shards?: number | null,
+  number_of_replicas?: number | null,
+  number_of_shards?: number | null,
+  relocating_shards?: number | null,
+  shards?: Record<string, {
+    active_shards?: number | null,
+    initializing_shards?: number | null,
+    primary_active?: boolean | null,
+    relocating_shards?: number | null,
+    status?: string | null,
+    unassigned_shards?: number | null,
+    unassigned_primary_shards?: number | null
+  }> | null,
+  status?: string | null,
+  unassigned_shards?: number | null,
+  unassigned_primary_shards?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## indexHealth
+
+`cluster.indexHealth`
+
+Get the cluster health status.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.indexHealth({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| string[]` | Yes | — |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Expand wildcard expression to concrete indices that are open, closed or both. |
+| `level` | `cluster \| indices \| shards` | No | Return health information at a specific level of detail. |
+| `local` | `boolean` | No | If true, retrieve information from the local node only. If false, retrieve information from the master node. |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `wait_for_active_shards` | `number \| all \| index-setting` | No | Wait for the specified number of active shards. Use `all` to wait for all shards in the cluster to be active. Use `0` to not wait. |
+| `wait_for_events` | `immediate \| urgent \| high \| normal \| low \| languid` | No | — |
+| `wait_for_nodes` | `string \| number` | No | — |
+| `wait_for_no_initializing_shards` | `boolean` | No | Wait (until the timeout expires) for the cluster to have no shard initializations. If false, the request does not wait for initializing shards. |
+| `wait_for_no_relocating_shards` | `boolean` | No | Wait (until the timeout expires) for the cluster to have no shard relocations. If false, the request not wait for relocating shards. |
+| `wait_for_status` | `green \| GREEN \| yellow \| YELLOW \| red \| RED \| unknown \| unavailable` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_primary_shards` | `number \| null` | No | The number of active primary shards. |
+| `active_shards` | `number \| null` | No | The total number of active primary and replica shards. |
+| `active_shards_percent` | `string \| null` | No | The ratio of active shards in the cluster expressed as a string formatted percentage. |
+| `active_shards_percent_as_number` | `number \| null` | No | The ratio of active shards in the cluster expressed as a percentage. |
+| `cluster_name` | `string \| null` | No | The name of the cluster. |
+| `delayed_unassigned_shards` | `number \| null` | No | The number of shards whose allocation has been delayed by the timeout settings. |
+| `indices` | `object \| null` | No | — |
+| `initializing_shards` | `number \| null` | No | The number of shards that are under initialization. |
+| `number_of_data_nodes` | `number \| null` | No | The number of nodes that are dedicated data nodes. |
+| `number_of_in_flight_fetch` | `number \| null` | No | The number of unfinished fetches. |
+| `number_of_nodes` | `number \| null` | No | The number of nodes within the cluster. |
+| `number_of_pending_tasks` | `number \| null` | No | The number of cluster-level changes that have not yet been executed. |
+| `relocating_shards` | `number \| null` | No | The number of shards that are under relocation. |
+| `status` | `string \| null` | No | — |
+| `task_max_waiting_in_queue` | `string \| string \| string \| null` | No | The time since the earliest initiated task is waiting for being performed. |
+| `task_max_waiting_in_queue_millis` | `number \| null` | No | The time expressed in milliseconds since the earliest initiated task is waiting for being performed. |
+| `timed_out` | `boolean \| null` | No | If false the response returned within the period of time that is specified by the timeout parameter (30s by default) |
+| `unassigned_primary_shards` | `number \| null` | No | The number of primary shards that are not allocated. |
+| `unassigned_shards` | `number \| null` | No | The number of shards that are not allocated. |
+
+<AccordionGroup>
+<Accordion title="indices full type">
+
+```text
+Record<string, {
+  active_primary_shards?: number | null,
+  active_shards?: number | null,
+  initializing_shards?: number | null,
+  number_of_replicas?: number | null,
+  number_of_shards?: number | null,
+  relocating_shards?: number | null,
+  shards?: Record<string, {
+    active_shards?: number | null,
+    initializing_shards?: number | null,
+    primary_active?: boolean | null,
+    relocating_shards?: number | null,
+    status?: string | null,
+    unassigned_shards?: number | null,
+    unassigned_primary_shards?: number | null
+  }> | null,
+  status?: string | null,
+  unassigned_shards?: number | null,
+  unassigned_primary_shards?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## info
+
+`cluster.info`
+
+Get cluster info (GET /).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.info({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_name` | `string \| null` | No | The responding cluster's name. |
+| `cluster_uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The responding node's name. |
+| `tagline` | `string \| null` | No | — |
+| `version` | `object \| null` | No | Version information for the Elasticsearch cluster. In Serverless, `version.number` always reports the next target Elasticsearch release version at the time of the request, not an actual deployed version. The version number is provided to maintain client compatibility but is not meaningful for assessing feature availability. Use `build_flavor: serverless` to detect a Serverless environment. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  build_date?: string | number | null,
+  build_flavor?: string | null,
+  build_hash?: string | null,
+  build_snapshot?: boolean | null,
+  build_type?: string | null,
+  lucene_version?: string | null,
+  minimum_index_compatibility_version?: string | null,
+  minimum_wire_compatibility_version?: string | null,
+  number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nodesHotThreads
+
+`cluster.nodesHotThreads`
+
+Get the hot threads for nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.nodesHotThreads({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignore_idle_threads` | `boolean` | No | If true, known idle threads (e.g. waiting in a socket select, or to get a task from an empty queue) are filtered out. |
+| `interval` | `string \| -1 \| 0` | No | The interval to do the second sampling of threads. |
+| `snapshots` | `number` | No | Number of samples of thread stacktrace. |
+| `threads` | `number` | No | Specifies the number of hot threads to provide information for. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `type` | `cpu \| wait \| block \| gpu \| mem` | No | The type to sample. |
+| `sort` | `cpu \| wait \| block \| gpu \| mem` | No | The sort order for 'cpu' type |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## nodesReloadSecureSettings
+
+`cluster.nodesReloadSecureSettings`
+
+Reload the keystore on nodes in the cluster.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.cluster.nodesReloadSecureSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `secure_settings_password` | `string` | No | The password for the Elasticsearch keystore. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _nodes?: {
+    failures?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    }[] | null,
+    total?: number | null,
+    successful?: number | null,
+    failed?: number | null
+  } | null
+}& {
+  cluster_name?: string | null,
+  nodes?: Record<string, {
+    name?: string | null,
+    reload_exception?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    secure_setting_names?: string[] | null,
+    keystore_path?: string | null,
+    keystore_digest?: string | null,
+    keystore_last_modified_time?: string | number | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## nodesUsage
+
+`cluster.nodesUsage`
+
+Get feature usage information.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.nodesUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _nodes?: {
+    failures?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    }[] | null,
+    total?: number | null,
+    successful?: number | null,
+    failed?: number | null
+  } | null
+}& {
+  cluster_name?: string | null,
+  nodes?: Record<string, {
+    rest_actions?: Record<string, number> | null,
+    since?: number | null,
+    timestamp?: number | null,
+    aggregations?: Record<string, {
+    }> | null
+  }> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pendingTasks
+
+`cluster.pendingTasks`
+
+Get the pending cluster tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.pendingTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `local` | `boolean` | No | If `true`, the request retrieves information from the local node only. If `false`, information is retrieved from the master node. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  executing?: boolean | null,
+  insert_order?: number | null,
+  priority?: string | null,
+  source?: string | null,
+  time_in_queue?: string | string | string | null,
+  time_in_queue_millis?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteInfo
+
+`cluster.remoteInfo`
+
+Get remote cluster information.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.remoteInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  mode?: string | null,
+  connected?: boolean | null,
+  max_connections_per_cluster?: number | null,
+  num_nodes_connected?: number | null,
+  initial_connect_timeout?: string | string | string | null,
+  skip_unavailable?: boolean | null,
+  seeds?: string[] | null
+} | {
+  mode?: string | null,
+  connected?: boolean | null,
+  initial_connect_timeout?: string | string | string | null,
+  skip_unavailable?: boolean | null,
+  proxy_address?: string | null,
+  server_name?: string | null,
+  num_proxy_sockets_connected?: number | null,
+  max_proxy_socket_connections?: number | null,
+  cluster_credentials?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reroute
+
+`cluster.reroute`
+
+Reroute the cluster (POST /_cluster/reroute).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.cluster.reroute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dry_run` | `boolean` | No | If true, then the request simulates the operation. It will calculate the result of applying the commands to the current cluster state and return the resulting cluster state after the commands (and rebalancing) have been applied; it will not actually perform the requested changes. |
+| `explain` | `boolean` | No | If true, then the response contains an explanation of why the commands can or cannot run. |
+| `metric` | `string \| string[]` | No | Limits the information returned to the specified metrics. |
+| `retry_failed` | `boolean` | No | If true, then retries allocation of shards that are blocked due to too many subsequent allocation failures. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `commands` | `object[]` | No | Defines the commands to perform. |
+
+<AccordionGroup>
+<Accordion title="commands full type">
+
+```text
+{
+  cancel?: {
+    index: string,
+    shard: number,
+    node: string,
+    allow_primary?: boolean
+  },
+  move?: {
+    index: string,
+    shard: number,
+    from_node: string,
+    to_node: string
+  },
+  allocate_replica?: {
+    index: string,
+    shard: number,
+    node: string
+  },
+  allocate_stale_primary?: {
+    index: string,
+    shard: number,
+    node: string,
+    accept_data_loss: boolean
+  },
+  allocate_empty_primary?: {
+    index: string,
+    shard: number,
+    node: string,
+    accept_data_loss: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | — |
+| `explanations` | `object[] \| null` | No | — |
+| `state` | `object \| null` | No | There aren't any guarantees on the output/structure of the raw cluster state. Here you will find the internal representation of the cluster, which can differ from the external representation. |
+
+<AccordionGroup>
+<Accordion title="explanations full type">
+
+```text
+{
+  command?: string | null,
+  decisions?: {
+    decider?: string | null,
+    decision?: string | null,
+    explanation?: string | null
+  }[] | null,
+  parameters?: {
+    allow_primary?: boolean | null,
+    index?: string | null,
+    node?: string | null,
+    shard?: number | null,
+    from_node?: string | null,
+    to_node?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## state
+
+`cluster.state`
+
+Get the cluster state.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.state({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_no_indices` | `boolean` | No | A setting that does two separate checks on the index expression. If `false`, the request returns an error (1) if any wildcard expression (including `_all` and `*`) resolves to zero matching indices or (2) if the complete set of resolved indices, aliases or data streams is empty after all expressions are evaluated. If `true`, index expressions that resolve to no indices are allowed and the request returns an empty result. |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Whether to expand wildcard expression to concrete indices that are open, closed or both |
+| `flat_settings` | `boolean` | No | Return settings in flat format |
+| `ignore_unavailable` | `boolean` | No | If `false`, the request returns an error if it targets a concrete (non-wildcarded) index, alias, or data stream that is missing, closed, or otherwise unavailable. If `true`, unavailable concrete targets are silently ignored. |
+| `local` | `boolean` | No | Return local information, do not retrieve the state from master node |
+| `master_timeout` | `string \| -1 \| 0` | No | Timeout for waiting for new cluster state in case it is blocked |
+| `wait_for_metadata_version` | `number` | No | — |
+| `wait_for_timeout` | `string \| -1 \| 0` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## stats
+
+`cluster.stats`
+
+Get cluster statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.cluster.stats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_remotes` | `boolean` | No | Include remote cluster data into the response |
+| `timeout` | `string \| -1 \| 0` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _nodes?: {
+    failures?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    }[] | null,
+    total?: number | null,
+    successful?: number | null,
+    failed?: number | null
+  } | null
+}& {
+  cluster_name?: string | null,
+  cluster_uuid?: string | null,
+  indices?: {
+    analysis?: {
+      analyzer_types?: {
+        name?: string | null,
+        count?: number | null,
+        index_count?: number | null,
+        indexed_vector_count?: number | null,
+        indexed_vector_dim_max?: number | null,
+        indexed_vector_dim_min?: number | null,
+        script_count?: number | null,
+        vector_index_type_count?: Record<string, number> | null,
+        vector_similarity_type_count?: Record<string, number> | null,
+        vector_element_type_count?: Record<string, number> | null
+      }[] | null,
+      built_in_analyzers?: {
+        name?: string | null,
+        count?: number | null,
+        index_count?: number | null,
+        indexed_vector_count?: number | null,
+        indexed_vector_dim_max?: number | null,
+        indexed_vector_dim_min?: number | null,
+        script_count?: number | null,
+        vector_index_type_count?: Record<string, number> | null,
+        vector_similarity_type_count?: Record<string, number> | null,
+        vector_element_type_count?: Record<string, number> | null
+      }[] | null,
+      built_in_char_filters?: {
+        name?: string | null,
+        count?: number | null,
+        index_count?: number | null,
+        indexed_vector_count?: number | null,
+        indexed_vector_dim_max?: number | null,
+        indexed_vector_dim_min?: number | null,
+        script_count?: number | null,
+        vector_index_type_count?: Record<string, number> | null,
+        vector_similarity_type_count?: Record<string, number> | null,
+        vector_element_type_count?: Record<string, number> | null
+      }[] | null,
+      built_in_filters?: {
+        name?: string | null,
+        count?: number | null,
+        index_count?: number | null,
+        indexed_vector_count?: number | null,
+        indexed_vector_dim_max?: number | null,
+        indexed_vector_dim_min?: number | null,
+        script_count?: number | null,
+        vector_index_type_count?: Record<string, number> | null,
+        vector_similarity_type_count?: Record<string, number> | null,
+        vector_element_type_count?: Record<string, number> | null
+      }[] | null,
+      built_in_tokenizers?: {
+        name?: string | null,
+        count?: number | null,
+        index_count?: number | null,
+        indexed_vector_count?: number | null,
+        indexed_vector_dim_max?: number | null,
+        indexed_vector_dim_min?: number | null,
+        script_count?: number | null,
+        vector_index_type_count?: Record<string, number> | null,
+        vector_similarity_type_count?: Record<string, number> | null,
+        vector_element_type_count?: Record<string, number> | null
+      }[] | null,
+      char_filter_types?: {
+        name?: string | null,
+        count?: number | null,
+        index_count?: number | null,
+        indexed_vector_count?: number | null,
+        indexed_vector_dim_max?: number | null,
+        indexed_vector_dim_min?: number | null,
+        script_count?: number | null,
+        vector_index_type_count?: Record<string, number> | null,
+        vector_similarity_type_count?: Record<string, number> | null,
+        vector_element_type_count?: Record<string, number> | null
+      }[] | null,
+      multiple_synonym_graph_filters?: {
+        analyzer_count?: number | null,
+        index_count?: number | null
+      } | null,
+      filter_types?: {
+        name?: string | null,
+        count?: number | null,
+        index_count?: number | null,
+        indexed_vector_count?: number | null,
+        indexed_vector_dim_max?: number | null,
+        indexed_vector_dim_min?: number | null,
+        script_count?: number | null,
+        vector_index_type_count?: Record<string, number> | null,
+        vector_similarity_type_count?: Record<string, number> | null,
+        vector_element_type_count?: Record<string, number> | null
+      }[] | null,
+      tokenizer_types?: {
+        name?: string | null,
+        count?: number | null,
+        index_count?: number | null,
+        indexed_vector_count?: number | null,
+        indexed_vector_dim_max?: number | null,
+        indexed_vector_dim_min?: number | null,
+        script_count?: number | null,
+        vector_index_type_count?: Record<string, number> | null,
+        vector_similarity_type_count?: Record<string, number> | null,
+        vector_element_type_count?: Record<string, number> | null
+      }[] | null,
+      synonyms?: Record<string, {
+        count?: number | null,
+        index_count?: number | null
+      }> | null
+    } | null,
+    completion?: {
+      size_in_bytes?: number | null,
+      size?: number | string | null,
+      fields?: Record<string, {
+        size?: number | string | null,
+        size_in_bytes?: number | null
+      }> | null
+    } | null,
+    count?: number | null,
+    docs?: {
+      count?: number | null,
+      deleted?: number | null,
+      total_size_in_bytes?: number | null,
+      total_size?: number | string | null
+    } | null,
+    fielddata?: {
+      evictions?: number | null,
+      memory_size?: number | string | null,
+      memory_size_in_bytes?: number | null,
+      fields?: Record<string, {
+        memory_size?: number | string | null,
+        memory_size_in_bytes?: number | null
+      }> | null,
+      global_ordinals?: {
+        build_time_in_millis?: number | null,
+        build_time?: string | null,
+        fields?: Record<string, {
+          build_time_in_millis?: number | null,
+          build_time?: string | null,
+          shard_max_value_count?: number | null
+        }> | null
+      } | null
+    } | null,
+    query_cache?: {
+      cache_count?: number | null,
+      cache_size?: number | null,
+      evictions?: number | null,
+      hit_count?: number | null,
+      memory_size?: number | string | null,
+      memory_size_in_bytes?: number | null,
+      miss_count?: number | null,
+      total_count?: number | null
+    } | null,
+    search?: {
+      total?: number | null,
+      queries?: Record<string, number> | null,
+      rescorers?: Record<string, number> | null,
+      sections?: Record<string, number> | null,
+      retrievers?: Record<string, number> | null,
+      extended?: {
+        retrievers?: {
+          text_similarity_reranker?: {
+            chunk_rescorer?: number | null
+          } | null
+        } | null,
+        section?: {
+          sort?: Record<string, number> | null
+        } | null
+      } | null
+    } | null,
+    segments?: {
+      count?: number | null,
+      doc_values_memory?: number | string | null,
+      doc_values_memory_in_bytes?: number | null,
+      file_sizes?: Record<string, {
+        description?: string | null,
+        size_in_bytes?: number | null,
+        min_size_in_bytes?: number | null,
+        max_size_in_bytes?: number | null,
+        average_size_in_bytes?: number | null,
+        count?: number | null
+      }> | null,
+      fixed_bit_set?: number | string | null,
+      fixed_bit_set_memory_in_bytes?: number | null,
+      index_writer_memory?: number | string | null,
+      index_writer_memory_in_bytes?: number | null,
+      max_unsafe_auto_id_timestamp?: number | null,
+      memory?: number | string | null,
+      memory_in_bytes?: number | null,
+      norms_memory?: number | string | null,
+      norms_memory_in_bytes?: number | null,
+      points_memory?: number | string | null,
+      points_memory_in_bytes?: number | null,
+      stored_fields_memory_in_bytes?: number | null,
+      stored_fields_memory?: number | string | null,
+      terms_memory_in_bytes?: number | null,
+      terms_memory?: number | string | null,
+      term_vectors_memory?: number | string | null,
+      term_vectors_memory_in_bytes?: number | null,
+      version_map_memory?: number | string | null,
+      version_map_memory_in_bytes?: number | null
+    } | null,
+    shards?: {
+      index?: {
+        primaries?: {
+          avg?: number | null,
+          max?: number | null,
+          min?: number | null
+        } | null,
+        replication?: {
+          avg?: number | null,
+          max?: number | null,
+          min?: number | null
+        } | null,
+        shards?: {
+          avg?: number | null,
+          max?: number | null,
+          min?: number | null
+        } | null
+      } | null,
+      primaries?: number | null,
+      replication?: number | null,
+      total?: number | null
+    } | null,
+    store?: {
+      size?: number | string | null,
+      size_in_bytes?: number | null,
+      reserved?: number | string | null,
+      reserved_in_bytes?: number | null,
+      total_data_set_size?: number | string | null,
+      total_data_set_size_in_bytes?: number | null
+    } | null,
+    mappings?: {
+      field_types?: {
+        name?: string | null,
+        count?: number | null,
+        index_count?: number | null,
+        indexed_vector_count?: number | null,
+        indexed_vector_dim_max?: number | null,
+        indexed_vector_dim_min?: number | null,
+        script_count?: number | null,
+        vector_index_type_count?: Record<string, number> | null,
+        vector_similarity_type_count?: Record<string, number> | null,
+        vector_element_type_count?: Record<string, number> | null
+      }[] | null,
+      runtime_field_types?: {
+        chars_max?: number | null,
+        chars_total?: number | null,
+        count?: number | null,
+        doc_max?: number | null,
+        doc_total?: number | null,
+        index_count?: number | null,
+        lang?: string[] | null,
+        lines_max?: number | null,
+        lines_total?: number | null,
+        name?: string | null,
+        scriptless_count?: number | null,
+        shadowed_count?: number | null,
+        source_max?: number | null,
+        source_total?: number | null
+      }[] | null,
+      total_field_count?: number | null,
+      total_deduplicated_field_count?: number | null,
+      total_deduplicated_mapping_size?: number | string | null,
+      total_deduplicated_mapping_size_in_bytes?: number | null,
+      source_modes?: Record<string, number> | null
+    } | null,
+    versions?: {
+      index_count?: number | null,
+      primary_shard_count?: number | null,
+      total_primary_bytes?: number | null,
+      total_primary_size?: number | string | null,
+      version?: string | null
+    }[] | null,
+    dense_vector?: {
+      value_count?: number | null,
+      off_heap?: {
+        total_size_bytes?: number | null,
+        total_size?: number | string | null,
+        total_veb_size_bytes?: number | null,
+        total_veb_size?: number | string | null,
+        total_vec_size_bytes?: number | null,
+        total_vec_size?: number | string | null,
+        total_veq_size_bytes?: number | null,
+        total_veq_size?: number | string | null,
+        total_vex_size_bytes?: number | null,
+        total_vex_size?: number | string | null,
+        total_cenivf_size_bytes?: number | null,
+        total_cenivf_size?: number | string | null,
+        total_clivf_size_bytes?: number | null,
+        total_clivf_size?: number | string | null,
+        fielddata?: Record<string, Record<string, number>> | null
+      } | null
+    } | null,
+    sparse_vector?: {
+      value_count?: number | null
+    } | null
+  } | null,
+  nodes?: {
+    count?: {
+      total?: number | null,
+      coordinating_only?: number | null,
+      data?: number | null,
+      data_cold?: number | null,
+      data_content?: number | null,
+      data_frozen?: number | null,
+      data_hot?: number | null,
+      data_warm?: number | null,
+      index?: number | null,
+      ingest?: number | null,
+      master?: number | null,
+      ml?: number | null,
+      remote_cluster_client?: number | null,
+      search?: number | null,
+      transform?: number | null,
+      voting_only?: number | null
+    } | null,
+    discovery_types?: Record<string, number> | null,
+    fs?: {
+      path?: string | null,
+      mount?: string | null,
+      type?: string | null,
+      available_in_bytes?: number | null,
+      available?: number | string | null,
+      free_in_bytes?: number | null,
+      free?: number | string | null,
+      total_in_bytes?: number | null,
+      total?: number | string | null,
+      low_watermark_free_space?: number | string | null,
+      low_watermark_free_space_in_bytes?: number | null,
+      high_watermark_free_space?: number | string | null,
+      high_watermark_free_space_in_bytes?: number | null,
+      flood_stage_free_space?: number | string | null,
+      flood_stage_free_space_in_bytes?: number | null,
+      frozen_flood_stage_free_space?: number | string | null,
+      frozen_flood_stage_free_space_in_bytes?: number | null
+    } | null,
+    indexing_pressure?: {
+      memory?: {
+        limit?: number | string | null,
+        limit_in_bytes?: number | null,
+        current?: {
+          all?: number | string | null,
+          all_in_bytes?: number | null,
+          combined_coordinating_and_primary?: number | string | null,
+          combined_coordinating_and_primary_in_bytes?: number | null,
+          coordinating?: number | string | null,
+          coordinating_in_bytes?: number | null,
+          primary?: number | string | null,
+          primary_in_bytes?: number | null,
+          replica?: number | string | null,
+          replica_in_bytes?: number | null,
+          coordinating_rejections?: number | null,
+          primary_rejections?: number | null,
+          replica_rejections?: number | null,
+          primary_document_rejections?: number | null,
+          large_operation_rejections?: number | null
+        } | null,
+        total?: {
+          all?: number | string | null,
+          all_in_bytes?: number | null,
+          combined_coordinating_and_primary?: number | string | null,
+          combined_coordinating_and_primary_in_bytes?: number | null,
+          coordinating?: number | string | null,
+          coordinating_in_bytes?: number | null,
+          primary?: number | string | null,
+          primary_in_bytes?: number | null,
+          replica?: number | string | null,
+          replica_in_bytes?: number | null,
+          coordinating_rejections?: number | null,
+          primary_rejections?: number | null,
+          replica_rejections?: number | null,
+          primary_document_rejections?: number | null,
+          large_operation_rejections?: number | null
+        } | null
+      } | null
+    } | null,
+    ingest?: {
+      number_of_pipelines?: number | null,
+      processor_stats?: Record<string, {
+        count?: number | null,
+        current?: number | null,
+        failed?: number | null,
+        time?: string | string | string | null,
+        time_in_millis?: number | null
+      }> | null
+    } | null,
+    jvm?: {
+      max_uptime_in_millis?: number | null,
+      max_uptime?: string | string | string | null,
+      mem?: {
+        heap_max_in_bytes?: number | null,
+        heap_max?: number | string | null,
+        heap_used_in_bytes?: number | null,
+        heap_used?: number | string | null
+      } | null,
+      threads?: number | null,
+      versions?: {
+        bundled_jdk?: boolean | null,
+        count?: number | null,
+        using_bundled_jdk?: boolean | null,
+        version?: string | null,
+        vm_name?: string | null,
+        vm_vendor?: string | null,
+        vm_version?: string | null
+      }[] | null
+    } | null,
+    network_types?: {
+      http_types?: Record<string, number> | null,
+      transport_types?: Record<string, number> | null
+    } | null,
+    os?: {
+      allocated_processors?: number | null,
+      architectures?: {
+        arch?: string | null,
+        count?: number | null
+      }[] | null,
+      available_processors?: number | null,
+      mem?: {
+        adjusted_total_in_bytes?: number | null,
+        adjusted_total?: number | string | null,
+        free_in_bytes?: number | null,
+        free?: number | string | null,
+        free_percent?: number | null,
+        total_in_bytes?: number | null,
+        total?: number | string | null,
+        used_in_bytes?: number | null,
+        used?: number | string | null,
+        used_percent?: number | null
+      } | null,
+      names?: {
+        count?: number | null,
+        name?: string | null
+      }[] | null,
+      pretty_names?: {
+        count?: number | null,
+        pretty_name?: string | null
+      }[] | null
+    } | null,
+    packaging_types?: {
+      count?: number | null,
+      flavor?: string | null,
+      type?: string | null
+    }[] | null,
+    plugins?: {
+      classname?: string | null,
+      description?: string | null,
+      elasticsearch_version?: string | null,
+      extended_plugins?: string[] | null,
+      has_native_controller?: boolean | null,
+      java_version?: string | null,
+      name?: string | null,
+      version?: string | null,
+      licensed?: boolean | null
+    }[] | null,
+    process?: {
+      cpu?: {
+        percent?: number | null
+      } | null,
+      open_file_descriptors?: {
+        avg?: number | null,
+        max?: number | null,
+        min?: number | null
+      } | null
+    } | null,
+    versions?: string[] | null
+  } | null,
+  repositories?: Record<string, Record<string, number>> | null,
+  snapshots?: {
+    current_counts?: {
+      snapshots?: number | null,
+      shard_snapshots?: number | null,
+      snapshot_deletions?: number | null,
+      concurrent_operations?: number | null,
+      cleanups?: number | null
+    } | null,
+    repositories?: Record<string, {
+      type?: string | null,
+      oldest_start_time_millis?: number | null,
+      oldest_start_time?: string | null,
+      current_counts?: {
+        snapshots?: number | null,
+        clones?: number | null,
+        finalizations?: number | null,
+        deletions?: number | null,
+        snapshot_deletions?: number | null,
+        active_deletions?: number | null,
+        shards?: {
+          total?: number | null,
+          complete?: number | null,
+          incomplete?: number | null,
+          states?: Record<string, number> | null
+        } | null
+      } | null
+    }> | null
+  } | null,
+  status?: string | null,
+  timestamp?: number | null,
+  ccs?: {
+    clusters?: Record<string, {
+      cluster_uuid?: string | null,
+      mode?: string | null,
+      skip_unavailable?: boolean | null,
+      transport.compress?: string | null,
+      status?: string | null,
+      version?: string[] | null,
+      nodes_count?: number | null,
+      shards_count?: number | null,
+      indices_count?: number | null,
+      indices_total_size_in_bytes?: number | null,
+      indices_total_size?: string | null,
+      max_heap_in_bytes?: number | null,
+      max_heap?: string | null,
+      mem_total_in_bytes?: number | null,
+      mem_total?: string | null
+    }> | null,
+    _search?: {
+      total?: number | null,
+      success?: number | null,
+      skipped?: number | null,
+      took?: {
+        max?: number | null,
+        avg?: number | null,
+        p90?: number | null
+      } | null,
+      took_mrt_true?: {
+        max?: number | null,
+        avg?: number | null,
+        p90?: number | null
+      } | null,
+      took_mrt_false?: {
+        max?: number | null,
+        avg?: number | null,
+        p90?: number | null
+      } | null,
+      remotes_per_search_max?: number | null,
+      remotes_per_search_avg?: number | null,
+      failure_reasons?: Record<string, number> | null,
+      features?: Record<string, number> | null,
+      clients?: Record<string, number> | null,
+      clusters?: Record<string, {
+        total?: number | null,
+        skipped?: number | null,
+        took?: {
+          max?: number | null,
+          avg?: number | null,
+          p90?: number | null
+        } | null
+      }> | null
+    } | null,
+    _esql?: {
+      total?: number | null,
+      success?: number | null,
+      skipped?: number | null,
+      took?: {
+        max?: number | null,
+        avg?: number | null,
+        p90?: number | null
+      } | null,
+      took_mrt_true?: {
+        max?: number | null,
+        avg?: number | null,
+        p90?: number | null
+      } | null,
+      took_mrt_false?: {
+        max?: number | null,
+        avg?: number | null,
+        p90?: number | null
+      } | null,
+      remotes_per_search_max?: number | null,
+      remotes_per_search_avg?: number | null,
+      failure_reasons?: Record<string, number> | null,
+      features?: Record<string, number> | null,
+      clients?: Record<string, number> | null,
+      clusters?: Record<string, {
+        total?: number | null,
+        skipped?: number | null,
+        took?: {
+          max?: number | null,
+          avg?: number | null,
+          p90?: number | null
+        } | null
+      }> | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSettings
+
+`cluster.updateSettings`
+
+Update the cluster settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.cluster.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flat_settings` | `boolean` | No | Return settings in flat format |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. |
+| `persistent` | `object` | No | The settings that persist after the cluster restarts. |
+| `transient` | `object` | No | The settings that do not persist after the cluster restarts. |
+
+<AccordionGroup>
+<Accordion title="persistent full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="transient full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | — |
+| `persistent` | `object \| null` | No | — |
+| `transient` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="persistent full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="transient full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## votingConfigExclusions.delete
+
+`cluster.votingConfigExclusions.delete`
+
+Clear cluster voting config exclusions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.cluster.votingConfigExclusions.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+| `wait_for_removal` | `boolean` | No | Specifies whether to wait for all excluded nodes to be removed from the cluster before clearing the voting configuration exclusions list. Defaults to true, meaning that all excluded nodes must be removed from the cluster before this API takes any action. If set to false then the voting configuration exclusions list is cleared even if some excluded nodes are still in the cluster. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## votingConfigExclusions.submit
+
+`cluster.votingConfigExclusions.submit`
+
+Update voting configuration exclusions.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.cluster.votingConfigExclusions.submit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_names` | `string \| string[]` | No | — |
+| `node_ids` | `string \| string[]` | No | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+| `timeout` | `string \| -1 \| 0` | No | When adding a voting configuration exclusion, the API waits for the specified nodes to be excluded from the voting configuration before returning. If the timeout expires before the appropriate condition is satisfied, the request fails and returns an error. |
+
+
+
+**Output:** `any`
+
+
+---
+

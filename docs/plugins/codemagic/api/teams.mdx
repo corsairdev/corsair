@@ -1,0 +1,265 @@
+---
+title: "Codemagic API: Teams"
+sidebarTitle: "Teams"
+description: "Codemagic API reference for Teams: 6 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`teams.get`
+
+Returns a team: id, name, icon, creation time and whether it is a personal account.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.teams.get({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  icon_url?: string | null | null,
+  created_at?: string | null,
+  personal?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAllowedEmailDomains
+
+`teams.getAllowedEmailDomains`
+
+Returns the email domains the team's build notifications may be sent to.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.teams.getAllowedEmailDomains({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+Lists the teams you belong to, your personal account included (personal: true tells it apart). With an OAuth access token, lists the teams the token was granted, whatever its scopes; pages with page and page_size (up to 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  icon_url?: string | null | null,
+  created_at?: string | null,
+  personal?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoles
+
+`teams.listRoles`
+
+Every role that can be held in the team, most privileged first, with the permissions it grants. A personal account lists only `owner`, with what owning a personal account grants.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.teams.listRoles({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  role?: string | null,
+  scope?: string | null,
+  team?: string[] | null,
+  app?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transferOwnership
+
+`teams.transferOwnership`
+
+Transfers ownership of a team to another member. You lose owner rights.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.teams.transferOwnership({ team_id: '5f8a1c2e9b4d3a0012c7e5f1', user_id: '5e9b2c7d4a1f3e0012d8c6b4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | ID of the user who becomes the owner. Must be a member of the team other than the caller, not an app-only member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateAllowedEmailDomains
+
+`teams.updateAllowedEmailDomains`
+
+Replaces the email domains build notifications may be sent to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.teams.updateAllowedEmailDomains({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	domains: ['acme.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `domains` | `string[]` | Yes | Domains such as `example.com`, matched exactly. A leading `@` is dropped and duplicates are removed. Send an empty list to allow any address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

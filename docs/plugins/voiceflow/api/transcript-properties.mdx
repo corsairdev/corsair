@@ -1,0 +1,256 @@
+---
+title: "Voiceflow API: Transcript Properties"
+sidebarTitle: "Transcript Properties"
+description: "Voiceflow API reference for Transcript Properties: 6 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transcriptProperties.create`
+
+Adds a transcript property to the project, a label you define once and then set on individual conversations. The response carries the ID that later calls address it by.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.transcriptProperties.create({ projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'escalated_to_human', type: 'boolean' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `name` | `string` | Yes | — |
+| `type` | `boolean \| number \| string` | Yes | The type of value the property holds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  default?: boolean | null,
+  type?: string | null,
+  projectID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`transcriptProperties.delete`
+
+Deletes a single transcript property by ID. A transcript property is a label you define once and then set on individual conversations. The response carries only a confirmation message, so refetch the transcript properties to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.transcriptProperties.delete({ propertyID: '6745c1a9e3b0f2a1d4c8e90c', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyID` | `string` | Yes | The ID of the transcript property to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`transcriptProperties.get`
+
+Returns a single transcript property by ID, with the fields that define it. A transcript property is a label you define once and then set on individual conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.transcriptProperties.get({ propertyID: '6745c1a9e3b0f2a1d4c8e90c', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyID` | `string` | Yes | The ID of the transcript property to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  default?: boolean | null,
+  type?: string | null,
+  projectID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transcriptProperties.list`
+
+Returns every transcript property in the project. A transcript property is a label you define once and then set on individual conversations. The call takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.transcriptProperties.list({ projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  default?: boolean | null,
+  type?: string | null,
+  projectID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setValue
+
+`transcriptProperties.setValue`
+
+Sets a property’s value on one conversation. Defining the property and setting it are separate calls, so the definition is reused across every transcript that carries it.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.transcriptProperties.setValue({
+	propertyID: '6745c1a9e3b0f2a1d4c8e90c',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	value: 'gold',
+	transcriptID: '6745c1a9e3b0f2a1d4c8e911',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyID` | `string` | Yes | The ID of the transcript property to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `value` | `string` | Yes | The value to set for the property on the transcript. |
+| `transcriptID` | `string` | Yes | The ID of the transcript to set the property value on. |
+| `metadata` | `Record<string, any> \| null` | No | Additional structured data to record alongside the value. Omit or pass `null` to record none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+
+## update
+
+`transcriptProperties.update`
+
+Changes an existing transcript property in place. The response carries only a confirmation message, so refetch the transcript property to read its new values.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.transcriptProperties.update({ propertyID: '6745c1a9e3b0f2a1d4c8e90c', projectID: '6745c1a9e3b0f2a1d4c8e901', name: 'escalated_to_human' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyID` | `string` | Yes | The ID of the transcript property to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

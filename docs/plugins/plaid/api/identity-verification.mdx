@@ -1,0 +1,1620 @@
+---
+title: "Plaid API: Identity Verification"
+sidebarTitle: "Identity Verification"
+description: "Plaid API reference for Identity Verification: 4 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`identityVerification.create`
+
+Create a new Identity Verification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.identityVerification.create({ is_shareable: true, template_id: 'idvtmp_7eH3WnF8Gvvk5JJ', gave_consent: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_user_id` | `string` | No | A unique ID that identifies the end user in your system. Either a `user_id` or the `client_user_id` must be provided. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`. |
+| `user_id` | `string` | No | Unique user identifier, created by calling `/user/create`. Either a `user_id` or the `client_user_id` must be provided. The `user_id` may only be used instead of the `client_user_id` if you were not a pre-existing user of `/user/create` as of December 10, 2025, or if you have since [migrated to the new User APIs](https://plaid.com/docs/api/users/migrate-to-new-user-apis); for more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). If both this field and a `client_user_id` are present in a request, the `user_id` must have been created from the provided `client_user_id`. |
+| `is_shareable` | `boolean` | Yes | A flag specifying whether you would like Plaid to expose a shareable URL for the verification being created. |
+| `template_id` | `string` | Yes | ID of the associated Identity Verification template. Like all Plaid identifiers, this is case-sensitive. |
+| `language` | `en-US \| es-ES \| es-US \| fr-CA \| ja-JP \| pt-BR \| pt-PT \| null` | No | The language shown when the user starts this identity verification. If omitted or null, the language is detected from the user's browser settings, with English as the fallback. The user can select a different language during the session. An idempotent request that returns an existing identity verification does not change its language. Use a supported BCP 47 language tag, such as `fr-CA`. Unlike `/link/token/create`, this field requires a region-specific value rather than a two-letter language code such as `fr`. |
+| `gave_consent` | `boolean` | Yes | A flag specifying whether the end user has already agreed to a privacy policy specifying that their data will be shared with Plaid for verification purposes. If `gave_consent` is set to `true`, the `accept_tos` step will be marked as `skipped` and the end user's session will start at the next step requirement. |
+| `user` | `object \| null` | No | User information collected outside of Link, most likely via your own onboarding process. Each of the following identity fields are optional: `email_address` `phone_number` `date_of_birth` `name` `address` `id_number` Specifically, these fields are optional in that they can either be fully provided (satisfying every required field in their subschema) or omitted from the request entirely by not providing the key or value. Providing these fields via the API will result in Link skipping the data collection process for the associated user. All verification steps enabled in the associated Identity Verification Template will still be run. Verification steps will either be run immediately, or once the user completes the `accept_tos` step, depending on the value provided to the `gave_consent` field. If you are not using the shareable URL feature, you can optionally provide these fields via `/link/token/create` instead; both `/identity_verification/create` and `/link/token/create` are valid ways to provide this information. Note that if you provide a non-`null` user data object via `/identity_verification/create`, any user data fields entered via `/link/token/create` for the same `client_user_id` will be ignored when prefilling Link. The `ip_address` field is optional. Provide the end user's IP address to enable IP-based risk checks for backend-only integrations that do not use the Link SDK; when the Link SDK is used, the IP address is collected automatically. Unlike the identity fields above, `ip_address` cannot be provided via `/link/token/create`. |
+| `is_idempotent` | `boolean \| null` | No | An optional flag specifying how you would like Plaid to handle attempts to create an Identity Verification when an Identity Verification already exists for the provided `client_user_id` and/or `user_id`, and `template_id`. If idempotency is enabled, Plaid will return the existing Identity Verification. If idempotency is disabled, Plaid will reject the request with a `400 Bad Request` status code if an Identity Verification already exists for the supplied `client_user_id` and/or `user_id`, and `template_id`. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email_address?: string,
+  phone_number?: string | null,
+  date_of_birth?: string,
+  name?: {
+    given_name: string,
+    family_name: string
+  } | null,
+  address?: {
+    street?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postal_code?: string | null,
+    country: string
+  } | null,
+  id_number?: {
+    value: string,
+    type: ar_dni | au_drivers_license | au_passport | br_cpf | ca_sin | cl_run | cn_resident_card | co_nit | dk_cpr | eg_national_id | es_dni | es_nie | hk_hkid | in_pan | in_epic | it_cf | jo_civil_id | jp_my_number | ke_huduma_namba | kw_civil_id | mx_curp | mx_rfc | my_nric | ng_nin | nz_drivers_license | om_civil_id | ph_psn | pl_pesel | ro_cnp | sa_national_id | se_pin | sg_nric | tr_tc_kimlik | us_ssn | us_ssn_last_4 | za_smart_id
+  } | null,
+  client_user_id?: string | null,
+  ip_address?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the associated Identity Verification attempt. |
+| `client_user_id` | `string \| null` | No | A unique ID that identifies the end user in your system. Either a `user_id` or the `client_user_id` must be provided. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`. |
+| `created_at` | `string \| null` | No | An ISO8601 formatted timestamp. |
+| `completed_at` | `string \| null \| null` | No | An ISO8601 formatted timestamp. |
+| `previous_attempt_id` | `string \| null \| null` | No | The ID for the Identity Verification preceding this session. This field will only be filled if the current Identity Verification is a retry of a previous attempt. |
+| `shareable_url` | `string \| null \| null` | No | A shareable URL that can be sent directly to the user to complete verification |
+| `template` | `object \| null` | No | The resource ID and version number of the template configuring the behavior of a given Identity Verification. |
+| `user` | `object \| null` | No | The identity data that was either collected from the user or provided via API in order to perform an Identity Verification. |
+| `status` | `string \| null` | No | The status of this Identity Verification attempt. `active` - The Identity Verification attempt is incomplete. The user may have completed part of the session, but has neither failed nor passed. `success` - The Identity Verification attempt has completed, passing all steps defined to the associated Identity Verification template. `failed` - The user failed one or more steps in the session and was told to contact support. `expired` - The Identity Verification attempt was active for a long period of time without being completed and was automatically marked as expired. Note that sessions currently do not expire. Automatic expiration is expected to be enabled in the future. `canceled` - The Identity Verification attempt was canceled, either via the dashboard by a user, or via API. The user may have completed part of the session, but has neither failed nor passed. `pending_review` - The Identity Verification attempt template was configured to perform a screening that had one or more hits needing review. |
+| `steps` | `object \| null` | No | Each step will be one of the following values: `active` - This step is the user's current step. They are either in the process of completing this step, or they recently closed their Identity Verification attempt while in the middle of this step. Only one step will be marked as `active` at any given point. `success` - The Identity Verification attempt has completed this step. `failed` - The user failed this step. This can either cause the user to fail the session as a whole, or cause them to fall back to another step depending on how the Identity Verification template is configured. A failed step does not imply a failed session. `waiting_for_prerequisite` - The user needs to complete another step first, before they progress to this step. This step may never run, depending on if the user fails an earlier step or if the step is only run as a fallback. `not_applicable` - This step will not be run for this session. `skipped` - This step was skipped, for example because the retry instructions that created this Identity Verification attempt specified that it should be skipped, because your template configuration skips it, or, for `accept_tos`, because `gave_consent` was `true`. `expired` - This step had not yet been completed when the Identity Verification attempt as a whole expired. `canceled` - The Identity Verification attempt was canceled before the user completed this step. `pending_review` - The Identity Verification attempt template was configured to perform a screening that had one or more hits needing review. `manually_approved` - The step was manually overridden to pass by a team member in the dashboard. `manually_rejected` - The step was manually overridden to fail by a team member in the dashboard. |
+| `documentary_verification` | `object \| null` | No | Data, images, analysis, and results from the `documentary_verification` step. This field will be `null` unless `steps.documentary_verification` has reached a terminal state of `success`, `failed`, `manually_approved`, or `manually_rejected`. It is also returned while the user is being asked to retry after a failed document attempt. |
+| `selfie_check` | `object \| null` | No | Additional information for the `selfie_check` step. This field will be `null` unless `steps.selfie_check` has reached a terminal state of `success`, `failed`, `manually_approved`, or `manually_rejected`. |
+| `kyc_check` | `object \| null` | No | Additional information for the `kyc_check` (Data Source Verification) step. This field will be `null` unless `steps.kyc_check` has reached a terminal state of `success`, `failed`, `manually_approved`, or `manually_rejected`. |
+| `risk_check` | `object \| null` | No | Additional information for the `risk_check` step. |
+| `verify_sms` | `object \| null` | No | Additional information for the `verify_sms` step. |
+| `watchlist_screening_id` | `string \| null \| null` | No | ID of the associated screening. |
+| `beacon_user_id` | `string \| null \| null` | No | Beacon is deprecated in favor of Plaid Protect. This field is only populated for users of the deprecated Beacon product. |
+| `user_id` | `string \| null \| null` | No | Unique user identifier, created by calling `/user/create`. Either a `user_id` or the `client_user_id` must be provided. The `user_id` may only be used instead of the `client_user_id` if you were not a pre-existing user of `/user/create` as of December 10, 2025, or if you have since [migrated to the new User APIs](https://plaid.com/docs/api/users/migrate-to-new-user-apis); for more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). If both this field and a `client_user_id` are present in a request, the `user_id` must have been created from the provided `client_user_id`. |
+| `redacted_at` | `string \| null \| null` | No | An ISO8601 formatted timestamp. |
+| `latest_scored_protect_event` | `object \| null` | No | Information about a Protect event including Trust Index score and fraud attributes. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  phone_number?: string | null | null,
+  date_of_birth?: string | null | null,
+  ip_address?: string | null | null,
+  email_address?: string | null | null,
+  name?: {
+    given_name?: string | null,
+    family_name?: string | null
+  } | null | null,
+  address?: {
+    street?: string | null | null,
+    street2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null
+  } | null | null,
+  id_number?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  accept_tos?: string | null,
+  verify_sms?: string | null,
+  kyc_check?: string | null,
+  documentary_verification?: string | null,
+  selfie_check?: string | null,
+  watchlist_screening?: string | null,
+  risk_check?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="documentary_verification full type">
+
+```text
+{
+  status?: string | null,
+  documents?: {
+    status?: string | null,
+    attempt?: number | null,
+    images?: {
+      original_front?: string | null | null,
+      original_back?: string | null | null,
+      cropped_front?: string | null | null,
+      cropped_back?: string | null | null,
+      face?: string | null | null
+    } | null,
+    extracted_data?: {
+      id_number?: string | null | null,
+      category?: string | null,
+      expiration_date?: string | null | null,
+      issue_date?: string | null | null,
+      issuing_country?: string | null,
+      issuing_region?: string | null | null,
+      date_of_birth?: string | null | null,
+      address?: {
+        street?: string | null,
+        city?: string | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null
+      } | null | null,
+      name?: {
+        given_name?: string | null,
+        family_name?: string | null
+      } | null | null
+    } | null | null,
+    analysis?: {
+      authenticity?: string | null,
+      image_quality?: string | null,
+      extracted_data?: {
+        name?: string | null,
+        date_of_birth?: string | null,
+        expiration_date?: string | null,
+        issuing_country?: string | null
+      } | null | null,
+      fraud_analysis_details?: {
+        type_supported?: string | null,
+        portrait_presence_check?: string | null,
+        portrait_details_check?: string | null,
+        image_composition_check?: string | null,
+        integrity_check?: string | null,
+        detail_check?: string | null,
+        issue_date_check?: string | null
+      } | null | null,
+      image_quality_details?: {
+        glare_check?: string | null,
+        dimensions_check?: string | null,
+        blur_check?: string | null
+      } | null | null,
+      human_review?: {
+        status?: string | null
+      } | null | null,
+      aamva_verification?: {
+        is_verified?: boolean | null,
+        id_number?: string | null,
+        id_issue_date?: string | null,
+        id_expiration_date?: string | null,
+        street?: string | null,
+        city?: string | null,
+        postal_code?: string | null,
+        date_of_birth?: string | null,
+        gender?: string | null,
+        height?: string | null,
+        eye_color?: string | null,
+        first_name?: string | null,
+        middle_name?: string | null,
+        last_name?: string | null
+      } | null | null
+    } | null,
+    redacted_at?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="selfie_check full type">
+
+```text
+{
+  status?: string | null,
+  selfies?: {
+    status?: string | null,
+    attempt?: number | null,
+    capture?: {
+      image_url?: string | null | null,
+      video_url?: string | null | null
+    } | null,
+    analysis?: {
+      document_comparison?: string | null,
+      liveness_check?: string | null,
+      age_check?: {
+        status?: string | null,
+        reported_age?: number | null | null,
+        age_estimate_lower_bound?: number | null,
+        age_estimate_upper_bound?: number | null
+      } | null | null,
+      facial_analysis?: {
+        left_eye?: string | null,
+        right_eye?: string | null,
+        left_brow?: string | null,
+        right_brow?: string | null,
+        forehead?: string | null,
+        middle_forehead?: string | null,
+        nose?: string | null,
+        philtrum?: string | null,
+        mouth?: string | null,
+        jaw?: string | null,
+        left_cheek?: string | null,
+        right_cheek?: string | null
+      } | null | null
+    } | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="kyc_check full type">
+
+```text
+{
+  status?: string | null,
+  address?: {
+    summary?: string | null,
+    po_box?: string | null,
+    type?: string | null,
+    street?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postal_code?: string | null,
+    international_details?: {
+      building?: string | null,
+      county?: string | null,
+      district?: string | null,
+      house_number?: string | null,
+      subpremise?: string | null,
+      thoroughfare?: string | null
+    } | null | null
+  } | null,
+  name?: {
+    summary?: string | null,
+    given_name?: string | null,
+    family_name?: string | null
+  } | null,
+  date_of_birth?: {
+    summary?: string | null,
+    day?: string | null,
+    month?: string | null,
+    year?: string | null
+  } | null,
+  id_number?: {
+    summary?: string | null,
+    ssa_verification?: {
+      match?: string | null,
+      is_deceased?: boolean | null | null,
+      name_match?: string | null,
+      date_of_birth_match?: string | null,
+      ssn_match?: string | null,
+      other_match?: string | null
+    } | null | null
+  } | null,
+  phone_number?: {
+    summary?: string | null,
+    area_code?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="risk_check full type">
+
+```text
+{
+  status?: string | null,
+  behavior?: {
+    user_interactions?: string | null,
+    fraud_ring_detected?: string | null,
+    bot_detected?: string | null,
+    risk_level?: string | null
+  } | null | null,
+  email?: {
+    is_deliverable?: string | null,
+    breach_count?: number | null | null,
+    first_breached_at?: string | null | null,
+    last_breached_at?: string | null | null,
+    domain_registered_at?: string | null | null,
+    domain_is_free_provider?: string | null,
+    domain_is_custom?: string | null,
+    domain_is_disposable?: string | null,
+    top_level_domain_is_suspicious?: string | null,
+    is_edu?: string | null,
+    includes_date_of_birth?: string | null,
+    name?: string | null,
+    linked_services?: string[] | null,
+    risk_level?: string | null,
+    factors?: string[] | null
+  } | null | null,
+  phone?: {
+    linked_services?: string[] | null,
+    risk_level?: string | null,
+    factors?: string[] | null
+  } | null | null,
+  devices?: {
+    ip_proxy_type?: string | null | null,
+    ip_spam_list_count?: number | null | null,
+    ip_timezone_offset?: string | null | null,
+    risk_level?: string | null,
+    factors?: string[] | null
+  }[] | null,
+  identity_abuse_signals?: {
+    synthetic_identity?: {
+      score?: number | null,
+      risk_level?: string | null,
+      first_party_synthetic_fraud?: {
+        risk_level?: string | null
+      } | null | null,
+      third_party_synthetic_fraud?: {
+        risk_level?: string | null
+      } | null | null
+    } | null | null,
+    stolen_identity?: {
+      score?: number | null,
+      risk_level?: string | null
+    } | null | null
+  } | null | null,
+  network?: {
+    risk_level?: string | null,
+    factors?: string[] | null
+  } | null | null,
+  facial_duplicates?: {
+    id?: string | null,
+    similarity?: number | null,
+    matched_after_completed?: boolean | null
+  }[] | null,
+  trust_index_score?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="verify_sms full type">
+
+```text
+{
+  status?: string | null,
+  verifications?: {
+    status?: string | null,
+    attempt?: number | null,
+    phone_number?: string | null | null,
+    delivery_attempt_count?: number | null,
+    solve_attempt_count?: number | null,
+    initially_sent_at?: string | null | null,
+    last_sent_at?: string | null | null,
+    redacted_at?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latest_scored_protect_event full type">
+
+```text
+{
+  event_id?: string | null,
+  timestamp?: string | null,
+  trust_index?: {
+    score?: number | null,
+    model?: string | null,
+    subscores?: {
+      device_and_connection?: {
+        score?: number | null
+      } | null | null,
+      bank_account_insights?: {
+        score?: number | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  fraud_attributes?: Record<string, any> | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`identityVerification.get`
+
+Retrieve Identity Verification.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.identityVerification.get({ identity_verification_id: 'flwses_42cF1MNo42r9Xj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_verification_id` | `string` | Yes | ID of the associated Identity Verification attempt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the associated Identity Verification attempt. |
+| `client_user_id` | `string \| null` | No | A unique ID that identifies the end user in your system. Either a `user_id` or the `client_user_id` must be provided. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`. |
+| `created_at` | `string \| null` | No | An ISO8601 formatted timestamp. |
+| `completed_at` | `string \| null \| null` | No | An ISO8601 formatted timestamp. |
+| `previous_attempt_id` | `string \| null \| null` | No | The ID for the Identity Verification preceding this session. This field will only be filled if the current Identity Verification is a retry of a previous attempt. |
+| `shareable_url` | `string \| null \| null` | No | A shareable URL that can be sent directly to the user to complete verification |
+| `template` | `object \| null` | No | The resource ID and version number of the template configuring the behavior of a given Identity Verification. |
+| `user` | `object \| null` | No | The identity data that was either collected from the user or provided via API in order to perform an Identity Verification. |
+| `status` | `string \| null` | No | The status of this Identity Verification attempt. `active` - The Identity Verification attempt is incomplete. The user may have completed part of the session, but has neither failed nor passed. `success` - The Identity Verification attempt has completed, passing all steps defined to the associated Identity Verification template. `failed` - The user failed one or more steps in the session and was told to contact support. `expired` - The Identity Verification attempt was active for a long period of time without being completed and was automatically marked as expired. Note that sessions currently do not expire. Automatic expiration is expected to be enabled in the future. `canceled` - The Identity Verification attempt was canceled, either via the dashboard by a user, or via API. The user may have completed part of the session, but has neither failed nor passed. `pending_review` - The Identity Verification attempt template was configured to perform a screening that had one or more hits needing review. |
+| `steps` | `object \| null` | No | Each step will be one of the following values: `active` - This step is the user's current step. They are either in the process of completing this step, or they recently closed their Identity Verification attempt while in the middle of this step. Only one step will be marked as `active` at any given point. `success` - The Identity Verification attempt has completed this step. `failed` - The user failed this step. This can either cause the user to fail the session as a whole, or cause them to fall back to another step depending on how the Identity Verification template is configured. A failed step does not imply a failed session. `waiting_for_prerequisite` - The user needs to complete another step first, before they progress to this step. This step may never run, depending on if the user fails an earlier step or if the step is only run as a fallback. `not_applicable` - This step will not be run for this session. `skipped` - This step was skipped, for example because the retry instructions that created this Identity Verification attempt specified that it should be skipped, because your template configuration skips it, or, for `accept_tos`, because `gave_consent` was `true`. `expired` - This step had not yet been completed when the Identity Verification attempt as a whole expired. `canceled` - The Identity Verification attempt was canceled before the user completed this step. `pending_review` - The Identity Verification attempt template was configured to perform a screening that had one or more hits needing review. `manually_approved` - The step was manually overridden to pass by a team member in the dashboard. `manually_rejected` - The step was manually overridden to fail by a team member in the dashboard. |
+| `documentary_verification` | `object \| null` | No | Data, images, analysis, and results from the `documentary_verification` step. This field will be `null` unless `steps.documentary_verification` has reached a terminal state of `success`, `failed`, `manually_approved`, or `manually_rejected`. It is also returned while the user is being asked to retry after a failed document attempt. |
+| `selfie_check` | `object \| null` | No | Additional information for the `selfie_check` step. This field will be `null` unless `steps.selfie_check` has reached a terminal state of `success`, `failed`, `manually_approved`, or `manually_rejected`. |
+| `kyc_check` | `object \| null` | No | Additional information for the `kyc_check` (Data Source Verification) step. This field will be `null` unless `steps.kyc_check` has reached a terminal state of `success`, `failed`, `manually_approved`, or `manually_rejected`. |
+| `risk_check` | `object \| null` | No | Additional information for the `risk_check` step. |
+| `verify_sms` | `object \| null` | No | Additional information for the `verify_sms` step. |
+| `watchlist_screening_id` | `string \| null \| null` | No | ID of the associated screening. |
+| `beacon_user_id` | `string \| null \| null` | No | Beacon is deprecated in favor of Plaid Protect. This field is only populated for users of the deprecated Beacon product. |
+| `user_id` | `string \| null \| null` | No | Unique user identifier, created by calling `/user/create`. Either a `user_id` or the `client_user_id` must be provided. The `user_id` may only be used instead of the `client_user_id` if you were not a pre-existing user of `/user/create` as of December 10, 2025, or if you have since [migrated to the new User APIs](https://plaid.com/docs/api/users/migrate-to-new-user-apis); for more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). If both this field and a `client_user_id` are present in a request, the `user_id` must have been created from the provided `client_user_id`. |
+| `redacted_at` | `string \| null \| null` | No | An ISO8601 formatted timestamp. |
+| `latest_scored_protect_event` | `object \| null` | No | Information about a Protect event including Trust Index score and fraud attributes. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  phone_number?: string | null | null,
+  date_of_birth?: string | null | null,
+  ip_address?: string | null | null,
+  email_address?: string | null | null,
+  name?: {
+    given_name?: string | null,
+    family_name?: string | null
+  } | null | null,
+  address?: {
+    street?: string | null | null,
+    street2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null
+  } | null | null,
+  id_number?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  accept_tos?: string | null,
+  verify_sms?: string | null,
+  kyc_check?: string | null,
+  documentary_verification?: string | null,
+  selfie_check?: string | null,
+  watchlist_screening?: string | null,
+  risk_check?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="documentary_verification full type">
+
+```text
+{
+  status?: string | null,
+  documents?: {
+    status?: string | null,
+    attempt?: number | null,
+    images?: {
+      original_front?: string | null | null,
+      original_back?: string | null | null,
+      cropped_front?: string | null | null,
+      cropped_back?: string | null | null,
+      face?: string | null | null
+    } | null,
+    extracted_data?: {
+      id_number?: string | null | null,
+      category?: string | null,
+      expiration_date?: string | null | null,
+      issue_date?: string | null | null,
+      issuing_country?: string | null,
+      issuing_region?: string | null | null,
+      date_of_birth?: string | null | null,
+      address?: {
+        street?: string | null,
+        city?: string | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null
+      } | null | null,
+      name?: {
+        given_name?: string | null,
+        family_name?: string | null
+      } | null | null
+    } | null | null,
+    analysis?: {
+      authenticity?: string | null,
+      image_quality?: string | null,
+      extracted_data?: {
+        name?: string | null,
+        date_of_birth?: string | null,
+        expiration_date?: string | null,
+        issuing_country?: string | null
+      } | null | null,
+      fraud_analysis_details?: {
+        type_supported?: string | null,
+        portrait_presence_check?: string | null,
+        portrait_details_check?: string | null,
+        image_composition_check?: string | null,
+        integrity_check?: string | null,
+        detail_check?: string | null,
+        issue_date_check?: string | null
+      } | null | null,
+      image_quality_details?: {
+        glare_check?: string | null,
+        dimensions_check?: string | null,
+        blur_check?: string | null
+      } | null | null,
+      human_review?: {
+        status?: string | null
+      } | null | null,
+      aamva_verification?: {
+        is_verified?: boolean | null,
+        id_number?: string | null,
+        id_issue_date?: string | null,
+        id_expiration_date?: string | null,
+        street?: string | null,
+        city?: string | null,
+        postal_code?: string | null,
+        date_of_birth?: string | null,
+        gender?: string | null,
+        height?: string | null,
+        eye_color?: string | null,
+        first_name?: string | null,
+        middle_name?: string | null,
+        last_name?: string | null
+      } | null | null
+    } | null,
+    redacted_at?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="selfie_check full type">
+
+```text
+{
+  status?: string | null,
+  selfies?: {
+    status?: string | null,
+    attempt?: number | null,
+    capture?: {
+      image_url?: string | null | null,
+      video_url?: string | null | null
+    } | null,
+    analysis?: {
+      document_comparison?: string | null,
+      liveness_check?: string | null,
+      age_check?: {
+        status?: string | null,
+        reported_age?: number | null | null,
+        age_estimate_lower_bound?: number | null,
+        age_estimate_upper_bound?: number | null
+      } | null | null,
+      facial_analysis?: {
+        left_eye?: string | null,
+        right_eye?: string | null,
+        left_brow?: string | null,
+        right_brow?: string | null,
+        forehead?: string | null,
+        middle_forehead?: string | null,
+        nose?: string | null,
+        philtrum?: string | null,
+        mouth?: string | null,
+        jaw?: string | null,
+        left_cheek?: string | null,
+        right_cheek?: string | null
+      } | null | null
+    } | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="kyc_check full type">
+
+```text
+{
+  status?: string | null,
+  address?: {
+    summary?: string | null,
+    po_box?: string | null,
+    type?: string | null,
+    street?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postal_code?: string | null,
+    international_details?: {
+      building?: string | null,
+      county?: string | null,
+      district?: string | null,
+      house_number?: string | null,
+      subpremise?: string | null,
+      thoroughfare?: string | null
+    } | null | null
+  } | null,
+  name?: {
+    summary?: string | null,
+    given_name?: string | null,
+    family_name?: string | null
+  } | null,
+  date_of_birth?: {
+    summary?: string | null,
+    day?: string | null,
+    month?: string | null,
+    year?: string | null
+  } | null,
+  id_number?: {
+    summary?: string | null,
+    ssa_verification?: {
+      match?: string | null,
+      is_deceased?: boolean | null | null,
+      name_match?: string | null,
+      date_of_birth_match?: string | null,
+      ssn_match?: string | null,
+      other_match?: string | null
+    } | null | null
+  } | null,
+  phone_number?: {
+    summary?: string | null,
+    area_code?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="risk_check full type">
+
+```text
+{
+  status?: string | null,
+  behavior?: {
+    user_interactions?: string | null,
+    fraud_ring_detected?: string | null,
+    bot_detected?: string | null,
+    risk_level?: string | null
+  } | null | null,
+  email?: {
+    is_deliverable?: string | null,
+    breach_count?: number | null | null,
+    first_breached_at?: string | null | null,
+    last_breached_at?: string | null | null,
+    domain_registered_at?: string | null | null,
+    domain_is_free_provider?: string | null,
+    domain_is_custom?: string | null,
+    domain_is_disposable?: string | null,
+    top_level_domain_is_suspicious?: string | null,
+    is_edu?: string | null,
+    includes_date_of_birth?: string | null,
+    name?: string | null,
+    linked_services?: string[] | null,
+    risk_level?: string | null,
+    factors?: string[] | null
+  } | null | null,
+  phone?: {
+    linked_services?: string[] | null,
+    risk_level?: string | null,
+    factors?: string[] | null
+  } | null | null,
+  devices?: {
+    ip_proxy_type?: string | null | null,
+    ip_spam_list_count?: number | null | null,
+    ip_timezone_offset?: string | null | null,
+    risk_level?: string | null,
+    factors?: string[] | null
+  }[] | null,
+  identity_abuse_signals?: {
+    synthetic_identity?: {
+      score?: number | null,
+      risk_level?: string | null,
+      first_party_synthetic_fraud?: {
+        risk_level?: string | null
+      } | null | null,
+      third_party_synthetic_fraud?: {
+        risk_level?: string | null
+      } | null | null
+    } | null | null,
+    stolen_identity?: {
+      score?: number | null,
+      risk_level?: string | null
+    } | null | null
+  } | null | null,
+  network?: {
+    risk_level?: string | null,
+    factors?: string[] | null
+  } | null | null,
+  facial_duplicates?: {
+    id?: string | null,
+    similarity?: number | null,
+    matched_after_completed?: boolean | null
+  }[] | null,
+  trust_index_score?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="verify_sms full type">
+
+```text
+{
+  status?: string | null,
+  verifications?: {
+    status?: string | null,
+    attempt?: number | null,
+    phone_number?: string | null | null,
+    delivery_attempt_count?: number | null,
+    solve_attempt_count?: number | null,
+    initially_sent_at?: string | null | null,
+    last_sent_at?: string | null | null,
+    redacted_at?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latest_scored_protect_event full type">
+
+```text
+{
+  event_id?: string | null,
+  timestamp?: string | null,
+  trust_index?: {
+    score?: number | null,
+    model?: string | null,
+    subscores?: {
+      device_and_connection?: {
+        score?: number | null
+      } | null | null,
+      bank_account_insights?: {
+        score?: number | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  fraud_attributes?: Record<string, any> | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`identityVerification.list`
+
+List Identity Verifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.identityVerification.list({ template_id: 'idvtmp_7eH3WnF8Gvvk5JJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | ID of the associated Identity Verification template. Like all Plaid identifiers, this is case-sensitive. |
+| `client_user_id` | `string` | No | A unique ID that identifies the end user in your system. Either a `user_id` or the `client_user_id` must be provided. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`. |
+| `user_id` | `string \| null` | No | A unique user identifier, created by calling `/user/create`. Either a `user_id` or the `client_user_id` must be provided. The `user_id` may only be used instead of the `client_user_id` if you were not a pre-existing user of `/user/create` as of December 10, 2025, or if you have since [migrated to the new User APIs](https://plaid.com/docs/api/users/migrate-to-new-user-apis); for more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). If both this field and the `client_user_id` are present in the request, the `user_id` must have been created from the provided `client_user_id`. |
+| `cursor` | `string \| null` | No | An identifier that determines which page of results you receive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_verifications` | `object[] \| null` | No | List of Plaid sessions |
+| `next_cursor` | `string \| null \| null` | No | An identifier that determines which page of results you receive. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="identity_verifications full type">
+
+```text
+{
+  id?: string | null,
+  client_user_id?: string | null,
+  created_at?: string | null,
+  completed_at?: string | null | null,
+  previous_attempt_id?: string | null | null,
+  shareable_url?: string | null | null,
+  template?: {
+    id?: string | null,
+    version?: number | null
+  } | null,
+  user?: {
+    phone_number?: string | null | null,
+    date_of_birth?: string | null | null,
+    ip_address?: string | null | null,
+    email_address?: string | null | null,
+    name?: {
+      given_name?: string | null,
+      family_name?: string | null
+    } | null | null,
+    address?: {
+      street?: string | null | null,
+      street2?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null
+    } | null | null,
+    id_number?: {
+      value?: string | null,
+      type?: string | null
+    } | null | null
+  } | null,
+  status?: string | null,
+  steps?: {
+    accept_tos?: string | null,
+    verify_sms?: string | null,
+    kyc_check?: string | null,
+    documentary_verification?: string | null,
+    selfie_check?: string | null,
+    watchlist_screening?: string | null,
+    risk_check?: string | null
+  } | null,
+  documentary_verification?: {
+    status?: string | null,
+    documents?: {
+      status?: string | null,
+      attempt?: number | null,
+      images?: {
+        original_front?: string | null | null,
+        original_back?: string | null | null,
+        cropped_front?: string | null | null,
+        cropped_back?: string | null | null,
+        face?: string | null | null
+      } | null,
+      extracted_data?: {
+        id_number?: string | null | null,
+        category?: string | null,
+        expiration_date?: string | null | null,
+        issue_date?: string | null | null,
+        issuing_country?: string | null,
+        issuing_region?: string | null | null,
+        date_of_birth?: string | null | null,
+        address?: {
+          street?: string | null,
+          city?: string | null,
+          region?: string | null | null,
+          postal_code?: string | null | null,
+          country?: string | null
+        } | null | null,
+        name?: {
+          given_name?: string | null,
+          family_name?: string | null
+        } | null | null
+      } | null | null,
+      analysis?: {
+        authenticity?: string | null,
+        image_quality?: string | null,
+        extracted_data?: {
+          name?: string | null,
+          date_of_birth?: string | null,
+          expiration_date?: string | null,
+          issuing_country?: string | null
+        } | null | null,
+        fraud_analysis_details?: {
+          type_supported?: string | null,
+          portrait_presence_check?: string | null,
+          portrait_details_check?: string | null,
+          image_composition_check?: string | null,
+          integrity_check?: string | null,
+          detail_check?: string | null,
+          issue_date_check?: string | null
+        } | null | null,
+        image_quality_details?: {
+          glare_check?: string | null,
+          dimensions_check?: string | null,
+          blur_check?: string | null
+        } | null | null,
+        human_review?: {
+          status?: string | null
+        } | null | null,
+        aamva_verification?: {
+          is_verified?: boolean | null,
+          id_number?: string | null,
+          id_issue_date?: string | null,
+          id_expiration_date?: string | null,
+          street?: string | null,
+          city?: string | null,
+          postal_code?: string | null,
+          date_of_birth?: string | null,
+          gender?: string | null,
+          height?: string | null,
+          eye_color?: string | null,
+          first_name?: string | null,
+          middle_name?: string | null,
+          last_name?: string | null
+        } | null | null
+      } | null,
+      redacted_at?: string | null | null
+    }[] | null
+  } | null | null,
+  selfie_check?: {
+    status?: string | null,
+    selfies?: {
+      status?: string | null,
+      attempt?: number | null,
+      capture?: {
+        image_url?: string | null | null,
+        video_url?: string | null | null
+      } | null,
+      analysis?: {
+        document_comparison?: string | null,
+        liveness_check?: string | null,
+        age_check?: {
+          status?: string | null,
+          reported_age?: number | null | null,
+          age_estimate_lower_bound?: number | null,
+          age_estimate_upper_bound?: number | null
+        } | null | null,
+        facial_analysis?: {
+          left_eye?: string | null,
+          right_eye?: string | null,
+          left_brow?: string | null,
+          right_brow?: string | null,
+          forehead?: string | null,
+          middle_forehead?: string | null,
+          nose?: string | null,
+          philtrum?: string | null,
+          mouth?: string | null,
+          jaw?: string | null,
+          left_cheek?: string | null,
+          right_cheek?: string | null
+        } | null | null
+      } | null
+    }[] | null
+  } | null | null,
+  kyc_check?: {
+    status?: string | null,
+    address?: {
+      summary?: string | null,
+      po_box?: string | null,
+      type?: string | null,
+      street?: string | null,
+      city?: string | null,
+      region?: string | null,
+      postal_code?: string | null,
+      international_details?: {
+        building?: string | null,
+        county?: string | null,
+        district?: string | null,
+        house_number?: string | null,
+        subpremise?: string | null,
+        thoroughfare?: string | null
+      } | null | null
+    } | null,
+    name?: {
+      summary?: string | null,
+      given_name?: string | null,
+      family_name?: string | null
+    } | null,
+    date_of_birth?: {
+      summary?: string | null,
+      day?: string | null,
+      month?: string | null,
+      year?: string | null
+    } | null,
+    id_number?: {
+      summary?: string | null,
+      ssa_verification?: {
+        match?: string | null,
+        is_deceased?: boolean | null | null,
+        name_match?: string | null,
+        date_of_birth_match?: string | null,
+        ssn_match?: string | null,
+        other_match?: string | null
+      } | null | null
+    } | null,
+    phone_number?: {
+      summary?: string | null,
+      area_code?: string | null
+    } | null
+  } | null | null,
+  risk_check?: {
+    status?: string | null,
+    behavior?: {
+      user_interactions?: string | null,
+      fraud_ring_detected?: string | null,
+      bot_detected?: string | null,
+      risk_level?: string | null
+    } | null | null,
+    email?: {
+      is_deliverable?: string | null,
+      breach_count?: number | null | null,
+      first_breached_at?: string | null | null,
+      last_breached_at?: string | null | null,
+      domain_registered_at?: string | null | null,
+      domain_is_free_provider?: string | null,
+      domain_is_custom?: string | null,
+      domain_is_disposable?: string | null,
+      top_level_domain_is_suspicious?: string | null,
+      is_edu?: string | null,
+      includes_date_of_birth?: string | null,
+      name?: string | null,
+      linked_services?: string[] | null,
+      risk_level?: string | null,
+      factors?: string[] | null
+    } | null | null,
+    phone?: {
+      linked_services?: string[] | null,
+      risk_level?: string | null,
+      factors?: string[] | null
+    } | null | null,
+    devices?: {
+      ip_proxy_type?: string | null | null,
+      ip_spam_list_count?: number | null | null,
+      ip_timezone_offset?: string | null | null,
+      risk_level?: string | null,
+      factors?: string[] | null
+    }[] | null,
+    identity_abuse_signals?: {
+      synthetic_identity?: {
+        score?: number | null,
+        risk_level?: string | null,
+        first_party_synthetic_fraud?: {
+          risk_level?: string | null
+        } | null | null,
+        third_party_synthetic_fraud?: {
+          risk_level?: string | null
+        } | null | null
+      } | null | null,
+      stolen_identity?: {
+        score?: number | null,
+        risk_level?: string | null
+      } | null | null
+    } | null | null,
+    network?: {
+      risk_level?: string | null,
+      factors?: string[] | null
+    } | null | null,
+    facial_duplicates?: {
+      id?: string | null,
+      similarity?: number | null,
+      matched_after_completed?: boolean | null
+    }[] | null,
+    trust_index_score?: number | null | null
+  } | null | null,
+  verify_sms?: {
+    status?: string | null,
+    verifications?: {
+      status?: string | null,
+      attempt?: number | null,
+      phone_number?: string | null | null,
+      delivery_attempt_count?: number | null,
+      solve_attempt_count?: number | null,
+      initially_sent_at?: string | null | null,
+      last_sent_at?: string | null | null,
+      redacted_at?: string | null | null
+    }[] | null
+  } | null | null,
+  watchlist_screening_id?: string | null | null,
+  beacon_user_id?: string | null | null,
+  user_id?: string | null | null,
+  redacted_at?: string | null | null,
+  latest_scored_protect_event?: {
+    event_id?: string | null,
+    timestamp?: string | null,
+    trust_index?: {
+      score?: number | null,
+      model?: string | null,
+      subscores?: {
+        device_and_connection?: {
+          score?: number | null
+        } | null | null,
+        bank_account_insights?: {
+          score?: number | null
+        } | null | null
+      } | null | null
+    } | null | null,
+    fraud_attributes?: Record<string, any> | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`identityVerification.retry`
+
+Retry an Identity Verification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.identityVerification.retry({ client_user_id: 'your-db-id-3b24110', template_id: 'idvtmp_7eH3WnF8Gvvk5JJ', strategy: 'reset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_user_id` | `string` | Yes | A unique ID that identifies the end user in your system. Either a `user_id` or the `client_user_id` must be provided. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`. |
+| `template_id` | `string` | Yes | ID of the associated Identity Verification template. Like all Plaid identifiers, this is case-sensitive. |
+| `strategy` | `reset \| incomplete \| infer \| custom` | Yes | An instruction specifying what steps the new Identity Verification attempt should require the user to complete: `reset` - Restart the user at the beginning of the session, regardless of whether they successfully completed part of their previous session. `incomplete` - Start the new session at the step that the user failed in the previous session, skipping steps that have already been successfully completed. `infer` - If the most recent Identity Verification attempt associated with the given `client_user_id` has a status of `failed`, `expired`, or `canceled`, retry using the `incomplete` strategy, unless that attempt was created as part of a bulk import, its `watchlist_screening` step is `failed`, `expired`, or `canceled`, or its `risk_check` step is `failed`, `expired`, `canceled`, or `manually_rejected`. Otherwise, use the `reset` strategy. `custom` - Start the new session with a custom configuration, specified by the value of the `steps` field Note: The `incomplete` strategy cannot be applied if the session's failing step is `watchlist_screening` or `risk_check`. The `infer` strategy cannot be applied if the session's status is still `active` |
+| `user` | `object \| null` | No | User information collected outside of Link, most likely via your own onboarding process. Each of the following identity fields are optional: `email_address` `phone_number` `date_of_birth` `name` `address` `id_number` Specifically, these fields are optional in that they can either be fully provided (satisfying every required field in their subschema) or omitted from the request entirely by not providing the key or value. Providing these fields via the API will result in Link skipping the data collection process for the associated user. All verification steps enabled in the associated Identity Verification Template will still be run. Verification steps will either be run immediately, or once the user completes the `accept_tos` step, depending on the value provided to the `gave_consent` field. |
+| `steps` | `object \| null` | No | Instructions for the `custom` retry strategy specifying which steps should be required or skipped. Note: This field must be provided when the retry strategy is `custom` and must be omitted otherwise. Custom retries override settings in your Plaid Template. For example, if your Plaid Template has `verify_sms` disabled, a custom retry with `verify_sms` enabled will still require the step. The `selfie_check` step is currently not supported on the sandbox server. Sandbox requests will silently disable the `selfie_check` step when provided. |
+| `is_shareable` | `boolean \| null` | No | A flag specifying whether you would like Plaid to expose a shareable URL for the verification being retried. If a value for this flag is not specified, the `is_shareable` setting from the original verification attempt will be used. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email_address?: string,
+  phone_number?: string | null,
+  date_of_birth?: string,
+  name?: {
+    given_name: string,
+    family_name: string
+  } | null,
+  address?: {
+    street?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postal_code?: string | null,
+    country: string
+  } | null,
+  id_number?: {
+    value: string,
+    type: ar_dni | au_drivers_license | au_passport | br_cpf | ca_sin | cl_run | cn_resident_card | co_nit | dk_cpr | eg_national_id | es_dni | es_nie | hk_hkid | in_pan | in_epic | it_cf | jo_civil_id | jp_my_number | ke_huduma_namba | kw_civil_id | mx_curp | mx_rfc | my_nric | ng_nin | nz_drivers_license | om_civil_id | ph_psn | pl_pesel | ro_cnp | sa_national_id | se_pin | sg_nric | tr_tc_kimlik | us_ssn | us_ssn_last_4 | za_smart_id
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  verify_sms: boolean,
+  kyc_check: boolean,
+  documentary_verification: boolean,
+  selfie_check: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the associated Identity Verification attempt. |
+| `client_user_id` | `string \| null` | No | A unique ID that identifies the end user in your system. Either a `user_id` or the `client_user_id` must be provided. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`. |
+| `created_at` | `string \| null` | No | An ISO8601 formatted timestamp. |
+| `completed_at` | `string \| null \| null` | No | An ISO8601 formatted timestamp. |
+| `previous_attempt_id` | `string \| null \| null` | No | The ID for the Identity Verification preceding this session. This field will only be filled if the current Identity Verification is a retry of a previous attempt. |
+| `shareable_url` | `string \| null \| null` | No | A shareable URL that can be sent directly to the user to complete verification |
+| `template` | `object \| null` | No | The resource ID and version number of the template configuring the behavior of a given Identity Verification. |
+| `user` | `object \| null` | No | The identity data that was either collected from the user or provided via API in order to perform an Identity Verification. |
+| `status` | `string \| null` | No | The status of this Identity Verification attempt. `active` - The Identity Verification attempt is incomplete. The user may have completed part of the session, but has neither failed nor passed. `success` - The Identity Verification attempt has completed, passing all steps defined to the associated Identity Verification template. `failed` - The user failed one or more steps in the session and was told to contact support. `expired` - The Identity Verification attempt was active for a long period of time without being completed and was automatically marked as expired. Note that sessions currently do not expire. Automatic expiration is expected to be enabled in the future. `canceled` - The Identity Verification attempt was canceled, either via the dashboard by a user, or via API. The user may have completed part of the session, but has neither failed nor passed. `pending_review` - The Identity Verification attempt template was configured to perform a screening that had one or more hits needing review. |
+| `steps` | `object \| null` | No | Each step will be one of the following values: `active` - This step is the user's current step. They are either in the process of completing this step, or they recently closed their Identity Verification attempt while in the middle of this step. Only one step will be marked as `active` at any given point. `success` - The Identity Verification attempt has completed this step. `failed` - The user failed this step. This can either cause the user to fail the session as a whole, or cause them to fall back to another step depending on how the Identity Verification template is configured. A failed step does not imply a failed session. `waiting_for_prerequisite` - The user needs to complete another step first, before they progress to this step. This step may never run, depending on if the user fails an earlier step or if the step is only run as a fallback. `not_applicable` - This step will not be run for this session. `skipped` - This step was skipped, for example because the retry instructions that created this Identity Verification attempt specified that it should be skipped, because your template configuration skips it, or, for `accept_tos`, because `gave_consent` was `true`. `expired` - This step had not yet been completed when the Identity Verification attempt as a whole expired. `canceled` - The Identity Verification attempt was canceled before the user completed this step. `pending_review` - The Identity Verification attempt template was configured to perform a screening that had one or more hits needing review. `manually_approved` - The step was manually overridden to pass by a team member in the dashboard. `manually_rejected` - The step was manually overridden to fail by a team member in the dashboard. |
+| `documentary_verification` | `object \| null` | No | Data, images, analysis, and results from the `documentary_verification` step. This field will be `null` unless `steps.documentary_verification` has reached a terminal state of `success`, `failed`, `manually_approved`, or `manually_rejected`. It is also returned while the user is being asked to retry after a failed document attempt. |
+| `selfie_check` | `object \| null` | No | Additional information for the `selfie_check` step. This field will be `null` unless `steps.selfie_check` has reached a terminal state of `success`, `failed`, `manually_approved`, or `manually_rejected`. |
+| `kyc_check` | `object \| null` | No | Additional information for the `kyc_check` (Data Source Verification) step. This field will be `null` unless `steps.kyc_check` has reached a terminal state of `success`, `failed`, `manually_approved`, or `manually_rejected`. |
+| `risk_check` | `object \| null` | No | Additional information for the `risk_check` step. |
+| `verify_sms` | `object \| null` | No | Additional information for the `verify_sms` step. |
+| `watchlist_screening_id` | `string \| null \| null` | No | ID of the associated screening. |
+| `beacon_user_id` | `string \| null \| null` | No | Beacon is deprecated in favor of Plaid Protect. This field is only populated for users of the deprecated Beacon product. |
+| `user_id` | `string \| null \| null` | No | Unique user identifier, created by calling `/user/create`. Either a `user_id` or the `client_user_id` must be provided. The `user_id` may only be used instead of the `client_user_id` if you were not a pre-existing user of `/user/create` as of December 10, 2025, or if you have since [migrated to the new User APIs](https://plaid.com/docs/api/users/migrate-to-new-user-apis); for more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). If both this field and a `client_user_id` are present in a request, the `user_id` must have been created from the provided `client_user_id`. |
+| `redacted_at` | `string \| null \| null` | No | An ISO8601 formatted timestamp. |
+| `latest_scored_protect_event` | `object \| null` | No | Information about a Protect event including Trust Index score and fraud attributes. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  phone_number?: string | null | null,
+  date_of_birth?: string | null | null,
+  ip_address?: string | null | null,
+  email_address?: string | null | null,
+  name?: {
+    given_name?: string | null,
+    family_name?: string | null
+  } | null | null,
+  address?: {
+    street?: string | null | null,
+    street2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null
+  } | null | null,
+  id_number?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  accept_tos?: string | null,
+  verify_sms?: string | null,
+  kyc_check?: string | null,
+  documentary_verification?: string | null,
+  selfie_check?: string | null,
+  watchlist_screening?: string | null,
+  risk_check?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="documentary_verification full type">
+
+```text
+{
+  status?: string | null,
+  documents?: {
+    status?: string | null,
+    attempt?: number | null,
+    images?: {
+      original_front?: string | null | null,
+      original_back?: string | null | null,
+      cropped_front?: string | null | null,
+      cropped_back?: string | null | null,
+      face?: string | null | null
+    } | null,
+    extracted_data?: {
+      id_number?: string | null | null,
+      category?: string | null,
+      expiration_date?: string | null | null,
+      issue_date?: string | null | null,
+      issuing_country?: string | null,
+      issuing_region?: string | null | null,
+      date_of_birth?: string | null | null,
+      address?: {
+        street?: string | null,
+        city?: string | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null
+      } | null | null,
+      name?: {
+        given_name?: string | null,
+        family_name?: string | null
+      } | null | null
+    } | null | null,
+    analysis?: {
+      authenticity?: string | null,
+      image_quality?: string | null,
+      extracted_data?: {
+        name?: string | null,
+        date_of_birth?: string | null,
+        expiration_date?: string | null,
+        issuing_country?: string | null
+      } | null | null,
+      fraud_analysis_details?: {
+        type_supported?: string | null,
+        portrait_presence_check?: string | null,
+        portrait_details_check?: string | null,
+        image_composition_check?: string | null,
+        integrity_check?: string | null,
+        detail_check?: string | null,
+        issue_date_check?: string | null
+      } | null | null,
+      image_quality_details?: {
+        glare_check?: string | null,
+        dimensions_check?: string | null,
+        blur_check?: string | null
+      } | null | null,
+      human_review?: {
+        status?: string | null
+      } | null | null,
+      aamva_verification?: {
+        is_verified?: boolean | null,
+        id_number?: string | null,
+        id_issue_date?: string | null,
+        id_expiration_date?: string | null,
+        street?: string | null,
+        city?: string | null,
+        postal_code?: string | null,
+        date_of_birth?: string | null,
+        gender?: string | null,
+        height?: string | null,
+        eye_color?: string | null,
+        first_name?: string | null,
+        middle_name?: string | null,
+        last_name?: string | null
+      } | null | null
+    } | null,
+    redacted_at?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="selfie_check full type">
+
+```text
+{
+  status?: string | null,
+  selfies?: {
+    status?: string | null,
+    attempt?: number | null,
+    capture?: {
+      image_url?: string | null | null,
+      video_url?: string | null | null
+    } | null,
+    analysis?: {
+      document_comparison?: string | null,
+      liveness_check?: string | null,
+      age_check?: {
+        status?: string | null,
+        reported_age?: number | null | null,
+        age_estimate_lower_bound?: number | null,
+        age_estimate_upper_bound?: number | null
+      } | null | null,
+      facial_analysis?: {
+        left_eye?: string | null,
+        right_eye?: string | null,
+        left_brow?: string | null,
+        right_brow?: string | null,
+        forehead?: string | null,
+        middle_forehead?: string | null,
+        nose?: string | null,
+        philtrum?: string | null,
+        mouth?: string | null,
+        jaw?: string | null,
+        left_cheek?: string | null,
+        right_cheek?: string | null
+      } | null | null
+    } | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="kyc_check full type">
+
+```text
+{
+  status?: string | null,
+  address?: {
+    summary?: string | null,
+    po_box?: string | null,
+    type?: string | null,
+    street?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postal_code?: string | null,
+    international_details?: {
+      building?: string | null,
+      county?: string | null,
+      district?: string | null,
+      house_number?: string | null,
+      subpremise?: string | null,
+      thoroughfare?: string | null
+    } | null | null
+  } | null,
+  name?: {
+    summary?: string | null,
+    given_name?: string | null,
+    family_name?: string | null
+  } | null,
+  date_of_birth?: {
+    summary?: string | null,
+    day?: string | null,
+    month?: string | null,
+    year?: string | null
+  } | null,
+  id_number?: {
+    summary?: string | null,
+    ssa_verification?: {
+      match?: string | null,
+      is_deceased?: boolean | null | null,
+      name_match?: string | null,
+      date_of_birth_match?: string | null,
+      ssn_match?: string | null,
+      other_match?: string | null
+    } | null | null
+  } | null,
+  phone_number?: {
+    summary?: string | null,
+    area_code?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="risk_check full type">
+
+```text
+{
+  status?: string | null,
+  behavior?: {
+    user_interactions?: string | null,
+    fraud_ring_detected?: string | null,
+    bot_detected?: string | null,
+    risk_level?: string | null
+  } | null | null,
+  email?: {
+    is_deliverable?: string | null,
+    breach_count?: number | null | null,
+    first_breached_at?: string | null | null,
+    last_breached_at?: string | null | null,
+    domain_registered_at?: string | null | null,
+    domain_is_free_provider?: string | null,
+    domain_is_custom?: string | null,
+    domain_is_disposable?: string | null,
+    top_level_domain_is_suspicious?: string | null,
+    is_edu?: string | null,
+    includes_date_of_birth?: string | null,
+    name?: string | null,
+    linked_services?: string[] | null,
+    risk_level?: string | null,
+    factors?: string[] | null
+  } | null | null,
+  phone?: {
+    linked_services?: string[] | null,
+    risk_level?: string | null,
+    factors?: string[] | null
+  } | null | null,
+  devices?: {
+    ip_proxy_type?: string | null | null,
+    ip_spam_list_count?: number | null | null,
+    ip_timezone_offset?: string | null | null,
+    risk_level?: string | null,
+    factors?: string[] | null
+  }[] | null,
+  identity_abuse_signals?: {
+    synthetic_identity?: {
+      score?: number | null,
+      risk_level?: string | null,
+      first_party_synthetic_fraud?: {
+        risk_level?: string | null
+      } | null | null,
+      third_party_synthetic_fraud?: {
+        risk_level?: string | null
+      } | null | null
+    } | null | null,
+    stolen_identity?: {
+      score?: number | null,
+      risk_level?: string | null
+    } | null | null
+  } | null | null,
+  network?: {
+    risk_level?: string | null,
+    factors?: string[] | null
+  } | null | null,
+  facial_duplicates?: {
+    id?: string | null,
+    similarity?: number | null,
+    matched_after_completed?: boolean | null
+  }[] | null,
+  trust_index_score?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="verify_sms full type">
+
+```text
+{
+  status?: string | null,
+  verifications?: {
+    status?: string | null,
+    attempt?: number | null,
+    phone_number?: string | null | null,
+    delivery_attempt_count?: number | null,
+    solve_attempt_count?: number | null,
+    initially_sent_at?: string | null | null,
+    last_sent_at?: string | null | null,
+    redacted_at?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latest_scored_protect_event full type">
+
+```text
+{
+  event_id?: string | null,
+  timestamp?: string | null,
+  trust_index?: {
+    score?: number | null,
+    model?: string | null,
+    subscores?: {
+      device_and_connection?: {
+        score?: number | null
+      } | null | null,
+      bank_account_insights?: {
+        score?: number | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  fraud_attributes?: Record<string, any> | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

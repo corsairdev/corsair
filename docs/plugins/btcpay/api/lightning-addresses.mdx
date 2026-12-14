@@ -1,0 +1,192 @@
+---
+title: "BTCPay Server API: Lightning Addresses"
+sidebarTitle: "Lightning Addresses"
+description: "BTCPay Server API reference for Lightning Addresses: 4 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`lightningAddresses.delete`
+
+Remove store configured lightning address. Permission: btcpay.store.canmodifystoresettings. The Lightning address stops receiving payments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.lightningAddresses.delete({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', username: 'beans' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `username` | `string` | Yes | The lightning address username |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`lightningAddresses.get`
+
+Get store configured lightning address. Permission: btcpay.store.canviewstoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.lightningAddresses.get({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', username: 'beans' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `username` | `string` | Yes | The lightning address username |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | The username of the lightning address |
+| `currencyCode` | `string \| null \| null` | No | The currency to generate the invoices for this lightning address in. Leave null lto use the store default. |
+| `min` | `string \| null \| null` | No | The minimum amount in sats this ln address allows |
+| `max` | `string \| null \| null` | No | The maximum amount in sats this ln address allows |
+| `invoiceMetadata` | `object \| null` | No | The invoice metadata as JSON. |
+
+<AccordionGroup>
+<Accordion title="invoiceMetadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lightningAddresses.list`
+
+Get store configured lightning addresses. Permission: btcpay.store.canviewstoresettings.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.lightningAddresses.list({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  username?: string | null,
+  currencyCode?: string | null | null,
+  min?: string | null | null,
+  max?: string | null | null,
+  invoiceMetadata?: {
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`lightningAddresses.upsert`
+
+Add or update store configured lightning address. Body: currencyCode, min, max, invoiceMetadata. Permission: btcpay.store.canmodifystoresettings. The Lightning address receives payments for the store from whoever has it, at the amounts set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.lightningAddresses.upsert({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	username: 'beans',
+	currencyCode: 'USD',
+	min: '1',
+	max: '500',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `username` | `string` | Yes | the lightning address username |
+| `currencyCode` | `string \| null` | No | The currency to generate the invoices for this lightning address in. Leave null lto use the store default. |
+| `min` | `string \| null` | No | The minimum amount in sats this ln address allows |
+| `max` | `string \| null` | No | The maximum amount in sats this ln address allows |
+| `invoiceMetadata` | `object \| null` | No | The invoice metadata as JSON. |
+
+<AccordionGroup>
+<Accordion title="invoiceMetadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | The username of the lightning address |
+| `currencyCode` | `string \| null \| null` | No | The currency to generate the invoices for this lightning address in. Leave null lto use the store default. |
+| `min` | `string \| null \| null` | No | The minimum amount in sats this ln address allows |
+| `max` | `string \| null \| null` | No | The maximum amount in sats this ln address allows |
+| `invoiceMetadata` | `object \| null` | No | The invoice metadata as JSON. |
+
+<AccordionGroup>
+<Accordion title="invoiceMetadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

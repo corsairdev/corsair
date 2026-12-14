@@ -1,0 +1,135 @@
+---
+title: "Plaid API: Statements"
+sidebarTitle: "Statements"
+description: "Plaid API reference for Statements: 3 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`statements.download`
+
+Retrieve a single statement.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.statements.download({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', statement_id: 'stmt_7eH3WnF8Gvvk5JJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `statement_id` | `string` | Yes | Plaid's unique identifier for the statement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`statements.list`
+
+Retrieve a list of all statements associated with an Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.statements.list({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | — |
+| `institution_id` | `string \| null` | No | The Plaid Institution ID associated with the Item. |
+| `institution_name` | `string \| null` | No | The name of the institution associated with the Item. |
+| `item_id` | `string \| null` | No | The Plaid Item ID. The `item_id` is always unique; linking the same account at the same institution twice will result in two Items with different `item_id` values. Like all Plaid identifiers, the `item_id` is case-sensitive. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | null,
+  account_mask?: string | null,
+  account_name?: string | null,
+  account_official_name?: string | null,
+  account_subtype?: string | null,
+  account_type?: string | null,
+  statements?: {
+    statement_id?: string | null,
+    date_posted?: string | null | null,
+    month?: number | null,
+    year?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`statements.refresh`
+
+Refresh statements data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.statements.refresh({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', start_date: '2026-01-01', end_date: '2026-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `start_date` | `string` | Yes | The start date for statements, in "YYYY-MM-DD" format, e.g. "2023-08-30". To determine whether a statement falls within the specified date range, Plaid will use the statement posted date. The statement posted date is typically either the last day of the statement period, or the following day. |
+| `end_date` | `string` | Yes | The end date for statements, in "YYYY-MM-DD" format, e.g. "2023-10-30". You can request up to two years of data. To determine whether a statement falls within the specified date range, Plaid will use the statement posted date. The statement posted date is typically either the last day of the statement period, or the following day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+

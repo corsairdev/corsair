@@ -1,0 +1,449 @@
+---
+title: "Notion API: Database Pages"
+sidebarTitle: "Database Pages"
+description: "Notion API reference for Database Pages: 4 `notion.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Notion API reference](/plugins/notion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDatabasePage
+
+`databasePages.createDatabasePage`
+
+Create a new page in a database
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.databasePages.createDatabasePage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `page` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created_time` | `string` | Yes | — |
+| `created_by` | `object` | No | — |
+| `last_edited_time` | `string` | Yes | — |
+| `last_edited_by` | `object` | No | — |
+| `cover` | `object \| null` | No | — |
+| `icon` | `object \| null` | No | — |
+| `parent` | `object` | Yes | — |
+| `archived` | `boolean` | Yes | — |
+| `in_trash` | `boolean` | No | — |
+| `is_locked` | `boolean` | No | — |
+| `properties` | `Record<string, any>` | Yes | — |
+| `url` | `string` | Yes | — |
+| `public_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  object: user,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="last_edited_by full type">
+
+```text
+{
+  object: user,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="cover full type">
+
+```text
+{
+  type: string,
+  external?: {
+    url: string
+  },
+  file?: {
+    url: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  type: string,
+  external?: {
+    url: string
+  },
+  emoji?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  type: workspace,
+  workspace: boolean
+} | {
+  type: page_id,
+  page_id: string
+} | {
+  type: database_id,
+  database_id: string
+} | {
+  type: block_id,
+  block_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDatabasePage
+
+`databasePages.getDatabasePage`
+
+Properties of any page by id, not its body; read the body with blocks.getManyChildBlocks using the page id
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.databasePages.getDatabasePage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `page` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created_time` | `string` | Yes | — |
+| `created_by` | `object` | No | — |
+| `last_edited_time` | `string` | Yes | — |
+| `last_edited_by` | `object` | No | — |
+| `cover` | `object \| null` | No | — |
+| `icon` | `object \| null` | No | — |
+| `parent` | `object` | Yes | — |
+| `archived` | `boolean` | Yes | — |
+| `in_trash` | `boolean` | No | — |
+| `is_locked` | `boolean` | No | — |
+| `properties` | `Record<string, any>` | Yes | — |
+| `url` | `string` | Yes | — |
+| `public_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  object: user,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="last_edited_by full type">
+
+```text
+{
+  object: user,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="cover full type">
+
+```text
+{
+  type: string,
+  external?: {
+    url: string
+  },
+  file?: {
+    url: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  type: string,
+  external?: {
+    url: string
+  },
+  emoji?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  type: workspace,
+  workspace: boolean
+} | {
+  type: page_id,
+  page_id: string
+} | {
+  type: database_id,
+  database_id: string
+} | {
+  type: block_id,
+  block_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getManyDatabasePages
+
+`databasePages.getManyDatabasePages`
+
+Rows of one database, properties only. Read property names with databases.getDatabase first; a 404 means the database id is wrong or the database is not shared with the integration
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.databasePages.getManyDatabasePages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `string` | Yes | — |
+| `filter` | `any` | No | &#123;"property":"Status","select":&#123;"equals":"Done"&#125;&#125;: the inner key is the property type. Combine with &#123;"and":[...]&#125; or &#123;"or":[...]&#125;. |
+| `sorts` | `any[]` | No | [&#123;"property":"Due","direction":"ascending"&#125;] |
+| `start_cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `results` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `type` | `string` | No | — |
+| `page_or_database` | `Record<string, any>` | No | — |
+| `request_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object: page,
+  id: string,
+  created_time: string,
+  created_by?: {
+    object: user,
+    id: string
+  },
+  last_edited_time: string,
+  last_edited_by?: {
+    object: user,
+    id: string
+  },
+  cover?: {
+    type: string,
+    external?: {
+      url: string
+    },
+    file?: {
+      url: string
+    }
+  } | null,
+  icon?: {
+    type: string,
+    external?: {
+      url: string
+    },
+    emoji?: string
+  } | null,
+  parent: {
+    type: workspace,
+    workspace: boolean
+  } | {
+    type: page_id,
+    page_id: string
+  } | {
+    type: database_id,
+    database_id: string
+  } | {
+    type: block_id,
+    block_id: string
+  },
+  archived: boolean,
+  in_trash?: boolean,
+  is_locked?: boolean,
+  properties: Record<string, any>,
+  url: string,
+  public_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDatabasePage
+
+`databasePages.updateDatabasePage`
+
+Update properties of a database page
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.databasePages.updateDatabasePage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_id` | `string` | Yes | — |
+| `properties` | `Record<string, any>` | No | — |
+| `archived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `page` | Yes | — |
+| `id` | `string` | Yes | — |
+| `created_time` | `string` | Yes | — |
+| `created_by` | `object` | No | — |
+| `last_edited_time` | `string` | Yes | — |
+| `last_edited_by` | `object` | No | — |
+| `cover` | `object \| null` | No | — |
+| `icon` | `object \| null` | No | — |
+| `parent` | `object` | Yes | — |
+| `archived` | `boolean` | Yes | — |
+| `in_trash` | `boolean` | No | — |
+| `is_locked` | `boolean` | No | — |
+| `properties` | `Record<string, any>` | Yes | — |
+| `url` | `string` | Yes | — |
+| `public_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  object: user,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="last_edited_by full type">
+
+```text
+{
+  object: user,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="cover full type">
+
+```text
+{
+  type: string,
+  external?: {
+    url: string
+  },
+  file?: {
+    url: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  type: string,
+  external?: {
+    url: string
+  },
+  emoji?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  type: workspace,
+  workspace: boolean
+} | {
+  type: page_id,
+  page_id: string
+} | {
+  type: database_id,
+  database_id: string
+} | {
+  type: block_id,
+  block_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

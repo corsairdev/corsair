@@ -1,0 +1,101 @@
+---
+title: "Maxio webhooks"
+sidebarTitle: "Webhooks"
+description: "Maxio incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Maxio plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/maxio/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `billing`
+  - [`billingDateChange`](/plugins/maxio/webhooks/billing#billing-date-change) (`billing.billingDateChange`)
+  - [`chjsTokenizationFailure`](/plugins/maxio/webhooks/billing#chjs-tokenization-failure) (`billing.chjsTokenizationFailure`)
+  - [`chjsTokenizationSuccess`](/plugins/maxio/webhooks/billing#chjs-tokenization-success) (`billing.chjsTokenizationSuccess`)
+  - [`componentAllocationChange`](/plugins/maxio/webhooks/billing#component-allocation-change) (`billing.componentAllocationChange`)
+  - [`customerCreate`](/plugins/maxio/webhooks/billing#customer-create) (`billing.customerCreate`)
+  - [`customerDelete`](/plugins/maxio/webhooks/billing#customer-delete) (`billing.customerDelete`)
+  - [`customerUpdate`](/plugins/maxio/webhooks/billing#customer-update) (`billing.customerUpdate`)
+  - [`customFieldValueChange`](/plugins/maxio/webhooks/billing#custom-field-value-change) (`billing.customFieldValueChange`)
+  - [`delayedSignupCreationFailure`](/plugins/maxio/webhooks/billing#delayed-signup-creation-failure) (`billing.delayedSignupCreationFailure`)
+  - [`delayedSignupCreationSuccess`](/plugins/maxio/webhooks/billing#delayed-signup-creation-success) (`billing.delayedSignupCreationSuccess`)
+  - [`directDebitPaymentPaidOut`](/plugins/maxio/webhooks/billing#direct-debit-payment-paid-out) (`billing.directDebitPaymentPaidOut`)
+  - [`directDebitPaymentPending`](/plugins/maxio/webhooks/billing#direct-debit-payment-pending) (`billing.directDebitPaymentPending`)
+  - [`directDebitPaymentRejected`](/plugins/maxio/webhooks/billing#direct-debit-payment-rejected) (`billing.directDebitPaymentRejected`)
+  - [`dunningStepReached`](/plugins/maxio/webhooks/billing#dunning-step-reached) (`billing.dunningStepReached`)
+  - [`expirationDateChange`](/plugins/maxio/webhooks/billing#expiration-date-change) (`billing.expirationDateChange`)
+  - [`expiringCard`](/plugins/maxio/webhooks/billing#expiring-card) (`billing.expiringCard`)
+  - [`invoiceIssued`](/plugins/maxio/webhooks/billing#invoice-issued) (`billing.invoiceIssued`)
+  - [`invoicePending`](/plugins/maxio/webhooks/billing#invoice-pending) (`billing.invoicePending`)
+  - [`itemPricePointChanged`](/plugins/maxio/webhooks/billing#item-price-point-changed) (`billing.itemPricePointChanged`)
+  - [`meteredUsage`](/plugins/maxio/webhooks/billing#metered-usage) (`billing.meteredUsage`)
+  - [`paymentFailure`](/plugins/maxio/webhooks/billing#payment-failure) (`billing.paymentFailure`)
+  - [`paymentNotAttempted`](/plugins/maxio/webhooks/billing#payment-not-attempted) (`billing.paymentNotAttempted`)
+  - [`paymentSuccess`](/plugins/maxio/webhooks/billing#payment-success) (`billing.paymentSuccess`)
+  - [`pendingCancellationChange`](/plugins/maxio/webhooks/billing#pending-cancellation-change) (`billing.pendingCancellationChange`)
+  - [`prepaidSubscriptionBalanceChanged`](/plugins/maxio/webhooks/billing#prepaid-subscription-balance-changed) (`billing.prepaidSubscriptionBalanceChanged`)
+  - [`prepaidUsage`](/plugins/maxio/webhooks/billing#prepaid-usage) (`billing.prepaidUsage`)
+  - [`proformaInvoiceIssued`](/plugins/maxio/webhooks/billing#proforma-invoice-issued) (`billing.proformaInvoiceIssued`)
+  - [`refundFailure`](/plugins/maxio/webhooks/billing#refund-failure) (`billing.refundFailure`)
+  - [`refundSuccess`](/plugins/maxio/webhooks/billing#refund-success) (`billing.refundSuccess`)
+  - [`renewalFailure`](/plugins/maxio/webhooks/billing#renewal-failure) (`billing.renewalFailure`)
+  - [`renewalSuccess`](/plugins/maxio/webhooks/billing#renewal-success) (`billing.renewalSuccess`)
+  - [`signupFailure`](/plugins/maxio/webhooks/billing#signup-failure) (`billing.signupFailure`)
+  - [`signupSuccess`](/plugins/maxio/webhooks/billing#signup-success) (`billing.signupSuccess`)
+  - [`statementClosed`](/plugins/maxio/webhooks/billing#statement-closed) (`billing.statementClosed`)
+  - [`statementSettled`](/plugins/maxio/webhooks/billing#statement-settled) (`billing.statementSettled`)
+  - [`subscriptionBankAccountUpdate`](/plugins/maxio/webhooks/billing#subscription-bank-account-update) (`billing.subscriptionBankAccountUpdate`)
+  - [`subscriptionCardUpdate`](/plugins/maxio/webhooks/billing#subscription-card-update) (`billing.subscriptionCardUpdate`)
+  - [`subscriptionGroupCardUpdate`](/plugins/maxio/webhooks/billing#subscription-group-card-update) (`billing.subscriptionGroupCardUpdate`)
+  - [`subscriptionGroupSignupFailure`](/plugins/maxio/webhooks/billing#subscription-group-signup-failure) (`billing.subscriptionGroupSignupFailure`)
+  - [`subscriptionGroupSignupSuccess`](/plugins/maxio/webhooks/billing#subscription-group-signup-success) (`billing.subscriptionGroupSignupSuccess`)
+  - [`subscriptionPrepaymentAccountBalanceChanged`](/plugins/maxio/webhooks/billing#subscription-prepayment-account-balance-changed) (`billing.subscriptionPrepaymentAccountBalanceChanged`)
+  - [`subscriptionProductChange`](/plugins/maxio/webhooks/billing#subscription-product-change) (`billing.subscriptionProductChange`)
+  - [`subscriptionProductChangeScheduled`](/plugins/maxio/webhooks/billing#subscription-product-change-scheduled) (`billing.subscriptionProductChangeScheduled`)
+  - [`subscriptionServiceCreditAccountBalanceChanged`](/plugins/maxio/webhooks/billing#subscription-service-credit-account-balance-changed) (`billing.subscriptionServiceCreditAccountBalanceChanged`)
+  - [`subscriptionStateChange`](/plugins/maxio/webhooks/billing#subscription-state-change) (`billing.subscriptionStateChange`)
+  - [`threeDsAuthenticationFailure`](/plugins/maxio/webhooks/billing#three-ds-authentication-failure) (`billing.threeDsAuthenticationFailure`)
+  - [`trialEndNotice`](/plugins/maxio/webhooks/billing#trial-end-notice) (`billing.trialEndNotice`)
+  - [`upcomingRenewalNotice`](/plugins/maxio/webhooks/billing#upcoming-renewal-notice) (`billing.upcomingRenewalNotice`)
+  - [`upgradeDowngradeFailure`](/plugins/maxio/webhooks/billing#upgrade-downgrade-failure) (`billing.upgradeDowngradeFailure`)
+  - [`upgradeDowngradeSuccess`](/plugins/maxio/webhooks/billing#upgrade-downgrade-success) (`billing.upgradeDowngradeSuccess`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Maxio has 50 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Billing | 50 | [Billing](/plugins/maxio/webhooks/billing) |

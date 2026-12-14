@@ -1,0 +1,312 @@
+---
+title: "ConfigCat API: Configs"
+sidebarTitle: "Configs"
+description: "ConfigCat API reference for Configs: 6 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`configs.create`
+
+Creates a new Config in a specified Product identified by the `productId` parameter, which can be obtained from the List Products endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.configs.create({
+	productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6',
+	name: 'Web app',
+	description: 'Flags for the checkout web app',
+	evaluationVersion: 'v2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+| `name` | `string` | Yes | The name of the Config. |
+| `description` | `string \| null` | No | The description of the Config. |
+| `order` | `number \| null` | No | The order of the Config represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+| `evaluationVersion` | `v1 \| v2` | No | Determines the evaluation version of a Config. Using `v2` enables the new features of Config V2 (https://configcat.com/docs/advanced/config-v2). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Details of the Product. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `name` | `string \| null` | No | Name of the Config. |
+| `description` | `string \| null \| null` | No | Description of the Config. |
+| `order` | `number \| null` | No | The order of the Config represented on the ConfigCat Dashboard. |
+| `migratedConfigId` | `string \| null \| null` | No | — |
+| `evaluationVersion` | `string \| null` | No | Determines the evaluation version of a Config. Using `v2` enables the new features of Config V2 (https://configcat.com/docs/advanced/config-v2). |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`configs.delete`
+
+Removes a Config identified by the `configId` parameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.configs.delete({ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletedSettings.list
+
+`configs.deletedSettings.list`
+
+Returns the list of Feature Flags and Settings that were deleted from the given Config.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.configs.deletedSettings.list({ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  hint?: string | null | null,
+  settingType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`configs.get`
+
+Returns the metadata of a Config identified by the `configId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.configs.get({ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Details of the Product. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `name` | `string \| null` | No | Name of the Config. |
+| `description` | `string \| null \| null` | No | Description of the Config. |
+| `order` | `number \| null` | No | The order of the Config represented on the ConfigCat Dashboard. |
+| `migratedConfigId` | `string \| null \| null` | No | — |
+| `evaluationVersion` | `string \| null` | No | Determines the evaluation version of a Config. Using `v2` enables the new features of Config V2 (https://configcat.com/docs/advanced/config-v2). |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`configs.list`
+
+Returns the list of the Configs that belongs to the given Product identified by the `productId` parameter, which can be obtained from the List Products endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.configs.list({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  configId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  migratedConfigId?: string | null | null,
+  evaluationVersion?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`configs.update`
+
+Updates a Config identified by the `configId` parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.configs.update({ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6', name: 'Web app', description: 'Flags for the checkout web app and its API' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+| `name` | `string \| null` | No | The name of the Config. |
+| `description` | `string \| null` | No | The description of the Config. |
+| `order` | `number \| null` | No | The order of the Config represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Details of the Product. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `name` | `string \| null` | No | Name of the Config. |
+| `description` | `string \| null \| null` | No | Description of the Config. |
+| `order` | `number \| null` | No | The order of the Config represented on the ConfigCat Dashboard. |
+| `migratedConfigId` | `string \| null \| null` | No | — |
+| `evaluationVersion` | `string \| null` | No | Determines the evaluation version of a Config. Using `v2` enables the new features of Config V2 (https://configcat.com/docs/advanced/config-v2). |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

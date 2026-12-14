@@ -1,0 +1,93 @@
+---
+title: "Lark API: Chat Moderation"
+sidebarTitle: "Chat Moderation"
+description: "Lark API reference for Chat Moderation: 2 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`chatModeration.get`
+
+Obtains the group member speech scopes. Obtains the group speech mode, the list of users who can speak, and more. Scopes (any one): `im:chat`, `im:chat.moderation:read`, `im:chat:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.chatModeration.get({ chat_id: 'oc_a0553eda9014c201e6969b478895c230' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `chat_id` | `string` | Yes | Group ID. For details, refer to Group ID description. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moderation_setting` | `string \| null` | No | Group speech mode (The options are all_members, only_owner, and moderator_list, and moderator_list indicates certain users are allowed to speak.) |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `items` | `object[] \| null` | No | List of users who can speak |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  user_id_type?: string | null,
+  user_id?: string | null,
+  tenant_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`chatModeration.update`
+
+Updates group speech scopes. Updates the settings of group speech scopes, which can be granted to all members, only admins, or only specified users. It decides who may speak in the group. Scopes (any one): `im:chat`, `im:chat:moderation:write_only`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.chatModeration.update({
+	chat_id: 'oc_a0553eda9014c201e6969b478895c230',
+	moderation_setting: 'moderator_list',
+	moderator_added_list: ['4d7a3c6g'],
+	moderator_removed_list: ['4d7a3c6g'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `chat_id` | `string` | Yes | Group ID. For details, refer to Group ID description. |
+| `moderation_setting` | `string` | No | Group speech mode (The options are `all_members`, `only_owner`, and `moderator_list`, and moderator_list indicates certain users are allowed to speak.) |
+| `moderator_added_list` | `string[]` | No | The list of users who are allowed to speak when moderator_list is selected. Open ID is recommended here. For details, refer to How to get Open ID? (The users not in the group are filtered automatically.) |
+| `moderator_removed_list` | `string[]` | No | The list of users who are not allowed to speak when moderator_list is selected. Open ID is recommended here. For details, refer to How to get Open ID? (The users not in the group are filtered automatically.) |
+
+
+
+**Output:** _empty object_
+
+
+---
+

@@ -1,0 +1,1145 @@
+---
+title: "Tempo Timesheets API: Worklogs"
+sidebarTitle: "Worklogs"
+description: "Tempo Timesheets API reference for Worklogs: 16 `tempo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tempo Timesheets API reference](/plugins/tempo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`worklogs.create`
+
+Creates a new Worklog using the provided input and returns the newly created Worklog.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.worklogs.create({
+	authorAccountId: '1111aaaa2222bbbb3333cccc',
+	issueId: 10001,
+	startDate: '2023-05-08',
+	timeSpentSeconds: 3600,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[]` | No | The list of work attribute of this `Worklog` |
+| `authorAccountId` | `string` | Yes | The Account id of the user author |
+| `billableSeconds` | `number` | No | The amount of seconds billable |
+| `bypassPeriodClosuresAndApprovals` | `boolean` | No | Bypass period closures and approvals. If the value is 'true' and the period is closed, the worklog will be created. You need the Tempo Administrator permission and Override Mode enabled. |
+| `description` | `string` | No | The description of the `Worklog` |
+| `issueId` | `number` | Yes | The id of the issue associated to this worklog |
+| `remainingEstimateSeconds` | `number` | No | The total amount of estimated remaining seconds` |
+| `startDate` | `string` | Yes | The start date of the `Worklog` |
+| `startTime` | `string` | No | The start time of the `Worklog` |
+| `timeSpentSeconds` | `number` | Yes | The total amount of time spent in seconds` |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  key: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  attributes?: {
+    self?: string | null,
+    values?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  author?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  billableSeconds?: number | null,
+  createdAt?: string | null,
+  description?: string | null,
+  issue?: {
+    id?: number | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  startDate?: string | null,
+  startDateTimeUtc?: string | null,
+  startTime?: string | null,
+  tempoWorklogId?: number | null,
+  timeSpentSeconds?: number | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMany
+
+`worklogs.createMany`
+
+Bulk creates a list of new Worklogs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.worklogs.createMany({
+	issueId: 10000,
+	items: [{ authorAccountId: '1111aaaa2222bbbb3333cccc', startDate: '2023-05-08', timeSpentSeconds: 3600 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `number` | Yes | — |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes?: {
+    key: string,
+    value?: string
+  }[],
+  authorAccountId: string,
+  billableSeconds?: number,
+  description?: string,
+  startDate: string,
+  startTime?: string,
+  timeSpentSeconds: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  attributes?: {
+    self?: string | null,
+    values?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  author?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  billableSeconds?: number | null,
+  createdAt?: string | null,
+  description?: string | null,
+  issue?: {
+    id?: number | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  startDate?: string | null,
+  startDateTimeUtc?: string | null,
+  startTime?: string | null,
+  tempoWorklogId?: number | null,
+  timeSpentSeconds?: number | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`worklogs.delete`
+
+Deletes an existing Worklog for the given id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tempo.api.worklogs.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `bypassPeriodClosuresAndApprovals` | `boolean` | No | Bypass period closures and approvals. If the value is 'true' and the worklog is approved or from a closed period, the worklog will be deleted. You need the Tempo Administrator permission and Override Mode enabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`worklogs.get`
+
+Retrieves an existing Worklog for the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.worklogs.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  attributes?: {
+    self?: string | null,
+    values?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  author?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  billableSeconds?: number | null,
+  createdAt?: string | null,
+  description?: string | null,
+  issue?: {
+    id?: number | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  startDate?: string | null,
+  startDateTimeUtc?: string | null,
+  startTime?: string | null,
+  tempoWorklogId?: number | null,
+  timeSpentSeconds?: number | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`worklogs.list`
+
+Retrieves a list of Worklogs that matches the given search parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.worklogs.list({ offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number[]` | No | Retrieve only worklogs for the given project ids |
+| `issueId` | `number[]` | No | Retrieve only worklogs for the given issue ids |
+| `from` | `string` | No | Retrieve results starting with this date |
+| `to` | `string` | No | Retrieve results up to and including this date |
+| `updatedFrom` | `string` | No | Retrieve results that have been updated from this date(e.g "2023-11-16") or date time (e.g "2023-11-06T16:48:59Z") |
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `orderBy` | `ID \| START_DATE_TIME \| UPDATED` | No | Order results by the specified field descending. If no order is specified, results will by default be ordered by START_DATE_TIME and ID ascending |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    attributes?: {
+      self?: string | null,
+      values?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    author?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    billableSeconds?: number | null,
+    createdAt?: string | null,
+    description?: string | null,
+    issue?: {
+      id?: number | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    startDate?: string | null,
+    startDateTimeUtc?: string | null,
+    startTime?: string | null,
+    tempoWorklogId?: number | null,
+    timeSpentSeconds?: number | null,
+    updatedAt?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByAccount
+
+`worklogs.listByAccount`
+
+Retrieves a list of all Worklogs associated to the given Account key that matches the search parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.worklogs.listByAccount({ accountKey: 'Development', offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountKey` | `string` | Yes | — |
+| `from` | `string` | No | Retrieve results starting with this date |
+| `to` | `string` | No | Retrieve results up to and including this date |
+| `updatedFrom` | `string` | No | Retrieve results that have been updated from this date(e.g "2023-11-16") or date time (e.g "2023-11-06T16:48:59Z") |
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    attributes?: {
+      self?: string | null,
+      values?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    author?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    billableSeconds?: number | null,
+    createdAt?: string | null,
+    description?: string | null,
+    issue?: {
+      id?: number | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    startDate?: string | null,
+    startDateTimeUtc?: string | null,
+    startTime?: string | null,
+    tempoWorklogId?: number | null,
+    timeSpentSeconds?: number | null,
+    updatedAt?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByIssue
+
+`worklogs.listByIssue`
+
+Retrieves a list of all Worklogs associated to the given Issue id that matches the search parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.worklogs.listByIssue({ issueId: 10000, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `number` | Yes | — |
+| `from` | `string` | No | Retrieve results starting with this date |
+| `to` | `string` | No | Retrieve results up to and including this date |
+| `updatedFrom` | `string` | No | Retrieve results that have been updated from this date(e.g "2023-11-16") or date time (e.g "2023-11-06T16:48:59Z") |
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    attributes?: {
+      self?: string | null,
+      values?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    author?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    billableSeconds?: number | null,
+    createdAt?: string | null,
+    description?: string | null,
+    issue?: {
+      id?: number | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    startDate?: string | null,
+    startDateTimeUtc?: string | null,
+    startTime?: string | null,
+    tempoWorklogId?: number | null,
+    timeSpentSeconds?: number | null,
+    updatedAt?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByProject
+
+`worklogs.listByProject`
+
+Retrieves a list of all Worklogs associated to the given projectId that matches the search parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.worklogs.listByProject({ projectId: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Id of the project you want to retrieve Worklogs for |
+| `from` | `string` | No | Retrieve results starting with this date |
+| `to` | `string` | No | Retrieve results up to and including this date |
+| `updatedFrom` | `string` | No | Retrieve results that have been updated from this date(e.g "2023-11-16") or date time (e.g "2023-11-06T16:48:59Z") |
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    attributes?: {
+      self?: string | null,
+      values?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    author?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    billableSeconds?: number | null,
+    createdAt?: string | null,
+    description?: string | null,
+    issue?: {
+      id?: number | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    startDate?: string | null,
+    startDateTimeUtc?: string | null,
+    startTime?: string | null,
+    tempoWorklogId?: number | null,
+    timeSpentSeconds?: number | null,
+    updatedAt?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTeam
+
+`worklogs.listByTeam`
+
+Retrieve a list of all Worklogs associated to the given Team id that matches the search parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.worklogs.listByTeam({ teamId: '1', offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | Yes | — |
+| `from` | `string` | No | Retrieve results starting with this date |
+| `to` | `string` | No | Retrieve results up to and including this date |
+| `updatedFrom` | `string` | No | Retrieve results that have been updated from this date(e.g "2023-11-16") or date time (e.g "2023-11-06T16:48:59Z") |
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    attributes?: {
+      self?: string | null,
+      values?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    author?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    billableSeconds?: number | null,
+    createdAt?: string | null,
+    description?: string | null,
+    issue?: {
+      id?: number | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    startDate?: string | null,
+    startDateTimeUtc?: string | null,
+    startTime?: string | null,
+    tempoWorklogId?: number | null,
+    timeSpentSeconds?: number | null,
+    updatedAt?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByUser
+
+`worklogs.listByUser`
+
+Retrieves a list of all Worklogs associated to the given User that matches the search parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.worklogs.listByUser({ accountId: '712020:33c2f5ef-5063-4f26-9f7c-21de949205bd', offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `from` | `string` | No | Retrieve results starting with this date |
+| `to` | `string` | No | Retrieve results up to and including this date |
+| `updatedFrom` | `string` | No | Retrieve results that have been updated from this date(e.g "2023-11-16") or date time (e.g "2023-11-06T16:48:59Z") |
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    attributes?: {
+      self?: string | null,
+      values?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    author?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    billableSeconds?: number | null,
+    createdAt?: string | null,
+    description?: string | null,
+    issue?: {
+      id?: number | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    startDate?: string | null,
+    startDateTimeUtc?: string | null,
+    startTime?: string | null,
+    tempoWorklogId?: number | null,
+    timeSpentSeconds?: number | null,
+    updatedAt?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mapJiraIds
+
+`worklogs.mapJiraIds`
+
+Retrieves a list of existing Tempo Worklog ids that match the informed Jira Worklog ids. If a Tempo Worklog Id cannot be found, it will not be returned on the results.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.worklogs.mapJiraIds({
+	jiraWorklogIds: [1, 2, 3, 4, 5],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `jiraWorklogIds` | `number[]` | Yes | A list of Jira Worklog ids you want to retrieve the respective Tempo Worklog ids |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    jiraWorklogId?: number | null,
+    tempoWorklogId?: number | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mapTempoIds
+
+`worklogs.mapTempoIds`
+
+Retrieves a list of existing Jira Worklog ids that match the informed Tempo Worklog ids. If a Jira Worklog Id cannot be found, it will not be returned on the results.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.worklogs.mapTempoIds({
+	tempoWorklogIds: [1, 2, 3, 4, 5],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `tempoWorklogIds` | `number[]` | Yes | A list of Tempo Worklog ids you want to retrieve the respective Jira Worklog ids |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    jiraWorklogId?: number | null,
+    tempoWorklogId?: number | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`worklogs.search`
+
+Retrieves a list of existing Worklogs that matches the given search parameters.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.worklogs.search({
+	authorIds: ['123456:01234567-89ab-cdef-0123-456789abcdef', '123456:01234567-89ab-cdef-0123-456789abcdef'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `authorIds` | `string[]` | No | Ids of the authors you want to search worklogs for. |
+| `from` | `string` | No | Retrieve worklogs starting with this date. |
+| `issueIds` | `number[]` | No | Ids of the issues you want to search worklogs for |
+| `orderBy` | `object[]` | No | Order results by the specified criteria. If no order is specified, results will by default be ordered by START_DATE_TIME(ASC) and ID(ASC) |
+| `projectIds` | `number[]` | No | Ids of the projects you want to search worklogs for |
+| `to` | `string` | No | Retrieve worklogs that ends up to and including this date. |
+| `updatedFrom` | `string` | No | Retrieve results that have been updated from this date(e.g "2023-11-16") or date time (e.g "2023-11-06T16:48:59Z") |
+
+<AccordionGroup>
+<Accordion title="orderBy full type">
+
+```text
+{
+  field: ID | START_DATE_TIME | UPDATED,
+  order: ASC | DESC
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    attributes?: {
+      self?: string | null,
+      values?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    author?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    billableSeconds?: number | null,
+    createdAt?: string | null,
+    description?: string | null,
+    issue?: {
+      id?: number | null,
+      self?: string | null
+    } | null,
+    self?: string | null,
+    startDate?: string | null,
+    startDateTimeUtc?: string | null,
+    startTime?: string | null,
+    tempoWorklogId?: number | null,
+    timeSpentSeconds?: number | null,
+    updatedAt?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`worklogs.update`
+
+Updates an existing Worklog for the given id using the provided input and returns the updated Worklog.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tempo.api.worklogs.update({
+	id: '1',
+	authorAccountId: '1111aaaa2222bbbb3333cccc',
+	startDate: '2023-05-08',
+	timeSpentSeconds: 3600,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `attributes` | `object[]` | No | The list of work attribute of this `Worklog` |
+| `authorAccountId` | `string` | Yes | The Account id of the user author |
+| `billableSeconds` | `number` | No | The amount of seconds billable |
+| `description` | `string` | No | The description of the `Worklog` |
+| `remainingEstimateSeconds` | `number` | No | The total amount of estimated remaining seconds` |
+| `startDate` | `string` | Yes | The start date of the `Worklog` |
+| `startTime` | `string` | No | The start time of the `Worklog` |
+| `timeSpentSeconds` | `number` | Yes | The total amount of time spent in seconds` |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  key: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  attributes?: {
+    self?: string | null,
+    values?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  author?: {
+    accountId?: string | null,
+    self?: string | null
+  } | null,
+  billableSeconds?: number | null,
+  createdAt?: string | null,
+  description?: string | null,
+  issue?: {
+    id?: number | null,
+    self?: string | null
+  } | null,
+  self?: string | null,
+  startDate?: string | null,
+  startDateTimeUtc?: string | null,
+  startTime?: string | null,
+  tempoWorklogId?: number | null,
+  timeSpentSeconds?: number | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## workAttributeValueForWorklog
+
+`worklogs.workAttributeValueForWorklog`
+
+Retrieves a specific Work Attribute value using the provided key, for the given Worklog.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.worklogs.workAttributeValueForWorklog({ id: '1', key: 'DEV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  key?: string | null,
+  value?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## workAttributeValuesForWorklog
+
+`worklogs.workAttributeValuesForWorklog`
+
+Retrieves a list of all Work Attribute values for the given Worklog.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.worklogs.workAttributeValuesForWorklog({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null
+  } | null,
+  results?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

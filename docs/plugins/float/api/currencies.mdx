@@ -1,0 +1,225 @@
+---
+title: "Float API: Currencies"
+sidebarTitle: "Currencies"
+description: "Float API reference for Currencies: 5 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`currencies.create`
+
+Add a new currency (POST /currencies).
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.currencies.create({ target_currency: 'CAD', fx_rate: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_currency` | `string` | Yes | The ISO 4217 code of the project currency |
+| `fx_rate` | `number` | Yes | The exchange rate from the company's base currency to `target_currency` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the currency record |
+| `source_currency` | `string \| null` | No | The ISO 4217 code of the base (company) currency |
+| `target_currency` | `string \| null` | No | The ISO 4217 code of the project currency. Cannot be changed after create |
+| `fx_rates` | `object[] \| null` | No | `expand` field. The exchange rates from `source_currency` to `target_currency`. Only returned when using `expand=fx_rates` |
+
+<AccordionGroup>
+<Accordion title="fx_rates full type">
+
+```text
+{
+  fx_rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`currencies.delete`
+
+Delete a currency (DELETE /currencies/&#123;currency_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.float.api.currencies.delete({ currency_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency_id` | `number` | Yes | The currency record's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Float accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`currencies.get`
+
+Retrieve a single currency.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.currencies.get({ currency_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency_id` | `number` | Yes | The currency record's ID |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `fx_rates` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the currency record |
+| `source_currency` | `string \| null` | No | The ISO 4217 code of the base (company) currency |
+| `target_currency` | `string \| null` | No | The ISO 4217 code of the project currency. Cannot be changed after create |
+| `fx_rates` | `object[] \| null` | No | `expand` field. The exchange rates from `source_currency` to `target_currency`. Only returned when using `expand=fx_rates` |
+
+<AccordionGroup>
+<Accordion title="fx_rates full type">
+
+```text
+{
+  fx_rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`currencies.list`
+
+List currencies (GET /currencies).
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.currencies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `fx_rates` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  source_currency?: string | null,
+  target_currency?: string | null,
+  fx_rates?: {
+    fx_rate?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`currencies.update`
+
+Update a currency, read-only fields are ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.currencies.update({ currency_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency_id` | `number` | Yes | The currency record's ID |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `fx_rates` |
+| `fx_rate` | `number` | No | The new exchange rate for this currency mapping |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the currency record |
+| `source_currency` | `string \| null` | No | The ISO 4217 code of the base (company) currency |
+| `target_currency` | `string \| null` | No | The ISO 4217 code of the project currency. Cannot be changed after create |
+| `fx_rates` | `object[] \| null` | No | `expand` field. The exchange rates from `source_currency` to `target_currency`. Only returned when using `expand=fx_rates` |
+
+<AccordionGroup>
+<Accordion title="fx_rates full type">
+
+```text
+{
+  fx_rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

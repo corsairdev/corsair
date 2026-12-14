@@ -1,0 +1,430 @@
+---
+title: "Hail API: Emails"
+sidebarTitle: "Emails"
+description: "Hail API reference for Emails: 6 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadRaw
+
+`emails.downloadRaw`
+
+Download the file through Hail. The plugin returns the file bytes without exposing a presigned storage URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.emails.downloadRaw({ email_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`emails.get`
+
+Fetch one email by id, including attachments and last event time. Org-scoped: returns 404 for an email belonging to a different organization. For an inbound email with a stored raw MIME, raw_url points at GET /v1/emails/&#123;email_id&#125;/raw.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.emails.get({ email_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  email_domain_id?: string | null | null,
+  direction?: string | null,
+  from_address?: string | null,
+  from_name?: string | null | null,
+  to_addresses?: string[] | null,
+  cc_addresses?: string[] | null | null,
+  bcc_addresses?: string[] | null | null,
+  reply_to?: string | null | null,
+  subject?: string | null,
+  status?: string | null,
+  end_reason?: string | null | null,
+  provider_message_id?: string | null | null,
+  requested_at?: string | null,
+  sent_at?: string | null | null,
+  failed_at?: string | null | null,
+  metadata?: {
+  } | null,
+  body_text?: string | null | null,
+  body_html?: string | null | null,
+  message_id?: string | null | null,
+  in_reply_to?: string | null | null,
+  references_ids?: string[] | null | null,
+  agent_id?: string | null | null,
+  agent_reply_state?: string | null | null,
+  spam_verdict?: string | null | null,
+  virus_verdict?: string | null | null,
+  dkim_verdict?: string | null | null,
+  spf_verdict?: string | null | null,
+  dmarc_verdict?: string | null | null,
+  provider_received_at?: string | null | null,
+  raw_url?: string | null | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size_bytes?: number | null,
+    content_id?: string | null | null,
+    url?: string | null
+  }[] | null,
+  last_event_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStats
+
+`emails.getStats`
+
+Aggregate send/delivery/open/click/bounce counts and rates over a range. Defaults to the last 7 days, bucketed by day. bucket=hour is limited to an 8-day range; any bucket size is limited to a 92-day range. Registered above GET /v1/emails/&#123;email_id&#125; so "stats" is not swallowed by the id path param.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.emails.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `bucket` | `hour \| day` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  from?: string | null,
+  to?: string | null,
+  bucket?: string | null,
+  totals?: {
+    sent?: number | null,
+    delivered?: number | null,
+    delivery_delayed?: number | null,
+    bounced?: number | null,
+    bounced_hard?: number | null,
+    complained?: number | null,
+    rejected?: number | null,
+    opened?: number | null,
+    clicked?: number | null,
+    unique_opened?: number | null,
+    unique_clicked?: number | null
+  } | null,
+  rates?: {
+    delivery?: number | null | null,
+    bounce?: number | null | null,
+    complaint?: number | null | null,
+    open?: number | null | null,
+    click?: number | null | null
+  } | null,
+  series?: {
+    sent?: number | null,
+    delivered?: number | null,
+    delivery_delayed?: number | null,
+    bounced?: number | null,
+    bounced_hard?: number | null,
+    complained?: number | null,
+    rejected?: number | null,
+    opened?: number | null,
+    clicked?: number | null,
+    unique_opened?: number | null,
+    unique_clicked?: number | null,
+    bucket_start?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`emails.list`
+
+List emails for the caller's organization, newest first. Cursor-paginated: pass the returned next_cursor to fetch the next page; a null next_cursor means there are no more results. Filter by status or direction (outbound/inbound). List entries omit body_text/body_html — fetch GET /v1/emails/&#123;email_id&#125; for the full body.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `queued \| sent \| delivered \| failed \| bounced \| complained \| received \| null` | No | — |
+| `direction` | `outbound \| inbound \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    organization_id?: string | null,
+    email_domain_id?: string | null | null,
+    direction?: string | null,
+    from_address?: string | null,
+    from_name?: string | null | null,
+    to_addresses?: string[] | null,
+    cc_addresses?: string[] | null | null,
+    bcc_addresses?: string[] | null | null,
+    reply_to?: string | null | null,
+    subject?: string | null,
+    status?: string | null,
+    end_reason?: string | null | null,
+    provider_message_id?: string | null | null,
+    requested_at?: string | null,
+    sent_at?: string | null | null,
+    failed_at?: string | null | null,
+    metadata?: {
+    } | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`emails.listEvents`
+
+Chronological lifecycle events for one email (org-scoped). Cursor-paginated with the same forward-walk shape as GET /events: strictly-greater on (occurred_at, id), ascending.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.emails.listEvents({ email_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    email_id?: string | null,
+    kind?: string | null,
+    payload?: {
+    } | null,
+    occurred_at?: string | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`emails.send`
+
+Send an outbound email through SES. Sends synchronously. A 201 means SES accepted the message and the response status is 'sent'; no separate poll is needed for the happy path, though a bounce or complaint can still arrive later as a webhook or GET /v1/emails/&#123;email_id&#125;/events entry. If the send fails, the response is 502 'email send failed' with no email body; the email is kept with status 'failed' (GET /v1/emails?status=failed) and an email.send_failed event is emitted. Requires recipient_consent=true on the request body; Hail does not verify lawful basis to contact the recipient, the caller warrants it. Hail charges for outgoing email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.emails.send({
+	recipient_consent: true,
+	to: ['sender@example.com'],
+	subject: 'Re: invoice',
+	from: 'agent@yourorg.hail.so',
+	body_text: 'Your appointment is confirmed.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string \| null` | No | — |
+| `recipient_consent` | `boolean` | Yes | Attestation that you have obtained the lawful consent required to contact this recipient. Hail does not verify consent itself — you are responsible for a lawful basis under TCPA/ePrivacy/PECR/CAN-SPAM/GDPR as applicable. Rejected (422) if not true. |
+| `consent_source` | `string \| null` | No | Where/how consent was obtained (e.g. 'signup form', 'prior customer relationship'). Required (non-empty) when message_type is 'marketing'. |
+| `consent_obtained_at` | `string \| null` | No | When consent was obtained, if known. |
+| `message_type` | `marketing \| informational` | No | 'marketing' additionally requires a non-empty consent_source. Use 'informational' for transactional/service communications. |
+| `from` | `string \| null` | No | Sender email address. Must be a verified identity on the organization's email domains. Omitted: the org's resolved default sending address, if one exists. |
+| `from_name` | `string \| null` | No | Display name for the From: header (e.g. 'Acme Billing'). Omitted: no display name. |
+| `to` | `string[]` | Yes | Recipient email addresses. At least one required. |
+| `cc` | `string[] \| null` | No | CC recipient email addresses. |
+| `bcc` | `string[] \| null` | No | BCC recipient email addresses. |
+| `reply_to` | `string \| null` | No | Reply-To email address. Omitted: replies go to the From address. |
+| `subject` | `string` | Yes | Email subject line. |
+| `body_text` | `string \| null` | No | Plain-text body. Either body_text or body_html (or both) is required. A plain-text-only email cannot be tracked for opens or clicks; include body_html to get those events. |
+| `body_html` | `string \| null` | No | HTML body. Either body_text or body_html (or both) is required. Prefer including body_html: open and click tracking only works for emails with an HTML body. Plain-text-only emails still get sent, delivered, and bounce events, but opens and clicks are never tracked. |
+| `metadata` | `object` | No | Free-form JSON object attached to the email and echoed back on reads. Not interpreted by Hail. The keys 'forwarded_from', 'forward_headers', 'system_kind', 'reply_to_email_id', 'inbound_email_id', 'thread_sender', 'caller_follow_up' and 'spoken_address' are reserved for Hail's own bookkeeping and are rejected. |
+| `attachment_ids` | `string[] \| null` | No | Ids returned by POST /email-attachments to attach to this send. Omitted: no attachments. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  email_domain_id?: string | null | null,
+  direction?: string | null,
+  from_address?: string | null,
+  from_name?: string | null | null,
+  to_addresses?: string[] | null,
+  cc_addresses?: string[] | null | null,
+  bcc_addresses?: string[] | null | null,
+  reply_to?: string | null | null,
+  subject?: string | null,
+  status?: string | null,
+  end_reason?: string | null | null,
+  provider_message_id?: string | null | null,
+  requested_at?: string | null,
+  sent_at?: string | null | null,
+  failed_at?: string | null | null,
+  metadata?: {
+  } | null,
+  body_text?: string | null | null,
+  body_html?: string | null | null,
+  message_id?: string | null | null,
+  in_reply_to?: string | null | null,
+  references_ids?: string[] | null | null,
+  agent_id?: string | null | null,
+  agent_reply_state?: string | null | null,
+  spam_verdict?: string | null | null,
+  virus_verdict?: string | null | null,
+  dkim_verdict?: string | null | null,
+  spf_verdict?: string | null | null,
+  dmarc_verdict?: string | null | null,
+  provider_received_at?: string | null | null,
+  raw_url?: string | null | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size_bytes?: number | null,
+    content_id?: string | null | null,
+    url?: string | null
+  }[] | null,
+  last_event_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

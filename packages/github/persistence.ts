@@ -119,5 +119,7 @@ export function pullRequestRecordFromWebhook(pr: PullRequest) {
 		additions: pr.additions,
 		deletions: pr.deletions,
 		changedFiles: pr.changed_files,
+		head: pr.head && { ref: pr.head.ref, sha: pr.head.sha },
+		base: pr.base && { ref: pr.base.ref, sha: pr.base.sha },
 	};
 }

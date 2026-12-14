@@ -1,0 +1,262 @@
+---
+title: "Float API: Statuses"
+sidebarTitle: "Statuses"
+description: "Float API reference for Statuses: 5 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`statuses.create`
+
+Add a new status (POST /status).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.float.api.statuses.create({
+	status_type_id: 1,
+	people_id: 12345,
+	start_date: '2017-04-01',
+	end_date: '2017-06-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_type_id` | `number` | Yes | The status type ID set in the UI, the default values are `1` = Home, `2` = Travel, `3` = Custom and `4` = Office |
+| `people_id` | `number` | Yes | The ID of the person assigned to this status |
+| `status_name` | `string` | No | The name used for a custom status (`status_type_id` = `3`), all other types show the name as null |
+| `start_date` | `string` | Yes | Start date of this status |
+| `end_date` | `string` | Yes | End date of this status |
+| `repeat_state` | `number` | No | Frequency that this status repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly |
+| `repeat_end_date` | `string` | No | Date that the repeating status will cease |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  status_id?: number | null,
+  status_type_id?: number | null,
+  people_id?: number | null,
+  status_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  repeat_state?: number | null,
+  repeat_end_date?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  created_by?: number | null,
+  modified_by?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`statuses.delete`
+
+Delete a status (DELETE /status/&#123;status_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.float.api.statuses.delete({ status_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `number` | Yes | status id to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Float accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`statuses.get`
+
+Retrieve a single status.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.statuses.get({ status_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `number` | Yes | The status's id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `number \| null` | No | The ID of this status |
+| `status_type_id` | `number \| null` | No | The status type ID set in the UI, the default values are `1` = Home, `2` = Travel, `3` = Custom and `4` = Office |
+| `people_id` | `number \| null` | No | The ID of the person assigned to this status |
+| `status_name` | `string \| null` | No | The name used for a custom status (`status_type_id` = `3`), all other types show the name as null |
+| `start_date` | `string \| null` | No | Start date of this status |
+| `end_date` | `string \| null` | No | End date of this status |
+| `repeat_state` | `number \| null` | No | Frequency that this status repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly |
+| `repeat_end_date` | `string \| null` | No | Date that the repeating status will cease |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was modified |
+| `created_by` | `number \| null` | No | Account ID of person who created this status |
+| `modified_by` | `number \| null` | No | Account ID of person who last modified this status |
+
+
+
+---
+
+## list
+
+`statuses.list`
+
+List statuses (GET /status).
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.statuses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people_id` | `number` | No | A people ID to filter the response on |
+| `start_date` | `string` | No | Start of date range in format YYYY-MM-DD. Must be used together with `end_date` |
+| `end_date` | `string` | No | End of date range in format YYYY-MM-DD. Must be used together with `start_date` |
+| `status_type_id` | `number` | No | A status type ID to filter the response on |
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+| `fields` | `string[]` | No | Comma-delimited set of fields to include in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  status_id?: number | null,
+  status_type_id?: number | null,
+  people_id?: number | null,
+  status_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  repeat_state?: number | null,
+  repeat_end_date?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  created_by?: number | null,
+  modified_by?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`statuses.update`
+
+Update a status's details, read-only fields are ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.statuses.update({ status_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `number` | Yes | The status's id |
+| `status_type_id` | `number` | No | The status type ID set in the UI, the default values are `1` = Home, `2` = Travel, `3` = Custom and `4` = Office |
+| `people_id` | `number` | No | The ID of the person assigned to this status |
+| `status_name` | `string` | No | The name used for a custom status (`status_type_id` = `3`), all other types show the name as null |
+| `start_date` | `string` | No | Start date of this status |
+| `end_date` | `string` | No | End date of this status |
+| `repeat_state` | `number` | No | Frequency that this status repeats. `0` = No repeat, `1` = Weekly, `2` = Monthly, `3` = Every two weeks, `4` = Every three weeks, `5` = Every six weeks, `6` = Every two months, `7` = Every three months, `8` = Every six months, `9` = Yearly |
+| `repeat_end_date` | `string` | No | Date that the repeating status will cease |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  status_id?: number | null,
+  status_type_id?: number | null,
+  people_id?: number | null,
+  status_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  repeat_state?: number | null,
+  repeat_end_date?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  created_by?: number | null,
+  modified_by?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

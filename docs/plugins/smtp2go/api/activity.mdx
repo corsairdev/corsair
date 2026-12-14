@@ -1,0 +1,92 @@
+---
+title: "SMTP2GO API: Activity"
+sidebarTitle: "Activity"
+description: "SMTP2GO API reference for Activity: 1 `smtp2go.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`activity.search`
+
+Search delivery activity events (processed, delivered, bounced, opened, clicked and more) by date, address, subject or username, with equals/contains/not_* operators; 100 items by default, up to 1,000 per call, continue_token for more
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.activity.search({ event_types: ['delivered', 'opened'], search_subject: 'receipt', limit: 100, region: 'eu' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `search` | `string` | No | — |
+| `search_email_id` | `string` | No | — |
+| `search_subject` | `string` | No | — |
+| `search_subject_op` | `equals \| contains \| not_equals \| not_contains` | No | How search_subject compares; SMTP2GO defaults to contains. |
+| `search_sender` | `string` | No | — |
+| `search_sender_op` | `equals \| contains \| not_equals \| not_contains` | No | How search_sender compares; SMTP2GO defaults to contains. |
+| `search_recipient` | `string` | No | — |
+| `search_recipient_op` | `equals \| contains \| not_equals \| not_contains` | No | How search_recipient compares; SMTP2GO defaults to contains. |
+| `search_usernames` | `string[]` | No | Only events for emails sent by these SMTP usernames. |
+| `only_latest_by_sent` | `boolean` | No | Only the latest event per email, ordered by sent date (overrides only_latest). |
+| `custom_headers` | `string[]` | No | Header names to parse out of each email's raw headers. |
+| `event_types` | `string[]` | No | Event types to keep: 'processed', 'soft-bounced', 'hard-bounced', 'rejected', 'spam', 'delivered', 'unsubscribed', 'resubscribed', 'opened', 'clicked'. |
+| `limit` | `number` | No | SMTP2GO defaults to 100 and allows up to 1000 per call. |
+| `continue_token` | `string` | No | — |
+| `only_latest` | `boolean` | No | — |
+| `include_headers` | `boolean` | No | — |
+| `region` | `us \| eu \| au` | No | Read activity from one region instead of the account default. |
+| `subaccounts` | `string[]` | No | Subaccount ids to include. |
+
+Returns at most 1000 events per call; `total_events` is the full match
+count. The endpoint is documented at 60 requests per minute.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  events: {
+    email_id?: string | null,
+    event?: string | null,
+    date?: string | null,
+    from?: string | null,
+    sender?: string | null,
+    recipient?: string | null,
+    to?: string | null,
+    bcc?: string | null,
+    subject?: string | null,
+    username?: string | null,
+    subaccount_name?: string | null,
+    smtp_response?: string | null,
+    host?: string | null,
+    headers?: string | null,
+    custom_headers?: Record<string, any> | null
+  }[],
+  total_events?: number | null,
+  continue_token?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

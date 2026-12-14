@@ -1,0 +1,330 @@
+---
+title: "CoinGecko API: Real World Assets"
+sidebarTitle: "Real World Assets"
+description: "CoinGecko API reference for Real World Assets: 5 `coingecko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CoinGecko API reference](/plugins/coingecko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`realWorldAssets.get`
+
+Query all the metadata, market data and tokens of a RWA based on a particular RWA ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.realWorldAssets.get({ id: 'gold' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | RWA ID. *refers to [`/rwas/list`](/reference/rwas-list) |
+| `sparkline` | `boolean` | No | Include sparkline 7-day data. Default: false |
+| `tokens` | `boolean` | No | Include tokens data. Default: false |
+| `tokenized_market_data` | `boolean` | No | Include tokenized market data. Default: false |
+| `perps_market_data` | `boolean` | No | Include perpetuals market data. Default: false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | RWA ID |
+| `symbol` | `string \| null` | No | RWA symbol |
+| `name` | `string \| null` | No | RWA name |
+| `asset_type` | `string \| null` | No | RWA asset type |
+| `image` | `object \| null` | No | Image URLs of one of the RWA's tokens |
+| `web_slug` | `string \| null` | No | RWA web slug |
+| `tokens` | `object[] \| null` | No | Tokens tracking this RWA |
+| `tokenized_market_data` | `object \| null` | No | Aggregated tokenized market data |
+| `perps_market_data` | `object \| null` | No | Aggregated perpetuals market data |
+| `last_updated` | `string \| null` | No | Last updated timestamp |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  thumb?: string | null,
+  small?: string | null,
+  large?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tokens full type">
+
+```text
+{
+  id?: string | null,
+  symbol?: string | null,
+  name?: string | null,
+  platforms?: Record<string, string> | null,
+  issuer_details?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  perps_market_data?: {
+    volume_24h?: number | null | null,
+    open_interest_24h?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tokenized_market_data full type">
+
+```text
+{
+  current_price?: number | null | null,
+  market_cap?: number | null | null,
+  total_volume?: number | null | null,
+  high_24h?: number | null | null,
+  low_24h?: number | null | null,
+  price_change_24h?: number | null | null,
+  price_change_percentage_24h?: number | null | null,
+  market_cap_change_24h?: number | null | null,
+  market_cap_change_percentage_24h?: number | null | null,
+  last_updated?: string | null,
+  sparkline_in_7d?: {
+    price?: number[] | null
+  } | null,
+  price_change_percentage_1h_in_currency?: number | null | null,
+  price_change_percentage_24h_in_currency?: number | null | null,
+  price_change_percentage_7d_in_currency?: number | null | null,
+  price_change_percentage_14d_in_currency?: number | null | null,
+  price_change_percentage_30d_in_currency?: number | null | null,
+  price_change_percentage_200d_in_currency?: number | null | null,
+  price_change_percentage_1y_in_currency?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="perps_market_data full type">
+
+```text
+{
+  volume_24h?: number | null | null,
+  open_interest_24h?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIssuer
+
+`realWorldAssets.getIssuer`
+
+Query the market data (market cap, volume, etc.) and tokens of an issuer based on a particular issuer ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.realWorldAssets.getIssuer({ id: 'xstocks-ecosystem' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Issuer ID. *refers to [`/rwas/issuers/list`](/reference/rwas-issuers-list) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Issuer ID |
+| `name` | `string \| null` | No | Issuer name |
+| `market_cap` | `number \| null \| null` | No | Issuer market cap in USD |
+| `market_cap_change_24h` | `number \| null \| null` | No | 24-hour issuer market cap change in USD |
+| `volume_24h` | `number \| null \| null` | No | 24-hour issuer trading volume in USD |
+| `image` | `object \| null` | No | Issuer image URLs |
+| `tokens` | `object[] \| null` | No | Tokens issued by this issuer |
+| `updated_at` | `string \| null` | No | Issuer last updated timestamp |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  thumb?: string | null,
+  small?: string | null,
+  large?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tokens full type">
+
+```text
+{
+  id?: string | null,
+  symbol?: string | null,
+  name?: string | null,
+  platforms?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## issuers
+
+`realWorldAssets.issuers`
+
+Query all the supported RWA issuers on CoinGecko.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.realWorldAssets.issuers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`realWorldAssets.list`
+
+Query all the supported real world assets (RWAs) on CoinGecko with RWA ID, name and symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.realWorldAssets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_type` | `stock \| commodity \| etf` | No | Filter by RWA asset type. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  symbol?: string | null,
+  name?: string | null,
+  asset_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markets
+
+`realWorldAssets.markets`
+
+Query all the supported RWAs with price, market cap, volume and market related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.realWorldAssets.markets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_type` | `stock \| commodity \| etf` | No | Filter by RWA asset type. |
+| `ids` | `string` | No | RWAs' IDs, comma-separated if querying more than 1 RWA. *refers to [`/rwas/list`](/reference/rwas-list) |
+| `names` | `string` | No | RWAs' names, comma-separated if querying more than 1 RWA. |
+| `symbols` | `string` | No | RWAs' symbols, comma-separated if querying more than 1 RWA. |
+| `issuer` | `string` | No | Filter based on RWAs' issuer. *refers to [`/rwas/issuers/list`](/reference/rwas-issuers-list) |
+| `include_non_tokenized` | `boolean` | No | Include non-tokenized RWAs, which have no tokenized market data. Default: false |
+| `order` | `market_cap_asc \| market_cap_desc \| volume_asc \| volume_desc \| id_asc \| id_desc` | No | Sort result by field. Default: market_cap_desc |
+| `per_page` | `number` | No | Total results per page. Default: 100 Valid values: 1...250 |
+| `page` | `number` | No | Page through results. Default: 1 |
+| `sparkline` | `boolean` | No | Include sparkline 7-day data. Default: false |
+| `price_change_percentage` | `string` | No | Include price change percentage timeframe, comma-separated if querying more than 1 timeframe. Valid values: `1h`, `24h`, `7d`, `14d`, `30d`, `200d`, `1y` |
+| `precision` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11 \| 12 \| 13 \| 14 \| 15 \| 16 \| 17 \| 18 \| full` | No | Decimal places for currency price value |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  symbol?: string | null,
+  name?: string | null,
+  asset_type?: string | null,
+  image?: string | null,
+  tokenized_market_data?: {
+    current_price?: number | null | null,
+    market_cap?: number | null | null,
+    total_volume?: number | null | null,
+    high_24h?: number | null | null,
+    low_24h?: number | null | null,
+    price_change_24h?: number | null | null,
+    price_change_percentage_24h?: number | null | null,
+    market_cap_change_24h?: number | null | null,
+    market_cap_change_percentage_24h?: number | null | null,
+    last_updated?: string | null,
+    sparkline_in_7d?: {
+      price?: number[] | null
+    } | null,
+    price_change_percentage_1h_in_currency?: number | null | null,
+    price_change_percentage_24h_in_currency?: number | null | null,
+    price_change_percentage_7d_in_currency?: number | null | null,
+    price_change_percentage_14d_in_currency?: number | null | null,
+    price_change_percentage_30d_in_currency?: number | null | null,
+    price_change_percentage_200d_in_currency?: number | null | null,
+    price_change_percentage_1y_in_currency?: number | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

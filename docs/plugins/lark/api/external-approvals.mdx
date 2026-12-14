@@ -1,0 +1,490 @@
+---
+title: "Lark API: External Approvals"
+sidebarTitle: "External Approvals"
+description: "Lark API reference for External Approvals: 3 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkInstances
+
+`externalApprovals.checkInstances`
+
+Verify instances. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.externalApprovals.checkInstances({
+	instances: [{
+		instance_id: '1234234234242423',
+		update_time: '1591603040000',
+		tasks: [{ task_id: '112253', update_time: '1591603040000' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instances` | `object[]` | Yes | Instance information |
+
+<AccordionGroup>
+<Accordion title="instances full type">
+
+```text
+{
+  instance_id: string,
+  update_time: string,
+  tasks: {
+    task_id: string,
+    update_time: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `diff_instances` | `object[] \| null` | No | Instance information with inconsistent update times |
+
+<AccordionGroup>
+<Accordion title="diff_instances full type">
+
+```text
+{
+  instance_id?: string | null,
+  update_time?: string | null,
+  tasks?: {
+    task_id?: string | null,
+    update_time?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`externalApprovals.create`
+
+Create a third-party approval definition. Lark sends approvers' decisions to the `action_callback_url` you set. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.externalApprovals.create({
+	approval_name: '@i18n@1',
+	approval_code: 'permission_test',
+	group_code: 'work_group',
+	group_name: '@i18n@2',
+	external: {
+		create_link_pc: 'https://applink.larksuite.com/client/mini_program/open?mode=appCenter&appId=cli_9c90fc38e07a9101&path=pc%2Fpages%2Fcreate-form%2Findex%3Fid%3D9999',
+		create_link_mobile: 'https://applink.larksuite.com/client/mini_program/open?appId=cli_9c90fc38e07a9101&path=pages%2Fapproval-form%2Findex%3Fid%3D9999',
+		support_pc: true,
+		support_mobile: true,
+		support_batch_read: false,
+		action_callback_url: 'http://www.larksuite.com/approval/openapi/operate',
+		action_callback_token: 'sdjkljkx9lsadf110',
+		action_callback_key: 'gfdqedvsadfgfsd',
+		enable_mark_readed: false,
+	},
+	i18n_resources: [{
+		locale: 'zh-CN',
+		is_default: true,
+		texts: [{ key: '@i18n@1', value: 'people' }, { key: '@i18n@2', value: 'hr' }],
+	}],
+	viewers: [{ viewer_type: 'TENANT' }],
+	managers: ['96449fb3'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call Values: `department_id`: Identify departments with custom department_id; `open_department_id`: Identify departments by open_department_id |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `approval_name` | `string` | Yes | Approval definition name, which creates the value returned by the approval definition to indicate which process the instance belongs to. This field affects the title of the instance in the list, which is taken from the name field of the corresponding definition. |
+| `approval_code` | `string` | Yes | Approval definition code, which is user-defined and is the unique identifier for the definition. If the code does not exist, it will be created; otherwise, it will be updated. |
+| `group_code` | `string` | Yes | The approval group to which the approval definition belongs, which is user-defined. If the group_code does not exist, a new approval group will be created. If the group_code already exists, the approval group name will be updated with the group_name. |
+| `group_name` | `string` | No | Group name. Its value is in the format of i18n key, and the text is in i18n_resource. If the group_code does not exist, the group_name is required. Otherwise, the group name will only be updated if it is entered. The group name of the approval definition in the approval initiation page is from this field. |
+| `description` | `string` | No | Description. Its value is in the format of i18n key, and the text is in i18n_resource. The description of the approval definition in the approval initiation page is from this field. |
+| `external` | `object` | Yes | Third-party approval related |
+| `viewers` | `object[]` | No | List of users who can view. Multiple viewers can be configured at the same time, and only users within the visible scope can see the approval in the approval initiation page. |
+| `i18n_resources` | `object[]` | No | Internationalized text |
+| `managers` | `string[]` | No | Fill in the process managers id according to the user_id_type |
+
+<AccordionGroup>
+<Accordion title="external full type">
+
+```text
+{
+  biz_name?: string,
+  biz_type?: string,
+  create_link_mobile?: string,
+  create_link_pc?: string,
+  support_pc?: boolean,
+  support_mobile?: boolean,
+  support_batch_read?: boolean,
+  enable_mark_readed?: boolean,
+  enable_quick_operate?: boolean,
+  action_callback_url?: string,
+  action_callback_token?: string,
+  action_callback_key?: string,
+  allow_batch_operate?: boolean,
+  exclude_efficiency_statistics?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="viewers full type">
+
+```text
+{
+  viewer_type?: TENANT | DEPARTMENT | USER | NONE,
+  viewer_user_id?: string,
+  viewer_department_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="i18n_resources full type">
+
+```text
+{
+  locale: zh-CN | en-US | ja-JP,
+  texts: {
+    key: string,
+    value: string
+  }[],
+  is_default: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_code` | `string \| null` | No | Approval definition code, a unique identifier for approval generation, used when synchronizing three-way approval instances |
+
+
+
+---
+
+## syncInstance
+
+`externalApprovals.syncInstance`
+
+Sync instances. Approvers see and act on the synced request in Lark. By default (`update_mode` `REPLACE`) it replaces the instance: tasks and CC entries not sent this time are deleted from the Approval Center; `UPDATE` only adds and updates. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `approval:external_instance`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.externalApprovals.syncInstance({
+	approval_code: '84C18825-A3D2-41D0-891F-E7A2424C5D48',
+	instance_id: '3162634',
+	status: 'PENDING',
+	extra: '',
+	links: { pc_link: 'http://applink.larksuite.com/sso/common?redirectUrl=/seeyon/main.do?method=main&client=pc', mobile_link: 'http://applink.larksuite.com/sso/common?redirectUrl=/seeyon/main.do?method=main&client=pc' },
+	title: '@i18n@1',
+	form: [{ name: '@i18n@2', value: '@i18n@3' }],
+	user_id: '16fb9ff3',
+	user_name: '张三',
+	open_id: '123',
+	department_id: '',
+	department_name: 'hr',
+	start_time: '1657093395000',
+	update_time: '1657093395000',
+	end_time: '0',
+	update_mode: 'UPDATE',
+	task_list: [{
+		task_id: '112253',
+		user_id: '16fb9ff3',
+		links: { pc_link: 'http://', mobile_link: 'http://' },
+		status: 'PENDING',
+		extra: '',
+		title: 'agree',
+		create_time: '1638468921000',
+		end_time: '0',
+		update_time: '1638468921000',
+		action_context: '123456',
+		action_configs: [{
+			action_type: 'APPROVE',
+			action_name: '@i18n@1',
+			is_need_reason: true,
+			is_reason_required: true,
+			is_need_attachment: true,
+		}],
+	}],
+	cc_list: [{
+		cc_id: '1231243',
+		user_id: '16fb9ff3',
+		open_id: '',
+		links: { pc_link: 'http://', mobile_link: 'http://' },
+		read_status: 'READ',
+		extra: '',
+		title: 'XXX',
+		create_time: '1657093395000',
+		update_time: '1657093395000',
+	}],
+	i18n_resources: [{
+		locale: 'zh-CN',
+		is_default: true,
+		texts: [{ key: '@i18n@1', value: 'test' }, { key: '@i18n@2', value: '天' }, { key: '@i18n@3', value: '2022-07-06' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_code` | `string` | Yes | Approval definition code, which creates the value returned by the approval definition to indicate which process the instance belongs to. This field affects the title of the instance in the list, which is taken from the name field of the corresponding definition. |
+| `status` | `PENDING \| APPROVED \| REJECTED \| CANCELED \| DELETED \| HIDDEN \| TERMINATED` | Yes | Approval instance status Values: `PENDING`: Under review; `APPROVED`: The request is approved when the approval process ends.; `REJECTED`: The request is rejected when the approval process ends.; `CANCELED`: The approval is canceled by the initiator.; `DELETED`: he approval is deleted.; `HIDDEN`: Status is hidden (i.e. not displayed).; `TERMINATED`: Approval terminated |
+| `extra` | `string` | No | Approval instance extension JSON |
+| `instance_id` | `string` | Yes | Approval instance unique identification, user-defined, need to ensure that the tenant under the unique |
+| `links` | `object` | Yes | Approval instance link collection, which is used to redirect to the third-party system from the [Initiated] list. Either the pc_link field or mobile_link field must be filled in to specify the link for redirection, which is not affected by the platform. |
+| `title` | `string` | No | Approval display name. If this field is filled in, the approval title in the approval list will use this field. If this field isn't filled in, the approval title will use the name of the approval definition. |
+| `form` | `object[]` | No | Form data filled in when a user submits application, which is displayed in all the approval lists. More than one value can be passed. However, in the Approval Center, the first 2 values are displayed on PC, while the first 3 values on mobile. The display length can't exceed 2,048 characters. |
+| `user_id` | `string` | No | Approver initiator's user_id. The initiator can view all initiated approvals in the [Initiated] list. In the [Pending], [Approved], and [CC'd] lists, this field shows the initiator of the approval. Either the initiator's open ID or user ID is required. |
+| `user_name` | `string` | No | Approval initiator's user name. If the initiator isn't a real user (for example, a department) and has no user ID, use this field to pass the name. |
+| `open_id` | `string` | No | Either the initiator's open ID or user ID is required. |
+| `department_id` | `string` | No | Initiator department, used in the list to display the department which the initiator belongs to.This field isn't displayed if it isn't passed.If the user hasn't joined any department, the tenant name is displayed when "" is passed.If the department_name field is passed, the department name is displayed. |
+| `department_name` | `string` | No | Approval initiator's department. If the initiator isn't a real user (for example, a department) and has no department_id, use this field to pass the name. |
+| `start_time` | `string` | Yes | Approval initiation time (Unix timestamp in ms) |
+| `end_time` | `string` | Yes | Approval instance end time: The value is 0 for uncompleted approvals (Unix timestamp in ms) |
+| `update_time` | `string` | Yes | Last update time of the approval instance, unix millisecond timestamp, used to push data version control.If the update_mode value is UPDATE, the approval instance information in the Approval Center will only be updated when the passed update_time changes (becomes larger).This field is mainly used to avoid updating new data with old data when concurrency occurs. |
+| `display_method` | `BROWSER \| SIDEBAR \| NORMAL \| TRUSTEESHIP` | No | The way to open the approval instance on the list page.Optional values are: Values: `BROWSER`: Opens by redirecting to the default system browser; `SIDEBAR`: Opens in the sidebar of Lark; `NORMAL`: Opens in the page embedded in Lark; `TRUSTEESHIP`: Open with hosting |
+| `update_mode` | `REPLACE \| UPDATE` | No | Update method, When update_mode=REPLACE, each time the currently pushed data is taken as the final data, and the redundant tasks and CC data in the Approval Center will be deleted (not in the data pushed this time). When update_mode=UPDATE, the data in the Approval Center won't be deleted, but only the instance and task data will be added and updated. Values: `REPLACE`: Replaces all. The value is set by default.; `UPDATE`: Updates incrementally. |
+| `task_list` | `object[]` | No | Task list |
+| `cc_list` | `object[]` | No | CC list |
+| `i18n_resources` | `object[]` | Yes | Internationalized text |
+| `trusteeship_url_token` | `string` | No | Document escrow authentication token, escrow callback will be accompanied by this token to help business party authentication |
+| `trusteeship_user_id_type` | `string` | No | The type of user will affect the selection of the user identification field of the request parameter, including the target user returned by the signature operation. Currently only "user_id" is supported |
+| `trusteeship_urls` | `object` | No | The URL address of the interface of the document hosting callback access party |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  pc_link: string,
+  mobile_link?: string
+}
+```
+</Accordion>
+
+<Accordion title="form full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="task_list full type">
+
+```text
+{
+  task_id: string,
+  user_id?: string,
+  open_id?: string,
+  title?: string,
+  links: {
+    pc_link: string,
+    mobile_link?: string
+  },
+  status: PENDING | APPROVED | REJECTED | TRANSFERRED | DONE,
+  extra?: string,
+  create_time: string,
+  end_time: string,
+  update_time?: string,
+  action_context?: string,
+  action_configs?: {
+    action_type: APPROVE | REJECT | {
+      KEY
+    },
+    action_name?: string,
+    is_need_reason?: boolean,
+    is_reason_required?: boolean,
+    is_need_attachment?: boolean
+  }[],
+  display_method?: BROWSER | SIDEBAR | NORMAL | TRUSTEESHIP,
+  exclude_statistics?: boolean,
+  node_id?: string,
+  node_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="cc_list full type">
+
+```text
+{
+  cc_id: string,
+  user_id?: string,
+  open_id?: string,
+  links: {
+    pc_link: string,
+    mobile_link?: string
+  },
+  read_status: READ | UNREAD,
+  extra?: string,
+  title?: string,
+  create_time: string,
+  update_time: string,
+  display_method?: BROWSER | SIDEBAR | NORMAL | TRUSTEESHIP
+}[]
+```
+</Accordion>
+
+<Accordion title="i18n_resources full type">
+
+```text
+{
+  locale: zh-CN | en-US | ja-JP,
+  texts: {
+    key: string,
+    value: string
+  }[],
+  is_default: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="trusteeship_urls full type">
+
+```text
+{
+  form_detail_url?: string,
+  action_definition_url?: string,
+  approval_node_url?: string,
+  action_callback_url?: string,
+  pull_business_data_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | &#123; "Code": 0, "Msg": "success", "Data": &#123; &#125; &#125; |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approval_code?: string | null,
+  status?: string | null,
+  extra?: string | null,
+  instance_id?: string | null,
+  links?: {
+    pc_link?: string | null,
+    mobile_link?: string | null
+  } | null,
+  title?: string | null,
+  form?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  open_id?: string | null,
+  department_id?: string | null,
+  department_name?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  update_time?: string | null,
+  display_method?: string | null,
+  update_mode?: string | null,
+  task_list?: {
+    task_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null,
+    title?: string | null,
+    links?: {
+      pc_link?: string | null,
+      mobile_link?: string | null
+    } | null,
+    status?: string | null,
+    extra?: string | null,
+    create_time?: string | null,
+    end_time?: string | null,
+    update_time?: string | null,
+    action_context?: string | null,
+    action_configs?: {
+      action_type?: string | null,
+      action_name?: string | null,
+      is_need_reason?: boolean | null,
+      is_reason_required?: boolean | null,
+      is_need_attachment?: boolean | null
+    }[] | null,
+    display_method?: string | null,
+    exclude_statistics?: boolean | null,
+    node_id?: string | null,
+    node_name?: string | null
+  }[] | null,
+  cc_list?: {
+    cc_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null,
+    links?: {
+      pc_link?: string | null,
+      mobile_link?: string | null
+    } | null,
+    read_status?: string | null,
+    extra?: string | null,
+    title?: string | null,
+    create_time?: string | null,
+    update_time?: string | null,
+    display_method?: string | null
+  }[] | null,
+  i18n_resources?: {
+    locale?: string | null,
+    texts?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    is_default?: boolean | null
+  }[] | null,
+  trusteeship_user_id_type?: string | null,
+  trusteeship_urls?: {
+    form_detail_url?: string | null,
+    action_definition_url?: string | null,
+    approval_node_url?: string | null,
+    action_callback_url?: string | null,
+    pull_business_data_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

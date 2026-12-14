@@ -1,0 +1,311 @@
+---
+title: "Procore API: Action Types"
+sidebarTitle: "Action Types"
+description: "Procore API reference for Action Types: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdateIncident
+
+`actionTypes.bulkUpdateIncident`
+
+Bulk Update Incident Action Types. Update multiple Incident Action Types with one request.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.actionTypes.bulkUpdateIncident({
+	company_id: 8,
+	action_type: {
+		ids: [435],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `action_type` | `object` | Yes | IDs of all Incident Action Types specified for bulk update |
+
+<AccordionGroup>
+<Accordion title="action_type full type">
+
+```text
+{
+  ids?: number[],
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  name_key?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createIncident
+
+`actionTypes.createIncident`
+
+Create Incident Action Type. Creates an Incident Action Type with the specified name.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.actionTypes.createIncident({
+	company_id: 8,
+	action_type: { name: 'Action type A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `action_type` | `object` | Yes | Incident Action Type object |
+
+<AccordionGroup>
+<Accordion title="action_type full type">
+
+```text
+{
+  name: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `name_key` | `string \| number \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteIncident
+
+`actionTypes.deleteIncident`
+
+Delete Incident Action Type. Deletes an Incident Action Type. Note that Procore provided Incident Action Types cannot be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.actionTypes.deleteIncident({ company_id: 8, id: 776744 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the incident action type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getIncident
+
+`actionTypes.getIncident`
+
+Show Incident Action Type. Returns the details of a single incident action type.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actionTypes.getIncident({ company_id: 8, id: 776744 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the incident action type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `name_key` | `string \| number \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listIncident
+
+`actionTypes.listIncident`
+
+List Incident Action Types. Returns a paginated list of all incident action types configured for the specified company. Supports filtering by active status, ID, and last-updated timestamp.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.actionTypes.listIncident({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name` | No | Sort results by the specified field. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  active?: boolean,
+  id?: number[],
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  name_key?: string | number | null,
+  active?: boolean | null,
+  global?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIncident
+
+`actionTypes.updateIncident`
+
+Update Incident Action Type. Updates a specified Incident Action Type. Note that Procore provided Incident Action Types' names cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.actionTypes.updateIncident({
+	company_id: 8,
+	id: 776744,
+	action_type: { name: 'Action type A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `id` | `number` | Yes | Unique identifier of the incident action type. |
+| `action_type` | `object` | Yes | Incident Action Type object |
+
+<AccordionGroup>
+<Accordion title="action_type full type">
+
+```text
+{
+  name: string,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `name_key` | `string \| number \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `global` | `boolean \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

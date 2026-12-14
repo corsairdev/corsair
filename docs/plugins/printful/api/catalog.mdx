@@ -1,0 +1,1589 @@
+---
+title: "Printful API: Catalog"
+sidebarTitle: "Catalog"
+description: "Printful API reference for Catalog: 17 `printful.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCategories
+
+`catalog.getCategories`
+
+Retrieve a list of catalog categories. Printful GET /v2/catalog-categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.getCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  parent_id?: number | null | null,
+  image_url?: string | null,
+  title?: string | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  previous?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCategory
+
+`catalog.getCategory`
+
+Retrieve information about specific category. Printful GET /v2/catalog-categories/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.getCategory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Category ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Information about the Category |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  parent_id?: number | null | null,
+  image_url?: string | null,
+  title?: string | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  all_categories?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProduct
+
+`catalog.getProduct`
+
+Retrieve a single catalog product. Printful GET /v2/catalog-products/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.getProduct({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `selling_region_name` | `worldwide \| north_america \| canada \| europe \| spain \| latvia \| uk \| france \| germany \| australia \| japan \| new_zealand \| italy \| brazil \| southeast_asia \| republic_of_korea \| all` | No | Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Information about the Catalog Product |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  main_category_id?: number | null,
+  type?: string | null,
+  name?: string | null,
+  brand?: string | null | null,
+  model?: string | null | null,
+  image?: string | null,
+  variant_count?: number | null,
+  is_discontinued?: boolean | null,
+  description?: string | null,
+  sizes?: string[] | null,
+  colors?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  techniques?: {
+    key?: string | null,
+    display_name?: string | null,
+    is_default?: boolean | null
+  }[] | null,
+  placements?: ((any & {
+    placement?: string | null,
+    technique?: string | null,
+    layers?: {
+      type?: string | null,
+      layer_options?: {
+        name?: string | null,
+        techniques?: string[] | null,
+        type?: string | null,
+        values?: any[] | null
+      }[] | null
+    }[] | null,
+    placement_options?: {
+      name?: string | null,
+      techniques?: string[] | null,
+      type?: string | null,
+      values?: any[] | null
+    }[] | null
+  })& {
+    conflicting_placements?: string[] | null
+  })[] | null,
+  product_options?: {
+    name?: string | null,
+    techniques?: string[] | null,
+    type?: string | null,
+    values?: any[] | null
+  }[] | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null,
+    variants?: {
+      href?: string | null
+    } | null,
+    categories?: {
+      href?: string | null
+    } | null,
+    product_prices?: {
+      href?: string | null
+    } | null,
+    product_sizes?: {
+      href?: string | null
+    } | null,
+    product_images?: {
+      href?: string | null
+    } | null,
+    availability?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductAvailability
+
+`catalog.getProductAvailability`
+
+Retrieve catalog product stock availability. Printful GET /v2/catalog-products/&#123;id&#125;/availability.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.getProductAvailability({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `techniques` | `(dtg \| digital \| cut-sew \| uv \| embroidery \| sublimation \| dtfilm)[]` | No | One or more techniques to return only products with variants that can be printed using one of the techniques. |
+| `selling_region_name` | `worldwide \| north_america \| canada \| europe \| spain \| latvia \| uk \| france \| germany \| australia \| japan \| new_zealand \| italy \| brazil \| southeast_asia \| republic_of_korea \| all` | No | Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. |
+| `limit` | `number` | No | The number of results to return per page. |
+| `offset` | `number` | No | The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | Paging information |
+| `filter_settings` | `object[] \| null` | No | The list of the filters that were used in the request |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  catalog_variant_id?: number | null,
+  techniques?: {
+    technique?: string & any | null,
+    selling_regions?: {
+      name?: string | null,
+      availability?: string | null,
+      placement_option_availability?: {
+        name?: string | null,
+        availability?: boolean | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  _links?: {
+    variant?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filter_settings full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  previous?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null,
+  product?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductPrices
+
+`catalog.getProductPrices`
+
+Retrieve catalog product prices. Printful GET /v2/catalog-products/&#123;id&#125;/prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.getProductPrices({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `selling_region_name` | `string` | No | Specifies the region production currency that the product prices will be calculated in |
+| `currency` | `string` | No | The currency (3-letter code) used to determine currency in which the prices will be displayed. The store currency will be used by default. The format is compliant with ISO 4217 standard. |
+| `production_currency` | `string` | No | The production currency (3-letter code) used to determine currency in which the prices will be calculated. The format is compliant with ISO 4217 standard. If not provided, prices will be calculated for all available production currencies, and the highest price will be returned. |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Product prices information |
+| `paging` | `object \| null` | No | Paging information |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency?: string | null,
+  product?: {
+    id?: number | null,
+    placements?: {
+      id?: string | null,
+      title?: string | null,
+      type?: string | null,
+      technique_key?: string | null,
+      price?: string | null,
+      discounted_price?: string | null,
+      placement_options?: {
+        name?: string | null,
+        type?: string | null,
+        values?: any[] | null,
+        description?: string | null,
+        price?: Record<string, string> | null
+      }[] | null,
+      layers?: {
+        type?: string | null,
+        additional_price?: string | null,
+        layer_options?: {
+          name?: string | null,
+          type?: string | null,
+          values?: any[] | null,
+          description?: string | null,
+          price?: Record<string, string> | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  variants?: {
+    id?: number | null,
+    techniques?: {
+      technique_key?: string | null,
+      technique_display_name?: string | null,
+      price?: string | null,
+      discounted_price?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  previous?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null,
+  product_details?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSizeGuide
+
+`catalog.getSizeGuide`
+
+Retrieve size guide for a catalog product. Printful GET /v2/catalog-products/&#123;id&#125;/sizes.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.getSizeGuide({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `unit` | `string` | No | A comma-separated list of measurement unit in which size tables are to be returned (`inches` or `cm`). The default value is determined based on the locale country. The inches are used for United States, Liberia and Myanmar, for other countries the unit defaults to centimeters. |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Size Guide information for the Product |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  catalog_product_id?: number | null,
+  available_sizes?: string[] | null,
+  size_tables?: {
+    type?: string | null,
+    unit?: string | null,
+    description?: string | null,
+    image_url?: string | null,
+    image_description?: string | null,
+    measurements?: {
+      type_label?: string | null,
+      unit?: string | null,
+      values?: {
+        size?: string | null,
+        value?: string | null,
+        min_value?: string | null,
+        max_value?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  product_details?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVariant
+
+`catalog.getVariant`
+
+Retrieve information about specific catalog variant. Printful GET /v2/catalog-variants/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.getVariant({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Variant ID |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  catalog_product_id?: number | null,
+  name?: string | null,
+  size?: string | null,
+  color?: string | null | null,
+  color_code?: string | null | null,
+  color_code2?: string | null | null,
+  placement_dimensions?: any | null,
+  image?: string | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null,
+    product_details?: {
+      href?: string | null
+    } | null,
+    product_variants?: {
+      href?: string | null
+    } | null,
+    variant_prices?: {
+      href?: string | null
+    } | null,
+    variant_images?: {
+      href?: string | null
+    } | null,
+    variant_availability?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  product_variants?: {
+    href?: string | null
+  } | null,
+  product_details?: {
+    href?: string | null
+  } | null,
+  variant_prices?: {
+    href?: string | null
+  } | null,
+  variant_images?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVariantAvailability
+
+`catalog.getVariantAvailability`
+
+Retrieve catalog variant stock availability. Printful GET /v2/catalog-variants/&#123;id&#125;/availability.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.getVariantAvailability({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Variant ID |
+| `techniques` | `(dtg \| digital \| cut-sew \| uv \| embroidery \| sublimation \| dtfilm)[]` | No | One or more techniques to return only products with variants that can be printed using one of the techniques. |
+| `selling_region_name` | `worldwide \| north_america \| canada \| europe \| spain \| latvia \| uk \| france \| germany \| australia \| japan \| new_zealand \| italy \| brazil \| southeast_asia \| republic_of_korea \| all` | No | Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Stock availability data for a specific catalog variant |
+| `filter_settings` | `object[] \| null` | No | The list of the filters that were used in the request |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  catalog_variant_id?: number | null,
+  techniques?: {
+    technique?: string & any | null,
+    selling_regions?: {
+      name?: string | null,
+      availability?: string | null,
+      placement_option_availability?: {
+        name?: string | null,
+        availability?: boolean | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  _links?: {
+    variant?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filter_settings full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  variant?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVariantPrices
+
+`catalog.getVariantPrices`
+
+Retrieve pricing information for the catalog variant. Printful GET /v2/catalog-variants/&#123;id&#125;/prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.getVariantPrices({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Variant ID |
+| `selling_region_name` | `string` | No | Specifies the region production currency that the product prices will be calculated in |
+| `currency` | `string` | No | The currency (3-letter code) used to determine currency in which the prices will be displayed. The store currency will be used by default. The format is compliant with ISO 4217 standard. |
+| `production_currency` | `string` | No | The production currency (3-letter code) used to determine currency in which the prices will be calculated. The format is compliant with ISO 4217 standard. If not provided, prices will be calculated for all available production currencies, and the highest price will be returned. |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Variant prices information |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency?: string | null,
+  product?: {
+    id?: number | null,
+    placements?: {
+      id?: string | null,
+      title?: string | null,
+      type?: string | null,
+      technique_key?: string | null,
+      price?: string | null,
+      discounted_price?: string | null,
+      placement_options?: {
+        name?: string | null,
+        type?: string | null,
+        values?: any[] | null,
+        description?: string | null,
+        price?: Record<string, string> | null
+      }[] | null,
+      layers?: {
+        type?: string | null,
+        additional_price?: string | null,
+        layer_options?: {
+          name?: string | null,
+          type?: string | null,
+          values?: any[] | null,
+          description?: string | null,
+          price?: Record<string, string> | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  variant?: {
+    id?: number | null,
+    techniques?: {
+      technique_key?: string | null,
+      technique_display_name?: string | null,
+      price?: string | null,
+      discounted_price?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  product_prices?: {
+    href?: string | null
+  } | null,
+  product_details?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMockupStyles
+
+`catalog.listMockupStyles`
+
+Retrieve catalog product mockup styles. Printful GET /v2/catalog-products/&#123;id&#125;/mockup-styles.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.listMockupStyles({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `placements` | `string[]` | No | One or more placement idenitifiers used to filter in mockup styles that match a given placement. The complete list of placements can be found [here](https://developers.printful.com/docs/#tag/Common/Placements). |
+| `default_mockup_styles` | `boolean` | No | When set to true only the default mockup styles will be returned. For example mockup styles such as Halloween or Lifestyle won't be returned. |
+| `selling_region_name` | `worldwide \| north_america \| canada \| europe \| spain \| latvia \| uk \| france \| germany \| australia \| japan \| new_zealand \| italy \| brazil \| southeast_asia \| republic_of_korea \| all` | No | Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. |
+| `offset` | `number` | No | Result set offset |
+| `limit` | `number` | No | Number of items per page (max 100) |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | Paging information |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  placement?: string | null,
+  display_name?: string | null,
+  technique?: string | null,
+  print_area_width?: number | null,
+  print_area_height?: number | null,
+  print_area_type?: string | null | null,
+  dpi?: number | null,
+  mockup_styles?: {
+    id?: number | null,
+    category_name?: string | null,
+    view_name?: string | null,
+    restricted_to_variants?: any[] | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  previous?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null,
+  product?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMockupTemplates
+
+`catalog.listMockupTemplates`
+
+Retrieve catalog product mockup templates. Printful GET /v2/catalog-products/&#123;id&#125;/mockup-templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.listMockupTemplates({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `placements` | `string[]` | No | One or more identifiers of a placement to return only products with variants that have that placement. The complete list of placements can be found [here](https://developers.printful.com/docs/#tag/Common/Placements). |
+| `selling_region_name` | `worldwide \| north_america \| canada \| europe \| spain \| latvia \| uk \| france \| germany \| australia \| japan \| new_zealand \| italy \| brazil \| southeast_asia \| republic_of_korea \| all` | No | Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. |
+| `limit` | `number` | No | The number of results to return per page. |
+| `offset` | `number` | No | The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | Paging information |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  catalog_variant_ids?: number[] | null,
+  placement?: string | null,
+  technique?: string | null,
+  image_url?: string | null,
+  background_url?: string | null | null,
+  background_color?: number | null | null,
+  template_width?: number | null,
+  template_height?: number | null,
+  print_area_width?: number | null,
+  print_area_height?: number | null,
+  print_area_top?: number | null,
+  print_area_left?: number | null,
+  template_positioning?: string | null,
+  orientation?: string | null,
+  template_type?: string | null | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  previous?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null,
+  product?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProductCategories
+
+`catalog.listProductCategories`
+
+Retrieve a list of catalog product categories. Printful GET /v2/catalog-products/&#123;id&#125;/catalog-categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.listProductCategories({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `selling_region_name` | `worldwide \| north_america \| canada \| europe \| spain \| latvia \| uk \| france \| germany \| australia \| japan \| new_zealand \| italy \| brazil \| southeast_asia \| republic_of_korea \| all` | No | Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | Paging information |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  parent_id?: number | null | null,
+  image_url?: string | null,
+  title?: string | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  previous?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null,
+  all_categories?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProductImages
+
+`catalog.listProductImages`
+
+Retrieve blank images for a catalog product. Printful GET /v2/catalog-products/&#123;id&#125;/images.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.listProductImages({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `mockup_style_ids` | `number` | No | Used to specify style of images For example: * On the hanger * On the Male/Female model * Flat on the table * etc. Available mockup styles for catalog product can be found under _[Retrieve catalog product mockup styles](#operation/retrieveMockupStylesByProductId)_. |
+| `colors` | `string` | No | String values separated by comma. You can specify multiple variant colors filters. |
+| `placement` | `string` | No | Filters result by specified placement |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+| `limit` | `number` | No | The number of results to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | Paging information |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  catalog_variant_id?: number | null,
+  color?: string | null | null,
+  primary_hex_color?: string | null | null,
+  secondary_hex_color?: string | null | null,
+  images?: {
+    placement?: string | null,
+    image_url?: string | null | null,
+    background_color?: string | null,
+    background_image?: string | null | null,
+    mockup_style_id?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  product_details?: {
+    href?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`catalog.listProducts`
+
+Retrieve a list of catalog products. Printful GET /v2/catalog-products.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.listProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_ids` | `number[]` | No | One or more category IDs to return only products in those categories. The IDs can be found in the response of the operation _[Get Categories](#operation/getCategories)_. |
+| `colors` | `string[]` | No | One or more color names to return only products with variants of one the those colors. |
+| `limit` | `number` | No | The number of results to return per page. |
+| `new` | `boolean` | No | If true only new Products will be returned. |
+| `offset` | `number` | No | The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 |
+| `placements` | `string[]` | No | One or more identifiers of a placement to return only products with variants that have that placement. The complete list of placements can be found [here](https://developers.printful.com/docs/#tag/Common/Placements). |
+| `selling_region_name` | `worldwide \| north_america \| canada \| europe \| spain \| latvia \| uk \| france \| germany \| australia \| japan \| new_zealand \| italy \| brazil \| southeast_asia \| republic_of_korea \| all` | No | Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product. |
+| `sort_direction` | `ascending \| descending` | No | This parameter only is used if sort_type is also present and it changes the order of the returned products. The exact meaning varies depending on the value of `sort_type`: * `sort_type=new` * ascending sorts from newest to oldest. * descending sorts from oldest to newest. * `sort_type=rating` * ascending from lowest to highest rated. * descending from highest to lowest rated. * `sort_type=price` * ascending from lowest to highest price. * descending from highest to lowest price. * `sort_type=bestseller` * ascending from non bestsellers to bestsellers. * descending from bestsellers to non bestsellers. |
+| `sort_type` | `new \| rating \| price \| bestseller` | No | The sorting strategy to use when sorting the result. When it's not present, no specific order is guaranteed. |
+| `techniques` | `(dtg \| digital \| cut-sew \| uv \| embroidery \| sublimation \| dtfilm)[]` | No | One or more techniques to return only products with variants that can be printed using one of the techniques. |
+| `destination_country` | `string` | No | The ISO 3166-1 alpha-2 country code for the destination country. Only products shippable to the specified country will be returned. |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | Paging information |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  main_category_id?: number | null,
+  type?: string | null,
+  name?: string | null,
+  brand?: string | null | null,
+  model?: string | null | null,
+  image?: string | null,
+  variant_count?: number | null,
+  is_discontinued?: boolean | null,
+  description?: string | null,
+  sizes?: string[] | null,
+  colors?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  techniques?: {
+    key?: string | null,
+    display_name?: string | null,
+    is_default?: boolean | null
+  }[] | null,
+  placements?: ((any & {
+    placement?: string | null,
+    technique?: string | null,
+    layers?: {
+      type?: string | null,
+      layer_options?: {
+        name?: string | null,
+        techniques?: string[] | null,
+        type?: string | null,
+        values?: any[] | null
+      }[] | null
+    }[] | null,
+    placement_options?: {
+      name?: string | null,
+      techniques?: string[] | null,
+      type?: string | null,
+      values?: any[] | null
+    }[] | null
+  })& {
+    conflicting_placements?: string[] | null
+  })[] | null,
+  product_options?: {
+    name?: string | null,
+    techniques?: string[] | null,
+    type?: string | null,
+    values?: any[] | null
+  }[] | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null,
+    variants?: {
+      href?: string | null
+    } | null,
+    categories?: {
+      href?: string | null
+    } | null,
+    product_prices?: {
+      href?: string | null
+    } | null,
+    product_sizes?: {
+      href?: string | null
+    } | null,
+    product_images?: {
+      href?: string | null
+    } | null,
+    availability?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShippingCountries
+
+`catalog.listShippingCountries`
+
+Retrieve the shipping countries for a Product. Printful GET /v2/catalog-products/&#123;id&#125;/shipping-countries.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.listShippingCountries({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVariantImages
+
+`catalog.listVariantImages`
+
+Retrieve blank images for a catalog variant. Printful GET /v2/catalog-variants/&#123;id&#125;/images.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.listVariantImages({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Variant ID |
+| `mockup_style_ids` | `number` | No | Used to specify style of images For example: * On the hanger * On the Male/Female model * Flat on the table * etc. Available mockup styles for catalog product can be found under _[Retrieve catalog product mockup styles](#operation/retrieveMockupStylesByProductId)_. |
+| `placement` | `string` | No | Filters result by specified placement |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  catalog_variant_id?: number | null,
+  color?: string | null | null,
+  primary_hex_color?: string | null | null,
+  secondary_hex_color?: string | null | null,
+  images?: {
+    placement?: string | null,
+    image_url?: string | null | null,
+    background_color?: string | null,
+    background_image?: string | null | null,
+    mockup_style_id?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  }& any | null,
+  variant_details?: {
+    href?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVariants
+
+`catalog.listVariants`
+
+Retrieve information about catalog product variants. Printful GET /v2/catalog-products/&#123;id&#125;/catalog-variants.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.catalog.listVariants({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Product ID. |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+| `offset` | `number` | No | The number of results to not include in the response starting from the beginning of the list. This can be used to return results after the initial 100. For example, sending offset 100 |
+| `limit` | `number` | No | The number of results to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | Paging information |
+| `_links` | `object \| null` | No | HATEOAS links |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  catalog_product_id?: number | null,
+  name?: string | null,
+  size?: string | null,
+  color?: string | null | null,
+  color_code?: string | null | null,
+  color_code2?: string | null | null,
+  placement_dimensions?: any | null,
+  image?: string | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null,
+    product_details?: {
+      href?: string | null
+    } | null,
+    product_variants?: {
+      href?: string | null
+    } | null,
+    variant_prices?: {
+      href?: string | null
+    } | null,
+    variant_images?: {
+      href?: string | null
+    } | null,
+    variant_availability?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  previous?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null,
+  product_details?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

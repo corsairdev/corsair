@@ -37,7 +37,10 @@ describe('zohocrm plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('oauth_2');
-		expect(plugin.authConfig).toEqual({ oauth_2: {} });
+		expect(plugin.authConfig).toEqual({
+			oauth_2: { account: ['api_domain'] },
+			managed: { account: ['api_domain'] },
+		});
 	});
 
 	it("signs in at the region's accounts host with one comma-separated scope list", () => {

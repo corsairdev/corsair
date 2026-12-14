@@ -1,0 +1,53 @@
+---
+title: "Fish Audio API: Tokens"
+sidebarTitle: "Tokens"
+description: "Fish Audio API reference for Tokens: 1 `fishaudio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## mint
+
+`tokens.mint`
+
+Mint a short-lived single-use ephemeral token (`ek-fish-...`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.tokens.mint({
+	scopes: ['tts:write'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scopes` | `string[]` | Yes | Requested ephemeral inference/session scopes. Must be a non-empty subset of both the parent API key's scopes and allowed ephemeral scopes (`tts:write`, `stt:write`, `voice_design:write`, `realtime:write`, `agents:session`). |
+| `single_use` | `boolean` | No | Whether the token is consumed atomically on its first connection. Phase 1 requires `true`. |
+| `ttl_seconds` | `number` | No | Time-to-live before the token must be redeemed, in seconds (30-900, default 900). |
+| `max_session_duration_seconds` | `number` | No | Maximum duration of a WebSocket session established with this token, in seconds (60-14400, default 3600). |
+| `allowed_origins` | `string[] \| null` | No | Optional list of allowed browser `Origin` values (e.g. `https://app.example.com`). When set, redemption requires a matching `Origin`. |
+| `end_user_id` | `string \| null` | No | Optional customer-supplied end-user identifier for audit and attribution. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | Single-use ephemeral token plaintext (`ek-fish-...`). Returned once. |
+| `token_id` | `string \| null` | No | Stable non-secret identifier (`etk_...`). |
+| `expires_at` | `string \| null` | No | UTC timestamp after which this token can no longer be redeemed. |
+| `expires_in` | `number \| null` | No | Remaining lifetime in seconds at issuance. |
+| `scopes` | `string[] \| null` | No | Granted scopes for this ephemeral token. |
+| `single_use` | `boolean \| null` | No | Whether this token is single-use. |
+| `max_session_duration_seconds` | `number \| null` | No | Maximum session duration in seconds once connected. |
+
+
+
+---
+

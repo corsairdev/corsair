@@ -1,0 +1,330 @@
+---
+title: "Reddit Ads API: Creative Asset Uploads"
+sidebarTitle: "Creative Asset Uploads"
+description: "Reddit Ads API reference for Creative Asset Uploads: 3 `redditads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`creativeAssetUploads.create`
+
+Start processing 1 or more creative assets for storage in the asset library. The response provides an upload ID for each accepted asset. Use `creativeAssetUploads.list` to monitor multiple uploads, or `creativeAssetUploads.get` to monitor 1 upload and retrieve the completed asset.
+
+**Risk:** `write`
+
+```ts
+await corsair.redditads.api.creativeAssetUploads.create({
+	profile_id: 't2_1a2b3c',
+	data: [{
+		reference_id: 'sofa_123',
+		name: 'Multi seater sofa',
+		type: 'IMAGE',
+		media: { url: 'https://www.example.com/image.jpg', type: 'URL' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | The profile ID. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    reference_id?: string,
+    name: string,
+    type: IMAGE,
+    media: {
+      url: string,
+      type: URL
+    }
+  } | {
+    reference_id?: string,
+    name: string,
+    type: VIDEO,
+    media: {
+      url: string,
+      type: URL
+    },
+    poster: {
+      url: string,
+      type: URL
+    }
+  } | {
+    type: HEADLINE,
+    text: string,
+    reference_id?: string
+  } | {
+    type: CTA,
+    call_to_action: Apply Now | Contact Us | Download | Get a Quote | Get Showtimes | Install | Learn More | Order Now | Play Now | Pre-order Now | See Menu | Shop Now | Sign Up | View More | Watch Now | Book Now | Buy Tickets | Get Directions | Listen Now | Read More | Subscribe | Visit Store | Donate Now | Remind Me,
+    reference_id?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  reference_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`creativeAssetUploads.get`
+
+Retrieve the processing status of 1 creative asset upload. The response includes the resulting asset after processing completes. Use `creativeAssetUploads.list` to monitor multiple uploads. Returns `404 Not Found` when the upload ID is unavailable, deleted, or not pollable.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.creativeAssetUploads.get({ id: 't2_123456789001232' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The creative asset upload ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Polling state for a creative asset upload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | {
+  id?: string | null,
+  status?: string | null,
+  result?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    status?: string | null,
+    source?: string | null,
+    errors?: {
+      field?: string | null,
+      message?: string | null
+    }[] | null,
+    media?: {
+      url?: string | null,
+      permanent_url?: string | null,
+      mime_type?: string | null,
+      height?: number | null,
+      width?: number | null,
+      aspect_ratio?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    status?: string | null,
+    source?: string | null,
+    errors?: {
+      field?: string | null,
+      message?: string | null
+    }[] | null,
+    media?: {
+      url?: string | null,
+      permanent_url?: string | null,
+      mime_type?: string | null,
+      height?: number | null,
+      width?: number | null,
+      aspect_ratio?: string | null
+    } | null,
+    poster?: {
+      url?: string | null,
+      permanent_url?: string | null,
+      mime_type?: string | null,
+      height?: number | null,
+      width?: number | null,
+      aspect_ratio?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    status?: string | null,
+    source?: string | null,
+    errors?: {
+      field?: string | null,
+      message?: string | null
+    }[] | null,
+    text?: string | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    status?: string | null,
+    source?: string | null,
+    errors?: {
+      field?: string | null,
+      message?: string | null
+    }[] | null,
+    call_to_action?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`creativeAssetUploads.list`
+
+Poll the processing status of one or more creative asset uploads. Nonexistent or deleted upload IDs are omitted from the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.creativeAssetUploads.list({
+	profile_id: 't2_1a2b3c',
+	id: ['t2_123456789001232'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string` | Yes | The profile ID. |
+| `id` | `string[]` | Yes | Upload IDs to poll for processing status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    status?: string | null
+  } | {
+    id?: string | null,
+    status?: string | null,
+    result?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      status?: string | null,
+      source?: string | null,
+      errors?: {
+        field?: string | null,
+        message?: string | null
+      }[] | null,
+      media?: {
+        url?: string | null,
+        permanent_url?: string | null,
+        mime_type?: string | null,
+        height?: number | null,
+        width?: number | null,
+        aspect_ratio?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      status?: string | null,
+      source?: string | null,
+      errors?: {
+        field?: string | null,
+        message?: string | null
+      }[] | null,
+      media?: {
+        url?: string | null,
+        permanent_url?: string | null,
+        mime_type?: string | null,
+        height?: number | null,
+        width?: number | null,
+        aspect_ratio?: string | null
+      } | null,
+      poster?: {
+        url?: string | null,
+        permanent_url?: string | null,
+        mime_type?: string | null,
+        height?: number | null,
+        width?: number | null,
+        aspect_ratio?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      status?: string | null,
+      source?: string | null,
+      errors?: {
+        field?: string | null,
+        message?: string | null
+      }[] | null,
+      text?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      status?: string | null,
+      source?: string | null,
+      errors?: {
+        field?: string | null,
+        message?: string | null
+      }[] | null,
+      call_to_action?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

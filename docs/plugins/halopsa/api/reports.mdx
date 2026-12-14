@@ -1,0 +1,1175 @@
+---
+title: "HaloPSA API: Reports"
+sidebarTitle: "Reports"
+description: "HaloPSA API reference for Reports: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`reports.createOrUpdate`
+
+Create a new Report or update an existing one. To create a Report, send a POST request without an id in the request body. To update an existing Report, include its id. The request body is always an array, even for a single Report. Note: No fields are required when creating. When updating, id is the only required field, and any fields omitted from an update retain their current values. Returns the created or updated Report as a single object, in the same format as GET /api/Report/&#123;id&#125;. Halo returns 201 Created for both create and update. - A create response omits filters, group_id and group_name, and adds permissions_agent. - With _loadreportonly set to true, the response also returns the Report’s data in report.rows and report.table_html, and report.loaded is true. Pass the array as `records`. It can publish the report (is_published, publish_type) with an access token anyone holding the link can use (report_access_token), and changes which agents and users can see it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.reports.createOrUpdate({
+	records: [{ name: 'Open tickets by client', description: 'Open tickets grouped by client' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  guid?: string | null,
+  id?: number,
+  intent?: string | null,
+  name?: string | null,
+  sql?: string | null,
+  reportingperiod?: number | null,
+  availablefields?: string | null,
+  selectedfields?: string | null,
+  reportingperiodstartdate?: string | null,
+  reportingperiodenddate?: string | null,
+  reportingperioddatefield?: string | null,
+  reporting_period_date_only?: boolean | null,
+  sqlid?: number | null,
+  charttitle?: string | null,
+  xaxis?: string | null,
+  yaxis?: string | null,
+  xaxiscaption?: string | null,
+  yaxiscaption?: string | null,
+  graphorderby?: string | null,
+  charttype?: number | null,
+  graphorder?: number | null,
+  count?: boolean | null,
+  sum?: boolean | null,
+  average?: boolean | null,
+  averageaspercentage?: boolean | null,
+  filterbarsbyfield?: string | null,
+  filterbarsbyfield_allowchange?: boolean | null,
+  chart_carry_forward?: boolean | null,
+  cumulative_layer_size?: boolean | null,
+  showgraphvalues?: boolean | null,
+  client?: string | null,
+  builtinid?: boolean | null,
+  seriestype1?: number | null,
+  seriestype2?: number | null,
+  seriestype3?: number | null,
+  seriestype4?: number | null,
+  seriestype5?: number | null,
+  yaxis1?: string | null,
+  yaxis2?: string | null,
+  yaxis3?: string | null,
+  yaxis4?: string | null,
+  yaxis5?: string | null,
+  stackbars?: boolean | null,
+  includesummary?: boolean | null,
+  timezonename?: string | null,
+  onlyshowsummaries?: boolean | null,
+  usetechlink?: boolean | null,
+  is_published?: boolean | null,
+  published_id?: string | null,
+  sqlhasdatefilter?: boolean | null,
+  usesdynamicsql?: boolean | null,
+  available_columns?: {
+  }[] | null,
+  columns?: {
+  }[] | null,
+  filters?: {
+  }[] | null,
+  conditions?: {
+  }[] | null,
+  filterable_columns?: {
+  }[] | null,
+  filterable_columns_conditions?: {
+  }[] | null,
+  permissions_agent?: {
+  }[] | null,
+  permissions_user?: {
+  }[] | null,
+  schedule?: {
+  }[] | null,
+  local_library_id?: number | null,
+  is_onlinerepository_report?: boolean | null,
+  get_reportfield_values?: string | null,
+  get_reportcondition_values?: string | null,
+  filter_lookup_values?: {
+  }[] | null,
+  report?: {
+  },
+  previous_report?: {
+  },
+  _testonly?: boolean | null,
+  _testchart?: boolean | null,
+  _loadreportonly?: boolean | null,
+  _do_ai_analysis?: boolean | null,
+  _print_preview?: boolean | null,
+  _print_generate?: boolean | null,
+  _xls_generate?: boolean | null,
+  _json_generate?: boolean | null,
+  printhtml?: string | null,
+  pdf_attachment_id?: number | null,
+  xls_attachment_id?: number | null,
+  xls_attachment_link?: string | null,
+  csv_attachment_id?: number | null,
+  csv_attachment_link?: string | null,
+  json_attachment_id?: number | null,
+  json_attachment_link?: string | null,
+  pdftemplate_id?: number | null,
+  pdftemplate_guid?: string | null,
+  pdftemplate_name?: string | null,
+  pdftemplate?: {
+  },
+  chart_base64?: string | null,
+  customise_table_html?: boolean | null,
+  report_table_html?: string | null,
+  report_table_row_html?: string | null,
+  report_table_group_html?: string | null,
+  report_table_total_html?: string | null,
+  report_table_autosize_width?: boolean | null,
+  alreadyconverted?: boolean | null,
+  invoice_id?: number | null,
+  quote_id?: number | null,
+  consignment_id?: number | null,
+  contract_id?: number | null,
+  purchase_order_id?: number | null,
+  sales_order_id?: number | null,
+  asset_id?: number | null,
+  mailcampaign_id?: number | null,
+  distributionlist_id?: number | null,
+  bookmarked?: boolean | null,
+  report_access_token?: string | null,
+  colourpallette?: string | null,
+  client_id?: number | null,
+  show_top_only?: boolean | null,
+  top_count?: number | null,
+  show_trendline?: boolean | null,
+  label_display_type?: number | null,
+  show_datavalues?: boolean | null,
+  format_values_as_currency?: boolean | null,
+  currency_symbol?: string | null,
+  series?: {
+  }[] | null,
+  colours?: {
+  }[] | null,
+  ticket_id?: number | null,
+  _warning?: string | null,
+  report_comparison?: number | null,
+  chart_comparison?: number | null,
+  _run_prompt?: boolean | null,
+  ai_prompt?: string | null,
+  ai_threadid?: string | null,
+  ai_runid?: string | null,
+  publish_type?: number | null,
+  apply_query_builder_perms?: boolean | null,
+  last_run_date?: string | null,
+  ai_user_prompt?: string | null,
+  ai_analysis?: string | null,
+  ai_analysis_generation_datetime?: string | null,
+  online_id?: number | null,
+  online_datasource_id?: number | null,
+  guide_html?: string | null,
+  client_page_size?: number | null,
+  forecast_id?: number | null,
+  show_forecast_table?: boolean | null,
+  show_forecast_chart?: boolean | null,
+  _refreshforecast?: boolean | null,
+  chart_padding?: number | null,
+  data_label_min?: number | null,
+  access_control?: {
+  }[] | null,
+  access_control_level?: number | null,
+  run_ai_analysis_before_schedule?: boolean | null,
+  reports?: {
+  }[] | null,
+  date_created?: string | null,
+  created_by?: number | null,
+  last_updated?: string | null,
+  last_updated_by?: number | null,
+  server_pagination?: boolean | null,
+  page_size?: number | null,
+  page_no?: number | null,
+  result_count?: number | null,
+  group_id?: number | null,
+  group_name?: string | null,
+  description?: string | null,
+  type?: number | null,
+  datasource_id?: number | null,
+  datasource_guid?: string | null,
+  restrictaccess?: boolean | null,
+  systemreportid?: number | null,
+  mainentity?: string | null,
+  canbeaccessedbyallusers?: boolean | null,
+  _canupdate?: boolean | null,
+  apiquery_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guid` | `string \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `intent` | `string \| null \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `sql` | `string \| null \| null` | No | — |
+| `reportingperiod` | `number \| null \| null` | No | — |
+| `availablefields` | `string \| null \| null` | No | — |
+| `selectedfields` | `string \| null \| null` | No | — |
+| `reportingperiodstartdate` | `string \| null \| null` | No | — |
+| `reportingperiodenddate` | `string \| null \| null` | No | — |
+| `reportingperioddatefield` | `string \| null \| null` | No | — |
+| `reporting_period_date_only` | `boolean \| null \| null` | No | — |
+| `sqlid` | `number \| null \| null` | No | — |
+| `charttitle` | `string \| null \| null` | No | — |
+| `xaxis` | `string \| null \| null` | No | — |
+| `yaxis` | `string \| null \| null` | No | — |
+| `xaxiscaption` | `string \| null \| null` | No | — |
+| `yaxiscaption` | `string \| null \| null` | No | — |
+| `graphorderby` | `string \| null \| null` | No | — |
+| `charttype` | `number \| null \| null` | No | — |
+| `graphorder` | `number \| null \| null` | No | — |
+| `count` | `boolean \| null \| null` | No | — |
+| `sum` | `boolean \| null \| null` | No | — |
+| `average` | `boolean \| null \| null` | No | — |
+| `averageaspercentage` | `boolean \| null \| null` | No | — |
+| `filterbarsbyfield` | `string \| null \| null` | No | — |
+| `filterbarsbyfield_allowchange` | `boolean \| null \| null` | No | — |
+| `chart_carry_forward` | `boolean \| null \| null` | No | — |
+| `cumulative_layer_size` | `boolean \| null \| null` | No | — |
+| `showgraphvalues` | `boolean \| null \| null` | No | — |
+| `client` | `string \| null \| null` | No | — |
+| `builtinid` | `boolean \| null \| null` | No | — |
+| `seriestype1` | `number \| null \| null` | No | — |
+| `seriestype2` | `number \| null \| null` | No | — |
+| `seriestype3` | `number \| null \| null` | No | — |
+| `seriestype4` | `number \| null \| null` | No | — |
+| `seriestype5` | `number \| null \| null` | No | — |
+| `yaxis1` | `string \| null \| null` | No | — |
+| `yaxis2` | `string \| null \| null` | No | — |
+| `yaxis3` | `string \| null \| null` | No | — |
+| `yaxis4` | `string \| null \| null` | No | — |
+| `yaxis5` | `string \| null \| null` | No | — |
+| `stackbars` | `boolean \| null \| null` | No | — |
+| `includesummary` | `boolean \| null \| null` | No | — |
+| `timezonename` | `string \| null \| null` | No | — |
+| `onlyshowsummaries` | `boolean \| null \| null` | No | — |
+| `usetechlink` | `boolean \| null \| null` | No | — |
+| `is_published` | `boolean \| null \| null` | No | — |
+| `published_id` | `string \| null \| null` | No | — |
+| `sqlhasdatefilter` | `boolean \| null \| null` | No | — |
+| `usesdynamicsql` | `boolean \| null \| null` | No | — |
+| `available_columns` | `object[] \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `filterable_columns` | `object[] \| null` | No | — |
+| `filterable_columns_conditions` | `object[] \| null` | No | — |
+| `permissions_agent` | `object[] \| null` | No | — |
+| `permissions_user` | `object[] \| null` | No | — |
+| `schedule` | `object[] \| null` | No | — |
+| `local_library_id` | `number \| null \| null` | No | — |
+| `is_onlinerepository_report` | `boolean \| null \| null` | No | — |
+| `get_reportfield_values` | `string \| null \| null` | No | — |
+| `get_reportcondition_values` | `string \| null \| null` | No | — |
+| `filter_lookup_values` | `object[] \| null` | No | — |
+| `report` | `object \| null` | No | A nested ReportContent record. |
+| `previous_report` | `object \| null` | No | A nested ReportContent record. |
+| `_testonly` | `boolean \| null \| null` | No | — |
+| `_testchart` | `boolean \| null \| null` | No | — |
+| `_loadreportonly` | `boolean \| null \| null` | No | — |
+| `_do_ai_analysis` | `boolean \| null \| null` | No | — |
+| `_print_preview` | `boolean \| null \| null` | No | — |
+| `_print_generate` | `boolean \| null \| null` | No | — |
+| `_xls_generate` | `boolean \| null \| null` | No | — |
+| `_json_generate` | `boolean \| null \| null` | No | — |
+| `printhtml` | `string \| null \| null` | No | — |
+| `pdf_attachment_id` | `number \| null \| null` | No | — |
+| `xls_attachment_id` | `number \| null \| null` | No | — |
+| `xls_attachment_link` | `string \| null \| null` | No | — |
+| `csv_attachment_id` | `number \| null \| null` | No | — |
+| `csv_attachment_link` | `string \| null \| null` | No | — |
+| `json_attachment_id` | `number \| null \| null` | No | — |
+| `json_attachment_link` | `string \| null \| null` | No | — |
+| `pdftemplate_id` | `number \| null \| null` | No | — |
+| `pdftemplate_guid` | `string \| null \| null` | No | — |
+| `pdftemplate_name` | `string \| null \| null` | No | — |
+| `pdftemplate` | `object \| null` | No | A nested PdfTemplate record. |
+| `chart_base64` | `string \| null \| null` | No | — |
+| `customise_table_html` | `boolean \| null \| null` | No | — |
+| `report_table_html` | `string \| null \| null` | No | — |
+| `report_table_row_html` | `string \| null \| null` | No | — |
+| `report_table_group_html` | `string \| null \| null` | No | — |
+| `report_table_total_html` | `string \| null \| null` | No | — |
+| `report_table_autosize_width` | `boolean \| null \| null` | No | — |
+| `alreadyconverted` | `boolean \| null \| null` | No | — |
+| `invoice_id` | `number \| null \| null` | No | — |
+| `quote_id` | `number \| null \| null` | No | — |
+| `consignment_id` | `number \| null \| null` | No | — |
+| `contract_id` | `number \| null \| null` | No | — |
+| `purchase_order_id` | `number \| null \| null` | No | — |
+| `sales_order_id` | `number \| null \| null` | No | — |
+| `asset_id` | `number \| null \| null` | No | — |
+| `mailcampaign_id` | `number \| null \| null` | No | — |
+| `distributionlist_id` | `number \| null \| null` | No | — |
+| `bookmarked` | `boolean \| null \| null` | No | — |
+| `colourpallette` | `string \| null \| null` | No | — |
+| `client_id` | `number \| null \| null` | No | — |
+| `show_top_only` | `boolean \| null \| null` | No | — |
+| `top_count` | `number \| null \| null` | No | — |
+| `show_trendline` | `boolean \| null \| null` | No | — |
+| `label_display_type` | `number \| null \| null` | No | — |
+| `show_datavalues` | `boolean \| null \| null` | No | — |
+| `format_values_as_currency` | `boolean \| null \| null` | No | — |
+| `currency_symbol` | `string \| null \| null` | No | — |
+| `series` | `object[] \| null` | No | — |
+| `colours` | `object[] \| null` | No | — |
+| `ticket_id` | `number \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `report_comparison` | `number \| null \| null` | No | — |
+| `chart_comparison` | `number \| null \| null` | No | — |
+| `_run_prompt` | `boolean \| null \| null` | No | — |
+| `ai_prompt` | `string \| null \| null` | No | — |
+| `ai_threadid` | `string \| null \| null` | No | — |
+| `ai_runid` | `string \| null \| null` | No | — |
+| `publish_type` | `number \| null \| null` | No | — |
+| `apply_query_builder_perms` | `boolean \| null \| null` | No | — |
+| `last_run_date` | `string \| null \| null` | No | — |
+| `ai_user_prompt` | `string \| null \| null` | No | — |
+| `ai_analysis` | `string \| null \| null` | No | — |
+| `ai_analysis_generation_datetime` | `string \| null \| null` | No | — |
+| `online_id` | `number \| null \| null` | No | — |
+| `online_datasource_id` | `number \| null \| null` | No | — |
+| `guide_html` | `string \| null \| null` | No | — |
+| `client_page_size` | `number \| null \| null` | No | — |
+| `forecast_id` | `number \| null \| null` | No | — |
+| `show_forecast_table` | `boolean \| null \| null` | No | — |
+| `show_forecast_chart` | `boolean \| null \| null` | No | — |
+| `_refreshforecast` | `boolean \| null \| null` | No | — |
+| `chart_padding` | `number \| null \| null` | No | — |
+| `data_label_min` | `number \| null \| null` | No | — |
+| `access_control` | `object[] \| null` | No | — |
+| `access_control_level` | `number \| null \| null` | No | — |
+| `run_ai_analysis_before_schedule` | `boolean \| null \| null` | No | — |
+| `reports` | `object[] \| null` | No | — |
+| `date_created` | `string \| null \| null` | No | — |
+| `created_by` | `number \| null \| null` | No | — |
+| `last_updated` | `string \| null \| null` | No | — |
+| `last_updated_by` | `number \| null \| null` | No | — |
+| `server_pagination` | `boolean \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `page_no` | `number \| null \| null` | No | — |
+| `result_count` | `number \| null \| null` | No | — |
+| `group_id` | `number \| null \| null` | No | — |
+| `group_name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `type` | `number \| null \| null` | No | — |
+| `datasource_id` | `number \| null \| null` | No | — |
+| `datasource_guid` | `string \| null \| null` | No | — |
+| `restrictaccess` | `boolean \| null \| null` | No | — |
+| `systemreportid` | `number \| null \| null` | No | — |
+| `mainentity` | `string \| null \| null` | No | — |
+| `canbeaccessedbyallusers` | `boolean \| null \| null` | No | — |
+| `_canupdate` | `boolean \| null \| null` | No | — |
+| `apiquery_id` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="available_columns full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filterable_columns full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filterable_columns_conditions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="permissions_agent full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="permissions_user full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filter_lookup_values full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_report full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="pdftemplate full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="colours full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="reports full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reports.delete`
+
+Delete a specific Report in Halo. Use this endpoint to delete one specific Report from Halo by appending that Report’s ID to the request URL. Note: Deleting a Report that does not exist returns 400 Bad Request, not 404 Not Found. If successful, returns 200 OK and the Report as it was before deletion, in the same format as GET /api/Report/&#123;id&#125;. No field confirms the deletion; a subsequent GET for the Report returns 404 Not Found.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.reports.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Report being deleted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  guid?: string | null | null,
+  id?: number | null,
+  intent?: string | null | null,
+  name?: string | null | null,
+  sql?: string | null | null,
+  reportingperiod?: number | null | null,
+  availablefields?: string | null | null,
+  selectedfields?: string | null | null,
+  reportingperiodstartdate?: string | null | null,
+  reportingperiodenddate?: string | null | null,
+  reportingperioddatefield?: string | null | null,
+  reporting_period_date_only?: boolean | null | null,
+  sqlid?: number | null | null,
+  charttitle?: string | null | null,
+  xaxis?: string | null | null,
+  yaxis?: string | null | null,
+  xaxiscaption?: string | null | null,
+  yaxiscaption?: string | null | null,
+  graphorderby?: string | null | null,
+  charttype?: number | null | null,
+  graphorder?: number | null | null,
+  count?: boolean | null | null,
+  sum?: boolean | null | null,
+  average?: boolean | null | null,
+  averageaspercentage?: boolean | null | null,
+  filterbarsbyfield?: string | null | null,
+  filterbarsbyfield_allowchange?: boolean | null | null,
+  chart_carry_forward?: boolean | null | null,
+  cumulative_layer_size?: boolean | null | null,
+  showgraphvalues?: boolean | null | null,
+  client?: string | null | null,
+  builtinid?: boolean | null | null,
+  seriestype1?: number | null | null,
+  seriestype2?: number | null | null,
+  seriestype3?: number | null | null,
+  seriestype4?: number | null | null,
+  seriestype5?: number | null | null,
+  yaxis1?: string | null | null,
+  yaxis2?: string | null | null,
+  yaxis3?: string | null | null,
+  yaxis4?: string | null | null,
+  yaxis5?: string | null | null,
+  stackbars?: boolean | null | null,
+  includesummary?: boolean | null | null,
+  timezonename?: string | null | null,
+  onlyshowsummaries?: boolean | null | null,
+  usetechlink?: boolean | null | null,
+  is_published?: boolean | null | null,
+  published_id?: string | null | null,
+  sqlhasdatefilter?: boolean | null | null,
+  usesdynamicsql?: boolean | null | null,
+  available_columns?: {
+  }[] | null | null,
+  columns?: {
+  }[] | null | null,
+  filters?: {
+  }[] | null | null,
+  conditions?: {
+  }[] | null | null,
+  filterable_columns?: {
+  }[] | null | null,
+  filterable_columns_conditions?: {
+  }[] | null | null,
+  permissions_agent?: {
+  }[] | null | null,
+  permissions_user?: {
+  }[] | null | null,
+  schedule?: {
+  }[] | null | null,
+  local_library_id?: number | null | null,
+  is_onlinerepository_report?: boolean | null | null,
+  get_reportfield_values?: string | null | null,
+  get_reportcondition_values?: string | null | null,
+  filter_lookup_values?: {
+  }[] | null | null,
+  report?: {
+  } | null,
+  previous_report?: {
+  } | null,
+  _testonly?: boolean | null | null,
+  _testchart?: boolean | null | null,
+  _loadreportonly?: boolean | null | null,
+  _do_ai_analysis?: boolean | null | null,
+  _print_preview?: boolean | null | null,
+  _print_generate?: boolean | null | null,
+  _xls_generate?: boolean | null | null,
+  _json_generate?: boolean | null | null,
+  printhtml?: string | null | null,
+  pdf_attachment_id?: number | null | null,
+  xls_attachment_id?: number | null | null,
+  xls_attachment_link?: string | null | null,
+  csv_attachment_id?: number | null | null,
+  csv_attachment_link?: string | null | null,
+  json_attachment_id?: number | null | null,
+  json_attachment_link?: string | null | null,
+  pdftemplate_id?: number | null | null,
+  pdftemplate_guid?: string | null | null,
+  pdftemplate_name?: string | null | null,
+  pdftemplate?: {
+  } | null,
+  chart_base64?: string | null | null,
+  customise_table_html?: boolean | null | null,
+  report_table_html?: string | null | null,
+  report_table_row_html?: string | null | null,
+  report_table_group_html?: string | null | null,
+  report_table_total_html?: string | null | null,
+  report_table_autosize_width?: boolean | null | null,
+  alreadyconverted?: boolean | null | null,
+  invoice_id?: number | null | null,
+  quote_id?: number | null | null,
+  consignment_id?: number | null | null,
+  contract_id?: number | null | null,
+  purchase_order_id?: number | null | null,
+  sales_order_id?: number | null | null,
+  asset_id?: number | null | null,
+  mailcampaign_id?: number | null | null,
+  distributionlist_id?: number | null | null,
+  bookmarked?: boolean | null | null,
+  colourpallette?: string | null | null,
+  client_id?: number | null | null,
+  show_top_only?: boolean | null | null,
+  top_count?: number | null | null,
+  show_trendline?: boolean | null | null,
+  label_display_type?: number | null | null,
+  show_datavalues?: boolean | null | null,
+  format_values_as_currency?: boolean | null | null,
+  currency_symbol?: string | null | null,
+  series?: {
+  }[] | null | null,
+  colours?: {
+  }[] | null | null,
+  ticket_id?: number | null | null,
+  _warning?: string | null | null,
+  report_comparison?: number | null | null,
+  chart_comparison?: number | null | null,
+  _run_prompt?: boolean | null | null,
+  ai_prompt?: string | null | null,
+  ai_threadid?: string | null | null,
+  ai_runid?: string | null | null,
+  publish_type?: number | null | null,
+  apply_query_builder_perms?: boolean | null | null,
+  last_run_date?: string | null | null,
+  ai_user_prompt?: string | null | null,
+  ai_analysis?: string | null | null,
+  ai_analysis_generation_datetime?: string | null | null,
+  online_id?: number | null | null,
+  online_datasource_id?: number | null | null,
+  guide_html?: string | null | null,
+  client_page_size?: number | null | null,
+  forecast_id?: number | null | null,
+  show_forecast_table?: boolean | null | null,
+  show_forecast_chart?: boolean | null | null,
+  _refreshforecast?: boolean | null | null,
+  chart_padding?: number | null | null,
+  data_label_min?: number | null | null,
+  access_control?: {
+  }[] | null | null,
+  access_control_level?: number | null | null,
+  run_ai_analysis_before_schedule?: boolean | null | null,
+  reports?: {
+  }[] | null | null,
+  date_created?: string | null | null,
+  created_by?: number | null | null,
+  last_updated?: string | null | null,
+  last_updated_by?: number | null | null,
+  server_pagination?: boolean | null | null,
+  page_size?: number | null | null,
+  page_no?: number | null | null,
+  result_count?: number | null | null,
+  group_id?: number | null | null,
+  group_name?: string | null | null,
+  description?: string | null | null,
+  type?: number | null | null,
+  datasource_id?: number | null | null,
+  datasource_guid?: string | null | null,
+  restrictaccess?: boolean | null | null,
+  systemreportid?: number | null | null,
+  mainentity?: string | null | null,
+  canbeaccessedbyallusers?: boolean | null | null,
+  _canupdate?: boolean | null | null,
+  apiquery_id?: number | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`reports.get`
+
+Retrieve all information on a Report in Halo. Use this endpoint to retrieve all information on one specific Report in Halo by appending that Report’s ID to the request URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.reports.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Report being retrieved |
+| `client_id` | `number` | No | — |
+| `clientname` | `string` | No | — |
+| `dashboard_id` | `number` | No | — |
+| `dashboard_published_id` | `string` | No | — |
+| `dontloadsystemreport` | `boolean` | No | — |
+| `getcompositetoken` | `boolean` | No | — |
+| `includedetails` | `boolean` | No | Whether to return related data not returned by default, such as `permissions_agent`, `schedule` and `pdftemplate_name` |
+| `invoice_id` | `number` | No | — |
+| `loadreport` | `boolean` | No | Whether to run the Report and return its results in `report`, with `result_count` |
+| `report_access_token` | `string` | No | — |
+| `reportingperiod` | `number` | No | — |
+| `reportingperiodenddate` | `string` | No | — |
+| `reportingperiodstartdate` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guid` | `string \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `intent` | `string \| null \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `sql` | `string \| null \| null` | No | — |
+| `reportingperiod` | `number \| null \| null` | No | — |
+| `availablefields` | `string \| null \| null` | No | — |
+| `selectedfields` | `string \| null \| null` | No | — |
+| `reportingperiodstartdate` | `string \| null \| null` | No | — |
+| `reportingperiodenddate` | `string \| null \| null` | No | — |
+| `reportingperioddatefield` | `string \| null \| null` | No | — |
+| `reporting_period_date_only` | `boolean \| null \| null` | No | — |
+| `sqlid` | `number \| null \| null` | No | — |
+| `charttitle` | `string \| null \| null` | No | — |
+| `xaxis` | `string \| null \| null` | No | — |
+| `yaxis` | `string \| null \| null` | No | — |
+| `xaxiscaption` | `string \| null \| null` | No | — |
+| `yaxiscaption` | `string \| null \| null` | No | — |
+| `graphorderby` | `string \| null \| null` | No | — |
+| `charttype` | `number \| null \| null` | No | — |
+| `graphorder` | `number \| null \| null` | No | — |
+| `count` | `boolean \| null \| null` | No | — |
+| `sum` | `boolean \| null \| null` | No | — |
+| `average` | `boolean \| null \| null` | No | — |
+| `averageaspercentage` | `boolean \| null \| null` | No | — |
+| `filterbarsbyfield` | `string \| null \| null` | No | — |
+| `filterbarsbyfield_allowchange` | `boolean \| null \| null` | No | — |
+| `chart_carry_forward` | `boolean \| null \| null` | No | — |
+| `cumulative_layer_size` | `boolean \| null \| null` | No | — |
+| `showgraphvalues` | `boolean \| null \| null` | No | — |
+| `client` | `string \| null \| null` | No | — |
+| `builtinid` | `boolean \| null \| null` | No | — |
+| `seriestype1` | `number \| null \| null` | No | — |
+| `seriestype2` | `number \| null \| null` | No | — |
+| `seriestype3` | `number \| null \| null` | No | — |
+| `seriestype4` | `number \| null \| null` | No | — |
+| `seriestype5` | `number \| null \| null` | No | — |
+| `yaxis1` | `string \| null \| null` | No | — |
+| `yaxis2` | `string \| null \| null` | No | — |
+| `yaxis3` | `string \| null \| null` | No | — |
+| `yaxis4` | `string \| null \| null` | No | — |
+| `yaxis5` | `string \| null \| null` | No | — |
+| `stackbars` | `boolean \| null \| null` | No | — |
+| `includesummary` | `boolean \| null \| null` | No | — |
+| `timezonename` | `string \| null \| null` | No | — |
+| `onlyshowsummaries` | `boolean \| null \| null` | No | — |
+| `usetechlink` | `boolean \| null \| null` | No | — |
+| `is_published` | `boolean \| null \| null` | No | — |
+| `published_id` | `string \| null \| null` | No | — |
+| `sqlhasdatefilter` | `boolean \| null \| null` | No | — |
+| `usesdynamicsql` | `boolean \| null \| null` | No | — |
+| `available_columns` | `object[] \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `conditions` | `object[] \| null` | No | — |
+| `filterable_columns` | `object[] \| null` | No | — |
+| `filterable_columns_conditions` | `object[] \| null` | No | — |
+| `permissions_agent` | `object[] \| null` | No | — |
+| `permissions_user` | `object[] \| null` | No | — |
+| `schedule` | `object[] \| null` | No | — |
+| `local_library_id` | `number \| null \| null` | No | — |
+| `is_onlinerepository_report` | `boolean \| null \| null` | No | — |
+| `get_reportfield_values` | `string \| null \| null` | No | — |
+| `get_reportcondition_values` | `string \| null \| null` | No | — |
+| `filter_lookup_values` | `object[] \| null` | No | — |
+| `report` | `object \| null` | No | A nested ReportContent record. |
+| `previous_report` | `object \| null` | No | A nested ReportContent record. |
+| `_testonly` | `boolean \| null \| null` | No | — |
+| `_testchart` | `boolean \| null \| null` | No | — |
+| `_loadreportonly` | `boolean \| null \| null` | No | — |
+| `_do_ai_analysis` | `boolean \| null \| null` | No | — |
+| `_print_preview` | `boolean \| null \| null` | No | — |
+| `_print_generate` | `boolean \| null \| null` | No | — |
+| `_xls_generate` | `boolean \| null \| null` | No | — |
+| `_json_generate` | `boolean \| null \| null` | No | — |
+| `printhtml` | `string \| null \| null` | No | — |
+| `pdf_attachment_id` | `number \| null \| null` | No | — |
+| `xls_attachment_id` | `number \| null \| null` | No | — |
+| `xls_attachment_link` | `string \| null \| null` | No | — |
+| `csv_attachment_id` | `number \| null \| null` | No | — |
+| `csv_attachment_link` | `string \| null \| null` | No | — |
+| `json_attachment_id` | `number \| null \| null` | No | — |
+| `json_attachment_link` | `string \| null \| null` | No | — |
+| `pdftemplate_id` | `number \| null \| null` | No | — |
+| `pdftemplate_guid` | `string \| null \| null` | No | — |
+| `pdftemplate_name` | `string \| null \| null` | No | — |
+| `pdftemplate` | `object \| null` | No | A nested PdfTemplate record. |
+| `chart_base64` | `string \| null \| null` | No | — |
+| `customise_table_html` | `boolean \| null \| null` | No | — |
+| `report_table_html` | `string \| null \| null` | No | — |
+| `report_table_row_html` | `string \| null \| null` | No | — |
+| `report_table_group_html` | `string \| null \| null` | No | — |
+| `report_table_total_html` | `string \| null \| null` | No | — |
+| `report_table_autosize_width` | `boolean \| null \| null` | No | — |
+| `alreadyconverted` | `boolean \| null \| null` | No | — |
+| `invoice_id` | `number \| null \| null` | No | — |
+| `quote_id` | `number \| null \| null` | No | — |
+| `consignment_id` | `number \| null \| null` | No | — |
+| `contract_id` | `number \| null \| null` | No | — |
+| `purchase_order_id` | `number \| null \| null` | No | — |
+| `sales_order_id` | `number \| null \| null` | No | — |
+| `asset_id` | `number \| null \| null` | No | — |
+| `mailcampaign_id` | `number \| null \| null` | No | — |
+| `distributionlist_id` | `number \| null \| null` | No | — |
+| `bookmarked` | `boolean \| null \| null` | No | — |
+| `colourpallette` | `string \| null \| null` | No | — |
+| `client_id` | `number \| null \| null` | No | — |
+| `show_top_only` | `boolean \| null \| null` | No | — |
+| `top_count` | `number \| null \| null` | No | — |
+| `show_trendline` | `boolean \| null \| null` | No | — |
+| `label_display_type` | `number \| null \| null` | No | — |
+| `show_datavalues` | `boolean \| null \| null` | No | — |
+| `format_values_as_currency` | `boolean \| null \| null` | No | — |
+| `currency_symbol` | `string \| null \| null` | No | — |
+| `series` | `object[] \| null` | No | — |
+| `colours` | `object[] \| null` | No | — |
+| `ticket_id` | `number \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `report_comparison` | `number \| null \| null` | No | — |
+| `chart_comparison` | `number \| null \| null` | No | — |
+| `_run_prompt` | `boolean \| null \| null` | No | — |
+| `ai_prompt` | `string \| null \| null` | No | — |
+| `ai_threadid` | `string \| null \| null` | No | — |
+| `ai_runid` | `string \| null \| null` | No | — |
+| `publish_type` | `number \| null \| null` | No | — |
+| `apply_query_builder_perms` | `boolean \| null \| null` | No | — |
+| `last_run_date` | `string \| null \| null` | No | — |
+| `ai_user_prompt` | `string \| null \| null` | No | — |
+| `ai_analysis` | `string \| null \| null` | No | — |
+| `ai_analysis_generation_datetime` | `string \| null \| null` | No | — |
+| `online_id` | `number \| null \| null` | No | — |
+| `online_datasource_id` | `number \| null \| null` | No | — |
+| `guide_html` | `string \| null \| null` | No | — |
+| `client_page_size` | `number \| null \| null` | No | — |
+| `forecast_id` | `number \| null \| null` | No | — |
+| `show_forecast_table` | `boolean \| null \| null` | No | — |
+| `show_forecast_chart` | `boolean \| null \| null` | No | — |
+| `_refreshforecast` | `boolean \| null \| null` | No | — |
+| `chart_padding` | `number \| null \| null` | No | — |
+| `data_label_min` | `number \| null \| null` | No | — |
+| `access_control` | `object[] \| null` | No | — |
+| `access_control_level` | `number \| null \| null` | No | — |
+| `run_ai_analysis_before_schedule` | `boolean \| null \| null` | No | — |
+| `reports` | `object[] \| null` | No | — |
+| `date_created` | `string \| null \| null` | No | — |
+| `created_by` | `number \| null \| null` | No | — |
+| `last_updated` | `string \| null \| null` | No | — |
+| `last_updated_by` | `number \| null \| null` | No | — |
+| `server_pagination` | `boolean \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `page_no` | `number \| null \| null` | No | — |
+| `result_count` | `number \| null \| null` | No | — |
+| `group_id` | `number \| null \| null` | No | — |
+| `group_name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `type` | `number \| null \| null` | No | — |
+| `datasource_id` | `number \| null \| null` | No | — |
+| `datasource_guid` | `string \| null \| null` | No | — |
+| `restrictaccess` | `boolean \| null \| null` | No | — |
+| `systemreportid` | `number \| null \| null` | No | — |
+| `mainentity` | `string \| null \| null` | No | — |
+| `canbeaccessedbyallusers` | `boolean \| null \| null` | No | — |
+| `_canupdate` | `boolean \| null \| null` | No | — |
+| `apiquery_id` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="available_columns full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filterable_columns full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filterable_columns_conditions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="permissions_agent full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="permissions_user full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filter_lookup_values full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="previous_report full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="pdftemplate full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="series full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="colours full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="reports full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Retrieve a list of Reports in Halo. Use this endpoint to retrieve a list of Reports in Halo. Note: By default, the response returns the first 50 Reports, sorted by name, and record_count shows the number returned. To retrieve all Reports, use count, or paginate with pageinate, page_size and page_no together. When paginating, record_count shows the total number of Reports, and results are sorted by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentrestriction` | `number` | No | — |
+| `chartonly` | `boolean` | No | Set to true to return only Reports with charts |
+| `clientname` | `string` | No | — |
+| `count` | `number` | No | Sets the maximum number of Reports to return; Not compatible with pagination |
+| `includepublished` | `boolean` | No | — |
+| `order` | `string` | No | Name of the field to sort by; Ascending by default |
+| `order2` | `string` | No | — |
+| `order3` | `string` | No | — |
+| `order4` | `string` | No | — |
+| `order5` | `string` | No | — |
+| `orderdesc` | `boolean` | No | Set to true to return records in descending order; Used with `order` |
+| `orderdesc2` | `boolean` | No | — |
+| `orderdesc3` | `boolean` | No | — |
+| `orderdesc4` | `boolean` | No | — |
+| `orderdesc5` | `boolean` | No | — |
+| `page_no` | `number` | No | Set the page number to return; Must be supplied with `pageinate` and `page_size` |
+| `page_size` | `number` | No | Set the number of records to be returned per page; Must be supplied with `pageinate` and `page_no` |
+| `pageinate` | `boolean` | No | Set to true to return the response in pages; Must be supplied with `page_size` and `page_no` |
+| `reportgroup_id` | `number` | No | Returns only Reports in the Report Group with this Halo ID |
+| `search` | `string` | No | Returns Reports matching the search text |
+| `type` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_no` | `number \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `record_count` | `number \| null` | No | — |
+| `reports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  id?: number | null,
+  intent?: string | null | null,
+  name?: string | null | null,
+  group_id?: number | null | null,
+  group_name?: string | null | null,
+  description?: string | null | null,
+  type?: number | null | null,
+  datasource_id?: number | null | null,
+  datasource_guid?: string | null | null,
+  restrictaccess?: boolean | null | null,
+  systemreportid?: number | null | null,
+  mainentity?: string | null | null,
+  canbeaccessedbyallusers?: boolean | null | null,
+  _canupdate?: boolean | null | null,
+  apiquery_id?: number | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

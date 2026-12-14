@@ -1,0 +1,398 @@
+---
+title: "Linear API: Project Relations"
+sidebarTitle: "Project Relations"
+description: "Linear API reference for Project Relations: 5 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectRelations.create`
+
+Creates a dependency between two different projects using date or milestone anchors.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectRelations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The project relation to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  anchorType: string,
+  id?: string | null,
+  projectId: string,
+  projectMilestoneId?: string | null,
+  relatedAnchorType: string,
+  relatedProjectId: string,
+  relatedProjectMilestoneId?: string | null,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `projectRelation` | `object \| null` | No | The project relation that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="projectRelation full type">
+
+```text
+{
+  anchorType?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  id?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  projectMilestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  relatedAnchorType?: string | null,
+  relatedProject?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  relatedProjectMilestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projectRelations.delete`
+
+Deletes the dependency without deleting either project or milestone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.projectRelations.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the project relation to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`projectRelations.get`
+
+Returns a single project relation by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.projectRelations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The UUID of the project relation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anchorType` | `string \| null` | No | The source endpoint: start for the project’s start date, end for its target date, or milestone for projectMilestone. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `project` | `object \| null` | No | The source project in the dependency relation. |
+| `projectMilestone` | `object \| null` | No | The specific milestone within the source project that the relation is anchored to. Null if the relation applies to the project as a whole. |
+| `relatedAnchorType` | `string \| null` | No | The related endpoint: start for the project’s start date, end for its target date, or milestone for relatedProjectMilestone. |
+| `relatedProject` | `object \| null` | No | The target project in the dependency relation. |
+| `relatedProjectMilestone` | `object \| null` | No | The specific milestone within the target project that the relation is anchored to. Null if the relation applies to the target project as a whole. |
+| `type` | `string \| null` | No | The relation type. Currently always dependency. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `user` | `object \| null` | No | The user who last created or modified the relation. Null if the user has been deleted. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projectMilestone full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relatedProject full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relatedProjectMilestone full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectRelations.list`
+
+Returns all project dependency relations in the workspace. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.projectRelations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  anchorType?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  id?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  projectMilestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  relatedAnchorType?: string | null,
+  relatedProject?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  relatedProjectMilestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectRelations.update`
+
+Updates the supplied dependency fields and validates both project endpoints.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectRelations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the project relation to update. |
+| `input` | `object` | Yes | The properties of the project relation to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  anchorType?: string | null,
+  projectId?: string | null,
+  projectMilestoneId?: string | null,
+  relatedAnchorType?: string | null,
+  relatedProjectId?: string | null,
+  relatedProjectMilestoneId?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `projectRelation` | `object \| null` | No | The project relation that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="projectRelation full type">
+
+```text
+{
+  anchorType?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  id?: string | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  projectMilestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  relatedAnchorType?: string | null,
+  relatedProject?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  relatedProjectMilestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

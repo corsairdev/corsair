@@ -1,0 +1,639 @@
+---
+title: "SimpleLocalize API: Translation Keys"
+sidebarTitle: "Translation Keys"
+description: "SimpleLocalize API reference for Translation Keys: 13 `simplelocalize.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SimpleLocalize API reference](/plugins/simplelocalize/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`translationKeys.create`
+
+Creates a translation key in the project; fails if the key already exists in that namespace. namespace (default namespace when omitted), description (editable in the editor) and codeDescription (read-only there) are optional, up to 500 characters each; charactersLimit caps translation length.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.create({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	description: 'Label of the pay button on the checkout page',
+	charactersLimit: 24,
+	tags: ['checkout'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `description` | `string` | No | — |
+| `codeDescription` | `string` | No | — |
+| `charactersLimit` | `number` | No | — |
+| `lock` | `boolean` | No | — |
+| `deprecated` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `attributes` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## createMany
+
+`translationKeys.createMany`
+
+Creates up to 100 translation keys in one call, each as in translationKeys.create. Keys that already exist don't fail the call: the answer lists the failures.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.createMany({
+	translationKeys: [{ key: 'checkout.pay_button', namespace: 'checkout' }, { key: 'checkout.total', namespace: 'checkout' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translationKeys` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="translationKeys full type">
+
+```text
+{
+  key: string,
+  namespace?: string,
+  description?: string,
+  codeDescription?: string,
+  charactersLimit?: number,
+  lock?: boolean,
+  deprecated?: boolean,
+  tags?: string[],
+  attributes?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  failures?: {
+    entry?: {
+      key?: string | null,
+      language?: string | null,
+      text?: string | null,
+      customerId?: string | null,
+      namespace?: string | null,
+      reviewStatus?: string | null
+    } | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`translationKeys.delete`
+
+Deletes a translation key, found by key and namespace, with its translations in every language.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.translationKeys.delete({ key: 'checkout.pay_button' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteById
+
+`translationKeys.deleteById`
+
+Deletes a translation key by ID, with its translations in every language. Fails if the key doesn't exist.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.translationKeys.deleteById({ id: 'tk_8f3k2m9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`translationKeys.deleteMany`
+
+Deletes up to 100 translation keys (key and namespace each) with their translations. Missing keys don't fail the call: the answer lists the failures.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.translationKeys.deleteMany({
+	translationKeys: [{ key: 'checkout.pay_button' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translationKeys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="translationKeys full type">
+
+```text
+{
+  key: string,
+  namespace?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  failures?: {
+    entry?: {
+      key?: string | null,
+      language?: string | null,
+      text?: string | null,
+      customerId?: string | null,
+      namespace?: string | null,
+      reviewStatus?: string | null
+    } | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`translationKeys.get`
+
+Returns one translation key by key and namespace (empty namespace when omitted) with its metadata: description, code description, character limit, tags, lock, screenshots and last seen date.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.get({ key: 'checkout.pay_button' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  namespace?: string | null,
+  description?: string | null,
+  codeDescription?: string | null,
+  createdAt?: string | null,
+  createdSource?: string | null,
+  lastSeenAt?: string | null,
+  lastSeenSource?: string | null,
+  charactersLimit?: number | null,
+  tags?: {
+    name?: string | null,
+    color?: string | null
+  }[] | null,
+  deprecated?: boolean | null,
+  attributes?: Record<string, any> | null,
+  codeReferences?: string[] | null,
+  codeReferencesCount?: number | null,
+  screenshotUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`translationKeys.list`
+
+Lists the project's translation keys with their metadata (description, code description, character limit, tags, lock, screenshots, last seen), filtered by exact key or namespace (case-sensitive). Page size defaults to 100, at most 2,500. Paged with page (from 0) and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | No | — |
+| `namespace` | `string` | No | — |
+| `sort` | `last_seen_at \| modified_at \| created_at \| deprecated_at` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | Message |
+| `status` | `number \| null` | No | Status code |
+| `data` | `object[] \| null` | No | Response data |
+| `pageDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  namespace?: string | null,
+  description?: string | null,
+  codeDescription?: string | null,
+  createdAt?: string | null,
+  createdSource?: string | null,
+  lastSeenAt?: string | null,
+  lastSeenSource?: string | null,
+  charactersLimit?: number | null,
+  deprecated?: boolean | null,
+  attributes?: Record<string, any> | null,
+  codeReferences?: string[] | null,
+  codeReferencesCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageDetails full type">
+
+```text
+{
+  totalElements?: number | null,
+  totalPages?: number | null,
+  currentPage?: number | null,
+  hasNext?: boolean | null,
+  first?: boolean | null,
+  last?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`translationKeys.listAll`
+
+Lists every translation key of the project with only its ID, key and namespace, without paging. id narrows it to one key.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  namespace?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`translationKeys.update`
+
+Updates a translation key found by its current key and namespace: bodyKey and bodyNamespace rename or move it; description and code description (500 characters each), character limit (-1 clears it), tags, attributes, code references, deprecated, or lock: true to stop changes to it. Fails if the key doesn't exist or the new key and namespace are taken.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.update({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	description: 'Label of the pay button on the checkout page',
+	tags: ['checkout'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `bodyKey` | `string` | No | — |
+| `bodyNamespace` | `string` | No | — |
+| `description` | `string` | No | — |
+| `codeDescription` | `string` | No | — |
+| `charactersLimit` | `number` | No | — |
+| `deprecated` | `boolean` | No | — |
+| `lock` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `attributes` | `Record<string, any>` | No | — |
+| `codeReferences` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateById
+
+`translationKeys.updateById`
+
+Updates a translation key by its ID (translationKeys.listAll): key, namespace, description, code description or character limit (-1 clears it). Null and empty fields are left as they are. Fails if the new key and namespace are taken.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.updateById({ id: 'tk_8f3k2m9q', charactersLimit: 24 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `key` | `string` | No | — |
+| `namespace` | `string` | No | — |
+| `description` | `string` | No | — |
+| `codeDescription` | `string` | No | — |
+| `charactersLimit` | `number` | No | — |
+| `deprecated` | `boolean` | No | — |
+| `lock` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `attributes` | `Record<string, any>` | No | — |
+| `codeReferences` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateDescription
+
+`translationKeys.updateDescription`
+
+Sets the editor description of a translation key found by key and namespace; description '' clears it (null is not accepted). Up to 500 characters.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.updateDescription({ key: 'checkout.pay_button', namespace: 'checkout', description: 'Shown on the last checkout step' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## uploadScreenshot
+
+`translationKeys.uploadScreenshot`
+
+Attaches a screenshot (base64 PNG or JPEG, up to 2 MB) to a translation key found by key and namespace, replacing any screenshot it had. Fails if the key doesn't exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.uploadScreenshot({ key: 'checkout.pay_button', namespace: 'checkout', base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `base64` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## uploadScreenshotFile
+
+`translationKeys.uploadScreenshotFile`
+
+Attaches a screenshot file (multipart, PNG or JPEG, up to 4 MB) to a translation key found by key and namespace, replacing any screenshot it had. Fails if the key doesn't exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.uploadScreenshotFile({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'checkout-page.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+

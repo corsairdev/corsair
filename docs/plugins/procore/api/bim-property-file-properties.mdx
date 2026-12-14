@@ -1,0 +1,91 @@
+---
+title: "Procore API: Bim Property File Properties"
+sidebarTitle: "Bim Property File Properties"
+description: "Procore API reference for Bim Property File Properties: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`bimPropertyFileProperties.list`
+
+List BIM Property File Properties. Lists properties from a specific BIM Property File. A BIM Property File is a resource that represents a 3d-model database. For models published to the Models tool, the property file id can be found in BIM Model Revision (https://developers.procore.com/reference/rest/v1/bim-model-revisions?version=1.0#show-bim-model-revision) object_definition -&gt; id. For models uploaded and extracted with Procore Documents, the property file id can be found in BIM File Extraction (https://developers.procore.com/reference/rest/v1/bim-file-extractions?version=1.0#show-bim-file-extraction) extraction_items -&gt; artifact -&gt; properties -&gt; id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bimPropertyFileProperties.list({ id: 539866, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | BIM Property File ID. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `object_search_id` | `number` | No | ID of a BIM Object Search to filter the returned objects by. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  object_id?: number[],
+  category?: string[],
+  name?: string[],
+  value?: string[],
+  query?: string,
+  curated_list?: boolean,
+  has_uom?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    object_id?: number | string | null,
+    category?: string | number | null,
+    name?: string | number | null,
+    typed_value?: string | number | null,
+    uom?: string | number | null | null,
+    value?: string | number | null
+  } | {
+    object_id?: number | string | null,
+    category?: string | number | null,
+    name?: string | number | null,
+    typed_value?: number | string | null,
+    uom?: string | number | null | null,
+    value?: string | number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

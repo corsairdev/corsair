@@ -1,0 +1,247 @@
+---
+title: "Unipile API: Inboxes"
+sidebarTitle: "Inboxes"
+description: "Unipile API reference for Inboxes: 3 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`inboxes.list`
+
+List a LinkedIn account's inboxes (Classic, Sales Navigator, Recruiter, company pages). Only a product's primary inbox (e.g. CLASSIC_PRIMARY) can start chats
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.inboxes.list({ account_id: 'acc_9f2c1d7e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  description?: string | null,
+  disabled: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChats
+
+`inboxes.listChats`
+
+List the chats in one LinkedIn inbox, newest first. This is how LinkedIn chats are listed (chats.list covers the other providers); Classic and Sales Navigator page by offset, Recruiter by cursor
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.inboxes.listChats({ account_id: 'acc_9f2c1d7e', inbox_id: 'CLASSIC_PRIMARY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | ID of the Inbox to retrieve Chats from. Use List all Inboxes to get the ID of an inbox. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `type` | `1to1 \| group \| channel` | No | — |
+| `before` | `string` | No | — |
+| `after` | `string` | No | — |
+| `is_archived` | `boolean` | No | — |
+| `is_unread` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  name: string,
+  label?: string | null,
+  description?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  image_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_message_timestamp?: string | null,
+  muted_until: string | boolean,
+  creator_id?: string | null,
+  user_id?: string | null,
+  is_group: boolean,
+  is_1to1: boolean,
+  is_channel: boolean,
+  type: string,
+  is_pinned: boolean,
+  is_readonly: boolean,
+  is_archived: boolean,
+  folders: string[],
+  participants_count?: number | null,
+  unread_count: number,
+  restrictions?: string[] | null,
+  last_message?: Record<string, any> | null,
+  provider: string,
+  specifics?: any | null,
+  user?: Record<string, any> | null,
+  participants?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startChat
+
+`inboxes.startChat`
+
+Start a LinkedIn chat from a primary inbox (e.g. CLASSIC_PRIMARY) by sending the first message; an existing 1-to-1 chat just gets it. InMail spends credits; Sales Navigator needs a subject. Never retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.inboxes.startChat({ account_id: 'acc_9f2c1d7e', inbox_id: 'CLASSIC_PRIMARY', users_ids: ['ACoAAB1cDeFgHiJkLmNoPqRsTuVwXyZ0123456'], text: 'Thanks for connecting, Maya!' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | ID of the Inbox to start the Chat in. Use List all Inboxes to get the ID of an inbox. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `text` | `string` | Yes | The textual content of the first message to be sent in the chat. It's recommended not to use HTML or Markdown. Use empty string to start a chat without a message (if supported by the provider). |
+| `name` | `string` | No | A custom name for the chat. Some providers allow custom names only on groups. Default is made of participant names. |
+| `users_ids` | `string[] \| string` | Yes | Participant(s) of the chat. To start a 1to1 chat, pass a single user id as a string. To start a group, pass an array of user ids. Passing an array with a single user id will attempt to start a group with that user only. |
+| `attachments` | `object[]` | No | The list of attachments (uploaded files or a shared post or job) to be sent with the message. |
+| `specifics` | `object` | No | Object containing provider-specific chat data. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  content: string,
+  content_type: string,
+  filename: string,
+  metadata?: {
+    duration?: number
+  },
+  send_mode?: file | native,
+  voice_note?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="specifics full type">
+
+```text
+{
+  linkedin?: {
+    classic?: {
+      inmail?: boolean,
+      company_topic?: SERVICE_REQUEST | REQUEST_A_DEMO | SUPPORT | CAREERS | OTHER,
+      relation_request_id?: string,
+      applicant?: {
+        id: string,
+        messaging_token: string
+      },
+      shared_content?: {
+        type: POST | JOB_POSTING,
+        id: string
+      }
+    },
+    sales_navigator?: {
+      subject: string
+    },
+    recruiter?: {
+      subject: string,
+      signature: string,
+      visibility?: PUBLIC | PRIVATE | PROJECT,
+      intent?: HIRE_FOR_CLIENT | HIRE_FOR_OWN_COMPANY,
+      send_as?: INMAIL | EMAIL,
+      email?: string,
+      channel_type?: CAREER_SITE | MANUAL_IMPORT | INTERNAL_CANDIDATES | RECRUITER_SEARCH | REFERRAL | JOB_POSTING_RECOMMENDED_MATCHES | AUTOMATED_SOURCING | JOB_POSTING,
+      follow_up?: {
+        subject: string,
+        text: string,
+        attachments?: {
+          content: any,
+          content_type: any,
+          filename: any,
+          metadata?: any,
+          send_mode?: any,
+          voice_note?: any
+        }[],
+        scheduled_for: {
+          days: any,
+          timezone?: any
+        } | {
+          weeks: any,
+          timezone?: any
+        }
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `chat_id` | `string` | Yes | The ID of the started chat. |
+| `message_id` | `any` | Yes | The ID of the message sent. Some providers send attachments separately from the text content, which can result in multiple sent message IDs. |
+
+
+
+---
+

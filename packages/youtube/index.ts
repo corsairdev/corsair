@@ -14,7 +14,8 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	CaptionsEndpoints,
 	ChannelsEndpoints,
@@ -141,7 +142,7 @@ export type YoutubeBoundWebhooks = BindWebhooks<YoutubeWebhooks>;
 // ── Plugin Options ────────────────────────────────────────────────────────────
 
 export type YoutubePluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/** Optional access token (overrides key manager) */
 	key?: string;
 	/** Optional webhook secret for signature verification */
@@ -655,6 +656,9 @@ export const youtubeAuthConfig = {
 	oauth_2: {
 		account: ['channel_id'] as const,
 	},
+	managed: {
+		account: ['channel_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 // ── Plugin Types ──────────────────────────────────────────────────────────────
@@ -689,6 +693,19 @@ export function youtube<const T extends YoutubePluginOptions>(
 	return {
 		id: 'youtube',
 		authConfig: youtubeAuthConfig,
+		oauthConfig: {
+			providerName: 'Google',
+			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+			tokenUrl: 'https://oauth2.googleapis.com/token',
+			scopes: [
+				// The one scope every method here accepts. comments.*, commentThreads.*
+				// and captions.* take no other user scope, and it also covers
+				// videos.insert and thumbnails.set, so youtube and youtube.upload
+				// would add nothing.
+				'https://www.googleapis.com/auth/youtube.force-ssl',
+			],
+			authParams: { access_type: 'offline', prompt: 'consent' },
+		},
 		schema: YoutubeSchema,
 		options,
 		hooks: options.hooks,
@@ -722,12 +739,17 @@ export function youtube<const T extends YoutubePluginOptions>(
 				return options.key;
 			}
 
+			// Google access tokens last an hour: refresh through the stored
+			// refresh token (or Hub, when it holds the client secret).
 			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
-				const res = await ctx.keys.get_access_token();
-				if (!res) {
-					throw new AuthMissingError('youtube', 'oauth_2');
-				}
-				return res;
+				return getOAuthAccessToken(ctx, {
+					plugin: 'youtube',
+					tokenUrl: 'https://oauth2.googleapis.com/token',
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'youtube');
 			}
 
 			throw new AuthMissingError('youtube', 'oauth_2');

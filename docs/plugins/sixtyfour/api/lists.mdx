@@ -1,0 +1,223 @@
+---
+title: "Sixtyfour API: Lists"
+sidebarTitle: "Lists"
+description: "Sixtyfour API reference for Lists: 5 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createList
+
+`lists.createList`
+
+Creates a fixed list of people or companies from IDs, a file or search results.
+
+**Risk:** `write`
+
+```ts
+await corsair.sixtyfour.api.lists.createList({
+	name: 'Existing customers',
+	entity_type: 'people',
+	from: {
+		ids: ['saarthshah'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | — |
+| `entity_type` | `people \| companies` | Yes | Kind of records to save: people or companies. |
+| `name` | `string` | Yes | Name of the list. |
+| `from` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  ids?: string[] | null,
+  input_file_id?: string | null,
+  job_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | List identifier, as returned when the list is created. |
+| `job_id` | `string \| null` | No | Job building the list. Poll this Job until it finishes. |
+| `status` | `string \| null` | No | Current list status: building, ready or failed. |
+
+
+
+---
+
+## deleteList
+
+`lists.deleteList`
+
+Deletes a list. Source files and searches stay unchanged.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sixtyfour.api.lists.deleteList({ list_id: 'list_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | List identifier, as returned when the list is created. |
+| `deleted` | `boolean \| null` | No | If true, the list is deleted. If false, it remains available. |
+
+
+
+---
+
+## getList
+
+`lists.getList`
+
+Returns a list's size and build status.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.lists.getList({ list_id: 'list_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | List identifier, as returned when the list is created. |
+| `name` | `string \| null` | No | Name of the list. |
+| `entity_type` | `string \| null` | No | Kind of records in the list: people or companies. |
+| `status` | `string \| null` | No | Current list status: building, ready or failed. |
+| `size` | `number \| null \| null` | No | Number of records in the list, when available. |
+| `source_type` | `string \| null` | No | How the list was created. |
+| `source_total_available` | `number \| null \| null` | No | Number of records available from the source, when known. |
+| `id_column` | `string \| null \| null` | No | Column containing record identifiers when the source is a file. |
+| `unresolved_count` | `number \| null \| null` | No | Input records that could not be matched, when known. |
+| `error_message` | `string \| null \| null` | No | Explanation of a failed list build, when available. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+
+
+
+---
+
+## listLists
+
+`lists.listLists`
+
+Lists saved lists your team can access.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.lists.listLists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Defaults to 20. |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Lists in this page. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  list_id?: string | null,
+  name?: string | null,
+  entity_type?: string | null,
+  status?: string | null,
+  size?: number | null | null,
+  source_type?: string | null,
+  source_total_available?: number | null | null,
+  id_column?: string | null | null,
+  unresolved_count?: number | null | null,
+  error_message?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRows
+
+`lists.listRows`
+
+Lists the people or company IDs in a saved list.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.lists.listRows({ list_id: 'list_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | — |
+| `page_size` | `number` | No | Defaults to 100. |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `string[] \| null` | No | Record identifiers in this page. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+
+
+---
+

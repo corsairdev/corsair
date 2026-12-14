@@ -1,0 +1,405 @@
+---
+title: "AgentPhone API: Sip Trunks"
+sidebarTitle: "Sip Trunks"
+description: "AgentPhone API reference for Sip Trunks: 5 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sipTrunks.create`
+
+Create a SIP trunk for routing your numbers' calls to your own SIP infrastructure.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.sipTrunks.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `name` | `string` | Yes | Display name. |
+| `provider` | `string` | No | Omit for a standard trunk; the account's telephony configuration determines the backing carrier. Send "imessage" to create a trunk for iMessage numbers instead (requires enablement). |
+| `encrypted` | `boolean` | No | TLS signaling + SRTP media. Disabling it is supported only on some account configurations; iMessage-number trunks are always encrypted. |
+| `transfers` | `all \| sip \| none` | No | Which transfers the trunk allows. |
+| `transfer_caller_id` | `transferee \| transferor` | No | Alias of "transfer_caller_id"; send one or the other. |
+| `transferCallerId` | `transferee \| transferor` | No | Alias of "transfer_caller_id"; send one or the other. |
+| `origination` | `object \| null` | No | Where inbound calls to this trunk are delivered. Can also be set later via PATCH. iMessage-number trunks accept at most one URI. |
+
+<AccordionGroup>
+<Accordion title="origination full type">
+
+```text
+{
+  uris?: {
+    name: string,
+    sip_uri: string,
+    priority?: number | null,
+    weight?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `encrypted` | `boolean \| null` | No | — |
+| `transport` | `string \| null` | No | — |
+| `mediaEncryption` | `string \| null` | No | — |
+| `transfers` | `string \| null` | No | — |
+| `transferCallerId` | `string \| null` | No | — |
+| `terminationSipUri` | `string \| null` | No | — |
+| `originationUris` | `object[] \| null` | No | — |
+| `allowedIps` | `object[] \| null` | No | — |
+| `proxyIps` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `credentials` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="originationUris full type">
+
+```text
+{
+  name?: string | null,
+  sip_uri?: string | null,
+  priority?: number | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="allowedIps full type">
+
+```text
+{
+  name?: string | null,
+  cidr?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="credentials full type">
+
+```text
+{
+  username?: string | null,
+  password?: string | null | null,
+  passwordLast4?: string | null | null,
+  credentialListName?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sipTrunks.delete`
+
+Delete a SIP trunk (removes upstream and soft-deletes locally).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agentphone.api.sipTrunks.delete({ trunkId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunkId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`sipTrunks.get`
+
+Get a single SIP trunk.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.sipTrunks.get({ trunkId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunkId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `encrypted` | `boolean \| null` | No | — |
+| `transport` | `string \| null` | No | — |
+| `mediaEncryption` | `string \| null` | No | — |
+| `transfers` | `string \| null` | No | — |
+| `transferCallerId` | `string \| null` | No | — |
+| `terminationSipUri` | `string \| null` | No | — |
+| `originationUris` | `object[] \| null` | No | — |
+| `allowedIps` | `object[] \| null` | No | — |
+| `proxyIps` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `credentials` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="originationUris full type">
+
+```text
+{
+  name?: string | null,
+  sip_uri?: string | null,
+  priority?: number | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="allowedIps full type">
+
+```text
+{
+  name?: string | null,
+  cidr?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="credentials full type">
+
+```text
+{
+  username?: string | null,
+  password?: string | null | null,
+  passwordLast4?: string | null | null,
+  credentialListName?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sipTrunks.list`
+
+List SIP trunks for the current account.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.sipTrunks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  encrypted?: boolean | null,
+  transport?: string | null,
+  mediaEncryption?: string | null,
+  transfers?: string | null,
+  transferCallerId?: string | null,
+  terminationSipUri?: string | null,
+  originationUris?: {
+    name?: string | null,
+    sip_uri?: string | null,
+    priority?: number | null,
+    weight?: number | null
+  }[] | null,
+  allowedIps?: {
+    name?: string | null,
+    cidr?: string | null
+  }[] | null,
+  proxyIps?: string[] | null,
+  createdAt?: string | null,
+  credentials?: {
+    username?: string | null,
+    password?: string | null | null,
+    passwordLast4?: string | null | null,
+    credentialListName?: string | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sipTrunks.update`
+
+Update a SIP trunk (name, transfers, origination URIs).
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.sipTrunks.update({ trunkId: '123e4567-e89b-42d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunkId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `name` | `string` | No | Display name. |
+| `transfers` | `all \| sip \| none` | No | Which transfers the trunk allows. |
+| `transfer_caller_id` | `transferee \| transferor` | No | Alias of "transfer_caller_id"; send one or the other. |
+| `transferCallerId` | `transferee \| transferor` | No | Alias of "transfer_caller_id"; send one or the other. |
+| `origination` | `object` | No | Where inbound calls to this trunk are delivered. |
+| `originationUris` | `object[]` | No | Alias of "origination.uris" matching the shape responses use, so the list a GET returns can be sent back as-is. Send either this or "origination", not both. iMessage-number trunks accept at most one URI. |
+
+<AccordionGroup>
+<Accordion title="origination full type">
+
+```text
+{
+  uris?: {
+    sip_uri: string,
+    name?: string,
+    priority?: number | null,
+    weight?: number | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="originationUris full type">
+
+```text
+{
+  sip_uri: string,
+  name?: string,
+  priority?: number | null,
+  weight?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `encrypted` | `boolean \| null` | No | — |
+| `transport` | `string \| null` | No | — |
+| `mediaEncryption` | `string \| null` | No | — |
+| `transfers` | `string \| null` | No | — |
+| `transferCallerId` | `string \| null` | No | — |
+| `terminationSipUri` | `string \| null` | No | — |
+| `originationUris` | `object[] \| null` | No | — |
+| `allowedIps` | `object[] \| null` | No | — |
+| `proxyIps` | `string[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `credentials` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="originationUris full type">
+
+```text
+{
+  name?: string | null,
+  sip_uri?: string | null,
+  priority?: number | null,
+  weight?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="allowedIps full type">
+
+```text
+{
+  name?: string | null,
+  cidr?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="credentials full type">
+
+```text
+{
+  username?: string | null,
+  password?: string | null | null,
+  passwordLast4?: string | null | null,
+  credentialListName?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

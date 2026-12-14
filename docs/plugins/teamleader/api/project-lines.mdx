@@ -1,0 +1,138 @@
+---
+title: "Teamleader Focus API: Project Lines"
+sidebarTitle: "Project Lines"
+description: "Teamleader Focus API reference for Project Lines: 3 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToGroup
+
+`projectLines.addToGroup`
+
+Add an existing task or material to a group. Needs `line_id`, `group_id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.projectLines.addToGroup({ line_id: 'a14a464d-320a-49bb-b6ee-b510c7f4f66c', group_id: '0daf76e6-5141-4fb0-866f-01916a873a38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_id` | `string` | Yes | The ID of the task or material. May not be a group. |
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`projectLines.list`
+
+All line types (tasks, materials, groups) can be side-loaded. Needs `project_id`. Filters: `types`, `assignees`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.projectLines.list({
+	project_id: '49b403be-a32e-0901-9b1c-25214f9027c6',
+	filter: {
+		types: ['nextgenTask', 'nextgenMaterial', 'nextgenProjectGroup'],
+		assignees: [{ type: 'user', id: '66abace2-62af-0836-a927-fe3f44b9b47b' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `filter` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  types?: (nextgenTask | nextgenMaterial | nextgenProjectGroup)[],
+  assignees?: {
+    type: string & (team | user),
+    id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    line?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    group?: {
+      id?: string | null,
+      type?: string & any | null
+    } | null | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeFromGroup
+
+`projectLines.removeFromGroup`
+
+Remove a task or material from the group it is currently in. Needs `line_id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.projectLines.removeFromGroup({ line_id: 'a14a464d-320a-49bb-b6ee-b510c7f4f66c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_id` | `string` | Yes | The ID of the task or material. May not be a group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

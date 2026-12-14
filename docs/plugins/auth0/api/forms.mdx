@@ -1,0 +1,2758 @@
+---
+title: "Auth0 API: Forms"
+sidebarTitle: "Forms"
+description: "Auth0 API reference for Forms: 5 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forms.create`
+
+Create a form (POST /forms).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.forms.create({ name: 'customer-support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `messages` | `object` | No | — |
+| `languages` | `object` | No | — |
+| `translations` | `object` | No | — |
+| `nodes` | `object[]` | No | — |
+| `start` | `object` | No | — |
+| `ending` | `object` | No | — |
+| `style` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  errors?: Record<string, string>,
+  custom?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  primary?: string,
+  default?: string
+}
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+(
+  {
+    id: string,
+    type: FLOW,
+    coordinates?: {
+      x: number,
+      y: number
+    },
+    alias?: string,
+    config: {
+      flow_id: string,
+      next_node?: string | $ending
+    }
+  } | {
+    id: string,
+    type: ROUTER,
+    coordinates?: {
+      x: number,
+      y: number
+    },
+    alias?: string,
+    config?: {
+      rules?: {
+        id: string,
+        alias?: string,
+        condition: any,
+        next_node?: string | $ending
+      }[],
+      fallback?: string | $ending
+    }
+  } | {
+    id: string,
+    type: STEP,
+    coordinates?: {
+      x: number,
+      y: number
+    },
+    alias?: string,
+    config?: {
+      components?: (
+        {
+          id: string,
+          category: BLOCK,
+          type: DIVIDER,
+          config?: {
+            text?: string
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: HTML,
+          config?: {
+            content?: string
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: IMAGE,
+          config?: {
+            src: string,
+            position?: LEFT | CENTER | RIGHT,
+            height?: number
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: JUMP_BUTTON,
+          config: {
+            text: string,
+            next_node: string | $ending,
+            style?: {
+              background_color?: string
+            }
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: RESEND_BUTTON,
+          config: {
+            active_text: string,
+            button_text: string,
+            waiting_text: string,
+            text_alignment?: LEFT | CENTER | RIGHT,
+            flow_id: string,
+            max_attempts?: number,
+            waiting_time?: number
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: NEXT_BUTTON,
+          config: {
+            text: string
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: PREVIOUS_BUTTON,
+          config: {
+            text: string
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: RICH_TEXT,
+          config?: {
+            content?: string
+          }
+        } | {
+          id: string,
+          category: WIDGET,
+          type: AUTH0_VERIFIABLE_CREDENTIALS,
+          config: {
+            url: string,
+            size?: number,
+            alternate_text: string,
+            access_token: string,
+            verification_id: string,
+            max_wait?: number
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: WIDGET,
+          type: GMAPS_ADDRESS,
+          config: {
+            api_key: string,
+            server_key?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: WIDGET,
+          type: RECAPTCHA,
+          config: {
+            site_key: string,
+            secret_key: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: BOOLEAN,
+          config: {
+            default_value?: boolean,
+            options?: {
+              true?: string,
+              false?: string
+            }
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: CARDS,
+          config?: {
+            hide_labels?: boolean,
+            multiple?: boolean,
+            options?: {
+              value: string,
+              label: string,
+              image_url: string
+            }[],
+            default_value?: any
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: CHOICE,
+          config?: {
+            multiple?: boolean,
+            options?: {
+              value: string,
+              label: string
+            }[],
+            allow_other?: {
+              enabled?: true,
+              label?: string,
+              placeholder?: string
+            },
+            default_value?: any
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: CUSTOM,
+          config: {
+            schema: {
+            },
+            code: string,
+            css?: string,
+            params?: Record<string, string>
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: DATE,
+          config: {
+            format?: DATE | TIME,
+            default_value?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: DROPDOWN,
+          config?: {
+            multiple?: boolean,
+            options?: {
+              value: string,
+              label: string
+            }[],
+            default_value?: any,
+            placeholder?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: EMAIL,
+          config?: {
+            default_value?: string,
+            placeholder?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: FILE,
+          config?: {
+            multiple?: boolean,
+            storage?: {
+              type: MANAGED | CUSTOM
+            },
+            categories?: (AUDIO | VIDEO | IMAGE | DOCUMENT | ARCHIVE)[],
+            extensions?: string[],
+            maxSize?: number,
+            maxFiles?: number
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: LEGAL,
+          config?: {
+            text?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: NUMBER,
+          config?: {
+            default_value?: number,
+            placeholder?: string,
+            min_value?: number,
+            max_value?: number
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: PASSWORD,
+          config: {
+            hash?: NONE | MD5 | SHA1 | SHA256 | SHA512,
+            placeholder?: string,
+            min_length?: number,
+            max_length?: number,
+            complexity?: boolean,
+            nist?: boolean,
+            strength_meter?: boolean
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: PAYMENT,
+          config: {
+            provider?: STRIPE,
+            charge: {
+              type: ONE_OFF,
+              one_off: {
+                amount: string | number,
+                currency: AUD | CAD | CHF | EUR | GBP | INR | MXN | SEK | USD
+              }
+            } | {
+              type: SUBSCRIPTION,
+              subscription: {
+              }
+            },
+            credentials: {
+              public_key: string,
+              private_key: string
+            },
+            customer?: {
+            },
+            fields?: {
+              card_number?: {
+                label?: string,
+                placeholder?: string
+              },
+              expiration_date?: {
+                label?: string,
+                placeholder?: string
+              },
+              security_code?: {
+                label?: string,
+                placeholder?: string
+              },
+              trustmarks?: boolean
+            }
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: SOCIAL,
+          config?: {
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: TEL,
+          config?: {
+            default_value?: string,
+            placeholder?: string,
+            min_length?: number,
+            max_length?: number,
+            country_picker?: boolean,
+            strings?: {
+              filter_placeholder?: string
+            }
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: TEXT,
+          config?: {
+            multiline?: boolean,
+            default_value?: string,
+            placeholder?: string,
+            min_length?: number,
+            max_length?: number
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: URL,
+          config?: {
+            default_value?: string,
+            placeholder?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        }
+      )[],
+      next_node?: string | $ending
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  hidden_fields?: {
+    key: string,
+    value?: string
+  }[],
+  next_node?: string | $ending,
+  coordinates?: {
+    x: number,
+    y: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="ending full type">
+
+```text
+{
+  redirection?: {
+    delay?: number,
+    target: string
+  },
+  after_submit?: {
+    flow_id?: string
+  },
+  coordinates?: {
+    x: number,
+    y: number
+  },
+  resume_flow?: true
+}
+```
+</Accordion>
+
+<Accordion title="style full type">
+
+```text
+{
+  css?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `messages` | `object \| null` | No | — |
+| `languages` | `object \| null` | No | — |
+| `translations` | `object \| null` | No | — |
+| `nodes` | `object[] \| null` | No | — |
+| `start` | `object \| null` | No | — |
+| `ending` | `object \| null` | No | — |
+| `style` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `embedded_at` | `string \| null` | No | — |
+| `submitted_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  errors?: Record<string, string> | null,
+  custom?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  primary?: string | null,
+  default?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    coordinates?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    alias?: string | null,
+    config?: {
+      flow_id?: string | null,
+      next_node?: string | string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    coordinates?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    alias?: string | null,
+    config?: {
+      rules?: {
+        id?: string | null,
+        alias?: string | null,
+        condition?: any | null,
+        next_node?: string | string | null
+      }[] | null,
+      fallback?: string | string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    coordinates?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    alias?: string | null,
+    config?: {
+      components?: (
+        {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            content?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            src?: string | null,
+            position?: string | null,
+            height?: number | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null,
+            next_node?: string | string | null,
+            style?: {
+              background_color?: string | null
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            active_text?: string | null,
+            button_text?: string | null,
+            waiting_text?: string | null,
+            text_alignment?: string | null,
+            flow_id?: string | null,
+            max_attempts?: number | null,
+            waiting_time?: number | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            content?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            url?: string | null,
+            size?: number | null,
+            alternate_text?: string | null,
+            access_token?: string | null,
+            verification_id?: string | null,
+            max_wait?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            api_key?: string | null,
+            server_key?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            site_key?: string | null,
+            secret_key?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: boolean | null,
+            options?: {
+              true?: string | null,
+              false?: string | null
+            } | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            hide_labels?: boolean | null,
+            multiple?: boolean | null,
+            options?: {
+              value?: string | null,
+              label?: string | null,
+              image_url?: string | null
+            }[] | null,
+            default_value?: any | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiple?: boolean | null,
+            options?: {
+              value?: string | null,
+              label?: string | null
+            }[] | null,
+            allow_other?: {
+              enabled?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null
+            } | null,
+            default_value?: any | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            schema?: {
+            } | null,
+            code?: string | null,
+            css?: string | null,
+            params?: Record<string, string> | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            format?: string | null,
+            default_value?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiple?: boolean | null,
+            options?: {
+              value?: string | null,
+              label?: string | null
+            }[] | null,
+            default_value?: any | null,
+            placeholder?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: string | null,
+            placeholder?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiple?: boolean | null,
+            storage?: {
+              type?: string | null
+            } | null,
+            categories?: string[] | null,
+            extensions?: string[] | null,
+            maxSize?: number | null,
+            maxFiles?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: number | null,
+            placeholder?: string | null,
+            min_value?: number | null,
+            max_value?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            hash?: string | null,
+            placeholder?: string | null,
+            min_length?: number | null,
+            max_length?: number | null,
+            complexity?: boolean | null,
+            nist?: boolean | null,
+            strength_meter?: boolean | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            provider?: string | null,
+            charge?: {
+              type?: string | null,
+              one_off?: {
+                amount?: string | number | null,
+                currency?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              subscription?: {
+              } | null
+            } | null,
+            credentials?: {
+              public_key?: string | null,
+              private_key?: string | null
+            } | null,
+            customer?: {
+            } | null,
+            fields?: {
+              card_number?: {
+                label?: string | null,
+                placeholder?: string | null
+              } | null,
+              expiration_date?: {
+                label?: string | null,
+                placeholder?: string | null
+              } | null,
+              security_code?: {
+                label?: string | null,
+                placeholder?: string | null
+              } | null,
+              trustmarks?: boolean | null
+            } | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: string | null,
+            placeholder?: string | null,
+            min_length?: number | null,
+            max_length?: number | null,
+            country_picker?: boolean | null,
+            strings?: {
+              filter_placeholder?: string | null
+            } | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiline?: boolean | null,
+            default_value?: string | null,
+            placeholder?: string | null,
+            min_length?: number | null,
+            max_length?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: string | null,
+            placeholder?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        }
+      )[] | null,
+      next_node?: string | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  hidden_fields?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  next_node?: string | string | null,
+  coordinates?: {
+    x?: number | null,
+    y?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ending full type">
+
+```text
+{
+  redirection?: {
+    delay?: number | null,
+    target?: string | null
+  } | null,
+  after_submit?: {
+    flow_id?: string | null
+  } | null,
+  coordinates?: {
+    x?: number | null,
+    y?: number | null
+  } | null,
+  resume_flow?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="style full type">
+
+```text
+{
+  css?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`forms.delete`
+
+Delete a form (DELETE /forms/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.forms.delete({ id: 'frm_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the form to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`forms.get`
+
+Get a form (GET /forms/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.forms.get({ id: 'frm_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the form to retrieve. |
+| `hydrate` | `(flow_count \| links)[]` | No | Query parameter to hydrate the response with additional data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `messages` | `object \| null` | No | — |
+| `languages` | `object \| null` | No | — |
+| `translations` | `object \| null` | No | — |
+| `nodes` | `object[] \| null` | No | — |
+| `start` | `object \| null` | No | — |
+| `ending` | `object \| null` | No | — |
+| `style` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `embedded_at` | `string \| null` | No | — |
+| `submitted_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  errors?: Record<string, string> | null,
+  custom?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  primary?: string | null,
+  default?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    coordinates?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    alias?: string | null,
+    config?: {
+      flow_id?: string | null,
+      next_node?: string | string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    coordinates?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    alias?: string | null,
+    config?: {
+      rules?: {
+        id?: string | null,
+        alias?: string | null,
+        condition?: any | null,
+        next_node?: string | string | null
+      }[] | null,
+      fallback?: string | string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    coordinates?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    alias?: string | null,
+    config?: {
+      components?: (
+        {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            content?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            src?: string | null,
+            position?: string | null,
+            height?: number | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null,
+            next_node?: string | string | null,
+            style?: {
+              background_color?: string | null
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            active_text?: string | null,
+            button_text?: string | null,
+            waiting_text?: string | null,
+            text_alignment?: string | null,
+            flow_id?: string | null,
+            max_attempts?: number | null,
+            waiting_time?: number | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            content?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            url?: string | null,
+            size?: number | null,
+            alternate_text?: string | null,
+            access_token?: string | null,
+            verification_id?: string | null,
+            max_wait?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            api_key?: string | null,
+            server_key?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            site_key?: string | null,
+            secret_key?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: boolean | null,
+            options?: {
+              true?: string | null,
+              false?: string | null
+            } | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            hide_labels?: boolean | null,
+            multiple?: boolean | null,
+            options?: {
+              value?: string | null,
+              label?: string | null,
+              image_url?: string | null
+            }[] | null,
+            default_value?: any | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiple?: boolean | null,
+            options?: {
+              value?: string | null,
+              label?: string | null
+            }[] | null,
+            allow_other?: {
+              enabled?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null
+            } | null,
+            default_value?: any | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            schema?: {
+            } | null,
+            code?: string | null,
+            css?: string | null,
+            params?: Record<string, string> | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            format?: string | null,
+            default_value?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiple?: boolean | null,
+            options?: {
+              value?: string | null,
+              label?: string | null
+            }[] | null,
+            default_value?: any | null,
+            placeholder?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: string | null,
+            placeholder?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiple?: boolean | null,
+            storage?: {
+              type?: string | null
+            } | null,
+            categories?: string[] | null,
+            extensions?: string[] | null,
+            maxSize?: number | null,
+            maxFiles?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: number | null,
+            placeholder?: string | null,
+            min_value?: number | null,
+            max_value?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            hash?: string | null,
+            placeholder?: string | null,
+            min_length?: number | null,
+            max_length?: number | null,
+            complexity?: boolean | null,
+            nist?: boolean | null,
+            strength_meter?: boolean | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            provider?: string | null,
+            charge?: {
+              type?: string | null,
+              one_off?: {
+                amount?: string | number | null,
+                currency?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              subscription?: {
+              } | null
+            } | null,
+            credentials?: {
+              public_key?: string | null,
+              private_key?: string | null
+            } | null,
+            customer?: {
+            } | null,
+            fields?: {
+              card_number?: {
+                label?: string | null,
+                placeholder?: string | null
+              } | null,
+              expiration_date?: {
+                label?: string | null,
+                placeholder?: string | null
+              } | null,
+              security_code?: {
+                label?: string | null,
+                placeholder?: string | null
+              } | null,
+              trustmarks?: boolean | null
+            } | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: string | null,
+            placeholder?: string | null,
+            min_length?: number | null,
+            max_length?: number | null,
+            country_picker?: boolean | null,
+            strings?: {
+              filter_placeholder?: string | null
+            } | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiline?: boolean | null,
+            default_value?: string | null,
+            placeholder?: string | null,
+            min_length?: number | null,
+            max_length?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: string | null,
+            placeholder?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        }
+      )[] | null,
+      next_node?: string | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  hidden_fields?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  next_node?: string | string | null,
+  coordinates?: {
+    x?: number | null,
+    y?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ending full type">
+
+```text
+{
+  redirection?: {
+    delay?: number | null,
+    target?: string | null
+  } | null,
+  after_submit?: {
+    flow_id?: string | null
+  } | null,
+  coordinates?: {
+    x?: number | null,
+    y?: number | null
+  } | null,
+  resume_flow?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="style full type">
+
+```text
+{
+  css?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`forms.list`
+
+Get forms (GET /forms).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.forms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Defaults to 50. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+| `hydrate` | `(flow_count \| links)[]` | No | Query parameter to hydrate the response with additional data |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  embedded_at?: string | null,
+  submitted_at?: string | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  forms?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    embedded_at?: string | null,
+    submitted_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`forms.update`
+
+Update a form (PATCH /forms/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.forms.update({ id: 'frm_5f86cd799439020' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the form to update. |
+| `name` | `string` | No | — |
+| `messages` | `object \| null` | No | — |
+| `languages` | `object \| null` | No | — |
+| `translations` | `object \| null` | No | — |
+| `nodes` | `object[] \| null` | No | — |
+| `start` | `object \| null` | No | — |
+| `ending` | `object \| null` | No | — |
+| `style` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  errors?: Record<string, string>,
+  custom?: Record<string, string>
+} | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  primary?: string,
+  default?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+(
+  {
+    id: string,
+    type: FLOW,
+    coordinates?: {
+      x: number,
+      y: number
+    },
+    alias?: string,
+    config: {
+      flow_id: string,
+      next_node?: string | $ending
+    }
+  } | {
+    id: string,
+    type: ROUTER,
+    coordinates?: {
+      x: number,
+      y: number
+    },
+    alias?: string,
+    config?: {
+      rules?: {
+        id: string,
+        alias?: string,
+        condition: any,
+        next_node?: string | $ending
+      }[],
+      fallback?: string | $ending
+    }
+  } | {
+    id: string,
+    type: STEP,
+    coordinates?: {
+      x: number,
+      y: number
+    },
+    alias?: string,
+    config?: {
+      components?: (
+        {
+          id: string,
+          category: BLOCK,
+          type: DIVIDER,
+          config?: {
+            text?: string
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: HTML,
+          config?: {
+            content?: string
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: IMAGE,
+          config?: {
+            src: string,
+            position?: LEFT | CENTER | RIGHT,
+            height?: number
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: JUMP_BUTTON,
+          config: {
+            text: string,
+            next_node: string | $ending,
+            style?: {
+              background_color?: string
+            }
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: RESEND_BUTTON,
+          config: {
+            active_text: string,
+            button_text: string,
+            waiting_text: string,
+            text_alignment?: LEFT | CENTER | RIGHT,
+            flow_id: string,
+            max_attempts?: number,
+            waiting_time?: number
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: NEXT_BUTTON,
+          config: {
+            text: string
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: PREVIOUS_BUTTON,
+          config: {
+            text: string
+          }
+        } | {
+          id: string,
+          category: BLOCK,
+          type: RICH_TEXT,
+          config?: {
+            content?: string
+          }
+        } | {
+          id: string,
+          category: WIDGET,
+          type: AUTH0_VERIFIABLE_CREDENTIALS,
+          config: {
+            url: string,
+            size?: number,
+            alternate_text: string,
+            access_token: string,
+            verification_id: string,
+            max_wait?: number
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: WIDGET,
+          type: GMAPS_ADDRESS,
+          config: {
+            api_key: string,
+            server_key?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: WIDGET,
+          type: RECAPTCHA,
+          config: {
+            site_key: string,
+            secret_key: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: BOOLEAN,
+          config: {
+            default_value?: boolean,
+            options?: {
+              true?: string,
+              false?: string
+            }
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: CARDS,
+          config?: {
+            hide_labels?: boolean,
+            multiple?: boolean,
+            options?: {
+              value: string,
+              label: string,
+              image_url: string
+            }[],
+            default_value?: any
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: CHOICE,
+          config?: {
+            multiple?: boolean,
+            options?: {
+              value: string,
+              label: string
+            }[],
+            allow_other?: {
+              enabled?: true,
+              label?: string,
+              placeholder?: string
+            },
+            default_value?: any
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: CUSTOM,
+          config: {
+            schema: {
+            },
+            code: string,
+            css?: string,
+            params?: Record<string, string>
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: DATE,
+          config: {
+            format?: DATE | TIME,
+            default_value?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: DROPDOWN,
+          config?: {
+            multiple?: boolean,
+            options?: {
+              value: string,
+              label: string
+            }[],
+            default_value?: any,
+            placeholder?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: EMAIL,
+          config?: {
+            default_value?: string,
+            placeholder?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: FILE,
+          config?: {
+            multiple?: boolean,
+            storage?: {
+              type: MANAGED | CUSTOM
+            },
+            categories?: (AUDIO | VIDEO | IMAGE | DOCUMENT | ARCHIVE)[],
+            extensions?: string[],
+            maxSize?: number,
+            maxFiles?: number
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: LEGAL,
+          config?: {
+            text?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: NUMBER,
+          config?: {
+            default_value?: number,
+            placeholder?: string,
+            min_value?: number,
+            max_value?: number
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: PASSWORD,
+          config: {
+            hash?: NONE | MD5 | SHA1 | SHA256 | SHA512,
+            placeholder?: string,
+            min_length?: number,
+            max_length?: number,
+            complexity?: boolean,
+            nist?: boolean,
+            strength_meter?: boolean
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: PAYMENT,
+          config: {
+            provider?: STRIPE,
+            charge: {
+              type: ONE_OFF,
+              one_off: {
+                amount: string | number,
+                currency: AUD | CAD | CHF | EUR | GBP | INR | MXN | SEK | USD
+              }
+            } | {
+              type: SUBSCRIPTION,
+              subscription: {
+              }
+            },
+            credentials: {
+              public_key: string,
+              private_key: string
+            },
+            customer?: {
+            },
+            fields?: {
+              card_number?: {
+                label?: string,
+                placeholder?: string
+              },
+              expiration_date?: {
+                label?: string,
+                placeholder?: string
+              },
+              security_code?: {
+                label?: string,
+                placeholder?: string
+              },
+              trustmarks?: boolean
+            }
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: SOCIAL,
+          config?: {
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: TEL,
+          config?: {
+            default_value?: string,
+            placeholder?: string,
+            min_length?: number,
+            max_length?: number,
+            country_picker?: boolean,
+            strings?: {
+              filter_placeholder?: string
+            }
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: TEXT,
+          config?: {
+            multiline?: boolean,
+            default_value?: string,
+            placeholder?: string,
+            min_length?: number,
+            max_length?: number
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        } | {
+          id: string,
+          category: FIELD,
+          type: URL,
+          config?: {
+            default_value?: string,
+            placeholder?: string
+          },
+          label?: string,
+          hint?: string,
+          required?: boolean,
+          sensitive?: boolean
+        }
+      )[],
+      next_node?: string | $ending
+    }
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  hidden_fields?: {
+    key: string,
+    value?: string
+  }[],
+  next_node?: string | $ending,
+  coordinates?: {
+    x: number,
+    y: number
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="ending full type">
+
+```text
+{
+  redirection?: {
+    delay?: number,
+    target: string
+  },
+  after_submit?: {
+    flow_id?: string
+  },
+  coordinates?: {
+    x: number,
+    y: number
+  },
+  resume_flow?: true
+} | null
+```
+</Accordion>
+
+<Accordion title="style full type">
+
+```text
+{
+  css?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `messages` | `object \| null` | No | — |
+| `languages` | `object \| null` | No | — |
+| `translations` | `object \| null` | No | — |
+| `nodes` | `object[] \| null` | No | — |
+| `start` | `object \| null` | No | — |
+| `ending` | `object \| null` | No | — |
+| `style` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `embedded_at` | `string \| null` | No | — |
+| `submitted_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  errors?: Record<string, string> | null,
+  custom?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  primary?: string | null,
+  default?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    coordinates?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    alias?: string | null,
+    config?: {
+      flow_id?: string | null,
+      next_node?: string | string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    coordinates?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    alias?: string | null,
+    config?: {
+      rules?: {
+        id?: string | null,
+        alias?: string | null,
+        condition?: any | null,
+        next_node?: string | string | null
+      }[] | null,
+      fallback?: string | string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null,
+    coordinates?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    alias?: string | null,
+    config?: {
+      components?: (
+        {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            content?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            src?: string | null,
+            position?: string | null,
+            height?: number | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null,
+            next_node?: string | string | null,
+            style?: {
+              background_color?: string | null
+            } | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            active_text?: string | null,
+            button_text?: string | null,
+            waiting_text?: string | null,
+            text_alignment?: string | null,
+            flow_id?: string | null,
+            max_attempts?: number | null,
+            waiting_time?: number | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            content?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            url?: string | null,
+            size?: number | null,
+            alternate_text?: string | null,
+            access_token?: string | null,
+            verification_id?: string | null,
+            max_wait?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            api_key?: string | null,
+            server_key?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            site_key?: string | null,
+            secret_key?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: boolean | null,
+            options?: {
+              true?: string | null,
+              false?: string | null
+            } | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            hide_labels?: boolean | null,
+            multiple?: boolean | null,
+            options?: {
+              value?: string | null,
+              label?: string | null,
+              image_url?: string | null
+            }[] | null,
+            default_value?: any | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiple?: boolean | null,
+            options?: {
+              value?: string | null,
+              label?: string | null
+            }[] | null,
+            allow_other?: {
+              enabled?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null
+            } | null,
+            default_value?: any | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            schema?: {
+            } | null,
+            code?: string | null,
+            css?: string | null,
+            params?: Record<string, string> | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            format?: string | null,
+            default_value?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiple?: boolean | null,
+            options?: {
+              value?: string | null,
+              label?: string | null
+            }[] | null,
+            default_value?: any | null,
+            placeholder?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: string | null,
+            placeholder?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiple?: boolean | null,
+            storage?: {
+              type?: string | null
+            } | null,
+            categories?: string[] | null,
+            extensions?: string[] | null,
+            maxSize?: number | null,
+            maxFiles?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            text?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: number | null,
+            placeholder?: string | null,
+            min_value?: number | null,
+            max_value?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            hash?: string | null,
+            placeholder?: string | null,
+            min_length?: number | null,
+            max_length?: number | null,
+            complexity?: boolean | null,
+            nist?: boolean | null,
+            strength_meter?: boolean | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            provider?: string | null,
+            charge?: {
+              type?: string | null,
+              one_off?: {
+                amount?: string | number | null,
+                currency?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              subscription?: {
+              } | null
+            } | null,
+            credentials?: {
+              public_key?: string | null,
+              private_key?: string | null
+            } | null,
+            customer?: {
+            } | null,
+            fields?: {
+              card_number?: {
+                label?: string | null,
+                placeholder?: string | null
+              } | null,
+              expiration_date?: {
+                label?: string | null,
+                placeholder?: string | null
+              } | null,
+              security_code?: {
+                label?: string | null,
+                placeholder?: string | null
+              } | null,
+              trustmarks?: boolean | null
+            } | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: string | null,
+            placeholder?: string | null,
+            min_length?: number | null,
+            max_length?: number | null,
+            country_picker?: boolean | null,
+            strings?: {
+              filter_placeholder?: string | null
+            } | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            multiline?: boolean | null,
+            default_value?: string | null,
+            placeholder?: string | null,
+            min_length?: number | null,
+            max_length?: number | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        } | {
+          id?: string | null,
+          category?: string | null,
+          type?: string | null,
+          config?: {
+            default_value?: string | null,
+            placeholder?: string | null
+          } | null,
+          label?: string | null,
+          hint?: string | null,
+          required?: boolean | null,
+          sensitive?: boolean | null
+        }
+      )[] | null,
+      next_node?: string | string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  hidden_fields?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  next_node?: string | string | null,
+  coordinates?: {
+    x?: number | null,
+    y?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ending full type">
+
+```text
+{
+  redirection?: {
+    delay?: number | null,
+    target?: string | null
+  } | null,
+  after_submit?: {
+    flow_id?: string | null
+  } | null,
+  coordinates?: {
+    x?: number | null,
+    y?: number | null
+  } | null,
+  resume_flow?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="style full type">
+
+```text
+{
+  css?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

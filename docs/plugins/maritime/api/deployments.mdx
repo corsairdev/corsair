@@ -1,0 +1,272 @@
+---
+title: "Maritime API: Deployments"
+sidebarTitle: "Deployments"
+description: "Maritime API reference for Deployments: 6 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`deployments.cancel`
+
+Persist cancellation intent for the worker instead of cancelling a request task
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.deployments.cancel({ deployment_id: 'dep_9f2a6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agentId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `commitSha` | `string \| null \| null` | No | — |
+| `imageRef` | `string \| null \| null` | No | — |
+| `buildLog` | `string \| null \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null \| null` | No | — |
+| `failureKind` | `string \| null \| null` | No | — |
+| `errorCode` | `string \| null \| null` | No | — |
+| `errorTitle` | `string \| null \| null` | No | — |
+| `errorMessage` | `string \| null \| null` | No | — |
+| `errorAction` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## create
+
+`deployments.create`
+
+Queues a deployment after checking agent and uploaded-archive ownership
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.deployments.create({ agentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+| `source` | `github \| docker \| template \| zip` | No | — |
+| `repoUrl` | `string \| null` | No | — |
+| `imageName` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `uploadS3Key` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agentId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `commitSha` | `string \| null \| null` | No | — |
+| `imageRef` | `string \| null \| null` | No | — |
+| `buildLog` | `string \| null \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null \| null` | No | — |
+| `failureKind` | `string \| null \| null` | No | — |
+| `errorCode` | `string \| null \| null` | No | — |
+| `errorTitle` | `string \| null \| null` | No | — |
+| `errorMessage` | `string \| null \| null` | No | — |
+| `errorAction` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## get
+
+`deployments.get`
+
+Get one deployment with its status and build log
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.deployments.get({ deployment_id: 'dep_9f2a6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agentId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `commitSha` | `string \| null \| null` | No | — |
+| `imageRef` | `string \| null \| null` | No | — |
+| `buildLog` | `string \| null \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null \| null` | No | — |
+| `failureKind` | `string \| null \| null` | No | — |
+| `errorCode` | `string \| null \| null` | No | — |
+| `errorTitle` | `string \| null \| null` | No | — |
+| `errorMessage` | `string \| null \| null` | No | — |
+| `errorAction` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`deployments.list`
+
+List all deployments for the current user's agents
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.deployments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null,
+  agentName?: string | null,
+  framework?: string | null,
+  status?: string | null,
+  commitSha?: string | null | null,
+  startedAt?: string | null,
+  completedAt?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForAgent
+
+`deployments.listForAgent`
+
+List deployments for a specific agent, including build logs
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.deployments.listForAgent({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null,
+  status?: string | null,
+  commitSha?: string | null | null,
+  imageRef?: string | null | null,
+  buildLog?: string | null | null,
+  startedAt?: string | null,
+  completedAt?: string | null | null,
+  failureKind?: string | null | null,
+  errorCode?: string | null | null,
+  errorTitle?: string | null | null,
+  errorMessage?: string | null | null,
+  errorAction?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadZip
+
+`deployments.uploadZip`
+
+Upload a ZIP file of source code for agent deployment
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.deployments.uploadZip({
+	file: { base64: 'aGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.md', contentType: 'text/markdown' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

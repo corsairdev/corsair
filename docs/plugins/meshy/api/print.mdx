@@ -1,0 +1,444 @@
+---
+title: "Meshy API: Print"
+sidebarTitle: "Print"
+description: "Meshy API reference for Print: 4 `meshy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyze
+
+`print.analyze`
+
+Checks whether a 3D model is ready to print: holes, non-manifold edges, degenerate faces, and walls too thin for your printer. Wall thickness is always checked, by default for an FDM print 150 mm tall (see `PrintAnalyzeRequest`). It never changes the model. The endpoint is free (`consumed_credits` is 0) and works on every plan, including the free plan, so it never returns `402`. Returns `202` with the task object (`type` `print-analyze`). If `input_task_id` names a task Meshy has already analyzed at the same printer type and print size, the task is created already SUCCEEDED, the `202` body has the result in `output`; a webhook is still sent. Check `status` before you poll tasks.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.meshy.api.print.analyze({ model_url: 'https://cdn.meshy.ai/model/example_model_2.glb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `input_task_id` | `string` | No | A SUCCEEDED task of yours, or a task in a workspace you belong to, made with Meshy 5.3 or a newer Meshy model, including Smart Topology. That covers Text to 3D, Image to 3D, Multi-Image to 3D and Retexture tasks, and Remesh tasks of those. A Repair Printability task works too. A task with no Meshy model behind it, such as Convert, Resize, Multi-Color Print, or a Remesh of an uploaded file, returns `404` (`Printability not available for this model`). An unknown task and someone else's task outside your workspaces both return `404` (code `input_task_not_found`), a bas-relief task returns `403`, and a task that hasn't succeeded returns `400` (code `input_task_not_ready`). |
+| `model_url` | `string` | No | The model to analyze, as a public URL whose path ends in `.glb`, `.stl`, `.obj`, `.fbx` or `.gltf`, or a base64 data URI of a GLB or glTF file (`data:model/gltf-binary;base64,...` or `data:model/gltf+json;base64,...`; any other data URI returns `400`), up to 400 MB from a URL, downloaded within 120 seconds, or 100 MB as a `data:` URI. A GLB, glTF, FBX, or OBJ file over 100 MB can have at most 10,000,000 faces. Faces are counted as triangles (a quad counts as 2), and a mesh drawn more than once counts once per copy. Over 100 MB, an FBX file must be binary FBX 7.1 or newer, and a GLB or glTF file must not use Draco compression. A Meshy download URL is signed and stops working at its task's `expires_at`; reading the task again doesn't renew it, so send that task as `input_task_id` or send your own copy. |
+| `printer_type` | `fdm \| sla \| full_color` | No | The printer, which sets the thinnest wall that prints: `fdm` (1.0 mm), `sla` (0.8 mm) or `full_color` (2.0 mm). Any other value returns `400` (`unknown printer type "<value>"`). |
+| `intended_print_height_mm` | `number \| null` | No | The print's height in millimeters, rounded to a whole millimeter. Only GLB input has a known up direction (any `input_task_id`, or a `.glb` `model_url`); a height for another `model_url` format returns `400`, so use `intended_print_longest_side_mm` there. A height that puts the model's longest side outside 1 to 1000 mm returns `400`. For a model wider or deeper than it is tall, a height near 1000 mm can fail even though it is within range; to make the longest side close to 1000 mm, use `intended_print_longest_side_mm`. Send this or `intended_print_longest_side_mm`, not both (`400`). |
+| `intended_print_longest_side_mm` | `number \| null` | No | The print's longest side in millimeters, rounded to a whole millimeter, for any input format. Send this or `intended_print_height_mm`, not both (`400`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    printability?: {
+      status?: string | null,
+      issue_count?: number | null,
+      error_count?: number | null,
+      warning_count?: number | null,
+      metrics?: {
+        is_watertight?: boolean | null,
+        volume?: number | null,
+        non_manifold_edges?: number | null,
+        degenerate_faces?: number | null,
+        holes?: number | null
+      } | null | null,
+      intended_print?: {
+        printer_type?: string | null,
+        height_mm?: number | null | null,
+        longest_side_mm?: number | null | null,
+        wall_thickness_mm?: number | null,
+        dimensions_mm?: number[] | null | null
+      } | null,
+      thin_walls?: {
+        thin_area_ratio?: number | null | null,
+        has_thin_walls?: boolean | null | null,
+        status?: string | null
+      } | null,
+      evaluated_at?: number | null | null
+    } | null | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMultiColor
+
+`print.createMultiColor`
+
+Turns a textured 3D model into a multi-color 3MF file, with the model's colors reduced to a filament palette and a slicer preset for your printer brand. The model must have color: a base color texture, or vertex colors for the `cartoon` style. Most inputs are checked when you create the task and return `400` if they lack the color that `style` needs; some, such as an `.fbx` upload, are only checked once the task runs, and the task then fails with `model_missing_texture`. The 3MF file has its origin at the bottom. For a model Meshy generated, it's scaled down to at most 150 mm on the longest side; uploaded and resized models keep their own size. Returns `202` with the task object (`type` `print-multi-color`). Read the result with tasks.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.print.createMultiColor({ model_url: 'https://cdn.meshy.ai/model/example_model_2.glb', max_colors: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `input_task_id` | `string` | No | A SUCCEEDED task of yours, created with the API, that produced a 3D model, such as Text to 3D, Image to 3D, Retexture or Remesh. Multi-Color Print reads the task's GLB, which can have at most 8,000,000 faces. A task that isn't yours or doesn't exist returns `404` (code `input_task_not_found`); a bas-relief task returns `403`; a task not created with the API, not succeeded, without a GLB, or whose GLB was deleted returns `400`. |
+| `model_url` | `string` | No | The model to print, as a public URL of a `.glb` or `.fbx` file, or a base64 data URI of a GLB file (`data:model/gltf-binary;base64,...`), up to 400 MB from a URL or 100 MB as a `data:` URI. An FBX file must be binary FBX 7.1 or newer at any size. An ASCII FBX file over 100 MB returns `400`, and a smaller one makes the task fail with `invalid_input`. A file over 100 MB can have at most 8,000,000 faces, counted as triangles (a quad counts as 2, and a mesh drawn more than once counts once per copy); over 100 MB, a GLB file must not use Draco compression. Any other extension, a file that can't be downloaded, or one that's too large, has too many faces, or has a header that can't be read or is too complex to check returns `400`. The 3MF file keeps the upload's size. |
+| `max_colors` | `number` | No | The most colors in the printed model. |
+| `style` | `realistic \| cartoon` | No | How colors are placed on the model. `realistic` samples the texture for fine detail and makes a larger file; it needs one base color texture, with UVs, on every part of the model. `cartoon` makes flat, uniform color regions and a smaller file, and also works with vertex colors. |
+| `max_depth` | `number` | No | How finely the texture is sampled onto the mesh. Higher values keep finer color detail and make a larger file. Only used with `realistic`. |
+| `printer_brand` | `bambu \| anycubic \| creality \| flashforge \| snapmaker \| elegoo \| prusa \| qidi \| ankermake` | No | The printer brand whose slicer preset is saved in the 3MF, so the file opens with a matching printer, filament and process profile. Each brand uses its default printer with a 0.4 mm nozzle. Left out, the 3MF carries the Bambu Lab preset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    model_urls?: {
+      glb?: string | null,
+      fbx?: string | null,
+      gltf?: string | null,
+      usdz?: string | null,
+      obj?: string | null,
+      mtl?: string | null,
+      vox?: string | null,
+      blend?: string | null,
+      stl?: string | null,
+      3mf?: string | null,
+      pre_remeshed_glb?: string | null
+    } | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## repair
+
+`print.repair`
+
+Repairs a 3D model for printing: closes holes, fixes broken geometry, and thickens walls too thin for your printer. Wall thickness is always checked, by default for an FDM print 150 mm tall (see `PrintRepairRequest`). The model is never scaled. A repair takes about 20 seconds, or about 100 seconds when walls are thickened. Returns `202` with the task object (`type` `print-repair`); the top-level `intended_print` is already in that response. Read the result with tasks.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.print.repair({ model_url: 'https://cdn.meshy.ai/model/example_model_2.glb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `input_task_id` | `string` | No | A SUCCEEDED task of yours, created with the API, that has a GLB model, such as Text to 3D, Image to 3D, Remesh or Retexture. An Analyze Printability task works too, if it analyzed a task or a `.glb` or `.obj` file; the repair uses that analysis's printer type and print size unless you send your own, and the defaults if the analysis checked no print size. A task that isn't yours or doesn't exist returns `404` (code `input_task_not_found`); a bas-relief task returns `403`; a task not created with the API, not succeeded, without a GLB, or whose GLB was deleted (code `input_task_expired`) returns `400`. |
+| `model_url` | `string` | No | The model to repair, as a public URL of a `.glb`, `.stl`, `.obj`, `.fbx` or `.gltf` file, or a base64 data URI of a GLB or glTF file (`data:model/gltf-binary;base64,...`), up to 400 MB from a URL or 100 MB as a `data:` URI. A GLB, glTF, FBX, or OBJ file over 100 MB can have at most 10,000,000 faces. Faces are counted as triangles (a quad counts as 2), and a mesh drawn more than once counts once per copy. Over 100 MB, an FBX file must be binary FBX 7.1 or newer, and a GLB or glTF file must not use Draco compression. An `.fbx` data URI returns `400`: send an `.fbx` as a URL. A Meshy download URL is signed and stops working at its task's `expires_at`; reading the task again doesn't renew it, so send that task as `input_task_id` or send your own copy. |
+| `thumbnail_resolution` | `512 \| 1024` | No | The width and height, in pixels, of the task's preview images: `512` or `1024`. It applies to `output.thumbnail_url` and to any optional preview you request. Any other value returns `400`. |
+| `printer_type` | `fdm \| sla \| full_color` | No | The printer, which sets the thinnest wall that prints: `fdm` (1.0 mm), `sla` (0.8 mm) or `full_color` (2.0 mm). Any other value returns `400` (`unknown printer type "<value>"`). |
+| `intended_print_height_mm` | `number \| null` | No | The print's height in millimeters, rounded to a whole millimeter. Only GLB input has a known up direction (any `input_task_id`, or a `.glb` `model_url`); a height for another `model_url` format returns `400`, so use `intended_print_longest_side_mm` there. A height that puts the input task's longest side outside 1 to 1000 mm returns `400`. For a model wider or deeper than it is tall, a height near 1000 mm can fail even though it is within range; to make the longest side close to 1000 mm, use `intended_print_longest_side_mm`. Send this or `intended_print_longest_side_mm`, not both (`400`). |
+| `intended_print_longest_side_mm` | `number \| null` | No | The print's longest side in millimeters, rounded to a whole millimeter, for any input format. Send this or `intended_print_height_mm`, not both (`400`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+| `intended_print` | `object \| null` | No | The print Meshy checks, present from the create response on and in every status. Absent only on a task created on v1 without a printer type or print size. |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    model_urls?: {
+      glb?: string | null,
+      fbx?: string | null,
+      gltf?: string | null,
+      usdz?: string | null,
+      obj?: string | null,
+      mtl?: string | null,
+      vox?: string | null,
+      blend?: string | null,
+      stl?: string | null,
+      3mf?: string | null,
+      pre_remeshed_glb?: string | null
+    } | null,
+    thumbnail_url?: string | null | null,
+    print_repair_report?: {
+      route?: string | null,
+      applied?: boolean | null,
+      faces_before?: number | null,
+      faces_after?: number | null,
+      thin_area_ratio_before?: number | null,
+      thin_area_ratio_after?: number | null
+    } | null | null
+  } | null
+) | null
+```
+</Accordion>
+
+<Accordion title="intended_print full type">
+
+```text
+{
+  printer_type?: string | null,
+  height_mm?: number | null | null,
+  longest_side_mm?: number | null | null,
+  wall_thickness_mm?: number | null,
+  dimensions_mm?: number[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## split
+
+`print.split`
+
+Cuts a generated model into parts you can print separately, either where Meshy chooses or along the parts or colors you name, with optional connectors so the pieces fit back together. By default the parts come back as flat-colored geometry, without the input's texture; `keep_texture: true` keeps a textured input's texture on every part. With `mode` `by_parts` or `by_color`, Meshy reads your prompt before it answers, so the create request can take up to about a minute. Returns `202` with the task object (`type` `print-split`), plus top-level `prompt_ignored: true` when Meshy used the parts it identified instead of your prompt. Read the result with tasks.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.print.split({ input_task_id: '018a210d-8ba4-705c-b111-1f1776f7f578' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `input_task_id` | `string` | Yes | A SUCCEEDED task of yours whose model to split: Image to 3D, Multi-Image to 3D, Text to 3D (a preview, refine, or one-call task), or a Retexture, Remesh, Convert or Resize of one of those. The model must be generated with Meshy 6 or Meshy 7, including `meshy-6-lite`. Smart Topology models return `400`, and so does a Retexture, Remesh, Convert or Resize of an uploaded model: pass the generation task instead. A low-poly model from `add_low_poly`, or a task made from one, returns `400` too. It can have at most 8,000,000 faces. A textured model is accepted; its texture stays on the parts only with `keep_texture: true`. A task that isn't yours or doesn't exist returns `404` (code `input_task_not_found`); a bas-relief task returns `403`. |
+| `mode` | `auto \| by_parts \| by_color` | No | How to divide the model. `auto`: Meshy chooses the cuts. `by_parts`: cut into the parts you name in `prompt`, such as head, torso and legs. `by_color`: cut along the color regions you name in `prompt`; the regions come from the image the model was generated from, so the input must come from Image to 3D or Multi-Image to 3D (the first image is used), else `400`. |
+| `prompt` | `string` | No | The parts to split into, in any language, such as `head, torso, left arm, right arm, legs`. Required when `mode` is `by_parts` or `by_color` (`400` if missing or blank); not used with `auto`, though the 600-character limit still applies. Name 1 to 10 parts. If the parts you name don't cover the whole model, the rest becomes one more part, which counts toward the 10. A prompt that asks for no split or names more than 10 parts returns `400`. If Meshy can't find any part in the prompt, it splits the model into the parts it identifies in the model's reference image instead, in the same mode, still charges the task, and sets `prompt_ignored: true`; with no reference image, or fewer than 2 parts found in it, the request returns `400` (`Could not understand the split description`). Nothing is charged for a `400`. A prompt blocked by content moderation returns `403`. Prompts are limited to 12 per minute per user, shared with splits made in the Meshy web app (`429`). |
+| `target_formats` | `(glb \| obj \| fbx \| stl \| usdz \| blend \| 3mf)[]` | No | The formats to export, in addition to `glb`, which always comes back. Duplicates are dropped. In `3mf`, each part is its own object, ready for a slicer. `stl` can't hold separate objects, so it fuses the parts into one solid. An STL or 3MF file longer than 150 mm on its longest side is scaled down to 150 mm; a smaller model keeps its size. |
+| `layout` | `assembled \| on_plate` | No | How the parts are arranged in every file and in the preview. `assembled`: the parts stay where they were in the model. `on_plate`: the parts are laid flat and spread out on a build plate, ready to slice; an `obj` file in this layout is Z-up, in millimeters, and also scaled to at most 150 mm on its longest side. |
+| `keep_texture` | `boolean` | No | Whether to keep the input model's texture on the parts. `true` gives every part the input's texture and lists the maps in `output.texture_urls`; `glb`, `fbx`, `usdz` and `blend` hold it, an `obj` comes with an `mtl`, and `stl` and `3mf` hold geometry only. It takes about twice as long, and the credit cost doesn't change. An untextured input splits as with `false`. If Meshy can't keep the texture, the task fails with `task_error.code` `textured_split_refused`. `false` gives each part a flat color. |
+| `connectors` | `boolean` | No | Add mortise-and-tenon connectors at each cut so the printed parts fit together. If Meshy can't place them, the split still succeeds without them, and the response doesn't say so. |
+| `connector_type` | `cube \| cylinder` | No | The connector's shape. Only used when `connectors` is `true`. |
+| `connector_size` | `number \| null` | No | The connector's size, as a fraction of the widest circle that fits in the cut face. Only used when `connectors` is `true`, but checked even when it is `false`. |
+| `connector_height` | `number \| null` | No | How far the connector sticks out of the cut, in the model's own units (those of the `glb`). Only used when `connectors` is `true`, but checked even when it is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+| `prompt_ignored` | `boolean \| null` | No | Present, and `true`, when the prompt named no parts and Meshy split the model into the parts it identified instead. Known at create time, so it is reported from the create response on and in every status. Absent otherwise. |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    model_urls?: {
+      glb?: string | null,
+      fbx?: string | null,
+      gltf?: string | null,
+      usdz?: string | null,
+      obj?: string | null,
+      mtl?: string | null,
+      vox?: string | null,
+      blend?: string | null,
+      stl?: string | null,
+      3mf?: string | null,
+      pre_remeshed_glb?: string | null
+    } | null,
+    thumbnail_url?: string | null | null,
+    texture_urls?: {
+      base_color?: string | null | null,
+      metallic?: string | null | null,
+      roughness?: string | null | null,
+      normal?: string | null | null,
+      metallic_roughness?: string | null | null,
+      emission?: string | null | null
+    }[] | null,
+    part_count?: number | null | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,283 @@
+---
+title: "Supermemory API: Search"
+sidebarTitle: "Search"
+description: "Supermemory API reference for Search: 1 `supermemory.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Supermemory API reference](/plugins/supermemory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`search.query`
+
+Search memories. Recall the most relevant learned context and source passages from a namespace. Hybrid search combines memories with document chunks by default, with optional query rewriting, reranking, and supporting context attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.search.query({ namespace: 'user_ada', query: 'When does Ada like to meet?', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace to search. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope memories. |
+| `query` | `string` | Yes | Natural-language question, topic, or phrase to retrieve relevant context for. Replaces the v4 `q` field. |
+| `filter` | `object` | No | A type-safe metadata filter predicate or nested and/or expression. The API validates up to 5 levels of nesting. |
+| `searchMode` | `hybrid \| memories \| chunks` | No | Search surface. "hybrid" combines learned memories with source chunks, "memories" returns learned context, and "chunks" returns source passages. |
+| `limit` | `number` | No | Maximum number of results to return |
+| `include` | `object` | No | Optional context to include alongside each matching result |
+| `threshold` | `number` | No | Minimum relevance score from 0 to 1. Raise it for precision (fewer, accurate results) or lower it for broader recall (more results). |
+| `rerank` | `none \| order \| aggregate` | No | Post-retrieval ranking. "order" improves result ordering; "aggregate" also combines overlapping context into cleaner answers. This is helpful if you want to ensure the most relevant results are returned. |
+| `rewriteQuery` | `boolean` | No | Expand and clarify the query before retrieval to improve recall for conversational or underspecified prompts. This increases the latency by about 400ms. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: string,
+  operator: eq | neq,
+  value: string,
+  caseSensitive?: boolean
+} | {
+  field: string,
+  operator: eq | neq,
+  value: number | boolean
+} | {
+  field: string,
+  operator: gt | gte | lt | lte,
+  value: number
+} | {
+  field: string,
+  operator: contains | notContains,
+  value: string,
+  caseSensitive?: boolean
+} | {
+  field: string,
+  operator: arrayContains | arrayNotContains,
+  value: string
+} | {
+  operator: and,
+  operands: (
+    {
+      field: string,
+      operator: eq | neq,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: eq | neq,
+      value: number | boolean
+    } | {
+      field: string,
+      operator: gt | gte | lt | lte,
+      value: number
+    } | {
+      field: string,
+      operator: contains | notContains,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: arrayContains | arrayNotContains,
+      value: string
+    } | {
+      operator: and,
+      operands: (recursive)[]
+    } | {
+      operator: or,
+      operands: (
+        {
+          field: string,
+          operator: eq | neq,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: eq | neq,
+          value: number | boolean
+        } | {
+          field: string,
+          operator: gt | gte | lt | lte,
+          value: number
+        } | {
+          field: string,
+          operator: contains | notContains,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: arrayContains | arrayNotContains,
+          value: string
+        } | {
+          operator: and,
+          operands: (recursive)[]
+        } | {
+          operator: or,
+          operands: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+} | {
+  operator: or,
+  operands: (
+    {
+      field: string,
+      operator: eq | neq,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: eq | neq,
+      value: number | boolean
+    } | {
+      field: string,
+      operator: gt | gte | lt | lte,
+      value: number
+    } | {
+      field: string,
+      operator: contains | notContains,
+      value: string,
+      caseSensitive?: boolean
+    } | {
+      field: string,
+      operator: arrayContains | arrayNotContains,
+      value: string
+    } | {
+      operator: and,
+      operands: (
+        {
+          field: string,
+          operator: eq | neq,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: eq | neq,
+          value: number | boolean
+        } | {
+          field: string,
+          operator: gt | gte | lt | lte,
+          value: number
+        } | {
+          field: string,
+          operator: contains | notContains,
+          value: string,
+          caseSensitive?: boolean
+        } | {
+          field: string,
+          operator: arrayContains | arrayNotContains,
+          value: string
+        } | {
+          operator: and,
+          operands: (recursive)[]
+        } | {
+          operator: or,
+          operands: (recursive)[]
+        }
+      )[]
+    } | {
+      operator: or,
+      operands: (recursive)[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="include full type">
+
+```text
+{
+  documents?: boolean,
+  related?: boolean,
+  forgotten?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Ranked memories and source chunks matching the query |
+| `searchTime` | `number \| null` | No | Server-side search duration in milliseconds |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null,
+  chunk?: string | null,
+  metadata?: Record<string, any> | null,
+  similarity?: number | null,
+  isLatest?: boolean | null,
+  isInference?: boolean | null,
+  system?: {
+    updatedAt?: string | null,
+    createdAt?: string | null
+  } | null,
+  included?: {
+    related?: {
+      parents?: {
+        id?: string | null,
+        relation?: string | null,
+        version?: number | null | null,
+        memory?: string | null,
+        metadata?: Record<string, any> | null,
+        system?: {
+          updatedAt?: string | null
+        } | null
+      }[] | null,
+      children?: {
+        id?: string | null,
+        relation?: string | null,
+        version?: number | null | null,
+        memory?: string | null,
+        metadata?: Record<string, any> | null,
+        system?: {
+          updatedAt?: string | null
+        } | null
+      }[] | null,
+      siblings?: {
+        id?: string | null,
+        relation?: string | null,
+        version?: number | null | null,
+        memory?: string | null,
+        metadata?: Record<string, any> | null,
+        system?: {
+          updatedAt?: string | null
+        } | null
+      }[] | null
+    } | null,
+    document?: {
+      id?: string | null,
+      title?: string | null | null,
+      type?: string | null | null,
+      metadata?: Record<string, any> | null,
+      summary?: string | null | null,
+      system?: {
+        createdAt?: string | null,
+        updatedAt?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,529 @@
+---
+title: "Slack API: Lists"
+sidebarTitle: "Lists"
+description: "Slack API reference for Lists: 12 `slack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack API reference](/plugins/slack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accessDelete
+
+`lists.accessDelete`
+
+Revoke access to a List for specified entities.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.lists.accessDelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Encoded ID of the List. Example: F1234ABCD. |
+| `channel_ids` | `any[] \| string` | No | List of channels you wish to update access for. Can only be used if `user_ids` is not provided. |
+| `user_ids` | `any[] \| string` | No | List of users you wish to update access for. Can only be used if `channel_ids` is not provided. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## accessSet
+
+`lists.accessSet`
+
+Set the access level to a List for specified entities.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.lists.accessSet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | Encoded ID of the List. Example: F1234ABCD. |
+| `access_level` | `string` | Yes | Desired level of access. Example: read. |
+| `channel_ids` | `any[] \| string` | No | List of channels you wish to update access for. Can only be used if `user_ids` is not provided. |
+| `user_ids` | `any[] \| string` | No | List of users you wish to update access for. Can only be used if `channel_ids` is not provided. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`lists.create`
+
+Create a List.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.lists.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the List. Example: My List. |
+| `description_blocks` | `any[] \| string` | No | A rich text description of the List. |
+| `schema` | `any[] \| string` | No | Column definition for the List. |
+| `copy_from_list_id` | `string` | No | ID of the List to copy. Example: F1234567. |
+| `include_copied_list_records` | `boolean` | No | Boolean indicating whether to include records when a List is copied. Example: false. |
+| `todo_mode` | `boolean` | No | Boolean indicating whether the List should be used to track todo tasks. Example: true. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `list_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## downloadGet
+
+`lists.downloadGet`
+
+Retrieve List download URL from an export job to download List contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.lists.downloadGet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID of the List to export. Example: F1234567. |
+| `job_id` | `string` | Yes | The ID of the recently started job to export the List. Example: Le48SKT566. |
+| `format` | `string` | No | Format the export was started with. Must match the `format` passed to `slackLists.download.start`. Defaults to `csv`. |
+| `include_threads` | `boolean` | No | Must match the `include_threads` passed to `slackLists.download.start`. The returned `download_url` carries this through so the served export matches what was generated. Only applies when `format` is `json`. |
+| `include_attachments` | `boolean` | No | Must match the `include_attachments` passed to `slackLists.download.start`. The returned `download_url` carries this through so the served export matches what was generated. Only applies when `format` is `json`. |
+| `include_archived` | `boolean` | No | Must match the `include_archived` passed to `slackLists.download.start`. The returned `download_url` carries this through so the served export includes archived items when they were requested. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `download_url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## downloadStart
+
+`lists.downloadStart`
+
+Initiate a job to export List contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.lists.downloadStart({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID of the List to export. Example: F1234567. |
+| `include_archived` | `boolean` | No | — |
+| `format` | `string` | No | Format of the export. Defaults to `csv` for backward compatibility. Use `json` for a complete, hierarchical export. |
+| `include_threads` | `boolean` | No | Include each item's conversation thread in the export. Only applies when `format` is `json`. |
+| `include_attachments` | `boolean` | No | Include file attachment metadata and access paths in the export. Only applies when `format` is `json`. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `job_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## itemsCreate
+
+`lists.itemsCreate`
+
+Add a new item to an existing List.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.lists.itemsCreate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID of the List to add the item to. |
+| `duplicated_item_id` | `string` | No | ID of the record to make a copy of. |
+| `parent_item_id` | `string` | No | ID of the parent record for this subtask. |
+| `initial_fields` | `any[] \| string` | No | Initial item data. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | number | null,
+  list_id?: string | number | null,
+  date_created?: string | number | null,
+  created_by?: string | number | null,
+  updated_by?: string | number | null,
+  fields?: (any | null)[] | null,
+  updated_timestamp?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## itemsDelete
+
+`lists.itemsDelete`
+
+Deletes an item from an existing List.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.lists.itemsDelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID of the List containing the item. Example: F12345678. |
+| `id` | `string` | Yes | ID of item to delete. Example: Rec1234567. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## itemsDeleteMultiple
+
+`lists.itemsDeleteMultiple`
+
+Deletes multiple items from an existing List.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slack.api.lists.itemsDeleteMultiple({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID of the List containing the items. Example: F12345678. |
+| `ids` | `any[] \| string` | Yes | IDs of items to delete. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## itemsGet
+
+`lists.itemsGet`
+
+Get a row from a List.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.lists.itemsGet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID of the List. Example: F1234567. |
+| `id` | `string` | Yes | ID of the row to get. Example: Rec014K005UQJ. |
+| `include_is_subscribed` | `boolean` | No | Set to `true` to include `is_subscribed` data for the returned List row. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `list` | `object \| null` | No | — |
+| `record` | `object \| null` | No | — |
+| `subtasks` | `(any \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | number | null,
+  timestamp?: string | number | null,
+  name?: string | number | null,
+  title?: string | number | null,
+  mimetype?: string | number | null,
+  filetype?: string | number | null,
+  pretty_type?: string | number | null,
+  user?: string | number | null,
+  user_team?: string | number | null,
+  editable?: boolean | null,
+  size?: string | number | null,
+  mode?: string | number | null,
+  is_external?: boolean | null,
+  external_type?: string | number | null,
+  is_public?: boolean | null,
+  public_url_shared?: boolean | null,
+  display_as_bot?: boolean | null,
+  username?: string | number | null,
+  list_metadata?: {
+  } | null,
+  list_limits?: {
+  } | null,
+  url_private?: string | number | null,
+  url_private_download?: string | number | null,
+  permalink?: string | number | null,
+  permalink_public?: string | number | null,
+  last_editor?: string | number | null,
+  list_csv_download_url?: string | number | null,
+  updated?: string | number | null,
+  is_starred?: boolean | null,
+  skipped_shares?: boolean | null,
+  teams_shared_with?: (any | null)[] | null,
+  is_restricted_sharing_enabled?: boolean | null,
+  has_rich_preview?: boolean | null,
+  file_access?: string | number | null,
+  access?: string | number | null,
+  org_or_workspace_access?: string | number | null,
+  is_ai_suggested?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="record full type">
+
+```text
+{
+  id?: string | number | null,
+  list_id?: string | number | null,
+  date_created?: string | number | null,
+  created_by?: string | number | null,
+  updated_by?: string | number | null,
+  fields?: (any | null)[] | null,
+  updated_timestamp?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## itemsList
+
+`lists.itemsList`
+
+Get records from a List.
+
+**Risk:** `read`
+
+```ts
+await corsair.slack.api.lists.itemsList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID of the List. Example: F12345678. |
+| `limit` | `number` | No | The maximum number of records to return, up to the list row limit of 5000. Example: 100. |
+| `cursor` | `string` | No | Next cursor for pagination. |
+| `archived` | `boolean` | No | Boolean indicating whether archived items or normal items should be returned. Example: true. |
+| `include_list` | `boolean` | No | Set to `true` to also return the parent `list` object, including its title, column schema, and total row count. Defaults to `false` to keep the response small. Example: true. |
+| `view_id` | `string` | No | ID of a view on the list, from `list_metadata.views`. Returns only the items that view shows, in its order: its filters, sorts and completed-items setting apply, and subtasks are left out, as they are from a view's count. Page with `cursor` as usual; a cursor from one view does not work for another or without `view_id`. Can't be combined with `archived`. Example: View0123ABCD. |
+| `as_user` | `boolean` | No | Read with the person's own Slack sign-in (true) or the Corsair bot (false). Default: the person's when this connection has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `items` | `object[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## itemsUpdate
+
+`lists.itemsUpdate`
+
+Updates cells in a List.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.lists.itemsUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | ID of the List to add or update cells. Example: F0123ABC456. |
+| `cells` | `any[] \| string` | Yes | Cells to update. _Minimum:_ `1` _Maximum:_ `100` |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Update a List.
+
+**Risk:** `write`
+
+```ts
+await corsair.slack.api.lists.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the List to update. |
+| `name` | `string` | No | The updated name of the List. Example: My List. |
+| `description_blocks` | `any[] \| string` | No | A rich text description of the List. |
+| `todo_mode` | `boolean` | No | Boolean indicating whether the List should be in todo mode. Example: true. |
+| `as_user` | `boolean` | No | Act as the person with their own Slack sign-in instead of the Corsair bot. Default false: the bot acts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+

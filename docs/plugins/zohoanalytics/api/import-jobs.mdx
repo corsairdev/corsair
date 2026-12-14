@@ -1,0 +1,442 @@
+---
+title: "Zoho Analytics API: Import Jobs"
+sidebarTitle: "Import Jobs"
+description: "Zoho Analytics API reference for Import Jobs: 5 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchImportExistingTable
+
+`importJobs.batchImportExistingTable`
+
+Batch Import Data into Existing Table.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.importJobs.batchImportExistingTable({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	FILE: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	CONFIG: { batchKey: 'Zylker Orders', importType: 'APPEND', autoIdentify: true },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `FILE` | `string \| object \| custom` | Yes | The batch file to be imported. Format should be multipart/form-data. Maximum allowed size per batch is 100 MB. |
+| `CONFIG` | `object` | Yes | JSONObject with configuration to initiate a batch import job that imports the data present in multiple batch files into the specified table. |
+
+<AccordionGroup>
+<Accordion title="FILE full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="CONFIG full type">
+
+```text
+{
+  batchKey: string,
+  isLastBatch?: true | false,
+  importType: APPEND | TRUNCATEADD | UPDATEADD,
+  autoIdentify: true | false,
+  onError?: ABORT | SKIPROW | SETCOLUMNEMPTY,
+  matchingColumns?: string[],
+  selectedColumns?: string[],
+  skipTop?: number,
+  thousandSeparator?: 0 | 1 | 2 | 3,
+  decimalSeparator?: 0 | 1,
+  dateFormat?: string,
+  columnDateFormat?: {
+    <column_name>?: string
+  },
+  columnDataTypes?: {
+    columnName: string,
+    dataType: PLAIN | MULTI_LINE | EMAIL | NUMBER | POSITIVE_NUMBER | DECIMAL_NUMBER | CURRENCY | PERCENT | DATE | BOOLEAN | URL | AUTO_NUMBER | GEO,
+    geoRole?: string
+  }[],
+  callbackUrl?: string,
+  commentChar?: string,
+  delimiter?: 0 | 1 | 2 | 3,
+  quoted?: 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Details of the batch import job. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  batchKey?: string | null,
+  jobId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchImportNewTable
+
+`importJobs.batchImportNewTable`
+
+Batch Import Data into New Table.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.importJobs.batchImportNewTable({
+	workspace_id: '35130000001055707',
+	FILE: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	CONFIG: { batchKey: 'Zylker Orders', tableName: 'Zylker Orders', autoIdentify: true },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `FILE` | `string \| object \| custom` | Yes | The batch file to be imported. Format should be multipart/form-data. Maximum allowed size per batch is 100 MB. |
+| `CONFIG` | `object` | Yes | JSONObject with configuration to initiate a batch import job that creates a new table and imports the data present in multiple batch files into it. |
+
+<AccordionGroup>
+<Accordion title="FILE full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="CONFIG full type">
+
+```text
+{
+  batchKey: string,
+  isLastBatch?: true | false,
+  tableName: string,
+  autoIdentify: true | false,
+  onError?: ABORT | SKIPROW | SETCOLUMNEMPTY,
+  selectedColumns?: string[],
+  skipTop?: number,
+  thousandSeparator?: 0 | 1 | 2 | 3,
+  decimalSeparator?: 0 | 1,
+  dateFormat?: string,
+  columnDateFormat?: {
+    <column_name>?: string
+  },
+  columnDataTypes?: {
+    columnName: string,
+    dataType: PLAIN | MULTI_LINE | EMAIL | NUMBER | POSITIVE_NUMBER | DECIMAL_NUMBER | CURRENCY | PERCENT | DATE | BOOLEAN | URL | AUTO_NUMBER | GEO,
+    geoRole?: string
+  }[],
+  callbackUrl?: string,
+  commentChar?: string,
+  delimiter?: 0 | 1 | 2 | 3,
+  quoted?: 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Details of the batch import job. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  batchKey?: string | null,
+  jobId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createExistingTable
+
+`importJobs.createExistingTable`
+
+Create Import Job for an Existing Table.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.importJobs.createExistingTable({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	FILE: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	CONFIG: {},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `FILE` | `string \| object \| custom` | Yes | The file to be imported. Format should be multipart/form-data. Maximum allowed file size is 100 MB. |
+| `CONFIG` | `object` | Yes | JSONObject with configuration to create an import job that imports data into an existing table. |
+
+<AccordionGroup>
+<Accordion title="FILE full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="CONFIG full type">
+
+```text
+{
+  commentChar?: string,
+  delimiter?: 0 | 1 | 2 | 3,
+  quoted?: 0 | 1 | 2
+} | {
+  retainColumnNames?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Details of the created import job. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNewTable
+
+`importJobs.createNewTable`
+
+Create Import Job for a New Table.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.importJobs.createNewTable({
+	workspace_id: '35130000001055707',
+	FILE: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	CONFIG: {},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `FILE` | `string \| object \| custom` | Yes | The file to be imported. Format should be multipart/form-data. Maximum allowed file size is 100 MB. |
+| `CONFIG` | `object` | Yes | JSONObject with configuration to create an import job that creates a new table and imports data into it. |
+
+<AccordionGroup>
+<Accordion title="FILE full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="CONFIG full type">
+
+```text
+{
+  commentChar?: string,
+  delimiter?: 0 | 1 | 2 | 3,
+  quoted?: 0 | 1 | 2
+} | {
+  retainColumnNames?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Details of the created import job. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`importJobs.getDetails`
+
+Get Import Job Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.importJobs.getDetails({ workspace_id: '35130000001055707', job_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `job_id` | `string` | Yes | The unique identifier of the import/export job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the operation performed. |
+| `data` | `object \| null` | No | Details of the specified import job. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: string | null,
+  jobCode?: string | null,
+  jobStatus?: string | null,
+  jobInfo?: {
+    viewId?: string | null,
+    importSummary?: {
+      importType?: string | null,
+      totalColumnCount?: number | null,
+      selectedColumnCount?: number | null,
+      totalRowCount?: number | null,
+      successRowCount?: number | null,
+      warnings?: number | null,
+      importOperation?: string | null
+    } | null,
+    columnDetails?: {
+      <column_name>?: string | null
+    } | null,
+    importErrors?: string | null,
+    errorCode?: number | null,
+    errorMessage?: string | null
+  } | null,
+  expiryTime?: string | null,
+  batchKey?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,74 @@
+---
+title: "Plaid API: Session"
+sidebarTitle: "Session"
+description: "Plaid API reference for Session: 1 `plaid.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## token.create
+
+`session.token.create`
+
+Create a Link token for Layer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.session.token.create({
+	template_id: 'idvtmp_7eH3WnF8Gvvk5JJ',
+	user: { client_user_id: 'northwind-customer-78214' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The id of a template defined in Plaid Dashboard |
+| `user` | `object` | No | Details about the end user. Required if a root-level `user_id` is not provided. |
+| `redirect_uri` | `string` | No | A URI indicating the destination where a user should be forwarded after completing the Link flow; used to support OAuth authentication flows when launching Link in the browser or another app. The `redirect_uri` should not contain any query parameters. When used in Production, must be an https URI. Note that any redirect URI must also be added to the Allowed redirect URIs list in the [developer dashboard](https://dashboard.plaid.com/team/api). If initializing on Android, `android_package_name` must be specified instead and `redirect_uri` should be left blank. |
+| `android_package_name` | `string` | No | The name of your app's Android package. Required if using the session token to initialize Layer on Android. Any package name specified here must also be added to the Allowed Android package names setting on the [developer dashboard](https://dashboard.plaid.com/team/api). When creating a session token for initializing Layer on other platforms, `android_package_name` must be left blank and `redirect_uri` should be used instead. |
+| `webhook` | `string` | No | The destination URL to which any webhooks should be sent. If you use the same webhook listener for all Sandbox or all Production activity, set this value in the Layer template editor in the Dashboard instead. Only provide a value in this field if you need to use multiple webhook URLs per environment (an uncommon use case). If provided, a value in this field will take priority over webhook values set in the Layer template editor. |
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  client_user_id: string,
+  user_id?: string & string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `link` | `object \| null` | No | Response data for `/session/token/create` intended for use with the Link SDK. |
+
+<AccordionGroup>
+<Accordion title="link full type">
+
+```text
+{
+  link_token?: string | null,
+  expiration?: string | null,
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

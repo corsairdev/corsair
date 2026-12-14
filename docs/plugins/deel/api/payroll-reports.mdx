@@ -1,0 +1,263 @@
+---
+title: "Deel API: Payroll Reports"
+sidebarTitle: "Payroll Reports"
+description: "Deel API reference for Payroll Reports: 5 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadGrossToNet
+
+`payrollReports.downloadGrossToNet`
+
+Downloads the gross-to-net report for a payroll event as a CSV file, using an event id taken from the list returned by `payrollReports.list`. Use it when you need a file export, use `payrollReports.getGrossToNet` for the rows as JSON, or use `payrollReports.getCycleGrossToNet` when you start from a payroll cycle. Deel scope: global-payroll:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payrollReports.downloadGrossToNet({ id: '2a12e83a-b54d-5f65-a30e-2436c7f40a89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the gp payroll report. |
+| `currency` | `string` | No | Currency to be used in the report calculation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getCycleGrossToNet
+
+`payrollReports.getCycleGrossToNet`
+
+Returns the gross-to-net breakdown for a payroll cycle so you can reconcile payroll cost against your own accounting, finance, or reporting systems. Use it once the cycle is published and its gross-to-net report is available, taking the cycle identifier from `legalEntities.listPayrollCycles`. To work from a payroll report rather than a cycle, use `payrollReports.getGrossToNet`, or `payrollReports.downloadGrossToNet` for a CSV download. Deel scope: payslips:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payrollReports.getCycleGrossToNet({ cycle_id: '2050917e-b81f-59ac-9ebb-df7b30347af6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycle_id` | `string` | Yes | The unique identifier for the payroll event. |
+| `limit` | `number` | No | Maximum number of items to return. Defaults to 20. |
+| `cursor` | `string` | No | Cursor for pagination of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of contracts associated with the payroll event. |
+| `has_more` | `boolean \| null` | No | Indicates whether more pages are available. |
+| `created_at` | `string \| null` | No | Timestamp when the report was generated |
+| `updated_at` | `string \| null` | No | Timestamp when the report was updated |
+| `next_cursor` | `string \| null \| null` | No | Pagination cursor to fetch the next page of results. |
+| `items_per_page` | `number \| null` | No | The number of items per page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    label?: string | null,
+    value?: number | null,
+    category?: string | null,
+    sub_category?: string | null,
+    category_group?: string | null
+  }[] | null,
+  currency?: string | null,
+  contract_oid?: string | null,
+  payment_data?: {
+    conversion_rate?: string | null,
+    payment_currency?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCycleTotals
+
+`payrollReports.getCycleTotals`
+
+Returns the totals of a published payroll cycle, one entry per currency, to reconcile payroll cost against your accounting or finance systems. `net_salary_payments` sums each contract's `Totals / Net Pay` line and `total_employer_cost` sums each contract's `Totals / Employer Cost` line of the gross-to-net report. Contracts without a line are not counted as 0: they are reported in `contracts_missing_*`. Requires access to every contract of the cycle. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: payslips:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payrollReports.getCycleTotals({ cycle_id: '2050917e-b81f-59ac-9ebb-df7b30347af6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycle_id` | `string` | Yes | The unique identifier for the payroll event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  totals?: {
+    currency?: string | null,
+    employee_count?: number | null,
+    net_salary_payments?: number | null,
+    total_employer_cost?: number | null,
+    contracts_missing_net_salary?: number | null,
+    contracts_missing_employer_cost?: number | null
+  }[] | null,
+  cycle_id?: string | null,
+  calculated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGrossToNet
+
+`payrollReports.getGrossToNet`
+
+Returns one page of gross-to-net calculation rows for a payroll event, using an event id taken from the list returned by `payrollReports.list`. Use it when you start from a payroll event and want JSON, use `payrollReports.downloadGrossToNet` for a file export, or use `payrollReports.getCycleGrossToNet` when you start from a payroll cycle. Deel scope: global-payroll:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payrollReports.getGrossToNet({ id: '2a12e83a-b54d-5f65-a30e-2436c7f40a89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id of the gp payroll report. |
+| `currency` | `string` | No | Currency to be used in the report calculation. |
+| `limit` | `number` | No | Maximum number of records to return. |
+| `offset` | `number` | No | Offset/index of record for the next page of records to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of report rows (summary rows are filtered out). Each row contains dynamic column keys mapped to cell objects. |
+| `page` | `object \| null` | No | Pagination metadata for the report rows. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  label?: string | null,
+  compareValue?: any | null,
+  currentValue?: any | null,
+  percentageDiff?: any | null,
+  formattedCurrentValue?: any | null
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payrollReports.list`
+
+Retrieves payroll events associated with the specified legal entity, suitable for preparing payroll reports or auditing pay cycles. Deel scope: global-payroll:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.payrollReports.list({ legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legal_entity_id` | `string` | Yes | Unique identifier for the legal entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  end_date?: string | null,
+  lock_date?: string | null | null,
+  start_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

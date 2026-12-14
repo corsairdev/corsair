@@ -1,0 +1,131 @@
+---
+title: "CoinGecko API: Prices"
+sidebarTitle: "Prices"
+description: "CoinGecko API reference for Prices: 3 `coingecko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CoinGecko API reference](/plugins/coingecko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## currencies
+
+`prices.currencies`
+
+Query all the supported currencies on CoinGecko.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.prices.currencies({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## simple
+
+`prices.simple`
+
+Query the prices of one or more coins by using their unique Coin API IDs, symbols, or names.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.prices.simple({ ids: 'bitcoin', vs_currencies: 'usd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vs_currencies` | `string` | Yes | Target currency of coins, comma-separated if querying more than 1 currency. *refers to [`/simple/supported_vs_currencies`](/reference/simple-supported-currencies). For the complete list of fiat currencies supported by this endpoint, see [Fiat Currencies Support List](/docs/fiat-currencies-support). |
+| `ids` | `string` | No | Coins' IDs, comma-separated if querying more than 1 coin. *refers to [`/coins/list`](/reference/coins-list) |
+| `names` | `string` | No | Coins' names, comma-separated if querying more than 1 coin. |
+| `symbols` | `string` | No | Coins' symbols, comma-separated if querying more than 1 coin. |
+| `include_tokens` | `top \| all` | No | For `symbols` lookups, specify `all` to include all matching tokens. Default `top` returns top-ranked tokens by market cap or volume. |
+| `include_market_cap` | `boolean` | No | Include market capitalization. Default: false |
+| `include_24hr_vol` | `boolean` | No | Include 24-hour trading volume. Default: false |
+| `include_24hr_change` | `boolean` | No | Include 24-hour change percentage. Default: false |
+| `include_last_updated_at` | `boolean` | No | Include last updated price time as a UNIX timestamp. Default: false |
+| `precision` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11 \| 12 \| 13 \| 14 \| 15 \| 16 \| 17 \| 18 \| full` | No | Decimal places for currency price value |
+
+A symbol lookup with `include_tokens: 'all'` returns an array of matches per symbol. Each match includes the CoinGecko ID, name and requested currency prices. With `include_tokens: 'top'`, each symbol maps to one price object. Check that a key exists before reading its price.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  usd?: number | null,
+  usd_market_cap?: number | null,
+  usd_24h_vol?: number | null,
+  usd_24h_change?: number | null,
+  last_updated_at?: number | null
+}> | Record<string, {
+  id?: string | null,
+  name?: string | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tokens
+
+`prices.tokens`
+
+Query one or more token prices by using their token contract addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.prices.tokens({ id: 'ethereum', contract_addresses: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599', vs_currencies: 'usd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Asset platform's ID. *refers to [`/asset_platforms`](/reference/asset-platforms-list) |
+| `contract_addresses` | `string` | Yes | Token contract addresses, comma-separated if querying more than 1 token |
+| `vs_currencies` | `string` | Yes | Target currency of coins, comma-separated if querying more than 1 currency. *refers to [`/simple/supported_vs_currencies`](/reference/simple-supported-currencies). For the complete list of fiat currencies supported by this endpoint, see [Fiat Currencies Support List](/docs/fiat-currencies-support). |
+| `include_market_cap` | `boolean` | No | Include market capitalization. Default: false |
+| `include_24hr_vol` | `boolean` | No | Include 24-hour trading volume. Default: false |
+| `include_24hr_change` | `boolean` | No | Include 24-hour change percentage. Default: false |
+| `include_last_updated_at` | `boolean` | No | Include last updated price time as a UNIX timestamp. Default: false |
+| `precision` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8 \| 9 \| 10 \| 11 \| 12 \| 13 \| 14 \| 15 \| 16 \| 17 \| 18 \| full` | No | Decimal places for currency price value |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  usd?: number | null,
+  usd_market_cap?: number | null,
+  usd_24h_vol?: number | null,
+  usd_24h_change?: number | null,
+  last_updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

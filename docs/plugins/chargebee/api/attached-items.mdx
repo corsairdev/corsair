@@ -1,0 +1,196 @@
+---
+title: "Chargebee API: Attached Items"
+sidebarTitle: "Attached Items"
+description: "Chargebee API reference for Attached Items: 3 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`attachedItems.delete`
+
+Delete an attached item. Deletes an attached addon or a charge item.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.attachedItems.delete({ attachedItemId: 'example', parent_item_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `attachedItemId` | `string` | Yes | — |
+| `parent_item_id` | `string` | Yes | The id of the addon or charge that is being attached to the plan-item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attached_item` | `object \| null` | No | Addon-item and charge-item prices are purchased with plan-item prices in subscriptions. You can automate this process by configuring certain addons and charges as "attached" to certain plans. This is done at the "item" level. In other words, addon- and charge-items can be attached to plan-items. Once the attachment is defined, while creating or updating a subscription, the addon- or charge-item prices are selected automatically based on the plan-item price selected . Let's look at the details: ### Addons Addons can be attached to plans as `recommended`, `mandatory` or `optional`. * When an addon is attached as `recommended` for a plan, the addon is suggested to be applied to subscriptions for the plan in [Checkout](https://www.chargebee.com/docs/2.0/configure-inapp.html#fundamental-settings_recommending-addons-in-checkout) and [Self-Serve Portal](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html#allow-change-subscription). Alternatively, if you build your own payment pages or have a sales team, you can suggest recommended addons to your customers or salespeople on your website or CRM respectively * When an addon is attached as `mandatory` for a plan, the addon gets applied to subscriptions for the plan compulsorily, unless [removed explicitly](/docs/api/subscriptions). If you do not pass an item price for a mandatory addon when including the plan in a subscription, an addon-item price is automatically applied as explained below. * Attaching an addon as `optional` neither marks it as recommended or mandatory but allows you a way to set a `quantity` and `billing_cycles` for the addon, for when it is applied to subscriptions with the plan. How auto-selection of the addon-item price works ------------------------------------------------ Once an addon has been attached as mandatory, the addon-item price to be applied to the plan-item price is selected based on the following rule: The addon-item price with the same currency as that of the plan-item price and the longest compatible period is selected. Here's an example: Consider a plan **Standard Cloud Storage** has an addon **Extra Storage** attached to it. Note that each of the two are items. Now consider that they have item prices with the following periods and currencies: **Item price for "Standard Cloud Storage" plan-item:** * Standard Cloud Storage, 3 years, AUD. **Item prices for "Extra Storage" addon-item:** * Extra Storage, 1 year, EUR. * Extra Storage, 1 year, USD. * Extra Storage, 1 year, AUD. * Extra Storage, 18 months, AUD. * Extra Storage, 2 years, AUD. * Extra Storage, 30 months, AUD. For the plan-item price (Standard Cloud Storage, 3 years, AUD), the addon-item prices with matching currencies are the last 4 from the above list: * Extra Storage, 1 year, AUD. * Extra Storage, 18 months, AUD. * Extra Storage, 2 years, AUD. * Extra Storage, 30 months, AUD. From among them, the last two have periods that are incompatible with the plan-item price period of 3 years. From the remaining 2 addon-item prices, the one with the longest period is of 18 months. So, "Extra Storage, 18 months, AUD" is selected for mandatory application to the plan item price. ### Charges Charges can also be attached to plans. When doing so, you specify [the event](/docs/api/attached_items/attached_item-object#charge_on_event) at which the charge is to be applied to the subscription. For some events that can occur multiple times in a subscription lifetime, you can also set whether to apply the charge each time the event occurs or just once. There may be multiple item prices for a given attached charge. The item price that matches the currency of the plan-item price is automatically selected for application. Here's an example: Consider a plan **Standard Cloud Storage** has a charge named **Implementation Fee** attached to it. Now consider their item prices below, with the following periods and currencies: **Item price for "Standard Cloud Storage" plan-item:** * Standard Cloud Storage, 3 years, AUD. **Item prices for "Implementation Fee" charge-item:** * Implementation Fee, USD. * Implementation Fee, AUD. * Implementation Fee, EUR. From among the charge-item prices above, the one compatible with the plan-item price is "Implementation Fee, AUD" since it has the same currency as the plan-item price. |
+
+<AccordionGroup>
+<Accordion title="attached_item full type">
+
+```text
+{
+  id?: string | null,
+  parent_item_id?: string | null,
+  item_id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  quantity?: number | null,
+  quantity_in_decimal?: string | null,
+  billing_cycles?: number | null,
+  charge_on_event?: string | null,
+  charge_once?: boolean | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`attachedItems.get`
+
+Retrieve an attached item. Retrieves details of an attached addon or a charge item.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.attachedItems.get({ parent_item_id: 'example', attachedItemId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_item_id` | `string` | Yes | The `id` of the plan-item to which the item is attached. |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `attachedItemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attached_item` | `object \| null` | No | Addon-item and charge-item prices are purchased with plan-item prices in subscriptions. You can automate this process by configuring certain addons and charges as "attached" to certain plans. This is done at the "item" level. In other words, addon- and charge-items can be attached to plan-items. Once the attachment is defined, while creating or updating a subscription, the addon- or charge-item prices are selected automatically based on the plan-item price selected . Let's look at the details: ### Addons Addons can be attached to plans as `recommended`, `mandatory` or `optional`. * When an addon is attached as `recommended` for a plan, the addon is suggested to be applied to subscriptions for the plan in [Checkout](https://www.chargebee.com/docs/2.0/configure-inapp.html#fundamental-settings_recommending-addons-in-checkout) and [Self-Serve Portal](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html#allow-change-subscription). Alternatively, if you build your own payment pages or have a sales team, you can suggest recommended addons to your customers or salespeople on your website or CRM respectively * When an addon is attached as `mandatory` for a plan, the addon gets applied to subscriptions for the plan compulsorily, unless [removed explicitly](/docs/api/subscriptions). If you do not pass an item price for a mandatory addon when including the plan in a subscription, an addon-item price is automatically applied as explained below. * Attaching an addon as `optional` neither marks it as recommended or mandatory but allows you a way to set a `quantity` and `billing_cycles` for the addon, for when it is applied to subscriptions with the plan. How auto-selection of the addon-item price works ------------------------------------------------ Once an addon has been attached as mandatory, the addon-item price to be applied to the plan-item price is selected based on the following rule: The addon-item price with the same currency as that of the plan-item price and the longest compatible period is selected. Here's an example: Consider a plan **Standard Cloud Storage** has an addon **Extra Storage** attached to it. Note that each of the two are items. Now consider that they have item prices with the following periods and currencies: **Item price for "Standard Cloud Storage" plan-item:** * Standard Cloud Storage, 3 years, AUD. **Item prices for "Extra Storage" addon-item:** * Extra Storage, 1 year, EUR. * Extra Storage, 1 year, USD. * Extra Storage, 1 year, AUD. * Extra Storage, 18 months, AUD. * Extra Storage, 2 years, AUD. * Extra Storage, 30 months, AUD. For the plan-item price (Standard Cloud Storage, 3 years, AUD), the addon-item prices with matching currencies are the last 4 from the above list: * Extra Storage, 1 year, AUD. * Extra Storage, 18 months, AUD. * Extra Storage, 2 years, AUD. * Extra Storage, 30 months, AUD. From among them, the last two have periods that are incompatible with the plan-item price period of 3 years. From the remaining 2 addon-item prices, the one with the longest period is of 18 months. So, "Extra Storage, 18 months, AUD" is selected for mandatory application to the plan item price. ### Charges Charges can also be attached to plans. When doing so, you specify [the event](/docs/api/attached_items/attached_item-object#charge_on_event) at which the charge is to be applied to the subscription. For some events that can occur multiple times in a subscription lifetime, you can also set whether to apply the charge each time the event occurs or just once. There may be multiple item prices for a given attached charge. The item price that matches the currency of the plan-item price is automatically selected for application. Here's an example: Consider a plan **Standard Cloud Storage** has a charge named **Implementation Fee** attached to it. Now consider their item prices below, with the following periods and currencies: **Item price for "Standard Cloud Storage" plan-item:** * Standard Cloud Storage, 3 years, AUD. **Item prices for "Implementation Fee" charge-item:** * Implementation Fee, USD. * Implementation Fee, AUD. * Implementation Fee, EUR. From among the charge-item prices above, the one compatible with the plan-item price is "Implementation Fee, AUD" since it has the same currency as the plan-item price. |
+
+<AccordionGroup>
+<Accordion title="attached_item full type">
+
+```text
+{
+  id?: string | null,
+  parent_item_id?: string | null,
+  item_id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  quantity?: number | null,
+  quantity_in_decimal?: string | null,
+  billing_cycles?: number | null,
+  charge_on_event?: string | null,
+  charge_once?: boolean | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`attachedItems.update`
+
+Update an attached item. Updates an attached addon or a charge item for a plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.attachedItems.update({ attachedItemId: 'example', parent_item_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `attachedItemId` | `string` | Yes | — |
+| `parent_item_id` | `string` | Yes | The id of the parent item in the attachment relationship. |
+| `type` | `recommended \| mandatory \| optional` | No | The type of attachment for the addon. Only applicable for addon-items and is a required parameter as well for addon-items. * recommended - The addon is recommended to go with the plan-item when using [Checkout](https://www.chargebee.com/docs/2.0/configure-inapp.html#fundamental-settings_recommending-addons-in-checkout) or [Portal](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html#allow-change-subscription) . * optional - The addon is neither mandatory, nor recommended. This allows you to attach an addon so you can specify a `quantity` and `billing_cycles` for the addon, for when it is applied to subscriptions with the plan. * mandatory - The addon is attached automatically to the subscription for the plan-item unless [explicitly removed](/docs/api/subscriptions) via API. |
+| `billing_cycles` | `number` | No | The number of subscription billing cycles for which this item is attached when applied to a subscription. Applicable only for items of type addon. Requires [addon billing cycles](https://www.chargebee.com/docs/2.0/addons-billingcycle.html) to be enabled for the site. The value set explicitly for `billing_cycles` while [applying the addon to a subscription](/docs/api/subscriptions/subscription-object#subscription_items) takes precedence over this parameter. This parameter, in turn, has a higher precedence than [the value set for the addon-item price](/docs/api/item_prices) . |
+| `quantity` | `number` | No | The default quantity of the addon to be attached when the quantity is not specified while [creating](/docs/api/subscriptions/create-subscription-for-items) /[updating](/docs/api/subscriptions/update-subscription-for-items) the subscription. |
+| `quantity_in_decimal` | `string` | No | The decimal representation of the quantity of the addon. Returned for quantity-based addons when [multi-decimal pricing](/docs/api/getting-started) is enabled. |
+| `charge_on_event` | `subscription_creation \| subscription_trial_start \| plan_activation \| subscription_activation \| contract_termination \| on_demand` | No | Indicates when the item is charged. This parameter only applies to charge-items. * contract_termination - when a contract term is [terminated](/docs/api/subscriptions/cancel-subscription-for-items#contract_term_cancel_option) . * subscription_creation - the time of creation of the subscription. * subscription_trial_start - the time when the trial period of the subscription begins. * on_demand - Item can be charged on demand * plan_activation - same as subscription activation, but also includes the case when the plan-item of the subscription is changed. * subscription_activation - the moment a subscription enters an `active` or `non-renewing` state. Also includes reactivations of canceled subscriptions. |
+| `charge_once` | `boolean` | No | Indicates if the charge-item is to be charged only once or each time the `charge_on_event` occurs. This parameter only applies to charge-items. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attached_item` | `object \| null` | No | Addon-item and charge-item prices are purchased with plan-item prices in subscriptions. You can automate this process by configuring certain addons and charges as "attached" to certain plans. This is done at the "item" level. In other words, addon- and charge-items can be attached to plan-items. Once the attachment is defined, while creating or updating a subscription, the addon- or charge-item prices are selected automatically based on the plan-item price selected . Let's look at the details: ### Addons Addons can be attached to plans as `recommended`, `mandatory` or `optional`. * When an addon is attached as `recommended` for a plan, the addon is suggested to be applied to subscriptions for the plan in [Checkout](https://www.chargebee.com/docs/2.0/configure-inapp.html#fundamental-settings_recommending-addons-in-checkout) and [Self-Serve Portal](https://www.chargebee.com/docs/2.0/inapp-self-serve-portal.html#allow-change-subscription). Alternatively, if you build your own payment pages or have a sales team, you can suggest recommended addons to your customers or salespeople on your website or CRM respectively * When an addon is attached as `mandatory` for a plan, the addon gets applied to subscriptions for the plan compulsorily, unless [removed explicitly](/docs/api/subscriptions). If you do not pass an item price for a mandatory addon when including the plan in a subscription, an addon-item price is automatically applied as explained below. * Attaching an addon as `optional` neither marks it as recommended or mandatory but allows you a way to set a `quantity` and `billing_cycles` for the addon, for when it is applied to subscriptions with the plan. How auto-selection of the addon-item price works ------------------------------------------------ Once an addon has been attached as mandatory, the addon-item price to be applied to the plan-item price is selected based on the following rule: The addon-item price with the same currency as that of the plan-item price and the longest compatible period is selected. Here's an example: Consider a plan **Standard Cloud Storage** has an addon **Extra Storage** attached to it. Note that each of the two are items. Now consider that they have item prices with the following periods and currencies: **Item price for "Standard Cloud Storage" plan-item:** * Standard Cloud Storage, 3 years, AUD. **Item prices for "Extra Storage" addon-item:** * Extra Storage, 1 year, EUR. * Extra Storage, 1 year, USD. * Extra Storage, 1 year, AUD. * Extra Storage, 18 months, AUD. * Extra Storage, 2 years, AUD. * Extra Storage, 30 months, AUD. For the plan-item price (Standard Cloud Storage, 3 years, AUD), the addon-item prices with matching currencies are the last 4 from the above list: * Extra Storage, 1 year, AUD. * Extra Storage, 18 months, AUD. * Extra Storage, 2 years, AUD. * Extra Storage, 30 months, AUD. From among them, the last two have periods that are incompatible with the plan-item price period of 3 years. From the remaining 2 addon-item prices, the one with the longest period is of 18 months. So, "Extra Storage, 18 months, AUD" is selected for mandatory application to the plan item price. ### Charges Charges can also be attached to plans. When doing so, you specify [the event](/docs/api/attached_items/attached_item-object#charge_on_event) at which the charge is to be applied to the subscription. For some events that can occur multiple times in a subscription lifetime, you can also set whether to apply the charge each time the event occurs or just once. There may be multiple item prices for a given attached charge. The item price that matches the currency of the plan-item price is automatically selected for application. Here's an example: Consider a plan **Standard Cloud Storage** has a charge named **Implementation Fee** attached to it. Now consider their item prices below, with the following periods and currencies: **Item price for "Standard Cloud Storage" plan-item:** * Standard Cloud Storage, 3 years, AUD. **Item prices for "Implementation Fee" charge-item:** * Implementation Fee, USD. * Implementation Fee, AUD. * Implementation Fee, EUR. From among the charge-item prices above, the one compatible with the plan-item price is "Implementation Fee, AUD" since it has the same currency as the plan-item price. |
+
+<AccordionGroup>
+<Accordion title="attached_item full type">
+
+```text
+{
+  id?: string | null,
+  parent_item_id?: string | null,
+  item_id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  quantity?: number | null,
+  quantity_in_decimal?: string | null,
+  billing_cycles?: number | null,
+  charge_on_event?: string | null,
+  charge_once?: boolean | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

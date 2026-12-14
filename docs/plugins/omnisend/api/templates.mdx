@@ -1,0 +1,5020 @@
+---
+title: "Omnisend API: Templates"
+sidebarTitle: "Templates"
+description: "Omnisend API reference for Templates: 7 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Create an email template. Omnisend requires name, generalSettings (with its 3 default button presets and 5 default text presets) and at least one section. Simplest: templates.importFromHtml, or copy generalSettings and sections from templates.get of an existing template.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.templates.create({
+	name: 'Spring sale',
+	generalSettings: {
+		content: {
+			backgroundColor: '#FFFFFF',
+			width: '600px',
+			fontFamily: 'Arial, sans-serif',
+			fontSize: '14px',
+			color: '#212121',
+		},
+		logo: {
+			id: 'insertLogo.jpg',
+			source: '/image/newsletter/insertLogo.jpg',
+			width: 1200,
+			height: 536,
+		},
+		body: { backgroundColor: '#E3E5E8' },
+		buttonPresets: [{
+			id: 'primary_button',
+			name: 'Primary button',
+			styles: {
+				backgroundColor: '#00A3FF',
+				borderRadius: '28px',
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '16px',
+				color: '#FFFFFF',
+				paddingLeft: '16px',
+				paddingRight: '16px',
+				paddingTop: '16px',
+				paddingBottom: '16px',
+			},
+		}, {
+			id: 'secondary_button',
+			name: 'Secondary button',
+			styles: {
+				backgroundColor: '#FFFFFF',
+				border: '2px solid #000000',
+				borderRadius: '28px',
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '16px',
+				color: '#000000',
+				paddingLeft: '16px',
+				paddingRight: '16px',
+				paddingTop: '16px',
+				paddingBottom: '16px',
+			},
+		}, {
+			id: 'tertiary_button',
+			name: 'Tertiary button',
+			styles: {
+				backgroundColor: '#000000',
+				border: '2px solid #FFFFFF',
+				borderRadius: '28px',
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '16px',
+				color: '#FFFFFF',
+				paddingLeft: '16px',
+				paddingRight: '16px',
+				paddingTop: '16px',
+				paddingBottom: '16px',
+			},
+		}],
+		textPresets: [{
+			id: 'heading_large',
+			name: 'Heading Large',
+			styles: {
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '48px',
+				color: '#000000',
+				lineHeight: '125%',
+			},
+		}, {
+			id: 'heading_medium',
+			name: 'Heading Medium',
+			styles: {
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '36px',
+				color: '#000000',
+				lineHeight: '125%',
+			},
+		}, {
+			id: 'heading_small',
+			name: 'Heading Large',
+			styles: {
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '30px',
+				color: '#000000',
+				lineHeight: '125%',
+			},
+		}, {
+			id: 'paragraph',
+			name: 'Paragraph',
+			styles: {
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '14px',
+				color: '#000000',
+				lineHeight: '150%',
+			},
+		}, {
+			id: 'footnote',
+			name: 'Footnote',
+			styles: {
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '12px',
+				color: '#000000',
+				lineHeight: '150%',
+			},
+		}],
+	},
+	sections: [{
+		rows: [{
+			columns: [{
+				width: '552px',
+				blocks: [{
+					type: 'htmlCode',
+					htmlCode: { style: '', body: '<p>Hello from Corsair</p>' },
+					styleProperties: { padding: '12px' },
+				}],
+			}],
+		}],
+		styleProperties: {
+			paddingLeft: '24px',
+			paddingRight: '24px',
+			paddingTop: '24px',
+			paddingBottom: '24px',
+			backgroundColor: '#FFFFFF',
+			verticalAlign: 'middle',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generalSettings` | `object` | Yes | Template general settings - global and template level styles |
+| `name` | `string` | Yes | Template name |
+| `sections` | `object[]` | Yes | Template sections |
+
+<AccordionGroup>
+<Accordion title="generalSettings full type">
+
+```text
+{
+  body: {
+    backgroundColor: string,
+    backgroundImageID?: string,
+    backgroundRepeat?: repeat | no-repeat,
+    backgroundSize?: contain | cover | auto
+  },
+  buttonPresets: {
+    id: string,
+    name?: string,
+    styles: {
+      backgroundColor?: string,
+      border?: string,
+      borderRadius: string,
+      color: string,
+      fontFamily: string,
+      fontSize: string,
+      fontStyle?: normal | italic,
+      fontWeight?: string,
+      letterSpacing?: string,
+      paddingBottom?: string,
+      paddingLeft?: string,
+      paddingRight?: string,
+      paddingTop?: string,
+      textDecoration?: underline | line-through
+    }
+  }[],
+  content: {
+    backgroundColor: string,
+    color: string,
+    fontFamily: string,
+    fontSize: string,
+    width: string
+  },
+  gmail?: {
+    annotation?: {
+      discountDescription?: string,
+      isEnabled?: boolean
+    }
+  },
+  logo?: {
+    altText?: string,
+    height?: number,
+    id?: string,
+    isCustom?: boolean,
+    name?: string,
+    size?: number,
+    source?: string,
+    type?: image/jpg | image/jpeg | image/png | image/gif,
+    width?: number
+  },
+  textPresets: {
+    id: string,
+    name?: string,
+    styles: {
+      color: string,
+      fontFamily: string,
+      fontSize: string,
+      letterSpacing?: string,
+      lineHeight: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sections full type">
+
+```text
+{
+  id?: string,
+  productRecommender?: {
+    excludeCategories?: string[],
+    excludeProducts?: string[],
+    fallbackType?: string,
+    includeCategories?: string[],
+    isOutOfStockIncluded?: boolean,
+    priceFrom?: number,
+    purchaseExclusionDays?: number,
+    recencyMonths?: number,
+    type?: string
+  },
+  rows: {
+    columns?: {
+      blocks?: {
+        button?: {
+          isFullWidth?: boolean,
+          link?: string,
+          text?: string,
+          translationKey?: string
+        },
+        components?: {
+          button?: {
+            isFullWidth?: boolean,
+            link?: string,
+            text?: string,
+            translationKey?: string
+          },
+          components?: {
+            button?: {
+              isFullWidth?: boolean,
+              link?: string,
+              text?: string,
+              translationKey?: string
+            },
+            components?: (recursive)[],
+            id?: string,
+            image?: {
+              altSource?: string,
+              altText?: string,
+              height?: number,
+              id?: string,
+              isDynamic?: boolean,
+              isExternalSource?: boolean,
+              link?: string,
+              maxHeight?: number,
+              maxHeightPercentage?: number,
+              name?: string,
+              resizeHeight?: number,
+              resizeWidth?: number,
+              size?: number,
+              source?: string,
+              state?: string,
+              type?: string,
+              width?: number
+            },
+            role?: discount_code | discount_button | discount_expiration_date | menu_text | product_image | product_title | product_description | product_prices | product_button | product_current_price | product_old_price,
+            stylePresetID?: string,
+            styleProperties?: {
+              alignment?: string,
+              backgroundColor?: string,
+              backgroundImageID?: string,
+              backgroundPosition?: string,
+              backgroundRepeat?: string,
+              backgroundSize?: string,
+              border?: string,
+              borderRadius?: string,
+              color?: string,
+              dividerColor?: string,
+              fontFamily?: string,
+              fontSize?: string,
+              fontStyle?: string,
+              fontWeight?: string,
+              innerPadding?: string,
+              innerPaddingBottom?: string,
+              innerPaddingLeft?: string,
+              innerPaddingRight?: string,
+              innerPaddingTop?: string,
+              isBackgroundPaddingsExcluded?: boolean,
+              letterSpacing?: string,
+              lineHeight?: string,
+              linkColor?: string,
+              padding?: string,
+              paddingBottom?: string,
+              paddingLeft?: string,
+              paddingRight?: string,
+              paddingTop?: string,
+              priceColor?: string,
+              secondaryColor?: string,
+              textBackgroundColor?: string,
+              textDecoration?: string,
+              verticalAlign?: string
+            },
+            text?: string,
+            type?: text | button | image | price
+          }[],
+          id?: string,
+          image?: {
+            altSource?: string,
+            altText?: string,
+            height?: number,
+            id?: string,
+            isDynamic?: boolean,
+            isExternalSource?: boolean,
+            link?: string,
+            maxHeight?: number,
+            maxHeightPercentage?: number,
+            name?: string,
+            resizeHeight?: number,
+            resizeWidth?: number,
+            size?: number,
+            source?: string,
+            state?: string,
+            type?: string,
+            width?: number
+          },
+          role?: discount_code | discount_button | discount_expiration_date | menu_text | product_image | product_title | product_description | product_prices | product_button | product_current_price | product_old_price,
+          stylePresetID?: string,
+          styleProperties?: {
+            alignment?: string,
+            backgroundColor?: string,
+            backgroundImageID?: string,
+            backgroundPosition?: string,
+            backgroundRepeat?: string,
+            backgroundSize?: string,
+            border?: string,
+            borderRadius?: string,
+            color?: string,
+            dividerColor?: string,
+            fontFamily?: string,
+            fontSize?: string,
+            fontStyle?: string,
+            fontWeight?: string,
+            innerPadding?: string,
+            innerPaddingBottom?: string,
+            innerPaddingLeft?: string,
+            innerPaddingRight?: string,
+            innerPaddingTop?: string,
+            isBackgroundPaddingsExcluded?: boolean,
+            letterSpacing?: string,
+            lineHeight?: string,
+            linkColor?: string,
+            padding?: string,
+            paddingBottom?: string,
+            paddingLeft?: string,
+            paddingRight?: string,
+            paddingTop?: string,
+            priceColor?: string,
+            secondaryColor?: string,
+            textBackgroundColor?: string,
+            textDecoration?: string,
+            verticalAlign?: string
+          },
+          text?: string,
+          type?: text | button | image | price
+        }[],
+        countdown?: {
+          alt?: string,
+          link?: string,
+          timerID: string
+        },
+        discount?: {
+          appliesToCustomCollectionID?: number,
+          appliesToID?: number,
+          appliesToResource?: string,
+          appliesToSmartCollectionID?: number,
+          code?: string,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean,
+            isProductDiscountsCombined?: boolean,
+            isShippingDiscountsCombined?: boolean
+          },
+          discountConditions?: string,
+          discountType?: percentage | fixed_amount | shipping,
+          endsIn?: string,
+          isAppliedOncePerCustomer?: boolean,
+          isButtonHidden?: boolean,
+          isDiscountApplied?: boolean,
+          isItemsOnSaleExcluded?: boolean,
+          link?: string,
+          minimumOrderAmount?: string,
+          offerText?: string,
+          title?: string,
+          usageLimit?: string,
+          validUntil?: string,
+          validUntilFormat?: string,
+          validUntilFormatted?: string,
+          valueFixed?: string,
+          valuePercentage?: string
+        },
+        dynamicDiscount?: {
+          appliesToCustomCollectionID?: number,
+          appliesToID?: number,
+          appliesToResource?: string,
+          appliesToSmartCollectionID?: number,
+          code?: string,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean,
+            isProductDiscountsCombined?: boolean,
+            isShippingDiscountsCombined?: boolean
+          },
+          discountConditions?: string,
+          discountType?: percentage | fixed_amount | shipping,
+          endsIn?: string,
+          isAppliedOncePerCustomer?: boolean,
+          isButtonHidden?: boolean,
+          isDiscountApplied?: boolean,
+          isItemsOnSaleExcluded?: boolean,
+          link?: string,
+          minimumOrderAmount?: string,
+          offerText?: string,
+          title?: string,
+          usageLimit?: string,
+          validUntil?: string,
+          validUntilFormat?: string,
+          validUntilFormatted?: string,
+          valueFixed?: string,
+          valuePercentage?: string
+        },
+        htmlCode?: {
+          body?: string,
+          style?: string
+        },
+        id?: string,
+        image?: {
+          altSource?: string,
+          altText?: string,
+          height?: number,
+          id?: string,
+          isDynamic?: boolean,
+          isExternalSource?: boolean,
+          link?: string,
+          maxHeight?: number,
+          maxHeightPercentage?: number,
+          name?: string,
+          resizeHeight?: number,
+          resizeWidth?: number,
+          size?: number,
+          source?: string,
+          state?: string,
+          type?: string,
+          width?: number
+        },
+        lineSpace?: {
+          height?: number,
+          type?: string,
+          width?: number
+        },
+        logo?: {
+          link?: string,
+          resizeWidth?: number
+        },
+        orderAddresses?: {
+          billing?: {
+            address1?: string,
+            address2?: string,
+            city?: string,
+            company?: string,
+            country?: string,
+            countryCode?: string,
+            firstName?: string,
+            lastName?: string,
+            phone?: string,
+            state?: string,
+            stateCode?: string,
+            zip?: string
+          },
+          hiddenFields?: {
+            billing?: {
+              isAddress1Hidden?: boolean,
+              isAddress2Hidden?: boolean,
+              isCityHidden?: boolean,
+              isCompanyHidden?: boolean,
+              isCountryHidden?: boolean,
+              isNameSurnameHidden?: boolean,
+              isPhoneHidden?: boolean,
+              isStateHidden?: boolean,
+              isZipCodeHidden?: boolean
+            },
+            isTitleHidden?: boolean,
+            shipping?: {
+              isAddress1Hidden?: boolean,
+              isAddress2Hidden?: boolean,
+              isCityHidden?: boolean,
+              isCompanyHidden?: boolean,
+              isCountryHidden?: boolean,
+              isNameSurnameHidden?: boolean,
+              isPhoneHidden?: boolean,
+              isStateHidden?: boolean,
+              isZipCodeHidden?: boolean
+            }
+          },
+          shipping?: {
+            address1?: string,
+            address2?: string,
+            city?: string,
+            company?: string,
+            country?: string,
+            countryCode?: string,
+            firstName?: string,
+            lastName?: string,
+            phone?: string,
+            state?: string,
+            stateCode?: string,
+            zip?: string
+          },
+          shippingMethods?: {
+            price?: string,
+            title?: string
+          }[],
+          title?: string,
+          transactions?: {
+            payment?: string
+          }[]
+        },
+        orderProducts?: {
+          hiddenFields?: {
+            isDiscountAmountHidden?: boolean,
+            isImageHidden?: boolean,
+            isPriceHidden?: boolean,
+            isPriceWithDiscountHidden?: boolean,
+            isProductIDHidden?: boolean,
+            isQuantityHidden?: boolean,
+            isSkuHidden?: boolean,
+            isTitleHidden?: boolean,
+            isVariantHidden?: boolean,
+            isVendorHidden?: boolean,
+            isWeightHidden?: boolean
+          },
+          products?: {
+            currency?: string,
+            discountAmount?: string,
+            image?: {
+              altSource?: string,
+              altText?: string,
+              height?: number,
+              id?: string,
+              isDynamic?: boolean,
+              isExternalSource?: boolean,
+              link?: string,
+              maxHeight?: number,
+              maxHeightPercentage?: number,
+              name?: string,
+              resizeHeight?: number,
+              resizeWidth?: number,
+              size?: number,
+              source?: string,
+              state?: string,
+              type?: string,
+              width?: number
+            },
+            price?: string,
+            priceWithDiscount?: string,
+            productID?: string,
+            productUrl?: string,
+            quantity?: number,
+            sku?: string,
+            title?: string,
+            variant?: string,
+            vendor?: string,
+            weight?: number
+          }[]
+        },
+        orderSummary?: {
+          date?: string,
+          dateFormat?: string,
+          hiddenFields?: {
+            isDateHidden?: boolean,
+            isOrderIDHidden?: boolean,
+            isTitleHidden?: boolean
+          },
+          orderID?: string,
+          title?: string
+        },
+        orderTotal?: {
+          currency?: string,
+          discountTotal?: string,
+          discounts?: {
+            amount?: string,
+            code?: string,
+            type?: string
+          }[],
+          hiddenFields?: {
+            isDiscountTotalHidden?: boolean,
+            isOrderTotalHidden?: boolean,
+            isShippingPriceHidden?: boolean,
+            isSubTotalHidden?: boolean,
+            isTaxTotalHidden?: boolean
+          },
+          isSubTotalTaxIncluded?: boolean,
+          orderTotal?: string,
+          shippingPrice?: string,
+          subTotal?: string,
+          taxTotal?: string,
+          taxes?: {
+            price?: string,
+            rate?: string,
+            title?: string
+          }[]
+        },
+        preheader?: {
+          linkText?: string,
+          text?: string
+        },
+        product?: {
+          buttonText?: string,
+          description?: string,
+          id?: string,
+          imageID?: string,
+          imageUrl?: string,
+          link?: string,
+          oldPrice?: string,
+          originalTitle?: string,
+          price?: string,
+          productID?: string,
+          title?: string
+        },
+        role?: product_image | product_title | product_description | product_prices | product_button | discount_code | discount_button | discount_expiration_date | product_current_price | product_old_price | menu_text,
+        secondaryStylePresetID?: string,
+        social?: {
+          icons?: {
+            link?: string,
+            source?: string,
+            type?: string
+          }[],
+          shape?: string,
+          size?: string
+        },
+        staticDiscount?: {
+          appliesToCustomCollectionID?: number,
+          appliesToID?: number,
+          appliesToResource?: string,
+          appliesToSmartCollectionID?: number,
+          code?: string,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean,
+            isProductDiscountsCombined?: boolean,
+            isShippingDiscountsCombined?: boolean
+          },
+          discountConditions?: string,
+          discountType?: percentage | fixed_amount | shipping,
+          endsIn?: string,
+          isAppliedOncePerCustomer?: boolean,
+          isButtonHidden?: boolean,
+          isDiscountApplied?: boolean,
+          isItemsOnSaleExcluded?: boolean,
+          link?: string,
+          minimumOrderAmount?: string,
+          offerText?: string,
+          title?: string,
+          usageLimit?: string,
+          validUntil?: string,
+          validUntilFormat?: string,
+          validUntilFormatted?: string,
+          valueFixed?: string,
+          valuePercentage?: string
+        },
+        stylePresetID?: string,
+        styleProperties?: {
+          alignment?: string,
+          backgroundColor?: string,
+          backgroundImageID?: string,
+          backgroundPosition?: string,
+          backgroundRepeat?: string,
+          backgroundSize?: string,
+          border?: string,
+          borderRadius?: string,
+          color?: string,
+          dividerColor?: string,
+          fontFamily?: string,
+          fontSize?: string,
+          fontStyle?: string,
+          fontWeight?: string,
+          innerPadding?: string,
+          innerPaddingBottom?: string,
+          innerPaddingLeft?: string,
+          innerPaddingRight?: string,
+          innerPaddingTop?: string,
+          isBackgroundPaddingsExcluded?: boolean,
+          letterSpacing?: string,
+          lineHeight?: string,
+          linkColor?: string,
+          padding?: string,
+          paddingBottom?: string,
+          paddingLeft?: string,
+          paddingRight?: string,
+          paddingTop?: string,
+          priceColor?: string,
+          secondaryColor?: string,
+          textBackgroundColor?: string,
+          textDecoration?: string,
+          verticalAlign?: string
+        },
+        text?: string,
+        type?: html | htmlCode | text | image | video | logo | menu | social | button | product | discount | staticDiscount | dynamicDiscount | orderSummary | orderProducts | orderTotal | orderAddresses | lineSpace | preheader | price | countdown,
+        video?: {
+          altText?: string,
+          id?: string,
+          image?: {
+            altSource?: string,
+            altText?: string,
+            height?: number,
+            id?: string,
+            isDynamic?: boolean,
+            isExternalSource?: boolean,
+            link?: string,
+            maxHeight?: number,
+            maxHeightPercentage?: number,
+            name?: string,
+            resizeHeight?: number,
+            resizeWidth?: number,
+            size?: number,
+            source?: string,
+            state?: string,
+            type?: string,
+            width?: number
+          },
+          link?: string
+        }
+      }[],
+      id?: string,
+      styleProperties?: {
+        alignment?: string,
+        backgroundColor?: string,
+        backgroundImageID?: string,
+        backgroundPosition?: string,
+        backgroundRepeat?: string,
+        backgroundSize?: string,
+        border?: string,
+        borderRadius?: string,
+        color?: string,
+        dividerColor?: string,
+        fontFamily?: string,
+        fontSize?: string,
+        fontStyle?: string,
+        fontWeight?: string,
+        innerPadding?: string,
+        innerPaddingBottom?: string,
+        innerPaddingLeft?: string,
+        innerPaddingRight?: string,
+        innerPaddingTop?: string,
+        isBackgroundPaddingsExcluded?: boolean,
+        letterSpacing?: string,
+        lineHeight?: string,
+        linkColor?: string,
+        padding?: string,
+        paddingBottom?: string,
+        paddingLeft?: string,
+        paddingRight?: string,
+        paddingTop?: string,
+        priceColor?: string,
+        secondaryColor?: string,
+        textBackgroundColor?: string,
+        textDecoration?: string,
+        verticalAlign?: string
+      },
+      width?: string
+    }[],
+    id?: string,
+    styleProperties?: {
+      alignment?: string,
+      backgroundColor?: string,
+      backgroundImageID?: string,
+      backgroundPosition?: string,
+      backgroundRepeat?: string,
+      backgroundSize?: string,
+      border?: string,
+      borderRadius?: string,
+      color?: string,
+      dividerColor?: string,
+      fontFamily?: string,
+      fontSize?: string,
+      fontStyle?: string,
+      fontWeight?: string,
+      innerPadding?: string,
+      innerPaddingBottom?: string,
+      innerPaddingLeft?: string,
+      innerPaddingRight?: string,
+      innerPaddingTop?: string,
+      isBackgroundPaddingsExcluded?: boolean,
+      letterSpacing?: string,
+      lineHeight?: string,
+      linkColor?: string,
+      padding?: string,
+      paddingBottom?: string,
+      paddingLeft?: string,
+      paddingRight?: string,
+      paddingTop?: string,
+      priceColor?: string,
+      secondaryColor?: string,
+      textBackgroundColor?: string,
+      textDecoration?: string,
+      verticalAlign?: string
+    }
+  }[] | null,
+  settings?: {
+    backgroundType?: string,
+    customFonts?: {
+      id?: string
+    }[],
+    dynamicList?: {
+      columnCount?: number,
+      layout?: string,
+      listPath?: string,
+      repetitionCount?: number
+    },
+    excludeProducts?: string[],
+    filter?: {
+      operator?: string,
+      rules?: {
+        operator?: string,
+        property?: {
+          id?: string,
+          isSystem?: boolean,
+          name?: string,
+          type?: string
+        },
+        value?: string
+      }[]
+    },
+    isColumnStackDisabled?: boolean,
+    isOutOfStockHidden?: boolean,
+    isProductImagesFitted?: boolean,
+    sideBySideProductLayout?: string,
+    universalLayoutID?: string
+  },
+  styleProperties: {
+    alignment?: string,
+    backgroundColor?: string,
+    backgroundImageID?: string,
+    backgroundPosition?: string,
+    backgroundRepeat?: string,
+    backgroundSize?: string,
+    border?: string,
+    borderRadius?: string,
+    color?: string,
+    dividerColor?: string,
+    fontFamily?: string,
+    fontSize?: string,
+    fontStyle?: string,
+    fontWeight?: string,
+    innerPadding?: string,
+    innerPaddingBottom?: string,
+    innerPaddingLeft?: string,
+    innerPaddingRight?: string,
+    innerPaddingTop?: string,
+    isBackgroundPaddingsExcluded?: boolean,
+    letterSpacing?: string,
+    lineHeight?: string,
+    linkColor?: string,
+    padding?: string,
+    paddingBottom?: string,
+    paddingLeft?: string,
+    paddingRight?: string,
+    paddingTop?: string,
+    priceColor?: string,
+    secondaryColor?: string,
+    textBackgroundColor?: string,
+    textDecoration?: string,
+    verticalAlign?: string
+  },
+  type?: products_listing | product_recommender | product_cart_recovery | product_back_in_stock | badge | preheader | dynamic_list | universal_layout | "",
+  visibility?: {
+    isDesktopVisible?: boolean,
+    isMobileVisible?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Template created at (read-only) |
+| `generalSettings` | `object \| null` | No | Template general settings - global and template level styles |
+| `id` | `string \| null` | No | Template unique identifier (read-only) |
+| `name` | `string \| null` | No | Template name |
+| `sections` | `object[] \| null` | No | Template sections |
+| `updatedAt` | `string \| null` | No | Template updated at (read-only) |
+
+<AccordionGroup>
+<Accordion title="generalSettings full type">
+
+```text
+{
+  body?: {
+    backgroundColor?: string | null,
+    backgroundImageID?: string | null,
+    backgroundRepeat?: string | null,
+    backgroundSize?: string | null
+  } | null,
+  buttonPresets?: {
+    id?: string | null,
+    name?: string | null,
+    styles?: {
+      backgroundColor?: string | null,
+      border?: string | null,
+      borderRadius?: string | null,
+      color?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      fontStyle?: string | null,
+      fontWeight?: string | null,
+      letterSpacing?: string | null,
+      paddingBottom?: string | null,
+      paddingLeft?: string | null,
+      paddingRight?: string | null,
+      paddingTop?: string | null,
+      textDecoration?: string | null
+    } | null
+  }[] | null,
+  content?: {
+    backgroundColor?: string | null,
+    color?: string | null,
+    fontFamily?: string | null,
+    fontSize?: string | null,
+    width?: string | null
+  } | null,
+  gmail?: {
+    annotation?: {
+      discountDescription?: string | null,
+      isEnabled?: boolean | null
+    } | null
+  } | null,
+  logo?: {
+    altText?: string | null,
+    height?: number | null,
+    id?: string | null,
+    isCustom?: boolean | null,
+    name?: string | null,
+    size?: number | null,
+    source?: string | null,
+    type?: string | null,
+    width?: number | null
+  } | null,
+  textPresets?: {
+    id?: string | null,
+    name?: string | null,
+    styles?: {
+      color?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      letterSpacing?: string | null,
+      lineHeight?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sections full type">
+
+```text
+{
+  id?: string | null,
+  productRecommender?: {
+    excludeCategories?: string[] | null,
+    excludeProducts?: string[] | null,
+    fallbackType?: string | null,
+    includeCategories?: string[] | null,
+    isOutOfStockIncluded?: boolean | null,
+    priceFrom?: number | null,
+    purchaseExclusionDays?: number | null,
+    recencyMonths?: number | null,
+    type?: string | null
+  } | null,
+  rows?: {
+    columns?: {
+      blocks?: {
+        button?: {
+          isFullWidth?: boolean | null,
+          link?: string | null,
+          text?: string | null,
+          translationKey?: string | null
+        } | null,
+        components?: {
+          button?: {
+            isFullWidth?: boolean | null,
+            link?: string | null,
+            text?: string | null,
+            translationKey?: string | null
+          } | null,
+          components?: {
+            button?: {
+              isFullWidth?: boolean | null,
+              link?: string | null,
+              text?: string | null,
+              translationKey?: string | null
+            } | null,
+            components?: (recursive)[] | null,
+            html?: string | null,
+            id?: string | null,
+            image?: {
+              altSource?: string | null,
+              altText?: string | null,
+              height?: number | null,
+              id?: string | null,
+              isDynamic?: boolean | null,
+              isExternalSource?: boolean | null,
+              link?: string | null,
+              maxHeight?: number | null,
+              maxHeightPercentage?: number | null,
+              name?: string | null,
+              resizeHeight?: number | null,
+              resizeWidth?: number | null,
+              size?: number | null,
+              source?: string | null,
+              state?: string | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            role?: string | null,
+            stylePresetID?: string | null,
+            styleProperties?: {
+              alignment?: string | null,
+              backgroundColor?: string | null,
+              backgroundImageID?: string | null,
+              backgroundPosition?: string | null,
+              backgroundRepeat?: string | null,
+              backgroundSize?: string | null,
+              border?: string | null,
+              borderRadius?: string | null,
+              color?: string | null,
+              dividerColor?: string | null,
+              fontFamily?: string | null,
+              fontSize?: string | null,
+              fontStyle?: string | null,
+              fontWeight?: string | null,
+              innerPadding?: string | null,
+              innerPaddingBottom?: string | null,
+              innerPaddingLeft?: string | null,
+              innerPaddingRight?: string | null,
+              innerPaddingTop?: string | null,
+              isBackgroundPaddingsExcluded?: boolean | null,
+              letterSpacing?: string | null,
+              lineHeight?: string | null,
+              linkColor?: string | null,
+              padding?: string | null,
+              paddingBottom?: string | null,
+              paddingLeft?: string | null,
+              paddingRight?: string | null,
+              paddingTop?: string | null,
+              priceColor?: string | null,
+              secondaryColor?: string | null,
+              textBackgroundColor?: string | null,
+              textDecoration?: string | null,
+              verticalAlign?: string | null
+            } | null,
+            text?: string | null,
+            type?: string | null
+          }[] | null,
+          html?: string | null,
+          id?: string | null,
+          image?: {
+            altSource?: string | null,
+            altText?: string | null,
+            height?: number | null,
+            id?: string | null,
+            isDynamic?: boolean | null,
+            isExternalSource?: boolean | null,
+            link?: string | null,
+            maxHeight?: number | null,
+            maxHeightPercentage?: number | null,
+            name?: string | null,
+            resizeHeight?: number | null,
+            resizeWidth?: number | null,
+            size?: number | null,
+            source?: string | null,
+            state?: string | null,
+            type?: string | null,
+            width?: number | null
+          } | null,
+          role?: string | null,
+          stylePresetID?: string | null,
+          styleProperties?: {
+            alignment?: string | null,
+            backgroundColor?: string | null,
+            backgroundImageID?: string | null,
+            backgroundPosition?: string | null,
+            backgroundRepeat?: string | null,
+            backgroundSize?: string | null,
+            border?: string | null,
+            borderRadius?: string | null,
+            color?: string | null,
+            dividerColor?: string | null,
+            fontFamily?: string | null,
+            fontSize?: string | null,
+            fontStyle?: string | null,
+            fontWeight?: string | null,
+            innerPadding?: string | null,
+            innerPaddingBottom?: string | null,
+            innerPaddingLeft?: string | null,
+            innerPaddingRight?: string | null,
+            innerPaddingTop?: string | null,
+            isBackgroundPaddingsExcluded?: boolean | null,
+            letterSpacing?: string | null,
+            lineHeight?: string | null,
+            linkColor?: string | null,
+            padding?: string | null,
+            paddingBottom?: string | null,
+            paddingLeft?: string | null,
+            paddingRight?: string | null,
+            paddingTop?: string | null,
+            priceColor?: string | null,
+            secondaryColor?: string | null,
+            textBackgroundColor?: string | null,
+            textDecoration?: string | null,
+            verticalAlign?: string | null
+          } | null,
+          text?: string | null,
+          type?: string | null
+        }[] | null,
+        countdown?: {
+          alt?: string | null,
+          link?: string | null,
+          src?: string | null,
+          timerID?: string | null
+        } | null,
+        discount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        dynamicDiscount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        html?: string | null,
+        htmlCode?: {
+          body?: string | null,
+          style?: string | null
+        } | null,
+        id?: string | null,
+        image?: {
+          altSource?: string | null,
+          altText?: string | null,
+          height?: number | null,
+          id?: string | null,
+          isDynamic?: boolean | null,
+          isExternalSource?: boolean | null,
+          link?: string | null,
+          maxHeight?: number | null,
+          maxHeightPercentage?: number | null,
+          name?: string | null,
+          resizeHeight?: number | null,
+          resizeWidth?: number | null,
+          size?: number | null,
+          source?: string | null,
+          state?: string | null,
+          type?: string | null,
+          width?: number | null
+        } | null,
+        lineSpace?: {
+          height?: number | null,
+          type?: string | null,
+          width?: number | null
+        } | null,
+        logo?: {
+          link?: string | null,
+          resizeWidth?: number | null
+        } | null,
+        orderAddresses?: {
+          billing?: {
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            company?: string | null,
+            country?: string | null,
+            countryCode?: string | null,
+            firstName?: string | null,
+            lastName?: string | null,
+            phone?: string | null,
+            state?: string | null,
+            stateCode?: string | null,
+            zip?: string | null
+          } | null,
+          hiddenFields?: {
+            billing?: {
+              isAddress1Hidden?: boolean | null,
+              isAddress2Hidden?: boolean | null,
+              isCityHidden?: boolean | null,
+              isCompanyHidden?: boolean | null,
+              isCountryHidden?: boolean | null,
+              isNameSurnameHidden?: boolean | null,
+              isPhoneHidden?: boolean | null,
+              isStateHidden?: boolean | null,
+              isZipCodeHidden?: boolean | null
+            } | null,
+            isTitleHidden?: boolean | null,
+            shipping?: {
+              isAddress1Hidden?: boolean | null,
+              isAddress2Hidden?: boolean | null,
+              isCityHidden?: boolean | null,
+              isCompanyHidden?: boolean | null,
+              isCountryHidden?: boolean | null,
+              isNameSurnameHidden?: boolean | null,
+              isPhoneHidden?: boolean | null,
+              isStateHidden?: boolean | null,
+              isZipCodeHidden?: boolean | null
+            } | null
+          } | null,
+          shipping?: {
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            company?: string | null,
+            country?: string | null,
+            countryCode?: string | null,
+            firstName?: string | null,
+            lastName?: string | null,
+            phone?: string | null,
+            state?: string | null,
+            stateCode?: string | null,
+            zip?: string | null
+          } | null,
+          shippingMethods?: {
+            price?: string | null,
+            title?: string | null
+          }[] | null,
+          title?: string | null,
+          transactions?: {
+            payment?: string | null
+          }[] | null
+        } | null,
+        orderProducts?: {
+          hiddenFields?: {
+            isDiscountAmountHidden?: boolean | null,
+            isImageHidden?: boolean | null,
+            isPriceHidden?: boolean | null,
+            isPriceWithDiscountHidden?: boolean | null,
+            isProductIDHidden?: boolean | null,
+            isQuantityHidden?: boolean | null,
+            isSkuHidden?: boolean | null,
+            isTitleHidden?: boolean | null,
+            isVariantHidden?: boolean | null,
+            isVendorHidden?: boolean | null,
+            isWeightHidden?: boolean | null
+          } | null,
+          products?: {
+            currency?: string | null,
+            discountAmount?: string | null,
+            image?: {
+              altSource?: string | null,
+              altText?: string | null,
+              height?: number | null,
+              id?: string | null,
+              isDynamic?: boolean | null,
+              isExternalSource?: boolean | null,
+              link?: string | null,
+              maxHeight?: number | null,
+              maxHeightPercentage?: number | null,
+              name?: string | null,
+              resizeHeight?: number | null,
+              resizeWidth?: number | null,
+              size?: number | null,
+              source?: string | null,
+              state?: string | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            price?: string | null,
+            priceWithDiscount?: string | null,
+            productID?: string | null,
+            productUrl?: string | null,
+            quantity?: number | null,
+            sku?: string | null,
+            title?: string | null,
+            variant?: string | null,
+            vendor?: string | null,
+            weight?: number | null
+          }[] | null
+        } | null,
+        orderSummary?: {
+          date?: string | null,
+          dateFormat?: string | null,
+          hiddenFields?: {
+            isDateHidden?: boolean | null,
+            isOrderIDHidden?: boolean | null,
+            isTitleHidden?: boolean | null
+          } | null,
+          orderID?: string | null,
+          title?: string | null
+        } | null,
+        orderTotal?: {
+          currency?: string | null,
+          discountTotal?: string | null,
+          discounts?: {
+            amount?: string | null,
+            code?: string | null,
+            type?: string | null
+          }[] | null,
+          hiddenFields?: {
+            isDiscountTotalHidden?: boolean | null,
+            isOrderTotalHidden?: boolean | null,
+            isShippingPriceHidden?: boolean | null,
+            isSubTotalHidden?: boolean | null,
+            isTaxTotalHidden?: boolean | null
+          } | null,
+          isSubTotalTaxIncluded?: boolean | null,
+          orderTotal?: string | null,
+          shippingPrice?: string | null,
+          subTotal?: string | null,
+          taxTotal?: string | null,
+          taxes?: {
+            price?: string | null,
+            rate?: string | null,
+            title?: string | null
+          }[] | null
+        } | null,
+        preheader?: {
+          linkText?: string | null,
+          text?: string | null
+        } | null,
+        product?: {
+          buttonText?: string | null,
+          description?: string | null,
+          id?: string | null,
+          imageID?: string | null,
+          imageUrl?: string | null,
+          link?: string | null,
+          oldPrice?: string | null,
+          originalTitle?: string | null,
+          price?: string | null,
+          productID?: string | null,
+          title?: string | null
+        } | null,
+        role?: string | null,
+        secondaryStylePresetID?: string | null,
+        social?: {
+          icons?: {
+            link?: string | null,
+            source?: string | null,
+            type?: string | null
+          }[] | null,
+          shape?: string | null,
+          size?: string | null
+        } | null,
+        staticDiscount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        stylePresetID?: string | null,
+        styleProperties?: {
+          alignment?: string | null,
+          backgroundColor?: string | null,
+          backgroundImageID?: string | null,
+          backgroundPosition?: string | null,
+          backgroundRepeat?: string | null,
+          backgroundSize?: string | null,
+          border?: string | null,
+          borderRadius?: string | null,
+          color?: string | null,
+          dividerColor?: string | null,
+          fontFamily?: string | null,
+          fontSize?: string | null,
+          fontStyle?: string | null,
+          fontWeight?: string | null,
+          innerPadding?: string | null,
+          innerPaddingBottom?: string | null,
+          innerPaddingLeft?: string | null,
+          innerPaddingRight?: string | null,
+          innerPaddingTop?: string | null,
+          isBackgroundPaddingsExcluded?: boolean | null,
+          letterSpacing?: string | null,
+          lineHeight?: string | null,
+          linkColor?: string | null,
+          padding?: string | null,
+          paddingBottom?: string | null,
+          paddingLeft?: string | null,
+          paddingRight?: string | null,
+          paddingTop?: string | null,
+          priceColor?: string | null,
+          secondaryColor?: string | null,
+          textBackgroundColor?: string | null,
+          textDecoration?: string | null,
+          verticalAlign?: string | null
+        } | null,
+        text?: string | null,
+        type?: string | null,
+        video?: {
+          altText?: string | null,
+          id?: string | null,
+          image?: {
+            altSource?: string | null,
+            altText?: string | null,
+            height?: number | null,
+            id?: string | null,
+            isDynamic?: boolean | null,
+            isExternalSource?: boolean | null,
+            link?: string | null,
+            maxHeight?: number | null,
+            maxHeightPercentage?: number | null,
+            name?: string | null,
+            resizeHeight?: number | null,
+            resizeWidth?: number | null,
+            size?: number | null,
+            source?: string | null,
+            state?: string | null,
+            type?: string | null,
+            width?: number | null
+          } | null,
+          link?: string | null
+        } | null
+      }[] | null,
+      id?: string | null,
+      styleProperties?: {
+        alignment?: string | null,
+        backgroundColor?: string | null,
+        backgroundImageID?: string | null,
+        backgroundPosition?: string | null,
+        backgroundRepeat?: string | null,
+        backgroundSize?: string | null,
+        border?: string | null,
+        borderRadius?: string | null,
+        color?: string | null,
+        dividerColor?: string | null,
+        fontFamily?: string | null,
+        fontSize?: string | null,
+        fontStyle?: string | null,
+        fontWeight?: string | null,
+        innerPadding?: string | null,
+        innerPaddingBottom?: string | null,
+        innerPaddingLeft?: string | null,
+        innerPaddingRight?: string | null,
+        innerPaddingTop?: string | null,
+        isBackgroundPaddingsExcluded?: boolean | null,
+        letterSpacing?: string | null,
+        lineHeight?: string | null,
+        linkColor?: string | null,
+        padding?: string | null,
+        paddingBottom?: string | null,
+        paddingLeft?: string | null,
+        paddingRight?: string | null,
+        paddingTop?: string | null,
+        priceColor?: string | null,
+        secondaryColor?: string | null,
+        textBackgroundColor?: string | null,
+        textDecoration?: string | null,
+        verticalAlign?: string | null
+      } | null,
+      width?: string | null
+    }[] | null,
+    id?: string | null,
+    styleProperties?: {
+      alignment?: string | null,
+      backgroundColor?: string | null,
+      backgroundImageID?: string | null,
+      backgroundPosition?: string | null,
+      backgroundRepeat?: string | null,
+      backgroundSize?: string | null,
+      border?: string | null,
+      borderRadius?: string | null,
+      color?: string | null,
+      dividerColor?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      fontStyle?: string | null,
+      fontWeight?: string | null,
+      innerPadding?: string | null,
+      innerPaddingBottom?: string | null,
+      innerPaddingLeft?: string | null,
+      innerPaddingRight?: string | null,
+      innerPaddingTop?: string | null,
+      isBackgroundPaddingsExcluded?: boolean | null,
+      letterSpacing?: string | null,
+      lineHeight?: string | null,
+      linkColor?: string | null,
+      padding?: string | null,
+      paddingBottom?: string | null,
+      paddingLeft?: string | null,
+      paddingRight?: string | null,
+      paddingTop?: string | null,
+      priceColor?: string | null,
+      secondaryColor?: string | null,
+      textBackgroundColor?: string | null,
+      textDecoration?: string | null,
+      verticalAlign?: string | null
+    } | null
+  }[] | null | null,
+  settings?: {
+    backgroundType?: string | null,
+    customFonts?: {
+      id?: string | null
+    }[] | null,
+    dynamicList?: {
+      columnCount?: number | null,
+      layout?: string | null,
+      listPath?: string | null,
+      repetitionCount?: number | null
+    } | null,
+    excludeProducts?: string[] | null,
+    filter?: {
+      operator?: string | null,
+      rules?: {
+        operator?: string | null,
+        property?: {
+          id?: string | null,
+          isSystem?: boolean | null,
+          name?: string | null,
+          type?: string | null
+        } | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    isColumnStackDisabled?: boolean | null,
+    isOutOfStockHidden?: boolean | null,
+    isProductImagesFitted?: boolean | null,
+    sideBySideProductLayout?: string | null,
+    universalLayoutID?: string | null
+  } | null,
+  styleProperties?: {
+    alignment?: string | null,
+    backgroundColor?: string | null,
+    backgroundImageID?: string | null,
+    backgroundPosition?: string | null,
+    backgroundRepeat?: string | null,
+    backgroundSize?: string | null,
+    border?: string | null,
+    borderRadius?: string | null,
+    color?: string | null,
+    dividerColor?: string | null,
+    fontFamily?: string | null,
+    fontSize?: string | null,
+    fontStyle?: string | null,
+    fontWeight?: string | null,
+    innerPadding?: string | null,
+    innerPaddingBottom?: string | null,
+    innerPaddingLeft?: string | null,
+    innerPaddingRight?: string | null,
+    innerPaddingTop?: string | null,
+    isBackgroundPaddingsExcluded?: boolean | null,
+    letterSpacing?: string | null,
+    lineHeight?: string | null,
+    linkColor?: string | null,
+    padding?: string | null,
+    paddingBottom?: string | null,
+    paddingLeft?: string | null,
+    paddingRight?: string | null,
+    paddingTop?: string | null,
+    priceColor?: string | null,
+    secondaryColor?: string | null,
+    textBackgroundColor?: string | null,
+    textDecoration?: string | null,
+    verticalAlign?: string | null
+  } | null,
+  type?: string | null,
+  visibility?: {
+    isDesktopVisible?: boolean | null,
+    isMobileVisible?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete an email template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.templates.delete({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email Template ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Read one email template by id, with its sections and styles.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.templates.get({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email Template ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Template created at (read-only) |
+| `generalSettings` | `object \| null` | No | Template general settings - global and template level styles |
+| `id` | `string \| null` | No | Template unique identifier (read-only) |
+| `name` | `string \| null` | No | Template name |
+| `sections` | `object[] \| null` | No | Template sections |
+| `updatedAt` | `string \| null` | No | Template updated at (read-only) |
+
+<AccordionGroup>
+<Accordion title="generalSettings full type">
+
+```text
+{
+  body?: {
+    backgroundColor?: string | null,
+    backgroundImageID?: string | null,
+    backgroundRepeat?: string | null,
+    backgroundSize?: string | null
+  } | null,
+  buttonPresets?: {
+    id?: string | null,
+    name?: string | null,
+    styles?: {
+      backgroundColor?: string | null,
+      border?: string | null,
+      borderRadius?: string | null,
+      color?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      fontStyle?: string | null,
+      fontWeight?: string | null,
+      letterSpacing?: string | null,
+      paddingBottom?: string | null,
+      paddingLeft?: string | null,
+      paddingRight?: string | null,
+      paddingTop?: string | null,
+      textDecoration?: string | null
+    } | null
+  }[] | null,
+  content?: {
+    backgroundColor?: string | null,
+    color?: string | null,
+    fontFamily?: string | null,
+    fontSize?: string | null,
+    width?: string | null
+  } | null,
+  gmail?: {
+    annotation?: {
+      discountDescription?: string | null,
+      isEnabled?: boolean | null
+    } | null
+  } | null,
+  logo?: {
+    altText?: string | null,
+    height?: number | null,
+    id?: string | null,
+    isCustom?: boolean | null,
+    name?: string | null,
+    size?: number | null,
+    source?: string | null,
+    type?: string | null,
+    width?: number | null
+  } | null,
+  textPresets?: {
+    id?: string | null,
+    name?: string | null,
+    styles?: {
+      color?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      letterSpacing?: string | null,
+      lineHeight?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sections full type">
+
+```text
+{
+  id?: string | null,
+  productRecommender?: {
+    excludeCategories?: string[] | null,
+    excludeProducts?: string[] | null,
+    fallbackType?: string | null,
+    includeCategories?: string[] | null,
+    isOutOfStockIncluded?: boolean | null,
+    priceFrom?: number | null,
+    purchaseExclusionDays?: number | null,
+    recencyMonths?: number | null,
+    type?: string | null
+  } | null,
+  rows?: {
+    columns?: {
+      blocks?: {
+        button?: {
+          isFullWidth?: boolean | null,
+          link?: string | null,
+          text?: string | null,
+          translationKey?: string | null
+        } | null,
+        components?: {
+          button?: {
+            isFullWidth?: boolean | null,
+            link?: string | null,
+            text?: string | null,
+            translationKey?: string | null
+          } | null,
+          components?: {
+            button?: {
+              isFullWidth?: boolean | null,
+              link?: string | null,
+              text?: string | null,
+              translationKey?: string | null
+            } | null,
+            components?: (recursive)[] | null,
+            html?: string | null,
+            id?: string | null,
+            image?: {
+              altSource?: string | null,
+              altText?: string | null,
+              height?: number | null,
+              id?: string | null,
+              isDynamic?: boolean | null,
+              isExternalSource?: boolean | null,
+              link?: string | null,
+              maxHeight?: number | null,
+              maxHeightPercentage?: number | null,
+              name?: string | null,
+              resizeHeight?: number | null,
+              resizeWidth?: number | null,
+              size?: number | null,
+              source?: string | null,
+              state?: string | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            role?: string | null,
+            stylePresetID?: string | null,
+            styleProperties?: {
+              alignment?: string | null,
+              backgroundColor?: string | null,
+              backgroundImageID?: string | null,
+              backgroundPosition?: string | null,
+              backgroundRepeat?: string | null,
+              backgroundSize?: string | null,
+              border?: string | null,
+              borderRadius?: string | null,
+              color?: string | null,
+              dividerColor?: string | null,
+              fontFamily?: string | null,
+              fontSize?: string | null,
+              fontStyle?: string | null,
+              fontWeight?: string | null,
+              innerPadding?: string | null,
+              innerPaddingBottom?: string | null,
+              innerPaddingLeft?: string | null,
+              innerPaddingRight?: string | null,
+              innerPaddingTop?: string | null,
+              isBackgroundPaddingsExcluded?: boolean | null,
+              letterSpacing?: string | null,
+              lineHeight?: string | null,
+              linkColor?: string | null,
+              padding?: string | null,
+              paddingBottom?: string | null,
+              paddingLeft?: string | null,
+              paddingRight?: string | null,
+              paddingTop?: string | null,
+              priceColor?: string | null,
+              secondaryColor?: string | null,
+              textBackgroundColor?: string | null,
+              textDecoration?: string | null,
+              verticalAlign?: string | null
+            } | null,
+            text?: string | null,
+            type?: string | null
+          }[] | null,
+          html?: string | null,
+          id?: string | null,
+          image?: {
+            altSource?: string | null,
+            altText?: string | null,
+            height?: number | null,
+            id?: string | null,
+            isDynamic?: boolean | null,
+            isExternalSource?: boolean | null,
+            link?: string | null,
+            maxHeight?: number | null,
+            maxHeightPercentage?: number | null,
+            name?: string | null,
+            resizeHeight?: number | null,
+            resizeWidth?: number | null,
+            size?: number | null,
+            source?: string | null,
+            state?: string | null,
+            type?: string | null,
+            width?: number | null
+          } | null,
+          role?: string | null,
+          stylePresetID?: string | null,
+          styleProperties?: {
+            alignment?: string | null,
+            backgroundColor?: string | null,
+            backgroundImageID?: string | null,
+            backgroundPosition?: string | null,
+            backgroundRepeat?: string | null,
+            backgroundSize?: string | null,
+            border?: string | null,
+            borderRadius?: string | null,
+            color?: string | null,
+            dividerColor?: string | null,
+            fontFamily?: string | null,
+            fontSize?: string | null,
+            fontStyle?: string | null,
+            fontWeight?: string | null,
+            innerPadding?: string | null,
+            innerPaddingBottom?: string | null,
+            innerPaddingLeft?: string | null,
+            innerPaddingRight?: string | null,
+            innerPaddingTop?: string | null,
+            isBackgroundPaddingsExcluded?: boolean | null,
+            letterSpacing?: string | null,
+            lineHeight?: string | null,
+            linkColor?: string | null,
+            padding?: string | null,
+            paddingBottom?: string | null,
+            paddingLeft?: string | null,
+            paddingRight?: string | null,
+            paddingTop?: string | null,
+            priceColor?: string | null,
+            secondaryColor?: string | null,
+            textBackgroundColor?: string | null,
+            textDecoration?: string | null,
+            verticalAlign?: string | null
+          } | null,
+          text?: string | null,
+          type?: string | null
+        }[] | null,
+        countdown?: {
+          alt?: string | null,
+          link?: string | null,
+          src?: string | null,
+          timerID?: string | null
+        } | null,
+        discount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        dynamicDiscount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        html?: string | null,
+        htmlCode?: {
+          body?: string | null,
+          style?: string | null
+        } | null,
+        id?: string | null,
+        image?: {
+          altSource?: string | null,
+          altText?: string | null,
+          height?: number | null,
+          id?: string | null,
+          isDynamic?: boolean | null,
+          isExternalSource?: boolean | null,
+          link?: string | null,
+          maxHeight?: number | null,
+          maxHeightPercentage?: number | null,
+          name?: string | null,
+          resizeHeight?: number | null,
+          resizeWidth?: number | null,
+          size?: number | null,
+          source?: string | null,
+          state?: string | null,
+          type?: string | null,
+          width?: number | null
+        } | null,
+        lineSpace?: {
+          height?: number | null,
+          type?: string | null,
+          width?: number | null
+        } | null,
+        logo?: {
+          link?: string | null,
+          resizeWidth?: number | null
+        } | null,
+        orderAddresses?: {
+          billing?: {
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            company?: string | null,
+            country?: string | null,
+            countryCode?: string | null,
+            firstName?: string | null,
+            lastName?: string | null,
+            phone?: string | null,
+            state?: string | null,
+            stateCode?: string | null,
+            zip?: string | null
+          } | null,
+          hiddenFields?: {
+            billing?: {
+              isAddress1Hidden?: boolean | null,
+              isAddress2Hidden?: boolean | null,
+              isCityHidden?: boolean | null,
+              isCompanyHidden?: boolean | null,
+              isCountryHidden?: boolean | null,
+              isNameSurnameHidden?: boolean | null,
+              isPhoneHidden?: boolean | null,
+              isStateHidden?: boolean | null,
+              isZipCodeHidden?: boolean | null
+            } | null,
+            isTitleHidden?: boolean | null,
+            shipping?: {
+              isAddress1Hidden?: boolean | null,
+              isAddress2Hidden?: boolean | null,
+              isCityHidden?: boolean | null,
+              isCompanyHidden?: boolean | null,
+              isCountryHidden?: boolean | null,
+              isNameSurnameHidden?: boolean | null,
+              isPhoneHidden?: boolean | null,
+              isStateHidden?: boolean | null,
+              isZipCodeHidden?: boolean | null
+            } | null
+          } | null,
+          shipping?: {
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            company?: string | null,
+            country?: string | null,
+            countryCode?: string | null,
+            firstName?: string | null,
+            lastName?: string | null,
+            phone?: string | null,
+            state?: string | null,
+            stateCode?: string | null,
+            zip?: string | null
+          } | null,
+          shippingMethods?: {
+            price?: string | null,
+            title?: string | null
+          }[] | null,
+          title?: string | null,
+          transactions?: {
+            payment?: string | null
+          }[] | null
+        } | null,
+        orderProducts?: {
+          hiddenFields?: {
+            isDiscountAmountHidden?: boolean | null,
+            isImageHidden?: boolean | null,
+            isPriceHidden?: boolean | null,
+            isPriceWithDiscountHidden?: boolean | null,
+            isProductIDHidden?: boolean | null,
+            isQuantityHidden?: boolean | null,
+            isSkuHidden?: boolean | null,
+            isTitleHidden?: boolean | null,
+            isVariantHidden?: boolean | null,
+            isVendorHidden?: boolean | null,
+            isWeightHidden?: boolean | null
+          } | null,
+          products?: {
+            currency?: string | null,
+            discountAmount?: string | null,
+            image?: {
+              altSource?: string | null,
+              altText?: string | null,
+              height?: number | null,
+              id?: string | null,
+              isDynamic?: boolean | null,
+              isExternalSource?: boolean | null,
+              link?: string | null,
+              maxHeight?: number | null,
+              maxHeightPercentage?: number | null,
+              name?: string | null,
+              resizeHeight?: number | null,
+              resizeWidth?: number | null,
+              size?: number | null,
+              source?: string | null,
+              state?: string | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            price?: string | null,
+            priceWithDiscount?: string | null,
+            productID?: string | null,
+            productUrl?: string | null,
+            quantity?: number | null,
+            sku?: string | null,
+            title?: string | null,
+            variant?: string | null,
+            vendor?: string | null,
+            weight?: number | null
+          }[] | null
+        } | null,
+        orderSummary?: {
+          date?: string | null,
+          dateFormat?: string | null,
+          hiddenFields?: {
+            isDateHidden?: boolean | null,
+            isOrderIDHidden?: boolean | null,
+            isTitleHidden?: boolean | null
+          } | null,
+          orderID?: string | null,
+          title?: string | null
+        } | null,
+        orderTotal?: {
+          currency?: string | null,
+          discountTotal?: string | null,
+          discounts?: {
+            amount?: string | null,
+            code?: string | null,
+            type?: string | null
+          }[] | null,
+          hiddenFields?: {
+            isDiscountTotalHidden?: boolean | null,
+            isOrderTotalHidden?: boolean | null,
+            isShippingPriceHidden?: boolean | null,
+            isSubTotalHidden?: boolean | null,
+            isTaxTotalHidden?: boolean | null
+          } | null,
+          isSubTotalTaxIncluded?: boolean | null,
+          orderTotal?: string | null,
+          shippingPrice?: string | null,
+          subTotal?: string | null,
+          taxTotal?: string | null,
+          taxes?: {
+            price?: string | null,
+            rate?: string | null,
+            title?: string | null
+          }[] | null
+        } | null,
+        preheader?: {
+          linkText?: string | null,
+          text?: string | null
+        } | null,
+        product?: {
+          buttonText?: string | null,
+          description?: string | null,
+          id?: string | null,
+          imageID?: string | null,
+          imageUrl?: string | null,
+          link?: string | null,
+          oldPrice?: string | null,
+          originalTitle?: string | null,
+          price?: string | null,
+          productID?: string | null,
+          title?: string | null
+        } | null,
+        role?: string | null,
+        secondaryStylePresetID?: string | null,
+        social?: {
+          icons?: {
+            link?: string | null,
+            source?: string | null,
+            type?: string | null
+          }[] | null,
+          shape?: string | null,
+          size?: string | null
+        } | null,
+        staticDiscount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        stylePresetID?: string | null,
+        styleProperties?: {
+          alignment?: string | null,
+          backgroundColor?: string | null,
+          backgroundImageID?: string | null,
+          backgroundPosition?: string | null,
+          backgroundRepeat?: string | null,
+          backgroundSize?: string | null,
+          border?: string | null,
+          borderRadius?: string | null,
+          color?: string | null,
+          dividerColor?: string | null,
+          fontFamily?: string | null,
+          fontSize?: string | null,
+          fontStyle?: string | null,
+          fontWeight?: string | null,
+          innerPadding?: string | null,
+          innerPaddingBottom?: string | null,
+          innerPaddingLeft?: string | null,
+          innerPaddingRight?: string | null,
+          innerPaddingTop?: string | null,
+          isBackgroundPaddingsExcluded?: boolean | null,
+          letterSpacing?: string | null,
+          lineHeight?: string | null,
+          linkColor?: string | null,
+          padding?: string | null,
+          paddingBottom?: string | null,
+          paddingLeft?: string | null,
+          paddingRight?: string | null,
+          paddingTop?: string | null,
+          priceColor?: string | null,
+          secondaryColor?: string | null,
+          textBackgroundColor?: string | null,
+          textDecoration?: string | null,
+          verticalAlign?: string | null
+        } | null,
+        text?: string | null,
+        type?: string | null,
+        video?: {
+          altText?: string | null,
+          id?: string | null,
+          image?: {
+            altSource?: string | null,
+            altText?: string | null,
+            height?: number | null,
+            id?: string | null,
+            isDynamic?: boolean | null,
+            isExternalSource?: boolean | null,
+            link?: string | null,
+            maxHeight?: number | null,
+            maxHeightPercentage?: number | null,
+            name?: string | null,
+            resizeHeight?: number | null,
+            resizeWidth?: number | null,
+            size?: number | null,
+            source?: string | null,
+            state?: string | null,
+            type?: string | null,
+            width?: number | null
+          } | null,
+          link?: string | null
+        } | null
+      }[] | null,
+      id?: string | null,
+      styleProperties?: {
+        alignment?: string | null,
+        backgroundColor?: string | null,
+        backgroundImageID?: string | null,
+        backgroundPosition?: string | null,
+        backgroundRepeat?: string | null,
+        backgroundSize?: string | null,
+        border?: string | null,
+        borderRadius?: string | null,
+        color?: string | null,
+        dividerColor?: string | null,
+        fontFamily?: string | null,
+        fontSize?: string | null,
+        fontStyle?: string | null,
+        fontWeight?: string | null,
+        innerPadding?: string | null,
+        innerPaddingBottom?: string | null,
+        innerPaddingLeft?: string | null,
+        innerPaddingRight?: string | null,
+        innerPaddingTop?: string | null,
+        isBackgroundPaddingsExcluded?: boolean | null,
+        letterSpacing?: string | null,
+        lineHeight?: string | null,
+        linkColor?: string | null,
+        padding?: string | null,
+        paddingBottom?: string | null,
+        paddingLeft?: string | null,
+        paddingRight?: string | null,
+        paddingTop?: string | null,
+        priceColor?: string | null,
+        secondaryColor?: string | null,
+        textBackgroundColor?: string | null,
+        textDecoration?: string | null,
+        verticalAlign?: string | null
+      } | null,
+      width?: string | null
+    }[] | null,
+    id?: string | null,
+    styleProperties?: {
+      alignment?: string | null,
+      backgroundColor?: string | null,
+      backgroundImageID?: string | null,
+      backgroundPosition?: string | null,
+      backgroundRepeat?: string | null,
+      backgroundSize?: string | null,
+      border?: string | null,
+      borderRadius?: string | null,
+      color?: string | null,
+      dividerColor?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      fontStyle?: string | null,
+      fontWeight?: string | null,
+      innerPadding?: string | null,
+      innerPaddingBottom?: string | null,
+      innerPaddingLeft?: string | null,
+      innerPaddingRight?: string | null,
+      innerPaddingTop?: string | null,
+      isBackgroundPaddingsExcluded?: boolean | null,
+      letterSpacing?: string | null,
+      lineHeight?: string | null,
+      linkColor?: string | null,
+      padding?: string | null,
+      paddingBottom?: string | null,
+      paddingLeft?: string | null,
+      paddingRight?: string | null,
+      paddingTop?: string | null,
+      priceColor?: string | null,
+      secondaryColor?: string | null,
+      textBackgroundColor?: string | null,
+      textDecoration?: string | null,
+      verticalAlign?: string | null
+    } | null
+  }[] | null | null,
+  settings?: {
+    backgroundType?: string | null,
+    customFonts?: {
+      id?: string | null
+    }[] | null,
+    dynamicList?: {
+      columnCount?: number | null,
+      layout?: string | null,
+      listPath?: string | null,
+      repetitionCount?: number | null
+    } | null,
+    excludeProducts?: string[] | null,
+    filter?: {
+      operator?: string | null,
+      rules?: {
+        operator?: string | null,
+        property?: {
+          id?: string | null,
+          isSystem?: boolean | null,
+          name?: string | null,
+          type?: string | null
+        } | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    isColumnStackDisabled?: boolean | null,
+    isOutOfStockHidden?: boolean | null,
+    isProductImagesFitted?: boolean | null,
+    sideBySideProductLayout?: string | null,
+    universalLayoutID?: string | null
+  } | null,
+  styleProperties?: {
+    alignment?: string | null,
+    backgroundColor?: string | null,
+    backgroundImageID?: string | null,
+    backgroundPosition?: string | null,
+    backgroundRepeat?: string | null,
+    backgroundSize?: string | null,
+    border?: string | null,
+    borderRadius?: string | null,
+    color?: string | null,
+    dividerColor?: string | null,
+    fontFamily?: string | null,
+    fontSize?: string | null,
+    fontStyle?: string | null,
+    fontWeight?: string | null,
+    innerPadding?: string | null,
+    innerPaddingBottom?: string | null,
+    innerPaddingLeft?: string | null,
+    innerPaddingRight?: string | null,
+    innerPaddingTop?: string | null,
+    isBackgroundPaddingsExcluded?: boolean | null,
+    letterSpacing?: string | null,
+    lineHeight?: string | null,
+    linkColor?: string | null,
+    padding?: string | null,
+    paddingBottom?: string | null,
+    paddingLeft?: string | null,
+    paddingRight?: string | null,
+    paddingTop?: string | null,
+    priceColor?: string | null,
+    secondaryColor?: string | null,
+    textBackgroundColor?: string | null,
+    textDecoration?: string | null,
+    verticalAlign?: string | null
+  } | null,
+  type?: string | null,
+  visibility?: {
+    isDesktopVisible?: boolean | null,
+    isMobileVisible?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFromHtml
+
+`templates.importFromHtml`
+
+Import raw HTML, up to 1 MB, as a new email template Omnisend converts to editor sections.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.templates.importFromHtml({ html: '<html><body><p>Hello</p></body></html>', name: 'Spring sale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string` | Yes | Raw HTML content to import |
+| `name` | `string` | Yes | Template name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Template created at (read-only) |
+| `generalSettings` | `object \| null` | No | Template general settings - global and template level styles |
+| `id` | `string \| null` | No | Template unique identifier (read-only) |
+| `name` | `string \| null` | No | Template name |
+| `sections` | `object[] \| null` | No | Template sections |
+| `updatedAt` | `string \| null` | No | Template updated at (read-only) |
+
+<AccordionGroup>
+<Accordion title="generalSettings full type">
+
+```text
+{
+  body?: {
+    backgroundColor?: string | null,
+    backgroundImageID?: string | null,
+    backgroundRepeat?: string | null,
+    backgroundSize?: string | null
+  } | null,
+  buttonPresets?: {
+    id?: string | null,
+    name?: string | null,
+    styles?: {
+      backgroundColor?: string | null,
+      border?: string | null,
+      borderRadius?: string | null,
+      color?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      fontStyle?: string | null,
+      fontWeight?: string | null,
+      letterSpacing?: string | null,
+      paddingBottom?: string | null,
+      paddingLeft?: string | null,
+      paddingRight?: string | null,
+      paddingTop?: string | null,
+      textDecoration?: string | null
+    } | null
+  }[] | null,
+  content?: {
+    backgroundColor?: string | null,
+    color?: string | null,
+    fontFamily?: string | null,
+    fontSize?: string | null,
+    width?: string | null
+  } | null,
+  gmail?: {
+    annotation?: {
+      discountDescription?: string | null,
+      isEnabled?: boolean | null
+    } | null
+  } | null,
+  logo?: {
+    altText?: string | null,
+    height?: number | null,
+    id?: string | null,
+    isCustom?: boolean | null,
+    name?: string | null,
+    size?: number | null,
+    source?: string | null,
+    type?: string | null,
+    width?: number | null
+  } | null,
+  textPresets?: {
+    id?: string | null,
+    name?: string | null,
+    styles?: {
+      color?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      letterSpacing?: string | null,
+      lineHeight?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sections full type">
+
+```text
+{
+  id?: string | null,
+  productRecommender?: {
+    excludeCategories?: string[] | null,
+    excludeProducts?: string[] | null,
+    fallbackType?: string | null,
+    includeCategories?: string[] | null,
+    isOutOfStockIncluded?: boolean | null,
+    priceFrom?: number | null,
+    purchaseExclusionDays?: number | null,
+    recencyMonths?: number | null,
+    type?: string | null
+  } | null,
+  rows?: {
+    columns?: {
+      blocks?: {
+        button?: {
+          isFullWidth?: boolean | null,
+          link?: string | null,
+          text?: string | null,
+          translationKey?: string | null
+        } | null,
+        components?: {
+          button?: {
+            isFullWidth?: boolean | null,
+            link?: string | null,
+            text?: string | null,
+            translationKey?: string | null
+          } | null,
+          components?: {
+            button?: {
+              isFullWidth?: boolean | null,
+              link?: string | null,
+              text?: string | null,
+              translationKey?: string | null
+            } | null,
+            components?: (recursive)[] | null,
+            html?: string | null,
+            id?: string | null,
+            image?: {
+              altSource?: string | null,
+              altText?: string | null,
+              height?: number | null,
+              id?: string | null,
+              isDynamic?: boolean | null,
+              isExternalSource?: boolean | null,
+              link?: string | null,
+              maxHeight?: number | null,
+              maxHeightPercentage?: number | null,
+              name?: string | null,
+              resizeHeight?: number | null,
+              resizeWidth?: number | null,
+              size?: number | null,
+              source?: string | null,
+              state?: string | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            role?: string | null,
+            stylePresetID?: string | null,
+            styleProperties?: {
+              alignment?: string | null,
+              backgroundColor?: string | null,
+              backgroundImageID?: string | null,
+              backgroundPosition?: string | null,
+              backgroundRepeat?: string | null,
+              backgroundSize?: string | null,
+              border?: string | null,
+              borderRadius?: string | null,
+              color?: string | null,
+              dividerColor?: string | null,
+              fontFamily?: string | null,
+              fontSize?: string | null,
+              fontStyle?: string | null,
+              fontWeight?: string | null,
+              innerPadding?: string | null,
+              innerPaddingBottom?: string | null,
+              innerPaddingLeft?: string | null,
+              innerPaddingRight?: string | null,
+              innerPaddingTop?: string | null,
+              isBackgroundPaddingsExcluded?: boolean | null,
+              letterSpacing?: string | null,
+              lineHeight?: string | null,
+              linkColor?: string | null,
+              padding?: string | null,
+              paddingBottom?: string | null,
+              paddingLeft?: string | null,
+              paddingRight?: string | null,
+              paddingTop?: string | null,
+              priceColor?: string | null,
+              secondaryColor?: string | null,
+              textBackgroundColor?: string | null,
+              textDecoration?: string | null,
+              verticalAlign?: string | null
+            } | null,
+            text?: string | null,
+            type?: string | null
+          }[] | null,
+          html?: string | null,
+          id?: string | null,
+          image?: {
+            altSource?: string | null,
+            altText?: string | null,
+            height?: number | null,
+            id?: string | null,
+            isDynamic?: boolean | null,
+            isExternalSource?: boolean | null,
+            link?: string | null,
+            maxHeight?: number | null,
+            maxHeightPercentage?: number | null,
+            name?: string | null,
+            resizeHeight?: number | null,
+            resizeWidth?: number | null,
+            size?: number | null,
+            source?: string | null,
+            state?: string | null,
+            type?: string | null,
+            width?: number | null
+          } | null,
+          role?: string | null,
+          stylePresetID?: string | null,
+          styleProperties?: {
+            alignment?: string | null,
+            backgroundColor?: string | null,
+            backgroundImageID?: string | null,
+            backgroundPosition?: string | null,
+            backgroundRepeat?: string | null,
+            backgroundSize?: string | null,
+            border?: string | null,
+            borderRadius?: string | null,
+            color?: string | null,
+            dividerColor?: string | null,
+            fontFamily?: string | null,
+            fontSize?: string | null,
+            fontStyle?: string | null,
+            fontWeight?: string | null,
+            innerPadding?: string | null,
+            innerPaddingBottom?: string | null,
+            innerPaddingLeft?: string | null,
+            innerPaddingRight?: string | null,
+            innerPaddingTop?: string | null,
+            isBackgroundPaddingsExcluded?: boolean | null,
+            letterSpacing?: string | null,
+            lineHeight?: string | null,
+            linkColor?: string | null,
+            padding?: string | null,
+            paddingBottom?: string | null,
+            paddingLeft?: string | null,
+            paddingRight?: string | null,
+            paddingTop?: string | null,
+            priceColor?: string | null,
+            secondaryColor?: string | null,
+            textBackgroundColor?: string | null,
+            textDecoration?: string | null,
+            verticalAlign?: string | null
+          } | null,
+          text?: string | null,
+          type?: string | null
+        }[] | null,
+        countdown?: {
+          alt?: string | null,
+          link?: string | null,
+          src?: string | null,
+          timerID?: string | null
+        } | null,
+        discount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        dynamicDiscount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        html?: string | null,
+        htmlCode?: {
+          body?: string | null,
+          style?: string | null
+        } | null,
+        id?: string | null,
+        image?: {
+          altSource?: string | null,
+          altText?: string | null,
+          height?: number | null,
+          id?: string | null,
+          isDynamic?: boolean | null,
+          isExternalSource?: boolean | null,
+          link?: string | null,
+          maxHeight?: number | null,
+          maxHeightPercentage?: number | null,
+          name?: string | null,
+          resizeHeight?: number | null,
+          resizeWidth?: number | null,
+          size?: number | null,
+          source?: string | null,
+          state?: string | null,
+          type?: string | null,
+          width?: number | null
+        } | null,
+        lineSpace?: {
+          height?: number | null,
+          type?: string | null,
+          width?: number | null
+        } | null,
+        logo?: {
+          link?: string | null,
+          resizeWidth?: number | null
+        } | null,
+        orderAddresses?: {
+          billing?: {
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            company?: string | null,
+            country?: string | null,
+            countryCode?: string | null,
+            firstName?: string | null,
+            lastName?: string | null,
+            phone?: string | null,
+            state?: string | null,
+            stateCode?: string | null,
+            zip?: string | null
+          } | null,
+          hiddenFields?: {
+            billing?: {
+              isAddress1Hidden?: boolean | null,
+              isAddress2Hidden?: boolean | null,
+              isCityHidden?: boolean | null,
+              isCompanyHidden?: boolean | null,
+              isCountryHidden?: boolean | null,
+              isNameSurnameHidden?: boolean | null,
+              isPhoneHidden?: boolean | null,
+              isStateHidden?: boolean | null,
+              isZipCodeHidden?: boolean | null
+            } | null,
+            isTitleHidden?: boolean | null,
+            shipping?: {
+              isAddress1Hidden?: boolean | null,
+              isAddress2Hidden?: boolean | null,
+              isCityHidden?: boolean | null,
+              isCompanyHidden?: boolean | null,
+              isCountryHidden?: boolean | null,
+              isNameSurnameHidden?: boolean | null,
+              isPhoneHidden?: boolean | null,
+              isStateHidden?: boolean | null,
+              isZipCodeHidden?: boolean | null
+            } | null
+          } | null,
+          shipping?: {
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            company?: string | null,
+            country?: string | null,
+            countryCode?: string | null,
+            firstName?: string | null,
+            lastName?: string | null,
+            phone?: string | null,
+            state?: string | null,
+            stateCode?: string | null,
+            zip?: string | null
+          } | null,
+          shippingMethods?: {
+            price?: string | null,
+            title?: string | null
+          }[] | null,
+          title?: string | null,
+          transactions?: {
+            payment?: string | null
+          }[] | null
+        } | null,
+        orderProducts?: {
+          hiddenFields?: {
+            isDiscountAmountHidden?: boolean | null,
+            isImageHidden?: boolean | null,
+            isPriceHidden?: boolean | null,
+            isPriceWithDiscountHidden?: boolean | null,
+            isProductIDHidden?: boolean | null,
+            isQuantityHidden?: boolean | null,
+            isSkuHidden?: boolean | null,
+            isTitleHidden?: boolean | null,
+            isVariantHidden?: boolean | null,
+            isVendorHidden?: boolean | null,
+            isWeightHidden?: boolean | null
+          } | null,
+          products?: {
+            currency?: string | null,
+            discountAmount?: string | null,
+            image?: {
+              altSource?: string | null,
+              altText?: string | null,
+              height?: number | null,
+              id?: string | null,
+              isDynamic?: boolean | null,
+              isExternalSource?: boolean | null,
+              link?: string | null,
+              maxHeight?: number | null,
+              maxHeightPercentage?: number | null,
+              name?: string | null,
+              resizeHeight?: number | null,
+              resizeWidth?: number | null,
+              size?: number | null,
+              source?: string | null,
+              state?: string | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            price?: string | null,
+            priceWithDiscount?: string | null,
+            productID?: string | null,
+            productUrl?: string | null,
+            quantity?: number | null,
+            sku?: string | null,
+            title?: string | null,
+            variant?: string | null,
+            vendor?: string | null,
+            weight?: number | null
+          }[] | null
+        } | null,
+        orderSummary?: {
+          date?: string | null,
+          dateFormat?: string | null,
+          hiddenFields?: {
+            isDateHidden?: boolean | null,
+            isOrderIDHidden?: boolean | null,
+            isTitleHidden?: boolean | null
+          } | null,
+          orderID?: string | null,
+          title?: string | null
+        } | null,
+        orderTotal?: {
+          currency?: string | null,
+          discountTotal?: string | null,
+          discounts?: {
+            amount?: string | null,
+            code?: string | null,
+            type?: string | null
+          }[] | null,
+          hiddenFields?: {
+            isDiscountTotalHidden?: boolean | null,
+            isOrderTotalHidden?: boolean | null,
+            isShippingPriceHidden?: boolean | null,
+            isSubTotalHidden?: boolean | null,
+            isTaxTotalHidden?: boolean | null
+          } | null,
+          isSubTotalTaxIncluded?: boolean | null,
+          orderTotal?: string | null,
+          shippingPrice?: string | null,
+          subTotal?: string | null,
+          taxTotal?: string | null,
+          taxes?: {
+            price?: string | null,
+            rate?: string | null,
+            title?: string | null
+          }[] | null
+        } | null,
+        preheader?: {
+          linkText?: string | null,
+          text?: string | null
+        } | null,
+        product?: {
+          buttonText?: string | null,
+          description?: string | null,
+          id?: string | null,
+          imageID?: string | null,
+          imageUrl?: string | null,
+          link?: string | null,
+          oldPrice?: string | null,
+          originalTitle?: string | null,
+          price?: string | null,
+          productID?: string | null,
+          title?: string | null
+        } | null,
+        role?: string | null,
+        secondaryStylePresetID?: string | null,
+        social?: {
+          icons?: {
+            link?: string | null,
+            source?: string | null,
+            type?: string | null
+          }[] | null,
+          shape?: string | null,
+          size?: string | null
+        } | null,
+        staticDiscount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        stylePresetID?: string | null,
+        styleProperties?: {
+          alignment?: string | null,
+          backgroundColor?: string | null,
+          backgroundImageID?: string | null,
+          backgroundPosition?: string | null,
+          backgroundRepeat?: string | null,
+          backgroundSize?: string | null,
+          border?: string | null,
+          borderRadius?: string | null,
+          color?: string | null,
+          dividerColor?: string | null,
+          fontFamily?: string | null,
+          fontSize?: string | null,
+          fontStyle?: string | null,
+          fontWeight?: string | null,
+          innerPadding?: string | null,
+          innerPaddingBottom?: string | null,
+          innerPaddingLeft?: string | null,
+          innerPaddingRight?: string | null,
+          innerPaddingTop?: string | null,
+          isBackgroundPaddingsExcluded?: boolean | null,
+          letterSpacing?: string | null,
+          lineHeight?: string | null,
+          linkColor?: string | null,
+          padding?: string | null,
+          paddingBottom?: string | null,
+          paddingLeft?: string | null,
+          paddingRight?: string | null,
+          paddingTop?: string | null,
+          priceColor?: string | null,
+          secondaryColor?: string | null,
+          textBackgroundColor?: string | null,
+          textDecoration?: string | null,
+          verticalAlign?: string | null
+        } | null,
+        text?: string | null,
+        type?: string | null,
+        video?: {
+          altText?: string | null,
+          id?: string | null,
+          image?: {
+            altSource?: string | null,
+            altText?: string | null,
+            height?: number | null,
+            id?: string | null,
+            isDynamic?: boolean | null,
+            isExternalSource?: boolean | null,
+            link?: string | null,
+            maxHeight?: number | null,
+            maxHeightPercentage?: number | null,
+            name?: string | null,
+            resizeHeight?: number | null,
+            resizeWidth?: number | null,
+            size?: number | null,
+            source?: string | null,
+            state?: string | null,
+            type?: string | null,
+            width?: number | null
+          } | null,
+          link?: string | null
+        } | null
+      }[] | null,
+      id?: string | null,
+      styleProperties?: {
+        alignment?: string | null,
+        backgroundColor?: string | null,
+        backgroundImageID?: string | null,
+        backgroundPosition?: string | null,
+        backgroundRepeat?: string | null,
+        backgroundSize?: string | null,
+        border?: string | null,
+        borderRadius?: string | null,
+        color?: string | null,
+        dividerColor?: string | null,
+        fontFamily?: string | null,
+        fontSize?: string | null,
+        fontStyle?: string | null,
+        fontWeight?: string | null,
+        innerPadding?: string | null,
+        innerPaddingBottom?: string | null,
+        innerPaddingLeft?: string | null,
+        innerPaddingRight?: string | null,
+        innerPaddingTop?: string | null,
+        isBackgroundPaddingsExcluded?: boolean | null,
+        letterSpacing?: string | null,
+        lineHeight?: string | null,
+        linkColor?: string | null,
+        padding?: string | null,
+        paddingBottom?: string | null,
+        paddingLeft?: string | null,
+        paddingRight?: string | null,
+        paddingTop?: string | null,
+        priceColor?: string | null,
+        secondaryColor?: string | null,
+        textBackgroundColor?: string | null,
+        textDecoration?: string | null,
+        verticalAlign?: string | null
+      } | null,
+      width?: string | null
+    }[] | null,
+    id?: string | null,
+    styleProperties?: {
+      alignment?: string | null,
+      backgroundColor?: string | null,
+      backgroundImageID?: string | null,
+      backgroundPosition?: string | null,
+      backgroundRepeat?: string | null,
+      backgroundSize?: string | null,
+      border?: string | null,
+      borderRadius?: string | null,
+      color?: string | null,
+      dividerColor?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      fontStyle?: string | null,
+      fontWeight?: string | null,
+      innerPadding?: string | null,
+      innerPaddingBottom?: string | null,
+      innerPaddingLeft?: string | null,
+      innerPaddingRight?: string | null,
+      innerPaddingTop?: string | null,
+      isBackgroundPaddingsExcluded?: boolean | null,
+      letterSpacing?: string | null,
+      lineHeight?: string | null,
+      linkColor?: string | null,
+      padding?: string | null,
+      paddingBottom?: string | null,
+      paddingLeft?: string | null,
+      paddingRight?: string | null,
+      paddingTop?: string | null,
+      priceColor?: string | null,
+      secondaryColor?: string | null,
+      textBackgroundColor?: string | null,
+      textDecoration?: string | null,
+      verticalAlign?: string | null
+    } | null
+  }[] | null | null,
+  settings?: {
+    backgroundType?: string | null,
+    customFonts?: {
+      id?: string | null
+    }[] | null,
+    dynamicList?: {
+      columnCount?: number | null,
+      layout?: string | null,
+      listPath?: string | null,
+      repetitionCount?: number | null
+    } | null,
+    excludeProducts?: string[] | null,
+    filter?: {
+      operator?: string | null,
+      rules?: {
+        operator?: string | null,
+        property?: {
+          id?: string | null,
+          isSystem?: boolean | null,
+          name?: string | null,
+          type?: string | null
+        } | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    isColumnStackDisabled?: boolean | null,
+    isOutOfStockHidden?: boolean | null,
+    isProductImagesFitted?: boolean | null,
+    sideBySideProductLayout?: string | null,
+    universalLayoutID?: string | null
+  } | null,
+  styleProperties?: {
+    alignment?: string | null,
+    backgroundColor?: string | null,
+    backgroundImageID?: string | null,
+    backgroundPosition?: string | null,
+    backgroundRepeat?: string | null,
+    backgroundSize?: string | null,
+    border?: string | null,
+    borderRadius?: string | null,
+    color?: string | null,
+    dividerColor?: string | null,
+    fontFamily?: string | null,
+    fontSize?: string | null,
+    fontStyle?: string | null,
+    fontWeight?: string | null,
+    innerPadding?: string | null,
+    innerPaddingBottom?: string | null,
+    innerPaddingLeft?: string | null,
+    innerPaddingRight?: string | null,
+    innerPaddingTop?: string | null,
+    isBackgroundPaddingsExcluded?: boolean | null,
+    letterSpacing?: string | null,
+    lineHeight?: string | null,
+    linkColor?: string | null,
+    padding?: string | null,
+    paddingBottom?: string | null,
+    paddingLeft?: string | null,
+    paddingRight?: string | null,
+    paddingTop?: string | null,
+    priceColor?: string | null,
+    secondaryColor?: string | null,
+    textBackgroundColor?: string | null,
+    textDecoration?: string | null,
+    verticalAlign?: string | null
+  } | null,
+  type?: string | null,
+  visibility?: {
+    isDesktopVisible?: boolean | null,
+    isMobileVisible?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+Page the email templates, filtered by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items per page (1-100, default 50) |
+| `after` | `string` | No | Cursor for next page (base64-encoded, from previous response) |
+| `before` | `string` | No | Cursor for previous page (base64-encoded, from previous response) |
+| `sort` | `createdAt \| name` | No | Sort field (createdAt, name; default createdAt) |
+| `direction` | `asc \| desc` | No | Sort direction (asc, desc; default desc) |
+| `nameContains` | `string` | No | Filter templates by name (case-insensitive partial match, max 200 characters) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | Pagination information |
+| `templates` | `object[] \| null` | No | List of email templates |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    after?: string | null | null,
+    before?: string | null | null
+  } | null,
+  hasMore?: boolean | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="templates full type">
+
+```text
+{
+  createdAt?: string | null,
+  id?: string | null,
+  name?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## render
+
+`templates.render`
+
+Render a template to its HTML for preview; nothing is sent and no state changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.templates.render({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email Template ID (24 character hexadecimal) |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## replace
+
+`templates.replace`
+
+Replace an email template in full. Takes the same body as templates.create: name, generalSettings with the default presets and at least one section.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.templates.replace({
+	id: '6650a1b2c3d4e5f6a7b8c9d5',
+	name: 'Spring sale',
+	generalSettings: {
+		content: {
+			backgroundColor: '#FFFFFF',
+			width: '600px',
+			fontFamily: 'Arial, sans-serif',
+			fontSize: '14px',
+			color: '#212121',
+		},
+		logo: {
+			id: 'insertLogo.jpg',
+			source: '/image/newsletter/insertLogo.jpg',
+			width: 1200,
+			height: 536,
+		},
+		body: { backgroundColor: '#E3E5E8' },
+		buttonPresets: [{
+			id: 'primary_button',
+			name: 'Primary button',
+			styles: {
+				backgroundColor: '#00A3FF',
+				borderRadius: '28px',
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '16px',
+				color: '#FFFFFF',
+				paddingLeft: '16px',
+				paddingRight: '16px',
+				paddingTop: '16px',
+				paddingBottom: '16px',
+			},
+		}, {
+			id: 'secondary_button',
+			name: 'Secondary button',
+			styles: {
+				backgroundColor: '#FFFFFF',
+				border: '2px solid #000000',
+				borderRadius: '28px',
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '16px',
+				color: '#000000',
+				paddingLeft: '16px',
+				paddingRight: '16px',
+				paddingTop: '16px',
+				paddingBottom: '16px',
+			},
+		}, {
+			id: 'tertiary_button',
+			name: 'Tertiary button',
+			styles: {
+				backgroundColor: '#000000',
+				border: '2px solid #FFFFFF',
+				borderRadius: '28px',
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '16px',
+				color: '#FFFFFF',
+				paddingLeft: '16px',
+				paddingRight: '16px',
+				paddingTop: '16px',
+				paddingBottom: '16px',
+			},
+		}],
+		textPresets: [{
+			id: 'heading_large',
+			name: 'Heading Large',
+			styles: {
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '48px',
+				color: '#000000',
+				lineHeight: '125%',
+			},
+		}, {
+			id: 'heading_medium',
+			name: 'Heading Medium',
+			styles: {
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '36px',
+				color: '#000000',
+				lineHeight: '125%',
+			},
+		}, {
+			id: 'heading_small',
+			name: 'Heading Large',
+			styles: {
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '30px',
+				color: '#000000',
+				lineHeight: '125%',
+			},
+		}, {
+			id: 'paragraph',
+			name: 'Paragraph',
+			styles: {
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '14px',
+				color: '#000000',
+				lineHeight: '150%',
+			},
+		}, {
+			id: 'footnote',
+			name: 'Footnote',
+			styles: {
+				fontFamily: 'Arial, sans-serif',
+				fontSize: '12px',
+				color: '#000000',
+				lineHeight: '150%',
+			},
+		}],
+	},
+	sections: [{
+		rows: [{
+			columns: [{
+				width: '552px',
+				blocks: [{
+					type: 'htmlCode',
+					htmlCode: { style: '', body: '<p>Hello from Corsair</p>' },
+					styleProperties: { padding: '12px' },
+				}],
+			}],
+		}],
+		styleProperties: {
+			paddingLeft: '24px',
+			paddingRight: '24px',
+			paddingTop: '24px',
+			paddingBottom: '24px',
+			backgroundColor: '#FFFFFF',
+			verticalAlign: 'middle',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email Template ID (24 character hexadecimal) |
+| `generalSettings` | `object` | Yes | Template general settings - global and template level styles |
+| `name` | `string` | Yes | Template name |
+| `sections` | `object[]` | Yes | Template sections |
+
+<AccordionGroup>
+<Accordion title="generalSettings full type">
+
+```text
+{
+  body: {
+    backgroundColor: string,
+    backgroundImageID?: string,
+    backgroundRepeat?: repeat | no-repeat,
+    backgroundSize?: contain | cover | auto
+  },
+  buttonPresets: {
+    id: string,
+    name?: string,
+    styles: {
+      backgroundColor?: string,
+      border?: string,
+      borderRadius: string,
+      color: string,
+      fontFamily: string,
+      fontSize: string,
+      fontStyle?: normal | italic,
+      fontWeight?: string,
+      letterSpacing?: string,
+      paddingBottom?: string,
+      paddingLeft?: string,
+      paddingRight?: string,
+      paddingTop?: string,
+      textDecoration?: underline | line-through
+    }
+  }[],
+  content: {
+    backgroundColor: string,
+    color: string,
+    fontFamily: string,
+    fontSize: string,
+    width: string
+  },
+  gmail?: {
+    annotation?: {
+      discountDescription?: string,
+      isEnabled?: boolean
+    }
+  },
+  logo?: {
+    altText?: string,
+    height?: number,
+    id?: string,
+    isCustom?: boolean,
+    name?: string,
+    size?: number,
+    source?: string,
+    type?: image/jpg | image/jpeg | image/png | image/gif,
+    width?: number
+  },
+  textPresets: {
+    id: string,
+    name?: string,
+    styles: {
+      color: string,
+      fontFamily: string,
+      fontSize: string,
+      letterSpacing?: string,
+      lineHeight: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sections full type">
+
+```text
+{
+  id?: string,
+  productRecommender?: {
+    excludeCategories?: string[],
+    excludeProducts?: string[],
+    fallbackType?: string,
+    includeCategories?: string[],
+    isOutOfStockIncluded?: boolean,
+    priceFrom?: number,
+    purchaseExclusionDays?: number,
+    recencyMonths?: number,
+    type?: string
+  },
+  rows: {
+    columns?: {
+      blocks?: {
+        button?: {
+          isFullWidth?: boolean,
+          link?: string,
+          text?: string,
+          translationKey?: string
+        },
+        components?: {
+          button?: {
+            isFullWidth?: boolean,
+            link?: string,
+            text?: string,
+            translationKey?: string
+          },
+          components?: {
+            button?: {
+              isFullWidth?: boolean,
+              link?: string,
+              text?: string,
+              translationKey?: string
+            },
+            components?: (recursive)[],
+            id?: string,
+            image?: {
+              altSource?: string,
+              altText?: string,
+              height?: number,
+              id?: string,
+              isDynamic?: boolean,
+              isExternalSource?: boolean,
+              link?: string,
+              maxHeight?: number,
+              maxHeightPercentage?: number,
+              name?: string,
+              resizeHeight?: number,
+              resizeWidth?: number,
+              size?: number,
+              source?: string,
+              state?: string,
+              type?: string,
+              width?: number
+            },
+            role?: discount_code | discount_button | discount_expiration_date | menu_text | product_image | product_title | product_description | product_prices | product_button | product_current_price | product_old_price,
+            stylePresetID?: string,
+            styleProperties?: {
+              alignment?: string,
+              backgroundColor?: string,
+              backgroundImageID?: string,
+              backgroundPosition?: string,
+              backgroundRepeat?: string,
+              backgroundSize?: string,
+              border?: string,
+              borderRadius?: string,
+              color?: string,
+              dividerColor?: string,
+              fontFamily?: string,
+              fontSize?: string,
+              fontStyle?: string,
+              fontWeight?: string,
+              innerPadding?: string,
+              innerPaddingBottom?: string,
+              innerPaddingLeft?: string,
+              innerPaddingRight?: string,
+              innerPaddingTop?: string,
+              isBackgroundPaddingsExcluded?: boolean,
+              letterSpacing?: string,
+              lineHeight?: string,
+              linkColor?: string,
+              padding?: string,
+              paddingBottom?: string,
+              paddingLeft?: string,
+              paddingRight?: string,
+              paddingTop?: string,
+              priceColor?: string,
+              secondaryColor?: string,
+              textBackgroundColor?: string,
+              textDecoration?: string,
+              verticalAlign?: string
+            },
+            text?: string,
+            type?: text | button | image | price
+          }[],
+          id?: string,
+          image?: {
+            altSource?: string,
+            altText?: string,
+            height?: number,
+            id?: string,
+            isDynamic?: boolean,
+            isExternalSource?: boolean,
+            link?: string,
+            maxHeight?: number,
+            maxHeightPercentage?: number,
+            name?: string,
+            resizeHeight?: number,
+            resizeWidth?: number,
+            size?: number,
+            source?: string,
+            state?: string,
+            type?: string,
+            width?: number
+          },
+          role?: discount_code | discount_button | discount_expiration_date | menu_text | product_image | product_title | product_description | product_prices | product_button | product_current_price | product_old_price,
+          stylePresetID?: string,
+          styleProperties?: {
+            alignment?: string,
+            backgroundColor?: string,
+            backgroundImageID?: string,
+            backgroundPosition?: string,
+            backgroundRepeat?: string,
+            backgroundSize?: string,
+            border?: string,
+            borderRadius?: string,
+            color?: string,
+            dividerColor?: string,
+            fontFamily?: string,
+            fontSize?: string,
+            fontStyle?: string,
+            fontWeight?: string,
+            innerPadding?: string,
+            innerPaddingBottom?: string,
+            innerPaddingLeft?: string,
+            innerPaddingRight?: string,
+            innerPaddingTop?: string,
+            isBackgroundPaddingsExcluded?: boolean,
+            letterSpacing?: string,
+            lineHeight?: string,
+            linkColor?: string,
+            padding?: string,
+            paddingBottom?: string,
+            paddingLeft?: string,
+            paddingRight?: string,
+            paddingTop?: string,
+            priceColor?: string,
+            secondaryColor?: string,
+            textBackgroundColor?: string,
+            textDecoration?: string,
+            verticalAlign?: string
+          },
+          text?: string,
+          type?: text | button | image | price
+        }[],
+        countdown?: {
+          alt?: string,
+          link?: string,
+          timerID: string
+        },
+        discount?: {
+          appliesToCustomCollectionID?: number,
+          appliesToID?: number,
+          appliesToResource?: string,
+          appliesToSmartCollectionID?: number,
+          code?: string,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean,
+            isProductDiscountsCombined?: boolean,
+            isShippingDiscountsCombined?: boolean
+          },
+          discountConditions?: string,
+          discountType?: percentage | fixed_amount | shipping,
+          endsIn?: string,
+          isAppliedOncePerCustomer?: boolean,
+          isButtonHidden?: boolean,
+          isDiscountApplied?: boolean,
+          isItemsOnSaleExcluded?: boolean,
+          link?: string,
+          minimumOrderAmount?: string,
+          offerText?: string,
+          title?: string,
+          usageLimit?: string,
+          validUntil?: string,
+          validUntilFormat?: string,
+          validUntilFormatted?: string,
+          valueFixed?: string,
+          valuePercentage?: string
+        },
+        dynamicDiscount?: {
+          appliesToCustomCollectionID?: number,
+          appliesToID?: number,
+          appliesToResource?: string,
+          appliesToSmartCollectionID?: number,
+          code?: string,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean,
+            isProductDiscountsCombined?: boolean,
+            isShippingDiscountsCombined?: boolean
+          },
+          discountConditions?: string,
+          discountType?: percentage | fixed_amount | shipping,
+          endsIn?: string,
+          isAppliedOncePerCustomer?: boolean,
+          isButtonHidden?: boolean,
+          isDiscountApplied?: boolean,
+          isItemsOnSaleExcluded?: boolean,
+          link?: string,
+          minimumOrderAmount?: string,
+          offerText?: string,
+          title?: string,
+          usageLimit?: string,
+          validUntil?: string,
+          validUntilFormat?: string,
+          validUntilFormatted?: string,
+          valueFixed?: string,
+          valuePercentage?: string
+        },
+        htmlCode?: {
+          body?: string,
+          style?: string
+        },
+        id?: string,
+        image?: {
+          altSource?: string,
+          altText?: string,
+          height?: number,
+          id?: string,
+          isDynamic?: boolean,
+          isExternalSource?: boolean,
+          link?: string,
+          maxHeight?: number,
+          maxHeightPercentage?: number,
+          name?: string,
+          resizeHeight?: number,
+          resizeWidth?: number,
+          size?: number,
+          source?: string,
+          state?: string,
+          type?: string,
+          width?: number
+        },
+        lineSpace?: {
+          height?: number,
+          type?: string,
+          width?: number
+        },
+        logo?: {
+          link?: string,
+          resizeWidth?: number
+        },
+        orderAddresses?: {
+          billing?: {
+            address1?: string,
+            address2?: string,
+            city?: string,
+            company?: string,
+            country?: string,
+            countryCode?: string,
+            firstName?: string,
+            lastName?: string,
+            phone?: string,
+            state?: string,
+            stateCode?: string,
+            zip?: string
+          },
+          hiddenFields?: {
+            billing?: {
+              isAddress1Hidden?: boolean,
+              isAddress2Hidden?: boolean,
+              isCityHidden?: boolean,
+              isCompanyHidden?: boolean,
+              isCountryHidden?: boolean,
+              isNameSurnameHidden?: boolean,
+              isPhoneHidden?: boolean,
+              isStateHidden?: boolean,
+              isZipCodeHidden?: boolean
+            },
+            isTitleHidden?: boolean,
+            shipping?: {
+              isAddress1Hidden?: boolean,
+              isAddress2Hidden?: boolean,
+              isCityHidden?: boolean,
+              isCompanyHidden?: boolean,
+              isCountryHidden?: boolean,
+              isNameSurnameHidden?: boolean,
+              isPhoneHidden?: boolean,
+              isStateHidden?: boolean,
+              isZipCodeHidden?: boolean
+            }
+          },
+          shipping?: {
+            address1?: string,
+            address2?: string,
+            city?: string,
+            company?: string,
+            country?: string,
+            countryCode?: string,
+            firstName?: string,
+            lastName?: string,
+            phone?: string,
+            state?: string,
+            stateCode?: string,
+            zip?: string
+          },
+          shippingMethods?: {
+            price?: string,
+            title?: string
+          }[],
+          title?: string,
+          transactions?: {
+            payment?: string
+          }[]
+        },
+        orderProducts?: {
+          hiddenFields?: {
+            isDiscountAmountHidden?: boolean,
+            isImageHidden?: boolean,
+            isPriceHidden?: boolean,
+            isPriceWithDiscountHidden?: boolean,
+            isProductIDHidden?: boolean,
+            isQuantityHidden?: boolean,
+            isSkuHidden?: boolean,
+            isTitleHidden?: boolean,
+            isVariantHidden?: boolean,
+            isVendorHidden?: boolean,
+            isWeightHidden?: boolean
+          },
+          products?: {
+            currency?: string,
+            discountAmount?: string,
+            image?: {
+              altSource?: string,
+              altText?: string,
+              height?: number,
+              id?: string,
+              isDynamic?: boolean,
+              isExternalSource?: boolean,
+              link?: string,
+              maxHeight?: number,
+              maxHeightPercentage?: number,
+              name?: string,
+              resizeHeight?: number,
+              resizeWidth?: number,
+              size?: number,
+              source?: string,
+              state?: string,
+              type?: string,
+              width?: number
+            },
+            price?: string,
+            priceWithDiscount?: string,
+            productID?: string,
+            productUrl?: string,
+            quantity?: number,
+            sku?: string,
+            title?: string,
+            variant?: string,
+            vendor?: string,
+            weight?: number
+          }[]
+        },
+        orderSummary?: {
+          date?: string,
+          dateFormat?: string,
+          hiddenFields?: {
+            isDateHidden?: boolean,
+            isOrderIDHidden?: boolean,
+            isTitleHidden?: boolean
+          },
+          orderID?: string,
+          title?: string
+        },
+        orderTotal?: {
+          currency?: string,
+          discountTotal?: string,
+          discounts?: {
+            amount?: string,
+            code?: string,
+            type?: string
+          }[],
+          hiddenFields?: {
+            isDiscountTotalHidden?: boolean,
+            isOrderTotalHidden?: boolean,
+            isShippingPriceHidden?: boolean,
+            isSubTotalHidden?: boolean,
+            isTaxTotalHidden?: boolean
+          },
+          isSubTotalTaxIncluded?: boolean,
+          orderTotal?: string,
+          shippingPrice?: string,
+          subTotal?: string,
+          taxTotal?: string,
+          taxes?: {
+            price?: string,
+            rate?: string,
+            title?: string
+          }[]
+        },
+        preheader?: {
+          linkText?: string,
+          text?: string
+        },
+        product?: {
+          buttonText?: string,
+          description?: string,
+          id?: string,
+          imageID?: string,
+          imageUrl?: string,
+          link?: string,
+          oldPrice?: string,
+          originalTitle?: string,
+          price?: string,
+          productID?: string,
+          title?: string
+        },
+        role?: product_image | product_title | product_description | product_prices | product_button | discount_code | discount_button | discount_expiration_date | product_current_price | product_old_price | menu_text,
+        secondaryStylePresetID?: string,
+        social?: {
+          icons?: {
+            link?: string,
+            source?: string,
+            type?: string
+          }[],
+          shape?: string,
+          size?: string
+        },
+        staticDiscount?: {
+          appliesToCustomCollectionID?: number,
+          appliesToID?: number,
+          appliesToResource?: string,
+          appliesToSmartCollectionID?: number,
+          code?: string,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean,
+            isProductDiscountsCombined?: boolean,
+            isShippingDiscountsCombined?: boolean
+          },
+          discountConditions?: string,
+          discountType?: percentage | fixed_amount | shipping,
+          endsIn?: string,
+          isAppliedOncePerCustomer?: boolean,
+          isButtonHidden?: boolean,
+          isDiscountApplied?: boolean,
+          isItemsOnSaleExcluded?: boolean,
+          link?: string,
+          minimumOrderAmount?: string,
+          offerText?: string,
+          title?: string,
+          usageLimit?: string,
+          validUntil?: string,
+          validUntilFormat?: string,
+          validUntilFormatted?: string,
+          valueFixed?: string,
+          valuePercentage?: string
+        },
+        stylePresetID?: string,
+        styleProperties?: {
+          alignment?: string,
+          backgroundColor?: string,
+          backgroundImageID?: string,
+          backgroundPosition?: string,
+          backgroundRepeat?: string,
+          backgroundSize?: string,
+          border?: string,
+          borderRadius?: string,
+          color?: string,
+          dividerColor?: string,
+          fontFamily?: string,
+          fontSize?: string,
+          fontStyle?: string,
+          fontWeight?: string,
+          innerPadding?: string,
+          innerPaddingBottom?: string,
+          innerPaddingLeft?: string,
+          innerPaddingRight?: string,
+          innerPaddingTop?: string,
+          isBackgroundPaddingsExcluded?: boolean,
+          letterSpacing?: string,
+          lineHeight?: string,
+          linkColor?: string,
+          padding?: string,
+          paddingBottom?: string,
+          paddingLeft?: string,
+          paddingRight?: string,
+          paddingTop?: string,
+          priceColor?: string,
+          secondaryColor?: string,
+          textBackgroundColor?: string,
+          textDecoration?: string,
+          verticalAlign?: string
+        },
+        text?: string,
+        type?: html | htmlCode | text | image | video | logo | menu | social | button | product | discount | staticDiscount | dynamicDiscount | orderSummary | orderProducts | orderTotal | orderAddresses | lineSpace | preheader | price | countdown,
+        video?: {
+          altText?: string,
+          id?: string,
+          image?: {
+            altSource?: string,
+            altText?: string,
+            height?: number,
+            id?: string,
+            isDynamic?: boolean,
+            isExternalSource?: boolean,
+            link?: string,
+            maxHeight?: number,
+            maxHeightPercentage?: number,
+            name?: string,
+            resizeHeight?: number,
+            resizeWidth?: number,
+            size?: number,
+            source?: string,
+            state?: string,
+            type?: string,
+            width?: number
+          },
+          link?: string
+        }
+      }[],
+      id?: string,
+      styleProperties?: {
+        alignment?: string,
+        backgroundColor?: string,
+        backgroundImageID?: string,
+        backgroundPosition?: string,
+        backgroundRepeat?: string,
+        backgroundSize?: string,
+        border?: string,
+        borderRadius?: string,
+        color?: string,
+        dividerColor?: string,
+        fontFamily?: string,
+        fontSize?: string,
+        fontStyle?: string,
+        fontWeight?: string,
+        innerPadding?: string,
+        innerPaddingBottom?: string,
+        innerPaddingLeft?: string,
+        innerPaddingRight?: string,
+        innerPaddingTop?: string,
+        isBackgroundPaddingsExcluded?: boolean,
+        letterSpacing?: string,
+        lineHeight?: string,
+        linkColor?: string,
+        padding?: string,
+        paddingBottom?: string,
+        paddingLeft?: string,
+        paddingRight?: string,
+        paddingTop?: string,
+        priceColor?: string,
+        secondaryColor?: string,
+        textBackgroundColor?: string,
+        textDecoration?: string,
+        verticalAlign?: string
+      },
+      width?: string
+    }[],
+    id?: string,
+    styleProperties?: {
+      alignment?: string,
+      backgroundColor?: string,
+      backgroundImageID?: string,
+      backgroundPosition?: string,
+      backgroundRepeat?: string,
+      backgroundSize?: string,
+      border?: string,
+      borderRadius?: string,
+      color?: string,
+      dividerColor?: string,
+      fontFamily?: string,
+      fontSize?: string,
+      fontStyle?: string,
+      fontWeight?: string,
+      innerPadding?: string,
+      innerPaddingBottom?: string,
+      innerPaddingLeft?: string,
+      innerPaddingRight?: string,
+      innerPaddingTop?: string,
+      isBackgroundPaddingsExcluded?: boolean,
+      letterSpacing?: string,
+      lineHeight?: string,
+      linkColor?: string,
+      padding?: string,
+      paddingBottom?: string,
+      paddingLeft?: string,
+      paddingRight?: string,
+      paddingTop?: string,
+      priceColor?: string,
+      secondaryColor?: string,
+      textBackgroundColor?: string,
+      textDecoration?: string,
+      verticalAlign?: string
+    }
+  }[] | null,
+  settings?: {
+    backgroundType?: string,
+    customFonts?: {
+      id?: string
+    }[],
+    dynamicList?: {
+      columnCount?: number,
+      layout?: string,
+      listPath?: string,
+      repetitionCount?: number
+    },
+    excludeProducts?: string[],
+    filter?: {
+      operator?: string,
+      rules?: {
+        operator?: string,
+        property?: {
+          id?: string,
+          isSystem?: boolean,
+          name?: string,
+          type?: string
+        },
+        value?: string
+      }[]
+    },
+    isColumnStackDisabled?: boolean,
+    isOutOfStockHidden?: boolean,
+    isProductImagesFitted?: boolean,
+    sideBySideProductLayout?: string,
+    universalLayoutID?: string
+  },
+  styleProperties: {
+    alignment?: string,
+    backgroundColor?: string,
+    backgroundImageID?: string,
+    backgroundPosition?: string,
+    backgroundRepeat?: string,
+    backgroundSize?: string,
+    border?: string,
+    borderRadius?: string,
+    color?: string,
+    dividerColor?: string,
+    fontFamily?: string,
+    fontSize?: string,
+    fontStyle?: string,
+    fontWeight?: string,
+    innerPadding?: string,
+    innerPaddingBottom?: string,
+    innerPaddingLeft?: string,
+    innerPaddingRight?: string,
+    innerPaddingTop?: string,
+    isBackgroundPaddingsExcluded?: boolean,
+    letterSpacing?: string,
+    lineHeight?: string,
+    linkColor?: string,
+    padding?: string,
+    paddingBottom?: string,
+    paddingLeft?: string,
+    paddingRight?: string,
+    paddingTop?: string,
+    priceColor?: string,
+    secondaryColor?: string,
+    textBackgroundColor?: string,
+    textDecoration?: string,
+    verticalAlign?: string
+  },
+  type?: products_listing | product_recommender | product_cart_recovery | product_back_in_stock | badge | preheader | dynamic_list | universal_layout | "",
+  visibility?: {
+    isDesktopVisible?: boolean,
+    isMobileVisible?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Template created at (read-only) |
+| `generalSettings` | `object \| null` | No | Template general settings - global and template level styles |
+| `id` | `string \| null` | No | Template unique identifier (read-only) |
+| `name` | `string \| null` | No | Template name |
+| `sections` | `object[] \| null` | No | Template sections |
+| `updatedAt` | `string \| null` | No | Template updated at (read-only) |
+
+<AccordionGroup>
+<Accordion title="generalSettings full type">
+
+```text
+{
+  body?: {
+    backgroundColor?: string | null,
+    backgroundImageID?: string | null,
+    backgroundRepeat?: string | null,
+    backgroundSize?: string | null
+  } | null,
+  buttonPresets?: {
+    id?: string | null,
+    name?: string | null,
+    styles?: {
+      backgroundColor?: string | null,
+      border?: string | null,
+      borderRadius?: string | null,
+      color?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      fontStyle?: string | null,
+      fontWeight?: string | null,
+      letterSpacing?: string | null,
+      paddingBottom?: string | null,
+      paddingLeft?: string | null,
+      paddingRight?: string | null,
+      paddingTop?: string | null,
+      textDecoration?: string | null
+    } | null
+  }[] | null,
+  content?: {
+    backgroundColor?: string | null,
+    color?: string | null,
+    fontFamily?: string | null,
+    fontSize?: string | null,
+    width?: string | null
+  } | null,
+  gmail?: {
+    annotation?: {
+      discountDescription?: string | null,
+      isEnabled?: boolean | null
+    } | null
+  } | null,
+  logo?: {
+    altText?: string | null,
+    height?: number | null,
+    id?: string | null,
+    isCustom?: boolean | null,
+    name?: string | null,
+    size?: number | null,
+    source?: string | null,
+    type?: string | null,
+    width?: number | null
+  } | null,
+  textPresets?: {
+    id?: string | null,
+    name?: string | null,
+    styles?: {
+      color?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      letterSpacing?: string | null,
+      lineHeight?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sections full type">
+
+```text
+{
+  id?: string | null,
+  productRecommender?: {
+    excludeCategories?: string[] | null,
+    excludeProducts?: string[] | null,
+    fallbackType?: string | null,
+    includeCategories?: string[] | null,
+    isOutOfStockIncluded?: boolean | null,
+    priceFrom?: number | null,
+    purchaseExclusionDays?: number | null,
+    recencyMonths?: number | null,
+    type?: string | null
+  } | null,
+  rows?: {
+    columns?: {
+      blocks?: {
+        button?: {
+          isFullWidth?: boolean | null,
+          link?: string | null,
+          text?: string | null,
+          translationKey?: string | null
+        } | null,
+        components?: {
+          button?: {
+            isFullWidth?: boolean | null,
+            link?: string | null,
+            text?: string | null,
+            translationKey?: string | null
+          } | null,
+          components?: {
+            button?: {
+              isFullWidth?: boolean | null,
+              link?: string | null,
+              text?: string | null,
+              translationKey?: string | null
+            } | null,
+            components?: (recursive)[] | null,
+            html?: string | null,
+            id?: string | null,
+            image?: {
+              altSource?: string | null,
+              altText?: string | null,
+              height?: number | null,
+              id?: string | null,
+              isDynamic?: boolean | null,
+              isExternalSource?: boolean | null,
+              link?: string | null,
+              maxHeight?: number | null,
+              maxHeightPercentage?: number | null,
+              name?: string | null,
+              resizeHeight?: number | null,
+              resizeWidth?: number | null,
+              size?: number | null,
+              source?: string | null,
+              state?: string | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            role?: string | null,
+            stylePresetID?: string | null,
+            styleProperties?: {
+              alignment?: string | null,
+              backgroundColor?: string | null,
+              backgroundImageID?: string | null,
+              backgroundPosition?: string | null,
+              backgroundRepeat?: string | null,
+              backgroundSize?: string | null,
+              border?: string | null,
+              borderRadius?: string | null,
+              color?: string | null,
+              dividerColor?: string | null,
+              fontFamily?: string | null,
+              fontSize?: string | null,
+              fontStyle?: string | null,
+              fontWeight?: string | null,
+              innerPadding?: string | null,
+              innerPaddingBottom?: string | null,
+              innerPaddingLeft?: string | null,
+              innerPaddingRight?: string | null,
+              innerPaddingTop?: string | null,
+              isBackgroundPaddingsExcluded?: boolean | null,
+              letterSpacing?: string | null,
+              lineHeight?: string | null,
+              linkColor?: string | null,
+              padding?: string | null,
+              paddingBottom?: string | null,
+              paddingLeft?: string | null,
+              paddingRight?: string | null,
+              paddingTop?: string | null,
+              priceColor?: string | null,
+              secondaryColor?: string | null,
+              textBackgroundColor?: string | null,
+              textDecoration?: string | null,
+              verticalAlign?: string | null
+            } | null,
+            text?: string | null,
+            type?: string | null
+          }[] | null,
+          html?: string | null,
+          id?: string | null,
+          image?: {
+            altSource?: string | null,
+            altText?: string | null,
+            height?: number | null,
+            id?: string | null,
+            isDynamic?: boolean | null,
+            isExternalSource?: boolean | null,
+            link?: string | null,
+            maxHeight?: number | null,
+            maxHeightPercentage?: number | null,
+            name?: string | null,
+            resizeHeight?: number | null,
+            resizeWidth?: number | null,
+            size?: number | null,
+            source?: string | null,
+            state?: string | null,
+            type?: string | null,
+            width?: number | null
+          } | null,
+          role?: string | null,
+          stylePresetID?: string | null,
+          styleProperties?: {
+            alignment?: string | null,
+            backgroundColor?: string | null,
+            backgroundImageID?: string | null,
+            backgroundPosition?: string | null,
+            backgroundRepeat?: string | null,
+            backgroundSize?: string | null,
+            border?: string | null,
+            borderRadius?: string | null,
+            color?: string | null,
+            dividerColor?: string | null,
+            fontFamily?: string | null,
+            fontSize?: string | null,
+            fontStyle?: string | null,
+            fontWeight?: string | null,
+            innerPadding?: string | null,
+            innerPaddingBottom?: string | null,
+            innerPaddingLeft?: string | null,
+            innerPaddingRight?: string | null,
+            innerPaddingTop?: string | null,
+            isBackgroundPaddingsExcluded?: boolean | null,
+            letterSpacing?: string | null,
+            lineHeight?: string | null,
+            linkColor?: string | null,
+            padding?: string | null,
+            paddingBottom?: string | null,
+            paddingLeft?: string | null,
+            paddingRight?: string | null,
+            paddingTop?: string | null,
+            priceColor?: string | null,
+            secondaryColor?: string | null,
+            textBackgroundColor?: string | null,
+            textDecoration?: string | null,
+            verticalAlign?: string | null
+          } | null,
+          text?: string | null,
+          type?: string | null
+        }[] | null,
+        countdown?: {
+          alt?: string | null,
+          link?: string | null,
+          src?: string | null,
+          timerID?: string | null
+        } | null,
+        discount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        dynamicDiscount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        html?: string | null,
+        htmlCode?: {
+          body?: string | null,
+          style?: string | null
+        } | null,
+        id?: string | null,
+        image?: {
+          altSource?: string | null,
+          altText?: string | null,
+          height?: number | null,
+          id?: string | null,
+          isDynamic?: boolean | null,
+          isExternalSource?: boolean | null,
+          link?: string | null,
+          maxHeight?: number | null,
+          maxHeightPercentage?: number | null,
+          name?: string | null,
+          resizeHeight?: number | null,
+          resizeWidth?: number | null,
+          size?: number | null,
+          source?: string | null,
+          state?: string | null,
+          type?: string | null,
+          width?: number | null
+        } | null,
+        lineSpace?: {
+          height?: number | null,
+          type?: string | null,
+          width?: number | null
+        } | null,
+        logo?: {
+          link?: string | null,
+          resizeWidth?: number | null
+        } | null,
+        orderAddresses?: {
+          billing?: {
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            company?: string | null,
+            country?: string | null,
+            countryCode?: string | null,
+            firstName?: string | null,
+            lastName?: string | null,
+            phone?: string | null,
+            state?: string | null,
+            stateCode?: string | null,
+            zip?: string | null
+          } | null,
+          hiddenFields?: {
+            billing?: {
+              isAddress1Hidden?: boolean | null,
+              isAddress2Hidden?: boolean | null,
+              isCityHidden?: boolean | null,
+              isCompanyHidden?: boolean | null,
+              isCountryHidden?: boolean | null,
+              isNameSurnameHidden?: boolean | null,
+              isPhoneHidden?: boolean | null,
+              isStateHidden?: boolean | null,
+              isZipCodeHidden?: boolean | null
+            } | null,
+            isTitleHidden?: boolean | null,
+            shipping?: {
+              isAddress1Hidden?: boolean | null,
+              isAddress2Hidden?: boolean | null,
+              isCityHidden?: boolean | null,
+              isCompanyHidden?: boolean | null,
+              isCountryHidden?: boolean | null,
+              isNameSurnameHidden?: boolean | null,
+              isPhoneHidden?: boolean | null,
+              isStateHidden?: boolean | null,
+              isZipCodeHidden?: boolean | null
+            } | null
+          } | null,
+          shipping?: {
+            address1?: string | null,
+            address2?: string | null,
+            city?: string | null,
+            company?: string | null,
+            country?: string | null,
+            countryCode?: string | null,
+            firstName?: string | null,
+            lastName?: string | null,
+            phone?: string | null,
+            state?: string | null,
+            stateCode?: string | null,
+            zip?: string | null
+          } | null,
+          shippingMethods?: {
+            price?: string | null,
+            title?: string | null
+          }[] | null,
+          title?: string | null,
+          transactions?: {
+            payment?: string | null
+          }[] | null
+        } | null,
+        orderProducts?: {
+          hiddenFields?: {
+            isDiscountAmountHidden?: boolean | null,
+            isImageHidden?: boolean | null,
+            isPriceHidden?: boolean | null,
+            isPriceWithDiscountHidden?: boolean | null,
+            isProductIDHidden?: boolean | null,
+            isQuantityHidden?: boolean | null,
+            isSkuHidden?: boolean | null,
+            isTitleHidden?: boolean | null,
+            isVariantHidden?: boolean | null,
+            isVendorHidden?: boolean | null,
+            isWeightHidden?: boolean | null
+          } | null,
+          products?: {
+            currency?: string | null,
+            discountAmount?: string | null,
+            image?: {
+              altSource?: string | null,
+              altText?: string | null,
+              height?: number | null,
+              id?: string | null,
+              isDynamic?: boolean | null,
+              isExternalSource?: boolean | null,
+              link?: string | null,
+              maxHeight?: number | null,
+              maxHeightPercentage?: number | null,
+              name?: string | null,
+              resizeHeight?: number | null,
+              resizeWidth?: number | null,
+              size?: number | null,
+              source?: string | null,
+              state?: string | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            price?: string | null,
+            priceWithDiscount?: string | null,
+            productID?: string | null,
+            productUrl?: string | null,
+            quantity?: number | null,
+            sku?: string | null,
+            title?: string | null,
+            variant?: string | null,
+            vendor?: string | null,
+            weight?: number | null
+          }[] | null
+        } | null,
+        orderSummary?: {
+          date?: string | null,
+          dateFormat?: string | null,
+          hiddenFields?: {
+            isDateHidden?: boolean | null,
+            isOrderIDHidden?: boolean | null,
+            isTitleHidden?: boolean | null
+          } | null,
+          orderID?: string | null,
+          title?: string | null
+        } | null,
+        orderTotal?: {
+          currency?: string | null,
+          discountTotal?: string | null,
+          discounts?: {
+            amount?: string | null,
+            code?: string | null,
+            type?: string | null
+          }[] | null,
+          hiddenFields?: {
+            isDiscountTotalHidden?: boolean | null,
+            isOrderTotalHidden?: boolean | null,
+            isShippingPriceHidden?: boolean | null,
+            isSubTotalHidden?: boolean | null,
+            isTaxTotalHidden?: boolean | null
+          } | null,
+          isSubTotalTaxIncluded?: boolean | null,
+          orderTotal?: string | null,
+          shippingPrice?: string | null,
+          subTotal?: string | null,
+          taxTotal?: string | null,
+          taxes?: {
+            price?: string | null,
+            rate?: string | null,
+            title?: string | null
+          }[] | null
+        } | null,
+        preheader?: {
+          linkText?: string | null,
+          text?: string | null
+        } | null,
+        product?: {
+          buttonText?: string | null,
+          description?: string | null,
+          id?: string | null,
+          imageID?: string | null,
+          imageUrl?: string | null,
+          link?: string | null,
+          oldPrice?: string | null,
+          originalTitle?: string | null,
+          price?: string | null,
+          productID?: string | null,
+          title?: string | null
+        } | null,
+        role?: string | null,
+        secondaryStylePresetID?: string | null,
+        social?: {
+          icons?: {
+            link?: string | null,
+            source?: string | null,
+            type?: string | null
+          }[] | null,
+          shape?: string | null,
+          size?: string | null
+        } | null,
+        staticDiscount?: {
+          appliesToCustomCollectionID?: number | null,
+          appliesToID?: number | null,
+          appliesToResource?: string | null,
+          appliesToSmartCollectionID?: number | null,
+          code?: string | null,
+          combinesWith?: {
+            isOrderDiscountsCombined?: boolean | null,
+            isProductDiscountsCombined?: boolean | null,
+            isShippingDiscountsCombined?: boolean | null
+          } | null,
+          discountConditions?: string | null,
+          discountType?: string | null,
+          endsIn?: string | null,
+          isAppliedOncePerCustomer?: boolean | null,
+          isButtonHidden?: boolean | null,
+          isDiscountApplied?: boolean | null,
+          isItemsOnSaleExcluded?: boolean | null,
+          link?: string | null,
+          minimumOrderAmount?: string | null,
+          offerText?: string | null,
+          title?: string | null,
+          usageLimit?: string | null,
+          validUntil?: string | null,
+          validUntilFormat?: string | null,
+          validUntilFormatted?: string | null,
+          valueFixed?: string | null,
+          valuePercentage?: string | null
+        } | null,
+        stylePresetID?: string | null,
+        styleProperties?: {
+          alignment?: string | null,
+          backgroundColor?: string | null,
+          backgroundImageID?: string | null,
+          backgroundPosition?: string | null,
+          backgroundRepeat?: string | null,
+          backgroundSize?: string | null,
+          border?: string | null,
+          borderRadius?: string | null,
+          color?: string | null,
+          dividerColor?: string | null,
+          fontFamily?: string | null,
+          fontSize?: string | null,
+          fontStyle?: string | null,
+          fontWeight?: string | null,
+          innerPadding?: string | null,
+          innerPaddingBottom?: string | null,
+          innerPaddingLeft?: string | null,
+          innerPaddingRight?: string | null,
+          innerPaddingTop?: string | null,
+          isBackgroundPaddingsExcluded?: boolean | null,
+          letterSpacing?: string | null,
+          lineHeight?: string | null,
+          linkColor?: string | null,
+          padding?: string | null,
+          paddingBottom?: string | null,
+          paddingLeft?: string | null,
+          paddingRight?: string | null,
+          paddingTop?: string | null,
+          priceColor?: string | null,
+          secondaryColor?: string | null,
+          textBackgroundColor?: string | null,
+          textDecoration?: string | null,
+          verticalAlign?: string | null
+        } | null,
+        text?: string | null,
+        type?: string | null,
+        video?: {
+          altText?: string | null,
+          id?: string | null,
+          image?: {
+            altSource?: string | null,
+            altText?: string | null,
+            height?: number | null,
+            id?: string | null,
+            isDynamic?: boolean | null,
+            isExternalSource?: boolean | null,
+            link?: string | null,
+            maxHeight?: number | null,
+            maxHeightPercentage?: number | null,
+            name?: string | null,
+            resizeHeight?: number | null,
+            resizeWidth?: number | null,
+            size?: number | null,
+            source?: string | null,
+            state?: string | null,
+            type?: string | null,
+            width?: number | null
+          } | null,
+          link?: string | null
+        } | null
+      }[] | null,
+      id?: string | null,
+      styleProperties?: {
+        alignment?: string | null,
+        backgroundColor?: string | null,
+        backgroundImageID?: string | null,
+        backgroundPosition?: string | null,
+        backgroundRepeat?: string | null,
+        backgroundSize?: string | null,
+        border?: string | null,
+        borderRadius?: string | null,
+        color?: string | null,
+        dividerColor?: string | null,
+        fontFamily?: string | null,
+        fontSize?: string | null,
+        fontStyle?: string | null,
+        fontWeight?: string | null,
+        innerPadding?: string | null,
+        innerPaddingBottom?: string | null,
+        innerPaddingLeft?: string | null,
+        innerPaddingRight?: string | null,
+        innerPaddingTop?: string | null,
+        isBackgroundPaddingsExcluded?: boolean | null,
+        letterSpacing?: string | null,
+        lineHeight?: string | null,
+        linkColor?: string | null,
+        padding?: string | null,
+        paddingBottom?: string | null,
+        paddingLeft?: string | null,
+        paddingRight?: string | null,
+        paddingTop?: string | null,
+        priceColor?: string | null,
+        secondaryColor?: string | null,
+        textBackgroundColor?: string | null,
+        textDecoration?: string | null,
+        verticalAlign?: string | null
+      } | null,
+      width?: string | null
+    }[] | null,
+    id?: string | null,
+    styleProperties?: {
+      alignment?: string | null,
+      backgroundColor?: string | null,
+      backgroundImageID?: string | null,
+      backgroundPosition?: string | null,
+      backgroundRepeat?: string | null,
+      backgroundSize?: string | null,
+      border?: string | null,
+      borderRadius?: string | null,
+      color?: string | null,
+      dividerColor?: string | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      fontStyle?: string | null,
+      fontWeight?: string | null,
+      innerPadding?: string | null,
+      innerPaddingBottom?: string | null,
+      innerPaddingLeft?: string | null,
+      innerPaddingRight?: string | null,
+      innerPaddingTop?: string | null,
+      isBackgroundPaddingsExcluded?: boolean | null,
+      letterSpacing?: string | null,
+      lineHeight?: string | null,
+      linkColor?: string | null,
+      padding?: string | null,
+      paddingBottom?: string | null,
+      paddingLeft?: string | null,
+      paddingRight?: string | null,
+      paddingTop?: string | null,
+      priceColor?: string | null,
+      secondaryColor?: string | null,
+      textBackgroundColor?: string | null,
+      textDecoration?: string | null,
+      verticalAlign?: string | null
+    } | null
+  }[] | null | null,
+  settings?: {
+    backgroundType?: string | null,
+    customFonts?: {
+      id?: string | null
+    }[] | null,
+    dynamicList?: {
+      columnCount?: number | null,
+      layout?: string | null,
+      listPath?: string | null,
+      repetitionCount?: number | null
+    } | null,
+    excludeProducts?: string[] | null,
+    filter?: {
+      operator?: string | null,
+      rules?: {
+        operator?: string | null,
+        property?: {
+          id?: string | null,
+          isSystem?: boolean | null,
+          name?: string | null,
+          type?: string | null
+        } | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    isColumnStackDisabled?: boolean | null,
+    isOutOfStockHidden?: boolean | null,
+    isProductImagesFitted?: boolean | null,
+    sideBySideProductLayout?: string | null,
+    universalLayoutID?: string | null
+  } | null,
+  styleProperties?: {
+    alignment?: string | null,
+    backgroundColor?: string | null,
+    backgroundImageID?: string | null,
+    backgroundPosition?: string | null,
+    backgroundRepeat?: string | null,
+    backgroundSize?: string | null,
+    border?: string | null,
+    borderRadius?: string | null,
+    color?: string | null,
+    dividerColor?: string | null,
+    fontFamily?: string | null,
+    fontSize?: string | null,
+    fontStyle?: string | null,
+    fontWeight?: string | null,
+    innerPadding?: string | null,
+    innerPaddingBottom?: string | null,
+    innerPaddingLeft?: string | null,
+    innerPaddingRight?: string | null,
+    innerPaddingTop?: string | null,
+    isBackgroundPaddingsExcluded?: boolean | null,
+    letterSpacing?: string | null,
+    lineHeight?: string | null,
+    linkColor?: string | null,
+    padding?: string | null,
+    paddingBottom?: string | null,
+    paddingLeft?: string | null,
+    paddingRight?: string | null,
+    paddingTop?: string | null,
+    priceColor?: string | null,
+    secondaryColor?: string | null,
+    textBackgroundColor?: string | null,
+    textDecoration?: string | null,
+    verticalAlign?: string | null
+  } | null,
+  type?: string | null,
+  visibility?: {
+    isDesktopVisible?: boolean | null,
+    isMobileVisible?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

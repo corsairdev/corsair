@@ -1,0 +1,303 @@
+---
+title: "CompanyCam API: Project Templates"
+sidebarTitle: "Project Templates"
+description: "CompanyCam API reference for Project Templates: 4 `companycam.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CompanyCam API reference](/plugins/companycam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectTemplates.create`
+
+Create project templates in the connected CompanyCam account.
+
+**Risk:** `write`
+
+```ts
+await corsair.companycam.api.projectTemplates.create({ name: 'Site survey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The template's name. Must not be blank. |
+| `description` | `string \| null` | No | Optional free text. Send an empty string or null to clear it. |
+| `default` | `boolean` | No | Whether new projects use this template by default. Setting it true replaces the company's previous default. |
+| `label_ids` | `(string \| number)[] \| null` | No | Project label ids, from `GET /labels`. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `legacy_checklist_template_ids` | `(string \| number)[] \| null` | No | Classic checklist template ids, from `GET /templates/legacy_checklists`. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `conditional_checklist_template_ids` | `(string \| number)[] \| null` | No | Advanced checklist template ids (UUIDs), from `GET /templates/conditional_checklists`. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `document_template_ids` | `(string \| number)[] \| null` | No | Document template ids, reused from an existing template's `components`. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `page_template_ids` | `(string \| number)[] \| null` | No | Page template ids, reused from an existing template's `components`. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    default?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    components?: {
+      labels?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      legacy_checklist_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      conditional_checklist_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      document_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      page_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    } | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`projectTemplates.get`
+
+Retrieve project templates by the documented scope or identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.companycam.api.projectTemplates.get({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    default?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    components?: {
+      labels?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      legacy_checklist_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      conditional_checklist_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      document_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      page_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    } | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectTemplates.list`
+
+List project templates available to the connected CompanyCam account.
+
+**Risk:** `read`
+
+```ts
+await corsair.companycam.api.projectTemplates.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `include_total` | `string` | No | — |
+| `limit` | `number` | No | Maximum number of records per page. Defaults to 50; values above 100 are clamped to 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    default?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  errors?: any[] | null,
+  meta?: {
+    next_cursor?: string | null | null,
+    prev_cursor?: string | null | null,
+    has_next?: boolean | null,
+    has_prev?: boolean | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projectTemplates.update`
+
+Update project templates in the connected CompanyCam account.
+
+**Risk:** `write`
+
+```ts
+await corsair.companycam.api.projectTemplates.update({ id: '123', name: 'Site survey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | The template's name. Must not be blank. |
+| `description` | `string \| null` | No | Optional free text. Send an empty string or null to clear it. |
+| `default` | `boolean` | No | Whether new projects use this template by default. Setting it true replaces the company's previous default. |
+| `add_label_ids` | `(string \| number)[] \| null` | No | Project label ids, from `GET /labels`. Ids to add; each must not already be in the template. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `remove_label_ids` | `(string \| number)[] \| null` | No | Project label ids, from `GET /labels`. Ids to remove; each must be in the template. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `add_legacy_checklist_template_ids` | `(string \| number)[] \| null` | No | Classic checklist template ids, from `GET /templates/legacy_checklists`. Ids to add; each must not already be in the template. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `remove_legacy_checklist_template_ids` | `(string \| number)[] \| null` | No | Classic checklist template ids, from `GET /templates/legacy_checklists`. Ids to remove; each must be in the template. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `add_conditional_checklist_template_ids` | `(string \| number)[] \| null` | No | Advanced checklist template ids (UUIDs), from `GET /templates/conditional_checklists`. Ids to add; each must not already be in the template. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `remove_conditional_checklist_template_ids` | `(string \| number)[] \| null` | No | Advanced checklist template ids (UUIDs), from `GET /templates/conditional_checklists`. Ids to remove; each must be in the template. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `add_document_template_ids` | `(string \| number)[] \| null` | No | Document template ids, reused from an existing template's `components`. Ids to add; each must not already be in the template. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `remove_document_template_ids` | `(string \| number)[] \| null` | No | Document template ids, reused from an existing template's `components`. Ids to remove; each must be in the template. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `add_page_template_ids` | `(string \| number)[] \| null` | No | Page template ids, reused from an existing template's `components`. Ids to add; each must not already be in the template. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+| `remove_page_template_ids` | `(string \| number)[] \| null` | No | Page template ids, reused from an existing template's `components`. Ids to remove; each must be in the template. Ids may be sent as strings or numbers, up to 100 per array and 100 in total (on update, counted separately for the add_ arrays and the remove_ arrays). Null is treated as omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    default?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    components?: {
+      labels?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      legacy_checklist_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      conditional_checklist_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      document_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      page_templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    } | null
+  } | null,
+  errors?: any[] | null,
+  meta?: {
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,425 @@
+---
+title: "Chargebee API: Price Ramps"
+sidebarTitle: "Price Ramps"
+description: "Chargebee API reference for Price Ramps: 5 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`priceRamps.create`
+
+Create a price ramp. Creates a price ramp for an item price. Use this operation to schedule how the item price changes across a subscription's billing cycles by defining an ordered set of ramp_intervals.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.priceRamps.create({ item_price_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `item_price_id` | `string` | Yes | The ID of the [item price](/docs/api/item_prices) for which the price ramp is created. The price defined by the ramp intervals overrides the catalog price of this item price for the applicable billing cycles. |
+| `business_entity_id` | `string` | No | The unique ID of the [business entity](/docs/api/business_entities) for this `price_ramp`. This is applicable only when multiple business entities have been created for the site. When provided, the operation will read or write data associated with the specified business entity. If not provided, the resource will be created at the site level, and the business_entity_id will not be included in the API response. **Note** : An alternative way of passing this parameter is by using a [custom HTTP header](/docs/api/advanced-features) or [query string parameter](/docs/api/advanced-features#mbe-alternative). |
+| `ramp_intervals` | `object` | No | The ordered list of intervals that make up the price ramp. Each interval defines the price that applies for a contiguous range of billing cycles. Intervals must be contiguous and ordered by `starting_billing_cycle`, with the first interval starting at billing cycle `1`. Adjacent intervals with the same pricing are merged before the ramp is saved. At least 2 intervals must remain after the merge. Up to 3 intervals. |
+
+<AccordionGroup>
+<Accordion title="ramp_intervals full type">
+
+```text
+{
+  starting_billing_cycle: number[],
+  ending_billing_cycle?: number[],
+  apply_catalog_price?: boolean[],
+  price?: number[],
+  price_in_decimal?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_ramp` | `object \| null` | No | Price ramp resource lets you define a stepped pricing schedule on an [item price](/docs/api/item_prices) in the Product Catalog. Each ramp is an ordered list of `ramp_intervals` that set the price for contiguous ranges of billing cycles, so new subscriptions inherit introductory or stepped pricing without custom per-subscription logic. Here's an example to show how you can use ramp pricing: A media streaming company offers a **Basic** monthly plan with a catalog price of $9.99. To grow acquisitions, they configure a price ramp so new subscribers start on an introductory price, then step up to full price. \|----------\|--------------\|---------------\|-------------------\| \| **Plan** \| **Currency** \| **Frequency** \| **Catalog price** \| \| Basic \| USD \| Monthly \| $9.99 \| \|--------------------\|-------------------\|-------------------------\| \| **Billing cycles** \| **Price charged** \| **Price type** \| \| Month 1 \| $0.99 \| Introductory ramp price \| \| Months 2--4 \| $4.99 \| Introductory ramp price \| \| Month 5 onwards \| $9.99 \| Catalog price \| Every new subscription on this Basic USD Monthly item price inherits the ramp automatically. In this example the final interval uses the catalog price, so the subscriber stays on $9.99 from month 5 onward. The catalog price continues only when that final interval sets `apply_catalog_price` to `true`. A final interval that sets `price` and omits `ending_billing_cycle` keeps that fixed price for the remaining billing cycles. An interval that uses the item price's catalog price returns `apply_catalog_price` as `true`. The resolved price for every interval is always available in `price` (in the [minor unit of the currency](/docs/api/currencies)) and, when [multi-decimal pricing](/docs/api/currencies) is enabled, in `price_in_decimal`. When a price ramp is linked to an item price, the `price_ramp_id` is exposed on the corresponding [item price](/docs/api/item_prices) object. **See also:** For a more detailed understanding of Price Ramps, including how to configure and manage them, as well as their impact on other features, follow these resources: * [Price Ramps](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps) * [Configuring a Price Ramp](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-configure) * [How Ramp Pricing works with Create Subscription](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-create-subscription) * [How Ramp Pricing works with Hosted Checkout](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-hosted-checkout) |
+
+<AccordionGroup>
+<Accordion title="price_ramp full type">
+
+```text
+{
+  id?: string | null,
+  item_price_id?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  archived_at?: number | null,
+  business_entity_id?: string | null,
+  ramp_intervals?: {
+    starting_billing_cycle?: number | null,
+    ending_billing_cycle?: number | null,
+    apply_catalog_price?: boolean | null,
+    price?: number | null,
+    price_in_decimal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`priceRamps.delete`
+
+Delete a price ramp. Deletes a price ramp. Its status is set to deleted and the linked item price's price_ramp_id is cleared, so new subscriptions no longer inherit the ramp and a new ramp can be created for the item price. Subscriptions that already captured the ramp keep that schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.priceRamps.delete({ priceRampId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `priceRampId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_ramp` | `object \| null` | No | Price ramp resource lets you define a stepped pricing schedule on an [item price](/docs/api/item_prices) in the Product Catalog. Each ramp is an ordered list of `ramp_intervals` that set the price for contiguous ranges of billing cycles, so new subscriptions inherit introductory or stepped pricing without custom per-subscription logic. Here's an example to show how you can use ramp pricing: A media streaming company offers a **Basic** monthly plan with a catalog price of $9.99. To grow acquisitions, they configure a price ramp so new subscribers start on an introductory price, then step up to full price. \|----------\|--------------\|---------------\|-------------------\| \| **Plan** \| **Currency** \| **Frequency** \| **Catalog price** \| \| Basic \| USD \| Monthly \| $9.99 \| \|--------------------\|-------------------\|-------------------------\| \| **Billing cycles** \| **Price charged** \| **Price type** \| \| Month 1 \| $0.99 \| Introductory ramp price \| \| Months 2--4 \| $4.99 \| Introductory ramp price \| \| Month 5 onwards \| $9.99 \| Catalog price \| Every new subscription on this Basic USD Monthly item price inherits the ramp automatically. In this example the final interval uses the catalog price, so the subscriber stays on $9.99 from month 5 onward. The catalog price continues only when that final interval sets `apply_catalog_price` to `true`. A final interval that sets `price` and omits `ending_billing_cycle` keeps that fixed price for the remaining billing cycles. An interval that uses the item price's catalog price returns `apply_catalog_price` as `true`. The resolved price for every interval is always available in `price` (in the [minor unit of the currency](/docs/api/currencies)) and, when [multi-decimal pricing](/docs/api/currencies) is enabled, in `price_in_decimal`. When a price ramp is linked to an item price, the `price_ramp_id` is exposed on the corresponding [item price](/docs/api/item_prices) object. **See also:** For a more detailed understanding of Price Ramps, including how to configure and manage them, as well as their impact on other features, follow these resources: * [Price Ramps](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps) * [Configuring a Price Ramp](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-configure) * [How Ramp Pricing works with Create Subscription](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-create-subscription) * [How Ramp Pricing works with Hosted Checkout](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-hosted-checkout) |
+
+<AccordionGroup>
+<Accordion title="price_ramp full type">
+
+```text
+{
+  id?: string | null,
+  item_price_id?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  archived_at?: number | null,
+  business_entity_id?: string | null,
+  ramp_intervals?: {
+    starting_billing_cycle?: number | null,
+    ending_billing_cycle?: number | null,
+    apply_catalog_price?: boolean | null,
+    price?: number | null,
+    price_in_decimal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`priceRamps.get`
+
+Retrieve a price ramp. Retrieves a price ramp using its unique ID, including its status and the ordered list of ramp_intervals. ### Prerequisites \& Constraints * Price Ramps must be enabled for the site. Contact Chargebee Support to enable them. Until they are enabled, this operation returns API_RESTRICTED.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.priceRamps.get({ priceRampId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `priceRampId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_ramp` | `object \| null` | No | Price ramp resource lets you define a stepped pricing schedule on an [item price](/docs/api/item_prices) in the Product Catalog. Each ramp is an ordered list of `ramp_intervals` that set the price for contiguous ranges of billing cycles, so new subscriptions inherit introductory or stepped pricing without custom per-subscription logic. Here's an example to show how you can use ramp pricing: A media streaming company offers a **Basic** monthly plan with a catalog price of $9.99. To grow acquisitions, they configure a price ramp so new subscribers start on an introductory price, then step up to full price. \|----------\|--------------\|---------------\|-------------------\| \| **Plan** \| **Currency** \| **Frequency** \| **Catalog price** \| \| Basic \| USD \| Monthly \| $9.99 \| \|--------------------\|-------------------\|-------------------------\| \| **Billing cycles** \| **Price charged** \| **Price type** \| \| Month 1 \| $0.99 \| Introductory ramp price \| \| Months 2--4 \| $4.99 \| Introductory ramp price \| \| Month 5 onwards \| $9.99 \| Catalog price \| Every new subscription on this Basic USD Monthly item price inherits the ramp automatically. In this example the final interval uses the catalog price, so the subscriber stays on $9.99 from month 5 onward. The catalog price continues only when that final interval sets `apply_catalog_price` to `true`. A final interval that sets `price` and omits `ending_billing_cycle` keeps that fixed price for the remaining billing cycles. An interval that uses the item price's catalog price returns `apply_catalog_price` as `true`. The resolved price for every interval is always available in `price` (in the [minor unit of the currency](/docs/api/currencies)) and, when [multi-decimal pricing](/docs/api/currencies) is enabled, in `price_in_decimal`. When a price ramp is linked to an item price, the `price_ramp_id` is exposed on the corresponding [item price](/docs/api/item_prices) object. **See also:** For a more detailed understanding of Price Ramps, including how to configure and manage them, as well as their impact on other features, follow these resources: * [Price Ramps](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps) * [Configuring a Price Ramp](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-configure) * [How Ramp Pricing works with Create Subscription](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-create-subscription) * [How Ramp Pricing works with Hosted Checkout](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-hosted-checkout) |
+
+<AccordionGroup>
+<Accordion title="price_ramp full type">
+
+```text
+{
+  id?: string | null,
+  item_price_id?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  archived_at?: number | null,
+  business_entity_id?: string | null,
+  ramp_intervals?: {
+    starting_billing_cycle?: number | null,
+    ending_billing_cycle?: number | null,
+    apply_catalog_price?: boolean | null,
+    price?: number | null,
+    price_in_decimal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`priceRamps.list`
+
+List price ramps. Retrieves a list of price ramps for your site. You can filter the results by attributes such as id, item_price_id, status, and updated_at, and sort them using sort_by. Only active and archived price ramps are returned by this operation. deleted price ramps are not listed.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.priceRamps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | Filter price ramps based on their unique ID. **Supported operators :** is, is_not, starts_with, in, not_in |
+| `item_price_id` | `object` | No | Filter price ramps based on the [item price](/docs/api/item_prices) they are linked to. **Supported operators :** is, is_not, starts_with, in, not_in |
+| `status` | `object` | No | Filter price ramps based on their `status`. Only `active` and `archived` price ramps are returned by this operation; `deleted` price ramps are not listed. **Supported operators :** is, is_not, in, not_in |
+| `updated_at` | `object` | No | Filter price ramps based on the timestamp at which they were last updated. **Supported operators :** after, before, on, between |
+| `business_entity_id` | `object` | No | Filter price ramps based on the [business entity](/docs/api/business_entities) they belong to. **Supported operators :** is, is_present |
+| `include_site_level_resources` | `object` | No | optional, boolean filter Default value is `true`. To exclude site-level resources in [specific cases](/docs/api/using_business_entity_filters_in_product_catalog_list_apis), set this parameter to `false`. Possible values are : *true, false* **Supported operators :** is **Example →** *include_site_level_resources\\[is\\] = "false"* |
+| `sort_by` | `object` | No | Sorts the price ramps based on the specified attribute. **Supported attributes :** id, status, updated_at **Supported sort-orders :** asc, desc |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_price_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  is?: active | archived,
+  is_not?: active | archived,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="include_site_level_resources full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: id | status | updated_at,
+  desc?: id | status | updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  price_ramp?: {
+    id?: string | null,
+    item_price_id?: string | null,
+    status?: string | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    archived_at?: number | null,
+    business_entity_id?: string | null,
+    ramp_intervals?: {
+      starting_billing_cycle?: number | null,
+      ending_billing_cycle?: number | null,
+      apply_catalog_price?: boolean | null,
+      price?: number | null,
+      price_in_decimal?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`priceRamps.update`
+
+Update a price ramp. Updates a price ramp. You can either change its status (to activate or archive it) or replace its ramp_intervals. These two changes are mutually exclusive within a single request. When ramp_intervals is provided, the existing intervals are replaced in full with the new ordered set.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.priceRamps.update({ priceRampId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `priceRampId` | `string` | Yes | — |
+| `status` | `active \| archived` | No | The status to set for the price ramp. Use this to activate a ramp or archive it so that it no longer applies to the linked item price. `status` and `ramp_intervals` are mutually exclusive in a single request. * active - Activates the price ramp so that its ramp intervals apply to the linked item price. * archived - Archives the price ramp so that it no longer applies to the linked item price. |
+| `ramp_intervals` | `object` | No | The new ordered list of intervals for the price ramp. When provided, this **replaces** the existing set of ramp intervals in full. Each interval must include `starting_billing_cycle`. Intervals must be contiguous and ordered by `starting_billing_cycle`, with the first interval starting at billing cycle `1`. Adjacent intervals with the same pricing are merged before the ramp is saved. At least 2 intervals must remain after the merge. Up to 3 intervals. `ramp_intervals` and `status` are mutually exclusive in a single request. |
+
+<AccordionGroup>
+<Accordion title="ramp_intervals full type">
+
+```text
+{
+  starting_billing_cycle: number[],
+  ending_billing_cycle?: number[],
+  apply_catalog_price?: boolean[],
+  price?: number[],
+  price_in_decimal?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_ramp` | `object \| null` | No | Price ramp resource lets you define a stepped pricing schedule on an [item price](/docs/api/item_prices) in the Product Catalog. Each ramp is an ordered list of `ramp_intervals` that set the price for contiguous ranges of billing cycles, so new subscriptions inherit introductory or stepped pricing without custom per-subscription logic. Here's an example to show how you can use ramp pricing: A media streaming company offers a **Basic** monthly plan with a catalog price of $9.99. To grow acquisitions, they configure a price ramp so new subscribers start on an introductory price, then step up to full price. \|----------\|--------------\|---------------\|-------------------\| \| **Plan** \| **Currency** \| **Frequency** \| **Catalog price** \| \| Basic \| USD \| Monthly \| $9.99 \| \|--------------------\|-------------------\|-------------------------\| \| **Billing cycles** \| **Price charged** \| **Price type** \| \| Month 1 \| $0.99 \| Introductory ramp price \| \| Months 2--4 \| $4.99 \| Introductory ramp price \| \| Month 5 onwards \| $9.99 \| Catalog price \| Every new subscription on this Basic USD Monthly item price inherits the ramp automatically. In this example the final interval uses the catalog price, so the subscriber stays on $9.99 from month 5 onward. The catalog price continues only when that final interval sets `apply_catalog_price` to `true`. A final interval that sets `price` and omits `ending_billing_cycle` keeps that fixed price for the remaining billing cycles. An interval that uses the item price's catalog price returns `apply_catalog_price` as `true`. The resolved price for every interval is always available in `price` (in the [minor unit of the currency](/docs/api/currencies)) and, when [multi-decimal pricing](/docs/api/currencies) is enabled, in `price_in_decimal`. When a price ramp is linked to an item price, the `price_ramp_id` is exposed on the corresponding [item price](/docs/api/item_prices) object. **See also:** For a more detailed understanding of Price Ramps, including how to configure and manage them, as well as their impact on other features, follow these resources: * [Price Ramps](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps) * [Configuring a Price Ramp](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-configure) * [How Ramp Pricing works with Create Subscription](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-create-subscription) * [How Ramp Pricing works with Hosted Checkout](https://www.chargebee.com/docs/billing/2.0/product-catalog/price-ramps-hosted-checkout) |
+
+<AccordionGroup>
+<Accordion title="price_ramp full type">
+
+```text
+{
+  id?: string | null,
+  item_price_id?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  archived_at?: number | null,
+  business_entity_id?: string | null,
+  ramp_intervals?: {
+    starting_billing_cycle?: number | null,
+    ending_billing_cycle?: number | null,
+    apply_catalog_price?: boolean | null,
+    price?: number | null,
+    price_in_decimal?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

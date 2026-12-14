@@ -1,0 +1,301 @@
+---
+title: "Elasticsearch API: License"
+sidebarTitle: "License"
+description: "Elasticsearch API reference for License: 7 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## basicStatus.get
+
+`license.basicStatus.get`
+
+Get the basic license status.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.license.basicStatus.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eligible_to_start_basic` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`license.delete`
+
+Delete the license (DELETE /_license).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.license.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## get
+
+`license.get`
+
+Get license information.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.license.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accept_enterprise` | `boolean` | No | If `true`, this parameter returns enterprise for Enterprise license types. If `false`, this parameter returns platinum for both platinum and enterprise license types. This behavior is maintained for backwards compatibility. This parameter is deprecated and will always be set to true in 8.x. |
+| `local` | `boolean` | No | Specifies whether to retrieve local information. From 9.2 onwards the default value is `true`, which means the information is retrieved from the responding node. In earlier versions the default is `false`, which means the information is retrieved from the elected master node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="license full type">
+
+```text
+{
+  expiry_date?: string | number | null,
+  expiry_date_in_millis?: number | null,
+  issue_date?: string | number | null,
+  issue_date_in_millis?: number | null,
+  issued_to?: string | null,
+  issuer?: string | null,
+  max_nodes?: number | string | null | null,
+  max_resource_units?: number | string | null | null,
+  status?: string | null,
+  type?: string | null,
+  uid?: string | null,
+  start_date_in_millis?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## post
+
+`license.post`
+
+Update the license (PUT /_license).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.license.post({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledge` | `boolean` | No | To update a license, you must accept the acknowledge messages and set this parameter to `true`. In particular, if you are upgrading or downgrading a license, you must acknowlege the feature changes. |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `license` | `object` | No | — |
+| `licenses` | `object[]` | No | A sequence of one or more JSON documents containing the license information. |
+
+<AccordionGroup>
+<Accordion title="license full type">
+
+```text
+{
+  expiry_date_in_millis: number,
+  issue_date_in_millis: number,
+  start_date_in_millis?: number,
+  issued_to: string,
+  issuer: string,
+  max_nodes?: number | string | null,
+  max_resource_units?: number,
+  signature: string,
+  type: missing | trial | basic | standard | dev | silver | gold | platinum | enterprise,
+  uid: string
+}
+```
+</Accordion>
+
+<Accordion title="licenses full type">
+
+```text
+{
+  expiry_date_in_millis: number,
+  issue_date_in_millis: number,
+  start_date_in_millis?: number,
+  issued_to: string,
+  issuer: string,
+  max_nodes?: number | string | null,
+  max_resource_units?: number,
+  signature: string,
+  type: missing | trial | basic | standard | dev | silver | gold | platinum | enterprise,
+  uid: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledge` | `object \| null` | No | — |
+| `acknowledged` | `boolean \| null` | No | — |
+| `license_status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acknowledge full type">
+
+```text
+{
+  license?: string[] | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startBasic.submit
+
+`license.startBasic.submit`
+
+Start a basic license.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.license.startBasic.submit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledge` | `boolean` | No | To start a basic license, you must accept the acknowledge messages and set this parameter to `true`. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | — |
+| `basic_was_started` | `boolean \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `acknowledge` | `Record<string, string \| string[]> \| null` | No | — |
+
+
+
+---
+
+## startTrial.submit
+
+`license.startTrial.submit`
+
+Start a trial (POST /_license/start_trial).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.license.startTrial.submit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledge` | `boolean` | No | To start a trial, you must accept the acknowledge messages and set this parameter to `true`. |
+| `type` | `string` | No | The type of trial license to generate |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `trial_was_started` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## trialStatus.get
+
+`license.trialStatus.get`
+
+Get the trial status.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.license.trialStatus.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eligible_to_start_trial` | `boolean \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1527 @@
+---
+title: "Fleetio API: Contacts"
+sidebarTitle: "Contacts"
+description: "Fleetio API reference for Contacts: 10 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`contacts.archive`
+
+Archives a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.contacts.archive({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Creates a new contact. :::info `account_membership_attributes` are only available to Fleetio partners with an Organization Token or Partner Token. When your Account has localization enabled, record set names are matched in the language of the User who owns the API key. Set the `*_record_set_id` fields instead of `*_record_set_name` for results that do not depend on language; find the IDs with List Record Sets. :::.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.contacts.create({ first_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | This Contact's first name. |
+| `middle_name` | `string` | No | This Contact's middle name. |
+| `last_name` | `string` | No | This Contact's last name. |
+| `birth_date` | `string` | No | This Contact's birth date. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `group_hierarchy` | `string \| null` | No | If this Contact belongs to a [Group](/docs/api/groups), this will be a pipe delimited string representing the Group hierarchy. Each Group in the list is the parent of the `Groups` which follow. |
+| `email` | `string` | No | This Contact's email address. |
+| `mobile_phone_number` | `string` | No | This Contact's mobile phone number. |
+| `home_phone_number` | `string` | No | This Contact's home phone number. |
+| `work_phone_number` | `string` | No | This Contact's work phone number. |
+| `other_phone_number` | `string` | No | Any other phone number for this Contact. |
+| `street_address` | `string` | No | The street address of this Contact. |
+| `street_address_line_2` | `string` | No | The second line of this Contact's street address. |
+| `city` | `string` | No | The city of this Contact's address. |
+| `region` | `string` | No | The region, state, province, or territory of this Contact's address. |
+| `postal_code` | `string` | No | The postal code for this Contact's address. |
+| `country` | `string` | No | The country where this Contact resides. |
+| `employee_number` | `string` | No | This Contact's employee number. Must be unique. |
+| `job_title` | `string` | No | This Contact's job title. |
+| `start_date` | `string` | No | The date at which this Contact started, or is expected to start. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `leave_date` | `string` | No | The date at which this Contact left, or is expected to leave. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `vehicle_operator` | `boolean` | No | Whether this Contact is a Vehicle Operator. |
+| `license_number` | `string` | No | The license number of this Contact. |
+| `license_class` | `string` | No | The class of this Contact's license. |
+| `license_state` | `string` | No | The state, province, region, or territory of this Contact's license. |
+| `hourly_labor_rate` | `number` | No | The hourly labor rate for this Contact. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+| `group_id` | `number` | No | — |
+| `license_expiration` | `string` | No | The date and time at which this Contact's license expires. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `employee` | `boolean` | No | Whether this Contact is an Employee. |
+| `technician` | `boolean` | No | Whether this Contact is a Technician. |
+| `user_access` | `boolean` | No | Whether this Contact has User Access. This must be set to true if using `account_membership_attributes`. |
+| `account_membership_attributes` | `object` | No | These attributes require an Organization Token or Partner Token to be present in the request. Any role or record set attributes will be ignored if `user_type` is `admin`. `admin_role_attributes` will be ignored if `user_type` is not `admin`. When your Account has localization enabled, a `*_record_set_name` is matched against the record set's name in the language of the User who owns the API key, so the same name can match for one key and not another, or stop matching when a translation changes. The `*_record_set_id` fields are more stable; find the IDs with [List Record Sets](/docs/api/record-sets). |
+| `default_image_attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="account_membership_attributes full type">
+
+```text
+{
+  user_type?: admin | regular,
+  role_id?: number,
+  vehicles_record_set_id?: number,
+  contacts_record_set_id?: number,
+  equipments_record_set_id?: number,
+  inspection_forms_record_set_id?: number,
+  parts_record_set_id?: number,
+  role_name?: string,
+  vehicles_record_set_name?: string,
+  contacts_record_set_name?: string,
+  equipments_record_set_name?: string,
+  inspection_forms_record_set_name?: string,
+  parts_record_set_name?: string,
+  admin_role_attributes?: {
+    administration_access?: full | some | none,
+    manage_account_settings?: boolean,
+    manage_subscription?: boolean,
+    export_account_data?: boolean,
+    manage_groups?: boolean,
+    manage_custom_object_templates?: boolean,
+    manage_workflows?: boolean,
+    manage_webhooks?: boolean,
+    manage_integrations?: boolean,
+    manage_integration_links?: boolean,
+    manage_saml_connectors?: boolean,
+    manage_security_settings?: boolean,
+    user_management_access?: full | some | none,
+    manage_users?: boolean
+  },
+  user_attributes?: {
+    email?: string,
+    username?: string,
+    password?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="default_image_attributes full type">
+
+```text
+{
+  file_url?: string,
+  default?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null | null,
+  first_name?: string | null | null,
+  middle_name?: string | null | null,
+  group_id?: number | null | null,
+  group_name?: string | null | null,
+  last_name?: string | null | null,
+  images_count?: number | null,
+  documents_count?: number | null,
+  comments_count?: number | null,
+  email?: string | null | null,
+  technician?: boolean | null | null,
+  vehicle_operator?: boolean | null | null,
+  employee?: boolean | null | null,
+  birth_date?: string | null | null,
+  street_address?: string | null | null,
+  street_address_line_2?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal_code?: string | null | null,
+  country?: string | null | null,
+  employee_number?: string | null | null,
+  job_title?: string | null | null,
+  license_class?: string | null | null,
+  license_number?: string | null | null,
+  license_state?: string | null | null,
+  license_expiration?: string | null | null,
+  home_phone_number?: string | null | null,
+  mobile_phone_number?: string | null | null,
+  work_phone_number?: string | null | null,
+  other_phone_number?: string | null | null,
+  start_date?: string | null | null,
+  leave_date?: string | null | null,
+  hourly_labor_rate?: number | null | null,
+  custom_fields?: {
+  } | null | null,
+  default_image_url?: string | null | null,
+  account_membership_id?: number | null | null,
+  archived_at?: string | null | null,
+  user?: {
+    id?: number | null | null,
+    email?: string | null | null,
+    username?: string | null | null,
+    time_zone?: string | null | null,
+    user_type?: string | null | null,
+    archived_at?: string | null | null,
+    role?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    vehicles_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    equipments_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    contacts_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    parts_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    inspection_forms_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Deletes a contact.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.contacts.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieves the details of an existing contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.contacts.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `expand[]` | `string[]` | No | Additional attributes that should be returned in the response. Available: `group` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null | null,
+  first_name?: string | null | null,
+  middle_name?: string | null | null,
+  group_id?: number | null | null,
+  group_name?: string | null | null,
+  last_name?: string | null | null,
+  images_count?: number | null,
+  documents_count?: number | null,
+  comments_count?: number | null,
+  email?: string | null | null,
+  technician?: boolean | null | null,
+  vehicle_operator?: boolean | null | null,
+  employee?: boolean | null | null,
+  birth_date?: string | null | null,
+  street_address?: string | null | null,
+  street_address_line_2?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal_code?: string | null | null,
+  country?: string | null | null,
+  employee_number?: string | null | null,
+  job_title?: string | null | null,
+  license_class?: string | null | null,
+  license_number?: string | null | null,
+  license_state?: string | null | null,
+  license_expiration?: string | null | null,
+  home_phone_number?: string | null | null,
+  mobile_phone_number?: string | null | null,
+  work_phone_number?: string | null | null,
+  other_phone_number?: string | null | null,
+  start_date?: string | null | null,
+  leave_date?: string | null | null,
+  hourly_labor_rate?: number | null | null,
+  custom_fields?: {
+  } | null | null,
+  default_image_url?: string | null | null,
+  account_membership_id?: number | null | null,
+  archived_at?: string | null | null,
+  user?: {
+    id?: number | null | null,
+    email?: string | null | null,
+    username?: string | null | null,
+    time_zone?: string | null | null,
+    user_type?: string | null | null,
+    archived_at?: string | null | null,
+    role?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    vehicles_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    equipments_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    contacts_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    parts_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    inspection_forms_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contacts.list`
+
+Returns a list of contacts excluding archived. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return |
+| `filter` | `object` | No | The `email` and `employee_number` filters match no Contacts when the caller's role cannot view basic contact info or contact and personal info, respectively. |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  email?: {
+    like: string
+  } | {
+    eq: string
+  },
+  last_name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  group_id?: {
+    eq: string
+  },
+  employee_number?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  group_id?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      email?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      last_name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      group_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      employee_number?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      group_id?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    documents_count?: number | null,
+    comments_count?: number | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    first_name?: string | null | null,
+    middle_name?: string | null | null,
+    last_name?: string | null | null,
+    group_id?: number | null | null,
+    group_name?: string | null | null,
+    group_hierarchy?: string | null | null,
+    technician?: boolean | null | null,
+    vehicle_operator?: boolean | null | null,
+    employee?: boolean | null | null,
+    birth_date?: string | null | null,
+    street_address?: string | null | null,
+    street_address_line_2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null,
+    employee_number?: string | null | null,
+    job_title?: string | null | null,
+    license_class?: string | null | null,
+    license_number?: string | null | null,
+    license_state?: string | null | null,
+    home_phone_number?: string | null | null,
+    mobile_phone_number?: string | null | null,
+    work_phone_number?: string | null | null,
+    other_phone_number?: string | null | null,
+    start_date?: string | null | null,
+    leave_date?: string | null | null,
+    hourly_labor_rate_cents?: number | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    default_image_url?: string | null | null,
+    account_membership_id?: number | null | null,
+    last_api_request?: string | null | null,
+    last_web_access?: string | null | null,
+    last_mobile_app_access?: string | null | null,
+    custom_fields?: {
+    } | null | null,
+    images?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      imageable_id?: number | null,
+      imageable_type?: string | null,
+      file_name?: string | null,
+      file_mime_type?: string | null,
+      file_size?: number | null,
+      file_url?: string | null,
+      full_url?: string | null
+    }[] | null,
+    images_count?: number | null,
+    account_membership?: {
+      id?: number | null,
+      user_type?: string | null,
+      regular_user_role?: {
+        id?: number | null,
+        name?: string | null
+      } | null | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listArchived
+
+`contacts.listArchived`
+
+Returns a list of archived contacts. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.contacts.listArchived({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return |
+| `filter` | `object` | No | The `email` and `employee_number` filters match no Contacts when the caller's role cannot view basic contact info or contact and personal info, respectively. |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  email?: {
+    like: string
+  } | {
+    eq: string
+  },
+  last_name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  group_id?: {
+    eq: string
+  },
+  employee_number?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  archived_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      email?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      last_name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      group_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      employee_number?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      archived_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    documents_count?: number | null,
+    comments_count?: number | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    first_name?: string | null | null,
+    middle_name?: string | null | null,
+    last_name?: string | null | null,
+    group_id?: number | null | null,
+    group_name?: string | null | null,
+    group_hierarchy?: string | null | null,
+    technician?: boolean | null | null,
+    vehicle_operator?: boolean | null | null,
+    employee?: boolean | null | null,
+    birth_date?: string | null | null,
+    street_address?: string | null | null,
+    street_address_line_2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null,
+    employee_number?: string | null | null,
+    job_title?: string | null | null,
+    license_class?: string | null | null,
+    license_number?: string | null | null,
+    license_state?: string | null | null,
+    home_phone_number?: string | null | null,
+    mobile_phone_number?: string | null | null,
+    work_phone_number?: string | null | null,
+    other_phone_number?: string | null | null,
+    start_date?: string | null | null,
+    leave_date?: string | null | null,
+    hourly_labor_rate_cents?: number | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    default_image_url?: string | null | null,
+    account_membership_id?: number | null | null,
+    last_api_request?: string | null | null,
+    last_web_access?: string | null | null,
+    last_mobile_app_access?: string | null | null,
+    custom_fields?: {
+    } | null | null,
+    images?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      imageable_id?: number | null,
+      imageable_type?: string | null,
+      file_name?: string | null,
+      file_mime_type?: string | null,
+      file_size?: number | null,
+      file_url?: string | null,
+      full_url?: string | null
+    }[] | null,
+    images_count?: number | null,
+    account_membership?: {
+      id?: number | null,
+      user_type?: string | null,
+      regular_user_role?: {
+        id?: number | null,
+        name?: string | null
+      } | null | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`contacts.restore`
+
+Restores a contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fleetio.api.contacts.restore({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## search
+
+`contacts.search`
+
+Returns a list of contacts excluding archived. Matches behavior of `List` action, but accepts parameters including filters in request body. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.contacts.search({ start_cursor: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `filter` | `object` | No | The `email` and `employee_number` filters match no Contacts when the caller's role cannot view basic contact info or contact and personal info, respectively. |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  email?: {
+    like: string
+  } | {
+    eq: string
+  },
+  last_name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  group_id?: {
+    eq: string
+  },
+  employee_number?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  group_id?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      email?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      last_name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      group_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      employee_number?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      group_id?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    documents_count?: number | null,
+    comments_count?: number | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    first_name?: string | null | null,
+    middle_name?: string | null | null,
+    last_name?: string | null | null,
+    group_id?: number | null | null,
+    group_name?: string | null | null,
+    group_hierarchy?: string | null | null,
+    technician?: boolean | null | null,
+    vehicle_operator?: boolean | null | null,
+    employee?: boolean | null | null,
+    birth_date?: string | null | null,
+    street_address?: string | null | null,
+    street_address_line_2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null,
+    employee_number?: string | null | null,
+    job_title?: string | null | null,
+    license_class?: string | null | null,
+    license_number?: string | null | null,
+    license_state?: string | null | null,
+    home_phone_number?: string | null | null,
+    mobile_phone_number?: string | null | null,
+    work_phone_number?: string | null | null,
+    other_phone_number?: string | null | null,
+    start_date?: string | null | null,
+    leave_date?: string | null | null,
+    hourly_labor_rate_cents?: number | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    default_image_url?: string | null | null,
+    account_membership_id?: number | null | null,
+    last_api_request?: string | null | null,
+    last_web_access?: string | null | null,
+    last_mobile_app_access?: string | null | null,
+    custom_fields?: {
+    } | null | null,
+    images?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      imageable_id?: number | null,
+      imageable_type?: string | null,
+      file_name?: string | null,
+      file_mime_type?: string | null,
+      file_size?: number | null,
+      file_url?: string | null,
+      full_url?: string | null
+    }[] | null,
+    images_count?: number | null,
+    account_membership?: {
+      id?: number | null,
+      user_type?: string | null,
+      regular_user_role?: {
+        id?: number | null,
+        name?: string | null
+      } | null | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchArchived
+
+`contacts.searchArchived`
+
+Returns a list of archived contacts. Matches behavior of `Archived` action, but accepts parameters including filters in request body. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.contacts.searchArchived({ start_cursor: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `filter` | `object` | No | The `email` and `employee_number` filters match no Contacts when the caller's role cannot view basic contact info or contact and personal info, respectively. |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  email?: {
+    like: string
+  } | {
+    eq: string
+  },
+  last_name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  group_id?: {
+    eq: string
+  },
+  employee_number?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  archived_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      email?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      last_name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      group_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      employee_number?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      archived_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    documents_count?: number | null,
+    comments_count?: number | null,
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    first_name?: string | null | null,
+    middle_name?: string | null | null,
+    last_name?: string | null | null,
+    group_id?: number | null | null,
+    group_name?: string | null | null,
+    group_hierarchy?: string | null | null,
+    technician?: boolean | null | null,
+    vehicle_operator?: boolean | null | null,
+    employee?: boolean | null | null,
+    birth_date?: string | null | null,
+    street_address?: string | null | null,
+    street_address_line_2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null,
+    employee_number?: string | null | null,
+    job_title?: string | null | null,
+    license_class?: string | null | null,
+    license_number?: string | null | null,
+    license_state?: string | null | null,
+    home_phone_number?: string | null | null,
+    mobile_phone_number?: string | null | null,
+    work_phone_number?: string | null | null,
+    other_phone_number?: string | null | null,
+    start_date?: string | null | null,
+    leave_date?: string | null | null,
+    hourly_labor_rate_cents?: number | null | null,
+    attachment_permissions?: {
+      read_photos?: boolean | null,
+      manage_photos?: boolean | null,
+      read_documents?: boolean | null,
+      manage_documents?: boolean | null
+    } | null | null,
+    default_image_url?: string | null | null,
+    account_membership_id?: number | null | null,
+    last_api_request?: string | null | null,
+    last_web_access?: string | null | null,
+    last_mobile_app_access?: string | null | null,
+    custom_fields?: {
+    } | null | null,
+    images?: {
+      id?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      imageable_id?: number | null,
+      imageable_type?: string | null,
+      file_name?: string | null,
+      file_mime_type?: string | null,
+      file_size?: number | null,
+      file_url?: string | null,
+      full_url?: string | null
+    }[] | null,
+    images_count?: number | null,
+    account_membership?: {
+      id?: number | null,
+      user_type?: string | null,
+      regular_user_role?: {
+        id?: number | null,
+        name?: string | null
+      } | null | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Updates a contact. :::info `account_membership_attributes` are only available to Fleetio partners with an Organization Token or Partner Token. Additionally, you cannot modify the email, username, or password of an already existing user using the `user_attributes` in this endpoint. When your Account has localization enabled, record set names are matched in the language of the User who owns the API key. Set the `*_record_set_id` fields instead of `*_record_set_name` for results that do not depend on language; find the IDs with List Record Sets. :::.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.contacts.update({ id: '42', first_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `first_name` | `string` | No | This Contact's first name. |
+| `middle_name` | `string` | No | This Contact's middle name. |
+| `last_name` | `string` | No | This Contact's last name. |
+| `birth_date` | `string` | No | This Contact's birth date. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `group_hierarchy` | `string \| null` | No | If this Contact belongs to a [Group](/docs/api/groups), this will be a pipe delimited string representing the Group hierarchy. Each Group in the list is the parent of the `Groups` which follow. |
+| `email` | `string` | No | This Contact's email address. |
+| `mobile_phone_number` | `string` | No | This Contact's mobile phone number. |
+| `home_phone_number` | `string` | No | This Contact's home phone number. |
+| `work_phone_number` | `string` | No | This Contact's work phone number. |
+| `other_phone_number` | `string` | No | Any other phone number for this Contact. |
+| `street_address` | `string` | No | The street address of this Contact. |
+| `street_address_line_2` | `string` | No | The second line of this Contact's street address. |
+| `city` | `string` | No | The city of this Contact's address. |
+| `region` | `string` | No | The region, state, province, or territory of this Contact's address. |
+| `postal_code` | `string` | No | The postal code for this Contact's address. |
+| `country` | `string` | No | The country where this Contact resides. |
+| `employee_number` | `string` | No | This Contact's employee number. Must be unique. |
+| `job_title` | `string` | No | This Contact's job title. |
+| `start_date` | `string` | No | The date at which this Contact started, or is expected to start. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `leave_date` | `string` | No | The date at which this Contact left, or is expected to leave. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `vehicle_operator` | `boolean` | No | Whether this Contact is a Vehicle Operator. |
+| `license_number` | `string` | No | The license number of this Contact. |
+| `license_class` | `string` | No | The class of this Contact's license. |
+| `license_state` | `string` | No | The state, province, region, or territory of this Contact's license. |
+| `hourly_labor_rate` | `number` | No | The hourly labor rate for this Contact. |
+| `custom_fields` | `object \| null` | No | *Full details on working with Custom Fields [here](/docs/overview/custom-fields). |
+| `group_id` | `number` | No | — |
+| `license_expiration` | `string` | No | The date and time at which this Contact's license expires. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `employee` | `boolean` | No | Whether this Contact is an Employee. |
+| `technician` | `boolean` | No | Whether this Contact is a Technician. |
+| `user_access` | `boolean` | No | Whether this Contact has User Access. This must be set to true if using `account_membership_attributes`. |
+| `account_membership_attributes` | `object` | No | These attributes require an Organization Token or Partner Token to be present in the request. Any role or record set attributes will be ignored if `user_type` is `admin`. `admin_role_attributes` will be ignored if `user_type` is not `admin`. When your Account has localization enabled, a `*_record_set_name` is matched against the record set's name in the language of the User who owns the API key, so the same name can match for one key and not another, or stop matching when a translation changes. The `*_record_set_id` fields are more stable; find the IDs with [List Record Sets](/docs/api/record-sets). |
+| `default_image_attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="account_membership_attributes full type">
+
+```text
+{
+  user_type?: admin | regular,
+  role_id?: number,
+  vehicles_record_set_id?: number,
+  contacts_record_set_id?: number,
+  equipments_record_set_id?: number,
+  inspection_forms_record_set_id?: number,
+  parts_record_set_id?: number,
+  role_name?: string,
+  vehicles_record_set_name?: string,
+  contacts_record_set_name?: string,
+  equipments_record_set_name?: string,
+  inspection_forms_record_set_name?: string,
+  parts_record_set_name?: string,
+  admin_role_attributes?: {
+    administration_access?: full | some | none,
+    manage_account_settings?: boolean,
+    manage_subscription?: boolean,
+    export_account_data?: boolean,
+    manage_groups?: boolean,
+    manage_custom_object_templates?: boolean,
+    manage_workflows?: boolean,
+    manage_webhooks?: boolean,
+    manage_integrations?: boolean,
+    manage_integration_links?: boolean,
+    manage_saml_connectors?: boolean,
+    manage_security_settings?: boolean,
+    user_management_access?: full | some | none,
+    manage_users?: boolean
+  },
+  user_attributes?: {
+    email?: string,
+    username?: string,
+    password?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="default_image_attributes full type">
+
+```text
+{
+  file_url?: string,
+  default?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null | null,
+  first_name?: string | null | null,
+  middle_name?: string | null | null,
+  group_id?: number | null | null,
+  group_name?: string | null | null,
+  last_name?: string | null | null,
+  images_count?: number | null,
+  documents_count?: number | null,
+  comments_count?: number | null,
+  email?: string | null | null,
+  technician?: boolean | null | null,
+  vehicle_operator?: boolean | null | null,
+  employee?: boolean | null | null,
+  birth_date?: string | null | null,
+  street_address?: string | null | null,
+  street_address_line_2?: string | null | null,
+  city?: string | null | null,
+  region?: string | null | null,
+  postal_code?: string | null | null,
+  country?: string | null | null,
+  employee_number?: string | null | null,
+  job_title?: string | null | null,
+  license_class?: string | null | null,
+  license_number?: string | null | null,
+  license_state?: string | null | null,
+  license_expiration?: string | null | null,
+  home_phone_number?: string | null | null,
+  mobile_phone_number?: string | null | null,
+  work_phone_number?: string | null | null,
+  other_phone_number?: string | null | null,
+  start_date?: string | null | null,
+  leave_date?: string | null | null,
+  hourly_labor_rate?: number | null | null,
+  custom_fields?: {
+  } | null | null,
+  default_image_url?: string | null | null,
+  account_membership_id?: number | null | null,
+  archived_at?: string | null | null,
+  user?: {
+    id?: number | null | null,
+    email?: string | null | null,
+    username?: string | null | null,
+    time_zone?: string | null | null,
+    user_type?: string | null | null,
+    archived_at?: string | null | null,
+    role?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    vehicles_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    equipments_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    contacts_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    parts_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null,
+    inspection_forms_record_set?: {
+      id?: number | null | null,
+      name?: string | null | null
+    } | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

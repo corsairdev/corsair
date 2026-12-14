@@ -1,0 +1,2330 @@
+---
+title: "Cloudsmith API: Repos"
+sidebarTitle: "Repos"
+description: "Cloudsmith API reference for Repos: 39 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connected.create
+
+`repos.connected.create`
+
+Connects another repository to this one (target_repository, with a priority among upstreams and whether it is active), so this repository serves its packages too. Returns the connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.connected.create({ owner: 'acme-corp', identifier: 'packages', target_repository: 'packages-staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `is_active` | `boolean` | No | — |
+| `priority` | `number` | No | Repositories are checked in ascending order (starting at 1). If multiple repositories have the same priority, the oldest one is used first. |
+| `target_repository` | `string` | Yes | The slug of the target repository to connect to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_view_target_repository_settings` | `boolean \| null` | No | Whether the current user has permission to view the target repository's settings. When false, `configured_upstreams` will be empty even if upstreams are configured. |
+| `configured_upstreams` | `object[] \| null` | No | The upstream sources configured on the target repository, used to display which formats/upstreams the connection exposes. |
+| `created_at` | `string \| null` | No | The date and time when the connection was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this connection is disabled. |
+| `is_active` | `boolean \| null` | No | — |
+| `priority` | `number \| null` | No | Repositories are checked in ascending order (starting at 1). If multiple repositories have the same priority, the oldest one is used first. |
+| `slug_perm` | `string \| null` | No | — |
+| `target_repository` | `string \| null` | No | The slug of the target repository to connect to. |
+| `target_repository_summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configured_upstreams full type">
+
+```text
+{
+  type?: string | null | null,
+  upstream_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="target_repository_summary full type">
+
+```text
+{
+  is_private?: boolean | null,
+  is_public?: boolean | null,
+  package_count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connected.delete
+
+`repos.connected.delete`
+
+Disconnects a connected repository: its packages are no longer served through this one. The other repository is not changed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.repos.connected.delete({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## connected.get
+
+`repos.connected.get`
+
+Returns one connected repository of this repository: the target, priority, whether it is active and why it was disabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.connected.get({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_view_target_repository_settings` | `boolean \| null` | No | Whether the current user has permission to view the target repository's settings. When false, `configured_upstreams` will be empty even if upstreams are configured. |
+| `configured_upstreams` | `object[] \| null` | No | The upstream sources configured on the target repository, used to display which formats/upstreams the connection exposes. |
+| `created_at` | `string \| null` | No | The date and time when the connection was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this connection is disabled. |
+| `is_active` | `boolean \| null` | No | — |
+| `priority` | `number \| null` | No | Repositories are checked in ascending order (starting at 1). If multiple repositories have the same priority, the oldest one is used first. |
+| `slug_perm` | `string \| null` | No | — |
+| `target_repository` | `string \| null` | No | The slug of the target repository to connect to. |
+| `target_repository_summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configured_upstreams full type">
+
+```text
+{
+  type?: string | null | null,
+  upstream_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="target_repository_summary full type">
+
+```text
+{
+  is_private?: boolean | null,
+  is_public?: boolean | null,
+  package_count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connected.list
+
+`repos.connected.list`
+
+Lists the repositories connected to this one, with their target, priority and whether each is active. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.connected.list({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  can_view_target_repository_settings?: boolean | null,
+  configured_upstreams?: {
+    type?: string | null | null,
+    upstream_url?: string | null | null
+  }[] | null,
+  created_at?: string | null,
+  disable_reason?: string | null,
+  disable_reason_text?: string | null,
+  is_active?: boolean | null,
+  priority?: number | null,
+  slug_perm?: string | null,
+  target_repository?: string | null,
+  target_repository_summary?: {
+    is_private?: boolean | null,
+    is_public?: boolean | null,
+    package_count?: number | null,
+    size?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connected.replace
+
+`repos.connected.replace`
+
+Replaces a connected repository's settings (PUT): target_repository, priority and whether it is active. repos.connected.update changes only the fields given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.connected.replace({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	slug_perm: 'a1B2c3D4e5F6',
+	target_repository: 'packages-staging',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `is_active` | `boolean` | No | — |
+| `priority` | `number` | No | Repositories are checked in ascending order (starting at 1). If multiple repositories have the same priority, the oldest one is used first. |
+| `target_repository` | `string` | Yes | The slug of the target repository to connect to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_view_target_repository_settings` | `boolean \| null` | No | Whether the current user has permission to view the target repository's settings. When false, `configured_upstreams` will be empty even if upstreams are configured. |
+| `configured_upstreams` | `object[] \| null` | No | The upstream sources configured on the target repository, used to display which formats/upstreams the connection exposes. |
+| `created_at` | `string \| null` | No | The date and time when the connection was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this connection is disabled. |
+| `is_active` | `boolean \| null` | No | — |
+| `priority` | `number \| null` | No | Repositories are checked in ascending order (starting at 1). If multiple repositories have the same priority, the oldest one is used first. |
+| `slug_perm` | `string \| null` | No | — |
+| `target_repository` | `string \| null` | No | The slug of the target repository to connect to. |
+| `target_repository_summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configured_upstreams full type">
+
+```text
+{
+  type?: string | null | null,
+  upstream_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="target_repository_summary full type">
+
+```text
+{
+  is_private?: boolean | null,
+  is_public?: boolean | null,
+  package_count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connected.update
+
+`repos.connected.update`
+
+Changes the given settings of a connected repository: target, priority or whether it is active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.connected.update({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `is_active` | `boolean` | No | — |
+| `priority` | `number` | No | Repositories are checked in ascending order (starting at 1). If multiple repositories have the same priority, the oldest one is used first. |
+| `target_repository` | `string` | No | The slug of the target repository to connect to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_view_target_repository_settings` | `boolean \| null` | No | Whether the current user has permission to view the target repository's settings. When false, `configured_upstreams` will be empty even if upstreams are configured. |
+| `configured_upstreams` | `object[] \| null` | No | The upstream sources configured on the target repository, used to display which formats/upstreams the connection exposes. |
+| `created_at` | `string \| null` | No | The date and time when the connection was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this connection is disabled. |
+| `is_active` | `boolean \| null` | No | — |
+| `priority` | `number \| null` | No | Repositories are checked in ascending order (starting at 1). If multiple repositories have the same priority, the oldest one is used first. |
+| `slug_perm` | `string \| null` | No | — |
+| `target_repository` | `string \| null` | No | The slug of the target repository to connect to. |
+| `target_repository_summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configured_upstreams full type">
+
+```text
+{
+  type?: string | null | null,
+  upstream_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="target_repository_summary full type">
+
+```text
+{
+  is_private?: boolean | null,
+  is_public?: boolean | null,
+  package_count?: number | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`repos.create`
+
+Creates a repository in a workspace: a name, and optionally its slug, description, storage region, repository_type_str (Private, Public or Open-Source; a public repository lets anyone download its packages) and its settings for privileges, indexes, proxying, scanning and signing. Returns the repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.create({ owner: 'acme-corp', name: 'release-artifacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `broadcast_state` | `Off \| Private \| Internal \| Public \| Open-Source` | No | Broadcasting status of a repository. |
+| `content_kind` | `Standard \| Distribution \| Upstream` | No | The repository content kind determines whether this repository contains packages, or provides a distribution of packages from other repositories. You can only select the content kind at repository creation time. |
+| `contextual_auth_realm` | `boolean` | No | If checked, missing credentials for this repository where basic authentication is required shall present an enriched value in the 'WWW-Authenticate' header containing the namespace and repository. This can be useful for tooling such as SBT where the authentication realm is used to distinguish and disambiguate credentials. |
+| `copy_own` | `boolean` | No | If checked, users can copy any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `copy_packages` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to copy packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific copy setting. |
+| `cosign_signing_enabled` | `boolean` | No | When enabled, all pushed (or pulled from upstream) OCI packages and artifacts will be signed using cosign with the repository's ECDSA key. This generates a distinct cosign signature artifact per artifact. |
+| `default_privilege` | `Admin \| Write \| Read \| None` | No | This defines the default level of privilege that all of your organization members have for this repository. This does not include collaborators, but applies to any member of the org regardless of their own membership role (i.e. it applies to owners, managers and members). Be careful if setting this to admin, because any member will be able to change settings. |
+| `delete_own` | `boolean` | No | If checked, users can delete any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `delete_packages` | `Admin \| Write` | No | This defines the minimum level of privilege required for a user to delete packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific delete setting. |
+| `description` | `string` | No | A description of the repository's purpose/contents. |
+| `distributes` | `string[]` | No | The repositories distributed through this repo. Adding repos here is only valid if the content_kind is DISTRIBUTION. |
+| `docker_refresh_tokens_enabled` | `boolean` | No | If checked, refresh tokens will be issued in addition to access tokens for Docker authentication. This allows unlimited extension of the lifetime of access tokens. |
+| `enforce_eula` | `boolean` | No | If checked, downloads will explicitly require acceptance of an EULA. |
+| `generic_package_index_enabled` | `boolean` | No | If checked, HTML indexes will be generated that list all available generic packages in the repository. |
+| `index_files` | `boolean` | No | If checked, files contained in packages will be indexed, which increase the synchronisation time required for packages. Note that it is recommended you keep this enabled unless the synchronisation time is significantly impacted. |
+| `is_public_hidden` | `boolean` | No | If checked, this repository will be hidden from the list of public broadcasts for the workspace. |
+| `manage_entitlements_privilege` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to manage entitlement tokens with private repositories. Management is the ability to create, alter, enable, disable or delete all tokens without a repository. |
+| `move_own` | `boolean` | No | If checked, users can move any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `move_packages` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to move packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific move setting. |
+| `name` | `string` | Yes | A descriptive name for the repository. |
+| `npm_serve_cloudsmith_publish_data` | `boolean` | No | If checked, npm packages cached from an upstream are served with Cloudsmith's own publish time and signature instead of the upstream's. Otherwise the upstream's are served, and left out when the upstream didn't provide them. |
+| `npm_upstream_tags_take_precedence` | `boolean` | No | If checked, npm distribution tags from configured upstreams will take precedence over matching local tags. When both upstream and local repositories have the same tag name (e.g., 'latest'), the upstream tag will be used instead of the local one, even if the local repository has a semantically higher version. |
+| `nuget_native_signing_enabled` | `boolean` | No | When enabled, all pushed (or pulled from upstream) nuget packages and artifacts will be signed using the repository's X.509 RSA certificate. Additionally, the nuget RepositorySignature index will list all of the repository's signing certificates including the ones from configured upstreams. |
+| `open_source_license` | `string \| null` | No | The SPDX identifier of the open source license. |
+| `open_source_project_url` | `string \| null` | No | The URL to the Open-Source project, used for validating that the project meets the requirements for Open-Source. |
+| `proxy_npmjs` | `boolean` | No | If checked, Npm packages that are not in the repository when requested by clients will automatically be proxied from the public npmjs.org registry. If there is at least one version for a package, others will not be proxied. |
+| `proxy_pypi` | `boolean` | No | If checked, Python packages that are not in the repository when requested by clients will automatically be proxied from the public pypi.python.org registry. If there is at least one version for a package, others will not be proxied. |
+| `raw_package_index_enabled` | `boolean` | No | If checked, HTML and JSON indexes will be generated that list all available raw packages in the repository. |
+| `raw_package_index_signatures_enabled` | `boolean` | No | If checked, the HTML and JSON indexes will display raw package GPG signatures alongside the index packages. |
+| `replace_packages` | `Admin \| Write` | No | This defines the minimum level of privilege required for a user to republish packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific republish setting. Please note that the user still requires the privilege to delete packages that will be replaced by the new package; otherwise the republish will fail. |
+| `replace_packages_by_default` | `boolean` | No | If checked, uploaded packages will overwrite/replace any others with the same attributes (e.g. same version) by default. This only applies if the user has the required privilege for the republishing AND has the required privilege to delete existing packages that they don't own. |
+| `repository_type_str` | `Public \| Private \| Open-Source` | No | The repository type changes how it is accessed and billed. Private repositories are visible only to you or authorized delegates. Public repositories are visible to all Cloudsmith users. |
+| `resync_own` | `boolean` | No | If checked, users can resync any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `resync_packages` | `Admin \| Write` | No | This defines the minimum level of privilege required for a user to resync packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific resync setting. |
+| `scan_own` | `boolean` | No | If checked, users can scan any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `scan_packages` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to scan packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific scan setting. |
+| `show_setup_all` | `boolean` | No | If checked, the Set Me Up help for all formats will always be shown, even if you don't have packages of that type uploaded. Otherwise, help will only be shown for packages that are in the repository. For example, if you have uploaded only NuGet packages, then the Set Me Up help for NuGet packages will be shown only. |
+| `skills_versioning` | `SEMANTIC_VERSION_WITH_COMMIT_SHA_FALLBACK \| STRICT_SEMANTIC_VERSION` | No | How skills from GitHub upstreams are versioned. SEMANTIC_VERSION_WITH_COMMIT_SHA_FALLBACK offers a skill by the semantic version its SKILL.md declares, else by its git commit SHA. STRICT_SEMANTIC_VERSION only offers skills that declare a semantic version. Indexing doesn't depend on this setting, so a change takes effect at once. A skill cached under a version the setting doesn't offer can still be downloaded by that version, but isn't offered as the latest. ClawHub skills, uploaded skills and plugins keep their versions whatever the setting. |
+| `slug` | `string` | No | The slug identifies the repository in URIs. |
+| `storage_region` | `string` | No | The Cloudsmith region in which package files are stored. |
+| `strict_npm_validation` | `boolean` | No | If checked, npm packages will be validated strictly to ensure the package matches specifcation. You can turn this on if you want to guarantee that the packages will work with npm-cli and other tools correctly. |
+| `tag_pre_releases_as_latest` | `boolean` | No | If checked, packages pushed with a pre-release component on that version will be marked with the 'latest' tag. Note that if unchecked, a repository containing ONLY pre-release versions, will have no version marked latest which may cause incompatibility with native tools |
+| `use_debian_labels` | `boolean` | No | If checked, a 'Label' field will be present in Debian-based repositories. It will contain a string that identifies the entitlement token used to authenticate the repository, in the form of 'source=t-&lt;identifier&gt;'; or 'source=none' if no token was used. You can use this to help with pinning. |
+| `use_default_cargo_upstream` | `boolean` | No | If checked, dependencies of uploaded Cargo crates which do not set an explicit value for "registry" will be assumed to be available from crates.io. If unchecked, dependencies with unspecified "registry" values will be assumed to be available in the registry being uploaded to. Uncheck this if you want to ensure that dependencies are only ever installed from Cloudsmith unless explicitly specified as belong to another registry. |
+| `use_entitlements_privilege` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to see/use entitlement tokens with private repositories. If a user does not have the permission, they will only be able to download packages using other credentials, such as email/password via basic authentication. Use this if you want to force users to only use their user-based token, which is tied to their access (if removed, they can't use it). |
+| `use_noarch_packages` | `boolean` | No | If checked, noarch packages (if supported) are enabled in installations/configurations. A noarch package is one that is not tied to specific system architecture (like i686). |
+| `use_source_packages` | `boolean` | No | If checked, source packages (if supported) are enabled in installations/configurations. A source package is one that contains source code rather than built binaries. |
+| `use_vulnerability_scanning` | `boolean` | No | If checked, vulnerability scanning will be enabled for all supported packages within this repository. |
+| `user_entitlements_enabled` | `boolean` | No | If checked, users can use and manage their own user-specific entitlement token for the repository (if private). Otherwise, user-specific entitlements are disabled for all users. |
+| `view_statistics` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to view repository statistics, to include entitlement-based usage, if applicable. If a user does not have the permission, they won't be able to view any statistics, either via the UI, API or CLI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_connection_count` | `number \| null` | No | Number of active connections for the repository |
+| `broadcast_state` | `string \| null` | No | Broadcasting status of a repository. |
+| `cdn_url` | `string \| null \| null` | No | Base URL from which packages and other artifacts are downloaded. |
+| `content_kind` | `string \| null` | No | The repository content kind determines whether this repository contains packages, or provides a distribution of packages from other repositories. You can only select the content kind at repository creation time. |
+| `contextual_auth_realm` | `boolean \| null` | No | If checked, missing credentials for this repository where basic authentication is required shall present an enriched value in the 'WWW-Authenticate' header containing the namespace and repository. This can be useful for tooling such as SBT where the authentication realm is used to distinguish and disambiguate credentials. |
+| `copy_own` | `boolean \| null` | No | If checked, users can copy any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `copy_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to copy packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific copy setting. |
+| `cosign_signing_enabled` | `boolean \| null` | No | When enabled, all pushed (or pulled from upstream) OCI packages and artifacts will be signed using cosign with the repository's ECDSA key. This generates a distinct cosign signature artifact per artifact. |
+| `created_at` | `string \| null` | No | — |
+| `default_privilege` | `string \| null` | No | This defines the default level of privilege that all of your organization members have for this repository. This does not include collaborators, but applies to any member of the org regardless of their own membership role (i.e. it applies to owners, managers and members). Be careful if setting this to admin, because any member will be able to change settings. |
+| `delete_own` | `boolean \| null` | No | If checked, users can delete any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `delete_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to delete packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific delete setting. |
+| `deleted_at` | `string \| null \| null` | No | The datetime the repository was manually deleted at. |
+| `description` | `string \| null` | No | A description of the repository's purpose/contents. |
+| `distributes` | `string[] \| null` | No | The repositories distributed through this repo. Adding repos here is only valid if the content_kind is DISTRIBUTION. |
+| `docker_refresh_tokens_enabled` | `boolean \| null` | No | If checked, refresh tokens will be issued in addition to access tokens for Docker authentication. This allows unlimited extension of the lifetime of access tokens. |
+| `ecdsa_keys` | `object[] \| null` | No | — |
+| `enforce_eula` | `boolean \| null` | No | If checked, downloads will explicitly require acceptance of an EULA. |
+| `generic_package_index_enabled` | `boolean \| null` | No | If checked, HTML indexes will be generated that list all available generic packages in the repository. |
+| `gpg_keys` | `object[] \| null` | No | — |
+| `index_files` | `boolean \| null` | No | If checked, files contained in packages will be indexed, which increase the synchronisation time required for packages. Note that it is recommended you keep this enabled unless the synchronisation time is significantly impacted. |
+| `is_open_source` | `boolean \| null` | No | — |
+| `is_private` | `boolean \| null` | No | — |
+| `is_public` | `boolean \| null` | No | — |
+| `is_public_hidden` | `boolean \| null` | No | If checked, this repository will be hidden from the list of public broadcasts for the workspace. |
+| `manage_entitlements_privilege` | `string \| null` | No | This defines the minimum level of privilege required for a user to manage entitlement tokens with private repositories. Management is the ability to create, alter, enable, disable or delete all tokens without a repository. |
+| `move_own` | `boolean \| null` | No | If checked, users can move any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `move_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to move packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific move setting. |
+| `name` | `string \| null` | No | A descriptive name for the repository. |
+| `namespace` | `string \| null` | No | Namespace to which this repository belongs. |
+| `namespace_url` | `string \| null` | No | API endpoint where data about this namespace can be retrieved. |
+| `npm_serve_cloudsmith_publish_data` | `boolean \| null` | No | If checked, npm packages cached from an upstream are served with Cloudsmith's own publish time and signature instead of the upstream's. Otherwise the upstream's are served, and left out when the upstream didn't provide them. |
+| `npm_upstream_tags_take_precedence` | `boolean \| null` | No | If checked, npm distribution tags from configured upstreams will take precedence over matching local tags. When both upstream and local repositories have the same tag name (e.g., 'latest'), the upstream tag will be used instead of the local one, even if the local repository has a semantically higher version. |
+| `nuget_native_signing_enabled` | `boolean \| null` | No | When enabled, all pushed (or pulled from upstream) nuget packages and artifacts will be signed using the repository's X.509 RSA certificate. Additionally, the nuget RepositorySignature index will list all of the repository's signing certificates including the ones from configured upstreams. |
+| `num_downloads` | `number \| null` | No | The number of downloads for packages in the repository. |
+| `num_policy_violated_packages` | `number \| null` | No | Number of packages with policy violations in a repository. |
+| `num_quarantined_packages` | `number \| null` | No | Number of quarantined packages in a repository. |
+| `open_source_license` | `string \| null \| null` | No | The SPDX identifier of the open source license. |
+| `open_source_project_url` | `string \| null \| null` | No | The URL to the Open-Source project, used for validating that the project meets the requirements for Open-Source. |
+| `package_count` | `number \| null` | No | The number of packages in the repository. |
+| `package_count_excl_subcomponents` | `number \| null` | No | The number of packages in the repository excluding subcomponents. |
+| `package_group_count` | `number \| null` | No | The number of groups in the repository. |
+| `proxy_npmjs` | `boolean \| null` | No | If checked, Npm packages that are not in the repository when requested by clients will automatically be proxied from the public npmjs.org registry. If there is at least one version for a package, others will not be proxied. |
+| `proxy_pypi` | `boolean \| null` | No | If checked, Python packages that are not in the repository when requested by clients will automatically be proxied from the public pypi.python.org registry. If there is at least one version for a package, others will not be proxied. |
+| `raw_package_index_enabled` | `boolean \| null` | No | If checked, HTML and JSON indexes will be generated that list all available raw packages in the repository. |
+| `raw_package_index_signatures_enabled` | `boolean \| null` | No | If checked, the HTML and JSON indexes will display raw package GPG signatures alongside the index packages. |
+| `replace_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to republish packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific republish setting. Please note that the user still requires the privilege to delete packages that will be replaced by the new package; otherwise the republish will fail. |
+| `replace_packages_by_default` | `boolean \| null` | No | If checked, uploaded packages will overwrite/replace any others with the same attributes (e.g. same version) by default. This only applies if the user has the required privilege for the republishing AND has the required privilege to delete existing packages that they don't own. |
+| `repository_type` | `number \| null` | No | The repository type changes how it is accessed and billed. Private repositories are visible only to you or authorized delegates. Open-Source repositories are always visible to everyone and are restricted by licensing, but are free to use and come with generous bandwidth/storage. You can only select Open-Source at repository creation time. |
+| `repository_type_str` | `string \| null` | No | The repository type changes how it is accessed and billed. Private repositories are visible only to you or authorized delegates. Public repositories are visible to all Cloudsmith users. |
+| `resync_own` | `boolean \| null` | No | If checked, users can resync any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `resync_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to resync packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific resync setting. |
+| `scan_own` | `boolean \| null` | No | If checked, users can scan any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `scan_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to scan packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific scan setting. |
+| `self_html_url` | `string \| null` | No | Website URL for this repository. |
+| `self_url` | `string \| null` | No | API endpoint where data about this repository can be retrieved. |
+| `self_webapp_url` | `string \| null` | No | Webapp URL for this repository. |
+| `show_setup_all` | `boolean \| null` | No | If checked, the Set Me Up help for all formats will always be shown, even if you don't have packages of that type uploaded. Otherwise, help will only be shown for packages that are in the repository. For example, if you have uploaded only NuGet packages, then the Set Me Up help for NuGet packages will be shown only. |
+| `size` | `number \| null` | No | The calculated size of the repository. |
+| `size_str` | `string \| null` | No | The calculated size of the repository (human readable). |
+| `skills_versioning` | `string \| null` | No | How skills from GitHub upstreams are versioned. SEMANTIC_VERSION_WITH_COMMIT_SHA_FALLBACK offers a skill by the semantic version its SKILL.md declares, else by its git commit SHA. STRICT_SEMANTIC_VERSION only offers skills that declare a semantic version. Indexing doesn't depend on this setting, so a change takes effect at once. A skill cached under a version the setting doesn't offer can still be downloaded by that version, but isn't offered as the latest. ClawHub skills, uploaded skills and plugins keep their versions whatever the setting. |
+| `slug` | `string \| null` | No | The slug identifies the repository in URIs. |
+| `slug_perm` | `string \| null` | No | The slug_perm immutably identifies the repository. It will never change once a repository has been created. |
+| `storage_region` | `string \| null` | No | The Cloudsmith region in which package files are stored. |
+| `strict_npm_validation` | `boolean \| null` | No | If checked, npm packages will be validated strictly to ensure the package matches specifcation. You can turn this on if you want to guarantee that the packages will work with npm-cli and other tools correctly. |
+| `tag_pre_releases_as_latest` | `boolean \| null` | No | If checked, packages pushed with a pre-release component on that version will be marked with the 'latest' tag. Note that if unchecked, a repository containing ONLY pre-release versions, will have no version marked latest which may cause incompatibility with native tools |
+| `use_debian_labels` | `boolean \| null` | No | If checked, a 'Label' field will be present in Debian-based repositories. It will contain a string that identifies the entitlement token used to authenticate the repository, in the form of 'source=t-&lt;identifier&gt;'; or 'source=none' if no token was used. You can use this to help with pinning. |
+| `use_default_cargo_upstream` | `boolean \| null` | No | If checked, dependencies of uploaded Cargo crates which do not set an explicit value for "registry" will be assumed to be available from crates.io. If unchecked, dependencies with unspecified "registry" values will be assumed to be available in the registry being uploaded to. Uncheck this if you want to ensure that dependencies are only ever installed from Cloudsmith unless explicitly specified as belong to another registry. |
+| `use_entitlements_privilege` | `string \| null` | No | This defines the minimum level of privilege required for a user to see/use entitlement tokens with private repositories. If a user does not have the permission, they will only be able to download packages using other credentials, such as email/password via basic authentication. Use this if you want to force users to only use their user-based token, which is tied to their access (if removed, they can't use it). |
+| `use_noarch_packages` | `boolean \| null` | No | If checked, noarch packages (if supported) are enabled in installations/configurations. A noarch package is one that is not tied to specific system architecture (like i686). |
+| `use_source_packages` | `boolean \| null` | No | If checked, source packages (if supported) are enabled in installations/configurations. A source package is one that contains source code rather than built binaries. |
+| `use_vulnerability_scanning` | `boolean \| null` | No | If checked, vulnerability scanning will be enabled for all supported packages within this repository. |
+| `user_entitlements_enabled` | `boolean \| null` | No | If checked, users can use and manage their own user-specific entitlement token for the repository (if private). Otherwise, user-specific entitlements are disabled for all users. |
+| `view_statistics` | `string \| null` | No | This defines the minimum level of privilege required for a user to view repository statistics, to include entitlement-based usage, if applicable. If a user does not have the permission, they won't be able to view any statistics, either via the UI, API or CLI. |
+
+<AccordionGroup>
+<Accordion title="ecdsa_keys full type">
+
+```text
+{
+  active?: boolean | null,
+  created_at?: string | null,
+  default?: boolean | null,
+  fingerprint?: string | null,
+  fingerprint_short?: string | null,
+  public_key?: string | null,
+  ssh_fingerprint?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="gpg_keys full type">
+
+```text
+{
+  active?: boolean | null,
+  comment?: string | null,
+  created_at?: string | null,
+  default?: boolean | null,
+  fingerprint?: string | null,
+  fingerprint_short?: string | null,
+  public_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`repos.delete`
+
+Deletes a repository with all of its packages, entitlement tokens, webhooks and upstreams.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.repos.delete({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## ecdsaKey.get
+
+`repos.ecdsaKey.get`
+
+Returns the repository's active ECDSA signing key: its public key, fingerprint, creation date and whether it is the default.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.ecdsaKey.get({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | The long identifier used by ECDSA for this key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+| `ssh_fingerprint` | `string \| null \| null` | No | The SSH fingerprint used by ECDSA for this key. |
+
+
+
+---
+
+## ecdsaKey.regenerate
+
+`repos.ecdsaKey.regenerate`
+
+Makes a new ECDSA signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from then on. Returns the key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.ecdsaKey.regenerate({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | The long identifier used by ECDSA for this key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+| `ssh_fingerprint` | `string \| null \| null` | No | The SSH fingerprint used by ECDSA for this key. |
+
+
+
+---
+
+## ecdsaKey.set
+
+`repos.ecdsaKey.set`
+
+Sets the repository's ECDSA signing key from a private key you give (and its passphrase), replacing the active one. Returns the key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.ecdsaKey.set({ owner: 'acme-corp', identifier: 'packages', ecdsa_private_key: '-----BEGIN EC PRIVATE KEY-----...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `ecdsa_passphrase` | `string` | No | The ECDSA passphrase used for signing. |
+| `ecdsa_private_key` | `string` | Yes | The ECDSA private key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | The long identifier used by ECDSA for this key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+| `ssh_fingerprint` | `string \| null \| null` | No | The SSH fingerprint used by ECDSA for this key. |
+
+
+
+---
+
+## ed25519Key.get
+
+`repos.ed25519Key.get`
+
+Returns the repository's active Ed25519 signing key: its public key, fingerprint, creation date and whether it is the default.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.ed25519Key.get({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | Uppercase hex-encoded SHA-256 fingerprint of the public key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+| `public_key_wire` | `string \| null` | No | The public key in `<name>:<base64>` wire format, ready to paste into Nix `trusted-public-keys`. |
+
+
+
+---
+
+## ed25519Key.regenerate
+
+`repos.ed25519Key.regenerate`
+
+Makes a new Ed25519 signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from then on. Returns the key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.ed25519Key.regenerate({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | Uppercase hex-encoded SHA-256 fingerprint of the public key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+| `public_key_wire` | `string \| null` | No | The public key in `<name>:<base64>` wire format, ready to paste into Nix `trusted-public-keys`. |
+
+
+
+---
+
+## ed25519Key.set
+
+`repos.ed25519Key.set`
+
+Sets the repository's Ed25519 signing key from a private key you give (and its passphrase), replacing the active one. Returns the key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.ed25519Key.set({ owner: 'acme-corp', identifier: 'packages', ed25519_private_key: '-----BEGIN PRIVATE KEY-----...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `ed25519_passphrase` | `string` | No | The Ed25519 passphrase used for signing. |
+| `ed25519_private_key` | `string` | Yes | The Ed25519 private key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | Uppercase hex-encoded SHA-256 fingerprint of the public key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+| `public_key_wire` | `string \| null` | No | The public key in `<name>:<base64>` wire format, ready to paste into Nix `trusted-public-keys`. |
+
+
+
+---
+
+## geoip.disable
+
+`repos.geoip.disable`
+
+Turns GeoIP rules off for a repository: downloads are allowed from anywhere again. The rules are kept for repos.geoip.enable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.geoip.disable({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## geoip.enable
+
+`repos.geoip.enable`
+
+Turns GeoIP rules on for a repository: downloads follow its allow and deny lists of CIDR ranges and country codes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.geoip.enable({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## geoip.get
+
+`repos.geoip.get`
+
+Returns a repository's GeoIP rules: the CIDR ranges and country codes allowed and denied. repos.geoip.getStatus says whether they are on.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.geoip.get({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cidr` | `object \| null` | No | — |
+| `country_code` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cidr full type">
+
+```text
+{
+  allow?: string[] | null,
+  deny?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="country_code full type">
+
+```text
+{
+  allow?: string[] | null,
+  deny?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## geoip.getStatus
+
+`repos.geoip.getStatus`
+
+Returns whether GeoIP rules are on for a repository. repos.geoip.get returns the rules themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.geoip.getStatus({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `geoip_enabled` | `boolean \| null` | No | If checked, any access to the website or downloads for this repository is allowed/denied according to the configured Geo/IP restriction rules. |
+
+
+
+---
+
+## geoip.replace
+
+`repos.geoip.replace`
+
+Replaces a repository's GeoIP rules (PUT): the allowed and denied CIDR ranges and country codes, all sent again. Returns the rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.geoip.replace({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	cidr: {
+		allow: ['203.0.113.0/24'],
+		deny: ['198.51.100.0/24'],
+	},
+	country_code: {
+		allow: ['US', 'DE'],
+		deny: ['KP'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `cidr` | `object` | Yes | — |
+| `country_code` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cidr full type">
+
+```text
+{
+  allow: string[],
+  deny: string[]
+}
+```
+</Accordion>
+
+<Accordion title="country_code full type">
+
+```text
+{
+  allow: string[],
+  deny: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cidr` | `object \| null` | No | — |
+| `country_code` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cidr full type">
+
+```text
+{
+  allow?: string[] | null,
+  deny?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="country_code full type">
+
+```text
+{
+  allow?: string[] | null,
+  deny?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## geoip.test
+
+`repos.geoip.test`
+
+Checks a list of IP addresses against the repository's current GeoIP rules and answers whether each would be allowed. Changes nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.geoip.test({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	addresses: ['203.0.113.7'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `addresses` | `string[]` | Yes | The IP addresses to test against this repository |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[] \| null` | No | The IP address test results ordered by allowed |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  allowed?: boolean | null,
+  country_code?: string | null | null,
+  ip_address?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## geoip.update
+
+`repos.geoip.update`
+
+Changes the given GeoIP rules of a repository: the CIDR ranges or the country codes. Returns the rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.geoip.update({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	country_code: {
+		allow: ['US', 'DE'],
+		deny: ['KP'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `cidr` | `object` | No | — |
+| `country_code` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="cidr full type">
+
+```text
+{
+  allow: string[],
+  deny: string[]
+}
+```
+</Accordion>
+
+<Accordion title="country_code full type">
+
+```text
+{
+  allow: string[],
+  deny: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cidr` | `object \| null` | No | — |
+| `country_code` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cidr full type">
+
+```text
+{
+  allow?: string[] | null,
+  deny?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="country_code full type">
+
+```text
+{
+  allow?: string[] | null,
+  deny?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`repos.get`
+
+Returns one repository by its workspace and slug: name, type (public, private or open source), description, storage region, signing keys, privileges and package and download counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.get({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_connection_count` | `number \| null` | No | Number of active connections for the repository |
+| `broadcast_state` | `string \| null` | No | Broadcasting status of a repository. |
+| `cdn_url` | `string \| null \| null` | No | Base URL from which packages and other artifacts are downloaded. |
+| `content_kind` | `string \| null` | No | The repository content kind determines whether this repository contains packages, or provides a distribution of packages from other repositories. You can only select the content kind at repository creation time. |
+| `contextual_auth_realm` | `boolean \| null` | No | If checked, missing credentials for this repository where basic authentication is required shall present an enriched value in the 'WWW-Authenticate' header containing the namespace and repository. This can be useful for tooling such as SBT where the authentication realm is used to distinguish and disambiguate credentials. |
+| `copy_own` | `boolean \| null` | No | If checked, users can copy any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `copy_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to copy packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific copy setting. |
+| `cosign_signing_enabled` | `boolean \| null` | No | When enabled, all pushed (or pulled from upstream) OCI packages and artifacts will be signed using cosign with the repository's ECDSA key. This generates a distinct cosign signature artifact per artifact. |
+| `created_at` | `string \| null` | No | — |
+| `default_privilege` | `string \| null` | No | This defines the default level of privilege that all of your organization members have for this repository. This does not include collaborators, but applies to any member of the org regardless of their own membership role (i.e. it applies to owners, managers and members). Be careful if setting this to admin, because any member will be able to change settings. |
+| `delete_own` | `boolean \| null` | No | If checked, users can delete any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `delete_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to delete packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific delete setting. |
+| `deleted_at` | `string \| null \| null` | No | The datetime the repository was manually deleted at. |
+| `description` | `string \| null` | No | A description of the repository's purpose/contents. |
+| `distributes` | `string[] \| null` | No | The repositories distributed through this repo. Adding repos here is only valid if the content_kind is DISTRIBUTION. |
+| `docker_refresh_tokens_enabled` | `boolean \| null` | No | If checked, refresh tokens will be issued in addition to access tokens for Docker authentication. This allows unlimited extension of the lifetime of access tokens. |
+| `ecdsa_keys` | `object[] \| null` | No | — |
+| `enforce_eula` | `boolean \| null` | No | If checked, downloads will explicitly require acceptance of an EULA. |
+| `generic_package_index_enabled` | `boolean \| null` | No | If checked, HTML indexes will be generated that list all available generic packages in the repository. |
+| `gpg_keys` | `object[] \| null` | No | — |
+| `index_files` | `boolean \| null` | No | If checked, files contained in packages will be indexed, which increase the synchronisation time required for packages. Note that it is recommended you keep this enabled unless the synchronisation time is significantly impacted. |
+| `is_open_source` | `boolean \| null` | No | — |
+| `is_private` | `boolean \| null` | No | — |
+| `is_public` | `boolean \| null` | No | — |
+| `is_public_hidden` | `boolean \| null` | No | If checked, this repository will be hidden from the list of public broadcasts for the workspace. |
+| `manage_entitlements_privilege` | `string \| null` | No | This defines the minimum level of privilege required for a user to manage entitlement tokens with private repositories. Management is the ability to create, alter, enable, disable or delete all tokens without a repository. |
+| `move_own` | `boolean \| null` | No | If checked, users can move any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `move_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to move packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific move setting. |
+| `name` | `string \| null` | No | A descriptive name for the repository. |
+| `namespace` | `string \| null` | No | Namespace to which this repository belongs. |
+| `namespace_url` | `string \| null` | No | API endpoint where data about this namespace can be retrieved. |
+| `npm_serve_cloudsmith_publish_data` | `boolean \| null` | No | If checked, npm packages cached from an upstream are served with Cloudsmith's own publish time and signature instead of the upstream's. Otherwise the upstream's are served, and left out when the upstream didn't provide them. |
+| `npm_upstream_tags_take_precedence` | `boolean \| null` | No | If checked, npm distribution tags from configured upstreams will take precedence over matching local tags. When both upstream and local repositories have the same tag name (e.g., 'latest'), the upstream tag will be used instead of the local one, even if the local repository has a semantically higher version. |
+| `nuget_native_signing_enabled` | `boolean \| null` | No | When enabled, all pushed (or pulled from upstream) nuget packages and artifacts will be signed using the repository's X.509 RSA certificate. Additionally, the nuget RepositorySignature index will list all of the repository's signing certificates including the ones from configured upstreams. |
+| `num_downloads` | `number \| null` | No | The number of downloads for packages in the repository. |
+| `num_policy_violated_packages` | `number \| null` | No | Number of packages with policy violations in a repository. |
+| `num_quarantined_packages` | `number \| null` | No | Number of quarantined packages in a repository. |
+| `open_source_license` | `string \| null \| null` | No | The SPDX identifier of the open source license. |
+| `open_source_project_url` | `string \| null \| null` | No | The URL to the Open-Source project, used for validating that the project meets the requirements for Open-Source. |
+| `package_count` | `number \| null` | No | The number of packages in the repository. |
+| `package_count_excl_subcomponents` | `number \| null` | No | The number of packages in the repository excluding subcomponents. |
+| `package_group_count` | `number \| null` | No | The number of groups in the repository. |
+| `proxy_npmjs` | `boolean \| null` | No | If checked, Npm packages that are not in the repository when requested by clients will automatically be proxied from the public npmjs.org registry. If there is at least one version for a package, others will not be proxied. |
+| `proxy_pypi` | `boolean \| null` | No | If checked, Python packages that are not in the repository when requested by clients will automatically be proxied from the public pypi.python.org registry. If there is at least one version for a package, others will not be proxied. |
+| `raw_package_index_enabled` | `boolean \| null` | No | If checked, HTML and JSON indexes will be generated that list all available raw packages in the repository. |
+| `raw_package_index_signatures_enabled` | `boolean \| null` | No | If checked, the HTML and JSON indexes will display raw package GPG signatures alongside the index packages. |
+| `replace_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to republish packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific republish setting. Please note that the user still requires the privilege to delete packages that will be replaced by the new package; otherwise the republish will fail. |
+| `replace_packages_by_default` | `boolean \| null` | No | If checked, uploaded packages will overwrite/replace any others with the same attributes (e.g. same version) by default. This only applies if the user has the required privilege for the republishing AND has the required privilege to delete existing packages that they don't own. |
+| `repository_type` | `number \| null` | No | The repository type changes how it is accessed and billed. Private repositories are visible only to you or authorized delegates. Open-Source repositories are always visible to everyone and are restricted by licensing, but are free to use and come with generous bandwidth/storage. You can only select Open-Source at repository creation time. |
+| `repository_type_str` | `string \| null` | No | The repository type changes how it is accessed and billed. Private repositories are visible only to you or authorized delegates. Public repositories are visible to all Cloudsmith users. |
+| `resync_own` | `boolean \| null` | No | If checked, users can resync any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `resync_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to resync packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific resync setting. |
+| `scan_own` | `boolean \| null` | No | If checked, users can scan any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `scan_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to scan packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific scan setting. |
+| `self_html_url` | `string \| null` | No | Website URL for this repository. |
+| `self_url` | `string \| null` | No | API endpoint where data about this repository can be retrieved. |
+| `self_webapp_url` | `string \| null` | No | Webapp URL for this repository. |
+| `show_setup_all` | `boolean \| null` | No | If checked, the Set Me Up help for all formats will always be shown, even if you don't have packages of that type uploaded. Otherwise, help will only be shown for packages that are in the repository. For example, if you have uploaded only NuGet packages, then the Set Me Up help for NuGet packages will be shown only. |
+| `size` | `number \| null` | No | The calculated size of the repository. |
+| `size_str` | `string \| null` | No | The calculated size of the repository (human readable). |
+| `skills_versioning` | `string \| null` | No | How skills from GitHub upstreams are versioned. SEMANTIC_VERSION_WITH_COMMIT_SHA_FALLBACK offers a skill by the semantic version its SKILL.md declares, else by its git commit SHA. STRICT_SEMANTIC_VERSION only offers skills that declare a semantic version. Indexing doesn't depend on this setting, so a change takes effect at once. A skill cached under a version the setting doesn't offer can still be downloaded by that version, but isn't offered as the latest. ClawHub skills, uploaded skills and plugins keep their versions whatever the setting. |
+| `slug` | `string \| null` | No | The slug identifies the repository in URIs. |
+| `slug_perm` | `string \| null` | No | The slug_perm immutably identifies the repository. It will never change once a repository has been created. |
+| `storage_region` | `string \| null` | No | The Cloudsmith region in which package files are stored. |
+| `strict_npm_validation` | `boolean \| null` | No | If checked, npm packages will be validated strictly to ensure the package matches specifcation. You can turn this on if you want to guarantee that the packages will work with npm-cli and other tools correctly. |
+| `tag_pre_releases_as_latest` | `boolean \| null` | No | If checked, packages pushed with a pre-release component on that version will be marked with the 'latest' tag. Note that if unchecked, a repository containing ONLY pre-release versions, will have no version marked latest which may cause incompatibility with native tools |
+| `use_debian_labels` | `boolean \| null` | No | If checked, a 'Label' field will be present in Debian-based repositories. It will contain a string that identifies the entitlement token used to authenticate the repository, in the form of 'source=t-&lt;identifier&gt;'; or 'source=none' if no token was used. You can use this to help with pinning. |
+| `use_default_cargo_upstream` | `boolean \| null` | No | If checked, dependencies of uploaded Cargo crates which do not set an explicit value for "registry" will be assumed to be available from crates.io. If unchecked, dependencies with unspecified "registry" values will be assumed to be available in the registry being uploaded to. Uncheck this if you want to ensure that dependencies are only ever installed from Cloudsmith unless explicitly specified as belong to another registry. |
+| `use_entitlements_privilege` | `string \| null` | No | This defines the minimum level of privilege required for a user to see/use entitlement tokens with private repositories. If a user does not have the permission, they will only be able to download packages using other credentials, such as email/password via basic authentication. Use this if you want to force users to only use their user-based token, which is tied to their access (if removed, they can't use it). |
+| `use_noarch_packages` | `boolean \| null` | No | If checked, noarch packages (if supported) are enabled in installations/configurations. A noarch package is one that is not tied to specific system architecture (like i686). |
+| `use_source_packages` | `boolean \| null` | No | If checked, source packages (if supported) are enabled in installations/configurations. A source package is one that contains source code rather than built binaries. |
+| `use_vulnerability_scanning` | `boolean \| null` | No | If checked, vulnerability scanning will be enabled for all supported packages within this repository. |
+| `user_entitlements_enabled` | `boolean \| null` | No | If checked, users can use and manage their own user-specific entitlement token for the repository (if private). Otherwise, user-specific entitlements are disabled for all users. |
+| `view_statistics` | `string \| null` | No | This defines the minimum level of privilege required for a user to view repository statistics, to include entitlement-based usage, if applicable. If a user does not have the permission, they won't be able to view any statistics, either via the UI, API or CLI. |
+
+<AccordionGroup>
+<Accordion title="ecdsa_keys full type">
+
+```text
+{
+  active?: boolean | null,
+  created_at?: string | null,
+  default?: boolean | null,
+  fingerprint?: string | null,
+  fingerprint_short?: string | null,
+  public_key?: string | null,
+  ssh_fingerprint?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="gpg_keys full type">
+
+```text
+{
+  active?: boolean | null,
+  comment?: string | null,
+  created_at?: string | null,
+  default?: boolean | null,
+  fingerprint?: string | null,
+  fingerprint_short?: string | null,
+  public_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## gpgKey.get
+
+`repos.gpgKey.get`
+
+Returns the repository's active GPG signing key: its public key, fingerprint, creation date and whether it is the default.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.gpgKey.get({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `comment` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | The long identifier used by GPG for this key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+
+
+
+---
+
+## gpgKey.regenerate
+
+`repos.gpgKey.regenerate`
+
+Makes a new GPG signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from then on. Returns the key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.gpgKey.regenerate({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `comment` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | The long identifier used by GPG for this key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+
+
+
+---
+
+## gpgKey.set
+
+`repos.gpgKey.set`
+
+Sets the repository's GPG signing key from a private key you give (and its passphrase), replacing the active one. Returns the key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.gpgKey.set({ owner: 'acme-corp', identifier: 'packages', gpg_private_key: '-----BEGIN PGP PRIVATE KEY BLOCK-----...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `gpg_passphrase` | `string` | No | The GPG passphrase used for signing. |
+| `gpg_private_key` | `string` | Yes | The GPG private key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `comment` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | The long identifier used by GPG for this key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+
+
+
+---
+
+## list
+
+`repos.list`
+
+Lists every repository the API key's user can see, across workspaces. repos.listForWorkspace lists one workspace's repositories. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  active_connection_count?: number | null,
+  broadcast_state?: string | null,
+  cdn_url?: string | null | null,
+  content_kind?: string | null,
+  contextual_auth_realm?: boolean | null,
+  copy_own?: boolean | null,
+  copy_packages?: string | null,
+  cosign_signing_enabled?: boolean | null,
+  created_at?: string | null,
+  default_privilege?: string | null,
+  delete_own?: boolean | null,
+  delete_packages?: string | null,
+  deleted_at?: string | null | null,
+  description?: string | null,
+  distributes?: string[] | null,
+  docker_refresh_tokens_enabled?: boolean | null,
+  ecdsa_keys?: {
+    active?: boolean | null,
+    created_at?: string | null,
+    default?: boolean | null,
+    fingerprint?: string | null,
+    fingerprint_short?: string | null,
+    public_key?: string | null,
+    ssh_fingerprint?: string | null | null
+  }[] | null,
+  enforce_eula?: boolean | null,
+  generic_package_index_enabled?: boolean | null,
+  gpg_keys?: {
+    active?: boolean | null,
+    comment?: string | null,
+    created_at?: string | null,
+    default?: boolean | null,
+    fingerprint?: string | null,
+    fingerprint_short?: string | null,
+    public_key?: string | null
+  }[] | null,
+  index_files?: boolean | null,
+  is_open_source?: boolean | null,
+  is_private?: boolean | null,
+  is_public?: boolean | null,
+  is_public_hidden?: boolean | null,
+  manage_entitlements_privilege?: string | null,
+  move_own?: boolean | null,
+  move_packages?: string | null,
+  name?: string | null,
+  namespace?: string | null,
+  namespace_url?: string | null,
+  npm_serve_cloudsmith_publish_data?: boolean | null,
+  npm_upstream_tags_take_precedence?: boolean | null,
+  nuget_native_signing_enabled?: boolean | null,
+  num_downloads?: number | null,
+  num_policy_violated_packages?: number | null,
+  num_quarantined_packages?: number | null,
+  open_source_license?: string | null | null,
+  open_source_project_url?: string | null | null,
+  package_count?: number | null,
+  package_count_excl_subcomponents?: number | null,
+  package_group_count?: number | null,
+  proxy_npmjs?: boolean | null,
+  proxy_pypi?: boolean | null,
+  raw_package_index_enabled?: boolean | null,
+  raw_package_index_signatures_enabled?: boolean | null,
+  replace_packages?: string | null,
+  replace_packages_by_default?: boolean | null,
+  repository_type?: number | null,
+  repository_type_str?: string | null,
+  resync_own?: boolean | null,
+  resync_packages?: string | null,
+  scan_own?: boolean | null,
+  scan_packages?: string | null,
+  self_html_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  show_setup_all?: boolean | null,
+  size?: number | null,
+  size_str?: string | null,
+  skills_versioning?: string | null,
+  slug?: string | null,
+  slug_perm?: string | null,
+  storage_region?: string | null,
+  strict_npm_validation?: boolean | null,
+  tag_pre_releases_as_latest?: boolean | null,
+  use_debian_labels?: boolean | null,
+  use_default_cargo_upstream?: boolean | null,
+  use_entitlements_privilege?: string | null,
+  use_noarch_packages?: boolean | null,
+  use_source_packages?: boolean | null,
+  use_vulnerability_scanning?: boolean | null,
+  user_entitlements_enabled?: boolean | null,
+  view_statistics?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForWorkspace
+
+`repos.listForWorkspace`
+
+Lists the repositories in a workspace with their settings (visibility, storage region, privileges, retention, signing), filterable with a search query and sortable. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.listForWorkspace({ owner: 'acme-corp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `query` | `string` | No | A search term for querying repositories. Available options are: name, slug. Explicit filters: broadcast_state, repository_type. |
+| `sort` | `string` | No | A field for sorting objects in ascending or descending order. Available options are: created_at, downloads, favorites, name, package_count, size. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  active_connection_count?: number | null,
+  broadcast_state?: string | null,
+  cdn_url?: string | null | null,
+  content_kind?: string | null,
+  contextual_auth_realm?: boolean | null,
+  copy_own?: boolean | null,
+  copy_packages?: string | null,
+  cosign_signing_enabled?: boolean | null,
+  created_at?: string | null,
+  default_privilege?: string | null,
+  delete_own?: boolean | null,
+  delete_packages?: string | null,
+  deleted_at?: string | null | null,
+  description?: string | null,
+  distributes?: string[] | null,
+  docker_refresh_tokens_enabled?: boolean | null,
+  ecdsa_keys?: {
+    active?: boolean | null,
+    created_at?: string | null,
+    default?: boolean | null,
+    fingerprint?: string | null,
+    fingerprint_short?: string | null,
+    public_key?: string | null,
+    ssh_fingerprint?: string | null | null
+  }[] | null,
+  enforce_eula?: boolean | null,
+  generic_package_index_enabled?: boolean | null,
+  gpg_keys?: {
+    active?: boolean | null,
+    comment?: string | null,
+    created_at?: string | null,
+    default?: boolean | null,
+    fingerprint?: string | null,
+    fingerprint_short?: string | null,
+    public_key?: string | null
+  }[] | null,
+  index_files?: boolean | null,
+  is_open_source?: boolean | null,
+  is_private?: boolean | null,
+  is_public?: boolean | null,
+  is_public_hidden?: boolean | null,
+  manage_entitlements_privilege?: string | null,
+  move_own?: boolean | null,
+  move_packages?: string | null,
+  name?: string | null,
+  namespace?: string | null,
+  namespace_url?: string | null,
+  npm_serve_cloudsmith_publish_data?: boolean | null,
+  npm_upstream_tags_take_precedence?: boolean | null,
+  nuget_native_signing_enabled?: boolean | null,
+  num_downloads?: number | null,
+  num_policy_violated_packages?: number | null,
+  num_quarantined_packages?: number | null,
+  open_source_license?: string | null | null,
+  open_source_project_url?: string | null | null,
+  package_count?: number | null,
+  package_count_excl_subcomponents?: number | null,
+  package_group_count?: number | null,
+  proxy_npmjs?: boolean | null,
+  proxy_pypi?: boolean | null,
+  raw_package_index_enabled?: boolean | null,
+  raw_package_index_signatures_enabled?: boolean | null,
+  replace_packages?: string | null,
+  replace_packages_by_default?: boolean | null,
+  repository_type?: number | null,
+  repository_type_str?: string | null,
+  resync_own?: boolean | null,
+  resync_packages?: string | null,
+  scan_own?: boolean | null,
+  scan_packages?: string | null,
+  self_html_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  show_setup_all?: boolean | null,
+  size?: number | null,
+  size_str?: string | null,
+  skills_versioning?: string | null,
+  slug?: string | null,
+  slug_perm?: string | null,
+  storage_region?: string | null,
+  strict_npm_validation?: boolean | null,
+  tag_pre_releases_as_latest?: boolean | null,
+  use_debian_labels?: boolean | null,
+  use_default_cargo_upstream?: boolean | null,
+  use_entitlements_privilege?: string | null,
+  use_noarch_packages?: boolean | null,
+  use_source_packages?: boolean | null,
+  use_vulnerability_scanning?: boolean | null,
+  user_entitlements_enabled?: boolean | null,
+  view_statistics?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## privileges.list
+
+`repos.privileges.list`
+
+Lists the privileges set explicitly on a repository: which users, teams and services can Read, Write or Admin it. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.privileges.list({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privileges` | `object[] \| null` | No | List of objects with explicit privileges to the repository. |
+
+<AccordionGroup>
+<Accordion title="privileges full type">
+
+```text
+{
+  privilege?: string | null,
+  service?: string | null,
+  team?: string | null,
+  user?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## privileges.replace
+
+`repos.privileges.replace`
+
+Replaces every explicit privilege on a repository with the list given (users, teams or services, each Read, Write or Admin). Anyone left out loses the access it gave.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.privileges.replace({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	privileges: [{ privilege: 'Admin' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `privileges` | `object[]` | Yes | List of objects with explicit privileges to the repository. |
+
+<AccordionGroup>
+<Accordion title="privileges full type">
+
+```text
+{
+  privilege: Admin | Write | Read,
+  service?: string,
+  team?: string,
+  user?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## privileges.update
+
+`repos.privileges.update`
+
+Adds or changes explicit privileges on a repository (users, teams or services, each Read, Write or Admin); the others stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.privileges.update({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `privileges` | `object[]` | No | List of objects with explicit privileges to the repository. |
+
+<AccordionGroup>
+<Accordion title="privileges full type">
+
+```text
+{
+  privilege: Admin | Write | Read,
+  service?: string,
+  team?: string,
+  user?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## retention.get
+
+`repos.retention.get`
+
+Returns a repository's retention rules: whether retention is on, the count, days and size limits, and how packages are grouped for them (by name, format, package type) and which packages they cover.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.retention.get({ owner: 'acme-corp', repo: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retention_count_limit` | `number \| null` | No | The maximum X number of packages to retain. |
+| `retention_days_limit` | `number \| null` | No | The X number of days of packages to retain. |
+| `retention_enabled` | `boolean \| null` | No | If checked, the retention lifecycle rules will be activated for the repository. Any packages that don't match will be deleted automatically, and the rest are retained. |
+| `retention_group_by_format` | `boolean \| null` | No | If checked, retention will apply to packages by package formats rather than across all package formats.For example, when retaining by a limit of 1 and you upload PythonPkg 1.0 and RubyPkg 1.0, no packages are deleted because they are different formats. |
+| `retention_group_by_name` | `boolean \| null` | No | If checked, retention will apply to groups of packages by name rather than all packages.&lt;br&gt;For example, when retaining by a limit of 1 and you upload PkgA 1.0, PkgB 1.0 and PkgB 1.1; only PkgB 1.0 is deleted because there are two (2) PkgBs and one (1) PkgA. |
+| `retention_group_by_package_type` | `boolean \| null` | No | If checked, retention will apply to packages by package type (e.g. by binary, by source, etc.), rather than across all package types for one or more formats. &lt;br&gt;For example, when retaining by a limit of 1 and you upload DebPackage 1.0 and DebSourcePackage 1.0, no packages are deleted because they are different package types, binary and source respectively. |
+| `retention_package_query_string` | `string \| null \| null` | No | A package search expression which, if provided, filters the packages to be deleted.&lt;br&gt;For example, a search expression of `name:foo` will result in only packages called 'foo' being deleted, or a search expression of `tag:~latest` will prevent any packages tagged 'latest' from being deleted.&lt;br&gt;Refer to the Cloudsmith documentation for package query syntax. |
+| `retention_size_limit` | `number \| null` | No | The maximum X total size (in bytes) of packages to retain. |
+
+
+
+---
+
+## retention.update
+
+`repos.retention.update`
+
+Changes the retention rules of a repository: when retention_enabled is true, Cloudsmith deletes packages beyond the count, age (days) or size limits, grouped by name, format or package type and limited by a package query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.retention.update({ owner: 'acme-corp', repo: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `retention_count_limit` | `number` | No | The maximum X number of packages to retain. |
+| `retention_days_limit` | `number` | No | The X number of days of packages to retain. |
+| `retention_enabled` | `boolean` | No | If checked, the retention lifecycle rules will be activated for the repository. Any packages that don't match will be deleted automatically, and the rest are retained. |
+| `retention_group_by_format` | `boolean` | No | If checked, retention will apply to packages by package formats rather than across all package formats.For example, when retaining by a limit of 1 and you upload PythonPkg 1.0 and RubyPkg 1.0, no packages are deleted because they are different formats. |
+| `retention_group_by_name` | `boolean` | No | If checked, retention will apply to groups of packages by name rather than all packages.&lt;br&gt;For example, when retaining by a limit of 1 and you upload PkgA 1.0, PkgB 1.0 and PkgB 1.1; only PkgB 1.0 is deleted because there are two (2) PkgBs and one (1) PkgA. |
+| `retention_group_by_package_type` | `boolean` | No | If checked, retention will apply to packages by package type (e.g. by binary, by source, etc.), rather than across all package types for one or more formats. &lt;br&gt;For example, when retaining by a limit of 1 and you upload DebPackage 1.0 and DebSourcePackage 1.0, no packages are deleted because they are different package types, binary and source respectively. |
+| `retention_package_query_string` | `string \| null` | No | A package search expression which, if provided, filters the packages to be deleted.&lt;br&gt;For example, a search expression of `name:foo` will result in only packages called 'foo' being deleted, or a search expression of `tag:~latest` will prevent any packages tagged 'latest' from being deleted.&lt;br&gt;Refer to the Cloudsmith documentation for package query syntax. |
+| `retention_size_limit` | `number` | No | The maximum X total size (in bytes) of packages to retain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retention_count_limit` | `number \| null` | No | The maximum X number of packages to retain. |
+| `retention_days_limit` | `number \| null` | No | The X number of days of packages to retain. |
+| `retention_enabled` | `boolean \| null` | No | If checked, the retention lifecycle rules will be activated for the repository. Any packages that don't match will be deleted automatically, and the rest are retained. |
+| `retention_group_by_format` | `boolean \| null` | No | If checked, retention will apply to packages by package formats rather than across all package formats.For example, when retaining by a limit of 1 and you upload PythonPkg 1.0 and RubyPkg 1.0, no packages are deleted because they are different formats. |
+| `retention_group_by_name` | `boolean \| null` | No | If checked, retention will apply to groups of packages by name rather than all packages.&lt;br&gt;For example, when retaining by a limit of 1 and you upload PkgA 1.0, PkgB 1.0 and PkgB 1.1; only PkgB 1.0 is deleted because there are two (2) PkgBs and one (1) PkgA. |
+| `retention_group_by_package_type` | `boolean \| null` | No | If checked, retention will apply to packages by package type (e.g. by binary, by source, etc.), rather than across all package types for one or more formats. &lt;br&gt;For example, when retaining by a limit of 1 and you upload DebPackage 1.0 and DebSourcePackage 1.0, no packages are deleted because they are different package types, binary and source respectively. |
+| `retention_package_query_string` | `string \| null \| null` | No | A package search expression which, if provided, filters the packages to be deleted.&lt;br&gt;For example, a search expression of `name:foo` will result in only packages called 'foo' being deleted, or a search expression of `tag:~latest` will prevent any packages tagged 'latest' from being deleted.&lt;br&gt;Refer to the Cloudsmith documentation for package query syntax. |
+| `retention_size_limit` | `number \| null` | No | The maximum X total size (in bytes) of packages to retain. |
+
+
+
+---
+
+## rsaKey.get
+
+`repos.rsaKey.get`
+
+Returns the repository's active RSA signing key: its public key, fingerprint, creation date and whether it is the default.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.rsaKey.get({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | The long identifier used by RSA for this key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+| `ssh_fingerprint` | `string \| null \| null` | No | The SSH fingerprint used by RSA for this key. |
+
+
+
+---
+
+## rsaKey.regenerate
+
+`repos.rsaKey.regenerate`
+
+Makes a new RSA signing key for the repository and makes it active; clients must trust the new public key to verify packages signed from then on. Returns the key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.rsaKey.regenerate({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | The long identifier used by RSA for this key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+| `ssh_fingerprint` | `string \| null \| null` | No | The SSH fingerprint used by RSA for this key. |
+
+
+
+---
+
+## rsaKey.set
+
+`repos.rsaKey.set`
+
+Sets the repository's RSA signing key from a private key you give (and its passphrase), replacing the active one. Returns the key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.rsaKey.set({ owner: 'acme-corp', identifier: 'packages', rsa_private_key: '-----BEGIN RSA PRIVATE KEY-----...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `rsa_passphrase` | `string` | No | The RSA passphrase used for signing. |
+| `rsa_private_key` | `string` | Yes | The RSA private key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `fingerprint` | `string \| null` | No | The long identifier used by RSA for this key. |
+| `fingerprint_short` | `string \| null` | No | — |
+| `public_key` | `string \| null` | No | The public key given to repository users. |
+| `ssh_fingerprint` | `string \| null \| null` | No | The SSH fingerprint used by RSA for this key. |
+
+
+
+---
+
+## transferRegion
+
+`repos.transferRegion`
+
+Moves a repository and its packages to another storage region (storage_region slug, see storageRegions.list). Downloads may be unavailable while it moves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.transferRegion({ owner: 'acme-corp', repo: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `storage_region` | `string` | No | The Cloudsmith region in which package files are stored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`repos.update`
+
+Changes the given settings of a repository, such as its name, description, repository_type_str (Public makes every package downloadable by anyone), default privileges, proxying, indexes, scanning or signing. Returns the repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.repos.update({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `broadcast_state` | `Off \| Private \| Internal \| Public \| Open-Source` | No | Broadcasting status of a repository. |
+| `content_kind` | `Standard \| Distribution \| Upstream` | No | The repository content kind determines whether this repository contains packages, or provides a distribution of packages from other repositories. You can only select the content kind at repository creation time. |
+| `contextual_auth_realm` | `boolean` | No | If checked, missing credentials for this repository where basic authentication is required shall present an enriched value in the 'WWW-Authenticate' header containing the namespace and repository. This can be useful for tooling such as SBT where the authentication realm is used to distinguish and disambiguate credentials. |
+| `copy_own` | `boolean` | No | If checked, users can copy any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `copy_packages` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to copy packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific copy setting. |
+| `cosign_signing_enabled` | `boolean` | No | When enabled, all pushed (or pulled from upstream) OCI packages and artifacts will be signed using cosign with the repository's ECDSA key. This generates a distinct cosign signature artifact per artifact. |
+| `default_privilege` | `Admin \| Write \| Read \| None` | No | This defines the default level of privilege that all of your organization members have for this repository. This does not include collaborators, but applies to any member of the org regardless of their own membership role (i.e. it applies to owners, managers and members). Be careful if setting this to admin, because any member will be able to change settings. |
+| `delete_own` | `boolean` | No | If checked, users can delete any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `delete_packages` | `Admin \| Write` | No | This defines the minimum level of privilege required for a user to delete packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific delete setting. |
+| `description` | `string` | No | A description of the repository's purpose/contents. |
+| `distributes` | `string[]` | No | The repositories distributed through this repo. Adding repos here is only valid if the content_kind is DISTRIBUTION. |
+| `docker_refresh_tokens_enabled` | `boolean` | No | If checked, refresh tokens will be issued in addition to access tokens for Docker authentication. This allows unlimited extension of the lifetime of access tokens. |
+| `enforce_eula` | `boolean` | No | If checked, downloads will explicitly require acceptance of an EULA. |
+| `generic_package_index_enabled` | `boolean` | No | If checked, HTML indexes will be generated that list all available generic packages in the repository. |
+| `index_files` | `boolean` | No | If checked, files contained in packages will be indexed, which increase the synchronisation time required for packages. Note that it is recommended you keep this enabled unless the synchronisation time is significantly impacted. |
+| `is_public_hidden` | `boolean` | No | If checked, this repository will be hidden from the list of public broadcasts for the workspace. |
+| `manage_entitlements_privilege` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to manage entitlement tokens with private repositories. Management is the ability to create, alter, enable, disable or delete all tokens without a repository. |
+| `move_own` | `boolean` | No | If checked, users can move any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `move_packages` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to move packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific move setting. |
+| `name` | `string` | No | A descriptive name for the repository. |
+| `npm_serve_cloudsmith_publish_data` | `boolean` | No | If checked, npm packages cached from an upstream are served with Cloudsmith's own publish time and signature instead of the upstream's. Otherwise the upstream's are served, and left out when the upstream didn't provide them. |
+| `npm_upstream_tags_take_precedence` | `boolean` | No | If checked, npm distribution tags from configured upstreams will take precedence over matching local tags. When both upstream and local repositories have the same tag name (e.g., 'latest'), the upstream tag will be used instead of the local one, even if the local repository has a semantically higher version. |
+| `nuget_native_signing_enabled` | `boolean` | No | When enabled, all pushed (or pulled from upstream) nuget packages and artifacts will be signed using the repository's X.509 RSA certificate. Additionally, the nuget RepositorySignature index will list all of the repository's signing certificates including the ones from configured upstreams. |
+| `open_source_license` | `string \| null` | No | The SPDX identifier of the open source license. |
+| `open_source_project_url` | `string \| null` | No | The URL to the Open-Source project, used for validating that the project meets the requirements for Open-Source. |
+| `proxy_npmjs` | `boolean` | No | If checked, Npm packages that are not in the repository when requested by clients will automatically be proxied from the public npmjs.org registry. If there is at least one version for a package, others will not be proxied. |
+| `proxy_pypi` | `boolean` | No | If checked, Python packages that are not in the repository when requested by clients will automatically be proxied from the public pypi.python.org registry. If there is at least one version for a package, others will not be proxied. |
+| `raw_package_index_enabled` | `boolean` | No | If checked, HTML and JSON indexes will be generated that list all available raw packages in the repository. |
+| `raw_package_index_signatures_enabled` | `boolean` | No | If checked, the HTML and JSON indexes will display raw package GPG signatures alongside the index packages. |
+| `replace_packages` | `Admin \| Write` | No | This defines the minimum level of privilege required for a user to republish packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific republish setting. Please note that the user still requires the privilege to delete packages that will be replaced by the new package; otherwise the republish will fail. |
+| `replace_packages_by_default` | `boolean` | No | If checked, uploaded packages will overwrite/replace any others with the same attributes (e.g. same version) by default. This only applies if the user has the required privilege for the republishing AND has the required privilege to delete existing packages that they don't own. |
+| `repository_type_str` | `Public \| Private \| Open-Source` | No | The repository type changes how it is accessed and billed. Private repositories are visible only to you or authorized delegates. Public repositories are visible to all Cloudsmith users. |
+| `resync_own` | `boolean` | No | If checked, users can resync any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `resync_packages` | `Admin \| Write` | No | This defines the minimum level of privilege required for a user to resync packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific resync setting. |
+| `scan_own` | `boolean` | No | If checked, users can scan any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `scan_packages` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to scan packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific scan setting. |
+| `show_setup_all` | `boolean` | No | If checked, the Set Me Up help for all formats will always be shown, even if you don't have packages of that type uploaded. Otherwise, help will only be shown for packages that are in the repository. For example, if you have uploaded only NuGet packages, then the Set Me Up help for NuGet packages will be shown only. |
+| `skills_versioning` | `SEMANTIC_VERSION_WITH_COMMIT_SHA_FALLBACK \| STRICT_SEMANTIC_VERSION` | No | How skills from GitHub upstreams are versioned. SEMANTIC_VERSION_WITH_COMMIT_SHA_FALLBACK offers a skill by the semantic version its SKILL.md declares, else by its git commit SHA. STRICT_SEMANTIC_VERSION only offers skills that declare a semantic version. Indexing doesn't depend on this setting, so a change takes effect at once. A skill cached under a version the setting doesn't offer can still be downloaded by that version, but isn't offered as the latest. ClawHub skills, uploaded skills and plugins keep their versions whatever the setting. |
+| `slug` | `string` | No | The slug identifies the repository in URIs. |
+| `strict_npm_validation` | `boolean` | No | If checked, npm packages will be validated strictly to ensure the package matches specifcation. You can turn this on if you want to guarantee that the packages will work with npm-cli and other tools correctly. |
+| `tag_pre_releases_as_latest` | `boolean` | No | If checked, packages pushed with a pre-release component on that version will be marked with the 'latest' tag. Note that if unchecked, a repository containing ONLY pre-release versions, will have no version marked latest which may cause incompatibility with native tools |
+| `use_debian_labels` | `boolean` | No | If checked, a 'Label' field will be present in Debian-based repositories. It will contain a string that identifies the entitlement token used to authenticate the repository, in the form of 'source=t-&lt;identifier&gt;'; or 'source=none' if no token was used. You can use this to help with pinning. |
+| `use_default_cargo_upstream` | `boolean` | No | If checked, dependencies of uploaded Cargo crates which do not set an explicit value for "registry" will be assumed to be available from crates.io. If unchecked, dependencies with unspecified "registry" values will be assumed to be available in the registry being uploaded to. Uncheck this if you want to ensure that dependencies are only ever installed from Cloudsmith unless explicitly specified as belong to another registry. |
+| `use_entitlements_privilege` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to see/use entitlement tokens with private repositories. If a user does not have the permission, they will only be able to download packages using other credentials, such as email/password via basic authentication. Use this if you want to force users to only use their user-based token, which is tied to their access (if removed, they can't use it). |
+| `use_noarch_packages` | `boolean` | No | If checked, noarch packages (if supported) are enabled in installations/configurations. A noarch package is one that is not tied to specific system architecture (like i686). |
+| `use_source_packages` | `boolean` | No | If checked, source packages (if supported) are enabled in installations/configurations. A source package is one that contains source code rather than built binaries. |
+| `use_vulnerability_scanning` | `boolean` | No | If checked, vulnerability scanning will be enabled for all supported packages within this repository. |
+| `user_entitlements_enabled` | `boolean` | No | If checked, users can use and manage their own user-specific entitlement token for the repository (if private). Otherwise, user-specific entitlements are disabled for all users. |
+| `view_statistics` | `Admin \| Write \| Read` | No | This defines the minimum level of privilege required for a user to view repository statistics, to include entitlement-based usage, if applicable. If a user does not have the permission, they won't be able to view any statistics, either via the UI, API or CLI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_connection_count` | `number \| null` | No | Number of active connections for the repository |
+| `broadcast_state` | `string \| null` | No | Broadcasting status of a repository. |
+| `cdn_url` | `string \| null \| null` | No | Base URL from which packages and other artifacts are downloaded. |
+| `content_kind` | `string \| null` | No | The repository content kind determines whether this repository contains packages, or provides a distribution of packages from other repositories. You can only select the content kind at repository creation time. |
+| `contextual_auth_realm` | `boolean \| null` | No | If checked, missing credentials for this repository where basic authentication is required shall present an enriched value in the 'WWW-Authenticate' header containing the namespace and repository. This can be useful for tooling such as SBT where the authentication realm is used to distinguish and disambiguate credentials. |
+| `copy_own` | `boolean \| null` | No | If checked, users can copy any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `copy_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to copy packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific copy setting. |
+| `cosign_signing_enabled` | `boolean \| null` | No | When enabled, all pushed (or pulled from upstream) OCI packages and artifacts will be signed using cosign with the repository's ECDSA key. This generates a distinct cosign signature artifact per artifact. |
+| `created_at` | `string \| null` | No | — |
+| `default_privilege` | `string \| null` | No | This defines the default level of privilege that all of your organization members have for this repository. This does not include collaborators, but applies to any member of the org regardless of their own membership role (i.e. it applies to owners, managers and members). Be careful if setting this to admin, because any member will be able to change settings. |
+| `delete_own` | `boolean \| null` | No | If checked, users can delete any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `delete_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to delete packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific delete setting. |
+| `deleted_at` | `string \| null \| null` | No | The datetime the repository was manually deleted at. |
+| `description` | `string \| null` | No | A description of the repository's purpose/contents. |
+| `distributes` | `string[] \| null` | No | The repositories distributed through this repo. Adding repos here is only valid if the content_kind is DISTRIBUTION. |
+| `docker_refresh_tokens_enabled` | `boolean \| null` | No | If checked, refresh tokens will be issued in addition to access tokens for Docker authentication. This allows unlimited extension of the lifetime of access tokens. |
+| `ecdsa_keys` | `object[] \| null` | No | — |
+| `enforce_eula` | `boolean \| null` | No | If checked, downloads will explicitly require acceptance of an EULA. |
+| `generic_package_index_enabled` | `boolean \| null` | No | If checked, HTML indexes will be generated that list all available generic packages in the repository. |
+| `gpg_keys` | `object[] \| null` | No | — |
+| `index_files` | `boolean \| null` | No | If checked, files contained in packages will be indexed, which increase the synchronisation time required for packages. Note that it is recommended you keep this enabled unless the synchronisation time is significantly impacted. |
+| `is_open_source` | `boolean \| null` | No | — |
+| `is_private` | `boolean \| null` | No | — |
+| `is_public` | `boolean \| null` | No | — |
+| `is_public_hidden` | `boolean \| null` | No | If checked, this repository will be hidden from the list of public broadcasts for the workspace. |
+| `manage_entitlements_privilege` | `string \| null` | No | This defines the minimum level of privilege required for a user to manage entitlement tokens with private repositories. Management is the ability to create, alter, enable, disable or delete all tokens without a repository. |
+| `move_own` | `boolean \| null` | No | If checked, users can move any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `move_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to move packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific move setting. |
+| `name` | `string \| null` | No | A descriptive name for the repository. |
+| `namespace` | `string \| null` | No | Namespace to which this repository belongs. |
+| `namespace_url` | `string \| null` | No | API endpoint where data about this namespace can be retrieved. |
+| `npm_serve_cloudsmith_publish_data` | `boolean \| null` | No | If checked, npm packages cached from an upstream are served with Cloudsmith's own publish time and signature instead of the upstream's. Otherwise the upstream's are served, and left out when the upstream didn't provide them. |
+| `npm_upstream_tags_take_precedence` | `boolean \| null` | No | If checked, npm distribution tags from configured upstreams will take precedence over matching local tags. When both upstream and local repositories have the same tag name (e.g., 'latest'), the upstream tag will be used instead of the local one, even if the local repository has a semantically higher version. |
+| `nuget_native_signing_enabled` | `boolean \| null` | No | When enabled, all pushed (or pulled from upstream) nuget packages and artifacts will be signed using the repository's X.509 RSA certificate. Additionally, the nuget RepositorySignature index will list all of the repository's signing certificates including the ones from configured upstreams. |
+| `num_downloads` | `number \| null` | No | The number of downloads for packages in the repository. |
+| `num_policy_violated_packages` | `number \| null` | No | Number of packages with policy violations in a repository. |
+| `num_quarantined_packages` | `number \| null` | No | Number of quarantined packages in a repository. |
+| `open_source_license` | `string \| null \| null` | No | The SPDX identifier of the open source license. |
+| `open_source_project_url` | `string \| null \| null` | No | The URL to the Open-Source project, used for validating that the project meets the requirements for Open-Source. |
+| `package_count` | `number \| null` | No | The number of packages in the repository. |
+| `package_count_excl_subcomponents` | `number \| null` | No | The number of packages in the repository excluding subcomponents. |
+| `package_group_count` | `number \| null` | No | The number of groups in the repository. |
+| `proxy_npmjs` | `boolean \| null` | No | If checked, Npm packages that are not in the repository when requested by clients will automatically be proxied from the public npmjs.org registry. If there is at least one version for a package, others will not be proxied. |
+| `proxy_pypi` | `boolean \| null` | No | If checked, Python packages that are not in the repository when requested by clients will automatically be proxied from the public pypi.python.org registry. If there is at least one version for a package, others will not be proxied. |
+| `raw_package_index_enabled` | `boolean \| null` | No | If checked, HTML and JSON indexes will be generated that list all available raw packages in the repository. |
+| `raw_package_index_signatures_enabled` | `boolean \| null` | No | If checked, the HTML and JSON indexes will display raw package GPG signatures alongside the index packages. |
+| `replace_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to republish packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific republish setting. Please note that the user still requires the privilege to delete packages that will be replaced by the new package; otherwise the republish will fail. |
+| `replace_packages_by_default` | `boolean \| null` | No | If checked, uploaded packages will overwrite/replace any others with the same attributes (e.g. same version) by default. This only applies if the user has the required privilege for the republishing AND has the required privilege to delete existing packages that they don't own. |
+| `repository_type` | `number \| null` | No | The repository type changes how it is accessed and billed. Private repositories are visible only to you or authorized delegates. Open-Source repositories are always visible to everyone and are restricted by licensing, but are free to use and come with generous bandwidth/storage. You can only select Open-Source at repository creation time. |
+| `repository_type_str` | `string \| null` | No | The repository type changes how it is accessed and billed. Private repositories are visible only to you or authorized delegates. Public repositories are visible to all Cloudsmith users. |
+| `resync_own` | `boolean \| null` | No | If checked, users can resync any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `resync_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to resync packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific resync setting. |
+| `scan_own` | `boolean \| null` | No | If checked, users can scan any of their own packages that they have uploaded, assuming that they still have write privilege for the repository. This takes precedence over privileges configured in the 'Access Controls' section of the repository, and any inherited from the org. |
+| `scan_packages` | `string \| null` | No | This defines the minimum level of privilege required for a user to scan packages. Unless the package was uploaded by that user, in which the permission may be overridden by the user-specific scan setting. |
+| `self_html_url` | `string \| null` | No | Website URL for this repository. |
+| `self_url` | `string \| null` | No | API endpoint where data about this repository can be retrieved. |
+| `self_webapp_url` | `string \| null` | No | Webapp URL for this repository. |
+| `show_setup_all` | `boolean \| null` | No | If checked, the Set Me Up help for all formats will always be shown, even if you don't have packages of that type uploaded. Otherwise, help will only be shown for packages that are in the repository. For example, if you have uploaded only NuGet packages, then the Set Me Up help for NuGet packages will be shown only. |
+| `size` | `number \| null` | No | The calculated size of the repository. |
+| `size_str` | `string \| null` | No | The calculated size of the repository (human readable). |
+| `skills_versioning` | `string \| null` | No | How skills from GitHub upstreams are versioned. SEMANTIC_VERSION_WITH_COMMIT_SHA_FALLBACK offers a skill by the semantic version its SKILL.md declares, else by its git commit SHA. STRICT_SEMANTIC_VERSION only offers skills that declare a semantic version. Indexing doesn't depend on this setting, so a change takes effect at once. A skill cached under a version the setting doesn't offer can still be downloaded by that version, but isn't offered as the latest. ClawHub skills, uploaded skills and plugins keep their versions whatever the setting. |
+| `slug` | `string \| null` | No | The slug identifies the repository in URIs. |
+| `slug_perm` | `string \| null` | No | The slug_perm immutably identifies the repository. It will never change once a repository has been created. |
+| `storage_region` | `string \| null` | No | The Cloudsmith region in which package files are stored. |
+| `strict_npm_validation` | `boolean \| null` | No | If checked, npm packages will be validated strictly to ensure the package matches specifcation. You can turn this on if you want to guarantee that the packages will work with npm-cli and other tools correctly. |
+| `tag_pre_releases_as_latest` | `boolean \| null` | No | If checked, packages pushed with a pre-release component on that version will be marked with the 'latest' tag. Note that if unchecked, a repository containing ONLY pre-release versions, will have no version marked latest which may cause incompatibility with native tools |
+| `use_debian_labels` | `boolean \| null` | No | If checked, a 'Label' field will be present in Debian-based repositories. It will contain a string that identifies the entitlement token used to authenticate the repository, in the form of 'source=t-&lt;identifier&gt;'; or 'source=none' if no token was used. You can use this to help with pinning. |
+| `use_default_cargo_upstream` | `boolean \| null` | No | If checked, dependencies of uploaded Cargo crates which do not set an explicit value for "registry" will be assumed to be available from crates.io. If unchecked, dependencies with unspecified "registry" values will be assumed to be available in the registry being uploaded to. Uncheck this if you want to ensure that dependencies are only ever installed from Cloudsmith unless explicitly specified as belong to another registry. |
+| `use_entitlements_privilege` | `string \| null` | No | This defines the minimum level of privilege required for a user to see/use entitlement tokens with private repositories. If a user does not have the permission, they will only be able to download packages using other credentials, such as email/password via basic authentication. Use this if you want to force users to only use their user-based token, which is tied to their access (if removed, they can't use it). |
+| `use_noarch_packages` | `boolean \| null` | No | If checked, noarch packages (if supported) are enabled in installations/configurations. A noarch package is one that is not tied to specific system architecture (like i686). |
+| `use_source_packages` | `boolean \| null` | No | If checked, source packages (if supported) are enabled in installations/configurations. A source package is one that contains source code rather than built binaries. |
+| `use_vulnerability_scanning` | `boolean \| null` | No | If checked, vulnerability scanning will be enabled for all supported packages within this repository. |
+| `user_entitlements_enabled` | `boolean \| null` | No | If checked, users can use and manage their own user-specific entitlement token for the repository (if private). Otherwise, user-specific entitlements are disabled for all users. |
+| `view_statistics` | `string \| null` | No | This defines the minimum level of privilege required for a user to view repository statistics, to include entitlement-based usage, if applicable. If a user does not have the permission, they won't be able to view any statistics, either via the UI, API or CLI. |
+
+<AccordionGroup>
+<Accordion title="ecdsa_keys full type">
+
+```text
+{
+  active?: boolean | null,
+  created_at?: string | null,
+  default?: boolean | null,
+  fingerprint?: string | null,
+  fingerprint_short?: string | null,
+  public_key?: string | null,
+  ssh_fingerprint?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="gpg_keys full type">
+
+```text
+{
+  active?: boolean | null,
+  comment?: string | null,
+  created_at?: string | null,
+  default?: boolean | null,
+  fingerprint?: string | null,
+  fingerprint_short?: string | null,
+  public_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## x509EcdsaCertificate.get
+
+`repos.x509EcdsaCertificate.get`
+
+Returns the repository's active X.509 ECDSA signing certificate and chain with their fingerprints and issuing status.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.x509EcdsaCertificate.get({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `certificate` | `string \| null \| null` | No | The issued certificate. |
+| `certificate_chain` | `string \| null \| null` | No | Base64 encoded CA certificate chain. |
+| `certificate_chain_fingerprint` | `string \| null` | No | — |
+| `certificate_chain_fingerprint_short` | `string \| null` | No | — |
+| `certificate_fingerprint` | `string \| null \| null` | No | The SHA-256 long identifier used |
+| `certificate_fingerprint_short` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `issuing_status` | `string \| null` | No | — |
+
+
+
+---
+
+## x509RsaCertificate.get
+
+`repos.x509RsaCertificate.get`
+
+Returns the repository's active X.509 RSA signing certificate and chain with their fingerprints and issuing status.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.repos.x509RsaCertificate.get({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | If selected this is the active key for this repository. |
+| `certificate` | `string \| null \| null` | No | The issued certificate. |
+| `certificate_chain` | `string \| null \| null` | No | Base64 encoded CA certificate chain. |
+| `certificate_chain_fingerprint` | `string \| null` | No | — |
+| `certificate_chain_fingerprint_short` | `string \| null` | No | — |
+| `certificate_fingerprint` | `string \| null \| null` | No | The SHA-256 long identifier used |
+| `certificate_fingerprint_short` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | If selected this is the default key for this repository. |
+| `issuing_status` | `string \| null` | No | — |
+
+
+
+---
+

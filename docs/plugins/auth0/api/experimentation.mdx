@@ -1,0 +1,2414 @@
+---
+title: "Auth0 API: Experimentation"
+sidebarTitle: "Experimentation"
+description: "Auth0 API reference for Experimentation: 22 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## experiments.advanceRamp
+
+`experimentation.experiments.advanceRamp`
+
+Advance the rollout level of a ramp experiment. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.experimentation.experiments.advanceRamp({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6', target_level: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the experiment to advance. |
+| `target_level` | `number` | Yes | The target percentage level from the experiment schedule. Must be the immediate next level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiment_id` | `string \| null` | No | — |
+| `from_level` | `number \| null` | No | — |
+| `to_level` | `number \| null` | No | — |
+| `current_level` | `number \| null` | No | — |
+
+
+
+---
+
+## experiments.create
+
+`experimentation.experiments.create`
+
+Create an experiment for the Experiment Center. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.experimentation.experiments.create({
+	name: 'customer-support',
+	feature_flag_id: 'flg_0000000000000001',
+	authentication_flow: 'authentication',
+	allocation_strategy: 'percentage',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A human-readable name for the experiment |
+| `description` | `string` | No | A description of the experiment |
+| `feature_flag_id` | `string` | Yes | The ID of the feature flag this experiment is based on |
+| `authentication_flow` | `authentication \| mfa_enrollment \| mfa_challenge \| password_reset \| passkey_enrollment \| all` | Yes | Specifies the target authentication flow for this experiment. Must be one of: authentication, mfa_enrollment, mfa_challenge, password_reset, passkey_enrollment, or all. Note that the all value targets every flow at once, but requires that this is the only active experiment. |
+| `default_config` | `tenant \| flag` | No | For Auth0-managed flags, where non-overridden config keys resolve from: 'tenant' inherits the tenant's live config, 'flag' uses the flag's frozen defaults. Omitted when unset (defaults to 'tenant' at resolution). Not applicable to customer-defined flags. |
+| `allocation_strategy` | `percentage \| segment` | Yes | — |
+| `allocations` | `object[]` | No | Traffic allocations mapping variations to weights or segments |
+| `levels` | `number[]` | No | Ramp experiment levels configuration. A strictly-increasing sequence of exposure percentages, each an integer in [0, 100]. |
+
+<AccordionGroup>
+<Accordion title="allocations full type">
+
+```text
+{
+  variation_id: string,
+  weight?: number,
+  segment_id?: string,
+  priority?: number,
+  is_control: boolean,
+  is_fallback?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `feature_flag_id` | `string \| null` | No | — |
+| `feature_flag_name` | `string \| null` | No | — |
+| `authentication_flow` | `string \| null` | No | — |
+| `allocation_strategy` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Filter by status. Exact match. |
+| `is_valid` | `boolean \| null` | No | Whether the experiment is valid and ready to activate, as of its last update. It can lag changes made later to related entities. Call POST /experiments/&#123;id&#125;/validate for the current result. |
+| `default_config` | `string \| null` | No | For Auth0-managed flags, where non-overridden config keys resolve from: 'tenant' inherits the tenant's live config, 'flag' uses the flag's frozen defaults. Omitted when unset (defaults to 'tenant' at resolution). Not applicable to customer-defined flags. |
+| `feature_flag_snapshot` | `object \| null` | No | — |
+| `allocations` | `object[] \| null` | No | — |
+| `editable_fields` | `string[] \| null` | No | Fields that may be mutated given the experiment's current status. Computed at response time; always current with the API's enforcement logic. |
+| `levels` | `number[] \| null` | No | Ramp experiment levels configuration. |
+| `current_level` | `number \| null \| null` | No | Read-only. The active exposure percentage for the current ramp step. Null when no ramp schedule is active. |
+| `started_at` | `string \| null` | No | — |
+| `ended_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="feature_flag_snapshot full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="allocations full type">
+
+```text
+{
+  variation_id?: string | null,
+  variation_name?: string | null,
+  segment_id?: string | null,
+  segment_name?: string | null,
+  weight?: number | null,
+  priority?: number | null,
+  is_control?: boolean | null,
+  is_fallback?: boolean | null,
+  variation_snapshot?: {
+  } | null | null,
+  segment_snapshot?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## experiments.delete
+
+`experimentation.experiments.delete`
+
+Delete an experiment. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.experimentation.experiments.delete({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the experiment to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## experiments.get
+
+`experimentation.experiments.get`
+
+Get an experiment by ID. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.experimentation.experiments.get({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the experiment to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `feature_flag_id` | `string \| null` | No | — |
+| `feature_flag_name` | `string \| null` | No | — |
+| `authentication_flow` | `string \| null` | No | — |
+| `allocation_strategy` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Filter by status. Exact match. |
+| `is_valid` | `boolean \| null` | No | Whether the experiment is valid and ready to activate, as of its last update. It can lag changes made later to related entities. Call POST /experiments/&#123;id&#125;/validate for the current result. |
+| `default_config` | `string \| null` | No | For Auth0-managed flags, where non-overridden config keys resolve from: 'tenant' inherits the tenant's live config, 'flag' uses the flag's frozen defaults. Omitted when unset (defaults to 'tenant' at resolution). Not applicable to customer-defined flags. |
+| `feature_flag_snapshot` | `object \| null` | No | — |
+| `allocations` | `object[] \| null` | No | — |
+| `editable_fields` | `string[] \| null` | No | Fields that may be mutated given the experiment's current status. Computed at response time; always current with the API's enforcement logic. |
+| `levels` | `number[] \| null` | No | Ramp experiment levels configuration. |
+| `current_level` | `number \| null \| null` | No | Read-only. The active exposure percentage for the current ramp step. Null when no ramp schedule is active. |
+| `started_at` | `string \| null` | No | — |
+| `ended_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="feature_flag_snapshot full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="allocations full type">
+
+```text
+{
+  variation_id?: string | null,
+  variation_name?: string | null,
+  segment_id?: string | null,
+  segment_name?: string | null,
+  weight?: number | null,
+  priority?: number | null,
+  is_control?: boolean | null,
+  is_fallback?: boolean | null,
+  variation_snapshot?: {
+  } | null | null,
+  segment_snapshot?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## experiments.list
+
+`experimentation.experiments.list`
+
+List experiments for the tenant. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.experimentation.experiments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of experiments to return per page. Defaults to 25, maximum 50. |
+| `status` | `draft \| active \| paused \| completed \| archived` | No | Filter by status. Exact match. |
+| `authentication_flow` | `string` | No | Filter by authentication flow. Exact match. |
+| `feature_flag_id` | `string` | No | Filter by feature flag ID. Exact match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiments` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | Checkpoint token for the next page. Omitted when there are no further results. |
+
+<AccordionGroup>
+<Accordion title="experiments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  feature_flag_id?: string | null,
+  feature_flag_name?: string | null,
+  authentication_flow?: string | null,
+  allocation_strategy?: string | null,
+  status?: string | null,
+  is_valid?: boolean | null,
+  default_config?: string | null,
+  feature_flag_snapshot?: {
+  } | null | null,
+  allocations?: {
+    variation_id?: string | null,
+    variation_name?: string | null,
+    segment_id?: string | null,
+    segment_name?: string | null,
+    weight?: number | null,
+    priority?: number | null,
+    is_control?: boolean | null,
+    is_fallback?: boolean | null,
+    variation_snapshot?: {
+    } | null | null,
+    segment_snapshot?: {
+    } | null | null
+  }[] | null,
+  editable_fields?: string[] | null,
+  levels?: number[] | null,
+  current_level?: number | null | null,
+  started_at?: string | null,
+  ended_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## experiments.update
+
+`experimentation.experiments.update`
+
+Update an experiment. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.experimentation.experiments.update({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the experiment to update. |
+| `name` | `string` | No | A human-readable name for the experiment |
+| `description` | `string \| null` | No | A description of the experiment |
+| `authentication_flow` | `authentication \| mfa_enrollment \| mfa_challenge \| password_reset \| passkey_enrollment \| all` | No | Specifies the target authentication flow for this experiment. Must be one of: authentication, mfa_enrollment, mfa_challenge, password_reset, passkey_enrollment, or all. Note that the all value targets every flow at once, but requires that this is the only active experiment. |
+| `allocations` | `object[]` | No | Replaces all traffic allocations. Cannot be modified while the experiment is active. |
+| `default_config` | `tenant \| flag` | No | For Auth0-managed flags, where non-overridden config keys resolve from: 'tenant' inherits the tenant's live config, 'flag' uses the flag's frozen defaults. Omitted when unset (defaults to 'tenant' at resolution). Not applicable to customer-defined flags. |
+| `levels` | `number[]` | No | Ramp experiment levels configuration. A strictly-increasing sequence of exposure percentages, each an integer in [0, 100]. Can only be modified on draft experiments. |
+| `status` | `active \| paused \| completed \| archived` | No | Target lifecycle status. Transitions the experiment through its lifecycle (draft → active, draft → archived, active → paused, paused → active, active/paused → completed, paused/completed → archived). Activation runs full readiness validation and snapshots the configuration. When combined with field edits, the edits apply first and the transition sees the updated config. |
+
+<AccordionGroup>
+<Accordion title="allocations full type">
+
+```text
+{
+  variation_id: string,
+  weight?: number,
+  segment_id?: string,
+  priority?: number,
+  is_control: boolean,
+  is_fallback?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `feature_flag_id` | `string \| null` | No | — |
+| `feature_flag_name` | `string \| null` | No | — |
+| `authentication_flow` | `string \| null` | No | — |
+| `allocation_strategy` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Filter by status. Exact match. |
+| `is_valid` | `boolean \| null` | No | Whether the experiment is valid and ready to activate, as of its last update. It can lag changes made later to related entities. Call POST /experiments/&#123;id&#125;/validate for the current result. |
+| `default_config` | `string \| null` | No | For Auth0-managed flags, where non-overridden config keys resolve from: 'tenant' inherits the tenant's live config, 'flag' uses the flag's frozen defaults. Omitted when unset (defaults to 'tenant' at resolution). Not applicable to customer-defined flags. |
+| `feature_flag_snapshot` | `object \| null` | No | — |
+| `allocations` | `object[] \| null` | No | — |
+| `editable_fields` | `string[] \| null` | No | Fields that may be mutated given the experiment's current status. Computed at response time; always current with the API's enforcement logic. |
+| `levels` | `number[] \| null` | No | Ramp experiment levels configuration. |
+| `current_level` | `number \| null \| null` | No | Read-only. The active exposure percentage for the current ramp step. Null when no ramp schedule is active. |
+| `started_at` | `string \| null` | No | — |
+| `ended_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="feature_flag_snapshot full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="allocations full type">
+
+```text
+{
+  variation_id?: string | null,
+  variation_name?: string | null,
+  segment_id?: string | null,
+  segment_name?: string | null,
+  weight?: number | null,
+  priority?: number | null,
+  is_control?: boolean | null,
+  is_fallback?: boolean | null,
+  variation_snapshot?: {
+  } | null | null,
+  segment_snapshot?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## experiments.validate
+
+`experimentation.experiments.validate`
+
+Validate an experiment. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.experimentation.experiments.validate({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the experiment to validate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_valid` | `boolean \| null` | No | Whether the experiment is ready to be activated. |
+| `errors` | `object[] \| null` | No | List of validation errors preventing activation. Empty when is_valid is true. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## featureFlags.create
+
+`experimentation.featureFlags.create`
+
+Create a feature flag for the Experiment Center. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.experimentation.featureFlags.create({
+	name: 'customer-support',
+	parameters: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A human-readable name for the feature flag |
+| `description` | `string` | No | A description of what this feature flag controls |
+| `parameters` | `object` | Yes | Configuration parameters for this feature flag |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  type: string | boolean | number | array | object,
+  value: any,
+  description?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Filter by type. Exact match. |
+| `status` | `string \| null` | No | Filter by status. Exact match. |
+| `parameters` | `object \| null` | No | Configuration parameters for this feature flag |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  value?: any | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## featureFlags.delete
+
+`experimentation.featureFlags.delete`
+
+Delete a feature flag. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.experimentation.featureFlags.delete({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the feature flag to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## featureFlags.get
+
+`experimentation.featureFlags.get`
+
+Get a feature flag by ID. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.experimentation.featureFlags.get({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the feature flag to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Filter by type. Exact match. |
+| `status` | `string \| null` | No | Filter by status. Exact match. |
+| `parameters` | `object \| null` | No | Configuration parameters for this feature flag |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  value?: any | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## featureFlags.list
+
+`experimentation.featureFlags.list`
+
+List feature flags for the tenant. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.experimentation.featureFlags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of feature flags to return per page. Defaults to 25, maximum 50. |
+| `type` | `auth0 \| self` | No | Filter by type. Exact match. |
+| `status` | `draft \| active \| archived` | No | Filter by status. Exact match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature_flags` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | Checkpoint token for the next page. Omitted when there are no further results. |
+
+<AccordionGroup>
+<Accordion title="feature_flags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  status?: string | null,
+  parameters?: Record<string, {
+    type?: string | null,
+    value?: any | null,
+    description?: string | null
+  }> | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## featureFlags.update
+
+`experimentation.featureFlags.update`
+
+Update a feature flag. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.experimentation.featureFlags.update({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the feature flag to update. |
+| `name` | `string` | No | A human-readable name for the feature flag |
+| `description` | `string \| null` | No | A description of what this feature flag controls |
+| `parameters` | `object` | No | Configuration parameters for this feature flag |
+| `status` | `draft \| active \| archived` | No | Filter by status. Exact match. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  type: string | boolean | number | array | object,
+  value: any,
+  description?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Filter by type. Exact match. |
+| `status` | `string \| null` | No | Filter by status. Exact match. |
+| `parameters` | `object \| null` | No | Configuration parameters for this feature flag |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  value?: any | null,
+  description?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## featureFlagsVariations.create
+
+`experimentation.featureFlagsVariations.create`
+
+Create a variation for a feature flag. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.experimentation.featureFlagsVariations.create({
+	id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6',
+	name: 'customer-support',
+	overrides: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the parent feature flag. |
+| `name` | `string` | Yes | A human-readable name for the variation |
+| `description` | `string` | No | A description of what this variation controls |
+| `overrides` | `Record<string, any>` | Yes | Configuration overrides for this variation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `feature_flag_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `overrides` | `Record<string, any> \| null` | No | Configuration overrides for this variation |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## featureFlagsVariations.delete
+
+`experimentation.featureFlagsVariations.delete`
+
+Delete a variation (DELETE /experimentation/feature-flags/&#123;id&#125;/variations/&#123;vid&#125;). Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.experimentation.featureFlagsVariations.delete({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6', vid: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the parent feature flag. |
+| `vid` | `string` | Yes | The ID of the variation to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## featureFlagsVariations.get
+
+`experimentation.featureFlagsVariations.get`
+
+Get a variation by ID. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.experimentation.featureFlagsVariations.get({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6', vid: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the parent feature flag. |
+| `vid` | `string` | Yes | The ID of the variation to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `feature_flag_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `overrides` | `Record<string, any> \| null` | No | Configuration overrides for this variation |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## featureFlagsVariations.list
+
+`experimentation.featureFlagsVariations.list`
+
+List all variations for a feature flag. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.experimentation.featureFlagsVariations.list({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the parent feature flag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variations full type">
+
+```text
+{
+  id?: string | null,
+  feature_flag_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  overrides?: Record<string, any> | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## featureFlagsVariations.update
+
+`experimentation.featureFlagsVariations.update`
+
+Update a variation (PATCH /experimentation/feature-flags/&#123;id&#125;/variations/&#123;vid&#125;). Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.experimentation.featureFlagsVariations.update({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6', vid: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the parent feature flag. |
+| `vid` | `string` | Yes | The ID of the variation to update. |
+| `name` | `string` | No | A human-readable name for the variation |
+| `description` | `string \| null` | No | A description of what this variation controls |
+| `overrides` | `Record<string, any> \| null` | No | Top-level keys merge into the stored overrides. Set a key to `null` to remove it. Set `overrides` to `null` or `{}` to clear all. Keys must exist in the parent flag parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `feature_flag_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `overrides` | `Record<string, any> \| null` | No | Configuration overrides for this variation |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## segments.create
+
+`experimentation.segments.create`
+
+Create a segment for the Experiment Center. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.experimentation.segments.create({
+	name: 'customer-support',
+	rules: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A human-readable name for the segment |
+| `description` | `string` | No | A description of the segment |
+| `rules` | `object[]` | Yes | An ordered list of rules. A segment matches if any rule matches. Each rule is limited to 4KB and the whole segment to 10KB (serialized). |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  match?: {
+    client_id?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    connection?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    connection_type?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    organization_id?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    domain?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    device_type?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    browser?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    platform?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    user_agent?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    country?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    region?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    }
+  },
+  not_match?: {
+    client_id?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    connection?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    connection_type?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    organization_id?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    domain?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    device_type?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    browser?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    platform?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    user_agent?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    country?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    region?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Filter by status. Exact match. |
+| `rules` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  match?: {
+    client_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    organization_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    domain?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    device_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    browser?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    platform?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    user_agent?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    country?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    region?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null
+  } | null,
+  not_match?: {
+    client_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    organization_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    domain?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    device_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    browser?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    platform?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    user_agent?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    country?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    region?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## segments.delete
+
+`experimentation.segments.delete`
+
+Delete a segment (DELETE /experimentation/segments/&#123;id&#125;). Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.experimentation.segments.delete({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the segment to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## segments.get
+
+`experimentation.segments.get`
+
+Get a segment by ID (GET /experimentation/segments/&#123;id&#125;). Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.experimentation.segments.get({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the segment to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Filter by status. Exact match. |
+| `rules` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  match?: {
+    client_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    organization_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    domain?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    device_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    browser?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    platform?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    user_agent?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    country?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    region?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null
+  } | null,
+  not_match?: {
+    client_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    organization_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    domain?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    device_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    browser?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    platform?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    user_agent?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    country?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    region?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## segments.list
+
+`experimentation.segments.list`
+
+List segments for the tenant. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.experimentation.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `take` | `number` | No | Number of segments to return per page. Defaults to 25, maximum 50. |
+| `type` | `auth0 \| self` | No | Filter by type. Exact match. |
+| `status` | `active \| archived` | No | Filter by status. Exact match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segments` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | Checkpoint token for the next page. Omitted when there are no further results. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  status?: string | null,
+  rules?: {
+    match?: {
+      client_id?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      connection?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      connection_type?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      organization_id?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      domain?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      device_type?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      browser?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      platform?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      user_agent?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      country?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      region?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null
+    } | null,
+    not_match?: {
+      client_id?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      connection?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      connection_type?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      organization_id?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      domain?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      device_type?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      browser?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      platform?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      user_agent?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      country?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null,
+      region?: string[] | {
+        contains?: string[] | null
+      } | {
+        starts_with?: string[] | null
+      } | {
+        ends_with?: string[] | null
+      } | {
+        exists?: boolean | null
+      } | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## segments.update
+
+`experimentation.segments.update`
+
+Update a segment (PATCH /experimentation/segments/&#123;id&#125;). Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.experimentation.segments.update({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the segment to update. |
+| `name` | `string` | No | A human-readable name for the segment |
+| `description` | `string \| null` | No | A description of the segment |
+| `rules` | `object[]` | No | Replaces the entire rules array. Each rule is limited to 4KB and the whole segment to 10KB (serialized). |
+| `status` | `active \| archived` | No | Filter by status. Exact match. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  match?: {
+    client_id?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    connection?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    connection_type?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    organization_id?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    domain?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    device_type?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    browser?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    platform?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    user_agent?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    country?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    region?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    }
+  },
+  not_match?: {
+    client_id?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    connection?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    connection_type?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    organization_id?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    domain?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    device_type?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    browser?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    platform?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    user_agent?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    country?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    },
+    region?: string[] | {
+      contains: string[]
+    } | {
+      starts_with: string[]
+    } | {
+      ends_with: string[]
+    } | {
+      exists: boolean
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Filter by status. Exact match. |
+| `rules` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  match?: {
+    client_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    organization_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    domain?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    device_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    browser?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    platform?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    user_agent?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    country?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    region?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null
+  } | null,
+  not_match?: {
+    client_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    connection_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    organization_id?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    domain?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    device_type?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    browser?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    platform?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    user_agent?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    country?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null,
+    region?: string[] | {
+      contains?: string[] | null
+    } | {
+      starts_with?: string[] | null
+    } | {
+      ends_with?: string[] | null
+    } | {
+      exists?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

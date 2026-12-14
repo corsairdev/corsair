@@ -1,0 +1,356 @@
+---
+title: "Zernio API: Webhook Endpoints"
+sidebarTitle: "Webhook Endpoints"
+description: "Zernio API reference for Webhook Endpoints: 7 `zernio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zernio API reference](/plugins/zernio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookEndpoints.create`
+
+Create a new webhook configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.webhookEndpoints.create({
+  name: 'Publishing events',
+  url: 'https://example.com/webhooks/zernio',
+  events: ['post.scheduled'],
+  secret: process.env.ZERNIO_WEBHOOK_SECRET!,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Webhook name (1-50 characters) |
+| `url` | `string` | Yes | Webhook endpoint URL (must be a valid URL, whitespace trimmed) |
+| `secret` | `string` | No | Secret key for HMAC-SHA256 signature verification |
+| `events` | `(post.scheduled \| post.pending_approval \| post.published \| post.failed \| post.partial \| post.cancelled \| post.recycled \| post.platform.published \| post.platform.failed \| post.platform.deleted \| post.tiktok.url_resolved \| post.external.created \| post.external.updated \| post.external.deleted \| account.connected \| account.disconnected \| account.permissions_changed \| account.ads.initial_sync_completed \| account.ads.sync_failed \| account.ads.sync_recovered \| account.restricted \| account.recovered \| analytics.synced \| post.tracking_completed \| post.authenticity_changed \| message.received \| conversation.started \| conversation.control_changed \| call.received \| call.ended \| call.failed \| call.permission_request \| call.transcript_segment \| call.recording_ready \| message.sent \| message.edited \| message.deleted \| message.delivered \| message.read \| message.played \| message.held \| message.failed \| reaction.received \| referral.received \| comment.received \| mention.received \| review.new \| review.updated \| review.deleted \| review.restored \| lead.received \| conversion.received \| tracking_site.ready \| ad.status_changed \| ad.created \| ad.updated \| campaign.created \| campaign.updated \| ad_set.created \| ad_set.updated \| ad.review.approved \| ad.review.rejected \| ad.delivery_issue \| campaign.budget.depleted \| ad_account.status_changed \| campaign.status_changed \| ad.video.processed \| ad_rule.triggered \| automation.check.completed \| automation.action.applied \| automation.action.failed \| automation.action.unknown \| automation.alert.opened \| automation.alert.escalated \| automation.alert.resolved \| whatsapp.template.status_updated \| whatsapp.template.category_updated \| whatsapp.account.name_status_updated \| whatsapp.account.quality_updated \| whatsapp.account.status_updated \| whatsapp.account.alert_received \| whatsapp.contact.identity_changed \| whatsapp.automatic_event \| whatsapp.number.activated \| whatsapp.number.declined \| whatsapp.number.action_required \| whatsapp.number.verification_required \| whatsapp.number.suspended \| whatsapp.number.reactivated \| whatsapp.number.released \| whatsapp.number.kyc_submitted \| phone_number.stock_available \| verification.approved \| verification.failed \| api.changelog.published \| sms.registration.action_required \| sms.registration.status_updated \| branded_calling.identity.status_updated \| branded_calling.identity.action_required \| branded_calling.number.status_updated \| rcs.agent.status_updated \| commerce.product.created \| commerce.product.updated \| commerce.product.deleted \| commerce.order.created \| commerce.order.updated \| commerce.order.refunded \| contact.tag_added \| contact.tag_removed \| contact.field_changed \| sequence.enrolled \| sequence.exited \| workflow.run.started \| workflow.run.completed \| workflow.run.failed \| support.run.completed \| support.run.failed \| campaign_submission.received \| campaign_submission.flagged \| campaign_submission.pending_review \| campaign_submission.approved \| campaign_submission.rejected \| creator_campaign.budget_exhausted \| creator_campaign.closed \| campaign_payout.payable \| campaign_payout.settled \| campaign_payout.failed \| campaign_participant.joined \| campaign_participant.suspended \| campaign_participant.removed \| balance.low \| balance.empty \| balance.charged \| billing.publishing_blocked \| billing.publishing_unblocked \| campaign_participant.pending \| campaign_participant.approved \| campaign_participant.denied \| campaign_draft.submitted \| campaign_draft.approved \| campaign_draft.revision_requested \| campaign_draft.rejected \| campaign_sample.requested \| campaign_sample.approved \| campaign_sample.shipped \| campaign_sample.declined \| notification.sent)[]` | Yes | Events to subscribe to (at least one required) |
+| `isActive` | `boolean` | No | Enable or disable webhook delivery. Defaults to `true` when omitted. |
+| `customHeaders` | `Record<string, string>` | No | Custom headers to include in webhook requests |
+| `disabledResourceGroups` | `(publishing \| engagement \| messages \| contacts \| analytics \| ads \| telephony \| accounts \| billing \| webhooks \| commerce \| creator_campaigns \| money \| calendar \| files)[]` | No | Resource groups this subscription does not receive (opt-out denylist). Omit or send an empty array to receive every event in `events`. - Listing a group here drops its events before delivery and on every replay path. - Set at creation, it applies to everything this subscription ever receives. - Changed later via PUT, it applies to events emitted after the change, with a five-minute tail for events already queued (see that operation). - For a restricted (zrk_) key, that key's own disabled groups are unioned into whatever you send here, so a restricted key can never create a subscription wider than itself. |
+| `profileIds` | `string[]` | No | Profiles this subscription receives events for. Omit or send an empty array to receive every profile. Every id must be a profile in your team, otherwise the request fails with 404 `profile_not_found` and nothing is created. Typical use is routing the profile that holds test accounts to a staging endpoint. |
+| `accountIds` | `string[]` | No | Connected accounts this subscription receives events for. Omit or send an empty array to receive every account. Every id must be an account in your team, otherwise the request fails with 404 `account_not_found` and nothing is created. Combine with `profileIds` to narrow further; both must match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `webhook` | `object \| null` | No | Individual webhook configuration for receiving real-time notifications |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  secret?: string | null,
+  events?: string[] | null,
+  isActive?: boolean | null,
+  lastFiredAt?: string | null,
+  failureCount?: number | null,
+  customHeaders?: Record<string, string> | null,
+  disabledResourceGroups?: string[] | null,
+  profileIds?: string[] | null,
+  accountIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookEndpoints.delete`
+
+Permanently delete a webhook configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.webhookEndpoints.delete({ webhookId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | No | Webhook ID to delete, the same name the other /v1/webhooks operations use (logs, redeliver, test). Required unless the deprecated `id` is sent instead. |
+| `id` | `string` | No | Alias of webhookId, kept for existing callers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhookEndpoints.list`
+
+Retrieve all configured webhooks for the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.webhookEndpoints.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  secret?: string | null,
+  events?: string[] | null,
+  isActive?: boolean | null,
+  lastFiredAt?: string | null,
+  failureCount?: number | null,
+  customHeaders?: Record<string, string> | null,
+  disabledResourceGroups?: string[] | null,
+  profileIds?: string[] | null,
+  accountIds?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logs
+
+`webhookEndpoints.logs`
+
+Retrieve recorded webhook delivery attempts for the authenticated user, most recent first.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.webhookEndpoints.logs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of logs to return |
+| `skip` | `number` | No | Number of logs to skip (offset-based pagination) |
+| `status` | `success \| failed` | No | Filter by delivery outcome |
+| `event` | `string` | No | Filter by event type (e.g. post.published) |
+| `webhookId` | `string` | No | Filter by webhook configuration ID |
+| `eventId` | `string` | No | Filter by stable webhook event ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  userId?: string | null,
+  webhookId?: string | null,
+  webhookName?: string | null,
+  eventId?: string | null,
+  event?: string | null,
+  test?: boolean | null,
+  url?: string | null,
+  status?: string | null,
+  statusCode?: number | null,
+  requestPayload?: {
+  } | null,
+  responseBody?: string | null,
+  errorMessage?: string | null,
+  attemptNumber?: number | null,
+  responseTime?: number | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  skip?: number | null,
+  pages?: number | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redeliver
+
+`webhookEndpoints.redeliver`
+
+Replay a past delivery: the original payload is re-sent, byte for byte, to the subscription's current URL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.webhookEndpoints.redeliver({ webhookId: 'example', eventId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | ID of the webhook subscription that delivered the event |
+| `eventId` | `string` | Yes | Stable event ID of the delivery to replay |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## test
+
+`webhookEndpoints.test`
+
+Send a test webhook to verify your endpoint is configured correctly.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.webhookEndpoints.test({ webhookId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | ID of the webhook to test |
+| `event` | `post.scheduled \| post.pending_approval \| post.published \| post.failed \| post.partial \| post.cancelled \| post.recycled \| post.platform.published \| post.platform.failed \| post.platform.deleted \| post.tiktok.url_resolved \| post.external.created \| post.external.updated \| post.external.deleted \| account.connected \| account.disconnected \| account.permissions_changed \| account.ads.initial_sync_completed \| account.ads.sync_failed \| account.ads.sync_recovered \| account.rate_limited \| account.restricted \| account.recovered \| account.privacy_request \| calendar.event.created \| calendar.event.updated \| calendar.event.deleted \| email.sent \| email.opened \| email.link_clicked \| email.thread_replied \| email.send_failed \| email.bounced \| email.updated \| email.deleted \| file.created \| file.updated \| file.deleted \| file.picked \| contact.updated \| contact.deleted \| analytics.synced \| post.tracking_completed \| post.authenticity_changed \| message.received \| message.sent \| message.edited \| message.deleted \| message.delivered \| message.read \| message.played \| message.held \| message.failed \| reaction.received \| referral.received \| conversation.started \| conversation.control_changed \| contact.tag_added \| contact.tag_removed \| contact.field_changed \| sequence.enrolled \| sequence.exited \| workflow.run.started \| workflow.run.completed \| workflow.run.failed \| support.run.completed \| support.run.failed \| campaign_submission.received \| campaign_submission.flagged \| campaign_submission.pending_review \| campaign_submission.approved \| campaign_submission.rejected \| creator_campaign.budget_exhausted \| creator_campaign.closed \| campaign_payout.payable \| campaign_payout.settled \| campaign_payout.failed \| campaign_participant.joined \| campaign_participant.pending \| campaign_participant.approved \| campaign_participant.denied \| campaign_participant.suspended \| campaign_participant.removed \| campaign_draft.submitted \| campaign_draft.approved \| campaign_draft.revision_requested \| campaign_draft.rejected \| campaign_sample.requested \| campaign_sample.approved \| campaign_sample.shipped \| campaign_sample.declined \| call.received \| call.ended \| call.failed \| call.permission_request \| call.transcript_segment \| call.recording_ready \| comment.received \| mention.received \| review.new \| review.updated \| review.deleted \| review.restored \| ad.status_changed \| ad.created \| ad.updated \| campaign.created \| campaign.updated \| ad_set.created \| ad_set.updated \| ad.review.approved \| ad.review.rejected \| ad.delivery_issue \| campaign.budget.depleted \| ad_account.status_changed \| campaign.status_changed \| ad.video.processed \| ad_rule.triggered \| automation.check.completed \| automation.action.applied \| automation.action.failed \| automation.action.unknown \| automation.alert.opened \| automation.alert.escalated \| automation.alert.resolved \| lead.received \| conversion.received \| tracking_site.ready \| whatsapp.template.status_updated \| whatsapp.template.category_updated \| whatsapp.account.name_status_updated \| whatsapp.account.quality_updated \| whatsapp.account.status_updated \| whatsapp.account.alert_received \| whatsapp.contact.identity_changed \| whatsapp.number.activated \| whatsapp.number.declined \| whatsapp.number.action_required \| whatsapp.automatic_event \| whatsapp.number.verification_required \| whatsapp.number.suspended \| whatsapp.number.reactivated \| whatsapp.number.released \| whatsapp.number.kyc_submitted \| phone_number.stock_available \| sms.registration.action_required \| sms.registration.status_updated \| branded_calling.identity.status_updated \| branded_calling.identity.action_required \| branded_calling.number.status_updated \| rcs.agent.status_updated \| verification.approved \| verification.failed \| commerce.product.created \| commerce.product.updated \| commerce.product.deleted \| commerce.order.created \| commerce.order.updated \| commerce.order.refunded \| balance.low \| balance.empty \| balance.charged \| billing.publishing_blocked \| billing.publishing_unblocked \| notification.sent \| api.changelog.published` | No | Send a sample payload of this event instead of `webhook.test`. The sample is marked with `test: true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`webhookEndpoints.update`
+
+Update an existing webhook configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.webhookEndpoints.update({ webhookId: '507f1f77bcf86cd799439011', name: 'Publishing events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | No | Webhook ID to update. Required unless the deprecated `_id` is sent instead. |
+| `_id` | `string` | No | Alias of webhookId, kept for existing callers |
+| `name` | `string` | No | Webhook name (1-50 characters). Must be non-empty if provided. |
+| `url` | `string` | No | Webhook endpoint URL (must be a valid URL, whitespace trimmed). Must be a valid URL if provided. |
+| `secret` | `string` | No | Secret key for HMAC-SHA256 signature verification |
+| `events` | `(post.scheduled \| post.pending_approval \| post.published \| post.failed \| post.partial \| post.cancelled \| post.recycled \| post.platform.published \| post.platform.failed \| post.platform.deleted \| post.tiktok.url_resolved \| post.external.created \| post.external.updated \| post.external.deleted \| account.connected \| account.disconnected \| account.permissions_changed \| account.ads.initial_sync_completed \| account.ads.sync_failed \| account.ads.sync_recovered \| account.restricted \| account.recovered \| analytics.synced \| post.tracking_completed \| post.authenticity_changed \| message.received \| conversation.started \| conversation.control_changed \| call.received \| call.ended \| call.failed \| call.permission_request \| call.transcript_segment \| call.recording_ready \| message.sent \| message.edited \| message.deleted \| message.delivered \| message.read \| message.played \| message.held \| message.failed \| reaction.received \| referral.received \| comment.received \| mention.received \| review.new \| review.updated \| review.deleted \| review.restored \| lead.received \| conversion.received \| tracking_site.ready \| ad.status_changed \| ad.created \| ad.updated \| campaign.created \| campaign.updated \| ad_set.created \| ad_set.updated \| ad.review.approved \| ad.review.rejected \| ad.delivery_issue \| campaign.budget.depleted \| ad_account.status_changed \| campaign.status_changed \| ad.video.processed \| ad_rule.triggered \| automation.check.completed \| automation.action.applied \| automation.action.failed \| automation.action.unknown \| automation.alert.opened \| automation.alert.escalated \| automation.alert.resolved \| whatsapp.template.status_updated \| whatsapp.template.category_updated \| whatsapp.account.name_status_updated \| whatsapp.account.quality_updated \| whatsapp.account.status_updated \| whatsapp.account.alert_received \| whatsapp.contact.identity_changed \| whatsapp.automatic_event \| whatsapp.number.activated \| whatsapp.number.declined \| whatsapp.number.action_required \| whatsapp.number.verification_required \| whatsapp.number.suspended \| whatsapp.number.reactivated \| whatsapp.number.released \| whatsapp.number.kyc_submitted \| phone_number.stock_available \| verification.approved \| verification.failed \| api.changelog.published \| sms.registration.action_required \| sms.registration.status_updated \| branded_calling.identity.status_updated \| branded_calling.identity.action_required \| branded_calling.number.status_updated \| rcs.agent.status_updated \| commerce.product.created \| commerce.product.updated \| commerce.product.deleted \| commerce.order.created \| commerce.order.updated \| commerce.order.refunded \| contact.tag_added \| contact.tag_removed \| contact.field_changed \| sequence.enrolled \| sequence.exited \| workflow.run.started \| workflow.run.completed \| workflow.run.failed \| support.run.completed \| support.run.failed \| campaign_submission.received \| campaign_submission.flagged \| campaign_submission.pending_review \| campaign_submission.approved \| campaign_submission.rejected \| creator_campaign.budget_exhausted \| creator_campaign.closed \| campaign_payout.payable \| campaign_payout.settled \| campaign_payout.failed \| campaign_participant.joined \| campaign_participant.suspended \| campaign_participant.removed \| balance.low \| balance.empty \| balance.charged \| billing.publishing_blocked \| billing.publishing_unblocked \| campaign_participant.pending \| campaign_participant.approved \| campaign_participant.denied \| campaign_draft.submitted \| campaign_draft.approved \| campaign_draft.revision_requested \| campaign_draft.rejected \| campaign_sample.requested \| campaign_sample.approved \| campaign_sample.shipped \| campaign_sample.declined \| notification.sent)[]` | No | Events to subscribe to. Must contain at least one event if provided. |
+| `isActive` | `boolean` | No | Enable or disable webhook delivery |
+| `customHeaders` | `Record<string, string>` | No | Custom headers to include in webhook requests |
+| `disabledResourceGroups` | `(publishing \| engagement \| messages \| contacts \| analytics \| ads \| telephony \| accounts \| billing \| webhooks \| commerce \| creator_campaigns \| money \| calendar \| files)[]` | No | Replaces the subscription's denylist. - Send an empty array to clear it and receive every event in `events` again. - Omit the field to leave the current denylist untouched. - Applies to events emitted after the update; already-queued events can still deliver for up to five minutes after they were enqueued. - With a restricted (zrk_) key, that key's own disabled groups are unioned back in either way, so it can neither clear nor widen a subscription past its own groups. |
+| `profileIds` | `string[]` | No | Replaces the subscription's profile allowlist. Applies to events emitted after the update. - Empty array: receive every profile again. - Omitted: the current list is left untouched. - Every id must be a profile in your team, otherwise the request fails with 404 `profile_not_found` and nothing changes. Sending the stored list back unchanged is accepted without re-validation, so an endpoint stays editable after a listed profile is deleted. |
+| `accountIds` | `string[]` | No | Replaces the subscription's account allowlist. - Send an empty array to receive every account again. - Omit the field to leave the current list untouched. - Every id must be an account in your team, otherwise the request fails with 404 `account_not_found` and nothing changes. - Sending the stored list back unchanged is accepted without re-validation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `webhook` | `object \| null` | No | Individual webhook configuration for receiving real-time notifications |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  secret?: string | null,
+  events?: string[] | null,
+  isActive?: boolean | null,
+  lastFiredAt?: string | null,
+  failureCount?: number | null,
+  customHeaders?: Record<string, string> | null,
+  disabledResourceGroups?: string[] | null,
+  profileIds?: string[] | null,
+  accountIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

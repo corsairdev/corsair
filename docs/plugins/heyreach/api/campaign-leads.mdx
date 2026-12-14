@@ -1,0 +1,247 @@
+---
+title: "HeyReach API: Campaign Leads"
+sidebarTitle: "Campaign Leads"
+description: "HeyReach API reference for Campaign Leads: 4 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMany
+
+`campaignLeads.addMany`
+
+Add leads to a campaign. Add up to 100 leads per request. If a LinkedIn account Idis specified in the AccountLeadPairs, that lead will be mapped to the accountin the campaign. Same as the **AddLeadsToCampaign** request, however this request returns counts for how many of the leads were added, how many were update and how many failed to be added.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.campaignLeads.addMany({
+	campaignId: 123,
+	accountLeadPairs: [{
+		linkedInAccountId: 1,
+		lead: {
+			firstName: 'Jane',
+			lastName: 'Doe',
+			location: 'London, United Kingdom',
+			summary: 'Northwind',
+			companyName: 'Northwind',
+			position: 'Customer kickoff',
+			about: 'Northwind',
+			emailAddress: 'jane.doe@northwind.test',
+			customUserFields: [{ name: 'Conference follow-up', value: 'Northwind' }],
+			profileUrl: 'https://www.linkedin.com/in/jane-doe',
+		},
+	}],
+	resumeFinishedCampaign: true,
+	resumePausedCampaign: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | — |
+| `accountLeadPairs` | `object[]` | Yes | — |
+| `resumeFinishedCampaign` | `boolean` | Yes | — |
+| `resumePausedCampaign` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accountLeadPairs full type">
+
+```text
+{
+  linkedInAccountId: number,
+  lead: {
+    firstName: string,
+    lastName: string,
+    location: string,
+    summary: string,
+    companyName: string,
+    position: string,
+    about: string,
+    emailAddress: string,
+    customUserFields: {
+      name: string,
+      value: string
+    }[],
+    profileUrl: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addedLeadsCount` | `number \| null` | No | — |
+| `updatedLeadsCount` | `number \| null` | No | — |
+| `failedLeadsCount` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`campaignLeads.list`
+
+Gets the leads that are in a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.campaignLeads.list({ campaignId: 123, offset: 0, limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `timeFrom` | `string` | No | — |
+| `timeTo` | `string` | No | — |
+| `timeFilter` | `CreationTime \| Everywhere \| LastActionTakenTime \| FailedTime \| LastActionTakenOrFailedTime` | No | — |
+| `statusFilter` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  linkedInUserProfileId?: string | null,
+  linkedInUserProfile?: {
+    linkedin_id?: string | null,
+    profileUrl?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    headline?: string | null,
+    imageUrl?: string | null,
+    location?: string | null,
+    companyName?: string | null,
+    companyUrl?: any | null | null,
+    position?: string | null,
+    about?: any | null | null,
+    connections?: number | null,
+    followers?: number | null,
+    emailAddress?: any | null | null
+  } | null,
+  lastActionTime?: string | null,
+  failedTime?: any | null | null,
+  creationTime?: string | null,
+  leadCampaignStatus?: string | null,
+  leadConnectionStatus?: string | null,
+  leadMessageStatus?: string | null,
+  errorCode?: any | null | null,
+  leadCampaignStatusMessage?: any | null | null,
+  linkedInSenderId?: number | null,
+  linkedInSenderFullName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`campaignLeads.stop`
+
+_Stops a lead in a campaign_.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.campaignLeads.stop({ campaignId: 123, leadMemberId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', leadUrl: 'https://northwind.test/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | Yes | — |
+| `leadMemberId` | `string` | Yes | — |
+| `leadUrl` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateCustomFields
+
+`campaignLeads.updateCustomFields`
+
+Update (upsert) custom fields on a lead in a campaign. Keys are field names, values are field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.campaignLeads.updateCustomFields({
+	campaignId: 123,
+	leadMemberIdOrUrl: 'https://northwind.test/callback',
+	customFields: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | — |
+| `leadMemberIdOrUrl` | `string` | Yes | — |
+| `customFields` | `Record<string, string \| null>` | Yes | Map of custom field names to values. Null or an empty string deletes a field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| null` | No | — |
+| `listId` | `number \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

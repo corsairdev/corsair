@@ -1,0 +1,395 @@
+---
+title: "Factorial API: Additional Compensations"
+sidebarTitle: "Additional Compensations"
+description: "Factorial API reference for Additional Compensations: 5 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`additionalCompensations.create`
+
+Creates an additional compensation for a contract version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.additionalCompensations.create({
+	contract_version_id: '10',
+	payroll_concept_id: '20',
+	amount_strategy_type: 'contracts_fixed_amount_strategy',
+	amount: 12300,
+	per_worked_day_definition: { calculation_source: 'REG', reference_time: 'REG' },
+	description: 'Performance bonus',
+	recurrence: 'monthly',
+	first_payment_on: '2026-02-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_version_id` | `string` | Yes | Target contract version id, refers to contracts/contract_versions endpoint. |
+| `payroll_concept_id` | `string` | Yes | Payroll concept id, refers to compensations/concepts endpoint. |
+| `amount_strategy_type` | `contracts_fixed_amount_strategy \| contracts_variable_amount_strategy \| contracts_per_worked_day_amount_strategy` | Yes | Amount strategy discriminator |
+| `amount` | `number` | No | Amount value (required for Fixed and PerWorkedDay strategies) |
+| `upper_limit` | `number` | No | Upper limit for Variable strategy (ignored for others) |
+| `per_worked_day_definition` | `object` | Yes | Definition object required when `amount_strategy_type = contracts_per_worked_day_amount_strategy`. Carries `calculation_source`, `reference_time`, `minimum_amount_of_hours_in_minutes`, `work_locations`, `timeoff_leave_type_ids`, and `eligible_days`. |
+| `description` | `string` | No | Free-text description |
+| `recurrence` | `monthly \| every_2_months \| every_3_months \| every_4_months \| every_5_months \| every_6_months \| every_7_months \| every_8_months \| every_9_months \| every_10_months \| every_11_months \| every_12_months` | No | Recurrence label. One of `monthly`, `every_2_months`, `every_3_months`, `every_4_months`, `every_5_months`, `every_6_months`, `every_7_months`, `every_8_months`, `every_9_months`, `every_10_months`, `every_11_months`, `every_12_months`. |
+| `first_payment_on` | `string` | No | Date of the first payment (must be on or after the contract version's effective month) |
+
+<AccordionGroup>
+<Accordion title="per_worked_day_definition full type">
+
+```text
+{
+  calculation_source: string,
+  reference_time: string,
+  minimum_amount_of_hours_in_minutes?: number,
+  work_locations?: string[],
+  timeoff_leave_type_ids?: string[],
+  eligible_days?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  contract_version_id?: string | null,
+  company_id?: string | null,
+  payroll_concept_id?: string | null,
+  employee_id?: string | null,
+  recurrence?: string | null,
+  first_payment_on?: string | null,
+  description?: string | null,
+  amount_strategy_type?: string | null,
+  amount_strategy_id?: string | null,
+  amount?: number | null,
+  upper_limit?: number | null,
+  per_worked_day_definition?: {
+    calculation_source?: string | null,
+    reference_time?: string | null,
+    minimum_amount_of_hours_in_minutes?: number | null,
+    work_locations?: string[] | null,
+    timeoff_leave_type_ids?: string[] | null,
+    eligible_days?: string[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`additionalCompensations.delete`
+
+Deletes an additional compensation. Cascades to the linked amount strategy and (when applicable) per-worked-day definition, and re-points any compensation policies that referenced the destroyed strategy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.additionalCompensations.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Additional compensation id to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  contract_version_id?: string | null,
+  company_id?: string | null,
+  payroll_concept_id?: string | null,
+  employee_id?: string | null,
+  recurrence?: string | null,
+  first_payment_on?: string | null,
+  description?: string | null,
+  amount_strategy_type?: string | null,
+  amount_strategy_id?: string | null,
+  amount?: number | null,
+  upper_limit?: number | null,
+  per_worked_day_definition?: {
+    calculation_source?: string | null,
+    reference_time?: string | null,
+    minimum_amount_of_hours_in_minutes?: number | null,
+    work_locations?: string[] | null,
+    timeoff_leave_type_ids?: string[] | null,
+    eligible_days?: string[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`additionalCompensations.get`
+
+Retrieves additional compensations. At least one of `ids`, `contract_version_ids`, `employee_ids`, or `payroll_concept_ids` must be supplied to scope the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.additionalCompensations.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Filter by additional compensation ids |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  contract_version_id?: string | null,
+  company_id?: string | null,
+  payroll_concept_id?: string | null,
+  employee_id?: string | null,
+  recurrence?: string | null,
+  first_payment_on?: string | null,
+  description?: string | null,
+  amount_strategy_type?: string | null,
+  amount_strategy_id?: string | null,
+  amount?: number | null,
+  upper_limit?: number | null,
+  per_worked_day_definition?: {
+    calculation_source?: string | null,
+    reference_time?: string | null,
+    minimum_amount_of_hours_in_minutes?: number | null,
+    work_locations?: string[] | null,
+    timeoff_leave_type_ids?: string[] | null,
+    eligible_days?: string[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`additionalCompensations.list`
+
+Retrieves additional compensations. At least one of `ids`, `contract_version_ids`, `employee_ids`, or `payroll_concept_ids` must be supplied to scope the response. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.additionalCompensations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by additional compensation ids |
+| `contract_version_ids` | `string[]` | No | Filter by contract version ids, refers to contracts/contract_versions endpoint. |
+| `employee_ids` | `string[]` | No | Filter by employee ids, refers to employees/employees endpoint. |
+| `payroll_concept_ids` | `string[]` | No | Filter by payroll concept ids, refers to compensations/concepts endpoint. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    contract_version_id?: string | null,
+    company_id?: string | null,
+    payroll_concept_id?: string | null,
+    employee_id?: string | null,
+    recurrence?: string | null,
+    first_payment_on?: string | null,
+    description?: string | null,
+    amount_strategy_type?: string | null,
+    amount_strategy_id?: string | null,
+    amount?: number | null,
+    upper_limit?: number | null,
+    per_worked_day_definition?: {
+      calculation_source?: string | null,
+      reference_time?: string | null,
+      minimum_amount_of_hours_in_minutes?: number | null,
+      work_locations?: string[] | null,
+      timeoff_leave_type_ids?: string[] | null,
+      eligible_days?: string[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`additionalCompensations.update`
+
+Updates an additional compensation. Identity fields (`contract_version_id`, `payroll_concept_id`, `company_id`) are immutable once created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.additionalCompensations.update({
+	id: '1',
+	amount_strategy_type: 'contracts_fixed_amount_strategy',
+	amount: 25000,
+	per_worked_day_definition: { calculation_source: 'REG', reference_time: 'REG' },
+	description: 'Updated bonus',
+	recurrence: 'monthly',
+	first_payment_on: '2026-02-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Additional compensation id |
+| `amount_strategy_type` | `contracts_fixed_amount_strategy \| contracts_variable_amount_strategy \| contracts_per_worked_day_amount_strategy` | No | Amount strategy discriminator |
+| `amount` | `number` | No | Updated amount value (Fixed and PerWorkedDay strategies) |
+| `upper_limit` | `number` | No | Updated upper limit (Variable strategy only) |
+| `per_worked_day_definition` | `object` | Yes | Definition object for PerWorkedDay strategies. Same shape as on create — replaces the previous definition when supplied. |
+| `description` | `string` | No | Free-text description |
+| `recurrence` | `monthly \| every_2_months \| every_3_months \| every_4_months \| every_5_months \| every_6_months \| every_7_months \| every_8_months \| every_9_months \| every_10_months \| every_11_months \| every_12_months` | No | Recurrence label. Same enum as on create. |
+| `first_payment_on` | `string` | No | Date of the first payment |
+
+<AccordionGroup>
+<Accordion title="per_worked_day_definition full type">
+
+```text
+{
+  calculation_source: string,
+  reference_time: string,
+  minimum_amount_of_hours_in_minutes?: number,
+  work_locations?: string[],
+  timeoff_leave_type_ids?: string[],
+  eligible_days?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  contract_version_id?: string | null,
+  company_id?: string | null,
+  payroll_concept_id?: string | null,
+  employee_id?: string | null,
+  recurrence?: string | null,
+  first_payment_on?: string | null,
+  description?: string | null,
+  amount_strategy_type?: string | null,
+  amount_strategy_id?: string | null,
+  amount?: number | null,
+  upper_limit?: number | null,
+  per_worked_day_definition?: {
+    calculation_source?: string | null,
+    reference_time?: string | null,
+    minimum_amount_of_hours_in_minutes?: number | null,
+    work_locations?: string[] | null,
+    timeoff_leave_type_ids?: string[] | null,
+    eligible_days?: string[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

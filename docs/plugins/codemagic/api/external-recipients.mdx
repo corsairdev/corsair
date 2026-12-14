@@ -1,0 +1,126 @@
+---
+title: "Codemagic API: External Recipients"
+sidebarTitle: "External Recipients"
+description: "Codemagic API reference for External Recipients: 3 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`externalRecipients.add`
+
+Registers email addresses outside the team as build notification recipients. Codemagic can email them build results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.externalRecipients.add({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	emails: ['ada@codemagic.io'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`externalRecipients.list`
+
+Lists the email addresses outside the team that get its build notifications; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.externalRecipients.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  confirmed_at?: string | null | null,
+  last_delivery_event?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`externalRecipients.remove`
+
+Removes the recipient from this team. An address that has not confirmed, or that bounced or unsubscribed, is retained internally so that removing and re-adding it cannot be used to send it repeated confirmation requests.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.externalRecipients.remove({ recipient_id: '65b1c2d3e4f5a60012b7c8e4', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

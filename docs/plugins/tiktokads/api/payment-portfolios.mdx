@@ -1,0 +1,365 @@
+---
+title: "TikTok Ads API: Payment Portfolios"
+sidebarTitle: "Payment Portfolios"
+description: "TikTok Ads API reference for Payment Portfolios: 6 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentPortfolios.create`
+
+Use this endpoint to create a Payment Portfolio. Permission scope: Payment Portfolio &gt; Write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.paymentPortfolios.create({
+	payment_portfolio_name: 'Northwind spring portfolio',
+	advertiser_ids: ['7012345678901234567', '7012345678901234567', '7012345678901234567'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_portfolio_name` | `string` | Yes | The name of the Payment Portfolio. |
+| `advertiser_ids` | `string[]` | Yes | The list of ad accounts that you want to link to the Payment Portfolio. You can only link ad accounts that belong to the same client as the Payment Portfolio. Max size: 20. - If the ad account belongs to a Business Center, you need to have Finance Manager or Admin access to the Business Center. |
+| `payment_portfolio_type` | `string` | No | The type of the Payment Portfolio. Enum values: - `SHARED`: Advanced Payment Portfolio. For Advanced Payment Portfolios, funds are centrally managed and jointly used by all linked ad accounts. Default value: `SHARED`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payment_portfolio_id?: any | null,
+  payment_portfolio_name?: any | null,
+  payment_portfolio_type?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdvertiser
+
+`paymentPortfolios.getAdvertiser`
+
+Use this endpoint to retrieve the list of ad accounts linked to a Payment Portfolio. Permission scope: Payment Portfolio &gt; Read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.paymentPortfolios.getAdvertiser({ payment_portfolio_id: '824b5b16-8a73-5a83-99ef-bd1d0cee72a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_portfolio_id` | `string` | Yes | The ID of the Payment Portfolio. To obtain a list of Payment Portfolio IDs, use /payment_portfolio/get/. |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: 1-50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_list?: (
+    {
+      advertiser_id?: any | null,
+      advertiser_name?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`paymentPortfolios.getUser`
+
+Use this endpoint to retrieve the list of users that have access to a Payment Portfolio. Permission scope: Payment Portfolio &gt; Read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.paymentPortfolios.getUser({ payment_portfolio_id: '824b5b16-8a73-5a83-99ef-bd1d0cee72a7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_portfolio_id` | `string` | Yes | The ID of the Payment Portfolio. To obtain a list of Payment Portfolio IDs, use /payment_portfolio/get/. |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: 1-50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: (
+    {
+      user_id?: any | null,
+      user_name?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentPortfolios.list`
+
+Use this endpoint to retrieve the list of Payment Portfolios that belong to the same client as the Business Center. Permission scope: Payment Portfolio &gt; Read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.paymentPortfolios.list({ bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | ID of a Business Center. By default, the response will include the Payment Portfolios that belong to the same client as the Business Center, even though some of them are not linked to the Business Center. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: 1-50. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  payment_portfolio_ids?: string[],
+  payment_portfolio_type?: string,
+  bc_related?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payment_portfolio_list?: (
+    {
+      payment_portfolio_id?: any | null,
+      payment_portfolio_name?: any | null,
+      payment_portfolio_type?: any | null,
+      linked_advertiser_account_count?: any | null,
+      user_count?: any | null,
+      cash_balance_list?: (
+        {
+          currency?: any | null,
+          amount?: any | null
+        } | null
+      )[] | null | null,
+      credit_line_allocation?: {
+        allocated_amount?: any | null,
+        used_amount?: any | null,
+        available_amount?: any | null,
+        min_allocation_percentage?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdvertiser
+
+`paymentPortfolios.updateAdvertiser`
+
+Use this endpoint to link an ad account to a Payment Portfolio. Permission scope: Payment Portfolio &gt; Write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.paymentPortfolios.updateAdvertiser({
+	payment_portfolio_id: '7012345678901230000',
+	advertiser_ids: ['7012345678901234567'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_portfolio_id` | `string` | Yes | The ID of the Advanced Payment Portfolio. To obtain a list of available Payment Portfolio IDs, use /payment_portfolio/get/ and filter for Payment Portfolios where the `payment_portfolio_type` is `SHARED`. |
+| `advertiser_ids` | `string[]` | Yes | The list of ad accounts that you want to link to the Payment Portfolio. You can only link ad accounts that belong to the same client as the Payment Portfolio. Max size: 20. - If the ad account belongs to a Business Center, you need to have Finance Manager or Admin access to the Business Center. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCreditLine
+
+`paymentPortfolios.updateCreditLine`
+
+Use this endpoint to allocate the credit line of a client to one or more Payment Portfolios. Permission scope: Payment Portfolio &gt; Write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.paymentPortfolios.updateCreditLine({
+	allocation_details: [{ payment_portfolio_id: '7012345678901230000', allocation_percentage: 1 }, { payment_portfolio_id: '7012345678901230000', allocation_percentage: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allocation_details` | `object[]` | Yes | The details of credit line allocation. Max size: 10. |
+
+<AccordionGroup>
+<Accordion title="allocation_details full type">
+
+```text
+{
+  payment_portfolio_id: string,
+  allocation_percentage: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

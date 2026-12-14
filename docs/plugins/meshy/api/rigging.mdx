@@ -1,0 +1,188 @@
+---
+title: "Meshy API: Rigging"
+sidebarTitle: "Rigging"
+description: "Meshy API reference for Rigging: 2 `meshy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`rigging.check`
+
+Creates a task that checks whether Meshy can rig and animate the model of one of your tasks, and which `animation_type` it fits, from the task's preview image. Returns `202` with the task object (`type` `rig-check`); read the answer in `output` with tasks.get when the task is SUCCEEDED. The check is optional: a Rigging task doesn't read it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.rigging.check({ input_task_id: '018a210d-8ba4-705c-b111-1f1776f7f578' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `input_task_id` | `string` | Yes | A `SUCCEEDED` task of yours, created with the API, that produced a 3D model with a preview image, such as Text to 3D, Image to 3D, Remesh or Retexture. A task that isn't yours or doesn't exist returns 400 (code `input_task_not_found`). A task that hasn't succeeded returns 400 (code `input_task_not_ready`). One with no preview image, such as Convert, returns 404 (code `input_task_unsupported`), as does one whose files were deleted (code `input_task_expired`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    riggable?: boolean | null,
+    animation_type?: string | null,
+    animatable?: boolean | null,
+    reasons?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`rigging.create`
+
+Adds a skeleton to a character model so it can be animated. Every rigged character also comes with a walking and a running animation. To animate the rig, pass the task's `id` to animations.create. Returns the task object (`type: rig`) with 202; read the result with tasks.get. Meshy checks the pose while the task runs: a model with no humanoid character, or one Meshy can't rig automatically, fails its task with the `task_error` code `model_not_riggable`, and Meshy refunds its credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.rigging.create({ input_task_id: '018a210d-8ba4-705c-b111-1f1776f7f578', height_meters: 1.8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `input_task_id` | `string` | No | A `SUCCEEDED` task of yours, created with the API, that produced a 3D model with a preview image, such as Text to 3D, Image to 3D, Remesh or Retexture. A task that isn't yours or doesn't exist returns 400 (code `input_task_not_found`). A task that hasn't succeeded returns 400 (code `input_task_not_ready`). One with no preview image, such as Convert, or Resize without `auto_size`, returns 404 (code `input_task_unsupported`), as does one whose files were deleted (code `input_task_expired`). The model can have at most 380,000 triangles (a quad counts as 2); if it has more, run Remesh with a `target_polycount` of 300,000 or less (150,000 or less with quad `topology`) first. A Meshy T3 Preview quad mesh keeps its quads in the rigged FBX file. Required unless `model_url` is sent. You can also send the `id` of a low-poly model, from `output.low_poly` on an Image to 3D, Multi-Image to 3D, or Text to 3D task. |
+| `model_url` | `string` | No | The character to rig, as a public URL whose path ends in `.glb`, or a data URI of a GLB file, up to 400 MB from a URL or 100 MB as a `data:` URI. The model can have at most 380,000 triangles (a quad counts as 2), and a model with more returns `400`; run Remesh with a `target_polycount` of 300,000 or less (150,000 or less with quad `topology`) first. A file over 100 MB with more than 10,000,000 faces also returns `400`. Faces are counted as triangles, and a mesh drawn more than once counts once per copy. A GLB over 100 MB must not use Draco compression. The character must face +Z, the glTF forward direction; one that faces another axis can get a wrong skeleton even when the task succeeds, or its task can fail. Required unless `input_task_id` is sent. |
+| `animation_type` | `biped \| quadruped` | No | The kind of character to rig, `biped` (a humanoid) or `quadruped` (a four-legged animal). A quadruped rig takes no `skeleton_template` or `include_fingers` set to `true` (each returns 400 `parameters_conflict`). |
+| `height_meters` | `number` | No | The model's height in meters. Meshy scales the rigged model to this height. Without it, or with 0, the model keeps its own size. A negative value returns 400. |
+| `skeleton_template` | `meshyrig \| mixamo \| ue5_mannequin \| max_biped \| unity_humanoid \| maya_human_ik \| blender_rigify_basic_human \| cc5_hd_neutral_base \| daz_genesis9` | No | The skeleton for the rigged character. If the model can't be rigged on it, the task fails. Animation tasks follow the rig's skeleton. Biped rigs only; a quadruped rig with it returns 400. |
+| `include_fingers` | `boolean` | No | Whether to add finger bones to the character's hands. A quadruped rig or a quad-topology input task returns 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    rigged_character_glb_url?: string | null | null,
+    rigged_character_fbx_url?: string | null | null,
+    basic_animations?: {
+      walking_glb_url?: string | null | null,
+      walking_fbx_url?: string | null | null,
+      walking_armature_glb_url?: string | null | null,
+      running_glb_url?: string | null | null,
+      running_fbx_url?: string | null | null,
+      running_armature_glb_url?: string | null | null
+    } | null | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

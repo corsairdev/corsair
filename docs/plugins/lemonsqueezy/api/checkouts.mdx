@@ -1,0 +1,299 @@
+---
+title: "Lemon Squeezy API: Checkouts"
+sidebarTitle: "Checkouts"
+description: "Lemon Squeezy API reference for Checkouts: 3 `lemonsqueezy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lemon Squeezy API reference](/plugins/lemonsqueezy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkouts.create`
+
+Create a checkout link for a variant and return its URL, with optional prefilled data, custom pricing and appearance
+
+**Risk:** `write`
+
+```ts
+await corsair.lemonsqueezy.api.checkouts.create({ storeId: 1, variantId: 1, checkoutData: { email: 'buyer@example.com' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `number` | Yes | The store the checkout belongs to. |
+| `variantId` | `number` | Yes | The variant to sell. Other variants of its product appear alongside it. |
+| `customPrice` | `number` | No | Override the variant price, in cents. Only valid for a pay-what-you-want product. |
+| `productOptions` | `Record<string, JsonValue>` | No | Overrides such as `name`, `description`, `redirect_url`, `receipt_button_text`, `receipt_link_url`, `receipt_thank_you_note` and `enabled_variants`. |
+| `checkoutOptions` | `Record<string, JsonValue>` | No | Appearance and behaviour such as `embed`, `media`, `logo`, `desc`, `discount`, `subscription_preview`, the `*_color` values and `locale`. |
+| `checkoutData` | `Record<string, JsonValue>` | No | Prefill and custom data such as `email`, `name`, `billing_address`, `tax_number`, `discount_code`, `custom` and `variant_quantities`. |
+| `expiresAt` | `string` | No | When the checkout link stops working, as an ISO 8601 date. |
+| `preview` | `boolean` | No | Return a preview checkout that cannot take a payment. |
+| `testMode` | `boolean` | No | Create a test-mode checkout. Defaults to the store mode. |
+
+The answer's `data.attributes.url` is the page to send a buyer to. `customPrice` is only valid for a pay-what-you-want product.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    variant_id?: number | null,
+    custom_price?: number | null,
+    product_options?: Record<string, JsonValue> | null,
+    checkout_options?: Record<string, JsonValue> | null,
+    checkout_data?: Record<string, JsonValue> | null,
+    expires_at?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`checkouts.get`
+
+Read one checkout, with its options and prefilled data
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.checkouts.get({ checkoutId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutId` | `string` | Yes | The checkout id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `Record<string, JsonValue>` | No | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    variant_id?: number | null,
+    custom_price?: number | null,
+    product_options?: Record<string, JsonValue> | null,
+    checkout_options?: Record<string, JsonValue> | null,
+    checkout_data?: Record<string, JsonValue> | null,
+    expires_at?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkouts.list`
+
+List checkouts, filtered by store or variant
+
+**Risk:** `read`
+
+```ts
+await corsair.lemonsqueezy.api.checkouts.list({ storeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | The page to read, starting at 1. |
+| `pageSize` | `number` | No | Items per page. Lemon Squeezy caps this at 100. |
+| `sort` | `string` | No | Field to sort by, prefixed with `-` for descending, such as `-createdAt`. The allowed fields differ per resource; an unsupported one answers 400. |
+| `include` | `string[]` | No | Related resources to embed, such as ["subscription-items"]. They arrive in the answer's `included` array. |
+| `storeId` | `number` | No | Only checkouts in this store. |
+| `variantId` | `number` | No | Only checkouts for this variant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | Yes | — |
+| `jsonapi` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    store_id?: number | null,
+    variant_id?: number | null,
+    custom_price?: number | null,
+    product_options?: Record<string, JsonValue> | null,
+    checkout_options?: Record<string, JsonValue> | null,
+    checkout_data?: Record<string, JsonValue> | null,
+    expires_at?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    test_mode?: boolean | null
+  },
+  relationships?: Record<string, {
+    links?: {
+      related?: string | null,
+      self?: string | null
+    } | null
+  }>,
+  links?: {
+    self?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page: {
+    currentPage: number,
+    from?: number | null,
+    lastPage: number,
+    perPage: number,
+    to?: number | null,
+    total?: number | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

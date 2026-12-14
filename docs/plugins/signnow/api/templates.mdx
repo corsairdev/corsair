@@ -1,0 +1,564 @@
+---
+title: "SignNow API: Templates"
+sidebarTitle: "Templates"
+description: "SignNow API reference for Templates: 9 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkinvite.create
+
+`templates.bulkinvite.create`
+
+Bulk invite (POST /template/&#123;document_id&#125;/bulkinvite).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.templates.bulkinvite.create({ document_id: '3cd9758f093545089954894be9da90af210741b0', file: 'Quarterly planning', folder_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `any` | Yes | Unique ID of the template. |
+| `file` | `any` | Yes | A CSV file with a list of roles, email addresses, and document names. |
+| `folder_id` | `string` | Yes | ID of the folder to store the documents in. To find the ID, use [`GET /user/folder`](/docs/folder/operations/get-all-folders). |
+| `subject` | `string` | No | Custom email subject for all signers. |
+| `email_message` | `string` | No | Custom email message for all signers. |
+| `client_timestamp` | `number` | No | The timestamp in UNIX code. |
+| `signature_type` | `string` | No | Type of QES signature requested from signers. Possible values: `eideasy`, `eideasy-pdf`, `nom151`. Available to members of an organization with QES settings enabled. For more information, see the [QES user guide](/docs/qualified-electronic-signature). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the bulk invite job. Always `job queued`. |
+
+
+
+---
+
+## copies.list
+
+`templates.copies.list`
+
+Get list of documents from template.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.templates.copies.list({ template_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_by` | `any` | No | Field to sort documents by. Possible values: `updated`, `created`, `document_name`. |
+| `sort_order` | `any` | No | Sort the list in ascending or descending order. Possible values: `asc`, `desc`. |
+| `page` | `any` | No | Page number to view. |
+| `per_page` | `any` | No | Number of documents per page. |
+| `filters[signing_status]` | `any` | No | Signing status to filter documents by. Possible values: `waiting-for-me`, `waiting-for-others`, `signed`, `pending`, `has-invites`, `expired`. |
+| `filters[entity_labels]` | `any` | No | Label to filter documents by. Possible values: `declined` (the invite was declined), `undelivered` (the invite email wasn't delivered). You can use both values together. |
+| `search_key` | `any` | No | Search by a key word, part of word, or phrase. |
+| `search_by` | `any` | No | Field to search by. Possible values: `document-name`, `signer-email`, `inviter-email`, `document-text`, `document-id`. |
+| `exclude` | `any` | No | Entities to exclude from the response. Possible value: `doc-from-dg` (documents that are in document groups). |
+| `template_id` | `any` | Yes | The ID of the template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Documents created from the template. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  owner?: string | null,
+  roles?: {
+    name?: string | null,
+    unique_id?: string | null,
+    signing_order?: number | null
+  }[] | null,
+  seals?: any[] | null,
+  texts?: any[] | null,
+  checks?: any[] | null,
+  fields?: {
+    id?: string | null,
+    role?: string | null,
+    type?: string | null,
+    role_id?: string | null,
+    field_id?: string | null,
+    fulfiller?: string | null,
+    element_id?: string | null,
+    originator?: string | null,
+    json_attributes?: {
+      x?: number | null,
+      y?: number | null,
+      bold?: boolean | null,
+      font?: string | null,
+      name?: string | null,
+      size?: number | null,
+      align?: string | null,
+      color?: string | null,
+      label?: string | null,
+      width?: number | null,
+      height?: number | null,
+      italic?: boolean | null,
+      valign?: string | null,
+      required?: boolean | null,
+      font_size?: number | null,
+      max_chars?: number | null,
+      max_lines?: number | null,
+      underline?: boolean | null,
+      arrangement?: string | null,
+      page_number?: number | null,
+      stretch_mode?: string | null,
+      validator_id?: string | null,
+      allowed_types?: string[] | null,
+      prefilled_text?: string | null,
+      lock_to_sign_date?: boolean | null,
+      prefill_content_type?: string | null
+    } | null,
+    field_request_id?: string | null,
+    template_field_id?: string | null,
+    field_request_canceled?: boolean | null
+  }[] | null,
+  created?: number | null,
+  inserts?: any[] | null,
+  updated?: number | null,
+  user_id?: string | null,
+  requests?: {
+  }[] | null,
+  settings?: Record<string, boolean> | null,
+  parent_id?: string | null,
+  thumbnail?: {
+    large?: string | null,
+    small?: string | null,
+    medium?: string | null
+  } | null,
+  page_count?: number | null,
+  signatures?: {
+  }[] | null,
+  attachments?: {
+    x?: number | null,
+    y?: number | null,
+    id?: string | null,
+    width?: number | null,
+    height?: number | null,
+    created?: number | null,
+    user_id?: string | null,
+    filename?: string | null,
+    file_size?: number | null,
+    file_type?: number | null,
+    mime_type?: string | null,
+    line_height?: string | null,
+    page_number?: number | null,
+    json_attributes?: string | null,
+    original_attachment_name?: string | null
+  }[] | null,
+  radiobuttons?: any[] | null,
+  viewer_roles?: {
+  }[] | null,
+  document_name?: string | null,
+  entity_labels?: any[] | null,
+  field_invites?: {
+    id?: string | null,
+    role?: string | null,
+    email?: string | null,
+    status?: string | null,
+    created?: number | null,
+    role_id?: string | null,
+    updated?: number | null,
+    declined?: {
+    }[] | null,
+    reassign?: boolean | null,
+    reminder?: boolean | null,
+    compliance?: {
+      cfr?: string | null
+    } | null,
+    id_verified?: string | null,
+    is_embedded?: boolean | null,
+    delivery_type?: string | null,
+    password_type?: string | null,
+    signature_type?: string | null,
+    signer_user_id?: string | null,
+    expiration_time?: number | null,
+    is_draft_exists?: boolean | null,
+    password_method?: string | null,
+    payment_request?: {
+    } | null,
+    is_full_declined?: boolean | null,
+    sms_sent_statuses?: any[] | null,
+    is_document_locked?: boolean | null,
+    password_protected?: boolean | null,
+    email_sent_statuses?: {
+      status?: string | null,
+      created_at?: number | null,
+      last_reaction_at?: number | null
+    }[] | null,
+    force_new_signature?: boolean | null,
+    signer_phone_invite?: string | null,
+    decline_by_signature?: string | null,
+    signing_instructions?: boolean | null,
+    electronic_consent_id?: string | null,
+    prefill_signature_name?: boolean | null,
+    id_verification_required?: string | null,
+    electronic_consent_required?: number | null,
+    required_preset_signature_name?: boolean | null
+  }[] | null,
+  recently_used?: number | null,
+  approver_roles?: any[] | null,
+  notary_invites?: any[] | null,
+  origin_user_id?: string | null,
+  routing_details?: {
+    cc?: {
+    }[] | null,
+    id?: string | null,
+    data?: {
+      name?: string | null,
+      role_id?: string | null,
+      reassign?: boolean | null,
+      reminder?: {
+        remind_after?: number | null,
+        remind_before?: number | null,
+        remind_repeat?: number | null
+      } | null,
+      attributes?: {
+      } | null,
+      inviter_role?: boolean | null,
+      phone_invite?: string | null,
+      default_email?: string | null,
+      delivery_type?: string | null,
+      signing_order?: number | null,
+      expiration_days?: number | null,
+      decline_by_signature?: boolean | null
+    }[] | null,
+    cc_step?: {
+    }[] | null,
+    created?: number | null,
+    updated?: number | null,
+    viewers?: {
+    }[] | null,
+    approvers?: any[] | null,
+    invite_link_instructions?: string | null
+  }[] | null,
+  field_validators?: {
+    id?: string | null,
+    name?: string | null,
+    scope?: string | null,
+    description?: string | null,
+    error_message?: string | null,
+    regex_expression?: string | null,
+    display_json_attributes?: {
+      common?: boolean | null,
+      disabled?: boolean | null,
+      web_locale_key?: string | null,
+      web_short_name?: string | null,
+      web_description?: string | null,
+      text_field_order?: number | null,
+      date_time_field_order?: number | null
+    } | null
+  }[] | null,
+  original_filename?: string | null,
+  origin_document_id?: string | null,
+  document_group_info?: {
+    invite_id?: string | null,
+    invite_status?: string | null,
+    document_group_id?: string | null,
+    document_group_name?: string | null
+  } | null,
+  enumeration_options?: {
+  }[] | null,
+  viewer_field_invites?: {
+  }[] | null,
+  approver_field_invites?: any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copyDocumentFromTemplate
+
+`templates.copyDocumentFromTemplate`
+
+Create document from template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.templates.copyDocumentFromTemplate({ template_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | ID of the template. |
+| `document_name` | `string` | No | Name of the new document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the created document. |
+| `name` | `string \| null` | No | Name of the created document. |
+
+
+
+---
+
+## copyDuplicateATemplate
+
+`templates.copyDuplicateATemplate`
+
+Duplicate a template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.templates.copyDuplicateATemplate({ template_id: '3cd9758f093545089954894be9da90af210741b0', template_name: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | ID of the source template. |
+| `folder_id` | `string` | No | ID of the folder where the new template copy must be saved. If not specified, the new template will be saved to a Template folder. |
+| `template_name` | `string` | Yes | The new template name. |
+| `clear_recipient_details` | `boolean` | No | Whether or not to overwrite the recipients roles and actions in the template. `True` - yes, delete the recipients details from the template copy, `false` - no overwriting, use the recipients' details from the source template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created template. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`templates.create`
+
+Create template (POST /template).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.templates.create({ document_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | ID of the document to create the template from. |
+| `document_name` | `string` | No | Name of the template. Max: `255` characters; longer names are cut to `255`. Default: the name of the source document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the created template. |
+
+
+
+---
+
+## roles.create
+
+`templates.roles.create`
+
+Share template (POST /v2/templates/&#123;template_id&#125;/roles).
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.templates.roles.create({ template_id: '3cd9758f093545089954894be9da90af210741b0', role: 'viewer', email: 'recipient@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | ID of the template. |
+| `role` | `viewer \| sender \| editor` | Yes | The role assigned to the user. Allowed values: `viewer`, `sender`, `editor`. |
+| `email` | `string` | Yes | The email address of the user you want to share the template with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the user with whom the template has been shared. |
+| `role` | `string \| null` | No | Role of the user: `viewer`, `sender`, or `editor`. |
+| `email` | `string \| null` | No | Email of the user with whom the template has been shared. |
+
+
+
+---
+
+## roles.delete
+
+`templates.roles.delete`
+
+Remove access to template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.templates.roles.delete({ template_id: '3cd9758f093545089954894be9da90af210741b0', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | ID of the template. |
+| `user_id` | `any` | Yes | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## roles.get
+
+`templates.roles.get`
+
+Get user role for template.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.templates.roles.get({ template_id: '3cd9758f093545089954894be9da90af210741b0', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | ID of the template. |
+| `user_id` | `any` | Yes | ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Role of the user for the template. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  role?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.update
+
+`templates.roles.update`
+
+Update role for template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.templates.roles.update({ template_id: '3cd9758f093545089954894be9da90af210741b0', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420', role: 'viewer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `any` | Yes | ID of the template. |
+| `user_id` | `any` | Yes | ID of the user. |
+| `role` | `viewer \| sender \| editor` | Yes | The role assigned to the user. Allowed values: `viewer`, `sender`, `editor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the user. |
+| `role` | `string \| null` | No | New role of the user for the template: `viewer`, `sender`, or `editor`. |
+| `email` | `string \| null` | No | Email address of the user. |
+
+
+
+---
+

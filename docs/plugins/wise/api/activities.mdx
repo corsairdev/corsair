@@ -1,0 +1,71 @@
+---
+title: "Wise API: Activities"
+sidebarTitle: "Activities"
+description: "Wise API reference for Activities: 1 `wise.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Wise API reference](/plugins/wise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`activities.list`
+
+List Activities for a Profile. Wise GET /profiles/&#123;profileId&#125;/activities.
+
+**Risk:** `read`
+
+```ts
+await corsair.wise.api.activities.list({ profileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `number` | Yes | The unique identifier of the profile. |
+| `monetaryResourceType` | `ACCRUAL_CHARGE \| ACQUIRING_PAYMENT \| ASSETS_WITHDRAWAL \| BALANCE_CASHBACK \| BALANCE_INTEREST \| BALANCE_TRANSACTION \| BANK_DETAILS_ORDER \| BATCH_TRANSFER \| CARD_CASHBACK \| CARD_ORDER \| CARD_TRANSACTION \| DIRECT_DEBIT_INSTRUCTION \| DIRECT_DEBIT_TRANSACTION \| FEE_REFUND \| INCIDENT_REFUND \| INCORPORATION_ORDER \| OPERATIONAL_TRANSACTION \| PAYMENT_REQUEST \| REWARD \| REWARDS_REDEMPTION \| SEND_ORDER \| SEND_ORDER_EXECUTION \| TRANSFER` | No | Type of Activity Monetary Resource. |
+| `status` | `REQUIRES_ATTENTION \| IN_PROGRESS \| UPCOMING \| COMPLETED \| CANCELLED` | No | Status of the Activity. - `REQUIRES_ATTENTION` - Requires an end user attention. - `IN_PROGRESS` - Indicates that this activity has yet to be completed. (Example: In progress Top Up) - `UPCOMING` - Indicates that this activity is scheduled to happen in the future. By default these activities will only be shown 2 days before the date. (Example: A scheduled transfer) - `COMPLETED` - Indicates that this activity is at its end state. (Example: A completed Top Up) - `CANCELLED` - Indicates that this activity is cancelled. (Example: A Top Up is cancelled) |
+| `since` | `string` | No | Filter activity list after a certain timestamp. Use ISO 8601 format. |
+| `until` | `string` | No | Filter activity list until a certain timestamp. Use ISO 8601 format. |
+| `nextCursor` | `string` | No | Pagination cursor returned from a previous response. Use the `cursor` value from the response to fetch the next page of activities. |
+| `size` | `number` | No | Desired size of query. Min 1, max 100, and default value is 10 if not specified. |
+| `correlationId` | `string` | No | Optional UUID for correlating requests across systems. If provided, Wise echoes it back in the response. Maximum 36 characters. [Learn more](https://docs.wise.com/guides/developer/headers/correlation-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null \| null` | No | Pagination cursor. Pass this value as the `nextCursor` query parameter to fetch the next page of results. Returns `null` when there are no more pages. |
+| `activities` | `object[] \| null` | No | Array of activity objects. |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  resource?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  title?: string | null,
+  description?: string | null,
+  primaryAmount?: string | null,
+  secondaryAmount?: string | null,
+  status?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

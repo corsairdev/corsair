@@ -415,3 +415,104 @@ describe('error handlers', () => {
 		});
 	});
 });
+
+describe('managed auth (Corsair X app through Hub)', () => {
+	const hub = {
+		apiUrl: 'https://hub.test',
+		projectApiKey: 'ck_prod_test',
+		signingSecret: 'sec',
+	};
+	const now = () => Math.floor(Date.now() / 1000);
+
+	it('accepts managed with the same account field as oauth_2', () => {
+		const plugin = twitter({ authType: 'managed' });
+		expect(plugin.options?.authType).toBe('managed');
+		expect(plugin.authConfig?.managed.account).toEqual(['for_user_id']);
+	});
+
+	it('returns a fresh Hub-issued token without calling anything', async () => {
+		const { keys, writes } = oauthKeys({
+			accessToken: 'managed-access',
+			expiresAt: String(now() + 3600),
+			refreshToken: 'managed-refresh',
+		});
+		const { fetchMock } = mockFetch();
+		await expect(
+			keyBuilderOf(twitter({ authType: 'managed' }))(
+				{ authType: 'managed', keys, hub, tenantId: 't-managed' },
+				'endpoint',
+			),
+		).resolves.toBe('managed-access');
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(writes).toEqual([]);
+	});
+
+	it('refreshes an expired token through Hub as twitter and keeps the rotated refresh token', async () => {
+		const { keys, state } = oauthKeys({
+			accessToken: 'old-access',
+			expiresAt: String(now() - 60),
+			refreshToken: 'old-refresh',
+		});
+		const { sent } = mockFetch({
+			body: {
+				access_token: 'hub-access',
+				refresh_token: 'hub-refresh',
+				expires_in: 7200,
+			},
+		});
+		await expect(
+			keyBuilderOf(twitter({ authType: 'managed' }))(
+				{ authType: 'managed', keys, hub, tenantId: 't-managed' },
+				'endpoint',
+			),
+		).resolves.toBe('hub-access');
+		expect(sent).toHaveLength(1);
+		expect(sent[0]!.url).toBe('https://hub.test/oauth/refresh');
+		expect(sent[0]!.body).toEqual({
+			plugin: 'twitter',
+			tenantId: 't-managed',
+			refresh_token: 'old-refresh',
+		});
+		// X rotates refresh tokens: only the new one works from now on.
+		expect(state.refreshToken).toBe('hub-refresh');
+		expect(state.accessToken).toBe('hub-access');
+	});
+
+	it('needs Hub config', async () => {
+		const { keys } = oauthKeys({
+			accessToken: 'managed-access',
+			expiresAt: String(now() + 3600),
+			refreshToken: 'managed-refresh',
+		});
+		await expect(
+			keyBuilderOf(twitter({ authType: 'managed' }))(
+				{ authType: 'managed', keys, tenantId: 't-managed' },
+				'endpoint',
+			),
+		).rejects.toThrow('[auth-missing:twitter:managed]');
+	});
+
+	it('refuses an app-only route before reading or refreshing the user token', async () => {
+		const { keys, writes, state } = oauthKeys({
+			accessToken: 'old-access',
+			expiresAt: String(now() - 60),
+			refreshToken: 'refresh-1',
+		});
+		const { fetchMock } = mockFetch();
+		await expect(
+			keyBuilderOf(twitter({ authType: 'managed' }))(
+				{
+					authType: 'managed',
+					keys,
+					hub,
+					tenantId: 't-guard',
+					meteredOperationId: 'usage.get',
+				},
+				'endpoint',
+			),
+		).rejects.toThrow(/app-only auth on usage\.get/);
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(writes).toEqual([]);
+		expect(state.refreshToken).toBe('refresh-1');
+	});
+});

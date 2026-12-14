@@ -1,0 +1,612 @@
+---
+title: "SHOPLINE API: Markets"
+sidebarTitle: "Markets"
+description: "SHOPLINE API reference for Markets: 11 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addProductsToTheMarket
+
+`markets.addProductsToTheMarket`
+
+Add products to a specific market in bulk. Required access scope * `write_products`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.markets.addProductsToTheMarket({
+	markets_id: '5703943240925324252',
+	product_ids: ['5703943240925324252'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markets_id` | `string` | Yes | The unique identifier for the market. Maximum length：64 |
+| `product_ids` | `string[]` | Yes | The IDs of the products to be added. Maximum size: 50 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_ids?: string[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMarketLocationInventoryConfiguration
+
+`markets.getMarketLocationInventoryConfiguration`
+
+Get inventory location configurations for one or more markets, including whether market inventory is enabled and the list of specified inventory location IDs. Required access scope * `read_inventory`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.markets.getMarketLocationInventoryConfiguration({ market_ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market_ids` | `string` | Yes | A list of market IDs, with multiple IDs separated by commas. Supports a maximum of 50 IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  market_locations?: {
+    enable_market_inventory?: boolean | null,
+    location_ids?: string[] | null,
+    market_id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMarketsPublishedProducts
+
+`markets.getMarketsPublishedProducts`
+
+Get a list of published product details for a specified market. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.markets.getMarketsPublishedProducts({ markets_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | The maximum number of product IDs to be returned in the query. Value range: 1-250 Default value: `50` |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `markets_id` | `string` | Yes | The unique identifier for a market. Maximum length：64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_ids?: string[] | null,
+  products_count?: number | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## marketCurrencyUpdate
+
+`markets.marketCurrencyUpdate`
+
+market-currency-update. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_markets`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.markets.marketCurrencyUpdate({ id: '5703943240925324252', exchange_rate: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Market unique logo |
+| `exchange_rate` | `string` | Yes | Exchange rate |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryMarketList
+
+`markets.queryMarketList`
+
+Query markets (https://help.shopline.com/hc/en-001/articles/27936284578585-Markets-Management-Overview) created for the store. Required access scope * `read_markets`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.markets.queryMarketList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum query quantity limit for markets. Default value：`50` Value range：0-100 |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  markets?: {
+    enabled?: boolean | null,
+    market_id?: string | null,
+    market_name?: string | null,
+    price_list?: {
+      parent?: {
+        adjustment?: {
+          type?: string | null,
+          value?: number | null
+        } | null
+      } | null
+    } | null,
+    primary?: boolean | null,
+    regions?: {
+      code?: string | null,
+      currency?: {
+        currency_code?: string | null
+      } | null
+    }[] | null,
+    web_presence?: {
+      alternate_locales?: string[] | null,
+      default_locale?: string | null,
+      root_urls?: {
+        url?: string | null,
+        locale?: string | null
+      }[] | null,
+      subfolder_suffix?: string | null
+    } | null,
+    currency_settings?: {
+      base_currency?: {
+        auto_exchange_rate?: boolean | null,
+        currency_code?: string | null,
+        currency_name?: string | null,
+        exchange_rate?: string | null,
+        rate_updated_at?: string | null
+      } | null,
+      local_currencies?: boolean | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryTheMarketPriceOfTheVariant
+
+`markets.queryTheMarketPriceOfTheVariant`
+
+Get the product variant prices in the markets corresponding to specific countries or regions. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.markets.queryTheMarketPriceOfTheVariant({ country_codes: 'example', variant_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_codes` | `string` | Yes | A list of two-letter country or region codes that follow the [ISO 3166-1](https://www.iso.org/iso-3166-country-codes.html) standard, used to identify a specific market's country or region, with multiple codes separated by commas. Supports a maximum of 10 codes. |
+| `variant_id` | `string` | Yes | The unique identifier for a variant. Maximum length：64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  market_prices?: {
+    country_code?: string | null,
+    market_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryTheMarketPriceRangesOfTheProduct
+
+`markets.queryTheMarketPriceRangesOfTheProduct`
+
+Get the product price ranges in the markets corresponding to specific countries or regions. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.markets.queryTheMarketPriceRangesOfTheProduct({ product_id: '5703943240925324252', country_codes: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The unique identifier for the product. Maximum length：64 |
+| `country_codes` | `string` | Yes | A list of two-letter country or region codes that follow the [ISO 3166-1](https://www.iso.org/iso-3166-country-codes.html) standard, used to identify a specific market's country or region, with multiple codes separated by commas. Supports a maximum of 10 codes. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  market_prices?: {
+    country_code?: string | null,
+    max_market_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null,
+    min_market_price?: {
+      amount?: string | null,
+      currency_code?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryTheMarketPublishedOfTheProduct
+
+`markets.queryTheMarketPublishedOfTheProduct`
+
+Get the publication status of the product in the markets corresponding to specific countries or regions. Required access scope * `read_products`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.markets.queryTheMarketPublishedOfTheProduct({ product_id: '5703943240925324252', country_codes: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The unique identifier for the product. Maximum length：64 |
+| `country_codes` | `string` | Yes | A list of two-letter country or region codes that follow the [ISO 3166-1](https://www.iso.org/iso-3166-country-codes.html) standard, used to identify a specific market's country or region, with multiple codes separated by commas. Supports a maximum of 10 codes. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  markets?: {
+    country_code?: string | null,
+    published?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMarketProducts
+
+`markets.removeMarketProducts`
+
+Remove products from a specific market in bulk. Required access scope * `write_products`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.markets.removeMarketProducts({
+	markets_id: '5703943240925324252',
+	product_ids: ['5703943240925324252'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markets_id` | `string` | Yes | The unique identifier for the market. Maximum length：64 |
+| `product_ids` | `string[]` | Yes | The IDs of the products to be removed. Maximum size: 50 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product_ids?: string[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## returnsAMarketResourceById
+
+`markets.returnsAMarketResourceById`
+
+returns-a-market-resource-by-id. SHOPLINE applies this operation to the authenticated store. Required access scope * `read_markets`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.markets.returnsAMarketResourceById({ id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Market unique ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  market?: {
+    market_id?: string | null,
+    market_name?: string | null,
+    price_list?: {
+      parent?: {
+        adjustment?: {
+          type?: string | null,
+          value?: number | null
+        } | null
+      } | null
+    } | null,
+    primary?: boolean | null,
+    regions?: {
+      code?: string | null,
+      currency?: {
+        currency_code?: string | null
+      } | null
+    }[] | null,
+    web_presence?: {
+      default_locale?: string | null,
+      root_urls?: {
+        locale?: string | null,
+        url?: string | null
+      }[] | null,
+      subfolder_suffix?: string | null,
+      alternate_locales?: string[] | null
+    } | null,
+    currency_settings?: {
+      base_currency?: {
+        currency_code?: string | null,
+        currency_name?: string | null,
+        exchange_rate?: string | null,
+        rate_updated_at?: string | null,
+        auto_exchange_rate?: boolean | null
+      } | null,
+      local_currencies?: boolean | null
+    } | null,
+    enabled?: boolean | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMarketLocationInventoryConfiguration
+
+`markets.updateMarketLocationInventoryConfiguration`
+
+Update inventory location configurations for a specified market, including whether market inventory is enabled and the list of specified inventory location IDs. Required access scope * `write_inventory`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.markets.updateMarketLocationInventoryConfiguration({ enable_market_inventory: true, market_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enable_market_inventory` | `boolean` | Yes | Whether to enable market inventory. - `true`: Enable market inventory. For products configured under the market's **Products and pricing** settings in the [SHOPLINE Admin](https://admin.myshopline.com/), use the specified inventory locations to calculate sellable inventory quantities. - `false`: Disable market inventory. For products configured under the market's **Products and pricing** settings in the [SHOPLINE Admin](https://admin.myshopline.com/), use all available inventory locations to calculate sellable inventory quantities. Default value: `false` |
+| `location_ids` | `string[]` | No | A list of available inventory location IDs for the market, valid only when market inventory is enabled. |
+| `market_id` | `string` | Yes | The unique identifier for the market. Maximum length：64 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  market_location?: {
+    enable_market_inventory?: boolean | null,
+    location_ids?: string[] | null,
+    market_id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

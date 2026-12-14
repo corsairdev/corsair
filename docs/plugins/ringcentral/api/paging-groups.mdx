@@ -1,0 +1,216 @@
+---
+title: "RingCentral API: Paging Groups"
+sidebarTitle: "Paging Groups"
+description: "RingCentral API reference for Paging Groups: 3 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignMembers
+
+`pagingGroups.assignMembers`
+
+Assign Paging Group Users and Devices. Adds and/or removes paging group users and devices. It changes who can page and who is paged. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.pagingGroups.assignMembers({
+	accountId: '~',
+	pagingOnlyGroupId: '1394795004',
+	addedUserIds: ['62264425016'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `pagingOnlyGroupId` | `string` | Yes | Internal identifier of a paging group |
+| `addedUserIds` | `string[]` | No | List of users that will be allowed to page a group specified |
+| `removedUserIds` | `string[]` | No | List of users that will be disallowed to page a group specified |
+| `addedDeviceIds` | `string[]` | No | List of account devices that will be assigned to a paging group specified |
+| `removedDeviceIds` | `string[]` | No | List of account devices that will be unassigned from a paging group specified |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## listDevices
+
+`pagingGroups.listDevices`
+
+Get Paging Group Devices. Returns a list of paging devices assigned to this group. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.pagingGroups.listDevices({ accountId: '~', pagingOnlyGroupId: '1394795004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `pagingOnlyGroupId` | `string` | Yes | Internal identifier of a paging group |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are accepted |
+| `perPage` | `number` | No | Indicates a page size (number of items) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a list of devices assigned to the paging only group |
+| `records` | `object[] \| null` | No | List of paging devices assigned to this group |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`pagingGroups.listUsers`
+
+Get Paging Group Users. Returns a list of users allowed to page this group. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.pagingGroups.listUsers({ accountId: '~', pagingOnlyGroupId: '1394795004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `pagingOnlyGroupId` | `string` | Yes | Internal identifier of a paging group |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are accepted |
+| `perPage` | `number` | No | Indicates a page size (number of items) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a list of users allowed to page the Paging Only group |
+| `records` | `object[] \| null` | No | List of users allowed to page the Paging Only group |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  extensionNumber?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

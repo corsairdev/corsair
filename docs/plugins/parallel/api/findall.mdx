@@ -1,0 +1,608 @@
+---
+title: "Parallel API: Findall"
+sidebarTitle: "Findall"
+description: "Parallel API reference for Findall: 9 `parallel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Parallel API reference](/plugins/parallel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`findall.cancel`
+
+Cancel a FindAll run
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.parallel.api.findall.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `findall_id` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## createRun
+
+`findall.createRun`
+
+Create a FindAll run
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.findall.createRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objective` | `string` | Yes | — |
+| `entity_type` | `string` | Yes | — |
+| `match_conditions` | `object[]` | Yes | — |
+| `generator` | `base \| core \| pro \| preview` | Yes | — |
+| `match_limit` | `number` | Yes | — |
+| `exclude_list` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `memory_scope_key` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="match_conditions full type">
+
+```text
+{
+  name: string,
+  description: string
+}[]
+```
+</Accordion>
+
+<Accordion title="exclude_list full type">
+
+```text
+{
+  name: string,
+  url: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  event_types?: (findall.candidate.generated | findall.candidate.matched | findall.candidate.enriched | findall.run.completed | findall.run.cancelled | findall.run.failed)[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `findall_id` | `string` | Yes | — |
+| `generator` | `base \| core \| pro \| preview \| string` | Yes | — |
+| `status` | `object` | Yes | — |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  status: queued | action_required | running | completed | failed | cancelling | cancelled | string,
+  is_active: boolean,
+  metrics: {
+    generated_candidates_count?: number,
+    matched_candidates_count?: number
+  },
+  termination_reason?: low_match_rate | match_limit_met | candidates_exhausted | user_cancelled | error_occurred | timeout | insufficient_funds | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrich
+
+`findall.enrich`
+
+Enrich a FindAll run
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.findall.enrich({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `findall_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  processor?: string,
+  output_schema: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  },
+  mcp_servers?: {
+    type?: url,
+    url: string,
+    name: string,
+    headers?: Record<string, string> | null,
+    allowed_tools?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objective` | `string` | Yes | — |
+| `entity_type` | `string` | Yes | — |
+| `match_conditions` | `object[]` | Yes | — |
+| `enrichments` | `object[] \| null` | No | — |
+| `generator` | `base \| core \| pro \| preview \| string` | No | — |
+| `match_limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="match_conditions full type">
+
+```text
+{
+  name: string,
+  description: string
+}[]
+```
+</Accordion>
+
+<Accordion title="enrichments full type">
+
+```text
+{
+  processor?: string,
+  output_schema: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  },
+  mcp_servers?: {
+    type?: url,
+    url: string,
+    name: string,
+    headers?: Record<string, string> | null,
+    allowed_tools?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entitySearch
+
+`findall.entitySearch`
+
+Search for entities
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.findall.entitySearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_type` | `people \| companies` | Yes | — |
+| `objective` | `string` | Yes | — |
+| `match_limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_set_id` | `string` | Yes | — |
+| `entities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  name: string,
+  url: string,
+  description: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## extend
+
+`findall.extend`
+
+Extend a FindAll run
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.findall.extend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `findall_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  additional_match_limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objective` | `string` | Yes | — |
+| `entity_type` | `string` | Yes | — |
+| `match_conditions` | `object[]` | Yes | — |
+| `enrichments` | `object[] \| null` | No | — |
+| `generator` | `base \| core \| pro \| preview \| string` | No | — |
+| `match_limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="match_conditions full type">
+
+```text
+{
+  name: string,
+  description: string
+}[]
+```
+</Accordion>
+
+<Accordion title="enrichments full type">
+
+```text
+{
+  processor?: string,
+  output_schema: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  },
+  mcp_servers?: {
+    type?: url,
+    url: string,
+    name: string,
+    headers?: Record<string, string> | null,
+    allowed_tools?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`findall.getRun`
+
+Get a FindAll run
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.findall.getRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `findall_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `findall_id` | `string` | Yes | — |
+| `generator` | `base \| core \| pro \| preview \| string` | Yes | — |
+| `status` | `object` | Yes | — |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  status: queued | action_required | running | completed | failed | cancelling | cancelled | string,
+  is_active: boolean,
+  metrics: {
+    generated_candidates_count?: number,
+    matched_candidates_count?: number
+  },
+  termination_reason?: low_match_rate | match_limit_met | candidates_exhausted | user_cancelled | error_occurred | timeout | insufficient_funds | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ingest
+
+`findall.ingest`
+
+Create an entity search specification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.findall.ingest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objective` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objective` | `string` | Yes | — |
+| `entity_type` | `string` | Yes | — |
+| `match_conditions` | `object[]` | Yes | — |
+| `enrichments` | `object[] \| null` | No | — |
+| `generator` | `base \| core \| pro \| preview \| string` | No | — |
+| `match_limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="match_conditions full type">
+
+```text
+{
+  name: string,
+  description: string
+}[]
+```
+</Accordion>
+
+<Accordion title="enrichments full type">
+
+```text
+{
+  processor?: string,
+  output_schema: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  },
+  mcp_servers?: {
+    type?: url,
+    url: string,
+    name: string,
+    headers?: Record<string, string> | null,
+    allowed_tools?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## result
+
+`findall.result`
+
+Get FindAll results
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.findall.result({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `findall_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object` | Yes | — |
+| `candidates` | `object[]` | Yes | — |
+| `last_event_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  findall_id: string,
+  generator: base | core | pro | preview | string,
+  status: {
+    status: queued | action_required | running | completed | failed | cancelling | cancelled | string,
+    is_active: boolean,
+    metrics: {
+      generated_candidates_count?: number,
+      matched_candidates_count?: number
+    },
+    termination_reason?: low_match_rate | match_limit_met | candidates_exhausted | user_cancelled | error_occurred | timeout | insufficient_funds | string | null
+  },
+  metadata?: Record<string, string | number | boolean> | null,
+  created_at?: string | null,
+  modified_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="candidates full type">
+
+```text
+{
+  candidate_id: string,
+  name: string,
+  url: string,
+  match_status: generated | matched | unmatched | discarded | string,
+  description?: string | null,
+  output?: Record<string, JsonValue> | null,
+  basis?: {
+    field: string,
+    reasoning: string,
+    confidence?: string | null,
+    citations?: {
+      url: string,
+      title?: string | null,
+      excerpts?: string[] | null
+    }[]
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schema
+
+`findall.schema`
+
+Get the FindAll schema
+
+**Risk:** `read`
+
+```ts
+await corsair.parallel.api.findall.schema({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `findall_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objective` | `string` | Yes | — |
+| `entity_type` | `string` | Yes | — |
+| `match_conditions` | `object[]` | Yes | — |
+| `enrichments` | `object[] \| null` | No | — |
+| `generator` | `base \| core \| pro \| preview \| string` | No | — |
+| `match_limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="match_conditions full type">
+
+```text
+{
+  name: string,
+  description: string
+}[]
+```
+</Accordion>
+
+<Accordion title="enrichments full type">
+
+```text
+{
+  processor?: string,
+  output_schema: {
+    json_schema: Record<string, JsonValue>,
+    type?: json
+  },
+  mcp_servers?: {
+    type?: url,
+    url: string,
+    name: string,
+    headers?: Record<string, string> | null,
+    allowed_tools?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

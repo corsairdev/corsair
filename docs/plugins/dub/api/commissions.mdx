@@ -1,0 +1,321 @@
+---
+title: "Dub API: Commissions"
+sidebarTitle: "Commissions"
+description: "Dub API reference for Commissions: 4 `dub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdate
+
+`commissions.bulkUpdate`
+
+Bulk update commissions: bulk update up to 100 commissions with the same status. (changes what partners are paid)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.commissions.bulkUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commissionIds` | `string[]` | Yes | — |
+| `status` | `pending \| refunded \| duplicate \| canceled \| fraud \| hold` | Yes | The status to apply to every commission in the batch. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`commissions.create`
+
+Create commission: create one or more commissions (custom, lead or sale) for a partner. Custom commissions accept a negative `amount` to create a clawback. Commission creation… (creates a commission owed to a partner)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.commissions.create({});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  type: custom,
+  partnerId: string,
+  amount: number,
+  date?: string | null,
+  description?: string | null
+} | {
+  type: lead,
+  partnerId: string,
+  customerId?: string | null,
+  customer?: {
+    email?: string | null,
+    name?: string | null,
+    avatar?: string | null,
+    externalId: string,
+    stripeCustomerId?: string | null,
+    country: string
+  } | null,
+  linkId?: string | null,
+  date?: string | null,
+  lead?: {
+    eventName?: string | null,
+    metadata?: Record<string, any> | null
+  } | null,
+  leadEventDate?: string | null,
+  leadEventName?: string | null
+} | {
+  type: sale,
+  partnerId: string,
+  customerId?: string | null,
+  customer?: {
+    email?: string | null,
+    name?: string | null,
+    avatar?: string | null,
+    externalId: string,
+    stripeCustomerId?: string | null,
+    country: string
+  } | null,
+  linkId?: string | null,
+  discountCode?: string | null,
+  stripeInvoicesToImport?: all | string[] | null,
+  date?: string | null,
+  sale?: {
+    amount?: number | null,
+    currency?: string,
+    eventName?: string,
+    paymentProcessor?: stripe | shopify | polar | paddle | apple | revenuecat | lemonsqueezy | dub | custom,
+    invoiceId?: string | null,
+    metadata?: Record<string, any> | null
+  } | null,
+  importStripeInvoices?: boolean | null,
+  saleEventDate?: string | null,
+  saleAmount?: number | null,
+  invoiceId?: string | null,
+  productId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`commissions.list`
+
+List all commissions: retrieve a paginated list of commissions for your partner program.
+
+**Risk:** `read`
+
+```ts
+await corsair.dub.api.commissions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | One type (click, lead, sale, referral, custom), several comma-separated ("sale,lead"), or an exclusion ("-click"). |
+| `customerId` | `string` | No | Filter the list of commissions by the associated customer. |
+| `payoutId` | `string` | No | Filter the list of commissions by the associated payout. |
+| `bountySubmissionId` | `string` | No | Filter the list of commissions by the associated bounty submission. |
+| `partnerId` | `string` | No | Filter the list of commissions by the associated partner. When specified, takes precedence over `tenantId`. Supports advanced filtering: single value, multiple values (comma-separated), or exclusion… |
+| `tenantId` | `string` | No | Filter the list of commissions by the associated partner's `tenantId` (their unique ID within your database). |
+| `groupId` | `string` | No | Filter the list of commissions by the associated partner group. Supports advanced filtering: single value, multiple values (comma-separated), or exclusion (prefix with `-`). Examples: - "group_abc"… |
+| `partnerTagId` | `string` | No | Filter the list of commissions by the associated partner tag. Supports advanced filtering: single value, multiple values (comma-separated), or exclusion (prefix with `-`). Examples: - "ptag_abc" -… |
+| `invoiceId` | `string` | No | Filter the list of commissions by the associated invoice. Since invoiceId is unique on a per-program basis, this will only return one commission per invoice. |
+| `status` | `pending \| processed \| paid \| refunded \| duplicate \| fraud \| canceled \| hold` | No | Filter the list of commissions by their corresponding status. |
+| `sortBy` | `createdAt \| amount` | No | The field to sort the list of commissions by. |
+| `sortOrder` | `asc \| desc` | No | The sort order for the list of commissions. |
+| `interval` | `24h \| 7d \| 30d \| 90d \| 1y \| mtd \| qtd \| ytd \| all` | No | The interval to retrieve commissions for. |
+| `start` | `string` | No | The start date of the date range to filter the commissions by. |
+| `end` | `string` | No | The end date of the date range to filter the commissions by. |
+| `timezone` | `string` | No | — |
+| `query` | `string` | No | Filter by lead or sale event metadata. Top-level keys only. Compares string values only — numeric and boolean metadata values are not matched. Examples: - "metadata['key']='value'" -… |
+| `endingBefore` | `string` | No | If specified, the query only searches for results before this cursor. Mutually exclusive with `startingAfter`. |
+| `startingAfter` | `string` | No | If specified, the query only searches for results after this cursor. Mutually exclusive with `endingBefore`. |
+| `page` | `number` | No | DEPRECATED. Use `startingAfter` instead. |
+| `pageSize` | `number` | No | The number of items per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  amount?: number | null,
+  earnings?: number | null,
+  currency?: string | null,
+  status?: string | null,
+  invoiceId?: string | null,
+  description?: string | null,
+  quantity?: number | null,
+  userId?: string | null,
+  metadata?: Record<string, any> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  paidAt?: string | null,
+  partner?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    image?: string | null,
+    payoutsEnabledAt?: string | null,
+    networkStatus?: string | null,
+    country?: string | null,
+    groupId?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    avatar?: string | null,
+    externalId?: string | null,
+    stripeCustomerId?: string | null,
+    country?: string | null,
+    sales?: number | null,
+    saleAmount?: number | null,
+    createdAt?: string | null,
+    firstSaleAt?: string | null,
+    subscriptionCanceledAt?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`commissions.update`
+
+Update a commission: update an existing commission amount. This is useful for handling refunds (partial or full) or fraudulent sales. (changes what a partner is paid)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dub.api.commissions.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The commission's unique ID on Dub. |
+| `earnings` | `number` | No | The new earnings amount for the commission. Paid commissions cannot be updated. If provided, will override the earnings calculated based on the sale amount and currency. |
+| `saleAmount` | `number` | No | The new absolute amount for the sale. Paid commissions cannot be updated. |
+| `modifySaleAmount` | `number` | No | Modify the current sale amount: use positive values to increase the amount, negative values to decrease it. Takes precedence over `saleAmount`. Paid commissions cannot be updated. |
+| `currency` | `string` | No | The currency of the sale amount to update. Accepts ISO 4217 currency codes. |
+| `status` | `pending \| refunded \| duplicate \| canceled \| fraud \| hold` | No | Useful for marking a commission as pending, refunded, duplicate, canceled, fraudulent, or on hold. Takes precedence over `saleAmount` and `modifySaleAmount`. When a commission is marked as pending,… |
+| `amount` | `number` | No | Deprecated. Use `saleAmount` instead. |
+| `modifyAmount` | `number` | No | Deprecated. Use `modifySaleAmount` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `earnings` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `invoiceId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `quantity` | `number \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `paidAt` | `string \| null` | No | — |
+| `partner` | `object \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="partner full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  image?: string | null,
+  payoutsEnabledAt?: string | null,
+  networkStatus?: string | null,
+  country?: string | null,
+  groupId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  avatar?: string | null,
+  externalId?: string | null,
+  stripeCustomerId?: string | null,
+  country?: string | null,
+  sales?: number | null,
+  saleAmount?: number | null,
+  createdAt?: string | null,
+  firstSaleAt?: string | null,
+  subscriptionCanceledAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

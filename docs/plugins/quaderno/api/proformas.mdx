@@ -1,0 +1,859 @@
+---
+title: "Quaderno API: Proformas"
+sidebarTitle: "Proformas"
+description: "Quaderno API reference for Proformas: 9 `quaderno.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quaderno API reference](/plugins/quaderno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`proformas.accept`
+
+Marks a proforma accepted. A state change the customer would normally trigger; reversible with `proformas.revert`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.proformas.accept({ id: 181235300 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The proforma to act on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proforma` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proforma full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## convert
+
+`proformas.convert`
+
+Converts an accepted proforma into a real invoice, which **consumes an invoice number and cannot be undone**. Only a proforma in the accepted state can be converted. Returns the new invoice under `invoice`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.proformas.convert({ id: 181235300 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The proforma to act on. |
+
+Only an accepted proforma can be converted. The result is the new invoice, under `invoice`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`proformas.create`
+
+Creates a proforma. Unlike an invoice this is not a tax document, so it does not consume an invoice number.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.proformas.create({ contact: { id: 78395726 }, items: [{ description: "Consulting hour", unit_price: 150 }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | The contact being billed, by id. Create one with contacts.create first. |
+| `items` | `object[]` | Yes | Line items. Quaderno caps a document at 200 lines. |
+| `currency` | `string` | No | — |
+| `issue_date` | `string` | No | ISO date, such as `2026-11-10`. Defaults to today. |
+| `due_date` | `string` | No | ISO date. |
+| `notes` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `po_number` | `string` | No | — |
+| `payment_details` | `string` | No | — |
+| `tag_list` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  description: string,
+  quantity?: number,
+  unit_price: string | number,
+  discount_rate?: string | number,
+  product_code?: string,
+  tax_1_name?: string,
+  tax_1_rate?: number,
+  tax_1_country?: string,
+  tax_1_region?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proforma` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proforma full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decline
+
+`proformas.decline`
+
+Marks a proforma declined. Reversible with `proformas.revert`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.proformas.decline({ id: 181235300 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The proforma to act on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proforma` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proforma full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliver
+
+`proformas.deliver`
+
+Emails the proforma to the address on file for its contact. A GET that mutates, so it is a write and is never replayed. Answers `delivered: true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.proformas.deliver({ id: 181235300 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The proforma to email to its contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivered` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`proformas.get`
+
+One proforma by id, with its lines and the state it was accepted or declined in.
+
+**Risk:** `read`
+
+```ts
+await corsair.quaderno.api.proformas.get({ id: 181235300 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proforma` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proforma full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`proformas.list`
+
+Proforma invoices, newest first, as a bare array. A proforma is not a tax document, so it carries no invoice number.
+
+**Risk:** `read`
+
+```ts
+await corsair.quaderno.api.proformas.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `date` | `string` | No | Issue-date range as two ISO dates joined by a comma, such as `2026-01-01,2026-12-31`. A range is required; a single date is not accepted. |
+| `state` | `string` | No | — |
+| `contact` | `number` | No | — |
+| `limit` | `number` | No | Records to return. Defaults to 25, maximum 100. |
+| `created_before` | `number` | No | Return records created before this object id, newest first. Pass the previous page’s last `id`; the response’s `next_created_before` carries it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proformas` | `object[]` | Yes | — |
+| `next_created_before` | `number \| null` | Yes | The id to pass as `created_before` for the next page, or null when this is the last page. |
+
+<AccordionGroup>
+<Accordion title="proformas full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revert
+
+`proformas.revert`
+
+Puts an accepted or declined proforma back to its open state.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.proformas.revert({ id: 181235300 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The proforma to act on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proforma` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proforma full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`proformas.update`
+
+Changes a proforma. Only the id is required. An accepted or invoiced proforma cannot be changed. It stays a proforma until `proformas.convert` issues a real invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.proformas.update({ id: 181235300, notes: "Valid for 30 days" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `contact` | `object` | No | The contact being billed, by id. Create one with contacts.create first. |
+| `items` | `object[]` | No | Line items. Quaderno caps a document at 200 lines. |
+| `currency` | `string` | No | — |
+| `issue_date` | `string` | No | ISO date, such as `2026-11-10`. Defaults to today. |
+| `due_date` | `string` | No | ISO date. |
+| `notes` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `po_number` | `string` | No | — |
+| `payment_details` | `string` | No | — |
+| `tag_list` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  description: string,
+  quantity?: number,
+  unit_price: string | number,
+  discount_rate?: string | number,
+  product_code?: string,
+  tax_1_name?: string,
+  tax_1_rate?: number,
+  tax_1_country?: string,
+  tax_1_region?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proforma` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proforma full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1465 @@
+---
+title: "Omnisend API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Omnisend API reference for Campaigns: 15 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`campaigns.cancel`
+
+Cancel a scheduled, paused or started-email campaign; sent campaigns cannot be canceled.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.campaigns.cancel({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## copy
+
+`campaigns.copy`
+
+Duplicate a campaign as a new draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.campaigns.copy({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID to copy (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abTest` | `object \| null` | No | A/B test configuration. Populated only when `type` is `abTest`; variants carry their own content (see `ABTest.variants`), so the top-level `content` field is omitted in that case. |
+| `audience` | `object \| null` | No | Campaign audience |
+| `boosterSettings` | `object \| null` | No | Booster-specific settings. Populated only when `type` is `booster` and identifies the parent campaign and the conditions under which this booster targets recipients of that parent. |
+| `brandID` | `string \| null` | No | Brand unique identifier (read-only) |
+| `channel` | `string \| null` | No | Campaign message channel |
+| `content` | `object \| null` | No | Campaign content. Populated based on channel |
+| `createdAt` | `string \| null` | No | Campaign creation timestamp (read-only) |
+| `endedAt` | `string \| null` | No | Campaign end timestamp (read-only) |
+| `id` | `string \| null` | No | Campaign unique identifier (read-only) |
+| `language` | `string \| null` | No | Campaign language locale in xx_XX format |
+| `name` | `string \| null` | No | Campaign name |
+| `sendingSettings` | `object \| null` | No | Campaign sending settings |
+| `startedAt` | `string \| null` | No | Campaign start timestamp (read-only) |
+| `status` | `string \| null` | No | Campaign status |
+| `type` | `string \| null` | No | Campaign type. `booster` identifies a follow-up campaign sent to the audience of a parent campaign. |
+| `updatedAt` | `string \| null` | No | Campaign last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link to the campaign in the Omnisend app (read-only): the settings page of a draft campaign (for a booster, the parent campaign's booster page) or the report of a started, sent, canceled, stopped or expired campaign. Omitted for scheduled, paused, on-hold and error campaigns. |
+
+<AccordionGroup>
+<Accordion title="abTest full type">
+
+```text
+{
+  result?: {
+    isManuallySelected?: boolean | null,
+    selectedAt?: string | null,
+    winnerVariantID?: string | null
+  } | null,
+  settings?: {
+    decisionTime?: {
+      amount?: number | null,
+      unit?: string | null
+    } | null,
+    testSizePercent?: number | null,
+    winningMetric?: string | null
+  } | null,
+  variants?: {
+    a?: {
+      content?: {
+        email?: {
+          contentID?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null
+      } | null,
+      id?: string | null
+    } | null,
+    b?: {
+      content?: {
+        email?: {
+          contentID?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null
+      } | null,
+      id?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+  excludedCountries?: string[] | null,
+  excludedSegmentIDs?: string[] | null,
+  includedSegmentIDs?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="boosterSettings full type">
+
+```text
+{
+  campaignID?: string | null,
+  delay?: {
+    amount?: number | null,
+    unit?: string | null
+  } | null,
+  sendTo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  email?: {
+    contentID?: string | null,
+    preheader?: string | null,
+    replyToEmail?: string | null,
+    senderEmail?: string | null,
+    senderName?: string | null,
+    subject?: string | null
+  } | null,
+  sms?: {
+    compliance?: {
+      stopKeywordText?: string | null,
+      unsubscribeLinkText?: string | null
+    } | null,
+    imageID?: string | null,
+    isLinkShorteningEnabled?: boolean | null,
+    message?: string | null,
+    senderName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendingSettings full type">
+
+```text
+{
+  isTZOptimizationEnabled?: boolean | null,
+  optimizeFor?: string | null,
+  respectQuietHours?: boolean | null,
+  scheduledAt?: string | null,
+  strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create a draft campaign. A regular email campaign needs content.email.templateID and senderName (Omnisend answers 400 without them), and creating with no verified sender answers 422.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.campaigns.create({
+	name: 'Spring sale',
+	type: 'regular',
+	channel: 'email',
+	content: {
+		email: { subject: 'Spring sale starts today', senderName: 'Corsair Shop', templateID: '6650a1b2c3d4e5f6a7b8c9d5' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abTest` | `object` | No | A/B test configuration. Required when type is "abTest". Variants carry per-variant content; omit the top-level content field. |
+| `audience` | `object` | No | Campaign audience. Included and excluded segments must not overlap |
+| `boosterSettings` | `object` | No | Booster settings. Required when type is "booster" |
+| `channel` | `email \| push \| sms` | Yes | Campaign message channel |
+| `content` | `object` | No | Campaign content. Required for regular campaigns (not required for booster or abTest). Populated based on channel |
+| `language` | `string` | No | Campaign language locale in xx_XX format. Optional; defaults to en_US when not provided. Must be a supported language when specified |
+| `name` | `string` | No | Campaign name. Required for regular and abTest campaigns (not required for booster) |
+| `sendingSettings` | `object` | No | Campaign sending settings |
+| `type` | `regular \| booster \| abTest` | Yes | Campaign type. When `type` is `booster`, there are two supported flows: Flow 1 — draft parent + draft booster: Create a draft parent campaign, then create a draft booster for it (set `boosterSettings.delay` to control when it fires). Send the parent; the booster is scheduled automatically based on the configured delay. Flow 2 — already-sent parent: Create and send a parent campaign first. Once it reaches `sent` status, create the booster campaign (omit `boosterSettings.delay`) and use `sendingSettings.scheduledAt` to set the exact send time. Then call the send endpoint on the booster. |
+
+<AccordionGroup>
+<Accordion title="abTest full type">
+
+```text
+{
+  settings: {
+    decisionTime?: {
+      amount: number,
+      unit: h | d
+    },
+    testSizePercent: number,
+    winningMetric?: openRate | clickRate
+  },
+  variants: {
+    a: {
+      content: {
+        email: {
+          preheader?: string,
+          replyToEmail?: string,
+          senderEmail?: string,
+          senderName?: string,
+          subject: string,
+          templateID: string
+        }
+      }
+    },
+    b: {
+      content: {
+        email: {
+          preheader?: string,
+          replyToEmail?: string,
+          senderEmail?: string,
+          senderName?: string,
+          subject: string,
+          templateID: string
+        }
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+  excludedCountries?: string[],
+  excludedSegmentIDs?: string[],
+  includedSegmentIDs?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="boosterSettings full type">
+
+```text
+{
+  campaignID: string,
+  delay?: {
+    amount: number,
+    unit: h | d
+  },
+  sendTo: nonOpeners | nonClickers
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  email?: {
+    preheader?: string,
+    replyToEmail?: string,
+    senderEmail?: string,
+    senderName?: string,
+    subject?: string,
+    templateID?: string
+  },
+  sms?: {
+    compliance: {
+      stopKeywordText: string,
+      unsubscribeLinkText: string
+    },
+    imageID?: string,
+    isLinkShorteningEnabled?: boolean,
+    message: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sendingSettings full type">
+
+```text
+{
+  isTZOptimizationEnabled?: boolean,
+  optimizeFor?: opens | clicks | orders,
+  respectQuietHours?: boolean,
+  scheduledAt?: string,
+  strategy?: immediate | scheduled | personalized
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abTest` | `object \| null` | No | A/B test configuration. Populated only when `type` is `abTest`; variants carry their own content (see `ABTest.variants`), so the top-level `content` field is omitted in that case. |
+| `audience` | `object \| null` | No | Campaign audience |
+| `boosterSettings` | `object \| null` | No | Booster-specific settings. Populated only when `type` is `booster` and identifies the parent campaign and the conditions under which this booster targets recipients of that parent. |
+| `brandID` | `string \| null` | No | Brand unique identifier (read-only) |
+| `channel` | `string \| null` | No | Campaign message channel |
+| `content` | `object \| null` | No | Campaign content. Populated based on channel |
+| `createdAt` | `string \| null` | No | Campaign creation timestamp (read-only) |
+| `endedAt` | `string \| null` | No | Campaign end timestamp (read-only) |
+| `id` | `string \| null` | No | Campaign unique identifier (read-only) |
+| `language` | `string \| null` | No | Campaign language locale in xx_XX format |
+| `name` | `string \| null` | No | Campaign name |
+| `sendingSettings` | `object \| null` | No | Campaign sending settings |
+| `startedAt` | `string \| null` | No | Campaign start timestamp (read-only) |
+| `status` | `string \| null` | No | Campaign status |
+| `type` | `string \| null` | No | Campaign type. `booster` identifies a follow-up campaign sent to the audience of a parent campaign. |
+| `updatedAt` | `string \| null` | No | Campaign last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link to the campaign in the Omnisend app (read-only): the settings page of a draft campaign (for a booster, the parent campaign's booster page) or the report of a started, sent, canceled, stopped or expired campaign. Omitted for scheduled, paused, on-hold and error campaigns. |
+
+<AccordionGroup>
+<Accordion title="abTest full type">
+
+```text
+{
+  result?: {
+    isManuallySelected?: boolean | null,
+    selectedAt?: string | null,
+    winnerVariantID?: string | null
+  } | null,
+  settings?: {
+    decisionTime?: {
+      amount?: number | null,
+      unit?: string | null
+    } | null,
+    testSizePercent?: number | null,
+    winningMetric?: string | null
+  } | null,
+  variants?: {
+    a?: {
+      content?: {
+        email?: {
+          contentID?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null
+      } | null,
+      id?: string | null
+    } | null,
+    b?: {
+      content?: {
+        email?: {
+          contentID?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null
+      } | null,
+      id?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+  excludedCountries?: string[] | null,
+  excludedSegmentIDs?: string[] | null,
+  includedSegmentIDs?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="boosterSettings full type">
+
+```text
+{
+  campaignID?: string | null,
+  delay?: {
+    amount?: number | null,
+    unit?: string | null
+  } | null,
+  sendTo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  email?: {
+    contentID?: string | null,
+    preheader?: string | null,
+    replyToEmail?: string | null,
+    senderEmail?: string | null,
+    senderName?: string | null,
+    subject?: string | null
+  } | null,
+  sms?: {
+    compliance?: {
+      stopKeywordText?: string | null,
+      unsubscribeLinkText?: string | null
+    } | null,
+    imageID?: string | null,
+    isLinkShorteningEnabled?: boolean | null,
+    message?: string | null,
+    senderName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendingSettings full type">
+
+```text
+{
+  isTZOptimizationEnabled?: boolean | null,
+  optimizeFor?: string | null,
+  respectQuietHours?: boolean | null,
+  scheduledAt?: string | null,
+  strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Delete a campaign; it cannot be restored.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.campaigns.delete({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Read one campaign by id, with its content and sending settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.campaigns.get({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abTest` | `object \| null` | No | A/B test configuration. Populated only when `type` is `abTest`; variants carry their own content (see `ABTest.variants`), so the top-level `content` field is omitted in that case. |
+| `audience` | `object \| null` | No | Campaign audience |
+| `boosterSettings` | `object \| null` | No | Booster-specific settings. Populated only when `type` is `booster` and identifies the parent campaign and the conditions under which this booster targets recipients of that parent. |
+| `brandID` | `string \| null` | No | Brand unique identifier (read-only) |
+| `channel` | `string \| null` | No | Campaign message channel |
+| `content` | `object \| null` | No | Campaign content. Populated based on channel |
+| `createdAt` | `string \| null` | No | Campaign creation timestamp (read-only) |
+| `endedAt` | `string \| null` | No | Campaign end timestamp (read-only) |
+| `id` | `string \| null` | No | Campaign unique identifier (read-only) |
+| `language` | `string \| null` | No | Campaign language locale in xx_XX format |
+| `name` | `string \| null` | No | Campaign name |
+| `sendingSettings` | `object \| null` | No | Campaign sending settings |
+| `startedAt` | `string \| null` | No | Campaign start timestamp (read-only) |
+| `status` | `string \| null` | No | Campaign status |
+| `type` | `string \| null` | No | Campaign type. `booster` identifies a follow-up campaign sent to the audience of a parent campaign. |
+| `updatedAt` | `string \| null` | No | Campaign last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link to the campaign in the Omnisend app (read-only): the settings page of a draft campaign (for a booster, the parent campaign's booster page) or the report of a started, sent, canceled, stopped or expired campaign. Omitted for scheduled, paused, on-hold and error campaigns. |
+
+<AccordionGroup>
+<Accordion title="abTest full type">
+
+```text
+{
+  result?: {
+    isManuallySelected?: boolean | null,
+    selectedAt?: string | null,
+    winnerVariantID?: string | null
+  } | null,
+  settings?: {
+    decisionTime?: {
+      amount?: number | null,
+      unit?: string | null
+    } | null,
+    testSizePercent?: number | null,
+    winningMetric?: string | null
+  } | null,
+  variants?: {
+    a?: {
+      content?: {
+        email?: {
+          contentID?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null
+      } | null,
+      id?: string | null
+    } | null,
+    b?: {
+      content?: {
+        email?: {
+          contentID?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null
+      } | null,
+      id?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+  excludedCountries?: string[] | null,
+  excludedSegmentIDs?: string[] | null,
+  includedSegmentIDs?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="boosterSettings full type">
+
+```text
+{
+  campaignID?: string | null,
+  delay?: {
+    amount?: number | null,
+    unit?: string | null
+  } | null,
+  sendTo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  email?: {
+    contentID?: string | null,
+    preheader?: string | null,
+    replyToEmail?: string | null,
+    senderEmail?: string | null,
+    senderName?: string | null,
+    subject?: string | null
+  } | null,
+  sms?: {
+    compliance?: {
+      stopKeywordText?: string | null,
+      unsubscribeLinkText?: string | null
+    } | null,
+    imageID?: string | null,
+    isLinkShorteningEnabled?: boolean | null,
+    message?: string | null,
+    senderName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendingSettings full type">
+
+```text
+{
+  isTZOptimizationEnabled?: boolean | null,
+  optimizeFor?: string | null,
+  respectQuietHours?: boolean | null,
+  scheduledAt?: string | null,
+  strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUtm
+
+`campaigns.getUtm`
+
+Read the UTM tags stamped on a campaign links.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.campaigns.getUtm({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object \| null` | No | UTM tags — present for regular campaigns |
+| `variants` | `object \| null` | No | UTM variants — present for A/B campaigns |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  campaign?: string | null,
+  medium?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  a?: {
+    id?: string | null,
+    tags?: {
+      campaign?: string | null,
+      medium?: string | null,
+      source?: string | null
+    } | null
+  } | null,
+  b?: {
+    id?: string | null,
+    tags?: {
+      campaign?: string | null,
+      medium?: string | null,
+      source?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Page the campaigns, filtered by status, channel, type, name or dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items per page. Range: 1-250. Default: 100 |
+| `after` | `string` | No | Opaque cursor for the next page |
+| `before` | `string` | No | Opaque cursor for the previous page |
+| `sort` | `createdAt \| updatedAt \| name` | No | Sort field. Default: createdAt |
+| `direction` | `asc \| desc` | No | Sort direction. Default: desc |
+| `status` | `(error \| onHold \| sent \| paused \| started \| stopped \| expired \| draft \| scheduled \| canceled)[]` | No | Filter by status (repeatable for OR logic) |
+| `nameContains` | `string` | No | Filter by name (partial match, max 200 characters) |
+| `channel` | `(email \| sms \| push)[]` | No | Filter by message channel (repeatable for OR logic) |
+| `type` | `regular \| booster \| abTest` | No | Filter by campaign type. Use `booster` to list only boosters, `abTest` to list only A/B test parents. |
+| `parentCampaignID` | `string` | No | Filter to boosters of the given parent campaign ID. Implies type=booster. |
+| `createdAtFrom` | `string` | No | Filter campaigns created after this timestamp (ISO 8601, e.g. 2026-01-01T00:00:00Z) |
+| `createdAtTo` | `string` | No | Filter campaigns created before this timestamp (ISO 8601, e.g. 2026-01-01T00:00:00Z) |
+| `updatedAtFrom` | `string` | No | Filter campaigns updated after this timestamp (ISO 8601, e.g. 2026-01-01T00:00:00Z) |
+| `updatedAtTo` | `string` | No | Filter campaigns updated before this timestamp (ISO 8601, e.g. 2026-01-01T00:00:00Z) |
+| `view` | `summary` | No | Response shape. `summary` omits the heavy `content` and `abTest` sections from every item. Omit for the full representation. |
+| `include` | `(content \| abTest)[]` | No | Heavy sections to keep in summary view (repeatable or comma-separated): `content` (full email/SMS/push content), `abTest` (A/B variants, settings and result). Only meaningful together with `view=summary`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaigns` | `object[] \| null` | No | List of campaigns |
+| `paging` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  abTest?: {
+    result?: {
+      isManuallySelected?: boolean | null,
+      selectedAt?: string | null,
+      winnerVariantID?: string | null
+    } | null,
+    settings?: {
+      decisionTime?: {
+        amount?: number | null,
+        unit?: string | null
+      } | null,
+      testSizePercent?: number | null,
+      winningMetric?: string | null
+    } | null,
+    variants?: {
+      a?: {
+        content?: {
+          email?: {
+            contentID?: string | null,
+            preheader?: string | null,
+            replyToEmail?: string | null,
+            senderEmail?: string | null,
+            senderName?: string | null,
+            subject?: string | null
+          } | null
+        } | null,
+        id?: string | null
+      } | null,
+      b?: {
+        content?: {
+          email?: {
+            contentID?: string | null,
+            preheader?: string | null,
+            replyToEmail?: string | null,
+            senderEmail?: string | null,
+            senderName?: string | null,
+            subject?: string | null
+          } | null
+        } | null,
+        id?: string | null
+      } | null
+    } | null
+  } | null,
+  audience?: {
+    excludedCountries?: string[] | null,
+    excludedSegmentIDs?: string[] | null,
+    includedSegmentIDs?: string[] | null
+  } | null,
+  boosterSettings?: {
+    campaignID?: string | null,
+    delay?: {
+      amount?: number | null,
+      unit?: string | null
+    } | null,
+    sendTo?: string | null
+  } | null,
+  brandID?: string | null,
+  channel?: string | null,
+  content?: {
+    email?: {
+      contentID?: string | null,
+      preheader?: string | null,
+      replyToEmail?: string | null,
+      senderEmail?: string | null,
+      senderName?: string | null,
+      subject?: string | null
+    } | null,
+    sms?: {
+      compliance?: {
+        stopKeywordText?: string | null,
+        unsubscribeLinkText?: string | null
+      } | null,
+      imageID?: string | null,
+      isLinkShorteningEnabled?: boolean | null,
+      message?: string | null,
+      senderName?: string | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  endedAt?: string | null,
+  id?: string | null,
+  language?: string | null,
+  name?: string | null,
+  sendingSettings?: {
+    isTZOptimizationEnabled?: boolean | null,
+    optimizeFor?: string | null,
+    respectQuietHours?: boolean | null,
+    scheduledAt?: string | null,
+    strategy?: string | null
+  } | null,
+  startedAt?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    after?: string | null | null,
+    before?: string | null | null
+  } | null,
+  hasMore?: boolean | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreToDraft
+
+`campaigns.restoreToDraft`
+
+Move a scheduled campaign back to draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.campaigns.restoreToDraft({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## resumeAbTest
+
+`campaigns.resumeAbTest`
+
+Resume A/B test. Resume a stopped A/B test. Automatic winner selection becomes eligible to pick this campaign again. Available only while the campaign is in stopped status. Sending to the test audience starts again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.omnisend.api.campaigns.resumeAbTest({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## selectAbTestWinner
+
+`campaigns.selectAbTestWinner`
+
+Select A/B test winner. Manually pick a variant as the winner. The chosen variant is routed into the send pipeline immediately. Sends the chosen variant to the rest of the audience.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.campaigns.selectAbTestWinner({ id: '6650a1b2c3d4e5f6a7b8c9d0', variantID: 'prod-1001-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+| `variantID` | `string` | Yes | ID of the variant to promote as the winner |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## send
+
+`campaigns.send`
+
+Send a draft campaign to its audience. This cannot be undone, and it answers 402 when the audience exceeds the billing tier. Sends the campaign to its whole audience; it cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.campaigns.send({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendTestEmail
+
+`campaigns.sendTestEmail`
+
+Render a campaign and email it to 1-5 addresses. Omnisend sends to exactly the addresses given, so use internal test inboxes, not customers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.omnisend.api.campaigns.sendTestEmail({
+	id: '6650a1b2c3d4e5f6a7b8c9d0',
+	recipients: ['qa-inbox@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+| `recipients` | `string[]` | Yes | Email addresses that receive the test send. Between 1 and 5 addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## setUtm
+
+`campaigns.setUtm`
+
+Set the UTM tags stamped on a campaign links. Send tags for a regular campaign or variants for an A/B test campaign, not both.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.campaigns.setUtm({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+| `tags` | `object` | No | Tags for a regular campaign — omit for A/B campaigns |
+| `variants` | `object` | No | Variants for an A/B test campaign — omit for regular campaigns |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  campaign?: string,
+  medium?: string,
+  source?: string
+}
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  a?: {
+    campaign?: string,
+    medium?: string,
+    source?: string
+  },
+  b?: {
+    campaign?: string,
+    medium?: string,
+    source?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object \| null` | No | UTM tags — present for regular campaigns |
+| `variants` | `object \| null` | No | UTM variants — present for A/B campaigns |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  campaign?: string | null,
+  medium?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  a?: {
+    id?: string | null,
+    tags?: {
+      campaign?: string | null,
+      medium?: string | null,
+      source?: string | null
+    } | null
+  } | null,
+  b?: {
+    id?: string | null,
+    tags?: {
+      campaign?: string | null,
+      medium?: string | null,
+      source?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopAbTest
+
+`campaigns.stopAbTest`
+
+Stop A/B test. Halt the A/B test winner-selection phase. While stopped, automatic winner selection no longer considers this campaign until it is resumed. Available only while the campaign is in started status.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.campaigns.stopAbTest({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Change a draft campaign; started or scheduled campaigns answer 409.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.campaigns.update({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Campaign ID (24 character hexadecimal) |
+| `abTest` | `object` | No | A/B test settings. Only applicable to A/B campaigns (campaigns with type "abTest"). Full replacement — all provided variant and setting fields replace existing values. templateID / contentID are excluded: templates are set at create time and cannot be changed via PATCH. |
+| `audience` | `object` | No | Campaign audience. Included and excluded segments must not overlap |
+| `boosterSettings` | `object` | No | Booster-specific settings. Only applicable to booster campaigns (campaigns with type "booster"). |
+| `content` | `object` | No | Campaign content. Only specified fields will be updated |
+| `language` | `string` | No | Campaign language locale in xx_XX format. Must be a supported language |
+| `name` | `string` | No | Campaign name |
+| `sendingSettings` | `object` | No | Campaign sending settings. Full object replacement - all fields must be provided when updating |
+
+<AccordionGroup>
+<Accordion title="abTest full type">
+
+```text
+{
+  settings?: {
+    decisionTime?: {
+      amount: number,
+      unit: h | d
+    },
+    testSizePercent?: number,
+    winningMetric?: openRate | clickRate
+  },
+  variants?: {
+    a?: {
+      content?: {
+        email?: {
+          preheader?: string,
+          replyToEmail?: string,
+          senderEmail?: string,
+          senderName?: string,
+          subject?: string
+        }
+      }
+    },
+    b?: {
+      content?: {
+        email?: {
+          preheader?: string,
+          replyToEmail?: string,
+          senderEmail?: string,
+          senderName?: string,
+          subject?: string
+        }
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+  excludedCountries?: string[],
+  excludedSegmentIDs?: string[],
+  includedSegmentIDs?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="boosterSettings full type">
+
+```text
+{
+  delay?: {
+    amount: number,
+    unit: h | d
+  },
+  sendTo?: nonOpeners | nonClickers
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  email?: {
+    preheader?: string,
+    replyToEmail?: string,
+    senderEmail?: string,
+    senderName?: string,
+    subject?: string
+  },
+  sms?: {
+    compliance?: {
+      stopKeywordText?: string,
+      unsubscribeLinkText?: string
+    },
+    imageID?: string,
+    isLinkShorteningEnabled?: boolean,
+    message?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sendingSettings full type">
+
+```text
+{
+  isTZOptimizationEnabled?: boolean,
+  optimizeFor?: opens | clicks | orders,
+  respectQuietHours?: boolean,
+  scheduledAt?: string,
+  strategy?: immediate | scheduled | personalized
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abTest` | `object \| null` | No | A/B test configuration. Populated only when `type` is `abTest`; variants carry their own content (see `ABTest.variants`), so the top-level `content` field is omitted in that case. |
+| `audience` | `object \| null` | No | Campaign audience |
+| `boosterSettings` | `object \| null` | No | Booster-specific settings. Populated only when `type` is `booster` and identifies the parent campaign and the conditions under which this booster targets recipients of that parent. |
+| `brandID` | `string \| null` | No | Brand unique identifier (read-only) |
+| `channel` | `string \| null` | No | Campaign message channel |
+| `content` | `object \| null` | No | Campaign content. Populated based on channel |
+| `createdAt` | `string \| null` | No | Campaign creation timestamp (read-only) |
+| `endedAt` | `string \| null` | No | Campaign end timestamp (read-only) |
+| `id` | `string \| null` | No | Campaign unique identifier (read-only) |
+| `language` | `string \| null` | No | Campaign language locale in xx_XX format |
+| `name` | `string \| null` | No | Campaign name |
+| `sendingSettings` | `object \| null` | No | Campaign sending settings |
+| `startedAt` | `string \| null` | No | Campaign start timestamp (read-only) |
+| `status` | `string \| null` | No | Campaign status |
+| `type` | `string \| null` | No | Campaign type. `booster` identifies a follow-up campaign sent to the audience of a parent campaign. |
+| `updatedAt` | `string \| null` | No | Campaign last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link to the campaign in the Omnisend app (read-only): the settings page of a draft campaign (for a booster, the parent campaign's booster page) or the report of a started, sent, canceled, stopped or expired campaign. Omitted for scheduled, paused, on-hold and error campaigns. |
+
+<AccordionGroup>
+<Accordion title="abTest full type">
+
+```text
+{
+  result?: {
+    isManuallySelected?: boolean | null,
+    selectedAt?: string | null,
+    winnerVariantID?: string | null
+  } | null,
+  settings?: {
+    decisionTime?: {
+      amount?: number | null,
+      unit?: string | null
+    } | null,
+    testSizePercent?: number | null,
+    winningMetric?: string | null
+  } | null,
+  variants?: {
+    a?: {
+      content?: {
+        email?: {
+          contentID?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null
+      } | null,
+      id?: string | null
+    } | null,
+    b?: {
+      content?: {
+        email?: {
+          contentID?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null
+      } | null,
+      id?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+  excludedCountries?: string[] | null,
+  excludedSegmentIDs?: string[] | null,
+  includedSegmentIDs?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="boosterSettings full type">
+
+```text
+{
+  campaignID?: string | null,
+  delay?: {
+    amount?: number | null,
+    unit?: string | null
+  } | null,
+  sendTo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  email?: {
+    contentID?: string | null,
+    preheader?: string | null,
+    replyToEmail?: string | null,
+    senderEmail?: string | null,
+    senderName?: string | null,
+    subject?: string | null
+  } | null,
+  sms?: {
+    compliance?: {
+      stopKeywordText?: string | null,
+      unsubscribeLinkText?: string | null
+    } | null,
+    imageID?: string | null,
+    isLinkShorteningEnabled?: boolean | null,
+    message?: string | null,
+    senderName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendingSettings full type">
+
+```text
+{
+  isTZOptimizationEnabled?: boolean | null,
+  optimizeFor?: string | null,
+  respectQuietHours?: boolean | null,
+  scheduledAt?: string | null,
+  strategy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

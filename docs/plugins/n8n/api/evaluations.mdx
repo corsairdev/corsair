@@ -1,0 +1,250 @@
+---
+title: "n8n API: Evaluations"
+sidebarTitle: "Evaluations"
+description: "n8n API reference for Evaluations: 5 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelRun
+
+`evaluations.cancelRun`
+
+Cancel a test run. Cancel a running evaluation test run of a workflow. The user must also have the workflow:execute project scope. Requires the testRun:cancel API key scope. Needs a licence with evaluations (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.evaluations.cancelRun({ workflowId: '2tUt1wbLX592XDdX', runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `runId` | `string` | Yes | The ID of the test run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## getRun
+
+`evaluations.getRun`
+
+Retrieve a test run. Retrieve a single evaluation test run of a workflow, including its aggregated metrics and final result. Requires the testRun:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.evaluations.getRun({ workflowId: '2tUt1wbLX592XDdX', runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `runId` | `string` | Yes | The ID of the test run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `runAt` | `string \| null \| null` | No | — |
+| `completedAt` | `string \| null \| null` | No | — |
+| `metrics` | `object \| null` | No | Aggregated metrics collected across the run's test cases. |
+| `errorCode` | `string \| null \| null` | No | — |
+| `errorDetails` | `object \| null` | No | — |
+| `finalResult` | `string \| null \| null` | No | Overall result of the run, derived from its test cases once completed. |
+| `testCaseCount` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errorDetails full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCases
+
+`evaluations.listCases`
+
+Retrieve test run cases. Retrieve the per-case results of an evaluation test run. Requires the execution:read project scope. Requires the testRun:read API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.evaluations.listCases({ workflowId: '2tUt1wbLX592XDdX', runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `runId` | `string` | Yes | The ID of the test run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Paginate through test cases by setting the cursor parameter to the nextCursor attribute returned by a previous request. Default value fetches the first "page" of the collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  runAt?: string | null | null,
+  completedAt?: string | null | null,
+  metrics?: {
+  } | null | null,
+  errorCode?: string | null | null,
+  errorDetails?: {
+  } | null | null,
+  inputs?: {
+  } | null | null,
+  outputs?: {
+  } | null | null,
+  executionId?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`evaluations.listRuns`
+
+Retrieve test runs. Retrieve the evaluation test runs of a workflow. Requires the testRun:list API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.evaluations.listRuns({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `workflowId` | `string` | Yes | The ID of the workflow |
+| `status` | `new \| running \| completed \| error \| cancelled` | No | Status to filter the test runs by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Paginate through test runs by setting the cursor parameter to the nextCursor attribute returned by a previous request. Default value fetches the first "page" of the collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  runAt?: string | null | null,
+  completedAt?: string | null | null,
+  metrics?: {
+  } | null | null,
+  errorCode?: string | null | null,
+  errorDetails?: {
+  } | null | null,
+  finalResult?: string | null | null,
+  testCaseCount?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startRun
+
+`evaluations.startRun`
+
+Trigger a test run. Start a new evaluation test run for a workflow. The workflow must contain a configured evaluation trigger. The user must also have the workflow:execute project scope. Requires the testRun:create API key scope. Needs a licence with evaluations (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.evaluations.startRun({ workflowId: '2tUt1wbLX592XDdX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `workflowId` | `string` | Yes | The ID of the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+

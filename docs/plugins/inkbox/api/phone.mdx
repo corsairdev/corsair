@@ -1,0 +1,2081 @@
+---
+title: "Inkbox API: Phone"
+sidebarTitle: "Phone"
+description: "Inkbox API reference for Phone: 32 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calls.get
+
+`phone.calls.get`
+
+Returns one phone call by `call_id` (dedicated number or iMessage line), with status, direction, mode, voicemail handling and post-call action items.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.calls.get({ call_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `local_phone_number` | `string \| null \| null` | No | — |
+| `remote_phone_number` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `client_websocket_url` | `string \| null \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+| `hosted_agent_authority_mode` | `string \| null` | No | — |
+| `voicemail_detection` | `string \| null` | No | — |
+| `on_voicemail` | `string \| null \| null` | No | — |
+| `reason` | `string \| null \| null` | No | — |
+| `post_call_action_items` | `object[] \| null` | No | — |
+| `connections` | `object[] \| null` | No | — |
+| `forwardings` | `object[] \| null` | No | — |
+| `use_inkbox_tts` | `boolean \| null \| null` | No | — |
+| `use_inkbox_stt` | `boolean \| null \| null` | No | — |
+| `hangup_reason` | `string \| null \| null` | No | — |
+| `ended_by` | `string \| null \| null` | No | — |
+| `provider_hangup_cause` | `string \| null \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `ended_at` | `string \| null \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="post_call_action_items full type">
+
+```text
+{
+  id?: string | null,
+  seq?: number | null,
+  action?: string | null,
+  details?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  trigger?: string | null,
+  status?: string | null,
+  target_type?: string | null,
+  target?: string | null,
+  requested_at?: string | null,
+  dialing_at?: string | null | null,
+  connected_at?: string | null | null,
+  ended_at?: string | null | null,
+  failure_code?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="forwardings full type">
+
+```text
+{
+  id?: string | null,
+  trigger?: string | null,
+  status?: string | null,
+  target_type?: string | null,
+  target?: string | null,
+  requested_at?: string | null,
+  dialing_at?: string | null | null,
+  forwarded_at?: string | null | null,
+  ended_at?: string | null | null,
+  failure_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calls.getSettings
+
+`phone.calls.getSettings`
+
+Returns an identity's effective call settings: incoming call action, whether a WebSocket or webhook is configured, forwarding target and Voice AI setup.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.calls.getSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `incoming_call_action` | `string \| null \| null` | No | — |
+| `client_websocket_configured` | `boolean \| null` | No | — |
+| `incoming_webhook_configured` | `boolean \| null` | No | — |
+| `forwarding_target_type` | `string \| null \| null` | No | — |
+| `forwarding_target` | `string \| null \| null` | No | — |
+| `hosted_agent` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hosted_agent full type">
+
+```text
+{
+  model?: string | null | null,
+  voice?: string | null | null,
+  effective_model?: string | null,
+  effective_voice?: string | null,
+  instructions_configured?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calls.hangup
+
+`phone.calls.hangup`
+
+Ends a live phone call by `call_id` from outside the call, including Inkbox Voice AI calls.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.phone.calls.hangup({ call_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+| `async_command` | `boolean` | No | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  origin?: string | null,
+  local_phone_number?: string | null | null,
+  remote_phone_number?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  client_websocket_url?: string | null | null,
+  mode?: string | null,
+  hosted_agent_authority_mode?: string | null,
+  voicemail_detection?: string | null,
+  on_voicemail?: string | null | null,
+  reason?: string | null | null,
+  post_call_action_items?: {
+    id?: string | null,
+    seq?: number | null,
+    action?: string | null,
+    details?: string | null | null,
+    status?: string | null
+  }[] | null,
+  connections?: {
+    id?: string | null,
+    kind?: string | null,
+    trigger?: string | null,
+    status?: string | null,
+    target_type?: string | null,
+    target?: string | null,
+    requested_at?: string | null,
+    dialing_at?: string | null | null,
+    connected_at?: string | null | null,
+    ended_at?: string | null | null,
+    failure_code?: string | null | null
+  }[] | null,
+  forwardings?: {
+    id?: string | null,
+    trigger?: string | null,
+    status?: string | null,
+    target_type?: string | null,
+    target?: string | null,
+    requested_at?: string | null,
+    dialing_at?: string | null | null,
+    forwarded_at?: string | null | null,
+    ended_at?: string | null | null,
+    failure_code?: string | null | null
+  }[] | null,
+  use_inkbox_tts?: boolean | null | null,
+  use_inkbox_stt?: boolean | null | null,
+  hangup_reason?: string | null | null,
+  ended_by?: string | null | null,
+  provider_hangup_cause?: string | null | null,
+  started_at?: string | null | null,
+  ended_at?: string | null | null,
+  is_blocked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  call_id?: string | null,
+  state?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## calls.list
+
+`phone.calls.list`
+
+Lists phone calls for an agent identity, newest first, across its dedicated number and iMessage lines, filterable by blocked state and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.calls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Agent identity to list calls for. Agent-scoped keys resolve their own; required for admin/JWT. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `start_datetime` | `string \| null` | No | Filter created_at &gt;= this date/datetime. Bare date =&gt; whole day in tz. |
+| `end_datetime` | `string \| null` | No | Filter created_at &lt;= this date/datetime. Bare date =&gt; whole day inclusive. |
+| `tz` | `string \| null` | No | IANA zone (e.g. America/New_York) for zone-less values; default UTC. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  origin?: string | null,
+  local_phone_number?: string | null | null,
+  remote_phone_number?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  client_websocket_url?: string | null | null,
+  mode?: string | null,
+  hosted_agent_authority_mode?: string | null,
+  voicemail_detection?: string | null,
+  on_voicemail?: string | null | null,
+  reason?: string | null | null,
+  post_call_action_items?: {
+    id?: string | null,
+    seq?: number | null,
+    action?: string | null,
+    details?: string | null | null,
+    status?: string | null
+  }[] | null,
+  connections?: {
+    id?: string | null,
+    kind?: string | null,
+    trigger?: string | null,
+    status?: string | null,
+    target_type?: string | null,
+    target?: string | null,
+    requested_at?: string | null,
+    dialing_at?: string | null | null,
+    connected_at?: string | null | null,
+    ended_at?: string | null | null,
+    failure_code?: string | null | null
+  }[] | null,
+  forwardings?: {
+    id?: string | null,
+    trigger?: string | null,
+    status?: string | null,
+    target_type?: string | null,
+    target?: string | null,
+    requested_at?: string | null,
+    dialing_at?: string | null | null,
+    forwarded_at?: string | null | null,
+    ended_at?: string | null | null,
+    failure_code?: string | null | null
+  }[] | null,
+  use_inkbox_tts?: boolean | null | null,
+  use_inkbox_stt?: boolean | null | null,
+  hangup_reason?: string | null | null,
+  ended_by?: string | null | null,
+  provider_hangup_cause?: string | null | null,
+  started_at?: string | null | null,
+  ended_at?: string | null | null,
+  is_blocked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## calls.listMcpActivity
+
+`phone.calls.listMcpActivity`
+
+Lists the remote MCP tool calls an Inkbox Voice AI agent made during a call. `phone.calls.listToolInvocations` also covers built-in tools.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.calls.listMcpActivity({ call_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `incomplete` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  connection_label?: string | null,
+  tool_name?: string | null,
+  status?: string | null,
+  error_code?: string | null | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calls.listToolInvocations
+
+`phone.calls.listToolInvocations`
+
+Lists a call's built-in and remote MCP tool activity by the Inkbox Voice AI agent, in execution order.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.calls.listToolInvocations({ call_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `incomplete` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  call_id?: string | null,
+  tool_name?: string | null,
+  status?: string | null,
+  result?: Record<string, string | number | boolean | null> | null | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null,
+  source?: string | null,
+  connection_id?: string | null | null,
+  config_version?: number | null | null,
+  connection_label?: string | null | null,
+  server_url?: string | null | null,
+  error_code?: string | null | null,
+  observation_coverage?: string | null | null,
+  arguments_available?: boolean | null | null,
+  result_available?: boolean | null | null,
+  observed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calls.listTranscripts
+
+`phone.calls.listTranscripts`
+
+Lists the transcript segments of a call in order, with speaker (`party`) and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.calls.listTranscripts({ call_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  call_id?: string | null,
+  seq?: number | null,
+  ts_ms?: number | null,
+  party?: string | null,
+  text?: string | null,
+  phone_number?: string | null | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## calls.place
+
+`phone.calls.place`
+
+Places an outbound phone call to `to_number`, bridged to your `client_websocket_url` or run by Inkbox Voice AI (`mode`). Rings a real phone and uses call minutes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.phone.calls.place({ from_number: '+14155550100', to_number: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_command` | `boolean` | No | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `origination` | `dedicated_number \| shared_imessage_number \| dedicated_imessage_number` | No | — |
+| `from_number` | `string \| null` | No | Source phone number, in E.164 format. Required for dedicated_number origination. |
+| `to_number` | `string` | Yes | Destination phone number to dial, in E.164 format. |
+| `agent_identity_id` | `string \| null` | No | Agent identity placing the call (required for shared_imessage_number under admin/JWT). |
+| `client_websocket_url` | `string \| null` | No | WebSocket URL (wss://) for audio bridging. Falls back to phone number's client_websocket_url. |
+| `mode` | `client_websocket \| hosted_agent` | No | — |
+| `hosted_agent_authority_mode` | `contact_scoped \| yolo \| null` | No | Optional hosted-agent data-scope override: contact_scoped or yolo. Omit to inherit the identity's saved default. |
+| `outbound_greeting_wait_seconds` | `number \| null` | No | Seconds to wait for recipient speech before a proactive hosted outbound greeting. Omit or send null for 1.5 seconds; 0 opens immediately. Only valid with mode=hosted_agent. Recipient speech cancels the proactive greeting; this is not a delay before every reply. |
+| `on_voicemail` | `hang_up \| leave_message \| ignore \| null` | No | What to do when the call reaches voicemail. leave_message (default with mode=hosted_agent) has the hosted agent leave a message after the beep, then end the call; hang_up (default otherwise) ends the call once a voicemail beep is detected; ignore turns detection off and treats whatever answers as a person. |
+| `voicemail_message` | `string \| null` | No | What the hosted agent should say when leaving a voicemail. Only valid with on_voicemail=leave_message; when omitted, the agent composes a short message from reason. |
+| `voicemail_detection` | `enabled \| disabled` | No | — |
+| `reason` | `string \| null` | No | Task brief for the hosted agent, e.g. what to accomplish on the call. Required with mode=hosted_agent; invalid otherwise. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  origin?: string | null,
+  local_phone_number?: string | null | null,
+  remote_phone_number?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  client_websocket_url?: string | null | null,
+  mode?: string | null,
+  hosted_agent_authority_mode?: string | null,
+  voicemail_detection?: string | null,
+  on_voicemail?: string | null | null,
+  reason?: string | null | null,
+  post_call_action_items?: {
+    id?: string | null,
+    seq?: number | null,
+    action?: string | null,
+    details?: string | null | null,
+    status?: string | null
+  }[] | null,
+  connections?: {
+    id?: string | null,
+    kind?: string | null,
+    trigger?: string | null,
+    status?: string | null,
+    target_type?: string | null,
+    target?: string | null,
+    requested_at?: string | null,
+    dialing_at?: string | null | null,
+    connected_at?: string | null | null,
+    ended_at?: string | null | null,
+    failure_code?: string | null | null
+  }[] | null,
+  forwardings?: {
+    id?: string | null,
+    trigger?: string | null,
+    status?: string | null,
+    target_type?: string | null,
+    target?: string | null,
+    requested_at?: string | null,
+    dialing_at?: string | null | null,
+    forwarded_at?: string | null | null,
+    ended_at?: string | null | null,
+    failure_code?: string | null | null
+  }[] | null,
+  use_inkbox_tts?: boolean | null | null,
+  use_inkbox_stt?: boolean | null | null,
+  hangup_reason?: string | null | null,
+  ended_by?: string | null | null,
+  provider_hangup_cause?: string | null | null,
+  started_at?: string | null | null,
+  ended_at?: string | null | null,
+  is_blocked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  rate_limit?: {
+    calls_used?: number | null,
+    calls_remaining?: number | null,
+    calls_limit?: number | null,
+    minutes_used?: number | null,
+    minutes_remaining?: number | null,
+    minutes_limit?: number | null
+  } | null
+} | {
+  call_id?: string | null,
+  state?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## incomingCallAction.get
+
+`phone.incomingCallAction.get`
+
+Returns how an identity handles incoming calls (auto-accept to a WebSocket, reject, webhook, Voice AI or forward) and the related URLs or forwarding target.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.incomingCallAction.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `incoming_call_action` | `string \| null` | No | — |
+| `client_websocket_url` | `string \| null \| null` | No | — |
+| `incoming_call_webhook_url` | `string \| null \| null` | No | — |
+| `forwarding_target_type` | `string \| null \| null` | No | — |
+| `forwarding_phone_number` | `string \| null \| null` | No | — |
+| `forwarding_sip_uri` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## incomingCallAction.set
+
+`phone.incomingCallAction.set`
+
+Sets how an identity handles incoming calls (`incoming_call_action`) with its `client_websocket_url`, `incoming_call_webhook_url` or forwarding target.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.phone.incomingCallAction.set({ incoming_call_action: 'auto_accept' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `incoming_call_action` | `auto_accept \| auto_reject \| webhook \| hosted_agent \| forward` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `client_websocket_url` | `string \| null` | No | — |
+| `incoming_call_webhook_url` | `string \| null` | No | — |
+| `forwarding_target_type` | `phone \| sip \| null` | No | — |
+| `forwarding_phone_number` | `string \| null` | No | Phone number in E.164 format (e.g. '+15551234567'). |
+| `forwarding_sip_uri` | `string \| null` | No | Complete SIP destination in sip:user@host format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `incoming_call_action` | `string \| null` | No | — |
+| `client_websocket_url` | `string \| null \| null` | No | — |
+| `incoming_call_webhook_url` | `string \| null \| null` | No | — |
+| `forwarding_target_type` | `string \| null \| null` | No | — |
+| `forwarding_phone_number` | `string \| null \| null` | No | — |
+| `forwarding_sip_uri` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## listOrgContactRules
+
+`phone.listOrgContactRules`
+
+Lists phone contact rules across every identity in the organization, optionally for one `agent_identity_id`, filterable by `action` and `direction`. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.listOrgContactRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Narrow to a single agent identity. Omit to list across every identity in the org. |
+| `action` | `allow \| block \| null` | No | Filter by allow or block. |
+| `match_type` | `exact_number \| null` | No | Filter by match type (only 'exact_number' in v1). |
+| `direction` | `inbound \| outbound \| both \| null` | No | Filter by applicable direction; both selects only bidirectional rules. |
+| `limit` | `number` | No | Max rules to return. |
+| `offset` | `number` | No | Number of rules to skip. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    organization_id?: string | null,
+    preferred_name?: string | null | null,
+    name_prefix?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    name_suffix?: string | null | null,
+    company_name?: string | null | null,
+    job_title?: string | null | null,
+    birthday?: string | null | null,
+    notes?: string | null | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    slack_accounts?: {
+      workspace_id?: string | null,
+      user_id?: string | null,
+      workspace_name?: string | null | null
+    }[] | null,
+    websites?: {
+      url?: string | null,
+      label?: string | null | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      label?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal?: string | null | null,
+      country?: string | null | null,
+      label?: string | null | null
+    }[] | null,
+    custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    creation_source?: string | null,
+    review_status?: string | null,
+    reviewed_at?: string | null | null,
+    reviewed_by?: string | null | null,
+    preferred_name_source?: string | null,
+    preferred_name_locked_at?: string | null | null,
+    created_by_identity_id?: string | null | null,
+    merged_into_contact_id?: string | null | null,
+    is_auto_created?: boolean | null,
+    is_confirmed?: boolean | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    access?: {
+      id?: string | null,
+      contact_id?: string | null,
+      identity_id?: string | null | null,
+      created_at?: string | null
+    }[] | null
+  } | null | null,
+  id?: string | null,
+  agent_identity_id?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  match_type?: string | null,
+  match_target?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## media.getPlayback
+
+`phone.media.getPlayback`
+
+Returns an audio attachment from a text message (`media_id`) converted for browser playback.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.media.getPlayback({ media_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_id` | `string` | Yes | — |
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## numbers.get
+
+`phone.numbers.get`
+
+Returns one phone number with its SMS readiness (`sms_status`) and incoming-call configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.numbers.get({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sms_status` | `string \| null` | No | — |
+| `sms_error_code` | `string \| null \| null` | No | — |
+| `sms_error_detail` | `string \| null \| null` | No | — |
+| `sms_ready_at` | `string \| null \| null` | No | — |
+| `incoming_call_action` | `string \| null` | No | — |
+| `client_websocket_url` | `string \| null \| null` | No | — |
+| `incoming_call_webhook_url` | `string \| null \| null` | No | — |
+| `forwarding_target_type` | `string \| null \| null` | No | — |
+| `forwarding_phone_number` | `string \| null \| null` | No | — |
+| `forwarding_sip_uri` | `string \| null \| null` | No | — |
+| `filter_mode` | `string \| null` | No | — |
+| `inbound_filter_mode` | `string \| null` | No | — |
+| `outbound_filter_mode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | ISO 3166-1 alpha-2 country code (e.g. 'US' or 'GB'). |
+| `state` | `string \| null \| null` | No | 2-letter US state abbreviation for LOCAL numbers (e.g. 'NY'). Null when unknown or not applicable, including numbers without a US state. |
+| `agent_identity_id` | `string \| null \| null` | No | ID of the agent identity that owns this phone number, or null if the number is standalone (not tied to any agent). |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `filter_mode_change_notice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filter_mode_change_notice full type">
+
+```text
+{
+  new_filter_mode?: string | null,
+  redundant_rule_action?: string | null,
+  redundant_rule_count?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## numbers.list
+
+`phone.numbers.list`
+
+Lists the organization's phone numbers with SMS readiness and incoming-call settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.numbers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  number?: string | null,
+  type?: string | null,
+  status?: string | null,
+  sms_status?: string | null,
+  sms_error_code?: string | null | null,
+  sms_error_detail?: string | null | null,
+  sms_ready_at?: string | null | null,
+  incoming_call_action?: string | null,
+  client_websocket_url?: string | null | null,
+  incoming_call_webhook_url?: string | null | null,
+  forwarding_target_type?: string | null | null,
+  forwarding_phone_number?: string | null | null,
+  forwarding_sip_uri?: string | null | null,
+  filter_mode?: string | null,
+  inbound_filter_mode?: string | null,
+  outbound_filter_mode?: string | null,
+  country?: string | null,
+  state?: string | null | null,
+  agent_identity_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  filter_mode_change_notice?: {
+    new_filter_mode?: string | null,
+    redundant_rule_action?: string | null,
+    redundant_rule_count?: number | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## numbers.provision
+
+`phone.numbers.provision`
+
+Provisions a new local phone number from carrier inventory (optional US `state`) and assigns it to an identity (`agent_handle`). Returns 429 once the organization reaches its active-number cap.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.phone.numbers.provision({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | Agent identity handle to assign this number to (e.g. 'sales-agent' or '@sales-agent'). |
+| `type` | `local \| toll_free` | No | — |
+| `state` | `string \| null` | No | US state abbreviation (e.g. 'NY', 'CA'). Only used for local numbers. |
+| `incoming_call_action` | `auto_accept \| auto_reject \| webhook \| hosted_agent \| forward` | No | — |
+| `client_websocket_url` | `string \| null` | No | WebSocket URL (wss://) for audio bridging. Required when incoming_call_action is 'auto_accept'. |
+| `incoming_call_webhook_url` | `string \| null` | No | Webhook URL for incoming call notifications. Required when incoming_call_action is 'webhook'. |
+| `forwarding_target_type` | `phone \| sip \| null` | No | — |
+| `forwarding_phone_number` | `string \| null` | No | Phone number in E.164 format (e.g. '+15551234567'). |
+| `forwarding_sip_uri` | `string \| null` | No | Complete SIP destination in sip:user@host format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sms_status` | `string \| null` | No | — |
+| `sms_error_code` | `string \| null \| null` | No | — |
+| `sms_error_detail` | `string \| null \| null` | No | — |
+| `sms_ready_at` | `string \| null \| null` | No | — |
+| `incoming_call_action` | `string \| null` | No | — |
+| `client_websocket_url` | `string \| null \| null` | No | — |
+| `incoming_call_webhook_url` | `string \| null \| null` | No | — |
+| `forwarding_target_type` | `string \| null \| null` | No | — |
+| `forwarding_phone_number` | `string \| null \| null` | No | — |
+| `forwarding_sip_uri` | `string \| null \| null` | No | — |
+| `filter_mode` | `string \| null` | No | — |
+| `inbound_filter_mode` | `string \| null` | No | — |
+| `outbound_filter_mode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | ISO 3166-1 alpha-2 country code (e.g. 'US' or 'GB'). |
+| `state` | `string \| null \| null` | No | 2-letter US state abbreviation for LOCAL numbers (e.g. 'NY'). Null when unknown or not applicable, including numbers without a US state. |
+| `agent_identity_id` | `string \| null \| null` | No | ID of the agent identity that owns this phone number, or null if the number is standalone (not tied to any agent). |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `filter_mode_change_notice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filter_mode_change_notice full type">
+
+```text
+{
+  new_filter_mode?: string | null,
+  redundant_rule_action?: string | null,
+  redundant_rule_count?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## numbers.release
+
+`phone.numbers.release`
+
+Releases a phone number back to the carrier and removes it from your organization. It cannot be recovered.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.phone.numbers.release({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## numbers.searchTranscripts
+
+`phone.numbers.searchTranscripts`
+
+Searches call transcript segments for one phone number with full-text query `q`, optionally by `party` (local or remote).
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.numbers.searchTranscripts({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', q: 'invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `q` | `string` | Yes | — |
+| `party` | `string \| null` | No | Filter by party: local or remote |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  call_id?: string | null,
+  seq?: number | null,
+  ts_ms?: number | null,
+  party?: string | null,
+  text?: string | null,
+  phone_number?: string | null | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## numbers.update
+
+`phone.numbers.update`
+
+Updates a phone number's incoming-call handling (`incoming_call_action`, WebSocket, webhook or forwarding target) and contact-rule `filter_mode`.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.phone.numbers.update({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `incoming_call_action` | `auto_accept \| auto_reject \| webhook \| hosted_agent \| forward \| null` | No | How to handle inbound calls: auto_accept, auto_reject, webhook, hosted_agent, or forward with one phone or SIP destination. |
+| `client_websocket_url` | `string \| null` | No | WebSocket URL (wss://) for audio bridging on auto_accept. |
+| `incoming_call_webhook_url` | `string \| null` | No | Webhook URL for incoming call notifications. Set to null to unsubscribe. |
+| `forwarding_target_type` | `phone \| sip \| null` | No | — |
+| `forwarding_phone_number` | `string \| null` | No | Phone number in E.164 format (e.g. '+15551234567'). |
+| `forwarding_sip_uri` | `string \| null` | No | Complete SIP destination in sip:user@host format. |
+| `filter_mode` | `whitelist \| blacklist \| null` | No | Contact-rule filter mode (single field; covers both voice calls and SMS). 'whitelist' = only counterparties matching an active rule are allowed; 'blacklist' = all counterparties are allowed except those matching an active rule. Applies symmetrically to inbound receipt and outbound dial/send. Modifying this field requires an admin-scoped API key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sms_status` | `string \| null` | No | — |
+| `sms_error_code` | `string \| null \| null` | No | — |
+| `sms_error_detail` | `string \| null \| null` | No | — |
+| `sms_ready_at` | `string \| null \| null` | No | — |
+| `incoming_call_action` | `string \| null` | No | — |
+| `client_websocket_url` | `string \| null \| null` | No | — |
+| `incoming_call_webhook_url` | `string \| null \| null` | No | — |
+| `forwarding_target_type` | `string \| null \| null` | No | — |
+| `forwarding_phone_number` | `string \| null \| null` | No | — |
+| `forwarding_sip_uri` | `string \| null \| null` | No | — |
+| `filter_mode` | `string \| null` | No | — |
+| `inbound_filter_mode` | `string \| null` | No | — |
+| `outbound_filter_mode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | ISO 3166-1 alpha-2 country code (e.g. 'US' or 'GB'). |
+| `state` | `string \| null \| null` | No | 2-letter US state abbreviation for LOCAL numbers (e.g. 'NY'). Null when unknown or not applicable, including numbers without a US state. |
+| `agent_identity_id` | `string \| null \| null` | No | ID of the agent identity that owns this phone number, or null if the number is standalone (not tied to any agent). |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `filter_mode_change_notice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="filter_mode_change_notice full type">
+
+```text
+{
+  new_filter_mode?: string | null,
+  redundant_rule_action?: string | null,
+  redundant_rule_count?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## smsOptIns.get
+
+`phone.smsOptIns.get`
+
+Returns the SMS consent state (opted in or out, and source) for one recipient number in your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.smsOptIns.get({ receiver_number: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiver_number` | `string` | Yes | Recipient phone number in E.164 format (e.g. +15551234567). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `receiver_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `opted_in_at` | `string \| null \| null` | No | — |
+| `opted_out_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## smsOptIns.list
+
+`phone.smsOptIns.list`
+
+Lists SMS consent records for your organization, most recently updated first, optionally by `status`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.smsOptIns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `opted_in \| opted_out \| null` | No | Filter by consent state. Omit to return both. |
+| `limit` | `number` | No | Max rows to return. |
+| `offset` | `number` | No | Number of rows to skip. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  receiver_number?: string | null,
+  status?: string | null,
+  source?: string | null,
+  opted_in_at?: string | null | null,
+  opted_out_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## smsOptIns.optIn
+
+`phone.smsOptIns.optIn`
+
+Marks a recipient number as opted in to SMS from your organization, after you collected consent yourself. This overrides an earlier STOP.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.phone.smsOptIns.optIn({ receiver_number: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiver_number` | `string` | Yes | Recipient phone number in E.164 format (e.g. +15551234567). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `receiver_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `opted_in_at` | `string \| null \| null` | No | — |
+| `opted_out_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## smsOptIns.optOut
+
+`phone.smsOptIns.optOut`
+
+Marks a recipient number as opted out, so further texts to it from your organization are refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.phone.smsOptIns.optOut({ receiver_number: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiver_number` | `string` | Yes | Recipient phone number in E.164 format (e.g. +15551234567). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `receiver_number` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `opted_in_at` | `string \| null \| null` | No | — |
+| `opted_out_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## textConversations.get
+
+`phone.textConversations.get`
+
+Returns the messages of one SMS/MMS conversation on a phone number, newest first; `key` is the conversation UUID or, for 1:1, the remote number.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.textConversations.get({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', key: '+14155550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `key` | `string` | Yes | Conversation UUID (canonical for 1:1 + group threads) or a remote phone number / short code / sender ID (transitional fallback — 1:1 only). |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  local_phone_number?: string | null,
+  remote_phone_number?: string | null | null,
+  text?: string | null | null,
+  type?: string | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null | null,
+    content_type?: string | null,
+    size?: number | null,
+    url?: string | null
+  }[] | null | null,
+  is_read?: boolean | null,
+  delivery_status?: string | null | null,
+  origin?: string | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null,
+  conversation_id?: string | null | null,
+  sender_phone_number?: string | null | null,
+  recipients?: {
+    recipient_phone_number?: string | null,
+    delivery_status?: string | null | null,
+    carrier?: string | null | null,
+    line_type?: string | null | null,
+    error_code?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null | null,
+  is_blocked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## textConversations.list
+
+`phone.textConversations.list`
+
+Lists SMS/MMS conversations on a phone number by most recent message, with previews and unread counts; groups only with `include_groups`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.textConversations.list({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `include_groups` | `boolean` | No | Default ``false`` hides group conversations from the listing — old clients see only 1:1 threads, byte-for-byte the same as before. Pass ``true`` to also include group threads. |
+| `is_blocked` | `boolean \| null` | No | — |
+| `participants` | `string[] \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `start_datetime` | `string \| null` | No | Filter created_at &gt;= this date/datetime. Bare date =&gt; whole day in tz. |
+| `end_datetime` | `string \| null` | No | Filter created_at &lt;= this date/datetime. Bare date =&gt; whole day inclusive. |
+| `tz` | `string \| null` | No | IANA zone (e.g. America/New_York) for zone-less values; default UTC. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  remote_phone_number?: string | null | null,
+  id?: string | null | null,
+  participants?: string[] | null | null,
+  is_group?: boolean | null | null,
+  latest_text?: string | null | null,
+  latest_direction?: string | null,
+  latest_type?: string | null,
+  latest_has_media?: boolean | null,
+  latest_message_at?: string | null,
+  unread_count?: number | null,
+  total_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## textConversations.update
+
+`phone.textConversations.update`
+
+Marks all messages in an SMS/MMS conversation on a phone number as read or unread (`is_read`).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.phone.textConversations.update({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', key: '+14155550123', is_read: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `is_read` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remote_phone_number` | `string \| null \| null` | No | — |
+| `conversation_id` | `string \| null \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `updated_count` | `number \| null` | No | — |
+
+
+
+---
+
+## textConversations.updateById
+
+`phone.textConversations.updateById`
+
+Marks all messages in an SMS/MMS conversation (by `conversation_id`) as read or unread (`is_read`).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.phone.textConversations.updateById({ conversation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', is_read: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `is_read` | `boolean` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## texts.delete
+
+`phone.texts.delete`
+
+Deletes one SMS/MMS message by `message_id`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.phone.texts.delete({ message_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## texts.get
+
+`phone.texts.get`
+
+Returns one SMS/MMS message on a phone number, with delivery status and media.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.texts.get({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', text_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `text_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `local_phone_number` | `string \| null` | No | — |
+| `remote_phone_number` | `string \| null \| null` | No | — |
+| `text` | `string \| null \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `media` | `object[] \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `delivery_status` | `string \| null \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `error_detail` | `string \| null \| null` | No | — |
+| `sent_at` | `string \| null \| null` | No | — |
+| `delivered_at` | `string \| null \| null` | No | — |
+| `failed_at` | `string \| null \| null` | No | — |
+| `conversation_id` | `string \| null \| null` | No | — |
+| `sender_phone_number` | `string \| null \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  transcription?: {
+    status?: string | null,
+    text?: string | null | null,
+    error_code?: string | null | null
+  } | null | null,
+  id?: string | null | null,
+  content_type?: string | null,
+  size?: number | null,
+  url?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  recipient_phone_number?: string | null,
+  delivery_status?: string | null | null,
+  carrier?: string | null | null,
+  line_type?: string | null | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## texts.list
+
+`phone.texts.list`
+
+Lists SMS/MMS messages on a phone number, newest first, filterable by read and blocked state and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.texts.list({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `is_read` | `boolean \| null` | No | Filter by read state: true for read, false for unread, omit for all. |
+| `is_blocked` | `boolean \| null` | No | Filter by blocked state: true for only blocked, false for only non-blocked, omit for all. Agent-scoped callers never see blocked rows regardless of this filter. |
+| `start_datetime` | `string \| null` | No | Filter created_at &gt;= this date/datetime. Bare date =&gt; whole day in tz. |
+| `end_datetime` | `string \| null` | No | Filter created_at &lt;= this date/datetime. Bare date =&gt; whole day inclusive. |
+| `tz` | `string \| null` | No | IANA zone (e.g. America/New_York) for zone-less values; default UTC. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  local_phone_number?: string | null,
+  remote_phone_number?: string | null | null,
+  text?: string | null | null,
+  type?: string | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null | null,
+    content_type?: string | null,
+    size?: number | null,
+    url?: string | null
+  }[] | null | null,
+  is_read?: boolean | null,
+  delivery_status?: string | null | null,
+  origin?: string | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null,
+  conversation_id?: string | null | null,
+  sender_phone_number?: string | null | null,
+  recipients?: {
+    recipient_phone_number?: string | null,
+    delivery_status?: string | null | null,
+    carrier?: string | null | null,
+    line_type?: string | null | null,
+    error_code?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null | null,
+  is_blocked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## texts.search
+
+`phone.texts.search`
+
+Searches SMS/MMS message bodies on a phone number with full-text query `q`, ranked by relevance.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.phone.texts.search({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', q: 'invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `q` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  local_phone_number?: string | null,
+  remote_phone_number?: string | null | null,
+  text?: string | null | null,
+  type?: string | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null | null,
+    content_type?: string | null,
+    size?: number | null,
+    url?: string | null
+  }[] | null | null,
+  is_read?: boolean | null,
+  delivery_status?: string | null | null,
+  origin?: string | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null,
+  conversation_id?: string | null | null,
+  sender_phone_number?: string | null | null,
+  recipients?: {
+    recipient_phone_number?: string | null,
+    delivery_status?: string | null | null,
+    carrier?: string | null | null,
+    line_type?: string | null | null,
+    error_code?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null | null,
+  is_blocked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## texts.send
+
+`phone.texts.send`
+
+Sends an SMS, or MMS with `media_urls`, from a phone number to `to` (1 to 8 numbers; 2 or more is a group) or into `conversation_id`. Texts real phones and uses SMS allowance.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.phone.texts.send({
+	phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	to: ['+14155550123'],
+	text: 'Your appointment is confirmed for 3pm tomorrow.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `prefer` | `string \| null` | No | Use idempotency-replay with Idempotency-Key to replay the original send result. |
+| `to` | `string \| string[] \| null` | No | One recipient (1:1) or a list of 1–8 recipients (1:1 with N=1, or group MMS when N≥2). Each recipient is an E.164 number. Mutually exclusive with ``conversation_id``. |
+| `conversation_id` | `string \| null` | No | Existing conversation to reply into. The server resolves this to the conversation's participants list and sends to all of them. Mutually exclusive with ``to``. |
+| `text` | `string \| null` | No | — |
+| `media_urls` | `string[] \| null` | No | Publicly-fetchable media URLs to attach |
+| `staged_media` | `object[]` | No | — |
+| `send_as_voice_note` | `boolean` | No | Speak text in the agent's hosted voice and send it as an MP3 audio file in an MMS instead of text. Text is required, is limited to 600 characters, and cannot be combined with media. |
+| `fallback_to_text` | `boolean` | No | When a voice note can't be produced before the message is accepted, for example because the text is longer than 600 characters, send the text as an ordinary message instead. Set false to fail the request. Ignored unless send_as_voice_note is true. |
+
+<AccordionGroup>
+<Accordion title="staged_media full type">
+
+```text
+{
+  handle: string,
+  content_hash: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  local_phone_number?: string | null,
+  remote_phone_number?: string | null | null,
+  text?: string | null | null,
+  type?: string | null,
+  media?: {
+    transcription?: {
+      status?: string | null,
+      text?: string | null | null,
+      error_code?: string | null | null
+    } | null | null,
+    id?: string | null | null,
+    content_type?: string | null,
+    size?: number | null,
+    url?: string | null
+  }[] | null | null,
+  is_read?: boolean | null,
+  delivery_status?: string | null | null,
+  origin?: string | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null,
+  conversation_id?: string | null | null,
+  sender_phone_number?: string | null | null,
+  recipients?: {
+    recipient_phone_number?: string | null,
+    delivery_status?: string | null | null,
+    carrier?: string | null | null,
+    line_type?: string | null | null,
+    error_code?: string | null | null,
+    error_detail?: string | null | null,
+    sent_at?: string | null | null,
+    delivered_at?: string | null | null,
+    failed_at?: string | null | null
+  }[] | null | null,
+  is_blocked?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  message_id?: string | null | null,
+  conversation_id?: string | null | null,
+  recipients?: string[] | null,
+  type?: string | null | null,
+  delivery_status?: string | null,
+  error?: string | null | null,
+  rule?: string | null | null,
+  message?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## texts.update
+
+`phone.texts.update`
+
+Marks an SMS/MMS message read or unread (`is_read`), or deletes it (`status: deleted`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.phone.texts.update({ phone_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', text_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number_id` | `string` | Yes | — |
+| `text_id` | `string` | Yes | — |
+| `is_read` | `boolean \| null` | No | — |
+| `status` | `deleted \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `local_phone_number` | `string \| null` | No | — |
+| `remote_phone_number` | `string \| null \| null` | No | — |
+| `text` | `string \| null \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `media` | `object[] \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `delivery_status` | `string \| null \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `error_detail` | `string \| null \| null` | No | — |
+| `sent_at` | `string \| null \| null` | No | — |
+| `delivered_at` | `string \| null \| null` | No | — |
+| `failed_at` | `string \| null \| null` | No | — |
+| `conversation_id` | `string \| null \| null` | No | — |
+| `sender_phone_number` | `string \| null \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  transcription?: {
+    status?: string | null,
+    text?: string | null | null,
+    error_code?: string | null | null
+  } | null | null,
+  id?: string | null | null,
+  content_type?: string | null,
+  size?: number | null,
+  url?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  recipient_phone_number?: string | null,
+  delivery_status?: string | null | null,
+  carrier?: string | null | null,
+  line_type?: string | null | null,
+  error_code?: string | null | null,
+  error_detail?: string | null | null,
+  sent_at?: string | null | null,
+  delivered_at?: string | null | null,
+  failed_at?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

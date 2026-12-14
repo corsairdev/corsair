@@ -1,0 +1,530 @@
+---
+title: "Supermemory API: Documents"
+sidebarTitle: "Documents"
+description: "Supermemory API reference for Documents: 9 `supermemory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Supermemory API reference](/plugins/supermemory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`documents.add`
+
+Add document. Turn text or a supported URL into searchable, evolving memory. Supply a new ID to create a document, or reuse an existing ID to append new information while preserving its history.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.documents.add({
+	namespace: 'user_ada',
+	content: 'Ada prefers morning meetings and works in Lisbon.',
+	id: 'doc_ada_notes',
+	metadata: { source: 'onboarding' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents. |
+| `content` | `string` | Yes | The content to process. This may be plaintext or a URL to supported rich content. |
+| `id` | `string` | No | An optional caller-defined document ID |
+| `supportingContext` | `string` | No | Context used to guide memory extraction within this namespace. Max 1500 characters. |
+| `metadata` | `Record<string, string \| number \| boolean \| string[]>` | No | Arbitrary metadata attached to the document and derived data |
+| `group` | `Record<string, string \| number \| boolean \| string[]>` | No | Metadata values that isolate related context within the namespace |
+| `date` | `string` | No | When the source content is from, in ISO 8601 format |
+| `taskType` | `memory \| superrag` | No | Processing pipeline. "memory" builds durable learned context; "superrag" optimizes the document for retrieval without generating memories. |
+| `dreaming` | `dynamic \| instant` | No | Processing mode. "dynamic" (default) groups related documents so memories form from coherent context. "instant" processes each document independently right away and bills one extra operation per document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Document identifier to poll or retrieve |
+| `status` | `string \| null` | No | The document's processing state after this request. queued when new work was queued; otherwise its current state, e.g. done for an unchanged duplicate or failed for a metadata-only update to a failed document. |
+
+
+
+---
+
+## batchAdd
+
+`documents.batchAdd`
+
+Batch add documents. Build a knowledge base efficiently by ingesting up to 600 text or URL documents at once. Existing caller-defined IDs append new information using the same semantics as single-document ingestion.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.documents.batchAdd({
+	namespace: 'user_ada',
+	documents: [{ content: 'Ada prefers morning meetings and works in Lisbon.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents. |
+| `documents` | `object[]` | Yes | Documents to ingest or append in one request |
+| `taskType` | `memory \| superrag` | No | Processing pipeline. "memory" builds durable learned context; "superrag" optimizes the document for retrieval without generating memories. |
+| `dreaming` | `dynamic \| instant` | No | Processing mode. "dynamic" (default) groups related documents so memories form from coherent context. "instant" processes each document independently right away and bills one extra operation per document. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  content: string,
+  id?: string,
+  supportingContext?: string,
+  metadata?: Record<string, string | number | boolean | string[]>,
+  group?: Record<string, string | number | boolean | string[]>,
+  date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | One result per submitted document: accepted documents first, in request order, then failed ones. Match results by id, or by url for a failed item with no id. |
+| `count` | `number \| null` | No | Number of documents accepted |
+| `failed` | `number \| null` | No | Number of documents that failed |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  error?: string | null,
+  details?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Delete documents. Permanently remove documents and their derived knowledge by document ID or caller-defined ID. Each requested ID is handled independently so successful deletions are preserved when another ID fails. Deletes the documents and the memories extracted from them; cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.documents.delete({
+	namespace: 'user_ada',
+	ids: ['doc_ada_notes'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents. |
+| `ids` | `string[]` | Yes | Document identifiers to permanently delete from this namespace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of documents successfully deleted |
+| `errors` | `object[] \| null` | No | Per-document failures; successful deletions are not rolled back |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Get document. Retrieve a document's canonical content, metadata, and processing state by document ID or caller-defined ID. Optionally include its source chunks, derived memories, or both in the same response.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.documents.get({
+	namespace: 'user_ada',
+	id: 'doc_ada_notes',
+	include: ['chunks', 'memories'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents. |
+| `id` | `string` | Yes | The public document ID |
+| `include` | `(chunks \| memories)[]` | No | Comma-separated child resources to include: chunks, memories, or both. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable document identifier |
+| `title` | `string \| null \| null` | No | Extracted or caller-provided document title |
+| `type` | `string \| null` | No | Detected source or content type |
+| `summary` | `string \| null \| null` | No | Generated summary of the document, when available |
+| `content` | `string \| null \| null` | No | Canonical extracted text used for processing and recall |
+| `metadata` | `Record<string, any> \| null` | No | Caller metadata with internal fields removed |
+| `system` | `object \| null` | No | Ingestion source, processing status, lifecycle timestamps, and storage path maintained by Supermemory |
+| `chunks` | `object[] \| null` | No | Ordered document chunks; included only when requested |
+| `memories` | `object[] \| null` | No | Memories derived from the document; included only when requested |
+
+<AccordionGroup>
+<Accordion title="system full type">
+
+```text
+{
+  source?: string | null | null,
+  status?: string | null,
+  dreamingStatus?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chunks full type">
+
+```text
+{
+  id?: string | null,
+  position?: number | null,
+  content?: string | null,
+  type?: string | null,
+  metadata?: Record<string, any> | null,
+  system?: {
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="memories full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null,
+  metadata?: Record<string, any> | null,
+  isStatic?: boolean | null,
+  isInference?: boolean | null,
+  isLatest?: boolean | null,
+  isForgotten?: boolean | null,
+  version?: number | null,
+  system?: {
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memoryCounts
+
+`documents.memoryCounts`
+
+Count document memories. Count live memories in this namespace for up to 100 public document IDs. Missing or inaccessible documents are omitted, not reported as zero.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.documents.memoryCounts({
+	namespace: 'user_ada',
+	ids: ['doc_ada_notes'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents. |
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `counts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  id?: string | null,
+  memoryCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceWithFile
+
+`documents.replaceWithFile`
+
+Replace document with file. Replace an existing document with a new file while keeping its stable document ID. Content and caller metadata are overwritten, then the document is reprocessed asynchronously.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.documents.replaceWithFile({
+	namespace: 'user_ada',
+	id: 'doc_ada_notes',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents. |
+| `id` | `string` | Yes | The public document ID |
+| `file` | `string \| object \| custom` | Yes | File contents to upload |
+| `supportingContext` | `string` | No | Context used to guide memory extraction within this namespace. Max 1500 characters. |
+| `metadata` | `string` | No | JSON-encoded metadata to attach to the document and its derived memories |
+| `group` | `string` | No | JSON-encoded metadata used to keep related context isolated during processing and recall |
+| `date` | `string` | No | When the source content is from, in ISO 8601 format |
+| `taskType` | `memory \| superrag` | No | Processing pipeline. "memory" builds durable learned context; "superrag" optimizes the document for retrieval without generating memories. |
+| `dreaming` | `dynamic \| instant` | No | Processing mode. "dynamic" (default) groups related documents so memories form from coherent context. "instant" processes each document independently right away and bills one extra operation per document. |
+| `fileType` | `text \| pdf \| image \| video \| audio` | No | Explicit source type used when automatic inference is insufficient |
+| `mimeType` | `string` | No | Explicit MIME type used when upload metadata is insufficient |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Document identifier to poll or retrieve |
+| `status` | `string \| null` | No | The document's processing state after this request. queued when new work was queued; otherwise its current state, e.g. done for an unchanged duplicate or failed for a metadata-only update to a failed document. |
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Update document. Refresh an existing document without changing its stable ID. Supplied content replaces the canonical content and is reprocessed; omitted fields remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.documents.update({ namespace: 'user_ada', id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents. |
+| `id` | `string` | Yes | The public document ID |
+| `content` | `string` | No | The content to process. This may be plaintext or a URL to supported rich content. |
+| `supportingContext` | `string` | No | Context used to guide memory extraction within this namespace. Max 1500 characters. |
+| `metadata` | `Record<string, string \| number \| boolean \| string[]>` | No | Arbitrary metadata attached to the document and derived data |
+| `group` | `Record<string, string \| number \| boolean \| string[]>` | No | Metadata values that isolate related context within the namespace |
+| `date` | `string` | No | When the source content is from, in ISO 8601 format |
+| `taskType` | `memory \| superrag` | No | Processing pipeline. "memory" builds durable learned context; "superrag" optimizes the document for retrieval without generating memories. |
+| `dreaming` | `dynamic \| instant` | No | Processing mode. "dynamic" (default) groups related documents so memories form from coherent context. "instant" processes each document independently right away and bills one extra operation per document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Document identifier to poll or retrieve |
+| `status` | `string \| null` | No | The document's processing state after this request. queued when new work was queued; otherwise its current state, e.g. done for an unchanged duplicate or failed for a metadata-only update to a failed document. |
+
+
+
+---
+
+## updateFile
+
+`documents.updateFile`
+
+Partially update document file. Refresh only the file-backed fields you provide. Supplying a file replaces the canonical content; omitted metadata and processing context remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.documents.updateFile({ namespace: 'user_ada', id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents. |
+| `id` | `string` | Yes | The public document ID |
+| `file` | `string \| object \| custom` | No | File contents to upload |
+| `supportingContext` | `string` | No | Context used to guide memory extraction within this namespace. Max 1500 characters. |
+| `metadata` | `string` | No | JSON-encoded metadata to attach to the document and its derived memories |
+| `group` | `string` | No | JSON-encoded metadata used to keep related context isolated during processing and recall |
+| `date` | `string` | No | When the source content is from, in ISO 8601 format |
+| `taskType` | `memory \| superrag` | No | Processing pipeline. "memory" builds durable learned context; "superrag" optimizes the document for retrieval without generating memories. |
+| `dreaming` | `dynamic \| instant` | No | Processing mode. "dynamic" (default) groups related documents so memories form from coherent context. "instant" processes each document independently right away and bills one extra operation per document. |
+| `fileType` | `text \| pdf \| image \| video \| audio` | No | Explicit source type used when automatic inference is insufficient |
+| `mimeType` | `string` | No | Explicit MIME type used when upload metadata is insufficient |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Document identifier to poll or retrieve |
+| `status` | `string \| null` | No | The document's processing state after this request. queued when new work was queued; otherwise its current state, e.g. done for an unchanged duplicate or failed for a metadata-only update to a failed document. |
+
+
+
+---
+
+## uploadFile
+
+`documents.uploadFile`
+
+Upload file. Transform an uploaded file into searchable knowledge and learned memory. The response returns as soon as ingestion is safely queued while extraction and memory formation continue asynchronously.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.documents.uploadFile({
+	namespace: 'user_ada',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | The isolated namespace. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope documents. |
+| `file` | `string \| object \| custom` | Yes | File contents to upload |
+| `supportingContext` | `string` | No | Context used to guide memory extraction within this namespace. Max 1500 characters. |
+| `metadata` | `string` | No | JSON-encoded metadata to attach to the document and its derived memories |
+| `group` | `string` | No | JSON-encoded metadata used to keep related context isolated during processing and recall |
+| `date` | `string` | No | When the source content is from, in ISO 8601 format |
+| `taskType` | `memory \| superrag` | No | Processing pipeline. "memory" builds durable learned context; "superrag" optimizes the document for retrieval without generating memories. |
+| `dreaming` | `dynamic \| instant` | No | Processing mode. "dynamic" (default) groups related documents so memories form from coherent context. "instant" processes each document independently right away and bills one extra operation per document. |
+| `fileType` | `text \| pdf \| image \| video \| audio` | No | Explicit source type used when automatic inference is insufficient |
+| `mimeType` | `string` | No | Explicit MIME type used when upload metadata is insufficient |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Document identifier to poll or retrieve |
+| `status` | `string \| null` | No | The document's processing state after this request. queued when new work was queued; otherwise its current state, e.g. done for an unchanged duplicate or failed for a metadata-only update to a failed document. |
+
+
+
+---
+

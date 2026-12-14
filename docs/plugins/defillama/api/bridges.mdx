@@ -1,0 +1,424 @@
+---
+title: "DefiLlama API: Bridges"
+sidebarTitle: "Bridges"
+description: "DefiLlama API reference for Bridges: 5 `defillama.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DefiLlama API reference](/plugins/defillama/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dayStats
+
+`bridges.dayStats`
+
+Get a 24hr token and address volume breakdown for a bridge (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.bridges.dayStats({ timestamp: 1764547200, chain: 'Ethereum' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `number` | Yes | Unix timestamp. Data returned will be for the 24hr period starting at 00:00 UTC that the timestamp lands in. |
+| `chain` | `string` | Yes | chain slug, you can get these from /chains. |
+| `id` | `number` | No | bridge ID, you can get these from /bridges |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `number \| null` | No | Date timestamp |
+| `totalTokensDeposited` | `object \| null` | No | Total tokens deposited with their details |
+| `totalTokensWithdrawn` | `object \| null` | No | Total tokens withdrawn with their details |
+| `totalAddressDeposited` | `object \| null` | No | Total addresses that deposited with their details |
+| `totalAddressWithdrawn` | `object \| null` | No | Total addresses that withdrew with their details |
+
+<AccordionGroup>
+<Accordion title="totalTokensDeposited full type">
+
+```text
+Record<string, {
+  usdValue?: number | null,
+  amount?: string | null,
+  symbol?: string | null,
+  decimals?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="totalTokensWithdrawn full type">
+
+```text
+Record<string, {
+  usdValue?: number | null,
+  amount?: string | null,
+  symbol?: string | null,
+  decimals?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="totalAddressDeposited full type">
+
+```text
+Record<string, {
+  usdValue?: number | null,
+  txs?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="totalAddressWithdrawn full type">
+
+```text
+Record<string, {
+  usdValue?: number | null,
+  txs?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bridges.get`
+
+Get summary of bridge volume and volume breakdown by chain (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.bridges.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | bridge ID, you can get these from /bridges |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Bridge ID |
+| `name` | `string \| null` | No | Bridge name |
+| `displayName` | `string \| null` | No | Bridge display name |
+| `lastHourlyVolume` | `number \| null` | No | Last hourly volume |
+| `currentDayVolume` | `number \| null` | No | Current day volume |
+| `lastDailyVolume` | `number \| null` | No | Last daily volume |
+| `dayBeforeLastVolume` | `number \| null` | No | Day before last volume |
+| `weeklyVolume` | `number \| null` | No | Weekly volume |
+| `monthlyVolume` | `number \| null` | No | Monthly volume |
+| `lastHourlyTxs` | `object \| null` | No | Last hourly transactions |
+| `currentDayTxs` | `object \| null` | No | Current day transactions |
+| `prevDayTxs` | `object \| null` | No | Previous day transactions |
+| `dayBeforeLastTxs` | `object \| null` | No | Day before last transactions |
+| `weeklyTxs` | `object \| null` | No | Weekly transactions |
+| `monthlyTxs` | `object \| null` | No | Monthly transactions |
+| `chainBreakdown` | `object \| null` | No | Volume breakdown by chain |
+| `destinationChain` | `string \| null` | No | Destination chain |
+
+<AccordionGroup>
+<Accordion title="lastHourlyTxs full type">
+
+```text
+{
+  deposits?: number | null,
+  withdrawals?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentDayTxs full type">
+
+```text
+{
+  deposits?: number | null,
+  withdrawals?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prevDayTxs full type">
+
+```text
+{
+  deposits?: number | null,
+  withdrawals?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dayBeforeLastTxs full type">
+
+```text
+{
+  deposits?: number | null,
+  withdrawals?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="weeklyTxs full type">
+
+```text
+{
+  deposits?: number | null,
+  withdrawals?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="monthlyTxs full type">
+
+```text
+{
+  deposits?: number | null,
+  withdrawals?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chainBreakdown full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bridges.list`
+
+List all bridges along with summaries of recent bridge volumes (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.bridges.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeChains` | `boolean` | No | set whether to include current previous day volume breakdown by chain |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bridges` | `object[] \| null` | No | List of bridges |
+
+<AccordionGroup>
+<Accordion title="bridges full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  displayName?: string | null,
+  icon?: string | null,
+  volumePrevDay?: number | null,
+  volumePrev2Day?: number | null,
+  lastHourlyVolume?: number | null,
+  last24hVolume?: number | null,
+  lastDailyVolume?: number | null,
+  dayBeforeLastVolume?: number | null,
+  weeklyVolume?: number | null,
+  monthlyVolume?: number | null,
+  chains?: string[] | null,
+  destinationChain?: string | null,
+  url?: string | null,
+  slug?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions
+
+`bridges.transactions`
+
+Get all transactions for a bridge within a date range (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.bridges.transactions({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | bridge ID, you can get these from /bridges |
+| `starttimestamp` | `number` | No | start timestamp (Unix Timestamp) for date range |
+| `endtimestamp` | `number` | No | end timestamp (Unix timestamp) for date range |
+| `sourcechain` | `string` | No | Returns only transactions that are bridging from the specified source chain. |
+| `address` | `string` | No | Returns only transactions with specified address as "from" or "to". Addresses are quried in the form &#123;chain&#125;:&#123;address&#125;, where chain is an identifier such as ethereum, bsc, polygon, avax... . |
+| `limit` | `number` | No | limit to number of transactions returned, maximum is 6000 |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  displayName?: string | null,
+  lastHourlyVolume?: number | null,
+  currentDayVolume?: number | null,
+  lastDailyVolume?: number | null,
+  dayBeforeLastVolume?: number | null,
+  weeklyVolume?: number | null,
+  monthlyVolume?: number | null,
+  lastHourlyTxs?: {
+    deposits?: number | null,
+    withdrawals?: number | null
+  } | null,
+  currentDayTxs?: {
+    deposits?: number | null,
+    withdrawals?: number | null
+  } | null,
+  prevDayTxs?: {
+    deposits?: number | null,
+    withdrawals?: number | null
+  } | null,
+  dayBeforeLastTxs?: {
+    deposits?: number | null,
+    withdrawals?: number | null
+  } | null,
+  weeklyTxs?: {
+    deposits?: number | null,
+    withdrawals?: number | null
+  } | null,
+  monthlyTxs?: {
+    deposits?: number | null,
+    withdrawals?: number | null
+  } | null,
+  chainBreakdown?: Record<string, {
+    lastHourlyVolume?: number | null,
+    currentDayVolume?: number | null,
+    lastDailyVolume?: number | null,
+    dayBeforeLastVolume?: number | null,
+    weeklyVolume?: number | null,
+    monthlyVolume?: number | null,
+    last24hVolume?: number | null,
+    lastHourlyTxs?: {
+      deposits?: number | null,
+      withdrawals?: number | null
+    } | null,
+    currentDayTxs?: {
+      deposits?: number | null,
+      withdrawals?: number | null
+    } | null,
+    prevDayTxs?: {
+      deposits?: number | null,
+      withdrawals?: number | null
+    } | null,
+    dayBeforeLastTxs?: {
+      deposits?: number | null,
+      withdrawals?: number | null
+    } | null,
+    weeklyTxs?: {
+      deposits?: number | null,
+      withdrawals?: number | null
+    } | null,
+    monthlyTxs?: {
+      deposits?: number | null,
+      withdrawals?: number | null
+    } | null
+  }> | null,
+  destinationChain?: string | null
+} | {
+  tx_hash?: string | null,
+  ts?: string | null,
+  tx_block?: number | null,
+  tx_from?: string | null,
+  tx_to?: string | null,
+  token?: string | null,
+  amount?: string | null,
+  chain?: string | null,
+  bridge_name?: string | null,
+  usd_value?: number | null | null,
+  sourceChain?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## volume
+
+`bridges.volume`
+
+Get historical volumes for a bridge, chain, or bridge on a particular chain (needs a DefiLlama Pro key)
+
+**Risk:** `read`
+
+```ts
+await corsair.defillama.api.bridges.volume({ chain: 'Ethereum' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chain` | `string` | Yes | chain slug, you can get these from /chains. Call also use 'all' for volume on all chains. |
+| `id` | `number` | No | bridge ID, you can get these from /bridges |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  date?: string | null,
+  depositUSD?: number | null,
+  withdrawUSD?: number | null,
+  depositTxs?: number | null,
+  withdrawTxs?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

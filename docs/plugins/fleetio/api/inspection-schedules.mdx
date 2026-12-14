@@ -1,0 +1,302 @@
+---
+title: "Fleetio API: Inspection Schedules"
+sidebarTitle: "Inspection Schedules"
+description: "Fleetio API reference for Inspection Schedules: 2 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`inspectionSchedules.get`
+
+Retrieve an Inspection Schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.inspectionSchedules.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `include_occurrences` | `number` | No | Includes `upcoming_occurrences` for this schedule, if any. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  active?: boolean | null,
+  vehicle_id?: number | null,
+  inspection_form_id?: number | null,
+  updated_at?: string | null,
+  recurring_rule_description?: string | null,
+  overdue?: boolean | null,
+  due_soon?: boolean | null,
+  next_due?: string | null,
+  next_due_relative_time?: string | null,
+  recurring_schedule_start_at?: string | null,
+  upcoming_occurrences?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`inspectionSchedules.list`
+
+Returns a list of Inspection Schedules. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.inspectionSchedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  vehicle_id?: {
+    eq: string
+  },
+  inspection_form_id?: {
+    eq: string
+  },
+  active?: {
+    eq: string
+  },
+  inspection_schedule_status?: {
+    eq: ok | overdue | due_soon
+  },
+  last_inspected_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  last_sent_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  next_due_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  last_inspected_at?: asc | desc,
+  last_sent_at?: asc | desc,
+  next_due_at?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      vehicle_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      inspection_form_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      active?: {
+        eq?: string | null
+      } | null
+    } | {
+      inspection_schedule_status?: {
+        eq?: string | null
+      } | null
+    } | {
+      last_inspected_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      last_sent_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      next_due_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      last_inspected_at?: string | null
+    } | {
+      last_sent_at?: string | null
+    } | {
+      next_due_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    active?: boolean | null,
+    vehicle_id?: number | null,
+    inspection_form_id?: number | null,
+    last_submission_id?: number | null | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    recurring_rule_description?: string | null,
+    recurring_schedule_start_at?: string | null | null,
+    next_due_at?: string | null,
+    last_sent_at?: string | null | null,
+    last_inspected_at?: string | null | null,
+    inspection_schedule_status?: string | null,
+    vehicle?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null | null,
+      license_plate?: string | null | null,
+      vin?: string | null | null,
+      year?: string | null | null,
+      make?: string | null | null,
+      model?: string | null | null,
+      trim?: string | null | null,
+      registration_expiration_month?: number | null | null,
+      registration_state?: string | null | null,
+      default_image_url_small?: string | null | null,
+      primary_asset_value?: string | null | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,572 @@
+---
+title: "Elastic Email API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Elastic Email API reference for Campaigns: 6 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaigns.create`
+
+Add a campaign for processing. Required Access Level: ModifyCampaigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.campaigns.create({
+	Name: 'October newsletter',
+	Recipients: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Content` | `object[]` | No | Campaign's email content. Provide multiple items to send an A/X Split Campaign |
+| `Name` | `string` | Yes | Campaign name |
+| `Status` | `Deleted \| Active \| Processing \| Sending \| Completed \| Paused \| Cancelled \| Draft` | No | — |
+| `Recipients` | `object` | Yes | A set of lists and segments names to read recipients from |
+| `ExcludedRecipients` | `object` | No | A set of lists and segments names to read recipients from |
+| `Options` | `object` | No | Different send options for a Campaign |
+
+<AccordionGroup>
+<Accordion title="Content full type">
+
+```text
+{
+  Poolname?: string,
+  From: string,
+  ReplyTo?: string,
+  Subject?: string,
+  TemplateName?: string,
+  AttachFiles?: string[],
+  Utm?: {
+    Source?: string,
+    Medium?: string,
+    Campaign?: string,
+    Content?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="Recipients full type">
+
+```text
+{
+  ListNames?: string[],
+  SegmentNames?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="ExcludedRecipients full type">
+
+```text
+{
+  ListNames?: string[],
+  SegmentNames?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="Options full type">
+
+```text
+{
+  DeliveryOptimization?: None | ToEngagedFirst | ByOpenTime,
+  TrackOpens?: boolean | null,
+  TrackClicks?: boolean | null,
+  ScheduleFor?: string | null,
+  TriggerFrequency?: number,
+  TriggerCount?: number,
+  SplitOptions?: {
+    OptimizeFor?: Opens | Clicks,
+    OptimizePeriodMinutes?: number
+  },
+  SendAtLocalTime?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Content` | `object[] \| null` | No | Campaign's email content. Provide multiple items to send an A/X Split Campaign |
+| `Name` | `string \| null` | No | Campaign name |
+| `Status` | `string \| null` | No | — |
+| `Recipients` | `object \| null` | No | A set of lists and segments names to read recipients from |
+| `ExcludedRecipients` | `object \| null` | No | A set of lists and segments names to read recipients from |
+| `Options` | `object \| null` | No | Different send options for a Campaign |
+
+<AccordionGroup>
+<Accordion title="Content full type">
+
+```text
+{
+  Poolname?: string | null,
+  From?: string | null,
+  ReplyTo?: string | null,
+  Subject?: string | null,
+  TemplateName?: string | null,
+  AttachFiles?: string[] | null,
+  Utm?: {
+    Source?: string | null,
+    Medium?: string | null,
+    Campaign?: string | null,
+    Content?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Recipients full type">
+
+```text
+{
+  ListNames?: string[] | null,
+  SegmentNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ExcludedRecipients full type">
+
+```text
+{
+  ListNames?: string[] | null,
+  SegmentNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Options full type">
+
+```text
+{
+  DeliveryOptimization?: string | null,
+  TrackOpens?: boolean | null | null,
+  TrackClicks?: boolean | null | null,
+  ScheduleFor?: string | null | null,
+  TriggerFrequency?: number | null,
+  TriggerCount?: number | null,
+  SplitOptions?: {
+    OptimizeFor?: string | null,
+    OptimizePeriodMinutes?: number | null
+  } | null,
+  SendAtLocalTime?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Delete the specific campaign.  This does not cancel in progress email, see Cancel In Progress. Required Access Level: ModifyCampaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.campaigns.delete({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of Campaign to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Returns the specified campaign details. Required Access Level: ViewCampaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.campaigns.get({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of Campaign to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Content` | `object[] \| null` | No | Campaign's email content. Provide multiple items to send an A/X Split Campaign |
+| `Name` | `string \| null` | No | Campaign name |
+| `Status` | `string \| null` | No | — |
+| `Recipients` | `object \| null` | No | A set of lists and segments names to read recipients from |
+| `ExcludedRecipients` | `object \| null` | No | A set of lists and segments names to read recipients from |
+| `Options` | `object \| null` | No | Different send options for a Campaign |
+
+<AccordionGroup>
+<Accordion title="Content full type">
+
+```text
+{
+  Poolname?: string | null,
+  From?: string | null,
+  ReplyTo?: string | null,
+  Subject?: string | null,
+  TemplateName?: string | null,
+  AttachFiles?: string[] | null,
+  Utm?: {
+    Source?: string | null,
+    Medium?: string | null,
+    Campaign?: string | null,
+    Content?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Recipients full type">
+
+```text
+{
+  ListNames?: string[] | null,
+  SegmentNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ExcludedRecipients full type">
+
+```text
+{
+  ListNames?: string[] | null,
+  SegmentNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Options full type">
+
+```text
+{
+  DeliveryOptimization?: string | null,
+  TrackOpens?: boolean | null | null,
+  TrackClicks?: boolean | null | null,
+  ScheduleFor?: string | null | null,
+  TriggerFrequency?: number | null,
+  TriggerCount?: number | null,
+  SplitOptions?: {
+    OptimizeFor?: string | null,
+    OptimizePeriodMinutes?: number | null
+  } | null,
+  SendAtLocalTime?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Returns a list all of your campaigns. Limited to 1000 results. Required Access Level: ViewCampaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text fragment used for searching in Campaign name (using the 'contains' rule) |
+| `offset` | `number` | No | How many items should be returned ahead. |
+| `limit` | `number` | No | Maximum number of returned items. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Content?: {
+    Poolname?: string | null,
+    From?: string | null,
+    ReplyTo?: string | null,
+    Subject?: string | null,
+    TemplateName?: string | null,
+    AttachFiles?: string[] | null,
+    Utm?: {
+      Source?: string | null,
+      Medium?: string | null,
+      Campaign?: string | null,
+      Content?: string | null
+    } | null
+  }[] | null,
+  Name?: string | null,
+  Status?: string | null,
+  Recipients?: {
+    ListNames?: string[] | null,
+    SegmentNames?: string[] | null
+  } | null,
+  ExcludedRecipients?: {
+    ListNames?: string[] | null,
+    SegmentNames?: string[] | null
+  } | null,
+  Options?: {
+    DeliveryOptimization?: string | null,
+    TrackOpens?: boolean | null | null,
+    TrackClicks?: boolean | null | null,
+    ScheduleFor?: string | null | null,
+    TriggerFrequency?: number | null,
+    TriggerCount?: number | null,
+    SplitOptions?: {
+      OptimizeFor?: string | null,
+      OptimizePeriodMinutes?: number | null
+    } | null,
+    SendAtLocalTime?: boolean | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pause
+
+`campaigns.pause`
+
+Pauses the specific campaign, cancelling emails that are waiting to be sent. Required Access Level: ModifyCampaigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.campaigns.pause({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of Campaign to pause |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Updates a previously added campaign.  Only Active and Paused campaigns can be updated. Required Access Level: ModifyCampaigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticemail.api.campaigns.update({
+	name: 'October newsletter',
+	Name: 'October newsletter',
+	Recipients: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of Campaign to update |
+| `Content` | `object[]` | No | Campaign's email content. Provide multiple items to send an A/X Split Campaign |
+| `Name` | `string` | Yes | Campaign name |
+| `Status` | `Deleted \| Active \| Processing \| Sending \| Completed \| Paused \| Cancelled \| Draft` | No | — |
+| `Recipients` | `object` | Yes | A set of lists and segments names to read recipients from |
+| `ExcludedRecipients` | `object` | No | A set of lists and segments names to read recipients from |
+| `Options` | `object` | No | Different send options for a Campaign |
+
+<AccordionGroup>
+<Accordion title="Content full type">
+
+```text
+{
+  Poolname?: string,
+  From: string,
+  ReplyTo?: string,
+  Subject?: string,
+  TemplateName?: string,
+  AttachFiles?: string[],
+  Utm?: {
+    Source?: string,
+    Medium?: string,
+    Campaign?: string,
+    Content?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="Recipients full type">
+
+```text
+{
+  ListNames?: string[],
+  SegmentNames?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="ExcludedRecipients full type">
+
+```text
+{
+  ListNames?: string[],
+  SegmentNames?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="Options full type">
+
+```text
+{
+  DeliveryOptimization?: None | ToEngagedFirst | ByOpenTime,
+  TrackOpens?: boolean | null,
+  TrackClicks?: boolean | null,
+  ScheduleFor?: string | null,
+  TriggerFrequency?: number,
+  TriggerCount?: number,
+  SplitOptions?: {
+    OptimizeFor?: Opens | Clicks,
+    OptimizePeriodMinutes?: number
+  },
+  SendAtLocalTime?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Content` | `object[] \| null` | No | Campaign's email content. Provide multiple items to send an A/X Split Campaign |
+| `Name` | `string \| null` | No | Campaign name |
+| `Status` | `string \| null` | No | — |
+| `Recipients` | `object \| null` | No | A set of lists and segments names to read recipients from |
+| `ExcludedRecipients` | `object \| null` | No | A set of lists and segments names to read recipients from |
+| `Options` | `object \| null` | No | Different send options for a Campaign |
+
+<AccordionGroup>
+<Accordion title="Content full type">
+
+```text
+{
+  Poolname?: string | null,
+  From?: string | null,
+  ReplyTo?: string | null,
+  Subject?: string | null,
+  TemplateName?: string | null,
+  AttachFiles?: string[] | null,
+  Utm?: {
+    Source?: string | null,
+    Medium?: string | null,
+    Campaign?: string | null,
+    Content?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Recipients full type">
+
+```text
+{
+  ListNames?: string[] | null,
+  SegmentNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ExcludedRecipients full type">
+
+```text
+{
+  ListNames?: string[] | null,
+  SegmentNames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Options full type">
+
+```text
+{
+  DeliveryOptimization?: string | null,
+  TrackOpens?: boolean | null | null,
+  TrackClicks?: boolean | null | null,
+  ScheduleFor?: string | null | null,
+  TriggerFrequency?: number | null,
+  TriggerCount?: number | null,
+  SplitOptions?: {
+    OptimizeFor?: string | null,
+    OptimizePeriodMinutes?: number | null
+  } | null,
+  SendAtLocalTime?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

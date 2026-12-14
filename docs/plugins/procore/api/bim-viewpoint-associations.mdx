@@ -1,0 +1,99 @@
+---
+title: "Procore API: Bim Viewpoint Associations"
+sidebarTitle: "Bim Viewpoint Associations"
+description: "Procore API reference for Bim Viewpoint Associations: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createItem
+
+`bimViewpointAssociations.createItem`
+
+Create Viewpoint and Procore Item association. Associates a BIM Viewpoint with a Procore item. The item must reference the same BIM File as the viewpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bimViewpointAssociations.createItem({
+	bim_viewpoint_id: 788951,
+	project_id: 12345,
+	procore_item: { item_id: 1, item_type: 'CoordinationIssue' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `bim_viewpoint_id` | `number` | Yes | BIM Viewpoint ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `procore_item` | `object` | Yes | Procore item to associate with the BIM Viewpoint. |
+
+<AccordionGroup>
+<Accordion title="procore_item full type">
+
+```text
+{
+  item_id: number,
+  item_type: BimModelRevision | Comment | CoordinationIssue,
+  primary?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteItem
+
+`bimViewpointAssociations.deleteItem`
+
+Delete Viewpoint and Procore Item association. Delete the association between a BIM Viewpoint and a procore item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bimViewpointAssociations.deleteItem({
+	bim_viewpoint_id: 788951,
+	project_id: 6778,
+	item_id: 706429,
+	item_type: 'BimModelRevision',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `bim_viewpoint_id` | `number` | Yes | BIM Viewpoint ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `item_id` | `number` | Yes | ID of the Procore item to dissociate from the BIM Viewpoint. |
+| `item_type` | `BimModelRevision \| Comment \| CoordinationIssue` | Yes | Type of the Procore item to dissociate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

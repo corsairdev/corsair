@@ -1,0 +1,749 @@
+---
+title: "Railway API: Service Instances"
+sidebarTitle: "Service Instances"
+description: "Railway API reference for Service Instances: 17 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autoDeployStatus
+
+`serviceInstances.autoDeployStatus`
+
+Returns the auto-deploy status for a service instance, including whether it can be enabled
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.serviceInstances.autoDeployStatus({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canEnable` | `boolean \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+---
+
+## clearAutoUpdateSnooze
+
+`serviceInstances.clearAutoUpdateSnooze`
+
+Undo an active auto-update skip for a service instance, applied immediately (no config staging, no redeploy). The recurring maintenance window and update policy are untouched — the next scheduled occurrence fires normally again
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.serviceInstances.clearAutoUpdateSnooze({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deploy
+
+`serviceInstances.deploy`
+
+Deploy the service in an environment from its latest source; the deployment runs on usage-billed compute
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.serviceInstances.deploy({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commitSha` | `string` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `latestCommit` | `boolean` | No | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deployV2
+
+`serviceInstances.deployV2`
+
+Deploy the service in an environment from its latest source (or a commit) and return the new deployment id; runs on usage-billed compute
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.serviceInstances.deployV2({ serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17', environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commitSha` | `string` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## dismissVulnRemediation
+
+`serviceInstances.dismissVulnRemediation`
+
+Dismiss a pending database security update and cancel its scheduled redeploy
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.serviceInstances.dismissVulnRemediation({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`serviceInstances.get`
+
+Get a service instance belonging to a service and environment
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.serviceInstances.get({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeDeployments` | `object[] \| null` | No | All currently active (deployed and running) deployments for this service instance |
+| `autoInstrumentationEnabled` | `boolean \| null` | No | Instrument the service's processes with eBPF (OBI) for supported runtimes, no code changes. Only active while tracingEnabled is true. |
+| `buildCommand` | `string \| null` | No | — |
+| `builder` | `string \| null` | No | — |
+| `clearance` | `boolean \| null` | No | This service's own Railway Authentication setting. Null means no setting of its own: it follows the environment's default (see clearanceEffective). |
+| `clearanceEffective` | `boolean \| null` | No | Whether Railway Authentication protects this service's HTTP domains: its own setting, else its environment's default. |
+| `createdAt` | `string \| null` | No | — |
+| `cronSchedule` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `dockerfilePath` | `string \| null` | No | — |
+| `drainingSeconds` | `number \| null` | No | — |
+| `edgeConfig` | `object \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `hasEverDeployed` | `boolean \| null` | No | Whether any deployment was ever created for this service instance, including deployments that have since been removed. Distinguishes a service that was torn down (all deployments removed) from one that has never deployed — latestDeployment and activeDeployments are null/empty for both. |
+| `healthcheckPath` | `string \| null` | No | — |
+| `healthcheckTimeout` | `number \| null` | No | — |
+| `hideUnhealthyReplicas` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `ipv6EgressEnabled` | `boolean \| null` | No | — |
+| `isUpdatable` | `boolean \| null` | No | — |
+| `latestDeployment` | `object \| null` | No | — |
+| `nextCronRunAt` | `string \| null` | No | — |
+| `nixpacksPlan` | `any \| null` | No | — |
+| `numReplicas` | `number \| null` | No | — |
+| `overlapSeconds` | `number \| null` | No | — |
+| `preDeployCommand` | `any \| null` | No | — |
+| `preDeployTimeoutSeconds` | `number \| null` | No | — |
+| `railpackInfo` | `any \| null` | No | — |
+| `railwayConfigFile` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `resolvedFileConfig` | `object \| null` | No | The repo config file as of the most recent deployment that read it. |
+| `restartPolicyMaxRetries` | `number \| null` | No | — |
+| `restartPolicyType` | `string \| null` | No | — |
+| `rootDirectory` | `string \| null` | No | — |
+| `service` | `object \| null` | No | — |
+| `serviceId` | `string \| null` | No | — |
+| `serviceName` | `string \| null` | No | — |
+| `sleepApplication` | `boolean \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `startCommand` | `string \| null` | No | — |
+| `tracingEnabled` | `boolean \| null` | No | Trace requests to the service in this environment: the edge records a span per client-facing request to its domains and the next deploy provides the OpenTelemetry exporter variables. |
+| `updatedAt` | `string \| null` | No | — |
+| `upstreamUrl` | `string \| null` | No | — |
+| `watchPatterns` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activeDeployments full type">
+
+```text
+{
+  canRedeploy?: boolean | null,
+  canRollback?: boolean | null,
+  createdAt?: string | null,
+  deploymentStopped?: boolean | null,
+  diagnosis?: any | null,
+  environmentId?: string | null,
+  id?: string | null,
+  isArchived?: boolean | null,
+  meta?: any | null,
+  projectId?: string | null,
+  serviceId?: string | null,
+  snapshotId?: string | null,
+  staticUrl?: string | null,
+  status?: string | null,
+  statusUpdatedAt?: string | null,
+  suggestAddServiceDomain?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edgeConfig full type">
+
+```text
+{
+  edgeRules?: any | null,
+  enabled?: boolean | null,
+  id?: string | null,
+  overrides?: any | null,
+  purgeEpoch?: number | null,
+  purgeEpochByKind?: any | null,
+  underAttackModeUntil?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestDeployment full type">
+
+```text
+{
+  canRedeploy?: boolean | null,
+  canRollback?: boolean | null,
+  createdAt?: string | null,
+  deploymentStopped?: boolean | null,
+  diagnosis?: any | null,
+  environmentId?: string | null,
+  id?: string | null,
+  isArchived?: boolean | null,
+  meta?: any | null,
+  projectId?: string | null,
+  serviceId?: string | null,
+  snapshotId?: string | null,
+  staticUrl?: string | null,
+  status?: string | null,
+  statusUpdatedAt?: string | null,
+  suggestAddServiceDomain?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resolvedFileConfig full type">
+
+```text
+{
+  commitHash?: string | null,
+  configFile?: string | null,
+  deploymentId?: string | null,
+  fileManifest?: any | null,
+  propertyFileMapping?: any | null,
+  repo?: string | null,
+  resolvedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  featureFlags?: string[] | null,
+  groupId?: string | null,
+  hasHiddenRegistryCredentialsFromTemplate?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  isRestricted?: boolean | null,
+  kind?: string | null,
+  name?: string | null,
+  projectId?: string | null,
+  templateId?: string | null,
+  templateServiceId?: string | null,
+  templateThreadSlug?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  image?: string | null,
+  repo?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## isUpdatable
+
+`serviceInstances.isUpdatable`
+
+Check if the upstream repo for a service has an update available
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.serviceInstances.isUpdatable({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## limitOverride
+
+`serviceInstances.limitOverride`
+
+Get the service instance resource limit overrides (null if no overrides set)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.serviceInstances.limitOverride({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## limits
+
+`serviceInstances.limits`
+
+Get the merged resource limits for a service instance (includes plan defaults)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.serviceInstances.limits({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## patchVulnNow
+
+`serviceInstances.patchVulnNow`
+
+Apply a pending database security update now (backup, then redeploy). Returns the new deployment id
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.serviceInstances.patchVulnNow({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## redeploy
+
+`serviceInstances.redeploy`
+
+Redeploy a service instance
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.serviceInstances.redeploy({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## snoozeAutoUpdate
+
+`serviceInstances.snoozeAutoUpdate`
+
+Skip the next scheduled auto-update for a service instance. Takes effect immediately, with no staged change and no redeploy. The maintenance window and update policy stay as they are. This only delays the next scheduled update
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.serviceInstances.snoozeAutoUpdate({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+| `snoozeDays` | `number` | No | How many days to skip, from now (default 7 — covers any weekly schedule shape). Between 1 and 14. |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`serviceInstances.update`
+
+Update a service instance
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.serviceInstances.update({
+	input: {},
+	serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | No | [Experimental] Environment ID. If the environment is a fork, the service will only be updated in it. Otherwise it will updated in all environments that are not forks of other environments |
+| `input` | `object` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  autoInstrumentationEnabled?: boolean,
+  buildCommand?: string,
+  builder?: HEROKU | NIXPACKS | PAKETO | RAILPACK,
+  cronSchedule?: string,
+  dockerfilePath?: string,
+  drainingSeconds?: number,
+  healthcheckPath?: string,
+  healthcheckTimeout?: number,
+  hideUnhealthyReplicas?: boolean,
+  ipv6EgressEnabled?: boolean,
+  multiRegionConfig?: any,
+  nixpacksPlan?: any,
+  numReplicas?: number,
+  overlapSeconds?: number,
+  preDeployCommand?: string[],
+  preDeployTimeoutSeconds?: number,
+  railwayConfigFile?: string,
+  region?: string,
+  registryCredentials?: {
+    password: string,
+    username: string
+  },
+  restartPolicyMaxRetries?: number,
+  restartPolicyType?: ALWAYS | NEVER | ON_FAILURE,
+  rootDirectory?: string,
+  sleepApplication?: boolean,
+  source?: {
+    image?: string,
+    repo?: string
+  },
+  startCommand?: string,
+  tracingEnabled?: boolean,
+  watchPatterns?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## updateAutoDeploy
+
+`serviceInstances.updateAutoDeploy`
+
+Enables or disables auto-deploy for a service instance
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.serviceInstances.updateAutoDeploy({
+	input: {
+		enabled: true,
+		environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17',
+		projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17',
+		serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  enabled: boolean,
+  environmentId: string,
+  projectId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateAutoUpdateSchedule
+
+`serviceInstances.updateAutoUpdateSchedule`
+
+Update the auto-update maintenance window for a service instance, applied immediately (no config staging, no redeploy). Only the schedule changes — the update policy is untouched
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.serviceInstances.updateAutoUpdateSchedule({
+	environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	schedule: [{ day: 1, endHour: 1, startHour: 1 }],
+	serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `schedule` | `object[]` | Yes | The full replacement set of weekly UTC maintenance windows (at least one) |
+| `serviceId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  day: number,
+  endHour: number,
+  startHour: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## updateClearance
+
+`serviceInstances.updateClearance`
+
+Sets a service instance's own Railway Authentication setting: on, off, or none (follow the environment's default). Requires a workspace admin; ending up on also requires the workspace's Railway Authentication entitlement and edge caching off
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.serviceInstances.updateClearance({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  enabled?: boolean,
+  environmentId: string,
+  projectId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## updateLimits
+
+`serviceInstances.updateLimits`
+
+Update the resource limits for a service instance
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.serviceInstances.updateLimits({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  memoryGB?: number,
+  serviceId: string,
+  vCPUs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+

@@ -1,0 +1,3537 @@
+---
+title: "BambooHR API: Time Tracking"
+sidebarTitle: "Time Tracking"
+description: "BambooHR API reference for Time Tracking: 61 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveTimesheet
+
+`timeTracking.approveTimesheet`
+
+Approves a timesheet (process resource). Only a timesheet whose derived `status` is `PENDING_APPROVAL` can be approved; approving an already-approved or not-yet-open timesheet returns 409. Returns the updated timesheet with `status` `APPROVED`. OAuth Scopes: time_tracking:timesheets.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.timeTracking.approveTimesheet({ timesheetId: 1, lastChangedAt: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheetId` | `number` | Yes | ID of the timesheet to approve. |
+| `lastChangedAt` | `string` | Yes | The timesheet's `hoursLastChangedAt` value as last fetched by the caller, in ISO 8601 UTC. This is specifically `hoursLastChangedAt`, not `updatedAt`: hours are stored separately, so the timesheet row's `updatedAt` may not move when hours change (and vice versa). The approval is rejected with 409 if the timesheet's hours changed after this instant, so callers never approve a version they have not seen. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the timesheet. |
+| `employeeId` | `number \| null` | No | The employee this timesheet belongs to. |
+| `type` | `string \| null` | No | Tracking method snapshotted from the configuration at period start. |
+| `startDate` | `string \| null` | No | First date of the pay period (inclusive). |
+| `endDate` | `string \| null` | No | Last date of the pay period (inclusive). |
+| `status` | `string \| null` | No | Derived approval state. |
+| `totalHours` | `number \| null` | No | Sum of all hours across regular, overtime, holiday, and approved PTO. |
+| `overtimeHours` | `number \| null` | No | Subset of totalHours that falls into the overtime rate bucket. |
+| `approvedBy` | `number \| null \| null` | No | The user who approved the timesheet. Null until approved. |
+| `approvedAt` | `string \| null \| null` | No | When the timesheet was approved. Null until approved. |
+| `createdAt` | `string \| null` | No | When the timesheet record was created. |
+| `updatedAt` | `string \| null` | No | When the timesheet was last modified. |
+| `hoursLastChangedAt` | `string \| null` | No | When the timesheet's hours were last changed. Send this value back as the approval request's `lastChangedAt`. Distinct from `updatedAt` because hours are stored separately from the timesheet row. |
+
+
+
+---
+
+## bulkUpsertTimeTrackingEmployeeEnrollments
+
+`timeTracking.bulkUpsertTimeTrackingEmployeeEnrollments`
+
+Bulk enables, disables, or reassigns employee enrollments. The body is a top-level JSON array of between 1 and 1000 upsert records; each record requires `employeeId` and applies the same merge-patch semantics as the single-employee PATCH. Request-level validation (payload shape, record cap, missing `employeeId`) runs synchronously; the records themselves are applied asynchronously, so the response is 202 with a `requestId` for log correlation rather than the resulting enrollments. Confirm the final state by reading the enrollments back through `GET /api/v1/time-tracking/employees`. Per-record processing errors, such as an unknown `employeeId` or `configurationId`, do not surface in the response. Send `atomic=true` to commit the whole batch as one unit instead, in which case any per-record failure aborts the batch and returns 422 with nothing applied. OAuth Scopes: time_tracking:employees.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.bulkUpsertTimeTrackingEmployeeEnrollments({
+	body: [{ employeeId: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional client-supplied key for safe retries. Replaying the same key with the same body and the same `atomic` mode returns the original response; reusing it with either changed is a conflict. |
+| `atomic` | `boolean` | No | When true, the whole batch is committed as a single transaction and any per-record failure returns 422 with nothing applied. Defaults to false, which keeps the successful records and silently drops the failing ones. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  employeeId: number,
+  enabled?: boolean,
+  configurationId?: number | null,
+  enabledOn?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | Correlation id for the accepted batch. Returned for log correlation only; there is no status polling endpoint. |
+| `message` | `string \| null` | No | How to confirm the final enrollment state. |
+
+
+
+---
+
+## clockIn
+
+`timeTracking.clockIn`
+
+Clocks an employee in at the current server time, creating an open clock entry (`end: null`). Proxy clock-in for a different employee requires `time_tracking:timesheets.write` scope plus permission to manage the target employee's time. OAuth Scopes: time_tracking:timesheets.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.clockIn({ employeeId: 1, timezone: 'America/Denver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The employee to clock in. |
+| `timezone` | `string` | Yes | IANA timezone name for the clock-in. |
+| `clockInLocation` | `object \| null` | No | Optional geolocation captured at clock-in. |
+
+<AccordionGroup>
+<Accordion title="clockInLocation full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the clock entry. |
+| `employeeId` | `number \| null` | No | The employee who owns the entry. |
+| `timesheetId` | `number \| null` | No | The timesheet (pay period) this entry rolls up to. |
+| `date` | `string \| null` | No | Calendar date the entry is attributed to (in the entry's timezone). |
+| `start` | `string \| null` | No | Clock-in timestamp, ISO 8601 with the offset of the entry's timezone. |
+| `end` | `string \| null \| null` | No | Clock-out timestamp. Null while the employee is actively clocked in. |
+| `timezone` | `string \| null` | No | IANA timezone name under which start / end were recorded. |
+| `hours` | `number \| null` | No | Computed elapsed hours between start and end. Zero while the entry is open. |
+| `note` | `string \| null \| null` | No | Free-text note attached to the entry. |
+| `projectId` | `number \| null \| null` | No | Project the time was logged against. |
+| `taskId` | `number \| null \| null` | No | Task within the project. |
+| `clockInLocation` | `object \| null` | No | Geolocation captured at clock-in. Null when geolocation is disabled or none was captured. |
+| `clockOutLocation` | `object \| null` | No | Geolocation captured at clock-out. Null while the entry is open or when geolocation is disabled. |
+| `schedulingShiftId` | `string \| null \| null` | No | The scheduled shift this entry was worked against. |
+| `startSource` | `string \| null \| null` | No | How start was set: USER or SYSTEM. Read-only; server-set. |
+| `endSource` | `string \| null \| null` | No | How end was set: USER or SYSTEM. Read-only; server-set. |
+| `clockedInBy` | `number \| null \| null` | No | The employee id of the actor who recorded clock-in. Differs from employeeId on proxy clock-in. Null when the actor is not an employee. |
+| `clockedOutBy` | `number \| null \| null` | No | The employee id of the actor who recorded clock-out. Null when the actor is not an employee. |
+| `createdAt` | `string \| null` | No | When the entry was created. |
+| `updatedAt` | `string \| null` | No | When the entry was last modified. |
+
+<AccordionGroup>
+<Accordion title="clockInLocation full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null | null,
+  address?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="clockOutLocation full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null | null,
+  address?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clockOut
+
+`timeTracking.clockOut`
+
+Clocks an employee out at the current server time, closing the employee's open clock entry (`end` set, `endSource: USER`). Proxy clock-out for a different employee requires `time_tracking:timesheets.write` scope plus permission to manage the target employee's time. OAuth Scopes: time_tracking:timesheets.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.clockOut({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The employee to clock out. |
+| `clockOutLocation` | `object \| null` | No | Optional geolocation captured at clock-out. |
+
+<AccordionGroup>
+<Accordion title="clockOutLocation full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the clock entry. |
+| `employeeId` | `number \| null` | No | The employee who owns the entry. |
+| `timesheetId` | `number \| null` | No | The timesheet (pay period) this entry rolls up to. |
+| `date` | `string \| null` | No | Calendar date the entry is attributed to (in the entry's timezone). |
+| `start` | `string \| null` | No | Clock-in timestamp, ISO 8601 with the offset of the entry's timezone. |
+| `end` | `string \| null \| null` | No | Clock-out timestamp. Null while the employee is actively clocked in. |
+| `timezone` | `string \| null` | No | IANA timezone name under which start / end were recorded. |
+| `hours` | `number \| null` | No | Computed elapsed hours between start and end. Zero while the entry is open. |
+| `note` | `string \| null \| null` | No | Free-text note attached to the entry. |
+| `projectId` | `number \| null \| null` | No | Project the time was logged against. |
+| `taskId` | `number \| null \| null` | No | Task within the project. |
+| `clockInLocation` | `object \| null` | No | Geolocation captured at clock-in. Null when geolocation is disabled or none was captured. |
+| `clockOutLocation` | `object \| null` | No | Geolocation captured at clock-out. Null while the entry is open or when geolocation is disabled. |
+| `schedulingShiftId` | `string \| null \| null` | No | The scheduled shift this entry was worked against. |
+| `startSource` | `string \| null \| null` | No | How start was set: USER or SYSTEM. Read-only; server-set. |
+| `endSource` | `string \| null \| null` | No | How end was set: USER or SYSTEM. Read-only; server-set. |
+| `clockedInBy` | `number \| null \| null` | No | The employee id of the actor who recorded clock-in. Differs from employeeId on proxy clock-in. Null when the actor is not an employee. |
+| `clockedOutBy` | `number \| null \| null` | No | The employee id of the actor who recorded clock-out. Null when the actor is not an employee. |
+| `createdAt` | `string \| null` | No | When the entry was created. |
+| `updatedAt` | `string \| null` | No | When the entry was last modified. |
+
+<AccordionGroup>
+<Accordion title="clockInLocation full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null | null,
+  address?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="clockOutLocation full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null | null,
+  address?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createClockEntry
+
+`timeTracking.createClockEntry`
+
+Manually creates a time tracking clock entry (corrections, retroactive entry). Distinct from the real-time clock-in process resource. The parent daily entry and timesheet are resolved (and created if needed) from `start` + `timezone`; the entry is rejected with 409 when the resolved timesheet's type does not accept clock entries. `start` and `end` must fall on the same calendar day in the given `timezone`; an entry that would cross local midnight, including one ending at exactly 00:00 the next day, is rejected with 422. Submit one entry per day instead. Geolocation is persisted only when the employee's configuration has it enabled. OAuth Scopes: time_tracking:timesheets.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.createClockEntry({
+	employeeId: 1,
+	start: '09:00',
+	end: '17:00',
+	timezone: 'America/Denver',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The employee the clock entry belongs to. |
+| `start` | `string` | Yes | Clock-in timestamp (ISO 8601). |
+| `end` | `string` | Yes | Clock-out timestamp (ISO 8601). Must be after start and on the same calendar day as start in the given timezone; an end of exactly 00:00 the next day is rejected. |
+| `timezone` | `string` | Yes | IANA timezone identifier the times are recorded under. |
+| `note` | `string \| null` | No | Free-text note attached to the entry. |
+| `projectId` | `number \| null` | No | Project the time was logged against. |
+| `taskId` | `number \| null` | No | Task within the project. |
+| `clockInLocation` | `object \| null` | No | Geolocation captured at clock-in. |
+| `clockOutLocation` | `object \| null` | No | Geolocation captured at clock-out. |
+
+<AccordionGroup>
+<Accordion title="clockInLocation full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  accuracy?: number | null,
+  address?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clockOutLocation full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  accuracy?: number | null,
+  address?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the clock entry. |
+| `employeeId` | `number \| null` | No | The employee who owns the entry. |
+| `timesheetId` | `number \| null` | No | The timesheet (pay period) this entry rolls up to. |
+| `date` | `string \| null` | No | Calendar date the entry is attributed to (in the entry's timezone). |
+| `start` | `string \| null` | No | Clock-in timestamp, ISO 8601 with the offset of the entry's timezone. |
+| `end` | `string \| null \| null` | No | Clock-out timestamp. Null while the employee is actively clocked in. |
+| `timezone` | `string \| null` | No | IANA timezone name under which start / end were recorded. |
+| `hours` | `number \| null` | No | Computed elapsed hours between start and end. Zero while the entry is open. |
+| `note` | `string \| null \| null` | No | Free-text note attached to the entry. |
+| `projectId` | `number \| null \| null` | No | Project the time was logged against. |
+| `taskId` | `number \| null \| null` | No | Task within the project. |
+| `clockInLocation` | `object \| null` | No | Geolocation captured at clock-in. Null when geolocation is disabled or none was captured. |
+| `clockOutLocation` | `object \| null` | No | Geolocation captured at clock-out. Null while the entry is open or when geolocation is disabled. |
+| `schedulingShiftId` | `string \| null \| null` | No | The scheduled shift this entry was worked against. |
+| `startSource` | `string \| null \| null` | No | How start was set: USER or SYSTEM. Read-only; server-set. |
+| `endSource` | `string \| null \| null` | No | How end was set: USER or SYSTEM. Read-only; server-set. |
+| `clockedInBy` | `number \| null \| null` | No | The employee id of the actor who recorded clock-in. Differs from employeeId on proxy clock-in. Null when the actor is not an employee. |
+| `clockedOutBy` | `number \| null \| null` | No | The employee id of the actor who recorded clock-out. Null when the actor is not an employee. |
+| `createdAt` | `string \| null` | No | When the entry was created. |
+| `updatedAt` | `string \| null` | No | When the entry was last modified. |
+
+<AccordionGroup>
+<Accordion title="clockInLocation full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null | null,
+  address?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="clockOutLocation full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null | null,
+  address?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createHourEntry
+
+`timeTracking.createHourEntry`
+
+Creates a new time tracking hour entry. OAuth Scopes: time_tracking:timesheets.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.createHourEntry({ employeeId: 1, date: '2025-01-10', hours: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The employee who owns the entry. |
+| `date` | `string` | Yes | Calendar date the hours are attributed to. |
+| `hours` | `number` | Yes | Hours worked on this date. Must be greater than zero. |
+| `note` | `string \| null` | No | Free-text note describing the work. |
+| `projectId` | `number \| null` | No | Project the hours were logged against. |
+| `taskId` | `number \| null` | No | Task within the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the hour entry. |
+| `employeeId` | `number \| null` | No | The employee who owns the entry. |
+| `timesheetId` | `number \| null` | No | The timesheet (pay period) this entry rolls up to. |
+| `date` | `string \| null` | No | Calendar date the hours are attributed to. |
+| `hours` | `number \| null` | No | Hours worked on this date for the given project/task. |
+| `note` | `string \| null \| null` | No | Free-text note describing the work. |
+| `projectId` | `number \| null \| null` | No | Project the hours were logged against. |
+| `taskId` | `number \| null \| null` | No | Task within the project. |
+| `createdAt` | `string \| null` | No | When the entry was created. |
+| `updatedAt` | `string \| null` | No | When the entry was last modified. |
+
+
+
+---
+
+## createOrUpdateTimesheetClockEntries
+
+`timeTracking.createOrUpdateTimesheetClockEntries`
+
+Creates or updates timesheet clock entries in bulk. Entries with an existing ID are updated; entries without an ID are created. OAuth Scopes: time_tracking.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.createOrUpdateTimesheetClockEntries({
+	entries: [{
+		employeeId: 1,
+		date: '2025-01-10',
+		start: '09:00',
+		end: '17:00',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | Array of clock entries |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  employeeId: number,
+  date: string,
+  start: string,
+  end: string,
+  id?: number,
+  projectId?: number,
+  taskId?: number,
+  note?: string,
+  breakId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  type?: string | null,
+  date?: string | null,
+  start?: string | null | null,
+  end?: string | null | null,
+  timezone?: string | null | null,
+  hours?: number | null | null,
+  note?: string | null | null,
+  projectInfo?: {
+    project?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    task?: {
+    } | null | null
+  } | null | null,
+  breakInfo?: {
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOrUpdateTimesheetHourEntries
+
+`timeTracking.createOrUpdateTimesheetHourEntries`
+
+Creates or updates timesheet hour entries in bulk. Entries with an existing ID are updated; entries without an ID are created. OAuth Scopes: time_tracking.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.createOrUpdateTimesheetHourEntries({
+	hours: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hours` | `object[]` | Yes | Array of hour entries to add or update |
+
+<AccordionGroup>
+<Accordion title="hours full type">
+
+```text
+{
+  employeeId?: number,
+  date?: string,
+  hours?: number,
+  id?: number,
+  projectId?: number,
+  taskId?: number,
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  type?: string | null,
+  date?: string | null,
+  start?: string | null | null,
+  end?: string | null | null,
+  timezone?: string | null | null,
+  hours?: number | null | null,
+  note?: string | null | null,
+  projectInfo?: {
+    project?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    task?: {
+    } | null | null
+  } | null | null,
+  breakInfo?: {
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createProjectTask
+
+`timeTracking.createProjectTask`
+
+Creates a new task on the specified time tracking project. OAuth Scopes: time_tracking:project.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.createProjectTask({ projectId: '382', name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The project ID. |
+| `name` | `string` | Yes | Display name of the task. |
+| `billable` | `boolean \| null` | No | Whether hours on this task are billable. Defaults to false when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the task. |
+| `name` | `string \| null` | No | The name of the task. |
+| `projectId` | `number \| null` | No | The ID of the project this task belongs to. |
+| `billable` | `boolean \| null` | No | Whether the task is billable. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp when the task was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the task was last updated. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the task was deleted. |
+
+
+
+---
+
+## createShiftDifferential
+
+`timeTracking.createShiftDifferential`
+
+Creates a new time tracking shift differential. OAuth Scopes: time_tracking:shift_differentials.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.createShiftDifferential({
+	name: 'Engineering',
+	rate: '48.50',
+	rateType: 'AMOUNT',
+	times: [{
+		startDay: 'MONDAY',
+		endDay: 'MONDAY',
+		start: '09:00',
+		end: '17:00',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `rate` | `string` | Yes | Non-negative decimal string with at most two decimal places. |
+| `rateType` | `AMOUNT \| PERCENT` | Yes | — |
+| `allowAllEmployees` | `boolean` | No | If true, every time-tracked employee is assigned. Ignored when `employeeIds` is provided. |
+| `employeeIds` | `number[]` | No | Specific internal employee IDs to assign. Minimum 1 entry required when provided. Takes precedence over `allowAllEmployees`. |
+| `times` | `object[]` | Yes | Time windows when this differential applies. Minimum 1 entry required. |
+
+<AccordionGroup>
+<Accordion title="times full type">
+
+```text
+{
+  startDay: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+  endDay: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the shift differential. |
+| `name` | `string \| null` | No | The name of the shift differential rule. |
+| `rate` | `string \| null` | No | The differential pay rate as a decimal string. |
+| `rateType` | `string \| null` | No | How the rate is applied. |
+| `allowAllEmployees` | `boolean \| null` | No | Whether all time & attendance employees are assigned. |
+| `times` | `object[] \| null` | No | Time windows when this differential applies. |
+| `employeeIds` | `number[] \| null` | No | Employee IDs assigned to this shift differential. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was last updated. |
+| `archivedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was archived. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was deleted. |
+
+<AccordionGroup>
+<Accordion title="times full type">
+
+```text
+{
+  id?: number | null,
+  startDay?: string | null,
+  endDay?: string | null,
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTimesheetClockInEntry
+
+`timeTracking.createTimesheetClockInEntry`
+
+Clocks in an employee at the current server time. To record a historical clock-in, provide a `date`, `start` (HH:MM, 24-hour format), and `timezone`. You can optionally associate the entry with `projectId`, `taskId` (requires `projectId`), `breakId`, and a `note`. OAuth Scopes: time_tracking.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.createTimesheetClockInEntry({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The internal employee ID of the employee to clock in. |
+| `projectId` | `number \| null` | No | ID of the time tracking project that should be associated with the timesheet entry. Required if taskId is specified. |
+| `taskId` | `number \| null` | No | ID of the time tracking task that should be associated with the timesheet entry. |
+| `note` | `string \| null` | No | The note that should be associated with the timesheet entry |
+| `date` | `string \| null` | No | Date for the timesheet entry. Must be in YYYY-MM-DD format. |
+| `start` | `string \| null` | No | The time for the clock in. In 24 hour format HH:MM |
+| `timezone` | `string \| null` | No | The timezone associated with the clock in. |
+| `breakId` | `string \| null` | No | ID of the break that should be associated with the timesheet entry. |
+| `offline` | `boolean` | No | Whether this is an offline punch. When true, bypasses the shift schedule clock-in restriction. Intended for devices that store punches offline and sync later. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Timesheet entry ID |
+| `employeeId` | `number \| null` | No | Employee ID |
+| `type` | `string \| null` | No | Entry type |
+| `date` | `string \| null` | No | Date of the timesheet |
+| `start` | `string \| null \| null` | No | Start time |
+| `end` | `string \| null \| null` | No | End time |
+| `timezone` | `string \| null \| null` | No | Timezone |
+| `hours` | `number \| null \| null` | No | Hours worked |
+| `note` | `string \| null \| null` | No | Note |
+| `projectInfo` | `object \| null` | No | Project information data representation |
+| `breakInfo` | `object \| null` | No | Break information |
+
+<AccordionGroup>
+<Accordion title="projectInfo full type">
+
+```text
+{
+  project?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  task?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="breakInfo full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTimesheetClockOutEntry
+
+`timeTracking.createTimesheetClockOutEntry`
+
+Clocks out a currently clocked-in employee at the current server time. To record a historical clock-out, provide a `date`, `end` (HH:MM, 24-hour format), and `timezone`. OAuth Scopes: time_tracking.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.createTimesheetClockOutEntry({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The internal employee ID of the employee to clock out. |
+| `date` | `string` | No | Date for the timesheet entry. Must be in YYYY-MM-DD format. |
+| `end` | `string` | No | The time for the clock out. In 24 hour format HH:MM |
+| `timezone` | `string` | No | The timezone associated with the clock out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Timesheet entry ID |
+| `employeeId` | `number \| null` | No | Employee ID |
+| `type` | `string \| null` | No | Entry type |
+| `date` | `string \| null` | No | Date of the timesheet |
+| `start` | `string \| null \| null` | No | Start time |
+| `end` | `string \| null \| null` | No | End time |
+| `timezone` | `string \| null \| null` | No | Timezone |
+| `hours` | `number \| null \| null` | No | Hours worked |
+| `note` | `string \| null \| null` | No | Note |
+| `projectInfo` | `object \| null` | No | Project information data representation |
+| `breakInfo` | `object \| null` | No | Break information |
+
+<AccordionGroup>
+<Accordion title="projectInfo full type">
+
+```text
+{
+  project?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  task?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="breakInfo full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTimeTrackingConfiguration
+
+`timeTracking.createTimeTrackingConfiguration`
+
+Creates a new GROUP time tracking configuration together with its approval workflow. The type is forced to GROUP server-side; the GLOBAL configuration is auto-managed and cannot be created via this endpoint. Accepts an optional Idempotency-Key header for safe retries. OAuth Scopes: time_tracking:configurations.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.createTimeTrackingConfiguration({
+	name: 'Engineering',
+	timesheetType: 'CLOCK',
+	workWeekStartsOn: 'SUNDAY',
+	approverType: 'REPORTS_TO',
+	approvalCutoff: '2025-01-15T17:00:00Z',
+	approvalCutoffDays: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional client-supplied key for safe retries (UUID recommended). Replaying the same key returns the original response; reusing it with a different body returns 409. |
+| `name` | `string` | Yes | The configuration name. Unique per company. |
+| `timesheetType` | `CLOCK \| SINGLE \| MULTIPLE \| HOUR` | Yes | How time is logged. |
+| `workWeekStartsOn` | `SUNDAY \| MONDAY \| TUESDAY \| WEDNESDAY \| THURSDAY \| FRIDAY \| SATURDAY` | Yes | Day of week the work week starts. |
+| `approverType` | `REPORTS_TO \| SPECIFIC_PERSON` | Yes | Who approves timesheets. |
+| `approverUserId` | `number \| null` | No | The user ID of the approver. Required when approverType is SPECIFIC_PERSON; must be omitted otherwise. |
+| `approvalCutoff` | `string` | Yes | Time of day by which timesheets must be approved, in 24-hour HH:MM format. |
+| `approvalCutoffDays` | `number` | Yes | Number of days before the pay date the cutoff applies. |
+| `clockInSchedulePolicy` | `ANYTIME \| SHIFT_REQUIRED` | No | When scheduled employees can clock in. |
+| `restrictWebClockActions` | `boolean` | No | When true, removes the time clock from bamboohr.com for employees in this configuration. |
+| `mobileEnabled` | `boolean` | No | When true, employees can log time using the BambooHR mobile app. |
+| `geolocationEnabled` | `boolean` | No | When true, employee location is required when clocking in/out via mobile. Stored but has no effect while mobileEnabled is false. |
+| `customOvertimeEnabled` | `boolean` | No | When true, the overtime threshold fields are honored. When false, they must be omitted. |
+| `overtimeDailyHours` | `string \| null` | No | Daily overtime threshold in hours. Only allowed when customOvertimeEnabled is true. Decimal string with at most 2 decimals, at least 1 and less than 24. |
+| `overtimeDailyDoubleHours` | `string \| null` | No | Daily double-overtime threshold in hours. Only allowed when customOvertimeEnabled is true. Decimal string with at most 2 decimals, at least 1 and less than 24. |
+| `overtimeWeeklyHours` | `string \| null` | No | Weekly overtime threshold in hours. Only allowed when customOvertimeEnabled is true. Decimal string with at most 2 decimals, at least 1 and less than 169. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the configuration. |
+| `name` | `string \| null` | No | The configuration name. Unique per company. |
+| `type` | `string \| null` | No | The configuration type. Read-only. Exactly one GLOBAL configuration exists per company; all customer-created configurations are GROUP. |
+| `timesheetType` | `string \| null` | No | How time is logged. |
+| `workWeekStartsOn` | `string \| null` | No | Day of week the work week starts. |
+| `approverType` | `string \| null \| null` | No | Who approves timesheets. REPORTS_TO is the employee's manager; SPECIFIC_PERSON is a designated user. Null when no valid approver is configured and the settings need to be re-saved. |
+| `approverUserId` | `number \| null \| null` | No | The user ID of the approver. Populated when approverType is SPECIFIC_PERSON; null otherwise. |
+| `approvalCutoff` | `string \| null` | No | Time of day by which timesheets must be approved, in 24-hour HH:MM format. |
+| `approvalCutoffDays` | `number \| null` | No | Number of days before the pay date the cutoff applies. |
+| `clockInSchedulePolicy` | `string \| null` | No | When scheduled employees can clock in. |
+| `restrictWebClockActions` | `boolean \| null` | No | When true, removes the time clock from bamboohr.com for employees in this configuration. |
+| `mobileEnabled` | `boolean \| null` | No | When true, employees can log time using the BambooHR mobile app. |
+| `geolocationEnabled` | `boolean \| null` | No | When true, employee location is required when clocking in/out via mobile. Only meaningful when mobileEnabled is true. |
+| `customOvertimeEnabled` | `boolean \| null` | No | When false, standard U.S. and Canada overtime rules apply. When true, the daily/weekly overtime fields are honored. |
+| `overtimeDailyHours` | `string \| null \| null` | No | Daily overtime threshold in hours as a decimal string. Honored only when customOvertimeEnabled is true; null otherwise. |
+| `overtimeDailyDoubleHours` | `string \| null \| null` | No | Daily double-overtime threshold in hours as a decimal string. Honored only when customOvertimeEnabled is true; null otherwise. |
+| `overtimeWeeklyHours` | `string \| null \| null` | No | Weekly overtime threshold in hours as a decimal string. Honored only when customOvertimeEnabled is true; null otherwise. |
+| `employeeIds` | `number[] \| null` | No | Read-only array of employee IDs currently enrolled in this configuration. |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the configuration was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the configuration was last updated. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the configuration was soft-deleted. Null for active configurations. |
+
+
+
+---
+
+## createTimeTrackingImport
+
+`timeTracking.createTimeTrackingImport`
+
+Creates a time tracking import from an uploaded CSV. The file is parsed, every row is validated and auto-corrected, and the import is returned in `DRAFT` so the rows can be reviewed before it is executed. OAuth Scopes: time_tracking:imports.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.createTimeTrackingImport({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The CSV of hours to import. Must have a `.csv` extension, be UTF-8 encoded without a byte order mark, and contain a header row plus at least one data row. |
+| `columnMapping` | `string` | No | JSON object mapping BambooHR field names to zero-indexed CSV column positions, for example `{"employeeNumber":0,"dateWorked":1,"rateType":3,"hoursWorked":4}`. Must include `employeeNumber`, `dateWorked`, `rateType`, and `hoursWorked`. Omit it to have the columns detected from the CSV header. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the import. |
+| `status` | `string \| null` | No | Where the import is in its lifecycle. `DRAFT` imports have not been executed yet. |
+| `fileSize` | `number \| null` | No | Size of the stored file in bytes. |
+| `rowCount` | `number \| null` | No | Total number of data rows parsed out of the file. |
+| `errorRowCount` | `number \| null` | No | Number of rows currently failing validation. |
+| `columnMapping` | `Record<string, number> \| null` | No | BambooHR field name to zero-indexed CSV column position. Unmapped optional fields are omitted. |
+| `createdAt` | `string \| null` | No | When the import was created. |
+| `updatedAt` | `string \| null \| null` | No | When the import was last modified. Null if it has not been modified since creation. |
+| `completedAt` | `string \| null \| null` | No | When the import was executed. Null while `DRAFT`, and for imports completed before completion times were recorded. |
+| `deletedAt` | `string \| null \| null` | No | When the import was soft-deleted. Null for active imports. |
+
+
+
+---
+
+## deleteClockEntry
+
+`timeTracking.deleteClockEntry`
+
+Deletes a time tracking clock entry by its ID. OAuth Scopes: time_tracking:timesheets.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteClockEntry({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The clock entry ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteHourEntry
+
+`timeTracking.deleteHourEntry`
+
+Deletes a time tracking hour entry by its ID. OAuth Scopes: time_tracking:timesheets.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteHourEntry({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The hour entry ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteManyClockEntries
+
+`timeTracking.deleteManyClockEntries`
+
+Deletes one or more timesheet clock entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteManyClockEntries({
+	clockEntryIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clockEntryIds` | `number[]` | Yes | Array of clock entry IDs to process |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteManyHourEntries
+
+`timeTracking.deleteManyHourEntries`
+
+Deletes one or more timesheet hour entries by their IDs. Delete operations are idempotent; deleting already-removed entries does not require client retries. OAuth Scopes: time_tracking.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteManyHourEntries({
+	hourEntryIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hourEntryIds` | `number[]` | Yes | Array of hour entry IDs to process |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteProject
+
+`timeTracking.deleteProject`
+
+Deletes a time tracking project by its ID. OAuth Scopes: time_tracking:project.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteProject({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteShiftDifferential
+
+`timeTracking.deleteShiftDifferential`
+
+Deletes a time tracking shift differential by its ID. OAuth Scopes: time_tracking:shift_differentials.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteShiftDifferential({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The shift differential ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteTask
+
+`timeTracking.deleteTask`
+
+Deletes a time tracking task by its ID. OAuth Scopes: time_tracking:project.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteTask({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteTimeTrackingConfiguration
+
+`timeTracking.deleteTimeTrackingConfiguration`
+
+Soft-deletes an empty GROUP time tracking configuration. A configuration that still has enrolled employees cannot be deleted, because un-enrolling employees is governed by the employee enrollment permissions rather than the configuration permissions; move or un-enroll its employees first. Open timesheets stay on the previously-applicable rules until the next pay period boundary. The GLOBAL configuration is auto-managed and cannot be deleted. Deletion is idempotent: an ID that does not exist, or a configuration that was already deleted, also returns 204. OAuth Scopes: time_tracking:configurations.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteTimeTrackingConfiguration({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time tracking configuration ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteTimeTrackingImport
+
+`timeTracking.deleteTimeTrackingImport`
+
+Deletes a time tracking import. The import is soft-deleted and stops being returned by any of the read endpoints, along with its rows. Deletion is terminal - a deleted import cannot be restored or executed - and idempotent, so an import that is already gone, or never existed, still reports success. Deleting a `COMPLETE` import does not undo it: the time tracking records its rows created stay in place and are deleted through the timesheet endpoints. An import that is being executed cannot be deleted until that execute finishes. OAuth Scopes: time_tracking:imports.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteTimeTrackingImport({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The import ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteTimeTrackingKiosk
+
+`timeTracking.deleteTimeTrackingKiosk`
+
+Soft-deletes a time tracking kiosk. Deletion is idempotent (REST API Standard 3.3): a 204 is returned whether or not the kiosk currently exists, so deleting a missing or already-deleted kiosk also returns 204. Once deleted, a kiosk is absent from List Kiosks and returns 404 on Get Kiosk. OAuth Scopes: time_tracking:kiosks.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.timeTracking.deleteTimeTrackingKiosk({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The time tracking kiosk ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## executeTimeTrackingImport
+
+`timeTracking.executeTimeTrackingImport`
+
+Executes a `DRAFT` time tracking import: every row is committed as a time tracking record and the import moves to `COMPLETE`. The work runs synchronously in one transaction, so either every row is committed or none is and the import is left in `DRAFT`; retrying after a 5xx is therefore safe. Every row must be free of validation errors first - correct them through the row endpoints, or the request is rejected and names the rows still failing. OAuth Scopes: time_tracking:imports.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.timeTracking.executeTimeTrackingImport({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The import ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the import. |
+| `status` | `string \| null` | No | Where the import is in its lifecycle. `DRAFT` imports have not been executed yet. |
+| `fileSize` | `number \| null` | No | Size of the stored file in bytes. |
+| `rowCount` | `number \| null` | No | Total number of data rows parsed out of the file. |
+| `errorRowCount` | `number \| null` | No | Number of rows currently failing validation. |
+| `columnMapping` | `Record<string, number> \| null` | No | BambooHR field name to zero-indexed CSV column position. Unmapped optional fields are omitted. |
+| `createdAt` | `string \| null` | No | When the import was created. |
+| `updatedAt` | `string \| null \| null` | No | When the import was last modified. Null if it has not been modified since creation. |
+| `completedAt` | `string \| null \| null` | No | When the import was executed. Null while `DRAFT`, and for imports completed before completion times were recorded. |
+| `deletedAt` | `string \| null \| null` | No | When the import was soft-deleted. Null for active imports. |
+
+
+
+---
+
+## getClockEntry
+
+`timeTracking.getClockEntry`
+
+Retrieves a single clock entry by its ID. `start`/`end` are ISO 8601 with the offset of the entry's `timezone`; `end` and `clockOutLocation` are null while the entry is open. Geolocation is omitted (null) when the configuration has it disabled. OAuth Scopes: time_tracking:timesheets
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getClockEntry({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The clock entry ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the clock entry. |
+| `employeeId` | `number \| null` | No | The employee who owns the entry. |
+| `timesheetId` | `number \| null` | No | The timesheet (pay period) this entry rolls up to. |
+| `date` | `string \| null` | No | Calendar date the entry is attributed to (in the entry's timezone). |
+| `start` | `string \| null` | No | Clock-in timestamp, ISO 8601 with the offset of the entry's timezone. |
+| `end` | `string \| null \| null` | No | Clock-out timestamp. Null while the employee is actively clocked in. |
+| `timezone` | `string \| null` | No | IANA timezone name under which start / end were recorded. |
+| `hours` | `number \| null` | No | Computed elapsed hours between start and end. Zero while the entry is open. |
+| `note` | `string \| null \| null` | No | Free-text note attached to the entry. |
+| `projectId` | `number \| null \| null` | No | Project the time was logged against. |
+| `taskId` | `number \| null \| null` | No | Task within the project. |
+| `clockInLocation` | `object \| null` | No | Geolocation captured at clock-in. Null when geolocation is disabled or none was captured. |
+| `clockOutLocation` | `object \| null` | No | Geolocation captured at clock-out. Null while the entry is open or when geolocation is disabled. |
+| `schedulingShiftId` | `string \| null \| null` | No | The scheduled shift this entry was worked against. |
+| `startSource` | `string \| null \| null` | No | How start was set: USER or SYSTEM. Read-only; server-set. |
+| `endSource` | `string \| null \| null` | No | How end was set: USER or SYSTEM. Read-only; server-set. |
+| `clockedInBy` | `number \| null \| null` | No | The employee id of the actor who recorded clock-in. Differs from employeeId on proxy clock-in. Null when the actor is not an employee. |
+| `clockedOutBy` | `number \| null \| null` | No | The employee id of the actor who recorded clock-out. Null when the actor is not an employee. |
+| `createdAt` | `string \| null` | No | When the entry was created. |
+| `updatedAt` | `string \| null` | No | When the entry was last modified. |
+
+<AccordionGroup>
+<Accordion title="clockInLocation full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null | null,
+  address?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="clockOutLocation full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null | null,
+  address?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHourEntry
+
+`timeTracking.getHourEntry`
+
+Retrieves a single hour entry by its ID. OAuth Scopes: time_tracking:timesheets
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getHourEntry({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The hour entry ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the hour entry. |
+| `employeeId` | `number \| null` | No | The employee who owns the entry. |
+| `timesheetId` | `number \| null` | No | The timesheet (pay period) this entry rolls up to. |
+| `date` | `string \| null` | No | Calendar date the hours are attributed to. |
+| `hours` | `number \| null` | No | Hours worked on this date for the given project/task. |
+| `note` | `string \| null \| null` | No | Free-text note describing the work. |
+| `projectId` | `number \| null \| null` | No | Project the hours were logged against. |
+| `taskId` | `number \| null \| null` | No | Task within the project. |
+| `createdAt` | `string \| null` | No | When the entry was created. |
+| `updatedAt` | `string \| null` | No | When the entry was last modified. |
+
+
+
+---
+
+## getProject
+
+`timeTracking.getProject`
+
+Retrieves a single time tracking project by its ID, including the list of employees assigned to it. OAuth Scopes: time_tracking:project
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getProject({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The project ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the project. |
+| `name` | `string \| null` | No | The name of the project. |
+| `billable` | `boolean \| null` | No | Whether or not the project is billable. |
+| `includeInPayroll` | `boolean \| null` | No | Whether hours logged to this project will show in payroll and payroll reports. |
+| `allEmployeesAssigned` | `boolean \| null` | No | Whether all time & attendance employees are assigned or not. |
+| `archived` | `boolean \| null` | No | Whether or not the project is archived. |
+| `hasTasks` | `boolean \| null` | No | Whether time is logged to tasks under the project (true) or directly to the project (false). |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp when the project was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the project was last updated. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the project was deleted. |
+| `employeeIds` | `number[] \| null` | No | Internal employee IDs assigned to the project. The same identifier is named `id` by **Employees &gt; Get Employee** (`get-employee`), `employeeId` by **Employees &gt; List Employees** (`list-employees`), and `eeid` by the employee dataset. Do not use Employee # (`employeeNumber`), which may resolve to a different employee. |
+
+
+
+---
+
+## getShiftDifferential
+
+`timeTracking.getShiftDifferential`
+
+Retrieves a single time tracking shift differential by its ID. Archived shift differentials are returned normally; soft-deleted shift differentials return 404. OAuth Scopes: time_tracking:shift_differentials
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getShiftDifferential({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The shift differential ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the shift differential. |
+| `name` | `string \| null` | No | The name of the shift differential rule. |
+| `rate` | `string \| null` | No | The differential pay rate as a decimal string. |
+| `rateType` | `string \| null` | No | How the rate is applied. |
+| `allowAllEmployees` | `boolean \| null` | No | Whether all time & attendance employees are assigned. |
+| `times` | `object[] \| null` | No | Time windows when this differential applies. |
+| `employeeIds` | `number[] \| null` | No | Employee IDs assigned to this shift differential. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was last updated. |
+| `archivedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was archived. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was deleted. |
+
+<AccordionGroup>
+<Accordion title="times full type">
+
+```text
+{
+  id?: number | null,
+  startDay?: string | null,
+  endDay?: string | null,
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`timeTracking.getTask`
+
+Retrieves a single time tracking task by its ID. OAuth Scopes: time_tracking:project
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getTask({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the task. |
+| `name` | `string \| null` | No | The name of the task. |
+| `projectId` | `number \| null` | No | The ID of the project this task belongs to. |
+| `billable` | `boolean \| null` | No | Whether the task is billable. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp when the task was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the task was last updated. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the task was deleted. |
+
+
+
+---
+
+## getTimesheet
+
+`timeTracking.getTimesheet`
+
+Retrieves a single timesheet by its ID. The `status` is derived at read time (`OPEN`, `PENDING_APPROVAL`, or `APPROVED`) and `type` is returned in `UPPER_SNAKE_CASE` (`SINGLE`, `CLOCK`, `MULTIPLE`, or `HOUR`). Timesheets for pay periods that have not started yet return 404. OAuth Scopes: time_tracking:timesheets
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getTimesheet({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The timesheet ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the timesheet. |
+| `employeeId` | `number \| null` | No | The employee this timesheet belongs to. |
+| `type` | `string \| null` | No | Tracking method snapshotted from the configuration at period start. |
+| `startDate` | `string \| null` | No | First date of the pay period (inclusive). |
+| `endDate` | `string \| null` | No | Last date of the pay period (inclusive). |
+| `status` | `string \| null` | No | Derived approval state. |
+| `totalHours` | `number \| null` | No | Sum of all hours across regular, overtime, holiday, and approved PTO. |
+| `overtimeHours` | `number \| null` | No | Subset of totalHours that falls into the overtime rate bucket. |
+| `approvedBy` | `number \| null \| null` | No | The user who approved the timesheet. Null until approved. |
+| `approvedAt` | `string \| null \| null` | No | When the timesheet was approved. Null until approved. |
+| `createdAt` | `string \| null` | No | When the timesheet record was created. |
+| `updatedAt` | `string \| null` | No | When the timesheet was last modified. |
+| `hoursLastChangedAt` | `string \| null` | No | When the timesheet's hours were last changed. Send this value back as the approval request's `lastChangedAt`. Distinct from `updatedAt` because hours are stored separately from the timesheet row. |
+
+
+
+---
+
+## getTimesheetSummary
+
+`timeTracking.getTimesheetSummary`
+
+Returns the daily breakdown of hours for a timesheet, including regular, overtime, and double-time hours per day. Every date in the pay period is represented; days with no logged hours return 0.0 in each bucket. OAuth Scopes: time_tracking:timesheets
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getTimesheetSummary({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The timesheet ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheetId` | `number \| null` | No | Identifier for the timesheet. |
+| `dailyEntries` | `object[] \| null` | No | Daily entries covering every date in the pay period (inclusive), ordered ascending. |
+
+<AccordionGroup>
+<Accordion title="dailyEntries full type">
+
+```text
+{
+  date?: string | null,
+  totalHours?: number | null,
+  regularHours?: number | null,
+  overtimeHours?: number | null,
+  doubleTimeHours?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimeTrackingConfiguration
+
+`timeTracking.getTimeTrackingConfiguration`
+
+Retrieves a single time tracking configuration by its ID. Soft-deleted configurations return 404. OAuth Scopes: time_tracking:configurations
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getTimeTrackingConfiguration({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The configuration ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the configuration. |
+| `name` | `string \| null` | No | The configuration name. Unique per company. |
+| `type` | `string \| null` | No | The configuration type. Read-only. Exactly one GLOBAL configuration exists per company; all customer-created configurations are GROUP. |
+| `timesheetType` | `string \| null` | No | How time is logged. |
+| `workWeekStartsOn` | `string \| null` | No | Day of week the work week starts. |
+| `approverType` | `string \| null \| null` | No | Who approves timesheets. REPORTS_TO is the employee's manager; SPECIFIC_PERSON is a designated user. Null when no valid approver is configured and the settings need to be re-saved. |
+| `approverUserId` | `number \| null \| null` | No | The user ID of the approver. Populated when approverType is SPECIFIC_PERSON; null otherwise. |
+| `approvalCutoff` | `string \| null` | No | Time of day by which timesheets must be approved, in 24-hour HH:MM format. |
+| `approvalCutoffDays` | `number \| null` | No | Number of days before the pay date the cutoff applies. |
+| `clockInSchedulePolicy` | `string \| null` | No | When scheduled employees can clock in. |
+| `restrictWebClockActions` | `boolean \| null` | No | When true, removes the time clock from bamboohr.com for employees in this configuration. |
+| `mobileEnabled` | `boolean \| null` | No | When true, employees can log time using the BambooHR mobile app. |
+| `geolocationEnabled` | `boolean \| null` | No | When true, employee location is required when clocking in/out via mobile. Only meaningful when mobileEnabled is true. |
+| `customOvertimeEnabled` | `boolean \| null` | No | When false, standard U.S. and Canada overtime rules apply. When true, the daily/weekly overtime fields are honored. |
+| `overtimeDailyHours` | `string \| null \| null` | No | Daily overtime threshold in hours as a decimal string. Honored only when customOvertimeEnabled is true; null otherwise. |
+| `overtimeDailyDoubleHours` | `string \| null \| null` | No | Daily double-overtime threshold in hours as a decimal string. Honored only when customOvertimeEnabled is true; null otherwise. |
+| `overtimeWeeklyHours` | `string \| null \| null` | No | Weekly overtime threshold in hours as a decimal string. Honored only when customOvertimeEnabled is true; null otherwise. |
+| `employeeIds` | `number[] \| null` | No | Read-only array of employee IDs currently enrolled in this configuration. |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the configuration was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the configuration was last updated. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the configuration was soft-deleted. Null for active configurations. |
+
+
+
+---
+
+## getTimeTrackingEmployeeEnrollment
+
+`timeTracking.getTimeTrackingEmployeeEnrollment`
+
+Gets an employee's time tracking enrollment data. OAuth Scopes: time_tracking:employees
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getTimeTrackingEmployeeEnrollment({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The employee ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the enrollment record. |
+| `employeeId` | `number \| null` | No | The ID of the employee. |
+| `configurationId` | `number \| null \| null` | No | The ID of the time tracking configuration the employee is enrolled in. Null means the employee falls back to the company's GLOBAL configuration. |
+| `enabled` | `boolean \| null` | No | Whether the employee is enrolled in time tracking. |
+| `enabledOn` | `string \| null \| null` | No | The date time tracking was enabled for the employee, in YYYY-MM-DD format. Null if never enabled. |
+| `timezone` | `string \| null \| null` | No | The IANA timezone used for this employee's time tracking. Read-only on this API. Null when the employee has no enabled timezone. |
+| `clockInId` | `number \| null \| null` | No | The kiosk / badge clock-in ID for this employee. Unique per company. Read-only on this API. |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the enrollment record was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the enrollment record was last updated. |
+
+
+
+---
+
+## getTimeTrackingImport
+
+`timeTracking.getTimeTrackingImport`
+
+Retrieves a single time tracking import by its ID, including its resolved column mapping and row counts. Soft-deleted imports are not returned. OAuth Scopes: time_tracking:imports
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getTimeTrackingImport({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The import ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the import. |
+| `status` | `string \| null` | No | Where the import is in its lifecycle. `DRAFT` imports have not been executed yet. |
+| `fileSize` | `number \| null` | No | Size of the stored file in bytes. |
+| `rowCount` | `number \| null` | No | Total number of data rows parsed out of the file. |
+| `errorRowCount` | `number \| null` | No | Number of rows currently failing validation. |
+| `columnMapping` | `Record<string, number> \| null` | No | BambooHR field name to zero-indexed CSV column position. Unmapped optional fields are omitted. |
+| `createdAt` | `string \| null` | No | When the import was created. |
+| `updatedAt` | `string \| null \| null` | No | When the import was last modified. Null if it has not been modified since creation. |
+| `completedAt` | `string \| null \| null` | No | When the import was executed. Null while `DRAFT`, and for imports completed before completion times were recorded. |
+| `deletedAt` | `string \| null \| null` | No | When the import was soft-deleted. Null for active imports. |
+
+
+
+---
+
+## getTimeTrackingImportRow
+
+`timeTracking.getTimeTrackingImportRow`
+
+Retrieves a single row of a time tracking import, including anything on it that failed validation and anything the import corrected. Rows of a soft-deleted import are not returned. OAuth Scopes: time_tracking:imports
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getTimeTrackingImportRow({ id: 1, rowId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The import ID. |
+| `rowId` | `number` | Yes | The import row ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the row. |
+| `importId` | `number \| null` | No | Identifier of the import the row belongs to. |
+| `rowNumber` | `number \| null` | No | Position of the row in the uploaded file, counting the data rows from 1. |
+| `employeeNumber` | `string \| null` | No | Employee number the hours belong to. |
+| `dateWorked` | `string \| null` | No | Date the hours were worked, as `YYYY-MM-DD`. A row failing date validation keeps the value the file supplied. |
+| `hoursWorked` | `string \| null` | No | Hours worked, to at most four decimal places. |
+| `rateType` | `string \| null \| null` | No | How the hours are paid. Null when the file supplied a value that is not a recognized rate type. |
+| `payRate` | `string \| null \| null` | No | Hourly rate the hours are paid at. |
+| `payCode` | `string \| null \| null` | No | Pay code applied to the hours. |
+| `projectName` | `string \| null \| null` | No | Project the hours are tracked against. |
+| `taskName` | `string \| null \| null` | No | Task the hours are tracked against. |
+| `shiftDifferentialName` | `string \| null \| null` | No | Shift differential applied to the hours. |
+| `holidayName` | `string \| null \| null` | No | Company holiday the hours are attributed to. |
+| `qualifiedOvertimeHours` | `string \| null \| null` | No | Hours that qualify for overtime, to at most four decimal places. |
+| `errors` | `Record<string, string> \| null \| null` | No | Validation failures keyed by the field that failed, or null when the row is valid. |
+| `corrections` | `object \| null` | No | Values the import corrected on the caller's behalf, keyed by field, or null when nothing was corrected. Each entry carries the value the file supplied and the corrections applied to it. |
+| `timeTrackingId` | `string \| null \| null` | No | Identifier of the time tracking record the row created. Null until the import is executed. |
+
+<AccordionGroup>
+<Accordion title="corrections full type">
+
+```text
+Record<string, {
+  original?: string | null | null,
+  corrections?: string[] | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimeTrackingKiosk
+
+`timeTracking.getTimeTrackingKiosk`
+
+Retrieves a single time tracking kiosk by its ID. Deleted kiosks return 404. OAuth Scopes: time_tracking:kiosks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getTimeTrackingKiosk({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The time tracking kiosk ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the time tracking kiosk. |
+| `name` | `string \| null` | No | The name of the kiosk. |
+| `lastUsed` | `string \| null \| null` | No | ISO 8601 timestamp when the kiosk last recorded a clock entry. Null when the kiosk has never been used. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp when the kiosk was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the kiosk was last updated. Null when the kiosk has never been updated. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the kiosk was deleted. Null for active kiosks. |
+
+
+
+---
+
+## getTimeTrackingTimeClock
+
+`timeTracking.getTimeTrackingTimeClock`
+
+Retrieves a single time tracking time clock by its ID. Device health flags are reported as null while device status is temporarily unavailable. OAuth Scopes: time_tracking:time_clocks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.getTimeTrackingTimeClock({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The time tracking time clock ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the time clock. |
+| `name` | `string \| null` | No | The name of the time clock. |
+| `serialNumber` | `string \| null` | No | The manufacturer serial number of the device. |
+| `type` | `string \| null` | No | The hardware model of the time clock. |
+| `online` | `boolean \| null \| null` | No | Whether the device is reachable. Null when device status is temporarily unavailable. |
+| `configOnline` | `boolean \| null \| null` | No | Whether the device is receiving configuration updates. Null when device status is temporarily unavailable. |
+| `dataOnline` | `boolean \| null \| null` | No | Whether the device is sending clock data. Null when device status is temporarily unavailable. |
+| `firmwareOnline` | `boolean \| null \| null` | No | Whether the device is receiving firmware updates. Null when device status is temporarily unavailable. |
+| `timezone` | `string \| null` | No | IANA timezone name the device records clock entries in. |
+
+
+
+---
+
+## listClockEntries
+
+`timeTracking.listClockEntries`
+
+Returns a paginated list of time tracking clock entries. Supports OData-style `filter` and `sort` query parameters. Pagination is page-based via `page` and `pageSize` (defaults: page 1, pageSize 50, min 10, max 200). Filterable fields: `timesheetId`, `employeeId`, `start`, `end`. Sortable fields: `start`, `end`, `updatedAt`. Default sort is `start desc`. Geolocation is omitted (null) for entries whose configuration has it disabled. OAuth Scopes: time_tracking:timesheets
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listClockEntries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData v4 filter expression. Supported operators: `eq`, `ge`, `le`, `and`. Filterable fields: `timesheetId`, `employeeId`, `start`, `end`. Examples: `employeeId eq 40342`, `start ge 2026-03-16T00:00:00Z and start le 2026-03-29T23:59:59Z`, `timesheetId eq 9001`. |
+| `sort` | `string` | No | Sort expression like `start desc` or `updatedAt asc`. Allowed fields: `start`, `end`, `updatedAt`. Defaults to `start desc`. |
+| `page` | `number` | No | The page number to retrieve. Defaults to 1. |
+| `pageSize` | `number` | No | The number of items per page. Defaults to 50, minimum 10, maximum 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata. |
+| `_links` | `object \| null` | No | Pagination links. Keys are omitted when there is no previous/next page. |
+| `data` | `object[] \| null` | No | Collection of time tracking clock entries. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  timesheetId?: number | null,
+  date?: string | null,
+  start?: string | null,
+  end?: string | null | null,
+  timezone?: string | null,
+  hours?: number | null,
+  note?: string | null | null,
+  projectId?: number | null | null,
+  taskId?: number | null | null,
+  clockInLocation?: {
+    latitude?: number | null,
+    longitude?: number | null,
+    accuracy?: number | null | null,
+    address?: string | null | null
+  } | null | null,
+  clockOutLocation?: {
+    latitude?: number | null,
+    longitude?: number | null,
+    accuracy?: number | null | null,
+    address?: string | null | null
+  } | null | null,
+  schedulingShiftId?: string | null | null,
+  startSource?: string | null | null,
+  endSource?: string | null | null,
+  clockedInBy?: number | null | null,
+  clockedOutBy?: number | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHourEntries
+
+`timeTracking.listHourEntries`
+
+Returns a paginated list of time tracking hour entries. Supports OData-style `filter` and `sort` query parameters. Pagination is page-based via `page` and `pageSize` (defaults: page 1, pageSize 50, min 10, max 200). Filterable fields: `timesheetId`, `employeeId`, `date`. Sortable fields: `date`, `updatedAt`. Default sort is `date desc`. OAuth Scopes: time_tracking:timesheets
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listHourEntries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData v4 filter expression. Supported operators: `eq`, `ge`, `le`, `and`. Filterable fields: `timesheetId`, `employeeId`, `date`. Examples: `employeeId eq 40342`, `date ge 2025-01-01 and date le 2025-01-31`, `timesheetId eq 9001`. |
+| `sort` | `string` | No | Sort expression like `date desc` or `updatedAt asc`. Allowed fields: `date`, `updatedAt`. Defaults to `date desc`. |
+| `page` | `number` | No | The page number to retrieve. Defaults to 1. |
+| `pageSize` | `number` | No | The number of items per page. Defaults to 50, minimum 10, maximum 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata. |
+| `_links` | `object \| null` | No | Pagination links. Keys are omitted when there is no previous/next page. |
+| `data` | `object[] \| null` | No | Collection of time tracking hour entries. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  timesheetId?: number | null,
+  date?: string | null,
+  hours?: number | null,
+  note?: string | null | null,
+  projectId?: number | null | null,
+  taskId?: number | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjects
+
+`timeTracking.listProjects`
+
+Returns a paginated list of time tracking projects. Supports OData-style `filter` and `sort` query parameters. Pagination is page-based via `page` and `pageSize` (defaults: page 1, pageSize 100, max 500). OAuth Scopes: time_tracking:project
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData v4 filter expression. Filterable fields: `id`, `name`, `billable`, `includeInPayroll`, `allEmployeesAssigned`, `archived`, `createdAt`, `updatedAt`. |
+| `sort` | `string` | No | Sort expression like `name asc, createdAt desc`. Allowed fields: `name`, `createdAt`, `updatedAt`. |
+| `page` | `number` | No | The starting page for pagination. Defaults to 1. |
+| `pageSize` | `number` | No | The number of items per page. Defaults to 100, maximum 500. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata. |
+| `_links` | `object \| null` | No | Pagination links. Keys are omitted when there is no previous/next page. |
+| `data` | `object[] \| null` | No | Collection of time tracking projects. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  billable?: boolean | null,
+  includeInPayroll?: boolean | null,
+  allEmployeesAssigned?: boolean | null,
+  archived?: boolean | null,
+  hasTasks?: boolean | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null,
+  employeeIds?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectTasks
+
+`timeTracking.listProjectTasks`
+
+Returns a paginated list of tasks for the specified time tracking project. Tasks are filtered by `statuses[]`, which defaults to `active`, and optionally by an OData-style `filter`. OAuth Scopes: time_tracking:project
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listProjectTasks({ projectId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | The project ID. |
+| `filter` | `string` | No | OData v4 filter expression. Filterable fields: `id`, `name`, `projectId`, `billable`, `createdAt`, `updatedAt`, `deletedAt`. An explicit `deletedAt` predicate overrides the default `statuses[]=active` filter. |
+| `sort` | `string` | No | Sort expression like `name asc, createdAt desc`. Allowed fields: `id`, `name`, `projectId`, `billable`, `createdAt`, `updatedAt`, `deletedAt`. |
+| `statuses[]` | `(active \| deleted)[]` | No | Statuses to include. Defaults to `active` (excludes deleted tasks). Use both values to include active and deleted tasks. |
+| `page` | `number` | No | The page number to retrieve (1-indexed). |
+| `pageSize` | `number` | No | The maximum number of items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of time tracking tasks for a project. |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  projectId?: number | null,
+  billable?: boolean | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShiftDifferentials
+
+`timeTracking.listShiftDifferentials`
+
+Returns a paginated list of time tracking shift differentials. Supports OData-style `filter` and `sort` query parameters. Pagination is page-based via `page` and `pageSize` (defaults: page 1, pageSize 20, max 100). Archived rows are excluded by default; include them with `filter=archived eq true`. Soft-deleted rows are never returned. OAuth Scopes: time_tracking:shift_differentials
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listShiftDifferentials({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData v4 filter expression. Filterable fields: `name`, `rate`, `rateType`, `archived`. |
+| `sort` | `string` | No | Sort expression like `name asc, createdAt desc`. Allowed fields: `name`, `createdAt`, `updatedAt`. |
+| `page` | `number` | No | The starting page for pagination. Defaults to 1. |
+| `pageSize` | `number` | No | The number of items per page. Defaults to 20, maximum 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata. |
+| `_links` | `object \| null` | No | Pagination links. Keys are omitted when there is no previous/next page. |
+| `data` | `object[] \| null` | No | Collection of time tracking shift differentials. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  rate?: string | null,
+  rateType?: string | null,
+  allowAllEmployees?: boolean | null,
+  times?: {
+    id?: number | null,
+    startDay?: string | null,
+    endDay?: string | null,
+    start?: string | null,
+    end?: string | null
+  }[] | null,
+  employeeIds?: number[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  archivedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimesheetEntries
+
+`timeTracking.listTimesheetEntries`
+
+Returns timesheet entries for all employees, or a filtered subset, within the specified date range. Results include both clock and hour entry types. Dates must fall within the last 365 days and are interpreted in the company timezone. OAuth Scopes: time_tracking
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listTimesheetEntries({ start: '09:00', end: '17:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | YYYY-MM-DD. Only show timesheet entries on/after the specified start date. Must be within the last 365 days. |
+| `end` | `string` | Yes | YYYY-MM-DD. Only show timesheet entries on/before the specified end date. Must be within the last 365 days. |
+| `employeeIds` | `string` | No | A comma-separated list of internal employee IDs. When specified, only entries that match these employee IDs are returned. When omitted, entries for all accessible employees are returned. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  type?: string | null,
+  date?: string | null,
+  start?: string | null | null,
+  end?: string | null | null,
+  timezone?: string | null | null,
+  hours?: number | null | null,
+  note?: string | null | null,
+  projectInfo?: {
+    project?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    task?: {
+    } | null | null
+  } | null | null,
+  approvedAt?: string | null | null,
+  approved?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimesheets
+
+`timeTracking.listTimesheets`
+
+Returns a paginated list of timesheets. Supports OData-style `filter` (fields: `employeeId`, `status`, `startDate`, `endDate`) and `sort` (fields: `startDate`, `endDate`, `approvedAt`, `updatedAt`; default `startDate desc`). Page-based pagination via `page` (default 1) and `pageSize` (default 50, max 200). Future-period timesheets are always excluded. OAuth Scopes: time_tracking:timesheets
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listTimesheets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData-style filter expression. |
+| `sort` | `string` | No | Sort expression. Default: startDate desc. |
+| `page` | `number` | No | Page number (1-based). |
+| `pageSize` | `number` | No | Records per page (max 200). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of timesheets. |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  type?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  status?: string | null,
+  totalHours?: number | null,
+  overtimeHours?: number | null,
+  approvedBy?: number | null | null,
+  approvedAt?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  hoursLastChangedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  totalPages?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeTrackingConfigurations
+
+`timeTracking.listTimeTrackingConfigurations`
+
+Returns a paginated list of time tracking configurations. Both GLOBAL and GROUP configurations are returned; soft-deleted configurations are never returned. Supports an OData-style `filter`, an `orderBy` sort expression, and `select` sparse fieldsets. Pagination is page-based via `page` and `pageSize` (defaults: page 1, pageSize 20, max 100). OAuth Scopes: time_tracking:configurations
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listTimeTrackingConfigurations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData v4 filter expression. Filterable fields: `name`, `type`, `timesheetType`. Example: `type eq 'GROUP' and timesheetType eq 'CLOCK'`. |
+| `orderBy` | `string` | No | Sort expression like `name asc, createdAt desc`. Allowed fields: `name`, `createdAt`, `updatedAt`. |
+| `select` | `string` | No | Comma-separated list of properties to return (sparse fieldsets). |
+| `page` | `number` | No | The page to return. Defaults to 1. |
+| `pageSize` | `number` | No | The number of items per page. Defaults to 20, maximum 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata. |
+| `_links` | `object \| null` | No | Pagination links. Keys are omitted when there is no previous/next page. |
+| `data` | `object[] \| null` | No | Collection of time tracking configurations. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  timesheetType?: string | null,
+  workWeekStartsOn?: string | null,
+  approverType?: string | null | null,
+  approverUserId?: number | null | null,
+  approvalCutoff?: string | null,
+  approvalCutoffDays?: number | null,
+  clockInSchedulePolicy?: string | null,
+  restrictWebClockActions?: boolean | null,
+  mobileEnabled?: boolean | null,
+  geolocationEnabled?: boolean | null,
+  customOvertimeEnabled?: boolean | null,
+  overtimeDailyHours?: string | null | null,
+  overtimeDailyDoubleHours?: string | null | null,
+  overtimeWeeklyHours?: string | null | null,
+  employeeIds?: number[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeTrackingEmployees
+
+`timeTracking.listTimeTrackingEmployees`
+
+Returns a paginated list of employee time tracking enrollments. Both enabled and disabled enrollments are returned; narrow with the `enabled` filter. Supports an OData-style `filter`, an `orderBy` sort expression, and `select` sparse fieldsets. Pagination is page-based via `page` and `pageSize` (defaults: page 1, pageSize 20, minimum 10, maximum 100). OAuth Scopes: time_tracking:employees
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listTimeTrackingEmployees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData v4 filter expression. Filterable fields: `enabled`, `configurationId`. Example: `enabled eq true and configurationId eq 3`. |
+| `orderBy` | `string` | No | Sort expression like `employeeId asc, createdAt desc`. Allowed fields: `employeeId`, `enabledOn`, `createdAt`, `updatedAt`. |
+| `select` | `string` | No | Comma-separated list of properties to return (sparse fieldsets). |
+| `page` | `number` | No | The page to return. Defaults to 1. |
+| `pageSize` | `number` | No | The number of items per page. Defaults to 20, minimum 10, maximum 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata. |
+| `_links` | `object \| null` | No | Pagination links. Keys are omitted when there is no previous/next page. |
+| `data` | `object[] \| null` | No | Collection of employee time tracking enrollments. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  configurationId?: number | null | null,
+  enabled?: boolean | null,
+  enabledOn?: string | null | null,
+  timezone?: string | null | null,
+  clockInId?: number | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeTrackingImportRows
+
+`timeTracking.listTimeTrackingImportRows`
+
+Returns a paginated list of the rows of a time tracking import, in the order they appear in the uploaded file. Rows of a soft-deleted import are not returned. OAuth Scopes: time_tracking:imports
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listTimeTrackingImportRows({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The import ID. |
+| `errorsOnly` | `boolean` | No | Set to `true` to return only the rows that failed validation. Defaults to `false`, which returns every row. |
+| `page` | `number` | No | The page number to retrieve (1-indexed). |
+| `pageSize` | `number` | No | The maximum number of items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of time tracking import rows. |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  importId?: number | null,
+  rowNumber?: number | null,
+  employeeNumber?: string | null,
+  dateWorked?: string | null,
+  hoursWorked?: string | null,
+  rateType?: string | null | null,
+  payRate?: string | null | null,
+  payCode?: string | null | null,
+  projectName?: string | null | null,
+  taskName?: string | null | null,
+  shiftDifferentialName?: string | null | null,
+  holidayName?: string | null | null,
+  qualifiedOvertimeHours?: string | null | null,
+  errors?: Record<string, string> | null | null,
+  corrections?: Record<string, {
+    original?: string | null | null,
+    corrections?: string[] | null
+  }> | null | null,
+  timeTrackingId?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeTrackingImports
+
+`timeTracking.listTimeTrackingImports`
+
+Returns a paginated list of time tracking imports, newest first. Soft-deleted imports are never returned. OAuth Scopes: time_tracking:imports
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listTimeTrackingImports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `DRAFT \| COMPLETE` | No | Restrict the results to one status. Omit to return both `DRAFT` and `COMPLETE` imports. |
+| `page` | `number` | No | The page number to retrieve (1-indexed). |
+| `pageSize` | `number` | No | The maximum number of items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of time tracking imports. |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  fileSize?: number | null,
+  rowCount?: number | null,
+  errorRowCount?: number | null,
+  columnMapping?: Record<string, number> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  completedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeTrackingKiosks
+
+`timeTracking.listTimeTrackingKiosks`
+
+Returns a paginated list of time tracking kiosks. Deleted kiosks are never returned. Supports an OData-style `filter`, an `orderBy` sort expression, and `select` sparse fieldsets. Results are sorted by name ascending when `orderBy` is omitted; name ordering is case-insensitive. Pagination is page-based via `page` and `pageSize` (defaults: page 1, pageSize 20, max 100). OAuth Scopes: time_tracking:kiosks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listTimeTrackingKiosks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData v4 filter expression. Filterable fields: `name`, `lastUsed`, `createdAt`, `updatedAt`. Example: `name eq 'Front Desk Kiosk'`. |
+| `orderBy` | `string` | No | Sort expression like `name asc, createdAt desc`. Allowed fields: `name`, `lastUsed`, `createdAt`, `updatedAt`. Defaults to `name asc`. |
+| `select` | `string` | No | Comma-separated list of properties to return (sparse fieldsets). |
+| `page` | `number` | No | The page to retrieve. Defaults to 1. |
+| `pageSize` | `number` | No | The number of kiosks per page. Defaults to 20, minimum 10, maximum 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata. |
+| `_links` | `object \| null` | No | Pagination links. Keys are omitted when there is no previous/next page. |
+| `data` | `object[] \| null` | No | Collection of time tracking kiosks. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  lastUsed?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeTrackingTimeClocks
+
+`timeTracking.listTimeTrackingTimeClocks`
+
+Returns a paginated list of the company's time tracking time clocks. Supports an OData-style `filter`, an `orderBy` sort expression, and `select` sparse fieldsets. Results are sorted by name ascending when `orderBy` is omitted; name ordering is case-insensitive. Filtering and sorting are applied in memory over the cached GT Connect list (partner ordering is not relied on). A company with no GT Clocks connected returns an empty list, not a 404. Device health flags are reported as null while device status is temporarily unavailable. Pagination is page-based via `page` and `pageSize` (defaults: page 1, pageSize 20, minimum 10, maximum 100). OAuth Scopes: time_tracking:time_clocks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.timeTracking.listTimeTrackingTimeClocks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData v4 filter expression. Filterable fields: `name`, `serialNumber`, `type`, `timezone`. Example: `type eq 'TIME_CLOCK'`. |
+| `orderBy` | `string` | No | Sort expression like `name asc, serialNumber desc`. Allowed fields: `name`, `serialNumber`, `type`, `timezone`. Defaults to `name asc`. |
+| `select` | `string` | No | Comma-separated list of properties to return (sparse fieldsets). |
+| `page` | `number` | No | The page to retrieve. Defaults to 1. |
+| `pageSize` | `number` | No | The number of time clocks per page. Defaults to 20, minimum 10, maximum 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | Pagination metadata. |
+| `_links` | `object \| null` | No | Pagination links. Keys are omitted when there is no previous/next page. |
+| `data` | `object[] \| null` | No | Collection of time tracking time clocks. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  serialNumber?: string | null,
+  type?: string | null,
+  online?: boolean | null | null,
+  configOnline?: boolean | null | null,
+  dataOnline?: boolean | null | null,
+  firmwareOnline?: boolean | null | null,
+  timezone?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateClockEntry
+
+`timeTracking.updateClockEntry`
+
+Partially updates a time tracking clock entry identified by its ID. Only the fields present in the body are changed. When `start` or `timezone` change, the entry's `date` and `timesheetId` are recomputed server-side and the entry is moved to the matching timesheet. When `start`, `end` or `timezone` is in the body, the resulting `start` and `end` (the body merged with the stored values) must fall on the same calendar day in the resulting `timezone`; an update that would make the entry cross local midnight, including one ending at exactly 00:00 the next day, is rejected with 422. Submit one entry per day instead. A body that changes none of those three fields is not re-validated against the stored times. Pass `null` for `clockInLocation` / `clockOutLocation` to clear the stored geolocation. OAuth Scopes: time_tracking:timesheets.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.updateClockEntry({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The clock entry ID. |
+| `start` | `string` | No | Updated clock-in timestamp (ISO 8601). |
+| `end` | `string \| null` | No | Updated clock-out timestamp (ISO 8601). Null while the entry is open. Combined with the stored or updated start and timezone, it must fall on the same calendar day as start; an end of exactly 00:00 the next day is rejected. |
+| `timezone` | `string` | No | Updated IANA timezone identifier. |
+| `note` | `string \| null` | No | Updated free-text note. |
+| `projectId` | `number \| null` | No | Updated project association. Null to clear. |
+| `taskId` | `number \| null` | No | Updated task association. Null to clear. |
+| `clockInLocation` | `object \| null` | No | Updated geolocation captured at clock-in. Send null to clear. |
+| `clockOutLocation` | `object \| null` | No | Updated geolocation captured at clock-out. Send null to clear. |
+
+<AccordionGroup>
+<Accordion title="clockInLocation full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="clockOutLocation full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the clock entry. |
+| `employeeId` | `number \| null` | No | The employee who owns the entry. |
+| `timesheetId` | `number \| null` | No | The timesheet (pay period) this entry rolls up to. |
+| `date` | `string \| null` | No | Calendar date the entry is attributed to (in the entry's timezone). |
+| `start` | `string \| null` | No | Clock-in timestamp, ISO 8601 with the offset of the entry's timezone. |
+| `end` | `string \| null \| null` | No | Clock-out timestamp. Null while the employee is actively clocked in. |
+| `timezone` | `string \| null` | No | IANA timezone name under which start / end were recorded. |
+| `hours` | `number \| null` | No | Computed elapsed hours between start and end. Zero while the entry is open. |
+| `note` | `string \| null \| null` | No | Free-text note attached to the entry. |
+| `projectId` | `number \| null \| null` | No | Project the time was logged against. |
+| `taskId` | `number \| null \| null` | No | Task within the project. |
+| `clockInLocation` | `object \| null` | No | Geolocation captured at clock-in. Null when geolocation is disabled or none was captured. |
+| `clockOutLocation` | `object \| null` | No | Geolocation captured at clock-out. Null while the entry is open or when geolocation is disabled. |
+| `schedulingShiftId` | `string \| null \| null` | No | The scheduled shift this entry was worked against. |
+| `startSource` | `string \| null \| null` | No | How start was set: USER or SYSTEM. Read-only; server-set. |
+| `endSource` | `string \| null \| null` | No | How end was set: USER or SYSTEM. Read-only; server-set. |
+| `clockedInBy` | `number \| null \| null` | No | The employee id of the actor who recorded clock-in. Differs from employeeId on proxy clock-in. Null when the actor is not an employee. |
+| `clockedOutBy` | `number \| null \| null` | No | The employee id of the actor who recorded clock-out. Null when the actor is not an employee. |
+| `createdAt` | `string \| null` | No | When the entry was created. |
+| `updatedAt` | `string \| null` | No | When the entry was last modified. |
+
+<AccordionGroup>
+<Accordion title="clockInLocation full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null | null,
+  address?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="clockOutLocation full type">
+
+```text
+{
+  latitude?: number | null,
+  longitude?: number | null,
+  accuracy?: number | null | null,
+  address?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHourEntry
+
+`timeTracking.updateHourEntry`
+
+Partially updates a time tracking hour entry identified by its ID. Only the fields present in the body are changed; the rest retain their prior values. Moving the entry to a date in a different pay period updates the returned timesheetId. OAuth Scopes: time_tracking:timesheets.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.updateHourEntry({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The hour entry ID. |
+| `date` | `string` | No | Calendar date the hours are attributed to. Must fall inside an existing pay period for the entry's employee. |
+| `hours` | `number` | No | Hours worked on this date. Must be greater than zero. |
+| `note` | `string \| null` | No | Free-text note describing the work. Pass null to clear. |
+| `projectId` | `number \| null` | No | Project the hours were logged against. Pass null to clear. |
+| `taskId` | `number \| null` | No | Task within the project. Pass null to clear. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the hour entry. |
+| `employeeId` | `number \| null` | No | The employee who owns the entry. |
+| `timesheetId` | `number \| null` | No | The timesheet (pay period) this entry rolls up to. |
+| `date` | `string \| null` | No | Calendar date the hours are attributed to. |
+| `hours` | `number \| null` | No | Hours worked on this date for the given project/task. |
+| `note` | `string \| null \| null` | No | Free-text note describing the work. |
+| `projectId` | `number \| null \| null` | No | Project the hours were logged against. |
+| `taskId` | `number \| null \| null` | No | Task within the project. |
+| `createdAt` | `string \| null` | No | When the entry was created. |
+| `updatedAt` | `string \| null` | No | When the entry was last modified. |
+
+
+
+---
+
+## updateProject
+
+`timeTracking.updateProject`
+
+Partially updates a time tracking project identified by its ID. Only fields provided in the request body are updated; omitted fields are left unchanged. OAuth Scopes: time_tracking:project.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.updateProject({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The project ID. |
+| `name` | `string` | No | The name of the project. |
+| `billable` | `boolean` | No | Whether or not the project is billable. |
+| `includeInPayroll` | `boolean` | No | Whether hours logged to this project will show in payroll and payroll reports. |
+| `allEmployeesAssigned` | `boolean` | No | Whether all time & attendance employees are assigned or not. |
+| `archived` | `boolean` | No | Whether or not the project is archived. |
+| `employeeIds` | `number[]` | No | Array of employee IDs to assign to the project. Replaces the current assignment list when present; an empty array clears all assignments. |
+| `hasTasks` | `boolean` | No | Toggles whether time is logged directly to the project (false) or to specific tasks on the project (true). Setting to true requires the project to already have at least one active task; setting to false leaves existing tasks unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the project. |
+| `name` | `string \| null` | No | The name of the project. |
+| `billable` | `boolean \| null` | No | Whether or not the project is billable. |
+| `includeInPayroll` | `boolean \| null` | No | Whether hours logged to this project will show in payroll and payroll reports. |
+| `allEmployeesAssigned` | `boolean \| null` | No | Whether all time & attendance employees are assigned or not. |
+| `archived` | `boolean \| null` | No | Whether or not the project is archived. |
+| `hasTasks` | `boolean \| null` | No | Whether time is logged to tasks under the project (true) or directly to the project (false). |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp when the project was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the project was last updated. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the project was deleted. |
+| `employeeIds` | `number[] \| null` | No | Internal employee IDs assigned to the project. The same identifier is named `id` by **Employees &gt; Get Employee** (`get-employee`), `employeeId` by **Employees &gt; List Employees** (`list-employees`), and `eeid` by the employee dataset. Do not use Employee # (`employeeNumber`), which may resolve to a different employee. |
+
+
+
+---
+
+## updateShiftDifferential
+
+`timeTracking.updateShiftDifferential`
+
+Partially updates a time tracking shift differential identified by its ID. OAuth Scopes: time_tracking:shift_differentials.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.updateShiftDifferential({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The shift differential ID. |
+| `name` | `string` | No | — |
+| `rate` | `string` | No | Non-negative decimal string with at most two decimal places. |
+| `rateType` | `AMOUNT \| PERCENT` | No | — |
+| `allowAllEmployees` | `boolean` | No | If true, every time-tracked employee is assigned. Ignored when `employeeIds` is provided. |
+| `employeeIds` | `number[]` | No | Specific internal employee IDs to assign. Minimum 1 entry required when provided. Takes precedence over `allowAllEmployees`. |
+| `times` | `object[]` | No | Time windows when this differential applies. Replaces all existing time windows when provided. |
+| `archived` | `boolean` | No | When true, archives the shift differential. When false, unarchives it. |
+
+<AccordionGroup>
+<Accordion title="times full type">
+
+```text
+{
+  startDay: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+  endDay: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+  start: string,
+  end: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the shift differential. |
+| `name` | `string \| null` | No | The name of the shift differential rule. |
+| `rate` | `string \| null` | No | The differential pay rate as a decimal string. |
+| `rateType` | `string \| null` | No | How the rate is applied. |
+| `allowAllEmployees` | `boolean \| null` | No | Whether all time & attendance employees are assigned. |
+| `times` | `object[] \| null` | No | Time windows when this differential applies. |
+| `employeeIds` | `number[] \| null` | No | Employee IDs assigned to this shift differential. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was last updated. |
+| `archivedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was archived. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the shift differential was deleted. |
+
+<AccordionGroup>
+<Accordion title="times full type">
+
+```text
+{
+  id?: number | null,
+  startDay?: string | null,
+  endDay?: string | null,
+  start?: string | null,
+  end?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTask
+
+`timeTracking.updateTask`
+
+Partially updates a time tracking task identified by its ID. Only fields provided in the request body are updated; at least one field must be provided. OAuth Scopes: time_tracking:project.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.updateTask({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The task ID. |
+| `name` | `string` | No | Display name of the task. |
+| `billable` | `boolean` | No | Whether hours on this task are billable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the task. |
+| `name` | `string \| null` | No | The name of the task. |
+| `projectId` | `number \| null` | No | The ID of the project this task belongs to. |
+| `billable` | `boolean \| null` | No | Whether the task is billable. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp when the task was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the task was last updated. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the task was deleted. |
+
+
+
+---
+
+## updateTimeTrackingConfiguration
+
+`timeTracking.updateTimeTrackingConfiguration`
+
+Updates a time tracking configuration using JSON Merge Patch (RFC 7396) semantics: only the properties present in the body are applied, omitted properties are unchanged, and an explicit null clears a nullable property. Both GLOBAL and GROUP configurations can be updated. Content-Type: application/merge-patch+json is preferred because it names those semantics, but application/json is also accepted. OAuth Scopes: time_tracking:configurations.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.updateTimeTrackingConfiguration({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The time tracking configuration ID. |
+| `name` | `string` | No | The configuration name. Unique per company. |
+| `timesheetType` | `CLOCK \| SINGLE \| MULTIPLE \| HOUR` | No | How time is logged. |
+| `workWeekStartsOn` | `SUNDAY \| MONDAY \| TUESDAY \| WEDNESDAY \| THURSDAY \| FRIDAY \| SATURDAY` | No | Day of week the work week starts. |
+| `approverType` | `REPORTS_TO \| SPECIFIC_PERSON` | No | Who approves timesheets. Moving away from SPECIFIC_PERSON clears approverUserId server-side. |
+| `approverUserId` | `number \| null` | No | The user ID of the approver. Required in the same body when setting approverType to SPECIFIC_PERSON; not allowed unless the approver is a specific person. |
+| `approvalCutoff` | `string` | No | Time of day by which timesheets must be approved, in 24-hour HH:MM format. |
+| `approvalCutoffDays` | `number` | No | Number of days before the pay date the cutoff applies. |
+| `clockInSchedulePolicy` | `ANYTIME \| SHIFT_REQUIRED` | No | When scheduled employees can clock in. |
+| `restrictWebClockActions` | `boolean` | No | When true, removes the time clock from bamboohr.com for employees in this configuration. |
+| `mobileEnabled` | `boolean` | No | When true, employees can log time using the BambooHR mobile app. |
+| `geolocationEnabled` | `boolean` | No | When true, employee location is required when clocking in/out via mobile. Stored but has no effect while mobileEnabled is false. |
+| `customOvertimeEnabled` | `boolean` | No | When true, the overtime threshold fields are honored. Setting it to false clears all three thresholds server-side. |
+| `overtimeDailyHours` | `string \| null` | No | Daily overtime threshold in hours. Only allowed while customOvertimeEnabled is true. Decimal string with at most 2 decimals, at least 1 and less than 24. |
+| `overtimeDailyDoubleHours` | `string \| null` | No | Daily double-overtime threshold in hours. Only allowed while customOvertimeEnabled is true. Decimal string with at most 2 decimals, at least 1 and less than 24. |
+| `overtimeWeeklyHours` | `string \| null` | No | Weekly overtime threshold in hours. Only allowed while customOvertimeEnabled is true. Decimal string with at most 2 decimals, at least 1 and less than 169. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the configuration. |
+| `name` | `string \| null` | No | The configuration name. Unique per company. |
+| `type` | `string \| null` | No | The configuration type. Read-only. Exactly one GLOBAL configuration exists per company; all customer-created configurations are GROUP. |
+| `timesheetType` | `string \| null` | No | How time is logged. |
+| `workWeekStartsOn` | `string \| null` | No | Day of week the work week starts. |
+| `approverType` | `string \| null \| null` | No | Who approves timesheets. REPORTS_TO is the employee's manager; SPECIFIC_PERSON is a designated user. Null when no valid approver is configured and the settings need to be re-saved. |
+| `approverUserId` | `number \| null \| null` | No | The user ID of the approver. Populated when approverType is SPECIFIC_PERSON; null otherwise. |
+| `approvalCutoff` | `string \| null` | No | Time of day by which timesheets must be approved, in 24-hour HH:MM format. |
+| `approvalCutoffDays` | `number \| null` | No | Number of days before the pay date the cutoff applies. |
+| `clockInSchedulePolicy` | `string \| null` | No | When scheduled employees can clock in. |
+| `restrictWebClockActions` | `boolean \| null` | No | When true, removes the time clock from bamboohr.com for employees in this configuration. |
+| `mobileEnabled` | `boolean \| null` | No | When true, employees can log time using the BambooHR mobile app. |
+| `geolocationEnabled` | `boolean \| null` | No | When true, employee location is required when clocking in/out via mobile. Only meaningful when mobileEnabled is true. |
+| `customOvertimeEnabled` | `boolean \| null` | No | When false, standard U.S. and Canada overtime rules apply. When true, the daily/weekly overtime fields are honored. |
+| `overtimeDailyHours` | `string \| null \| null` | No | Daily overtime threshold in hours as a decimal string. Honored only when customOvertimeEnabled is true; null otherwise. |
+| `overtimeDailyDoubleHours` | `string \| null \| null` | No | Daily double-overtime threshold in hours as a decimal string. Honored only when customOvertimeEnabled is true; null otherwise. |
+| `overtimeWeeklyHours` | `string \| null \| null` | No | Weekly overtime threshold in hours as a decimal string. Honored only when customOvertimeEnabled is true; null otherwise. |
+| `employeeIds` | `number[] \| null` | No | Read-only array of employee IDs currently enrolled in this configuration. |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the configuration was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the configuration was last updated. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the configuration was soft-deleted. Null for active configurations. |
+
+
+
+---
+
+## updateTimeTrackingEmployeeEnrollment
+
+`timeTracking.updateTimeTrackingEmployeeEnrollment`
+
+Enables, disables, or reassigns a single employee's enrollment using JSON Merge Patch (RFC 7396) semantics: only the properties present in the body are applied and omitted properties are unchanged. Content-Type must be `application/merge-patch+json`. When the employee has no enrollment record yet and `enabled` is set to true, one is created. `timezone` and `clockInId` are read-only on this API. Reassigning an employee whose time tracking is currently off requires setting `enabled` to true in the same body, and `configurationId` and `enabledOn` cannot be combined with `enabled: false`. OAuth Scopes: time_tracking:employees.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.updateTimeTrackingEmployeeEnrollment({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | The employee ID. |
+| `enabled` | `boolean` | No | True to enable time tracking for the employee, false to disable it. Disabling retains the enrollment record for history. |
+| `configurationId` | `number \| null` | No | The configuration to enroll the employee in. Null falls back to the company's GLOBAL configuration. Cannot be sent in the same body that sets enabled to false. |
+| `enabledOn` | `string` | No | Effective date for the enable, in YYYY-MM-DD format. Only honored while enabled is being set to true; defaults to today. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the enrollment record. |
+| `employeeId` | `number \| null` | No | The ID of the employee. |
+| `configurationId` | `number \| null \| null` | No | The ID of the time tracking configuration the employee is enrolled in. Null means the employee falls back to the company's GLOBAL configuration. |
+| `enabled` | `boolean \| null` | No | Whether the employee is enrolled in time tracking. |
+| `enabledOn` | `string \| null \| null` | No | The date time tracking was enabled for the employee, in YYYY-MM-DD format. Null if never enabled. |
+| `timezone` | `string \| null \| null` | No | The IANA timezone used for this employee's time tracking. Read-only on this API. Null when the employee has no enabled timezone. |
+| `clockInId` | `number \| null \| null` | No | The kiosk / badge clock-in ID for this employee. Unique per company. Read-only on this API. |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the enrollment record was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the enrollment record was last updated. |
+
+
+
+---
+
+## updateTimeTrackingImportRow
+
+`timeTracking.updateTimeTrackingImportRow`
+
+Corrects one row of a time tracking import using JSON Merge Patch (RFC 7396) semantics: only the properties present in the body are applied and omitted properties are unchanged. The row is auto-corrected and re-validated afterwards, so the response carries its refreshed `errors` and `corrections`. While the import is `DRAFT` any data field may be corrected; once it is `COMPLETE` only `hoursWorked` may be sent, and the new value is carried through to the time tracking record the row created. `Content-Type: application/merge-patch+json` is preferred because it names those semantics, but `application/json` is also accepted. OAuth Scopes: time_tracking:imports.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.updateTimeTrackingImportRow({ id: 1, rowId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The import ID. |
+| `rowId` | `number` | Yes | The import row ID. |
+| `employeeNumber` | `string` | No | Employee number the hours belong to. |
+| `dateWorked` | `string` | No | Date the hours were worked, as `YYYY-MM-DD`. |
+| `hoursWorked` | `string` | No | Hours worked, to at most four decimal places. |
+| `rateType` | `REGULAR \| OVERTIME \| DOUBLE_TIME` | No | How the hours are paid. |
+| `payRate` | `string \| null` | No | Hourly rate the hours are paid at. |
+| `payCode` | `string \| null` | No | Pay code applied to the hours. |
+| `projectName` | `string \| null` | No | Project the hours are tracked against. |
+| `taskName` | `string \| null` | No | Task the hours are tracked against. |
+| `shiftDifferentialName` | `string \| null` | No | Shift differential applied to the hours. |
+| `holidayName` | `string \| null` | No | Company holiday the hours are attributed to. |
+| `qualifiedOvertimeHours` | `string \| null` | No | Hours that qualify for overtime. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Identifier for the row. |
+| `importId` | `number \| null` | No | Identifier of the import the row belongs to. |
+| `rowNumber` | `number \| null` | No | Position of the row in the uploaded file, counting the data rows from 1. |
+| `employeeNumber` | `string \| null` | No | Employee number the hours belong to. |
+| `dateWorked` | `string \| null` | No | Date the hours were worked, as `YYYY-MM-DD`. A row failing date validation keeps the value the file supplied. |
+| `hoursWorked` | `string \| null` | No | Hours worked, to at most four decimal places. |
+| `rateType` | `string \| null \| null` | No | How the hours are paid. Null when the file supplied a value that is not a recognized rate type. |
+| `payRate` | `string \| null \| null` | No | Hourly rate the hours are paid at. |
+| `payCode` | `string \| null \| null` | No | Pay code applied to the hours. |
+| `projectName` | `string \| null \| null` | No | Project the hours are tracked against. |
+| `taskName` | `string \| null \| null` | No | Task the hours are tracked against. |
+| `shiftDifferentialName` | `string \| null \| null` | No | Shift differential applied to the hours. |
+| `holidayName` | `string \| null \| null` | No | Company holiday the hours are attributed to. |
+| `qualifiedOvertimeHours` | `string \| null \| null` | No | Hours that qualify for overtime, to at most four decimal places. |
+| `errors` | `Record<string, string> \| null \| null` | No | Validation failures keyed by the field that failed, or null when the row is valid. |
+| `corrections` | `object \| null` | No | Values the import corrected on the caller's behalf, keyed by field, or null when nothing was corrected. Each entry carries the value the file supplied and the corrections applied to it. |
+| `timeTrackingId` | `string \| null \| null` | No | Identifier of the time tracking record the row created. Null until the import is executed. |
+
+<AccordionGroup>
+<Accordion title="corrections full type">
+
+```text
+Record<string, {
+  original?: string | null | null,
+  corrections?: string[] | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTimeTrackingKiosk
+
+`timeTracking.updateTimeTrackingKiosk`
+
+Updates a time tracking kiosk using JSON Merge Patch (RFC 7396) semantics. Only the kiosk `name` is mutable. Content-Type: application/merge-patch+json is preferred because it names those semantics, but application/json is also accepted. OAuth Scopes: time_tracking:kiosks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.updateTimeTrackingKiosk({ id: '42', name: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The time tracking kiosk ID. |
+| `name` | `string` | Yes | The display name of the kiosk. Must be unique across active kiosks. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the time tracking kiosk. |
+| `name` | `string \| null` | No | The name of the kiosk. |
+| `lastUsed` | `string \| null \| null` | No | ISO 8601 timestamp when the kiosk last recorded a clock entry. Null when the kiosk has never been used. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp when the kiosk was created. |
+| `updatedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the kiosk was last updated. Null when the kiosk has never been updated. |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the kiosk was deleted. Null for active kiosks. |
+
+
+
+---
+
+## updateTimeTrackingTimeClock
+
+`timeTracking.updateTimeTrackingTimeClock`
+
+Updates a time tracking time clock using JSON Merge Patch (RFC 7396) semantics: only the properties present in the body are applied. Only `name` and `timezone` are mutable, and at least one of them must be provided. Both changes are written through to the GT Clocks partner; writes are never served from cache, so a write returns 503 with a Retry-After header when the partner is unreachable. A successful write invalidates the cached device list so the next read reflects the change. Content-Type: application/merge-patch+json is preferred because it names those semantics, but application/json is also accepted. OAuth Scopes: time_tracking:time_clocks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.timeTracking.updateTimeTrackingTimeClock({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The time tracking time clock ID. |
+| `name` | `string` | No | The name of the time clock. |
+| `timezone` | `string` | No | IANA timezone name the device records clock entries in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the time clock. |
+| `name` | `string \| null` | No | The name of the time clock. |
+| `serialNumber` | `string \| null` | No | The manufacturer serial number of the device. |
+| `type` | `string \| null` | No | The hardware model of the time clock. |
+| `online` | `boolean \| null \| null` | No | Whether the device is reachable. Null when device status is temporarily unavailable. |
+| `configOnline` | `boolean \| null \| null` | No | Whether the device is receiving configuration updates. Null when device status is temporarily unavailable. |
+| `dataOnline` | `boolean \| null \| null` | No | Whether the device is sending clock data. Null when device status is temporarily unavailable. |
+| `firmwareOnline` | `boolean \| null \| null` | No | Whether the device is receiving firmware updates. Null when device status is temporarily unavailable. |
+| `timezone` | `string \| null` | No | IANA timezone name the device records clock entries in. |
+
+
+
+---
+

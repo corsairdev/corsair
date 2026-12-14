@@ -1,0 +1,231 @@
+---
+title: "Walmart Marketplace API: Prices"
+sidebarTitle: "Prices"
+description: "Walmart Marketplace API reference for Prices: 2 `walmart.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInsights
+
+`prices.getInsights`
+
+Retrieve Walmart pricing recommendations and seller offer insights using the supplied filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.prices.getInsights({ pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object[]` | No | — |
+| `searchCriteria` | `object` | No | — |
+| `sort` | `object` | No | — |
+| `pageNumber` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  name: buyBoxWinRate | priceCompetitiveness | gmvL30D | traffic | itemPublishStatus | isInDemand,
+  operator: BETWEEN | IN,
+  value: number[] | string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="searchCriteria full type">
+
+```text
+{
+  searchField?: SKU,
+  searchValue?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  sortField?: PRICE_COMPETITIVE_SCORE | GMVL30D | PAGE_VIEWS | BUY_BOX_WIN_RATE | REFERENCE_PRICE | IS_IN_DEMAND | TRAFFIC,
+  sortOrder?: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageContext` | `object \| null` | No | — |
+| `pricingInsightsResponseList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageContext full type">
+
+```text
+{
+  pageNo?: number | null,
+  currentPageCount?: number | null,
+  totalCount?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pricingInsightsResponseList full type">
+
+```text
+{
+  itemName?: string | null,
+  sku?: string | null,
+  currentPrice?: number | null | null,
+  buyBoxBasePrice?: number | null | null,
+  buyBoxTotalPrice?: number | null | null,
+  buyBoxWinRate?: string | null,
+  competitorPrice?: number | null | null,
+  comparisonPrice?: number | null | null,
+  fulfillment?: string | null | null,
+  inventoryCount?: number | null | null,
+  repricerStrategyType?: string | null | null,
+  repricerStrategyName?: string | null | null,
+  repricerStatus?: string | null | null,
+  repricerMinPrice?: number | null | null,
+  repricerMaxPrice?: number | null | null,
+  priceCompetitiveScore?: number | null,
+  promoStatus?: string | null | null,
+  potentialGmvLift?: number | null | null,
+  gmv30?: number | null,
+  inDemand?: boolean | null,
+  priceDifferential?: string | null | null,
+  traffic?: string | null | null,
+  priceCompetitive?: boolean | null,
+  reducedReferralStatus?: string | null | null,
+  walmartFundedStatus?: string | null | null,
+  suggestedPrice?: number | null | null,
+  suggestedPriceDriver?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`prices.update`
+
+Replace the Marketplace price on the offer for the selected SKU.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.prices.update({
+	sku: 'MUG-BLUE',
+	pricing: [{
+		currentPriceType: 'BASE',
+		currentPrice: { currency: 'USD', amount: 15.5 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string` | No | Applicable only for promotions. Identifies the promotional offer being applied. |
+| `sku` | `string` | Yes | The seller-defined unique SKU identifying the item whose price is being updated. |
+| `replaceAll` | `true \| false` | No | Applicable only for promotions. Indicates whether to replace all existing promotions. |
+| `pricing` | `object[]` | Yes | List of pricing entries. |
+| `definitions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```text
+{
+  effectiveDate?: string,
+  expirationDate?: string,
+  promoId?: string,
+  processMode?: UPSERT | DELETE,
+  currentPriceType: BASE | REDUCED | CLEARANCE,
+  currentPrice: {
+    currency?: USD | CAD,
+    amount?: number
+  },
+  comparisonPriceType?: BASE,
+  comparisonPrice?: {
+    currency?: USD | CAD,
+    amount?: number
+  },
+  priceDisplayCodes?: CART | CHECKOUT
+}[]
+```
+</Accordion>
+
+<Accordion title="definitions full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `statusCode` | `number \| null` | No | — |
+| `mart` | `string \| null` | No | Marketplace name. Example: Walmart-US |
+| `sku` | `string \| null` | No | An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. |
+| `message` | `string \| null` | No | A message of acknowledgement for a price update |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  field?: string | null,
+  description?: string | null,
+  info?: string | null,
+  severity?: string | null,
+  category?: string | null,
+  causes?: {
+    code?: string | null,
+    field?: string | null,
+    type?: string | null,
+    description?: string | null
+  }[] | null,
+  errorIdentifiers?: Record<string, {
+  }> | null,
+  component?: string | null,
+  type?: string | null,
+  serviceName?: string | null,
+  gatewayErrorCategory?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

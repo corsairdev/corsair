@@ -1,0 +1,178 @@
+---
+title: "Lightspeed Retail API: Product Categories"
+sidebarTitle: "Product Categories"
+description: "Lightspeed Retail API reference for Product Categories: 3 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBulk
+
+`productCategories.createBulk`
+
+Create and update a product category hierarchy. Lightspeed Retail POST /api/2026-10/product_categories/bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.productCategories.createBulk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  parent_category_id?: string,
+  payload_id?: string,
+  payload_parent_category_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parent_category_id?: string | null,
+  payload_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyBulk
+
+`productCategories.deleteManyBulk`
+
+Delete a list of product categories. Lightspeed Retail DELETE /api/2026-10/product_categories/bulk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.productCategories.deleteManyBulk({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  categories?: {
+    ids?: string[] | null,
+    job_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`productCategories.list`
+
+List product categories. Lightspeed Retail GET /api/2026-10/product_categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.productCategories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | No | If parent is an id, it filters the list of categories that belongs to the given category. If parent is "none", it filters categories for root categories only. |
+| `include` | `family \| children` | No | Defaults to "family" * `family` - Include all categories in the hierarchy. * `children` - Include only direct children. |
+| `page_size` | `number` | No | The total number of categories to return. Default is 1000. |
+| `after` | `string` | No | The category id to get the next set of paginated results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  categories?: {
+    category_path?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    id?: string | null,
+    leaf_category?: boolean | null,
+    name?: string | null,
+    parent_category_id?: string | null,
+    root_category_id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_next?: boolean | null,
+  last_seen?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1053 @@
+---
+title: "Employment Hero API: Form"
+sidebarTitle: "Form"
+description: "Employment Hero API reference for Form: 15 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`form.approve`
+
+Approve.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.form.approve({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', form_id: 'ba967883-a3db-44a0-b807-bfac746599f7', response_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `form_id` | `string` | Yes | The ID of the custom form |
+| `response_id` | `string` | Yes | The ID of the form response to approve |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## archive
+
+`form.archive`
+
+Archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.form.archive({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', form_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation the form belongs to. |
+| `form_id` | `string` | Yes | The ID of the form to archive. The form must currently be in `active` or `completed` status, and have at least one response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assign
+
+`form.assign`
+
+Assign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.form.assign({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	form_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	assignees: {
+		employee_ids: ['0139ebb7-6f3e-4bc0-954e-9e50614fccd1'],
+	},
+	assignees_notification_policy: 'all',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation the form belongs to. |
+| `form_id` | `string` | Yes | The ID of the form to assign. The form must currently be in `active` status. |
+| `assignees` | `object` | Yes | Who to create a to-do assignment for. Must specify `all_members: true`, or at least one of `employee_ids`, `contractor_ids`, `group_ids`, `work_location_ids`. |
+| `assignees_notification_policy` | `none \| all` | Yes | Who to notify that the form has been assigned to them. |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  all_members?: boolean,
+  employee_ids?: string[],
+  contractor_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## close
+
+`form.close`
+
+Close.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.form.close({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', form_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation the form belongs to. |
+| `form_id` | `string` | Yes | The ID of the form to close. The form must currently be in `active` status. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`form.create`
+
+Forms.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.form.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Employee Onboarding Checklist',
+	description: 'Standard onboarding form for new employees.',
+	category_id: 'c1d2e3f4-a5b6-7890-abcd-ef1234567890',
+	draft: false,
+	sections: [{
+		name: 'Personal Details',
+		questions: [{
+			text: 'What is your employment type?',
+			type: 'dropdown',
+			required: true,
+			key: 'q-employment-type',
+			selection_options: [{ text: 'Full-time' }, { text: 'Part-time' }],
+		}, {
+			text: 'How many hours per week?',
+			type: 'number',
+			required: false,
+			key: 'q-weekly-hours',
+			visibility_condition: { source_question_key: 'q-employment-type', operator: 'equals', value: 'Part-time' },
+		}],
+	}],
+	access: {
+		all_members: false,
+		employee_ids: ['6664453a-c118-48f1-897e-3df62d45bd84'],
+	},
+	assignees_notification_policy: 'all',
+	submission_policies: ['primary_manager'],
+	employee_file_view_policies: ['affected_employee', 'primary_manager'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `name` | `string` | Yes | The name of the form. Must be unique within the organisation (max 255 characters). |
+| `description` | `string` | No | An optional description of the form. |
+| `category_id` | `string` | Yes | The ID of the category to assign to this form. Must belong to the organisation. |
+| `draft` | `boolean` | No | When `true`, the form is created in `draft` state and is not published. When `false` (the default), the form is published immediately and `access` becomes required. |
+| `sections` | `object[]` | Yes | The sections of the form. At least one section is required. |
+| `access` | `object` | No | Who the form is assigned to. Required when publishing (`draft` is `false`); ignored for drafts. Provide `all_members`, or any combination of the specific recipient lists. |
+| `end_date` | `string` | No | The date when the form expires, in `YYYY-MM-DD` format. Must be in the future. |
+| `assignees_notification_policy` | `none \| all \| specific` | No | Who is notified that the form has been assigned to them when it is published. |
+| `assignees_notification_list` | `object` | No | The specific assignees to notify on publish. Required when `assignees_notification_policy` is `specific`. Must be a subset of `access`. |
+| `submission_policies` | `(primary_manager \| secondary_manager)[]` | No | Additional roles allowed to submit the form on behalf of the affected employee. `self` submission is always enabled and does not need to be specified. |
+| `employee_file_view_policies` | `(affected_employee \| primary_manager \| secondary_manager)[]` | No | Who can view submitted responses for this form in the employee file. |
+| `notification_policies` | `(each_response \| all_responded \| daily_summary)[]` | No | Response notification policies. Use this array form when configuring multiple notification triggers; it does not include `none`. |
+| `notification_recipients` | `object` | No | Recipients to notify about responses, grouped by type. Used together with `notification_policies`. |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  questions: {
+    text: string,
+    type: short_text | long_text | number | date | date_time | multiple_choice | dropdown | yes_no | checkboxes | employee_picker | file_upload | acknowledgment | signature,
+    required?: boolean,
+    description?: string,
+    key?: string,
+    visibility_condition?: {
+      source_question_key?: string,
+      operator?: equals | contains | before | after | greater_than | less_than | greater_than_or_equal | less_than_or_equal | is_one_of | includes | is,
+      value?: string
+    },
+    statement?: string,
+    default_to_submitter?: boolean,
+    selection_options?: {
+      text: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  all_members?: boolean,
+  employee_ids?: string[],
+  contractor_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="assignees_notification_list full type">
+
+```text
+{
+  employee_ids?: string[],
+  contractor_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="notification_recipients full type">
+
+```text
+{
+  member_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[],
+  group_leader_of_group_ids?: string[],
+  roles?: (primary_manager_of_submitter | secondary_manager_of_submitter | group_leader_of_submitters_group | admins_owners | primary_manager_of_affected_employee | secondary_manager_of_affected_employee | group_leader_of_affected_employees_group)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## decline
+
+`form.decline`
+
+Decline.
+
+**Risk:** `write`
+
+```ts
+await corsair.employmenthero.api.form.decline({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	form_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	response_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	reason: 'Does not meet requirements',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `form_id` | `string` | Yes | The ID of the custom form |
+| `response_id` | `string` | Yes | The ID of the form response to decline |
+| `reason` | `string` | Yes | The reason the response is being declined |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`form.delete`
+
+Delete form.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.form.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', form_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation the form belongs to. |
+| `form_id` | `string` | Yes | The ID of the form to delete. Only `draft` and `active` forms that have no submitted responses can be deleted; `completed` and `archived` forms, or forms with responses, cannot. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`form.get`
+
+Get form.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.form.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', form_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `form_id` | `string` | Yes | The ID of the custom form to retrieve |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: any | null,
+    name?: any | null,
+    status?: any | null,
+    form_type?: any | null,
+    category_id?: any | null,
+    category_name?: any | null,
+    description?: any | null,
+    created_at?: any | null,
+    updated_at?: any | null,
+    board_id?: any | null,
+    board_name?: any | null,
+    notification_policy?: any | null,
+    public_sharing_enabled?: any | null,
+    public_url?: any | null,
+    show_in_employee_file?: any | null,
+    default_priority?: any | null,
+    submission_policies?: string[] | null,
+    employee_file_view_policies?: string[] | null,
+    sections?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      questions?: {
+        id?: string | null,
+        text?: string | null,
+        description?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        key?: string | null | null,
+        visibility_condition?: {
+          source_question_key?: string | null,
+          operator?: string | null,
+          value?: string | null
+        } | null | null,
+        options?: {
+          id?: string | null,
+          text?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByResponses
+
+`form.getByResponses`
+
+Get form.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.form.getByResponses({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', form_id: 'ba967883-a3db-44a0-b807-bfac746599f7', response_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `form_id` | `string` | Yes | The ID of the custom form |
+| `response_id` | `string` | Yes | The ID of the form response to retrieve |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: any | null,
+    form_id?: any | null,
+    member_id?: any | null,
+    member_name?: any | null,
+    submitter_id?: any | null,
+    submitter_name?: any | null,
+    status?: any | null,
+    submitted_at?: any | null,
+    form_type?: any | null,
+    answers?: {
+      question_id?: string | null,
+      text?: string | null,
+      description?: string | null,
+      question_type?: string | null,
+      answer_value?: string[] | null,
+      signed?: boolean | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`form.list`
+
+Forms. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.form.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `status` | `draft \| active \| completed \| archived` | No | Filter by form status |
+| `category_id` | `string` | No | Filter by category ID |
+| `form_type` | `basic_form \| request_form` | No | Filter by form type |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      form_type?: string | null,
+      category_id?: string | null,
+      category_name?: string | null,
+      description?: string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      board_id?: string | null | null,
+      board_name?: string | null | null,
+      notification_policy?: string | null | null,
+      public_sharing_enabled?: boolean | null | null,
+      public_url?: string | null | null,
+      show_in_employee_file?: boolean | null | null,
+      default_priority?: string | null | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByAssignments
+
+`form.listByAssignments`
+
+Assignments. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.form.listByAssignments({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', form_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `form_id` | `string` | Yes | The ID of the form |
+| `statuses` | `(pending \| completed \| expired)[]` | No | Filter assignments by completion status. Multiple values can be provided. |
+| `page_index` | `any` | No | — |
+| `item_per_page` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      member_id?: string | null,
+      member_name?: string | null,
+      assigned_at?: string | null,
+      status?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: any | null,
+    total_pages?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByFormResponses
+
+`form.listByFormResponses`
+
+Form Responses. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.form.listByFormResponses({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', member_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `member_id` | `string` | Yes | The ID of the member |
+| `statuses` | `(submitted \| pending \| approved \| declined)[]` | No | Filter by approval statuses. Multiple values can be provided. |
+| `from_date` | `string` | No | Return responses submitted on or after this date (YYYY-MM-DD) |
+| `to_date` | `string` | No | Return responses submitted on or before this date (YYYY-MM-DD) |
+| `form_type` | `basic_form \| request_form` | No | Filter responses by the type of the form they belong to. |
+| `sort` | `created_at \| -created_at \| status \| -status \| form_name \| -form_name` | No | Sort order for the results. Prefix with `-` for descending order. |
+| `page_index` | `any` | No | — |
+| `item_per_page` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      form_id?: string | null,
+      form_name?: string | null,
+      form_type?: string | null,
+      response_id?: string | null,
+      status?: string | null | null,
+      submitted_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: any | null,
+    total_pages?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByResponses
+
+`form.listByResponses`
+
+Responses. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.form.listByResponses({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', form_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation |
+| `form_id` | `string` | Yes | The ID of the custom form |
+| `status` | `submitted \| pending \| approved \| declined` | No | Filter by approval status |
+| `member_id` | `string` | No | Filter by the UUID of the member who submitted the response |
+| `submitted_after` | `string` | No | Return responses submitted at or after this time |
+| `submitted_before` | `string` | No | Return responses submitted at or before this time |
+| `page_index` | `any` | No | — |
+| `item_per_page` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      form_id?: string | null,
+      member_id?: string | null,
+      member_name?: string | null | null,
+      submitter_id?: string | null,
+      submitter_name?: string | null | null,
+      status?: string | null | null,
+      submitted_at?: string | null,
+      form_type?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: any | null,
+    total_pages?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`form.publish`
+
+Publish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.form.publish({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	form_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	access: {
+		employee_ids: ['0139ebb7-6f3e-4bc0-954e-9e50614fccd1'],
+	},
+	assignees_notification_policy: 'specific',
+	assignees_notification_list: {
+		employee_ids: ['0139ebb7-6f3e-4bc0-954e-9e50614fccd1'],
+	},
+	end_date: '2026-12-31',
+	notification_policies: ['each_response', 'daily_summary'],
+	notification_recipients: {
+		member_ids: ['3f7f1c8d-2f0a-4d3c-9c7c-2ecb1d3d1c7b'],
+		roles: ['admins_owners'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation the form belongs to. |
+| `form_id` | `string` | Yes | The ID of the form to publish. The form must currently be in `draft` status. |
+| `access` | `object` | Yes | Who is granted access to the form. Must specify `all_members: true`, or at least one of `employee_ids`, `contractor_ids`, `group_ids`, `work_location_ids`. |
+| `assignees_notification_policy` | `none \| specific \| all` | Yes | Who to notify that the form has been assigned to them. |
+| `assignees_notification_list` | `object` | No | Who to notify when `assignees_notification_policy` is `specific`. Required in that case, and must be a subset of `access`. |
+| `end_date` | `string` | No | The date access to the form ends, in `YYYY-MM-DD` format. Cannot be in the past. |
+| `notification_policies` | `(each_response \| all_responded \| daily_summary)[]` | No | Submission notification routing policies — when to notify recipients of a form submission. Omit to leave any existing routing configuration unchanged, or pass `[]` to explicitly clear it. |
+| `notification_recipients` | `object` | No | Who receives submission notifications. |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  all_members?: boolean,
+  employee_ids?: string[],
+  contractor_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="assignees_notification_list full type">
+
+```text
+{
+  employee_ids?: string[],
+  contractor_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="notification_recipients full type">
+
+```text
+{
+  member_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[],
+  group_leader_of_group_ids?: string[],
+  roles?: (primary_manager_of_submitter | secondary_manager_of_submitter | group_leader_of_submitters_group | primary_manager_of_affected_employee | secondary_manager_of_affected_employee | group_leader_of_affected_employees_group | admins_owners)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`form.update`
+
+Update form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.form.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	form_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Employee Onboarding Checklist',
+	sections: [{
+		name: 'Personal Details',
+		questions: [{
+			text: 'What is your employment type?',
+			type: 'dropdown',
+			required: true,
+			key: 'q-employment-type',
+			selection_options: [{ text: 'Full-time' }, { text: 'Part-time' }],
+		}, {
+			text: 'How many hours per week?',
+			type: 'number',
+			required: false,
+			key: 'q-weekly-hours',
+			visibility_condition: { source_question_key: 'q-employment-type', operator: 'equals', value: 'Part-time' },
+		}],
+	}],
+	submission_policies: ['primary_manager'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation the form belongs to. |
+| `form_id` | `string` | Yes | The ID of the form to update. |
+| `name` | `string` | No | The name of the form. Must be unique within the organisation (max 255 characters). |
+| `description` | `string` | No | A description of the form. |
+| `category_id` | `string` | No | The ID of the category to assign to this form. Must belong to the organisation. |
+| `sections` | `object[]` | No | The sections of the form. **Draft forms only** — returns 422 if the form is active, completed, or archived. When provided, **replaces all existing sections** entirely. At least one section is required. Omit this field to leave existing sections unchanged. |
+| `submission_policies` | `(primary_manager \| secondary_manager)[]` | No | Additional roles allowed to submit the form on behalf of the affected employee. `self` submission is always enabled and does not need to be specified. Pass an empty array to clear all additional policies. |
+| `employee_file_view_policies` | `(affected_employee \| primary_manager \| secondary_manager)[]` | No | Who can view submitted responses for this form in the employee file. Pass an empty array to clear all policies. |
+| `notification_policies` | `(each_response \| all_responded \| daily_summary)[]` | No | Response notification policies. Pass an empty array to disable response notifications. |
+| `notification_recipients` | `object` | No | Recipients to notify about responses, grouped by type. Used together with `notification_policies`. |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  questions: {
+    text: string,
+    type: short_text | long_text | number | date | date_time | multiple_choice | dropdown | yes_no | checkboxes | employee_picker | file_upload | acknowledgment | signature,
+    required?: boolean,
+    description?: string,
+    key?: string,
+    visibility_condition?: {
+      source_question_key?: string,
+      operator?: equals | contains | before | after | greater_than | less_than | greater_than_or_equal | less_than_or_equal | is_one_of | includes | is,
+      value?: string
+    },
+    statement?: string,
+    default_to_submitter?: boolean,
+    selection_options?: {
+      text: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="notification_recipients full type">
+
+```text
+{
+  member_ids?: string[],
+  group_ids?: string[],
+  work_location_ids?: string[],
+  group_leader_of_group_ids?: string[],
+  roles?: (primary_manager_of_submitter | secondary_manager_of_submitter | group_leader_of_submitters_group | admins_owners | primary_manager_of_affected_employee | secondary_manager_of_affected_employee | group_leader_of_affected_employees_group)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

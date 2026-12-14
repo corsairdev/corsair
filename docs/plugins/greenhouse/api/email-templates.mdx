@@ -1,0 +1,100 @@
+---
+title: "Greenhouse API: Email Templates"
+sidebarTitle: "Email Templates"
+description: "Greenhouse API reference for Email Templates: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`emailTemplates.list`
+
+Lists reusable email templates for candidates and the hiring team, with subject, body, sender and cc settings. The list holds only organization-wide templates and the caller's own personal templates. Each template has either `html_body` or `body`, never both, depending on whether its `email_type` is HTML or plain text. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:email_templates:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.emailTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(body \| cc_coordinator \| cc_recruiter \| created_at \| default \| description \| email_type \| from_type \| html_body \| id \| name \| office_anywhere \| recipients \| subject \| updated_at \| user_id)[]` | No | Comma separated list of fields to return |
+| `email_type` | `candidate_auto_reply \| new_candidate \| new_internal_candidate \| new_referral \| new_agency_submission \| candidate_hired \| approved_to_start_recruiting \| offer_fully_approved \| job_closed \| candidate_rejection \| weekly_status \| scorecard_reminder \| scorecard_repeat_reminder \| interviewer_invite \| take_home_test_email \| daily_recruiting \| stage_transition \| scorecard_progress \| agency_candidate_status \| agency_candidate_stage \| candidate_email \| team_email \| none \| extending_offer \| non_admin_welcome \| job_admin_welcome \| site_admin_welcome \| prospect_referral_receipt \| candidate_referral_receipt \| candidate_availability_request \| candidate_availability_confirmation \| approval_request \| eeoc_data_request \| event_prospect_auto_reply \| job_post_request \| gdpr_notification \| stage_change_for_followers \| rejection_for_followers \| calendly_request \| gdpr_consent_extension \| agency_recruiter_assigned \| slack_mentions \| candidate_self_schedule_request \| sourcing_automation_step \| candidate_survey \| esignature_request \| scheduling_link_confirmation \| talent_matching_summary \| identity_verification_request \| identity_verification_daily_digest \| candidate_interview_reminder \| identity_verification_persona_request \| notetaker_consent_request \| new_dream_job_applicant \| talent_discovery_sourcing_message` | No | Filter by notification category (e.g. `candidate_email`, `candidate_rejection`, `interviewer_invite`). Matches the `email_type` field on the response. Pass `none` to retrieve uncategorized custom templates. |
+| `from_type` | `user_email \| organization_email \| my_email_address \| inviter \| organizer \| not_applicable` | No | Filter by how the sender's address is resolved at send time. See the `from_type` field on the response for the meaning of each value. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  email_type?: string | null,
+  subject?: string | null,
+  body?: string | null | null,
+  user_id?: number | null | null,
+  name?: string | null,
+  description?: string | null | null,
+  recipients?: string | null | null,
+  default?: boolean | null,
+  html_body?: string | null | null,
+  office_anywhere?: boolean | null | null,
+  from_type?: string | null,
+  cc_recruiter?: boolean | null,
+  cc_coordinator?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

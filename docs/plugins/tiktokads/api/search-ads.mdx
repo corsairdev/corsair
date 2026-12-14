@@ -1,0 +1,311 @@
+---
+title: "TikTok Ads API: Search Ads"
+sidebarTitle: "Search Ads"
+description: "TikTok Ads API reference for Search Ads: 5 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNegativeKeyword
+
+`searchAds.addNegativeKeyword`
+
+Use this endpoint to create negative keywords for Search Ads Campaigns. If the user's search term matches a negative keyword, your ad won't be shown. You can configure negative keywords for an ad account, an ad group, or a campaign. Permission scope: Ads Management &gt; Search Ads &gt; Negative Keywords.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.searchAds.addNegativeKeyword({
+	advertiser_id: '7012345678901234567',
+	object_type: 'CAMPAIGN',
+	object_ids: ['7012345678901230000'],
+	keywords: [{ name: 'Trail gear spring push', match_type: 'BROAD_WORD' }, { name: 'Trail gear spring push', match_type: 'BROAD_WORD' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `object_type` | `string` | Yes | The target object type. Use this field to specify the entity level for your negative keywords. Enum values: - `ADVERTISER`: ad account. - `CAMPAIGN`: campaign. - `ADGROUP`: ad group. |
+| `object_ids` | `string[]` | Yes | The target object IDs. Specify the specific entity IDs that you want to create negative keywords for. Max size: 50. Specify this field based on your `object_type` selection: - If `object_type` is `ADVERTISER`, specify ad account IDs. |
+| `replace` | `boolean` | No | Whether to replace all the existing negative keywords for the campaign or ad group with the keywords that you specify via `keywords`. Enum values: - `true`: To replace all the existing negative keywords. - `false`: To add new negative keywords. Default value: `false`. |
+| `keywords` | `object[]` | Yes | The list of negative keywords you want to create. Max size: 1,000. Note : For each ad group, you can configure a maximum of 10,000 negative keywords. |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  name: string,
+  match_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteNegativeKeyword
+
+`searchAds.deleteNegativeKeyword`
+
+Use this endpoint to get the list of negative keywords for Search Ads Campaigns. Permission scope: Ads Management &gt; Search Ads &gt; Negative Keywords.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.searchAds.deleteNegativeKeyword({
+	advertiser_id: '7012345678901234567',
+	object_type: 'ADVERTISER',
+	object_id: '7012345678901230000',
+	keyword_ids: ['7012345678901230000'],
+	keyword_info_to_delete: [{ keyword_id: '7012345678901230000', match_type: 'BROAD_WORD' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `object_type` | `string` | Yes | The target object type. Use this field to specify the entity level for your negative keywords. Enum values: - `ADVERTISER`: ad account. - `CAMPAIGN`: campaign. - `ADGROUP`: ad group. |
+| `object_id` | `string` | Yes | The target object ID. Specify the specific entity ID that you want to delete the negative keywords for. Specify this field based on your `object_type` selection: - If `object_type` is `ADVERTISER`, specify ad account IDs. |
+| `keyword_ids` | `string[]` | Yes | ID of the negative keywords that you want to delete. Max size: 1,000. To obtain negative keyword IDs, use /search_ad/negative_word/get/. Note : If any of the negative keyword IDs that you specify does not exist, an error will occur. |
+| `keyword_info_to_delete` | `object[]` | No | Details of the negative keywords that you want to delete. Note : To ensure more accurate deletion of negative keyword and match type pairs, specify `keyword_info_to_delete` simultaneously.. |
+
+<AccordionGroup>
+<Accordion title="keyword_info_to_delete full type">
+
+```text
+{
+  keyword_id?: string,
+  match_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted_keyword_ids?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadNegativeKeyword
+
+`searchAds.downloadNegativeKeyword`
+
+Use this endpoint to download the list of negative keywords for Search Ads Campaigns. Permission scope: Ads Management &gt; Search Ads &gt; Negative Keywords.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.searchAds.downloadNegativeKeyword({ advertiser_id: '7012345678901234567', object_type: 'CAMPAIGN', object_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `object_type` | `string` | Yes | The target object type. Use this field to specify the entity level for your negative keywords. Enum values: - `ADVERTISER`: ad account. - `CAMPAIGN`: campaign. - `ADGROUP`: ad group. |
+| `object_id` | `string` | Yes | The target object ID. Specify the specific entity ID that you want to download the list of negative keywords for. Specify this field based on your `object_type` selection: - If `object_type` is `ADVERTISER`, specify ad account IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNegativeKeyword
+
+`searchAds.getNegativeKeyword`
+
+Use this endpoint to get the list of negative keywords for Search Ads Campaigns. Permission scope: Ads Management &gt; Search Ads &gt; Negative Keywords.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.searchAds.getNegativeKeyword({ advertiser_id: '7012345678901234567', object_type: 'ADVERTISER', object_id: '7b5ba874-a16a-53ff-8bca-03b0fae3f90c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `object_type` | `string` | Yes | The target object type. Use this field to specify the entity level for your negative keywords. Enum values: - `ADVERTISER`: ad account. - `CAMPAIGN`: campaign. - `ADGROUP`: ad group. |
+| `object_id` | `string` | Yes | The target object ID. Specify the specific entity ID that you want to get the list of negative keywords for. Specify this field based on your `object_type` selection: - If `object_type` is `ADVERTISER`, specify ad account IDs. |
+| `page` | `number` | No | The number of pages you want to include the results in. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: 1-50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keywords?: (
+    {
+      keyword_id?: any | null,
+      name?: any | null,
+      match_type?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNegativeKeyword
+
+`searchAds.updateNegativeKeyword`
+
+Use this endpoint to update a negative keyword for Search Ads Campaigns. Permission scope: Ads Management &gt; Search Ads &gt; Negative Keywords.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.searchAds.updateNegativeKeyword({
+	advertiser_id: '7012345678901234567',
+	object_type: 'CAMPAIGN',
+	object_id: '7012345678901230000',
+	old_keyword_id: '7012345678901230000',
+	keyword: { name: 'Trail gear spring push' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `object_type` | `string` | Yes | The target object type. Use this field to specify the entity level for your negative keywords. Enum values: - `ADVERTISER`: ad account. - `CAMPAIGN`: campaign. - `ADGROUP`: ad group. |
+| `object_id` | `string` | Yes | The target object ID. Specify the specific entity ID that you want to update the negative keywords for. Specify this field based on your `object_type` selection: - If `object_type` is `ADVERTISER`, specify ad account IDs. |
+| `old_keyword_id` | `string` | Yes | The ID of the negative keyword that you want to update. To obtain the ID of a negative keyword, use /search_ad/negative_keyword/get/. Note : If the negative keyword ID that you specify does not exist, an error will occur. |
+| `keyword` | `object` | Yes | Information about the update to the original keyword. |
+
+<AccordionGroup>
+<Accordion title="keyword full type">
+
+```text
+{
+  name: string,
+  match_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  new_keyword_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,542 @@
+---
+title: "incident.io API: Alerts"
+sidebarTitle: "Alerts"
+description: "incident.io API reference for Alerts: 6 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`alerts.addTags`
+
+AddTags Alerts V2 (POST /v2/alerts/&#123;id&#125;/actions/add_tags).
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.alerts.addTags({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	tags: ['service:checkout'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the alert |
+| `tags` | `string[]` | Yes | Tag names to add to this alert |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  alert_group_ids?: string[] | null,
+  alert_source_id?: string | null,
+  attributes?: {
+    array_value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    }[] | null,
+    attribute?: {
+      array?: boolean | null,
+      emoji?: string | null,
+      id?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  deduplication_key?: string | null,
+  description?: string | null,
+  id?: string | null,
+  resolved_at?: string | null,
+  source_url?: string | null,
+  status?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`alerts.get`
+
+Show Alerts V2 (GET /v2/alerts/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.alerts.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the alert |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  alert_group_ids?: string[] | null,
+  alert_source_id?: string | null,
+  attributes?: {
+    array_value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    }[] | null,
+    attribute?: {
+      array?: boolean | null,
+      emoji?: string | null,
+      id?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  deduplication_key?: string | null,
+  description?: string | null,
+  id?: string | null,
+  resolved_at?: string | null,
+  source_url?: string | null,
+  status?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alerts.list`
+
+List Alerts V2 (GET /v2/alerts).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.alerts.list({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | Yes | Number of alerts to return per page |
+| `after` | `string` | No | If provided, pass this as the 'after' param to load the next page |
+| `deduplication_key` | `Record<string, string[]>` | No | Filter on alert deduplication key. The accepted operator is 'is'. |
+| `status` | `Record<string, string[]>` | No | Filter on alert status. The accepted operators are 'one_of', or 'not_in'. |
+| `alert_source` | `Record<string, string[]>` | No | Filter on alert source by ID. The accepted operators are 'one_of', or 'not_in'. |
+| `alert_group_id` | `Record<string, string[]>` | No | Filter on alert group ID. Returns alerts that belong to any of the specified groups. The accepted operator is 'one_of'. |
+| `created_at` | `Record<string, string[]>` | No | Filter on alert created at timestamp. Accepted operators are 'gte', 'lte' and 'date_range'. |
+| `updated_at` | `Record<string, string[]>` | No | Filter on alert updated at timestamp. Accepted operators are 'gte', 'lte' and 'date_range'. |
+| `attributes` | `Record<string, Record<string, string[]>>` | No | Filter on an alerts attributes. Alert attribute ID should be sent, followed by the operator and values. Accepted operator will depend on the attribute type. |
+| `has_notes` | `Record<string, string[]>` | No | Filter on whether an alert has notes. The accepted operator is 'is'. |
+| `tags` | `Record<string, string[]>` | No | Filter on the tags applied to an alert, by tag name. The accepted operators are 'one_of', 'all_of' and 'not_in'. |
+| `include_maintenance_window` | `Record<string, string[]>` | No | Filter on whether to include maintenance window alerts. The accepted operator is 'is'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  alert_group_ids?: string[] | null,
+  alert_source_id?: string | null,
+  attributes?: {
+    array_value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    }[] | null,
+    attribute?: {
+      array?: boolean | null,
+      emoji?: string | null,
+      id?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  deduplication_key?: string | null,
+  description?: string | null,
+  id?: string | null,
+  resolved_at?: string | null,
+  source_url?: string | null,
+  status?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  title?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTags
+
+`alerts.removeTags`
+
+RemoveTags Alerts V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.alerts.removeTags({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	tags: ['service:checkout'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the alert |
+| `tags` | `string[]` | Yes | Tag names to remove from this alert |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  alert_group_ids?: string[] | null,
+  alert_source_id?: string | null,
+  attributes?: {
+    array_value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    }[] | null,
+    attribute?: {
+      array?: boolean | null,
+      emoji?: string | null,
+      id?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  deduplication_key?: string | null,
+  description?: string | null,
+  id?: string | null,
+  resolved_at?: string | null,
+  source_url?: string | null,
+  status?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`alerts.resolve`
+
+Resolve Alerts V2 (POST /v2/alerts/&#123;id&#125;/actions/resolve).
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.alerts.resolve({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the alert |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  alert_group_ids?: string[] | null,
+  alert_source_id?: string | null,
+  attributes?: {
+    array_value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    }[] | null,
+    attribute?: {
+      array?: boolean | null,
+      emoji?: string | null,
+      id?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  deduplication_key?: string | null,
+  description?: string | null,
+  id?: string | null,
+  resolved_at?: string | null,
+  source_url?: string | null,
+  status?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTags
+
+`alerts.setTags`
+
+SetTags Alerts V2 (POST /v2/alerts/&#123;id&#125;/actions/set_tags).
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.alerts.setTags({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	tags: ['service:checkout'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the alert |
+| `tags` | `string[]` | Yes | The complete set of tag names for this alert |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  alert_group_ids?: string[] | null,
+  alert_source_id?: string | null,
+  attributes?: {
+    array_value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    }[] | null,
+    attribute?: {
+      array?: boolean | null,
+      emoji?: string | null,
+      id?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      type?: string | null
+    } | null,
+    value?: {
+      catalog_entry?: {
+        catalog_type_id?: string | null,
+        id?: string | null,
+        name?: string | null
+      } | null,
+      label?: string | null,
+      literal?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  deduplication_key?: string | null,
+  description?: string | null,
+  id?: string | null,
+  resolved_at?: string | null,
+  source_url?: string | null,
+  status?: string | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,253 @@
+---
+title: "Smartsheet API: Shares"
+sidebarTitle: "Shares"
+description: "Smartsheet API reference for Shares: 5 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shares.create`
+
+Share asset. Shares an asset with the specified users and/or groups. **One (and only one) of the following is required (alongside accessLevel)**: - email - groupId
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.shares.create({
+	assetType: 'sheet',
+	assetId: '4583173393803140',
+	body: [{ email: 'jane.doe@smartsheet.com', accessLevel: 'EDITOR' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetType` | `sheet \| report \| sight \| workspace \| collection \| file` | Yes | The type of the asset. Used in combination with assetId to determine the asset. |
+| `assetId` | `string` | Yes | The ID of the asset being accessed. It's used in combination with `assetType` to determine the asset. Depending on the asset, this may be a numeric or string value. |
+| `sendEmail` | `boolean` | No | Either true or false to indicate whether to notify the user by email. Default is false. If true, limit is 1000 emails. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  groupId?: number,
+  accessLevel: ADMIN | COMMENTER | EDITOR | EDITOR_SHARE | OWNER | VIEWER,
+  subject?: string,
+  message?: string,
+  ccMe?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  userId?: number | null,
+  groupId?: number | null,
+  name?: string | null,
+  type?: string | null,
+  accessLevel?: string | null,
+  scope?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shares.delete`
+
+Delete asset share. Deletes the share for a specified asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.shares.delete({ shareId: 'AQAISF82FOeE', assetType: 'sheet', assetId: '4583173393803140' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareId` | `string` | Yes | The unique identifier for the share. |
+| `assetType` | `sheet \| report \| sight \| workspace \| collection \| file` | Yes | The type of the asset. Used in combination with assetId to determine the asset. |
+| `assetId` | `string` | Yes | The ID of the asset being accessed. It's used in combination with `assetType` to determine the asset. Depending on the asset, this may be a numeric or string value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the request was successful. |
+| `resultCode` | `number \| null` | No | * '0' Success |
+
+
+
+---
+
+## get
+
+`shares.get`
+
+Get asset share. Retrieves a specific share for the specified asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.shares.get({ shareId: 'AQAISF82FOeE', assetType: 'sheet', assetId: '4583173393803140' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareId` | `string` | Yes | The unique identifier for the share. |
+| `assetType` | `sheet \| report \| sight \| workspace \| collection \| file` | Yes | The type of the asset. Used in combination with assetId to determine the asset. |
+| `assetId` | `string` | Yes | The ID of the asset being accessed. It's used in combination with `assetType` to determine the asset. Depending on the asset, this may be a numeric or string value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the share. |
+| `email` | `string \| null` | No | User's primary email address for user shares. |
+| `userId` | `number \| null` | No | User ID if the share is a user share. |
+| `groupId` | `number \| null` | No | Group ID if the share is a group share. |
+| `name` | `string \| null` | No | If present, the name of the user or group to which the asset is shared. |
+| `type` | `string \| null` | No | The type of this share. One of the following values: GROUP or USER. |
+| `accessLevel` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | The scope of this share. One of the following values: * **ITEM**: an item-level share (that is, the specific object to which the share applies is shared with the user or group). * **WORKSPACE**: a workspace-level share (that is, the workspace that contains the asset to which the share applies is shared with the user or group). |
+
+
+
+---
+
+## list
+
+`shares.list`
+
+List asset shares. Retrieves a list of all users and groups to whom the specified asset is shared, and their access level. This operation supports query string parameters for pagination of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.shares.list({ assetType: 'sheet', assetId: '4583173393803140' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetType` | `sheet \| report \| sight \| workspace \| collection \| file` | Yes | The type of the asset. Used in combination with assetId to determine the asset. |
+| `assetId` | `string` | Yes | The ID of the asset being accessed. It's used in combination with `assetType` to determine the asset. Depending on the asset, this may be a numeric or string value. |
+| `maxItems` | `number` | No | Request query parameter used in endpoints that support token based pagination. The maximum amount of items to return in the response. The default and minimum are 100. |
+| `lastKey` | `string` | No | The lastKey token returned from the previous page of results. If not specified, the first page of results is returned. |
+| `sharingInclude` | `ITEM \| WORKSPACE` | No | When applicable for the specific object this parameter defines the scope of the share. Possible values are ITEM or WORKSPACE. ITEM is an item-level share (that is, the specific object to which the share applies is shared with the user or group). WORKSPACE is a workspace-level share (that is, the workspace that contains the object to which the share applies is shared with the user or group). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastKey` | `string \| null` | No | A token that is used to retrieve the next page of results when passed as the `lastKey` query parameter. This value will be absent when there are no further pages. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  userId?: number | null,
+  groupId?: number | null,
+  name?: string | null,
+  type?: string | null,
+  accessLevel?: string | null,
+  scope?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shares.update`
+
+Update asset share. Updates the share for a specified asset. &gt; **Note:** This operation doesn't support asset ownership transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.shares.update({
+	shareId: 'AQAISF82FOeE',
+	assetType: 'sheet',
+	assetId: '4583173393803140',
+	accessLevel: 'ADMIN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shareId` | `string` | Yes | The unique identifier for the share. |
+| `assetType` | `sheet \| report \| sight \| workspace \| collection \| file` | Yes | The type of the asset. Used in combination with assetId to determine the asset. |
+| `assetId` | `string` | Yes | The ID of the asset being accessed. It's used in combination with `assetType` to determine the asset. Depending on the asset, this may be a numeric or string value. |
+| `accessLevel` | `ADMIN \| COMMENTER \| EDITOR \| EDITOR_SHARE \| VIEWER` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the share. |
+| `email` | `string \| null` | No | User's primary email address for user shares. |
+| `userId` | `number \| null` | No | User ID if the share is a user share. |
+| `groupId` | `number \| null` | No | Group ID if the share is a group share. |
+| `name` | `string \| null` | No | If present, the name of the user or group to which the asset is shared. |
+| `type` | `string \| null` | No | The type of this share. One of the following values: GROUP or USER. |
+| `accessLevel` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | The scope of this share. One of the following values: * **ITEM**: an item-level share (that is, the specific object to which the share applies is shared with the user or group). * **WORKSPACE**: a workspace-level share (that is, the workspace that contains the asset to which the share applies is shared with the user or group). |
+
+
+
+---
+

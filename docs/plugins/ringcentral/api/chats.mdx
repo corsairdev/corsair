@@ -1,0 +1,286 @@
+---
+title: "RingCentral API: Chats"
+sidebarTitle: "Chats"
+description: "RingCentral API reference for Chats: 6 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## favorite
+
+`chats.favorite`
+
+Add Chat to Favorites. Adds the specified chat to the users's list of favorite chats. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.chats.favorite({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat to add to favorite list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`chats.get`
+
+Get Chat. Returns information about a chat by ID. Note 'Chat' is a general name for all types of threads including *Personal* (user's own me-chat), *Direct* (one on one chat), *Group* (chat of 3-15 participants without specific name), *Team* (chat of 2 and more participants, with a specific name), *Everyone* (company chat including all employees, with a specific name).". App permission: TeamMessaging. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.chats.get({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat. If tilde (~) is specified, then `/me` (Personal) chat will be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a chat |
+| `type` | `string \| null` | No | Type of chat |
+| `public` | `boolean \| null` | No | For 'Team' chat type only. Team access level. |
+| `name` | `string \| null` | No | For 'Team','Everyone' chats types only. Chat name. |
+| `description` | `string \| null` | No | For 'Team','Everyone' chats types only. Chat description. |
+| `status` | `string \| null` | No | For 'Team' chat type only. Team status. |
+| `creationTime` | `string \| null` | No | Chat creation datetime in ISO 8601 format |
+| `lastModifiedTime` | `string \| null` | No | Chat last change datetime in ISO 8601 format |
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`chats.list`
+
+List Chats. Returns the list of chats where the user is a member and also public teams that can be joined. All records in response are sorted by creation time of a chat in ascending order. Chat types There are multiple types of chats, including: Personal - each user is given a dedicated "personal chat" in which they are the only member. Direct - a chat between two individuals. Group - a chat between three or more named individuals. A "group" chat has no name. Team - a chat related to a specific topic. Members can come and go freely from this chat type. Everyone - a special chat containing every individual in a company. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.chats.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `(Personal \| Direct \| Group \| Team \| Everyone)[]` | No | Type of chats to be fetched. By default, all type of chats will be fetched |
+| `recordCount` | `number` | No | Number of chats to be fetched by one request. The maximum value is 250, by default - 30. |
+| `pageToken` | `string` | No | Pagination token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | List of chats |
+| `navigation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  public?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  members?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  prevPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFavorites
+
+`chats.listFavorites`
+
+List Favorite Chats. Returns a list of the current user's favorite chats. App permission: TeamMessaging. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.chats.listFavorites({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordCount` | `number` | No | Max number of chats to be fetched by one request (Not more than 250). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | List of chats |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  public?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  members?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecent
+
+`chats.listRecent`
+
+List Recent Chats. Returns recent chats where the user is a member. All records in response are sorted by the `lastModifiedTime` in descending order (the latest changed chat is displayed first on page). App permission: TeamMessaging. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.chats.listRecent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `(Everyone \| Group \| Personal \| Direct \| Team)[]` | No | Type of chats to be fetched. By default, all chat types are returned |
+| `recordCount` | `number` | No | Max number of chats to be fetched by one request (Not more than 250). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | List of chats |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  public?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  members?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unfavorite
+
+`chats.unfavorite`
+
+Remove Chat from Favorites. Removes the specified chat from the users's list of favorite chats. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.chats.unfavorite({ chatId: '1586847746' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat to remove from favorite list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+

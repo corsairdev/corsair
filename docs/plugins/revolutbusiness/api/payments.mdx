@@ -1,0 +1,267 @@
+---
+title: "Revolut Business API: Payments"
+sidebarTitle: "Payments"
+description: "Revolut Business API reference for Payments: 3 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payments.create`
+
+Make a payment to a counterparty. You can choose either a bank transfer or a card transfer. The resulting transaction has the type `transfer`. If you make the payment to another Revolut account, either business or personal, the transaction is executed instantly. If the counterparty has multiple payment methods available, for example, 2 accounts, or 1 account and 1 card, you must specify the account or card to which you want to transfer the money (`receiver.account_id` or `receiver.card_id` respectively). For more details, see the guides: Send money via bank transfer (https://developer.revolut.com/docs/guides/manage-accounts/transfers/bank-transfers) and Card transfers (https://developer.revolut.com/docs/guides/manage-accounts/transfers/card-transfers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.payments.create({
+	request_id: 'A1pH4num3ric',
+	account_id: 'af98333c-ea53-482b-93c2-1fa5e4eae671',
+	receiver: { counterparty_id: '49c6a48b-6b58-40a0-b974-0b8c4888c8a7', account_id: '9116f03a-c074-4585-b261-18a706b3768b' },
+	amount: 10,
+	charge_bearer: 'shared',
+	currency: 'EUR',
+	reference: 'To John Doe',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | A unique identifier for the transaction, provided by you. This is used for idempotency to prevent duplicate payments. There are no strict format requirements, but we recommend using UUID v4 values. :::tip[Retrying requests safely with idempotency] If you do not receive a response (for example, due to a network error or timeout), you can safely retry the request using the same `request_id`. If a transaction with the same `request_id` was already created, the API will not create a duplicate transaction. :::warning[Idempotency expiry] Idempotency checks apply only to transactions created **within the last 2 weeks**. Reusing a `request_id` **after this period** may result in a **new transaction being created**. ::: |
+| `account_id` | `string` | Yes | The ID of the account that you send the funds from. |
+| `receiver` | `object` | Yes | The details of the transfer recipient. If the counterparty has multiple payment methods available (e.g. 2 accounts, or 1 account and 1 card), you must specify the account (`account_id`) or card (`card_id`) to which you want to transfer the money. |
+| `amount` | `number` | Yes | The amount to transfer. |
+| `currency` | `string` | Yes | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `reference` | `string` | No | The reference for the payment. - For **BRL**/**KRW**/**VND**/**COP**/**LKR**/**CLP**/**NPR** company transfers, and all **INR** transfers: This field must specify the commercial invoice number. - For other corridors: A piece of text or number you provide to help identify what the payment relates to. It can be used, for example, for reconciliation or tracking purposes. You might include an invoice number, account or transaction ID, or any other reference meaningful to you. If the provided reference is longer than 140 characters, it will be truncated. Note that some recipient banks might truncate the reference even further. |
+| `charge_bearer` | `shared \| debtor \| prefer_debtor` | No | The party to which any transaction fees are charged if the resulting transaction route has associated fees: \| Value \| Description \| \| --- \| --- \| \| **`shared`** \| Also known as **SHA**. The transaction route fees are split between the sender and the recipient. The sender pays the fees charged by their bank, while the recipient pays the fees charged by the receiving and any intermediary banks. \| \| **`debtor`** \| Also known as **OUR**. The sender pays all explicit transaction fees. \| \| **`prefer_debtor`** \| Selects the SWIFT **OUR** option when available. If the payment doesn't offer the OUR option, this value is ignored and the default fee handling applies — no error `3287` is returned. \| :::note Some transactions with fees might not support forced charge bearer selection. If this is the case, the request will return an error. This does **not** apply to `prefer_debtor`, which falls back to default if `debtor` is not available. ::: |
+| `transfer_reason_code` | `string` | No | The reason code for the transaction. Transactions to certain countries and currencies might require you to provide a transfer reason. You can check available reason codes with the [`GET /transfer-reasons` operation](https://developer.revolut.com/docs/api/business#get-transfer-reasons). If a transfer reason is not required for the given currency and country, this field is ignored. |
+| `exchange_reason_code` | `string` | No | The reason code for the exchange. Depending on the country and the amount of funds to be exchanged, you might be required to provide an exchange reason. You can check available reason codes with the [`GET /exchange-reasons` operation](https://developer.revolut.com/docs/api/business#get-exchange-reasons). If an exchange reason is not required, this field is ignored. |
+| `fiscal_code` | `string` | No | Fiscal code of the payer, required for payments to Romanian tax authority beneficiaries (counterparty BIC: `TREZROBUXXX`). The business's own tax identification number (TIN) is attached automatically from the business profile. |
+| `name_validation_id` | `string` | No | The identifier returned by a preceding [account name validation (CoP)](https://developer.revolut.com/docs/api/business#validate-account-name) check. Pass this to link the CoP check to the payment, preventing rate-limiting issues in regions like Romania, where CoP queries are limited to 3 per 24 hours without an initiated payment. |
+
+<AccordionGroup>
+<Accordion title="receiver full type">
+
+```text
+{
+  counterparty_id: string,
+  account_id?: string,
+  card_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the transaction created. |
+| `state` | `string \| null` | No | Indicates the transaction state. Possible values: \| Value \| Description \| \| --- \| --- \| \| **`created`** \| The transaction has been created and is either processed asynchronously or scheduled for a later time. \| \| **`pending`** \| The transaction is pending until it's being processed. If the transfer is made between Revolut accounts, this state is skipped and the transaction is executed instantly. \| \| **`completed`** \| The transaction was successful. \| \| **`declined`** \| The transaction was unsuccessful. This can happen for a variety of reasons, for example, insufficient account balance, wrong receiver information, etc. \| \| **`failed`** \| The transaction was unsuccessful. This can happen for a variety of reasons, for example, invalid API calls, blocked payments, etc. \| \| **`reverted`** \| The transaction was reverted. This can happen for a variety of reasons, for example, the receiver being inaccessible. \| |
+| `created_at` | `string \| null` | No | The date and time the transaction was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `completed_at` | `string \| null` | No | The date and time the transaction was completed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+
+
+
+---
+
+## getQuote
+
+`payments.getQuote`
+
+Get a non-binding estimate of fees, the exchange rate, and the expected delivery time for a potential transfer (https://developer.revolut.com/docs/api/business#create-payment). No money is moved and no resource is created. The request mirrors the `/pay` endpoint (https://developer.revolut.com/docs/api/business#create-payment) that is used to initiate a transfer, but it excludes irrelevant fields that do not affect pricing or delivery time, such as the request ID or reference. If the counterparty has multiple payment methods available, for example, 2 accounts, or 1 account and 1 card, you must specify the account or card to which you want to transfer the money (`receiver.account_id` or `receiver.card_id` respectively). Note that in a single request, you can specify either an account or a card, but not both. In Sandbox, this feature is only available for testing. While incomplete or invalid requests will return production-like error responses, complete and valid requests in Sandbox do not return real values and `estimated_arrival` will always return `instant`. For more details, see the guides: Check costs and delivery time before paying section in Bank transfers (https://developer.revolut.com/docs/guides/manage-accounts/transfers/bank-transfers#check-costs-and-delivery-time-before-paying) or Card transfers (https://developer.revolut.com/docs/guides/manage-accounts/transfers/card-transfers#check-costs-and-delivery-time-before-paying).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.payments.getQuote({
+	account_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	receiver: { counterparty_id: 'f7e6d5c4-b3a2-1098-7654-321fedcba098', account_id: '12345678-90ab-cdef-1234-567890abcdef' },
+	amount: 100.5,
+	currency: 'EUR',
+	charge_bearer: 'shared',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The ID of the account from which the transfer will be made. |
+| `receiver` | `object` | Yes | The details of the transfer recipient. If the counterparty has multiple payment methods available (e.g. 2 accounts, or 1 account and 1 card), you must specify the account (`account_id`) or card (`card_id`) to which you want to transfer the money. |
+| `amount` | `number` | Yes | The transfer amount in major units. |
+| `currency` | `string` | Yes | [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code in upper case. |
+| `charge_bearer` | `shared \| debtor \| prefer_debtor` | No | The party to which any transaction fees are charged if the resulting transaction route has associated fees: \| Value \| Description \| \| --- \| --- \| \| **`shared`** \| Also known as **SHA**. The transaction route fees are split between the sender and the recipient. The sender pays the fees charged by their bank, while the recipient pays the fees charged by the receiving and any intermediary banks. \| \| **`debtor`** \| Also known as **OUR**. The sender pays all explicit transaction fees. \| \| **`prefer_debtor`** \| Selects the SWIFT **OUR** option when available. If the payment doesn't offer the OUR option, this value is ignored and the default fee handling applies — no error `3287` is returned. \| :::note Some transactions with fees might not support forced charge bearer selection. If this is the case, the request will return an error. This does **not** apply to `prefer_debtor`, which falls back to default if `debtor` is not available. ::: |
+| `transfer_reason_code` | `string` | No | The reason code for the transaction. Transactions to certain countries and currencies might require you to provide a transfer reason. You can check available reason codes with the [`GET /transfer-reasons` operation](https://developer.revolut.com/docs/api/business#get-transfer-reasons). If a transfer reason is not required for the given currency and country, this field is ignored. |
+| `exchange_reason_code` | `string` | No | The reason code for the exchange. Depending on the country and the amount of funds to be exchanged, you might be required to provide an exchange reason. You can check available reason codes with the [`GET /exchange-reasons` operation](https://developer.revolut.com/docs/api/business#get-exchange-reasons). If an exchange reason is not required, this field is ignored. |
+
+<AccordionGroup>
+<Accordion title="receiver full type">
+
+```text
+{
+  counterparty_id: string,
+  account_id?: string,
+  card_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `object \| null` | No | A monetary amount and its associated currency. |
+| `fee` | `object \| null` | No | Details of the total fee for the transfer. |
+| `estimated_total` | `object \| null` | No | A monetary amount and its associated currency. |
+| `estimated_exchange_rate` | `string \| null` | No | Exchange rate for the transfer. For same-currency transfers, this field is omitted from the response. |
+| `estimated_amount_after_exchange` | `object \| null` | No | A monetary amount and its associated currency. |
+| `estimated_arrival` | `object \| null` | No | Estimated time and speed of funds arrival in relation to the current date and time. Present if such information is available. |
+| `warnings` | `string[] \| null` | No | Potential warnings regarding the quote: \| Value \| Description \| \| --- \| --- \| \| **`volatile_fx_rate`** \| Returned when the specified FX rate is volatile. \| |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fee full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  breakdown?: {
+    transfer_fee?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    exchange_fee?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="estimated_total full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="estimated_amount_after_exchange full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="estimated_arrival full type">
+
+```text
+{
+  date?: string | null,
+  speed?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRequirements
+
+`payments.getRequirements`
+
+Retrieve the list of conditionally required or applicable fields for a specific transfer destination together with their constraints. This feature is not available in Sandbox. When creating a payment via the `/pay` endpoint (https://developer.revolut.com/docs/api/business#create-payment), certain fields (such as `transfer_reason_code`, `charge_bearer`, or `exchange_reason_code`) become required or applicable depending on the source account, destination corridor, and business profile. This read-only endpoint allows you to discover these contextual fields dynamically, along with their validation rules and available options. A destination corridor is a specific combination of bank country and currency representing a supported payment destination (e.g. GBP to GB, USD to US). Only the fields relevant to the specific context are returned. Universally required fields (such as `amount`, `account_id`, `receiver`, and `request_id`) are always required and are intentionally excluded from this response. For more details, see the guides: Check transfer field requirements section in Bank transfers (https://developer.revolut.com/docs/guides/manage-accounts/transfers/bank-transfers#check-transfer-field-requirements) or Card transfers (https://developer.revolut.com/docs/guides/manage-accounts/transfers/card-transfers#check-transfer-field-requirements).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.payments.getRequirements({
+	account_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	receiver: { counterparty_id: 'f7e6d5c4-b3a2-1098-7654-321fedcba098', account_id: '12345678-90ab-cdef-1234-567890abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The ID of the account from which the transfer will be made. |
+| `receiver` | `object` | Yes | The details of the transfer recipient. If the counterparty has multiple payment methods available (e.g. 2 accounts, or 1 account and 1 card), you must specify the account (`account_id`) or card (`card_id`) to which you want to transfer the money. |
+
+<AccordionGroup>
+<Accordion title="receiver full type">
+
+```text
+{
+  counterparty_id: string,
+  account_id?: string,
+  card_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | A list of applicable and conditionally required fields for the specific payment context. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  required?: boolean | null,
+  validation?: {
+    min_length?: number | null,
+    max_length?: number | null,
+    regex?: {
+      pattern?: string | null,
+      description?: string | null
+    } | null
+  } | null,
+  options?: {
+    value?: string | null,
+    default?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

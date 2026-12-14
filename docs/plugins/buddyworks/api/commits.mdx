@@ -1,0 +1,297 @@
+---
+title: "Buddy API: Commits"
+sidebarTitle: "Commits"
+description: "Buddy API reference for Commits: 3 `buddyworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Buddy API reference](/plugins/buddyworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compare
+
+`commits.compare`
+
+Compare two repository revisions and return the commits between the base and head.
+
+**Risk:** `read`
+
+```ts
+await corsair.buddyworks.api.commits.compare({
+	workspace_domain: 'my-company',
+	project_name: 'my-project',
+	base: '7c4786ffc65816bc3cd2418c3ceeb34134f4b03a',
+	head: 'd643744fbe5ebf2906a4d075a5b97110',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_domain` | `string` | Yes | The human-readable ID of the workspace |
+| `project_name` | `string` | Yes | The human-readable ID of the project |
+| `base` | `string` | Yes | The revision before the first one from the returned list |
+| `head` | `string` | Yes | The last revision in the returned list |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  url?: string | null,
+  html_url?: string | null,
+  base_commit?: {
+    url?: string | null,
+    html_url?: string | null,
+    revision?: string | null,
+    author_date?: string | null,
+    commit_date?: string | null,
+    short_revision?: string | null,
+    message?: string | null,
+    committer?: {
+      url?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      name?: string | null,
+      username?: string | null,
+      avatar_url?: string | null,
+      email?: string | null,
+      admin?: boolean | null,
+      workspace_owner?: boolean | null
+    } | null,
+    author?: {
+      url?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      name?: string | null,
+      username?: string | null,
+      avatar_url?: string | null,
+      email?: string | null,
+      admin?: boolean | null,
+      workspace_owner?: boolean | null
+    } | null
+  } | null,
+  ahead?: number | null,
+  behind?: number | null,
+  commits?: {
+    url?: string | null,
+    html_url?: string | null,
+    revision?: string | null,
+    author_date?: string | null,
+    commit_date?: string | null,
+    short_revision?: string | null,
+    message?: string | null,
+    committer?: {
+      url?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      name?: string | null,
+      username?: string | null,
+      avatar_url?: string | null,
+      email?: string | null,
+      admin?: boolean | null,
+      workspace_owner?: boolean | null
+    } | null,
+    author?: {
+      url?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      name?: string | null,
+      username?: string | null,
+      avatar_url?: string | null,
+      email?: string | null,
+      admin?: boolean | null,
+      workspace_owner?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`commits.get`
+
+Read a single repository revision and its commit metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.buddyworks.api.commits.get({ workspace_domain: 'my-company', project_name: 'my-project', revision: 'abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_domain` | `string` | Yes | The human-readable ID of the workspace |
+| `project_name` | `string` | Yes | The human-readable ID of the project |
+| `revision` | `string` | Yes | The git revision (commit SHA, branch name, or tag name) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  url?: string | null,
+  html_url?: string | null,
+  revision?: string | null,
+  author_date?: string | null,
+  commit_date?: string | null,
+  short_revision?: string | null,
+  message?: string | null,
+  committer?: {
+    url?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    username?: string | null,
+    avatar_url?: string | null,
+    email?: string | null,
+    admin?: boolean | null,
+    workspace_owner?: boolean | null
+  } | null,
+  author?: {
+    url?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    name?: string | null,
+    username?: string | null,
+    avatar_url?: string | null,
+    email?: string | null,
+    admin?: boolean | null,
+    workspace_owner?: boolean | null
+  } | null,
+  stats?: {
+    additions?: number | null,
+    deletions?: number | null,
+    total?: number | null
+  } | null,
+  files?: {
+    file_name?: string | null,
+    status?: string | null,
+    additions?: number | null,
+    deletions?: number | null,
+    total?: number | null,
+    patch?: string | null
+  }[] | null,
+  content_url?: string | null,
+  parents?: {
+    url?: string | null,
+    html_url?: string | null,
+    revision?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`commits.list`
+
+List revisions in a project repository with their commit metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.buddyworks.api.commits.list({
+	workspace_domain: 'my-company',
+	project_name: 'my-project',
+	page: 1,
+	per_page: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_domain` | `string` | Yes | The human-readable ID of the workspace |
+| `project_name` | `string` | Yes | The human-readable ID of the project |
+| `page` | `number` | No | The number of the successive pages (results are split into pages of per_page elements each). |
+| `per_page` | `number` | No | Specifies the number of returned elements on the page. The default value is 20. |
+| `path` | `string` | No | Filter commits by file path |
+| `branch` | `string` | No | Filter commits by branch name |
+| `author` | `string` | No | Filter commits by author name or email |
+| `since` | `string` | No | Filter commits since date (ISO 8601 format) |
+| `until` | `string` | No | Filter commits until date (ISO 8601 format) |
+| `revision` | `string` | No | SHA or branch/tag to start listing commits from. Default: the repository’s default branch (usually master) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  url?: string | null,
+  html_url?: string | null,
+  commits?: {
+    url?: string | null,
+    html_url?: string | null,
+    revision?: string | null,
+    author_date?: string | null,
+    commit_date?: string | null,
+    short_revision?: string | null,
+    message?: string | null,
+    committer?: {
+      url?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      name?: string | null,
+      username?: string | null,
+      avatar_url?: string | null,
+      email?: string | null,
+      admin?: boolean | null,
+      workspace_owner?: boolean | null
+    } | null,
+    author?: {
+      url?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      name?: string | null,
+      username?: string | null,
+      avatar_url?: string | null,
+      email?: string | null,
+      admin?: boolean | null,
+      workspace_owner?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,284 @@
+---
+title: "Sentry API: Custom Inbound Filters"
+sidebarTitle: "Custom Inbound Filters"
+description: "Sentry API reference for Custom Inbound Filters: 5 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customInboundFilters.create`
+
+Create a custom inbound filter for a project. Experimental in Sentry's API: it may change without notice. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.customInboundFilters.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `dataType` | `all \| error \| log \| metric \| span` | Yes | The data the filter matches against. `all` is the catch-all: it filters every data type Sentry ingests, including ones added later, and accepts only the conditions that every data type carries a field for. * `all` * `error` * `log` * `metric` * `span` |
+| `conditions` | `object[]` | Yes | Conditions are combined with AND: an event must match every condition to be filtered out. There is no OR between conditions, so e.g. two release conditions can express a range (`gte 2.0` and `lt 4.0`). To broaden matching, widen a condition's values or add separate filters. |
+| `name` | `string \| null` | No | A human-readable label for the filter. |
+| `active` | `boolean` | No | Whether the filter drops matching data. An inactive filter is kept but ignored. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  type: error_type | error_message | log_message | metric_name | release | environment | ip_address | geo_country_code,
+  operator?: glob | equals | starts_with | contains | ends_with | does_not_start_with | does_not_contain | does_not_end_with | cidr | not_cidr | gt | gte | lt | lte,
+  value: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the filter. |
+| `dataType` | `all \| error \| log \| metric \| span \| string \| null` | No | The data the filter matches against. `all` is the catch-all: it filters every data type Sentry ingests, including ones added later, and accepts only the conditions that every data type carries a field for. * `all` * `error` * `log` * `metric` * `span` |
+| `conditions` | `object[] \| null` | No | Conditions are combined with AND: an event must match every condition to be filtered out. There is no OR between conditions, so e.g. two release conditions can express a range (`gte 2.0` and `lt 4.0`). To broaden matching, widen a condition's values or add separate filters. |
+| `dateCreated` | `string \| null` | No | When the filter was created. |
+| `dateUpdated` | `string \| null` | No | When the filter was last changed. |
+| `legacyFilter` | `string \| null \| null` | No | Set on a filter that holds one of the filter lists of the project settings, to the id its outcomes are reported under. Such a filter keeps its data type and its one condition: only the name, the active flag and the condition values can change, and deleting it empties the list. |
+| `name` | `string \| null \| null` | No | A human-readable label for the filter. |
+| `active` | `boolean \| null` | No | Whether the filter drops matching data. An inactive filter is kept but ignored. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    type?: error_type | error_message | log_message | metric_name | release | environment | ip_address | geo_country_code | string | null,
+    operator?: glob | equals | starts_with | contains | ends_with | does_not_start_with | does_not_contain | does_not_end_with | cidr | not_cidr | gt | gte | lt | lte | string | null,
+    value?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customInboundFilters.delete`
+
+Delete a custom inbound filter. Experimental in Sentry's API: it may change without notice. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.customInboundFilters.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `filter_id` | `string` | Yes | The ID of the custom inbound filter. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`customInboundFilters.get`
+
+Retrieve a single custom inbound filter. Experimental in Sentry's API: it may change without notice. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.customInboundFilters.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `filter_id` | `string` | Yes | The ID of the custom inbound filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the filter. |
+| `dataType` | `all \| error \| log \| metric \| span \| string \| null` | No | The data the filter matches against. `all` is the catch-all: it filters every data type Sentry ingests, including ones added later, and accepts only the conditions that every data type carries a field for. * `all` * `error` * `log` * `metric` * `span` |
+| `conditions` | `object[] \| null` | No | Conditions are combined with AND: an event must match every condition to be filtered out. There is no OR between conditions, so e.g. two release conditions can express a range (`gte 2.0` and `lt 4.0`). To broaden matching, widen a condition's values or add separate filters. |
+| `dateCreated` | `string \| null` | No | When the filter was created. |
+| `dateUpdated` | `string \| null` | No | When the filter was last changed. |
+| `legacyFilter` | `string \| null \| null` | No | Set on a filter that holds one of the filter lists of the project settings, to the id its outcomes are reported under. Such a filter keeps its data type and its one condition: only the name, the active flag and the condition values can change, and deleting it empties the list. |
+| `name` | `string \| null \| null` | No | A human-readable label for the filter. |
+| `active` | `boolean \| null` | No | Whether the filter drops matching data. An inactive filter is kept but ignored. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    type?: error_type | error_message | log_message | metric_name | release | environment | ip_address | geo_country_code | string | null,
+    operator?: glob | equals | starts_with | contains | ends_with | does_not_start_with | does_not_contain | does_not_end_with | cidr | not_cidr | gt | gte | lt | lte | string | null,
+    value?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customInboundFilters.list`
+
+List the custom inbound filters configured for a project. Experimental in Sentry's API: it may change without notice. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.customInboundFilters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    dataType?: all | error | log | metric | span | string | null,
+    conditions?: (
+      {
+        type?: error_type | error_message | log_message | metric_name | release | environment | ip_address | geo_country_code | string | null,
+        operator?: glob | equals | starts_with | contains | ends_with | does_not_start_with | does_not_contain | does_not_end_with | cidr | not_cidr | gt | gte | lt | lte | string | null,
+        value?: (string | null)[] | null
+      } | null
+    )[] | null,
+    dateCreated?: string | null,
+    dateUpdated?: string | null,
+    legacyFilter?: string | null | null,
+    name?: string | null | null,
+    active?: boolean | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customInboundFilters.update`
+
+Update a custom inbound filter's name, active state, or conditions. Experimental in Sentry's API: it may change without notice. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.customInboundFilters.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `filter_id` | `string` | Yes | The ID of the custom inbound filter. |
+| `dataType` | `all \| error \| log \| metric \| span` | Yes | The data the filter matches against. `all` is the catch-all: it filters every data type Sentry ingests, including ones added later, and accepts only the conditions that every data type carries a field for. * `all` * `error` * `log` * `metric` * `span` |
+| `conditions` | `object[]` | Yes | Conditions are combined with AND: an event must match every condition to be filtered out. There is no OR between conditions, so e.g. two release conditions can express a range (`gte 2.0` and `lt 4.0`). To broaden matching, widen a condition's values or add separate filters. |
+| `name` | `string \| null` | No | A human-readable label for the filter. |
+| `active` | `boolean` | No | Whether the filter drops matching data. An inactive filter is kept but ignored. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  type: error_type | error_message | log_message | metric_name | release | environment | ip_address | geo_country_code,
+  operator?: glob | equals | starts_with | contains | ends_with | does_not_start_with | does_not_contain | does_not_end_with | cidr | not_cidr | gt | gte | lt | lte,
+  value: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the filter. |
+| `dataType` | `all \| error \| log \| metric \| span \| string \| null` | No | The data the filter matches against. `all` is the catch-all: it filters every data type Sentry ingests, including ones added later, and accepts only the conditions that every data type carries a field for. * `all` * `error` * `log` * `metric` * `span` |
+| `conditions` | `object[] \| null` | No | Conditions are combined with AND: an event must match every condition to be filtered out. There is no OR between conditions, so e.g. two release conditions can express a range (`gte 2.0` and `lt 4.0`). To broaden matching, widen a condition's values or add separate filters. |
+| `dateCreated` | `string \| null` | No | When the filter was created. |
+| `dateUpdated` | `string \| null` | No | When the filter was last changed. |
+| `legacyFilter` | `string \| null \| null` | No | Set on a filter that holds one of the filter lists of the project settings, to the id its outcomes are reported under. Such a filter keeps its data type and its one condition: only the name, the active flag and the condition values can change, and deleting it empties the list. |
+| `name` | `string \| null \| null` | No | A human-readable label for the filter. |
+| `active` | `boolean \| null` | No | Whether the filter drops matching data. An inactive filter is kept but ignored. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    type?: error_type | error_message | log_message | metric_name | release | environment | ip_address | geo_country_code | string | null,
+    operator?: glob | equals | starts_with | contains | ends_with | does_not_start_with | does_not_contain | does_not_end_with | cidr | not_cidr | gt | gte | lt | lte | string | null,
+    value?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

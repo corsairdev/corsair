@@ -1,0 +1,251 @@
+---
+title: "Eden AI API: Collections"
+sidebarTitle: "Collections"
+description: "Eden AI API reference for Collections: 7 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItem
+
+`collections.addItem`
+
+Add an item to a collection. The file runs on the collection's provider. Returns the provider-side ids of the indexed items (one image can yield several, e.g. faces).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.collections.addItem({ collection_id: 'ceba2fc9-5f6a-473d-ae47-e299055b68e4', file: 'file-eden-rjmmhk6ay5gvff3o53ozjhr5bm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | — |
+| `file` | `string \| string` | Yes | File to add, as a file id from /v3/upload or a URL. Accepted MIME types depend on the collection's subfeature (images for image/face_recognition). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string \| null` | No | — |
+| `item_ids` | `string[] \| null` | No | Provider-side item ids (face ids for image/face_recognition). |
+
+
+
+---
+
+## create
+
+`collections.create`
+
+Create a collection on a provider. The model string is fixed at creation: items added here and /v3/universal-ai calls against this collection all run on its provider. Returns the collection id to use in item operations and inference calls.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.collections.create({ model: 'image/face_recognition/amazon', name: 'Office badge photos' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Model string the collection binds to, as 'feature/subfeature/provider' (e.g. 'image/face_recognition/amazon'). Fixed at creation: item operations and /v3/universal-ai calls against this collection all run on that provider. |
+| `name` | `string \| null` | No | Optional human-readable name for the collection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string \| null` | No | Client-facing collection id; use it in item operations and in /v3/universal-ai calls that take a collection_id input. |
+| `model` | `string \| null` | No | 'feature/subfeature/provider' string the collection is bound to. |
+| `name` | `string \| null \| null` | No | Collection name, if any. |
+
+
+
+---
+
+## delete
+
+`collections.delete`
+
+Delete a collection. Deletes it on the provider first, then removes the gateway ownership row. A collection already gone on the provider still gets its row removed, so delete is idempotent and half-failed deletes can always be cleaned up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.collections.delete({ collection_id: 'ceba2fc9-5f6a-473d-ae47-e299055b68e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## deleteItem
+
+`collections.deleteItem`
+
+Delete one item from a collection (by its provider-side item id).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.collections.deleteItem({ collection_id: 'ceba2fc9-5f6a-473d-ae47-e299055b68e4', item_id: 'f4c1e9d2-6b3a-4f8e-9c7d-2a5b8e1f0c3d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | — |
+| `item_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string \| null` | No | — |
+| `item_id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`collections.get`
+
+Get one of the user's collections. Free, gateway-side only, and — like the other gateway resource reads — not registered in the request history.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.collections.get({ collection_id: 'ceba2fc9-5f6a-473d-ae47-e299055b68e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string \| null` | No | Client-facing collection id; use it in item operations and in /v3/universal-ai calls that take a collection_id input. |
+| `model` | `string \| null` | No | 'feature/subfeature/provider' string the collection is bound to. |
+| `name` | `string \| null \| null` | No | Collection name, if any. |
+
+
+
+---
+
+## list
+
+`collections.list`
+
+List the user's collections. Served from the gateway's ownership store, never from a provider scan (the provider listing is cross-tenant on shared accounts). Free, and — like the other gateway resource reads — not registered in the request history.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.collections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| null` | No | Filter by 'feature/subfeature' or 'feature/subfeature/provider' |
+| `page` | `number` | No | Page number (1-indexed) |
+| `limit` | `number` | No | Maximum number of items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of items |
+| `total` | `number \| null` | No | Total number of items |
+| `page` | `number \| null` | No | Current page number |
+| `limit` | `number \| null` | No | Items per page |
+| `total_pages` | `number \| null` | No | Total number of pages |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  collection_id?: string | null,
+  model?: string | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`collections.listItems`
+
+List the item ids stored in a collection (live from the provider).
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.collections.listItems({ collection_id: 'ceba2fc9-5f6a-473d-ae47-e299055b68e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string \| null` | No | — |
+| `item_ids` | `string[] \| null` | No | Provider-side item ids (face ids for image/face_recognition). |
+
+
+
+---
+

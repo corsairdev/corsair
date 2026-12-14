@@ -1,0 +1,587 @@
+---
+title: "Kalshi API: Orders"
+sidebarTitle: "Orders"
+description: "Kalshi API reference for Orders: 11 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## amend
+
+`orders.amend`
+
+Change an existing order's price or size; a new price can fill at once. Spends real money when the environment is production.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.orders.amend({
+	order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
+	side: 'bid',
+	count: '10.00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | Order ID |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
+| `ticker` | `string` | Yes | Market ticker |
+| `side` | `bid \| ask` | Yes | Side of the book for an order or trade. For event markets, this refers to the YES leg only: `bid` means buy YES, `ask` means sell YES. (Selling YES is economically equivalent to buying NO at `1 - price`, but this endpoint quotes everything from the YES side.) |
+| `price` | `string` | No | New limit price in fixed-point dollars. Omit to keep the resting price. Event markets reject an explicit "0.0000", which requests a price change. |
+| `count` | `string` | Yes | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `client_order_id` | `string` | No | The original client-specified order ID to be amended |
+| `updated_client_order_id` | `string` | No | The new client-specified order ID after amendment |
+| `expiration_time` | `number` | No | New Unix expiration timestamp in seconds. Omit to preserve the current expiry, or use 0 to remove it (good-till-canceled). A nonzero expiry must be in the future. For an expiry-only amendment, omit the price and send the current total quantity to preserve queue position. |
+| `exchange_index` | `number` | No | Exchange shard index. If omitted, auto-routes when ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing by ticker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| null` | No | — |
+| `client_order_id` | `string \| null` | No | — |
+| `remaining_count` | `string \| null \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `fill_count` | `string \| null \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `average_fill_price` | `string \| null \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `average_fee_paid` | `string \| null \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `ts_ms` | `number \| null` | No | Matching engine timestamp at which the amend was processed, as Unix epoch milliseconds. |
+
+
+
+---
+
+## batchCancel
+
+`orders.batchCancel`
+
+Cancel several resting orders in one request
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.orders.batchCancel({
+	orders: [{ order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | Yes | An array of orders to cancel, each optionally specifying a subaccount. |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  order_id: string,
+  subaccount?: number,
+  exchange_index?: number,
+  market_ticker?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  order_id?: string | null,
+  client_order_id?: string | null | null,
+  reduced_by?: string | null,
+  ts_ms?: number | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchCreate
+
+`orders.batchCreate`
+
+Place several orders in one request; each order that fails carries its own error in the response. Spends real money when the environment is production. Kalshi keeps a separate balance per exchange shard (exchange_index: 0 default, 1 combos, 2 crypto and commodities, 3 tennis, baseball and basketball); an API order is paid only from the balance on its market's shard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.orders.batchCreate({
+	orders: [{
+		ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
+		side: 'bid',
+		count: '10.00',
+		price: '0.5600',
+		time_in_force: 'good_till_canceled',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  ticker: string,
+  client_order_id?: string,
+  side: bid | ask,
+  count: string,
+  price: string,
+  expiration_time?: number,
+  time_in_force: fill_or_kill | good_till_canceled | immediate_or_cancel,
+  post_only?: boolean,
+  self_trade_prevention_type: taker_at_cross | maker,
+  cancel_order_on_pause?: boolean,
+  reduce_only?: boolean,
+  subaccount?: number,
+  order_group_id?: string,
+  exchange_index?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  order_id?: string | null,
+  client_order_id?: string | null | null,
+  fill_count?: string | null | null,
+  remaining_count?: string | null | null,
+  average_fill_price?: string | null | null,
+  average_fee_paid?: string | null | null,
+  ts_ms?: number | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    details?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`orders.cancel`
+
+Cancel a resting order's remaining contracts; a cancelled order can't be restored
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.orders.cancel({ order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', market_ticker: 'KXNBAGAME-26DEC06LACMIN-MIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | Order ID |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
+| `exchange_index` | `number` | No | Identifier for an exchange shard. |
+| `market_ticker` | `string` | Yes | Market ticker. Required for auto-routing when exchange_index is omitted or -1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| null` | No | — |
+| `client_order_id` | `string \| null` | No | — |
+| `reduced_by` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `ts_ms` | `number \| null` | No | Matching engine timestamp at which the cancellation was processed, as Unix epoch milliseconds. |
+
+
+
+---
+
+## cancelAll
+
+`orders.cancelAll`
+
+Cancel every resting order on the account, or only one subaccount's
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.orders.cancelAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kalshi accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`orders.create`
+
+Place an order. Spends real money when the environment is production. Kalshi keeps a separate balance per exchange shard (exchange_index: 0 default, 1 combos, 2 crypto and commodities, 3 tennis, baseball and basketball); an API order is paid only from the balance on its market's shard. If it fails with insufficient_balance, move cash to that shard first with portfolio.transfers.create
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.orders.create({
+	ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
+	side: 'bid',
+	count: '10.00',
+	price: '0.5600',
+	time_in_force: 'good_till_canceled',
+	exchange_index: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | — |
+| `client_order_id` | `string` | No | Optional client-assigned ID, up to 64 characters from letters, digits and `_ - : + = /`. It must be unique per subaccount on the market's exchange shard while the order is open. See [Order Errors](/getting_started/order_errors#client-order-ids). |
+| `side` | `bid \| ask` | Yes | Side of the book for an order or trade. For event markets, this refers to the YES leg only: `bid` means buy YES, `ask` means sell YES. (Selling YES is economically equivalent to buying NO at `1 - price`, but this endpoint quotes everything from the YES side.) |
+| `count` | `string` | Yes | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `price` | `string` | Yes | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `expiration_time` | `number` | No | Optional Unix timestamp in seconds for when the order expires. To place an expiring order, set `time_in_force` to `good_till_canceled` and provide this `expiration_time`. `GTT` is an internal execution type and is not a valid API value for `time_in_force`. The `immediate_or_cancel` time-in-force value cannot be combined with `expiration_time`. |
+| `time_in_force` | `fill_or_kill \| good_till_canceled \| immediate_or_cancel` | Yes | Specifies how long the order remains active. Use `good_till_canceled` with `expiration_time` for an order that should rest until a specific expiration time; without `expiration_time`, `good_till_canceled` is a true good-till-canceled order. `GTT` is not a valid API value. |
+| `post_only` | `boolean` | No | — |
+| `self_trade_prevention_type` | `taker_at_cross \| maker` | No | The self-trade prevention type for orders. `taker_at_cross` cancels the taker order when it would trade against another order from the same user; execution stops and any partial fills already matched are executed. `maker` cancels the resting maker order and continues matching. Defaults to "taker_at_cross". |
+| `cancel_order_on_pause` | `boolean` | No | If this flag is set to true, the order will be canceled if the order is open and trading on the exchange is paused for any reason. |
+| `reduce_only` | `boolean` | No | Specifies whether the order place count should be capped by the member's current position. Orders with reduce_only set to true will be rejected unless time_in_force is immediate_or_cancel. |
+| `subaccount` | `number` | No | The subaccount number to use for this order. 0 is the primary subaccount. Subaccount-restricted API keys must omit this field or pass their locked subaccount. |
+| `order_group_id` | `string` | No | The order group this order is part of |
+| `exchange_index` | `number` | No | Exchange shard index. If omitted, auto-routes when ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing by ticker. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| null` | No | — |
+| `client_order_id` | `string \| null` | No | — |
+| `fill_count` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `remaining_count` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `average_fill_price` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `average_fee_paid` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `ts_ms` | `number \| null` | No | Matching engine timestamp at which the order was processed, as Unix epoch milliseconds. |
+
+
+
+---
+
+## decrease
+
+`orders.decrease`
+
+Reduce the remaining size of a resting order without changing its price or queue place
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.orders.decrease({ order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | Order ID |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
+| `reduce_by` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `reduce_to` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `exchange_index` | `number` | No | Exchange shard index. If omitted, auto-routes when market_ticker is provided; otherwise defaults to 0. Use -1 to require auto-routing by market ticker. |
+| `market_ticker` | `string` | No | Market ticker used for auto-routing when exchange_index is omitted or -1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| null` | No | — |
+| `client_order_id` | `string \| null` | No | — |
+| `remaining_count` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `ts_ms` | `number \| null` | No | Matching engine timestamp at which the decrease was processed, as Unix epoch milliseconds. |
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Get a single order by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.orders.get({ order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | Order ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  order_id?: string | null,
+  user_id?: string | null,
+  client_order_id?: string | null,
+  ticker?: string | null,
+  side?: string | null,
+  action?: string | null,
+  outcome_side?: string | null,
+  book_side?: string | null,
+  type?: string | null,
+  status?: string | null,
+  yes_price_dollars?: string | null,
+  no_price_dollars?: string | null,
+  fill_count_fp?: string | null,
+  remaining_count_fp?: string | null,
+  initial_count_fp?: string | null,
+  taker_fill_cost_dollars?: string | null,
+  maker_fill_cost_dollars?: string | null,
+  taker_fees_dollars?: string | null,
+  maker_fees_dollars?: string | null,
+  expiration_time?: string | null | null,
+  created_time?: string | null | null,
+  last_update_time?: string | null | null,
+  self_trade_prevention_type?: string | null | null,
+  order_group_id?: string | null | null,
+  cancel_order_on_pause?: boolean | null,
+  subaccount_number?: number | null | null,
+  exchange_index?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders, optionally filtered by status, market or exchange shard
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | No | Filter by market ticker |
+| `event_ticker` | `string` | No | Event tickers to filter by, as a comma-separated list (maximum 100). Events with no markets return no orders. |
+| `min_ts` | `number` | No | Filter items after this Unix timestamp |
+| `max_ts` | `number` | No | Filter items before this Unix timestamp |
+| `status` | `string` | No | Filter by status. Possible values depend on the endpoint. |
+| `limit` | `number` | No | Number of results per page. Defaults to 100. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
+| `exchange_index` | `number` | No | Filter results by exchange shard. Omit to return results from all exchange shards. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  order_id?: string | null,
+  user_id?: string | null,
+  client_order_id?: string | null,
+  ticker?: string | null,
+  side?: string | null,
+  action?: string | null,
+  outcome_side?: string | null,
+  book_side?: string | null,
+  type?: string | null,
+  status?: string | null,
+  yes_price_dollars?: string | null,
+  no_price_dollars?: string | null,
+  fill_count_fp?: string | null,
+  remaining_count_fp?: string | null,
+  initial_count_fp?: string | null,
+  taker_fill_cost_dollars?: string | null,
+  maker_fill_cost_dollars?: string | null,
+  taker_fees_dollars?: string | null,
+  maker_fees_dollars?: string | null,
+  expiration_time?: string | null | null,
+  created_time?: string | null | null,
+  last_update_time?: string | null | null,
+  self_trade_prevention_type?: string | null | null,
+  order_group_id?: string | null | null,
+  cancel_order_on_pause?: boolean | null,
+  subaccount_number?: number | null | null,
+  exchange_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queuePosition
+
+`orders.queuePosition`
+
+Get Order Queue Position
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.orders.queuePosition({ order_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | Order ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queue_position_fp` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+
+
+
+---
+
+## queuePositions
+
+`orders.queuePositions`
+
+Get Queue Positions for Orders
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.orders.queuePositions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market_tickers` | `string` | No | Comma-separated list of market tickers to filter by |
+| `event_ticker` | `string` | No | Event ticker to filter by |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queue_positions` | `object[] \| null` | No | Queue positions for all matching orders |
+
+<AccordionGroup>
+<Accordion title="queue_positions full type">
+
+```text
+{
+  order_id?: string | null,
+  market_ticker?: string | null,
+  queue_position_fp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

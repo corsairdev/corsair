@@ -1,0 +1,404 @@
+---
+title: "BTCPay Server API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "BTCPay Server API reference for Webhooks: 9 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a new webhook. Body: enabled, automaticRedelivery, url, authorizedEvents, secret (required). Permission: btcpay.store.webhooks.canmodifywebhooks. BTCPay Server sends every chosen event, with invoice metadata, to this URL. The answer leaves the secret out: store the secret you send as the tenant's webhook secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.webhooks.create({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	url: 'https://hooks.ridgelinecoffee.com/btcpay',
+	enabled: true,
+	automaticRedelivery: true,
+	secret: 'whsec-ridgeline-2a9f7c',
+	authorizedEvents: {
+		everything: false,
+		specificEvents: ['InvoiceSettled'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `enabled` | `boolean` | No | Whether this webhook is enabled or not |
+| `automaticRedelivery` | `boolean` | No | If true, BTCPay Server will retry to redeliver any failed delivery after 10 seconds, 1 minutes and up to 6 times after 10 minutes. |
+| `url` | `string` | No | The endpoint where BTCPay Server will make the POST request with the webhook body |
+| `authorizedEvents` | `object` | No | Which event should be received by this endpoint |
+| `secret` | `string \| null` | Yes | Must be used by the callback receiver to ensure the delivery comes from BTCPay Server. BTCPay Server includes the `BTCPay-Sig` HTTP header, whose format is `sha256=HMAC256(UTF8(webhook's secret), body)`. The pattern to authenticate the webhook is similar to [how to secure webhooks in Github](https://docs.github.com/webhooks/securing/). If left out, null, or empty, the secret will be auto-generated. |
+
+<AccordionGroup>
+<Accordion title="authorizedEvents full type">
+
+```text
+{
+  everything?: boolean,
+  specificEvents?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether this webhook is enabled or not |
+| `automaticRedelivery` | `boolean \| null` | No | If true, BTCPay Server will retry to redeliver any failed delivery after 10 seconds, 1 minutes and up to 6 times after 10 minutes. |
+| `url` | `string \| null` | No | The endpoint where BTCPay Server will make the POST request with the webhook body |
+| `authorizedEvents` | `object \| null` | No | Which event should be received by this endpoint |
+| `id` | `string \| null` | No | The id of the webhook |
+
+<AccordionGroup>
+<Accordion title="authorizedEvents full type">
+
+```text
+{
+  everything?: boolean | null,
+  specificEvents?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Permission: btcpay.store.webhooks.canmodifywebhooks. BTCPay Server stops sending events to its URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.webhooks.delete({ webhookId: 'Fy9b1VS5WKnmGu5xpT67pL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | The webhook id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+View webhook. Permission: btcpay.store.webhooks.canmodifywebhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.webhooks.get({ webhookId: 'Fy9b1VS5WKnmGu5xpT67pL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | The webhook id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether this webhook is enabled or not |
+| `automaticRedelivery` | `boolean \| null` | No | If true, BTCPay Server will retry to redeliver any failed delivery after 10 seconds, 1 minutes and up to 6 times after 10 minutes. |
+| `url` | `string \| null` | No | The endpoint where BTCPay Server will make the POST request with the webhook body |
+| `authorizedEvents` | `object \| null` | No | Which event should be received by this endpoint |
+| `id` | `string \| null` | No | The id of the webhook |
+
+<AccordionGroup>
+<Accordion title="authorizedEvents full type">
+
+```text
+{
+  everything?: boolean | null,
+  specificEvents?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDelivery
+
+`webhooks.getDelivery`
+
+Information about a webhook delivery. Permission: btcpay.store.webhooks.canmodifywebhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.webhooks.getDelivery({ deliveryId: 'A2bXQ3hxTJwEdQnFGU8Kjt', webhookId: 'Fy9b1VS5WKnmGu5xpT67pL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string` | Yes | The id of the delivery |
+| `webhookId` | `string` | Yes | The webhook id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the delivery |
+| `timestamp` | `number \| null` | No | Timestamp of when the delivery should have been broadcasted |
+| `deliveryTime` | `number \| null` | No | Timestamp of when the delivery has actually been broadcasted. A delay with `timestamp` means your service either failed to process earlier deliveries or is taking too long to respond. |
+| `httpCode` | `number \| null \| null` | No | HTTP code received by the remote service, if any. |
+| `errorMessage` | `string \| null` | No | User friendly error message, if any. |
+| `status` | `string \| null` | No | Whether the delivery failed or not (possible values are: `Failed`, `HttpError`, `HttpSuccess`) |
+
+
+
+---
+
+## getDeliveryRequest
+
+`webhooks.getDeliveryRequest`
+
+The delivery's JSON request sent to the endpoint. Permission: btcpay.store.webhooks.canmodifywebhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.webhooks.getDeliveryRequest({ deliveryId: 'A2bXQ3hxTJwEdQnFGU8Kjt', webhookId: 'Fy9b1VS5WKnmGu5xpT67pL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string` | Yes | The id of the delivery |
+| `webhookId` | `string` | Yes | The webhook id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`webhooks.list`
+
+View webhooks of a store. Permission: btcpay.store.webhooks.canmodifywebhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.webhooks.list({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enabled?: boolean | null,
+  automaticRedelivery?: boolean | null,
+  url?: string | null,
+  authorizedEvents?: {
+    everything?: boolean | null,
+    specificEvents?: string[] | null
+  } | null,
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeliveries
+
+`webhooks.listDeliveries`
+
+List the latest deliveries to the webhook, ordered from the most recent. Pages with count. Permission: btcpay.store.webhooks.canmodifywebhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.webhooks.listDeliveries({ webhookId: 'Fy9b1VS5WKnmGu5xpT67pL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | The webhook id |
+| `count` | `string` | No | The number of latest deliveries to fetch |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  timestamp?: number | null,
+  deliveryTime?: number | null,
+  httpCode?: number | null | null,
+  errorMessage?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## redeliver
+
+`webhooks.redeliver`
+
+Redeliver the delivery. Permission: btcpay.store.webhooks.canmodifywebhooks. Sends the delivery again: a receiver that doesn't deduplicate on deliveryId repeats what it did.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.webhooks.redeliver({ deliveryId: 'A2bXQ3hxTJwEdQnFGU8Kjt', webhookId: 'Fy9b1VS5WKnmGu5xpT67pL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string` | Yes | The id of the delivery |
+| `webhookId` | `string` | Yes | The webhook id |
+
+
+
+**Output:** `string`
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook. Body: enabled, automaticRedelivery, url, authorizedEvents, secret. Permission: btcpay.store.webhooks.canmodifywebhooks. Can point the webhook at another URL or change its events or secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.webhooks.update({
+	webhookId: 'Fy9b1VS5WKnmGu5xpT67pL',
+	url: 'https://hooks.ridgelinecoffee.com/btcpay',
+	enabled: true,
+	automaticRedelivery: true,
+	authorizedEvents: {
+		everything: false,
+		specificEvents: ['InvoiceSettled', 'InvoiceExpired'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | The webhook id |
+| `enabled` | `boolean` | No | Whether this webhook is enabled or not |
+| `automaticRedelivery` | `boolean` | No | If true, BTCPay Server will retry to redeliver any failed delivery after 10 seconds, 1 minutes and up to 6 times after 10 minutes. |
+| `url` | `string` | No | The endpoint where BTCPay Server will make the POST request with the webhook body |
+| `authorizedEvents` | `object` | No | Which event should be received by this endpoint |
+| `secret` | `string \| null` | No | Must be used by the callback receiver to ensure the delivery comes from BTCPay Server. BTCPay Server includes the `BTCPay-Sig` HTTP header, whose format is `sha256=HMAC256(UTF8(webhook's secret), body)`. The pattern to authenticate the webhook is similar to [how to secure webhooks in Github](https://docs.github.com/webhooks/securing/). If left out, null, or empty, the secret will not be changed. |
+
+<AccordionGroup>
+<Accordion title="authorizedEvents full type">
+
+```text
+{
+  everything?: boolean,
+  specificEvents?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether this webhook is enabled or not |
+| `automaticRedelivery` | `boolean \| null` | No | If true, BTCPay Server will retry to redeliver any failed delivery after 10 seconds, 1 minutes and up to 6 times after 10 minutes. |
+| `url` | `string \| null` | No | The endpoint where BTCPay Server will make the POST request with the webhook body |
+| `authorizedEvents` | `object \| null` | No | Which event should be received by this endpoint |
+| `id` | `string \| null` | No | The id of the webhook |
+
+<AccordionGroup>
+<Accordion title="authorizedEvents full type">
+
+```text
+{
+  everything?: boolean | null,
+  specificEvents?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

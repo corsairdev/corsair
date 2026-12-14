@@ -1,0 +1,140 @@
+---
+title: "Mattermost API: Reactions"
+sidebarTitle: "Reactions"
+description: "Mattermost API reference for Reactions: 3 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`reactions.delete`
+
+Deletes a reaction made by a user from the given post.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.reactions.delete({ user_id: 'hawos4dqtby53pd64o4a4cmeoo', post_id: 'hawos4dqtby53pd64o4a4cmeoo', emoji_name: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | ID of the user |
+| `post_id` | `string` | Yes | ID of the post |
+| `emoji_name` | `string` | Yes | emoji name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`reactions.list`
+
+Get a list of reactions made by all users to a given post.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.reactions.list({ post_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | ID of a post |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  user_id?: string | null,
+  post_id?: string | null,
+  emoji_name?: string | null,
+  create_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## saveReaction
+
+`reactions.saveReaction`
+
+Create a reaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mattermost.api.reactions.saveReaction({ create_at: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | No | The ID of the user that made this reaction |
+| `post_id` | `string` | No | The ID of the post to which this reaction was made |
+| `emoji_name` | `string` | No | The name of the emoji that was used for this reaction |
+| `create_at` | `number` | No | The time in milliseconds this reaction was made |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  user_id?: string | null,
+  post_id?: string | null,
+  emoji_name?: string | null,
+  create_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

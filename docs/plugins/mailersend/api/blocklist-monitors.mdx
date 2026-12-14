@@ -1,0 +1,319 @@
+---
+title: "MailerSend API: Blocklist Monitors"
+sidebarTitle: "Blocklist Monitors"
+description: "MailerSend API reference for Blocklist Monitors: 5 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`blocklistMonitors.create`
+
+Create a new blocklist monitor. Requires `address` in the body; returns the record: `id`, `name`, `address`, `type`, `in_progress`, `notify` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.blocklistMonitors.create({ address: '192.0.2.10', name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Domain name, IP address, or CIDR block (e.g. `192.0.2.0/24`). Domains must be verified sending domains on the account; trial domains cannot be monitored. IPv4 addresses and ranges that include MailerSend shared sending IPs cannot be monitored. IPv4 CIDR: `/24`–`/32`. IPv6 CIDR: `/120`–`/128`. Each address can only be monitored once. Limits: Max: `255` chars |
+| `name` | `string` | No | Display name. Defaults to the address value. Limits: Max: `255` chars |
+| `notify` | `boolean` | No | Whether to send notifications when a blocklist hit is detected. |
+| `notify_email` | `string` | No | Email address to notify. Limits: Valid email. Max: `255`. Required if `notify` is `true` and `notify_address` is absent. |
+| `notify_address` | `string` | No | Webhook URL to notify. Limits: Valid URL. Max: `500`. Required if `notify` is `true` and `notify_email` is absent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  type?: string | null,
+  in_progress?: boolean | null,
+  notify?: boolean | null,
+  blocklisted?: any | null,
+  last_checks_count?: any | null,
+  last_check?: any | null,
+  next_check?: any | null,
+  has_children?: boolean | null,
+  forwards?: {
+    id?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`blocklistMonitors.delete`
+
+Delete a blocklist monitor. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.blocklistMonitors.delete({ monitor_id: '9dnxr7qvdqg6pm0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`blocklistMonitors.get`
+
+Retrieve information about a specific blocklist monitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.blocklistMonitors.get({ monitor_id: '9dnxr7qvdqg6pm0e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  type?: string | null,
+  in_progress?: boolean | null,
+  notify?: boolean | null,
+  blocklisted?: number | null,
+  last_checks_count?: number | null,
+  last_check?: string | null,
+  next_check?: string | null,
+  has_children?: boolean | null,
+  forwards?: {
+    id?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  hits?: {
+    blocklist_host?: string | null,
+    address?: string | null,
+    listed_at?: string | null,
+    delisted_at?: any | null,
+    last_checked_at?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`blocklistMonitors.list`
+
+Retrieve a list of your blocklist monitors.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.blocklistMonitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Default: `25` Limits: Min: `1`, Max: `100` |
+| `page` | `number` | No | Limits: Min: `1` |
+| `query` | `string` | No | Search by name or address Limits: Max: `255` chars |
+| `sort_by` | `string` | No | Default: `created_at` Limits: `name`, `address`, `created_at`, `updated_at`, `blocklisted` |
+| `order` | `string` | No | Default: `desc` Limits: `asc`, `desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  type?: string | null,
+  in_progress?: boolean | null,
+  notify?: boolean | null,
+  blocklisted?: number | null,
+  last_checks_count?: number | null,
+  last_check?: string | null,
+  next_check?: string | null,
+  has_children?: boolean | null,
+  forwards?: {
+    id?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`blocklistMonitors.update`
+
+Update an existing blocklist monitor. Takes `name`, `notify`, `notify_email`, `notify_address` in the body; returns the record: `id`, `name`, `address`, `type`, `in_progress`, `notify` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.blocklistMonitors.update({ monitor_id: '9dnxr7qvdqg6pm0e', name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `name` | `string` | No | New display name. Limits: Max: `255` chars |
+| `notify` | `boolean` | No | Enable or disable notifications. |
+| `notify_email` | `string` | No | Email address to notify. Limits: Valid email. Max: `255`. Required if `notify` is `true` and `notify_address` is absent. |
+| `notify_address` | `string` | No | Webhook URL to notify. Limits: Valid URL. Max: `500`. Required if `notify` is `true` and `notify_email` is absent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  type?: string | null,
+  in_progress?: boolean | null,
+  notify?: boolean | null,
+  blocklisted?: number | null,
+  last_checks_count?: number | null,
+  last_check?: string | null,
+  next_check?: string | null,
+  has_children?: boolean | null,
+  forwards?: {
+    id?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

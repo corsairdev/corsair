@@ -1,0 +1,127 @@
+---
+title: "Microsoft Fabric API: Operations"
+sidebarTitle: "Operations"
+description: "Microsoft Fabric API reference for Operations: 2 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getResult
+
+`operations.getResult`
+
+Returns the result of the long running operation. Pass the `operationId` a long-running call answered with (`{ status: "Running", operationId }`), once operations.getState says Succeeded.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.operations.getResult({ operationId: '431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string` | Yes | The operation ID |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | any | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getState
+
+`operations.getState`
+
+Returns the current state of the long running operation. Once the operation status is 'Succeeded' use the Get Operation Result API to retrieve the result. Pass the `operationId` a long-running call answered with (`{ status: "Running", operationId }`).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.operations.getState({ operationId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string` | Yes | The operation ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  createdTimeUtc?: string | null,
+  lastUpdatedTimeUtc?: string | null,
+  percentComplete?: number | null,
+  error?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null,
+    requestId?: string | null,
+    moreDetails?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null
+    }[] | null,
+    isRetriable?: boolean | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,501 @@
+---
+title: "Plaid API: User"
+sidebarTitle: "User"
+description: "Plaid API reference for User: 8 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`user.create`
+
+Create user (POST /user/create).
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.user.create({ client_user_id: 'your-db-id-3b24110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plaidNewUserApiEnabled` | `boolean` | No | The HTTP header used in API requests to determine which set of User APIs to invoke: the legacy CRA version or the new User API version. |
+| `client_user_id` | `string` | Yes | A unique ID representing the end user. Maximum of 128 characters. Typically this will be a user ID number from your application. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`. |
+| `identity` | `object \| null` | No | The identity fields associated with a user. For a user to be eligible for a Plaid Check Consumer Report, all fields are required except `id_numbers`. Providing a partial SSN is strongly recommended, and improves the accuracy of matching user records during compliance processes such as file disclosure, dispute, or security freeze requests. If creating a report that will be shared with GSEs such as Fannie or Freddie, a full Social Security Number must be provided via the `id_numbers` field. |
+| `end_customer` | `string` | No | A unique ID representing a CRA reseller's end customer. Maximum of 128 characters. |
+| `consumer_report_user_identity` | `object \| null` | No | This field is only used by integrations created before December 10, 2025. All other integrations must use the `identity` object instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). To create a Plaid Check Consumer Report for a user when using a `user_token`, this field must be present. If this field is not provided during user token creation, you can add it to the user later by calling `/user/update`. Once the field has been added to the user, you will be able to call `/link/token/create` with a non-empty `consumer_report_permissible_purpose` (which will automatically create a Plaid Check Consumer Report), or call `/cra/check_report/create` for that user. |
+| `with_upgraded_user` | `boolean` | No | If your integration with the User API predates December 10, 2025, set this field to `true` to opt into the [New User APIs](https://plaid.com/docs/api/users/user-apis/). When enabled, you can use the `identity` field instead of `consumer_report_user_identity`. |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  name?: {
+    given_name: string,
+    family_name: string
+  } | null,
+  date_of_birth?: string | null,
+  emails?: {
+    data: string,
+    primary: boolean
+  }[],
+  phone_numbers?: {
+    data: string,
+    primary: boolean
+  }[],
+  addresses?: {
+    street_1?: string | null,
+    street_2?: string | null,
+    city?: string | null,
+    region?: string | null,
+    country: string,
+    postal_code?: string | null,
+    primary: boolean
+  }[],
+  id_numbers?: (
+    {
+      value: string,
+      type: ar_dni | au_drivers_license | au_passport | br_cpf | ca_sin | cl_run | cn_resident_card | co_nit | dk_cpr | eg_national_id | es_dni | es_nie | hk_hkid | in_pan | in_epic | it_cf | jo_civil_id | jp_my_number | ke_huduma_namba | kw_civil_id | mx_curp | mx_rfc | my_nric | ng_nin | nz_drivers_license | om_civil_id | ph_psn | pl_pesel | ro_cnp | sa_national_id | se_pin | sg_nric | tr_tc_kimlik | us_ssn | us_ssn_last_4 | za_smart_id
+    } | null
+  )[]
+} | null
+```
+</Accordion>
+
+<Accordion title="consumer_report_user_identity full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  phone_numbers: string[],
+  emails: string[],
+  ssn_full?: string | null,
+  ssn_last_4?: string | null,
+  date_of_birth: string | null,
+  primary_address: {
+    city: string | null,
+    region: string | null,
+    street: string | null,
+    postal_code: string | null,
+    country: string | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_token` | `string \| null` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `user_id` | `string \| null` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## get
+
+`user.get`
+
+Retrieve user identity and information.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.user.get({ user_id: 'usr_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plaidNewUserApiEnabled` | `boolean` | No | The HTTP header used in API requests to determine which set of User APIs to invoke: the legacy CRA version or the new User API version. |
+| `user_id` | `string` | Yes | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `user_id` | `string \| null` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `client_user_id` | `string \| null \| null` | No | Client provided user ID. |
+| `created_at` | `string \| null` | No | Timestamp of user creation. |
+| `updated_at` | `string \| null` | No | Timestamp of last user update. |
+| `identity` | `object \| null` | No | The identity fields associated with a user. For a user to be eligible for a Plaid Check Consumer Report, all fields are required except `id_numbers`. Providing a partial SSN is strongly recommended, and improves the accuracy of matching user records during compliance processes such as file disclosure, dispute, or security freeze requests. If creating a report that will be shared with GSEs such as Fannie or Freddie, a full Social Security Number must be provided via the `id_numbers` field. |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  name?: {
+    given_name?: string | null,
+    family_name?: string | null
+  } | null | null,
+  date_of_birth?: string | null | null,
+  emails?: {
+    data?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  phone_numbers?: {
+    data?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  addresses?: {
+    street_1?: string | null | null,
+    street_2?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    country?: string | null,
+    postal_code?: string | null | null,
+    primary?: boolean | null
+  }[] | null,
+  id_numbers?: (
+    {
+      value?: string | null,
+      type?: string | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items.associate
+
+`user.items.associate`
+
+Associate Items to a User.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.user.items.associate({
+	user_id: 'usr_abc123',
+	item_ids: ['eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `item_ids` | `string[]` | Yes | An array of `item_id`s to be associated with the `user_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## items.get
+
+`user.items.get`
+
+Get Items associated with a User.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.user.items.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_token` | `string` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  item_id?: string | null,
+  institution_id?: string | null | null,
+  institution_name?: string | null | null,
+  webhook?: string | null | null,
+  auth_method?: string | null | null,
+  error?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null
+  } | null | null,
+  available_products?: string[] | null,
+  billed_products?: string[] | null,
+  products?: string[] | null,
+  consented_products?: string[] | null,
+  consent_expiration_time?: string | null | null,
+  update_type?: string | null,
+  paired_item_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items.remove
+
+`user.items.remove`
+
+Remove Items from a User.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.user.items.remove({
+	item_ids: ['eVBnVMp7zdTJLkRNr33Rs6zr7KNJqBFL9DrE6'],
+	user_id: 'usr_7eH3WnF8Gvvk5JJ',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_token` | `string` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `item_ids` | `string[]` | Yes | An array of `item_id`s to be deleted. All Items for removal must be currently associated with the provided `user_id` or `user_token`. Otherwise, the entire operation will error and no Items will be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## products.terminate
+
+`user.products.terminate`
+
+Terminate products for a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.user.products.terminate({ user_id: 'usr_abc123', reason_code: 'FRAUD_FIRST_PARTY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `reason_code` | `FRAUD_FIRST_PARTY \| FRAUD_FALSE_IDENTITY \| FRAUD_ABUSE \| FRAUD_OTHER \| FRAUD_TRANSACTION \| CONSUMER_LOAN_PAID_OFF \| CONSUMER_ACCOUNT_CLOSED \| CONSUMER_CHARGE_OFF \| CONSUMER_PAYMENT_METHOD_SWITCHED \| USER_OFFBOARDING \| DUPLICATE_ITEM \| BILLING_TERMINATION \| OTHER` | Yes | The reason for terminating products. `FRAUD_FIRST_PARTY`: The end user who owns the connected bank account committed fraud using their real identity `FRAUD_FALSE_IDENTITY`: The connection was created using a false or stolen identity `FRAUD_ABUSE`: The end user is abusing the client's service or platform (for example, automation or excessive retries) through their connected account `FRAUD_OTHER`: Fraud-related, but not covered by the specific fraud categories above; `reason_note` should clarify `FRAUD_TRANSACTION`: Fraud occurred at the transaction level, such as an unauthorized transaction, card testing, chargeback, ACH return, or dispute `CONSUMER_LOAN_PAID_OFF`: The end user paid off their loan and no longer needs the product `CONSUMER_ACCOUNT_CLOSED`: The end user closed their account with the client and no longer needs the product `CONSUMER_CHARGE_OFF`: The end user's account has been charged off `CONSUMER_PAYMENT_METHOD_SWITCHED`: The end user switched to a different payment method and no longer needs the product `USER_OFFBOARDING`: The user is offboarding from the client's service or platform `DUPLICATE_ITEM`: This Item is a duplicate of another active Item for the same user `BILLING_TERMINATION`: The client's billing or subscription relationship with the end user has ended `OTHER`: None of the above; `reason_note` should clarify |
+| `reason_note` | `string \| null` | No | Additional context or details about the reason for terminating user-based products. Personally identifiable information, such as an email address or phone number, should not be included in the `reason_note`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transferLimits.get
+
+`user.transferLimits.get`
+
+Retrieve a user's transfer limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.user.transferLimits.get({ user_id: 'usr_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guarantee_limits` | `object \| null` | No | The user's Guaranteed ACH debit limits. Daily, weekly, and monthly limits are configured ceilings, not remaining capacity. Each rolling limit is `null` when no ceiling is enabled for that window. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="guarantee_limits full type">
+
+```text
+{
+  transaction_limit?: {
+    value?: string | null,
+    iso_currency_code?: string | null
+  }& any | null,
+  daily_limit?: {
+    value?: string | null,
+    iso_currency_code?: string | null
+  } | null | null,
+  weekly_limit?: {
+    value?: string | null,
+    iso_currency_code?: string | null
+  } | null | null,
+  monthly_limit?: {
+    value?: string | null,
+    iso_currency_code?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`user.update`
+
+Update user information.
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.user.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plaidNewUserApiEnabled` | `boolean` | No | The HTTP header used in API requests to determine which set of User APIs to invoke: the legacy CRA version or the new User API version. |
+| `user_id` | `string` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `identity` | `object \| null` | No | The identity fields associated with a user. For a user to be eligible for a Plaid Check Consumer Report, all fields are required except `id_numbers`. Providing a partial SSN is strongly recommended, and improves the accuracy of matching user records during compliance processes such as file disclosure, dispute, or security freeze requests. If creating a report that will be shared with GSEs such as Fannie or Freddie, a full Social Security Number must be provided via the `id_numbers` field. |
+| `user_token` | `string` | No | The user token associated with the user for which data is being requested. This field is used only by customers with pre-existing integrations that already use the `user_token` field. All other customers should use the `user_id` instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `consumer_report_user_identity` | `object \| null` | No | This field is only used by integrations created before December 10, 2025. All other integrations must use the `identity` object instead. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). To create a Plaid Check Consumer Report for a user when using a `user_token`, this field must be present. If this field is not provided during user token creation, you can add it to the user later by calling `/user/update`. Once the field has been added to the user, you will be able to call `/link/token/create` with a non-empty `consumer_report_permissible_purpose` (which will automatically create a Plaid Check Consumer Report), or call `/cra/check_report/create` for that user. |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  name?: {
+    given_name: string,
+    family_name: string
+  } | null,
+  date_of_birth?: string | null,
+  emails?: {
+    data: string,
+    primary: boolean
+  }[],
+  phone_numbers?: {
+    data: string,
+    primary: boolean
+  }[],
+  addresses?: {
+    street_1?: string | null,
+    street_2?: string | null,
+    city?: string | null,
+    region?: string | null,
+    country: string,
+    postal_code?: string | null,
+    primary: boolean
+  }[],
+  id_numbers?: (
+    {
+      value: string,
+      type: ar_dni | au_drivers_license | au_passport | br_cpf | ca_sin | cl_run | cn_resident_card | co_nit | dk_cpr | eg_national_id | es_dni | es_nie | hk_hkid | in_pan | in_epic | it_cf | jo_civil_id | jp_my_number | ke_huduma_namba | kw_civil_id | mx_curp | mx_rfc | my_nric | ng_nin | nz_drivers_license | om_civil_id | ph_psn | pl_pesel | ro_cnp | sa_national_id | se_pin | sg_nric | tr_tc_kimlik | us_ssn | us_ssn_last_4 | za_smart_id
+    } | null
+  )[]
+} | null
+```
+</Accordion>
+
+<Accordion title="consumer_report_user_identity full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  phone_numbers: string[],
+  emails: string[],
+  ssn_full?: string | null,
+  ssn_last_4?: string | null,
+  date_of_birth: string | null,
+  primary_address: {
+    city: string | null,
+    region: string | null,
+    street: string | null,
+    postal_code: string | null,
+    country: string | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+

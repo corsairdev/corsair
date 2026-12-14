@@ -1,0 +1,184 @@
+---
+title: "La Growth Machine API: Manual Tasks"
+sidebarTitle: "Manual Tasks"
+description: "La Growth Machine API reference for Manual Tasks: 3 `lagrowthmachine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## completeCall
+
+`manualTasks.completeCall`
+
+Completes a call manual task of a campaign, as when you log the call outcome in the inbox. The task is marked as done and leaves the call inbox. The outcome (`callStatus`, and `tag` if given) is then applied to the lead asynchronously. The task must still be open: completing it twice fails with `This call task is already completed`. List the open tasks with *List manual tasks*. Your plan must include call tasks, otherwise the request fails with `403`. The task is completed as the member behind the call: by default the oldest admin of the workspace; with `x-lgm-workspace` on another of your workspaces, your own member there. There, your role must allow replying in the inbox, and editing leads when `tag` is sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.manualTasks.completeCall({ manualTaskId: '6650a1b2c3d4e5f6a7b8c960', callStatus: 'DECISIVE', tag: 'CALL_BOOKED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manualTaskId` | `string` | Yes | ID of the call manual task. |
+| `callStatus` | `DECISIVE \| UNREACHABLE` | Yes | `DECISIVE` if you reached the lead, `UNREACHABLE` otherwise. |
+| `tag` | `NOT_ACTIVATED \| SKIPPED \| ACTIVATED \| ENRICHED \| CONTACTED \| COMPLETED_WITHOUT_REPLY \| TO_QUALIFY \| UNSUBSCRIBED \| OUT_OF_OFFICE \| WRONG_TIMING \| INTERESTED \| NOT_INTERESTED \| CALL_BOOKED \| NEGOTIATING \| READY_TO_BUY \| CONVERTED \| WRONG_TARGET \| ALREADY_EQUIPPED` | No | Status to give the lead in the campaign. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  manualTaskId?: string | null,
+  callStatus?: string | null,
+  tag?: string | null,
+  status?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## completeMessage
+
+`manualTasks.completeMessage`
+
+Completes a custom message manual task: you provide the message that the campaign step will send to the lead. The message is stored on the pending campaign action, which is then released and sent by the campaign. The channel comes from the campaign step: * LinkedIn: `message` is the text sent. `subject`, `cc`, `bcc` and `attachments` are ignored. * Email: `message` is the HTML body, `subject` the subject; `cc`, `bcc` and `attachments` are optional. Other custom message tasks of the same lead for the same campaign step are removed. When the task is a LinkedIn invitation note (`inviteNote: true` in *List manual tasks*), `message` is the note and cannot exceed `inviteNoteMaxLength` characters (the limit of the identity's LinkedIn account, for example 300): a longer note fails with `400`. Your plan must include personalized messages, otherwise the request fails with `403`. The task is completed as the member behind the call: by default the oldest admin of the workspace; with `x-lgm-workspace` on another of your workspaces, your own member there, whose role must allow replying in the inbox.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.manualTasks.completeMessage({ manualTaskId: '6650a1b2c3d4e5f6a7b8c961', message: 'Hi John, congrats on the new role at Acme!' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manualTaskId` | `string` | Yes | ID of the custom message manual task. |
+| `message` | `string` | Yes | Message to send. Plain text for LinkedIn, HTML for email. |
+| `subject` | `string` | No | Email subject (email steps only). |
+| `cc` | `string` | No | Comma-separated CC recipients (email steps only). |
+| `bcc` | `string` | No | Comma-separated BCC recipients (email steps only). |
+| `attachments` | `object[]` | No | Files attached to the email (email steps only). |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  name: string,
+  size: number,
+  status: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  manualTaskId?: string | null,
+  status?: string | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`manualTasks.list`
+
+Lists the open manual tasks of your running campaigns, oldest first: the call tasks and the custom message tasks waiting for you. Complete them with *Complete call manual task* and *Complete message manual task*, using `manualTaskId`. Snoozed tasks, tasks of paused or finished campaigns and tasks already completed are not listed. ### Your plan Call tasks need call tasks in your plan, custom message tasks need personalized messages. Without `type`, the types your plan does not include are left out; asking for one of them with `type` fails with `403`. ### Custom message tasks `channel` tells whether the message is sent on LinkedIn or by email. When `inviteNote` is `true`, the task is a LinkedIn invitation note: the message you send cannot exceed `inviteNoteMaxLength` characters. ### Pagination Up to `limit` tasks per page (25 by default, 100 max), from `skip`. `total` is the number of matching tasks. With `x-lgm-workspace` on another of your workspaces, your role there must give access to the inbox, and only the tasks of the identities assigned to you are listed.
+
+**Risk:** `read`
+
+```ts
+await corsair.lagrowthmachine.api.manualTasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `CALL \| CUSTOM_MESSAGE` | No | Only this type of task. |
+| `leadId` | `string` | No | Only the tasks of this lead. |
+| `campaignId` | `string` | No | Only the tasks of this campaign. A campaign that is not running returns no task. |
+| `skip` | `number` | No | Number of tasks to skip. |
+| `limit` | `number` | No | Page size. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  statusCode?: number | null,
+  data?: {
+    manualTaskId?: string | null,
+    type?: string | null,
+    channel?: string | null | null,
+    inviteNote?: boolean | null,
+    inviteNoteMaxLength?: number | null | null,
+    createdAt?: string | null,
+    leadId?: string | null,
+    campaignId?: string | null,
+    campaignName?: string | null,
+    identityId?: string | null,
+    conversationId?: string | null,
+    lead?: {
+      firstname?: string | null,
+      lastname?: string | null,
+      companyName?: string | null,
+      jobTitle?: string | null,
+      phone?: string | null,
+      companyPhone?: string | null,
+      proEmail?: string | null,
+      linkedinUrl?: string | null
+    } | null | null
+  }[] | null,
+  total?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

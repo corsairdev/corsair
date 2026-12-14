@@ -1,0 +1,202 @@
+---
+title: "Pinterest API: Advanced Auction"
+sidebarTitle: "Advanced Auction"
+description: "Pinterest API reference for Advanced Auction: 2 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getItems
+
+`advancedAuction.getItems`
+
+Get the bid options for a batch of retail catalog items. The catalog must be owned by the "operation user_account". See detailed documentation here. By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.advancedAuction.getItems({
+	catalog_id: '4836859046874',
+	items: [{ country: 'AD', item_id: '111111111', language: 'AM' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `catalog_id` | `string` | Yes | Catalog id pertaining to the retail item |
+| `items` | `object[]` | Yes | A list of retail catalog items to fetch bid options for |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+  item_id: string,
+  language: AM | AR | AZ | BG | BN | BS | CA | CS | DA | DV | DZ | DE | EL | EN | ES | ET | FA | FI | FR | HE | HI | HR | HU | HY | ID | IN | IS | IT | IW | JA | KA | KM | KO | LO | LT | LV | MK | MN | MS | MY | NB | NE | NL | NO | PL | PT | RO | RU | SK | SL | SQ | SR | SV | TL | UK | VI | TE | TH | TR | XX | ZH
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string \| null` | No | Response object of item bid options |
+| `items` | `object[] \| null` | No | Array with item bid options |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  bid_options?: {
+    app_type_multipliers?: {
+      APP_TYPE?: string | null
+    } | null | null,
+    bid_in_micro_currency?: number | null | null,
+    placement_multipliers?: {
+      PLACEMENT?: string | null
+    } | null | null
+  } | null,
+  country?: string | null,
+  item_id?: string | null,
+  language?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitItems
+
+`advancedAuction.submitItems`
+
+This endpoint supports multiple operations on a set of one or more bid options (bid price and bid adjustments for targeting categories) for retail catalog items. These advanced auction settings are applied in campaigns using objective_type `CATALOG_SALES` and ad groups using bid_strategy_type `MAX_BID`. The catalog must be owned by the "operation user_account". See detailed documentation here. By default, the "operation user_account" is the token user_account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.advancedAuction.submitItems({
+	catalog_id: '4836859046874',
+	items: [{
+		country: 'AD',
+		item_id: '111111111',
+		language: 'AM',
+		bid_options: {},
+		operation: 'UPSERT',
+		update_mask: ['BID'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `catalog_id` | `string` | Yes | Catalog id pertaining to all items |
+| `items` | `object[]` | Yes | Array of item bid option operations |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    bid_options: {
+      app_type_multipliers?: {
+        APP_TYPE?: android_mobile | android_tablet | ipad | iphone | web | web_mobile
+      } | null,
+      bid_in_micro_currency?: number | null,
+      placement_multipliers?: {
+        PLACEMENT?: SEARCH | BROWSE | RELATED_PINS
+      } | null
+    },
+    country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+    errors?: {
+      code?: number,
+      message?: string
+    }[],
+    item_id: string,
+    language: AM | AR | AZ | BG | BN | BS | CA | CS | DA | DV | DZ | DE | EL | EN | ES | ET | FA | FI | FR | HE | HI | HR | HU | HY | ID | IN | IS | IT | IW | JA | KA | KM | KO | LO | LT | LV | MK | MN | MS | MY | NB | NE | NL | NO | PL | PT | RO | RU | SK | SL | SQ | SR | SV | TL | UK | VI | TE | TH | TR | XX | ZH,
+    operation: UPSERT,
+    update_mask: (BID | APP_TYPE_BID_MULTIPLIER_SET | PLACEMENT_BID_MULTIPLIER_SET)[] | null
+  } | {
+    country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+    errors?: {
+      code?: number,
+      message?: string
+    }[],
+    item_id: string,
+    language: AM | AR | AZ | BG | BN | BS | CA | CS | DA | DV | DZ | DE | EL | EN | ES | ET | FA | FI | FR | HE | HI | HR | HU | HY | ID | IN | IS | IT | IW | JA | KA | KM | KO | LO | LT | LV | MK | MN | MS | MY | NB | NE | NL | NO | PL | PT | RO | RU | SK | SL | SQ | SR | SV | TL | UK | VI | TE | TH | TR | XX | ZH,
+    operation: DELETE
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string \| null` | No | Catalog id pertaining to all items |
+| `items` | `object[] \| null` | No | Array of advanced auction processed items |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    bid_options?: {
+      app_type_multipliers?: {
+        APP_TYPE?: string | null
+      } | null | null,
+      bid_in_micro_currency?: number | null | null,
+      placement_multipliers?: {
+        PLACEMENT?: string | null
+      } | null | null
+    } | null,
+    country?: string | null,
+    errors?: {
+      code?: number | null,
+      message?: string | null
+    }[] | null,
+    item_id?: string | null,
+    language?: string | null,
+    operation?: string | null,
+    update_mask?: string[] | null | null
+  } | {
+    country?: string | null,
+    errors?: {
+      code?: number | null,
+      message?: string | null
+    }[] | null,
+    item_id?: string | null,
+    language?: string | null,
+    operation?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

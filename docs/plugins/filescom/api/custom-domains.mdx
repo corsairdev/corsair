@@ -1,0 +1,295 @@
+---
+title: "Files.com API: Custom Domains"
+sidebarTitle: "Custom Domains"
+description: "Files.com API reference for Custom Domains: 6 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## allocateIps.create
+
+`customDomains.allocateIps.create`
+
+Allocate dedicated IP addresses to this Custom Domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.customDomains.allocateIps.create({ id: 1, count: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Custom Domain ID. |
+| `count` | `1 \| 2` | Yes | Number of dedicated IP addresses to allocate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Custom Domain ID. |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for the default workspace). |
+| `available_to_all_workspaces` | `boolean \| null` | No | Allow all workspaces to use this default-workspace Custom Domain. |
+| `outbound_ip_addresses` | `string[] \| null` | No | Eligible public IP addresses for Remote Server outbound connections. Empty when this Custom Domain is not eligible for outbound selection. |
+| `domain` | `string \| null` | No | Customer-owned domain name. |
+| `destination` | `string \| null` | No | Where this custom domain routes. Can be `site_alias`, `public_hosting`, `s3_endpoint`, `file_content`, or `unassigned` (not routing traffic). Each Site can have one File Content domain in its default workspace. It applies to the whole Site and uses the Site's existing dedicated HTTPS IPs. Set to `unassigned` automatically when a bound `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason. |
+| `dns_status` | `string \| null` | No | Current DNS verification status. |
+| `ssl_certificate_id` | `number \| null` | No | Current SSL certificate ID. |
+| `brick_managed` | `boolean \| null` | No | Is this domain's SSL certificate automatically managed and renewed by Files.com? |
+| `folder_behavior_id` | `number \| null` | No | Public Hosting behavior ID when this domain routes to a specific Public Hosting behavior. Preserved as historical context when `destination` becomes `unassigned`. |
+| `ip_addresses` | `string[] \| null` | No | Dedicated public IP addresses allocated to this Custom Domain. |
+| `created_at` | `string \| null` | No | When this Custom Domain was created. |
+| `updated_at` | `string \| null` | No | When this Custom Domain was last updated. |
+
+
+
+---
+
+## create
+
+`customDomains.create`
+
+Create Custom Domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.customDomains.create({ domain: 'files.northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available_to_all_workspaces` | `boolean` | No | Allow all workspaces to use this default-workspace Custom Domain. |
+| `workspace_id` | `number` | No | Workspace ID (0 for the default workspace). |
+| `destination` | `site_alias \| public_hosting \| s3_endpoint \| unassigned \| file_content` | No | Where this custom domain routes. Can be `site_alias`, `public_hosting`, `s3_endpoint`, `file_content`, or `unassigned` (not routing traffic). Each Site can have one File Content domain in its default workspace. It applies to the whole Site and uses the Site's existing dedicated HTTPS IPs. Set to `unassigned` automatically when a bound `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason. |
+| `folder_behavior_id` | `number` | No | Public Hosting behavior ID when this domain routes to a specific Public Hosting behavior. Preserved as historical context when `destination` becomes `unassigned`. |
+| `ssl_certificate_id` | `number` | No | Current SSL certificate ID. |
+| `domain` | `string` | Yes | Customer-owned domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Custom Domain ID. |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for the default workspace). |
+| `available_to_all_workspaces` | `boolean \| null` | No | Allow all workspaces to use this default-workspace Custom Domain. |
+| `outbound_ip_addresses` | `string[] \| null` | No | Eligible public IP addresses for Remote Server outbound connections. Empty when this Custom Domain is not eligible for outbound selection. |
+| `domain` | `string \| null` | No | Customer-owned domain name. |
+| `destination` | `string \| null` | No | Where this custom domain routes. Can be `site_alias`, `public_hosting`, `s3_endpoint`, `file_content`, or `unassigned` (not routing traffic). Each Site can have one File Content domain in its default workspace. It applies to the whole Site and uses the Site's existing dedicated HTTPS IPs. Set to `unassigned` automatically when a bound `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason. |
+| `dns_status` | `string \| null` | No | Current DNS verification status. |
+| `ssl_certificate_id` | `number \| null` | No | Current SSL certificate ID. |
+| `brick_managed` | `boolean \| null` | No | Is this domain's SSL certificate automatically managed and renewed by Files.com? |
+| `folder_behavior_id` | `number \| null` | No | Public Hosting behavior ID when this domain routes to a specific Public Hosting behavior. Preserved as historical context when `destination` becomes `unassigned`. |
+| `ip_addresses` | `string[] \| null` | No | Dedicated public IP addresses allocated to this Custom Domain. |
+| `created_at` | `string \| null` | No | When this Custom Domain was created. |
+| `updated_at` | `string \| null` | No | When this Custom Domain was last updated. |
+
+
+
+---
+
+## delete
+
+`customDomains.delete`
+
+Delete Custom Domain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.customDomains.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Custom Domain ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customDomains.get`
+
+Show Custom Domain (GET /api/rest/v1/custom_domains/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.customDomains.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Custom Domain ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Custom Domain ID. |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for the default workspace). |
+| `available_to_all_workspaces` | `boolean \| null` | No | Allow all workspaces to use this default-workspace Custom Domain. |
+| `outbound_ip_addresses` | `string[] \| null` | No | Eligible public IP addresses for Remote Server outbound connections. Empty when this Custom Domain is not eligible for outbound selection. |
+| `domain` | `string \| null` | No | Customer-owned domain name. |
+| `destination` | `string \| null` | No | Where this custom domain routes. Can be `site_alias`, `public_hosting`, `s3_endpoint`, `file_content`, or `unassigned` (not routing traffic). Each Site can have one File Content domain in its default workspace. It applies to the whole Site and uses the Site's existing dedicated HTTPS IPs. Set to `unassigned` automatically when a bound `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason. |
+| `dns_status` | `string \| null` | No | Current DNS verification status. |
+| `ssl_certificate_id` | `number \| null` | No | Current SSL certificate ID. |
+| `brick_managed` | `boolean \| null` | No | Is this domain's SSL certificate automatically managed and renewed by Files.com? |
+| `folder_behavior_id` | `number \| null` | No | Public Hosting behavior ID when this domain routes to a specific Public Hosting behavior. Preserved as historical context when `destination` becomes `unassigned`. |
+| `ip_addresses` | `string[] \| null` | No | Dedicated public IP addresses allocated to this Custom Domain. |
+| `created_at` | `string \| null` | No | When this Custom Domain was created. |
+| `updated_at` | `string \| null` | No | When this Custom Domain was last updated. |
+
+
+
+---
+
+## list
+
+`customDomains.list`
+
+List Custom Domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.customDomains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `id` or `available_to_all_workspaces`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `workspace_id`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  workspace_id?: number | null,
+  available_to_all_workspaces?: boolean | null,
+  outbound_ip_addresses?: string[] | null,
+  domain?: string | null,
+  destination?: string | null,
+  dns_status?: string | null,
+  ssl_certificate_id?: number | null,
+  brick_managed?: boolean | null,
+  folder_behavior_id?: number | null,
+  ip_addresses?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customDomains.update`
+
+Update Custom Domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.customDomains.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Custom Domain ID. |
+| `available_to_all_workspaces` | `boolean` | No | Allow all workspaces to use this default-workspace Custom Domain. |
+| `workspace_id` | `number` | No | Workspace ID (0 for the default workspace). |
+| `destination` | `site_alias \| public_hosting \| s3_endpoint \| unassigned \| file_content` | No | Where this custom domain routes. Can be `site_alias`, `public_hosting`, `s3_endpoint`, `file_content`, or `unassigned` (not routing traffic). Each Site can have one File Content domain in its default workspace. It applies to the whole Site and uses the Site's existing dedicated HTTPS IPs. Set to `unassigned` automatically when a bound `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason. |
+| `folder_behavior_id` | `number` | No | Public Hosting behavior ID when this domain routes to a specific Public Hosting behavior. Preserved as historical context when `destination` becomes `unassigned`. |
+| `ssl_certificate_id` | `number` | No | Current SSL certificate ID. |
+| `domain` | `string` | No | Customer-owned domain name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Custom Domain ID. |
+| `workspace_id` | `number \| null` | No | Workspace ID (0 for the default workspace). |
+| `available_to_all_workspaces` | `boolean \| null` | No | Allow all workspaces to use this default-workspace Custom Domain. |
+| `outbound_ip_addresses` | `string[] \| null` | No | Eligible public IP addresses for Remote Server outbound connections. Empty when this Custom Domain is not eligible for outbound selection. |
+| `domain` | `string \| null` | No | Customer-owned domain name. |
+| `destination` | `string \| null` | No | Where this custom domain routes. Can be `site_alias`, `public_hosting`, `s3_endpoint`, `file_content`, or `unassigned` (not routing traffic). Each Site can have one File Content domain in its default workspace. It applies to the whole Site and uses the Site's existing dedicated HTTPS IPs. Set to `unassigned` automatically when a bound `public_hosting` folder behavior is deleted, and can be set manually via the API for any reason. |
+| `dns_status` | `string \| null` | No | Current DNS verification status. |
+| `ssl_certificate_id` | `number \| null` | No | Current SSL certificate ID. |
+| `brick_managed` | `boolean \| null` | No | Is this domain's SSL certificate automatically managed and renewed by Files.com? |
+| `folder_behavior_id` | `number \| null` | No | Public Hosting behavior ID when this domain routes to a specific Public Hosting behavior. Preserved as historical context when `destination` becomes `unassigned`. |
+| `ip_addresses` | `string[] \| null` | No | Dedicated public IP addresses allocated to this Custom Domain. |
+| `created_at` | `string \| null` | No | When this Custom Domain was created. |
+| `updated_at` | `string \| null` | No | When this Custom Domain was last updated. |
+
+
+
+---
+

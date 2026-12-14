@@ -1,0 +1,417 @@
+---
+title: "Snyk API: Packages"
+sidebarTitle: "Packages"
+description: "Snyk API reference for Packages: 2 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listIssues
+
+`packages.listIssues`
+
+Query issues for a specific package version identified by Package URL (purl). Snyk returns only direct vulnerabilities. Transitive vulnerabilities (from dependencies) are not returned because they can vary depending on context. For Maven packages, you can optionally include a checksum qualifier in the PURL to request checksum validation. The response will include metadata indicating whether the provided checksum matches Snyk's records. Vulnerabilities are always returned regardless of checksum match status; the validation metadata allows clients to interpret results appropriately.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.packages.listIssues({ purl: 'pkg:maven/com.fasterxml.woodstox/woodstox-core@5.0.0?checksum=sha1:ad9503c3e994a4f611a4892f2e67ac82df727086', org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purl` | `string` | Yes | A URI-encoded Package URL (purl). Supported purl types are apk, cargo, cocoapods, composer, conan, deb, gem, generic, golang, hex, maven, npm, nuget, pub, pypi, rpm, and swift. A version for the package is also required. Maven packages support an optional checksum qualifier to request checksum validation. When provided, the response will include checksum validation metadata indicating whether the package and checksum match records in Snyk's database. Checksum format: `algorithm:hex_value` (lowercase), for example `sha1:ad9503c3e994a4f611a4892f2e67ac82df727086`. Only one checksum is supported per request. Supported algorithms: md5, sha1, sha256, sha512. |
+| `org_id` | `string` | Yes | Unique identifier for an organization |
+| `offset` | `number` | No | Specify the number of results to skip before returning results. Must be greater than or equal to 0. Default is 0. |
+| `limit` | `number` | No | Specify the number of results to return. Must be greater than 0 and less than 1000. Default is 1000. |
+| `ignore_case` | `boolean` | No | Match package names and versions without regard to case. Accepts `true` or `false`; any other value is rejected with 400. When several stored package identifiers differ only by case, an exact match is preferred; otherwise the first identifier in bytewise order is used. Only that identifier is queried, so issues stored under its other case variants are not returned. Versions and vulnerable ranges are lowercased before comparison. Some ecosystems (for example RPM, npm, RubyGems and Debian) order mixed-case qualifiers case-sensitively, so this can both add and remove issues. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    coordinates?: {
+      remedies?: {
+        description?: string | null,
+        details?: {
+          upgrade_package?: string | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      representations?: (
+        {
+          resource_path?: string | null
+        } | {
+          package?: {
+            name?: string | null,
+            namespace?: string | null,
+            type?: string | null,
+            url?: string | null,
+            version?: string | null
+          } | null
+        }
+      )[] | null
+    }[] | null,
+    created_at?: string | null,
+    description?: string | null,
+    effective_severity_level?: string | null,
+    problems?: {
+      disclosed_at?: string | null,
+      discovered_at?: string | null,
+      id?: string | null,
+      source?: string | null,
+      updated_at?: string | null,
+      url?: string | null
+    }[] | null,
+    severities?: {
+      level?: string | null,
+      score?: number | null | null,
+      source?: string | null,
+      type?: string | null,
+      vector?: string | null | null,
+      version?: string | null
+    }[] | null,
+    slots?: {
+      disclosure_time?: string | null,
+      exploit_details?: {
+        maturity_levels?: {
+          format?: string | null,
+          level?: string | null,
+          type?: string | null
+        }[] | null,
+        sources?: string[] | null
+      } | null,
+      publication_time?: string | null,
+      references?: {
+        title?: string | null,
+        url?: string | null
+      }[] | null
+    } | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  match?: {
+    description?: string | null,
+    details?: {
+      checksum?: boolean | null | null,
+      name_version?: boolean | null
+    } | null,
+    input?: {
+      checksum?: string | null | null,
+      purl?: string | null
+    } | null,
+    matched?: {
+      purl?: string | null | null
+    } | null,
+    type?: string | null
+  } | null,
+  package?: {
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    url?: string | null,
+    version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIssuesForMany
+
+`packages.listIssuesForMany`
+
+This endpoint is currently restricted and is not available to all customers. Query issues for a batch of packages identified by Package URL (purl). Only direct vulnerabilities are returned; transitive vulnerabilities (from dependencies) are not included as they can vary depending on the context.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.packages.listIssuesForMany({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		attributes: {
+			purls: ['pkg:npm/lodash@4.17.21'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Unique identifier for an organization |
+| `ignore_case` | `boolean` | No | Match package names and versions without regard to case. Accepts `true` or `false`; any other value is rejected with 400. When several stored package identifiers differ only by case, an exact match is preferred; otherwise the first identifier in bytewise order is used. Only that identifier is queried, so issues stored under its other case variants are not returned. Versions and vulnerable ranges are lowercased before comparison. Some ecosystems (for example RPM, npm, RubyGems and Debian) order mixed-case qualifiers case-sensitively, so this can both add and remove issues. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    purls: string[]
+  },
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    coordinates?: {
+      remedies?: {
+        description?: string | null,
+        details?: {
+          upgrade_package?: string | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      representations?: (
+        {
+          resource_path?: string | null
+        } | {
+          package?: {
+            name?: string | null,
+            namespace?: string | null,
+            type?: string | null,
+            url?: string | null,
+            version?: string | null
+          } | null
+        }
+      )[] | null
+    }[] | null,
+    created_at?: string | null,
+    description?: string | null,
+    effective_severity_level?: string | null,
+    problems?: {
+      disclosed_at?: string | null,
+      discovered_at?: string | null,
+      id?: string | null,
+      source?: string | null,
+      updated_at?: string | null,
+      url?: string | null
+    }[] | null,
+    severities?: {
+      level?: string | null,
+      score?: number | null | null,
+      source?: string | null,
+      type?: string | null,
+      vector?: string | null | null,
+      version?: string | null
+    }[] | null,
+    slots?: {
+      disclosure_time?: string | null,
+      exploit_details?: {
+        maturity_levels?: {
+          format?: string | null,
+          level?: string | null,
+          type?: string | null
+        }[] | null,
+        sources?: string[] | null
+      } | null,
+      publication_time?: string | null,
+      references?: {
+        title?: string | null,
+        url?: string | null
+      }[] | null
+    } | null,
+    title?: string | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  errors?: {
+    code?: string | null,
+    detail?: string | null,
+    id?: string | null,
+    links?: {
+      about?: string | {
+        href?: string | null,
+        meta?: {
+        } | null
+      } | null
+    } | null,
+    meta?: {
+    } | null,
+    source?: {
+      parameter?: string | null,
+      pointer?: string | null
+    } | null,
+    status?: string | null,
+    title?: string | null
+  }[] | null,
+  packages?: Record<string, {
+    match?: {
+      description?: string | null,
+      details?: {
+        checksum?: boolean | null | null,
+        name_version?: boolean | null
+      } | null,
+      input?: {
+        checksum?: string | null | null,
+        purl?: string | null
+      } | null,
+      matched?: {
+        purl?: string | null | null
+      } | null,
+      type?: string | null
+    } | null,
+    package?: {
+      name?: string | null,
+      namespace?: string | null,
+      type?: string | null,
+      url?: string | null,
+      version?: string | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

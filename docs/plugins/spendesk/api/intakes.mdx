@@ -1,0 +1,346 @@
+---
+title: "Spendesk API: Intakes"
+sidebarTitle: "Intakes"
+description: "Spendesk API reference for Intakes: 4 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`intakes.create`
+
+Allowed Scopes: `experimental:intake:write` Create a new incoming invoice or credit note for a company's invoice inbox. This is step 3 of 3 in creating an intake from a document. `documentId` is required and comes from an earlier upload: create one with Create an intake file upload, send the file to the presigned URL, then poll Get an intake file upload status until it reports `ready` and returns the `documentId`. Idempotent retries. Send an optional `Idempotency-Key` header, any string of 1 to 255 characters such as your own system or ERP reference, to make a retry safe. Repeating a request with the same key for the same company returns `201` with the original intake and `alreadyExisted: true`, and creates nothing. The key is scoped to the company, so the same key sent by two companies creates two intakes, and it never expires. Once an intake is deleted, its key stays spent: retrying with it returns `409` rather than recreating the intake. Note that the request body is ignored when a key is reused: if you send the same key with a different invoice, you receive the first intake back and the new body is discarded. Use a new key for each genuinely different invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.intakes.create({
+	companyId: 'olal1n9o5bsbyb',
+	type: 'forwarded_invoice',
+	documentId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf',
+	supplier: { name: 'Marketing' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID. |
+| `idempotencyKey` | `string` | No | Optional idempotency key. Repeating a request with the same key for the same company returns the original resource instead of creating a second one. Any string of 1 to 255 characters, for example your own system or ERP reference. |
+| `assigneeId` | `string` | No | ID of the user to assign the intake to. |
+| `costCenterId` | `string` | No | ID of the cost center to associate with the intake. |
+| `currency` | `string \| string` | No | — |
+| `customFieldsAssociations` | `object[]` | No | Custom field associations to apply to the intake. |
+| `description` | `string` | No | Free-text description. |
+| `documentId` | `string` | Yes | ID of the uploaded document, returned by a `ready` intake file upload. |
+| `dueDate` | `string` | No | Invoice due date. In the ISO 8601 date-time format. |
+| `grossAmount` | `number \| number` | No | — |
+| `invoiceNumber` | `string` | No | Invoice number. |
+| `issueDate` | `string \| string` | No | — |
+| `lineItems` | `object[]` | No | Line items extracted from the invoice. Amounts are decimals in `currency`, as they appear on the document, not minor units. |
+| `netAmount` | `number` | No | Net amount, as a decimal in `currency` (12.5 means 12.50), not minor units. Reading the intake back returns it in minor units (or null when `currency` is missing or unsupported). |
+| `purchaseOrderId` | `string` | No | ID of the purchase order to link. Takes precedence over `purchaseOrderNumber`. The purchase order must exist, be open, and be visible to the assignee, otherwise the request is rejected. |
+| `purchaseOrderNumber` | `string` | No | Related purchase order number, in the format: `PO-123` or `123` (case insensitive). Ignored when `purchaseOrderId` is provided. |
+| `supplier` | `object` | Yes | — |
+| `type` | `forwarded_invoice \| forwarded_credit_note` | Yes | — |
+| `creditNoteNumber` | `string` | No | Credit note number. |
+
+<AccordionGroup>
+<Accordion title="customFieldsAssociations full type">
+
+```text
+{
+  customFieldId: string,
+  customFieldValueId: string | null,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  description: string,
+  quantity?: number | null,
+  taxAmount?: number | null,
+  taxRate?: number | null,
+  totalAmountWithoutTax?: number | null,
+  unitPriceWithoutTax?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="supplier full type">
+
+```text
+{
+  bic?: string,
+  iban?: string,
+  name: string,
+  registrationNumber?: string,
+  vatNumber?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    alreadyExisted?: boolean | null,
+    assigneeId?: string | null | null,
+    companyId?: string | null,
+    id?: string | null,
+    purchaseOrderId?: string | null | null,
+    status?: string | null,
+    type?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`intakes.get`
+
+Allowed Scopes: `experimental:intake:read` Returns a single intake by id: everything List intakes returns for it, plus the received files in `documents` — the invoice, credit note or receipt itself, and any companion file that arrived with it. This is the only endpoint that returns `documents`. Each `downloadUrl` is pre-signed and expires at most 3 hours after the response was issued. Intake data is cached for up to 55 minutes, so a link you receive may already be part-way through those 3 hours. Download promptly, and fetch the intake again for a fresh link rather than storing one. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 55 minutes to appear. A deleted intake is not a 404: it is still returned, with status `deleted`, and its documents can still be downloaded. A 404 means this company has no intake with that id. A 403 means either the token is not for `companyId`, or the Spendesk user the API key was created by is not a Controller, Administrator or Account Owner of that company.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.intakes.get({ companyId: 'olal1n9o5bsbyb', id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID. |
+| `id` | `string` | Yes | Intake ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    appUrl?: string | null,
+    assigneeId?: string | null | null,
+    companyId?: string | null,
+    correctsIntakeId?: string | null | null,
+    createdAt?: string | null,
+    creditNoteNumber?: string | null | null,
+    currency?: string | null | null,
+    documents?: {
+      downloadUrl?: string | null,
+      fileName?: string | null,
+      mimeType?: string | null
+    }[] | null,
+    dueDate?: string | null | null,
+    grossAmount?: number | null | null,
+    id?: string | null,
+    invoiceNumber?: string | null | null,
+    issueDate?: string | null | null,
+    lineItems?: {
+      description?: string | null,
+      quantity?: number | null | null,
+      taxAmount?: number | null | null,
+      taxRate?: number | null | null,
+      totalAmountWithoutTax?: number | null | null,
+      unitPriceWithoutTax?: number | null | null
+    }[] | null | null,
+    lineItemsSource?: string | null | null,
+    netAmount?: number | null | null,
+    netPayableAmount?: number | null | null,
+    payableId?: string | null | null,
+    purchaseOrderId?: string | null | null,
+    resultingDocument?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    source?: string | null | null,
+    stage?: string | null,
+    status?: string | null,
+    supplier?: {
+      id?: string | null | null,
+      name?: string | null | null
+    } | null | null,
+    type?: string | null,
+    updatedAt?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUploadStatus
+
+`intakes.getUploadStatus`
+
+Allowed Scopes: `experimental:intake:write` Returns the status of an intake file upload. This is step 2 of 3 in creating an intake from a document, after Create an intake file upload. A file is processed asynchronously once you have sent it to the presigned URL, so poll this endpoint until it leaves the `pending` state: - `pending`: the file has not been processed yet. Poll again after a few seconds. - `ready`: processing succeeded and `documentId` is returned. Pass it to Create an intake. - `failed`: processing failed and `reason` explains why. Create a new upload to try again. `documentId` is only present on a `ready` upload.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.intakes.getUploadStatus({ companyId: 'olal1n9o5bsbyb', uploadId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The company ID. |
+| `uploadId` | `string` | Yes | The upload ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  uploadId?: string | null
+} | {
+  documentId?: string | null,
+  status?: string | null,
+  uploadId?: string | null
+} | {
+  reason?: string | null,
+  status?: string | null,
+  uploadId?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`intakes.list`
+
+Allowed Scopes: `experimental:intake:read` Returns the company's intakes — supplier documents (invoices, credit notes, receipts) received by the company and being reviewed and processed — newest `createdAt` first, using forward-only cursor pagination: follow `meta.pagination.nextCursor` (or `nextUrl`) until `hasNextPage` is `false`. Filter by `ids`, by lifecycle (`stage` for the coarse view, `status` for the fine-grained one), and by created, updated, issued or due date ranges. Filters combine with AND; `stage` and `status` intersect. Deleted intakes only appear when asked for: include `deleted` in `status`, or `processed` in `stage`, which covers it. A combination that cannot match anything, such as `stage=linked` with `status=received`, returns an empty page rather than an error. The date filters come in two formats and are not interchangeable: - `createdAfter`, `createdBefore`, `updatedAfter` and `updatedBefore` select on an instant, so they take a full ISO 8601 date-time such as `2026-08-01T09:30:00Z`. - `issuedAfter`, `issuedBefore`, `dueAfter` and `dueBefore` select on a calendar date printed on the document, so they take `YYYY-MM-DD` such as `2026-08-01`, and include the whole of the day at each end. Sending one form where the other is expected fails validation with a 400. There is no filter on `type`. To list only invoices, or to leave receipts out, read `type` on each result and filter on your side. Each result is a summary without the received files. Get an intake returns the same fields plus `documents`. Intake data is cached for up to 2 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 2 hours to appear. A 403 means either the token is not for `companyId`, or the Spendesk user the API key was created by is not a Controller, Administrator or Account Owner of that company.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.intakes.list({ companyId: 'olal1n9o5bsbyb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Fetch a known set of intakes by id. |
+| `stage` | `(inInbox \| linked \| processed)[]` | No | Filter by lifecycle stage. Each stage matches its underlying statuses (see `stage`). Combined with `status` the two filters intersect. |
+| `status` | `(received \| assigned \| disputed \| refused \| deleted \| validating \| validated \| processed \| auto_linked \| manually_linked \| assignation_rejected \| supplier_disputed)[]` | No | Filter by fine-grained status. |
+| `createdAfter` | `string` | No | Only intakes with `createdAt` at or after this instant. An ISO 8601 date-time, e.g. `2026-08-01T09:30:00Z` — not a plain `YYYY-MM-DD`. |
+| `createdBefore` | `string` | No | Only intakes with `createdAt` at or before this instant. An ISO 8601 date-time, e.g. `2026-08-31T23:59:59Z` — not a plain `YYYY-MM-DD`. |
+| `updatedAfter` | `string` | No | Only intakes with `updatedAt` at or after this instant. An ISO 8601 date-time, e.g. `2026-08-01T09:30:00Z` — not a plain `YYYY-MM-DD`. |
+| `updatedBefore` | `string` | No | Only intakes with `updatedAt` at or before this instant. An ISO 8601 date-time, e.g. `2026-08-31T23:59:59Z` — not a plain `YYYY-MM-DD`. |
+| `issuedAfter` | `string` | No | Only intakes with `issueDate` on or after this date. A calendar date, `YYYY-MM-DD`, e.g. `2026-08-01` — not a date-time. |
+| `issuedBefore` | `string` | No | Only intakes with `issueDate` on or before this date, the whole day included. A calendar date, `YYYY-MM-DD`, e.g. `2026-08-31` — not a date-time. |
+| `dueAfter` | `string` | No | Only intakes with `dueDate` on or after this date. A calendar date, `YYYY-MM-DD`, e.g. `2026-08-01` — not a date-time. |
+| `dueBefore` | `string` | No | Only intakes with `dueDate` on or before this date, the whole day included. A calendar date, `YYYY-MM-DD`, e.g. `2026-08-31` — not a date-time. |
+| `limit` | `number` | No | Maximum number of intakes to return in one page. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as `meta.pagination.nextCursor` by a previous call. Omit to fetch the first page. |
+| `companyId` | `string` | Yes | Company ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    appUrl?: string | null,
+    assigneeId?: string | null | null,
+    companyId?: string | null,
+    correctsIntakeId?: string | null | null,
+    createdAt?: string | null,
+    creditNoteNumber?: string | null | null,
+    currency?: string | null | null,
+    dueDate?: string | null | null,
+    grossAmount?: number | null | null,
+    id?: string | null,
+    invoiceNumber?: string | null | null,
+    issueDate?: string | null | null,
+    netAmount?: number | null | null,
+    netPayableAmount?: number | null | null,
+    payableId?: string | null | null,
+    purchaseOrderId?: string | null | null,
+    resultingDocument?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    source?: string | null | null,
+    stage?: string | null,
+    status?: string | null,
+    supplier?: {
+      id?: string | null | null,
+      name?: string | null | null
+    } | null | null,
+    type?: string | null,
+    updatedAt?: string | null | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      hasNextPage?: boolean | null,
+      limit?: number | null,
+      nextCursor?: string | null | null,
+      nextUrl?: string | null | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

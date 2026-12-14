@@ -1,0 +1,147 @@
+---
+title: "Front API: Private Inboxes"
+sidebarTitle: "Private Inboxes"
+description: "Front API reference for Private Inboxes: 2 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`privateInboxes.create`
+
+Create a private inbox for a teammate. Required scope: `inboxes:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.privateInboxes.create({ teammate_id: 'tea_37j', name: 'Customer Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID |
+| `name` | `string` | Yes | The name of the inbox |
+| `custom_fields` | `object` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the inbox |
+| `name` | `string \| null` | No | Name of the inbox |
+| `is_private` | `boolean \| null` | No | Whether or not the inbox is individual |
+| `is_public` | `boolean \| null` | No | Whether or not the inbox is available to all members of a team by default |
+| `custom_fields` | `object \| null` | No | An object whose key is the `name` property defined for the custom field in the Front UI. The value of the key must use the same `type` specified for the custom field, as described in https://dev.frontapp.com/reference/custom-fields |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    teammates?: string | null,
+    conversations?: string | null,
+    channels?: string | null,
+    owner?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`privateInboxes.list`
+
+List the private inboxes of a teammate. Required scope: `inboxes:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.privateInboxes.list({ teammate_id: 'tea_37j' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      teammates?: string | null,
+      conversations?: string | null,
+      channels?: string | null,
+      owner?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  is_private?: boolean | null,
+  is_public?: boolean | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1107 @@
+{
+  "id": "judgeme",
+  "displayName": "Judge.me",
+  "description": "Read customer reviews, moderate reviews, manage widget settings and webhook subscriptions, and send review requests.",
+  "npmPackageName": "@corsair-dev/judgeme",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 33,
+    "webhooks": 1,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "shop_domain"]
+    }
+  ],
+  "api": [
+    {
+      "path": "judgeme.api.privateReplies.send",
+      "shortPath": "privateReplies.send",
+      "description": "Create. Judge.me POST /private_replies.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review_id",
+            "optional": false,
+            "type": "number",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "send_private_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "To indicate whether to send email to reviewer. Default is true"
+          },
+          {
+            "key": "private_reply",
+            "optional": false,
+            "type": "{ email_subject: string, email_body: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Judge.me accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.replies.create",
+      "shortPath": "replies.create",
+      "description": "Create. Judge.me POST /replies.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review_id",
+            "optional": false,
+            "type": "number",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "send_reply_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "To indicate whether to send email to reviewer. Default is `true`"
+          },
+          {
+            "key": "reply",
+            "optional": false,
+            "type": "{ content: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Judge.me accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.reviewers.get",
+      "shortPath": "reviewers.get",
+      "description": "Get. Judge.me GET /reviewers/{id}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Judge.me internal ID of the Reviewer. Set to `-1` and use `external_id` or `email` param to find Reviewer by external (Shopify) ID or by email of the Reviewer."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "number",
+            "description": "External (Shopify) ID of the resource. Note: this is NOT internal ID of Judge.me."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviewer",
+            "optional": true,
+            "type": "{ id?: number | null, email?: string | null, name?: string | null, phone?: string | null, tags?: string[] | null, accepts_marketing?: boolean | null, unsubscribed_at?: string | null, external_id?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.reviewers.requestData",
+      "shortPath": "reviewers.requestData",
+      "description": "Data Request. Judge.me POST /reviewers/data_request.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Judge.me accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.reviewers.update",
+      "shortPath": "reviewers.update",
+      "description": "Update. Judge.me PUT /reviewers/{id}.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Judge.me internal ID of the Reviewer. Set to `-1` and use `external_id` or `email` param to find Reviewer by external (Shopify) ID or by email of the Reviewer."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "number",
+            "description": "External (Shopify) ID of the resource. Note: this is NOT internal ID of Judge.me."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reviewer",
+            "optional": true,
+            "type": "{ id: number & number, email: string, name: string, phone?: string, accepts_marketing?: boolean, unsubscribed_at?: string, tags?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviewer",
+            "optional": true,
+            "type": "{ id?: number | null, email?: string | null, name?: string | null, phone?: string | null, tags?: string[] | null, accepts_marketing?: boolean | null, unsubscribed_at?: string | null, external_id?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.reviewRequests.send",
+      "shortPath": "reviewRequests.send",
+      "description": "Send a manual review request. Judge.me POST /api/orders/send_manual_review_request.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviewer_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reviewer_email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shopify_product_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "product_handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fulfilled_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "processed_at",
+            "optional": true,
+            "type": "string",
+            "description": "Optional send date in dd/mm/yyyy format. Blank uses the default schedule."
+          },
+          {
+            "key": "quantity",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "judgeme.api.reviews.count",
+      "shortPath": "reviews.count",
+      "description": "Count. Judge.me GET /reviews/count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviewer_id",
+            "optional": true,
+            "type": "number",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "number",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "1 | 2 | 3 | 4 | 5",
+            "description": "Only include reviews with this rating"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.reviews.create",
+      "shortPath": "reviews.create",
+      "description": "Create. Judge.me POST /reviews.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shop_domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain of the shop"
+          },
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "shopify | woocommerce | bigcommerce",
+            "description": "Platform of the shop"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number",
+            "description": "External (Shopify) ID of the Product. Note: this is NOT internal Product ID of Judge.me. If blank, the review is considered as a shop-level review."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reviewer_name_format",
+            "optional": true,
+            "type": "\"\" | last_initial | all_initials | anonymous",
+            "description": "How the `reviewers` want to show their name publicly. Default is showing full name. `Stores` can also choose how they want to display reviewer’s names in all reviews on their stores. When showing reviews, Judge.me will choose the most restrictive option between reviewer's option and store’s option. For example, if a reviewer set their display format as all_initials while the store sets the format as last_initial, we will show the reviewer’s name as all initials, which is J.S., not John S.."
+          },
+          {
+            "key": "rating",
+            "optional": false,
+            "type": "1 | 2 | 3 | 4 | 5"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cf_answers",
+            "optional": true,
+            "type": "{ cf_question_id: number, value: string }[]",
+            "description": "Answers to the shop's custom forms"
+          },
+          {
+            "key": "picture_urls",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "ip_addr",
+            "optional": true,
+            "type": "string",
+            "description": "IP address of the reviewer, used to display location of the review. If blank, Judge.me will use IP address that makes the API request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Judge.me accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.reviews.get",
+      "shortPath": "reviews.get",
+      "description": "Get. Judge.me GET /reviews/{id}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Judge.me internal ID of the Review"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review",
+            "optional": true,
+            "type": "{ id?: number | null, title?: string | null, body?: string | null, rating?: number | null, pinned?: boolean | null, product_external_id?: number | null, product_title?: string | null, product_handle?: string | null, reviewer?: { id?: number | null, email?: string | null, name?: string | null, phone?: string | null, tags?: string[] | null, accepts_marketing?: boolean | null, unsubscribed_at?: string | null, external_id?: number | null } | null, source?: string | null, curated?: string | null, hidden?: boolean | null, verified?: string | null, created_at?: string | null, updated_at?: string | null, ip_address?: string | null, has_published_pictures?: boolean | null, has_published_videos?: boolean | null, pictures?: { hidden?: boolean | null, urls?: { small?: string | null, compact?: string | null, huge?: string | null, original?: string | null } | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.reviews.list",
+      "shortPath": "reviews.list",
+      "description": "Index. Judge.me GET /reviews.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "For pagination"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "For pagination"
+          },
+          {
+            "key": "reviewer_id",
+            "optional": true,
+            "type": "number",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "number",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "1 | 2 | 3 | 4 | 5",
+            "description": "Only include reviews with this rating"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reviews",
+            "optional": true,
+            "type": "{ id?: number | null, title?: string | null, body?: string | null, rating?: number | null, pinned?: boolean | null, product_external_id?: number | null, product_title?: string | null, product_handle?: string | null, reviewer?: { id?: number | null, email?: string | null, name?: string | null, phone?: string | null, tags?: string[] | null, accepts_marketing?: boolean | null, unsubscribed_at?: string | null, external_id?: number | null } | null, source?: string | null, curated?: string | null, hidden?: boolean | null, verified?: string | null, created_at?: string | null, updated_at?: string | null, ip_address?: string | null, has_published_pictures?: boolean | null, has_published_videos?: boolean | null, pictures?: { hidden?: boolean | null, urls?: { small?: string | null, compact?: string | null, huge?: string | null, original?: string | null } | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.reviews.update",
+      "shortPath": "reviews.update",
+      "description": "Update. Judge.me PUT /reviews/{id}.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Judge.me internal ID of the Review"
+          },
+          {
+            "key": "curated",
+            "optional": true,
+            "type": "string",
+            "description": "value is either ok or spam: ok is for publish reviews, spam is for hide review"
+          },
+          {
+            "key": "hidden",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the review is archived (moved to the Archived tab in the Reviews dashboard). An archived review is never published on the storefront, so the two fields move together: - `hidden: true` on its own also sets **curated** to `spam`. - `curated: \"ok\"` on its own also sets **hidden** to `false`. - Sending `hidden: true` together with `curated: \"ok\"` is contradictory and returns a 422."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.settings.get",
+      "shortPath": "settings.get",
+      "description": "Index. Judge.me GET /settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "setting_keys[]",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of keys of settings"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{} | null",
+            "description": "An key-value-pair object whose keys are setting keys, values are the value of each setting"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.shops.delete",
+      "shortPath": "shops.delete",
+      "description": "Uninstall shop from Judge.me. Judge.me DELETE /shops.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.shops.get",
+      "shortPath": "shops.get",
+      "description": "Get current shop's info. Judge.me GET /shops/info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.shops.update",
+      "shortPath": "shops.update",
+      "description": "Update current shop. Judge.me PUT /shops.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create. Judge.me POST /webhooks.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ key: widget/settings/updated | widget/review_widget/updated | widget/preview_badge/updated | widget/all_reviews_count/updated | widget/all_reviews_rating/updated | widget/shop_reviews_count/updated | widget/shop_reviews_rating/updated | widget/verified_badge/updated | widget/all_reviews_page/updated | widget/featured_carousel/updated | widget/reviews_tab/updated | widget/html_miracle/updated | review/created | review/updated | review/created_fail, url: string }",
+            "description": "After a webhook consumer (i.e. a 3rd-party app) create a webhook in Judge.me with a `key` and a `url`, Judge.me will send a POST request to the webhook's `url` when an event associated with `key` happens."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shop_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "shop_domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ id?: number | null, failure_count?: number | null, key?: string | null, url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.webhooks.createMany",
+      "shortPath": "webhooks.createMany",
+      "description": "Bulk Create. Judge.me POST /webhooks/bulk_create.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": true,
+            "type": "{ key: widget/settings/updated | widget/review_widget/updated | widget/preview_badge/updated | widget/all_reviews_count/updated | widget/all_reviews_rating/updated | widget/shop_reviews_count/updated | widget/shop_reviews_rating/updated | widget/verified_badge/updated | widget/all_reviews_page/updated | widget/featured_carousel/updated | widget/reviews_tab/updated | widget/html_miracle/updated | review/created | review/updated | review/created_fail, url: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Judge.me accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.webhooks.deleteMany",
+      "shortPath": "webhooks.deleteMany",
+      "description": "Delete. Judge.me DELETE /webhooks.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": true,
+            "type": "widget/settings/updated | widget/review_widget/updated | widget/preview_badge/updated | widget/all_reviews_count/updated | widget/all_reviews_rating/updated | widget/shop_reviews_count/updated | widget/shop_reviews_rating/updated | widget/verified_badge/updated | widget/all_reviews_page/updated | widget/featured_carousel/updated | widget/reviews_tab/updated | widget/html_miracle/updated | review/created | review/updated | review/created_fail"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "judgeme.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get. Judge.me GET /webhooks/{id}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Judge.me internal ID of the Webhook"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shop_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "shop_domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ id?: number | null, failure_count?: number | null, key?: string | null, url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "Index. Judge.me GET /webhooks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shop_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "shop_domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhooks",
+            "optional": true,
+            "type": "{ id?: number | null, failure_count?: number | null, key?: string | null, url?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Update. Judge.me PUT /webhooks/{id}.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Judge.me internal ID of the Webhook"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ key: widget/settings/updated | widget/review_widget/updated | widget/preview_badge/updated | widget/all_reviews_count/updated | widget/all_reviews_rating/updated | widget/shop_reviews_count/updated | widget/shop_reviews_rating/updated | widget/verified_badge/updated | widget/all_reviews_page/updated | widget/featured_carousel/updated | widget/reviews_tab/updated | widget/html_miracle/updated | review/created | review/updated | review/created_fail, url: string }",
+            "description": "After a webhook consumer (i.e. a 3rd-party app) create a webhook in Judge.me with a `key` and a `url`, Judge.me will send a POST request to the webhook's `url` when an event associated with `key` happens."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shop_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "shop_domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhook",
+            "optional": true,
+            "type": "{ id?: number | null, failure_count?: number | null, key?: string | null, url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.countAllReviews",
+      "shortPath": "widgets.countAllReviews",
+      "description": "Total number of all reviews. Judge.me GET /widgets/all_reviews_count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.countShopReviews",
+      "shortPath": "widgets.countShopReviews",
+      "description": "Total number of shop-level reviews. Judge.me GET /widgets/shop_reviews_count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.getAllReviewsPage",
+      "shortPath": "widgets.getAllReviewsPage",
+      "description": "All Reviews Page. Judge.me GET /widgets/all_reviews_page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "For pagination"
+          },
+          {
+            "key": "review_type",
+            "optional": true,
+            "type": "product-reviews | shop-reviews",
+            "description": "Whether to show product reviews, or shop reviews, default to product reviews"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.getAllReviewsRating",
+      "shortPath": "widgets.getAllReviewsRating",
+      "description": "Average rating of all reviews. Judge.me GET /widgets/all_reviews_rating.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.getFeaturedCarousel",
+      "shortPath": "widgets.getFeaturedCarousel",
+      "description": "Featured Reviews Carousel. Judge.me GET /widgets/featured_carousel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.getPreviewBadge",
+      "shortPath": "widgets.getPreviewBadge",
+      "description": "Product Preview Badge. Judge.me GET /widgets/preview_badge.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "number",
+            "description": "External (Shopify) ID of the Product. Note: this is NOT internal Product ID of Judge.me."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The response body as text."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type Judge.me answered with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.getProductReviews",
+      "shortPath": "widgets.getProductReviews",
+      "description": "Product Review Widget. Judge.me GET /widgets/product_review.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "number",
+            "description": "External (Shopify) ID of the Product. Note: this is NOT internal Product ID of Judge.me."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number",
+            "description": "Judge.me internal ID of the resource. Note: this ID is from Judge.me internally."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "For pagination"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "For pagination"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The response body as text."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type Judge.me answered with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.getReviewsTab",
+      "shortPath": "widgets.getReviewsTab",
+      "description": "Floating Reviews Tab. Judge.me GET /widgets/reviews_tab.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "For pagination"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "For pagination"
+          },
+          {
+            "key": "review_type",
+            "optional": true,
+            "type": "product-reviews | shop-reviews",
+            "description": "Whether to show product reviews, or shop reviews, default to product reviews"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The response body as text."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type Judge.me answered with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.getSettings",
+      "shortPath": "widgets.getSettings",
+      "description": "Widget settings of the shop. Judge.me GET /widgets/settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.getShopReviewsRating",
+      "shortPath": "widgets.getShopReviewsRating",
+      "description": "Average rating of shop-level reviews. Judge.me GET /widgets/shop_reviews_rating.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.getVerifiedBadge",
+      "shortPath": "widgets.getVerifiedBadge",
+      "description": "Verified Reviews Count Badge. Judge.me GET /widgets/verified_badge.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "judgeme.api.widgets.renderHtml",
+      "shortPath": "widgets.renderHtml",
+      "description": "Miracle HTML 🪄. Judge.me GET /widgets/html_miracle.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "judgeme.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "description": "Signed Judge.me review and widget notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shop_domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "review",
+            "optional": true,
+            "type": "{ id?: number | null, rating?: number | null, title?: string | null, body?: string | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ shop_domain?: string | null, review?: { id?: number | null, rating?: number | null, title?: string | null, body?: string | null } | null }",
+      "usageExample": "judgeme({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "marketing"
+}

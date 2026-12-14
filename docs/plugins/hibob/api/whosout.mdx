@@ -1,0 +1,193 @@
+---
+title: "HiBob API: Whosout"
+sidebarTitle: "Whosout"
+description: "HiBob API reference for Whosout: 1 `hibob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`whosout.list`
+
+Returns time off information for a given date range, only for the users the Service User can access.&lt;br /&gt;&lt;br /&gt; &lt;b&gt;Possible time off request types:&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;days&lt;/b&gt;: the request is for X days.&lt;/li&gt; &lt;li&gt; &lt;b&gt;hours&lt;/b&gt;: the request is for X hours during the requested day (supported only for policy types measured in hours). &lt;/li&gt; &lt;li&gt; &lt;b&gt;portionOnRange&lt;/b&gt;: the request is for every morning or every afternoon during the requested days. &lt;/li&gt; &lt;li&gt; &lt;b&gt;hoursOnRange&lt;/b&gt;: the request is for X hours every day during the requested days. &lt;/li&gt; &lt;li&gt; &lt;b&gt;differentDayDurations&lt;/b&gt;: the request is for a different amount of hours on each requested day. &lt;/li&gt; &lt;li&gt; &lt;b&gt;specificHoursDayDurations&lt;/b&gt;: the request is for specific hours per day. &lt;/li&gt; &lt;li&gt; &lt;b&gt;differentSpecificHoursDayDurations&lt;/b&gt;: the request is for different specific hours or portions on each day. &lt;/li&gt; &lt;li&gt; &lt;b&gt;percentageOnRange&lt;/b&gt;: the request is for X percent of every day during the requested days. &lt;/li&gt; &lt;li&gt;&lt;b&gt;openEnded&lt;/b&gt;: the
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.whosout.list({ from: '2025-01-01', to: '2025-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Start period date |
+| `to` | `string` | Yes | End period date |
+| `includeHourly` | `boolean` | No | Include Hourly Requests |
+| `includePrivate` | `boolean` | No | This flag determines whether to return private requests and which name to display in the policyTypeDisplayName field. &lt;br /&gt; &lt;ul&gt; &lt;li&gt; &lt;b&gt;`false`&lt;/b&gt;: &lt;br /&gt; Exclude requests with `private` visibility. &lt;br /&gt; For policies with 'public' visibility, return the 'custom' name in the `policyTypeDisplayName` field.&lt;br /&gt;&lt;/li&gt; &lt;li&gt; &lt;b&gt;`true`&lt;/b&gt; (requires permissions as listed in the endpoint's description): &lt;br /&gt; Include requests with `private` visibility. &lt;br /&gt; Always return the original name (not the 'custom' name) in the `policyTypeDisplayName` field. **Note**: when using the `includePrivate` flag, the original policy name may include sensitive information. &lt;br /&gt; &lt;/li&gt; &lt;/ul&gt; |
+| `includePending` | `boolean` | No | Include Pending Requests |
+| `includeWorkingRequests` | `boolean` | No | Determines whether to include requests linked to “working” policy types, such as Work From Home (WFH) or business travel. These requests are reported as time off but do not represent actual leave. &lt;br /&gt; &lt;ul&gt; &lt;li&gt; `true` (default): Include all time off requests, including those linked to working policy types (where the policy type's `activity`=`workTime`).&lt;/li&gt; &lt;li&gt;`false`: Exclude requests linked to working policy types. Only non-working time off requests (holidays, sick leave, unpaid leave, etc.) will be returned (where the policy type's activity = `paidTimeoff` or `unpaidTimeoff`.&lt;br&gt; To learn more, see &lt;a href="https://help.hibob.com/hc/en-us/articles/4409792233489#h_01HSGVRA7M4GTRYEFBYDN1K8E7"&gt;Time off policy type settings&lt;/a&gt;.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="outs full type">
+
+```text
+(
+  {
+    requestId?: number | null,
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    policyType?: string | null,
+    policyTypeDisplayName?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    startPortion?: string | null,
+    endDate?: string | null,
+    endPortion?: string | null,
+    type?: string | null
+  } | {
+    requestId?: number | null,
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    policyType?: string | null,
+    policyTypeDisplayName?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    date?: string | null,
+    hoursOnDate?: number | null,
+    minutes?: number | null,
+    type?: string | null
+  } | {
+    requestId?: number | null,
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    policyType?: string | null,
+    policyTypeDisplayName?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    dayPortion?: string | null,
+    type?: string | null
+  } | {
+    requestId?: number | null,
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    policyType?: string | null,
+    policyTypeDisplayName?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    dailyHours?: number | null,
+    type?: string | null
+  } | {
+    requestId?: number | null,
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    policyType?: string | null,
+    policyTypeDisplayName?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    durations?: {
+      date?: string | null,
+      dayDuration?: {
+        hours?: number | null,
+        minutes?: number | null,
+        dayDurationType?: string | null
+      } | null
+    }[] | null,
+    type?: string | null
+  } | {
+    requestId?: number | null,
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    policyType?: string | null,
+    policyTypeDisplayName?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    timeZone?: string | null,
+    durations?: {
+      date?: string | null,
+      dayDuration?: {
+        localStartTime?: string | null,
+        localEndTime?: string | null,
+        dayDurationType?: string | null
+      } | null
+    }[] | null,
+    type?: string | null
+  } | {
+    requestId?: number | null,
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    policyType?: string | null,
+    policyTypeDisplayName?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    timeZone?: string | null,
+    durations?: {
+      date?: string | null,
+      dayDuration?: {
+        dayDurationType?: string | null,
+        localStartTime?: string | null,
+        localEndTime?: string | null
+      } | {
+        dayDurationType?: string | null,
+        portion?: string | null
+      } | null
+    }[] | null,
+    type?: string | null
+  } | {
+    requestId?: number | null,
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    policyType?: string | null,
+    policyTypeDisplayName?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    percentageOfDay?: number | null,
+    type?: string | null
+  } | {
+    requestId?: number | null,
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    policyType?: string | null,
+    policyTypeDisplayName?: string | null,
+    status?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null | null,
+    startPortion?: string | null,
+    endPortion?: string | null | null,
+    timeZone?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

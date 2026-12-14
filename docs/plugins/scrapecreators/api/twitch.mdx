@@ -1,0 +1,234 @@
+---
+title: "ScrapeCreators API: Twitch"
+sidebarTitle: "Twitch"
+description: "ScrapeCreators API reference for Twitch: 5 `scrapecreators.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ScrapeCreators API reference](/plugins/scrapecreators/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clip
+
+`twitch.clip`
+
+Fetches detailed data for a Twitch clip by URL, including metadata and direct video URLs
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.twitch.clip({ url: 'https://www.twitch.tv/staryuuki/clip/CloudySavageMarjoramRuleFive--ErzsYbE7UWvgCMQ?filter=clips&range=all&sort=time' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Twitch clip URL |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: Record<string, any> | null,
+  extensions?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clipTranscript
+
+`twitch.clipTranscript`
+
+Gets a transcript from a public Twitch clip
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.twitch.clipTranscript({ url: 'https://clips.twitch.tv/WrongMagnificentTomatoCorgiDerp-C720OEMqocSPbrqA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Twitch clip URL |
+| `allow_long_transcription` | `boolean` | No | Paid opt-in, enabled only by the literal query value 'true' (allow_long_transcription=true). Defaults to false when omitted; other values do not enable paid mode. By default, successful AI transcription of videos up to 120 seconds (two minutes, inclusive) costs a flat 1 credit per request. Over 120 seconds, videos cannot be AI-transcribed by default. Set allow_long_transcription=true to opt into paid AI with no fixed duration cap: ALL successful AI transcriptions in this mode cost 10 credits per started minute, including short videos: 10 * ceil(duration_seconds / 60). For example, 177 seconds costs 30 credits and an opted-in 60 seconds costs 10 credits. Empty AI results and errors cost 0 credits for AI transcription. This flag does not force AI and does not enable transcription or AI fallback by itself. Keep get_transcript=true or use_ai_as_fallback=true where required by the endpoint. Returned native captions still cost 1 credit on dedicated transcript routes, even for long videos with this flag; on detail routes they leave the base price unchanged. These routes remain synchronous. Allow at least 30 seconds on your client. Paid long transcription can exceed resource limits or timeouts, so successful transcription of long videos is not guaranteed. |
+| `use_ai_as_fallback` | `boolean` | No | Use paid AI only when native captions are unavailable. Defaults to false. By default, successful AI transcription of videos up to 120 seconds (two minutes, inclusive) costs a flat 1 credit per request. Over 120 seconds, videos cannot be AI-transcribed by default. Set allow_long_transcription=true to opt into paid AI with no fixed duration cap: ALL successful AI transcriptions in this mode cost 10 credits per started minute, including short videos: 10 * ceil(duration_seconds / 60). For example, 177 seconds costs 30 credits and an opted-in 60 seconds costs 10 credits. Empty AI results and errors cost 0 credits for AI transcription. These routes remain synchronous. Allow at least 30 seconds on your client. Paid long transcription can exceed resource limits or timeouts, so successful transcription of long videos is not guaranteed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `transcript` | `string \| number \| null` | No | — |
+| `transcript_source` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## profile
+
+`twitch.profile`
+
+Retrieves a Twitch user's public profile by handle, including identity, social links, and content
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.twitch.profile({ handle: 'twitch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Twitch handle |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `isLive` | `boolean \| null` | No | — |
+| `currentViewersCount` | `string \| number \| null` | No | — |
+| `lastBroadcast` | `Record<string, any> \| null` | No | — |
+| `handle` | `string \| number \| null` | No | — |
+| `stream` | `Record<string, any> \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `profileImageURL` | `string \| number \| null` | No | — |
+| `bannerImageURL` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `followers` | `string \| number \| null` | No | — |
+| `isPartner` | `boolean \| null` | No | — |
+| `recentBroadcasts` | `any[] \| null` | No | — |
+| `allVideos` | `any[] \| null` | No | — |
+| `similarStreamers` | `any[] \| null` | No | — |
+
+
+
+---
+
+## userSchedule
+
+`twitch.userSchedule`
+
+Fetches a user's schedule by handle, returning a list of scheduled events with start time, end time, title, description, and thumbnail URL
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.twitch.userSchedule({ handle: 'twitch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Twitch handle |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `primaryColorHex` | `any` | No | — |
+| `lastBroadcast` | `Record<string, any> \| null` | No | — |
+| `broadcastSettings` | `Record<string, any> \| null` | No | — |
+| `stream` | `Record<string, any> \| null` | No | — |
+| `videos` | `Record<string, any> \| null` | No | — |
+| `channel` | `Record<string, any> \| null` | No | — |
+| `__typename` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## userVideos
+
+`twitch.userVideos`
+
+Fetches a list of videos (100 max) for a Twitch user, returning each video's id, slug, url, embedURL, title, viewCount, language, durationSeconds, game...
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.twitch.userVideos({ handle: 'twitch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Twitch handle |
+| `filter_by` | `HIGHLIGHT \| ARCHIVE \| UPLOAD` | No | Filter by |
+| `sort_by` | `TIME \| VIEWS` | No | Sort by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `isLive` | `boolean \| null` | No | — |
+| `currentViewersCount` | `string \| number \| null` | No | — |
+| `stream` | `Record<string, any> \| null` | No | — |
+| `handle` | `string \| number \| null` | No | — |
+| `displayName` | `string \| number \| null` | No | — |
+| `profileImageURL` | `string \| number \| null` | No | — |
+| `bannerImageURL` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `followers` | `string \| number \| null` | No | — |
+| `x` | `string \| number \| null` | No | — |
+| `instagram` | `string \| number \| null` | No | — |
+| `youtube` | `string \| number \| null` | No | — |
+| `tiktok` | `string \| number \| null` | No | — |
+| `isPartner` | `boolean \| null` | No | — |
+| `allVideos` | `any[] \| null` | No | — |
+| `featuredClips` | `any[] \| null` | No | — |
+| `similarStreamers` | `any[] \| null` | No | — |
+
+
+
+---
+

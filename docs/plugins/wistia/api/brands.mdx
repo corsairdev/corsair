@@ -1,0 +1,552 @@
+---
+title: "Wistia API: Brands"
+sidebarTitle: "Brands"
+description: "Wistia API reference for Brands: 6 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`brands.apply`
+
+Applies a brand to a media, folder, or channel, so that resource is styled by the brand's colors, fonts, logos, and layout.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.brands.apply({ brandId: '4d23503f70', resource_type: 'media', resource_id: '8f54d868-c537-5588-b821-c32edc6eb9a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The id of the brand to apply |
+| `resource_type` | `media \| folder \| channel` | Yes | The kind of resource being branded. Webinars can't be branded through this endpoint yet. |
+| `resource_id` | `string` | Yes | The id of the resource being branded. |
+| `clear_overrides` | `boolean` | No | When true (the default), appearance settings the resource had set directly are cleared for the fields the brand controls, so the brand is what shows. Set to false to leave them in place, in which case they continue to win over the brand. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique alphanumeric identifier for this brand. |
+| `name` | `string \| null` | No | The brand's display name. |
+| `is_default` | `boolean \| null` | No | Whether this brand is the account-level default, applied to content that has no more specific brand. |
+| `created` | `string \| null` | No | The date the brand was originally created. |
+| `updated` | `string \| null` | No | The date the brand was last updated. |
+| `primary_color` | `string \| any[][] \| null \| null` | No | The primary brand color, used for primary buttons and the player playbar. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. Null when unset. |
+| `page_background_color` | `string \| any[][] \| null \| null` | No | The brand color used for page backgrounds. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. Null when unset. |
+| `body_font_family` | `string \| null \| null` | No | The brand font family for body text. Null when unset. |
+| `headline_font_family` | `string \| null \| null` | No | The brand font family for headlines. Null when unset. |
+| `button_font_family` | `string \| null \| null` | No | The brand font family for buttons. Null when unset. |
+| `border_radius` | `number \| null \| null` | No | The border radius in pixels for rounded corners. Null when unset. |
+| `contrast_icons` | `string \| null \| null` | No | Controls whether the player icon color is always white or uses an accessible contrast color when necessary. |
+| `opaque_controls` | `string \| null \| null` | No | Controls the opacity of the video player control bar and big play button. |
+| `page_logo` | `object \| null` | No | The brand logo used for pages. Null when unset. |
+| `player_logo` | `object \| null` | No | The brand logo used for the player. Null when unset. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="page_logo full type">
+
+```text
+{
+  url?: string | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null | null,
+  size?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="player_logo full type">
+
+```text
+{
+  url?: string | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null | null,
+  size?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`brands.create`
+
+Create Brand in Wistia.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.brands.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The brand's display name. Renaming the account-level default brand is ignored; its name is managed by Wistia. |
+| `primary_color` | `string \| any[][] \| null` | No | The primary brand color, used for primary buttons and the player playbar. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. |
+| `page_background_color` | `string \| any[][] \| null` | No | The brand color used for page backgrounds. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. |
+| `body_font_family` | `string \| null` | No | The brand font family for body text. |
+| `headline_font_family` | `string \| null` | No | The brand font family for headlines. |
+| `button_font_family` | `string \| null` | No | The brand font family for buttons. |
+| `border_radius` | `number \| null` | No | The border radius in pixels for rounded corners. |
+| `contrast_icons` | `enabled \| disabled \| unset \| null` | No | Controls whether the player icon color is always white or uses an accessible contrast color when necessary. |
+| `opaque_controls` | `enabled \| disabled \| unset \| null` | No | Controls the opacity of the video player control bar and big play button. |
+| `page_logo` | `object \| null` | No | The brand logo used for pages. On accounts without custom branding the player logo is ignored, but the page logo is always applied. |
+| `player_logo` | `object \| null` | No | The brand logo used for the player. Ignored on accounts whose plan doesn't include custom branding. |
+
+<AccordionGroup>
+<Accordion title="page_logo full type">
+
+```text
+{
+  url?: string,
+  dimensions?: {
+    width?: number,
+    height?: number
+  } | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="player_logo full type">
+
+```text
+{
+  url?: string,
+  dimensions?: {
+    width?: number,
+    height?: number
+  } | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique alphanumeric identifier for this brand. |
+| `name` | `string \| null` | No | The brand's display name. |
+| `is_default` | `boolean \| null` | No | Whether this brand is the account-level default, applied to content that has no more specific brand. |
+| `created` | `string \| null` | No | The date the brand was originally created. |
+| `updated` | `string \| null` | No | The date the brand was last updated. |
+| `primary_color` | `string \| any[][] \| null \| null` | No | The primary brand color, used for primary buttons and the player playbar. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. Null when unset. |
+| `page_background_color` | `string \| any[][] \| null \| null` | No | The brand color used for page backgrounds. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. Null when unset. |
+| `body_font_family` | `string \| null \| null` | No | The brand font family for body text. Null when unset. |
+| `headline_font_family` | `string \| null \| null` | No | The brand font family for headlines. Null when unset. |
+| `button_font_family` | `string \| null \| null` | No | The brand font family for buttons. Null when unset. |
+| `border_radius` | `number \| null \| null` | No | The border radius in pixels for rounded corners. Null when unset. |
+| `contrast_icons` | `string \| null \| null` | No | Controls whether the player icon color is always white or uses an accessible contrast color when necessary. |
+| `opaque_controls` | `string \| null \| null` | No | Controls the opacity of the video player control bar and big play button. |
+| `page_logo` | `object \| null` | No | The brand logo used for pages. Null when unset. |
+| `player_logo` | `object \| null` | No | The brand logo used for the player. Null when unset. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="page_logo full type">
+
+```text
+{
+  url?: string | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null | null,
+  size?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="player_logo full type">
+
+```text
+{
+  url?: string | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null | null,
+  size?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`brands.delete`
+
+Delete Brand in Wistia.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.brands.delete({ brandId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The id of the brand |
+| `sync_to_customizations` | `boolean` | No | When true, the brand's values are baked into the customizations of everything it was applied to before it is deleted, so those items keep their current appearance. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique alphanumeric identifier for this brand. |
+| `name` | `string \| null` | No | The brand's display name. |
+| `is_default` | `boolean \| null` | No | Whether this brand is the account-level default, applied to content that has no more specific brand. |
+| `created` | `string \| null` | No | The date the brand was originally created. |
+| `updated` | `string \| null` | No | The date the brand was last updated. |
+| `primary_color` | `string \| any[][] \| null \| null` | No | The primary brand color, used for primary buttons and the player playbar. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. Null when unset. |
+| `page_background_color` | `string \| any[][] \| null \| null` | No | The brand color used for page backgrounds. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. Null when unset. |
+| `body_font_family` | `string \| null \| null` | No | The brand font family for body text. Null when unset. |
+| `headline_font_family` | `string \| null \| null` | No | The brand font family for headlines. Null when unset. |
+| `button_font_family` | `string \| null \| null` | No | The brand font family for buttons. Null when unset. |
+| `border_radius` | `number \| null \| null` | No | The border radius in pixels for rounded corners. Null when unset. |
+| `contrast_icons` | `string \| null \| null` | No | Controls whether the player icon color is always white or uses an accessible contrast color when necessary. |
+| `opaque_controls` | `string \| null \| null` | No | Controls the opacity of the video player control bar and big play button. |
+| `page_logo` | `object \| null` | No | The brand logo used for pages. Null when unset. |
+| `player_logo` | `object \| null` | No | The brand logo used for the player. Null when unset. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="page_logo full type">
+
+```text
+{
+  url?: string | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null | null,
+  size?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="player_logo full type">
+
+```text
+{
+  url?: string | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null | null,
+  size?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`brands.get`
+
+Returns the brand with the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.brands.get({ brandId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The id of the brand. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique alphanumeric identifier for this brand. |
+| `name` | `string \| null` | No | The brand's display name. |
+| `is_default` | `boolean \| null` | No | Whether this brand is the account-level default, applied to content that has no more specific brand. |
+| `created` | `string \| null` | No | The date the brand was originally created. |
+| `updated` | `string \| null` | No | The date the brand was last updated. |
+| `primary_color` | `string \| any[][] \| null \| null` | No | The primary brand color, used for primary buttons and the player playbar. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. Null when unset. |
+| `page_background_color` | `string \| any[][] \| null \| null` | No | The brand color used for page backgrounds. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. Null when unset. |
+| `body_font_family` | `string \| null \| null` | No | The brand font family for body text. Null when unset. |
+| `headline_font_family` | `string \| null \| null` | No | The brand font family for headlines. Null when unset. |
+| `button_font_family` | `string \| null \| null` | No | The brand font family for buttons. Null when unset. |
+| `border_radius` | `number \| null \| null` | No | The border radius in pixels for rounded corners. Null when unset. |
+| `contrast_icons` | `string \| null \| null` | No | Controls whether the player icon color is always white or uses an accessible contrast color when necessary. |
+| `opaque_controls` | `string \| null \| null` | No | Controls the opacity of the video player control bar and big play button. |
+| `page_logo` | `object \| null` | No | The brand logo used for pages. Null when unset. |
+| `player_logo` | `object \| null` | No | The brand logo used for the player. Null when unset. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="page_logo full type">
+
+```text
+{
+  url?: string | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null | null,
+  size?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="player_logo full type">
+
+```text
+{
+  url?: string | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null | null,
+  size?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brands.list`
+
+Lists the brands belonging to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.brands.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+| `sort_by` | `name \| created \| updated \| id` | No | Ordering. When using cursor pagination (see cursor param), only `id`, `updated` and `created` are supported. All other sort_by options require offset pagination. |
+| `sort_direction` | `0 \| 1` | No | Ordering Sort Direction (0 = desc, 1 = asc) |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_default?: boolean | null,
+  created?: string | null,
+  updated?: string | null,
+  primary_color?: string | any[][] | null | null,
+  page_background_color?: string | any[][] | null | null,
+  body_font_family?: string | null | null,
+  headline_font_family?: string | null | null,
+  button_font_family?: string | null | null,
+  border_radius?: number | null | null,
+  contrast_icons?: string | null | null,
+  opaque_controls?: string | null | null,
+  page_logo?: {
+    url?: string | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null | null,
+    size?: number | null | null
+  } | null | null,
+  player_logo?: {
+    url?: string | null,
+    dimensions?: {
+      width?: number | null,
+      height?: number | null
+    } | null | null,
+    size?: number | null | null
+  } | null | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`brands.update`
+
+Update Brand in Wistia.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.brands.update({ brandId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | The id of the brand |
+| `name` | `string` | No | The brand's display name. Renaming the account-level default brand is ignored; its name is managed by Wistia. |
+| `primary_color` | `string \| any[][] \| null` | No | The primary brand color, used for primary buttons and the player playbar. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. |
+| `page_background_color` | `string \| any[][] \| null` | No | The brand color used for page backgrounds. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. |
+| `body_font_family` | `string \| null` | No | The brand font family for body text. |
+| `headline_font_family` | `string \| null` | No | The brand font family for headlines. |
+| `button_font_family` | `string \| null` | No | The brand font family for buttons. |
+| `border_radius` | `number \| null` | No | The border radius in pixels for rounded corners. |
+| `contrast_icons` | `enabled \| disabled \| unset \| null` | No | Controls whether the player icon color is always white or uses an accessible contrast color when necessary. |
+| `opaque_controls` | `enabled \| disabled \| unset \| null` | No | Controls the opacity of the video player control bar and big play button. |
+| `page_logo` | `object \| null` | No | The brand logo used for pages. On accounts without custom branding the player logo is ignored, but the page logo is always applied. |
+| `player_logo` | `object \| null` | No | The brand logo used for the player. Ignored on accounts whose plan doesn't include custom branding. |
+
+<AccordionGroup>
+<Accordion title="page_logo full type">
+
+```text
+{
+  url?: string,
+  dimensions?: {
+    width?: number,
+    height?: number
+  } | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="player_logo full type">
+
+```text
+{
+  url?: string,
+  dimensions?: {
+    width?: number,
+    height?: number
+  } | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique alphanumeric identifier for this brand. |
+| `name` | `string \| null` | No | The brand's display name. |
+| `is_default` | `boolean \| null` | No | Whether this brand is the account-level default, applied to content that has no more specific brand. |
+| `created` | `string \| null` | No | The date the brand was originally created. |
+| `updated` | `string \| null` | No | The date the brand was last updated. |
+| `primary_color` | `string \| any[][] \| null \| null` | No | The primary brand color, used for primary buttons and the player playbar. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. Null when unset. |
+| `page_background_color` | `string \| any[][] \| null \| null` | No | The brand color used for page backgrounds. Either a hex color string or a gradient represented as an array of [hexColor, percentage] tuples. Null when unset. |
+| `body_font_family` | `string \| null \| null` | No | The brand font family for body text. Null when unset. |
+| `headline_font_family` | `string \| null \| null` | No | The brand font family for headlines. Null when unset. |
+| `button_font_family` | `string \| null \| null` | No | The brand font family for buttons. Null when unset. |
+| `border_radius` | `number \| null \| null` | No | The border radius in pixels for rounded corners. Null when unset. |
+| `contrast_icons` | `string \| null \| null` | No | Controls whether the player icon color is always white or uses an accessible contrast color when necessary. |
+| `opaque_controls` | `string \| null \| null` | No | Controls the opacity of the video player control bar and big play button. |
+| `page_logo` | `object \| null` | No | The brand logo used for pages. Null when unset. |
+| `player_logo` | `object \| null` | No | The brand logo used for the player. Null when unset. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+<AccordionGroup>
+<Accordion title="page_logo full type">
+
+```text
+{
+  url?: string | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null | null,
+  size?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="player_logo full type">
+
+```text
+{
+  url?: string | null,
+  dimensions?: {
+    width?: number | null,
+    height?: number | null
+  } | null | null,
+  size?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

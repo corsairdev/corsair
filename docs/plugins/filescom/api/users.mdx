@@ -1,0 +1,858 @@
+---
+title: "Files.com API: Users"
+sidebarTitle: "Users"
+description: "Files.com API reference for Users: 8 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create User (POST /api/rest/v1/users).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.users.create({ username: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar_file` | `string \| object \| custom` | No | An image file for your user avatar. |
+| `avatar_delete` | `boolean` | No | If true, the avatar will be deleted. |
+| `change_password` | `string` | No | Used for changing a password on an existing user. |
+| `change_password_confirmation` | `string` | No | Optional, but if provided, we will ensure that it matches the value sent in `change_password`. |
+| `email` | `string` | No | User's email. |
+| `grant_permission` | `string` | No | Permission to grant on the User Root upon creation, or on the Workspace root when the User Root is blank. For the Default Workspace, a blank User Root uses the site root. `admin` on a Custom Workspace's root grants Workspace Administrator access; on a subfolder it grants Folder Admin access. Can be blank or `admin`, `full`, `read`, `write`, `list`, `read+write`, `list+write`, or `history`. |
+| `group_id` | `number` | No | Group ID to associate this user with. |
+| `group_ids` | `string` | No | A list of group ids to associate this user with. Comma delimited. |
+| `imported_password_hash` | `string` | No | Pre-calculated hash of the user's password. If supplied, this will be used to authenticate the user on first login. Supported hash methods are MD5, SHA1, and SHA256. |
+| `password` | `string` | No | User password. |
+| `password_confirmation` | `string` | No | Optional, but if provided, we will ensure that it matches the value sent in `password`. |
+| `announcements_read` | `boolean` | No | Signifies that the user has read all the announcements in the UI. |
+| `ai_assistant_personality_id` | `number` | No | AI Assistant Personality ID assigned directly to this user, if any. |
+| `allowed_ips` | `string` | No | A list of allowed IPs if applicable. Newline delimited |
+| `attachments_permission` | `boolean` | No | DEPRECATED: If `true`, the user can user create Bundles (aka Share Links). Use the bundle permission instead. |
+| `authenticate_until` | `string` | No | Scheduled Date/Time at which user will be deactivated |
+| `authentication_method` | `password \| sso \| none \| email_signup \| password_with_imported_hash \| password_and_ssh_key` | No | How is this user authenticated? |
+| `billing_permission` | `boolean` | No | Allow this user to perform operations on the account, payments, and invoices? |
+| `bypass_user_lifecycle_rules` | `boolean` | No | Exempt this user from user lifecycle rules? |
+| `bypass_site_allowed_ips` | `boolean` | No | Allow this user to skip site-wide IP blacklists? |
+| `dav_permission` | `boolean` | No | Can the user connect with WebDAV? |
+| `desktop_configuration_profile_id` | `number` | No | Desktop Configuration Profile ID assigned directly to this user, if any. |
+| `preferred_workspace_id` | `number` | No | Workspace ID the user should land in by default when more than one Workspace is available. |
+| `disabled` | `boolean` | No | Is user disabled? Disabled users cannot log in, and do not count for billing purposes. Users can be automatically disabled after an inactivity period via a Site setting or schedule to be deactivated after specific date. |
+| `filesystem_layout` | `site_root \| user_root \| partner_root \| integration_centric \| workspace_root` | No | File system layout |
+| `ftp_permission` | `boolean` | No | Can the user access with FTP/FTPS? |
+| `header_text` | `string` | No | Text to display to the user in the header of the UI |
+| `integration_centric_profile_id` | `number` | No | Integration Centric Profile ID assigned directly to this user, if any. |
+| `language` | `string` | No | Preferred language |
+| `notification_daily_send_time` | `number` | No | Hour of the day at which daily notifications should be sent. Can be in range 0 to 23 |
+| `name` | `string` | No | User's full name |
+| `company` | `string` | No | User's company |
+| `notes` | `string` | No | Any internal notes on the user |
+| `office_integration_enabled` | `boolean` | No | Enable integration with Office for the web? |
+| `partner_admin` | `boolean` | No | Is this user a Partner administrator? |
+| `partner_id` | `number` | No | Partner ID if this user belongs to a Partner |
+| `password_validity_days` | `number` | No | Number of days to allow user to use the same password |
+| `primary_group_id` | `number` | No | Primary group ID for Group Admin scoping |
+| `readonly_site_admin` | `boolean` | No | Is the user an allowed to view all (non-billing) site configuration for this site? |
+| `receive_admin_alerts` | `boolean` | No | Deprecated. Use notify_on_all_site_warnings and granular failure notification preferences instead. |
+| `notify_on_all_site_warnings` | `boolean` | No | Should the user receive site warnings via email? |
+| `notify_on_all_sso_failures` | `boolean` | No | Should the user receive sso/scim/ldap configuration/sync failures via email? |
+| `notify_on_all_user_security_events` | `boolean` | No | Should the user receive user security events via email? |
+| `notify_on_all_pending_work_failures` | `boolean` | No | Should the user receive pending work failures via email? |
+| `notify_on_all_siem_http_destination_failures` | `boolean` | No | Should the user receive siem failures via email? |
+| `notify_on_all_sync_failures` | `boolean` | No | Should the user receive sync failures via email? |
+| `notify_on_all_automation_failures` | `boolean` | No | Should the user receive automation failures via email? |
+| `notify_on_all_expectation_failures` | `boolean` | No | Should the user receive expectation failures and misses via email? |
+| `require_login_by` | `string` | No | Require user to login by specified date otherwise it will be disabled. |
+| `require_password_change` | `boolean` | No | Is a password change required upon next user login? |
+| `responsible_group_id` | `number` | No | ID of the internal Group responsible for this Partner User, overriding the Partner default. |
+| `responsible_user_id` | `number` | No | ID of the internal User responsible for this Partner User, overriding the Partner default. |
+| `restapi_permission` | `boolean` | No | Can this user access the Web app, Desktop app, SDKs, or REST API? (All of these tools use the API internally, so this is one unified permission set.) |
+| `s3_compatible_endpoint_permission` | `boolean` | No | Can the user access the S3-compatible endpoint? Defaults to true. |
+| `self_managed` | `boolean` | No | Does this user manage it's own credentials or is it a shared/bot user? |
+| `sftp_permission` | `boolean` | No | Can the user access with SFTP? |
+| `site_admin` | `boolean` | No | Is the user an administrator for this site? |
+| `skip_welcome_screen` | `boolean` | No | Skip Welcome page in the UI? |
+| `ssl_required` | `use_system_setting \| always_require \| never_require` | No | SSL required setting |
+| `ftp_tls_session_reuse_required` | `use_system_setting \| always_require \| never_require` | No | FTP TLS session reuse requirement: use_system_setting, always_require, or never_require |
+| `sso_strategy_id` | `number` | No | SSO (Single Sign On) strategy ID for the user, if applicable. |
+| `require_2fa` | `use_system_setting \| always_require \| never_require` | No | 2FA required setting. `use_system_setting` uses the site-wide setting, including SSO exemptions. `always_require` and `never_require` override the site-wide setting when user-level overrides are allowed. |
+| `tags` | `string` | No | Comma-separated list of Tags for this user. Tags are used for other features, such as UserLifecycleRules, which can target specific tags. Tags must only contain lowercase letters, numbers, and hyphens. |
+| `time_zone` | `string` | No | User time zone |
+| `user_root` | `string` | No | If filesystem layout is user_root, this path is the root path the user is fixed to for all interfaces. If the filesystem layout is site_root or partner_root, this acts as a root folder only for FTP and SFTP (SFTP applicability also requires a site-wide setting to be set). For partner_root layout, this path is relative to the Partner root folder for all callers and blank opts out of an additional protocol root. In this situation, this path is not applied to the API, Desktop, or Web interface. |
+| `user_home` | `string` | No | Home folder for FTP/SFTP. For users with the partner_root filesystem layout, this path is relative to the Partner root folder. In all other cases, it is an absolute path. Only applies to FTP and SFTP, and not any other interface. |
+| `workspace_admin` | `boolean` | No | Whether the user is an administrator of their own Custom Workspace. Does not reflect administration granted through Permissions. |
+| `username` | `string` | Yes | User's username |
+| `workspace_id` | `number` | No | ID of the Workspace the user belongs to. 0 is the Default Workspace. |
+
+<AccordionGroup>
+<Accordion title="avatar_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | User ID |
+| `username` | `string \| null` | No | User's username |
+| `admin_group_ids` | `number[] \| null` | No | List of group IDs of which this user is an administrator |
+| `allowed_ips` | `string \| null` | No | A list of allowed IPs if applicable. Newline delimited |
+| `attachments_permission` | `boolean \| null` | No | If `true`, the user can user create Bundles (aka Share Links). Use the bundle permission instead. |
+| `api_keys_count` | `number \| null` | No | Number of API keys associated with this user |
+| `authenticate_until` | `string \| null` | No | Scheduled Date/Time at which user will be deactivated |
+| `authentication_method` | `string \| null` | No | How is this user authenticated? |
+| `avatar_url` | `string \| null` | No | URL holding the user's avatar |
+| `billable` | `boolean \| null` | No | Is this a billable user record? |
+| `billing_permission` | `boolean \| null` | No | Allow this user to perform operations on the account, payments, and invoices? |
+| `bypass_site_allowed_ips` | `boolean \| null` | No | Allow this user to skip site-wide IP blacklists? |
+| `bypass_user_lifecycle_rules` | `boolean \| null` | No | Exempt this user from user lifecycle rules? |
+| `created_at` | `string \| null` | No | When this user was created |
+| `dav_permission` | `boolean \| null` | No | Can the user connect with WebDAV? |
+| `disabled` | `boolean \| null` | No | Is user disabled? Disabled users cannot log in, and do not count for billing purposes. Users can be automatically disabled after an inactivity period via a Site setting or schedule to be deactivated after specific date. |
+| `disabled_expired_or_inactive` | `boolean \| null` | No | Computed property that returns true if user disabled or expired or inactive. |
+| `ai_assistant_personality_id` | `number \| null` | No | AI Assistant Personality ID assigned directly to this user, if any. |
+| `desktop_configuration_profile_id` | `number \| null` | No | Desktop Configuration Profile ID assigned directly to this user, if any. |
+| `integration_centric_profile_id` | `number \| null` | No | Integration Centric Profile ID assigned directly to this user, if any. |
+| `email` | `string \| null` | No | User email address |
+| `filesystem_layout` | `string \| null` | No | File system layout |
+| `first_login_at` | `string \| null` | No | User's first login time |
+| `ftp_permission` | `boolean \| null` | No | Can the user access with FTP/FTPS? |
+| `group_ids` | `string \| null` | No | Comma-separated list of group IDs of which this user is a member |
+| `header_text` | `string \| null` | No | Text to display to the user in the header of the UI |
+| `language` | `string \| null` | No | Preferred language |
+| `last_login_at` | `string \| null` | No | User's most recent login time via any protocol |
+| `last_web_login_at` | `string \| null` | No | User's most recent login time via web |
+| `last_ftp_login_at` | `string \| null` | No | User's most recent login time via FTP |
+| `last_sftp_login_at` | `string \| null` | No | User's most recent login time via SFTP |
+| `last_dav_login_at` | `string \| null` | No | User's most recent login time via WebDAV |
+| `last_desktop_login_at` | `string \| null` | No | User's most recent login time via Desktop app |
+| `last_restapi_login_at` | `string \| null` | No | User's most recent login time via Rest API |
+| `last_api_use_at` | `string \| null` | No | User's most recent API use time |
+| `last_active_at` | `string \| null` | No | User's most recent activity time, which is the latest of most recent login, most recent API use, enablement, or creation |
+| `last_protocol_cipher` | `string \| null` | No | The most recent protocol and cipher used |
+| `lockout_expires` | `string \| null` | No | Time in the future that the user will no longer be locked out if applicable |
+| `name` | `string \| null` | No | User's full name |
+| `company` | `string \| null` | No | User's company |
+| `notes` | `string \| null` | No | Any internal notes on the user |
+| `notification_daily_send_time` | `number \| null` | No | Hour of the day at which daily notifications should be sent. Can be in range 0 to 23 |
+| `office_integration_enabled` | `boolean \| null` | No | Enable integration with Office for the web? |
+| `partner_admin` | `boolean \| null` | No | Is this user a Partner administrator? |
+| `partner_id` | `number \| null` | No | Partner ID if this user belongs to a Partner |
+| `partner_name` | `string \| null` | No | Name of the Partner if this user belongs to a Partner |
+| `password_set_at` | `string \| null` | No | Last time the user's password was set |
+| `password_validity_days` | `number \| null` | No | Number of days to allow user to use the same password |
+| `primary_group_id` | `number \| null` | No | Primary group ID for Group Admin scoping |
+| `public_keys_count` | `number \| null` | No | Number of public keys associated with this user |
+| `receive_admin_alerts` | `boolean \| null` | No | Deprecated. Use notify_on_all_site_warnings and granular failure notification preferences instead. |
+| `notify_on_all_site_warnings` | `boolean \| null` | No | Should the user receive site warnings via email? |
+| `notify_on_all_sso_failures` | `boolean \| null` | No | Should the user receive sso/scim/ldap configuration/sync failures via email? |
+| `notify_on_all_user_security_events` | `boolean \| null` | No | Should the user receive user security events via email? |
+| `notify_on_all_pending_work_failures` | `boolean \| null` | No | Should the user receive pending work failures via email? |
+| `notify_on_all_siem_http_destination_failures` | `boolean \| null` | No | Should the user receive siem failures via email? |
+| `notify_on_all_sync_failures` | `boolean \| null` | No | Should the user receive sync failures via email? |
+| `notify_on_all_automation_failures` | `boolean \| null` | No | Should the user receive automation failures via email? |
+| `notify_on_all_expectation_failures` | `boolean \| null` | No | Should the user receive expectation failures and misses via email? |
+| `require_2fa` | `string \| null` | No | 2FA required setting. `use_system_setting` uses the site-wide setting, including SSO exemptions. `always_require` and `never_require` override the site-wide setting when user-level overrides are allowed. |
+| `require_login_by` | `string \| null` | No | Require user to login by specified date otherwise it will be disabled. |
+| `active_2fa` | `boolean \| null` | No | Is 2fa active for the user? |
+| `require_password_change` | `boolean \| null` | No | Is a password change required upon next user login? |
+| `password_expired` | `boolean \| null` | No | Is user's password expired? |
+| `responsible_group_id` | `number \| null` | No | ID of the internal Group responsible for this Partner User, overriding the Partner default. |
+| `responsible_user_id` | `number \| null` | No | ID of the internal User responsible for this Partner User, overriding the Partner default. |
+| `readonly_site_admin` | `boolean \| null` | No | Is the user an allowed to view all (non-billing) site configuration for this site? |
+| `restapi_permission` | `boolean \| null` | No | Can this user access the Web app, Desktop app, SDKs, or REST API? (All of these tools use the API internally, so this is one unified permission set.) |
+| `s3_compatible_endpoint_permission` | `boolean \| null` | No | Can the user access the S3-compatible endpoint? Defaults to true. |
+| `self_managed` | `boolean \| null` | No | Does this user manage it's own credentials or is it a shared/bot user? |
+| `sftp_permission` | `boolean \| null` | No | Can the user access with SFTP? |
+| `site_admin` | `boolean \| null` | No | Is the user an administrator for this site? |
+| `workspace_admin` | `boolean \| null` | No | Whether the user is an administrator of their own Custom Workspace. Does not reflect administration granted through Permissions. |
+| `site_id` | `number \| null` | No | Site ID |
+| `workspace_id` | `number \| null` | No | ID of the Workspace the user belongs to. 0 is the Default Workspace. |
+| `preferred_workspace_id` | `number \| null` | No | Workspace ID the user should land in by default when more than one Workspace is available. |
+| `skip_welcome_screen` | `boolean \| null` | No | Skip Welcome page in the UI? |
+| `ftp_tls_session_reuse_required` | `string \| null` | No | FTP TLS session reuse requirement: use_system_setting, always_require, or never_require |
+| `ssl_required` | `string \| null` | No | SSL required setting |
+| `sso_strategy_id` | `number \| null` | No | SSO (Single Sign On) strategy ID for the user, if applicable. |
+| `externally_managed` | `boolean \| null` | No | Is this user managed by a SsoStrategy? |
+| `tags` | `string \| null` | No | Comma-separated list of Tags for this user. Tags are used for other features, such as UserLifecycleRules, which can target specific tags. Tags must only contain lowercase letters, numbers, and hyphens. |
+| `time_zone` | `string \| null` | No | User time zone |
+| `type_of_2fa` | `string \| null` | No | Type(s) of 2FA methods in use, for programmatic use. Will be either `sms`, `totp`, `webauthn`, `yubi`, `email`, or multiple values sorted alphabetically and joined by an underscore. Does not specify whether user has more than one of a given method. |
+| `type_of_2fa_for_display` | `string \| null` | No | Type(s) of 2FA methods in use, formatted for displaying in the UI. Unlike `type_of_2fa`, this value will make clear when a user has more than 1 of the same type of method. |
+| `user_root` | `string \| null` | No | If filesystem layout is user_root, this path is the root path the user is fixed to for all interfaces. If the filesystem layout is site_root or partner_root, this acts as a root folder only for FTP and SFTP (SFTP applicability also requires a site-wide setting to be set). For partner_root layout, this path is relative to the Partner root folder for all callers and blank opts out of an additional protocol root. In this situation, this path is not applied to the API, Desktop, or Web interface. |
+| `user_home` | `string \| null` | No | Home folder for FTP/SFTP. For users with the partner_root filesystem layout, this path is relative to the Partner root folder. In all other cases, it is an absolute path. Only applies to FTP and SFTP, and not any other interface. |
+| `days_remaining_until_password_expire` | `number \| null` | No | Number of days remaining until password expires |
+| `password_expire_at` | `string \| null` | No | Password expiration datetime |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete User (DELETE /api/rest/v1/users/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.users.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | User ID. |
+| `new_owner_id` | `number` | No | Provide a User ID here to transfer ownership of certain resources such as Automations and Share Links (Bundles) to that new user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Show User (GET /api/rest/v1/users/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.users.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | User ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | User ID |
+| `username` | `string \| null` | No | User's username |
+| `admin_group_ids` | `number[] \| null` | No | List of group IDs of which this user is an administrator |
+| `allowed_ips` | `string \| null` | No | A list of allowed IPs if applicable. Newline delimited |
+| `attachments_permission` | `boolean \| null` | No | If `true`, the user can user create Bundles (aka Share Links). Use the bundle permission instead. |
+| `api_keys_count` | `number \| null` | No | Number of API keys associated with this user |
+| `authenticate_until` | `string \| null` | No | Scheduled Date/Time at which user will be deactivated |
+| `authentication_method` | `string \| null` | No | How is this user authenticated? |
+| `avatar_url` | `string \| null` | No | URL holding the user's avatar |
+| `billable` | `boolean \| null` | No | Is this a billable user record? |
+| `billing_permission` | `boolean \| null` | No | Allow this user to perform operations on the account, payments, and invoices? |
+| `bypass_site_allowed_ips` | `boolean \| null` | No | Allow this user to skip site-wide IP blacklists? |
+| `bypass_user_lifecycle_rules` | `boolean \| null` | No | Exempt this user from user lifecycle rules? |
+| `created_at` | `string \| null` | No | When this user was created |
+| `dav_permission` | `boolean \| null` | No | Can the user connect with WebDAV? |
+| `disabled` | `boolean \| null` | No | Is user disabled? Disabled users cannot log in, and do not count for billing purposes. Users can be automatically disabled after an inactivity period via a Site setting or schedule to be deactivated after specific date. |
+| `disabled_expired_or_inactive` | `boolean \| null` | No | Computed property that returns true if user disabled or expired or inactive. |
+| `ai_assistant_personality_id` | `number \| null` | No | AI Assistant Personality ID assigned directly to this user, if any. |
+| `desktop_configuration_profile_id` | `number \| null` | No | Desktop Configuration Profile ID assigned directly to this user, if any. |
+| `integration_centric_profile_id` | `number \| null` | No | Integration Centric Profile ID assigned directly to this user, if any. |
+| `email` | `string \| null` | No | User email address |
+| `filesystem_layout` | `string \| null` | No | File system layout |
+| `first_login_at` | `string \| null` | No | User's first login time |
+| `ftp_permission` | `boolean \| null` | No | Can the user access with FTP/FTPS? |
+| `group_ids` | `string \| null` | No | Comma-separated list of group IDs of which this user is a member |
+| `header_text` | `string \| null` | No | Text to display to the user in the header of the UI |
+| `language` | `string \| null` | No | Preferred language |
+| `last_login_at` | `string \| null` | No | User's most recent login time via any protocol |
+| `last_web_login_at` | `string \| null` | No | User's most recent login time via web |
+| `last_ftp_login_at` | `string \| null` | No | User's most recent login time via FTP |
+| `last_sftp_login_at` | `string \| null` | No | User's most recent login time via SFTP |
+| `last_dav_login_at` | `string \| null` | No | User's most recent login time via WebDAV |
+| `last_desktop_login_at` | `string \| null` | No | User's most recent login time via Desktop app |
+| `last_restapi_login_at` | `string \| null` | No | User's most recent login time via Rest API |
+| `last_api_use_at` | `string \| null` | No | User's most recent API use time |
+| `last_active_at` | `string \| null` | No | User's most recent activity time, which is the latest of most recent login, most recent API use, enablement, or creation |
+| `last_protocol_cipher` | `string \| null` | No | The most recent protocol and cipher used |
+| `lockout_expires` | `string \| null` | No | Time in the future that the user will no longer be locked out if applicable |
+| `name` | `string \| null` | No | User's full name |
+| `company` | `string \| null` | No | User's company |
+| `notes` | `string \| null` | No | Any internal notes on the user |
+| `notification_daily_send_time` | `number \| null` | No | Hour of the day at which daily notifications should be sent. Can be in range 0 to 23 |
+| `office_integration_enabled` | `boolean \| null` | No | Enable integration with Office for the web? |
+| `partner_admin` | `boolean \| null` | No | Is this user a Partner administrator? |
+| `partner_id` | `number \| null` | No | Partner ID if this user belongs to a Partner |
+| `partner_name` | `string \| null` | No | Name of the Partner if this user belongs to a Partner |
+| `password_set_at` | `string \| null` | No | Last time the user's password was set |
+| `password_validity_days` | `number \| null` | No | Number of days to allow user to use the same password |
+| `primary_group_id` | `number \| null` | No | Primary group ID for Group Admin scoping |
+| `public_keys_count` | `number \| null` | No | Number of public keys associated with this user |
+| `receive_admin_alerts` | `boolean \| null` | No | Deprecated. Use notify_on_all_site_warnings and granular failure notification preferences instead. |
+| `notify_on_all_site_warnings` | `boolean \| null` | No | Should the user receive site warnings via email? |
+| `notify_on_all_sso_failures` | `boolean \| null` | No | Should the user receive sso/scim/ldap configuration/sync failures via email? |
+| `notify_on_all_user_security_events` | `boolean \| null` | No | Should the user receive user security events via email? |
+| `notify_on_all_pending_work_failures` | `boolean \| null` | No | Should the user receive pending work failures via email? |
+| `notify_on_all_siem_http_destination_failures` | `boolean \| null` | No | Should the user receive siem failures via email? |
+| `notify_on_all_sync_failures` | `boolean \| null` | No | Should the user receive sync failures via email? |
+| `notify_on_all_automation_failures` | `boolean \| null` | No | Should the user receive automation failures via email? |
+| `notify_on_all_expectation_failures` | `boolean \| null` | No | Should the user receive expectation failures and misses via email? |
+| `require_2fa` | `string \| null` | No | 2FA required setting. `use_system_setting` uses the site-wide setting, including SSO exemptions. `always_require` and `never_require` override the site-wide setting when user-level overrides are allowed. |
+| `require_login_by` | `string \| null` | No | Require user to login by specified date otherwise it will be disabled. |
+| `active_2fa` | `boolean \| null` | No | Is 2fa active for the user? |
+| `require_password_change` | `boolean \| null` | No | Is a password change required upon next user login? |
+| `password_expired` | `boolean \| null` | No | Is user's password expired? |
+| `responsible_group_id` | `number \| null` | No | ID of the internal Group responsible for this Partner User, overriding the Partner default. |
+| `responsible_user_id` | `number \| null` | No | ID of the internal User responsible for this Partner User, overriding the Partner default. |
+| `readonly_site_admin` | `boolean \| null` | No | Is the user an allowed to view all (non-billing) site configuration for this site? |
+| `restapi_permission` | `boolean \| null` | No | Can this user access the Web app, Desktop app, SDKs, or REST API? (All of these tools use the API internally, so this is one unified permission set.) |
+| `s3_compatible_endpoint_permission` | `boolean \| null` | No | Can the user access the S3-compatible endpoint? Defaults to true. |
+| `self_managed` | `boolean \| null` | No | Does this user manage it's own credentials or is it a shared/bot user? |
+| `sftp_permission` | `boolean \| null` | No | Can the user access with SFTP? |
+| `site_admin` | `boolean \| null` | No | Is the user an administrator for this site? |
+| `workspace_admin` | `boolean \| null` | No | Whether the user is an administrator of their own Custom Workspace. Does not reflect administration granted through Permissions. |
+| `site_id` | `number \| null` | No | Site ID |
+| `workspace_id` | `number \| null` | No | ID of the Workspace the user belongs to. 0 is the Default Workspace. |
+| `preferred_workspace_id` | `number \| null` | No | Workspace ID the user should land in by default when more than one Workspace is available. |
+| `skip_welcome_screen` | `boolean \| null` | No | Skip Welcome page in the UI? |
+| `ftp_tls_session_reuse_required` | `string \| null` | No | FTP TLS session reuse requirement: use_system_setting, always_require, or never_require |
+| `ssl_required` | `string \| null` | No | SSL required setting |
+| `sso_strategy_id` | `number \| null` | No | SSO (Single Sign On) strategy ID for the user, if applicable. |
+| `externally_managed` | `boolean \| null` | No | Is this user managed by a SsoStrategy? |
+| `tags` | `string \| null` | No | Comma-separated list of Tags for this user. Tags are used for other features, such as UserLifecycleRules, which can target specific tags. Tags must only contain lowercase letters, numbers, and hyphens. |
+| `time_zone` | `string \| null` | No | User time zone |
+| `type_of_2fa` | `string \| null` | No | Type(s) of 2FA methods in use, for programmatic use. Will be either `sms`, `totp`, `webauthn`, `yubi`, `email`, or multiple values sorted alphabetically and joined by an underscore. Does not specify whether user has more than one of a given method. |
+| `type_of_2fa_for_display` | `string \| null` | No | Type(s) of 2FA methods in use, formatted for displaying in the UI. Unlike `type_of_2fa`, this value will make clear when a user has more than 1 of the same type of method. |
+| `user_root` | `string \| null` | No | If filesystem layout is user_root, this path is the root path the user is fixed to for all interfaces. If the filesystem layout is site_root or partner_root, this acts as a root folder only for FTP and SFTP (SFTP applicability also requires a site-wide setting to be set). For partner_root layout, this path is relative to the Partner root folder for all callers and blank opts out of an additional protocol root. In this situation, this path is not applied to the API, Desktop, or Web interface. |
+| `user_home` | `string \| null` | No | Home folder for FTP/SFTP. For users with the partner_root filesystem layout, this path is relative to the Partner root folder. In all other cases, it is an absolute path. Only applies to FTP and SFTP, and not any other interface. |
+| `days_remaining_until_password_expire` | `number \| null` | No | Number of days remaining until password expires |
+| `password_expire_at` | `string \| null` | No | Password expiration datetime |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List Users (GET /api/rest/v1/users).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `site_id`, `company`, `name`, `email`, `username`, `workspace_id`, `last_desktop_login_at`, `authenticate_until`, `last_login_at`, `site_admin`, `disabled`, `password_validity_days`, `ssl_required` or `ftp_tls_session_reuse_required`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `username`, `name`, `email`, `company`, `site_admin`, `password_validity_days`, `ssl_required`, `ftp_tls_session_reuse_required`, `last_login_at`, `authenticate_until`, `not_site_admin`, `disabled`, `partner_id`, `primary_group_id` or `workspace_id`. Valid field combinations are `[ site_admin, username ]`, `[ not_site_admin, username ]`, `[ workspace_id, username ]`, `[ company, name ]`, `[ workspace_id, name ]`, `[ workspace_id, email ]`, `[ workspace_id, company ]`, `[ workspace_id, site_admin ]`, `[ workspace_id, not_site_admin ]`, `[ workspace_id, disabled ]`, `[ workspace_id, partner_id ]`, `[ workspace_id, site_admin, username ]`, `[ workspace_id, not_site_admin, username ]`, `[ workspace_id, disabled, username ]`, `[ workspace_id, partner_id, username ]` or `[ workspace_id, company, name ]`. |
+| `filter_gt` | `object` | No | If set, return records where the specified field is greater than the supplied value. Valid fields are `password_validity_days`, `last_login_at` or `authenticate_until`. |
+| `filter_gteq` | `object` | No | If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `password_validity_days`, `last_login_at` or `authenticate_until`. |
+| `filter_prefix` | `object` | No | If set, return records where the specified field is prefixed by the supplied value. Valid fields are `username`, `name`, `email` or `company`. Valid field combinations are `[ company, name ]`. |
+| `filter_lt` | `object` | No | If set, return records where the specified field is less than the supplied value. Valid fields are `password_validity_days`, `last_login_at` or `authenticate_until`. |
+| `filter_lteq` | `object` | No | If set, return records where the specified field is less than or equal the supplied value. Valid fields are `password_validity_days`, `last_login_at` or `authenticate_until`. |
+| `ids` | `string` | No | comma-separated list of User IDs |
+| `include_parent_site_users` | `boolean` | No | Include users from the parent site. |
+| `include_default_workspace_users` | `boolean` | No | When scoped to a Custom Workspace, include Default Workspace users who have permissions in that Workspace. Available to Site Administrators, and to Workspace Administrators and Folder Admins in that Workspace when the site shares its Default Workspace directory with Workspaces. |
+| `search` | `string` | No | Searches for partial matches of name, username, or email. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_prefix full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  username?: string | null,
+  admin_group_ids?: number[] | null,
+  allowed_ips?: string | null,
+  attachments_permission?: boolean | null,
+  api_keys_count?: number | null,
+  authenticate_until?: string | null,
+  authentication_method?: string | null,
+  avatar_url?: string | null,
+  billable?: boolean | null,
+  billing_permission?: boolean | null,
+  bypass_site_allowed_ips?: boolean | null,
+  bypass_user_lifecycle_rules?: boolean | null,
+  created_at?: string | null,
+  dav_permission?: boolean | null,
+  disabled?: boolean | null,
+  disabled_expired_or_inactive?: boolean | null,
+  ai_assistant_personality_id?: number | null,
+  desktop_configuration_profile_id?: number | null,
+  integration_centric_profile_id?: number | null,
+  email?: string | null,
+  filesystem_layout?: string | null,
+  first_login_at?: string | null,
+  ftp_permission?: boolean | null,
+  group_ids?: string | null,
+  header_text?: string | null,
+  language?: string | null,
+  last_login_at?: string | null,
+  last_web_login_at?: string | null,
+  last_ftp_login_at?: string | null,
+  last_sftp_login_at?: string | null,
+  last_dav_login_at?: string | null,
+  last_desktop_login_at?: string | null,
+  last_restapi_login_at?: string | null,
+  last_api_use_at?: string | null,
+  last_active_at?: string | null,
+  last_protocol_cipher?: string | null,
+  lockout_expires?: string | null,
+  name?: string | null,
+  company?: string | null,
+  notes?: string | null,
+  notification_daily_send_time?: number | null,
+  office_integration_enabled?: boolean | null,
+  partner_admin?: boolean | null,
+  partner_id?: number | null,
+  partner_name?: string | null,
+  password_set_at?: string | null,
+  password_validity_days?: number | null,
+  primary_group_id?: number | null,
+  public_keys_count?: number | null,
+  receive_admin_alerts?: boolean | null,
+  notify_on_all_site_warnings?: boolean | null,
+  notify_on_all_sso_failures?: boolean | null,
+  notify_on_all_user_security_events?: boolean | null,
+  notify_on_all_pending_work_failures?: boolean | null,
+  notify_on_all_siem_http_destination_failures?: boolean | null,
+  notify_on_all_sync_failures?: boolean | null,
+  notify_on_all_automation_failures?: boolean | null,
+  notify_on_all_expectation_failures?: boolean | null,
+  require_2fa?: string | null,
+  require_login_by?: string | null,
+  active_2fa?: boolean | null,
+  require_password_change?: boolean | null,
+  password_expired?: boolean | null,
+  responsible_group_id?: number | null,
+  responsible_user_id?: number | null,
+  readonly_site_admin?: boolean | null,
+  restapi_permission?: boolean | null,
+  s3_compatible_endpoint_permission?: boolean | null,
+  self_managed?: boolean | null,
+  sftp_permission?: boolean | null,
+  site_admin?: boolean | null,
+  workspace_admin?: boolean | null,
+  site_id?: number | null,
+  workspace_id?: number | null,
+  preferred_workspace_id?: number | null,
+  skip_welcome_screen?: boolean | null,
+  ftp_tls_session_reuse_required?: string | null,
+  ssl_required?: string | null,
+  sso_strategy_id?: number | null,
+  externally_managed?: boolean | null,
+  tags?: string | null,
+  time_zone?: string | null,
+  type_of_2fa?: string | null,
+  type_of_2fa_for_display?: string | null,
+  user_root?: string | null,
+  user_home?: string | null,
+  days_remaining_until_password_expire?: number | null,
+  password_expire_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendWelcomeEmail
+
+`users.resendWelcomeEmail`
+
+Resend user welcome email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.users.resendWelcomeEmail({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | User ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## resetTwoFactor
+
+`users.resetTwoFactor`
+
+Trigger 2FA Reset process for user who has lost access to their existing 2FA methods.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.users.resetTwoFactor({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | User ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## unlock.create
+
+`users.unlock.create`
+
+Unlock user who has been locked out due to failed logins.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.users.unlock.create({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | User ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update User (PATCH /api/rest/v1/users/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.users.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | User ID. |
+| `avatar_file` | `string \| object \| custom` | No | An image file for your user avatar. |
+| `avatar_delete` | `boolean` | No | If true, the avatar will be deleted. |
+| `change_password` | `string` | No | Used for changing a password on an existing user. |
+| `change_password_confirmation` | `string` | No | Optional, but if provided, we will ensure that it matches the value sent in `change_password`. |
+| `email` | `string` | No | User's email. |
+| `grant_permission` | `string` | No | Permission to grant on the User Root upon creation, or on the Workspace root when the User Root is blank. For the Default Workspace, a blank User Root uses the site root. `admin` on a Custom Workspace's root grants Workspace Administrator access; on a subfolder it grants Folder Admin access. Can be blank or `admin`, `full`, `read`, `write`, `list`, `read+write`, `list+write`, or `history`. |
+| `group_id` | `number` | No | Group ID to associate this user with. |
+| `group_ids` | `string` | No | A list of group ids to associate this user with. Comma delimited. |
+| `imported_password_hash` | `string` | No | Pre-calculated hash of the user's password. If supplied, this will be used to authenticate the user on first login. Supported hash methods are MD5, SHA1, and SHA256. |
+| `password` | `string` | No | User password. |
+| `password_confirmation` | `string` | No | Optional, but if provided, we will ensure that it matches the value sent in `password`. |
+| `announcements_read` | `boolean` | No | Signifies that the user has read all the announcements in the UI. |
+| `ai_assistant_personality_id` | `number` | No | AI Assistant Personality ID assigned directly to this user, if any. |
+| `allowed_ips` | `string` | No | A list of allowed IPs if applicable. Newline delimited |
+| `attachments_permission` | `boolean` | No | DEPRECATED: If `true`, the user can user create Bundles (aka Share Links). Use the bundle permission instead. |
+| `authenticate_until` | `string` | No | Scheduled Date/Time at which user will be deactivated |
+| `authentication_method` | `password \| sso \| none \| email_signup \| password_with_imported_hash \| password_and_ssh_key` | No | How is this user authenticated? |
+| `billing_permission` | `boolean` | No | Allow this user to perform operations on the account, payments, and invoices? |
+| `bypass_user_lifecycle_rules` | `boolean` | No | Exempt this user from user lifecycle rules? |
+| `bypass_site_allowed_ips` | `boolean` | No | Allow this user to skip site-wide IP blacklists? |
+| `dav_permission` | `boolean` | No | Can the user connect with WebDAV? |
+| `desktop_configuration_profile_id` | `number` | No | Desktop Configuration Profile ID assigned directly to this user, if any. |
+| `preferred_workspace_id` | `number` | No | Workspace ID the user should land in by default when more than one Workspace is available. |
+| `disabled` | `boolean` | No | Is user disabled? Disabled users cannot log in, and do not count for billing purposes. Users can be automatically disabled after an inactivity period via a Site setting or schedule to be deactivated after specific date. |
+| `filesystem_layout` | `site_root \| user_root \| partner_root \| integration_centric \| workspace_root` | No | File system layout |
+| `ftp_permission` | `boolean` | No | Can the user access with FTP/FTPS? |
+| `header_text` | `string` | No | Text to display to the user in the header of the UI |
+| `integration_centric_profile_id` | `number` | No | Integration Centric Profile ID assigned directly to this user, if any. |
+| `language` | `string` | No | Preferred language |
+| `notification_daily_send_time` | `number` | No | Hour of the day at which daily notifications should be sent. Can be in range 0 to 23 |
+| `name` | `string` | No | User's full name |
+| `company` | `string` | No | User's company |
+| `notes` | `string` | No | Any internal notes on the user |
+| `office_integration_enabled` | `boolean` | No | Enable integration with Office for the web? |
+| `partner_admin` | `boolean` | No | Is this user a Partner administrator? |
+| `partner_id` | `number` | No | Partner ID if this user belongs to a Partner |
+| `password_validity_days` | `number` | No | Number of days to allow user to use the same password |
+| `primary_group_id` | `number` | No | Primary group ID for Group Admin scoping |
+| `readonly_site_admin` | `boolean` | No | Is the user an allowed to view all (non-billing) site configuration for this site? |
+| `receive_admin_alerts` | `boolean` | No | Deprecated. Use notify_on_all_site_warnings and granular failure notification preferences instead. |
+| `notify_on_all_site_warnings` | `boolean` | No | Should the user receive site warnings via email? |
+| `notify_on_all_sso_failures` | `boolean` | No | Should the user receive sso/scim/ldap configuration/sync failures via email? |
+| `notify_on_all_user_security_events` | `boolean` | No | Should the user receive user security events via email? |
+| `notify_on_all_pending_work_failures` | `boolean` | No | Should the user receive pending work failures via email? |
+| `notify_on_all_siem_http_destination_failures` | `boolean` | No | Should the user receive siem failures via email? |
+| `notify_on_all_sync_failures` | `boolean` | No | Should the user receive sync failures via email? |
+| `notify_on_all_automation_failures` | `boolean` | No | Should the user receive automation failures via email? |
+| `notify_on_all_expectation_failures` | `boolean` | No | Should the user receive expectation failures and misses via email? |
+| `require_login_by` | `string` | No | Require user to login by specified date otherwise it will be disabled. |
+| `require_password_change` | `boolean` | No | Is a password change required upon next user login? |
+| `responsible_group_id` | `number` | No | ID of the internal Group responsible for this Partner User, overriding the Partner default. |
+| `responsible_user_id` | `number` | No | ID of the internal User responsible for this Partner User, overriding the Partner default. |
+| `restapi_permission` | `boolean` | No | Can this user access the Web app, Desktop app, SDKs, or REST API? (All of these tools use the API internally, so this is one unified permission set.) |
+| `s3_compatible_endpoint_permission` | `boolean` | No | Can the user access the S3-compatible endpoint? Defaults to true. |
+| `self_managed` | `boolean` | No | Does this user manage it's own credentials or is it a shared/bot user? |
+| `sftp_permission` | `boolean` | No | Can the user access with SFTP? |
+| `site_admin` | `boolean` | No | Is the user an administrator for this site? |
+| `skip_welcome_screen` | `boolean` | No | Skip Welcome page in the UI? |
+| `ssl_required` | `use_system_setting \| always_require \| never_require` | No | SSL required setting |
+| `ftp_tls_session_reuse_required` | `use_system_setting \| always_require \| never_require` | No | FTP TLS session reuse requirement: use_system_setting, always_require, or never_require |
+| `sso_strategy_id` | `number` | No | SSO (Single Sign On) strategy ID for the user, if applicable. |
+| `require_2fa` | `use_system_setting \| always_require \| never_require` | No | 2FA required setting. `use_system_setting` uses the site-wide setting, including SSO exemptions. `always_require` and `never_require` override the site-wide setting when user-level overrides are allowed. |
+| `tags` | `string` | No | Comma-separated list of Tags for this user. Tags are used for other features, such as UserLifecycleRules, which can target specific tags. Tags must only contain lowercase letters, numbers, and hyphens. |
+| `time_zone` | `string` | No | User time zone |
+| `user_root` | `string` | No | If filesystem layout is user_root, this path is the root path the user is fixed to for all interfaces. If the filesystem layout is site_root or partner_root, this acts as a root folder only for FTP and SFTP (SFTP applicability also requires a site-wide setting to be set). For partner_root layout, this path is relative to the Partner root folder for all callers and blank opts out of an additional protocol root. In this situation, this path is not applied to the API, Desktop, or Web interface. |
+| `user_home` | `string` | No | Home folder for FTP/SFTP. For users with the partner_root filesystem layout, this path is relative to the Partner root folder. In all other cases, it is an absolute path. Only applies to FTP and SFTP, and not any other interface. |
+| `workspace_admin` | `boolean` | No | Whether the user is an administrator of their own Custom Workspace. Does not reflect administration granted through Permissions. |
+| `username` | `string` | No | User's username |
+| `workspace_id` | `number` | No | Workspace ID. Only Site Administrators can change this field. Values supplied by Workspace Administrators, Group Administrators, or other non-Site Administrators using `/user` are ignored. |
+| `clear_2fa` | `boolean` | No | If true when changing authentication_method from `password` to `sso`, remove all two-factor methods; ignored in all other cases. Whenever this is true and the user has a two-factor method whose setup is complete, the request requires re-authentication. |
+| `convert_to_partner_user` | `boolean` | No | Required when assigning a Partner to an existing non-Partner user. If true, convert the user by assigning the partner_id provided. |
+
+<AccordionGroup>
+<Accordion title="avatar_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | User ID |
+| `username` | `string \| null` | No | User's username |
+| `admin_group_ids` | `number[] \| null` | No | List of group IDs of which this user is an administrator |
+| `allowed_ips` | `string \| null` | No | A list of allowed IPs if applicable. Newline delimited |
+| `attachments_permission` | `boolean \| null` | No | If `true`, the user can user create Bundles (aka Share Links). Use the bundle permission instead. |
+| `api_keys_count` | `number \| null` | No | Number of API keys associated with this user |
+| `authenticate_until` | `string \| null` | No | Scheduled Date/Time at which user will be deactivated |
+| `authentication_method` | `string \| null` | No | How is this user authenticated? |
+| `avatar_url` | `string \| null` | No | URL holding the user's avatar |
+| `billable` | `boolean \| null` | No | Is this a billable user record? |
+| `billing_permission` | `boolean \| null` | No | Allow this user to perform operations on the account, payments, and invoices? |
+| `bypass_site_allowed_ips` | `boolean \| null` | No | Allow this user to skip site-wide IP blacklists? |
+| `bypass_user_lifecycle_rules` | `boolean \| null` | No | Exempt this user from user lifecycle rules? |
+| `created_at` | `string \| null` | No | When this user was created |
+| `dav_permission` | `boolean \| null` | No | Can the user connect with WebDAV? |
+| `disabled` | `boolean \| null` | No | Is user disabled? Disabled users cannot log in, and do not count for billing purposes. Users can be automatically disabled after an inactivity period via a Site setting or schedule to be deactivated after specific date. |
+| `disabled_expired_or_inactive` | `boolean \| null` | No | Computed property that returns true if user disabled or expired or inactive. |
+| `ai_assistant_personality_id` | `number \| null` | No | AI Assistant Personality ID assigned directly to this user, if any. |
+| `desktop_configuration_profile_id` | `number \| null` | No | Desktop Configuration Profile ID assigned directly to this user, if any. |
+| `integration_centric_profile_id` | `number \| null` | No | Integration Centric Profile ID assigned directly to this user, if any. |
+| `email` | `string \| null` | No | User email address |
+| `filesystem_layout` | `string \| null` | No | File system layout |
+| `first_login_at` | `string \| null` | No | User's first login time |
+| `ftp_permission` | `boolean \| null` | No | Can the user access with FTP/FTPS? |
+| `group_ids` | `string \| null` | No | Comma-separated list of group IDs of which this user is a member |
+| `header_text` | `string \| null` | No | Text to display to the user in the header of the UI |
+| `language` | `string \| null` | No | Preferred language |
+| `last_login_at` | `string \| null` | No | User's most recent login time via any protocol |
+| `last_web_login_at` | `string \| null` | No | User's most recent login time via web |
+| `last_ftp_login_at` | `string \| null` | No | User's most recent login time via FTP |
+| `last_sftp_login_at` | `string \| null` | No | User's most recent login time via SFTP |
+| `last_dav_login_at` | `string \| null` | No | User's most recent login time via WebDAV |
+| `last_desktop_login_at` | `string \| null` | No | User's most recent login time via Desktop app |
+| `last_restapi_login_at` | `string \| null` | No | User's most recent login time via Rest API |
+| `last_api_use_at` | `string \| null` | No | User's most recent API use time |
+| `last_active_at` | `string \| null` | No | User's most recent activity time, which is the latest of most recent login, most recent API use, enablement, or creation |
+| `last_protocol_cipher` | `string \| null` | No | The most recent protocol and cipher used |
+| `lockout_expires` | `string \| null` | No | Time in the future that the user will no longer be locked out if applicable |
+| `name` | `string \| null` | No | User's full name |
+| `company` | `string \| null` | No | User's company |
+| `notes` | `string \| null` | No | Any internal notes on the user |
+| `notification_daily_send_time` | `number \| null` | No | Hour of the day at which daily notifications should be sent. Can be in range 0 to 23 |
+| `office_integration_enabled` | `boolean \| null` | No | Enable integration with Office for the web? |
+| `partner_admin` | `boolean \| null` | No | Is this user a Partner administrator? |
+| `partner_id` | `number \| null` | No | Partner ID if this user belongs to a Partner |
+| `partner_name` | `string \| null` | No | Name of the Partner if this user belongs to a Partner |
+| `password_set_at` | `string \| null` | No | Last time the user's password was set |
+| `password_validity_days` | `number \| null` | No | Number of days to allow user to use the same password |
+| `primary_group_id` | `number \| null` | No | Primary group ID for Group Admin scoping |
+| `public_keys_count` | `number \| null` | No | Number of public keys associated with this user |
+| `receive_admin_alerts` | `boolean \| null` | No | Deprecated. Use notify_on_all_site_warnings and granular failure notification preferences instead. |
+| `notify_on_all_site_warnings` | `boolean \| null` | No | Should the user receive site warnings via email? |
+| `notify_on_all_sso_failures` | `boolean \| null` | No | Should the user receive sso/scim/ldap configuration/sync failures via email? |
+| `notify_on_all_user_security_events` | `boolean \| null` | No | Should the user receive user security events via email? |
+| `notify_on_all_pending_work_failures` | `boolean \| null` | No | Should the user receive pending work failures via email? |
+| `notify_on_all_siem_http_destination_failures` | `boolean \| null` | No | Should the user receive siem failures via email? |
+| `notify_on_all_sync_failures` | `boolean \| null` | No | Should the user receive sync failures via email? |
+| `notify_on_all_automation_failures` | `boolean \| null` | No | Should the user receive automation failures via email? |
+| `notify_on_all_expectation_failures` | `boolean \| null` | No | Should the user receive expectation failures and misses via email? |
+| `require_2fa` | `string \| null` | No | 2FA required setting. `use_system_setting` uses the site-wide setting, including SSO exemptions. `always_require` and `never_require` override the site-wide setting when user-level overrides are allowed. |
+| `require_login_by` | `string \| null` | No | Require user to login by specified date otherwise it will be disabled. |
+| `active_2fa` | `boolean \| null` | No | Is 2fa active for the user? |
+| `require_password_change` | `boolean \| null` | No | Is a password change required upon next user login? |
+| `password_expired` | `boolean \| null` | No | Is user's password expired? |
+| `responsible_group_id` | `number \| null` | No | ID of the internal Group responsible for this Partner User, overriding the Partner default. |
+| `responsible_user_id` | `number \| null` | No | ID of the internal User responsible for this Partner User, overriding the Partner default. |
+| `readonly_site_admin` | `boolean \| null` | No | Is the user an allowed to view all (non-billing) site configuration for this site? |
+| `restapi_permission` | `boolean \| null` | No | Can this user access the Web app, Desktop app, SDKs, or REST API? (All of these tools use the API internally, so this is one unified permission set.) |
+| `s3_compatible_endpoint_permission` | `boolean \| null` | No | Can the user access the S3-compatible endpoint? Defaults to true. |
+| `self_managed` | `boolean \| null` | No | Does this user manage it's own credentials or is it a shared/bot user? |
+| `sftp_permission` | `boolean \| null` | No | Can the user access with SFTP? |
+| `site_admin` | `boolean \| null` | No | Is the user an administrator for this site? |
+| `workspace_admin` | `boolean \| null` | No | Whether the user is an administrator of their own Custom Workspace. Does not reflect administration granted through Permissions. |
+| `site_id` | `number \| null` | No | Site ID |
+| `workspace_id` | `number \| null` | No | ID of the Workspace the user belongs to. 0 is the Default Workspace. |
+| `preferred_workspace_id` | `number \| null` | No | Workspace ID the user should land in by default when more than one Workspace is available. |
+| `skip_welcome_screen` | `boolean \| null` | No | Skip Welcome page in the UI? |
+| `ftp_tls_session_reuse_required` | `string \| null` | No | FTP TLS session reuse requirement: use_system_setting, always_require, or never_require |
+| `ssl_required` | `string \| null` | No | SSL required setting |
+| `sso_strategy_id` | `number \| null` | No | SSO (Single Sign On) strategy ID for the user, if applicable. |
+| `externally_managed` | `boolean \| null` | No | Is this user managed by a SsoStrategy? |
+| `tags` | `string \| null` | No | Comma-separated list of Tags for this user. Tags are used for other features, such as UserLifecycleRules, which can target specific tags. Tags must only contain lowercase letters, numbers, and hyphens. |
+| `time_zone` | `string \| null` | No | User time zone |
+| `type_of_2fa` | `string \| null` | No | Type(s) of 2FA methods in use, for programmatic use. Will be either `sms`, `totp`, `webauthn`, `yubi`, `email`, or multiple values sorted alphabetically and joined by an underscore. Does not specify whether user has more than one of a given method. |
+| `type_of_2fa_for_display` | `string \| null` | No | Type(s) of 2FA methods in use, formatted for displaying in the UI. Unlike `type_of_2fa`, this value will make clear when a user has more than 1 of the same type of method. |
+| `user_root` | `string \| null` | No | If filesystem layout is user_root, this path is the root path the user is fixed to for all interfaces. If the filesystem layout is site_root or partner_root, this acts as a root folder only for FTP and SFTP (SFTP applicability also requires a site-wide setting to be set). For partner_root layout, this path is relative to the Partner root folder for all callers and blank opts out of an additional protocol root. In this situation, this path is not applied to the API, Desktop, or Web interface. |
+| `user_home` | `string \| null` | No | Home folder for FTP/SFTP. For users with the partner_root filesystem layout, this path is relative to the Partner root folder. In all other cases, it is an absolute path. Only applies to FTP and SFTP, and not any other interface. |
+| `days_remaining_until_password_expire` | `number \| null` | No | Number of days remaining until password expires |
+| `password_expire_at` | `string \| null` | No | Password expiration datetime |
+
+
+
+---
+

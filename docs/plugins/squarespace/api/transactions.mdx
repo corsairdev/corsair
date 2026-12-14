@@ -1,0 +1,441 @@
+---
+title: "Squarespace API: Transactions"
+sidebarTitle: "Transactions"
+description: "Squarespace API reference for Transactions: 2 `squarespace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Squarespace API reference](/plugins/squarespace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Get transactions. Squarespace GET /1.0/commerce/transactions/&#123;documentIds&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.transactions.get({ documentIds: 'northwind-documentids' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentIds` | `string` | Yes | Specifies the Documents to retrieve. Multiple Documents can be retrieved by providing a comma-separated list of Document ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | Array of Document resources. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  createdOn?: string | null,
+  customerEmail?: string | null,
+  discounts?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  id?: string | null,
+  modifiedOn?: string | null,
+  paymentGatewayError?: string | null,
+  payments?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    creditCardType?: string | null,
+    externalCustomerId?: string | null,
+    externalTransactionId?: string | null,
+    externalTransactionProperties?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    giftCardId?: string | null,
+    id?: string | null,
+    netAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    paidOn?: string | null,
+    processingFees?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      amountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      exchangeRate?: number | null,
+      feeRefunds?: {
+        amount?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        amountGatewayCurrency?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        exchangeRate?: number | null,
+        externalTransactionId?: string | null,
+        id?: string | null,
+        refundedOn?: string | null
+      }[] | null,
+      id?: string | null,
+      netAmount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      netAmountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      refundedAmount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      refundedAmountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null
+    }[] | null,
+    provider?: string | null,
+    refundedAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    refunds?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      externalTransactionId?: string | null,
+      id?: string | null,
+      refundedOn?: string | null
+    }[] | null
+  }[] | null,
+  salesLineItems?: {
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    id?: string | null,
+    taxes?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      jurisdiction?: string | null,
+      name?: string | null,
+      rate?: string | null
+    }[] | null,
+    total?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalNetSales?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalSales?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  }[] | null,
+  salesOrderId?: string | null,
+  shippingLineItems?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    description?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    id?: string | null,
+    netAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    taxes?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      jurisdiction?: string | null,
+      name?: string | null,
+      rate?: string | null
+    }[] | null
+  }[] | null,
+  total?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetPayment?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetSales?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetShipping?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalSales?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalTaxes?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  voided?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List transactions. Squarespace GET /1.0/commerce/transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.squarespace.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response. |
+| `modifiedAfter` | `string` | No | Time-boxes the request to Documents that were modified after a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ). |
+| `modifiedBefore` | `string` | No | Time-boxes the request to Documents that were modified before a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ). |
+| `orderId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | Array of Document resources. If the merchant site doesn't have any payment transactions for orders or donations, this array is empty. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  createdOn?: string | null,
+  customerEmail?: string | null,
+  discounts?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    description?: string | null,
+    name?: string | null
+  }[] | null,
+  id?: string | null,
+  modifiedOn?: string | null,
+  paymentGatewayError?: string | null,
+  payments?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    creditCardType?: string | null,
+    externalCustomerId?: string | null,
+    externalTransactionId?: string | null,
+    externalTransactionProperties?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    giftCardId?: string | null,
+    id?: string | null,
+    netAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    paidOn?: string | null,
+    processingFees?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      amountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      exchangeRate?: number | null,
+      feeRefunds?: {
+        amount?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        amountGatewayCurrency?: {
+          currency?: string | null,
+          value?: number | null
+        } | null,
+        exchangeRate?: number | null,
+        externalTransactionId?: string | null,
+        id?: string | null,
+        refundedOn?: string | null
+      }[] | null,
+      id?: string | null,
+      netAmount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      netAmountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      refundedAmount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      refundedAmountGatewayCurrency?: {
+        currency?: string | null,
+        value?: number | null
+      } | null
+    }[] | null,
+    provider?: string | null,
+    refundedAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    refunds?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      externalTransactionId?: string | null,
+      id?: string | null,
+      refundedOn?: string | null
+    }[] | null
+  }[] | null,
+  salesLineItems?: {
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    id?: string | null,
+    taxes?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      jurisdiction?: string | null,
+      name?: string | null,
+      rate?: string | null
+    }[] | null,
+    total?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalNetSales?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    totalSales?: {
+      currency?: string | null,
+      value?: number | null
+    } | null
+  }[] | null,
+  salesOrderId?: string | null,
+  shippingLineItems?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    description?: string | null,
+    discountAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    id?: string | null,
+    netAmount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    taxes?: {
+      amount?: {
+        currency?: string | null,
+        value?: number | null
+      } | null,
+      jurisdiction?: string | null,
+      name?: string | null,
+      rate?: string | null
+    }[] | null
+  }[] | null,
+  total?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetPayment?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetSales?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalNetShipping?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalSales?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  totalTaxes?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  voided?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null,
+  nextPageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

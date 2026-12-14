@@ -1,0 +1,713 @@
+---
+title: "Pushpay ChMS API: Schedule Families"
+sidebarTitle: "Schedule Families"
+description: "Pushpay ChMS API reference for Schedule Families: 5 `pushpaychms.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pushpay ChMS API reference](/plugins/pushpaychms/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFamilyBlockoutDate
+
+`scheduleFamilies.createFamilyBlockoutDate`
+
+Create a blockout date range for all family members. Requires write:scheduling, write:serving_preferences.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpaychms.api.scheduleFamilies.createFamilyBlockoutDate({ start: '2026-09-14T11:00:00Z', end: '2026-09-14T11:00:00Z', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The family's id |
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `reason` | `string` | No | — |
+| `recurrence_rule` | `string` | No | An iCalendar RRULE string for recurring blockout dates |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  individual_id?: number | null,
+  start?: string | null,
+  end?: string | null,
+  reason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFamilyAssignments
+
+`scheduleFamilies.listFamilyAssignments`
+
+Gets a family's assignments. Use page and per_page to continue and read the pagination object in the result. Requires read:scheduling.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpaychms.api.scheduleFamilies.listFamilyAssignments({ id: 1, page: 1, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The family's id |
+| `per_page` | `25 \| 50 \| 75 \| 100` | No | The size of a page |
+| `page` | `number` | No | The page number to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  category_id?: number | null,
+  schedule_id?: number | null,
+  event_id?: number | null,
+  event_team_id?: number | null,
+  event_position_id?: number | null,
+  status?: string | null,
+  status_reason?: string | null,
+  status_date_modified?: string | null,
+  notifier_id?: number | null,
+  date_notified?: string | null,
+  volunteer?: {
+    id?: number | null,
+    position_id?: number | null,
+    individual?: {
+      id?: number | null,
+      family_id?: number | null,
+      campus_id?: number | null,
+      birthday?: string | null,
+      name?: string | null,
+      name_prefix?: string | null,
+      first_name?: string | null,
+      middle_name?: string | null,
+      last_name?: string | null,
+      name_suffix?: string | null,
+      legal_first_name?: string | null,
+      email?: string | null,
+      email_unsubscribed?: boolean | null,
+      email_unsubscribed_reason?: string | null,
+      images?: {
+        thumbnail?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      created?: string | null,
+      family_position?: string | null,
+      marital_status?: string | null,
+      gender?: string | null,
+      addresses?: {
+        mailing?: {
+          name?: string | null,
+          street?: string | null,
+          city?: string | null,
+          state?: string | null,
+          zip?: string | null,
+          longitude?: string | null,
+          latitude?: string | null,
+          country_iso?: string | null,
+          carrier_route?: string | null
+        } | null,
+        home?: {
+          name?: string | null,
+          street?: string | null,
+          city?: string | null,
+          state?: string | null,
+          zip?: string | null,
+          longitude?: string | null,
+          latitude?: string | null,
+          country_iso?: string | null,
+          carrier_route?: string | null
+        } | null,
+        work?: {
+          name?: string | null,
+          street?: string | null,
+          city?: string | null,
+          state?: string | null,
+          zip?: string | null,
+          longitude?: string | null,
+          latitude?: string | null,
+          country_iso?: string | null,
+          carrier_route?: string | null
+        } | null
+      } | null,
+      phone?: {
+        mobile?: string | null,
+        home?: string | null,
+        work?: string | null,
+        fax?: string | null,
+        pager?: string | null,
+        mobile_carrier_id?: string | null
+      } | null,
+      preferred_number?: string | null,
+      active?: boolean | null,
+      deceased?: string | null,
+      membership_type_id?: number | null,
+      date_child_work_start?: string | null,
+      date_child_work_stop?: string | null,
+      is_child_work_approved?: boolean | null,
+      approval_status_modifier_id?: string | null,
+      denied_status_reason?: string | null,
+      receive_scheduling_emails?: boolean | null,
+      receive_scheduling_texts?: boolean | null,
+      alerts?: {
+        id?: number | null,
+        assignment_id?: number | null,
+        volunteer_id?: number | null,
+        alert_type?: string | null,
+        severity?: string | null,
+        message?: string | null,
+        family_serving_info?: {
+          name_first?: string | null,
+          type?: string | null,
+          datetime_start?: string | null | null
+        } | null
+      }[] | null,
+      last_served_date?: string | null
+    } | null,
+    alerts?: {
+      id?: number | null,
+      assignment_id?: number | null,
+      volunteer_id?: number | null,
+      alert_type?: string | null,
+      severity?: string | null,
+      message?: string | null,
+      family_serving_info?: {
+        name_first?: string | null,
+        type?: string | null,
+        datetime_start?: string | null | null
+      } | null
+    }[] | null
+  } | null,
+  assignment_associated_times?: {
+    category_id?: number | null,
+    schedule_id?: number | null,
+    event_id?: number | null,
+    event_team_id?: number | null,
+    event_position_id?: number | null,
+    assignment_id?: number | null,
+    associated_time_id?: number | null,
+    is_required?: boolean | null
+  }[] | null,
+  alerts?: {
+    id?: number | null,
+    assignment_id?: number | null,
+    volunteer_id?: number | null,
+    alert_type?: string | null,
+    severity?: string | null,
+    message?: string | null,
+    family_serving_info?: {
+      name_first?: string | null,
+      type?: string | null,
+      datetime_start?: string | null | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  total?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFamilyBlockoutDates
+
+`scheduleFamilies.listFamilyBlockoutDates`
+
+Get a familiy's blockout dates for a date range. Requires read:scheduling, read:serving_preferences.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpaychms.api.scheduleFamilies.listFamilyBlockoutDates({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The family's id |
+| `start_date` | `string` | No | The date to start getting blockout dates for |
+| `end_date` | `string` | No | The end date to getting blockout dates |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  individual_id?: number | null,
+  start?: string | null,
+  end?: string | null,
+  reason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFamilyOpenEventPositions
+
+`scheduleFamilies.listFamilyOpenEventPositions`
+
+Get a family's open event positions. Use page and per_page to continue and read the pagination object in the result. Requires read:scheduling.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushpaychms.api.scheduleFamilies.listFamilyOpenEventPositions({ id: 1, page: 1, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The individuals's id |
+| `after` | `string` | No | start date of open positions to search for |
+| `exclude_individual_id` | `number[]` | No | Family individual ids to not include |
+| `per_page` | `25 \| 50 \| 75 \| 100` | No | The size of a page |
+| `page` | `number` | No | The page number to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  individual_id?: number | null,
+  alerts?: string[] | null,
+  event_position?: {
+    id?: number | null,
+    needed?: number | null,
+    quanitity?: number | null,
+    should_print_checkin_label?: boolean | null,
+    is_open?: boolean | null,
+    category_id?: number | null,
+    event_team_id?: number | null,
+    position_id?: number | null,
+    schedule_id?: number | null,
+    event_position_associated_times?: {
+      event_position_id?: number | null,
+      event_team_id?: number | null,
+      event_id?: number | null,
+      schedule_id?: number | null,
+      category_id?: number | null,
+      position_id?: number | null,
+      associated_time_id?: number | null,
+      is_required?: boolean | null
+    }[] | null,
+    assignments?: {
+      id?: number | null,
+      category_id?: number | null,
+      schedule_id?: number | null,
+      event_id?: number | null,
+      event_team_id?: number | null,
+      event_position_id?: number | null,
+      status?: string | null,
+      status_reason?: string | null,
+      status_date_modified?: string | null,
+      notifier_id?: number | null,
+      date_notified?: string | null,
+      volunteer?: {
+        id?: number | null,
+        position_id?: number | null,
+        individual?: {
+          id?: number | null,
+          family_id?: number | null,
+          campus_id?: number | null,
+          birthday?: string | null,
+          name?: string | null,
+          name_prefix?: string | null,
+          first_name?: string | null,
+          middle_name?: string | null,
+          last_name?: string | null,
+          name_suffix?: string | null,
+          legal_first_name?: string | null,
+          email?: string | null,
+          email_unsubscribed?: boolean | null,
+          email_unsubscribed_reason?: string | null,
+          images?: {
+            thumbnail?: string | null,
+            medium?: string | null,
+            large?: string | null
+          } | null,
+          created?: string | null,
+          family_position?: string | null,
+          marital_status?: string | null,
+          gender?: string | null,
+          addresses?: {
+            mailing?: {
+              name?: string | null,
+              street?: string | null,
+              city?: string | null,
+              state?: string | null,
+              zip?: string | null,
+              longitude?: string | null,
+              latitude?: string | null,
+              country_iso?: string | null,
+              carrier_route?: string | null
+            } | null,
+            home?: {
+              name?: string | null,
+              street?: string | null,
+              city?: string | null,
+              state?: string | null,
+              zip?: string | null,
+              longitude?: string | null,
+              latitude?: string | null,
+              country_iso?: string | null,
+              carrier_route?: string | null
+            } | null,
+            work?: {
+              name?: string | null,
+              street?: string | null,
+              city?: string | null,
+              state?: string | null,
+              zip?: string | null,
+              longitude?: string | null,
+              latitude?: string | null,
+              country_iso?: string | null,
+              carrier_route?: string | null
+            } | null
+          } | null,
+          phone?: {
+            mobile?: string | null,
+            home?: string | null,
+            work?: string | null,
+            fax?: string | null,
+            pager?: string | null,
+            mobile_carrier_id?: string | null
+          } | null,
+          preferred_number?: string | null,
+          active?: boolean | null,
+          deceased?: string | null,
+          membership_type_id?: number | null,
+          date_child_work_start?: string | null,
+          date_child_work_stop?: string | null,
+          is_child_work_approved?: boolean | null,
+          approval_status_modifier_id?: string | null,
+          denied_status_reason?: string | null,
+          receive_scheduling_emails?: boolean | null,
+          receive_scheduling_texts?: boolean | null,
+          alerts?: {
+            id?: number | null,
+            assignment_id?: number | null,
+            volunteer_id?: number | null,
+            alert_type?: string | null,
+            severity?: string | null,
+            message?: string | null,
+            family_serving_info?: {
+              name_first?: string | null,
+              type?: string | null,
+              datetime_start?: string | null | null
+            } | null
+          }[] | null,
+          last_served_date?: string | null
+        } | null,
+        alerts?: {
+          id?: number | null,
+          assignment_id?: number | null,
+          volunteer_id?: number | null,
+          alert_type?: string | null,
+          severity?: string | null,
+          message?: string | null,
+          family_serving_info?: {
+            name_first?: string | null,
+            type?: string | null,
+            datetime_start?: string | null | null
+          } | null
+        }[] | null
+      } | null,
+      assignment_associated_times?: {
+        category_id?: number | null,
+        schedule_id?: number | null,
+        event_id?: number | null,
+        event_team_id?: number | null,
+        event_position_id?: number | null,
+        assignment_id?: number | null,
+        associated_time_id?: number | null,
+        is_required?: boolean | null
+      }[] | null,
+      alerts?: {
+        id?: number | null,
+        assignment_id?: number | null,
+        volunteer_id?: number | null,
+        alert_type?: string | null,
+        severity?: string | null,
+        message?: string | null,
+        family_serving_info?: {
+          name_first?: string | null,
+          type?: string | null,
+          datetime_start?: string | null | null
+        } | null
+      }[] | null
+    }[] | null,
+    position?: {
+      id?: number | null,
+      team_id?: number | null,
+      name?: string | null
+    } | null,
+    start?: string | null,
+    end?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  total?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFamilyAssignments
+
+`scheduleFamilies.updateFamilyAssignments`
+
+Updates all assignments to given status for a family. Requires read:scheduling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushpaychms.api.scheduleFamilies.updateFamilyAssignments({
+	excluded_individual_ids: [1],
+	id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The family's id |
+| `excluded_individual_ids` | `number[]` | No | — |
+| `status` | `ACCEPTED \| DECLINED` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  category_id?: number | null,
+  schedule_id?: number | null,
+  event_id?: number | null,
+  event_team_id?: number | null,
+  event_position_id?: number | null,
+  status?: string | null,
+  status_reason?: string | null,
+  status_date_modified?: string | null,
+  notifier_id?: number | null,
+  date_notified?: string | null,
+  volunteer?: {
+    id?: number | null,
+    position_id?: number | null,
+    individual?: {
+      id?: number | null,
+      family_id?: number | null,
+      campus_id?: number | null,
+      birthday?: string | null,
+      name?: string | null,
+      name_prefix?: string | null,
+      first_name?: string | null,
+      middle_name?: string | null,
+      last_name?: string | null,
+      name_suffix?: string | null,
+      legal_first_name?: string | null,
+      email?: string | null,
+      email_unsubscribed?: boolean | null,
+      email_unsubscribed_reason?: string | null,
+      images?: {
+        thumbnail?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      created?: string | null,
+      family_position?: string | null,
+      marital_status?: string | null,
+      gender?: string | null,
+      addresses?: {
+        mailing?: {
+          name?: string | null,
+          street?: string | null,
+          city?: string | null,
+          state?: string | null,
+          zip?: string | null,
+          longitude?: string | null,
+          latitude?: string | null,
+          country_iso?: string | null,
+          carrier_route?: string | null
+        } | null,
+        home?: {
+          name?: string | null,
+          street?: string | null,
+          city?: string | null,
+          state?: string | null,
+          zip?: string | null,
+          longitude?: string | null,
+          latitude?: string | null,
+          country_iso?: string | null,
+          carrier_route?: string | null
+        } | null,
+        work?: {
+          name?: string | null,
+          street?: string | null,
+          city?: string | null,
+          state?: string | null,
+          zip?: string | null,
+          longitude?: string | null,
+          latitude?: string | null,
+          country_iso?: string | null,
+          carrier_route?: string | null
+        } | null
+      } | null,
+      phone?: {
+        mobile?: string | null,
+        home?: string | null,
+        work?: string | null,
+        fax?: string | null,
+        pager?: string | null,
+        mobile_carrier_id?: string | null
+      } | null,
+      preferred_number?: string | null,
+      active?: boolean | null,
+      deceased?: string | null,
+      membership_type_id?: number | null,
+      date_child_work_start?: string | null,
+      date_child_work_stop?: string | null,
+      is_child_work_approved?: boolean | null,
+      approval_status_modifier_id?: string | null,
+      denied_status_reason?: string | null,
+      receive_scheduling_emails?: boolean | null,
+      receive_scheduling_texts?: boolean | null,
+      alerts?: {
+        id?: number | null,
+        assignment_id?: number | null,
+        volunteer_id?: number | null,
+        alert_type?: string | null,
+        severity?: string | null,
+        message?: string | null,
+        family_serving_info?: {
+          name_first?: string | null,
+          type?: string | null,
+          datetime_start?: string | null | null
+        } | null
+      }[] | null,
+      last_served_date?: string | null
+    } | null,
+    alerts?: {
+      id?: number | null,
+      assignment_id?: number | null,
+      volunteer_id?: number | null,
+      alert_type?: string | null,
+      severity?: string | null,
+      message?: string | null,
+      family_serving_info?: {
+        name_first?: string | null,
+        type?: string | null,
+        datetime_start?: string | null | null
+      } | null
+    }[] | null
+  } | null,
+  assignment_associated_times?: {
+    category_id?: number | null,
+    schedule_id?: number | null,
+    event_id?: number | null,
+    event_team_id?: number | null,
+    event_position_id?: number | null,
+    assignment_id?: number | null,
+    associated_time_id?: number | null,
+    is_required?: boolean | null
+  }[] | null,
+  alerts?: {
+    id?: number | null,
+    assignment_id?: number | null,
+    volunteer_id?: number | null,
+    alert_type?: string | null,
+    severity?: string | null,
+    message?: string | null,
+    family_serving_info?: {
+      name_first?: string | null,
+      type?: string | null,
+      datetime_start?: string | null | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

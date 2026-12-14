@@ -1,0 +1,321 @@
+---
+title: "Voiceflow API: Integrations"
+sidebarTitle: "Integrations"
+description: "Voiceflow API reference for Integrations: 6 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTool
+
+`integrations.addTool`
+
+Adds one of an integration's catalog tools to the environment's draft and returns the `integrationToolID` that the tool create operation attaches. Adding a tool connects nothing, so the integration still has to be connected before the tool can run.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.integrations.addTool({
+	integration: 'zendesk',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	toolName: 'zendesk_find_user',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `string` | Yes | The integration identifier, as `GET /v1/stable/integration` lists it (for example `twilio`). |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `toolName` | `example_dynamic_schema \| zendesk_find_user \| zendesk_find_group \| zendesk_find_ticket \| zendesk_create_ticket \| zendesk_update_ticket \| zendesk_add_ticket_comment \| zendesk_update_organization \| zendesk_find_latest_comment \| salesforce_create_lead \| salesforce_update_lead \| salesforce_create_contact \| salesforce_update_contact \| salesforce_create_case \| salesforce_update_case \| salesforce_add_comment_to_case \| shopify_get_products \| shopify_get_order \| shopify_cancel_order \| shopify_update_order \| google_sheets_create_spreadsheet \| google_sheets_update_spreadsheet \| google_sheets_read_spreadsheet \| google_sheets_append_spreadsheet \| google_sheets_read_row \| google_gmail_send_email \| airtable_create_records \| airtable_delete_records \| airtable_get_record \| airtable_list_records \| airtable_update_records \| make_run_scenario \| twilio_send_sms \| hubspot_create_contact \| hubspot_create_lead \| hubspot_create_ticket \| kustomer_find_customer \| kustomer_create_customer \| kustomer_update_customer \| kustomer_find_conversation \| kustomer_find_customer_conversations \| kustomer_create_conversation \| kustomer_update_conversation \| kustomer_add_conversation_note \| kustomer_add_conversation_tags \| kustomer_find_latest_message \| kustomer_find_team \| kustomer_update_company` | Yes | The catalog tool to add, as get_schema lists it, such as `google_sheets_update_spreadsheet`. It must belong to the integration in the path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `integrationToolID` | `string \| null` | No | The ID to attach the tool with, through the tool create operation. |
+| `created` | `boolean \| null` | No | False when the tool was already added to this environment; nothing changed then. |
+
+
+
+---
+
+## connect
+
+`integrations.connect`
+
+Stores the credentials for one `api-key` integration on the project, in the shape that integration expects; `oauth` and `app` integrations connect through the Voiceflow UI instead. The response carries only a confirmation message, so refetch the integration list to see the connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.integrations.connect({
+	integration: 'twilio',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	credentials: {
+		accountSid: 'ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+		apiKeySid: 'SKXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+		apiKeySecret: 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+		region: 'us1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `string` | Yes | The integration identifier, as `GET /v1/stable/integration` lists it (for example `twilio`). |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `credentials` | `string \| object` | No | — |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+string | {
+  apiKeySid: string,
+  apiKeySecret: string,
+  accountSid: string,
+  region?: us1 | ie1 | au1
+} | {
+  domain: string,
+  subdomain: string,
+  apiKey: string,
+  secretKey: string
+} | {
+  domain: string,
+  clientId: string,
+  secretKey: string,
+  oauthSecretKey: string
+} | {
+  orgName: string,
+  apiKey: string,
+  secretKey?: string
+} | {
+  domain?: string,
+  apiKey: string,
+  webhookSecretKey: string
+} | {
+  subdomain: string,
+  appId: string,
+  keyId: string,
+  keySecret: string,
+  webhookSecret: string
+} | {
+  baseUrl: string,
+  authHeaderValue: string,
+  webhookSecret: string,
+  authHeaderName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+
+## disconnect
+
+`integrations.disconnect`
+
+Clears the stored credentials for one integration on the project, every slot it owns. The response carries only a confirmation message, so refetch the integration list to see it disconnected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.integrations.disconnect({ integration: 'zendesk', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `string` | Yes | The integration identifier, as `GET /v1/stable/integration` lists it (for example `twilio`). |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## execute
+
+`integrations.execute`
+
+Runs one tool from an integration once, using the project's stored connection and without starting a conversation. The tool acts on the real connected account, so a tool that writes to an external system changes that system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.integrations.execute({
+	integration: 'zendesk',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	toolName: 'zendesk_find_user',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `string` | Yes | The integration identifier, as `GET /v1/stable/integration` lists it (for example `twilio`). |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `toolName` | `example_dynamic_schema \| zendesk_find_user \| zendesk_find_group \| zendesk_find_ticket \| zendesk_create_ticket \| zendesk_update_ticket \| zendesk_add_ticket_comment \| zendesk_update_organization \| zendesk_find_latest_comment \| salesforce_create_lead \| salesforce_update_lead \| salesforce_create_contact \| salesforce_update_contact \| salesforce_create_case \| salesforce_update_case \| salesforce_add_comment_to_case \| shopify_get_products \| shopify_get_order \| shopify_cancel_order \| shopify_update_order \| google_sheets_create_spreadsheet \| google_sheets_update_spreadsheet \| google_sheets_read_spreadsheet \| google_sheets_append_spreadsheet \| google_sheets_read_row \| google_gmail_send_email \| airtable_create_records \| airtable_delete_records \| airtable_get_record \| airtable_list_records \| airtable_update_records \| make_run_scenario \| twilio_send_sms \| hubspot_create_contact \| hubspot_create_lead \| hubspot_create_ticket \| kustomer_find_customer \| kustomer_create_customer \| kustomer_update_customer \| kustomer_find_conversation \| kustomer_find_customer_conversations \| kustomer_create_conversation \| kustomer_update_conversation \| kustomer_add_conversation_note \| kustomer_add_conversation_tags \| kustomer_find_latest_message \| kustomer_find_team \| kustomer_update_company` | Yes | The catalog tool to run, as get_schema lists it, such as `zendesk_find_ticket`. It must belong to the integration in the path. |
+| `inputs` | `Record<string, any>` | No | The tool's inputs, keyed by input name and typed as get_schema says. A top-level string value follows the ExecuteInputString rules, so &#123;secret_name&#125; inserts a project secret. Secrets work only at the top level: inside a nested object or array, &#123;secret_name&#125; is sent as written and no secret is filled in. |
+| `extendedInputVariables` | `object \| null` | No | Provider metadata the tool editor stored for this tool, such as Zendesk custom field IDs. Omit it unless you are replaying an editor run. |
+
+<AccordionGroup>
+<Accordion title="extendedInputVariables full type">
+
+```text
+Record<string, {
+  metadata?: Record<string, any>,
+  draft?: {
+    metadata?: Record<string, any>
+  }
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the tool ran and reported no error. |
+| `latencyMs` | `number \| null` | No | How long the run took, in milliseconds, measured by this API around the call. |
+| `error` | `string \| null \| null` | No | Why the run failed when `success` is false, otherwise null. Secret values read `[secret]`. |
+| `truncated` | `boolean \| null` | No | Whether a returned payload was over 64 KB and was cut to its first 64 KB of JSON text, which then arrives as a string. |
+| `output` | `any \| null` | No | What the integration tool returned, or null when the run failed. Secret values read `[secret]`. |
+
+
+
+---
+
+## getSchema
+
+`integrations.getSchema`
+
+Returns the tools one integration offers, each with its inputs and the ID it has in this environment once it has been added. Use it to find the `toolName` that execute and add-tool take.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.integrations.getSchema({ integration: 'zendesk', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `string` | Yes | The integration identifier, as `GET /v1/stable/integration` lists it (for example `twilio`). |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected` | `boolean \| null` | No | Whether the project has credentials stored for the integration, as the integration list reports it. A connection saved only in the draft may read false and still run. |
+| `tools` | `object[] \| null` | No | Every tool the integration offers, attached or not. Empty for an integration with no tools, such as ElevenLabs. |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  toolName?: string | null,
+  name?: string | null,
+  description?: string | null,
+  integrationToolID?: string | null | null,
+  inputs?: {
+    name?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    description?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+Returns the integrations a project can use and whether each is connected. `connectionType` says how credentials arrive: `api-key` ones connect through this API, `oauth` and `app` ones only through the Voiceflow UI. The call is unpaginated: it takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.integrations.list({ projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  integration?: string | null,
+  name?: string | null,
+  connectionType?: string | null,
+  connected?: boolean | null,
+  connectableViaAPI?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

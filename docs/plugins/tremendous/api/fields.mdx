@@ -1,0 +1,119 @@
+---
+title: "Tremendous API: Fields"
+sidebarTitle: "Fields"
+description: "Tremendous API reference for Fields: 2 `tremendous.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tremendous API reference](/plugins/tremendous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fields.create`
+
+Create a custom field to be associated with rewards. Custom fields can be used for reporting and analytics purposes.
+
+**Risk:** `write`
+
+```ts
+await corsair.tremendous.api.fields.create({ display_name: 'example', data_type: 'Checkbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `display_name` | `string` | Yes | A human-readable name for the field. Can contain letters, numbers, spaces, and underscores. The field's `label` (a reference name used in API requests) will be automatically derived from this value. |
+| `data_type` | `Checkbox \| Currency \| Date \| Dropdown \| Email \| List \| Number \| Phone \| Text \| TextArea` | Yes | Type of the values of the field &lt;table&gt; &lt;thead&gt; &lt;tr&gt; &lt;th&gt;Type&lt;/th&gt; &lt;th&gt;Description&lt;/th&gt; &lt;/tr&gt; &lt;/thead&gt; &lt;tbody&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;Checkbox&lt;/code&gt;&lt;/td&gt; &lt;td&gt;A boolean value (true/false)&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;Currency&lt;/code&gt;&lt;/td&gt; &lt;td&gt;A monetary value&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;Date&lt;/code&gt;&lt;/td&gt; &lt;td&gt;A date value&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;Dropdown&lt;/code&gt;&lt;/td&gt; &lt;td&gt;A single selection from predefined options (see &lt;code&gt;data.options&lt;/code&gt;)&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;Email&lt;/code&gt;&lt;/td&gt; &lt;td&gt;An email address&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;List&lt;/code&gt;&lt;/td&gt; &lt;td&gt;Multiple selections from predefined options (see &lt;code&gt;data.options&lt;/code&gt;)&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;Number&lt;/code&gt;&lt;/td&gt; &lt;td&gt;A numeric value&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;Phone&lt;/code&gt;&lt;/td&gt; &lt;td&gt;A phone number&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;Text&lt;/code&gt;&lt;/td&gt; &lt;td&gt;A single-line text value&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td&gt;&lt;code&gt;TextArea&lt;/code&gt;&lt;/td&gt; &lt;td&gt;A multi-line text value&lt;/td&gt; &lt;/tr&gt; &lt;/tbody&gt; &lt;/table&gt; |
+| `data` | `object` | No | Additional configuration for the field. Required for `Dropdown` and `List` data types. |
+| `required` | `boolean` | No | Is this field required (true) or optional (false). Defaults to false. |
+| `description` | `string` | No | A description of the field's purpose |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  options?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  field?: {
+    id?: string | null,
+    label?: string | null,
+    data_type?: string | null,
+    data?: {
+      options?: string[] | null,
+      labels?: Record<string, string> | null
+    } | null,
+    required?: boolean | null,
+    scope?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`fields.list`
+
+For reporting and analytics purposes, custom fields can be associated with rewards generated through the API. Custom fields must be first added by members of your admin team through the Tremendous Dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.fields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fields?: {
+    id?: string | null,
+    label?: string | null,
+    data_type?: string | null,
+    data?: {
+      options?: string[] | null,
+      labels?: Record<string, string> | null
+    } | null,
+    required?: boolean | null,
+    scope?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

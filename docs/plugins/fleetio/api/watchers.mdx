@@ -1,0 +1,399 @@
+---
+title: "Fleetio API: Watchers"
+sidebarTitle: "Watchers"
+description: "Fleetio API reference for Watchers: 4 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`watchers.list`
+
+Returns a list of Watchers as an array of Contact objects for a given Watchable type and ID. The ID should be that of the Watchable type being queried. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.watchers.list({ watchable_type: 'charging_entry', id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchable_type` | `charging_entry \| contact_renewal_reminder \| equipment \| expense_entry \| fuel_entry \| issue \| purchase_order \| service_entry \| service_reminder \| vehicle \| vehicle_assignment \| vehicle_renewal_reminder \| vendor \| work_order` | Yes | The Watchable type |
+| `id` | `string` | Yes | The id of the relevant record |
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return |
+| `filter` | `object` | No | — |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  email?: {
+    like: string
+  } | {
+    eq: string
+  },
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  group_id?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  group_id?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      email?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      last_name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      group_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      group_id?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: (
+    {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`watchers.search`
+
+Returns a list of Watchers as an array of Contact objects for a given Watchable type and ID. The ID should be that of the Watchable type being queried. Matches behavior of `List` action, but accepts parameters including filters in request body. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.watchers.search({ watchable_type: 'charging_entry', id: '42', start_cursor: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchable_type` | `charging_entry \| contact_renewal_reminder \| equipment \| expense_entry \| fuel_entry \| issue \| purchase_order \| service_entry \| service_reminder \| vehicle \| vehicle_assignment \| vehicle_renewal_reminder \| vendor \| work_order` | Yes | The Watchable type |
+| `id` | `string` | Yes | The id of the relevant record |
+| `start_cursor` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `filter` | `object` | No | — |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  email?: {
+    like: string
+  } | {
+    eq: string
+  },
+  name?: {
+    like: string
+  } | {
+    eq: string
+  },
+  group_id?: {
+    eq: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  group_id?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc,
+  id?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      email?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      last_name?: {
+        like?: string | null
+      } | {
+        eq?: string | null
+      } | null
+    } | {
+      group_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      group_id?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: (
+    {
+      id?: number | null,
+      email?: string | null | null,
+      name?: string | null | null,
+      group_id?: number | null | null,
+      employee?: boolean | null | null,
+      employee_number?: string | null | null,
+      default_image_url?: string | null | null
+    } | null
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unwatch
+
+`watchers.unwatch`
+
+The sender of this request will be removed from the Watchers of the record that is associated with the given Watchable type and ID. The ID should be that of the Watchable type being queried.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.watchers.unwatch({ watchable_type: 'charging_entry', id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchable_type` | `charging_entry \| contact_renewal_reminder \| equipment \| expense_entry \| fuel_entry \| issue \| purchase_order \| service_entry \| service_reminder \| vehicle \| vehicle_assignment \| vehicle_renewal_reminder \| vendor \| work_order` | Yes | The Watchable type |
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## watch
+
+`watchers.watch`
+
+The sender of this request will be added to the Watchers of the record that is associated with the given Watchable type and ID. The ID should be that of the Watchable type being queried.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.watchers.watch({ watchable_type: 'charging_entry', id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchable_type` | `charging_entry \| contact_renewal_reminder \| equipment \| expense_entry \| fuel_entry \| issue \| purchase_order \| service_entry \| service_reminder \| vehicle \| vehicle_assignment \| vehicle_renewal_reminder \| vendor \| work_order` | Yes | The Watchable type |
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

@@ -1,0 +1,124 @@
+---
+title: "Nmbrs API: Variable Days"
+sidebarTitle: "Variable Days"
+description: "Nmbrs API reference for Variable Days: 2 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variableDays.create`
+
+The variable days are applied only on the period they are added into.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.variableDays.create({
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	days: 4,
+	periodDetails: {
+		period: { year: 2021, period: 4 },
+		unprotectedMode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `days` | `number` | Yes | — |
+| `daysForWageComponentsPerDay` | `number \| null` | No | — |
+| `periodDetails` | `object` | No | If no period is specified, it will be added to the current period. |
+
+<AccordionGroup>
+<Accordion title="periodDetails full type">
+
+```text
+{
+  period?: {
+    year?: number,
+    period?: number
+  },
+  unprotectedMode?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## listByEmployee
+
+`variableDays.listByEmployee`
+
+Get variable worked days per employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.variableDays.listByEmployee({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `year` | `number` | No | Year of the search (use together with the period). If empty, returns the current period. |
+| `period` | `number` | No | Period of the search (use together with the year). If empty, returns the current period. |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    days?: number | null,
+    daysForWageComponentsPerDay?: number | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

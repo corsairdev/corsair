@@ -1,0 +1,1068 @@
+{
+  "id": "fullenrich",
+  "displayName": "FullEnrich",
+  "description": "Find work emails, personal emails and mobile phones for contacts, look up who is behind an email, and search and look up people and companies through the FullEnrich API.",
+  "npmPackageName": "@corsair-dev/fullenrich",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 2,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "fullenrich.api.account.getCredits",
+      "shortPath": "account.getCredits",
+      "description": "This endpoint returns the number of credits you can currently spend with the API key used for the request. If a consumption limit is set on that key, the balance is capped by the credits remaining under the limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "any | null",
+            "description": "Number of credits you can currently spend with this API key. Equals the workspace credit balance, or the credits remaining under the consumption limit set on the key if that is lower. Never negative."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.account.verifyKey",
+      "shortPath": "account.verifyKey",
+      "description": "This endpoint checks if your API key is valid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "any | null",
+            "description": "The workspace ID associated with this API key"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.companies.lookup",
+      "shortPath": "companies.lookup",
+      "description": "Look up a single company using its identifiers (domain, or professional network URL/ID). Returns the best matching company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company domain to look up."
+          },
+          {
+            "key": "professional_network_url",
+            "optional": true,
+            "type": "string",
+            "description": "Professional network URL of the company."
+          },
+          {
+            "key": "professional_network_id",
+            "optional": true,
+            "type": "number",
+            "description": "Professional network ID of the company."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ id?: any | null, name?: any | null, domain?: any | null, website?: any | null, description?: any | null, year_founded?: any | null, headcount?: any | null, headcount_range?: any | null, company_type?: any | null, locations?: { headquarters?: { line1?: any | null, line2?: any | null, city?: any | null, region?: any | null, country?: any | null, country_code?: any | null } | null, offices?: { line1?: any | null, line2?: any | null }[] | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, specialties?: any[] | null, technologies?: { name?: any | null, logo_url?: any | null }[] | null, industry?: { main_industry?: any | null } | null, logo_url?: any | null, revenue?: { range?: any | null, confidence?: any | null } | null }[] | null",
+            "description": "Array containing the matching company. Returns an empty array if no match is found."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ credits?: any | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.companies.search",
+      "shortPath": "companies.search",
+      "description": "Search for companies based on various filters. Values within one filter combine with OR (a result matches any of them); different filters combine with AND (a result matches every filter given).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of companies to skip (use this for pagination). Maximum value is 10,000. To paginate beyond 10,000 results, use search_after instead."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of companies to return (default: 10, max: 100)"
+          },
+          {
+            "key": "search_after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor-based pagination. Pass the search_after value from the previous response to get the next page. Works at any point in the result set, but is required to access results beyond the 10,000 offset limit. The search_after token does not have any expiration date. However, when the database is updated (every month), if the position of a company changes, the same search_after token might display different results."
+          },
+          {
+            "key": "names",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by company names. Use exact_match for precise company name matching."
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by company domains (e.g., 'google.com', 'microsoft.com'). Exact match recommended."
+          },
+          {
+            "key": "professional_network_ids",
+            "optional": true,
+            "type": "{ value?: number, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by professional network IDs."
+          },
+          {
+            "key": "professional_network_urls",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by professional network URLs."
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by description of company"
+          },
+          {
+            "key": "specialties",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by specialties of company"
+          },
+          {
+            "key": "technologies",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by technologies used by the company (e.g., 'Notion', 'Fullenrich', 'AWS')."
+          },
+          {
+            "key": "industries",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing', 'Financial Services'). See [Industries](https://docs.fullenrich.com/api/v2/general/enums#company-industry) for the full list."
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](https://docs.fullenrich.com/api/v2/general/enums#company-type) for the full list."
+          },
+          {
+            "key": "headquarters_locations",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by headquarters locations (city names, regions, or countries)"
+          },
+          {
+            "key": "founded_years",
+            "optional": true,
+            "type": "{ min?: number, max?: number, exclude?: boolean }[]",
+            "description": "Filter by founding years. Useful for targeting startups (recent years) or established companies."
+          },
+          {
+            "key": "headcounts",
+            "optional": true,
+            "type": "{ min?: number, max?: number, exclude?: boolean }[]",
+            "description": "Filter by company headcounts (number of employees). Use ranges to target specific company sizes (e.g., startups: 1-50, mid-size: 50-500, enterprise: 1000+)."
+          },
+          {
+            "key": "revenue_ranges",
+            "optional": true,
+            "type": "{ value?: <$1M | $1M-$10M | $10M-$50M | $50M-$100M | $100M-$500M | $500M-$1B | >$1B, exclude?: boolean }[]",
+            "description": "Filter by company annual revenue brackets. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of accepted values."
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by specific company IDs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ id?: any | null, name?: any | null, domain?: any | null, website?: any | null, description?: any | null, year_founded?: any | null, headcount?: any | null, headcount_range?: any | null, company_type?: any | null, locations?: { headquarters?: { line1?: any | null, line2?: any | null, city?: any | null, region?: any | null, country?: any | null, country_code?: any | null } | null, offices?: { line1?: any | null, line2?: any | null }[] | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, specialties?: any[] | null, technologies?: { name?: any | null, logo_url?: any | null }[] | null, industry?: { main_industry?: any | null } | null, logo_url?: any | null, revenue?: { range?: any | null, confidence?: any | null } | null }[] | null",
+            "description": "Array of companies matching the search criteria. Returns empty array if no results found."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ total?: any | null, credits?: any | null, offset?: any | null, search_after?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.contacts.cancelEnrichment",
+      "shortPath": "contacts.cancelEnrichment",
+      "description": "Stop a contact enrichment that is in progress. Contacts that are not finished are canceled. Results found before the cancel stay available with the Get Enrichment Result endpoint.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrichment_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier returned when the enrichment was started"
+          },
+          {
+            "key": "subAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "Run the call in a sub-account's scope (its id from subAccounts.list). A job started for a sub-account is read and cancelled with the same id; without it the call is a workspace call."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null",
+            "description": "Always CANCELED on success."
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "{ credits?: any | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.contacts.enrich",
+      "shortPath": "contacts.enrich",
+      "description": "Start an asynchronous enrichment of 1 to 100 contacts; the answer is its enrichment_id. Each contact needs linkedin_url, or first_name and last_name with domain or company_name (silentFail skips a contact without them instead of failing the request). Credits are charged per field found: 1 for a work email, 3 for a personal email, 10 for a mobile phone. Read the result with contacts.getEnrichment, or have FullEnrich post it to the webhookUrl and contactWebhookUrl set in the plugin options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "silentFail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Default = False. When true, a contact with invalid or missing input data (professional network URL, domain, name) is skipped instead of failing the whole request. Skipped contacts are returned in the results without enrichment data."
+          },
+          {
+            "key": "subAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "Run the call in a sub-account's scope (its id from subAccounts.list). A job started for a sub-account is read and cancelled with the same id; without it the call is a workspace call."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "A readable name for this enrichment (visible in your dashboard)"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ first_name?: string, last_name?: string, domain?: string, company_name?: string, linkedin_url?: string, enrich_fields?: (contact.work_emails | contact.phones | contact.personal_emails)[], custom?: Record<string, string> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrichment_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The job id, read with the matching get operation."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.contacts.getEnrichment",
+      "shortPath": "contacts.getEnrichment",
+      "description": "Use this endpoint to retrieve the result from an enrich.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrichment_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier returned when the enrichment was started"
+          },
+          {
+            "key": "forceResults",
+            "optional": true,
+            "type": "boolean",
+            "description": "Default = False. This parameter forces the API to return what has been found so far, even if the enrichment is not finished. This may result in missing information and is not recommended for regular use."
+          },
+          {
+            "key": "subAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "Run the call in a sub-account's scope (its id from subAccounts.list). A job started for a sub-account is read and cancelled with the same id; without it the call is a workspace call."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ input?: { first_name?: any | null, last_name?: any | null, full_name?: any | null, company_domain?: any | null, company_name?: any | null, professional_network_url?: any | null } | null, custom?: {} | null, contact_info?: { most_probable_work_email?: { email?: any | null, status?: any | null, byok_provider?: any | null, from_cache?: any | null } | null, most_probable_personal_email?: { email?: any | null, status?: any | null, byok_provider?: any | null, from_cache?: any | null } | null, most_probable_phone?: any | null, work_emails?: { email?: any | null, status?: any | null, byok_provider?: any | null, from_cache?: any | null }[] | null, personal_emails?: { email?: any | null, status?: any | null, byok_provider?: any | null, from_cache?: any | null }[] | null, phones?: { number?: any | null, region?: any | null, line_type?: any | null, line_status?: any | null, ownership_match?: any | null, ownership_match_confidence?: any | null, connect_rate?: any | null, byok_provider?: any | null, from_cache?: any | null }[] | null } | null, profile?: { id?: any | null, full_name?: any | null, first_name?: any | null, last_name?: any | null, headline?: any | null, description?: any | null, location?: { country?: any | null, country_code?: any | null, city?: any | null, region?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, educations?: { school_name?: any | null, degree?: any | null, start_at?: any | null, end_at?: any | null }[] | null, languages?: { language?: any | null, proficiency?: any | null }[] | null, skills?: any[] | null, employment?: { current?: { title?: any | null, seniority?: any | null, job_functions?: { function?: any | null, sub_function?: any | null }[] | null, description?: any | null, company?: { id?: any | null, name?: any | null, domain?: any | null, website?: any | null, description?: any | null, year_founded?: any | null, headcount?: any | null, headcount_range?: any | null, company_type?: any | null, specialties?: any[] | null, technologies?: { name?: any | null, logo_url?: any | null }[] | null, locations?: { headquarters?: { line1?: any | null, line2?: any | null, city?: any | null, region?: any | null, country?: any | null, country_code?: any | null } | null, offices?: { line1?: any | null, line2?: any | null }[] | null } | null, industry?: { main_industry?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, logo_url?: any | null, revenue?: { range?: any | null, confidence?: any | null } | null } | null, is_current?: any | null, start_at?: any | null, end_at?: any | null } | null, all?: { title?: any | null, seniority?: any | null, job_functions?: { function?: any | null, sub_function?: any | null }[] | null, description?: any | null, company?: { id?: any | null, name?: any | null, domain?: any | null, website?: any | null, description?: any | null, year_founded?: any | null, headcount?: any | null, headcount_range?: any | null, company_type?: any | null, specialties?: any[] | null, technologies?: { name?: any | null, logo_url?: any | null }[] | null, locations?: { headquarters?: { line1?: any | null, line2?: any | null, city?: any | null, region?: any | null, country?: any | null, country_code?: any | null } | null, offices?: { line1?: any | null, line2?: any | null }[] | null } | null, industry?: { main_industry?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, logo_url?: any | null, revenue?: { range?: any | null, confidence?: any | null } | null } | null, is_current?: any | null, start_at?: any | null, end_at?: any | null }[] | null } | null } | null }[] | null"
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "{ credits?: any | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.contacts.getReverseLookup",
+      "shortPath": "contacts.getReverseLookup",
+      "description": "Use this endpoint to retrieve the result from a reverse email lookup.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrichment_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier returned when the reverse lookup was started"
+          },
+          {
+            "key": "subAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "Run the call in a sub-account's scope (its id from subAccounts.list). A job started for a sub-account is read and cancelled with the same id; without it the call is a workspace call."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ input?: { email?: any | null } | null, custom?: {} | null, profile?: { id?: any | null, full_name?: any | null, first_name?: any | null, last_name?: any | null, headline?: any | null, description?: any | null, location?: { country?: any | null, country_code?: any | null, city?: any | null, region?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, educations?: { school_name?: any | null, degree?: any | null, start_at?: any | null, end_at?: any | null }[] | null, languages?: { language?: any | null, proficiency?: any | null }[] | null, skills?: any[] | null, employment?: { current?: { title?: any | null, seniority?: any | null, job_functions?: { function?: any | null, sub_function?: any | null }[] | null, description?: any | null, company?: { id?: any | null, name?: any | null, domain?: any | null, website?: any | null, description?: any | null, year_founded?: any | null, headcount?: any | null, headcount_range?: any | null, company_type?: any | null, specialties?: any[] | null, technologies?: { name?: any | null, logo_url?: any | null }[] | null, locations?: { headquarters?: { line1?: any | null, line2?: any | null, city?: any | null, region?: any | null, country?: any | null, country_code?: any | null } | null, offices?: { line1?: any | null, line2?: any | null }[] | null } | null, industry?: { main_industry?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, logo_url?: any | null, revenue?: { range?: any | null, confidence?: any | null } | null } | null, is_current?: any | null, start_at?: any | null, end_at?: any | null } | null, all?: { title?: any | null, seniority?: any | null, job_functions?: { function?: any | null, sub_function?: any | null }[] | null, description?: any | null, company?: { id?: any | null, name?: any | null, domain?: any | null, website?: any | null, description?: any | null, year_founded?: any | null, headcount?: any | null, headcount_range?: any | null, company_type?: any | null, specialties?: any[] | null, technologies?: { name?: any | null, logo_url?: any | null }[] | null, locations?: { headquarters?: { line1?: any | null, line2?: any | null, city?: any | null, region?: any | null, country?: any | null, country_code?: any | null } | null, offices?: { line1?: any | null, line2?: any | null }[] | null } | null, industry?: { main_industry?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, logo_url?: any | null, revenue?: { range?: any | null, confidence?: any | null } | null } | null, is_current?: any | null, start_at?: any | null, end_at?: any | null }[] | null } | null } | null }[] | null"
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "{ credits?: any | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.contacts.reverseLookup",
+      "shortPath": "contacts.reverseLookup",
+      "description": "Start an asynchronous reverse lookup of 1 to 100 emails; the answer is its enrichment_id. Each profile found costs 1 credit. Read the result with contacts.getReverseLookup, or have FullEnrich post it to the webhookUrl and contactWebhookUrl set in the plugin options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "silentFail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Default = False. When true, a contact with an empty or invalid email is skipped instead of failing the whole request. Skipped contacts are returned in the results without a profile."
+          },
+          {
+            "key": "subAccountId",
+            "optional": true,
+            "type": "string",
+            "description": "Run the call in a sub-account's scope (its id from subAccounts.list). A job started for a sub-account is read and cancelled with the same id; without it the call is a workspace call."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "A readable name for this reverse lookup (visible in your dashboard)"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ email: string, custom?: Record<string, string> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrichment_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The job id, read with the matching get operation."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.people.lookup",
+      "shortPath": "people.lookup",
+      "description": "Look up a single person using their identifiers (professional network URL/ID, or full name combined with a company identifier). Returns the best matching person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "person_name",
+            "optional": true,
+            "type": "string",
+            "description": "Full name of the person to look up."
+          },
+          {
+            "key": "person_professional_network_url",
+            "optional": true,
+            "type": "string",
+            "description": "Professional network profile URL of the person."
+          },
+          {
+            "key": "person_professional_network_id",
+            "optional": true,
+            "type": "number",
+            "description": "Professional network profile ID of the person."
+          },
+          {
+            "key": "company_professional_network_url",
+            "optional": true,
+            "type": "string",
+            "description": "Professional network URL of the company the person works for. Used to disambiguate when looking up by name."
+          },
+          {
+            "key": "company_professional_network_id",
+            "optional": true,
+            "type": "number",
+            "description": "Professional network ID of the company the person works for. Used to disambiguate when looking up by name."
+          },
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Domain of the company the person works for. Used to disambiguate when looking up by name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ id?: any | null, full_name?: any | null, first_name?: any | null, last_name?: any | null, headline?: any | null, description?: any | null, location?: { country?: any | null, country_code?: any | null, city?: any | null, region?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, educations?: { school_name?: any | null, degree?: any | null, start_at?: any | null, end_at?: any | null }[] | null, languages?: { language?: any | null, proficiency?: any | null }[] | null, skills?: any[] | null, employment?: { current?: { title?: any | null, seniority?: any | null, job_functions?: { function?: any | null, sub_function?: any | null }[] | null, description?: any | null, company?: { id?: any | null, name?: any | null, domain?: any | null, website?: any | null, description?: any | null, year_founded?: any | null, headcount?: any | null, headcount_range?: any | null, company_type?: any | null, specialties?: any[] | null, technologies?: { name?: any | null, logo_url?: any | null }[] | null, locations?: { headquarters?: { line1?: any | null, line2?: any | null, city?: any | null, region?: any | null, country?: any | null, country_code?: any | null } | null, offices?: { line1?: any | null, line2?: any | null }[] | null } | null, industry?: { main_industry?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, logo_url?: any | null, revenue?: { range?: any | null, confidence?: any | null } | null } | null, is_current?: any | null, start_at?: any | null, end_at?: any | null } | null, all?: { title?: any | null, seniority?: any | null, job_functions?: { function?: any | null, sub_function?: any | null }[] | null, description?: any | null, company?: { id?: any | null, name?: any | null, domain?: any | null, website?: any | null, description?: any | null, year_founded?: any | null, headcount?: any | null, headcount_range?: any | null, company_type?: any | null, specialties?: any[] | null, technologies?: { name?: any | null, logo_url?: any | null }[] | null, locations?: { headquarters?: { line1?: any | null, line2?: any | null, city?: any | null, region?: any | null, country?: any | null, country_code?: any | null } | null, offices?: { line1?: any | null, line2?: any | null }[] | null } | null, industry?: { main_industry?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, logo_url?: any | null, revenue?: { range?: any | null, confidence?: any | null } | null } | null, is_current?: any | null, start_at?: any | null, end_at?: any | null }[] | null } | null }[] | null",
+            "description": "Array containing the matching person. Returns an empty array if no match is found."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ credits?: any | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.people.search",
+      "shortPath": "people.search",
+      "description": "Search for people based on various filters. Values within one filter combine with OR (a result matches any of them); different filters combine with AND (a result matches every filter given).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of people to skip (use this for pagination). Maximum value is 10,000. To paginate beyond 10,000 results, use search_after instead."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of people to return (default: 10, max: 100)"
+          },
+          {
+            "key": "search_after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor-based pagination. Pass the search_after value from the previous response to get the next page. Works at any point in the result set, but is required to access results beyond the 10,000 offset limit. The search_after token does not have any expiration date. However, when the database is updated (every month), if the position of a contact changes, the same search_after token might display different results."
+          },
+          {
+            "key": "current_company_names",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by current company names. Use exact_match for precise company name matching."
+          },
+          {
+            "key": "current_company_domains",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by current company domains (e.g., 'google.com', 'microsoft.com'). Exact match recommended for domains."
+          },
+          {
+            "key": "current_company_professional_network_ids",
+            "optional": true,
+            "type": "{ value?: number, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by current company professional network IDs."
+          },
+          {
+            "key": "current_company_professional_network_urls",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by current company professional network URLs."
+          },
+          {
+            "key": "current_company_specialties",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by current company specialties."
+          },
+          {
+            "key": "current_company_industries",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by company industries (e.g., 'Software Development', 'Computer Hardware Manufacturing', 'Housing and Community Development', 'Warehousing'). See [Industries](https://docs.fullenrich.com/api/v2/general/enums#company-industry) for the full list."
+          },
+          {
+            "key": "current_company_technologies",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by technologies used by the current company (e.g., 'Notion', 'Salesforce', 'AWS')."
+          },
+          {
+            "key": "past_company_names",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by past company names. Useful for finding people with specific work history."
+          },
+          {
+            "key": "past_company_domains",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by past company domains"
+          },
+          {
+            "key": "current_company_types",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by company types (e.g., 'Public Company', 'Privately Held', 'Nonprofit', 'Self-Employed', 'Partnership', 'Educational', 'Government Agency'). See [Company Types](https://docs.fullenrich.com/api/v2/general/enums#company-type) for the full list."
+          },
+          {
+            "key": "current_company_headquarters",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by company headquarters locations (city names, regions, or countries)"
+          },
+          {
+            "key": "current_company_headcounts",
+            "optional": true,
+            "type": "{ min?: number, max?: number, exclude?: boolean }[]",
+            "description": "Filter by company size (number of employees). Use ranges to target specific company sizes."
+          },
+          {
+            "key": "current_company_revenue_ranges",
+            "optional": true,
+            "type": "{ value?: <$1M | $1M-$10M | $10M-$50M | $50M-$100M | $100M-$500M | $500M-$1B | >$1B, exclude?: boolean }[]",
+            "description": "Filter by the current company's annual revenue brackets. See [Company Revenue](https://docs.fullenrich.com/api/v2/general/enums#company-revenue) for the full list of accepted values."
+          },
+          {
+            "key": "current_company_founded_years",
+            "optional": true,
+            "type": "{ min?: number, max?: number, exclude?: boolean }[]",
+            "description": "Filter by company founding year. Useful for targeting startups or established companies."
+          },
+          {
+            "key": "current_company_ids",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by specific company IDs"
+          },
+          {
+            "key": "person_ids",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by specific person IDs"
+          },
+          {
+            "key": "person_names",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by person names (first name, last name, or full name)"
+          },
+          {
+            "key": "person_professional_network_ids",
+            "optional": true,
+            "type": "{ value?: number, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by person professional network IDs."
+          },
+          {
+            "key": "person_professional_network_urls",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by person professional network URLs."
+          },
+          {
+            "key": "person_locations",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by person locations (city, region, or country)"
+          },
+          {
+            "key": "person_languages",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by languages spoken by the person"
+          },
+          {
+            "key": "person_skills",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by skills (e.g., 'JavaScript', 'Python', 'Project Management')"
+          },
+          {
+            "key": "current_position_seniority_level",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by person seniority levels (e.g., 'Owner', 'Founder', 'C-level', 'Partner', 'VP', 'Head', 'Director', 'Senior', 'Manager'). See [Seniority Levels](https://docs.fullenrich.com/api/v2/general/enums#seniority) for the full list."
+          },
+          {
+            "key": "current_position_job_functions",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by current job functions (e.g., 'Administrative', 'Sales', 'Software & Data', ...). See [Functions & Subfunctions](https://docs.fullenrich.com/api/v2/general/enums#functions-and-subfunctions) for the full list."
+          },
+          {
+            "key": "current_position_sub_functions",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by current sub functions (e.g., 'Data Entry & Clerical', 'Account Management', 'Backend Engineering'). See [Functions & Subfunctions](https://docs.fullenrich.com/api/v2/general/enums#functions-and-subfunctions) for the full list."
+          },
+          {
+            "key": "current_position_titles",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by current job titles (e.g., 'Software Engineer', 'Product Manager', 'CEO')"
+          },
+          {
+            "key": "past_position_titles",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by past job titles. Useful for finding people who held specific roles."
+          },
+          {
+            "key": "current_position_years_in",
+            "optional": true,
+            "type": "{ min?: number, max?: number, exclude?: boolean }[]",
+            "description": "Filter by years spent in current position. Useful for targeting people new in role or experienced."
+          },
+          {
+            "key": "current_company_years_at",
+            "optional": true,
+            "type": "{ min?: number, max?: number, exclude?: boolean }[]",
+            "description": "Filter by years at current company (tenure). Useful for targeting new hires or long-term employees."
+          },
+          {
+            "key": "person_universities",
+            "optional": true,
+            "type": "{ value?: string, exclude?: boolean, exact_match?: boolean }[]",
+            "description": "Filter by universities attended (e.g., 'Stanford University', 'MIT', 'Harvard')"
+          },
+          {
+            "key": "current_company_days_since_last_job_change",
+            "optional": true,
+            "type": "{ min?: number, max?: number, exclude?: boolean }[]",
+            "description": "Filter by days since last job change. Useful for finding people who recently changed jobs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ id?: any | null, full_name?: any | null, first_name?: any | null, last_name?: any | null, headline?: any | null, description?: any | null, location?: { country?: any | null, country_code?: any | null, city?: any | null, region?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, educations?: { school_name?: any | null, degree?: any | null, start_at?: any | null, end_at?: any | null }[] | null, languages?: { language?: any | null, proficiency?: any | null }[] | null, skills?: any[] | null, employment?: { current?: { title?: any | null, seniority?: any | null, job_functions?: { function?: any | null, sub_function?: any | null }[] | null, description?: any | null, company?: { id?: any | null, name?: any | null, domain?: any | null, website?: any | null, description?: any | null, year_founded?: any | null, headcount?: any | null, headcount_range?: any | null, company_type?: any | null, specialties?: any[] | null, technologies?: { name?: any | null, logo_url?: any | null }[] | null, locations?: { headquarters?: { line1?: any | null, line2?: any | null, city?: any | null, region?: any | null, country?: any | null, country_code?: any | null } | null, offices?: { line1?: any | null, line2?: any | null }[] | null } | null, industry?: { main_industry?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, logo_url?: any | null, revenue?: { range?: any | null, confidence?: any | null } | null } | null, is_current?: any | null, start_at?: any | null, end_at?: any | null } | null, all?: { title?: any | null, seniority?: any | null, job_functions?: { function?: any | null, sub_function?: any | null }[] | null, description?: any | null, company?: { id?: any | null, name?: any | null, domain?: any | null, website?: any | null, description?: any | null, year_founded?: any | null, headcount?: any | null, headcount_range?: any | null, company_type?: any | null, specialties?: any[] | null, technologies?: { name?: any | null, logo_url?: any | null }[] | null, locations?: { headquarters?: { line1?: any | null, line2?: any | null, city?: any | null, region?: any | null, country?: any | null, country_code?: any | null } | null, offices?: { line1?: any | null, line2?: any | null }[] | null } | null, industry?: { main_industry?: any | null } | null, social_profiles?: { professional_network?: { id?: any | null, url?: any | null, handle?: any | null, connection_count?: any | null } | null } | null, logo_url?: any | null, revenue?: { range?: any | null, confidence?: any | null } | null } | null, is_current?: any | null, start_at?: any | null, end_at?: any | null }[] | null } | null }[] | null",
+            "description": "Array of people matching the search criteria. Returns empty array if no results found."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ total?: any | null, credits?: any | null, offset?: any | null, search_after?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.subAccounts.create",
+      "shortPath": "subAccounts.create",
+      "description": "Create a sub-account in the workspace associated with the API key. This workspace-level management request must not include the Sub-Account-ID header.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "A unique name for the sub-account. Leading and trailing whitespace is removed before storage."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null",
+            "description": "The sub-account ID. Use this value in the Sub-Account-ID header for scoped API calls."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "any | null",
+            "description": "The ID of the workspace that owns the sub-account."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "any | null",
+            "description": "The sub-account name."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "any | null",
+            "description": "Whether the sub-account is archived."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "any | null",
+            "description": "When the sub-account was created."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "any | null",
+            "description": "When the sub-account was last updated."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.subAccounts.get",
+      "shortPath": "subAccounts.get",
+      "description": "Retrieve a sub-account by ID, including an archived sub-account. This workspace-level management request must not include the Sub-Account-ID header.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sub_account_id",
+            "optional": false,
+            "type": "string",
+            "description": "The sub-account ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null",
+            "description": "The sub-account ID. Use this value in the Sub-Account-ID header for scoped API calls."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "any | null",
+            "description": "The ID of the workspace that owns the sub-account."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "any | null",
+            "description": "The sub-account name."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "any | null",
+            "description": "Whether the sub-account is archived."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "any | null",
+            "description": "When the sub-account was created."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "any | null",
+            "description": "When the sub-account was last updated."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullenrich.api.subAccounts.list",
+      "shortPath": "subAccounts.list",
+      "description": "List sub-accounts in the workspace associated with the API key. Archived sub-accounts are excluded by default. This workspace-level management request must not include the Sub-Account-ID header.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include archived sub-accounts in addition to active sub-accounts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: any | null, workspace_id?: any | null, name?: any | null, archived?: any | null, created_at?: any | null, updated_at?: any | null }[]"
+      }
+    },
+    {
+      "path": "fullenrich.api.subAccounts.update",
+      "shortPath": "subAccounts.update",
+      "description": "Rename, archive, or restore a sub-account. Provide at least one of name or archived. This workspace-level management request must not include the Sub-Account-ID header.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sub_account_id",
+            "optional": false,
+            "type": "string",
+            "description": "The sub-account ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "A new unique name for the sub-account. Leading and trailing whitespace is removed before storage."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to archive the sub-account or false to restore it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null",
+            "description": "The sub-account ID. Use this value in the Sub-Account-ID header for scoped API calls."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "any | null",
+            "description": "The ID of the workspace that owns the sub-account."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "any | null",
+            "description": "The sub-account name."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "any | null",
+            "description": "Whether the sub-account is archived."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "any | null",
+            "description": "When the sub-account was created."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "any | null",
+            "description": "When the sub-account was last updated."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "fullenrich.webhooks.enrichments.contactFinished",
+      "shortPath": "enrichments.contactFinished",
+      "description": "One contact of a running enrichment or reverse email lookup is done; the payload holds that contact only",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "{ credits?: number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ input: {}, custom?: Record<string, any> | null, contact_info?: {} | null, profile?: {} | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ id: string, name?: string | null, status: string, cost?: { credits?: number | null } | null, data: { input: {}, custom?: Record<string, any> | null, contact_info?: {} | null, profile?: {} | null }[] }",
+      "usageExample": "fullenrich({\n    webhookHooks: {\n        enrichments: {\n            contactFinished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "fullenrich.webhooks.enrichments.finished",
+      "shortPath": "enrichments.finished",
+      "description": "An enrichment or reverse email lookup ended (finished, out of credits or cancelled); the payload is its full result",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "{ credits?: number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ input: {}, custom?: Record<string, any> | null, contact_info?: {} | null, profile?: {} | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ id: string, name?: string | null, status: string, cost?: { credits?: number | null } | null, data: { input: {}, custom?: Record<string, any> | null, contact_info?: {} | null, profile?: {} | null }[] }",
+      "usageExample": "fullenrich({\n    webhookHooks: {\n        enrichments: {\n            finished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "crm"
+}

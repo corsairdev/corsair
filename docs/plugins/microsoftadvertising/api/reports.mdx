@@ -1,0 +1,441 @@
+---
+title: "Microsoft Advertising API: Reports"
+sidebarTitle: "Reports"
+description: "Microsoft Advertising API reference for Reports: 2 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## poll
+
+`reports.poll`
+
+Gets the status of a report request. Reporting is an asynchronous process. The following is the general flow for requesting a report. For more information, see the Request and Download a Report guide.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.reports.poll({ ReportRequestId: '30000001234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ReportRequestId` | `string \| null` | No | The identifier of the report request. The SubmitGenerateReport operation returns the identifier. The identifier is valid for a maximum of one day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReportRequestStatus` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ReportRequestStatus full type">
+
+```text
+{
+  Status?: string | null | null,
+  ReportDownloadUrl?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`reports.submit`
+
+Submits a report request. Reporting is an asynchronous process. The following is the general flow for requesting a report. For more information, see the Request and Download a Report guide.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.reports.submit({
+	ReportRequest: {
+		Type: 'CampaignPerformanceReportRequest',
+		ReportName: 'Trail campaigns - last 7 days',
+		Format: 'Csv',
+		ExcludeReportHeader: true,
+		ExcludeReportFooter: true,
+		ReturnOnlyCompleteData: false,
+		Aggregation: 'Daily',
+		Columns: ['TimePeriod', 'CampaignName', 'Impressions', 'Clicks', 'Spend'],
+		Scope: {
+			AccountIds: ['180512345'],
+		},
+		Time: { PredefinedTime: 'LastSevenDays', ReportTimeZone: 'PacificTimeUSCanadaTijuana' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ReportRequest` | `object \| null` | No | The report request. The request must be an object that derives from ReportRequest. For a list of report request types, see Report Types. |
+
+<AccordionGroup>
+<Accordion title="ReportRequest full type">
+
+```text
+{
+  ReportName?: string | null,
+  Format?: Csv | Tsv | Xml | null,
+  ReturnOnlyCompleteData?: boolean | null,
+  ExcludeReportHeader?: boolean | null,
+  ExcludeReportFooter?: boolean | null,
+  ExcludeColumnHeaders?: boolean | null,
+  FormatVersion?: string | null,
+  Scope?: {
+    AccountIds?: string[] | null
+  } | null,
+  Filter?: {
+    AdDistribution?: string | null,
+    DeviceType?: string | null,
+    DeviceOS?: string | null,
+    AccountStatus?: string | null
+  } | null,
+  Time?: {
+    PredefinedTime?: Today | Yesterday | LastSevenDays | ThisWeek | LastWeek | Last14Days | Last30Days | LastFourWeeks | ThisMonth | LastMonth | LastThreeMonths | LastSixMonths | ThisYear | LastYear | ThisWeekStartingMonday | LastWeekStartingMonday | LastFourWeeksStartingMonday | null,
+    CustomDateRangeStart?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    CustomDateRangeEnd?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    ReportTimeZone?: Nukualofa | FijiKamchatkaMarshallIsland | AucklandWellington | MagadanSolomonIslandNewCaledonia | Vladivostok | Hobart | GuamPortMoresby | CanberraMelbourneSydney | Brisbane | Darwin | Adelaide | Yakutsk | Seoul | OsakaSapporoTokyo | Taipei | Perth | KualaLumpurSingapore | IrkutskUlaanBataar | BeijingChongqingHongKongUrumqi | Krasnoyarsk | BangkokHanoiJakarta | Rangoon | SriJayawardenepura | AstanaDhaka | AlmatyNovosibirsk | Kathmandu | ChennaiKolkataMumbaiNewDelhi | IslandamabadKarachiTashkent | Ekaterinburg | Kabul | BakuTbilisiYerevan | AbuDhabiMuscat | Tehran | Nairobi | MoscowStPetersburgVolgograd | KuwaitRiyadh | Baghdad | Jerusalem | HelsinkiKyivRigaSofiaTallinnVilnius | HararePretoria | Cairo | Bucharest | AthensIslandanbulMinsk | WestCentralAfrica | SarajevoSkopjeWarsawZagreb | BrusselsCopenhagenMadridParis | BelgradeBratislavaBudapestLjubljanaPrague | AmsterdamBerlinBernRomeStockholmVienna | CasablancaMonrovia | GreenwichMeanTimeDublinEdinburghLisbonLondon | Azores | CapeVerdeIsland | MidAtlantic | Brasilia | BuenosAiresGeorgetown | Greenland | Newfoundland | AtlanticTimeCanada | CaracasLaPaz | Santiago | BogotaLimaQuito | EasternTimeUSCanada | IndianaEast | CentralAmerica | CentralTimeUSCanada | GuadalajaraMexicoCityMonterrey | Saskatchewan | Arizona | ChihuahuaLaPazMazatlan | MountainTimeUSCanada | PacificTimeUSCanadaTijuana | Alaska | Hawaii | MidwayIslandandSamoa | InternationalDateLineWest | null
+  } | null,
+  Aggregation?: Summary | Hourly | Daily | Weekly | Monthly | Yearly | HourOfDay | DayOfWeek | WeeklyStartingMonday | null,
+  Columns?: (AccountName | AccountNumber | AccountId | TimePeriod | CurrencyCode | AdDistribution | Impressions | Clicks | Ctr | AverageCpc | Spend | AveragePosition | Conversions | ConversionRate | CostPerConversion | LowQualityClicks | LowQualityClicksPercent | LowQualityImpressions | LowQualityImpressionsPercent | LowQualityConversions | LowQualityConversionRate | DeviceType | DeviceOS | ImpressionSharePercent | ImpressionLostToBudgetPercent | ImpressionLostToRankAggPercent | PhoneImpressions | PhoneCalls | Ptr | Network | TopVsOther | BidMatchType | DeliveredMatchType | Assists | Revenue | ReturnOnAdSpend | CostPerAssist | RevenuePerConversion | RevenuePerAssist | AccountStatus | LowQualityGeneralClicks | LowQualitySophisticatedClicks | ExactMatchImpressionSharePercent | CustomerId | CustomerName | ClickSharePercent | AbsoluteTopImpressionSharePercent | TopImpressionShareLostToRankPercent | TopImpressionShareLostToBudgetPercent | AbsoluteTopImpressionShareLostToRankPercent | AbsoluteTopImpressionShareLostToBudgetPercent | TopImpressionSharePercent | AbsoluteTopImpressionRatePercent | TopImpressionRatePercent | AllConversions | AllRevenue | AllConversionRate | AllCostPerConversion | AllReturnOnAdSpend | AllRevenuePerConversion | ViewThroughConversions | Goal | GoalType | AudienceImpressionSharePercent | AudienceImpressionLostToRankPercent | AudienceImpressionLostToBudgetPercent | AverageCpm | ConversionsQualified | LowQualityConversionsQualified | AllConversionsQualified | ViewThroughConversionsQualified | ViewThroughRevenue | VideoViews | ViewThroughRate | AverageCPV | VideoViewsAt25Percent | VideoViewsAt50Percent | VideoViewsAt75Percent | CompletedVideoViews | VideoCompletionRate | TotalWatchTimeInMS | AverageWatchTimePerVideoView | AverageWatchTimePerImpression | Sales | CostPerSale | RevenuePerSale | Installs | CostPerInstall | RevenuePerInstall | Downloads | PostClickDownloadRate | CostPerDownload | AppInstalls | PostClickInstallRate | CPI | Purchases | PostInstallPurchaseRate | CPP | Subscriptions | PostInstallSubscriptionRate | CPS | NewCustomerConversions | NewCustomerRevenue | NewCustomerConversionRate | NewCustomerCPA | NewCustomerReturnOnAdSpend | ConversionDelay | UnknownCustomerConversions | UnknownCustomerRevenue | NewCustomerCount | NewCustomerSpend | null)[] | null,
+  Type?: AccountPerformanceReportRequest | null
+} | {
+  ReportName?: string | null,
+  Format?: Csv | Tsv | Xml | null,
+  ReturnOnlyCompleteData?: boolean | null,
+  ExcludeReportHeader?: boolean | null,
+  ExcludeReportFooter?: boolean | null,
+  ExcludeColumnHeaders?: boolean | null,
+  FormatVersion?: string | null,
+  Scope?: {
+    AccountIds?: string[] | null,
+    Campaigns?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null
+      } | null
+    )[] | null,
+    AdGroups?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null,
+        AdGroupId?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Filter?: {
+    AdDistribution?: string | null,
+    AdType?: string | null,
+    DeviceType?: string | null,
+    Language?: string | null,
+    AccountStatus?: string | null,
+    AdGroupStatus?: string | null,
+    AdStatus?: string | null,
+    KeywordStatus?: string | null
+  } | null,
+  Time?: {
+    PredefinedTime?: Today | Yesterday | LastSevenDays | ThisWeek | LastWeek | Last14Days | Last30Days | LastFourWeeks | ThisMonth | LastMonth | LastThreeMonths | LastSixMonths | ThisYear | LastYear | ThisWeekStartingMonday | LastWeekStartingMonday | LastFourWeeksStartingMonday | null,
+    CustomDateRangeStart?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    CustomDateRangeEnd?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    ReportTimeZone?: Nukualofa | FijiKamchatkaMarshallIsland | AucklandWellington | MagadanSolomonIslandNewCaledonia | Vladivostok | Hobart | GuamPortMoresby | CanberraMelbourneSydney | Brisbane | Darwin | Adelaide | Yakutsk | Seoul | OsakaSapporoTokyo | Taipei | Perth | KualaLumpurSingapore | IrkutskUlaanBataar | BeijingChongqingHongKongUrumqi | Krasnoyarsk | BangkokHanoiJakarta | Rangoon | SriJayawardenepura | AstanaDhaka | AlmatyNovosibirsk | Kathmandu | ChennaiKolkataMumbaiNewDelhi | IslandamabadKarachiTashkent | Ekaterinburg | Kabul | BakuTbilisiYerevan | AbuDhabiMuscat | Tehran | Nairobi | MoscowStPetersburgVolgograd | KuwaitRiyadh | Baghdad | Jerusalem | HelsinkiKyivRigaSofiaTallinnVilnius | HararePretoria | Cairo | Bucharest | AthensIslandanbulMinsk | WestCentralAfrica | SarajevoSkopjeWarsawZagreb | BrusselsCopenhagenMadridParis | BelgradeBratislavaBudapestLjubljanaPrague | AmsterdamBerlinBernRomeStockholmVienna | CasablancaMonrovia | GreenwichMeanTimeDublinEdinburghLisbonLondon | Azores | CapeVerdeIsland | MidAtlantic | Brasilia | BuenosAiresGeorgetown | Greenland | Newfoundland | AtlanticTimeCanada | CaracasLaPaz | Santiago | BogotaLimaQuito | EasternTimeUSCanada | IndianaEast | CentralAmerica | CentralTimeUSCanada | GuadalajaraMexicoCityMonterrey | Saskatchewan | Arizona | ChihuahuaLaPazMazatlan | MountainTimeUSCanada | PacificTimeUSCanadaTijuana | Alaska | Hawaii | MidwayIslandandSamoa | InternationalDateLineWest | null
+  } | null,
+  Aggregation?: Summary | Hourly | Daily | Weekly | Monthly | Yearly | HourOfDay | DayOfWeek | WeeklyStartingMonday | null,
+  Columns?: (AccountName | AccountId | AccountNumber | TimePeriod | AdGroupName | AdGroupId | Keyword | AdId | AdTitle | AdType | DestinationUrl | Param1 | Param2 | Param3 | CurrencyCode | AdDistribution | Impressions | Clicks | Ctr | AverageCpc | Spend | AveragePosition | Conversions | ConversionRate | CostPerConversion | DeviceType | Language | AccountStatus | AdGroupStatus | AdStatus | KeywordStatus | TitlePart1 | TitlePart2 | TitlePart3 | Path1 | Path2 | FinalUrl | FinalMobileUrl | FinalAppUrl | AdDescription | AdDescription2 | AdLabels | AllConversions | AllConversionRate | AllCostPerConversion | ViewThroughConversions | Goal | GoalType | AbsoluteTopImpressionRatePercent | TopImpressionRatePercent | AverageCpm | ConversionsQualified | AllConversionsQualified | ViewThroughConversionsQualified | ViewThroughRevenue | null)[] | null,
+  Type?: AdDynamicTextPerformanceReportRequest | null
+} | {
+  ReportName?: string | null,
+  Format?: Csv | Tsv | Xml | null,
+  ReturnOnlyCompleteData?: boolean | null,
+  ExcludeReportHeader?: boolean | null,
+  ExcludeReportFooter?: boolean | null,
+  ExcludeColumnHeaders?: boolean | null,
+  FormatVersion?: string | null,
+  Scope?: {
+    AccountIds?: string[] | null,
+    Campaigns?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null
+      } | null
+    )[] | null,
+    AdGroups?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null,
+        AdGroupId?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Time?: {
+    PredefinedTime?: Today | Yesterday | LastSevenDays | ThisWeek | LastWeek | Last14Days | Last30Days | LastFourWeeks | ThisMonth | LastMonth | LastThreeMonths | LastSixMonths | ThisYear | LastYear | ThisWeekStartingMonday | LastWeekStartingMonday | LastFourWeeksStartingMonday | null,
+    CustomDateRangeStart?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    CustomDateRangeEnd?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    ReportTimeZone?: Nukualofa | FijiKamchatkaMarshallIsland | AucklandWellington | MagadanSolomonIslandNewCaledonia | Vladivostok | Hobart | GuamPortMoresby | CanberraMelbourneSydney | Brisbane | Darwin | Adelaide | Yakutsk | Seoul | OsakaSapporoTokyo | Taipei | Perth | KualaLumpurSingapore | IrkutskUlaanBataar | BeijingChongqingHongKongUrumqi | Krasnoyarsk | BangkokHanoiJakarta | Rangoon | SriJayawardenepura | AstanaDhaka | AlmatyNovosibirsk | Kathmandu | ChennaiKolkataMumbaiNewDelhi | IslandamabadKarachiTashkent | Ekaterinburg | Kabul | BakuTbilisiYerevan | AbuDhabiMuscat | Tehran | Nairobi | MoscowStPetersburgVolgograd | KuwaitRiyadh | Baghdad | Jerusalem | HelsinkiKyivRigaSofiaTallinnVilnius | HararePretoria | Cairo | Bucharest | AthensIslandanbulMinsk | WestCentralAfrica | SarajevoSkopjeWarsawZagreb | BrusselsCopenhagenMadridParis | BelgradeBratislavaBudapestLjubljanaPrague | AmsterdamBerlinBernRomeStockholmVienna | CasablancaMonrovia | GreenwichMeanTimeDublinEdinburghLisbonLondon | Azores | CapeVerdeIsland | MidAtlantic | Brasilia | BuenosAiresGeorgetown | Greenland | Newfoundland | AtlanticTimeCanada | CaracasLaPaz | Santiago | BogotaLimaQuito | EasternTimeUSCanada | IndianaEast | CentralAmerica | CentralTimeUSCanada | GuadalajaraMexicoCityMonterrey | Saskatchewan | Arizona | ChihuahuaLaPazMazatlan | MountainTimeUSCanada | PacificTimeUSCanadaTijuana | Alaska | Hawaii | MidwayIslandandSamoa | InternationalDateLineWest | null
+  } | null,
+  Aggregation?: Summary | Hourly | Daily | Weekly | Monthly | Yearly | HourOfDay | DayOfWeek | WeeklyStartingMonday | null,
+  Columns?: (AccountName | TimePeriod | CampaignName | CampaignId | AdGroupName | AdGroupId | AdTitle | AdId | AdExtensionType | DeviceType | DeviceOS | ClickType | Impressions | Clicks | TotalClicks | Conversions | Ctr | AverageCpc | ConversionRate | Spend | AdExtensionId | AdExtensionVersion | AccountNumber | AccountId | BidMatchType | DeliveredMatchType | Network | TopVsOther | Assists | Revenue | ReturnOnAdSpend | CostPerConversion | CostPerAssist | RevenuePerConversion | RevenuePerAssist | AccountStatus | CampaignStatus | AdGroupStatus | AdStatus | TitlePart1 | TitlePart2 | TitlePart3 | AllConversions | AllRevenue | AllConversionRate | AllCostPerConversion | AllReturnOnAdSpend | AllRevenuePerConversion | Goal | GoalType | AverageCpm | ConversionsQualified | AllConversionsQualified | GoalId | MarketingObjective | Channel | SubChannel | null)[] | null,
+  Filter?: {
+    DeviceType?: string | null,
+    DeviceOS?: string | null,
+    AccountStatus?: string | null,
+    CampaignStatus?: string | null,
+    AdGroupStatus?: string | null,
+    AdStatus?: string | null
+  } | null,
+  Type?: AdExtensionByAdReportRequest | null
+} | {
+  ReportName?: string | null,
+  Format?: Csv | Tsv | Xml | null,
+  ReturnOnlyCompleteData?: boolean | null,
+  ExcludeReportHeader?: boolean | null,
+  ExcludeReportFooter?: boolean | null,
+  ExcludeColumnHeaders?: boolean | null,
+  FormatVersion?: string | null,
+  Scope?: {
+    AccountIds?: string[] | null,
+    Campaigns?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null
+      } | null
+    )[] | null,
+    AdGroups?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null,
+        AdGroupId?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Time?: {
+    PredefinedTime?: Today | Yesterday | LastSevenDays | ThisWeek | LastWeek | Last14Days | Last30Days | LastFourWeeks | ThisMonth | LastMonth | LastThreeMonths | LastSixMonths | ThisYear | LastYear | ThisWeekStartingMonday | LastWeekStartingMonday | LastFourWeeksStartingMonday | null,
+    CustomDateRangeStart?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    CustomDateRangeEnd?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    ReportTimeZone?: Nukualofa | FijiKamchatkaMarshallIsland | AucklandWellington | MagadanSolomonIslandNewCaledonia | Vladivostok | Hobart | GuamPortMoresby | CanberraMelbourneSydney | Brisbane | Darwin | Adelaide | Yakutsk | Seoul | OsakaSapporoTokyo | Taipei | Perth | KualaLumpurSingapore | IrkutskUlaanBataar | BeijingChongqingHongKongUrumqi | Krasnoyarsk | BangkokHanoiJakarta | Rangoon | SriJayawardenepura | AstanaDhaka | AlmatyNovosibirsk | Kathmandu | ChennaiKolkataMumbaiNewDelhi | IslandamabadKarachiTashkent | Ekaterinburg | Kabul | BakuTbilisiYerevan | AbuDhabiMuscat | Tehran | Nairobi | MoscowStPetersburgVolgograd | KuwaitRiyadh | Baghdad | Jerusalem | HelsinkiKyivRigaSofiaTallinnVilnius | HararePretoria | Cairo | Bucharest | AthensIslandanbulMinsk | WestCentralAfrica | SarajevoSkopjeWarsawZagreb | BrusselsCopenhagenMadridParis | BelgradeBratislavaBudapestLjubljanaPrague | AmsterdamBerlinBernRomeStockholmVienna | CasablancaMonrovia | GreenwichMeanTimeDublinEdinburghLisbonLondon | Azores | CapeVerdeIsland | MidAtlantic | Brasilia | BuenosAiresGeorgetown | Greenland | Newfoundland | AtlanticTimeCanada | CaracasLaPaz | Santiago | BogotaLimaQuito | EasternTimeUSCanada | IndianaEast | CentralAmerica | CentralTimeUSCanada | GuadalajaraMexicoCityMonterrey | Saskatchewan | Arizona | ChihuahuaLaPazMazatlan | MountainTimeUSCanada | PacificTimeUSCanadaTijuana | Alaska | Hawaii | MidwayIslandandSamoa | InternationalDateLineWest | null
+  } | null,
+  Aggregation?: Summary | Hourly | Daily | Weekly | Monthly | Yearly | HourOfDay | DayOfWeek | WeeklyStartingMonday | null,
+  Columns?: (AccountName | TimePeriod | CampaignName | CampaignId | AdGroupName | AdGroupId | Keyword | KeywordId | AdExtensionType | DeviceType | DeviceOS | ClickType | Impressions | Clicks | TotalClicks | Conversions | Ctr | AverageCpc | ConversionRate | Spend | AdExtensionId | AdExtensionVersion | AccountNumber | AccountId | BidMatchType | DeliveredMatchType | Network | TopVsOther | Assists | Revenue | ReturnOnAdSpend | CostPerConversion | CostPerAssist | RevenuePerConversion | RevenuePerAssist | AccountStatus | CampaignStatus | AdGroupStatus | KeywordStatus | AllConversions | AllRevenue | AllConversionRate | AllCostPerConversion | AllReturnOnAdSpend | AllRevenuePerConversion | Goal | GoalType | AverageCpm | ConversionsQualified | AllConversionsQualified | MarketingObjective | Channel | SubChannel | null)[] | null,
+  Filter?: {
+    DeviceType?: string | null,
+    DeviceOS?: string | null,
+    AccountStatus?: string | null,
+    CampaignStatus?: string | null,
+    AdGroupStatus?: string | null,
+    KeywordStatus?: string | null
+  } | null,
+  Type?: AdExtensionByKeywordReportRequest | null
+} | {
+  ReportName?: string | null,
+  Format?: Csv | Tsv | Xml | null,
+  ReturnOnlyCompleteData?: boolean | null,
+  ExcludeReportHeader?: boolean | null,
+  ExcludeReportFooter?: boolean | null,
+  ExcludeColumnHeaders?: boolean | null,
+  FormatVersion?: string | null,
+  Scope?: {
+    AccountIds?: string[] | null,
+    Campaigns?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null
+      } | null
+    )[] | null,
+    AdGroups?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null,
+        AdGroupId?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Time?: {
+    PredefinedTime?: Today | Yesterday | LastSevenDays | ThisWeek | LastWeek | Last14Days | Last30Days | LastFourWeeks | ThisMonth | LastMonth | LastThreeMonths | LastSixMonths | ThisYear | LastYear | ThisWeekStartingMonday | LastWeekStartingMonday | LastFourWeeksStartingMonday | null,
+    CustomDateRangeStart?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    CustomDateRangeEnd?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    ReportTimeZone?: Nukualofa | FijiKamchatkaMarshallIsland | AucklandWellington | MagadanSolomonIslandNewCaledonia | Vladivostok | Hobart | GuamPortMoresby | CanberraMelbourneSydney | Brisbane | Darwin | Adelaide | Yakutsk | Seoul | OsakaSapporoTokyo | Taipei | Perth | KualaLumpurSingapore | IrkutskUlaanBataar | BeijingChongqingHongKongUrumqi | Krasnoyarsk | BangkokHanoiJakarta | Rangoon | SriJayawardenepura | AstanaDhaka | AlmatyNovosibirsk | Kathmandu | ChennaiKolkataMumbaiNewDelhi | IslandamabadKarachiTashkent | Ekaterinburg | Kabul | BakuTbilisiYerevan | AbuDhabiMuscat | Tehran | Nairobi | MoscowStPetersburgVolgograd | KuwaitRiyadh | Baghdad | Jerusalem | HelsinkiKyivRigaSofiaTallinnVilnius | HararePretoria | Cairo | Bucharest | AthensIslandanbulMinsk | WestCentralAfrica | SarajevoSkopjeWarsawZagreb | BrusselsCopenhagenMadridParis | BelgradeBratislavaBudapestLjubljanaPrague | AmsterdamBerlinBernRomeStockholmVienna | CasablancaMonrovia | GreenwichMeanTimeDublinEdinburghLisbonLondon | Azores | CapeVerdeIsland | MidAtlantic | Brasilia | BuenosAiresGeorgetown | Greenland | Newfoundland | AtlanticTimeCanada | CaracasLaPaz | Santiago | BogotaLimaQuito | EasternTimeUSCanada | IndianaEast | CentralAmerica | CentralTimeUSCanada | GuadalajaraMexicoCityMonterrey | Saskatchewan | Arizona | ChihuahuaLaPazMazatlan | MountainTimeUSCanada | PacificTimeUSCanadaTijuana | Alaska | Hawaii | MidwayIslandandSamoa | InternationalDateLineWest | null
+  } | null,
+  Aggregation?: Summary | Hourly | Daily | Weekly | Monthly | Yearly | HourOfDay | DayOfWeek | WeeklyStartingMonday | null,
+  Columns?: (AccountName | AccountId | TimePeriod | CampaignName | CampaignId | AdGroupName | AdGroupId | AdTitle | AdId | AdExtensionType | AdExtensionTypeId | AdExtensionId | AdExtensionVersion | AdExtensionPropertyValue | Impressions | DeviceType | DeviceOS | Clicks | Ctr | Conversions | CostPerConversion | ConversionRate | Spend | AverageCpc | BidMatchType | DeliveredMatchType | Network | TopVsOther | Assists | Revenue | ReturnOnAdSpend | CostPerAssist | RevenuePerConversion | RevenuePerAssist | AccountStatus | CampaignStatus | AdGroupStatus | AdStatus | AllConversions | AllRevenue | AllConversionRate | AllCostPerConversion | AllReturnOnAdSpend | AllRevenuePerConversion | Goal | GoalType | AverageCpm | ConversionsQualified | AllConversionsQualified | MarketingObjective | Channel | SubChannel | null)[] | null,
+  Filter?: {
+    DeviceType?: string | null,
+    DeviceOS?: string | null,
+    AccountStatus?: string | null,
+    CampaignStatus?: string | null,
+    AdGroupStatus?: string | null,
+    AdStatus?: string | null
+  } | null,
+  Type?: AdExtensionDetailReportRequest | null
+} | {
+  ReportName?: string | null,
+  Format?: Csv | Tsv | Xml | null,
+  ReturnOnlyCompleteData?: boolean | null,
+  ExcludeReportHeader?: boolean | null,
+  ExcludeReportFooter?: boolean | null,
+  ExcludeColumnHeaders?: boolean | null,
+  FormatVersion?: string | null,
+  Scope?: {
+    AccountIds?: string[] | null,
+    Campaigns?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null
+      } | null
+    )[] | null,
+    AdGroups?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null,
+        AdGroupId?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Filter?: {
+    AdDistribution?: string | null,
+    Status?: string | null,
+    DeviceType?: string | null,
+    DeviceOS?: string | null,
+    Language?: string | null,
+    AccountStatus?: string | null,
+    CampaignStatus?: string | null
+  } | null,
+  Time?: {
+    PredefinedTime?: Today | Yesterday | LastSevenDays | ThisWeek | LastWeek | Last14Days | Last30Days | LastFourWeeks | ThisMonth | LastMonth | LastThreeMonths | LastSixMonths | ThisYear | LastYear | ThisWeekStartingMonday | LastWeekStartingMonday | LastFourWeeksStartingMonday | null,
+    CustomDateRangeStart?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    CustomDateRangeEnd?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    ReportTimeZone?: Nukualofa | FijiKamchatkaMarshallIsland | AucklandWellington | MagadanSolomonIslandNewCaledonia | Vladivostok | Hobart | GuamPortMoresby | CanberraMelbourneSydney | Brisbane | Darwin | Adelaide | Yakutsk | Seoul | OsakaSapporoTokyo | Taipei | Perth | KualaLumpurSingapore | IrkutskUlaanBataar | BeijingChongqingHongKongUrumqi | Krasnoyarsk | BangkokHanoiJakarta | Rangoon | SriJayawardenepura | AstanaDhaka | AlmatyNovosibirsk | Kathmandu | ChennaiKolkataMumbaiNewDelhi | IslandamabadKarachiTashkent | Ekaterinburg | Kabul | BakuTbilisiYerevan | AbuDhabiMuscat | Tehran | Nairobi | MoscowStPetersburgVolgograd | KuwaitRiyadh | Baghdad | Jerusalem | HelsinkiKyivRigaSofiaTallinnVilnius | HararePretoria | Cairo | Bucharest | AthensIslandanbulMinsk | WestCentralAfrica | SarajevoSkopjeWarsawZagreb | BrusselsCopenhagenMadridParis | BelgradeBratislavaBudapestLjubljanaPrague | AmsterdamBerlinBernRomeStockholmVienna | CasablancaMonrovia | GreenwichMeanTimeDublinEdinburghLisbonLondon | Azores | CapeVerdeIsland | MidAtlantic | Brasilia | BuenosAiresGeorgetown | Greenland | Newfoundland | AtlanticTimeCanada | CaracasLaPaz | Santiago | BogotaLimaQuito | EasternTimeUSCanada | IndianaEast | CentralAmerica | CentralTimeUSCanada | GuadalajaraMexicoCityMonterrey | Saskatchewan | Arizona | ChihuahuaLaPazMazatlan | MountainTimeUSCanada | PacificTimeUSCanadaTijuana | Alaska | Hawaii | MidwayIslandandSamoa | InternationalDateLineWest | null
+  } | null,
+  Aggregation?: Summary | Hourly | Daily | Weekly | Monthly | Yearly | HourOfDay | DayOfWeek | WeeklyStartingMonday | null,
+  Columns?: (AccountName | AccountNumber | AccountId | TimePeriod | Status | CampaignName | CampaignId | AdGroupName | AdGroupId | CurrencyCode | AdDistribution | Impressions | Clicks | Ctr | AverageCpc | Spend | AveragePosition | Conversions | ConversionRate | CostPerConversion | DeviceType | Language | DeviceOS | ImpressionSharePercent | ImpressionLostToBudgetPercent | ImpressionLostToRankAggPercent | QualityScore | ExpectedCtr | AdRelevance | LandingPageExperience | HistoricalQualityScore | HistoricalExpectedCtr | HistoricalAdRelevance | HistoricalLandingPageExperience | PhoneImpressions | PhoneCalls | Ptr | Network | TopVsOther | BidMatchType | DeliveredMatchType | Assists | Revenue | ReturnOnAdSpend | CostPerAssist | RevenuePerConversion | RevenuePerAssist | TrackingTemplate | CustomParameters | AccountStatus | CampaignStatus | AdGroupLabels | ExactMatchImpressionSharePercent | CustomerId | CustomerName | ClickSharePercent | AbsoluteTopImpressionSharePercent | FinalUrlSuffix | CampaignType | TopImpressionShareLostToRankPercent | TopImpressionShareLostToBudgetPercent | AbsoluteTopImpressionShareLostToRankPercent | AbsoluteTopImpressionShareLostToBudgetPercent | TopImpressionSharePercent | AbsoluteTopImpressionRatePercent | TopImpressionRatePercent | BaseCampaignId | AllConversions | AllRevenue | AllConversionRate | AllCostPerConversion | AllReturnOnAdSpend | AllRevenuePerConversion | ViewThroughConversions | Goal | GoalType | AudienceImpressionSharePercent | AudienceImpressionLostToRankPercent | AudienceImpressionLostToBudgetPercent | RelativeCtr | AdGroupType | AverageCpm | ConversionsQualified | AllConversionsQualified | ViewThroughConversionsQualified | ViewThroughRevenue | VideoViews | ViewThroughRate | AverageCPV | VideoViewsAt25Percent | VideoViewsAt50Percent | VideoViewsAt75Percent | CompletedVideoViews | VideoCompletionRate | TotalWatchTimeInMS | AverageWatchTimePerVideoView | AverageWatchTimePerImpression | Sales | CostPerSale | RevenuePerSale | Installs | CostPerInstall | RevenuePerInstall | GoalId | MarketingObjective | Channel | SubChannel | null)[] | null,
+  Type?: AdGroupPerformanceReportRequest | null
+} | {
+  ReportName?: string | null,
+  Format?: Csv | Tsv | Xml | null,
+  ReturnOnlyCompleteData?: boolean | null,
+  ExcludeReportHeader?: boolean | null,
+  ExcludeReportFooter?: boolean | null,
+  ExcludeColumnHeaders?: boolean | null,
+  FormatVersion?: string | null,
+  Scope?: {
+    AccountIds?: string[] | null,
+    Campaigns?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null
+      } | null
+    )[] | null,
+    AdGroups?: (
+      {
+        AccountId?: string | null,
+        CampaignId?: string | null,
+        AdGroupId?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Filter?: {
+    AdDistribution?: string | null,
+    AdType?: string | null,
+    DeviceType?: string | null,
+    Language?: string | null,
+    AccountStatus?: string | null,
+    CampaignStatus?: string | null,
+    AdGroupStatus?: string | null,
+    AdStatus?: string | null
+  } | null,
+  Time?: {
+    PredefinedTime?: Today | Yesterday | LastSevenDays | ThisWeek | LastWeek | Last14Days | Last30Days | LastFourWeeks | ThisMonth | LastMonth | LastThreeMonths | LastSixMonths | ThisYear | LastYear | ThisWeekStartingMonday | LastWeekStartingMonday | LastFourWeeksStartingMonday | null,
+    CustomDateRangeStart?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    CustomDateRangeEnd?: {
+      Year?: number | null,
+      Month?: number | null,
+      Day?: number | null
+    } | null,
+    ReportTimeZone?: Nukualofa | FijiKamchatkaMarshallIsland | AucklandWellington | MagadanSolomonIslandNewCaledonia | Vladivostok | Hobart | GuamPortMoresby | CanberraMelbourneSydney | Brisbane | Darwin | Adelaide | Yakutsk | Seoul | OsakaSapporoTokyo | Taipei | Perth | KualaLumpurSingapore | IrkutskUlaanBataar | BeijingChongqingHongKongUrumqi | Krasnoyarsk | BangkokHanoiJakarta | Rangoon | SriJayawardenepura | AstanaDhaka | AlmatyNovosibirsk | Kathmandu | ChennaiKolkataMumbaiNewDelhi | IslandamabadKarachiTashkent | Ekaterinburg | Kabul | BakuTbilisiYerevan | AbuDhabiMuscat | Tehran | Nairobi | MoscowStPetersburgVolgograd | KuwaitRiyadh | Baghdad | Jerusalem | HelsinkiKyivRigaSofiaTallinnVilnius | HararePretoria | Cairo | Bucharest | AthensIslandanbulMinsk | WestCentralAfrica | SarajevoSkopjeWarsawZagreb | BrusselsCopenhagenMadridParis | BelgradeBratislavaBudapestLjubljanaPrague | AmsterdamBerlinBernRomeStockholmVienna | CasablancaMonrovia | GreenwichMeanTimeDublinEdinburghLisbonLondon | Azores | CapeVerdeIsland | MidAtlantic | Brasilia | BuenosAiresGeorgetown | Greenland | Newfoundland | AtlanticTimeCanada | CaracasLaPaz | Santiago | BogotaLimaQuito | EasternTimeUSCanada | IndianaEast | CentralAmerica | CentralTimeUSCanada | GuadalajaraMexicoCityMonterrey | Saskatchewan | Arizona | ChihuahuaLaPazMazatlan | MountainTimeUSCanada | PacificTimeUSCanadaTijuana | Alaska | Hawaii | MidwayIslandandSamoa | InternationalDateLineWest | null
+  } | null,
+  Aggregation?: Summary | Hourly | Daily | Weekly | Monthly | Yearly | HourOfDay | DayOfWeek | WeeklyStartingMonday | null,
+… 1,844 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReportRequestId` | `string \| null \| null` | No | — |
+
+
+
+---
+

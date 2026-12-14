@@ -1,0 +1,457 @@
+---
+title: "Voiceflow API: Evaluations"
+sidebarTitle: "Evaluations"
+description: "Voiceflow API reference for Evaluations: 7 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`evaluations.create`
+
+Adds a evaluation to the project, a criterion a model scores past conversations against. The response carries the ID that later calls address it by. A `boolean` evaluation also needs `truePrompt` and `falsePrompt`: without them Voiceflow answers 422 (live).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.evaluations.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	type: 'boolean',
+	name: 'Answered the question',
+	prompt: 'Did the agent answer the customer\'s question?',
+	enabled: false,
+	truePrompt: 'The agent answered what the customer asked.',
+	falsePrompt: 'The agent left the question unanswered.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `type` | `boolean \| number \| string \| option` | Yes | Identifies an evaluation that produces a true/false result. |
+| `truePrompt` | `string` | No | The criteria describing when the evaluator should return `true`. |
+| `falsePrompt` | `string` | No | The criteria describing when the evaluator should return `false`. |
+| `name` | `string` | Yes | — |
+| `prompt` | `string` | Yes | The criteria the evaluator uses to judge a transcript. |
+| `enabled` | `boolean` | Yes | Whether this evaluation runs automatically against new transcripts. |
+| `description` | `string \| null` | No | A human-readable description of what this evaluation measures. |
+| `minimumValue` | `number` | No | The lowest score the evaluator can assign. |
+| `maximumValue` | `number` | No | The highest score the evaluator can assign. |
+| `minimumPrompt` | `string` | No | The criteria describing what warrants the `minimumValue` score. |
+| `maximumPrompt` | `string` | No | The criteria describing what warrants the `maximumValue` score. |
+| `options` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  value: string,
+  prompt: string,
+  included: boolean,
+  color: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="evaluation full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  prompt?: string | null,
+  default?: boolean | null,
+  enabled?: boolean | null,
+  projectID?: string | null,
+  settings?: {
+    model?: string | null,
+    realtime?: {
+      voice?: string | null,
+      eagerness?: string | null
+    } | null,
+    maxTokens?: number | null,
+    temperature?: number | null,
+    reasoningEffort?: string | null | null,
+    serviceTier?: string | null | null
+  } | null | null,
+  averageCost?: number | null | null,
+  description?: string | null | null
+}& (
+  {
+    type?: string | null,
+    truePrompt?: string | null,
+    falsePrompt?: string | null
+  } | {
+    type?: string | null,
+    minimumValue?: number | null,
+    maximumValue?: number | null,
+    minimumPrompt?: string | null,
+    maximumPrompt?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    options?: {
+      value?: string | null,
+      prompt?: string | null,
+      included?: boolean | null,
+      color?: string | null
+    }[] | null
+  }
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`evaluations.delete`
+
+Deletes a single evaluation by ID. An evaluation is a criterion a model scores past conversations against. The response carries only a confirmation message, so refetch the evaluations to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.evaluations.delete({ evaluationID: '6745c1a9e3b0f2a1d4c8e910', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluationID` | `string` | Yes | The ID of the evaluation to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`evaluations.get`
+
+Returns a single evaluation by ID, with the fields that define it. An evaluation is a criterion a model scores past conversations against.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.evaluations.get({ evaluationID: '6745c1a9e3b0f2a1d4c8e910', projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluationID` | `string` | Yes | The ID of the evaluation to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="evaluation full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  prompt?: string | null,
+  default?: boolean | null,
+  enabled?: boolean | null,
+  projectID?: string | null,
+  settings?: {
+    model?: string | null,
+    realtime?: {
+      voice?: string | null,
+      eagerness?: string | null
+    } | null,
+    maxTokens?: number | null,
+    temperature?: number | null,
+    reasoningEffort?: string | null | null,
+    serviceTier?: string | null | null
+  } | null | null,
+  averageCost?: number | null | null,
+  description?: string | null | null
+}& (
+  {
+    type?: string | null,
+    truePrompt?: string | null,
+    falsePrompt?: string | null
+  } | {
+    type?: string | null,
+    minimumValue?: number | null,
+    maximumValue?: number | null,
+    minimumPrompt?: string | null,
+    maximumPrompt?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    options?: {
+      value?: string | null,
+      prompt?: string | null,
+      included?: boolean | null,
+      color?: string | null
+    }[] | null
+  }
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`evaluations.list`
+
+List all evaluations by project ID, without their judge prompts.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.evaluations.list({ projectID: '6745c1a9e3b0f2a1d4c8e901' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="evaluations full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  default?: boolean | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queueRuns
+
+`evaluations.queueRuns`
+
+Queue evaluations against transcripts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.evaluations.queueRuns({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	evaluationIDs: ['6745c1a9e3b0f2a1d4c8e910'],
+	transcriptIDs: ['6745c1a9e3b0f2a1d4c8e911'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `evaluationIDs` | `string[]` | Yes | The evaluations to run, 1 to 10. Every evaluation runs against every transcript. |
+| `transcriptIDs` | `string[]` | Yes | The transcripts to score, 1 to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluationCount` | `number \| null` | No | Evaluation runs queued across all transcripts. |
+| `transcriptCount` | `number \| null` | No | Transcripts queued for at least one evaluation. Lower than the number sent when some were skipped: another project, not ended yet, or expired. |
+| `warning` | `object \| null` | No | Set when the evaluation quota made the queue skip transcripts; it names them. |
+
+<AccordionGroup>
+<Accordion title="warning full type">
+
+```text
+{
+  type?: string | null,
+  message?: string | null,
+  skippedTranscriptIDs?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`evaluations.run`
+
+Scores one finished conversation against an evaluation. The response carries the verdict together with the reasoning behind it, so a low score says why.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.evaluations.run({ evaluationID: '6745c1a9e3b0f2a1d4c8e910', projectID: '6745c1a9e3b0f2a1d4c8e901', transcriptID: '6745c1a9e3b0f2a1d4c8e911' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluationID` | `string` | Yes | The ID of the evaluation to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `transcriptID` | `string` | Yes | The ID of the transcript to run the evaluation against. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  cost?: number | null,
+  value?: boolean | number | string | null,
+  reason?: string | null,
+  transcriptID?: string | null,
+  evaluationID?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`evaluations.update`
+
+Changes an existing evaluation in place. The response carries only a confirmation message, so refetch the evaluation to read its new values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.evaluations.update({ evaluationID: '6745c1a9e3b0f2a1d4c8e910', projectID: '6745c1a9e3b0f2a1d4c8e901', type: 'boolean' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluationID` | `string` | Yes | The ID of the evaluation to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `truePrompt` | `string` | No | The criteria describing when the evaluator should return `true`. |
+| `falsePrompt` | `string` | No | The criteria describing when the evaluator should return `false`. |
+| `name` | `string` | No | — |
+| `prompt` | `string` | No | The criteria the evaluator uses to judge a transcript. |
+| `enabled` | `boolean` | No | Whether this evaluation runs automatically against new transcripts. |
+| `settings` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A human-readable description of what this evaluation measures. |
+| `type` | `boolean \| number \| string \| option` | Yes | Identifies an evaluation that produces a true/false result. |
+| `minimumValue` | `number` | No | The lowest score the evaluator can assign. |
+| `maximumValue` | `number` | No | The highest score the evaluator can assign. |
+| `minimumPrompt` | `string` | No | The criteria describing what warrants the `minimumValue` score. |
+| `maximumPrompt` | `string` | No | The criteria describing what warrants the `maximumValue` score. |
+| `options` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  model?: gpt-3.5-turbo-1106 | gpt-3.5-turbo | gpt-4 | gpt-4o | gpt-4o-mini | gpt-4.1-2025-04-14 | gpt-4.1-mini-2025-04-14 | gpt-4.1-nano-2025-04-14 | gpt-o3-mini | o3-2025-04-16 | o4-mini-2025-04-16 | gpt-5 | gpt-5-mini | gpt-5-nano | gpt-5.2 | gpt-5.4 | gpt-5.4-mini | gpt-5.5 | gpt-5.6-sol | gpt-5.6-terra | gpt-5.6-luna | gpt-6-sol | gpt-6-luna | gpt-6.1-sol | gpt-realtime | gpt-live-1 | claude-4-opus | claude-4-sonnet | claude-4.5-sonnet | claude-4.6-sonnet | claude-4.5-haiku | claude-4.5-opus | claude-4.7-opus | bedrock-claude-4-sonnet | bedrock-claude-4.5-sonnet | bedrock-claude-4.6-sonnet | bedrock-claude-5-sonnet | bedrock-claude-5.5-sonnet | bedrock-claude-4.5-haiku | bedrock-claude-5.5-haiku | bedrock-claude-4.5-opus | bedrock-claude-4.7-opus | bedrock-claude-4.8-opus | voiceflow-core-4.0 | voiceflow-core-4.1 | voiceflow-core-4.2 | voiceflow-flash-4.2 | gemini-2.5-pro | gemini-2.5-flash | gemini-live-2.5-flash | gemini-3-flash | gemini-3.5-flash | gemini-3.1-pro | gpt-oss-20b | gpt-oss-120b | llama-guard-4 | llama-3.1-instant | llama-3.3-versatile | qwen3.6-27b | grok-4.6 | voiceflow-flash-4.1 | kimi-k3 | gemini-flash-2 | gpt-4-turbo | claude-3.5-haiku | claude-3-opus | claude-3.7-sonnet | claude-v2 | llama-3.2-1b-preview | gemini-pro-1.5 | claude-3-haiku | claude-3-sonnet | text-davinci-003 | claude-v1 | claude-instant-v1 | deep-seek-r1-distill-llama-70B | claude-3.5-sonnet,
+  realtime?: {
+    voice?: string,
+    eagerness?: string
+  },
+  maxTokens?: number,
+  temperature?: number,
+  reasoningEffort?: off | adaptive | minimal | low | medium | high | null,
+  serviceTier?: default | flex | priority | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  value: string,
+  prompt: string,
+  included: boolean,
+  color: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

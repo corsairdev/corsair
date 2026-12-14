@@ -1,0 +1,438 @@
+---
+title: "QuickBooks Time API: Project Activity Replies"
+sidebarTitle: "Project Activity Replies"
+description: "QuickBooks Time API reference for Project Activity Replies: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectActivityReplies.create`
+
+Create one or more replies to associate with a given project activity. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.projectActivityReplies.create({
+	data: [{ note: 'note 1', project_activity_id: 40001 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean,
+  linked_objects?: Record<string, any>,
+  note: string,
+  project_activity_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    project_activity_replies?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      project_activity_id?: number | null,
+      user_id?: number | null,
+      note?: string | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      mentions?: any[] | null,
+      linked_objects?: {
+        project_activities?: number[] | null
+      } | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    users?: Record<string, {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      display_name?: string | null,
+      group_id?: number | null,
+      active?: boolean | null,
+      employee_number?: number | null,
+      salaried?: boolean | null,
+      exempt?: boolean | null,
+      username?: string | null,
+      email?: string | null,
+      email_verified?: boolean | null,
+      payroll_id?: string | null,
+      hire_date?: string | null,
+      term_date?: string | null,
+      last_modified?: string | null,
+      last_active?: string | null,
+      created?: string | null,
+      client_url?: string | null,
+      company_name?: string | null,
+      profile_image_url?: string | null,
+      pronouns?: string | null,
+      mobile_number?: string | null,
+      pto_balances?: Record<string, number> | null,
+      submitted_to?: string | null,
+      approved_to?: string | null,
+      manager_of_group_ids?: any[] | null,
+      require_password_change?: boolean | null,
+      pay_rate?: number | null,
+      pay_interval?: string | null,
+      permissions?: {
+        admin?: boolean | null,
+        mobile?: boolean | null,
+        status_box?: boolean | null,
+        reports?: boolean | null,
+        manage_timesheets?: boolean | null,
+        manage_authorization?: boolean | null,
+        manage_users?: boolean | null,
+        manage_my_timesheets?: boolean | null,
+        manage_jobcodes?: boolean | null,
+        pin_login?: boolean | null,
+        approve_timesheets?: boolean | null,
+        manage_schedules?: boolean | null,
+        external_access?: boolean | null,
+        manage_my_schedule?: boolean | null,
+        manage_company_schedules?: boolean | null,
+        view_company_schedules?: boolean | null,
+        view_group_schedules?: boolean | null,
+        manage_no_schedules?: boolean | null,
+        view_my_schedules?: boolean | null,
+        view_projects?: boolean | null,
+        manage_projects?: boolean | null,
+        time_tracking?: boolean | null
+      } | null,
+      customfields?: string | null
+    }> | null,
+    project_activities?: Record<string, {
+      id?: number | null,
+      user_id?: number | null,
+      project_id?: number | null,
+      activity_type?: string | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      unread_replies_count?: number | null,
+      following?: boolean | null,
+      project_activity_metadata?: any[] | null,
+      linked_objects?: {
+        project_activity_replies?: number[] | null
+      } | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectActivityReplies.list`
+
+Retrieves a list of all project activity replies associated with a project, with optional filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.projectActivityReplies.list({ project_activity_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_activity_id` | `number` | Yes | ID for one project_activity_id you’d like to filter on. Only replies with a project_activity_id set to this will be returned. |
+| `ids` | `number[]` | No | Comma separated list of one or more reply ids you would like to filter on. Only replies with an id set to one of these values will be returned. If omitted, all replies matching other specified filters are returned. |
+| `user_ids` | `number[]` | No | Comma separated list of one or more user ids you would like to filter on. Only replies with a user id set to one of these values will be returned. If omitted, all replies matching other specified filters are returned. |
+| `active` | `yes \| no \| both` | No | 'yes', 'no', or 'both'. Default is 'yes'. If a reply is active, it is available for selection during time entry. |
+| `modified_before` | `string` | No | Only replies modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`) |
+| `modified_since` | `string` | No | Only replies modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`) |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you would like to retrieve. Default is 1. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    project_activity_replies?: Record<string, {
+      id?: number | null,
+      project_activity_id?: number | null,
+      user_id?: number | null,
+      note?: string | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      mentions?: any[] | null,
+      linked_objects?: {
+        project_activities?: number[] | null
+      } | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    users?: Record<string, {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      display_name?: string | null,
+      group_id?: number | null,
+      active?: boolean | null,
+      employee_number?: number | null,
+      salaried?: boolean | null,
+      exempt?: boolean | null,
+      username?: string | null,
+      email?: string | null,
+      email_verified?: boolean | null,
+      payroll_id?: string | null,
+      hire_date?: string | null,
+      term_date?: string | null,
+      last_modified?: string | null,
+      last_active?: string | null,
+      created?: string | null,
+      client_url?: string | null,
+      company_name?: string | null,
+      profile_image_url?: string | null,
+      pronouns?: string | null,
+      mobile_number?: string | null,
+      pto_balances?: Record<string, number> | null,
+      submitted_to?: string | null,
+      approved_to?: string | null,
+      manager_of_group_ids?: any[] | null,
+      require_password_change?: boolean | null,
+      pay_rate?: number | null,
+      pay_interval?: string | null,
+      permissions?: {
+        admin?: boolean | null,
+        mobile?: boolean | null,
+        status_box?: boolean | null,
+        reports?: boolean | null,
+        manage_timesheets?: boolean | null,
+        manage_authorization?: boolean | null,
+        manage_users?: boolean | null,
+        manage_my_timesheets?: boolean | null,
+        manage_jobcodes?: boolean | null,
+        pin_login?: boolean | null,
+        approve_timesheets?: boolean | null,
+        manage_schedules?: boolean | null,
+        external_access?: boolean | null,
+        manage_my_schedule?: boolean | null,
+        manage_company_schedules?: boolean | null,
+        view_company_schedules?: boolean | null,
+        view_group_schedules?: boolean | null,
+        manage_no_schedules?: boolean | null,
+        view_my_schedules?: boolean | null,
+        view_projects?: boolean | null,
+        manage_projects?: boolean | null,
+        time_tracking?: boolean | null
+      } | null,
+      customfields?: string | null
+    }> | null,
+    project_activities?: Record<string, {
+      id?: number | null,
+      user_id?: number | null,
+      project_id?: number | null,
+      activity_type?: string | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      unread_replies_count?: number | null,
+      following?: boolean | null,
+      project_activity_metadata?: any[] | null,
+      linked_objects?: {
+        project_activity_replies?: number[] | null
+      } | null
+    }> | null
+  } | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projectActivityReplies.update`
+
+Update one or more replies to associate with a given project. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.projectActivityReplies.update({
+	data: [{ id: 10001, note: 'note 1 - edited' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: number,
+  linked_objects?: Record<string, any>,
+  id: number,
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    project_activity_replies?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      project_activity_id?: number | null,
+      user_id?: number | null,
+      note?: string | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      mentions?: any[] | null,
+      linked_objects?: {
+        project_activities?: number[] | null
+      } | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    users?: Record<string, {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      display_name?: string | null,
+      group_id?: number | null,
+      active?: boolean | null,
+      employee_number?: number | null,
+      salaried?: boolean | null,
+      exempt?: boolean | null,
+      username?: string | null,
+      email?: string | null,
+      email_verified?: boolean | null,
+      payroll_id?: string | null,
+      hire_date?: string | null,
+      term_date?: string | null,
+      last_modified?: string | null,
+      last_active?: string | null,
+      created?: string | null,
+      client_url?: string | null,
+      company_name?: string | null,
+      profile_image_url?: string | null,
+      pronouns?: string | null,
+      mobile_number?: string | null,
+      pto_balances?: Record<string, number> | null,
+      submitted_to?: string | null,
+      approved_to?: string | null,
+      manager_of_group_ids?: any[] | null,
+      require_password_change?: boolean | null,
+      pay_rate?: number | null,
+      pay_interval?: string | null,
+      permissions?: {
+        admin?: boolean | null,
+        mobile?: boolean | null,
+        status_box?: boolean | null,
+        reports?: boolean | null,
+        manage_timesheets?: boolean | null,
+        manage_authorization?: boolean | null,
+        manage_users?: boolean | null,
+        manage_my_timesheets?: boolean | null,
+        manage_jobcodes?: boolean | null,
+        pin_login?: boolean | null,
+        approve_timesheets?: boolean | null,
+        manage_schedules?: boolean | null,
+        external_access?: boolean | null,
+        manage_my_schedule?: boolean | null,
+        manage_company_schedules?: boolean | null,
+        view_company_schedules?: boolean | null,
+        view_group_schedules?: boolean | null,
+        manage_no_schedules?: boolean | null,
+        view_my_schedules?: boolean | null,
+        view_projects?: boolean | null,
+        manage_projects?: boolean | null,
+        time_tracking?: boolean | null
+      } | null,
+      customfields?: string | null
+    }> | null,
+    project_activities?: Record<string, {
+      id?: number | null,
+      user_id?: number | null,
+      project_id?: number | null,
+      activity_type?: string | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      unread_replies_count?: number | null,
+      following?: boolean | null,
+      project_activity_metadata?: any[] | null,
+      linked_objects?: {
+        project_activity_replies?: number[] | null
+      } | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

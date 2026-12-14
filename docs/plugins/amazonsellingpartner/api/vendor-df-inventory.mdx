@@ -1,0 +1,109 @@
+---
+title: "Amazon Selling Partner API: Vendor Df Inventory"
+sidebarTitle: "Vendor Df Inventory"
+description: "Amazon Selling Partner API reference for Vendor Df Inventory: 1 `amazonsellingpartner.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## submitInventoryUpdate
+
+`vendorDfInventory.submitInventoryUpdate`
+
+Submits inventory updates for the specified warehouse for either a partial or full feed of inventory items. Body: inventory. Sets the quantities Amazon sells from the vendor's warehouse. Amazon allows submitInventoryUpdate 10 calls a second (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.vendorDfInventory.submitInventoryUpdate({
+	warehouseId: 'NWWH1',
+	inventory: {
+		sellingParty: { partyId: 'VENDORID' },
+		isFullUpdate: false,
+		items: [{
+			buyerProductIdentifier: 'ABCD4562',
+			vendorProductIdentifier: '7Q89K11',
+			availableQuantity: { amount: 10, unitOfMeasure: 'Each' },
+			isObsolete: false,
+		}, {
+			buyerProductIdentifier: 'ABCD4563',
+			vendorProductIdentifier: '7Q89K12',
+			availableQuantity: { amount: 15, unitOfMeasure: 'Each' },
+			isObsolete: false,
+		}, {
+			buyerProductIdentifier: 'ABCD4564',
+			vendorProductIdentifier: '7Q89K13',
+			availableQuantity: { amount: 20, unitOfMeasure: 'Each' },
+			isObsolete: false,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warehouseId` | `string` | Yes | Identifier for the warehouse for which to update inventory. |
+| `inventory` | `object` | No | Inventory details required to update some or all items for the requested warehouse. |
+
+<AccordionGroup>
+<Accordion title="inventory full type">
+
+```text
+{
+  sellingParty: {
+    partyId: string
+  },
+  isFullUpdate: boolean,
+  items: {
+    buyerProductIdentifier?: string,
+    vendorProductIdentifier?: string,
+    availableQuantity: {
+      amount?: number,
+      unitOfMeasure: string
+    },
+    isObsolete?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The response payload for the submitInventoryUpdate operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  transactionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

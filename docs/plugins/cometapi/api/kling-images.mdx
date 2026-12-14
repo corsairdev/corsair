@@ -1,0 +1,428 @@
+---
+title: "CometAPI API: Kling Images"
+sidebarTitle: "Kling Images"
+description: "CometAPI API reference for Kling Images: 5 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## expand
+
+`klingImages.expand`
+
+Extend an image beyond its original borders with Kling. The selected model charges per generation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingImages.expand({
+	image: 'https://your-image-host/source.jpg',
+	up_expansion_ratio: 0.1,
+	down_expansion_ratio: 0.1,
+	left_expansion_ratio: 0.1,
+	right_expansion_ratio: 0.1,
+	prompt: 'extend the soft studio background',
+	n: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string` | Yes | Source image to expand. Image URL or raw Base64 string without a `data:` prefix. Supported formats: JPG, JPEG, PNG. Maximum 10 MB, minimum 300x300 px, aspect ratio between 1:2.5 and 2.5:1. |
+| `up_expansion_ratio` | `number` | Yes | Upward expansion ratio as a multiple of the original image dimension. Range: 0-2. Send `0` for sides you do not want to expand. |
+| `down_expansion_ratio` | `number` | Yes | Downward expansion ratio as a multiple of the original image dimension. Range: 0-2. Send `0` for sides you do not want to expand. |
+| `left_expansion_ratio` | `number` | Yes | Leftward expansion ratio as a multiple of the original image dimension. Range: 0-2. Send `0` for sides you do not want to expand. |
+| `right_expansion_ratio` | `number` | Yes | Rightward expansion ratio as a multiple of the original image dimension. Range: 0-2. Send `0` for sides you do not want to expand. |
+| `prompt` | `string` | No | Optional text prompt to guide the expanded area content. Maximum 2500 characters. |
+| `n` | `number` | No | Number of expanded images to generate. Range: 1-9. |
+| `watermark_info` | `object` | No | Watermark options. |
+| `callback_url` | `string` | No | Webhook URL for task status notifications. |
+| `external_task_id` | `string` | No | Optional user-defined task ID for your own tracking. Must be unique per account. |
+
+<AccordionGroup>
+<Accordion title="watermark_info full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | Response code. `0` means the task request was accepted. |
+| `message` | `string \| null` | No | Response message. |
+| `request_id` | `string \| null` | No | Request identifier returned when present. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_status_msg?: string | null | null,
+  task_info?: {
+    external_task_id?: string | null | null
+  } | null,
+  task_result?: {
+  } | null | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generate
+
+`klingImages.generate`
+
+Generate images from a prompt or reference image with Kling. The selected model charges per generation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingImages.generate({
+	model_name: 'kling-v3',
+	prompt: 'A paper boat floating on calm water at sunrise',
+	n: 1,
+	aspect_ratio: '1:1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `kling-v1 \| kling-v1-5 \| kling-v2 \| kling-v2-1 \| kling-v3` | No | Kling image model variant. Use `kling-v3` for new requests. Omitting `model_name` uses the legacy CometAPI route default. |
+| `prompt` | `string` | Yes | Text prompt describing the image to generate. Maximum 2500 characters. |
+| `negative_prompt` | `string` | No | Elements to exclude from the image. Maximum 2500 characters. Not supported when `image` is provided. |
+| `image` | `string` | No | Reference image as a raw Base64 string without a `data:` prefix, or a public URL. Accepted formats: JPG, JPEG, PNG. Maximum 10 MB, minimum 300x300 px, aspect ratio between 1:2.5 and 2.5:1. |
+| `image_reference` | `subject \| face` | No | Reference mode for legacy image-to-image requests when `image` is provided. |
+| `image_fidelity` | `number` | No | How closely the output follows the reference image. Range: 0-1. Used by legacy image-reference models. |
+| `human_fidelity` | `number` | No | Human-subject fidelity control. Range: 0-1. Used only by legacy subject-reference requests. |
+| `element_list` | `object[]` | No | Optional Kling element references. The total count of element references and input images must not exceed 10. |
+| `resolution` | `1k \| 2k` | No | Output resolution. Defaults to `1k`. |
+| `n` | `number` | No | Number of images to generate. Range: 1-9. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1 \| 4:3 \| 3:4 \| 3:2 \| 2:3 \| 21:9` | No | Output aspect ratio (width:height). |
+| `watermark_info` | `object` | No | Watermark options. |
+| `callback_url` | `string` | No | Webhook URL to receive task status updates when the task completes. |
+| `external_task_id` | `string` | No | Optional user-defined task ID for your own tracking. Must be unique per account. |
+
+<AccordionGroup>
+<Accordion title="element_list full type">
+
+```text
+{
+  element_id: number
+}[]
+```
+</Accordion>
+
+<Accordion title="watermark_info full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | Response code. `0` means the task request was accepted. |
+| `message` | `string \| null` | No | Response message. |
+| `request_id` | `string \| null` | No | Request identifier returned when present. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_status_msg?: string | null | null,
+  task_info?: {
+    external_task_id?: string | null | null
+  } | null,
+  task_result?: {
+  } | null | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateFromImages
+
+`klingImages.generateFromImages`
+
+Use CometAPI's Kling Multi-Image to Image endpoint to generate a new image from subject, scene, and style image references.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingImages.generateFromImages({
+	model_name: 'kling-v2-1',
+	prompt: 'Two product mascots standing together in a bright studio scene',
+	subject_image_list: [{ subject_image: 'https://your-image-host/subject-1.png' }, { subject_image: 'https://your-image-host/subject-2.png' }],
+	scene_image: 'https://your-image-host/scene.png',
+	style_image: 'https://your-image-host/style.png',
+	n: 1,
+	aspect_ratio: '1:1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `kling-v2 \| kling-v2-1` | No | Model to use for multi-image generation. Use `kling-v2-1` for new requests; omitting the field uses the legacy route default. |
+| `prompt` | `string` | No | Text prompt describing the desired output. Maximum 2500 characters. |
+| `negative_prompt` | `string` | No | Elements to exclude from the image. Maximum 2500 characters. |
+| `subject_image_list` | `object[]` | Yes | Subject reference images. Minimum 1, maximum 4. |
+| `scene_image` | `string` | No | Optional scene reference image. Image URL or raw Base64 string without a `data:` prefix. Supported formats: JPG, JPEG, PNG. Maximum 10 MB, minimum 300x300 px, aspect ratio between 1:2.5 and 2.5:1. |
+| `style_image` | `string` | No | Optional style reference image. Image URL or raw Base64 string without a `data:` prefix. Supported formats: JPG, JPEG, PNG. Maximum 10 MB, minimum 300x300 px, aspect ratio between 1:2.5 and 2.5:1. |
+| `n` | `number` | No | Number of images to generate. Range: 1-9. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1 \| 4:3 \| 3:4 \| 3:2 \| 2:3 \| 21:9` | No | Aspect ratio of the generated image. |
+| `watermark_info` | `object` | No | Watermark options. |
+| `callback_url` | `string` | No | Webhook URL for task status notifications. |
+| `external_task_id` | `string` | No | Optional user-defined task ID for your own tracking. Must be unique per account. |
+
+<AccordionGroup>
+<Accordion title="subject_image_list full type">
+
+```text
+{
+  subject_image: string
+}[]
+```
+</Accordion>
+
+<Accordion title="watermark_info full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string \| null` | No | Response code. `0` means the task request was accepted. |
+| `message` | `string \| null` | No | Response message. |
+| `request_id` | `string \| null` | No | Request identifier returned when present. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_status_msg?: string | null | null,
+  task_info?: {
+    external_task_id?: string | null | null
+  } | null,
+  task_result?: {
+  } | null | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateOmni
+
+`klingImages.generateOmni`
+
+Create an asynchronous Kling Omni Image task. Poll `GET /kling/v1/images/omni-image/{task_id}` until the task reaches a terminal state. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingImages.generateOmni({
+	model_name: 'kling-v3-omni',
+	prompt: 'Using <<<image_1>>> as a visual reference, generate a cinematic portrait of a product designer in a sunlit studio.',
+	image_list: [{ image: 'https://your-image-host/reference.png' }],
+	resolution: '1k',
+	result_type: 'single',
+	n: 1,
+	aspect_ratio: '3:2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string` | No | Optional model ID for this Omni Image request. Omit this field to use the route default. |
+| `prompt` | `string` | Yes | Text prompt for the generated image. The prompt can reference images with `<<<image_1>>>`, `<<<image_2>>>`, and matching indexes from `image_list`. Maximum length is 2,500 characters. |
+| `image_list` | `object[]` | No | Reference images that the prompt can cite with `<<<image_1>>>`, `<<<image_2>>>`, and so on. Keep the total number of reference images within the provider limits for the selected model. |
+| `resolution` | `1k \| 2k \| 4k` | No | Requested output resolution. Use `1k`, `2k`, or `4k`; omitted requests use `1k`. |
+| `result_type` | `single` | No | Use `single` for a single-image task. |
+| `n` | `number` | No | Number of single-image results to generate. Range: 1 to 9. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1 \| 4:3 \| 3:4 \| 3:2 \| 2:3 \| 21:9 \| auto` | No | Requested output aspect ratio in width:height format. Use `auto` to let the provider choose from the prompt and references. |
+| `watermark_info` | `object` | No | Watermark options. When `enabled` is `true`, the task can return watermarked result URLs in addition to the original result URLs. |
+| `callback_url` | `string` | No | Webhook URL that receives task status notifications when the task status changes. Omit this field to poll manually. |
+| `external_task_id` | `string` | No | User-defined task ID for your own tracking. It does not replace the system-generated `task_id` and must be unique per account. |
+
+<AccordionGroup>
+<Accordion title="image_list full type">
+
+```text
+{
+  image: string
+}[]
+```
+</Accordion>
+
+<Accordion title="watermark_info full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response code. `0` means the task request was accepted. |
+| `message` | `string \| null` | No | Response message. |
+| `request_id` | `string \| null` | No | Request identifier returned by CometAPI when present. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_status_msg?: string | null | null,
+  task_info?: {
+    external_task_id?: string | null | null
+  } | null,
+  task_result?: {
+    images?: {
+      index?: number | null,
+      url?: string | null,
+      watermark_url?: string | null
+    }[] | null
+  } | null | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  final_unit_deduction?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOmni
+
+`klingImages.getOmni`
+
+Get the status and result of a Kling Omni Image task by `task_id`. Use the `task_id` returned by `POST /kling/v1/images/omni-image`. The result may contain provider download URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingImages.getOmni({ task_id: 'task_01jpx7vwk8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task ID returned by `POST /kling/v1/images/omni-image`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response code. `0` means the task was found and the status payload was returned. |
+| `message` | `string \| null` | No | Response message. |
+| `request_id` | `string \| null` | No | Request identifier returned by CometAPI when present. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_status_msg?: string | null | null,
+  task_info?: {
+    external_task_id?: string | null | null
+  } | null,
+  task_result?: {
+    images?: {
+      index?: number | null,
+      url?: string | null,
+      watermark_url?: string | null
+    }[] | null
+  } | null | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  final_unit_deduction?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

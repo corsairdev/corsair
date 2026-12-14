@@ -1,0 +1,182 @@
+---
+title: "Holded API: Shift Recurrencies"
+sidebarTitle: "Shift Recurrencies"
+description: "Holded API reference for Shift Recurrencies: 3 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteRecurrency
+
+`shiftRecurrencies.deleteRecurrency`
+
+Required permission: `team:shifts.write` Deletes the assignments of a shift recurrency. Without "from_date" every occurrence is removed, whatever its date — past ones too. With "from_date" only the occurrences on that date and after it are removed; earlier ones are left untouched, and the recurrency's date range is truncated to end right before "from_date". If the calendar is a draft, each removed assignment is soft-deleted. If the calendar is published, each is flagged as deleted instead, keeping it visible in the calendar matrix. The recurrency itself is kept, even after deleting its whole series. Idempotent: returns 204 even when there is nothing left to delete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.shiftRecurrencies.deleteRecurrency({ recurrencyId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrencyId` | `string` | Yes | Shift recurrency ID (24-character hexadecimal ObjectId) |
+| `from_date` | `string` | No | Cut-off date (Y-m-d), included. Omit it to delete the whole series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## getRecurrency
+
+`shiftRecurrencies.getRecurrency`
+
+Required permission: `team:shifts.read` Returns the recurring pattern of a shift series — its work days, frequency, date range and schedule — together with the employees currently assigned to an active occurrence of the series, and the dates within the range that still have a live occurrence.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.shiftRecurrencies.getRecurrency({ recurrencyId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrencyId` | `string` | Yes | Shift recurrency ID (24-character hexadecimal ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  note?: string | null | null,
+  flexible_schedule?: boolean | null,
+  duration_minutes?: number | null | null,
+  frequency?: string | null,
+  employee_ids?: string[] | null,
+  work_days?: string[] | null,
+  breaks?: {
+    duration_minutes?: number | null | null,
+    start_time?: string | null | null,
+    end_time?: string | null | null
+  }[] | null,
+  occurrence_dates?: string[] | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRecurrency
+
+`shiftRecurrencies.updateRecurrency`
+
+Required permission: `team:shifts.write` Updates a shift recurrency's pattern. Behavior depends on scope: "series" mutates the series in place — it never partitions, and its own definition (schedule, frequency, work days, range, metadata) is fully replaced by the request; occurrences that fall outside the new pattern are removed. "this_and_following" applies from start_date onward: a relevant change (schedule, frequency, work days, range) partitions the series unless start_date is on or before the series' own start date — in that case it covers every occurrence there is, so the series keeps its id and absorbs the change in place instead. When it does partition, the original is truncated to the day before start_date and a new recurrency is created, which the assignments from start_date onward then reference through recurrency_id; either way, occurrences outside the new pattern are removed. A metadata-only change (name, note, employees) never partitions, whatever start_date is. In both scopes: employees removed from employee_ids have their in-range assignments deleted; employees added receive new assignments; employees kept have their in-range assignments updated. A cancelled occurrence is never recreated. An occurrence that was manually edited or moved survives outside the new pattern instead of being removed.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.shiftRecurrencies.updateRecurrency({
+	recurrencyId: '507f1f77bcf86cd799439011',
+	scope: 'series',
+	shift_id: '507f1f77bcf86cd799439011',
+	name: 'example',
+	color: '#336699',
+	start_date: 'example',
+	end_date: 'example',
+	employee_ids: ['507f1f77bcf86cd799439011'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrencyId` | `string` | Yes | Shift recurrency ID (24-character hexadecimal ObjectId) |
+| `scope` | `series \| this_and_following` | Yes | What part of the series the edit applies to: "series" edits every occurrence and never partitions the series; "this_and_following" edits from start_date onward and, for a relevant change (schedule, frequency, work days, date range), partitions the series at that date. |
+| `shift_id` | `string` | Yes | Shift identifier of the shift type/template to apply to this recurrency |
+| `name` | `string` | Yes | Recurrency name |
+| `color` | `string` | Yes | Hex color code |
+| `start_date` | `string` | Yes | Start date of the recurrency range (ISO 8601) |
+| `end_date` | `string` | Yes | End date of the recurrency range (ISO 8601) |
+| `flexible_schedule` | `boolean` | No | Whether each occurrence has a flexible schedule (no fixed start/end times). Defaults to false. |
+| `start_time` | `string \| null` | No | Start time in HH:MM format. Required unless flexible_schedule is true. |
+| `end_time` | `string \| null` | No | End time in HH:MM format. Required unless flexible_schedule is true. A value earlier than start_time is a valid overnight shift. |
+| `duration_minutes` | `number \| null` | No | Manual override of the total duration in minutes for a flexible schedule; must be positive. Ignored for non-flexible schedules. |
+| `note` | `string \| null` | No | Optional note (max 1000 characters) |
+| `frequency` | `daily \| weekly \| monthly \| null` | No | How often the series repeats. "weekly" repeats on the given work_days; "daily" repeats every day; "monthly" repeats on the same day of month as start_date, clamped to the last day in shorter months. work_days is ignored unless frequency is "weekly". Defaults to "weekly" when omitted. |
+| `work_days` | `(mon \| tue \| wed \| thu \| fri \| sat \| sun)[]` | No | Days of the week this recurrency applies to. Only allowed when frequency is "weekly". |
+| `employee_ids` | `string[]` | Yes | Complete list of employees assigned to this recurrency. This replaces the previous list. |
+| `exclusions` | `object[]` | No | Employee/date pairs to cancel instead of assign, so neither this edit nor a later one recreates them. |
+| `breaks` | `object[]` | No | Breaks of the shift. Each break is defined either by a duration in minutes or by a time range (start_time + end_time), never both. Must be empty for flexible schedules. |
+
+<AccordionGroup>
+<Accordion title="exclusions full type">
+
+```text
+{
+  employee_id: string,
+  date: string
+}[]
+```
+</Accordion>
+
+<Accordion title="breaks full type">
+
+```text
+{
+  duration_minutes?: number | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

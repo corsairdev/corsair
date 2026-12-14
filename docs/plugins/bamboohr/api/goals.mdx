@@ -1,0 +1,1071 @@
+---
+title: "BambooHR API: Goals"
+sidebarTitle: "Goals"
+description: "BambooHR API reference for Goals: 18 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## close
+
+`goals.close`
+
+Closes a goal, moving it to the closed status. An optional comment may be included in the request body to record a note at closing time. Returns the updated goal object. Validate the result using the returned `status`, `percentComplete`, and `completionDate` fields; do not rely solely on `lastChangedDateTime` as the confirmation timestamp, because it may not match the HTTP response time or may reflect BambooHR's internal timezone/update semantics. Note: Cascading goals with visible children cannot be closed. OAuth Scopes: goal.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.goals.close({ employeeId: '42', goalId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
+| `comment` | `string \| null` | No | Optional comment to record when closing the goal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="goal full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  percentComplete?: number | null,
+  alignsWithOptionId?: string | null | null,
+  sharedWithEmployeeIds?: number[] | null,
+  dueDate?: string | null,
+  completionDate?: string | null | null,
+  lastChangedDateTime?: string | null | null,
+  status?: string | null,
+  milestones?: {
+    id?: number | null,
+    employeeGoalId?: number | null,
+    title?: string | null,
+    currentValue?: number | null | null,
+    startValue?: number | null | null,
+    endValue?: number | null | null,
+    completedDateTime?: string | null,
+    lastUpdateDateTime?: string | null,
+    lastUpdateUserId?: number | null
+  }[] | null | null,
+  actions?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`goals.create`
+
+Create a new goal for an employee. To create a simple goal without milestones, omit the `milestones` field; the goal's progress can then be changed with `update-goal-progress`. To create a milestone-based goal, provide `milestones` as a non-empty array of `{ "title": string }` objects; the goal's percent complete is then derived from milestone completion and should be changed via `update-goal-milestone-progress`. Sending `milestones: null` is treated as omitted (creates a simple goal). OAuth Scopes: goal.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.goals.create({
+	employeeId: '42',
+	title: 'Engineering onboarding',
+	dueDate: '2025-01-31',
+	sharedWithEmployeeIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee who owns the new goal. |
+| `title` | `string` | Yes | The title of the goal |
+| `description` | `string` | No | A detailed description of the goal |
+| `dueDate` | `string` | Yes | The due date for the goal in YYYY-MM-DD format |
+| `percentComplete` | `number` | No | Initial percentage of completion for a simple goal (0-100). Defaults to 0 if omitted. Ignored when `milestones` is provided; milestone-based goals derive percent complete from milestone completion and should be updated via `update-goal-milestone-progress`. |
+| `completionDate` | `string \| null` | No | The date when the goal was completed in YYYY-MM-DD format. Only valid when percentComplete is 100; providing this field with any other percentComplete value will result in an error. |
+| `sharedWithEmployeeIds` | `number[]` | Yes | List of internal employee IDs with whom the goal is shared. Must include the internal employee ID of the goal owner. |
+| `alignsWithOptionId` | `number \| null` | No | ID of the option this goal aligns with |
+| `milestones` | `object[]` | No | Optional. Provide a non-empty array of milestone objects to create a milestone-based goal. Omit this field (or send `null`) to create a simple goal. |
+
+<AccordionGroup>
+<Accordion title="milestones full type">
+
+```text
+{
+  title?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal` | `object \| null` | No | An individual goal |
+
+<AccordionGroup>
+<Accordion title="goal full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  percentComplete?: number | null,
+  alignsWithOptionId?: string | null | null,
+  sharedWithEmployeeIds?: number[] | null,
+  dueDate?: string | null,
+  completionDate?: string | null | null,
+  lastChangedDateTime?: string | null | null,
+  status?: string | null,
+  milestones?: {
+    id?: number | null,
+    employeeGoalId?: number | null,
+    title?: string | null,
+    currentValue?: number | null | null,
+    startValue?: number | null | null,
+    endValue?: number | null | null,
+    completedDateTime?: string | null,
+    lastUpdateDateTime?: string | null,
+    lastUpdateUserId?: number | null
+  }[] | null | null,
+  actions?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createComment
+
+`goals.createComment`
+
+Creates a new comment on a goal. The goal must belong to the specified employee. Returns the newly created comment object including its assigned ID. OAuth Scopes: goal.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.goals.createComment({ employeeId: '42', goalId: '42', text: 'Review the updated onboarding plan.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
+| `text` | `string` | Yes | The text content of the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The comment ID. |
+| `authorUserId` | `number \| null` | No | The user ID of the comment author. |
+| `createdAt` | `string \| null` | No | ISO 8601 UTC timestamp when the comment was created. |
+| `text` | `string \| null` | No | The text content of the comment. |
+| `canEdit` | `boolean \| null` | No | Whether the authenticated caller can edit this comment. |
+| `canDelete` | `boolean \| null` | No | Whether the authenticated caller can delete this comment. |
+
+
+
+---
+
+## delete
+
+`goals.delete`
+
+Permanently deletes a goal for an employee. The goal must belong to the specified employee. Returns 204 with no response body on success. For natural-language requests that identify a goal by title or partial title, first call `list-goals` with `filter=status-all` and resolve exactly one matching goal. Do not delete if there are multiple matches or no match; ask for clarification or report that the goal was not found. OAuth Scopes: goal.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.goals.delete({ employeeId: '42', goalId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | The exact goal ID for the specified employee. Do not infer this from a partial title unless you have resolved a single matching goal via `list-goals`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteComment
+
+`goals.deleteComment`
+
+Deletes a goal comment. The comment must belong to the specified goal, and the goal must belong to the specified employee. Returns 204 with no response body on success. If the user does not provide a comment ID, first call `list-goal-comments` and select a single deletable comment (`canDelete` is true) matching the user's description. If multiple comments match or none are deletable, do not delete; ask for clarification. OAuth Scopes: goal.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.goals.deleteComment({ employeeId: '42', goalId: '42', commentId: '251' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
+| `commentId` | `string` | Yes | commentId is the ID of a specific comment for the specified goal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## getAggregate
+
+`goals.getAggregate`
+
+Returns a single goal with its comments, alignment options, and a list of all persons who are either shared on the goal or have commented on it. Useful for rendering a full goal detail view in a single request. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.getAggregate({ employeeId: '42', goalId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the Goal ID used to generate the aggregate information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal` | `object \| null` | No | — |
+| `canAlign` | `boolean \| null` | No | The selected user can align goals with other users. |
+| `canCreateGoals` | `boolean \| null` | No | The selected user can create a goal. |
+| `alignsWithOptions` | `object[] \| null` | No | All possible goals that this goal could be aligned with. |
+| `comments` | `object[] \| null` | No | Comments linked to selected goal. |
+| `persons` | `object[] \| null` | No | A list of people with access to the goal. |
+
+<AccordionGroup>
+<Accordion title="goal full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  percentComplete?: number | null,
+  alignsWithOptionId?: string | null | null,
+  sharedWithEmployeeIds?: number[] | null,
+  dueDate?: string | null,
+  completionDate?: string | null | null,
+  lastChangedDateTime?: string | null | null,
+  status?: string | null,
+  milestones?: {
+    id?: number | null,
+    employeeGoalId?: number | null,
+    title?: string | null,
+    currentValue?: number | null | null,
+    startValue?: number | null | null,
+    endValue?: number | null | null,
+    completedDateTime?: string | null,
+    lastUpdateDateTime?: string | null,
+    lastUpdateUserId?: number | null
+  }[] | null | null,
+  actions?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alignsWithOptions full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  authorUserId?: number | null,
+  createdAt?: string | null,
+  text?: string | null,
+  canEdit?: boolean | null,
+  canDelete?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="persons full type">
+
+```text
+{
+  employeeId?: number | null,
+  userId?: number | null,
+  displayFirstName?: string | null,
+  lastName?: string | null,
+  photoUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCreationPermission
+
+`goals.getCreationPermission`
+
+Determine if the authenticated caller has permission to create a goal for this employee. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.getCreationPermission({ employeeId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee whose goal creation permission is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canCreateGoals` | `boolean \| null` | No | Whether the authenticated caller can create a goal for this employee. |
+
+
+
+---
+
+## getEmployeeAggregate
+
+`goals.getEmployeeAggregate`
+
+Provides a goals dashboard for an employee: goals matching the selected filter, status filter counts/actions, comment counts, and people shared with or commenting on those goals. This v1.2 endpoint includes milestone-based goals in the returned goal list. Use the optional `filter` query parameter to control which statuses are included; use `status-all` when the user asks for a complete dashboard across active, completed, and closed goals. Note: Compared to "Get Goals Aggregate (v1.1)", this version returns goals that contain milestones. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.getEmployeeAggregate({ employeeId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee whose goals are aggregated. |
+| `filter` | `string` | No | Optional status filter for the goals collection in the aggregate response. Use `status-all` for a full dashboard across statuses; otherwise pass `status-inProgress`, `status-completed`, or `status-closed`. If omitted or invalid, defaults to the first available filter. The response's `filters` counts may include statuses beyond the selected goal list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canAlign` | `boolean \| null` | No | The selected user can align goals with other users. |
+| `canCreateGoals` | `boolean \| null` | No | The selected user can create a goal. |
+| `filters` | `object \| null` | No | Array containing goal filters, their counts, and actions |
+| `selectedFilter` | `string \| null` | No | The id of the current selected filter. |
+| `goals` | `object[] \| null` | No | All goals in selected filter. |
+| `persons` | `object[] \| null` | No | A list of people with access to the goal. |
+| `comments` | `object[] \| null` | No | A list of how many comments belong to each goal. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  filters?: {
+    id?: string | null,
+    name?: string | null,
+    count?: number | null,
+    actions?: {
+      canCloseGoal?: boolean | null,
+      canEditGoal?: boolean | null,
+      canEditGoalProgressBar?: boolean | null,
+      canReopenGoal?: boolean | null,
+      canShareGoal?: boolean | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="goals full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  percentComplete?: number | null,
+  alignsWithOptionId?: string | null | null,
+  sharedWithEmployeeIds?: number[] | null,
+  dueDate?: string | null,
+  completionDate?: string | null | null,
+  lastChangedDateTime?: string | null | null,
+  status?: string | null,
+  milestones?: {
+    id?: number | null,
+    employeeGoalId?: number | null,
+    title?: string | null,
+    currentValue?: number | null | null,
+    startValue?: number | null | null,
+    endValue?: number | null | null,
+    completedDateTime?: string | null,
+    lastUpdateDateTime?: string | null,
+    lastUpdateUserId?: number | null
+  }[] | null | null,
+  actions?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="persons full type">
+
+```text
+{
+  employeeId?: number | null,
+  userId?: number | null,
+  displayFirstName?: string | null,
+  lastName?: string | null,
+  photoUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  goalId?: string | null,
+  commentCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`goals.list`
+
+Returns goals for an employee. Use this endpoint to locate goals by title before updating, commenting on, closing, reopening, or deleting them. Use `filter=status-inProgress` when the user asks for current/active goals, `filter=status-completed` for completed goals, `filter=status-closed` for closed goals, and `filter=status-all` when the user says "all goals", "including closed", or you are resolving a goal by title for a write operation where the status is unknown. If no filter is provided, closed goals are excluded. Results are capped at 50 goals; if a title lookup is ambiguous or absent, do not update or delete a different goal. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.list({ employeeId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goals are assigned to. |
+| `filter` | `status-inProgress \| status-completed \| status-closed \| status-all` | No | Goal status filter. Use `status-inProgress` for current active goals, `status-completed` for completed goals, `status-closed` for closed goals, and `status-all` when locating a goal by title for update/delete/reopen or when the user asks for all goals. If omitted, closed goals are excluded. Unrecognized values behave like omission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goals` | `object[] \| null` | No | All goals of the selected employee |
+
+<AccordionGroup>
+<Accordion title="goals full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  percentComplete?: number | null,
+  alignsWithOptionId?: string | null | null,
+  sharedWithEmployeeIds?: number[] | null,
+  dueDate?: string | null,
+  completionDate?: string | null | null,
+  lastChangedDateTime?: string | null | null,
+  status?: string | null,
+  milestones?: {
+    id?: number | null,
+    employeeGoalId?: number | null,
+    title?: string | null,
+    currentValue?: number | null | null,
+    startValue?: number | null | null,
+    endValue?: number | null | null,
+    completedDateTime?: string | null,
+    lastUpdateDateTime?: string | null,
+    lastUpdateUserId?: number | null
+  }[] | null | null,
+  actions?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAlignmentOptions
+
+`goals.listAlignmentOptions`
+
+Returns goals that can be used as alignment targets. When a `goalId` query parameter is provided, the currently aligned goal is included in the results even if it would otherwise be excluded. When `goalId` is omitted, returns alignment options for the authenticated caller. This endpoint is permission-sensitive: the caller may be able to view a goal through `list-goals` or `get-goal-aggregate` but still receive 403 here if they lack permission to view alignment options for the selected goal. Treat 403 as "alignment options are permission-restricted," not as proof that the goal ID is invalid. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.listAlignmentOptions({ employeeId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee whose alignable goal options are returned. |
+| `goalId` | `number` | No | Optional goal ID whose current alignment should be included in the results. Only pass a goal ID that belongs to the specified employee. If this endpoint returns 403 for an otherwise visible goal, report that alignment options are restricted by permissions rather than treating the goal ID as invalid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alignsWithOptions` | `object[] \| null` | No | Array of goals available as alignment targets for the employee. |
+
+<AccordionGroup>
+<Accordion title="alignsWithOptions full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`goals.listComments`
+
+Returns comments for a goal, including each comment's ID, author, text, creation time, and edit/delete permissions. Use this endpoint before updating or deleting a comment when the user identifies a comment by text or says "my comment" rather than providing a comment ID. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.listComments({ employeeId: '42', goalId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[] \| null` | No | Array of comment objects for the goal. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  authorUserId?: number | null,
+  createdAt?: string | null,
+  text?: string | null,
+  canEdit?: boolean | null,
+  canDelete?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilters
+
+`goals.listFilters`
+
+Get the number of goals per status for an employee, including goals with milestones. Note: Compared to "Get Goal Filters (v1.1)", this version returns goals with milestones. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.listFilters({ employeeId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goals are assigned to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[] \| null` | No | Array of goal filter objects with counts |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  count?: number | null,
+  actions?: {
+    canCloseGoal?: boolean | null,
+    canEditGoal?: boolean | null,
+    canEditGoalProgressBar?: boolean | null,
+    canReopenGoal?: boolean | null,
+    canShareGoal?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShareOptions
+
+`goals.listShareOptions`
+
+Provides a list of employees with whom the specified employee\'s goals may be shared. OAuth Scopes: goal
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.goals.listShareOptions({ employeeId: '42', search: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee whose goal sharing options are returned. |
+| `search` | `string` | Yes | The search term used to filter employees returned. Will search name, internal employee ID, and email. |
+| `limit` | `number` | No | Maximum number of employees to return. Defaults to 10, maximum 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persons` | `object[] \| null` | No | List of employees with whom goals can be shared. |
+
+<AccordionGroup>
+<Accordion title="persons full type">
+
+```text
+{
+  employeeId?: number | null | null,
+  userId?: number | null | null,
+  displayFirstName?: string | null,
+  lastName?: string | null,
+  photoUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reopen
+
+`goals.reopen`
+
+Reopens a closed goal, returning it to the in-progress status. Returns the updated goal object. Validate the result using the returned `status` and `percentComplete` fields; do not rely solely on `lastChangedDateTime` as the confirmation timestamp, because it may not match the HTTP response time or may reflect BambooHR's internal timezone/update semantics. OAuth Scopes: goal.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.goals.reopen({ employeeId: '42', goalId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="goal full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  percentComplete?: number | null,
+  alignsWithOptionId?: string | null | null,
+  sharedWithEmployeeIds?: number[] | null,
+  dueDate?: string | null,
+  completionDate?: string | null | null,
+  lastChangedDateTime?: string | null | null,
+  status?: string | null,
+  milestones?: {
+    id?: number | null,
+    employeeGoalId?: number | null,
+    title?: string | null,
+    currentValue?: number | null | null,
+    startValue?: number | null | null,
+    endValue?: number | null | null,
+    completedDateTime?: string | null,
+    lastUpdateDateTime?: string | null,
+    lastUpdateUserId?: number | null
+  }[] | null | null,
+  actions?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateComment
+
+`goals.updateComment`
+
+Updates the text of an existing goal comment. The comment must belong to the specified goal, and the goal must belong to the specified employee. Returns the updated comment object. If the user does not provide a comment ID, first call `list-goal-comments` and select a single editable comment (`canEdit` is true) matching the user's description. If multiple comments match or none are editable, do not update; ask for clarification. OAuth Scopes: goal.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.goals.updateComment({
+	employeeId: '42',
+	goalId: '42',
+	commentId: '251',
+	text: 'Review the updated onboarding plan.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
+| `commentId` | `string` | Yes | commentId is the comment ID for the specified goal. |
+| `text` | `string` | Yes | The updated text content of the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The comment ID. |
+| `authorUserId` | `number \| null` | No | The user ID of the comment author. |
+| `createdAt` | `string \| null` | No | ISO 8601 UTC timestamp when the comment was created. |
+| `text` | `string \| null` | No | The text content of the comment. |
+| `canEdit` | `boolean \| null` | No | Whether the authenticated caller can edit this comment. |
+| `canDelete` | `boolean \| null` | No | Whether the authenticated caller can delete this comment. |
+
+
+
+---
+
+## updateMilestoneProgress
+
+`goals.updateMilestoneProgress`
+
+Update the progress of a milestone in a goal. Validate the result using returned domain fields such as the milestone's `completedDateTime`, plus the goal's `status` and `percentComplete`; do not rely solely on `lastChangedDateTime` as the confirmation timestamp, because it may not match the HTTP response time or may reflect BambooHR's internal timezone/update semantics. OAuth Scopes: goal.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.goals.updateMilestoneProgress({
+	employeeId: '42',
+	goalId: '42',
+	milestoneId: '271',
+	complete: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
+| `milestoneId` | `string` | Yes | milestoneId is the milestone ID for the specified goal. |
+| `complete` | `boolean` | Yes | Whether the milestone is complete or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal` | `object \| null` | No | An individual goal |
+
+<AccordionGroup>
+<Accordion title="goal full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  percentComplete?: number | null,
+  alignsWithOptionId?: string | null | null,
+  sharedWithEmployeeIds?: number[] | null,
+  dueDate?: string | null,
+  completionDate?: string | null | null,
+  lastChangedDateTime?: string | null | null,
+  status?: string | null,
+  milestones?: {
+    id?: number | null,
+    employeeGoalId?: number | null,
+    title?: string | null,
+    currentValue?: number | null | null,
+    startValue?: number | null | null,
+    endValue?: number | null | null,
+    completedDateTime?: string | null,
+    lastUpdateDateTime?: string | null,
+    lastUpdateUserId?: number | null
+  }[] | null | null,
+  actions?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProgress
+
+`goals.updateProgress`
+
+Update the progress percentage of a simple, non-milestone goal. Do not use this endpoint for goals that contain milestones; BambooHR derives percent complete for milestone-based goals from milestone completion and will reject manual percent updates with a 400 response (`UPDATE_GOAL_WITH_MILESTONE_PROGRESS_ERROR`). For milestone-based goals, use `update-goal-milestone-progress` to mark individual milestones complete or incomplete. OAuth Scopes: goal.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.goals.updateProgress({ employeeId: '42', goalId: '42', percentComplete: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
+| `percentComplete` | `number` | Yes | The percentage of completion for the goal (0-100) |
+| `completionDate` | `string \| null` | No | The date when the goal was completed in YYYY-MM-DD format. Required when percentComplete is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal` | `object \| null` | No | An individual goal |
+
+<AccordionGroup>
+<Accordion title="goal full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  percentComplete?: number | null,
+  alignsWithOptionId?: string | null | null,
+  sharedWithEmployeeIds?: number[] | null,
+  dueDate?: string | null,
+  completionDate?: string | null | null,
+  lastChangedDateTime?: string | null | null,
+  status?: string | null,
+  milestones?: {
+    id?: number | null,
+    employeeGoalId?: number | null,
+    title?: string | null,
+    currentValue?: number | null | null,
+    startValue?: number | null | null,
+    endValue?: number | null | null,
+    completedDateTime?: string | null,
+    lastUpdateDateTime?: string | null,
+    lastUpdateUserId?: number | null
+  }[] | null | null,
+  actions?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSharing
+
+`goals.updateSharing`
+
+Replaces the full list of employees this goal is shared with. The provided `sharedWithEmployeeIds` array must include the goal owner's internal employee ID. Returns the updated goal object. OAuth Scopes: goal.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.goals.updateSharing({ employeeId: '42', goalId: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The internal employee ID of the employee the goal is associated with. |
+| `goalId` | `string` | Yes | goalId is the goal ID for the specified employee. |
+| `sharedWithEmployeeIds` | `number[]` | No | List of internal employee IDs with whom the goal is shared. Must include the internal employee ID of the goal owner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goal` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="goal full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  percentComplete?: number | null,
+  alignsWithOptionId?: string | null | null,
+  sharedWithEmployeeIds?: number[] | null,
+  dueDate?: string | null,
+  completionDate?: string | null | null,
+  lastChangedDateTime?: string | null | null,
+  status?: string | null,
+  milestones?: {
+    id?: number | null,
+    employeeGoalId?: number | null,
+    title?: string | null,
+    currentValue?: number | null | null,
+    startValue?: number | null | null,
+    endValue?: number | null | null,
+    completedDateTime?: string | null,
+    lastUpdateDateTime?: string | null,
+    lastUpdateUserId?: number | null
+  }[] | null | null,
+  actions?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

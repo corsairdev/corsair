@@ -1,0 +1,136 @@
+---
+title: "Fireworks AI API: Quotas"
+sidebarTitle: "Quotas"
+description: "Fireworks AI API reference for Quotas: 3 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`quotas.get`
+
+Get Quota through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.quotas.get({ account_id: 'fireworks', quota_id: 'serverless-tokens' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+| `quota_id` | `string` | Yes | The Quota Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `value` | `string \| null` | No | The value of the quota being enforced. This may be lower than the max_value if the user manually lowers it. |
+| `maxValue` | `string \| null` | No | The maximum approved value. |
+| `usage` | `number \| null` | No | The usage of the quota. |
+| `updateTime` | `string \| null` | No | The update time for the quota. |
+
+
+
+---
+
+## list
+
+`quotas.list`
+
+List Quotas through the Fireworks API.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.quotas.list({ account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The maximum number of quotas to return. The maximum page_size is 200, values above 200 will be coerced to 200. If unspecified, the default is 50. |
+| `pageToken` | `string` | No | A page token, received from a previous ListQuotas call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListQuotas must match the call that provided the page token. |
+| `filter` | `string` | No | Only quota satisfying the provided filter (if specified) will be returned. See https://google.aip.dev/160 for the filter grammar. |
+| `orderBy` | `string` | No | A comma-separated list of fields to order by. e.g. "foo,bar" The default sort order is ascending. To specify a descending order for a field, append a " desc" suffix. e.g. "foo desc,bar" Subfields are specified with a "." character. e.g. "foo.bar" If not specified, the default order is by "name". |
+| `readMask` | `string` | No | The fields to be returned in the response. If empty or "*", all fields will be returned. |
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotas` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `totalSize` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotas full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  maxValue?: string | null,
+  usage?: number | null,
+  updateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`quotas.update`
+
+Update Quota through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.quotas.update({ account_id: 'fireworks', quota_id: 'serverless-tokens' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowMissing` | `boolean` | No | If true, and the quota does not exist, it will be created. |
+| `account_id` | `string` | Yes | The Account Id |
+| `quota_id` | `string` | Yes | The Quota Id |
+| `value` | `string` | No | The value of the quota being enforced. This may be lower than the max_value if the user manually lowers it. |
+| `maxValue` | `string` | No | The maximum approved value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `value` | `string \| null` | No | The value of the quota being enforced. This may be lower than the max_value if the user manually lowers it. |
+| `maxValue` | `string \| null` | No | The maximum approved value. |
+| `usage` | `number \| null` | No | The usage of the quota. |
+| `updateTime` | `string \| null` | No | The update time for the quota. |
+
+
+
+---
+

@@ -1,0 +1,563 @@
+---
+title: "Sentry API: Codeowners"
+sidebarTitle: "Codeowners"
+description: "Sentry API reference for Codeowners: 6 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`codeowners.create`
+
+Create a CODEOWNERS configuration for a project. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.codeowners.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `raw` | `string` | Yes | The raw contents of the CODEOWNERS file. |
+| `codeMappingId` | `string` | Yes | The ID of the code mapping used to translate repository paths to stack trace paths. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `codeMapping` | `object \| null` | No | Code mapping of the CODEOWNERS file. Only set when expand includes codeMapping |
+| `ownershipSyntax` | `string \| null` | No | CODEOWNERS rules translated to Sentry ownership rules. Only set when expand includes ownershipSyntax |
+| `errors` | `object \| null` | No | Owners that couldn't be associated, by reason. Only set when expand includes errors |
+| `schema` | `object \| null` | No | Parsed rules of the CODEOWNERS file. Only set when expand includes hasTargetingContext |
+| `codeOwnersUrl` | `string \| null` | No | URL of the CODEOWNERS file in the repository, or unknown. Only set when expand includes hasTargetingContext |
+| `id` | `string \| null` | No | ID of the CODEOWNERS record |
+| `raw` | `string \| null` | No | Contents of the CODEOWNERS file |
+| `dateCreated` | `string \| null` | No | When the CODEOWNERS file was added (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the record was last updated (ISO 8601) |
+| `dateSynced` | `string \| null \| null` | No | When the file was last synced from the repository (ISO 8601). Null when it was never synced |
+| `codeMappingId` | `string \| null` | No | ID of the code mapping of the CODEOWNERS file |
+| `provider` | `string \| null` | No | Provider of the repository's integration, such as github, or unknown |
+
+<AccordionGroup>
+<Accordion title="codeMapping full type">
+
+```text
+{
+  id?: string | null,
+  projectId?: string | null,
+  projectSlug?: string | null,
+  repoId?: string | null,
+  repoName?: string | null,
+  integrationId?: string | null | null,
+  provider?: {
+    key?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    canAdd?: boolean | null,
+    canDisable?: boolean | null,
+    features?: (string | null)[] | null,
+    aspects?: {
+      alerts?: (
+        {
+          type?: string | null,
+          icon?: string | null,
+          text?: string | null
+        } | null
+      )[] | null,
+      configure_integration?: {
+        title?: string | null
+      } | null,
+      directEnable?: boolean | null,
+      disable_dialog?: {
+        actionText?: string | null,
+        body?: string | null
+      } | null,
+      externalInstall?: {
+      } | null,
+      removal_dialog?: {
+        actionText?: string | null,
+        body?: string | null
+      } | null
+    } | null
+  } | null | null,
+  stackRoot?: string | null,
+  sourceRoot?: string | null,
+  defaultBranch?: string | null | null,
+  automaticallyGenerated?: boolean | null,
+  hasCodeOwner?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  missing_user_emails?: (string | null)[] | null,
+  missing_external_users?: (string | null)[] | null,
+  missing_external_teams?: (string | null)[] | null,
+  teams_without_access?: (string | null)[] | null,
+  users_without_access?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  $version?: number | null,
+  rules?: (
+    {
+      matcher?: {
+        type?: string | null,
+        pattern?: string | null
+      } | null,
+      owners?: (
+        {
+          type?: string | null,
+          name?: string | null,
+          id?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`codeowners.delete`
+
+Delete a Project's CODEOWNERS Configuration. Delete a CODEOWNERS configuration. Token scopes (any one): project:admin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.codeowners.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `codeowners_id` | `string` | Yes | The ID of the CODEOWNERS configuration. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`codeowners.get`
+
+Retrieve a Project's CODEOWNERS Configuration. Return a single CODEOWNERS configuration. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.codeowners.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `codeowners_id` | `string` | Yes | The ID of the CODEOWNERS configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `codeMapping` | `object \| null` | No | Code mapping of the CODEOWNERS file. Only set when expand includes codeMapping |
+| `ownershipSyntax` | `string \| null` | No | CODEOWNERS rules translated to Sentry ownership rules. Only set when expand includes ownershipSyntax |
+| `errors` | `object \| null` | No | Owners that couldn't be associated, by reason. Only set when expand includes errors |
+| `schema` | `object \| null` | No | Parsed rules of the CODEOWNERS file. Only set when expand includes hasTargetingContext |
+| `codeOwnersUrl` | `string \| null` | No | URL of the CODEOWNERS file in the repository, or unknown. Only set when expand includes hasTargetingContext |
+| `id` | `string \| null` | No | ID of the CODEOWNERS record |
+| `raw` | `string \| null` | No | Contents of the CODEOWNERS file |
+| `dateCreated` | `string \| null` | No | When the CODEOWNERS file was added (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the record was last updated (ISO 8601) |
+| `dateSynced` | `string \| null \| null` | No | When the file was last synced from the repository (ISO 8601). Null when it was never synced |
+| `codeMappingId` | `string \| null` | No | ID of the code mapping of the CODEOWNERS file |
+| `provider` | `string \| null` | No | Provider of the repository's integration, such as github, or unknown |
+
+<AccordionGroup>
+<Accordion title="codeMapping full type">
+
+```text
+{
+  id?: string | null,
+  projectId?: string | null,
+  projectSlug?: string | null,
+  repoId?: string | null,
+  repoName?: string | null,
+  integrationId?: string | null | null,
+  provider?: {
+    key?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    canAdd?: boolean | null,
+    canDisable?: boolean | null,
+    features?: (string | null)[] | null,
+    aspects?: {
+      alerts?: (
+        {
+          type?: string | null,
+          icon?: string | null,
+          text?: string | null
+        } | null
+      )[] | null,
+      configure_integration?: {
+        title?: string | null
+      } | null,
+      directEnable?: boolean | null,
+      disable_dialog?: {
+        actionText?: string | null,
+        body?: string | null
+      } | null,
+      externalInstall?: {
+      } | null,
+      removal_dialog?: {
+        actionText?: string | null,
+        body?: string | null
+      } | null
+    } | null
+  } | null | null,
+  stackRoot?: string | null,
+  sourceRoot?: string | null,
+  defaultBranch?: string | null | null,
+  automaticallyGenerated?: boolean | null,
+  hasCodeOwner?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  missing_user_emails?: (string | null)[] | null,
+  missing_external_users?: (string | null)[] | null,
+  missing_external_teams?: (string | null)[] | null,
+  teams_without_access?: (string | null)[] | null,
+  users_without_access?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  $version?: number | null,
+  rules?: (
+    {
+      matcher?: {
+        type?: string | null,
+        pattern?: string | null
+      } | null,
+      owners?: (
+        {
+          type?: string | null,
+          name?: string | null,
+          id?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`codeowners.list`
+
+List a Project's CODEOWNERS Configurations. Return the CODEOWNERS configurations for a project. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.codeowners.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `expand` | `(codeMapping \| ownershipSyntax)[] \| codeMapping \| ownershipSyntax` | No | Optional fields to expand. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    codeMapping?: {
+      id?: string | null,
+      projectId?: string | null,
+      projectSlug?: string | null,
+      repoId?: string | null,
+      repoName?: string | null,
+      integrationId?: string | null | null,
+      provider?: {
+        key?: string | null,
+        slug?: string | null,
+        name?: string | null,
+        canAdd?: boolean | null,
+        canDisable?: boolean | null,
+        features?: (string | null)[] | null,
+        aspects?: {
+        } | null
+      } | null | null,
+      stackRoot?: string | null,
+      sourceRoot?: string | null,
+      defaultBranch?: string | null | null,
+      automaticallyGenerated?: boolean | null,
+      hasCodeOwner?: boolean | null
+    } | null,
+    ownershipSyntax?: string | null,
+    errors?: {
+      missing_user_emails?: (string | null)[] | null,
+      missing_external_users?: (string | null)[] | null,
+      missing_external_teams?: (string | null)[] | null,
+      teams_without_access?: (string | null)[] | null,
+      users_without_access?: (string | null)[] | null
+    } | null,
+    schema?: {
+      $version?: number | null,
+      rules?: (
+        {
+          matcher?: {
+            type?: string | null,
+            pattern?: string | null
+          } | null,
+          owners?: (
+            {
+              type?: string | null,
+              name?: string | null,
+              id?: string | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null
+    } | {
+    } | null,
+    codeOwnersUrl?: string | null,
+    id?: string | null,
+    raw?: string | null,
+    dateCreated?: string | null,
+    dateUpdated?: string | null,
+    dateSynced?: string | null | null,
+    codeMappingId?: string | null,
+    provider?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAssociations
+
+`codeowners.listAssociations`
+
+List Code Owner Associations. Return CODEOWNERS associations for projects the authenticated user is a member of. Specify `project` to filter the results. Token scopes (any one): org:admin, org:integrations, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.codeowners.listAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project` | `string[] \| string` | No | Filter by project ID or slug. Specify multiple values to include multiple projects. Use `-1` to include all accessible projects. |
+| `provider` | `string` | No | Filter associations by integration provider. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`codeowners.update`
+
+Update a Project's CODEOWNERS Configuration. Update a CODEOWNERS configuration. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.codeowners.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `codeowners_id` | `string` | Yes | The ID of the CODEOWNERS configuration. |
+| `raw` | `string` | No | The raw contents of the CODEOWNERS file. |
+| `codeMappingId` | `string` | No | The ID of the code mapping used to translate repository paths to stack trace paths. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `codeMapping` | `object \| null` | No | Code mapping of the CODEOWNERS file. Only set when expand includes codeMapping |
+| `ownershipSyntax` | `string \| null` | No | CODEOWNERS rules translated to Sentry ownership rules. Only set when expand includes ownershipSyntax |
+| `errors` | `object \| null` | No | Owners that couldn't be associated, by reason. Only set when expand includes errors |
+| `schema` | `object \| null` | No | Parsed rules of the CODEOWNERS file. Only set when expand includes hasTargetingContext |
+| `codeOwnersUrl` | `string \| null` | No | URL of the CODEOWNERS file in the repository, or unknown. Only set when expand includes hasTargetingContext |
+| `id` | `string \| null` | No | ID of the CODEOWNERS record |
+| `raw` | `string \| null` | No | Contents of the CODEOWNERS file |
+| `dateCreated` | `string \| null` | No | When the CODEOWNERS file was added (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the record was last updated (ISO 8601) |
+| `dateSynced` | `string \| null \| null` | No | When the file was last synced from the repository (ISO 8601). Null when it was never synced |
+| `codeMappingId` | `string \| null` | No | ID of the code mapping of the CODEOWNERS file |
+| `provider` | `string \| null` | No | Provider of the repository's integration, such as github, or unknown |
+
+<AccordionGroup>
+<Accordion title="codeMapping full type">
+
+```text
+{
+  id?: string | null,
+  projectId?: string | null,
+  projectSlug?: string | null,
+  repoId?: string | null,
+  repoName?: string | null,
+  integrationId?: string | null | null,
+  provider?: {
+    key?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    canAdd?: boolean | null,
+    canDisable?: boolean | null,
+    features?: (string | null)[] | null,
+    aspects?: {
+      alerts?: (
+        {
+          type?: string | null,
+          icon?: string | null,
+          text?: string | null
+        } | null
+      )[] | null,
+      configure_integration?: {
+        title?: string | null
+      } | null,
+      directEnable?: boolean | null,
+      disable_dialog?: {
+        actionText?: string | null,
+        body?: string | null
+      } | null,
+      externalInstall?: {
+      } | null,
+      removal_dialog?: {
+        actionText?: string | null,
+        body?: string | null
+      } | null
+    } | null
+  } | null | null,
+  stackRoot?: string | null,
+  sourceRoot?: string | null,
+  defaultBranch?: string | null | null,
+  automaticallyGenerated?: boolean | null,
+  hasCodeOwner?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  missing_user_emails?: (string | null)[] | null,
+  missing_external_users?: (string | null)[] | null,
+  missing_external_teams?: (string | null)[] | null,
+  teams_without_access?: (string | null)[] | null,
+  users_without_access?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  $version?: number | null,
+  rules?: (
+    {
+      matcher?: {
+        type?: string | null,
+        pattern?: string | null
+      } | null,
+      owners?: (
+        {
+          type?: string | null,
+          name?: string | null,
+          id?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,884 @@
+---
+title: "Avalara API: Vendor Certificates"
+sidebarTitle: "Vendor Certificates"
+description: "Avalara API reference for Vendor Certificates: 1 `avalara.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`vendorCertificates.list`
+
+List all certificates recorded by a company A certificate is a document stored in either AvaTax Exemptions or CertCapture. The certificate document can contain information about a vendor's eligibility for exemption from sales or use taxes based on criteria you specify when you store the certificate. To view or manage your certificates directly, please log onto the administrative website for the product you purchased. You can use the `include` parameter to fetch the following additional objects for expansion: * customers - Retrieves the list of vendors linked to the certificate. * po_numbers - Retrieves all PO numbers tied to the certificate. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.vendorCertificates.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID number of the company to search |
+| `include` | `string` | No | OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following: * customers - Retrieves the list of vendors linked to the certificate. * po_numbers - Retrieves all PO numbers tied to the certificate. * attributes - Retrieves all attributes applied to the certificate. * histories - Retrieves the certificate update history * jobs - Retrieves the jobs for this certificate * logs - Retrieves the certificate log * invalid_reasons - Retrieves invalid reasons for this certificate if the certificate is invalid * custom_fields - Retrieves custom fields set for this certificate |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* documentTypeId, documentTypeDescription, originalFilename, exemptionNumber, jurisdictions, productExemptionCategories, ecmsId, ecmsStatus, pdf, pages |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  documentTypeId?: number | null,
+  documentTypeName?: string | null,
+  documentTypeDescription?: string | null,
+  documentTypeOutgoing?: boolean | null,
+  id?: number | null,
+  companyId?: number | null,
+  signedDate?: string | null,
+  expirationDate?: string | null,
+  filename?: string | null,
+  originalFilename?: string | null,
+  documentExists?: boolean | null,
+  valid?: boolean | null,
+  verified?: boolean | null,
+  exemptPercentage?: number | null,
+  isSingleCertificate?: boolean | null,
+  exemptionNumber?: string | null,
+  validatedExemptionReason?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  exemptionReason?: {
+    id?: number | null,
+    name?: string | null
+  } | null,
+  status?: string | null,
+  ecmStatus?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  taxNumberType?: string | null,
+  businessNumberType?: string | null,
+  pageCount?: number | null,
+  customers?: {
+    id?: number | null,
+    companyId?: number | null,
+    customerCode?: string | null,
+    alternateId?: string | null,
+    name?: string | null,
+    attnName?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    postalCode?: string | null,
+    phoneNumber?: string | null,
+    faxNumber?: string | null,
+    emailAddress?: string | null,
+    contactName?: string | null,
+    lastTransaction?: string | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null,
+    country?: string | null,
+    region?: string | null,
+    isoCode?: string | null,
+    isBill?: boolean | null,
+    isShip?: boolean | null,
+    taxpayerIdNumber?: string | null,
+    certificates?: {
+      id?: number | null,
+      companyId?: number | null,
+      signedDate?: string | null,
+      expirationDate?: string | null,
+      filename?: string | null,
+      originalFilename?: string | null,
+      documentExists?: boolean | null,
+      valid?: boolean | null,
+      verified?: boolean | null,
+      exemptPercentage?: number | null,
+      isSingleCertificate?: boolean | null,
+      exemptionNumber?: string | null,
+      validatedExemptionReason?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      exemptionReason?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      status?: string | null,
+      ecmStatus?: string | null,
+      createdDate?: string | null,
+      modifiedDate?: string | null,
+      taxNumberType?: string | null,
+      businessNumberType?: string | null,
+      pageCount?: number | null,
+      customers?: {
+        id?: number | null,
+        companyId?: number | null,
+        customerCode?: string | null,
+        alternateId?: string | null,
+        name?: string | null,
+        attnName?: string | null,
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        postalCode?: string | null,
+        phoneNumber?: string | null,
+        faxNumber?: string | null,
+        emailAddress?: string | null,
+        contactName?: string | null,
+        lastTransaction?: string | null,
+        createdDate?: string | null,
+        modifiedDate?: string | null,
+        country?: string | null,
+        region?: string | null,
+        isoCode?: string | null,
+        isBill?: boolean | null,
+        isShip?: boolean | null,
+        taxpayerIdNumber?: string | null,
+        certificates?: {
+          id?: number | null,
+          companyId?: number | null,
+          signedDate?: string | null,
+          expirationDate?: string | null,
+          filename?: string | null,
+          originalFilename?: string | null,
+          documentExists?: boolean | null,
+          valid?: boolean | null,
+          verified?: boolean | null,
+          exemptPercentage?: number | null,
+          isSingleCertificate?: boolean | null,
+          exemptionNumber?: string | null,
+          validatedExemptionReason?: {
+            id?: number | null,
+            name?: string | null
+          } | null,
+          exemptionReason?: {
+            id?: number | null,
+            name?: string | null
+          } | null,
+          status?: string | null,
+          ecmStatus?: string | null,
+          createdDate?: string | null,
+          modifiedDate?: string | null,
+          taxNumberType?: string | null,
+          businessNumberType?: string | null,
+          pageCount?: number | null,
+          customers?: (recursive)[] | null,
+          poNumbers?: {
+            id?: number | null,
+            poNumber?: string | null
+          }[] | null,
+          exposureZone?: {
+            id?: number | null,
+            companyId?: number | null,
+            name?: string | null,
+            tag?: string | null,
+            description?: string | null,
+            created?: string | null,
+            modified?: string | null,
+            region?: string | null,
+            country?: string | null
+          } | null,
+          exposureZoneName?: string | null,
+          jurisdictions?: {
+            id?: number | null,
+            type?: string | null,
+            name?: string | null,
+            code?: string | null,
+            isSalesTaxApplicable?: boolean | null,
+            taxTypeMappings?: {
+              id?: number | null,
+              taxTypeId?: number | null,
+              taxType?: string | null,
+              subTaxTypeId?: number | null,
+              subTaxType?: string | null,
+              sourceMappingId?: number | null
+            }[] | null
+          }[] | null,
+          attributes?: {
+            id?: number | null,
+            name?: string | null,
+            description?: string | null,
+            isSystemCode?: boolean | null
+          }[] | null,
+          histories?: {
+            id?: number | null,
+            account?: string | null,
+            field?: string | null,
+            oldValue?: string | null,
+            newValue?: string | null,
+            created?: string | null
+          }[] | null,
+          jobs?: {
+            isExplicit?: boolean | null,
+            isDirect?: boolean | null,
+            id?: number | null,
+            name?: string | null,
+            jobNumber?: string | null,
+            exposureZoneName?: string | null,
+            phases?: {
+              id?: number | null,
+              name?: string | null,
+              jobId?: number | null,
+              phaseCode?: string | null,
+              createdDate?: string | null,
+              modifiedDate?: string | null,
+              tasks?: {
+                id?: number | null,
+                phaseId?: number | null,
+                name?: string | null,
+                taskCode?: string | null,
+                createdDate?: string | null,
+                modifiedDate?: string | null
+              }[] | null
+            }[] | null
+          }[] | null,
+          logs?: {
+            id?: number | null,
+            certificateId?: number | null,
+            account?: string | null,
+            entry?: string | null,
+            created?: string | null
+          }[] | null,
+          invalidReasons?: {
+            id?: number | null,
+            name?: string | null,
+            description?: string | null,
+            systemCode?: boolean | null
+          }[] | null,
+          customFields?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            possibleValues?: string | null,
+            usesDataEntry?: boolean | null,
+            requiredInDataEntry?: boolean | null,
+            value?: string | null
+          }[] | null,
+          productExemptionCategories?: {
+            name?: string | null,
+            taxCodes?: {
+              id?: number | null,
+              taxCode?: string | null
+            }[] | null
+          }[] | null,
+          ecmsId?: number | null,
+          ecmsStatus?: string | null,
+          pdf?: string | null,
+          pages?: string[] | null
+        }[] | null,
+        customFields?: {
+          id?: number | null,
+          name?: string | null,
+          type?: string | null,
+          possibleValues?: string | null,
+          usesDataEntry?: boolean | null,
+          requiredInDataEntry?: boolean | null,
+          value?: string | null
+        }[] | null,
+        exposureZones?: {
+          id?: number | null,
+          companyId?: number | null,
+          name?: string | null,
+          tag?: string | null,
+          description?: string | null,
+          created?: string | null,
+          modified?: string | null,
+          region?: string | null,
+          country?: string | null
+        }[] | null,
+        billTos?: {
+          id?: number | null,
+          companyId?: number | null,
+          customerCode?: string | null,
+          alternateId?: string | null,
+          name?: string | null,
+          attnName?: string | null,
+          line1?: string | null,
+          line2?: string | null,
+          city?: string | null,
+          postalCode?: string | null,
+          phoneNumber?: string | null,
+          faxNumber?: string | null,
+          emailAddress?: string | null,
+          contactName?: string | null,
+          lastTransaction?: string | null,
+          createdDate?: string | null,
+          modifiedDate?: string | null,
+          country?: string | null,
+          region?: string | null,
+          isoCode?: string | null,
+          isBill?: boolean | null,
+          isShip?: boolean | null,
+          taxpayerIdNumber?: string | null,
+          certificates?: {
+            id?: number | null,
+            companyId?: number | null,
+            signedDate?: string | null,
+            expirationDate?: string | null,
+            filename?: string | null,
+            originalFilename?: string | null,
+            documentExists?: boolean | null,
+            valid?: boolean | null,
+            verified?: boolean | null,
+            exemptPercentage?: number | null,
+            isSingleCertificate?: boolean | null,
+            exemptionNumber?: string | null,
+            validatedExemptionReason?: {
+              id?: number | null,
+              name?: string | null
+            } | null,
+            exemptionReason?: {
+              id?: number | null,
+              name?: string | null
+            } | null,
+            status?: string | null,
+            ecmStatus?: string | null,
+            createdDate?: string | null,
+            modifiedDate?: string | null,
+            taxNumberType?: string | null,
+            businessNumberType?: string | null,
+            pageCount?: number | null,
+            customers?: (recursive)[] | null,
+            poNumbers?: {
+              id?: number | null,
+              poNumber?: string | null
+            }[] | null,
+            exposureZone?: {
+              id?: number | null,
+              companyId?: number | null,
+              name?: string | null,
+              tag?: string | null,
+              description?: string | null,
+              created?: string | null,
+              modified?: string | null,
+              region?: string | null,
+              country?: string | null
+            } | null,
+            exposureZoneName?: string | null,
+            jurisdictions?: {
+              id?: number | null,
+              type?: string | null,
+              name?: string | null,
+              code?: string | null,
+              isSalesTaxApplicable?: boolean | null,
+              taxTypeMappings?: {
+                id?: number | null,
+                taxTypeId?: number | null,
+                taxType?: string | null,
+                subTaxTypeId?: number | null,
+                subTaxType?: string | null,
+                sourceMappingId?: number | null
+              }[] | null
+            }[] | null,
+            attributes?: {
+              id?: number | null,
+              name?: string | null,
+              description?: string | null,
+              isSystemCode?: boolean | null
+            }[] | null,
+            histories?: {
+              id?: number | null,
+              account?: string | null,
+              field?: string | null,
+              oldValue?: string | null,
+              newValue?: string | null,
+              created?: string | null
+            }[] | null,
+            jobs?: {
+              isExplicit?: boolean | null,
+              isDirect?: boolean | null,
+              id?: number | null,
+              name?: string | null,
+              jobNumber?: string | null,
+              exposureZoneName?: string | null,
+              phases?: {
+                id?: number | null,
+                name?: string | null,
+                jobId?: number | null,
+                phaseCode?: string | null,
+                createdDate?: string | null,
+                modifiedDate?: string | null,
+                tasks?: {
+                  id?: number | null,
+                  phaseId?: number | null,
+                  name?: string | null,
+                  taskCode?: string | null,
+                  createdDate?: string | null,
+                  modifiedDate?: string | null
+                }[] | null
+              }[] | null
+            }[] | null,
+            logs?: {
+              id?: number | null,
+              certificateId?: number | null,
+              account?: string | null,
+              entry?: string | null,
+              created?: string | null
+            }[] | null,
+            invalidReasons?: {
+              id?: number | null,
+              name?: string | null,
+              description?: string | null,
+              systemCode?: boolean | null
+            }[] | null,
+            customFields?: {
+              id?: number | null,
+              name?: string | null,
+              type?: string | null,
+              possibleValues?: string | null,
+              usesDataEntry?: boolean | null,
+              requiredInDataEntry?: boolean | null,
+              value?: string | null
+            }[] | null,
+            productExemptionCategories?: {
+              name?: string | null,
+              taxCodes?: {
+                id?: number | null,
+                taxCode?: string | null
+              }[] | null
+            }[] | null,
+            ecmsId?: number | null,
+            ecmsStatus?: string | null,
+            pdf?: string | null,
+            pages?: string[] | null
+          }[] | null,
+          customFields?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            possibleValues?: string | null,
+            usesDataEntry?: boolean | null,
+            requiredInDataEntry?: boolean | null,
+            value?: string | null
+          }[] | null,
+          exposureZones?: {
+            id?: number | null,
+            companyId?: number | null,
+            name?: string | null,
+            tag?: string | null,
+            description?: string | null,
+            created?: string | null,
+            modified?: string | null,
+            region?: string | null,
+            country?: string | null
+          }[] | null,
+          billTos?: (recursive)[] | null,
+          shipTos?: {
+            id?: number | null,
+            companyId?: number | null,
+            customerCode?: string | null,
+            alternateId?: string | null,
+            name?: string | null,
+            attnName?: string | null,
+            line1?: string | null,
+            line2?: string | null,
+            city?: string | null,
+            postalCode?: string | null,
+            phoneNumber?: string | null,
+            faxNumber?: string | null,
+            emailAddress?: string | null,
+            contactName?: string | null,
+            lastTransaction?: string | null,
+            createdDate?: string | null,
+            modifiedDate?: string | null,
+            country?: string | null,
+            region?: string | null,
+            isoCode?: string | null,
+            isBill?: boolean | null,
+            isShip?: boolean | null,
+            taxpayerIdNumber?: string | null,
+            certificates?: {
+              id?: number | null,
+              companyId?: number | null,
+              signedDate?: string | null,
+              expirationDate?: string | null,
+              filename?: string | null,
+              originalFilename?: string | null,
+              documentExists?: boolean | null,
+              valid?: boolean | null,
+              verified?: boolean | null,
+              exemptPercentage?: number | null,
+              isSingleCertificate?: boolean | null,
+              exemptionNumber?: string | null,
+              validatedExemptionReason?: {
+                id?: number | null,
+                name?: string | null
+              } | null,
+              exemptionReason?: {
+                id?: number | null,
+                name?: string | null
+              } | null,
+              status?: string | null,
+              ecmStatus?: string | null,
+              createdDate?: string | null,
+              modifiedDate?: string | null,
+              taxNumberType?: string | null,
+              businessNumberType?: string | null,
+              pageCount?: number | null,
+              customers?: (recursive)[] | null,
+              poNumbers?: {
+                id?: number | null,
+                poNumber?: string | null
+              }[] | null,
+              exposureZone?: {
+                id?: number | null,
+                companyId?: number | null,
+                name?: string | null,
+                tag?: string | null,
+                description?: string | null,
+                created?: string | null,
+                modified?: string | null,
+                region?: string | null,
+                country?: string | null
+              } | null,
+              exposureZoneName?: string | null,
+              jurisdictions?: {
+                id?: number | null,
+                type?: string | null,
+                name?: string | null,
+                code?: string | null,
+                isSalesTaxApplicable?: boolean | null,
+                taxTypeMappings?: {
+                  id?: number | null,
+                  taxTypeId?: number | null,
+                  taxType?: string | null,
+                  subTaxTypeId?: number | null,
+                  subTaxType?: string | null,
+                  sourceMappingId?: number | null
+                }[] | null
+              }[] | null,
+              attributes?: {
+                id?: number | null,
+                name?: string | null,
+                description?: string | null,
+                isSystemCode?: boolean | null
+              }[] | null,
+              histories?: {
+                id?: number | null,
+                account?: string | null,
+                field?: string | null,
+                oldValue?: string | null,
+                newValue?: string | null,
+                created?: string | null
+              }[] | null,
+              jobs?: {
+                isExplicit?: boolean | null,
+                isDirect?: boolean | null,
+                id?: number | null,
+                name?: string | null,
+                jobNumber?: string | null,
+                exposureZoneName?: string | null,
+                phases?: {
+                  id?: number | null,
+                  name?: string | null,
+                  jobId?: number | null,
+                  phaseCode?: string | null,
+                  createdDate?: string | null,
+                  modifiedDate?: string | null,
+                  tasks?: {
+                    id?: number | null,
+                    phaseId?: number | null,
+                    name?: string | null,
+                    taskCode?: string | null,
+                    createdDate?: string | null,
+                    modifiedDate?: string | null
+                  }[] | null
+                }[] | null
+              }[] | null,
+              logs?: {
+                id?: number | null,
+                certificateId?: number | null,
+                account?: string | null,
+                entry?: string | null,
+                created?: string | null
+              }[] | null,
+              invalidReasons?: {
+                id?: number | null,
+                name?: string | null,
+                description?: string | null,
+                systemCode?: boolean | null
+              }[] | null,
+              customFields?: {
+                id?: number | null,
+                name?: string | null,
+                type?: string | null,
+                possibleValues?: string | null,
+                usesDataEntry?: boolean | null,
+                requiredInDataEntry?: boolean | null,
+                value?: string | null
+              }[] | null,
+              productExemptionCategories?: {
+                name?: string | null,
+                taxCodes?: {
+                  id?: number | null,
+                  taxCode?: string | null
+                }[] | null
+              }[] | null,
+              ecmsId?: number | null,
+              ecmsStatus?: string | null,
+              pdf?: string | null,
+              pages?: string[] | null
+            }[] | null,
+            customFields?: {
+              id?: number | null,
+              name?: string | null,
+              type?: string | null,
+              possibleValues?: string | null,
+              usesDataEntry?: boolean | null,
+              requiredInDataEntry?: boolean | null,
+              value?: string | null
+            }[] | null,
+            exposureZones?: {
+              id?: number | null,
+              companyId?: number | null,
+              name?: string | null,
+              tag?: string | null,
+              description?: string | null,
+              created?: string | null,
+              modified?: string | null,
+              region?: string | null,
+              country?: string | null
+            }[] | null,
+            billTos?: (recursive)[] | null,
+            shipTos?: (recursive)[] | null,
+            attributes?: {
+              id?: number | null,
+              name?: string | null,
+              description?: string | null,
+              isSystemCode?: boolean | null,
+              isNonDeliver?: boolean | null,
+              isChangeable?: boolean | null
+            }[] | null,
+            activeCertificates?: {
+              id?: number | null,
+              created?: string | null,
+              modified?: string | null,
+              expectedTaxNumber?: string | null,
+              actualTaxNumber?: string | null,
+              exposureZone?: {
+                id?: number | null,
+                companyId?: number | null,
+                name?: string | null,
+                tag?: string | null,
+                description?: string | null,
+                created?: string | null,
+                modified?: string | null,
+                region?: string | null,
+                country?: string | null
+              } | null,
+              expectedTaxCode?: {
+                id?: number | null,
+                name?: string | null
+              } | null,
+              actualTaxCode?: {
+                id?: number | null,
+                name?: string | null
+              } | null,
+              certificate?: {
+                id?: number | null,
+                companyId?: number | null,
+                signedDate?: string | null,
+                expirationDate?: string | null,
+                filename?: string | null,
+                originalFilename?: string | null,
+                documentExists?: boolean | null,
+                valid?: boolean | null,
+                verified?: boolean | null,
+                exemptPercentage?: number | null,
+                isSingleCertificate?: boolean | null,
+                exemptionNumber?: string | null,
+                validatedExemptionReason?: {
+                  id?: number | null,
+                  name?: string | null
+                } | null,
+                exemptionReason?: {
+                  id?: number | null,
+                  name?: string | null
+                } | null,
+                status?: string | null,
+                ecmStatus?: string | null,
+                createdDate?: string | null,
+                modifiedDate?: string | null,
+                taxNumberType?: string | null,
+                businessNumberType?: string | null,
+                pageCount?: number | null,
+                customers?: (recursive)[] | null,
+                poNumbers?: {
+                  id?: number | null,
+                  poNumber?: string | null
+                }[] | null,
+                exposureZone?: {
+                  id?: number | null,
+                  companyId?: number | null,
+                  name?: string | null,
+                  tag?: string | null,
+                  description?: string | null,
+                  created?: string | null,
+                  modified?: string | null,
+                  region?: string | null,
+                  country?: string | null
+                } | null,
+                exposureZoneName?: string | null,
+                jurisdictions?: {
+                  id?: number | null,
+                  type?: string | null,
+                  name?: string | null,
+                  code?: string | null,
+                  isSalesTaxApplicable?: boolean | null,
+                  taxTypeMappings?: {
+                    id?: number | null,
+                    taxTypeId?: number | null,
+                    taxType?: string | null,
+                    subTaxTypeId?: number | null,
+                    subTaxType?: string | null,
+                    sourceMappingId?: number | null
+                  }[] | null
+                }[] | null,
+                attributes?: {
+                  id?: number | null,
+                  name?: string | null,
+                  description?: string | null,
+                  isSystemCode?: boolean | null
+                }[] | null,
+                histories?: {
+                  id?: number | null,
+                  account?: string | null,
+                  field?: string | null,
+                  oldValue?: string | null,
+                  newValue?: string | null,
+                  created?: string | null
+                }[] | null,
+                jobs?: {
+                  isExplicit?: boolean | null,
+                  isDirect?: boolean | null,
+                  id?: number | null,
+                  name?: string | null,
+                  jobNumber?: string | null,
+                  exposureZoneName?: string | null,
+                  phases?: {
+                    id?: number | null,
+                    name?: string | null,
+                    jobId?: number | null,
+                    phaseCode?: string | null,
+                    createdDate?: string | null,
+                    modifiedDate?: string | null,
+                    tasks?: {
+                      id?: number | null,
+                      phaseId?: number | null,
+                      name?: string | null,
+                      taskCode?: string | null,
+                      createdDate?: string | null,
+                      modifiedDate?: string | null
+                    }[] | null
+                  }[] | null
+                }[] | null,
+                logs?: {
+                  id?: number | null,
+                  certificateId?: number | null,
+                  account?: string | null,
+                  entry?: string | null,
+                  created?: string | null
+                }[] | null,
+                invalidReasons?: {
+                  id?: number | null,
+                  name?: string | null,
+                  description?: string | null,
+                  systemCode?: boolean | null
+                }[] | null,
+                customFields?: {
+                  id?: number | null,
+                  name?: string | null,
+                  type?: string | null,
+                  possibleValues?: string | null,
+                  usesDataEntry?: boolean | null,
+                  requiredInDataEntry?: boolean | null,
+                  value?: string | null
+                }[] | null,
+                productExemptionCategories?: {
+                  name?: string | null,
+                  taxCodes?: {
+                    id?: number | null,
+                    taxCode?: string | null
+                  }[] | null
+                }[] | null,
+                ecmsId?: number | null,
+                ecmsStatus?: string | null,
+                pdf?: string | null,
+                pages?: string[] | null
+              } | null
+            }[] | null,
+            histories?: {
+              id?: number | null,
+              account?: string | null,
+              field?: string | null,
+              oldValue?: string | null,
+              newValue?: string | null,
+              created?: string | null
+            }[] | null,
+            logs?: {
+              id?: number | null,
+              certificateId?: number | null,
+              account?: string | null,
+              entry?: string | null,
+              created?: string | null
+            }[] | null,
+            shipToStates?: {
+              id?: number | null,
+              name?: string | null,
+              initials?: string | null,
+              geoCode?: number | null,
+              country?: {
+                id?: number | null,
+                name?: string | null,
+                initials?: string | null,
+                abbreviation?: string | null
+              } | null
+            }[] | null
+          }[] | null,
+          attributes?: {
+            id?: number | null,
+            name?: string | null,
+            description?: string | null,
+            isSystemCode?: boolean | null,
+            isNonDeliver?: boolean | null,
+            isChangeable?: boolean | null
+          }[] | null,
+          activeCertificates?: {
+            id?: number | null,
+            created?: string | null,
+            modified?: string | null,
+            expectedTaxNumber?: string | null,
+            actualTaxNumber?: string | null,
+            exposureZone?: {
+              id?: number | null,
+              companyId?: number | null,
+              name?: string | null,
+… 9,326 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

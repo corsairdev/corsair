@@ -1,0 +1,305 @@
+---
+title: "Avalara API: Compliance"
+sidebarTitle: "Compliance"
+description: "Avalara API reference for Compliance: 5 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listJurisdictionNames
+
+`compliance.listJurisdictionNames`
+
+Retrieve all unique jurisnames based on filter. Needs one of these Avalara subscriptions: Mrs, MRSComplianceManager, AvaTaxCsp, ARA, ARAManaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.compliance.listJurisdictionNames({ country: 'US', region: 'WA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | The two-character ISO-3166 code for the country. |
+| `region` | `string` | Yes | The two or three character region code for the region. |
+| `effectiveDate` | `string` | No | Used to limit the jurisnames returned. |
+| `endDate` | `string` | No | Used to limit the jurisnames returned. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/). |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  jurisName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRateOptions
+
+`compliance.listRateOptions`
+
+Retrieve all RateOptions. Avalara makes it available by invitation only. Needs one of these Avalara subscriptions: Mrs, MRSComplianceManager, AvaTaxCsp, ARA, ARAManaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.compliance.listRateOptions({ country: 'US', region: 'WA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | The two-character ISO-3166 code for the country. |
+| `region` | `string` | Yes | The two or three character region code for the region. |
+| `effectiveDate` | `string` | No | Used to limit the jurisdictions or rates returned. |
+| `endDate` | `string` | No | Used to limit the jurisdictions or rates returned. |
+| `aggregationOption` | `NoStackAggregation \| FullStackAggregation \| AggregateStateAndCounty \| AggregateCityAndCounty` | No | Aggregation method used. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* taxRegionId, taxTypeCodeName, taxSubTypeCode, taxSubTypeCodeName, rateTypeCodeName, componentRate, taxAuthorityId, cityName, countyName, effDate, endDate |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  jurisName?: string | null,
+  groupCode?: string | null,
+  taxRegionId?: number | null,
+  taxRegionName?: string | null,
+  reportLevel?: string | null,
+  taxTypeCode?: string | null,
+  taxTypeCodeName?: string | null,
+  taxSubTypeCode?: string | null,
+  taxSubTypeCodeName?: string | null,
+  rateTypeCode?: string | null,
+  rateTypeCodeName?: string | null,
+  stackRate?: number | null,
+  componentRate?: number | null,
+  taxAuthorityId?: number | null,
+  cityName?: string | null,
+  countyName?: string | null,
+  effDate?: string | null,
+  endDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStateConfigs
+
+`compliance.listStateConfigs`
+
+Retrieve StateConfig information. Avalara makes it available by invitation only. Needs one of these Avalara subscriptions: Mrs, MRSComplianceManager, AvaTaxCsp, ARA, ARAManaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.compliance.listStateConfigs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* effDate, endDate, hasBoundary, hasRates, isLocalAdmin, isLocalNexus, isSerState, minBoundaryLevelId, sstStatusId, state, stateFips, boundaryTableBaseName, stjCount, tsStateId, isJaasEnabled, hasSSTBoundary |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  stateConfigId?: number | null,
+  effDate?: string | null,
+  endDate?: string | null,
+  hasBoundary?: boolean | null,
+  hasRates?: boolean | null,
+  isLocalAdmin?: boolean | null,
+  isLocalNexus?: boolean | null,
+  isSerState?: boolean | null,
+  minBoundaryLevelId?: number | null,
+  sstStatusId?: number | null,
+  state?: string | null,
+  stateFips?: string | null,
+  stateName?: string | null,
+  boundaryTableBaseName?: string | null,
+  stjCount?: number | null,
+  tsStateId?: string | null,
+  country?: string | null,
+  isJaasEnabled?: boolean | null,
+  hasSSTBoundary?: boolean | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStateReportingCodes
+
+`compliance.listStateReportingCodes`
+
+Retrieve all State Reporting Codes based on filter. Needs one of these Avalara subscriptions: Mrs, MRSComplianceManager, AvaTaxCsp, ARA, ARAManaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.compliance.listStateReportingCodes({ country: 'US', region: 'WA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | The two-character ISO-3166 code for the country. |
+| `region` | `string` | Yes | The two or three character region code for the region. |
+| `effectiveDate` | `string` | No | Used to limit the StateReportingCodes or rates returned. |
+| `endDate` | `string` | No | Used to limit the StateReportingCodes or rates returned. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* label |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  stateAssignedCode?: string | null,
+  label?: string | null,
+  jurisName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaxTypeMappings
+
+`compliance.listTaxTypeMappings`
+
+Retrieve all tax type mappings based on filter. Needs one of these Avalara subscriptions: Mrs, MRSComplianceManager, AvaTaxCsp, ARA, ARAManaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.compliance.listTaxTypeMappings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* taxTypeGroupIdSK, taxTypeIdSK, taxSubTypeIdSK, generalOrStandardRateTypeIdSK, taxTypeGroupId, taxTypeId, country, generalOrStandardRateTypeId, isCustomContent |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  taxTypeMappingId?: number | null,
+  taxTypeGroupIdSK?: number | null,
+  taxTypeIdSK?: number | null,
+  taxSubTypeIdSK?: number | null,
+  generalOrStandardRateTypeIdSK?: number | null,
+  taxTypeGroupId?: string | null,
+  taxTypeId?: string | null,
+  taxSubTypeId?: string | null,
+  country?: string | null,
+  generalOrStandardRateTypeId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,134 @@
+---
+title: "Gumroad API: Files"
+sidebarTitle: "Files"
+description: "Gumroad API reference for Files: 3 `gumroad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gumroad API reference](/plugins/gumroad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## abort
+
+`files.abort`
+
+Cancel a multipart upload started by files.presign
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.files.abort({ upload_id: 'example-upload', key: 'uploads/abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `status` | `accepted \| already_gone` | Yes | — |
+
+
+
+---
+
+## complete
+
+`files.complete`
+
+Finalize a multipart upload with the S3 upload id, key and part etags, returning the canonical file URL
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.files.complete({ upload_id: 'example-upload', key: 'uploads/abc', parts: [{ part_number: 1, etag: 'd41d8cd98f00b204e9800998ecf8427e' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `parts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+{
+  part_number: number,
+  etag: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `file_url` | `string` | Yes | — |
+
+
+
+---
+
+## presign
+
+`files.presign`
+
+Start a multipart file upload and get presigned S3 URLs per 100 MB part (max 20 GB); the binary PUTs to S3 are client-side
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.files.presign({ file_size: 1024, filename: 'bundle.zip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `file_size` | `number` | Yes | File size in bytes; max 20 GB |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `upload_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `file_url` | `string` | Yes | — |
+| `parts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+{
+  part_number: number,
+  presigned_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

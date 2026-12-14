@@ -1,0 +1,176 @@
+---
+title: "Greenhouse API: Rejection Details"
+sidebarTitle: "Rejection Details"
+description: "Greenhouse API reference for Rejection Details: 2 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`rejectionDetails.list`
+
+Lists rejection details, each recording one application's rejection reason, rejecting user, rejection note and rejection question answers. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:rejection_details:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.rejectionDetails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `application_ids` | `number[]` | No | Comma separated list |
+| `rejection_reason_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(application_id \| created_at \| id \| question_custom_fields \| rejected_at \| rejected_by_id \| rejection_note_id \| rejection_reason_id \| updated_at)[]` | No | Comma separated list of fields to return |
+| `custom_field_option_id` | `number` | No | Return only rejection details whose `question_custom_fields` include the given custom field option. Use with single-select or multi-select rejection question custom fields to find every rejection tagged with a particular option. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  application_id?: number | null,
+  rejected_by_id?: number | null | null,
+  rejection_note_id?: number | null | null,
+  rejection_reason_id?: number | null | null,
+  rejected_at?: string | null | null,
+  question_custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rejectionDetails.update`
+
+Updates the rejection reason or rejection question answers of a rejected application and returns its rejection detail. The path `id` is the rejection detail `id` from `GET /v3/rejection_details`, not the application id. The call also logs the edited reason in an activity note on the candidate. Requires harvest:rejection_details:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.rejectionDetails.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `rejection_reason_id` | `number` | No | Id of the rejection reason to associate with the application, from `GET /v3/rejection_reasons`. Updating this value does not change the application's existing `rejected_at` timestamp. |
+| `custom_fields` | `object[]` | No | Answers to rejection questions. Each field you send gets the new value, and fields you leave out keep their values. The API drops an unsaved answer when its field does not apply to the reason's type or the application's stage. A reason of type `NONE_SPECIFIED` clears every answer. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string
+  } | {
+    min_amount: number,
+    max_amount: number,
+    currency_code: string
+  } | {
+    min_value: number,
+    max_value: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `application_id` | `number \| null` | No | Id of the application this rejection record belongs to. Rejection details exist only for rejected applications; there is one record per rejected application. |
+| `rejected_by_id` | `number \| null \| null` | No | Id of the user who rejected the application. `null` for system-initiated rejections such as auto-rejection workflows. |
+| `rejection_note_id` | `number \| null \| null` | No | Id of the note created on the application capturing the free-text rejection message, or `null` when no note was entered. The note body itself is not returned here — fetch it through `/v3/notes/{id}`. |
+| `rejection_reason_id` | `number \| null \| null` | No | Id of the rejection reason selected for the application. References a `/v3/rejection_reasons` row scoped to the organization. `null` when the application was rejected without a reason. |
+| `rejected_at` | `string \| null \| null` | No | Timestamp the application was rejected, in ISO 8601. `null` only for legacy or partially backfilled rejection records. |
+| `question_custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="question_custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

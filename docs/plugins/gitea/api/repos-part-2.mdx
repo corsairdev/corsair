@@ -1,0 +1,532 @@
+---
+title: "Gitea API: Repos, part 2 of 2"
+sidebarTitle: "Repos (2/2)"
+description: "Gitea API reference for Repos, part 2 of 2: 1 `gitea.api.*` operation with input and output types."
+---
+
+<Info>
+This part has `repos.update` to `repos.update`. Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## update
+
+`repos.update`
+
+Edit a repository's properties. Only fields that are set will be changed
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.repos.update({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo to edit |
+| `repo` | `string` | Yes | name of the repo to edit |
+| `allow_fast_forward_only_merge` | `boolean` | No | either `true` to allow fast-forward-only merging pull requests, or `false` to prevent fast-forward-only merging. |
+| `allow_manual_merge` | `boolean` | No | either `true` to allow mark pr as merged manually, or `false` to prevent it. |
+| `allow_merge_commits` | `boolean` | No | either `true` to allow merging pull requests with a merge commit, or `false` to prevent merging pull requests with merge commits. |
+| `allow_merge_update` | `boolean` | No | either `true` to allow updating pull request branch by merge, or `false` to prevent it. |
+| `allow_rebase` | `boolean` | No | either `true` to allow rebase-merging pull requests, or `false` to prevent rebase-merging. |
+| `allow_rebase_explicit` | `boolean` | No | either `true` to allow rebase with explicit merge commits (--no-ff), or `false` to prevent rebase with explicit merge commits. |
+| `allow_rebase_update` | `boolean` | No | either `true` to allow updating pull request branch by rebase, or `false` to prevent it. |
+| `allow_squash_merge` | `boolean` | No | either `true` to allow squash-merging pull requests, or `false` to prevent squash-merging. |
+| `archived` | `boolean` | No | set to `true` to archive this repository. |
+| `autodetect_manual_merge` | `boolean` | No | either `true` to enable AutodetectManualMerge, or `false` to prevent it. Note: In some special cases, misjudgments can occur. |
+| `default_allow_maintainer_edit` | `boolean` | No | set to `true` to allow edits from maintainers by default |
+| `default_branch` | `string` | No | sets the default branch for this repository. |
+| `default_delete_branch_after_merge` | `boolean` | No | set to `true` to delete pr branch after merge by default |
+| `default_merge_style` | `string` | No | set to a merge style to be used by this repository: "merge", "rebase", "rebase-merge", "squash", or "fast-forward-only". |
+| `default_update_style` | `string` | No | set to an update style to be used by this repository: "merge" or "rebase". |
+| `description` | `string` | No | a short description of the repository. |
+| `enable_prune` | `boolean` | No | enable prune - remove obsolete remote-tracking references when mirroring |
+| `external_tracker` | `object` | No | ExternalTracker represents settings for external tracker |
+| `external_wiki` | `object` | No | ExternalWiki represents setting for external wiki |
+| `has_actions` | `boolean` | No | either `true` to enable actions unit, or `false` to disable them. |
+| `has_code` | `boolean` | No | either `true` to enable code for this repository or `false` to disable it. |
+| `has_issues` | `boolean` | No | either `true` to enable issues for this repository or `false` to disable them. |
+| `has_packages` | `boolean` | No | either `true` to enable packages unit, or `false` to disable them. |
+| `has_projects` | `boolean` | No | either `true` to enable project unit, or `false` to disable them. |
+| `has_pull_requests` | `boolean` | No | either `true` to allow pull requests, or `false` to prevent pull request. |
+| `has_releases` | `boolean` | No | either `true` to enable releases unit, or `false` to disable them. |
+| `has_wiki` | `boolean` | No | either `true` to enable the wiki for this repository or `false` to disable it. |
+| `ignore_whitespace_conflicts` | `boolean` | No | either `true` to ignore whitespace for conflicts, or `false` to not ignore whitespace. |
+| `internal_tracker` | `object` | No | InternalTracker represents settings for internal tracker |
+| `mirror_interval` | `string` | No | set to a string like `8h30m0s` to set the mirror interval time |
+| `mirror_password` | `string` | No | authentication password for the remote repository (mirrors) |
+| `mirror_token` | `string` | No | authentication token for the remote repository (mirrors) |
+| `mirror_username` | `string` | No | authentication username for the remote repository (mirrors) |
+| `name` | `string` | No | name of the repository |
+| `private` | `boolean` | No | either `true` to make the repository private or `false` to make it public. Note: you will get a 422 error if the organization restricts changing repository visibility to organization owners and a non-owner tries to change the value of private. |
+| `projects_mode` | `string` | No | `repo` to only allow repo-level projects, `owner` to only allow owner projects, `all` to allow both. |
+| `template` | `boolean` | No | either `true` to make this repository a template or `false` to make it a normal repository |
+| `website` | `string` | No | a URL with more information about the repository. |
+
+<AccordionGroup>
+<Accordion title="external_tracker full type">
+
+```text
+{
+  external_tracker_format?: string,
+  external_tracker_regexp_pattern?: string,
+  external_tracker_style?: string,
+  external_tracker_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="external_wiki full type">
+
+```text
+{
+  external_wiki_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="internal_tracker full type">
+
+```text
+{
+  allow_only_contributors_to_track_time?: boolean,
+  enable_issue_dependencies?: boolean,
+  enable_time_tracker?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_fast_forward_only_merge` | `boolean \| null` | No | — |
+| `allow_manual_merge` | `boolean \| null` | No | — |
+| `allow_merge_commits` | `boolean \| null` | No | — |
+| `allow_merge_update` | `boolean \| null` | No | — |
+| `allow_rebase` | `boolean \| null` | No | — |
+| `allow_rebase_explicit` | `boolean \| null` | No | — |
+| `allow_rebase_update` | `boolean \| null` | No | — |
+| `allow_squash_merge` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `autodetect_manual_merge` | `boolean \| null` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+| `branch_count` | `number \| null` | No | — |
+| `clone_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default_allow_maintainer_edit` | `boolean \| null` | No | — |
+| `default_branch` | `string \| null` | No | — |
+| `default_delete_branch_after_merge` | `boolean \| null` | No | — |
+| `default_merge_style` | `string \| null` | No | — |
+| `default_target_branch` | `string \| null` | No | — |
+| `default_update_style` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `empty` | `boolean \| null` | No | — |
+| `external_tracker` | `object \| null` | No | ExternalTracker represents settings for external tracker |
+| `external_wiki` | `object \| null` | No | ExternalWiki represents setting for external wiki |
+| `fork` | `boolean \| null` | No | — |
+| `forks_count` | `number \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `has_actions` | `boolean \| null` | No | — |
+| `has_code` | `boolean \| null` | No | — |
+| `has_issues` | `boolean \| null` | No | — |
+| `has_packages` | `boolean \| null` | No | — |
+| `has_projects` | `boolean \| null` | No | — |
+| `has_pull_requests` | `boolean \| null` | No | — |
+| `has_releases` | `boolean \| null` | No | — |
+| `has_wiki` | `boolean \| null` | No | — |
+| `html_url` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `ignore_whitespace_conflicts` | `boolean \| null` | No | — |
+| `internal` | `boolean \| null` | No | — |
+| `internal_tracker` | `object \| null` | No | InternalTracker represents settings for internal tracker |
+| `language` | `string \| null` | No | — |
+| `languages_url` | `string \| null` | No | — |
+| `licenses` | `string[] \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `mirror` | `boolean \| null` | No | — |
+| `mirror_interval` | `string \| null` | No | — |
+| `mirror_last_sync_at` | `string \| null` | No | — |
+| `mirror_updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `object_format_name` | `string \| null` | No | ObjectFormatName of the underlying git repository |
+| `open_issues_count` | `number \| null` | No | — |
+| `open_pr_counter` | `number \| null` | No | — |
+| `original_url` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | User represents a user |
+| `parent` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | Permission represents a set of permissions |
+| `private` | `boolean \| null` | No | — |
+| `projects_mode` | `string \| null` | No | — |
+| `release_counter` | `number \| null` | No | — |
+| `repo_transfer` | `object \| null` | No | RepoTransfer represents a pending repo transfer |
+| `size` | `number \| null` | No | — |
+| `ssh_url` | `string \| null` | No | — |
+| `stars_count` | `number \| null` | No | — |
+| `template` | `boolean \| null` | No | — |
+| `topics` | `string[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `watchers_count` | `number \| null` | No | — |
+| `website` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="external_tracker full type">
+
+```text
+{
+  external_tracker_format?: string | null,
+  external_tracker_regexp_pattern?: string | null,
+  external_tracker_style?: string | null,
+  external_tracker_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="external_wiki full type">
+
+```text
+{
+  external_wiki_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="internal_tracker full type">
+
+```text
+{
+  allow_only_contributors_to_track_time?: boolean | null,
+  enable_issue_dependencies?: boolean | null,
+  enable_time_tracker?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  allow_fast_forward_only_merge?: boolean | null,
+  allow_manual_merge?: boolean | null,
+  allow_merge_commits?: boolean | null,
+  allow_merge_update?: boolean | null,
+  allow_rebase?: boolean | null,
+  allow_rebase_explicit?: boolean | null,
+  allow_rebase_update?: boolean | null,
+  allow_squash_merge?: boolean | null,
+  archived?: boolean | null,
+  archived_at?: string | null,
+  autodetect_manual_merge?: boolean | null,
+  avatar_url?: string | null,
+  branch_count?: number | null,
+  clone_url?: string | null,
+  created_at?: string | null,
+  default_allow_maintainer_edit?: boolean | null,
+  default_branch?: string | null,
+  default_delete_branch_after_merge?: boolean | null,
+  default_merge_style?: string | null,
+  default_target_branch?: string | null,
+  default_update_style?: string | null,
+  description?: string | null,
+  empty?: boolean | null,
+  external_tracker?: {
+    external_tracker_format?: string | null,
+    external_tracker_regexp_pattern?: string | null,
+    external_tracker_style?: string | null,
+    external_tracker_url?: string | null
+  } | null,
+  external_wiki?: {
+    external_wiki_url?: string | null
+  } | null,
+  fork?: boolean | null,
+  forks_count?: number | null,
+  full_name?: string | null,
+  has_actions?: boolean | null,
+  has_code?: boolean | null,
+  has_issues?: boolean | null,
+  has_packages?: boolean | null,
+  has_projects?: boolean | null,
+  has_pull_requests?: boolean | null,
+  has_releases?: boolean | null,
+  has_wiki?: boolean | null,
+  html_url?: string | null,
+  id?: number | null,
+  ignore_whitespace_conflicts?: boolean | null,
+  internal?: boolean | null,
+  internal_tracker?: {
+    allow_only_contributors_to_track_time?: boolean | null,
+    enable_issue_dependencies?: boolean | null,
+    enable_time_tracker?: boolean | null
+  } | null,
+  language?: string | null,
+  languages_url?: string | null,
+  licenses?: string[] | null,
+  link?: string | null,
+  mirror?: boolean | null,
+  mirror_interval?: string | null,
+  mirror_last_sync_at?: string | null,
+  mirror_updated?: string | null,
+  name?: string | null,
+  object_format_name?: string | null,
+  open_issues_count?: number | null,
+  open_pr_counter?: number | null,
+  original_url?: string | null,
+  owner?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  parent?: (recursive) | null,
+  permissions?: {
+    admin?: boolean | null,
+    pull?: boolean | null,
+    push?: boolean | null
+  } | null,
+  private?: boolean | null,
+  projects_mode?: string | null,
+  release_counter?: number | null,
+  repo_transfer?: {
+    doer?: {
+      active?: boolean | null,
+      avatar_url?: string | null,
+      created?: string | null,
+      description?: string | null,
+      email?: string | null,
+      followers_count?: number | null,
+      following_count?: number | null,
+      full_name?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      is_admin?: boolean | null,
+      language?: string | null,
+      last_login?: string | null,
+      location?: string | null,
+      login?: string | null,
+      login_name?: string | null,
+      prohibit_login?: boolean | null,
+      restricted?: boolean | null,
+      source_id?: number | null,
+      starred_repos_count?: number | null,
+      type?: string | null,
+      visibility?: string | null,
+      website?: string | null
+    } | null,
+    recipient?: {
+      active?: boolean | null,
+      avatar_url?: string | null,
+      created?: string | null,
+      description?: string | null,
+      email?: string | null,
+      followers_count?: number | null,
+      following_count?: number | null,
+      full_name?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      is_admin?: boolean | null,
+      language?: string | null,
+      last_login?: string | null,
+      location?: string | null,
+      login?: string | null,
+      login_name?: string | null,
+      prohibit_login?: boolean | null,
+      restricted?: boolean | null,
+      source_id?: number | null,
+      starred_repos_count?: number | null,
+      type?: string | null,
+      visibility?: string | null,
+      website?: string | null
+    } | null,
+    teams?: {
+      can_create_org_repo?: boolean | null,
+      description?: string | null,
+      id?: number | null,
+      includes_all_repositories?: boolean | null,
+      name?: string | null,
+      organization?: {
+        avatar_url?: string | null,
+        description?: string | null,
+        email?: string | null,
+        full_name?: string | null,
+        id?: number | null,
+        location?: string | null,
+        name?: string | null,
+        repo_admin_change_team_access?: boolean | null,
+        username?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      permission?: string | null,
+      units?: string[] | null,
+      units_map?: Record<string, string> | null,
+      visibility?: string | null
+    }[] | null
+  } | null,
+  size?: number | null,
+  ssh_url?: string | null,
+  stars_count?: number | null,
+  template?: boolean | null,
+  topics?: string[] | null,
+  updated_at?: string | null,
+  url?: string | null,
+  watchers_count?: number | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  admin?: boolean | null,
+  pull?: boolean | null,
+  push?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="repo_transfer full type">
+
+```text
+{
+  doer?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  recipient?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  teams?: {
+    can_create_org_repo?: boolean | null,
+    description?: string | null,
+    id?: number | null,
+    includes_all_repositories?: boolean | null,
+    name?: string | null,
+    organization?: {
+      avatar_url?: string | null,
+      description?: string | null,
+      email?: string | null,
+      full_name?: string | null,
+      id?: number | null,
+      location?: string | null,
+      name?: string | null,
+      repo_admin_change_team_access?: boolean | null,
+      username?: string | null,
+      visibility?: string | null,
+      website?: string | null
+    } | null,
+    permission?: string | null,
+    units?: string[] | null,
+    units_map?: Record<string, string> | null,
+    visibility?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

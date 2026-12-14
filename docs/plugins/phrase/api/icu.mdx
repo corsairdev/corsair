@@ -1,0 +1,48 @@
+---
+title: "Phrase Strings API: Icu"
+sidebarTitle: "Icu"
+description: "Phrase Strings API reference for Icu: 1 `phrase.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buildSkeletons
+
+`icu.buildSkeletons`
+
+Generates ICU (International Components for Unicode) message format skeletons for a given source string across one or more locales. An ICU skeleton strips the literal text from a pluralized or select message while preserving its structural rules — argument names, plural categories, select cases, and ordinal forms — adjusted to the pluralization rules of each requested locale. Use this endpoint to normalize translation templates before importing them into locale files, or to validate that a source string carries the plural forms required by a target language. Either `content` or `id` must be provided — supplying both or neither returns 400. When `id` is used and the referenced translation does not exist, the endpoint returns 404. When the source string is not valid ICU message format syntax, the endpoint returns 422 with an `error` field describing the parse failure.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.icu.buildSkeletons({
+	content: '{count, plural, one {# item} other {# items}}',
+	locale_codes: ['en', 'de'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | No | Source ICU message string to derive skeletons from. Mutually exclusive with `id`; exactly one of the two must be provided. |
+| `id` | `string` | No | Code of an existing translation to source content from. Mutually exclusive with `content`; exactly one of the two must be provided. Returns 404 when the translation does not exist. |
+| `locale_codes` | `string[]` | No | Locale codes for which to generate skeletons. The pluralization rules of each locale determine which plural forms appear in the output. |
+| `keep_content` | `boolean` | No | When true, preserves the existing translation text in each plural form and adds any missing forms for the locale rather than stripping all literal content. |
+| `zero_form_enabled` | `boolean` | No | When true, includes the zero plural form in the generated skeleton for locales that support it. |
+| `cldr_version` | `string` | No | Pluralization rule set to use when constructing skeletons. Pass `legacy` for pre-CLDR behaviour, or a CLDR version string such as `cldr48`. Defaults to the project's configured version when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale_code` | `string \| null` | No | Object keys are dynamic and based on requested locale codes, see example. |
+
+
+
+---
+

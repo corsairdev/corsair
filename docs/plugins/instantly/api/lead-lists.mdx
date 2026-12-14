@@ -1,0 +1,254 @@
+---
+title: "Instantly API: Lead Lists"
+sidebarTitle: "Lead Lists"
+description: "Instantly API reference for Lead Lists: 6 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadLists.create`
+
+Create a lead list to hold leads outside any campaign (add to it with leads.addBulk list_id)
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.leadLists.create({ name: 'Boston IT directors' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `has_enrichment_task` | `boolean \| null` | No | Enrich every lead added to the list |
+| `owned_by` | `string \| null` | No | Workspace user ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  organization_id?: string | null,
+  has_enrichment_task?: boolean | null,
+  owned_by?: string | null,
+  timestamp_created?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`leadLists.delete`
+
+Delete a lead list permanently
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.leadLists.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`leadLists.get`
+
+Get one lead list by ID: name, owner and enrichment setting
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.leadLists.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the lead list |
+| `organization_id` | `string \| null` | No | Organization ID that owns this lead list |
+| `has_enrichment_task` | `boolean \| null` | No | Whether this list runs the enrichment process on every added lead or not |
+| `owned_by` | `string \| null` | No | User ID of the owner of this lead list. Defaults to the user that created the list |
+| `name` | `string \| null` | No | Name of the lead list |
+| `timestamp_created` | `string \| null` | No | Timestamp when the lead list was created |
+
+
+
+---
+
+## getVerificationStats
+
+`leadLists.getVerificationStats`
+
+Counts of a lead list's leads by email verification result
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.leadLists.getVerificationStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of the leadLists item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stats` | `Record<string, any> \| null` | No | Sums up the leads by their verification status |
+| `total_leads` | `number \| null` | No | Total number of leads in the list |
+
+
+
+---
+
+## list
+
+`leadLists.list`
+
+List lead lists (leads stored outside any campaign)
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.leadLists.list({ search: 'Boston' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 1 to 100 |
+| `starting_after` | `string` | No | Cursor: `next_starting_after` from the previous page |
+| `search` | `string` | No | — |
+| `has_enrichment_task` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  organization_id?: string | null,
+  has_enrichment_task?: boolean | null,
+  owned_by?: string | null,
+  timestamp_created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leadLists.update`
+
+Rename a lead list, change its owner or turn enrichment of new leads on or off
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.leadLists.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to update |
+| `has_enrichment_task` | `boolean \| null` | No | Whether this list runs the enrichment process on every added lead or not |
+| `owned_by` | `string \| null` | No | User ID of the owner of this lead list. Defaults to the user that created the list |
+| `name` | `string` | No | Name of the lead list |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  has_enrichment_task?: boolean | null,
+  owned_by?: string | null,
+  name?: string | null,
+  timestamp_created?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

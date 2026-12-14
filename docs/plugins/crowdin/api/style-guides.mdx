@@ -1,0 +1,284 @@
+---
+title: "Crowdin API: Style Guides"
+sidebarTitle: "Style Guides"
+description: "Crowdin API reference for Style Guides: 5 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`styleGuides.create`
+
+Create Style Guide (POST /style-guides).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.styleGuides.create({ name: 'Checkout', storageId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Style Guide name |
+| `aiInstructions` | `string \| null` | No | Style Guide instructions for AI models __Note:__ `maxLength` counts bytes, not characters — a non-Latin value reaches the limit two to four times sooner than its character count suggests |
+| `languageIds` | `string[]` | No | Style Guide Language Identifier list. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `projectIds` | `number[]` | No | Project ids to assign style guide to |
+| `isShared` | `boolean` | No | Whether style guide should be shared to all projects within the account |
+| `storageId` | `number \| null` | Yes | Storage identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  aiInstructions?: string | null | null,
+  userId?: number | null,
+  languageIds?: string[] | null | null,
+  projectIds?: number[] | null | null,
+  isShared?: boolean | null,
+  downloadLink?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  managerIds?: number[] | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`styleGuides.delete`
+
+Delete Style Guide (DELETE /style-guides/&#123;styleGuideId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.styleGuides.delete({ styleGuideId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleGuideId` | `number` | Yes | Style Guide Identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`styleGuides.get`
+
+Get Style Guide (GET /style-guides/&#123;styleGuideId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.styleGuides.get({ styleGuideId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleGuideId` | `number` | Yes | Style Guide Identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  aiInstructions?: string | null | null,
+  userId?: number | null,
+  languageIds?: string[] | null | null,
+  projectIds?: number[] | null | null,
+  isShared?: boolean | null,
+  downloadLink?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  managerIds?: number[] | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`styleGuides.list`
+
+List Style Guides (GET /style-guides).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.styleGuides.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `orderBy` | `id \| name \| userId \| createdAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `userId` | `number` | No | List user style guides |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    aiInstructions?: string | null | null,
+    userId?: number | null,
+    languageIds?: string[] | null | null,
+    projectIds?: number[] | null | null,
+    isShared?: boolean | null,
+    downloadLink?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    managerIds?: number[] | null,
+    webUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`styleGuides.update`
+
+Edit Style Guide (PATCH /style-guides/&#123;styleGuideId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.styleGuides.update({ styleGuideId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleGuideId` | `number` | Yes | Style Guide Identifier |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test | remove,
+  path: /name | /aiInstructions | /languageIds | /projectIds | /isShared | /storageId | /managerIds/{
+    managerId
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  aiInstructions?: string | null | null,
+  userId?: number | null,
+  languageIds?: string[] | null | null,
+  projectIds?: number[] | null | null,
+  isShared?: boolean | null,
+  downloadLink?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  managerIds?: number[] | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

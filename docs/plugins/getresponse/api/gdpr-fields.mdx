@@ -1,0 +1,109 @@
+---
+title: "GetResponse API: Gdpr Fields"
+sidebarTitle: "Gdpr Fields"
+description: "GetResponse API reference for Gdpr Fields: 2 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`gdprFields.get`
+
+Get GDPR Field details. Takes `gdprFieldId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.gdprFields.get({ gdprFieldId: 'MtY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `gdprFieldId` | `string` | Yes | The GDPR field ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latestVersion` | `object \| null` | No | — |
+| `gdprFieldId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the GDPR field |
+| `createdOn` | `string \| null` | No | — |
+| `href` | `string \| null` | No | The direct hyperlink to the resource |
+
+<AccordionGroup>
+<Accordion title="latestVersion full type">
+
+```text
+{
+  gdprFieldVersionId?: string | null,
+  content?: string | null,
+  createdOn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`gdprFields.list`
+
+Get the GDPR fields list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `sort[name]`, `sort[createdOn]`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.gdprFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  gdprFieldId?: string | null,
+  name?: string | null,
+  createdOn?: string | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

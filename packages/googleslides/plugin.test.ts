@@ -42,11 +42,10 @@ describe('googleslides plugin definition', () => {
 		expect(plugin.schema).toBe(GoogleSlidesSchema);
 	});
 
-	it('requests the Slides and Drive scopes', () => {
+	it('requests only the Drive scope, which the Slides API also accepts', () => {
 		const plugin = googleslides();
 
 		expect(plugin.oauthConfig?.scopes).toEqual([
-			'https://www.googleapis.com/auth/presentations',
 			'https://www.googleapis.com/auth/drive',
 		]);
 		expect(plugin.oauthConfig?.tokenUrl).toBe(

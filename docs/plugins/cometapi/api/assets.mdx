@@ -1,0 +1,238 @@
+---
+title: "CometAPI API: Assets"
+sidebarTitle: "Assets"
+description: "CometAPI API reference for Assets: 4 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assets.create`
+
+Upload one image, video, or audio source to an active group. A real-person group accepts image assets only. Provide exactly one source field. For image assets, use JPEG, PNG, WebP, TIFF, GIF, HEIC, or HEIF, keep each image under 30 MB, keep both dimensions between 300 and 6000 pixels, and keep the width-to-height aspect ratio between 0.4 and 2.5.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.assets.create({ group_id: 'ag_01jpx7vwk8', asset_type: 'image', url: 'https://your-image-host/character.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Active CometAPI group ID. |
+| `asset_type` | `image \| video \| audio` | Yes | Asset media type. |
+| `name` | `string` | No | Optional asset name. |
+| `url` | `string` | No | Public HTTPS source URL. |
+| `data` | `string` | No | Base64 or data URI source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `message` | `string \| null` | No | Status or error message. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  group_id?: string | null,
+  name?: string | null,
+  asset_type?: string | null,
+  status?: string | null,
+  fail_reason?: string | null,
+  created_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`assets.get`
+
+Read an asset that belongs to the authenticated account. Wait until status is active before using asset:// in a Seedance request.
+
+**Risk:** `read`
+
+```ts
+await corsair.cometapi.api.assets.get({ id: 'as_01jpx7vwk8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | CometAPI asset ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `message` | `string \| null` | No | Status or error message. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  group_id?: string | null,
+  name?: string | null,
+  asset_type?: string | null,
+  status?: string | null,
+  fail_reason?: string | null,
+  created_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List assets that belong to the authenticated account. Filter by group or processing status.
+
+**Risk:** `read`
+
+```ts
+await corsair.cometapi.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | No | Filter by group ID. |
+| `status` | `processing \| active \| failed` | No | Filter by asset status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `message` | `string \| null` | No | Status or error message. |
+| `data` | `object[] \| object \| null` | No | Array of matching records. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  group_id?: string | null,
+  name?: string | null,
+  asset_type?: string | null,
+  status?: string | null,
+  fail_reason?: string | null,
+  created_at?: number | null
+}[] | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`assets.upload`
+
+Upload an asset from a file to a Seedance asset group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.assets.upload({
+	group_id: 'group_example',
+	asset_type: 'image',
+	file: { base64: 'iVBORw0KGgo=', filename: 'profile.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Active CometAPI group ID. |
+| `asset_type` | `image \| video \| audio` | Yes | Asset media type. |
+| `name` | `string` | No | Optional asset name. |
+| `file` | `string \| object \| custom` | No | Local file source. |
+| `url` | `string` | No | Public HTTPS source URL. |
+| `data` | `string` | No | Base64 or data URI source. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `message` | `string \| null` | No | Status or error message. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  group_id?: string | null,
+  name?: string | null,
+  asset_type?: string | null,
+  status?: string | null,
+  fail_reason?: string | null,
+  created_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

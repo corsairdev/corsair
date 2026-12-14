@@ -1,0 +1,521 @@
+---
+title: "Lark API: Chat Menus"
+sidebarTitle: "Chat Menus"
+description: "Lark API reference for Chat Menus: 5 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`chatMenus.create`
+
+Add chat menu. This interface is used to add a chat menu to a chat. The menu is shown to every member of the group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:chat`, `im:chat.menu_tree:write_only`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.chatMenus.create({
+	chat_id: 'oc_a0553eda9014c201e6969b478895c230',
+	menu_tree: {
+		chat_menu_top_levels: [{
+			chat_menu_item: {
+				action_type: 'NONE',
+				redirect_link: {
+					common_url: 'https://open.larksuite.com/',
+					ios_url: 'https://open.larksuite.com/',
+					android_url: 'https://open.larksuite.com/',
+					pc_url: 'https://open.larksuite.com/',
+					web_url: 'https://open.larksuite.com/',
+				},
+				image_key: 'img_v2_b0fbe905-7988-4282-b882-82edd010336j',
+				name: 'group chat',
+				i18n_names: { zh_cn: '评审报名', en_us: 'Sign up', ja_jp: 'サインアップ' },
+			},
+			children: [{
+				chat_menu_item: {
+					action_type: 'NONE',
+					redirect_link: {
+						common_url: 'https://open.larksuite.com/',
+						ios_url: 'https://open.larksuite.com/',
+						android_url: 'https://open.larksuite.com/',
+						pc_url: 'https://open.larksuite.com/',
+						web_url: 'https://open.larksuite.com/',
+					},
+					image_key: 'img_v2_b0fbe905-7988-4282-b882-82edd010336j',
+					name: 'group chat',
+					i18n_names: { zh_cn: '评审报名', en_us: 'Sign up', ja_jp: 'サインアップ' },
+				},
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Chat ID. For details, refer to Group ID description. Note: Only supports group IDs whose group mode is `group`. |
+| `menu_tree` | `object` | Yes | The menu to add to the chat. |
+
+<AccordionGroup>
+<Accordion title="menu_tree full type">
+
+```text
+{
+  chat_menu_top_levels: {
+    chat_menu_item: {
+      action_type: NONE | REDIRECT_LINK,
+      redirect_link?: {
+        common_url?: string,
+        ios_url?: string,
+        android_url?: string,
+        pc_url?: string,
+        web_url?: string
+      },
+      image_key?: string,
+      name: string,
+      i18n_names?: {
+        zh_cn?: string,
+        en_us?: string,
+        ja_jp?: string
+      }
+    },
+    children?: {
+      chat_menu_item?: {
+        action_type?: NONE | REDIRECT_LINK,
+        redirect_link?: {
+          common_url?: string,
+          ios_url?: string,
+          android_url?: string,
+          pc_url?: string,
+          web_url?: string
+        },
+        image_key?: string,
+        name?: string,
+        i18n_names?: {
+          zh_cn?: string,
+          en_us?: string,
+          ja_jp?: string
+        }
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu_tree` | `object \| null` | No | The existing menus in the chat after the addition |
+
+<AccordionGroup>
+<Accordion title="menu_tree full type">
+
+```text
+{
+  chat_menu_top_levels?: {
+    chat_menu_top_level_id?: string | null,
+    chat_menu_item?: {
+      action_type?: string | null,
+      redirect_link?: {
+        common_url?: string | null,
+        ios_url?: string | null,
+        android_url?: string | null,
+        pc_url?: string | null,
+        web_url?: string | null
+      } | null,
+      image_key?: string | null,
+      name?: string | null,
+      i18n_names?: {
+        zh_cn?: string | null,
+        en_us?: string | null,
+        ja_jp?: string | null
+      } | null
+    } | null,
+    children?: {
+      chat_menu_second_level_id?: string | null,
+      chat_menu_item?: {
+        action_type?: string | null,
+        redirect_link?: {
+          common_url?: string | null,
+          ios_url?: string | null,
+          android_url?: string | null,
+          pc_url?: string | null,
+          web_url?: string | null
+        } | null,
+        image_key?: string | null,
+        name?: string | null,
+        i18n_names?: {
+          zh_cn?: string | null,
+          en_us?: string | null,
+          ja_jp?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`chatMenus.delete`
+
+Delete chat menu. This interface is used to delete the added chat menu in the chat. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:chat`, `im:chat.menu_tree:write_only`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.chatMenus.delete({
+	chat_id: 'oc_a0553eda9014c201e6969b478895c230',
+	chat_menu_top_level_ids: ['6936075528890826780'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Chat ID. For details, refer to Group ID description. Note: Only supports group IDs whose group mode is `group`. |
+| `chat_menu_top_level_ids` | `string[]` | Yes | The top level menu ID to be deleted in the group. Get the menus through the Get Chat Menu. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu_tree` | `object \| null` | No | Existing menu in the chat. |
+
+<AccordionGroup>
+<Accordion title="menu_tree full type">
+
+```text
+{
+  chat_menu_top_levels?: {
+    chat_menu_top_level_id?: string | null,
+    chat_menu_item?: {
+      action_type?: string | null,
+      redirect_link?: {
+        common_url?: string | null,
+        ios_url?: string | null,
+        android_url?: string | null,
+        pc_url?: string | null,
+        web_url?: string | null
+      } | null,
+      image_key?: string | null,
+      name?: string | null,
+      i18n_names?: {
+        zh_cn?: string | null,
+        en_us?: string | null,
+        ja_jp?: string | null
+      } | null
+    } | null,
+    children?: {
+      chat_menu_second_level_id?: string | null,
+      chat_menu_item?: {
+        action_type?: string | null,
+        redirect_link?: {
+          common_url?: string | null,
+          ios_url?: string | null,
+          android_url?: string | null,
+          pc_url?: string | null,
+          web_url?: string | null
+        } | null,
+        image_key?: string | null,
+        name?: string | null,
+        i18n_names?: {
+          zh_cn?: string | null,
+          en_us?: string | null,
+          ja_jp?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`chatMenus.get`
+
+Get chat menus. Get the menu in the chat through the chat ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:chat`, `im:chat.menu_tree:read`, `im:chat:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.chatMenus.get({ chat_id: 'oc_a0553eda9014c201e6969b478895c230' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Chat ID. For details, refer to Group ID description. Note: Only supports group IDs whose group mode is `group`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu_tree` | `object \| null` | No | All menus in the chat. |
+
+<AccordionGroup>
+<Accordion title="menu_tree full type">
+
+```text
+{
+  chat_menu_top_levels?: {
+    chat_menu_top_level_id?: string | null,
+    chat_menu_item?: {
+      action_type?: string | null,
+      redirect_link?: {
+        common_url?: string | null,
+        ios_url?: string | null,
+        android_url?: string | null,
+        pc_url?: string | null,
+        web_url?: string | null
+      } | null,
+      image_key?: string | null,
+      name?: string | null,
+      i18n_names?: {
+        zh_cn?: string | null,
+        en_us?: string | null,
+        ja_jp?: string | null
+      } | null
+    } | null,
+    children?: {
+      chat_menu_second_level_id?: string | null,
+      chat_menu_item?: {
+        action_type?: string | null,
+        redirect_link?: {
+          common_url?: string | null,
+          ios_url?: string | null,
+          android_url?: string | null,
+          pc_url?: string | null,
+          web_url?: string | null
+        } | null,
+        image_key?: string | null,
+        name?: string | null,
+        i18n_names?: {
+          zh_cn?: string | null,
+          en_us?: string | null,
+          ja_jp?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sort
+
+`chatMenus.sort`
+
+Sort chat menus. Sort the top level menu in a chat. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:chat`, `im:chat.menu_tree:write_only`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.chatMenus.sort({
+	chat_id: 'oc_a0553eda9014c201e6969b478895c230',
+	chat_menu_top_level_ids: ['6936075528890826780'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Chat ID. For details, refer to Group ID description. Note: Only supports group IDs whose group mode is `group`. |
+| `chat_menu_top_level_ids` | `string[]` | Yes | For the order of the new top level menu, the sorting ID list needs to be consistent with the current top level menu ID list in the chat. Get the menus through the Get Chat Menu. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu_tree` | `object \| null` | No | Chat menu after sorting. |
+
+<AccordionGroup>
+<Accordion title="menu_tree full type">
+
+```text
+{
+  chat_menu_top_levels?: {
+    chat_menu_top_level_id?: string | null,
+    chat_menu_item?: {
+      action_type?: string | null,
+      redirect_link?: {
+        common_url?: string | null,
+        ios_url?: string | null,
+        android_url?: string | null,
+        pc_url?: string | null,
+        web_url?: string | null
+      } | null,
+      image_key?: string | null,
+      name?: string | null,
+      i18n_names?: {
+        zh_cn?: string | null,
+        en_us?: string | null,
+        ja_jp?: string | null
+      } | null
+    } | null,
+    children?: {
+      chat_menu_second_level_id?: string | null,
+      chat_menu_item?: {
+        action_type?: string | null,
+        redirect_link?: {
+          common_url?: string | null,
+          ios_url?: string | null,
+          android_url?: string | null,
+          pc_url?: string | null,
+          web_url?: string | null
+        } | null,
+        image_key?: string | null,
+        name?: string | null,
+        i18n_names?: {
+          zh_cn?: string | null,
+          en_us?: string | null,
+          ja_jp?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateItem
+
+`chatMenus.updateItem`
+
+Patch chat menu item info. Patch the meta information of a top_level menu or second_level menu, including the icon, name, i18n name and redirect link of the chat menu. The changed menu item (name, link) is shown to every member of the group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:chat`, `im:chat.menu_tree:write_only`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.chatMenus.updateItem({
+	chat_id: 'oc_a0553eda9014c201e6969b478895c230',
+	menu_item_id: '7156553273518882844',
+	update_fields: ['ICON'],
+	chat_menu_item: {
+		action_type: 'NONE',
+		redirect_link: {
+			common_url: 'https://open.larksuite.com/',
+			ios_url: 'https://open.larksuite.com/',
+			android_url: 'https://open.larksuite.com/',
+			pc_url: 'https://open.larksuite.com/',
+			web_url: 'https://open.larksuite.com/',
+		},
+		image_key: 'img_v2_b0fbe905-7988-4282-b882-82edd010336j',
+		name: 'group chat',
+		i18n_names: { zh_cn: '评审报名', en_us: 'Sign up', ja_jp: 'サインアップ' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Chat ID. For details, refer to Group ID description. Note: Only supports group IDs whose group mode is `group`. |
+| `menu_item_id` | `string` | Yes | ID of top level menu or second level menu. Get the menu's ID through the Get Chat Menu. |
+| `update_fields` | `(ICON \| NAME \| I18N_NAME \| REDIRECT_LINK)[]` | Yes | Field to modify |
+| `chat_menu_item` | `object` | Yes | Item info |
+
+<AccordionGroup>
+<Accordion title="chat_menu_item full type">
+
+```text
+{
+  action_type?: NONE | REDIRECT_LINK,
+  redirect_link?: {
+    common_url?: string,
+    ios_url?: string,
+    android_url?: string,
+    pc_url?: string,
+    web_url?: string
+  },
+  image_key?: string,
+  name?: string,
+  i18n_names?: {
+    zh_cn?: string,
+    en_us?: string,
+    ja_jp?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_menu_item` | `object \| null` | No | Modified menu item info. |
+
+<AccordionGroup>
+<Accordion title="chat_menu_item full type">
+
+```text
+{
+  action_type?: string | null,
+  redirect_link?: {
+    common_url?: string | null,
+    ios_url?: string | null,
+    android_url?: string | null,
+    pc_url?: string | null,
+    web_url?: string | null
+  } | null,
+  image_key?: string | null,
+  name?: string | null,
+  i18n_names?: {
+    zh_cn?: string | null,
+    en_us?: string | null,
+    ja_jp?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

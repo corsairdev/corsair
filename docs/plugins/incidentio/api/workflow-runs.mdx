@@ -1,0 +1,174 @@
+---
+title: "incident.io API: Workflow Runs"
+sidebarTitle: "Workflow Runs"
+description: "incident.io API reference for Workflow Runs: 2 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`workflowRuns.get`
+
+Show WorkflowRuns V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.workflowRuns.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the workflow run |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_run` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflow_run full type">
+
+```text
+{
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  enqueued_at?: string | null,
+  error?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  incident_reference?: string | null,
+  progress?: {
+    completed_at?: string | null,
+    error?: string | null,
+    incident_id?: string | null,
+    incident_reference?: string | null,
+    status?: string | null,
+    step?: string | null,
+    webhook_delivery?: {
+      duration_ms?: number | null,
+      endpoint?: string | null,
+      method?: string | null,
+      outcome?: string | null,
+      request?: {
+        body?: string | null,
+        body_truncated?: boolean | null,
+        headers?: Record<string, string> | null
+      } | null,
+      response?: {
+        body?: string | null,
+        body_truncated?: boolean | null,
+        headers?: Record<string, string> | null
+      } | null,
+      status_code?: number | null
+    } | null,
+    webhook_delivery_state?: string | null
+  }[] | null,
+  scheduled_at?: string | null,
+  updated_at?: string | null,
+  workflow_id?: string | null,
+  workflow_name?: string | null,
+  workflow_version_id?: string | null,
+  workflow_version_number?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflowRuns.list`
+
+List WorkflowRuns V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.workflowRuns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | No | Unique identifier for the workflow to filter by |
+| `incident_id` | `string` | No | Unique identifier for the incident to filter by |
+| `created_at` | `Record<string, string[]>` | No | Filter on workflow run created at timestamp. The accepted operators are 'gte', 'lte' and 'date_range'. |
+| `page_size` | `number` | No | Number of workflow runs to return per page |
+| `after` | `string` | No | A workflow run's ID. This endpoint will return a list of workflow runs after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `workflow_runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null,
+  total_record_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow_runs full type">
+
+```text
+{
+  cancelled_at?: string | null,
+  created_at?: string | null,
+  enqueued_at?: string | null,
+  error?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  incident_reference?: string | null,
+  progress?: {
+    completed_at?: string | null,
+    error?: string | null,
+    incident_id?: string | null,
+    incident_reference?: string | null,
+    status?: string | null,
+    step?: string | null,
+    webhook_delivery?: {
+      duration_ms?: number | null,
+      endpoint?: string | null,
+      method?: string | null,
+      outcome?: string | null,
+      status_code?: number | null
+    } | null,
+    webhook_delivery_state?: string | null
+  }[] | null,
+  scheduled_at?: string | null,
+  updated_at?: string | null,
+  workflow_id?: string | null,
+  workflow_name?: string | null,
+  workflow_version_id?: string | null,
+  workflow_version_number?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

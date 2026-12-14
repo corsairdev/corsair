@@ -1,0 +1,223 @@
+---
+title: "HitPay API: Payouts"
+sidebarTitle: "Payouts"
+description: "HitPay API reference for Payouts: 4 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`payouts.get`
+
+Retrieve a single payout by ID. Returns 404 if the ID is not a payout for this business.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.payouts.get({ payout_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_id` | `string` | Yes | Payout ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  currency?: string | null,
+  amount?: number | null,
+  source_currency?: string | null,
+  source_amount?: number | null,
+  bank_name?: string | null | null,
+  bank_account?: string | null | null,
+  remark?: string | null | null,
+  reference?: string | null | null,
+  failure_code?: string | null | null,
+  failure_message?: string | null | null,
+  arrival_date?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`payouts.list`
+
+List payouts of the business's available balance to its linked bank account, newest first. This is settlement to your own bank account, not send-money transfers to third parties.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.payouts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `scheduled \| processing \| paid \| failed \| canceled \| pending` | No | Filter by the public payout status returned in the payload. |
+| `created_at_from` | `string` | No | Include payouts created on or after this date (YYYY-MM-DD, business timezone). |
+| `created_at_to` | `string` | No | Include payouts created on or before this date (YYYY-MM-DD, business timezone). |
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | The cursor parameter accepts a next_cursor value obtained from the previous response's meta object (meta.next_cursor). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    status?: string | null,
+    currency?: string | null,
+    amount?: number | null,
+    source_currency?: string | null,
+    source_amount?: number | null,
+    bank_name?: string | null | null,
+    bank_account?: string | null | null,
+    remark?: string | null | null,
+    reference?: string | null | null,
+    failure_code?: string | null | null,
+    failure_message?: string | null | null,
+    arrival_date?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  meta?: {
+    per_page?: number | null,
+    next_cursor?: string | null | null,
+    prev_cursor?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCharges
+
+`payouts.listCharges`
+
+List charges settled by this payout. Response shape matches `GET /v1/charges`. You can also pass `payout_id` as a query parameter on `GET /v1/charges`.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.payouts.listCharges({ payout_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_id` | `string` | Yes | Payout ID |
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mock
+
+`payouts.mock`
+
+Mocks a payout of the available balance so you can test `payout.created` webhooks and list charges on a payout. This is not a production payout. Sandbox only. Returns 404 in production.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.payouts.mock({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string` | No | Wallet currency to pay out. Defaults to the business home currency. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  currency?: string | null,
+  amount?: number | null,
+  source_currency?: string | null,
+  source_amount?: number | null,
+  bank_name?: string | null | null,
+  bank_account?: string | null | null,
+  remark?: string | null | null,
+  reference?: string | null | null,
+  failure_code?: string | null | null,
+  failure_message?: string | null | null,
+  arrival_date?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,3472 @@
+---
+title: "Microsoft Advertising API: Ad Insight"
+sidebarTitle: "Ad Insight"
+description: "Microsoft Advertising API reference for Ad Insight: 33 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyRecommendations
+
+`adInsight.applyRecommendations`
+
+Applies up to 100 recommendations (`Entities`, each naming the recommendation to apply) to the account in the `CustomerAccountId` header, changing the campaigns they refer to. Items that fail come back in `PartialErrors`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.applyRecommendations({
+	Entities: [{ RecommendationId: '430664624', RecommendationType: 'RESPONSIVE_SEARCH_AD' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Entities` | `object[] \| null` | No | The list of operations to apply recommendations. There is a limit of 100 operations per request. Required. |
+
+<AccordionGroup>
+<Accordion title="Entities full type">
+
+```text
+(
+  {
+    RecommendationId?: string | null,
+    RecommendationType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    ErrorCode?: string | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dismissRecommendations
+
+`adInsight.dismissRecommendations`
+
+Dismisses up to 100 recommendations (`Entities`) so they are no longer suggested for the account. Items that fail come back in `PartialErrors`.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.dismissRecommendations({
+	Entities: [{ RecommendationId: '430664624', RecommendationType: 'RESPONSIVE_SEARCH_AD' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Entities` | `object[] \| null` | No | The list of operations to dismiss recommendations. There is a limit of 100 operations per request. Required. |
+
+<AccordionGroup>
+<Accordion title="Entities full type">
+
+```text
+(
+  {
+    RecommendationId?: string | null,
+    RecommendationType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    ErrorCode?: string | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuctionInsightData
+
+`adInsight.getAuctionInsightData`
+
+Gets auction insight data for an account, campaigns, ad groups, or keywords. By showing you where you are succeeding and where you might be missing opportunities for improved performance, the auction insight data can help you make strategic optimization decisions. If this is a new campaign or if you have too few impressions, the auction insight data will not be generated. The data retention period is 180 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.getAuctionInsightData({
+	EntityType: 'Campaign',
+	SearchParameters: [{
+		Type: 'QuerySearchParameter',
+		Queries: ['trail running shoes'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `EntityType` | `Account \| Campaign \| AdGroup \| Keyword \| null` | No | The entity level that you want to request auction insight data. The supported values are Account, Campaign, AdGroup, and Keyword. This element is required. |
+| `EntityIds` | `string[] \| null` | No | The Microsoft Advertising identifiers for up to 200 campaigns, ad groups, or keywords. This element is required for the campaign, ad group, and keyword entity types. If the EntityType is Account, this element is optional and will override the value set in the CustomerAccountId header. |
+| `SearchParameters` | `object[] \| null` | No | The search parameters define your criteria and filters for the auction insight data. You must include exactly one DateRangeSearchParameter. In addition you can optionally include up to three different AuctionSegmentSearchParameter objects e.g., for Day, DayOfWeek, and Device. |
+| `ReturnAdditionalFields` | `string \| null` | No | The list of additional properties that you want included within each returned auction insight KPI. The additional field values enable you to get the latest features using the current version of the Ad Insight API, and in the next version the corresponding elements will be included by default. |
+
+<AccordionGroup>
+<Accordion title="SearchParameters full type">
+
+```text
+(
+  {
+    Segment?: Day | Week | Month | Quarter | DayOfWeek | Device | null,
+    Type?: AuctionSegmentSearchParameter | null
+  } | {
+    CategoryId?: string | null,
+    Type?: CategorySearchParameter | null
+  } | {
+    CompetitionLevels?: (Low | Medium | High | null)[] | null,
+    Type?: CompetitionSearchParameter | null
+  } | {
+    StartDate?: {
+      Day?: number | null,
+      Month?: number | null,
+      Year?: number | null
+    } | null,
+    EndDate?: {
+      Day?: number | null,
+      Month?: number | null,
+      Year?: number | null
+    } | null,
+    Type?: DateRangeSearchParameter | null
+  } | {
+    Device?: {
+      DeviceName?: string | null,
+      Type?: DeviceCriterion | null
+    } | null,
+    Type?: DeviceSearchParameter | null
+  } | {
+    ExcludeAccountKeywords?: boolean | null,
+    Type?: ExcludeAccountKeywordsSearchParameter | null
+  } | {
+    Included?: (
+      {
+        Id?: string | null,
+        Text?: string | null,
+        MatchType?: Exact | Phrase | Broad | Aggregate | null
+      } | null
+    )[] | null,
+    Excluded?: (
+      {
+        Id?: string | null,
+        Text?: string | null,
+        MatchType?: Exact | Phrase | Broad | Aggregate | null
+      } | null
+    )[] | null,
+    Type?: IdeaTextSearchParameter | null
+  } | {
+    Minimum?: number | null,
+    Maximum?: number | null,
+    Type?: ImpressionShareSearchParameter | null
+  } | {
+    Languages?: (
+      {
+        Language?: string | null,
+        Type?: LanguageCriterion | null
+      } | null
+    )[] | null,
+    Type?: LanguageSearchParameter | null
+  } | {
+    Locations?: (
+      {
+        LocationId?: string | null,
+        Type?: LocationCriterion | null
+      } | null
+    )[] | null,
+    Type?: LocationSearchParameter | null
+  } | {
+    Network?: {
+      Network?: OwnedAndOperatedAndSyndicatedSearch | OwnedAndOperatedOnly | SyndicatedSearchOnly | null,
+      Type?: NetworkCriterion | null
+    } | null,
+    Type?: NetworkSearchParameter | null
+  } | {
+    Queries?: string[] | null,
+    Type?: QuerySearchParameter | null
+  } | {
+    Minimum?: string | null,
+    Maximum?: string | null,
+    Type?: SearchVolumeSearchParameter | null
+  } | {
+    Minimum?: number | null,
+    Maximum?: number | null,
+    Type?: SuggestedBidSearchParameter | null
+  } | {
+    Url?: string | null,
+    Type?: UrlSearchParameter | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Result full type">
+
+```text
+{
+  Segments?: (string | null)[] | null | null,
+  Entries?: (
+    {
+      DisplayDomain?: string | null | null,
+      AggregatedKpi?: {
+        Segments?: string[] | null | null,
+        ImpressionShare?: number | null | null,
+        OverlapRate?: number | null | null,
+        AveragePosition?: number | null | null,
+        AboveRate?: number | null | null,
+        TopOfPageRate?: number | null | null,
+        OutrankingShare?: number | null | null,
+        AbsoluteTopOfPageRate?: number | null | null
+      } | null | null,
+      SegmentedKpis?: (
+        {
+          Segments?: string[] | null | null,
+          ImpressionShare?: number | null | null,
+          OverlapRate?: number | null | null,
+          AveragePosition?: number | null | null,
+          AboveRate?: number | null | null,
+          TopOfPageRate?: number | null | null,
+          OutrankingShare?: number | null | null,
+          AbsoluteTopOfPageRate?: number | null | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  UsedImpressions?: number | null | null,
+  UsedKeywords?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAudienceBreakdown
+
+`adInsight.getAudienceBreakdown`
+
+Estimates how an audience splits across demographics, devices, locations and interests (`BreakdownReturnCategory`) for a targeting selection (age, gender, location, audience, LinkedIn company, industry and job function, placement, topic). Returns the `Breakdowns`, the estimated audience size and impressions, and a suggested bid.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.getAudienceBreakdown({
+	Device: {
+		Includes: ['Desktop'],
+		Excludes: ['Desktop'],
+	},
+	JobSeniority: {
+		Includes: ['1012345'],
+		Excludes: ['1012399'],
+	},
+	Genre: {
+		Includes: ['1012345'],
+		Excludes: ['1012399'],
+	},
+	Channel: {
+		Includes: ['1012345'],
+		Excludes: ['1012399'],
+	},
+	ChannelPlacement: {
+		Includes: ['1012345'],
+		Excludes: ['1012399'],
+	},
+	SubChannel: {
+		Includes: ['1012345'],
+		Excludes: ['1012399'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Age` | `object \| null` | No | The selection of age targeting. Possible values are: *EighteenToTwentyFour*, *TwentyFiveToThirtyFour*, *ThirtyFiveToFourtyNine*, *FiftyToSixtyFour*, *SixtyFiveAndAbove*, *Unknown*. Add: Optional. The default value is *null*. Update: Optional |
+| `Gender` | `object \| null` | No | The gender to target. Possible values are: *Male*, *Female*, *Unknown*. Add: Optional. The default value is *null*. Update: Optional |
+| `Audience` | `object \| null` | No | The selection of audience targeting. Supported audience types are: Custom audiences, Combined lists, Customer match lists, Dynamic remarketing lists, In-market audiences, Remarketing lists, and Similar audiences. The values stored in the selection refer to segment IDs. Add: Optional. |
+| `Company` | `object \| null` | No | The company of LinkedIn profile targeting. The values stored in the selection refer to segment IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `Industry` | `object \| null` | No | The industry of LinkedIn profile targeting. The values stored in the selection refer to segment IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `JobFunction` | `object \| null` | No | The job function The industry of LinkedIn profile targeting. The values stored in the selection refer to segment IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `Location` | `object \| null` | No | The selection of location targeting. The values stored in selection refer to location IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `Placement` | `object \| null` | No | The selection of placement targeting. The values stored in selection refer to placement IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `Device` | `object \| null` | No | The type of device. |
+| `Topic` | `object \| null` | No | The selection of topic targeting. The values stored in selection refer to topic IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `RadiusTargets` | `object[] \| null` | No | Represents the desired geographical area in terms of miles/kilometers. Add: Optional. The default value is *null*. Update: Optional |
+| `CampaignBiddingStrategy` | `number \| null` | No | Indicates the desired bidding strategy for estimation response. Supported values are: *5: EnhancedCPC*, *12: ManualCP*. Add: Optional. The default value is *Manual*. Update: Optional |
+| `CampaignSubType` | `number \| null` | No | Indicate the desired ad type for estimation response. Supported values are: *0: StaticAds, *1: FeedBasedAds*, *2: DynamicFeedBasedAds*. Add: Optional. The default value is *StaticAds*. Update: Optional |
+| `Feed` | `object \| null` | No | Respect this parameter only when CampaignSubType is *FeedBasedAds* or *DynamicFeedBasedAds*. It specifies the desired feed traffic to count as estimation. Add: Optional. The default value is *null*. Update: Optional |
+| `Lcid` | `number \| null` | No | The locale identifier. Add: Optional. Update: Optional |
+| `BreakdownReturnCategory` | `All \| Demographics \| Location \| Interest \| Device \| null` | No | The category of audience breakdown. Possible values include: *All*, *Demographics*, *Device*, *Location*, *Interest*. Add: Optional. Update: Optional |
+| `MultiAdTypes` | `number \| null` | No | The audience breakdown ad type. Possible values indlude: *DisplayAds*, *StaticAds*, *VideoAds*. Add: Optional. Update: Optional |
+| `JobSeniority` | `object \| null` | No | The job seniority level of LinkedIn profile targeting. The values stored in the selection refer to segment IDs. |
+| `Genre` | `object \| null` | No | The selection of genre targeting. The values stored in the selection refer to genre IDs. |
+| `Channel` | `object \| null` | No | The selection of channel targeting. The values stored in the selection refer to channel IDs. |
+| `ChannelPlacement` | `object \| null` | No | The selection of channel placement targeting. The values stored in the selection refer to channel placement IDs. |
+| `SubChannel` | `object \| null` | No | The selection of subchannel targeting. The values stored in the selection refer to subchannel IDs. |
+
+<AccordionGroup>
+<Accordion title="Age full type">
+
+```text
+{
+  Includes?: (Unknown | ZeroToTwelve | ThirteenToSevenTeen | EighteenToTwentyFour | TwentyFiveToThirtyFour | ThirtyFiveToFourtyNine | FiftyToSixtyFour | SixtyFiveAndAbove | null)[] | null,
+  Excludes?: (Unknown | ZeroToTwelve | ThirteenToSevenTeen | EighteenToTwentyFour | TwentyFiveToThirtyFour | ThirtyFiveToFourtyNine | FiftyToSixtyFour | SixtyFiveAndAbove | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Gender full type">
+
+```text
+{
+  Includes?: (Unknown | Male | Female | null)[] | null,
+  Excludes?: (Unknown | Male | Female | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Audience full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Company full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Industry full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="JobFunction full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Location full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Placement full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Device full type">
+
+```text
+{
+  Includes?: (Desktop | Smartphone | Tablet | null)[] | null,
+  Excludes?: (Desktop | Smartphone | Tablet | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Topic full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RadiusTargets full type">
+
+```text
+(
+  {
+    Radius?: number | null,
+    RadiusUnit?: Miles | Kilometers | null,
+    CenterLatitude?: number | null,
+    CenterLongitude?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Feed full type">
+
+```text
+{
+  StoreId?: string | null,
+  FeedId?: string | null,
+  FeedType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="JobSeniority full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Genre full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Channel full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ChannelPlacement full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SubChannel full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EstAudienceSize` | `object \| null` | No | — |
+| `EstImpression` | `object \| null` | No | — |
+| `IsImpressionTooSpecific` | `boolean \| null \| null` | No | — |
+| `IsPrivacyCheckPassed` | `boolean \| null \| null` | No | — |
+| `SuggestedBid` | `number \| null \| null` | No | — |
+| `Currency` | `string \| null \| null` | No | Defines a value set of currencies. |
+| `Breakdowns` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EstAudienceSize full type">
+
+```text
+{
+  Value?: number | null | null,
+  Unit?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="EstImpression full type">
+
+```text
+{
+  Value?: number | null | null,
+  Unit?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="Breakdowns full type">
+
+```text
+{
+  Age?: {
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  Device?: {
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  Gender?: {
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  InMarket?: {
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  Industry?: {
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  JobFunction?: {
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  LocationCountry?: {
+    Info?: (
+      {
+        Name?: string | null | null
+      } | null
+    )[] | null | null,
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  Location?: {
+    Info?: (
+      {
+        Name?: string | null | null
+      } | null
+    )[] | null | null,
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  LocationSubGeography?: {
+    Info?: (
+      {
+        Name?: string | null | null
+      } | null
+    )[] | null | null,
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  LocationMetroArea?: {
+    Info?: (
+      {
+        Name?: string | null | null
+      } | null
+    )[] | null | null,
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  LocationCity?: {
+    Info?: (
+      {
+        Name?: string | null | null
+      } | null
+    )[] | null | null,
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  LocationPostalCode?: {
+    Info?: (
+      {
+        Name?: string | null | null
+      } | null
+    )[] | null | null,
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null,
+  LocationCounty?: {
+    Info?: (
+      {
+        Name?: string | null | null
+      } | null
+    )[] | null | null,
+    Keys?: string[] | null | null,
+    Values?: number[] | null | null,
+    GlobalValues?: number[] | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAudienceFullEstimation
+
+`adInsight.getAudienceFullEstimation`
+
+Estimates the monthly reach, impressions, clicks, CTR, CPC and spend of an audience campaign for a targeting selection, a bid strategy (`CampaignBiddingStrategy`), `Bid`, `DailyBudget` or `TotalBudget` and a date range, with a suggested bid and budget and the events lost to bid or budget.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.getAudienceFullEstimation({
+	Device: {
+		Includes: ['Desktop'],
+		Excludes: ['Desktop'],
+	},
+	StartDate: '2027-03-01T00:00:00Z',
+	EndDate: '2027-03-01T00:00:00Z',
+	TotalBudget: 1.5,
+	IncludeImpressionsBreakdown: true,
+	AutoTargeting: true,
+	JobSeniority: {
+		Includes: ['1012345'],
+		Excludes: ['1012399'],
+	},
+	Genre: {
+		Includes: ['1012345'],
+		Excludes: ['1012399'],
+	},
+	Channel: {
+		Includes: ['1012345'],
+		Excludes: ['1012399'],
+	},
+	ChannelPlacement: {
+		Includes: ['1012345'],
+		Excludes: ['1012399'],
+	},
+	SubChannel: {
+		Includes: ['1012345'],
+		Excludes: ['1012399'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Age` | `object \| null` | No | The selection of age targeting. Possible values are: *EighteenToTwentyFour*, *TwentyFiveToThirtyFour*, *ThirtyFiveToFourtyNine*, *FiftyToSixtyFour*, *SixtyFiveAndAbove*, *Unknown*. Add: Optional. The default value is *null*. Update: Optional |
+| `Gender` | `object \| null` | No | The gender to target. Possible values are: *Male*, *Female*, *Unknown*. Add: Optional. The default value is *null*. Update: Optional |
+| `Audience` | `object \| null` | No | The selection of audience targeting. Supported audience types are: Custom audiences, Combined lists, Customer match lists, Dynamic remarketing lists, In-market audiences, Remarketing lists, and Similar audiences. The values stored in the selection refer to segment IDs. Add: Optional. |
+| `Company` | `object \| null` | No | The company of LinkedIn profile targeting. The values stored in the selection refer to segment IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `Industry` | `object \| null` | No | The industry of LinkedIn profile targeting. The values stored in the selection refer to segment IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `JobFunction` | `object \| null` | No | The job function The industry of LinkedIn profile targeting. The values stored in the selection refer to segment IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `Location` | `object \| null` | No | The selection of location targeting. The values stored in selection refer to location IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `Placement` | `object \| null` | No | The selection of placement targeting. The values stored in selection refer to placement IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `Device` | `object \| null` | No | The type of device. |
+| `Topic` | `object \| null` | No | The selection of topic targeting. The values stored in selection refer to topic IDs. Add: Optional. The default value is *null*. Update: Optional |
+| `RadiusTargets` | `object[] \| null` | No | Represents the desired geographical area in terms of miles/kilometers. Add: Optional. The default value is *null*. Update: Optional |
+| `CampaignBiddingStrategy` | `number \| null` | No | Indicates the desired bidding strategy for estimation response. Supported values are: *5: EnhancedCPC*, *12: ManualCP*. Add: Optional. The default value is *Manual*. Update: Optional |
+| `CampaignSubType` | `number \| null` | No | Indicates the desired ad type for the estimation response. The supported value is *0: StaticAds*. Add: Optional. Update: Optional |
+| `Feed` | `object \| null` | No | Respect this parameter only when CampaignSubType is *FeedBasedAds* or *DynamicFeedBasedAds*. It specifies the desired feed traffic to count as estimation. Add: Optional. The default value is *null*. Update: Optional |
+| `DailyBudget` | `number \| null` | No | The daily campaign budget value. If set to null, the suggested budget is used to perform estimation. Add: Optional. The default value is *null*. Update: Optional |
+| `Bid` | `number \| null` | No | The desired bid setting value. If set to null, the suggested bid is used to perform estimation. Add: Optional Update: Optional |
+| `Currency` | `UnSpecify \| AustralianDollar \| BrazilianReal \| CanadianDollar \| SwissFranc \| DanishKrone \| EURO \| UKPound \| JapaneseYen \| NorwegianKrone \| NewZealandDollar \| SwedishKrona \| USDollar \| SouthAfricanRand \| ArgentinePeso \| ChileanPeso \| YuanRenminbi \| ColombianPeso \| CzechKoruna \| UAEDirham \| AlgerianDinar \| EgyptianPound \| HongKongDollar \| Forint \| Rupiah \| IsraeliSheqel \| IndianRupee \| Won \| LebanesePound \| MoroccanDirham \| MexicanPeso \| MalaysianRinggit \| NuevoSol \| PhilippinePeso \| PolishZloty \| QatariRial \| SaudiRiyal \| SingaporeDollar \| Baht \| NewTaiwanDollar \| Bolivar \| Dong \| TurkishLira \| NigerianNaira \| null` | No | The currency of *DailyBudget* and *Bid*. If null, the currency of account setting will be used. Add: Optional. The default value is *null*. Update: Optional |
+| `MultiAdTypes` | `number \| null` | No | The audience full estimation ad type. Possible values indlude: *DisplayAds*, *StaticAds*, *VideoAds*. Add: Optional. Update: Optional |
+| `StartDate` | `string \| null` | No | The start date of the date range that identifies the data that you want to use to determine the audience full estimation. This date must be earlier than or the same as the specified end date. |
+| `EndDate` | `string \| null` | No | The end date of the date range that identifies the data that you want to use to determine the audience full estimation. This date must be later than or the same as the specified end date. |
+| `TotalBudget` | `number \| null` | No | The total budget. |
+| `IncludeImpressionsBreakdown` | `boolean \| null` | No | Include impressions in the audience breakdown. |
+| `AutoTargeting` | `boolean \| null` | No | Use predictive targeting if the value is *true*. |
+| `JobSeniority` | `object \| null` | No | The job seniority level of LinkedIn profile targeting. The values stored in the selection refer to segment IDs. |
+| `Genre` | `object \| null` | No | The selection of genre targeting. The values stored in the selection refer to genre IDs. |
+| `Channel` | `object \| null` | No | The selection of channel targeting. The values stored in the selection refer to channel IDs. |
+| `ChannelPlacement` | `object \| null` | No | The selection of channel placement targeting. The values stored in the selection refer to channel placement IDs. |
+| `SubChannel` | `object \| null` | No | The selection of subchannel targeting. The values stored in the selection refer to subchannel IDs. |
+
+<AccordionGroup>
+<Accordion title="Age full type">
+
+```text
+{
+  Includes?: (Unknown | ZeroToTwelve | ThirteenToSevenTeen | EighteenToTwentyFour | TwentyFiveToThirtyFour | ThirtyFiveToFourtyNine | FiftyToSixtyFour | SixtyFiveAndAbove | null)[] | null,
+  Excludes?: (Unknown | ZeroToTwelve | ThirteenToSevenTeen | EighteenToTwentyFour | TwentyFiveToThirtyFour | ThirtyFiveToFourtyNine | FiftyToSixtyFour | SixtyFiveAndAbove | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Gender full type">
+
+```text
+{
+  Includes?: (Unknown | Male | Female | null)[] | null,
+  Excludes?: (Unknown | Male | Female | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Audience full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Company full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Industry full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="JobFunction full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Location full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Placement full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Device full type">
+
+```text
+{
+  Includes?: (Desktop | Smartphone | Tablet | null)[] | null,
+  Excludes?: (Desktop | Smartphone | Tablet | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Topic full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RadiusTargets full type">
+
+```text
+(
+  {
+    Radius?: number | null,
+    RadiusUnit?: Miles | Kilometers | null,
+    CenterLatitude?: number | null,
+    CenterLongitude?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Feed full type">
+
+```text
+{
+  StoreId?: string | null,
+  FeedId?: string | null,
+  FeedType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="JobSeniority full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Genre full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Channel full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ChannelPlacement full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SubChannel full type">
+
+```text
+{
+  Includes?: string[] | null,
+  Excludes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EstImpression` | `object \| null` | No | — |
+| `EstAudienceSize` | `object \| null` | No | — |
+| `EstClick` | `object \| null` | No | — |
+| `EstSpend` | `object \| null` | No | — |
+| `EstCostPerEvent` | `object \| null` | No | — |
+| `EstCPC` | `object \| null` | No | — |
+| `EstCTR` | `object \| null` | No | — |
+| `SuggestedBid` | `number \| null \| null` | No | — |
+| `SuggestedBudget` | `number \| null \| null` | No | — |
+| `EventsLostToBid` | `number \| null \| null` | No | — |
+| `EventsLostToBudget` | `number \| null \| null` | No | — |
+| `EstReachAudienceSize` | `object \| null` | No | — |
+| `EstReachImpression` | `object \| null` | No | — |
+| `Currency` | `string \| null \| null` | No | Defines a value set of currencies. |
+| `EstImpressionByType` | `object[] \| null` | No | — |
+| `EstClickByType` | `object[] \| null` | No | — |
+| `EstSpendByType` | `object[] \| null` | No | — |
+| `EstCostPerEventByType` | `object[] \| null` | No | — |
+| `EstCPCByType` | `object[] \| null` | No | — |
+| `EstViewByType` | `object[] \| null` | No | — |
+| `EstCTRByType` | `object[] \| null` | No | — |
+| `EstReachImpressionByType` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EstImpression full type">
+
+```text
+{
+  High?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null,
+  Low?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="EstAudienceSize full type">
+
+```text
+{
+  High?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null,
+  Low?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="EstClick full type">
+
+```text
+{
+  High?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null,
+  Low?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="EstSpend full type">
+
+```text
+{
+  High?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null,
+  Low?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="EstCostPerEvent full type">
+
+```text
+{
+  High?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null,
+  Low?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="EstCPC full type">
+
+```text
+{
+  High?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null,
+  Low?: {
+    Value?: number | null | null,
+    Unit?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="EstCTR full type">
+
+```text
+{
+  High?: number | null | null,
+  Low?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="EstReachAudienceSize full type">
+
+```text
+{
+  Value?: number | null | null,
+  Unit?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="EstReachImpression full type">
+
+```text
+{
+  Value?: number | null | null,
+  Unit?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="EstImpressionByType full type">
+
+```text
+(
+  {
+    AdType?: number | null | null,
+    RangeResult?: {
+      High?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null,
+      Low?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="EstClickByType full type">
+
+```text
+(
+  {
+    AdType?: number | null | null,
+    RangeResult?: {
+      High?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null,
+      Low?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="EstSpendByType full type">
+
+```text
+(
+  {
+    AdType?: number | null | null,
+    RangeResult?: {
+      High?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null,
+      Low?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="EstCostPerEventByType full type">
+
+```text
+(
+  {
+    AdType?: number | null | null,
+    RangeResult?: {
+      High?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null,
+      Low?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="EstCPCByType full type">
+
+```text
+(
+  {
+    AdType?: number | null | null,
+    RangeResult?: {
+      High?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null,
+      Low?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="EstViewByType full type">
+
+```text
+(
+  {
+    AdType?: number | null | null,
+    RangeResult?: {
+      High?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null,
+      Low?: {
+        Value?: number | null | null,
+        Unit?: string | null | null
+      } | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="EstCTRByType full type">
+
+```text
+(
+  {
+    AdType?: number | null | null,
+    RangeResult?: {
+      High?: number | null | null,
+      Low?: number | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="EstReachImpressionByType full type">
+
+```text
+(
+  {
+    AdType?: number | null | null,
+    Result?: {
+      Value?: number | null | null,
+      Unit?: string | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutoApplyOptInStatus
+
+`adInsight.getAutoApplyOptInStatus`
+
+Get the auto-apply recommendations opt-in status for a single account.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.getAutoApplyOptInStatus({
+	RecommendationTypesInputs: ['ResponsiveSearchAd'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `RecommendationTypesInputs` | `string[] \| null` | No | Determines the type of recommendations that you want to get the auto-apply opt-in status for. Duplicated inputs are allowed in the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AutoApplyRecommendationsStatus` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AutoApplyRecommendationsStatus full type">
+
+```text
+(
+  {
+    RecommendationType?: string | null | null,
+    AAROptInStatus?: boolean | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistoricalKeywordPerformance
+
+`adInsight.getHistoricalKeywordPerformance`
+
+Gets the historical performance of the normalized search term. The results are aggregated by device type.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.getHistoricalKeywordPerformance({
+	Keywords: ['waterproof trail running shoes'],
+	TimeInterval: 'LastMonth',
+	TargetAdPosition: 'All',
+	MatchTypes: ['Exact'],
+	Language: 'English',
+	PublisherCountries: ['US'],
+	Devices: ['Smartphones'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Keywords` | `string[] \| null` | No | An array of keywords for which you want to get historical performance statistics. The array can contain a maximum of 1,000 keywords, and each keyword can contain a maximum of 100 characters. |
+| `TimeInterval` | `LastMonth \| LastWeek \| LastDay \| null` | No | The time period that identifies the data to use to determine the key performance index of the specified keywords. For example, use data from the previous seven days or previous 30 days to determine the keyword performance. The default value is *LastDay*. |
+| `TargetAdPosition` | `All \| MainLine1 \| MainLine2 \| MainLine3 \| MainLine4 \| FirstPage1 \| FirstPage2 \| FirstPage3 \| FirstPage4 \| FirstPage5 \| FirstPage6 \| FirstPage7 \| FirstPage8 \| FirstPage9 \| FirstPage10 \| Aggregate \| null` | No | The position of the search results for which you want to get performance data. For example, to get performance data when ads appeared in the first position of the mainline by using the keyword and match type, set this element to MainLine1. |
+| `MatchTypes` | `(Exact \| Phrase \| Broad \| Aggregate \| null)[] \| null` | No | The match types for which you want to get historical data. You may not specify the Content match type. |
+| `Language` | `string \| null` | No | The language in which the keywords are written. The countries/regions that you specify in the PublisherCountries element must support the specified language. |
+| `PublisherCountries` | `string[] \| null` | No | The country codes of the countries/regions to use as the source of the historical data. You can specify one or more country codes. Each country/region that you specify must support the language specified in the Language element. |
+| `Devices` | `string[] \| null` | No | A list of one or more of the following device types: Computers, NonSmartphones, Smartphones, Tablets. The default is Computers. The response includes keyword performance data for the device types that you specify only, if available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordHistoricalPerformances` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordHistoricalPerformances full type">
+
+```text
+(
+  {
+    Keyword?: string | null | null,
+    KeywordKPIs?: (
+      {
+        Device?: string | null | null,
+        MatchType?: string | null | null,
+        AdPosition?: string | null | null,
+        Clicks?: number | null | null,
+        Impressions?: string | null | null,
+        AverageCPC?: number | null | null,
+        CTR?: number | null | null,
+        TotalCost?: number | null | null,
+        AverageBid?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistoricalSearchCount
+
+`adInsight.getHistoricalSearchCount`
+
+Gets the number of times the normalized term was used in a search during the specified time period. The results are aggregated by device type.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.getHistoricalSearchCount({
+	Keywords: ['waterproof trail running shoes'],
+	Language: 'English',
+	PublisherCountries: ['US'],
+	StartDate: { Day: 1, Month: 3, Year: 2027 },
+	EndDate: { Day: 1, Month: 3, Year: 2027 },
+	TimePeriodRollup: 'Monthly',
+	Devices: ['Smartphones'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Keywords` | `string[] \| null` | No | An array of keywords for which you want to determine the number of times that the keyword was used in a search query. The array can contain a maximum of 1,000 keywords, and each keyword can contain a maximum of 100 characters. |
+| `Language` | `string \| null` | No | The language in which the keywords are written. The countries/regions that you specify in the *PublisherCountries* element must support the specified language. For possible values, see Supported Languages. |
+| `PublisherCountries` | `string[] \| null` | No | The country codes of the countries/regions to use as the source of the historical data. You can specify one or more country codes. Each country/region that you specify must support the language specified in the *Language* element. For possible values, see Ad Languages. |
+| `StartDate` | `object \| null` | No | The start date of the date range that identifies the data that you want to use to determine the historical search count. This date must be earlier than or the same as the specified end date. |
+| `EndDate` | `object \| null` | No | The end date of the date range that identifies the data that you want to use to determine the historical search count. The date cannot be later than today's date, and must be later than or the same as the specified start date. |
+| `TimePeriodRollup` | `string \| null` | No | You may specify whether to return data aggregated daily, weekly, or monthly. For a list of supported values, see the Remarks section below. |
+| `Devices` | `string[] \| null` | No | A list of one or more of the following device types: Computers, NonSmartphones, Smartphones, Tablets. The default is Computers. The response includes search counts for the device types that you specify only, if available. |
+
+<AccordionGroup>
+<Accordion title="StartDate full type">
+
+```text
+{
+  Day?: number | null,
+  Month?: number | null,
+  Year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="EndDate full type">
+
+```text
+{
+  Day?: number | null,
+  Month?: number | null,
+  Year?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordSearchCounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordSearchCounts full type">
+
+```text
+(
+  {
+    Keyword?: string | null | null,
+    SearchCountsByAttributes?: (
+      {
+        Device?: string | null | null,
+        HistoricalSearchCounts?: (
+          {
+            SearchCount?: string | null | null,
+            DayMonthAndYear?: {
+              Day?: number | null | null,
+              Month?: number | null | null,
+              Year?: number | null | null
+            } | null | null
+          } | null
+        )[] | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPerformanceInsightsDetailDataByAccountId
+
+`adInsight.getPerformanceInsightsDetailDataByAccountId`
+
+Reads the performance insights for the account in the `CustomerAccountId` header at account or campaign level (`EntityType`) between `StartDate` and `EndDate` (at most one month): what changed in performance and the likely causes.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.getPerformanceInsightsDetailDataByAccountId({
+	EntityType: 'Campaign',
+	StartDate: { Day: 1, Month: 3, Year: 2027 },
+	EndDate: { Day: 1, Month: 3, Year: 2027 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `EntityType` | `Account \| Campaign \| AdGroup \| Keyword \| null` | No | The entity level that you want to request performance insights summary data from. We currently support *account* and *campaign* level data. |
+| `StartDate` | `object \| null` | No | The start date range for performance insights. |
+| `EndDate` | `object \| null` | No | The end date range for performance insights. The maximum date range is one month. |
+
+<AccordionGroup>
+<Accordion title="StartDate full type">
+
+```text
+{
+  Day?: number | null,
+  Month?: number | null,
+  Year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="EndDate full type">
+
+```text
+{
+  Day?: number | null,
+  Month?: number | null,
+  Year?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Result full type">
+
+```text
+(
+  {
+    EntityId?: string | null | null,
+    EntityType?: string | null | null,
+    KPIType?: string | null | null,
+    Date?: {
+      Day?: number | null | null,
+      Month?: number | null | null,
+      Year?: number | null | null
+    } | null | null,
+    Description?: {
+      TemplateId?: string | null | null,
+      Parameters?: (
+        {
+          Type?: string | null | null,
+          SuggestedText?: string | null | null,
+          EntityType?: string | null | null,
+          EntityCount?: number | null | null,
+          EntityDetails?: (
+            {
+              EntityId?: string | null | null,
+              EntityName?: string | null | null
+            } | null
+          )[] | null | null
+        } | {
+          Type?: string | null | null,
+          SuggestedText?: string | null | null
+        } | {
+          Type?: string | null | null,
+          SuggestedText?: string | null | null,
+          UrlCategory?: string | null | null,
+          UrlId?: string | null | null,
+          SuggestedUrl?: string | null | null
+        } | null
+      )[] | null | null,
+      IndentationLevel?: number | null | null
+    } | null | null,
+    RootCauses?: (
+      {
+        TemplateId?: string | null | null,
+        Parameters?: (
+          {
+            Type?: string | null | null,
+            SuggestedText?: string | null | null,
+            EntityType?: string | null | null,
+            EntityCount?: number | null | null,
+            EntityDetails?: (
+              {
+                EntityId?: string | null | null,
+                EntityName?: string | null | null
+              } | null
+            )[] | null | null
+          } | {
+            Type?: string | null | null,
+            SuggestedText?: string | null | null
+          } | {
+            Type?: string | null | null,
+            SuggestedText?: string | null | null,
+            UrlCategory?: string | null | null,
+            UrlId?: string | null | null,
+            SuggestedUrl?: string | null | null
+          } | null
+        )[] | null | null,
+        IndentationLevel?: number | null | null
+      } | null
+    )[] | null | null,
+    Actions?: (
+      {
+        TemplateId?: string | null | null,
+        Parameters?: (
+          {
+            Type?: string | null | null,
+            SuggestedText?: string | null | null,
+            EntityType?: string | null | null,
+            EntityCount?: number | null | null,
+            EntityDetails?: (
+              {
+                EntityId?: string | null | null,
+                EntityName?: string | null | null
+              } | null
+            )[] | null | null
+          } | {
+            Type?: string | null | null,
+            SuggestedText?: string | null | null
+          } | {
+            Type?: string | null | null,
+            SuggestedText?: string | null | null,
+            UrlCategory?: string | null | null,
+            UrlId?: string | null | null,
+            SuggestedUrl?: string | null | null
+          } | null
+        )[] | null | null,
+        IndentationLevel?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBidLandscapeByAdGroupIds
+
+`adInsight.listBidLandscapeByAdGroupIds`
+
+Given a list of existing ad groups, this operation returns for each a list of suggested bids and estimated performance statistics. You can use the landscape view of multiple bid points with estimated traffic for the same ad group to help make decisions about how to adjust your ad group level default bid to optimize for clicks, impressions, and cost. For example you might use the resulting data to visualize a clicks to cost curve or a bid to impressions curve.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listBidLandscapeByAdGroupIds({
+	AdGroupBidLandscapeInputs: [{ AdGroupId: '1351079986', AdGroupBidLandscapeType: 'Uniform' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AdGroupBidLandscapeInputs` | `object[] \| null` | No | An array of ad group identifiers with corresponding bid landscape type input. A list of suggested bid values with estimated performance statistics will be returned for each input. You may specify a maximum of 1,000 input elements. |
+
+<AccordionGroup>
+<Accordion title="AdGroupBidLandscapeInputs full type">
+
+```text
+(
+  {
+    AdGroupId?: string | null,
+    AdGroupBidLandscapeType?: Uniform | DefaultBidOnly | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BidLandscape` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BidLandscape full type">
+
+```text
+(
+  {
+    AdGroupId?: string | null | null,
+    AdGroupBidLandscapeType?: string | null | null,
+    StartDate?: {
+      Day?: number | null | null,
+      Month?: number | null | null,
+      Year?: number | null | null
+    } | null | null,
+    EndDate?: {
+      Day?: number | null | null,
+      Month?: number | null | null,
+      Year?: number | null | null
+    } | null | null,
+    BidLandscapePoints?: (
+      {
+        Bid?: number | null | null,
+        Clicks?: number | null | null,
+        Impressions?: string | null | null,
+        TopImpressions?: string | null | null,
+        CurrencyCode?: string | null | null,
+        Cost?: number | null | null,
+        MarginalCPC?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBidLandscapeByCampaignIds
+
+`adInsight.listBidLandscapeByCampaignIds`
+
+Given a list of existing campaigns, this operation returns for each a list of suggested bids and estimated performance statistics. You can use the landscape view of multiple bid points with estimated traffic for the same campaign to help make decisions about how to adjust your campaign level default bid to optimize for clicks, impressions, and cost. For example you might use the resulting data to visualize a clicks to cost curve or a bid to impressions curve.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listBidLandscapeByCampaignIds({
+	CampaignIds: ['804003141'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CampaignIds` | `string[] \| null` | No | The campaign identifiers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BidLandscape` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BidLandscape full type">
+
+```text
+(
+  {
+    CampaignId?: string | null | null,
+    CampaignBidLandscapeType?: string | null | null,
+    StartDate?: {
+      Day?: number | null | null,
+      Month?: number | null | null,
+      Year?: number | null | null
+    } | null | null,
+    EndDate?: {
+      Day?: number | null | null,
+      Month?: number | null | null,
+      Year?: number | null | null
+    } | null | null,
+    CampaignBidLandscapePoints?: (
+      {
+        Bid?: number | null | null,
+        TargetCpa?: number | null | null,
+        TargetRoas?: number | null | null,
+        Clicks?: number | null | null,
+        Impressions?: string | null | null,
+        TopImpressions?: string | null | null,
+        CurrencyCode?: string | null | null,
+        Cost?: number | null | null,
+        Conversions?: number | null | null,
+        ConversionValues?: number | null | null,
+        MarginalCPC?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBidLandscapeByKeywordIds
+
+`adInsight.listBidLandscapeByKeywordIds`
+
+Given a list of existing keywords, this operation returns for each a list of suggested bids and estimated performance statistics from 1 to 7 days. This operation is not based on target position, rather it returns multiple bid options that yield different estimated clicks, impressions, and cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listBidLandscapeByKeywordIds({
+	KeywordIds: ['844560123'],
+	IncludeCurrentBid: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `KeywordIds` | `string[] \| null` | No | An array of identifiers of the keywords for which you want to get the list of suggested bid values with estimated performance statistics. You may specify a maximum of 1,000 keywords. |
+| `IncludeCurrentBid` | `boolean \| null` | No | When set to false, the suggested bid values might not include the keyword's current bid. The default value is false. When set to true, one of the suggested bid values will be equal to the keyword's current bid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BidLandscape` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="BidLandscape full type">
+
+```text
+(
+  {
+    KeywordId?: string | null | null,
+    StartDate?: {
+      Day?: number | null | null,
+      Month?: number | null | null,
+      Year?: number | null | null
+    } | null | null,
+    EndDate?: {
+      Day?: number | null | null,
+      Month?: number | null | null,
+      Year?: number | null | null
+    } | null | null,
+    BidLandscapePoints?: (
+      {
+        Bid?: number | null | null,
+        Clicks?: number | null | null,
+        Impressions?: string | null | null,
+        TopImpressions?: string | null | null,
+        CurrencyCode?: string | null | null,
+        Cost?: number | null | null,
+        MarginalCPC?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBidOpportunities
+
+`adInsight.listBidOpportunities`
+
+Gets the keyword bid opportunities of the specified ad group. The estimates are based on the last 7 days of performance data, and not a prediction or guarantee of future performance.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listBidOpportunities({ AdGroupId: '1351079986', CampaignId: '804003141', OpportunityType: 'FirstPage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AdGroupId` | `string \| null` | No | The identifier of the ad group for which you want to determine keyword bid opportunities. If this element is nil or empty, the operation will return all bid opportunities for the specified campaign. |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign that owns the ad group specified in the *AdGroupId* element. If this element is nil or empty, then the *AdGroupId* must also be nil or empty, and the operation will return all bid opportunities for the account. |
+| `OpportunityType` | `string \| null` | No | Determines the type or types of bid opportunities corresponding to your ad position goals. The operation will only return opportunities if there's a suggested increase within 100% of your current bid that will help you achieve the specified goal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Opportunities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Opportunities full type">
+
+```text
+(
+  {
+    CampaignId?: string | null | null,
+    AdGroupId?: string | null | null,
+    KeywordId?: string | null | null,
+    CurrentBid?: number | null | null,
+    MatchType?: string | null | null,
+    SuggestedBid?: number | null | null,
+    EstimatedIncreaseInImpressions?: string | null | null,
+    EstimatedIncreaseInClicks?: number | null | null,
+    EstimatedIncreaseInCost?: number | null | null,
+    OpportunityKey?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBudgetOpportunities
+
+`adInsight.listBudgetOpportunities`
+
+Gets the campaign budget opportunities of the specified campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listBudgetOpportunities({ CampaignId: '804003141' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign for which you want to discover possible campaign budget opportunities. If this element is nil or empty, then the operation will return all budget opportunities for the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Opportunities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Opportunities full type">
+
+```text
+(
+  {
+    CampaignId?: string | null | null,
+    CurrentBudget?: number | null | null,
+    RecommendedBudget?: number | null | null,
+    BudgetType?: string | null | null,
+    IncreaseInImpressions?: string | null | null,
+    PercentageIncreaseInImpressions?: number | null | null,
+    IncreaseInClicks?: number | null | null,
+    PercentageIncreaseInClicks?: number | null | null,
+    BudgetPoints?: (
+      {
+        BudgetAmount?: number | null | null,
+        BudgetPointType?: string | null | null,
+        EstimatedWeeklyClicks?: number | null | null,
+        EstimatedWeeklyCost?: number | null | null,
+        EstimatedWeeklyImpressions?: number | null | null
+      } | null
+    )[] | null | null,
+    OpportunityKey?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDomainCategories
+
+`adInsight.listDomainCategories`
+
+Gets the list of categories available for the website domain and language.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listDomainCategories({ DomainName: 'contoso.com', Language: 'English', CategoryName: 'Sports & Outdoors' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `DomainName` | `string \| null` | No | The website name corresponding to the pages you want your ads to target. The maximum length of the domain is 2,048 characters. You do not need to include the *http*, *https*, or *www* prefix. |
+| `Language` | `string \| null` | No | The language of the website domain. Currently only English is supported, so you must set this element to *EN*. |
+| `CategoryName` | `string \| null` | No | The category name filter. If you already know one or more of the categories, then you can optionally filter the list of results by sub-category. Up to three category levels can be specified, and must be separated by a forward slash ("/"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Categories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Categories full type">
+
+```text
+(
+  {
+    CategoryName?: string | null | null,
+    Coverage?: number | null | null,
+    Bid?: number | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEstimatedBidByKeywordIds
+
+`adInsight.listEstimatedBidByKeywordIds`
+
+Gets the estimated bid value of one or more keywords - specified by keyword identifier - that could have resulted in an ad appearing in the targeted position in the search results in the last 7 days. In addition, the operation provides estimates of clicks, average cost per click (CPC), and impressions that the keywords could have generated with the estimated bid.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listEstimatedBidByKeywordIds({
+	KeywordIds: ['844560123'],
+	TargetPositionForAds: 'MainLine1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `KeywordIds` | `string[] \| null` | No | An array of identifiers of the keywords for which you want to get the suggested bid values that could have resulted in your ad appearing in the targeted position in the search results. You may specify a maximum of 1,000 keywords. |
+| `TargetPositionForAds` | `MainLine1 \| MainLine \| FirstPage \| null` | No | The position in which you want your ads to appear in the search results. The default value is MainLine1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordEstimatedBids` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordEstimatedBids full type">
+
+```text
+(
+  {
+    KeywordId?: string | null | null,
+    KeywordEstimatedBid?: {
+      Keyword?: string | null | null,
+      EstimatedBids?: (
+        {
+          MinClicksPerWeek?: number | null | null,
+          MaxClicksPerWeek?: number | null | null,
+          AverageCPC?: number | null | null,
+          MinImpressionsPerWeek?: string | null | null,
+          MaxImpressionsPerWeek?: string | null | null,
+          CTR?: number | null | null,
+          MinTotalCostPerWeek?: number | null | null,
+          MaxTotalCostPerWeek?: number | null | null,
+          CurrencyCode?: string | null | null,
+          MatchType?: string | null | null,
+          EstimatedMinBid?: number | null | null
+        } | null
+      )[] | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEstimatedBidByKeywords
+
+`adInsight.listEstimatedBidByKeywords`
+
+Gets the estimated bid value of one or more keywords that could result in an ad appearing in the targeted position in the search results. The estimates are not a prediction or guarantee of future performance.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listEstimatedBidByKeywords({
+	Keywords: [{
+		KeywordText: 'waterproof trail running shoes',
+		MatchTypes: ['Exact'],
+	}],
+	TargetPositionForAds: 'MainLine1',
+	Language: 'English',
+	LocationIds: ['995001115'],
+	CurrencyCode: 'USD',
+	CampaignId: '804003141',
+	AdGroupId: '1351079986',
+	EntityLevelBid: 'Keyword',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Keywords` | `object[] \| null` | No | A list of KeywordAndMatchType data objects for which you want to get suggested bid values. You may specify a maximum of 1,000 keywords, and each keyword can contain a maximum of 100 characters. |
+| `TargetPositionForAds` | `MainLine1 \| MainLine \| FirstPage \| null` | No | The position where you want your ads to appear in the search results. The default value is *MainLine1*. |
+| `Language` | `string \| null` | No | The language used in parallel with location identifiers for estimating the bids. The language must be supported in each of the locations that you specify in LocationIds. For possible language values, see Ad Languages. |
+| `LocationIds` | `string[] \| null` | No | The identifier or identifiers of the geographical locations to use for estimating the bids. All of the locations must support the language specified in the Language element. |
+| `CurrencyCode` | `AED \| ALL \| AMD \| ARS \| AUD \| AZM \| BGL \| BHD \| BND \| BOB \| BRL \| BYB \| BZD \| CAD \| CHF \| CLP \| CNY \| COP \| CRC \| CZK \| DOP \| DKK \| DZD \| EEK \| EGP \| EUR \| GBP \| GEL \| GTQ \| HKD \| HNL \| HRK \| HUF \| IDR \| ILS \| INR \| IQD \| IRR \| ISK \| JMD \| JOD \| JPY \| KES \| KGS \| KRW \| KWD \| KZT \| LBP \| LTL \| LVL \| LYD \| MAD \| MKD \| MOP \| MNT \| MVR \| MXN \| MYR \| NIO \| NOK \| NZD \| OMR \| PAB \| PEN \| PHP \| PKR \| PLN \| PYG \| QAR \| ROL \| RUR \| SAR \| SEK \| SGD \| SIT \| SKK \| SYP \| THB \| TND \| TRY \| TTD \| TWD \| UAH \| USD \| UYU \| UZS \| VEF \| YER \| VND \| YUN \| ZAR \| ZWD \| UNSPECIFY \| null` | No | The ISO code for the monetary unit to use to calculate the cost estimates and suggested bid value. If not set, the service determines the currency from the account specified in the *CustomerAccountId* header element. If neither *Currency* or *CustomerAccountId* is set, the service uses USD. |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign that owns the ad group specified in *AdGroupId*. If you do not specify an ad group, the campaign's performance data is used to help determine how well the keyword might perform in the context of the campaign. |
+| `AdGroupId` | `string \| null` | No | The identifier of the ad group whose performance data is used to help determine how well the keyword might perform in the context of the ad group. Specifying an ad group helps improve the accuracy of the suggested bid. If you specify an ad group, you must specify the campaign that it belongs to. |
+| `EntityLevelBid` | `string \| null` | No | Determines whether to return estimates for keyword level bids, ad group level bids, or both. - Set *EntityLevelBid* to Keyword to get an array of KeywordEstimatedBid corresponding to the specified keywords. |
+
+<AccordionGroup>
+<Accordion title="Keywords full type">
+
+```text
+(
+  {
+    KeywordText?: string | null,
+    MatchTypes?: (Exact | Phrase | Broad | Aggregate | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordEstimatedBids` | `object[] \| null` | No | — |
+| `AdGroupEstimatedBid` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordEstimatedBids full type">
+
+```text
+(
+  {
+    Keyword?: string | null | null,
+    EstimatedBids?: (
+      {
+        MinClicksPerWeek?: number | null | null,
+        MaxClicksPerWeek?: number | null | null,
+        AverageCPC?: number | null | null,
+        MinImpressionsPerWeek?: string | null | null,
+        MaxImpressionsPerWeek?: string | null | null,
+        CTR?: number | null | null,
+        MinTotalCostPerWeek?: number | null | null,
+        MaxTotalCostPerWeek?: number | null | null,
+        CurrencyCode?: string | null | null,
+        MatchType?: string | null | null,
+        EstimatedMinBid?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="AdGroupEstimatedBid full type">
+
+```text
+{
+  MinClicksPerWeek?: number | null | null,
+  MaxClicksPerWeek?: number | null | null,
+  AverageCPC?: number | null | null,
+  MinImpressionsPerWeek?: string | null | null,
+  MaxImpressionsPerWeek?: string | null | null,
+  CTR?: number | null | null,
+  MinTotalCostPerWeek?: number | null | null,
+  MaxTotalCostPerWeek?: number | null | null,
+  CurrencyCode?: string | null | null,
+  MatchType?: string | null | null,
+  EstimatedMinBid?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEstimatedPositionByKeywordIds
+
+`adInsight.listEstimatedPositionByKeywordIds`
+
+Gets the estimated position in the search results if the specified bid value had been used for the keywords in the last 7 days. In addition, the operation provides estimates of clicks, average cost per click (CPC), and impressions that the keywords could have generated with the estimated bid. The estimates are based on the last 7 days of performance data, and not a prediction or guarantee of future performance.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listEstimatedPositionByKeywordIds({
+	KeywordIds: ['844560123'],
+	MaxBid: 1.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `KeywordIds` | `string[] \| null` | No | An array of identifiers of the keywords for which you want to get the estimated position in the search results, based on the specified bid value. You may specify a maximum of 1,000 keyword identifiers. |
+| `MaxBid` | `number \| null` | No | The maximum bid value to use to determine the estimated position in the search results. You must specify the bid value in the currency of the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordEstimatedPositions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordEstimatedPositions full type">
+
+```text
+(
+  {
+    KeywordId?: string | null | null,
+    KeywordEstimatedPosition?: {
+      Keyword?: string | null | null,
+      EstimatedPositions?: (
+        {
+          MatchType?: string | null | null,
+          MinClicksPerWeek?: number | null | null,
+          MaxClicksPerWeek?: number | null | null,
+          AverageCPC?: number | null | null,
+          MinImpressionsPerWeek?: string | null | null,
+          MaxImpressionsPerWeek?: string | null | null,
+          CTR?: number | null | null,
+          MinTotalCostPerWeek?: number | null | null,
+          MaxTotalCostPerWeek?: number | null | null,
+          CurrencyCode?: string | null | null,
+          EstimatedAdPosition?: number | null | null
+        } | null
+      )[] | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEstimatedPositionByKeywords
+
+`adInsight.listEstimatedPositionByKeywords`
+
+Gets the estimated position in the search results if the specified bid value would be used for the specified keywords. In addition, the operation provides estimates of clicks, average cost per click (CPC), and impressions that the keywords could be generated with the estimated bid. The estimates are not a prediction or guarantee of future performance.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listEstimatedPositionByKeywords({
+	Keywords: ['waterproof trail running shoes'],
+	MaxBid: 1.5,
+	Language: 'English',
+	LocationIds: ['995001115'],
+	CurrencyCode: 'USD',
+	MatchTypes: ['Exact'],
+	CampaignId: '804003141',
+	AdGroupId: '1351079986',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Keywords` | `string[] \| null` | No | An array of keywords for which you want to get the estimated position in the search results, based on the specified bid value. You may specify a maximum of 1,000 keywords and each keyword can contains a maximum of 100 characters. |
+| `MaxBid` | `number \| null` | No | The maximum bid value to use to determine the estimated position in the search results. |
+| `Language` | `string \| null` | No | The language used in parallel with location identifiers for estimating the position. The language must be supported in each of the locations that you specify in LocationIds. For possible language values, see Ad Languages. |
+| `LocationIds` | `string[] \| null` | No | The identifier or identifiers of the geographical locations to use for estimating the position. All of the locations must support the language specified in the Language element. |
+| `CurrencyCode` | `AED \| ALL \| AMD \| ARS \| AUD \| AZM \| BGL \| BHD \| BND \| BOB \| BRL \| BYB \| BZD \| CAD \| CHF \| CLP \| CNY \| COP \| CRC \| CZK \| DOP \| DKK \| DZD \| EEK \| EGP \| EUR \| GBP \| GEL \| GTQ \| HKD \| HNL \| HRK \| HUF \| IDR \| ILS \| INR \| IQD \| IRR \| ISK \| JMD \| JOD \| JPY \| KES \| KGS \| KRW \| KWD \| KZT \| LBP \| LTL \| LVL \| LYD \| MAD \| MKD \| MOP \| MNT \| MVR \| MXN \| MYR \| NIO \| NOK \| NZD \| OMR \| PAB \| PEN \| PHP \| PKR \| PLN \| PYG \| QAR \| ROL \| RUR \| SAR \| SEK \| SGD \| SIT \| SKK \| SYP \| THB \| TND \| TRY \| TTD \| TWD \| UAH \| USD \| UYU \| UZS \| VEF \| YER \| VND \| YUN \| ZAR \| ZWD \| UNSPECIFY \| null` | No | The ISO code for the monetary unit to use to calculate the cost estimates and suggested bid value. If not set, the service determines the currency from the account specified in the *CustomerAccountId* header element. If neither *Currency* or *CustomerAccountId* is set, the service uses USD. |
+| `MatchTypes` | `(Exact \| Phrase \| Broad \| Aggregate \| null)[] \| null` | No | An array of unique match types for which you want to get estimates. You may not specify the Content match type. |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign that owns the ad group specified in *AdGroupId*. If you do not specify an ad group, the campaign's performance data is used to help determine how well the keyword might perform in the context of the campaign. |
+| `AdGroupId` | `string \| null` | No | The identifier of the ad group whose performance data is used to help determine how well the keyword might perform in the context of the ad group. Specifying an ad group helps improve the accuracy of the suggested position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordEstimatedPositions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordEstimatedPositions full type">
+
+```text
+(
+  {
+    Keyword?: string | null | null,
+    EstimatedPositions?: (
+      {
+        MatchType?: string | null | null,
+        MinClicksPerWeek?: number | null | null,
+        MaxClicksPerWeek?: number | null | null,
+        AverageCPC?: number | null | null,
+        MinImpressionsPerWeek?: string | null | null,
+        MaxImpressionsPerWeek?: string | null | null,
+        CTR?: number | null | null,
+        MinTotalCostPerWeek?: number | null | null,
+        MaxTotalCostPerWeek?: number | null | null,
+        CurrencyCode?: string | null | null,
+        EstimatedAdPosition?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeywordCategories
+
+`adInsight.listKeywordCategories`
+
+Gets the keyword categories to which the specified keywords belong.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listKeywordCategories({
+	Keywords: ['waterproof trail running shoes'],
+	Language: 'English',
+	PublisherCountry: 'US',
+	MaxCategories: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Keywords` | `string[] \| null` | No | An array of keywords for which you want to determine the possible keyword categories that each keyword belongs to. The array can contain a maximum of 1,000 keywords, and each keyword can contain a maximum of 100 characters. |
+| `Language` | `string \| null` | No | The language in which the keywords are written. You must set this element to English. |
+| `PublisherCountry` | `string \| null` | No | The country code of the country/region to use as the source of the category data. You must set this element to US. |
+| `MaxCategories` | `number \| null` | No | The number of categories to include in the results. The maximum number of categories that you can request is 5. The default is 5. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Result full type">
+
+```text
+(
+  {
+    Keyword?: string | null | null,
+    KeywordCategories?: (
+      {
+        Category?: string | null | null,
+        ConfidenceScore?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeywordDemographics
+
+`adInsight.listKeywordDemographics`
+
+Gets the age and gender of users who have searched for the specified keywords.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listKeywordDemographics({
+	Keywords: ['waterproof trail running shoes'],
+	Language: 'English',
+	PublisherCountry: 'US',
+	Device: ['Smartphones'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Keywords` | `string[] \| null` | No | An array of keywords for which you want to get demographics data. The data is also broken out by device type. The array can contain a maximum of 1,000 keywords, and each keyword can contain a maximum of 100 characters. |
+| `Language` | `string \| null` | No | The language in which the keywords are written. For possible values, see Ad Languages. |
+| `PublisherCountry` | `string \| null` | No | The country code of the country/region to use as the source of the demographics data. The country/region that you specify must support the language specified in the *Language* element. For possible values, see Ad Languages. |
+| `Device` | `string[] \| null` | No | An array of devices for which you want to get demographics data. Supported device types include the following: Computers, NonSmartphones, Smartphones, Tablets. The default is Computers. If available the response only includes keyword demographics data for the device types that you specify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordDemographicResult` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordDemographicResult full type">
+
+```text
+(
+  {
+    Keyword?: string | null | null,
+    KeywordDemographics?: (
+      {
+        Device?: string | null | null,
+        EighteenToTwentyFour?: number | null | null,
+        TwentyFiveToThirtyFour?: number | null | null,
+        ThirtyFiveToFourtyNine?: number | null | null,
+        FiftyToSixtyFour?: number | null | null,
+        SixtyFiveAndAbove?: number | null | null,
+        AgeUnknown?: number | null | null,
+        Female?: number | null | null,
+        Male?: number | null | null,
+        GenderUnknown?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeywordIdeaCategories
+
+`adInsight.listKeywordIdeaCategories`
+
+Gets the list of keyword idea categories. You can use the *CategoryId* element of a KeywordCategory as a part of the CategorySearchParameter when calling the GetKeywordIdeas operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listKeywordIdeaCategories({ customerId: '251873421' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordIdeaCategories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordIdeaCategories full type">
+
+```text
+(
+  {
+    CategoryId?: string | null | null,
+    CategoryName?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeywordIdeas
+
+`adInsight.listKeywordIdeas`
+
+Gets the list of keyword ideas. Suggests new ad groups and keywords based on your existing keywords, website, and product category. You can also request historical statistics for keywords e.g., monthly searches, competition, average CPC, and ad impression share. You can use the returned suggested keyword bids as input to the GetKeywordTrafficEstimates operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listKeywordIdeas({
+	ExpandIdeas: true,
+	IdeaAttributes: ['Keyword', 'Competition', 'MonthlySearchCounts', 'SuggestedBid'],
+	SearchParameters: [{
+		Type: 'QuerySearchParameter',
+		Queries: ['trail running shoes'],
+	}, {
+		Type: 'LanguageSearchParameter',
+		Languages: [{ Type: 'LanguageCriterion', Language: 'English' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ExpandIdeas` | `boolean \| null` | No | Determines whether you want new keyword ideas, or if you only want keyword attributes for the set of keywords that you specified in the *SearchParameters* list. If you set this element false, the QuerySearchParameter object must be included in the *SearchParameters* list. |
+| `IdeaAttributes` | `(AdGroupId \| AdGroupName \| Keyword \| Source \| MonthlySearchCounts \| SuggestedBid \| Competition \| Relevance \| AdImpressionShare \| null)[] \| null` | No | The keyword idea attributes that you want included in the response e.g., *Keyword*, *Competition*, *MonthlySearchCounts*, and *SuggestedBid*. The *Competition* attribute is required. |
+| `SearchParameters` | `object[] \| null` | No | The search parameters define your criteria and filters for the requested keyword ideas. Do not try to instantiate a SearchParameter. |
+
+<AccordionGroup>
+<Accordion title="SearchParameters full type">
+
+```text
+(
+  {
+    Segment?: Day | Week | Month | Quarter | DayOfWeek | Device | null,
+    Type?: AuctionSegmentSearchParameter | null
+  } | {
+    CategoryId?: string | null,
+    Type?: CategorySearchParameter | null
+  } | {
+    CompetitionLevels?: (Low | Medium | High | null)[] | null,
+    Type?: CompetitionSearchParameter | null
+  } | {
+    StartDate?: {
+      Day?: number | null,
+      Month?: number | null,
+      Year?: number | null
+    } | null,
+    EndDate?: {
+      Day?: number | null,
+      Month?: number | null,
+      Year?: number | null
+    } | null,
+    Type?: DateRangeSearchParameter | null
+  } | {
+    Device?: {
+      DeviceName?: string | null,
+      Type?: DeviceCriterion | null
+    } | null,
+    Type?: DeviceSearchParameter | null
+  } | {
+    ExcludeAccountKeywords?: boolean | null,
+    Type?: ExcludeAccountKeywordsSearchParameter | null
+  } | {
+    Included?: (
+      {
+        Id?: string | null,
+        Text?: string | null,
+        MatchType?: Exact | Phrase | Broad | Aggregate | null
+      } | null
+    )[] | null,
+    Excluded?: (
+      {
+        Id?: string | null,
+        Text?: string | null,
+        MatchType?: Exact | Phrase | Broad | Aggregate | null
+      } | null
+    )[] | null,
+    Type?: IdeaTextSearchParameter | null
+  } | {
+    Minimum?: number | null,
+    Maximum?: number | null,
+    Type?: ImpressionShareSearchParameter | null
+  } | {
+    Languages?: (
+      {
+        Language?: string | null,
+        Type?: LanguageCriterion | null
+      } | null
+    )[] | null,
+    Type?: LanguageSearchParameter | null
+  } | {
+    Locations?: (
+      {
+        LocationId?: string | null,
+        Type?: LocationCriterion | null
+      } | null
+    )[] | null,
+    Type?: LocationSearchParameter | null
+  } | {
+    Network?: {
+      Network?: OwnedAndOperatedAndSyndicatedSearch | OwnedAndOperatedOnly | SyndicatedSearchOnly | null,
+      Type?: NetworkCriterion | null
+    } | null,
+    Type?: NetworkSearchParameter | null
+  } | {
+    Queries?: string[] | null,
+    Type?: QuerySearchParameter | null
+  } | {
+    Minimum?: string | null,
+    Maximum?: string | null,
+    Type?: SearchVolumeSearchParameter | null
+  } | {
+    Minimum?: number | null,
+    Maximum?: number | null,
+    Type?: SuggestedBidSearchParameter | null
+  } | {
+    Url?: string | null,
+    Type?: UrlSearchParameter | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordIdeas` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordIdeas full type">
+
+```text
+(
+  {
+    Keyword?: string | null | null,
+    AdGroupId?: string | null | null,
+    AdGroupName?: string | null | null,
+    Source?: string | null | null,
+    MonthlySearchCounts?: string[] | null | null,
+    SuggestedBid?: number | null | null,
+    Competition?: string | null | null,
+    Relevance?: number | null | null,
+    AdImpressionShare?: number | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeywordLocations
+
+`adInsight.listKeywordLocations`
+
+Gets the geographical locations of users who have searched for the specified keywords.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listKeywordLocations({
+	Keywords: ['waterproof trail running shoes'],
+	Language: 'English',
+	PublisherCountry: 'US',
+	Device: ['Smartphones'],
+	Level: 1,
+	ParentCountry: 'US',
+	MaxLocations: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Keywords` | `string[] \| null` | No | An array of keywords for which you want to get geographical location information. The data is also broken out by device type. The array can contain a maximum of 1,000 keywords, and each keyword can contain a maximum of 100 characters. |
+| `Language` | `string \| null` | No | The language in which the keywords are written. For possible values, see Ad Languages. |
+| `PublisherCountry` | `string \| null` | No | The country code of the country/region to use as the source of the location data. The country/region that you specify must support the language specified in the *Language* element. For possible values, see Ad Languages. |
+| `Device` | `string[] \| null` | No | An array of devices for which you want to get geographical location information. Supported device types include the following: Computers, NonSmartphones, Smartphones, Tablets. The default is Computers. |
+| `Level` | `number \| null` | No | The level at which to aggregate the geographical location data. The following are the possible values: 0 - Country 1 - State/Province 2 - Metropolitan area 3 - City The default value is 1 (State/Province). |
+| `ParentCountry` | `string \| null` | No | The country/region from which the search originated. For possible values, see Geographical Location Codes. The default is US. |
+| `MaxLocations` | `number \| null` | No | The maximum number of locations to return. You can request a maximum of 10 locations. The default value is 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordLocationResult` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordLocationResult full type">
+
+```text
+(
+  {
+    Keyword?: string | null | null,
+    KeywordLocations?: (
+      {
+        Device?: string | null | null,
+        Location?: string | null | null,
+        Percentage?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeywordOpportunities
+
+`adInsight.listKeywordOpportunities`
+
+Gets a list of keyword suggestions that are relevant to the specified ad group. The keyword suggestion also includes a suggested bid value.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listKeywordOpportunities({ AdGroupId: '1351079986', CampaignId: '804003141', OpportunityType: 'BroadMatch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AdGroupId` | `string \| null` | No | The identifier of the ad group to get keyword suggestions for. The following restrictions apply to the specified ad group: - Its language must be set to English. - Its distribution medium must include Search. - It should contain keywords and ads. |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign that owns the specified ad group. If the *CampaignId* element is nil or empty, then the *AdGroupId* must also be nil or empty, and the operation will return all keyword opportunities for the account. |
+| `OpportunityType` | `string \| null` | No | Determines the type or types of keyword opportunities that you want. You may include multiple values as flags. How you specify multiple flags depends on the programming language that you use. For example, C# treats these values as flag values and Java treats them as an array of strings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Opportunities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Opportunities full type">
+
+```text
+(
+  {
+    AdGroupId?: string | null | null,
+    CampaignId?: string | null | null,
+    AdGroupName?: string | null | null,
+    CampaignName?: string | null | null,
+    MatchType?: number | null | null,
+    SuggestedKeyword?: string | null | null,
+    SuggestedBid?: number | null | null,
+    MonthlySearches?: string | null | null,
+    Competition?: number | null | null,
+    EstimatedIncreaseInClicks?: number | null | null,
+    EstimatedIncreaseInCost?: number | null | null,
+    EstimatedIncreaseInImpressions?: string | null | null,
+    OpportunityKey?: string | null | null,
+    Type?: string | null | null,
+    ClickShare?: number | null | null,
+    AverageCTR?: number | null | null,
+    AverageCPC?: number | null | null,
+    ReferenceKeywordId?: string | null | null,
+    ReferenceKeywordBid?: number | null | null,
+    ReferenceKeywordMatchType?: number | null | null,
+    ImpressionShare?: number | null | null,
+    SearchQueryKPIs?: (
+      {
+        SearchQuery?: string | null | null,
+        Impressions?: string | null | null,
+        Clicks?: number | null | null,
+        SRPV?: string | null | null,
+        AverageCTR?: number | null | null
+      } | null
+    )[] | null | null
+  } | {
+    AdGroupId?: string | null | null,
+    CampaignId?: string | null | null,
+    AdGroupName?: string | null | null,
+    CampaignName?: string | null | null,
+    MatchType?: number | null | null,
+    SuggestedKeyword?: string | null | null,
+    SuggestedBid?: number | null | null,
+    MonthlySearches?: string | null | null,
+    Competition?: number | null | null,
+    EstimatedIncreaseInClicks?: number | null | null,
+    EstimatedIncreaseInCost?: number | null | null,
+    EstimatedIncreaseInImpressions?: string | null | null,
+    OpportunityKey?: string | null | null,
+    Type?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeywordTrafficEstimates
+
+`adInsight.listKeywordTrafficEstimates`
+
+Provides traffic estimates for keywords e.g., average CPC, average position, clicks, CTR, impressions, and total cost. As input you provide the bid, language, location, and network, with optional campaign budget and negative keyword filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listKeywordTrafficEstimates({
+	CampaignEstimators: [{
+		DailyBudget: 50,
+		Criteria: [{ Type: 'LocationCriterion' }],
+		AdGroupEstimators: [{
+			MaxCpc: 1.5,
+			KeywordEstimators: [{
+				Keyword: { Text: 'waterproof trail running shoes', MatchType: 'Exact' },
+				MaxCpc: 1.5,
+			}],
+		}],
+		NegativeKeywords: [{ Text: 'free', MatchType: 'Exact' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CampaignEstimators` | `object[] \| null` | No | Defines your campaign, ad group, and keyword level criteria and filters for the requested keyword traffic estimates. |
+
+<AccordionGroup>
+<Accordion title="CampaignEstimators full type">
+
+```text
+(
+  {
+    CampaignId?: string | null,
+    DailyBudget?: number | null,
+    Criteria?: (
+      {
+        DeviceName?: string | null,
+        Type?: DeviceCriterion | null
+      } | {
+        Language?: string | null,
+        Type?: LanguageCriterion | null
+      } | {
+        LocationId?: string | null,
+        Type?: LocationCriterion | null
+      } | {
+        Network?: OwnedAndOperatedAndSyndicatedSearch | OwnedAndOperatedOnly | SyndicatedSearchOnly | null,
+        Type?: NetworkCriterion | null
+      } | null
+    )[] | null,
+    AdGroupEstimators?: (
+      {
+        AdGroupId?: string | null,
+        MaxCpc?: number | null,
+        KeywordEstimators?: (
+          {
+            Keyword?: {
+              Id?: string | null,
+              Text?: string | null,
+              MatchType?: Exact | Phrase | Broad | Aggregate | null
+            } | null,
+            MaxCpc?: number | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    NegativeKeywords?: (
+      {
+        Id?: string | null,
+        Text?: string | null,
+        MatchType?: Exact | Phrase | Broad | Aggregate | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignEstimates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="CampaignEstimates full type">
+
+```text
+(
+  {
+    CampaignId?: string | null | null,
+    AdGroupEstimates?: (
+      {
+        AdGroupId?: string | null | null,
+        KeywordEstimates?: (
+          {
+            Keyword?: {
+              Id?: string | null | null,
+              Text?: string | null | null,
+              MatchType?: string | null | null
+            } | null | null,
+            Minimum?: {
+              Impressions?: number | null | null,
+              Clicks?: number | null | null,
+              TotalCost?: number | null | null,
+              Ctr?: number | null | null,
+              AverageCpc?: number | null | null,
+              AveragePosition?: number | null | null
+            } | null | null,
+            Maximum?: {
+              Impressions?: number | null | null,
+              Clicks?: number | null | null,
+              TotalCost?: number | null | null,
+              Ctr?: number | null | null,
+              AverageCpc?: number | null | null,
+              AveragePosition?: number | null | null
+            } | null | null
+          } | null
+        )[] | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecommendations
+
+`adInsight.listRecommendations`
+
+Lists the opportunities of one `RecommendationType` (for example `ResponsiveSearchAdsOpportunity`) for a campaign (`CampaignId`) or one of its ad groups (`AdGroupId`); with neither, for the whole account. Returns up to 2,000 `Recommendations`.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listRecommendations({ CampaignId: '804003141', AdGroupId: '1351079986', RecommendationType: 'RESPONSIVE_SEARCH_AD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign that owns the ad group specified in the *AdGroupId* element. If this element is nil or empty, then the *AdGroupId* must also be nil or empty, and the operation will return all opportunities of a certain recommendation type for the account. |
+| `AdGroupId` | `string \| null` | No | The identifier of the ad group for which you want to determine responsive search ads opportunities. If this element is nil or empty, the operation will return all opportunities of certain recommendation type for the specified campaign. |
+| `RecommendationType` | `string \| null` | No | The identifier of the recommendation type that you want to get. This element can't be nil or empty. One recommendation type per request, e.g., *ResponsiveSearchAdsOpportunity*. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Recommendations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Recommendations full type">
+
+```text
+(
+  {
+    AccountId?: string | null | null,
+    CampaignId?: string | null | null,
+    AdGroupId?: string | null | null,
+    RecommendationType?: string | null | null,
+    RecommendationId?: string | null | null,
+    RecommendationHash?: string | null | null,
+    CurrentClicks?: string | null | null,
+    EstimatedIncreaseInClicks?: string | null | null,
+    CurrentCost?: number | null | null,
+    EstimatedIncreaseInCost?: number | null | null,
+    CurrentImpressions?: string | null | null,
+    EstimatedIncreaseInImpressions?: string | null | null,
+    CurrentConversions?: string | null | null,
+    EstimatedIncreaseInConversions?: string | null | null,
+    Type?: string | null | null
+  } | {
+    AccountId?: string | null | null,
+    CampaignId?: string | null | null,
+    AdGroupId?: string | null | null,
+    RecommendationType?: string | null | null,
+    RecommendationId?: string | null | null,
+    RecommendationHash?: string | null | null,
+    CurrentClicks?: string | null | null,
+    EstimatedIncreaseInClicks?: string | null | null,
+    CurrentCost?: number | null | null,
+    EstimatedIncreaseInCost?: number | null | null,
+    CurrentImpressions?: string | null | null,
+    EstimatedIncreaseInImpressions?: string | null | null,
+    CurrentConversions?: string | null | null,
+    EstimatedIncreaseInConversions?: string | null | null,
+    Type?: string | null | null,
+    SuggestedAd?: {
+      Headlines?: string[] | null | null,
+      Descriptions?: string[] | null | null,
+      Path1?: string | null | null,
+      Path2?: string | null | null,
+      FinalUrl?: string | null | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTextAssetSuggestionsByFinalUrls
+
+`adInsight.listTextAssetSuggestionsByFinalUrls`
+
+Suggests headline and description text assets for up to 5 landing pages (`FinalUrls`). Returns `TextAssetSuggestions` per URL; URLs that fail come back in `PartialErrors`.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.listTextAssetSuggestionsByFinalUrls({
+	FinalUrls: ['https://www.contoso.com/trail-running-shoes'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `FinalUrls` | `string[] \| null` | No | The last or final URL where a user is ultimately taken, whether or not the click to final URL path included any redirects. The maximum array limit of FinalUrls for each request is 5. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TextAssetSuggestions` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TextAssetSuggestions full type">
+
+```text
+(
+  {
+    FinalUrl?: string | null | null,
+    TextAssets?: string[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    ErrorCode?: string | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveRecommendations
+
+`adInsight.retrieveRecommendations`
+
+Retrieves the account's available recommendations of the given `RecommendationTypes` (ADD_BROAD_MATCH_KEYWORD, CAMPAIGN_BUDGET, KEYWORD, REMOVE_CONFLICTING_NEGATIVE_KEYWORD, RESPONSIVE_SEARCH_AD, RESPONSIVE_SEARCH_AD_ASSET), up to `MaxCount` (all when unset).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.retrieveRecommendations({
+	RecommendationTypes: ['RESPONSIVE_SEARCH_AD'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `MaxCount` | `number \| null` | No | The max number of returned recommendations. The default value is *null*. If *MaxCount* is null or 0, it returns all available recommendations. Optional. |
+| `RecommendationTypes` | `string[] \| null` | No | The recommendation type names: ADD_BROAD_MATCH_KEYWORD, CAMPAIGN_BUDGET, KEYWORD, REMOVE_CONFLICTING_NEGATIVE_KEYWORD, RESPONSIVE_SEARCH_AD, or RESPONSIVE_SEARCH_AD_ASSET. Required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Recommendations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Recommendations full type">
+
+```text
+(
+  {
+    AccountId?: string | null | null,
+    CampaignId?: string | null | null,
+    AdGroupId?: string | null | null,
+    RecommendationType?: string | null | null,
+    RecommendationId?: string | null | null,
+    RecommendationHash?: string | null | null,
+    CurrentClicks?: string | null | null,
+    EstimatedIncreaseInClicks?: string | null | null,
+    CurrentCost?: number | null | null,
+    EstimatedIncreaseInCost?: number | null | null,
+    CurrentImpressions?: string | null | null,
+    EstimatedIncreaseInImpressions?: string | null | null,
+    CurrentConversions?: string | null | null,
+    EstimatedIncreaseInConversions?: string | null | null,
+    Type?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAutoApplyOptInStatus
+
+`adInsight.setAutoApplyOptInStatus`
+
+Set the auto-apply recommendations opt-in status for a single account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.setAutoApplyOptInStatus({
+	AutoApplyOptInStatusInputs: ['OptIn'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AutoApplyOptInStatusInputs` | `string[] \| null` | No | A string array which identifies auto-apply opt-in status of the given recommendation types in the request. Duplicated input keys are not allowed in the same call. This field includes the list of recommendation types with the auto-apply opt-in status to be specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    ErrorCode?: string | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestKeywordsForUrl
+
+`adInsight.suggestKeywordsForUrl`
+
+Suggests the possible keywords for the content located at the specified URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.suggestKeywordsForUrl({
+	Url: 'https://www.contoso.com/trail-running-shoes',
+	Language: 'English',
+	MaxKeywords: 10,
+	MinConfidenceScore: 1.5,
+	ExcludeBrand: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Url` | `string \| null` | No | The URL of the webpage to scan for possible keywords. The URL can contain a maximum of 2,000 characters. |
+| `Language` | `string \| null` | No | The language used by the website. For possible values, see Ad Languages. The default is English. |
+| `MaxKeywords` | `number \| null` | No | A positive integer value that specifies the maximum number of keywords to return. The maximum value that you can specify is 800. The default is 10. |
+| `MinConfidenceScore` | `number \| null` | No | A filter value that limits the keywords that the service returns to those that have a confidence score that is greater than or equal to the specified score. For example, you can specify that you want the operation to return only keywords that have a confidence score of at least 80 percent (0.8). |
+| `ExcludeBrand` | `boolean \| null` | No | A value that determines whether the results exclude brand keywords. To exclude brand keywords in the result, set to true. The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Keywords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Keywords full type">
+
+```text
+(
+  {
+    SuggestedKeyword?: string | null | null,
+    ConfidenceScore?: number | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestKeywordsFromExistingKeywords
+
+`adInsight.suggestKeywordsFromExistingKeywords`
+
+Suggests keywords that could perform better than the specified keywords.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.suggestKeywordsFromExistingKeywords({
+	Keywords: ['waterproof trail running shoes'],
+	Language: 'English',
+	PublisherCountries: ['US'],
+	MaxSuggestionsPerKeyword: 10,
+	SuggestionType: 10,
+	RemoveDuplicates: true,
+	ExcludeBrand: true,
+	AdGroupId: '1351079986',
+	CampaignId: '804003141',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Keywords` | `string[] \| null` | No | An array of keywords for which you want to get suggested keywords that could perform better. The array can contain a maximum of 1,000 keywords, and each keyword can contain a maximum of 100 characters. |
+| `Language` | `string \| null` | No | The language in which the keyword is written. Possible case-sensitive values are *English*, *French*, and *German*. See the Remarks section below for a list of providers that are supported for each language. The default is English. |
+| `PublisherCountries` | `string[] \| null` | No | The country codes of the countries/regions to use as the source of data for determining the suggested keywords. You can specify one or more country codes. Each country/region that you specify must support the language that you specified in the *Language* element. |
+| `MaxSuggestionsPerKeyword` | `number \| null` | No | The maximum number of keyword suggestions to return per specified keyword. If *SuggestionType* is set to 4, you can request a maximum of 200 suggestions per keyword; otherwise the maximum suggestions that you can request is 100. The default is 50. |
+| `SuggestionType` | `number \| null` | No | The provider to use to generate the keyword suggestions. For a list of possible providers, the language and country/region restrictions of each provider, and the default provider by country/region, see the Remarks section below. |
+| `RemoveDuplicates` | `boolean \| null` | No | A Boolean value that determines whether to remove duplicate keywords from the list of suggested keywords. To remove duplicates, set to true. The default is false. |
+| `ExcludeBrand` | `boolean \| null` | No | A value that determines whether the results exclude brand keywords. To exclude brand keywords in the result, set to true. The default is false. |
+| `AdGroupId` | `string \| null` | No | The identifier of the ad group for suggested keywords. This element is not yet supported and may be used to influence keyword suggestions in a future release |
+| `CampaignId` | `string \| null` | No | The identifier of the campaign for suggested keywords. This element is not yet supported and may be used to influence keyword suggestions in a future release |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeywordSuggestions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="KeywordSuggestions full type">
+
+```text
+(
+  {
+    Keyword?: string | null | null,
+    SuggestionsAndConfidence?: (
+      {
+        SuggestedKeyword?: string | null | null,
+        ConfidenceScore?: number | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tagRecommendations
+
+`adInsight.tagRecommendations`
+
+Notifies Microsoft Advertising that the specific recommendation to create responsive search ads should be tagged as *applied* or *dismissed*. The dismissed recommendations won't be surfaced to users when calling *GetRecommendations* in the next 30 days.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.adInsight.tagRecommendations({
+	RecommendationType: 'RESPONSIVE_SEARCH_AD',
+	RecommendationsInfo: [{ Type: 'RSARecommendationInfo', RecommendationId: '430664624', RecommendationHash: '5b1f0c6a2e9d4c3b' }],
+	Lable: 'applied',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `RecommendationType` | `string \| null` | No | The identifier of the recommendation type that you have applied. This element cannot be nil or empty. One specific recommendation type per request, e.g., *ResponsiveSearchAdsOpportunity*. |
+| `RecommendationsInfo` | `object[] \| null` | No | The information for an individual recommendation. Duplicate *RecommendationInfo* (*RecommendationId*) will be returned as *DuplicateRecommendationInfo* error. You may specify a maximum of 100 input elements. |
+| `Lable` | `string \| null` | No | The value must be set to either *applied* or *dismissed* |
+
+<AccordionGroup>
+<Accordion title="RecommendationsInfo full type">
+
+```text
+(
+  {
+    RecommendationId?: string | null,
+    RecommendationHash?: string | null,
+    Type?: RSARecommendationInfo | null,
+    AdId?: string | null
+  } | {
+    RecommendationId?: string | null,
+    RecommendationHash?: string | null,
+    Type?: RecommendationInfo | RecommendationInfoBase | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    Code?: number | null | null,
+    ErrorCode?: string | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Message?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

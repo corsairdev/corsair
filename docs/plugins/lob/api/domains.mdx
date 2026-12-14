@@ -1,0 +1,169 @@
+---
+title: "Lob API: Domains"
+sidebarTitle: "Domains"
+description: "Lob API reference for Domains: 4 `lob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`domains.create`
+
+Register a custom domain for short links
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.domains.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | A domain you own, such as lob.st. |
+| `error_redirect_link` | `string` | No | Where unknown short links redirect. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `error_redirect_link` | `string \| null` | No | — |
+| `status` | `string \| null` | No | configured or not_configured. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Permanently delete a short-link domain; its links stop resolving
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.domains.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The domain's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Read one short-link domain, including whether its DNS is configured
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.domains.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The domain's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `error_redirect_link` | `string \| null` | No | — |
+| `status` | `string \| null` | No | configured or not_configured. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`domains.list`
+
+Page through short-link domains
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
+| `before` | `string` | No | Cursor from previous_url: rows before this one. |
+| `after` | `string` | No | Cursor from next_url: rows after this one. |
+| `status` | `configured \| not_configured` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
+| `previous_url` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  domain?: string | null,
+  error_redirect_link?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  object?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

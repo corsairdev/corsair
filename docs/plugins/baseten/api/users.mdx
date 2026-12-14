@@ -1,0 +1,283 @@
+---
+title: "Baseten API: Users"
+sidebarTitle: "Users"
+description: "Baseten API reference for Users: 5 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Gets a user by ID. Returns info about a user in the caller's workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.users.get({ user_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| null` | No | Unique identifier for the user |
+| `email` | `string \| null \| null` | No | Email address of the user |
+| `name` | `string \| null \| null` | No | Display name of the user |
+| `workspace_name` | `string \| null \| null` | No | Name of the user's workspace |
+
+
+
+---
+
+## getAccess
+
+`users.getAccess`
+
+Gets a user's roles and the permissions they grant. Needs access.member.read for the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.users.getAccess({ user_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_type` | `string \| null` | No | Who holds a role. |
+| `subject_id` | `string \| null` | No | ID of the user or service account |
+| `subject_name` | `string \| null` | No | Name of the user or service account |
+| `assignments` | `object[] \| null` | No | Every role held: assigned to the user or service account, or to a directory group it is in, or held through organization or team membership |
+| `permissions` | `object[] \| null` | No | Every permission held, and where. Null until fine-grained authorization decides your organization's requests. |
+
+<AccordionGroup>
+<Accordion title="assignments full type">
+
+```text
+{
+  id?: string | null | null,
+  granted_via?: string | null,
+  role_id?: string | null,
+  role_name?: string | null,
+  subject_type?: string | null,
+  subject_id?: string | null,
+  subject_name?: string | null,
+  team_id?: string | null | null,
+  team_name?: string | null | null,
+  resource_sets?: {
+    all_of?: {
+      type?: string | null,
+      identifier?: string | null
+    }[] | null
+  }[] | null,
+  created_by?: string | null | null,
+  created_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  category?: string | null,
+  grants?: {
+    team_id?: string | null | null,
+    team_name?: string | null | null,
+    resource_set?: {
+      type?: string | null,
+      identifier?: string | null
+    }[] | null
+  }[] | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMe
+
+`users.getMe`
+
+Gets the authenticated user. Returns info about the user making the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.users.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| null` | No | Unique identifier for the user |
+| `email` | `string \| null \| null` | No | Email address of the user |
+| `name` | `string \| null \| null` | No | Display name of the user |
+| `workspace_name` | `string \| null \| null` | No | Name of the user's workspace |
+
+
+
+---
+
+## getMyAccess
+
+`users.getMyAccess`
+
+Gets your roles and the permissions they grant. Lists every role you hold: assigned to you or a directory group you're in, or held through organization and team membership. Users and service accounts can call it. Once fine-grained authorization decides your organization's requests, it needs access.self.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.users.getMyAccess({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_type` | `string \| null` | No | Who holds a role. |
+| `subject_id` | `string \| null` | No | ID of the user or service account |
+| `subject_name` | `string \| null` | No | Name of the user or service account |
+| `assignments` | `object[] \| null` | No | Every role held: assigned to the user or service account, or to a directory group it is in, or held through organization or team membership |
+| `permissions` | `object[] \| null` | No | Every permission held, and where. Null until fine-grained authorization decides your organization's requests. |
+
+<AccordionGroup>
+<Accordion title="assignments full type">
+
+```text
+{
+  id?: string | null | null,
+  granted_via?: string | null,
+  role_id?: string | null,
+  role_name?: string | null,
+  subject_type?: string | null,
+  subject_id?: string | null,
+  subject_name?: string | null,
+  team_id?: string | null | null,
+  team_name?: string | null | null,
+  resource_sets?: {
+    all_of?: {
+      type?: string | null,
+      identifier?: string | null
+    }[] | null
+  }[] | null,
+  created_by?: string | null | null,
+  created_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  category?: string | null,
+  grants?: {
+    team_id?: string | null | null,
+    team_name?: string | null | null,
+    resource_set?: {
+      type?: string | null,
+      identifier?: string | null
+    }[] | null
+  }[] | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists users in the workspace. Returns the workspace's members. Only actual joined members are returned; service accounts, invited users, and pending join requests are excluded.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `email` | `string \| null` | No | When set, returns only users with this exact email, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  user_id?: string | null,
+  email?: string | null | null,
+  name?: string | null | null,
+  workspace_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

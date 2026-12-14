@@ -113,7 +113,14 @@ export {
 	getManagedAccessToken,
 	type ManagedAccessTokenResult,
 	type ManagedAuthContext,
+	type ManagedKeyBuilderContext,
+	resolveManagedAccessToken,
 } from './managed-auth';
+export {
+	type ManagedCharge,
+	type ManagedChargeListener,
+	withManagedChargeListener,
+} from './managed-charges';
 export {
 	ManagedOAuthDeliveryError,
 	type ProcessManagedOAuthDeliveryOptions,
@@ -211,6 +218,7 @@ export type {
 	HubConfigInput,
 	HubConnectSessionInput,
 	HubConnectSessionResult,
+	HubConnectSessionSetup,
 	HubEnvironmentSlug,
 	HubListProjectConnectionsInput,
 	HubOAuthMode,

@@ -1,0 +1,424 @@
+---
+title: "SureContact API: Tags"
+sidebarTitle: "Tags"
+description: "SureContact API reference for Tags: 8 `surecontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SureContact API reference](/plugins/surecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContacts
+
+`tags.addContacts`
+
+Add multiple contacts to a tag. Contacts that already have the tag will be skipped. Maximum 10,000 contacts per request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.tags.addContacts({
+	tag_uuid: '550e8400-e29b-41d4-a716-446655440000',
+	contact_uuids: ['660e8400-e29b-41d4-a716-446655440001', '770e8400-e29b-41d4-a716-446655440002'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_uuid` | `string` | Yes | The UUID of the tag. |
+| `contact_uuids` | `string[]` | Yes | Array of contact UUIDs to add to the tag. Max 10,000 items. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    description?: string | null,
+    usage_count?: number | null,
+    archived_at?: string | null | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`tags.create`
+
+Create a new tag in the current workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.tags.create({ name: 'VIP Customer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the tag. Max 255 characters. |
+| `color` | `string \| null` | No | Hex color code for the tag. |
+| `description` | `string \| null` | No | Optional description for the tag. |
+| `slug` | `string` | No | The URL-friendly slug. Auto-generated from name if not provided. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    description?: string | null,
+    usage_count?: number | null,
+    archived_at?: string | null | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Permanently delete a tag. This will remove the tag from all contacts. This operation removes the selected record or association.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surecontact.api.tags.delete({ tag_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_uuid` | `string` | Yes | The UUID of the tag. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tags.get`
+
+Get details of a specific tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.tags.get({ tag_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_uuid` | `string` | Yes | The UUID of the tag. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    description?: string | null,
+    usage_count?: number | null,
+    archived_at?: string | null | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tags.list`
+
+Get all tags for the current workspace with optional search and sorting.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.tags.list({ per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search tags by name or slug. |
+| `archived` | `string` | No | Filter by archive status: "false" (default, active only), "true" (archived only), "all" (both). |
+| `sort` | `string` | No | Sort field. Allowed: name, slug, usage_count, created_at, updated_at. |
+| `direction` | `string` | No | Sort direction: asc or desc. Default: asc. |
+| `per_page` | `number` | No | Number of items per page. Default: 15. |
+| `page` | `number` | No | Page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    description?: string | null,
+    usage_count?: number | null,
+    archived_at?: string | null | null,
+    created_at?: string | null
+  }[] | null,
+  links?: {
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    per_page?: number | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContacts
+
+`tags.listContacts`
+
+Get all contacts that have this tag applied.
+
+**Risk:** `read`
+
+```ts
+await corsair.surecontact.api.tags.listContacts({ tag_uuid: '550e8400-e29b-41d4-a716-446655440000', per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_uuid` | `string` | Yes | The UUID of the tag. |
+| `per_page` | `number` | No | Number of items per page. Default: 15. |
+| `page` | `number` | No | Page number. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    phone?: string | null,
+    company?: string | null,
+    job_title?: string | null,
+    source?: string | null,
+    source_label?: string | null,
+    status?: string | null,
+    email_status?: string | null,
+    created_at?: string | null
+  }[] | null,
+  links?: {
+  } | null,
+  meta?: {
+    current_page?: number | null,
+    per_page?: number | null,
+    total?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeContacts
+
+`tags.removeContacts`
+
+Remove multiple contacts from a tag. Contacts that don't have the tag will be skipped. Maximum 10,000 contacts per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.tags.removeContacts({
+	tag_uuid: '550e8400-e29b-41d4-a716-446655440000',
+	contact_uuids: ['660e8400-e29b-41d4-a716-446655440001', '770e8400-e29b-41d4-a716-446655440002'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_uuid` | `string` | Yes | The UUID of the tag. |
+| `contact_uuids` | `string[]` | Yes | Array of contact UUIDs to remove from the tag. Max 10,000 items. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    description?: string | null,
+    usage_count?: number | null,
+    archived_at?: string | null | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tags.update`
+
+Update an existing tag's details.
+
+**Risk:** `write`
+
+```ts
+await corsair.surecontact.api.tags.update({ tag_uuid: '550e8400-e29b-41d4-a716-446655440000', name: 'Premium Customer', color: '#F59E0B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_uuid` | `string` | Yes | The UUID of the tag. |
+| `name` | `string \| null` | No | The name of the tag. Max 255 characters. |
+| `color` | `string \| null` | No | Hex color code for the tag. |
+| `description` | `string \| null` | No | Description for the tag. |
+| `slug` | `string` | No | The URL-friendly slug. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    uuid?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    description?: string | null,
+    usage_count?: number | null,
+    archived_at?: string | null | null,
+    created_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

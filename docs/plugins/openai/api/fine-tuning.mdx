@@ -1,0 +1,342 @@
+---
+title: "OpenAI API: Fine Tuning"
+sidebarTitle: "Fine Tuning"
+description: "OpenAI API reference for Fine Tuning: 6 `openai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenAI API reference](/plugins/openai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelJob
+
+`fineTuning.cancelJob`
+
+Cancel an in-progress fine-tuning job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openai.api.fineTuning.cancelJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `fine_tuning.job` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `model` | `string` | Yes | — |
+| `fine_tuned_model` | `string \| null` | No | — |
+| `status` | `validating_files \| queued \| running \| succeeded \| failed \| cancelled` | Yes | — |
+| `training_file` | `string` | Yes | — |
+| `validation_file` | `string \| null` | No | — |
+| `hyperparameters` | `Record<string, any>` | No | — |
+| `result_files` | `string[]` | No | — |
+| `trained_tokens` | `number \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createJob
+
+`fineTuning.createJob`
+
+Create a fine-tuning job
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.fineTuning.createJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `trainingFile` | `string` | Yes | — |
+| `validationFile` | `string` | No | — |
+| `hyperparameters` | `Record<string, any>` | No | — |
+| `suffix` | `string` | No | — |
+| `integrations` | `Record<string, any>[]` | No | — |
+| `seed` | `number` | No | — |
+| `method` | `Record<string, any>` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `fine_tuning.job` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `model` | `string` | Yes | — |
+| `fine_tuned_model` | `string \| null` | No | — |
+| `status` | `validating_files \| queued \| running \| succeeded \| failed \| cancelled` | Yes | — |
+| `training_file` | `string` | Yes | — |
+| `validation_file` | `string \| null` | No | — |
+| `hyperparameters` | `Record<string, any>` | No | — |
+| `result_files` | `string[]` | No | — |
+| `trained_tokens` | `number \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCheckpoints
+
+`fineTuning.listCheckpoints`
+
+List checkpoints for a fine-tuning job
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.fineTuning.listCheckpoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `first_id` | `string` | No | — |
+| `last_id` | `string` | No | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: fine_tuning.job.checkpoint,
+  created_at: number,
+  fine_tuned_model_checkpoint: string,
+  step_number: number,
+  metrics?: Record<string, number>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`fineTuning.listEvents`
+
+List events for a fine-tuning job
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.fineTuning.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: fine_tuning.job.event,
+  created_at: number,
+  level: string,
+  message: string,
+  data?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobs
+
+`fineTuning.listJobs`
+
+List fine-tuning jobs
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.fineTuning.listJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: fine_tuning.job,
+  created_at: number,
+  model: string,
+  fine_tuned_model?: string | null,
+  status: validating_files | queued | running | succeeded | failed | cancelled,
+  training_file: string,
+  validation_file?: string | null,
+  hyperparameters?: Record<string, any>,
+  result_files?: string[],
+  trained_tokens?: number | null,
+  error?: {
+    code: string,
+    message: string
+  } | null,
+  metadata?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveJob
+
+`fineTuning.retrieveJob`
+
+Retrieve a fine-tuning job
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.fineTuning.retrieveJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `fine_tuning.job` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `model` | `string` | Yes | — |
+| `fine_tuned_model` | `string \| null` | No | — |
+| `status` | `validating_files \| queued \| running \| succeeded \| failed \| cancelled` | Yes | — |
+| `training_file` | `string` | Yes | — |
+| `validation_file` | `string \| null` | No | — |
+| `hyperparameters` | `Record<string, any>` | No | — |
+| `result_files` | `string[]` | No | — |
+| `trained_tokens` | `number \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

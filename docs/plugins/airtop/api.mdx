@@ -1,0 +1,940 @@
+---
+title: "Airtop API reference"
+sidebarTitle: "API"
+description: "API reference for the Airtop plugin in Corsair: every `airtop.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Extraction
+
+### paginate
+
+`extraction.paginate`
+
+Collect information across pages with optional output schema and processing limits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airtop.api.extraction.paginate({
+	sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b',
+	windowId: '0334da2a-91b0-42c5-6156-76a5eba87430',
+	prompt: 'Collect the product names from the first two pages.',
+	configuration: { paginationMode: 'paginated' },
+	timeThresholdSeconds: 120,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `windowId` | `string` | Yes | — |
+| `clientRequestId` | `string` | No | — |
+| `costThresholdCredits` | `number` | No | — |
+| `timeThresholdSeconds` | `number` | No | — |
+| `prompt` | `string` | Yes | — |
+| `configuration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  outputSchema?: string,
+  paginationMode?: auto | paginated | infinite-scroll
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    modelResponse: string
+  },
+  meta: {
+    requestId?: string,
+    status: success | partial | failure,
+    usage: {
+      credits: number,
+      id: string
+    },
+    screenshots?: {
+      dataUrl?: string,
+      fileId?: string
+    }[]
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### query
+
+`extraction.query`
+
+Ask Airtop to extract fields from the current page.
+
+**Risk:** `read`
+
+```ts
+await corsair.airtop.api.extraction.query({ sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b', windowId: '0334da2a-91b0-42c5-6156-76a5eba87430', prompt: 'What is the page title?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `windowId` | `string` | Yes | — |
+| `clientRequestId` | `string` | No | — |
+| `costThresholdCredits` | `number` | No | — |
+| `timeThresholdSeconds` | `number` | No | — |
+| `prompt` | `string` | Yes | — |
+| `configuration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  outputSchema?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    modelResponse: string
+  },
+  meta: {
+    requestId?: string,
+    status: success | partial | failure,
+    usage: {
+      credits: number,
+      id: string
+    },
+    screenshots?: {
+      dataUrl?: string,
+      fileId?: string
+    }[]
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### scrape
+
+`extraction.scrape`
+
+Extract the title and text content from the current page.
+
+**Risk:** `read`
+
+```ts
+await corsair.airtop.api.extraction.scrape({ sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b', windowId: '0334da2a-91b0-42c5-6156-76a5eba87430' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `windowId` | `string` | Yes | — |
+| `clientRequestId` | `string` | No | — |
+| `costThresholdCredits` | `number` | No | — |
+| `timeThresholdSeconds` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    modelResponse: {
+      title: string,
+      scrapedContent: {
+        contentType: string,
+        text: string
+      },
+      selectedText?: string
+    }
+  },
+  meta: {
+    requestId?: string,
+    status: success | partial | failure,
+    usage: {
+      credits: number,
+      id: string
+    },
+    screenshots?: {
+      dataUrl?: string,
+      fileId?: string
+    }[]
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### screenshot
+
+`extraction.screenshot`
+
+Capture a browser viewport screenshot with inline image data.
+
+**Risk:** `read`
+
+```ts
+await corsair.airtop.api.extraction.screenshot({
+	sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b',
+	windowId: '0334da2a-91b0-42c5-6156-76a5eba87430',
+	configuration: {
+		screenshot: { format: 'base64', maxWidth: 1200 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `windowId` | `string` | Yes | — |
+| `clientRequestId` | `string` | No | — |
+| `costThresholdCredits` | `number` | No | — |
+| `timeThresholdSeconds` | `number` | No | — |
+| `configuration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  screenshot: {
+    format?: base64,
+    maxWidth?: number,
+    maxHeight?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    modelResponse: string
+  },
+  meta: {
+    requestId?: string,
+    status: success | partial | failure,
+    usage: {
+      credits: number,
+      id: string
+    },
+    screenshots?: {
+      dataUrl?: string,
+      fileId?: string
+    }[]
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### summarize
+
+`extraction.summarize`
+
+Summarize the currently displayed page with a billed Airtop AI request.
+
+**Risk:** `read`
+
+```ts
+await corsair.airtop.api.extraction.summarize({ sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b', windowId: '0334da2a-91b0-42c5-6156-76a5eba87430', prompt: 'Summarize the visible page.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `windowId` | `string` | Yes | — |
+| `clientRequestId` | `string` | No | — |
+| `costThresholdCredits` | `number` | No | — |
+| `timeThresholdSeconds` | `number` | No | — |
+| `prompt` | `string` | No | — |
+| `configuration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  outputSchema?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    modelResponse: string
+  },
+  meta: {
+    requestId?: string,
+    status: success | partial | failure,
+    usage: {
+      credits: number,
+      id: string
+    },
+    screenshots?: {
+      dataUrl?: string,
+      fileId?: string
+    }[]
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Sessions
+
+### create
+
+`sessions.create`
+
+Start a billed browser session with a configurable inactivity timeout.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airtop.api.sessions.create({
+	configuration: { timeoutMinutes: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configuration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  timeoutMinutes?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id: string,
+    status: string,
+    configuration: {
+    }
+  },
+  meta: {
+    requestId?: string
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`sessions.get`
+
+Get a browser session’s state and usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.airtop.api.sessions.get({ sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id: string,
+    status: string,
+    configuration: {
+    }
+  },
+  meta: {
+    requestId?: string
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`sessions.list`
+
+List browser sessions and return nextOffset, hasMore and the total count.
+
+**Risk:** `read`
+
+```ts
+await corsair.airtop.api.sessions.list({ status: 'running', offset: 0, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `awaitingCapacity \| initializing \| running \| ended \| completed \| cancelled \| all` | No | — |
+| `sessionIds` | `string[]` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    sessions?: {
+      id: string,
+      status: string,
+      configuration: {
+      }
+    }[],
+    pagination: {
+      nextOffset: number,
+      hasMore: boolean,
+      totalItems: number
+    }
+  },
+  meta: {
+    requestId?: string
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### terminate
+
+`sessions.terminate`
+
+End a browser session and close its windows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airtop.api.sessions.terminate({ sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Windows
+
+### close
+
+`windows.close`
+
+Close an open browser window.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airtop.api.windows.close({ sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b', windowId: '0334da2a-91b0-42c5-6156-76a5eba87430' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `windowId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`windows.create`
+
+Open a new window in a browser session, optionally preloaded with a webpage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airtop.api.windows.create({ sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b', url: 'https://example.com/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `url` | `string` | No | — |
+| `screenResolution` | `string` | No | — |
+| `waitUntil` | `load \| domContentLoaded \| domcontentloaded \| complete \| noWait` | No | — |
+| `waitUntilTimeoutSeconds` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    windowId: string
+  },
+  meta: {
+    requestId?: string
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`windows.get`
+
+Get one window’s identifier and target metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.airtop.api.windows.get({ sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b', windowId: '0334da2a-91b0-42c5-6156-76a5eba87430' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `windowId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    windowId: string
+  },
+  meta: {
+    requestId?: string
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`windows.list`
+
+List the IDs of windows open in a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.airtop.api.windows.list({ sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    windows?: {
+      windowId: string
+    }[]
+  },
+  meta: {
+    requestId?: string
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### navigate
+
+`windows.navigate`
+
+Load a webpage in a browser window with an optional wait condition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airtop.api.windows.navigate({
+	sessionId: '6aac6f73-bd89-4a76-ab32-5a6c422e8b0b',
+	windowId: '0334da2a-91b0-42c5-6156-76a5eba87430',
+	url: 'https://example.com/',
+	waitUntil: 'domContentLoaded',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+| `windowId` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `waitUntil` | `load \| domContentLoaded \| domcontentloaded \| complete \| noWait` | No | — |
+| `waitUntilTimeoutSeconds` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    success: boolean
+  },
+  meta: {
+    requestId?: string
+  },
+  errors?: {
+    message: string,
+    code?: string
+  }[],
+  warnings?: {
+    message: string,
+    code?: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

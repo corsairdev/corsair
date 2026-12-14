@@ -1,0 +1,165 @@
+---
+title: "Zendesk Sell API: Lead Conversions"
+sidebarTitle: "Lead Conversions"
+description: "Zendesk Sell API reference for Lead Conversions: 2 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadConversions.create`
+
+Converts a lead to an individual and/or an organization and/or a deal and returns created lead conversion record. After successful conversion all activities associated with the converted lead are attached to newly created contacts and/or deal asynchronously with minimal delay. The lead conversion is about converting a lead into a contact and - optionally - creating a deal for the created contacts. Lead can be converted to an individual or an organization or both. Possible scenarios: 1. If a lead has specified last_name, an individual is created as a result of the conversion. 2. If a lead has specified organization_name, an organization is created as a result of the conversion. 3. If both last_name and organization_name fields are specified, lead will be converted to an individual and an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.leadConversions.create({
+	data: { lead_id: 2, owner_id: 7, create_deal: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_id: number,
+  owner_id?: number,
+  create_deal?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  creator_id?: number | null,
+  deal_id?: any | null,
+  id?: number | null,
+  individual_id?: number | null,
+  lead_id?: number | null,
+  organization_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  links?: {
+    deal?: any | null,
+    individual?: string | null,
+    organization?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leadConversions.list`
+
+Returns all lead conversions available to the user according to the provided parameters. Records are sorted in descending order by lead conversion ID. They can be paginated by page or cursor param. The usage of the page param is limited up to number _50_. In order to fetch further records you should use cursor param. A link with specified cursor is provided in the response under meta section as next_page. The link is always present if only there are subsequent records available. It is possible to retrieve specific conversion by ID of the converted lead or by IDs of the created objects by providing one of the parameters: lead_id, individual_id, organization_id or deal_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.leadConversions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1 and omitting the `page` parameter will result in returning the first page. The maximum requested page can be 50. |
+| `per_page` | `number` | No | Number of records to return on one page. The default limit is _25_ and the maximum size of page is _200_. |
+| `cursor` | `string` | No | Pagination token for an iteration over the records. It allows for fetching a set of subsequent data. |
+| `lead_id` | `number` | No | Unique identifier of the lead that has been converted. |
+| `individual_id` | `number` | No | Unique identifier of the contact (individual) created as a result of the conversion. |
+| `organization_id` | `number` | No | Unique identifier of the contact (organization) created as a result of the conversion. |
+| `deal_id` | `number` | No | Unique identifier of the deal created as a result of the conversion. |
+| `creator_id` | `number` | No | Unique identifier of the user who converted the lead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    created_at?: string | null,
+    creator_id?: number | null,
+    deal_id?: number | null,
+    id?: number | null,
+    individual_id?: number | null,
+    lead_id?: number | null,
+    organization_id?: number | null
+  } | null,
+  meta?: {
+    links?: {
+      deal?: string | null,
+      individual?: string | null,
+      organization?: string | null
+    } | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    next_page?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

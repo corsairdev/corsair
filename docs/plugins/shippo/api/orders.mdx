@@ -1,0 +1,653 @@
+---
+title: "Shippo API: Orders"
+sidebarTitle: "Orders"
+description: "Shippo API reference for Orders: 3 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orders.create`
+
+Create an order so Shippo can group the labels bought to fulfil it
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.orders.create({ order_number: '#1068', placed_at: '2026-01-01T00:00:00Z', currency: 'USD', to_address: { name: 'Recipient', country: 'US' }, line_items: [{ title: 'T-Shirt', quantity: 2, total_price: '12.50', currency: 'USD' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_number` | `string` | Yes | — |
+| `order_status` | `UNKNOWN \| AWAITPAY \| PAID \| REFUNDED \| CANCELLED \| PARTIALLY_FULFILLED \| SHIPPED` | No | Defaults to `AWAITPAY`. |
+| `placed_at` | `string` | Yes | ISO 8601 timestamp. |
+| `currency` | `string` | Yes | ISO 4217 code for the order totals. |
+| `subtotal_price` | `string` | No | — |
+| `total_price` | `string` | No | — |
+| `total_tax` | `string` | No | — |
+| `shipping_cost` | `string` | No | — |
+| `shipping_cost_currency` | `string` | No | — |
+| `shipping_method` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `weight` | `string` | No | — |
+| `weight_unit` | `g \| kg \| lb \| oz` | No | — |
+| `to_address` | `object \| string` | Yes | — |
+| `from_address` | `object \| string` | No | — |
+| `line_items` | `object[]` | Yes | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+<AccordionGroup>
+<Accordion title="to_address full type">
+
+```text
+{
+  name?: string,
+  company?: string,
+  street1?: string,
+  street2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country: string,
+  phone?: string,
+  email?: string
+} | string
+```
+</Accordion>
+
+<Accordion title="from_address full type">
+
+```text
+{
+  name?: string,
+  company?: string,
+  street1?: string,
+  street2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country: string,
+  phone?: string,
+  email?: string
+} | string
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  title: string,
+  quantity: number,
+  sku?: string,
+  total_price: string,
+  currency: string,
+  weight?: string,
+  weight_unit?: g | kg | lb | oz
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `order_number` | `string \| null` | No | — |
+| `order_status` | `string \| null` | No | — |
+| `placed_at` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `subtotal_price` | `string \| null` | No | — |
+| `total_price` | `string \| null` | No | — |
+| `total_tax` | `string \| null` | No | — |
+| `shipping_cost` | `string \| null` | No | — |
+| `shipping_cost_currency` | `string \| null` | No | — |
+| `shipping_method` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `weight` | `string \| null` | No | — |
+| `weight_unit` | `string \| null` | No | — |
+| `from_address` | `object \| null` | No | — |
+| `to_address` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+| `shop_app` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="from_address full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to_address full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  object_id?: string | null,
+  title?: string | null,
+  quantity?: number | null,
+  sku?: string | null,
+  total_price?: string | null,
+  currency?: string | null,
+  weight?: string | null,
+  weight_unit?: string | null,
+  max_dimensions?: {
+    length?: string | null,
+    width?: string | null,
+    height?: string | null,
+    distance_unit?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  object_state?: string | null,
+  status?: string | null,
+  rate?: string | {
+    object_id?: string | null,
+    amount?: string | null,
+    currency?: string | null,
+    amount_local?: string | null,
+    currency_local?: string | null,
+    provider?: string | null,
+    carrier_account?: string | null,
+    servicelevel_name?: string | null,
+    servicelevel_token?: string | null
+  } | null,
+  parcel?: string | null,
+  label_url?: string | null,
+  commercial_invoice_url?: string | null,
+  qr_code_url?: string | null,
+  label_file_type?: string | null,
+  tracking_number?: string | null,
+  tracking_status?: string | null,
+  tracking_url_provider?: string | null,
+  eta?: string | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null
+  }[] | null,
+  metadata?: string | null,
+  test?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Read one order with its line items and buyer address
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.orders.get({ order_id: 'adcfdddf8ec64b84ad22772bce3ea37a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | The order `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `order_number` | `string \| null` | No | — |
+| `order_status` | `string \| null` | No | — |
+| `placed_at` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `subtotal_price` | `string \| null` | No | — |
+| `total_price` | `string \| null` | No | — |
+| `total_tax` | `string \| null` | No | — |
+| `shipping_cost` | `string \| null` | No | — |
+| `shipping_cost_currency` | `string \| null` | No | — |
+| `shipping_method` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `weight` | `string \| null` | No | — |
+| `weight_unit` | `string \| null` | No | — |
+| `from_address` | `object \| null` | No | — |
+| `to_address` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+| `shop_app` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="from_address full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to_address full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  company?: string | null,
+  street_no?: string | null,
+  street1?: string | null,
+  street2?: string | null,
+  street3?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  is_residential?: boolean | null,
+  is_complete?: boolean | null,
+  metadata?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  validation_results?: {
+    is_valid?: boolean | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  object_id?: string | null,
+  title?: string | null,
+  quantity?: number | null,
+  sku?: string | null,
+  total_price?: string | null,
+  currency?: string | null,
+  weight?: string | null,
+  weight_unit?: string | null,
+  max_dimensions?: {
+    length?: string | null,
+    width?: string | null,
+    height?: string | null,
+    distance_unit?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  object_state?: string | null,
+  status?: string | null,
+  rate?: string | {
+    object_id?: string | null,
+    amount?: string | null,
+    currency?: string | null,
+    amount_local?: string | null,
+    currency_local?: string | null,
+    provider?: string | null,
+    carrier_account?: string | null,
+    servicelevel_name?: string | null,
+    servicelevel_token?: string | null
+  } | null,
+  parcel?: string | null,
+  label_url?: string | null,
+  commercial_invoice_url?: string | null,
+  qr_code_url?: string | null,
+  label_file_type?: string | null,
+  tracking_number?: string | null,
+  tracking_status?: string | null,
+  tracking_url_provider?: string | null,
+  eta?: string | null,
+  messages?: {
+    source?: string | null,
+    code?: string | null,
+    text?: string | null
+  }[] | null,
+  metadata?: string | null,
+  test?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders, filterable by status, shop app or when they were placed
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.orders.list({ results: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. Defaults to 1. |
+| `results` | `number` | No | Results per page. Defaults to 25, except addresses which default to 5. Maximum 100. |
+| `order_status` | `(UNKNOWN \| AWAITPAY \| PAID \| REFUNDED \| CANCELLED \| PARTIALLY_FULFILLED \| SHIPPED)[]` | No | Only orders in these statuses. |
+| `shop_app` | `string` | No | — |
+| `start_date` | `string` | No | Only orders placed at or after this instant, ISO 8601 UTC. Filtered on `placed_at`. |
+| `end_date` | `string` | No | Only orders placed at or before this instant. Filtered on `placed_at`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+The status filter is sent as one `order_status[]` query parameter per status. The date filters are `start_date` and `end_date`, and they select on `placed_at`, not on when the object was created; Shippo answers 200 for an unknown query parameter, so a differently-named field would filter nothing.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  order_number?: string | null,
+  order_status?: string | null,
+  placed_at?: string | null,
+  currency?: string | null,
+  subtotal_price?: string | null,
+  total_price?: string | null,
+  total_tax?: string | null,
+  shipping_cost?: string | null,
+  shipping_cost_currency?: string | null,
+  shipping_method?: string | null,
+  notes?: string | null,
+  weight?: string | null,
+  weight_unit?: string | null,
+  from_address?: {
+    object_id?: string | null,
+    object_owner?: string | null,
+    object_created?: string | null,
+    object_updated?: string | null,
+    name?: string | null,
+    company?: string | null,
+    street_no?: string | null,
+    street1?: string | null,
+    street2?: string | null,
+    street3?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    phone?: string | null,
+    email?: string | null,
+    is_residential?: boolean | null,
+    is_complete?: boolean | null,
+    metadata?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    validation_results?: {
+      is_valid?: boolean | null,
+      messages?: {
+        source?: string | null,
+        code?: string | null,
+        text?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    test?: boolean | null
+  } | null,
+  to_address?: {
+    object_id?: string | null,
+    object_owner?: string | null,
+    object_created?: string | null,
+    object_updated?: string | null,
+    name?: string | null,
+    company?: string | null,
+    street_no?: string | null,
+    street1?: string | null,
+    street2?: string | null,
+    street3?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    phone?: string | null,
+    email?: string | null,
+    is_residential?: boolean | null,
+    is_complete?: boolean | null,
+    metadata?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    validation_results?: {
+      is_valid?: boolean | null,
+      messages?: {
+        source?: string | null,
+        code?: string | null,
+        text?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    test?: boolean | null
+  } | null,
+  line_items?: {
+    object_id?: string | null,
+    title?: string | null,
+    quantity?: number | null,
+    sku?: string | null,
+    total_price?: string | null,
+    currency?: string | null,
+    weight?: string | null,
+    weight_unit?: string | null,
+    max_dimensions?: {
+      length?: string | null,
+      width?: string | null,
+      height?: string | null,
+      distance_unit?: string | null
+    } | null
+  }[] | null,
+  transactions?: {
+    object_id?: string | null,
+    object_owner?: string | null,
+    object_created?: string | null,
+    object_updated?: string | null,
+    object_state?: string | null,
+    status?: string | null,
+    rate?: string | {
+      object_id?: string | null,
+      amount?: string | null,
+      currency?: string | null,
+      amount_local?: string | null,
+      currency_local?: string | null,
+      provider?: string | null,
+      carrier_account?: string | null,
+      servicelevel_name?: string | null,
+      servicelevel_token?: string | null
+    } | null,
+    parcel?: string | null,
+    label_url?: string | null,
+    commercial_invoice_url?: string | null,
+    qr_code_url?: string | null,
+    label_file_type?: string | null,
+    tracking_number?: string | null,
+    tracking_status?: string | null,
+    tracking_url_provider?: string | null,
+    eta?: string | null,
+    messages?: {
+      source?: string | null,
+      code?: string | null,
+      text?: string | null
+    }[] | null,
+    metadata?: string | null,
+    test?: boolean | null
+  }[] | null,
+  shop_app?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

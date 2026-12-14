@@ -1,0 +1,386 @@
+---
+title: "IT Glue API: Configurations"
+sidebarTitle: "Configurations"
+description: "IT Glue API reference for Configurations: 5 `itglue.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [IT Glue API reference](/plugins/itglue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`configurations.create`
+
+Creates a configuration under the organization specified in the ID parameter. Returns the created object if successful.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.itglue.api.configurations.create({
+	data: {
+		type: 'configurations',
+		attributes: { 'organization-id': 455, 'configuration-type-id': 22, name: 'HF-DET-SW01' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: configurations,
+  attributes: {
+    organization-id: number,
+    configuration-type-id: number,
+    configuration-status-id?: number | null,
+    location-id?: number | null,
+    contact-id?: number | null,
+    manufacturer-id?: number | null,
+    model-id?: number | null,
+    operating-system-id?: number | null,
+    operating-system-notes?: string | null,
+    name: string,
+    notes?: string | null,
+    hostname?: string | null,
+    primary-ip?: string | null,
+    mac-address?: string | null,
+    default-gateway?: string | null,
+    serial-number?: string | null,
+    asset-tag?: string | null,
+    position?: string | null,
+    installed-by?: string | null,
+    purchased-by?: string | null,
+    purchased-at?: string | null,
+    warranty-expires-at?: string | null,
+    mitp-device-expiration-date?: string | null,
+    mitp-end-of-life-date?: string | null,
+    installed-at?: string | null,
+    restricted?: boolean | 0 | 1 | null,
+    archived?: boolean | 0 | 1 | null
+  },
+  relationships?: {
+    configuration-interfaces?: {
+      data?: {
+        type: configuration_interfaces,
+        attributes?: {
+          name?: string,
+          ip-address?: string,
+          mac-address?: string,
+          primary?: boolean | 0 | 1,
+          notes?: string
+        }
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`configurations.deleteMany`
+
+Deletes one or more specified configurations. Returns the deleted configurations and a 200 status code if successful. Select up to 100 records by explicit ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.itglue.api.configurations.deleteMany({
+	ids: [2, 4],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }[],
+  links?: {
+    first?: string | null,
+    prev?: string | null,
+    next?: string | null,
+    last?: string | null
+  } | null,
+  meta?: {
+    total-count?: number | null,
+    total-pages?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`configurations.get`
+
+Returns the details of an existing configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.itglue.api.configurations.get({ id: 455 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `include` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`configurations.list`
+
+Returns a list of configurations across the account. Use filter[organization_id] to select one organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.itglue.api.configurations.list({ 'page[number]': 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter[id]` | `number` | No | — |
+| `filter[name]` | `string` | No | — |
+| `filter[organization_id]` | `number` | No | — |
+| `filter[configuration_type_id]` | `number` | No | — |
+| `filter[configuration_status_id]` | `number` | No | — |
+| `filter[contact_id]` | `number` | No | — |
+| `filter[serial_number]` | `string` | No | — |
+| `filter[mac_address]` | `string` | No | — |
+| `filter[asset_tag]` | `string` | No | — |
+| `filter[psa_id]` | `string` | No | — |
+| `filter[psa_integration_type]` | `manage \| autotask \| tigerpaw \| kaseya-bms \| pulseway-psa \| vorex` | No | — |
+| `filter[rmm_id]` | `string` | No | — |
+| `filter[rmm_integration_type]` | `addigy \| aem \| atera \| auvik \| managed-workplace \| continuum \| jamf-pro \| kaseya-vsa \| automate \| log-me-in \| msp-rmm \| meraki \| msp-n-central \| ninja-rmm \| panorama9 \| pulseway-rmm \| syncro \| watchman-monitoring \| office365 \| vsa-x` | No | — |
+| `filter[archived]` | `boolean \| 0 \| 1` | No | — |
+| `sort` | `string` | No | — |
+| `page[number]` | `number` | No | — |
+| `page[size]` | `number` | No | — |
+| `include` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }[],
+  links?: {
+    first?: string | null,
+    prev?: string | null,
+    next?: string | null,
+    last?: string | null
+  } | null,
+  meta?: {
+    total-count?: number | null,
+    total-pages?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`configurations.update`
+
+Updates the details of an existing configuration. Returns 422 Unprocessable Entity error if any relationships are present in the request. Returns 422 Unprocessable Entity error if trying to update an externally synced record on attributes other than: archived, asset_tag, notes, purchased_at, restricted, serial_number, warranty_expires_at, mitp_device_expiration_date, mitp_end_of_life_date
+
+**Risk:** `destructive`
+
+```ts
+await corsair.itglue.api.configurations.update({
+	id: 455,
+	data: {
+		type: 'configurations',
+		attributes: { name: 'HF-SF-SW01' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: configurations,
+  attributes: {
+    organization-id?: number,
+    configuration-type-id?: number,
+    configuration-status-id?: number | null,
+    location-id?: number | null,
+    contact-id?: number | null,
+    manufacturer-id?: number | null,
+    model-id?: number | null,
+    operating-system-id?: number | null,
+    operating-system-notes?: string | null,
+    name?: string,
+    notes?: string | null,
+    hostname?: string | null,
+    primary-ip?: string | null,
+    mac-address?: string | null,
+    default-gateway?: string | null,
+    serial-number?: string | null,
+    asset-tag?: string | null,
+    position?: string | null,
+    installed-by?: string | null,
+    purchased-by?: string | null,
+    purchased-at?: string | null,
+    warranty-expires-at?: string | null,
+    mitp-device-expiration-date?: string | null,
+    mitp-end-of-life-date?: string | null,
+    installed-at?: string | null,
+    restricted?: boolean | 0 | 1 | null,
+    archived?: boolean | 0 | 1 | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: string | number | null,
+    type?: string | null,
+    attributes?: {
+    } | null
+  }
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,1097 @@
+---
+title: "Crustdata API: Discovery Watches"
+sidebarTitle: "Discovery Watches"
+description: "Crustdata API reference for Discovery Watches: 6 `crustdata.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discoveryWatches.create`
+
+Create a discovery watch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.discoveryWatches.create({
+	dataset: 'company',
+	filters: { field: 'headcount.total', type: '>', value: 1000 },
+	config: {
+		trigger: { type: 'interval', every_hours: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `person \| company \| job \| social_post` | Yes | The dataset the watch is built on. |
+| `preview` | `boolean` | No | Ask what this watch would do instead of creating it. The request is validated exactly as a create is, nothing is persisted, and no credits are charged or reserved — so a preview works even on an account with no credits left, which is the balance a preview is usually being run to inform. Answers `200` with the preview rather than `201` with a watch. Everything else in the body means the same thing it means on a create, so preview and create differ by this flag alone. |
+| `filters` | `object \| < \| => \| =< \| (.) \| (!) \| not_contains \| [.] \| geo_distance \| geo_exclude, value?: any }` | No | The search filter to re-run each interval. A single leaf or a nested AND/OR group, in the dataset's full search grammar. Required on an index watch, and refused on a realtime one. A realtime watch's records are new by construction, so asking this tree about one means asking an index that has never seen it, which drops every result. Narrow a realtime watch with `narrowing_filters` instead. |
+| `realtime_filters` | `object \| =<, value: string \| number \| boolean \| (string \| number)[] } \| =< \| < \| > \| is_null \| is_not_null \| (.) \| [.], value: 50 \| 51-100 \| 101-250 \| 251-500 \| (50 \| 51-100 \| 101-250 \| 251-500)[] \| 1 \| 11 \| 51 \| 201 \| 501 \| 1001 \| 5001 \| 10001 \| 10 \| 50 \| 200 \| 500 \| 1000 \| 5000 \| 10000 \| 1 \| 51 \| 101 \| 1001 \| 5001 \| 50 \| 100 \| 1000 \| 5000 \| string \| null \| number \| boolean \| (string \| number)[] } \| now-7d \| now-1M \| now-3M \| now-1y \| string` | No | What the live search is asked for on a realtime watch. Requires `config.is_realtime: true`, and sending one without the other is a `400` in both directions. This tree accepts fewer fields and a simpler shape than the dataset's full search grammar. Each leaf follows the leaf schema for the path's dataset: `RealtimeConditionPerson`, `RealtimeConditionCompany`, `RealtimeConditionJob`, or `RealtimeConditionSocialPost`. Each one lists the fields that dataset's live search accepts and the operators and values each field takes. The tree shape is in `RealtimeConditionGroup`. Fields the live search cannot express belong in `narrowing_filters`, when the dataset that owns them is one this watch may narrow on; the refusal names the block. Values are unchanged: you write the same ones here as you do on an index watch, and the watch translates them for the live search. |
+| `narrowing_filters` | `object` | No | What narrows a realtime watch, keyed by dataset. Requires `config.is_realtime: true`, and goes at the top level of the body rather than inside `config`. A record the live search just found is too new for its own index to hold, so narrowing asks about the durable entity behind it instead: the author of a post, the company hiring for a job, the person as the index already knows them. Each block is a plain single-dataset tree asked of that dataset's own index, in that dataset's own vocabulary, so a field belonging to another dataset is refused rather than resolved. A block keeps that dataset's **full search grammar**, unlike `realtime_filters`: an `or` across two different fields, nested `and` / `or` groups, and every negation operator all work, because an index answers it rather than the live search. The one restriction is that every leaf must belong to the block's own dataset. The fields and operators are exactly those of that dataset's search endpoint: `PersonSearchCondition` on `POST /person/search` for the `person` block, and `SearchCondition` on `POST /company/search` for the `company` block. Only `person` and `company` may be named, and which of the two depends on the watch: a `person` or `social_post` watch may narrow on either, and a `company` or `job` watch on `company` alone. Name one block. A job posting or a social post is the new record itself, so there is no older copy of it to ask about, and a condition about the record the search returned belongs in `realtime_filters`. A record whose entity the index does not hold is dropped rather than delivered unchecked. Immutable once set, like `realtime_filters`. |
+| `sorts` | `object[]` | No | Delivery order within a run, for example newest first. Sorting does not change which records are new, only the order they arrive in when a run is capped. |
+| `fields` | `string[]` | No | Field groups or field paths to include in each delivered `record`. Defaults to the dataset's standard projection. Every requested field is checked against the key's entitlements at creation, and `fields` does not affect what a record costs. |
+| `on` | `added[]` | No | Which membership transitions notify you. Only `added`, records that newly match, is supported today, and it is the default. |
+| `config` | `object` | Yes | Schedule and per-run caps for a discovery watch. |
+| `notifications` | `object[]` | No | Delivery channels. May be empty for a pull-only watch, which pushes nothing and whose results you read from the run-history endpoints instead. |
+| `overflow_policy` | `redeliver \| drop` | No | What happens to new records beyond `max_results_per_run`. `redeliver` leaves the overflow unseen so it comes back in a later run. `drop` marks every new record seen so the overflow never returns. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  type: = | != | in | not_in |
+> | < | => | =< | (.) | (!) | not_contains | [
+  .
+] | geo_distance | geo_exclude, value?: any} | {
+  op: and | or,
+  conditions: (
+    {
+      field: string,
+      type: = | != | in | not_in |
+    > | < | => | =< | (.) | (!) | not_contains | [
+      .
+    ] | geo_distance | geo_exclude, value?: any} | {
+      op: and | or,
+      conditions: (
+        {
+          field: string,
+          type: = | != | in | not_in |
+        > | < | => | =< | (.) | (!) | not_contains | [
+          .
+        ] | geo_distance | geo_exclude, value?: any} | (recursive)
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="realtime_filters full type">
+
+```text
+{
+  field: string,
+  type: = | != | in | not_in | (.) | =
+> | =<, value: string | number | boolean | (string | number)[]} | {
+  field: string,
+  type: = | != | in | not_in | =
+> | =< | < |> | is_null | is_not_null | (.) | [
+  .
+], value: 50 | 51-100 | 101-250 | 251-500 | (50 | 51-100 | 101-250 | 251-500)[] | 1 | 11 | 51 | 201 | 501 | 1001 | 5001 | 10001 | 10 | 50 | 200 | 500 | 1000 | 5000 | 10000 | 1 | 51 | 101 | 1001 | 5001 | 50 | 100 | 1000 | 5000 | string | null | number | boolean | (string | number)[]} | {
+  field: string,
+  type: = | in | (.),
+  value: string | string[]
+} | {
+  field: string,
+  type: = | != | in | not_in | (.) | =
+>,
+value: now-24h | now-7d | now-1M | now-3M | now-1y | string | string[]
+} | {
+  op: and | or,
+  conditions: (
+    {
+      field: string,
+      type: = | != | in | not_in | (.) | =
+    > | =<, value: string | number | boolean | (string | number)[]} | {
+      field: string,
+      type: = | != | in | not_in | =
+    > | =< | < |> | is_null | is_not_null | (.) | [
+      .
+    ], value: 50 | 51-100 | 101-250 | 251-500 | (50 | 51-100 | 101-250 | 251-500)[] | 1 | 11 | 51 | 201 | 501 | 1001 | 5001 | 10001 | 10 | 50 | 200 | 500 | 1000 | 5000 | 10000 | 1 | 51 | 101 | 1001 | 5001 | 50 | 100 | 1000 | 5000 | string | null | number | boolean | (string | number)[]} | {
+      field: string,
+      type: = | in | (.),
+      value: string | string[]
+    } | {
+      field: string,
+      type: = | != | in | not_in | (.) | =
+    >,
+    value: now-24h | now-7d | now-1M | now-3M | now-1y | string | string[]
+  } | {
+    op: and | or,
+    conditions: (
+      {
+        field: string,
+        type: = | != | in | not_in | (.) | =
+      > | =<, value: string | number | boolean | (string | number)[]} | {
+        field: string,
+        type: = | != | in | not_in | =
+      > | =< | < |> | is_null | is_not_null | (.) | [
+        .
+      ], value: 50 | 51-100 | 101-250 | 251-500 | (50 | 51-100 | 101-250 | 251-500)[] | 1 | 11 | 51 | 201 | 501 | 1001 | 5001 | 10001 | 10 | 50 | 200 | 500 | 1000 | 5000 | 10000 | 1 | 51 | 101 | 1001 | 5001 | 50 | 100 | 1000 | 5000 | string | null | number | boolean | (string | number)[]} | {
+        field: string,
+        type: = | in | (.),
+        value: string | string[]
+      } | {
+        field: string,
+        type: = | != | in | not_in | (.) | =
+      >,
+      value: now-24h | now-7d | now-1M | now-3M | now-1y | string | string[]
+    } | (recursive)
+  )[]
+}
+)[]
+}
+```
+</Accordion>
+
+<Accordion title="narrowing_filters full type">
+
+```text
+Record<string, {
+  field: string,
+  type: = | != | in | not_in |
+> | < | => | =< | (.) | (!) | not_contains | [
+  .
+] | geo_distance | geo_exclude, value?: any} | {
+  op: and | or,
+  conditions: (
+    {
+      field: string,
+      type: = | != | in | not_in |
+    > | < | => | =< | (.) | (!) | not_contains | [
+      .
+    ] | geo_distance | geo_exclude, value?: any} | {
+      op: and | or,
+      conditions: (
+        {
+          field: string,
+          type: = | != | in | not_in |
+        > | < | => | =< | (.) | (!) | not_contains | [
+          .
+        ] | geo_distance | geo_exclude, value?: any} | (recursive)
+      )[]
+    }
+  )[]
+}>
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  field: string,
+  order: asc | desc
+}[]
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  trigger: {
+    type: interval,
+    every_hours: number
+  },
+  is_realtime?: boolean,
+  max_results_per_run?: number,
+  preferred_hour?: number | null,
+  expires_at?: string | null,
+  payload_delivery_type?: inline | link
+}
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+(
+  {
+    type: webhook,
+    url: string,
+    headers?: Record<string, string>
+  } | {
+    type: slack,
+    webhook_url: string
+  } | {
+    type: google_chat,
+    url: string
+  } | {
+    type: email,
+    to: string[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  can_create?: boolean | null,
+  count?: number | null | null,
+  sample?: {
+  }[] | null,
+  counted_against?: string | null | null,
+  credits?: {
+    per_notification?: number | null
+  } | null,
+  error?: string | null | null,
+  error_field?: string | null | null
+} | {
+  id?: number | null,
+  kind?: string | null,
+  dataset?: string | null,
+  api_version?: string | null,
+  config_version?: string | null,
+  status?: string | null,
+  filters?: {
+    field?: string | null,
+    type?: string | null,
+    value?: any | null
+  } | {
+    op?: string | null,
+    conditions?: (
+      {
+        field?: string | null,
+        type?: string | null,
+        value?: any | null
+      } | {
+        op?: string | null,
+        conditions?: (
+          {
+            field?: string | null,
+            type?: string | null,
+            value?: any | null
+          } | (recursive)
+        )[] | null
+      }
+    )[] | null
+  } | null,
+  realtime_filters?: {
+    field?: string | null,
+    type?: string | null,
+    value?: any | null
+  } | {
+    op?: string | null,
+    conditions?: (
+      {
+        field?: string | null,
+        type?: string | null,
+        value?: any | null
+      } | {
+        op?: string | null,
+        conditions?: (
+          {
+            field?: string | null,
+            type?: string | null,
+            value?: any | null
+          } | (recursive)
+        )[] | null
+      }
+    )[] | null
+  } | null,
+  narrowing_filters?: Record<string, {
+    field?: string | null,
+    type?: string | null,
+    value?: any | null
+  } | {
+    op?: string | null,
+    conditions?: (
+      {
+        field?: string | null,
+        type?: string | null,
+        value?: any | null
+      } | {
+        op?: string | null,
+        conditions?: (
+          {
+            field?: string | null,
+            type?: string | null,
+            value?: any | null
+          } | (recursive)
+        )[] | null
+      }
+    )[] | null
+  }> | null | null,
+  on?: string[] | null,
+  sorts?: {
+    field?: string | null,
+    order?: string | null
+  }[] | null | null,
+  fields?: string[] | null | null,
+  config?: {
+    trigger?: {
+      type?: string | null,
+      every_hours?: number | null
+    } | null,
+    is_realtime?: boolean | null,
+    max_results_per_run?: number | null,
+    preferred_hour?: number | null | null,
+    expires_at?: string | null | null,
+    payload_delivery_type?: string | null
+  } | null,
+  notifications?: (
+    {
+      type?: string | null,
+      url?: string | null,
+      headers?: Record<string, string> | null
+    } | {
+      type?: string | null,
+      webhook_url?: string | null
+    } | {
+      type?: string | null,
+      url?: string | null
+    } | {
+      type?: string | null,
+      to?: string[] | null
+    }
+  )[] | null,
+  created_at?: string | null,
+  last_run_at?: string | null | null,
+  notifications_count?: number | null,
+  credits_consumed?: number | null,
+  credits?: {
+    per_notification?: number | null
+  } | null,
+  last_notified_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`discoveryWatches.delete`
+
+Cancel a discovery watch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.discoveryWatches.delete({ dataset: 'company', watch_id: 50960 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `person \| company \| job \| social_post` | Yes | The dataset the watch is built on. |
+| `watch_id` | `number` | Yes | The watch's `id`, returned when it was created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crustdata accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`discoveryWatches.get`
+
+Get one discovery watch.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.discoveryWatches.get({ dataset: 'company', watch_id: 50960 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `person \| company \| job \| social_post` | Yes | The dataset the watch is built on. |
+| `watch_id` | `number` | Yes | The watch's `id`, returned when it was created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The watch's id. Use it on every management and run-history path. |
+| `kind` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | — |
+| `config_version` | `string \| null` | No | Version of the stored config shape. |
+| `status` | `string \| null` | No | Lifecycle state. `suspended` is set by the system, most often for an insufficient balance, and blocks status changes until it is resolved. |
+| `filters` | `object \| null` | No | The saved filter, as sent at creation. `null` on a realtime watch, which does not take one. |
+| `realtime_filters` | `object \| null` | No | The tree the live search is asked for, as sent at creation. `null` on an ordinary index-tier watch. |
+| `narrowing_filters` | `object \| null` | No | The saved narrowing blocks, as sent at creation. `null` on an index-tier watch and on a realtime watch that narrows on nothing. |
+| `on` | `string[] \| null` | No | — |
+| `sorts` | `object[] \| null` | No | — |
+| `fields` | `string[] \| null \| null` | No | — |
+| `config` | `object \| null` | No | Schedule and per-run caps for a discovery watch. |
+| `notifications` | `object[] \| null` | No | The configured channels. A stored channel secret is never returned. |
+| `created_at` | `string \| null` | No | — |
+| `last_run_at` | `string \| null \| null` | No | When the watch last ran. `null` until the baseline run completes. |
+| `notifications_count` | `number \| null` | No | All-time count of records this watch has delivered. |
+| `credits_consumed` | `number \| null` | No | All-time credits this watch has spent. |
+| `credits` | `object \| null` | No | What this watch costs from now on, unlike `credits_consumed`, which is history. The rate is the account's negotiated rate when it has one, else the list rate. `{}` when the account's rate cannot be read. |
+| `last_notified_at` | `string \| null \| null` | No | When this watch last delivered anything. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string | null,
+  type?: string | null,
+  value?: any | null
+} | {
+  op?: string | null,
+  conditions?: (
+    {
+      field?: string | null,
+      type?: string | null,
+      value?: any | null
+    } | {
+      op?: string | null,
+      conditions?: (
+        {
+          field?: string | null,
+          type?: string | null,
+          value?: any | null
+        } | (recursive)
+      )[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="realtime_filters full type">
+
+```text
+{
+  field?: string | null,
+  type?: string | null,
+  value?: any | null
+} | {
+  op?: string | null,
+  conditions?: (
+    {
+      field?: string | null,
+      type?: string | null,
+      value?: any | null
+    } | {
+      op?: string | null,
+      conditions?: (
+        {
+          field?: string | null,
+          type?: string | null,
+          value?: any | null
+        } | (recursive)
+      )[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="narrowing_filters full type">
+
+```text
+Record<string, {
+  field?: string | null,
+  type?: string | null,
+  value?: any | null
+} | {
+  op?: string | null,
+  conditions?: (
+    {
+      field?: string | null,
+      type?: string | null,
+      value?: any | null
+    } | {
+      op?: string | null,
+      conditions?: (
+        {
+          field?: string | null,
+          type?: string | null,
+          value?: any | null
+        } | (recursive)
+      )[] | null
+    }
+  )[] | null
+}> | null | null
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  field?: string | null,
+  order?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  trigger?: {
+    type?: string | null,
+    every_hours?: number | null
+  } | null,
+  is_realtime?: boolean | null,
+  max_results_per_run?: number | null,
+  preferred_hour?: number | null | null,
+  expires_at?: string | null | null,
+  payload_delivery_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+(
+  {
+    type?: string | null,
+    url?: string | null,
+    headers?: Record<string, string> | null
+  } | {
+    type?: string | null,
+    webhook_url?: string | null
+  } | {
+    type?: string | null,
+    url?: string | null
+  } | {
+    type?: string | null,
+    to?: string[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  per_notification?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discoveryWatches.list`
+
+List your discovery watches.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.discoveryWatches.list({ dataset: 'company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `person \| company \| job \| social_post` | Yes | The dataset the watch is built on. |
+| `status` | `string` | No | Return only watches in these states: `active`, `paused`, `suspended`, `expired`, or `cancelled`. Name several by repeating the parameter (`status=active&status=paused`) or by separating them with commas (`status=active,paused`). Omit it to get every state except `cancelled`. A cancelled watch never runs again, so it is left out unless you name it. Send `status=all` to get every state, `cancelled` included. An unknown value returns `400` rather than an empty list, even when it is sent next to `all`. |
+| `limit` | `number` | No | Watches per page. Values above the maximum are clamped rather than rejected, as is a non-numeric value, which falls back to the default. |
+| `offset` | `number` | No | Number of watches to skip. Negative values are clamped to `0`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  kind?: string | null,
+  dataset?: string | null,
+  api_version?: string | null,
+  config_version?: string | null,
+  status?: string | null,
+  filters?: {
+    field?: string | null,
+    type?: string | null,
+    value?: any | null
+  } | {
+    op?: string | null,
+    conditions?: (
+      {
+        field?: string | null,
+        type?: string | null,
+        value?: any | null
+      } | {
+        op?: string | null,
+        conditions?: (
+          {
+            field?: string | null,
+            type?: string | null,
+            value?: any | null
+          } | (recursive)
+        )[] | null
+      }
+    )[] | null
+  } | null,
+  realtime_filters?: {
+    field?: string | null,
+    type?: string | null,
+    value?: any | null
+  } | {
+    op?: string | null,
+    conditions?: (
+      {
+        field?: string | null,
+        type?: string | null,
+        value?: any | null
+      } | {
+        op?: string | null,
+        conditions?: (
+          {
+            field?: string | null,
+            type?: string | null,
+            value?: any | null
+          } | (recursive)
+        )[] | null
+      }
+    )[] | null
+  } | null,
+  narrowing_filters?: Record<string, {
+    field?: string | null,
+    type?: string | null,
+    value?: any | null
+  } | {
+    op?: string | null,
+    conditions?: (
+      {
+        field?: string | null,
+        type?: string | null,
+        value?: any | null
+      } | {
+        op?: string | null,
+        conditions?: (
+          {
+            field?: string | null,
+            type?: string | null,
+            value?: any | null
+          } | (recursive)
+        )[] | null
+      }
+    )[] | null
+  }> | null | null,
+  on?: string[] | null,
+  sorts?: {
+    field?: string | null,
+    order?: string | null
+  }[] | null | null,
+  fields?: string[] | null | null,
+  config?: {
+    trigger?: {
+      type?: string | null,
+      every_hours?: number | null
+    } | null,
+    is_realtime?: boolean | null,
+    max_results_per_run?: number | null,
+    preferred_hour?: number | null | null,
+    expires_at?: string | null | null,
+    payload_delivery_type?: string | null
+  } | null,
+  notifications?: (
+    {
+      type?: string | null,
+      url?: string | null,
+      headers?: Record<string, string> | null
+    } | {
+      type?: string | null,
+      webhook_url?: string | null
+    } | {
+      type?: string | null,
+      url?: string | null
+    } | {
+      type?: string | null,
+      to?: string[] | null
+    }
+  )[] | null,
+  created_at?: string | null,
+  last_run_at?: string | null | null,
+  notifications_count?: number | null,
+  credits_consumed?: number | null,
+  credits?: {
+    per_notification?: number | null
+  } | null,
+  last_notified_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendTest
+
+`discoveryWatches.sendTest`
+
+Send a test notification from a discovery watch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.discoveryWatches.sendTest({ dataset: 'company', watch_id: 50960 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `person \| company \| job \| social_post` | Yes | The dataset the watch is built on. |
+| `watch_id` | `number` | Yes | The watch's `id`, returned when it was created. |
+| `notification_endpoint` | `string` | No | Deliver this one test to a URL you control instead of the watch's configured channels, which pairs well with a request-inspection service. Must be a public `http(s)` URL: endpoints resolving to private, loopback, or link-local addresses are rejected. |
+| `count` | `number` | No | The most baseline records to resend in the one envelope. Omit it to resend every record the baseline delivered, up to 25. A baseline delivers at most 5 records, so a larger `count` returns no more than the baseline has. |
+| `deliver` | `boolean` | No | Set `false` to build and return the envelope without sending anything. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivered` | `object[] \| null` | No | One entry per channel the test was sent to. Empty when `deliver` was `false`. |
+| `envelope` | `object \| null` | No | The body POSTed to each webhook channel, and the same body a test send returns under `envelope`. The two watch kinds shape `results` differently. A discovery watch keys results by membership polarity, so records arrive under `results.added`, each one the raw dataset record. An entity watch delivers a flat list, one object per fired subject, each with its own `changes` and `record`. A watch whose `config.payload_delivery_type` is `link` omits `results` entirely and carries the records' location in `metadata.payload_delivery` instead. Branch on `metadata.payload_delivery.type` rather than on the presence of `results`: the field is present on every delivery, and a `link` watch falls back to an inline body when the file cannot be written. |
+
+<AccordionGroup>
+<Accordion title="delivered full type">
+
+```text
+{
+  type?: string | null,
+  endpoint?: string | null,
+  http_status?: number | null | null,
+  ok?: boolean | null,
+  response?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="envelope full type">
+
+```text
+{
+  metadata?: {
+    watch_id?: number | null,
+    kind?: string | null,
+    dataset?: string | null,
+    api_version?: string | null,
+    run_id?: number | null,
+    notification_id?: string | null,
+    delivered_at?: string | null,
+    test?: boolean | null,
+    summary?: {
+      delivered?: number | null,
+      total_count?: number | null,
+      records_searched?: number | null,
+      max_results_per_run?: number | null,
+      truncated?: boolean | null,
+      records_matched?: number | null,
+      records_stale?: number | null
+    } | null,
+    payload_delivery?: {
+      type?: string | null,
+      url?: string | null,
+      format?: string | null,
+      bytes?: number | null,
+      expires_at?: string | null
+    } | null,
+    chunk?: {
+      index?: number | null
+    } | null
+  } | null,
+  results?: {
+    added?: {
+    }[] | null
+  } | {
+    changes?: {
+      field?: string | null,
+      type?: string | null,
+      from?: any | null | null,
+      to?: any | null | null,
+      value?: any | null | null,
+      new_elements?: {
+      }[] | null
+    }[] | null,
+    record?: {
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discoveryWatches.update`
+
+Pause, resume, or reconfigure a discovery watch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crustdata.api.discoveryWatches.update({ dataset: 'company', watch_id: 50960 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `person \| company \| job \| social_post` | Yes | The dataset the watch is built on. |
+| `watch_id` | `number` | Yes | The watch's `id`, returned when it was created. |
+| `status` | `active \| paused \| cancelled` | No | New lifecycle state. `cancelled` is terminal. |
+| `config` | `object` | No | Schedule and per-run caps for a discovery watch. |
+| `notifications` | `object[]` | No | Replaces the watch's channels wholesale. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  trigger: {
+    type: interval,
+    every_hours: number
+  },
+  is_realtime?: boolean,
+  max_results_per_run?: number,
+  preferred_hour?: number | null,
+  expires_at?: string | null,
+  payload_delivery_type?: inline | link
+}
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+(
+  {
+    type: webhook,
+    url: string,
+    headers?: Record<string, string>
+  } | {
+    type: slack,
+    webhook_url: string
+  } | {
+    type: google_chat,
+    url: string
+  } | {
+    type: email,
+    to: string[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The watch's id. Use it on every management and run-history path. |
+| `kind` | `string \| null` | No | — |
+| `dataset` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | — |
+| `config_version` | `string \| null` | No | Version of the stored config shape. |
+| `status` | `string \| null` | No | Lifecycle state. `suspended` is set by the system, most often for an insufficient balance, and blocks status changes until it is resolved. |
+| `filters` | `object \| null` | No | The saved filter, as sent at creation. `null` on a realtime watch, which does not take one. |
+| `realtime_filters` | `object \| null` | No | The tree the live search is asked for, as sent at creation. `null` on an ordinary index-tier watch. |
+| `narrowing_filters` | `object \| null` | No | The saved narrowing blocks, as sent at creation. `null` on an index-tier watch and on a realtime watch that narrows on nothing. |
+| `on` | `string[] \| null` | No | — |
+| `sorts` | `object[] \| null` | No | — |
+| `fields` | `string[] \| null \| null` | No | — |
+| `config` | `object \| null` | No | Schedule and per-run caps for a discovery watch. |
+| `notifications` | `object[] \| null` | No | The configured channels. A stored channel secret is never returned. |
+| `created_at` | `string \| null` | No | — |
+| `last_run_at` | `string \| null \| null` | No | When the watch last ran. `null` until the baseline run completes. |
+| `notifications_count` | `number \| null` | No | All-time count of records this watch has delivered. |
+| `credits_consumed` | `number \| null` | No | All-time credits this watch has spent. |
+| `credits` | `object \| null` | No | What this watch costs from now on, unlike `credits_consumed`, which is history. The rate is the account's negotiated rate when it has one, else the list rate. `{}` when the account's rate cannot be read. |
+| `last_notified_at` | `string \| null \| null` | No | When this watch last delivered anything. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string | null,
+  type?: string | null,
+  value?: any | null
+} | {
+  op?: string | null,
+  conditions?: (
+    {
+      field?: string | null,
+      type?: string | null,
+      value?: any | null
+    } | {
+      op?: string | null,
+      conditions?: (
+        {
+          field?: string | null,
+          type?: string | null,
+          value?: any | null
+        } | (recursive)
+      )[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="realtime_filters full type">
+
+```text
+{
+  field?: string | null,
+  type?: string | null,
+  value?: any | null
+} | {
+  op?: string | null,
+  conditions?: (
+    {
+      field?: string | null,
+      type?: string | null,
+      value?: any | null
+    } | {
+      op?: string | null,
+      conditions?: (
+        {
+          field?: string | null,
+          type?: string | null,
+          value?: any | null
+        } | (recursive)
+      )[] | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="narrowing_filters full type">
+
+```text
+Record<string, {
+  field?: string | null,
+  type?: string | null,
+  value?: any | null
+} | {
+  op?: string | null,
+  conditions?: (
+    {
+      field?: string | null,
+      type?: string | null,
+      value?: any | null
+    } | {
+      op?: string | null,
+      conditions?: (
+        {
+          field?: string | null,
+          type?: string | null,
+          value?: any | null
+        } | (recursive)
+      )[] | null
+    }
+  )[] | null
+}> | null | null
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  field?: string | null,
+  order?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  trigger?: {
+    type?: string | null,
+    every_hours?: number | null
+  } | null,
+  is_realtime?: boolean | null,
+  max_results_per_run?: number | null,
+  preferred_hour?: number | null | null,
+  expires_at?: string | null | null,
+  payload_delivery_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+(
+  {
+    type?: string | null,
+    url?: string | null,
+    headers?: Record<string, string> | null
+  } | {
+    type?: string | null,
+    webhook_url?: string | null
+  } | {
+    type?: string | null,
+    url?: string | null
+  } | {
+    type?: string | null,
+    to?: string[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  per_notification?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

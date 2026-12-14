@@ -1,0 +1,241 @@
+---
+title: "Dynatrace API: Events"
+sidebarTitle: "Events"
+description: "Dynatrace API reference for Events: 3 `dynatrace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dynatrace API reference](/plugins/dynatrace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`events.get`
+
+An event (GET /api/v2/events/&#123;eventId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.events.get({ eventId: '1823252869452156261_1697326480000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | The ID of the required event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `string \| null` | No | The correlation ID of the event. |
+| `endTime` | `number \| null` | No | The timestamp when the event was closed, in UTC milliseconds. Has the value of null if the event is still active. |
+| `entityId` | `object \| null` | No | — |
+| `entityTags` | `object[] \| null` | No | A list of tags of the related entity. |
+| `eventId` | `string \| null` | No | The ID of the event. |
+| `eventType` | `string \| null` | No | The type of the event. |
+| `frequentEvent` | `boolean \| null` | No | If true, the event happens frequently﻿. A frequent event doesn't raise a problem. |
+| `managementZones` | `object[] \| null` | No | A list of all management zones that the event belongs to. |
+| `properties` | `object[] \| null` | No | A list of event properties. |
+| `startTime` | `number \| null` | No | The timestamp when the event was raised, in UTC milliseconds. |
+| `status` | `string \| null` | No | The status of the event.The element can hold these valuesCLOSEDOPEN |
+| `suppressAlert` | `boolean \| null` | No | The alerting status during a maintenance﻿: false: Alerting works as usual.true: Alerting is disabled. |
+| `suppressProblem` | `boolean \| null` | No | The problem detection status during a maintenance﻿: false: Problem detection works as usual.true: Problem detection is disabled. |
+| `title` | `string \| null` | No | The title of the event. |
+| `underMaintenance` | `boolean \| null` | No | If true, the event happened while the monitored system was under maintenance. |
+
+<AccordionGroup>
+<Accordion title="entityId full type">
+
+```text
+{
+  entityId?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entityTags full type">
+
+```text
+{
+  context?: string | null,
+  key?: string | null,
+  stringRepresentation?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="managementZones full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ingest
+
+`events.ingest`
+
+An event (POST /api/v2/events/ingest).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynatrace.api.events.ingest({ eventType: 'CUSTOM_INFO', title: 'Checkout deployment completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endTime` | `number` | No | The end time of the event, in UTC milliseconds. If not set, the start time plus timeout is used. |
+| `entitySelector` | `string` | No | The entity selector﻿, defining a set of Dynatrace entities to be associated with the event. Only entities that have been active within the last 24 hours can be selected. Note that the entityId filter bypasses this time constraint, allowing events to be ingested for entities that have been inactive for more than 24 hours. If not set, the event is associated with the environment (dt.entity.environment) entity. |
+| `eventType` | `string` | Yes | The type of the event.The element can hold these valuesAVAILABILITY_EVENTCUSTOM_ALERTCUSTOM_ANNOTATIONCUSTOM_CONFIGURATIONCUSTOM_DEPLOYMENTCUSTOM_INFOERROR_EVENTMARKED_FOR_TERMINATIONPERFORMANCE_EVENTRESOURCE_CONTENTION_EVENTWARNING |
+| `properties` | `object` | No | A map of event properties. To set event properties with predefined behavior, use classic dt.event.* and dt.davis.* properties. To check which properties belong to classic API, see Events API v2 - GET all event properties﻿.To attach entity information to an event, use dt.entity.* keys.To provide additional info, you can use any key outside of the dt.* namespace. Values of event properties with predefined behavior must fulfill the requirements of the respective property. A maximum of 100 properties can be specified. A property key is allowed to contain up to 100 characters. A property value is allowed to contain up to 4096 characters. |
+| `startTime` | `number` | No | The start time of the event, in UTC milliseconds. If not set, the current timestamp is used. Depending on the event type, the start time must not lie in the past more than 6 hours for problem-opening events and 30 days for info events. Depending on the event type, the start time must not lie in the future more than 5 minutes for problem-opening events and 7 days for info events. Events that can be sent up to 7 days in the future: CUSTOM_ANNOTATIONCUSTOM_CONFIGURATIONCUSTOM_DEPLOYMENTCUSTOM_INFOMARKED_FOR_TERMINATION |
+| `timeout` | `number` | No | The timeout of the event, in minutes. If not set, 15 is used. The timeout will automatically be capped to a maximum of 360 minutes (6 hours). Problem-opening events can be refreshed and therefore kept open by sending the same payload again. |
+| `title` | `string` | Yes | The title of the event. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventIngestResults` | `object[] \| null` | No | The result of each created event report. |
+| `reportCount` | `number \| null` | No | The number of created event reports. |
+
+<AccordionGroup>
+<Accordion title="eventIngestResults full type">
+
+```text
+{
+  correlationId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List events (GET /api/v2/events).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters. |
+| `pageSize` | `number` | No | The amount of events in a single response payload. The maximal allowed page size is 1000. If not set, 100 is used. |
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two hours is used (now-2h). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+| `eventSelector` | `string` | No | Defines the scope of the query. Only events matching the specified criteria are included in the response. You can add one or several of the criteria listed below. For each criterion you can specify multiple comma-separated values, unless stated otherwise. If several values are specified, the OR logic applies. Event ID: eventId("id-1", "id-2").ID of related entity: entityId("id-1", "id-2").Event status: status("OPEN") or status("CLOSED"). You can specify only one status.Management zone ID: managementZoneId("123", "321").Event type: eventType("event-type"). You can specify only one event type. You can fetch the list of possible event types with the GET event types﻿ call.Correlation ID: correlationId("id-1", "id-2").Happened during maintenance (true, false): underMaintenance(true).Notifications are suppressed (true, false): suppressAlert(true).Problem creation is suppressed (true, false): suppressProblem(true).Frequent event (true, false): frequentEvent(true).Event property: property.&lt;key&gt;("value-1", "value-2"). Only properties with the filterable property set to true can be used. You can check event properties via the GET event properties﻿ call. To set several criteria, separate them with commas (,). Only results matching all criteria are included in the response. |
+| `entitySelector` | `string` | No | The entity scope of the query. You must set one of these criteria: Entity type: type("TYPE")Dynatrace entity ID: entityId("id"). You can specify several IDs, separated by a comma (entityId("id-1","id-2")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag("value"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName("value")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals("value")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState("HEALTHY")First seen timestamp: firstSeenTms.&lt;operator&gt;(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: &lt;attribute&gt;("value1","value2") and &lt;attribute&gt;.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.&lt;relationshipName&gt;() and toRelationships.&lt;relationshipName&gt;(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(&lt;criterion&gt;). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type("HOST"),healthState("HEALTHY"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. The number of entities that can be selected is limited to 10000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | A list of events. |
+| `nextPageKey` | `string \| null` | No | The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result. |
+| `pageSize` | `number \| null` | No | The number of entries per page. |
+| `totalCount` | `number \| null` | No | The total number of entries in the result. |
+| `warnings` | `string[] \| null` | No | A list of warnings. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  correlationId?: string | null,
+  endTime?: number | null,
+  entityId?: {
+    entityId?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    name?: string | null
+  } | null,
+  entityTags?: {
+    context?: string | null,
+    key?: string | null,
+    stringRepresentation?: string | null,
+    value?: string | null
+  }[] | null,
+  eventId?: string | null,
+  eventType?: string | null,
+  frequentEvent?: boolean | null,
+  managementZones?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  properties?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  startTime?: number | null,
+  status?: string | null,
+  suppressAlert?: boolean | null,
+  suppressProblem?: boolean | null,
+  title?: string | null,
+  underMaintenance?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

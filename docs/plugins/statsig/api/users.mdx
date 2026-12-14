@@ -1,0 +1,735 @@
+---
+title: "Statsig API: Users"
+sidebarTitle: "Users"
+description: "Statsig API reference for Users: 10 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Update user (POST /console/v1/users/&#123;email&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.users.create({ email: 'ada@checkout.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | email |
+| `role` | `string` | No | Update the user's role. Can be 'Admin', 'Read Only', 'Member', or any custom role name. |
+| `firstName` | `string` | No | Update the user's first name. |
+| `lastName` | `string` | No | Update the user's last name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userID?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  role?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get user by email (GET /console/v1/users/&#123;email&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.users.get({ email: 'ada@checkout.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userID?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  role?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## id.get
+
+`users.id.get`
+
+Get user by ID (GET /console/v1/users/id/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.users.id.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userID?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  role?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`users.invite`
+
+Invite users (POST /console/v1/users/invite).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.statsig.api.users.invite({
+	role: 'member',
+	emails: ['ada@checkout.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string` | Yes | Role assigned to the invited users. Can be 'Admin', 'Read Only', 'Member', or any custom role name. |
+| `emails` | `string[]` | Yes | List of email addresses to send invitations to. Invitee Emails must have the same domain to your company email domain. |
+| `teams` | `string[]` | No | Optional list of teams that the invited users will be associated with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List Users (GET /console/v1/users).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+| `include_stale_members` | `boolean` | No | Whether to include stale company-user membership edges. Defaults to false, which returns only effective current members (matching the Settings UI). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  userID?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## teams.create
+
+`users.teams.create`
+
+Create Team (POST /console/v1/users/teams).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.users.teams.create({
+	name: 'checkout_redesign',
+	members: ['analyst@checkout.test'],
+	admins: ['admin@checkout.test'],
+	defaultGateMetrics: [{ name: 'checkout_redesign', type: 'daily_cumulative_checks' }],
+	defaultExperimentPrimaryMetrics: [{ name: 'checkout_redesign', type: 'daily_cumulative_checks' }],
+	defaultExperimentSecondaryMetrics: [{ name: 'checkout_redesign', type: 'daily_cumulative_checks' }],
+	defaultHoldoutMetrics: [{ name: 'checkout_redesign', type: 'daily_cumulative_checks' }],
+	changeTeamConfigs: 'anyone',
+	reviewApproval: 'anyone',
+	defaultTargetApplications: ['checkout-web'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the team. |
+| `description` | `string` | No | Description of the team. |
+| `members` | `string[]` | Yes | Array of member email addresses in the team. |
+| `admins` | `string[]` | Yes | Array of admin email addresses in the team. |
+| `defaultGateMetrics` | `object[]` | Yes | Default gate metrics for the team. |
+| `defaultExperimentPrimaryMetrics` | `object[]` | Yes | Default primary metrics for experiments in the team. |
+| `defaultExperimentSecondaryMetrics` | `object[]` | Yes | Default secondary metrics for experiments in the team. |
+| `defaultHoldoutMetrics` | `object[]` | Yes | Default holdout metrics for the team. |
+| `changeTeamConfigs` | `anyone \| team_only` | Yes | Who can change team configurations: "anyone" or "team_only". |
+| `reviewApproval` | `anyone \| team_only \| admin_only` | Yes | Who can review and approve changes: "anyone", "team_only", or "admin_only". |
+| `defaultTargetApplications` | `string[]` | Yes | Default target applications for the team. |
+| `defaultHoldoutID` | `string \| null` | No | Default holdout ID for the team, if applicable. |
+| `requireReviews` | `boolean \| null` | No | Whether reviews are required for changes, if applicable. |
+| `requireGateTemplates` | `boolean \| null` | No | Whether gate templates are required for the team, if applicable. |
+| `requireExperimentTemplates` | `boolean \| null` | No | Whether experiment templates are required for the team, if applicable. |
+| `requireDynamicConfigTemplates` | `boolean \| null` | No | Whether dynamic config templates are required for the team, if applicable. |
+
+<AccordionGroup>
+<Accordion title="defaultGateMetrics full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="defaultExperimentPrimaryMetrics full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="defaultExperimentSecondaryMetrics full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="defaultHoldoutMetrics full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  id?: string | null,
+  defaultGateMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultExperimentPrimaryMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultExperimentSecondaryMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultHoldoutMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  changeTeamConfigs?: string | null,
+  reviewApproval?: string | null,
+  defaultTargetApplications?: string[] | null,
+  defaultHoldoutID?: string | null | null,
+  requireReviews?: boolean | null | null,
+  requireGateTemplates?: boolean | null | null,
+  requireExperimentTemplates?: boolean | null | null,
+  requireDynamicConfigTemplates?: boolean | null | null,
+  members?: {
+    userID?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    role?: string | null
+  }[] | null,
+  admins?: {
+    userID?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    role?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## teams.delete
+
+`users.teams.delete`
+
+Delete Team (DELETE /console/v1/users/teams/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.users.teams.delete({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## teams.get
+
+`users.teams.get`
+
+Get Team (GET /console/v1/users/teams/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.users.teams.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  id?: string | null,
+  defaultGateMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultExperimentPrimaryMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultExperimentSecondaryMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultHoldoutMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  changeTeamConfigs?: string | null,
+  reviewApproval?: string | null,
+  defaultTargetApplications?: string[] | null,
+  defaultHoldoutID?: string | null | null,
+  requireReviews?: boolean | null | null,
+  requireGateTemplates?: boolean | null | null,
+  requireExperimentTemplates?: boolean | null | null,
+  requireDynamicConfigTemplates?: boolean | null | null,
+  members?: {
+    userID?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    role?: string | null
+  }[] | null,
+  admins?: {
+    userID?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    role?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## teams.list
+
+`users.teams.list`
+
+List Teams (GET /console/v1/users/teams).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.users.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  id?: string | null,
+  defaultGateMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultExperimentPrimaryMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultExperimentSecondaryMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultHoldoutMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  changeTeamConfigs?: string | null,
+  reviewApproval?: string | null,
+  defaultTargetApplications?: string[] | null,
+  defaultHoldoutID?: string | null | null,
+  requireReviews?: boolean | null | null,
+  requireGateTemplates?: boolean | null | null,
+  requireExperimentTemplates?: boolean | null | null,
+  requireDynamicConfigTemplates?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## teams.update
+
+`users.teams.update`
+
+Update team (PATCH /console/v1/users/teams/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.users.teams.update({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `name` | `string` | No | The name of the team. |
+| `description` | `string` | No | Description of the team. |
+| `members` | `string[]` | No | Array of member email addresses in the team. |
+| `admins` | `string[]` | No | Array of admin email addresses in the team. |
+| `defaultGateMetrics` | `object[]` | No | Default gate metrics for the team. |
+| `defaultExperimentPrimaryMetrics` | `object[]` | No | Default primary metrics for experiments in the team. |
+| `defaultExperimentSecondaryMetrics` | `object[]` | No | Default secondary metrics for experiments in the team. |
+| `defaultHoldoutMetrics` | `object[]` | No | Default holdout metrics for the team. |
+| `changeTeamConfigs` | `anyone \| team_only` | No | Who can change team configurations: "anyone" or "team_only". |
+| `reviewApproval` | `anyone \| team_only \| admin_only` | No | Who can review and approve changes: "anyone", "team_only", or "admin_only". |
+| `defaultTargetApplications` | `string[]` | No | Default target applications for the team. |
+| `defaultHoldoutID` | `string \| null` | No | Default holdout ID for the team, if applicable. |
+| `requireReviews` | `boolean \| null` | No | Whether reviews are required for changes, if applicable. |
+| `requireGateTemplates` | `boolean \| null` | No | Whether gate templates are required for the team, if applicable. |
+| `requireExperimentTemplates` | `boolean \| null` | No | Whether experiment templates are required for the team, if applicable. |
+| `requireDynamicConfigTemplates` | `boolean \| null` | No | Whether dynamic config templates are required for the team, if applicable. |
+
+<AccordionGroup>
+<Accordion title="defaultGateMetrics full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="defaultExperimentPrimaryMetrics full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="defaultExperimentSecondaryMetrics full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="defaultHoldoutMetrics full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  id?: string | null,
+  defaultGateMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultExperimentPrimaryMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultExperimentSecondaryMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultHoldoutMetrics?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  changeTeamConfigs?: string | null,
+  reviewApproval?: string | null,
+  defaultTargetApplications?: string[] | null,
+  defaultHoldoutID?: string | null | null,
+  requireReviews?: boolean | null | null,
+  requireGateTemplates?: boolean | null | null,
+  requireExperimentTemplates?: boolean | null | null,
+  requireDynamicConfigTemplates?: boolean | null | null,
+  members?: {
+    userID?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    role?: string | null
+  }[] | null,
+  admins?: {
+    userID?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    role?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

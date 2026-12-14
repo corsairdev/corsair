@@ -1,0 +1,271 @@
+---
+title: "Crisp API: Visitors"
+sidebarTitle: "Visitors"
+description: "Crisp API reference for Visitors: 4 `crisp.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crisp API reference](/plugins/crisp/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count.get
+
+`visitors.count.get`
+
+Count Visitors (GET /v1/website/&#123;website_id&#125;/visitors/count).
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.visitors.count.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Number of visitors currently on website |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | null,
+  active?: number | null,
+  limited?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list.list
+
+`visitors.list.list`
+
+List Visitors (GET /v1/website/&#123;website_id&#125;/visitors/list/&#123;page_number&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.visitors.list.list({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', page_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `page_number` | `number` | Yes | Page number for visitors paging |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Session identifier for visitor |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id?: string | null,
+  inbox_id?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  avatar?: string | null,
+  useragent?: string | null,
+  initiated?: boolean | null,
+  active?: boolean | null,
+  last_page?: {
+    page_title?: string | null,
+    page_url?: string | null
+  } | null,
+  geolocation?: {
+    country?: string | null,
+    region?: string | null,
+    city?: string | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null
+  } | null,
+  timezone?: number | null,
+  capabilities?: string[] | null,
+  locales?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## map.get
+
+`visitors.map.get`
+
+Pinpoint Visitors On A Map.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.visitors.map.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `center_latitude` | `string` | No | Area center point latitude |
+| `center_longitude` | `string` | No | Area center point longitude |
+| `center_radius` | `string` | No | Area radius (in kilometers) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  visitors?: {
+    count?: number | null,
+    threshold?: number | null,
+    sessions?: {
+      session_id?: string | null,
+      nickname?: string | null,
+      email?: string | null,
+      avatar?: string | null,
+      initiated?: boolean | null,
+      active?: boolean | null,
+      last_page?: {
+        page_title?: string | null,
+        page_url?: string | null
+      } | null,
+      timezone?: number | null,
+      capabilities?: string[] | null,
+      locales?: string[] | null
+    }[] | null
+  } | null,
+  geolocation?: {
+    country?: string | null,
+    region?: string | null,
+    city?: string | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null
+  } | null
+} | {
+  visitors?: {
+    count?: number | null,
+    threshold?: number | null,
+    sessions?: {
+      session_id?: string | null,
+      nickname?: string | null,
+      email?: string | null,
+      avatar?: string | null,
+      initiated?: boolean | null,
+      active?: boolean | null,
+      last_page?: {
+        page_title?: string | null,
+        page_url?: string | null
+      } | null,
+      timezone?: number | null,
+      capabilities?: string[] | null,
+      locales?: string[] | null
+    }[] | null
+  } | null,
+  geolocation?: {
+    country?: string | null,
+    region?: string | null,
+    city?: string | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## token.get
+
+`visitors.token.get`
+
+Get Session Identifier From Token.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.visitors.token.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', token_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `token_id` | `string` | Yes | The token identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id?: string | null,
+  token_id?: string | null
+}[] | {
+  session_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

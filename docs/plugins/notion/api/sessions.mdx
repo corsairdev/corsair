@@ -1,0 +1,1279 @@
+---
+title: "Notion API: Sessions"
+sidebarTitle: "Sessions"
+description: "Notion API reference for Sessions: 5 `notion.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Notion API reference](/plugins/notion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`sessions.cancel`
+
+Cancel a session that is queued, running or waiting for an action. Needs a Business plan or above.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.sessions.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The ID of the session to cancel. |
+| `event_id` | `string` | No | A session event identifying the turn to cancel. If omitted, cancels the current nonterminal turn. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `session \| null` | No | Always `session` |
+| `id` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `queued \| in_progress \| requires_action \| completed \| failed \| canceled \| terminated \| string \| null` | No | One of: `queued`, `in_progress`, `requires_action`, `completed`, `failed`, `canceled`, `terminated` |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `required_actions` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="required_actions full type">
+
+```text
+(
+  {
+    action_id?: string | null,
+    title?: string | null,
+    options?: (
+      {
+        id?: approve | reject | string | null,
+        label?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sessions.get`
+
+A session's status, title and required actions. Needs a Business plan or above.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.sessions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The ID of the session to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `session \| null` | No | Always `session` |
+| `id` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `queued \| in_progress \| requires_action \| completed \| failed \| canceled \| terminated \| string \| null` | No | One of: `queued`, `in_progress`, `requires_action`, `completed`, `failed`, `canceled`, `terminated` |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `agent_version` | `object \| null` | No | — |
+| `models` | `object \| null` | No | — |
+| `required_actions` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `trigger_type` | `string \| null` | No | — |
+| `type_labels` | `(string \| null)[] \| null \| null` | No | — |
+| `chat_user_emails` | `(string \| null)[] \| null \| null` | No | — |
+| `tool_types` | `(string \| null)[] \| null \| null` | No | — |
+| `tool_call_count` | `number \| null \| null` | No | — |
+| `credits_used` | `number \| null \| null` | No | Premium AI credits this session consumed. Values of 0.01 or more have at most two decimal places, and values below 0.01 have at most two significant figures. Both round down. |
+| `runs_completed` | `number \| null \| null` | No | — |
+| `message_count` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  type?: user | bot | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="agent_version full type">
+
+```text
+{
+  id?: string | null,
+  number?: number | null,
+  published_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="models full type">
+
+```text
+{
+  type?: auto | null
+} | {
+  type?: pinned | null,
+  ids?: (string | null | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="required_actions full type">
+
+```text
+(
+  {
+    action_id?: string | null,
+    title?: string | null,
+    options?: (
+      {
+        id?: approve | reject | string | null,
+        label?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`sessions.query`
+
+Find agent sessions this connection can read, with filters and sorts. Needs a Business plan or above.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.sessions.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | A case-insensitive substring search over session titles. |
+| `filter` | `object` | No | A session property filter, or an and/or compound filter nested up to two levels deep. |
+| `sorts` | `object[]` | No | Ordered sort precedence. Defaults to updated_at descending. |
+| `start_cursor` | `string` | No | The continuation cursor returned by the previous page. |
+| `page_size` | `number` | No | The number of sessions to return. Maximum: 100. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  property: id,
+  string: {
+    equals: string
+  }
+} | {
+  property: agent_id,
+  string: {
+    equals: string
+  }
+} | {
+  property: status,
+  status: {
+    equals?: queued | in_progress | requires_action | completed | failed | canceled | terminated,
+    in?: (queued | in_progress | requires_action | completed | failed | canceled | terminated)[]
+  }
+} | {
+  property: created_at | updated_at,
+  timestamp: {
+    before?: string,
+    after?: string,
+    on_or_before?: string,
+    on_or_after?: string
+  }
+} | {
+  and: (
+    {
+      property: id,
+      string: {
+        equals: string
+      }
+    } | {
+      property: agent_id,
+      string: {
+        equals: string
+      }
+    } | {
+      property: status,
+      status: {
+        equals?: queued | in_progress | requires_action | completed | failed | canceled | terminated,
+        in?: (queued | in_progress | requires_action | completed | failed | canceled | terminated)[]
+      }
+    } | {
+      property: created_at | updated_at,
+      timestamp: {
+        before?: string,
+        after?: string,
+        on_or_before?: string,
+        on_or_after?: string
+      }
+    } | {
+      and: (
+        {
+          property: id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: agent_id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: status,
+          status: {
+            equals?: queued | in_progress | requires_action | completed | failed | canceled | terminated,
+            in?: (queued | in_progress | requires_action | completed | failed | canceled | terminated)[]
+          }
+        } | {
+          property: created_at | updated_at,
+          timestamp: {
+            before?: string,
+            after?: string,
+            on_or_before?: string,
+            on_or_after?: string
+          }
+        }
+      )[]
+    } | {
+      or: (
+        {
+          property: id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: agent_id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: status,
+          status: {
+            equals?: queued | in_progress | requires_action | completed | failed | canceled | terminated,
+            in?: (queued | in_progress | requires_action | completed | failed | canceled | terminated)[]
+          }
+        } | {
+          property: created_at | updated_at,
+          timestamp: {
+            before?: string,
+            after?: string,
+            on_or_before?: string,
+            on_or_after?: string
+          }
+        }
+      )[]
+    }
+  )[]
+} | {
+  or: (
+    {
+      property: id,
+      string: {
+        equals: string
+      }
+    } | {
+      property: agent_id,
+      string: {
+        equals: string
+      }
+    } | {
+      property: status,
+      status: {
+        equals?: queued | in_progress | requires_action | completed | failed | canceled | terminated,
+        in?: (queued | in_progress | requires_action | completed | failed | canceled | terminated)[]
+      }
+    } | {
+      property: created_at | updated_at,
+      timestamp: {
+        before?: string,
+        after?: string,
+        on_or_before?: string,
+        on_or_after?: string
+      }
+    } | {
+      and: (
+        {
+          property: id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: agent_id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: status,
+          status: {
+            equals?: queued | in_progress | requires_action | completed | failed | canceled | terminated,
+            in?: (queued | in_progress | requires_action | completed | failed | canceled | terminated)[]
+          }
+        } | {
+          property: created_at | updated_at,
+          timestamp: {
+            before?: string,
+            after?: string,
+            on_or_before?: string,
+            on_or_after?: string
+          }
+        }
+      )[]
+    } | {
+      or: (
+        {
+          property: id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: agent_id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: status,
+          status: {
+            equals?: queued | in_progress | requires_action | completed | failed | canceled | terminated,
+            in?: (queued | in_progress | requires_action | completed | failed | canceled | terminated)[]
+          }
+        } | {
+          property: created_at | updated_at,
+          timestamp: {
+            before?: string,
+            after?: string,
+            on_or_before?: string,
+            on_or_after?: string
+          }
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  property: created_at | updated_at,
+  direction: ascending | descending
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list \| null` | No | Always `list` |
+| `type` | `session \| null` | No | Always `session` |
+| `session` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | Sessions found in this bounded scan. Access filtering can leave this array empty while has_more is true. |
+| `has_more` | `boolean \| null` | No | Whether more session candidates remain after this bounded scan. |
+| `next_cursor` | `string \| null \| null` | No | Pass this cursor as start_cursor when has_more is true, even when results is empty. |
+
+<AccordionGroup>
+<Accordion title="session full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+(
+  {
+    object?: session | null,
+    id?: string | null,
+    agent_id?: string | null,
+    title?: string | null,
+    status?: queued | in_progress | requires_action | completed | failed | canceled | terminated | string | null,
+    created_by?: {
+      id?: string | null,
+      type?: user | bot | string | null
+    } | null,
+    agent_version?: {
+      id?: string | null,
+      number?: number | null,
+      published_at?: string | null
+    } | null | null,
+    models?: {
+      type?: auto | null
+    } | {
+      type?: pinned | null,
+      ids?: (string | null | null)[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    required_actions?: (
+      {
+        action_id?: string | null,
+        title?: string | null,
+        options?: (
+          {
+            id?: approve | reject | string | null,
+            label?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      retryable?: boolean | null
+    } | null,
+    trigger_type?: string | null,
+    type_labels?: (string | null)[] | null | null,
+    chat_user_emails?: (string | null)[] | null | null,
+    tool_types?: (string | null)[] | null | null,
+    tool_call_count?: number | null | null,
+    credits_used?: number | null | null,
+    runs_completed?: number | null | null,
+    message_count?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryEvents
+
+`sessions.queryEvents`
+
+Messages, tool calls and status changes in a session, in order. Needs a Business plan or above.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.sessions.queryEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The ID of the session whose events should be queried. |
+| `filter` | `object` | No | A session event property filter, or an and/or compound filter nested up to three levels deep. |
+| `sorts` | `object[]` | No | Ordered sort precedence. Defaults to sequence ascending. |
+| `start_cursor` | `string` | No | The continuation cursor returned by the previous page. |
+| `page_size` | `number` | No | The number of events to return. Maximum: 100. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  property: id,
+  string: {
+    equals: string
+  }
+} | {
+  property: type,
+  event_type: {
+    equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+    in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+  }
+} | {
+  property: sequence,
+  number: {
+    greater_than?: number,
+    greater_than_or_equal_to?: number,
+    less_than?: number,
+    less_than_or_equal_to?: number
+  }
+} | {
+  property: created_at,
+  timestamp: {
+    equals?: string,
+    before?: string,
+    after?: string,
+    on_or_before?: string,
+    on_or_after?: string
+  }
+} | {
+  and: (
+    {
+      property: id,
+      string: {
+        equals: string
+      }
+    } | {
+      property: type,
+      event_type: {
+        equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+        in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+      }
+    } | {
+      property: sequence,
+      number: {
+        greater_than?: number,
+        greater_than_or_equal_to?: number,
+        less_than?: number,
+        less_than_or_equal_to?: number
+      }
+    } | {
+      property: created_at,
+      timestamp: {
+        equals?: string,
+        before?: string,
+        after?: string,
+        on_or_before?: string,
+        on_or_after?: string
+      }
+    } | {
+      and: (
+        {
+          property: id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: type,
+          event_type: {
+            equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+            in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+          }
+        } | {
+          property: sequence,
+          number: {
+            greater_than?: number,
+            greater_than_or_equal_to?: number,
+            less_than?: number,
+            less_than_or_equal_to?: number
+          }
+        } | {
+          property: created_at,
+          timestamp: {
+            equals?: string,
+            before?: string,
+            after?: string,
+            on_or_before?: string,
+            on_or_after?: string
+          }
+        } | {
+          and: (
+            {
+              property: id,
+              string: {
+                equals: string
+              }
+            } | {
+              property: type,
+              event_type: {
+                equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+                in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+              }
+            } | {
+              property: sequence,
+              number: {
+                greater_than?: number,
+                greater_than_or_equal_to?: number,
+                less_than?: number,
+                less_than_or_equal_to?: number
+              }
+            } | {
+              property: created_at,
+              timestamp: {
+                equals?: string,
+                before?: string,
+                after?: string,
+                on_or_before?: string,
+                on_or_after?: string
+              }
+            }
+          )[]
+        } | {
+          or: (
+            {
+              property: id,
+              string: {
+                equals: string
+              }
+            } | {
+              property: type,
+              event_type: {
+                equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+                in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+              }
+            } | {
+              property: sequence,
+              number: {
+                greater_than?: number,
+                greater_than_or_equal_to?: number,
+                less_than?: number,
+                less_than_or_equal_to?: number
+              }
+            } | {
+              property: created_at,
+              timestamp: {
+                equals?: string,
+                before?: string,
+                after?: string,
+                on_or_before?: string,
+                on_or_after?: string
+              }
+            }
+          )[]
+        }
+      )[]
+    } | {
+      or: (
+        {
+          property: id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: type,
+          event_type: {
+            equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+            in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+          }
+        } | {
+          property: sequence,
+          number: {
+            greater_than?: number,
+            greater_than_or_equal_to?: number,
+            less_than?: number,
+            less_than_or_equal_to?: number
+          }
+        } | {
+          property: created_at,
+          timestamp: {
+            equals?: string,
+            before?: string,
+            after?: string,
+            on_or_before?: string,
+            on_or_after?: string
+          }
+        } | {
+          and: (
+            {
+              property: id,
+              string: {
+                equals: string
+              }
+            } | {
+              property: type,
+              event_type: {
+                equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+                in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+              }
+            } | {
+              property: sequence,
+              number: {
+                greater_than?: number,
+                greater_than_or_equal_to?: number,
+                less_than?: number,
+                less_than_or_equal_to?: number
+              }
+            } | {
+              property: created_at,
+              timestamp: {
+                equals?: string,
+                before?: string,
+                after?: string,
+                on_or_before?: string,
+                on_or_after?: string
+              }
+            }
+          )[]
+        } | {
+          or: (
+            {
+              property: id,
+              string: {
+                equals: string
+              }
+            } | {
+              property: type,
+              event_type: {
+                equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+                in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+              }
+            } | {
+              property: sequence,
+              number: {
+                greater_than?: number,
+                greater_than_or_equal_to?: number,
+                less_than?: number,
+                less_than_or_equal_to?: number
+              }
+            } | {
+              property: created_at,
+              timestamp: {
+                equals?: string,
+                before?: string,
+                after?: string,
+                on_or_before?: string,
+                on_or_after?: string
+              }
+            }
+          )[]
+        }
+      )[]
+    }
+  )[]
+} | {
+  or: (
+    {
+      property: id,
+      string: {
+        equals: string
+      }
+    } | {
+      property: type,
+      event_type: {
+        equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+        in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+      }
+    } | {
+      property: sequence,
+      number: {
+        greater_than?: number,
+        greater_than_or_equal_to?: number,
+        less_than?: number,
+        less_than_or_equal_to?: number
+      }
+    } | {
+      property: created_at,
+      timestamp: {
+        equals?: string,
+        before?: string,
+        after?: string,
+        on_or_before?: string,
+        on_or_after?: string
+      }
+    } | {
+      and: (
+        {
+          property: id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: type,
+          event_type: {
+            equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+            in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+          }
+        } | {
+          property: sequence,
+          number: {
+            greater_than?: number,
+            greater_than_or_equal_to?: number,
+            less_than?: number,
+            less_than_or_equal_to?: number
+          }
+        } | {
+          property: created_at,
+          timestamp: {
+            equals?: string,
+            before?: string,
+            after?: string,
+            on_or_before?: string,
+            on_or_after?: string
+          }
+        } | {
+          and: (
+            {
+              property: id,
+              string: {
+                equals: string
+              }
+            } | {
+              property: type,
+              event_type: {
+                equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+                in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+              }
+            } | {
+              property: sequence,
+              number: {
+                greater_than?: number,
+                greater_than_or_equal_to?: number,
+                less_than?: number,
+                less_than_or_equal_to?: number
+              }
+            } | {
+              property: created_at,
+              timestamp: {
+                equals?: string,
+                before?: string,
+                after?: string,
+                on_or_before?: string,
+                on_or_after?: string
+              }
+            }
+          )[]
+        } | {
+          or: (
+            {
+              property: id,
+              string: {
+                equals: string
+              }
+            } | {
+              property: type,
+              event_type: {
+                equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+                in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+              }
+            } | {
+              property: sequence,
+              number: {
+                greater_than?: number,
+                greater_than_or_equal_to?: number,
+                less_than?: number,
+                less_than_or_equal_to?: number
+              }
+            } | {
+              property: created_at,
+              timestamp: {
+                equals?: string,
+                before?: string,
+                after?: string,
+                on_or_before?: string,
+                on_or_after?: string
+              }
+            }
+          )[]
+        }
+      )[]
+    } | {
+      or: (
+        {
+          property: id,
+          string: {
+            equals: string
+          }
+        } | {
+          property: type,
+          event_type: {
+            equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+            in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+          }
+        } | {
+          property: sequence,
+          number: {
+            greater_than?: number,
+            greater_than_or_equal_to?: number,
+            less_than?: number,
+            less_than_or_equal_to?: number
+          }
+        } | {
+          property: created_at,
+          timestamp: {
+            equals?: string,
+            before?: string,
+            after?: string,
+            on_or_before?: string,
+            on_or_after?: string
+          }
+        } | {
+          and: (
+            {
+              property: id,
+              string: {
+                equals: string
+              }
+            } | {
+              property: type,
+              event_type: {
+                equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+                in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+              }
+            } | {
+              property: sequence,
+              number: {
+                greater_than?: number,
+                greater_than_or_equal_to?: number,
+                less_than?: number,
+                less_than_or_equal_to?: number
+              }
+            } | {
+              property: created_at,
+              timestamp: {
+                equals?: string,
+                before?: string,
+                after?: string,
+                on_or_before?: string,
+                on_or_after?: string
+              }
+            }
+          )[]
+        } | {
+          or: (
+            {
+              property: id,
+              string: {
+                equals: string
+              }
+            } | {
+              property: type,
+              event_type: {
+                equals?: user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status,
+                in?: (user.message | agent.message | agent.thinking | agent.tool_use | agent.tool_result | session.status)[]
+              }
+            } | {
+              property: sequence,
+              number: {
+                greater_than?: number,
+                greater_than_or_equal_to?: number,
+                less_than?: number,
+                less_than_or_equal_to?: number
+              }
+            } | {
+              property: created_at,
+              timestamp: {
+                equals?: string,
+                before?: string,
+                after?: string,
+                on_or_before?: string,
+                on_or_after?: string
+              }
+            }
+          )[]
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  property: sequence | created_at,
+  direction: ascending | descending
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list \| null` | No | Always `list` |
+| `type` | `session_event \| null` | No | Always `session_event` |
+| `session_event` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="session_event full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+(
+  {
+    object?: session_event | null,
+    id?: string | null,
+    session_id?: string | null,
+    sequence?: number | null,
+    created_at?: string | null,
+    type?: user.message | null,
+    content?: (
+      {
+        type?: text | null,
+        text?: string | null
+      } | {
+        type?: file | null,
+        name?: string | null,
+        content_type?: string | null,
+        url?: string | null,
+        expiry_time?: string | null
+      } | null
+    )[] | null,
+    created_by?: {
+      id?: string | null,
+      type?: user | bot | string | null
+    } | null | null,
+    metadata?: {
+    } | null | null
+  } | {
+    object?: session_event | null,
+    id?: string | null,
+    session_id?: string | null,
+    sequence?: number | null,
+    created_at?: string | null,
+    type?: agent.message | null,
+    content?: (
+      {
+        type?: text | null,
+        text?: string | null
+      } | {
+        type?: file | null,
+        name?: string | null,
+        content_type?: string | null,
+        url?: string | null,
+        expiry_time?: string | null
+      } | null
+    )[] | null,
+    created_by?: {
+      id?: string | null,
+      type?: user | bot | string | null
+    } | null | null,
+    metadata?: {
+      model?: string | null
+    } | null | null
+  } | {
+    object?: session_event | null,
+    id?: string | null,
+    session_id?: string | null,
+    sequence?: number | null,
+    created_at?: string | null,
+    type?: agent.thinking | null,
+    content?: (
+      {
+        type?: text | null,
+        text?: string | null
+      } | null
+    )[] | null
+  } | {
+    object?: session_event | null,
+    id?: string | null,
+    session_id?: string | null,
+    sequence?: number | null,
+    created_at?: string | null,
+    type?: agent.tool_use | null,
+    tool_name?: string | null
+  } | {
+    object?: session_event | null,
+    id?: string | null,
+    session_id?: string | null,
+    sequence?: number | null,
+    created_at?: string | null,
+    type?: agent.tool_result | null,
+    tool_use_id?: string | null,
+    tool_name?: string | null,
+    is_error?: boolean | null
+  } | {
+    object?: session_event | null,
+    id?: string | null,
+    session_id?: string | null,
+    sequence?: number | null,
+    created_at?: string | null,
+    type?: session.status | null,
+    status?: requires_action | completed | failed | canceled | terminated | string | null,
+    required_actions?: (
+      {
+        action_id?: string | null,
+        title?: string | null,
+        options?: (
+          {
+            id?: approve | reject | string | null,
+            label?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      retryable?: boolean | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`sessions.send`
+
+Talk to a Custom Agent: omit session_id with agent_id and message to start a session, give session_id to send another message, or actions to answer its required actions. Needs a Business plan or above.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.notion.api.sessions.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | No | — |
+| `agent_id` | `string \| notion_ai` | No | The agent to start a session with: a custom agent ID, or `notion_ai` for the personal agent with a personal access token. Required when `session_id` is omitted. |
+| `session_id` | `string \| string` | No | — |
+| `attachments` | `object[]` | No | — |
+| `metadata` | `object` | No | — |
+| `prompt_context` | `string` | No | — |
+| `actions` | `object[]` | No | — |
+| `continue_from` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  file_upload: {
+    id: string
+  },
+  type?: file_upload,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  action_id: string,
+  option_id: approve | reject
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `session \| null` | No | Always `session` |
+| `id` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `queued \| in_progress \| requires_action \| completed \| failed \| canceled \| terminated \| string \| null` | No | One of: `queued`, `in_progress`, `requires_action`, `completed`, `failed`, `canceled`, `terminated` |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `required_actions` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="required_actions full type">
+
+```text
+(
+  {
+    action_id?: string | null,
+    title?: string | null,
+    options?: (
+      {
+        id?: approve | reject | string | null,
+        label?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

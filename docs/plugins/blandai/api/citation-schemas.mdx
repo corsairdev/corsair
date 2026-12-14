@@ -1,0 +1,391 @@
+---
+title: "Bland AI API: Citation Schemas"
+sidebarTitle: "Citation Schemas"
+description: "Bland AI API reference for Citation Schemas: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## backfill
+
+`citationSchemas.backfill`
+
+Retroactively apply one or more citation schemas to extract data from existing call transcripts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.citationSchemas.backfill({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_id` | `string` | No | A single citation schema ID from your organization to apply to the call(s). |
+| `schema_ids` | `string[]` | No | An array of citation schema IDs to apply to the call(s). All schemas will be processed for each call. **Note**: Cannot be combined with `schema` (inline schema). |
+| `schema` | `object` | No | An inline citation schema definition. Useful for one-time analysis without creating a schema in your account. Can be combined with `call_id`/`call_ids` or `conversation_id`/`conversation_ids` for multi-call or multi-conversation analysis. **Note**: Cannot be combined with `schema_ids`. |
+| `call_id` | `string` | No | A single call ID to analyze with the specified schema(s). |
+| `call_ids` | `string[]` | No | An array of call IDs to analyze with the specified schema(s). All schemas will be applied to each call. |
+| `conversation_id` | `string` | No | A single SMS conversation ID to analyze with the specified schema(s). Processed synchronously. |
+| `conversation_ids` | `string[]` | No | An array of SMS conversation IDs to analyze. Maximum 50 conversations per request. All schemas will be applied to each conversation. Processed synchronously. |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `"processing"` when calls are being processed asynchronously, or `"complete"` when only SMS conversations were processed. |
+| `workflow_id` | `string \| null` | No | Unique identifier for the call backfill workflow. Only present when calls are included. Use this to check status and retrieve results. |
+| `call_count` | `number \| null` | No | Number of calls being processed. |
+| `conversation_count` | `number \| null` | No | Number of SMS conversations processed. |
+| `schema_count` | `number \| null` | No | Number of schemas being applied. |
+| `total_combinations` | `number \| null` | No | Total number of call+schema extractions that will be performed (`call_count × schema_count`). Only present when calls are included. |
+| `conversations` | `any[] \| null` | No | Results for SMS conversation backfill. Only present when conversations are included. Each entry contains: - `conversation_id` — the conversation that was analyzed - `status` — `"success"`, `"skipped"`, or `"error"` - `variables_extracted` — count of unique variable names extracted across all schemas (same definition as `result.calls[].variables_extracted_count`) - `previous_variables` — the conversation's citation variables **before** this backfill operation - `newly_extracted_variables` — variables that were extracted or updated by **this backfill** operation - `final_variables` — the conversation's citation variables **after** this backfill operation (complete merged state) - `error` — error message if the extraction failed |
+| `message` | `string \| null` | No | Instructions on how to check the status of the call workflow. |
+| `result` | `object \| null` | No | Only present when `status` is `COMPLETED`. Contains the full backfill results. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status?: string | null,
+  calls?: {
+    call_id?: string | null,
+    status?: string | null,
+    schemas_processed?: any[] | null,
+    variables_extracted_count?: number | null,
+    previous_variables?: {
+    } | null,
+    newly_extracted_variables?: {
+    } | null,
+    final_variables?: {
+    } | null
+  }[] | null,
+  summary?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`citationSchemas.create`
+
+Create a new citation schema for extracting structured data from call transcripts.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.citationSchemas.create({ name: 'Customer Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the citation schema. This should be descriptive and help you identify the schema's purpose. |
+| `description` | `string` | No | An optional description explaining what this schema extracts and its intended use case. |
+| `schema` | `object` | No | The JSON schema configuration that defines variables, groupings, and conditions for citation extraction. If not provided, an empty schema will be created that can be configured later. The schema object can contain: - `variables`: Array of variable definitions for data extraction - `groupings`: Array of related variable collections - `conditions`: Array of conditional logic rules that trigger additional variable extraction Example structure: |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code (200 for success). |
+| `data` | `object \| null` | No | The created citation schema object. |
+| `errors` | `any \| null \| null` | No | Will be null for successful requests. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  org_id?: string | null,
+  schema?: {
+    variables?: {
+      name?: string | null,
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    groupings?: {
+      name?: string | null,
+      variables?: string[] | null
+    }[] | null,
+    conditions?: {
+      condition?: {
+        value?: string | null,
+        operator?: string | null,
+        variable?: string | null
+      } | null,
+      variables?: {
+        name?: string | null,
+        type?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`citationSchemas.get`
+
+Retrieve a specific citation schema by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.citationSchemas.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the citation schema to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code (200 for success). |
+| `data` | `object \| null` | No | The citation schema object. |
+| `id` | `string \| null` | No | The unique identifier for the citation schema (UUID format). |
+| `name` | `string \| null` | No | The name of the citation schema. |
+| `description` | `string \| null` | No | The description of the citation schema. |
+| `org_id` | `string \| null` | No | The organization ID that owns this schema. |
+| `schema` | `object \| null` | No | The JSON schema configuration containing variables, groupings, and conditions for citation extraction. |
+| `created_at` | `string \| null` | No | The timestamp when the citation schema was created (ISO 8601 format). |
+| `errors` | `any \| null \| null` | No | Will be null for successful requests. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  org_id?: string | null,
+  schema?: {
+    variables?: {
+      name?: string | null,
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    groupings?: {
+      name?: string | null,
+      variables?: string[] | null
+    }[] | null,
+    conditions?: {
+      condition?: {
+        value?: string | null,
+        operator?: string | null,
+        variable?: string | null
+      } | null,
+      variables?: {
+        name?: string | null,
+        type?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`citationSchemas.list`
+
+Retrieve all citation schemas for your organization, including each schema's variables, groupings, and conditions.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.citationSchemas.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code (200 for success). |
+| `data` | `object[] \| null` | No | An array of citation schema objects. |
+| `errors` | `any \| null \| null` | No | Will be null for successful requests. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  schema?: {
+    variables?: {
+      name?: string | null,
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    groupings?: {
+      name?: string | null,
+      variables?: string[] | null
+    }[] | null,
+    conditions?: any[] | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`citationSchemas.update`
+
+Update an existing citation schema's name, description, or schema configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.citationSchemas.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the citation schema to update. |
+| `name` | `string` | No | The updated name for the citation schema. |
+| `description` | `string` | No | The updated description for the citation schema. |
+| `schema` | `object` | No | The updated JSON schema configuration for citation extraction. This completely replaces the existing schema configuration. The schema object can contain: - `variables`: Array of variable definitions for data extraction - `groupings`: Array of related variable collections - `conditions`: Array of conditional logic rules Example structure: |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code (200 for success). |
+| `data` | `object \| null` | No | The updated citation schema object. |
+| `errors` | `any \| null \| null` | No | Will be null for successful requests. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  org_id?: string | null,
+  schema?: {
+    variables?: {
+      name?: string | null,
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    groupings?: {
+      name?: string | null,
+      variables?: string[] | null
+    }[] | null,
+    conditions?: {
+      condition?: {
+        value?: string | null,
+        operator?: string | null,
+        variable?: string | null
+      } | null,
+      variables?: {
+        name?: string | null,
+        type?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

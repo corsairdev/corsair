@@ -1,0 +1,3382 @@
+---
+title: "Amazon Selling Partner API: Fulfillment Inbound"
+sidebarTitle: "Fulfillment Inbound"
+description: "Amazon Selling Partner API reference for Fulfillment Inbound: 51 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelInboundPlan
+
+`fulfillmentInbound.cancelInboundPlan`
+
+Cancels an Inbound Plan. Charges may apply if the cancellation is performed outside of a void window. The window for Amazon Partnered Carriers is 24 hours for Small Parcel Delivery (SPD) and one hour for Less-Than-Truckload (LTL) carrier shipments. Cancels the inbound plan; Amazon charges a fee outside the free cancellation window. Amazon allows cancelInboundPlan 2 calls a second (burst 2).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.cancelInboundPlan({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## cancelSelfShipAppointment
+
+`fulfillmentInbound.cancelSelfShipAppointment`
+
+Cancels a self-ship appointment slot against a shipment. Only available in the following marketplaces: MX, BR, EG, SA, AE, IN. Body: reasonComment. Cancels the delivery appointment at the fulfillment center.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.cancelSelfShipAppointment({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678', reasonComment: 'OTHER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `reasonComment` | `APPOINTMENT_REQUESTED_BY_MISTAKE \| VEHICLE_DELAY \| SLOT_NOT_SUITABLE \| OUTSIDE_CARRIER_BUSINESS_HOURS \| UNFAVOURABLE_EXTERNAL_CONDITIONS \| PROCUREMENT_DELAY \| SHIPPING_PLAN_CHANGED \| INCREASED_QUANTITY \| OTHER` | No | Reason for cancelling or rescheduling a self-ship appointment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## confirmDeliveryWindowOptions
+
+`fulfillmentInbound.confirmDeliveryWindowOptions`
+
+Confirms the delivery window option for chosen shipment within an inbound plan. A placement option must be confirmed prior to use of this API. Once confirmed, new delivery window options cannot be generated, but the chosen delivery window option can be updated before shipment closure. The window is used to provide the expected time when a shipment will arrive at the warehouse. All transportation options which have the program `CONFIRMED_DELIVERY_WINDOW` require a delivery window to be confirmed prior to transportation option confirmation. Commits the shipment to that delivery window. Amazon allows confirmDeliveryWindowOptions 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.confirmDeliveryWindowOptions({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678', deliveryWindowOptionId: 'dw1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | The shipment to confirm the delivery window option for. |
+| `deliveryWindowOptionId` | `string` | Yes | The id of the delivery window option to be confirmed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## confirmPackingOption
+
+`fulfillmentInbound.confirmPackingOption`
+
+Confirms the packing option for an inbound plan. Commits the inbound plan to that packing option. Amazon allows confirmPackingOption 2 calls a second (burst 2).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.confirmPackingOption({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', packingOptionId: 'po1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `packingOptionId` | `string` | Yes | Identifier of a packing option. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## confirmPlacementOption
+
+`fulfillmentInbound.confirmPlacementOption`
+
+Confirms the placement option for an inbound plan. Once confirmed, it cannot be changed for the Inbound Plan. Commits the inbound plan to that placement and its placement fee; it cannot be changed after. Amazon allows confirmPlacementOption 2 calls a second (burst 2).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.confirmPlacementOption({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', placementOptionId: 'pl1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `placementOptionId` | `string` | Yes | The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## confirmShipmentContentUpdatePreview
+
+`fulfillmentInbound.confirmShipmentContentUpdatePreview`
+
+Confirm a shipment content update preview and accept the changes in transportation cost. Accepts the new box contents and the change in transportation cost. Amazon allows confirmShipmentContentUpdatePreview 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.confirmShipmentContentUpdatePreview({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678', contentUpdatePreviewId: 'cu1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `contentUpdatePreviewId` | `string` | Yes | Identifier of a content update preview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## confirmTransportationOptions
+
+`fulfillmentInbound.confirmTransportationOptions`
+
+Confirms all the transportation options for an inbound plan. A placement option must be confirmed prior to use of this API. Once confirmed, new transportation options can not be generated or confirmed for the Inbound Plan. Body: transportationSelections (required). Books the carriers chosen; Amazon-partnered carrier costs are charged to the seller. Amazon allows confirmTransportationOptions 2 calls a second (burst 2).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.confirmTransportationOptions({
+	inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678',
+	transportationSelections: [{
+		shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678',
+		transportationOptionId: 'to1234abcd-1234-abcd-5678-1234abcd5678',
+		contactInformation: { name: 'name', phoneNumber: '1234567890', email: 'email@email.com' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `transportationSelections` | `object[]` | Yes | Information needed to confirm one of the available transportation options. |
+
+<AccordionGroup>
+<Accordion title="transportationSelections full type">
+
+```text
+{
+  contactInformation?: {
+    email?: string,
+    name: string,
+    phoneNumber: string
+  },
+  shipmentId: string,
+  transportationOptionId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## createInboundPlan
+
+`fulfillmentInbound.createInboundPlan`
+
+Creates an inbound plan. An inbound plan contains all the necessary information to send shipments into Amazon's fufillment network. Body: destinationMarketplaces (required), items (required), name, sourceAddress (required). Amazon allows createInboundPlan 2 calls a second (burst 2).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.createInboundPlan({
+	name: 'FBA (03/20/2024, 12:01 PM)',
+	sourceAddress: {
+		name: 'name',
+		companyName: 'Acme',
+		addressLine1: '123 example street',
+		addressLine2: 'Unit 102',
+		city: 'Toronto',
+		countryCode: 'CA',
+		stateOrProvinceCode: 'ON',
+		postalCode: 'M1M1M1',
+		phoneNumber: '1234567890',
+		email: 'email@email.com',
+	},
+	destinationMarketplaces: ['A2EUQ1WTGCTBG2'],
+	items: [{
+		msku: 'msku',
+		prepOwner: 'AMAZON',
+		labelOwner: 'AMAZON',
+		quantity: 2,
+		expiration: '2024-01-01',
+		manufacturingLotCode: 'lotCode',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationMarketplaces` | `string[]` | Yes | Marketplaces where the items need to be shipped to. Currently only one marketplace can be selected in this request. |
+| `items` | `object[]` | Yes | Items included in this plan. |
+| `name` | `string` | No | Name for the Inbound Plan. If one isn't provided, a default name will be provided. |
+| `sourceAddress` | `object` | Yes | Specific details to identify a place. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  expiration?: string,
+  labelOwner: AMAZON | SELLER | NONE,
+  manufacturingLotCode?: string,
+  msku: string,
+  prepOwner: AMAZON | SELLER | NONE,
+  quantity: number
+}[]
+```
+</Accordion>
+
+<Accordion title="sourceAddress full type">
+
+```text
+{
+  addressLine1: string,
+  addressLine2?: string,
+  city: string,
+  companyName?: string,
+  countryCode: string,
+  districtOrCounty?: string,
+  email?: string,
+  name: string,
+  phoneNumber: string,
+  postalCode: string,
+  stateOrProvinceCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string \| null` | No | Identifier of an inbound plan. |
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## createMarketplaceItemLabels
+
+`fulfillmentInbound.createMarketplaceItemLabels`
+
+For a given marketplace - creates labels for a list of MSKUs. Body: height, labelType (required), localeCode, marketplaceId (required), mskuQuantities (required), pageType, width. The answer holds presigned links to the label PDFs that work for whoever has them. Amazon allows createMarketplaceItemLabels 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.createMarketplaceItemLabels({
+	marketplaceId: 'ATVPDKIKX0DER',
+	mskuQuantities: [{ msku: 'msku1', quantity: 1 }, { msku: 'msku2', quantity: 1 }],
+	labelType: 'STANDARD_FORMAT',
+	pageType: 'A4_21',
+	localeCode: 'en_US',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `height` | `number` | No | The height of the item label. |
+| `labelType` | `STANDARD_FORMAT \| THERMAL_PRINTING` | Yes | Indicates the type of print type for a given label. |
+| `localeCode` | `string` | No | The locale code constructed from ISO 639 language code and ISO 3166-1 alpha-2 standard of country codes separated by an underscore character. |
+| `marketplaceId` | `string` | Yes | The Marketplace ID. For a list of possible values, refer to Marketplace IDs. |
+| `mskuQuantities` | `object[]` | Yes | Represents the quantity of an MSKU to print item labels for. |
+| `pageType` | `A4_21 \| A4_24 \| A4_24_64x33 \| A4_24_66x35 \| A4_24_70x36 \| A4_24_70x37 \| A4_24i \| A4_27 \| A4_40_52x29 \| A4_44_48x25 \| Letter_30` | No | The page type to use to print the labels. Possible values: 'A4_21', 'A4_24', 'A4_24_64x33', 'A4_24_66x35', 'A4_24_70x36', 'A4_24_70x37', 'A4_24i', 'A4_27', 'A4_40_52x29', 'A4_44_48x25', 'Letter_30'. |
+| `width` | `number` | No | The width of the item label. |
+
+<AccordionGroup>
+<Accordion title="mskuQuantities full type">
+
+```text
+{
+  msku: string,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentDownloads` | `object[] \| null` | No | Resources to download the requested document. |
+
+<AccordionGroup>
+<Accordion title="documentDownloads full type">
+
+```text
+{
+  downloadType?: string | null,
+  expiration?: string | null,
+  uri?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateDeliveryWindowOptions
+
+`fulfillmentInbound.generateDeliveryWindowOptions`
+
+Generates available delivery window options for a given shipment. Amazon allows generateDeliveryWindowOptions 2 calls a second (burst 30).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.generateDeliveryWindowOptions({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | The shipment to generate delivery window options for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## generatePackingOptions
+
+`fulfillmentInbound.generatePackingOptions`
+
+Generates available packing options for the inbound plan. Amazon allows generatePackingOptions 2 calls a second (burst 2).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.generatePackingOptions({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## generatePlacementOptions
+
+`fulfillmentInbound.generatePlacementOptions`
+
+Generates placement options for the inbound plan. Body: customPlacement. Amazon allows generatePlacementOptions 2 calls a second (burst 2).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.generatePlacementOptions({
+	inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678',
+	customPlacement: [{
+		warehouseId: 'warehouseId',
+		items: [{
+			msku: 'msku',
+			prepOwner: 'AMAZON',
+			labelOwner: 'AMAZON',
+			quantity: 2,
+			expiration: '2024-01-01',
+			manufacturingLotCode: 'lotCode',
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `customPlacement` | `object[]` | No | Custom placement options you want to add to the plan. This is only used for the India (IN - A21TJRUUN4KGV) marketplace. |
+
+<AccordionGroup>
+<Accordion title="customPlacement full type">
+
+```text
+{
+  items: {
+    expiration?: string,
+    labelOwner: AMAZON | SELLER | NONE,
+    manufacturingLotCode?: string,
+    msku: string,
+    prepOwner: AMAZON | SELLER | NONE,
+    quantity: number
+  }[],
+  warehouseId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## generateSelfShipAppointmentSlots
+
+`fulfillmentInbound.generateSelfShipAppointmentSlots`
+
+Initiates the process of generating the appointment slots list. Only available in the following marketplaces: MX, BR, EG, SA, AE, IN. Body: desiredEndDate, desiredStartDate.
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.generateSelfShipAppointmentSlots({
+	inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678',
+	shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678',
+	desiredEndDate: '2024-01-15T00:00:00.000Z',
+	desiredStartDate: '2024-01-16T00:00:00.000Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `desiredEndDate` | `string` | No | The desired end date. In ISO 8601 datetime format. |
+| `desiredStartDate` | `string` | No | The desired start date. In ISO 8601 datetime format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## generateShipmentContentUpdatePreviews
+
+`fulfillmentInbound.generateShipmentContentUpdatePreviews`
+
+Generate a shipment content update preview given a set of intended boxes and/or items for a shipment with a confirmed carrier. The shipment content update preview will be viewable with the updated costs and contents prior to confirmation. Body: boxes (required), items (required). Amazon allows generateShipmentContentUpdatePreviews 2 calls a second (burst 30).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.generateShipmentContentUpdatePreviews({
+	inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678',
+	shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678',
+	boxes: [{
+		packageId: 'pk1234abcd-1234-abcd-5678-1234abcd5678',
+		weight: { unit: 'KG', value: 5.5 },
+		dimensions: {
+			unitOfMeasurement: 'CM',
+			length: 3,
+			width: 4,
+			height: 5,
+		},
+		quantity: 1,
+		items: [{
+			msku: 'msku',
+			prepOwner: 'AMAZON',
+			labelOwner: 'AMAZON',
+			quantity: 2,
+			expiration: '2024-01-01',
+			manufacturingLotCode: 'lotCode',
+		}],
+		contentInformationSource: 'BOX_CONTENT_PROVIDED',
+	}],
+	items: [{
+		msku: 'msku',
+		prepOwner: 'AMAZON',
+		labelOwner: 'AMAZON',
+		quantity: 2,
+		expiration: '2024-01-01',
+		manufacturingLotCode: 'lotCode',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `boxes` | `object[]` | Yes | A list of boxes that will be present in the shipment after the update. |
+| `items` | `object[]` | Yes | A list of all items that will be present in the shipment after the update. |
+
+<AccordionGroup>
+<Accordion title="boxes full type">
+
+```text
+{
+  contentInformationSource: BOX_CONTENT_PROVIDED | MANUAL_PROCESS | BARCODE_2D,
+  dimensions: {
+    height: number,
+    length: number,
+    unitOfMeasurement: IN | CM,
+    width: number
+  },
+  items?: {
+    expiration?: string,
+    labelOwner: AMAZON | SELLER | NONE,
+    manufacturingLotCode?: string,
+    msku: string,
+    prepOwner: AMAZON | SELLER | NONE,
+    quantity: number
+  }[],
+  packageId?: string,
+  quantity: number,
+  weight: {
+    unit: LB | KG,
+    value: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  expiration?: string,
+  labelOwner: AMAZON | SELLER | NONE,
+  manufacturingLotCode?: string,
+  msku: string,
+  prepOwner: AMAZON | SELLER | NONE,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## generateTransportationOptions
+
+`fulfillmentInbound.generateTransportationOptions`
+
+Generates available transportation options for a given placement option. Body: placementOptionId (required), shipmentTransportationConfigurations (required). Amazon allows generateTransportationOptions 2 calls a second (burst 2).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.generateTransportationOptions({
+	inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678',
+	placementOptionId: 'pl1234abcd-1234-abcd-5678-1234abcd5678',
+	shipmentTransportationConfigurations: [{
+		shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678',
+		readyToShipWindow: { start: '2024-01-01T00:00Z' },
+		contactInformation: { name: 'name', phoneNumber: '1234567890', email: 'email@email.com' },
+		freightInformation: {
+			freightClass: 'FC_50',
+			declaredValue: { code: 'USD', amount: 500 },
+		},
+		pallets: [{
+			stackability: 'STACKABLE',
+			weight: { unit: 'KG', value: 5.5 },
+			dimensions: {
+				unitOfMeasurement: 'CM',
+				length: 3,
+				width: 4,
+				height: 5,
+			},
+			quantity: 2,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `placementOptionId` | `string` | Yes | The placement option to generate transportation options for. |
+| `shipmentTransportationConfigurations` | `object[]` | Yes | List of shipment transportation configurations. |
+
+<AccordionGroup>
+<Accordion title="shipmentTransportationConfigurations full type">
+
+```text
+{
+  contactInformation?: {
+    email?: string,
+    name: string,
+    phoneNumber: string
+  },
+  freightInformation?: {
+    declaredValue?: {
+      amount: number,
+      code: string
+    },
+    freightClass?: string
+  },
+  pallets?: {
+    dimensions?: {
+      height: number,
+      length: number,
+      unitOfMeasurement: IN | CM,
+      width: number
+    },
+    quantity: number,
+    stackability?: STACKABLE | NON_STACKABLE,
+    weight?: {
+      unit: LB | KG,
+      value: number
+    }
+  }[],
+  readyToShipWindow: {
+    start: string
+  },
+  shipmentId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## getBillOfLading
+
+`fulfillmentInbound.getBillOfLading`
+
+Returns a bill of lading for a Less Than Truckload/Full Truckload (LTL/FTL) shipment. The getBillOfLading operation returns PDF document data for printing a bill of lading for an Amazon-partnered Less Than Truckload/Full Truckload (LTL/FTL) inbound shipment. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getBillOfLading 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getBillOfLading({ shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | A shipment identifier originally returned by the createInboundShipmentPlan operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getBillOfLading operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  DownloadURL?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeliveryChallanDocument
+
+`fulfillmentInbound.getDeliveryChallanDocument`
+
+Provide delivery challan document for PCP transportation in IN marketplace. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getDeliveryChallanDocument 2 calls a second (burst 6).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getDeliveryChallanDocument({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentDownload` | `object \| null` | No | Resource to download the requested document. |
+
+<AccordionGroup>
+<Accordion title="documentDownload full type">
+
+```text
+{
+  downloadType?: string | null,
+  expiration?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboundOperationStatus
+
+`fulfillmentInbound.getInboundOperationStatus`
+
+Gets the status of the processing of an asynchronous API call. Amazon allows getInboundOperationStatus 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getInboundOperationStatus({ operationId: '1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string` | Yes | Identifier of an asynchronous operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation` | `string \| null` | No | The name of the operation in the asynchronous API call. |
+| `operationId` | `string \| null` | No | The operation ID returned by the asynchronous API call. |
+| `operationProblems` | `object[] \| null` | No | The problems in the processing of the asynchronous operation. |
+| `operationStatus` | `string \| null` | No | The status of an operation. |
+
+<AccordionGroup>
+<Accordion title="operationProblems full type">
+
+```text
+{
+  code?: string | null,
+  details?: string | null,
+  message?: string | null,
+  severity?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboundPlan
+
+`fulfillmentInbound.getInboundPlan`
+
+Fetches the top level information about an inbound plan. Amazon allows getInboundPlan 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getInboundPlan({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | The time at which the inbound plan was created. In ISO 8601 datetime with pattern `yyyy-MM-ddTHH:mm:ssZ`. |
+| `inboundPlanId` | `string \| null` | No | Identifier of an inbound plan. |
+| `lastUpdatedAt` | `string \| null` | No | The time at which the inbound plan was last updated. In ISO 8601 datetime format with pattern `yyyy-MM-ddTHH:mm:ssZ`. |
+| `marketplaceIds` | `string[] \| null` | No | A list of marketplace IDs. |
+| `name` | `string \| null` | No | Human-readable name of the inbound plan. |
+| `packingOptions` | `object[] \| null` | No | Packing options for the inbound plan. This property will be populated when it has been generated via the corresponding operation. If there is a chosen placement option, only packing options for that placement option will be returned. If there are confirmed shipments, only packing options for those shipments will be returned. Query the packing option for more details. |
+| `placementOptions` | `object[] \| null` | No | Placement options for the inbound plan. This property will be populated when it has been generated via the corresponding operation. If there is a chosen placement option, that will be the only returned option. Query the placement option for more details. |
+| `shipments` | `object[] \| null` | No | A list of shipment IDs for the inbound plan. This property is populated when it has been generated with the `confirmPlacementOptions` operation. Only shipments from the chosen placement option are returned. Query the shipment for more details. |
+| `sourceAddress` | `object \| null` | No | Specific details to identify a place. |
+| `status` | `string \| null` | No | Current status of the inbound plan. Possible values: `ACTIVE`, `VOIDED`, `SHIPPED`, `ERRORED`. |
+
+<AccordionGroup>
+<Accordion title="packingOptions full type">
+
+```text
+{
+  packingOptionId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="placementOptions full type">
+
+```text
+{
+  placementOptionId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipments full type">
+
+```text
+{
+  shipmentId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sourceAddress full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  city?: string | null,
+  companyName?: string | null,
+  countryCode?: string | null,
+  districtOrCounty?: string | null,
+  email?: string | null,
+  name?: string | null,
+  phoneNumber?: string | null,
+  postalCode?: string | null,
+  stateOrProvinceCode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLabels
+
+`fulfillmentInbound.getLabels`
+
+Returns package/pallet labels for faster and more accurate shipment processing at the Amazon fulfillment center. Query: PageType (required), LabelType (required), NumberOfPackages, PackageLabelsToPrint, NumberOfPallets, PageSize, PageStartIndex. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getLabels 2 calls a second (burst 30).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getLabels({ shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678', PageType: 'PackageLabel_Letter_2', LabelType: 'BARCODE_2D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | A shipment identifier originally returned by the createInboundShipmentPlan operation. |
+| `PageType` | `PackageLabel_Letter_2 \| PackageLabel_Letter_4 \| PackageLabel_Letter_6 \| PackageLabel_Letter_6_CarrierLeft \| PackageLabel_A4_2 \| PackageLabel_A4_4 \| PackageLabel_Plain_Paper \| PackageLabel_Plain_Paper_CarrierBottom \| PackageLabel_Thermal \| PackageLabel_Thermal_Unified \| PackageLabel_Thermal_NonPCP \| PackageLabel_Thermal_No_Carrier_Rotation` | Yes | The page type to use to print the labels. Submitting a PageType value that is not supported in your marketplace returns an error. |
+| `LabelType` | `BARCODE_2D \| UNIQUE \| PALLET` | Yes | The type of labels requested. |
+| `NumberOfPackages` | `number` | No | The number of packages in the shipment. |
+| `PackageLabelsToPrint` | `string[]` | No | A list of identifiers that specify packages for which you want package labels printed. If you provide box content information with the FBA Inbound Shipment Carton Information Feed, then `PackageLabelsToPrint` must match the `CartonId` values you provide through that feed. If you provide box content information with the Fulfillment Inbound API v2024-03-20, then `PackageLabelsToPrint` must match the `boxID` values from the `listShipmentBoxes` response. If these values do not match as required, the operation returns the `IncorrectPackageIdentifier` error code. |
+| `NumberOfPallets` | `number` | No | The number of pallets in the shipment. This returns four identical labels for each pallet. |
+| `PageSize` | `number` | No | The page size for paginating through the total packages' labels. This is a required parameter for Non-Partnered LTL Shipments. Max value:1000. |
+| `PageStartIndex` | `number` | No | The page start index for paginating through the total packages' labels. This is a required parameter for Non-Partnered LTL Shipments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getLabels operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  DownloadURL?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrepInstructions
+
+`fulfillmentInbound.getPrepInstructions`
+
+Returns labeling requirements and item preparation instructions to help prepare items for shipment to Amazon's fulfillment network. Query: ShipToCountryCode (required), SellerSKUList, ASINList. Amazon allows getPrepInstructions 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getPrepInstructions({ ShipToCountryCode: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ShipToCountryCode` | `string` | Yes | The country code of the country to which the items will be shipped. Note that labeling requirements and item preparation instructions can vary by country. |
+| `SellerSKUList` | `string[]` | No | A list of SellerSKU values. Used to identify items for which you want labeling requirements and item preparation instructions for shipment to Amazon's fulfillment network. The SellerSKU is qualified by the Seller ID, which is included with every call to the Seller Partner API. Note: Include seller SKUs that you have used to list items on Amazon's retail website. If you include a seller SKU that you have never used to list an item on Amazon's retail website, the seller SKU is returned in the InvalidSKUList property in the response. |
+| `ASINList` | `string[]` | No | A list of ASIN values. Used to identify items for which you want item preparation instructions to help with item sourcing decisions. Note: ASINs must be included in the product catalog for at least one of the marketplaces that the seller participates in. Any ASIN that is not included in the product catalog for at least one of the marketplaces that the seller participates in is returned in the InvalidASINList property in the response. You can find out which marketplaces a seller participates in by calling the getMarketplaceParticipations operation in the Selling Partner API for Sellers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getPrepInstructions operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  SKUPrepInstructionsList?: {
+    SellerSKU?: string | null,
+    ASIN?: string | null,
+    BarcodeInstruction?: string | null,
+    PrepGuidance?: string | null,
+    PrepInstructionList?: string[] | null,
+    AmazonPrepFeesDetailsList?: {
+      PrepInstruction?: string | null,
+      FeePerUnit?: {
+        CurrencyCode?: string | null,
+        Value?: number | null
+      } | null
+    }[] | null
+  }[] | null,
+  InvalidSKUList?: {
+    SellerSKU?: string | null,
+    ErrorReason?: string | null
+  }[] | null,
+  ASINPrepInstructionsList?: {
+    ASIN?: string | null,
+    BarcodeInstruction?: string | null,
+    PrepGuidance?: string | null,
+    PrepInstructionList?: string[] | null
+  }[] | null,
+  InvalidASINList?: {
+    ASIN?: string | null,
+    ErrorReason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSelfShipAppointmentSlots
+
+`fulfillmentInbound.getSelfShipAppointmentSlots`
+
+Retrieves a list of available self-ship appointment slots used to drop off a shipment at a warehouse. Only available in the following marketplaces: MX, BR, EG, SA, AE, IN. Query: pageSize, paginationToken.
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getSelfShipAppointmentSlots({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `pageSize` | `number` | No | The number of self ship appointment slots to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+| `selfShipAppointmentSlotsAvailability` | `object \| null` | No | The self ship appointment time slots availability and an expiration date for which the slots can be scheduled. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="selfShipAppointmentSlotsAvailability full type">
+
+```text
+{
+  expiresAt?: string | null,
+  slots?: {
+    slotId?: string | null,
+    slotTime?: {
+      endTime?: string | null,
+      startTime?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipment
+
+`fulfillmentInbound.getShipment`
+
+Provides the full details for a specific shipment within an inbound plan. The `transportationOptionId` inside `acceptedTransportationSelection` can be used to retrieve the transportation details for the shipment. Amazon allows getShipment 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getShipment({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amazonReferenceId` | `string \| null` | No | A unique identifier created by Amazon that identifies this Amazon-partnered, Less Than Truckload/Full Truckload (LTL/FTL) shipment. |
+| `contactInformation` | `object \| null` | No | The seller's contact information. |
+| `dates` | `object \| null` | No | Specifies the date that the seller expects their shipment will be shipped. |
+| `destination` | `object \| null` | No | The Amazon fulfillment center address and warehouse ID. |
+| `freightInformation` | `object \| null` | No | Freight information describes the SKUs that are in transit. Freight carrier options and quotes will only be returned if the freight information is provided. |
+| `name` | `string \| null` | No | The name of the shipment. |
+| `placementOptionId` | `string \| null` | No | The identifier of a placement option. A placement option represents the shipment splits and destinations of SKUs. |
+| `selectedDeliveryWindow` | `object \| null` | No | Selected delivery window attributes. |
+| `selectedTransportationOptionId` | `string \| null` | No | Identifier of a transportation option. A transportation option represent one option for how to send a shipment. |
+| `selfShipAppointmentDetails` | `object[] \| null` | No | List of self ship appointment details. |
+| `shipmentConfirmationId` | `string \| null` | No | The confirmed shipment ID which shows up on labels (for example, `FBA1234ABCD`). |
+| `shipmentId` | `string \| null` | No | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `source` | `object \| null` | No | Specifies the 'ship from' address for the shipment. |
+| `status` | `string \| null` | No | The status of a shipment. The state of the shipment will typically start as `UNCONFIRMED`, then transition to `WORKING` after a placement option has been confirmed, and then to `READY_TO_SHIP` once labels are generated. Possible values: `ABANDONED`, `CANCELLED`, `CHECKED_IN`, `CLOSED`, `DELETED`, `DELIVERED`, `IN_TRANSIT`, `MIXED`, `READY_TO_SHIP`, `RECEIVING`, `SHIPPED`, `UNCONFIRMED`, `WORKING` |
+| `trackingDetails` | `object \| null` | No | Tracking information for Less-Than-Truckload (LTL) and Small Parcel Delivery (SPD) shipments. |
+
+<AccordionGroup>
+<Accordion title="contactInformation full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  readyToShipWindow?: {
+    editableUntil?: string | null,
+    end?: string | null,
+    start?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    companyName?: string | null,
+    countryCode?: string | null,
+    districtOrCounty?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    postalCode?: string | null,
+    stateOrProvinceCode?: string | null
+  } | null,
+  destinationType?: string | null,
+  warehouseId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="freightInformation full type">
+
+```text
+{
+  declaredValue?: {
+    amount?: number | null,
+    code?: string | null
+  } | null,
+  freightClass?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="selectedDeliveryWindow full type">
+
+```text
+{
+  availabilityType?: string | null,
+  deliveryWindowOptionId?: string | null,
+  editableUntil?: string | null,
+  endDate?: string | null,
+  startDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="selfShipAppointmentDetails full type">
+
+```text
+{
+  appointmentId?: number | null,
+  appointmentSlotTime?: {
+    endTime?: string | null,
+    startTime?: string | null
+  } | null,
+  appointmentStatus?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    companyName?: string | null,
+    countryCode?: string | null,
+    districtOrCounty?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    postalCode?: string | null,
+    stateOrProvinceCode?: string | null
+  } | null,
+  sourceType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trackingDetails full type">
+
+```text
+{
+  ltlTrackingDetail?: {
+    billOfLadingNumber?: string | null,
+    freightBillNumber?: string[] | null
+  } | null,
+  spdTrackingDetail?: {
+    spdTrackingItems?: {
+      boxId?: string | null,
+      trackingId?: string | null,
+      trackingNumberValidationStatus?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipmentContentUpdatePreview
+
+`fulfillmentInbound.getShipmentContentUpdatePreview`
+
+Retrieve a shipment content update preview which provides a summary of the requested shipment content changes along with the transportation cost implications of the change that can only be confirmed prior to the expiry date specified. Amazon allows getShipmentContentUpdatePreview 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getShipmentContentUpdatePreview({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678', contentUpdatePreviewId: 'cu1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `contentUpdatePreviewId` | `string` | Yes | Identifier of a content update preview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentUpdatePreviewId` | `string \| null` | No | Identifier of a content update preview. |
+| `expiration` | `string \| null` | No | The time at which the content update expires. In ISO 8601 datetime format with pattern `yyyy-MM-ddTHH:mm:ss.sssZ`. |
+| `requestedUpdates` | `object \| null` | No | Objects that were included in the update request. |
+| `transportationOption` | `object \| null` | No | Contains information pertaining to a transportation option and the related carrier. |
+
+<AccordionGroup>
+<Accordion title="requestedUpdates full type">
+
+```text
+{
+  boxes?: {
+    contentInformationSource?: string | null,
+    dimensions?: {
+      height?: number | null,
+      length?: number | null,
+      unitOfMeasurement?: string | null,
+      width?: number | null
+    } | null,
+    items?: {
+      expiration?: string | null,
+      labelOwner?: string | null,
+      manufacturingLotCode?: string | null,
+      msku?: string | null,
+      prepOwner?: string | null,
+      quantity?: number | null
+    }[] | null,
+    packageId?: string | null,
+    quantity?: number | null,
+    weight?: {
+      unit?: string | null,
+      value?: number | null
+    } | null
+  }[] | null,
+  items?: {
+    expiration?: string | null,
+    labelOwner?: string | null,
+    manufacturingLotCode?: string | null,
+    msku?: string | null,
+    prepOwner?: string | null,
+    quantity?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transportationOption full type">
+
+```text
+{
+  carrier?: {
+    alphaCode?: string | null,
+    name?: string | null
+  } | null,
+  carrierAppointment?: {
+    endTime?: string | null,
+    startTime?: string | null
+  } | null,
+  preconditions?: string[] | null,
+  quote?: {
+    cost?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    expiration?: string | null,
+    voidableUntil?: string | null
+  } | null,
+  shipmentId?: string | null,
+  shippingMode?: string | null,
+  shippingSolution?: string | null,
+  transportationOptionId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipmentItems
+
+`fulfillmentInbound.getShipmentItems`
+
+Returns a list of items in a specified inbound shipment, or a list of items that were updated within a specified time frame. Query: LastUpdatedAfter, LastUpdatedBefore, QueryType (required), NextToken, MarketplaceId (required). Amazon allows getShipmentItems 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getShipmentItems({ QueryType: 'DATE_RANGE', MarketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LastUpdatedAfter` | `string` | No | A date used for selecting inbound shipment items that were last updated after (or at) a specified time. The selection includes updates made by Amazon and by the seller. |
+| `LastUpdatedBefore` | `string` | No | A date used for selecting inbound shipment items that were last updated before (or at) a specified time. The selection includes updates made by Amazon and by the seller. |
+| `QueryType` | `DATE_RANGE \| NEXT_TOKEN` | Yes | Indicates whether items are returned using a date range (by providing the LastUpdatedAfter and LastUpdatedBefore parameters), or using NextToken, which continues returning items specified in a previous request. |
+| `NextToken` | `string` | No | A string token returned in the response to your previous request. |
+| `MarketplaceId` | `string` | Yes | A marketplace identifier. Specifies the marketplace where the product would be stored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getShipmentItems operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  ItemData?: {
+    ShipmentId?: string | null,
+    SellerSKU?: string | null,
+    FulfillmentNetworkSKU?: string | null,
+    QuantityShipped?: number | null,
+    QuantityReceived?: number | null,
+    QuantityInCase?: number | null,
+    ReleaseDate?: string | null,
+    PrepDetailsList?: {
+      PrepInstruction?: string | null,
+      PrepOwner?: string | null
+    }[] | null
+  }[] | null,
+  NextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipmentItemsByShipmentId
+
+`fulfillmentInbound.getShipmentItemsByShipmentId`
+
+Returns a list of items in a specified inbound shipment. Query: MarketplaceId. Amazon allows getShipmentItemsByShipmentId 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getShipmentItemsByShipmentId({ shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | A shipment identifier used for selecting items in a specific inbound shipment. |
+| `MarketplaceId` | `string` | No | Deprecated. Do not use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getShipmentItems operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  ItemData?: {
+    ShipmentId?: string | null,
+    SellerSKU?: string | null,
+    FulfillmentNetworkSKU?: string | null,
+    QuantityShipped?: number | null,
+    QuantityReceived?: number | null,
+    QuantityInCase?: number | null,
+    ReleaseDate?: string | null,
+    PrepDetailsList?: {
+      PrepInstruction?: string | null,
+      PrepOwner?: string | null
+    }[] | null
+  }[] | null,
+  NextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipments
+
+`fulfillmentInbound.getShipments`
+
+Returns a list of inbound shipments based on criteria that you specify. Query: ShipmentStatusList, ShipmentIdList, LastUpdatedAfter, LastUpdatedBefore, QueryType (required), NextToken, MarketplaceId (required). Amazon allows getShipments 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.getShipments({ QueryType: 'SHIPMENT', MarketplaceId: 'ATVPDKIKX0DER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ShipmentStatusList` | `(WORKING \| READY_TO_SHIP \| SHIPPED \| RECEIVING \| CANCELLED \| DELETED \| CLOSED \| ERROR \| IN_TRANSIT \| DELIVERED \| CHECKED_IN)[]` | No | A list of ShipmentStatus values. Used to select shipments with a current status that matches the status values that you specify. |
+| `ShipmentIdList` | `string[]` | No | A list of shipment IDs used to select the shipments that you want. If both ShipmentStatusList and ShipmentIdList are specified, only shipments that match both parameters are returned. |
+| `LastUpdatedAfter` | `string` | No | A date used for selecting inbound shipments that were last updated after (or at) a specified time. The selection includes updates made by Amazon and by the seller. |
+| `LastUpdatedBefore` | `string` | No | A date used for selecting inbound shipments that were last updated before (or at) a specified time. The selection includes updates made by Amazon and by the seller. |
+| `QueryType` | `SHIPMENT \| DATE_RANGE \| NEXT_TOKEN` | Yes | Indicates whether shipments are returned using shipment information (by providing the ShipmentStatusList or ShipmentIdList parameters), using a date range (by providing the LastUpdatedAfter and LastUpdatedBefore parameters), or by using NextToken to continue returning items specified in a previous request. |
+| `NextToken` | `string` | No | A string token returned in the response to your previous request. |
+| `MarketplaceId` | `string` | Yes | A marketplace identifier. Specifies the marketplace where the product would be stored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the getShipments operation. |
+| `errors` | `object[] \| null` | No | A list of error responses returned when a request is unsuccessful. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  ShipmentData?: {
+    ShipmentId?: string | null,
+    ShipmentName?: string | null,
+    ShipFromAddress?: {
+      Name?: string | null,
+      AddressLine1?: string | null,
+      AddressLine2?: string | null,
+      DistrictOrCounty?: string | null,
+      City?: string | null,
+      StateOrProvinceCode?: string | null,
+      CountryCode?: string | null,
+      PostalCode?: string | null
+    } | null,
+    DestinationFulfillmentCenterId?: string | null,
+    ShipmentStatus?: string | null,
+    LabelPrepType?: string | null,
+    AreCasesRequired?: boolean | null,
+    ConfirmedNeedByDate?: string | null,
+    BoxContentsSource?: string | null,
+    EstimatedBoxContentsFee?: {
+      TotalUnits?: number | null,
+      FeePerUnit?: {
+        CurrencyCode?: string | null,
+        Value?: number | null
+      } | null,
+      TotalFee?: {
+        CurrencyCode?: string | null,
+        Value?: number | null
+      } | null
+    } | null
+  }[] | null,
+  NextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeliveryWindowOptions
+
+`fulfillmentInbound.listDeliveryWindowOptions`
+
+Retrieves all delivery window options for a shipment. Delivery window options must first be generated by the `generateDeliveryWindowOptions` operation before becoming available. Query: pageSize, paginationToken. Amazon allows listDeliveryWindowOptions 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listDeliveryWindowOptions({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | The shipment to get delivery window options for. |
+| `pageSize` | `number` | No | The number of delivery window options to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryWindowOptions` | `object[] \| null` | No | Delivery window options generated for the placement option. |
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+
+<AccordionGroup>
+<Accordion title="deliveryWindowOptions full type">
+
+```text
+{
+  availabilityType?: string | null,
+  deliveryWindowOptionId?: string | null,
+  discounts?: {
+    description?: string | null,
+    target?: string | null,
+    type?: string | null,
+    value?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  }[] | null,
+  endDate?: string | null,
+  startDate?: string | null,
+  validUntil?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInboundPlanBoxes
+
+`fulfillmentInbound.listInboundPlanBoxes`
+
+Provides a paginated list of box packages in an inbound plan. Query: pageSize, paginationToken. Amazon allows listInboundPlanBoxes 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listInboundPlanBoxes({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `pageSize` | `number` | No | The number of boxes to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boxes` | `object[] \| null` | No | A list of boxes in an inbound plan. |
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+
+<AccordionGroup>
+<Accordion title="boxes full type">
+
+```text
+{
+  boxId?: string | null,
+  contentInformationSource?: string | null,
+  destinationRegion?: {
+    countryCode?: string | null,
+    state?: string | null,
+    warehouseId?: string | null
+  } | null,
+  dimensions?: {
+    height?: number | null,
+    length?: number | null,
+    unitOfMeasurement?: string | null,
+    width?: number | null
+  } | null,
+  externalContainerIdentifier?: string | null,
+  externalContainerIdentifierType?: string | null,
+  items?: {
+    asin?: string | null,
+    expiration?: string | null,
+    fnsku?: string | null,
+    labelOwner?: string | null,
+    manufacturingLotCode?: string | null,
+    msku?: string | null,
+    prepInstructions?: {
+      fee?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      prepOwner?: string | null,
+      prepType?: string | null
+    }[] | null,
+    quantity?: number | null
+  }[] | null,
+  packageId?: string | null,
+  quantity?: number | null,
+  templateName?: string | null,
+  weight?: {
+    unit?: string | null,
+    value?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInboundPlanItems
+
+`fulfillmentInbound.listInboundPlanItems`
+
+Provides a paginated list of item packages in an inbound plan. Query: pageSize, paginationToken. Amazon allows listInboundPlanItems 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listInboundPlanItems({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `pageSize` | `number` | No | The number of items to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The items in an inbound plan. |
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  asin?: string | null,
+  expiration?: string | null,
+  fnsku?: string | null,
+  labelOwner?: string | null,
+  manufacturingLotCode?: string | null,
+  msku?: string | null,
+  prepInstructions?: {
+    fee?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    prepOwner?: string | null,
+    prepType?: string | null
+  }[] | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInboundPlanPallets
+
+`fulfillmentInbound.listInboundPlanPallets`
+
+Provides a paginated list of pallet packages in an inbound plan. An inbound plan will have pallets when the related details are provided after generating Less-Than-Truckload (LTL) carrier shipments. Query: pageSize, paginationToken. Amazon allows listInboundPlanPallets 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listInboundPlanPallets({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `pageSize` | `number` | No | The number of pallets to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+| `pallets` | `object[] \| null` | No | The pallets in an inbound plan. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pallets full type">
+
+```text
+{
+  dimensions?: {
+    height?: number | null,
+    length?: number | null,
+    unitOfMeasurement?: string | null,
+    width?: number | null
+  } | null,
+  packageId?: string | null,
+  quantity?: number | null,
+  stackability?: string | null,
+  weight?: {
+    unit?: string | null,
+    value?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInboundPlans
+
+`fulfillmentInbound.listInboundPlans`
+
+Provides a list of inbound plans with minimal information. Query: pageSize, paginationToken, status, sortBy, sortOrder. Amazon allows listInboundPlans 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listInboundPlans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The number of inbound plans to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+| `status` | `ACTIVE \| VOIDED \| SHIPPED` | No | The status of an inbound plan. |
+| `sortBy` | `LAST_UPDATED_TIME \| CREATION_TIME` | No | Sort by field. |
+| `sortOrder` | `ASC \| DESC` | No | The sort order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlans` | `object[] \| null` | No | A list of inbound plans with minimal information. |
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+
+<AccordionGroup>
+<Accordion title="inboundPlans full type">
+
+```text
+{
+  createdAt?: string | null,
+  inboundPlanId?: string | null,
+  lastUpdatedAt?: string | null,
+  marketplaceIds?: string[] | null,
+  name?: string | null,
+  sourceAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    companyName?: string | null,
+    countryCode?: string | null,
+    districtOrCounty?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    postalCode?: string | null,
+    stateOrProvinceCode?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItemComplianceDetails
+
+`fulfillmentInbound.listItemComplianceDetails`
+
+List the inbound compliance details for MSKUs in a given marketplace. Note: MSKUs that contain certain characters must be encoded. The following characters must be double percent encoded: - `%` - `+` - `,` Examples: An MSKU value of `test%msku` is encoded as `test%2525msku`. An MSKU value of `test,msku` is encoded as `test%252Cmsku`. Query: mskus (required), marketplaceId (required). Amazon allows listItemComplianceDetails 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listItemComplianceDetails({
+	mskus: ['msku1', 'msku2'],
+	marketplaceId: 'ATVPDKIKX0DER',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mskus` | `string[]` | Yes | A list of merchant SKUs, a merchant-supplied identifier of a specific SKU. |
+| `marketplaceId` | `string` | Yes | The Marketplace ID. For a list of possible values, refer to Marketplace IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `complianceDetails` | `object[] \| null` | No | List of compliance details. |
+
+<AccordionGroup>
+<Accordion title="complianceDetails full type">
+
+```text
+{
+  asin?: string | null,
+  fnsku?: string | null,
+  msku?: string | null,
+  taxDetails?: {
+    declaredValue?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    hsnCode?: string | null,
+    taxRates?: {
+      cessRate?: number | null,
+      gstRate?: number | null,
+      taxType?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPackingGroupBoxes
+
+`fulfillmentInbound.listPackingGroupBoxes`
+
+Retrieves a page of boxes from a given packing group. These boxes were previously provided through the `setPackingInformation` operation. This API is used for workflows where boxes are packed before Amazon determines shipment splits. Query: pageSize, paginationToken. Amazon allows listPackingGroupBoxes 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listPackingGroupBoxes({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', packingGroupId: 'pg1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `packingGroupId` | `string` | Yes | Identifier of a packing group. |
+| `pageSize` | `number` | No | The number of packing group boxes to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boxes` | `object[] \| null` | No | Provides the information about the list of boxes in the packing group. |
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+
+<AccordionGroup>
+<Accordion title="boxes full type">
+
+```text
+{
+  boxId?: string | null,
+  contentInformationSource?: string | null,
+  destinationRegion?: {
+    countryCode?: string | null,
+    state?: string | null,
+    warehouseId?: string | null
+  } | null,
+  dimensions?: {
+    height?: number | null,
+    length?: number | null,
+    unitOfMeasurement?: string | null,
+    width?: number | null
+  } | null,
+  externalContainerIdentifier?: string | null,
+  externalContainerIdentifierType?: string | null,
+  items?: {
+    asin?: string | null,
+    expiration?: string | null,
+    fnsku?: string | null,
+    labelOwner?: string | null,
+    manufacturingLotCode?: string | null,
+    msku?: string | null,
+    prepInstructions?: {
+      fee?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      prepOwner?: string | null,
+      prepType?: string | null
+    }[] | null,
+    quantity?: number | null
+  }[] | null,
+  packageId?: string | null,
+  quantity?: number | null,
+  templateName?: string | null,
+  weight?: {
+    unit?: string | null,
+    value?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPackingGroupItems
+
+`fulfillmentInbound.listPackingGroupItems`
+
+Retrieves a page of items in a given packing group. Packing options must first be generated by the corresponding operation before packing group items can be listed. Query: pageSize, paginationToken. Amazon allows listPackingGroupItems 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listPackingGroupItems({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', packingGroupId: 'pg1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `packingGroupId` | `string` | Yes | Identifier of a packing group. |
+| `pageSize` | `number` | No | The number of packing group items to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Provides the information about the list of items in the packing group. |
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  asin?: string | null,
+  expiration?: string | null,
+  fnsku?: string | null,
+  labelOwner?: string | null,
+  manufacturingLotCode?: string | null,
+  msku?: string | null,
+  prepInstructions?: {
+    fee?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    prepOwner?: string | null,
+    prepType?: string | null
+  }[] | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPackingOptions
+
+`fulfillmentInbound.listPackingOptions`
+
+Retrieves a list of all packing options for an inbound plan. Packing options must first be generated by the corresponding operation before becoming available. Query: pageSize, paginationToken. Amazon allows listPackingOptions 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listPackingOptions({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `pageSize` | `number` | No | The number of packing options to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packingOptions` | `object[] \| null` | No | List of packing options. |
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+
+<AccordionGroup>
+<Accordion title="packingOptions full type">
+
+```text
+{
+  discounts?: {
+    description?: string | null,
+    target?: string | null,
+    type?: string | null,
+    value?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  }[] | null,
+  expiration?: string | null,
+  fees?: {
+    description?: string | null,
+    target?: string | null,
+    type?: string | null,
+    value?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  }[] | null,
+  packingGroups?: string[] | null,
+  packingOptionId?: string | null,
+  status?: string | null,
+  supportedConfigurations?: {
+    boxPackingMethods?: string[] | null,
+    boxRequirements?: {
+      weight?: {
+        maximum?: number | null,
+        minimum?: number | null,
+        unit?: string | null
+      } | null
+    } | null,
+    shippingRequirements?: {
+      modes?: string[] | null,
+      solution?: string | null
+    }[] | null
+  }[] | null,
+  supportedShippingConfigurations?: {
+    shippingMode?: string | null,
+    shippingSolution?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPlacementOptions
+
+`fulfillmentInbound.listPlacementOptions`
+
+Provides a list of all placement options for an inbound plan. Placement options must first be generated by the corresponding operation before becoming available. Query: pageSize, paginationToken. Amazon allows listPlacementOptions 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listPlacementOptions({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `pageSize` | `number` | No | The number of placement options to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+| `placementOptions` | `object[] \| null` | No | Placement options generated for the inbound plan. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="placementOptions full type">
+
+```text
+{
+  discounts?: {
+    description?: string | null,
+    target?: string | null,
+    type?: string | null,
+    value?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  }[] | null,
+  expiration?: string | null,
+  fees?: {
+    description?: string | null,
+    target?: string | null,
+    type?: string | null,
+    value?: {
+      amount?: number | null,
+      code?: string | null
+    } | null
+  }[] | null,
+  placementOptionId?: string | null,
+  shipmentIds?: string[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrepDetails
+
+`fulfillmentInbound.listPrepDetails`
+
+Get preparation details for a list of MSKUs in a specified marketplace. Note: MSKUs that contain certain characters must be encoded. The following characters must be double percent encoded: - `%` - `+` - `,` Examples: An MSKU value of `test%msku` is encoded as `test%2525msku`. An MSKU value of `test,msku` is encoded as `test%252Cmsku`. Query: marketplaceId (required), mskus (required).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listPrepDetails({
+	marketplaceId: 'ATVPDKIKX0DER',
+	mskus: ['msku1', 'msku2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace ID. For a list of possible values, refer to Marketplace IDs. |
+| `mskus` | `string[]` | Yes | A list of merchant SKUs, a merchant-supplied identifier of a specific SKU. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mskuPrepDetails` | `object[] \| null` | No | A list of MSKUs and related prep details. |
+
+<AccordionGroup>
+<Accordion title="mskuPrepDetails full type">
+
+```text
+{
+  allOwnersConstraint?: string | null,
+  labelOwnerConstraint?: string | null,
+  msku?: string | null,
+  prepCategory?: string | null,
+  prepOwnerConstraint?: string | null,
+  prepTypes?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShipmentBoxes
+
+`fulfillmentInbound.listShipmentBoxes`
+
+Provides a paginated list of box packages in a shipment. Query: pageSize, paginationToken. Amazon allows listShipmentBoxes 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listShipmentBoxes({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `pageSize` | `number` | No | The number of boxes to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boxes` | `object[] \| null` | No | A list of boxes in a shipment. |
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+
+<AccordionGroup>
+<Accordion title="boxes full type">
+
+```text
+{
+  boxId?: string | null,
+  contentInformationSource?: string | null,
+  destinationRegion?: {
+    countryCode?: string | null,
+    state?: string | null,
+    warehouseId?: string | null
+  } | null,
+  dimensions?: {
+    height?: number | null,
+    length?: number | null,
+    unitOfMeasurement?: string | null,
+    width?: number | null
+  } | null,
+  externalContainerIdentifier?: string | null,
+  externalContainerIdentifierType?: string | null,
+  items?: {
+    asin?: string | null,
+    expiration?: string | null,
+    fnsku?: string | null,
+    labelOwner?: string | null,
+    manufacturingLotCode?: string | null,
+    msku?: string | null,
+    prepInstructions?: {
+      fee?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      prepOwner?: string | null,
+      prepType?: string | null
+    }[] | null,
+    quantity?: number | null
+  }[] | null,
+  packageId?: string | null,
+  quantity?: number | null,
+  templateName?: string | null,
+  weight?: {
+    unit?: string | null,
+    value?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShipmentContentUpdatePreviews
+
+`fulfillmentInbound.listShipmentContentUpdatePreviews`
+
+Retrieve a paginated list of shipment content update previews for a given shipment. The shipment content update preview is a summary of the requested shipment content changes along with the transportation cost implications of the change that can only be confirmed prior to the expiry date specified. Query: pageSize, paginationToken. Amazon allows listShipmentContentUpdatePreviews 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listShipmentContentUpdatePreviews({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `pageSize` | `number` | No | The number of content update previews to return. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentUpdatePreviews` | `object[] \| null` | No | A list of content update previews in a shipment. |
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+
+<AccordionGroup>
+<Accordion title="contentUpdatePreviews full type">
+
+```text
+{
+  contentUpdatePreviewId?: string | null,
+  expiration?: string | null,
+  requestedUpdates?: {
+    boxes?: {
+      contentInformationSource?: string | null,
+      dimensions?: {
+        height?: number | null,
+        length?: number | null,
+        unitOfMeasurement?: string | null,
+        width?: number | null
+      } | null,
+      items?: {
+        expiration?: string | null,
+        labelOwner?: string | null,
+        manufacturingLotCode?: string | null,
+        msku?: string | null,
+        prepOwner?: string | null,
+        quantity?: number | null
+      }[] | null,
+      packageId?: string | null,
+      quantity?: number | null,
+      weight?: {
+        unit?: string | null,
+        value?: number | null
+      } | null
+    }[] | null,
+    items?: {
+      expiration?: string | null,
+      labelOwner?: string | null,
+      manufacturingLotCode?: string | null,
+      msku?: string | null,
+      prepOwner?: string | null,
+      quantity?: number | null
+    }[] | null
+  } | null,
+  transportationOption?: {
+    carrier?: {
+      alphaCode?: string | null,
+      name?: string | null
+    } | null,
+    carrierAppointment?: {
+      endTime?: string | null,
+      startTime?: string | null
+    } | null,
+    preconditions?: string[] | null,
+    quote?: {
+      cost?: {
+        amount?: number | null,
+        code?: string | null
+      } | null,
+      expiration?: string | null,
+      voidableUntil?: string | null
+    } | null,
+    shipmentId?: string | null,
+    shippingMode?: string | null,
+    shippingSolution?: string | null,
+    transportationOptionId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShipmentItems
+
+`fulfillmentInbound.listShipmentItems`
+
+Provides a paginated list of item packages in a shipment. Query: pageSize, paginationToken. Amazon allows listShipmentItems 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listShipmentItems({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `pageSize` | `number` | No | The number of items to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The items in a shipment. |
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  asin?: string | null,
+  expiration?: string | null,
+  fnsku?: string | null,
+  labelOwner?: string | null,
+  manufacturingLotCode?: string | null,
+  msku?: string | null,
+  prepInstructions?: {
+    fee?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    prepOwner?: string | null,
+    prepType?: string | null
+  }[] | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShipmentPallets
+
+`fulfillmentInbound.listShipmentPallets`
+
+Provides a paginated list of pallet packages in a shipment. A palletized shipment will have pallets when the related details are provided after generating Less-Than-Truckload (LTL) carrier shipments. Query: pageSize, paginationToken. Amazon allows listShipmentPallets 2 calls a second (burst 30).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listShipmentPallets({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `pageSize` | `number` | No | The number of pallets to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+| `pallets` | `object[] \| null` | No | The pallets in a shipment. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pallets full type">
+
+```text
+{
+  dimensions?: {
+    height?: number | null,
+    length?: number | null,
+    unitOfMeasurement?: string | null,
+    width?: number | null
+  } | null,
+  packageId?: string | null,
+  quantity?: number | null,
+  stackability?: string | null,
+  weight?: {
+    unit?: string | null,
+    value?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransportationOptions
+
+`fulfillmentInbound.listTransportationOptions`
+
+Retrieves all transportation options for a shipment. Transportation options must first be generated by the `generateTransportationOptions` operation before becoming available. Query: pageSize, paginationToken, placementOptionId, shipmentId. Amazon allows listTransportationOptions 2 calls a second (burst 6).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.listTransportationOptions({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `pageSize` | `number` | No | The number of transportation options to return in the response matching the given query. |
+| `paginationToken` | `string` | No | A token to fetch a certain page when there are multiple pages worth of results. The value of this token is fetched from the `pagination` returned in the API response. In the absence of the token value from the query parameter the API returns the first page of the result. |
+| `placementOptionId` | `string` | No | The placement option to get transportation options for. Either `placementOptionId` or `shipmentId` must be specified. |
+| `shipmentId` | `string` | No | The shipment to get transportation options for. Either `placementOptionId` or `shipmentId` must be specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | Contains tokens to fetch from a certain page. |
+| `transportationOptions` | `object[] \| null` | No | Transportation options generated for the placement option. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transportationOptions full type">
+
+```text
+{
+  carrier?: {
+    alphaCode?: string | null,
+    name?: string | null
+  } | null,
+  carrierAppointment?: {
+    endTime?: string | null,
+    startTime?: string | null
+  } | null,
+  preconditions?: string[] | null,
+  quote?: {
+    cost?: {
+      amount?: number | null,
+      code?: string | null
+    } | null,
+    expiration?: string | null,
+    voidableUntil?: string | null
+  } | null,
+  shipmentId?: string | null,
+  shippingMode?: string | null,
+  shippingSolution?: string | null,
+  transportationOptionId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scheduleSelfShipAppointment
+
+`fulfillmentInbound.scheduleSelfShipAppointment`
+
+Confirms or reschedules a self-ship appointment slot against a shipment. Only available in the following marketplaces: MX, BR, EG, SA, AE, IN. Body: reasonComment. Books (or moves) a delivery appointment at the Amazon fulfillment center.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.scheduleSelfShipAppointment({
+	inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678',
+	shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678',
+	slotId: 'sl8f2c4e1a-6b3d-4f9e-a7c2-5d1e8b0f3a69',
+	reasonComment: 'OTHER',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `slotId` | `string` | Yes | An identifier to a self-ship appointment slot. |
+| `reasonComment` | `APPOINTMENT_REQUESTED_BY_MISTAKE \| VEHICLE_DELAY \| SLOT_NOT_SUITABLE \| OUTSIDE_CARRIER_BUSINESS_HOURS \| UNFAVOURABLE_EXTERNAL_CONDITIONS \| PROCUREMENT_DELAY \| SHIPPING_PLAN_CHANGED \| INCREASED_QUANTITY \| OTHER` | No | Reason for cancelling or rescheduling a self-ship appointment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selfShipAppointmentDetails` | `object \| null` | No | Appointment details for carrier pickup or fulfillment center appointments. |
+
+<AccordionGroup>
+<Accordion title="selfShipAppointmentDetails full type">
+
+```text
+{
+  appointmentId?: number | null,
+  appointmentSlotTime?: {
+    endTime?: string | null,
+    startTime?: string | null
+  } | null,
+  appointmentStatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPackingInformation
+
+`fulfillmentInbound.setPackingInformation`
+
+Sets packing information for an inbound plan. This should be called after an inbound plan is created to populate the box level information required for planning and transportation estimates. Body: packageGroupings (required). Amazon allows setPackingInformation 2 calls a second (burst 2).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.setPackingInformation({
+	inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678',
+	packageGroupings: [{
+		shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678',
+		packingGroupId: 'pg1234abcd-1234-abcd-5678-1234abcd5678',
+		boxes: [{
+			items: [{
+				msku: 'msku',
+				quantity: 5,
+				expiration: '2024-01-01',
+				prepOwner: 'AMAZON',
+				labelOwner: 'AMAZON',
+				manufacturingLotCode: 'manufacturingLotCode',
+			}],
+			contentInformationSource: 'BOX_CONTENT_PROVIDED',
+			weight: { unit: 'KG', value: 5.5 },
+			dimensions: {
+				unitOfMeasurement: 'CM',
+				length: 3,
+				width: 4,
+				height: 5,
+			},
+			quantity: 2,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `packageGroupings` | `object[]` | Yes | List of packing information for the inbound plan. |
+
+<AccordionGroup>
+<Accordion title="packageGroupings full type">
+
+```text
+{
+  boxes: {
+    contentInformationSource: BOX_CONTENT_PROVIDED | MANUAL_PROCESS | BARCODE_2D,
+    dimensions: {
+      height: number,
+      length: number,
+      unitOfMeasurement: IN | CM,
+      width: number
+    },
+    items?: {
+      expiration?: string,
+      labelOwner: AMAZON | SELLER | NONE,
+      manufacturingLotCode?: string,
+      msku: string,
+      prepOwner: AMAZON | SELLER | NONE,
+      quantity: number
+    }[],
+    quantity: number,
+    weight: {
+      unit: LB | KG,
+      value: number
+    }
+  }[],
+  packingGroupId?: string,
+  shipmentId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## setPrepDetails
+
+`fulfillmentInbound.setPrepDetails`
+
+Set the preparation details for a list of MSKUs in a specified marketplace. Body: marketplaceId (required), mskuPrepDetails (required). Amazon allows setPrepDetails 2 calls a second (burst 30).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.setPrepDetails({
+	marketplaceId: 'ATVPDKIKX0DER',
+	mskuPrepDetails: [{
+		msku: 'msku',
+		prepCategory: 'TEXTILE',
+		prepTypes: ['ITEM_LABELING', 'ITEM_POLYBAGGING'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The marketplace ID. For a list of possible values, refer to Marketplace IDs. |
+| `mskuPrepDetails` | `object[]` | Yes | A list of MSKUs and related prep details. |
+
+<AccordionGroup>
+<Accordion title="mskuPrepDetails full type">
+
+```text
+{
+  msku: string,
+  prepCategory: ADULT | BABY | FC_PROVIDED | FRAGILE | GRANULAR | HANGER | LIQUID | PERFORATED | SET | SHARP | SMALL | TEXTILE | UNKNOWN | NONE,
+  prepTypes: (ITEM_BLACK_SHRINKWRAP | ITEM_BLANKSTK | ITEM_BOXING | ITEM_BUBBLEWRAP | ITEM_CAP_SEALING | ITEM_DEBUNDLE | ITEM_HANG_GARMENT | ITEM_LABELING | ITEM_NO_PREP | ITEM_POLYBAGGING | ITEM_RMOVHANG | ITEM_SETCREAT | ITEM_SETSTK | ITEM_SIOC | ITEM_SUFFOSTK | ITEM_TAPING)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## updateInboundPlanName
+
+`fulfillmentInbound.updateInboundPlanName`
+
+Updates the name of an existing inbound plan. Body: name (required). Amazon allows updateInboundPlanName 2 calls a second (burst 30).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.updateInboundPlanName({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', name: 'updatedInboundPlanName' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `name` | `string` | Yes | A human-readable name to update the inbound plan name to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateItemComplianceDetails
+
+`fulfillmentInbound.updateItemComplianceDetails`
+
+Update compliance details for a list of MSKUs. The details provided here are only used for the India (IN - A21TJRUUN4KGV) marketplace compliance validation. Query: marketplaceId (required). Body: msku (required), taxDetails (required). Amazon allows updateItemComplianceDetails 2 calls a second (burst 6).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.updateItemComplianceDetails({
+	marketplaceId: 'ATVPDKIKX0DER',
+	msku: 'msku',
+	taxDetails: {
+		hsnCode: '720299',
+		declaredValue: { code: 'USD', amount: 50 },
+		taxRates: [{ taxType: 'TOTAL_TAX', gstRate: 1, cessRate: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceId` | `string` | Yes | The Marketplace ID. For a list of possible values, refer to Marketplace IDs. |
+| `msku` | `string` | Yes | The merchant SKU, a merchant-supplied identifier for a specific SKU. |
+| `taxDetails` | `object` | Yes | Information used to determine the tax compliance. |
+
+<AccordionGroup>
+<Accordion title="taxDetails full type">
+
+```text
+{
+  declaredValue?: {
+    amount: number,
+    code: string
+  },
+  hsnCode?: string,
+  taxRates?: {
+    cessRate?: number,
+    gstRate?: number,
+    taxType?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## updateShipmentName
+
+`fulfillmentInbound.updateShipmentName`
+
+Updates the name of an existing shipment. Body: name (required). Amazon allows updateShipmentName 2 calls a second (burst 30).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.updateShipmentName({ inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678', shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678', name: 'updatedShipmentName' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `name` | `string` | Yes | A human-readable name to update the shipment name to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateShipmentSourceAddress
+
+`fulfillmentInbound.updateShipmentSourceAddress`
+
+Updates the source address of an existing shipment. The shipment source address can only be updated prior to the confirmation of the shipment carriers. As a result of the updated source address, existing transportation options will be invalidated and will need to be regenerated to capture the potential difference in transportation options and quotes due to the new source address. Body: address (required). Amazon allows updateShipmentSourceAddress 2 calls a second (burst 30).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.updateShipmentSourceAddress({
+	inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678',
+	shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678',
+	address: {
+		name: 'name',
+		companyName: 'Acme',
+		addressLine1: '123 example street',
+		addressLine2: 'Unit 102',
+		city: 'Toronto',
+		countryCode: 'CA',
+		stateOrProvinceCode: 'ON',
+		postalCode: 'M1M1M1',
+		phoneNumber: '1234567890',
+		email: 'email@email.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `address` | `object` | Yes | Specific details to identify a place. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  addressLine1: string,
+  addressLine2?: string,
+  city: string,
+  companyName?: string,
+  countryCode: string,
+  districtOrCounty?: string,
+  email?: string,
+  name: string,
+  phoneNumber: string,
+  postalCode: string,
+  stateOrProvinceCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+
+## updateShipmentTrackingDetails
+
+`fulfillmentInbound.updateShipmentTrackingDetails`
+
+Updates a shipment's tracking details. Body: trackingDetails (required). Amazon allows updateShipmentTrackingDetails 2 calls a second (burst 2).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.fulfillmentInbound.updateShipmentTrackingDetails({
+	inboundPlanId: 'wf1234abcd-1234-abcd-5678-1234abcd5678',
+	shipmentId: 'sh1234abcd-1234-abcd-5678-1234abcd5678',
+	trackingDetails: {
+		ltlTrackingDetail: {
+			freightBillNumber: ['freightBillNumber1'],
+			billOfLadingNumber: 'billOfLadingNumber',
+		},
+		spdTrackingDetail: {
+			spdTrackingItems: [{ boxId: 'boxId', trackingId: 'trackingId' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundPlanId` | `string` | Yes | Identifier of an inbound plan. |
+| `shipmentId` | `string` | Yes | Identifier of a shipment. A shipment contains the boxes and units being inbounded. |
+| `trackingDetails` | `object` | Yes | Tracking information input for Less-Than-Truckload (LTL) and Small Parcel Delivery (SPD) shipments. |
+
+<AccordionGroup>
+<Accordion title="trackingDetails full type">
+
+```text
+{
+  ltlTrackingDetail?: {
+    billOfLadingNumber?: string,
+    freightBillNumber: string[]
+  },
+  spdTrackingDetail?: {
+    spdTrackingItems: {
+      boxId: string,
+      trackingId: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | UUID for the given operation. |
+
+
+
+---
+

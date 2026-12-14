@@ -1,0 +1,711 @@
+---
+title: "Inkbox API: Inbound"
+sidebarTitle: "Inbound"
+description: "Inkbox API reference for Inbound: 11 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkSignature
+
+`inbound.checkSignature`
+
+Tests whether a sample request (`headers`, `body`) passes signature settings (`signature`) or a saved source's settings (`source_id`). Stores nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.inbound.checkSignature({
+	agent_handle: 'support-agent',
+	headers: {},
+	body: 'Customer prefers email over phone calls.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `signature` | `object \| null` | No | — |
+| `source_id` | `string \| null` | No | Check against this source's saved settings instead. |
+| `headers` | `Record<string, string>` | Yes | — |
+| `body` | `string` | Yes | — |
+| `body_encoding` | `utf8 \| base64` | No | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  secret_encoding?: text | base64,
+  header: string,
+  format?: whole | prefix | list,
+  format_value?: string | null,
+  algorithm?: sha256 | sha1 | sha512,
+  encoding?: hex | base64,
+  signed_content?: string,
+  timestamp_from?: none | header | list,
+  timestamp_value?: string | null,
+  max_age_seconds?: number | null,
+  secret: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verified` | `boolean \| null` | No | — |
+| `reason` | `string \| null \| null` | No | Why verification failed; null when it passed. |
+
+
+
+---
+
+## events.get
+
+`inbound.events.get`
+
+Returns one inbound event received by a source, with delivery status, attempts, signature result and the request as received.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.inbound.events.get({ source_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', event_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `source_id` | `string \| null` | No | — |
+| `received_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `attempts` | `number \| null` | No | — |
+| `last_error` | `string \| null \| null` | No | — |
+| `signature_verified` | `boolean \| null` | No | — |
+| `content_type` | `string \| null \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+| `request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  method?: string | null,
+  query?: Record<string, string> | null,
+  headers?: Record<string, string> | null,
+  content_type?: string | null | null,
+  body?: string | null,
+  body_encoding?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events.list
+
+`inbound.events.list`
+
+Lists events received by one inbound source, newest first, with delivery status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.inbound.events.list({ source_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  source_id?: string | null,
+  received_at?: string | null,
+  status?: string | null,
+  attempts?: number | null,
+  last_error?: string | null | null,
+  signature_verified?: boolean | null,
+  content_type?: string | null | null,
+  size_bytes?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events.replay
+
+`inbound.events.replay`
+
+Delivers an inbound event to the hosted agent again with a new delivery ID and resets its status to pending.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.inbound.events.replay({ source_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', event_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `source_id` | `string \| null` | No | — |
+| `received_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `attempts` | `number \| null` | No | — |
+| `last_error` | `string \| null \| null` | No | — |
+| `signature_verified` | `boolean \| null` | No | — |
+| `content_type` | `string \| null \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+
+
+
+---
+
+## events.reportResult
+
+`inbound.events.reportResult`
+
+Reports that the agent could not handle an inbound event delivery (`status` failed, `error`, `delivery_id`) so it can be found and replayed. Needs the identity's own key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.inbound.events.reportResult({
+	source_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	event_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	agent_handle: 'support-agent',
+	status: 'failed',
+	error: 'example',
+	delivery_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `status` | `failed` | Yes | — |
+| `error` | `string` | Yes | — |
+| `delivery_id` | `string` | Yes | The ``delivery_id`` of the delivery being reported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## sources.create
+
+`inbound.sources.create`
+
+Creates an inbound webhook source (`name`) for a hosted agent and returns the URL third parties post events to, with optional `signature` checking and `handler` (agent or script).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.inbound.sources.create({ agent_handle: 'support-agent', name: 'Support inbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `signature` | `object \| null` | No | — |
+| `handler` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  secret_encoding?: text | base64,
+  header: string,
+  format?: whole | prefix | list,
+  format_value?: string | null,
+  algorithm?: sha256 | sha1 | sha512,
+  encoding?: hex | base64,
+  signed_content?: string,
+  timestamp_from?: none | header | list,
+  timestamp_value?: string | null,
+  max_age_seconds?: number | null,
+  secret: string
+} | null
+```
+</Accordion>
+
+<Accordion title="handler full type">
+
+```text
+{
+  type?: agent,
+  instructions?: string | null
+} | {
+  type: script,
+  command: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Give this URL to the sender. Anyone with it can post events. |
+| `signature` | `object \| null` | No | — |
+| `handler` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  secret_encoding?: string | null,
+  header?: string | null,
+  format?: string | null,
+  format_value?: string | null | null,
+  algorithm?: string | null,
+  encoding?: string | null,
+  signed_content?: string | null,
+  timestamp_from?: string | null,
+  timestamp_value?: string | null | null,
+  max_age_seconds?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="handler full type">
+
+```text
+{
+  type?: string | null,
+  instructions?: string | null | null
+} | {
+  type?: string | null,
+  command?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sources.delete
+
+`inbound.sources.delete`
+
+Deletes an inbound source and all its events; its URL stops working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.inbound.sources.delete({ source_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## sources.get
+
+`inbound.sources.get`
+
+Returns one inbound source with its URL, signature settings (without the secret) and handler.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.inbound.sources.get({ source_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Give this URL to the sender. Anyone with it can post events. |
+| `signature` | `object \| null` | No | — |
+| `handler` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  secret_encoding?: string | null,
+  header?: string | null,
+  format?: string | null,
+  format_value?: string | null | null,
+  algorithm?: string | null,
+  encoding?: string | null,
+  signed_content?: string | null,
+  timestamp_from?: string | null,
+  timestamp_value?: string | null | null,
+  max_age_seconds?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="handler full type">
+
+```text
+{
+  type?: string | null,
+  instructions?: string | null | null
+} | {
+  type?: string | null,
+  command?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sources.list
+
+`inbound.sources.list`
+
+Lists an identity's inbound webhook sources, oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.inbound.sources.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  signature?: {
+    secret_encoding?: string | null,
+    header?: string | null,
+    format?: string | null,
+    format_value?: string | null | null,
+    algorithm?: string | null,
+    encoding?: string | null,
+    signed_content?: string | null,
+    timestamp_from?: string | null,
+    timestamp_value?: string | null | null,
+    max_age_seconds?: number | null | null
+  } | null | null,
+  handler?: {
+    type?: string | null,
+    instructions?: string | null | null
+  } | {
+    type?: string | null,
+    command?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sources.rotate
+
+`inbound.sources.rotate`
+
+Issues a new URL for an inbound source; the old URL stops working immediately, so senders must be updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.inbound.sources.rotate({ source_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Give this URL to the sender. Anyone with it can post events. |
+| `signature` | `object \| null` | No | — |
+| `handler` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  secret_encoding?: string | null,
+  header?: string | null,
+  format?: string | null,
+  format_value?: string | null | null,
+  algorithm?: string | null,
+  encoding?: string | null,
+  signed_content?: string | null,
+  timestamp_from?: string | null,
+  timestamp_value?: string | null | null,
+  max_age_seconds?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="handler full type">
+
+```text
+{
+  type?: string | null,
+  instructions?: string | null | null
+} | {
+  type?: string | null,
+  command?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sources.update
+
+`inbound.sources.update`
+
+Updates an inbound source's `name`, `signature` settings (null removes verification) or `handler`. The URL does not change.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.inbound.sources.update({ source_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `signature` | `object \| null` | No | — |
+| `handler` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  secret_encoding?: text | base64,
+  header: string,
+  format?: whole | prefix | list,
+  format_value?: string | null,
+  algorithm?: sha256 | sha1 | sha512,
+  encoding?: hex | base64,
+  signed_content?: string,
+  timestamp_from?: none | header | list,
+  timestamp_value?: string | null,
+  max_age_seconds?: number | null,
+  secret: string
+} | null
+```
+</Accordion>
+
+<Accordion title="handler full type">
+
+```text
+{
+  type?: agent,
+  instructions?: string | null
+} | {
+  type: script,
+  command: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Give this URL to the sender. Anyone with it can post events. |
+| `signature` | `object \| null` | No | — |
+| `handler` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signature full type">
+
+```text
+{
+  secret_encoding?: string | null,
+  header?: string | null,
+  format?: string | null,
+  format_value?: string | null | null,
+  algorithm?: string | null,
+  encoding?: string | null,
+  signed_content?: string | null,
+  timestamp_from?: string | null,
+  timestamp_value?: string | null | null,
+  max_age_seconds?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="handler full type">
+
+```text
+{
+  type?: string | null,
+  instructions?: string | null | null
+} | {
+  type?: string | null,
+  command?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

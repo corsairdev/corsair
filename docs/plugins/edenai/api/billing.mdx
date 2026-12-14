@@ -1,0 +1,401 @@
+---
+title: "Eden AI API: Billing"
+sidebarTitle: "Billing"
+description: "Eden AI API reference for Billing: 9 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadStatementCsv
+
+`billing.downloadStatementCsv`
+
+Returns one month's statement as a PDF or CSV file: the issued statement when the month was issued, otherwise a draft marked as one. Downloading here never issues a month. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.billing.downloadStatementCsv({ period: '2026-11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `string` | Yes | The month, as `YYYY-MM`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadStatementPdf
+
+`billing.downloadStatementPdf`
+
+Returns one month's statement as a PDF or CSV file: the issued statement when the month was issued, otherwise a draft marked as one. Downloading here never issues a month. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.billing.downloadStatementPdf({ period: '2026-11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `string` | Yes | The month, as `YYYY-MM`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`billing.get`
+
+Returns the organization's billing mode and currency, its credit balance (with the charges not yet settled), how far below zero it may go, and the auto-refill settings and state. The balance and the auto-refill amounts are always in USD: `currency` is only what payments are charged in. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.billing.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_mode` | `string \| null` | No | `prepaid` (credits bought ahead) or `postpaid` (invoiced monthly). |
+| `currency` | `string \| null \| null` | No | What payments are charged in, `usd` or `eur`; null until set. It is not the currency of `balance`. |
+| `balance` | `number \| null` | No | Credits left, always in USD whatever `currency` says. |
+| `postpaid_unbilled_usage` | `number \| null \| null` | No | Usage not invoiced yet this period; null for a prepaid organization. |
+| `credit_overdraft_limit` | `number \| null` | No | How far below zero the balance may go. |
+| `auto_refill` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auto_refill full type">
+
+```text
+{
+  enabled?: boolean | null,
+  threshold?: number | null,
+  amount?: number | null,
+  monthly_limit?: number | null | null,
+  credits_bought_this_month?: number | null,
+  status?: string | null | null,
+  last_failure?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContacts
+
+`billing.getContacts`
+
+Returns who receives the organization's billing emails: the owner, the members who manage billing, and the added contacts with the emails each one receives. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.billing.getContacts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_email` | `string \| null \| null` | No | — |
+| `billing_managers` | `object[] \| null` | No | — |
+| `max_contacts` | `number \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing_managers full type">
+
+```text
+{
+  email?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: number | null,
+  email?: string | null,
+  is_member?: boolean | null,
+  email_types?: string | null,
+  added_by?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`billing.getDetails`
+
+Returns the name, email, address and tax ids the organization's invoices print. They are edited in the dashboard. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.billing.getDetails({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `tax_ids` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  line1?: string | null | null,
+  line2?: string | null | null,
+  city?: string | null | null,
+  postal_code?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tax_ids full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoice
+
+`billing.getInvoice`
+
+Returns one invoice with its lines and the links to pay it or download its PDF. An invoice of another organization returns 404. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.billing.getInvoice({ invoice_id: 'in_1QxR7aLkdIwHu7ix0pQm3Zt8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The invoice's id, as the invoice list returns it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | * `draft` - Draft * `open` - Open * `paid` - Paid * `uncollectible` - Uncollectible * `voided` - Voided * `refunded` - Refunded |
+| `amount_cents` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `period_start` | `string \| null` | No | — |
+| `period_end` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `paid_at` | `string \| null \| null` | No | — |
+| `hosted_invoice_url` | `string \| null` | No | — |
+| `pdf_url` | `string \| null` | No | — |
+| `lines` | `any[] \| null` | No | The invoice lines: usage, credit applied and fees. |
+
+
+
+---
+
+## getStatement
+
+`billing.getStatement`
+
+Returns one month's statement folded level by level, as its PDF shows it. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.billing.getStatement({ period: '2026-11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `string` | Yes | The month, as `YYYY-MM`. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## listInvoices
+
+`billing.listInvoices`
+
+Returns the monthly invoices of an organization billed by invoice (postpaid), newest first. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.billing.listInvoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. |
+| `offset` | `number` | No | The initial index from which to return the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | Page size applied to this response (max 100). |
+| `offset` | `number \| null` | No | Index of the first item in this page. |
+| `total_count` | `number \| null` | No | Total number of items across all pages. |
+| `next` | `string \| null \| null` | No | Absolute URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | Absolute URL of the previous page, or null on the first page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  amount_cents?: number | null,
+  currency?: string | null,
+  period_start?: string | null,
+  period_end?: string | null,
+  due_date?: string | null,
+  paid_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatements
+
+`billing.listStatements`
+
+Returns the last twelve months with billed usage, newest first, and how statements are split. A month is preliminary until the 1st at 12:00 UTC, then available, then issued. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.billing.listStatements({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `levels` | `string[] \| null` | No | — |
+| `email_monthly` | `boolean \| null` | No | — |
+| `months` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="months full type">
+
+```text
+{
+  period?: string | null,
+  status?: string | null,
+  total_cents?: number | null,
+  calls?: number | null,
+  number?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_usage_cents?: number | null | null,
+  issued_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,117 @@
+---
+title: "TikTok Ads API: Segments"
+sidebarTitle: "Segments"
+description: "TikTok Ads API reference for Segments: 2 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMapping
+
+`segments.addMapping`
+
+Use this endpoint to add mappings to audience segments, or delete existing mappings from audience segments. The mapping can be single ID mapping (one audience ID per user or device) or multiple ID mapping (multiple audience IDs per user or device ). Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.segments.addMapping({
+	advertiser_ids: ['7012345678901234567'],
+	id_schema: ['IDFA_MD5'],
+	batch_data: [[{}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_ids` | `string[]` | Yes | A list of advertiser IDs to make segment mappings, or delete existing segment mappings. All advertiser IDs must belong to the same business account. |
+| `action` | `string` | No | Type of action to be performed. Enum values: - `add`: To add UIDs to an audience or a group of audiences. - `delete`: To remove UIDs from an audience or a group of audiences. Default value: `add`. |
+| `id_schema` | `string[]` | Yes | ID Types to be used for populating the audiences. Allowed values: - `IDFA_MD5`: MD5 hash of an iOS IDFA. - `AAID_MD5`: MD5 hash of an Android AAID/GAID. - `IDFA_SHA256`: SHA256 iOS IDFA. - `AAID_SHA256`: SHA256 Android AAID/GAID. - `EMAIL_SHA256`: SHA256 hash of email ID. |
+| `batch_data` | `object[]` | Yes | `batch_data` contains one or more of the following items as an array in JSON format. The field is used to add or delete multiple ID mapping (multiple audience IDs per user or device ). |
+
+<AccordionGroup>
+<Accordion title="batch_data full type">
+
+```text
+{
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## manageAudience
+
+`segments.manageAudience`
+
+Use this endpoint to create or delete an audience segment. Please see About Streaming API - Important Notes for Streaming API to learn about the notes about Multiple Advertisers Associated with a Business Account and Mixed Segments with IDFA/AAID, and Guidelines for identifier normalization to learn about how to normalize your identifiers. Permission scope: Audience Management &gt; Create and Update Custom Audiences.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.segments.manageAudience({ advertiser_id: '7012345678901234567', action: 'create' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `action` | `string` | Yes | Type of action to be performed. Enum values: - `create`: To create an audience segment. You will also need to include `custom_audience_name` in the request. - `delete`: To delete an audience segment. You will also need to include `delete_audience_id` in the request. |
+| `custom_audience_name` | `string` | No | Custom audience name of audience to be created. Please note that names over 70 characters will be truncated to 67 characters with "..." appended. This field is required when the value of `action` is `create`. |
+| `delete_audience_id` | `string` | No | Audience ID to be deleted. This field is required when the value of `action` is `delete`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audience_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

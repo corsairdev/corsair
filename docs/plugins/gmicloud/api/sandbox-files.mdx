@@ -1,0 +1,96 @@
+---
+title: "GMI Cloud API: Sandbox Files"
+sidebarTitle: "Sandbox Files"
+description: "GMI Cloud API reference for Sandbox Files: 2 `gmicloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GMI Cloud API reference](/plugins/gmicloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`sandboxFiles.download`
+
+Download a file from a sandbox by absolute path. On Corsair up to about 700 KB comes back inline as contentBase64 and a larger file comes back as fileId, a Files id; without a host that keeps files the content comes back inline up to 100 MB, or contentOmitted beyond it.
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.sandboxFiles.download({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_key` | `string` | Yes | sandbox_key returned by sandboxes.create or sandboxes.connect |
+| `domain` | `string` | Yes | domain returned by sandboxes.create or sandboxes.connect |
+| `access_token` | `string` | Yes | sandbox_access_token returned by sandboxes.create or sandboxes.connect |
+| `path` | `string` | Yes | **Absolute path** inside the sandbox. |
+| `username` | `string` | No | Perform the file operation as this user; defaults to the sandbox's default user. |
+| `range` | `string` | No | Only honored in data centers with 'Accept-Ranges: bytes'; format 'bytes=&lt;start&gt;-&lt;end&gt;'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `path` | `string` | Yes | — |
+| `size` | `number` | Yes | — |
+
+
+
+---
+
+## upload
+
+`sandboxFiles.upload`
+
+Write a file to an absolute path inside a sandbox, overwriting any existing file
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.sandboxFiles.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_key` | `string` | Yes | sandbox_key returned by sandboxes.create or sandboxes.connect |
+| `domain` | `string` | Yes | domain returned by sandboxes.create or sandboxes.connect |
+| `access_token` | `string` | Yes | sandbox_access_token returned by sandboxes.create or sandboxes.connect |
+| `path` | `string` | Yes | **Absolute path** inside the sandbox. |
+| `username` | `string` | No | Perform the file operation as this user; defaults to the sandbox's default user. |
+| `content` | `string` | Yes | File content, as UTF-8 text or base64 (see encoding) |
+| `encoding` | `utf8 \| base64` | No | Defaults to "utf8". |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  path: string,
+  name: string,
+  type: file
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,4785 @@
+---
+title: "Documenso API: Documents"
+sidebarTitle: "Documents"
+description: "Documenso API reference for Documents: 28 `documenso.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Documenso API reference](/plugins/documenso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachments.create.post
+
+`documents.attachments.create.post`
+
+POST /document/attachment/create — [Deprecated] Create attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.attachments.create.post({
+	documentId: 1,
+	data: { label: 'sample', data: 'https://documenso.invalid/resource' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/attachment/create`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  label: string,
+  data: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## attachments.delete.post
+
+`documents.attachments.delete.post`
+
+POST /document/attachment/delete — [Deprecated] Delete attachment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.documenso.api.documents.attachments.delete.post({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/attachment/delete`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## attachments.find.get
+
+`documents.attachments.find.get`
+
+GET /document/attachment — [Deprecated] Find attachments. Documenso's server currently routes this path to the get-document handler and answers 400; use envelopes.attachments.find with the document's envelopeId instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.documenso.api.documents.attachments.find.get({ documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+
+Deprecated Documenso v2 route (`GET /document/attachment`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: link,
+  label: string,
+  data: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attachments.update.post
+
+`documents.attachments.update.post`
+
+POST /document/attachment/update — [Deprecated] Update attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.attachments.update.post({
+	id: 'sample',
+	data: { label: 'sample', data: 'https://documenso.invalid/resource' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/attachment/update`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  label: string,
+  data: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## create.post
+
+`documents.create.post`
+
+POST /document/create — [Deprecated] Create document.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.create.post({
+	payload: { title: 'sample' },
+	file: { filename: 'contract.pdf', contentType: 'application/pdf', contentBase64: 'JVBERi0xLjQK' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object` | Yes | — |
+| `file` | `object` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/create`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  title: string,
+  externalId?: string,
+  visibility?: EVERYONE | MANAGER_AND_ABOVE | ADMIN,
+  globalAccessAuth?: (ACCOUNT | TWO_FACTOR_AUTH)[],
+  globalActionAuth?: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD)[],
+  formValues?: {
+  },
+  folderId?: string,
+  recipients?: {
+    email: string,
+    name: string,
+    role: CC | SIGNER | VIEWER | APPROVER | ASSISTANT,
+    signingOrder?: number,
+    accessAuth?: (ACCOUNT | TWO_FACTOR_AUTH)[],
+    actionAuth?: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE)[],
+    fields?: (
+      {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: SIGNATURE,
+        fieldMeta?: {
+          label?: string,
+          placeholder?: string,
+          required?: boolean,
+          readOnly?: boolean,
+          fontSize?: number,
+          overflow?: auto | horizontal | vertical | crop,
+          type: signature
+        }
+      } | {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: FREE_SIGNATURE
+      } | {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: INITIALS,
+        fieldMeta?: {
+          label?: string,
+          placeholder?: string,
+          required?: boolean,
+          readOnly?: boolean,
+          fontSize?: number,
+          overflow?: auto | horizontal | vertical | crop,
+          type: initials,
+          textAlign?: left | center | right
+        }
+      } | {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: NAME,
+        fieldMeta?: {
+          label?: string,
+          placeholder?: string,
+          required?: boolean,
+          readOnly?: boolean,
+          fontSize?: number,
+          overflow?: auto | horizontal | vertical | crop,
+          type: name,
+          textAlign?: left | center | right
+        }
+      } | {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: EMAIL,
+        fieldMeta?: {
+          label?: string,
+          placeholder?: string,
+          required?: boolean,
+          readOnly?: boolean,
+          fontSize?: number,
+          overflow?: auto | horizontal | vertical | crop,
+          type: email,
+          textAlign?: left | center | right
+        }
+      } | {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: DATE,
+        fieldMeta?: {
+          label?: string,
+          placeholder?: string,
+          required?: boolean,
+          readOnly?: boolean,
+          fontSize?: number,
+          overflow?: auto | horizontal | vertical | crop,
+          type: date,
+          textAlign?: left | center | right
+        }
+      } | {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: TEXT,
+        fieldMeta?: {
+          label?: string,
+          placeholder?: string,
+          required?: boolean,
+          readOnly?: boolean,
+          fontSize?: number,
+          overflow?: auto | horizontal | vertical | crop,
+          type: text,
+          text?: string,
+          characterLimit?: number,
+          textAlign?: left | center | right,
+          lineHeight?: number | null,
+          letterSpacing?: number | null,
+          verticalAlign?: top | middle | bottom | null
+        }
+      } | {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: NUMBER,
+        fieldMeta?: {
+          label?: string,
+          placeholder?: string,
+          required?: boolean,
+          readOnly?: boolean,
+          fontSize?: number,
+          overflow?: auto | horizontal | vertical | crop,
+          type: number,
+          numberFormat?: string | null,
+          value?: string,
+          minValue?: number | null,
+          maxValue?: number | null,
+          textAlign?: left | center | right,
+          lineHeight?: number | null,
+          letterSpacing?: number | null,
+          verticalAlign?: top | middle | bottom | null
+        }
+      } | {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: RADIO,
+        fieldMeta?: {
+          label?: string,
+          placeholder?: string,
+          required?: boolean,
+          readOnly?: boolean,
+          fontSize?: number,
+          overflow?: auto | horizontal | vertical | crop,
+          type: radio,
+          values?: {
+            id: number,
+            checked: boolean,
+            value: string
+          }[],
+          direction?: vertical | horizontal
+        }
+      } | {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: CHECKBOX,
+        fieldMeta?: {
+          label?: string,
+          placeholder?: string,
+          required?: boolean,
+          readOnly?: boolean,
+          fontSize?: number,
+          overflow?: auto | horizontal | vertical | crop,
+          type: checkbox,
+          values?: {
+            id: number,
+            checked: boolean,
+            value: string
+          }[],
+          validationRule?: string,
+          validationLength?: number,
+          direction?: vertical | horizontal
+        }
+      } | {
+        pageNumber: number,
+        pageX: number,
+        pageY: number,
+        width: number,
+        height: number,
+        type: DROPDOWN,
+        fieldMeta?: {
+          label?: string,
+          placeholder?: string,
+          required?: boolean,
+          readOnly?: boolean,
+          fontSize?: number,
+          overflow?: auto | horizontal | vertical | crop,
+          type: dropdown,
+          values?: {
+            value: string
+          }[],
+          defaultValue?: string
+        }
+      }
+    )[]
+  }[],
+  attachments?: {
+    label: string,
+    data: string,
+    type?: link
+  }[],
+  meta?: {
+    subject?: string,
+    message?: string,
+    timezone?: string,
+    dateFormat?: yyyy-MM-dd hh:mm a | yyyy-MM-dd | dd/MM/yyyy | dd-MM-yyyy | MM/dd/yyyy | yy-MM-dd | MMMM dd,
+    yyyy | EEEE,
+    MMMM dd,
+    yyyy | dd/MM/yyyy hh:mm a | dd/MM/yyyy HH:mm | dd-MM-yyyy hh:mm a | dd-MM-yyyy HH:mm | MM/dd/yyyy hh:mm a | MM/dd/yyyy HH:mm | dd.MM.yyyy | dd.MM.yyyy HH:mm | yyyy-MM-dd HH:mm | yy-MM-dd hh:mm a | yy-MM-dd HH:mm | yyyy-MM-dd HH:mm:ss | MMMM dd,
+    yyyy hh:mm a | MMMM dd,
+    yyyy HH:mm | EEEE,
+    MMMM dd,
+    yyyy hh:mm a | EEEE,
+    MMMM dd,
+    yyyy HH:mm | yyyy-MM-dd'T'HH:mm:ss.SSSXXX,
+    distributionMethod?: EMAIL | NONE,
+    signingOrder?: PARALLEL | SEQUENTIAL,
+    allowDictateNextSigner?: boolean,
+    redirectUrl?: string,
+    language?: de | en | fr | es | it | nl | pl | pt-BR | ja | ko | zh,
+    typedSignatureEnabled?: boolean,
+    uploadSignatureEnabled?: boolean,
+    drawSignatureEnabled?: boolean,
+    emailId?: string | null,
+    emailReplyTo?: string | null,
+    emailSettings?: {
+      recipientSigningRequest?: boolean,
+      recipientRemoved?: boolean,
+      recipientSigned?: boolean,
+      documentPending?: boolean,
+      documentCompleted?: boolean,
+      documentDeleted?: boolean,
+      ownerDocumentCompleted?: boolean,
+      ownerRecipientExpired?: boolean,
+      ownerDocumentCreated?: boolean
+    } | null,
+    envelopeExpirationPeriod?: {
+      unit: day | week | month | year,
+      amount: number
+    } | {
+      disabled: true
+    } | null,
+    reminderSettings?: {
+      sendAfter: {
+        unit: day | week | month,
+        amount: number
+      } | {
+        disabled: true
+      },
+      repeatEvery: {
+        unit: day | week | month,
+        amount: number
+      } | {
+        disabled: true
+      }
+    } | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+{
+  filename: string,
+  contentType: string,
+  contentBase64: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `string` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+## createV0.post
+
+`documents.createV0.post`
+
+POST /document/create/beta — [Deprecated] Create document.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.createV0.post({ title: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `externalId` | `string` | No | — |
+| `visibility` | `EVERYONE \| MANAGER_AND_ABOVE \| ADMIN` | No | — |
+| `globalAccessAuth` | `(ACCOUNT \| TWO_FACTOR_AUTH)[]` | No | — |
+| `globalActionAuth` | `(ACCOUNT \| PASSKEY \| TWO_FACTOR_AUTH \| PASSWORD)[]` | No | — |
+| `formValues` | `object` | No | — |
+| `folderId` | `string` | No | — |
+| `recipients` | `object[]` | No | — |
+| `attachments` | `object[]` | No | — |
+| `meta` | `object` | No | — |
+
+Deprecated Documenso v2 route (`POST /document/create/beta`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="formValues full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  email: string,
+  name: string,
+  role: CC | SIGNER | VIEWER | APPROVER | ASSISTANT,
+  signingOrder?: number,
+  accessAuth?: (ACCOUNT | TWO_FACTOR_AUTH)[],
+  actionAuth?: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE)[],
+  fields?: (
+    {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: SIGNATURE,
+      fieldMeta?: {
+        label?: string,
+        placeholder?: string,
+        required?: boolean,
+        readOnly?: boolean,
+        fontSize?: number,
+        overflow?: auto | horizontal | vertical | crop,
+        type: signature
+      }
+    } | {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: FREE_SIGNATURE
+    } | {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: INITIALS,
+      fieldMeta?: {
+        label?: string,
+        placeholder?: string,
+        required?: boolean,
+        readOnly?: boolean,
+        fontSize?: number,
+        overflow?: auto | horizontal | vertical | crop,
+        type: initials,
+        textAlign?: left | center | right
+      }
+    } | {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: NAME,
+      fieldMeta?: {
+        label?: string,
+        placeholder?: string,
+        required?: boolean,
+        readOnly?: boolean,
+        fontSize?: number,
+        overflow?: auto | horizontal | vertical | crop,
+        type: name,
+        textAlign?: left | center | right
+      }
+    } | {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: EMAIL,
+      fieldMeta?: {
+        label?: string,
+        placeholder?: string,
+        required?: boolean,
+        readOnly?: boolean,
+        fontSize?: number,
+        overflow?: auto | horizontal | vertical | crop,
+        type: email,
+        textAlign?: left | center | right
+      }
+    } | {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: DATE,
+      fieldMeta?: {
+        label?: string,
+        placeholder?: string,
+        required?: boolean,
+        readOnly?: boolean,
+        fontSize?: number,
+        overflow?: auto | horizontal | vertical | crop,
+        type: date,
+        textAlign?: left | center | right
+      }
+    } | {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: TEXT,
+      fieldMeta?: {
+        label?: string,
+        placeholder?: string,
+        required?: boolean,
+        readOnly?: boolean,
+        fontSize?: number,
+        overflow?: auto | horizontal | vertical | crop,
+        type: text,
+        text?: string,
+        characterLimit?: number,
+        textAlign?: left | center | right,
+        lineHeight?: number | null,
+        letterSpacing?: number | null,
+        verticalAlign?: top | middle | bottom | null
+      }
+    } | {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: NUMBER,
+      fieldMeta?: {
+        label?: string,
+        placeholder?: string,
+        required?: boolean,
+        readOnly?: boolean,
+        fontSize?: number,
+        overflow?: auto | horizontal | vertical | crop,
+        type: number,
+        numberFormat?: string | null,
+        value?: string,
+        minValue?: number | null,
+        maxValue?: number | null,
+        textAlign?: left | center | right,
+        lineHeight?: number | null,
+        letterSpacing?: number | null,
+        verticalAlign?: top | middle | bottom | null
+      }
+    } | {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: RADIO,
+      fieldMeta?: {
+        label?: string,
+        placeholder?: string,
+        required?: boolean,
+        readOnly?: boolean,
+        fontSize?: number,
+        overflow?: auto | horizontal | vertical | crop,
+        type: radio,
+        values?: {
+          id: number,
+          checked: boolean,
+          value: string
+        }[],
+        direction?: vertical | horizontal
+      }
+    } | {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: CHECKBOX,
+      fieldMeta?: {
+        label?: string,
+        placeholder?: string,
+        required?: boolean,
+        readOnly?: boolean,
+        fontSize?: number,
+        overflow?: auto | horizontal | vertical | crop,
+        type: checkbox,
+        values?: {
+          id: number,
+          checked: boolean,
+          value: string
+        }[],
+        validationRule?: string,
+        validationLength?: number,
+        direction?: vertical | horizontal
+      }
+    } | {
+      pageNumber: number,
+      pageX: number,
+      pageY: number,
+      width: number,
+      height: number,
+      type: DROPDOWN,
+      fieldMeta?: {
+        label?: string,
+        placeholder?: string,
+        required?: boolean,
+        readOnly?: boolean,
+        fontSize?: number,
+        overflow?: auto | horizontal | vertical | crop,
+        type: dropdown,
+        values?: {
+          value: string
+        }[],
+        defaultValue?: string
+      }
+    }
+  )[]
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  label: string,
+  data: string,
+  type?: link
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  subject?: string,
+  message?: string,
+  timezone?: string,
+  dateFormat?: yyyy-MM-dd hh:mm a | yyyy-MM-dd | dd/MM/yyyy | dd-MM-yyyy | MM/dd/yyyy | yy-MM-dd | MMMM dd,
+  yyyy | EEEE,
+  MMMM dd,
+  yyyy | dd/MM/yyyy hh:mm a | dd/MM/yyyy HH:mm | dd-MM-yyyy hh:mm a | dd-MM-yyyy HH:mm | MM/dd/yyyy hh:mm a | MM/dd/yyyy HH:mm | dd.MM.yyyy | dd.MM.yyyy HH:mm | yyyy-MM-dd HH:mm | yy-MM-dd hh:mm a | yy-MM-dd HH:mm | yyyy-MM-dd HH:mm:ss | MMMM dd,
+  yyyy hh:mm a | MMMM dd,
+  yyyy HH:mm | EEEE,
+  MMMM dd,
+  yyyy hh:mm a | EEEE,
+  MMMM dd,
+  yyyy HH:mm | yyyy-MM-dd'T'HH:mm:ss.SSSXXX,
+  distributionMethod?: EMAIL | NONE,
+  signingOrder?: PARALLEL | SEQUENTIAL,
+  allowDictateNextSigner?: boolean,
+  redirectUrl?: string,
+  language?: de | en | fr | es | it | nl | pl | pt-BR | ja | ko | zh,
+  typedSignatureEnabled?: boolean,
+  uploadSignatureEnabled?: boolean,
+  drawSignatureEnabled?: boolean,
+  emailId?: string | null,
+  emailReplyTo?: string | null,
+  emailSettings?: {
+    recipientSigningRequest?: boolean,
+    recipientRemoved?: boolean,
+    recipientSigned?: boolean,
+    documentPending?: boolean,
+    documentCompleted?: boolean,
+    documentDeleted?: boolean,
+    ownerDocumentCompleted?: boolean,
+    ownerRecipientExpired?: boolean,
+    ownerDocumentCreated?: boolean
+  } | null,
+  envelopeExpirationPeriod?: {
+    unit: day | week | month | year,
+    amount: number
+  } | {
+    disabled: true
+  } | null,
+  reminderSettings?: {
+    sendAfter: {
+      unit: day | week | month,
+      amount: number
+    } | {
+      disabled: true
+    },
+    repeatEvery: {
+      unit: day | week | month,
+      amount: number
+    } | {
+      disabled: true
+    }
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object` | Yes | — |
+| `uploadUrl` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  visibility: EVERYONE | MANAGER_AND_ABOVE | ADMIN | string,
+  status: DRAFT | PENDING | COMPLETED | REJECTED | CANCELLED | string,
+  source: DOCUMENT | TEMPLATE | TEMPLATE_DIRECT_LINK | string,
+  id: number,
+  externalId: string | null,
+  userId: number,
+  authOptions: {
+    globalAccessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+    globalActionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | string)[]
+  } | null,
+  formValues: {
+  } | null,
+  title: string,
+  createdAt: string,
+  updatedAt: string,
+  completedAt: string | null,
+  deletedAt: string | null,
+  teamId: number,
+  folderId: string | null,
+  envelopeId: string,
+  internalVersion: number,
+  templateId?: number | null,
+  documentDataId: string,
+  documentData: {
+    type: S3_PATH | BYTES | BYTES_64 | string,
+    id: string,
+    data: string,
+    initialData: string,
+    envelopeItemId: string
+  },
+  documentMeta: {
+    signingOrder: PARALLEL | SEQUENTIAL | string,
+    distributionMethod: EMAIL | NONE | string,
+    id: string,
+    subject: string | null,
+    message: string | null,
+    timezone: string | null,
+    dateFormat: string | null,
+    redirectUrl: string | null,
+    typedSignatureEnabled: boolean,
+    uploadSignatureEnabled: boolean,
+    drawSignatureEnabled: boolean,
+    allowDictateNextSigner: boolean,
+    language: string,
+    emailSettings: {
+      recipientSigningRequest: boolean,
+      recipientRemoved: boolean,
+      recipientSigned: boolean,
+      documentPending: boolean,
+      documentCompleted: boolean,
+      documentDeleted: boolean,
+      ownerDocumentCompleted: boolean,
+      ownerRecipientExpired: boolean,
+      ownerDocumentCreated: boolean
+    } | null,
+    emailId: string | null,
+    emailReplyTo: string | null,
+    envelopeExpirationPeriod: {
+      unit: day | week | month | year | string,
+      amount: number
+    } | {
+      disabled: true
+    } | null,
+    reminderSettings: {
+      sendAfter: {
+        unit: day | week | month | string,
+        amount: number
+      } | {
+        disabled: true
+      },
+      repeatEvery: {
+        unit: day | week | month | string,
+        amount: number
+      } | {
+        disabled: true
+      }
+    } | null,
+    password: string | null,
+    documentId?: number
+  },
+  envelopeItems: {
+    id: string,
+    envelopeId: string
+  }[],
+  folder: {
+    id: string,
+    name: string,
+    type: DOCUMENT | TEMPLATE | string,
+    visibility: EVERYONE | MANAGER_AND_ABOVE | ADMIN | string,
+    userId: number,
+    teamId: number,
+    pinned: boolean,
+    parentId: string | null,
+    createdAt: string,
+    updatedAt: string
+  } | null,
+  recipients: {
+    envelopeId: string,
+    role: CC | SIGNER | VIEWER | APPROVER | ASSISTANT | string,
+    readStatus: NOT_OPENED | OPENED | string,
+    signingStatus: NOT_SIGNED | SIGNED | REJECTED | string,
+    sendStatus: NOT_SENT | SENT | string,
+    id: number,
+    email: string,
+    name: string,
+    token: string,
+    documentDeletedAt: string | null,
+    expired: string | null,
+    expiresAt: string | null,
+    expirationNotifiedAt: string | null,
+    signedAt: string | null,
+    authOptions: {
+      accessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+      actionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE | string)[]
+    } | null,
+    signingOrder: number | null,
+    rejectionReason: string | null,
+    documentId?: number | null,
+    templateId?: number | null
+  }[],
+  fields: {
+    envelopeId: string,
+    envelopeItemId: string,
+    type: SIGNATURE | FREE_SIGNATURE | INITIALS | NAME | EMAIL | DATE | TEXT | NUMBER | RADIO | CHECKBOX | DROPDOWN | string,
+    id: number,
+    secondaryId: string,
+    recipientId: number,
+    page: number,
+    positionX: any,
+    positionY: any,
+    width: any,
+    height: any,
+    customText: string,
+    inserted: boolean,
+    fieldMeta: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow: auto | horizontal | vertical | crop | string,
+      type: signature
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: initials,
+      textAlign?: left | center | right | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: name,
+      textAlign?: left | center | right | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow: auto | horizontal | vertical | crop | string,
+      type: email,
+      textAlign?: left | center | right | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow: auto | horizontal | vertical | crop | string,
+      type: date,
+      textAlign?: left | center | right | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: text,
+      text?: string,
+      characterLimit?: number,
+      textAlign?: left | center | right | string,
+      lineHeight?: number | null,
+      letterSpacing?: number | null,
+      verticalAlign?: top | middle | bottom | null
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: number,
+      numberFormat?: string | null,
+      value?: string,
+      minValue?: number | null,
+      maxValue?: number | null,
+      textAlign?: left | center | right | string,
+      lineHeight?: number | null,
+      letterSpacing?: number | null,
+      verticalAlign?: top | middle | bottom | null
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: radio,
+      values?: {
+        id: number,
+        checked: boolean,
+        value: string
+      }[],
+      direction: vertical | horizontal | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: checkbox,
+      values?: {
+        id: number,
+        checked: boolean,
+        value: string
+      }[],
+      validationRule?: string,
+      validationLength?: number,
+      direction: vertical | horizontal | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: dropdown,
+      values?: {
+        value: string
+      }[],
+      defaultValue?: string
+    } | null,
+    documentId?: number | null,
+    templateId?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete.post
+
+`documents.delete.post`
+
+POST /document/delete — [Deprecated] Delete document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.documenso.api.documents.delete.post({ documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/delete`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## distribute.post
+
+`documents.distribute.post`
+
+POST /document/distribute — [Deprecated] Distribute document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.documenso.api.documents.distribute.post({ documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `meta` | `object` | No | — |
+
+Deprecated Documenso v2 route (`POST /document/distribute`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  subject?: string,
+  message?: string,
+  timezone?: string,
+  dateFormat?: yyyy-MM-dd hh:mm a | yyyy-MM-dd | dd/MM/yyyy | dd-MM-yyyy | MM/dd/yyyy | yy-MM-dd | MMMM dd,
+  yyyy | EEEE,
+  MMMM dd,
+  yyyy | dd/MM/yyyy hh:mm a | dd/MM/yyyy HH:mm | dd-MM-yyyy hh:mm a | dd-MM-yyyy HH:mm | MM/dd/yyyy hh:mm a | MM/dd/yyyy HH:mm | dd.MM.yyyy | dd.MM.yyyy HH:mm | yyyy-MM-dd HH:mm | yy-MM-dd hh:mm a | yy-MM-dd HH:mm | yyyy-MM-dd HH:mm:ss | MMMM dd,
+  yyyy hh:mm a | MMMM dd,
+  yyyy HH:mm | EEEE,
+  MMMM dd,
+  yyyy hh:mm a | EEEE,
+  MMMM dd,
+  yyyy HH:mm | yyyy-MM-dd'T'HH:mm:ss.SSSXXX,
+  distributionMethod?: EMAIL | NONE,
+  redirectUrl?: string,
+  language?: de | en | fr | es | it | nl | pl | pt-BR | ja | ko | zh,
+  emailId?: string | null,
+  emailReplyTo?: string | null,
+  emailSettings?: {
+    recipientSigningRequest?: boolean,
+    recipientRemoved?: boolean,
+    recipientSigned?: boolean,
+    documentPending?: boolean,
+    documentCompleted?: boolean,
+    documentDeleted?: boolean,
+    ownerDocumentCompleted?: boolean,
+    ownerRecipientExpired?: boolean,
+    ownerDocumentCreated?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visibility` | `EVERYONE \| MANAGER_AND_ABOVE \| ADMIN \| string` | Yes | — |
+| `status` | `DRAFT \| PENDING \| COMPLETED \| REJECTED \| CANCELLED \| string` | Yes | — |
+| `source` | `DOCUMENT \| TEMPLATE \| TEMPLATE_DIRECT_LINK \| string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `authOptions` | `object \| null` | Yes | — |
+| `formValues` | `object \| null` | Yes | — |
+| `title` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `teamId` | `number` | Yes | — |
+| `folderId` | `string \| null` | Yes | — |
+| `useLegacyFieldInsertion` | `boolean` | Yes | — |
+| `envelopeId` | `string` | Yes | — |
+| `internalVersion` | `number` | Yes | — |
+| `documentDataId` | `string` | Yes | — |
+| `templateId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authOptions full type">
+
+```text
+{
+  globalAccessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+  globalActionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="formValues full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documentDownload.get
+
+`documents.documentDownload.get`
+
+GET /document/&#123;documentId&#125;/download-beta — [Deprecated] Download document (beta).
+
+**Risk:** `read`
+
+```ts
+await corsair.documenso.api.documents.documentDownload.get({ documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `version` | `original \| signed` | No | — |
+
+Deprecated Documenso v2 route (`GET /document/{documentId}/download-beta`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloadUrl` | `string` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `contentType` | `string` | Yes | — |
+
+
+
+---
+
+## download.get
+
+`documents.download.get`
+
+GET /document/&#123;documentId&#125;/download — [Deprecated] Download document.
+
+**Risk:** `read`
+
+```ts
+await corsair.documenso.api.documents.download.get({ documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `version` | `original \| signed` | No | — |
+
+Deprecated Documenso v2 route (`GET /document/{documentId}/download`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `binary` | Yes | — |
+| `contentType` | `application/pdf` | Yes | — |
+| `base64` | `string` | Yes | — |
+| `size` | `number` | Yes | — |
+
+
+
+---
+
+## duplicate.post
+
+`documents.duplicate.post`
+
+POST /document/duplicate — [Deprecated] Duplicate document.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.duplicate.post({ documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/duplicate`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `documentId` | `number` | Yes | — |
+
+
+
+---
+
+## fields.create.post
+
+`documents.fields.create.post`
+
+POST /document/field/create — [Deprecated] Create document field.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.fields.create.post({
+	documentId: 1,
+	field: {
+		type: 'SIGNATURE',
+		recipientId: 1,
+		pageNumber: 1,
+		pageX: 0,
+		pageY: 0,
+		width: 1,
+		height: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `field` | `object` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/field/create`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: SIGNATURE,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: signature
+  }
+} | {
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: FREE_SIGNATURE
+} | {
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: INITIALS,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: initials,
+    textAlign?: left | center | right
+  }
+} | {
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: NAME,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: name,
+    textAlign?: left | center | right
+  }
+} | {
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: EMAIL,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: email,
+    textAlign?: left | center | right
+  }
+} | {
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: DATE,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: date,
+    textAlign?: left | center | right
+  }
+} | {
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: TEXT,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: text,
+    text?: string,
+    characterLimit?: number,
+    textAlign?: left | center | right,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  }
+} | {
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: NUMBER,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: number,
+    numberFormat?: string | null,
+    value?: string,
+    minValue?: number | null,
+    maxValue?: number | null,
+    textAlign?: left | center | right,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  }
+} | {
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: RADIO,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: radio,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    direction?: vertical | horizontal
+  }
+} | {
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: CHECKBOX,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: checkbox,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    validationRule?: string,
+    validationLength?: number,
+    direction?: vertical | horizontal
+  }
+} | {
+  recipientId: number,
+  pageNumber: number,
+  pageX: number,
+  pageY: number,
+  width: number,
+  height: number,
+  type: DROPDOWN,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: dropdown,
+    values?: {
+      value: string
+    }[],
+    defaultValue?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `string` | Yes | — |
+| `envelopeItemId` | `string` | Yes | — |
+| `type` | `SIGNATURE \| FREE_SIGNATURE \| INITIALS \| NAME \| EMAIL \| DATE \| TEXT \| NUMBER \| RADIO \| CHECKBOX \| DROPDOWN \| string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `secondaryId` | `string` | Yes | — |
+| `recipientId` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `positionX` | `any` | Yes | — |
+| `positionY` | `any` | Yes | — |
+| `width` | `any` | Yes | — |
+| `height` | `any` | Yes | — |
+| `customText` | `string` | Yes | — |
+| `inserted` | `boolean` | Yes | — |
+| `fieldMeta` | `object \| null` | Yes | — |
+| `documentId` | `number \| null` | No | — |
+| `templateId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fieldMeta full type">
+
+```text
+{
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow: auto | horizontal | vertical | crop | string,
+  type: signature
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: initials,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: name,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow: auto | horizontal | vertical | crop | string,
+  type: email,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow: auto | horizontal | vertical | crop | string,
+  type: date,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: text,
+  text?: string,
+  characterLimit?: number,
+  textAlign?: left | center | right | string,
+  lineHeight?: number | null,
+  letterSpacing?: number | null,
+  verticalAlign?: top | middle | bottom | null
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: number,
+  numberFormat?: string | null,
+  value?: string,
+  minValue?: number | null,
+  maxValue?: number | null,
+  textAlign?: left | center | right | string,
+  lineHeight?: number | null,
+  letterSpacing?: number | null,
+  verticalAlign?: top | middle | bottom | null
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: radio,
+  values?: {
+    id: number,
+    checked: boolean,
+    value: string
+  }[],
+  direction: vertical | horizontal | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: checkbox,
+  values?: {
+    id: number,
+    checked: boolean,
+    value: string
+  }[],
+  validationRule?: string,
+  validationLength?: number,
+  direction: vertical | horizontal | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: dropdown,
+  values?: {
+    value: string
+  }[],
+  defaultValue?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fields.createMany.post
+
+`documents.fields.createMany.post`
+
+POST /document/field/create-many — [Deprecated] Create document fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.fields.createMany.post({
+	documentId: 1,
+	fields: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/field/create-many`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+(
+  {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: SIGNATURE,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: signature
+    }
+  } | {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: FREE_SIGNATURE
+  } | {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: INITIALS,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: initials,
+      textAlign?: left | center | right
+    }
+  } | {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: NAME,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: name,
+      textAlign?: left | center | right
+    }
+  } | {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: EMAIL,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: email,
+      textAlign?: left | center | right
+    }
+  } | {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: DATE,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: date,
+      textAlign?: left | center | right
+    }
+  } | {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: TEXT,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: text,
+      text?: string,
+      characterLimit?: number,
+      textAlign?: left | center | right,
+      lineHeight?: number | null,
+      letterSpacing?: number | null,
+      verticalAlign?: top | middle | bottom | null
+    }
+  } | {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: NUMBER,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: number,
+      numberFormat?: string | null,
+      value?: string,
+      minValue?: number | null,
+      maxValue?: number | null,
+      textAlign?: left | center | right,
+      lineHeight?: number | null,
+      letterSpacing?: number | null,
+      verticalAlign?: top | middle | bottom | null
+    }
+  } | {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: RADIO,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: radio,
+      values?: {
+        id: number,
+        checked: boolean,
+        value: string
+      }[],
+      direction?: vertical | horizontal
+    }
+  } | {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: CHECKBOX,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: checkbox,
+      values?: {
+        id: number,
+        checked: boolean,
+        value: string
+      }[],
+      validationRule?: string,
+      validationLength?: number,
+      direction?: vertical | horizontal
+    }
+  } | {
+    recipientId: number,
+    pageNumber: number,
+    pageX: number,
+    pageY: number,
+    width: number,
+    height: number,
+    type: DROPDOWN,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: dropdown,
+      values?: {
+        value: string
+      }[],
+      defaultValue?: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  envelopeId: string,
+  envelopeItemId: string,
+  type: SIGNATURE | FREE_SIGNATURE | INITIALS | NAME | EMAIL | DATE | TEXT | NUMBER | RADIO | CHECKBOX | DROPDOWN | string,
+  id: number,
+  secondaryId: string,
+  recipientId: number,
+  page: number,
+  positionX: any,
+  positionY: any,
+  width: any,
+  height: any,
+  customText: string,
+  inserted: boolean,
+  fieldMeta: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: signature
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: initials,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: name,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: email,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: date,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: text,
+    text?: string,
+    characterLimit?: number,
+    textAlign?: left | center | right | string,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: number,
+    numberFormat?: string | null,
+    value?: string,
+    minValue?: number | null,
+    maxValue?: number | null,
+    textAlign?: left | center | right | string,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: radio,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    direction: vertical | horizontal | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: checkbox,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    validationRule?: string,
+    validationLength?: number,
+    direction: vertical | horizontal | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: dropdown,
+    values?: {
+      value: string
+    }[],
+    defaultValue?: string
+  } | null,
+  documentId?: number | null,
+  templateId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fields.delete.post
+
+`documents.fields.delete.post`
+
+POST /document/field/delete — [Deprecated] Delete document field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.documenso.api.documents.fields.delete.post({ fieldId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `number` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/field/delete`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## fields.get.get
+
+`documents.fields.get.get`
+
+GET /document/field/&#123;fieldId&#125; — [Deprecated] Get document field.
+
+**Risk:** `read`
+
+```ts
+await corsair.documenso.api.documents.fields.get.get({ fieldId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldId` | `number` | Yes | — |
+
+Deprecated Documenso v2 route (`GET /document/field/{fieldId}`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `string` | Yes | — |
+| `envelopeItemId` | `string` | Yes | — |
+| `type` | `SIGNATURE \| FREE_SIGNATURE \| INITIALS \| NAME \| EMAIL \| DATE \| TEXT \| NUMBER \| RADIO \| CHECKBOX \| DROPDOWN \| string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `secondaryId` | `string` | Yes | — |
+| `recipientId` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `positionX` | `any` | Yes | — |
+| `positionY` | `any` | Yes | — |
+| `width` | `any` | Yes | — |
+| `height` | `any` | Yes | — |
+| `customText` | `string` | Yes | — |
+| `inserted` | `boolean` | Yes | — |
+| `fieldMeta` | `object \| null` | Yes | — |
+| `documentId` | `number \| null` | No | — |
+| `templateId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fieldMeta full type">
+
+```text
+{
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow: auto | horizontal | vertical | crop | string,
+  type: signature
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: initials,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: name,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow: auto | horizontal | vertical | crop | string,
+  type: email,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow: auto | horizontal | vertical | crop | string,
+  type: date,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: text,
+  text?: string,
+  characterLimit?: number,
+  textAlign?: left | center | right | string,
+  lineHeight?: number | null,
+  letterSpacing?: number | null,
+  verticalAlign?: top | middle | bottom | null
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: number,
+  numberFormat?: string | null,
+  value?: string,
+  minValue?: number | null,
+  maxValue?: number | null,
+  textAlign?: left | center | right | string,
+  lineHeight?: number | null,
+  letterSpacing?: number | null,
+  verticalAlign?: top | middle | bottom | null
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: radio,
+  values?: {
+    id: number,
+    checked: boolean,
+    value: string
+  }[],
+  direction: vertical | horizontal | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: checkbox,
+  values?: {
+    id: number,
+    checked: boolean,
+    value: string
+  }[],
+  validationRule?: string,
+  validationLength?: number,
+  direction: vertical | horizontal | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: dropdown,
+  values?: {
+    value: string
+  }[],
+  defaultValue?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fields.update.post
+
+`documents.fields.update.post`
+
+POST /document/field/update — [Deprecated] Update document field.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.fields.update.post({
+	documentId: 1,
+	field: { type: 'SIGNATURE', id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `field` | `object` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/field/update`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: SIGNATURE,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: signature
+  }
+} | {
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: FREE_SIGNATURE
+} | {
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: INITIALS,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: initials,
+    textAlign?: left | center | right
+  }
+} | {
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: NAME,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: name,
+    textAlign?: left | center | right
+  }
+} | {
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: EMAIL,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: email,
+    textAlign?: left | center | right
+  }
+} | {
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: DATE,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: date,
+    textAlign?: left | center | right
+  }
+} | {
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: TEXT,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: text,
+    text?: string,
+    characterLimit?: number,
+    textAlign?: left | center | right,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  }
+} | {
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: NUMBER,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: number,
+    numberFormat?: string | null,
+    value?: string,
+    minValue?: number | null,
+    maxValue?: number | null,
+    textAlign?: left | center | right,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  }
+} | {
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: RADIO,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: radio,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    direction?: vertical | horizontal
+  }
+} | {
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: CHECKBOX,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: checkbox,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    validationRule?: string,
+    validationLength?: number,
+    direction?: vertical | horizontal
+  }
+} | {
+  id: number,
+  pageNumber?: number,
+  pageX?: number,
+  pageY?: number,
+  width?: number,
+  height?: number,
+  type: DROPDOWN,
+  fieldMeta?: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop,
+    type: dropdown,
+    values?: {
+      value: string
+    }[],
+    defaultValue?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `string` | Yes | — |
+| `envelopeItemId` | `string` | Yes | — |
+| `type` | `SIGNATURE \| FREE_SIGNATURE \| INITIALS \| NAME \| EMAIL \| DATE \| TEXT \| NUMBER \| RADIO \| CHECKBOX \| DROPDOWN \| string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `secondaryId` | `string` | Yes | — |
+| `recipientId` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `positionX` | `any` | Yes | — |
+| `positionY` | `any` | Yes | — |
+| `width` | `any` | Yes | — |
+| `height` | `any` | Yes | — |
+| `customText` | `string` | Yes | — |
+| `inserted` | `boolean` | Yes | — |
+| `fieldMeta` | `object \| null` | Yes | — |
+| `documentId` | `number \| null` | No | — |
+| `templateId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fieldMeta full type">
+
+```text
+{
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow: auto | horizontal | vertical | crop | string,
+  type: signature
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: initials,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: name,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow: auto | horizontal | vertical | crop | string,
+  type: email,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow: auto | horizontal | vertical | crop | string,
+  type: date,
+  textAlign?: left | center | right | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: text,
+  text?: string,
+  characterLimit?: number,
+  textAlign?: left | center | right | string,
+  lineHeight?: number | null,
+  letterSpacing?: number | null,
+  verticalAlign?: top | middle | bottom | null
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: number,
+  numberFormat?: string | null,
+  value?: string,
+  minValue?: number | null,
+  maxValue?: number | null,
+  textAlign?: left | center | right | string,
+  lineHeight?: number | null,
+  letterSpacing?: number | null,
+  verticalAlign?: top | middle | bottom | null
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: radio,
+  values?: {
+    id: number,
+    checked: boolean,
+    value: string
+  }[],
+  direction: vertical | horizontal | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: checkbox,
+  values?: {
+    id: number,
+    checked: boolean,
+    value: string
+  }[],
+  validationRule?: string,
+  validationLength?: number,
+  direction: vertical | horizontal | string
+} | {
+  label?: string,
+  placeholder?: string,
+  required?: boolean,
+  readOnly?: boolean,
+  fontSize?: number,
+  overflow?: auto | horizontal | vertical | crop | string,
+  type: dropdown,
+  values?: {
+    value: string
+  }[],
+  defaultValue?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fields.updateMany.post
+
+`documents.fields.updateMany.post`
+
+POST /document/field/update-many — [Deprecated] Update document fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.fields.updateMany.post({
+	documentId: 1,
+	fields: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/field/update-many`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+(
+  {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: SIGNATURE,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: signature
+    }
+  } | {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: FREE_SIGNATURE
+  } | {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: INITIALS,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: initials,
+      textAlign?: left | center | right
+    }
+  } | {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: NAME,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: name,
+      textAlign?: left | center | right
+    }
+  } | {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: EMAIL,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: email,
+      textAlign?: left | center | right
+    }
+  } | {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: DATE,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: date,
+      textAlign?: left | center | right
+    }
+  } | {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: TEXT,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: text,
+      text?: string,
+      characterLimit?: number,
+      textAlign?: left | center | right,
+      lineHeight?: number | null,
+      letterSpacing?: number | null,
+      verticalAlign?: top | middle | bottom | null
+    }
+  } | {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: NUMBER,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: number,
+      numberFormat?: string | null,
+      value?: string,
+      minValue?: number | null,
+      maxValue?: number | null,
+      textAlign?: left | center | right,
+      lineHeight?: number | null,
+      letterSpacing?: number | null,
+      verticalAlign?: top | middle | bottom | null
+    }
+  } | {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: RADIO,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: radio,
+      values?: {
+        id: number,
+        checked: boolean,
+        value: string
+      }[],
+      direction?: vertical | horizontal
+    }
+  } | {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: CHECKBOX,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: checkbox,
+      values?: {
+        id: number,
+        checked: boolean,
+        value: string
+      }[],
+      validationRule?: string,
+      validationLength?: number,
+      direction?: vertical | horizontal
+    }
+  } | {
+    id: number,
+    pageNumber?: number,
+    pageX?: number,
+    pageY?: number,
+    width?: number,
+    height?: number,
+    type: DROPDOWN,
+    fieldMeta?: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop,
+      type: dropdown,
+      values?: {
+        value: string
+      }[],
+      defaultValue?: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  envelopeId: string,
+  envelopeItemId: string,
+  type: SIGNATURE | FREE_SIGNATURE | INITIALS | NAME | EMAIL | DATE | TEXT | NUMBER | RADIO | CHECKBOX | DROPDOWN | string,
+  id: number,
+  secondaryId: string,
+  recipientId: number,
+  page: number,
+  positionX: any,
+  positionY: any,
+  width: any,
+  height: any,
+  customText: string,
+  inserted: boolean,
+  fieldMeta: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: signature
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: initials,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: name,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: email,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: date,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: text,
+    text?: string,
+    characterLimit?: number,
+    textAlign?: left | center | right | string,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: number,
+    numberFormat?: string | null,
+    value?: string,
+    minValue?: number | null,
+    maxValue?: number | null,
+    textAlign?: left | center | right | string,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: radio,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    direction: vertical | horizontal | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: checkbox,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    validationRule?: string,
+    validationLength?: number,
+    direction: vertical | horizontal | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: dropdown,
+    values?: {
+      value: string
+    }[],
+    defaultValue?: string
+  } | null,
+  documentId?: number | null,
+  templateId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## find.get
+
+`documents.find.get`
+
+GET /document — [Deprecated] Find documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.documenso.api.documents.find.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `templateId` | `number` | No | — |
+| `source` | `DOCUMENT \| TEMPLATE \| TEMPLATE_DIRECT_LINK` | No | — |
+| `status` | `DRAFT \| PENDING \| COMPLETED \| REJECTED \| CANCELLED` | No | — |
+| `hasExpiredRecipients` | `true \| false` | No | — |
+| `folderId` | `string` | No | — |
+| `orderByColumn` | `createdAt` | No | — |
+| `orderByDirection` | `asc \| desc` | No | — |
+
+Deprecated Documenso v2 route (`GET /document`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `count` | `number` | Yes | — |
+| `currentPage` | `number` | Yes | — |
+| `perPage` | `number` | Yes | — |
+| `totalPages` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  visibility: EVERYONE | MANAGER_AND_ABOVE | ADMIN | string,
+  status: DRAFT | PENDING | COMPLETED | REJECTED | CANCELLED | string,
+  source: DOCUMENT | TEMPLATE | TEMPLATE_DIRECT_LINK | string,
+  id: number,
+  externalId: string | null,
+  userId: number,
+  authOptions: {
+    globalAccessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+    globalActionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | string)[]
+  } | null,
+  formValues: {
+  } | null,
+  title: string,
+  createdAt: string,
+  updatedAt: string,
+  completedAt: string | null,
+  deletedAt: string | null,
+  teamId: number,
+  folderId: string | null,
+  useLegacyFieldInsertion: boolean,
+  envelopeId: string,
+  internalVersion: number,
+  documentDataId: string,
+  templateId?: number | null,
+  user: {
+    id: number,
+    name: string | null,
+    email: string
+  },
+  recipients: {
+    envelopeId: string,
+    role: CC | SIGNER | VIEWER | APPROVER | ASSISTANT | string,
+    readStatus: NOT_OPENED | OPENED | string,
+    signingStatus: NOT_SIGNED | SIGNED | REJECTED | string,
+    sendStatus: NOT_SENT | SENT | string,
+    id: number,
+    email: string,
+    name: string,
+    token: string,
+    documentDeletedAt: string | null,
+    expired: string | null,
+    expiresAt: string | null,
+    expirationNotifiedAt: string | null,
+    signedAt: string | null,
+    authOptions: {
+      accessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+      actionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE | string)[]
+    } | null,
+    signingOrder: number | null,
+    rejectionReason: string | null,
+    documentId?: number | null,
+    templateId?: number | null
+  }[],
+  team: {
+    id: number,
+    url: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get.get
+
+`documents.get.get`
+
+GET /document/&#123;documentId&#125; — [Deprecated] Get document.
+
+**Risk:** `read`
+
+```ts
+await corsair.documenso.api.documents.get.get({ documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+
+Deprecated Documenso v2 route (`GET /document/{documentId}`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visibility` | `EVERYONE \| MANAGER_AND_ABOVE \| ADMIN \| string` | Yes | — |
+| `status` | `DRAFT \| PENDING \| COMPLETED \| REJECTED \| CANCELLED \| string` | Yes | — |
+| `source` | `DOCUMENT \| TEMPLATE \| TEMPLATE_DIRECT_LINK \| string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `authOptions` | `object \| null` | Yes | — |
+| `formValues` | `object \| null` | Yes | — |
+| `title` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `teamId` | `number` | Yes | — |
+| `folderId` | `string \| null` | Yes | — |
+| `envelopeId` | `string` | Yes | — |
+| `internalVersion` | `number` | Yes | — |
+| `templateId` | `number \| null` | No | — |
+| `documentDataId` | `string` | Yes | — |
+| `documentData` | `object` | Yes | — |
+| `documentMeta` | `object` | Yes | — |
+| `envelopeItems` | `object[]` | Yes | — |
+| `folder` | `object \| null` | Yes | — |
+| `recipients` | `object[]` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="authOptions full type">
+
+```text
+{
+  globalAccessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+  globalActionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="formValues full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="documentData full type">
+
+```text
+{
+  type: S3_PATH | BYTES | BYTES_64 | string,
+  id: string,
+  data: string,
+  initialData: string,
+  envelopeItemId: string
+}
+```
+</Accordion>
+
+<Accordion title="documentMeta full type">
+
+```text
+{
+  signingOrder: PARALLEL | SEQUENTIAL | string,
+  distributionMethod: EMAIL | NONE | string,
+  id: string,
+  subject: string | null,
+  message: string | null,
+  timezone: string | null,
+  dateFormat: string | null,
+  redirectUrl: string | null,
+  typedSignatureEnabled: boolean,
+  uploadSignatureEnabled: boolean,
+  drawSignatureEnabled: boolean,
+  allowDictateNextSigner: boolean,
+  language: string,
+  emailSettings: {
+    recipientSigningRequest: boolean,
+    recipientRemoved: boolean,
+    recipientSigned: boolean,
+    documentPending: boolean,
+    documentCompleted: boolean,
+    documentDeleted: boolean,
+    ownerDocumentCompleted: boolean,
+    ownerRecipientExpired: boolean,
+    ownerDocumentCreated: boolean
+  } | null,
+  emailId: string | null,
+  emailReplyTo: string | null,
+  envelopeExpirationPeriod: {
+    unit: day | week | month | year | string,
+    amount: number
+  } | {
+    disabled: true
+  } | null,
+  reminderSettings: {
+    sendAfter: {
+      unit: day | week | month | string,
+      amount: number
+    } | {
+      disabled: true
+    },
+    repeatEvery: {
+      unit: day | week | month | string,
+      amount: number
+    } | {
+      disabled: true
+    }
+  } | null,
+  password: string | null,
+  documentId?: number
+}
+```
+</Accordion>
+
+<Accordion title="envelopeItems full type">
+
+```text
+{
+  id: string,
+  envelopeId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="folder full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: DOCUMENT | TEMPLATE | string,
+  visibility: EVERYONE | MANAGER_AND_ABOVE | ADMIN | string,
+  userId: number,
+  teamId: number,
+  pinned: boolean,
+  parentId: string | null,
+  createdAt: string,
+  updatedAt: string
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  envelopeId: string,
+  role: CC | SIGNER | VIEWER | APPROVER | ASSISTANT | string,
+  readStatus: NOT_OPENED | OPENED | string,
+  signingStatus: NOT_SIGNED | SIGNED | REJECTED | string,
+  sendStatus: NOT_SENT | SENT | string,
+  id: number,
+  email: string,
+  name: string,
+  token: string,
+  documentDeletedAt: string | null,
+  expired: string | null,
+  expiresAt: string | null,
+  expirationNotifiedAt: string | null,
+  signedAt: string | null,
+  authOptions: {
+    accessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+    actionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE | string)[]
+  } | null,
+  signingOrder: number | null,
+  rejectionReason: string | null,
+  documentId?: number | null,
+  templateId?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  envelopeId: string,
+  envelopeItemId: string,
+  type: SIGNATURE | FREE_SIGNATURE | INITIALS | NAME | EMAIL | DATE | TEXT | NUMBER | RADIO | CHECKBOX | DROPDOWN | string,
+  id: number,
+  secondaryId: string,
+  recipientId: number,
+  page: number,
+  positionX: any,
+  positionY: any,
+  width: any,
+  height: any,
+  customText: string,
+  inserted: boolean,
+  fieldMeta: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: signature
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: initials,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: name,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: email,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: date,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: text,
+    text?: string,
+    characterLimit?: number,
+    textAlign?: left | center | right | string,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: number,
+    numberFormat?: string | null,
+    value?: string,
+    minValue?: number | null,
+    maxValue?: number | null,
+    textAlign?: left | center | right | string,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: radio,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    direction: vertical | horizontal | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: checkbox,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    validationRule?: string,
+    validationLength?: number,
+    direction: vertical | horizontal | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: dropdown,
+    values?: {
+      value: string
+    }[],
+    defaultValue?: string
+  } | null,
+  documentId?: number | null,
+  templateId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany.post
+
+`documents.getMany.post`
+
+POST /document/get-many — [Deprecated] Get multiple documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.documenso.api.documents.getMany.post({
+	documentIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentIds` | `number[]` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/get-many`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  visibility: EVERYONE | MANAGER_AND_ABOVE | ADMIN | string,
+  status: DRAFT | PENDING | COMPLETED | REJECTED | CANCELLED | string,
+  source: DOCUMENT | TEMPLATE | TEMPLATE_DIRECT_LINK | string,
+  id: number,
+  externalId: string | null,
+  userId: number,
+  authOptions: {
+    globalAccessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+    globalActionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | string)[]
+  } | null,
+  formValues: {
+  } | null,
+  title: string,
+  createdAt: string,
+  updatedAt: string,
+  completedAt: string | null,
+  deletedAt: string | null,
+  teamId: number,
+  folderId: string | null,
+  useLegacyFieldInsertion: boolean,
+  envelopeId: string,
+  internalVersion: number,
+  documentDataId: string,
+  templateId?: number | null,
+  user: {
+    id: number,
+    name: string | null,
+    email: string
+  },
+  recipients: {
+    envelopeId: string,
+    role: CC | SIGNER | VIEWER | APPROVER | ASSISTANT | string,
+    readStatus: NOT_OPENED | OPENED | string,
+    signingStatus: NOT_SIGNED | SIGNED | REJECTED | string,
+    sendStatus: NOT_SENT | SENT | string,
+    id: number,
+    email: string,
+    name: string,
+    token: string,
+    documentDeletedAt: string | null,
+    expired: string | null,
+    expiresAt: string | null,
+    expirationNotifiedAt: string | null,
+    signedAt: string | null,
+    authOptions: {
+      accessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+      actionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE | string)[]
+    } | null,
+    signingOrder: number | null,
+    rejectionReason: string | null,
+    documentId?: number | null,
+    templateId?: number | null
+  }[],
+  team: {
+    id: number,
+    url: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recipients.create.post
+
+`documents.recipients.create.post`
+
+POST /document/recipient/create — [Deprecated] Create document recipient.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.recipients.create.post({
+	documentId: 1,
+	recipient: { email: 'signer@documenso.invalid', name: 'sample', role: 'CC' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `recipient` | `object` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/recipient/create`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="recipient full type">
+
+```text
+{
+  email: string,
+  name: string,
+  role: CC | SIGNER | VIEWER | APPROVER | ASSISTANT,
+  signingOrder?: number,
+  accessAuth?: (ACCOUNT | TWO_FACTOR_AUTH)[],
+  actionAuth?: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `string` | Yes | — |
+| `role` | `CC \| SIGNER \| VIEWER \| APPROVER \| ASSISTANT \| string` | Yes | — |
+| `readStatus` | `NOT_OPENED \| OPENED \| string` | Yes | — |
+| `signingStatus` | `NOT_SIGNED \| SIGNED \| REJECTED \| string` | Yes | — |
+| `sendStatus` | `NOT_SENT \| SENT \| string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `email` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `token` | `string` | Yes | — |
+| `documentDeletedAt` | `string \| null` | Yes | — |
+| `expired` | `string \| null` | Yes | — |
+| `expiresAt` | `string \| null` | Yes | — |
+| `expirationNotifiedAt` | `string \| null` | Yes | — |
+| `signedAt` | `string \| null` | Yes | — |
+| `authOptions` | `object \| null` | Yes | — |
+| `signingOrder` | `number \| null` | Yes | — |
+| `rejectionReason` | `string \| null` | Yes | — |
+| `documentId` | `number \| null` | No | — |
+| `templateId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authOptions full type">
+
+```text
+{
+  accessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+  actionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE | string)[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recipients.createMany.post
+
+`documents.recipients.createMany.post`
+
+POST /document/recipient/create-many — [Deprecated] Create document recipients.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.recipients.createMany.post({
+	documentId: 1,
+	recipients: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `recipients` | `object[]` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/recipient/create-many`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  email: string,
+  name: string,
+  role: CC | SIGNER | VIEWER | APPROVER | ASSISTANT,
+  signingOrder?: number,
+  accessAuth?: (ACCOUNT | TWO_FACTOR_AUTH)[],
+  actionAuth?: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  envelopeId: string,
+  role: CC | SIGNER | VIEWER | APPROVER | ASSISTANT | string,
+  readStatus: NOT_OPENED | OPENED | string,
+  signingStatus: NOT_SIGNED | SIGNED | REJECTED | string,
+  sendStatus: NOT_SENT | SENT | string,
+  id: number,
+  email: string,
+  name: string,
+  token: string,
+  documentDeletedAt: string | null,
+  expired: string | null,
+  expiresAt: string | null,
+  expirationNotifiedAt: string | null,
+  signedAt: string | null,
+  authOptions: {
+    accessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+    actionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE | string)[]
+  } | null,
+  signingOrder: number | null,
+  rejectionReason: string | null,
+  documentId?: number | null,
+  templateId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recipients.delete.post
+
+`documents.recipients.delete.post`
+
+POST /document/recipient/delete — [Deprecated] Delete document recipient.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.documenso.api.documents.recipients.delete.post({ recipientId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipientId` | `number` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/recipient/delete`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## recipients.get.get
+
+`documents.recipients.get.get`
+
+GET /document/recipient/&#123;recipientId&#125; — [Deprecated] Get document recipient.
+
+**Risk:** `read`
+
+```ts
+await corsair.documenso.api.documents.recipients.get.get({ recipientId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipientId` | `number` | Yes | — |
+
+Deprecated Documenso v2 route (`GET /document/recipient/{recipientId}`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `string` | Yes | — |
+| `role` | `CC \| SIGNER \| VIEWER \| APPROVER \| ASSISTANT \| string` | Yes | — |
+| `readStatus` | `NOT_OPENED \| OPENED \| string` | Yes | — |
+| `signingStatus` | `NOT_SIGNED \| SIGNED \| REJECTED \| string` | Yes | — |
+| `sendStatus` | `NOT_SENT \| SENT \| string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `email` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `token` | `string` | Yes | — |
+| `documentDeletedAt` | `string \| null` | Yes | — |
+| `expired` | `string \| null` | Yes | — |
+| `expiresAt` | `string \| null` | Yes | — |
+| `expirationNotifiedAt` | `string \| null` | Yes | — |
+| `signedAt` | `string \| null` | Yes | — |
+| `authOptions` | `object \| null` | Yes | — |
+| `signingOrder` | `number \| null` | Yes | — |
+| `rejectionReason` | `string \| null` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `documentId` | `number \| null` | No | — |
+| `templateId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authOptions full type">
+
+```text
+{
+  accessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+  actionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  envelopeId: string,
+  envelopeItemId: string,
+  type: SIGNATURE | FREE_SIGNATURE | INITIALS | NAME | EMAIL | DATE | TEXT | NUMBER | RADIO | CHECKBOX | DROPDOWN | string,
+  id: number,
+  secondaryId: string,
+  recipientId: number,
+  page: number,
+  positionX: any,
+  positionY: any,
+  width: any,
+  height: any,
+  customText: string,
+  inserted: boolean,
+  fieldMeta: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: signature
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: initials,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: name,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: email,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: date,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: text,
+    text?: string,
+    characterLimit?: number,
+    textAlign?: left | center | right | string,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: number,
+    numberFormat?: string | null,
+    value?: string,
+    minValue?: number | null,
+    maxValue?: number | null,
+    textAlign?: left | center | right | string,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: radio,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    direction: vertical | horizontal | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: checkbox,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    validationRule?: string,
+    validationLength?: number,
+    direction: vertical | horizontal | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: dropdown,
+    values?: {
+      value: string
+    }[],
+    defaultValue?: string
+  } | null,
+  documentId?: number | null,
+  templateId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recipients.update.post
+
+`documents.recipients.update.post`
+
+POST /document/recipient/update — [Deprecated] Update document recipient.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.recipients.update.post({
+	documentId: 1,
+	recipient: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `recipient` | `object` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/recipient/update`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="recipient full type">
+
+```text
+{
+  id: number,
+  email?: string,
+  name?: string,
+  role?: CC | SIGNER | VIEWER | APPROVER | ASSISTANT,
+  signingOrder?: number,
+  accessAuth?: (ACCOUNT | TWO_FACTOR_AUTH)[],
+  actionAuth?: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envelopeId` | `string` | Yes | — |
+| `role` | `CC \| SIGNER \| VIEWER \| APPROVER \| ASSISTANT \| string` | Yes | — |
+| `readStatus` | `NOT_OPENED \| OPENED \| string` | Yes | — |
+| `signingStatus` | `NOT_SIGNED \| SIGNED \| REJECTED \| string` | Yes | — |
+| `sendStatus` | `NOT_SENT \| SENT \| string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `email` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `token` | `string` | Yes | — |
+| `documentDeletedAt` | `string \| null` | Yes | — |
+| `expired` | `string \| null` | Yes | — |
+| `expiresAt` | `string \| null` | Yes | — |
+| `expirationNotifiedAt` | `string \| null` | Yes | — |
+| `signedAt` | `string \| null` | Yes | — |
+| `authOptions` | `object \| null` | Yes | — |
+| `signingOrder` | `number \| null` | Yes | — |
+| `rejectionReason` | `string \| null` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+| `documentId` | `number \| null` | No | — |
+| `templateId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authOptions full type">
+
+```text
+{
+  accessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+  actionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  envelopeId: string,
+  envelopeItemId: string,
+  type: SIGNATURE | FREE_SIGNATURE | INITIALS | NAME | EMAIL | DATE | TEXT | NUMBER | RADIO | CHECKBOX | DROPDOWN | string,
+  id: number,
+  secondaryId: string,
+  recipientId: number,
+  page: number,
+  positionX: any,
+  positionY: any,
+  width: any,
+  height: any,
+  customText: string,
+  inserted: boolean,
+  fieldMeta: {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: signature
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: initials,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: name,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: email,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow: auto | horizontal | vertical | crop | string,
+    type: date,
+    textAlign?: left | center | right | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: text,
+    text?: string,
+    characterLimit?: number,
+    textAlign?: left | center | right | string,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: number,
+    numberFormat?: string | null,
+    value?: string,
+    minValue?: number | null,
+    maxValue?: number | null,
+    textAlign?: left | center | right | string,
+    lineHeight?: number | null,
+    letterSpacing?: number | null,
+    verticalAlign?: top | middle | bottom | null
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: radio,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    direction: vertical | horizontal | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: checkbox,
+    values?: {
+      id: number,
+      checked: boolean,
+      value: string
+    }[],
+    validationRule?: string,
+    validationLength?: number,
+    direction: vertical | horizontal | string
+  } | {
+    label?: string,
+    placeholder?: string,
+    required?: boolean,
+    readOnly?: boolean,
+    fontSize?: number,
+    overflow?: auto | horizontal | vertical | crop | string,
+    type: dropdown,
+    values?: {
+      value: string
+    }[],
+    defaultValue?: string
+  } | null,
+  documentId?: number | null,
+  templateId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recipients.updateMany.post
+
+`documents.recipients.updateMany.post`
+
+POST /document/recipient/update-many — [Deprecated] Update document recipients.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.recipients.updateMany.post({
+	documentId: 1,
+	recipients: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `recipients` | `object[]` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/recipient/update-many`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  id: number,
+  email?: string,
+  name?: string,
+  role?: CC | SIGNER | VIEWER | APPROVER | ASSISTANT,
+  signingOrder?: number,
+  accessAuth?: (ACCOUNT | TWO_FACTOR_AUTH)[],
+  actionAuth?: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  envelopeId: string,
+  role: CC | SIGNER | VIEWER | APPROVER | ASSISTANT | string,
+  readStatus: NOT_OPENED | OPENED | string,
+  signingStatus: NOT_SIGNED | SIGNED | REJECTED | string,
+  sendStatus: NOT_SENT | SENT | string,
+  id: number,
+  email: string,
+  name: string,
+  token: string,
+  documentDeletedAt: string | null,
+  expired: string | null,
+  expiresAt: string | null,
+  expirationNotifiedAt: string | null,
+  signedAt: string | null,
+  authOptions: {
+    accessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+    actionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | EXPLICIT_NONE | string)[]
+  } | null,
+  signingOrder: number | null,
+  rejectionReason: string | null,
+  fields: {
+    envelopeId: string,
+    envelopeItemId: string,
+    type: SIGNATURE | FREE_SIGNATURE | INITIALS | NAME | EMAIL | DATE | TEXT | NUMBER | RADIO | CHECKBOX | DROPDOWN | string,
+    id: number,
+    secondaryId: string,
+    recipientId: number,
+    page: number,
+    positionX: any,
+    positionY: any,
+    width: any,
+    height: any,
+    customText: string,
+    inserted: boolean,
+    fieldMeta: {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow: auto | horizontal | vertical | crop | string,
+      type: signature
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: initials,
+      textAlign?: left | center | right | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: name,
+      textAlign?: left | center | right | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow: auto | horizontal | vertical | crop | string,
+      type: email,
+      textAlign?: left | center | right | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow: auto | horizontal | vertical | crop | string,
+      type: date,
+      textAlign?: left | center | right | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: text,
+      text?: string,
+      characterLimit?: number,
+      textAlign?: left | center | right | string,
+      lineHeight?: number | null,
+      letterSpacing?: number | null,
+      verticalAlign?: top | middle | bottom | null
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: number,
+      numberFormat?: string | null,
+      value?: string,
+      minValue?: number | null,
+      maxValue?: number | null,
+      textAlign?: left | center | right | string,
+      lineHeight?: number | null,
+      letterSpacing?: number | null,
+      verticalAlign?: top | middle | bottom | null
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: radio,
+      values?: {
+        id: number,
+        checked: boolean,
+        value: string
+      }[],
+      direction: vertical | horizontal | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: checkbox,
+      values?: {
+        id: number,
+        checked: boolean,
+        value: string
+      }[],
+      validationRule?: string,
+      validationLength?: number,
+      direction: vertical | horizontal | string
+    } | {
+      label?: string,
+      placeholder?: string,
+      required?: boolean,
+      readOnly?: boolean,
+      fontSize?: number,
+      overflow?: auto | horizontal | vertical | crop | string,
+      type: dropdown,
+      values?: {
+        value: string
+      }[],
+      defaultValue?: string
+    } | null,
+    documentId?: number | null,
+    templateId?: number | null
+  }[],
+  documentId?: number | null,
+  templateId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redistribute.post
+
+`documents.redistribute.post`
+
+POST /document/redistribute — [Deprecated] Redistribute document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.documenso.api.documents.redistribute.post({
+	documentId: 1,
+	recipients: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `recipients` | `number[]` | Yes | — |
+
+Deprecated Documenso v2 route (`POST /document/redistribute`); use the corresponding envelope-based operation for new integrations.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update.post
+
+`documents.update.post`
+
+POST /document/update — [Deprecated] Update document.
+
+**Risk:** `write`
+
+```ts
+await corsair.documenso.api.documents.update.post({ documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number` | Yes | — |
+| `data` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+Deprecated Documenso v2 route (`POST /document/update`); use the corresponding envelope-based operation for new integrations.
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string,
+  externalId?: string | null,
+  visibility?: EVERYONE | MANAGER_AND_ABOVE | ADMIN,
+  globalAccessAuth?: (ACCOUNT | TWO_FACTOR_AUTH)[],
+  globalActionAuth?: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD)[],
+  useLegacyFieldInsertion?: boolean,
+  folderId?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  subject?: string,
+  message?: string,
+  timezone?: string,
+  dateFormat?: yyyy-MM-dd hh:mm a | yyyy-MM-dd | dd/MM/yyyy | dd-MM-yyyy | MM/dd/yyyy | yy-MM-dd | MMMM dd,
+  yyyy | EEEE,
+  MMMM dd,
+  yyyy | dd/MM/yyyy hh:mm a | dd/MM/yyyy HH:mm | dd-MM-yyyy hh:mm a | dd-MM-yyyy HH:mm | MM/dd/yyyy hh:mm a | MM/dd/yyyy HH:mm | dd.MM.yyyy | dd.MM.yyyy HH:mm | yyyy-MM-dd HH:mm | yy-MM-dd hh:mm a | yy-MM-dd HH:mm | yyyy-MM-dd HH:mm:ss | MMMM dd,
+  yyyy hh:mm a | MMMM dd,
+  yyyy HH:mm | EEEE,
+  MMMM dd,
+  yyyy hh:mm a | EEEE,
+  MMMM dd,
+  yyyy HH:mm | yyyy-MM-dd'T'HH:mm:ss.SSSXXX,
+  distributionMethod?: EMAIL | NONE,
+  signingOrder?: PARALLEL | SEQUENTIAL,
+  allowDictateNextSigner?: boolean,
+  redirectUrl?: string,
+  language?: de | en | fr | es | it | nl | pl | pt-BR | ja | ko | zh,
+  typedSignatureEnabled?: boolean,
+  uploadSignatureEnabled?: boolean,
+  drawSignatureEnabled?: boolean,
+  emailId?: string | null,
+  emailReplyTo?: string | null,
+  emailSettings?: {
+    recipientSigningRequest?: boolean,
+    recipientRemoved?: boolean,
+    recipientSigned?: boolean,
+    documentPending?: boolean,
+    documentCompleted?: boolean,
+    documentDeleted?: boolean,
+    ownerDocumentCompleted?: boolean,
+    ownerRecipientExpired?: boolean,
+    ownerDocumentCreated?: boolean
+  } | null,
+  envelopeExpirationPeriod?: {
+    unit: day | week | month | year,
+    amount: number
+  } | {
+    disabled: true
+  } | null,
+  reminderSettings?: {
+    sendAfter: {
+      unit: day | week | month,
+      amount: number
+    } | {
+      disabled: true
+    },
+    repeatEvery: {
+      unit: day | week | month,
+      amount: number
+    } | {
+      disabled: true
+    }
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visibility` | `EVERYONE \| MANAGER_AND_ABOVE \| ADMIN \| string` | Yes | — |
+| `status` | `DRAFT \| PENDING \| COMPLETED \| REJECTED \| CANCELLED \| string` | Yes | — |
+| `source` | `DOCUMENT \| TEMPLATE \| TEMPLATE_DIRECT_LINK \| string` | Yes | — |
+| `id` | `number` | Yes | — |
+| `externalId` | `string \| null` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `authOptions` | `object \| null` | Yes | — |
+| `formValues` | `object \| null` | Yes | — |
+| `title` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `completedAt` | `string \| null` | Yes | — |
+| `deletedAt` | `string \| null` | Yes | — |
+| `teamId` | `number` | Yes | — |
+| `folderId` | `string \| null` | Yes | — |
+| `useLegacyFieldInsertion` | `boolean` | Yes | — |
+| `envelopeId` | `string` | Yes | — |
+| `internalVersion` | `number` | Yes | — |
+| `documentDataId` | `string` | Yes | — |
+| `templateId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authOptions full type">
+
+```text
+{
+  globalAccessAuth: (ACCOUNT | TWO_FACTOR_AUTH | string)[],
+  globalActionAuth: (ACCOUNT | PASSKEY | TWO_FACTOR_AUTH | PASSWORD | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="formValues full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

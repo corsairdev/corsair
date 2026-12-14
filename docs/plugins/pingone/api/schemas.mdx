@@ -1,0 +1,1412 @@
+---
+title: "PingOne API: Schemas"
+sidebarTitle: "Schemas"
+description: "PingOne API reference for Schemas: 8 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attributes.create
+
+`schemas.attributes.create`
+
+Adds a new custom attribute to a specified schema resource. An attribute can support multiple values if the `multiValued` property is set to true. If the `multiValued` property is set to false or is null, the User object will contain the attribute value as a single value. If `multiValued` is set to true, the value in the User object will be an array. When searches are performed on User schema data, a user will match if any value of a `multiValued` attribute is part of the search criteria. Note: It also shows an `enumeratedValue` property (for demonstration purposes) that is commented out because the service does not support both of these properties in the same `POST` request. Needs the PingOne permission `dir:update:schema`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.schemas.attributes.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	schemaID: '8848dcca-85d7-55c9-a90a-5a4349d81dd3',
+	name: 'officeStuffde0fb5e5-7e31-5cdb-8198-d122cd1b8f9c',
+	displayName: 'An optional property that specifies the display name of the attribute.',
+	description: 'An optional property that specifies the description of the new attribute.',
+	type: 'STRING',
+	unique: false,
+	enabled: false,
+	multiValued: false,
+	regexValidation: {
+		pattern: 'xs|XS|s|S|m|M|l|L|xl|XL|xxl|XXL',
+		requirements: 'Must be a T-shirt size from XS to XXL',
+		valuesPatternShouldMatch: ['xs', 'XXL'],
+		valuesPatternShouldNotMatch: ['xL', 'x'],
+	},
+	enumeratedValues: [{ value: 'CUPS', archived: true, description: 'Cups, Class: Clergy, Faculty: Emotions and love' }, { value: 'PENTACLES', archived: true, description: 'Pentacles, Class: Merchants, Faculty: Material body or possessions' }, { value: 'SWORDS', archived: true, description: 'Swords, Class: Nobility and military, Faculty: Reason' }, { value: 'WANDS', archived: true, description: 'Wands, Class: Artisans, Faculty: Creativity and will' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `schemaID` | `string` | Yes | The ID of the schema. |
+| `description` | `string` | No | A string that specifies an optional property that specifies the description of the attribute. If provided, it must not be an empty string. Valid characters consists of any Unicode letter, mark (for example, accent or umlaut), numeric character, punctuation character, or space. |
+| `displayName` | `string` | No | A string that specifies an optional property that specifies the display name of the attribute such as 'T-shirt size’. If provided, it must not be an empty string. Valid characters consist of any Unicode letter, mark (for example, accent or umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. |
+| `enabled` | `boolean \| null` | Yes | A boolean that specifies whether or not the attribute is enabled. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. Disabled attributes are ignored on create/update and not returned on read. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the name of the attribute. The attribute name must be provided during creation, must not be empty and must not exceed 256 characters. It must also be unique within the schema for an environment. It must start with a letter and may be followed by letters, numbers or hyphens. |
+| `required` | `boolean` | No | A boolean that specifies whether or not the attribute is required. Required attributes must be provided a value during create/update. Defaults to false if not provided. |
+| `schema` | `object` | No | — |
+| `schemaType` | `CORE \| STANDARD \| CUSTOM` | No | A string that specifies the schema type of the attribute. It may be one of CORE, STANDARD or CUSTOM. Core and standard attributes are present out-of-the-box. Core attributes may not be updated or deleted. Standard attributes may not be deleted, but their mutable properties may be updated. Custom attributes may be deleted, and their mutable properties may be updated. New attributes are created with a schema type of CUSTOM. |
+| `subAttributes` | `object[]` | No | The list of sub-attributes of this attribute. Only `COMPLEX` attribute types can have sub-attributes, and only one-level of nesting is allowed. The leaf attribute definition must have a type of `STRING` or `JSON`. A `COMPLEX` attribute definition must have at least one child attribute definition. |
+| `type` | `STRING \| JSON \| BOOLEAN \| COMPLEX` | No | A string that specifies the the type of the attribute. It may be one of STRING, JSON, BOOLEAN, or COMPLEX. If the type is not provided during creation, then it defaults to STRING. Complex and boolean attributes may not be created, but standard attributes of those types may be updated. JSON attributes are limited by size (total size must not exceed 16KB). |
+| `unique` | `boolean \| null` | No | A boolean that specifies whether or not the attribute must have a unique value within the environment. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. |
+| `multiValued` | `boolean` | No | A boolean that specifies whether the attribute has multiple values or a single one. This value can only change from false to true, as changing from true to false is not allowed. Maximum number of values stored is 1,000. |
+| `enumeratedValues` | `object[]` | No | — |
+| `regexValidation` | `object` | No | Object representation of the optional regular expression representation of this attribute. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="subAttributes full type">
+
+```text
+{
+  description?: string,
+  displayName?: string,
+  enabled: boolean,
+  environment?: {
+  },
+  name: string,
+  required?: boolean,
+  schema?: {
+  },
+  schemaType?: CORE | STANDARD | CUSTOM,
+  subAttributes?: {
+    description?: string,
+    displayName?: string,
+    enabled: boolean,
+    environment?: {
+    },
+    name: string,
+    required?: boolean,
+    schema?: {
+    },
+    schemaType?: CORE | STANDARD | CUSTOM,
+    subAttributes?: (recursive)[],
+    type: STRING | JSON | BOOLEAN | COMPLEX,
+    unique?: boolean,
+    multiValued?: boolean,
+    enumeratedValues?: {
+      value: string,
+      archived?: boolean,
+      description?: string
+    }[],
+    regexValidation?: {
+      pattern: string,
+      requirements: string,
+      valuesPatternShouldMatch?: string[],
+      valuesPatternShouldNotMatch?: string[]
+    }
+  }[],
+  type: STRING | JSON | BOOLEAN | COMPLEX,
+  unique?: boolean,
+  multiValued?: boolean,
+  enumeratedValues?: {
+    value: string,
+    archived?: boolean,
+    description?: string
+  }[],
+  regexValidation?: {
+    pattern: string,
+    requirements: string,
+    valuesPatternShouldMatch?: string[],
+    valuesPatternShouldNotMatch?: string[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="enumeratedValues full type">
+
+```text
+{
+  value: string,
+  archived?: boolean,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="regexValidation full type">
+
+```text
+{
+  pattern: string,
+  requirements: string,
+  valuesPatternShouldMatch?: string[],
+  valuesPatternShouldNotMatch?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies an optional property that specifies the description of the attribute. If provided, it must not be an empty string. Valid characters consists of any Unicode letter, mark (for example, accent or umlaut), numeric character, punctuation character, or space. |
+| `displayName` | `string \| null` | No | A string that specifies an optional property that specifies the display name of the attribute such as 'T-shirt size’. If provided, it must not be an empty string. Valid characters consist of any Unicode letter, mark (for example, accent or umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. |
+| `enabled` | `boolean \| null` | No | A boolean that specifies whether or not the attribute is enabled. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. Disabled attributes are ignored on create/update and not returned on read. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `ldapAttribute` | `string \| null` | No | A string that specifies the LDAP attribute. |
+| `name` | `string \| null` | No | A string that specifies the name of the attribute. The attribute name must be provided during creation, must not be empty and must not exceed 256 characters. It must also be unique within the schema for an environment. It must start with a letter and may be followed by letters, numbers or hyphens. |
+| `required` | `boolean \| null` | No | A boolean that specifies whether or not the attribute is required. Required attributes must be provided a value during create/update. Defaults to false if not provided. |
+| `schema` | `object \| null` | No | — |
+| `schemaType` | `string \| null` | No | A string that specifies the schema type of the attribute. It may be one of CORE, STANDARD or CUSTOM. Core and standard attributes are present out-of-the-box. Core attributes may not be updated or deleted. Standard attributes may not be deleted, but their mutable properties may be updated. Custom attributes may be deleted, and their mutable properties may be updated. New attributes are created with a schema type of CUSTOM. |
+| `subAttributes` | `object[] \| null` | No | The list of sub-attributes of this attribute. Only `COMPLEX` attribute types can have sub-attributes, and only one-level of nesting is allowed. The leaf attribute definition must have a type of `STRING` or `JSON`. A `COMPLEX` attribute definition must have at least one child attribute definition. |
+| `type` | `string \| null` | No | A string that specifies the the type of the attribute. It may be one of STRING, JSON, BOOLEAN, or COMPLEX. If the type is not provided during creation, then it defaults to STRING. Complex and boolean attributes may not be created, but standard attributes of those types may be updated. JSON attributes are limited by size (total size must not exceed 16KB). |
+| `unique` | `boolean \| null` | No | A boolean that specifies whether or not the attribute must have a unique value within the environment. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. |
+| `multiValued` | `boolean \| null` | No | A boolean that specifies whether the attribute has multiple values or a single one. This value can only change from false to true, as changing from true to false is not allowed. Maximum number of values stored is 1,000. |
+| `enumeratedValues` | `object[] \| null` | No | — |
+| `regexValidation` | `object \| null` | No | Object representation of the optional regular expression representation of this attribute. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subAttributes full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  displayName?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  ldapAttribute?: string | null,
+  name?: string | null,
+  required?: boolean | null,
+  schema?: {
+    id?: string | null
+  } | null,
+  schemaType?: string | null,
+  subAttributes?: (recursive)[] | null,
+  type?: string | null,
+  unique?: boolean | null,
+  multiValued?: boolean | null,
+  enumeratedValues?: {
+    value?: string | null,
+    archived?: boolean | null,
+    description?: string | null
+  }[] | null,
+  regexValidation?: {
+    pattern?: string | null,
+    requirements?: string | null,
+    valuesPatternShouldMatch?: string[] | null,
+    valuesPatternShouldNotMatch?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="enumeratedValues full type">
+
+```text
+{
+  value?: string | null,
+  archived?: boolean | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="regexValidation full type">
+
+```text
+{
+  pattern?: string | null,
+  requirements?: string | null,
+  valuesPatternShouldMatch?: string[] | null,
+  valuesPatternShouldNotMatch?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes.delete
+
+`schemas.attributes.delete`
+
+Deletes the attribute identified in the request URL by its ID. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Needs the PingOne permission `dir:delete:schema`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.schemas.attributes.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', schemaID: '8848dcca-85d7-55c9-a90a-5a4349d81dd3', attributeID: '09164d74-538f-540f-9446-8eefd7f27e53' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `schemaID` | `string` | Yes | The ID of the schema. |
+| `attributeID` | `string` | Yes | The ID of the attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## attributes.get
+
+`schemas.attributes.get`
+
+Returns the schema attribute specified by its ID in the request URL. A custom string attribute can be used in a user filter, for example users.list with `shirtSize eq "Large"`. Needs the PingOne permission `dir:read:schema`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.schemas.attributes.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', schemaID: '8848dcca-85d7-55c9-a90a-5a4349d81dd3', attributeID: '09164d74-538f-540f-9446-8eefd7f27e53' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `schemaID` | `string` | Yes | The ID of the schema. |
+| `attributeID` | `string` | Yes | The ID of the attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies an optional property that specifies the description of the attribute. If provided, it must not be an empty string. Valid characters consists of any Unicode letter, mark (for example, accent or umlaut), numeric character, punctuation character, or space. |
+| `displayName` | `string \| null` | No | A string that specifies an optional property that specifies the display name of the attribute such as 'T-shirt size’. If provided, it must not be an empty string. Valid characters consist of any Unicode letter, mark (for example, accent or umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. |
+| `enabled` | `boolean \| null` | No | A boolean that specifies whether or not the attribute is enabled. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. Disabled attributes are ignored on create/update and not returned on read. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `ldapAttribute` | `string \| null` | No | A string that specifies the LDAP attribute. |
+| `name` | `string \| null` | No | A string that specifies the name of the attribute. The attribute name must be provided during creation, must not be empty and must not exceed 256 characters. It must also be unique within the schema for an environment. It must start with a letter and may be followed by letters, numbers or hyphens. |
+| `required` | `boolean \| null` | No | A boolean that specifies whether or not the attribute is required. Required attributes must be provided a value during create/update. Defaults to false if not provided. |
+| `schema` | `object \| null` | No | — |
+| `schemaType` | `string \| null` | No | A string that specifies the schema type of the attribute. It may be one of CORE, STANDARD or CUSTOM. Core and standard attributes are present out-of-the-box. Core attributes may not be updated or deleted. Standard attributes may not be deleted, but their mutable properties may be updated. Custom attributes may be deleted, and their mutable properties may be updated. New attributes are created with a schema type of CUSTOM. |
+| `subAttributes` | `object[] \| null` | No | The list of sub-attributes of this attribute. Only `COMPLEX` attribute types can have sub-attributes, and only one-level of nesting is allowed. The leaf attribute definition must have a type of `STRING` or `JSON`. A `COMPLEX` attribute definition must have at least one child attribute definition. |
+| `type` | `string \| null` | No | A string that specifies the the type of the attribute. It may be one of STRING, JSON, BOOLEAN, or COMPLEX. If the type is not provided during creation, then it defaults to STRING. Complex and boolean attributes may not be created, but standard attributes of those types may be updated. JSON attributes are limited by size (total size must not exceed 16KB). |
+| `unique` | `boolean \| null` | No | A boolean that specifies whether or not the attribute must have a unique value within the environment. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. |
+| `multiValued` | `boolean \| null` | No | A boolean that specifies whether the attribute has multiple values or a single one. This value can only change from false to true, as changing from true to false is not allowed. Maximum number of values stored is 1,000. |
+| `enumeratedValues` | `object[] \| null` | No | — |
+| `regexValidation` | `object \| null` | No | Object representation of the optional regular expression representation of this attribute. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subAttributes full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  displayName?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  ldapAttribute?: string | null,
+  name?: string | null,
+  required?: boolean | null,
+  schema?: {
+    id?: string | null
+  } | null,
+  schemaType?: string | null,
+  subAttributes?: (recursive)[] | null,
+  type?: string | null,
+  unique?: boolean | null,
+  multiValued?: boolean | null,
+  enumeratedValues?: {
+    value?: string | null,
+    archived?: boolean | null,
+    description?: string | null
+  }[] | null,
+  regexValidation?: {
+    pattern?: string | null,
+    requirements?: string | null,
+    valuesPatternShouldMatch?: string[] | null,
+    valuesPatternShouldNotMatch?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="enumeratedValues full type">
+
+```text
+{
+  value?: string | null,
+  archived?: boolean | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="regexValidation full type">
+
+```text
+{
+  pattern?: string | null,
+  requirements?: string | null,
+  valuesPatternShouldMatch?: string[] | null,
+  valuesPatternShouldNotMatch?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes.list
+
+`schemas.attributes.list`
+
+Returns a list of all attributes associated with the specified schema resource. Needs the PingOne permission `dir:read:schema`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.schemas.attributes.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', schemaID: '8848dcca-85d7-55c9-a90a-5a4349d81dd3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `schemaID` | `string` | Yes | The ID of the schema. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  attributes?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      application?: {
+        id?: string | null
+      } | null,
+      createdAt?: string | null,
+      mappingType?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      updatedAt?: string | null,
+      value?: string | null,
+      nameFormat?: string | null,
+      idToken?: boolean | null,
+      userInfo?: boolean | null,
+      oidcScopes?: string[] | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      mappingType?: string | null,
+      name?: string | null,
+      value?: string | null,
+      update?: string | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      identityProvider?: {
+        id?: string | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      displayName?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      ldapAttribute?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      schema?: {
+        id?: string | null
+      } | null,
+      schemaType?: string | null,
+      subAttributes?: {
+        _links?: Record<string, {
+          href?: string | null
+        }> | null,
+        description?: string | null,
+        displayName?: string | null,
+        enabled?: boolean | null,
+        environment?: {
+          id?: string | null
+        } | null,
+        id?: string | null,
+        ldapAttribute?: string | null,
+        name?: string | null,
+        required?: boolean | null,
+        schema?: {
+          id?: string | null
+        } | null,
+        schemaType?: string | null,
+        subAttributes?: (recursive)[] | null,
+        type?: string | null,
+        unique?: boolean | null,
+        multiValued?: boolean | null,
+        enumeratedValues?: {
+          value?: string | null,
+          archived?: boolean | null,
+          description?: string | null
+        }[] | null,
+        regexValidation?: {
+          pattern?: string | null,
+          requirements?: string | null,
+          valuesPatternShouldMatch?: string[] | null,
+          valuesPatternShouldNotMatch?: string[] | null
+        } | null
+      }[] | null,
+      type?: string | null,
+      unique?: boolean | null,
+      multiValued?: boolean | null,
+      enumeratedValues?: {
+        value?: string | null,
+        archived?: boolean | null,
+        description?: string | null
+      }[] | null,
+      regexValidation?: {
+        pattern?: string | null,
+        requirements?: string | null,
+        valuesPatternShouldMatch?: string[] | null,
+        valuesPatternShouldNotMatch?: string[] | null
+      } | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      value?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      resource?: {
+        id?: string | null
+      } | null,
+      idToken?: boolean | null,
+      userInfo?: boolean | null
+    } | {
+      id?: string | null,
+      integration?: {
+        id?: string | null
+      } | null,
+      name?: string | null,
+      required?: boolean | null,
+      schema?: {
+      } | null,
+      version?: {
+        id?: string | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes.replace
+
+`schemas.attributes.replace`
+
+You can also update existing attribute properties using this call. The `PUT` operation removes any existing attribute properties omitted from the request body. An attribute can support multiple values if the `multiValued` property is set to true. If the `multiValued` property is set to false or is null, the User object will contain the attribute value as a single value. If `multiValued` is set to true, the value in the User object will be an array. When searches are performed on User schema data, a user will match if any value of a `multiValued` attribute is part of the search criteria. Needs the PingOne permission `dir:update:schema`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.schemas.attributes.replace({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	schemaID: '8848dcca-85d7-55c9-a90a-5a4349d81dd3',
+	attributeID: '09164d74-538f-540f-9446-8eefd7f27e53',
+	name: 'officeLocation',
+	displayName: 'An optional property that specifies the display name of the attribute.',
+	description: 'An optional property that specifies the description of the new attribute.',
+	type: 'STRING',
+	unique: true,
+	enabled: false,
+	multiValued: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `schemaID` | `string` | Yes | The ID of the schema. |
+| `attributeID` | `string` | Yes | The ID of the attribute. |
+| `description` | `string` | No | A string that specifies an optional property that specifies the description of the attribute. If provided, it must not be an empty string. Valid characters consists of any Unicode letter, mark (for example, accent or umlaut), numeric character, punctuation character, or space. |
+| `displayName` | `string` | No | A string that specifies an optional property that specifies the display name of the attribute such as 'T-shirt size’. If provided, it must not be an empty string. Valid characters consist of any Unicode letter, mark (for example, accent or umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. |
+| `enabled` | `boolean \| null` | Yes | A boolean that specifies whether or not the attribute is enabled. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. Disabled attributes are ignored on create/update and not returned on read. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the name of the attribute. The attribute name must be provided during creation, must not be empty and must not exceed 256 characters. It must also be unique within the schema for an environment. It must start with a letter and may be followed by letters, numbers or hyphens. |
+| `required` | `boolean` | No | A boolean that specifies whether or not the attribute is required. Required attributes must be provided a value during create/update. Defaults to false if not provided. |
+| `schema` | `object` | No | — |
+| `schemaType` | `CORE \| STANDARD \| CUSTOM` | No | A string that specifies the schema type of the attribute. It may be one of CORE, STANDARD or CUSTOM. Core and standard attributes are present out-of-the-box. Core attributes may not be updated or deleted. Standard attributes may not be deleted, but their mutable properties may be updated. Custom attributes may be deleted, and their mutable properties may be updated. New attributes are created with a schema type of CUSTOM. |
+| `subAttributes` | `object[]` | No | The list of sub-attributes of this attribute. Only `COMPLEX` attribute types can have sub-attributes, and only one-level of nesting is allowed. The leaf attribute definition must have a type of `STRING` or `JSON`. A `COMPLEX` attribute definition must have at least one child attribute definition. |
+| `type` | `STRING \| JSON \| BOOLEAN \| COMPLEX` | No | A string that specifies the the type of the attribute. It may be one of STRING, JSON, BOOLEAN, or COMPLEX. If the type is not provided during creation, then it defaults to STRING. Complex and boolean attributes may not be created, but standard attributes of those types may be updated. JSON attributes are limited by size (total size must not exceed 16KB). |
+| `unique` | `boolean \| null` | No | A boolean that specifies whether or not the attribute must have a unique value within the environment. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. |
+| `multiValued` | `boolean` | No | A boolean that specifies whether the attribute has multiple values or a single one. This value can only change from false to true, as changing from true to false is not allowed. Maximum number of values stored is 1,000. |
+| `enumeratedValues` | `object[]` | No | — |
+| `regexValidation` | `object` | No | Object representation of the optional regular expression representation of this attribute. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="subAttributes full type">
+
+```text
+{
+  description?: string,
+  displayName?: string,
+  enabled: boolean,
+  environment?: {
+  },
+  name: string,
+  required?: boolean,
+  schema?: {
+  },
+  schemaType?: CORE | STANDARD | CUSTOM,
+  subAttributes?: {
+    description?: string,
+    displayName?: string,
+    enabled: boolean,
+    environment?: {
+    },
+    name: string,
+    required?: boolean,
+    schema?: {
+    },
+    schemaType?: CORE | STANDARD | CUSTOM,
+    subAttributes?: (recursive)[],
+    type: STRING | JSON | BOOLEAN | COMPLEX,
+    unique?: boolean,
+    multiValued?: boolean,
+    enumeratedValues?: {
+      value: string,
+      archived?: boolean,
+      description?: string
+    }[],
+    regexValidation?: {
+      pattern: string,
+      requirements: string,
+      valuesPatternShouldMatch?: string[],
+      valuesPatternShouldNotMatch?: string[]
+    }
+  }[],
+  type: STRING | JSON | BOOLEAN | COMPLEX,
+  unique?: boolean,
+  multiValued?: boolean,
+  enumeratedValues?: {
+    value: string,
+    archived?: boolean,
+    description?: string
+  }[],
+  regexValidation?: {
+    pattern: string,
+    requirements: string,
+    valuesPatternShouldMatch?: string[],
+    valuesPatternShouldNotMatch?: string[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="enumeratedValues full type">
+
+```text
+{
+  value: string,
+  archived?: boolean,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="regexValidation full type">
+
+```text
+{
+  pattern: string,
+  requirements: string,
+  valuesPatternShouldMatch?: string[],
+  valuesPatternShouldNotMatch?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies an optional property that specifies the description of the attribute. If provided, it must not be an empty string. Valid characters consists of any Unicode letter, mark (for example, accent or umlaut), numeric character, punctuation character, or space. |
+| `displayName` | `string \| null` | No | A string that specifies an optional property that specifies the display name of the attribute such as 'T-shirt size’. If provided, it must not be an empty string. Valid characters consist of any Unicode letter, mark (for example, accent or umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. |
+| `enabled` | `boolean \| null` | No | A boolean that specifies whether or not the attribute is enabled. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. Disabled attributes are ignored on create/update and not returned on read. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `ldapAttribute` | `string \| null` | No | A string that specifies the LDAP attribute. |
+| `name` | `string \| null` | No | A string that specifies the name of the attribute. The attribute name must be provided during creation, must not be empty and must not exceed 256 characters. It must also be unique within the schema for an environment. It must start with a letter and may be followed by letters, numbers or hyphens. |
+| `required` | `boolean \| null` | No | A boolean that specifies whether or not the attribute is required. Required attributes must be provided a value during create/update. Defaults to false if not provided. |
+| `schema` | `object \| null` | No | — |
+| `schemaType` | `string \| null` | No | A string that specifies the schema type of the attribute. It may be one of CORE, STANDARD or CUSTOM. Core and standard attributes are present out-of-the-box. Core attributes may not be updated or deleted. Standard attributes may not be deleted, but their mutable properties may be updated. Custom attributes may be deleted, and their mutable properties may be updated. New attributes are created with a schema type of CUSTOM. |
+| `subAttributes` | `object[] \| null` | No | The list of sub-attributes of this attribute. Only `COMPLEX` attribute types can have sub-attributes, and only one-level of nesting is allowed. The leaf attribute definition must have a type of `STRING` or `JSON`. A `COMPLEX` attribute definition must have at least one child attribute definition. |
+| `type` | `string \| null` | No | A string that specifies the the type of the attribute. It may be one of STRING, JSON, BOOLEAN, or COMPLEX. If the type is not provided during creation, then it defaults to STRING. Complex and boolean attributes may not be created, but standard attributes of those types may be updated. JSON attributes are limited by size (total size must not exceed 16KB). |
+| `unique` | `boolean \| null` | No | A boolean that specifies whether or not the attribute must have a unique value within the environment. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. |
+| `multiValued` | `boolean \| null` | No | A boolean that specifies whether the attribute has multiple values or a single one. This value can only change from false to true, as changing from true to false is not allowed. Maximum number of values stored is 1,000. |
+| `enumeratedValues` | `object[] \| null` | No | — |
+| `regexValidation` | `object \| null` | No | Object representation of the optional regular expression representation of this attribute. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subAttributes full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  displayName?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  ldapAttribute?: string | null,
+  name?: string | null,
+  required?: boolean | null,
+  schema?: {
+    id?: string | null
+  } | null,
+  schemaType?: string | null,
+  subAttributes?: (recursive)[] | null,
+  type?: string | null,
+  unique?: boolean | null,
+  multiValued?: boolean | null,
+  enumeratedValues?: {
+    value?: string | null,
+    archived?: boolean | null,
+    description?: string | null
+  }[] | null,
+  regexValidation?: {
+    pattern?: string | null,
+    requirements?: string | null,
+    valuesPatternShouldMatch?: string[] | null,
+    valuesPatternShouldNotMatch?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="enumeratedValues full type">
+
+```text
+{
+  value?: string | null,
+  archived?: boolean | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="regexValidation full type">
+
+```text
+{
+  pattern?: string | null,
+  requirements?: string | null,
+  valuesPatternShouldMatch?: string[] | null,
+  valuesPatternShouldNotMatch?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes.update
+
+`schemas.attributes.update`
+
+For schema attribute updates, both `PUT` and `PATCH` contracts are supported. For the `PATCH` operation, the update operation targets only those attribute property values specified in the request body. Attribute properties omitted from the request body are not updated or removed. An attribute can support multiple values if the `multiValued` property is set to true. If the `multiValued` property is set to false or is null, the User object will contain the attribute value as a single value. If `multiValued` is set to true, the value in the User object will be an array. When searches are performed on User schema data, a user will match if any value of a `multiValued` attribute is part of the search criteria. Needs the PingOne permission `dir:update:schema`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.schemas.attributes.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	schemaID: '8848dcca-85d7-55c9-a90a-5a4349d81dd3',
+	attributeID: '09164d74-538f-540f-9446-8eefd7f27e53',
+	name: 'officeLocation',
+	type: 'STRING',
+	unique: true,
+	enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `schemaID` | `string` | Yes | The ID of the schema. |
+| `attributeID` | `string` | Yes | The ID of the attribute. |
+| `description` | `string` | No | A string that specifies an optional property that specifies the description of the attribute. If provided, it must not be an empty string. Valid characters consists of any Unicode letter, mark (for example, accent or umlaut), numeric character, punctuation character, or space. |
+| `displayName` | `string` | No | A string that specifies an optional property that specifies the display name of the attribute such as 'T-shirt size’. If provided, it must not be an empty string. Valid characters consist of any Unicode letter, mark (for example, accent or umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. |
+| `enabled` | `boolean \| null` | No | A boolean that specifies whether or not the attribute is enabled. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. Disabled attributes are ignored on create/update and not returned on read. |
+| `name` | `string` | No | A string that specifies the name of the attribute. The attribute name must be provided during creation, must not be empty and must not exceed 256 characters. It must also be unique within the schema for an environment. It must start with a letter and may be followed by letters, numbers or hyphens. |
+| `required` | `boolean` | No | A boolean that specifies whether or not the attribute is required. Required attributes must be provided a value during create/update. Defaults to false if not provided. |
+| `schemaType` | `CORE \| STANDARD \| CUSTOM` | No | A string that specifies the schema type of the attribute. It may be one of CORE, STANDARD or CUSTOM. Core and standard attributes are present out-of-the-box. Core attributes may not be updated or deleted. Standard attributes may not be deleted, but their mutable properties may be updated. Custom attributes may be deleted, and their mutable properties may be updated. New attributes are created with a schema type of CUSTOM. |
+| `subAttributes` | `object[]` | No | The list of sub-attributes of this attribute. Only `COMPLEX` attribute types can have sub-attributes, and only one-level of nesting is allowed. The leaf attribute definition must have a type of `STRING` or `JSON`. A `COMPLEX` attribute definition must have at least one child attribute definition. |
+| `type` | `STRING \| JSON \| BOOLEAN \| COMPLEX` | No | A string that specifies the the type of the attribute. It may be one of STRING, JSON, BOOLEAN, or COMPLEX. If the type is not provided during creation, then it defaults to STRING. Complex and boolean attributes may not be created, but standard attributes of those types may be updated. JSON attributes are limited by size (total size must not exceed 16KB). |
+| `unique` | `boolean \| null` | No | A boolean that specifies whether or not the attribute must have a unique value within the environment. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. |
+| `multiValued` | `boolean` | No | A boolean that specifies whether the attribute has multiple values or a single one. This value can only change from false to true, as changing from true to false is not allowed. Maximum number of values stored is 1,000. |
+| `enumeratedValues` | `object[]` | No | — |
+| `regexValidation` | `object` | No | Object representation of the optional regular expression representation of this attribute. |
+
+<AccordionGroup>
+<Accordion title="subAttributes full type">
+
+```text
+{
+  description?: string,
+  displayName?: string,
+  enabled: boolean,
+  environment?: {
+  },
+  name: string,
+  required?: boolean,
+  schema?: {
+  },
+  schemaType?: CORE | STANDARD | CUSTOM,
+  subAttributes?: {
+    description?: string,
+    displayName?: string,
+    enabled: boolean,
+    environment?: {
+    },
+    name: string,
+    required?: boolean,
+    schema?: {
+    },
+    schemaType?: CORE | STANDARD | CUSTOM,
+    subAttributes?: (recursive)[],
+    type: STRING | JSON | BOOLEAN | COMPLEX,
+    unique?: boolean,
+    multiValued?: boolean,
+    enumeratedValues?: {
+      value: string,
+      archived?: boolean,
+      description?: string
+    }[],
+    regexValidation?: {
+      pattern: string,
+      requirements: string,
+      valuesPatternShouldMatch?: string[],
+      valuesPatternShouldNotMatch?: string[]
+    }
+  }[],
+  type: STRING | JSON | BOOLEAN | COMPLEX,
+  unique?: boolean,
+  multiValued?: boolean,
+  enumeratedValues?: {
+    value: string,
+    archived?: boolean,
+    description?: string
+  }[],
+  regexValidation?: {
+    pattern: string,
+    requirements: string,
+    valuesPatternShouldMatch?: string[],
+    valuesPatternShouldNotMatch?: string[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="enumeratedValues full type">
+
+```text
+{
+  value: string,
+  archived?: boolean,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="regexValidation full type">
+
+```text
+{
+  pattern: string,
+  requirements: string,
+  valuesPatternShouldMatch?: string[],
+  valuesPatternShouldNotMatch?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies an optional property that specifies the description of the attribute. If provided, it must not be an empty string. Valid characters consists of any Unicode letter, mark (for example, accent or umlaut), numeric character, punctuation character, or space. |
+| `displayName` | `string \| null` | No | A string that specifies an optional property that specifies the display name of the attribute such as 'T-shirt size’. If provided, it must not be an empty string. Valid characters consist of any Unicode letter, mark (for example, accent or umlaut), numeric character, forward slash, dot, apostrophe, underscore, space, or hyphen. |
+| `enabled` | `boolean \| null` | No | A boolean that specifies whether or not the attribute is enabled. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. Disabled attributes are ignored on create/update and not returned on read. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `ldapAttribute` | `string \| null` | No | A string that specifies the LDAP attribute. |
+| `name` | `string \| null` | No | A string that specifies the name of the attribute. The attribute name must be provided during creation, must not be empty and must not exceed 256 characters. It must also be unique within the schema for an environment. It must start with a letter and may be followed by letters, numbers or hyphens. |
+| `required` | `boolean \| null` | No | A boolean that specifies whether or not the attribute is required. Required attributes must be provided a value during create/update. Defaults to false if not provided. |
+| `schema` | `object \| null` | No | — |
+| `schemaType` | `string \| null` | No | A string that specifies the schema type of the attribute. It may be one of CORE, STANDARD or CUSTOM. Core and standard attributes are present out-of-the-box. Core attributes may not be updated or deleted. Standard attributes may not be deleted, but their mutable properties may be updated. Custom attributes may be deleted, and their mutable properties may be updated. New attributes are created with a schema type of CUSTOM. |
+| `subAttributes` | `object[] \| null` | No | The list of sub-attributes of this attribute. Only `COMPLEX` attribute types can have sub-attributes, and only one-level of nesting is allowed. The leaf attribute definition must have a type of `STRING` or `JSON`. A `COMPLEX` attribute definition must have at least one child attribute definition. |
+| `type` | `string \| null` | No | A string that specifies the the type of the attribute. It may be one of STRING, JSON, BOOLEAN, or COMPLEX. If the type is not provided during creation, then it defaults to STRING. Complex and boolean attributes may not be created, but standard attributes of those types may be updated. JSON attributes are limited by size (total size must not exceed 16KB). |
+| `unique` | `boolean \| null` | No | A boolean that specifies whether or not the attribute must have a unique value within the environment. This is a required property for POST and PUT operations; it cannot be omitted or explicitly set to null. |
+| `multiValued` | `boolean \| null` | No | A boolean that specifies whether the attribute has multiple values or a single one. This value can only change from false to true, as changing from true to false is not allowed. Maximum number of values stored is 1,000. |
+| `enumeratedValues` | `object[] \| null` | No | — |
+| `regexValidation` | `object \| null` | No | Object representation of the optional regular expression representation of this attribute. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subAttributes full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  displayName?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  ldapAttribute?: string | null,
+  name?: string | null,
+  required?: boolean | null,
+  schema?: {
+    id?: string | null
+  } | null,
+  schemaType?: string | null,
+  subAttributes?: (recursive)[] | null,
+  type?: string | null,
+  unique?: boolean | null,
+  multiValued?: boolean | null,
+  enumeratedValues?: {
+    value?: string | null,
+    archived?: boolean | null,
+    description?: string | null
+  }[] | null,
+  regexValidation?: {
+    pattern?: string | null,
+    requirements?: string | null,
+    valuesPatternShouldMatch?: string[] | null,
+    valuesPatternShouldNotMatch?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="enumeratedValues full type">
+
+```text
+{
+  value?: string | null,
+  archived?: boolean | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="regexValidation full type">
+
+```text
+{
+  pattern?: string | null,
+  requirements?: string | null,
+  valuesPatternShouldMatch?: string[] | null,
+  valuesPatternShouldNotMatch?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`schemas.get`
+
+To get data for a single schema resource, this call returns data only for the schema resource with the ID specified in the request URL. You can also retrieve the specified schema with its attributes expanded using `schemas.get?expand=attributes`. The output returned represents the schema for a single resource and all its attributes. Attributes and their values are listed in the `_embedded` links. Needs the PingOne permission `dir:read:schema`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.schemas.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', schemaID: '8848dcca-85d7-55c9-a90a-5a4349d81dd3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `schemaID` | `string` | Yes | The ID of the schema. |
+| `filter` | `string` | No | N/A |
+| `limit` | `string` | No | N/A |
+| `expand` | `string` | No | `attributes` |
+| `order` | `string` | No | N/A |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `allowsContainsOperator` | `boolean \| null` | No | Indicates whether or not the `contains` operator can be used. You can use the `contains` operator in a maximum of 5 custom attributes. |
+| `attributes` | `object[] \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies the description of the schema. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the resource name. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  description?: string | null,
+  displayName?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  ldapAttribute?: string | null,
+  name?: string | null,
+  required?: boolean | null,
+  schema?: {
+    id?: string | null
+  } | null,
+  schemaType?: string | null,
+  subAttributes?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    description?: string | null,
+    displayName?: string | null,
+    enabled?: boolean | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    id?: string | null,
+    ldapAttribute?: string | null,
+    name?: string | null,
+    required?: boolean | null,
+    schema?: {
+      id?: string | null
+    } | null,
+    schemaType?: string | null,
+    subAttributes?: (recursive)[] | null,
+    type?: string | null,
+    unique?: boolean | null,
+    multiValued?: boolean | null,
+    enumeratedValues?: {
+      value?: string | null,
+      archived?: boolean | null,
+      description?: string | null
+    }[] | null,
+    regexValidation?: {
+      pattern?: string | null,
+      requirements?: string | null,
+      valuesPatternShouldMatch?: string[] | null,
+      valuesPatternShouldNotMatch?: string[] | null
+    } | null
+  }[] | null,
+  type?: string | null,
+  unique?: boolean | null,
+  multiValued?: boolean | null,
+  enumeratedValues?: {
+    value?: string | null,
+    archived?: boolean | null,
+    description?: string | null
+  }[] | null,
+  regexValidation?: {
+    pattern?: string | null,
+    requirements?: string | null,
+    valuesPatternShouldMatch?: string[] | null,
+    valuesPatternShouldNotMatch?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`schemas.list`
+
+Returns a list of all schema resources for the specified environment. Needs the PingOne permission `dir:read:schema`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.schemas.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  schemas?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    allowsContainsOperator?: boolean | null,
+    attributes?: {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      displayName?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      ldapAttribute?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      schema?: {
+        id?: string | null
+      } | null,
+      schemaType?: string | null,
+      subAttributes?: {
+        _links?: Record<string, {
+          href?: string | null
+        }> | null,
+        description?: string | null,
+        displayName?: string | null,
+        enabled?: boolean | null,
+        environment?: {
+          id?: string | null
+        } | null,
+        id?: string | null,
+        ldapAttribute?: string | null,
+        name?: string | null,
+        required?: boolean | null,
+        schema?: {
+          id?: string | null
+        } | null,
+        schemaType?: string | null,
+        subAttributes?: (recursive)[] | null,
+        type?: string | null,
+        unique?: boolean | null,
+        multiValued?: boolean | null,
+        enumeratedValues?: {
+          value?: string | null,
+          archived?: boolean | null,
+          description?: string | null
+        }[] | null,
+        regexValidation?: {
+          pattern?: string | null,
+          requirements?: string | null,
+          valuesPatternShouldMatch?: string[] | null,
+          valuesPatternShouldNotMatch?: string[] | null
+        } | null
+      }[] | null,
+      type?: string | null,
+      unique?: boolean | null,
+      multiValued?: boolean | null,
+      enumeratedValues?: {
+        value?: string | null,
+        archived?: boolean | null,
+        description?: string | null
+      }[] | null,
+      regexValidation?: {
+        pattern?: string | null,
+        requirements?: string | null,
+        valuesPatternShouldMatch?: string[] | null,
+        valuesPatternShouldNotMatch?: string[] | null
+      } | null
+    }[] | null,
+    description?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

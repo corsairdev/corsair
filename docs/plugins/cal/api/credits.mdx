@@ -1,0 +1,96 @@
+---
+title: "Cal.com API: Credits"
+sidebarTitle: "Credits"
+description: "Cal.com API reference for Credits: 2 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## charge
+
+`credits.charge`
+
+Charge credits. Charge up to 10,000 credits with a covering balance. Team and organization charges require manageBilling permission. References are scoped to the caller; replays return charged: false and duplicate: true.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.credits.charge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | Number of credits to charge |
+| `creditFor` | `SMS \| CAL_AI_PHONE_CALL \| AI_AGENT` | Yes | What the credits are being charged for |
+| `externalRef` | `string` | No | Unique external reference for idempotency |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  charged?: boolean | null,
+  duplicate?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAvailable
+
+`credits.getAvailable`
+
+Check available credits. Check if the authenticated user (or their org/team) has available credits and return the current balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.credits.getAvailable({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hasCredits?: boolean | null,
+  balance?: {
+    monthlyRemaining?: number | null,
+    additional?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

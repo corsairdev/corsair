@@ -1,0 +1,153 @@
+---
+title: "Rebrandly API: Addons"
+sidebarTitle: "Addons"
+description: "Rebrandly API reference for Addons: 2 `rebrandly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rebrandly API reference](/plugins/rebrandly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`addons.get`
+
+Get one add-on by id: the resource it applies to (links, domains), its lifecycle, the features it grants and its pricing deals.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.addons.get({ addon_id: 'links.password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addon_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Addon public ID |
+| `resource` | `string \| null` | No | Resource type this addon applies to (e.g., 'links', 'domains') |
+| `lifecycle` | `string \| null` | No | Addon lifecycle type |
+| `isStandard` | `boolean \| null` | No | Whether this is a standard addon |
+| `features` | `object[] \| null` | No | Features granted by this addon |
+| `block` | `object \| null` | No | Block/unit configuration |
+| `deals` | `object[] \| null` | No | Available pricing deals for this addon |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  id?: string | null,
+  config?: {
+  } | null,
+  isAddon?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="block full type">
+
+```text
+{
+  units?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deals full type">
+
+```text
+{
+  id?: string | null,
+  cycle?: {
+    price?: {
+      full?: number | null,
+      net?: number | null,
+      vat?: number | null
+    } | null,
+    recurrence?: {
+      interval?: string | null,
+      count?: number | null
+    } | null
+  } | null,
+  external?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`addons.list`
+
+Get available subscription addons.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.addons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `standard` | `boolean` | No | Filter standard addons |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  resource?: string | null,
+  lifecycle?: string | null,
+  isStandard?: boolean | null,
+  features?: {
+    id?: string | null,
+    config?: {
+    } | null,
+    isAddon?: boolean | null
+  }[] | null,
+  block?: {
+    units?: number | null
+  } | null,
+  deals?: {
+    id?: string | null,
+    cycle?: {
+      price?: {
+        full?: number | null,
+        net?: number | null,
+        vat?: number | null
+      } | null,
+      recurrence?: {
+        interval?: string | null,
+        count?: number | null
+      } | null
+    } | null,
+    external?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

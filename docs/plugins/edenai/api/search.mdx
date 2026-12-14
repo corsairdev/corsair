@@ -1,0 +1,164 @@
+---
+title: "Eden AI API: Search"
+sidebarTitle: "Search"
+description: "Eden AI API reference for Search: 3 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listModels
+
+`search.listModels`
+
+List the search providers available in the caller's region. Each `id` is the value to pass as `model` to POST /v3/search, or in the path of POST /v3/search/&#123;provider&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.search.listModels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zero_data_retention` | `boolean \| null` | No | true keeps only models whose provider keeps no prompts or outputs after the response (Zero Data Retention); false keeps only those known to keep them. Models not verified yet (`zero_data_retention: null`) match neither. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  provider?: string | null,
+  pricing?: {
+  } | null,
+  regions?: {
+  }[] | null,
+  zero_data_retention?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`search.run`
+
+Search the web with a Perplexity-shaped request. Send a `query` and the provider as `model` (`tavily`, `linkup`, `firecrawl`, `deepseek`, `perplexityai`, `zai`; see GET /v3/search/models), optionally `max_results`. Every provider takes `search_domain_filter`; `country` is taken by `tavily`, `perplexityai` and `firecrawl`, any other provider answers it with a 400. Other fields are ignored, except the ones the request body lists as refused. Results come back as `{title, url, snippet}` items; `provider` and `cost` (USD) are Eden AI extensions. With the Perplexity SDK, pass the provider through `extra_body={"model": "tavily"}`.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.search.run({ model: 'tavily', query: 'EU e-invoicing mandate 2026 B2B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search query. At most 128 characters on `deepseek`. |
+| `model` | `string \| null` | No | Search provider, e.g. `tavily`. Optional when the provider is in the path (`POST /v3/search/{provider}`). List the ids with GET /v3/search/models. |
+| `max_results` | `number` | No | Most results to return (1-20). A provider may return fewer; on `zai` the results are cut to this number after the search. |
+| `search_domain_filter` | `string[] \| null` | No | Domains to restrict results to, or, with a leading `-`, domains to exclude (`-pinterest.com`). Allow and deny entries cannot be mixed. Up to 20. |
+| `country` | `string \| null` | No | ISO 3166-1 alpha-2 country code to bias results toward, e.g. `US`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Eden AI request id; quote it when reporting a problem. |
+| `results` | `object[] \| null` | No | — |
+| `provider` | `string \| null` | No | Eden extension: provider that ran the search. |
+| `cost` | `number \| null` | No | Eden extension: cost in USD. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  title?: string | null,
+  url?: string | null,
+  snippet?: string | null,
+  date?: string | null | null,
+  last_updated?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runWithProvider
+
+`search.runWithProvider`
+
+Search the web with the provider named in the path. Same request and response as POST /v3/search, for clients whose body is fixed but whose endpoint URL is configurable (Open WebUI's `perplexity_search` engine: set its URL to `/v3/search/tavily`). A `model` in the body, if present, must name the same provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.search.runWithProvider({ provider: 'tavily', query: 'EU e-invoicing mandate 2026 B2B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | — |
+| `query` | `string` | Yes | The search query. At most 128 characters on `deepseek`. |
+| `model` | `string \| null` | No | Search provider, e.g. `tavily`. Optional when the provider is in the path (`POST /v3/search/{provider}`). List the ids with GET /v3/search/models. |
+| `max_results` | `number` | No | Most results to return (1-20). A provider may return fewer; on `zai` the results are cut to this number after the search. |
+| `search_domain_filter` | `string[] \| null` | No | Domains to restrict results to, or, with a leading `-`, domains to exclude (`-pinterest.com`). Allow and deny entries cannot be mixed. Up to 20. |
+| `country` | `string \| null` | No | ISO 3166-1 alpha-2 country code to bias results toward, e.g. `US`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Eden AI request id; quote it when reporting a problem. |
+| `results` | `object[] \| null` | No | — |
+| `provider` | `string \| null` | No | Eden extension: provider that ran the search. |
+| `cost` | `number \| null` | No | Eden extension: cost in USD. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  title?: string | null,
+  url?: string | null,
+  snippet?: string | null,
+  date?: string | null | null,
+  last_updated?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,181 @@
+---
+title: "MailerSend API: Messages"
+sidebarTitle: "Messages"
+description: "MailerSend API reference for Messages: 2 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`messages.get`
+
+Retrieve a single message: one send request, with the emails it produced (one per recipient) and its domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.messages.get({ message_id: '5ee0b166b251345e407c9207' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  emails?: {
+    id?: string | null,
+    from?: string | null,
+    to?: string | null,
+    subject?: string | null,
+    text?: string | null,
+    html?: string | null,
+    template_id?: string | null,
+    domain_id?: string | null,
+    message_id?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    interaction?: string[] | null,
+    suppression_reason?: any | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    headers?: any[] | null
+  }[] | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    dkim?: boolean | null,
+    spf?: boolean | null,
+    tracking?: boolean | null,
+    is_verified?: boolean | null,
+    is_cname_verified?: boolean | null,
+    is_dns_active?: boolean | null,
+    is_cname_active?: boolean | null,
+    is_tracking_allowed?: boolean | null,
+    has_not_queued_messages?: boolean | null,
+    not_queued_messages_count?: number | null,
+    domain_settings?: {
+      send_paused?: boolean | null,
+      track_clicks?: boolean | null,
+      track_opens?: boolean | null,
+      track_opens_pixel_on_top?: boolean | null,
+      track_unsubscribe?: boolean | null,
+      track_unsubscribe_html?: string | null,
+      track_unsubscribe_html_enabled?: boolean | null,
+      track_unsubscribe_plain?: string | null,
+      track_unsubscribe_plain_enabled?: boolean | null,
+      track_content?: boolean | null,
+      custom_tracking_enabled?: boolean | null,
+      custom_tracking_subdomain?: string | null,
+      return_path_subdomain?: string | null,
+      inbound_routing_enabled?: boolean | null,
+      inbound_routing_subdomain?: string | null,
+      precedence_bulk?: boolean | null,
+      ignore_duplicated_recipients?: boolean | null
+    } | null,
+    is_sending_paused?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    totals?: any[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messages.list`
+
+Retrieve the messages sent from the account. A message is one send request; its emails (one per recipient) are listed by emails.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+| `domain_id` | `string` | No | Filter by domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

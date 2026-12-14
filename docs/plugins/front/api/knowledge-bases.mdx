@@ -1,0 +1,277 @@
+---
+title: "Front API: Knowledge Bases"
+sidebarTitle: "Knowledge Bases"
+description: "Front API reference for Knowledge Bases: 5 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`knowledgeBases.create`
+
+Creates a knowledge base. Required scope: `knowledge_bases:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.knowledgeBases.create({ name: 'Customer Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the knowledge base |
+| `type` | `internal \| external` | No | Determines if the knowledge base is publicly available or private only to your company |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base |
+| `name` | `string \| null` | No | Knowledge base name |
+| `status` | `string \| null` | No | Status of the KB |
+| `type` | `string \| null` | No | Type of the KB |
+| `locale` | `string \| null` | No | Locale of this requested KB |
+| `created_at` | `number \| null` | No | Timestamp when the knowledge base was created |
+| `updated_at` | `number \| null` | No | Timestamp when the knowledge base was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    articles?: string | null,
+    categories?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`knowledgeBases.get`
+
+Fetches a knowledge base. Required scope: `knowledge_bases:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.knowledgeBases.get({ knowledge_base_id: 'knb_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | The ID of the knowledge base to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base |
+| `type` | `string \| null` | No | Type of the KB |
+| `locales` | `string[] \| null` | No | List of the KB's possible locales |
+| `created_at` | `number \| null` | No | Timestamp when the knowledge base was created |
+| `updated_at` | `number \| null` | No | Timestamp when the knowledge base was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    articles?: string | null,
+    categories?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContent
+
+`knowledgeBases.getContent`
+
+Fetches a knowledge base with its content for a given locale. Required scope: `knowledge_bases:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.knowledgeBases.getContent({ knowledge_base_id: 'knb_3qhl', locale: 'en-US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | The ID of the knowledge base to fetch |
+| `locale` | `string` | Yes | The [locale](https://dev.frontapp.com/reference/knowledge-bases#locales) of the content to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base |
+| `name` | `string \| null` | No | Knowledge base name |
+| `status` | `string \| null` | No | Status of the KB |
+| `type` | `string \| null` | No | Type of the KB |
+| `locale` | `string \| null` | No | Locale of this requested KB |
+| `created_at` | `number \| null` | No | Timestamp when the knowledge base was created |
+| `updated_at` | `number \| null` | No | Timestamp when the knowledge base was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    articles?: string | null,
+    categories?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`knowledgeBases.list`
+
+List the knowledge bases of the company. Required scope: `knowledge_bases:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.knowledgeBases.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      articles?: string | null,
+      categories?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  locales?: string[] | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContent
+
+`knowledgeBases.updateContent`
+
+Updates a knowledge base for a given locale. Will republish the knowledge base if the knowledge base is currently published. Required scope: `knowledge_bases:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.knowledgeBases.updateContent({ knowledge_base_id: 'knb_3qhl', locale: 'en-US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | The ID of the knowledge base to update |
+| `locale` | `string` | Yes | The [locale](https://dev.frontapp.com/reference/knowledge-bases#locales) of the updated content |
+| `name` | `string` | No | Name of the knowledge base |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base |
+| `name` | `string \| null` | No | Knowledge base name |
+| `status` | `string \| null` | No | Status of the KB |
+| `type` | `string \| null` | No | Type of the KB |
+| `locale` | `string \| null` | No | Locale of this requested KB |
+| `created_at` | `number \| null` | No | Timestamp when the knowledge base was created |
+| `updated_at` | `number \| null` | No | Timestamp when the knowledge base was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    articles?: string | null,
+    categories?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

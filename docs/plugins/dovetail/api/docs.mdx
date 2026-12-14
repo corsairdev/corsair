@@ -1,0 +1,553 @@
+---
+title: "Dovetail API: Docs"
+sidebarTitle: "Docs"
+description: "Dovetail API reference for Docs: 8 `dovetail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dovetail API reference](/plugins/dovetail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`docs.create`
+
+Tool to create a doc in a Dovetail project with text content, title and/or custom fields. Use when you need to document research findings, store notes, or create structured content within a project. The doc content is stored but not returned in the response.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.docs.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | — |
+| `content` | `string` | No | — |
+| `content_type` | `text \| html \| markdown` | No | — |
+| `project_id` | `string` | No | — |
+| `folder_id` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  label: string,
+  value?: any,
+  type?: BOOLEAN | DATETIME | EMAIL | NPS | NUMBER | PERSON | PHONE | SELECT | TEXT | URL
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`docs.delete`
+
+Tool to delete an existing doc. Use when you need to remove a doc and move it to the project's trash (restorable for 30 days).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dovetail.api.docs.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`docs.export`
+
+Tool to export a doc in HTML or Markdown format. Use when you need to retrieve the full content of a doc from Dovetail in a specific format.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.docs.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `string` | Yes | — |
+| `type` | `html \| markdown` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  content_html?: string,
+  content_markdown?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`docs.get`
+
+Tool to retrieve details of a specific doc by ID. Use when you have confirmed the doc ID and need full doc metadata from Dovetail.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.docs.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFile
+
+`docs.importFile`
+
+Tool to import a public file URL as a new doc in Dovetail. Use when you need to create a doc from an external file source. The file must be publicly accessible at the provided URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.docs.importFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `project_id` | `string` | No | — |
+| `folder_id` | `string` | No | — |
+| `url` | `string` | No | — |
+| `file_id` | `string` | No | — |
+| `mime_type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`docs.list`
+
+Tool to list docs in a Dovetail workspace with optional filtering, sorting, and pagination. Use when you need to retrieve docs, optionally filtered by project, title, content, or creation date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.docs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | — |
+| `filter` | `object` | No | — |
+| `sort` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  start_cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  project_id?: string,
+  folder_id?: string,
+  title?: string,
+  created_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total_count?: number,
+  has_more?: boolean,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserDocs
+
+`docs.listUserDocs`
+
+Tool to get a list of docs associated with a user in Dovetail. Use when you need to retrieve documents for a specific user or the authenticated user (use 'me' as user_id).
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.docs.listUserDocs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `page` | `object` | No | — |
+| `filter` | `object` | No | — |
+| `sort` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  start_cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  project_id?: string,
+  folder_id?: string,
+  title?: string,
+  created_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total_count?: number,
+  has_more?: boolean,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`docs.update`
+
+Tool to update a doc in Dovetail. Use when you need to modify a doc's title or custom fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.docs.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `folder_id` | `string` | No | — |
+| `cover_image_file_id` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  label: string,
+  value?: any,
+  type?: BOOLEAN | DATETIME | EMAIL | NPS | NUMBER | PERSON | PHONE | SELECT | TEXT | URL
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

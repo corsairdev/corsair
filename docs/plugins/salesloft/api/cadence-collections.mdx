@@ -1,0 +1,321 @@
+---
+title: "Salesloft API: Cadence Collections"
+sidebarTitle: "Cadence Collections"
+description: "Salesloft API reference for Cadence Collections: 5 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## emailExport
+
+`cadenceCollections.emailExport`
+
+Puts in a request to generate a cadence collection export download. The request will be processed asynchronously and the download will be sent to the user via email. The cadence collections that will be included in the export are determined by the filters provided in the request. Salesloft builds the export in the background and emails it to the user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.cadenceCollections.emailExport({
+	collection_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_collection` | `boolean` | No | Filter cadence collections by team collection flag. |
+| `collection_ids` | `number[]` | No | Filter to export only the specified collections and their associated cadences. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`cadenceCollections.get`
+
+Fetches a single cadence collection by ID. This endpoint is useful for preselecting a collection in cadence create and edit pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadenceCollections.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the cadence collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  account_id?: number | null,
+  team_collection?: boolean | null,
+  starred?: boolean | null,
+  bounced_stage_setting_id?: number | null,
+  replied_stage_setting_id?: number | null,
+  added_stage_setting_id?: number | null,
+  finished_stage_setting_id?: number | null,
+  cadence_priority_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  target_daily_people?: number | null,
+  shared?: boolean | null,
+  remove_replied?: boolean | null,
+  remove_bounced?: boolean | null,
+  remove_people_when_meeting_booked?: boolean | null,
+  reschedule_from_pause_enabled?: boolean | null,
+  email_footer_id?: number | null,
+  cadence_level_throttling_enabled?: boolean | null,
+  override_max_daily_starts?: number | null,
+  override_max_active_contacts?: number | null,
+  has_opt_out_link?: boolean | null,
+  tags?: string[] | null,
+  group_ids?: number[] | null,
+  external_identifier?: string | null,
+  cadence_function?: string | null,
+  cadences_count?: number | null,
+  total_people_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExport
+
+`cadenceCollections.getExport`
+
+Exports a cadence collection as JSON.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadenceCollections.getExport({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Cadence Collection ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cadence_collection_content?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`cadenceCollections.import`
+
+New cadence collections can be created from JSON settings. The import format mirrors the cadence collection export format. Requires team admin access.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.cadenceCollections.import({
+	cadence_ids: [1, 2],
+	settings: { name: 'Q1 outbound' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings` | `object` | No | Settings for a cadence collection |
+| `sharing_settings` | `object` | No | The sharing settings for a cadence collection |
+| `cadence_ids` | `number[]` | No | IDs of cadences to attach to the new collection |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="sharing_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cadence_collection?: {
+    id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cadenceCollections.list`
+
+Fetches multiple cadence collection records.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.cadenceCollections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_type` | `string` | No | Filter by collection type: 'team' or 'personal' |
+| `search` | `string` | No | Filters cadence collections by name |
+| `sort_by` | `name` | No | Key to sort on, must be one of: name. When omitted, results are ordered by starred collections first, then most recently created. |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to ASC. Only applies when sort_by is provided; otherwise it is ignored. |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  account_id?: number | null,
+  team_collection?: boolean | null,
+  starred?: boolean | null,
+  bounced_stage_setting_id?: number | null,
+  replied_stage_setting_id?: number | null,
+  added_stage_setting_id?: number | null,
+  finished_stage_setting_id?: number | null,
+  cadence_priority_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  target_daily_people?: number | null,
+  shared?: boolean | null,
+  remove_replied?: boolean | null,
+  remove_bounced?: boolean | null,
+  remove_people_when_meeting_booked?: boolean | null,
+  reschedule_from_pause_enabled?: boolean | null,
+  email_footer_id?: number | null,
+  cadence_level_throttling_enabled?: boolean | null,
+  override_max_daily_starts?: number | null,
+  override_max_active_contacts?: number | null,
+  has_opt_out_link?: boolean | null,
+  tags?: string[] | null,
+  group_ids?: number[] | null,
+  external_identifier?: string | null,
+  cadence_function?: string | null,
+  cadences_count?: number | null,
+  total_people_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,448 @@
+---
+title: "Sender API: Groups"
+sidebarTitle: "Groups"
+description: "Sender API reference for Groups: 6 `sender.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sender API reference](/plugins/sender/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Create a subscriber group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.groups.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Group name. |
+
+POST /v2/groups
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  title?: string | null,
+  recipient_count?: number | null,
+  active_subscribers?: number | null,
+  opens_rate?: number | null,
+  click_rate?: number | null,
+  unsubscribed_count?: number | null,
+  bounced_count?: number | null,
+  phone_count?: number | null,
+  active_phone_count?: number | null,
+  account_id?: string | number | null,
+  user_id?: string | number | null,
+  created?: string | null,
+  modified?: string | null,
+  is_recalculating_subscribers?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group, and optionally soft-delete its subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sender.api.groups.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The group id. |
+| `delete_subscribers` | `boolean` | No | Also delete the group's subscribers (default false). |
+
+DELETE /v2/groups/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Get a group with its subscriber counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.groups.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The group id. |
+
+GET /v2/groups/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  title?: string | null,
+  recipient_count?: number | null,
+  active_subscribers?: number | null,
+  opens_rate?: number | null,
+  click_rate?: number | null,
+  unsubscribed_count?: number | null,
+  bounced_count?: number | null,
+  phone_count?: number | null,
+  active_phone_count?: number | null,
+  account_id?: string | number | null,
+  user_id?: string | number | null,
+  created?: string | null,
+  modified?: string | null,
+  is_recalculating_subscribers?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List subscriber groups with their subscriber counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `limit` | `number` | No | Items per page. |
+| `order` | `string` | No | Field to sort by, any key of the returned records. |
+| `direction` | `asc \| desc` | No | Sort direction (default desc). |
+
+GET /v2/groups
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `has_more_resources` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  title?: string | null,
+  recipient_count?: number | null,
+  active_subscribers?: number | null,
+  opens_rate?: number | null,
+  click_rate?: number | null,
+  unsubscribed_count?: number | null,
+  bounced_count?: number | null,
+  phone_count?: number | null,
+  active_phone_count?: number | null,
+  account_id?: string | number | null,
+  user_id?: string | number | null,
+  created?: string | null,
+  modified?: string | null,
+  is_recalculating_subscribers?: boolean | null
+}[] | {
+  id: string | number,
+  title?: string | null,
+  recipient_count?: number | null,
+  active_subscribers?: number | null,
+  opens_rate?: number | null,
+  click_rate?: number | null,
+  unsubscribed_count?: number | null,
+  bounced_count?: number | null,
+  phone_count?: number | null,
+  active_phone_count?: number | null,
+  account_id?: string | number | null,
+  user_id?: string | number | null,
+  created?: string | null,
+  modified?: string | null,
+  is_recalculating_subscribers?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | null,
+  total?: number | null,
+  links?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribers
+
+`groups.subscribers`
+
+List the subscribers in a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.sender.api.groups.subscribers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The group id. |
+| `page` | `number` | No | Page number, from 1. |
+| `limit` | `number` | No | Items per page. |
+| `order` | `string` | No | Field to sort by, any key of the returned records. |
+| `direction` | `asc \| desc` | No | Sort direction (default desc). |
+
+GET /v2/groups/&#123;id&#125;/subscribers
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| object` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `has_more_resources` | `boolean \| null` | No | — |
+| `has_more_not_deleted_subscribers` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  phone?: string | null,
+  phone_country?: {
+    phone_code?: number | null,
+    country_code?: string | null
+  } | null,
+  created?: string | null,
+  status?: Record<string, any> | null,
+  ip_address?: string | null,
+  bounced_at?: string | null,
+  unsubscribed_at?: string | null,
+  unsubscribed?: boolean | number | null,
+  bounced?: boolean | number | null,
+  spam_reported?: boolean | number | null,
+  location?: any,
+  source?: string | null,
+  subscriber_tags?: (
+    {
+      id?: string | number | null,
+      title?: string | null
+    } | string
+  )[] | null,
+  columns?: {
+    id?: string | number | null,
+    title?: string | null,
+    type?: string | null,
+    default?: boolean | number | null,
+    value?: any
+  }[] | Record<string, any> | null,
+  sms_campaign?: Record<string, any> | null,
+  email_campaign?: Record<string, any> | null
+}[] | {
+  id: string | number,
+  email?: string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  phone?: string | null,
+  phone_country?: {
+    phone_code?: number | null,
+    country_code?: string | null
+  } | null,
+  created?: string | null,
+  status?: Record<string, any> | null,
+  ip_address?: string | null,
+  bounced_at?: string | null,
+  unsubscribed_at?: string | null,
+  unsubscribed?: boolean | number | null,
+  bounced?: boolean | number | null,
+  spam_reported?: boolean | number | null,
+  location?: any,
+  source?: string | null,
+  subscriber_tags?: (
+    {
+      id?: string | number | null,
+      title?: string | null
+    } | string
+  )[] | null,
+  columns?: {
+    id?: string | number | null,
+    title?: string | null,
+    type?: string | null,
+    default?: boolean | number | null,
+    value?: any
+  }[] | Record<string, any> | null,
+  sms_campaign?: Record<string, any> | null,
+  email_campaign?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  path?: string | null,
+  per_page?: number | string | null,
+  to?: number | null,
+  total?: number | null,
+  links?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Rename a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sender.api.groups.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The group id. |
+| `title` | `string` | Yes | New name. |
+
+PATCH /v2/groups/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| any[] \| Record<string, any> \| null` | No | — |
+
+
+
+---
+

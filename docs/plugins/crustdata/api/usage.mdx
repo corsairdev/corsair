@@ -1,0 +1,305 @@
+---
+title: "Crustdata API: Usage"
+sidebarTitle: "Usage"
+description: "Crustdata API reference for Usage: 4 `crustdata.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## events.get
+
+`usage.events.get`
+
+Get one usage event through the Crustdata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.usage.events.get({ request_id: 'req_01JC6ESJ6SNSQ4F0FZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | The `X-Request-Id` response header of the request, also returned as `event_id` by `GET /account/usage/events`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| null` | No | The request id, the same value as the `X-Request-Id` header on the original response. |
+| `ts` | `string \| null` | No | When the request was made, ISO 8601 in UTC with a `+00:00` offset. |
+| `team_id` | `number \| null` | No | Your team's id. |
+| `user_id` | `number \| null` | No | Your team's id, the same value as `team_id`. Usage is recorded per team, not per user. |
+| `api_key_id` | `number \| null \| null` | No | The API key that made the request. `null` when the request is not tied to a key, such as a watch run or a request refused with a `429`. |
+| `client_surface` | `string \| null` | No | Where the request came from. Values seen today are `api`, `mcp`, `cli`, `dashboard`, `batch`, `watcher`, `export`, and `gateway` for a request refused before it reached the API, such as a `429`. |
+| `client_platform` | `string \| null` | No | The client detected from the request, for example `python`, `node`, `curl` or `claude-code`. It comes from the MCP client tag, the CLI's user agent, or a category based on your `User-Agent` header. New values can appear at any time. Empty for batch jobs, watches and exports, and usually for requests refused with a `429`. |
+| `user_agent` | `string \| null` | No | The `User-Agent` header you sent. |
+| `client_ip` | `string \| null` | No | The IP address the request came from. |
+| `product` | `string \| null` | No | The product the request belongs to, for example `person_enrich`. |
+| `endpoint` | `string \| null` | No | The endpoint, as a route template when it has path parameters, for example `/watch/person/:watch_id/runs`. The actual values are in `request.path_params` on the single-event endpoint. |
+| `method` | `string \| null` | No | The HTTP method. |
+| `api_version` | `string \| null` | No | The `x-api-version` header you sent. A call you make outside the versioned data API records `legacy` whatever header it carried, for example `/watch/...`, `/watcher/...`, `/screener/...`, and `/agent/searches/...`. This rule covers calls you make, not a watch's delivery rows under `/watch/<dataset>/:watch_id/runs`, which carry the watch's own API version. |
+| `http_status` | `number \| null` | No | The status code returned. |
+| `status_class` | `string \| null` | No | `2xx`, `3xx`, `4xx` or `5xx`. |
+| `error_type` | `string \| null` | No | The `error.type` returned on a failure, for example `invalid_request`. Empty on a success. |
+| `error_key` | `string \| null` | No | The error group the request belongs to in `GET /account/usage/errors`. Empty on a success and on a `429`. |
+| `result_count` | `number \| null \| null` | No | Results the request returned. |
+| `latency_ms` | `number \| null \| null` | No | Time the request took on the server, in milliseconds. `null` on a job's row when the job has no recorded start time. |
+| `credits_used` | `number \| null` | No | Credits charged, the same number the original response returned in `X-Credits-Used`. |
+| `cost_components` | `object[] \| null` | No | The charge lines. Their `credits` add up to `credits_used`, and lines charged at 0 credits are kept. Empty when nothing was charged. |
+| `linked_ids` | `Record<string, string> \| null` | No | Ids of the job that made the request, when there is one, such as `batch_job_id`, `search_job_id`, `watch_id`, `export_id` and `export_run_id`. Empty for a direct API call. |
+| `request` | `object \| null` | No | What was sent. `null` when the stored copy is no longer available. |
+| `headers` | `Record<string, string> \| null \| null` | No | The request headers from a fixed list: `accept`, `accept-encoding`, `accept-language`, `apikey`, `authorization`, `content-length`, `content-type`, `user-agent`, and `x-api-version`. Any other header you sent is left out. `authorization` and `apikey` are shown as `<redacted>`. `null` when the stored copy is no longer available. |
+| `response` | `any \| null \| null` | No | The error body a failed request got back, redacted. JSON when it was JSON, a string when it was not or was cut at 32 KB. `null` on a success, on a `429`, and when the stored copy is no longer available. |
+
+<AccordionGroup>
+<Accordion title="cost_components full type">
+
+```text
+{
+  component?: string | null,
+  label?: string | null,
+  quantity?: number | null,
+  unit_price?: number | null | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="request full type">
+
+```text
+{
+  body?: {
+  } | null,
+  query_params?: {
+  } | null,
+  path_params?: {
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events.list
+
+`usage.events.list`
+
+List usage events through the Crustdata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.usage.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Events per page. |
+| `cursor` | `string` | No | The `next_cursor` from the previous page. Omit it for the first page. |
+| `start` | `string` | No | Start of the window, inclusive. An ISO 8601 timestamp such as `2026-09-23T14:00:00Z`, or a date such as `2026-09-21`, which reads as midnight UTC. Defaults to 7 days before `end`. Cannot be more than 12 months ago. |
+| `end` | `string` | No | End of the window, exclusive. Same formats as `start`. Defaults to the coming midnight UTC, so the default window is the last 7 whole days including today. |
+| `api_key_ids` | `number[]` | No | Keep only requests made with these API key ids (`api_key_id` on an event). Repeat the parameter or send a comma-separated list, up to 50. |
+| `endpoints` | `string[]` | No | Keep only these endpoints, as they appear in `endpoint`, for example `/person/search`. Repeat the parameter or send a comma-separated list, up to 50. |
+| `products` | `string[]` | No | Keep only these products, as they appear in `product`, for example `person_search`. Repeat the parameter or send a comma-separated list, up to 50. |
+| `status` | `number[]` | No | Keep only these HTTP status codes, for example `status=400,404`. Up to 20. On `GET /account/usage/summary` it needs `bucket=1h`, or a window that is not whole days. |
+| `status_class` | `2xx \| 3xx \| 4xx \| 5xx` | No | Keep only one status class. |
+| `client_surface` | `string[]` | No | Keep only requests from these surfaces, as they appear in `client_surface`, for example `api` or `mcp`. Repeat the parameter or send a comma-separated list, up to 10. |
+| `error_type` | `string` | No | Keep only requests that failed with this `error_type`, for example `invalid_request`. On `GET /account/usage/summary` it needs `bucket=1h`, or a window that is not whole days. |
+| `error_key` | `string` | No | Keep only the requests in one error group. Pass a group's `error_key` from `GET /account/usage/errors` exactly as returned. |
+| `hide_free` | `boolean` | No | Pass `true` to hide successful, 0-credit calls to these endpoints: `/batch/...` submits, `/watcher/...`, any endpoint ending in `/autocomplete`, `/company/identify`, and `/screener/identify`. A `/company/identify` call that billed credits still shows. Errors on those endpoints still show. So do searches that matched nothing, and a batch job's completion row, even when the job billed 0 credits. The flag applies even when you filter by `endpoints`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | The events on this page, newest first. |
+| `has_more` | `boolean \| null` | No | `true` when another page exists. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to get the next page. `null` on the last page. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_id?: string | null,
+  ts?: string | null,
+  team_id?: number | null,
+  user_id?: number | null,
+  api_key_id?: number | null | null,
+  client_surface?: string | null,
+  client_platform?: string | null,
+  user_agent?: string | null,
+  client_ip?: string | null,
+  product?: string | null,
+  endpoint?: string | null,
+  method?: string | null,
+  api_version?: string | null,
+  http_status?: number | null,
+  status_class?: string | null,
+  error_type?: string | null,
+  error_key?: string | null,
+  result_count?: number | null | null,
+  latency_ms?: number | null | null,
+  credits_used?: number | null,
+  cost_components?: {
+    component?: string | null,
+    label?: string | null,
+    quantity?: number | null,
+    unit_price?: number | null | null,
+    credits?: number | null
+  }[] | null,
+  linked_ids?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`usage.getSummary`
+
+Get a usage summary through the Crustdata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.usage.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_by` | `(day \| product \| endpoint \| component \| api_key_id \| client_surface \| client_platform \| status_class)[]` | No | Dimensions to split the totals by. Repeat the parameter or send a comma-separated list, for example `group_by=day,component`. A dimension can appear once. Omit it for a single total row. Grouping by `day` returns the time column as `bucket_start`. Grouping by `component` returns `component` and `label`, and swaps `errors` and `results` for `quantity`. `client_platform` is the tool or runtime that made the call, such as `claude-code`, `python` or `curl`. New values can appear at any time, so do not hard-code the list. It works with any `bucket`. |
+| `bucket` | `1d \| 1h` | No | Size of each time bucket when you group by `day`. `1d` returns a date in `bucket_start`, `1h` an ISO 8601 timestamp. |
+| `start` | `string` | No | Start of the window, inclusive. An ISO 8601 timestamp such as `2026-09-23T14:00:00Z`, or a date such as `2026-09-21`, which reads as midnight UTC. Defaults to 7 days before `end`. Cannot be more than 12 months ago. |
+| `end` | `string` | No | End of the window, exclusive. Same formats as `start`. Defaults to the coming midnight UTC, so the default window is the last 7 whole days including today. |
+| `api_key_ids` | `number[]` | No | Keep only requests made with these API key ids (`api_key_id` on an event). Repeat the parameter or send a comma-separated list, up to 50. |
+| `endpoints` | `string[]` | No | Keep only these endpoints, as they appear in `endpoint`, for example `/person/search`. Repeat the parameter or send a comma-separated list, up to 50. |
+| `products` | `string[]` | No | Keep only these products, as they appear in `product`, for example `person_search`. Repeat the parameter or send a comma-separated list, up to 50. |
+| `status` | `number[]` | No | Keep only these HTTP status codes, for example `status=400,404`. Up to 20. On `GET /account/usage/summary` it needs `bucket=1h`, or a window that is not whole days. |
+| `status_class` | `2xx \| 3xx \| 4xx \| 5xx` | No | Keep only one status class. |
+| `client_surface` | `string[]` | No | Keep only requests from these surfaces, as they appear in `client_surface`, for example `api` or `mcp`. Repeat the parameter or send a comma-separated list, up to 10. |
+| `error_type` | `string` | No | Keep only requests that failed with this `error_type`, for example `invalid_request`. On `GET /account/usage/summary` it needs `bucket=1h`, or a window that is not whole days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object[] \| null` | No | The rows. A single row when `group_by` is omitted. At most 20,000; a grouping that would return more is refused with a `400`. |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  bucket_start?: string | null,
+  product?: string | null,
+  endpoint?: string | null,
+  component?: string | null,
+  label?: string | null,
+  api_key_id?: number | null,
+  client_surface?: string | null,
+  client_platform?: string | null,
+  status_class?: string | null,
+  requests?: number | null,
+  credits?: number | null,
+  errors?: number | null,
+  results?: number | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listErrors
+
+`usage.listErrors`
+
+List usage errors through the Crustdata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.usage.listErrors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | Start of the window, inclusive. An ISO 8601 timestamp such as `2026-09-23T14:00:00Z`, or a date such as `2026-09-21`, which reads as midnight UTC. Defaults to 7 days before `end`. Cannot be more than 12 months ago. |
+| `end` | `string` | No | End of the window, exclusive. Same formats as `start`. Defaults to the coming midnight UTC, so the default window is the last 7 whole days including today. |
+| `api_key_ids` | `number[]` | No | Keep only requests made with these API key ids (`api_key_id` on an event). Repeat the parameter or send a comma-separated list, up to 50. |
+| `endpoints` | `string[]` | No | Keep only these endpoints, as they appear in `endpoint`, for example `/person/search`. Repeat the parameter or send a comma-separated list, up to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_errors` | `number \| null` | No | Failed requests across the groups returned. |
+| `by_kind` | `object \| null` | No | Failed requests per `kind` across the groups returned. Every kind is present, at `0` when it has none. |
+| `groups` | `object[] \| null` | No | Error groups, most frequent first. At most 1000. |
+| `truncated` | `boolean \| null` | No | `true` when more than 1000 groups matched and the list was cut. |
+
+<AccordionGroup>
+<Accordion title="by_kind full type">
+
+```text
+{
+  request?: number | null,
+  account?: number | null,
+  server?: number | null,
+  no_results?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  endpoint?: string | null,
+  error_key?: string | null,
+  kind?: string | null,
+  http_status?: number | null,
+  error_type?: string | null,
+  count?: number | null,
+  last_seen?: string | null,
+  example_event_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

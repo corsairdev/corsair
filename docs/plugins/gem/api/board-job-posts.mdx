@@ -1,0 +1,195 @@
+---
+title: "Gem API: Board Job Posts"
+sidebarTitle: "Board Job Posts"
+description: "Gem API reference for Board Job Posts: 2 `gem.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`boardJobPosts.get`
+
+Get a single job post by its `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.boardJobPosts.get({ vanity_url_path: 'engineering-team', job_post_id: '8136a10d30a41da2accd52b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vanity_url_path` | `string` | Yes | — |
+| `job_post_id` | `string` | Yes | — |
+| `questions` | `boolean` | No | If true, include application form questions and demographic questions in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this job post, automatically generated when the job was created. |
+| `title` | `string \| null` | No | The job title as defined in the job post's Title field. |
+| `first_published_at` | `string \| null` | No | The date and time when the job was originally posted. |
+| `internal_job_id` | `string \| null` | No | The unique identifier for the underlying job (not typically exposed to applicants). |
+| `content` | `string \| null` | No | The text included in the job post's 'Job description' field, including HTML tags. If either the External job post intro or External job post outro options are toggled to ON, this also includes the text from those fields. |
+| `content_plain` | `string \| null` | No | The same as content, but excluding HTML tags. |
+| `created_at` | `string \| null` | No | The date and time when the job was originally created. |
+| `updated_at` | `string \| null` | No | The date and time when the job was last updated. |
+| `departments` | `object[] \| null` | No | An array of data regarding the department. |
+| `offices` | `object[] \| null` | No | An array of data regarding the office details for the job. |
+| `absolute_url` | `string \| null` | No | The direct link to the job post on the auto-generated job board. |
+| `location` | `object \| null` | No | Information regarding the location of the job. |
+| `location_type` | `string \| null` | No | The Location type as defined upon creation. Possible values are 'in_office', 'hybrid' or 'remote'. |
+| `employment_type` | `string \| null` | No | The Employment type as defined upon creation. Possible values are 'contract', 'full_time', 'intern', 'part_time' or 'temporary'. |
+| `requisition_id` | `string \| null` | No | The unique identifier for this job, as defined when the job was created (either auto-generated or specified by the user). |
+| `questions` | `object[] \| null` | No | The list of application form questions for this job post. Only included when questions=true. |
+| `demographic_questions` | `object \| null` | No | The demographic questions for this job post, or null if none apply. Only included when questions=true. |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parent_id?: string | null,
+  child_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="offices full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  location?: {
+    name?: string | null
+  } | null,
+  parent_id?: string | null,
+  child_ids?: string[] | null,
+  parent_office_external_id?: string | null,
+  child_office_external_ids?: string[] | null,
+  deleted_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  label?: string | null,
+  required?: boolean | null,
+  fields?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="demographic_questions full type">
+
+```text
+{
+  header?: string | null | null,
+  questions?: {
+    id?: string | null,
+    label?: string | null,
+    description?: string | null,
+    type?: any | null,
+    answer_options?: any | null
+  }[] | null
+} | {
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`boardJobPosts.list`
+
+Lists all of a team's job posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.boardJobPosts.list({ vanity_url_path: 'engineering-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vanity_url_path` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  first_published_at?: string | null,
+  internal_job_id?: string | null,
+  content?: string | null,
+  content_plain?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  departments?: {
+    id?: string | null,
+    name?: string | null,
+    parent_id?: string | null,
+    child_ids?: string[] | null
+  }[] | null,
+  offices?: {
+    id?: string | null,
+    name?: string | null,
+    location?: {
+      name?: string | null
+    } | null,
+    parent_id?: string | null,
+    child_ids?: string[] | null,
+    parent_office_external_id?: string | null,
+    child_office_external_ids?: string[] | null,
+    deleted_at?: string | null
+  }[] | null,
+  absolute_url?: string | null,
+  location?: {
+    name?: string | null
+  } | null,
+  location_type?: string | null,
+  employment_type?: string | null,
+  requisition_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

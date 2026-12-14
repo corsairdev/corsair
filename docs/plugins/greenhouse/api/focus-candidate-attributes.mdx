@@ -1,0 +1,89 @@
+---
+title: "Greenhouse API: Focus Candidate Attributes"
+sidebarTitle: "Focus Candidate Attributes"
+description: "Greenhouse API reference for Focus Candidate Attributes: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`focusCandidateAttributes.list`
+
+Lists the scorecard attributes that each interview kit marks as focus attributes. Each row holds ids only. Read attribute names from `GET /v3/job_candidate_attributes`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:focus_candidate_attributes:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.focusCandidateAttributes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `interview_kit_ids` | `number[]` | No | Return only focus candidate attributes attached to these interview kit ids. An interview kit is a stage's interview definition on a job; look up kits for a job via `GET /v3/interview_kits?job_ids=...`. |
+| `job_candidate_attribute_ids` | `number[]` | No | Return only focus candidate attributes for these job candidate attribute ids. Job candidate attributes are the scoring rubric items registered on a job (the set of attributes scorecards can score against). |
+| `fields` | `(created_at \| id \| interview_kit_id \| job_candidate_attribute_id \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  interview_kit_id?: number | null,
+  job_candidate_attribute_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

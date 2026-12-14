@@ -1,0 +1,1544 @@
+---
+title: "Procore API: Issuing"
+sidebarTitle: "Issuing"
+description: "Procore API reference for Issuing: 23 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachmentSToDirectIssue
+
+`issuing.addAttachmentSToDirectIssue`
+
+Adds attachment(s) to a Direct Issue. Uploads one or more file attachments to a Direct Issue document.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.issuing.addAttachmentSToDirectIssue({
+	id: '00000000-0000-0000-4000-0000a096fcde',
+	company_id: '8',
+	project_id: '6778',
+	items: [{ file_id: '633071' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Direct Issue document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  file_id?: string | null,
+  file_name?: string | null,
+  attach_type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachments?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    url?: string | number | null | null,
+    type?: string | number | null | null,
+    url_expires_at?: number | string | null,
+    status?: string | number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addCommentsToDirectIssue
+
+`issuing.addCommentsToDirectIssue`
+
+Add comments to a Direct Issue. Adds one or more comments to a Direct Issue document.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.issuing.addCommentsToDirectIssue({
+	id: '00000000-0000-0000-4000-0000a096fcde',
+	company_id: '8',
+	project_id: '6778',
+	items: ['Issuing item'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Direct Issue document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## addLineItemsToExistingDirect
+
+`issuing.addLineItemsToExistingDirect`
+
+Adds line items to an existing Direct Issue. Adds line items to an existing Draft Direct Issue. Send item_id to add one inventory material, requirement_line_id to add that Requirement line, or requirement_id to add every Requirement line that is not already linked and can be issued. A Requirement line can be issued when it has soft-allocated Quantity Available and acceptable stock at a location. requirement_line_id is rejected with ZERO_QUANTITY when the line cannot be issued; requirement_id skips those lines and is rejected with ZERO_QUANTITY only when no line can be added. The same material may be added once per Requirement line. The response is the lines that were added.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.issuing.addLineItemsToExistingDirect({
+	id: '00000000-0000-0000-4000-0000a096fcde',
+	company_id: '8',
+	project_id: '6778',
+	item_id: '00000000-0000-0000-4000-0000906ad725',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Direct Issue document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `item_id` | `string \| null` | No | — |
+| `requirement_line_id` | `string \| null` | No | — |
+| `requirement_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_id?: string | number | null,
+  item_name?: string | number | null | null,
+  uom_id?: string | number | null | null,
+  quantity?: number | string | null,
+  notes?: string | number | null | null,
+  line_number?: string | number | null | null,
+  requirement_line_id?: string | number | null | null,
+  requirement_id?: string | number | null | null,
+  remaining_issue_quantity?: number | string | null | null,
+  quantity_assigned?: number | string | null | null,
+  locations?: {
+    id?: string | number | null | null,
+    quantity?: number | string | null,
+    previous_quantity?: number | string | null | null,
+    available_quantity?: number | string | null,
+    source_status?: string | null
+  }[] | null | null,
+  line_status?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNewDirectIssueDocument
+
+`issuing.createNewDirectIssueDocument`
+
+Creates a new Direct Issue document. Line items are automatically expanded from available inventory locations based on the items specified in the request. When line_item_ids is sent, every Requirement line must have soft-allocated Quantity Available and acceptable stock at a location; otherwise the request is rejected with ZERO_QUANTITY listing those Requirement lines. Send associated_requirement_id to associate a Final Requirement with the header without adding any lines yet; when line_item_ids is also sent, those lines must belong to that Requirement.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.issuing.createNewDirectIssueDocument({ company_id: '8', project_id: '6778', name: 'Issuing A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `name` | `string \| null` | No | — |
+| `issued_to` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `item_ids` | `string[] \| null` | No | — |
+| `line_item_ids` | `string[] \| null` | No | Material Requirement line item IDs used to create a linked Direct Issue. Mutually exclusive with Adapter.Api.Models.Request.Issuing.DirectIssueCreateRequest.ItemIds. |
+| `associated_requirement_id` | `string \| null` | No | Id of the Final Requirement to associate with the Direct Issue header. Use this to create a linked Direct Issue without any line items yet. When Adapter.Api.Models.Request.Issuing.DirectIssueCreateRequest.LineItemIds is also sent, those lines must belong to this Requirement. `null` or `""` creates the Direct Issue without an association. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null | null,
+  status?: string | null,
+  state?: string | null,
+  line_count?: number | string | null,
+  created_at?: string | number | null,
+  properties?: {
+    key?: string | number | null | null,
+    value?: string | number | null | null,
+    property_type?: string | null
+  }[] | null | null,
+  issued_to?: string | number | null | null,
+  notes?: string | number | null | null,
+  associated_requirement?: {
+    id?: string | number | null,
+    name?: string | number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAttachmentSFromDirectIssue
+
+`issuing.deleteAttachmentSFromDirectIssue`
+
+Deletes attachment(s) from a Direct Issue. Removes one or more attachments from a Direct Issue document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.issuing.deleteAttachmentSFromDirectIssue({
+	id: '00000000-0000-0000-4000-0000a096fcde',
+	company_id: '8',
+	project_id: '6778',
+	items: ['Issuing item'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Direct Issue document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `items` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    file_id?: string | number | null | null,
+    deleted?: boolean | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLineItemFromDirectIssue
+
+`issuing.deleteLineItemFromDirectIssue`
+
+Deletes a line item from a Direct Issue document. Removes a line item from a Direct Issue document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.issuing.deleteLineItemFromDirectIssue({
+	issue_id: '00000000-0000-0000-4000-00016ed550ca',
+	id: '00000000-0000-0000-4000-0000a096fcde',
+	company_id: '8',
+	project_id: '6778',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | The Direct Issue document ID. |
+| `id` | `string` | Yes | The line item ID to delete. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getChangeHistoryForDirect
+
+`issuing.getChangeHistoryForDirect`
+
+Get change history for a direct issuing. Returns the change history for a specific Direct Issue document, including what was changed, when, and by whom.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.getChangeHistoryForDirect({ id: '00000000-0000-0000-4000-0000a096fcde', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Issue ID |
+| `page` | `number` | No | The page number |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  activity_type?: string,
+  display_line_changes?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    activity_type?: string | null,
+    description?: string | number | null | null,
+    activity_timestamp?: string | number | null | null,
+    old_data?: Record<string, string | number> | null | null,
+    new_data?: Record<string, string | number> | null | null,
+    user_id?: string | number | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfigurableColumnsForResource
+
+`issuing.getConfigurableColumnsForResource`
+
+Gets configurable columns for the issuing resource. Returns the list of configurable columns available for direct issue records.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.getConfigurableColumnsForResource({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Summary \| LineItems \| Items \| Locations` | No | Response view type |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  properties?: {
+    name?: string | number | null | null,
+    type?: string | null
+  }[] | null | null,
+  optional_columns?: {
+    name?: string | number | null | null,
+    sortable?: boolean | null | null
+  }[] | null | null
+} | {
+  properties?: {
+    name?: string | number | null | null,
+    type?: string | null
+  }[] | null | null,
+  optional_columns?: {
+    name?: string | number | null | null,
+    sortable?: boolean | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailsAttachmentForDirectIssue
+
+`issuing.getDetailsAttachmentForDirectIssue`
+
+Get details of an attachment for a direct issue. Returns the details of a single attachment on a Direct Issue document.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.getDetailsAttachmentForDirectIssue({
+	issue_id: '00000000-0000-0000-4000-00016ed550ca',
+	id: '340226',
+	company_id: '8',
+	project_id: '6778',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | The issue ID |
+| `id` | `string` | Yes | The file ID |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  attachments?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    mime_type?: string | number | null | null,
+    upload_url?: string | number | null | null,
+    download_url?: string | number | null | null,
+    url_expires_at?: number | string | null,
+    status?: string | number | null | null,
+    uploaded_at?: string | number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailsAttachmentsForDirectIssue
+
+`issuing.getDetailsAttachmentsForDirectIssue`
+
+Get details of attachments for a Direct Issue. Returns the details of all attachments associated with a specific Direct Issue document.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.getDetailsAttachmentsForDirectIssue({ id: '00000000-0000-0000-4000-0000a096fcde', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Direct Issue document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  attachments?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    mime_type?: string | number | null | null,
+    upload_url?: string | number | null | null,
+    download_url?: string | number | null | null,
+    url_expires_at?: number | string | null,
+    status?: string | number | null | null,
+    uploaded_at?: string | number | null | null
+  }[] | null | null
+} | {
+  id?: string | number | null,
+  attachments?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    mime_type?: string | number | null | null,
+    upload_url?: string | number | null | null,
+    download_url?: string | number | null | null,
+    url_expires_at?: number | string | null,
+    status?: string | number | null | null,
+    uploaded_at?: string | number | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetailsSummary
+
+`issuing.getDetailsSummary`
+
+Get details of issuing records (summary). The returned data and pagination size depend on the Adapter.Api.Controller.rest.v2.Issuing.Read.ViewTypes.IssuingSummaryViewType specified in issuingRequest. If the view is set to Adapter.Api.Controller.rest.v2.Issuing.Read.ViewTypes.IssuingSummaryViewType.Id, up to 5000 records are returned; otherwise, the maximum page size is 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.getDetailsSummary({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Id \| Compact \| Normal` | No | Response view type |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `sort` | `name \| created_at` | No | Sort results by field. Prefix with '-' for descending order (e.g. '-created_at'). |
+| `page` | `number` | No | The page number |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  columns?: string,
+  id?: string,
+  status?: string,
+  state?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    status?: string | null,
+    state?: string | null,
+    line_count?: number | string | null,
+    created_at?: string | number | null,
+    properties?: {
+      key?: string | number | null | null,
+      value?: string | number | null | null,
+      property_type?: string | null
+    }[] | null | null,
+    issued_to?: string | number | null | null,
+    notes?: string | number | null | null,
+    associated_requirement?: {
+      id?: string | number | null,
+      name?: string | number | null | null
+    } | null
+  } | {
+    id?: string | number | null
+  } | {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    description?: string | number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDirectIssueById
+
+`issuing.getDirectIssueById`
+
+Gets a direct issue record by ID. Returns the full details of a specific Direct Issue document, including header information and all associated line items.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.getDirectIssueById({ id: '00000000-0000-0000-4000-0000a096fcde', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the issuing record. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null | null,
+  state?: string | null,
+  status?: string | null,
+  issued_to?: string | number | null | null,
+  notes?: string | number | null | null,
+  line_count?: number | string | null,
+  created_at?: string | number | null,
+  properties?: {
+    key?: string | number | null | null,
+    value?: string | number | null | null,
+    property_type?: string | null
+  }[] | null | null,
+  attachment_count?: number | string | null | null,
+  associated_requirement?: {
+    id?: string | number | null,
+    name?: string | number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRelatedDocumentsForDirectIssue
+
+`issuing.getRelatedDocumentsForDirectIssue`
+
+Gets related documents for a direct issue. Returns the documents related to a specific Direct Issue. Currently this is the Requirement referenced by the Direct Issue's associated_requirement_id; the list is empty when no Requirement is associated. Use filters[source_document_type]=REQUIREMENT to restrict the result to Requirements.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.getRelatedDocumentsForDirectIssue({ id: '00000000-0000-0000-4000-0000a096fcde', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The direct issue ID to find related documents for |
+| `sort` | `string` | No | The sort string |
+| `page` | `number` | No | The page number |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  source_document_type?: string,
+  created_at?: string,
+  state?: (DRAFT | FINAL | CLOSED | READY_FOR_REVIEW)[],
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    totalCount?: number | string | null,
+    result?: {
+      id?: string | number | null,
+      name?: string | number | null | null,
+      document_type?: string | number | null | null,
+      subtype?: string | number | null | null,
+      created_at?: string | number | null | null,
+      state?: string | null,
+      description?: string | number | null | null
+    }[] | null | null
+  } | {
+    totalCount?: number | string | null,
+    result?: {
+      id?: string | number | null,
+      name?: string | number | null | null,
+      document_type?: string | number | null | null,
+      subtype?: string | number | null | null,
+      created_at?: string | number | null | null,
+      state?: string | null,
+      description?: string | number | null | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDistinctMaterialIdsForDirect
+
+`issuing.listDistinctMaterialIdsForDirect`
+
+List distinct material ids for a direct issue (pick) document. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.listDistinctMaterialIdsForDirect({ id: '00000000-0000-0000-4000-0000a096fcde', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Pick document id / direct issue id. |
+| `per_page` | `number` | No | Page size; default 5000, maximum 5000. |
+| `sort` | `string` | No | The sort string |
+| `page` | `number` | No | The page number |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    totalCount?: number | string | null,
+    result?: (string | number)[] | null | null
+  } | {
+    totalCount?: number | string | null,
+    result?: (string | number)[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLineItems
+
+`issuing.listLineItems`
+
+Get issuing line items. The returned data and pagination size depend on the Adapter.Api.Controller.rest.v2.Issuing.Read.ViewTypes.IssuingSummaryViewType specified in issuingRequest. If the view is set to Adapter.Api.Controller.rest.v2.Issuing.Read.ViewTypes.IssuingSummaryViewType.Id, up to 5000 records are returned; otherwise, the maximum page size is 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.listLineItems({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Id \| Compact \| Normal` | No | Response view type |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `sort` | `created_at \| line_number` | No | Sort results by field. Prefix with '-' for descending order (e.g. '-created_at'). |
+| `page` | `number` | No | The page number |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  columns?: string,
+  labels?: string,
+  show_void?: boolean,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: (string | number)[] | {
+    id?: string | number | null,
+    item?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null,
+      description?: string | number | null | null,
+      uom?: string | number | null | null
+    } | null,
+    quantity?: number | string | null,
+    locationInformation?: {
+      status?: string | null,
+      locationId?: number | string | null | null,
+      quantity?: number | string | null
+    }[] | null | null,
+    issue?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null
+    } | null,
+    issueStatus?: string | null,
+    issueState?: string | null,
+    created_at?: string | number | null,
+    notes?: string | number | null | null,
+    labels?: {
+      label_guid?: string | number | null,
+      name?: string | number | null | null,
+      description?: string | number | null | null
+    }[] | null | null,
+    properties?: {
+      key?: string | number | null | null,
+      value?: string | number | null | null,
+      property_type?: string | null
+    }[] | null | null,
+    line_number?: string | number | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLineItemsForDirectIssue
+
+`issuing.listLineItemsForDirectIssue`
+
+Gets all line items for a direct issue record. Returns all line items for a specific Direct Issue document, including inventory location details and quantities for each line. Requirement-linked lines include quantity_assigned, the soft-allocated quantity Requirement line reads return as quantity_available. Unlinked, closed, and void lines leave it null.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.listLineItemsForDirectIssue({ id: '00000000-0000-0000-4000-0000a096fcde', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Id \| Compact \| Normal` | No | Response view type |
+| `per_page` | `number` | No | The page size between 1 and 100. |
+| `sort` | `line_number` | No | Sort results by field. Prefix with '-' for descending order (e.g. '-created_at'). |
+| `page` | `number` | No | The page number |
+| `id` | `string` | Yes | The unique identifier of the issuing record for which to retrieve line items. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  columns?: string,
+  labels?: string,
+  show_void?: boolean,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    line_number?: string | number | null | null,
+    item?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null,
+      description?: string | number | null | null,
+      uom?: string | number | null | null
+    } | null,
+    locations?: {
+      id?: string | number | null | null,
+      quantity?: number | string | null,
+      previous_quantity?: number | string | null | null,
+      available_quantity?: number | string | null,
+      source_status?: string | null
+    }[] | null | null,
+    line_status?: string | null,
+    notes?: string | number | null | null,
+    labels?: (string | number)[] | null | null,
+    requirement_line_id?: string | number | null | null,
+    requirement_id?: string | number | null | null,
+    remaining_issue_quantity?: number | string | null | null,
+    quantity_assigned?: number | string | null | null
+  } | {
+    id?: string | number | null,
+    line_number?: string | number | null | null,
+    item?: {
+      name?: string | number | null | null,
+      id?: string | number | null | null,
+      description?: string | number | null | null,
+      uom?: string | number | null | null
+    } | null,
+    locations?: {
+      id?: string | number | null | null,
+      quantity?: number | string | null,
+      previous_quantity?: number | string | null | null,
+      available_quantity?: number | string | null,
+      source_status?: string | null
+    }[] | null | null,
+    line_status?: string | null,
+    notes?: string | number | null | null,
+    labels?: (string | number)[] | null | null,
+    requirement_line_id?: string | number | null | null,
+    requirement_id?: string | number | null | null,
+    remaining_issue_quantity?: number | string | null | null,
+    quantity_assigned?: number | string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPropertiesFor
+
+`issuing.listPropertiesFor`
+
+Get all properties for issuing. Returns the list of custom property definitions available for direct issues.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.listPropertiesFor({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `Normal \| Keys` | No | Response view type |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | number | null | null
+}[] | {
+  resourceId?: string | number | null,
+  key?: string | number | null | null,
+  value?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPropertiesForResource
+
+`issuing.listPropertiesForResource`
+
+Get all properties for a resource. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.issuing.listPropertiesForResource({ id: '00000000-0000-0000-4000-0000a096fcde', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Resource ID |
+| `view` | `Normal \| Keys` | No | Response view type |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| (string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resourceId?: string | number | null,
+  property?: {
+    key?: string | number | null | null,
+    value?: string | number | null | null,
+    property_type?: string | null
+  } | null
+}[] | (string | number)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recycleDirectIssueDocumentSoftDelete
+
+`issuing.recycleDirectIssueDocumentSoftDelete`
+
+Recycles a Direct Issue document (soft delete). Moves a Direct Issue document to the recycle bin. Only Direct Issues in Draft state can be recycled. Recycled documents can be restored by an admin user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.issuing.recycleDirectIssueDocumentSoftDelete({ id: '00000000-0000-0000-4000-0000a096fcde', company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Direct Issue document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateAttachmentForDirectIssue
+
+`issuing.updateAttachmentForDirectIssue`
+
+Updates an attachment for a Direct Issue. Updates the metadata of an existing attachment on a Direct Issue document, such as its name or description.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.issuing.updateAttachmentForDirectIssue({
+	id: '00000000-0000-0000-4000-0000a096fcde',
+	company_id: '8',
+	project_id: '6778',
+	file_id: '633071',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Direct Issue document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `file_id` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `attach_type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  attachments?: {
+    id?: string | number | null | null,
+    name?: string | number | null | null,
+    mime_type?: string | number | null | null,
+    upload_url?: string | number | null | null,
+    download_url?: string | number | null | null,
+    url_expires_at?: number | string | null,
+    status?: string | number | null | null,
+    uploaded_at?: string | number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHeaderFieldsDirectIssueDocument
+
+`issuing.updateHeaderFieldsDirectIssueDocument`
+
+Updates header fields of a Direct Issue document. Updates one or more header fields on an existing Direct Issue document. Editable fields are state-specific: - In Draft state, name, issued_to, and notes are editable. - In Final state, only notes is editable. - Set void to true (admin only, behind materials_management_void-enabled) to void a Final Direct Issue. Optional notes may be sent with the void. Voiding zeros all line-location quantities in place (rows are kept), reverses the hidden transfer inventory impact, and sets header status to VOID. The associated Requirement can be set or cleared with associated_requirement_id while the Direct Issue has no line items. Needs approval: it can delete nested records (properties_to_delete).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.issuing.updateHeaderFieldsDirectIssueDocument({
+	id: '00000000-0000-0000-4000-0000a096fcde',
+	company_id: '8',
+	project_id: '6778',
+	properties_to_add: [{ key: 'Issuing key' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Direct Issue document ID. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `properties_to_add` | `object[] \| null` | No | Collection of resource parameters to add to the document header. |
+| `properties_to_update` | `object[] \| null` | No | Collection of resource parameters to update in the document header. |
+| `properties_to_delete` | `object[] \| null` | No | Collection of resource parameters to delete from the document header. |
+| `name` | `string \| null` | No | Name of the document header. |
+| `notes` | `string \| null` | No | Notes associated with the document header. |
+| `issued_to` | `string \| null` | No | — |
+| `associated_requirement_id` | `string \| null` | No | Id of the Final Requirement to associate with the Direct Issue. Only allowed while the Direct Issue has no line items. Omit the field or send `null` to leave the association unchanged. Send `""` to remove it (same convention as `order_id` on receipts and shipments). The Requirement must be Final when setting it. |
+| `state` | `DRAFT \| FINAL \| CLOSED \| READY_FOR_REVIEW` | No | — |
+| `void` | `boolean \| null` | No | Set to `true` to void a Final Direct Issue. May be combined with `notes`; cannot be combined with a state transition or other header field updates. There is no un-void, so `false` is rejected. |
+
+<AccordionGroup>
+<Accordion title="properties_to_add full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  property_type?: BOOLEAN | DATE | NUMBER | LOCATION | TEXT | HIDDEN | PERSON
+}[] | null
+```
+</Accordion>
+
+<Accordion title="properties_to_update full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  property_type?: BOOLEAN | DATE | NUMBER | LOCATION | TEXT | HIDDEN | PERSON
+}[] | null
+```
+</Accordion>
+
+<Accordion title="properties_to_delete full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  property_type?: BOOLEAN | DATE | NUMBER | LOCATION | TEXT | HIDDEN | PERSON
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null | null,
+  status?: string | null,
+  state?: string | null,
+  line_count?: number | string | null,
+  created_at?: string | number | null,
+  properties?: {
+    key?: string | number | null | null,
+    value?: string | number | null | null,
+    property_type?: string | null
+  }[] | null | null,
+  issued_to?: string | number | null | null,
+  notes?: string | number | null | null,
+  associated_requirement?: {
+    id?: string | number | null,
+    name?: string | number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNotesOnDirectIssueLine
+
+`issuing.updateNotesOnDirectIssueLine`
+
+Updates notes on a Direct Issue line item. Updates fields on a specific line item within a Direct Issue document.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.issuing.updateNotesOnDirectIssueLine({
+	issue_id: '00000000-0000-0000-4000-00016ed550ca',
+	id: '00000000-0000-0000-4000-0000a096fcde',
+	company_id: '8',
+	project_id: '6778',
+	notes: 'Issuing: checked on site 2026-04-09',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | The Direct Issue document ID. |
+| `id` | `string` | Yes | The line item ID to update. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `notes` | `string \| null` | No | — |
+| `requirement_line_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_id?: string | number | null,
+  item_name?: string | number | null | null,
+  uom_id?: string | number | null | null,
+  quantity?: number | string | null,
+  notes?: string | number | null | null,
+  line_number?: string | number | null | null,
+  requirement_line_id?: string | number | null | null,
+  requirement_id?: string | number | null | null,
+  remaining_issue_quantity?: number | string | null | null,
+  quantity_assigned?: number | string | null | null,
+  locations?: {
+    id?: string | number | null | null,
+    quantity?: number | string | null,
+    previous_quantity?: number | string | null | null,
+    available_quantity?: number | string | null,
+    source_status?: string | null
+  }[] | null | null,
+  line_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateQuantityOnDirectIssueLine
+
+`issuing.updateQuantityOnDirectIssueLine`
+
+Updates quantity on a Direct Issue line item location, or voids the location. Updates the quantity on a specific inventory location associated with a Direct Issue line item. On a Requirement-linked Draft line, increasing the issue quantity above quantity assigned returns 422, and increasing it above quantity remaining to be issued returns 422. Both can be returned together. A change that lowers the quantity is accepted even when the total is still above either cap. In Draft, a quantity of 0 deletes the location row. Needs approval: it can execute, approve, void or record payment on a financial record (void).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.issuing.updateQuantityOnDirectIssueLine({
+	issue_id: '00000000-0000-0000-4000-00016ed550ca',
+	line_id: '00000000-0000-0000-4000-000041c28559',
+	id: '340226',
+	company_id: '8',
+	project_id: '6778',
+	quantity: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | The Direct Issue document ID. |
+| `line_id` | `string` | Yes | The line item ID. |
+| `id` | `string` | Yes | The location id to update. |
+| `company_id` | `string` | Yes | The company identifier |
+| `project_id` | `string` | Yes | The project identifier |
+| `quantity` | `number \| null` | No | — |
+| `void` | `boolean \| null` | No | Set to `true` to void this location on a Final Direct Issue. Cannot be combined with a quantity update. There is no un-void, so `false` is rejected. Optional `notes` may be sent with void; they overwrite the parent line's notes. |
+| `notes` | `string \| null` | No | Line-level notes. Allowed only with `void: true`. Overwrites `pick_line.line_note` on the parent line. Omitted → existing line notes are kept. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  item_id?: string | number | null,
+  item_name?: string | number | null | null,
+  uom_id?: string | number | null | null,
+  quantity?: number | string | null,
+  notes?: string | number | null | null,
+  line_number?: string | number | null | null,
+  requirement_line_id?: string | number | null | null,
+  requirement_id?: string | number | null | null,
+  remaining_issue_quantity?: number | string | null | null,
+  quantity_assigned?: number | string | null | null,
+  locations?: {
+    id?: string | number | null | null,
+    quantity?: number | string | null,
+    previous_quantity?: number | string | null | null,
+    available_quantity?: number | string | null,
+    source_status?: string | null
+  }[] | null | null,
+  line_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

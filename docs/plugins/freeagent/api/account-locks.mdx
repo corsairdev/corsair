@@ -1,0 +1,135 @@
+---
+title: "FreeAgent API: Account Locks"
+sidebarTitle: "Account Locks"
+description: "FreeAgent API reference for Account Locks: 3 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`accountLocks.delete`
+
+Remove the user account lock
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.accountLocks.delete({});
+```
+
+**Input:** _empty object_
+
+Requires Full Access. Deletes only the user account lock; other listed locks are read-only through this API.
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`accountLocks.list`
+
+List company account locks and user-lock date bounds
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.accountLocks.list({});
+```
+
+**Input:** _empty object_
+
+Requires Full Access. Lists user and resource locks. If earliest_lock_date is absent, a user account lock cannot be set.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_locks` | `object[]` | Yes | — |
+| `earliest_lock_date` | `string` | No | — |
+| `latest_lock_date` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="account_locks full type">
+
+```text
+{
+  locked_to_date: string,
+  user_lock?: true,
+  locked_by_description?: string,
+  locked_by_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accountLocks.update`
+
+Create or update the user account lock date
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.accountLocks.update({
+	account_lock: { locked_to_date: '2024-12-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_lock` | `object` | Yes | — |
+
+Requires Full Access. Sets or updates only the user account lock; choose a locked_to_date within the bounds returned by accountLocks.list.
+
+<AccordionGroup>
+<Accordion title="account_lock full type">
+
+```text
+{
+  locked_to_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

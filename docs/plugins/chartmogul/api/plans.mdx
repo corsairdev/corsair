@@ -1,0 +1,203 @@
+---
+title: "ChartMogul API: Plans"
+sidebarTitle: "Plans"
+description: "ChartMogul API reference for Plans: 5 `chartmogul.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ChartMogul API reference](/plugins/chartmogul/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`plans.create`
+
+Create a Plan. ChartMogul POST /v1/plans.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.plans.create({
+	data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	name: 'Spring collection',
+	interval_count: 1,
+	interval_unit: 'month',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | The ChartMogul UUID of the source for this subscription plan. |
+| `name` | `string` | Yes | Display name of the plan. Accepts alphanumeric characters. |
+| `interval_count` | `number` | Yes | The frequency of billing interval. Accepts integers greater than 0 , e.g., 6 for a half-yearly plan. |
+| `interval_unit` | `string` | Yes | The unit of billing interval. One of day , month , or year , e.g., month for the above half-yearly plan. |
+| `external_id` | `string` | No | A unique identifier specified by you for the plan. Typically an identifier from your internal system. Accepts alphanumeric characters. If not provided, ChartMogul will automatically generate one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `interval_count` | `number \| null` | No | — |
+| `interval_unit` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`plans.delete`
+
+Delete a Plan. ChartMogul DELETE /v1/plans/&#123;plan_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.plans.delete({ plan_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`plans.get`
+
+Retrieve a Plan. ChartMogul GET /v1/plans/&#123;plan_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.plans.get({ plan_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `interval_count` | `number \| null` | No | — |
+| `interval_unit` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`plans.list`
+
+List Plans. ChartMogul GET /v1/plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.plans.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | No | An optional filter parameter, for the ChartMogul UUID of the source to which the desired plans belong. |
+| `external_id` | `string` | No | An optional filter parameter, for the unique external identifier of the desired plan. |
+| `system` | `string` | No | An optional filter parameter, for the billing system that the plan belongs to. For example, Stripe , Recurly , or Custom . |
+| `cursor` | `string` | No | A value that fetches the next page of Plans. To fetch next page of Plans, set cursor to the value received in the previous page response. |
+| `per_page` | `number` | No | A limit on number of plans to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plans` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`plans.update`
+
+Update a Plan. ChartMogul PATCH /v1/plans/&#123;plan_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.plans.update({ plan_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_uuid` | `string` | Yes | — |
+| `name` | `string` | No | Display name of the plan. Accepts alphanumeric characters. |
+| `interval_count` | `number` | No | The frequency of billing interval. Accepts integers greater than 0 , e.g., 6 for a half-yearly plan. Modifiable only if not already referenced by a subscription and/or invoice. |
+| `interval_unit` | `string` | No | The unit of billing interval. One of day , month , or year , e.g., month for the above half-yearly plan. Modifiable only if not already referenced by a subscription and/or invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `interval_count` | `number \| null` | No | — |
+| `interval_unit` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+
+
+
+---
+

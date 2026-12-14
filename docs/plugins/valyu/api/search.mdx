@@ -1,0 +1,145 @@
+---
+title: "Valyu API: Search"
+sidebarTitle: "Search"
+description: "Valyu API reference for Search: 1 `valyu.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Valyu API reference](/plugins/valyu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## run
+
+`search.run`
+
+Search web pages and available academic, financial and specialist datasets. Returns ranked results with source URLs and extracted content for your application. Use source controls to choose the retrieval scope and inspect the catalog for source availability. Use Search when you control downstream reasoning. Use DeepResearch (https://docs.valyu.ai/guides/deepresearch) when you want to delegate an investigation and receive a report. Worst-case spend: one call returns at most 20 results (`max_num_results`, default 5). Web and news results cost 0.1 credits each, so a web search costs at most 2 credits; arXiv, PubMed, bioRxiv and medRxiv results 0.05 each; other datasets charge their own price per 1,000 results (`pricing.cpm` in datasources.list). `max_price` caps the whole request.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.search.run({ query: 'GLP-1 agonist phase 3 trial results', max_num_results: 5, search_type: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search query to execute. Supports natural language queries. |
+| `max_num_results` | `number` | No | Maximum number of results to return. Higher limits (up to 100) are available on request. A value above your limit is lowered to it, and the response carries a `max_num_results_capped` warning. This plugin accepts 1 to 20; a higher limit Valyu grants on request is refused here before the call. |
+| `search_type` | `all \| web \| proprietary \| news` | No | Controls which data sources are searched. - `all` - Web and proprietary sources (default). An LLM router selects the best sources for your query. - `web` - Web search only. Best for current events and general topics. - `proprietary` - Academic, financial, and premium sources only. Best for research and technical analysis. - `news` - News articles only. Best for recent news and current events. |
+| `max_price` | `number` | No | Caps the cost of the whole request. This is not a token limit or a per-result ceiling. When omitted, the default is 1000. See [pricing](https://docs.valyu.ai/pricing). Before searching, the request is checked against its worst-case cost and rejected with 400 (`Insufficient max_price. Search requires max_price >= X for your query`) if the budget is too low. For example, 10 web results need `max_price >= 6.25`. |
+| `relevance_threshold` | `number` | No | Minimum relevance score (0.0-1.0) for results after reranking. Results below this threshold are filtered out. |
+| `included_sources` | `string[]` | No | Sources to include in the search. Accepts: - Domain names or URLs for web filtering (e.g. `"arxiv.org"`, `"https://arxiv.org"`) - Dataset identifiers for proprietary sources (e.g. `"valyu/valyu-arxiv"`) - Preset names that expand to curated source groups: `"academic"`, `"finance"`, `"patent"`, `"transportation"`, `"politics"`, `"legal"`, `"health"`, `"genomics"`, `"chemistry"`, `"physics"` - `"web"` keyword to explicitly include web search alongside proprietary sources - `"collection:NAME"` to reference an org-scoped saved source collection With the default `scope_policy: "advisory"`, a list of two or more dataset IDs is treated as guidance: Valyu may search only the most relevant of them for the query. Set `scope_policy: "strict"` to search every listed dataset. Datasets above your plan are dropped; if none remain, the request returns 403 `tier_insufficient`. DeepResearch-only datasets are dropped when listed alongside other sources, and return 403 when they are the only sources requested. Note: most specialised and proprietary sources require a subscription. All plans include web search and open academic sources (arXiv, PubMed). |
+| `excluded_sources` | `string[]` | No | Sources to exclude from the search. Accepts domain names, URLs, dataset identifiers and preset names (e.g. `"finance"`, `"academic"`). Excluded datasets and presets are never searched. With `scope_policy: "strict"`, only dataset identifiers are accepted, and they are removed from the `included_sources` list. |
+| `scope_policy` | `advisory \| strict` | No | How `included_sources` is applied to datasets. - `advisory` (default) - `included_sources` guides source selection. With two or more dataset IDs, Valyu may search only the most relevant of them. - `strict` - search exactly the dataset IDs in `included_sources`, minus any in `excluded_sources`. Requires 1-128 dataset IDs. Presets, domains, URLs, `"web"` and `search_type: "web"` are rejected, and web search is skipped. The response includes a `source_scope` receipt. Strict errors: 400 `invalid_scope_policy` (unknown value), 400 `invalid_strict_source_scope` (missing, empty or oversized list, a non-dataset entry, or nothing left after exclusions), 400 `unsupported_strict_source` (a dataset Search cannot serve), and 403 `dataset_outside_task_scope` (a dataset outside your plan or grants; no partial fallback). Not yet in the Python or TypeScript SDKs. Send it in the request body over HTTP. |
+| `source_biases` | `Record<string, number> \| null` | No | Bias values for specific sources to influence ranking without hard filtering. Keys are domains (e.g., 'nasa.gov') or URL paths (e.g., 'nih.gov/research'). Values are integers from -5 (strong demotion) to +5 (strong boost). Most specific path match wins. |
+| `instructions` | `string` | No | Natural language instructions to help rank results by relevance to user intent. Acts as a system prompt for the search. Max 500 characters. Ignored when fast_mode is true. |
+| `category` | `string` | No | **Deprecated.** Use `instructions` instead. Falls back to this value if `instructions` is not set. |
+| `is_tool_call` | `boolean` | No | Indicates whether this request originates from an AI tool call. Affects query rewriting behavior. |
+| `response_length` | `short \| medium \| large \| max \| number` | No | Controls the maximum character length of content per result. - `"short"` - 25,000 characters (default) - `"medium"` - 50,000 characters - `"large"` - 100,000 characters - `"max"` - No limit - Any positive integer for a custom character limit |
+| `start_date` | `string` | No | Filter results published on or after this date. Accepts `YYYY`, `YYYY-MM-DD` or an ISO-8601 datetime. Sub-day timestamps require `historical_cache: true`. If set without `end_date`, `end_date` defaults to today. |
+| `end_date` | `string` | No | Filter results published on or before this date. Accepts `YYYY`, `YYYY-MM-DD` or an ISO-8601 datetime. Sub-day timestamps require `historical_cache: true`. If set without `start_date`, `start_date` defaults to `1900-01-01`. `start_date` must be on or before `end_date`. |
+| `country_code` | `ALL \| AR \| AU \| AT \| BE \| BR \| CA \| CL \| DK \| FI \| FR \| DE \| HK \| IN \| ID \| IT \| JP \| KR \| MY \| MX \| NL \| NZ \| NO \| CN \| PL \| PT \| PH \| RU \| SA \| ZA \| ES \| SE \| CH \| TW \| TR \| GB \| US` | No | ISO 3166-1 alpha-2 country code for geo-targeted web search results. |
+| `fast_mode` | `boolean` | No | Skip query rewriting and reranking for lower latency. Searches the web and financial data in parallel. Cannot be used with `search_type: "proprietary"`. |
+| `url_only` | `boolean` | No | Return only URLs without full content extraction. Only available when `search_type` is `"web"` or `"news"`. Skips reranking. |
+| `historical_cache` | `boolean` | No | Prefer cached content captured within the requested date window instead of the latest crawl. Requires a date range. With the default historical_cache_strict="prefer", a result can fall back to a live crawl when no suitable snapshot exists. Use "only" to drop results without a qualifying snapshot; neither mode guarantees complete historical coverage or reproduces an entire past search index. |
+| `historical_cache_strict` | `off \| prefer \| only` | No | Snapshot policy when historical_cache is true. "prefer" uses an in-window snapshot when available and otherwise may fall back to a live crawl. "only" drops results without a snapshot captured at or before the end-date cutoff. "off" disables strict snapshot filtering. Empty results are possible in every mode. For backtests, inspect record dates and snapshot evidence; publication-date filters alone do not establish point-in-time validity. |
+| `include_abstracts` | `boolean` | No | Expand PubMed search from papers with available full text to the complete abstract corpus. Results include the abstract and, when full text is available, the most relevant full-text chunks. Has no effect on other sources. |
+| `include_image_links` | `boolean` | No | Keep image URLs in the content. When `true` (default), images stay as markdown, for example `![Product photo](https://example.com/p.jpg)`. When `false`, each image becomes `[Image: Product photo]`. The API removes the image URL and keeps the alt text. The API removes an image with no alt text. A linked image `[![alt](src)](href)` becomes `[[Image: alt]](href)`. Other links do not change. Set `false` to use fewer tokens. |
+| `hls_coverage` | `hls \| increased_coverage` | No | Coverage for Wiley Health & Life Sciences (`wiley/wiley-hls`) searches. `hls` returns licensed Wiley content only. `increased_coverage` blends it with open-access biomedical literature in one ranked result set. See [Wiley HLS](https://docs.valyu.ai/guides/wiley-hls). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the search completed successfully. |
+| `error` | `string \| null \| null` | No | Error or warning message. May be non-empty even on successful responses if some sources had issues. |
+| `tx_id` | `string \| null` | No | Transaction ID for tracking and support. |
+| `query` | `string \| null` | No | The original query as submitted. |
+| `results` | `object[] \| null` | No | Search results ordered by relevance. |
+| `results_by_source` | `object \| null` | No | Count of results broken down by source type. |
+| `total_deduction_dollars` | `number \| null` | No | Total cost charged for this search. |
+| `total_characters` | `number \| null` | No | Sum of all result content lengths in characters. |
+| `warnings` | `object[] \| null` | No | What the search skipped or adjusted, for example named datasets outside your plan. Present only when there is something to say. New warning types may be added at any time. See [Warnings](https://docs.valyu.ai/api-reference/warnings). |
+| `source_scope` | `object \| null` | No | Receipt for a `scope_policy: "strict"` request. Present only for strict requests. It shows which datasets were dispatched and which returned rows. It does not certify full coverage: a dataset with no returned rows was not necessarily searched and found empty. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  url?: string | null,
+  content?: string | null,
+  description?: string | null | null,
+  source?: string | null,
+  price?: number | null,
+  length?: number | null,
+  image_url?: Record<string, string> | string | null | null,
+  relevance_score?: number | null,
+  data_type?: string | null,
+  source_type?: string | null,
+  publication_date?: string | null,
+  crawl_date?: string | null,
+  abstract?: string | null,
+  doi?: string | null,
+  citation?: string | null,
+  citation_count?: number | null,
+  authors?: string[] | null,
+  references?: string | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results_by_source full type">
+
+```text
+{
+  web?: number | null,
+  proprietary?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  type?: string | null,
+  message?: string | null,
+  detail?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source_scope full type">
+
+```text
+{
+  policy?: string | null,
+  allowed_dataset_ids?: string[] | null,
+  selected_dataset_ids?: string[] | null,
+  completed_dataset_ids?: string[] | null,
+  returned_dataset_ids?: string[] | null,
+  omitted_dataset_ids?: string[] | null,
+  selection_basis?: string | null,
+  coverage?: string | null,
+  exhaustive?: boolean | null,
+  errors?: {
+    code?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

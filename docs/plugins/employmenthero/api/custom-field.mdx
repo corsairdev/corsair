@@ -1,0 +1,334 @@
+---
+title: "Employment Hero API: Custom Field"
+sidebarTitle: "Custom Field"
+description: "Employment Hero API reference for Custom Field: 5 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customField.create`
+
+Custom Fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.customField.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Work day preference',
+	type: 'multi_select',
+	description: 'Tracking workday preferences to help with rostering',
+	hint: 'Pick the day(s) that you would prefer to be rostered on',
+	required: false,
+	in_onboarding: false,
+	employer_onboarding: false,
+	applies_to_employees: true,
+	applies_to_contractors: false,
+	applies_to_volunteers: false,
+	custom_field_options: [{ value: 'Monday' }, { value: 'Tuesday' }, { value: 'Wednesday' }],
+	custom_field_permissions: [{ role: 'employee', permission: 'editable' }, { role: 'manager', permission: 'editable' }],
+	notify: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `name` | `string` | Yes | The name of the custom field. Must be unique within the organisation. |
+| `type` | `free_text \| single_select \| multi_select \| date` | Yes | The type of the custom field. `date` is only available to organisations with date fields enabled. |
+| `description` | `string` | No | The description of the custom field. |
+| `hint` | `string` | No | The hint shown to the person filling in the custom field. |
+| `required` | `boolean` | No | Set to `true` if the custom field is mandatory. Defaults to `false`. |
+| `in_onboarding` | `boolean` | No | Set to `true` to capture the custom field from the employee during onboarding. Defaults to `true`. |
+| `employer_onboarding` | `boolean` | No | Set to `true` to capture the custom field from the employer during onboarding. Can only be `true` when `applies_to_employees` is `true`. Defaults to `false`. |
+| `applies_to_employees` | `boolean` | No | Set to `true` if the custom field applies to employees. Defaults to `true`. |
+| `applies_to_contractors` | `boolean` | No | Set to `true` if the custom field applies to contractors. Defaults to `false`. Ignored when contractors are not available to the organisation. |
+| `applies_to_volunteers` | `boolean` | No | Set to `true` if the custom field applies to volunteers. Defaults to `false`. Ignored when volunteers are not available to the organisation. |
+| `custom_field_options` | `object[]` | No | The options for the custom field. Required, with at least 2 options of unique values, when `type` is `single_select` or `multi_select`. |
+| `custom_field_permissions` | `object[]` | No | The permissions for the custom field. Sending `editable` for a role also grants `viewable` to that role. |
+| `notify` | `boolean` | No | Set to `true` to email employees asking them to fill in the custom field. Defaults to `false`. |
+
+<AccordionGroup>
+<Accordion title="custom_field_options full type">
+
+```text
+{
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_field_permissions full type">
+
+```text
+{
+  role?: employee | manager,
+  permission?: viewable | editable
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customField.delete`
+
+Delete custom field.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.customField.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `id` | `string` | Yes | The ID of the custom field to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customField.get`
+
+Get custom field.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.customField.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `id` | `string` | Yes | The ID of the custom field to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customField.list`
+
+Custom Fields. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.customField.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation to retrieve |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      hint?: string | null,
+      description?: string | null,
+      type?: string | null,
+      in_onboarding?: boolean | null,
+      employer_onboarding?: boolean | null,
+      applies_to_employees?: boolean | null,
+      applies_to_contractors?: boolean | null,
+      applies_to_volunteers?: boolean | null,
+      required?: boolean | null,
+      custom_field_permissions?: {
+        id?: string | null,
+        permission?: string | null,
+        role?: string | null
+      }[] | null,
+      custom_field_options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customField.update`
+
+Update custom field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.customField.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Preferred work days',
+	hint: 'Pick the days you would prefer to be rostered on',
+	custom_field_options: [{ id: '2c6fb761-f7b2-4ddc-a6b1-cfe734cfc54d', value: 'Friday' }, { id: '8b533545-a154-4927-a210-046872eff1d2', destroy: true }, { value: 'Saturday' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `id` | `string` | Yes | The ID of the custom field to update. |
+| `name` | `string` | No | The new name of the custom field. Must be unique within the organisation. |
+| `type` | `free_text \| single_select \| multi_select \| date` | No | The new type of the custom field. An existing field cannot be changed to `date`. Changing a select field to `free_text` removes its options. |
+| `description` | `string` | No | The description of the custom field. |
+| `hint` | `string` | No | The hint shown to the person filling in the custom field. |
+| `required` | `boolean` | No | Set to `true` if the custom field is mandatory. |
+| `in_onboarding` | `boolean` | No | Set to `true` to capture the custom field from the employee during onboarding. |
+| `employer_onboarding` | `boolean` | No | Set to `true` to capture the custom field from the employer during onboarding. Can only be `true` when `applies_to_employees` is `true`. |
+| `applies_to_employees` | `boolean` | No | Set to `true` if the custom field applies to employees. |
+| `applies_to_contractors` | `boolean` | No | Set to `true` if the custom field applies to contractors. Ignored when contractors are not available to the organisation. |
+| `applies_to_volunteers` | `boolean` | No | Set to `true` if the custom field applies to volunteers. Ignored when volunteers are not available to the organisation. |
+| `custom_field_options` | `object[]` | No | The options to change. Send an option with its `id` to keep or rename it, send an option without `id` to add it, and send an option with its `id` and `destroy: true` to remove it. A select field must keep at least 2 options of unique values. |
+| `custom_field_permissions` | `object[]` | No | The permissions for the custom field. Sending `editable` for a role also grants `viewable` to that role. |
+| `notify` | `boolean` | No | Set to `true` to email employees asking them to fill in the custom field. |
+
+<AccordionGroup>
+<Accordion title="custom_field_options full type">
+
+```text
+{
+  id?: string,
+  value?: string,
+  destroy?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_field_permissions full type">
+
+```text
+{
+  role?: employee | manager,
+  permission?: viewable | editable
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

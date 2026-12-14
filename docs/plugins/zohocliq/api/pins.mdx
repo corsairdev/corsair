@@ -1,0 +1,255 @@
+---
+title: "Zoho Cliq API: Pins"
+sidebarTitle: "Pins"
+description: "Zoho Cliq API reference for Pins: 4 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPinnedMessage
+
+`pins.addPinnedMessage`
+
+Add a pinned message.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.pins.addPinnedMessage({
+	chat_id: '2890538000000012345',
+	message_id: '53719000002124012',
+	expiry_time: -1,
+	notify: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `message_id` | `string` | Yes | ID of the message to pin. This message must already exist in the chat and cannot be deleted. |
+| `expiry_time` | `string \| number` | Yes | When the pin should expire. Accepts &lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; datetime strings (e.g., &lt;code&gt;"2026-04-19T19:09:44+05:30"&lt;/code&gt;) or epoch timestamps (e.g., &lt;code&gt;1745068184000&lt;/code&gt;). Use &lt;code&gt;-1&lt;/code&gt; for no expiry. |
+| `notify` | `boolean` | Yes | Set to &lt;code&gt;true&lt;/code&gt; to send a notification to chat participants about the new pin. Defaults to &lt;code&gt;false&lt;/code&gt;. |
+| `primary` | `boolean` | No | Set to &lt;code&gt;true&lt;/code&gt; to pin as the primary (top) message. Defaults to &lt;code&gt;false&lt;/code&gt;. If this is the first pin in the chat, it automatically becomes primary regardless of this value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | A pinned message object. Contains the original message fields (id, type, content, sender, time, mentions) along with pin-specific fields. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  content?: {
+    text?: string | null
+  } | null,
+  sender?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  time?: string | null,
+  mentions?: {
+    name?: string | null,
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  is_pinned?: boolean | null,
+  pin_information?: {
+    expiry_time?: number | string | null,
+    creator?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    created_time?: string | null,
+    last_modified_time?: string | null,
+    is_primary?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePinnedMessages
+
+`pins.deletePinnedMessages`
+
+Delete pinned messages.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.pins.deletePinnedMessages({
+	chat_id: '2890538000000012345',
+	message_ids: ['53719000002124012'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `message_ids` | `string[]` | Yes | List of message IDs to unpin. These messages must currently be pinned in the chat. If this field is omitted or an empty array is provided, all pinned messages in the chat are removed. &lt;br&gt;&lt;b&gt;Maximum 25 message IDs can be provided in a single request.&lt;/b&gt;&lt;br&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## getPinnedMessages
+
+`pins.getPinnedMessages`
+
+Get pinned messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.pins.getPinnedMessages({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `primary` | `boolean` | No | Set to true to return the primary pinned message. |
+| `limit` | `number` | No | Maximum number of pinned messages to return. &lt;br&gt;Defaults to 20 if not specified. |
+| `next_token` | `string` | No | Token from a previous response to fetch the next page of results. Omit to fetch the first page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `sync_token` | `string` | No | Synchronization token for incremental sync of pinned messages.&lt;br&gt; Pass the &lt;code&gt;sync_token&lt;/code&gt; received in an earlier response to fetch only updates after that sync point.&lt;br&gt; &lt;b&gt;Format&lt;/b&gt;: base64 token.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 100 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  type?: string | null,
+  sync_token?: string | null,
+  data?: {
+    id?: string | null,
+    type?: string | null,
+    content?: {
+      text?: string | null
+    } | null,
+    sender?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    time?: string | null,
+    mentions?: {
+      name?: string | null,
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    is_pinned?: boolean | null,
+    pin_information?: {
+      expiry_time?: number | string | null,
+      creator?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      created_time?: string | null,
+      last_modified_time?: string | null,
+      is_primary?: boolean | null
+    } | null
+  }[] | null
+} | {
+  url?: string | null,
+  type?: string | null,
+  data?: {
+    id?: string | null,
+    type?: string | null,
+    content?: {
+      text?: string | null
+    } | null,
+    sender?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    time?: string | null,
+    mentions?: {
+      name?: string | null,
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    is_pinned?: boolean | null,
+    pin_information?: {
+      expiry_time?: number | string | null,
+      creator?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      created_time?: string | null,
+      last_modified_time?: string | null,
+      is_primary?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reorderPinnedMessages
+
+`pins.reorderPinnedMessages`
+
+Reorder pinned messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.pins.reorderPinnedMessages({ chat_id: '2890538000000012345', message_id: '53719000002124012', last_sync_time: 1745068184000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique identifier of the chat. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `message_id` | `string` | Yes | ID of the pinned message to move. |
+| `pin_above` | `string` | No | ID of the message above which to position. If omitted, the message is moved to the last position. |
+| `last_sync_time` | `string \| number` | Yes | Required for reorder operation. Accepts &lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; datetime strings (e.g., &lt;code&gt;"2026-04-19T19:09:44+05:30"&lt;/code&gt;) or epoch timestamps (e.g., &lt;code&gt;1745068184000&lt;/code&gt;). The server rejects the request if this is stale. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+

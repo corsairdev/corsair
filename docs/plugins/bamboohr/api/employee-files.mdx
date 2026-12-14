@@ -1,0 +1,269 @@
+---
+title: "BambooHR API: Employee Files"
+sidebarTitle: "Employee Files"
+description: "BambooHR API reference for Employee Files: 6 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCategory
+
+`employeeFiles.createCategory`
+
+Creates one or more employee file categories (not company file categories). The request body is a JSON array of category name strings or an equivalent XML document with `<category>` elements. Each name must be non-empty and unique among existing employee file categories. An empty array returns 200 without creating anything. On success, returns 201 with no body. The admin user group is automatically granted edit permission on each new category. OAuth Scopes: employee:file.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.employeeFiles.createCategory({
+	body: ['Please review the updated shift.'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`employeeFiles.delete`
+
+Permanently deletes an employee file. This action cannot be undone and removes the file from storage. The special employee ID of 0 resolves to the employee associated with the authenticated caller. Returns 200 even if the file was already deleted (idempotent). Returns 403 if the caller lacks permission or the file belongs to a BambooPayroll-managed section. Returns 404 if the file does not exist for the specified employee or the Files tool is not enabled for the company. Use 'List Employee Files' to obtain file IDs. OAuth Scopes: employee:file.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.employeeFiles.delete({ id: 1, fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The internal employee ID of the employee whose file is being deleted. Use 0 to default to the employee associated with the authenticated caller. |
+| `fileId` | `number` | Yes | The ID of the employee file to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`employeeFiles.download`
+
+Downloads the binary content of an employee file as an attachment. The response Content-Type header reflects the file's stored MIME type (e.g. application/pdf) and includes a Content-Disposition header with the original filename. The special employee ID of 0 resolves to the employee associated with the authenticated caller. Use "List Employee Files" to discover file IDs and their categories for a given employee. Archived or soft-deleted files are excluded and return 404. OAuth Scopes: employee:file
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.employeeFiles.download({ id: 1, fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The internal employee ID of the employee whose file is being retrieved. Use 0 to resolve to the employee associated with the authenticated caller. |
+| `fileId` | `number` | Yes | The ID of the employee file to download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`employeeFiles.list`
+
+Lists the file categories and files visible to the caller for the specified employee. This is a metadata listing (names, sizes, permissions); to download a file's content use `get-employee-file`. The response format is controlled by the Accept header: send `application/json` for JSON or omit/send anything else for XML. Only categories and files the caller is permitted to see are included; employees viewing their own profile also see files shared with them. Returns 404 when the employee has no accessible categories. OAuth Scopes: employee:file
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.employeeFiles.list({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The internal employee ID of the employee whose files are being listed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee` | `object \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employee full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  canRenameCategory?: string | null,
+  canDeleteCategory?: string | null,
+  canUploadFiles?: string | null,
+  displayIfEmpty?: string | null,
+  files?: {
+    id?: number | null,
+    name?: string | null,
+    originalFileName?: string | null,
+    size?: number | null,
+    dateCreated?: string | null,
+    createdBy?: string | null,
+    shareWithEmployee?: string | null,
+    canRenameFile?: string | null,
+    canDeleteFile?: string | null,
+    canChangeShareWithEmployeeFieldValue?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`employeeFiles.update`
+
+Updates metadata for an existing employee file. Supports renaming the file, moving it to a different category, and toggling employee visibility. Accepts JSON or XML; only fields present in the request body are updated. An empty XML document no-ops successfully, while an empty JSON body returns 400. The `categoryId` field is silently ignored when the caller authenticated as the file creator but lacks full file permissions. Moving a file to a new category requires view/edit access to both the current and target category. Returns 403 if the file belongs to a read-only file section. Use 'List Employee Files' to obtain file IDs and category IDs. OAuth Scopes: employee:file.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.employeeFiles.update({ id: 1, fileId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The internal employee ID of the employee whose file is being updated. |
+| `fileId` | `number` | Yes | The ID of the employee file to update. |
+| `name` | `string` | No | The new display name for the file. |
+| `categoryId` | `number` | No | The ID of the file category (section) to move the file into. |
+| `shareWithEmployee` | `yes \| no` | No | Whether the file is shared with the employee. Also accepted as 'shareWithEmployees'. |
+| `shareWithEmployees` | `yes \| no` | No | Alias for shareWithEmployee. Whether the file is shared with the employee. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## upload
+
+`employeeFiles.upload`
+
+Uploads a file to an employee's file section. The request must be a `multipart/form-data` POST. On success, a `Location` header is returned with the URL of the newly created file resource. The file must be under 20MB and use a supported extension. Pass `0` as the employee ID to use the employee associated with the authenticated caller. Employees may upload to their own folder if the company has employee document uploads enabled. OAuth Scopes: employee:file.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.employeeFiles.upload({
+	id: '42',
+	fileName: 'training-plan.pdf',
+	category: 1,
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The internal employee ID of the employee to upload the file for. The special employee ID of zero (0) means to use the employee ID associated with the authenticated caller, when one exists. |
+| `fileName` | `string` | Yes | The display name for the uploaded file. |
+| `category` | `number` | Yes | The ID of the employee file section to upload the file into. |
+| `share` | `yes \| no` | No | Whether to share the file with the employee. Accepted values: `yes` or `no`. Defaults to `no`. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+

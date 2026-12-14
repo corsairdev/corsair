@@ -1,0 +1,279 @@
+---
+title: "Eden AI API: Embeddings"
+sidebarTitle: "Embeddings"
+description: "Eden AI API reference for Embeddings: 2 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`embeddings.create`
+
+OpenAI-compatible embeddings endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.embeddings.create({
+	model: 'openai/text-embedding-3-small',
+	input: ['Refunds are issued within 5 business days.', 'Orders ship from our Lyon warehouse.'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `any` | No | Up to 10 key/value labels recorded with this call, for filtering and grouping usage. Merged with the `X-EdenAI-Tags` header. |
+| `routing` | `object \| null` | No | How to pick between the providers that serve the requested model. Applies when `model` is a model name with no provider prefix (e.g. 'gpt-5.5'); ignored for a concrete 'provider/model' id, which already names its provider, except `zero_data_retention`, which holds every model in the request to it. With model='@edenai' the platform chooses the model too: `quality_cost` steers that choice, and the provider fields hold the models it picks from as they hold any provider. Your own `router_candidates` are kept as you listed them. |
+| `input` | `string \| string[] \| number[] \| number[][]` | Yes | Input to embed: string, list of strings, pre-tokenized list of ints, or pre-tokenized batch (list of int lists). Max 2048 items for OpenAI. |
+| `model` | `string` | Yes | Model identifier in 'provider/model' format, e.g. 'openai/text-embedding-3-small'. |
+| `encoding_format` | `float \| base64 \| null` | No | Output encoding: 'float' (default) or 'base64'. |
+| `dimensions` | `number \| null` | No | Reduce output vector size. 3-series models only. |
+| `user` | `string \| null` | No | End-user identifier for abuse tracking. Recorded as the request's end user in Monitoring and trace export. |
+| `fallbacks` | `string[] \| null` | No | Embedding models to try, in order, if the primary model fails. Each is a 'provider/model' id or a model name with no provider prefix. Example: ['openai/text-embedding-3-small']. |
+| `metadata` | `object \| null` | No | Arbitrary metadata attached to the request. |
+| `extra_headers` | `Record<string, string> \| null` | No | Additional HTTP headers forwarded to the provider API. |
+| `extra_body` | `object \| null` | No | Additional body fields forwarded to the provider API. |
+
+<AccordionGroup>
+<Accordion title="routing full type">
+
+```text
+{
+  sort?: cost | speed | latency | exact | null,
+  sticky?: boolean | null,
+  allow_fallbacks?: boolean | null,
+  quality_cost?: number | null,
+  allowed_providers?: string[] | null,
+  zero_data_retention?: boolean | null,
+  ignored_providers?: string[] | null,
+  order?: string[] | null,
+  quantizations?: (int4 | int8 | fp4 | fp6 | fp8 | fp16 | bf16 | fp32 | unknown)[] | null,
+  max_price?: {
+    input?: number | null,
+    output?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="extra_body full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cost` | `number \| null \| null` | No | — |
+| `provider` | `string \| null \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | The usage information for the request. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  embedding?: number[] | string | null,
+  index?: number | null,
+  object?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  total_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModels
+
+`embeddings.listModels`
+
+List available embeddings models.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.embeddings.listModels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `endpoints \| models \| null` | No | How to group the listing. 'endpoints' is one entry per provider/model id. 'models' (default) is one entry per routable model name with its provider endpoints nested underneath, plus one per routing policy you can call — send that name as `model` to let Eden AI choose the provider. Models your organization hosts are listed too, each under its full id. |
+| `q` | `string \| null` | No | Keeps entries whose `id` contains this text, ignoring case. |
+| `owned_by` | `string[] \| null` | No | Keeps entries whose `owned_by` is one of these, e.g. `anthropic,openai`: the provider with `view=endpoints`, the model's author with `view=models`. Several values: separate them with commas or repeat the parameter. |
+| `input_modalities` | `string[] \| null` | No | Keeps entries that accept all of these inputs, e.g. `image,file`. Several values: separate them with commas or repeat the parameter. |
+| `output_modalities` | `string[] \| null` | No | Keeps entries that produce all of these outputs, e.g. `image`. Several values: separate them with commas or repeat the parameter. |
+| `capabilities` | `string[] \| null` | No | Keeps entries with all of these `capabilities` flags true, named without `supports_`, e.g. `function_calling,reasoning`. Several values: separate them with commas or repeat the parameter. |
+| `context` | `number \| null` | No | Keeps entries whose `context_length` is at least this many tokens. |
+| `max_input_price` | `number \| null` | No | Keeps entries whose input rate is at most this, in USD per million tokens. Entries priced by another unit (per image, per second) are kept. |
+| `max_output_price` | `number \| null` | No | Keeps entries whose output rate is at most this, in USD per million tokens. Entries priced by another unit (per image, per second) are kept. |
+| `region` | `string \| null` | No | Keeps entries served in this region: a `regions[].code` such as `eu` or `us`. |
+| `zero_data_retention` | `boolean \| null` | No | true keeps only models whose provider keeps no prompts or outputs after the response (Zero Data Retention); false keeps only those known to keep them. Models not verified yet (`zero_data_retention: null`) match neither. |
+| `sort` | `newest \| price \| context \| null` | No | Orders the listing: 'newest' first, 'price' by lowest input rate, 'context' by largest `context_length`. Entries without that value come last. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Object type |
+| `data` | `object[] \| null` | No | The models, in the shape the `view` asks for. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  created?: number | null,
+  owned_by?: string | null,
+  mode?: string | null | null,
+  context_length?: number | null | null,
+  max_input_tokens?: number | null | null,
+  max_output_tokens?: number | null | null,
+  description?: string | null | null,
+  capabilities?: {
+    input_modalities?: string[] | null,
+    output_modalities?: string[] | null,
+    supports_reasoning?: boolean | null,
+    supports_web_search?: boolean | null,
+    supports_batch?: boolean | null,
+    supports_tool_choice?: boolean | null,
+    supports_computer_use?: boolean | null,
+    supports_prompt_caching?: boolean | null,
+    supports_response_schema?: boolean | null,
+    supports_system_messages?: boolean | null,
+    supports_function_calling?: boolean | null,
+    supports_native_streaming?: boolean | null,
+    supports_assistant_prefill?: boolean | null,
+    supports_embedding_image_input?: boolean | null,
+    supports_parallel_function_calling?: boolean | null
+  } | null,
+  pricing?: {
+  } | null | null,
+  pricing_endpoint?: string | null | null,
+  regions?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null,
+  hugging_face_id?: string | null | null,
+  open_weights?: boolean | null | null,
+  knowledge_cutoff?: string | null | null,
+  reasoning?: {
+    mandatory?: boolean | null | null,
+    supported_efforts?: string[] | null | null,
+    default_effort?: string | null | null,
+    supports_max_tokens?: boolean | null | null
+  } | null | null,
+  alias_of?: string | null | null,
+  endpoints?: {
+    id?: string | null,
+    object?: string | null,
+    created?: number | null,
+    owned_by?: string | null,
+    model_name?: string | null,
+    context_length?: number | null | null,
+    max_input_tokens?: number | null | null,
+    max_output_tokens?: number | null | null,
+    quantization?: string | null | null,
+    retirement_date?: string | null | null,
+    hugging_face_id?: string | null | null,
+    open_weights?: boolean | null | null,
+    knowledge_cutoff?: string | null | null,
+    reasoning?: {
+      mandatory?: boolean | null | null,
+      supported_efforts?: string[] | null | null,
+      default_effort?: string | null | null,
+      supports_max_tokens?: boolean | null | null
+    } | null | null,
+    supported_parameters?: string[] | null | null,
+    description?: string | null | null,
+    source?: string | null | null,
+    capabilities?: {
+      input_modalities?: string[] | null,
+      output_modalities?: string[] | null,
+      supports_reasoning?: boolean | null,
+      supports_web_search?: boolean | null,
+      supports_batch?: boolean | null,
+      supports_tool_choice?: boolean | null,
+      supports_computer_use?: boolean | null,
+      supports_prompt_caching?: boolean | null,
+      supports_response_schema?: boolean | null,
+      supports_system_messages?: boolean | null,
+      supports_function_calling?: boolean | null,
+      supports_native_streaming?: boolean | null,
+      supports_assistant_prefill?: boolean | null,
+      supports_embedding_image_input?: boolean | null,
+      supports_parallel_function_calling?: boolean | null
+    } | null,
+    pricing?: {
+    } | null,
+    list_pricing?: {
+    } | null,
+    discount?: number | null | null,
+    discount_ends_at?: string | null | null,
+    regions?: {
+      code?: string | null,
+      name?: string | null
+    }[] | null,
+    zero_data_retention?: boolean | null | null,
+    alias_of?: string | null | null
+  }[] | null,
+  endpoint_count?: number | null,
+  model_name?: string | null,
+  quantization?: string | null | null,
+  retirement_date?: string | null | null,
+  supported_parameters?: string[] | null | null,
+  source?: string | null | null,
+  list_pricing?: {
+  } | null,
+  discount?: number | null | null,
+  discount_ends_at?: string | null | null,
+  zero_data_retention?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

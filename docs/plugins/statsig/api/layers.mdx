@@ -1,0 +1,1508 @@
+---
+title: "Statsig API: Layers"
+sidebarTitle: "Layers"
+description: "Statsig API reference for Layers: 14 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`layers.create`
+
+Create a Layer (POST /console/v1/layers).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.layers.create({ name: 'checkout_redesign', idType: 'userID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The unique name of the layer, formatted as an ID (e.g., "A Layer" becomes "a_layer"). |
+| `description` | `string` | No | A helpful description of what this layer does, providing context for its purpose. |
+| `idType` | `string` | Yes | The type of ID used for this layer, essential for validation in services. |
+| `targetApps` | `string \| string[]` | No | List of target applications that this layer is associated with. |
+| `team` | `string` | No | Optional identifier for the team responsible for this layer. |
+| `tags` | `string[]` | No | Existing project tag names to apply to the layer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isImplicitLayer?: boolean | null,
+  parameters?: {
+    name?: string | null,
+    type?: string | null,
+    defaultValue?: string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[] | null,
+    description?: string | null,
+    schema?: string | null | null
+  }[] | null,
+  targeting_gate_parameter_values?: {
+    targetingGateName?: string | null,
+    parameters?: Record<string, string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[]> | null
+  }[] | null,
+  holdout_parameter_values?: {
+    holdoutID?: string | null,
+    parameters?: Record<string, string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[]> | null,
+    excludeNewParams?: boolean | null
+  }[] | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`layers.delete`
+
+Delete a layer (DELETE /console/v1/layers/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.layers.delete({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  message?: string | null,
+  data?: {
+    review_id?: string | null,
+    status?: string | null,
+    type?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## experiments.list
+
+`layers.experiments.list`
+
+Lineage: List Experiment related to Layer.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.layers.experiments.list({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  reviewSettings?: {
+    requiredReview?: boolean | null,
+    allowedReviewers?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    }[] | null | null
+  } | null,
+  activeReview?: {
+    reviewID?: string | null,
+    reviewStatus?: string | null,
+    description?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  qualifyingEvent?: {
+    qualifyingEventID?: string | null,
+    filters?: {
+      type?: string | null,
+      key?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      id?: string | null,
+      null_vacuous_override?: boolean | null
+    }[] | null,
+    withinTime?: {
+      units?: string | null,
+      value?: number | null
+    } | null,
+    isExclusion?: boolean | null,
+    useQualifyingEventTimestamp?: boolean | null
+  } | null | null,
+  secondaryIDType?: string | null | null,
+  identifierMappingMode?: string | null,
+  identityResolutionSource?: string | null | null,
+  hypothesis?: string | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  externalEvents?: {
+    name?: string | null,
+    timestamp?: number | null
+  }[] | null,
+  groups?: {
+    name?: string | null,
+    id?: string | null | null,
+    size?: number | null,
+    parameterValues?: Record<string, any> | null,
+    disabled?: boolean | null,
+    description?: string | null,
+    foreignGroupID?: string | null,
+    highlighted?: boolean | null,
+    isControl?: boolean | null,
+    shipped?: boolean | null,
+    images?: string[] | null,
+    foreignGroupIDVerified?: boolean | null | null
+  }[] | null,
+  controlGroupID?: string | null,
+  allocation?: number | null,
+  userBuckets?: number[] | null,
+  primaryMetricTags?: string[] | null,
+  secondaryMetricTags?: string[] | null,
+  primaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  secondaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  otherMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  duration?: number | null,
+  targetExposures?: number | null,
+  targetingGateID?: string | null | null,
+  sequentialTesting?: boolean | null,
+  bonferroniCorrection?: boolean | null,
+  bonferroniCorrectionPerMetric?: boolean | null,
+  benjaminiHochbergPerVariant?: boolean | null,
+  benjaminiHochbergPerMetric?: boolean | null,
+  benjaminiPrimaryMetricsOnly?: boolean | null,
+  defaultConfidenceInterval?: string | null,
+  defaultRollupWindow?: number | null,
+  defaultChanceToBeatThreshold?: number | null,
+  bayesianPriors?: {
+    metric?: {
+      name?: string | null,
+      type?: string | null
+    } | null,
+    priorMean?: number | null,
+    priorStdDev?: number | null
+  }[] | null,
+  manualQualityScores?: {
+    criteriaName?: string | string | null,
+    status?: string | null,
+    criteriaDescription?: string | null,
+    score?: number | null,
+    weight?: number | null
+  }[] | null,
+  status?: string | null,
+  launchedGroupID?: string | null | null,
+  assignmentSourceName?: string | null,
+  assignmentSourceExperimentName?: string | null,
+  isAnalysisOnly?: boolean | null,
+  allocationDuration?: number | null | null,
+  cohortedAnalysisDuration?: number | null,
+  cohortedMetricsMatureAfterEnd?: boolean | null,
+  cohortWaitUntilEndToInclude?: boolean | null,
+  fixedAnalysisDuration?: number | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadType?: string | null,
+  scheduledReloadDays?: number[] | null | null,
+  turboMode?: boolean | null,
+  autoLoadToplineImpact?: boolean | null,
+  analysisEndTime?: string | null,
+  assignmentSourceFilters?: {
+    column?: string | null,
+    condition?: string | null,
+    values?: string[] | null
+  }[] | null,
+  analyticsType?: string | null | null,
+  defaultSPRTPowerParam?: number | null,
+  defaultSPRTMDE?: number | null,
+  sprtBaselineMode?: string | null,
+  sprtMDESettings?: {
+    metricKey?: string | null,
+    groupSettings?: {
+      groupKey?: string | null,
+      mde?: number | null,
+      mean?: number | null,
+      stdDev?: number | null
+    }[] | null
+  }[] | null,
+  isSidecar?: boolean | null,
+  sidecarEditorURL?: string | null,
+  sidecarURLFilters?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  sidecarDisableAutoRun?: boolean | null,
+  sidecarPrerunScript?: string | null | null,
+  decisionReason?: string | null | null,
+  preComputedUserDimensions?: {
+    propertySource?: string | null,
+    name?: string | null
+  }[] | null,
+  cureCovariates?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  stratifiedSampling?: {
+    status?: string | null,
+    metric?: {
+      name?: string | null,
+      type?: string | null,
+      startDate?: string | null,
+      endDate?: string | null
+    } | null,
+    entityPropertySource?: {
+      propertySourceName?: string | null,
+      column?: string | null
+    } | null,
+    csv?: {
+      original?: string | null,
+      identifier?: string | null
+    } | null,
+    useStratifiedSalt?: boolean | null,
+    useUnits?: boolean | null,
+    deltaReduction?: number | null,
+    spreadReduction?: number | null
+  } | null | null,
+  enabledNonProdEnvironments?: string[] | null,
+  subtype?: string | null,
+  externalExperimentName?: string | null,
+  rolloutPhaseData?: {
+    percentage?: number | null,
+    time?: number | null,
+    timeString?: string | null,
+    isComplete?: boolean | null,
+    phaseDurationMs?: number | null
+  }[] | null,
+  rolloutGroupID?: string | null,
+  rolloutPercentage?: number | null,
+  preRolloutSnapshotID?: string | null,
+  salt?: string | null,
+  scheduledStartTime?: number | null,
+  scheduledStopTime?: number | null,
+  scheduledStopActionType?: string | null,
+  restartReason?: string | null | null,
+  originalTargetDuration?: number | null | null,
+  wasAutoDisabled?: boolean | null,
+  isPromptExperiment?: boolean | null,
+  isTemplate?: boolean | null,
+  subscribers?: (
+    {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }
+  )[] | null,
+  allowOverridesInPulse?: boolean | null,
+  excludePausedExposuresAndEvents?: boolean | null,
+  defaultImpactMultiplier?: number | null,
+  bonferroniPrimaryMetricWeight?: number | null,
+  defaultSPRTTestDelta?: number | null,
+  defaultSPRTControlDelta?: number | null,
+  isImpactBankEnabled?: boolean | null,
+  originalTargetExposures?: number | null | null,
+  reviewsRequiredLocally?: boolean | null,
+  isHistoricalCloudExperiment?: boolean | null,
+  originalScheduledReloadHour?: number | null | null,
+  layerID?: string | null | null,
+  startTime?: number | null | null,
+  endTime?: number | null | null,
+  decisionTime?: number | null | null,
+  healthChecks?: {
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    metadata?: {
+      type?: string | null,
+      lastPulseLoadTime?: number | null,
+      crossoverPercent?: number | null,
+      p_value?: number | null,
+      assignmentSourceID?: string | null,
+      assignmentSourceName?: string | null,
+      foreignExperimentID?: string | null,
+      deduplication_rate?: number | null,
+      deduplication_rates?: {
+        group_id?: string | null,
+        rate?: number | null,
+        group_name?: string | null
+      }[] | null,
+      primary_id_type?: string | null,
+      secondary_id_type?: string | null,
+      missingMetrics?: string[] | null,
+      metrics?: {
+        metric_name?: string | null,
+        earliest_date?: string | null | null,
+        latest_date?: string | null | null
+      }[] | null,
+      lastUpdatedDs?: string | null,
+      groups?: {
+        groupID?: string | null,
+        groupName?: string | null,
+        status?: string | null,
+        metrics?: {
+          metricKey?: string | null,
+          metricTitle?: string | null,
+          status?: string | null
+        }[] | null
+      }[] | null,
+      groupBucketInfo?: {
+        groupID?: string | null,
+        averageBucketSize?: number | null
+      }[] | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  healthCheckStatus?: string | null,
+  experimentType?: string | null,
+  isStale?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  qualityScore?: {
+    score?: number | null,
+    breakdown?: {
+      criterion?: string | null,
+      status?: string | null | null,
+      passingDescription?: string | null,
+      score?: number | null,
+      weight?: number | null
+    }[] | null
+  } | null | null,
+  summarySections?: {
+    name?: string | null,
+    content?: string | null | null
+  }[] | null | null,
+  permalink?: string | null,
+  shipWithHoldout?: {
+    holdoutPercent?: number | null,
+    shippedGroupID?: string | null,
+    shippedGroupName?: string | null,
+    shippedWithHoldoutTime?: number | null,
+    expectedDuration?: number | null
+  } | null,
+  powerAnalyses?: {
+    id?: string | null,
+    name?: string | null | null,
+    status?: string | null,
+    isPrimary?: boolean | null
+  }[] | null,
+  geotestData?: {
+    geoIDType?: string | null,
+    treatmentStartDS?: string | null,
+    treatmentEndDS?: string | null,
+    preTreatmentDuration?: number | null | null,
+    expectedEffectSize?: number | null,
+    oneSidedDirection?: string | null,
+    alpha?: number | null,
+    model?: string | null | null,
+    method?: string | null | null,
+    budgeting?: {
+      totalBudget?: number | null,
+      incrementalCost?: number | null
+    } | null,
+    conformalGridSize?: number | null | null,
+    includeFixedEffects?: boolean | null | null,
+    conformalType?: string | null | null,
+    iidResamples?: number | null | null,
+    domainSet?: string[] | null,
+    designStartDS?: string | null | null,
+    designEndDS?: string | null | null,
+    groups?: {
+      name?: string | null,
+      includedInTreatment?: string[] | null,
+      excludedFromTreatment?: string[] | null
+    }[] | null,
+    treatmentGeoNumMin?: number | null | null,
+    treatmentGeoNumMax?: number | null | null,
+    rollingLookbackWindows?: number | null | null,
+    includeCorrelations?: boolean | null | null,
+    dynamicTimeWarping?: number | null | null,
+    controlShareBounds?: {
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | null | null,
+    finalGroups?: {
+      name?: string | null,
+      geos?: string[] | null
+    }[] | null | null
+  } | null,
+  geotestDesignSets?: {
+    id?: string | null,
+    name?: string | null,
+    state?: string | null,
+    creatorName?: string | null,
+    createdTime?: number | null,
+    parameters?: {
+      geoIDType?: string | null,
+      treatmentStartDS?: string | null,
+      treatmentEndDS?: string | null,
+      preTreatmentDuration?: number | null | null,
+      expectedEffectSize?: number | null,
+      oneSidedDirection?: string | null,
+      alpha?: number | null,
+      model?: string | null | null,
+      method?: string | null | null,
+      budgeting?: {
+        totalBudget?: number | null,
+        incrementalCost?: number | null
+      } | null,
+      conformalGridSize?: number | null | null,
+      includeFixedEffects?: boolean | null | null,
+      conformalType?: string | null | null,
+      iidResamples?: number | null | null,
+      domainSet?: string[] | null,
+      designStartDS?: string | null | null,
+      designEndDS?: string | null | null,
+      groups?: {
+        name?: string | null,
+        includedInTreatment?: string[] | null,
+        excludedFromTreatment?: string[] | null
+      }[] | null,
+      treatmentGeoNumMin?: number | null | null,
+      treatmentGeoNumMax?: number | null | null,
+      rollingLookbackWindows?: number | null | null,
+      includeCorrelations?: boolean | null | null,
+      dynamicTimeWarping?: number | null | null,
+      controlShareBounds?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null | null,
+      finalGroups?: {
+        name?: string | null,
+        geos?: string[] | null
+      }[] | null | null
+    } | null,
+    designOptions?: {
+      power?: number | null,
+      cost?: number | null,
+      percentPerGroup?: number[] | null,
+      geosInGroup?: string[][] | null,
+      unusedGeos?: string[] | null,
+      duration?: number | null,
+      effect_size?: number | null,
+      avg_scaled_l2_imbalance?: number | null,
+      avg_att?: number | null,
+      average_mde?: number | null,
+      abs_lift_in_zero?: number | null,
+      proportion_total_Y?: number | null,
+      holdout?: number | null,
+      rank?: number | null,
+      correlation?: number | null | null
+    }[] | null
+  }[] | null,
+  gridSearchData?: {
+    desiredTargetGroups?: number | null,
+    parameters?: {
+      name?: string | null,
+      type?: string | null,
+      baseline?: string | null,
+      values?: string[] | null
+    }[] | null,
+    exclusions?: Record<string, string>[] | null,
+    bucketMapping?: Record<string, number[]> | null,
+    dropMapping?: Record<string, {
+      drop_time?: number | null,
+      drop_ds?: string | null
+    }> | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`layers.get`
+
+Get one layer (GET /console/v1/layers/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.layers.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isImplicitLayer?: boolean | null,
+  parameters?: {
+    name?: string | null,
+    type?: string | null,
+    defaultValue?: string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[] | null,
+    description?: string | null,
+    schema?: string | null | null
+  }[] | null,
+  targeting_gate_parameter_values?: {
+    targetingGateName?: string | null,
+    parameters?: Record<string, string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[]> | null
+  }[] | null,
+  holdout_parameter_values?: {
+    holdoutID?: string | null,
+    parameters?: Record<string, string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[]> | null,
+    excludeNewParams?: boolean | null
+  }[] | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`layers.list`
+
+Get Layers (GET /console/v1/layers).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.layers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isImplicitLayer?: boolean | null,
+  parameters?: {
+    name?: string | null,
+    type?: string | null,
+    defaultValue?: string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[] | null,
+    description?: string | null,
+    schema?: string | null | null
+  }[] | null,
+  targeting_gate_parameter_values?: {
+    targetingGateName?: string | null,
+    parameters?: Record<string, string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[]> | null
+  }[] | null,
+  holdout_parameter_values?: {
+    holdoutID?: string | null,
+    parameters?: Record<string, string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[]> | null,
+    excludeNewParams?: boolean | null
+  }[] | null,
+  permalink?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overrides.create
+
+`layers.overrides.create`
+
+Update Layer Overrides.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.layers.overrides.create({
+	id: 'checkout_redesign',
+	conditionalOverrides: [{
+		type: 'gate',
+		name: 'checkout_redesign',
+		experimentName: 'my_experiment',
+		groupName: 'Control',
+	}],
+	idOverrides: [{
+		groupName: 'Control',
+		ids: ['checkout_redesign'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `conditionalOverrides` | `object[]` | Yes | — |
+| `idOverrides` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conditionalOverrides full type">
+
+```text
+{
+  type: string,
+  name: string,
+  experimentName: string,
+  groupName: string,
+  environment?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="idOverrides full type">
+
+```text
+{
+  groupName: string,
+  ids: string[],
+  idType?: string | null,
+  environment?: string | null,
+  experimentName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditionalOverrides?: {
+    type?: string | null,
+    name?: string | null,
+    experimentName?: string | null,
+    groupName?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  idOverrides?: {
+    groupName?: string | null,
+    ids?: string[] | null,
+    idType?: string | null | null,
+    environment?: string | null | null,
+    experimentName?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overrides.delete
+
+`layers.overrides.delete`
+
+Delete Layer Overrides.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.layers.overrides.delete({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditionalOverrides?: {
+    type?: string | null,
+    name?: string | null,
+    experimentName?: string | null,
+    groupName?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  idOverrides?: {
+    groupName?: string | null,
+    ids?: string[] | null,
+    idType?: string | null | null,
+    environment?: string | null | null,
+    experimentName?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overrides.get
+
+`layers.overrides.get`
+
+Get Layer Overrides (GET /console/v1/layers/&#123;id&#125;/overrides).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.layers.overrides.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditionalOverrides?: {
+    type?: string | null,
+    name?: string | null,
+    experimentName?: string | null,
+    groupName?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  idOverrides?: {
+    groupName?: string | null,
+    ids?: string[] | null,
+    idType?: string | null | null,
+    environment?: string | null | null,
+    experimentName?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overrides.update
+
+`layers.overrides.update`
+
+Add Layer Overrides (PATCH /console/v1/layers/&#123;id&#125;/overrides).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.layers.overrides.update({
+	id: 'checkout_redesign',
+	op: 'add',
+	conditionalOverrides: [{
+		type: 'gate',
+		name: 'checkout_redesign',
+		experimentName: 'my_experiment',
+		groupName: 'Control',
+	}],
+	idOverrides: [{
+		groupName: 'Control',
+		ids: ['checkout_redesign'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `op` | `add` | Yes | Add a layer override |
+| `conditionalOverrides` | `object[]` | Yes | — |
+| `idOverrides` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conditionalOverrides full type">
+
+```text
+{
+  type: string,
+  name: string,
+  experimentName: string,
+  groupName: string,
+  environment?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="idOverrides full type">
+
+```text
+{
+  groupName: string,
+  ids: string[],
+  idType?: string | null,
+  environment?: string | null,
+  experimentName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditionalOverrides?: {
+    type?: string | null,
+    name?: string | null,
+    experimentName?: string | null,
+    groupName?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  idOverrides?: {
+    groupName?: string | null,
+    ids?: string[] | null,
+    idType?: string | null | null,
+    environment?: string | null | null,
+    experimentName?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overridesConditional.delete
+
+`layers.overridesConditional.delete`
+
+Delete a Single Layer Override.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.layers.overridesConditional.delete({
+	id: 'checkout_redesign',
+	type: 'gate',
+	name: 'checkout_redesign',
+	groupName: 'Control',
+	experimentName: 'my_experiment',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Layer name |
+| `type` | `gate \| segment` | Yes | Override type |
+| `name` | `string` | Yes | Name of the gate or segment being overridden |
+| `groupName` | `string` | Yes | Experiment group the override targets |
+| `experimentName` | `string` | Yes | Experiment within the layer that owns the override |
+| `environment` | `string` | No | Environment the override is scoped to. Omit to target the override that applies to all environments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditionalOverrides?: {
+    type?: string | null,
+    name?: string | null,
+    experimentName?: string | null,
+    groupName?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  idOverrides?: {
+    groupName?: string | null,
+    ids?: string[] | null,
+    idType?: string | null | null,
+    environment?: string | null | null,
+    experimentName?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overridesUserID.delete
+
+`layers.overridesUserID.delete`
+
+Delete a Single Layer User ID Override.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.layers.overridesUserID.delete({
+	id: 'checkout_redesign',
+	userID: 'checkout-user-42',
+	groupName: 'Control',
+	experimentName: 'my_experiment',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Layer name |
+| `userID` | `string` | Yes | User ID to remove from the override |
+| `groupName` | `string` | Yes | Experiment group the override targets |
+| `experimentName` | `string` | Yes | Experiment within the layer that owns the override |
+| `idType` | `string` | No | The unit type of the override. Defaults to the experiment unit type when omitted. |
+| `environment` | `string` | No | Environment the override is scoped to. Omit to target the override that applies to all environments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditionalOverrides?: {
+    type?: string | null,
+    name?: string | null,
+    experimentName?: string | null,
+    groupName?: string | null,
+    environment?: string | null | null
+  }[] | null,
+  idOverrides?: {
+    groupName?: string | null,
+    ids?: string[] | null,
+    idType?: string | null | null,
+    environment?: string | null | null,
+    experimentName?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`layers.replace`
+
+Update a layer (POST /console/v1/layers/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.layers.replace({
+	id: 'checkout_redesign',
+	description: 'Controls the checkout redesign.',
+	parameters: [{ name: 'checkout_redesign', type: 'string', defaultValue: 'control' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `description` | `string` | Yes | A detailed description of the layer, explaining its purpose and functionality. |
+| `parameters` | `object[]` | Yes | An array of parameters associated with the layer, each defining specific attributes. |
+| `targetApps` | `string \| string[]` | No | List of target applications that this layer is intended for. |
+| `tags` | `string[]` | No | Existing project tag names to set on the layer. Omit to preserve current tags, or pass `[]` to clear them. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  name: string,
+  type: string | number | boolean | object | array,
+  defaultValue: string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[],
+  description?: string,
+  schema?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isImplicitLayer?: boolean | null,
+  parameters?: {
+    name?: string | null,
+    type?: string | null,
+    defaultValue?: string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[] | null,
+    description?: string | null,
+    schema?: string | null | null
+  }[] | null,
+  targeting_gate_parameter_values?: {
+    targetingGateName?: string | null,
+    parameters?: Record<string, string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[]> | null
+  }[] | null,
+  holdout_parameter_values?: {
+    holdoutID?: string | null,
+    parameters?: Record<string, string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[]> | null,
+    excludeNewParams?: boolean | null
+  }[] | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## team.replace
+
+`layers.team.replace`
+
+Update Layer Team (PUT /console/v1/layers/&#123;id&#125;/team).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.layers.team.replace({ id: 'checkout_redesign', teamID: '4pjeXYDjC2WinSgOiII7wh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `teamID` | `string \| null` | Yes | Assigns an existing team in your project. Set `null` to remove the team, unless your project requires teams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`layers.update`
+
+Partially update a layer.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.layers.update({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `description` | `string` | No | A detailed description of the layer, explaining its purpose and functionality. |
+| `parameters` | `object[]` | No | An array of parameters associated with the layer, each defining specific attributes. |
+| `targetApps` | `string \| string[]` | No | List of target applications that this layer is intended for. |
+| `tags` | `string[]` | No | Existing project tag names to set on the layer. Omit to preserve current tags, or pass `[]` to clear them. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  name: string,
+  type: string | number | boolean | object | array,
+  defaultValue: string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[],
+  description?: string,
+  schema?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  isImplicitLayer?: boolean | null,
+  parameters?: {
+    name?: string | null,
+    type?: string | null,
+    defaultValue?: string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[] | null,
+    description?: string | null,
+    schema?: string | null | null
+  }[] | null,
+  targeting_gate_parameter_values?: {
+    targetingGateName?: string | null,
+    parameters?: Record<string, string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[]> | null
+  }[] | null,
+  holdout_parameter_values?: {
+    holdoutID?: string | null,
+    parameters?: Record<string, string | number | boolean | Record<string, any> | (string | number | boolean | Record<string, any>)[]> | null,
+    excludeNewParams?: boolean | null
+  }[] | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

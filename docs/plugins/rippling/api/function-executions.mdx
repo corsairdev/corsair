@@ -1,0 +1,253 @@
+---
+title: "Rippling API: Function Executions"
+sidebarTitle: "Function Executions"
+description: "Rippling API reference for Function Executions: 4 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`functionExecutions.create`
+
+Create a new function execution. This API does not guarantee exactly-once execution. Retrying side-effecting operations requires application-level idempotency enforced by the function or downstream provider. A rejection applies only to this submission attempt, not to any earlier attempt. The code or automation runs with the company's data, so the call is rated destructive. Rippling scopes: function-executions.read-write, function-executions.write, function-executions.read-write.owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.functionExecutions.create({
+	function_api_name: 'sync_badges',
+	inputs: { badge_id: '004417' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_api_name` | `string` | Yes | The API name of the function. |
+| `inputs` | `object` | Yes | The inputs of the execution |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `function_id` | `string \| null \| null` | No | The ID of the function this execution belongs to |
+| `inputs` | `object \| null` | No | The inputs of the execution |
+| `outputs` | `object \| null` | No | The outputs of the execution |
+| `status` | `string \| null \| null` | No | The status of the execution |
+| `started_at` | `string \| null \| null` | No | The start time of the execution |
+| `finished_at` | `string \| null \| null` | No | The end time of the execution |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="outputs full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`functionExecutions.get`
+
+Retrieve a specific function execution. Rippling scopes: function-executions.read, function-executions.read-write, function-executions.read-write.owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.functionExecutions.get({ function_api_name: 'sync_badges', execution_id: '1e214745988827864e768979' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_api_name` | `string` | Yes | The API name of the function. |
+| `execution_id` | `string` | Yes | The unique identifier of the execution. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `function_id` | `string \| null \| null` | No | The ID of the function this execution belongs to |
+| `inputs` | `object \| null` | No | The inputs of the execution |
+| `outputs` | `object \| null` | No | The outputs of the execution |
+| `status` | `string \| null \| null` | No | The status of the execution |
+| `started_at` | `string \| null \| null` | No | The start time of the execution |
+| `finished_at` | `string \| null \| null` | No | The end time of the execution |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="outputs full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`functionExecutions.list`
+
+A list of function executions. Rippling scopes: function-executions.read, function-executions.read-write, function-executions.read-write.owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.functionExecutions.list({ function_api_name: 'sync_badges' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_api_name` | `string` | Yes | The API name of the function. |
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  function_id?: string | null | null,
+  inputs?: {
+  } | null | null,
+  outputs?: {
+  } | null | null,
+  status?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`functionExecutions.listLogs`
+
+A list of function execution logs. Rippling scopes: function-executions.read, function-executions.read-write, function-executions.read-write.owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.functionExecutions.listLogs({ function_api_name: 'sync_badges', execution_id: '1e214745988827864e768979' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `function_api_name` | `string` | Yes | The API name of the function. |
+| `execution_id` | `string` | Yes | The unique identifier of the execution. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  message?: string | null | null,
+  sequence_num?: number | null | null,
+  timestamp?: string | null | null,
+  level?: string | null | null,
+  params?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

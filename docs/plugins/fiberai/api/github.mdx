@@ -1,0 +1,1467 @@
+---
+title: "Fiber AI API: Github"
+sidebarTitle: "Github"
+description: "Fiber AI API reference for Github: 12 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## githubLookupPoll
+
+`github.githubLookupPoll`
+
+Poll for the results of a GitHub lookup task. Returns progress breakdown and all completed results in a single response (no pagination).
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.github.githubLookupPoll({ githubAgentRunId: 'run_12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `githubAgentRunId` | `string` | Yes | The ID of the GitHub lookup agent run which you got back from the trigger endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  githubAgentRunId?: string | null,
+  overallStatus?: string | null,
+  counts?: {
+    total?: number | null,
+    found?: number | null,
+    notFound?: number | null,
+    invalidInput?: number | null,
+    failed?: number | null,
+    pending?: number | null
+  } | null,
+  people?: {
+    person?: {
+      fullName?: string | null,
+      company?: string | null | null,
+      jobTitle?: string | null | null,
+      workEmail?: string | null | null,
+      linkedInUrl?: string | null | null,
+      linkedinUserId?: string | null | null,
+      customerProvidedId?: string | null | null
+    } | null,
+    githubProfile?: {
+      outcome?: string | null,
+      username?: string | null,
+      githubUrl?: string | null,
+      displayName?: string | null | null,
+      profilePictureUrl?: string | null | null,
+      bio?: string | null | null,
+      location?: string | null | null,
+      numRepositories?: number | null | null,
+      numFollowers?: number | null | null,
+      confidenceOutOf10?: number | null,
+      rationale?: string | null | null
+    } | {
+      outcome?: string | null,
+      message?: string | null
+    } | {
+      outcome?: string | null,
+      message?: string | null
+    } | {
+      outcome?: string | null,
+      message?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubLookupTrigger
+
+`github.githubLookupTrigger`
+
+Use Fiber’s AI agent to find GitHub profiles for a list of people using name and optional context like LinkedIn URL, work email, company, and job title. 3 credits per person. This plugin accepts up to 25 people, for at most 75 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.github.githubLookupTrigger({
+	overallContext: 'Find the public GitHub profile for the LinkedIn user.',
+	people: [{ inputType: 'linkedinUrl', linkedinUrl: 'https://www.linkedin.com/in/williamhgates' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overallContext` | `string` | Yes | A descriptor of what the people have in common (e.g. "Engineers at Fiber AI" or "YC founders 2021 batch"). Helps disambiguate people with similar names. |
+| `people` | `object[]` | Yes | List of people to look up. Corsair accepts up to 25 people per call. Split larger lists into separate calls. |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+(
+  {
+    externalId?: string | null,
+    inputType: linkedinUrl,
+    linkedinUrl: string
+  } | {
+    externalId?: string | null,
+    inputType: linkedinUserId,
+    linkedinUserId: string
+  } | {
+    externalId?: string | null,
+    inputType: manual,
+    fullName: string,
+    company?: string | null,
+    jobTitle?: string | null,
+    schoolName?: string | null,
+    workEmail?: string | null,
+    linkedinUrl?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  githubAgentRunId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubOrgContributors
+
+`github.githubOrgContributors`
+
+Scans an organization's public repositories and collects their contributors. Forks are skipped. At most 500 repositories are scanned, and at most the top 500 contributors of each repository are kept. Poll with the returned run id. 1 credit per repository scanned. This plugin scans at most 25 repositories per call, for at most 25 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.github.githubOrgContributors({ orgUrl: 'https://github.com/openai' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgUrl` | `string` | Yes | Organization to scan. Accepts a URL (for example 'https://github.com/tenstorrent' or 'https://github.com/orgs/tenstorrent') or a login. |
+| `maxRepos` | `number \| null` | No | Most recent public repositories to scan. This plugin caps the scan at 25 repositories and defaults to 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  runId?: string | null,
+  reposSelected?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubOrgContributorsPoll
+
+`github.githubOrgContributorsPoll`
+
+Returns the status of an organization contributor scan, the contributors found so far, and repositories that could not be scanned. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.github.githubOrgContributorsPoll({ runId: 'run_12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Identifier returned by the trigger. |
+| `nextPageToken` | `string \| null` | No | Pagination token from a prior response's `nextPageToken`. Omit (or pass null) to fetch the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  status?: string | null,
+  progress?: {
+    totalRepoCount?: number | null | null,
+    scannedRepoCount?: number | null,
+    failedRepoCount?: number | null
+  } | null,
+  contributors?: {
+    username?: string | null,
+    profileUrl?: string | null,
+    contributionCount?: number | null,
+    repoCount?: number | null
+  }[] | null,
+  skippedRepos?: {
+    repoUrl?: string | null,
+    reason?: string | null
+  }[] | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubRepoContributors
+
+`github.githubRepoContributors`
+
+Returns one page of contributors for a repository, up to 100 per page. Only the top 500 contributors are available. Bot accounts are omitted. A repository whose contributor list cannot be retrieved responds with 422. 2 credits per page of contributors.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.github.githubRepoContributors({ repoUrl: 'https://github.com/openai/openai-python' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoUrl` | `string` | Yes | Repository to list contributors for. Accepts a URL (for example 'https://github.com/tenstorrent/tt-metal') or 'owner/repo'. |
+| `nextPageToken` | `string \| null` | No | Pagination token from a prior response's `nextPageToken`. Omit (or pass null) to fetch the first page. At most the top 500 contributors are available. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  contributors?: {
+    username?: string | null,
+    profileUrl?: string | null,
+    contributionCount?: number | null
+  }[] | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubRepoForkers
+
+`github.githubRepoForkers`
+
+Returns one page of people who forked a repository, up to 100 per page, newest first. Organization and bot accounts are omitted. Pass nextPageToken until it is null to continue. Paging is not capped; a large repository can run to hundreds of pages. 2 credits per page of forkers.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.github.githubRepoForkers({ repoUrl: 'https://github.com/openai/openai-python' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoUrl` | `string` | Yes | Repository to list forks of. Accepts a URL (for example 'https://github.com/tenstorrent/tt-metal') or 'owner/repo'. |
+| `nextPageToken` | `string \| null` | No | Pagination token from a prior response's `nextPageToken`. Omit (or pass null) to fetch the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  forkers?: {
+    username?: string | null,
+    profileUrl?: string | null,
+    repoUrl?: string | null,
+    forkedAt?: string | null
+  }[] | null,
+  forkCount?: number | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubRepoSearch
+
+`github.githubRepoSearch`
+
+Returns one page of repositories matching a search query, up to 100 per page. At most 1,000 results can be paged through. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.github.githubRepoSearch({ query: 'language:python stars:>5000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Repository search query, for example 'org:tenstorrent language:rust'. At most 1,000 results are available. |
+| `nextPageToken` | `string \| null` | No | Pagination token from a prior response's `nextPageToken`. Omit (or pass null) to fetch the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  repos?: {
+    fullName?: string | null,
+    repoUrl?: string | null,
+    description?: string | null | null,
+    language?: string | null | null,
+    starCount?: number | null,
+    forkCount?: number | null,
+    topics?: string[] | null,
+    lastPushedAt?: string | null | null
+  }[] | null,
+  totalCount?: number | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubToLinkedInPolling
+
+`github.githubToLinkedInPolling`
+
+Poll for the results of a GitHub to LinkedIn lookup task.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.github.githubToLinkedInPolling({ githubAgentRunId: 'run_12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `githubAgentRunId` | `string` | Yes | The ID of the GitHub to LinkedIn lookup run which you got back from the trigger endpoint. |
+| `cursor` | `string \| null` | No | The cursor from where to start fetching the next page of results. Provide `nextCursor` from the previous response to continue from there. |
+| `pageSize` | `number` | No | The number of results to fetch per page. Defaults to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    githubUsername?: string | null,
+    customerProvidedId?: string | null | null,
+    status?: string | null,
+    linkedInUrl?: string | null | null,
+    linkedInSlug?: string | null | null,
+    confidenceOutOf10?: number | null,
+    rationale?: string | null | null,
+    extractedEmails?: string[] | null,
+    githubProfile?: {
+      name?: string | null | null,
+      company?: string | null | null,
+      location?: string | null | null,
+      bio?: string | null | null,
+      blog?: string | null | null,
+      avatarUrl?: string | null | null,
+      followers?: number | null | null,
+      publicRepos?: number | null | null
+    } | null | null,
+    errorMessage?: string | null | null,
+    optedOut?: boolean | null
+  }[] | null,
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubToLinkedinSingle
+
+`github.githubToLinkedinSingle`
+
+Given a GitHub username, find the person's LinkedIn profile and extract work emails.
+Use `outputType` to control what data is returned and charged for.
+For outputType=linkedin we only return LinkedIn fields, for outputType=email we only return emails, for outputType=both we return both.
+To avoid 429 errors, spread requests evenly instead of sending a burst. 5 credits per person (LinkedIn lookup) + 3 credits per person (email extraction).
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.github.githubToLinkedinSingle({ githubUsername: 'octocat' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `githubUsername` | `string` | Yes | The GitHub username to look up. |
+| `context` | `string \| null` | No | Optional descriptor of who this person is (e.g. "Engineer at Fiber AI" or "YC founder 2021 batch"). Improves disambiguation on common names. Max 1000 characters. |
+| `outputType` | `linkedin \| email \| both` | No | What to extract from GitHub profile. 'linkedin' finds LinkedIn profile, 'email' extracts work emails from commits, 'both' returns both. Defaults to "both". |
+| `customerProvidedId` | `string \| null` | No | Optional customer-provided ID to tie results back to original input. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  githubUsername?: string | null,
+  customerProvidedId?: string | null | null,
+  linkedInUrl?: string | null | null,
+  linkedInSlug?: string | null | null,
+  confidenceOutOf10?: number | null,
+  rationale?: string | null | null,
+  extractedEmails?: string[] | null,
+  githubProfile?: {
+    name?: string | null | null,
+    company?: string | null | null,
+    location?: string | null | null,
+    bio?: string | null | null,
+    blog?: string | null | null,
+    avatarUrl?: string | null | null,
+    followers?: number | null | null,
+    publicRepos?: number | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubToLinkedInTrigger
+
+`github.githubToLinkedInTrigger`
+
+Convert GitHub usernames to LinkedIn profiles or get emailIds. Use outputType flag to specify what to retrieve. Charged per person, based on outputType:
+• 5 credits for outputType='linkedin'
+• 3 credits for outputType='email'
+• 8 credits for outputType='both'. This plugin caps the batch at 25 people, for at most 200 credits when both outputs are requested.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.github.githubToLinkedInTrigger({
+	people: [{ githubUsername: 'octocat' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overallContext` | `string \| null` | No | A descriptor of what the people have in common (e.g. "Engineers at Fiber AI" or "YC founders 2021 batch"). Helps disambiguate people with similar names. |
+| `people` | `object[]` | Yes | List of GitHub usernames to look up. Corsair accepts up to 25 usernames per call. Split larger lists into separate calls. |
+| `outputType` | `linkedin \| email \| both` | No | What to extract from GitHub profile. 'linkedin' finds LinkedIn profile, 'email' extracts work emails from commits, 'both' returns both. Defaults to "linkedin". |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  githubUsername: string,
+  customerProvidedId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  githubAgentRunId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubUserProfile
+
+`github.githubUserProfile`
+
+Returns a user's public profile plus the languages used in their own non-fork repositories (the 100 most recently pushed). Organization and bot accounts are not returned. 2 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.github.githubUserProfile({ profileUrl: 'https://github.com/octocat' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUrl` | `string` | Yes | User to look up. Accepts a profile URL (for example 'https://github.com/torvalds') or a username. Organization and bot accounts are not returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  username?: string | null,
+  profileUrl?: string | null,
+  name?: string | null | null,
+  company?: string | null | null,
+  location?: string | null | null,
+  bio?: string | null | null,
+  website?: string | null | null,
+  twitterUrl?: string | null | null,
+  numFollowers?: number | null | null,
+  numRepositories?: number | null | null,
+  accountCreatedAt?: string | null | null,
+  languages?: {
+    language?: string | null,
+    repoCount?: number | null,
+    share?: number | null
+  }[] | null,
+  languagesUnavailable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubUserRepoActivity
+
+`github.githubUserRepoActivity`
+
+Returns recent commits, pull requests, and issues by one user in one repository. A list that cannot be loaded is named in unavailableSections; the other lists are still returned. 2 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.github.githubUserRepoActivity({ profileUrl: 'https://github.com/octocat', repoUrl: 'https://github.com/openai/openai-python' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUrl` | `string` | Yes | User whose activity to return. Accepts a profile URL or a username. |
+| `repoUrl` | `string` | Yes | Repository to look in. Accepts a repository URL or 'owner/repo'. |
+| `limit` | `number \| null` | No | How many commits, pull requests, and issues to return for each list. Defaults to 10. Maximum 30. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  commits?: {
+    message?: string | null,
+    authoredAt?: string | null | null,
+    url?: string | null
+  }[] | null,
+  pullRequests?: {
+    title?: string | null,
+    state?: string | null | null,
+    createdAt?: string | null | null,
+    url?: string | null
+  }[] | null,
+  issues?: {
+    title?: string | null,
+    state?: string | null | null,
+    createdAt?: string | null | null,
+    url?: string | null
+  }[] | null,
+  unavailableSections?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

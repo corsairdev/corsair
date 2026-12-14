@@ -4,6 +4,7 @@ import type { ZohoDeskRequest } from '../client';
 import {
 	downloadZohoDeskFile,
 	makeZohoDeskRequest,
+	resolveZohoDeskCallRegion,
 	withZohoDeskAuth,
 } from '../client';
 import type { ZohoDeskContext } from '../index';
@@ -39,8 +40,14 @@ export async function zohoDeskCall<I extends InputSchema, O extends z.ZodType>(
 ): Promise<z.output<O>> {
 	const input = spec.input.parse(raw ?? {});
 	const req = spec.toRequest(input);
-	const body = await withZohoDeskAuth(ctx, req, (token, orgId) =>
-		makeZohoDeskRequest(token, ctx.options.region, req, orgId),
+	// One read for the org lookup and the call, so they can't go to
+	// different data centers.
+	const region = await resolveZohoDeskCallRegion(ctx);
+	const body = await withZohoDeskAuth(
+		ctx,
+		req,
+		(token, orgId) => makeZohoDeskRequest(token, region, req, orgId),
+		{ region },
 	);
 	const result = spec.output.parse(body ?? spec.empty);
 	await spec.sync?.(result, input);
@@ -65,8 +72,12 @@ export async function zohoDeskDownload<
 ): Promise<z.output<O>> {
 	const input = spec.input.parse(raw ?? {});
 	const req = spec.toRequest(input);
-	const file = await withZohoDeskAuth(ctx, req, (token, orgId) =>
-		downloadZohoDeskFile(token, ctx.options.region, req, orgId),
+	const region = await resolveZohoDeskCallRegion(ctx);
+	const file = await withZohoDeskAuth(
+		ctx,
+		req,
+		(token, orgId) => downloadZohoDeskFile(token, region, req, orgId),
+		{ region },
 	);
 	const result = spec.output.parse(file);
 	await logEventFromContext(ctx, spec.event, input, 'completed');

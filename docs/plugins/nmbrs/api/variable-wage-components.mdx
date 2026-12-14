@@ -1,0 +1,410 @@
+---
+title: "Nmbrs API: Variable Wage Components"
+sidebarTitle: "Variable Wage Components"
+description: "Nmbrs API reference for Variable Wage Components: 5 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variableWageComponents.create`
+
+Create a employee variable wage component.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.variableWageComponents.create({
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	code: 3045,
+	value: 200,
+	comment: 'comment',
+	costCenterId: 'aa506564-d1db-4fa8-83dc-d68db4cfcd82',
+	costUnitId: 'd8ac6afb-2ac6-43bf-9880-2d382cdace43',
+	periodDetails: { year: 2021, period: 4 },
+	unprotectedMode: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `code` | `number` | Yes | — |
+| `value` | `number \| null` | Yes | — |
+| `comment` | `string \| null` | No | — |
+| `costCenterId` | `string \| null` | No | — |
+| `costUnitId` | `string \| null` | No | — |
+| `periodDetails` | `object` | No | — |
+| `unprotectedMode` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="periodDetails full type">
+
+```text
+{
+  year?: number,
+  period?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  variableWagecomponentId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMany
+
+`variableWageComponents.createMany`
+
+Create variable wage components for one or more employees of a company in a single call. The request holds a list of employees. Each employee entry contains employeeId, periodDetails (year and period), and wageComponentItems. Every wage component in that list is created for the same period, taken from periodDetails. Every employee must belong to the company in the path. Limits: - employees and each wageComponentItems list must contain at least 1 entry. - The total number of wage components across all employees must not exceed 100. A request above this limit is rejected with 400 and nothing is created. The same employeeId may appear in more than one employee entry, for example to create components in two different periods. Each entry is processed independently and in request order. Each wage component follows the same business rules as POST /api/employees/&#123;employeeId&#125;/variablewagecomponent. If the employee entry fails (employee not found in the company, or invalid period), no component is created for that entry. The error is returned on the employee result and repeated on each of its wage component items. The response is 207 Multi-Status. results holds one entry per employee entry (in request order, identified by employeeIndex). Each entry holds one outcome per wage component in wageComponentItems (identified by index and the optional client-supplied reference). A created item returns variableWagecomponentId. A failed item returns error. A failed item or employee entry does not prevent the other items or entries from being processed. Partial success is possible. The whole request is rejected with 400 (and nothing is created) when the body cannot be parsed, a list is missing or empty, the 100-component limit is exceeded, or an employee entry or wage component item does not match its schema.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.variableWageComponents.createMany({
+	companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c',
+	employees: [{
+		employeeId: 'b0e78c8f-8c8b-4410-8293-9239e39d9e17',
+		periodDetails: { year: 2026, period: 10 },
+		wageComponentItems: [{
+			reference: 'overtime-2026-10-001',
+			code: 3045,
+			value: 250,
+			comment: 'Overtime October',
+			costCenterId: 'aa506564-d1db-4fa8-83dc-d68db4cfcd82',
+			costUnitId: 'd8ac6afb-2ac6-43bf-9880-2d382cdace43',
+		}, {
+			reference: 'travel-2026-10-001',
+			code: 3050,
+			value: 82.4,
+			comment: null,
+			costCenterId: null,
+			costUnitId: 'd8ac6afb-2ac6-43bf-9880-2d382cdace43',
+		}],
+	}, {
+		employeeId: '3c2a41d5-8f0e-4d6b-9a57-1e0f2b7c9d44',
+		periodDetails: { year: 2026, period: 7 },
+		wageComponentItems: [{
+			reference: 'bonus-2026-07-001',
+			code: 3060,
+			value: 500,
+			comment: 'Project bonus July',
+			costCenterId: 'aa506564-d1db-4fa8-83dc-d68db4cfcd82',
+			costUnitId: null,
+		}, {
+			reference: null,
+			code: 3045,
+			value: 120,
+			comment: null,
+			costCenterId: null,
+			costUnitId: null,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `employees` | `object[]` | Yes | Employee entries to process. Each entry is employeeId, periodDetails, and wageComponentItems. Minimum 1 entry. |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  employeeId: string,
+  periodDetails: {
+    year?: number,
+    period?: number
+  },
+  wageComponentItems: {
+    reference?: string | null,
+    code: number,
+    value: number | null,
+    comment?: string | null,
+    costCenterId?: string | null,
+    costUnitId?: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  totalCount?: number | null,
+  successCount?: number | null,
+  failureCount?: number | null,
+  results?: {
+    employeeIndex?: number | null,
+    employeeId?: string | null,
+    error?: {
+      type?: string | null,
+      httpStatus?: number | null,
+      code?: number | null,
+      title?: string | null,
+      detail?: string | null,
+      invalid-params?: {
+        name?: string | null,
+        reason?: string | null
+      }[] | null | null,
+      docUrl?: string | null
+    } | null | null,
+    wageComponentItems?: {
+      index?: number | null,
+      reference?: string | null | null,
+      status?: string | null,
+      httpStatus?: number | null,
+      variableWagecomponentId?: string | null | null,
+      error?: {
+        type?: string | null,
+        httpStatus?: number | null,
+        code?: number | null,
+        title?: string | null,
+        detail?: string | null,
+        invalid-params?: {
+          name?: string | null,
+          reason?: string | null
+        }[] | null | null,
+        docUrl?: string | null
+      } | null | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCompany
+
+`variableWageComponents.listCompany`
+
+Get variable wagecomponents for the chosen company.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.variableWageComponents.listCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `year` | `number` | No | Year of the search. If empty, returns the current year. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    variableWageComponentId?: string | null,
+    code?: number | null,
+    value?: number | null,
+    period?: {
+      year?: number | null,
+      period?: number | null
+    } | null,
+    createdAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmployees
+
+`variableWageComponents.listEmployees`
+
+Get variable wagecomponents from all employees for a given period.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.variableWageComponents.listEmployees({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+| `period` | `number` | No | Period of the search (use together with the year). If empty, returns the current period. |
+| `year` | `number` | No | Year of the search (use together with the period). If empty, returns the current period. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    variablewagecomponents?: {
+      variableWageComponentId?: string | null,
+      code?: number | null,
+      value?: number | null,
+      comment?: string | null | null,
+      costCenterId?: string | null | null,
+      costUnitId?: string | null | null,
+      createdAt?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`variableWageComponents.update`
+
+Update variable wage component for a specific employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.variableWageComponents.update({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', variableWagecomponentId: 'April payroll' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `variableWagecomponentId` | `string \| null` | Yes | — |
+| `code` | `number \| null` | No | — |
+| `value` | `number \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `costCenterId` | `string \| null` | No | — |
+| `costUnitId` | `string \| null` | No | — |
+| `periodDetails` | `object` | No | If no period is specified, it will be added to the current period. |
+
+<AccordionGroup>
+<Accordion title="periodDetails full type">
+
+```text
+{
+  period?: {
+    year?: number,
+    period?: number
+  },
+  unprotectedMode?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  variableWagecomponentId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

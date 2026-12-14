@@ -1,0 +1,66 @@
+---
+title: "Phrase Strings API: Automation Events"
+sidebarTitle: "Automation Events"
+description: "Phrase Strings API reference for Automation Events: 1 `phrase.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`automationEvents.list`
+
+Returns the run history across all automations in the account, newest-first. Use `automation_id` to narrow results to a single automation. Use `project_id` or `project_ids` to narrow by project. For feature availability, see Jobs (Strings) (https://support.phrase.com/hc/en-us/articles/5784100517788-Jobs-Strings).
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.automationEvents.list({ account_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `automation_id` | `string` | No | Filter events to a single automation by its ID. |
+| `state` | `success \| failure \| in_progress` | No | Filter events by outcome state. Unrecognized values are ignored. |
+| `triggered_by` | `manual \| schedule \| upload \| upload_batch` | No | Filter events by what triggered the automation run. Unrecognized values are ignored. |
+| `project_id` | `string` | No | Filter events by project ID. Accepts a single ID or a comma-separated list of IDs. |
+| `project_ids` | `string[]` | No | Filter events by one or more project IDs. |
+| `created_after` | `string` | No | Return only events created after this ISO 8601 timestamp. Returns 400 if the value is not a valid date-time. |
+| `created_before` | `string` | No | Return only events created before this ISO 8601 timestamp. Returns 400 if the value is not a valid date-time. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  automation_id?: string | null,
+  state?: string | null,
+  triggered_by?: string | null,
+  created_at?: string | null,
+  jobs_created?: number | null,
+  job_ids?: string[] | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  details?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,276 @@
+---
+title: "Mailcoach API: Templates"
+sidebarTitle: "Templates"
+description: "Mailcoach API reference for Templates: 5 `mailcoach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailcoach API reference](/plugins/mailcoach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Create a campaign template using HTML and optional editor data.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.templates.create({ name: 'Newsletter template', html: '<html><body>[[[content]]]</body></html>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `html` | `string` | No | — |
+| `structured_html` | `JsonValue` | No | — |
+
+structured_html is editor-specific and has no editor-independent schema; omit it unless required by the chosen editor.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  html?: string,
+  structured_html?: JsonValue | null,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete a campaign template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.templates.delete({ templateUuid: '11ce123b-57c4-429b-9840-c79f8047d8aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateUuid` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`templates.get`
+
+Get a campaign template by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.templates.get({ templateUuid: '11ce123b-57c4-429b-9840-c79f8047d8aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  html?: string,
+  structured_html?: JsonValue | null,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+List campaign templates with name search, sorting, and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.templates.list({
+	query: {
+		filter: { search: 'newsletter' },
+		sort: '-updated_at',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `next` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter?: {
+    search: string
+  },
+  sort?: name | -name | updated_at | -updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  html?: string,
+  structured_html?: JsonValue | null,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Update a campaign template; include its required name.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailcoach.api.templates.update({
+	templateUuid: '11ce123b-57c4-429b-9840-c79f8047d8aa',
+	body: { name: 'Newsletter template', html: '<html><body>[[[content]]]</body></html>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateUuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Include name along with the content to update.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  html?: string,
+  structured_html?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  html?: string,
+  structured_html?: JsonValue | null,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

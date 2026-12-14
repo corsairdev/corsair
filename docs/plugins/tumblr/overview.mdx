@@ -1,0 +1,152 @@
+---
+title: "Tumblr plugin"
+sidebarTitle: "Overview"
+description: "Read blogs and posts, publish NPF content, and manage social activity."
+---
+
+Use **Tumblr** through Corsair: one client, typed API calls.
+
+Use a registered Tumblr Consumer Key for public reads. Connect OAuth for private reads, publishing, social actions and community operations. The OAuth scopes are basic, write, and offline_access.
+Send post IDs as decimal strings when they exceed JavaScript’s safe integer range. Tumblr includes id_string on post records. Use that string as the ID when reusing a post.
+Use offset or timestamps to page through available lists. Tumblr’s _links object supplies the next request where supported. New posts default to published. For private editing, set state to draft.
+
+**What you get:**
+
+- 47 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/tumblr better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/tumblr better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/tumblr better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/tumblr better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { tumblr } from '@corsair-dev/tumblr';
+
+export const corsair = createCorsair({
+	plugins: [
+		tumblr({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Tumblr API key before the first call: `pnpm corsair setup --plugin=tumblr --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+tumblr({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Tumblr OAuth app.
+
+```ts
+tumblr({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'tumblr',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read published blog posts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tumblr.api.posts.list({ 'blog-identifier': 'staff.tumblr.com', limit: 20, npf: true });
+```
+
+
+**Create a text draft**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.tumblr.api.posts.create({
+	'blog-identifier': 'staff.tumblr.com',
+	content: [{ type: 'text', text: 'Hello world!' }],
+	state: 'draft',
+});
+```
+
+
+See the full list on the [API](/plugins/tumblr/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/tumblr/api">
+    Every `tumblr.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

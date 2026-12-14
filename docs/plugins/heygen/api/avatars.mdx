@@ -1,0 +1,1229 @@
+---
+title: "HeyGen API: Avatars"
+sidebarTitle: "Avatars"
+description: "HeyGen API reference for Avatars: 26 `heygen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyGen API reference](/plugins/heygen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLooks
+
+`avatars.addLooks`
+
+Add up to 4 image look variations to an existing photo avatar group
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatars.addLooks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `image_keys` | `string[]` | Yes | — |
+| `name` | `string` | No | — |
+| `generation_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  generation_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addMotion
+
+`avatars.addMotion`
+
+Animate a still photo avatar into a moving lifelike motion avatar
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatars.addMotion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkLookStatus
+
+`avatars.checkLookStatus`
+
+Monitor the generation status/progress of photo avatar looks
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.checkLookStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  generation_id?: string,
+  status?: string,
+  image_url_list?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`avatars.create`
+
+Create a new avatar from a prompt, digital twin video, or photo
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatars.create({});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  type: prompt,
+  name: string,
+  prompt: string,
+  reference_images?: (
+    {
+      type: url,
+      url: string
+    } | {
+      type: asset_id,
+      asset_id: string
+    } | {
+      type: base64,
+      media_type: string,
+      data: string
+    }
+  )[],
+  avatar_group_id?: string | null,
+  avatar_id?: string | null
+} | {
+  type: digital_twin,
+  name: string,
+  file: {
+    type: url,
+    url: string
+  } | {
+    type: asset_id,
+    asset_id: string
+  } | {
+    type: base64,
+    media_type: string,
+    data: string
+  },
+  avatar_group_id?: string | null
+} | {
+  type: photo,
+  name: string,
+  file: {
+    type: url,
+    url: string
+  } | {
+    type: asset_id,
+    asset_id: string
+  } | {
+    type: base64,
+    media_type: string,
+    data: string
+  },
+  avatar_group_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_item: {
+    id: string,
+    name: string,
+    avatar_type: studio_avatar | digital_twin | photo_avatar,
+    group_id?: string | null,
+    preview_image_url?: string | null,
+    preview_video_url?: string | null,
+    gender?: string | null,
+    tags?: string[] | null,
+    default_voice_id?: string | null,
+    supported_api_engines?: string[] | null,
+    image_width?: number | null,
+    image_height?: number | null,
+    preferred_orientation?: portrait | landscape | square | null,
+    status?: processing | pending_consent | failed | completed | null,
+    error?: {
+      code: string,
+      message: string
+    } | null
+  } | null,
+  avatar_group: {
+    id: string,
+    name: string,
+    created_at: number,
+    looks_count: number,
+    preview_image_url?: string | null,
+    preview_video_url?: string | null,
+    gender?: string | null,
+    default_voice_id?: string | null,
+    consent_status?: string | null,
+    status?: processing | pending_consent | failed | completed | null,
+    error?: {
+      code: string,
+      message: string
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConsent
+
+`avatars.createConsent`
+
+Start the consent verification flow required for a custom avatar group
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatars.createConsent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `reroute_url` | `string \| null` | No | — |
+| `consent_text` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_group: {
+    id: string,
+    name: string,
+    created_at: number,
+    looks_count: number,
+    preview_image_url?: string | null,
+    preview_video_url?: string | null,
+    gender?: string | null,
+    default_voice_id?: string | null,
+    consent_status?: string | null,
+    status?: processing | pending_consent | failed | completed | null,
+    error?: {
+      code: string,
+      message: string
+    } | null
+  },
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPhotoGroup
+
+`avatars.createPhotoGroup`
+
+Create an avatar group for AI-generated and user-uploaded photos
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatars.createPhotoGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `image_key` | `string` | Yes | — |
+| `generation_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  image_url?: string,
+  name?: string,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteGroup
+
+`avatars.deleteGroup`
+
+Permanently delete an avatar group by ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.avatars.deleteGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLook
+
+`avatars.deleteLook`
+
+Permanently delete a photo avatar or digital twin look
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.avatars.deleteLook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `look_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePhoto
+
+`avatars.deletePhoto`
+
+Delete a photo avatar by ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.avatars.deletePhoto({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+---
+
+## deletePhotoGroup
+
+`avatars.deletePhotoGroup`
+
+Delete a photo avatar group by ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.avatars.deletePhotoGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+---
+
+## deleteTalkingPhoto
+
+`avatars.deleteTalkingPhoto`
+
+Permanently delete a specific talking photo resource
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.avatars.deleteTalkingPhoto({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `talking_photo_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+---
+
+## generatePhotos
+
+`avatars.generatePhotos`
+
+Generate AI avatar photos based on text prompts and attributes
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatars.generatePhotos({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `age` | `string` | Yes | — |
+| `gender` | `string` | Yes | — |
+| `ethnicity` | `string` | Yes | — |
+| `orientation` | `string` | Yes | — |
+| `pose` | `string` | Yes | — |
+| `style` | `string` | Yes | — |
+| `appearance` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  generation_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`avatars.getDetails`
+
+Retrieve comprehensive details, display properties, and preview media for an avatar
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.getDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroup
+
+`avatars.getGroup`
+
+Retrieve details for a specific avatar group
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.getGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  created_at: number,
+  looks_count: number,
+  preview_image_url?: string | null,
+  preview_video_url?: string | null,
+  gender?: string | null,
+  default_voice_id?: string | null,
+  consent_status?: string | null,
+  status?: processing | pending_consent | failed | completed | null,
+  error?: {
+    code: string,
+    message: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLook
+
+`avatars.getLook`
+
+Retrieve details for a specific avatar look
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.getLook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `look_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  avatar_type: studio_avatar | digital_twin | photo_avatar,
+  group_id?: string | null,
+  preview_image_url?: string | null,
+  preview_video_url?: string | null,
+  gender?: string | null,
+  tags?: string[] | null,
+  default_voice_id?: string | null,
+  supported_api_engines?: string[] | null,
+  image_width?: number | null,
+  image_height?: number | null,
+  preferred_orientation?: portrait | landscape | square | null,
+  status?: processing | pending_consent | failed | completed | null,
+  error?: {
+    code: string,
+    message: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhotoDetails
+
+`avatars.getPhotoDetails`
+
+Retrieve comprehensive metadata and configuration for a photo avatar/look
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.getPhotoDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrainingStatus
+
+`avatars.getTrainingStatus`
+
+Monitor the training progress of a photo avatar training job
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.getTrainingStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`avatars.list`
+
+Retrieve a list of available public and private avatars with pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownership` | `public \| private` | No | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_token` | `string \| null` | Yes | — |
+
+
+
+---
+
+## listGroupAvatars
+
+`avatars.listGroupAvatars`
+
+Retrieve all avatars within a specific avatar group
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.listGroupAvatars({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_list: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`avatars.listGroups`
+
+Retrieve a list of all avatar groups in the account
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.listGroups({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_group_list: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLooks
+
+`avatars.listLooks`
+
+Retrieve a paginated list of avatar looks (outfits, poses, styles)
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.listLooks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | No | — |
+| `avatar_type` | `studio_avatar \| digital_twin \| photo_avatar` | No | — |
+| `ownership` | `public \| private` | No | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_token` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  avatar_type: studio_avatar | digital_twin | photo_avatar,
+  group_id?: string | null,
+  preview_image_url?: string | null,
+  preview_video_url?: string | null,
+  gender?: string | null,
+  tags?: string[] | null,
+  default_voice_id?: string | null,
+  supported_api_engines?: string[] | null,
+  image_width?: number | null,
+  image_height?: number | null,
+  preferred_orientation?: portrait | landscape | square | null,
+  status?: processing | pending_consent | failed | completed | null,
+  error?: {
+    code: string,
+    message: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTalkingPhotos
+
+`avatars.listTalkingPhotos`
+
+Retrieve a list of existing interactive talking photo projects
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.listTalkingPhotos({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `Record<string, any>[]` | Yes | — |
+
+
+
+---
+
+## searchPublicGroups
+
+`avatars.searchPublicGroups`
+
+Search public avatar groups with filters and pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.avatars.searchPublicGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar_group_list: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLook
+
+`avatars.updateLook`
+
+Rename a photo avatar or digital twin look
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatars.updateLook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `look_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  avatar_type: studio_avatar | digital_twin | photo_avatar,
+  group_id?: string | null,
+  preview_image_url?: string | null,
+  preview_video_url?: string | null,
+  gender?: string | null,
+  tags?: string[] | null,
+  default_voice_id?: string | null,
+  supported_api_engines?: string[] | null,
+  image_width?: number | null,
+  image_height?: number | null,
+  preferred_orientation?: portrait | landscape | square | null,
+  status?: processing | pending_consent | failed | completed | null,
+  error?: {
+    code: string,
+    message: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadTalkingPhoto
+
+`avatars.uploadTalkingPhoto`
+
+Create an interactive talking photo from an uploaded JPEG/PNG binary image
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatars.uploadTalkingPhoto({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageBase64` | `string` | Yes | — |
+| `contentType` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  talking_photo_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upscale
+
+`avatars.upscale`
+
+Enhance the resolution and quality of an existing motion avatar
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.avatars.upscale({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `any \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

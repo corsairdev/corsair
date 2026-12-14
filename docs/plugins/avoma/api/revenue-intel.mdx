@@ -1,0 +1,105 @@
+---
+title: "Avoma API: Revenue Intel"
+sidebarTitle: "Revenue Intel"
+description: "Avoma API reference for Revenue Intel: 2 `avoma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avoma API reference](/plugins/avoma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTimeline
+
+`revenueIntel.getTimeline`
+
+Get aggregated timeline engagement metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.revenueIntel.getTimeline({ object_type: 'opportunity', start_at: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_type` | `opportunity \| account \| contact \| lead` | Yes | Type of CRM entity to query |
+| `crm_entity_id` | `string` | No | External ID of the specific CRM entity to filter by (e.g., Salesforce Opportunity ID) |
+| `start_at` | `string` | Yes | Start date for timeline data (ISO 8601 format, e.g., 2024-01-01T00:00:00Z) |
+| `end_at` | `string` | No | End date for timeline data (defaults to current time if not provided) |
+| `date_interval` | `day \| week \| month` | No | Time interval for data aggregation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_rep_time_meeting` | `(string \| number)[][] \| null` | No | Time series of rep meeting time (non-calls) |
+| `time_series_rep_meetings_not_recorded` | `(string \| number)[][] \| null` | No | Count of unrecorded rep meetings |
+| `time_series_rep_all_meetings_count` | `(string \| number)[][] \| null` | No | Total count of rep meetings |
+| `total_rep_time_call` | `(string \| number)[][] \| null` | No | Time series of rep call time |
+| `time_series_rep_calls_not_recorded` | `(string \| number)[][] \| null` | No | Count of unrecorded rep calls |
+| `time_series_rep_all_calls_count` | `(string \| number)[][] \| null` | No | Total count of rep calls |
+| `total_customer_time_meeting` | `(string \| number)[][] \| null` | No | Time series of customer meeting time |
+| `total_customer_time_call` | `(string \| number)[][] \| null` | No | Time series of customer call time |
+| `total_customer_email_sent` | `(string \| number)[][] \| null` | No | Count of emails sent by customers |
+| `total_rep_email_sent` | `(string \| number)[][] \| null` | No | Count of emails sent by reps |
+
+
+
+---
+
+## listTimelineDetails
+
+`revenueIntel.listTimelineDetails`
+
+Get detailed engagement records with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.revenueIntel.listTimelineDetails({ object_type: 'opportunity', start_at: '2026-04-09T10:00:00Z', type: 'meeting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_type` | `opportunity \| account \| contact \| lead` | Yes | Type of CRM entity to query |
+| `crm_entity_id` | `string` | No | External ID of the specific CRM entity to filter by |
+| `start_at` | `string` | Yes | Start date for timeline data |
+| `end_at` | `string` | No | End date for timeline data (defaults to current time) |
+| `type` | `meeting \| call \| email` | Yes | Type of engagement to retrieve |
+| `email` | `string` | No | Filter by specific participant email address |
+| `host` | `rep \| customer` | No | Filter by engagement host (rep or customer initiated) |
+| `page` | `number` | No | Page number for pagination |
+| `page_size` | `number` | No | Number of records per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records |
+| `next` | `string \| null \| null` | No | URL for next page |
+| `previous` | `string \| null \| null` | No | URL for previous page |
+| `total_duration` | `number \| null` | No | Total duration of all recordings in seconds |
+| `results` | `object[] \| null` | No | Array of engagement records (format varies by object_type) |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

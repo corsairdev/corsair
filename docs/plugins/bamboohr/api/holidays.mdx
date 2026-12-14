@@ -1,0 +1,612 @@
+---
+title: "BambooHR API: Holidays"
+sidebarTitle: "Holidays"
+description: "BambooHR API reference for Holidays: 8 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`holidays.create`
+
+Creates a company holiday. The body may be fully-specified or carry a globalHolidayUuid that seeds name, dates, and countries from the global catalog entry; partner-supplied values override the catalog defaults. OAuth Scopes: holidays.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.holidays.create({
+	audience: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `globalHolidayUuid` | `string \| null` | No | UUID of a global catalog entry. When supplied, the server seeds name, startDate, endDate, and countryCodes from the catalog entry; partner-supplied values override the catalog defaults. |
+| `name` | `string \| null` | No | The name of the holiday. Required when globalHolidayUuid is not supplied. 1-255 characters. |
+| `startDate` | `string \| null` | No | The start date of the holiday. Required when globalHolidayUuid is not supplied. |
+| `endDate` | `string \| null` | No | The end date of the holiday. Null means a single-day holiday. Must be greater than or equal to startDate. |
+| `isPublic` | `boolean` | No | Whether the holiday is visible to all employees on calendars, independent of audience. Defaults to true. |
+| `countryCodes` | `string[] \| null` | No | Country filter as ISO 3166-1 alpha-2 codes. An empty array means no country filter. When omitted on a catalog-referenced create, the catalog entry's country is used. |
+| `audience` | `object` | Yes | Defines which employees a company holiday applies to |
+| `holidayPay` | `object \| null` | No | Pay treatment for the holiday. Null means no special pay handling. |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  mode?: ALL_EMPLOYEES | FILTERED | SPECIFIC_EMPLOYEES,
+  filterListValueIds?: number[],
+  specificEmployeeIds?: number[],
+  additionalEmployeeIds?: number[],
+  exemptEmployeeIds?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="holidayPay full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the holiday |
+| `name` | `string \| null` | No | The name of the holiday |
+| `startDate` | `string \| null` | No | The start date of the holiday |
+| `endDate` | `string \| null \| null` | No | The end date of the holiday. Null for single-day holidays. |
+| `isPublic` | `boolean \| null` | No | Whether the holiday is visible to all employees on calendars, independent of audience |
+| `countryCodes` | `string[] \| null` | No | Country filter as ISO 3166-1 alpha-2 codes. Empty means no country filter. |
+| `audience` | `object \| null` | No | Defines which employees a company holiday applies to |
+| `holidayPay` | `object \| null` | No | Pay treatment for the holiday. Null means no special pay handling. |
+| `globalHolidayUuid` | `string \| null \| null` | No | UUID of the global catalog entry this holiday was sourced from. Null for custom holidays. |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the holiday was created |
+| `updatedAt` | `string \| null` | No | ISO 8601 timestamp when the holiday was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the holiday was soft-deleted. Null for active holidays. |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  mode?: string | null,
+  filterListValueIds?: number[] | null,
+  specificEmployeeIds?: number[] | null,
+  additionalEmployeeIds?: number[] | null,
+  exemptEmployeeIds?: number[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="holidayPay full type">
+
+```text
+{
+} | null | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`holidays.createMany`
+
+Creates multiple company holidays in one synchronous call. Each record follows the single-create semantics: it may be fully-specified or carry a globalHolidayUuid that seeds name, dates, and countries from the global catalog entry (mix-and-match within the same request). Records are processed in request order. OAuth Scopes: holidays.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.holidays.createMany({
+	body: [{
+		audience: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `atomic` | `boolean` | No | When true, the entire batch is committed in a single transaction and any per-record failure aborts the whole request with a 422 (no records are created). When false, each record commits independently and failures are reported per record in a 207 response. Accepted values: true/false, 1/0, yes/no, on/off. |
+| `returnRecords` | `boolean` | No | When true, each entry in the response records array also includes the full created company holiday under the record key. Accepted values: true/false, 1/0, yes/no, on/off. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  globalHolidayUuid?: string | null,
+  name?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  isPublic?: boolean,
+  countryCodes?: string[] | null,
+  audience: {
+    mode?: ALL_EMPLOYEES | FILTERED | SPECIFIC_EMPLOYEES,
+    filterListValueIds?: number[],
+    specificEmployeeIds?: number[],
+    additionalEmployeeIds?: number[],
+    exemptEmployeeIds?: number[]
+  },
+  holidayPay?: {
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Overall batch outcome |
+| `operation` | `string \| null` | No | Operation type for this bulk request |
+| `totalRequested` | `number \| null` | No | Total number of records in the request |
+| `totalProcessed` | `number \| null` | No | Total number of records created successfully |
+| `failed` | `number \| null` | No | Total number of records that failed |
+| `errors` | `object[] \| null` | No | Per-record problem-details style errors |
+| `records` | `object[] \| null` | No | Per-record success results, in request order |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  recordIndex?: number | null,
+  type?: string | null,
+  title?: string | null,
+  status?: number | null,
+  detail?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  httpStatus?: number | null,
+  record?: {
+    id?: number | null,
+    name?: string | null,
+    startDate?: string | null,
+    endDate?: string | null | null,
+    isPublic?: boolean | null,
+    countryCodes?: string[] | null,
+    audience?: {
+      mode?: string | null,
+      filterListValueIds?: number[] | null,
+      specificEmployeeIds?: number[] | null,
+      additionalEmployeeIds?: number[] | null,
+      exemptEmployeeIds?: number[] | null
+    } | null,
+    holidayPay?: {
+    } | null | null | null,
+    globalHolidayUuid?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    deletedAt?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`holidays.delete`
+
+Soft-deletes a company holiday and removes its audience, pay, and country sub-rows. Idempotent: deleting a missing or already-deleted holiday also returns 204. OAuth Scopes: holidays.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.holidays.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The company holiday ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`holidays.get`
+
+Gets a company holiday by ID. OAuth Scopes: holidays
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.holidays.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The company holiday ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the holiday |
+| `name` | `string \| null` | No | The name of the holiday |
+| `startDate` | `string \| null` | No | The start date of the holiday |
+| `endDate` | `string \| null \| null` | No | The end date of the holiday. Null for single-day holidays. |
+| `isPublic` | `boolean \| null` | No | Whether the holiday is visible to all employees on calendars, independent of audience |
+| `countryCodes` | `string[] \| null` | No | Country filter as ISO 3166-1 alpha-2 codes. Empty means no country filter. |
+| `audience` | `object \| null` | No | Defines which employees a company holiday applies to |
+| `holidayPay` | `object \| null` | No | Pay treatment for the holiday. Null means no special pay handling. |
+| `globalHolidayUuid` | `string \| null \| null` | No | UUID of the global catalog entry this holiday was sourced from. Null for custom holidays. |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the holiday was created |
+| `updatedAt` | `string \| null` | No | ISO 8601 timestamp when the holiday was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the holiday was soft-deleted. Null for active holidays. |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  mode?: string | null,
+  filterListValueIds?: number[] | null,
+  specificEmployeeIds?: number[] | null,
+  additionalEmployeeIds?: number[] | null,
+  exemptEmployeeIds?: number[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="holidayPay full type">
+
+```text
+{
+} | null | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCatalogItem
+
+`holidays.getCatalogItem`
+
+Gets a global holiday catalog entry by UUID. OAuth Scopes: holidays
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.holidays.getCatalogItem({ uuid: 'a61bb180-2214-4cf4-99c4-4c40771aeef4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The catalog entry UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The catalog entry UUID. Use it to seed a company holiday from this catalog entry. |
+| `name` | `string \| null` | No | The holiday name |
+| `type` | `string \| null` | No | The holiday type |
+| `startDate` | `string \| null` | No | The start date of the holiday |
+| `endDate` | `string \| null \| null` | No | The end date of the holiday. Null for single-day catalog entries. |
+| `countryCode` | `string \| null` | No | ISO 3166-1 alpha-2 country code |
+| `source` | `string \| null` | No | The upstream catalog source |
+
+
+
+---
+
+## list
+
+`holidays.list`
+
+Returns a paginated list of active company holidays. Soft-deleted holidays are never returned. Supports OData filtering via `filter`, sorting via `orderBy`, field projection via `select`, and page-based pagination. OAuth Scopes: holidays
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.holidays.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData filter expression applied to company holidays. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and` (combine clauses). Not supported: `or`, `not`, parenthesized grouping. Filterable fields: `name`, `startDate`, `endDate`, `isPublic`, `globalHolidayUuid`. Examples: `startDate ge '2026-01-01'`, `isPublic eq true and endDate ne null`. |
+| `orderBy` | `string` | No | Comma-separated list of sort terms, each a field optionally followed by `asc` or `desc`. Allowed sort fields: `name`, `startDate`, `endDate`, `createdAt`, `updatedAt`. |
+| `select` | `string` | No | Comma-separated list of properties to include in each returned holiday. Reduces payload size. Example: `id,name,startDate`. |
+| `page` | `number` | No | The page number to retrieve. |
+| `pageSize` | `number` | No | The number of items to return per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of company holidays |
+| `meta` | `object \| null` | No | Pagination metadata. |
+| `_links` | `object \| null` | No | Pagination links. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  startDate?: string | null,
+  endDate?: string | null | null,
+  isPublic?: boolean | null,
+  countryCodes?: string[] | null,
+  audience?: {
+    mode?: string | null,
+    filterListValueIds?: number[] | null,
+    specificEmployeeIds?: number[] | null,
+    additionalEmployeeIds?: number[] | null,
+    exemptEmployeeIds?: number[] | null
+  } | null,
+  holidayPay?: {
+  } | null | null | null,
+  globalHolidayUuid?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCatalog
+
+`holidays.listCatalog`
+
+Lists entries in the global holiday catalog. The catalog is read-only system reference data; use the returned uuid values to seed company holidays. OAuth Scopes: holidays
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.holidays.listCatalog({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | No | ISO 3166-1 alpha-2 country code. Filters the catalog to entries for the given country. |
+| `year` | `number` | No | Calendar year. Filters the catalog to entries whose startDate falls in the given year. |
+| `filter` | `string` | No | OData v4 filter expression. Supported fields: name, type, countryCode, startDate. Example: startDate ge '2026-01-01' and type eq 'PUBLIC' |
+| `orderBy` | `string` | No | Sort expression. Allowed fields: startDate, name, with optional asc/desc direction. |
+| `page` | `number` | No | Page number. |
+| `pageSize` | `number` | No | Page size. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Catalog holidays for the current page |
+| `_links` | `object \| null` | No | Pagination navigation links |
+| `meta` | `object \| null` | No | A response object that contains pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  startDate?: string | null,
+  endDate?: string | null | null,
+  countryCode?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+  } | null | null,
+  prev?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`holidays.update`
+
+Updates a company holiday with a JSON Merge Patch (RFC 7396) document. Only the fields present in the patch change; countryCodes, audience, and holidayPay replace their stored blocks wholesale when supplied. Send null for endDate to revert to a single-day holiday and null for holidayPay to clear the pay treatment. globalHolidayUuid is read-only and rejected if present. OAuth Scopes: holidays.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.holidays.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The company holiday ID. |
+| `name` | `string` | No | The name of the holiday. 1-255 characters. |
+| `startDate` | `string` | No | The start date of the holiday. |
+| `endDate` | `string \| null` | No | The end date of the holiday. Must be greater than or equal to startDate. Send null to clear it and revert to a single-day holiday. |
+| `isPublic` | `boolean` | No | Whether the holiday is visible to all employees on calendars, independent of audience. |
+| `countryCodes` | `string[]` | No | Country filter as ISO 3166-1 alpha-2 codes. Replaces the stored country filter wholesale; an empty array removes the filter. |
+| `audience` | `object` | No | Defines which employees a company holiday applies to |
+| `holidayPay` | `object \| null` | No | Pay treatment for the holiday. Replaces the stored pay block wholesale; send null to clear it (no special pay handling). |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  mode?: ALL_EMPLOYEES | FILTERED | SPECIFIC_EMPLOYEES,
+  filterListValueIds?: number[],
+  specificEmployeeIds?: number[],
+  additionalEmployeeIds?: number[],
+  exemptEmployeeIds?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="holidayPay full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the holiday |
+| `name` | `string \| null` | No | The name of the holiday |
+| `startDate` | `string \| null` | No | The start date of the holiday |
+| `endDate` | `string \| null \| null` | No | The end date of the holiday. Null for single-day holidays. |
+| `isPublic` | `boolean \| null` | No | Whether the holiday is visible to all employees on calendars, independent of audience |
+| `countryCodes` | `string[] \| null` | No | Country filter as ISO 3166-1 alpha-2 codes. Empty means no country filter. |
+| `audience` | `object \| null` | No | Defines which employees a company holiday applies to |
+| `holidayPay` | `object \| null` | No | Pay treatment for the holiday. Null means no special pay handling. |
+| `globalHolidayUuid` | `string \| null \| null` | No | UUID of the global catalog entry this holiday was sourced from. Null for custom holidays. |
+| `createdAt` | `string \| null` | No | ISO 8601 timestamp when the holiday was created |
+| `updatedAt` | `string \| null` | No | ISO 8601 timestamp when the holiday was last updated |
+| `deletedAt` | `string \| null \| null` | No | ISO 8601 timestamp when the holiday was soft-deleted. Null for active holidays. |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  mode?: string | null,
+  filterListValueIds?: number[] | null,
+  specificEmployeeIds?: number[] | null,
+  additionalEmployeeIds?: number[] | null,
+  exemptEmployeeIds?: number[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="holidayPay full type">
+
+```text
+{
+} | null | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

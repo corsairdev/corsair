@@ -1,0 +1,446 @@
+---
+title: "Mattermost API: Recaps"
+sidebarTitle: "Recaps"
+description: "Mattermost API reference for Recaps: 8 `mattermost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mattermost API reference](/plugins/mattermost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recaps.create`
+
+Create a new AI-powered recap for the specified channels. The recap will summarize unread messages in the selected channels, extracting highlights and action items. This creates a background job that processes the recap asynchronously. The recap is created for the authenticated user.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.recaps.create({
+	channel_ids: ['hawos4dqtby53pd64o4a4cmeoo'],
+	title: 'Create a channel recap',
+	agent_id: 'hawos4dqtby53pd64o4a4cmeoo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title for the recap |
+| `channel_ids` | `string[]` | Yes | List of channel IDs to include in the recap |
+| `agent_id` | `string` | Yes | ID of the AI agent to use for generating the recap |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  read_at?: number | null,
+  viewed_at?: number | null,
+  total_message_count?: number | null,
+  status?: string | null,
+  bot_id?: string | null,
+  channels?: {
+    id?: string | null,
+    recap_id?: string | null,
+    channel_id?: string | null,
+    channel_name?: string | null,
+    highlights?: string[] | null,
+    action_items?: string[] | null,
+    source_post_ids?: string[] | null,
+    create_at?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`recaps.delete`
+
+Delete a recap by its ID. Only the authenticated user who created the recap can delete it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mattermost.api.recaps.delete({ recap_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recap_id` | `string` | Yes | Recap GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`recaps.get`
+
+Get a recap by its ID, including all channel summaries. Only the authenticated user who created the recap can retrieve it.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.recaps.get({ recap_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recap_id` | `string` | Yes | Recap GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  read_at?: number | null,
+  viewed_at?: number | null,
+  total_message_count?: number | null,
+  status?: string | null,
+  bot_id?: string | null,
+  channels?: {
+    id?: string | null,
+    recap_id?: string | null,
+    channel_id?: string | null,
+    channel_name?: string | null,
+    highlights?: string[] | null,
+    action_items?: string[] | null,
+    source_post_ids?: string[] | null,
+    create_at?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLimitStatus
+
+`recaps.getLimitStatus`
+
+Get the current user's recap usage limits and status, including daily usage, effective limits, and cooldown information.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.recaps.getLimitStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  effective_limits?: {
+    max_recaps_per_day?: number | null,
+    max_scheduled_recaps?: number | null,
+    max_channels_per_recap?: number | null,
+    max_posts_per_recap?: number | null,
+    max_tokens_per_recap?: number | null,
+    max_posts_per_day?: number | null,
+    cooldown_minutes?: number | null,
+    source?: string | null,
+    source_id?: string | null
+  } | null,
+  daily?: {
+    used?: number | null,
+    limit?: number | null,
+    reset_at?: number | null
+  } | null,
+  cooldown?: {
+    is_active?: boolean | null,
+    available_at?: number | null,
+    retry_after_seconds?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForUser
+
+`recaps.listForUser`
+
+Get a paginated list of recaps created by the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.mattermost.api.recaps.listForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page to select. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  read_at?: number | null,
+  viewed_at?: number | null,
+  total_message_count?: number | null,
+  status?: string | null,
+  bot_id?: string | null,
+  channels?: {
+    id?: string | null,
+    recap_id?: string | null,
+    channel_id?: string | null,
+    channel_name?: string | null,
+    highlights?: string[] | null,
+    action_items?: string[] | null,
+    source_post_ids?: string[] | null,
+    create_at?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markRecapAsRead
+
+`recaps.markRecapAsRead`
+
+Mark a recap as read by the authenticated user. This updates the recap's read status and timestamp.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.recaps.markRecapAsRead({ recap_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recap_id` | `string` | Yes | Recap GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  read_at?: number | null,
+  viewed_at?: number | null,
+  total_message_count?: number | null,
+  status?: string | null,
+  bot_id?: string | null,
+  channels?: {
+    id?: string | null,
+    recap_id?: string | null,
+    channel_id?: string | null,
+    channel_name?: string | null,
+    highlights?: string[] | null,
+    action_items?: string[] | null,
+    source_post_ids?: string[] | null,
+    create_at?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markRecapsAsViewed
+
+`recaps.markRecapsAsViewed`
+
+Mark every not-yet-viewed completed or failed recap belonging to the authenticated user as viewed at the current time. Pending and processing recaps are not affected. Returns the IDs of the recaps that were updated. The server broadcasts a recap_updated WebSocket event for each affected recap. Typically called once when the recaps page is opened so the sidebar unread badge can be cleared in bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.recaps.markRecapsAsViewed({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  recap_ids?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## regenerateRecap
+
+`recaps.regenerateRecap`
+
+Regenerate a recap by its ID. This creates a new background job to regenerate the AI-powered recap with the latest messages from the specified channels.
+
+**Risk:** `write`
+
+```ts
+await corsair.mattermost.api.recaps.regenerateRecap({ recap_id: 'hawos4dqtby53pd64o4a4cmeoo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recap_id` | `string` | Yes | Recap GUID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  user_id?: string | null,
+  title?: string | null,
+  create_at?: number | null,
+  update_at?: number | null,
+  delete_at?: number | null,
+  read_at?: number | null,
+  viewed_at?: number | null,
+  total_message_count?: number | null,
+  status?: string | null,
+  bot_id?: string | null,
+  channels?: {
+    id?: string | null,
+    recap_id?: string | null,
+    channel_id?: string | null,
+    channel_name?: string | null,
+    highlights?: string[] | null,
+    action_items?: string[] | null,
+    source_post_ids?: string[] | null,
+    create_at?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

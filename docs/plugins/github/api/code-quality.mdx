@@ -1,0 +1,234 @@
+---
+title: "GitHub API: Code Quality"
+sidebarTitle: "Code Quality"
+description: "GitHub API reference for Code Quality: 4 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFinding
+
+`codeQuality.getFinding`
+
+Get a code quality finding. Gets a single code quality finding. GitHub App permission: code_quality (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeQuality.getFinding({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `finding_number` | `number \| string` | Yes | The number that identifies a finding. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| null` | No | The finding number. |
+| `state` | `open \| dismissed \| string \| null` | No | State of the code quality finding. |
+| `url` | `string \| null` | No | The REST API URL of the code quality finding resource. |
+| `rule` | `object \| null` | No | Code quality rule |
+| `location` | `object \| null` | No | Code quality file location |
+| `message` | `object \| null` | No | Code quality finding message |
+| `created_at` | `string \| null` | No | The time the code quality finding was created. |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  help?: string | null,
+  severity?: error | warning | note | none | string | null,
+  category?: none | maintainability | reliability | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  path?: string | null,
+  start_line?: number | null,
+  start_column?: number | null,
+  end_line?: number | null,
+  end_column?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  text?: string | null,
+  markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSetup
+
+`codeQuality.getSetup`
+
+Get a code quality setup configuration. Gets a code quality setup configuration. GitHub App permission: administration (write).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeQuality.getSetup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `configured \| not-configured \| string \| null` | No | Code quality setup has been configured or not. |
+| `languages` | `(csharp \| go \| java-kotlin \| javascript-typescript \| python \| ruby \| rust \| string \| null)[] \| null` | No | Languages to be analyzed. |
+| `runner_type` | `standard \| labeled \| string \| null \| null` | No | Runner type to be used. |
+| `runner_label` | `string \| null \| null` | No | Runner label to be used if the runner type is labeled. |
+| `updated_at` | `string \| null \| null` | No | Timestamp of latest configuration update. |
+| `schedule` | `weekly \| string \| null \| null` | No | The frequency of the periodic analysis. |
+| `ai_findings_option` | `disabled \| on_push \| string \| null \| null` | No | The AI findings configuration for the repository. |
+
+
+
+---
+
+## listFindingsForRepo
+
+`codeQuality.listFindingsForRepo`
+
+List code quality findings for a repository. Lists code quality findings for a repository. GitHub App permission: code_quality (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeQuality.listFindingsForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `state` | `open \| dismissed` | No | If specified, only code quality findings with this state will be returned. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    number?: number | null,
+    state?: open | dismissed | string | null,
+    url?: string | null,
+    rule?: {
+      id?: string | null,
+      title?: string | null,
+      description?: string | null,
+      help?: string | null,
+      severity?: error | warning | note | none | string | null,
+      category?: none | maintainability | reliability | string | null
+    } | null,
+    location?: {
+      path?: string | null,
+      start_line?: number | null,
+      start_column?: number | null,
+      end_line?: number | null,
+      end_column?: number | null
+    } | null,
+    message?: {
+      text?: string | null,
+      markdown?: string | null
+    } | null,
+    created_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSetup
+
+`codeQuality.updateSetup`
+
+Update a code quality setup configuration. Updates a code quality setup configuration. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeQuality.updateSetup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `state` | `configured \| not-configured` | No | The desired state of code quality setup. |
+| `runner_type` | `standard \| labeled` | No | Runner type to be used. |
+| `runner_label` | `string \| null` | No | Runner label to be used if the runner type is labeled. |
+| `languages` | `(csharp \| go \| java-kotlin \| javascript-typescript \| python \| ruby)[]` | No | Languages to be analyzed. |
+| `ai_findings_option` | `disabled \| on_push` | No | Whether AI findings run for Code Quality on this repository. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  run_id?: number | null,
+  run_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

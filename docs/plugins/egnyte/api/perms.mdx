@@ -1,0 +1,107 @@
+---
+title: "Egnyte API: Perms"
+sidebarTitle: "Perms"
+description: "Egnyte API reference for Perms: 3 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`perms.create`
+
+Set Folder Permissions (v2).
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.perms.create({ path: 'Shared/Documents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Full path to the folder (e.g., Shared/Documents). Do not include a leading slash. Forward slashes within the value are part of the path. |
+| `userPerms` | `Record<string, None \| Nav \| Viewer Only \| Viewer \| Editor \| Full \| Owner>` | No | Map of username to permission level. |
+| `groupPerms` | `Record<string, None \| Nav \| Viewer Only \| Viewer \| Editor \| Full \| Owner>` | No | Map of group name to permission level. |
+| `inheritsPermissions` | `boolean` | No | Whether this folder should inherit permissions from its parent. Only include when changing inheritance status. |
+| `keepParentPermissions` | `boolean` | No | Only valid when inheritsPermissions is false. When setting inheritsPermissions to false, whether to copy currently inherited permissions to this folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`perms.get`
+
+Get Folder Permissions (v2).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.perms.get({ path: 'Shared/Documents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Full path to the folder (e.g., Shared/Documents). Do not include a leading slash. Forward slashes within the value are part of the path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userPerms` | `Record<string, string> \| null` | No | Map of username to permission level. |
+| `groupPerms` | `Record<string, string> \| null` | No | Map of group name to permission level. |
+| `inheritsPermissions` | `boolean \| null` | No | Whether this folder inherits permissions from its parent. |
+
+
+
+---
+
+## user.get
+
+`perms.user.get`
+
+Get Effective Permissions for a User.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.perms.user.get({ username: 'egnytedev', folder: '/Shared/Documents' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username to get effective permissions for. |
+| `folder` | `string` | Yes | Absolute path to the folder (e.g., /Shared/Documents). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission` | `string \| null` | No | The permission level assigned to a user or group. |
+
+
+
+---
+

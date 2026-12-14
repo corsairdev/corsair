@@ -1,0 +1,403 @@
+---
+title: "Zoho Analytics API: Formulas"
+sidebarTitle: "Formulas"
+description: "Zoho Analytics API reference for Formulas: 7 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAggregate
+
+`formulas.addAggregate`
+
+Add Aggregate Formula.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.formulas.addAggregate({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	CONFIG: { formulaName: 'Zylker Orders', expression: 'SUM(Amount)' },
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `CONFIG` | `object` | Yes | Configuration that defines the aggregate formula to be created. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  formulaName: string,
+  expression: string,
+  description?: string,
+  synonyms?: string[],
+  columnPriority?: 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the identity of the newly created aggregate formula. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  formulaId?: string | null,
+  formulaName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAggregate
+
+`formulas.deleteAggregate`
+
+Delete Aggregate Formula.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoanalytics.api.formulas.deleteAggregate({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	formula_id: '3888833000000114027',
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `formula_id` | `string` | Yes | ID of the formula. |
+| `CONFIG` | `object` | No | Configuration that controls how the objects depending on the aggregate formula are handled during the deletion. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  deleteDependentViews?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## editAggregate
+
+`formulas.editAggregate`
+
+Edit Aggregate Formula.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.formulas.editAggregate({
+	workspace_id: '35130000001055707',
+	view_id: '35130000001055707',
+	formula_id: '3888833000000114027',
+	CONFIG: {},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+| `formula_id` | `string` | Yes | ID of the formula. |
+| `CONFIG` | `object` | Yes | Configuration that holds the attributes of the aggregate formula to be updated. At least one of `formulaName` or `expression` must be sent - a request carrying only `description`, `synonyms` or `columnPriority` is rejected. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  formulaName?: string,
+  expression?: string,
+  description?: string,
+  synonyms?: string[],
+  columnPriority?: 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoAnalytics accepted the call; it answered with no body. |
+
+
+
+---
+
+## getAggregateFormulaDependents
+
+`formulas.getAggregateFormulaDependents`
+
+Get Aggregate Formula Dependents.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.formulas.getAggregateFormulaDependents({ workspace_id: '35130000001055707', formula_id: '3888833000000114027', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `formula_id` | `string` | Yes | ID of the formula. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that groups the dependents of the aggregate formula by their kind, together with its source tables. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  childViews?: {
+    viewId?: string | null,
+    viewName?: string | null,
+    viewType?: string | null,
+    viewTypeId?: number | null
+  }[] | null,
+  parentTables?: {
+    viewId?: string | null,
+    viewName?: string | null,
+    viewType?: string | null,
+    viewTypeId?: number | null
+  }[] | null,
+  aggregateFormulas?: {
+    formulaId?: string | null,
+    formulaName?: string | null
+  }[] | null,
+  childDashboards?: {
+    viewId?: string | null,
+    viewName?: string | null,
+    viewType?: string | null,
+    viewTypeId?: number | null,
+    tabIds?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAggregateFormulaList
+
+`formulas.getAggregateFormulaList`
+
+Get Aggregate Formula.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.formulas.getAggregateFormulaList({ workspace_id: '35130000001055707', view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the list of aggregate formulas owned by the view. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aggregateFormulas?: {
+    formulaId?: string | null,
+    formulaName?: string | null,
+    expression?: string | null,
+    description?: string | null,
+    subtypeId?: number | null,
+    subtypeName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAggregateFormulasInWorkspace
+
+`formulas.getAggregateFormulasInWorkspace`
+
+Get Unified Metrics in Workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.formulas.getAggregateFormulasInWorkspace({ workspace_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the workspace-wide catalogue of aggregate formulas. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aggregateFormulas?: {
+    formulaId?: string | null,
+    formulaName?: string | null,
+    expression?: string | null,
+    description?: string | null,
+    subtypeId?: number | null,
+    subtype?: string | null,
+    tableId?: string | null,
+    tableName?: string | null,
+    createdBy?: string | null,
+    modifiedTime?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAggregateFormulaValue
+
+`formulas.getAggregateFormulaValue`
+
+Get Aggregate Formula Value.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.formulas.getAggregateFormulaValue({ workspace_id: '35130000001055707', formula_id: '3888833000000114027', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `formula_id` | `string` | Yes | ID of the formula. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the computed value of the aggregate formula. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  formulaId?: string | null,
+  formulaName?: string | null,
+  formulaValue?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,386 @@
+---
+title: "Vercel API: Envs"
+sidebarTitle: "Envs"
+description: "Vercel API reference for Envs: 5 `vercel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vercel API reference](/plugins/vercel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEnvVariable
+
+`envs.createEnvVariable`
+
+Add one or several environment variables to a project (key, value, type, target environments, optional Git branch). Variables that already exist are listed under failed unless upsert is true. Takes effect on the next deployment.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.envs.createEnvVariable({ idOrName: 'my-site', key: 'NEXT_PUBLIC_API_URL', value: 'https://api.example.com', type: 'encrypted', target: ['production', 'preview'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `key` | `string` | No | Variable name, e.g. DATABASE_URL. |
+| `value` | `string` | No | Variable value. Kept out of event logs and the local store. |
+| `type` | `encrypted \| sensitive \| plain \| system` | No | encrypted: stored encrypted, readable later with getEnvVariable. sensitive: write-only, its value can never be read back. plain: stored and shown in plain text. system: reserved for Vercel system variables. |
+| `target` | `(production \| preview \| development)[]` | No | Environments the variable applies to. Required unless customEnvironmentIds is given. |
+| `gitBranch` | `string \| null` | No | Limit the variable to one Git branch (target must be ["preview"]). |
+| `comment` | `string` | No | Note on what the variable is for. |
+| `customEnvironmentIds` | `string[]` | No | Custom environment ids (env_…) the variable applies to. |
+| `variables` | `object[]` | No | Several variables in one call, each with key, value, type and target. Use instead of the single-variable fields. |
+| `upsert` | `boolean` | No | Overwrite a variable that already exists with the same key and target instead of reporting it under failed. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key: string,
+  value: string,
+  type: encrypted | sensitive | plain | system,
+  target?: (production | preview | development)[],
+  gitBranch?: string | null,
+  comment?: string,
+  customEnvironmentIds?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `object \| object[] \| null` | No | — |
+| `failed` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  id?: string | null,
+  key: string,
+  type?: string | null,
+  value?: string | null,
+  target?: string[] | string | null,
+  gitBranch?: string | null,
+  comment?: string | null,
+  customEnvironmentIds?: string[] | null,
+  decrypted?: boolean | null,
+  system?: boolean | null,
+  visibility?: string | null,
+  configurationId?: string | null,
+  edgeConfigId?: string | null,
+  edgeConfigTokenId?: string | null,
+  contentHint?: Record<string, any> | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  createdBy?: string | null,
+  updatedBy?: string | null
+} | {
+  id?: string | null,
+  key: string,
+  type?: string | null,
+  value?: string | null,
+  target?: string[] | string | null,
+  gitBranch?: string | null,
+  comment?: string | null,
+  customEnvironmentIds?: string[] | null,
+  decrypted?: boolean | null,
+  system?: boolean | null,
+  visibility?: string | null,
+  configurationId?: string | null,
+  edgeConfigId?: string | null,
+  edgeConfigTokenId?: string | null,
+  contentHint?: Record<string, any> | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  createdBy?: string | null,
+  updatedBy?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  error: {
+    code?: string | null,
+    message?: string | null,
+    key?: string | null,
+    envVarKey?: string | null,
+    envVarId?: string | null,
+    gitBranch?: string | null,
+    action?: string | null,
+    link?: string | null,
+    project?: string | null,
+    target?: string[] | string | null
+  }
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEnvVariable
+
+`envs.deleteEnvVariable`
+
+Delete an environment variable by id. Its value is gone for good; deployments built after this no longer get it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vercel.api.envs.deleteEnvVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `id` | `string` | Yes | Environment variable id, as listed by getEnvVariables. |
+| `customEnvironmentId` | `string` | No | Custom environment (env_…) the variable belongs to, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `idOrName` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `removed` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="removed full type">
+
+```text
+{
+  id?: string | null,
+  key: string,
+  type?: string | null,
+  value?: string | null,
+  target?: string[] | string | null,
+  gitBranch?: string | null,
+  comment?: string | null,
+  customEnvironmentIds?: string[] | null,
+  decrypted?: boolean | null,
+  system?: boolean | null,
+  visibility?: string | null,
+  configurationId?: string | null,
+  edgeConfigId?: string | null,
+  edgeConfigTokenId?: string | null,
+  contentHint?: Record<string, any> | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  createdBy?: string | null,
+  updatedBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnvVariable
+
+`envs.getEnvVariable`
+
+Get one environment variable by id, including its DECRYPTED value (the secret itself) for encrypted and plain variables. Sensitive variables never return a value.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.envs.getEnvVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `id` | `string` | Yes | Environment variable id, as listed by getEnvVariables. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `key` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `target` | `string[] \| string \| null` | No | — |
+| `gitBranch` | `string \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `customEnvironmentIds` | `string[] \| null` | No | — |
+| `decrypted` | `boolean \| null` | No | — |
+| `system` | `boolean \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `configurationId` | `string \| null` | No | — |
+| `edgeConfigId` | `string \| null` | No | — |
+| `edgeConfigTokenId` | `string \| null` | No | — |
+| `contentHint` | `Record<string, any> \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | — |
+
+
+
+---
+
+## getEnvVariables
+
+`envs.getEnvVariables`
+
+List a project’s environment variables: key, type, targets, Git branch and id. Values of encrypted and sensitive variables come back encrypted (plain ones as is); use getEnvVariable to read one decrypted value.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.envs.getEnvVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `gitBranch` | `string` | No | Only variables for this Git branch (preview target). |
+| `customEnvironmentId` | `string` | No | Only variables of this custom environment (env_…). |
+| `customEnvironmentSlug` | `string` | No | Only variables of the custom environment with this slug. |
+| `source` | `string` | No | The source that is calling the endpoint (Vercel’s `source` parameter). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `envs` | `object[]` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `hiddenProductionEnvCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="envs full type">
+
+```text
+{
+  id?: string | null,
+  key: string,
+  type?: string | null,
+  value?: string | null,
+  target?: string[] | string | null,
+  gitBranch?: string | null,
+  comment?: string | null,
+  customEnvironmentIds?: string[] | null,
+  decrypted?: boolean | null,
+  system?: boolean | null,
+  visibility?: string | null,
+  configurationId?: string | null,
+  edgeConfigId?: string | null,
+  edgeConfigTokenId?: string | null,
+  contentHint?: Record<string, any> | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  createdBy?: string | null,
+  updatedBy?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number,
+  next?: number | null,
+  prev?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEnvVariable
+
+`envs.updateEnvVariable`
+
+Change an environment variable by id: its value, key, type, targets, Git branch or comment. Takes effect on the next deployment.
+
+**Risk:** `write`
+
+```ts
+await corsair.vercel.api.envs.updateEnvVariable({ idOrName: 'my-site', id: 'env_abc123', value: 'https://api2.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug to run against. Defaults to the connected team. |
+| `idOrName` | `string` | Yes | Project id (prj_…) or project name. |
+| `id` | `string` | Yes | Environment variable id, as listed by getEnvVariables. |
+| `key` | `string` | No | Variable name, e.g. DATABASE_URL. |
+| `value` | `string` | No | Variable value. Kept out of event logs and the local store. |
+| `type` | `encrypted \| sensitive \| plain \| system` | No | encrypted: stored encrypted, readable later with getEnvVariable. sensitive: write-only, its value can never be read back. plain: stored and shown in plain text. system: reserved for Vercel system variables. |
+| `target` | `(production \| preview \| development)[]` | No | Environments the variable applies to. An empty list removes all of them (e.g. to keep only customEnvironmentIds). |
+| `gitBranch` | `string \| null` | No | Git branch to limit the variable to. null removes the limit. |
+| `comment` | `string` | No | Note on what the variable is for. |
+| `customEnvironmentIds` | `string[]` | No | Custom environment ids (env_…). An empty list removes the variable from all of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `key` | `string` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `target` | `string[] \| string \| null` | No | — |
+| `gitBranch` | `string \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `customEnvironmentIds` | `string[] \| null` | No | — |
+| `decrypted` | `boolean \| null` | No | — |
+| `system` | `boolean \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `configurationId` | `string \| null` | No | — |
+| `edgeConfigId` | `string \| null` | No | — |
+| `edgeConfigTokenId` | `string \| null` | No | — |
+| `contentHint` | `Record<string, any> \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | — |
+
+
+
+---
+

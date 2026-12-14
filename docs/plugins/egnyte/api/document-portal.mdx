@@ -1,0 +1,136 @@
+---
+title: "Egnyte API: Document Portal"
+sidebarTitle: "Document Portal"
+description: "Egnyte API reference for Document Portal: 3 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## settings.get
+
+`documentPortal.settings.get`
+
+Get Document Portal Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.documentPortal.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceTypes` | `string[] \| null` | No | List of available workspace type strings configured for your domain |
+
+
+
+---
+
+## workspaces.create
+
+`documentPortal.workspaces.create`
+
+Create Workspace (POST /pubapi/v1/document-portal/workspaces).
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.documentPortal.workspaces.create({
+	name: 'Client documents',
+	status: 'ACTIVE',
+	type: 'Client',
+	workspaceParentFolderId: '4abfdc36-2a1b-44b4-8792-01bf43c0d0f9',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Workspace name; also used as the folder name when creating a blank workspace or workspace from a template. |
+| `status` | `ACTIVE \| INACTIVE` | Yes | Workspace status |
+| `type` | `string` | Yes | Workspace type; must match one of the workspace types from Get Document Portal Settings (e.g. "Client", "Vendor"). |
+| `workspaceFolderId` | `string` | No | Folder ID (UUID) to convert to a workspace. Required for "from existing folder" mode. Mutually exclusive with workspaceParentFolderId — providing both returns 400. |
+| `workspaceParentFolderId` | `string` | No | Parent folder ID (UUID) under which to create the workspace. Required for "blank workspace" and "from template" modes. Mutually exclusive with workspaceFolderId — providing both returns 400. |
+| `workspaceTemplateId` | `string` | No | Template folder ID (UUID) to use for workspace creation. Required for "from template" mode. Must be combined with workspaceParentFolderId — providing without workspaceParentFolderId returns 400. |
+| `variables` | `object[]` | No | Permission template variables for dynamic permission assignment. Used only when creating from a template (workspaceTemplateId provided). |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string,
+  value?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier (UUID) of the newly created workspace |
+
+
+
+---
+
+## workspaces.list
+
+`documentPortal.workspaces.list`
+
+List Workspaces (GET /pubapi/v1/document-portal/workspaces).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.documentPortal.workspaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of workspaces |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  taskCount?: number | null,
+  creator?: {
+    id?: number | null,
+    username?: string | null,
+    email?: string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

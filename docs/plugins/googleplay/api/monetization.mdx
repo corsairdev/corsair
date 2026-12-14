@@ -1,0 +1,2171 @@
+---
+title: "Google Play API: Monetization"
+sidebarTitle: "Monetization"
+description: "Google Play API reference for Monetization: 15 `googleplay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Play API reference](/plugins/googleplay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convertRegionPrices
+
+`monetization.convertRegionPrices`
+
+Calculates the region prices, using today's exchange rate and country-specific pricing patterns, based on the price in the request for a set of regions.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.monetization.convertRegionPrices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  productTaxCategoryCode?: string,
+  price?: {
+    units?: string,
+    currencyCode?: string,
+    nanos?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regionVersion` | `object \| null` | No | — |
+| `convertedRegionPrices` | `object \| null` | No | — |
+| `convertedOtherRegionsPrice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="regionVersion full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="convertedRegionPrices full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="convertedOtherRegionsPrice full type">
+
+```text
+{
+  eurPrice?: {
+    units?: string | null,
+    currencyCode?: string | null,
+    nanos?: number | null
+  } | null,
+  usdPrice?: {
+    units?: string | null,
+    currencyCode?: string | null,
+    nanos?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oneTimeProducts.batchGet
+
+`monetization.oneTimeProducts.batchGet`
+
+Reads one or more one-time products.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.monetization.oneTimeProducts.batchGet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `productIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oneTimeProducts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="oneTimeProducts full type">
+
+```text
+(
+  {
+    productId?: string | null,
+    offerTags?: (
+      {
+        tag?: string | null
+      } | null
+    )[] | null,
+    listings?: (
+      {
+        title?: string | null,
+        languageCode?: string | null,
+        description?: string | null
+      } | null
+    )[] | null,
+    purchaseOptions?: (
+      {
+        buyOption?: {
+          legacyCompatible?: boolean | null,
+          multiQuantityEnabled?: boolean | null
+        } | null,
+        regionalPricingAndAvailabilityConfigs?: (
+          {
+            regionCode?: string | null,
+            price?: {
+              units?: string | null,
+              currencyCode?: string | null,
+              nanos?: number | null
+            } | null,
+            availability?: string | null
+          } | null
+        )[] | null,
+        purchaseOptionId?: string | null,
+        state?: string | null,
+        newRegionsConfig?: {
+          usdPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          eurPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          availability?: string | null
+        } | null,
+        rentOption?: {
+          expirationPeriod?: string | null,
+          rentalPeriod?: string | null
+        } | null,
+        offerTags?: (
+          {
+            tag?: string | null
+          } | null
+        )[] | null,
+        taxAndComplianceSettings?: {
+          withdrawalRightType?: string | null
+        } | null
+      } | null
+    )[] | null,
+    regionsVersion?: {
+      version?: string | null
+    } | null,
+    taxAndComplianceSettings?: {
+      regionalProductAgeRatingInfos?: (
+        {
+          regionCode?: string | null,
+          productAgeRatingTier?: string | null
+        } | null
+      )[] | null,
+      productTaxCategoryCode?: string | null,
+      isTokenizedDigitalAsset?: boolean | null,
+      regionalTaxConfigs?: (
+        {
+          regionCode?: string | null,
+          streamingTaxType?: string | null,
+          taxTier?: string | null,
+          eligibleForStreamingServiceTaxRate?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    packageName?: string | null,
+    restrictedPaymentCountries?: {
+      regionCodes?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oneTimeProducts.batchUpdate
+
+`monetization.oneTimeProducts.batchUpdate`
+
+Creates or updates one or more one-time products.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleplay.api.monetization.oneTimeProducts.batchUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requests: {
+    updateMask: string,
+    oneTimeProduct: {
+      productId: string,
+      offerTags?: {
+        tag?: string
+      }[],
+      listings: {
+        title: string,
+        languageCode: string,
+        description: string
+      }[],
+      purchaseOptions: {
+        buyOption?: {
+          legacyCompatible?: boolean,
+          multiQuantityEnabled?: boolean
+        },
+        regionalPricingAndAvailabilityConfigs?: {
+          regionCode: string,
+          price?: {
+            units?: string,
+            currencyCode?: string,
+            nanos?: number
+          },
+          availability?: AVAILABILITY_UNSPECIFIED | AVAILABLE | NO_LONGER_AVAILABLE | AVAILABLE_IF_RELEASED | AVAILABLE_FOR_OFFERS_ONLY
+        }[],
+        purchaseOptionId: string,
+        newRegionsConfig?: {
+          usdPrice: {
+            units?: string,
+            currencyCode?: string,
+            nanos?: number
+          },
+          eurPrice: {
+            units?: string,
+            currencyCode?: string,
+            nanos?: number
+          },
+          availability: AVAILABILITY_UNSPECIFIED | AVAILABLE | NO_LONGER_AVAILABLE
+        },
+        rentOption?: {
+          expirationPeriod?: string,
+          rentalPeriod: string
+        },
+        offerTags?: {
+          tag?: string
+        }[],
+        taxAndComplianceSettings?: {
+          withdrawalRightType?: WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED | WITHDRAWAL_RIGHT_DIGITAL_CONTENT | WITHDRAWAL_RIGHT_SERVICE
+        }
+      }[],
+      taxAndComplianceSettings?: {
+        regionalProductAgeRatingInfos?: {
+          regionCode?: string,
+          productAgeRatingTier?: PRODUCT_AGE_RATING_TIER_UNKNOWN | PRODUCT_AGE_RATING_TIER_EVERYONE | PRODUCT_AGE_RATING_TIER_THIRTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_SIXTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_EIGHTEEN_AND_ABOVE
+        }[],
+        productTaxCategoryCode?: string,
+        isTokenizedDigitalAsset?: boolean,
+        regionalTaxConfigs?: {
+          regionCode: string,
+          streamingTaxType?: STREAMING_TAX_TYPE_UNSPECIFIED | STREAMING_TAX_TYPE_TELCO_VIDEO_RENTAL | STREAMING_TAX_TYPE_TELCO_VIDEO_SALES | STREAMING_TAX_TYPE_TELCO_VIDEO_MULTI_CHANNEL | STREAMING_TAX_TYPE_TELCO_AUDIO_RENTAL | STREAMING_TAX_TYPE_TELCO_AUDIO_SALES | STREAMING_TAX_TYPE_TELCO_AUDIO_MULTI_CHANNEL,
+          taxTier?: TAX_TIER_UNSPECIFIED | TAX_TIER_BOOKS_1 | TAX_TIER_NEWS_1 | TAX_TIER_NEWS_2 | TAX_TIER_MUSIC_OR_AUDIO_1 | TAX_TIER_LIVE_OR_BROADCAST_1,
+          eligibleForStreamingServiceTaxRate?: boolean
+        }[]
+      },
+      packageName: string,
+      restrictedPaymentCountries?: {
+        regionCodes: string[]
+      }
+    },
+    allowMissing?: boolean,
+    latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT,
+    regionsVersion: {
+      version: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oneTimeProducts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="oneTimeProducts full type">
+
+```text
+(
+  {
+    productId?: string | null,
+    offerTags?: (
+      {
+        tag?: string | null
+      } | null
+    )[] | null,
+    listings?: (
+      {
+        title?: string | null,
+        languageCode?: string | null,
+        description?: string | null
+      } | null
+    )[] | null,
+    purchaseOptions?: (
+      {
+        buyOption?: {
+          legacyCompatible?: boolean | null,
+          multiQuantityEnabled?: boolean | null
+        } | null,
+        regionalPricingAndAvailabilityConfigs?: (
+          {
+            regionCode?: string | null,
+            price?: {
+              units?: string | null,
+              currencyCode?: string | null,
+              nanos?: number | null
+            } | null,
+            availability?: string | null
+          } | null
+        )[] | null,
+        purchaseOptionId?: string | null,
+        state?: string | null,
+        newRegionsConfig?: {
+          usdPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          eurPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          availability?: string | null
+        } | null,
+        rentOption?: {
+          expirationPeriod?: string | null,
+          rentalPeriod?: string | null
+        } | null,
+        offerTags?: (
+          {
+            tag?: string | null
+          } | null
+        )[] | null,
+        taxAndComplianceSettings?: {
+          withdrawalRightType?: string | null
+        } | null
+      } | null
+    )[] | null,
+    regionsVersion?: {
+      version?: string | null
+    } | null,
+    taxAndComplianceSettings?: {
+      regionalProductAgeRatingInfos?: (
+        {
+          regionCode?: string | null,
+          productAgeRatingTier?: string | null
+        } | null
+      )[] | null,
+      productTaxCategoryCode?: string | null,
+      isTokenizedDigitalAsset?: boolean | null,
+      regionalTaxConfigs?: (
+        {
+          regionCode?: string | null,
+          streamingTaxType?: string | null,
+          taxTier?: string | null,
+          eligibleForStreamingServiceTaxRate?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    packageName?: string | null,
+    restrictedPaymentCountries?: {
+      regionCodes?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oneTimeProducts.delete
+
+`monetization.oneTimeProducts.delete`
+
+Deletes a one-time product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.monetization.oneTimeProducts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latencyTolerance` | `PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED \| PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE \| PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT` | No | — |
+| `packageName` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## oneTimeProducts.deleteMany
+
+`monetization.oneTimeProducts.deleteMany`
+
+Deletes one or more one-time products.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.monetization.oneTimeProducts.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requests: {
+    packageName: string,
+    latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT,
+    productId: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## oneTimeProducts.get
+
+`monetization.oneTimeProducts.get`
+
+Reads a single one-time product.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.monetization.oneTimeProducts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| null` | No | — |
+| `offerTags` | `object[] \| null` | No | — |
+| `listings` | `object[] \| null` | No | — |
+| `purchaseOptions` | `object[] \| null` | No | — |
+| `regionsVersion` | `object \| null` | No | — |
+| `taxAndComplianceSettings` | `object \| null` | No | — |
+| `packageName` | `string \| null` | No | — |
+| `restrictedPaymentCountries` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offerTags full type">
+
+```text
+(
+  {
+    tag?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="listings full type">
+
+```text
+(
+  {
+    title?: string | null,
+    languageCode?: string | null,
+    description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="purchaseOptions full type">
+
+```text
+(
+  {
+    buyOption?: {
+      legacyCompatible?: boolean | null,
+      multiQuantityEnabled?: boolean | null
+    } | null,
+    regionalPricingAndAvailabilityConfigs?: (
+      {
+        regionCode?: string | null,
+        price?: {
+          units?: string | null,
+          currencyCode?: string | null,
+          nanos?: number | null
+        } | null,
+        availability?: string | null
+      } | null
+    )[] | null,
+    purchaseOptionId?: string | null,
+    state?: string | null,
+    newRegionsConfig?: {
+      usdPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      eurPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      availability?: string | null
+    } | null,
+    rentOption?: {
+      expirationPeriod?: string | null,
+      rentalPeriod?: string | null
+    } | null,
+    offerTags?: (
+      {
+        tag?: string | null
+      } | null
+    )[] | null,
+    taxAndComplianceSettings?: {
+      withdrawalRightType?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="regionsVersion full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxAndComplianceSettings full type">
+
+```text
+{
+  regionalProductAgeRatingInfos?: (
+    {
+      regionCode?: string | null,
+      productAgeRatingTier?: string | null
+    } | null
+  )[] | null,
+  productTaxCategoryCode?: string | null,
+  isTokenizedDigitalAsset?: boolean | null,
+  regionalTaxConfigs?: (
+    {
+      regionCode?: string | null,
+      streamingTaxType?: string | null,
+      taxTier?: string | null,
+      eligibleForStreamingServiceTaxRate?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="restrictedPaymentCountries full type">
+
+```text
+{
+  regionCodes?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oneTimeProducts.list
+
+`monetization.oneTimeProducts.list`
+
+Lists all one-time products under a given app.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.monetization.oneTimeProducts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `oneTimeProducts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="oneTimeProducts full type">
+
+```text
+(
+  {
+    productId?: string | null,
+    offerTags?: (
+      {
+        tag?: string | null
+      } | null
+    )[] | null,
+    listings?: (
+      {
+        title?: string | null,
+        languageCode?: string | null,
+        description?: string | null
+      } | null
+    )[] | null,
+    purchaseOptions?: (
+      {
+        buyOption?: {
+          legacyCompatible?: boolean | null,
+          multiQuantityEnabled?: boolean | null
+        } | null,
+        regionalPricingAndAvailabilityConfigs?: (
+          {
+            regionCode?: string | null,
+            price?: {
+              units?: string | null,
+              currencyCode?: string | null,
+              nanos?: number | null
+            } | null,
+            availability?: string | null
+          } | null
+        )[] | null,
+        purchaseOptionId?: string | null,
+        state?: string | null,
+        newRegionsConfig?: {
+          usdPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          eurPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          availability?: string | null
+        } | null,
+        rentOption?: {
+          expirationPeriod?: string | null,
+          rentalPeriod?: string | null
+        } | null,
+        offerTags?: (
+          {
+            tag?: string | null
+          } | null
+        )[] | null,
+        taxAndComplianceSettings?: {
+          withdrawalRightType?: string | null
+        } | null
+      } | null
+    )[] | null,
+    regionsVersion?: {
+      version?: string | null
+    } | null,
+    taxAndComplianceSettings?: {
+      regionalProductAgeRatingInfos?: (
+        {
+          regionCode?: string | null,
+          productAgeRatingTier?: string | null
+        } | null
+      )[] | null,
+      productTaxCategoryCode?: string | null,
+      isTokenizedDigitalAsset?: boolean | null,
+      regionalTaxConfigs?: (
+        {
+          regionCode?: string | null,
+          streamingTaxType?: string | null,
+          taxTier?: string | null,
+          eligibleForStreamingServiceTaxRate?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    packageName?: string | null,
+    restrictedPaymentCountries?: {
+      regionCodes?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oneTimeProducts.patch
+
+`monetization.oneTimeProducts.patch`
+
+Creates or updates a one-time product.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleplay.api.monetization.oneTimeProducts.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `regionsVersion.version` | `string` | Yes | — |
+| `latencyTolerance` | `PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED \| PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE \| PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT` | No | — |
+| `allowMissing` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  productId: string,
+  offerTags?: {
+    tag?: string
+  }[],
+  listings: {
+    title: string,
+    languageCode: string,
+    description: string
+  }[],
+  purchaseOptions: {
+    buyOption?: {
+      legacyCompatible?: boolean,
+      multiQuantityEnabled?: boolean
+    },
+    regionalPricingAndAvailabilityConfigs?: {
+      regionCode: string,
+      price?: {
+        units?: string,
+        currencyCode?: string,
+        nanos?: number
+      },
+      availability?: AVAILABILITY_UNSPECIFIED | AVAILABLE | NO_LONGER_AVAILABLE | AVAILABLE_IF_RELEASED | AVAILABLE_FOR_OFFERS_ONLY
+    }[],
+    purchaseOptionId: string,
+    newRegionsConfig?: {
+      usdPrice: {
+        units?: string,
+        currencyCode?: string,
+        nanos?: number
+      },
+      eurPrice: {
+        units?: string,
+        currencyCode?: string,
+        nanos?: number
+      },
+      availability: AVAILABILITY_UNSPECIFIED | AVAILABLE | NO_LONGER_AVAILABLE
+    },
+    rentOption?: {
+      expirationPeriod?: string,
+      rentalPeriod: string
+    },
+    offerTags?: {
+      tag?: string
+    }[],
+    taxAndComplianceSettings?: {
+      withdrawalRightType?: WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED | WITHDRAWAL_RIGHT_DIGITAL_CONTENT | WITHDRAWAL_RIGHT_SERVICE
+    }
+  }[],
+  taxAndComplianceSettings?: {
+    regionalProductAgeRatingInfos?: {
+      regionCode?: string,
+      productAgeRatingTier?: PRODUCT_AGE_RATING_TIER_UNKNOWN | PRODUCT_AGE_RATING_TIER_EVERYONE | PRODUCT_AGE_RATING_TIER_THIRTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_SIXTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_EIGHTEEN_AND_ABOVE
+    }[],
+    productTaxCategoryCode?: string,
+    isTokenizedDigitalAsset?: boolean,
+    regionalTaxConfigs?: {
+      regionCode: string,
+      streamingTaxType?: STREAMING_TAX_TYPE_UNSPECIFIED | STREAMING_TAX_TYPE_TELCO_VIDEO_RENTAL | STREAMING_TAX_TYPE_TELCO_VIDEO_SALES | STREAMING_TAX_TYPE_TELCO_VIDEO_MULTI_CHANNEL | STREAMING_TAX_TYPE_TELCO_AUDIO_RENTAL | STREAMING_TAX_TYPE_TELCO_AUDIO_SALES | STREAMING_TAX_TYPE_TELCO_AUDIO_MULTI_CHANNEL,
+      taxTier?: TAX_TIER_UNSPECIFIED | TAX_TIER_BOOKS_1 | TAX_TIER_NEWS_1 | TAX_TIER_NEWS_2 | TAX_TIER_MUSIC_OR_AUDIO_1 | TAX_TIER_LIVE_OR_BROADCAST_1,
+      eligibleForStreamingServiceTaxRate?: boolean
+    }[]
+  },
+  packageName: string,
+  restrictedPaymentCountries?: {
+    regionCodes: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| null` | No | — |
+| `offerTags` | `object[] \| null` | No | — |
+| `listings` | `object[] \| null` | No | — |
+| `purchaseOptions` | `object[] \| null` | No | — |
+| `regionsVersion` | `object \| null` | No | — |
+| `taxAndComplianceSettings` | `object \| null` | No | — |
+| `packageName` | `string \| null` | No | — |
+| `restrictedPaymentCountries` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offerTags full type">
+
+```text
+(
+  {
+    tag?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="listings full type">
+
+```text
+(
+  {
+    title?: string | null,
+    languageCode?: string | null,
+    description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="purchaseOptions full type">
+
+```text
+(
+  {
+    buyOption?: {
+      legacyCompatible?: boolean | null,
+      multiQuantityEnabled?: boolean | null
+    } | null,
+    regionalPricingAndAvailabilityConfigs?: (
+      {
+        regionCode?: string | null,
+        price?: {
+          units?: string | null,
+          currencyCode?: string | null,
+          nanos?: number | null
+        } | null,
+        availability?: string | null
+      } | null
+    )[] | null,
+    purchaseOptionId?: string | null,
+    state?: string | null,
+    newRegionsConfig?: {
+      usdPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      eurPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      availability?: string | null
+    } | null,
+    rentOption?: {
+      expirationPeriod?: string | null,
+      rentalPeriod?: string | null
+    } | null,
+    offerTags?: (
+      {
+        tag?: string | null
+      } | null
+    )[] | null,
+    taxAndComplianceSettings?: {
+      withdrawalRightType?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="regionsVersion full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxAndComplianceSettings full type">
+
+```text
+{
+  regionalProductAgeRatingInfos?: (
+    {
+      regionCode?: string | null,
+      productAgeRatingTier?: string | null
+    } | null
+  )[] | null,
+  productTaxCategoryCode?: string | null,
+  isTokenizedDigitalAsset?: boolean | null,
+  regionalTaxConfigs?: (
+    {
+      regionCode?: string | null,
+      streamingTaxType?: string | null,
+      taxTier?: string | null,
+      eligibleForStreamingServiceTaxRate?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="restrictedPaymentCountries full type">
+
+```text
+{
+  regionCodes?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.batchGet
+
+`monetization.subscriptions.batchGet`
+
+Reads one or more subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.monetization.subscriptions.batchGet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productIds` | `string[]` | Yes | — |
+| `packageName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+(
+  {
+    listings?: (
+      {
+        title?: string | null,
+        benefits?: (string | null)[] | null,
+        languageCode?: string | null,
+        description?: string | null
+      } | null
+    )[] | null,
+    archived?: boolean | null,
+    taxAndComplianceSettings?: {
+      eeaWithdrawalRightType?: string | null,
+      productTaxCategoryCode?: string | null,
+      regionalProductAgeRatingInfos?: (
+        {
+          regionCode?: string | null,
+          productAgeRatingTier?: string | null
+        } | null
+      )[] | null,
+      taxRateInfoByRegionCode?: {
+      } | null,
+      isTokenizedDigitalAsset?: boolean | null
+    } | null,
+    packageName?: string | null,
+    productId?: string | null,
+    basePlans?: (
+      {
+        autoRenewingBasePlanType?: {
+          legacyCompatibleSubscriptionOfferId?: string | null,
+          legacyCompatible?: boolean | null,
+          prorationMode?: string | null,
+          resubscribeState?: string | null,
+          billingPeriodDuration?: string | null,
+          gracePeriodDuration?: string | null,
+          accountHoldDuration?: string | null
+        } | null,
+        basePlanId?: string | null,
+        otherRegionsConfig?: {
+          usdPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          eurPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          newSubscriberAvailability?: boolean | null
+        } | null,
+        state?: string | null,
+        regionalConfigs?: (
+          {
+            price?: {
+              units?: string | null,
+              currencyCode?: string | null,
+              nanos?: number | null
+            } | null,
+            regionCode?: string | null,
+            newSubscriberAvailability?: boolean | null
+          } | null
+        )[] | null,
+        transitionTargetConfig?: {
+          basePlanId?: string | null,
+          productId?: string | null
+        } | null,
+        prepaidBasePlanType?: {
+          timeExtension?: string | null,
+          billingPeriodDuration?: string | null
+        } | null,
+        offerTags?: (
+          {
+            tag?: string | null
+          } | null
+        )[] | null,
+        installmentsBasePlanType?: {
+          prorationMode?: string | null,
+          billingPeriodDuration?: string | null,
+          renewalType?: string | null,
+          gracePeriodDuration?: string | null,
+          accountHoldDuration?: string | null,
+          committedPaymentsCount?: number | null,
+          resubscribeState?: string | null
+        } | null
+      } | null
+    )[] | null,
+    restrictedPaymentCountries?: {
+      regionCodes?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.batchUpdate
+
+`monetization.subscriptions.batchUpdate`
+
+Updates a batch of subscriptions. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleplay.api.monetization.subscriptions.batchUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requests: {
+    subscription: {
+      listings: {
+        title: string,
+        benefits?: string[],
+        languageCode: string,
+        description?: string
+      }[],
+      taxAndComplianceSettings?: {
+        eeaWithdrawalRightType?: WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED | WITHDRAWAL_RIGHT_DIGITAL_CONTENT | WITHDRAWAL_RIGHT_SERVICE,
+        productTaxCategoryCode?: string,
+        regionalProductAgeRatingInfos?: {
+          regionCode?: string,
+          productAgeRatingTier?: PRODUCT_AGE_RATING_TIER_UNKNOWN | PRODUCT_AGE_RATING_TIER_EVERYONE | PRODUCT_AGE_RATING_TIER_THIRTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_SIXTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_EIGHTEEN_AND_ABOVE
+        }[],
+        taxRateInfoByRegionCode?: {
+        },
+        isTokenizedDigitalAsset?: boolean
+      },
+      packageName?: string,
+      productId?: string,
+      basePlans?: {
+        autoRenewingBasePlanType?: {
+          legacyCompatibleSubscriptionOfferId?: string,
+          legacyCompatible?: boolean,
+          prorationMode?: SUBSCRIPTION_PRORATION_MODE_UNSPECIFIED | SUBSCRIPTION_PRORATION_MODE_CHARGE_ON_NEXT_BILLING_DATE | SUBSCRIPTION_PRORATION_MODE_CHARGE_FULL_PRICE_IMMEDIATELY,
+          resubscribeState?: RESUBSCRIBE_STATE_UNSPECIFIED | RESUBSCRIBE_STATE_ACTIVE | RESUBSCRIBE_STATE_INACTIVE,
+          billingPeriodDuration: string,
+          gracePeriodDuration?: string,
+          accountHoldDuration?: string
+        },
+        basePlanId: string,
+        otherRegionsConfig?: {
+          usdPrice: {
+            units?: string,
+            currencyCode?: string,
+            nanos?: number
+          },
+          eurPrice: {
+            units?: string,
+            currencyCode?: string,
+            nanos?: number
+          },
+          newSubscriberAvailability?: boolean
+        },
+        regionalConfigs?: {
+          price?: {
+            units?: string,
+            currencyCode?: string,
+            nanos?: number
+          },
+          regionCode: string,
+          newSubscriberAvailability?: boolean
+        }[],
+        transitionTargetConfig?: {
+          basePlanId: string,
+          productId: string
+        },
+        prepaidBasePlanType?: {
+          timeExtension?: TIME_EXTENSION_UNSPECIFIED | TIME_EXTENSION_ACTIVE | TIME_EXTENSION_INACTIVE,
+          billingPeriodDuration: string
+        },
+        offerTags?: {
+          tag?: string
+        }[],
+        installmentsBasePlanType?: {
+          prorationMode?: SUBSCRIPTION_PRORATION_MODE_UNSPECIFIED | SUBSCRIPTION_PRORATION_MODE_CHARGE_ON_NEXT_BILLING_DATE | SUBSCRIPTION_PRORATION_MODE_CHARGE_FULL_PRICE_IMMEDIATELY,
+          billingPeriodDuration: string,
+          renewalType: RENEWAL_TYPE_UNSPECIFIED | RENEWAL_TYPE_RENEWS_WITHOUT_COMMITMENT | RENEWAL_TYPE_RENEWS_WITH_COMMITMENT,
+          gracePeriodDuration?: string,
+          accountHoldDuration?: string,
+          committedPaymentsCount: number,
+          resubscribeState?: RESUBSCRIBE_STATE_UNSPECIFIED | RESUBSCRIBE_STATE_ACTIVE | RESUBSCRIBE_STATE_INACTIVE
+        }
+      }[],
+      restrictedPaymentCountries?: {
+        regionCodes: string[]
+      }
+    },
+    allowMissing?: boolean,
+    updateMask: string,
+    regionsVersion: {
+      version: string
+    },
+    latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+(
+  {
+    listings?: (
+      {
+        title?: string | null,
+        benefits?: (string | null)[] | null,
+        languageCode?: string | null,
+        description?: string | null
+      } | null
+    )[] | null,
+    archived?: boolean | null,
+    taxAndComplianceSettings?: {
+      eeaWithdrawalRightType?: string | null,
+      productTaxCategoryCode?: string | null,
+      regionalProductAgeRatingInfos?: (
+        {
+          regionCode?: string | null,
+          productAgeRatingTier?: string | null
+        } | null
+      )[] | null,
+      taxRateInfoByRegionCode?: {
+      } | null,
+      isTokenizedDigitalAsset?: boolean | null
+    } | null,
+    packageName?: string | null,
+    productId?: string | null,
+    basePlans?: (
+      {
+        autoRenewingBasePlanType?: {
+          legacyCompatibleSubscriptionOfferId?: string | null,
+          legacyCompatible?: boolean | null,
+          prorationMode?: string | null,
+          resubscribeState?: string | null,
+          billingPeriodDuration?: string | null,
+          gracePeriodDuration?: string | null,
+          accountHoldDuration?: string | null
+        } | null,
+        basePlanId?: string | null,
+        otherRegionsConfig?: {
+          usdPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          eurPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          newSubscriberAvailability?: boolean | null
+        } | null,
+        state?: string | null,
+        regionalConfigs?: (
+          {
+            price?: {
+              units?: string | null,
+              currencyCode?: string | null,
+              nanos?: number | null
+            } | null,
+            regionCode?: string | null,
+            newSubscriberAvailability?: boolean | null
+          } | null
+        )[] | null,
+        transitionTargetConfig?: {
+          basePlanId?: string | null,
+          productId?: string | null
+        } | null,
+        prepaidBasePlanType?: {
+          timeExtension?: string | null,
+          billingPeriodDuration?: string | null
+        } | null,
+        offerTags?: (
+          {
+            tag?: string | null
+          } | null
+        )[] | null,
+        installmentsBasePlanType?: {
+          prorationMode?: string | null,
+          billingPeriodDuration?: string | null,
+          renewalType?: string | null,
+          gracePeriodDuration?: string | null,
+          accountHoldDuration?: string | null,
+          committedPaymentsCount?: number | null,
+          resubscribeState?: string | null
+        } | null
+      } | null
+    )[] | null,
+    restrictedPaymentCountries?: {
+      regionCodes?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.create
+
+`monetization.subscriptions.create`
+
+Creates a new subscription. Newly added base plans will remain in draft state until activated.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleplay.api.monetization.subscriptions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+| `regionsVersion.version` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listings: {
+    title: string,
+    benefits?: string[],
+    languageCode: string,
+    description?: string
+  }[],
+  taxAndComplianceSettings?: {
+    eeaWithdrawalRightType?: WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED | WITHDRAWAL_RIGHT_DIGITAL_CONTENT | WITHDRAWAL_RIGHT_SERVICE,
+    productTaxCategoryCode?: string,
+    regionalProductAgeRatingInfos?: {
+      regionCode?: string,
+      productAgeRatingTier?: PRODUCT_AGE_RATING_TIER_UNKNOWN | PRODUCT_AGE_RATING_TIER_EVERYONE | PRODUCT_AGE_RATING_TIER_THIRTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_SIXTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_EIGHTEEN_AND_ABOVE
+    }[],
+    taxRateInfoByRegionCode?: {
+    },
+    isTokenizedDigitalAsset?: boolean
+  },
+  packageName?: string,
+  productId?: string,
+  basePlans?: {
+    autoRenewingBasePlanType?: {
+      legacyCompatibleSubscriptionOfferId?: string,
+      legacyCompatible?: boolean,
+      prorationMode?: SUBSCRIPTION_PRORATION_MODE_UNSPECIFIED | SUBSCRIPTION_PRORATION_MODE_CHARGE_ON_NEXT_BILLING_DATE | SUBSCRIPTION_PRORATION_MODE_CHARGE_FULL_PRICE_IMMEDIATELY,
+      resubscribeState?: RESUBSCRIBE_STATE_UNSPECIFIED | RESUBSCRIBE_STATE_ACTIVE | RESUBSCRIBE_STATE_INACTIVE,
+      billingPeriodDuration: string,
+      gracePeriodDuration?: string,
+      accountHoldDuration?: string
+    },
+    basePlanId: string,
+    otherRegionsConfig?: {
+      usdPrice: {
+        units?: string,
+        currencyCode?: string,
+        nanos?: number
+      },
+      eurPrice: {
+        units?: string,
+        currencyCode?: string,
+        nanos?: number
+      },
+      newSubscriberAvailability?: boolean
+    },
+    regionalConfigs?: {
+      price?: {
+        units?: string,
+        currencyCode?: string,
+        nanos?: number
+      },
+      regionCode: string,
+      newSubscriberAvailability?: boolean
+    }[],
+    transitionTargetConfig?: {
+      basePlanId: string,
+      productId: string
+    },
+    prepaidBasePlanType?: {
+      timeExtension?: TIME_EXTENSION_UNSPECIFIED | TIME_EXTENSION_ACTIVE | TIME_EXTENSION_INACTIVE,
+      billingPeriodDuration: string
+    },
+    offerTags?: {
+      tag?: string
+    }[],
+    installmentsBasePlanType?: {
+      prorationMode?: SUBSCRIPTION_PRORATION_MODE_UNSPECIFIED | SUBSCRIPTION_PRORATION_MODE_CHARGE_ON_NEXT_BILLING_DATE | SUBSCRIPTION_PRORATION_MODE_CHARGE_FULL_PRICE_IMMEDIATELY,
+      billingPeriodDuration: string,
+      renewalType: RENEWAL_TYPE_UNSPECIFIED | RENEWAL_TYPE_RENEWS_WITHOUT_COMMITMENT | RENEWAL_TYPE_RENEWS_WITH_COMMITMENT,
+      gracePeriodDuration?: string,
+      accountHoldDuration?: string,
+      committedPaymentsCount: number,
+      resubscribeState?: RESUBSCRIBE_STATE_UNSPECIFIED | RESUBSCRIBE_STATE_ACTIVE | RESUBSCRIBE_STATE_INACTIVE
+    }
+  }[],
+  restrictedPaymentCountries?: {
+    regionCodes: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listings` | `object[] \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `taxAndComplianceSettings` | `object \| null` | No | — |
+| `packageName` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `basePlans` | `object[] \| null` | No | — |
+| `restrictedPaymentCountries` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="listings full type">
+
+```text
+(
+  {
+    title?: string | null,
+    benefits?: (string | null)[] | null,
+    languageCode?: string | null,
+    description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="taxAndComplianceSettings full type">
+
+```text
+{
+  eeaWithdrawalRightType?: string | null,
+  productTaxCategoryCode?: string | null,
+  regionalProductAgeRatingInfos?: (
+    {
+      regionCode?: string | null,
+      productAgeRatingTier?: string | null
+    } | null
+  )[] | null,
+  taxRateInfoByRegionCode?: {
+  } | null,
+  isTokenizedDigitalAsset?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="basePlans full type">
+
+```text
+(
+  {
+    autoRenewingBasePlanType?: {
+      legacyCompatibleSubscriptionOfferId?: string | null,
+      legacyCompatible?: boolean | null,
+      prorationMode?: string | null,
+      resubscribeState?: string | null,
+      billingPeriodDuration?: string | null,
+      gracePeriodDuration?: string | null,
+      accountHoldDuration?: string | null
+    } | null,
+    basePlanId?: string | null,
+    otherRegionsConfig?: {
+      usdPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      eurPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      newSubscriberAvailability?: boolean | null
+    } | null,
+    state?: string | null,
+    regionalConfigs?: (
+      {
+        price?: {
+          units?: string | null,
+          currencyCode?: string | null,
+          nanos?: number | null
+        } | null,
+        regionCode?: string | null,
+        newSubscriberAvailability?: boolean | null
+      } | null
+    )[] | null,
+    transitionTargetConfig?: {
+      basePlanId?: string | null,
+      productId?: string | null
+    } | null,
+    prepaidBasePlanType?: {
+      timeExtension?: string | null,
+      billingPeriodDuration?: string | null
+    } | null,
+    offerTags?: (
+      {
+        tag?: string | null
+      } | null
+    )[] | null,
+    installmentsBasePlanType?: {
+      prorationMode?: string | null,
+      billingPeriodDuration?: string | null,
+      renewalType?: string | null,
+      gracePeriodDuration?: string | null,
+      accountHoldDuration?: string | null,
+      committedPaymentsCount?: number | null,
+      resubscribeState?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="restrictedPaymentCountries full type">
+
+```text
+{
+  regionCodes?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.delete
+
+`monetization.subscriptions.delete`
+
+Deletes a subscription. A subscription can only be deleted if it has never had a base plan published.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.monetization.subscriptions.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## subscriptions.get
+
+`monetization.subscriptions.get`
+
+Reads a single subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.monetization.subscriptions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listings` | `object[] \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `taxAndComplianceSettings` | `object \| null` | No | — |
+| `packageName` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `basePlans` | `object[] \| null` | No | — |
+| `restrictedPaymentCountries` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="listings full type">
+
+```text
+(
+  {
+    title?: string | null,
+    benefits?: (string | null)[] | null,
+    languageCode?: string | null,
+    description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="taxAndComplianceSettings full type">
+
+```text
+{
+  eeaWithdrawalRightType?: string | null,
+  productTaxCategoryCode?: string | null,
+  regionalProductAgeRatingInfos?: (
+    {
+      regionCode?: string | null,
+      productAgeRatingTier?: string | null
+    } | null
+  )[] | null,
+  taxRateInfoByRegionCode?: {
+  } | null,
+  isTokenizedDigitalAsset?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="basePlans full type">
+
+```text
+(
+  {
+    autoRenewingBasePlanType?: {
+      legacyCompatibleSubscriptionOfferId?: string | null,
+      legacyCompatible?: boolean | null,
+      prorationMode?: string | null,
+      resubscribeState?: string | null,
+      billingPeriodDuration?: string | null,
+      gracePeriodDuration?: string | null,
+      accountHoldDuration?: string | null
+    } | null,
+    basePlanId?: string | null,
+    otherRegionsConfig?: {
+      usdPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      eurPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      newSubscriberAvailability?: boolean | null
+    } | null,
+    state?: string | null,
+    regionalConfigs?: (
+      {
+        price?: {
+          units?: string | null,
+          currencyCode?: string | null,
+          nanos?: number | null
+        } | null,
+        regionCode?: string | null,
+        newSubscriberAvailability?: boolean | null
+      } | null
+    )[] | null,
+    transitionTargetConfig?: {
+      basePlanId?: string | null,
+      productId?: string | null
+    } | null,
+    prepaidBasePlanType?: {
+      timeExtension?: string | null,
+      billingPeriodDuration?: string | null
+    } | null,
+    offerTags?: (
+      {
+        tag?: string | null
+      } | null
+    )[] | null,
+    installmentsBasePlanType?: {
+      prorationMode?: string | null,
+      billingPeriodDuration?: string | null,
+      renewalType?: string | null,
+      gracePeriodDuration?: string | null,
+      accountHoldDuration?: string | null,
+      committedPaymentsCount?: number | null,
+      resubscribeState?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="restrictedPaymentCountries full type">
+
+```text
+{
+  regionCodes?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.list
+
+`monetization.subscriptions.list`
+
+Lists all subscriptions under a given app.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.monetization.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `packageName` | `string` | Yes | — |
+| `showArchived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+(
+  {
+    listings?: (
+      {
+        title?: string | null,
+        benefits?: (string | null)[] | null,
+        languageCode?: string | null,
+        description?: string | null
+      } | null
+    )[] | null,
+    archived?: boolean | null,
+    taxAndComplianceSettings?: {
+      eeaWithdrawalRightType?: string | null,
+      productTaxCategoryCode?: string | null,
+      regionalProductAgeRatingInfos?: (
+        {
+          regionCode?: string | null,
+          productAgeRatingTier?: string | null
+        } | null
+      )[] | null,
+      taxRateInfoByRegionCode?: {
+      } | null,
+      isTokenizedDigitalAsset?: boolean | null
+    } | null,
+    packageName?: string | null,
+    productId?: string | null,
+    basePlans?: (
+      {
+        autoRenewingBasePlanType?: {
+          legacyCompatibleSubscriptionOfferId?: string | null,
+          legacyCompatible?: boolean | null,
+          prorationMode?: string | null,
+          resubscribeState?: string | null,
+          billingPeriodDuration?: string | null,
+          gracePeriodDuration?: string | null,
+          accountHoldDuration?: string | null
+        } | null,
+        basePlanId?: string | null,
+        otherRegionsConfig?: {
+          usdPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          eurPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          newSubscriberAvailability?: boolean | null
+        } | null,
+        state?: string | null,
+        regionalConfigs?: (
+          {
+            price?: {
+              units?: string | null,
+              currencyCode?: string | null,
+              nanos?: number | null
+            } | null,
+            regionCode?: string | null,
+            newSubscriberAvailability?: boolean | null
+          } | null
+        )[] | null,
+        transitionTargetConfig?: {
+          basePlanId?: string | null,
+          productId?: string | null
+        } | null,
+        prepaidBasePlanType?: {
+          timeExtension?: string | null,
+          billingPeriodDuration?: string | null
+        } | null,
+        offerTags?: (
+          {
+            tag?: string | null
+          } | null
+        )[] | null,
+        installmentsBasePlanType?: {
+          prorationMode?: string | null,
+          billingPeriodDuration?: string | null,
+          renewalType?: string | null,
+          gracePeriodDuration?: string | null,
+          accountHoldDuration?: string | null,
+          committedPaymentsCount?: number | null,
+          resubscribeState?: string | null
+        } | null
+      } | null
+    )[] | null,
+    restrictedPaymentCountries?: {
+      regionCodes?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.patch
+
+`monetization.subscriptions.patch`
+
+Updates an existing subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleplay.api.monetization.subscriptions.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `latencyTolerance` | `PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED \| PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE \| PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT` | No | — |
+| `allowMissing` | `boolean` | No | — |
+| `regionsVersion.version` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listings: {
+    title: string,
+    benefits?: string[],
+    languageCode: string,
+    description?: string
+  }[],
+  taxAndComplianceSettings?: {
+    eeaWithdrawalRightType?: WITHDRAWAL_RIGHT_TYPE_UNSPECIFIED | WITHDRAWAL_RIGHT_DIGITAL_CONTENT | WITHDRAWAL_RIGHT_SERVICE,
+    productTaxCategoryCode?: string,
+    regionalProductAgeRatingInfos?: {
+      regionCode?: string,
+      productAgeRatingTier?: PRODUCT_AGE_RATING_TIER_UNKNOWN | PRODUCT_AGE_RATING_TIER_EVERYONE | PRODUCT_AGE_RATING_TIER_THIRTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_SIXTEEN_AND_ABOVE | PRODUCT_AGE_RATING_TIER_EIGHTEEN_AND_ABOVE
+    }[],
+    taxRateInfoByRegionCode?: {
+    },
+    isTokenizedDigitalAsset?: boolean
+  },
+  packageName?: string,
+  productId?: string,
+  basePlans?: {
+    autoRenewingBasePlanType?: {
+      legacyCompatibleSubscriptionOfferId?: string,
+      legacyCompatible?: boolean,
+      prorationMode?: SUBSCRIPTION_PRORATION_MODE_UNSPECIFIED | SUBSCRIPTION_PRORATION_MODE_CHARGE_ON_NEXT_BILLING_DATE | SUBSCRIPTION_PRORATION_MODE_CHARGE_FULL_PRICE_IMMEDIATELY,
+      resubscribeState?: RESUBSCRIBE_STATE_UNSPECIFIED | RESUBSCRIBE_STATE_ACTIVE | RESUBSCRIBE_STATE_INACTIVE,
+      billingPeriodDuration: string,
+      gracePeriodDuration?: string,
+      accountHoldDuration?: string
+    },
+    basePlanId: string,
+    otherRegionsConfig?: {
+      usdPrice: {
+        units?: string,
+        currencyCode?: string,
+        nanos?: number
+      },
+      eurPrice: {
+        units?: string,
+        currencyCode?: string,
+        nanos?: number
+      },
+      newSubscriberAvailability?: boolean
+    },
+    regionalConfigs?: {
+      price?: {
+        units?: string,
+        currencyCode?: string,
+        nanos?: number
+      },
+      regionCode: string,
+      newSubscriberAvailability?: boolean
+    }[],
+    transitionTargetConfig?: {
+      basePlanId: string,
+      productId: string
+    },
+    prepaidBasePlanType?: {
+      timeExtension?: TIME_EXTENSION_UNSPECIFIED | TIME_EXTENSION_ACTIVE | TIME_EXTENSION_INACTIVE,
+      billingPeriodDuration: string
+    },
+    offerTags?: {
+      tag?: string
+    }[],
+    installmentsBasePlanType?: {
+      prorationMode?: SUBSCRIPTION_PRORATION_MODE_UNSPECIFIED | SUBSCRIPTION_PRORATION_MODE_CHARGE_ON_NEXT_BILLING_DATE | SUBSCRIPTION_PRORATION_MODE_CHARGE_FULL_PRICE_IMMEDIATELY,
+      billingPeriodDuration: string,
+      renewalType: RENEWAL_TYPE_UNSPECIFIED | RENEWAL_TYPE_RENEWS_WITHOUT_COMMITMENT | RENEWAL_TYPE_RENEWS_WITH_COMMITMENT,
+      gracePeriodDuration?: string,
+      accountHoldDuration?: string,
+      committedPaymentsCount: number,
+      resubscribeState?: RESUBSCRIBE_STATE_UNSPECIFIED | RESUBSCRIBE_STATE_ACTIVE | RESUBSCRIBE_STATE_INACTIVE
+    }
+  }[],
+  restrictedPaymentCountries?: {
+    regionCodes: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listings` | `object[] \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `taxAndComplianceSettings` | `object \| null` | No | — |
+| `packageName` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `basePlans` | `object[] \| null` | No | — |
+| `restrictedPaymentCountries` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="listings full type">
+
+```text
+(
+  {
+    title?: string | null,
+    benefits?: (string | null)[] | null,
+    languageCode?: string | null,
+    description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="taxAndComplianceSettings full type">
+
+```text
+{
+  eeaWithdrawalRightType?: string | null,
+  productTaxCategoryCode?: string | null,
+  regionalProductAgeRatingInfos?: (
+    {
+      regionCode?: string | null,
+      productAgeRatingTier?: string | null
+    } | null
+  )[] | null,
+  taxRateInfoByRegionCode?: {
+  } | null,
+  isTokenizedDigitalAsset?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="basePlans full type">
+
+```text
+(
+  {
+    autoRenewingBasePlanType?: {
+      legacyCompatibleSubscriptionOfferId?: string | null,
+      legacyCompatible?: boolean | null,
+      prorationMode?: string | null,
+      resubscribeState?: string | null,
+      billingPeriodDuration?: string | null,
+      gracePeriodDuration?: string | null,
+      accountHoldDuration?: string | null
+    } | null,
+    basePlanId?: string | null,
+    otherRegionsConfig?: {
+      usdPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      eurPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      newSubscriberAvailability?: boolean | null
+    } | null,
+    state?: string | null,
+    regionalConfigs?: (
+      {
+        price?: {
+          units?: string | null,
+          currencyCode?: string | null,
+          nanos?: number | null
+        } | null,
+        regionCode?: string | null,
+        newSubscriberAvailability?: boolean | null
+      } | null
+    )[] | null,
+    transitionTargetConfig?: {
+      basePlanId?: string | null,
+      productId?: string | null
+    } | null,
+    prepaidBasePlanType?: {
+      timeExtension?: string | null,
+      billingPeriodDuration?: string | null
+    } | null,
+    offerTags?: (
+      {
+        tag?: string | null
+      } | null
+    )[] | null,
+    installmentsBasePlanType?: {
+      prorationMode?: string | null,
+      billingPeriodDuration?: string | null,
+      renewalType?: string | null,
+      gracePeriodDuration?: string | null,
+      accountHoldDuration?: string | null,
+      committedPaymentsCount?: number | null,
+      resubscribeState?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="restrictedPaymentCountries full type">
+
+```text
+{
+  regionCodes?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

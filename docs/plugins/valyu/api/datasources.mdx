@@ -1,0 +1,219 @@
+---
+title: "Valyu API: Datasources"
+sidebarTitle: "Datasources"
+description: "Valyu API reference for Datasources: 3 `valyu.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Valyu API reference](/plugins/valyu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`datasources.list`
+
+Discover all data sources available through Valyu's search API. Each datasource includes metadata, example queries (optimized for few-shot prompting), pricing information, and response schemas. Use this operation to build dynamic tool manifests for AI agents instead of hardcoding knowledge of available datasets.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.datasources.list({ category: 'research' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | Filter datasources by category. Use datasources.listCategories to discover available categories. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `datasources` | `object[] \| null` | No | List of available datasources. |
+| `total_count` | `number \| null` | No | Total number of datasources returned. |
+| `categories` | `object \| null` | No | Summary of categories with counts. |
+
+<AccordionGroup>
+<Accordion title="datasources full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  type?: string | null,
+  topics?: string[] | null,
+  languages?: string[] | null,
+  source?: string | null,
+  modality?: string[] | null,
+  example_queries?: string[] | null,
+  pricing?: {
+    cpm?: number | null
+  } | null,
+  required_plan?: {
+    id?: string | null,
+    name?: string | null,
+    price?: string | null
+  } | null | null,
+  access_modes?: string[] | null,
+  response_schema?: {
+  } | null,
+  update_frequency?: string | null,
+  size?: number | null,
+  coverage?: {
+    start_date?: string | null,
+    end_date?: string | null | null
+  } | null,
+  geography?: {
+  } | null,
+  capabilities?: {
+  } | null,
+  data_source?: {
+    provider?: string | null,
+    license?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  count?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`datasources.listCategories`
+
+Retrieve all available datasource categories. Use these to filter datasources.list. Categories include: `research`, `healthcare`, `markets`, `company`, `economic`, `predictions`, `transportation`, `legal`, `politics`, `patents`.
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.datasources.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the request succeeded. |
+| `categories` | `object[] \| null` | No | Array of available datasource categories. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  dataset_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`datasources.search`
+
+Find datasets by describing what you need in natural language, e.g. `Wiley medical literature`, `FDA drug labels`, `insider transactions`, `CPI inflation`. Ranking is semantic (embedding similarity) blended with exact-term matching, so both descriptive phrases and terse acronyms work. Use the returned `id` values as `included_sources` on the Search API. Results are ranked best-first with a `relevance_score` in the range 0-1; a query matching nothing in the catalog returns an empty list rather than a weak guess. Only datasets your key can search are returned (the same visibility rules as datasources.list).
+
+**Risk:** `read`
+
+```ts
+await corsair.valyu.api.datasources.search({ q: 'clinical trials', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Natural-language description of the data you want. Valyu also accepts `query`; this plugin takes `q`. |
+| `limit` | `number` | No | Maximum number of datasets to return. This plugin accepts 1 to 100 (Valyu caps higher values at 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `query` | `string \| null` | No | The query as interpreted. |
+| `search_mode` | `string \| null` | No | `semantic` when embedding-based ranking was used; `lexical` when the full-text fallback served the request. |
+| `total_count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  type?: string | null,
+  topics?: string[] | null,
+  languages?: string[] | null,
+  source?: string | null,
+  modality?: string[] | null,
+  example_queries?: string[] | null,
+  pricing?: {
+    cpm?: number | null
+  } | null,
+  required_plan?: {
+    id?: string | null,
+    name?: string | null,
+    price?: string | null
+  } | null | null,
+  access_modes?: string[] | null,
+  response_schema?: {
+  } | null,
+  update_frequency?: string | null,
+  size?: number | null,
+  coverage?: {
+    start_date?: string | null,
+    end_date?: string | null | null
+  } | null,
+  geography?: {
+  } | null,
+  capabilities?: {
+  } | null,
+  data_source?: {
+    provider?: string | null,
+    license?: string | null
+  } | null,
+  relevance_score?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

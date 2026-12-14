@@ -1,0 +1,1331 @@
+---
+title: "Kernel API: Browser Pools"
+sidebarTitle: "Browser Pools"
+description: "Kernel API reference for Browser Pools: 8 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acquire
+
+`browserPools.acquire`
+
+Take a ready browser from a pool (waits up to acquire_timeout_seconds). Returns null when none freed up in time; call again. Give it back with browserPools.release.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browserPools.acquire({ id_or_name: 'my-pool' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser pool ID or name |
+| `acquire_timeout_seconds` | `number` | No | Maximum number of seconds to wait for a browser to be available. Defaults to the calculated time it would take to fill the pool at the currently configured fill rate. |
+| `name` | `string` | No | Optional human-readable name for the acquired browser session, used to find it later in the dashboard. Must be unique among active sessions within the pool's project. Applies to this lease only and is cleared when the browser is released back to the pool. |
+| `profile` | `object` | No | Optional profile to load before returning the acquired browser. The pool itself must not already have a profile configured. A browser loaded with an acquire-time profile is destroyed and replaced on release instead of being reused, so profile state cannot leak into another lease. Set save_changes to persist changes when that browser is destroyed. |
+| `start_replay` | `boolean` | No | Start replay recording immediately for the acquired browser. Omit to use the pool's configured default. |
+| `start_url` | `string` | No | Optional URL to navigate the acquired browser to. Overrides the pool's start_url for this acquire only. Best-effort: failures to navigate do not fail the acquire. |
+| `tags` | `Record<string, string>` | No | — |
+| `telemetry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  save_changes?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean
+    },
+    connection?: {
+      enabled?: boolean
+    },
+    console?: {
+      enabled?: boolean
+    },
+    control?: {
+      cdp?: {
+        excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+      },
+      enabled?: boolean
+    },
+    interaction?: {
+      enabled?: boolean
+    },
+    network?: {
+      enabled?: boolean
+    },
+    page?: {
+      enabled?: boolean
+    },
+    platform?: {
+      enabled?: boolean
+    },
+    screenshot?: {
+      enabled?: boolean
+    },
+    system?: {
+      enabled?: boolean
+    }
+  },
+  enabled?: boolean,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string,
+        name?: string
+      },
+      enabled?: boolean
+    }
+  },
+  storage?: {
+    enabled?: boolean
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_url` | `string \| null` | No | Metro-API HTTP base URL for this browser session. |
+| `browser_live_view_url` | `string \| null` | No | Remote URL for live viewing the browser session. Only available for non-headless browsers. |
+| `captcha_solver` | `object \| null` | No | — |
+| `cdp_ws_url` | `string \| null` | No | Websocket URL for Chrome DevTools Protocol connections to the browser session |
+| `chrome_policy` | `object \| null` | No | Custom Chrome enterprise policy overrides that were applied to this browser session, if any. Echoed back for verification. Keys are Chrome enterprise policy names. |
+| `cost` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | When the browser session was created. |
+| `deleted_at` | `string \| null` | No | When the browser session was soft-deleted. Only present for deleted sessions. |
+| `fingerprint` | `object \| null` | No | — |
+| `gpu` | `boolean \| null` | No | Whether GPU acceleration is enabled for the browser session (only supported for headful sessions). |
+| `headless` | `boolean \| null` | No | Whether the browser session is running in headless mode. |
+| `kiosk_mode` | `boolean \| null` | No | Whether the browser session is running in kiosk mode. |
+| `leased_at` | `string \| null` | No | When the pooled browser session was last leased. Only present for leased pooled sessions. |
+| `location` | `object \| null` | No | — |
+| `memory` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Human-readable name of the browser session, if one was set at creation. |
+| `network` | `object \| null` | No | — |
+| `pool` | `object \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `profile_save_changes` | `boolean \| null` | No | Whether changes made during this browser session are saved back to its profile when the session ends. Omitted when no profile is attached. |
+| `proxy` | `object \| null` | No | — |
+| `proxy_id` | `string \| null` | No | ID of the proxy associated with this browser session, if any. Deprecated in favor of proxy. |
+| `region` | `string \| null` | No | — |
+| `replay` | `object \| null` | No | — |
+| `session_id` | `string \| null` | No | Unique identifier for the browser session |
+| `start_url` | `string \| null` | No | URL the session was most recently asked to navigate to, if any. Recorded for debugging. Navigation is fire-and-forget — the URL is dispatched to the browser without waiting for it to load, and any errors (DNS failure, bad status, timeout) are silently dropped. Captures what was requested, not what the browser actually loaded. |
+| `stealth` | `boolean \| null` | No | Whether the browser session has CAPTCHA solving enabled, in which case proxy.mode=default uses Kernel's default stealth proxy. A browser created with only captcha_solver reports true with proxy.mode=direct. Deprecated in favor of captcha_solver and proxy. |
+| `tags` | `Record<string, string> \| null` | No | — |
+| `telemetry` | `object \| null` | No | — |
+| `timeout_seconds` | `number \| null` | No | The number of seconds of inactivity before the browser session is terminated. |
+| `usage` | `object \| null` | No | — |
+| `usage_status` | `string \| null` | No | — |
+| `vaults` | `object[] \| null` | No | Vaults linked when the browser session was created. |
+| `video_memory` | `string \| null` | No | — |
+| `viewport` | `object \| null` | No | — |
+| `webdriver_ws_url` | `string \| null` | No | Websocket URL for WebDriver BiDi connections to the browser session |
+
+<AccordionGroup>
+<Accordion title="captcha_solver full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chrome_policy full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  as_of?: string | null,
+  estimated_usage_spend_usd?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fingerprint full type">
+
+```text
+{
+  os?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  locale?: string | null,
+  locale_source?: string | null,
+  timezone?: string | null,
+  timezone_source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  allowed_hosts?: string[] | null,
+  allowlist_state?: {
+    base_revision?: string | null,
+    mutation_id?: string | null,
+    revision?: string | null
+  } | null,
+  private_hosts?: string[] | null,
+  proxy_routes?: {
+    hosts?: string[] | null,
+    proxy?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pool full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null,
+  name?: string | null | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```text
+{
+  id?: string | null,
+  mode?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replay full type">
+
+```text
+{
+  finished_at?: string | null | null,
+  replay_id?: string | null,
+  replay_view_url?: string | null,
+  started_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean | null
+    } | null,
+    connection?: {
+      enabled?: boolean | null
+    } | null,
+    console?: {
+      enabled?: boolean | null
+    } | null,
+    control?: {
+      cdp?: {
+        excluded_methods?: string[] | null
+      } | null,
+      enabled?: boolean | null
+    } | null,
+    interaction?: {
+      enabled?: boolean | null
+    } | null,
+    network?: {
+      enabled?: boolean | null
+    } | null,
+    page?: {
+      enabled?: boolean | null
+    } | null,
+    platform?: {
+      enabled?: boolean | null
+    } | null,
+    screenshot?: {
+      enabled?: boolean | null
+    } | null,
+    system?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  export?: {
+    otlp?: {
+      destination?: string | null,
+      enabled?: boolean | null
+    } | null
+  } | null,
+  storage?: {
+    enabled?: boolean | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  uptime_ms?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vaults full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+  height?: number | null,
+  refresh_rate?: number | null,
+  width?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`browserPools.create`
+
+Create a pool of pre-started browsers with one configuration, for instant browserPools.acquire. Idle pool browsers are not billed but count toward the concurrency limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browserPools.create({ size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `captcha_solver` | `object` | No | — |
+| `chrome_policy` | `object` | No | Custom Chrome enterprise policy overrides applied to all browsers in this pool. Keys are Chrome enterprise policy names; values must match their expected types. Blocked: kernel-managed policies (extensions, proxy, CDP/automation). See https://chromeenterprise.google/policies/ The serialized JSON payload is capped at 5 MiB. |
+| `extensions` | `object[]` | No | List of browser extensions to load into the session. Provide each by id or name. |
+| `fill_rate_per_minute` | `number` | No | Percentage of the pool to fill per minute. Defaults to 25. The cap is 25 for most organizations but can be raised per-organization, so only the lower bound is enforced here. |
+| `headless` | `boolean` | No | If true, launches the browser using a headless image. Defaults to false. |
+| `kiosk_mode` | `boolean` | No | If true, launches the browser in kiosk mode to hide address bar and tabs in live view. Defaults to false. |
+| `memory` | `1GiB \| 2GiB \| 4GiB \| 8GiB \| 16GiB` | No | — |
+| `name` | `string` | No | Optional name for the browser pool. Must be unique within the project. |
+| `network` | `object` | No | — |
+| `profile` | `object` | No | Profile selection for browsers in the pool. |
+| `proxy_id` | `string` | No | Optional proxy to associate to the browser session. Must reference a proxy in the same project as the browser session. |
+| `refresh_on_profile_update` | `boolean` | No | When true, flush idle browsers when the profile the pool uses is updated, so pool browsers pick up the latest profile data. When a profile is provided during creation, this defaults to true. Requires a profile to be set on the pool. |
+| `region` | `us-east \| us-west \| eu-west \| ap-southeast` | No | — |
+| `size` | `number` | Yes | Number of browsers to maintain in the pool. The maximum size is determined by your organization's pooled sessions limit (the sum of all pool sizes cannot exceed your limit). |
+| `start_replay` | `boolean` | No | Start replay recording automatically when a browser is acquired from this pool. |
+| `start_url` | `string` | No | Optional URL to navigate to when a new browser is warmed into the pool. Best-effort: failures to navigate do not fail pool fill. Only applied to newly-warmed browsers; browsers reused via release/acquire keep whatever URL the previous lease left them on. Accepts any URL Chromium can resolve, including chrome:// pages. |
+| `stealth` | `boolean` | No | If true, enables the CAPTCHA solver and, when proxy_id is omitted, uses Kernel's default stealth proxy. Defaults to false. Cannot be combined with captcha_solver.enabled=false. Deprecated in favor of captcha_solver and proxy_id. |
+| `telemetry` | `object \| null` | No | — |
+| `timeout_seconds` | `number` | No | Default idle timeout in seconds for browsers acquired from this pool before they are destroyed. Defaults to 600 seconds. Minimum 10, maximum 259200 (72 hours). |
+| `viewport` | `object` | No | Browser viewport used for newly-warmed browsers in this pool. |
+
+<AccordionGroup>
+<Accordion title="captcha_solver full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="chrome_policy full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="extensions full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  allowed_hosts?: string[],
+  allowlist_state?: {
+    base_revision?: string,
+    mutation_id?: string,
+    revision: string
+  },
+  private_hosts?: string[],
+  proxy_routes?: {
+    hosts: string[],
+    proxy: {
+      id?: string,
+      name?: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean
+    },
+    connection?: {
+      enabled?: boolean
+    },
+    console?: {
+      enabled?: boolean
+    },
+    control?: {
+      cdp?: {
+        excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+      },
+      enabled?: boolean
+    },
+    interaction?: {
+      enabled?: boolean
+    },
+    network?: {
+      enabled?: boolean
+    },
+    page?: {
+      enabled?: boolean
+    },
+    platform?: {
+      enabled?: boolean
+    },
+    screenshot?: {
+      enabled?: boolean
+    },
+    system?: {
+      enabled?: boolean
+    }
+  },
+  enabled?: boolean,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string,
+        name?: string
+      },
+      enabled?: boolean
+    }
+  },
+  storage?: {
+    enabled?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+  height: number,
+  refresh_rate?: number,
+  width: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acquired_count` | `number \| null` | No | Number of browsers currently acquired from the pool |
+| `available_count` | `number \| null` | No | Number of browsers currently available in the pool |
+| `browser_pool_config` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | Timestamp when the browser pool was created |
+| `extension_ids` | `string[] \| null` | No | Resolved extension IDs attached to the pool, in configured load order. Empty when no extensions are attached. Authoritative for programmatic consumers; the extensions inside `browser_pool_config` reflect the configured selector (echoed as sent on create). |
+| `id` | `string \| null` | No | Unique identifier for the browser pool |
+| `name` | `string \| null` | No | Browser pool name, if set |
+| `profile_id` | `string \| null` | No | Resolved profile ID the pool is attached to. Omitted when no profile is attached. Authoritative for programmatic consumers; the profile inside `browser_pool_config` reflects the configured selector (echoed as sent on create). |
+| `region` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="browser_pool_config full type">
+
+```text
+{
+  captcha_solver?: {
+    enabled?: boolean | null
+  } | null,
+  chrome_policy?: {
+  } | null,
+  extensions?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  fill_rate_per_minute?: number | null,
+  headless?: boolean | null,
+  kiosk_mode?: boolean | null,
+  memory?: string | null,
+  name?: string | null,
+  network?: {
+    allowed_hosts?: string[] | null,
+    allowlist_state?: {
+      base_revision?: string | null,
+      mutation_id?: string | null,
+      revision?: string | null
+    } | null,
+    private_hosts?: string[] | null,
+    proxy_routes?: {
+      hosts?: string[] | null,
+      proxy?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null
+  } | null,
+  profile?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  proxy_id?: string | null,
+  refresh_on_profile_update?: boolean | null,
+  size?: number | null,
+  start_replay?: boolean | null,
+  start_url?: string | null,
+  stealth?: boolean | null,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean | null
+      } | null,
+      connection?: {
+        enabled?: boolean | null
+      } | null,
+      console?: {
+        enabled?: boolean | null
+      } | null,
+      control?: {
+        cdp?: {
+          excluded_methods?: string[] | null
+        } | null,
+        enabled?: boolean | null
+      } | null,
+      interaction?: {
+        enabled?: boolean | null
+      } | null,
+      network?: {
+        enabled?: boolean | null
+      } | null,
+      page?: {
+        enabled?: boolean | null
+      } | null,
+      platform?: {
+        enabled?: boolean | null
+      } | null,
+      screenshot?: {
+        enabled?: boolean | null
+      } | null,
+      system?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    export?: {
+      otlp?: {
+        destination?: string | null,
+        enabled?: boolean | null
+      } | null
+    } | null,
+    storage?: {
+      enabled?: boolean | null
+    } | null
+  } | null | null,
+  timeout_seconds?: number | null,
+  viewport?: {
+    height?: number | null,
+    refresh_rate?: number | null,
+    width?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`browserPools.delete`
+
+Delete a browser pool and its browsers. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.browserPools.delete({ id_or_name: 'my-pool' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser pool ID or name |
+| `force` | `boolean` | No | If true, force delete even if browsers are currently leased. Leased browsers will be terminated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## flush
+
+`browserPools.flush`
+
+Delete a pool's idle browsers so it refills with fresh ones.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browserPools.flush({ id_or_name: 'my-pool' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser pool ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`browserPools.get`
+
+Get a browser pool: configuration, size, and how many browsers are available or leased.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browserPools.get({ id_or_name: 'my-pool' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser pool ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acquired_count` | `number \| null` | No | Number of browsers currently acquired from the pool |
+| `available_count` | `number \| null` | No | Number of browsers currently available in the pool |
+| `browser_pool_config` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | Timestamp when the browser pool was created |
+| `extension_ids` | `string[] \| null` | No | Resolved extension IDs attached to the pool, in configured load order. Empty when no extensions are attached. Authoritative for programmatic consumers; the extensions inside `browser_pool_config` reflect the configured selector (echoed as sent on create). |
+| `id` | `string \| null` | No | Unique identifier for the browser pool |
+| `name` | `string \| null` | No | Browser pool name, if set |
+| `profile_id` | `string \| null` | No | Resolved profile ID the pool is attached to. Omitted when no profile is attached. Authoritative for programmatic consumers; the profile inside `browser_pool_config` reflects the configured selector (echoed as sent on create). |
+| `region` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="browser_pool_config full type">
+
+```text
+{
+  captcha_solver?: {
+    enabled?: boolean | null
+  } | null,
+  chrome_policy?: {
+  } | null,
+  extensions?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  fill_rate_per_minute?: number | null,
+  headless?: boolean | null,
+  kiosk_mode?: boolean | null,
+  memory?: string | null,
+  name?: string | null,
+  network?: {
+    allowed_hosts?: string[] | null,
+    allowlist_state?: {
+      base_revision?: string | null,
+      mutation_id?: string | null,
+      revision?: string | null
+    } | null,
+    private_hosts?: string[] | null,
+    proxy_routes?: {
+      hosts?: string[] | null,
+      proxy?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null
+  } | null,
+  profile?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  proxy_id?: string | null,
+  refresh_on_profile_update?: boolean | null,
+  size?: number | null,
+  start_replay?: boolean | null,
+  start_url?: string | null,
+  stealth?: boolean | null,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean | null
+      } | null,
+      connection?: {
+        enabled?: boolean | null
+      } | null,
+      console?: {
+        enabled?: boolean | null
+      } | null,
+      control?: {
+        cdp?: {
+          excluded_methods?: string[] | null
+        } | null,
+        enabled?: boolean | null
+      } | null,
+      interaction?: {
+        enabled?: boolean | null
+      } | null,
+      network?: {
+        enabled?: boolean | null
+      } | null,
+      page?: {
+        enabled?: boolean | null
+      } | null,
+      platform?: {
+        enabled?: boolean | null
+      } | null,
+      screenshot?: {
+        enabled?: boolean | null
+      } | null,
+      system?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    export?: {
+      otlp?: {
+        destination?: string | null,
+        enabled?: boolean | null
+      } | null
+    } | null,
+    storage?: {
+      enabled?: boolean | null
+    } | null
+  } | null | null,
+  timeout_seconds?: number | null,
+  viewport?: {
+    height?: number | null,
+    refresh_rate?: number | null,
+    width?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`browserPools.list`
+
+List browser pools and their sizes.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.browserPools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of browser pools to return. |
+| `offset` | `number` | No | Offset the number of browser pools to return. |
+| `query` | `string` | No | Case-insensitive substring match against browser pool name. IDs match by exact value. |
+| `name` | `string` | No | Exact-match filter on browser pool name using the database collation. In production, matching is case- and accent-insensitive. During the default-project migration, unscoped requests prefer a concrete default-project browser pool over a legacy unscoped browser pool with the same name. |
+| `region` | `us-east \| us-west \| eu-west \| ap-southeast` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  acquired_count?: number | null,
+  available_count?: number | null,
+  browser_pool_config?: {
+    captcha_solver?: {
+      enabled?: boolean | null
+    } | null,
+    chrome_policy?: {
+    } | null,
+    extensions?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    fill_rate_per_minute?: number | null,
+    headless?: boolean | null,
+    kiosk_mode?: boolean | null,
+    memory?: string | null,
+    name?: string | null,
+    network?: {
+      allowed_hosts?: string[] | null,
+      allowlist_state?: {
+        base_revision?: string | null,
+        mutation_id?: string | null,
+        revision?: string | null
+      } | null,
+      private_hosts?: string[] | null,
+      proxy_routes?: {
+        hosts?: string[] | null,
+        proxy?: {
+          id?: string | null,
+          name?: string | null
+        } | null
+      }[] | null
+    } | null,
+    profile?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    proxy_id?: string | null,
+    refresh_on_profile_update?: boolean | null,
+    size?: number | null,
+    start_replay?: boolean | null,
+    start_url?: string | null,
+    stealth?: boolean | null,
+    telemetry?: {
+      browser?: {
+        captcha?: {
+          enabled?: boolean | null
+        } | null,
+        connection?: {
+          enabled?: boolean | null
+        } | null,
+        console?: {
+          enabled?: boolean | null
+        } | null,
+        control?: {
+          cdp?: {
+            excluded_methods?: string[] | null
+          } | null,
+          enabled?: boolean | null
+        } | null,
+        interaction?: {
+          enabled?: boolean | null
+        } | null,
+        network?: {
+          enabled?: boolean | null
+        } | null,
+        page?: {
+          enabled?: boolean | null
+        } | null,
+        platform?: {
+          enabled?: boolean | null
+        } | null,
+        screenshot?: {
+          enabled?: boolean | null
+        } | null,
+        system?: {
+          enabled?: boolean | null
+        } | null
+      } | null,
+      export?: {
+        otlp?: {
+          destination?: string | null,
+          enabled?: boolean | null
+        } | null
+      } | null,
+      storage?: {
+        enabled?: boolean | null
+      } | null
+    } | null | null,
+    timeout_seconds?: number | null,
+    viewport?: {
+      height?: number | null,
+      refresh_rate?: number | null,
+      width?: number | null
+    } | null
+  } | null,
+  created_at?: string | null,
+  extension_ids?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  profile_id?: string | null,
+  region?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## release
+
+`browserPools.release`
+
+Return an acquired browser to its pool (optionally reusing it rather than replacing it).
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browserPools.release({ id_or_name: 'my-pool', session_id: 'htzv5orfit78e1m2biiifpbv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser pool ID or name |
+| `reuse` | `boolean` | No | Whether to reuse the browser instance or destroy it and create a new one. Defaults to true. A reused browser keeps the configuration it was created with, so it does not pick up pool configuration changes made while it was in use. Release with `reuse: false`, or flush the pool afterward, to rebuild it with the current configuration. Browsers loaded with an acquire-time profile are always destroyed and replaced, even when reuse is true. |
+| `session_id` | `string` | Yes | Browser session ID to release back to the pool |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## update
+
+`browserPools.update`
+
+Change a browser pool's size or browser configuration. A change applies to browsers the pool creates afterwards: pass discard_all_idle: true to rebuild idle ones now, and release leased ones with reuse: false. To stop loading a profile, send profile: &#123; id: "" &#125;; browsers already in the pool keep the old profile until rebuilt.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.browserPools.update({ id_or_name: 'my-pool' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Browser pool ID or name |
+| `captcha_solver` | `object` | No | — |
+| `chrome_policy` | `object` | No | If provided, replaces the custom Chrome enterprise policy overrides applied to all browsers in this pool. Empty object clears any previously-set policy. Keys are Chrome enterprise policy names; values must match their expected types. Blocked: kernel-managed policies (extensions, proxy, CDP/automation). See https://chromeenterprise.google/policies/ The serialized JSON payload is capped at 5 MiB. |
+| `discard_all_idle` | `boolean` | No | Whether to discard all idle browsers and rebuild them immediately with the new configuration. Defaults to false. Only browsers that are idle when the update runs are rebuilt. A browser that is in use during the update keeps its original configuration, except that its allowlist is reset to the current pool baseline on release or the browser is replaced. For other configuration fields, if it is later released with `reuse: true` it returns to the pool with that stale configuration until it is discarded (by this flag on a later update, or by flushing the pool). |
+| `expected_network` | `object` | No | — |
+| `extensions` | `object[]` | No | If provided, replaces the extension list. Empty array clears all previously-selected extensions. Omit this field to leave extensions unchanged. |
+| `fill_rate_per_minute` | `number` | No | If provided, replaces the percentage of the pool to fill per minute. The cap is 25 for most organizations but can be raised per-organization, so only the lower bound is enforced here. |
+| `headless` | `boolean` | No | If provided, replaces whether browsers launch using a headless image. |
+| `kiosk_mode` | `boolean` | No | If provided, replaces whether browsers launch in kiosk mode. |
+| `memory` | `1GiB \| 2GiB \| 4GiB \| 8GiB \| 16GiB` | No | Memory requested for newly-warmed browsers in this pool: 1GiB, 2GiB, or 4GiB for headless, 8GiB or 16GiB for headful. Existing browsers retain their original allocation. Use discard_all_idle to replace idle browsers. |
+| `name` | `string` | No | If provided, replaces the pool name. Empty string is a no-op; the pool name cannot be cleared or reset to empty once assigned. |
+| `network` | `object` | No | — |
+| `profile` | `object` | No | If provided, replaces the previously-selected profile. To clear the profile reference, send `{ "id": "" }` or `{ "name": "" }`. An empty object (no id or name) is rejected as 400. |
+| `proxy_id` | `string` | No | Empty string clears the previously-selected proxy. Omit this field to leave the proxy unchanged. |
+| `refresh_on_profile_update` | `boolean` | No | If provided, replaces whether idle browsers are flushed when the profile the pool uses is updated. When the pool's profile reference is changed (including newly attached) and this field is omitted, it defaults to true. Re-sending the same profile reference leaves this setting unchanged. Clearing the profile also disables this setting. Requires a profile to be set on the pool. |
+| `size` | `number` | No | If provided, replaces the number of browsers to maintain in the pool. The maximum size is determined by your organization's pooled sessions limit (the sum of all pool sizes cannot exceed your limit). |
+| `start_replay` | `boolean` | No | If provided, replaces whether replay recording starts automatically for future acquired browsers. |
+| `start_url` | `string` | No | If provided, replaces the URL to navigate to when a new browser is warmed into the pool. Empty string clears the previously-set URL. Omit this field to leave it unchanged. |
+| `stealth` | `boolean` | No | If provided, replaces whether browsers launch in stealth mode. stealth=true without proxy_id moves a pool on direct egress to Kernel's default stealth proxy. Cannot be combined with captcha_solver.enabled=false. Deprecated in favor of captcha_solver and proxy_id. |
+| `telemetry` | `object \| null` | No | — |
+| `timeout_seconds` | `number` | No | If provided, replaces the default idle timeout in seconds for browsers acquired from this pool before they are destroyed. Minimum 10, maximum 259200 (72 hours). |
+| `viewport` | `object` | No | If provided, replaces the viewport with the new width/height/refresh_rate. Because width and height are required and must be positive, the viewport cannot be cleared; omit this field to leave it unchanged. |
+
+<AccordionGroup>
+<Accordion title="captcha_solver full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="chrome_policy full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="expected_network full type">
+
+```text
+{
+  allowed_hosts?: string[],
+  allowlist_state?: {
+    base_revision?: string,
+    mutation_id?: string,
+    revision: string
+  },
+  private_hosts?: string[],
+  proxy_routes?: {
+    hosts: string[],
+    proxy: {
+      id?: string,
+      name?: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="extensions full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  allowed_hosts?: string[],
+  allowlist_state?: {
+    base_revision?: string,
+    mutation_id?: string,
+    revision: string
+  },
+  private_hosts?: string[],
+  proxy_routes?: {
+    hosts: string[],
+    proxy: {
+      id?: string,
+      name?: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="telemetry full type">
+
+```text
+{
+  browser?: {
+    captcha?: {
+      enabled?: boolean
+    },
+    connection?: {
+      enabled?: boolean
+    },
+    console?: {
+      enabled?: boolean
+    },
+    control?: {
+      cdp?: {
+        excluded_methods?: (Input.dispatchMouseEvent | Input.dispatchKeyEvent | Input.insertText | Input.imeSetComposition | Input.dispatchTouchEvent | Input.dispatchDragEvent | Input.cancelDragging | Input.emulateTouchFromMouseEvent | Input.synthesizePinchGesture | Input.synthesizeScrollGesture | Input.synthesizeTapGesture | DOM.setFileInputFiles | DOM.focus | DOM.scrollIntoViewIfNeeded | Page.bringToFront | Page.captureScreenshot | Page.captureSnapshot | Page.handleJavaScriptDialog | Page.navigate | Page.navigateToHistoryEntry | Page.reload | Page.printToPDF | Page.startScreencast | Page.stopScreencast | Page.stopLoading | Page.close | Page.setWebLifecycleState | Target.activateTarget | Target.closeTarget | Target.createTarget | Target.createBrowserContext | Target.disposeBrowserContext | Target.openDevTools | Browser.cancelDownload | Browser.close | Browser.setWindowBounds | Browser.setContentsSize | Autofill.trigger)[]
+      },
+      enabled?: boolean
+    },
+    interaction?: {
+      enabled?: boolean
+    },
+    network?: {
+      enabled?: boolean
+    },
+    page?: {
+      enabled?: boolean
+    },
+    platform?: {
+      enabled?: boolean
+    },
+    screenshot?: {
+      enabled?: boolean
+    },
+    system?: {
+      enabled?: boolean
+    }
+  },
+  enabled?: boolean,
+  export?: {
+    otlp?: {
+      destination?: {
+        id?: string,
+        name?: string
+      },
+      enabled?: boolean
+    }
+  },
+  storage?: {
+    enabled?: boolean
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+  height: number,
+  refresh_rate?: number,
+  width: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acquired_count` | `number \| null` | No | Number of browsers currently acquired from the pool |
+| `available_count` | `number \| null` | No | Number of browsers currently available in the pool |
+| `browser_pool_config` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | Timestamp when the browser pool was created |
+| `extension_ids` | `string[] \| null` | No | Resolved extension IDs attached to the pool, in configured load order. Empty when no extensions are attached. Authoritative for programmatic consumers; the extensions inside `browser_pool_config` reflect the configured selector (echoed as sent on create). |
+| `id` | `string \| null` | No | Unique identifier for the browser pool |
+| `name` | `string \| null` | No | Browser pool name, if set |
+| `profile_id` | `string \| null` | No | Resolved profile ID the pool is attached to. Omitted when no profile is attached. Authoritative for programmatic consumers; the profile inside `browser_pool_config` reflects the configured selector (echoed as sent on create). |
+| `region` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="browser_pool_config full type">
+
+```text
+{
+  captcha_solver?: {
+    enabled?: boolean | null
+  } | null,
+  chrome_policy?: {
+  } | null,
+  extensions?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  fill_rate_per_minute?: number | null,
+  headless?: boolean | null,
+  kiosk_mode?: boolean | null,
+  memory?: string | null,
+  name?: string | null,
+  network?: {
+    allowed_hosts?: string[] | null,
+    allowlist_state?: {
+      base_revision?: string | null,
+      mutation_id?: string | null,
+      revision?: string | null
+    } | null,
+    private_hosts?: string[] | null,
+    proxy_routes?: {
+      hosts?: string[] | null,
+      proxy?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    }[] | null
+  } | null,
+  profile?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  proxy_id?: string | null,
+  refresh_on_profile_update?: boolean | null,
+  size?: number | null,
+  start_replay?: boolean | null,
+  start_url?: string | null,
+  stealth?: boolean | null,
+  telemetry?: {
+    browser?: {
+      captcha?: {
+        enabled?: boolean | null
+      } | null,
+      connection?: {
+        enabled?: boolean | null
+      } | null,
+      console?: {
+        enabled?: boolean | null
+      } | null,
+      control?: {
+        cdp?: {
+          excluded_methods?: string[] | null
+        } | null,
+        enabled?: boolean | null
+      } | null,
+      interaction?: {
+        enabled?: boolean | null
+      } | null,
+      network?: {
+        enabled?: boolean | null
+      } | null,
+      page?: {
+        enabled?: boolean | null
+      } | null,
+      platform?: {
+        enabled?: boolean | null
+      } | null,
+      screenshot?: {
+        enabled?: boolean | null
+      } | null,
+      system?: {
+        enabled?: boolean | null
+      } | null
+    } | null,
+    export?: {
+      otlp?: {
+        destination?: string | null,
+        enabled?: boolean | null
+      } | null
+    } | null,
+    storage?: {
+      enabled?: boolean | null
+    } | null
+  } | null | null,
+  timeout_seconds?: number | null,
+  viewport?: {
+    height?: number | null,
+    refresh_rate?: number | null,
+    width?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

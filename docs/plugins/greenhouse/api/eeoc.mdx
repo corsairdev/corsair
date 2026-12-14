@@ -1,0 +1,118 @@
+---
+title: "Greenhouse API: Eeoc"
+sidebarTitle: "Eeoc"
+description: "Greenhouse API reference for Eeoc: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`eeoc.list`
+
+Lists voluntary EEOC self-identification responses, one per application, with race, gender, veteran and disability status. Only Site Admins with access to private data and EEOC reports see these responses. Every other user gets an empty list. For organization-defined questions, use `GET /v3/demographic_answers`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:eeoc:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.eeoc.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `application_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(application_id \| candidate_id \| created_at \| disability_status \| gender \| id \| race \| submitted_at \| updated_at \| veteran_status)[]` | No | Comma separated list of fields to return |
+| `submitted_at` | `object` | No | Filter by the timestamp the candidate submitted the EEOC questionnaire. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO 8601 date-times. Responses where the candidate has not yet submitted are excluded by this filter. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="submitted_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  application_id?: number | null,
+  candidate_id?: number | null,
+  gender?: {
+    id?: number | null | null,
+    description?: string | null | null
+  } | null,
+  race?: {
+    id?: number | null | null,
+    description?: string | null | null
+  } | null,
+  veteran_status?: {
+    id?: number | null | null,
+    description?: string | null | null
+  } | null,
+  disability_status?: {
+    id?: number | null | null,
+    description?: string | null | null
+  } | null,
+  submitted_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

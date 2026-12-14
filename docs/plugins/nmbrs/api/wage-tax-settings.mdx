@@ -1,0 +1,172 @@
+---
+title: "Nmbrs API: Wage Tax Settings"
+sidebarTitle: "Wage Tax Settings"
+description: "Nmbrs API reference for Wage Tax Settings: 2 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`wageTaxSettings.create`
+
+Create employee's wage tax settings. A new entry is created in Nmbrs, starting from the applied start period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.wageTaxSettings.create({
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	wageTax: false,
+	wageTaxRebate: false,
+	singleElderlyDiscount: false,
+	colorTable: 'White',
+	periodTable: 'Month',
+	incomeType: '15',
+	specialTable: '0',
+	period: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `wageTax` | `boolean` | Yes | — |
+| `wageTaxRebate` | `boolean` | Yes | — |
+| `singleElderlyDiscount` | `boolean` | Yes | — |
+| `colorTable` | `White \| Green \| None` | Yes | List of available color table values for wage tax settings. None means no color table is set. |
+| `periodTable` | `Month \| Week \| 4Week \| Day` | Yes | List of available period table values for wage tax settings |
+| `incomeType` | `string` | Yes | See Nmbrs UI for available values |
+| `specialAnnualSalaryRate` | `number` | No | — |
+| `specialTable` | `string` | Yes | See Nmbrs UI for available values |
+| `differentSpecialRate` | `number \| null` | No | — |
+| `Calc30PercentRuling` | `object` | No | 30 percent ruling setttings |
+| `period` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Calc30PercentRuling full type">
+
+```text
+{
+  Calc30PercentRuling?: None | Gross deduction | Reduced salary,
+  endPeriod?: number,
+  endYear?: number
+}
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  year?: number,
+  period?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  wageTaxId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCompany
+
+`wageTaxSettings.listByCompany`
+
+Get wage tax settings for employees of a company For each employee, this call returns the mutation history.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.wageTaxSettings.listByCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+| `employeeId` | `string` | No | Filter for results for a specific employee |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    wageTaxSettings?: {
+      wageTaxSettingsId?: string | null,
+      wageTax?: boolean | null | string | null,
+      wageTaxRebate?: boolean | null | string | null,
+      singleElderlyDiscount?: boolean | null | string | null,
+      colorTable?: string | null,
+      periodTable?: string | null,
+      incomeType?: string | null | null,
+      specialAnnualSalaryRate?: number | null | null,
+      specialTable?: string | null | null,
+      differentSpecialRate?: string | null | null,
+      Calc30PercentRuling?: {
+        Calc30PercentRuling?: string | null,
+        endPeriod?: number | null,
+        endYear?: number | null
+      } | string | null,
+      period?: {
+        year?: number | null,
+        period?: number | null
+      } | null,
+      createdAt?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

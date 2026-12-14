@@ -1,0 +1,586 @@
+---
+title: "Teamwork API: Statuses"
+sidebarTitle: "Statuses"
+description: "Teamwork API reference for Statuses: 7 `teamwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamwork API reference](/plugins/teamwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`statuses.create`
+
+Set a person's status.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.statuses.create({
+	path: { id: '753865' },
+	body: {
+		userStatus: { status: 'Out until Monday', notify: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  userStatus?: {
+    status?: string,
+    notify?: boolean,
+    notifyIds?: {
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`statuses.delete`
+
+Delete a status by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamwork.api.statuses.delete({
+	path: { id: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## getForPerson
+
+`statuses.getForPerson`
+
+Get a person's status.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.statuses.getForPerson({
+	path: { id: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userStatus` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="userStatus full type">
+
+```text
+{
+  first-name?: string | number | boolean | null,
+  avatar-url?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  last-name?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMine
+
+`statuses.getMine`
+
+Get the current user's status.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.statuses.getMine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userStatus` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="userStatus full type">
+
+```text
+{
+  first-name?: string | number | boolean | null,
+  avatar-url?: string | number | boolean | null,
+  id?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  last-name?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`statuses.list`
+
+List everyone's current status.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.statuses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updatedAfter?: string,
+  searchTerm?: string,
+  teamId?: number,
+  pageSize?: number,
+  page?: number,
+  skipCounts?: boolean,
+  showEveryone?: boolean,
+  showDeleted?: boolean,
+  includeSubteams?: boolean,
+  include?: (statuses | users | userevents)[],
+  fields[
+    users
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects | updatedAt | teams)[],
+  fields[
+    statuses
+  ]?: (id | userId | emoji | text | dateTime | ipAddress | dateLastUpdated)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `userStatuses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="included full type">
+
+```text
+{
+  statuses?: {
+  } | null,
+  userEvents?: {
+  } | null,
+  users?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  averageSpend?: number | null,
+  data?: {
+  } | null,
+  financialAverageSpend?: number | null,
+  limit?: number | null,
+  nextCursor?: string | null,
+  page?: {
+    count?: number | null,
+    hasMore?: boolean | null,
+    pageOffset?: number | null,
+    pageSize?: number | null
+  } | null,
+  prevCursor?: string | null,
+  timeAverageSpend?: number | null,
+  totalCapacity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userStatuses full type">
+
+```text
+(
+  {
+    id?: number | null,
+    reset?: boolean | null,
+    status?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    statusId?: number | null,
+    updatedAt?: string | null,
+    user?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    userId?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## timeline
+
+`statuses.timeline`
+
+The people status timeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.statuses.timeline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  searchTerm?: string,
+  teamId?: number,
+  pageSize?: number,
+  page?: number,
+  skipCounts?: boolean,
+  showDeleted?: boolean,
+  includeSubteams?: boolean,
+  include?: (users | userevents)[],
+  fields[
+    users
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects | updatedAt | teams)[],
+  fields[
+    statuses
+  ]?: (id | userId | emoji | text | dateTime | ipAddress | dateLastUpdated)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `statuses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="included full type">
+
+```text
+{
+  userEvents?: {
+  } | null,
+  users?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  averageSpend?: number | null,
+  data?: {
+  } | null,
+  financialAverageSpend?: number | null,
+  limit?: number | null,
+  nextCursor?: string | null,
+  page?: {
+    count?: number | null,
+    hasMore?: boolean | null,
+    pageOffset?: number | null,
+    pageSize?: number | null
+  } | null,
+  prevCursor?: string | null,
+  timeAverageSpend?: number | null,
+  totalCapacity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statuses full type">
+
+```text
+(
+  {
+    dateLastUpdated?: string | null,
+    dateTime?: string | null,
+    deleted?: boolean | null,
+    emoji?: string | null,
+    id?: number | null,
+    ipAddress?: string | null,
+    text?: string | null,
+    updatedAt?: string | null,
+    user?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    userId?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`statuses.update`
+
+Update a status by id.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.statuses.update({
+	path: { id: '1' },
+	body: {
+		userstatus: { status: 'Back Tuesday' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  userstatus?: {
+    status?: string,
+    notify?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+

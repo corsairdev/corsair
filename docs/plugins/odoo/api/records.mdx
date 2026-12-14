@@ -1,0 +1,343 @@
+---
+title: "Odoo API: Records"
+sidebarTitle: "Records"
+description: "Odoo API reference for Records: 7 `odoo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Odoo API reference](/plugins/odoo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`records.count`
+
+Returns the number of records of `model` matching `domain` (`search_count`); an empty list counts every record. Needs approval: the domain can name any field of any model, so repeated counts can read a stored credential one character at a time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.records.count({
+	model: 'crm.stage',
+	domain: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them). |
+| `domain` | `(& \| \| \| ! \| JsonValue[])[]` | Yes | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
+| `limit` | `number` | No | Stop counting at this many records. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+## createMany
+
+`records.createMany`
+
+Creates new records of `model` from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids. Needs approval: a create on some models sends email, adds users or changes settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.records.createMany({
+	model: 'crm.tag',
+	vals_list: [{ name: 'Trade show' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them). |
+| `vals_list` | `object[]` | Yes | One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="vals_list full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## deleteMany
+
+`records.deleteMany`
+
+Deletes the given records of `model` (`unlink`). Returns true. This cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.odoo.api.records.deleteMany({
+	model: 'crm.tag',
+	ids: [7],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them). |
+| `ids` | `number[]` | Yes | The ids of the records. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## getMany
+
+`records.getMany`
+
+Reads the requested `fields` of the given records of `model` (`read`), one object per record. An id that doesn't exist is left out (seen live). Works on any model and field the user can read, including stored credentials, which is why it needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.records.getMany({
+	model: 'res.partner',
+	ids: [1, 2, 3],
+	fields: ['name'],
+	context: { lang: 'en_US' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them). |
+| `ids` | `number[]` | Yes | The ids of the records. |
+| `fields` | `string[]` | No | The field names to return; without them Odoo returns every field the user can read. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`records.list`
+
+Searches the records of `model` that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Works on any model the user can read, including settings and stored credentials, which is why it needs approval; the typed operations (contacts.list and the like) do not.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.records.list({
+	model: 'res.country',
+	domain: [['code', 'in', ['BE', 'FR']]],
+	fields: ['name', 'code'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them). |
+| `domain` | `(& \| \| \| ! \| JsonValue[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
+| `fields` | `string[]` | No | The field names to return; without them Odoo returns every field the user can read. |
+| `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
+| `offset` | `number` | No | Number of records to skip. |
+| `order` | `string` | No | Sort string, such as `name asc, id desc`. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`records.search`
+
+Returns the ids of the records of `model` that satisfy `domain`, at most `limit` (`search`). Needs approval: the domain can name any field of any model, so repeated searches can read a stored credential one character at a time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.records.search({
+	model: 'res.partner',
+	domain: [['name', 'ilike', '%deco%'], ['is_company', '=', true]],
+	context: { lang: 'en_US' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them). |
+| `domain` | `(& \| \| \| ! \| JsonValue[])[]` | Yes | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
+| `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
+| `offset` | `number` | No | Number of records to skip. |
+| `order` | `string` | No | Sort string, such as `name asc, id desc`. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## updateMany
+
+`records.updateMany`
+
+Updates all the given records of `model` with the same `vals` (`write`). Returns true. Needs approval: a write on some models sends email, grants access or changes settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.records.updateMany({
+	model: 'crm.tag',
+	ids: [7],
+	vals: { name: 'Trade show 2027' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The technical model name, such as `res.partner`, `sale.order` or a custom `x_vendor_ledger` (models.list lists them). |
+| `ids` | `number[]` | Yes | The ids of the records. |
+| `vals` | `object` | Yes | — |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="vals full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+

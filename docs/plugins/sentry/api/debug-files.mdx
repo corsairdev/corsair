@@ -1,0 +1,102 @@
+---
+title: "Sentry API: Debug Files"
+sidebarTitle: "Debug Files"
+description: "Sentry API reference for Debug Files: 2 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assemble
+
+`debugFiles.assemble`
+
+Assemble Debug Information Files. Assemble previously uploaded chunks into debug information files. The response reports each file's `state`, keyed by the same checksums. If chunks are missing, upload them and send the request again. Repeat the request to poll until the state is `ok` or `error`. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.debugFiles.assemble({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`debugFiles.list`
+
+List a Project's Debug Information Files. Retrieve a list of debug information files for a given project. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.debugFiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `query` | `string` | No | Substring filter matched against object name, debug ID, code ID, CPU name, and file headers. |
+| `debug_id` | `string` | No | Filter results to debug information files matching the given debug ID. |
+| `code_id` | `string` | No | Filter results to debug information files matching the given code ID. |
+| `file_formats` | `string[] \| string` | No | Restrict results to one or more file formats. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    uuid?: string | null,
+    debugId?: string | null,
+    codeId?: string | null | null,
+    cpuName?: string | null,
+    objectName?: string | null,
+    symbolType?: string | null,
+    headers?: {
+    } | null,
+    size?: number | null,
+    sha1?: string | null,
+    dateCreated?: string | null,
+    data?: {
+      type?: string | null,
+      features?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -18,16 +18,16 @@ function FaqItem({
 	const buttonId = `faq-button-${item.id}`;
 	const panelId = `faq-panel-${item.id}`;
 	return (
-		<div className="border-b border-[#1c1c1c1a] last:border-b-0">
+		<div className="border-b border-border last:border-b-0">
 			<button
 				type="button"
 				id={buttonId}
 				onClick={onToggle}
 				aria-expanded={open}
 				aria-controls={panelId}
-				className="flex w-full cursor-pointer items-start justify-between gap-3 px-4 py-4 text-left transition-colors hover:bg-[#1c1c1c05] sm:gap-4 sm:px-6 sm:py-5 md:px-8 md:py-6"
+				className="flex w-full cursor-pointer items-start justify-between gap-3 px-4 py-4 text-left transition-colors hover:bg-foreground/0 sm:gap-4 sm:px-6 sm:py-5 md:px-8 md:py-6"
 			>
-				<span className="text-[15px] font-medium leading-snug text-[#1c1c1c] md:text-base">
+				<span className="text-[15px] font-medium leading-snug text-foreground md:text-base">
 					{item.question}
 				</span>
 				<span
@@ -53,7 +53,7 @@ function FaqItem({
 					<div className="px-4 pb-4 sm:px-6 sm:pb-5 md:px-8 md:pb-6">
 						<p
 							className={cn(
-								'text-[15px] leading-[1.65] text-[#1c1c1c99] transition-opacity duration-300 ease-out motion-reduce:transition-none md:text-base md:leading-[1.7]',
+								'text-[15px] leading-[1.65] text-muted-foreground transition-opacity duration-300 ease-out motion-reduce:transition-none md:text-base md:leading-[1.7]',
 								open ? 'opacity-100' : 'opacity-0',
 							)}
 						>
@@ -95,15 +95,15 @@ export function IntegrationFaqAccordion({
 			className={
 				isCombo
 					? 'py-10 md:py-12'
-					: 'border-t border-[#1c1c1c]/10 py-16 md:py-20'
+					: 'border-t border-foreground/10 py-16 md:py-20'
 			}
 		>
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
 				<h2
 					className={
 						isCombo
-							? 'text-center font-[family-name:var(--landing-font-serif)] text-[clamp(1.5rem,3vw,2rem)] font-light tracking-[-0.03em] text-[#1c1c1c]'
-							: 'mb-10 text-center font-[family-name:var(--landing-font-mono)] text-xs font-medium uppercase tracking-[0.06em] text-[#1c1c1c66]'
+							? 'text-center font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground'
+							: 'mb-10 text-center font-[family-name:var(--font-code)] text-xs font-medium uppercase tracking-[0.06em] text-foreground/40'
 					}
 				>
 					{heading}
@@ -111,10 +111,10 @@ export function IntegrationFaqAccordion({
 
 				<div
 					className={cn(
-						'relative border bg-white',
+						'relative border bg-card',
 						isCombo
-							? 'mt-7 overflow-hidden rounded-md border-[#1c1c1c]/10'
-							: 'border-[#1c1c1c1a]',
+							? 'mt-7 overflow-hidden rounded-md border-foreground/10'
+							: 'border-border',
 					)}
 				>
 					{isCombo ? null : (

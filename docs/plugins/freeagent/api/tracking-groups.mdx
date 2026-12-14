@@ -1,0 +1,146 @@
+---
+title: "FreeAgent API: Tracking Groups"
+sidebarTitle: "Tracking Groups"
+description: "FreeAgent API reference for Tracking Groups: 2 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`trackingGroups.get`
+
+Get a tracking group and its labels by FreeAgent ID
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.trackingGroups.get({ id: 'record/with space?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tracking_group full type">
+
+```text
+{
+  url: string,
+  name: string,
+  status: active | hidden,
+  labels: {
+    url: string,
+    name: string,
+    status: active | hidden
+  }[],
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`trackingGroups.list`
+
+List tracking groups with documented filters and pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.trackingGroups.list({
+	query: {
+		include_hidden: true,
+		order_by: 'labels_count',
+		reverse: true,
+		page: 1,
+		per_page: 50,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+Hidden groups and labels are omitted by default. Use include_hidden, order_by, and reverse as documented; collection pagination uses page and per_page.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  include_hidden?: boolean,
+  order_by?: name | status | labels_count,
+  reverse?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking_groups` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tracking_groups full type">
+
+```text
+{
+  url: string,
+  name: string,
+  status: active | hidden,
+  labels: {
+    url: string,
+    name: string,
+    status: active | hidden
+  }[],
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  link: string | null,
+  total_count: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

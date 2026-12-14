@@ -1,0 +1,1941 @@
+---
+title: "HaloPSA API: Items"
+sidebarTitle: "Items"
+description: "HaloPSA API reference for Items: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`items.createOrUpdate`
+
+Create a new Item or update an existing one. To create an Item, send a POST request without an id in the request body. To update an existing Item, include its id. The request body is always an array, even for a single Item. Note: When creating an Item, name and assetgroup_id are required. When updating, id is the only required field, and any fields omitted from an update retain their current values. Returns the created or updated Item as a single object. Halo returns 201 Created for both create and update. - An update response matches the format of GET /api/Item/&#123;id&#125;, except that name fields for linked records changed by the request, such as supplier_name and assetgroup_name, show the previous record’s name. GET returns the current name. - A create response includes the Item’s Item Group as itemgroup. Pass the array as `records`. It stores a Sage token (sagetoken).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.items.createOrUpdate({
+	records: [{
+		name: '24-port PoE switch',
+		description: 'Managed gigabit switch, 24 PoE ports',
+		assetgroup_id: 3,
+		supplier_id: 6,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  asset_type_matching_field_name?: string | null,
+  id?: number,
+  use?: string | null,
+  name?: string | null,
+  status?: number | null,
+  assetgroup_id?: number | null,
+  assetgroup_name?: string | null,
+  sales_long_description?: string | null,
+  po_long_description?: string | null,
+  default_sort_seq?: number | null,
+  autogroupnewquotelines?: number | null,
+  autogroupnewsolines?: number | null,
+  assetgroup_qbo_type?: number | null,
+  third_party_assetgroup_id?: string | null,
+  note?: string | null,
+  supplier_part_code?: string | null,
+  description?: string | null,
+  purchase_description?: string | null,
+  internalreference?: string | null,
+  externalreference?: string | null,
+  quantity_in_stock?: number | null,
+  quantity_in_customer_stock?: number | null,
+  quantity_reserved?: number | null,
+  quantity_on_order?: number | null,
+  quantity_on_open_po?: number | null,
+  goodsinunit?: string | null,
+  goodsoutunit?: string | null,
+  inoutconversion?: number | null,
+  qtyissuedthisyear?: number | null,
+  baseprice?: number | null,
+  created_by?: number | null,
+  supplier_id?: number | null,
+  supplier_name?: string | null,
+  manufacturer_id?: number | null,
+  manufacturer_name?: string | null,
+  assettype_id?: number | null,
+  assettype_name?: string | null,
+  minstockqty?: number | null,
+  min_purchase_qty?: number | null,
+  secondprice?: number | null,
+  promptforprice?: boolean | null,
+  sleeveprice?: number | null,
+  taxcode?: number | null,
+  taxcode_name?: string | null,
+  taxcodeother?: number | null,
+  taxcodeother_name?: string | null,
+  costprice?: number | null,
+  accountsid?: string | null,
+  margin?: number | null,
+  reorderqty?: number | null,
+  binlocation?: string | null,
+  nominalcode?: string | null,
+  costingmethod?: number | null,
+  servicefee?: number | null,
+  recovery?: number | null,
+  avco?: number | null,
+  qtyonallsalesorders?: number | null,
+  doesnotneedconsigning?: boolean | null,
+  shaccountsid?: string | null,
+  applydiscount?: boolean | null,
+  secondhandprice?: number | null,
+  hours?: number | null,
+  markupperc?: number | null,
+  metertype?: number | null,
+  meterlife?: number | null,
+  isrecurringitem?: boolean | null,
+  ismeteritem?: boolean | null,
+  template_id?: number | null,
+  template_name?: string | null,
+  parent_template_override?: number | null,
+  parent_template_name?: string | null,
+  recurringprice?: number | null,
+  showmobilescanner?: boolean | null,
+  icon?: string | null,
+  icon_download_url?: string | null,
+  customfields?: {
+  }[] | null,
+  _isimport?: boolean | null,
+  group_third_party_id?: string | null,
+  sagetoken?: string | null,
+  third_party_id?: string | null,
+  custombuttons?: {
+  }[] | null,
+  item_suppliers?: {
+  }[] | null,
+  xero_salestax?: string | null,
+  xero_purchasetax?: string | null,
+  purchasenominalcode?: string | null,
+  fullyqualifiedname?: string | null,
+  salestaxincluded?: boolean | null,
+  purchasetaxincluded?: boolean | null,
+  taxable?: boolean | null,
+  assetaccountcode?: number | null,
+  qbo_quantity?: number | null,
+  qboinitial_quantity_date?: string | null,
+  stocklocations?: {
+  }[] | null,
+  xero_tenant_id?: string | null,
+  xero_tenant_name?: string | null,
+  xerodetails_id?: number | null,
+  income_account_name?: string | null,
+  expense_account_name?: string | null,
+  asset_account_name?: string | null,
+  income_account?: {
+  },
+  expense_account?: {
+  },
+  asset_account?: {
+  },
+  qbosku?: string | null,
+  qbocategoryid?: string | null,
+  qbocategoryname?: string | null,
+  qbo_category?: {
+  },
+  autotaskserviceid?: number | null,
+  autotaskproductid?: number | null,
+  iscontractitem?: boolean | null,
+  dontinvoice?: boolean | null,
+  kashflowid?: number | null,
+  kashflow_tenant_id?: number | null,
+  kashflow_tenant_name?: string | null,
+  nominalcode_name?: string | null,
+  purchasenominalcode_name?: string | null,
+  linked_item_id?: number | null,
+  linked_item_name?: string | null,
+  update_recurring_invoice_price?: boolean | null,
+  update_recurring_invoice_cost?: boolean | null,
+  snelstart_id?: string | null,
+  snelstart_department_id?: string | null,
+  snelstart_department_name?: string | null,
+  snelstart_department?: {
+  },
+  linked_asset_defaults?: {
+  }[] | null,
+  maxitemdiscount?: number | null,
+  item_default_billing_period?: number | null,
+  item_default_billing_period_string?: string | null,
+  primaryimageid?: number | null,
+  datecreated?: string | null,
+  lastmodified?: string | null,
+  qbo_company_id?: string | null,
+  quickbooks_details?: {
+  },
+  qbo_company_name?: string | null,
+  extra_invoice_description?: string | null,
+  isitemdetails?: boolean | null,
+  intacct_type?: string | null,
+  item_group_nominalcode?: string | null,
+  item_group_nominalcode_purchase?: string | null,
+  item_group_itemcode?: number | null,
+  item_group_taxcode?: number | null,
+  item_group_taxcode_purchase?: number | null,
+  item_group_dbc_template?: string | null,
+  recurringcost?: number | null,
+  dbc_company_id?: string | null,
+  dbc_company_name?: string | null,
+  type?: number | null,
+  external_links?: {
+  }[] | null,
+  _match_additional_id?: string | null,
+  _match_integration_button_caption?: string | null,
+  _match_integration_button_url?: string | null,
+  _match_integration_button_icon?: string | null,
+  _warning?: string | null,
+  sage_business_cloud_details_id?: number | null,
+  sage_business_cloud_details_name?: string | null,
+  budgettype_id?: number | null,
+  budgettype_name?: string | null,
+  serialise_only_one?: boolean | null,
+  exact_division?: number | null,
+  exact_division_name?: string | null,
+  dattocommerce_tenant?: number | null,
+  user_description?: string | null,
+  weight?: number | null,
+  ignore_from_accounting_sync?: boolean | null,
+  invoice_class?: string | null,
+  sage50uk_department_id?: number | null,
+  dont_track_stock?: boolean | null,
+  dont_receive_on_po?: boolean | null,
+  xero_inventory_account_code?: string | null,
+  xero_cogs_account_code?: string | null,
+  xero_inventory_account_code_name?: string | null,
+  xero_cogs_account_code_name?: string | null,
+  intacct_product_line_id?: string | null,
+  _updateitemtype?: number | null,
+  related_item_count?: number | null,
+  myob_tenant?: number | null,
+  myob_tenant_name?: string | null,
+  myob_asset_account_code?: string | null,
+  items_per_buying_price?: number | null,
+  items_per_selling_price?: number | null,
+  avalara_item_code?: string | null,
+  currency_override?: number | null,
+  purchase_currency_code?: number | null,
+  purchase_currency_code_name?: string | null,
+  purchase_currency?: {
+  },
+  sales_currency_code?: number | null,
+  sales_currency_code_name?: string | null,
+  sales_currency?: {
+  },
+  autorenew_quote_line_default?: boolean | null,
+  price_calculated_from_components?: boolean | null,
+  cost_calculated_from_components?: boolean | null,
+  auto_reorder_type?: number | null,
+  relatedcategories?: {
+  }[] | null,
+  relatedcategories_list?: string | null,
+  item_listed_only_on_bundle_setup?: boolean | null,
+  _itemupdateconflict01?: number | null,
+  property_changes?: {
+  }[] | null,
+  use_tiered_pricing?: boolean | null,
+  tiered_pricing_method?: number | null,
+  tiered_pricing?: {
+  }[] | null,
+  default_supplier_part_code?: string | null,
+  _dont_fire_automations?: boolean | null,
+  dbc_template?: string | null,
+  itemsupplier_supplier_id?: number | null,
+  itemsupplier_price?: number | null,
+  itemsupplier_cost?: number | null,
+  itemsupplier_client_id?: number | null,
+  itemsupplier_currency_id?: number | null,
+  itemsupplier_currency_code?: string | null,
+  itemsupplier_currency_symbol?: string | null,
+  dbc_dimensions?: {
+  }[] | null,
+  dynamics_dimensions_enabled?: boolean | null,
+  project_bill_type?: number | null,
+  item_accounts_links?: {
+  }[] | null,
+  new_item_accounts_link?: {
+  },
+  quantity_decimal_places?: number | null,
+  dynamics_bc_synced?: boolean | null,
+  intacct_save_location?: string | null,
+  intacct_rev_sched?: string | null,
+  bundle_quantity?: number | null,
+  access_control?: {
+  }[] | null,
+  access_control_level?: number | null,
+  new_access_control?: {
+  }[] | null,
+  override_supplier_cost?: number | null,
+  override_supplier_price?: number | null,
+  override_supplier_name?: string | null,
+  override_supplier_stock?: number | null,
+  quote_pdf_id?: number | null,
+  quote_pdf_name?: string | null,
+  tcsnote?: string | null,
+  min_margin?: number | null,
+  _importtypeid?: number | null,
+  _importthirdpartyid?: string | null,
+  _importtype?: string | null,
+  new_external_link?: {
+  },
+  import_details_id?: number | null,
+  _isupdateimport?: boolean | null,
+  _match_thirdparty_id?: string | null,
+  _match_integration_id?: number | null,
+  _match_integration_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset_type_matching_field_name?: string | null | null,
+  id?: number | null,
+  use?: string | null | null,
+  name?: string | null | null,
+  status?: number | null | null,
+  assetgroup_id?: number | null | null,
+  assetgroup_name?: string | null | null,
+  sales_long_description?: string | null | null,
+  po_long_description?: string | null | null,
+  default_sort_seq?: number | null | null,
+  autogroupnewquotelines?: number | null | null,
+  autogroupnewsolines?: number | null | null,
+  assetgroup_qbo_type?: number | null | null,
+  third_party_assetgroup_id?: string | null | null,
+  note?: string | null | null,
+  supplier_part_code?: string | null | null,
+  description?: string | null | null,
+  purchase_description?: string | null | null,
+  internalreference?: string | null | null,
+  externalreference?: string | null | null,
+  quantity_in_stock?: number | null | null,
+  quantity_in_customer_stock?: number | null | null,
+  quantity_reserved?: number | null | null,
+  quantity_on_order?: number | null | null,
+  quantity_on_open_po?: number | null | null,
+  goodsinunit?: string | null | null,
+  goodsoutunit?: string | null | null,
+  inoutconversion?: number | null | null,
+  qtyissuedthisyear?: number | null | null,
+  baseprice?: number | null | null,
+  created_by?: number | null | null,
+  supplier_id?: number | null | null,
+  supplier_name?: string | null | null,
+  manufacturer_id?: number | null | null,
+  manufacturer_name?: string | null | null,
+  assettype_id?: number | null | null,
+  assettype_name?: string | null | null,
+  minstockqty?: number | null | null,
+  min_purchase_qty?: number | null | null,
+  secondprice?: number | null | null,
+  promptforprice?: boolean | null | null,
+  sleeveprice?: number | null | null,
+  taxcode?: number | null | null,
+  taxcode_name?: string | null | null,
+  taxcodeother?: number | null | null,
+  taxcodeother_name?: string | null | null,
+  costprice?: number | null | null,
+  accountsid?: string | null | null,
+  margin?: number | null | null,
+  reorderqty?: number | null | null,
+  binlocation?: string | null | null,
+  nominalcode?: string | null | null,
+  costingmethod?: number | null | null,
+  servicefee?: number | null | null,
+  recovery?: number | null | null,
+  avco?: number | null | null,
+  qtyonallsalesorders?: number | null | null,
+  doesnotneedconsigning?: boolean | null | null,
+  shaccountsid?: string | null | null,
+  applydiscount?: boolean | null | null,
+  secondhandprice?: number | null | null,
+  hours?: number | null | null,
+  markupperc?: number | null | null,
+  metertype?: number | null | null,
+  meterlife?: number | null | null,
+  isrecurringitem?: boolean | null | null,
+  ismeteritem?: boolean | null | null,
+  template_id?: number | null | null,
+  template_name?: string | null | null,
+  parent_template_override?: number | null | null,
+  parent_template_name?: string | null | null,
+  recurringprice?: number | null | null,
+  showmobilescanner?: boolean | null | null,
+  icon?: string | null | null,
+  icon_download_url?: string | null | null,
+  customfields?: {
+  }[] | null | null,
+  _isimport?: boolean | null | null,
+  group_third_party_id?: string | null | null,
+  third_party_id?: string | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  item_suppliers?: {
+  }[] | null | null,
+  xero_salestax?: string | null | null,
+  xero_purchasetax?: string | null | null,
+  purchasenominalcode?: string | null | null,
+  fullyqualifiedname?: string | null | null,
+  salestaxincluded?: boolean | null | null,
+  purchasetaxincluded?: boolean | null | null,
+  taxable?: boolean | null | null,
+  assetaccountcode?: number | null | null,
+  qbo_quantity?: number | null | null,
+  qboinitial_quantity_date?: string | null | null,
+  stocklocations?: {
+  }[] | null | null,
+  xero_tenant_id?: string | null | null,
+  xero_tenant_name?: string | null | null,
+  xerodetails_id?: number | null | null,
+  income_account_name?: string | null | null,
+  expense_account_name?: string | null | null,
+  asset_account_name?: string | null | null,
+  income_account?: {
+  } | null,
+  expense_account?: {
+  } | null,
+  asset_account?: {
+  } | null,
+  qbosku?: string | null | null,
+  qbocategoryid?: string | null | null,
+  qbocategoryname?: string | null | null,
+  qbo_category?: {
+  } | null,
+  autotaskserviceid?: number | null | null,
+  autotaskproductid?: number | null | null,
+  iscontractitem?: boolean | null | null,
+  dontinvoice?: boolean | null | null,
+  kashflowid?: number | null | null,
+  kashflow_tenant_id?: number | null | null,
+  kashflow_tenant_name?: string | null | null,
+  nominalcode_name?: string | null | null,
+  purchasenominalcode_name?: string | null | null,
+  linked_item_id?: number | null | null,
+  linked_item_name?: string | null | null,
+  update_recurring_invoice_price?: boolean | null | null,
+  update_recurring_invoice_cost?: boolean | null | null,
+  snelstart_id?: string | null | null,
+  snelstart_department_id?: string | null | null,
+  snelstart_department_name?: string | null | null,
+  snelstart_department?: {
+  } | null,
+  linked_asset_defaults?: {
+  }[] | null | null,
+  maxitemdiscount?: number | null | null,
+  item_default_billing_period?: number | null | null,
+  item_default_billing_period_string?: string | null | null,
+  primaryimageid?: number | null | null,
+  datecreated?: string | null | null,
+  lastmodified?: string | null | null,
+  qbo_company_id?: string | null | null,
+  quickbooks_details?: {
+  } | null,
+  qbo_company_name?: string | null | null,
+  extra_invoice_description?: string | null | null,
+  isitemdetails?: boolean | null | null,
+  intacct_type?: string | null | null,
+  item_group_nominalcode?: string | null | null,
+  item_group_nominalcode_purchase?: string | null | null,
+  item_group_itemcode?: number | null | null,
+  item_group_taxcode?: number | null | null,
+  item_group_taxcode_purchase?: number | null | null,
+  item_group_dbc_template?: string | null | null,
+  recurringcost?: number | null | null,
+  dbc_company_id?: string | null | null,
+  dbc_company_name?: string | null | null,
+  type?: number | null | null,
+  external_links?: {
+  }[] | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null,
+  _warning?: string | null | null,
+  sage_business_cloud_details_id?: number | null | null,
+  sage_business_cloud_details_name?: string | null | null,
+  budgettype_id?: number | null | null,
+  budgettype_name?: string | null | null,
+  serialise_only_one?: boolean | null | null,
+  exact_division?: number | null | null,
+  exact_division_name?: string | null | null,
+  dattocommerce_tenant?: number | null | null,
+  user_description?: string | null | null,
+  weight?: number | null | null,
+  ignore_from_accounting_sync?: boolean | null | null,
+  invoice_class?: string | null | null,
+  sage50uk_department_id?: number | null | null,
+  dont_track_stock?: boolean | null | null,
+  dont_receive_on_po?: boolean | null | null,
+  xero_inventory_account_code?: string | null | null,
+  xero_cogs_account_code?: string | null | null,
+  xero_inventory_account_code_name?: string | null | null,
+  xero_cogs_account_code_name?: string | null | null,
+  intacct_product_line_id?: string | null | null,
+  _updateitemtype?: number | null | null,
+  related_item_count?: number | null | null,
+  myob_tenant?: number | null | null,
+  myob_tenant_name?: string | null | null,
+  myob_asset_account_code?: string | null | null,
+  items_per_buying_price?: number | null | null,
+  items_per_selling_price?: number | null | null,
+  avalara_item_code?: string | null | null,
+  currency_override?: number | null | null,
+  purchase_currency_code?: number | null | null,
+  purchase_currency_code_name?: string | null | null,
+  purchase_currency?: {
+  } | null,
+  sales_currency_code?: number | null | null,
+  sales_currency_code_name?: string | null | null,
+  sales_currency?: {
+  } | null,
+  autorenew_quote_line_default?: boolean | null | null,
+  price_calculated_from_components?: boolean | null | null,
+  cost_calculated_from_components?: boolean | null | null,
+  auto_reorder_type?: number | null | null,
+  relatedcategories?: {
+  }[] | null | null,
+  relatedcategories_list?: string | null | null,
+  item_listed_only_on_bundle_setup?: boolean | null | null,
+  _itemupdateconflict01?: number | null | null,
+  property_changes?: {
+  }[] | null | null,
+  use_tiered_pricing?: boolean | null | null,
+  tiered_pricing_method?: number | null | null,
+  tiered_pricing?: {
+  }[] | null | null,
+  default_supplier_part_code?: string | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  dbc_template?: string | null | null,
+  itemsupplier_supplier_id?: number | null | null,
+  itemsupplier_price?: number | null | null,
+  itemsupplier_cost?: number | null | null,
+  itemsupplier_client_id?: number | null | null,
+  itemsupplier_currency_id?: number | null | null,
+  itemsupplier_currency_code?: string | null | null,
+  itemsupplier_currency_symbol?: string | null | null,
+  dbc_dimensions?: {
+  }[] | null | null,
+  dynamics_dimensions_enabled?: boolean | null | null,
+  project_bill_type?: number | null | null,
+  item_accounts_links?: {
+  }[] | null | null,
+  new_item_accounts_link?: {
+  } | null,
+  quantity_decimal_places?: number | null | null,
+  dynamics_bc_synced?: boolean | null | null,
+  intacct_save_location?: string | null | null,
+  intacct_rev_sched?: string | null | null,
+  bundle_quantity?: number | null | null,
+  access_control?: {
+  }[] | null | null,
+  access_control_level?: number | null | null,
+  new_access_control?: {
+  }[] | null | null,
+  override_supplier_cost?: number | null | null,
+  override_supplier_price?: number | null | null,
+  override_supplier_name?: string | null | null,
+  override_supplier_stock?: number | null | null,
+  quote_pdf_id?: number | null | null,
+  quote_pdf_name?: string | null | null,
+  tcsnote?: string | null | null,
+  min_margin?: number | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null
+} | {
+  asset_type_matching_field_name?: string | null | null,
+  id?: number | null,
+  use?: string | null | null,
+  name?: string | null | null,
+  status?: number | null | null,
+  assetgroup_id?: number | null | null,
+  assetgroup_name?: string | null | null,
+  sales_long_description?: string | null | null,
+  po_long_description?: string | null | null,
+  default_sort_seq?: number | null | null,
+  autogroupnewquotelines?: number | null | null,
+  autogroupnewsolines?: number | null | null,
+  assetgroup_qbo_type?: number | null | null,
+  third_party_assetgroup_id?: string | null | null,
+  note?: string | null | null,
+  supplier_part_code?: string | null | null,
+  description?: string | null | null,
+  purchase_description?: string | null | null,
+  internalreference?: string | null | null,
+  externalreference?: string | null | null,
+  quantity_in_stock?: number | null | null,
+  quantity_in_customer_stock?: number | null | null,
+  quantity_reserved?: number | null | null,
+  quantity_on_order?: number | null | null,
+  quantity_on_open_po?: number | null | null,
+  goodsinunit?: string | null | null,
+  goodsoutunit?: string | null | null,
+  inoutconversion?: number | null | null,
+  qtyissuedthisyear?: number | null | null,
+  baseprice?: number | null | null,
+  created_by?: number | null | null,
+  supplier_id?: number | null | null,
+  supplier_name?: string | null | null,
+  manufacturer_id?: number | null | null,
+  manufacturer_name?: string | null | null,
+  assettype_id?: number | null | null,
+  assettype_name?: string | null | null,
+  minstockqty?: number | null | null,
+  min_purchase_qty?: number | null | null,
+  secondprice?: number | null | null,
+  promptforprice?: boolean | null | null,
+  sleeveprice?: number | null | null,
+  taxcode?: number | null | null,
+  taxcode_name?: string | null | null,
+  taxcodeother?: number | null | null,
+  taxcodeother_name?: string | null | null,
+  costprice?: number | null | null,
+  accountsid?: string | null | null,
+  margin?: number | null | null,
+  reorderqty?: number | null | null,
+  binlocation?: string | null | null,
+  nominalcode?: string | null | null,
+  costingmethod?: number | null | null,
+  servicefee?: number | null | null,
+  recovery?: number | null | null,
+  avco?: number | null | null,
+  qtyonallsalesorders?: number | null | null,
+  doesnotneedconsigning?: boolean | null | null,
+  shaccountsid?: string | null | null,
+  applydiscount?: boolean | null | null,
+  secondhandprice?: number | null | null,
+  hours?: number | null | null,
+  markupperc?: number | null | null,
+  metertype?: number | null | null,
+  meterlife?: number | null | null,
+  isrecurringitem?: boolean | null | null,
+  ismeteritem?: boolean | null | null,
+  template_id?: number | null | null,
+  template_name?: string | null | null,
+  parent_template_override?: number | null | null,
+  parent_template_name?: string | null | null,
+  recurringprice?: number | null | null,
+  showmobilescanner?: boolean | null | null,
+  icon?: string | null | null,
+  icon_download_url?: string | null | null,
+  customfields?: {
+  }[] | null | null,
+  _isimport?: boolean | null | null,
+  group_third_party_id?: string | null | null,
+  third_party_id?: string | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  item_suppliers?: {
+  }[] | null | null,
+  xero_salestax?: string | null | null,
+  xero_purchasetax?: string | null | null,
+  purchasenominalcode?: string | null | null,
+  fullyqualifiedname?: string | null | null,
+  salestaxincluded?: boolean | null | null,
+  purchasetaxincluded?: boolean | null | null,
+  taxable?: boolean | null | null,
+  assetaccountcode?: number | null | null,
+  qbo_quantity?: number | null | null,
+  qboinitial_quantity_date?: string | null | null,
+  stocklocations?: {
+  }[] | null | null,
+  xero_tenant_id?: string | null | null,
+  xero_tenant_name?: string | null | null,
+  xerodetails_id?: number | null | null,
+  income_account_name?: string | null | null,
+  expense_account_name?: string | null | null,
+  asset_account_name?: string | null | null,
+  income_account?: {
+  } | null,
+  expense_account?: {
+  } | null,
+  asset_account?: {
+  } | null,
+  qbosku?: string | null | null,
+  qbocategoryid?: string | null | null,
+  qbocategoryname?: string | null | null,
+  qbo_category?: {
+  } | null,
+  autotaskserviceid?: number | null | null,
+  autotaskproductid?: number | null | null,
+  iscontractitem?: boolean | null | null,
+  dontinvoice?: boolean | null | null,
+  kashflowid?: number | null | null,
+  kashflow_tenant_id?: number | null | null,
+  kashflow_tenant_name?: string | null | null,
+  nominalcode_name?: string | null | null,
+  purchasenominalcode_name?: string | null | null,
+  linked_item_id?: number | null | null,
+  linked_item_name?: string | null | null,
+  update_recurring_invoice_price?: boolean | null | null,
+  update_recurring_invoice_cost?: boolean | null | null,
+  snelstart_id?: string | null | null,
+  snelstart_department_id?: string | null | null,
+  snelstart_department_name?: string | null | null,
+  snelstart_department?: {
+  } | null,
+  linked_asset_defaults?: {
+  }[] | null | null,
+  maxitemdiscount?: number | null | null,
+  item_default_billing_period?: number | null | null,
+  item_default_billing_period_string?: string | null | null,
+  primaryimageid?: number | null | null,
+  datecreated?: string | null | null,
+  lastmodified?: string | null | null,
+  qbo_company_id?: string | null | null,
+  quickbooks_details?: {
+  } | null,
+  qbo_company_name?: string | null | null,
+  extra_invoice_description?: string | null | null,
+  isitemdetails?: boolean | null | null,
+  intacct_type?: string | null | null,
+  item_group_nominalcode?: string | null | null,
+  item_group_nominalcode_purchase?: string | null | null,
+  item_group_itemcode?: number | null | null,
+  item_group_taxcode?: number | null | null,
+  item_group_taxcode_purchase?: number | null | null,
+  item_group_dbc_template?: string | null | null,
+  recurringcost?: number | null | null,
+  dbc_company_id?: string | null | null,
+  dbc_company_name?: string | null | null,
+  type?: number | null | null,
+  external_links?: {
+  }[] | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null,
+  _warning?: string | null | null,
+  sage_business_cloud_details_id?: number | null | null,
+  sage_business_cloud_details_name?: string | null | null,
+  budgettype_id?: number | null | null,
+  budgettype_name?: string | null | null,
+  serialise_only_one?: boolean | null | null,
+  exact_division?: number | null | null,
+  exact_division_name?: string | null | null,
+  dattocommerce_tenant?: number | null | null,
+  user_description?: string | null | null,
+  weight?: number | null | null,
+  ignore_from_accounting_sync?: boolean | null | null,
+  invoice_class?: string | null | null,
+  sage50uk_department_id?: number | null | null,
+  dont_track_stock?: boolean | null | null,
+  dont_receive_on_po?: boolean | null | null,
+  xero_inventory_account_code?: string | null | null,
+  xero_cogs_account_code?: string | null | null,
+  xero_inventory_account_code_name?: string | null | null,
+  xero_cogs_account_code_name?: string | null | null,
+  intacct_product_line_id?: string | null | null,
+  _updateitemtype?: number | null | null,
+  related_item_count?: number | null | null,
+  myob_tenant?: number | null | null,
+  myob_tenant_name?: string | null | null,
+  myob_asset_account_code?: string | null | null,
+  items_per_buying_price?: number | null | null,
+  items_per_selling_price?: number | null | null,
+  avalara_item_code?: string | null | null,
+  currency_override?: number | null | null,
+  purchase_currency_code?: number | null | null,
+  purchase_currency_code_name?: string | null | null,
+  purchase_currency?: {
+  } | null,
+  sales_currency_code?: number | null | null,
+  sales_currency_code_name?: string | null | null,
+  sales_currency?: {
+  } | null,
+  autorenew_quote_line_default?: boolean | null | null,
+  price_calculated_from_components?: boolean | null | null,
+  cost_calculated_from_components?: boolean | null | null,
+  auto_reorder_type?: number | null | null,
+  relatedcategories?: {
+  }[] | null | null,
+  relatedcategories_list?: string | null | null,
+  item_listed_only_on_bundle_setup?: boolean | null | null,
+  _itemupdateconflict01?: number | null | null,
+  property_changes?: {
+  }[] | null | null,
+  use_tiered_pricing?: boolean | null | null,
+  tiered_pricing_method?: number | null | null,
+  tiered_pricing?: {
+  }[] | null | null,
+  default_supplier_part_code?: string | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  dbc_template?: string | null | null,
+  itemsupplier_supplier_id?: number | null | null,
+  itemsupplier_price?: number | null | null,
+  itemsupplier_cost?: number | null | null,
+  itemsupplier_client_id?: number | null | null,
+  itemsupplier_currency_id?: number | null | null,
+  itemsupplier_currency_code?: string | null | null,
+  itemsupplier_currency_symbol?: string | null | null,
+  dbc_dimensions?: {
+  }[] | null | null,
+  dynamics_dimensions_enabled?: boolean | null | null,
+  project_bill_type?: number | null | null,
+  item_accounts_links?: {
+  }[] | null | null,
+  new_item_accounts_link?: {
+  } | null,
+  quantity_decimal_places?: number | null | null,
+  dynamics_bc_synced?: boolean | null | null,
+  intacct_save_location?: string | null | null,
+  intacct_rev_sched?: string | null | null,
+  bundle_quantity?: number | null | null,
+  access_control?: {
+  }[] | null | null,
+  access_control_level?: number | null | null,
+  new_access_control?: {
+  }[] | null | null,
+  override_supplier_cost?: number | null | null,
+  override_supplier_price?: number | null | null,
+  override_supplier_name?: string | null | null,
+  override_supplier_stock?: number | null | null,
+  quote_pdf_id?: number | null | null,
+  quote_pdf_name?: string | null | null,
+  tcsnote?: string | null | null,
+  min_margin?: number | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`items.delete`
+
+Delete a specific Item in Halo. Use this endpoint to delete one specific Item from Halo by appending that Item’s ID to the request URL. Note: Deletion fails with 400 Bad Request if the Item has Assets assigned, is linked to lines on a Quotation, Sales Order, Purchase Order or Invoice, or does not exist (not 404). Response - If successful, returns 200 OK and the deleted Item, in the same format as GET /api/Item/&#123;id&#125;. - No field confirms the deletion; a subsequent GET for the Item returns 404 Not Found.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.items.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Item being deleted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset_type_matching_field_name?: string | null | null,
+  id?: number | null,
+  use?: string | null | null,
+  name?: string | null | null,
+  status?: number | null | null,
+  assetgroup_id?: number | null | null,
+  assetgroup_name?: string | null | null,
+  sales_long_description?: string | null | null,
+  po_long_description?: string | null | null,
+  default_sort_seq?: number | null | null,
+  autogroupnewquotelines?: number | null | null,
+  autogroupnewsolines?: number | null | null,
+  assetgroup_qbo_type?: number | null | null,
+  third_party_assetgroup_id?: string | null | null,
+  note?: string | null | null,
+  supplier_part_code?: string | null | null,
+  description?: string | null | null,
+  purchase_description?: string | null | null,
+  internalreference?: string | null | null,
+  externalreference?: string | null | null,
+  quantity_in_stock?: number | null | null,
+  quantity_in_customer_stock?: number | null | null,
+  quantity_reserved?: number | null | null,
+  quantity_on_order?: number | null | null,
+  quantity_on_open_po?: number | null | null,
+  goodsinunit?: string | null | null,
+  goodsoutunit?: string | null | null,
+  inoutconversion?: number | null | null,
+  qtyissuedthisyear?: number | null | null,
+  baseprice?: number | null | null,
+  created_by?: number | null | null,
+  supplier_id?: number | null | null,
+  supplier_name?: string | null | null,
+  manufacturer_id?: number | null | null,
+  manufacturer_name?: string | null | null,
+  assettype_id?: number | null | null,
+  assettype_name?: string | null | null,
+  minstockqty?: number | null | null,
+  min_purchase_qty?: number | null | null,
+  secondprice?: number | null | null,
+  promptforprice?: boolean | null | null,
+  sleeveprice?: number | null | null,
+  taxcode?: number | null | null,
+  taxcode_name?: string | null | null,
+  taxcodeother?: number | null | null,
+  taxcodeother_name?: string | null | null,
+  costprice?: number | null | null,
+  accountsid?: string | null | null,
+  margin?: number | null | null,
+  reorderqty?: number | null | null,
+  binlocation?: string | null | null,
+  nominalcode?: string | null | null,
+  costingmethod?: number | null | null,
+  servicefee?: number | null | null,
+  recovery?: number | null | null,
+  avco?: number | null | null,
+  qtyonallsalesorders?: number | null | null,
+  doesnotneedconsigning?: boolean | null | null,
+  shaccountsid?: string | null | null,
+  applydiscount?: boolean | null | null,
+  secondhandprice?: number | null | null,
+  hours?: number | null | null,
+  markupperc?: number | null | null,
+  metertype?: number | null | null,
+  meterlife?: number | null | null,
+  isrecurringitem?: boolean | null | null,
+  ismeteritem?: boolean | null | null,
+  template_id?: number | null | null,
+  template_name?: string | null | null,
+  parent_template_override?: number | null | null,
+  parent_template_name?: string | null | null,
+  recurringprice?: number | null | null,
+  showmobilescanner?: boolean | null | null,
+  icon?: string | null | null,
+  icon_download_url?: string | null | null,
+  customfields?: {
+  }[] | null | null,
+  _isimport?: boolean | null | null,
+  group_third_party_id?: string | null | null,
+  third_party_id?: string | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  item_suppliers?: {
+  }[] | null | null,
+  xero_salestax?: string | null | null,
+  xero_purchasetax?: string | null | null,
+  purchasenominalcode?: string | null | null,
+  fullyqualifiedname?: string | null | null,
+  salestaxincluded?: boolean | null | null,
+  purchasetaxincluded?: boolean | null | null,
+  taxable?: boolean | null | null,
+  assetaccountcode?: number | null | null,
+  qbo_quantity?: number | null | null,
+  qboinitial_quantity_date?: string | null | null,
+  stocklocations?: {
+  }[] | null | null,
+  xero_tenant_id?: string | null | null,
+  xero_tenant_name?: string | null | null,
+  xerodetails_id?: number | null | null,
+  income_account_name?: string | null | null,
+  expense_account_name?: string | null | null,
+  asset_account_name?: string | null | null,
+  income_account?: {
+  } | null,
+  expense_account?: {
+  } | null,
+  asset_account?: {
+  } | null,
+  qbosku?: string | null | null,
+  qbocategoryid?: string | null | null,
+  qbocategoryname?: string | null | null,
+  qbo_category?: {
+  } | null,
+  autotaskserviceid?: number | null | null,
+  autotaskproductid?: number | null | null,
+  iscontractitem?: boolean | null | null,
+  dontinvoice?: boolean | null | null,
+  kashflowid?: number | null | null,
+  kashflow_tenant_id?: number | null | null,
+  kashflow_tenant_name?: string | null | null,
+  nominalcode_name?: string | null | null,
+  purchasenominalcode_name?: string | null | null,
+  linked_item_id?: number | null | null,
+  linked_item_name?: string | null | null,
+  update_recurring_invoice_price?: boolean | null | null,
+  update_recurring_invoice_cost?: boolean | null | null,
+  snelstart_id?: string | null | null,
+  snelstart_department_id?: string | null | null,
+  snelstart_department_name?: string | null | null,
+  snelstart_department?: {
+  } | null,
+  linked_asset_defaults?: {
+  }[] | null | null,
+  maxitemdiscount?: number | null | null,
+  item_default_billing_period?: number | null | null,
+  item_default_billing_period_string?: string | null | null,
+  primaryimageid?: number | null | null,
+  datecreated?: string | null | null,
+  lastmodified?: string | null | null,
+  qbo_company_id?: string | null | null,
+  quickbooks_details?: {
+  } | null,
+  qbo_company_name?: string | null | null,
+  extra_invoice_description?: string | null | null,
+  isitemdetails?: boolean | null | null,
+  intacct_type?: string | null | null,
+  item_group_nominalcode?: string | null | null,
+  item_group_nominalcode_purchase?: string | null | null,
+  item_group_itemcode?: number | null | null,
+  item_group_taxcode?: number | null | null,
+  item_group_taxcode_purchase?: number | null | null,
+  item_group_dbc_template?: string | null | null,
+  recurringcost?: number | null | null,
+  dbc_company_id?: string | null | null,
+  dbc_company_name?: string | null | null,
+  type?: number | null | null,
+  external_links?: {
+  }[] | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null,
+  _warning?: string | null | null,
+  sage_business_cloud_details_id?: number | null | null,
+  sage_business_cloud_details_name?: string | null | null,
+  budgettype_id?: number | null | null,
+  budgettype_name?: string | null | null,
+  serialise_only_one?: boolean | null | null,
+  exact_division?: number | null | null,
+  exact_division_name?: string | null | null,
+  dattocommerce_tenant?: number | null | null,
+  user_description?: string | null | null,
+  weight?: number | null | null,
+  ignore_from_accounting_sync?: boolean | null | null,
+  invoice_class?: string | null | null,
+  sage50uk_department_id?: number | null | null,
+  dont_track_stock?: boolean | null | null,
+  dont_receive_on_po?: boolean | null | null,
+  xero_inventory_account_code?: string | null | null,
+  xero_cogs_account_code?: string | null | null,
+  xero_inventory_account_code_name?: string | null | null,
+  xero_cogs_account_code_name?: string | null | null,
+  intacct_product_line_id?: string | null | null,
+  _updateitemtype?: number | null | null,
+  related_item_count?: number | null | null,
+  myob_tenant?: number | null | null,
+  myob_tenant_name?: string | null | null,
+  myob_asset_account_code?: string | null | null,
+  items_per_buying_price?: number | null | null,
+  items_per_selling_price?: number | null | null,
+  avalara_item_code?: string | null | null,
+  currency_override?: number | null | null,
+  purchase_currency_code?: number | null | null,
+  purchase_currency_code_name?: string | null | null,
+  purchase_currency?: {
+  } | null,
+  sales_currency_code?: number | null | null,
+  sales_currency_code_name?: string | null | null,
+  sales_currency?: {
+  } | null,
+  autorenew_quote_line_default?: boolean | null | null,
+  price_calculated_from_components?: boolean | null | null,
+  cost_calculated_from_components?: boolean | null | null,
+  auto_reorder_type?: number | null | null,
+  relatedcategories?: {
+  }[] | null | null,
+  relatedcategories_list?: string | null | null,
+  item_listed_only_on_bundle_setup?: boolean | null | null,
+  _itemupdateconflict01?: number | null | null,
+  property_changes?: {
+  }[] | null | null,
+  use_tiered_pricing?: boolean | null | null,
+  tiered_pricing_method?: number | null | null,
+  tiered_pricing?: {
+  }[] | null | null,
+  default_supplier_part_code?: string | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  dbc_template?: string | null | null,
+  itemsupplier_supplier_id?: number | null | null,
+  itemsupplier_price?: number | null | null,
+  itemsupplier_cost?: number | null | null,
+  itemsupplier_client_id?: number | null | null,
+  itemsupplier_currency_id?: number | null | null,
+  itemsupplier_currency_code?: string | null | null,
+  itemsupplier_currency_symbol?: string | null | null,
+  dbc_dimensions?: {
+  }[] | null | null,
+  dynamics_dimensions_enabled?: boolean | null | null,
+  project_bill_type?: number | null | null,
+  item_accounts_links?: {
+  }[] | null | null,
+  new_item_accounts_link?: {
+  } | null,
+  quantity_decimal_places?: number | null | null,
+  dynamics_bc_synced?: boolean | null | null,
+  intacct_save_location?: string | null | null,
+  intacct_rev_sched?: string | null | null,
+  bundle_quantity?: number | null | null,
+  access_control?: {
+  }[] | null | null,
+  access_control_level?: number | null | null,
+  new_access_control?: {
+  }[] | null | null,
+  override_supplier_cost?: number | null | null,
+  override_supplier_price?: number | null | null,
+  override_supplier_name?: string | null | null,
+  override_supplier_stock?: number | null | null,
+  quote_pdf_id?: number | null | null,
+  quote_pdf_name?: string | null | null,
+  tcsnote?: string | null | null,
+  min_margin?: number | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`items.get`
+
+Retrieve all information on an Item in Halo. Use this endpoint to retrieve all information on one specific Item in Halo by appending that Item’s ID to the request URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.items.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Item being retrieved |
+| `dbc_company_id` | `string` | No | — |
+| `includedetails` | `boolean` | No | Whether to return name fields for linked IDs, plus stock locations and other related data not returned by default |
+| `kashflowtenantid` | `number` | No | — |
+| `qbocompanyid` | `string` | No | — |
+| `sagebusinesscloudtenantid` | `number` | No | — |
+| `xerotenantid` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_type_matching_field_name` | `string \| null \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `status` | `number \| null \| null` | No | — |
+| `assetgroup_id` | `number \| null \| null` | No | — |
+| `assetgroup_name` | `string \| null \| null` | No | — |
+| `sales_long_description` | `string \| null \| null` | No | — |
+| `po_long_description` | `string \| null \| null` | No | — |
+| `default_sort_seq` | `number \| null \| null` | No | — |
+| `autogroupnewquotelines` | `number \| null \| null` | No | — |
+| `autogroupnewsolines` | `number \| null \| null` | No | — |
+| `assetgroup_qbo_type` | `number \| null \| null` | No | — |
+| `third_party_assetgroup_id` | `string \| null \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `supplier_part_code` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `purchase_description` | `string \| null \| null` | No | — |
+| `internalreference` | `string \| null \| null` | No | — |
+| `externalreference` | `string \| null \| null` | No | — |
+| `quantity_in_stock` | `number \| null \| null` | No | — |
+| `quantity_in_customer_stock` | `number \| null \| null` | No | — |
+| `quantity_reserved` | `number \| null \| null` | No | — |
+| `quantity_on_order` | `number \| null \| null` | No | — |
+| `quantity_on_open_po` | `number \| null \| null` | No | — |
+| `goodsinunit` | `string \| null \| null` | No | — |
+| `goodsoutunit` | `string \| null \| null` | No | — |
+| `inoutconversion` | `number \| null \| null` | No | — |
+| `qtyissuedthisyear` | `number \| null \| null` | No | — |
+| `baseprice` | `number \| null \| null` | No | — |
+| `created_by` | `number \| null \| null` | No | — |
+| `supplier_id` | `number \| null \| null` | No | — |
+| `supplier_name` | `string \| null \| null` | No | — |
+| `manufacturer_id` | `number \| null \| null` | No | — |
+| `manufacturer_name` | `string \| null \| null` | No | — |
+| `assettype_id` | `number \| null \| null` | No | — |
+| `assettype_name` | `string \| null \| null` | No | — |
+| `minstockqty` | `number \| null \| null` | No | — |
+| `min_purchase_qty` | `number \| null \| null` | No | — |
+| `secondprice` | `number \| null \| null` | No | — |
+| `promptforprice` | `boolean \| null \| null` | No | — |
+| `sleeveprice` | `number \| null \| null` | No | — |
+| `taxcode` | `number \| null \| null` | No | — |
+| `taxcode_name` | `string \| null \| null` | No | — |
+| `taxcodeother` | `number \| null \| null` | No | — |
+| `taxcodeother_name` | `string \| null \| null` | No | — |
+| `costprice` | `number \| null \| null` | No | — |
+| `accountsid` | `string \| null \| null` | No | — |
+| `margin` | `number \| null \| null` | No | — |
+| `reorderqty` | `number \| null \| null` | No | — |
+| `binlocation` | `string \| null \| null` | No | — |
+| `nominalcode` | `string \| null \| null` | No | — |
+| `costingmethod` | `number \| null \| null` | No | — |
+| `servicefee` | `number \| null \| null` | No | — |
+| `recovery` | `number \| null \| null` | No | — |
+| `avco` | `number \| null \| null` | No | — |
+| `qtyonallsalesorders` | `number \| null \| null` | No | — |
+| `doesnotneedconsigning` | `boolean \| null \| null` | No | — |
+| `shaccountsid` | `string \| null \| null` | No | — |
+| `applydiscount` | `boolean \| null \| null` | No | — |
+| `secondhandprice` | `number \| null \| null` | No | — |
+| `hours` | `number \| null \| null` | No | — |
+| `markupperc` | `number \| null \| null` | No | — |
+| `metertype` | `number \| null \| null` | No | — |
+| `meterlife` | `number \| null \| null` | No | — |
+| `isrecurringitem` | `boolean \| null \| null` | No | — |
+| `ismeteritem` | `boolean \| null \| null` | No | — |
+| `template_id` | `number \| null \| null` | No | — |
+| `template_name` | `string \| null \| null` | No | — |
+| `parent_template_override` | `number \| null \| null` | No | — |
+| `parent_template_name` | `string \| null \| null` | No | — |
+| `recurringprice` | `number \| null \| null` | No | — |
+| `showmobilescanner` | `boolean \| null \| null` | No | — |
+| `icon` | `string \| null \| null` | No | — |
+| `icon_download_url` | `string \| null \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `group_third_party_id` | `string \| null \| null` | No | — |
+| `third_party_id` | `string \| null \| null` | No | — |
+| `custombuttons` | `object[] \| null` | No | — |
+| `item_suppliers` | `object[] \| null` | No | — |
+| `xero_salestax` | `string \| null \| null` | No | — |
+| `xero_purchasetax` | `string \| null \| null` | No | — |
+| `purchasenominalcode` | `string \| null \| null` | No | — |
+| `fullyqualifiedname` | `string \| null \| null` | No | — |
+| `salestaxincluded` | `boolean \| null \| null` | No | — |
+| `purchasetaxincluded` | `boolean \| null \| null` | No | — |
+| `taxable` | `boolean \| null \| null` | No | — |
+| `assetaccountcode` | `number \| null \| null` | No | — |
+| `qbo_quantity` | `number \| null \| null` | No | — |
+| `qboinitial_quantity_date` | `string \| null \| null` | No | — |
+| `stocklocations` | `object[] \| null` | No | — |
+| `xero_tenant_id` | `string \| null \| null` | No | — |
+| `xero_tenant_name` | `string \| null \| null` | No | — |
+| `xerodetails_id` | `number \| null \| null` | No | — |
+| `income_account_name` | `string \| null \| null` | No | — |
+| `expense_account_name` | `string \| null \| null` | No | — |
+| `asset_account_name` | `string \| null \| null` | No | — |
+| `income_account` | `object \| null` | No | A nested KeyPair2 record. |
+| `expense_account` | `object \| null` | No | A nested KeyPair2 record. |
+| `asset_account` | `object \| null` | No | A nested KeyPair2 record. |
+| `qbosku` | `string \| null \| null` | No | — |
+| `qbocategoryid` | `string \| null \| null` | No | — |
+| `qbocategoryname` | `string \| null \| null` | No | — |
+| `qbo_category` | `object \| null` | No | A nested KeyPair2 record. |
+| `autotaskserviceid` | `number \| null \| null` | No | — |
+| `autotaskproductid` | `number \| null \| null` | No | — |
+| `iscontractitem` | `boolean \| null \| null` | No | — |
+| `dontinvoice` | `boolean \| null \| null` | No | — |
+| `kashflowid` | `number \| null \| null` | No | — |
+| `kashflow_tenant_id` | `number \| null \| null` | No | — |
+| `kashflow_tenant_name` | `string \| null \| null` | No | — |
+| `nominalcode_name` | `string \| null \| null` | No | — |
+| `purchasenominalcode_name` | `string \| null \| null` | No | — |
+| `linked_item_id` | `number \| null \| null` | No | — |
+| `linked_item_name` | `string \| null \| null` | No | — |
+| `update_recurring_invoice_price` | `boolean \| null \| null` | No | — |
+| `update_recurring_invoice_cost` | `boolean \| null \| null` | No | — |
+| `snelstart_id` | `string \| null \| null` | No | — |
+| `snelstart_department_id` | `string \| null \| null` | No | — |
+| `snelstart_department_name` | `string \| null \| null` | No | — |
+| `snelstart_department` | `object \| null` | No | A nested KeyPair2 record. |
+| `linked_asset_defaults` | `object[] \| null` | No | — |
+| `maxitemdiscount` | `number \| null \| null` | No | — |
+| `item_default_billing_period` | `number \| null \| null` | No | — |
+| `item_default_billing_period_string` | `string \| null \| null` | No | — |
+| `primaryimageid` | `number \| null \| null` | No | — |
+| `datecreated` | `string \| null \| null` | No | — |
+| `lastmodified` | `string \| null \| null` | No | — |
+| `qbo_company_id` | `string \| null \| null` | No | — |
+| `quickbooks_details` | `object \| null` | No | A nested QuickBooksDetails record. |
+| `qbo_company_name` | `string \| null \| null` | No | — |
+| `extra_invoice_description` | `string \| null \| null` | No | — |
+| `isitemdetails` | `boolean \| null \| null` | No | — |
+| `intacct_type` | `string \| null \| null` | No | — |
+| `item_group_nominalcode` | `string \| null \| null` | No | — |
+| `item_group_nominalcode_purchase` | `string \| null \| null` | No | — |
+| `item_group_itemcode` | `number \| null \| null` | No | — |
+| `item_group_taxcode` | `number \| null \| null` | No | — |
+| `item_group_taxcode_purchase` | `number \| null \| null` | No | — |
+| `item_group_dbc_template` | `string \| null \| null` | No | — |
+| `recurringcost` | `number \| null \| null` | No | — |
+| `dbc_company_id` | `string \| null \| null` | No | — |
+| `dbc_company_name` | `string \| null \| null` | No | — |
+| `type` | `number \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_button_caption` | `string \| null \| null` | No | — |
+| `_match_integration_button_url` | `string \| null \| null` | No | — |
+| `_match_integration_button_icon` | `string \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `sage_business_cloud_details_id` | `number \| null \| null` | No | — |
+| `sage_business_cloud_details_name` | `string \| null \| null` | No | — |
+| `budgettype_id` | `number \| null \| null` | No | — |
+| `budgettype_name` | `string \| null \| null` | No | — |
+| `serialise_only_one` | `boolean \| null \| null` | No | — |
+| `exact_division` | `number \| null \| null` | No | — |
+| `exact_division_name` | `string \| null \| null` | No | — |
+| `dattocommerce_tenant` | `number \| null \| null` | No | — |
+| `user_description` | `string \| null \| null` | No | — |
+| `weight` | `number \| null \| null` | No | — |
+| `ignore_from_accounting_sync` | `boolean \| null \| null` | No | — |
+| `invoice_class` | `string \| null \| null` | No | — |
+| `sage50uk_department_id` | `number \| null \| null` | No | — |
+| `dont_track_stock` | `boolean \| null \| null` | No | — |
+| `dont_receive_on_po` | `boolean \| null \| null` | No | — |
+| `xero_inventory_account_code` | `string \| null \| null` | No | — |
+| `xero_cogs_account_code` | `string \| null \| null` | No | — |
+| `xero_inventory_account_code_name` | `string \| null \| null` | No | — |
+| `xero_cogs_account_code_name` | `string \| null \| null` | No | — |
+| `intacct_product_line_id` | `string \| null \| null` | No | — |
+| `_updateitemtype` | `number \| null \| null` | No | — |
+| `related_item_count` | `number \| null \| null` | No | — |
+| `myob_tenant` | `number \| null \| null` | No | — |
+| `myob_tenant_name` | `string \| null \| null` | No | — |
+| `myob_asset_account_code` | `string \| null \| null` | No | — |
+| `items_per_buying_price` | `number \| null \| null` | No | — |
+| `items_per_selling_price` | `number \| null \| null` | No | — |
+| `avalara_item_code` | `string \| null \| null` | No | — |
+| `currency_override` | `number \| null \| null` | No | — |
+| `purchase_currency_code` | `number \| null \| null` | No | — |
+| `purchase_currency_code_name` | `string \| null \| null` | No | — |
+| `purchase_currency` | `object \| null` | No | A nested Currency record. |
+| `sales_currency_code` | `number \| null \| null` | No | — |
+| `sales_currency_code_name` | `string \| null \| null` | No | — |
+| `sales_currency` | `object \| null` | No | A nested Currency record. |
+| `autorenew_quote_line_default` | `boolean \| null \| null` | No | — |
+| `price_calculated_from_components` | `boolean \| null \| null` | No | — |
+| `cost_calculated_from_components` | `boolean \| null \| null` | No | — |
+| `auto_reorder_type` | `number \| null \| null` | No | — |
+| `relatedcategories` | `object[] \| null` | No | — |
+| `relatedcategories_list` | `string \| null \| null` | No | — |
+| `item_listed_only_on_bundle_setup` | `boolean \| null \| null` | No | — |
+| `_itemupdateconflict01` | `number \| null \| null` | No | — |
+| `property_changes` | `object[] \| null` | No | — |
+| `use_tiered_pricing` | `boolean \| null \| null` | No | — |
+| `tiered_pricing_method` | `number \| null \| null` | No | — |
+| `tiered_pricing` | `object[] \| null` | No | — |
+| `default_supplier_part_code` | `string \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `dbc_template` | `string \| null \| null` | No | — |
+| `itemsupplier_supplier_id` | `number \| null \| null` | No | — |
+| `itemsupplier_price` | `number \| null \| null` | No | — |
+| `itemsupplier_cost` | `number \| null \| null` | No | — |
+| `itemsupplier_client_id` | `number \| null \| null` | No | — |
+| `itemsupplier_currency_id` | `number \| null \| null` | No | — |
+| `itemsupplier_currency_code` | `string \| null \| null` | No | — |
+| `itemsupplier_currency_symbol` | `string \| null \| null` | No | — |
+| `dbc_dimensions` | `object[] \| null` | No | — |
+| `dynamics_dimensions_enabled` | `boolean \| null \| null` | No | — |
+| `project_bill_type` | `number \| null \| null` | No | — |
+| `item_accounts_links` | `object[] \| null` | No | — |
+| `new_item_accounts_link` | `object \| null` | No | A nested ItemAccountsLink record. |
+| `quantity_decimal_places` | `number \| null \| null` | No | — |
+| `dynamics_bc_synced` | `boolean \| null \| null` | No | — |
+| `intacct_save_location` | `string \| null \| null` | No | — |
+| `intacct_rev_sched` | `string \| null \| null` | No | — |
+| `bundle_quantity` | `number \| null \| null` | No | — |
+| `access_control` | `object[] \| null` | No | — |
+| `access_control_level` | `number \| null \| null` | No | — |
+| `new_access_control` | `object[] \| null` | No | — |
+| `override_supplier_cost` | `number \| null \| null` | No | — |
+| `override_supplier_price` | `number \| null \| null` | No | — |
+| `override_supplier_name` | `string \| null \| null` | No | — |
+| `override_supplier_stock` | `number \| null \| null` | No | — |
+| `quote_pdf_id` | `number \| null \| null` | No | — |
+| `quote_pdf_name` | `string \| null \| null` | No | — |
+| `tcsnote` | `string \| null \| null` | No | — |
+| `min_margin` | `number \| null \| null` | No | — |
+| `_importtypeid` | `number \| null \| null` | No | — |
+| `_importthirdpartyid` | `string \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `_isupdateimport` | `boolean \| null \| null` | No | — |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="item_suppliers full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="stocklocations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="income_account full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="expense_account full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="asset_account full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="qbo_category full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="snelstart_department full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_asset_defaults full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="quickbooks_details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="purchase_currency full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="sales_currency full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="relatedcategories full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="property_changes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tiered_pricing full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="dbc_dimensions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="item_accounts_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_item_accounts_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`items.list`
+
+Retrieve a list of Items in Halo. Use this endpoint to retrieve a list of Items in Halo. Note: By default, the response returns all Items sorted by ID, and record_count shows the number returned. To limit the number of Items, use count, or paginate with pageinate, page_size and page_no together. When paginating, record_count shows the total number of Items. A search with no matches returns an empty items array and a record_count of 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.items.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeinactive` | `string` | No | (string) Filter on active/inactive items - comma seperated, first value being true or false for active, second for inactive. |
+| `advanced_search` | `string` | No | See the Advanced Search guide |
+| `assetgroup_id` | `number` | No | Filters the response by the Halo ID of the Item Group |
+| `assetgroups` | `string` | No | (string) Filter Items on asset groups, comma seperated ids. |
+| `assettypes` | `string` | No | Filters the response to Items linked to the given Asset Types; Comma-separated Halo IDs |
+| `autotask_service_items` | `boolean` | No | (bool) Include only autotask service Items in the response. |
+| `count` | `number` | No | Sets the maximum number of records to return; Not compatible with pagination |
+| `dbc_company_id` | `string` | No | — |
+| `exactdivision` | `number` | No | — |
+| `excluderecurring` | `boolean` | No | Set to true to exclude recurring Items from the response |
+| `includeactive` | `boolean` | No | (bool) Include active Items in the response. |
+| `includeinactive` | `boolean` | No | (bool) Include inactive Items in the response. |
+| `include_custom_fields` | `string` | No | (string) Comma separated list of Custom Field IDs to include in the response. |
+| `itemservice_id` | `number` | No | — |
+| `itemservicerequestdetails_id` | `number` | No | — |
+| `itemsupplierclientid` | `number` | No | (int) Filter by Items belonging to a supplier client. |
+| `itemsuppliercurrency` | `number` | No | (int) Return Item price with the specified currency (otherwise return standard price). |
+| `kashflowtenantid` | `number` | No | (int) Filter by Items belonging to a particular kashflow tenant. |
+| `order` | `string` | No | Name of the field to sort by; ascending by default |
+| `order2` | `string` | No | (string) The name of the field to order by second. |
+| `order3` | `string` | No | (string) The name of the field to order by third. |
+| `order4` | `string` | No | (string) The name of the field to order by fourth. |
+| `order5` | `string` | No | (string) The name of the field to order by fifth. |
+| `orderdesc` | `boolean` | No | Set to true to return records in descending order |
+| `orderdesc2` | `boolean` | No | (bool) Whether to order ascending or descending on second order. |
+| `orderdesc3` | `boolean` | No | (bool) Whether to order ascending or descending on third order. |
+| `orderdesc4` | `boolean` | No | (bool) Whether to order ascending or descending on fourth order. |
+| `orderdesc5` | `boolean` | No | (bool) Whether to order ascending or descending on fifth order. |
+| `page_no` | `number` | No | Set the page number to return; must be supplied with `pageinate` and `page_size` |
+| `page_size` | `number` | No | Set the number of records to be returned per page; must be supplied with `pageinate` and `page_no` |
+| `pageinate` | `boolean` | No | Set to true to return the response in pages; must be supplied with `page_size` and `page_no` |
+| `qbitemsonly` | `boolean` | No | (bool) Include only quickbook Items in the response. |
+| `qbocompanyid` | `string` | No | (string) Filter by Items quickbooks online company id. |
+| `recurringonly` | `boolean` | No | Set to true to return only recurring Items |
+| `sagebusinesscloudtenantid` | `number` | No | — |
+| `search` | `string` | No | Returns Items matching the search text |
+| `search1` | `string` | No | — |
+| `show_not_in_stock` | `boolean` | No | (bool) Include Items not in stock in the response. |
+| `stocklocation_id` | `number` | No | (int) Filter by Items belonging to a particular stock location. |
+| `supplier_id` | `number` | No | Filters the response by the Halo ID of the Item's Supplier |
+| `xerotenantid` | `string` | No | (string) Filter by Items xero tenant id. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset_type_matching_field_name?: string | null | null,
+  id?: number | null,
+  use?: string | null | null,
+  name?: string | null | null,
+  status?: number | null | null,
+  assetgroup_id?: number | null | null,
+  assetgroup_name?: string | null | null,
+  sales_long_description?: string | null | null,
+  po_long_description?: string | null | null,
+  default_sort_seq?: number | null | null,
+  autogroupnewquotelines?: number | null | null,
+  autogroupnewsolines?: number | null | null,
+  assetgroup_qbo_type?: number | null | null,
+  third_party_assetgroup_id?: string | null | null,
+  note?: string | null | null,
+  supplier_part_code?: string | null | null,
+  description?: string | null | null,
+  purchase_description?: string | null | null,
+  internalreference?: string | null | null,
+  externalreference?: string | null | null,
+  quantity_in_stock?: number | null | null,
+  quantity_in_customer_stock?: number | null | null,
+  quantity_reserved?: number | null | null,
+  quantity_on_order?: number | null | null,
+  quantity_on_open_po?: number | null | null,
+  goodsinunit?: string | null | null,
+  goodsoutunit?: string | null | null,
+  inoutconversion?: number | null | null,
+  qtyissuedthisyear?: number | null | null,
+  baseprice?: number | null | null,
+  created_by?: number | null | null,
+  supplier_id?: number | null | null,
+  supplier_name?: string | null | null,
+  manufacturer_id?: number | null | null,
+  manufacturer_name?: string | null | null,
+  assettype_id?: number | null | null,
+  assettype_name?: string | null | null,
+  minstockqty?: number | null | null,
+  min_purchase_qty?: number | null | null,
+  secondprice?: number | null | null,
+  promptforprice?: boolean | null | null,
+  sleeveprice?: number | null | null,
+  taxcode?: number | null | null,
+  taxcode_name?: string | null | null,
+  taxcodeother?: number | null | null,
+  taxcodeother_name?: string | null | null,
+  costprice?: number | null | null,
+  accountsid?: string | null | null,
+  margin?: number | null | null,
+  reorderqty?: number | null | null,
+  binlocation?: string | null | null,
+  nominalcode?: string | null | null,
+  costingmethod?: number | null | null,
+  servicefee?: number | null | null,
+  recovery?: number | null | null,
+  avco?: number | null | null,
+  qtyonallsalesorders?: number | null | null,
+  doesnotneedconsigning?: boolean | null | null,
+  shaccountsid?: string | null | null,
+  applydiscount?: boolean | null | null,
+  secondhandprice?: number | null | null,
+  hours?: number | null | null,
+  markupperc?: number | null | null,
+  metertype?: number | null | null,
+  meterlife?: number | null | null,
+  isrecurringitem?: boolean | null | null,
+  ismeteritem?: boolean | null | null,
+  template_id?: number | null | null,
+  template_name?: string | null | null,
+  parent_template_override?: number | null | null,
+  parent_template_name?: string | null | null,
+  recurringprice?: number | null | null,
+  showmobilescanner?: boolean | null | null,
+  icon?: string | null | null,
+  icon_download_url?: string | null | null,
+  customfields?: {
+  }[] | null | null,
+  _isimport?: boolean | null | null,
+  group_third_party_id?: string | null | null,
+  third_party_id?: string | null | null,
+  custombuttons?: {
+  }[] | null | null,
+  item_suppliers?: {
+  }[] | null | null,
+  xero_salestax?: string | null | null,
+  xero_purchasetax?: string | null | null,
+  purchasenominalcode?: string | null | null,
+  fullyqualifiedname?: string | null | null,
+  salestaxincluded?: boolean | null | null,
+  purchasetaxincluded?: boolean | null | null,
+  taxable?: boolean | null | null,
+  assetaccountcode?: number | null | null,
+  qbo_quantity?: number | null | null,
+  qboinitial_quantity_date?: string | null | null,
+  stocklocations?: {
+  }[] | null | null,
+  xero_tenant_id?: string | null | null,
+  xero_tenant_name?: string | null | null,
+  xerodetails_id?: number | null | null,
+  income_account_name?: string | null | null,
+  expense_account_name?: string | null | null,
+  asset_account_name?: string | null | null,
+  income_account?: {
+  } | null,
+  expense_account?: {
+  } | null,
+  asset_account?: {
+  } | null,
+  qbosku?: string | null | null,
+  qbocategoryid?: string | null | null,
+  qbocategoryname?: string | null | null,
+  qbo_category?: {
+  } | null,
+  autotaskserviceid?: number | null | null,
+  autotaskproductid?: number | null | null,
+  iscontractitem?: boolean | null | null,
+  dontinvoice?: boolean | null | null,
+  kashflowid?: number | null | null,
+  kashflow_tenant_id?: number | null | null,
+  kashflow_tenant_name?: string | null | null,
+  nominalcode_name?: string | null | null,
+  purchasenominalcode_name?: string | null | null,
+  linked_item_id?: number | null | null,
+  linked_item_name?: string | null | null,
+  update_recurring_invoice_price?: boolean | null | null,
+  update_recurring_invoice_cost?: boolean | null | null,
+  snelstart_id?: string | null | null,
+  snelstart_department_id?: string | null | null,
+  snelstart_department_name?: string | null | null,
+  snelstart_department?: {
+  } | null,
+  linked_asset_defaults?: {
+  }[] | null | null,
+  maxitemdiscount?: number | null | null,
+  item_default_billing_period?: number | null | null,
+  item_default_billing_period_string?: string | null | null,
+  primaryimageid?: number | null | null,
+  datecreated?: string | null | null,
+  lastmodified?: string | null | null,
+  qbo_company_id?: string | null | null,
+  quickbooks_details?: {
+  } | null,
+  qbo_company_name?: string | null | null,
+  extra_invoice_description?: string | null | null,
+  isitemdetails?: boolean | null | null,
+  intacct_type?: string | null | null,
+  item_group_nominalcode?: string | null | null,
+  item_group_nominalcode_purchase?: string | null | null,
+  item_group_itemcode?: number | null | null,
+  item_group_taxcode?: number | null | null,
+  item_group_taxcode_purchase?: number | null | null,
+  item_group_dbc_template?: string | null | null,
+  recurringcost?: number | null | null,
+  dbc_company_id?: string | null | null,
+  dbc_company_name?: string | null | null,
+  type?: number | null | null,
+  external_links?: {
+  }[] | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_button_caption?: string | null | null,
+  _match_integration_button_url?: string | null | null,
+  _match_integration_button_icon?: string | null | null,
+  _warning?: string | null | null,
+  sage_business_cloud_details_id?: number | null | null,
+  sage_business_cloud_details_name?: string | null | null,
+  budgettype_id?: number | null | null,
+  budgettype_name?: string | null | null,
+  serialise_only_one?: boolean | null | null,
+  exact_division?: number | null | null,
+  exact_division_name?: string | null | null,
+  dattocommerce_tenant?: number | null | null,
+  user_description?: string | null | null,
+  weight?: number | null | null,
+  ignore_from_accounting_sync?: boolean | null | null,
+  invoice_class?: string | null | null,
+  sage50uk_department_id?: number | null | null,
+  dont_track_stock?: boolean | null | null,
+  dont_receive_on_po?: boolean | null | null,
+  xero_inventory_account_code?: string | null | null,
+  xero_cogs_account_code?: string | null | null,
+  xero_inventory_account_code_name?: string | null | null,
+  xero_cogs_account_code_name?: string | null | null,
+  intacct_product_line_id?: string | null | null,
+  _updateitemtype?: number | null | null,
+  related_item_count?: number | null | null,
+  myob_tenant?: number | null | null,
+  myob_tenant_name?: string | null | null,
+  myob_asset_account_code?: string | null | null,
+  items_per_buying_price?: number | null | null,
+  items_per_selling_price?: number | null | null,
+  avalara_item_code?: string | null | null,
+  currency_override?: number | null | null,
+  purchase_currency_code?: number | null | null,
+  purchase_currency_code_name?: string | null | null,
+  purchase_currency?: {
+  } | null,
+  sales_currency_code?: number | null | null,
+  sales_currency_code_name?: string | null | null,
+  sales_currency?: {
+  } | null,
+  autorenew_quote_line_default?: boolean | null | null,
+  price_calculated_from_components?: boolean | null | null,
+  cost_calculated_from_components?: boolean | null | null,
+  auto_reorder_type?: number | null | null,
+  relatedcategories?: {
+  }[] | null | null,
+  relatedcategories_list?: string | null | null,
+  item_listed_only_on_bundle_setup?: boolean | null | null,
+  _itemupdateconflict01?: number | null | null,
+  property_changes?: {
+  }[] | null | null,
+  use_tiered_pricing?: boolean | null | null,
+  tiered_pricing_method?: number | null | null,
+  tiered_pricing?: {
+  }[] | null | null,
+  default_supplier_part_code?: string | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  dbc_template?: string | null | null,
+  itemsupplier_supplier_id?: number | null | null,
+  itemsupplier_price?: number | null | null,
+  itemsupplier_cost?: number | null | null,
+  itemsupplier_client_id?: number | null | null,
+  itemsupplier_currency_id?: number | null | null,
+  itemsupplier_currency_code?: string | null | null,
+  itemsupplier_currency_symbol?: string | null | null,
+  dbc_dimensions?: {
+  }[] | null | null,
+  dynamics_dimensions_enabled?: boolean | null | null,
+  project_bill_type?: number | null | null,
+  item_accounts_links?: {
+  }[] | null | null,
+  new_item_accounts_link?: {
+  } | null,
+  quantity_decimal_places?: number | null | null,
+  dynamics_bc_synced?: boolean | null | null,
+  intacct_save_location?: string | null | null,
+  intacct_rev_sched?: string | null | null,
+  bundle_quantity?: number | null | null,
+  access_control?: {
+  }[] | null | null,
+  access_control_level?: number | null | null,
+  new_access_control?: {
+  }[] | null | null,
+  override_supplier_cost?: number | null | null,
+  override_supplier_price?: number | null | null,
+  override_supplier_name?: string | null | null,
+  override_supplier_stock?: number | null | null,
+  quote_pdf_id?: number | null | null,
+  quote_pdf_name?: string | null | null,
+  tcsnote?: string | null | null,
+  min_margin?: number | null | null,
+  _importtypeid?: number | null | null,
+  _importthirdpartyid?: string | null | null,
+  _importtype?: string | null | null,
+  new_external_link?: {
+  } | null,
+  import_details_id?: number | null | null,
+  _isupdateimport?: boolean | null | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,970 @@
+---
+title: "Greenhouse API: Candidates"
+sidebarTitle: "Candidates"
+description: "Greenhouse API reference for Candidates: 8 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## anonymize
+
+`candidates.anonymize`
+
+Anonymizes the groups of personal data named in `fields` on a candidate and returns the candidate. For a candidate with more than five applications, anonymizing finishes after the response. In that case the response returns only a message. Read the outcome from `GET /v3/candidates`. It cannot be undone. Requires harvest:candidates:anonymize.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.candidates.anonymize({
+	id: 42,
+	fields: ['attachments'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `fields` | `(attachments \| fraud_report \| full_name \| pronouns \| current_company \| current_title \| tags \| phone_numbers \| emails \| social_media_links \| websites \| addresses \| demographic_question_responses \| eeoc_responses \| location \| custom_candidate_fields \| source \| recruiter \| coordinator \| application_questions \| referral_questions \| notes \| rejection_notes \| email_addresses \| activity_items \| innotes \| inmails \| rejection_reason \| scorecards_and_interviews \| offers \| credited_to \| headline \| all_offer_versions \| follow_up_reminders \| custom_application_fields \| education \| employment \| candidate_stage_data \| prospect_owner \| custom_rejection_question_fields \| touchpoints \| sourcing_automation \| prospect_pool_and_stage \| prospect_jobs \| prospect_offices \| prospect_offices_and_departments \| form_submissions \| third_party_integrations \| agency_questions \| match_score_reasoning \| identity_verification \| device_info \| ai_opt_out \| notetaking_opt_out \| notetaking_recording \| notetaking_transcript \| notetaking_ai_notes \| candidate_agent_chats)[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  preferred_name?: string | null | null,
+  company?: string | null | null,
+  title?: string | null | null,
+  last_activity_at?: string | null | null,
+  private?: boolean | null | null,
+  can_email?: boolean | null,
+  time_zone?: string | null | null,
+  tags?: string[] | null,
+  linked_user_ids?: number[] | null,
+  phone_numbers?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  addresses?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  email_addresses?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  website_addresses?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  social_media_addresses?: {
+    value?: string | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+} | {
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`candidates.create`
+
+Creates a candidate with one application and returns both. If you leave out `application`, the candidate becomes a prospect with no job. The prospect goes into the organization's default prospect pool, if one is set. To add an application to an existing candidate, use `POST /v3/applications`. Requires harvest:candidates:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.candidates.create({ first_name: 'Taylor', last_name: 'Jordan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `preferred_name` | `string` | No | — |
+| `time_zone` | `international date line west \| midway island \| american samoa \| hawaii \| alaska \| pacific time (us & canada) \| pacific time (canada) \| tijuana \| mountain time (us & canada) \| alberta \| arizona \| chihuahua \| mazatlan \| central time (us & canada) \| manitoba \| saskatchewan \| guadalajara \| mexico city \| monterrey \| central america \| eastern time (us & canada) \| indiana (east) \| bogota \| lima \| quito \| atlantic time (canada) \| caracas \| la paz \| santiago \| asuncion \| newfoundland \| brasilia \| buenos aires \| montevideo \| georgetown \| puerto rico \| greenland \| mid-atlantic \| azores \| cape verde is. \| dublin \| edinburgh \| lisbon \| london \| casablanca \| monrovia \| utc \| belgrade \| bratislava \| budapest \| ljubljana \| prague \| sarajevo \| skopje \| warsaw \| zagreb \| brussels \| copenhagen \| madrid \| paris \| amsterdam \| berlin \| bern \| zurich \| rome \| stockholm \| vienna \| west central africa \| bucharest \| cairo \| helsinki \| kyiv \| riga \| sofia \| tallinn \| vilnius \| athens \| istanbul \| minsk \| jerusalem \| harare \| pretoria \| kaliningrad \| moscow \| st. petersburg \| volgograd \| samara \| kuwait \| riyadh \| nairobi \| baghdad \| tehran \| abu dhabi \| muscat \| baku \| tbilisi \| yerevan \| kabul \| ekaterinburg \| islamabad \| karachi \| tashkent \| chennai \| kolkata \| mumbai \| new delhi \| kathmandu \| dhaka \| sri jayawardenepura \| almaty \| astana \| novosibirsk \| rangoon \| bangkok \| hanoi \| jakarta \| krasnoyarsk \| beijing \| chongqing \| hong kong \| urumqi \| kuala lumpur \| singapore \| taipei \| perth \| irkutsk \| ulaanbaatar \| seoul \| osaka \| sapporo \| tokyo \| yakutsk \| darwin \| adelaide \| canberra \| melbourne \| sydney \| brisbane \| hobart \| vladivostok \| guam \| port moresby \| magadan \| srednekolymsk \| solomon is. \| new caledonia \| fiji \| kamchatka \| marshall is. \| auckland \| wellington \| nuku'alofa \| tokelau is. \| chatham is. \| samoa` | No | — |
+| `company` | `string` | No | — |
+| `title` | `string` | No | — |
+| `can_email` | `boolean` | No | — |
+| `phone_numbers` | `object[]` | No | — |
+| `addresses` | `object[]` | No | — |
+| `email_addresses` | `object[]` | No | — |
+| `website_addresses` | `object[]` | No | — |
+| `social_media_addresses` | `object[]` | No | — |
+| `tags` | `string[]` | No | Candidate tag names, from `GET /v3/candidate_tags`. A new name creates a tag, which needs Site Admin access or the Manage company metadata permission. |
+| `linked_user_ids` | `number[]` | No | Ids of the users this candidate is linked to, from `GET /v3/users`. |
+| `custom_fields` | `object[]` | No | — |
+| `application` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  value: string,
+  type: home | work | mobile | skype | other
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  value: string,
+  type: home | work | other
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  value: string,
+  type: personal | work | other
+}[]
+```
+</Accordion>
+
+<Accordion title="website_addresses full type">
+
+```text
+{
+  value: string,
+  type: personal | company | portfolio | blog | other
+}[]
+```
+</Accordion>
+
+<Accordion title="social_media_addresses full type">
+
+```text
+{
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string
+  } | {
+    min_amount: number,
+    max_amount: number,
+    currency_code: string
+  } | {
+    min_value: number,
+    max_value: number
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  source_id?: number,
+  recruiter_id?: number,
+  coordinator_id?: number,
+  referrer_id?: number | null,
+  created_at?: string,
+  custom_fields?: {
+    name_key?: string,
+    custom_field_id?: number,
+    value?: string | string | string | string | boolean | number | number | string | any | any | number | {
+      amount: number,
+      currency_code: string
+    } | null
+  }[],
+  job_id: number,
+  initial_stage_id?: number
+} | {
+  source_id?: number,
+  recruiter_id?: number,
+  coordinator_id?: number,
+  referrer_id?: number | null,
+  created_at?: string,
+  custom_fields?: {
+    name_key?: string,
+    custom_field_id?: number,
+    value?: string | string | string | string | boolean | number | number | string | any | any | number | {
+      amount: number,
+      currency_code: string
+    } | null
+  }[],
+  prospect: boolean,
+  job_ids?: number[],
+  prospect_pool_id?: number,
+  prospect_pool_stage_id?: number,
+  prospect_owner_id?: number,
+  prospective_department_id?: number,
+  prospective_office_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate` | `any \| null` | No | — |
+| `application` | `any \| null` | No | — |
+
+
+
+---
+
+## createMany
+
+`candidates.createMany`
+
+Queues one candidate creation per row of `data` and returns a `bulk_action_uuid` before any candidate is created. Each row works like `POST /v3/candidates` and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:candidates:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.candidates.createMany({
+	data: [{ first_name: 'Taylor', last_name: 'Jordan' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  preferred_name?: string,
+  time_zone?: international date line west | midway island | american samoa | hawaii | alaska | pacific time (us & canada) | pacific time (canada) | tijuana | mountain time (us & canada) | alberta | arizona | chihuahua | mazatlan | central time (us & canada) | manitoba | saskatchewan | guadalajara | mexico city | monterrey | central america | eastern time (us & canada) | indiana (east) | bogota | lima | quito | atlantic time (canada) | caracas | la paz | santiago | asuncion | newfoundland | brasilia | buenos aires | montevideo | georgetown | puerto rico | greenland | mid-atlantic | azores | cape verde is. | dublin | edinburgh | lisbon | london | casablanca | monrovia | utc | belgrade | bratislava | budapest | ljubljana | prague | sarajevo | skopje | warsaw | zagreb | brussels | copenhagen | madrid | paris | amsterdam | berlin | bern | zurich | rome | stockholm | vienna | west central africa | bucharest | cairo | helsinki | kyiv | riga | sofia | tallinn | vilnius | athens | istanbul | minsk | jerusalem | harare | pretoria | kaliningrad | moscow | st. petersburg | volgograd | samara | kuwait | riyadh | nairobi | baghdad | tehran | abu dhabi | muscat | baku | tbilisi | yerevan | kabul | ekaterinburg | islamabad | karachi | tashkent | chennai | kolkata | mumbai | new delhi | kathmandu | dhaka | sri jayawardenepura | almaty | astana | novosibirsk | rangoon | bangkok | hanoi | jakarta | krasnoyarsk | beijing | chongqing | hong kong | urumqi | kuala lumpur | singapore | taipei | perth | irkutsk | ulaanbaatar | seoul | osaka | sapporo | tokyo | yakutsk | darwin | adelaide | canberra | melbourne | sydney | brisbane | hobart | vladivostok | guam | port moresby | magadan | srednekolymsk | solomon is. | new caledonia | fiji | kamchatka | marshall is. | auckland | wellington | nuku'alofa | tokelau is. | chatham is. | samoa,
+  company?: string,
+  title?: string,
+  can_email?: boolean,
+  phone_numbers?: {
+    value: string,
+    type: home | work | mobile | skype | other
+  }[],
+  addresses?: {
+    value: string,
+    type: home | work | other
+  }[],
+  email_addresses?: {
+    value: string,
+    type: personal | work | other
+  }[],
+  website_addresses?: {
+    value: string,
+    type: personal | company | portfolio | blog | other
+  }[],
+  social_media_addresses?: {
+    value: string
+  }[],
+  tags?: string[],
+  linked_user_ids?: number[],
+  custom_fields?: {
+    name_key?: string,
+    custom_field_id?: number,
+    value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+      amount: number,
+      currency_code: string
+    } | {
+      min_amount: number,
+      max_amount: number,
+      currency_code: string
+    } | {
+      min_value: number,
+      max_value: number
+    } | null
+  }[],
+  application?: {
+    source_id?: number,
+    recruiter_id?: number,
+    coordinator_id?: number,
+    referrer_id?: number | null,
+    created_at?: string,
+    custom_fields?: {
+      name_key?: string,
+      custom_field_id?: number,
+      value?: string | string | string | string | boolean | number | number | string | any | any | number | {
+        amount: number,
+        currency_code: string
+      } | null
+    }[],
+    job_id: number,
+    initial_stage_id?: number
+  } | {
+    source_id?: number,
+    recruiter_id?: number,
+    coordinator_id?: number,
+    referrer_id?: number | null,
+    created_at?: string,
+    custom_fields?: {
+      name_key?: string,
+      custom_field_id?: number,
+      value?: string | string | string | string | boolean | number | number | string | any | any | number | {
+        amount: number,
+        currency_code: string
+      } | null
+    }[],
+    prospect: boolean,
+    job_ids?: number[],
+    prospect_pool_id?: number,
+    prospect_pool_stage_id?: number,
+    prospect_owner_id?: number,
+    prospective_department_id?: number,
+    prospective_office_id?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## delete
+
+`candidates.delete`
+
+Deletes a candidate with their applications, attachments and notes. To remove personal data but keep hiring records, use `PATCH /v3/candidates/{id}/anonymize`. No API call can undo it. Requires harvest:candidates:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.candidates.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`candidates.list`
+
+Lists candidates and prospects with their profile fields. To filter by job, stage, recruiter or free text, use `GET /v3/candidates/search`. Read each candidate's applications from `GET /v3/applications`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:candidates:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.candidates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(addresses \| can_email \| company \| created_at \| custom_fields \| email_addresses \| first_name \| id \| last_activity_at \| last_name \| linked_user_ids \| phone_numbers \| preferred_name \| private \| social_media_addresses \| tags \| time_zone \| title \| updated_at \| website_addresses)[]` | No | Comma separated list of fields to return |
+| `last_activity_at` | `object` | No | Filter by last-activity timestamp on the candidate's applications. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times (e.g. `last_activity_at[gte]=2026-01-01T00:00:00Z&last_activity_at[lte]=2026-04-01T00:00:00Z`). |
+| `custom_field_option_id` | `number` | No | Return only candidates whose custom field value matches this single-select or multi-select option id. |
+| `private` | `boolean` | No | Include private candidates the caller has access to. Defaults to `true`; set `false` to exclude private candidates. |
+| `email` | `string` | No | Return only candidates with this email address on their profile. Matches against any of the candidate's email addresses, case-insensitively. |
+| `tag` | `string` | No | Filter by candidate tag name (exact match), from `GET /v3/candidate_tags`. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="last_activity_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  preferred_name?: string | null | null,
+  company?: string | null | null,
+  title?: string | null | null,
+  last_activity_at?: string | null | null,
+  private?: boolean | null | null,
+  can_email?: boolean | null,
+  time_zone?: string | null | null,
+  tags?: string[] | null,
+  linked_user_ids?: number[] | null,
+  phone_numbers?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  addresses?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  email_addresses?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  website_addresses?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  social_media_addresses?: {
+    value?: string | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`candidates.merge`
+
+Merges the candidate in `secondary_candidate_id` into the candidate at `{id}` and returns the merged candidate. The secondary candidate's applications and history move to the primary, and the secondary candidate is deleted. When both candidates are active on the same job or prospect pool, the secondary's application may merge into the primary's. The merged secondary application is then deleted. If either candidate is private or cannot be emailed, the merged candidate is too. It cannot be undone. Requires harvest:candidates:merge.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.candidates.merge({ id: 42, secondary_candidate_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `secondary_candidate_id` | `number` | Yes | Id of the duplicate candidate to merge into the candidate in the path. From `GET /v3/candidates`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null \| null` | No | — |
+| `preferred_name` | `string \| null \| null` | No | Preferred or chosen name the candidate goes by, when different from their legal first name. |
+| `company` | `string \| null \| null` | No | Candidate's current company, as entered on their profile. |
+| `title` | `string \| null \| null` | No | Candidate's current job title, as entered on their profile. |
+| `last_activity_at` | `string \| null \| null` | No | Timestamp of the most recent activity on any of the candidate's applications (notes, emails, stage changes, etc.), in ISO 8601. |
+| `private` | `boolean \| null \| null` | No | If true, the candidate is restricted to users with `View Private Candidates` access. Defaults to `false`. |
+| `can_email` | `boolean \| null` | No | Whether this candidate has consented to receive email communication from your organization. |
+| `time_zone` | `string \| null \| null` | No | Candidate's time zone as a Rails-style identifier (for example `Eastern Time (US & Canada)`). |
+| `tags` | `string[] \| null` | No | Candidate tag names applied to this candidate within your organization. |
+| `linked_user_ids` | `number[] \| null` | No | Ids of Greenhouse users linked to this candidate (employees represented by both a user record and a candidate record). |
+| `phone_numbers` | `object[] \| null` | No | Phone numbers on the candidate's profile. Each entry pairs the `value` with a `type` such as `mobile`, `home`, `work`, `skype`, or `other`. Ordered by type — `home`, `work`, `mobile`, `skype`, then `other` — and oldest first within a type. |
+| `addresses` | `object[] \| null` | No | Postal addresses on the candidate's profile. Each entry pairs the `value` with a `type` such as `home`, `work`, or `other`. Ordered oldest first. |
+| `email_addresses` | `object[] \| null` | No | Email addresses on the candidate's profile. Each entry pairs the `value` with a `type` such as `personal`, `work`, or `other`. Ordered by most recently updated, and oldest first among entries last updated at the same time. |
+| `website_addresses` | `object[] \| null` | No | Personal websites or portfolio URLs on the candidate's profile. Each entry pairs the `value` with a `type` such as `personal`, `company`, `portfolio`, `blog`, or `other`. Ordered oldest first. |
+| `social_media_addresses` | `object[] \| null` | No | Social media handles or URLs on the candidate's profile. Social entries are untyped — only the `value` is returned. Ordered oldest first. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="website_addresses full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="social_media_addresses full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`candidates.search`
+
+Searches candidates and prospects by free text and pipeline filters such as job, stage and recruiter. It returns one result per person. To page through every candidate or filter by email, use `GET /v3/candidates`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:candidates:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.candidates.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Return only candidates with these person ids. |
+| `fields` | `(addresses \| can_email \| company \| created_at \| custom_fields \| email_addresses \| first_name \| id \| last_activity_at \| last_name \| linked_user_ids \| phone_numbers \| preferred_name \| private \| social_media_addresses \| tags \| time_zone \| title \| updated_at \| website_addresses)[]` | No | Comma separated list of fields to return |
+| `search` | `string` | No | Free-text search term. |
+| `tag` | `string` | No | Filter by candidate tag name, from `GET /v3/candidate_tags`. Resolved to tag ids in the caller's organization; unknown tag returns no results. Use `candidate_tag_id` if you already have the id. |
+| `job_id` | `number` | No | Return only candidates with an application on this job. |
+| `status` | `candidates \| prospects \| all` | No | Restrict to candidates, prospects, or both. `all` returns both. Defaults to `all`. |
+| `job_status` | `all \| open \| closed \| draft` | No | Filter by the lifecycle status of the candidate's job(s). Defaults to `open` when omitted, so candidates only on closed or draft jobs are excluded unless you pass `all` (or that status). |
+| `department_id` | `number` | No | Return only candidates whose job is in this department. |
+| `office_id` | `number` | No | Return only candidates whose job is in this office. |
+| `source_id` | `number` | No | Return only candidates attributed to this source. |
+| `recruiter_id` | `number` | No | Return only candidates with an application that has this user assigned as its recruiter. This is the per-application assignment, not the job's hiring team: use `user_id` with `user_role` to filter by the job's recruiter. |
+| `coordinator_id` | `number` | No | Return only candidates with an application that has this user assigned as its coordinator. This is the per-application assignment, not the job's hiring team: use `user_id` with `user_role` to filter by the job's coordinator. |
+| `hiring_manager_id` | `number` | No | Return only candidates whose job has this hiring manager. |
+| `user_id` | `number` | No | Return only candidates on jobs where this user is on the hiring team. Combine with `user_role` to scope by role; without `user_role`, any role matches. |
+| `user_role` | `any_role \| hiring_manager \| recruiter \| coordinator \| sourcer \| following` | No | Restrict the `user_id` filter to a specific role on the job's hiring team. Has no effect without `user_id`. |
+| `stage_id` | `number` | No | Return only candidates currently in this interview stage (matches the stage on their active application). |
+| `stage_name` | `string[]` | No | Return only candidates currently in one of these interview stage names (exact match, case sensitive). Use alongside `stage_id` when you want name-based filtering without an extra id lookup. |
+| `stage_status` | `rejected \| paused \| completed \| hired \| in_process` | No | Filter by the candidate's current stage outcome (e.g. still in process, hired, rejected). |
+| `candidate_tag_id` | `number` | No | Filter by a specific candidate tag id. Prefer this over `tag` when the id is known to skip the name lookup. |
+| `job_post_id` | `number` | No | Return only candidates who applied via this job post. |
+| `prospect_pool_id` | `number` | No | Return only prospects in this prospect pool. |
+| `private` | `boolean` | No | Include private candidates the caller has access to. Defaults to `true`; set `false` to exclude private candidates. |
+| `last_activity_at` | `object` | No | Filter by last-activity timestamp. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times (e.g. `last_activity_at[gte]=2026-01-01T00:00:00Z&last_activity_at[lte]=2026-04-01T00:00:00Z`). Bounds are applied at day-level granularity in UTC; sub-day precision in the supplied timestamp is ignored. The range is always inclusive; `gt`/`lt` are accepted but applied identically to `gte`/`lte`. |
+
+<AccordionGroup>
+<Accordion title="last_activity_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  preferred_name?: string | null | null,
+  company?: string | null | null,
+  title?: string | null | null,
+  last_activity_at?: string | null | null,
+  private?: boolean | null | null,
+  can_email?: boolean | null,
+  time_zone?: string | null | null,
+  tags?: string[] | null,
+  linked_user_ids?: number[] | null,
+  phone_numbers?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  addresses?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  email_addresses?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  website_addresses?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  social_media_addresses?: {
+    value?: string | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`candidates.update`
+
+Updates a candidate's profile fields and returns the candidate. An array field you send replaces the existing list, except `custom_fields`, which updates only the fields given. Requires harvest:candidates:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.candidates.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `preferred_name` | `string` | No | — |
+| `time_zone` | `international date line west \| midway island \| american samoa \| hawaii \| alaska \| pacific time (us & canada) \| pacific time (canada) \| tijuana \| mountain time (us & canada) \| alberta \| arizona \| chihuahua \| mazatlan \| central time (us & canada) \| manitoba \| saskatchewan \| guadalajara \| mexico city \| monterrey \| central america \| eastern time (us & canada) \| indiana (east) \| bogota \| lima \| quito \| atlantic time (canada) \| caracas \| la paz \| santiago \| asuncion \| newfoundland \| brasilia \| buenos aires \| montevideo \| georgetown \| puerto rico \| greenland \| mid-atlantic \| azores \| cape verde is. \| dublin \| edinburgh \| lisbon \| london \| casablanca \| monrovia \| utc \| belgrade \| bratislava \| budapest \| ljubljana \| prague \| sarajevo \| skopje \| warsaw \| zagreb \| brussels \| copenhagen \| madrid \| paris \| amsterdam \| berlin \| bern \| zurich \| rome \| stockholm \| vienna \| west central africa \| bucharest \| cairo \| helsinki \| kyiv \| riga \| sofia \| tallinn \| vilnius \| athens \| istanbul \| minsk \| jerusalem \| harare \| pretoria \| kaliningrad \| moscow \| st. petersburg \| volgograd \| samara \| kuwait \| riyadh \| nairobi \| baghdad \| tehran \| abu dhabi \| muscat \| baku \| tbilisi \| yerevan \| kabul \| ekaterinburg \| islamabad \| karachi \| tashkent \| chennai \| kolkata \| mumbai \| new delhi \| kathmandu \| dhaka \| sri jayawardenepura \| almaty \| astana \| novosibirsk \| rangoon \| bangkok \| hanoi \| jakarta \| krasnoyarsk \| beijing \| chongqing \| hong kong \| urumqi \| kuala lumpur \| singapore \| taipei \| perth \| irkutsk \| ulaanbaatar \| seoul \| osaka \| sapporo \| tokyo \| yakutsk \| darwin \| adelaide \| canberra \| melbourne \| sydney \| brisbane \| hobart \| vladivostok \| guam \| port moresby \| magadan \| srednekolymsk \| solomon is. \| new caledonia \| fiji \| kamchatka \| marshall is. \| auckland \| wellington \| nuku'alofa \| tokelau is. \| chatham is. \| samoa` | No | — |
+| `company` | `string` | No | — |
+| `title` | `string` | No | — |
+| `is_private` | `boolean` | No | Makes the candidate private, so only users with access to private candidates can see them. |
+| `can_email` | `boolean` | No | — |
+| `phone_numbers` | `object[]` | No | — |
+| `addresses` | `object[]` | No | — |
+| `email_addresses` | `object[]` | No | — |
+| `website_addresses` | `object[]` | No | — |
+| `social_media_addresses` | `object[]` | No | — |
+| `tags` | `string[]` | No | Candidate tag names, from `GET /v3/candidate_tags`. A new name creates a tag, which needs Site Admin access or the Manage company metadata permission. |
+| `linked_user_ids` | `number[]` | No | Ids of the users this candidate is linked to, from `GET /v3/users`. |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  value: string,
+  type: home | work | mobile | skype | other
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  value: string,
+  type: home | work | other
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  value: string,
+  type: personal | work | other
+}[]
+```
+</Accordion>
+
+<Accordion title="website_addresses full type">
+
+```text
+{
+  value: string,
+  type: personal | company | portfolio | blog | other
+}[]
+```
+</Accordion>
+
+<Accordion title="social_media_addresses full type">
+
+```text
+{
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string
+  } | {
+    min_amount: number,
+    max_amount: number,
+    currency_code: string
+  } | {
+    min_value: number,
+    max_value: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null \| null` | No | — |
+| `preferred_name` | `string \| null \| null` | No | Preferred or chosen name the candidate goes by, when different from their legal first name. |
+| `company` | `string \| null \| null` | No | Candidate's current company, as entered on their profile. |
+| `title` | `string \| null \| null` | No | Candidate's current job title, as entered on their profile. |
+| `last_activity_at` | `string \| null \| null` | No | Timestamp of the most recent activity on any of the candidate's applications (notes, emails, stage changes, etc.), in ISO 8601. |
+| `private` | `boolean \| null \| null` | No | If true, the candidate is restricted to users with `View Private Candidates` access. Defaults to `false`. |
+| `can_email` | `boolean \| null` | No | Whether this candidate has consented to receive email communication from your organization. |
+| `time_zone` | `string \| null \| null` | No | Candidate's time zone as a Rails-style identifier (for example `Eastern Time (US & Canada)`). |
+| `tags` | `string[] \| null` | No | Candidate tag names applied to this candidate within your organization. |
+| `linked_user_ids` | `number[] \| null` | No | Ids of Greenhouse users linked to this candidate (employees represented by both a user record and a candidate record). |
+| `phone_numbers` | `object[] \| null` | No | Phone numbers on the candidate's profile. Each entry pairs the `value` with a `type` such as `mobile`, `home`, `work`, `skype`, or `other`. Ordered by type — `home`, `work`, `mobile`, `skype`, then `other` — and oldest first within a type. |
+| `addresses` | `object[] \| null` | No | Postal addresses on the candidate's profile. Each entry pairs the `value` with a `type` such as `home`, `work`, or `other`. Ordered oldest first. |
+| `email_addresses` | `object[] \| null` | No | Email addresses on the candidate's profile. Each entry pairs the `value` with a `type` such as `personal`, `work`, or `other`. Ordered by most recently updated, and oldest first among entries last updated at the same time. |
+| `website_addresses` | `object[] \| null` | No | Personal websites or portfolio URLs on the candidate's profile. Each entry pairs the `value` with a `type` such as `personal`, `company`, `portfolio`, `blog`, or `other`. Ordered oldest first. |
+| `social_media_addresses` | `object[] \| null` | No | Social media handles or URLs on the candidate's profile. Social entries are untyped — only the `value` is returned. Ordered oldest first. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="website_addresses full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="social_media_addresses full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

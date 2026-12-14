@@ -1,0 +1,411 @@
+---
+title: "Railway API: Project Invitations"
+sidebarTitle: "Project Invitations"
+description: "Railway API reference for Project Invitations: 8 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`projectInvitations.accept`
+
+Accept a project invitation using the invite code
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.projectInvitations.accept({ code: 'postgres' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`projectInvitations.create`
+
+Create an invitation for a project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.projectInvitations.create({
+	id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: { email: 'ada@example.com', role: 'MEMBER' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  email: string,
+  role: ADMIN | MEMBER | VIEWER
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `inviter` | `object \| null` | No | — |
+| `isExpired` | `boolean \| null` | No | — |
+| `project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inviter full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInviteCode
+
+`projectInvitations.createInviteCode`
+
+Create a 24-hour project invite link, reusing a link created within the last hour
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.projectInvitations.createInviteCode({ projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', role: 'MEMBER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `role` | `ADMIN \| MEMBER \| VIEWER` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | When this invite link expires. |
+| `id` | `string \| null` | No | — |
+| `isExpired` | `boolean \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projectInvitations.delete`
+
+Delete an invitation for a project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.projectInvitations.delete({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`projectInvitations.get`
+
+Get a project invitation by code
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.projectInvitations.get({ code: 'postgres' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__typename` | `string \| null` | No | — |
+
+
+
+---
+
+## inviteCode
+
+`projectInvitations.inviteCode`
+
+Get an invite code for a project for a specifc role
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.projectInvitations.inviteCode({ projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', role: 'MEMBER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `role` | `ADMIN \| MEMBER \| VIEWER` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | When this invite link expires. |
+| `id` | `string \| null` | No | — |
+| `isExpired` | `boolean \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  baseEnvironmentId?: string | null,
+  botPrEnvironments?: boolean | null,
+  clearanceDefaultForNewEnvironments?: boolean | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  description?: string | null,
+  expiredAt?: string | null,
+  featureFlags?: string[] | null,
+  focusedPrEnvironments?: boolean | null,
+  id?: string | null,
+  isPublic?: boolean | null,
+  isTempProject?: boolean | null,
+  name?: string | null,
+  prDeploys?: boolean | null,
+  primaryEnvironmentId?: string | null,
+  subscriptionPlanLimit?: any | null,
+  subscriptionType?: string | null,
+  updatedAt?: string | null,
+  viewerRole?: string | null,
+  workspaceId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectInvitations.list`
+
+Get invitations for a project
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.projectInvitations.list({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  inviter?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  isExpired?: boolean | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resend
+
+`projectInvitations.resend`
+
+Resend an invitation for a project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.projectInvitations.resend({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `inviter` | `object \| null` | No | — |
+| `isExpired` | `boolean \| null` | No | — |
+| `project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="inviter full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

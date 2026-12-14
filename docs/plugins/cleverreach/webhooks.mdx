@@ -1,0 +1,1400 @@
+---
+title: "CleverReach webhooks"
+sidebarTitle: "Webhooks"
+description: "CleverReach incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The CleverReach plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/cleverreach/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `automationActivated` (`automationActivated`)
+- `automationDeactivated` (`automationDeactivated`)
+- `automationDeleted` (`automationDeleted`)
+- `filterCreated` (`filterCreated`)
+- `filterDeleted` (`filterDeleted`)
+- `filterUpdated` (`filterUpdated`)
+- `flowCreated` (`flowCreated`)
+- `flowDeleted` (`flowDeleted`)
+- `flowUpdated` (`flowUpdated`)
+- `formCreated` (`formCreated`)
+- `formDeleted` (`formDeleted`)
+- `formUpdated` (`formUpdated`)
+- `groupCreated` (`groupCreated`)
+- `groupDeleted` (`groupDeleted`)
+- `groupUpdated` (`groupUpdated`)
+- `receiverCreated` (`receiverCreated`)
+- `receiverDeleted` (`receiverDeleted`)
+- `receiverSubscribed` (`receiverSubscribed`)
+- `receiverUnsubscribed` (`receiverUnsubscribed`)
+- `receiverUpdated` (`receiverUpdated`)
+- `verification` (`verification`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Automation Activated
+
+### Automation Activated
+
+`automationActivated`
+
+An automation started. `payload` has its `collection_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `automation.activated` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  collection_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: automation.activated,
+  condition?: string | number | null,
+  payload: {
+    collection_id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        automationActivated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Automation Deactivated
+
+### Automation Deactivated
+
+`automationDeactivated`
+
+An automation was paused. `payload` has its `collection_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `automation.deactivated` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  collection_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: automation.deactivated,
+  condition?: string | number | null,
+  payload: {
+    collection_id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        automationDeactivated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Automation Deleted
+
+### Automation Deleted
+
+`automationDeleted`
+
+An automation was deleted. `payload` has its `collection_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `automation.deleted` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  collection_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: automation.deleted,
+  condition?: string | number | null,
+  payload: {
+    collection_id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        automationDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Filter Created
+
+### Filter Created
+
+`filterCreated`
+
+A filter (segment) was created. `payload` has `filter_id` and `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `filter.created` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  filter_id: string | number,
+  group_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: filter.created,
+  condition?: string | number | null,
+  payload: {
+    filter_id: string | number,
+    group_id?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        filterCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Filter Deleted
+
+### Filter Deleted
+
+`filterDeleted`
+
+A filter (segment) was deleted. `payload` has `filter_id` and `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `filter.deleted` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  filter_id: string | number,
+  group_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: filter.deleted,
+  condition?: string | number | null,
+  payload: {
+    filter_id: string | number,
+    group_id?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        filterDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Filter Updated
+
+### Filter Updated
+
+`filterUpdated`
+
+A filter (segment) changed. `payload` has `filter_id` and `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `filter.updated` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  filter_id: string | number,
+  group_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: filter.updated,
+  condition?: string | number | null,
+  payload: {
+    filter_id: string | number,
+    group_id?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        filterUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Flow Created
+
+### Flow Created
+
+`flowCreated`
+
+A flow was created. `payload` has its `id`, `name` and `playbook`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `flow.created` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  playbook?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: flow.created,
+  condition?: string | number | null,
+  payload: {
+    id: string | number,
+    name?: string,
+    playbook?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        flowCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Flow Deleted
+
+### Flow Deleted
+
+`flowDeleted`
+
+A flow was deleted. `payload` has its `id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `flow.deleted` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  playbook?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: flow.deleted,
+  condition?: string | number | null,
+  payload: {
+    id: string | number,
+    name?: string,
+    playbook?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        flowDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Flow Updated
+
+### Flow Updated
+
+`flowUpdated`
+
+A flow changed. `payload` has its `id`, `name` and `playbook`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `flow.updated` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  playbook?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: flow.updated,
+  condition?: string | number | null,
+  payload: {
+    id: string | number,
+    name?: string,
+    playbook?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        flowUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Form Created
+
+### Form Created
+
+`formCreated`
+
+A form was created (form events are deprecated; flows replace forms). `payload` has `form_id` and `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `form.created` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  form_id: string | number,
+  group_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: form.created,
+  condition?: string | number | null,
+  payload: {
+    form_id: string | number,
+    group_id?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        formCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Form Deleted
+
+### Form Deleted
+
+`formDeleted`
+
+A form was deleted (deprecated). `payload` has `form_id` and `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `form.deleted` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  form_id: string | number,
+  group_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: form.deleted,
+  condition?: string | number | null,
+  payload: {
+    form_id: string | number,
+    group_id?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        formDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Form Updated
+
+### Form Updated
+
+`formUpdated`
+
+A form changed (deprecated). `payload` has `form_id` and `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `form.updated` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  form_id: string | number,
+  group_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: form.updated,
+  condition?: string | number | null,
+  payload: {
+    form_id: string | number,
+    group_id?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        formUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Group Created
+
+### Group Created
+
+`groupCreated`
+
+A group (receiver list) was created. `payload` has `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `group.created` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  group_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: group.created,
+  condition?: string | number | null,
+  payload: {
+    group_id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        groupCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Group Deleted
+
+### Group Deleted
+
+`groupDeleted`
+
+A group (receiver list) was deleted. `payload` has `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `group.deleted` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  group_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: group.deleted,
+  condition?: string | number | null,
+  payload: {
+    group_id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        groupDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Group Updated
+
+### Group Updated
+
+`groupUpdated`
+
+A group (receiver list) changed. `payload` has `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `group.updated` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  group_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: group.updated,
+  condition?: string | number | null,
+  payload: {
+    group_id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        groupUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Receiver Created
+
+### Receiver Created
+
+`receiverCreated`
+
+A receiver was added to a group. `payload` has `pool_id` and `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `receiver.created` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  pool_id: string | number,
+  group_id?: string | number,
+  email?: string,
+  decrypted_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: receiver.created,
+  condition?: string | number | null,
+  payload: {
+    pool_id: string | number,
+    group_id?: string | number,
+    email?: string,
+    decrypted_email?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        receiverCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Receiver Deleted
+
+### Receiver Deleted
+
+`receiverDeleted`
+
+A receiver was removed from a group. `payload` has `pool_id`, `group_id`, the encrypted `email`, and `decrypted_email` when a registration secret stored on the tenant opens it (decryptCleverReachValue does the same).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `receiver.deleted` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  pool_id: string | number,
+  group_id?: string | number,
+  email?: string,
+  decrypted_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: receiver.deleted,
+  condition?: string | number | null,
+  payload: {
+    pool_id: string | number,
+    group_id?: string | number,
+    email?: string,
+    decrypted_email?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        receiverDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Receiver Subscribed
+
+### Receiver Subscribed
+
+`receiverSubscribed`
+
+A receiver subscribed to a group. `payload` has `pool_id` (the receiver) and `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `receiver.subscribed` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  pool_id: string | number,
+  group_id?: string | number,
+  email?: string,
+  decrypted_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: receiver.subscribed,
+  condition?: string | number | null,
+  payload: {
+    pool_id: string | number,
+    group_id?: string | number,
+    email?: string,
+    decrypted_email?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        receiverSubscribed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Receiver Unsubscribed
+
+### Receiver Unsubscribed
+
+`receiverUnsubscribed`
+
+A receiver unsubscribed. `payload` has `pool_id` and `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `receiver.unsubscribed` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  pool_id: string | number,
+  group_id?: string | number,
+  email?: string,
+  decrypted_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: receiver.unsubscribed,
+  condition?: string | number | null,
+  payload: {
+    pool_id: string | number,
+    group_id?: string | number,
+    email?: string,
+    decrypted_email?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        receiverUnsubscribed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Receiver Updated
+
+### Receiver Updated
+
+`receiverUpdated`
+
+A receiver's data changed. `payload` has `pool_id` and `group_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `receiver.updated` | Yes | — |
+| `condition` | `string \| number \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  pool_id: string | number,
+  group_id?: string | number,
+  email?: string,
+  decrypted_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: receiver.updated,
+  condition?: string | number | null,
+  payload: {
+    pool_id: string | number,
+    group_id?: string | number,
+    email?: string,
+    decrypted_email?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        receiverUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Verification
+
+### Verification
+
+`verification`
+
+CleverReach's check when a webhook is registered: a GET with a `secret` query parameter, answered with the stored verify token, a space and that secret.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  answered: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+cleverreach({
+    webhookHooks: {
+        verification: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+

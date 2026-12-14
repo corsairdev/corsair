@@ -1,0 +1,272 @@
+---
+title: "Zeplin API: Styleguide Webhooks"
+sidebarTitle: "Styleguide Webhooks"
+description: "Zeplin API reference for Styleguide Webhooks: 5 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`styleguideWebhooks.create`
+
+Create a webhook for the styleguide Note: Users that have authorized the app before webhooks release must re-authorize the app to create webhooks. Use the subscription signing secret configured for this Corsair account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.styleguideWebhooks.create({
+	styleguide_id: '5db981be9df2b3e1bfa19ef2',
+	events: ['styleguide.*'],
+	url: 'https://example.com/zeplin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `url` | `string` | Yes | The URL of the webhook |
+| `name` | `string` | No | The name of the webhook |
+| `status` | `(active \| inactive) & any` | No | — |
+| `events` | `(styleguide.* \| styleguide.color \| styleguide.component \| styleguide.member \| styleguide.spacing_token \| styleguide.text_style)[]` | Yes | The events of the webhook |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`styleguideWebhooks.delete`
+
+Delete a webhook by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.styleguideWebhooks.delete({ styleguide_id: '5db981be9df2b3e1bfa19ef2', webhook_id: '5dbad85a76ea51c1f35b6f69' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `webhook_id` | `string` | Yes | Webhook id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`styleguideWebhooks.get`
+
+Get a webhook by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.styleguideWebhooks.get({ styleguide_id: '5db981be9df2b3e1bfa19ef2', webhook_id: '5dbad85a76ea51c1f35b6f69' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `webhook_id` | `string` | Yes | Webhook id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url_health?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  created_by?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  }& any | null,
+  updated_by?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  }& any | null,
+  zeplin_app?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    website?: string | null,
+    logo?: string | null
+  }& any | null,
+  events?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`styleguideWebhooks.list`
+
+List all webhooks of the styleguide Note: Zeplin apps can only list the webhook that are created by them. To list all webhooks created by any app or without app, personal access token is needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.styleguideWebhooks.list({ styleguide_id: '5db981be9df2b3e1bfa19ef2', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `status` | `active \| inactive` | No | The status of the webhook |
+| `url_health` | `healthy \| unhealthy` | No | The health of a webhook URL |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  status?: string | null,
+  url_health?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  created_by?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  }& any | null,
+  updated_by?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  }& any | null,
+  zeplin_app?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    website?: string | null,
+    logo?: string | null
+  }& any | null,
+  events?: string[] | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`styleguideWebhooks.update`
+
+Update a webhook for the styleguide Use the subscription signing secret configured for this Corsair account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.styleguideWebhooks.update({ styleguide_id: '5db981be9df2b3e1bfa19ef2', webhook_id: '5dbad85a76ea51c1f35b6f69', url: 'https://example.com/zeplin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `webhook_id` | `string` | Yes | Webhook id |
+| `url` | `string` | No | The URL of the webhook |
+| `name` | `string` | No | The name of the webhook |
+| `status` | `active \| inactive` | No | The status of the webhook |
+| `events` | `(styleguide.* \| styleguide.color \| styleguide.component \| styleguide.member \| styleguide.spacing_token \| styleguide.text_style)[]` | No | The events of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

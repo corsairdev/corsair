@@ -1,0 +1,229 @@
+---
+title: "Dailybot webhooks"
+sidebarTitle: "Webhooks"
+description: "Dailybot incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Dailybot plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/dailybot/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `buttons`
+  - `clicked` (`buttons.clicked`)
+- `modals`
+  - `submitted` (`modals.submitted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Buttons
+
+### Clicked
+
+`buttons.clicked`
+
+Someone clicked a messages.send button that has a callback_url. Carries the button id and value, who clicked (user), the organization, platform (slack, msteams, discord or hangouts for Google Chat), channel, the message metadata, sent_at and clicked_at.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `button_click` | Yes | — |
+| `bot_message_id` | `string` | No | — |
+| `button` | `object` | No | — |
+| `user` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `channel` | `object \| null` | No | — |
+| `modal_fields` | `Record<string, any> \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `clicked_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="button full type">
+
+```text
+{
+  id?: string,
+  value?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string,
+  email?: string | null,
+  display_name?: string | null,
+  external_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dailybot({
+    webhookHooks: {
+        buttons: {
+            clicked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Modals
+
+### Submitted
+
+`modals.submitted`
+
+Someone submitted the modal of a messages.send button that has a callback_url. Same fields as buttons.clicked, plus modal_fields: each input block's value by its name.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `modal_submit` | Yes | — |
+| `bot_message_id` | `string` | No | — |
+| `button` | `object` | No | — |
+| `user` | `object \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `channel` | `object \| null` | No | — |
+| `modal_fields` | `Record<string, any> \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `clicked_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="button full type">
+
+```text
+{
+  id?: string,
+  value?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string,
+  email?: string | null,
+  display_name?: string | null,
+  external_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+dailybot({
+    webhookHooks: {
+        modals: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

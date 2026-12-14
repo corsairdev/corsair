@@ -1,0 +1,343 @@
+---
+title: "Gusto API: Time Sheets"
+sidebarTitle: "Time Sheets"
+description: "Gusto API reference for Time Sheets: 5 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeSheets.create`
+
+Create a time sheet for a company. Time sheets represent the time worked by an employee or contractor for a given time range. Hours are classified by pay classification, and can be regular, overtime, or double overtime. Hours reach payroll only when someone syncs them in Gusto or calls payrollSyncs.create, which is rated destructive. Gusto scope: time_sheet:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.timeSheets.create({
+	company_uuid: '42b5333b-ee39-493a-bf7e-f41f2bd67848',
+	entity_uuid: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+	entity_type: 'Employee',
+	job_uuid: '6f1e2d3c-4b5a-4968-8776-655443322110',
+	time_zone: 'America/New_York',
+	shift_started_at: '2024-06-10T09:00:00Z',
+	shift_ended_at: '2024-06-10T17:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company |
+| `entity_uuid` | `string` | Yes | Unique identifier of the entity associated with the time sheet. |
+| `entity_type` | `string` | Yes | Type of entity associated with the time sheet. |
+| `job_uuid` | `string` | No | Unique identifier of the job for which time is tracked. |
+| `time_zone` | `string` | Yes | Time zone of where the time is tracked. |
+| `shift_started_at` | `string` | Yes | ISO 8601 timestamp of when the shift was started. |
+| `shift_ended_at` | `string` | No | ISO 8601 timestamp of when the shift was ended. If the shift is still ongoing you can omit this field. |
+| `metadata` | `Record<string, string>` | No | Metadata associated with the time sheet. Key-value pairs of arbitrary data. Both keys and values must be strings. |
+| `entries` | `object[]` | No | Entries associated with the time sheet. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  hours_worked?: number,
+  pay_classification?: Regular | Overtime | Double overtime
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique identifier of the time sheet. |
+| `status` | `string \| null` | No | Status of the time sheet. |
+| `company_uuid` | `string \| null` | No | Unique identifier of the company to which the time sheet belongs. |
+| `time_zone` | `string \| null` | No | Time zone of where the time was tracked. |
+| `entity_type` | `string \| null` | No | Type of entity associated with the time sheet. |
+| `entity_uuid` | `string \| null` | No | Unique identifier of the entity associated with the time sheet. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/app-integrations/docs/idempotency) for information on how to use this field. |
+| `job_uuid` | `string \| null` | No | Unique identifier of the job for which time was reported. |
+| `shift_started_at` | `string \| null` | No | The start time of the shift. |
+| `shift_ended_at` | `string \| null` | No | The end time of the shift. If the shift is still ongoing this field will be null. |
+| `created_at` | `string \| null` | No | Datetime for when time sheet was created. |
+| `updated_at` | `string \| null` | No | Datetime for when time sheet was updated. |
+| `synced_to_payroll_at` | `string \| null \| null` | No | Datetime for when time sheet was synced to payroll. Null if the time sheet has not yet been synced to payroll. |
+| `metadata` | `Record<string, string> \| null` | No | Metadata associated with the time sheet. Key-value pairs of arbitrary data. Both keys and values must be strings. |
+| `entries` | `object[] \| null` | No | Entries associated with the time sheet. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  uuid?: string | null,
+  hours_worked?: string | null,
+  pay_classification?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timeSheets.delete`
+
+Delete a company's time sheet. Time sheets represent the time worked by an employee or contractor for a given time range. Hours are classified by pay classification, and can be regular, overtime, or double overtime. Gusto scope: time_sheet:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gusto.api.timeSheets.delete({ time_sheet_uuid: '2f9a7c4e-1b3d-4e5f-8a6b-9c0d1e2f3a4b', version: '56d00c178bc7393b2a206ed6a86afcb4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_sheet_uuid` | `string` | Yes | UUID of the time sheet |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`timeSheets.get`
+
+Fetch a time sheet. Time sheets represent the time worked by an employee or contractor for a given time range. Hours are classified by pay classification, and can be regular, overtime, or double overtime. Gusto scope: time_sheet:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.timeSheets.get({ time_sheet_uuid: '2f9a7c4e-1b3d-4e5f-8a6b-9c0d1e2f3a4b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_sheet_uuid` | `string` | Yes | UUID of the time sheet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique identifier of the time sheet. |
+| `status` | `string \| null` | No | Status of the time sheet. |
+| `company_uuid` | `string \| null` | No | Unique identifier of the company to which the time sheet belongs. |
+| `time_zone` | `string \| null` | No | Time zone of where the time was tracked. |
+| `entity_type` | `string \| null` | No | Type of entity associated with the time sheet. |
+| `entity_uuid` | `string \| null` | No | Unique identifier of the entity associated with the time sheet. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/app-integrations/docs/idempotency) for information on how to use this field. |
+| `job_uuid` | `string \| null` | No | Unique identifier of the job for which time was reported. |
+| `shift_started_at` | `string \| null` | No | The start time of the shift. |
+| `shift_ended_at` | `string \| null` | No | The end time of the shift. If the shift is still ongoing this field will be null. |
+| `created_at` | `string \| null` | No | Datetime for when time sheet was created. |
+| `updated_at` | `string \| null` | No | Datetime for when time sheet was updated. |
+| `synced_to_payroll_at` | `string \| null \| null` | No | Datetime for when time sheet was synced to payroll. Null if the time sheet has not yet been synced to payroll. |
+| `metadata` | `Record<string, string> \| null` | No | Metadata associated with the time sheet. Key-value pairs of arbitrary data. Both keys and values must be strings. |
+| `entries` | `object[] \| null` | No | Entries associated with the time sheet. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  uuid?: string | null,
+  hours_worked?: string | null,
+  pay_classification?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timeSheets.list`
+
+Fetch all company's time sheets. Time sheets represent the time worked by an employee or contractor for a given time range. Hours are classified by pay classification, and can be regular, overtime, or double overtime. Gusto scope: time_sheet:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.timeSheets.list({ company_uuid: '42b5333b-ee39-493a-bf7e-f41f2bd67848' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company |
+| `entity_uuids` | `string[]` | No | Entity UUIDs that reported time sheets |
+| `entity_type` | `Employee \| Contractor` | No | Type of entities to filter. One of: "Employee", "Contractor" |
+| `status` | `approved \| pending \| rejected` | No | Status of time sheets. One of: "approved", "pending", "rejected" |
+| `sort_by` | `created_at \| updated_at \| shift_started_at \| shift_ended_at` | No | Field to sort by. One of: "created_at", "updated_at", "shift_started_at", "shift_ended_at" |
+| `sort_order` | `asc \| desc` | No | Sorting order. One of: "asc", "desc" |
+| `before` | `string` | No | time sheets that were created before ISO 8601 timestamp. Filtering by "created_at" |
+| `after` | `string` | No | time sheets that were created after ISO 8601 timestamp. Filtering by "created_at" |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | null,
+  status?: string | null,
+  company_uuid?: string | null,
+  time_zone?: string | null,
+  entity_type?: string | null,
+  entity_uuid?: string | null,
+  version?: string | null,
+  job_uuid?: string | null,
+  shift_started_at?: string | null,
+  shift_ended_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  synced_to_payroll_at?: string | null | null,
+  metadata?: Record<string, string> | null,
+  entries?: {
+    uuid?: string | null,
+    hours_worked?: string | null,
+    pay_classification?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeSheets.update`
+
+Update a time sheet. Time sheets represent the time worked by an employee or contractor for a given time range. Hours are classified by pay classification, and can be regular, overtime, or double overtime. Hours reach payroll only when someone syncs them in Gusto or calls payrollSyncs.create, which is rated destructive. Gusto scope: time_sheet:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.timeSheets.update({
+	time_sheet_uuid: '2f9a7c4e-1b3d-4e5f-8a6b-9c0d1e2f3a4b',
+	version: '56d00c178bc7393b2a206ed6a86afcb4',
+	entity_uuid: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+	entity_type: 'Employee',
+	job_uuid: '6f1e2d3c-4b5a-4968-8776-655443322110',
+	time_zone: 'America/New_York',
+	shift_started_at: '2024-06-10T09:00:00Z',
+	shift_ended_at: '2024-06-10T17:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_sheet_uuid` | `string` | Yes | UUID of the time sheet |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `entity_uuid` | `string` | No | Unique identifier of the entity associated with the time sheet. |
+| `entity_type` | `string` | No | Type of entity associated with the time sheet. |
+| `job_uuid` | `string` | No | Unique identifier of the job for which time was tracked. Currently is only supported for employees. |
+| `time_zone` | `string` | No | Time zone of where the time was tracked. |
+| `shift_started_at` | `string` | No | The start time of the shift. Timestamp should be in ISO8601 |
+| `shift_ended_at` | `string` | No | The end time of the shift. If the shift is still ongoing this will be null. |
+| `metadata` | `Record<string, string>` | No | Metadata associated with the time sheet. Key-value pairs of arbitrary data. Both keys and values must be strings. |
+| `entries` | `object[]` | No | Entries associated with the time sheet. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  uuid?: string,
+  hours_worked?: number,
+  pay_classification?: Regular | Overtime | Double overtime
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique identifier of the time sheet. |
+| `status` | `string \| null` | No | Status of the time sheet. |
+| `company_uuid` | `string \| null` | No | Unique identifier of the company to which the time sheet belongs. |
+| `time_zone` | `string \| null` | No | Time zone of where the time was tracked. |
+| `entity_type` | `string \| null` | No | Type of entity associated with the time sheet. |
+| `entity_uuid` | `string \| null` | No | Unique identifier of the entity associated with the time sheet. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/app-integrations/docs/idempotency) for information on how to use this field. |
+| `job_uuid` | `string \| null` | No | Unique identifier of the job for which time was reported. |
+| `shift_started_at` | `string \| null` | No | The start time of the shift. |
+| `shift_ended_at` | `string \| null` | No | The end time of the shift. If the shift is still ongoing this field will be null. |
+| `created_at` | `string \| null` | No | Datetime for when time sheet was created. |
+| `updated_at` | `string \| null` | No | Datetime for when time sheet was updated. |
+| `synced_to_payroll_at` | `string \| null \| null` | No | Datetime for when time sheet was synced to payroll. Null if the time sheet has not yet been synced to payroll. |
+| `metadata` | `Record<string, string> \| null` | No | Metadata associated with the time sheet. Key-value pairs of arbitrary data. Both keys and values must be strings. |
+| `entries` | `object[] \| null` | No | Entries associated with the time sheet. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  uuid?: string | null,
+  hours_worked?: string | null,
+  pay_classification?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,295 @@
+---
+title: "Pipedream API: Projects"
+sidebarTitle: "Projects"
+description: "Pipedream API reference for Projects: 7 `pipedream.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pipedream API reference](/plugins/pipedream/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a new project for the authenticated workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipedream.api.projects.create({ name: 'Acme assistant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the project |
+| `app_name` | `string` | No | Display name for the Connect application |
+| `support_email` | `string` | No | Support email displayed to end users |
+| `allowed_email_domains` | `string[]` | No | Domains that an account email can have. Send an empty list (or null) to remove the allowlist. Apps that do not return an account email are rejected unless skip_missing_email is enabled for this policy. |
+| `skip_missing_email` | `boolean` | No | Skip this project's domain allowlist when the app does not return an account email. Organization restrictions still apply. |
+| `connect_require_key_auth_test` | `boolean` | No | Send a test request to the upstream API when adding Connect accounts for key-based apps |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Hash ID for the project |
+| `name` | `string \| null` | No | Display name of the project |
+| `app_name` | `string \| null` | No | App name shown to Connect users |
+| `support_email` | `string \| null` | No | Support email configured for the project |
+| `allowed_email_domains` | `string[] \| null` | No | Domains that an account email can have. Send an empty list (or null) to remove the allowlist. Apps that do not return an account email are rejected unless skip_missing_email is enabled for this policy. |
+| `skip_missing_email` | `boolean \| null` | No | Skip this project's domain allowlist when the app does not return an account email. Organization restrictions still apply. |
+| `connect_require_key_auth_test` | `boolean \| null` | No | Send a test request to the upstream API when adding Connect accounts for key-based apps |
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a project owned by the authenticated workspace. Needs approval: Deletes the project with its connected accounts, users and deployed triggers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipedream.api.projects.delete({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pipedream accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List the projects that are available to the authenticated Connect client.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | The cursor to start from for pagination |
+| `before` | `string` | No | The cursor to end before for pagination |
+| `limit` | `number` | No | The maximum number of results to return |
+| `q` | `string` | No | A search query to filter the projects |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  app_name?: string | null,
+  support_email?: string | null,
+  allowed_email_domains?: string[] | null,
+  skip_missing_email?: boolean | null,
+  connect_require_key_auth_test?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  count?: number | null,
+  total_count?: number | null,
+  start_cursor?: string | null,
+  end_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`projects.retrieve`
+
+Get the project details for a specific project.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.projects.retrieve({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Hash ID for the project |
+| `name` | `string \| null` | No | Display name of the project |
+| `app_name` | `string \| null` | No | App name shown to Connect users |
+| `support_email` | `string \| null` | No | Support email configured for the project |
+| `allowed_email_domains` | `string[] \| null` | No | Domains that an account email can have. Send an empty list (or null) to remove the allowlist. Apps that do not return an account email are rejected unless skip_missing_email is enabled for this policy. |
+| `skip_missing_email` | `boolean \| null` | No | Skip this project's domain allowlist when the app does not return an account email. Organization restrictions still apply. |
+| `connect_require_key_auth_test` | `boolean \| null` | No | Send a test request to the upstream API when adding Connect accounts for key-based apps |
+
+
+
+---
+
+## retrieveInfo
+
+`projects.retrieveInfo`
+
+projects.retrieveInfo.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.projects.retrieveInfo({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  id?: string | null,
+  name_slug?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update project details or application information. Needs approval: Can change which email domains may connect accounts (allowed_email_domains) and the test request for key-based apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedream.api.projects.update({ project_id: 'proj_BgsRyvp', name: 'Acme assistant (EU)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `name` | `string` | No | Name of the project |
+| `app_name` | `string` | No | Display name for the Connect application |
+| `support_email` | `string` | No | Support email displayed to end users |
+| `allowed_email_domains` | `string[]` | No | Domains that an account email can have. Send an empty list (or null) to remove the allowlist. Apps that do not return an account email are rejected unless skip_missing_email is enabled for this policy. |
+| `skip_missing_email` | `boolean` | No | Skip this project's domain allowlist when the app does not return an account email. Organization restrictions still apply. |
+| `connect_require_key_auth_test` | `boolean` | No | Send a test request to the upstream API when adding Connect accounts for key-based apps |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Hash ID for the project |
+| `name` | `string \| null` | No | Display name of the project |
+| `app_name` | `string \| null` | No | App name shown to Connect users |
+| `support_email` | `string \| null` | No | Support email configured for the project |
+| `allowed_email_domains` | `string[] \| null` | No | Domains that an account email can have. Send an empty list (or null) to remove the allowlist. Apps that do not return an account email are rejected unless skip_missing_email is enabled for this policy. |
+| `skip_missing_email` | `boolean \| null` | No | Skip this project's domain allowlist when the app does not return an account email. Organization restrictions still apply. |
+| `connect_require_key_auth_test` | `boolean \| null` | No | Send a test request to the upstream API when adding Connect accounts for key-based apps |
+
+
+
+---
+
+## updateLogo
+
+`projects.updateLogo`
+
+Upload or replace the project logo.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipedream.api.projects.updateLogo({ project_id: 'proj_BgsRyvp', logo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `logo` | `string` | Yes | Data URI containing the new Base64 encoded image |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pipedream accepted the call; it answered with no body. |
+
+
+
+---
+

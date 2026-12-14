@@ -1,0 +1,477 @@
+---
+title: "Smartsheet API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Smartsheet API reference for Webhooks: 6 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create webhook. Creates a new Webhook. &gt; **Important:** On creation, a webhook is inactive by default.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.webhooks.create({
+	callbackUrl: 'https://hooks.acme-corp.com/smartsheet',
+	events: ['*.*'],
+	name: 'Q3 plan rows',
+	scope: 'sheet',
+	scopeObjectId: 4583173393803140,
+	version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callbackUrl` | `string` | Yes | HTTPS URL where callbacks are sent. |
+| `name` | `string` | Yes | Webhook name. |
+| `events` | `(*.* \| user.seatType.updated \| user.seatType.* \| user.*)[] \| string[]` | Yes | — |
+| `scope` | `plan \| sheet` | Yes | The type of object (that is, `plan`) whose events this webhook is subscribed to. |
+| `scopeObjectId` | `number \| number` | Yes | — |
+| `version` | `number \| number` | Yes | — |
+| `customHeaders` | `Record<string, string>` | No | A set of custom headers that your webhook sends in all requests to your callback URL, where each key-value pair represents a header name and its corresponding value. This can be useful for passing authentication tokens or other information that your application needs to process the webhook events. **Important:** Don't use any of the following reserved headers as custom headers: - Accept-Encoding - Connection - Content-Length - Host - Proxy-Authenticate - Proxy-Authorization - Smartsheet-Change-Agent - Smartsheet-Hmac-SHA256 - Smartsheet-Hook-Challenge - Smartsheet-Hook-Response - TE - Trailer - Transfer-Encoding - Upgrade - User-Agent |
+| `subscope` | `object` | No | Limits the webhook to monitor specific columns designated by an array of sheet column IDs. **Note:** If a cell in one of the columns is deleted as part of a row deletion, the webhook still sends a `"row.deleted"` callback event. |
+
+<AccordionGroup>
+<Accordion title="subscope full type">
+
+```text
+{
+  columnIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | The webhook object. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  callbackUrl?: string | null,
+  name?: string | null,
+  id?: number | null,
+  apiClientId?: string | null,
+  apiClientName?: string | null,
+  createdAt?: string | number | null,
+  disabledDetails?: string | null,
+  modifiedAt?: string | number | null,
+  sharedSecret?: string | null,
+  stats?: {
+    lastCallbackAttempt?: string | null,
+    lastCallbackAttemptRetryCount?: number | null,
+    lastSuccessfulCallback?: string | null
+  } | null,
+  events?: string[] | null,
+  scope?: string & string | null,
+  scopeObjectId?: number & number | null,
+  status?: string | null,
+  version?: number | null,
+  customHeaders?: Record<string, string> | null,
+  enabled?: boolean | null
+} | {
+  callbackUrl?: string | null,
+  name?: string | null,
+  id?: number | null,
+  apiClientId?: string | null,
+  apiClientName?: string | null,
+  createdAt?: string | number | null,
+  disabledDetails?: string | null,
+  modifiedAt?: string | number | null,
+  sharedSecret?: string | null,
+  stats?: {
+    lastCallbackAttempt?: string | null,
+    lastCallbackAttemptRetryCount?: number | null,
+    lastSuccessfulCallback?: string | null
+  } | null,
+  events?: string[] | null,
+  scope?: string & string | null,
+  scopeObjectId?: number & number | null,
+  status?: string | null,
+  subscope?: {
+    columnIds?: number[] | null
+  } | null,
+  customHeaders?: Record<string, string> | null,
+  version?: number | null,
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete webhook. Permanently deletes the specified webhook. &gt; **Important:** This operation permanently deletes the webhook.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.webhooks.delete({ webhookId: 8444254503626628 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| string` | Yes | ID of the webhook being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get webhook. Returns the webhook with its live `sharedSecret`, which signs its callbacks, so it needs approval. Gets a matching webhook based on the specified ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.webhooks.get({ webhookId: 8444254503626628 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| string` | Yes | ID of the webhook being accessed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  callbackUrl?: string | null,
+  name?: string | null,
+  id?: number | null,
+  apiClientId?: string | null,
+  apiClientName?: string | null,
+  createdAt?: string | number | null,
+  disabledDetails?: string | null,
+  modifiedAt?: string | number | null,
+  sharedSecret?: string | null,
+  stats?: {
+    lastCallbackAttempt?: string | null,
+    lastCallbackAttemptRetryCount?: number | null,
+    lastSuccessfulCallback?: string | null
+  } | null,
+  events?: string[] | null,
+  scope?: string & string | null,
+  scopeObjectId?: number & number | null,
+  status?: string | null,
+  version?: number | null,
+  customHeaders?: Record<string, string> | null,
+  enabled?: boolean | null
+} | {
+  callbackUrl?: string | null,
+  name?: string | null,
+  id?: number | null,
+  apiClientId?: string | null,
+  apiClientName?: string | null,
+  createdAt?: string | number | null,
+  disabledDetails?: string | null,
+  modifiedAt?: string | number | null,
+  sharedSecret?: string | null,
+  stats?: {
+    lastCallbackAttempt?: string | null,
+    lastCallbackAttemptRetryCount?: number | null,
+    lastSuccessfulCallback?: string | null
+  } | null,
+  events?: string[] | null,
+  scope?: string & string | null,
+  scopeObjectId?: number & number | null,
+  status?: string | null,
+  subscope?: {
+    columnIds?: number[] | null
+  } | null,
+  customHeaders?: Record<string, string> | null,
+  version?: number | null,
+  enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Returns every webhook with its live `sharedSecret`, which signs its callbacks, so it needs approval. Gets the list of all *webhooks* that the user owns (if a user-generated token was used to make the request) or the list of all webhooks associated with the third-party app (if a third-party app made the request). Items in the response are ordered by API creation date (most recent first).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page. **Note:** when a page number greater than total number of pages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in the current page. |
+| `totalPages` | `number \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | list of Webhooks |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    callbackUrl?: string | null,
+    name?: string | null,
+    id?: number | null,
+    apiClientId?: string | null,
+    apiClientName?: string | null,
+    createdAt?: string | number | null,
+    disabledDetails?: string | null,
+    modifiedAt?: string | number | null,
+    sharedSecret?: string | null,
+    stats?: {
+      lastCallbackAttempt?: string | null,
+      lastCallbackAttemptRetryCount?: number | null,
+      lastSuccessfulCallback?: string | null
+    } | null,
+    events?: string[] | null,
+    scope?: string & string | null,
+    scopeObjectId?: number & number | null,
+    status?: string | null,
+    version?: number | null,
+    customHeaders?: Record<string, string> | null,
+    enabled?: boolean | null
+  } | {
+    callbackUrl?: string | null,
+    name?: string | null,
+    id?: number | null,
+    apiClientId?: string | null,
+    apiClientName?: string | null,
+    createdAt?: string | number | null,
+    disabledDetails?: string | null,
+    modifiedAt?: string | number | null,
+    sharedSecret?: string | null,
+    stats?: {
+      lastCallbackAttempt?: string | null,
+      lastCallbackAttemptRetryCount?: number | null,
+      lastSuccessfulCallback?: string | null
+    } | null,
+    events?: string[] | null,
+    scope?: string & string | null,
+    scopeObjectId?: number & number | null,
+    status?: string | null,
+    subscope?: {
+      columnIds?: number[] | null
+    } | null,
+    customHeaders?: Record<string, string> | null,
+    version?: number | null,
+    enabled?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetSharedSecret
+
+`webhooks.resetSharedSecret`
+
+Reset shared secret. Once the reset succeeds, the plugin drops the cached secret, so callbacks signed with the old one stop verifying. If `webhookSecret` or a stored `webhook_signature` holds this webhook's old secret, replace it with the new one too: the plugin tries it first. Resets the shared secret for the specified webhook. You can improve security by using this operation to rotate an API client webhooks' shared secrets at periodic intervals.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.webhooks.resetSharedSecret({ webhookId: 8444254503626628 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| string` | Yes | ID of the webhook being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  sharedSecret?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update webhook. Enabling a webhook starts callbacks to its callbackUrl. Updates the matching Webhook. &gt; **Important:** If you set `enabled` to `true`, the behavior and result depend on the webhook's `status` and may trigger a webhook verification or, in some cases, cause an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.webhooks.update({ webhookId: 8444254503626628 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number \| string` | Yes | ID of the webhook being accessed. |
+| `callbackUrl` | `string` | No | HTTPS URL where callbacks are sent. |
+| `name` | `string` | No | Webhook name. |
+| `events` | `(*.* \| user.seatType.updated \| user.seatType.* \| user.*)[] \| string[]` | No | — |
+| `version` | `number \| number` | No | — |
+| `customHeaders` | `Record<string, string>` | No | A set of custom headers that your webhook sends in all requests to your callback URL, where each key-value pair represents a header name and its corresponding value. This can be useful for passing authentication tokens or other information that your application needs to process the webhook events. **Important:** Don't use any of the following reserved headers as custom headers: - Accept-Encoding - Connection - Content-Length - Host - Proxy-Authenticate - Proxy-Authorization - Smartsheet-Change-Agent - Smartsheet-Hmac-SHA256 - Smartsheet-Hook-Challenge - Smartsheet-Hook-Response - TE - Trailer - Transfer-Encoding - Upgrade - User-Agent |
+| `subscope` | `object` | No | Limits the webhook to monitor specific columns designated by an array of sheet column IDs. **Note:** If a cell in one of the columns is deleted as part of a row deletion, the webhook still sends a `"row.deleted"` callback event. |
+| `enabled` | `boolean` | No | If `true`, the webhook is activated; Otherwise, it's inactive or deactivated. |
+
+<AccordionGroup>
+<Accordion title="subscope full type">
+
+```text
+{
+  columnIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | The webhook object. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  callbackUrl?: string | null,
+  name?: string | null,
+  id?: number | null,
+  apiClientId?: string | null,
+  apiClientName?: string | null,
+  createdAt?: string | number | null,
+  disabledDetails?: string | null,
+  modifiedAt?: string | number | null,
+  sharedSecret?: string | null,
+  stats?: {
+    lastCallbackAttempt?: string | null,
+    lastCallbackAttemptRetryCount?: number | null,
+    lastSuccessfulCallback?: string | null
+  } | null,
+  events?: string[] | null,
+  scope?: string & string | null,
+  scopeObjectId?: number & number | null,
+  status?: string | null,
+  version?: number | null,
+  customHeaders?: Record<string, string> | null,
+  enabled?: boolean | null
+} | {
+  callbackUrl?: string | null,
+  name?: string | null,
+  id?: number | null,
+  apiClientId?: string | null,
+  apiClientName?: string | null,
+  createdAt?: string | number | null,
+  disabledDetails?: string | null,
+  modifiedAt?: string | number | null,
+  sharedSecret?: string | null,
+  stats?: {
+    lastCallbackAttempt?: string | null,
+    lastCallbackAttemptRetryCount?: number | null,
+    lastSuccessfulCallback?: string | null
+  } | null,
+  events?: string[] | null,
+  scope?: string & string | null,
+  scopeObjectId?: number & number | null,
+  status?: string | null,
+  subscope?: {
+    columnIds?: number[] | null
+  } | null,
+  customHeaders?: Record<string, string> | null,
+  version?: number | null,
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

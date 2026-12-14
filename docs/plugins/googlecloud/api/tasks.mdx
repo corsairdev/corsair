@@ -1,0 +1,2341 @@
+---
+title: "Google Cloud API: Tasks"
+sidebarTitle: "Tasks"
+description: "Google Cloud API reference for Tasks: 24 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## locations.get
+
+`tasks.locations.get`
+
+Gets information about a location
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.get({ name: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Resource name for the location. Format: `projects/<id>/locations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | The friendly name for this location, typically a nearby city name. For example, "Tokyo". |
+| `locationId` | `string \| null` | No | The canonical id for this location. For example: `"us-east1"`. |
+| `labels` | `Record<string, string> \| null` | No | Cross-service attributes for the location. For example &#123;"cloud.googleapis.com/region": "us-east1"&#125; |
+| `name` | `string \| null` | No | Resource name for the location, which may vary between implementations. For example: `"projects/example-project/locations/us-east1"` |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata. For example the available capacity at the given location. |
+
+
+
+---
+
+## locations.getCmekConfig
+
+`tasks.locations.getCmekConfig`
+
+Gets the CMEK config. Gets the Customer Managed Encryption Key configured with the Cloud Tasks location
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.getCmekConfig({ name: 'projects/demo-project/locations/us-central1/cmekConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The config. For example: `projects/PROJECT_ID/locations/LOCATION_ID/cmekConfig` Format: `projects/<id>/locations/<id>/cmekConfig`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Output only. The config resource name which includes the project and location and must end in 'cmekConfig', in the format `projects/PROJECT_ID/locations/LOCATION_ID/cmekConfig` |
+| `kmsKey` | `string \| null` | No | Resource name of the Cloud KMS key, of the form `projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_ID/cryptoKeys/KEY_ID`, that will be used to encrypt the Queues & Tasks in the region. Setting this as blank will turn off CMEK encryption. |
+
+
+
+---
+
+## locations.list
+
+`tasks.locations.list`
+
+Lists information about the supported locations for this service. This method lists locations based on the resource scope provided in the ListLocationsRequest.name field: * **Global locations**: If `name` is empty, the method lists the public locations available to all projects. * **Project-specific locations**: If `name` follows the format `projects/{project}`, the method lists locations... (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.list({ name: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource that owns the locations collection, if applicable. Format: `projects/<id>`. |
+| `extraLocationTypes` | `string[]` | No | Optional. Do not use this field unless explicitly documented otherwise. This is primarily for internal usage. |
+| `pageSize` | `number` | No | The maximum number of results to return. If not set, the service selects a default. |
+| `pageToken` | `string` | No | A page token received from the `next_page_token` field in the response. Send that page token to receive the subsequent page. |
+| `filter` | `string` | No | A filter to narrow down results to a preferred subset. The filtering language accepts strings like `"displayName=tokyo"`, and is documented in more detail in [AIP-160](https://google.aip.dev/160). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locations` | `object[] \| null` | No | A list of locations that matches the specified filter in the request. |
+| `nextPageToken` | `string \| null` | No | The standard List next-page token. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  displayName?: string | null,
+  locationId?: string | null,
+  labels?: Record<string, string> | null,
+  name?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.operations.get
+
+`tasks.locations.operations.get`
+
+Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.operations.get({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource. Format: `projects/<id>/locations/<id>/operations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.create
+
+`tasks.locations.queues.create`
+
+Creates a queue. Queues created with this method allow tasks to live for a maximum of 31 days
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.create({
+	parent: 'projects/demo-project/locations/us-central1',
+	name: 'projects/demo-project/locations/us-central1/queues/emails',
+	rateLimits: { maxDispatchesPerSecond: 5 },
+	retryConfig: { maxAttempts: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The location name in which the queue will be created. For example: `projects/PROJECT_ID/locations/LOCATION_ID` The list of allowed locations can be obtained by calling Cloud Tasks' implementation of ListLocations. Format: `projects/<id>/locations/<id>`. |
+| `stackdriverLoggingConfig` | `object` | No | Configuration options for writing logs to [Stackdriver Logging](https://cloud.google.com/logging/docs/). |
+| `rateLimits` | `object` | No | Rate limits. This message determines the maximum rate that tasks can be dispatched by a queue, regardless of whether the dispatch is a first task attempt or a retry. Note: The debugging command, RunTask, will run a task even if the queue has reached its RateLimits. |
+| `state` | `STATE_UNSPECIFIED \| RUNNING \| PAUSED \| DISABLED` | No | Output only. The state of the queue. `state` can only be changed by calling PauseQueue, ResumeQueue, or uploading [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref). UpdateQueue cannot be used to change `state`. |
+| `name` | `string` | No | Caller-specified and required in CreateQueue, after which it becomes output only. The queue name. The queue name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the queue's location. The list of available locations can be obtained by calling ListLocations. |
+| `appEngineRoutingOverride` | `object` | No | App Engine Routing. Defines routing characteristics specific to App Engine - service, version, and instance. For more information about services, versions, and instances see [An Overview of App Engine](https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine), [Microservices Architecture on Google App Engine](https://cloud.google.com/appengine/docs/python/microservices-on-app-engine), [App Engine Standard request routing](https://cloud.google.com/appengine/docs/standard/python/how-requests-are-routed), and… |
+| `httpTarget` | `object` | No | HTTP target. When specified at the Queue level, all tasks with HttpRequest are overridden according to the target. |
+| `retryConfig` | `object` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `purgeTime` | `string` | No | Output only. The last time this queue was purged. All tasks that were created before this time were purged. A queue can be purged using PurgeQueue, the [App Engine Task Queue SDK, or the Cloud Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue). Purge time will be truncated to the nearest microsecond. Purge time will be unset if the queue has never been purged. |
+
+<AccordionGroup>
+<Accordion title="stackdriverLoggingConfig full type">
+
+```text
+{
+  samplingRatio?: number
+}
+```
+</Accordion>
+
+<Accordion title="rateLimits full type">
+
+```text
+{
+  maxDispatchesPerSecond?: number,
+  maxBurstSize?: number,
+  maxConcurrentDispatches?: number
+}
+```
+</Accordion>
+
+<Accordion title="appEngineRoutingOverride full type">
+
+```text
+{
+  instance?: string,
+  service?: string,
+  version?: string,
+  host?: string
+}
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  uriOverride?: {
+    host?: string,
+    pathOverride?: {
+      path?: string
+    },
+    uriOverrideEnforceMode?: URI_OVERRIDE_ENFORCE_MODE_UNSPECIFIED | IF_NOT_EXISTS | ALWAYS,
+    queryOverride?: {
+      queryParams?: string
+    },
+    scheme?: SCHEME_UNSPECIFIED | HTTP | HTTPS,
+    port?: string | number
+  },
+  oauthToken?: {
+    serviceAccountEmail?: string,
+    scope?: string
+  },
+  headerOverrides?: {
+    header?: {
+      key?: string,
+      value?: string
+    }
+  }[],
+  httpMethod?: HTTP_METHOD_UNSPECIFIED | POST | GET | HEAD | PUT | DELETE | PATCH | OPTIONS,
+  oidcToken?: {
+    serviceAccountEmail?: string,
+    audience?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string,
+  maxAttempts?: number,
+  maxDoublings?: number,
+  minBackoff?: string,
+  maxBackoff?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackdriverLoggingConfig` | `object \| null` | No | Configuration options for writing logs to [Stackdriver Logging](https://cloud.google.com/logging/docs/). |
+| `rateLimits` | `object \| null` | No | Rate limits. This message determines the maximum rate that tasks can be dispatched by a queue, regardless of whether the dispatch is a first task attempt or a retry. Note: The debugging command, RunTask, will run a task even if the queue has reached its RateLimits. |
+| `state` | `string \| null` | No | Output only. The state of the queue. `state` can only be changed by calling PauseQueue, ResumeQueue, or uploading [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref). UpdateQueue cannot be used to change `state`. |
+| `name` | `string \| null` | No | Caller-specified and required in CreateQueue, after which it becomes output only. The queue name. The queue name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the queue's location. The list of available locations can be obtained by calling ListLocations. |
+| `appEngineRoutingOverride` | `object \| null` | No | App Engine Routing. Defines routing characteristics specific to App Engine - service, version, and instance. For more information about services, versions, and instances see [An Overview of App Engine](https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine), [Microservices Architecture on Google App Engine](https://cloud.google.com/appengine/docs/python/microservices-on-app-engine), [App Engine Standard request routing](https://cloud.google.com/appengine/docs/standard/python/how-requests-are-routed), and… |
+| `httpTarget` | `object \| null` | No | HTTP target. When specified at the Queue level, all tasks with HttpRequest are overridden according to the target. |
+| `retryConfig` | `object \| null` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `purgeTime` | `string \| null` | No | Output only. The last time this queue was purged. All tasks that were created before this time were purged. A queue can be purged using PurgeQueue, the [App Engine Task Queue SDK, or the Cloud Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue). Purge time will be truncated to the nearest microsecond. Purge time will be unset if the queue has never been purged. |
+
+<AccordionGroup>
+<Accordion title="stackdriverLoggingConfig full type">
+
+```text
+{
+  samplingRatio?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rateLimits full type">
+
+```text
+{
+  maxDispatchesPerSecond?: number | null,
+  maxBurstSize?: number | null,
+  maxConcurrentDispatches?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineRoutingOverride full type">
+
+```text
+{
+  instance?: string | null,
+  service?: string | null,
+  version?: string | null,
+  host?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  uriOverride?: {
+    host?: string | null,
+    pathOverride?: {
+      path?: string | null
+    } | null,
+    uriOverrideEnforceMode?: string | null,
+    queryOverride?: {
+      queryParams?: string | null
+    } | null,
+    scheme?: string | null,
+    port?: string | number | null
+  } | null,
+  oauthToken?: {
+    serviceAccountEmail?: string | null,
+    scope?: string | null
+  } | null,
+  headerOverrides?: {
+    header?: {
+      key?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  httpMethod?: string | null,
+  oidcToken?: {
+    serviceAccountEmail?: string | null,
+    audience?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string | null,
+  maxAttempts?: number | null,
+  maxDoublings?: number | null,
+  minBackoff?: string | null,
+  maxBackoff?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.delete
+
+`tasks.locations.queues.delete`
+
+Deletes a queue. This command will delete the queue even if it has tasks in it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.delete({ name: 'projects/demo-project/locations/us-central1/queues/emails' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The queue name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` Format: `projects/<id>/locations/<id>/queues/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.queues.get
+
+`tasks.locations.queues.get`
+
+Gets a queue
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.get({ name: 'projects/demo-project/locations/us-central1/queues/emails' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The resource name of the queue. For example: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` Format: `projects/<id>/locations/<id>/queues/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackdriverLoggingConfig` | `object \| null` | No | Configuration options for writing logs to [Stackdriver Logging](https://cloud.google.com/logging/docs/). |
+| `rateLimits` | `object \| null` | No | Rate limits. This message determines the maximum rate that tasks can be dispatched by a queue, regardless of whether the dispatch is a first task attempt or a retry. Note: The debugging command, RunTask, will run a task even if the queue has reached its RateLimits. |
+| `state` | `string \| null` | No | Output only. The state of the queue. `state` can only be changed by calling PauseQueue, ResumeQueue, or uploading [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref). UpdateQueue cannot be used to change `state`. |
+| `name` | `string \| null` | No | Caller-specified and required in CreateQueue, after which it becomes output only. The queue name. The queue name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the queue's location. The list of available locations can be obtained by calling ListLocations. |
+| `appEngineRoutingOverride` | `object \| null` | No | App Engine Routing. Defines routing characteristics specific to App Engine - service, version, and instance. For more information about services, versions, and instances see [An Overview of App Engine](https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine), [Microservices Architecture on Google App Engine](https://cloud.google.com/appengine/docs/python/microservices-on-app-engine), [App Engine Standard request routing](https://cloud.google.com/appengine/docs/standard/python/how-requests-are-routed), and… |
+| `httpTarget` | `object \| null` | No | HTTP target. When specified at the Queue level, all tasks with HttpRequest are overridden according to the target. |
+| `retryConfig` | `object \| null` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `purgeTime` | `string \| null` | No | Output only. The last time this queue was purged. All tasks that were created before this time were purged. A queue can be purged using PurgeQueue, the [App Engine Task Queue SDK, or the Cloud Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue). Purge time will be truncated to the nearest microsecond. Purge time will be unset if the queue has never been purged. |
+
+<AccordionGroup>
+<Accordion title="stackdriverLoggingConfig full type">
+
+```text
+{
+  samplingRatio?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rateLimits full type">
+
+```text
+{
+  maxDispatchesPerSecond?: number | null,
+  maxBurstSize?: number | null,
+  maxConcurrentDispatches?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineRoutingOverride full type">
+
+```text
+{
+  instance?: string | null,
+  service?: string | null,
+  version?: string | null,
+  host?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  uriOverride?: {
+    host?: string | null,
+    pathOverride?: {
+      path?: string | null
+    } | null,
+    uriOverrideEnforceMode?: string | null,
+    queryOverride?: {
+      queryParams?: string | null
+    } | null,
+    scheme?: string | null,
+    port?: string | number | null
+  } | null,
+  oauthToken?: {
+    serviceAccountEmail?: string | null,
+    scope?: string | null
+  } | null,
+  headerOverrides?: {
+    header?: {
+      key?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  httpMethod?: string | null,
+  oidcToken?: {
+    serviceAccountEmail?: string | null,
+    audience?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string | null,
+  maxAttempts?: number | null,
+  maxDoublings?: number | null,
+  minBackoff?: string | null,
+  maxBackoff?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.getIamPolicy
+
+`tasks.locations.queues.getIamPolicy`
+
+Gets the access control policy for a Queue. Returns an empty policy if the resource exists and does not have a policy set
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.getIamPolicy({ resource: 'projects/demo-project/locations/us-central1/queues/emails' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `options` | `object` | No | Encapsulates settings provided to GetIamPolicy. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  requestedPolicyVersion?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  role?: string | null,
+  members?: string[] | null,
+  condition?: {
+    expression?: string | null,
+    title?: string | null,
+    location?: string | null,
+    description?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.list
+
+`tasks.locations.queues.list`
+
+Lists queues. Queues are returned in lexicographical order (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.list({ parent: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The location name. For example: `projects/PROJECT_ID/locations/LOCATION_ID` Format: `projects/<id>/locations/<id>`. |
+| `pageSize` | `number` | No | Requested page size. The maximum page size is 9800. If unspecified, the page size will be the maximum. Fewer queues than requested might be returned, even if more queues exist; use the next_page_token in the response to determine if more queues exist. |
+| `filter` | `string` | No | `filter` can be used to specify a subset of queues. Any Queue field can be used as a filter and several operators as supported. For example: `<=, <, >=, >, !=, =, :`. The filter syntax is the same as described in [Stackdriver's Advanced Logs Filters](https://cloud.google.com/logging/docs/view/advanced_filters). Sample filter "state: PAUSED". Note that using filters might cause fewer queues than the requested page_size to be returned. |
+| `pageToken` | `string` | No | A token identifying the page of results to return. To request the first page results, page_token must be empty. To request the next page of results, page_token must be the value of next_page_token returned from the previous call to ListQueues method. It is an error to switch the value of the filter while iterating through pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queues` | `object[] \| null` | No | The list of queues. |
+| `nextPageToken` | `string \| null` | No | A token to retrieve next page of results. To return the next page of results, call ListQueues with this value as the page_token. If the next_page_token is empty, there are no more results. The page token is valid for only 2 hours. |
+
+<AccordionGroup>
+<Accordion title="queues full type">
+
+```text
+{
+  stackdriverLoggingConfig?: {
+    samplingRatio?: number | null
+  } | null,
+  rateLimits?: {
+    maxDispatchesPerSecond?: number | null,
+    maxBurstSize?: number | null,
+    maxConcurrentDispatches?: number | null
+  } | null,
+  state?: string | null,
+  name?: string | null,
+  appEngineRoutingOverride?: {
+    instance?: string | null,
+    service?: string | null,
+    version?: string | null,
+    host?: string | null
+  } | null,
+  httpTarget?: {
+    uriOverride?: {
+      host?: string | null,
+      pathOverride?: {
+        path?: string | null
+      } | null,
+      uriOverrideEnforceMode?: string | null,
+      queryOverride?: {
+        queryParams?: string | null
+      } | null,
+      scheme?: string | null,
+      port?: string | number | null
+    } | null,
+    oauthToken?: {
+      serviceAccountEmail?: string | null,
+      scope?: string | null
+    } | null,
+    headerOverrides?: {
+      header?: {
+        key?: string | null,
+        value?: string | null
+      } | null
+    }[] | null,
+    httpMethod?: string | null,
+    oidcToken?: {
+      serviceAccountEmail?: string | null,
+      audience?: string | null
+    } | null
+  } | null,
+  retryConfig?: {
+    maxRetryDuration?: string | null,
+    maxAttempts?: number | null,
+    maxDoublings?: number | null,
+    minBackoff?: string | null,
+    maxBackoff?: string | null
+  } | null,
+  purgeTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.patch
+
+`tasks.locations.queues.patch`
+
+Updates a queue. This method creates the queue if it does not exist and updates the queue if it does exist
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.patch({
+	name: 'projects/demo-project/locations/us-central1/queues/emails',
+	updateMask: 'rateLimits',
+	rateLimits: { maxDispatchesPerSecond: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | A mask used to specify which fields of the queue are being updated. If empty, then all fields will be updated. |
+| `name` | `string` | Yes | Caller-specified and required in CreateQueue, after which it becomes output only. The queue name. The queue name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the queue's location. The list of available locations can be obtained by calling ListLocations. Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `stackdriverLoggingConfig` | `object` | No | Configuration options for writing logs to [Stackdriver Logging](https://cloud.google.com/logging/docs/). |
+| `rateLimits` | `object` | No | Rate limits. This message determines the maximum rate that tasks can be dispatched by a queue, regardless of whether the dispatch is a first task attempt or a retry. Note: The debugging command, RunTask, will run a task even if the queue has reached its RateLimits. |
+| `state` | `STATE_UNSPECIFIED \| RUNNING \| PAUSED \| DISABLED` | No | Output only. The state of the queue. `state` can only be changed by calling PauseQueue, ResumeQueue, or uploading [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref). UpdateQueue cannot be used to change `state`. |
+| `body_name` | `string` | No | Caller-specified and required in CreateQueue, after which it becomes output only. The queue name. The queue name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the queue's location. The list of available locations can be obtained by calling ListLocations. |
+| `appEngineRoutingOverride` | `object` | No | App Engine Routing. Defines routing characteristics specific to App Engine - service, version, and instance. For more information about services, versions, and instances see [An Overview of App Engine](https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine), [Microservices Architecture on Google App Engine](https://cloud.google.com/appengine/docs/python/microservices-on-app-engine), [App Engine Standard request routing](https://cloud.google.com/appengine/docs/standard/python/how-requests-are-routed), and… |
+| `httpTarget` | `object` | No | HTTP target. When specified at the Queue level, all tasks with HttpRequest are overridden according to the target. |
+| `retryConfig` | `object` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `purgeTime` | `string` | No | Output only. The last time this queue was purged. All tasks that were created before this time were purged. A queue can be purged using PurgeQueue, the [App Engine Task Queue SDK, or the Cloud Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue). Purge time will be truncated to the nearest microsecond. Purge time will be unset if the queue has never been purged. |
+
+<AccordionGroup>
+<Accordion title="stackdriverLoggingConfig full type">
+
+```text
+{
+  samplingRatio?: number
+}
+```
+</Accordion>
+
+<Accordion title="rateLimits full type">
+
+```text
+{
+  maxDispatchesPerSecond?: number,
+  maxBurstSize?: number,
+  maxConcurrentDispatches?: number
+}
+```
+</Accordion>
+
+<Accordion title="appEngineRoutingOverride full type">
+
+```text
+{
+  instance?: string,
+  service?: string,
+  version?: string,
+  host?: string
+}
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  uriOverride?: {
+    host?: string,
+    pathOverride?: {
+      path?: string
+    },
+    uriOverrideEnforceMode?: URI_OVERRIDE_ENFORCE_MODE_UNSPECIFIED | IF_NOT_EXISTS | ALWAYS,
+    queryOverride?: {
+      queryParams?: string
+    },
+    scheme?: SCHEME_UNSPECIFIED | HTTP | HTTPS,
+    port?: string | number
+  },
+  oauthToken?: {
+    serviceAccountEmail?: string,
+    scope?: string
+  },
+  headerOverrides?: {
+    header?: {
+      key?: string,
+      value?: string
+    }
+  }[],
+  httpMethod?: HTTP_METHOD_UNSPECIFIED | POST | GET | HEAD | PUT | DELETE | PATCH | OPTIONS,
+  oidcToken?: {
+    serviceAccountEmail?: string,
+    audience?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string,
+  maxAttempts?: number,
+  maxDoublings?: number,
+  minBackoff?: string,
+  maxBackoff?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackdriverLoggingConfig` | `object \| null` | No | Configuration options for writing logs to [Stackdriver Logging](https://cloud.google.com/logging/docs/). |
+| `rateLimits` | `object \| null` | No | Rate limits. This message determines the maximum rate that tasks can be dispatched by a queue, regardless of whether the dispatch is a first task attempt or a retry. Note: The debugging command, RunTask, will run a task even if the queue has reached its RateLimits. |
+| `state` | `string \| null` | No | Output only. The state of the queue. `state` can only be changed by calling PauseQueue, ResumeQueue, or uploading [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref). UpdateQueue cannot be used to change `state`. |
+| `name` | `string \| null` | No | Caller-specified and required in CreateQueue, after which it becomes output only. The queue name. The queue name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the queue's location. The list of available locations can be obtained by calling ListLocations. |
+| `appEngineRoutingOverride` | `object \| null` | No | App Engine Routing. Defines routing characteristics specific to App Engine - service, version, and instance. For more information about services, versions, and instances see [An Overview of App Engine](https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine), [Microservices Architecture on Google App Engine](https://cloud.google.com/appengine/docs/python/microservices-on-app-engine), [App Engine Standard request routing](https://cloud.google.com/appengine/docs/standard/python/how-requests-are-routed), and… |
+| `httpTarget` | `object \| null` | No | HTTP target. When specified at the Queue level, all tasks with HttpRequest are overridden according to the target. |
+| `retryConfig` | `object \| null` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `purgeTime` | `string \| null` | No | Output only. The last time this queue was purged. All tasks that were created before this time were purged. A queue can be purged using PurgeQueue, the [App Engine Task Queue SDK, or the Cloud Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue). Purge time will be truncated to the nearest microsecond. Purge time will be unset if the queue has never been purged. |
+
+<AccordionGroup>
+<Accordion title="stackdriverLoggingConfig full type">
+
+```text
+{
+  samplingRatio?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rateLimits full type">
+
+```text
+{
+  maxDispatchesPerSecond?: number | null,
+  maxBurstSize?: number | null,
+  maxConcurrentDispatches?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineRoutingOverride full type">
+
+```text
+{
+  instance?: string | null,
+  service?: string | null,
+  version?: string | null,
+  host?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  uriOverride?: {
+    host?: string | null,
+    pathOverride?: {
+      path?: string | null
+    } | null,
+    uriOverrideEnforceMode?: string | null,
+    queryOverride?: {
+      queryParams?: string | null
+    } | null,
+    scheme?: string | null,
+    port?: string | number | null
+  } | null,
+  oauthToken?: {
+    serviceAccountEmail?: string | null,
+    scope?: string | null
+  } | null,
+  headerOverrides?: {
+    header?: {
+      key?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  httpMethod?: string | null,
+  oidcToken?: {
+    serviceAccountEmail?: string | null,
+    audience?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string | null,
+  maxAttempts?: number | null,
+  maxDoublings?: number | null,
+  minBackoff?: string | null,
+  maxBackoff?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.pause
+
+`tasks.locations.queues.pause`
+
+Pauses the queue. If a queue is paused then the system will stop dispatching tasks until the queue is resumed via ResumeQueue
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.pause({ name: 'projects/demo-project/locations/us-central1/queues/emails' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The queue name. For example: `projects/PROJECT_ID/location/LOCATION_ID/queues/QUEUE_ID` Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `body` | `object` | No | Request message for PauseQueue. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackdriverLoggingConfig` | `object \| null` | No | Configuration options for writing logs to [Stackdriver Logging](https://cloud.google.com/logging/docs/). |
+| `rateLimits` | `object \| null` | No | Rate limits. This message determines the maximum rate that tasks can be dispatched by a queue, regardless of whether the dispatch is a first task attempt or a retry. Note: The debugging command, RunTask, will run a task even if the queue has reached its RateLimits. |
+| `state` | `string \| null` | No | Output only. The state of the queue. `state` can only be changed by calling PauseQueue, ResumeQueue, or uploading [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref). UpdateQueue cannot be used to change `state`. |
+| `name` | `string \| null` | No | Caller-specified and required in CreateQueue, after which it becomes output only. The queue name. The queue name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the queue's location. The list of available locations can be obtained by calling ListLocations. |
+| `appEngineRoutingOverride` | `object \| null` | No | App Engine Routing. Defines routing characteristics specific to App Engine - service, version, and instance. For more information about services, versions, and instances see [An Overview of App Engine](https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine), [Microservices Architecture on Google App Engine](https://cloud.google.com/appengine/docs/python/microservices-on-app-engine), [App Engine Standard request routing](https://cloud.google.com/appengine/docs/standard/python/how-requests-are-routed), and… |
+| `httpTarget` | `object \| null` | No | HTTP target. When specified at the Queue level, all tasks with HttpRequest are overridden according to the target. |
+| `retryConfig` | `object \| null` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `purgeTime` | `string \| null` | No | Output only. The last time this queue was purged. All tasks that were created before this time were purged. A queue can be purged using PurgeQueue, the [App Engine Task Queue SDK, or the Cloud Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue). Purge time will be truncated to the nearest microsecond. Purge time will be unset if the queue has never been purged. |
+
+<AccordionGroup>
+<Accordion title="stackdriverLoggingConfig full type">
+
+```text
+{
+  samplingRatio?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rateLimits full type">
+
+```text
+{
+  maxDispatchesPerSecond?: number | null,
+  maxBurstSize?: number | null,
+  maxConcurrentDispatches?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineRoutingOverride full type">
+
+```text
+{
+  instance?: string | null,
+  service?: string | null,
+  version?: string | null,
+  host?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  uriOverride?: {
+    host?: string | null,
+    pathOverride?: {
+      path?: string | null
+    } | null,
+    uriOverrideEnforceMode?: string | null,
+    queryOverride?: {
+      queryParams?: string | null
+    } | null,
+    scheme?: string | null,
+    port?: string | number | null
+  } | null,
+  oauthToken?: {
+    serviceAccountEmail?: string | null,
+    scope?: string | null
+  } | null,
+  headerOverrides?: {
+    header?: {
+      key?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  httpMethod?: string | null,
+  oidcToken?: {
+    serviceAccountEmail?: string | null,
+    audience?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string | null,
+  maxAttempts?: number | null,
+  maxDoublings?: number | null,
+  minBackoff?: string | null,
+  maxBackoff?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.purge
+
+`tasks.locations.queues.purge`
+
+Purges a queue by deleting all of its tasks. All tasks created before this method is called are permanently deleted
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.purge({ name: 'projects/demo-project/locations/us-central1/queues/emails' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The queue name. For example: `projects/PROJECT_ID/location/LOCATION_ID/queues/QUEUE_ID` Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `body` | `object` | No | Request message for PurgeQueue. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackdriverLoggingConfig` | `object \| null` | No | Configuration options for writing logs to [Stackdriver Logging](https://cloud.google.com/logging/docs/). |
+| `rateLimits` | `object \| null` | No | Rate limits. This message determines the maximum rate that tasks can be dispatched by a queue, regardless of whether the dispatch is a first task attempt or a retry. Note: The debugging command, RunTask, will run a task even if the queue has reached its RateLimits. |
+| `state` | `string \| null` | No | Output only. The state of the queue. `state` can only be changed by calling PauseQueue, ResumeQueue, or uploading [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref). UpdateQueue cannot be used to change `state`. |
+| `name` | `string \| null` | No | Caller-specified and required in CreateQueue, after which it becomes output only. The queue name. The queue name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the queue's location. The list of available locations can be obtained by calling ListLocations. |
+| `appEngineRoutingOverride` | `object \| null` | No | App Engine Routing. Defines routing characteristics specific to App Engine - service, version, and instance. For more information about services, versions, and instances see [An Overview of App Engine](https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine), [Microservices Architecture on Google App Engine](https://cloud.google.com/appengine/docs/python/microservices-on-app-engine), [App Engine Standard request routing](https://cloud.google.com/appengine/docs/standard/python/how-requests-are-routed), and… |
+| `httpTarget` | `object \| null` | No | HTTP target. When specified at the Queue level, all tasks with HttpRequest are overridden according to the target. |
+| `retryConfig` | `object \| null` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `purgeTime` | `string \| null` | No | Output only. The last time this queue was purged. All tasks that were created before this time were purged. A queue can be purged using PurgeQueue, the [App Engine Task Queue SDK, or the Cloud Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue). Purge time will be truncated to the nearest microsecond. Purge time will be unset if the queue has never been purged. |
+
+<AccordionGroup>
+<Accordion title="stackdriverLoggingConfig full type">
+
+```text
+{
+  samplingRatio?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rateLimits full type">
+
+```text
+{
+  maxDispatchesPerSecond?: number | null,
+  maxBurstSize?: number | null,
+  maxConcurrentDispatches?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineRoutingOverride full type">
+
+```text
+{
+  instance?: string | null,
+  service?: string | null,
+  version?: string | null,
+  host?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  uriOverride?: {
+    host?: string | null,
+    pathOverride?: {
+      path?: string | null
+    } | null,
+    uriOverrideEnforceMode?: string | null,
+    queryOverride?: {
+      queryParams?: string | null
+    } | null,
+    scheme?: string | null,
+    port?: string | number | null
+  } | null,
+  oauthToken?: {
+    serviceAccountEmail?: string | null,
+    scope?: string | null
+  } | null,
+  headerOverrides?: {
+    header?: {
+      key?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  httpMethod?: string | null,
+  oidcToken?: {
+    serviceAccountEmail?: string | null,
+    audience?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string | null,
+  maxAttempts?: number | null,
+  maxDoublings?: number | null,
+  minBackoff?: string | null,
+  maxBackoff?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.resume
+
+`tasks.locations.queues.resume`
+
+Resume a queue. This method resumes a queue after it has been PAUSED or DISABLED
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.resume({ name: 'projects/demo-project/locations/us-central1/queues/emails' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The queue name. For example: `projects/PROJECT_ID/location/LOCATION_ID/queues/QUEUE_ID` Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `body` | `object` | No | Request message for ResumeQueue. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackdriverLoggingConfig` | `object \| null` | No | Configuration options for writing logs to [Stackdriver Logging](https://cloud.google.com/logging/docs/). |
+| `rateLimits` | `object \| null` | No | Rate limits. This message determines the maximum rate that tasks can be dispatched by a queue, regardless of whether the dispatch is a first task attempt or a retry. Note: The debugging command, RunTask, will run a task even if the queue has reached its RateLimits. |
+| `state` | `string \| null` | No | Output only. The state of the queue. `state` can only be changed by calling PauseQueue, ResumeQueue, or uploading [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref). UpdateQueue cannot be used to change `state`. |
+| `name` | `string \| null` | No | Caller-specified and required in CreateQueue, after which it becomes output only. The queue name. The queue name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the queue's location. The list of available locations can be obtained by calling ListLocations. |
+| `appEngineRoutingOverride` | `object \| null` | No | App Engine Routing. Defines routing characteristics specific to App Engine - service, version, and instance. For more information about services, versions, and instances see [An Overview of App Engine](https://cloud.google.com/appengine/docs/python/an-overview-of-app-engine), [Microservices Architecture on Google App Engine](https://cloud.google.com/appengine/docs/python/microservices-on-app-engine), [App Engine Standard request routing](https://cloud.google.com/appengine/docs/standard/python/how-requests-are-routed), and… |
+| `httpTarget` | `object \| null` | No | HTTP target. When specified at the Queue level, all tasks with HttpRequest are overridden according to the target. |
+| `retryConfig` | `object \| null` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `purgeTime` | `string \| null` | No | Output only. The last time this queue was purged. All tasks that were created before this time were purged. A queue can be purged using PurgeQueue, the [App Engine Task Queue SDK, or the Cloud Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue). Purge time will be truncated to the nearest microsecond. Purge time will be unset if the queue has never been purged. |
+
+<AccordionGroup>
+<Accordion title="stackdriverLoggingConfig full type">
+
+```text
+{
+  samplingRatio?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rateLimits full type">
+
+```text
+{
+  maxDispatchesPerSecond?: number | null,
+  maxBurstSize?: number | null,
+  maxConcurrentDispatches?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineRoutingOverride full type">
+
+```text
+{
+  instance?: string | null,
+  service?: string | null,
+  version?: string | null,
+  host?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  uriOverride?: {
+    host?: string | null,
+    pathOverride?: {
+      path?: string | null
+    } | null,
+    uriOverrideEnforceMode?: string | null,
+    queryOverride?: {
+      queryParams?: string | null
+    } | null,
+    scheme?: string | null,
+    port?: string | number | null
+  } | null,
+  oauthToken?: {
+    serviceAccountEmail?: string | null,
+    scope?: string | null
+  } | null,
+  headerOverrides?: {
+    header?: {
+      key?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  httpMethod?: string | null,
+  oidcToken?: {
+    serviceAccountEmail?: string | null,
+    audience?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string | null,
+  maxAttempts?: number | null,
+  maxDoublings?: number | null,
+  minBackoff?: string | null,
+  maxBackoff?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.setIamPolicy
+
+`tasks.locations.queues.setIamPolicy`
+
+Sets the access control policy for a Queue. Replaces any existing policy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.setIamPolicy({
+	resource: 'projects/demo-project/locations/us-central1/queues/emails',
+	policy: {
+		bindings: [{
+			role: 'roles/cloudtasks.enqueuer',
+			members: ['user:ada@example.com'],
+		}],
+		etag: 'BwYzQ1w2X3Y=',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being specified. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `policy` | `object` | No | An Identity and Access Management (IAM) policy, which specifies access controls for Google Cloud resources. A `Policy` is a collection of `bindings`. A `binding` binds one or more `members`, or principals, to a single `role`. Principals can be user accounts, service accounts, Google groups, and domains (such as G Suite). A `role` is a named list of permissions; each `role` can be an IAM predefined role or a user-created custom role. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  version?: number,
+  etag?: string,
+  bindings?: {
+    role?: string,
+    members?: string[],
+    condition?: {
+      expression?: string,
+      title?: string,
+      location?: string,
+      description?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  role?: string | null,
+  members?: string[] | null,
+  condition?: {
+    expression?: string | null,
+    title?: string | null,
+    location?: string | null,
+    description?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.tasks.batchCreate
+
+`tasks.locations.queues.tasks.batchCreate`
+
+Creates a batch of tasks and adds them to a queue. All tasks must be for the same queue
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.tasks.batchCreate({
+	parent: 'projects/demo-project/locations/us-central1/queues/emails',
+	requests: [{
+		parent: 'projects/demo-project/locations/us-central1/queues/emails',
+		task: {
+			httpRequest: { url: 'https://example.com/send', httpMethod: 'POST' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The queue name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` The queue must already exist. Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `requestId` | `string` | No | Optional. This field will be used to identify the long running operation, avoiding duplication when user retries. If not provided, then a UUID will be generated at server side. |
+| `requests` | `object[]` | No | Required. The list of requests to create tasks. The queue specified in parent field of each CreateTaskRequest will be the same. This validation happens on the client side as well as in the handler. BatchCreateTasksRequest.parent will also be the same value as the individual `CreateTaskRequest.parent`. The maximum number of requests is 100. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  task?: {
+    dispatchCount?: number,
+    httpRequest?: {
+      httpMethod?: HTTP_METHOD_UNSPECIFIED | POST | GET | HEAD | PUT | DELETE | PATCH | OPTIONS,
+      body?: string,
+      url?: string,
+      headers?: Record<string, string>,
+      oauthToken?: {
+        serviceAccountEmail?: string,
+        scope?: string
+      },
+      oidcToken?: {
+        serviceAccountEmail?: string,
+        audience?: string
+      }
+    },
+    appEngineHttpRequest?: {
+      headers?: Record<string, string>,
+      relativeUri?: string,
+      body?: string,
+      httpMethod?: HTTP_METHOD_UNSPECIFIED | POST | GET | HEAD | PUT | DELETE | PATCH | OPTIONS,
+      appEngineRouting?: {
+        instance?: string,
+        service?: string,
+        version?: string,
+        host?: string
+      }
+    },
+    responseCount?: number,
+    name?: string,
+    view?: VIEW_UNSPECIFIED | BASIC | FULL,
+    lastAttempt?: {
+      dispatchTime?: string,
+      responseTime?: string,
+      scheduleTime?: string,
+      responseStatus?: {
+        code?: number,
+        message?: string,
+        details?: Record<string, any>[]
+      }
+    },
+    scheduleTime?: string,
+    dispatchDeadline?: string,
+    retryConfig?: {
+      maxRetryDuration?: string,
+      maxAttempts?: number,
+      maxDoublings?: number,
+      minBackoff?: string,
+      maxBackoff?: string
+    },
+    createTime?: string,
+    firstAttempt?: {
+      dispatchTime?: string,
+      responseTime?: string,
+      scheduleTime?: string,
+      responseStatus?: {
+        code?: number,
+        message?: string,
+        details?: Record<string, any>[]
+      }
+    }
+  },
+  responseView?: VIEW_UNSPECIFIED | BASIC | FULL,
+  parent?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.tasks.batchDelete
+
+`tasks.locations.queues.tasks.batchDelete`
+
+Deletes a batch of tasks. This is a non-atomic operation: if deletion fails for some tasks, it can still succeed for others
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.tasks.batchDelete({
+	parent: 'projects/demo-project/locations/us-central1/queues/emails',
+	names: ['projects/demo-project/locations/us-central1/queues/emails/tasks/task-1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The queue name. For example: Format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `requestId` | `string` | No | Optional. This field will be used to identify the long running operation, avoiding duplication when user retries. If not provided, then a UUID will be generated at server side. |
+| `names` | `string[]` | No | Required. The names of the tasks to delete. A maximum of 1000 tasks can be deleted in a batch. For example: Format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.tasks.buffer
+
+`tasks.locations.queues.tasks.buffer`
+
+Creates and buffers a new task without the need to explicitly define a Task message. The queue must have HTTP target
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.tasks.buffer({
+	taskId: 'task-1',
+	queue: 'projects/demo-project/locations/us-central1/queues/emails',
+	body: { contentType: 'application/json', data: 'eyJ0byI6NDJ9' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Optional. Task ID for the task being created. If not provided, Cloud Tasks generates an ID for the task. |
+| `queue` | `string` | Yes | Required. The parent queue name. For example: projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` The queue must already exist. Format: `projects/&lt;id&gt;/locations/&lt;id&gt;/queues/&lt;id&gt;`. |
+| `body` | `object` | No | Message that represents an arbitrary HTTP body. It should only be used for payload formats that can't be represented as JSON, such as raw binary or an HTML page. This message can be used both in streaming and non-streaming API methods in the request as well as the response. It can be used as a top-level request field, which is convenient if one wants to extract parameters from either the URL or HTTP template into the request fields and also want access to the raw HTTP body. Example: message GetResourceRequest &#123; // A unique request id. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  extensions?: Record<string, any>[],
+  data?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | A unit of scheduled work. |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  dispatchCount?: number | null,
+  httpRequest?: {
+    httpMethod?: string | null,
+    body?: string | null,
+    url?: string | null,
+    headers?: Record<string, string> | null,
+    oauthToken?: {
+      serviceAccountEmail?: string | null,
+      scope?: string | null
+    } | null,
+    oidcToken?: {
+      serviceAccountEmail?: string | null,
+      audience?: string | null
+    } | null
+  } | null,
+  appEngineHttpRequest?: {
+    headers?: Record<string, string> | null,
+    relativeUri?: string | null,
+    body?: string | null,
+    httpMethod?: string | null,
+    appEngineRouting?: {
+      instance?: string | null,
+      service?: string | null,
+      version?: string | null,
+      host?: string | null
+    } | null
+  } | null,
+  responseCount?: number | null,
+  name?: string | null,
+  view?: string | null,
+  lastAttempt?: {
+    dispatchTime?: string | null,
+    responseTime?: string | null,
+    scheduleTime?: string | null,
+    responseStatus?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  } | null,
+  scheduleTime?: string | null,
+  dispatchDeadline?: string | null,
+  retryConfig?: {
+    maxRetryDuration?: string | null,
+    maxAttempts?: number | null,
+    maxDoublings?: number | null,
+    minBackoff?: string | null,
+    maxBackoff?: string | null
+  } | null,
+  createTime?: string | null,
+  firstAttempt?: {
+    dispatchTime?: string | null,
+    responseTime?: string | null,
+    scheduleTime?: string | null,
+    responseStatus?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.tasks.create
+
+`tasks.locations.queues.tasks.create`
+
+Creates a task and adds it to a queue. Tasks cannot be updated after creation; there is no UpdateTask command. * The maximum task size is 100KB
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.tasks.create({
+	parent: 'projects/demo-project/locations/us-central1/queues/emails',
+	task: {
+		httpRequest: { url: 'https://example.com/send', httpMethod: 'POST', body: 'eyJ0byI6NDJ9' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The queue name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` The queue must already exist. Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `task` | `object` | No | A unit of scheduled work. |
+| `responseView` | `VIEW_UNSPECIFIED \| BASIC \| FULL` | No | The response_view specifies which subset of the Task will be returned. By default response_view is BASIC; not all information is retrieved by default because some data, such as payloads, might be desirable to return only when needed because of its large size or because of the sensitivity of data that it contains. Authorization for FULL requires `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/) permission on the Task resource. |
+| `body_parent` | `string` | No | Required. The queue name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` The queue must already exist. |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  dispatchCount?: number,
+  httpRequest?: {
+    httpMethod?: HTTP_METHOD_UNSPECIFIED | POST | GET | HEAD | PUT | DELETE | PATCH | OPTIONS,
+    body?: string,
+    url?: string,
+    headers?: Record<string, string>,
+    oauthToken?: {
+      serviceAccountEmail?: string,
+      scope?: string
+    },
+    oidcToken?: {
+      serviceAccountEmail?: string,
+      audience?: string
+    }
+  },
+  appEngineHttpRequest?: {
+    headers?: Record<string, string>,
+    relativeUri?: string,
+    body?: string,
+    httpMethod?: HTTP_METHOD_UNSPECIFIED | POST | GET | HEAD | PUT | DELETE | PATCH | OPTIONS,
+    appEngineRouting?: {
+      instance?: string,
+      service?: string,
+      version?: string,
+      host?: string
+    }
+  },
+  responseCount?: number,
+  name?: string,
+  view?: VIEW_UNSPECIFIED | BASIC | FULL,
+  lastAttempt?: {
+    dispatchTime?: string,
+    responseTime?: string,
+    scheduleTime?: string,
+    responseStatus?: {
+      code?: number,
+      message?: string,
+      details?: Record<string, any>[]
+    }
+  },
+  scheduleTime?: string,
+  dispatchDeadline?: string,
+  retryConfig?: {
+    maxRetryDuration?: string,
+    maxAttempts?: number,
+    maxDoublings?: number,
+    minBackoff?: string,
+    maxBackoff?: string
+  },
+  createTime?: string,
+  firstAttempt?: {
+    dispatchTime?: string,
+    responseTime?: string,
+    scheduleTime?: string,
+    responseStatus?: {
+      code?: number,
+      message?: string,
+      details?: Record<string, any>[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatchCount` | `number \| null` | No | Output only. The number of attempts dispatched. This count includes attempts which have been dispatched but haven't received a response. |
+| `httpRequest` | `object \| null` | No | HTTP request. The task will be pushed to the worker as an HTTP request. If the worker or the redirected worker acknowledges the task by returning a successful HTTP response code ([`200` - `299`]), the task will be removed from the queue. If any other HTTP response code is returned or no response is received, the task will be retried according to the following: * User-specified throttling: retry configuration, rate limits, and the queue's state. * System throttling: To prevent the worker from overloading, Cloud Tasks may temporarily reduce the queue's effective rate. |
+| `appEngineHttpRequest` | `object \| null` | No | App Engine HTTP request. The message defines the HTTP request that is sent to an App Engine app when the task is dispatched. Using AppEngineHttpRequest requires [`appengine.applications.get`](https://cloud.google.com/appengine/docs/admin-api/access-control) Google IAM permission for the project and the following scope: `https://www.googleapis.com/auth/cloud-platform` The task will be delivered to the App Engine app which belongs to the same project as the queue. |
+| `responseCount` | `number \| null` | No | Output only. The number of attempts which have received a response. |
+| `name` | `string \| null` | No | Optionally caller-specified in CreateTask. The task name. The task name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the task's location. The list of available locations can be obtained by calling ListLocations. |
+| `view` | `string \| null` | No | Output only. The view specifies which subset of the Task has been returned. |
+| `lastAttempt` | `object \| null` | No | The status of a task attempt. |
+| `scheduleTime` | `string \| null` | No | The time when the task is scheduled to be attempted or retried. `schedule_time` will be truncated to the nearest microsecond. |
+| `dispatchDeadline` | `string \| null` | No | The deadline for requests sent to the worker. If the worker does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. Cloud Tasks will retry the task according to the RetryConfig. Note that when the request is cancelled, Cloud Tasks will stop listening for the response, but whether the worker stops processing depends on the worker. For example, if the worker is stuck, it may not react to cancelled requests. The default and maximum values depend on the type of request: * For HTTP tasks, the default is 10 minutes. |
+| `retryConfig` | `object \| null` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `createTime` | `string \| null` | No | Output only. The time that the task was created. `create_time` will be truncated to the nearest second. |
+| `firstAttempt` | `object \| null` | No | The status of a task attempt. |
+
+<AccordionGroup>
+<Accordion title="httpRequest full type">
+
+```text
+{
+  httpMethod?: string | null,
+  body?: string | null,
+  url?: string | null,
+  headers?: Record<string, string> | null,
+  oauthToken?: {
+    serviceAccountEmail?: string | null,
+    scope?: string | null
+  } | null,
+  oidcToken?: {
+    serviceAccountEmail?: string | null,
+    audience?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineHttpRequest full type">
+
+```text
+{
+  headers?: Record<string, string> | null,
+  relativeUri?: string | null,
+  body?: string | null,
+  httpMethod?: string | null,
+  appEngineRouting?: {
+    instance?: string | null,
+    service?: string | null,
+    version?: string | null,
+    host?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastAttempt full type">
+
+```text
+{
+  dispatchTime?: string | null,
+  responseTime?: string | null,
+  scheduleTime?: string | null,
+  responseStatus?: {
+    code?: number | null,
+    message?: string | null,
+    details?: Record<string, any>[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string | null,
+  maxAttempts?: number | null,
+  maxDoublings?: number | null,
+  minBackoff?: string | null,
+  maxBackoff?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="firstAttempt full type">
+
+```text
+{
+  dispatchTime?: string | null,
+  responseTime?: string | null,
+  scheduleTime?: string | null,
+  responseStatus?: {
+    code?: number | null,
+    message?: string | null,
+    details?: Record<string, any>[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.tasks.delete
+
+`tasks.locations.queues.tasks.delete`
+
+Deletes a task. A task can be deleted if it is scheduled or dispatched
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.tasks.delete({ name: 'projects/demo-project/locations/us-central1/queues/emails/tasks/task-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The task name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID` Format: `projects/<id>/locations/<id>/queues/<id>/tasks/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.queues.tasks.get
+
+`tasks.locations.queues.tasks.get`
+
+Gets a task. After a task is successfully executed or has exhausted its retry attempts, the task is deleted
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.tasks.get({ name: 'projects/demo-project/locations/us-central1/queues/emails/tasks/task-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The task name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID` Format: `projects/<id>/locations/<id>/queues/<id>/tasks/<id>`. |
+| `responseView` | `VIEW_UNSPECIFIED \| BASIC \| FULL` | No | The response_view specifies which subset of the Task will be returned. By default response_view is BASIC; not all information is retrieved by default because some data, such as payloads, might be desirable to return only when needed because of its large size or because of the sensitivity of data that it contains. Authorization for FULL requires `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/) permission on the Task resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatchCount` | `number \| null` | No | Output only. The number of attempts dispatched. This count includes attempts which have been dispatched but haven't received a response. |
+| `httpRequest` | `object \| null` | No | HTTP request. The task will be pushed to the worker as an HTTP request. If the worker or the redirected worker acknowledges the task by returning a successful HTTP response code ([`200` - `299`]), the task will be removed from the queue. If any other HTTP response code is returned or no response is received, the task will be retried according to the following: * User-specified throttling: retry configuration, rate limits, and the queue's state. * System throttling: To prevent the worker from overloading, Cloud Tasks may temporarily reduce the queue's effective rate. |
+| `appEngineHttpRequest` | `object \| null` | No | App Engine HTTP request. The message defines the HTTP request that is sent to an App Engine app when the task is dispatched. Using AppEngineHttpRequest requires [`appengine.applications.get`](https://cloud.google.com/appengine/docs/admin-api/access-control) Google IAM permission for the project and the following scope: `https://www.googleapis.com/auth/cloud-platform` The task will be delivered to the App Engine app which belongs to the same project as the queue. |
+| `responseCount` | `number \| null` | No | Output only. The number of attempts which have received a response. |
+| `name` | `string \| null` | No | Optionally caller-specified in CreateTask. The task name. The task name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the task's location. The list of available locations can be obtained by calling ListLocations. |
+| `view` | `string \| null` | No | Output only. The view specifies which subset of the Task has been returned. |
+| `lastAttempt` | `object \| null` | No | The status of a task attempt. |
+| `scheduleTime` | `string \| null` | No | The time when the task is scheduled to be attempted or retried. `schedule_time` will be truncated to the nearest microsecond. |
+| `dispatchDeadline` | `string \| null` | No | The deadline for requests sent to the worker. If the worker does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. Cloud Tasks will retry the task according to the RetryConfig. Note that when the request is cancelled, Cloud Tasks will stop listening for the response, but whether the worker stops processing depends on the worker. For example, if the worker is stuck, it may not react to cancelled requests. The default and maximum values depend on the type of request: * For HTTP tasks, the default is 10 minutes. |
+| `retryConfig` | `object \| null` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `createTime` | `string \| null` | No | Output only. The time that the task was created. `create_time` will be truncated to the nearest second. |
+| `firstAttempt` | `object \| null` | No | The status of a task attempt. |
+
+<AccordionGroup>
+<Accordion title="httpRequest full type">
+
+```text
+{
+  httpMethod?: string | null,
+  body?: string | null,
+  url?: string | null,
+  headers?: Record<string, string> | null,
+  oauthToken?: {
+    serviceAccountEmail?: string | null,
+    scope?: string | null
+  } | null,
+  oidcToken?: {
+    serviceAccountEmail?: string | null,
+    audience?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineHttpRequest full type">
+
+```text
+{
+  headers?: Record<string, string> | null,
+  relativeUri?: string | null,
+  body?: string | null,
+  httpMethod?: string | null,
+  appEngineRouting?: {
+    instance?: string | null,
+    service?: string | null,
+    version?: string | null,
+    host?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastAttempt full type">
+
+```text
+{
+  dispatchTime?: string | null,
+  responseTime?: string | null,
+  scheduleTime?: string | null,
+  responseStatus?: {
+    code?: number | null,
+    message?: string | null,
+    details?: Record<string, any>[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string | null,
+  maxAttempts?: number | null,
+  maxDoublings?: number | null,
+  minBackoff?: string | null,
+  maxBackoff?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="firstAttempt full type">
+
+```text
+{
+  dispatchTime?: string | null,
+  responseTime?: string | null,
+  scheduleTime?: string | null,
+  responseStatus?: {
+    code?: number | null,
+    message?: string | null,
+    details?: Record<string, any>[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.tasks.list
+
+`tasks.locations.queues.tasks.list`
+
+Lists the tasks in a queue. By default, only the BASIC view is retrieved due to performance considerations; response_view controls the subset of information which is returned (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.tasks.list({ parent: 'projects/demo-project/locations/us-central1/queues/emails' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The queue name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID` Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `pageToken` | `string` | No | A token identifying the page of results to return. To request the first page results, page_token must be empty. To request the next page of results, page_token must be the value of next_page_token returned from the previous call to ListTasks method. The page token is valid for only 2 hours. |
+| `responseView` | `VIEW_UNSPECIFIED \| BASIC \| FULL` | No | The response_view specifies which subset of the Task will be returned. By default response_view is BASIC; not all information is retrieved by default because some data, such as payloads, might be desirable to return only when needed because of its large size or because of the sensitivity of data that it contains. Authorization for FULL requires `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/) permission on the Task resource. |
+| `pageSize` | `number` | No | Maximum page size. Fewer tasks than requested might be returned, even if more tasks exist; use next_page_token in the response to determine if more tasks exist. The maximum page size is 1000. If unspecified, the page size will be the maximum. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A token to retrieve next page of results. To return the next page of results, call ListTasks with this value as the page_token. If the next_page_token is empty, there are no more results. |
+| `tasks` | `object[] \| null` | No | The list of tasks. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  dispatchCount?: number | null,
+  httpRequest?: {
+    httpMethod?: string | null,
+    body?: string | null,
+    url?: string | null,
+    headers?: Record<string, string> | null,
+    oauthToken?: {
+      serviceAccountEmail?: string | null,
+      scope?: string | null
+    } | null,
+    oidcToken?: {
+      serviceAccountEmail?: string | null,
+      audience?: string | null
+    } | null
+  } | null,
+  appEngineHttpRequest?: {
+    headers?: Record<string, string> | null,
+    relativeUri?: string | null,
+    body?: string | null,
+    httpMethod?: string | null,
+    appEngineRouting?: {
+      instance?: string | null,
+      service?: string | null,
+      version?: string | null,
+      host?: string | null
+    } | null
+  } | null,
+  responseCount?: number | null,
+  name?: string | null,
+  view?: string | null,
+  lastAttempt?: {
+    dispatchTime?: string | null,
+    responseTime?: string | null,
+    scheduleTime?: string | null,
+    responseStatus?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  } | null,
+  scheduleTime?: string | null,
+  dispatchDeadline?: string | null,
+  retryConfig?: {
+    maxRetryDuration?: string | null,
+    maxAttempts?: number | null,
+    maxDoublings?: number | null,
+    minBackoff?: string | null,
+    maxBackoff?: string | null
+  } | null,
+  createTime?: string | null,
+  firstAttempt?: {
+    dispatchTime?: string | null,
+    responseTime?: string | null,
+    scheduleTime?: string | null,
+    responseStatus?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.tasks.run
+
+`tasks.locations.queues.tasks.run`
+
+Forces a task to run now. When this method is called, Cloud Tasks will dispatch the task, even if the task is already running, the queue has reached its RateLimits or is PAUSED
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.tasks.run({ name: 'projects/demo-project/locations/us-central1/queues/emails/tasks/task-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The task name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID` Format: `projects/<id>/locations/<id>/queues/<id>/tasks/<id>`. |
+| `responseView` | `VIEW_UNSPECIFIED \| BASIC \| FULL` | No | The response_view specifies which subset of the Task will be returned. By default response_view is BASIC; not all information is retrieved by default because some data, such as payloads, might be desirable to return only when needed because of its large size or because of the sensitivity of data that it contains. Authorization for FULL requires `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/) permission on the Task resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatchCount` | `number \| null` | No | Output only. The number of attempts dispatched. This count includes attempts which have been dispatched but haven't received a response. |
+| `httpRequest` | `object \| null` | No | HTTP request. The task will be pushed to the worker as an HTTP request. If the worker or the redirected worker acknowledges the task by returning a successful HTTP response code ([`200` - `299`]), the task will be removed from the queue. If any other HTTP response code is returned or no response is received, the task will be retried according to the following: * User-specified throttling: retry configuration, rate limits, and the queue's state. * System throttling: To prevent the worker from overloading, Cloud Tasks may temporarily reduce the queue's effective rate. |
+| `appEngineHttpRequest` | `object \| null` | No | App Engine HTTP request. The message defines the HTTP request that is sent to an App Engine app when the task is dispatched. Using AppEngineHttpRequest requires [`appengine.applications.get`](https://cloud.google.com/appengine/docs/admin-api/access-control) Google IAM permission for the project and the following scope: `https://www.googleapis.com/auth/cloud-platform` The task will be delivered to the App Engine app which belongs to the same project as the queue. |
+| `responseCount` | `number \| null` | No | Output only. The number of attempts which have received a response. |
+| `name` | `string \| null` | No | Optionally caller-specified in CreateTask. The task name. The task name must have the following format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID` * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see [Identifying projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects) * `LOCATION_ID` is the canonical ID for the task's location. The list of available locations can be obtained by calling ListLocations. |
+| `view` | `string \| null` | No | Output only. The view specifies which subset of the Task has been returned. |
+| `lastAttempt` | `object \| null` | No | The status of a task attempt. |
+| `scheduleTime` | `string \| null` | No | The time when the task is scheduled to be attempted or retried. `schedule_time` will be truncated to the nearest microsecond. |
+| `dispatchDeadline` | `string \| null` | No | The deadline for requests sent to the worker. If the worker does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. Cloud Tasks will retry the task according to the RetryConfig. Note that when the request is cancelled, Cloud Tasks will stop listening for the response, but whether the worker stops processing depends on the worker. For example, if the worker is stuck, it may not react to cancelled requests. The default and maximum values depend on the type of request: * For HTTP tasks, the default is 10 minutes. |
+| `retryConfig` | `object \| null` | No | Retry config. These settings determine when a failed task attempt is retried. |
+| `createTime` | `string \| null` | No | Output only. The time that the task was created. `create_time` will be truncated to the nearest second. |
+| `firstAttempt` | `object \| null` | No | The status of a task attempt. |
+
+<AccordionGroup>
+<Accordion title="httpRequest full type">
+
+```text
+{
+  httpMethod?: string | null,
+  body?: string | null,
+  url?: string | null,
+  headers?: Record<string, string> | null,
+  oauthToken?: {
+    serviceAccountEmail?: string | null,
+    scope?: string | null
+  } | null,
+  oidcToken?: {
+    serviceAccountEmail?: string | null,
+    audience?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineHttpRequest full type">
+
+```text
+{
+  headers?: Record<string, string> | null,
+  relativeUri?: string | null,
+  body?: string | null,
+  httpMethod?: string | null,
+  appEngineRouting?: {
+    instance?: string | null,
+    service?: string | null,
+    version?: string | null,
+    host?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastAttempt full type">
+
+```text
+{
+  dispatchTime?: string | null,
+  responseTime?: string | null,
+  scheduleTime?: string | null,
+  responseStatus?: {
+    code?: number | null,
+    message?: string | null,
+    details?: Record<string, any>[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxRetryDuration?: string | null,
+  maxAttempts?: number | null,
+  maxDoublings?: number | null,
+  minBackoff?: string | null,
+  maxBackoff?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="firstAttempt full type">
+
+```text
+{
+  dispatchTime?: string | null,
+  responseTime?: string | null,
+  scheduleTime?: string | null,
+  responseStatus?: {
+    code?: number | null,
+    message?: string | null,
+    details?: Record<string, any>[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.queues.testIamPermissions
+
+`tasks.locations.queues.testIamPermissions`
+
+Returns permissions that a caller has on a Queue. If the resource does not exist, this will return an empty set of permissions, not a NOT_FOUND error
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.queues.testIamPermissions({
+	resource: 'projects/demo-project/locations/us-central1/queues/emails',
+	permissions: ['cloudtasks.tasks.create'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy detail is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/locations/<id>/queues/<id>`. |
+| `permissions` | `string[]` | No | The set of permissions to check for the `resource`. Permissions with wildcards (such as `*` or `storage.*`) are not allowed. For more information see [IAM Overview](https://cloud.google.com/iam/docs/overview#permissions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | A subset of `TestPermissionsRequest.permissions` that the caller is allowed. |
+
+
+
+---
+
+## locations.updateCmekConfig
+
+`tasks.locations.updateCmekConfig`
+
+Creates or Updates a CMEK config. Updates the Customer Managed Encryption Key associated with the Cloud Tasks location (Creates if the key does not already exist)
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.tasks.locations.updateCmekConfig({ name: 'projects/demo-project/locations/us-central1/cmekConfig', updateMask: 'kmsKey', kmsKey: 'projects/demo-project/locations/us-central1/keyRings/app/cryptoKeys/data' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | List of fields to be updated in this request. |
+| `name` | `string` | Yes | Output only. The config resource name which includes the project and location and must end in 'cmekConfig', in the format `projects/PROJECT_ID/locations/LOCATION_ID/cmekConfig` Format: `projects/<id>/locations/<id>/cmekConfig`. |
+| `kmsKey` | `string` | No | Resource name of the Cloud KMS key, of the form `projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_ID/cryptoKeys/KEY_ID`, that will be used to encrypt the Queues & Tasks in the region. Setting this as blank will turn off CMEK encryption. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Output only. The config resource name which includes the project and location and must end in 'cmekConfig', in the format `projects/PROJECT_ID/locations/LOCATION_ID/cmekConfig` |
+| `kmsKey` | `string \| null` | No | Resource name of the Cloud KMS key, of the form `projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_ID/cryptoKeys/KEY_ID`, that will be used to encrypt the Queues & Tasks in the region. Setting this as blank will turn off CMEK encryption. |
+
+
+
+---
+

@@ -1,0 +1,1005 @@
+---
+title: "Samsara API: Places"
+sidebarTitle: "Places"
+description: "Samsara API reference for Places: 7 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`places.create`
+
+Create a place. Creates a place. Supply a polygon `geofence`, a circle `geofence`, or an `auto` geofence that resolves geometry server-side. Rate limit: 100 requests/min. Token scope: Write Places (Places). Samsara marks this endpoint beta. Needs approval: it can message or notify people (phoneNumbers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.places.create({
+	address: '123 Main St, Oakland, CA',
+	geofence: { type: 'circle' },
+	name: 'Oakland Yard',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Single-line address string. |
+| `addressLatitude` | `number` | No | Latitude of the place pin (map marker), stored independently of the geofence. When supplied, sets the pin; otherwise the pin is left empty. Provide together with addressLongitude. |
+| `addressLongitude` | `number` | No | Longitude of the place pin (map marker), stored independently of the geofence. When supplied, sets the pin; otherwise the pin is left empty. Provide together with addressLatitude. |
+| `businessContacts` | `object` | No | Business contact information for a place. |
+| `cameraRecordingModeType` | `fullRecording \| driverPrivacy \| completePrivacy \| inherit \| unknown \| unspecified` | No | Camera recording mode: fullRecording, driverPrivacy, completePrivacy, or inherit. Valid values: `fullRecording`, `driverPrivacy`, `completePrivacy`, `inherit`, `unknown`, `unspecified` |
+| `externalIds` | `object` | No | External identifiers. |
+| `geofence` | `object` | Yes | Discriminated geofence on write. Exactly one of circle, polygon, or auto must be set. |
+| `iftaExemptionTypes` | `string[]` | No | IFTA exemption types for this place. |
+| `isShowAddressesEnabled` | `boolean` | No | When true, show addresses inside the geofence on the map. |
+| `name` | `string` | Yes | Place name. |
+| `navigation` | `object` | No | Navigation metadata for create. |
+| `notes` | `string` | No | Optional notes. |
+| `placeTypes` | `string[]` | No | When present, replaces address-type categories via address metadata. Metadata-derived types (hubLocation, navigation, iftaExemption) must match routing, navigation, and existing IFTA metadata in the same request; conflicting combinations return InvalidArgument. |
+| `routing` | `object[]` | No | Initial route-planning rows for the new place. Each entry requires hubId; (placeId, hubId) must be unique. |
+| `safetyEventExclusions` | `string[]` | No | Safety event types excluded at this place. |
+| `streetView` | `object` | No | Street view settings on write. |
+| `tags` | `object[]` | No | Tags to associate. |
+
+<AccordionGroup>
+<Accordion title="businessContacts full type">
+
+```text
+{
+  contacts?: {
+    email?: string,
+    name?: string,
+    phoneNumber?: string
+  }[],
+  email?: string[],
+  phoneNumbers?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="externalIds full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="geofence full type">
+
+```text
+{
+  auto?: {
+    fallbackBehavior?: {
+      behaviorType?: fail | circle,
+      circle?: {
+        radiusMeters: number
+      }
+    },
+    isSuggestedNameEnabled?: boolean,
+    isValidateAddressEnabled?: boolean,
+    latitude?: number,
+    longitude?: number,
+    maxAreaSquareMeters?: number,
+    maxSourceVertices?: number,
+    maxVertices?: number,
+    searchBounds?: {
+      maxLatitude: number,
+      maxLongitude: number,
+      minLatitude: number,
+      minLongitude: number
+    },
+    sizeOrder?: smallestFirst | largestFirst,
+    suggestionTypes?: (building | parcel | landUse | boundary | facility | infrastructure)[]
+  },
+  circle?: {
+    latitude?: number,
+    longitude?: number,
+    radiusMeters: number
+  },
+  polygon?: {
+    vertices: {
+      latitude: number,
+      longitude: number
+    }[]
+  },
+  type?: circle | polygon | auto
+}
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  locations: {
+    driverInstructions?: string,
+    latitude: number,
+    locationType: entrance | exit | twoWay,
+    longitude: number,
+    name: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  driverInstructions?: string,
+  hubId: string,
+  hubNotes?: string,
+  isDepot?: boolean,
+  orderServiceTime?: {
+    capacityServiceTime?: {
+      capacityId: string,
+      quantityPerServiceTime: number,
+      serviceTimeSeconds: number
+    },
+    fixedServiceTimeSeconds?: number,
+    isEnabled?: boolean,
+    modeType: fixed | variable
+  },
+  position?: first | last,
+  priority?: number,
+  requiredSkills?: {
+    id: string
+  }[],
+  routingExternalId?: string,
+  serviceTime?: {
+    isEnabled: boolean,
+    serviceTimeMinutes: number
+  },
+  serviceWindows?: {
+    days: string[],
+    endTime: string,
+    startTime: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="streetView full type">
+
+```text
+{
+  headingDegrees?: number,
+  isEnabled: boolean,
+  latitude?: number,
+  longitude?: number,
+  pitchDegrees?: number,
+  zoom?: number
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A place (geofence / location) in the organization. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | number | null,
+  addressLatitude?: number | string | null,
+  addressLongitude?: number | string | null,
+  businessContacts?: {
+    contacts?: {
+      email?: string | number | null,
+      name?: string | number | null,
+      phoneNumber?: string | number | null
+    }[] | null,
+    email?: (string | number)[] | null,
+    phoneNumbers?: (string | number)[] | null
+  } | null,
+  cameraRecordingModeType?: string | number | null,
+  createdAtTime?: string | number | null,
+  externalIds?: {
+  } | null,
+  geofence?: {
+    circle?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    polygon?: {
+      vertices?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      }[] | null
+    } | null,
+    type?: string | null
+  } | null,
+  id?: string | number | null,
+  iftaExemptionTypes?: (string | number)[] | null,
+  isAutoDismissRolledStopsEnabled?: boolean | null,
+  isShowAddressesEnabled?: boolean | null,
+  name?: string | number | null,
+  navigation?: {
+    locations?: {
+      driverInstructions?: string | number | null,
+      latitude?: number | string | null,
+      locationType?: string | number | null,
+      longitude?: number | string | null,
+      name?: string | number | null
+    }[] | null
+  } | null,
+  notes?: string | number | null,
+  placeTypes?: (string | number)[] | null,
+  routing?: {
+    driverInstructions?: string | number | null,
+    hubId?: string | number | null,
+    hubNotes?: string | number | null,
+    isDepot?: boolean | null,
+    orderServiceTime?: {
+      capacityServiceTime?: {
+        capacityId?: string | number | null,
+        quantityPerServiceTime?: number | string | null,
+        serviceTimeSeconds?: number | string | null
+      } | null,
+      fixedServiceTimeSeconds?: number | string | null,
+      isEnabled?: boolean | null,
+      modeType?: string | number | null
+    } | null,
+    position?: string | number | null,
+    priority?: number | string | null,
+    requiredSkills?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    routingExternalId?: string | number | null,
+    serviceTime?: {
+      isEnabled?: boolean | null,
+      serviceTimeMinutes?: number | string | null
+    } | null,
+    serviceWindows?: {
+      days?: (string | number)[] | null,
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    }[] | null
+  }[] | null,
+  safetyEventExclusions?: (string | number)[] | null,
+  streetView?: {
+    headingDegrees?: number | string | null,
+    isEnabled?: boolean | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    pitchDegrees?: number | string | null,
+    zoom?: number | string | null
+  } | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`places.delete`
+
+Delete a place. Deletes a place. Provide exactly one of query parameter `placeId` (Samsara id) or `externalId` (key:value). Rate limit: 100 requests/min. Token scope: Write Places (Places). Samsara marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.places.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `placeId` | `number` | No | Samsara place id to delete. Mutually exclusive with `externalId`; provide exactly one. |
+| `externalId` | `string` | No | External id token in `key:value` form (e.g. crmId:warehouse-east). Mutually exclusive with `placeId`; provide exactly one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`places.get`
+
+List or batch-get places. Returns places for the authorized organization. Supports cursor pagination or batch fetch by Samsara place ids via `placeIds` or by external ids via `externalIds` (mutually exclusive). Rate limit: 5 requests/sec. Token scope: Read Places (Places). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.places.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `placeIds` | `string` | No | Comma-separated Samsara place IDs for batch lookup (max 100). When set, list filters and cursor pagination are ignored. Mutually exclusive with `externalIds`. |
+| `externalIds` | `string` | No | Comma-separated external ID tokens (`key:value`) for batch lookup (max 100). When set, list filters and cursor pagination are ignored. Mutually exclusive with `placeIds`. |
+| `includeTags` | `boolean` | No | When true, expands tag objects on each place. Defaults to false. |
+| `includeExternalIds` | `boolean` | No | When true, includes externalIds on each place. Defaults to false. |
+| `tagIds` | `string` | No | Comma-separated numeric tag IDs to filter places. |
+| `parentTagIds` | `string` | No | Comma-separated parent tag IDs to filter places. Includes places tagged with each parent tag and its descendant tags. |
+| `placeTypes` | `string` | No | Comma-separated place type tokens (e.g. yard,normalGeofence). |
+| `name` | `string` | No | Filter places by name text. |
+| `hubIds` | `string` | No | Comma-separated route-planning hub IDs (UUIDs). Returns places associated with any of the given hubs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Places matching the request. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | number | null,
+  addressLatitude?: number | string | null,
+  addressLongitude?: number | string | null,
+  businessContacts?: {
+    contacts?: {
+      email?: string | number | null,
+      name?: string | number | null,
+      phoneNumber?: string | number | null
+    }[] | null,
+    email?: (string | number)[] | null,
+    phoneNumbers?: (string | number)[] | null
+  } | null,
+  cameraRecordingModeType?: string | number | null,
+  createdAtTime?: string | number | null,
+  externalIds?: {
+  } | null,
+  geofence?: {
+    circle?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    polygon?: {
+      vertices?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      }[] | null
+    } | null,
+    type?: string | null
+  } | null,
+  id?: string | number | null,
+  iftaExemptionTypes?: (string | number)[] | null,
+  isAutoDismissRolledStopsEnabled?: boolean | null,
+  isShowAddressesEnabled?: boolean | null,
+  name?: string | number | null,
+  navigation?: {
+    locations?: {
+      driverInstructions?: string | number | null,
+      latitude?: number | string | null,
+      locationType?: string | number | null,
+      longitude?: number | string | null,
+      name?: string | number | null
+    }[] | null
+  } | null,
+  notes?: string | number | null,
+  placeTypes?: (string | number)[] | null,
+  routing?: {
+    driverInstructions?: string | number | null,
+    hubId?: string | number | null,
+    hubNotes?: string | number | null,
+    isDepot?: boolean | null,
+    orderServiceTime?: {
+      capacityServiceTime?: {
+        capacityId?: string | number | null,
+        quantityPerServiceTime?: number | string | null,
+        serviceTimeSeconds?: number | string | null
+      } | null,
+      fixedServiceTimeSeconds?: number | string | null,
+      isEnabled?: boolean | null,
+      modeType?: string | number | null
+    } | null,
+    position?: string | number | null,
+    priority?: number | string | null,
+    requiredSkills?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    routingExternalId?: string | number | null,
+    serviceTime?: {
+      isEnabled?: boolean | null,
+      serviceTimeMinutes?: number | string | null
+    } | null,
+    serviceWindows?: {
+      days?: (string | number)[] | null,
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    }[] | null
+  }[] | null,
+  safetyEventExclusions?: (string | number)[] | null,
+  streetView?: {
+    headingDegrees?: number | string | null,
+    isEnabled?: boolean | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    pitchDegrees?: number | string | null,
+    zoom?: number | string | null
+  } | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGeocode
+
+`places.getGeocode`
+
+Forward geocode an address. Forward-geocodes a free-form address string. Does not create or update a Place. Returns geocode candidates with cursor pagination. Rate limit: 5 requests/sec. Token scope: Read Places (Places). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.places.getGeocode({ address: 'Geocode address' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Address string to forward-geocode, as plain text (the plugin encodes it). Required; must be non-empty. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default 5, max 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Geocode candidates for the requested address. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  latitude?: number | string | null,
+  longitude?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGeofence
+
+`places.getGeofence`
+
+Look up geofence suggestions. Returns geofence suggestion candidates for a seed point. Does not create or update a Place. Applies the same selection rules as geofence.auto on Place write. Rate limit: 5 requests/sec. Token scope: Read Places (Places). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.places.getGeofence({ latitude: 1, longitude: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | Seed point latitude in WGS84 decimal degrees. |
+| `longitude` | `number` | Yes | Seed point longitude in WGS84 decimal degrees. |
+| `suggestionTypes` | `string` | No | Comma-separated geofence suggestion types in priority order. Values: building, parcel, landUse, boundary, facility, infrastructure. |
+| `sizeOrder` | `smallestFirst \| largestFirst` | No | Candidate sort order: smallestFirst (default) or largestFirst. Valid values: `smallestFirst`, `largestFirst` |
+| `minLatitude` | `number` | No | Search bound minimum latitude (WGS84 decimal degrees). Must be supplied with minLongitude, maxLatitude, and maxLongitude, or omitted entirely. |
+| `minLongitude` | `number` | No | Search bound minimum longitude (WGS84 decimal degrees). |
+| `maxLatitude` | `number` | No | Search bound maximum latitude (WGS84 decimal degrees). |
+| `maxLongitude` | `number` | No | Search bound maximum longitude (WGS84 decimal degrees). |
+| `maxAreaSquareMeters` | `number` | No | Drop candidates with area above this value in square meters. |
+| `maxSourceVertices` | `number` | No | Drop candidates whose source polygon exceeds this vertex count before simplification. |
+| `maxVertices` | `number` | No | Simplify each returned candidate polygon to at most this many vertices. |
+| `maxResults` | `number` | No | Page size: max candidates in data[] per page. Default 5, max 20. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Matching geofence candidates for this page. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+| `recommended` | `object \| null` | No | A geofence suggestion candidate. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  areaSquareMeters?: number | string | null,
+  geofence?: {
+    circle?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    polygon?: {
+      vertices?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      }[] | null
+    } | null,
+    type?: string | null
+  } | null,
+  name?: string | number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recommended full type">
+
+```text
+{
+  areaSquareMeters?: number | string | null,
+  geofence?: {
+    circle?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    polygon?: {
+      vertices?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      }[] | null
+    } | null,
+    type?: string | null
+  } | null,
+  name?: string | number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeletions
+
+`places.listDeletions`
+
+Poll place deletions. Returns cursor-paginated deletion markers for soft-deleted places in the organization. Use for replication after DELETE /places. Rate limit: 5 requests/sec. Token scope: Read Places (Places). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.places.listDeletions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Deletion markers for soft-deleted places. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deletedAtTime?: string | number | null,
+  externalIds?: {
+  } | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`places.update`
+
+Update a place. Updates a place. Provide exactly one of query parameter `placeId` (Samsara id) or `externalId` (key:value). Only fields present in the JSON body are changed; omit a field to leave it unchanged. Rate limit: 100 requests/min. Token scope: Write Places (Places). Samsara marks this endpoint beta. Needs approval: it can message or notify people (phoneNumbers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.places.update({ address: '123 Main St, Oakland, CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `placeId` | `number` | No | Samsara place id to update. Mutually exclusive with `externalId`; provide exactly one. |
+| `externalId` | `string` | No | External id token in `key:value` form (e.g. crmId:warehouse-east). Mutually exclusive with `placeId`; provide exactly one. |
+| `address` | `string` | No | Single-line address string. |
+| `addressLatitude` | `number` | No | Latitude of the place pin (map marker), stored independently of the geofence. When supplied, updates the pin; omitting it leaves the existing pin unchanged. Provide together with addressLongitude. |
+| `addressLongitude` | `number` | No | Longitude of the place pin (map marker), stored independently of the geofence. When supplied, updates the pin; omitting it leaves the existing pin unchanged. Provide together with addressLatitude. |
+| `businessContacts` | `object` | No | Business contact information for a place. |
+| `cameraRecordingModeType` | `fullRecording \| driverPrivacy \| completePrivacy \| inherit \| unknown \| unspecified` | No | Camera recording mode: fullRecording, driverPrivacy, completePrivacy, or inherit. Valid values: `fullRecording`, `driverPrivacy`, `completePrivacy`, `inherit`, `unknown`, `unspecified` |
+| `externalIds` | `object` | No | When present, replaces external ids for the place. |
+| `geofence` | `object` | No | Discriminated geofence on write. Exactly one of circle, polygon, or auto must be set. |
+| `iftaExemptionTypes` | `string[]` | No | When present, replaces IFTA exemption types for the place. |
+| `isShowAddressesEnabled` | `boolean` | No | When true, show addresses inside the geofence on the map. |
+| `name` | `string` | No | Place name. |
+| `navigation` | `object` | No | Navigation metadata for create. |
+| `notes` | `string` | No | Notes. |
+| `placeTypes` | `string[]` | No | When present, replaces address-type categories via address metadata. Metadata-derived types (hubLocation, navigation, iftaExemption) must match routing, navigation, and IFTA metadata after this request; conflicting combinations return InvalidArgument. |
+| `routing` | `object` | No | Targeted route-planning updates on PATCH. |
+| `safetyEventExclusions` | `string[]` | No | When present, replaces safety event exclusions for the place. |
+| `streetView` | `object` | No | Street view settings on write. |
+| `tags` | `object[]` | No | When present, replaces all tag associations for the place. |
+
+<AccordionGroup>
+<Accordion title="businessContacts full type">
+
+```text
+{
+  contacts?: {
+    email?: string,
+    name?: string,
+    phoneNumber?: string
+  }[],
+  email?: string[],
+  phoneNumbers?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="externalIds full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="geofence full type">
+
+```text
+{
+  auto?: {
+    fallbackBehavior?: {
+      behaviorType?: fail | circle,
+      circle?: {
+        radiusMeters: number
+      }
+    },
+    isSuggestedNameEnabled?: boolean,
+    isValidateAddressEnabled?: boolean,
+    latitude?: number,
+    longitude?: number,
+    maxAreaSquareMeters?: number,
+    maxSourceVertices?: number,
+    maxVertices?: number,
+    searchBounds?: {
+      maxLatitude: number,
+      maxLongitude: number,
+      minLatitude: number,
+      minLongitude: number
+    },
+    sizeOrder?: smallestFirst | largestFirst,
+    suggestionTypes?: (building | parcel | landUse | boundary | facility | infrastructure)[]
+  },
+  circle?: {
+    latitude?: number,
+    longitude?: number,
+    radiusMeters: number
+  },
+  polygon?: {
+    vertices: {
+      latitude: number,
+      longitude: number
+    }[]
+  },
+  type?: circle | polygon | auto
+}
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  locations: {
+    driverInstructions?: string,
+    latitude: number,
+    locationType: entrance | exit | twoWay,
+    longitude: number,
+    name: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  removeHubIds?: string[],
+  upsert?: {
+    driverInstructions?: string,
+    hubId: string,
+    hubNotes?: string,
+    isDepot?: boolean,
+    orderServiceTime?: {
+      capacityServiceTime?: {
+        capacityId: string,
+        quantityPerServiceTime: number,
+        serviceTimeSeconds: number
+      },
+      fixedServiceTimeSeconds?: number,
+      isEnabled?: boolean,
+      modeType: fixed | variable
+    },
+    position?: first | last,
+    priority?: number,
+    requiredSkills?: {
+      id: string
+    }[],
+    routingExternalId?: string,
+    serviceTime?: {
+      isEnabled: boolean,
+      serviceTimeMinutes: number
+    },
+    serviceWindows?: {
+      days: string[],
+      endTime: string,
+      startTime: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="streetView full type">
+
+```text
+{
+  headingDegrees?: number,
+  isEnabled: boolean,
+  latitude?: number,
+  longitude?: number,
+  pitchDegrees?: number,
+  zoom?: number
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A place (geofence / location) in the organization. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | number | null,
+  addressLatitude?: number | string | null,
+  addressLongitude?: number | string | null,
+  businessContacts?: {
+    contacts?: {
+      email?: string | number | null,
+      name?: string | number | null,
+      phoneNumber?: string | number | null
+    }[] | null,
+    email?: (string | number)[] | null,
+    phoneNumbers?: (string | number)[] | null
+  } | null,
+  cameraRecordingModeType?: string | number | null,
+  createdAtTime?: string | number | null,
+  externalIds?: {
+  } | null,
+  geofence?: {
+    circle?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null,
+      radiusMeters?: number | string | null
+    } | null,
+    polygon?: {
+      vertices?: {
+        latitude?: number | string | null,
+        longitude?: number | string | null
+      }[] | null
+    } | null,
+    type?: string | null
+  } | null,
+  id?: string | number | null,
+  iftaExemptionTypes?: (string | number)[] | null,
+  isAutoDismissRolledStopsEnabled?: boolean | null,
+  isShowAddressesEnabled?: boolean | null,
+  name?: string | number | null,
+  navigation?: {
+    locations?: {
+      driverInstructions?: string | number | null,
+      latitude?: number | string | null,
+      locationType?: string | number | null,
+      longitude?: number | string | null,
+      name?: string | number | null
+    }[] | null
+  } | null,
+  notes?: string | number | null,
+  placeTypes?: (string | number)[] | null,
+  routing?: {
+    driverInstructions?: string | number | null,
+    hubId?: string | number | null,
+    hubNotes?: string | number | null,
+    isDepot?: boolean | null,
+    orderServiceTime?: {
+      capacityServiceTime?: {
+        capacityId?: string | number | null,
+        quantityPerServiceTime?: number | string | null,
+        serviceTimeSeconds?: number | string | null
+      } | null,
+      fixedServiceTimeSeconds?: number | string | null,
+      isEnabled?: boolean | null,
+      modeType?: string | number | null
+    } | null,
+    position?: string | number | null,
+    priority?: number | string | null,
+    requiredSkills?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    routingExternalId?: string | number | null,
+    serviceTime?: {
+      isEnabled?: boolean | null,
+      serviceTimeMinutes?: number | string | null
+    } | null,
+    serviceWindows?: {
+      days?: (string | number)[] | null,
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    }[] | null
+  }[] | null,
+  safetyEventExclusions?: (string | number)[] | null,
+  streetView?: {
+    headingDegrees?: number | string | null,
+    isEnabled?: boolean | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    pitchDegrees?: number | string | null,
+    zoom?: number | string | null
+  } | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

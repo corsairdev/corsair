@@ -1,0 +1,435 @@
+---
+title: "Companies House API: Officers"
+sidebarTitle: "Officers"
+description: "Companies House API reference for Officers: 3 `companieshouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Companies House API reference](/plugins/companieshouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## appointments
+
+`officers.appointments`
+
+List the company appointments held by an officer.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.officers.appointments({ officer_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `officer_id` | `string` | Yes | The officer id of the appointment list being requested. |
+| `filter` | `string` | No | Use “active” to return only active appointments. |
+| `items_per_page` | `number` | No | The number of appointments to return per page. |
+| `start_index` | `number` | No | The first row of data to retrieve, starting at 0. Use this parameter as a pagination mechanism along with the items_per_page parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_of_birth` | `object \| null` | No | The officer's date of birth details. |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `is_corporate_officer` | `boolean \| null` | No | Indicator representing if the officer is a corporate body. |
+| `items` | `object[] \| null` | No | The list of officer appointments. |
+| `items_per_page` | `number \| null` | No | The number of officer appointments to return per page. |
+| `kind` | `string \| null` | No | — |
+| `links` | `object \| null` | No | Links to other resources associated with this officer appointment resource. |
+| `name` | `string \| null` | No | The corporate or natural officer name. |
+| `start_index` | `number \| null` | No | The first row of data to retrieve, starting at 0. Use this parameter as a pagination mechanism along with the `items_per_page` parameter. |
+| `total_results` | `number \| null` | No | The total number of officer appointments in this result set. |
+
+<AccordionGroup>
+<Accordion title="date_of_birth full type">
+
+```text
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  appointed_before?: string | null,
+  appointed_on?: string | null,
+  appointed_to?: {
+    company_name?: string | null,
+    company_number?: string | null,
+    company_status?: string | null
+  } | null,
+  contact_details?: {
+    contact_name?: string | null
+  } | null,
+  name?: string | null,
+  country_of_residence?: string | null,
+  former_names?: {
+    forenames?: string | null,
+    surname?: string | null
+  }[] | null,
+  identification?: {
+    identification_type?: string | null,
+    legal_authority?: string | null,
+    legal_form?: string | null,
+    place_registered?: string | null,
+    registration_number?: string | null
+  } | null,
+  identity_verification_details?: {
+    anti_money_laundering_supervisory_bodies?: string[] | null,
+    appointment_verification_end_on?: string | null,
+    appointment_verification_statement_due_on?: string | null,
+    appointment_verification_start_on?: string | null,
+    authorised_corporate_service_provider_name?: string | null,
+    identity_verified_on?: string | null,
+    preferred_name?: string | null
+  } | null,
+  is_pre_1992_appointment?: boolean | null,
+  links?: {
+    company?: string | null
+  } | null,
+  name_elements?: {
+    forename?: string | null,
+    title?: string | null,
+    other_forenames?: string | null,
+    surname?: string | null,
+    honours?: string | null
+  } | null,
+  nationality?: string | null,
+  occupation?: string | null,
+  officer_role?: string | null,
+  principal_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  resigned_on?: string | null,
+  responsibilities?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`officers.get`
+
+Read one officer appointment at a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.officers.get({ company_number: '00000006', appointment_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the officer list being requested. |
+| `appointment_id` | `string` | Yes | The appointment id of the company officer appointment being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | The correspondence address of the officer. |
+| `appointed_on` | `string \| null` | No | The date on which the officer was appointed. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officer. |
+| `contact_details` | `object \| null` | No | The contact at the `corporate-managing-officer` of a `registered-overseas-entity`. |
+| `country_of_residence` | `string \| null` | No | The officer's place of residence. |
+| `date_of_birth` | `object \| null` | No | Details of director date of birth. |
+| `links` | `object \| null` | No | Links to other resources associated with this officer list item. |
+| `name` | `string \| null` | No | Corporate or natural officer name. |
+| `nationality` | `string \| null` | No | The officer's nationality. |
+| `occupation` | `string \| null` | No | The officer's job title. |
+| `officer_role` | `string \| null` | No | — |
+| `person_number` | `string \| null` | No | Unique person identifier as displayed in bulk products 195, 198, 208, 209 and 216. |
+| `principal_office_address` | `object \| null` | No | The principal/registered office address of a `corporate-managing-officer` of a `registered-overseas-entity`. |
+| `resigned_on` | `string \| null` | No | The date the officer was resigned. For the officer roles of `corporate-managing-officer` and `managing-officer` this is the date on which Companies House was notified about the officers cessation. |
+| `responsibilities` | `string \| null` | No | The responsibilities of the managing officer of a `registered-overseas-entity`. |
+| `former_names` | `object[] \| null` | No | Former names for the officer. |
+| `identification` | `object \| null` | No | Only one from `eea`, `non-eea`, `uk-limited-company`, `other-corporate-body-or-firm` or `registered-overseas-entity-corporate-managing-officer` can be supplied, not multiples of them. |
+| `identity_verification_details` | `object \| null` | No | Information relating to the identity verification of the officer |
+| `appointed_before` | `string \| null` | No | The date the officer was appointed before. Only present when the &lt;code&gt;is_pre_1992_appointment&lt;/code&gt; attribute is &lt;code&gt;true&lt;/code&gt;. |
+| `etag` | `string \| null` | No | The Etag of the resource |
+| `is_pre_1992_appointment` | `boolean \| null` | No | Indicator representing if the officer was appointed before their appointment date. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact_details full type">
+
+```text
+{
+  contact_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="date_of_birth full type">
+
+```text
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  officer?: {
+    appointments?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="principal_office_address full type">
+
+```text
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  care_of?: string | null,
+  country?: string | null,
+  locality?: string | null,
+  po_box?: string | null,
+  postal_code?: string | null,
+  premises?: string | null,
+  region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="former_names full type">
+
+```text
+{
+  forenames?: string | null,
+  surname?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="identification full type">
+
+```text
+{
+  identification_type?: string | null,
+  legal_authority?: string | null,
+  legal_form?: string | null,
+  place_registered?: string | null,
+  registration_number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity_verification_details full type">
+
+```text
+{
+  anti_money_laundering_supervisory_bodies?: string[] | null,
+  appointment_verification_end_on?: string | null,
+  appointment_verification_statement_due_on?: string | null,
+  appointment_verification_start_on?: string | null,
+  authorised_corporate_service_provider_name?: string | null,
+  identity_verified_on?: string | null,
+  preferred_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`officers.list`
+
+List a company’s registered officers.
+
+**Risk:** `read`
+
+```ts
+await corsair.companieshouse.api.officers.list({ company_number: '00000006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_number` | `string` | Yes | The company number of the officer list being requested. |
+| `items_per_page` | `number` | No | The number of officers to return per page. |
+| `register_type` | `directors \| secretaries \| llp_members` | No | The register_type determines which officer type is returned for the registers view.The register_type field will only work if registers_view is set to true |
+| `register_view` | `true \| false` | No | Display register specific information. If given register is held at Companies House, registers_view set to true and correct register_type specified, only active officers will be returned. Defaults to false |
+| `start_index` | `number` | No | The offset into the entire result set that this page starts. |
+| `order_by` | `appointed_on \| resigned_on \| surname` | No | The field by which to order the result set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_count` | `number \| null` | No | The number of active officers in this result set. |
+| `etag` | `string \| null` | No | The ETag of the resource. |
+| `items` | `object[] \| null` | No | The list of officers. |
+| `items_per_page` | `number \| null` | No | The number of officers to return per page. |
+| `kind` | `string \| null` | No | — |
+| `links` | `object \| null` | No | Links to other resources associated with this officer list resource. |
+| `resigned_count` | `number \| null` | No | The number of resigned officers in this result set. |
+| `start_index` | `number \| null` | No | The offset into the entire result set that this page starts. |
+| `total_results` | `number \| null` | No | The total number of officers in this result set. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  appointed_on?: string | null,
+  contact_details?: {
+    contact_name?: string | null
+  } | null,
+  country_of_residence?: string | null,
+  date_of_birth?: {
+    month?: number | null,
+    year?: number | null
+  } | null,
+  links?: {
+    self?: string | null,
+    officer?: {
+      appointments?: string | null
+    } | null
+  } | null,
+  name?: string | null,
+  nationality?: string | null,
+  occupation?: string | null,
+  officer_role?: string | null,
+  person_number?: string | null,
+  principal_office_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    care_of?: string | null,
+    country?: string | null,
+    locality?: string | null,
+    po_box?: string | null,
+    postal_code?: string | null,
+    premises?: string | null,
+    region?: string | null
+  } | null,
+  resigned_on?: string | null,
+  responsibilities?: string | null,
+  former_names?: {
+    forenames?: string | null,
+    surname?: string | null
+  }[] | null,
+  identification?: {
+    identification_type?: string | null,
+    legal_authority?: string | null,
+    legal_form?: string | null,
+    place_registered?: string | null,
+    registration_number?: string | null
+  } | null,
+  identity_verification_details?: {
+    anti_money_laundering_supervisory_bodies?: string[] | null,
+    appointment_verification_end_on?: string | null,
+    appointment_verification_statement_due_on?: string | null,
+    appointment_verification_start_on?: string | null,
+    authorised_corporate_service_provider_name?: string | null,
+    identity_verified_on?: string | null,
+    preferred_name?: string | null
+  } | null,
+  appointed_before?: string | null,
+  etag?: string | null,
+  is_pre_1992_appointment?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

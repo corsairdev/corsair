@@ -1,0 +1,83 @@
+---
+title: "Clarify API: Query"
+sidebarTitle: "Query"
+description: "Clarify API reference for Query: 1 `clarify.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Clarify API reference](/plugins/clarify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## run
+
+`query.run`
+
+Runs a read-only SQL query over the workspace’s records with the caller’s record access applied, and returns the rows as JSON with offset pagination in `links` and `meta`. A `LIMIT` or `OFFSET` in the SQL bounds the whole result, and `page[offset]` and `page[limit]` (up to 500) page within it. Each page reruns the query, so add an `ORDER BY` for stable pages. 64-bit integers, such as `COUNT(*)`, come back as strings to keep their precision.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.query.run({ sql: 'SELECT stage, COUNT(*) AS deals, SUM(amount) AS amount FROM deal GROUP BY stage ORDER BY amount DESC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | Offset pagination, e.g. `page[offset]=0&page[limit]=100`. |
+| `sortOrder` | `object` | No | Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `sql` | `string` | Yes | A read-only PostgreSQL `SELECT` over the workspace’s objects. Each object is a table (`person`, `company`, `deal`, `c_*`) and its fields are columns; the query runs with the caller’s record access applied. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="sortOrder full type">
+
+```text
+{
+  column: string,
+  dir: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: Record<string, any>[] | null,
+  links?: {
+    next?: string | null | null,
+    prev?: string | null | null
+  } | null,
+  meta?: {
+    total_records?: number | null,
+    total_pages?: number | null,
+    offset?: number | null,
+    limit?: number | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

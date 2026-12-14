@@ -1,0 +1,483 @@
+---
+title: "Egnyte API: Ai"
+sidebarTitle: "Ai"
+description: "Egnyte API reference for Ai: 7 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agentsAsk.create
+
+`ai.agentsAsk.create`
+
+Ask a question to an agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.ai.agentsAsk.create({ agentId: '328caaff-08d6-4461-bd52-bb2fbd556420', question: 'What are the main findings in this document?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Unique identifier of the agent. |
+| `question` | `string` | Yes | The question to ask the agent. Maximum 35,000 characters. |
+| `instructions` | `string` | No | Optional system prompt to guide the agent's response. |
+| `conversationId` | `string` | No | Conversation identifier for multi-turn context. Omit for the first question. |
+| `chatHistory` | `object` | No | Previous conversation messages. |
+| `entryIds` | `string[]` | No | Array of file entry IDs to provide as context. |
+| `selectedItems` | `object` | No | Pre-selected files and folders to provide as context. |
+
+<AccordionGroup>
+<Accordion title="chatHistory full type">
+
+```text
+{
+  messages?: {
+    role?: user | assistant,
+    content?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="selectedItems full type">
+
+```text
+{
+  files?: {
+    entryId?: string,
+    filePath?: string
+  }[],
+  folders?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | Unique identifier for this execution request. Use to poll status. |
+| `conversationId` | `string \| null` | No | Unique identifier for the conversation thread. |
+
+
+
+---
+
+## agentsAsk.getStatus
+
+`ai.agentsAsk.getStatus`
+
+Get agent execution status.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.ai.agentsAsk.getStatus({ agentId: '328caaff-08d6-4461-bd52-bb2fbd556420', requestId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Unique identifier of the agent. |
+| `requestId` | `string` | Yes | Unique identifier of the execution request returned by the ask endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Execution status. |
+| `responseText` | `string \| null` | No | The agent's answer. Present only when status is COMPLETED. |
+| `citations` | `object[] \| null` | No | References used to generate the answer. Present only when status is COMPLETED. |
+| `lastUpdated` | `string \| null` | No | ISO 8601 timestamp of the last status update. |
+
+<AccordionGroup>
+<Accordion title="citations full type">
+
+```text
+{
+  previewUrl?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentsList.list
+
+`ai.agentsList.list`
+
+List agents (GET /pubapi/v1/ai/agents/list).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.ai.agentsList.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `name \| createdOn` | No | Field to sort results by. |
+| `sortOrder` | `asc \| desc` | No | Sort direction. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agentId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  subType?: string | null,
+  category?: string | null,
+  instruction?: string | null,
+  createdBy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assistant.getStatus
+
+`ai.assistant.getStatus`
+
+Get AI Assistant execution status.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.ai.assistant.getStatus({ executionId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executionId` | `string` | Yes | The executionId returned by POST /v1/ai/assistant/ask |
+| `includeCitations` | `boolean` | No | Whether to include citations in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Possible values: IN_PROGRESS, COMPLETED, FAILED, AWAITING_USER_CONFIRMATION |
+| `responseText` | `string \| null` | No | The AI-generated answer. Populated when status is COMPLETED |
+| `thoughts` | `string[] \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `intent` | `string \| null` | No | — |
+| `lastUpdated` | `number \| null` | No | Unix epoch milliseconds |
+| `numToolCalls` | `number \| null` | No | — |
+| `pendingActions` | `object[] \| null` | No | — |
+| `toolCalls` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="citations full type">
+
+```text
+{
+  filename?: string | null,
+  entryId?: string | null,
+  objectId?: string | null,
+  previewUrl?: string | null,
+  chunks?: {
+    chunkId?: string | null,
+    sourceText?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pendingActions full type">
+
+```text
+{
+  type?: string | null,
+  serverId?: string | null,
+  toolCallId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="toolCalls full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  sourceDisplayName?: string | null,
+  toolDisplayName?: string | null,
+  thought?: string | null,
+  thoughts?: string[] | null,
+  input?: {
+  } | null,
+  output?: {
+  } | null,
+  status?: string | null,
+  timestamp?: string | null,
+  metadata?: {
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assistantAsk.create
+
+`ai.assistantAsk.create`
+
+Ask AI Assistant a question (async).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.ai.assistantAsk.create({ question: 'What are the main findings in this document?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question` | `string` | Yes | The question for AI Assistant |
+| `selectedItems` | `object` | No | Files, folders, and search options to scope the AI's context |
+| `includeCitations` | `boolean` | No | Whether to include citations in the status response |
+| `chatHistory` | `object` | No | — |
+| `conversationId` | `string` | No | Pass the conversationId from a previous response to continue an existing conversation |
+| `mcpSelectionId` | `string` | No | ID of the MCP server selection to use for this request |
+| `modelDetails` | `object` | No | Override the AI model. When omitted, defaults to Gemini-2.5 Flash |
+
+<AccordionGroup>
+<Accordion title="selectedItems full type">
+
+```text
+{
+  folders?: {
+    id: string
+  }[],
+  files?: {
+    entryId: string
+  }[],
+  allEgnyteSearch?: boolean,
+  webSearch?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="chatHistory full type">
+
+```text
+{
+  messages?: {
+    role?: string,
+    content?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="modelDetails full type">
+
+```text
+{
+  name?: string,
+  version?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string \| null` | No | Unique identifier for this conversation |
+| `executionId` | `string \| null` | No | Use this to poll GET /v1/ai/assistant/&#123;executionId&#125;/status |
+| `executionStatus` | `string \| null` | No | Initial execution status (e.g. IN_PROGRESS) |
+| `truncated` | `boolean \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documentAsk.create
+
+`ai.documentAsk.create`
+
+Ask a question about a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.ai.documentAsk.create({ 'entry-id': '328caaff-08d6-4461-bd52-bb2fbd556420', question: 'What are the main findings in this document?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry-id` | `string` | Yes | Unique identifier of the document version |
+| `question` | `string` | Yes | The natural language question to ask |
+| `includeCitations` | `boolean` | No | Whether to include citations in the response |
+| `chatHistory` | `object` | No | Previous conversation history |
+
+<AccordionGroup>
+<Accordion title="chatHistory full type">
+
+```text
+{
+  messages?: {
+    role?: string,
+    content?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="citations full type">
+
+```text
+{
+  filename?: string | null,
+  entryId?: string | null,
+  chunkId?: string | null,
+  text?: string | null,
+  chunks?: {
+    chunkId?: string | null,
+    text?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documentSummary.create
+
+`ai.documentSummary.create`
+
+Summarize a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.ai.documentSummary.create({ 'entry-id': '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry-id` | `string` | Yes | Unique identifier of the document version |
+| `chatHistory` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="chatHistory full type">
+
+```text
+{
+  messages?: {
+    role?: string,
+    content?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,96 @@
+---
+title: "Dailybot API: Mood"
+sidebarTitle: "Mood"
+description: "Dailybot API reference for Mood: 2 `dailybot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`mood.list`
+
+Returns the organization's mood entries (score 1 to 5, note, date).
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.mood.list({ user_uuid: '3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43', date_start: '2026-12-01', date_end: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | No | Only this user's entries. |
+| `date_start` | `string` | No | Start date, YYYY-MM-DD. |
+| `date_end` | `string` | No | End date, YYYY-MM-DD. |
+| `limit` | `number` | No | Number of results; 250 by default and at most. |
+| `offset` | `number` | No | Pagination offset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of matching items across all pages. |
+| `next` | `string \| null \| null` | No | URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | URL of the previous page, or null on the first page. |
+| `results` | `object[] \| null` | No | The items on this page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## track
+
+`mood.track`
+
+Records the caller's mood (1 to 5) for a day, with an optional note.
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.mood.track({ score: 4, note: 'Productive day, finished the sprint goal.', date: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `score` | `number` | Yes | Mood from 1 (very low) to 5 (excellent). |
+| `note` | `string` | No | Note about the mood. |
+| `date` | `string` | No | YYYY-MM-DD; today when left out. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

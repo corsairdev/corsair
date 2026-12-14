@@ -1,0 +1,227 @@
+---
+title: "Zoho CRM API: Leads"
+sidebarTitle: "Leads"
+description: "Zoho CRM API reference for Leads: 2 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convert
+
+`leads.convert`
+
+Convert a Lead. Converts a Lead record into Contact, Account, and/or Deal records. Allows configuration of conversion behavior including overwrite settings, notifications, owner assignment, and tag carryover. The lead becomes a contact (and optionally an account and a deal) and is removed from Leads.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.leads.convert({
+	leadId: 'example',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | Unique identifier of the Lead record to convert. Must be a valid Lead ID that exists in the CRM and has not been previously converted. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the lead ID. |
+| `data` | `object[]` | Yes | Array of lead conversion configurations |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  overwrite?: boolean,
+  default?: any,
+  notify_lead_owner?: boolean,
+  notify_new_entity_owner?: boolean,
+  add_to_existing_record?: boolean,
+  assign_to?: {
+    id: string
+  },
+  Deals?: {
+    Deal_Name: string,
+    Campaign_Source?: string,
+    Amount?: number,
+    Contact_Role?: string,
+    Pipeline: string,
+    $move_attachments?: boolean,
+    Stage: string,
+    Closing_Date: string,
+    Type?: string,
+    Probability?: number | string,
+    Lead_Source?: string,
+    Next_Step?: string,
+    Description?: string
+  },
+  carry_over_tags?: {
+    Contacts?: {
+    },
+    Accounts?: {
+    },
+    Deals?: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      Contacts?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Deals?: {
+        name?: string | null,
+        id?: string | null
+      } | null | null,
+      Accounts?: {
+        name?: string | null,
+        id?: string | null
+      } | null | null
+    } | null
+  }[] | null
+} | {
+  data?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      job_id?: string | null
+    } | null
+  }[] | null
+} | {
+  data?: {
+    status?: string | null,
+    code?: string | null,
+    message?: string | null,
+    details?: {
+      api_name?: string | null,
+      json_path?: string | null,
+      mapped_field?: string | null,
+      expected_data_type?: string | null,
+      maximum_length?: number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConversionOptions
+
+`leads.getConversionOptions`
+
+Lead Conversion Options. Retrieves available conversion options for a lead including matching contacts, accounts, field mappings, and layout preferences. This endpoint helps determine what conversion paths are available before performing the actual lead conversion.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.leads.getConversionOptions({ leadId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string` | Yes | The unique identifier of the Lead record (int64 as string) for which you want to retrieve conversion options. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the lead record ID. |
+| `include_inner_details` | `string` | No | Fetches additional details of lookup or referenced inner resources within the same API call, avoiding separate dependent requests. Accepts a comma-separated list of inner resource paths starting from the root key of the response (the root key itself must not be included). Supports dot notation and JSONPath-style notation (e.g. $..key.sub_key). Invalid or non-permitted paths are silently ignored. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  __conversion_options?: {
+    module_preference?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null | null,
+    Contacts?: {
+      Full_Name?: string | null,
+      Email?: string | null | null,
+      Layout?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Locked__s?: boolean | null,
+      Account_Name?: {
+        id?: string | null,
+        name?: string | null,
+        Locked__s?: boolean | null
+      } | null | null,
+      $editable?: boolean | null,
+      id?: string | null,
+      $approval_state?: string | null,
+      Data_Processing_Basis?: string | null | null
+    }[] | null | null,
+    Accounts?: {
+      Phone?: string | null | null,
+      Account_Type?: string | null | null,
+      Website?: string | null | null,
+      Account_Name?: string | null,
+      $editable?: boolean | null,
+      Locked__s?: boolean | null,
+      $approval_state?: string | null,
+      id?: string | null
+    }[] | null | null,
+    preference_field_matched_value?: {
+      Contacts?: {
+        field?: {
+          api_name?: string | null,
+          field_label?: string | null,
+          unique?: boolean | null | null,
+          id?: string | null
+        } | null,
+        matched_lead_value?: string | null
+      }[] | null | null,
+      Accounts?: {
+        field?: {
+          api_name?: string | null,
+          field_label?: string | null,
+          unique?: boolean | null | null,
+          id?: string | null
+        } | null,
+        matched_lead_value?: string | null
+      }[] | null | null
+    } | null | null,
+    modules_with_multiple_layouts?: {
+      api_name?: string | null,
+      id?: string | null
+    }[] | null | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

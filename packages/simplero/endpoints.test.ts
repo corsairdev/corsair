@@ -423,7 +423,7 @@ describe('client error handling', () => {
 		expect(failure.status).toBe(401);
 		expect(failure.body).toEqual(authProblem);
 		// No personal data was sent, so this is core's error unchanged.
-		expect(failure.message).toBe('Unauthorized');
+		expect(failure.message).toBe('Unauthorized: Bad API key');
 		expect(util.inspect(error)).not.toContain(API_KEY);
 		expect(failure.message).not.toContain(API_KEY);
 	});

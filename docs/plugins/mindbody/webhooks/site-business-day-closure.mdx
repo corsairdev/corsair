@@ -1,0 +1,116 @@
+---
+title: "Mindbody webhooks: Site Business Day Closure"
+sidebarTitle: "Site Business Day Closure"
+description: "Mindbody webhooks for Site Business Day Closure: 2 events with payload and response types."
+---
+
+<Info>
+Part of the [Mindbody webhooks reference](/plugins/mindbody/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Cancelled
+
+`siteBusinessDayClosure.cancelled`
+
+Mindbody sends this event when a business removes a closed business day from their schedule. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `siteBusinessDayClosure.cancelled` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  businessDayClosureId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        siteBusinessDayClosure: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Created
+
+`siteBusinessDayClosure.created`
+
+Mindbody sends this event when a business schedules a day or date-range for which the business is closed. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `siteBusinessDayClosure.created` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  businessDayClosureId?: number | null,
+  nameClosedDay?: string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  serviceCategoriesAffectedIds?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        siteBusinessDayClosure: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

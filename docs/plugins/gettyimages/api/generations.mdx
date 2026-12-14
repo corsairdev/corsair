@@ -1,0 +1,343 @@
+---
+title: "Getty Images API: Generations"
+sidebarTitle: "Generations"
+description: "Getty Images API reference for Generations: 5 `gettyimages.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Getty Images API reference](/plugins/gettyimages/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`generations.create`
+
+Start generating images from a prompt. Requires an AI Generation product and can consume paid generation quota. Poll generations.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gettyimages.api.generations.create({
+	body: { prompt: 'Mountain landscape at sunrise', aspect_ratio: '16:9' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  aspect_ratio?: 1:1 | 3:4 | 4:3 | 9:16 | 16:9,
+  media_type?: photography | illustration,
+  mood?: black_and_white | warm | cool | natural | vivid | dramatic | bold,
+  product_id?: number | null,
+  project_code?: string | null,
+  notes?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  generation_request_id?: string | null | null
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`generations.get`
+
+Get a pending or completed image generation by request ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.gettyimages.api.generations.get({ generationRequestId: 'e01cbc87-f9cc-480b-92c4-06e9999aa968' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generationRequestId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  generation_request_id?: string | null | null
+} | {
+  generation_request_id?: string | null | null,
+  seed?: number | null | null,
+  results?: {
+    index?: number | null,
+    is_blocked?: boolean | null,
+    preview_urls?: {
+      preview_size?: any | null,
+      image_url?: any | null,
+      width?: any | null,
+      height?: any | null
+    }[] | null | null,
+    url?: string | null | null
+  }[] | null | null,
+  original_asset?: {
+    id?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getHistory
+
+`generations.getHistory`
+
+Get the recorded history of a single image generation.
+
+**Risk:** `read`
+
+```ts
+await corsair.gettyimages.api.generations.getHistory({ generationRequestId: 'e01cbc87-f9cc-480b-92c4-06e9999aa968' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generationRequestId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  generation_request_id?: string | null | null,
+  seed?: number | null | null,
+  generation_date?: string | null,
+  product_revoked_date?: string | null | null,
+  prompt?: string | null | null,
+  negative_prompt?: string | null | null,
+  product_id?: number | null,
+  notes?: string | null | null,
+  project_code?: string | null | null,
+  generation_type?: string | null,
+  generation_options?: {
+    media_type?: string | null,
+    aspect_ratio?: string | null | null,
+    mood?: string | null
+  } | null,
+  source_generation_request?: {
+    source_generation_request_id?: string | null | null,
+    source_generation_result_index?: number | null
+  } | null,
+  original_asset?: {
+    id?: string | null | null
+  } | null,
+  results?: {
+    index?: number | null,
+    is_blocked?: boolean | null,
+    preview_urls?: {
+      preview_size?: any | null,
+      image_url?: any | null,
+      width?: any | null,
+      height?: any | null
+    }[] | null | null
+  }[] | null | null,
+  user?: {
+    username?: string | null | null,
+    first_name?: string | null | null,
+    middle_name?: string | null | null,
+    last_name?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHistory
+
+`generations.listHistory`
+
+Page through AI generation history for the authenticated account.
+
+**Risk:** `read`
+
+```ts
+await corsair.gettyimages.api.generations.listHistory({ page: 1, page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_start` | `string` | No | — |
+| `date_end` | `string` | No | — |
+| `media_type` | `photography \| illustration` | No | — |
+| `page_size` | `number` | No | — |
+| `page` | `number` | No | — |
+| `product_ids` | `number[]` | No | — |
+| `company_generations` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  generations?: {
+    generation_request_id?: string | null | null,
+    seed?: number | null | null,
+    generation_date?: string | null,
+    product_revoked_date?: string | null | null,
+    prompt?: string | null | null,
+    negative_prompt?: string | null | null,
+    product_id?: number | null,
+    notes?: string | null | null,
+    project_code?: string | null | null,
+    generation_type?: string | null,
+    generation_options?: {
+      media_type?: string | null,
+      aspect_ratio?: string | null | null,
+      mood?: string | null
+    } | null,
+    source_generation_request?: {
+      source_generation_request_id?: string | null | null,
+      source_generation_result_index?: number | null
+    } | null,
+    original_asset?: {
+      id?: string | null | null
+    } | null,
+    results?: {
+      index?: any | null,
+      is_blocked?: any | null,
+      preview_urls?: any | null
+    }[] | null | null,
+    user?: {
+      username?: string | null | null,
+      first_name?: string | null | null,
+      middle_name?: string | null | null,
+      last_name?: string | null | null
+    } | null
+  }[] | null | null,
+  result_count?: number | null
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSizes
+
+`generations.listSizes`
+
+Read download size options for an image in a completed generation.
+
+**Risk:** `read`
+
+```ts
+await corsair.gettyimages.api.generations.listSizes({ generationRequestId: 'e01cbc87-f9cc-480b-92c4-06e9999aa968', index: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generationRequestId` | `string` | Yes | — |
+| `index` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  download_sizes?: {
+    size_name?: string | null | null,
+    height?: number | null,
+    width?: number | null
+  }[] | null | null
+} | {
+  ok: true,
+  status: number,
+  body: any
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

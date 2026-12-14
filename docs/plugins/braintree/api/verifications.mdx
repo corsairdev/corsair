@@ -1,0 +1,128 @@
+---
+title: "Braintree API: Verifications"
+sidebarTitle: "Verifications"
+description: "Braintree API reference for Verifications: 1 `braintree.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`verifications.list`
+
+A paginated list of verifications that match the VerificationSearchInput.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.verifications.list({
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for searching for verifications. |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    in?: string[]
+  },
+  status?: {
+    is?: FAILED | GATEWAY_REJECTED | PENDING | PROCESSOR_DECLINED | VERIFIED | VERIFYING,
+    in?: (FAILED | GATEWAY_REJECTED | PENDING | PROCESSOR_DECLINED | VERIFIED | VERIFYING)[]
+  },
+  createdAt?: {
+    greaterThanOrEqualTo?: any,
+    lessThanOrEqualTo?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  paymentMethodSnapshot?: {
+    __typename?: string | null
+  } | null,
+  paymentMethod?: {
+    id?: string | null,
+    legacyId?: string | null,
+    usage?: string | null,
+    createdAt?: any | null
+  } | null,
+  merchantAccountId?: string | null,
+  status?: string | null,
+  processorResponse?: {
+    legacyCode?: string | null,
+    message?: string | null,
+    cvvResponse?: string | null,
+    avsPostalCodeResponse?: string | null,
+    avsStreetAddressResponse?: string | null,
+    additionalInformation?: string | null,
+    mastercardTransactionLinkId?: string | null
+  } | null,
+  networkResponse?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  createdAt?: any | null,
+  gatewayRejectionReason?: string | null,
+  riskData?: {
+    id?: string | null,
+    decision?: string | null,
+    decisionReasons?: string[] | null,
+    deviceDataCaptured?: boolean | null,
+    fraudServiceProvider?: string | null,
+    score?: number | null
+  } | null,
+  paymentMethodVerificationDetails?: {
+    __typename?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

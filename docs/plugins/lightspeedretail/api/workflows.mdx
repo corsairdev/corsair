@@ -1,0 +1,541 @@
+---
+title: "Lightspeed Retail API: Workflows"
+sidebarTitle: "Workflows"
+description: "Lightspeed Retail API reference for Workflows: 12 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomFields
+
+`workflows.createCustomFields`
+
+Define a new custom field. Lightspeed Retail POST /api/2026-10/workflows/custom_fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.workflows.createCustomFields({
+	entity: 'sale',
+	name: 'choco',
+	title: 'My Custom Field',
+	type: 'string',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `editable_in_ui` | `boolean` | No | Should this custom field be editable in the UI. |
+| `entity` | `sale \| line_item \| customer \| product` | Yes | The type of entity. |
+| `name` | `string` | Yes | — |
+| `print_on_receipt` | `boolean` | No | Should this custom field be printed on receipts. |
+| `title` | `string` | Yes | — |
+| `type` | `string \| integer \| boolean \| date \| product_id \| qrcode \| string_array` | Yes | The type of the value to be stored using this custom field. |
+| `visible_in_ui` | `boolean` | No | Should this custom field be visible in the UI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The type, name, and configuration of a custom field. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  editable_in_ui?: boolean | null,
+  entity?: string | null,
+  id?: string | null,
+  name?: string | null,
+  title?: string | null,
+  type?: string | null,
+  visible_in_ui?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomFieldsValues
+
+`workflows.createCustomFieldsValues`
+
+Set new custom field values. Lightspeed Retail POST /api/2026-10/workflows/custom_fields/values.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.workflows.createCustomFieldsValues({
+	entity: 'sale',
+	entity_id: 'a68c73a8-9767-5ee6-a08a-ff903ea9153b',
+	values: [{ name: 'choco', string_value: 'spec-test-value' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `sale \| line_item \| customer \| product` | Yes | The entity type. |
+| `entity_id` | `string` | Yes | The ID of entity. |
+| `values` | `object[]` | Yes | The values. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  boolean_value?: boolean,
+  integer_value?: number,
+  name: string,
+  string_value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Custom Field Values. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  boolean_value?: boolean | null,
+  definition_id?: string | null,
+  integer_value?: number | null,
+  name?: string | null,
+  string_value?: string | null,
+  title?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRemoteRules
+
+`workflows.createRemoteRules`
+
+Create remote rule. Lightspeed Retail POST /api/2026-10/workflows/remote_rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.workflows.createRemoteRules({ url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The configuration of a remote business rule. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  oauth_application_id?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRules
+
+`workflows.createRules`
+
+Create rule. Lightspeed Retail POST /api/2026-10/workflows/rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.workflows.createRules({ event_type: 'sale.ready_for_payment', remote_rule_id: '1239349157873029120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `sale.ready_for_payment \| sale.line_items.added \| sale.customer.changed \| sale.created \| sale.updated` | Yes | — |
+| `remote_rule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  event_type?: string | null,
+  id?: string | null,
+  remote_rule_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCustomFields
+
+`workflows.deleteCustomFields`
+
+Delete a custom field. Lightspeed Retail DELETE /api/2026-10/workflows/custom_fields/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.workflows.deleteCustomFields({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the custom field that you want deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lightspeed Retail accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRemoteRules
+
+`workflows.deleteRemoteRules`
+
+Delete a remote rule. Lightspeed Retail DELETE /api/2026-10/workflows/remote_rules/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.workflows.deleteRemoteRules({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the remote business rules that you want deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lightspeed Retail accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRules
+
+`workflows.deleteRules`
+
+Delete a business rule. Lightspeed Retail DELETE /api/2026-10/workflows/rules/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.workflows.deleteRules({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the business rules that you want deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lightspeed Retail accepted the call; it answered with no body. |
+
+
+
+---
+
+## listCustomFields
+
+`workflows.listCustomFields`
+
+List custom field definitions. Lightspeed Retail GET /api/2026-10/workflows/custom_fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.workflows.listCustomFields({ entity: 'sale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `sale \| line_item \| customer \| product` | Yes | The entity type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Custom Field Definitions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  editable_in_ui?: boolean | null,
+  entity?: string | null,
+  id?: string | null,
+  name?: string | null,
+  title?: string | null,
+  type?: string | null,
+  visible_in_ui?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFieldsValues
+
+`workflows.listCustomFieldsValues`
+
+List custom field values. Lightspeed Retail GET /api/2026-10/workflows/custom_fields/values.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.workflows.listCustomFieldsValues({ entity: 'sale', entity_id: 'a68c73a8-9767-5ee6-a08a-ff903ea9153b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `sale \| line_item \| customer \| product` | Yes | The entity type. |
+| `entity_id` | `string` | Yes | The entity ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Custom Field Values. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  boolean_value?: boolean | null,
+  definition_id?: string | null,
+  integer_value?: number | null,
+  name?: string | null,
+  string_value?: string | null,
+  title?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRemoteRules
+
+`workflows.listRemoteRules`
+
+List remote rules. Lightspeed Retail GET /api/2026-10/workflows/remote_rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.workflows.listRemoteRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  oauth_application_id?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRules
+
+`workflows.listRules`
+
+List rules. Lightspeed Retail GET /api/2026-10/workflows/rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.workflows.listRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  event_type?: string | null,
+  id?: string | null,
+  remote_rule_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomFields
+
+`workflows.updateCustomFields`
+
+Update a custom field. Lightspeed Retail PUT /api/2026-10/workflows/custom_fields/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.workflows.updateCustomFields({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the custom field that you want to update. |
+| `editable_in_ui` | `boolean` | No | Should this custom field be editable in the UI. |
+| `print_on_receipt` | `boolean` | No | Should this custom field be printed on receipts. |
+| `title` | `string` | No | — |
+| `visible_in_ui` | `boolean` | No | Should this custom field be visible in the UI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The type, name, and configuration of a custom field. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  editable_in_ui?: boolean | null,
+  entity?: string | null,
+  id?: string | null,
+  name?: string | null,
+  title?: string | null,
+  type?: string | null,
+  visible_in_ui?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

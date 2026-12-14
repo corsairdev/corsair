@@ -1,0 +1,1319 @@
+---
+title: "TwittrAPI API: Monitors"
+sidebarTitle: "Monitors"
+description: "TwittrAPI API reference for Monitors: 13 `twittrapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TwittrAPI API reference](/plugins/twittrapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAccounts
+
+`monitors.addAccounts`
+
+Watch X accounts for new tweets (up to 100 per request)
+
+**Risk:** `write`
+
+```ts
+await corsair.twittrapi.api.monitors.addAccounts({ usernames: ['XDevelopers'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | Single handle to watch |
+| `userId` | `string` | No | Single numeric user ID to watch |
+| `usernames` | `string[]` | No | Handles to watch, up to 100 per request |
+| `userIds` | `string[]` | No | Numeric user IDs to watch, up to 100 per request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `plan` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  input: string,
+  userId?: string,
+  username?: string,
+  status?: string,
+  error?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  planId?: string,
+  maxAccounts?: number,
+  usedAccounts?: number,
+  latencyClass?: string,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWebhook
+
+`monitors.createWebhook`
+
+Add a webhook for watched-account tweet events
+
+**Risk:** `write`
+
+```ts
+await corsair.twittrapi.api.monitors.createWebhook({ url: 'https://example.com/hooks/twittrapi', label: 'Production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Public https URL, no redirects |
+| `label` | `string` | No | — |
+| `accounts` | `string[] \| null` | No | X user IDs to forward. Null (default) = all watched accounts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id: number,
+  url: string,
+  label?: string | null,
+  accounts?: string[] | null,
+  secret?: string,
+  active: boolean,
+  failureCount?: number,
+  disabledAt?: string | null,
+  disabledReason?: string | null,
+  lastSuccessAt?: string | null,
+  lastFailureAt?: string | null,
+  createdAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteWebhook
+
+`monitors.deleteWebhook`
+
+Remove an account-monitoring webhook
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twittrapi.api.monitors.deleteWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getDeliveries
+
+`monitors.getDeliveries`
+
+Show latest monitor events with delivery status
+
+**Risk:** `read`
+
+```ts
+await corsair.twittrapi.api.monitors.getDeliveries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  monitoredUserId: string,
+  tweetId: string,
+  tweetCreatedAt: string,
+  detectedAt: string,
+  tweet?: {
+    id: string,
+    url: string,
+    text: string,
+    createdAt: string | null,
+    lang: string | null,
+    author: {
+      id: string,
+      username: string,
+      name: string,
+      description: string,
+      location: string,
+      url: string | null,
+      createdAt: string | null,
+      avatarUrl: string | null,
+      bannerUrl: string | null,
+      verified: boolean,
+      verifiedType: string | null,
+      protected: boolean,
+      counts: {
+        followers: number,
+        following: number,
+        tweets: number,
+        likes: number,
+        media: number,
+        listed: number
+      },
+      pinnedTweetIds: string[],
+      isAutomated: boolean
+    } | null,
+    counts: {
+      likes: number,
+      retweets: number,
+      replies: number,
+      quotes: number,
+      bookmarks: number,
+      views: number | null
+    },
+    media: {
+      type: string,
+      url: string,
+      previewUrl: string,
+      width: number,
+      height: number,
+      altText: string | null,
+      durationMs: number | null
+    }[],
+    urls: string[],
+    hashtags: string[],
+    mentions: {
+      id: string,
+      username: string
+    }[],
+    replyTo: {
+      tweetId: string,
+      userId: string,
+      username: string
+    } | null,
+    conversationId: string | null,
+    isPinned: boolean,
+    source: string | null,
+    quoted?: {
+      id: string,
+      url: string,
+      text: string,
+      createdAt: string | null,
+      lang: string | null,
+      author: {
+        id: string,
+        username: string,
+        name: string,
+        description: string,
+        location: string,
+        url: string | null,
+        createdAt: string | null,
+        avatarUrl: string | null,
+        bannerUrl: string | null,
+        verified: boolean,
+        verifiedType: string | null,
+        protected: boolean,
+        counts: {
+          followers: number,
+          following: number,
+          tweets: number,
+          likes: number,
+          media: number,
+          listed: number
+        },
+        pinnedTweetIds: string[],
+        isAutomated: boolean
+      } | null,
+      counts: {
+        likes: number,
+        retweets: number,
+        replies: number,
+        quotes: number,
+        bookmarks: number,
+        views: number | null
+      },
+      media: {
+        type: string,
+        url: string,
+        previewUrl: string,
+        width: number,
+        height: number,
+        altText: string | null,
+        durationMs: number | null
+      }[],
+      urls: string[],
+      hashtags: string[],
+      mentions: {
+        id: string,
+        username: string
+      }[],
+      replyTo: {
+        tweetId: string,
+        userId: string,
+        username: string
+      } | null,
+      conversationId: string | null,
+      isPinned: boolean,
+      source: string | null,
+      quoted?: (recursive) | {
+        id: string,
+        unavailable: true
+      } | null,
+      retweetOf?: {
+        id: string,
+        url: string,
+        text: string,
+        createdAt: string | null,
+        lang: string | null,
+        author: {
+          id: string,
+          username: string,
+          name: string,
+          description: string,
+          location: string,
+          url: string | null,
+          createdAt: string | null,
+          avatarUrl: string | null,
+          bannerUrl: string | null,
+          verified: boolean,
+          verifiedType: string | null,
+          protected: boolean,
+          counts: {
+            followers: number,
+            following: number,
+            tweets: number,
+            likes: number,
+            media: number,
+            listed: number
+          },
+          pinnedTweetIds: string[],
+          isAutomated: boolean
+        } | null,
+        counts: {
+          likes: number,
+          retweets: number,
+          replies: number,
+          quotes: number,
+          bookmarks: number,
+          views: number | null
+        },
+        media: {
+          type: string,
+          url: string,
+          previewUrl: string,
+          width: number,
+          height: number,
+          altText: string | null,
+          durationMs: number | null
+        }[],
+        urls: string[],
+        hashtags: string[],
+        mentions: {
+          id: string,
+          username: string
+        }[],
+        replyTo: {
+          tweetId: string,
+          userId: string,
+          username: string
+        } | null,
+        conversationId: string | null,
+        isPinned: boolean,
+        source: string | null,
+        quoted?: (recursive) | {
+          id: string,
+          unavailable: true
+        } | null,
+        retweetOf?: (recursive) | null
+      } | null
+    } | {
+      id: string,
+      unavailable: true
+    } | null,
+    retweetOf?: {
+      id: string,
+      url: string,
+      text: string,
+      createdAt: string | null,
+      lang: string | null,
+      author: {
+        id: string,
+        username: string,
+        name: string,
+        description: string,
+        location: string,
+        url: string | null,
+        createdAt: string | null,
+        avatarUrl: string | null,
+        bannerUrl: string | null,
+        verified: boolean,
+        verifiedType: string | null,
+        protected: boolean,
+        counts: {
+          followers: number,
+          following: number,
+          tweets: number,
+          likes: number,
+          media: number,
+          listed: number
+        },
+        pinnedTweetIds: string[],
+        isAutomated: boolean
+      } | null,
+      counts: {
+        likes: number,
+        retweets: number,
+        replies: number,
+        quotes: number,
+        bookmarks: number,
+        views: number | null
+      },
+      media: {
+        type: string,
+        url: string,
+        previewUrl: string,
+        width: number,
+        height: number,
+        altText: string | null,
+        durationMs: number | null
+      }[],
+      urls: string[],
+      hashtags: string[],
+      mentions: {
+        id: string,
+        username: string
+      }[],
+      replyTo: {
+        tweetId: string,
+        userId: string,
+        username: string
+      } | null,
+      conversationId: string | null,
+      isPinned: boolean,
+      source: string | null,
+      quoted?: {
+        id: string,
+        url: string,
+        text: string,
+        createdAt: string | null,
+        lang: string | null,
+        author: {
+          id: string,
+          username: string,
+          name: string,
+          description: string,
+          location: string,
+          url: string | null,
+          createdAt: string | null,
+          avatarUrl: string | null,
+          bannerUrl: string | null,
+          verified: boolean,
+          verifiedType: string | null,
+          protected: boolean,
+          counts: {
+            followers: number,
+            following: number,
+            tweets: number,
+            likes: number,
+            media: number,
+            listed: number
+          },
+          pinnedTweetIds: string[],
+          isAutomated: boolean
+        } | null,
+        counts: {
+          likes: number,
+          retweets: number,
+          replies: number,
+          quotes: number,
+          bookmarks: number,
+          views: number | null
+        },
+        media: {
+          type: string,
+          url: string,
+          previewUrl: string,
+          width: number,
+          height: number,
+          altText: string | null,
+          durationMs: number | null
+        }[],
+        urls: string[],
+        hashtags: string[],
+        mentions: {
+          id: string,
+          username: string
+        }[],
+        replyTo: {
+          tweetId: string,
+          userId: string,
+          username: string
+        } | null,
+        conversationId: string | null,
+        isPinned: boolean,
+        source: string | null,
+        quoted?: (recursive) | {
+          id: string,
+          unavailable: true
+        } | null,
+        retweetOf?: (recursive) | null
+      } | {
+        id: string,
+        unavailable: true
+      } | null,
+      retweetOf?: (recursive) | null
+    } | null
+  },
+  webhookId?: string | number,
+  status?: string,
+  attempts?: number,
+  deliveredAt?: string | null,
+  lastError?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEvents
+
+`monitors.getEvents`
+
+Pull monitor events after an event ID (7-day retention)
+
+**Risk:** `read`
+
+```ts
+await corsair.twittrapi.api.monitors.getEvents({ since: '1849203', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | Event ID (exclusive) or RFC 3339 time. Oldest kept events when omitted |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextSince` | `string` | No | — |
+| `hasMore` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event: string,
+  id: string,
+  monitoredUserId: string,
+  tweetId: string,
+  tweetCreatedAt: string,
+  detectedAt: string,
+  tweet?: {
+    id: string,
+    url: string,
+    text: string,
+    createdAt: string | null,
+    lang: string | null,
+    author: {
+      id: string,
+      username: string,
+      name: string,
+      description: string,
+      location: string,
+      url: string | null,
+      createdAt: string | null,
+      avatarUrl: string | null,
+      bannerUrl: string | null,
+      verified: boolean,
+      verifiedType: string | null,
+      protected: boolean,
+      counts: {
+        followers: number,
+        following: number,
+        tweets: number,
+        likes: number,
+        media: number,
+        listed: number
+      },
+      pinnedTweetIds: string[],
+      isAutomated: boolean
+    } | null,
+    counts: {
+      likes: number,
+      retweets: number,
+      replies: number,
+      quotes: number,
+      bookmarks: number,
+      views: number | null
+    },
+    media: {
+      type: string,
+      url: string,
+      previewUrl: string,
+      width: number,
+      height: number,
+      altText: string | null,
+      durationMs: number | null
+    }[],
+    urls: string[],
+    hashtags: string[],
+    mentions: {
+      id: string,
+      username: string
+    }[],
+    replyTo: {
+      tweetId: string,
+      userId: string,
+      username: string
+    } | null,
+    conversationId: string | null,
+    isPinned: boolean,
+    source: string | null,
+    quoted?: {
+      id: string,
+      url: string,
+      text: string,
+      createdAt: string | null,
+      lang: string | null,
+      author: {
+        id: string,
+        username: string,
+        name: string,
+        description: string,
+        location: string,
+        url: string | null,
+        createdAt: string | null,
+        avatarUrl: string | null,
+        bannerUrl: string | null,
+        verified: boolean,
+        verifiedType: string | null,
+        protected: boolean,
+        counts: {
+          followers: number,
+          following: number,
+          tweets: number,
+          likes: number,
+          media: number,
+          listed: number
+        },
+        pinnedTweetIds: string[],
+        isAutomated: boolean
+      } | null,
+      counts: {
+        likes: number,
+        retweets: number,
+        replies: number,
+        quotes: number,
+        bookmarks: number,
+        views: number | null
+      },
+      media: {
+        type: string,
+        url: string,
+        previewUrl: string,
+        width: number,
+        height: number,
+        altText: string | null,
+        durationMs: number | null
+      }[],
+      urls: string[],
+      hashtags: string[],
+      mentions: {
+        id: string,
+        username: string
+      }[],
+      replyTo: {
+        tweetId: string,
+        userId: string,
+        username: string
+      } | null,
+      conversationId: string | null,
+      isPinned: boolean,
+      source: string | null,
+      quoted?: (recursive) | {
+        id: string,
+        unavailable: true
+      } | null,
+      retweetOf?: {
+        id: string,
+        url: string,
+        text: string,
+        createdAt: string | null,
+        lang: string | null,
+        author: {
+          id: string,
+          username: string,
+          name: string,
+          description: string,
+          location: string,
+          url: string | null,
+          createdAt: string | null,
+          avatarUrl: string | null,
+          bannerUrl: string | null,
+          verified: boolean,
+          verifiedType: string | null,
+          protected: boolean,
+          counts: {
+            followers: number,
+            following: number,
+            tweets: number,
+            likes: number,
+            media: number,
+            listed: number
+          },
+          pinnedTweetIds: string[],
+          isAutomated: boolean
+        } | null,
+        counts: {
+          likes: number,
+          retweets: number,
+          replies: number,
+          quotes: number,
+          bookmarks: number,
+          views: number | null
+        },
+        media: {
+          type: string,
+          url: string,
+          previewUrl: string,
+          width: number,
+          height: number,
+          altText: string | null,
+          durationMs: number | null
+        }[],
+        urls: string[],
+        hashtags: string[],
+        mentions: {
+          id: string,
+          username: string
+        }[],
+        replyTo: {
+          tweetId: string,
+          userId: string,
+          username: string
+        } | null,
+        conversationId: string | null,
+        isPinned: boolean,
+        source: string | null,
+        quoted?: (recursive) | {
+          id: string,
+          unavailable: true
+        } | null,
+        retweetOf?: (recursive) | null
+      } | null
+    } | {
+      id: string,
+      unavailable: true
+    } | null,
+    retweetOf?: {
+      id: string,
+      url: string,
+      text: string,
+      createdAt: string | null,
+      lang: string | null,
+      author: {
+        id: string,
+        username: string,
+        name: string,
+        description: string,
+        location: string,
+        url: string | null,
+        createdAt: string | null,
+        avatarUrl: string | null,
+        bannerUrl: string | null,
+        verified: boolean,
+        verifiedType: string | null,
+        protected: boolean,
+        counts: {
+          followers: number,
+          following: number,
+          tweets: number,
+          likes: number,
+          media: number,
+          listed: number
+        },
+        pinnedTweetIds: string[],
+        isAutomated: boolean
+      } | null,
+      counts: {
+        likes: number,
+        retweets: number,
+        replies: number,
+        quotes: number,
+        bookmarks: number,
+        views: number | null
+      },
+      media: {
+        type: string,
+        url: string,
+        previewUrl: string,
+        width: number,
+        height: number,
+        altText: string | null,
+        durationMs: number | null
+      }[],
+      urls: string[],
+      hashtags: string[],
+      mentions: {
+        id: string,
+        username: string
+      }[],
+      replyTo: {
+        tweetId: string,
+        userId: string,
+        username: string
+      } | null,
+      conversationId: string | null,
+      isPinned: boolean,
+      source: string | null,
+      quoted?: {
+        id: string,
+        url: string,
+        text: string,
+        createdAt: string | null,
+        lang: string | null,
+        author: {
+          id: string,
+          username: string,
+          name: string,
+          description: string,
+          location: string,
+          url: string | null,
+          createdAt: string | null,
+          avatarUrl: string | null,
+          bannerUrl: string | null,
+          verified: boolean,
+          verifiedType: string | null,
+          protected: boolean,
+          counts: {
+            followers: number,
+            following: number,
+            tweets: number,
+            likes: number,
+            media: number,
+            listed: number
+          },
+          pinnedTweetIds: string[],
+          isAutomated: boolean
+        } | null,
+        counts: {
+          likes: number,
+          retweets: number,
+          replies: number,
+          quotes: number,
+          bookmarks: number,
+          views: number | null
+        },
+        media: {
+          type: string,
+          url: string,
+          previewUrl: string,
+          width: number,
+          height: number,
+          altText: string | null,
+          durationMs: number | null
+        }[],
+        urls: string[],
+        hashtags: string[],
+        mentions: {
+          id: string,
+          username: string
+        }[],
+        replyTo: {
+          tweetId: string,
+          userId: string,
+          username: string
+        } | null,
+        conversationId: string | null,
+        isPinned: boolean,
+        source: string | null,
+        quoted?: (recursive) | {
+          id: string,
+          unavailable: true
+        } | null,
+        retweetOf?: (recursive) | null
+      } | {
+        id: string,
+        unavailable: true
+      } | null,
+      retweetOf?: (recursive) | null
+    } | null
+  },
+  status?: string,
+  attempts?: number,
+  deliveredAt?: string | null,
+  lastError?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlan
+
+`monitors.getPlan`
+
+Get the account-monitoring plan and webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.twittrapi.api.monitors.getPlan({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object` | No | — |
+| `webhooks` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  planId?: string,
+  maxAccounts?: number,
+  usedAccounts?: number,
+  latencyClass?: string,
+  status?: string
+}
+```
+</Accordion>
+
+<Accordion title="webhooks full type">
+
+```text
+{
+  id: number,
+  url: string,
+  label?: string | null,
+  accounts?: string[] | null,
+  secret?: string,
+  active: boolean,
+  failureCount?: number,
+  disabledAt?: string | null,
+  disabledReason?: string | null,
+  lastSuccessAt?: string | null,
+  lastFailureAt?: string | null,
+  createdAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWebhook
+
+`monitors.getWebhook`
+
+Get one account-monitoring webhook
+
+**Risk:** `read`
+
+```ts
+await corsair.twittrapi.api.monitors.getWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id: number,
+  url: string,
+  label?: string | null,
+  accounts?: string[] | null,
+  secret?: string,
+  active: boolean,
+  failureCount?: number,
+  disabledAt?: string | null,
+  disabledReason?: string | null,
+  lastSuccessAt?: string | null,
+  lastFailureAt?: string | null,
+  createdAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccounts
+
+`monitors.listAccounts`
+
+List watched X accounts and plan usage
+
+**Risk:** `read`
+
+```ts
+await corsair.twittrapi.api.monitors.listAccounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `plan` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId: string,
+  username: string,
+  state: string,
+  stage?: string,
+  latencyClass?: string,
+  subscribedAt?: string,
+  monitoringSince?: string | null,
+  filters?: {
+    replies: boolean,
+    retweets: boolean,
+    quotes: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  planId?: string,
+  maxAccounts?: number,
+  usedAccounts?: number,
+  latencyClass?: string,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebhooks
+
+`monitors.listWebhooks`
+
+List account-monitoring webhooks, oldest first
+
+**Risk:** `read`
+
+```ts
+await corsair.twittrapi.api.monitors.listWebhooks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  url: string,
+  label?: string | null,
+  accounts?: string[] | null,
+  secret?: string,
+  active: boolean,
+  failureCount?: number,
+  disabledAt?: string | null,
+  disabledReason?: string | null,
+  lastSuccessAt?: string | null,
+  lastFailureAt?: string | null,
+  createdAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAccount
+
+`monitors.removeAccount`
+
+Stop watching an X account
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twittrapi.api.monitors.removeAccount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usernameOrId` | `string` | Yes | Watched handle or numeric user ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## testWebhook
+
+`monitors.testWebhook`
+
+Send a signed test event to a webhook
+
+**Risk:** `write`
+
+```ts
+await corsair.twittrapi.api.monitors.testWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `statusCode` | `number` | No | — |
+| `latencyMs` | `number` | No | — |
+| `error` | `string` | No | — |
+
+
+
+---
+
+## updateAccount
+
+`monitors.updateAccount`
+
+Change a watched account's reply/retweet/quote filters
+
+**Risk:** `write`
+
+```ts
+await corsair.twittrapi.api.monitors.updateAccount({ usernameOrId: 'XDevelopers', filters: { replies: false } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usernameOrId` | `string` | Yes | Watched handle or numeric user ID |
+| `filters` | `object` | Yes | Reply/retweet/quote filters. Omitted fields keep their value |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  replies?: boolean,
+  retweets?: boolean,
+  quotes?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userId: string,
+  username: string,
+  state: string,
+  stage?: string,
+  latencyClass?: string,
+  subscribedAt?: string,
+  monitoringSince?: string | null,
+  filters?: {
+    replies: boolean,
+    retweets: boolean,
+    quotes: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWebhook
+
+`monitors.updateWebhook`
+
+Change a webhook URL, filter, secret, or active flag
+
+**Risk:** `write`
+
+```ts
+await corsair.twittrapi.api.monitors.updateWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string \| number` | Yes | Webhook ID |
+| `url` | `string` | No | — |
+| `label` | `string` | No | — |
+| `accounts` | `string[] \| null` | No | — |
+| `rotateSecret` | `boolean` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id: number,
+  url: string,
+  label?: string | null,
+  accounts?: string[] | null,
+  secret?: string,
+  active: boolean,
+  failureCount?: number,
+  disabledAt?: string | null,
+  disabledReason?: string | null,
+  lastSuccessAt?: string | null,
+  lastFailureAt?: string | null,
+  createdAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,357 @@
+---
+title: "Spendesk API: Requests"
+sidebarTitle: "Requests"
+description: "Spendesk API reference for Requests: 2 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`requests.get`
+
+Allowed Scopes: `experimental:request:read` Returns a single request by ID. Only card, purchase order, invoice, credit note, travel and claim requests are returned: `single_purchase`, `subscription`, `subscription_increase`, `multi_use_card`, `multi_use_card_top_up`, `multi_use_card_end_date_change`, `card_load`, `purchase_order`, `invoice`, `credit_note`, `travel_budget`, `travel_booking`, `expense`, `mileage_allowance` or `per_diem_allowance`. A `purchase_order` request returns 404 unless the token also holds the `experimental:purchase-order:read` scope, and an `invoice` or `credit_note` request unless it holds the `experimental:invoice:read` scope. A claim returns 404 when it is a draft, incomplete or paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.requests.get({ requestId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withApproval` | `boolean` | No | Include the `approval` object on the returned request. |
+| `requestId` | `string` | Yes | The ID of the request to retrieve. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amountToReimburse?: {
+      amount?: number | null,
+      currency?: string | null,
+      precision?: number | null
+    } | null | null,
+    appUrl?: string | null,
+    approval?: {
+      autoApprovalReason?: string | null | null,
+      isAutoApproved?: boolean | null,
+      steps?: {
+        approvers?: {
+          actingUserId?: string | null | null,
+          isDelegated?: boolean | null,
+          type?: string | null,
+          userId?: string | null
+        }[] | null,
+        decision?: {
+          at?: string | null,
+          byUserId?: string | null,
+          reason?: string | null | null
+        } | null | null,
+        state?: string | null
+      }[] | null
+    } | null,
+    cardLoadRequestData?: {
+      amount?: number | null,
+      availableAfter?: number | null,
+      availableBefore?: number | null,
+      byUserId?: string | null,
+      cardId?: string | null,
+      companyId?: string | null,
+      createdAt?: string | null,
+      deletedAt?: string | null | null,
+      description?: string | null | null,
+      id?: string | null,
+      organisationId?: string | null,
+      requestId?: string | null,
+      updatedAt?: string | null
+    } | null | null,
+    companyId?: string | null,
+    controllerReview?: {
+      at?: string | null | null,
+      byUserId?: string | null,
+      decision?: string | null,
+      reason?: string | null | null
+    } | null | null,
+    costCentreId?: string | null | null,
+    createdAt?: string | null,
+    creditNoteRequestData?: {
+      creditNoteNumber?: string | null,
+      invoiceId?: string | null
+    } | null | null,
+    currency?: string | null | null,
+    description?: string | null | null,
+    expenseCategory?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    expenseDate?: string | null | null,
+    hasReceipt?: boolean | null | null,
+    id?: string | null,
+    invoiceRequestData?: {
+      dueDate?: string | null | null,
+      invoiceId?: string | null,
+      invoiceNumber?: string | null | null
+    } | null | null,
+    mileageAllowanceRequestData?: {
+      distance?: number | null,
+      distanceUnit?: string | null
+    } | null | null,
+    multiUseCardEndDateChangeRequestData?: {
+      companyId?: string | null,
+      id?: string | null,
+      multiUseCardId?: string | null,
+      newEndDate?: string | null,
+      previousEndDate?: string | null,
+      requestId?: string | null
+    } | null | null,
+    multiUseCardTopUpRequestData?: {
+      companyId?: string | null,
+      id?: string | null,
+      multiUseCardId?: string | null,
+      previousAmount?: number | null,
+      requestId?: string | null
+    } | null | null,
+    perDiemAllowanceRequestData?: {
+      days?: number | null,
+      mealsProvided?: {
+        breakfast?: number | null,
+        dinner?: number | null,
+        lunch?: number | null
+      } | null
+    } | null | null,
+    purchaseOrderRequestData?: {
+      endDate?: string | null | null,
+      netAmount?: {
+        amount?: number | null,
+        currency?: string | null,
+        precision?: number | null
+      } | null | null,
+      purchaseOrderId?: string | null | null,
+      startDate?: string | null | null
+    } | null,
+    requestedAmount?: number | null | null,
+    requesterId?: string | null | null,
+    state?: string | null,
+    subscriptionIncreaseRequestData?: {
+      subscriptionId?: string | null
+    } | null | null,
+    supplierId?: string | null | null,
+    teamId?: string | null | null,
+    travelBookingRequestData?: {
+      tripId?: string | null
+    } | null | null,
+    travelBudgetRequestData?: {
+      endDate?: string | null,
+      multiUseCardId?: string | null | null,
+      startDate?: string | null
+    } | null | null,
+    type?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`requests.list`
+
+Allowed Scopes: `experimental:request:read` Returns card, purchase order, invoice, credit note, travel and claim requests for the authenticated company. Only these request types are listed: `single_purchase`, `subscription`, `subscription_increase`, `multi_use_card`, `multi_use_card_top_up`, `multi_use_card_end_date_change`, `card_load`, `purchase_order`, `invoice`, `credit_note`, `travel_budget`, `travel_booking`, `expense`, `mileage_allowance` and `per_diem_allowance`. `subscription_increase`, `purchase_order`, `invoice`, `credit_note`, `travel_budget` and `travel_booking` requests are returned only when `type` is set to that type, as their amount is the new budget of a subscription, a commitment to a supplier, a supplier document or a trip, not card spend. `purchase_order` requests also need the `experimental:purchase-order:read` scope, and `invoice` and `credit_note` requests the `experimental:invoice:read` scope: without it, none are returned. Drafts, incomplete and paid claims (`expense`, `mileage_allowance` and `per_diem_allowance`) are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.requests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `type` | `single_purchase \| subscription \| subscription_increase \| multi_use_card \| multi_use_card_top_up \| multi_use_card_end_date_change \| card_load \| purchase_order \| invoice \| credit_note \| travel_budget \| travel_booking \| expense \| mileage_allowance \| per_diem_allowance` | No | Filter by request type. Without it, every listed type except `subscription_increase`, `purchase_order`, `invoice`, `credit_note`, `travel_budget` and `travel_booking` is returned. |
+| `state` | `pending \| approved \| refused \| expired \| cancelled \| incomplete \| draft \| rejected_by_controller \| supplier_disputed` | No | Filter by request state. |
+| `reviewed` | `boolean` | No | Filters claims (`expense`, `mileage_allowance`, `per_diem_allowance`) only, so combine it with a claim `type`: other types never match it. `true` keeps the claims a controller reviewed, `false` the others. |
+| `expenseCategoryId` | `string` | No | Filters claims (`expense`, `mileage_allowance`, `per_diem_allowance`) only, so combine it with a claim `type`: other types never match it. Keeps the claims coded to this expense category (the `expenseCategory.id` returned). |
+| `expenseDateFrom` | `string` | No | Keeps the expenses dated on or after this day (YYYY-MM-DD, UTC, the `expenseDate` returned). Only `expense` requests have a filterable expense date, so `type` must be `expense` alone: any other `type`, or no `type`, answers 400. |
+| `expenseDateTo` | `string` | No | Keeps the expenses dated on or before this day (YYYY-MM-DD, UTC, included). Same rule as `expenseDateFrom`; a day earlier than `expenseDateFrom` answers 400. |
+| `requesterId` | `string` | No | Filter by requester user ID. |
+| `teamId` | `string` | No | Keeps the requests of this team (the `teamId` returned). |
+| `costCentreId` | `string` | No | Keeps the requests of this cost centre (the `costCentreId` returned). |
+| `supplierId` | `string` | No | Filter by supplier ID. |
+| `createdAfter` | `string` | No | Return requests created on or after this date (YYYY-MM-DD, UTC). |
+| `createdBefore` | `string` | No | Return requests created on or before this date (YYYY-MM-DD, UTC). |
+| `minAmount` | `number` | No | Filter by minimum requested amount, in major units. Compared against the request's amount converted to the company's functional currency using stored exchange rates. |
+| `maxAmount` | `number` | No | Filter by maximum requested amount, in major units. Compared against the request's amount converted to the company's functional currency using stored exchange rates. |
+| `withApproval` | `boolean` | No | Include the `approval` object on each returned request. Off by default because resolving the approval chain costs an extra lookup per page. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amountToReimburse?: {
+      amount?: number | null,
+      currency?: string | null,
+      precision?: number | null
+    } | null | null,
+    appUrl?: string | null,
+    approval?: {
+      autoApprovalReason?: string | null | null,
+      isAutoApproved?: boolean | null,
+      steps?: {
+        approvers?: {
+          actingUserId?: string | null | null,
+          isDelegated?: boolean | null,
+          type?: string | null,
+          userId?: string | null
+        }[] | null,
+        decision?: {
+          at?: string | null,
+          byUserId?: string | null,
+          reason?: string | null | null
+        } | null | null,
+        state?: string | null
+      }[] | null
+    } | null,
+    cardLoadRequestData?: {
+      amount?: number | null,
+      availableAfter?: number | null,
+      availableBefore?: number | null,
+      byUserId?: string | null,
+      cardId?: string | null,
+      companyId?: string | null,
+      createdAt?: string | null,
+      deletedAt?: string | null | null,
+      description?: string | null | null,
+      id?: string | null,
+      organisationId?: string | null,
+      requestId?: string | null,
+      updatedAt?: string | null
+    } | null | null,
+    companyId?: string | null,
+    controllerReview?: {
+      at?: string | null | null,
+      byUserId?: string | null,
+      decision?: string | null,
+      reason?: string | null | null
+    } | null | null,
+    costCentreId?: string | null | null,
+    createdAt?: string | null,
+    creditNoteRequestData?: {
+      creditNoteNumber?: string | null,
+      invoiceId?: string | null
+    } | null | null,
+    currency?: string | null | null,
+    description?: string | null | null,
+    expenseCategory?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    expenseDate?: string | null | null,
+    hasReceipt?: boolean | null | null,
+    id?: string | null,
+    invoiceRequestData?: {
+      dueDate?: string | null | null,
+      invoiceId?: string | null,
+      invoiceNumber?: string | null | null
+    } | null | null,
+    mileageAllowanceRequestData?: {
+      distance?: number | null,
+      distanceUnit?: string | null
+    } | null | null,
+    multiUseCardEndDateChangeRequestData?: {
+      companyId?: string | null,
+      id?: string | null,
+      multiUseCardId?: string | null,
+      newEndDate?: string | null,
+      previousEndDate?: string | null,
+      requestId?: string | null
+    } | null | null,
+    multiUseCardTopUpRequestData?: {
+      companyId?: string | null,
+      id?: string | null,
+      multiUseCardId?: string | null,
+      previousAmount?: number | null,
+      requestId?: string | null
+    } | null | null,
+    perDiemAllowanceRequestData?: {
+      days?: number | null,
+      mealsProvided?: {
+        breakfast?: number | null,
+        dinner?: number | null,
+        lunch?: number | null
+      } | null
+    } | null | null,
+    purchaseOrderRequestData?: {
+      endDate?: string | null | null,
+      netAmount?: {
+        amount?: number | null,
+        currency?: string | null,
+        precision?: number | null
+      } | null | null,
+      purchaseOrderId?: string | null | null,
+      startDate?: string | null | null
+    } | null,
+    requestedAmount?: number | null | null,
+    requesterId?: string | null | null,
+    state?: string | null,
+    subscriptionIncreaseRequestData?: {
+      subscriptionId?: string | null
+    } | null | null,
+    supplierId?: string | null | null,
+    teamId?: string | null | null,
+    travelBookingRequestData?: {
+      tripId?: string | null
+    } | null | null,
+    travelBudgetRequestData?: {
+      endDate?: string | null,
+      multiUseCardId?: string | null | null,
+      startDate?: string | null
+    } | null | null,
+    type?: string | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

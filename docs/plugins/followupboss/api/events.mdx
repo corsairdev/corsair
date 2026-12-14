@@ -1,0 +1,266 @@
+---
+title: "Follow Up Boss API: Events"
+sidebarTitle: "Events"
+description: "Follow Up Boss API reference for Events: 3 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Push a lead event into Follow Up Boss's routing, which creates or matches the person and runs their action plans
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.events.create({ source: 'Zillow', type: 'Registration', person: { firstName: 'Jordan', lastName: 'Rivera', emails: [{ value: 'jordan@acme-logistics.com' }] } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `system` | `string` | No | The name of the system providing the lead. |
+| `source` | `string` | No | The name of the lead source. |
+| `type` | `string` | No | Event type, e.g. `Registration`, `Inquiry`, `Sellers Inquiry`, `Property Inquiry`, `Viewed Page` or `General`. |
+| `message` | `string` | No | — |
+| `description` | `string` | No | — |
+| `person` | `object` | No | — |
+| `property` | `object` | No | — |
+| `propertySearch` | `object` | No | — |
+| `campaign` | `object` | No | — |
+| `occurredAt` | `string` | No | When the event happened. Events more than a day old count as historical and do not trigger automations. |
+| `pageTitle` | `string` | No | Viewed Page events: title of the page. |
+| `pageUrl` | `string` | No | Viewed Page events: URL of the page. |
+| `pageReferrer` | `string` | No | Viewed Page events: referring URL; send pageUrl with it. |
+| `pageDuration` | `number` | No | Viewed Page events: seconds spent on the page. |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id?: number,
+  firstName?: string,
+  lastName?: string,
+  stage?: string,
+  source?: string,
+  emails?: {
+    value?: string | null,
+    type?: string | null
+  }[],
+  phones?: {
+    value?: string | null,
+    type?: string | null
+  }[],
+  tags?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="property full type">
+
+```text
+{
+  street?: string,
+  city?: string,
+  state?: string,
+  code?: string,
+  mlsNumber?: string,
+  price?: number,
+  forRent?: boolean,
+  url?: string,
+  type?: string,
+  bedrooms?: string,
+  bathrooms?: string,
+  area?: string,
+  lot?: string
+}
+```
+</Accordion>
+
+<Accordion title="propertySearch full type">
+
+```text
+{
+  type?: string,
+  neighborhood?: string,
+  city?: string,
+  state?: string,
+  code?: string | string[],
+  minPrice?: number,
+  maxPrice?: number,
+  minBedrooms?: number,
+  maxBedrooms?: number,
+  minBathrooms?: number,
+  maxBathrooms?: number
+}
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  source: string,
+  medium?: string,
+  term?: string,
+  content?: string,
+  campaign?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  created?: string | null,
+  system?: string | null,
+  source?: string | null,
+  sourceType?: string | null,
+  sourceUrl?: string | null,
+  description?: string | null,
+  message?: string | null,
+  personId?: number | null,
+  person?: Record<string, any> | null,
+  property?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`events.get`
+
+Get one lead event by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.events.get({ id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The event ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `system` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `sourceType` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `personId` | `number \| null` | No | — |
+| `person` | `Record<string, any> \| null` | No | — |
+| `property` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`events.list`
+
+List lead events, filtered by person, type or property, paged with the keyset cursor FUB enforces on deep pages
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.events.list({ personId: 123, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `personId` | `number` | No | — |
+| `type` | `string[]` | No | Event types to include, e.g. `Registration`, `Inquiry`, `Viewed Page`; sent comma separated. |
+| `hasProperty` | `boolean` | No | — |
+| `propertyAddress` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  created?: string | null,
+  system?: string | null,
+  source?: string | null,
+  sourceType?: string | null,
+  sourceUrl?: string | null,
+  description?: string | null,
+  message?: string | null,
+  personId?: number | null,
+  person?: Record<string, any> | null,
+  property?: Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

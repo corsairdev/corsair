@@ -1,0 +1,425 @@
+---
+title: "OneDesk API: Timesheets"
+sidebarTitle: "Timesheets"
+description: "OneDesk API reference for Timesheets: 5 `onedesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OneDesk API reference](/plugins/onedesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timesheets.create`
+
+Book work against a work item for a user
+
+**Risk:** `write`
+
+```ts
+await corsair.onedesk.api.timesheets.create({ userExternalId: '67475168-7241-4a76-8bd5-dc4f26a40eb8', taskExternalId: '0abb5fgh-0000-0000-0000-c75df7969bad', works: 2.5, percentCompleted: 100, finish: '2024-05-14T11:30:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userExternalId` | `string` | Yes | User the work belongs to. |
+| `taskExternalId` | `string` | Yes | Work item the time is booked to. |
+| `works` | `number` | Yes | Amount of work in hours. |
+| `billable` | `boolean` | No | — |
+| `note` | `string` | No | — |
+| `lifecycleStatusName` | `string` | No | — |
+| `percentCompleted` | `number` | Yes | — |
+| `start` | `string` | No | — |
+| `finish` | `string` | Yes | When the work finished. |
+| `customFields` | `Record<string, string \| number \| boolean \| string[]>` | No | — |
+| `authorExternalId` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## filter
+
+`timesheets.filter`
+
+List timesheet external ids by filter
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.timesheets.filter({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | No | — |
+| `limit` | `number` | No | Rows to return. OneDesk caps this at 200 for id requests and 50 for detail requests. |
+| `offset` | `number` | No | Index of the first row to return. Defaults to 0. |
+| `isAsc` | `boolean` | No | Sort by creation time ascending. OneDesk defaults to false, newest first. |
+| `customFields` | `object[]` | No | Custom field comparisons. Use null as the value to match fields with no value. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `string[]` | Yes | — |
+| `totalNum` | `number \| null` | No | — |
+| `appliedPropertyFilters` | `object[] \| null` | No | — |
+| `appliedCustomFieldFilters` | `object[] \| null` | No | — |
+| `notAppliedPropertyFilters` | `string[] \| null` | No | — |
+| `notAppliedCustomFieldFilters` | `string[] \| null` | No | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="appliedPropertyFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="appliedCustomFieldFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## filterDetails
+
+`timesheets.filterDetails`
+
+List timesheets with their hours, dates and approval status
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.timesheets.filterDetails({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | No | — |
+| `limit` | `number` | No | Rows to return. OneDesk caps this at 200 for id requests and 50 for detail requests. |
+| `offset` | `number` | No | Index of the first row to return. Defaults to 0. |
+| `isAsc` | `boolean` | No | Sort by creation time ascending. OneDesk defaults to false, newest first. |
+| `customFields` | `object[]` | No | Custom field comparisons. Use null as the value to match fields with no value. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `totalNum` | `number \| null` | No | — |
+| `appliedPropertyFilters` | `object[] \| null` | No | — |
+| `appliedCustomFieldFilters` | `object[] \| null` | No | — |
+| `notAppliedPropertyFilters` | `string[] \| null` | No | — |
+| `notAppliedCustomFieldFilters` | `string[] \| null` | No | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  externalId?: string | null,
+  taskName?: string | null,
+  start?: string | null,
+  finish?: string | null,
+  created?: string | null,
+  work?: number | null,
+  invoiceWork?: number | null,
+  percentCompleteReported?: number | null,
+  comments?: string | null,
+  status?: string | null,
+  assignee?: {
+    typeName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    teamName?: string | null,
+    externalId?: string | null
+  } | null,
+  taskExternalId?: string | null,
+  projectExternalId?: string | null,
+  billable?: string | boolean | null,
+  serviceType?: string | null,
+  invoiceableCustomerOrganizationExternalId?: string | null,
+  linkedInvoiceExternalId?: string | null,
+  userRequesters?: string[] | null,
+  customerRequesters?: string[] | null,
+  teamRequesters?: {
+    name?: string | null,
+    externalId?: string | null
+  }[] | null,
+  customerOrganizationRequesters?: {
+    name?: string | null,
+    externalId?: string | null
+  }[] | null,
+  customFields?: {
+    name?: string | null,
+    value?: string | number | boolean | (string | number | boolean)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="appliedPropertyFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="appliedCustomFieldFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`timesheets.get`
+
+Read one timesheet by external id or numeric id
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.timesheets.get({ externalId: 'ff87a554-0000-0000-0000-a1acabe30d93' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | No | — |
+| `id` | `string` | No | The timesheet's id as OneDesk sends it, for example '5-1'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  externalId?: string | null,
+  taskName?: string | null,
+  start?: string | null,
+  finish?: string | null,
+  created?: string | null,
+  work?: number | null,
+  invoiceWork?: number | null,
+  percentCompleteReported?: number | null,
+  comments?: string | null,
+  status?: string | null,
+  assignee?: {
+    typeName?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    teamName?: string | null,
+    externalId?: string | null
+  } | null,
+  taskExternalId?: string | null,
+  projectExternalId?: string | null,
+  billable?: string | boolean | null,
+  serviceType?: string | null,
+  invoiceableCustomerOrganizationExternalId?: string | null,
+  linkedInvoiceExternalId?: string | null,
+  userRequesters?: string[] | null,
+  customerRequesters?: string[] | null,
+  teamRequesters?: {
+    name?: string | null,
+    externalId?: string | null
+  }[] | null,
+  customerOrganizationRequesters?: {
+    name?: string | null,
+    externalId?: string | null
+  }[] | null,
+  customFields?: {
+    name?: string | null,
+    value?: string | number | boolean | (string | number | boolean)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timesheets.update`
+
+Change a timesheet, including approving or declining it and marking it billable
+
+**Risk:** `write`
+
+```ts
+await corsair.onedesk.api.timesheets.update({ externalId: 'ff87a554-0000-0000-0000-a1acabe30d93', status: 'approved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | No | — |
+| `id` | `string` | No | The timesheet's id as OneDesk sends it, for example '5-1'. |
+| `works` | `number` | No | — |
+| `billable` | `boolean` | No | — |
+| `note` | `string` | No | — |
+| `status` | `approved \| not approved yet \| declined` | No | — |
+| `completion` | `number` | No | — |
+| `start` | `string` | No | — |
+| `finish` | `string` | No | — |
+| `invoiceWork` | `number` | No | — |
+| `userAndCustomerRequesterExternalIds` | `object` | No | — |
+| `teamAndCustomerOrganizationRequesterExternalIds` | `object` | No | — |
+| `invoiceableCustomerOrganizationExternalId` | `string` | No | — |
+| `serviceType` | `string` | No | — |
+| `customFields` | `Record<string, string \| number \| boolean \| string[]>` | No | — |
+
+<AccordionGroup>
+<Accordion title="userAndCustomerRequesterExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="teamAndCustomerOrganizationRequesterExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+---
+

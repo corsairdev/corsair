@@ -1,0 +1,71 @@
+---
+title: "Keap API: Payment Methods"
+sidebarTitle: "Payment Methods"
+description: "Keap API reference for Payment Methods: 1 `keap.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`paymentMethods.list`
+
+Retrieves a list of Payment Methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.paymentMethods.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `payment_method_id` - (String) `credit_card_id` - (String) `contact_id` - (String) `merchant_account_id` - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. - `filter=payment_method_id%3D%3D123` - `filter=contact_id%3D%3D123%3Bmerchant_account_id%3D%3D567` The plugin refuses a term on any other field. |
+| `order_by` | `payment_method_id \| payment_method_id desc \| payment_method_id asc \| created_time \| created_time desc \| created_time asc \| contact_id \| contact_id desc \| contact_id asc \| merchant_account_id \| merchant_account_id desc \| merchant_account_id asc` | No | Attribute and direction to order items. One of the following fields: - `payment_method_id` - `created_time` - `contact_id` - `merchant_account_id` One of the following directions: - `desc` - `asc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_methods` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment_methods full type">
+
+```text
+{
+  contact_id?: string | null,
+  payment_method_id?: string | null,
+  credit_card_id?: string | null,
+  merchant_account_type?: string | null,
+  merchant_account_id?: string | null,
+  payment_method_type?: string | null,
+  created_time?: string | null,
+  card_info?: {
+    brand?: string | null,
+    fingerprint?: string | null,
+    card_type?: string | null,
+    last_four?: string | null,
+    expiration_year?: string | null,
+    expiration_month?: string | null
+  } | null,
+  status?: string | null,
+  status_message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

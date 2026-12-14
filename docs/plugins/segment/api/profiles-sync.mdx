@@ -1,0 +1,438 @@
+---
+title: "Segment API: Profiles Sync"
+sidebarTitle: "Profiles Sync"
+description: "Segment API reference for Profiles Sync: 6 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`profilesSync.create`
+
+Create Profiles Warehouse. Creates a new Profiles Warehouse. WARN : Please be careful to not use this API to link multiple Warehouses to a single Space. This is not officially supported. Although the Warehouse will be linked, it won't show up on the UI and can lead to various other unforeseen issues. Alpha in Segment's API: it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.profilesSync.create({
+	spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW',
+	metadataId: 'example',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `metadataId` | `string` | Yes | The Warehouse metadata to use. |
+| `name` | `string` | No | An optional human-readable name for this Warehouse. |
+| `enabled` | `boolean` | No | Enable to allow this Warehouse to receive data. Defaults to true. |
+| `settings` | `object` | Yes | A key-value object that contains instance-specific settings for a Warehouse. Different kinds of Warehouses require different settings. The required and optional settings for a Warehouse are described in the `options` object of the associated Warehouse metadata. You can find the full list of Warehouse metadata and related settings information in the `/catalog/warehouses` endpoint. |
+| `schemaName` | `string` | No | The custom schema name that Segment uses on the Warehouse side. The space slug value is default otherwise. The schema name cannot be an existing schema name in the Warehouse. To use an existing schema name, please create a profiles Warehouse through the Segment app UI. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the newly created Warehouse. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  profilesWarehouse?: {
+    id?: string | null,
+    spaceId?: string | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      logos?: {
+        default?: string | null,
+        mark?: string | null | null,
+        alt?: string | null | null
+      } | null,
+      options?: {
+        name?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        defaultValue?: any | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    workspaceId?: string | null,
+    enabled?: boolean | null,
+    settings?: {
+    } | null,
+    schemaName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`profilesSync.delete`
+
+Remove Profiles Warehouse from Space. Deletes an existing Profiles Warehouse. Alpha in Segment's API: it may change. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.profilesSync.delete({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', warehouseId: 'mKhHAyg5zHF7RstKfQ2Gnr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `warehouseId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the status of a Warehouse deletion. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`profilesSync.list`
+
+List Profiles Warehouse in Space. Lists all Profile Warehouses for a given space id. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.profilesSync.list({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns all Profiles Warehouse based on spaceID and pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  profilesWarehouses?: {
+    id?: string | null,
+    spaceId?: string | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      logos?: {
+        default?: string | null,
+        mark?: string | null | null,
+        alt?: string | null | null
+      } | null,
+      options?: {
+        name?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        defaultValue?: any | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    workspaceId?: string | null,
+    enabled?: boolean | null,
+    settings?: {
+    } | null,
+    schemaName?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelectiveSyncs
+
+`profilesSync.listSelectiveSyncs`
+
+List Selective Syncs from Warehouse And Space. Returns the schema for a Space Warehouse connection, including Collections and Properties. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.profilesSync.listSelectiveSyncs({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', warehouseId: 'mKhHAyg5zHF7RstKfQ2Gnr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `warehouseId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Results containing the Selective Sync configuration for a Space Warehouse Connection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    collection?: string | null,
+    warehouseId?: string | null,
+    enabled?: boolean | null,
+    properties?: {
+    } | null
+  }[] | null,
+  enableEventTables?: boolean | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`profilesSync.update`
+
+Update Profiles Warehouse for Space Warehouse. Updates an existing Profiles Warehouse. Alpha in Segment's API: it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.profilesSync.update({
+	spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW',
+	warehouseId: 'mKhHAyg5zHF7RstKfQ2Gnr',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `warehouseId` | `string` | Yes | — |
+| `name` | `string` | No | An optional human-readable name for this Warehouse. |
+| `enabled` | `boolean` | No | Enable to allow this Warehouse to receive data. Defaults to true. |
+| `settings` | `object` | Yes | A key-value object that contains instance-specific settings for a Warehouse. Different kinds of Warehouses require different settings. The required and optional settings for a Warehouse are described in the `options` object of the associated Warehouse metadata. You can find the full list of Warehouse metadata and related settings information in the `/catalog/warehouses` endpoint. |
+| `schemaName` | `string` | No | The custom schema name that Segment uses on the Warehouse side. The space slug value is default otherwise. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns the updated Warehouse. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  profilesWarehouse?: {
+    id?: string | null,
+    spaceId?: string | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      logos?: {
+        default?: string | null,
+        mark?: string | null | null,
+        alt?: string | null | null
+      } | null,
+      options?: {
+        name?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        description?: string | null,
+        defaultValue?: any | null,
+        label?: string | null
+      }[] | null
+    } | null,
+    workspaceId?: string | null,
+    enabled?: boolean | null,
+    settings?: {
+    } | null,
+    schemaName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSelectiveSync
+
+`profilesSync.updateSelectiveSync`
+
+Update Selective Sync for Warehouse And Space. Updates the schema for a Space Warehouse connection, including Collections and Properties. Alpha in Segment's API: it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.profilesSync.updateSelectiveSync({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', warehouseId: 'mKhHAyg5zHF7RstKfQ2Gnr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `warehouseId` | `string` | Yes | — |
+| `syncOverrides` | `object[]` | No | A list of sync Schema overrides to apply to this Space Warehouse. Note: Selective Sync is not supported if the enableEventTables flag is false. |
+| `enableEventTables` | `boolean` | No | A flag to enable or disable all event Tables. This field is optional. |
+
+<AccordionGroup>
+<Accordion title="syncOverrides full type">
+
+```text
+{
+  collection: string,
+  enabled: boolean,
+  property?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Results from a SelectiveSync patch to a Space Warehouse connection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

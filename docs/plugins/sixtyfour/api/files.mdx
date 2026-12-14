@@ -1,0 +1,229 @@
+---
+title: "Sixtyfour API: Files"
+sidebarTitle: "Files"
+description: "Sixtyfour API reference for Files: 5 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFile
+
+`files.createFile`
+
+Upload one CSV, JSON, JSONL or NDJSON file as multipart up to 16 MiB.
+
+**Risk:** `write`
+
+```ts
+await corsair.sixtyfour.api.files.createFile({
+	file: { base64: 'Y29tcGFueSxuYW1lXG5FeGFtcGxlLFNhbXBsZQ==', filename: 'companies.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_id?: string | null,
+  filename?: string | null,
+  format?: string | null,
+  bytes?: number | null,
+  row_count?: number | null | null,
+  created_at?: string | null,
+  expires_at?: string | null
+} | {
+  object?: string | null,
+  upload_ticket?: string | null,
+  upload_url?: string | null,
+  upload_method?: string | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## download
+
+`files.download`
+
+Download one accessible file up to 16 MiB. For export jobs, take the file ID from jobs.getJob after success. Corsair retrieves its fresh private URL and returns the file bytes.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.files.download({ file_id: 'file_3f8b2c1e-6d4a-4f9b-8e2c-1a5b7c9d0e3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getFile
+
+`files.getFile`
+
+Read one file’s metadata. Use files.download for the file contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.files.getFile({ file_id: 'file_8c2d4e6f-1a3b-4c5d-9e7f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| null` | No | File identifier to use as input_file_id. |
+| `filename` | `string \| null` | No | Name of the file. |
+| `format` | `string \| null` | No | File format. |
+| `bytes` | `number \| null` | No | File size in bytes. |
+| `row_count` | `number \| null \| null` | No | Number of records, when available. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `expires_at` | `string \| null` | No | Download URL expiry time in UTC, in ISO 8601 format. |
+
+
+
+---
+
+## getFiles
+
+`files.getFiles`
+
+Lists files you can access, from newest to oldest.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.files.getFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Defaults to 100. |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Files in this page. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  file_id?: string | null,
+  filename?: string | null,
+  format?: string | null,
+  bytes?: number | null,
+  row_count?: number | null | null,
+  created_at?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFile
+
+`files.removeFile`
+
+Removes a file from your library. Existing Jobs keep their data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sixtyfour.api.files.removeFile({ file_id: 'file_8c2d4e6f-1a3b-4c5d-9e7f-0a1b2c3d4e5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| null` | No | Identifier of the deleted file. |
+| `deleted` | `boolean \| null` | No | If true, the file is removed from your files. |
+
+
+
+---
+

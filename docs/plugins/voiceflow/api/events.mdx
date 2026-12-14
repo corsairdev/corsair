@@ -1,0 +1,247 @@
+---
+title: "Voiceflow API: Events"
+sidebarTitle: "Events"
+description: "Voiceflow API reference for Events: 5 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Adds an event to the environment: a named trigger that a client sends by its `requestName` to start a workflow (`goesTo: flow` with `workflowID`), hand the turn to the agent (`global_agent`), or continue the conversation (`continue`). The response carries the ID that later calls address it by.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.events.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Order shipped',
+	goesTo: 'flow',
+	workflowID: '6745c1a9e3b0f2a1d4c8e902',
+	requestName: 'order_shipped',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `description` | `string \| null` | No | What the event is for. Null when none was written. |
+| `name` | `string` | Yes | The display name of the event. Must not match another event in this environment, ignoring case. |
+| `requestName` | `string` | No | The name a client sends to trigger the event, as payload.event.name of an `event` request. Letters, digits, underscores and $ only, at most 64 characters. Must not be used by another event in this environment. Defaults to the name with spaces turned into underscores and other characters dropped. |
+| `goesTo` | `flow \| global_agent \| continue` | Yes | What the agent does when the event arrives. `flow` runs the workflow named by workflowID. `global_agent` hands the conversation back to the agent to decide what to do next, and is only valid in an agent project. `continue` carries on the conversation where it was, for an event that only updates user info. |
+| `workflowID` | `string \| null` | No | The workflow to run, as a workflow ID from voiceflow_workflow.list. Required when goesTo is `flow`; leave it out for any other goesTo. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  requestName?: string | null,
+  description?: string | null | null,
+  goesTo?: string | null | null,
+  workflowID?: string | null | null,
+  isSystem?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`events.delete`
+
+Delete an event by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.events.delete({ eventID: '6745c1a9e3b0f2a1d4c8e916', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string` | Yes | — |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`events.get`
+
+Returns one event by ID: its name, the `requestName` a client sends to trigger it, its description, and where it goes (`goesTo`, plus `workflowID` for a workflow event).
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.events.get({ eventID: '6745c1a9e3b0f2a1d4c8e916', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string` | Yes | — |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  requestName?: string | null,
+  description?: string | null | null,
+  goesTo?: string | null | null,
+  workflowID?: string | null | null,
+  isSystem?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+List all events by project ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.events.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  requestName?: string | null,
+  description?: string | null | null,
+  goesTo?: string | null | null,
+  workflowID?: string | null | null,
+  isSystem?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`events.update`
+
+Update an event by ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.events.update({
+	eventID: '6745c1a9e3b0f2a1d4c8e916',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	description: 'Fires when the order system marks an order as shipped.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventID` | `string` | Yes | — |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `description` | `string \| null` | No | What the event is for. Null when none was written. |
+| `name` | `string` | No | The display name of the event. Must not match another event in this environment, ignoring case. Renaming does not change requestName. |
+| `requestName` | `string` | No | The name a client sends to trigger the event. Letters, digits, underscores and $ only, at most 64 characters. Must not be used by another event in this environment. Changing it breaks any client still sending the old name. |
+| `goesTo` | `flow \| global_agent \| continue` | No | What the agent does when the event arrives. `flow` runs the workflow named by workflowID. `global_agent` hands the conversation back to the agent to decide what to do next, and is only valid in an agent project. `continue` carries on the conversation where it was, for an event that only updates user info. |
+| `workflowID` | `string \| null` | No | The workflow to run, as a workflow ID from voiceflow_workflow.list. Only valid while goesTo is `flow`. Changing goesTo away from `flow` clears it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

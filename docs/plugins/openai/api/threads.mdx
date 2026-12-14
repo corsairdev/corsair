@@ -1,0 +1,380 @@
+---
+title: "OpenAI API: Threads"
+sidebarTitle: "Threads"
+description: "OpenAI API reference for Threads: 5 `openai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenAI API reference](/plugins/openai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`threads.create`
+
+Create a thread
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.threads.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | No | — |
+| `toolResources` | `object` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: user | assistant,
+  content: string,
+  metadata?: Record<string, string> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="toolResources full type">
+
+```text
+{
+  code_interpreter?: {
+    file_ids: string[]
+  },
+  file_search?: {
+    vector_store_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## createAndRun
+
+`threads.createAndRun`
+
+Create a thread and run it in one call
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.threads.createAndRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assistantId` | `string` | Yes | — |
+| `thread` | `object` | No | — |
+| `model` | `string` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `object[] \| null` | No | — |
+| `toolResources` | `object` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `topP` | `number \| null` | No | — |
+| `truncationStrategy` | `object` | No | — |
+| `toolChoice` | `none \| auto \| required \| object` | No | — |
+| `parallelToolCalls` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="thread full type">
+
+```text
+{
+  messages?: {
+    role: user | assistant,
+    content: string,
+    metadata?: Record<string, string> | null
+  }[],
+  toolResources?: {
+    code_interpreter?: {
+      file_ids: string[]
+    },
+    file_search?: {
+      vector_store_ids: string[]
+    }
+  },
+  metadata?: Record<string, string> | null
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="toolResources full type">
+
+```text
+{
+  code_interpreter?: {
+    file_ids: string[]
+  },
+  file_search?: {
+    vector_store_ids: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="truncationStrategy full type">
+
+```text
+{
+  type: auto | last_messages,
+  last_messages?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="toolChoice full type">
+
+```text
+none | auto | required | {
+  type: function | code_interpreter | file_search,
+  function?: {
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.run` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `thread_id` | `string` | Yes | — |
+| `assistant_id` | `string` | Yes | — |
+| `status` | `queued \| in_progress \| requires_action \| cancelling \| cancelled \| failed \| completed \| incomplete \| expired` | Yes | — |
+| `required_action` | `Record<string, any> \| null` | No | — |
+| `last_error` | `object \| null` | No | — |
+| `model` | `string` | Yes | — |
+| `instructions` | `string \| null` | No | — |
+| `tools` | `object[]` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_error full type">
+
+```text
+{
+  code: string,
+  message: string
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+(
+  {
+    type: code_interpreter
+  } | {
+    type: file_search,
+    file_search?: {
+      max_num_results?: number,
+      ranking_options?: {
+        ranker?: string,
+        score_threshold?: number
+      }
+    }
+  } | {
+    type: function,
+    function: {
+      name: string,
+      description?: string,
+      parameters?: Record<string, any>,
+      strict?: boolean | null
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens: number,
+  completion_tokens: number,
+  total_tokens: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`threads.delete`
+
+Delete a thread
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openai.api.threads.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread.deleted` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+## modify
+
+`threads.modify`
+
+Modify a thread
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.threads.modify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+| `toolResources` | `object` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="toolResources full type">
+
+```text
+{
+  code_interpreter?: {
+    file_ids: string[]
+  },
+  file_search?: {
+    vector_store_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## retrieve
+
+`threads.retrieve`
+
+Retrieve a thread by id
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.threads.retrieve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `thread` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+

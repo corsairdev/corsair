@@ -1,0 +1,993 @@
+---
+title: "Krea API: Three D"
+sidebarTitle: "Three D"
+description: "Krea API reference for Three D: 15 `krea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Krea API reference](/plugins/krea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`threeD.export`
+
+Export a completed 3D generation job's model to OBJ, FBX, STL, or PLY. Pass the job id and target format. The exported model is returned as a ZIP file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.export({ job_id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d', file_format: 'obj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | A unique identifier for a job |
+| `file_format` | `obj \| fbx \| stl \| ply` | Yes | Target format for the export. The model is returned as a ZIP file. |
+| `node_app_key` | `string` | No | When the job is a node app, the output key of the 3D model to export (the key under `result.urls`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL of the exported 3D model, returned as a ZIP file. |
+
+
+
+---
+
+## hunyuan3d21
+
+`threeD.hunyuan3d21`
+
+Generate with Hunyuan3D-2.1 (Tencent) through Krea. High quality 3D model generator. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.hunyuan3d21({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hunyuan3d31Pro
+
+`threeD.hunyuan3d31Pro`
+
+Generate with Hunyuan3D 3.1 Pro (Tencent) through Krea. High‑fidelity text or image‑to‑3D with optional PBR materials, multi‑view inputs, and adjustable face count for cleaner meshes. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.hunyuan3d31Pro({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `enable_pbr` | `boolean` | No | — |
+| `face_count` | `number` | No | — |
+| `back_image_url` | `string` | No | Optional back-view image URL. |
+| `left_image_url` | `string` | No | Optional left-view image URL. |
+| `right_image_url` | `string` | No | Optional right-view image URL. |
+| `top_image_url` | `string` | No | Optional top-view image URL. |
+| `bottom_image_url` | `string` | No | Optional bottom-view image URL. |
+| `left_front_image_url` | `string` | No | Optional left-front-view image URL. |
+| `right_front_image_url` | `string` | No | Optional right-front-view image URL. |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. The first image is the front view. Up to three more are the back, left, and right views, in that order; a matching `*_image_url` field overrides its view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hunyuan3d31Rapid
+
+`threeD.hunyuan3d31Rapid`
+
+Generate with Hunyuan3D 3.1 Rapid (Tencent) through Krea. Fast, inexpensive tier of Hunyuan3D 3.1 for text or image-to-3D. Costs $0.23 per generation, from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.hunyuan3d31Rapid({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hunyuan3d36
+
+`threeD.hunyuan3d36`
+
+Generate with Hunyuan3D 3.6 (Tencent) through Krea. Dense, detailed meshes up to 2M faces with 4K PBR textures, from text, one image, or up to four views. Costs $0.60 to $2.00 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.hunyuan3d36({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `face_count` | `number` | No | — |
+| `enable_pbr` | `boolean` | No | — |
+| `texture_resolution` | `2k \| 4k \| 8k` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. The first image is the front view. Up to three more are the back, left, and right views, in that order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## meshy7
+
+`threeD.meshy7`
+
+Generate with Meshy V7 through Krea. Production-ready meshes from text or image, with clean topology and PBR-quality textures. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.meshy7({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `target_polycount` | `number` | No | — |
+| `enable_pbr` | `boolean` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## meshy71
+
+`threeD.meshy71`
+
+Generate with Meshy 7.1 through Krea. Production-ready meshes from text, one image, or up to four views of the same object. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.meshy71({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `target_polycount` | `number` | No | — |
+| `enable_pbr` | `boolean` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. Pass two to four images showing the same object from different angles for multi-image-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rodin25
+
+`threeD.rodin25`
+
+Generate with Rodin V2.5 (Hyper3D) through Krea. Detailed, well-structured meshes with PBR materials from text or image. Costs $0.40 per generation, from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.rodin25({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rodin25Fast
+
+`threeD.rodin25Fast`
+
+Generate with Rodin V2.5 Fast (Hyper3D) through Krea. Rodin V2.5 tuned for speed and cost, for quick iteration on shapes. Costs $0.10 per generation, from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.rodin25Fast({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trellis
+
+`threeD.trellis`
+
+Generate with TRELLIS (Microsoft) through Krea. High quality 3D model generator. Costs $0.02 per generation, from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.trellis({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `texture_size` | `number` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trellis2
+
+`threeD.trellis2`
+
+Generate with TRELLIS 2 (Microsoft) through Krea. Native 3D generative model for high-quality 3D asset creation. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.trellis2({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `resolution` | `512 \| 1024 \| 1536` | No | — |
+| `texture_size` | `1024 \| 2048 \| 4096` | No | — |
+| `decimation_target` | `number` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tripo
+
+`threeD.tripo`
+
+Generate with Tripo through Krea. High quality 3D model generator. Costs $0.30 per generation, from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.tripo({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tripoH31
+
+`threeD.tripoH31`
+
+Generate with Tripo H3.1 through Krea. Tripo's flagship generator: sharp geometry from text or image at low cost. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.tripoH31({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `face_limit` | `number` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tripoH35
+
+`threeD.tripoH35`
+
+Generate with Tripo H3.5 through Krea. Crisp edges and clean surfaces that stay true to the reference, from text, one image, or up to four views. Costs $0.30 to $0.75 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.tripoH35({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `face_limit` | `number` | No | Maximum mesh faces: up to 2,000,000 with standard geometry and 5,000,000 with detailed geometry. Omit to let the model choose. |
+| `texture_quality` | `standard \| detailed \| extreme` | No | Texture resolution: detailed (default) is higher resolution, extreme is 8K. |
+| `geometry_quality` | `standard \| detailed` | No | — |
+| `enable_pbr` | `boolean` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. Pass two to four views of the same object for multiview-to-3D, in the order front, left, back, right. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tripoP2
+
+`threeD.tripoP2`
+
+Generate with Tripo P2 Smart Mesh through Krea. Clean, low-poly quad meshes ready to rig and animate, from text or one image. Quads download as FBX. Costs $1.00 to $1.30 per generation (depending on the options), from the workspace API balance. Returns a pending job: poll jobs.get with its `job_id`, or set `webhookUrl` to receive the finished job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.threeD.tripoP2({ input_mode: 'text', prompt: 'A low-poly wooden treasure chest with iron bands' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | No | URL to receive a POST request when the job completes. The webhook will receive the job data including results. Deliveries are signed with Ed25519 (EdDSA); verify them with the keys at https://api.krea.ai/.well-known/jwks.json (see X-Krea-Webhook-* headers). Treat requests without these headers as unauthenticated. |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `input_mode` | `image \| text` | No | — |
+| `generate_texture` | `boolean` | No | — |
+| `quad` | `boolean` | No | Quad topology, returned as FBX with a GLB copy for viewing. Set false for triangles. |
+| `face_limit` | `number` | No | Maximum mesh faces: up to 25,000 quads or 50,000 triangles. Omit to let the model choose. |
+| `texture_quality` | `standard \| detailed \| extreme` | No | Texture resolution: detailed is higher resolution, extreme is 8K. |
+| `enable_pbr` | `boolean` | No | — |
+| `image_urls` | `string[]` | No | Input image URLs for image-to-3D generation. Required unless input_mode is "text"; omit or pass an empty array for text-to-3D. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `null \| null` | No | — |
+| `result` | `null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `progress` | `number \| null \| null` | No | — |
+| `export_progress` | `object \| null` | No | Motion exports only, while running: frames rendered of the total, then `finishing` while the sound is added, then `saving` while the MP4 is filed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  param?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="export_progress full type">
+
+```text
+{
+  phase?: string | null,
+  done?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

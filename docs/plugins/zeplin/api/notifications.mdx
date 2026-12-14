@@ -1,0 +1,205 @@
+---
+title: "Zeplin API: Notifications"
+sidebarTitle: "Notifications"
+description: "Zeplin API reference for Notifications: 4 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`notifications.get`
+
+Get a notification by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.notifications.get({ notification_id: '5fbe387f8c72ef23659fb500' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification_id` | `string` | Yes | Notification id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & any | null,
+  is_read?: boolean | null,
+  action?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  resource?: {
+    id?: string | null,
+    type?: string | null,
+    extra?: {
+    } | null
+  } | null,
+  context?: {
+  } | null,
+  actor?: {
+    user?: {
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      emotar?: string | null,
+      avatar?: string | null,
+      last_seen?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`notifications.list`
+
+List all notifications of the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.notifications.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `is_read` | `boolean` | No | Whether the notification is read or not |
+| `type` | `(workspace.project \| workspace.styleguide \| project.extension \| styleguide.extension \| user.project_membership \| user.styleguide_membership \| project.component \| styleguide.component \| project.color \| styleguide.color \| project.screen.note \| project.screen.note.comment \| project.screen \| project.text_style \| styleguide.text_style \| project.spacing_token \| styleguide.spacing_token \| project.jira_attachment \| project.screen_section.jira_attachment \| project.screen.jira_attachment \| workspace.organization.member \| project.slack_integration \| styleguide.slack_integration \| project.member \| styleguide.member \| project.flow_board)[]` | No | Filter by type Example: `?type=project.extension&type=styleguide.extension` |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & any | null,
+  is_read?: boolean | null,
+  action?: string | null,
+  created?: number | null,
+  updated?: number | null,
+  resource?: {
+    id?: string | null,
+    type?: string | null,
+    extra?: {
+    } | null
+  } | null,
+  context?: {
+  } | null,
+  actor?: {
+    user?: {
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      emotar?: string | null,
+      avatar?: string | null,
+      last_seen?: number | null
+    } | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notifications.update`
+
+Update a notification for the user.
+
+**Risk:** `write`
+
+```ts
+await corsair.zeplin.api.notifications.update({ notification_id: '5fbe387f8c72ef23659fb500', is_read: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notification_id` | `string` | Yes | Notification id |
+| `is_read` | `boolean` | Yes | New is_read status for notifications |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## updateMany
+
+`notifications.updateMany`
+
+Updates all user notifications unless `type` or `id` parameter is given. If `type` parameter is provided, updates notifications with matching type. Similarly, updates notifications with matching identifiers if `id` parameter is provided. `type` and `id` should not be used in conjunction.
+
+**Risk:** `write`
+
+```ts
+await corsair.zeplin.api.notifications.updateMany({ is_read: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `(workspace.project \| workspace.styleguide \| project.extension \| styleguide.extension \| user.project_membership \| user.styleguide_membership \| project.component \| styleguide.component \| project.color \| styleguide.color \| project.screen.note \| project.screen.note.comment \| project.screen \| project.text_style \| styleguide.text_style \| project.spacing_token \| styleguide.spacing_token \| project.jira_attachment \| project.screen_section.jira_attachment \| project.screen.jira_attachment \| workspace.organization.member \| project.slack_integration \| styleguide.slack_integration \| project.member \| styleguide.member \| project.flow_board)[]` | No | Filter by type Example: `?type=project.extension&type=styleguide.extension` |
+| `id` | `string[]` | No | Filter by id Example: `?id=5fbe387f8c72ef23659fb500&id=602281f4783f72fccc045484` |
+| `is_read` | `boolean` | Yes | New is_read status for notifications |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

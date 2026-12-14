@@ -1,0 +1,270 @@
+---
+title: "Financial Datasets API: Prices"
+sidebarTitle: "Prices"
+description: "Financial Datasets API reference for Prices: 6 `financialdatasets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Financial Datasets API reference](/plugins/financialdatasets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPriceBeta
+
+`prices.getPriceBeta`
+
+Get market beta snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.prices.getPriceBeta({ ticker: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | The ticker symbol. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `beta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="beta full type">
+
+```text
+{
+  value?: number | null | null,
+  ticker?: string | null,
+  benchmark?: string | null,
+  requested_lookback?: string | null,
+  interval?: string | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  n_observations?: number | null,
+  r_squared?: number | null | null,
+  method?: string | null,
+  price_type?: string | null,
+  reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPriceSnapshotMarket
+
+`prices.getPriceSnapshotMarket`
+
+Market Snapshot (Real-Time).
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.prices.getPriceSnapshotMarket({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  price?: number | null,
+  ticker?: string | null,
+  day_change?: number | null,
+  day_change_percent?: number | null,
+  time?: string | null,
+  time_milliseconds?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPriceSnapshotTickers
+
+`prices.getPriceSnapshotTickers`
+
+Available tickers for price snapshots.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.prices.getPriceSnapshotTickers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | The resource type identifier. |
+| `tickers` | `string[] \| null` | No | List of available ticker symbols. |
+
+
+
+---
+
+## getSnapshot
+
+`prices.getSnapshot`
+
+Price Snapshot (Real-Time).
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.prices.getSnapshot({ ticker: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string` | Yes | The stock ticker symbol (e.g. AAPL, MSFT). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  price?: number | null,
+  ticker?: string | null,
+  day_change?: number | null,
+  day_change_percent?: number | null,
+  time?: string | null,
+  time_milliseconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`prices.list`
+
+Get historical stock price data.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.prices.list({
+	ticker: 'AAPL',
+	interval: 'day',
+	start_date: '2026-01-02',
+	end_date: '2026-06-30',
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  ticker: string,
+  interval: day | week | month | year,
+  start_date: string,
+  end_date: string,
+  cursor?: string
+} | {
+  ticker?: string,
+  interval?: day | week | month | year,
+  start_date?: string,
+  end_date?: string,
+  cursor: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticker` | `string \| null` | No | The ticker symbol. |
+| `prices` | `object[] \| null` | No | — |
+| `next_page_url` | `string \| null` | No | Absolute URL of the next page of results. Present only when more results remain; request it as-is to continue. Each page holds up to 100 records. |
+
+<AccordionGroup>
+<Accordion title="prices full type">
+
+```text
+{
+  open?: number | null,
+  close?: number | null,
+  high?: number | null,
+  low?: number | null,
+  volume?: number | null | null,
+  time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTickers
+
+`prices.listTickers`
+
+Available tickers for price history.
+
+**Risk:** `read`
+
+```ts
+await corsair.financialdatasets.api.prices.listTickers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | The resource type identifier. |
+| `tickers` | `string[] \| null` | No | List of available ticker symbols. |
+
+
+
+---
+

@@ -1,0 +1,355 @@
+---
+title: "Float API: Phases"
+sidebarTitle: "Phases"
+description: "Float API reference for Phases: 5 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`phases.create`
+
+Add a new phase (POST /phases).
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.phases.create({
+	project_id: 57891,
+	name: 'Sarah-Jane Smith',
+	start_date: '2017-04-01',
+	end_date: '2017-06-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | The ID of the project to which this phase belongs |
+| `name` | `string` | Yes | The name of the phase |
+| `color` | `string` | No | Phase's color in hexadecimal (defaults to project color) |
+| `notes` | `string` | No | Notes for this phase. Maximum 1,500 characters |
+| `start_date` | `string` | Yes | The start date of this phase which is either manually set or calculated from the earliest milestone, allocation, or logged time within this phase |
+| `end_date` | `string` | Yes | The end date of this phase which is either manually set or calculated from the latest milestone, allocation, or logged time within this phase |
+| `budget_total` | `number` | No | The budget amount for 'hours by phase' or 'fee by phase' project budgets |
+| `default_hourly_rate` | `string \| number` | No | The default hourly rate for fee-based budgets, the request also accepts a decimal `number` |
+| `non_billable` | `number` | No | Is this phase billable? `0` = Billable, `1` = Non-billable |
+| `status` | `number` | No | The status of the phase `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. Draft phases can belong to a project of any status. Tentative phases must belong to tentative or confirmed projects. Confirmed, completed, and canceled phases must match their project's status |
+| `tentative` | `number` | No | (**Deprecated** - see `status`): Is this phase tentative? `1` = Yes, `0` = No |
+| `active` | `number` | No | Is this phase active or archived? `1` = Active, `0` = Archived |
+| `phase_team` | `object[]` | No | `expand` field. A list of assignees on this phase by `people_id`, `role_id`, and `hourly_rate`, the list may be empty |
+
+<AccordionGroup>
+<Accordion title="phase_team full type">
+
+```text
+{
+  people_id?: number,
+  role_id?: number,
+  hourly_rate?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase_id` | `number \| null` | No | The ID of this phase |
+| `project_id` | `number \| null` | No | The ID of the project to which this phase belongs |
+| `name` | `string \| null` | No | The name of the phase |
+| `color` | `string \| null` | No | Phase's color in hexadecimal (defaults to project color) |
+| `notes` | `string \| null` | No | Notes for this phase. Maximum 1,500 characters |
+| `start_date` | `string \| null` | No | The start date of this phase which is either manually set or calculated from the earliest milestone, allocation, or logged time within this phase |
+| `end_date` | `string \| null` | No | The end date of this phase which is either manually set or calculated from the latest milestone, allocation, or logged time within this phase |
+| `budget_total` | `number \| null` | No | The budget amount for 'hours by phase' or 'fee by phase' project budgets |
+| `default_hourly_rate` | `string \| number \| null` | No | The default hourly rate for fee-based budgets, the request also accepts a decimal `number` |
+| `non_billable` | `number \| null` | No | Is this phase billable? `0` = Billable, `1` = Non-billable |
+| `status` | `number \| null` | No | The status of the phase `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. Draft phases can belong to a project of any status. Tentative phases must belong to tentative or confirmed projects. Confirmed, completed, and canceled phases must match their project's status |
+| `tentative` | `number \| null` | No | (**Deprecated** - see `status`): Is this phase tentative? `1` = Yes, `0` = No |
+| `active` | `number \| null` | No | Is this phase active or archived? `1` = Active, `0` = Archived |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `phase_team` | `object[] \| null` | No | `expand` field. A list of assignees on this phase by `people_id`, `role_id`, and `hourly_rate`, the list may be empty |
+
+<AccordionGroup>
+<Accordion title="phase_team full type">
+
+```text
+{
+  people_id?: number | null,
+  role_id?: number | null,
+  hourly_rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`phases.delete`
+
+Delete a phase (DELETE /phases/&#123;phase_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.float.api.phases.delete({ phase_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase_id` | `number` | Yes | The phase's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Float accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`phases.get`
+
+Retrieve a single phase.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.phases.get({ phase_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase_id` | `number` | Yes | The phase's ID |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `phase_tasks`, `phase_team` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase_id` | `number \| null` | No | The ID of this phase |
+| `project_id` | `number \| null` | No | The ID of the project to which this phase belongs |
+| `name` | `string \| null` | No | The name of the phase |
+| `color` | `string \| null` | No | Phase's color in hexadecimal (defaults to project color) |
+| `notes` | `string \| null` | No | Notes for this phase. Maximum 1,500 characters |
+| `start_date` | `string \| null` | No | The start date of this phase which is either manually set or calculated from the earliest milestone, allocation, or logged time within this phase |
+| `end_date` | `string \| null` | No | The end date of this phase which is either manually set or calculated from the latest milestone, allocation, or logged time within this phase |
+| `budget_total` | `number \| null` | No | The budget amount for 'hours by phase' or 'fee by phase' project budgets |
+| `default_hourly_rate` | `string \| number \| null` | No | The default hourly rate for fee-based budgets, the request also accepts a decimal `number` |
+| `non_billable` | `number \| null` | No | Is this phase billable? `0` = Billable, `1` = Non-billable |
+| `status` | `number \| null` | No | The status of the phase `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. Draft phases can belong to a project of any status. Tentative phases must belong to tentative or confirmed projects. Confirmed, completed, and canceled phases must match their project's status |
+| `tentative` | `number \| null` | No | (**Deprecated** - see `status`): Is this phase tentative? `1` = Yes, `0` = No |
+| `active` | `number \| null` | No | Is this phase active or archived? `1` = Active, `0` = Archived |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `phase_team` | `object[] \| null` | No | `expand` field. A list of assignees on this phase by `people_id`, `role_id`, and `hourly_rate`, the list may be empty |
+
+<AccordionGroup>
+<Accordion title="phase_team full type">
+
+```text
+{
+  people_id?: number | null,
+  role_id?: number | null,
+  hourly_rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`phases.list`
+
+List phases (GET /phases).
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.phases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | No | A project ID to filter the response on |
+| `active` | `number` | No | Filter only on `0` = non-active or `1` = active entities in the response |
+| `non_billable` | `number` | No | Filter response on `0` = billable or `1` = non-billable phases |
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+| `sort` | `string` | No | A field to sort the list values in the response, ascending (default), pre-fix `-` to apply descending. (Limited fields, varies per endpoint) |
+| `modified_since` | `string` | No | Datetime in either `YYYY-MM-DD hh:mm:ss` or as a Unix timestamp in seconds to filter on all records with an equal or later `modified` timestamp |
+| `fields` | `string[]` | No | Comma-delimited set of fields to include in the response |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `phase_tasks`, `phase_team` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  phase_id?: number | null,
+  project_id?: number | null,
+  name?: string | null,
+  color?: string | null,
+  notes?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  budget_total?: number | null,
+  default_hourly_rate?: string | number | null,
+  non_billable?: number | null,
+  status?: number | null,
+  tentative?: number | null,
+  active?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  phase_team?: {
+    people_id?: number | null,
+    role_id?: number | null,
+    hourly_rate?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`phases.update`
+
+Update a phase's details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.float.api.phases.update({
+	phase_id: 1,
+	project_id: 57891,
+	name: 'Sarah-Jane Smith',
+	start_date: '2017-04-01',
+	end_date: '2017-06-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase_id` | `number` | Yes | The phase's ID |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `phase_tasks`, `phase_team` |
+| `project_id` | `number` | Yes | The ID of the project to which this phase belongs |
+| `name` | `string` | Yes | The name of the phase |
+| `color` | `string` | No | Phase's color in hexadecimal (defaults to project color) |
+| `notes` | `string` | No | Notes for this phase. Maximum 1,500 characters |
+| `start_date` | `string` | Yes | The start date of this phase which is either manually set or calculated from the earliest milestone, allocation, or logged time within this phase |
+| `end_date` | `string` | Yes | The end date of this phase which is either manually set or calculated from the latest milestone, allocation, or logged time within this phase |
+| `budget_total` | `number` | No | The budget amount for 'hours by phase' or 'fee by phase' project budgets |
+| `default_hourly_rate` | `string \| number` | No | The default hourly rate for fee-based budgets, the request also accepts a decimal `number` |
+| `non_billable` | `number` | No | Is this phase billable? `0` = Billable, `1` = Non-billable |
+| `status` | `number` | No | The status of the phase `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. Draft phases can belong to a project of any status. Tentative phases must belong to tentative or confirmed projects. Confirmed, completed, and canceled phases must match their project's status |
+| `tentative` | `number` | No | (**Deprecated** - see `status`): Is this phase tentative? `1` = Yes, `0` = No |
+| `active` | `number` | No | Is this phase active or archived? `1` = Active, `0` = Archived |
+| `phase_team` | `object` | No | Manages the composition and details of the phase team. |
+
+<AccordionGroup>
+<Accordion title="phase_team full type">
+
+```text
+{
+  set?: {
+    people_id: number,
+    role_id?: number,
+    hourly_rate?: number
+  }[],
+  add?: {
+    people_id: number,
+    role_id?: number,
+    hourly_rate?: number
+  }[],
+  del?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase_id` | `number \| null` | No | The ID of this phase |
+| `project_id` | `number \| null` | No | The ID of the project to which this phase belongs |
+| `name` | `string \| null` | No | The name of the phase |
+| `color` | `string \| null` | No | Phase's color in hexadecimal (defaults to project color) |
+| `notes` | `string \| null` | No | Notes for this phase. Maximum 1,500 characters |
+| `start_date` | `string \| null` | No | The start date of this phase which is either manually set or calculated from the earliest milestone, allocation, or logged time within this phase |
+| `end_date` | `string \| null` | No | The end date of this phase which is either manually set or calculated from the latest milestone, allocation, or logged time within this phase |
+| `budget_total` | `number \| null` | No | The budget amount for 'hours by phase' or 'fee by phase' project budgets |
+| `default_hourly_rate` | `string \| number \| null` | No | The default hourly rate for fee-based budgets, the request also accepts a decimal `number` |
+| `non_billable` | `number \| null` | No | Is this phase billable? `0` = Billable, `1` = Non-billable |
+| `status` | `number \| null` | No | The status of the phase `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. Draft phases can belong to a project of any status. Tentative phases must belong to tentative or confirmed projects. Confirmed, completed, and canceled phases must match their project's status |
+| `tentative` | `number \| null` | No | (**Deprecated** - see `status`): Is this phase tentative? `1` = Yes, `0` = No |
+| `active` | `number \| null` | No | Is this phase active or archived? `1` = Active, `0` = Archived |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `phase_team` | `object[] \| null` | No | `expand` field. A list of assignees on this phase by `people_id`, `role_id`, and `hourly_rate`, the list may be empty |
+
+<AccordionGroup>
+<Accordion title="phase_team full type">
+
+```text
+{
+  people_id?: number | null,
+  role_id?: number | null,
+  hourly_rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,721 @@
+---
+title: "GetResponse API: Contacts"
+sidebarTitle: "Contacts"
+description: "GetResponse API reference for Contacts: 10 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a new contact. Takes `ipAddress`, `openTrackingConsent`, `name`, `campaign`, `email`, `dayOfCycle`, `scoring`, `tags` and more. Adding a contact to a list starts its autoresponders (day 0) and "subscribed" workflows, and sends the confirmation email on double opt-in lists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.contacts.create({
+	ipAddress: '1.2.3.4',
+	openTrackingConsent: true,
+	email: 'john.doe@acme.com',
+	campaign: { campaignId: '3Va2e' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ipAddress` | `string \| string` | No | The contact's IP address. IPv4 and IPv6 formats are accepted. |
+| `openTrackingConsent` | `boolean` | No | Determines whether email opens for this contact may be tracked. Set to `true` when the contact has given consent, or `false` otherwise. |
+| `name` | `string` | No | — |
+| `campaign` | `object` | Yes | — |
+| `email` | `string` | Yes | — |
+| `dayOfCycle` | `string \| null` | No | The day on which the contact is in the Autoresponder cycle. `null` indicates the contacts is not in the cycle. |
+| `scoring` | `number \| null` | No | Contact scoring, pass null to remove the score from a contact |
+| `tags` | `object[]` | No | — |
+| `customFieldValues` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tagId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId: string,
+  value: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## createMany
+
+`contacts.createMany`
+
+This endpoint lets you create multiple contacts in one request. Note This endpoint is subject to special limits and throttling. You can make 80 calls per time frame (10 minutes) and only 1 call per second. The allowed batch size is 1000 contacts. Adds many contacts at once; each one starts its list's autoresponders and "subscribed" workflows, and gets the confirmation email on double opt-in lists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.contacts.createMany({
+	campaignId: '3Va2e',
+	contacts: [{ email: 'john.doe@acme.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | ID of the destination campaign (list). |
+| `contacts` | `object[]` | Yes | Contacts that will be created. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  email: string,
+  name?: string,
+  openTrackingConsent?: boolean,
+  dayOfCycle?: string,
+  scoring?: number,
+  ipAddress?: string | string,
+  tags?: {
+    ids: string[]
+  },
+  customFieldValues?: {
+    customFieldId: string,
+    value: string[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact by contact ID. Takes `messageId`, `ipAddress`, `contactId`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.contacts.delete({ contactId: 'pV3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | No | &gt; The ID of a message (such as a newsletter, an autoresponder, or an RSS-newsletter). When passed, this method will simulate the unsubscribe process, as if the contact clicked the unsubscribe link in a given message. |
+| `ipAddress` | `string` | No | This makes it possible to pass the IP from which the contact unsubscribed. Used only if the `messageId` was send. |
+| `contactId` | `string` | Yes | Unique identifier of the contact. You can retrieve this ID from the [list of contacts](https://apireference.getresponse.com/#operation/getContactList) field: contactId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Returns all available information about an active (non-deleted) contact identified by `contactId`. The response includes basic contact data, associated tags, and values of custom fields
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.contacts.get({ contactId: 'pV3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `contactId` | `string` | Yes | Unique identifier of the contact. You can retrieve this ID from the [list of contacts](https://apireference.getresponse.com/#operation/getContactList) field: contactId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `geolocation` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | The list of contact tags, limited to 500 tags. |
+| `customFieldValues` | `object[] \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `ipAddress` | `string \| string \| null` | No | The contact's IP address. IPv4 and IPv6 formats are accepted. |
+| `contactId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `timeZone` | `string \| null` | No | The time zone of a contact, uses the time zone database format (https://www.iana.org/time-zones) |
+| `activities` | `string \| null` | No | — |
+| `changedOn` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `campaign` | `object \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `dayOfCycle` | `string \| null \| null` | No | The day on which the contact is in the Autoresponder cycle. `null` indicates the contacts is not in the cycle. |
+| `scoring` | `number \| null \| null` | No | Contact scoring, pass null to remove the score from a contact |
+| `engagementScore` | `number \| null \| null` | No | Engagement Score is a feature that presents a visual estimate of a contact's engagement with mailings. The score is based on the contact's interactions with your e-mails. Via API, it's returned in the form of numbers ranging from 1 (Not Engaged) to 5 (Highly Engaged). |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+
+<AccordionGroup>
+<Accordion title="geolocation full type">
+
+```text
+{
+  latitude?: string | null | null,
+  longitude?: string | null | null,
+  continentCode?: string | null | null,
+  countryCode?: string | null | null,
+  region?: string | null | null,
+  postalCode?: string | null | null,
+  dmaCode?: string | null | null,
+  city?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tagId?: string | null,
+  name?: string | null,
+  href?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId?: string | null,
+  name?: string | null,
+  value?: string[] | null,
+  values?: string[] | null,
+  type?: string | null,
+  fieldType?: string | null,
+  valueType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Get contact list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[email]`, `query[name]`, `query[campaignId]`, `query[origin]`, `query[createdOn][from]`, `query[createdOn][to]` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[email]` | `string` | No | Search contacts by email |
+| `query[name]` | `string` | No | Search contacts by name |
+| `query[campaignId]` | `string` | No | Search contacts by campaign ID |
+| `query[origin]` | `import \| email \| www \| panel \| leads \| sale \| api \| survey \| iphone \| copy \| landing_page \| webinar \| website_builder_elegant \| chat \| course \| premium_newsletter` | No | Search contacts by origin |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `query[changedOn][from]` | `string \| string` | No | — |
+| `query[changedOn][to]` | `string \| string` | No | — |
+| `sort[email]` | `ASC \| DESC` | No | — |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `sort[changedOn]` | `ASC \| DESC` | No | — |
+| `sort[campaignId]` | `ASC \| DESC` | No | — |
+| `additionalFlags` | `string` | No | The additional flags parameter with the value 'exactMatch' will search for contacts with the exact value of the email and name provided in the query string. Without this flag, matching is done via a standard 'like' comparison, which may sometimes be slow. |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  note?: string | null | null,
+  ipAddress?: string | string | null,
+  contactId?: string | null,
+  name?: string | null,
+  origin?: string | null,
+  timeZone?: string | null,
+  activities?: string | null,
+  changedOn?: string | null,
+  createdOn?: string | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null,
+  email?: string | null,
+  dayOfCycle?: string | null | null,
+  scoring?: number | null | null,
+  engagementScore?: number | null | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`contacts.listActivities`
+
+By default, only activities from the last 14 days are returned. To get earlier data, use the `query[createdOn]` parameter. Email open activities, including historical opens, follow your account's current open tracking consent settings: - If contact consent handling is disabled, open activities remain visible regardless of the contact's consent. - If contact consent handling is enabled, open activities are visible when the contact has given consent and hidden when the contact has refused consent. - If the contact has not declared consent, open activities are visible only when your account is configured to assume consent.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.contacts.listActivities({ contactId: 'pV3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `contactId` | `string` | Yes | Unique identifier of the contact. You can retrieve this ID from the [list of contacts](https://apireference.getresponse.com/#operation/getContactList) field: contactId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  activity?: string | null,
+  subject?: string | null,
+  createdOn?: string | null,
+  previewUrl?: string | null | null,
+  resource?: {
+    resourceId?: string | null | null,
+    resourceType?: string | null,
+    href?: string | null
+  } | null,
+  clickTrack?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConsents
+
+`contacts.listConsents`
+
+Returns a list of all consent fields assigned to the contact, including their current status and history of changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.contacts.listConsents({ contactId: 'pV3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Unique identifier of the contact. You can retrieve this ID from the [list of contacts](https://apireference.getresponse.com/#operation/getContactList) field: contactId |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  consentId?: string | null,
+  name?: string | null,
+  content?: string | null,
+  isGranted?: boolean | null,
+  history?: {
+    content?: string | null,
+    wasGranted?: boolean | null,
+    declaredAt?: string | null,
+    createdAt?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Skip the fields you don't want to update. If tags and custom fields are provided, they'll be replaced with the values sent in this request. If the `campaignId` changes, the contact will be moved from the original campaign (list) to the new campaign (list). Their activity history and statistics will also be moved. Moving a contact to another list or changing its cycle day can start autoresponders and workflows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.contacts.update({
+	contactId: 'pV3r',
+	name: 'John Doe',
+	email: 'john.doe@acme.com',
+	dayOfCycle: '42',
+	scoring: 8,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Unique identifier of the contact. You can retrieve this ID from the [list of contacts](https://apireference.getresponse.com/#operation/getContactList) field: contactId |
+| `name` | `string` | No | — |
+| `campaign` | `object` | No | — |
+| `email` | `string` | No | — |
+| `dayOfCycle` | `string \| null` | No | The day on which the contact is in the Autoresponder cycle. `null` indicates the contacts is not in the cycle. |
+| `scoring` | `number \| null` | No | Contact scoring, pass null to remove the score from a contact |
+| `openTrackingConsent` | `boolean` | No | Determines whether email opens for this contact may be tracked. Set to `true` when the contact has given consent, or `false` otherwise. |
+| `note` | `string \| null` | No | — |
+| `tags` | `object[]` | No | — |
+| `customFieldValues` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tagId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId: string,
+  value: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `geolocation` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | The list of contact tags, limited to 500 tags. |
+| `customFieldValues` | `object[] \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `ipAddress` | `string \| string \| null` | No | The contact's IP address. IPv4 and IPv6 formats are accepted. |
+| `contactId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `timeZone` | `string \| null` | No | The time zone of a contact, uses the time zone database format (https://www.iana.org/time-zones) |
+| `activities` | `string \| null` | No | — |
+| `changedOn` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `campaign` | `object \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `dayOfCycle` | `string \| null \| null` | No | The day on which the contact is in the Autoresponder cycle. `null` indicates the contacts is not in the cycle. |
+| `scoring` | `number \| null \| null` | No | Contact scoring, pass null to remove the score from a contact |
+| `engagementScore` | `number \| null \| null` | No | Engagement Score is a feature that presents a visual estimate of a contact's engagement with mailings. The score is based on the contact's interactions with your e-mails. Via API, it's returned in the form of numbers ranging from 1 (Not Engaged) to 5 (Highly Engaged). |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+
+<AccordionGroup>
+<Accordion title="geolocation full type">
+
+```text
+{
+  latitude?: string | null | null,
+  longitude?: string | null | null,
+  continentCode?: string | null | null,
+  countryCode?: string | null | null,
+  region?: string | null | null,
+  postalCode?: string | null | null,
+  dmaCode?: string | null | null,
+  city?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tagId?: string | null,
+  name?: string | null,
+  href?: string | null,
+  color?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId?: string | null,
+  name?: string | null,
+  value?: string[] | null,
+  values?: string[] | null,
+  type?: string | null,
+  fieldType?: string | null,
+  valueType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertCustomFields
+
+`contacts.upsertCustomFields`
+
+Upsert (add or update) the custom fields of a contact. This method doesn't remove (unassign) custom fields. A custom field change can start automation workflows that email the contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.contacts.upsertCustomFields({
+	contactId: 'pV3r',
+	customFieldValues: [{
+		customFieldId: 'pas',
+		value: ['18-35'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Unique identifier of the contact. You can retrieve this ID from the [list of contacts](https://apireference.getresponse.com/#operation/getContactList) field: contactId |
+| `customFieldValues` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId: string,
+  value: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customFieldId?: string | null,
+  values?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsertTags
+
+`contacts.upsertTags`
+
+Upsert (add or update) the tags of a contact. This method doesn't remove (unassign) tags. A tag can start "tag assigned" automation workflows that email the contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.contacts.upsertTags({
+	contactId: 'pV3r',
+	tags: [{ tagId: 'vBd5' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Unique identifier of the contact. You can retrieve this ID from the [list of contacts](https://apireference.getresponse.com/#operation/getContactList) field: contactId |
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tagId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tagId?: string | null,
+  name?: string | null,
+  href?: string | null,
+  color?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

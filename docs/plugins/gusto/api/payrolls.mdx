@@ -1,0 +1,1118 @@
+---
+title: "Gusto API: Payrolls"
+sidebarTitle: "Payrolls"
+description: "Gusto API reference for Payrolls: 6 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculateAccruingTimeOff
+
+`payrolls.calculateAccruingTimeOff`
+
+Returns a list of accruing time off for each time off policy associated with the employee. Factors affecting the accrued hours: - the time off policy accrual method (whether they get pay per hour worked, per hour paid, with / without overtime, accumulate time off based on pay period / calendar year / anniversary) - how many hours of work during this pay period - how many hours of PTO / sick hours taken during this pay period (for per hour paid policies only) - company pay schedule frequency (for per pay period) If none of the parameters is passed in, the accrued time off hour will be 0. Gusto scope: payrolls:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.payrolls.calculateAccruingTimeOff({
+	payroll_id: '4428f108-e46e-4ab6-ba20-03cea031cfc0',
+	employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+	regular_hours_worked: '80.000',
+	overtime_hours_worked: '5.000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_id` | `string` | Yes | The UUID of the payroll |
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `regular_hours_worked` | `string \| null` | No | Regular hours worked in this pay period |
+| `overtime_hours_worked` | `string \| null` | No | Overtime hours worked in this pay period |
+| `double_overtime_hours_worked` | `string \| null` | No | Double overtime hours worked in this pay period |
+| `pto_hours_used` | `string \| null` | No | Paid time off hours used in this pay period |
+| `sick_hours_used` | `string \| null` | No | Sick hours used in this pay period |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hours_earned` | `object[] \| null` | No | Accruing time off hours earned for each time off policy |
+
+<AccordionGroup>
+<Accordion title="hours_earned full type">
+
+```text
+{
+  time_off_policy_uuid?: string | null,
+  hours?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payrolls.get`
+
+Returns a payroll. If payroll is calculated or processed, will return employee_compensations and totals. Results are paginated, with a maximum page size of 100 employee_compensations. Notes: * Hour and dollar amounts are returned as string representations of numeric decimals. * Hours are represented to the thousands place; dollar amounts are represented to the cent. * Every eligible compensation is returned for each employee. If no data has yet be inserted for a given field, it defaults to "0.00" (for fixed amounts) or "0.000" (for hours ). Gusto scope: payrolls:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.payrolls.get({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848', payroll_id: '4428f108-e46e-4ab6-ba20-03cea031cfc0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `payroll_id` | `string` | Yes | The UUID of the payroll |
+| `include` | `(benefits \| deductions \| taxes \| payroll_status_meta \| risk_blockers \| reversals \| payroll_taxes)[]` | No | Include the requested attribute in the response, for multiple attributes comma separate the values, i.e. `?include=benefits,deductions,taxes` |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+| `sort_by` | `string` | No | Sort employee compensations by one or more fields. Options: first_name, last_name. Append `:asc` or `:desc` to specify direction (e.g., `last_name:asc` or `last_name:asc,first_name:asc`). Defaults to ascending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payroll_deadline?: string | null,
+  check_date?: string | null,
+  processed?: boolean | null,
+  processed_date?: string | null | null,
+  calculated_at?: string | null | null,
+  uuid?: string | null,
+  payroll_uuid?: string | null,
+  company_uuid?: string | null,
+  off_cycle?: boolean | null,
+  off_cycle_reason?: string | null | null,
+  auto_payroll?: boolean | null,
+  external?: boolean | null,
+  final_termination_payroll?: boolean | null,
+  withholding_pay_period?: string | null | null,
+  skip_regular_deductions?: boolean | null | null,
+  fixed_withholding_rate?: boolean | null | null,
+  pay_period?: {
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    pay_schedule_uuid?: string | null | null
+  } | null,
+  payroll_status_meta?: {
+    cancellable?: boolean | null,
+    expected_check_date?: string | null,
+    initial_check_date?: string | null | null,
+    expected_debit_time?: string | null,
+    payroll_late?: boolean | null | null,
+    initial_debit_cutoff_time?: string | null
+  } | null,
+  totals?: {
+    company_debit?: string | null,
+    net_pay_debit?: string | null,
+    tax_debit?: string | null,
+    reimbursement_debit?: string | null,
+    child_support_debit?: string | null,
+    reimbursements?: string | null,
+    net_pay?: string | null,
+    gross_pay?: string | null,
+    employee_bonuses?: string | null,
+    employee_commissions?: string | null,
+    employee_cash_tips?: string | null,
+    employee_paycheck_tips?: string | null,
+    additional_earnings?: string | null,
+    owners_draw?: string | null,
+    check_amount?: string | null,
+    employer_taxes?: string | null,
+    employee_taxes?: string | null,
+    benefits?: string | null,
+    employee_benefits_deductions?: string | null,
+    imputed_pay?: string | null,
+    deferred_payroll_taxes?: string | null,
+    other_deductions?: string | null
+  } | null,
+  company_taxes?: {
+    name?: string | null,
+    employer?: boolean | null,
+    amount?: string | null
+  }[] | null,
+  payroll_taxes?: {
+    name?: string | null,
+    employer?: boolean | null,
+    amount?: string | null
+  }[] | null,
+  payment_speed_changed?: {
+    original_check_date?: string | null,
+    current_check_date?: string | null,
+    original_debit_date?: string | null,
+    current_debit_date?: string | null,
+    reason?: string | null
+  } | null,
+  created_at?: string | null,
+  submission_blockers?: {
+    blocker_type?: string | null,
+    blocker_name?: string | null,
+    unblock_options?: {
+      unblock_type?: string | null,
+      check_date?: string | null,
+      metadata?: {
+      } | null
+    }[] | null,
+    selected_option?: string | null | null,
+    status?: string | null
+  }[] | null,
+  credit_blockers?: {
+    blocker_type?: string | null,
+    blocker_name?: string | null,
+    unblock_options?: (
+      {
+        unblock_type?: string | null,
+        check_date?: string | null,
+        metadata?: {
+          wire_in_amount?: string | null,
+          wire_in_deadline?: string | null,
+          wire_in_request_uuid?: string | null
+        } | null
+      } | {
+        unblock_type?: string | null,
+        check_date?: string | null,
+        metadata?: {
+          information_request_uuid?: string | null,
+          bank_account_last_four_digits?: string | null | null
+        } | null
+      } | {
+        unblock_type?: string | null,
+        check_date?: string | null,
+        metadata?: {
+          information_request_uuid?: string | null
+        } | null
+      } | {
+        unblock_type?: string | null,
+        check_date?: string | null,
+        metadata?: {
+        } | null
+      }
+    )[] | null,
+    selected_option?: string | null | null,
+    status?: string | null
+  }[] | null,
+  processing_request?: {
+    status?: string | null,
+    errors?: {
+      error_key?: string | null,
+      category?: string | null,
+      message?: string | null,
+      metadata?: {
+        entities?: {
+          entity_type?: string | null,
+          entity_uuid?: string | null,
+          valid_from?: string | null | null,
+          valid_up_to?: string | null | null,
+          key?: string | null | null,
+          state?: string | null | null
+        }[] | null
+      } | {
+        entity_type?: string | null,
+        entity_uuid?: string | null,
+        valid_from?: string | null | null,
+        valid_up_to?: string | null | null,
+        key?: string | null | null,
+        state?: string | null | null
+      } | null,
+      errors?: {
+        error_key?: string | null,
+        category?: string | null,
+        message?: string | null,
+        metadata?: {
+        } | null
+      }[] | null
+    }[] | null
+  } | null | null,
+  partner_owned_disbursement?: boolean | null | null,
+  selected_funding_method_uuid?: string | null,
+  employee_compensations?: {
+    employee_uuid?: string | null,
+    excluded?: boolean | null,
+    first_name?: string | null | null,
+    preferred_first_name?: string | null | null,
+    last_name?: string | null | null,
+    gross_pay?: string | null | null,
+    net_pay?: string | null | null,
+    check_amount?: string | null | null,
+    payment_method?: string | null | null,
+    memo?: string | null | null,
+    fixed_compensations?: {
+      name?: string | null,
+      amount?: string | null,
+      job_uuid?: string | null,
+      breakdowns?: {
+        start_date?: string | null,
+        end_date?: string | null,
+        amount?: string | null
+      }[] | null
+    }[] | null,
+    hourly_compensations?: {
+      name?: string | null,
+      hours?: string | null,
+      amount?: string | null,
+      job_uuid?: string | null,
+      flsa_status?: string | null,
+      breakdowns?: {
+        start_date?: string | null,
+        end_date?: string | null,
+        hours?: string | null
+      }[] | null
+    }[] | null,
+    paid_time_off?: {
+      name?: string | null,
+      hours?: string | null,
+      amount?: string | null | null,
+      final_payout_unused_hours_input?: string | null | null,
+      approved_request_hours?: string | null | null
+    }[] | null,
+    reimbursements?: {
+      amount?: string | null,
+      description?: string | null | null,
+      uuid?: string | null | null,
+      recurring?: boolean | null
+    }[] | null,
+    custom_withholdings?: {
+      federal?: {
+        override_type?: string | null,
+        amount?: string | null,
+        amount_type?: string | null
+      } | null | null,
+      state?: {
+        employee_state_field_uuid?: string | null,
+        override_type?: string | null,
+        amount?: string | null,
+        amount_type?: string | null
+      }[] | null
+    } | null,
+    version?: string & any | null,
+    deductions?: {
+      name?: string | null,
+      amount?: number | string | null,
+      amount_type?: string | null,
+      uuid?: string | null,
+      updatable_via_payroll?: boolean | null
+    }[] | null,
+    taxes?: {
+      name?: string | null,
+      employer?: boolean | null,
+      amount?: string | null
+    }[] | null,
+    benefits?: {
+      name?: string | null,
+      employee_deduction?: string | null,
+      company_contribution?: string | null,
+      imputed?: boolean | null
+    }[] | null,
+    pay_adjustments?: {
+      name?: string | null,
+      amount?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payrolls.list`
+
+Returns a list of payrolls for a company. You can change the payrolls returned by updating the processing_status, payroll_types, start_date, & end_date params. By default, will return processed, regular payrolls for the past 6 months. Notes: * Dollar amounts are returned as string representations of numeric decimals, are represented to the cent. * end_date can be at most 3 months in the future and start_date and end_date can't be more than 1 year apart. * Results are paginated. Maximum page size is 100 payrolls per request; the default page size is 25. Gusto scope: payrolls:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.payrolls.list({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `processing_statuses` | `(processed \| unprocessed)[]` | No | Whether to include processed and/or unprocessed payrolls in the response, defaults to processed, for multiple attributes comma separate the values, i.e. `?processing_statuses=processed,unprocessed` |
+| `payroll_types` | `(regular \| off_cycle \| external)[]` | No | Whether to include regular and/or off_cycle payrolls in the response, defaults to regular, for multiple attributes comma separate the values, i.e. `?payroll_types=regular,off_cycle` |
+| `processed` | `boolean` | No | Whether to return processed or unprocessed payrolls |
+| `include_off_cycle` | `boolean` | No | Whether to include off cycle payrolls in the response |
+| `include` | `(taxes \| payroll_status_meta \| totals \| risk_blockers \| reversals)[]` | No | Include the requested attributes in the response; for several, send a list (they go out comma separated, e.g. `taxes,payroll_status_meta`). |
+| `start_date` | `string` | No | Return payrolls whose pay period is after the start date |
+| `end_date` | `string` | No | Return payrolls whose pay period is before the end date. If left empty, defaults to today's date. |
+| `date_filter_by` | `check_date` | No | Specifies which date field to use when filtering payrolls with start_date and end_date. This field applies only to regular processed payrolls and defaults to pay period if not provided. |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+| `sort_order` | `asc \| desc` | No | A string indicating whether to sort resulting events in ascending (asc) or descending (desc) chronological order. Events are sorted by their `timestamp`. Defaults to asc if left empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payroll_deadline?: string | null,
+  check_date?: string | null,
+  processed?: boolean | null,
+  processed_date?: string | null | null,
+  calculated_at?: string | null | null,
+  uuid?: string | null,
+  payroll_uuid?: string | null,
+  company_uuid?: string | null,
+  off_cycle?: boolean | null,
+  off_cycle_reason?: string | null | null,
+  auto_payroll?: boolean | null,
+  external?: boolean | null,
+  final_termination_payroll?: boolean | null,
+  withholding_pay_period?: string | null | null,
+  skip_regular_deductions?: boolean | null | null,
+  fixed_withholding_rate?: boolean | null | null,
+  pay_period?: {
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    pay_schedule_uuid?: string | null | null
+  } | null,
+  payroll_status_meta?: {
+    cancellable?: boolean | null,
+    expected_check_date?: string | null,
+    initial_check_date?: string | null | null,
+    expected_debit_time?: string | null,
+    payroll_late?: boolean | null | null,
+    initial_debit_cutoff_time?: string | null
+  } | null,
+  totals?: {
+    company_debit?: string | null,
+    net_pay_debit?: string | null,
+    tax_debit?: string | null,
+    reimbursement_debit?: string | null,
+    child_support_debit?: string | null,
+    reimbursements?: string | null,
+    net_pay?: string | null,
+    gross_pay?: string | null,
+    employee_bonuses?: string | null,
+    employee_commissions?: string | null,
+    employee_cash_tips?: string | null,
+    employee_paycheck_tips?: string | null,
+    additional_earnings?: string | null,
+    owners_draw?: string | null,
+    check_amount?: string | null,
+    employer_taxes?: string | null,
+    employee_taxes?: string | null,
+    benefits?: string | null,
+    employee_benefits_deductions?: string | null,
+    imputed_pay?: string | null,
+    deferred_payroll_taxes?: string | null,
+    other_deductions?: string | null
+  } | null,
+  company_taxes?: {
+    name?: string | null,
+    employer?: boolean | null,
+    amount?: string | null
+  }[] | null,
+  payroll_taxes?: {
+    name?: string | null,
+    employer?: boolean | null,
+    amount?: string | null
+  }[] | null,
+  payment_speed_changed?: {
+    original_check_date?: string | null,
+    current_check_date?: string | null,
+    original_debit_date?: string | null,
+    current_debit_date?: string | null,
+    reason?: string | null
+  } | null,
+  created_at?: string | null,
+  submission_blockers?: {
+    blocker_type?: string | null,
+    blocker_name?: string | null,
+    unblock_options?: {
+      unblock_type?: string | null,
+      check_date?: string | null,
+      metadata?: {
+      } | null
+    }[] | null,
+    selected_option?: string | null | null,
+    status?: string | null
+  }[] | null,
+  credit_blockers?: {
+    blocker_type?: string | null,
+    blocker_name?: string | null,
+    unblock_options?: (
+      {
+        unblock_type?: string | null,
+        check_date?: string | null,
+        metadata?: {
+          wire_in_amount?: string | null,
+          wire_in_deadline?: string | null,
+          wire_in_request_uuid?: string | null
+        } | null
+      } | {
+        unblock_type?: string | null,
+        check_date?: string | null,
+        metadata?: {
+          information_request_uuid?: string | null,
+          bank_account_last_four_digits?: string | null | null
+        } | null
+      } | {
+        unblock_type?: string | null,
+        check_date?: string | null,
+        metadata?: {
+          information_request_uuid?: string | null
+        } | null
+      } | {
+        unblock_type?: string | null,
+        check_date?: string | null,
+        metadata?: {
+        } | null
+      }
+    )[] | null,
+    selected_option?: string | null | null,
+    status?: string | null
+  }[] | null,
+  processing_request?: {
+    status?: string | null,
+    errors?: {
+      error_key?: string | null,
+      category?: string | null,
+      message?: string | null,
+      metadata?: {
+        entities?: {
+          entity_type?: string | null,
+          entity_uuid?: string | null,
+          valid_from?: string | null | null,
+          valid_up_to?: string | null | null,
+          key?: string | null | null,
+          state?: string | null | null
+        }[] | null
+      } | {
+        entity_type?: string | null,
+        entity_uuid?: string | null,
+        valid_from?: string | null | null,
+        valid_up_to?: string | null | null,
+        key?: string | null | null,
+        state?: string | null | null
+      } | null,
+      errors?: {
+        error_key?: string | null,
+        category?: string | null,
+        message?: string | null,
+        metadata?: {
+        } | null
+      }[] | null
+    }[] | null
+  } | null | null,
+  partner_owned_disbursement?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlockers
+
+`payrolls.listBlockers`
+
+Returns a list of reasons that prevent the company from running payrolls. See the Payroll Blockers guide for a complete list of reasons. The list is empty if there are no payroll blockers. Gusto scope: payrolls:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.payrolls.listBlockers({ company_uuid: '42b5333b-ee39-493a-bf7e-f41f2bd67848' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## prepare
+
+`payrolls.prepare`
+
+Prepares an unprocessed payroll for update, including: adding eligible employees to off-cycle payrolls that support multiple employees (`Bonus`, `Correction`, and `Adhoc`), and updating `check_date`, `payroll_deadline`, and `payroll_status_meta` dates and times. Use this endpoint before calling PUT /v1/companies/&#123;company_id&#125;/payrolls/&#123;payroll_id&#125;. Notes * Nullifies `calculated_at` and `totals` if the payroll was previously calculated * Returns the `version` parameter required for updating the payroll * `employees:read` scope is required to include employee compensations data in the response. * Results are paginated, with a maximum page size of 100 employee compensations. Preparing discards the totals of a calculated payroll, can move its check date and deadline, and adds eligible employees, so the call is rated destructive. Gusto scope: payrolls:write employees:read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.payrolls.prepare({
+	company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848',
+	payroll_id: '4428f108-e46e-4ab6-ba20-03cea031cfc0',
+	employee_uuids: ['1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d'],
+	sort_by: 'first_name:asc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `payroll_id` | `string` | Yes | The UUID of the payroll |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+| `sort_by` | `string` | No | Sort employee compensations by one or more fields. Options: first_name, last_name. Append `:asc` or `:desc` to specify direction (e.g., `last_name:asc` or `last_name:asc,first_name:asc`). Defaults to ascending. |
+| `employee_uuids` | `string[] \| null` | No | The employees to prepare, identified by UUID. If omitted, every employee currently on the payroll is prepared. **Off-cycle payrolls that support multiple employees (`Bonus`, `Correction`, `Adhoc`):** passing `employee_uuids` also adds eligible employees who aren't yet on the payroll - a listed employee not on the payroll is added, while one already on it is simply prepared. A request may include up to 25 UUIDs; an ineligible or unknown UUID, or a request that exceeds that limit, is rejected with a 422. **All other payrolls:** `employee_uuids` selects which of the payroll's existing employees to prepare; a UUID for an employee not on the payroll is rejected with a 422. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Gusto documents it. |
+| `page` | `number \| null` | Yes | X-Page: the page returned; null when Gusto sent no paging headers. |
+| `per_page` | `number \| null` | Yes | X-Per-Page: records a page holds; null when Gusto sent no paging headers. |
+| `total_count` | `number \| null` | Yes | X-Total-Count: records in the whole collection; null when Gusto sent no paging headers. |
+| `total_pages` | `number \| null` | Yes | X-Total-Pages: pages in the whole collection; null when Gusto sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payroll_deadline?: string | null,
+  check_date?: string | null,
+  processed?: boolean | null,
+  processed_date?: string | null | null,
+  calculated_at?: string | null | null,
+  uuid?: string | null,
+  payroll_uuid?: string | null,
+  company_uuid?: string | null,
+  off_cycle?: boolean | null,
+  off_cycle_reason?: string | null | null,
+  auto_payroll?: boolean | null,
+  external?: boolean | null,
+  final_termination_payroll?: boolean | null,
+  withholding_pay_period?: string | null | null,
+  skip_regular_deductions?: boolean | null | null,
+  fixed_withholding_rate?: boolean | null | null,
+  pay_period?: {
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    pay_schedule_uuid?: string | null | null
+  } | null,
+  workweeks?: {
+    start_date?: string | null,
+    end_date?: string | null
+  }[] | null | null,
+  payroll_status_meta?: {
+    cancellable?: boolean | null,
+    expected_check_date?: string | null,
+    initial_check_date?: string | null | null,
+    expected_debit_time?: string | null,
+    payroll_late?: boolean | null | null,
+    initial_debit_cutoff_time?: string | null
+  } | null,
+  employee_compensations?: {
+    employee_uuid?: string | null,
+    excluded?: boolean | null,
+    first_name?: string | null | null,
+    preferred_first_name?: string | null | null,
+    last_name?: string | null | null,
+    gross_pay?: string | null | null,
+    net_pay?: string | null | null,
+    check_amount?: string | null | null,
+    payment_method?: string | null | null,
+    memo?: string | null | null,
+    fixed_compensations?: {
+      name?: string | null,
+      amount?: string | null,
+      job_uuid?: string | null,
+      breakdowns?: {
+        start_date?: string | null,
+        end_date?: string | null,
+        amount?: string | null
+      }[] | null
+    }[] | null,
+    hourly_compensations?: {
+      name?: string | null,
+      hours?: string | null,
+      amount?: string | null,
+      job_uuid?: string | null,
+      flsa_status?: string | null,
+      breakdowns?: {
+        start_date?: string | null,
+        end_date?: string | null,
+        hours?: string | null
+      }[] | null
+    }[] | null,
+    paid_time_off?: {
+      name?: string | null,
+      hours?: string | null,
+      amount?: string | null | null,
+      final_payout_unused_hours_input?: string | null | null,
+      approved_request_hours?: string | null | null
+    }[] | null,
+    reimbursements?: {
+      amount?: string | null,
+      description?: string | null | null,
+      uuid?: string | null | null,
+      recurring?: boolean | null
+    }[] | null,
+    custom_withholdings?: {
+      federal?: {
+        override_type?: string | null,
+        amount?: string | null,
+        amount_type?: string | null
+      } | null | null,
+      state?: {
+        employee_state_field_uuid?: string | null,
+        override_type?: string | null,
+        amount?: string | null,
+        amount_type?: string | null
+      }[] | null
+    } | null,
+    version?: string & any | null,
+    deductions?: {
+      name?: string | null,
+      amount?: number | string | null,
+      amount_type?: string | null,
+      uuid?: string | null,
+      updatable_via_payroll?: boolean | null
+    }[] | null
+  }[] | null,
+  payment_speed_changed?: {
+    original_check_date?: string | null,
+    current_check_date?: string | null,
+    original_debit_date?: string | null,
+    current_debit_date?: string | null,
+    reason?: string | null
+  } | null,
+  created_at?: string | null,
+  fixed_compensation_types?: {
+    name?: string | null
+  }[] | null,
+  processing_request?: {
+    status?: string | null,
+    errors?: {
+      error_key?: string | null,
+      category?: string | null,
+      message?: string | null,
+      metadata?: {
+        entities?: {
+          entity_type?: string | null,
+          entity_uuid?: string | null,
+          valid_from?: string | null | null,
+          valid_up_to?: string | null | null,
+          key?: string | null | null,
+          state?: string | null | null
+        }[] | null
+      } | {
+        entity_type?: string | null,
+        entity_uuid?: string | null,
+        valid_from?: string | null | null,
+        valid_up_to?: string | null | null,
+        key?: string | null | null,
+        state?: string | null | null
+      } | null,
+      errors?: {
+        error_key?: string | null,
+        category?: string | null,
+        message?: string | null,
+        metadata?: {
+        } | null
+      }[] | null
+    }[] | null
+  } | null | null,
+  partner_owned_disbursement?: boolean | null | null,
+  selected_funding_method_uuid?: string | null,
+  eligible_funding_methods?: {
+    uuid?: string | null,
+    type?: string | null,
+    bank_account_uuid?: string | null | null,
+    is_default?: boolean | null,
+    is_selected?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payrolls.update`
+
+This endpoint allows you to update information for one or more employees for a specific **unprocessed** payroll. You can think of the **unprocessed** payroll object as a template of fields that you can update. You cannot modify the structure of the payroll object through this endpoint, only values of the fields included in the payroll. If you do not include specific employee compensations, fixed/hourly compensations, or deductions in your request body, they will not be removed from the payroll. A maximum of 100 employee_compensations can be updated at a time. Only the employee compensation objects that were inputted will be returned. Gusto scope: payrolls:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.payrolls.update({
+	company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848',
+	payroll_id: '4428f108-e46e-4ab6-ba20-03cea031cfc0',
+	employee_compensations: [{
+		employee_uuid: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+		version: '3f9a1c7e5b2d4086a1e3c5b7d9f02468',
+		payment_method: 'Direct Deposit',
+		hourly_compensations: [{ name: 'Regular Hours', hours: '80.000', job_uuid: '6f1e2d3c-4b5a-4968-8776-655443322110' }],
+		fixed_compensations: [{ name: 'Bonus', amount: '500.00', job_uuid: '6f1e2d3c-4b5a-4968-8776-655443322110' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `payroll_id` | `string` | Yes | The UUID of the payroll |
+| `employee_compensations` | `object[]` | Yes | — |
+| `withholding_pay_period` | `Every week \| Every other week \| Twice per month \| Monthly \| Quarterly \| Semiannually \| Annually` | No | The payment schedule tax rate the payroll is based on. Only relevant for off-cycle payrolls. |
+| `skip_regular_deductions` | `boolean` | No | Block regular deductions and contributions for this payroll. Only relevant for off-cycle payrolls. |
+| `fixed_withholding_rate` | `boolean` | No | Enable taxes to be withheld at the IRS's required rate of 22% for federal income taxes. State income taxes will be taxed at the state's supplemental tax rate. Otherwise, we'll sum the entirety of the employee's wages and withhold taxes on the entire amount at the rate for regular wages. Only relevant for off-cycle payrolls. |
+| `selected_funding_method_uuid` | `string \| null` | No | UUID of the funding method to fund this payroll with. Must be one of the company's enabled ACH funding methods — use the `funding_method_uuid` returned by `GET /v1/companies/{company_id}/bank_accounts`, or an entry from `eligible_funding_methods`. The three possible inputs behave differently: * **omitted** — the payroll's existing selection is left untouched. * **`null`** — clears the selection. The payroll reverts to the company (or pay-schedule) default at debit time. * **`""`** — rejected with a `422` `requested_funding_method_invalid`. An empty string is not a way to clear the selection; send `null` instead. Any other unrecognised value — an unknown UUID, a non-ACH funding method, or one belonging to another company — is also rejected with `422` `requested_funding_method_invalid`. |
+
+<AccordionGroup>
+<Accordion title="employee_compensations full type">
+
+```text
+{
+  employee_uuid?: string,
+  version?: string,
+  excluded?: boolean,
+  payment_method?: Direct Deposit | Check,
+  memo?: string,
+  fixed_compensations?: {
+    name?: string,
+    amount?: string,
+    job_uuid?: string,
+    breakdowns?: {
+      start_date?: string,
+      end_date?: string,
+      amount?: string
+    }[]
+  }[],
+  hourly_compensations?: {
+    name?: string,
+    hours?: string,
+    job_uuid?: string,
+    breakdowns?: {
+      start_date?: string,
+      end_date?: string,
+      hours?: string
+    }[]
+  }[],
+  deductions?: {
+    name?: string,
+    amount?: number,
+    amount_type?: fixed | percent,
+    uuid?: string
+  }[],
+  custom_withholdings?: {
+    federal?: {
+      override_type?: one_time,
+      amount?: string,
+      amount_type?: fixed | percent
+    },
+    state?: {
+      employee_state_field_uuid?: string,
+      override_type?: one_time,
+      amount?: string,
+      amount_type?: fixed | percent
+    }[]
+  },
+  paid_time_off?: {
+    name?: string,
+    hours?: string,
+    policy_uuid?: string,
+    final_payout_unused_hours_input?: string | null
+  }[],
+  reimbursements?: {
+    amount?: string,
+    description?: string,
+    uuid?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_deadline` | `string \| null` | No | A timestamp that is the deadline for the payroll to be run in order for employees to be paid on time. If payroll has not been run by the deadline, a prepare request will update both the check date and deadline to reflect the soonest employees can be paid and the deadline by which the payroll must be run in order for said check date to be met. |
+| `check_date` | `string \| null` | No | The date on which employees will be paid for the payroll. |
+| `processed` | `boolean \| null` | No | Whether or not the payroll has been successfully processed. Note that processed payrolls cannot be updated. Additionally, a payroll is not guaranteed to be processed just because the payroll deadline has passed. Late payrolls are not uncommon. Conversely, users may choose to run payroll before the payroll deadline. |
+| `processed_date` | `string \| null \| null` | No | The date at which the payroll was processed. Null if the payroll isn't processed yet. |
+| `calculated_at` | `string \| null \| null` | No | A timestamp of the last valid payroll calculation. Null if there isn't a valid calculation. |
+| `uuid` | `string \| null` | No | The UUID of the payroll. |
+| `payroll_uuid` | `string \| null` | No | The UUID of the payroll. |
+| `company_uuid` | `string \| null` | No | The UUID of the company for the payroll. |
+| `off_cycle` | `boolean \| null` | No | Indicates whether the payroll is an off-cycle payroll |
+| `off_cycle_reason` | `string \| null \| null` | No | The off-cycle reason. Only included for off-cycle payrolls. |
+| `auto_payroll` | `boolean \| null` | No | Indicates whether the payroll has automatic payroll enabled |
+| `external` | `boolean \| null` | No | Indicates whether the payroll is an external payroll |
+| `final_termination_payroll` | `boolean \| null` | No | Indicates whether the payroll is the final payroll for a terminated employee. Only included for off-cycle payrolls. |
+| `withholding_pay_period` | `string \| null \| null` | No | The payment schedule tax rate the payroll is based on. Only included for off-cycle payrolls. |
+| `skip_regular_deductions` | `boolean \| null \| null` | No | Block regular deductions and contributions for this payroll. Only included for off-cycle payrolls. |
+| `fixed_withholding_rate` | `boolean \| null \| null` | No | Enable taxes to be withheld at the IRS's required rate of 22% for federal income taxes. State income taxes will be taxed at the state's supplemental tax rate. Otherwise, we'll sum the entirety of the employee's wages and withhold taxes on the entire amount at the rate for regular wages. Only included for off-cycle payrolls. |
+| `pay_period` | `object \| null` | No | — |
+| `workweeks` | `object[] \| null` | No | The workweeks overlapping this payroll's pay period, one entry per workweek. Null when workweek boundaries can't be determined for this payroll (e.g. some off-cycle payrolls without a defined payment period). |
+| `payroll_status_meta` | `object \| null` | No | Information about the payroll's status and expected dates |
+| `employee_compensations` | `object[] \| null` | No | — |
+| `payment_speed_changed` | `object \| null` | No | Only applicable when a payroll is moved to four day processing instead of fast ach. |
+| `created_at` | `string \| null` | No | Datetime for when the resource was created. |
+| `fixed_compensation_types` | `object[] \| null` | No | — |
+| `processing_request` | `object \| null` | No | — |
+| `partner_owned_disbursement` | `boolean \| null \| null` | No | Will money movement for the payroll be performed by the partner rather than by Gusto? |
+| `selected_funding_method_uuid` | `string \| null` | No | UUID of the funding method that will fund this payroll. Corresponds to the `funding_method_uuid` returned by `GET /v1/companies/{company_id}/bank_accounts`. Omitted entirely when the payroll has no selection to report. Never returned as `null`. |
+| `eligible_funding_methods` | `object[] \| null` | No | The list of funding methods eligible to fund this payroll. |
+
+<AccordionGroup>
+<Accordion title="pay_period full type">
+
+```text
+{
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  pay_schedule_uuid?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workweeks full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="payroll_status_meta full type">
+
+```text
+{
+  cancellable?: boolean | null,
+  expected_check_date?: string | null,
+  initial_check_date?: string | null | null,
+  expected_debit_time?: string | null,
+  payroll_late?: boolean | null | null,
+  initial_debit_cutoff_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employee_compensations full type">
+
+```text
+{
+  employee_uuid?: string | null,
+  excluded?: boolean | null,
+  first_name?: string | null | null,
+  preferred_first_name?: string | null | null,
+  last_name?: string | null | null,
+  gross_pay?: string | null | null,
+  net_pay?: string | null | null,
+  check_amount?: string | null | null,
+  payment_method?: string | null | null,
+  memo?: string | null | null,
+  fixed_compensations?: {
+    name?: string | null,
+    amount?: string | null,
+    job_uuid?: string | null,
+    breakdowns?: {
+      start_date?: string | null,
+      end_date?: string | null,
+      amount?: string | null
+    }[] | null
+  }[] | null,
+  hourly_compensations?: {
+    name?: string | null,
+    hours?: string | null,
+    amount?: string | null,
+    job_uuid?: string | null,
+    flsa_status?: string | null,
+    breakdowns?: {
+      start_date?: string | null,
+      end_date?: string | null,
+      hours?: string | null
+    }[] | null
+  }[] | null,
+  paid_time_off?: {
+    name?: string | null,
+    hours?: string | null,
+    amount?: string | null | null,
+    final_payout_unused_hours_input?: string | null | null,
+    approved_request_hours?: string | null | null
+  }[] | null,
+  reimbursements?: {
+    amount?: string | null,
+    description?: string | null | null,
+    uuid?: string | null | null,
+    recurring?: boolean | null
+  }[] | null,
+  custom_withholdings?: {
+    federal?: {
+      override_type?: string | null,
+      amount?: string | null,
+      amount_type?: string | null
+    } | null | null,
+    state?: {
+      employee_state_field_uuid?: string | null,
+      override_type?: string | null,
+      amount?: string | null,
+      amount_type?: string | null
+    }[] | null
+  } | null,
+  version?: string & any | null,
+  deductions?: {
+    name?: string | null,
+    amount?: number | string | null,
+    amount_type?: string | null,
+    uuid?: string | null,
+    updatable_via_payroll?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_speed_changed full type">
+
+```text
+{
+  original_check_date?: string | null,
+  current_check_date?: string | null,
+  original_debit_date?: string | null,
+  current_debit_date?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fixed_compensation_types full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processing_request full type">
+
+```text
+{
+  status?: string | null,
+  errors?: {
+    error_key?: string | null,
+    category?: string | null,
+    message?: string | null,
+    metadata?: {
+      entities?: {
+        entity_type?: string | null,
+        entity_uuid?: string | null,
+        valid_from?: string | null | null,
+        valid_up_to?: string | null | null,
+        key?: string | null | null,
+        state?: string | null | null
+      }[] | null
+    } | {
+      entity_type?: string | null,
+      entity_uuid?: string | null,
+      valid_from?: string | null | null,
+      valid_up_to?: string | null | null,
+      key?: string | null | null,
+      state?: string | null | null
+    } | null,
+    errors?: {
+      error_key?: string | null,
+      category?: string | null,
+      message?: string | null,
+      metadata?: {
+      } | null
+    }[] | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="eligible_funding_methods full type">
+
+```text
+{
+  uuid?: string | null,
+  type?: string | null,
+  bank_account_uuid?: string | null | null,
+  is_default?: boolean | null,
+  is_selected?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

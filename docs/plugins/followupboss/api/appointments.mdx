@@ -1,0 +1,285 @@
+---
+title: "Follow Up Boss API: Appointments"
+sidebarTitle: "Appointments"
+description: "Follow Up Boss API reference for Appointments: 5 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appointments.create`
+
+Create an appointment with invitees, optionally sending them invitations
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.appointments.create({ title: 'Property tour', start: '2026-05-21T17:00:00+00:00', end: '2026-05-21T17:30:00+00:00', invitees: [{ id: 123, type: 'person' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the appointment. |
+| `start` | `string` | Yes | Beginning date and time, ISO 8601 UTC (e.g. 2026-05-21T17:00:00+00:00). |
+| `end` | `string` | Yes | Ending date and time, ISO 8601 UTC. |
+| `description` | `string` | No | — |
+| `invitees` | `object[]` | No | — |
+| `allDay` | `boolean` | No | — |
+| `location` | `string` | No | — |
+| `typeId` | `number` | No | — |
+| `createdById` | `number` | No | — |
+| `sendInvitation` | `boolean` | No | Send an invitation email to the invitees. |
+| `outcomeId` | `number` | No | Outcome ID from appointmentOutcomes.list. |
+
+<AccordionGroup>
+<Accordion title="invitees full type">
+
+```text
+{
+  id: number,
+  type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `startDateTime` | `string \| null` | No | — |
+| `endDateTime` | `string \| null` | No | — |
+| `allDay` | `boolean \| number \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `typeId` | `number \| null` | No | — |
+| `persons` | `Record<string, any>[] \| null` | No | — |
+| `users` | `Record<string, any>[] \| null` | No | — |
+| `createdById` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`appointments.delete`
+
+Permanently delete an appointment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.appointments.delete({ id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The appointment ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+## get
+
+`appointments.get`
+
+Get one appointment by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.appointments.get({ id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The appointment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `startDateTime` | `string \| null` | No | — |
+| `endDateTime` | `string \| null` | No | — |
+| `allDay` | `boolean \| number \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `typeId` | `number \| null` | No | — |
+| `persons` | `Record<string, any>[] \| null` | No | — |
+| `users` | `Record<string, any>[] \| null` | No | — |
+| `createdById` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+List appointments, filtered by person, user or date range, paged
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.appointments.list({ personId: 123, start: '2026-05-21T00:00:00+00:00', end: '2026-05-28T00:00:00+00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `personId` | `number` | No | — |
+| `userId` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointments` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appointments full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  allDay?: boolean | number | null,
+  location?: string | null,
+  typeId?: number | null,
+  persons?: Record<string, any>[] | null,
+  users?: Record<string, any>[] | null,
+  createdById?: number | null,
+  created?: string | null,
+  updated?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`appointments.update`
+
+Update an appointment's time, place, type or invitees
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.appointments.update({ id: 8, start: '2026-05-22T17:00:00+00:00', end: '2026-05-22T17:30:00+00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The appointment ID. |
+| `title` | `string` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `description` | `string` | No | — |
+| `invitees` | `object[]` | No | — |
+| `allDay` | `boolean` | No | — |
+| `location` | `string` | No | — |
+| `typeId` | `number` | No | — |
+| `sendInvitation` | `boolean` | No | — |
+| `outcomeId` | `number` | No | Outcome ID from appointmentOutcomes.list. |
+
+<AccordionGroup>
+<Accordion title="invitees full type">
+
+```text
+{
+  id: number,
+  type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `startDateTime` | `string \| null` | No | — |
+| `endDateTime` | `string \| null` | No | — |
+| `allDay` | `boolean \| number \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `typeId` | `number \| null` | No | — |
+| `persons` | `Record<string, any>[] \| null` | No | — |
+| `users` | `Record<string, any>[] \| null` | No | — |
+| `createdById` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,75 @@
+---
+title: "Autobound API: Request Logs"
+sidebarTitle: "Request Logs"
+description: "Autobound API reference for Request Logs: 1 `autobound.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Autobound API reference](/plugins/autobound/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`requestLogs.list`
+
+Your API request history for the last 30 days. Use this to debug failed calls, track usage patterns, or audit credit consumption. Logs are retained for 30 days. `since` and `before` are instants. An offset such as `-08:00` is honored. A date-only `before` (`2026-11-01`) includes that whole UTC day. With `status_min` or `status_max`, the search reads the newest 50,000 requests in the window, so `total` counts matches among those. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.requestLogs.list({ since: '2026-11-21T13:00:04.112Z', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `request \| all` | No | — |
+| `path` | `string` | No | — |
+| `method` | `GET \| POST \| PATCH \| DELETE` | No | — |
+| `status_min` | `number` | No | — |
+| `status_max` | `number` | No | — |
+| `since` | `string` | No | ISO-8601 lower bound on timestamp. Defaults to 30 days ago when omitted (matches the requestLog TTL retention window). Pass an older value to query further back. |
+| `before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  logs?: {
+    type?: string | null,
+    method?: string | null,
+    path?: string | null,
+    status?: number | null,
+    latency_ms?: number | null,
+    timestamp?: string | null,
+    credit_charged?: number | null | null
+  }[] | null,
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

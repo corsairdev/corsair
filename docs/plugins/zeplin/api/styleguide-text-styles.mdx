@@ -1,0 +1,140 @@
+---
+title: "Zeplin API: Styleguide Text Styles"
+sidebarTitle: "Styleguide Text Styles"
+description: "Zeplin API reference for Styleguide Text Styles: 2 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`styleguideTextStyles.list`
+
+Returns the text styles of the styleguide that user has access. See Styleguide docs for more details about how `linked_project` and `linked_styleguide` parameters can be used to retrieve resources from styleguides that user is eligible to access.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.styleguideTextStyles.list({ styleguide_id: '5db981be9df2b3e1bfa19ef2', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `linked_project` | `string` | No | Reference project id |
+| `linked_styleguide` | `string` | No | Reference styleguide id |
+| `include_linked_styleguides` | `boolean` | No | Whether to include linked styleguides or not |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created?: number | null,
+  postscript_name?: string | null,
+  font_family?: string | null,
+  font_size?: number | null,
+  font_weight?: number | null,
+  font_style?: string | null,
+  font_stretch?: number | null,
+  line_height?: number | null,
+  letter_spacing?: number | null,
+  text_align?: string | null,
+  color?: {
+    source_id?: string | null,
+    r?: number | null,
+    g?: number | null,
+    b?: number | null,
+    a?: number | null
+  } | null,
+  source?: {
+    project?: {
+      id?: string | null,
+      name?: string | null,
+      platform?: string | null,
+      linked_styleguide?: {
+        id?: string | null
+      } | null
+    } | null,
+    styleguide?: {
+      id?: string | null,
+      name?: string | null,
+      platform?: string | null,
+      parent?: {
+        id?: string | null
+      } | null
+    } | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`styleguideTextStyles.update`
+
+Update a text style in the styleguide.
+
+**Risk:** `write`
+
+```ts
+await corsair.zeplin.api.styleguideTextStyles.update({ styleguide_id: '5db981be9df2b3e1bfa19ef2', text_style_id: '5dbad85a76ea51c1f35b6f69', name: 'Design System' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `text_style_id` | `string` | Yes | Text style id |
+| `name` | `string` | No | Name of the text style |
+| `color` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="color full type">
+
+```text
+{
+  source_id?: string,
+  r: number,
+  g: number,
+  b: number,
+  a: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

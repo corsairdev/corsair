@@ -1,0 +1,1035 @@
+---
+title: "Zoho CRM API: Notes"
+sidebarTitle: "Notes"
+description: "Zoho CRM API reference for Notes: 14 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Create Notes. Creates one or more note records.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.notes.create({
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Array of note objects to create |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Note_Content?: string | null,
+  Note_Title?: string | null,
+  Parent_Id?: {
+    module: {
+      api_name?: string,
+      id?: string
+    },
+    id: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null,
+      Modified_Time?: string | null,
+      Created_Time?: string | null,
+      Created_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Modified_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  data?: (
+    {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+        id?: string | null,
+        Modified_Time?: string | null,
+        Created_Time?: string | null,
+        Created_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null,
+        Modified_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+      } | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createForRecord
+
+`notes.createForRecord`
+
+Related Notes. Creates one or more notes associated with a specific parent record. Either note content or note title must be provided (at least one is mandatory).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.notes.createForRecord({
+	parentRecordModule: 'Leads',
+	parentRecordId: '4876876000000333001',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the parent record module. Refer to [Get Modules](modules.yaml#$.paths./settings/modules.get) for the list of supported modules. |
+| `parentRecordId` | `string` | Yes | Specify the unique numeric ID of the parent record. |
+| `data` | `object[]` | Yes | A JSON array containing the notes to create. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Note_Content?: string,
+  Note_Title?: string,
+  Parent_Id?: {
+    module: {
+      api_name?: string,
+      id?: string
+    },
+    id: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null,
+      Modified_Time?: string | null,
+      Created_Time?: string | null,
+      Created_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Modified_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  data?: (
+    {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+        id?: string | null,
+        Modified_Time?: string | null,
+        Created_Time?: string | null,
+        Created_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null,
+        Modified_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+      } | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete a Specific Note. Permanently deletes a specific note by its ID. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.notes.delete({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the note. Use the [Get Notes API](notes.yaml#$.paths./Notes.get) to retrieve the note IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of deletion results |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteForRecord
+
+`notes.deleteForRecord`
+
+Related Note. Deletes a specific note record associated with a parent record using the note ID in the path. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.notes.deleteForRecord({ parentRecordModule: 'Leads', parentRecordId: '4876876000000333001', noteId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the parent record module. Refer to [Get Modules](modules.yaml#$.paths./settings/modules.get) for the list of supported modules. |
+| `parentRecordId` | `string` | Yes | Specify the unique numeric ID of the parent record. |
+| `noteId` | `string` | Yes | Specify the unique numeric ID of the note record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A JSON array representing the list of action status objects for the deleted note. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`notes.deleteMany`
+
+Notes. Permanently deletes one or more notes using comma-separated note IDs. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.notes.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | Comma-separated list of note IDs to retrieve specific notes. Use the [Get Notes API](notes.yaml#$.paths./Notes.get) to retrieve the note IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  data?: (
+    {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+        id?: string | null
+      } | null
+    } | {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+        id?: string | null
+      } | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteManyForRecord
+
+`notes.deleteManyForRecord`
+
+Related Notes. Deletes one or more notes associated with a specific parent record using comma-separated note IDs in the query parameter. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.notes.deleteManyForRecord({ parentRecordModule: 'Leads', parentRecordId: '4876876000000333001', ids: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the parent record module. Refer to [Get Modules](modules.yaml#$.paths./settings/modules.get) for the list of supported modules. |
+| `parentRecordId` | `string` | Yes | Specify the unique numeric ID of the parent record. |
+| `ids` | `string` | Yes | Specify a comma-separated list of note record IDs to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  data?: (
+    {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+        id?: string | null
+      } | null
+    } | {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+        id?: string | null
+      } | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`notes.get`
+
+Get a Specific Note. Retrieves details of a specific note by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.notes.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the note. Use the [Get Notes API](notes.yaml#$.paths./Notes.get) to retrieve the note IDs. |
+| `fields` | `string` | No | Comma-separated list of field API names to include in the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    Note_Title?: string | null | null,
+    Note_Content?: string | null,
+    $attachments?: {
+      $file_id?: string | null,
+      File_Name?: string | null,
+      Size?: string | null,
+      id?: string | null
+    }[] | null | null,
+    Parent_Id?: {
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getForRecord
+
+`notes.getForRecord`
+
+Specific Related Note. Retrieves details of a specific note record associated with a CRM record in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.notes.getForRecord({ parentRecordModule: 'Leads', parentRecordId: '4876876000000333001', noteId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the parent record module. Refer to [Get Modules](modules.yaml#$.paths./settings/modules.get) for the list of supported modules. |
+| `parentRecordId` | `string` | Yes | Specify the unique numeric ID of the parent record. |
+| `noteId` | `string` | Yes | Specify the unique numeric ID of the note record. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    Note_Title?: string | null | null,
+    Note_Content?: string | null | null,
+    $attachments?: {
+      $file_id?: string | null,
+      File_Name?: string | null,
+      Size?: string | null,
+      id?: string | null
+    }[] | null | null,
+    Parent_Id?: {
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`notes.list`
+
+Notes. Retrieves a list of notes. (GET /crm/v8/Notes)
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated list of field API names to include in the response |
+| `ids` | `string` | No | Comma-separated list of note IDs to retrieve specific notes. Use the [Get Notes API](notes.yaml#$.paths./Notes.get) to retrieve the note IDs. |
+| `per_page` | `number \| string` | No | Number of records per page |
+| `page` | `number \| string` | No | Page number for pagination |
+| `page_token` | `string` | No | Page token for retrieving records beyond the 2000-record limit. |
+| `sort_order` | `asc \| desc` | No | Sort order (ascending or descending) |
+| `sort_by` | `Modified_Time \| Created_Time \| id` | No | Field name to sort results by |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    Note_Title?: string | null | null,
+    Note_Content?: string | null | null,
+    $attachments?: {
+      $file_id?: string | null,
+      File_Name?: string | null,
+      Size?: string | null,
+      id?: string | null
+    }[] | null | null,
+    Parent_Id?: {
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null,
+    next_page_token?: string | null | null,
+    previous_page_token?: string | null | null,
+    page_token_expiry?: string | null | null,
+    sort_by?: string | null,
+    sort_order?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForRecord
+
+`notes.listForRecord`
+
+Related Notes. Retrieves a paginated list of notes associated with a specific parent record in a CRM module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.notes.listForRecord({ parentRecordModule: 'Leads', parentRecordId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the parent record module. Refer to [Get Modules](modules.yaml#$.paths./settings/modules.get) for the list of supported modules. |
+| `parentRecordId` | `string` | Yes | Specify the unique numeric ID of the parent record. |
+| `fields` | `string` | No | A comma-separated list of field API names to return in the response. If not specified, all available fields are included in the response. |
+| `page` | `number \| string` | No | Specify the page number for pagination. The value must be **1 or greater**. |
+| `perPage` | `number \| string` | No | To get the list of records available per page. The default and the maximum possible value is **200.** |
+| `sort_by` | `id \| Created_Time \| Modified_Time` | No | Specify the field name to sort the note records by. Possible values: id - Sort by the note ID. Created_Time - Sort by the creation date and time. Modified_Time - Sort by the last modification date and time. |
+| `sort_order` | `asc \| desc` | No | The order in which results are returned. Possible values: **asc** - Returns results in ascending order. **desc** - Returns results in descending order. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    Note_Title?: string | null | null,
+    Note_Content?: string | null | null,
+    $attachments?: {
+      $file_id?: string | null,
+      File_Name?: string | null,
+      Size?: string | null,
+      id?: string | null
+    }[] | null | null,
+    Parent_Id?: {
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null,
+    next_page_token?: string | null | null,
+    previous_page_token?: string | null | null,
+    page_token_expiry?: string | null | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notes.update`
+
+Update a Specific Note. Updates a specific note by its ID. Either note content or note title must be provided (at least one is mandatory).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.notes.update({
+	id: '4876876000000333001',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the note. Use the [Get Notes API](notes.yaml#$.paths./Notes.get) to retrieve the note IDs. |
+| `data` | `object[]` | Yes | Array containing the note to update (single item only) |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Note_Content?: string | null,
+  Note_Title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of update results |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null,
+    Modified_Time?: string | null,
+    Created_Time?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForRecord
+
+`notes.updateForRecord`
+
+Related Note. Updates an existing note associated with a specific parent record. Either note content or note title must be provided (at least one is mandatory).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.notes.updateForRecord({
+	parentRecordModule: 'Leads',
+	parentRecordId: '4876876000000333001',
+	noteId: '4876876000000333001',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the parent record module. Refer to [Get Modules](modules.yaml#$.paths./settings/modules.get) for the list of supported modules. |
+| `parentRecordId` | `string` | Yes | Specify the unique numeric ID of the parent record. |
+| `noteId` | `string` | Yes | Specify the unique numeric ID of the note record. |
+| `data` | `object[]` | Yes | Specify the note fields to update. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Note_Content?: string,
+  Note_Title?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the list of action status objects for the updated note. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null,
+    Modified_Time?: string | null,
+    Created_Time?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`notes.updateMany`
+
+Update Notes. Updates one or more existing note records. Either note content or note title must be provided (at least one is mandatory) for each note.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.notes.updateMany({
+	data: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Array of note objects to update |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  Note_Content?: string | null,
+  Note_Title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null,
+      Modified_Time?: string | null,
+      Created_Time?: string | null,
+      Created_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Modified_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  data?: (
+    {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+        id?: string | null,
+        Modified_Time?: string | null,
+        Created_Time?: string | null,
+        Created_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null,
+        Modified_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+      } | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateManyForRecord
+
+`notes.updateManyForRecord`
+
+Related Notes. Updates one or more notes associated with a specific CRM record in your Zoho CRM organization. Either note content or note title must be provided (at least one is mandatory) for each note.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.notes.updateManyForRecord({
+	parentRecordModule: 'Leads',
+	parentRecordId: '4876876000000333001',
+	data: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the parent record module. Refer to [Get Modules](modules.yaml#$.paths./settings/modules.get) for the list of supported modules. |
+| `parentRecordId` | `string` | Yes | Specify the unique numeric ID of the parent record. |
+| `data` | `object[]` | Yes | Specify the notes to update. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  Note_Content?: string,
+  Note_Title?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null,
+      Modified_Time?: string | null,
+      Created_Time?: string | null,
+      Created_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Modified_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  data?: (
+    {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+        id?: string | null,
+        Modified_Time?: string | null,
+        Created_Time?: string | null,
+        Created_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null,
+        Modified_By?: {
+          name?: string | null,
+          id?: string | null
+        } | null
+      } | null
+    } | {
+      code?: string | null,
+      message?: string | null,
+      status?: string | null,
+      details?: {
+      } | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,327 @@
+---
+title: "ZeroBounce API: Warmup Accounts"
+sidebarTitle: "Warmup Accounts"
+description: "ZeroBounce API reference for Warmup Accounts: 9 `zerobounce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`warmupAccounts.add`
+
+Register an address for warmup. self_managed needs an engagement rule (0-4); zb_managed has ZeroBounce write and pace the mail from email_content and managed_sending. Warmup mail then goes out from the address. 409 if it is already registered (unless ignore_conflict).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.add({ from_address: 'sales@example.com', onboarding_model: 'self_managed', engagement_rule_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The address to warm up. |
+| `onboarding_model` | `self_managed \| zb_managed` | Yes | `self_managed`: you send and pick an engagement rule. `zb_managed`: ZeroBounce writes and paces the mail. |
+| `engagement_rule_id` | `number` | No | Required for `self_managed`. 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect. |
+| `ignore_conflict` | `boolean` | No | Without true, an address already registered gives 409. |
+| `email_content` | `object` | No | `zb_managed` only. |
+| `managed_sending` | `object` | No | `zb_managed` only. |
+
+`self_managed` needs `engagement_rule_id`; `email_content` and `managed_sending` are for `zb_managed` only.
+
+<AccordionGroup>
+<Accordion title="email_content full type">
+
+```text
+{
+  company_name?: string,
+  company_website?: string,
+  company_description?: string,
+  types_of_emails?: (transactional | newsletter | marketing)[],
+  example_email?: string
+}
+```
+</Accordion>
+
+<Accordion title="managed_sending full type">
+
+```text
+{
+  weekdays_only?: boolean,
+  timezone?: string,
+  timezone_offset?: number,
+  warmup_start_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## changeFromAddress
+
+`warmupAccounts.changeFromAddress`
+
+Move a Warmup account to a new from address, keeping its history.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.changeFromAddress({ old_from_address: 'sales@example.com', new_from_address: 'hello@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `old_from_address` | `string` | Yes | The address registered now. |
+| `new_from_address` | `string` | Yes | The address to use from now on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## checkDmarc
+
+`warmupAccounts.checkDmarc`
+
+Check SPF, DKIM (with an optional selector) and DMARC for the domain of a from address.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.checkDmarc({ from_address: 'sales@example.com', dkim_selector: 'google' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | An address on the domain to check. |
+| `dkim_selector` | `string` | No | DKIM selector to look up, such as `google`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SPF_status` | `boolean \| null` | No | — |
+| `DKIM_status` | `boolean \| null` | No | — |
+| `DMARC_status` | `boolean \| null` | No | — |
+| `dkim_selector` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`warmupAccounts.delete`
+
+Remove an address from Warmup. Its warmup history goes with it; this cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.delete({ from_address: 'sales@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`warmupAccounts.get`
+
+Get one Warmup sending account by its from address. Needs the Warmup API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.get({ from_address: 'sales@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## list
+
+`warmupAccounts.list`
+
+List the team’s Warmup sending accounts with their status and engagement rule. Needs the Warmup API key (ZeroBounce ONE).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, any>[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accounts: Record<string, any>[],
+  statistics?: any
+} | Record<string, any>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFromAddresses
+
+`warmupAccounts.listFromAddresses`
+
+List the team’s Warmup from addresses, optionally filtered, with offset and limit (default 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.listFromAddresses({ search_from: 'example.com', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_from` | `string` | No | Only addresses containing this. |
+| `offset` | `number` | No | Defaults to 0. |
+| `limit` | `number` | No | Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `(string \| Record<string, any>)[]` | Yes | — |
+
+
+
+---
+
+## testSmtp
+
+`warmupAccounts.testSmtp`
+
+Send one test email through an SMTP server (host, port, user name, password) to check the settings before warmup. The password goes to ZeroBounce only and is never logged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.testSmtp({
+	from_address: 'sales@example.com',
+	username: 'sales@example.com',
+	password: 'app-password',
+	server: 'smtp.example.com',
+	port: 587,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address. |
+| `username` | `string` | Yes | SMTP user name. |
+| `password` | `string` | Yes | SMTP password. Sent to ZeroBounce only, never logged. |
+| `server` | `string` | Yes | SMTP host, such as smtp.example.com. |
+| `port` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`warmupAccounts.update`
+
+Change a Warmup account’s engagement rule or status (4 pauses it, 5 disables it), and whether it turns itself back on.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.update({
+	from_address: 'sales@example.com',
+	engagement_rule_id: 0,
+	status_id: 4,
+	auto_enable: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address to change. |
+| `engagement_rule_id` | `number` | Yes | 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect. |
+| `status_id` | `number` | Yes | Account status, 0 to 8: 4 pauses it, 5 disables it. |
+| `auto_enable` | `boolean` | Yes | Turn warmup back on by itself; true only for a paused or disabled account. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+

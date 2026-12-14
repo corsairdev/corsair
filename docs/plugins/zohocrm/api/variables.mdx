@@ -1,0 +1,531 @@
+---
+title: "Zoho CRM API: Variables"
+sidebarTitle: "Variables"
+description: "Zoho CRM API reference for Variables: 9 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variables.create`
+
+Create variables. Creates one or more CRM variables. The name, api_name, and variable_group keys are mandatory. The type key specifies the data type of the variable. Possible types: integer, text, percent, decimal, currency, date, datetime, email, phone, url, checkbox, textarea, long.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.variables.create({
+	variables: [{
+		api_name: 'example',
+		name: 'example',
+		type: 'text',
+		variable_group: { id: '4876876000000333001' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[]` | Yes | Array of variable definitions to create. Maximum: 25 items. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  api_name: string,
+  name: string,
+  description?: string | null,
+  type: text | integer | boolean | date | float,
+  variable_group: {
+    id: string
+  },
+  value?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  variables?: {
+    code?: string | null,
+    details?: {
+      id?: string | null,
+      api_name?: string | null,
+      json_path?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  variables?: {
+    code?: string | null,
+    details?: {
+      id?: string | null,
+      api_name?: string | null,
+      json_path?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`variables.delete`
+
+Specific variable. Deletes a specific CRM variable identified by its ID. A variable that is associated with other features such as email templates, webhooks, or functions cannot be deleted until the association is removed. Requires the ZohoCRM.settings.variables.DELETE scope. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.variables.delete({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the variable. Mandatory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | Array of operation results for each deleted variable. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    api_name?: string | null,
+    json_path?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`variables.deleteMany`
+
+Delete variables. Deletes one or more CRM variables by their IDs. Pass variable IDs as a comma-separated list in the ids query parameter, or pass rids in the rids query parameter. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.variables.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Comma-separated list of variable IDs to delete. Mandatory when deleting multiple variables. Maximum: 100 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | Array of operation results for each deleted variable. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    api_name?: string | null,
+    json_path?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateApiName
+
+`variables.generateApiName`
+
+Generate API Name. generates api name. (POST /crm/v8/settings/variables/actions/generate_api_name)
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.variables.generateApiName({
+	variables: [{
+		name: 'example',
+		variable_group: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[]` | Yes | Array of variable definitions. Mandatory. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  name: string,
+  variable_group: {
+    api_name?: string,
+    name?: string,
+    id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | Array of results for the API name generation operation. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    api_name?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`variables.get`
+
+specific variable. Retrieves the details of a specific CRM variable by its ID. The group query parameter, specifying the variable group ID or API name, is mandatory when retrieving a specific variable. Requires the ZohoCRM.settings.variables.READ scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.variables.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the variable. Mandatory. |
+| `group` | `string` | No | The unique ID or API name of the variable group to which the variable belongs. Mandatory when retrieving a specific variable by ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  variables?: {
+    read_only?: boolean | null,
+    api_name?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    type?: string | null,
+    variable_group?: {
+      api_name?: string | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    value?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAssociations
+
+`variables.getAssociations`
+
+Variable Associations. Get associated variables.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.variables.getAssociations({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the variable. Mandatory. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  variables_associations?: {
+    name?: string | null,
+    resources?: {
+      name?: string | null,
+      details?: {
+        module?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null
+      } | null,
+      id?: string | null
+    }[] | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`variables.list`
+
+Retrieve all variables. Retrieves all available CRM variables. Returns the API name, display name, description, type, value, and variable group for each variable. Requires the ZohoCRM.settings.variables.READ scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.variables.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  variables?: {
+    read_only?: boolean | null,
+    api_name?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    id?: string | null,
+    source?: string | null,
+    type?: string | null,
+    variable_group?: {
+      api_name?: string | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    value?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`variables.update`
+
+Specific variable. Updates a specific CRM variable identified by its ID or API name. You cannot update the type or variable group of the variable. For the list of updatable input keys, refer to the Create Variables operation. Requires the ZohoCRM.settings.variables.UPDATE scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.variables.update({
+	id: '4876876000000333001',
+	variables: [{ id: '4876876000000333001', value: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the variable. Mandatory. |
+| `variables` | `object[]` | Yes | Array of variable update items to process. Mandatory. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  id: string,
+  value: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | Array of variable update items to process. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    api_name?: string | null,
+    json_path?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`variables.updateMany`
+
+Update variables. Updates one or more CRM variables in a single request. The id key is mandatory in the request body to identify each variable. You cannot update the type or variable group of a variable. Requires the ZohoCRM.settings.variables.UPDATE scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.variables.updateMany({
+	variables: [{ id: '4876876000000333001', value: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[]` | Yes | Array of variable update items to process. Mandatory. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  id: string,
+  value: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | Array of operation results for each updated variable. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    api_name?: string | null,
+    json_path?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

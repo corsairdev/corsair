@@ -1,0 +1,778 @@
+---
+title: "GetResponse API: Search Contacts"
+sidebarTitle: "Search Contacts"
+description: "GetResponse API reference for Search Contacts: 8 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`searchContacts.create`
+
+Makes it possible to create a new search-contact. Please refer to Segments (search contacts) reference manual
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.searchContacts.create({
+	subscribersType: ['subscribed'],
+	sectionLogicOperator: 'or',
+	section: [{
+		campaignIdsList: ['tamqY'],
+		logicOperator: 'or',
+		subscriberCycle: ['receiving_autoresponder', 'not_receiving_autoresponder'],
+		subscriptionDate: 'all_time',
+		conditions: [{ conditionType: 'crm', pipelineScope: 'PSVq', stageScope: 'all' }],
+	}],
+	name: 'custom test filter',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribersType` | `subscribed[]` | No | Only one subscription status |
+| `sectionLogicOperator` | `or \| and` | Yes | Match 'any' (`or` value) or 'all' (`and` value) of the following conditions |
+| `section` | `object[]` | Yes | — |
+| `name` | `string` | Yes | The unique name of search-contact |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  campaignIdsList: string[],
+  logicOperator: and | or,
+  subscriberCycle: (receiving_autoresponder | not_receiving_autoresponder)[],
+  conditions?: {
+    conditionType: name | email | custom | subscription_date | subscription_method | opened | not_opened | phase | last_send_date | last_click_date | last_open_date | webinar | clicked | not_clicked | sent | not_sent | geo | gdpr | score | engagement_score | tag | goal | crm | ecommerce_number_of_purchases | ecommerce_total_spent | ecommerce_product_purchased | ecommerce_brand_purchased | ecommerce_abandoned_cart | sms_sent | sms_link_clicked | sms_link_not_clicked | custom_event,
+    operatorType?: string_operator | string_operator_list | string_operator | numeric_operator | date_operator | date_operator | message_operator | complex_message_operator | numeric_operator | date_operator | numeric_operator | not_exists | exists | numeric_operator | equal_operator,
+    operator?: is | is_not | contains | not_contains | starts | ends | not_starts | not_ends | is | is_not | contains | not_contains | starts | ends | not_starts | not_ends | assigned | not_assigned | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | assigned' | not_assigned | date_to | date_from | custom | specific_date | assigned | not_assigned | date_to | date_from | specific_date | custom | autoresponder | newsletter | splittest | automation | all | autoresponder | newsletter | splittest | automation | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | assigned | not_assigned | date_to | date_from | specific_date | custom | all | autoresponder | newsletter | splittest | automation | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | exists | not_exists | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | assigned | not_assigned | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | is | is_not | is | not_is,
+    value?: string | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | string | string | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | any | any | any | any | any | string | string | number | number | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | string | number | number | string | number | number | number | string | string | string,
+    scope?: string | string | string | string | string | country | country_code | region | city | longitude | latitude | postal_code | dma_code | string | all | any | string,
+    numberOfDays?: number | number,
+    includeCurrentPeriod?: boolean | boolean | boolean,
+    method?: webform | import | landing_page | api | email | panel | mobile | survey | sales | copy | leads | webinar | chat | website_builder_elegant | course | premium_newsletter,
+    webformType?: all | webforms | webformsv2 | popups,
+    dateOperator?: date_from | never | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | this_month | date_from | never | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | this_month | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | all_time | date_to | date_from | custom | date_from | anytime | never | today | yesterday | last_n_days | this_week | last_week | this_month | last_month | custom | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | anytime | date_to | date_from | custom,
+    webinarCondition?: participated | not_participated,
+    contactType?: host | listener | presenter | registrant | all,
+    clickTrackId?: all | string | all | any | string,
+    gdprFieldId?: string,
+    consentStatus?: given | not_given,
+    consentDate?: {
+      operator: anytime | date_to | date_from,
+      date?: string
+    },
+    pipelineScope?: string,
+    stageScope?: all | any,
+    date?: {
+      operator: anytime | today | yesterday | last_n_days | this_week | last_week | this_month | last_month | last_2_months | custom,
+      numberOfDays?: number,
+      includeCurrentPeriod?: boolean,
+      range?: string
+    } | string | string | string,
+    currency?: string,
+    shopScope?: all | any,
+    categoryScope?: all | any,
+    productScope?: all | any,
+    smsId?: string,
+    deliveryStatus?: delivered | undelivered | any,
+    cartValue?: {
+      currency: string,
+      value: number,
+      operator: numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq
+    },
+    range?: string,
+    customEventId?: string,
+    occurrence?: occurred | not_occurred
+  }[],
+  subscriptionDate: all_time | today | yesterday | last_7_days | last_30_days | this_week | last_week | this_month | last_month | last_2_months | custom,
+  customDate?: {
+    from: string,
+    to: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribersType` | `string[] \| null` | No | Only one subscription status |
+| `sectionLogicOperator` | `string \| null` | No | Match 'any' (`or` value) or 'all' (`and` value) of the following conditions |
+| `section` | `object[] \| null` | No | — |
+| `searchContactId` | `string \| null` | No | The unique search-contact identifier |
+| `name` | `string \| null` | No | The unique name of search-contact |
+| `createdOn` | `string \| null` | No | The UTC date time format ISO 8601, e.g. 2018-04-10T10:02:57+0000 |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  campaignIdsList?: string[] | null,
+  logicOperator?: string | null,
+  subscriberCycle?: string[] | null,
+  conditions?: {
+    conditionType?: string | null,
+    operatorType?: string | string | string | string | string | string | string | string | string | string | string | null,
+    operator?: string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | null,
+    value?: string | string | string | string | string | string | string | string | string | string | string | string | any | any | any | any | any | string | string | number | number | string | string | string | string | string | string | string | string | string | string | number | number | string | number | number | number | string | string | string | null,
+    scope?: string | string | string | string | string | string | string | string | any | string | null,
+    numberOfDays?: number | number | null,
+    includeCurrentPeriod?: boolean | boolean | boolean | null,
+    method?: string | null,
+    webformType?: string | null,
+    dateOperator?: string | string | string | string | string | string | string | string | string | string | string | null,
+    webinarCondition?: string | null,
+    contactType?: string | null,
+    clickTrackId?: string | string | string | any | string | null,
+    gdprFieldId?: string | null,
+    consentStatus?: string | null,
+    consentDate?: {
+      operator?: string | string | null,
+      date?: string | null
+    } | null,
+    pipelineScope?: string | null,
+    stageScope?: string | any | null,
+    date?: {
+      operator?: string | null,
+      numberOfDays?: number | null,
+      includeCurrentPeriod?: boolean | null,
+      range?: string | null
+    } | string | string | string | null,
+    currency?: string | null,
+    shopScope?: string | any | null,
+    categoryScope?: string | any | null,
+    productScope?: string | any | null,
+    smsId?: string | null,
+    deliveryStatus?: string | null,
+    cartValue?: {
+      currency?: string | null,
+      value?: number | null,
+      operator?: string | null
+    } | null,
+    range?: string | null,
+    customEventId?: string | null,
+    occurrence?: string | null
+  }[] | null,
+  subscriptionDate?: string | null,
+  customDate?: {
+    from?: string | null,
+    to?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`searchContacts.delete`
+
+Delete search contacts. Takes `searchContactId`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.searchContacts.delete({ searchContactId: 'pV3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchContactId` | `string` | Yes | The saved search contact identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`searchContacts.get`
+
+Get the definition of a specific contact-search filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.searchContacts.get({ searchContactId: 'pV3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `searchContactId` | `string` | Yes | The saved search contact identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribersType` | `string[] \| null` | No | Only one subscription status |
+| `sectionLogicOperator` | `string \| null` | No | Match 'any' (`or` value) or 'all' (`and` value) of the following conditions |
+| `section` | `object[] \| null` | No | — |
+| `searchContactId` | `string \| null` | No | The unique search-contact identifier |
+| `name` | `string \| null` | No | The unique name of search-contact |
+| `createdOn` | `string \| null` | No | The UTC date time format ISO 8601, e.g. 2018-04-10T10:02:57+0000 |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  campaignIdsList?: string[] | null,
+  logicOperator?: string | null,
+  subscriberCycle?: string[] | null,
+  conditions?: {
+    conditionType?: string | null,
+    operatorType?: string | string | string | string | string | string | string | string | string | string | string | null,
+    operator?: string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | null,
+    value?: string | string | string | string | string | string | string | string | string | string | string | string | any | any | any | any | any | string | string | number | number | string | string | string | string | string | string | string | string | string | string | number | number | string | number | number | number | string | string | string | null,
+    scope?: string | string | string | string | string | string | string | string | any | string | null,
+    numberOfDays?: number | number | null,
+    includeCurrentPeriod?: boolean | boolean | boolean | null,
+    method?: string | null,
+    webformType?: string | null,
+    dateOperator?: string | string | string | string | string | string | string | string | string | string | string | null,
+    webinarCondition?: string | null,
+    contactType?: string | null,
+    clickTrackId?: string | string | string | any | string | null,
+    gdprFieldId?: string | null,
+    consentStatus?: string | null,
+    consentDate?: {
+      operator?: string | string | null,
+      date?: string | null
+    } | null,
+    pipelineScope?: string | null,
+    stageScope?: string | any | null,
+    date?: {
+      operator?: string | null,
+      numberOfDays?: number | null,
+      includeCurrentPeriod?: boolean | null,
+      range?: string | null
+    } | string | string | string | null,
+    currency?: string | null,
+    shopScope?: string | any | null,
+    categoryScope?: string | any | null,
+    productScope?: string | any | null,
+    smsId?: string | null,
+    deliveryStatus?: string | null,
+    cartValue?: {
+      currency?: string | null,
+      value?: number | null,
+      operator?: string | null
+    } | null,
+    range?: string | null,
+    customEventId?: string | null,
+    occurrence?: string | null
+  }[] | null,
+  subscriptionDate?: string | null,
+  customDate?: {
+    from?: string | null,
+    to?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`searchContacts.list`
+
+Makes it possible to retrieve a collection of short representations of search-contact (known as custom filters in the panel). Every item represents a basic filter object.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.searchContacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `query[name]` | `string` | No | Search by name |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  searchContactId?: string | null,
+  name?: string | null,
+  createdOn?: string | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`searchContacts.listContacts`
+
+Get contacts from saved search contacts by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.searchContacts.listContacts({ searchContactId: 'pV3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[email]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `searchContactId` | `string` | Yes | The saved search contact identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  contactId?: string | null,
+  name?: string | null | null,
+  email?: string | null,
+  origin?: string | null,
+  dayOfCycle?: string | null | null,
+  createdOn?: string | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null,
+  score?: string | null | null,
+  reason?: string | null | null,
+  deletedOn?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`searchContacts.search`
+
+Makes it possible to get a collection of contacts according to a given condition. Please refer to Segments (search contacts) reference manual
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.searchContacts.search({
+	subscribersType: ['subscribed'],
+	sectionLogicOperator: 'or',
+	section: [{
+		campaignIdsList: ['tamqY'],
+		logicOperator: 'or',
+		subscriberCycle: ['receiving_autoresponder', 'not_receiving_autoresponder'],
+		subscriptionDate: 'all_time',
+		conditions: [{ conditionType: 'crm', pipelineScope: 'PSVq', stageScope: 'all' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[email]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `subscribersType` | `(subscribed \| undelivered \| removed \| unconfirmed)[]` | Yes | Only one subscription status |
+| `sectionLogicOperator` | `or \| and` | Yes | Match 'any' (`or` value) or 'all' (`and` value) of the following conditions |
+| `section` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  campaignIdsList: string[],
+  logicOperator: and | or,
+  subscriberCycle: (receiving_autoresponder | not_receiving_autoresponder)[],
+  conditions?: {
+    conditionType: name | email | custom | subscription_date | subscription_method | opened | not_opened | phase | last_send_date | last_click_date | last_open_date | webinar | clicked | not_clicked | sent | not_sent | geo | gdpr | score | engagement_score | tag | goal | crm | ecommerce_number_of_purchases | ecommerce_total_spent | ecommerce_product_purchased | ecommerce_brand_purchased | ecommerce_abandoned_cart | sms_sent | sms_link_clicked | sms_link_not_clicked | custom_event,
+    operatorType?: string_operator | string_operator_list | string_operator | numeric_operator | date_operator | date_operator | message_operator | complex_message_operator | numeric_operator | date_operator | numeric_operator | not_exists | exists | numeric_operator | equal_operator,
+    operator?: is | is_not | contains | not_contains | starts | ends | not_starts | not_ends | is | is_not | contains | not_contains | starts | ends | not_starts | not_ends | assigned | not_assigned | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | assigned' | not_assigned | date_to | date_from | custom | specific_date | assigned | not_assigned | date_to | date_from | specific_date | custom | autoresponder | newsletter | splittest | automation | all | autoresponder | newsletter | splittest | automation | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | assigned | not_assigned | date_to | date_from | specific_date | custom | all | autoresponder | newsletter | splittest | automation | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | exists | not_exists | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | assigned | not_assigned | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | is | is_not | is | not_is,
+    value?: string | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | string | string | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | any | any | any | any | any | string | string | number | number | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | string | number | number | string | number | number | number | string | string | string,
+    scope?: string | string | string | string | string | country | country_code | region | city | longitude | latitude | postal_code | dma_code | string | all | any | string,
+    numberOfDays?: number | number,
+    includeCurrentPeriod?: boolean | boolean | boolean,
+    method?: webform | import | landing_page | api | email | panel | mobile | survey | sales | copy | leads | webinar | chat | website_builder_elegant | course | premium_newsletter,
+    webformType?: all | webforms | webformsv2 | popups,
+    dateOperator?: date_from | never | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | this_month | date_from | never | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | this_month | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | all_time | date_to | date_from | custom | date_from | anytime | never | today | yesterday | last_n_days | this_week | last_week | this_month | last_month | custom | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | anytime | date_to | date_from | custom,
+    webinarCondition?: participated | not_participated,
+    contactType?: host | listener | presenter | registrant | all,
+    clickTrackId?: all | string | all | any | string,
+    gdprFieldId?: string,
+    consentStatus?: given | not_given,
+    consentDate?: {
+      operator: anytime | date_to | date_from,
+      date?: string
+    },
+    pipelineScope?: string,
+    stageScope?: all | any,
+    date?: {
+      operator: anytime | today | yesterday | last_n_days | this_week | last_week | this_month | last_month | last_2_months | custom,
+      numberOfDays?: number,
+      includeCurrentPeriod?: boolean,
+      range?: string
+    } | string | string | string,
+    currency?: string,
+    shopScope?: all | any,
+    categoryScope?: all | any,
+    productScope?: all | any,
+    smsId?: string,
+    deliveryStatus?: delivered | undelivered | any,
+    cartValue?: {
+      currency: string,
+      value: number,
+      operator: numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq
+    },
+    range?: string,
+    customEventId?: string,
+    occurrence?: occurred | not_occurred
+  }[],
+  subscriptionDate: all_time | today | yesterday | last_7_days | last_30_days | this_week | last_week | this_month | last_month | last_2_months | custom,
+  customDate?: {
+    from: string,
+    to: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | null,
+  name?: string | null | null,
+  email?: string | null,
+  origin?: string | null,
+  dayOfCycle?: string | null | null,
+  createdOn?: string | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null,
+  score?: string | null | null,
+  reason?: string | null | null,
+  deletedOn?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`searchContacts.update`
+
+Update specified search contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.searchContacts.update({
+	searchContactId: 'pV3r',
+	subscribersType: ['subscribed'],
+	sectionLogicOperator: 'or',
+	section: [{
+		campaignIdsList: ['tamqY'],
+		logicOperator: 'or',
+		subscriberCycle: ['receiving_autoresponder', 'not_receiving_autoresponder'],
+		subscriptionDate: 'all_time',
+		conditions: [{ conditionType: 'crm', pipelineScope: 'PSVq', stageScope: 'all' }],
+	}],
+	name: 'custom test filter',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchContactId` | `string` | Yes | The saved search contact identifier |
+| `subscribersType` | `subscribed[]` | No | Only one subscription status |
+| `sectionLogicOperator` | `or \| and` | Yes | Match 'any' (`or` value) or 'all' (`and` value) of the following conditions |
+| `section` | `object[]` | Yes | — |
+| `name` | `string` | Yes | The unique name of search-contact |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  campaignIdsList: string[],
+  logicOperator: and | or,
+  subscriberCycle: (receiving_autoresponder | not_receiving_autoresponder)[],
+  conditions?: {
+    conditionType: name | email | custom | subscription_date | subscription_method | opened | not_opened | phase | last_send_date | last_click_date | last_open_date | webinar | clicked | not_clicked | sent | not_sent | geo | gdpr | score | engagement_score | tag | goal | crm | ecommerce_number_of_purchases | ecommerce_total_spent | ecommerce_product_purchased | ecommerce_brand_purchased | ecommerce_abandoned_cart | sms_sent | sms_link_clicked | sms_link_not_clicked | custom_event,
+    operatorType?: string_operator | string_operator_list | string_operator | numeric_operator | date_operator | date_operator | message_operator | complex_message_operator | numeric_operator | date_operator | numeric_operator | not_exists | exists | numeric_operator | equal_operator,
+    operator?: is | is_not | contains | not_contains | starts | ends | not_starts | not_ends | is | is_not | contains | not_contains | starts | ends | not_starts | not_ends | assigned | not_assigned | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | assigned' | not_assigned | date_to | date_from | custom | specific_date | assigned | not_assigned | date_to | date_from | specific_date | custom | autoresponder | newsletter | splittest | automation | all | autoresponder | newsletter | splittest | automation | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | assigned | not_assigned | date_to | date_from | specific_date | custom | all | autoresponder | newsletter | splittest | automation | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | exists | not_exists | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | assigned | not_assigned | numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq | is | is_not | is | not_is,
+    value?: string | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | string | string | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | any | any | any | any | any | string | string | number | number | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | string | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | string | string | number | number | string | number | number | number | string | string | string,
+    scope?: string | string | string | string | string | country | country_code | region | city | longitude | latitude | postal_code | dma_code | string | all | any | string,
+    numberOfDays?: number | number,
+    includeCurrentPeriod?: boolean | boolean | boolean,
+    method?: webform | import | landing_page | api | email | panel | mobile | survey | sales | copy | leads | webinar | chat | website_builder_elegant | course | premium_newsletter,
+    webformType?: all | webforms | webformsv2 | popups,
+    dateOperator?: date_from | never | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | this_month | date_from | never | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | this_month | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | all_time | date_to | date_from | custom | date_from | anytime | never | today | yesterday | last_n_days | this_week | last_week | this_month | last_month | custom | today | yesterday | last_7_days | last_30_days | last_n_days | this_week | last_week | this_month | last_month | last_2_months | anytime | date_to | date_from | custom,
+    webinarCondition?: participated | not_participated,
+    contactType?: host | listener | presenter | registrant | all,
+    clickTrackId?: all | string | all | any | string,
+    gdprFieldId?: string,
+    consentStatus?: given | not_given,
+    consentDate?: {
+      operator: anytime | date_to | date_from,
+      date?: string
+    },
+    pipelineScope?: string,
+    stageScope?: all | any,
+    date?: {
+      operator: anytime | today | yesterday | last_n_days | this_week | last_week | this_month | last_month | last_2_months | custom,
+      numberOfDays?: number,
+      includeCurrentPeriod?: boolean,
+      range?: string
+    } | string | string | string,
+    currency?: string,
+    shopScope?: all | any,
+    categoryScope?: all | any,
+    productScope?: all | any,
+    smsId?: string,
+    deliveryStatus?: delivered | undelivered | any,
+    cartValue?: {
+      currency: string,
+      value: number,
+      operator: numeric_lt | numeric_gt | numeric_eq | numeric_not_eq | numeric_lt_eq | numeric_gt_eq
+    },
+    range?: string,
+    customEventId?: string,
+    occurrence?: occurred | not_occurred
+  }[],
+  subscriptionDate: all_time | today | yesterday | last_7_days | last_30_days | this_week | last_week | this_month | last_month | last_2_months | custom,
+  customDate?: {
+    from: string,
+    to: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribersType` | `string[] \| null` | No | Only one subscription status |
+| `sectionLogicOperator` | `string \| null` | No | Match 'any' (`or` value) or 'all' (`and` value) of the following conditions |
+| `section` | `object[] \| null` | No | — |
+| `searchContactId` | `string \| null` | No | The unique search-contact identifier |
+| `name` | `string \| null` | No | The unique name of search-contact |
+| `createdOn` | `string \| null` | No | The UTC date time format ISO 8601, e.g. 2018-04-10T10:02:57+0000 |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+
+<AccordionGroup>
+<Accordion title="section full type">
+
+```text
+{
+  campaignIdsList?: string[] | null,
+  logicOperator?: string | null,
+  subscriberCycle?: string[] | null,
+  conditions?: {
+    conditionType?: string | null,
+    operatorType?: string | string | string | string | string | string | string | string | string | string | string | null,
+    operator?: string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | string | null,
+    value?: string | string | string | string | string | string | string | string | string | string | string | string | any | any | any | any | any | string | string | number | number | string | string | string | string | string | string | string | string | string | string | number | number | string | number | number | number | string | string | string | null,
+    scope?: string | string | string | string | string | string | string | string | any | string | null,
+    numberOfDays?: number | number | null,
+    includeCurrentPeriod?: boolean | boolean | boolean | null,
+    method?: string | null,
+    webformType?: string | null,
+    dateOperator?: string | string | string | string | string | string | string | string | string | string | string | null,
+    webinarCondition?: string | null,
+    contactType?: string | null,
+    clickTrackId?: string | string | string | any | string | null,
+    gdprFieldId?: string | null,
+    consentStatus?: string | null,
+    consentDate?: {
+      operator?: string | string | null,
+      date?: string | null
+    } | null,
+    pipelineScope?: string | null,
+    stageScope?: string | any | null,
+    date?: {
+      operator?: string | null,
+      numberOfDays?: number | null,
+      includeCurrentPeriod?: boolean | null,
+      range?: string | null
+    } | string | string | string | null,
+    currency?: string | null,
+    shopScope?: string | any | null,
+    categoryScope?: string | any | null,
+    productScope?: string | any | null,
+    smsId?: string | null,
+    deliveryStatus?: string | null,
+    cartValue?: {
+      currency?: string | null,
+      value?: number | null,
+      operator?: string | null
+    } | null,
+    range?: string | null,
+    customEventId?: string | null,
+    occurrence?: string | null
+  }[] | null,
+  subscriptionDate?: string | null,
+  customDate?: {
+    from?: string | null,
+    to?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertCustomFields
+
+`searchContacts.upsertCustomFields`
+
+Makes it possible to add and update custom field values for all contacts that meet the search criteria. This method doesn't remove or overwrite custom fields with the values from the request. Sets custom fields on every contact the saved search matches; the changes can start automation workflows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.searchContacts.upsertCustomFields({
+	searchContactId: 'pV3r',
+	customFieldValues: [{
+		customFieldId: 'pas',
+		value: ['18-35'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchContactId` | `string` | Yes | The saved search contact identifier |
+| `customFieldValues` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId: string,
+  value: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+

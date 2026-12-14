@@ -1,0 +1,131 @@
+---
+title: "Axiom API: Query"
+sidebarTitle: "Query"
+description: "Axiom API reference for Query: 2 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## runApl
+
+`query.runApl`
+
+Runs an APL query on the organization's edge deployment and returns the result in Axiom's tabular format.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.query.runApl({ apl: '[\'http-logs\'] | summarize count() by bin_auto(_time)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nocache` | `boolean` | No | — |
+| `totals` | `boolean` | No | Include a totals table (only supported in MetricsDB) |
+| `apl` | `string` | Yes | APL query string |
+| `cursor` | `string` | No | Pagination cursor |
+| `defaultLimit` | `number` | No | The default limit to use when no limit is specified in the query. |
+| `defaultOrder` | `object[]` | No | The default order to use when no order is specified in the query. |
+| `endTime` | `string` | No | End time for the query range |
+| `includeCursor` | `boolean` | No | Include cursor in response |
+| `includeCursorField` | `boolean` | No | Defines if the _cursor field should be projected in the result |
+| `libraries` | `string[]` | No | — |
+| `maxBinAutoGroups` | `number` | No | Maximum number of groups to automatically bin into |
+| `queryOptions` | `object` | No | — |
+| `startTime` | `string` | No | start and end time for the query, these must be specified as RFC3339 strings or using relative time expressions (e.g. now-1h, now-1d, now-1w, etc) |
+| `variables` | `object` | No | Variables is an optional set of additional variables that are inserted into the APL |
+
+<AccordionGroup>
+<Accordion title="defaultOrder full type">
+
+```text
+{
+  desc?: boolean,
+  field?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="queryOptions full type">
+
+```text
+{
+  against?: string,
+  againstStart?: string,
+  againstTimestamp?: string,
+  aggChartOpts?: string,
+  caseSensitive?: string,
+  containsTimeFilter?: string,
+  datasets?: string,
+  displayNull?: string,
+  editorContent?: string,
+  endColumn?: string,
+  endLineNumber?: string,
+  endTime?: string,
+  integrationsFilter?: string,
+  nanosecondPrecision?: string,
+  openIntervals?: string,
+  overlayCharts?: string,
+  queryObject?: string,
+  quickRange?: string,
+  resolution?: string,
+  resultsHistogram?: string,
+  selection?: string,
+  shownColumns?: string,
+  startColumn?: string,
+  startLineNumber?: string,
+  startTime?: string,
+  timeSeriesVariant?: string,
+  timeSeriesView?: string
+}
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## runMpl
+
+`query.runMpl`
+
+Runs an MPL query against metrics datasets on the organization's edge deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.query.runMpl({ mpl: '`otel-metrics`:`http.server.request.duration`\n| where `service.name` == "checkout"\n| align to 5m using avg', startTime: '2026-12-01T00:00:00Z', endTime: '2026-12-08T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `metrics-v1 \| metrics-v2 \| metrics-v3 \| metrics-v4` | No | Response format. If omitted, the Accept header is used for content negotiation. Defaults to metrics-v2 when neither is specified. |
+| `endTime` | `string` | Yes | End time for the query range |
+| `mpl` | `string` | Yes | The MPL query. |
+| `startTime` | `string` | Yes | start and end time for the query, these must be specified as RFC3339 strings or using relative time expressions (e.g. now-1h, now-1d, now-1w, etc) |
+
+
+
+**Output:** _empty object_
+
+
+---
+

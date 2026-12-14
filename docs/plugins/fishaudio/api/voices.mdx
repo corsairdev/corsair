@@ -1,0 +1,524 @@
+---
+title: "Fish Audio API: Voices"
+sidebarTitle: "Voices"
+description: "Fish Audio API reference for Voices: 6 `fishaudio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`voices.create`
+
+Create Model for Users via API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.voices.create({
+	type: 'tts',
+	title: 'Support voice',
+	train_mode: 'fast',
+	voices: { url: 'https://raw.githubusercontent.com/Uberi/speech_recognition/master/examples/english.wav', filename: 'english.wav', contentType: 'audio/wav' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visibility` | `public \| unlist \| private` | No | Model visibility. Public requests are downgraded to private; use the web publish flow to publish publicly. Unlist allows anyone with the link to access, while private is visible only to the creator. |
+| `type` | `tts` | Yes | Model type, tts is for text to speech |
+| `title` | `string` | Yes | Model title or name |
+| `description` | `string \| null` | No | Model description |
+| `cover_image` | `string \| object \| custom \| null` | No | Model cover image, this is required if the model is public |
+| `train_mode` | `fast` | Yes | Model train mode, for TTS model, fast means model instantly available after creation |
+| `voices` | `object[] \| string \| object \| custom` | Yes | Upload voices files that will be used to tune the model |
+| `texts` | `string[] \| string \| null` | No | Texts corresponding to the voices, if unspecified, ASR will be performed on the voices |
+| `voice_design_signatures` | `string[] \| string \| null` | No | Signatures from /v1/voice-design candidates, one per voice in the same order. When every uploaded voice verifies, the model is stamped source=voice_design; an invalid signature rejects the request. |
+| `tags` | `string[] \| string \| null` | No | Model tags |
+| `enhance_audio_quality` | `boolean` | No | Enhance audio quality |
+| `generate_sample` | `boolean` | No | Generate default text |
+
+<AccordionGroup>
+<Accordion title="cover_image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+
+<Accordion title="voices full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[] | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `cover_image` | `string \| null` | No | — |
+| `train_mode` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `samples` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `lock_visibility` | `boolean \| null` | No | — |
+| `dmca_taken_down` | `boolean \| null \| null` | No | — |
+| `takedown_category` | `string \| null \| null` | No | — |
+| `default_text` | `string \| null` | No | — |
+| `source` | `string \| null \| null` | No | — |
+| `licensed` | `boolean \| null` | No | — |
+| `pvc_release_state` | `string \| null \| null` | No | — |
+| `pvc_notice_period_months` | `number \| null \| null` | No | — |
+| `pvc_released_at` | `string \| null \| null` | No | — |
+| `pvc_retire_requested_at` | `string \| null \| null` | No | — |
+| `pvc_retire_effective_at` | `string \| null \| null` | No | — |
+| `quality` | `object \| null` | No | — |
+| `like_count` | `number \| null` | No | — |
+| `mark_count` | `number \| null` | No | — |
+| `shared_count` | `number \| null` | No | — |
+| `task_count` | `number \| null` | No | — |
+| `unliked` | `boolean \| null` | No | — |
+| `liked` | `boolean \| null` | No | — |
+| `marked` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="samples full type">
+
+```text
+{
+  title?: string | null,
+  text?: string | null,
+  task_id?: string | null,
+  audio?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quality full type">
+
+```text
+{
+  audios?: {
+    filename?: string | null,
+    duration_ms?: number | null,
+    language?: string | null,
+    quality?: Record<string, number> | null,
+    quality_passed?: boolean | null,
+    quality_reason?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  _id?: string | null,
+  nickname?: string | null,
+  avatar?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`voices.delete`
+
+Delete Model on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.voices.delete({ id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## design
+
+`voices.design`
+
+Voice Design on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.voices.design({ instruction: 'Speak clearly and calmly.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `voice-design-1` | No | Specify which voice-design model to use. |
+| `instruction` | `string` | Yes | Voice design prompt. Must contain 1 to 2000 characters. |
+| `reference_text` | `string \| null` | No | Optional text used as reference content for the generated voice. |
+| `language` | `string \| null` | No | Optional BCP-47 language hint, such as `en`, `zh`, or `ja`. |
+| `n` | `number` | No | Number of voice candidates to generate. |
+| `speed` | `number` | No | Speaking speed multiplier for candidate generation. |
+| `num_step` | `number` | No | Number of diffusion steps used by the voice-design model. |
+| `guidance_scale` | `number` | No | Classifier-free guidance scale. Higher values follow the prompt more strongly. |
+| `instruct_guidance_scale` | `number` | No | Instruction guidance scale for prompt conditioning. |
+| `seed` | `number \| null` | No | Optional deterministic seed for candidate generation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidates` | `object[] \| null` | No | Generated voice candidates. |
+
+<AccordionGroup>
+<Accordion title="candidates full type">
+
+```text
+{
+  id?: string | null,
+  index?: number | null,
+  audio_base64?: string | null,
+  sample_rate?: number | null,
+  duration_ms?: number | null,
+  text?: string | null | null,
+  instruct?: string | null | null,
+  language?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`voices.get`
+
+Get Model on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.voices.get({ id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `cover_image` | `string \| null` | No | — |
+| `train_mode` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `samples` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `lock_visibility` | `boolean \| null` | No | — |
+| `dmca_taken_down` | `boolean \| null \| null` | No | — |
+| `takedown_category` | `string \| null \| null` | No | — |
+| `default_text` | `string \| null` | No | — |
+| `source` | `string \| null \| null` | No | — |
+| `licensed` | `boolean \| null` | No | — |
+| `pvc_release_state` | `string \| null \| null` | No | — |
+| `pvc_notice_period_months` | `number \| null \| null` | No | — |
+| `pvc_released_at` | `string \| null \| null` | No | — |
+| `pvc_retire_requested_at` | `string \| null \| null` | No | — |
+| `pvc_retire_effective_at` | `string \| null \| null` | No | — |
+| `quality` | `object \| null` | No | — |
+| `like_count` | `number \| null` | No | — |
+| `mark_count` | `number \| null` | No | — |
+| `shared_count` | `number \| null` | No | — |
+| `task_count` | `number \| null` | No | — |
+| `unliked` | `boolean \| null` | No | — |
+| `liked` | `boolean \| null` | No | — |
+| `marked` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="samples full type">
+
+```text
+{
+  title?: string | null,
+  text?: string | null,
+  task_id?: string | null,
+  audio?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quality full type">
+
+```text
+{
+  audios?: {
+    filename?: string | null,
+    duration_ms?: number | null,
+    language?: string | null,
+    quality?: Record<string, number> | null,
+    quality_passed?: boolean | null,
+    quality_reason?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  _id?: string | null,
+  nickname?: string | null,
+  avatar?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`voices.list`
+
+List Models on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.voices.list({ page_number: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Page size |
+| `page_number` | `number` | No | Page number |
+| `title` | `string \| null` | No | Search term. Matches the voice title, description and tags; with self, the title only. |
+| `tag` | `string[] \| string \| null` | No | Tag to filter models |
+| `self` | `boolean` | No | If True, return models owned by the active workspace |
+| `author_id` | `string \| null` | No | Author ID to filter public models; ignored if self is True |
+| `language` | `string[] \| string \| null` | No | Language to filter models |
+| `title_language` | `string[] \| string \| null` | No | Title language to filter models |
+| `visibility` | `public \| unlist \| private \| null` | No | Visibility to filter workspace models; ignored unless self is True |
+| `licensed` | `boolean` | No | If True, only voices licensed by Fish Audio (rights secured from the voice owner) are returned; ignored if self is True |
+| `sort_by` | `score \| task_count \| created_at` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_offset` | `number \| null \| null` | No | — |
+| `accessible_upper_bound` | `number \| null \| null` | No | — |
+| `window_limited` | `boolean \| null` | No | — |
+| `total_is_exact` | `boolean \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  _id?: string | null,
+  type?: string | null,
+  title?: string | null,
+  description?: string | null,
+  cover_image?: string | null,
+  train_mode?: string | null,
+  state?: string | null,
+  tags?: string[] | null,
+  samples?: {
+    title?: string | null,
+    text?: string | null,
+    task_id?: string | null,
+    audio?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  languages?: string[] | null,
+  visibility?: string | null,
+  lock_visibility?: boolean | null,
+  dmca_taken_down?: boolean | null | null,
+  takedown_category?: string | null | null,
+  default_text?: string | null,
+  source?: string | null | null,
+  licensed?: boolean | null,
+  pvc_release_state?: string | null | null,
+  pvc_notice_period_months?: number | null | null,
+  pvc_released_at?: string | null | null,
+  pvc_retire_requested_at?: string | null | null,
+  pvc_retire_effective_at?: string | null | null,
+  quality?: {
+    audios?: {
+      filename?: string | null,
+      duration_ms?: number | null,
+      language?: string | null,
+      quality?: Record<string, number> | null,
+      quality_passed?: boolean | null,
+      quality_reason?: string | null
+    }[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  like_count?: number | null,
+  mark_count?: number | null,
+  shared_count?: number | null,
+  task_count?: number | null,
+  unliked?: boolean | null,
+  liked?: boolean | null,
+  marked?: boolean | null,
+  author?: {
+    _id?: string | null,
+    nickname?: string | null,
+    avatar?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`voices.update`
+
+Update Model on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.voices.update({ id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `cover_image` | `string \| object \| custom \| null` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `visibility` | `public \| unlist \| private \| null` | No | — |
+| `tags` | `string[] \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="cover_image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+

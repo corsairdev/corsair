@@ -1,0 +1,818 @@
+---
+title: "Letta API: Runs"
+sidebarTitle: "Runs"
+description: "Letta API reference for Runs: 7 `letta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Letta API reference](/plugins/letta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`runs.get`
+
+Retrieve Run. Get the status of a run. (GET /v1/runs/&#123;run_id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.runs.get({ run_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The human-friendly ID of the Run |
+| `agent_id` | `string \| null` | No | The unique identifier of the agent associated with the run. |
+| `background` | `boolean \| null` | No | Whether the run was created in background mode. |
+| `base_template_id` | `string \| null` | No | The base template ID that the run belongs to. |
+| `callback_error` | `string \| null` | No | Optional error message from attempting to POST the callback endpoint. |
+| `callback_sent_at` | `string \| null` | No | Timestamp when the callback was last attempted. |
+| `callback_status_code` | `number \| null` | No | HTTP status code returned by the callback endpoint. |
+| `callback_url` | `string \| null` | No | If set, POST to this URL when the run completes. |
+| `completed_at` | `string \| null` | No | The timestamp when the run was completed. |
+| `conversation_id` | `string \| null` | No | The unique identifier of the conversation associated with the run. |
+| `created_at` | `string \| null` | No | The timestamp when the run was created. |
+| `metadata` | `object \| null` | No | Additional metadata for the run. |
+| `request_config` | `object \| null` | No | The request configuration for the run. |
+| `status` | `string \| null` | No | The current status of the run. |
+| `stop_reason` | `string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| string \| null` | No | — |
+| `total_duration_ns` | `number \| null` | No | Total run duration in nanoseconds |
+| `ttft_ns` | `number \| null` | No | Time to first token for a run in nanoseconds |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="request_config full type">
+
+```text
+{
+  assistant_message_tool_kwarg?: string | null,
+  assistant_message_tool_name?: string | null,
+  include_return_message_types?: (string | string | string | string | string | string | string | string | string | string | string)[] | null,
+  use_assistant_message?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`runs.list`
+
+List Runs. List all runs. (GET /v1/runs/)
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.runs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | Filter for active runs. |
+| `after` | `string` | No | Cursor for pagination (run ID). Returns results relative to this ID in the specified sort order. Expected format: 'run-&lt;uuid4&gt;' |
+| `agent_id` | `string` | No | The unique identifier of the agent associated with the run. |
+| `agent_ids` | `string[]` | No | The unique identifiers of the agents associated with the run. Deprecated in favor of agent_id field. |
+| `ascending` | `boolean` | No | Whether to sort agents oldest to newest (True) or newest to oldest (False, default). Deprecated in favor of order field. |
+| `background` | `boolean` | No | If True, filters for runs that were created in background mode. |
+| `before` | `string` | No | Cursor for pagination (run ID). Returns results relative to this ID in the specified sort order. Expected format: 'run-&lt;uuid4&gt;' |
+| `conversation_id` | `string` | No | Filter runs by conversation ID. |
+| `limit` | `number` | No | Maximum number of runs to return |
+| `order` | `asc \| desc` | No | Sort order for runs by creation time. 'asc' for oldest first, 'desc' for newest first |
+| `order_by` | `created_at` | No | Field to sort by |
+| `statuses` | `string[]` | No | Filter runs by status. Can specify multiple statuses. |
+| `stop_reason` | `end_turn \| error \| llm_api_error \| invalid_llm_response \| invalid_tool_call \| max_steps \| max_tokens_exceeded \| no_tool_call \| tool_rule \| cancelled \| insufficient_credits \| requires_approval \| context_window_overflow_in_system_prompt` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  background?: boolean | null,
+  base_template_id?: string | null,
+  callback_error?: string | null,
+  callback_sent_at?: string | null,
+  callback_status_code?: number | null,
+  callback_url?: string | null,
+  completed_at?: string | null,
+  conversation_id?: string | null,
+  created_at?: string | null,
+  metadata?: {
+  } | null,
+  request_config?: {
+    assistant_message_tool_kwarg?: string | null,
+    assistant_message_tool_name?: string | null,
+    include_return_message_types?: (string | string | string | string | string | string | string | string | string | string | string)[] | null,
+    use_assistant_message?: boolean | null
+  } | null,
+  status?: string | null,
+  stop_reason?: string | string | string | string | string | string | string | string | string | string | string | string | string | null,
+  total_duration_ns?: number | null,
+  ttft_ns?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.list
+
+`runs.messages.list`
+
+List Messages For Run. Get response messages associated with a run.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.runs.messages.list({ run_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `after` | `string` | No | Cursor for pagination (message ID). Returns results relative to this ID in the specified sort order. Expected format: 'message-&lt;uuid4&gt;' |
+| `before` | `string` | No | Cursor for pagination (message ID). Returns results relative to this ID in the specified sort order. Expected format: 'message-&lt;uuid4&gt;' |
+| `limit` | `number` | No | Maximum number of messages to return |
+| `order` | `asc \| desc` | No | Sort order for messages by creation time. 'asc' for oldest first, 'desc' for newest first |
+| `order_by` | `created_at` | No | Field to sort by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    content?: string | null,
+    date?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    content?: (
+      {
+        text?: string | null,
+        signature?: string | null,
+        type?: string | null
+      } | {
+        source?: {
+          url?: string | null,
+          type?: string | null
+        } | {
+          data?: string | null,
+          media_type?: string | null,
+          detail?: string | null,
+          type?: string | null
+        } | {
+          file_id?: string | null,
+          data?: string | null,
+          detail?: string | null,
+          media_type?: string | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      }
+    )[] | string | null,
+    date?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    reasoning?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    signature?: string | null,
+    source?: string | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    state?: string | null,
+    hidden_reasoning?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    tool_call?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null,
+    tool_calls?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    }[] | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    status?: string | null,
+    tool_call_id?: string | null,
+    tool_return?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    stderr?: string[] | null,
+    stdout?: string[] | null,
+    step_id?: string | null,
+    tool_returns?: {
+      status?: string | null,
+      tool_call_id?: string | null,
+      tool_return?: (
+        {
+          text?: string | null,
+          signature?: string | null,
+          type?: string | null
+        } | {
+          source?: {
+            url?: string | null,
+            type?: string | null
+          } | {
+            data?: string | null,
+            media_type?: string | null,
+            detail?: string | null,
+            type?: string | null
+          } | {
+            file_id?: string | null,
+            data?: string | null,
+            detail?: string | null,
+            media_type?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | string | null,
+      stderr?: string[] | null,
+      stdout?: string[] | null,
+      type?: string | null
+    }[] | null
+  } | {
+    id?: string | null,
+    content?: {
+      text?: string | null,
+      signature?: string | null,
+      type?: string | null
+    }[] | string | null,
+    date?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    tool_call?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null,
+    tool_calls?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    }[] | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    approval_request_id?: string | null,
+    approvals?: (
+      {
+        approve?: boolean | null,
+        tool_call_id?: string | null,
+        reason?: string | null,
+        type?: string | null
+      } | {
+        status?: string | null,
+        tool_call_id?: string | null,
+        tool_return?: (
+          {
+            text?: string | null,
+            signature?: string | null,
+            type?: string | null
+          } | {
+            source?: {
+              url?: string | null,
+              type?: string | null
+            } | {
+              data?: string | null,
+              media_type?: string | null,
+              detail?: string | null,
+              type?: string | null
+            } | {
+              file_id?: string | null,
+              data?: string | null,
+              detail?: string | null,
+              media_type?: string | null,
+              type?: string | null
+            } | null,
+            type?: string | null
+          }
+        )[] | string | null,
+        stderr?: string[] | null,
+        stdout?: string[] | null,
+        type?: string | null
+      }
+    )[] | null,
+    approve?: boolean | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    reason?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    summary?: string | null,
+    compaction_stats?: {
+      context_window?: number | null,
+      messages_count_after?: number | null,
+      messages_count_before?: number | null,
+      trigger?: string | null,
+      context_tokens_after?: number | null,
+      context_tokens_before?: number | null
+    } | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    event_data?: {
+    } | null,
+    event_type?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.stream
+
+`runs.messages.stream`
+
+Retrieve Stream For Run. Reattaches to a background run’s stream; returns the server-sent events as text.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.runs.messages.stream({ run_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `agent_id` | `string` | No | Agent ID for agent-direct mode with 'default' conversation. Use with conversation_id='default' in the URL path. |
+| `batch_size` | `number` | No | Number of entries to read per batch. |
+| `include_pings` | `boolean` | No | Whether to include periodic keepalive ping messages in the stream to prevent connection timeouts. |
+| `otid` | `string` | No | Offline threading ID to look up the run_id. Bypasses active run lookup if run_id not provided. |
+| `poll_interval` | `number` | No | Seconds to wait between polls when no new data. |
+| `starting_after` | `number` | No | Sequence id to use as a cursor for pagination. Response will start streaming after this chunk sequence id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Letta answered with. |
+
+
+
+---
+
+## steps.list
+
+`runs.steps.list`
+
+List Steps For Run. Get steps associated with a run with filtering options. Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.runs.steps.list({ run_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `after` | `string` | No | Cursor for pagination (step ID). Returns results relative to this ID in the specified sort order. Expected format: 'step-&lt;uuid4&gt;' |
+| `before` | `string` | No | Cursor for pagination (step ID). Returns results relative to this ID in the specified sort order. Expected format: 'step-&lt;uuid4&gt;' |
+| `limit` | `number` | No | Maximum number of messages to return |
+| `order` | `asc \| desc` | No | Sort order for steps by creation time. 'asc' for oldest first, 'desc' for newest first |
+| `order_by` | `created_at` | No | Field to sort by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  cache_write_tokens?: number | null,
+  cached_input_tokens?: number | null,
+  completion_tokens?: number | null,
+  completion_tokens_details?: {
+  } | null,
+  context_window_limit?: number | null,
+  error_data?: {
+  } | null,
+  error_type?: string | null,
+  feedback?: string | null,
+  messages?: {
+    id?: string | null,
+    role?: string | string | string | string | string | string | string | null,
+    agent_id?: string | null,
+    approval_request_id?: string | null,
+    approvals?: (
+      {
+        approve?: boolean | null,
+        tool_call_id?: string | null,
+        reason?: string | null,
+        type?: string | null
+      } | {
+        approve?: boolean | null,
+        tool_call_id?: string | null,
+        reason?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    approve?: boolean | null,
+    batch_item_id?: string | null,
+    content?: (
+      {
+        text?: string | null,
+        signature?: string | null,
+        type?: string | null
+      } | {
+        source?: {
+          url?: string | null,
+          type?: string | null
+        } | {
+          data?: string | null,
+          media_type?: string | null,
+          detail?: string | null,
+          type?: string | null
+        } | {
+          file_id?: string | null,
+          data?: string | null,
+          detail?: string | null,
+          media_type?: string | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        id?: string | null,
+        input?: {
+        } | null,
+        name?: string | null,
+        signature?: string | null,
+        type?: string | null
+      } | {
+        content?: string | null,
+        is_error?: boolean | null,
+        tool_call_id?: string | null,
+        type?: string | null
+      } | {
+        is_native?: boolean | null,
+        reasoning?: string | null,
+        signature?: string | null,
+        type?: string | null
+      } | {
+        data?: string | null,
+        type?: string | null
+      } | {
+        signature?: string | null,
+        type?: string | null
+      } | {
+        id?: string | null,
+        summary?: {
+          index?: number | null,
+          text?: string | null
+        }[] | null,
+        encrypted_content?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    conversation_id?: string | null,
+    created_at?: string | null,
+    created_by_id?: string | null,
+    denial_reason?: string | null,
+    group_id?: string | null,
+    is_err?: boolean | null,
+    last_updated_by_id?: string | null,
+    model?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    step_id?: string | null,
+    tool_call_id?: string | null,
+    tool_calls?: {
+      id?: string | null,
+      function?: {
+        arguments?: string | null,
+        name?: string | null
+      } | null,
+      type?: string | null
+    }[] | null,
+    tool_returns?: {
+      status?: string | null,
+      func_response?: string | (
+        {
+          text?: string | null,
+          signature?: string | null,
+          type?: string | null
+        } | {
+          source?: {
+            url?: string | null,
+            type?: string | null
+          } | {
+            data?: string | null,
+            media_type?: string | null,
+            detail?: string | null,
+            type?: string | null
+          } | {
+            file_id?: string | null,
+            data?: string | null,
+            detail?: string | null,
+            media_type?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | {
+        source?: {
+          url?: string | null,
+          type?: string | null
+        } | {
+          data?: string | null,
+          media_type?: string | null,
+          detail?: string | null,
+          type?: string | null
+        } | {
+          file_id?: string | null,
+          data?: string | null,
+          detail?: string | null,
+          media_type?: string | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      } | null,
+      stderr?: string[] | null,
+      stdout?: string[] | null,
+      tool_call_id?: any | null
+    }[] | null,
+    updated_at?: string | null
+  }[] | null,
+  model?: string | null,
+  model_endpoint?: string | null,
+  model_handle?: string | null,
+  origin?: string | null,
+  project_id?: string | null,
+  prompt_tokens?: number | null,
+  prompt_tokens_details?: {
+  } | null,
+  provider_category?: string | null,
+  provider_id?: string | null,
+  provider_name?: string | null,
+  reasoning_tokens?: number | null,
+  request_id?: string | null,
+  run_id?: string | null,
+  status?: string | null,
+  stop_reason?: string | string | string | string | string | string | string | string | string | string | string | string | string | null,
+  tags?: string[] | null,
+  tid?: string | null,
+  total_tokens?: number | null,
+  trace_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## trace.get
+
+`runs.trace.get`
+
+Retrieve Trace For Run. Retrieve OTEL trace spans for a run. Returns a filtered set of spans relevant for observability: - agent_step: Individual agent reasoning steps - tool executions: Tool call spans - Root span: The top-level request span - time_to_first_token: TTFT measurement span Requires ClickHouse to be… Letta Cloud answered 404 with no such route for this on 11-27 (free account); it may need a paid plan or have been retired.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.runs.trace.get({ run_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of spans to return |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## usage.get
+
+`runs.usage.get`
+
+Retrieve Usage For Run. Get usage statistics for a run.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.runs.usage.get({ run_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completion_tokens` | `number \| null` | No | — |
+| `completion_tokens_details` | `object \| null` | No | — |
+| `prompt_tokens` | `number \| null` | No | — |
+| `prompt_tokens_details` | `object \| null` | No | — |
+| `total_tokens` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="completion_tokens_details full type">
+
+```text
+{
+  reasoning_tokens?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prompt_tokens_details full type">
+
+```text
+{
+  cache_creation_tokens?: number | null,
+  cache_read_tokens?: number | null,
+  cached_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

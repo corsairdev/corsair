@@ -1,0 +1,347 @@
+---
+title: "Clio API: Custom Field Sets"
+sidebarTitle: "Custom Field Sets"
+description: "Clio API reference for Custom Field Sets: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFieldSets.create`
+
+Create a new CustomFieldSet. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, parent_type, displayed, created_at, updated_at, custom_fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.customFieldSets.create({
+	data: { name: 'Custom field set A' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_field_ids?: number[],
+  displayed?: boolean,
+  name: string,
+  parent_type?: Contact | Matter
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  parent_type?: string | null,
+  displayed?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  custom_fields?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    parent_type?: string | null,
+    field_type?: string | null,
+    displayed?: boolean | null,
+    deleted?: boolean | null,
+    required?: boolean | null,
+    display_order?: number | string | null,
+    permission_level?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customFieldSets.delete`
+
+Delete a single CustomFieldSet. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.customFieldSets.delete({ id: 582297 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the CustomFieldSet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customFieldSets.get`
+
+Return the data for a single CustomFieldSet. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, parent_type, displayed, created_at, updated_at, custom_fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.customFieldSets.get({ id: 582297, fields: 'id,name,parent_type,displayed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the CustomFieldSet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  parent_type?: string | null,
+  displayed?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  custom_fields?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    parent_type?: string | null,
+    field_type?: string | null,
+    displayed?: boolean | null,
+    deleted?: boolean | null,
+    required?: boolean | null,
+    display_order?: number | string | null,
+    permission_level?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customFieldSets.list`
+
+Return the data for all CustomFieldSets. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, parent_type, displayed, created_at, updated_at, custom_fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.customFieldSets.list({ fields: 'id,name,parent_type,displayed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_since` | `string` | No | Filter CustomFieldSet records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `displayed` | `boolean` | No | Filter CustomFieldSet records to those that should be displayed by default. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter CustomFieldSet records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of CustomFieldSet records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `order` | `name(asc) \| name(desc) \| id(asc) \| id(desc) \| parent_type(asc) \| parent_type(desc)` | No | Orders the CustomFieldSet records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `parent_type` | `Matter \| Contact` | No | Filter CustomFieldSet records to those that have the specified `parent_type`. |
+| `query` | `string` | No | Wildcard search for `name` matching a given string. |
+| `updated_since` | `string` | No | Filter CustomFieldSet records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | CustomFieldSet List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  parent_type?: string | null,
+  displayed?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  custom_fields?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    parent_type?: string | null,
+    field_type?: string | null,
+    displayed?: boolean | null,
+    deleted?: boolean | null,
+    required?: boolean | null,
+    display_order?: number | string | null,
+    permission_level?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFieldSets.update`
+
+Update a single CustomFieldSet. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, parent_type, displayed, created_at, updated_at, custom_fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.customFieldSets.update({
+	id: 582297,
+	data: {
+		custom_field_ids: [504365],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the CustomFieldSet. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  custom_field_ids?: number[],
+  displayed?: boolean,
+  name?: string,
+  parent_type?: Contact | Matter
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  parent_type?: string | null,
+  displayed?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  custom_fields?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    parent_type?: string | null,
+    field_type?: string | null,
+    displayed?: boolean | null,
+    deleted?: boolean | null,
+    required?: boolean | null,
+    display_order?: number | string | null,
+    permission_level?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

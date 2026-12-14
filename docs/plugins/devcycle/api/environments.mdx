@@ -1,0 +1,449 @@
+---
+title: "DevCycle API: Environments"
+sidebarTitle: "Environments"
+description: "DevCycle API reference for Environments: 7 `devcycle.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DevCycle API reference](/plugins/devcycle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environments.create`
+
+Creates an environment in a project (type development, staging, production or disaster_recovery; the key must be unique in the project) and returns it with its new SDK keys. DevCycle generates client, mobile and server SDK keys at once; server keys are secrets. With permissions enabled, protected environment types need Publisher permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.environments.create({
+	project: 'checkout-web',
+	name: 'New checkout flow',
+	key: 'new-checkout-flow',
+	type: 'development',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | Yes | A unique display name |
+| `key` | `string` | Yes | Unique Environment identifier, can be used in the SDK / API to reference by key rather than ID. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string` | No | Environment description. |
+| `color` | `string` | No | Environment display color, used to highlight different environments on the dashboard. Must use Hex color code. |
+| `type` | `development \| staging \| production \| disaster_recovery` | Yes | The environment type |
+| `settings` | `object` | No | Environment based settings |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  appIconURI?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | A unique display name |
+| `key` | `string \| null` | No | Unique Environment identifier, can be used in the SDK / API to reference by key rather than ID. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Environment description. |
+| `color` | `string \| null` | No | Environment display color, used to highlight different environments on the dashboard. Must use Hex color code. |
+| `_id` | `string \| null` | No | A unique Environment ID |
+| `_project` | `string \| null` | No | The Project owning the Environment |
+| `type` | `string \| null` | No | The environment type |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Environment. |
+| `createdAt` | `string \| null` | No | The date the Environment was created |
+| `updatedAt` | `string \| null` | No | The date the Environment was last updated |
+| `sdkKeys` | `object \| null` | No | SDK Keys for mobile SDKs / client SDKs / server SDKs. Multiple keys can be created to allow for key rotation. |
+| `settings` | `object \| null` | No | Environment based settings |
+| `readonly` | `boolean \| null` | No | Controls whether the environment is editable for a given user |
+
+<AccordionGroup>
+<Accordion title="sdkKeys full type">
+
+```text
+{
+  mobile?: {
+  }[] | null,
+  client?: {
+  }[] | null,
+  server?: {
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  appIconURI?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Deletes an environment by key or ID. Its SDK keys stop working and SDKs using them stop getting flags. A project's last environment cannot be deleted (405).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.environments.delete({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Environment key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Returns an environment by key or ID with its client, mobile and server SDK keys. Server SDK keys are secrets; credentials without access to protected environments get the keys filtered out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.environments.get({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Environment key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | A unique display name |
+| `key` | `string \| null` | No | Unique Environment identifier, can be used in the SDK / API to reference by key rather than ID. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Environment description. |
+| `color` | `string \| null` | No | Environment display color, used to highlight different environments on the dashboard. Must use Hex color code. |
+| `_id` | `string \| null` | No | A unique Environment ID |
+| `_project` | `string \| null` | No | The Project owning the Environment |
+| `type` | `string \| null` | No | The environment type |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Environment. |
+| `createdAt` | `string \| null` | No | The date the Environment was created |
+| `updatedAt` | `string \| null` | No | The date the Environment was last updated |
+| `sdkKeys` | `object \| null` | No | SDK Keys for mobile SDKs / client SDKs / server SDKs. Multiple keys can be created to allow for key rotation. |
+| `settings` | `object \| null` | No | Environment based settings |
+| `readonly` | `boolean \| null` | No | Controls whether the environment is editable for a given user |
+
+<AccordionGroup>
+<Accordion title="sdkKeys full type">
+
+```text
+{
+  mobile?: {
+  }[] | null,
+  client?: {
+  }[] | null,
+  server?: {
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  appIconURI?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+Lists a project's environments with their client, mobile and server SDK keys. Server SDK keys are secrets. Credentials without access to protected environments get those environments' keys filtered out. Paged with page (from 1) and perPage, sorted with sortBy and sortOrder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.environments.list({ project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+| `sortBy` | `createdAt \| updatedAt \| name \| key \| propertyKey` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `search` | `string` | No | — |
+| `createdBy` | `string` | No | — |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  key?: string | null,
+  description?: string | null,
+  color?: string | null,
+  _id?: string | null,
+  _project?: string | null,
+  type?: string | null,
+  _createdBy?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  sdkKeys?: {
+    mobile?: {
+    }[] | null,
+    client?: {
+    }[] | null,
+    server?: {
+    }[] | null
+  } | null,
+  settings?: {
+    appIconURI?: string | null
+  } | null,
+  readonly?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sdkKeys.generate
+
+`environments.sdkKeys.generate`
+
+Generates new SDK keys for an environment, for the SDK types set to true (client, server, mobile), and returns the environment with all its keys (server keys are secrets). Existing keys keep working: this is DevCycle's way to rotate keys before invalidating the old ones. Protected environments need Publisher permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.environments.sdkKeys.generate({ environment: 'production', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | Yes | An Environment key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `client` | `boolean` | No | — |
+| `server` | `boolean` | No | — |
+| `mobile` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | A unique display name |
+| `key` | `string \| null` | No | Unique Environment identifier, can be used in the SDK / API to reference by key rather than ID. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Environment description. |
+| `color` | `string \| null` | No | Environment display color, used to highlight different environments on the dashboard. Must use Hex color code. |
+| `_id` | `string \| null` | No | A unique Environment ID |
+| `_project` | `string \| null` | No | The Project owning the Environment |
+| `type` | `string \| null` | No | The environment type |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Environment. |
+| `createdAt` | `string \| null` | No | The date the Environment was created |
+| `updatedAt` | `string \| null` | No | The date the Environment was last updated |
+| `sdkKeys` | `object \| null` | No | SDK Keys for mobile SDKs / client SDKs / server SDKs. Multiple keys can be created to allow for key rotation. |
+| `settings` | `object \| null` | No | Environment based settings |
+| `readonly` | `boolean \| null` | No | Controls whether the environment is editable for a given user |
+
+<AccordionGroup>
+<Accordion title="sdkKeys full type">
+
+```text
+{
+  mobile?: {
+  }[] | null,
+  client?: {
+  }[] | null,
+  server?: {
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  appIconURI?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sdkKeys.invalidate
+
+`environments.sdkKeys.invalidate`
+
+Invalidates one SDK key of an environment. Every SDK using it stops getting flags at once. The environment's last key of a type cannot be removed (405).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.devcycle.api.environments.sdkKeys.invalidate({ key: 'new-checkout-flow', environment: 'production', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | An SDK key |
+| `environment` | `string` | Yes | An Environment key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | DevCycle accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Updates an environment's name, description, color, type or settings by key or ID (key), renames it with newKey, and returns it with its SDK keys (server keys are secrets). Changing a protected environment's type needs Publisher permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.devcycle.api.environments.update({ key: 'new-checkout-flow', project: 'checkout-web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | A Environment key or ID |
+| `project` | `string` | Yes | A Project key or ID |
+| `name` | `string` | No | A unique display name |
+| `newKey` | `string` | No | A new key for the environment (renames it); key names the environment to update. |
+| `description` | `string` | No | Environment description. |
+| `color` | `string` | No | Environment display color, used to highlight different environments on the dashboard. Must use Hex color code. |
+| `type` | `development \| staging \| production \| disaster_recovery` | No | The environment type |
+| `settings` | `object` | No | Environment based settings |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  appIconURI?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | A unique display name |
+| `key` | `string \| null` | No | Unique Environment identifier, can be used in the SDK / API to reference by key rather than ID. Must only contain lower-case characters and `_`, `-` or `.`. |
+| `description` | `string \| null` | No | Environment description. |
+| `color` | `string \| null` | No | Environment display color, used to highlight different environments on the dashboard. Must use Hex color code. |
+| `_id` | `string \| null` | No | A unique Environment ID |
+| `_project` | `string \| null` | No | The Project owning the Environment |
+| `type` | `string \| null` | No | The environment type |
+| `_createdBy` | `string \| null` | No | ID of the User who created the Environment. |
+| `createdAt` | `string \| null` | No | The date the Environment was created |
+| `updatedAt` | `string \| null` | No | The date the Environment was last updated |
+| `sdkKeys` | `object \| null` | No | SDK Keys for mobile SDKs / client SDKs / server SDKs. Multiple keys can be created to allow for key rotation. |
+| `settings` | `object \| null` | No | Environment based settings |
+| `readonly` | `boolean \| null` | No | Controls whether the environment is editable for a given user |
+
+<AccordionGroup>
+<Accordion title="sdkKeys full type">
+
+```text
+{
+  mobile?: {
+  }[] | null,
+  client?: {
+  }[] | null,
+  server?: {
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  appIconURI?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

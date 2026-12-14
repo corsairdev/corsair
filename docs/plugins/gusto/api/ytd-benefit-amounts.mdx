@@ -1,0 +1,90 @@
+---
+title: "Gusto API: Ytd Benefit Amounts"
+sidebarTitle: "Ytd Benefit Amounts"
+description: "Gusto API reference for Ytd Benefit Amounts: 2 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ytdBenefitAmounts.create`
+
+Year-to-date benefit amounts from a different company represents the amount of money added to an employee's plan during a current year, made outside of the current contribution when they were employed at a different company. This endpoint only supports passing outside contributions for 401(k) benefits. Gusto scope: employee_benefits:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.ytdBenefitAmounts.create({
+	employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+	benefit_type: 5,
+	tax_year: 2026,
+	ytd_employee_deduction_amount: '1200.00',
+	ytd_company_contribution_amount: '500.00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `benefit_type` | `number` | Yes | The benefit type supported by Gusto. |
+| `tax_year` | `number` | Yes | The tax year for which this amount applies. |
+| `ytd_employee_deduction_amount` | `string` | Yes | The year-to-date employee deduction made outside the current company. |
+| `ytd_company_contribution_amount` | `string` | Yes | The year-to-date company contribution made outside the current company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`ytdBenefitAmounts.list`
+
+Retrieves year-to-date benefit amounts that were contributed at a different company for the specified employee. Returns benefit amounts for the requested tax year (defaults to current year if not specified). This endpoint only supports retrieving outside contributions for 401(k) benefits. Gusto scope: employee_benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.ytdBenefitAmounts.list({ employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `tax_year` | `number` | No | The tax year for which to retrieve YTD benefit amounts. Defaults to current year if not specified. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  benefit_type?: number | null,
+  ytd_employee_deduction_amount?: string | null,
+  ytd_company_contribution_amount?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

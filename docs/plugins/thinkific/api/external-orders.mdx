@@ -1,0 +1,158 @@
+---
+title: "Thinkific API: External Orders"
+sidebarTitle: "External Orders"
+description: "Thinkific API reference for External Orders: 3 `thinkific.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Thinkific API reference](/plugins/thinkific/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`externalOrders.create`
+
+Create a new external order
+
+**Risk:** `write`
+
+```ts
+await corsair.thinkific.api.externalOrders.create({ body: {"payment_provider":"sample","user_id":1,"product_id":1,"order_type":"one-time"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment_provider: string,
+  user_id: number,
+  product_id: number,
+  order_type: one-time | subscription | payment-plan,
+  transaction?: {
+    amount: number,
+    currency: string,
+    reference?: string,
+    action?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+
+
+
+---
+
+## purchase
+
+`externalOrders.purchase`
+
+purchase transaction
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thinkific.api.externalOrders.purchase({ path: {"id":"sample"}, body: {"amount":10000,"currency":"USD"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  reference?: string,
+  action?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## refund
+
+`externalOrders.refund`
+
+refund transaction
+
+**Risk:** `destructive`
+
+```ts
+await corsair.thinkific.api.externalOrders.refund({ path: {"id":1}, body: {"amount":10000,"currency":"USD"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  reference?: string,
+  action?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+

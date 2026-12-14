@@ -1,0 +1,184 @@
+---
+title: "Teamleader Focus API: Expenses"
+sidebarTitle: "Expenses"
+description: "Teamleader Focus API reference for Expenses: 1 `teamleader.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`expenses.list`
+
+Get a list of all expenses. Takes `filter`, `page`, `sort`. Filters: `term`, `source_types`, `review_statuses`, `bookkeeping_statuses`, `payment_statuses`, `department_ids`, `supplier`, `document_date` and more. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `document_date`, `due_date`, `supplier_name`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.expenses.list({
+	filter: {
+		term: 'Office supplies',
+		source_types: ['incomingInvoice'],
+		review_statuses: ['pending'],
+		bookkeeping_statuses: ['sent'],
+		payment_statuses: ['unknown'],
+		department_ids: ['509b56bc-bd58-5637-a16d-bc7f1eb4ebfb'],
+		supplier: { type: 'company', id: 'e697a1a0-2d61-5d50-a24d-79963cbf05d8' },
+		document_date: {
+			operator: 'is_empty',
+			value: '2026-01-15',
+			start: '2026-01-01',
+			end: '2026-01-31',
+		},
+		paid_at: {
+			operator: 'is_empty',
+			value: '2026-01-15',
+			start: '2026-01-01',
+			end: '2026-01-31',
+		},
+	},
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'document_date', order: 'asc' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  term?: string,
+  source_types?: (incomingInvoice | incomingCreditNote | receipt)[],
+  review_statuses?: (pending | approved | refused)[],
+  bookkeeping_statuses?: (sent | not_sent)[],
+  payment_statuses?: (unknown | paid | partially_paid | credited | not_paid)[],
+  department_ids?: string[],
+  supplier?: {
+    type: company | contact,
+    id: string
+  },
+  document_date?: {
+    operator: is_empty | between | equals | before | after,
+    value?: string,
+    start?: string,
+    end?: string
+  },
+  paid_at?: {
+    operator: is_empty | between | equals | before | after,
+    value?: string,
+    start?: string,
+    end?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (document_date | due_date | supplier_name),
+  order?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  source?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  origin?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  title?: string | null,
+  supplier?: {
+    type?: string | null,
+    id?: string | null
+  } | null | null,
+  document_number?: string | null | null,
+  document_date?: string | null | null,
+  due_date?: string | null | null,
+  currency?: {
+    code?: string | null
+  } | null,
+  total?: {
+    tax_exclusive?: {
+      amount?: number | null
+    } | null | null,
+    tax_inclusive?: {
+      amount?: number | null
+    } | null | null
+  } | null,
+  company_entity?: {
+    type?: string | null,
+    id?: string | null
+  } | null | null,
+  file?: {
+    type?: string | null,
+    id?: string | null
+  } | null | null,
+  payment_reference?: string | null | null,
+  review_status?: string | null,
+  bookkeeping_status?: string | null,
+  iban_number?: string | null | null,
+  payment_status?: string | null,
+  paid_amount?: number | null | null,
+  paid_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: {
+    size?: number | null,
+    number?: number | null
+  } | null,
+  matches?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

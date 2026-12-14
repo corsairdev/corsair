@@ -1,0 +1,296 @@
+---
+title: "Hail API: Calls"
+sidebarTitle: "Calls"
+description: "Hail API reference for Calls: 4 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calls.create`
+
+Queue an outbound AI voice call. Hail bills by the minute and requires recipient_consent=true. Set message_type to marketing for promotional calls. Use calls.get for final status and the transcript. The call lifecycle webhook reports event metadata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.calls.create({ recipient_consent: true, to: '+14155550100', system_prompt: 'Tell callers what to bring to their appointment.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string \| null` | No | — |
+| `recipient_consent` | `boolean` | Yes | Attestation that you have obtained the lawful consent required to contact this recipient. Hail does not verify consent itself — you are responsible for a lawful basis under TCPA/ePrivacy/PECR/CAN-SPAM/GDPR as applicable. Rejected (422) if not true. |
+| `consent_source` | `string \| null` | No | Where/how consent was obtained (e.g. 'signup form', 'prior customer relationship'). Required (non-empty) when message_type is 'marketing'. |
+| `consent_obtained_at` | `string \| null` | No | When consent was obtained, if known. |
+| `message_type` | `marketing \| informational` | No | 'marketing' additionally requires a non-empty consent_source. Use 'informational' for transactional/service communications. Hail refuses a call that reads like a sales or promotional message with 403 when it is marked 'informational', or when its content shows the recipient did not agree to hear from you. |
+| `to` | `string` | Yes | Recipient phone number, E.164 format (e.g. +14155551234). |
+| `from` | `string \| null` | No | Caller-id phone number, E.164 format. Must be a number owned by the organization with the voice capability. Omitted: an active org-owned number is used if one exists, else a number is claimed from the shared pool. |
+| `system_prompt` | `string \| null` | No | Task instructions for the agent, sent as its leading system message. At least one of system_prompt or llm is required; both together is also valid. |
+| `llm` | `object \| null` | No | BYO LLM endpoint the call runs on instead of Hail's default model. At least one of system_prompt or llm is required; both together is also valid. |
+| `first_message` | `string \| null` | No | Opening line the agent speaks first, after the AI line. It is said as written, except that a hello the AI line already said is usually left out (not on your own model). Null, empty or only spaces: the agent waits for the callee to speak first. Omitted: the agent's greeting with agent_id, else the agent waits too. |
+| `recording_enabled` | `boolean \| null` | No | Best-effort audio recording for this call. True enables recording and false disables it, overriding the agent and workspace. Null inherits the agent, then the workspace. Recording failure never prevents the call. Recording is included in the call price. |
+| `ai_disclosure` | `boolean` | No | Speak the AI self-disclosure line ('Hi, this is an AI assistant calling on behalf of ...') as the first thing on the call. Enabled by default. Disable only if you have verified the disclosure is not required for this call — 47 CFR 64.1200(b)(1) requires identifying the initiating business at the start of artificial-voice calls in the US, and several jurisdictions have AI bot-disclosure laws. Hail does not verify this for you. The agent still identifies itself as an AI if asked. |
+| `voice_config` | `object` | No | — |
+| `metadata` | `object` | No | Free-form JSON object attached to the call and echoed back on reads. Not interpreted by Hail. Keys starting with 'recording_' and the keys 'failure_code', 'caller_hidden_reason' and 'help_desk_email' are reserved and rejected. |
+| `tools` | `string[] \| null` | No | Agent tools to allow on this call. Omitted: every tool the organization's configured channels support (new channels appear automatically). Empty list: only the tools every call keeps (end_call, extend_call, send_dtmf and wait_for_other_party, plus Hail's settings guide when a workspace member is on the line, and search_knowledge when the agent answers from the knowledge base); a saved agent's HTTP tools stay on. Tool names are validated against the server's registry. |
+| `agent_id` | `string \| null` | No | Place the call with a saved agent (POST /agents). The agent supplies system_prompt, first_message, ai_disclosure, recording_enabled, voice_config, tools and max duration; any of those given explicitly on this request wins. voice_config merges key by key: a request that keeps the agent's language and names no voice keeps the agent's voice. Satisfies the system_prompt or llm requirement on its own. A paused agent is refused with 409. |
+
+<AccordionGroup>
+<Accordion title="llm full type">
+
+```text
+{
+  base_url: string,
+  api_key: string,
+  model: string
+} | null
+```
+</Accordion>
+
+<Accordion title="voice_config full type">
+
+```text
+{
+  tts?: cartesia,
+  vad?: silero,
+  turn_detection?: livekit,
+  voice_id?: string | null,
+  language?: ar | bg | bn | cs | da | de | el | en | es | fi | fr | gu | he | hi | hr | hu | id | it | ja | kn | ko | mr | ms | nl | no | pl | pt | ro | ru | sk | sv | ta | te | th | tl | tr | uk | vi | zh | null,
+  voice_provider?: cartesia | elevenlabs | gemini | xai | assemblyai | null
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  from_e164?: string | null,
+  to_e164?: string | null,
+  caller_hidden_reason?: string | null | null,
+  direction?: string | null,
+  agent_id?: string | null | null,
+  status?: string | null,
+  end_reason?: string | null | null,
+  provider_call_sid?: string | null | null,
+  livekit_room?: string | null | null,
+  initial_prompt?: string | null | null,
+  recording_enabled?: boolean | null,
+  recording_status?: string | null,
+  recording_duration_ms?: number | null | null,
+  recording_s3_key?: string | null | null,
+  requested_at?: string | null,
+  started_at?: string | null | null,
+  answered_at?: string | null | null,
+  ended_at?: string | null | null,
+  failure_message?: string | null | null,
+  transcript?: {
+    role?: string | null,
+    text?: string | null,
+    at?: string | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadRecording
+
+`calls.downloadRecording`
+
+Download the file through Hail. The plugin returns the file bytes without exposing a presigned storage URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.calls.downloadRecording({ call_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`calls.get`
+
+Fetch one call by id, including its current status, end reason and transcript. Org-scoped: returns 404 for a call belonging to a different organization (not 403, to avoid confirming the id exists). Use this to poll for the final outcome of a call placed with POST /v1/calls. The transcript grows while the call runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.calls.get({ call_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  from_e164?: string | null,
+  to_e164?: string | null,
+  caller_hidden_reason?: string | null | null,
+  direction?: string | null,
+  agent_id?: string | null | null,
+  status?: string | null,
+  end_reason?: string | null | null,
+  provider_call_sid?: string | null | null,
+  livekit_room?: string | null | null,
+  initial_prompt?: string | null | null,
+  recording_enabled?: boolean | null,
+  recording_status?: string | null,
+  recording_duration_ms?: number | null | null,
+  recording_s3_key?: string | null | null,
+  requested_at?: string | null,
+  started_at?: string | null | null,
+  answered_at?: string | null | null,
+  ended_at?: string | null | null,
+  failure_message?: string | null | null,
+  transcript?: {
+    role?: string | null,
+    text?: string | null,
+    at?: string | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`calls.list`
+
+List calls for the caller's organization, newest first. Cursor-paginated: pass the returned next_cursor to fetch the next page; a null next_cursor means there are no more results. Filter by status or destination number (to) to narrow the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.calls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `queued \| dialing \| ringing \| in_progress \| completed \| failed \| busy \| no_answer \| canceled \| null` | No | — |
+| `to` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    organization_id?: string | null,
+    from_e164?: string | null,
+    to_e164?: string | null,
+    caller_hidden_reason?: string | null | null,
+    direction?: string | null,
+    agent_id?: string | null | null,
+    status?: string | null,
+    end_reason?: string | null | null,
+    provider_call_sid?: string | null | null,
+    livekit_room?: string | null | null,
+    initial_prompt?: string | null | null,
+    recording_enabled?: boolean | null,
+    recording_status?: string | null,
+    recording_duration_ms?: number | null | null,
+    recording_s3_key?: string | null | null,
+    requested_at?: string | null,
+    started_at?: string | null | null,
+    answered_at?: string | null | null,
+    ended_at?: string | null | null,
+    failure_message?: string | null | null,
+    transcript?: {
+      role?: string | null,
+      text?: string | null,
+      at?: string | null
+    }[] | null | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

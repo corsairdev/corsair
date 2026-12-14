@@ -1,0 +1,696 @@
+---
+title: "Unipile API: Chats"
+sidebarTitle: "Chats"
+description: "Unipile API reference for Chats: 10 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addParticipant
+
+`chats.addParticipant`
+
+Add someone to a group chat; they are notified. On WhatsApp, Telegram and Instagram the account needs permission to add members, or the call can succeed without adding anyone
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.chats.addParticipant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat to add the participant to. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `user_id` | `string` | Yes | The ID of the User to add as participant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`chats.delete`
+
+Delete a whole chat. LinkedIn Classic and WhatsApp only; other providers answer 501
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.chats.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | ID of the Chat to delete. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`chats.get`
+
+Get one chat on any provider: participants, unread count, last message and whether sending is restricted
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.chats.get({ account_id: 'acc_9f2c1d7e', chat_id: 'chat_5a6b7c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `chat_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | 1to1, group or channel |
+| `provider` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `last_message_timestamp` | `string \| null` | No | — |
+| `unread_count` | `number \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `is_readonly` | `boolean \| null` | No | — |
+| `is_group` | `boolean \| null` | No | — |
+| `is_1to1` | `boolean \| null` | No | — |
+| `participants_count` | `number \| null` | No | — |
+| `restrictions` | `string[] \| null` | No | — |
+| `folders` | `string[] \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `last_message` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  type?: string | null,
+  public_identifier?: string | null,
+  display_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  description?: string | null,
+  specifics?: {
+    location?: string | null,
+    network_distance?: string | null,
+    industry?: string | null,
+    is_following?: boolean | null,
+    followers_count?: number | null,
+    relations_count?: number | null,
+    shared_relations_count?: number | null,
+    is_premium?: boolean | null,
+    is_verified?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  type?: string | null,
+  public_identifier?: string | null,
+  display_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  description?: string | null,
+  specifics?: {
+    location?: string | null,
+    network_distance?: string | null,
+    industry?: string | null,
+    is_following?: boolean | null,
+    followers_count?: number | null,
+    relations_count?: number | null,
+    shared_relations_count?: number | null,
+    is_premium?: boolean | null,
+    is_verified?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPicture
+
+`chats.getPicture`
+
+Download a chat's picture (Telegram only). Returns the type and size only, unless include_content is set (then base64, up to max_bytes)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.chats.getPicture({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_content` | `boolean` | No | Return the file itself as base64 in content_base64. Off by default: only the type and size come back |
+| `max_bytes` | `number` | No | Largest file to return with include_content (default 5 MB); bigger files come back without content |
+| `chat_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `string` | Yes | MIME type Unipile sent |
+| `size_bytes` | `number` | Yes | Size of the file in bytes |
+| `filename` | `string \| null` | No | File name from Content-Disposition, when sent |
+| `content_base64` | `string \| null` | No | The file as base64, only with include_content |
+| `content_omitted` | `string \| null` | No | Why content_base64 is missing although include_content was set |
+
+
+
+---
+
+## list
+
+`chats.list`
+
+List the account's chats, newest first, filtered by type, date, unread or archived. WhatsApp, Telegram and Instagram; on LinkedIn use inboxes.listChats. WhatsApp and Telegram channels, communities and broadcasts are not returned
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.chats.list({ account_id: 'acc_9f2c1d7e', is_unread: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `type` | `1to1 \| group \| channel` | No | — |
+| `before` | `string` | No | Only chats with a last message before this date-time |
+| `after` | `string` | No | Only chats with a last message after this date-time |
+| `is_archived` | `boolean` | No | — |
+| `is_unread` | `boolean` | No | — |
+| `offset` | `number` | No | Offset pagination: add the previous limit to get the next page. Use `cursor` instead when the previous page returned next_cursor |
+| `cursor` | `string` | No | next_cursor from the previous page. Send it alone, without offset |
+| `limit` | `number` | No | Page size. Leave unset to use the provider's own page size, which Unipile recommends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Pass as cursor to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  name?: string | null,
+  type?: string | null,
+  provider?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_message_timestamp?: string | null,
+  unread_count?: number | null,
+  is_archived?: boolean | null,
+  is_readonly?: boolean | null,
+  is_group?: boolean | null,
+  is_1to1?: boolean | null,
+  participants_count?: number | null,
+  restrictions?: string[] | null,
+  folders?: string[] | null,
+  user?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  } | null,
+  participants?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  }[] | null,
+  last_message?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParticipants
+
+`chats.listParticipants`
+
+List the participants of a group chat (fails on 1-to-1 chats). LinkedIn Classic, WhatsApp, Telegram and Instagram
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.chats.listParticipants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | ID of the Chat to retrieve participants from. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  is_self: boolean,
+  is_admin: boolean,
+  user: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeParticipant
+
+`chats.removeParticipant`
+
+Remove someone from a group chat, or pass the account's own user ID to leave it (the chat becomes read-only). Non-admins on WhatsApp, Telegram and Instagram can get success without a removal
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unipile.api.chats.removeParticipant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the Chat to remove the participant from. |
+| `user_id` | `string` | Yes | The ID of the User to remove from the chat. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## setComposing
+
+`chats.setComposing`
+
+Show the 'typing…' or 'recording' indicator in a chat. LinkedIn Classic, WhatsApp and Telegram (Telegram clears it after about 5 seconds)
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.chats.setComposing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | ID of the Chat where the composing action is taking place. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `action` | `typing \| recording` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## start
+
+`chats.start`
+
+Start a chat on WhatsApp, Telegram or Instagram by sending the first message (an array of users_ids makes a group; an existing 1-to-1 chat just gets the message). On LinkedIn use inboxes.startChat. Never retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.chats.start({ account_id: 'acc_9f2c1d7e', users_ids: 'ACoAAB1cDeFgHiJkLmNoPqRsTuVwXyZ0123456', text: 'Thanks for connecting, Maya!' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `users_ids` | `string \| string[]` | Yes | One user ID (string) starts a 1-to-1 chat; an array starts a group |
+| `text` | `string` | Yes | First message. Plain text; Unipile advises against HTML or Markdown |
+| `name` | `string` | No | Group name, where allowed |
+| `attachments` | `object[]` | No | — |
+| `specifics` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content: string,
+  content_type: string,
+  send_mode?: file | native
+}[]
+```
+</Accordion>
+
+<Accordion title="specifics full type">
+
+```text
+{
+  linkedin?: {
+    classic?: {
+      inmail?: boolean,
+      relation_request_id?: string,
+      company_topic?: SERVICE_REQUEST | REQUEST_A_DEMO | SUPPORT | CAREERS | OTHER
+    },
+    sales_navigator?: {
+      subject: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `chat_id` | `string` | Yes | — |
+| `message_id` | `string \| string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`chats.update`
+
+Change a chat: mark it read or unread, archive, mute, rename (groups) or label (WhatsApp Business). Marking read does not mark its messages; Telegram cannot archive
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.chats.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | ID of the Chat to update. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `name` | `string` | No | A custom name for the chat. Some providers allow custom names only on groups. |
+| `pin_status` | `boolean` | No | If supported, set to `true` to pin the chat at the top of the list, or `false` to unpin it. |
+| `archive_status` | `boolean` | No | If supported, set to `true` to archive the chat, or `false` to move it back to the main inbox. |
+| `label` | `string` | No | If supported, associate the chat with the given label. For Whatsapp, this is resolved by label name and created if missing. |
+| `muted_until` | `boolean \| string` | No | If supported, the date until which the conversation should be muted. Else `true` to mute the chat for an indefinite time, else `false` to un-mute an already muted chat. |
+| `read_status` | `boolean` | No | Set to `true` to mark the chat as read. This is useful when displaying the list of messages in your app. Set to `false` to mark the chat as unread. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The unique identifier of the chat for the provider. |
+| `name` | `string` | Yes | The name / title of the chat. If the provider does not provide a name, name is built out of participants usernames. |
+| `label` | `string \| null` | No | If supported by the provider, a label associated with the chat. |
+| `description` | `string \| null` | No | The description / subject of the chat. |
+| `public_picture_url` | `string \| null` | No | Public URL of the chat picture. |
+| `private_picture_download_url` | `string \| null` | No | Private URL to download the chat picture. This URL requires authentication. |
+| `image_url` | `string \| null` | No | The URL of the chat image. Use public_picture_url or private_picture_download_url instead. |
+| `created_at` | `string \| null` | No | The creation date of the chat. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `updated_at` | `string \| null` | No | The last update date of the chat. Use ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). Some providers update this field on new messages. |
+| `last_message_timestamp` | `string \| null` | No | The timestamp of the last message in the chat. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `muted_until` | `string \| boolean` | Yes | The date until the chat is muted. Use ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). Is `true` if muted indefinitely. |
+| `creator_id` | `string \| null` | No | The ID of the user who created the chat. |
+| `user_id` | `string \| null` | No | The ID of the other participant in the chat if 1to1 chat. |
+| `is_group` | `boolean` | Yes | Is the chat a group chat. |
+| `is_1to1` | `boolean` | Yes | Is the chat a 1to1 chat. |
+| `is_channel` | `boolean` | Yes | Is the chat a channel chat. |
+| `type` | `string` | Yes | The type of the chat. - `group` is a group chat. - `1to1` is a 1to1 chat. - `channel` is a channel chat. |
+| `is_pinned` | `boolean` | Yes | Is the chat pinned at the top of the list, if supported by the provider. |
+| `is_readonly` | `boolean` | Yes | Is the chat read-only for the current user. Trying to send messages in read-only chats will fail. |
+| `is_archived` | `boolean` | Yes | Is the chat archived. Archived chats are usually hidden from the chat list. |
+| `folders` | `string[]` | Yes | A list of folders the chat belongs to. |
+| `participants_count` | `number \| null` | No | The number of participants in the chat if the chat is a group. |
+| `unread_count` | `number` | Yes | The number of unread messages in the chat. `0` if the chat is read, `-1` if the chat was manually marked as unread by the user and does not have any unread mess… |
+| `restrictions` | `string[] \| null` | No | List of action restrictions of the chat. - `send_message` is the permission to send messages. |
+| `participants` | `object[] \| null` | No | List of participants in the chat if group chat. |
+| `last_message` | `object \| null` | No | The last message in the chat. |
+| `user` | `object \| null` | No | The other participant if 1to1 chat. |
+| `provider` | `string` | Yes | The provider's of the Account. - `mock` is mock. - `whatsapp` is WhatsApp. - `linkedin` is LinkedIn. - `instagram` is Instagram. - `google` is Google. |
+| `specifics` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  object: string,
+  user: Record<string, any>,
+  is_self: boolean,
+  is_admin: boolean
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_message full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  text?: string | null,
+  sender_display_name?: string | null,
+  is_sender?: boolean | null,
+  sender_id?: string | null,
+  chat_id?: string | null,
+  timestamp?: string | null,
+  is_hidden?: boolean | null,
+  is_seen?: boolean | null,
+  is_delivered?: boolean | null,
+  is_deleted?: boolean | null,
+  is_edited?: boolean | null,
+  is_pinned?: boolean | null,
+  is_event?: boolean | null,
+  is_mentionned?: boolean | null,
+  view_mode?: string | null,
+  event_type?: number | null,
+  event_metadata?: {
+    user_id?: string | null,
+    user_name?: string | null,
+    reason?: string | null,
+    title?: string | null,
+    description?: string | null,
+    call_id?: string | null,
+    is_video?: boolean | null,
+    link?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    message_id?: string | null,
+    is_pin?: boolean | null,
+    subject?: string | null,
+    reaction?: string | null
+  } | null,
+  content_relation?: {
+    type: string,
+    attachment_id?: string | null
+  } | null,
+  reactions_counter?: any[] | null,
+  sender?: {
+    id: string,
+    object: string,
+    type: string,
+    public_identifier?: string | null,
+    display_name: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    private_picture_download_url?: string | null,
+    description?: string | null,
+    specifics?: any | null
+  } | null,
+  provider?: string | null,
+  attachments?: any[] | null,
+  hyperlinks?: any[] | null,
+  quoted?: {
+    object: string,
+    id: string,
+    text?: string | null,
+    specifics?: any | null,
+    attachments: any[],
+    sender?: Record<string, any> | null
+  } | null,
+  forwarded?: {
+    text?: string | null,
+    specifics?: any | null,
+    attachments: any[],
+    sender?: Record<string, any> | null,
+    object: string
+  } | null,
+  specifics?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,600 @@
+---
+title: "Mollie API: Methods"
+sidebarTitle: "Methods"
+description: "Mollie API reference for Methods: 7 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disable
+
+`methods.disable`
+
+Disable a payment method on a specific profile. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.methods.disable({ profileId: 'pfl_QkEhN94Ba', methodId: 'ideal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
+| `methodId` | `alma \| applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| billink \| bizum \| blik \| creditcard \| directdebit \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| mobilepay \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| vipps \| voucher \| wero \| null` | Yes | Provide the ID of the related payment method. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+
+## disableIssuer
+
+`methods.disableIssuer`
+
+Disable an issuer for a payment method on a specific profile. Currently only the payment methods `voucher` and `giftcard` are supported. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.methods.disableIssuer({ profileId: 'pfl_QkEhN94Ba', methodId: 'giftcard', issuerId: 'festivalcadeau' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
+| `methodId` | `voucher \| giftcard` | Yes | Provide the ID of the related payment method. |
+| `issuerId` | `string` | Yes | Provide the ID of the related issuer. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mollie accepted the call; it answered with no body. |
+
+
+
+---
+
+## enable
+
+`methods.enable`
+
+Enable a payment method on a specific profile. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Some payment methods require extra steps in order to be activated. In cases where a step at the payment method provider needs to be completed first, the status will be set to `pending-external` and the response will contain a link to complete the activation at the provider. To enable voucher or gift card issuers, refer to the Enable payment method issuer endpoint. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `write`
+
+```ts
+await corsair.mollie.api.methods.enable({ profileId: 'pfl_QkEhN94Ba', methodId: 'ideal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
+| `methodId` | `alma \| applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| billink \| bizum \| blik \| creditcard \| directdebit \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| mobilepay \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| vipps \| voucher \| wero \| null` | Yes | Provide the ID of the related payment method. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a payment method object. Will always contain the string `method` for this endpoint. |
+| `id` | `(string \| null) & (string \| null) \| null` | No | — |
+| `description` | `string \| null` | No | The full name of the payment method. If a `locale` parameter is provided, the name is translated to the given locale if possible. |
+| `minimumAmount` | `object \| null` | No | The minimum payment amount required to use this payment method. |
+| `maximumAmount` | `object \| null` | No | The maximum payment amount allowed when using this payment method. If there is no method-specific maximum, `null` is returned instead. |
+| `image` | `object \| null` | No | URLs of images representing the payment method. |
+| `status` | `string \| null \| null` | No | The payment method's activation status for this profile. |
+| `issuers` | `object[] \| null` | No | **Optional include.** Array of objects for each 'issuer' that is available for this payment method. Only relevant for iDEAL, KBC/CBC, gift cards, and vouchers. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="minimumAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="maximumAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  size1x?: string | null,
+  size2x?: string | null,
+  svg?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issuers full type">
+
+```text
+{
+  resource?: string | null,
+  id?: string | null,
+  name?: string | null,
+  image?: {
+    size1x?: string | null,
+    size2x?: string | null,
+    svg?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableIssuer
+
+`methods.enableIssuer`
+
+Enable an issuer for a payment method on a specific profile. Currently only the payment methods `voucher` and `giftcard` are supported. When using a profile-specific API credential, the alias `me` can be used instead of the profile ID to refer to the current profile. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `write`
+
+```ts
+await corsair.mollie.api.methods.enableIssuer({ profileId: 'pfl_QkEhN94Ba', methodId: 'giftcard', issuerId: 'festivalcadeau' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | Provide the ID of the related profile. |
+| `methodId` | `voucher \| giftcard` | Yes | Provide the ID of the related payment method. |
+| `issuerId` | `string` | Yes | Provide the ID of the related issuer. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `contractId` | `string \| null` | No | When enabling a voucher issuer, an inbetween party may be involved which you have a contract with. Provide the contract ID for the first time you enable an issuer via this contractor. You can update the contract ID as long as it is not approved yet, by repeating the API call with a different contract ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  resource?: string | null,
+  id?: string | null,
+  description?: string | null,
+  status?: string | null,
+  _links?: {
+    self?: {
+      href?: string | null,
+      type?: string | null
+    } | null,
+    documentation?: {
+      href?: string | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  resource?: string | null,
+  id?: string | null,
+  name?: string | null,
+  image?: {
+    size1x?: string | null,
+    size2x?: string | null,
+    svg?: string | null
+  } | null,
+  status?: string | null,
+  contractor?: {
+    id?: string | null,
+    name?: string | null,
+    contractId?: string | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | null,
+      type?: string | null
+    } | null,
+    documentation?: {
+      href?: string | null,
+      type?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`methods.get`
+
+Retrieve a single payment method by its ID. If a method is not available on this profile, a `404 Not Found` response is returned. If the method is available but not enabled yet, a status `403 Forbidden` is returned. You can enable payments methods via the Enable payment method endpoint of the Profiles API, or via the Mollie Dashboard. If you do not know the method's ID, you can use the methods list endpoint to retrieve all payment methods that are available. Additionally, it is possible to check if wallet methods such as Apple Pay are enabled by passing the wallet ID (`applepay`) as the method ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.methods.get({ methodId: 'ideal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `methodId` | `alma \| applepay \| bacs \| bancomatpay \| bancontact \| banktransfer \| belfius \| billie \| billink \| bizum \| blik \| creditcard \| directdebit \| eps \| giftcard \| googlepay \| ideal \| in3 \| kbc \| klarna \| mbway \| mobilepay \| multibanco \| mybank \| paybybank \| paypal \| paysafecard \| pointofsale \| przelewy24 \| riverty \| satispay \| swish \| trustly \| twint \| vipps \| voucher \| wero \| null` | Yes | Provide the ID of the related payment method. |
+| `locale` | `ca_ES \| cs_CZ \| da_DK \| de_AT \| de_CH \| de_DE \| de_LU \| el_GR \| en_BE \| en_GB \| en_NL \| en_US \| es_ES \| fi_FI \| fr_BE \| fr_FR \| fr_LU \| hu_HU \| is_IS \| it_IT \| lt_LT \| lv_LV \| nb_NO \| nl_BE \| nl_NL \| pl_PL \| pt_PT \| sk_SK \| sl_SI \| sv_SE \| tr_TR \| null` | No | Response language |
+| `currency` | `string` | No | If provided, the `minimumAmount` and `maximumAmount` will be converted to the given currency. An error is returned if the currency is not supported by the payment method. |
+| `profileId` | `string` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `include` | `string \| null` | No | This endpoint allows you to include additional information via the `include` query string parameter. |
+| `sequenceType` | `oneoff \| first \| recurring` | No | Set this parameter to `first` to only return the methods that can be used for the first payment of a recurring sequence. Set it to `recurring` to only return methods that can be used for recurring payments or subscriptions. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a payment method object. Will always contain the string `method` for this endpoint. |
+| `id` | `(string \| null) & (string \| null) \| null` | No | — |
+| `description` | `string \| null` | No | The full name of the payment method. If a `locale` parameter is provided, the name is translated to the given locale if possible. |
+| `minimumAmount` | `object \| null` | No | The minimum payment amount required to use this payment method. |
+| `maximumAmount` | `object \| null` | No | The maximum payment amount allowed when using this payment method. If there is no method-specific maximum, `null` is returned instead. |
+| `image` | `object \| null` | No | URLs of images representing the payment method. |
+| `status` | `string \| null \| null` | No | The payment method's activation status for this profile. |
+| `issuers` | `object[] \| null` | No | **Optional include.** Array of objects for each 'issuer' that is available for this payment method. Only relevant for iDEAL, KBC/CBC, gift cards, and vouchers. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="minimumAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="maximumAmount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  size1x?: string | null,
+  size2x?: string | null,
+  svg?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issuers full type">
+
+```text
+{
+  resource?: string | null,
+  id?: string | null,
+  name?: string | null,
+  image?: {
+    size1x?: string | null,
+    size2x?: string | null,
+    svg?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`methods.list`
+
+Retrieve all enabled payment methods. The results of this endpoint are **not** paginated — unlike most other list endpoints in our API. For test mode, all pending and enabled payment methods are returned. If no payment methods are requested yet, the most popular payment methods are returned in the test mode. For live mode, only fully enabled payment methods are returned. Payment methods can be requested and enabled via the Mollie Dashboard, or via the Enable payment method endpoint of the Profiles API. The list can optionally be filtered using a number of parameters described below. By default, only payment methods for the Euro currency are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.methods.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceType` | `oneoff \| first \| recurring` | No | Set this parameter to `first` to only return the enabled methods that can be used for the first payment of a recurring sequence. Set it to `recurring` to only return enabled methods that can be used for recurring payments or subscriptions. |
+| `locale` | `ca_ES \| cs_CZ \| da_DK \| de_AT \| de_CH \| de_DE \| de_LU \| el_GR \| en_BE \| en_GB \| en_NL \| en_US \| es_ES \| fi_FI \| fr_BE \| fr_FR \| fr_LU \| hu_HU \| is_IS \| it_IT \| lt_LT \| lv_LV \| nb_NO \| nl_BE \| nl_NL \| pl_PL \| pt_PT \| sk_SK \| sl_SI \| sv_SE \| tr_TR \| null` | No | Response language |
+| `amount` | `object` | No | If supplied, only payment methods that support the amount and currency are returned. Example: `/v2/methods?amount[value]=100.00&amount[currency]=USD` |
+| `resource` | `payments \| orders` | No | **⚠️ We no longer recommend using the Orders API. Please refer to the [Payments API](https://docs.mollie.com/reference/payments-api) instead.** Indicate if you will use the result for the [Create order](https://docs.mollie.com/reference/create-order) or the [Create payment](https://docs.mollie.com/reference/create-payment) endpoint. When passing the value `orders`, the result will include payment methods that are only available for payments created via the Orders API. |
+| `billingCountry` | `string` | No | The country taken from your customer's billing address in ISO 3166-1 alpha-2 format. This parameter can be used to check whether your customer is eligible for certain payment methods, for example for Klarna. Example: `/v2/methods?resource=orders&billingCountry=DE` |
+| `includeWallets` | `string` | No | A comma-separated list of the wallets you support in your checkout. Wallets often require wallet specific code to check if they are available on the shoppers device, hence the need to indicate your support. One or more of `applepay`, `googlepay`, joined with commas. |
+| `orderLineCategories` | `string` | No | A comma-separated list of the line categories you support in your checkout. Example: `/v2/methods?orderLineCategories=eco,meal` One or more of `eco`, `gift`, `meal`, `sport_culture`, `additional`, `consume`, joined with commas. |
+| `profileId` | `string` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `include` | `string \| null` | No | This endpoint allows you to include additional information via the `include` query string parameter. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of payment method objects in this result set. Results are **not** paginated. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  methods?: {
+    resource?: string | null,
+    id?: string | null | null,
+    description?: string | null,
+    minimumAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    maximumAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    image?: {
+      size1x?: string | null,
+      size2x?: string | null,
+      svg?: string | null
+    } | null,
+    status?: string | null | null,
+    issuers?: {
+      resource?: string | null,
+      id?: string | null,
+      name?: string | null,
+      image?: {
+        size1x?: string | null,
+        size2x?: string | null,
+        svg?: string | null
+      } | null
+    }[] | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`methods.listAll`
+
+Retrieve all payment methods that Mollie offers, regardless of the eligibility of the organization for the specific method. The results of this endpoint are **not** paginated — unlike most other list endpoints in our API. The list can optionally be filtered using a number of parameters described below. ℹ️ **Note:** This endpoint only returns **online** payment methods. If you wish to retrieve the information about a non-online payment method, you can use the Get payment method endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.methods.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locale` | `ca_ES \| cs_CZ \| da_DK \| de_AT \| de_CH \| de_DE \| de_LU \| el_GR \| en_BE \| en_GB \| en_NL \| en_US \| es_ES \| fi_FI \| fr_BE \| fr_FR \| fr_LU \| hu_HU \| is_IS \| it_IT \| lt_LT \| lv_LV \| nb_NO \| nl_BE \| nl_NL \| pl_PL \| pt_PT \| sk_SK \| sl_SI \| sv_SE \| tr_TR \| null` | No | Response language |
+| `amount` | `object` | No | If supplied, only payment methods that support the amount and currency are returned. Example: `/v2/methods/all?amount[value]=100.00&amount[currency]=USD` |
+| `include` | `string \| null` | No | This endpoint allows you to include additional information via the `include` query string parameter. |
+| `sequenceType` | `oneoff \| first \| recurring` | No | Set this parameter to `first` to only return the methods that can be used for the first payment of a recurring sequence. Set it to `recurring` to only return methods that can be used for recurring payments or subscriptions. |
+| `profileId` | `string` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: string,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of payment method objects in this result set. Results are **not** paginated. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  methods?: {
+    resource?: string | null,
+    id?: string | null | null,
+    description?: string | null,
+    minimumAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    maximumAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    image?: {
+      size1x?: string | null,
+      size2x?: string | null,
+      svg?: string | null
+    } | null,
+    status?: string | null | null,
+    issuers?: {
+      resource?: string | null,
+      id?: string | null,
+      name?: string | null,
+      image?: {
+        size1x?: string | null,
+        size2x?: string | null,
+        svg?: string | null
+      } | null
+    }[] | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    pricing?: {
+      description?: string | null,
+      fixed?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      variable?: string | null,
+      feeRegion?: string | null | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

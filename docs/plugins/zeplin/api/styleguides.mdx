@@ -1,0 +1,403 @@
+---
+title: "Zeplin API: Styleguides"
+sidebarTitle: "Styleguides"
+description: "Zeplin API reference for Styleguides: 6 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`styleguides.get`
+
+Returns a single styleguide that user has access. User is considered eligible to access a styleguide if any of the following conditions is met: * User is a member of the styleguide * User is a member of the organization that the styleguide belongs to * User is a member of a project which is linked to the styleguide (using `linked_project` parameter) * User is a member of a project and the styleguide is an ancestor of the project's linked styleguide (using `linked_project` parameter) * User is a member of a styleguide that the styleguide is one of its ancestors (using `linked_styleguide` parameter).
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.styleguides.get({ styleguide_id: '5db981be9df2b3e1bfa19ef2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `linked_project` | `string` | No | Reference project id |
+| `linked_styleguide` | `string` | No | Reference styleguide id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  platform?: string | null,
+  thumbnail?: string | null,
+  status?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null,
+    logo?: string | null
+  } | null,
+  rem_preferences?: {
+    status?: string | null,
+    root_font_size?: number | null,
+    use_for_font_sizes?: boolean | null,
+    use_for_measurements?: boolean | null
+  } | {
+    status?: string | null
+  } | null,
+  created?: number | null,
+  updated?: number | null,
+  number_of_members?: number | null,
+  number_of_connected_components?: number | null,
+  number_of_components?: number | null,
+  number_of_text_styles?: number | null,
+  number_of_colors?: number | null,
+  number_of_spacing_tokens?: number | null,
+  parent?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`styleguides.list`
+
+Lists all styleguides user is a member of unless `linked_project` or `linked_styleguide` parameter is given. If `linked_project` parameter is provided, lists styleguide linked to the given project and its ancestors. Returns error if the project referenced with `linked_project` is not accessible. Simiarly, lists styleguide linked to the given styleguide and its ancestors if `linked_styleguide` parameter is provided. Returns error if the styleguide referenced with `linked_styleguide` is not accessible. `linked_project` and `linked_styleguide` should not be used in conjunction. Also, styleguides can be filtered by workspace using the `workspace` parameter. `workspace` parameter is ignored when `linked_project` or `linked_styleguide` parameter is provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.styleguides.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `workspace` | `string` | No | Workspace of the styleguide, it can be `personal` or the id of organization |
+| `status` | `active \| archived` | No | The status of the styleguide |
+| `linked_project` | `string` | No | Reference project id |
+| `linked_styleguide` | `string` | No | Reference styleguide id |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  platform?: string | null,
+  thumbnail?: string | null,
+  status?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null,
+    logo?: string | null
+  } | null,
+  rem_preferences?: {
+    status?: string | null,
+    root_font_size?: number | null,
+    use_for_font_sizes?: boolean | null,
+    use_for_measurements?: boolean | null
+  } | {
+    status?: string | null
+  } | null,
+  created?: number | null,
+  updated?: number | null,
+  number_of_members?: number | null,
+  number_of_connected_components?: number | null,
+  number_of_components?: number | null,
+  number_of_text_styles?: number | null,
+  number_of_colors?: number | null,
+  number_of_spacing_tokens?: number | null,
+  parent?: {
+    id?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByOrganization
+
+`styleguides.listByOrganization`
+
+List all styleguides that belong to the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.styleguides.listByOrganization({ organization_id: '5db981b14ce405d079b376f0', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  platform?: string | null,
+  thumbnail?: string | null,
+  status?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null,
+    logo?: string | null
+  } | null,
+  rem_preferences?: {
+    status?: string | null,
+    root_font_size?: number | null,
+    use_for_font_sizes?: boolean | null,
+    use_for_measurements?: boolean | null
+  } | {
+    status?: string | null
+  } | null,
+  created?: number | null,
+  updated?: number | null,
+  number_of_members?: number | null,
+  number_of_connected_components?: number | null,
+  number_of_components?: number | null,
+  number_of_text_styles?: number | null,
+  number_of_colors?: number | null,
+  number_of_spacing_tokens?: number | null,
+  parent?: {
+    id?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByOrganizationMember
+
+`styleguides.listByOrganizationMember`
+
+Get a list of styleguides that an organization member is a part of.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.styleguides.listByOrganizationMember({ organization_id: '5db981b14ce405d079b376f0', member_id: '5d9caaecb4a3fa9bc9718686', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization id |
+| `member_id` | `string` | Yes | Member id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  platform?: string | null,
+  thumbnail?: string | null,
+  status?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null,
+    logo?: string | null
+  } | null,
+  rem_preferences?: {
+    status?: string | null,
+    root_font_size?: number | null,
+    use_for_font_sizes?: boolean | null,
+    use_for_measurements?: boolean | null
+  } | {
+    status?: string | null
+  } | null,
+  created?: number | null,
+  updated?: number | null,
+  number_of_members?: number | null,
+  number_of_connected_components?: number | null,
+  number_of_components?: number | null,
+  number_of_text_styles?: number | null,
+  number_of_colors?: number | null,
+  number_of_spacing_tokens?: number | null,
+  parent?: {
+    id?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByUser
+
+`styleguides.listByUser`
+
+List all styleguides that belong to the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.styleguides.listByUser({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `status` | `active \| archived` | No | The status of the styleguide |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  platform?: string | null,
+  thumbnail?: string | null,
+  status?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null,
+    logo?: string | null
+  } | null,
+  rem_preferences?: {
+    status?: string | null,
+    root_font_size?: number | null,
+    use_for_font_sizes?: boolean | null,
+    use_for_measurements?: boolean | null
+  } | {
+    status?: string | null
+  } | null,
+  created?: number | null,
+  updated?: number | null,
+  number_of_members?: number | null,
+  number_of_connected_components?: number | null,
+  number_of_components?: number | null,
+  number_of_text_styles?: number | null,
+  number_of_colors?: number | null,
+  number_of_spacing_tokens?: number | null,
+  parent?: {
+    id?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`styleguides.update`
+
+Update a styleguide's name and description.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.styleguides.update({ styleguide_id: '5db981be9df2b3e1bfa19ef2', name: 'Design System' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `styleguide_id` | `string` | Yes | Styleguide id |
+| `name` | `string` | No | New name for the styleguide |
+| `description` | `string` | No | New description for the styleguide |
+| `linked_parent_styleguide_id` | `string \| null` | No | The unique id of the styleguide to be linked as parent. Set null to unlink the linked parent styleguide. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

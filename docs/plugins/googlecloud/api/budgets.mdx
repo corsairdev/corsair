@@ -1,0 +1,659 @@
+---
+title: "Google Cloud API: Budgets"
+sidebarTitle: "Budgets"
+description: "Google Cloud API reference for Budgets: 5 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## billingAccounts.budgets.create
+
+`budgets.billingAccounts.budgets.create`
+
+Creates a new budget. See [Quotas and limits](https://cloud.google.com/billing/quotas) for more information on the limits of the number of budgets you can create
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.budgets.billingAccounts.budgets.create({
+	parent: 'billingAccounts/000000-000000-000000',
+	displayName: 'Monthly',
+	amount: {
+		specifiedAmount: { currencyCode: 'USD', units: '500' },
+	},
+	thresholdRules: [{ thresholdPercent: 0.9 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The name of the billing account to create the budget in. Values are of the form `billingAccounts/{billingAccountId}`. Format: `billingAccounts/<id>`. |
+| `spendCap` | `object` | No | SpendCap defines the spend cap configuration and state. |
+| `etag` | `string` | No | Optional. Etag to validate that the object is unchanged for a read-modify-write operation. An empty etag causes an update to overwrite other changes. |
+| `thresholdRules` | `object[]` | No | Optional. Rules that trigger alerts (notifications of thresholds being crossed) when spend exceeds the specified percentages of the budget. Optional for `pubsubTopic` notifications. Required if using email notifications. Must be set when `spend_cap` is set. Spend caps must have exactly three `CURRENT_SPEND` threshold rules with `threshold_percent` values of `0.5`, `0.8`, and `1.0` (50%, 80%, and 100%). `FORECASTED_SPEND` threshold rules are not supported for spend caps. |
+| `budgetFilter` | `object` | No | A filter for a budget, limiting the scope of the cost to calculate. |
+| `ownershipScope` | `OWNERSHIP_SCOPE_UNSPECIFIED \| ALL_USERS \| BILLING_ACCOUNT` | No | Optional. When `spend_cap` is set, must be `OWNERSHIP_SCOPE_UNSPECIFIED` or `ALL_USERS`. `BILLING_ACCOUNT` is not supported for spend caps. |
+| `amount` | `object` | No | The budgeted amount for each usage period. |
+| `notificationsRule` | `object` | No | NotificationsRule defines notifications that are sent based on budget spend and thresholds. |
+| `displayName` | `string` | No | User data for display name in UI. The name must be less than or equal to 60 characters. |
+
+<AccordionGroup>
+<Accordion title="spendCap full type">
+
+```text
+{
+  inputState?: STATE_UNSPECIFIED | CONFIGURED | ENFORCED | AWAITING_NEXT_PERIOD
+}
+```
+</Accordion>
+
+<Accordion title="thresholdRules full type">
+
+```text
+{
+  spendBasis?: BASIS_UNSPECIFIED | CURRENT_SPEND | FORECASTED_SPEND,
+  thresholdPercent?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="budgetFilter full type">
+
+```text
+{
+  calendarPeriod?: CALENDAR_PERIOD_UNSPECIFIED | MONTH | QUARTER | YEAR,
+  resourceAncestors?: string[],
+  customPeriod?: {
+    startDate?: {
+      day?: number,
+      year?: number,
+      month?: number
+    },
+    endDate?: {
+      day?: number,
+      year?: number,
+      month?: number
+    }
+  },
+  subaccounts?: string[],
+  creditTypesTreatment?: CREDIT_TYPES_TREATMENT_UNSPECIFIED | INCLUDE_ALL_CREDITS | EXCLUDE_ALL_CREDITS | INCLUDE_SPECIFIED_CREDITS,
+  projects?: string[],
+  creditTypes?: string[],
+  labels?: Record<string, any[]>,
+  services?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  lastPeriodAmount?: {
+  },
+  specifiedAmount?: {
+    units?: string | number,
+    currencyCode?: string,
+    nanos?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="notificationsRule full type">
+
+```text
+{
+  schemaVersion?: string,
+  pubsubTopic?: string,
+  enableProjectLevelRecipients?: boolean,
+  monitoringNotificationChannels?: string[],
+  disableDefaultIamRecipients?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Output only. Resource name of the budget. The resource name implies the scope of a budget. Values are of the form `billingAccounts/{billingAccountId}/budgets/{budgetId}`. |
+| `spendCap` | `object \| null` | No | SpendCap defines the spend cap configuration and state. |
+| `etag` | `string \| null` | No | Optional. Etag to validate that the object is unchanged for a read-modify-write operation. An empty etag causes an update to overwrite other changes. |
+| `thresholdRules` | `object[] \| null` | No | Optional. Rules that trigger alerts (notifications of thresholds being crossed) when spend exceeds the specified percentages of the budget. Optional for `pubsubTopic` notifications. Required if using email notifications. Must be set when `spend_cap` is set. Spend caps must have exactly three `CURRENT_SPEND` threshold rules with `threshold_percent` values of `0.5`, `0.8`, and `1.0` (50%, 80%, and 100%). `FORECASTED_SPEND` threshold rules are not supported for spend caps. |
+| `budgetFilter` | `object \| null` | No | A filter for a budget, limiting the scope of the cost to calculate. |
+| `ownershipScope` | `string \| null` | No | Optional. When `spend_cap` is set, must be `OWNERSHIP_SCOPE_UNSPECIFIED` or `ALL_USERS`. `BILLING_ACCOUNT` is not supported for spend caps. |
+| `amount` | `object \| null` | No | The budgeted amount for each usage period. |
+| `notificationsRule` | `object \| null` | No | NotificationsRule defines notifications that are sent based on budget spend and thresholds. |
+| `displayName` | `string \| null` | No | User data for display name in UI. The name must be less than or equal to 60 characters. |
+
+<AccordionGroup>
+<Accordion title="spendCap full type">
+
+```text
+{
+  outputState?: string | null,
+  inputState?: string | null,
+  reconciling?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thresholdRules full type">
+
+```text
+{
+  spendBasis?: string | null,
+  thresholdPercent?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="budgetFilter full type">
+
+```text
+{
+  calendarPeriod?: string | null,
+  resourceAncestors?: string[] | null,
+  customPeriod?: {
+    startDate?: {
+      day?: number | null,
+      year?: number | null,
+      month?: number | null
+    } | null,
+    endDate?: {
+      day?: number | null,
+      year?: number | null,
+      month?: number | null
+    } | null
+  } | null,
+  subaccounts?: string[] | null,
+  creditTypesTreatment?: string | null,
+  projects?: string[] | null,
+  creditTypes?: string[] | null,
+  labels?: Record<string, any[]> | null,
+  services?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  lastPeriodAmount?: {
+  } | null,
+  specifiedAmount?: {
+    units?: string | number | null,
+    currencyCode?: string | null,
+    nanos?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notificationsRule full type">
+
+```text
+{
+  schemaVersion?: string | null,
+  pubsubTopic?: string | null,
+  enableProjectLevelRecipients?: boolean | null,
+  monitoringNotificationChannels?: string[] | null,
+  disableDefaultIamRecipients?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billingAccounts.budgets.delete
+
+`budgets.billingAccounts.budgets.delete`
+
+Deletes a budget. Returns successfully if already deleted
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.budgets.billingAccounts.budgets.delete({ name: 'billingAccounts/000000-000000-000000/budgets/monthly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Name of the budget to delete. Values are of the form `billingAccounts/{billingAccountId}/budgets/{budgetId}`. Format: `billingAccounts/<id>/budgets/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## billingAccounts.budgets.get
+
+`budgets.billingAccounts.budgets.get`
+
+Returns a budget. WARNING: There are some fields exposed on the Google Cloud Console that aren't available on this API
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.budgets.billingAccounts.budgets.get({ name: 'billingAccounts/000000-000000-000000/budgets/monthly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Name of budget to get. Values are of the form `billingAccounts/{billingAccountId}/budgets/{budgetId}`. Format: `billingAccounts/<id>/budgets/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Output only. Resource name of the budget. The resource name implies the scope of a budget. Values are of the form `billingAccounts/{billingAccountId}/budgets/{budgetId}`. |
+| `spendCap` | `object \| null` | No | SpendCap defines the spend cap configuration and state. |
+| `etag` | `string \| null` | No | Optional. Etag to validate that the object is unchanged for a read-modify-write operation. An empty etag causes an update to overwrite other changes. |
+| `thresholdRules` | `object[] \| null` | No | Optional. Rules that trigger alerts (notifications of thresholds being crossed) when spend exceeds the specified percentages of the budget. Optional for `pubsubTopic` notifications. Required if using email notifications. Must be set when `spend_cap` is set. Spend caps must have exactly three `CURRENT_SPEND` threshold rules with `threshold_percent` values of `0.5`, `0.8`, and `1.0` (50%, 80%, and 100%). `FORECASTED_SPEND` threshold rules are not supported for spend caps. |
+| `budgetFilter` | `object \| null` | No | A filter for a budget, limiting the scope of the cost to calculate. |
+| `ownershipScope` | `string \| null` | No | Optional. When `spend_cap` is set, must be `OWNERSHIP_SCOPE_UNSPECIFIED` or `ALL_USERS`. `BILLING_ACCOUNT` is not supported for spend caps. |
+| `amount` | `object \| null` | No | The budgeted amount for each usage period. |
+| `notificationsRule` | `object \| null` | No | NotificationsRule defines notifications that are sent based on budget spend and thresholds. |
+| `displayName` | `string \| null` | No | User data for display name in UI. The name must be less than or equal to 60 characters. |
+
+<AccordionGroup>
+<Accordion title="spendCap full type">
+
+```text
+{
+  outputState?: string | null,
+  inputState?: string | null,
+  reconciling?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thresholdRules full type">
+
+```text
+{
+  spendBasis?: string | null,
+  thresholdPercent?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="budgetFilter full type">
+
+```text
+{
+  calendarPeriod?: string | null,
+  resourceAncestors?: string[] | null,
+  customPeriod?: {
+    startDate?: {
+      day?: number | null,
+      year?: number | null,
+      month?: number | null
+    } | null,
+    endDate?: {
+      day?: number | null,
+      year?: number | null,
+      month?: number | null
+    } | null
+  } | null,
+  subaccounts?: string[] | null,
+  creditTypesTreatment?: string | null,
+  projects?: string[] | null,
+  creditTypes?: string[] | null,
+  labels?: Record<string, any[]> | null,
+  services?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  lastPeriodAmount?: {
+  } | null,
+  specifiedAmount?: {
+    units?: string | number | null,
+    currencyCode?: string | null,
+    nanos?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notificationsRule full type">
+
+```text
+{
+  schemaVersion?: string | null,
+  pubsubTopic?: string | null,
+  enableProjectLevelRecipients?: boolean | null,
+  monitoringNotificationChannels?: string[] | null,
+  disableDefaultIamRecipients?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billingAccounts.budgets.list
+
+`budgets.billingAccounts.budgets.list`
+
+Returns a list of budgets for a billing account. WARNING: There are some fields exposed on the Google Cloud Console that aren't available on this API (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.budgets.billingAccounts.budgets.list({ parent: 'billingAccounts/000000-000000-000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `string` | No | Optional. Set the scope of the budgets to be returned, in the format of the resource name. The scope of a budget is the cost that it tracks, such as costs for a single project, or the costs for all projects in a folder. Only project scope (in the format of "projects/project-id" or "projects/123") is supported in this field. When this field is set to a project's resource name, the budgets returned are tracking the costs for that project. |
+| `pageToken` | `string` | No | Optional. The value returned by the last `ListBudgetsResponse` which indicates that this is a continuation of a prior `ListBudgets` call, and that the system should return the next page of data. |
+| `pageSize` | `number` | No | Optional. The maximum number of budgets to return per page. The default and maximum value are 100. |
+| `parent` | `string` | Yes | Required. Name of billing account to list budgets under. Values are of the form `billingAccounts/{billingAccountId}`. Format: `billingAccounts/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | If not empty, indicates that there may be more budgets that match the request; this value should be passed in a new `ListBudgetsRequest`. |
+| `budgets` | `object[] \| null` | No | List of the budgets owned by the requested billing account. |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```text
+{
+  name?: string | null,
+  spendCap?: {
+    outputState?: string | null,
+    inputState?: string | null,
+    reconciling?: boolean | null
+  } | null,
+  etag?: string | null,
+  thresholdRules?: {
+    spendBasis?: string | null,
+    thresholdPercent?: number | null
+  }[] | null,
+  budgetFilter?: {
+    calendarPeriod?: string | null,
+    resourceAncestors?: string[] | null,
+    customPeriod?: {
+      startDate?: {
+        day?: number | null,
+        year?: number | null,
+        month?: number | null
+      } | null,
+      endDate?: {
+        day?: number | null,
+        year?: number | null,
+        month?: number | null
+      } | null
+    } | null,
+    subaccounts?: string[] | null,
+    creditTypesTreatment?: string | null,
+    projects?: string[] | null,
+    creditTypes?: string[] | null,
+    labels?: Record<string, any[]> | null,
+    services?: string[] | null
+  } | null,
+  ownershipScope?: string | null,
+  amount?: {
+    lastPeriodAmount?: {
+    } | null,
+    specifiedAmount?: {
+      units?: string | number | null,
+      currencyCode?: string | null,
+      nanos?: number | null
+    } | null
+  } | null,
+  notificationsRule?: {
+    schemaVersion?: string | null,
+    pubsubTopic?: string | null,
+    enableProjectLevelRecipients?: boolean | null,
+    monitoringNotificationChannels?: string[] | null,
+    disableDefaultIamRecipients?: boolean | null
+  } | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billingAccounts.budgets.patch
+
+`budgets.billingAccounts.budgets.patch`
+
+Updates a budget and returns the updated budget. WARNING: There are some fields exposed on the Google Cloud Console that aren't available on this API
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.budgets.billingAccounts.budgets.patch({ name: 'billingAccounts/000000-000000-000000/budgets/monthly', updateMask: 'displayName', displayName: 'Monthly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | Optional. Indicates which fields in the provided budget to update. Read-only fields (such as `name`) cannot be changed. If this is not provided, then only fields with non-default values from the request are updated. See https://developers.google.com/protocol-buffers/docs/proto3#default for more details about default values. |
+| `name` | `string` | Yes | Output only. Resource name of the budget. The resource name implies the scope of a budget. Values are of the form `billingAccounts/{billingAccountId}/budgets/{budgetId}`. Format: `billingAccounts/<id>/budgets/<id>`. |
+| `spendCap` | `object` | No | SpendCap defines the spend cap configuration and state. |
+| `etag` | `string` | No | Optional. Etag to validate that the object is unchanged for a read-modify-write operation. An empty etag causes an update to overwrite other changes. |
+| `thresholdRules` | `object[]` | No | Optional. Rules that trigger alerts (notifications of thresholds being crossed) when spend exceeds the specified percentages of the budget. Optional for `pubsubTopic` notifications. Required if using email notifications. Must be set when `spend_cap` is set. Spend caps must have exactly three `CURRENT_SPEND` threshold rules with `threshold_percent` values of `0.5`, `0.8`, and `1.0` (50%, 80%, and 100%). `FORECASTED_SPEND` threshold rules are not supported for spend caps. |
+| `budgetFilter` | `object` | No | A filter for a budget, limiting the scope of the cost to calculate. |
+| `ownershipScope` | `OWNERSHIP_SCOPE_UNSPECIFIED \| ALL_USERS \| BILLING_ACCOUNT` | No | Optional. When `spend_cap` is set, must be `OWNERSHIP_SCOPE_UNSPECIFIED` or `ALL_USERS`. `BILLING_ACCOUNT` is not supported for spend caps. |
+| `amount` | `object` | No | The budgeted amount for each usage period. |
+| `notificationsRule` | `object` | No | NotificationsRule defines notifications that are sent based on budget spend and thresholds. |
+| `displayName` | `string` | No | User data for display name in UI. The name must be less than or equal to 60 characters. |
+
+<AccordionGroup>
+<Accordion title="spendCap full type">
+
+```text
+{
+  inputState?: STATE_UNSPECIFIED | CONFIGURED | ENFORCED | AWAITING_NEXT_PERIOD
+}
+```
+</Accordion>
+
+<Accordion title="thresholdRules full type">
+
+```text
+{
+  spendBasis?: BASIS_UNSPECIFIED | CURRENT_SPEND | FORECASTED_SPEND,
+  thresholdPercent?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="budgetFilter full type">
+
+```text
+{
+  calendarPeriod?: CALENDAR_PERIOD_UNSPECIFIED | MONTH | QUARTER | YEAR,
+  resourceAncestors?: string[],
+  customPeriod?: {
+    startDate?: {
+      day?: number,
+      year?: number,
+      month?: number
+    },
+    endDate?: {
+      day?: number,
+      year?: number,
+      month?: number
+    }
+  },
+  subaccounts?: string[],
+  creditTypesTreatment?: CREDIT_TYPES_TREATMENT_UNSPECIFIED | INCLUDE_ALL_CREDITS | EXCLUDE_ALL_CREDITS | INCLUDE_SPECIFIED_CREDITS,
+  projects?: string[],
+  creditTypes?: string[],
+  labels?: Record<string, any[]>,
+  services?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  lastPeriodAmount?: {
+  },
+  specifiedAmount?: {
+    units?: string | number,
+    currencyCode?: string,
+    nanos?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="notificationsRule full type">
+
+```text
+{
+  schemaVersion?: string,
+  pubsubTopic?: string,
+  enableProjectLevelRecipients?: boolean,
+  monitoringNotificationChannels?: string[],
+  disableDefaultIamRecipients?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Output only. Resource name of the budget. The resource name implies the scope of a budget. Values are of the form `billingAccounts/{billingAccountId}/budgets/{budgetId}`. |
+| `spendCap` | `object \| null` | No | SpendCap defines the spend cap configuration and state. |
+| `etag` | `string \| null` | No | Optional. Etag to validate that the object is unchanged for a read-modify-write operation. An empty etag causes an update to overwrite other changes. |
+| `thresholdRules` | `object[] \| null` | No | Optional. Rules that trigger alerts (notifications of thresholds being crossed) when spend exceeds the specified percentages of the budget. Optional for `pubsubTopic` notifications. Required if using email notifications. Must be set when `spend_cap` is set. Spend caps must have exactly three `CURRENT_SPEND` threshold rules with `threshold_percent` values of `0.5`, `0.8`, and `1.0` (50%, 80%, and 100%). `FORECASTED_SPEND` threshold rules are not supported for spend caps. |
+| `budgetFilter` | `object \| null` | No | A filter for a budget, limiting the scope of the cost to calculate. |
+| `ownershipScope` | `string \| null` | No | Optional. When `spend_cap` is set, must be `OWNERSHIP_SCOPE_UNSPECIFIED` or `ALL_USERS`. `BILLING_ACCOUNT` is not supported for spend caps. |
+| `amount` | `object \| null` | No | The budgeted amount for each usage period. |
+| `notificationsRule` | `object \| null` | No | NotificationsRule defines notifications that are sent based on budget spend and thresholds. |
+| `displayName` | `string \| null` | No | User data for display name in UI. The name must be less than or equal to 60 characters. |
+
+<AccordionGroup>
+<Accordion title="spendCap full type">
+
+```text
+{
+  outputState?: string | null,
+  inputState?: string | null,
+  reconciling?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thresholdRules full type">
+
+```text
+{
+  spendBasis?: string | null,
+  thresholdPercent?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="budgetFilter full type">
+
+```text
+{
+  calendarPeriod?: string | null,
+  resourceAncestors?: string[] | null,
+  customPeriod?: {
+    startDate?: {
+      day?: number | null,
+      year?: number | null,
+      month?: number | null
+    } | null,
+    endDate?: {
+      day?: number | null,
+      year?: number | null,
+      month?: number | null
+    } | null
+  } | null,
+  subaccounts?: string[] | null,
+  creditTypesTreatment?: string | null,
+  projects?: string[] | null,
+  creditTypes?: string[] | null,
+  labels?: Record<string, any[]> | null,
+  services?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  lastPeriodAmount?: {
+  } | null,
+  specifiedAmount?: {
+    units?: string | number | null,
+    currencyCode?: string | null,
+    nanos?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notificationsRule full type">
+
+```text
+{
+  schemaVersion?: string | null,
+  pubsubTopic?: string | null,
+  enableProjectLevelRecipients?: boolean | null,
+  monitoringNotificationChannels?: string[] | null,
+  disableDefaultIamRecipients?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

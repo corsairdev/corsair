@@ -1,0 +1,350 @@
+---
+title: "Hail API: Verifications"
+sidebarTitle: "Verifications"
+description: "Hail API reference for Verifications: 5 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`verifications.cancel`
+
+Withdraw a verification that has not been sent for review, or dismiss a rejected one. The draft is discarded either way, except a person's confirmed brand on a rejected US SMS registration: it stays at the carrier for the next filing. One that is under review cannot be cancelled: wait for the result; if it is rejected, dismiss it. A US SMS registration that waits for your answers before its campaign is filed (step: needs_information) can be cancelled. So can a toll-free registration that waits for your answers. An accepted campaign waiting on runtime setup can be cancelled, as can an approved US SMS registration (purpose=sms): its numbers leave the campaign, the campaign is deleted at the carrier, and US-to-US texts from those numbers get 422 again. Its monthly fee is charged through the month of the cancellation, then stops. Some carriers bill a minimum number of monthly fees from approval: a registration cancelled sooner is still charged for that many months (prices: see the console). When the carrier is down or rate-limits the delete, the call answers 503 and changes nothing: try again later. When the carrier refuses the delete, the verification is cancelled in Hail all the same and Hail's fees stop as above.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.verifications.cancel({ verification_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verification_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  number_id?: string | null | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  subject_type?: string | null,
+  subject_name?: string | null | null,
+  purpose?: string | null,
+  state?: string | null,
+  rejection_reason?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  submitted_at?: string | null | null,
+  approved_at?: string | null | null,
+  confirmation?: string | null | null,
+  step?: string | null | null,
+  campaign_accepted?: boolean | null,
+  runtime_ready?: boolean | null | null,
+  cancellable?: boolean | null,
+  kept_until?: string | null | null,
+  resubmittable?: boolean | null,
+  identity_confirmed?: boolean | null,
+  waiting_for_credit?: boolean | null,
+  credit_needed_cents?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`verifications.get`
+
+One verification of your organization. Once submitted, its state is updated from the carrier each time you read it.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.verifications.get({ verification_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verification_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  number_id?: string | null | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  subject_type?: string | null,
+  subject_name?: string | null | null,
+  purpose?: string | null,
+  state?: string | null,
+  rejection_reason?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  submitted_at?: string | null | null,
+  approved_at?: string | null | null,
+  confirmation?: string | null | null,
+  step?: string | null | null,
+  campaign_accepted?: boolean | null,
+  runtime_ready?: boolean | null | null,
+  cancellable?: boolean | null,
+  kept_until?: string | null | null,
+  resubmittable?: boolean | null,
+  identity_confirmed?: boolean | null,
+  waiting_for_credit?: boolean | null,
+  credit_needed_cents?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRequirements
+
+`verifications.getRequirements`
+
+What the carrier needs from you: the fields, the documents, and whether an address is needed. purpose=number (default) is for buying a number; it requires the offer's quote_id (422 without it) and returns the form for that offer. purpose=sms is for registering to send SMS in the US; it uses the carrier of your US numbers, or of the number passed as number_id. Build your form from it. provider is ignored.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.verifications.getRequirements({ country_code: 'US', number_type: 'local', subject_type: 'business' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | — |
+| `number_type` | `string` | Yes | — |
+| `subject_type` | `person \| business` | Yes | Who is verifying: 'person' (you) or 'business' (your company). Required. Ask the user which one. |
+| `provider` | `string \| null` | No | Deprecated and ignored. Hail picks the carrier from quote_id or number_id. |
+| `purpose` | `string` | No | — |
+| `quote_id` | `string \| null` | No | Required for purpose=number: quote_id of an offer from POST /numbers/quotes that needs verification. The carrier is read from it. |
+| `number_id` | `string \| null` | No | For purpose=sms: id of an owned US local or US/Canadian toll-free number. Required for toll-free verification. The carrier is read from it. Needed when your US numbers are with more than one carrier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  country_code?: string | null,
+  number_type?: string | null,
+  subject_type?: string | null,
+  required?: boolean | null,
+  fields?: {
+    name?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    help?: string | null,
+    pattern?: string | null | null,
+    options?: {
+      key?: string | null,
+      label?: string | null
+    }[] | null | null,
+    required?: boolean | null,
+    min_choices?: number | null | null,
+    max_choices?: number | null | null,
+    max_length?: number | null | null
+  }[] | null,
+  documents?: {
+    name?: string | null,
+    label?: string | null,
+    help?: string | null,
+    options?: {
+      key?: string | null,
+      label?: string | null,
+      file_required?: boolean | null,
+      fields?: {
+        name?: string | null,
+        label?: string | null,
+        kind?: string | null,
+        help?: string | null,
+        pattern?: string | null | null,
+        options?: {
+          key?: string | null,
+          label?: string | null
+        }[] | null | null,
+        required?: boolean | null,
+        min_choices?: number | null | null,
+        max_choices?: number | null | null,
+        max_length?: number | null | null
+      }[] | null,
+      copies?: string[] | null,
+      needs_address?: boolean | null
+    }[] | null,
+    needs_input?: boolean | null
+  }[] | null,
+  address_required?: boolean | null,
+  subject_types?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`verifications.list`
+
+Your organization's verifications, newest first. Pass purpose (number or sms) to list only that kind.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.verifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purpose` | `string \| null` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  number_id?: string | null | null,
+  country_code?: string | null,
+  number_type?: string | null,
+  subject_type?: string | null,
+  subject_name?: string | null | null,
+  purpose?: string | null,
+  state?: string | null,
+  rejection_reason?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  submitted_at?: string | null | null,
+  approved_at?: string | null | null,
+  confirmation?: string | null | null,
+  step?: string | null | null,
+  campaign_accepted?: boolean | null,
+  runtime_ready?: boolean | null | null,
+  cancellable?: boolean | null,
+  kept_until?: string | null | null,
+  resubmittable?: boolean | null,
+  identity_confirmed?: boolean | null,
+  waiting_for_credit?: boolean | null,
+  credit_needed_cents?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewSms
+
+`verifications.previewSms`
+
+Compile the exact campaign text without creating or charging a filing. Checks answers locally. This does not establish policy accessibility, carrier acceptance, identity ownership or runtime messaging readiness.
+
+**Risk:** `write`
+
+```ts
+await corsair.hail.api.verifications.previewSms({
+	subject_type: 'person',
+	fields: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject_type` | `person \| business` | Yes | Sender route to preview: person or business. |
+| `number_id` | `string \| null` | No | Owned US local or US/Canadian toll-free number. Required for toll-free verification or when the carrier is ambiguous. |
+| `fields` | `Record<string, string>` | Yes | Current registration form answers. |
+| `address` | `object \| null` | No | Sender address required by the registration form. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  customer_name: string,
+  street: string,
+  city: string,
+  region: string,
+  postal_code: string,
+  country_code: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

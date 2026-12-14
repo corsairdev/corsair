@@ -1,0 +1,188 @@
+---
+title: "Elastic Email API: Files"
+sidebarTitle: "Files"
+description: "Elastic Email API reference for Files: 5 `elasticemail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elastic Email API reference](/plugins/elasticemail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`files.create`
+
+Uploads selected file to the server. Required Access Level: ModifyFiles.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticemail.api.files.create({ BinaryContent: 'Y29udGFjdHM=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expiresAfterDays` | `number \| null` | No | After how many days should the file be deleted. |
+| `BinaryContent` | `string` | Yes | Content of the file sent as binary data |
+| `Name` | `string` | No | Filename |
+| `ContentType` | `string` | No | Type of file's content (e.g. image/jpeg) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FileName` | `string \| null` | No | Name of your file including extension. |
+| `Size` | `number \| null \| null` | No | Size of your attachment (in bytes). |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `ExpirationDate` | `string \| null \| null` | No | Date when the file will be deleted from your Account. |
+| `ContentType` | `string \| null` | No | Content type of the file. |
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Permanently deletes the file from your Account. Required Access Level: ModifyFiles.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticemail.api.files.delete({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of your file including extension. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Elastic Email accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`files.download`
+
+Gets content of the specified File. Required Access Level: ViewFiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.files.download({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of your file including extension. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Returns the specified File's details. Required Access Level: ViewFiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.files.get({ name: 'October newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of your file including extension. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FileName` | `string \| null` | No | Name of your file including extension. |
+| `Size` | `number \| null \| null` | No | Size of your attachment (in bytes). |
+| `DateAdded` | `string \| null` | No | Date of creation in YYYY-MM-DDThh:ii:ss format |
+| `ExpirationDate` | `string \| null \| null` | No | Date when the file will be deleted from your Account. |
+| `ContentType` | `string \| null` | No | Content type of the file. |
+
+
+
+---
+
+## list
+
+`files.list`
+
+Returns a list of all your available files. Required Access Level: ViewFiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticemail.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of returned items. |
+| `offset` | `number` | No | How many items should be returned ahead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  FileName?: string | null,
+  Size?: number | null | null,
+  DateAdded?: string | null,
+  ExpirationDate?: string | null | null,
+  ContentType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

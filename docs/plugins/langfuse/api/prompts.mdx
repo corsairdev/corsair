@@ -1,0 +1,333 @@
+---
+title: "Langfuse API: Prompts"
+sidebarTitle: "Prompts"
+description: "Langfuse API reference for Prompts: 5 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`prompts.create`
+
+Create a new version for the prompt with the given `name`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langfuse.api.prompts.create({ name: 'movie-critic', prompt: 'Answer using the shipping policy.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The full prompt name, including any folder path, with at most 255 characters. |
+| `prompt` | `object[] \| string` | Yes | — |
+| `config` | `any \| null` | No | — |
+| `type` | `chat \| text \| null` | No | — |
+| `labels` | `string[] \| null` | No | List of deployment labels of this prompt version. At most 4000 labels, counting the "latest" label Langfuse adds. |
+| `tags` | `string[] \| null` | No | List of tags to apply to all versions of this prompt. At most 200 tags. |
+| `commitMessage` | `string \| null` | No | Commit message for this prompt version. |
+
+<AccordionGroup>
+<Accordion title="prompt full type">
+
+```text
+(
+  {
+    role: string,
+    content: string,
+    type?: chatmessage | null
+  } | {
+    name: string,
+    type?: placeholder | null
+  }
+)[] | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  version?: number | null,
+  config?: any | null,
+  labels?: string[] | null,
+  tags?: string[] | null,
+  commitMessage?: string | null | null,
+  resolutionGraph?: {
+  } | null | null,
+  prompt?: (
+    {
+      role?: string | null,
+      content?: string | null,
+      type?: string | null | null
+    } | {
+      name?: string | null,
+      type?: string | null | null
+    }
+  )[] | null
+} | {
+  type?: string | null,
+  name?: string | null,
+  version?: number | null,
+  config?: any | null,
+  labels?: string[] | null,
+  tags?: string[] | null,
+  commitMessage?: string | null | null,
+  resolutionGraph?: {
+  } | null | null,
+  prompt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`prompts.delete`
+
+Delete prompt versions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.prompts.delete({ promptName: 'movie-critic' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promptName` | `string` | Yes | The name of the prompt |
+| `label` | `string \| null` | No | Optional label to filter deletion. If specified, deletes all prompt versions that have this label. |
+| `version` | `number \| null` | No | Optional version to filter deletion. If specified, deletes only this specific version of the prompt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Langfuse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`prompts.get`
+
+Get a prompt (GET /api/public/v2/prompts/&#123;promptName&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.prompts.get({ promptName: 'movie-critic' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promptName` | `string` | Yes | The name of the prompt. If the prompt is in a folder (e.g., "folder/subfolder/prompt-name"), the folder path must be URL encoded. |
+| `version` | `number \| null` | No | Version of the prompt to be retrieved. |
+| `label` | `string \| null` | No | Label of the prompt to be retrieved. Defaults to "production" if no label or version is set. |
+| `resolve` | `boolean \| null` | No | Resolve prompt dependencies before returning the prompt. Defaults to `true`. Set to `false` to return the raw stored prompt with dependency tags intact. This bypasses prompt caching and is intended for debugging or one-off jobs, not production runtime fetches. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  version?: number | null,
+  config?: any | null,
+  labels?: string[] | null,
+  tags?: string[] | null,
+  commitMessage?: string | null | null,
+  resolutionGraph?: {
+  } | null | null,
+  prompt?: (
+    {
+      role?: string | null,
+      content?: string | null,
+      type?: string | null | null
+    } | {
+      name?: string | null,
+      type?: string | null | null
+    }
+  )[] | null
+} | {
+  type?: string | null,
+  name?: string | null,
+  version?: number | null,
+  config?: any | null,
+  labels?: string[] | null,
+  tags?: string[] | null,
+  commitMessage?: string | null | null,
+  resolutionGraph?: {
+  } | null | null,
+  prompt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`prompts.list`
+
+Get a list of prompts with their latest version, production version and shared tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.prompts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `version` | `number \| null` | No | Only include prompts that have this version number. |
+| `cursor` | `string \| null` | No | cursor from the previous response's meta.cursor, omit for the first page |
+| `limit` | `number \| null` | No | limit of items per page, between 1 and 100. Defaults to 10. |
+| `fromUpdatedAt` | `string \| null` | No | Optional filter to only include prompt versions created/updated on or after a certain datetime (ISO 8601) |
+| `toUpdatedAt` | `string \| null` | No | Optional filter to only include prompt versions created/updated before a certain datetime (ISO 8601) |
+| `filter` | `string \| null` | No | JSON string containing an array of filter conditions, combined with AND. When provided, this takes precedence over name, version, label, tag, fromUpdatedAt, and toUpdatedAt. An empty array applies no filters. Project scoping and pagination always apply. Each condition requires `type`, `column`, `operator`, and `value`. Supported types and columns: - `string`: `id`, `name`, `type`. Operators: `=`, `contains`, `does not contain`, `starts with`, `ends with`, `is not empty`. - `stringOptions`: `id`, `name`, `type`. Operators: `any of`, `none of`. Value: non-empty string array. - `number`: `version`. Operators: `=`, `>`, `<`, `>=`, `<=`. Value: number. - `datetime`: `createdAt`, `updatedAt`. Operators: `>`, `<`, `>=`, `<=`. Value: ISO 8601 timestamp. - `arrayOptions`: `labels`, `tags`. Operators: `any of`, `all of`, `none of`. Value: non-empty string array. - `stringObject`: `config`. Requires an additional `key` field. Operators: `=`, `contains`, `does not contain`, `starts with`, `ends with`, `is set`, `is not set`. Value: string (use an empty string for key-presence operators). String equality is case-sensitive. String search operators use case-insensitive SQL pattern matching: `%` matches any sequence and `_` matches a single character. A backslash escapes these characters; JSON-escape the backslash in the filter value. Asterisks are literal. For config, an empty search value is treated as `is set`. Filters select prompts with at least one matching version. The returned fields always describe each prompt's latest and production version, whether or not those versions match. Example: [&#123;"type":"string","column":"name","operator":"starts with","value":"tools/"&#125;,&#123;"type":"string","column":"name","operator":"ends with","value":"/description"&#125;] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  tags?: string[] | null,
+  latestVersion?: number | null,
+  latestVersionCreatedAt?: string | null,
+  productionVersion?: number | null | null,
+  productionVersionCreatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.update
+
+`prompts.versions.update`
+
+Update labels for a specific prompt version.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.prompts.versions.update({ name: 'movie-critic', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the prompt. If the prompt is in a folder (e.g., "folder/subfolder/prompt-name"), the folder path must be URL encoded. |
+| `version` | `number` | Yes | Version of the prompt to update |
+| `newLabels` | `string[] \| null` | No | New labels for the prompt version. Labels are unique across versions. The "latest" label is reserved and managed by Langfuse. A version can have at most 4000 labels. |
+| `removeLabels` | `string[] \| null` | No | Labels to remove from the prompt version. The "latest" label is reserved and managed by Langfuse. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  version?: number | null,
+  config?: any | null,
+  labels?: string[] | null,
+  tags?: string[] | null,
+  commitMessage?: string | null | null,
+  resolutionGraph?: {
+  } | null | null,
+  prompt?: (
+    {
+      role?: string | null,
+      content?: string | null,
+      type?: string | null | null
+    } | {
+      name?: string | null,
+      type?: string | null | null
+    }
+  )[] | null
+} | {
+  type?: string | null,
+  name?: string | null,
+  version?: number | null,
+  config?: any | null,
+  labels?: string[] | null,
+  tags?: string[] | null,
+  commitMessage?: string | null | null,
+  resolutionGraph?: {
+  } | null | null,
+  prompt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,150 @@
+---
+title: "Rippling API: Files"
+sidebarTitle: "Files"
+description: "Rippling API reference for Files: 3 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`files.download`
+
+Reads the file record and returns the file once its upload is confirmed (`status: active`); a file Rippling marked `infected` is refused. The plugin downloads the file from the link Rippling answers with and returns the file, never the link. Rippling scope: files.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.files.download({ id: 'a1f13b3bc20a296e08c212be' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Retrieve a specific file. The file's links are left out of the answer; files.download returns the file. Rippling scope: files.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.files.get({ id: 'a1f13b3bc20a296e08c212be' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Opaque identifier for this file |
+| `status` | `string \| null` | No | Lifecycle status: awaiting_upload \| uploaded \| active \| infected |
+| `display_name` | `string \| null \| null` | No | Human-readable label for the file |
+| `content_type` | `string \| null` | No | MIME type supplied by the client at create time |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Registers a file with Rippling and uploads it in one call; the answer is the file record (`id`, `status`), whose `id` other routes take. The upload form Rippling answers with is used by the plugin and never returned (it lets anyone write the file); files.download returns the file. Rippling scope: files.read-write.
+
+**Risk:** `write`
+
+```ts
+await corsair.rippling.api.files.upload({
+	file: { base64: 'JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK', filename: 'offer-letter.pdf' },
+	content_type: 'application/pdf',
+	display_name: 'Offer letter',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file to upload. The plugin posts it to the storage form Rippling answers with. |
+| `content_type` | `string` | Yes | The MIME type of the file, such as `application/pdf`. |
+| `display_name` | `string \| null` | No | A label for the file. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Opaque identifier for this file |
+| `status` | `string \| null` | No | Lifecycle status: awaiting_upload \| uploaded \| active \| infected |
+| `display_name` | `string \| null \| null` | No | Human-readable label for the file |
+| `content_type` | `string \| null` | No | MIME type supplied by the client at create time |
+
+
+
+---
+

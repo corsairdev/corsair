@@ -1,0 +1,1375 @@
+---
+title: "Simla.com API: Store"
+sidebarTitle: "Store"
+description: "Simla.com API reference for Store: 12 `simlacom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Simla.com API reference](/plugins/simlacom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## inventories.get
+
+`store.inventories.get`
+
+Getting the leftover stocks and purchasing prices
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.store.inventories.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: custom,
+  page?: number,
+  filter[
+    ids
+  ][]?: number[],
+  filter[
+    sites
+  ][]?: string[],
+  filter[
+    catalogs
+  ][]?: number[],
+  filter[
+    productExternalId
+  ]?: string,
+  filter[
+    productArticle
+  ][]?: string[],
+  filter[
+    productActive
+  ]?: boolean,
+  filter[
+    offerExternalId
+  ][]?: string[],
+  filter[
+    offerXmlId
+  ][]?: string[],
+  filter[
+    offerArticle
+  ][]?: string[],
+  filter[
+    offerActive
+  ]?: boolean,
+  filter[
+    details
+  ]?: boolean,
+  filter[
+    productExternalIds
+  ][]?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `pagination` | `object` | No | Pagination |
+| `offers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  totalCount?: number,
+  currentPage?: number,
+  totalPageCount?: number
+}
+```
+</Accordion>
+
+<Accordion title="offers full type">
+
+```text
+{
+  id?: number | null,
+  externalId?: string,
+  xmlId?: string,
+  site?: string,
+  purchasePrice?: number,
+  quantity?: number,
+  stores?: {
+    quantity?: number,
+    purchasePrice?: number,
+    store?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inventoriesUpload.post
+
+`store.inventoriesUpload.post`
+
+Updating the leftover stocks and purchasing prices
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.store.inventoriesUpload.post({
+	body: {
+		offers: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  offers?: {
+    id?: number | null,
+    externalId?: string,
+    xmlId?: string,
+    stores: {
+      code: string,
+      available?: number,
+      purchasePrice?: number
+    }[]
+  }[],
+  site?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `processedOffersCount` | `number` | No | Quantity of successfully processed SKUs |
+| `notFoundOffers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="notFoundOffers full type">
+
+```text
+{
+  id?: number | null,
+  externalId?: string,
+  xmlId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## offers.get
+
+`store.offers.get`
+
+Getting a list of offers that meet the specified filter
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.store.offers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: custom,
+  page?: number,
+  filter[
+    ids
+  ][]?: number[],
+  filter[
+    externalIds
+  ][]?: string[],
+  filter[
+    xmlIds
+  ][]?: string[],
+  filter[
+    articles
+  ][]?: string[],
+  filter[
+    name
+  ]?: string,
+  filter[
+    sites
+  ][]?: string[],
+  filter[
+    catalogs
+  ][]?: number[],
+  filter[
+    groups
+  ][]?: number[],
+  filter[
+    priceType
+  ]?: string,
+  filter[
+    active
+  ]?: custom,
+  filter[
+    properties
+  ]?: custom[] | {
+  },
+  filter[
+    sinceId
+  ]?: number,
+  filter[
+    minPrice
+  ]?: number,
+  filter[
+    maxPrice
+  ]?: number,
+  filter[
+    minQuantity
+  ]?: number,
+  filter[
+    maxQuantity
+  ]?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `pagination` | `object` | No | Pagination |
+| `offers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  totalCount?: number,
+  currentPage?: number,
+  totalPageCount?: number
+}
+```
+</Accordion>
+
+<Accordion title="offers full type">
+
+```text
+{
+  images?: string[],
+  id?: number | null,
+  externalId?: string,
+  xmlId?: string,
+  site?: string,
+  name: string,
+  article?: string,
+  prices?: {
+    priceType: string,
+    currency?: string,
+    price: number,
+    ordering?: number
+  }[],
+  purchasePrice?: number,
+  vatRate?: string,
+  product?: {
+    type?: custom,
+    minPrice?: number,
+    maxPrice?: number,
+    catalogId?: number,
+    id?: number,
+    article?: string,
+    name: string,
+    url?: string,
+    imageUrl?: string,
+    description?: string,
+    popular?: boolean,
+    stock?: boolean,
+    novelty?: boolean,
+    recommended?: boolean,
+    options?: custom[] | {
+    },
+    groups?: {
+      id?: number,
+      externalId?: string
+    }[],
+    externalId?: string,
+    manufacturer?: string,
+    updatedAt?: string,
+    active?: boolean,
+    quantity?: number,
+    markable?: boolean,
+    markingProvider?: custom
+  },
+  properties?: custom[] | {
+  },
+  quantity?: number,
+  weight?: number,
+  length?: number,
+  width?: number,
+  height?: number,
+  duration?: number,
+  active?: boolean,
+  unit?: {
+    code?: string,
+    name?: string,
+    sym?: string
+  },
+  barcode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pricesUpload.post
+
+`store.pricesUpload.post`
+
+SKU prices updating
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.store.pricesUpload.post({
+	body: {
+		prices: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  prices?: {
+    externalId?: string,
+    xmlId?: string,
+    id?: number,
+    site?: string,
+    prices?: {
+      code?: string,
+      price?: number,
+      remove?: boolean
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `processedOffersCount` | `number` | No | — |
+| `notFoundOffers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="notFoundOffers full type">
+
+```text
+{
+  id?: string,
+  externalId?: string,
+  xmlId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## productGroups.get
+
+`store.productGroups.get`
+
+Getting the list of product groups
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.store.productGroups.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: custom,
+  page?: number,
+  filter[
+    ids
+  ][]?: number[],
+  filter[
+    name
+  ]?: string,
+  filter[
+    sites
+  ][]?: string[],
+  filter[
+    catalogs
+  ][]?: number[],
+  filter[
+    active
+  ]?: boolean,
+  filter[
+    parentGroupId
+  ]?: number,
+  filter[
+    loadFromYml
+  ]?: boolean,
+  filter[
+    minLevel
+  ]?: number,
+  filter[
+    maxLevel
+  ]?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `pagination` | `object` | No | Pagination |
+| `productGroup` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  totalCount?: number,
+  currentPage?: number,
+  totalPageCount?: number
+}
+```
+</Accordion>
+
+<Accordion title="productGroup full type">
+
+```text
+{
+  parentId?: number,
+  site?: string,
+  id?: number,
+  name: string,
+  lvl?: number,
+  externalId?: string,
+  active?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## productGroupsByExternalidEdit.post
+
+`store.productGroupsByExternalidEdit.post`
+
+Editing a product group
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.store.productGroupsByExternalidEdit.post({
+	path: { externalId: 'demo' },
+	body: {
+		productGroup: { name: 'demo' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  externalId: unknown
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  by?: string,
+  site?: string,
+  productGroup?: {
+    parentId?: number,
+    name: string,
+    description?: string,
+    externalId?: string,
+    active?: boolean,
+    parentExternalId?: string,
+    site?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `id` | `number` | No | — |
+
+
+
+---
+
+## productGroupsCreate.post
+
+`store.productGroupsCreate.post`
+
+Adding a product group
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.store.productGroupsCreate.post({
+	body: {
+		productGroup: { name: 'demo' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  productGroup?: {
+    parentId?: number,
+    name: string,
+    description?: string,
+    externalId?: string,
+    active?: boolean,
+    parentExternalId?: string,
+    site?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `id` | `number` | No | — |
+
+
+
+---
+
+## products.get
+
+`store.products.get`
+
+Getting the list of products and SKU
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.store.products.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: custom,
+  page?: number,
+  filter[
+    ids
+  ][]?: number[],
+  filter[
+    name
+  ]?: string,
+  filter[
+    groups
+  ][]?: number[],
+  filter[
+    sites
+  ][]?: string[],
+  filter[
+    catalogs
+  ][]?: number[],
+  filter[
+    priceType
+  ]?: string,
+  filter[
+    manufacturer
+  ]?: string,
+  filter[
+    externalId
+  ]?: string,
+  filter[
+    xmlId
+  ]?: string,
+  filter[
+    url
+  ]?: string,
+  filter[
+    urlLike
+  ]?: string,
+  filter[
+    classSegment
+  ]?: string,
+  filter[
+    active
+  ]?: boolean,
+  filter[
+    popular
+  ]?: boolean,
+  filter[
+    stock
+  ]?: boolean,
+  filter[
+    novelty
+  ]?: boolean,
+  filter[
+    recommended
+  ]?: boolean,
+  filter[
+    properties
+  ]?: custom[] | {
+  },
+  filter[
+    markable
+  ]?: boolean,
+  filter[
+    productType
+  ]?: number,
+  filter[
+    offerIds
+  ][]?: number[],
+  filter[
+    offerExternalId
+  ]?: string,
+  filter[
+    offerXmlId
+  ]?: string,
+  filter[
+    groupExternalId
+  ]?: string,
+  filter[
+    externalIds
+  ][]?: string[],
+  filter[
+    articles
+  ][]?: string[],
+  filter[
+    sinceUpdatedAt
+  ]?: string,
+  filter[
+    sinceId
+  ]?: number,
+  filter[
+    minPrice
+  ]?: number,
+  filter[
+    maxPrice
+  ]?: number,
+  filter[
+    minPurchasePrice
+  ]?: number,
+  filter[
+    maxPurchasePrice
+  ]?: number,
+  filter[
+    minQuantity
+  ]?: number,
+  filter[
+    maxQuantity
+  ]?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `pagination` | `object` | No | Pagination |
+| `products` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  totalCount?: number,
+  currentPage?: number,
+  totalPageCount?: number
+}
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  type?: custom,
+  minPrice?: number,
+  maxPrice?: number,
+  catalogId?: number,
+  id?: number,
+  article?: string,
+  name: string,
+  url?: string,
+  imageUrl?: string,
+  description?: string,
+  popular?: boolean,
+  stock?: boolean,
+  novelty?: boolean,
+  recommended?: boolean,
+  options?: custom[] | {
+  },
+  groups?: {
+    id?: number,
+    externalId?: string
+  }[],
+  externalId?: string,
+  manufacturer?: string,
+  offers?: {
+    name: string,
+    price?: number,
+    images?: string[],
+    id?: number | null,
+    externalId?: string,
+    xmlId?: string,
+    article?: string,
+    prices?: {
+      priceType: string,
+      currency?: string,
+      price: number,
+      ordering?: number
+    }[],
+    purchasePrice?: number,
+    vatRate?: string,
+    properties?: custom[] | {
+    },
+    quantity?: number,
+    weight?: number,
+    length?: number,
+    width?: number,
+    height?: number,
+    duration?: number,
+    active?: boolean,
+    unit?: {
+      code?: string,
+      name?: string,
+      sym?: string
+    },
+    barcode?: string
+  }[],
+  updatedAt?: string,
+  active?: boolean,
+  quantity?: number,
+  markable?: boolean,
+  markingProvider?: custom
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## productsBatchCreate.post
+
+`store.productsBatchCreate.post`
+
+Batch adding of products and services
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.store.productsBatchCreate.post({
+	body: {
+		products: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  products?: {
+    type?: custom,
+    catalogId?: number,
+    article?: string,
+    name: string,
+    url?: string,
+    imageUrl?: string,
+    description?: string,
+    popular?: boolean,
+    stock?: boolean,
+    novelty?: boolean,
+    recommended?: boolean,
+    groups?: {
+      externalId?: string,
+      id?: number
+    }[],
+    externalId?: string,
+    manufacturer?: string,
+    active?: boolean,
+    markable?: boolean,
+    markingProvider?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `processedProductsCount` | `number` | No | Number of successfully processed products |
+| `addedProducts` | `number[]` | No | List of IDs of added products |
+
+
+
+---
+
+## productsBatchEdit.post
+
+`store.productsBatchEdit.post`
+
+Batch editing of products and services
+
+**Risk:** `write`
+
+```ts
+await corsair.simlacom.api.store.productsBatchEdit.post({
+	body: {
+		products: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  products?: {
+    catalogId?: number,
+    id?: number,
+    article?: string,
+    name: string,
+    url?: string,
+    imageUrl?: string,
+    description?: string,
+    popular?: boolean,
+    stock?: boolean,
+    novelty?: boolean,
+    recommended?: boolean,
+    groups?: {
+      externalId?: string,
+      id?: number
+    }[],
+    externalId?: string,
+    manufacturer?: string,
+    active?: boolean,
+    markable?: boolean,
+    markingProvider?: string,
+    site?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `processedProductsCount` | `number` | No | Number of successfully processed products |
+| `notFoundProducts` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="notFoundProducts full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## productsProperties.get
+
+`store.productsProperties.get`
+
+Getting the list of item properties, matching the specified filter
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.store.productsProperties.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: custom,
+  page?: number,
+  filter[
+    ids
+  ][]?: number[],
+  filter[
+    name
+  ]?: string,
+  filter[
+    code
+  ]?: string,
+  filter[
+    sites
+  ][]?: string[],
+  filter[
+    visible
+  ]?: custom,
+  filter[
+    variative
+  ]?: custom,
+  filter[
+    catalogs
+  ][]?: number[],
+  filter[
+    groups
+  ][]?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `pagination` | `object` | No | Pagination |
+| `properties` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  totalCount?: number,
+  currentPage?: number,
+  totalPageCount?: number
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  sites?: string[],
+  groups?: {
+    id?: number,
+    name?: string
+  }[],
+  code?: string,
+  name?: string,
+  isNumeric?: boolean,
+  visible?: boolean,
+  variative?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## productsPropertiesValues.get
+
+`store.productsPropertiesValues.get`
+
+Getting a list of property values for products or services that match the specified filters
+
+**Risk:** `read`
+
+```ts
+await corsair.simlacom.api.store.productsPropertiesValues.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: custom,
+  page?: number,
+  filter[
+    propertyName
+  ]?: string,
+  filter[
+    propertyCode
+  ]?: string,
+  filter[
+    groups
+  ][]?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | Query result (successful/unsuccessful) |
+| `pagination` | `object` | No | Pagination |
+| `productPropertyValues` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  totalCount?: number,
+  currentPage?: number,
+  totalPageCount?: number
+}
+```
+</Accordion>
+
+<Accordion title="productPropertyValues full type">
+
+```text
+{
+  property?: {
+    code?: string,
+    name?: string
+  },
+  value?: string,
+  offersCount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

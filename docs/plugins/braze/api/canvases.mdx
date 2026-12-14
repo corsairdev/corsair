@@ -1,0 +1,742 @@
+---
+title: "Braze API: Canvases"
+sidebarTitle: "Canvases"
+description: "Braze API reference for Canvases: 12 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteTriggerSchedule
+
+`canvases.deleteTriggerSchedule`
+
+Delete scheduled API-triggered Canvases.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.canvases.deleteTriggerSchedule({ canvas_id: 'cfefe183-78b6-5509-b3f1-77d26dafcfd2', schedule_id: 'd54dfd40-e3ec-5c6f-abe2-ecb4949eee02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | See [Canvas identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `schedule_id` | `string` | Yes | The `schedule_id` to delete (obtained from the response to create schedule). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notice` | `string \| null` | No | Included when the Canvas is archived or paused. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## duplicate
+
+`canvases.duplicate`
+
+Duplicate Canvases using the API.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.canvases.duplicate({ canvas_id: 'cfefe183-78b6-5509-b3f1-77d26dafcfd2', name: 'loyalty_members' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | The Canvas identifier. See [Canvas identifier](https://www.braze.com/docs/api/identifier_types/). |
+| `name` | `string` | Yes | The name of the resulting Canvas. |
+| `description` | `string` | No | The description field for the resulting Canvas. |
+| `tag_names` | `string[]` | No | The tags for the resulting Canvas. These must be existing tags. If you add new tags in the request, they overwrite any tags that were on the original Canvas. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+
+## get
+
+`canvases.get`
+
+Export Canvas details.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.canvases.get({ canvas_id: 'cfefe183-78b6-5509-b3f1-77d26dafcfd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | See [Canvas API Identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/) |
+| `post_launch_draft_version` | `boolean` | No | For Canvases that have a post-launch draft, setting this to `true` shows any draft changes available. Defaults to `false`. |
+| `include_has_translatable_content` | `boolean` | No | When set to `true`, the API response includes a `has_translatable_content` field for each message. Defaults to `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The date created as ISO 8601 date. |
+| `updated_at` | `string \| null` | No | The date updated as ISO 8601 date. |
+| `name` | `string \| null` | No | The Canvas name. |
+| `description` | `string \| null` | No | The Canvas description. |
+| `archived` | `boolean \| null` | No | Whether this Canvas is archived. |
+| `draft` | `boolean \| null` | No | Whether this Canvas is a draft. |
+| `enabled` | `boolean \| null` | No | Whether this Canvas is active or not. |
+| `has_post_launch_draft` | `boolean \| null` | No | Whether this Canvas has a post-launch draft. |
+| `schedule_type` | `string \| null` | No | The type of scheduling action. |
+| `first_entry` | `string \| null` | No | The date of first entry as ISO 8601 date. |
+| `last_entry` | `string \| null` | No | The date of last entry as ISO 8601 date. |
+| `channels` | `string[] \| null` | No | Step channels used with Canvas. |
+| `variants` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | The tag names associated with the Canvas. |
+| `teams` | `string[] \| null` | No | The names of the Teams associated with the Canvas. |
+| `steps` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  first_step_ids?: string[] | null,
+  first_step_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  id?: string | null,
+  next_step_ids?: string[] | null,
+  next_paths?: {
+    name?: string | null | null,
+    next_step_id?: string | null
+  }[] | null,
+  channels?: string[] | null,
+  messages?: Record<string, {
+    channel?: string | null,
+    has_translatable_content?: boolean | null | null
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDataSummary
+
+`canvases.getDataSummary`
+
+Export Canvas data summary analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.canvases.getDataSummary({ canvas_id: 'cfefe183-78b6-5509-b3f1-77d26dafcfd2', ending_at: '2026-04-09T10:00:00Z', length: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | See [Canvas API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `ending_at` | `string` | Yes | End date for the data export. Defaults to the time of the request. **Important:** **Time zone alignment:** Canvas analytics are aggregated by day in your company's configured time zone in Braze (the same time zone the dashboard uses). The API normalizes `starting_at` and `ending_at` to midnight in that time zone. Make sure your timestamps align with your company's time zone so that your stats match the dashboard. For example, if your company time is UTC+2, then the timestamp should be 12 am UTC+2. |
+| `starting_at` | `string` | No | Start date for the data export. Either `length` or `starting_at` is required. **Important:** **Time zone alignment:** Canvas analytics are aggregated by day in your company's configured time zone in Braze (the same time zone the dashboard uses). The API normalizes `starting_at` and `ending_at` to midnight in that time zone. Make sure your timestamps align with your company's time zone so that your stats match the dashboard. For example, if your company time is UTC+2, then the timestamp should be 12 am UTC+2. |
+| `length` | `number` | No | Maximum number of days before `ending_at` included in the returned series. Must be between 1 and 14 (inclusive). Either `length` or `starting_at` is required. |
+| `include_variant_breakdown` | `boolean` | No | Whether to include variant statistics (defaults to `false`). |
+| `include_step_breakdown` | `boolean` | No | Whether to include step statistics (defaults to `false`). |
+| `include_deleted_step_data` | `boolean` | No | Whether to include step statistics for deleted steps (defaults to `false`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  total_stats?: {
+    revenue?: number | null,
+    entries?: number | null,
+    conversions?: number | null,
+    conversions_by_entry_time?: number | null,
+    conversions1?: number | null,
+    conversions1_by_entry_time?: number | null,
+    conversions2?: number | null,
+    conversions2_by_entry_time?: number | null,
+    conversions3?: number | null,
+    conversions3_by_entry_time?: number | null
+  } | null,
+  variant_stats?: Record<string, {
+    name?: string | null,
+    revenue?: number | null,
+    conversions?: number | null,
+    conversions_by_entry_time?: number | null,
+    entries?: number | null,
+    conversions1?: number | null,
+    conversions1_by_entry_time?: number | null,
+    conversions2?: number | null,
+    conversions2_by_entry_time?: number | null,
+    conversions3?: number | null,
+    conversions3_by_entry_time?: number | null
+  }> | null,
+  step_stats?: Record<string, {
+    name?: string | null,
+    revenue?: number | null,
+    conversions?: number | null,
+    conversions_by_entry_time?: number | null,
+    messages?: {
+      android_push?: {
+        sent?: number | null,
+        opens?: number | null,
+        influenced_opens?: number | null,
+        bounces?: number | null
+      }[] | null
+    } | null,
+    conversions1?: number | null,
+    conversions1_by_entry_time?: number | null,
+    conversions2?: number | null,
+    conversions2_by_entry_time?: number | null,
+    conversions3?: number | null,
+    conversions3_by_entry_time?: number | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTranslationsSource
+
+`canvases.getTranslationsSource`
+
+View default source values for a canvas's translation tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.canvases.getTranslationsSource({ workflow_id: '8ec369e7-b89a-57db-a29b-bda7d5d20902', step_id: 'a76e0733-9f28-57fd-97d2-a686983746b7', message_variation_id: 'e7a5f39e-9b73-547d-aa9b-0f19df53bef5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | The ID of the Canvas. |
+| `step_id` | `string` | Yes | The ID of your Canvas step. |
+| `message_variation_id` | `string` | Yes | The ID of your message variation. |
+| `locale_id` | `string` | No | The ID (UUID) of the locale. |
+| `post_launch_draft_version` | `boolean` | No | When `true` returns the latest draft version instead of the latest live published version. Defaults to `false` returning the latest live version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  translation_map?: {
+    id_0?: string | null,
+    id_1?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`canvases.list`
+
+Export Canvas list in Braze.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.canvases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of Canvases to return, defaults to `0` (returns the first set of up to 100) |
+| `include_archived` | `boolean` | No | Whether or not to include archived Canvases, defaults to `false`. |
+| `sort_direction` | `desc \| asc` | No | - Sort creation time from newest to oldest: pass in the value `desc`. - Sort creation time from oldest to newest: pass in the value `asc`. If `sort_direction` is not included, the default order is oldest to newest. |
+| `last_edit.time[gt]` | `string` | No | Filters the results and only returns Canvases that were edited greater than the time provided until now. Format is `yyyy-MM-DDTHH:mm:ss`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvases` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+
+<AccordionGroup>
+<Accordion title="canvases full type">
+
+```text
+{
+  id?: string | null,
+  last_edited?: string | null,
+  name?: string | null,
+  tags?: string[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDataSeries
+
+`canvases.listDataSeries`
+
+Export Canvas data series analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.canvases.listDataSeries({ canvas_id: 'cfefe183-78b6-5509-b3f1-77d26dafcfd2', ending_at: '2026-04-09T10:00:00Z', length: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | See [Canvas API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `ending_at` | `string` | Yes | Date on which the data export should end. Defaults to time of the request. |
+| `starting_at` | `string` | No | Date on which the data export should begin. Either `length` or `starting_at` is required. |
+| `length` | `number` | No | Maximum number of days before `ending_at` to include in the returned series. Must be between 1 and 14 (inclusive). Either `length` or `starting_at` is required. |
+| `include_variant_breakdown` | `boolean` | No | Whether or not to include variant statistics (defaults to `false`). |
+| `include_step_breakdown` | `boolean` | No | Whether or not to include step statistics (defaults to `false`). |
+| `include_deleted_step_data` | `boolean` | No | Whether or not to include step statistics for deleted steps (defaults to `false`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  stats?: {
+    time?: string | null,
+    total_stats?: {
+      revenue?: number | null,
+      conversions?: number | null,
+      conversions_by_entry_time?: number | null,
+      entries?: number | null
+    } | null,
+    variant_stats?: Record<string, {
+      name?: string | null,
+      revenue?: number | null,
+      conversions?: number | null,
+      conversions_by_entry_time?: number | null,
+      entries?: number | null
+    }> | null,
+    step_stats?: Record<string, {
+      name?: string | null,
+      revenue?: number | null,
+      conversions?: number | null,
+      conversions_by_entry_time?: number | null,
+      messages?: {
+        email?: {
+          sent?: number | null,
+          opens?: number | null,
+          unique_opens?: number | null,
+          clicks?: number | null
+        }[] | null,
+        sms?: {
+          sent?: number | null,
+          sent_to_carrier?: number | null,
+          delivered?: number | null,
+          rejected?: number | null,
+          delivery_failed?: number | null,
+          clicks?: number | null,
+          opt_out?: number | null,
+          help?: number | null
+        }[] | null
+      } | null
+    }> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTranslations
+
+`canvases.listTranslations`
+
+View translation for a Canvas.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.canvases.listTranslations({ workflow_id: '8ec369e7-b89a-57db-a29b-bda7d5d20902', step_id: 'a76e0733-9f28-57fd-97d2-a686983746b7', message_variation_id: 'e7a5f39e-9b73-547d-aa9b-0f19df53bef5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | The ID of the Canvas. |
+| `step_id` | `string` | Yes | The ID of your Canvas step. |
+| `message_variation_id` | `string` | Yes | The ID of your message variation. |
+| `locale_id` | `string` | No | The ID (UUID) of the locale. |
+| `post_launch_draft_version` | `boolean` | No | When `true` returns the latest draft version instead of the latest live published version. Defaults to `false` returning the latest live version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  translation_map?: {
+    id_0?: string | null,
+    id_1?: string | null,
+    id_2?: string | null
+  } | null,
+  locale?: {
+    uuid?: string | null,
+    name?: string | null,
+    country?: string | null,
+    language?: string | null,
+    locale_key?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceTranslations
+
+`canvases.replaceTranslations`
+
+Update translation in a Canvas.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.canvases.replaceTranslations({
+	workflow_id: '8ec369e7-b89a-57db-a29b-bda7d5d20902',
+	step_id: 'a76e0733-9f28-57fd-97d2-a686983746b7',
+	message_variation_id: 'e7a5f39e-9b73-547d-aa9b-0f19df53bef5',
+	locale_id: '64959f2c-b735-53e1-aeac-d1fb4e1555c7',
+	translation_map: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | The ID of the Canvas. |
+| `step_id` | `string` | Yes | The ID of your Canvas step. |
+| `message_variation_id` | `string` | Yes | The ID of your message variation. |
+| `locale_id` | `string` | Yes | The ID (UUID) of the locale. |
+| `translation_map` | `Record<string, string>` | Yes | Object containing the new translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## schedule
+
+`canvases.schedule`
+
+Schedule API-triggered Canvases.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.canvases.schedule({
+	canvas_id: 'cfefe183-78b6-5509-b3f1-77d26dafcfd2',
+	schedule: { time: '2026-04-10T09:00:00-04:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | See [Canvas identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `recipients` | `object[]` | No | See [recipients object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/recipient_object/). Including `recipients` will send only to the provided user IDs if they are in the campaign's segment. |
+| `audience` | `object` | No | See [connected audience](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/connected_audience/). Including `audience` will only send to users in the audience. |
+| `broadcast` | `boolean` | No | You must set `broadcast` to true when sending a message to an entire segment that a campaign or Canvas targets. This parameter defaults to false (as of August 31, 2017). If `broadcast` is set to true, a `recipients` list cannot be included. However, use caution when setting `broadcast: true`, as unintentionally setting this flag may cause you to send your message to a larger than expected audience. If `recipients` and `audience` are not provided and `broadcast` is not set to `false`, the message will send to the entire segment targeted by the Canvas. |
+| `context` | `object` | No | Personalization key-value pairs for all users in this send. See [Canvas context object](&#123;&#123;site.baseurl&#125;&#125;/user_guide/messaging/canvas/canvas_components/context/). Every workspace also accepts `canvas_entry_properties` for these key-value pairs, at both the request level and the recipient level. If you're not sure whether your workspace supports `context`, use `canvas_entry_properties`. These key-value pairs apply to the first step for all users in this send. For any keys that conflict between these trigger properties and those in a Recipients Object, the value from the Recipients Object will be used. |
+| `schedule` | `object` | Yes | See [schedule object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/schedule_object/). |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  external_user_id?: string,
+  context?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  time: string,
+  in_local_time?: boolean,
+  at_optimal_time?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatch_id` | `string \| null` | No | — |
+| `schedule_id` | `string \| null` | No | Save this identifier to update or delete the scheduled Canvas later. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## sendTrigger
+
+`canvases.sendTrigger`
+
+Send Canvas messages using API-triggered delivery.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.canvases.sendTrigger({ canvas_id: 'cfefe183-78b6-5509-b3f1-77d26dafcfd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | See [Canvas identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `context` | `object` | No | Canvas context properties for all recipients in this request. Personalization key-value pairs apply to every user unless a per-recipient `context` overrides a key. The `context` object can be up to 50 KB. Every workspace also accepts `canvas_entry_properties` for these key-value pairs, at both the request level and the recipient level. If you're not sure whether your workspace supports `context`, use `canvas_entry_properties`. |
+| `broadcast` | `boolean` | No | You must set `broadcast` to true when sending a message to the entire segment configured as the Canvas's target audience in the Braze dashboard. This parameter defaults to false (as of August 31, 2017). If `broadcast` is set to true, a `recipients` list cannot be included. However, use caution when setting `broadcast: true`, as unintentionally setting this flag may cause you to send your message to a larger-than-expected audience. |
+| `audience` | `object` | No | See [Connected audience](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/connected_audience/). When you include `audience`, the message is sent only to users who match the defined filters, such as custom attributes and subscription statuses. |
+| `segment_id` | `string` | No | See [Segment identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/#segment-identifier). When you include `segment_id`, the message is sent only to members of that segment who also match the Canvas's target audience in the Braze dashboard. You can combine `segment_id` with `audience`; the message is then sent only to users who match both. `segment_id` is only available for broadcast sends: set `broadcast` to true and don't include `recipients`. The segment must be active. Requests with an unknown or archived `segment_id` are rejected. |
+| `recipients` | `object[]` | No | See [Recipients object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/recipient_object/). If `send_to_existing_only` is `false`, an `attributes` object must be included on the recipient. You can update a user's subscription group status by including `subscription_groups` in the nested `attributes` object. For more details, refer to [User attributes object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_attributes_object/). If not provided and `broadcast` is set to `true`, the message is sent to the entire segment configured as the Canvas's target audience in the Braze dashboard. The `recipients` array may contain up to 50 objects. Each object must include exactly one of `external_user_id`, `user_alias`, or `email`, and may include a per-recipient `context` object for Canvas context properties (per-recipient keys override the parent-level `context` when they conflict). If `email` is the identifier, you must include [`prioritization`](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/user_data/post_user_identify#identifying-users-by-email-addresses-and-phone-numbers) in the recipients object. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  external_user_id?: string,
+  email?: string,
+  prioritization?: string[],
+  context?: {
+  },
+  send_to_existing_only?: boolean,
+  attributes?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notice` | `string \| null` | No | Included when the Canvas is archived or paused. |
+| `dispatch_id` | `string \| null` | No | Message-sending endpoint responses include the message's `dispatch_id` for reference back to the dispatch of the message. The `dispatch_id` is the ID of the message dispatch (unique ID for each "transmission" sent from the Braze platform). Check out [Dispatch ID behavior](&#123;&#123;site.baseurl&#125;&#125;/user_guide/messaging/messaging_fundamentals/dispatch_id/) for more information. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateTriggerSchedule
+
+`canvases.updateTriggerSchedule`
+
+Update scheduled API-triggered Canvases.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.canvases.updateTriggerSchedule({
+	canvas_id: 'cfefe183-78b6-5509-b3f1-77d26dafcfd2',
+	schedule_id: 'd54dfd40-e3ec-5c6f-abe2-ecb4949eee02',
+	schedule: { time: '2026-04-10T09:00:00-04:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canvas_id` | `string` | Yes | See [Canvas identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). |
+| `schedule_id` | `string` | Yes | The `schedule_id` to update (obtained from the response to create schedule). |
+| `schedule` | `object` | Yes | See [schedule object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/schedule_object/). For the fields, see the [create schedule documentation](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/messaging/schedule_messages/post_schedule_triggered_canvases/). |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  time: string,
+  in_local_time?: boolean,
+  at_optimal_time?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notice` | `string \| null` | No | Included when the Canvas is archived or paused. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,232 @@
+---
+title: "ModMed API: Conditions"
+sidebarTitle: "Conditions"
+description: "ModMed API reference for Conditions: 4 `modmed.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ModMed API reference](/plugins/modmed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conditions.create`
+
+Create a condition resource in the connected firm.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modmed.api.conditions.create({
+	resource: {
+		resourceType: 'Condition',
+		code: { text: 'Recorded condition' },
+		subject: { reference: 'Patient/patient-fixture' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  resourceType: Condition,
+  id?: string,
+  code?: {
+  },
+  subject?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`conditions.get`
+
+Get one condition resource by its ModMed ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.conditions.get({ id: 'fixture-101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The resource ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`conditions.search`
+
+Search condition resources for the connected firm with the documented filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.modmed.api.conditions.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `patient` | `string` | No | Returns statements for a specific patient. |
+| `lastUpdated` | `string` | No | This is an Optional Date in the format _lastUpdated=gtDATE, _lastUpdated=eqDATE and _lastUpdated=leDATE in the format yyyy-mm-dd |
+| `identifier` | `string` | No | Filter by clipboard section, in the form identifier=condition-type\|&lt;code&gt;. Valid codes: PROB (Problem List, default if this param is omitted), PMC, Ocular, EAADH, EAASH, GYHP, GYNCH, GYNBH, MSHDH, MSHSH, PDDH, PDSH, PLSH, SKDH — see the Condition page for what each code means. An unrecognized code returns an error (unlike create, where an unrecognized/missing code silently falls back to Problem List instead of erroring). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null,
+  type?: string | null,
+  total?: number | null,
+  link?: {
+    relation?: string | null,
+    url?: string | null
+  }[] | null,
+  entry?: {
+    resource?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`conditions.update`
+
+Update an existing condition resource by its ModMed ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modmed.api.conditions.update({
+	id: 'fixture-101',
+	resource: {
+		resourceType: 'Condition',
+		id: 'fixture-101',
+		code: { text: 'Recorded condition' },
+		subject: { reference: 'Patient/patient-fixture' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Condition ID |
+| `resource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  resourceType: Condition,
+  id?: string,
+  code?: {
+  },
+  subject?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  resourceType?: string | null,
+  id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

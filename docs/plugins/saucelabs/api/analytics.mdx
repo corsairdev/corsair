@@ -1,0 +1,443 @@
+---
+title: "Sauce Labs API: Analytics"
+sidebarTitle: "Analytics"
+description: "Sauce Labs API reference for Analytics: 4 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBuildsAndTests
+
+`analytics.getBuildsAndTests`
+
+Return the set of all tests run in the specified period, grouped by whether each test was part of a build or not.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.analytics.getBuildsAndTests({ start: '2026-11-01T00:00:00Z', end: '2026-11-30T23:59:59Z', time_range: '7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | Yes | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `time_range` | `string` | Yes | The amount of time backward from the current time that represents the period during which the test runs are executed. Acceptable units include d (day); h (hour); m (minute); s (second). |
+| `scope` | `string` | No | Specifies the scope of the owner parameter. Supported values are: - me - owner is the logged-in requestor. - organization - owner is all users the logged-in requestor's organization. - single - owner is one or more users in the logged-in requestor's organization. Setting this value makes the owner parameter required. |
+| `owner` | `string[]` | No | The name of one or more users in the requestor's organization who executed the requested tests. This parameter is required if the scope parameter is set to single. |
+| `status` | `string` | No | Limit results to only those with a specified status. Supported values are: - passed - errored - failed - complete |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `builds` | `object \| null` | No | — |
+| `tests_missing_build` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  status?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="builds full type">
+
+```text
+{
+  items?: {
+    name?: string | null,
+    tests_count?: number | null,
+    duration?: number | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    tests?: {
+      id?: string | null,
+      owner?: string | null,
+      ancestor?: string | null,
+      name?: string | null,
+      creation_time?: string | null,
+      end_time?: string | null,
+      status?: string | null,
+      error?: string | null,
+      os?: string | null,
+      browser?: string | null,
+      details_url?: string | null
+    }[] | null,
+    has_more?: boolean | null,
+    aggs?: {
+      status?: {
+        name?: string | null,
+        count?: number | null
+      }[] | null
+    } | null
+  }[] | null,
+  has_more?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tests_missing_build full type">
+
+```text
+{
+  items?: any[] | null,
+  has_more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTestMetrics
+
+`analytics.getTestMetrics`
+
+Return an aggregate of metric values for runs of a specified test during the specified period.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.analytics.getTestMetrics({
+	start: '2026-11-01T00:00:00Z',
+	end: '2026-11-30T23:59:59Z',
+	time_range: '7d',
+	query: '{ __typename }',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | Yes | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `time_range` | `string` | Yes | The amount of time backward from the current time that represents the period during which the test runs are executed. Acceptable units include d (day); h (hour); m (minute); s (second). |
+| `query` | `string` | Yes | The name of the test for which results are requested. |
+| `scope` | `string` | No | Specifies the scope of the owner parameter. Supported values are: - me - owner is the logged-in requestor. - organization - owner is all users the logged-in requestor's organization. - single - owner is one or more users in the logged-in requestor's organization. Setting this value makes the owner parameter required. |
+| `owner` | `string[]` | No | The name of one or more users in the requestor's organization who executed the requested tests. This parameter is required if the scope parameter is set to single. |
+| `status` | `string` | No | Limit results to only those with a specified status. Supported values are: - passed - errored - failed - complete |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `aggs` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  status?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="aggs full type">
+
+```text
+{
+  count?: number | null,
+  fastestRun?: {
+    id?: string | null,
+    owner?: string | null,
+    ancestor?: string | null,
+    name?: string | null,
+    build?: string | null,
+    creation_time?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    duration?: number | null,
+    status?: string | null,
+    error?: string | null,
+    os?: string | null,
+    os_normalized?: string | null,
+    browser?: string | null,
+    browser_normalized?: string | null,
+    details_url?: string | null
+  } | null,
+  slowestRun?: {
+    id?: string | null,
+    owner?: string | null,
+    ancestor?: string | null,
+    name?: string | null,
+    build?: string | null,
+    creation_time?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    duration?: number | null,
+    status?: string | null,
+    error?: string | null,
+    os?: string | null,
+    os_normalized?: string | null,
+    browser?: string | null,
+    browser_normalized?: string | null,
+    details_url?: string | null
+  } | null,
+  statuses?: {
+    errored?: number | null,
+    failed?: number | null,
+    passed?: number | null
+  } | null,
+  totalQueueTime?: number | null,
+  totalRunTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTestTrends
+
+`analytics.getTestTrends`
+
+Return a set of data "buckets" representing tests that were run in each time interval defined by the request parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.analytics.getTestTrends({ start: '2026-11-01T00:00:00Z', end: '2026-11-30T23:59:59Z', time_range: '7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | Yes | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `time_range` | `string` | Yes | The amount of time backward from the current time that represents the period during which the test runs are executed. Acceptable units include d (day); h (hour); m (minute); s (second). |
+| `scope` | `string` | No | Specifies the scope of the owner parameter. Supported values are: - me - owner is the logged-in requestor. - organization - owner is all users the logged-in requestor's organization. - single - owner is one or more users in the logged-in requestor's organization. Setting this value makes the owner parameter required. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days)Default value is 1d |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `status` | `string` | No | Limit results to only those with a specified status. Supported values are: - passed - errored - failed - complete |
+| `tag` | `string[]` | No | Limit results to only those run on the specified tag. |
+| `tag_filter_mode` | `string` | No | It changes the default behavior of tag filters: when you add multiple tag filters, the default behavior is or. When you add tag_filter_mode=and, the results are limited to only those with all tags provided. Available values are: - and - orDefault value is or. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+| `metrics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  timestamp?: number | null,
+  datetime?: string | null,
+  count?: number | null,
+  aggs?: {
+    browser?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    browserError?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    browserFail?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    device?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    deviceError?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    deviceFail?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    errorMessage?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    framework?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    frameworkError?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    frameworkFail?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    os?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    osError?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    osFail?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    owner?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    status?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  additionalProp1?: {
+    additionalProp1?: number | null,
+    additionalProp2?: number | null,
+    additionalProp3?: number | null
+  } | null,
+  additionalProp2?: {
+    additionalProp1?: number | null,
+    additionalProp2?: number | null,
+    additionalProp3?: number | null
+  } | null,
+  additionalProp3?: {
+    additionalProp1?: number | null,
+    additionalProp2?: number | null,
+    additionalProp3?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTests
+
+`analytics.listTests`
+
+Returns test runs that match the filters (status, build, name, error, owner), newest first unless descending is false. start and end, or time_range, set the period; size sets how many come back.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.analytics.listTests({ start: '2026-11-01T00:00:00Z', end: '2026-11-30T23:59:59Z', time_range: '7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | Yes | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `time_range` | `string` | Yes | The amount of time backward from the current time that represents the period during which the test runs are executed. Acceptable units include d (day); h (hour); m (minute); s (second). |
+| `build` | `string` | No | Limit results to those grouped by this build name. |
+| `build_missing` | `boolean` | No | Limit results to those without the build name provided. Default value is false. |
+| `descending` | `boolean` | No | Sort results by test creation time. Default value is true. |
+| `error` | `string` | No | Limit results to only those that threw the specified error message. |
+| `name` | `string` | No | Limit results to only those with the specified name. |
+| `from` | `number` | No | Begin results list from this record number. Default value is 0 |
+| `owner` | `string` | No | Limit results to the provided owner (username). |
+| `scope` | `string` | No | Specifies the scope of the owner parameter. Supported values are: - me - owner is the logged-in requestor. - organization - owner is all users the logged-in requestor's organization. - single - owner is one or more users in the logged-in requestor's organization. Setting this value makes the owner parameter required. |
+| `size` | `number` | No | The maximum number of results to return. Default value is 10 |
+| `status` | `string[]` | No | Limit results to only those with a specified status. Supported values are: - passed - errored - failed - complete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ancestor?: string | null,
+  browser?: string | null,
+  browser_normalized?: string | null,
+  build?: string | null,
+  creation_time?: string | null,
+  details_url?: string | null,
+  duration?: number | null,
+  end_time?: string | null,
+  error?: string | null,
+  id?: string | null,
+  name?: string | null,
+  os?: string | null,
+  os_normalized?: string | null,
+  owner?: string | null,
+  start_time?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  status?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

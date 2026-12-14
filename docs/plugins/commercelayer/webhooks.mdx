@@ -1,0 +1,178 @@
+---
+title: "Commerce Layer webhooks"
+sidebarTitle: "Webhooks"
+description: "Commerce Layer incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Commerce Layer plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/commercelayer/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `addresses`
+  - [`event`](/plugins/commercelayer/webhooks/addresses#event) (`addresses.event`)
+- `authorizations`
+  - [`event`](/plugins/commercelayer/webhooks/authorizations#event) (`authorizations.event`)
+- `avalaraAccounts`
+  - [`event`](/plugins/commercelayer/webhooks/avalara-accounts#event) (`avalaraAccounts.event`)
+- `bundles`
+  - [`event`](/plugins/commercelayer/webhooks/bundles#event) (`bundles.event`)
+- `buyXPayYPromotions`
+  - [`event`](/plugins/commercelayer/webhooks/buy-x-pay-y-promotions#event) (`buyXPayYPromotions.event`)
+- `captures`
+  - [`event`](/plugins/commercelayer/webhooks/captures#event) (`captures.event`)
+- `cleanups`
+  - [`event`](/plugins/commercelayer/webhooks/cleanups#event) (`cleanups.event`)
+- `coupons`
+  - [`event`](/plugins/commercelayer/webhooks/coupons#event) (`coupons.event`)
+- `customerAddresses`
+  - [`event`](/plugins/commercelayer/webhooks/customer-addresses#event) (`customerAddresses.event`)
+- `customerPasswordResets`
+  - [`event`](/plugins/commercelayer/webhooks/customer-password-resets#event) (`customerPasswordResets.event`)
+- `customers`
+  - [`event`](/plugins/commercelayer/webhooks/customers#event) (`customers.event`)
+- `customerSubscriptions`
+  - [`event`](/plugins/commercelayer/webhooks/customer-subscriptions#event) (`customerSubscriptions.event`)
+- `exports`
+  - [`event`](/plugins/commercelayer/webhooks/exports#event) (`exports.event`)
+- `externalPromotions`
+  - [`event`](/plugins/commercelayer/webhooks/external-promotions#event) (`externalPromotions.event`)
+- `fixedAmountPromotions`
+  - [`event`](/plugins/commercelayer/webhooks/fixed-amount-promotions#event) (`fixedAmountPromotions.event`)
+- `fixedPricePromotions`
+  - [`event`](/plugins/commercelayer/webhooks/fixed-price-promotions#event) (`fixedPricePromotions.event`)
+- `flexPromotions`
+  - [`event`](/plugins/commercelayer/webhooks/flex-promotions#event) (`flexPromotions.event`)
+- `freeGiftPromotions`
+  - [`event`](/plugins/commercelayer/webhooks/free-gift-promotions#event) (`freeGiftPromotions.event`)
+- `freeShippingPromotions`
+  - [`event`](/plugins/commercelayer/webhooks/free-shipping-promotions#event) (`freeShippingPromotions.event`)
+- `giftCards`
+  - [`event`](/plugins/commercelayer/webhooks/gift-cards#event) (`giftCards.event`)
+- `imports`
+  - [`event`](/plugins/commercelayer/webhooks/imports#event) (`imports.event`)
+- `inStockSubscriptions`
+  - [`event`](/plugins/commercelayer/webhooks/in-stock-subscriptions#event) (`inStockSubscriptions.event`)
+- `lineItemOptions`
+  - [`event`](/plugins/commercelayer/webhooks/line-item-options#event) (`lineItemOptions.event`)
+- `lineItems`
+  - [`event`](/plugins/commercelayer/webhooks/line-items#event) (`lineItems.event`)
+- `orderCopies`
+  - [`event`](/plugins/commercelayer/webhooks/order-copies#event) (`orderCopies.event`)
+- `orders`
+  - [`event`](/plugins/commercelayer/webhooks/orders#event) (`orders.event`)
+- `orderSubscriptions`
+  - [`event`](/plugins/commercelayer/webhooks/order-subscriptions#event) (`orderSubscriptions.event`)
+- `parcels`
+  - [`event`](/plugins/commercelayer/webhooks/parcels#event) (`parcels.event`)
+- `percentageDiscountPromotions`
+  - [`event`](/plugins/commercelayer/webhooks/percentage-discount-promotions#event) (`percentageDiscountPromotions.event`)
+- `priceFrequencyTiers`
+  - [`event`](/plugins/commercelayer/webhooks/price-frequency-tiers#event) (`priceFrequencyTiers.event`)
+- `priceListSchedulers`
+  - [`event`](/plugins/commercelayer/webhooks/price-list-schedulers#event) (`priceListSchedulers.event`)
+- `priceVolumeTiers`
+  - [`event`](/plugins/commercelayer/webhooks/price-volume-tiers#event) (`priceVolumeTiers.event`)
+- `promotions`
+  - [`event`](/plugins/commercelayer/webhooks/promotions#event) (`promotions.event`)
+- `recurringOrderCopies`
+  - [`event`](/plugins/commercelayer/webhooks/recurring-order-copies#event) (`recurringOrderCopies.event`)
+- `refunds`
+  - [`event`](/plugins/commercelayer/webhooks/refunds#event) (`refunds.event`)
+- `returns`
+  - [`event`](/plugins/commercelayer/webhooks/returns#event) (`returns.event`)
+- `shipments`
+  - [`event`](/plugins/commercelayer/webhooks/shipments#event) (`shipments.event`)
+- `shippingWeightTiers`
+  - [`event`](/plugins/commercelayer/webhooks/shipping-weight-tiers#event) (`shippingWeightTiers.event`)
+- `skuOptions`
+  - [`event`](/plugins/commercelayer/webhooks/sku-options#event) (`skuOptions.event`)
+- `skus`
+  - [`event`](/plugins/commercelayer/webhooks/skus#event) (`skus.event`)
+- `stockTransfers`
+  - [`event`](/plugins/commercelayer/webhooks/stock-transfers#event) (`stockTransfers.event`)
+- `transactions`
+  - [`event`](/plugins/commercelayer/webhooks/transactions#event) (`transactions.event`)
+- `voids`
+  - [`event`](/plugins/commercelayer/webhooks/voids#event) (`voids.event`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Commerce Layer has 43 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Addresses | 1 | [Addresses](/plugins/commercelayer/webhooks/addresses) |
+| Authorizations | 1 | [Authorizations](/plugins/commercelayer/webhooks/authorizations) |
+| Avalara Accounts | 1 | [Avalara Accounts](/plugins/commercelayer/webhooks/avalara-accounts) |
+| Bundles | 1 | [Bundles](/plugins/commercelayer/webhooks/bundles) |
+| Buy XPay YPromotions | 1 | [Buy XPay YPromotions](/plugins/commercelayer/webhooks/buy-x-pay-y-promotions) |
+| Captures | 1 | [Captures](/plugins/commercelayer/webhooks/captures) |
+| Cleanups | 1 | [Cleanups](/plugins/commercelayer/webhooks/cleanups) |
+| Coupons | 1 | [Coupons](/plugins/commercelayer/webhooks/coupons) |
+| Customer Addresses | 1 | [Customer Addresses](/plugins/commercelayer/webhooks/customer-addresses) |
+| Customer Password Resets | 1 | [Customer Password Resets](/plugins/commercelayer/webhooks/customer-password-resets) |
+| Customers | 1 | [Customers](/plugins/commercelayer/webhooks/customers) |
+| Customer Subscriptions | 1 | [Customer Subscriptions](/plugins/commercelayer/webhooks/customer-subscriptions) |
+| Exports | 1 | [Exports](/plugins/commercelayer/webhooks/exports) |
+| External Promotions | 1 | [External Promotions](/plugins/commercelayer/webhooks/external-promotions) |
+| Fixed Amount Promotions | 1 | [Fixed Amount Promotions](/plugins/commercelayer/webhooks/fixed-amount-promotions) |
+| Fixed Price Promotions | 1 | [Fixed Price Promotions](/plugins/commercelayer/webhooks/fixed-price-promotions) |
+| Flex Promotions | 1 | [Flex Promotions](/plugins/commercelayer/webhooks/flex-promotions) |
+| Free Gift Promotions | 1 | [Free Gift Promotions](/plugins/commercelayer/webhooks/free-gift-promotions) |
+| Free Shipping Promotions | 1 | [Free Shipping Promotions](/plugins/commercelayer/webhooks/free-shipping-promotions) |
+| Gift Cards | 1 | [Gift Cards](/plugins/commercelayer/webhooks/gift-cards) |
+| Imports | 1 | [Imports](/plugins/commercelayer/webhooks/imports) |
+| In Stock Subscriptions | 1 | [In Stock Subscriptions](/plugins/commercelayer/webhooks/in-stock-subscriptions) |
+| Line Item Options | 1 | [Line Item Options](/plugins/commercelayer/webhooks/line-item-options) |
+| Line Items | 1 | [Line Items](/plugins/commercelayer/webhooks/line-items) |
+| Order Copies | 1 | [Order Copies](/plugins/commercelayer/webhooks/order-copies) |
+| Orders | 1 | [Orders](/plugins/commercelayer/webhooks/orders) |
+| Order Subscriptions | 1 | [Order Subscriptions](/plugins/commercelayer/webhooks/order-subscriptions) |
+| Parcels | 1 | [Parcels](/plugins/commercelayer/webhooks/parcels) |
+| Percentage Discount Promotions | 1 | [Percentage Discount Promotions](/plugins/commercelayer/webhooks/percentage-discount-promotions) |
+| Price Frequency Tiers | 1 | [Price Frequency Tiers](/plugins/commercelayer/webhooks/price-frequency-tiers) |
+| Price List Schedulers | 1 | [Price List Schedulers](/plugins/commercelayer/webhooks/price-list-schedulers) |
+| Price Volume Tiers | 1 | [Price Volume Tiers](/plugins/commercelayer/webhooks/price-volume-tiers) |
+| Promotions | 1 | [Promotions](/plugins/commercelayer/webhooks/promotions) |
+| Recurring Order Copies | 1 | [Recurring Order Copies](/plugins/commercelayer/webhooks/recurring-order-copies) |
+| Refunds | 1 | [Refunds](/plugins/commercelayer/webhooks/refunds) |
+| Returns | 1 | [Returns](/plugins/commercelayer/webhooks/returns) |
+| Shipments | 1 | [Shipments](/plugins/commercelayer/webhooks/shipments) |
+| Shipping Weight Tiers | 1 | [Shipping Weight Tiers](/plugins/commercelayer/webhooks/shipping-weight-tiers) |
+| Sku Options | 1 | [Sku Options](/plugins/commercelayer/webhooks/sku-options) |
+| Skus | 1 | [Skus](/plugins/commercelayer/webhooks/skus) |
+| Stock Transfers | 1 | [Stock Transfers](/plugins/commercelayer/webhooks/stock-transfers) |
+| Transactions | 1 | [Transactions](/plugins/commercelayer/webhooks/transactions) |
+| Voids | 1 | [Voids](/plugins/commercelayer/webhooks/voids) |

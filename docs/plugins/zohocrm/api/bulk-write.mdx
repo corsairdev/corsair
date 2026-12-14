@@ -1,0 +1,250 @@
+---
+title: "Zoho CRM API: Bulk Write"
+sidebarTitle: "Bulk Write"
+description: "Zoho CRM API reference for Bulk Write: 3 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createJob
+
+`bulkWrite.createJob`
+
+Create a bulk write job. To create a bulk write job in your Zoho CRM organization that creates, updates, or upserts records in a target module from a previously uploaded file.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.bulkWrite.createJob({
+	operation: 'insert',
+	resource: [{
+		type: 'example',
+		file_names: ['example'],
+		module: { api_name: 'example' },
+		file_id: 'example',
+		find_by: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `character_encoding` | `string \| null` | No | Specify the character encoding of the uploaded file. Zoho CRM auto-detects the encoding when this value is omitted; supply a value to override auto-detection and force the file to be read with the specified charset. |
+| `operation` | `insert \| update \| upsert` | Yes | Specify the type of bulk write operation to perform on the file. Possible values: insert - Creates the records from the file as new records in the target module. update - Updates existing records in the target module without creating new ones. upsert - Updates existing records and creates new records that do not exist already. |
+| `callback` | `object` | No | Specify the callback configuration that Zoho CRM uses to notify your endpoint when the bulk write job completes or fails. |
+| `resource` | `object[]` | Yes | Specify the list of resource configurations to process in the bulk write job. Each entry describes the target module, the uploaded file to read, and the field mappings to apply. |
+
+<AccordionGroup>
+<Accordion title="callback full type">
+
+```text
+{
+  url: string,
+  method: string
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  type: string,
+  file_names: string[],
+  module: {
+    api_name: string
+  },
+  file_id: string,
+  ignore_empty?: boolean,
+  find_by: string,
+  field_mappings?: {
+    api_name: string,
+    index: number | string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Represents the overall status of the bulk write job creation request. Possible values: success - Indicates that Zoho CRM scheduled the bulk write job successfully. Example: "success". |
+| `code` | `string \| null` | No | Represents the response code returned for the bulk write job creation. Possible values: **SUCCESS** - Indicates that the bulk write job was scheduled successfully. **FILE_UPLOAD_SUCCESS** - Indicates that the file associated with the job was uploaded successfully. |
+| `message` | `string \| null` | No | Represents the response message for the bulk write job creation. Possible values: **success** - Confirms that Zoho CRM scheduled the bulk write job. **file uploaded** - Confirms that Zoho CRM accepted the uploaded file for the job. |
+| `details` | `object \| null` | No | Represents the details of the newly scheduled bulk write job. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  id?: string | null,
+  created_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`bulkWrite.getJob`
+
+Get bulk write job details. To retrieve the details of a previously created bulk write job in your Zoho CRM organization, including its current status, per-resource and per-file processing counts, the creator, and the download URL of the result archive once the job completes.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.bulkWrite.getJob({ jobId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Specify the unique identifier of the bulk write job whose details you want to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  character_encoding?: string | null,
+  resource?: {
+    status?: string | null,
+    type?: string | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    ignore_empty?: boolean | null,
+    field_mappings?: {
+      api_name?: string | null,
+      index?: number | null,
+      format?: string | null | null,
+      find_by?: string | null | null,
+      default_value?: {
+        value?: string | null
+      } | null,
+      parent_column_index?: number | null | null,
+      module?: string | null | null
+    }[] | null,
+    file?: {
+      status?: string | null,
+      name?: string | null,
+      added_count?: number | null,
+      skipped_count?: number | null,
+      updated_count?: number | null,
+      total_count?: number | null
+    } | null,
+    code?: string | null
+  }[] | null,
+  id?: string | null,
+  result?: {
+    download_url?: string | null
+  } | null,
+  created_by?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  operation?: string | null,
+  created_time?: string | null,
+  callback?: {
+    url?: string | null,
+    method?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadFile
+
+`bulkWrite.uploadFile`
+
+Upload a file to CRM. To upload a CSV file in ZIP format for bulk write API. The response contains the file_id. Use this ID while making the bulk write request. Goes to Zoho's upload host (upload.zoho.&lt;dc&gt;). Needs the org id (crmOrgId, from org.get: zgid) and feature "bulk-write". The file is a CSV, or a zip of one.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.bulkWrite.uploadFile({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crmOrgId` | `number \| string` | No | Static CRM organization identifier. This value is fixed per account and shared during onboarding. |
+| `feature` | `string` | No | Specify the feature for which the file upload is being performed. Possible values: **bulk-write** - Indicates a bulk write operation. |
+| `file` | `string \| object \| custom` | Yes | Specify the file to upload. The file must be a ZIP archive containing one or more CSV files, with a maximum of **25,000 records** per file. The maximum file size is **25 MB.** If there are more records, make a separate API call by with a ZIP file containing the next 25,000 records in the module. Please note that the **Subform** and **multi-module lookup (MxN linking module)** fields are treated as separate modules in Zoho CRM. This is a parent-child modulecase, for example, the Contacts module is the parent module, and the subform within it is the child module. So, **prepare separate CSV files for parent and child modules**, then ZIP them together into a ZIP file and upload. For more details on preparing the input file for parent-child record imports, refer to [Kaizen #131 - Bulk Write for parent-child records using Scala SDK.](https://help.zoho.com/portal/en/community/topic/kaizen-131-bulk-write-for-parent-child-records-scala-sdk) |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Represents the status of the upload operation. Possible values: **success** - The file was uploaded successfully. Example: "success". |
+| `code` | `string \| null` | No | Represents the result code for the upload operation. Possible values: **FILE_UPLOAD_SUCCESS** - The file was uploaded successfully. Example: "FILE_UPLOAD_SUCCESS". |
+| `message` | `string \| null` | No | Represents the message confirming the outcome of the upload operation. Example: "file uploaded.". |
+| `details` | `object \| null` | No | Represents the details of the uploaded file, including the file ID and creation time. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  file_id?: string | null,
+  created_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

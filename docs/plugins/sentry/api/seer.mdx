@@ -1,0 +1,192 @@
+---
+title: "Sentry API: Seer"
+sidebarTitle: "Seer"
+description: "Sentry API reference for Seer: 4 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRepositories
+
+`seer.addRepositories`
+
+Add Repositories to Seer for a Project. Add the specified repositories to Seer without removing other repositories. At least one repository is required. Re-submitting a repository replaces its branchName, instructions, and branchOverrides; omitted values are cleared. Experimental in Sentry's API: it may change without notice. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.seer.addRepositories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `repos` | `object[]` | Yes | Repositories to link and configure for Seer in this project. |
+
+<AccordionGroup>
+<Accordion title="repos full type">
+
+```text
+{
+  repository_id: number,
+  branch_name?: string | null,
+  instructions?: string | null,
+  branch_overrides?: {
+    tag_name: string,
+    tag_value: string,
+    branch_name: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## listModels
+
+`seer.listModels`
+
+List Seer AI Models. Get list of actively used LLM model names from Seer. Returns the list of AI models that are currently used in production in Seer. This endpoint does not require authentication and can be used to discover which models Seer uses. Requests to this endpoint should use the region-specific domain eg.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.seer.listModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `(string \| null)[] \| null` | No | Names of the LLM models Seer uses |
+
+
+
+---
+
+## listRepositories
+
+`seer.listRepositories`
+
+List Repositories Configured for Seer. List repositories connected to Seer for the project. Experimental in Sentry's API: it may change without notice. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.seer.listRepositories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `query` | `string` | No | Filter repositories using Sentry search syntax. `name` supports substring matching and is also the free-text key. `provider` supports `=`, `!=`, `IN`, and `NOT IN` operators, and matches with or without the `integrations:` prefix. |
+| `sortBy` | `-name \| -provider \| name \| provider` | No | Sort by repository name or provider. Defaults to `name`. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+| `per_page` | `number \| string` | No | The maximum number of results per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    repositoryId?: string | null,
+    organizationId?: string | null,
+    provider?: string | null,
+    owner?: string | null,
+    name?: string | null,
+    externalId?: string | null,
+    integrationId?: string | null | null,
+    branchName?: string | null | null,
+    branchOverrides?: (
+      {
+        id?: string | null,
+        tagName?: string | null,
+        tagValue?: string | null,
+        branchName?: string | null
+      } | null
+    )[] | null,
+    instructions?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceRepositories
+
+`seer.replaceRepositories`
+
+Replace Repositories Configured for Seer. Replace the project's active Seer repository configurations with the submitted repositories. An empty `repos` list removes all active Seer repository configurations. Inactive repository configurations are retained and become available again if the repositories are reactivated. Experimental in Sentry's API: it may change without notice. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.seer.replaceRepositories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `repos` | `object[]` | Yes | Repositories to link and configure for Seer in this project. |
+
+<AccordionGroup>
+<Accordion title="repos full type">
+
+```text
+{
+  repository_id: number,
+  branch_name?: string | null,
+  instructions?: string | null,
+  branch_overrides?: {
+    tag_name: string,
+    tag_value: string,
+    branch_name: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+

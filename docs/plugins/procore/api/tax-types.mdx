@@ -1,0 +1,313 @@
+---
+title: "Procore API: Tax Types"
+sidebarTitle: "Tax Types"
+description: "Procore API reference for Tax Types: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxTypes.create`
+
+Create Tax Type. Creates a Tax Type on a given Company Takes `company_id`, `tax_type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.taxTypes.create({
+	company_id: 8,
+	tax_type: { name: 'GST' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `tax_type` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tax_type full type">
+
+```text
+{
+  description?: string,
+  name: string,
+  origin_data?: string,
+  origin_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `origin_data` | `string \| number \| null` | No | — |
+| `origin_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`taxTypes.delete`
+
+Delete Tax Type. Delete a Tax Type Takes `id`, `company_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.taxTypes.delete({ id: '345231', company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Tax Type ID |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`taxTypes.get`
+
+Show Tax Type. Returns a single tax type. Requires company admin access.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taxTypes.get({ id: '345231', company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Tax Type ID |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `origin_data` | `string \| number \| null` | No | — |
+| `origin_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`taxTypes.list`
+
+List Tax Types. Lists all tax types for a company. A tax type is a tax such as GST, VAT or PST that applies to line items. Tax types are a legacy model: tax codes and their rates (v2.0 tax endpoints) set the tax a line item takes. Requires company admin access.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taxTypes.list({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  name?: string | number | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`taxTypes.sync`
+
+Sync Tax Types. This endpoint creates or updates a batch of Tax Types.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.taxTypes.sync({
+	company_id: 8,
+	updates: [{ id: 123 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `updates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id?: number,
+  description?: string,
+  name?: string,
+  origin_data?: string,
+  origin_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  name?: string | number | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  name?: string | number | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null,
+  errors?: {
+    field_name?: (string | number)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxTypes.update`
+
+Update Tax Type. Update a Tax Type's attributes Takes `id`, `company_id`, `tax_type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.taxTypes.update({
+	id: '345231',
+	company_id: 8,
+	tax_type: { description: 'Goods and Services Tax' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Tax Type ID |
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `tax_type` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tax_type full type">
+
+```text
+{
+  description?: string,
+  name?: string,
+  origin_data?: string,
+  origin_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `origin_data` | `string \| number \| null` | No | — |
+| `origin_id` | `string \| number \| null` | No | — |
+
+
+
+---
+

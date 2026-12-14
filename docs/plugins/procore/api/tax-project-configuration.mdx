@@ -1,0 +1,143 @@
+---
+title: "Procore API: Tax Project Configuration"
+sidebarTitle: "Tax Project Configuration"
+description: "Procore API reference for Tax Project Configuration: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`taxProjectConfiguration.list`
+
+Get Tax Project Configuration. Returns whether tax is turned on for the project and its financial tools, and which tax codes the project allows. Requires read access to the project's Admin tool. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taxProjectConfiguration.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enabled?: boolean | null,
+  financial_tools?: {
+    prime_contract?: boolean | null,
+    purchase_order_contract?: boolean | null,
+    work_order_contract?: boolean | null,
+    direct_costs?: boolean | null
+  } | null,
+  codes?: {
+    allow_all?: boolean | null,
+    tax_codes?: {
+      id?: string | number | null,
+      default?: boolean | null
+    }[] | null
+  } | null,
+  max_tax_codes_per_line?: number | string | null
+} | {
+  enabled?: boolean | null,
+  financial_tools?: {
+    prime_contract?: boolean | null,
+    purchase_order_contract?: boolean | null,
+    work_order_contract?: boolean | null,
+    direct_costs?: boolean | null
+  } | null,
+  codes?: {
+    allow_all?: boolean | null,
+    tax_codes?: {
+      id?: string | number | null,
+      default?: boolean | null
+    }[] | null
+  } | null,
+  max_tax_codes_per_line?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxProjectConfiguration.update`
+
+Update Tax Project Configuration for a given project Takes `company_id`, `project_id`; optional `enabled`, `financial_tools`, `codes`. Procore marks this endpoint beta. Needs approval: it changes settings that every later record in the company or project follows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.taxProjectConfiguration.update({ company_id: '8', project_id: '6778', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `enabled` | `boolean` | No | Whether tax is enabled for this project. When true, tax codes may be applied to line items in the project's financial tools. |
+| `financial_tools` | `object` | No | Package Settings for each Financial Tool |
+| `codes` | `object` | No | Allow List Data |
+
+<AccordionGroup>
+<Accordion title="financial_tools full type">
+
+```text
+{
+  prime_contract?: boolean,
+  purchase_order_contract?: boolean,
+  work_order_contract?: boolean,
+  direct_costs?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="codes full type">
+
+```text
+{
+  allow_all?: boolean,
+  tax_codes?: {
+    id: string,
+    default: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,125 @@
+---
+title: "Pylon API: Account Notebooks"
+sidebarTitle: "Account Notebooks"
+description: "Pylon API reference for Account Notebooks: 2 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createNote
+
+`accountNotebooks.createNote`
+
+Append a note to an account notebook block. Creates a note in a specific Notes block in an account notebook. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.accountNotebooks.createNote({ account_id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13', block_id: '7f9b1d3e-5a2c-4d4e-9f6a-8b0c2d3e4f5a', content_html: '<p>Renewal call moved to next quarter; champion is the VP of Support.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The ID or external ID of the account. |
+| `block_id` | `string` | Yes | The ID of the Notes block, copied from the notebook UI. |
+| `content_html` | `string` | Yes | The note body as HTML. |
+| `title` | `string` | No | An optional title for the note. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  block_id?: string | null,
+  content_html?: string | null,
+  created_at?: string | null,
+  created_by_user_id?: string | null,
+  id?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`accountNotebooks.listNotes`
+
+Get notes from an account notebook block. Returns notes from a specific Notes block in an account notebook. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.accountNotebooks.listNotes({ account_id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13', block_id: '7f9b1d3e-5a2c-4d4e-9f6a-8b0c2d3e4f5a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The ID or external ID of the account. |
+| `block_id` | `string` | Yes | The ID of the Notes block, copied from the notebook UI. |
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of notes to fetch. Defaults to 20. Must be greater than 0 and less than or equal to 20. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  block_id?: string | null,
+  content_html?: string | null,
+  created_at?: string | null,
+  created_by_user_id?: string | null,
+  id?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

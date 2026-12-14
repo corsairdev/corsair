@@ -1,0 +1,397 @@
+---
+title: "Amazon Selling Partner API: Reports"
+sidebarTitle: "Reports"
+description: "Amazon Selling Partner API reference for Reports: 10 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelReport
+
+`reports.cancelReport`
+
+Cancels the report that you specify. Only reports with `processingStatus=IN_QUEUE` can be cancelled. Cancelled reports are returned in subsequent calls to the `getReport` and `getReports` operations. Only reports still IN_QUEUE can be cancelled. Amazon allows cancelReport 1.3 calls a minute (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.cancelReport({ reportId: 'ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The identifier for the report. This identifier is unique only in combination with a seller ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## cancelReportSchedule
+
+`reports.cancelReportSchedule`
+
+Cancels the report schedule that you specify. No more reports are made on that schedule. Amazon allows cancelReportSchedule 1.3 calls a minute (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.cancelReportSchedule({ reportScheduleId: 'ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportScheduleId` | `string` | Yes | The identifier for the report schedule. This identifier is unique only in combination with a seller ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## createReport
+
+`reports.createReport`
+
+Requests a report of the given reportType for the marketplaces given (optionally for a date range and with reportOptions). Amazon builds it asynchronously: poll reports.getReport until processingStatus is DONE, then reports.downloadReportDocument returns the document. Body: reportOptions, reportType (required), dataStartTime, dataEndTime, marketplaceIds (required). Amazon allows createReport 1 call a minute (burst 15).
+
+**Risk:** `write`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.createReport({
+	reportType: 'GET_MERCHANT_LISTINGS_ALL_DATA',
+	dataStartTime: '2024-03-10T20:11:24.000Z',
+	marketplaceIds: ['A1PA6795UKMFR9', 'ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportOptions` | `Record<string, string>` | No | Additional information passed to reports. This varies by report type. |
+| `reportType` | `string` | Yes | The report type. Refer to Report Type Values for more information. |
+| `dataStartTime` | `string` | No | The start of a date and time range, in ISO 8601 date time format, used for selecting the data to report. The default is now. The value must be prior to or equal to the current date and time. Not all report types make use of this. |
+| `dataEndTime` | `string` | No | The end of a date and time range, in ISO 8601 date time format, used for selecting the data to report. The default is now. The value must be prior to or equal to the current date and time. Not all report types make use of this. |
+| `marketplaceIds` | `string[]` | Yes | A list of marketplace identifiers. The report document's contents will contain data for all of the specified marketplaces, unless the report type indicates otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| null` | No | The identifier for the report. This identifier is unique only in combination with a seller ID. |
+
+
+
+---
+
+## createReportSchedule
+
+`reports.createReportSchedule`
+
+Creates a report schedule. If a report schedule with the same report type and marketplace IDs already exists, it will be cancelled and replaced with this one. Body: reportType (required), marketplaceIds (required), reportOptions, period (required), nextReportCreationTime. A schedule for the same report type and marketplaces is cancelled and replaced by this one, as reports.cancelReportSchedule would cancel it. Amazon allows createReportSchedule 1.3 calls a minute (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.createReportSchedule({
+	reportType: 'FEE_DISCOUNTS_REPORT',
+	period: 'PT5M',
+	nextReportCreationTime: '2024-03-10T20:11:24.000Z',
+	marketplaceIds: ['A1PA6795UKMFR9', 'ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportType` | `string` | Yes | The report type. Refer to Report Type Values for more information. |
+| `marketplaceIds` | `string[]` | Yes | A list of marketplace identifiers for the report schedule. |
+| `reportOptions` | `Record<string, string>` | No | Additional information passed to reports. This varies by report type. |
+| `period` | `PT5M \| PT15M \| PT30M \| PT1H \| PT2H \| PT4H \| PT8H \| PT12H \| P1D \| P2D \| P3D \| PT84H \| P7D \| P14D \| P15D \| P18D \| P30D \| P1M` | Yes | One of a set of predefined ISO 8601 periods that specifies how often a report should be created. |
+| `nextReportCreationTime` | `string` | No | The date and time when the schedule will create its next report, in ISO 8601 date time format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportScheduleId` | `string \| null` | No | The identifier for the report schedule. This identifier is unique only in combination with a seller ID. |
+
+
+
+---
+
+## downloadReportDocument
+
+`reports.downloadReportDocument`
+
+Reads a report document and downloads it through its link (which expires in 5 minutes and is never returned), decompressing a GZIP document, and returns it as text, or base64-encoded when it is not text. Get the reportDocumentId from reports.getReport once its processingStatus is DONE. Documents over 25 MB are refused: request a shorter date range. Query: restricted. Amazon allows downloadReportDocument 1 call a minute (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.downloadReportDocument({ reportDocumentId: '0356cf79-b8b0-4226-b4b9-0ee058ea5760' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportDocumentId` | `string` | Yes | The identifier for the report document. |
+| `restricted` | `boolean` | No | Set true for a restricted report type (one with buyer personal data, such as GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING or GET_ORDER_REPORT_DATA_TAX): the call then takes a Restricted Data Token, which needs the matching restricted role. Without it Amazon answers 403 for those reports. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | No | The document's media type, from the download's Content-Type. |
+| `size` | `number \| null` | No | The document size in bytes, after decompression. |
+| `compressed` | `boolean \| null` | No | True when Amazon stored the document GZIP-compressed (it is returned decompressed). |
+| `content` | `string \| null` | No | The document as text (tab-separated, CSV, XML, JSON or JSON Lines), when it is text. |
+| `contentBase64` | `string \| null` | No | The document's bytes, base64-encoded, when it is not text (a PDF or spreadsheet). |
+
+
+
+---
+
+## getReport
+
+`reports.getReport`
+
+Returns report details (including the `reportDocumentId`, if available) for the report that you specify. Amazon allows getReport 2 calls a second (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.getReport({ reportId: 'ID323' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string` | Yes | The identifier for the report. This identifier is unique only in combination with a seller ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketplaceIds` | `string[] \| null` | No | A list of marketplace identifiers for the report. |
+| `reportId` | `string \| null` | No | The identifier for the report. This identifier is unique only in combination with a seller ID. |
+| `reportType` | `string \| null` | No | The report type. Refer to Report Type Values for more information. |
+| `dataStartTime` | `string \| null` | No | The start of a date and time range used for selecting the data to report. |
+| `dataEndTime` | `string \| null` | No | The end of a date and time range used for selecting the data to report. |
+| `reportScheduleId` | `string \| null` | No | The identifier of the report schedule that created this report (if any). This identifier is unique only in combination with a seller ID. |
+| `createdTime` | `string \| null` | No | The date and time when the report was created. |
+| `processingStatus` | `string \| null` | No | The processing status of the report. |
+| `processingStartTime` | `string \| null` | No | The date and time when the report processing started, in ISO 8601 date time format. |
+| `processingEndTime` | `string \| null` | No | The date and time when the report processing completed, in ISO 8601 date time format. |
+| `reportDocumentId` | `string \| null` | No | The identifier for the report document. Pass this into the `getReportDocument` operation to get the information you will need to retrieve the report document's contents. |
+
+
+
+---
+
+## getReportDocument
+
+`reports.getReportDocument`
+
+Returns the information required for retrieving a report document's contents. Query: enableContentEncodingUrlHeader, restricted. The link expires in 5 minutes; when compressionAlgorithm is GZIP the file must be gunzipped. reports.downloadReportDocument downloads it server side and returns the content. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getReportDocument 1 call a minute (burst 15).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.getReportDocument({ reportDocumentId: '0356cf79-b8b0-4226-b4b9-0ee058ea5760' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportDocumentId` | `string` | Yes | The identifier for the report document. |
+| `enableContentEncodingUrlHeader` | `boolean` | No | When `true`, the Content-Encoding header on the returned URL is set to `gzip` instead of the default `identity` when `compressionAlgorithm` is `GZIP`. This allows automatic decompression by HTTP clients. |
+| `restricted` | `boolean` | No | Set true for a restricted report type (one with buyer personal data, such as GET_FLAT_FILE_ACTIONABLE_ORDER_DATA_SHIPPING or GET_ORDER_REPORT_DATA_TAX): the call then takes a Restricted Data Token, which needs the matching restricted role. Without it Amazon answers 403 for those reports. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportDocumentId` | `string \| null` | No | The identifier for the report document. This identifier is unique only in combination with a seller ID. |
+| `url` | `string \| null` | No | A presigned URL for the report document. If `compressionAlgorithm` is not returned, you can download the report directly from this URL. This URL expires after 5 minutes. |
+| `compressionAlgorithm` | `string \| null` | No | If the report document contents have been compressed, the compression algorithm used is returned in this property and you must decompress the report when you download. Otherwise, you can download the report directly. Refer to Step 2. Download the report in the use case guide, where sample code is provided. |
+
+
+
+---
+
+## getReports
+
+`reports.getReports`
+
+Returns report details for the reports that match the filters that you specify. Query: reportTypes, processingStatuses, marketplaceIds, pageSize, createdSince, createdUntil, nextToken. Amazon allows getReports 1.3 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.getReports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportTypes` | `string[]` | No | A list of report types used to filter reports. Refer to Report Type Values for more information. When reportTypes is provided, the other filter parameters (processingStatuses, marketplaceIds, createdSince, createdUntil) and pageSize may also be provided. Either reportTypes or nextToken is required. |
+| `processingStatuses` | `(CANCELLED \| DONE \| FATAL \| IN_PROGRESS \| IN_QUEUE)[]` | No | A list of processing statuses used to filter reports. |
+| `marketplaceIds` | `string[]` | No | A list of marketplace identifiers used to filter reports. The reports returned will match at least one of the marketplaces that you specify. |
+| `pageSize` | `number` | No | The maximum number of reports to return in a single call. |
+| `createdSince` | `string` | No | The earliest report creation date and time for reports to include in the response, in ISO 8601 date time format. The default is 90 days ago. Reports are retained for a maximum of 90 days. |
+| `createdUntil` | `string` | No | The latest report creation date and time for reports to include in the response, in ISO 8601 date time format. The default is now. |
+| `nextToken` | `string` | No | A string token returned in the response to your previous request. `nextToken` is returned when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the `getReports` operation and include this token as the only parameter. Specifying `nextToken` with any other parameters will cause the request to fail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[] \| null` | No | The reports. |
+| `nextToken` | `string \| null` | No | Returned when the number of results exceeds `pageSize`. To get the next page of results, call `getReports` with this token as the only parameter. |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  marketplaceIds?: string[] | null,
+  reportId?: string | null,
+  reportType?: string | null,
+  dataStartTime?: string | null,
+  dataEndTime?: string | null,
+  reportScheduleId?: string | null,
+  createdTime?: string | null,
+  processingStatus?: string | null,
+  processingStartTime?: string | null,
+  processingEndTime?: string | null,
+  reportDocumentId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReportSchedule
+
+`reports.getReportSchedule`
+
+Returns report schedule details for the report schedule that you specify. Amazon allows getReportSchedule 1.3 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.getReportSchedule({ reportScheduleId: 'ID323' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportScheduleId` | `string` | Yes | The identifier for the report schedule. This identifier is unique only in combination with a seller ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportScheduleId` | `string \| null` | No | The identifier for the report schedule. This identifier is unique only in combination with a seller ID. |
+| `reportType` | `string \| null` | No | The report type. Refer to Report Type Values for more information. |
+| `marketplaceIds` | `string[] \| null` | No | A list of marketplace identifiers. The report document's contents will contain data for all of the specified marketplaces, unless the report type indicates otherwise. |
+| `reportOptions` | `Record<string, string> \| null` | No | Additional information passed to reports. This varies by report type. |
+| `period` | `string \| null` | No | An ISO 8601 period value that indicates how often a report should be created. |
+| `nextReportCreationTime` | `string \| null` | No | The date and time when the schedule will create its next report, in ISO 8601 date time format. |
+
+
+
+---
+
+## getReportSchedules
+
+`reports.getReportSchedules`
+
+Returns report schedule details that match the filters that you specify. Query: reportTypes (required). Amazon allows getReportSchedules 1.3 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.reports.getReportSchedules({
+	reportTypes: ['FEE_DISCOUNTS_REPORT', 'GET_FBA_FULFILLMENT_CUSTOMER_TAXES_DATA'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportTypes` | `string[]` | Yes | A list of report types used to filter report schedules. Refer to Report Type Values for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportSchedules` | `object[] \| null` | No | Detailed information about a report schedule. |
+
+<AccordionGroup>
+<Accordion title="reportSchedules full type">
+
+```text
+{
+  reportScheduleId?: string | null,
+  reportType?: string | null,
+  marketplaceIds?: string[] | null,
+  reportOptions?: Record<string, string> | null,
+  period?: string | null,
+  nextReportCreationTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

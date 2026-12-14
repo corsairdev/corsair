@@ -1,0 +1,236 @@
+---
+title: "Amika API: Cloud Accounts"
+sidebarTitle: "Cloud Accounts"
+description: "Amika API reference for Cloud Accounts: 6 `amika.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amika API reference](/plugins/amika/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cloudAccounts.create`
+
+Connects a cloud provider account with its API key, so rigs can run there.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.cloudAccounts.create({ provider: 'instabox', name: 'prod-instabox', api_key: 'instabox-api-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `instabox` | Yes | — |
+| `name` | `string` | Yes | — |
+| `api_key` | `string` | Yes | The provider API key. Stored encrypted; never returned. |
+| `is_default` | `boolean` | No | Make this the provider's default account. Omitted means false. True unsets the provider's previous default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`cloudAccounts.delete`
+
+Disconnects a cloud account and deletes its stored API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.amika.api.cloudAccounts.delete({ ref: 'prod-instabox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref` | `string` | Yes | Cloud account id (`cacc_…`) or name. `by` sets how to read it. |
+| `by` | `name \| id \| ref \| name_or_id` | No | How to read `{ref}`: `id`, `name`, or `ref` (id or name; the default). `ref` returns 409 `resource_ref_ambiguous` if the value matches more than one account. `name_or_id` is an alias for `ref`. |
+| `provider` | `instabox` | No | Only match an account on this provider. A name is unique per provider, so this picks one when the org uses the name on several. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amika accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`cloudAccounts.get`
+
+Reads one connected cloud account by id or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.cloudAccounts.get({ ref: 'prod-instabox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref` | `string` | Yes | Cloud account id (`cacc_…`) or name. `by` sets how to read it. |
+| `by` | `name \| id \| ref \| name_or_id` | No | How to read `{ref}`: `id`, `name`, or `ref` (id or name; the default). `ref` returns 409 `resource_ref_ambiguous` if the value matches more than one account. `name_or_id` is an alias for `ref`. |
+| `provider` | `instabox` | No | Only match an account on this provider. A name is unique per provider, so this picks one when the org uses the name on several. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`cloudAccounts.list`
+
+Lists the organization's connected cloud provider accounts that rigs can run in.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.cloudAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `instabox` | No | Only accounts on this provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null,
+  name?: string | null,
+  is_default?: boolean | null,
+  created_at?: string | string | null,
+  updated_at?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSizes
+
+`cloudAccounts.listSizes`
+
+Lists the rig sizes a cloud account offers.
+
+**Risk:** `read`
+
+```ts
+await corsair.amika.api.cloudAccounts.listSizes({ ref: 'prod-instabox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref` | `string` | Yes | Cloud account id (`cacc_…`) or name. `by` sets how to read it. |
+| `by` | `name \| id \| ref \| name_or_id` | No | How to read `{ref}`: `id`, `name`, or `ref` (id or name; the default). `ref` returns 409 `resource_ref_ambiguous` if the value matches more than one account. `name_or_id` is an alias for `ref`. |
+| `provider` | `instabox` | No | Only match an account on this provider. A name is unique per provider, so this picks one when the org uses the name on several. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sizes` | `string[] \| null` | No | The sizes a rig in this account may take, smallest first: those whose vCPUs and memory match a size the provider reports for the account's key. |
+| `from_provider` | `boolean \| null` | No | False when the provider could not be asked: `sizes` is then Amika's table, and the provider refuses a size the account's plan lacks. |
+
+
+
+---
+
+## update
+
+`cloudAccounts.update`
+
+Updates a connected cloud account: its name or API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.amika.api.cloudAccounts.update({ ref: 'prod-instabox', name: 'instabox-prod' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref` | `string` | Yes | Cloud account id (`cacc_…`) or name. `by` sets how to read it. |
+| `by` | `name \| id \| ref \| name_or_id` | No | How to read `{ref}`: `id`, `name`, or `ref` (id or name; the default). `ref` returns 409 `resource_ref_ambiguous` if the value matches more than one account. `name_or_id` is an alias for `ref`. |
+| `provider` | `instabox` | No | Only match an account on this provider. A name is unique per provider, so this picks one when the org uses the name on several. |
+| `name` | `string` | No | — |
+| `api_key` | `string` | No | Replace the stored provider API key. |
+| `is_default` | `boolean` | No | True makes this the provider's default account and unsets the previous one. False unsets it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+| `created_at` | `string \| string \| null` | No | — |
+| `updated_at` | `string \| string \| null` | No | — |
+
+
+
+---
+

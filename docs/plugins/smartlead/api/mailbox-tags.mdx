@@ -1,0 +1,258 @@
+---
+title: "Smartlead API: Mailbox Tags"
+sidebarTitle: "Mailbox Tags"
+description: "Smartlead API reference for Mailbox Tags: 5 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`mailboxTags.assign`
+
+Add tags to one or more email accounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.mailboxTags.assign({
+	email_account_ids: [1],
+	tag_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_ids` | `number[]` | Yes | Array of email account IDs to tag. Minimum 1, maximum 25 accounts. |
+| `tag_ids` | `number[]` | Yes | Array of tag IDs to assign. Minimum 1 tag required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    email_account_id?: number | null,
+    tag_id?: number | null,
+    action?: string | null,
+    reason?: string | null
+  }[] | null,
+  summary?: {
+    total_processed?: number | null,
+    added?: number | null,
+    skipped?: number | null,
+    failed?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`mailboxTags.create`
+
+Create a new tag that can be used across email accounts and leads.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.mailboxTags.create({ name: 'Spring outreach' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the tag |
+| `color` | `string \| null` | No | Hex color code for the tag (e.g., `#FF5733`). Must be a valid 6-character hex color with `#` prefix. If not provided, a default color will be assigned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  color?: string | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`mailboxTags.list`
+
+Get tags associated with specific email accounts by email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.mailboxTags.list({
+	email_ids: ['jane.doe@northwind.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_ids` | `string[]` | Yes | Array of email address strings to look up. Minimum 1 email required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_account_id?: number | null,
+  email_id?: string | null,
+  tags?: {
+    tag_id?: number | null,
+    tag_name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`mailboxTags.remove`
+
+Remove tags from one or more email accounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.mailboxTags.remove({
+	email_account_ids: [1],
+	tag_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_account_ids` | `number[]` | Yes | Array of email account IDs to remove tags from. Minimum 1 required. |
+| `tag_ids` | `number[]` | Yes | Array of tag IDs to remove. Minimum 1 required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    email_account_id?: number | null,
+    tag_id?: number | null,
+    action?: string | null,
+    reason?: string | null
+  }[] | null,
+  summary?: {
+    total_processed?: number | null,
+    deleted?: number | null,
+    skipped?: number | null,
+    failed?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`mailboxTags.update`
+
+Update an existing email account tag's name and color.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.mailboxTags.update({ id: 1, name: 'Spring outreach', color: '#FF5733' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Tag ID of the existing tag to update. Get tag IDs from [Get All Tags](/api-reference/email-account-tags/get-all). |
+| `name` | `string` | Yes | Tag display name |
+| `color` | `string` | Yes | Hex color code for the tag (e.g., `#FF5733`). Must be a valid 6-character hex color with `#` prefix. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `number \| null` | No | — |
+
+
+
+---
+

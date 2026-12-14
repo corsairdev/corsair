@@ -1,0 +1,308 @@
+---
+title: "Twitch API: Conduits"
+sidebarTitle: "Conduits"
+description: "Twitch API reference for Conduits: 6 `twitch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Twitch API reference](/plugins/twitch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conduits.create`
+
+Create Conduits through Twitch Helix.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.conduits.create({ shard_count: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shard_count` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  shard_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`conduits.delete`
+
+Delete Conduit through Twitch Helix.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.conduits.delete({ id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`conduits.list`
+
+Get Conduits through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.conduits.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  shard_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShards
+
+`conduits.listShards`
+
+Get Conduit Shards through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.conduits.listShards({ conduit_id: 'bfcfc994-8d8b-4247-b8e3-4e3be4f77e30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conduit_id` | `string` | Yes | — |
+| `status` | `string` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  transport?: {
+    method?: string | null,
+    callback?: string | null,
+    session_id?: string | null,
+    connected_at?: string | null,
+    disconnected_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conduits.update`
+
+Update Conduits through Twitch Helix.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitch.api.conduits.update({ id: '1000', shard_count: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `shard_count` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  shard_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateShards
+
+`conduits.updateShards`
+
+Update Conduit Shards through Twitch Helix.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.conduits.updateShards({
+	conduit_id: 'bfcfc994-8d8b-4247-b8e3-4e3be4f77e30',
+	shards: [{
+		id: '1000',
+		transport: { method: 'webhook' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conduit_id` | `string` | Yes | — |
+| `shards` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shards full type">
+
+```text
+{
+  id: string,
+  transport: {
+    method: webhook | websocket,
+    callback?: string,
+    secret?: string,
+    session_id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  transport?: {
+    method?: string | null,
+    callback?: string | null,
+    session_id?: string | null,
+    connected_at?: string | null,
+    disconnected_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

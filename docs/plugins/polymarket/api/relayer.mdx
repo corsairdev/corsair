@@ -1,0 +1,296 @@
+---
+title: "Polymarket API: Relayer"
+sidebarTitle: "Relayer"
+description: "Polymarket API reference for Relayer: 7 `polymarket.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polymarket API reference](/plugins/polymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apiKeys.list
+
+`relayer.apiKeys.list`
+
+Get all relayer API keys
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.relayer.apiKeys.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  apiKey?: string | null,
+  address?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deployed
+
+`relayer.deployed`
+
+Check if a wallet is deployed
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.relayer.deployed({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Ethereum address (0x-prefixed, 40 hex chars) |
+| `type` | `SAFE \| WALLET` | No | Wallet type to check. Defaults to `SAFE` when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployed` | `boolean \| null` | No | Whether the wallet is deployed |
+
+
+
+---
+
+## nonce
+
+`relayer.nonce`
+
+Get current nonce for a user
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.relayer.nonce({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839', type: 'PROXY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Ethereum address (0x-prefixed, 40 hex chars) |
+| `type` | `PROXY \| SAFE` | Yes | Type of nonce to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nonce` | `string \| null` | No | Current nonce value |
+
+
+
+---
+
+## relayPayload
+
+`relayer.relayPayload`
+
+Get relayer address and nonce
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.relayer.relayPayload({ address: '0x56687bf447db6ffa42ffe2204a05edaa20f55839', type: 'PROXY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Ethereum address (0x-prefixed, 40 hex chars) |
+| `type` | `PROXY \| SAFE` | Yes | Type of nonce to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Ethereum address (0x-prefixed, 40 hex chars) |
+| `nonce` | `string \| null` | No | Current nonce value |
+
+
+
+---
+
+## transactions.get
+
+`relayer.transactions.get`
+
+Get a transaction by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.relayer.transactions.get({ id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Transaction ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionID?: string | null,
+  transactionHash?: string | null,
+  from?: string | null,
+  to?: string | null,
+  proxyAddress?: string | null,
+  data?: string | null,
+  nonce?: string | null,
+  value?: string | null,
+  signature?: string | null,
+  state?: string | null,
+  type?: string | null,
+  owner?: string | null,
+  metadata?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transactions.list
+
+`relayer.transactions.list`
+
+Get recent transactions for a user
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.relayer.transactions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactionID?: string | null,
+  transactionHash?: string | null,
+  from?: string | null,
+  to?: string | null,
+  proxyAddress?: string | null,
+  data?: string | null,
+  nonce?: string | null,
+  value?: string | null,
+  signature?: string | null,
+  state?: string | null,
+  type?: string | null,
+  owner?: string | null,
+  metadata?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transactions.submit
+
+`relayer.transactions.submit`
+
+Submit a transaction
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polymarket.api.relayer.transactions.submit({
+	from: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+	to: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+	proxyWallet: '0x56687bf447db6ffa42ffe2204a05edaa20f55839',
+	data: 'example',
+	nonce: 'example',
+	signature: 'example',
+	signatureParams: {},
+	type: 'SAFE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Ethereum address (0x-prefixed, 40 hex chars) |
+| `to` | `string` | Yes | Ethereum address (0x-prefixed, 40 hex chars) |
+| `proxyWallet` | `string` | Yes | Ethereum address (0x-prefixed, 40 hex chars) |
+| `data` | `string` | Yes | Encoded transaction data (0x-prefixed hex string) |
+| `nonce` | `string` | Yes | Transaction nonce |
+| `signature` | `string` | Yes | Transaction signature (0x-prefixed hex string) |
+| `signatureParams` | `object` | Yes | — |
+| `type` | `SAFE \| PROXY` | Yes | Transaction type |
+
+<AccordionGroup>
+<Accordion title="signatureParams full type">
+
+```text
+{
+  gasPrice?: string,
+  operation?: string,
+  safeTxnGas?: string,
+  baseGas?: string,
+  gasToken?: string,
+  refundReceiver?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionID` | `string \| null` | No | Unique identifier for the submitted transaction |
+| `state` | `string \| null` | No | Current state of the transaction |
+
+
+
+---
+

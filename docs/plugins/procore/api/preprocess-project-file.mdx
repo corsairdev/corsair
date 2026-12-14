@@ -1,0 +1,81 @@
+---
+title: "Procore API: Preprocess Project File"
+sidebarTitle: "Preprocess Project File"
+description: "Procore API reference for Preprocess Project File: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTriggerPreProcessingForScope
+
+`preprocessProjectFile.createTriggerPreProcessingForScope`
+
+Trigger pre-processing for a file (project scope, v2). Creates a process to pre-process the document and upload to storage. Response uses the v2 data envelope; no permissions object on POST. Needs approval: its action (trigger) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.preprocessProjectFile.createTriggerPreProcessingForScope({
+	company_id: '8',
+	project_id: '6778',
+	item_type: '509422',
+	item_id: '706429',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `item_type` | `string` | Yes | Item type discriminator (e.g. document_revision, FileVersion) |
+| `item_id` | `string` | Yes | Unique identifier of the item to pre-process |
+| `replace_existing` | `boolean` | No | When true, replace any existing pre-processed artifacts |
+| `attachment_id` | `string` | No | Optional Prostore attachment identifier |
+| `optimize` | `boolean` | No | When true, request optimization passes where supported |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getPreProcessedMetadataScopeV2
+
+`preprocessProjectFile.getPreProcessedMetadataScopeV2`
+
+Retrieve pre-processed file metadata (project scope, v2). Returns pre-processed document metadata in a v2 envelope with allowed_actions from the authenticated user's tool roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.preprocessProjectFile.getPreProcessedMetadataScopeV2({
+	company_id: '8',
+	project_id: '6778',
+	item_type: '509422',
+	item_id: '706429',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `item_type` | `string` | Yes | Item type discriminator |
+| `item_id` | `string` | Yes | Unique identifier of the item |
+| `attachment_id` | `string` | No | Optional Prostore attachment identifier |
+| `no_previews` | `boolean` | No | When true, omit image previews in the response |
+
+
+
+**Output:** _empty object_
+
+
+---
+

@@ -1,0 +1,79 @@
+---
+title: "Dailybot API: Agent Webhooks"
+sidebarTitle: "Agent Webhooks"
+description: "Dailybot API reference for Agent Webhooks: 2 `dailybot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deregister
+
+`agentWebhooks.deregister`
+
+Removes the agent's webhook; its messages wait for agentMessages.list or agentHealth.report again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dailybot.api.agentWebhooks.deregister({ agent_name: 'release-bot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_name` | `string` | Yes | The agent name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dailybot accepted the call; it answered with no body. |
+
+
+
+---
+
+## register
+
+`agentWebhooks.register`
+
+Registers a URL that receives the agent's messages as they arrive, with webhook_secret sent back as X-Webhook-Secret. Dailybot pushes the agent's messages (email replies included) to this URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dailybot.api.agentWebhooks.register({ agent_name: 'release-bot', webhook_url: 'https://agents.acme.example/dailybot', webhook_secret: 'whsec-agent-release-bot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_name` | `string` | Yes | The agent name. |
+| `webhook_url` | `string` | Yes | HTTPS URL Dailybot POSTs the agent's messages to. |
+| `webhook_secret` | `string` | No | Sent back as the X-Webhook-Secret header on each delivery. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

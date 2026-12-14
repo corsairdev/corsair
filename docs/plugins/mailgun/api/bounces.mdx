@@ -1,0 +1,275 @@
+---
+title: "Mailgun API: Bounces"
+sidebarTitle: "Bounces"
+description: "Mailgun API reference for Bounces: 6 `mailgun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`bounces.add`
+
+Add bounces (POST /v3/&#123;domain_name&#125;/bounces).
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.bounces.add({
+	domain_name: 'test.com',
+	body: [{
+		address: 'foo@bar.com',
+		code: '550',
+		error: 'invalid parameters',
+		created_at: 'Tue, 09 Aug 2011 20:50:27 -0000',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to add the bounce to |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: string,
+  code: string,
+  error: string,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## delete
+
+`bounces.delete`
+
+Remove bounce (DELETE /v3/&#123;domain_name&#125;/bounces/&#123;address&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.bounces.delete({ domain_name: 'test.com', address: 'foo@bar.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to delete the bounce from |
+| `address` | `string` | Yes | The address to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+| `address` | `string \| null` | No | Email address |
+
+
+
+---
+
+## deleteAll
+
+`bounces.deleteAll`
+
+Clear all bounces (DELETE /v3/&#123;domain_name&#125;/bounces).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailgun.api.bounces.deleteAll({ domain_name: 'test.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to delete bounces from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## get
+
+`bounces.get`
+
+Lookup bounce record.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.bounces.get({ domain_name: 'test.com', address: 'foo@bar.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to retrieve the bounce from |
+| `address` | `string` | Yes | The address to search for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Email address for the original recipient |
+| `code` | `string \| null` | No | SMTP error code |
+| `error` | `string \| null` | No | SMTP error message |
+| `created_at` | `string \| null` | No | Timestamp for when the Bounce event was received in RFC822 format |
+
+
+
+---
+
+## import.create
+
+`bounces.import.create`
+
+Import list of bounces.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailgun.api.bounces.import.create({
+	domain_name: 'mg.northwind.test',
+	file: { base64: 'YWRkcmVzcyxjb2RlLGVycm9yCmFkYUBub3J0aHdpbmQudGVzdCw1NTAsTWFpbGJveCB1bmF2YWlsYWJsZQo=', filename: 'bounces.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to update bounces for |
+| `file` | `string \| object \| custom` | Yes | CSV file to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Response message |
+
+
+
+---
+
+## list
+
+`bounces.list`
+
+List all bounces (GET /v3/&#123;domain_name&#125;/bounces).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.bounces.list({
+	domain_name: 'test.com',
+	limit: 1,
+	page: 'next',
+	term: 'Northwind',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Domain to retrieve bounces from |
+| `limit` | `number` | Yes | Maximum number of records to return (optional, default: 100, max: 1000) |
+| `page` | `string` | Yes | Page direction relative to the above address, can be `next`, `previous` or `last`, if empty, returns the first page |
+| `term` | `string` | Yes | Filter records based on addresses that start with the specified substring. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  address?: string | null,
+  code?: string | null,
+  error?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  previous?: string | null,
+  first?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

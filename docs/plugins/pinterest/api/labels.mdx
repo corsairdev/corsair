@@ -1,0 +1,346 @@
+---
+title: "Pinterest API: Labels"
+sidebarTitle: "Labels"
+description: "Pinterest API reference for Labels: 5 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`labels.apply`
+
+Closed beta Apply a label to one or more campaigns. Future releases may support labels for other entities in addition to campaigns. Currently, you can apply brand and custom labels. Future releases will provide more options. Note: You can only apply one brand label to a campaign. You can apply up to 30 custom labels to a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.labels.apply({
+	ad_account_id: '549755885175',
+	label_id: 'd867d4f6-7015-5396-9565-aa43b0586a02',
+	entity_ids: ['549755885175'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `label_id` | `string` | Yes | Label ID. |
+| `entity_ids` | `string[]` | Yes | Entity IDs to apply label to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities_labels` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | Labels that were not successfully applied. |
+
+<AccordionGroup>
+<Accordion title="entities_labels full type">
+
+```text
+{
+  entity_id?: string | null,
+  entity_type?: string | null | null,
+  label_id?: string | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  data?: {
+    entity_id?: string | null,
+    entity_type?: string | null | null,
+    label_id?: string | null,
+    status?: string | null | null
+  } | null,
+  error_messages?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`labels.create`
+
+Closed beta Apply one or more labels to a campaign. Future releases may support labels for other entities. Currently, you can apply brand and custom labels. Future releases will provide more options. Note: You can only apply one brand label to a campaign. You can apply 30 custom labels to a campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.labels.create({
+	ad_account_id: '549755885175',
+	labels: [{ label_type: 'BRAND', value: '199.98' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `labels` | `object[]` | Yes | Labels that you are applying to the campaign. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  label_type: BRAND | CUSTOM,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Labels that were not successfully applied. |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    label_type?: string | null | null,
+    status?: string | null | null,
+    value?: string | null
+  } | null,
+  error_messages?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  label_type?: string | null | null,
+  status?: string | null | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`labels.list`
+
+Closed beta See a list of labels for assets that your account owns, and filter the list by different criteria. If no filter is provided, it will default to labels associated with the ad account id.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.labels.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_ids` | `string[]` | No | List of Campaign Ids to use to filter the results. |
+| `label_ids` | `string[]` | No | List of Label Ids to use to filter the results. |
+| `entity_statuses` | `(ACTIVE \| ARCHIVED)[]` | No | Label entity status |
+| `label_types` | `(BRAND \| CUSTOM)[]` | No | Label type. |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  label_type?: string | null | null,
+  status?: string | null | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`labels.remove`
+
+Closed beta Remove a label from one or more entities.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.labels.remove({
+	ad_account_id: '549755885175',
+	label_id: 'd867d4f6-7015-5396-9565-aa43b0586a02',
+	entity_ids: ['549755885175'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `label_id` | `string` | Yes | Label ID. |
+| `entity_ids` | `string[]` | Yes | Entity IDs to apply label to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities_labels` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | Labels that were not successfully applied. |
+
+<AccordionGroup>
+<Accordion title="entities_labels full type">
+
+```text
+{
+  entity_id?: string | null,
+  entity_type?: string | null | null,
+  label_id?: string | null,
+  status?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  data?: {
+    entity_id?: string | null,
+    entity_type?: string | null | null,
+    label_id?: string | null,
+    status?: string | null | null
+  } | null,
+  error_messages?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`labels.update`
+
+Closed beta Change the properties of one or more labels.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.labels.update({
+	ad_account_id: '549755885175',
+	labels: [{ id: '1106385754497' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `labels` | `object[]` | Yes | Labels that you are applying to the campaign. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id: string,
+  status?: ACTIVE | ARCHIVED,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Labels that were not successfully applied. |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    label_type?: string | null | null,
+    status?: string | null | null,
+    value?: string | null
+  } | null,
+  error_messages?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  label_type?: string | null | null,
+  status?: string | null | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

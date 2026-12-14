@@ -1,0 +1,256 @@
+---
+title: "AWeber API: Lists"
+sidebarTitle: "Lists"
+description: "AWeber API reference for Lists: 5 `aweber.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWeber API reference](/plugins/aweber/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`lists.count`
+
+Returns how many lists match the same name or list id as lists.find, as a bare integer (AWeber `ws.show=total_size`).
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.lists.count({ accountId: 123, name: 'Weekly Newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `name` | `string` | No | Name or unique list ID of the list |
+
+
+
+**Output:** `number`
+
+
+---
+
+## find
+
+`lists.find`
+
+Search for lists when you do not have a link nor know the list ID. Returns one page of `entries`; `start` is the zero-based offset of the first entry and `size` takes up to 100 (100 by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.lists.find({ accountId: 123, name: 'Weekly Newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `name` | `string` | No | Name or unique list ID of the list |
+| `start` | `number` | No | The pagination starting offset |
+| `size` | `number` | No | The pagination total entries to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | The list of list entries |
+| `start` | `number \| null` | No | The starting offset for the page of entries to retrieve |
+| `total_size_link` | `string \| null` | No | A link to check the total number of entries found for this resource |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  campaigns_collection_link?: string | null,
+  custom_fields_collection_link?: string | null,
+  draft_broadcasts_link?: string | null,
+  scheduled_broadcasts_link?: string | null,
+  sent_broadcasts_link?: string | null,
+  http_etag?: string | null,
+  id?: number | null,
+  landing_pages_collection_link?: string | null,
+  name?: string | null,
+  resource_type_link?: string | null,
+  segments_collection_link?: string | null,
+  self_link?: string | null,
+  subscribers_collection_link?: string | null,
+  total_subscribed_subscribers?: number | null,
+  total_subscribers?: number | null,
+  total_subscribers_subscribed_today?: number | null,
+  total_subscribers_subscribed_yesterday?: number | null,
+  total_unconfirmed_subscribers?: number | null,
+  total_unsubscribed_subscribers?: number | null,
+  unique_list_id?: string | null,
+  uuid?: string | null,
+  vapid_public_key?: string | null,
+  web_form_split_tests_collection_link?: string | null,
+  web_forms_collection_link?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Retrieve the information for a specific subscriber list.
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.lists.get({ accountId: 123, listId: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaigns_collection_link` | `string \| null` | No | E-Mail Campaigns used by this list |
+| `custom_fields_collection_link` | `string \| null` | No | Subscriber Custom Fields defined for this list |
+| `draft_broadcasts_link` | `string \| null` | No | Draft Broadcasts belonging to this list |
+| `scheduled_broadcasts_link` | `string \| null` | No | Scheduled Broadcasts belonging to this list |
+| `sent_broadcasts_link` | `string \| null` | No | Sent Broadcasts belonging to this list |
+| `http_etag` | `string \| null` | No | The ETag HTTP header |
+| `id` | `number \| null` | No | The unique ID for the list |
+| `landing_pages_collection_link` | `string \| null` | No | Link to the Landing Pages used by this list |
+| `name` | `string \| null` | No | The name of the list. This name may be changed by the customer at any time. |
+| `resource_type_link` | `string \| null` | No | The link to the list type |
+| `segments_collection_link` | `string \| null` | No | Link to the Subscriber Segments used by this list |
+| `self_link` | `string \| null` | No | The link to this resource |
+| `subscribers_collection_link` | `string \| null` | No | Link to the Subscribers belonging to this list |
+| `total_subscribed_subscribers` | `number \| null` | No | Number of subscribers where status = subscribed |
+| `total_subscribers` | `number \| null` | No | Number of subscribers |
+| `total_subscribers_subscribed_today` | `number \| null` | No | Number of subscribers that were subscribed today |
+| `total_subscribers_subscribed_yesterday` | `number \| null` | No | Number of subscribers that were subscribed yesterday |
+| `total_unconfirmed_subscribers` | `number \| null` | No | Number of subscribers where status = unconfirmed |
+| `total_unsubscribed_subscribers` | `number \| null` | No | Number of subscribers where status = unsubscribed |
+| `unique_list_id` | `string \| null` | No | Unique list ID of list. The unique list ID is the automatically generated name for your list. If you create a custom sign up form, you'll need to specify the unique list ID in the form's HTML code, ensuring that subscribers will be added to the list. The unique list ID is also the first part of your autoresponder's e-mail address used by subscribers to sign up to your list. A subscriber can sign up to your list by sending an email to this address. (Though this method is rarely used anymore.) |
+| `uuid` | `string \| null` | No | The UUID (universally unique identifier) for the list |
+| `vapid_public_key` | `string \| null` | No | Public key that is used to validate web push notifications |
+| `web_form_split_tests_collection_link` | `string \| null` | No | Webform Split Tests defined for this list |
+| `web_forms_collection_link` | `string \| null` | No | Webforms defined for this list. |
+
+
+
+---
+
+## list
+
+`lists.list`
+
+Get a paginated collection of subscriber lists. Returns one page of `entries`; `start` is the zero-based offset of the first entry and `size` takes up to 100 (100 by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.lists.list({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `start` | `number` | No | The pagination starting offset |
+| `size` | `number` | No | The pagination total entries to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | A list of list entries |
+| `next_collection_link` | `string \| null` | No | A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries. |
+| `prev_collection_link` | `string \| null` | No | A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0. |
+| `resource_type_link` | `string \| null` | No | A link that identifies the type of resource that this collection represents |
+| `start` | `number \| null` | No | The starting offset for the page of entries to retrieve |
+| `total_size` | `number \| null` | No | The total number of entries |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  campaigns_collection_link?: string | null,
+  custom_fields_collection_link?: string | null,
+  draft_broadcasts_link?: string | null,
+  scheduled_broadcasts_link?: string | null,
+  sent_broadcasts_link?: string | null,
+  http_etag?: string | null,
+  id?: number | null,
+  landing_pages_collection_link?: string | null,
+  name?: string | null,
+  resource_type_link?: string | null,
+  segments_collection_link?: string | null,
+  self_link?: string | null,
+  subscribers_collection_link?: string | null,
+  total_subscribed_subscribers?: number | null,
+  total_subscribers?: number | null,
+  total_subscribers_subscribed_today?: number | null,
+  total_subscribers_subscribed_yesterday?: number | null,
+  total_unconfirmed_subscribers?: number | null,
+  total_unsubscribed_subscribers?: number | null,
+  unique_list_id?: string | null,
+  uuid?: string | null,
+  vapid_public_key?: string | null,
+  web_form_split_tests_collection_link?: string | null,
+  web_forms_collection_link?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`lists.listTags`
+
+Get the most popular tags for a list. This will return an array containing up to 500 tags sorted by descending popularity.
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.lists.listTags({ accountId: 123, listId: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+
+
+
+**Output:** `string[]`
+
+
+---
+

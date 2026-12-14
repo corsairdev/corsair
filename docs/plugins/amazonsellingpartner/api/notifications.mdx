@@ -1,0 +1,721 @@
+---
+title: "Amazon Selling Partner API: Notifications"
+sidebarTitle: "Notifications"
+description: "Amazon Selling Partner API reference for Notifications: 10 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDestination
+
+`notifications.createDestination`
+
+Creates a destination resource to receive notifications. Body: resourceSpecification (required), name (required). Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. App-wide: any seller's subscription can then send its events to this SQS queue or EventBridge bus. Amazon allows createDestination 1 call a second (burst 5).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.notifications.createDestination({
+	resourceSpecification: {
+		sqs: { arn: 'arn:aws:sqs:us-east-1:444455556666:northwind-spapi-notifications' },
+	},
+	name: 'Northwind Outdoor',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceSpecification` | `object` | Yes | The information required to create a destination resource. Applications should use one resource type (sqs or eventBridge) per destination. |
+| `name` | `string` | Yes | A developer-defined name to help identify this destination. |
+
+<AccordionGroup>
+<Accordion title="resourceSpecification full type">
+
+```text
+{
+  sqs?: {
+    arn: string
+  },
+  eventBridge?: {
+    region: string,
+    accountId: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `createDestination` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `createDestination` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  name?: string | null,
+  destinationId?: string | null,
+  resource?: {
+    sqs?: {
+      arn?: string | null
+    } | null,
+    eventBridge?: {
+      name?: string | null,
+      region?: string | null,
+      accountId?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubscription
+
+`notifications.createSubscription`
+
+Creates a subscription for the specified notification type to be delivered to the specified destination. Before you can subscribe, you must first create the destination by calling the `createDestination` operation. If the notification type that you specify supports multiple payload versions, you can use this operation to subscribe to a different payload version if you already have an existing subscription for a different payload version. Body: payloadVersion (required), destinationId (required), processingDirective. Amazon sends the seller's events of that type (order, listing and report data) to the destination from then on. Amazon allows createSubscription 1 call a second (burst 5).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.notifications.createSubscription({ notificationType: 'ANY_OFFER_CHANGED', destinationId: '3acafc7e-121b-1329-8ae8-1571be663aa2', payloadVersion: '1.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationType` | `string` | Yes | The type of notification. For more information about notification types, refer to the Notifications API v1 Use Case Guide. |
+| `payloadVersion` | `string` | Yes | The version of the payload object to be used in the notification. |
+| `destinationId` | `string` | Yes | The identifier for the destination where notifications will be delivered. |
+| `processingDirective` | `object` | No | Additional information passed to the subscription to control the processing of notifications. For example, you can use an `eventFilter` to customize your subscription to send notifications for only the `marketplaceId`s that you specify, or select the aggregation time period at which to send notifications (for example, you can set a limit of one notification every five minutes for high frequency notifications). You can also use `filterExpression` to filter events based on notification payload. The specific features available can vary by the `notificationType`. |
+
+<AccordionGroup>
+<Accordion title="processingDirective full type">
+
+```text
+{
+  eventFilter?: {
+    aggregationSettings?: {
+      aggregationTimePeriod: FiveMinutes | TenMinutes
+    },
+    marketplaceIds?: string[],
+    orderChangeTypes?: (BuyerRequestedChange | DeliveryTipChange | OrderStatusChange | PreFulfillmentStatusChange)[],
+    trackingIdentifier?: {
+      id?: string,
+      acsin?: string,
+      aftn?: string,
+      containerNumber?: string,
+      houseBillOfLadingNumber?: string,
+      proNumber?: string,
+      carrierTracking?: {
+        trackingNumber: string,
+        carrierCode?: string
+      }
+    },
+    eventFilterType: ANY_OFFER_CHANGED | ORDER_CHANGE | SHIPMENT_TRACKING_MILESTONE_CHANGED
+  },
+  filterExpression?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `createSubscription` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `createSubscription` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  subscriptionId?: string | null,
+  payloadVersion?: string | null,
+  destinationId?: string | null,
+  processingDirective?: {
+    eventFilter?: {
+      aggregationSettings?: {
+        aggregationTimePeriod?: string | null
+      } | null,
+      marketplaceIds?: string[] | null,
+      orderChangeTypes?: string[] | null,
+      trackingIdentifier?: {
+        id?: string | null,
+        acsin?: string | null,
+        aftn?: string | null,
+        containerNumber?: string | null,
+        houseBillOfLadingNumber?: string | null,
+        proNumber?: string | null,
+        carrierTracking?: {
+          trackingNumber?: string | null,
+          carrierCode?: string | null
+        } | null
+      } | null,
+      eventFilterType?: string | null
+    } | null,
+    filterExpression?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDestination
+
+`notifications.deleteDestination`
+
+Deletes the destination that you specify. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. App-wide: every seller's subscriptions to it stop delivering. Amazon allows deleteDestination 1 call a second (burst 5).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.notifications.deleteDestination({ destinationId: '3acafc7e-121b-1329-8ae8-1571be663aa2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | The identifier for the destination that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `deleteDestination` operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSubscriptionById
+
+`notifications.deleteSubscriptionById`
+
+Deletes the subscription indicated by the subscription identifier and notification type that you specify. The subscription identifier can be for any subscription associated with your application. After you successfully call this operation, notifications will stop being sent for the associated subscription. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. App-wide token: any subscription of the app can be deleted with its id, and its events stop. Amazon allows deleteSubscriptionById 1 call a second (burst 5).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.notifications.deleteSubscriptionById({ subscriptionId: '7fcacc7e-727b-11e9-8848-1681be663d3e', notificationType: 'ANY_OFFER_CHANGED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | The identifier for the subscription that you want to delete. |
+| `notificationType` | `string` | Yes | The type of notification. For more information about notification types, refer to the Notifications API v1 Use Case Guide. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | An unexpected condition occurred during the `deleteSubscriptionById` operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDestination
+
+`notifications.getDestination`
+
+Returns information about the destination that you specify. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows getDestination 1 call a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.notifications.getDestination({ destinationId: '3acafc7e-121b-1329-8ae8-1571be663aa2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationId` | `string` | Yes | The identifier generated when you created the destination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getDestination` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `getDestination` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  name?: string | null,
+  destinationId?: string | null,
+  resource?: {
+    sqs?: {
+      arn?: string | null
+    } | null,
+    eventBridge?: {
+      name?: string | null,
+      region?: string | null,
+      accountId?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDestinations
+
+`notifications.getDestinations`
+
+Returns information about all destinations. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows getDestinations 1 call a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.notifications.getDestinations({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object[] \| null` | No | The payload for the `getDestinations` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `getDestinations` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  name?: string | null,
+  destinationId?: string | null,
+  resource?: {
+    sqs?: {
+      arn?: string | null
+    } | null,
+    eventBridge?: {
+      name?: string | null,
+      region?: string | null,
+      accountId?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscription
+
+`notifications.getSubscription`
+
+Returns information about subscription of the specified notification type and payload version. `payloadVersion` is an optional parameter. When you do not provide `payloadVersion`, the operation returns the latest payload version subscription's information. You can use this API to get subscription information when you do not have a subscription identifier. Query: payloadVersion. Amazon allows getSubscription 1 call a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.notifications.getSubscription({ notificationType: 'ANY_OFFER_CHANGED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationType` | `string` | Yes | The type of notification. For more information about notification types, refer to the Notifications API v1 Use Case Guide. |
+| `payloadVersion` | `string` | No | The version of the payload object to be used in the notification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getSubscription` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `getSubscription` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  subscriptionId?: string | null,
+  payloadVersion?: string | null,
+  destinationId?: string | null,
+  processingDirective?: {
+    eventFilter?: {
+      aggregationSettings?: {
+        aggregationTimePeriod?: string | null
+      } | null,
+      marketplaceIds?: string[] | null,
+      orderChangeTypes?: string[] | null,
+      trackingIdentifier?: {
+        id?: string | null,
+        acsin?: string | null,
+        aftn?: string | null,
+        containerNumber?: string | null,
+        houseBillOfLadingNumber?: string | null,
+        proNumber?: string | null,
+        carrierTracking?: {
+          trackingNumber?: string | null,
+          carrierCode?: string | null
+        } | null
+      } | null,
+      eventFilterType?: string | null
+    } | null,
+    filterExpression?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscriptionById
+
+`notifications.getSubscriptionById`
+
+Returns information about a subscription for the specified notification type. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows getSubscriptionById 1 call a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.notifications.getSubscriptionById({ subscriptionId: '7fcacc7e-727b-11e9-8848-1681be663d3e', notificationType: 'ANY_OFFER_CHANGED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | The identifier for the subscription that you want to get. |
+| `notificationType` | `string` | Yes | The type of notification. For more information about notification types, refer to the Notifications API v1 Use Case Guide. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getSubscriptionById` operation. |
+| `errors` | `object[] \| null` | No | An unexpected condition occurred during the `getSubscriptionById` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  subscriptionId?: string | null,
+  payloadVersion?: string | null,
+  destinationId?: string | null,
+  processingDirective?: {
+    eventFilter?: {
+      aggregationSettings?: {
+        aggregationTimePeriod?: string | null
+      } | null,
+      marketplaceIds?: string[] | null,
+      orderChangeTypes?: string[] | null,
+      trackingIdentifier?: {
+        id?: string | null,
+        acsin?: string | null,
+        aftn?: string | null,
+        containerNumber?: string | null,
+        houseBillOfLadingNumber?: string | null,
+        proNumber?: string | null,
+        carrierTracking?: {
+          trackingNumber?: string | null,
+          carrierCode?: string | null
+        } | null
+      } | null,
+      eventFilterType?: string | null
+    } | null,
+    filterExpression?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscriptions
+
+`notifications.getSubscriptions`
+
+Returns information about subscriptions of the specified notification type. You can use this API to retrieve all subscriptions when multiple subscriptions exist for a notification type (for example, when using filter expressions). The operation returns all subscriptions for the caller's party. `payloadVersion` is an optional parameter. When you do not provide `payloadVersion`, the operation returns subscriptions across all payload versions. Query: notificationTypes (required), payloadVersion, pageSize, nextToken. Amazon allows getSubscriptions 1 call a second (burst 5).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.notifications.getSubscriptions({
+	notificationTypes: ['ANY_OFFER_CHANGED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationTypes` | `string[]` | Yes | A list of notification types to retrieve subscriptions for. Currently limited to a single notification type per request. For more information about notification types, refer to the Notifications API v1 Use Case Guide. |
+| `payloadVersion` | `string` | No | The version of the payload object to be used in the notification. |
+| `pageSize` | `number` | No | The maximum number of subscriptions to return per page. Minimum value is 30. Maximum value is 100. Default is 30. |
+| `nextToken` | `string` | No | A token to retrieve the next page of results. If this field is not empty in a response, pass its value in the next request to retrieve the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object \| null` | No | The payload for the `getSubscriptions` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `getSubscriptions` operation. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  subscriptions?: {
+    subscriptionId?: string | null,
+    payloadVersion?: string | null,
+    destinationId?: string | null,
+    processingDirective?: {
+      eventFilter?: {
+        aggregationSettings?: {
+          aggregationTimePeriod?: string | null
+        } | null,
+        marketplaceIds?: string[] | null,
+        orderChangeTypes?: string[] | null,
+        trackingIdentifier?: {
+          id?: string | null,
+          acsin?: string | null,
+          aftn?: string | null,
+          containerNumber?: string | null,
+          houseBillOfLadingNumber?: string | null,
+          proNumber?: string | null,
+          carrierTracking?: {
+            trackingNumber?: string | null,
+            carrierCode?: string | null
+          } | null
+        } | null,
+        eventFilterType?: string | null
+      } | null,
+      filterExpression?: string | null
+    } | null
+  }[] | null,
+  nextToken?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTestNotification
+
+`notifications.sendTestNotification`
+
+Sends a mock notification of the specified type to your SQS. Body: destinationId, testNotification. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Sends a mock notification to the app's SQS destination, as Amazon would a real one. Amazon allows sendTestNotification 1 call a second (burst 5).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.notifications.sendTestNotification({ notificationType: 'ANY_OFFER_CHANGED', destinationId: '3acafc7e-121b-1329-8ae8-1571be663aa2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationType` | `string` | Yes | The type of notification. For more information about notification types, refer to the Notifications API v1 Use Case Guide. |
+| `destinationId` | `string` | No | The identifier for the destination where notifications will be delivered. |
+| `testNotification` | `object` | No | The describer for the test notification that will be delivered. |
+
+<AccordionGroup>
+<Accordion title="testNotification full type">
+
+```text
+{
+  payloadVersion: string,
+  testScenario?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `any \| null` | No | The payload for the `sendTestNotification` operation. |
+| `errors` | `object[] \| null` | No | One or more unexpected errors occurred during the `sendTestNotification` operation. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

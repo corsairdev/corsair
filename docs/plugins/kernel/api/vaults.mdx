@@ -1,0 +1,4598 @@
+---
+title: "Kernel API: Vaults"
+sidebarTitle: "Vaults"
+description: "Kernel API reference for Vaults: 12 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`vaults.delete`
+
+Delete a vault and invalidate every item in it. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.vaults.delete({ id_or_name: 'my-vault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`vaults.get`
+
+Get a vault.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.vaults.get({ id_or_name: 'my-vault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Immutable name assigned when the vault is created. |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getEncryptionKey
+
+`vaults.getEncryptionKey`
+
+Get a vault's public key, for encrypting credential values in a browser before they are sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.vaults.getEncryptionKey({ id_or_name: 'my-vault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alg` | `string \| null` | No | JWE key management algorithm. |
+| `enc` | `string \| null` | No | JWE content encryption algorithm. |
+| `jwk` | `object \| null` | No | — |
+| `kid` | `string \| null` | No | Key ID. Set it as the kid protected header of every encrypted_value. |
+
+<AccordionGroup>
+<Accordion title="jwk full type">
+
+```text
+{
+  crv?: string | null,
+  kty?: string | null,
+  y?: string | null,
+  x?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items.delete
+
+`vaults.items.delete`
+
+Delete a vault item and invalidate its secret. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.vaults.items.delete({ id_or_name: 'my-vault', key: 'my-item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## items.events
+
+`vaults.items.events`
+
+List a vault item's audit events.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.vaults.items.events({ id_or_name: 'my-vault', key: 'my-item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `after` | `string` | No | Return events after this event ID. |
+| `include_deleted` | `boolean` | No | When true, also finds deleted items, and deleted vaults by ID only. `key` then also accepts an item ID, which takes precedence over a key with the same value; the lookup order is the item ID, then the live item with that key, then the most recently deleted one. `wait` is ignored for a deleted item or vault. |
+| `wait` | `number` | No | Long-poll for new events for up to this many seconds. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  browser_id?: string | null,
+  created_at?: string | null,
+  data?: {
+  } | null,
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## items.get
+
+`vaults.items.get`
+
+Get a vault item and the operations it currently offers (wait up to 60 s for a change).
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.vaults.items.get({ id_or_name: 'my-vault', key: 'my-item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `wait` | `number` | No | Hold for up to this many seconds while the item is pending authorization, approval, or credential collection. Return the current item when ready or when the wait elapses. This does not wait for edits to an already-ready credential; poll GET without wait and compare version to observe changes after collect. Managed auth credentials are created ready, so wait returns immediately. |
+| `expand` | `(payment_methods \| link_user_info \| link_shipping_addresses)[]` | No | Live fields advertised by `available_expansions` to include in `expanded`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  description?: string | null,
+  expanded?: {
+    link_shipping_addresses?: {
+      address?: {
+        administrative_area?: string | null | null,
+        country_code?: string | null | null,
+        dependent_locality?: string | null | null,
+        line_1?: string | null | null,
+        line_2?: string | null | null,
+        locality?: string | null | null,
+        name?: string | null | null,
+        postal_code?: string | null | null,
+        sorting_code?: string | null | null
+      } | null,
+      id?: string | null,
+      is_default?: boolean | null,
+      nickname?: string | null | null
+    }[] | null,
+    link_user_info?: {
+      address?: {
+        city?: string | null | null,
+        country?: string | null | null,
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        state?: string | null | null
+      } | null,
+      agent_wallet_spend_limits?: {
+        daily?: {
+          limit?: number | null | null,
+          remaining?: number | null | null,
+          used?: number | null
+        } | null,
+        per_transaction?: {
+          limit?: number | null | null
+        } | null,
+        thirty_day?: {
+          limit?: number | null | null,
+          remaining?: number | null | null,
+          used?: number | null
+        } | null
+      } | null,
+      agent_wallet_step_up?: {
+        action_url?: string | null | null,
+        status?: string | null
+      } | null,
+      default_spend_request_currency?: string | null,
+      eligible_for_balance?: boolean | null,
+      email?: string | null | null,
+      first_name?: string | null | null,
+      id?: string | null | null,
+      last_name?: string | null | null,
+      name?: string | null | null,
+      phone?: string | null | null
+    } | null,
+    payment_methods?: {
+      action?: {
+        capture_token?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      capabilities?: {
+        single_use_card?: {
+          eligible?: boolean | null,
+          reasons?: string[] | null
+        } | null
+      } | null,
+      display?: {
+        brand?: string | null,
+        label?: string | null,
+        last4?: string | null
+      } | null,
+      expires_at?: string | null,
+      id?: string | null,
+      is_default?: boolean | null,
+      issuer_reference?: string | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null,
+      type?: string | null,
+      valid_until?: string | null
+    }[] | null
+  } | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | {
+        provider_config?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        type?: string | null
+      } | null,
+      method?: string | null,
+      token_refresh?: string | null
+    } | null,
+    provider?: string | null
+  } | {
+    provider?: string | null,
+    provider_config?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user_id?: string | null
+  } | {
+    provider?: string | null
+  } | {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | null,
+      method?: string | null
+    } | null,
+    provider?: string | null
+  } | {
+    provider?: string | null,
+    provider_config?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  state?: {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null,
+    user_id?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      description?: string | null,
+      image_url?: string | null,
+      name?: string | null,
+      product_url?: string | null,
+      quantity?: number | null,
+      sku?: string | null,
+      totals?: {
+        amount?: number | null,
+        display_text?: string | null,
+        type?: string | null
+      }[] | null,
+      unit_amount?: number | null,
+      url?: string | null
+    }[] | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    metadata?: Record<string, string> | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    recurring?: {
+      interval?: string | null,
+      interval_count?: number | null
+    } | null,
+    totals?: {
+      amount?: number | null,
+      display_text?: string | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    card_id?: string | null,
+    checkout_origin?: string | null,
+    currency?: string | null,
+    discount?: number | null,
+    line_items?: {
+      amount?: number | null,
+      brand?: string | null,
+      image_url?: string | null,
+      options?: string | null,
+      quantity?: number | null,
+      title?: string | null,
+      unit_amount?: number | null
+    }[] | null,
+    merchant?: string | null,
+    provider?: string | null,
+    shipping?: number | null,
+    subtotal?: number | null,
+    tax?: number | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    currency?: string | null,
+    expires_at?: string | null,
+    merchant_category?: string | null,
+    merchant_category_code?: string | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    single_use_card?: {
+      billing_address?: {
+        city?: string | null,
+        country?: string | null,
+        line1?: string | null,
+        line2?: string | null,
+        postal_code?: string | null,
+        state?: string | null
+      } | null,
+      cvc?: string | null,
+      exp_month?: string | null,
+      exp_year?: string | null,
+      name?: string | null,
+      number?: string | null,
+      reference?: string | null
+    } | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      name?: string | null,
+      quantity?: number | null,
+      unit_amount?: number | null
+    }[] | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    totals?: {
+      amount?: number | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    card?: {
+      cvc_alias?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      last4?: string | null,
+      pan_alias?: string | null
+    } | null,
+    card_mode?: string | null,
+    currency?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    provider?: string | null,
+    wallet?: string | null
+  } | null,
+  state?: {
+    credential_type?: string | null,
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    aliases?: {
+      cvc?: string | null,
+      exp_month?: string | null,
+      exp_year?: string | null,
+      number?: string | null
+    } | null,
+    authorization?: {
+      actual_cents?: number | null,
+      amount?: string | null,
+      amount_authority?: string | null,
+      amount_cents?: number | null,
+      amount_verified?: boolean | null,
+      approval_url?: string | null,
+      browser_id?: string | null,
+      charged_amount_cents?: number | null,
+      charged_currency?: string | null,
+      charged_kind?: string | null,
+      created_at?: string | null,
+      currency?: string | null,
+      expected_cents?: number | null,
+      expires_at?: string | null,
+      id?: string | null,
+      merchant?: string | null,
+      psp?: string | null,
+      psp_error_code?: string | null,
+      reason?: string | null,
+      replay_attempted?: boolean | null,
+      replay_delivered?: boolean | null,
+      replay_status?: number | null,
+      status?: string | null
+    } | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    preparation?: {
+      approval_url?: string | null,
+      browser_id?: string | null,
+      created_at?: string | null,
+      environment?: string | null,
+      expires_at?: string | null,
+      id?: string | null,
+      merchant_origin?: string | null,
+      psp?: string | null,
+      status?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    funding_status?: string | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    source?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      description?: string | null,
+      image_url?: string | null,
+      name?: string | null,
+      product_url?: string | null,
+      quantity?: number | null,
+      sku?: string | null,
+      totals?: {
+        amount?: number | null,
+        display_text?: string | null,
+        type?: string | null
+      }[] | null,
+      unit_amount?: number | null,
+      url?: string | null
+    }[] | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    metadata?: Record<string, string> | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    recurring?: {
+      interval?: string | null,
+      interval_count?: number | null
+    } | null,
+    totals?: {
+      amount?: number | null,
+      display_text?: string | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    currency?: string | null,
+    merchant_category?: string | null,
+    merchant_category_code?: string | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    wallet?: string | null
+  } | null,
+  state?: {
+    credential_type?: string | null,
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    funding_status?: string | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    source?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | null,
+      method?: string | null
+    } | null,
+    provider?: string | null
+  } | null,
+  state?: {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    expires_at?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    access_request_reference?: string | null,
+    instructions?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    description?: string | null,
+    fields?: {
+      label?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      sensitive?: boolean | null,
+      type?: string | null
+    }[] | null,
+    provider?: string | null
+  } | {
+    access_token_expires_at?: string | null,
+    account?: string | null,
+    provider?: string | null,
+    requests?: {
+      entries?: {
+        id?: string | null,
+        keywords?: string[] | null,
+        parameters?: {
+          website?: string | null
+        } | null,
+        reason?: string | null,
+        type?: string | null
+      }[] | null,
+      goal?: string | null,
+      version?: number | null
+    } | null
+  } | {
+    connection_id?: string | null,
+    description?: string | null,
+    provider?: string | null
+  } | null,
+  state?: {
+    fields?: Record<string, {
+      has_value?: boolean | null,
+      value?: string | null
+    }> | null,
+    provider?: string | null,
+    status?: string | null
+  } | {
+    access_request?: {
+      createdAt?: string | null,
+      entries?: {
+        id?: string | null,
+        keywords?: string[] | null,
+        parameters?: {
+          website?: string | null
+        } | null,
+        reason?: string | null,
+        type?: string | null
+      }[] | null,
+      goal?: string | null,
+      granted_count?: number | null,
+      has_autofill_token?: boolean | null,
+      id?: string | null,
+      identity?: string | null,
+      path?: string | null,
+      request?: {
+        entries?: {
+          id?: string | null,
+          keywords?: string[] | null,
+          parameters?: {
+            website?: string | null
+          } | null,
+          reason?: string | null,
+          type?: string | null
+        }[] | null,
+        goal?: string | null,
+        version?: number | null
+      } | null,
+      resolved?: {
+        entryId?: string | null,
+        reference?: string | null
+      }[] | null,
+      state?: string | null
+    } | null,
+    access_request_id?: string | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    fields?: Record<string, {
+      type?: string | null
+    }> | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## items.list
+
+`vaults.items.list`
+
+List a vault's items (no secret values).
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.vaults.items.list({ id_or_name: 'my-vault' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    action?: {
+      name?: string | null,
+      url?: string | null
+    } | {
+      name?: string | null,
+      url?: string | null
+    } | {
+      connect_url?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | {
+      name?: string | null,
+      url?: string | null
+    } | {
+      name?: string | null
+    } | {
+      name?: string | null
+    } | {
+      name?: string | null
+    } | {
+      name?: string | null
+    } | {
+      capture_token?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    available_expansions?: {
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    available_operations?: {
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    created_at?: string | null,
+    description?: string | null,
+    expanded?: {
+      link_shipping_addresses?: {
+        address?: {
+          administrative_area?: string | null | null,
+          country_code?: string | null | null,
+          dependent_locality?: string | null | null,
+          line_1?: string | null | null,
+          line_2?: string | null | null,
+          locality?: string | null | null,
+          name?: string | null | null,
+          postal_code?: string | null | null,
+          sorting_code?: string | null | null
+        } | null,
+        id?: string | null,
+        is_default?: boolean | null,
+        nickname?: string | null | null
+      }[] | null,
+      link_user_info?: {
+        address?: {
+          city?: string | null | null,
+          country?: string | null | null,
+          line1?: string | null | null,
+          line2?: string | null | null,
+          postal_code?: string | null | null,
+          state?: string | null | null
+        } | null,
+        agent_wallet_spend_limits?: {
+          daily?: {
+            limit?: number | null | null,
+            remaining?: number | null | null,
+            used?: number | null
+          } | null,
+          per_transaction?: {
+            limit?: number | null | null
+          } | null,
+          thirty_day?: {
+            limit?: number | null | null,
+            remaining?: number | null | null,
+            used?: number | null
+          } | null
+        } | null,
+        agent_wallet_step_up?: {
+          action_url?: string | null | null,
+          status?: string | null
+        } | null,
+        default_spend_request_currency?: string | null,
+        eligible_for_balance?: boolean | null,
+        email?: string | null | null,
+        first_name?: string | null | null,
+        id?: string | null | null,
+        last_name?: string | null | null,
+        name?: string | null | null,
+        phone?: string | null | null
+      } | null,
+      payment_methods?: {
+        action?: {
+          capture_token?: string | null,
+          name?: string | null,
+          url?: string | null
+        } | null,
+        capabilities?: {
+          single_use_card?: {
+            eligible?: boolean | null,
+            reasons?: string[] | null
+          } | null
+        } | null,
+        display?: {
+          brand?: string | null,
+          label?: string | null,
+          last4?: string | null
+        } | null,
+        expires_at?: string | null,
+        id?: string | null,
+        is_default?: boolean | null,
+        issuer_reference?: string | null,
+        provider?: string | null,
+        status?: string | null,
+        status_reason?: string | null,
+        type?: string | null,
+        valid_until?: string | null
+      }[] | null
+    } | null,
+    expires_at?: string | null,
+    id?: string | null,
+    key?: string | null,
+    spec?: {
+      authorization?: {
+        client?: {
+          type?: string | null
+        } | {
+          provider_config?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          type?: string | null
+        } | null,
+        method?: string | null,
+        token_refresh?: string | null
+      } | null,
+      provider?: string | null
+    } | {
+      provider?: string | null,
+      provider_config?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      user_id?: string | null
+    } | {
+      provider?: string | null
+    } | {
+      authorization?: {
+        client?: {
+          type?: string | null
+        } | null,
+        method?: string | null
+      } | null,
+      provider?: string | null
+    } | {
+      provider?: string | null,
+      provider_config?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    state?: {
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | {
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null,
+      user_id?: string | null
+    } | {
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | {
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | {
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | {
+    action?: {
+      name?: string | null,
+      url?: string | null
+    } | {
+      name?: string | null,
+      url?: string | null
+    } | {
+      connect_url?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | {
+      name?: string | null,
+      url?: string | null
+    } | {
+      name?: string | null
+    } | {
+      name?: string | null
+    } | {
+      name?: string | null
+    } | {
+      name?: string | null
+    } | {
+      capture_token?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    available_expansions?: {
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    available_operations?: {
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    created_at?: string | null,
+    expires_at?: string | null,
+    id?: string | null,
+    key?: string | null,
+    spec?: {
+      amount?: number | null,
+      context?: string | null,
+      currency?: string | null,
+      line_items?: {
+        description?: string | null,
+        image_url?: string | null,
+        name?: string | null,
+        product_url?: string | null,
+        quantity?: number | null,
+        sku?: string | null,
+        totals?: {
+          amount?: number | null,
+          display_text?: string | null,
+          type?: string | null
+        }[] | null,
+        unit_amount?: number | null,
+        url?: string | null
+      }[] | null,
+      merchant_name?: string | null,
+      merchant_url?: string | null,
+      metadata?: Record<string, string> | null,
+      payment_method_id?: string | null,
+      provider?: string | null,
+      recurring?: {
+        interval?: string | null,
+        interval_count?: number | null
+      } | null,
+      totals?: {
+        amount?: number | null,
+        display_text?: string | null,
+        type?: string | null
+      }[] | null,
+      wallet?: string | null
+    } | {
+      amount?: number | null,
+      card_id?: string | null,
+      checkout_origin?: string | null,
+      currency?: string | null,
+      discount?: number | null,
+      line_items?: {
+        amount?: number | null,
+        brand?: string | null,
+        image_url?: string | null,
+        options?: string | null,
+        quantity?: number | null,
+        title?: string | null,
+        unit_amount?: number | null
+      }[] | null,
+      merchant?: string | null,
+      provider?: string | null,
+      shipping?: number | null,
+      subtotal?: number | null,
+      tax?: number | null,
+      wallet?: string | null
+    } | {
+      amount?: number | null,
+      currency?: string | null,
+      expires_at?: string | null,
+      merchant_category?: string | null,
+      merchant_category_code?: string | null,
+      merchant_country?: string | null,
+      merchant_name?: string | null,
+      merchant_url?: string | null,
+      payment_method_id?: string | null,
+      provider?: string | null,
+      single_use_card?: {
+        billing_address?: {
+          city?: string | null,
+          country?: string | null,
+          line1?: string | null,
+          line2?: string | null,
+          postal_code?: string | null,
+          state?: string | null
+        } | null,
+        cvc?: string | null,
+        exp_month?: string | null,
+        exp_year?: string | null,
+        name?: string | null,
+        number?: string | null,
+        reference?: string | null
+      } | null,
+      wallet?: string | null
+    } | {
+      amount?: number | null,
+      context?: string | null,
+      currency?: string | null,
+      line_items?: {
+        name?: string | null,
+        quantity?: number | null,
+        unit_amount?: number | null
+      }[] | null,
+      merchant_country?: string | null,
+      merchant_name?: string | null,
+      merchant_url?: string | null,
+      payment_method_id?: string | null,
+      provider?: string | null,
+      totals?: {
+        amount?: number | null,
+        type?: string | null
+      }[] | null,
+      wallet?: string | null
+    } | {
+      amount?: number | null,
+      card?: {
+        cvc_alias?: string | null,
+        exp_month?: number | null,
+        exp_year?: number | null,
+        last4?: string | null,
+        pan_alias?: string | null
+      } | null,
+      card_mode?: string | null,
+      currency?: string | null,
+      merchant_name?: string | null,
+      merchant_url?: string | null,
+      provider?: string | null,
+      wallet?: string | null
+    } | null,
+    state?: {
+      credential_type?: string | null,
+      domains?: string[] | null,
+      masks?: {
+        brand?: string | null,
+        last4?: string | null,
+        token_last4?: string | null
+      } | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | {
+      aliases?: {
+        cvc?: string | null,
+        exp_month?: string | null,
+        exp_year?: string | null,
+        number?: string | null
+      } | null,
+      authorization?: {
+        actual_cents?: number | null,
+        amount?: string | null,
+        amount_authority?: string | null,
+        amount_cents?: number | null,
+        amount_verified?: boolean | null,
+        approval_url?: string | null,
+        browser_id?: string | null,
+        charged_amount_cents?: number | null,
+        charged_currency?: string | null,
+        charged_kind?: string | null,
+        created_at?: string | null,
+        currency?: string | null,
+        expected_cents?: number | null,
+        expires_at?: string | null,
+        id?: string | null,
+        merchant?: string | null,
+        psp?: string | null,
+        psp_error_code?: string | null,
+        reason?: string | null,
+        replay_attempted?: boolean | null,
+        replay_delivered?: boolean | null,
+        replay_status?: number | null,
+        status?: string | null
+      } | null,
+      masks?: {
+        brand?: string | null,
+        last4?: string | null,
+        token_last4?: string | null
+      } | null,
+      preparation?: {
+        approval_url?: string | null,
+        browser_id?: string | null,
+        created_at?: string | null,
+        environment?: string | null,
+        expires_at?: string | null,
+        id?: string | null,
+        merchant_origin?: string | null,
+        psp?: string | null,
+        status?: string | null
+      } | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | {
+      domains?: string[] | null,
+      funding_status?: string | null,
+      masks?: {
+        brand?: string | null,
+        last4?: string | null,
+        token_last4?: string | null
+      } | null,
+      payment_method_id?: string | null,
+      provider?: string | null,
+      source?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | {
+      domains?: string[] | null,
+      masks?: {
+        brand?: string | null,
+        last4?: string | null,
+        token_last4?: string | null
+      } | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | {
+      domains?: string[] | null,
+      masks?: {
+        brand?: string | null,
+        last4?: string | null,
+        token_last4?: string | null
+      } | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | {
+    action?: {
+      name?: string | null,
+      url?: string | null
+    } | {
+      name?: string | null,
+      url?: string | null
+    } | {
+      connect_url?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | {
+      name?: string | null,
+      url?: string | null
+    } | {
+      name?: string | null
+    } | {
+      name?: string | null
+    } | {
+      name?: string | null
+    } | {
+      name?: string | null
+    } | {
+      capture_token?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    available_expansions?: {
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    available_operations?: {
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    created_at?: string | null,
+    expires_at?: string | null,
+    id?: string | null,
+    key?: string | null,
+    spec?: {
+      amount?: number | null,
+      context?: string | null,
+      currency?: string | null,
+      line_items?: {
+        description?: string | null,
+        image_url?: string | null,
+        name?: string | null,
+        product_url?: string | null,
+        quantity?: number | null,
+        sku?: string | null,
+        totals?: {
+          amount?: number | null,
+          display_text?: string | null,
+          type?: string | null
+        }[] | null,
+        unit_amount?: number | null,
+        url?: string | null
+      }[] | null,
+      merchant_name?: string | null,
+      merchant_url?: string | null,
+      metadata?: Record<string, string> | null,
+      payment_method_id?: string | null,
+      provider?: string | null,
+      recurring?: {
+        interval?: string | null,
+        interval_count?: number | null
+      } | null,
+      totals?: {
+        amount?: number | null,
+        display_text?: string | null,
+        type?: string | null
+      }[] | null,
+      wallet?: string | null
+    } | {
+      amount?: number | null,
+      currency?: string | null,
+      merchant_category?: string | null,
+      merchant_category_code?: string | null,
+      merchant_country?: string | null,
+      merchant_name?: string | null,
+      merchant_url?: string | null,
+      payment_method_id?: string | null,
+      provider?: string | null,
+      wallet?: string | null
+    } | null,
+    state?: {
+      credential_type?: string | null,
+      domains?: string[] | null,
+      masks?: {
+        brand?: string | null,
+        last4?: string | null,
+        token_last4?: string | null
+      } | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | {
+      domains?: string[] | null,
+      funding_status?: string | null,
+      masks?: {
+        brand?: string | null,
+        last4?: string | null,
+        token_last4?: string | null
+      } | null,
+      payment_method_id?: string | null,
+      provider?: string | null,
+      source?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | {
+    action?: {
+      connect_url?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    available_expansions?: {
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    available_operations?: {
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    created_at?: string | null,
+    expires_at?: string | null,
+    id?: string | null,
+    key?: string | null,
+    spec?: {
+      authorization?: {
+        client?: {
+          type?: string | null
+        } | null,
+        method?: string | null
+      } | null,
+      provider?: string | null
+    } | null,
+    state?: {
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | null,
+    type?: string | null,
+    updated_at?: string | null
+  } | {
+    action?: {
+      expires_at?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | {
+      access_request_reference?: string | null,
+      instructions?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    available_expansions?: {
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    available_operations?: {
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    created_at?: string | null,
+    id?: string | null,
+    key?: string | null,
+    spec?: {
+      description?: string | null,
+      fields?: {
+        label?: string | null,
+        name?: string | null,
+        required?: boolean | null,
+        sensitive?: boolean | null,
+        type?: string | null
+      }[] | null,
+      provider?: string | null
+    } | {
+      access_token_expires_at?: string | null,
+      account?: string | null,
+      provider?: string | null,
+      requests?: {
+        entries?: {
+          id?: string | null,
+          keywords?: string[] | null,
+          parameters?: {
+            website?: string | null
+          } | null,
+          reason?: string | null,
+          type?: string | null
+        }[] | null,
+        goal?: string | null,
+        version?: number | null
+      } | null
+    } | {
+      connection_id?: string | null,
+      description?: string | null,
+      provider?: string | null
+    } | null,
+    state?: {
+      fields?: Record<string, {
+        has_value?: boolean | null,
+        value?: string | null
+      }> | null,
+      provider?: string | null,
+      status?: string | null
+    } | {
+      access_request?: {
+        createdAt?: string | null,
+        entries?: {
+          id?: string | null,
+          keywords?: string[] | null,
+          parameters?: {
+            website?: string | null
+          } | null,
+          reason?: string | null,
+          type?: string | null
+        }[] | null,
+        goal?: string | null,
+        granted_count?: number | null,
+        has_autofill_token?: boolean | null,
+        id?: string | null,
+        identity?: string | null,
+        path?: string | null,
+        request?: {
+          entries?: {
+            id?: string | null,
+            keywords?: string[] | null,
+            parameters?: {
+              website?: string | null
+            } | null,
+            reason?: string | null,
+            type?: string | null
+          }[] | null,
+          goal?: string | null,
+          version?: number | null
+        } | null,
+        resolved?: {
+          entryId?: string | null,
+          reference?: string | null
+        }[] | null,
+        state?: string | null
+      } | null,
+      access_request_id?: string | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | {
+      fields?: Record<string, {
+        type?: string | null
+      }> | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null
+    } | null,
+    type?: string | null,
+    updated_at?: string | null,
+    version?: number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## items.performOperation
+
+`vaults.items.performOperation`
+
+Run an operation a vault item offers, such as fill, authorize, confirm_transaction or add_payment_method. Some move money or use a card: confirm with the person first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.vaults.items.performOperation({ id_or_name: 'my-vault', key: 'my-item', type: 'authorize' });
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id_or_name: string,
+  key: string
+}& (
+  {
+    browser_id?: string,
+    page_url?: string,
+    type: authorize
+  } | {
+    type: restart_verification
+  } | {
+    amount: number,
+    currency: string,
+    failure_code?: string,
+    occurred_at: string,
+    order_id?: string,
+    order_url?: string,
+    status: APPROVED | DECLINED | PENDING | ERROR | CANCELLED,
+    transaction_type: PURCHASE | AUTHORIZATION | CAPTURE | REFUND | REVERSAL | VERIFICATION | CHARGEBACK | FRAUD,
+    type: confirm_transaction
+  } | {
+    type: collect
+  } | {
+    checkout: {
+      browser_id: string,
+      environment: production | sandbox | shared,
+      merchant_origin: string,
+      psp?: square | braintree | worldpay | bambora | mercado_pago | adyen
+    },
+    type: prepare_checkout
+  } | {
+    browser_id: string,
+    fields?: {
+      field: string,
+      format?: MM/YY | MM/YYYY,
+      selector: string
+    }[],
+    page_url?: string,
+    timeout_ms?: number,
+    type: fill
+  } | {
+    browser_id: string,
+    field?: string,
+    type: arm_passkey
+  } | {
+    browser_id: string,
+    field?: string,
+    type: register_passkey
+  } | {
+    browser_id: string,
+    field?: string,
+    type: disarm_passkey
+  } | {
+    goal?: string,
+    keywords?: string[],
+    reason?: string,
+    type: 1pw_create_access_request
+  } | {
+    timeout_seconds?: number,
+    type: 1pw_access_request_status
+  } | {
+    browser_id: string,
+    entry_id?: string,
+    page_url: string,
+    target_id?: string,
+    timeout_ms?: number,
+    type: 1pw_fill
+  } | {
+    type: 1pw_recover
+  } | {
+    type: 1pw_disconnect
+  } | {
+    access_token: string,
+    access_token_expires_at?: string,
+    type: 1pw_update_access_token
+  } | {
+    access_token: string,
+    type: update_access_token
+  } | {
+    bindings: {
+      field: string,
+      format?: string,
+      input_path: string
+    }[],
+    browser_id: string,
+    input: {
+    },
+    page_url: string,
+    timeout_sec?: number,
+    tool_ref: string,
+    type: webmcp_invoke
+  } | {
+    enrollment?: hosted | server,
+    type: add_payment_method
+  } | {
+    payment_method_id: string,
+    type: remove_payment_method
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  description?: string | null,
+  expanded?: {
+    link_shipping_addresses?: {
+      address?: {
+        administrative_area?: string | null | null,
+        country_code?: string | null | null,
+        dependent_locality?: string | null | null,
+        line_1?: string | null | null,
+        line_2?: string | null | null,
+        locality?: string | null | null,
+        name?: string | null | null,
+        postal_code?: string | null | null,
+        sorting_code?: string | null | null
+      } | null,
+      id?: string | null,
+      is_default?: boolean | null,
+      nickname?: string | null | null
+    }[] | null,
+    link_user_info?: {
+      address?: {
+        city?: string | null | null,
+        country?: string | null | null,
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        state?: string | null | null
+      } | null,
+      agent_wallet_spend_limits?: {
+        daily?: {
+          limit?: number | null | null,
+          remaining?: number | null | null,
+          used?: number | null
+        } | null,
+        per_transaction?: {
+          limit?: number | null | null
+        } | null,
+        thirty_day?: {
+          limit?: number | null | null,
+          remaining?: number | null | null,
+          used?: number | null
+        } | null
+      } | null,
+      agent_wallet_step_up?: {
+        action_url?: string | null | null,
+        status?: string | null
+      } | null,
+      default_spend_request_currency?: string | null,
+      eligible_for_balance?: boolean | null,
+      email?: string | null | null,
+      first_name?: string | null | null,
+      id?: string | null | null,
+      last_name?: string | null | null,
+      name?: string | null | null,
+      phone?: string | null | null
+    } | null,
+    payment_methods?: {
+      action?: {
+        capture_token?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      capabilities?: {
+        single_use_card?: {
+          eligible?: boolean | null,
+          reasons?: string[] | null
+        } | null
+      } | null,
+      display?: {
+        brand?: string | null,
+        label?: string | null,
+        last4?: string | null
+      } | null,
+      expires_at?: string | null,
+      id?: string | null,
+      is_default?: boolean | null,
+      issuer_reference?: string | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null,
+      type?: string | null,
+      valid_until?: string | null
+    }[] | null
+  } | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | {
+        provider_config?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        type?: string | null
+      } | null,
+      method?: string | null,
+      token_refresh?: string | null
+    } | null,
+    provider?: string | null
+  } | {
+    provider?: string | null,
+    provider_config?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user_id?: string | null
+  } | {
+    provider?: string | null
+  } | {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | null,
+      method?: string | null
+    } | null,
+    provider?: string | null
+  } | {
+    provider?: string | null,
+    provider_config?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  state?: {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null,
+    user_id?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      description?: string | null,
+      image_url?: string | null,
+      name?: string | null,
+      product_url?: string | null,
+      quantity?: number | null,
+      sku?: string | null,
+      totals?: {
+        amount?: number | null,
+        display_text?: string | null,
+        type?: string | null
+      }[] | null,
+      unit_amount?: number | null,
+      url?: string | null
+    }[] | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    metadata?: Record<string, string> | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    recurring?: {
+      interval?: string | null,
+      interval_count?: number | null
+    } | null,
+    totals?: {
+      amount?: number | null,
+      display_text?: string | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    card_id?: string | null,
+    checkout_origin?: string | null,
+    currency?: string | null,
+    discount?: number | null,
+    line_items?: {
+      amount?: number | null,
+      brand?: string | null,
+      image_url?: string | null,
+      options?: string | null,
+      quantity?: number | null,
+      title?: string | null,
+      unit_amount?: number | null
+    }[] | null,
+    merchant?: string | null,
+    provider?: string | null,
+    shipping?: number | null,
+    subtotal?: number | null,
+    tax?: number | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    currency?: string | null,
+    expires_at?: string | null,
+    merchant_category?: string | null,
+    merchant_category_code?: string | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    single_use_card?: {
+      billing_address?: {
+        city?: string | null,
+        country?: string | null,
+        line1?: string | null,
+        line2?: string | null,
+        postal_code?: string | null,
+        state?: string | null
+      } | null,
+      cvc?: string | null,
+      exp_month?: string | null,
+      exp_year?: string | null,
+      name?: string | null,
+      number?: string | null,
+      reference?: string | null
+    } | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      name?: string | null,
+      quantity?: number | null,
+      unit_amount?: number | null
+    }[] | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    totals?: {
+      amount?: number | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    card?: {
+      cvc_alias?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      last4?: string | null,
+      pan_alias?: string | null
+    } | null,
+    card_mode?: string | null,
+    currency?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    provider?: string | null,
+    wallet?: string | null
+  } | null,
+  state?: {
+    credential_type?: string | null,
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    aliases?: {
+      cvc?: string | null,
+      exp_month?: string | null,
+      exp_year?: string | null,
+      number?: string | null
+    } | null,
+    authorization?: {
+      actual_cents?: number | null,
+      amount?: string | null,
+      amount_authority?: string | null,
+      amount_cents?: number | null,
+      amount_verified?: boolean | null,
+      approval_url?: string | null,
+      browser_id?: string | null,
+      charged_amount_cents?: number | null,
+      charged_currency?: string | null,
+      charged_kind?: string | null,
+      created_at?: string | null,
+      currency?: string | null,
+      expected_cents?: number | null,
+      expires_at?: string | null,
+      id?: string | null,
+      merchant?: string | null,
+      psp?: string | null,
+      psp_error_code?: string | null,
+      reason?: string | null,
+      replay_attempted?: boolean | null,
+      replay_delivered?: boolean | null,
+      replay_status?: number | null,
+      status?: string | null
+    } | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    preparation?: {
+      approval_url?: string | null,
+      browser_id?: string | null,
+      created_at?: string | null,
+      environment?: string | null,
+      expires_at?: string | null,
+      id?: string | null,
+      merchant_origin?: string | null,
+      psp?: string | null,
+      status?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    funding_status?: string | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    source?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      description?: string | null,
+      image_url?: string | null,
+      name?: string | null,
+      product_url?: string | null,
+      quantity?: number | null,
+      sku?: string | null,
+      totals?: {
+        amount?: number | null,
+        display_text?: string | null,
+        type?: string | null
+      }[] | null,
+      unit_amount?: number | null,
+      url?: string | null
+    }[] | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    metadata?: Record<string, string> | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    recurring?: {
+      interval?: string | null,
+      interval_count?: number | null
+    } | null,
+    totals?: {
+      amount?: number | null,
+      display_text?: string | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    currency?: string | null,
+    merchant_category?: string | null,
+    merchant_category_code?: string | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    wallet?: string | null
+  } | null,
+  state?: {
+    credential_type?: string | null,
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    funding_status?: string | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    source?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | null,
+      method?: string | null
+    } | null,
+    provider?: string | null
+  } | null,
+  state?: {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    expires_at?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    access_request_reference?: string | null,
+    instructions?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    description?: string | null,
+    fields?: {
+      label?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      sensitive?: boolean | null,
+      type?: string | null
+    }[] | null,
+    provider?: string | null
+  } | {
+    access_token_expires_at?: string | null,
+    account?: string | null,
+    provider?: string | null,
+    requests?: {
+      entries?: {
+        id?: string | null,
+        keywords?: string[] | null,
+        parameters?: {
+          website?: string | null
+        } | null,
+        reason?: string | null,
+        type?: string | null
+      }[] | null,
+      goal?: string | null,
+      version?: number | null
+    } | null
+  } | {
+    connection_id?: string | null,
+    description?: string | null,
+    provider?: string | null
+  } | null,
+  state?: {
+    fields?: Record<string, {
+      has_value?: boolean | null,
+      value?: string | null
+    }> | null,
+    provider?: string | null,
+    status?: string | null
+  } | {
+    access_request?: {
+      createdAt?: string | null,
+      entries?: {
+        id?: string | null,
+        keywords?: string[] | null,
+        parameters?: {
+          website?: string | null
+        } | null,
+        reason?: string | null,
+        type?: string | null
+      }[] | null,
+      goal?: string | null,
+      granted_count?: number | null,
+      has_autofill_token?: boolean | null,
+      id?: string | null,
+      identity?: string | null,
+      path?: string | null,
+      request?: {
+        entries?: {
+          id?: string | null,
+          keywords?: string[] | null,
+          parameters?: {
+            website?: string | null
+          } | null,
+          reason?: string | null,
+          type?: string | null
+        }[] | null,
+        goal?: string | null,
+        version?: number | null
+      } | null,
+      resolved?: {
+        entryId?: string | null,
+        reference?: string | null
+      }[] | null,
+      state?: string | null
+    } | null,
+    access_request_id?: string | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    fields?: Record<string, {
+      type?: string | null
+    }> | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null,
+  version?: number | null
+} | {
+  fields?: {
+    error_code?: string | null,
+    index?: number | null,
+    status?: string | null
+  }[] | null,
+  status?: string | null,
+  type?: string | null
+} | {
+  rp_id?: string | null,
+  status?: string | null,
+  type?: string | null
+} | {
+  error_code?: string | null,
+  status?: string | null,
+  type?: string | null
+} | {
+  error_text?: string | null,
+  invocation_id?: string | null,
+  output?: any | null,
+  status?: string | null,
+  type?: string | null
+} | {
+  payment_method?: {
+    action?: {
+      capture_token?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    capabilities?: {
+      single_use_card?: {
+        eligible?: boolean | null,
+        reasons?: string[] | null
+      } | null
+    } | null,
+    display?: {
+      brand?: string | null,
+      label?: string | null,
+      last4?: string | null
+    } | null,
+    expires_at?: string | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    issuer_reference?: string | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null,
+    type?: string | null,
+    valid_until?: string | null
+  } | null,
+  type?: string | null
+} | {
+  payment_method_id?: string | null,
+  status?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## items.update
+
+`vaults.items.update`
+
+Update a vault item's card specification or credential values.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.vaults.items.update({
+	id_or_name: 'my-vault',
+	key: 'my-item',
+	spec: {
+		provider: 'link',
+		wallet: 'example',
+		payment_method_id: 'example',
+		amount: 1,
+		currency: 'exa',
+		merchant_name: 'example',
+		merchant_url: 'example',
+		context: 'examplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+	},
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id_or_name: string,
+  key: string
+}& (
+  {
+    spec: {
+      amount: number,
+      context: string,
+      currency: string,
+      line_items?: {
+        description?: string,
+        image_url?: string,
+        name: string,
+        product_url?: string,
+        quantity?: number,
+        sku?: string,
+        totals?: {
+          amount: number,
+          display_text: string,
+          type: string
+        }[],
+        unit_amount?: number,
+        url?: string
+      }[],
+      merchant_name: string,
+      merchant_url: string,
+      metadata?: Record<string, string>,
+      payment_method_id: string,
+      provider: link,
+      recurring?: {
+        interval: day | week | month | year,
+        interval_count?: number
+      },
+      totals?: {
+        amount: number,
+        display_text: string,
+        type: string
+      }[],
+      wallet: string
+    } | {
+      amount: number,
+      card_id?: string,
+      checkout_origin?: string,
+      currency: string,
+      discount?: number,
+      line_items?: {
+        amount?: number,
+        brand?: string,
+        image_url?: string,
+        options?: string,
+        quantity: number,
+        title: string,
+        unit_amount?: number
+      }[],
+      merchant: string,
+      provider: agentcard,
+      shipping?: number,
+      subtotal?: number,
+      tax?: number,
+      wallet: string
+    } | {
+      amount: number,
+      currency: string,
+      expires_at?: string,
+      merchant_category?: string,
+      merchant_category_code?: string,
+      merchant_country?: string,
+      merchant_name: string,
+      merchant_url: string,
+      payment_method_id?: string,
+      provider: kernel,
+      single_use_card?: {
+        billing_address?: {
+          city?: string,
+          country?: string,
+          line1?: string,
+          line2?: string,
+          postal_code?: string,
+          state?: string
+        },
+        cvc: string,
+        exp_month: string,
+        exp_year: string,
+        name?: string,
+        number: string,
+        reference?: string
+      },
+      wallet: string
+    } | {
+      amount: number,
+      context: string,
+      currency: string,
+      line_items?: {
+        name: string,
+        quantity: number,
+        unit_amount: number
+      }[],
+      merchant_country?: string,
+      merchant_name: string,
+      merchant_url: string,
+      payment_method_id?: string,
+      provider: shop_pay,
+      totals: {
+        amount: number,
+        type: string
+      }[],
+      wallet: string
+    } | {
+      amount: number,
+      card?: {
+        cvc_alias: string,
+        exp_month?: number,
+        exp_year?: number,
+        last4?: string,
+        pan_alias?: string
+      },
+      card_mode?: full | cvc_only,
+      currency: string,
+      merchant_name: string,
+      merchant_url: string,
+      provider: vgs,
+      wallet: string
+    },
+    type?: card
+  } | {
+    spec: {
+      amount: number,
+      context: string,
+      currency: string,
+      line_items?: {
+        description?: string,
+        image_url?: string,
+        name: string,
+        product_url?: string,
+        quantity?: number,
+        sku?: string,
+        totals?: {
+          amount: number,
+          display_text: string,
+          type: string
+        }[],
+        unit_amount?: number,
+        url?: string
+      }[],
+      merchant_name: string,
+      merchant_url: string,
+      metadata?: Record<string, string>,
+      payment_method_id: string,
+      provider: link,
+      recurring?: {
+        interval: day | week | month | year,
+        interval_count?: number
+      },
+      totals?: {
+        amount: number,
+        display_text: string,
+        type: string
+      }[],
+      wallet: string
+    } | {
+      amount: number,
+      currency: string,
+      merchant_category?: string,
+      merchant_category_code?: string,
+      merchant_country?: string,
+      merchant_name: string,
+      merchant_url: string,
+      payment_method_id: string,
+      provider: kernel,
+      wallet: string
+    },
+    type: payment_request
+  } | {
+    expected_item_id?: string,
+    spec: {
+      add_fields?: {
+        label?: string,
+        name: string,
+        required?: boolean,
+        sensitive?: boolean,
+        type: text | email | password | totp | passkey
+      }[],
+      description?: string,
+      fields?: Record<string, {
+        encrypted_value?: string,
+        value?: string | null
+      }>,
+      remove_fields?: string[]
+    },
+    type: credential,
+    version: number
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  description?: string | null,
+  expanded?: {
+    link_shipping_addresses?: {
+      address?: {
+        administrative_area?: string | null | null,
+        country_code?: string | null | null,
+        dependent_locality?: string | null | null,
+        line_1?: string | null | null,
+        line_2?: string | null | null,
+        locality?: string | null | null,
+        name?: string | null | null,
+        postal_code?: string | null | null,
+        sorting_code?: string | null | null
+      } | null,
+      id?: string | null,
+      is_default?: boolean | null,
+      nickname?: string | null | null
+    }[] | null,
+    link_user_info?: {
+      address?: {
+        city?: string | null | null,
+        country?: string | null | null,
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        state?: string | null | null
+      } | null,
+      agent_wallet_spend_limits?: {
+        daily?: {
+          limit?: number | null | null,
+          remaining?: number | null | null,
+          used?: number | null
+        } | null,
+        per_transaction?: {
+          limit?: number | null | null
+        } | null,
+        thirty_day?: {
+          limit?: number | null | null,
+          remaining?: number | null | null,
+          used?: number | null
+        } | null
+      } | null,
+      agent_wallet_step_up?: {
+        action_url?: string | null | null,
+        status?: string | null
+      } | null,
+      default_spend_request_currency?: string | null,
+      eligible_for_balance?: boolean | null,
+      email?: string | null | null,
+      first_name?: string | null | null,
+      id?: string | null | null,
+      last_name?: string | null | null,
+      name?: string | null | null,
+      phone?: string | null | null
+    } | null,
+    payment_methods?: {
+      action?: {
+        capture_token?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      capabilities?: {
+        single_use_card?: {
+          eligible?: boolean | null,
+          reasons?: string[] | null
+        } | null
+      } | null,
+      display?: {
+        brand?: string | null,
+        label?: string | null,
+        last4?: string | null
+      } | null,
+      expires_at?: string | null,
+      id?: string | null,
+      is_default?: boolean | null,
+      issuer_reference?: string | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null,
+      type?: string | null,
+      valid_until?: string | null
+    }[] | null
+  } | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | {
+        provider_config?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        type?: string | null
+      } | null,
+      method?: string | null,
+      token_refresh?: string | null
+    } | null,
+    provider?: string | null
+  } | {
+    provider?: string | null,
+    provider_config?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user_id?: string | null
+  } | {
+    provider?: string | null
+  } | {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | null,
+      method?: string | null
+    } | null,
+    provider?: string | null
+  } | {
+    provider?: string | null,
+    provider_config?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  state?: {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null,
+    user_id?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      description?: string | null,
+      image_url?: string | null,
+      name?: string | null,
+      product_url?: string | null,
+      quantity?: number | null,
+      sku?: string | null,
+      totals?: {
+        amount?: number | null,
+        display_text?: string | null,
+        type?: string | null
+      }[] | null,
+      unit_amount?: number | null,
+      url?: string | null
+    }[] | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    metadata?: Record<string, string> | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    recurring?: {
+      interval?: string | null,
+      interval_count?: number | null
+    } | null,
+    totals?: {
+      amount?: number | null,
+      display_text?: string | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    card_id?: string | null,
+    checkout_origin?: string | null,
+    currency?: string | null,
+    discount?: number | null,
+    line_items?: {
+      amount?: number | null,
+      brand?: string | null,
+      image_url?: string | null,
+      options?: string | null,
+      quantity?: number | null,
+      title?: string | null,
+      unit_amount?: number | null
+    }[] | null,
+    merchant?: string | null,
+    provider?: string | null,
+    shipping?: number | null,
+    subtotal?: number | null,
+    tax?: number | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    currency?: string | null,
+    expires_at?: string | null,
+    merchant_category?: string | null,
+    merchant_category_code?: string | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    single_use_card?: {
+      billing_address?: {
+        city?: string | null,
+        country?: string | null,
+        line1?: string | null,
+        line2?: string | null,
+        postal_code?: string | null,
+        state?: string | null
+      } | null,
+      cvc?: string | null,
+      exp_month?: string | null,
+      exp_year?: string | null,
+      name?: string | null,
+      number?: string | null,
+      reference?: string | null
+    } | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      name?: string | null,
+      quantity?: number | null,
+      unit_amount?: number | null
+    }[] | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    totals?: {
+      amount?: number | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    card?: {
+      cvc_alias?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      last4?: string | null,
+      pan_alias?: string | null
+    } | null,
+    card_mode?: string | null,
+    currency?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    provider?: string | null,
+    wallet?: string | null
+  } | null,
+  state?: {
+    credential_type?: string | null,
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    aliases?: {
+      cvc?: string | null,
+      exp_month?: string | null,
+      exp_year?: string | null,
+      number?: string | null
+    } | null,
+    authorization?: {
+      actual_cents?: number | null,
+      amount?: string | null,
+      amount_authority?: string | null,
+      amount_cents?: number | null,
+      amount_verified?: boolean | null,
+      approval_url?: string | null,
+      browser_id?: string | null,
+      charged_amount_cents?: number | null,
+      charged_currency?: string | null,
+      charged_kind?: string | null,
+      created_at?: string | null,
+      currency?: string | null,
+      expected_cents?: number | null,
+      expires_at?: string | null,
+      id?: string | null,
+      merchant?: string | null,
+      psp?: string | null,
+      psp_error_code?: string | null,
+      reason?: string | null,
+      replay_attempted?: boolean | null,
+      replay_delivered?: boolean | null,
+      replay_status?: number | null,
+      status?: string | null
+    } | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    preparation?: {
+      approval_url?: string | null,
+      browser_id?: string | null,
+      created_at?: string | null,
+      environment?: string | null,
+      expires_at?: string | null,
+      id?: string | null,
+      merchant_origin?: string | null,
+      psp?: string | null,
+      status?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    funding_status?: string | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    source?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      description?: string | null,
+      image_url?: string | null,
+      name?: string | null,
+      product_url?: string | null,
+      quantity?: number | null,
+      sku?: string | null,
+      totals?: {
+        amount?: number | null,
+        display_text?: string | null,
+        type?: string | null
+      }[] | null,
+      unit_amount?: number | null,
+      url?: string | null
+    }[] | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    metadata?: Record<string, string> | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    recurring?: {
+      interval?: string | null,
+      interval_count?: number | null
+    } | null,
+    totals?: {
+      amount?: number | null,
+      display_text?: string | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    currency?: string | null,
+    merchant_category?: string | null,
+    merchant_category_code?: string | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    wallet?: string | null
+  } | null,
+  state?: {
+    credential_type?: string | null,
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    funding_status?: string | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    source?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | null,
+      method?: string | null
+    } | null,
+    provider?: string | null
+  } | null,
+  state?: {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    expires_at?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    access_request_reference?: string | null,
+    instructions?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    description?: string | null,
+    fields?: {
+      label?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      sensitive?: boolean | null,
+      type?: string | null
+    }[] | null,
+    provider?: string | null
+  } | {
+    access_token_expires_at?: string | null,
+    account?: string | null,
+    provider?: string | null,
+    requests?: {
+      entries?: {
+        id?: string | null,
+        keywords?: string[] | null,
+        parameters?: {
+          website?: string | null
+        } | null,
+        reason?: string | null,
+        type?: string | null
+      }[] | null,
+      goal?: string | null,
+      version?: number | null
+    } | null
+  } | {
+    connection_id?: string | null,
+    description?: string | null,
+    provider?: string | null
+  } | null,
+  state?: {
+    fields?: Record<string, {
+      has_value?: boolean | null,
+      value?: string | null
+    }> | null,
+    provider?: string | null,
+    status?: string | null
+  } | {
+    access_request?: {
+      createdAt?: string | null,
+      entries?: {
+        id?: string | null,
+        keywords?: string[] | null,
+        parameters?: {
+          website?: string | null
+        } | null,
+        reason?: string | null,
+        type?: string | null
+      }[] | null,
+      goal?: string | null,
+      granted_count?: number | null,
+      has_autofill_token?: boolean | null,
+      id?: string | null,
+      identity?: string | null,
+      path?: string | null,
+      request?: {
+        entries?: {
+          id?: string | null,
+          keywords?: string[] | null,
+          parameters?: {
+            website?: string | null
+          } | null,
+          reason?: string | null,
+          type?: string | null
+        }[] | null,
+        goal?: string | null,
+        version?: number | null
+      } | null,
+      resolved?: {
+        entryId?: string | null,
+        reference?: string | null
+      }[] | null,
+      state?: string | null
+    } | null,
+    access_request_id?: string | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    fields?: Record<string, {
+      type?: string | null
+    }> | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## items.upsert
+
+`vaults.items.upsert`
+
+Create a vault item (card, credential, wallet or payment request) under a key, or get the identical existing one.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.vaults.items.upsert({
+	id_or_name: 'my-vault',
+	key: 'team-wallet',
+	type: 'wallet',
+	spec: { provider: 'kernel' },
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id_or_name: string,
+  key: string
+}& (
+  {
+    spec: {
+      authorization: {
+        client: {
+          type: kernel_managed
+        },
+        method: oauth
+      } | {
+        client: {
+          provider_config: {
+            id?: string,
+            name?: string
+          },
+          type: customer_managed
+        },
+        method: oauth,
+        token_refresh?: kernel | customer,
+        tokens: {
+          access_token: string,
+          refresh_token?: string
+        }
+      },
+      provider: link
+    } | {
+      provider: agentcard,
+      provider_config?: {
+        id?: string,
+        name?: string
+      },
+      user_id?: string
+    } | {
+      provider: kernel
+    } | {
+      authorization: {
+        client: {
+          type: kernel_managed
+        },
+        method: oauth
+      },
+      provider: shop_pay
+    } | {
+      provider: vgs,
+      provider_config: {
+        id?: string,
+        name?: string
+      }
+    },
+    type: wallet
+  } | {
+    spec: {
+      amount: number,
+      context: string,
+      currency: string,
+      line_items?: {
+        description?: string,
+        image_url?: string,
+        name: string,
+        product_url?: string,
+        quantity?: number,
+        sku?: string,
+        totals?: {
+          amount: number,
+          display_text: string,
+          type: string
+        }[],
+        unit_amount?: number,
+        url?: string
+      }[],
+      merchant_name: string,
+      merchant_url: string,
+      metadata?: Record<string, string>,
+      payment_method_id: string,
+      provider: link,
+      recurring?: {
+        interval: day | week | month | year,
+        interval_count?: number
+      },
+      totals?: {
+        amount: number,
+        display_text: string,
+        type: string
+      }[],
+      wallet: string
+    } | {
+      amount: number,
+      card_id?: string,
+      checkout_origin?: string,
+      currency: string,
+      discount?: number,
+      line_items?: {
+        amount?: number,
+        brand?: string,
+        image_url?: string,
+        options?: string,
+        quantity: number,
+        title: string,
+        unit_amount?: number
+      }[],
+      merchant: string,
+      provider: agentcard,
+      shipping?: number,
+      subtotal?: number,
+      tax?: number,
+      wallet: string
+    } | {
+      amount: number,
+      currency: string,
+      expires_at?: string,
+      merchant_category?: string,
+      merchant_category_code?: string,
+      merchant_country?: string,
+      merchant_name: string,
+      merchant_url: string,
+      payment_method_id?: string,
+      provider: kernel,
+      single_use_card?: {
+        billing_address?: {
+          city?: string,
+          country?: string,
+          line1?: string,
+          line2?: string,
+          postal_code?: string,
+          state?: string
+        },
+        cvc: string,
+        exp_month: string,
+        exp_year: string,
+        name?: string,
+        number: string,
+        reference?: string
+      },
+      wallet: string
+    } | {
+      amount: number,
+      context: string,
+      currency: string,
+      line_items?: {
+        name: string,
+        quantity: number,
+        unit_amount: number
+      }[],
+      merchant_country?: string,
+      merchant_name: string,
+      merchant_url: string,
+      payment_method_id?: string,
+      provider: shop_pay,
+      totals: {
+        amount: number,
+        type: string
+      }[],
+      wallet: string
+    } | {
+      amount: number,
+      card?: {
+        cvc_alias: string,
+        exp_month?: number,
+        exp_year?: number,
+        last4?: string,
+        pan_alias?: string
+      },
+      card_mode?: full | cvc_only,
+      currency: string,
+      merchant_name: string,
+      merchant_url: string,
+      provider: vgs,
+      wallet: string
+    },
+    type: card
+  } | {
+    spec: {
+      amount: number,
+      context: string,
+      currency: string,
+      line_items?: {
+        description?: string,
+        image_url?: string,
+        name: string,
+        product_url?: string,
+        quantity?: number,
+        sku?: string,
+        totals?: {
+          amount: number,
+          display_text: string,
+          type: string
+        }[],
+        unit_amount?: number,
+        url?: string
+      }[],
+      merchant_name: string,
+      merchant_url: string,
+      metadata?: Record<string, string>,
+      payment_method_id: string,
+      provider: link,
+      recurring?: {
+        interval: day | week | month | year,
+        interval_count?: number
+      },
+      totals?: {
+        amount: number,
+        display_text: string,
+        type: string
+      }[],
+      wallet: string
+    } | {
+      amount: number,
+      currency: string,
+      merchant_category?: string,
+      merchant_category_code?: string,
+      merchant_country?: string,
+      merchant_name: string,
+      merchant_url: string,
+      payment_method_id: string,
+      provider: kernel,
+      wallet: string
+    },
+    type: payment_request
+  } | {
+    spec: {
+      authorization: {
+        client: {
+          type: kernel_managed
+        },
+        method: oauth
+      },
+      provider: 1password
+    },
+    type: credential_account
+  } | {
+    spec: {
+      description?: string,
+      fields: {
+        encrypted_value?: string,
+        label?: string,
+        name: string,
+        required?: boolean,
+        sensitive?: boolean,
+        type: text | email | password | totp | passkey,
+        value?: string
+      }[],
+      provider: kernel
+    } | {
+      access_request_id?: string,
+      access_token?: string,
+      access_token_expires_at?: string,
+      account?: string,
+      integration_key?: string,
+      provider: 1password,
+      requests?: {
+        entries: {
+          id?: string,
+          keywords?: string[],
+          parameters: {
+            website: string
+          },
+          reason?: string,
+          type: string
+        }[],
+        goal?: string,
+        version: number
+      },
+      resolved?: {
+        entryId?: string,
+        reference: string
+      }[],
+      website?: string
+    } | {
+      connection_id: string,
+      description?: string,
+      provider: managed_auth
+    },
+    type: credential
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  description?: string | null,
+  expanded?: {
+    link_shipping_addresses?: {
+      address?: {
+        administrative_area?: string | null | null,
+        country_code?: string | null | null,
+        dependent_locality?: string | null | null,
+        line_1?: string | null | null,
+        line_2?: string | null | null,
+        locality?: string | null | null,
+        name?: string | null | null,
+        postal_code?: string | null | null,
+        sorting_code?: string | null | null
+      } | null,
+      id?: string | null,
+      is_default?: boolean | null,
+      nickname?: string | null | null
+    }[] | null,
+    link_user_info?: {
+      address?: {
+        city?: string | null | null,
+        country?: string | null | null,
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        state?: string | null | null
+      } | null,
+      agent_wallet_spend_limits?: {
+        daily?: {
+          limit?: number | null | null,
+          remaining?: number | null | null,
+          used?: number | null
+        } | null,
+        per_transaction?: {
+          limit?: number | null | null
+        } | null,
+        thirty_day?: {
+          limit?: number | null | null,
+          remaining?: number | null | null,
+          used?: number | null
+        } | null
+      } | null,
+      agent_wallet_step_up?: {
+        action_url?: string | null | null,
+        status?: string | null
+      } | null,
+      default_spend_request_currency?: string | null,
+      eligible_for_balance?: boolean | null,
+      email?: string | null | null,
+      first_name?: string | null | null,
+      id?: string | null | null,
+      last_name?: string | null | null,
+      name?: string | null | null,
+      phone?: string | null | null
+    } | null,
+    payment_methods?: {
+      action?: {
+        capture_token?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      capabilities?: {
+        single_use_card?: {
+          eligible?: boolean | null,
+          reasons?: string[] | null
+        } | null
+      } | null,
+      display?: {
+        brand?: string | null,
+        label?: string | null,
+        last4?: string | null
+      } | null,
+      expires_at?: string | null,
+      id?: string | null,
+      is_default?: boolean | null,
+      issuer_reference?: string | null,
+      provider?: string | null,
+      status?: string | null,
+      status_reason?: string | null,
+      type?: string | null,
+      valid_until?: string | null
+    }[] | null
+  } | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | {
+        provider_config?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        type?: string | null
+      } | null,
+      method?: string | null,
+      token_refresh?: string | null
+    } | null,
+    provider?: string | null
+  } | {
+    provider?: string | null,
+    provider_config?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user_id?: string | null
+  } | {
+    provider?: string | null
+  } | {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | null,
+      method?: string | null
+    } | null,
+    provider?: string | null
+  } | {
+    provider?: string | null,
+    provider_config?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  state?: {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null,
+    user_id?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      description?: string | null,
+      image_url?: string | null,
+      name?: string | null,
+      product_url?: string | null,
+      quantity?: number | null,
+      sku?: string | null,
+      totals?: {
+        amount?: number | null,
+        display_text?: string | null,
+        type?: string | null
+      }[] | null,
+      unit_amount?: number | null,
+      url?: string | null
+    }[] | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    metadata?: Record<string, string> | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    recurring?: {
+      interval?: string | null,
+      interval_count?: number | null
+    } | null,
+    totals?: {
+      amount?: number | null,
+      display_text?: string | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    card_id?: string | null,
+    checkout_origin?: string | null,
+    currency?: string | null,
+    discount?: number | null,
+    line_items?: {
+      amount?: number | null,
+      brand?: string | null,
+      image_url?: string | null,
+      options?: string | null,
+      quantity?: number | null,
+      title?: string | null,
+      unit_amount?: number | null
+    }[] | null,
+    merchant?: string | null,
+    provider?: string | null,
+    shipping?: number | null,
+    subtotal?: number | null,
+    tax?: number | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    currency?: string | null,
+    expires_at?: string | null,
+    merchant_category?: string | null,
+    merchant_category_code?: string | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    single_use_card?: {
+      billing_address?: {
+        city?: string | null,
+        country?: string | null,
+        line1?: string | null,
+        line2?: string | null,
+        postal_code?: string | null,
+        state?: string | null
+      } | null,
+      cvc?: string | null,
+      exp_month?: string | null,
+      exp_year?: string | null,
+      name?: string | null,
+      number?: string | null,
+      reference?: string | null
+    } | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      name?: string | null,
+      quantity?: number | null,
+      unit_amount?: number | null
+    }[] | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    totals?: {
+      amount?: number | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    card?: {
+      cvc_alias?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      last4?: string | null,
+      pan_alias?: string | null
+    } | null,
+    card_mode?: string | null,
+    currency?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    provider?: string | null,
+    wallet?: string | null
+  } | null,
+  state?: {
+    credential_type?: string | null,
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    aliases?: {
+      cvc?: string | null,
+      exp_month?: string | null,
+      exp_year?: string | null,
+      number?: string | null
+    } | null,
+    authorization?: {
+      actual_cents?: number | null,
+      amount?: string | null,
+      amount_authority?: string | null,
+      amount_cents?: number | null,
+      amount_verified?: boolean | null,
+      approval_url?: string | null,
+      browser_id?: string | null,
+      charged_amount_cents?: number | null,
+      charged_currency?: string | null,
+      charged_kind?: string | null,
+      created_at?: string | null,
+      currency?: string | null,
+      expected_cents?: number | null,
+      expires_at?: string | null,
+      id?: string | null,
+      merchant?: string | null,
+      psp?: string | null,
+      psp_error_code?: string | null,
+      reason?: string | null,
+      replay_attempted?: boolean | null,
+      replay_delivered?: boolean | null,
+      replay_status?: number | null,
+      status?: string | null
+    } | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    preparation?: {
+      approval_url?: string | null,
+      browser_id?: string | null,
+      created_at?: string | null,
+      environment?: string | null,
+      expires_at?: string | null,
+      id?: string | null,
+      merchant_origin?: string | null,
+      psp?: string | null,
+      status?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    funding_status?: string | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    source?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null,
+    url?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    name?: string | null
+  } | {
+    capture_token?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    amount?: number | null,
+    context?: string | null,
+    currency?: string | null,
+    line_items?: {
+      description?: string | null,
+      image_url?: string | null,
+      name?: string | null,
+      product_url?: string | null,
+      quantity?: number | null,
+      sku?: string | null,
+      totals?: {
+        amount?: number | null,
+        display_text?: string | null,
+        type?: string | null
+      }[] | null,
+      unit_amount?: number | null,
+      url?: string | null
+    }[] | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    metadata?: Record<string, string> | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    recurring?: {
+      interval?: string | null,
+      interval_count?: number | null
+    } | null,
+    totals?: {
+      amount?: number | null,
+      display_text?: string | null,
+      type?: string | null
+    }[] | null,
+    wallet?: string | null
+  } | {
+    amount?: number | null,
+    currency?: string | null,
+    merchant_category?: string | null,
+    merchant_category_code?: string | null,
+    merchant_country?: string | null,
+    merchant_name?: string | null,
+    merchant_url?: string | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    wallet?: string | null
+  } | null,
+  state?: {
+    credential_type?: string | null,
+    domains?: string[] | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    domains?: string[] | null,
+    funding_status?: string | null,
+    masks?: {
+      brand?: string | null,
+      last4?: string | null,
+      token_last4?: string | null
+    } | null,
+    payment_method_id?: string | null,
+    provider?: string | null,
+    source?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    connect_url?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    authorization?: {
+      client?: {
+        type?: string | null
+      } | null,
+      method?: string | null
+    } | null,
+    provider?: string | null
+  } | null,
+  state?: {
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null
+} | {
+  action?: {
+    expires_at?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | {
+    access_request_reference?: string | null,
+    instructions?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  available_expansions?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  available_operations?: {
+    description?: string | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  id?: string | null,
+  key?: string | null,
+  spec?: {
+    description?: string | null,
+    fields?: {
+      label?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      sensitive?: boolean | null,
+      type?: string | null
+    }[] | null,
+    provider?: string | null
+  } | {
+    access_token_expires_at?: string | null,
+    account?: string | null,
+    provider?: string | null,
+    requests?: {
+      entries?: {
+        id?: string | null,
+        keywords?: string[] | null,
+        parameters?: {
+          website?: string | null
+        } | null,
+        reason?: string | null,
+        type?: string | null
+      }[] | null,
+      goal?: string | null,
+      version?: number | null
+    } | null
+  } | {
+    connection_id?: string | null,
+    description?: string | null,
+    provider?: string | null
+  } | null,
+  state?: {
+    fields?: Record<string, {
+      has_value?: boolean | null,
+      value?: string | null
+    }> | null,
+    provider?: string | null,
+    status?: string | null
+  } | {
+    access_request?: {
+      createdAt?: string | null,
+      entries?: {
+        id?: string | null,
+        keywords?: string[] | null,
+        parameters?: {
+          website?: string | null
+        } | null,
+        reason?: string | null,
+        type?: string | null
+      }[] | null,
+      goal?: string | null,
+      granted_count?: number | null,
+      has_autofill_token?: boolean | null,
+      id?: string | null,
+      identity?: string | null,
+      path?: string | null,
+      request?: {
+        entries?: {
+          id?: string | null,
+          keywords?: string[] | null,
+          parameters?: {
+            website?: string | null
+          } | null,
+          reason?: string | null,
+          type?: string | null
+        }[] | null,
+        goal?: string | null,
+        version?: number | null
+      } | null,
+      resolved?: {
+        entryId?: string | null,
+        reference?: string | null
+      }[] | null,
+      state?: string | null
+    } | null,
+    access_request_id?: string | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | {
+    fields?: Record<string, {
+      type?: string | null
+    }> | null,
+    provider?: string | null,
+    status?: string | null,
+    status_reason?: string | null
+  } | null,
+  type?: string | null,
+  updated_at?: string | null,
+  version?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`vaults.list`
+
+List vaults in the project.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.vaults.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `query` | `string` | No | Case-insensitive substring match against vault name. IDs match by exact value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`vaults.upsert`
+
+Create a vault (a project-scoped store of secrets, cards and credentials for browsers to use), or get the existing one with that name.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.vaults.upsert({ name: 'my-name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Immutable name used to create or retrieve the vault. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Immutable name assigned when the vault is created. |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

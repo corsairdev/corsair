@@ -1,0 +1,3325 @@
+---
+title: "ConfigCat API: Change Requests"
+sidebarTitle: "Change Requests"
+description: "ConfigCat API reference for Change Requests: 16 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`changeRequests.apply`
+
+Applies a change request: its proposed flag changes go live in the environment. On a product without required approvals an unapproved request applied at once (live check 2026-12-08).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.changeRequests.apply({ changeRequestId: 7713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approve
+
+`changeRequests.approve`
+
+Adds your approval to the Change Request. The creator cannot approve their own: ConfigCat answers 400 "You cannot approve your own change request." (live check 2026-12-08).
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.changeRequests.approve({ changeRequestId: 7713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## claimOwnership
+
+`changeRequests.claimOwnership`
+
+Claims ownership of the Change Request.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.changeRequests.claimOwnership({ changeRequestId: 7713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## close
+
+`changeRequests.close`
+
+Closes the Change Request without applying it.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.changeRequests.close({ changeRequestId: 7713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## comments.create
+
+`changeRequests.comments.create`
+
+Adds a new comment to the Change Request.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.changeRequests.comments.create({ changeRequestId: 7713, body: 'Approved for the Thursday release.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+| `body` | `string` | Yes | The comment body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestCommentId` | `number \| null` | No | Identifier of the Change Request comment. |
+| `body` | `string \| null` | No | Body content of the comment. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the comment was created. |
+| `userEmail` | `string \| null` | No | Email of the user who created the comment. |
+| `userFullName` | `string \| null` | No | Full name of the user who created the comment. |
+| `editedAt` | `string \| null \| null` | No | Optional UTC date and time when the comment was last edited. |
+
+
+
+---
+
+## comments.delete
+
+`changeRequests.comments.delete`
+
+Deletes a Change Request comment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.changeRequests.comments.delete({ commentId: 40211 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `number` | Yes | The identifier of the Change Request comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## comments.update
+
+`changeRequests.comments.update`
+
+Updates an existing Change Request comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.changeRequests.comments.update({ commentId: 40211, body: 'Approved for the Thursday release.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `number` | Yes | The identifier of the Change Request comment. |
+| `body` | `string` | Yes | The updated comment body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestCommentId` | `number \| null` | No | Identifier of the Change Request comment. |
+| `body` | `string \| null` | No | Body content of the comment. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the comment was created. |
+| `userEmail` | `string \| null` | No | Email of the user who created the comment. |
+| `userFullName` | `string \| null` | No | Full name of the user who created the comment. |
+| `editedAt` | `string \| null \| null` | No | Optional UTC date and time when the comment was last edited. |
+
+
+
+---
+
+## create
+
+`changeRequests.create`
+
+Creates a new Change Request for the specified Config and Environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.changeRequests.create({
+	configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6',
+	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
+	title: 'Turn on the checkout redesign in production',
+	reason: 'Approved in the release review',
+	sendNotificationsToApprovers: false,
+	proposedChanges: [{
+		proposedChange: {
+			settingId: 482193,
+			defaultValue: { boolValue: true },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `title` | `string` | Yes | The title of the Change Request. |
+| `reason` | `string \| null` | No | The optional notes describing the purpose of the Change Request. This will appear in the Audit Log (in the Notes section when you expand the corresponding entry) upon applying the change request. |
+| `applyAt` | `string \| null` | No | The optional UTC date and time when the scheduled Change Request should be applied automatically. |
+| `bypassApproval` | `boolean` | No | When true, bypasses required approval checks for scheduled changes. |
+| `sendNotificationsToApprovers` | `boolean` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+| `proposedChanges` | `object[]` | No | The list of models describing the proposed changes to the Settings included in the new Change Request. |
+
+<AccordionGroup>
+<Accordion title="proposedChanges full type">
+
+```text
+{
+  proposedChange: {
+    defaultValue: {
+      boolValue?: boolean | null,
+      stringValue?: string | null,
+      intValue?: number | null,
+      doubleValue?: number | null,
+      predefinedVariationId?: string | null
+    },
+    targetingRules?: {
+      conditions?: {
+        userCondition?: {
+          comparisonAttribute: string,
+          comparator: isOneOf | isNotOneOf | containsAnyOf | doesNotContainAnyOf | semVerIsOneOf | semVerIsNotOneOf | semVerLess | semVerLessOrEquals | semVerGreater | semVerGreaterOrEquals | numberEquals | numberDoesNotEqual | numberLess | numberLessOrEquals | numberGreater | numberGreaterOrEquals | sensitiveIsOneOf | sensitiveIsNotOneOf | dateTimeBefore | dateTimeAfter | sensitiveTextEquals | sensitiveTextDoesNotEqual | sensitiveTextStartsWithAnyOf | sensitiveTextNotStartsWithAnyOf | sensitiveTextEndsWithAnyOf | sensitiveTextNotEndsWithAnyOf | sensitiveArrayContainsAnyOf | sensitiveArrayDoesNotContainAnyOf | textEquals | textDoesNotEqual | textStartsWithAnyOf | textNotStartsWithAnyOf | textEndsWithAnyOf | textNotEndsWithAnyOf | arrayContainsAnyOf | arrayDoesNotContainAnyOf,
+          comparisonValue: {
+            stringValue?: string | null,
+            doubleValue?: number | null,
+            listValue?: {
+              value: string,
+              hint?: string | null
+            }[] | null
+          }
+        } | null,
+        segmentCondition?: {
+          segmentId: string,
+          comparator: isIn | isNotIn
+        } | null,
+        prerequisiteFlagCondition?: {
+          prerequisiteSettingId: number,
+          comparator: equals | doesNotEqual,
+          prerequisiteComparisonValue: {
+            boolValue?: boolean | null,
+            stringValue?: string | null,
+            intValue?: number | null,
+            doubleValue?: number | null,
+            predefinedVariationId?: string | null
+          }
+        } | null
+      }[] | null,
+      percentageOptions?: {
+        percentage: number,
+        value: {
+          boolValue?: boolean | null,
+          stringValue?: string | null,
+          intValue?: number | null,
+          doubleValue?: number | null,
+          predefinedVariationId?: string | null
+        }
+      }[] | null,
+      value?: {
+        boolValue?: boolean | null,
+        stringValue?: string | null,
+        intValue?: number | null,
+        doubleValue?: number | null,
+        predefinedVariationId?: string | null
+      } | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null,
+    settingId?: number,
+    latestVersionId?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`changeRequests.get`
+
+Returns the details of a specific Change Request.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.changeRequests.get({ changeRequestId: 7713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`changeRequests.list`
+
+Returns Change Requests of a Product with optional filtering and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.changeRequests.list({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+| `configId` | `string` | No | Filter Change Requests by Config identifier. |
+| `environmentId` | `string` | No | Filter Change Requests by Environment identifier. |
+| `settingId` | `number` | No | Filter Change Requests by Setting identifier. |
+| `changeRequestStatusFilter` | `(open \| applied \| closed)[]` | No | Filter Change Requests by status values. |
+| `scheduleFilter` | `nonScheduled \| scheduled` | No | Filters Change Requests by whether they are scheduled. |
+| `approveRequiredFilter` | `approveNotRequired \| approveRequired` | No | Filters Change Requests by whether approval is required. |
+| `needsAttentionFilter` | `notNeedsAttention \| needsAttention` | No | Filters Change Requests by whether they need attention. |
+| `pageNumber` | `number` | No | Page number (min: 1, max: 1000000). |
+| `pageSize` | `number` | No | Page size (min: 1, max: 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequests` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="changeRequests full type">
+
+```text
+{
+  paging?: {
+    currentPage?: number | null,
+    totalPages?: number | null,
+    pageSize?: number | null,
+    totalCount?: number | null,
+    hasPrevious?: boolean | null,
+    hasNext?: boolean | null
+  } | null,
+  data?: {
+    changeRequestId?: number | null,
+    changeRequestStatus?: string | null,
+    needsAttention?: boolean | null,
+    title?: string | null,
+    reason?: string | null | null,
+    applyAt?: string | null | null,
+    createdAt?: string | null,
+    creatorUserEmail?: string | null,
+    creatorUserFullName?: string | null,
+    creatorUserId?: string | null | null,
+    affectedSettingKeys?: string[] | null,
+    commentCount?: number | null,
+    approved?: boolean | null,
+    conflictCount?: number | null,
+    bypassApproval?: boolean | null,
+    appliedAt?: string | null | null,
+    appliedByUserId?: string | null | null,
+    appliedByUserEmail?: string | null | null,
+    appliedByUserFullName?: string | null | null,
+    closedAt?: string | null | null,
+    closedByUserId?: string | null | null,
+    closedByUserEmail?: string | null | null,
+    closedByUserFullName?: string | null | null,
+    sendNotificationsToApprovers?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## proposedChanges.delete
+
+`changeRequests.proposedChanges.delete`
+
+Removes a setting from a Change Request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.changeRequests.proposedChanges.delete({ changeRequestId: 7713, settingId: 482193 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+| `settingId` | `number` | Yes | The identifier of the Setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## proposedChanges.list
+
+`changeRequests.proposedChanges.list`
+
+Returns the proposed changes to the Settings included in a Change Request.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.changeRequests.proposedChanges.list({ changeRequestId: 7713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+| `settingId` | `number` | No | The optional identifier of the Setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
+| `proposedChanges` | `object[] \| null` | No | Collection of evaluation formulas for each Setting included in the Change Request. |
+
+<AccordionGroup>
+<Accordion title="featureFlagLimitations full type">
+
+```text
+{
+  maxPercentageOptionCount?: number | null,
+  maxTargetingRuleCount?: number | null,
+  maxComparisonValueLength?: number | null,
+  maxComparisonValueListLength?: number | null,
+  maxComparisonValueListItemLength?: number | null,
+  maxStringFlagValueLength?: number | null,
+  maxConditionPerTargetingRuleCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="proposedChanges full type">
+
+```text
+{
+  lastVersionId?: string | null,
+  defaultValue?: {
+    boolValue?: boolean | null | null,
+    stringValue?: string | null | null,
+    intValue?: number | null | null,
+    doubleValue?: number | null | null,
+    predefinedVariationId?: string | null | null
+  } | null,
+  targetingRules?: {
+    conditions?: {
+      userCondition?: {
+        comparisonAttribute?: string | null,
+        comparator?: string | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null
+      } | null | null,
+      segmentCondition?: {
+        segmentId?: string | null,
+        comparator?: string | null
+      } | null | null,
+      prerequisiteFlagCondition?: {
+        prerequisiteSettingId?: number | null,
+        comparator?: string | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null
+      } | null | null
+    }[] | null,
+    percentageOptions?: {
+      percentage?: number | null,
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null
+    }[] | null,
+    value?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null | null
+  }[] | null,
+  setting?: {
+    settingId?: number | null,
+    key?: string | null,
+    name?: string | null,
+    hint?: string | null | null,
+    settingType?: string | null,
+    isJson?: boolean | null,
+    order?: number | null,
+    createdAt?: string | null | null,
+    creatorEmail?: string | null | null,
+    creatorFullName?: string | null | null,
+    predefinedVariations?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null
+      } | null,
+      name?: string | null | null,
+      hint?: string | null | null,
+      predefinedVariationId?: string | null
+    }[] | null,
+    isWatching?: boolean | null
+  } | null,
+  updatedAt?: string | null | null,
+  percentageEvaluationAttribute?: string | null | null,
+  lastUpdaterUserEmail?: string | null | null,
+  lastUpdaterUserFullName?: string | null | null,
+  integrationLinks?: {
+    key?: string | null,
+    description?: string | null | null,
+    integrationLinkType?: string | null,
+    url?: string | null | null
+  }[] | null,
+  settingTags?: {
+    settingTagId?: number | null,
+    tagId?: number | null,
+    name?: string | null,
+    color?: string | null | null
+  }[] | null,
+  settingIdsWherePrerequisite?: number[] | null,
+  changeRequestCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## proposedChanges.replace
+
+`changeRequests.proposedChanges.replace`
+
+Updates the proposed changes to the Settings included in a Change Request.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.changeRequests.proposedChanges.replace({
+	changeRequestId: 7713,
+	proposedChanges: [{
+		settingId: 482193,
+		defaultValue: { boolValue: true },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+| `settingId` | `number` | No | The optional identifier of the Setting. |
+| `proposedChanges` | `object[]` | No | The setting values to update on the Change Request. |
+| `forced` | `boolean` | No | When true, skips conflict (LatestVersionId) checking. |
+
+<AccordionGroup>
+<Accordion title="proposedChanges full type">
+
+```text
+{
+  defaultValue: {
+    boolValue?: boolean | null,
+    stringValue?: string | null,
+    intValue?: number | null,
+    doubleValue?: number | null,
+    predefinedVariationId?: string | null
+  },
+  targetingRules?: {
+    conditions?: {
+      userCondition?: {
+        comparisonAttribute: string,
+        comparator: isOneOf | isNotOneOf | containsAnyOf | doesNotContainAnyOf | semVerIsOneOf | semVerIsNotOneOf | semVerLess | semVerLessOrEquals | semVerGreater | semVerGreaterOrEquals | numberEquals | numberDoesNotEqual | numberLess | numberLessOrEquals | numberGreater | numberGreaterOrEquals | sensitiveIsOneOf | sensitiveIsNotOneOf | dateTimeBefore | dateTimeAfter | sensitiveTextEquals | sensitiveTextDoesNotEqual | sensitiveTextStartsWithAnyOf | sensitiveTextNotStartsWithAnyOf | sensitiveTextEndsWithAnyOf | sensitiveTextNotEndsWithAnyOf | sensitiveArrayContainsAnyOf | sensitiveArrayDoesNotContainAnyOf | textEquals | textDoesNotEqual | textStartsWithAnyOf | textNotStartsWithAnyOf | textEndsWithAnyOf | textNotEndsWithAnyOf | arrayContainsAnyOf | arrayDoesNotContainAnyOf,
+        comparisonValue: {
+          stringValue?: string | null,
+          doubleValue?: number | null,
+          listValue?: {
+            value: string,
+            hint?: string | null
+          }[] | null
+        }
+      } | null,
+      segmentCondition?: {
+        segmentId: string,
+        comparator: isIn | isNotIn
+      } | null,
+      prerequisiteFlagCondition?: {
+        prerequisiteSettingId: number,
+        comparator: equals | doesNotEqual,
+        prerequisiteComparisonValue: {
+          boolValue?: boolean | null,
+          stringValue?: string | null,
+          intValue?: number | null,
+          doubleValue?: number | null,
+          predefinedVariationId?: string | null
+        }
+      } | null
+    }[] | null,
+    percentageOptions?: {
+      percentage: number,
+      value: {
+        boolValue?: boolean | null,
+        stringValue?: string | null,
+        intValue?: number | null,
+        doubleValue?: number | null,
+        predefinedVariationId?: string | null
+      }
+    }[] | null,
+    value?: {
+      boolValue?: boolean | null,
+      stringValue?: string | null,
+      intValue?: number | null,
+      doubleValue?: number | null,
+      predefinedVariationId?: string | null
+    } | null
+  }[] | null,
+  percentageEvaluationAttribute?: string | null,
+  settingId?: number,
+  latestVersionId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## proposedChanges.resolveConflicts
+
+`changeRequests.proposedChanges.resolveConflicts`
+
+Updates the proposed changes to a Setting included in the Change Request to resolve conflicts caused by concurrently published changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.changeRequests.proposedChanges.resolveConflicts({
+	changeRequestId: 7713,
+	settingId: 482193,
+	proposedChange: {
+		defaultValue: { boolValue: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+| `settingId` | `number` | Yes | The identifier of the Setting. |
+| `proposedChange` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proposedChange full type">
+
+```text
+{
+  defaultValue: {
+    boolValue?: boolean | null,
+    stringValue?: string | null,
+    intValue?: number | null,
+    doubleValue?: number | null,
+    predefinedVariationId?: string | null
+  },
+  targetingRules?: {
+    conditions?: {
+      userCondition?: {
+        comparisonAttribute: string,
+        comparator: isOneOf | isNotOneOf | containsAnyOf | doesNotContainAnyOf | semVerIsOneOf | semVerIsNotOneOf | semVerLess | semVerLessOrEquals | semVerGreater | semVerGreaterOrEquals | numberEquals | numberDoesNotEqual | numberLess | numberLessOrEquals | numberGreater | numberGreaterOrEquals | sensitiveIsOneOf | sensitiveIsNotOneOf | dateTimeBefore | dateTimeAfter | sensitiveTextEquals | sensitiveTextDoesNotEqual | sensitiveTextStartsWithAnyOf | sensitiveTextNotStartsWithAnyOf | sensitiveTextEndsWithAnyOf | sensitiveTextNotEndsWithAnyOf | sensitiveArrayContainsAnyOf | sensitiveArrayDoesNotContainAnyOf | textEquals | textDoesNotEqual | textStartsWithAnyOf | textNotStartsWithAnyOf | textEndsWithAnyOf | textNotEndsWithAnyOf | arrayContainsAnyOf | arrayDoesNotContainAnyOf,
+        comparisonValue: {
+          stringValue?: string | null,
+          doubleValue?: number | null,
+          listValue?: {
+            value: string,
+            hint?: string | null
+          }[] | null
+        }
+      } | null,
+      segmentCondition?: {
+        segmentId: string,
+        comparator: isIn | isNotIn
+      } | null,
+      prerequisiteFlagCondition?: {
+        prerequisiteSettingId: number,
+        comparator: equals | doesNotEqual,
+        prerequisiteComparisonValue: {
+          boolValue?: boolean | null,
+          stringValue?: string | null,
+          intValue?: number | null,
+          doubleValue?: number | null,
+          predefinedVariationId?: string | null
+        }
+      } | null
+    }[] | null,
+    percentageOptions?: {
+      percentage: number,
+      value: {
+        boolValue?: boolean | null,
+        stringValue?: string | null,
+        intValue?: number | null,
+        doubleValue?: number | null,
+        predefinedVariationId?: string | null
+      }
+    }[] | null,
+    value?: {
+      boolValue?: boolean | null,
+      stringValue?: string | null,
+      intValue?: number | null,
+      doubleValue?: number | null,
+      predefinedVariationId?: string | null
+    } | null
+  }[] | null,
+  percentageEvaluationAttribute?: string | null,
+  settingId?: number,
+  latestVersionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeApproval
+
+`changeRequests.removeApproval`
+
+Removes your existing approval from the Change Request. Without an approval of yours on it, ConfigCat answers 404 (live check 2026-12-08).
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.changeRequests.removeApproval({ changeRequestId: 7713 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`changeRequests.update`
+
+Updates the metadata of a Change Request, such as title, note, schedule, etc.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.changeRequests.update({ changeRequestId: 7713, title: 'Turn on the checkout redesign in production', applyAt: '2026-12-10T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number` | Yes | The identifier of the Change Request. |
+| `title` | `string` | Yes | The updated title of the Change Request. |
+| `reason` | `string \| null` | No | The updated optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null` | No | The updated optional UTC date and time when the Change Request should be applied automatically. |
+| `bypassApproval` | `boolean \| null` | No | The updated bypass-approval flag for scheduled changes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `number \| null` | No | Identifier of the Change Request. |
+| `configId` | `string \| null` | No | Identifier of the Config. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `changeRequestStatus` | `string \| null` | No | The lifecycle status of a Change Request. |
+| `needsAttention` | `boolean \| null` | No | Indicates whether the Change Request needs attention. |
+| `title` | `string \| null` | No | Title of the Change Request. |
+| `reason` | `string \| null \| null` | No | Optional notes describing the purpose of the Change Request. |
+| `applyAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request should be applied automatically. |
+| `createdAt` | `string \| null` | No | The UTC date and time when the Change Request was created. |
+| `creatorUserEmail` | `string \| null` | No | Email of the user who created the Change Request. |
+| `creatorUserFullName` | `string \| null` | No | Full name of the user who created the Change Request. |
+| `creatorUserId` | `string \| null \| null` | No | Identifier of the creator user. |
+| `settingValues` | `object[] \| null` | No | List of proposed setting values in the Change Request. |
+| `comments` | `object[] \| null` | No | List of comments on the Change Request. |
+| `approved` | `boolean \| null` | No | Indicates whether the Change Request has been approved. |
+| `approvals` | `object[] \| null` | No | List of approvals for the Change Request. |
+| `activities` | `object[] \| null` | No | List of activities (history) on the Change Request. |
+| `changeRequestIssues` | `object[] \| null` | No | List of issues encountered with the Change Request. |
+| `appliedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was applied. |
+| `appliedByUserId` | `string \| null \| null` | No | Identifier of the user who applied the Change Request. |
+| `appliedByUserEmail` | `string \| null \| null` | No | Email of the user who applied the Change Request. |
+| `appliedByUserFullName` | `string \| null \| null` | No | Full name of the user who applied the Change Request. |
+| `closedAt` | `string \| null \| null` | No | Optional UTC date and time when the Change Request was closed. |
+| `closedByUserId` | `string \| null \| null` | No | Identifier of the user who closed the Change Request. |
+| `closedByUserEmail` | `string \| null \| null` | No | Email of the user who closed the Change Request. |
+| `closedByUserFullName` | `string \| null \| null` | No | Full name of the user who closed the Change Request. |
+| `bypassApproval` | `boolean \| null` | No | Indicates whether approval flow is bypassed. |
+| `sendNotificationsToApprovers` | `boolean \| null` | No | When true, email notifications are sent to team members with approval permission about this Change Request. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  settingId?: number | null,
+  settingKey?: string | null,
+  settingName?: string | null,
+  settingHint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  hasConflict?: boolean | null,
+  originalEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null,
+  proposedEvaluationFormula?: {
+    defaultValue?: {
+      boolValue?: boolean | null | null,
+      stringValue?: string | null | null,
+      intValue?: number | null | null,
+      doubleValue?: number | null | null,
+      predefinedVariationId?: string | null | null
+    } | null,
+    defaultValuePredefinedVariationName?: string | null | null,
+    targetingRules?: {
+      value?: {
+        boolValue?: boolean | null | null,
+        stringValue?: string | null | null,
+        intValue?: number | null | null,
+        doubleValue?: number | null | null,
+        predefinedVariationId?: string | null | null
+      } | null | null,
+      valuePredefinedVariationName?: string | null | null,
+      conditions?: {
+        conditionType?: string | null,
+        comparisonAttribute?: string | null | null,
+        userComparator?: string | null | null,
+        comparisonValue?: {
+          stringValue?: string | null | null,
+          doubleValue?: number | null | null,
+          listValue?: {
+            value?: string | null,
+            hint?: string | null | null
+          }[] | null | null
+        } | null | null,
+        segmentComparator?: string | null | null,
+        segmentId?: string | null | null,
+        segmentName?: string | null | null,
+        prerequisiteComparator?: string | null | null,
+        prerequisiteSettingId?: number | null | null,
+        prerequisiteSettingKey?: string | null | null,
+        prerequisiteComparisonValue?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null | null,
+        prerequisiteComparisonValuePredefinedVariationName?: string | null | null
+      }[] | null,
+      percentageOptions?: {
+        percentage?: number | null,
+        value?: {
+          boolValue?: boolean | null | null,
+          stringValue?: string | null | null,
+          intValue?: number | null | null,
+          doubleValue?: number | null | null,
+          predefinedVariationId?: string | null | null
+        } | null,
+        valuePredefinedVariationName?: string | null | null
+      }[] | null
+    }[] | null,
+    percentageEvaluationAttribute?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  changeRequestCommentId?: number | null,
+  body?: string | null,
+  createdAt?: string | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  editedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvals full type">
+
+```text
+{
+  changeRequestApprovalId?: number | null,
+  userEmail?: string | null,
+  userFullName?: string | null,
+  approvedAt?: string | null,
+  dismissedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  changeRequestActivityId?: number | null,
+  changeRequestActivityType?: string | null,
+  date?: string | null,
+  userId?: string | null | null,
+  userFullName?: string | null,
+  userEmail?: string | null | null,
+  details?: string | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changeRequestIssues full type">
+
+```text
+{
+  changeRequestIssueId?: number | null,
+  issueType?: string | null,
+  issueDetails?: string | null,
+  issueDetectedAt?: string | null,
+  issueFixedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

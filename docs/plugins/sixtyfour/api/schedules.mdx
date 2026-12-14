@@ -1,0 +1,234 @@
+---
+title: "Sixtyfour API: Schedules"
+sidebarTitle: "Schedules"
+description: "Sixtyfour API reference for Schedules: 5 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSchedule
+
+`schedules.createSchedule`
+
+Creates a schedule that runs a workflow on a cron expression. Each run starts a Job, the same as running the workflow yourself. New scheduled runs appear in `GET /v1/jobs?workflow_id={workflow_id}` after a short delay. The schedule keeps running if the person who created it leaves the team. Each scheduled run incurs the selected workflow’s own charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.schedules.createSchedule({
+	cron_expression: '0 9 * * 1',
+	name: 'Weekly account refresh',
+	timezone: 'America/Los_Angeles',
+	workflow_id: '2f9d6c1e-8a4b-4f3d-b7e5-1c0a9d8e7f65',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | Workflow to run on this schedule. |
+| `name` | `string` | Yes | Name of the schedule. |
+| `cron_expression` | `string` | Yes | When to run, as a 5-field cron expression. For example, `0 9 * * 1` runs every Monday at 09:00. |
+| `timezone` | `string` | No | IANA timezone the cron expression is read in, such as America/Los_Angeles. Default: UTC. |
+| `description` | `string \| null` | No | Note about what the schedule is for. |
+| `is_active` | `boolean` | No | If true, the schedule runs. If false, it is saved paused. Default: true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string \| null` | No | Schedule identifier. |
+| `workflow_id` | `string \| null` | No | Workflow the schedule runs. |
+| `name` | `string \| null` | No | Name of the schedule. |
+| `description` | `string \| null \| null` | No | Note about what the schedule is for. |
+| `cron_expression` | `string \| null` | No | When the schedule runs, as a 5-field cron expression. |
+| `timezone` | `string \| null` | No | IANA timezone the cron expression is read in. |
+| `is_active` | `boolean \| null` | No | If true, the schedule runs. If false, it is paused. |
+| `disabled_reason` | `string \| null \| null` | No | Why the schedule was paused automatically. Null when it was not. |
+| `owner_user_id` | `string \| null \| null` | No | Current user owner. Null when created or resumed with an API key; resuming as a person rebinds ownership to that user. |
+| `next_run_times` | `string[] \| null` | No | Up to three upcoming run times in UTC, in ISO 8601 format. Empty when paused. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+
+
+
+---
+
+## deleteSchedule
+
+`schedules.deleteSchedule`
+
+Deletes a schedule. Runs it already started keep going, and the workflow is unchanged.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sixtyfour.api.schedules.deleteSchedule({ schedule_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string \| null` | No | Schedule identifier. |
+| `deleted` | `boolean \| null` | No | If true, the schedule is deleted and no longer runs. |
+
+
+
+---
+
+## getSchedule
+
+`schedules.getSchedule`
+
+Returns a schedule and its next run times.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.schedules.getSchedule({ schedule_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string \| null` | No | Schedule identifier. |
+| `workflow_id` | `string \| null` | No | Workflow the schedule runs. |
+| `name` | `string \| null` | No | Name of the schedule. |
+| `description` | `string \| null \| null` | No | Note about what the schedule is for. |
+| `cron_expression` | `string \| null` | No | When the schedule runs, as a 5-field cron expression. |
+| `timezone` | `string \| null` | No | IANA timezone the cron expression is read in. |
+| `is_active` | `boolean \| null` | No | If true, the schedule runs. If false, it is paused. |
+| `disabled_reason` | `string \| null \| null` | No | Why the schedule was paused automatically. Null when it was not. |
+| `owner_user_id` | `string \| null \| null` | No | Current user owner. Null when created or resumed with an API key; resuming as a person rebinds ownership to that user. |
+| `next_run_times` | `string[] \| null` | No | Up to three upcoming run times in UTC, in ISO 8601 format. Empty when paused. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+
+
+
+---
+
+## listSchedules
+
+`schedules.listSchedules`
+
+Lists your team's schedules, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.schedules.listSchedules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string \| null` | No | Only return schedules for this workflow. |
+| `page_size` | `number` | No | Schedules per page. Default: 20. Range: 1 to 100. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Schedules in this page, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  schedule_id?: string | null,
+  workflow_id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  cron_expression?: string | null,
+  timezone?: string | null,
+  is_active?: boolean | null,
+  disabled_reason?: string | null | null,
+  owner_user_id?: string | null | null,
+  next_run_times?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchedule
+
+`schedules.updateSchedule`
+
+Updates a schedule. Fields you omit keep their current value. To pause a schedule, send `is_active: false`. Resuming it clears `disabled_reason`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.schedules.updateSchedule({ schedule_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', cron_expression: '0 9 * * 1-5', is_active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | New name. Omit to keep the current one. |
+| `cron_expression` | `string \| null` | No | New 5-field cron expression. Omit to keep the current one. |
+| `timezone` | `string \| null` | No | New IANA timezone. Omit to keep the current one. |
+| `description` | `string \| null` | No | New note. Omit to keep the current one. |
+| `is_active` | `boolean \| null` | No | If true, resumes the schedule and makes the caller its owner. If false, pauses it. Omit to leave it unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string \| null` | No | Schedule identifier. |
+| `workflow_id` | `string \| null` | No | Workflow the schedule runs. |
+| `name` | `string \| null` | No | Name of the schedule. |
+| `description` | `string \| null \| null` | No | Note about what the schedule is for. |
+| `cron_expression` | `string \| null` | No | When the schedule runs, as a 5-field cron expression. |
+| `timezone` | `string \| null` | No | IANA timezone the cron expression is read in. |
+| `is_active` | `boolean \| null` | No | If true, the schedule runs. If false, it is paused. |
+| `disabled_reason` | `string \| null \| null` | No | Why the schedule was paused automatically. Null when it was not. |
+| `owner_user_id` | `string \| null \| null` | No | Current user owner. Null when created or resumed with an API key; resuming as a person rebinds ownership to that user. |
+| `next_run_times` | `string[] \| null` | No | Up to three upcoming run times in UTC, in ISO 8601 format. Empty when paused. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+
+
+
+---
+

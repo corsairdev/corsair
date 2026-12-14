@@ -1,0 +1,455 @@
+---
+title: "Trigger.dev API: Sessions"
+sidebarTitle: "Sessions"
+description: "Trigger.dev API reference for Sessions: 5 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## close
+
+`sessions.close`
+
+Close a session in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.sessions.close({ session: '1cae9c89-38e8-41dc-94c6-fb2955b616fb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session` | `string` | Yes | The session's friendly ID (`session_…`) or your `externalId`. The server disambiguates by the `session_` prefix. |
+| `reason` | `string` | No | Optional reason recorded on the session row. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The session's friendly ID, prefixed with `session_`. |
+| `externalId` | `string \| null \| null` | No | Your stable identity for the session, if one was set. |
+| `type` | `string \| null` | No | The session type discriminator. |
+| `taskIdentifier` | `string \| null` | No | The task this session triggers runs against. |
+| `triggerConfig` | `object \| null` | No | Trigger options applied to every run a session schedules. `basePayload` is the wire payload merged into each run; the remaining fields map onto the standard trigger options. |
+| `currentRunId` | `string \| null \| null` | No | Friendly ID of the live run for this session, if any. Prefixed with `run_`. Omitted on list rows. |
+| `tags` | `string[] \| null` | No | Tags on the session row. |
+| `metadata` | `object \| null` | No | Arbitrary JSON metadata, or `null` if unset. |
+| `closedAt` | `string \| null \| null` | No | When the session was closed, or `null` if open. |
+| `closedReason` | `string \| null \| null` | No | The optional reason recorded when the session was closed. |
+| `expiresAt` | `string \| null \| null` | No | The session's retention deadline, or `null` if none. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggerConfig full type">
+
+```text
+{
+  basePayload?: {
+  } | null,
+  machine?: string | null,
+  queue?: string | null,
+  tags?: string[] | null,
+  maxAttempts?: number | null,
+  maxDuration?: number | null,
+  lockToVersion?: string | null,
+  region?: string | null,
+  idleTimeoutInSeconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`sessions.create`
+
+Create a session in Trigger.dev.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.sessions.create({
+	type: 'Northwind',
+	taskIdentifier: 'process-order',
+	triggerConfig: {
+		basePayload: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | Free-form discriminator for the session, e.g. `chat.agent`. Not validated against an enum. |
+| `taskIdentifier` | `string` | Yes | The task this session triggers runs against. |
+| `triggerConfig` | `object` | Yes | Trigger options applied to every run a session schedules. `basePayload` is the wire payload merged into each run; the remaining fields map onto the standard trigger options. |
+| `externalId` | `string` | No | Your stable identity for the session, unique per environment. Cannot start with the reserved `session_` prefix. Reusing an `externalId` makes create idempotent; reusing one whose session is closed or expired returns `409`. |
+| `tags` | `string[]` | No | Up to 10 tags on the session row, for dashboard filtering. |
+| `metadata` | `object` | No | Arbitrary JSON metadata. |
+| `expiresAt` | `string` | No | Absolute expiry timestamp for retention. |
+
+<AccordionGroup>
+<Accordion title="triggerConfig full type">
+
+```text
+{
+  basePayload: {
+  },
+  machine?: string,
+  queue?: string,
+  tags?: string[],
+  maxAttempts?: number,
+  maxDuration?: number,
+  lockToVersion?: string,
+  region?: string,
+  idleTimeoutInSeconds?: number
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The session's friendly ID, prefixed with `session_`. |
+| `externalId` | `string \| null \| null` | No | Your stable identity for the session, if one was set. |
+| `type` | `string \| null` | No | The session type discriminator. |
+| `taskIdentifier` | `string \| null` | No | The task this session triggers runs against. |
+| `triggerConfig` | `object \| null` | No | Trigger options applied to every run a session schedules. `basePayload` is the wire payload merged into each run; the remaining fields map onto the standard trigger options. |
+| `currentRunId` | `string \| null \| null` | No | Friendly ID of the live run for this session, if any. Prefixed with `run_`. Omitted on list rows. |
+| `tags` | `string[] \| null` | No | Tags on the session row. |
+| `metadata` | `object \| null` | No | Arbitrary JSON metadata, or `null` if unset. |
+| `closedAt` | `string \| null \| null` | No | When the session was closed, or `null` if open. |
+| `closedReason` | `string \| null \| null` | No | The optional reason recorded when the session was closed. |
+| `expiresAt` | `string \| null \| null` | No | The session's retention deadline, or `null` if none. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | Friendly ID of the first run triggered alongside the session. |
+| `publicAccessToken` | `string \| null` | No | Session-scoped public access token carrying `read:sessions:{key}` and `write:sessions:{key}`. Default TTL is 1 hour. Safe to pass to frontend clients. |
+| `isCached` | `boolean \| null` | No | `true` if an open session already existed for this `externalId` (idempotent upsert), `false` if newly created. |
+
+<AccordionGroup>
+<Accordion title="triggerConfig full type">
+
+```text
+{
+  basePayload?: {
+  } | null,
+  machine?: string | null,
+  queue?: string | null,
+  tags?: string[] | null,
+  maxAttempts?: number | null,
+  maxDuration?: number | null,
+  lockToVersion?: string | null,
+  region?: string | null,
+  idleTimeoutInSeconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sessions.get`
+
+Retrieve a session in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.sessions.get({ session: '1cae9c89-38e8-41dc-94c6-fb2955b616fb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session` | `string` | Yes | The session's friendly ID (`session_…`) or your `externalId`. The server disambiguates by the `session_` prefix. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The session's friendly ID, prefixed with `session_`. |
+| `externalId` | `string \| null \| null` | No | Your stable identity for the session, if one was set. |
+| `type` | `string \| null` | No | The session type discriminator. |
+| `taskIdentifier` | `string \| null` | No | The task this session triggers runs against. |
+| `triggerConfig` | `object \| null` | No | Trigger options applied to every run a session schedules. `basePayload` is the wire payload merged into each run; the remaining fields map onto the standard trigger options. |
+| `currentRunId` | `string \| null \| null` | No | Friendly ID of the live run for this session, if any. Prefixed with `run_`. Omitted on list rows. |
+| `tags` | `string[] \| null` | No | Tags on the session row. |
+| `metadata` | `object \| null` | No | Arbitrary JSON metadata, or `null` if unset. |
+| `closedAt` | `string \| null \| null` | No | When the session was closed, or `null` if open. |
+| `closedReason` | `string \| null \| null` | No | The optional reason recorded when the session was closed. |
+| `expiresAt` | `string \| null \| null` | No | The session's retention deadline, or `null` if none. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggerConfig full type">
+
+```text
+{
+  basePayload?: {
+  } | null,
+  machine?: string | null,
+  queue?: string | null,
+  tags?: string[] | null,
+  maxAttempts?: number | null,
+  maxDuration?: number | null,
+  lockToVersion?: string | null,
+  region?: string | null,
+  idleTimeoutInSeconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sessions.list`
+
+List sessions in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | Paginate the results. Specify the number of sessions per page, and the ID of the session to start the page after or before. For object fields like `page`, use the "form" encoding style. For example, to get the next page, use `page[after]=session_1234`. |
+| `filter` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  after?: string,
+  before?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  type?: string[],
+  tags?: string[],
+  taskIdentifier?: string[],
+  externalId?: string,
+  status?: (ACTIVE | CLOSED | EXPIRED)[],
+  createdAt?: {
+    from?: string,
+    to?: string,
+    period?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null | null,
+  type?: string | null,
+  taskIdentifier?: string | null,
+  triggerConfig?: {
+    basePayload?: {
+    } | null,
+    machine?: string | null,
+    queue?: string | null,
+    tags?: string[] | null,
+    maxAttempts?: number | null,
+    maxDuration?: number | null,
+    lockToVersion?: string | null,
+    region?: string | null,
+    idleTimeoutInSeconds?: number | null
+  } | null,
+  currentRunId?: string | null | null,
+  tags?: string[] | null,
+  metadata?: {
+  } | null | null,
+  closedAt?: string | null | null,
+  closedReason?: string | null | null,
+  expiresAt?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sessions.update`
+
+Update a session in Trigger.dev.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.sessions.update({ session: '1cae9c89-38e8-41dc-94c6-fb2955b616fb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session` | `string` | Yes | The session's friendly ID (`session_…`) or your `externalId`. The server disambiguates by the `session_` prefix. |
+| `tags` | `string[]` | No | Replaces the tags on the session row. |
+| `metadata` | `object \| null` | No | Replaces the metadata. Pass `null` to clear it. |
+| `externalId` | `string \| null` | No | Read-only after create: cannot be changed or cleared. Sending a value different from the current one (including `null` when one is set) returns `422`; sending the same value is idempotent. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The session's friendly ID, prefixed with `session_`. |
+| `externalId` | `string \| null \| null` | No | Your stable identity for the session, if one was set. |
+| `type` | `string \| null` | No | The session type discriminator. |
+| `taskIdentifier` | `string \| null` | No | The task this session triggers runs against. |
+| `triggerConfig` | `object \| null` | No | Trigger options applied to every run a session schedules. `basePayload` is the wire payload merged into each run; the remaining fields map onto the standard trigger options. |
+| `currentRunId` | `string \| null \| null` | No | Friendly ID of the live run for this session, if any. Prefixed with `run_`. Omitted on list rows. |
+| `tags` | `string[] \| null` | No | Tags on the session row. |
+| `metadata` | `object \| null` | No | Arbitrary JSON metadata, or `null` if unset. |
+| `closedAt` | `string \| null \| null` | No | When the session was closed, or `null` if open. |
+| `closedReason` | `string \| null \| null` | No | The optional reason recorded when the session was closed. |
+| `expiresAt` | `string \| null \| null` | No | The session's retention deadline, or `null` if none. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggerConfig full type">
+
+```text
+{
+  basePayload?: {
+  } | null,
+  machine?: string | null,
+  queue?: string | null,
+  tags?: string[] | null,
+  maxAttempts?: number | null,
+  maxDuration?: number | null,
+  lockToVersion?: string | null,
+  region?: string | null,
+  idleTimeoutInSeconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

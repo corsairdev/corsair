@@ -1,0 +1,384 @@
+---
+title: "Zernio API: Profiles"
+sidebarTitle: "Profiles"
+description: "Zernio API reference for Profiles: 6 `zernio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zernio API reference](/plugins/zernio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`profiles.create`
+
+Creates a new profile with a name, optional description, and color.
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.profiles.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional client-generated unique key (e.g. a UUID) that makes retries safe. - Same key + same body: replays the original response. - Same key + different body: 422. - Key still processing: 409. A request cut off mid-handler (e.g. by a function timeout) can leave its key in progress, answering 409 until the key expires after 24 hours. On the Ads create, boost and duplicate endpoints, a same-body retry runs again once the cut-off request started more than 15 minutes ago. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `color` | `string` | No | — |
+| `timezone` | `string` | No | IANA timezone new posts on this profile use when they name no `timezone`. Omit to keep UTC. An unknown name returns 400. |
+| `externalId` | `string` | No | Your own identifier for this profile, typically the id of the tenant or client it serves in your system (1 to 255 characters, trimmed). Unique among the profiles of the user who owns the profile: a duplicate returns 409 profile_external_id_conflict. Look a profile up by it with GET /v1/profiles?externalId=. |
+| `contentRetention` | `standard \| none` | No | Set `none` to create the profile with zero content retention, so nothing of its accounts is stored from the first sync. Only the team owner can, with a session or a full-access key; anyone else gets 403. |
+| `maxOutboundCallsPerHour` | `number` | No | Caps outbound calls from this profile's numbers per rolling hour, inside the team limits. Omit for no profile cap. |
+| `maxDailyCallSpendUsd` | `number` | No | Caps billed call spend (USD) from this profile's numbers per rolling 24 hours, inside the team limits. Omit for no profile cap. |
+| `maxForwardedMinutesPerDay` | `number` | No | Caps minutes forwarded to a phone from this profile's numbers per rolling 24 hours, inside the team limits. Omit for no profile cap. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  _id?: string | null,
+  userId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  color?: string | null,
+  timezone?: string | null | null,
+  externalId?: string | null | null,
+  contentRetention?: string | null,
+  effectiveContentRetention?: string | null,
+  maxOutboundCallsPerHour?: number | null | null,
+  maxDailyCallSpendUsd?: number | null | null,
+  maxForwardedMinutesPerDay?: number | null | null,
+  isDefault?: boolean | null,
+  isOverLimit?: boolean | null,
+  accountCount?: number | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`profiles.delete`
+
+Permanently deletes a profile.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.profiles.delete({ profileId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`profiles.get`
+
+Returns a single profile by ID, including its name, color, and default status.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.profiles.get({ profileId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  _id?: string | null,
+  userId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  color?: string | null,
+  timezone?: string | null | null,
+  externalId?: string | null | null,
+  contentRetention?: string | null,
+  effectiveContentRetention?: string | null,
+  maxOutboundCallsPerHour?: number | null | null,
+  maxDailyCallSpendUsd?: number | null | null,
+  maxForwardedMinutesPerDay?: number | null | null,
+  isDefault?: boolean | null,
+  isOverLimit?: boolean | null,
+  accountCount?: number | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## limits
+
+`profiles.limits`
+
+Returns every voice call limit that applies to calls on this profile's numbers: the profile's own limits (set with `maxOutboundCallsPerHour`, `maxDailyCallSpendUsd` and `maxForwardedMinutesPerDay` on the profile) and the team limits they sit inside.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.profiles.limits({ profileId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string \| null` | No | — |
+| `profile` | `object \| null` | No | The limits set on this profile. They apply inside the team limits, never above them. |
+| `team` | `object \| null` | No | The limits of the whole team (every profile and member). Contact support to raise them. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  outboundCallsPerHour?: {
+    limit?: number | null | null,
+    used?: number | null,
+    remaining?: number | null | null,
+    window?: string | null
+  } | null,
+  dailyCallSpendUsd?: {
+    limit?: number | null | null,
+    used?: number | null,
+    remaining?: number | null | null,
+    window?: string | null
+  } | null,
+  forwardedMinutesPerDay?: {
+    limit?: number | null | null,
+    used?: number | null,
+    remaining?: number | null | null,
+    window?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  concurrentCalls?: {
+    limit?: number | null | null,
+    used?: number | null,
+    remaining?: number | null | null,
+    window?: string | null
+  } | null,
+  dailyCallSpendUsd?: {
+    limit?: number | null | null,
+    used?: number | null,
+    remaining?: number | null | null,
+    window?: string | null
+  } | null,
+  dailyForwardSpendUsd?: {
+    limit?: number | null | null,
+    used?: number | null,
+    remaining?: number | null | null,
+    window?: string | null
+  } | null,
+  forwardedMinutesPerHour?: {
+    limit?: number | null | null,
+    used?: number | null,
+    remaining?: number | null | null,
+    window?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`profiles.list`
+
+Returns profiles sorted default-first, then by creation date.
+
+**Risk:** `read`
+
+```ts
+await corsair.zernio.api.profiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeOverLimit` | `boolean` | No | When true, includes over-limit profiles (marked with isOverLimit: true). |
+| `name` | `string` | No | Exact-match filter on the profile name. Useful to recover a profile id after an ambiguous create (timeout followed by a 409 on retry). |
+| `externalId` | `string` | No | Exact-match filter on the externalId you set on the profile, to find the profile of one of your tenants without storing its Zernio id. Team members can each own a profile with the same externalId, so the result is a list. |
+| `limit` | `number` | No | Page size. When limit or skip is present, the response includes total and skip (and echoes limit). |
+| `skip` | `number` | No | Number of profiles to skip, applied after sorting and filtering. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total matching profiles across all pages. Present only when limit or skip was passed. |
+| `skip` | `number \| null` | No | Offset applied. Present only when limit or skip was passed. |
+| `limit` | `number \| null` | No | Echo of the limit query param. Present only when it was passed. |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  _id?: string | null,
+  userId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  color?: string | null,
+  timezone?: string | null | null,
+  externalId?: string | null | null,
+  contentRetention?: string | null,
+  effectiveContentRetention?: string | null,
+  maxOutboundCallsPerHour?: number | null | null,
+  maxDailyCallSpendUsd?: number | null | null,
+  maxForwardedMinutesPerDay?: number | null | null,
+  isDefault?: boolean | null,
+  isOverLimit?: boolean | null,
+  accountCount?: number | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`profiles.update`
+
+Updates a profile's name, description, color, default timezone, externalId, default status, zero content retention, or call limits.
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.profiles.update({ profileId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | Set to null to clear the description. |
+| `color` | `string` | No | — |
+| `timezone` | `string \| null` | No | IANA timezone new posts on this profile use when they name no `timezone`. Set to null to go back to UTC. An unknown name returns 400. |
+| `externalId` | `string \| null` | No | Your own identifier for this profile (1 to 255 characters, trimmed). Set to null to clear it. A value another profile of the same owner already holds returns 409 profile_external_id_conflict. |
+| `isDefault` | `boolean` | No | — |
+| `contentRetention` | `standard \| none` | No | Turns zero content retention on (`none`) or off (`standard`) for this profile only, for new data within about a minute. Only the team owner can change it. `standard` answers 409 while the whole team has it on; `none` answers 409 during a WhatsApp verification of a number of this profile. |
+| `maxOutboundCallsPerHour` | `number \| null` | No | Caps outbound calls from this profile's numbers per rolling hour, inside the team limits. Null clears it. |
+| `maxDailyCallSpendUsd` | `number \| null` | No | Caps billed call spend (USD) from this profile's numbers per rolling 24 hours, inside the team limits. Null clears it. |
+| `maxForwardedMinutesPerDay` | `number \| null` | No | Caps minutes forwarded to a phone from this profile's numbers per rolling 24 hours, inside the team limits. Null clears it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  _id?: string | null,
+  userId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  color?: string | null,
+  timezone?: string | null | null,
+  externalId?: string | null | null,
+  contentRetention?: string | null,
+  effectiveContentRetention?: string | null,
+  maxOutboundCallsPerHour?: number | null | null,
+  maxDailyCallSpendUsd?: number | null | null,
+  maxForwardedMinutesPerDay?: number | null | null,
+  isDefault?: boolean | null,
+  isOverLimit?: boolean | null,
+  accountCount?: number | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

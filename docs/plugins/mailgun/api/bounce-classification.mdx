@@ -1,0 +1,137 @@
+---
+title: "Mailgun API: Bounce Classification"
+sidebarTitle: "Bounce Classification"
+description: "Mailgun API reference for Bounce Classification: 1 `mailgun.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Mailgun API reference](/plugins/mailgun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## metrics.create
+
+`bounceClassification.metrics.create`
+
+List statistic v2 (POST /v2/bounce-classification/metrics).
+
+**Risk:** `read`
+
+```ts
+await corsair.mailgun.api.bounceClassification.metrics.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | A start timestamp (default: 7 days before current time). Must be in RFC 2822 format: https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#date-format |
+| `end` | `string` | No | An end timestamp (default: current time). Must be in RFC 2822 format: https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#date-format |
+| `resolution` | `day \| hour` | No | Resolution of the metrics. |
+| `duration` | `string` | No | A duration in the format of '48h' '60m' '30s'. If duration is provided then it is calculated from the end date and overwrites the start date. |
+| `dimensions` | `(entity-name \| domain.name \| envelope.sending-ip \| account.name \| envelope.i-ip-pool-name \| tags \| tag \| recipient-domain \| group-id \| criticality \| severity \| category \| timestamp)[]` | No | Dimensions. |
+| `metrics` | `string[]` | No | Metrics to return. See example. |
+| `filter` | `object` | No | Filters to apply to the query. |
+| `include_subaccounts` | `boolean` | No | Include stats from all subaccounts. |
+| `pagination` | `object` | No | Attributes used for pagination and sorting. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  AND: {
+    attribute: entity-name | domain.name | envelope.sending-ip | account.name | envelope.i-ip-pool-name | tags | tag | recipient-domain | group-id | criticality | severity | category,
+    comparator: string,
+    values?: {
+      label: string,
+      value: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  sort?: string,
+  skip?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| null` | No | A start timestamp in RFC 2822 format: https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#date-format |
+| `end` | `string \| null` | No | An end timestamp in RFC 2822 format: https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#date-format |
+| `resolution` | `string \| null` | No | 'resolution' from the request |
+| `duration` | `string \| null` | No | 'duration' from the request |
+| `dimensions` | `string[] \| null` | No | 'dimensions' from the request |
+| `pagination` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  sort?: string | null,
+  skip?: number | null,
+  limit?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+(
+  {
+    account.id?: string | null | null,
+    account.name?: string | null | null,
+    entity-name?: string | null | null,
+    recipient-provider?: string | null | null,
+    recipient-domain?: string | null | null,
+    domain.name?: string | null | null,
+    envelope.i-ip-pool-id?: string | null | null,
+    envelope.i-ip-pool-name?: string | null | null,
+    envelope.sending-ip?: string | null | null,
+    timestamp?: string | null | null,
+    tags?: string | null | null,
+    tag?: string | null | null,
+    criticality?: string | null | null,
+    severity?: string | null | null,
+    category?: string | null | null,
+    group-id?: string | null | null,
+    sample-text?: string | null | null,
+    explanation?: string | null | null,
+    metrics?: {
+      critical_bounce_count?: number | null,
+      non_critical_bounce_count?: number | null,
+      critical_delay_count?: number | null,
+      non_critical_delay_count?: number | null,
+      classified_failures_count?: number | null,
+      delivered_smtp_count?: number | null | null,
+      critical_bounce_rate?: number | null | null,
+      non_critical_bounce_rate?: number | null | null,
+      critical_delay_rate?: number | null | null,
+      non_critical_delay_rate?: number | null | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

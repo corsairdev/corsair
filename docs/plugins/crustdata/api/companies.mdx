@@ -1,0 +1,1223 @@
+---
+title: "Crustdata API: Companies"
+sidebarTitle: "Companies"
+description: "Crustdata API reference for Companies: 5 `crustdata.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autocomplete
+
+`companies.autocomplete`
+
+Get autocomplete suggestions for company search fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.companies.autocomplete({ field: 'basic_info.name', query: 'data infrastructure' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | Yes | The dataset API field name to get suggestions for. Valid fields include: basic_info.name, basic_info.primary_domain, basic_info.website, basic_info.company_type, basic_info.employee_count_range, basic_info.markets, basic_info.industries, revenue.acquisition_status, funding.last_round_type, funding.investors, funding.tracxn_investors, headcount.largest_headcount_country, locations.country, locations.headquarters, taxonomy.professional_network_industry, taxonomy.professional_network_specialities, taxonomy.categories, technographics.technologies.name, technographics.technologies.category, technographics.top_technologies, revenue.public_markets.stock_symbols, revenue.public_markets.fiscal_year_end. A field the API does not accept returns `400` with `Field '<field>' is not supported on scope 'company'. Valid fields: <list>`. The dedicated field names technology (technology names) and technology_category (category slugs) are equivalent shorthands for the technographics paths. |
+| `query` | `string` | Yes | The search query text (can be empty to get top values by frequency) |
+| `limit` | `number` | No | Maximum number of suggestions to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrich
+
+`companies.enrich`
+
+Get full company enrichment.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.companies.enrich({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[] \| null` | No | — |
+| `domains` | `string[] \| null` | No | — |
+| `crustdata_company_ids` | `number[] \| null` | No | — |
+| `professional_network_profile_urls` | `string[] \| null` | No | — |
+| `fields` | `string[]` | No | Field groups to include in `company_data`. When `fields` is omitted, only `crustdata_company_id` and `basic_info` are returned. Sections such as `headcount`, `funding`, `people`, and `hiring` must be listed explicitly. Valid field groups for enrich: basic_info, revenue, headcount, funding, hiring, web_traffic, seo, competitors, employee_reviews, people, locations, taxonomy, followers, news, software_reviews, social_profiles, reviews, public_launches, market_intel, technographics, maps, metadata, crustdata_company_id. The record timestamps are `metadata.updated_at` and `metadata.indexed_at`. `technographics`, `maps` and `social_posts` need a field grant. Also available: social_posts, which is never returned by default and must be requested explicitly. Not valid for enrich: roles, skills (search-only fields). |
+| `exact_match` | `boolean \| null` | No | Set to `true` for exact name or domain matching. `null` counts as `false`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  matched_on?: string | null,
+  match_type?: string | null,
+  matches?: {
+    confidence_score?: number | null,
+    company_data?: {
+      crustdata_company_id?: number | null,
+      metadata?: {
+        growth_calculation_date?: string | null | null,
+        updated_at?: string | null | null,
+        indexed_at?: string | null | null
+      } | null,
+      basic_info?: {
+        crustdata_company_id?: number | null,
+        name?: string | null | null,
+        primary_domain?: string | null | null,
+        all_domains?: string[] | null | null,
+        website?: string | null | null,
+        professional_network_url?: string | null | null,
+        professional_network_id?: string | null | null,
+        profile_name?: string | null | null,
+        logo_permalink?: string | null | null,
+        description?: string | null | null,
+        company_type?: string | null | null,
+        status?: string | null | null,
+        year_founded?: number | null | null,
+        employee_count_range?: string | null | null,
+        markets?: string[] | null | null
+      } | null,
+      revenue?: {
+        estimated?: {
+          lower_bound_usd?: number | null,
+          upper_bound_usd?: number | null,
+          timeseries?: {
+          }[] | null
+        } | null,
+        public_markets?: {
+          ipo_date?: string | null,
+          stock_symbols?: string[] | null,
+          fiscal_year_end?: string | null
+        } | null,
+        acquisition_status?: string | null | null
+      } | null,
+      headcount?: {
+        total?: number | null | null,
+        largest_headcount_country?: string | null | null,
+        timeseries?: {
+          date?: string | null,
+          employee_count?: number | null
+        }[] | null | null,
+        growth_percent?: Record<string, number | null> | null,
+        growth_absolute?: Record<string, number | null> | null,
+        by_role_absolute?: Record<string, number | null> | null,
+        by_role_percent?: Record<string, number | null> | null,
+        by_role_growth_6m_pct?: Record<string, number | null> | null,
+        by_role_growth_yoy_pct?: Record<string, number | null> | null,
+        by_region_absolute?: Record<string, number | null> | null,
+        by_region_percent?: Record<string, number | null> | null,
+        by_skill_absolute?: Record<string, number | null> | null,
+        by_skill_percent?: Record<string, number | null> | null,
+        by_function_timeseries?: {
+          CURRENT_FUNCTION?: Record<string, {
+            date?: string | null | null,
+            employee_count?: number | null | null
+          }[]> | null | null,
+          GEO_REGION?: Record<string, {
+            date?: string | null | null,
+            employee_count?: number | null | null
+          }[]> | null | null
+        } | null
+      } | null,
+      software_reviews?: {
+        review_count?: number | null,
+        average_rating?: number | null,
+        review_count_mom_pct?: number | null | null,
+        review_count_qoq_pct?: number | null | null,
+        review_count_yoy_pct?: number | null | null
+      } | null,
+      funding?: {
+        is_investor?: boolean | null | null,
+        contact_email?: string | null | null,
+        phone_number?: string | null | null,
+        total_investment_usd?: number | null | null,
+        last_round_amount_usd?: number | null | null,
+        last_fundraise_date?: string | null | null,
+        last_round_type?: string | null | null,
+        num_funding_rounds?: number | null | null,
+        funds_total_usd?: number | null | null,
+        num_funds?: number | null | null,
+        last_fund_date?: string | null | null,
+        funds?: {
+          date?: string | null | null,
+          name?: string | null | null,
+          amount_usd?: number | null | null,
+          permalink?: string | null | null,
+          num_investors?: number | null | null,
+          investors_detailed?: {
+          }[] | null | null
+        }[] | null | null,
+        milestones?: {
+          date?: string | null | null,
+          funding_date?: string | null | null,
+          amount_usd?: number | null | null,
+          round_type?: string | null | null,
+          investors?: string | null | null,
+          lead_investors?: string | null | null
+        }[] | null | null,
+        investors?: string[] | null | null,
+        investors_detailed?: {
+          name?: string | null | null,
+          uuid?: string | null | null,
+          type?: string | null | null,
+          categories?: string[] | null | null,
+          permalink?: string | null | null,
+          crunchbase_profile_url?: string | null | null
+        }[] | null | null,
+        acquisitions?: {
+          acquiree_company_id?: number | null | null,
+          acquiree_company_name?: string | null | null,
+          acquiree_crunchbase_url?: string | null | null,
+          acquirer_company_id?: number | null | null,
+          acquirer_company_name?: string | null | null,
+          acquirer_crunchbase_url?: string | null | null,
+          announced_on_date?: string | null | null,
+          transaction_text?: string | null | null
+        }[] | null | null,
+        acquired_by?: {
+          name?: string | null | null,
+          crustdata_company_id?: number | null | null,
+          date?: string | null | null,
+          amount_usd?: number | null | null
+        }[] | null | null
+      } | null,
+      hiring?: {
+        recent_titles_csv?: string | null,
+        openings_count?: number | null,
+        openings_growth_percent?: Record<string, number | null> | null,
+        by_function_qoq_pct?: Record<string, number | null> | null,
+        by_function_6m_pct?: Record<string, number | null> | null,
+        open_jobs_timeseries?: {
+          date?: string | null,
+          open_jobs?: number | null | null
+        }[] | null,
+        recent_openings?: {
+          title?: string | null | null,
+          url?: string | null | null,
+          number_of_openings?: number | null | null,
+          category?: string | null | null,
+          description?: string | null | null,
+          date_added?: string | null | null,
+          date_updated?: string | null | null,
+          location_text?: string | null | null
+        }[] | null
+      } | null,
+      web_traffic?: {
+        domain_traffic?: Record<string, {
+          domain?: string | null,
+          monthly_visitors?: number | null,
+          mom_pct?: number | null,
+          qoq_pct?: number | null,
+          source_search_pct?: number | null,
+          source_direct_pct?: number | null,
+          source_social_pct?: number | null,
+          source_paid_referral_pct?: number | null,
+          source_referral_pct?: number | null,
+          monthly_visitors_timeseries?: {
+            date?: string | null | null,
+            monthly_visitors?: number | null | null
+          }[] | null,
+          source_search_pct_timeseries?: {
+            date?: string | null | null,
+            traffic_source_search_pct?: number | null | null
+          }[] | null,
+          source_direct_pct_timeseries?: {
+            date?: string | null | null,
+            traffic_source_direct_pct?: number | null | null
+          }[] | null,
+          source_social_pct_timeseries?: {
+            date?: string | null | null,
+            traffic_source_social_pct?: number | null | null
+          }[] | null,
+          source_paid_referral_pct_timeseries?: {
+            date?: string | null | null,
+            traffic_source_paid_referral_pct?: number | null | null
+          }[] | null,
+          source_referral_pct_timeseries?: {
+            date?: string | null | null,
+            traffic_source_referral_pct?: number | null | null
+          }[] | null
+        }> | null
+      } | null,
+      seo?: {
+        total_organic_results?: number | null | null,
+        average_seo_organic_rank?: number | null | null,
+        monthly_google_ads_budget?: number | null | null,
+        monthly_paid_clicks?: number | null | null,
+        monthly_organic_clicks?: number | null | null,
+        monthly_organic_value?: number | null | null,
+        average_ad_rank?: number | null | null,
+        total_ads_purchased?: number | null | null,
+        lost_ranked_seo_keywords?: number | null | null,
+        gained_ranked_seo_keywords?: number | null | null,
+        newly_ranked_seo_keywords?: number | null | null
+      } | null,
+      competitors?: {
+        all_domains?: string[] | null | null,
+        paid_seo?: string[] | null | null,
+        organic_seo?: string[] | null | null
+      } | null,
+      reviews?: {
+        other?: {
+          source?: string | null | null,
+          rating?: number | null | null,
+          body?: string | null | null,
+          reviewer_name?: string | null | null,
+          url?: string | null | null,
+          created_at?: string | null | null
+        }[] | null | null
+      } | null | null,
+      employee_reviews?: {
+        overall_rating?: {
+          rating?: number | null | null,
+          total_count?: number | null | null,
+          rating_1_count?: number | null | null,
+          rating_2_count?: number | null | null,
+          rating_3_count?: number | null | null,
+          rating_4_count?: number | null | null,
+          rating_5_count?: number | null | null
+        } | null | null,
+        company_ceo?: {
+          ceo_rating?: number | null | null
+        } | null | null,
+        primary_industry?: {
+          name?: string | null | null,
+          sector_name?: string | null | null
+        } | null | null,
+        culture_and_values_rating?: number | null | null,
+        diversity_and_inclusion_rating?: number | null | null,
+        work_life_balance_rating?: number | null | null,
+        senior_management_rating?: number | null | null,
+        compensation_and_benefits_rating?: number | null | null,
+        career_opportunities_rating?: number | null | null,
+        recommend_to_friend_rating?: number | null | null,
+        business_outlook_rating?: number | null | null,
+        office_locations?: {
+          city_name?: string | null | null,
+          city_long_name?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent_name?: string | null | null,
+          address_line1?: string | null | null,
+          address_line2?: string | null | null,
+          zip_code?: string | null | null,
+          latitude?: number | null | null,
+          longitude?: number | null | null
+        }[] | null | null,
+        awards?: {
+          name?: string | null | null,
+          source?: string | null | null,
+          year?: string | null | null
+        }[] | null | null,
+        metadata?: {
+          last_scraped_at?: string | null | null,
+          rating_as_of_date?: string | null | null
+        } | null | null
+      } | null,
+      people?: {
+        decision_makers?: {
+          crustdata_person_id?: number | null | null,
+          basic_profile?: {
+            name?: string | null | null,
+            headline?: string | null | null,
+            current_title?: string | null | null,
+            summary?: string | null | null,
+            languages?: string[] | null | null,
+            last_updated?: string | null | null,
+            profile_picture_permalink?: string | null | null,
+            location?: {
+              raw?: string | null | null
+            } | null | null
+          } | null | null,
+          professional_network?: {
+            profile_picture_url?: string | null | null,
+            profile_picture_permalink?: string | null | null,
+            name?: string | null | null,
+            headline?: string | null | null,
+            current_title?: string | null | null,
+            summary?: string | null | null,
+            location?: {
+              raw?: string | null | null
+            } | null | null,
+            connections?: number | null | null
+          } | null | null,
+          skills?: {
+            professional_network_skills?: string[] | null | null
+          } | null | null,
+          social_handles?: {
+            professional_network_identifier?: {
+              profile_url?: string | null | null
+            } | null | null,
+            twitter_identifier?: {
+              slug?: string | null | null
+            } | null | null
+          } | null | null,
+          experience?: {
+            employment_details?: {
+              current?: {
+                employer_name?: string | null | null,
+                employer_linkedin_id?: string | null | null,
+                employer_logo_url?: string | null | null,
+                employer_linkedin_description?: string | null | null,
+                employer_company_id?: (string | null)[] | null | null,
+                employer_website?: (string | null)[] | null | null,
+                employee_position_id?: string | null | null,
+                employee_title?: string | null | null,
+                employee_description?: string | null | null,
+                employee_location?: string | null | null,
+                employee_start_date?: string | null | null,
+                employee_end_date?: string | null | null
+              }[] | null | null,
+              past?: {
+                employer_name?: string | null | null,
+                employer_linkedin_id?: string | null | null,
+                employer_logo_url?: string | null | null,
+                employer_linkedin_description?: string | null | null,
+                employer_company_id?: (string | null)[] | null | null,
+                employer_website?: (string | null)[] | null | null,
+                employee_position_id?: string | null | null,
+                employee_title?: string | null | null,
+                employee_description?: string | null | null,
+                employee_location?: string | null | null,
+                employee_start_date?: string | null | null,
+                employee_end_date?: string | null | null
+              }[] | null | null
+            } | null | null
+          } | null | null,
+          education?: {
+            schools?: {
+              school?: string | null | null,
+              degree?: string | null | null,
+              field_of_study?: string | null | null,
+              activities?: string | null | null
+            }[] | null | null
+          } | null | null,
+          updated_at?: string | null | null
+        }[] | null,
+        founders?: {
+          crustdata_person_id?: number | null | null,
+          basic_profile?: {
+            name?: string | null | null,
+            headline?: string | null | null,
+            current_title?: string | null | null,
+            summary?: string | null | null,
+            languages?: string[] | null | null,
+            last_updated?: string | null | null,
+            profile_picture_permalink?: string | null | null,
+            location?: {
+              raw?: string | null | null
+            } | null | null
+          } | null | null,
+          professional_network?: {
+            profile_picture_url?: string | null | null,
+            profile_picture_permalink?: string | null | null,
+            name?: string | null | null,
+            headline?: string | null | null,
+            current_title?: string | null | null,
+            summary?: string | null | null,
+            location?: {
+              raw?: string | null | null
+            } | null | null,
+            connections?: number | null | null
+          } | null | null,
+          skills?: {
+            professional_network_skills?: string[] | null | null
+          } | null | null,
+          social_handles?: {
+            professional_network_identifier?: {
+              profile_url?: string | null | null
+            } | null | null,
+            twitter_identifier?: {
+              slug?: string | null | null
+            } | null | null
+          } | null | null,
+          experience?: {
+            employment_details?: {
+              current?: {
+                employer_name?: string | null | null,
+                employer_linkedin_id?: string | null | null,
+                employer_logo_url?: string | null | null,
+                employer_linkedin_description?: string | null | null,
+                employer_company_id?: (string | null)[] | null | null,
+                employer_website?: (string | null)[] | null | null,
+                employee_position_id?: string | null | null,
+                employee_title?: string | null | null,
+                employee_description?: string | null | null,
+                employee_location?: string | null | null,
+                employee_start_date?: string | null | null,
+                employee_end_date?: string | null | null
+              }[] | null | null,
+              past?: {
+                employer_name?: string | null | null,
+                employer_linkedin_id?: string | null | null,
+                employer_logo_url?: string | null | null,
+                employer_linkedin_description?: string | null | null,
+                employer_company_id?: (string | null)[] | null | null,
+                employer_website?: (string | null)[] | null | null,
+                employee_position_id?: string | null | null,
+                employee_title?: string | null | null,
+                employee_description?: string | null | null,
+                employee_location?: string | null | null,
+                employee_start_date?: string | null | null,
+                employee_end_date?: string | null | null
+              }[] | null | null
+            } | null | null
+          } | null | null,
+          education?: {
+            schools?: {
+              school?: string | null | null,
+              degree?: string | null | null,
+              field_of_study?: string | null | null,
+              activities?: string | null | null
+            }[] | null | null
+          } | null | null,
+          updated_at?: string | null | null
+        }[] | null,
+        cxos?: {
+          crustdata_person_id?: number | null | null,
+          basic_profile?: {
+            name?: string | null | null,
+            headline?: string | null | null,
+            current_title?: string | null | null,
+            summary?: string | null | null,
+            languages?: string[] | null | null,
+            last_updated?: string | null | null,
+            profile_picture_permalink?: string | null | null,
+            location?: {
+              raw?: string | null | null
+            } | null | null
+          } | null | null,
+          professional_network?: {
+            profile_picture_url?: string | null | null,
+            profile_picture_permalink?: string | null | null,
+            name?: string | null | null,
+            headline?: string | null | null,
+            current_title?: string | null | null,
+            summary?: string | null | null,
+            location?: {
+              raw?: string | null | null
+            } | null | null,
+            connections?: number | null | null
+          } | null | null,
+          skills?: {
+            professional_network_skills?: string[] | null | null
+          } | null | null,
+          social_handles?: {
+            professional_network_identifier?: {
+              profile_url?: string | null | null
+            } | null | null,
+            twitter_identifier?: {
+              slug?: string | null | null
+            } | null | null
+          } | null | null,
+          experience?: {
+            employment_details?: {
+              current?: {
+                employer_name?: string | null | null,
+                employer_linkedin_id?: string | null | null,
+                employer_logo_url?: string | null | null,
+                employer_linkedin_description?: string | null | null,
+                employer_company_id?: (string | null)[] | null | null,
+                employer_website?: (string | null)[] | null | null,
+                employee_position_id?: string | null | null,
+                employee_title?: string | null | null,
+                employee_description?: string | null | null,
+                employee_location?: string | null | null,
+                employee_start_date?: string | null | null,
+                employee_end_date?: string | null | null
+              }[] | null | null,
+              past?: {
+                employer_name?: string | null | null,
+                employer_linkedin_id?: string | null | null,
+                employer_logo_url?: string | null | null,
+                employer_linkedin_description?: string | null | null,
+                employer_company_id?: (string | null)[] | null | null,
+                employer_website?: (string | null)[] | null | null,
+                employee_position_id?: string | null | null,
+                employee_title?: string | null | null,
+                employee_description?: string | null | null,
+                employee_location?: string | null | null,
+                employee_start_date?: string | null | null,
+                employee_end_date?: string | null | null
+              }[] | null | null
+            } | null | null
+          } | null | null,
+          education?: {
+            schools?: {
+              school?: string | null | null,
+              degree?: string | null | null,
+              field_of_study?: string | null | null,
+              activities?: string | null | null
+            }[] | null | null
+          } | null | null,
+          updated_at?: string | null | null
+        }[] | null
+      } | null,
+      locations?: {
+        country?: string | null | null,
+        headquarters?: string | null | null,
+        street_address?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        all_office_addresses?: string[] | null | null
+      } | null,
+      social_profiles?: {
+        crunchbase?: {
+          url?: string | null | null,
+          uuid?: string | null | null
+        } | null,
+        twitter_url?: string | null | null,
+        professional_network?: string | null | null
+      } | null,
+      taxonomy?: {
+        professional_network_specialities?: string[] | null | null,
+        professional_network_industry?: string | null | null,
+        professional_network_industries?: string[] | null | null,
+        categories?: string[] | null | null,
+        primary_naics_detail?: {
+          naics_code?: string | null | null,
+          sector?: string | null | null,
+          sub_sector?: string | null | null,
+          industry_group?: string | null | null,
+          industry?: string | null | null,
+          year?: number | null | null
+        } | null | null,
+        sic_detail_list?: {
+          sic_code?: string | null | null,
+          industry?: string | null | null,
+          year?: number | null | null
+        }[] | null | null
+      } | null,
+      news?: {
+        source?: string | null | null,
+        article_url?: string | null | null,
+        article_title?: string | null | null,
+        article_publisher_name?: string | null | null,
+        article_publish_date?: string | null | null,
+        publisher_domain?: string | null | null,
+        confidence_score?: number | null | null
+      }[] | null | null,
+      followers?: {
+        count?: number | null | null,
+        mom_percent?: number | null | null,
+        qoq_percent?: number | null | null,
+        six_months_growth_percent?: number | null | null,
+        yoy_percent?: number | null | null,
+        timeseries?: {
+          date?: string | null,
+          follower_count?: number | null
+        }[] | null
+      } | null,
+      public_launches?: {
+        slug?: string | null | null,
+        company_name?: string | null | null,
+        company_website_url?: string | null | null,
+        angel_list_url?: string | null | null,
+        facebook_url?: string | null | null,
+        instagram_url?: string | null | null,
+        github_url?: string | null | null,
+        twitter_url?: string | null | null,
+        threads_url?: string | null | null,
+        linkedin_url?: string | null | null,
+        producthunt_url?: string | null | null,
+        description?: string | null | null,
+        rating?: number | null | null,
+        num_upvotes?: number | null | null,
+        num_reviews?: number | null | null,
+        num_followers?: number | null | null,
+        last_updated?: string | null | null,
+        categories?: string[] | null | null,
+        makers?: {
+          username?: string | null | null,
+          name?: string | null | null,
+          headline?: string | null | null,
+          about?: string | null | null,
+          num_badges?: number | null | null,
+          num_votes?: number | null | null,
+          website_urls?: string[] | null | null,
+          last_updated?: number | null | null
+        }[] | null | null,
+        reviews?: {
+          review_id?: number | null | null,
+          user?: {
+            username?: string | null | null,
+            name?: string | null | null,
+            headline?: string | null | null,
+            about?: string | null | null,
+            num_badges?: number | null | null,
+            num_votes?: number | null | null,
+            website_urls?: string[] | null | null,
+            last_updated?: number | null | null
+          } | null | null,
+          content?: string | null | null,
+          posted_at?: number | null | null,
+          num_upvotes?: number | null | null,
+          num_replies?: number | null | null,
+          last_updated?: number | null | null
+        }[] | null | null,
+        launches?: {
+          launch_id?: number | null | null,
+          slug?: string | null | null,
+          name?: string | null | null,
+          tagline?: string | null | null,
+          description?: string | null | null,
+          launched_at?: number | null | null,
+          num_upvotes?: number | null | null,
+          num_comments?: number | null | null,
+          day_rank?: number | null | null,
+          week_rank?: number | null | null,
+          month_rank?: number | null | null,
+          year_rank?: number | null | null,
+          golden_kitty_award?: number | null | null,
+          last_updated?: number | null | null
+        }[] | null | null
+      } | null | null,
+      market_intel?: {
+        slug?: string | null | null,
+        company_name?: string | null | null,
+        company_website_url?: string | null | null,
+        description?: string | null | null,
+        year_founded?: number | null | null,
+        head_office_city?: string | null | null,
+        head_office_country?: string | null | null,
+        num_employees_min?: number | null | null,
+        num_employees_max?: number | null | null,
+        products?: {
+          slug?: string | null | null,
+          name?: string | null | null,
+          category?: string | null | null,
+          competitors?: string[] | null | null,
+          last_updated?: number | null | null
+        }[] | null | null,
+        reviews?: {
+          review_id?: number | null | null,
+          headline?: string | null | null,
+          summary?: string | null | null,
+          overall_rating?: number | null | null,
+          num_upvotes?: number | null | null,
+          num_downvotes?: number | null | null,
+          liked_summary?: string | null | null,
+          disliked_summary?: string | null | null,
+          purchase_reasons?: string | null | null,
+          key_decision_factors?: string | null | null,
+          competitors_considered?: string | null | null,
+          evaluation_and_contracting_rating?: number | null | null,
+          integration_and_deployment_rating?: number | null | null,
+          service_and_support_rating?: number | null | null,
+          product_capabilities_rating?: number | null | null,
+          deployment_architecture?: string | null | null,
+          deployment_countries?: string | null | null,
+          reviewer_title?: string | null | null,
+          reviewer_function?: string | null | null,
+          reviewer_industry?: string | null | null,
+          reviewer_company_size?: string | null | null,
+          submitted_at?: number | null | null,
+          last_updated?: number | null | null
+        }[] | null | null
+      } | null | null,
+      technographics?: {
+        total_technologies?: number | null | null,
+        top_technologies?: string[] | null | null,
+        technologies?: {
+          name?: string | null | null,
+          sources?: string[] | null | null,
+          posting_count?: number | null | null,
+          categories?: {
+            category_slug?: string | null | null,
+            super_slug?: string | null | null,
+            score?: number | null | null
+          }[] | null | null,
+          description?: string | null | null,
+          evidence?: {
+            source?: string | null | null,
+            posting_id?: string | null | null,
+            confidence?: number | null | null,
+            url?: string | null | null,
+            title?: string | null | null,
+            posted_at?: string | null | null
+          }[] | null | null
+        }[] | null | null,
+        updated_at?: string | null | null
+      } | null,
+      social_posts?: {
+        share_url?: string | null | null,
+        text?: string | null | null,
+        date_posted?: string | null | null,
+        post_type?: string | null | null,
+        has_video?: boolean | null | null,
+        hyperlinks?: {
+          company_professional_network_urls?: string[] | null | null,
+          person_professional_network_urls?: string[] | null | null,
+          other_urls?: string[] | null | null,
+          media_urls?: string[] | null | null
+        } | null | null,
+        hashtags?: string[] | null | null,
+        engagement?: {
+          total_reactions?: number | null | null,
+          total_comments?: number | null | null,
+          num_shares?: number | null | null,
+          reactions_by_type?: {
+            LIKE?: number | null | null,
+            PRAISE?: number | null | null,
+            EMPATHY?: number | null | null,
+            INTEREST?: number | null | null,
+… 8 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## identify
+
+`companies.identify`
+
+Identify a company from name, domain, ID, or profile URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.companies.identify({
+	domains: ['retool.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[] \| null` | No | — |
+| `domains` | `string[] \| null` | No | — |
+| `crustdata_company_ids` | `number[] \| null` | No | — |
+| `professional_network_profile_urls` | `string[] \| null` | No | — |
+| `fields` | `string[]` | No | The API accepts `fields`, but every match returns the same `company_data` whatever you send. The API still checks each name. A name identify does not know, such as `funding`, returns `400` with `Invalid fields: <names>`. A name your account cannot access, such as the gated `headcount`, returns `403` with `Access denied to fields: <names>`. For `funding`, `people`, `hiring`, `revenue` and other sections, use `/company/enrich`. |
+| `exact_match` | `boolean \| null` | No | Set to `true` for exact name or domain matching. `null` counts as `false`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  matched_on?: string | null,
+  match_type?: string | null,
+  matches?: {
+    confidence_score?: number | null,
+    company_data?: {
+      crustdata_company_id?: number | null,
+      basic_info?: {
+        crustdata_company_id?: number | null,
+        name?: string | null | null,
+        primary_domain?: string | null | null,
+        all_domains?: string[] | null | null,
+        website?: string | null | null,
+        professional_network_url?: string | null | null,
+        professional_network_id?: string | null | null,
+        profile_name?: string | null | null,
+        logo_permalink?: string | null | null,
+        description?: string | null | null,
+        company_type?: string | null | null,
+        year_founded?: number | null | null,
+        employee_count_range?: string | null | null,
+        markets?: string[] | null | null,
+        industries?: string[] | null | null
+      } | null,
+      headcount?: {
+        total?: number | null | null
+      } | null,
+      locations?: {
+        country?: string | null | null,
+        headquarters?: string | null | null
+      } | null,
+      social_profiles?: {
+      } | null | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`companies.search`
+
+Search companies with indexed fields only.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.companies.search({
+	search: { query: 'data infrastructure companies' },
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | Search filters. Required when `search` is omitted. When combined with ranked search, filters are hard constraints applied before retrieval. |
+| `search` | `object` | No | — |
+| `cursor` | `string` | No | Pagination cursor from the previous response's `next_cursor`. For ranked search, keep query, mode, filters and API version unchanged; limit and authorized fields may change. Cursors expire 20 minutes after the initial ranked search. Restart without cursor if the cursor or cached search is no longer valid. |
+| `limit` | `number` | No | Results per page. The maximum is 1000 for filter-only search and 100 for ranked search. Ranked search covers at most 1000 candidate positions across pages. |
+| `sorts` | `object[]` | No | Sort directives applied to filter-only results. Not supported with ranked search. |
+| `fields` | `string[]` | No | Fields to return in the response. Use dot-notation for nested fields (e.g., "basic_info.name", "headcount.total"). Each company always includes `crustdata_company_id`, even when you do not request it. Every requested field is in the response, and a field with no data for the company is `null`. When a requested group has no data, the whole group is `null`, even if you asked for one of its sub-fields. Valid top-level groups for search: basic_info, revenue, headcount, funding, hiring, locations, taxonomy, followers, social_profiles, software_reviews, maps, metadata, crustdata_company_id. `maps` comes back only when `fields` names it. The record timestamps are `metadata.updated_at` and `metadata.indexed_at`. Top-level `updated_at` and `indexed_at` are filter keys only, and naming them here returns `400` `Invalid fields`. Some groups are filter-only and cannot be selected here (for example roles, skills, seo, competitors), and groups not in the search index (for example news, people, web_traffic, employee_reviews) are rejected. Use /company/enrich for those. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  type: = | != | < | =< |> | => | in | not_in | contains | not_contains | is_null | is_not_null | (.) | (!) | [
+    .
+  ] | has_all | geo_distance | geo_exclude | geo_polygon,
+  value?: string | null | number | number | boolean | (string | number | number)[] | {
+    location?: string,
+    lat_lng?: number[],
+    distance: number,
+    unit?: km | mi | miles | m | meters | ft | feet
+  } | {
+    points: number[][]
+  }
+} | {
+  op: and | or | all_of,
+  conditions: (
+    {
+      field: string,
+      type: = | != | < | =< |> | => | in | not_in | contains | not_contains | is_null | is_not_null | (.) | (!) | [
+        .
+      ] | has_all | geo_distance | geo_exclude | geo_polygon,
+      value?: string | null | number | number | boolean | (string | number | number)[] | {
+        location?: string,
+        lat_lng?: number[],
+        distance: number,
+        unit?: km | mi | miles | m | meters | ft | feet
+      } | {
+        points: number[][]
+      }
+    } | {
+      op: and | or | all_of,
+      conditions: (
+        {
+          field: string,
+          type: = | != | < | =< |> | => | in | not_in | contains | not_contains | is_null | is_not_null | (.) | (!) | [
+            .
+          ] | has_all | geo_distance | geo_exclude | geo_polygon,
+          value?: string | null | number | number | boolean | (string | number | number)[] | {
+            location?: string,
+            lat_lng?: number[],
+            distance: number,
+            unit?: km | mi | miles | m | meters | ft | feet
+          } | {
+            points: number[][]
+          }
+        } | (recursive)
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```text
+{
+  query: string,
+  mode?: hybrid | lexical | semantic
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  field: string,
+  order: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to continue. A ranked page can be short or empty with a non-null cursor; continue until null. |
+| `total_count` | `number \| null \| null` | No | Always null for ranked search. Filter-only totals may also be unavailable. |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  crustdata_company_id?: number | null,
+  metadata?: {
+    growth_calculation_date?: string | null | null,
+    updated_at?: string | null | null,
+    indexed_at?: string | null | null
+  } | null,
+  basic_info?: {
+    crustdata_company_id?: number | null | null,
+    name?: string | null | null,
+    primary_domain?: string | null | null,
+    all_domains?: string[] | null | null,
+    website?: string | null | null,
+    professional_network_url?: string | null | null,
+    professional_network_id?: string | null | null,
+    profile_name?: string | null | null,
+    logo_permalink?: string | null | null,
+    description?: string | null | null,
+    company_type?: string | null | null,
+    status?: string | null | null,
+    year_founded?: number | null | null,
+    employee_count_range?: string | null | null,
+    markets?: string[] | null | null
+  } | null,
+  revenue?: {
+    estimated?: {
+      lower_bound_usd?: number | null | null,
+      upper_bound_usd?: number | null | null
+    } | null,
+    public_markets?: {
+      ipo_date?: string | null | null,
+      stock_symbols?: string[] | null | null,
+      fiscal_year_end?: string | null | null
+    } | null,
+    acquisition_status?: string | null | null
+  } | null,
+  headcount?: {
+    total?: number | null | null,
+    largest_headcount_country?: string | null | null,
+    growth_percent?: Record<string, number | null> | null,
+    growth_absolute?: Record<string, number | null> | null
+  } | null,
+  software_reviews?: {
+    review_count?: number | null | null,
+    average_rating?: number | null | null,
+    review_count_mom_pct?: number | null | null,
+    review_count_qoq_pct?: number | null | null,
+    review_count_yoy_pct?: number | null | null
+  } | null,
+  funding?: {
+    is_investor?: boolean | null | null,
+    contact_email?: string | null | null,
+    phone_number?: string | null | null,
+    total_investment_usd?: number | null | null,
+    last_round_amount_usd?: number | null | null,
+    last_fundraise_date?: string | null | null,
+    last_round_type?: string | null | null,
+    investors?: string[] | null | null
+  } | null,
+  hiring?: {
+    openings_count?: number | null,
+    openings_growth_percent?: Record<string, number | null> | null,
+    by_function_qoq_pct?: Record<string, number | null> | null,
+    by_function_6m_pct?: Record<string, number | null> | null
+  } | null,
+  locations?: {
+    country?: string | null | null,
+    headquarters?: string | null | null,
+    street_address?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    all_office_addresses?: string[] | null | null
+  } | null,
+  maps?: {
+    locations?: {
+      formatted_address?: string | null | null,
+      street_address?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      state_code?: string | null | null,
+      country?: string | null | null,
+      country_code?: string | null | null,
+      postal_code?: string | null | null,
+      timezone?: string | null | null
+    }[] | null
+  } | null | null,
+  social_profiles?: {
+    crunchbase?: {
+      url?: string | null | null,
+      uuid?: string | null | null
+    } | null,
+    twitter_url?: string | null | null,
+    professional_network?: string | null | null
+  } | null,
+  taxonomy?: {
+    professional_network_specialities?: string[] | null | null,
+    professional_network_industry?: string | null | null,
+    professional_network_industries?: string[] | null | null,
+    categories?: string[] | null | null,
+    primary_naics_detail?: {
+      naics_code?: string | null | null,
+      sector?: string | null | null,
+      sub_sector?: string | null | null,
+      industry_group?: string | null | null,
+      industry?: string | null | null,
+      year?: number | null | null
+    } | null | null,
+    sic_detail_list?: {
+      sic_code?: string | null | null,
+      industry?: string | null | null,
+      year?: number | null | null
+    }[] | null | null
+  } | null,
+  followers?: {
+    count?: number | null | null,
+    mom_percent?: number | null | null,
+    qoq_percent?: number | null | null,
+    six_months_growth_percent?: number | null | null,
+    yoy_percent?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchLive
+
+`companies.searchLive`
+
+Search companies in real time.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.companies.searchLive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[]` | No | Array of professional network search filter objects, all of which must match. |
+| `page` | `number` | No | Page number for pagination, 1 to 65. REQUIRED when using `filters`. Sending filters without `page` returns 400, and so does a page of 66 or higher. |
+| `limit` | `number \| null` | No | Maximum number of profiles to return per page (1-25). Defaults to 25 when omitted. Each page holds 25 profiles; this slices that page. |
+| `fields` | `string[] \| string` | No | Response paths to return, such as `basic_info.name`, or a whole section such as `headcount`. Send a list or a comma-separated string. Leave it out to get every field. `total_display_count` is always returned. An unknown path returns `400` with `Invalid fields: <path>` and the valid paths in `metadata[0].available_fields`. Sending `return_fields` instead returns `400`. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: INDUSTRY | REGION | COMPANY_HEADCOUNT | NUM_OF_FOLLOWERS | FORTUNE | ACCOUNT_ACTIVITIES | JOB_OPPORTUNITIES | KEYWORD | ANNUAL_REVENUE | COMPANY_HEADCOUNT_GROWTH | DEPARTMENT_HEADCOUNT | DEPARTMENT_HEADCOUNT_GROWTH,
+  type?: in | not in | between,
+  value: string[] | {
+    min: number,
+    max: number
+  },
+  sub_filter?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object[] \| null` | No | List of company profiles found |
+| `total_display_count` | `string \| null` | No | Total number of companies available based on the search |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  basic_info?: {
+    name?: string | null,
+    professional_network_url?: string | null | null,
+    professional_network_id?: string | null | null,
+    primary_domain?: string | null | null,
+    website?: string | null | null,
+    description?: string | null | null,
+    company_type?: string | null | null,
+    year_founded?: number | null | null,
+    employee_count_range?: string | null | null,
+    logo_permalink?: string | null | null,
+    industries?: string[] | null
+  } | null,
+  headcount?: {
+    total?: number | null | null
+  } | null,
+  taxonomy?: {
+    professional_network_industry?: string | null | null
+  } | null,
+  locations?: {
+    country?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    headquarters?: string | null | null
+  } | null,
+  revenue?: {
+    estimated?: {
+      lower_bound_usd?: number | null | null,
+      upper_bound_usd?: number | null | null
+    } | null | null
+  } | null | null,
+  people?: {
+    decision_makers_count?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

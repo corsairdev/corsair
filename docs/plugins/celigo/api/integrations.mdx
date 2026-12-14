@@ -1,0 +1,746 @@
+---
+title: "Celigo API: Integrations"
+sidebarTitle: "Integrations"
+description: "Celigo API reference for Integrations: 20 `celigo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Celigo API reference](/plugins/celigo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`integrations.clone`
+
+Clone a integration, optionally remapping connections
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.integrations.clone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `envId` | `string` | No | — |
+| `connectionMap` | `Record<string, string>` | Yes | Maps source connection _id to target connection _id |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+} | {
+  model: string,
+  _id: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`integrations.create`
+
+Create a integration
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.integrations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+
+## createRevision
+
+`integrations.createRevision`
+
+Snapshot an integration as a new revision
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.integrations.createRevision({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `description` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `_integrationId` | `string` | No | — |
+| `type` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`integrations.delete`
+
+Delete a integration
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.celigo.api.integrations.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`integrations.get`
+
+Get a integration by id
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+
+## getAudit
+
+`integrations.getAudit`
+
+List audit log entries for a integration
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.getAudit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `limit` | `number` | No | Maximum number of results per page |
+| `after` | `string` | No | Return results after this _id (cursor from the Link header) |
+| `from` | `string` | No | ISO timestamp lower bound |
+| `to` | `string` | No | ISO timestamp upper bound |
+| `action` | `create \| update \| delete \| view \| restore \| purge \| signin \| signout \| purgelogs` | No | — |
+| `source` | `ui \| api \| system \| connector \| script \| stack \| sso \| cli \| mcp \| ora` | No | — |
+| `_byUserId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  resourceType?: string,
+  _resourceId?: string,
+  source?: string,
+  action?: string,
+  time?: string,
+  byUser?: {
+    _id?: string,
+    email?: string,
+    name?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDependencies
+
+`integrations.getDependencies`
+
+List resources that depend on a integration
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.getDependencies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getTemplate
+
+`integrations.getTemplate`
+
+Get a signed URL to download an integration as a template zip
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.getTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signedURL` | `string` | Yes | — |
+| `key` | `string` | No | — |
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+List integrations in the account
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Comma-separated fields to return |
+| `exclude` | `string` | No | Comma-separated fields to omit |
+| `limit` | `number` | No | Maximum number of results per page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConnections
+
+`integrations.listConnections`
+
+List the connections registered to an integration
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.listConnections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `limit` | `number` | No | Maximum number of results per page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listErrors
+
+`integrations.listErrors`
+
+Get open error counts per flow in an integration
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.listErrors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _flowId: string,
+  numError?: number,
+  lastErrorAt?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listExports
+
+`integrations.listExports`
+
+List the exports in an integration
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.listExports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `limit` | `number` | No | Maximum number of results per page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFlows
+
+`integrations.listFlows`
+
+List the flows in an integration
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.listFlows({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `limit` | `number` | No | Maximum number of results per page |
+| `includeInstances` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listImports
+
+`integrations.listImports`
+
+List the imports in an integration
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.listImports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `limit` | `number` | No | Maximum number of results per page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsers
+
+`integrations.listUsers`
+
+List the users shared on an integration
+
+**Risk:** `read`
+
+```ts
+await corsair.celigo.api.integrations.listUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  name?: string,
+  createdAt?: string,
+  lastModified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`integrations.patch`
+
+Apply JSON Patch operations to a integration
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.integrations.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  op: replace | add | remove,
+  path: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## registerConnection
+
+`integrations.registerConnection`
+
+Register a connection to an integration
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.integrations.registerConnection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `connectionId` | `string` | Yes | Connection _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## registerConnections
+
+`integrations.registerConnections`
+
+Register connections to an integration, one per request body (_connectionId)
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.integrations.registerConnections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `_connectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## unregisterConnection
+
+`integrations.unregisterConnection`
+
+Unregister a connection from an integration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.celigo.api.integrations.unregisterConnection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `connectionId` | `string` | Yes | Connection _id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`integrations.update`
+
+Replace a integration document. Send the full document; omitted fields are cleared
+
+**Risk:** `write`
+
+```ts
+await corsair.celigo.api.integrations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Celigo resource _id |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `lastModified` | `string` | No | — |
+
+
+
+---
+

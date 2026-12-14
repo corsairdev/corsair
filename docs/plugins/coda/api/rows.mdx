@@ -1,0 +1,560 @@
+---
+title: "Coda API: Rows"
+sidebarTitle: "Rows"
+description: "Coda API reference for Rows: 7 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`rows.delete`
+
+Delete a row from a table
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.coda.api.rows.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `tableIdOrName` | `string` | Yes | ID or name of the table. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+| `rowIdOrName` | `string` | Yes | ID or name of the row. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If there are multiple rows with the same value in the identifying column, an arbitrary one will be selected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## deleteMany
+
+`rows.deleteMany`
+
+Delete several rows from a table
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.coda.api.rows.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `tableIdOrName` | `string` | Yes | ID or name of the table. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+| `rowIds` | `string[]` | Yes | Row IDs to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `rowIds` | `string[]` | Yes | — |
+
+
+
+---
+
+## get
+
+`rows.get`
+
+Get a row in a table
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.rows.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `tableIdOrName` | `string` | Yes | ID or name of the table. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+| `rowIdOrName` | `string` | Yes | ID or name of the row. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If there are multiple rows with the same value in the identifying column, an arbitrary one will be selected. |
+| `useColumnNames` | `boolean` | No | Use column names instead of column IDs in the returned output. This is generally discouraged as it is fragile. If columns are renamed, code using original names may throw errors. |
+| `valueFormat` | `simple \| simpleWithArrays \| rich` | No | The format that cell values are returned as. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `row` | Yes | — |
+| `href` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `index` | `number` | Yes | — |
+| `browserLink` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `values` | `object` | Yes | — |
+| `parent` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+Record<string, string | number | boolean | (string | number | boolean | (string | number | boolean)[])[] | string | number | boolean | {
+  @context: string,
+  @type: MonetaryAmount,
+  additionalType?: string,
+  currency: string,
+  amount: string | number
+} | {
+  @context: string,
+  @type: ImageObject,
+  additionalType?: string,
+  name?: string,
+  url?: string,
+  height?: number,
+  width?: number,
+  status?: live | deleted | failed
+} | {
+  @context: string,
+  @type: Person,
+  additionalType?: string,
+  name: string,
+  email?: string
+} | {
+  @context: string,
+  @type: WebPage,
+  additionalType?: string,
+  name?: string,
+  url: string
+} | {
+  @context: string,
+  @type: StructuredValue,
+  additionalType: row,
+  name: string,
+  url: string,
+  tableId: string,
+  rowId: string,
+  tableUrl: string
+} | (string | number | boolean | {
+  @context: string,
+  @type: MonetaryAmount,
+  additionalType?: string,
+  currency: string,
+  amount: string | number
+} | {
+  @context: string,
+  @type: ImageObject,
+  additionalType?: string,
+  name?: string,
+  url?: string,
+  height?: number,
+  width?: number,
+  status?: live | deleted | failed
+} | {
+  @context: string,
+  @type: Person,
+  additionalType?: string,
+  name: string,
+  email?: string
+} | {
+  @context: string,
+  @type: WebPage,
+  additionalType?: string,
+  name?: string,
+  url: string
+} | {
+  @context: string,
+  @type: StructuredValue,
+  additionalType: row,
+  name: string,
+  url: string,
+  tableId: string,
+  rowId: string,
+  tableUrl: string
+} | (string | number | boolean | {
+  @context: string,
+  @type: MonetaryAmount,
+  additionalType?: string,
+  currency: string,
+  amount: string | number
+} | {
+  @context: string,
+  @type: ImageObject,
+  additionalType?: string,
+  name?: string,
+  url?: string,
+  height?: number,
+  width?: number,
+  status?: live | deleted | failed
+} | {
+  @context: string,
+  @type: Person,
+  additionalType?: string,
+  name: string,
+  email?: string
+} | {
+  @context: string,
+  @type: WebPage,
+  additionalType?: string,
+  name?: string,
+  url: string
+} | {
+  @context: string,
+  @type: StructuredValue,
+  additionalType: row,
+  name: string,
+  url: string,
+  tableId: string,
+  rowId: string,
+  tableUrl: string
+})[])[]>
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id: string,
+  type: table,
+  tableType: table | view | database,
+  href: string,
+  browserLink: string,
+  name: string,
+  parent?: {
+    id: string,
+    type: page,
+    href: string,
+    browserLink: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rows.list`
+
+List rows in a table
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.rows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `tableIdOrName` | `string` | Yes | ID or name of the table. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+| `query` | `string` | No | Query used to filter returned rows, specified as `<column_id_or_name>:<value>`. If you'd like to use a column name instead of an ID, you must quote it (e.g., `"My Column":123`). Also note that `value` is a JSON value; if you'd like to use a string, you must surround it in quotes (e.g., `"groceries"`). |
+| `sortBy` | `createdAt \| natural \| updatedAt` | No | Specifies the sort order of the rows returned. If left unspecified, rows are returned by creation time ascending. "UpdatedAt" sort ordering is the order of rows based upon when they were last updated. This does not include updates to calculated values. "Natural" sort ordering is the order that the rows appear in the table view in the application. This ordering is only meaningfully defined for rows that are visible (unfiltered). Because of this, using this sort order will imply visibleOnly=true, that is, to only return visible rows. If you pass sortBy=natural and visibleOnly=false explicitly, this will result in a Bad Request error as this condition cannot be satisfied. |
+| `useColumnNames` | `boolean` | No | Use column names instead of column IDs in the returned output. This is generally discouraged as it is fragile. If columns are renamed, code using original names may throw errors. |
+| `valueFormat` | `simple \| simpleWithArrays \| rich` | No | The format that cell values are returned as. |
+| `visibleOnly` | `boolean` | No | If true, returns only visible rows and columns for the table. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `syncToken` | `string` | No | An opaque token returned from a previous call that can be used to return results that are relevant to the query since the call where the syncToken was generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `href` | `string` | No | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+| `nextSyncToken` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type: row,
+  href: string,
+  name: string,
+  index: number,
+  browserLink: string,
+  createdAt: string,
+  updatedAt: string,
+  values: Record<string, string | number | boolean | (string | number | boolean | (string | number | boolean)[])[] | string | number | boolean | {
+    @context: string,
+    @type: MonetaryAmount,
+    additionalType?: string,
+    currency: string,
+    amount: string | number
+  } | {
+    @context: string,
+    @type: ImageObject,
+    additionalType?: string,
+    name?: string,
+    url?: string,
+    height?: number,
+    width?: number,
+    status?: live | deleted | failed
+  } | {
+    @context: string,
+    @type: Person,
+    additionalType?: string,
+    name: string,
+    email?: string
+  } | {
+    @context: string,
+    @type: WebPage,
+    additionalType?: string,
+    name?: string,
+    url: string
+  } | {
+    @context: string,
+    @type: StructuredValue,
+    additionalType: row,
+    name: string,
+    url: string,
+    tableId: string,
+    rowId: string,
+    tableUrl: string
+  } | (string | number | boolean | {
+    @context: string,
+    @type: MonetaryAmount,
+    additionalType?: string,
+    currency: string,
+    amount: string | number
+  } | {
+    @context: string,
+    @type: ImageObject,
+    additionalType?: string,
+    name?: string,
+    url?: string,
+    height?: number,
+    width?: number,
+    status?: live | deleted | failed
+  } | {
+    @context: string,
+    @type: Person,
+    additionalType?: string,
+    name: string,
+    email?: string
+  } | {
+    @context: string,
+    @type: WebPage,
+    additionalType?: string,
+    name?: string,
+    url: string
+  } | {
+    @context: string,
+    @type: StructuredValue,
+    additionalType: row,
+    name: string,
+    url: string,
+    tableId: string,
+    rowId: string,
+    tableUrl: string
+  } | (string | number | boolean | {
+    @context: string,
+    @type: MonetaryAmount,
+    additionalType?: string,
+    currency: string,
+    amount: string | number
+  } | {
+    @context: string,
+    @type: ImageObject,
+    additionalType?: string,
+    name?: string,
+    url?: string,
+    height?: number,
+    width?: number,
+    status?: live | deleted | failed
+  } | {
+    @context: string,
+    @type: Person,
+    additionalType?: string,
+    name: string,
+    email?: string
+  } | {
+    @context: string,
+    @type: WebPage,
+    additionalType?: string,
+    name?: string,
+    url: string
+  } | {
+    @context: string,
+    @type: StructuredValue,
+    additionalType: row,
+    name: string,
+    url: string,
+    tableId: string,
+    rowId: string,
+    tableUrl: string
+  })[])[]>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pushButton
+
+`rows.pushButton`
+
+Push a button column in a row
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.rows.pushButton({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `tableIdOrName` | `string` | Yes | ID or name of the table. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+| `rowIdOrName` | `string` | Yes | ID or name of the row. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If there are multiple rows with the same value in the identifying column, an arbitrary one will be selected. |
+| `columnIdOrName` | `string` | Yes | ID or name of the column. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `rowId` | `string` | Yes | — |
+| `columnId` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`rows.update`
+
+Update a row in a table
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.rows.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `tableIdOrName` | `string` | Yes | ID or name of the table. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+| `rowIdOrName` | `string` | Yes | ID or name of the row. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If there are multiple rows with the same value in the identifying column, an arbitrary one will be selected. |
+| `disableParsing` | `boolean` | No | If true, the API will not attempt to parse the data in any way. |
+| `row` | `object` | Yes | An edit made to a particular row. |
+
+<AccordionGroup>
+<Accordion title="row full type">
+
+```text
+{
+  cells: {
+    column: string,
+    value: string | number | boolean | (string | number | boolean | (string | number | boolean)[])[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## upsert
+
+`rows.upsert`
+
+Insert rows into a table, or update them when key columns match
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.rows.upsert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `tableIdOrName` | `string` | Yes | ID or name of the table. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+| `disableParsing` | `boolean` | No | If true, the API will not attempt to parse the data in any way. |
+| `rows` | `object[]` | Yes | — |
+| `keyColumns` | `string[]` | No | Optional column IDs, URLs, or names (fragile and discouraged), specifying columns to be used as upsert keys. |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  cells: {
+    column: string,
+    value: string | number | boolean | (string | number | boolean | (string | number | boolean)[])[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `addedRowIds` | `string[]` | No | — |
+
+
+
+---
+

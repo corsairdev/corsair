@@ -1,0 +1,750 @@
+---
+title: "Float API: Projects"
+sidebarTitle: "Projects"
+description: "Float API reference for Projects: 6 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Add a new project (POST /projects).
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.projects.create({ name: 'Sarah-Jane Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the project |
+| `project_code` | `string` | No | An optional third-party identifier unique across all projects enforced using case-insensitive comparison |
+| `office_id` | `number` | No | The ID of the office this project belongs to. Changing the `office_id` moves this project to the new office, including all associated items, both historically and in the future. **Early access, available by request only** |
+| `client_id` | `number` | No | The ID of the project's client |
+| `color` | `string` | No | Project's color in hexadecimal |
+| `notes` | `string` | No | Notes for this project. Maximum 1,500 characters |
+| `tags` | `string[]` | No | List of tags |
+| `budget_type` | `number` | No | Is there a project budget? `1` = Total hours, `2` = Total fee, `3` = Time & materials |
+| `budget_total` | `number` | No | The budget amount for Total hours or Total fee project budgets. Displays as `null` for Time & materials, Phase and Task budgets, also see `budget_priority` |
+| `budget_per_phase` | `number` | No | (**Deprecated** - see `budget_priority`): Is the budget set per Phase? `1` = Yes, `0` = No |
+| `budget_priority` | `number` | No | Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task |
+| `default_hourly_rate` | `string \| number` | No | The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates |
+| `non_billable` | `number` | No | Is this project billable? `0` = Billable, `1` = Non-billable |
+| `status` | `number` | No | The status of the project `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. If both `status` and `stage_id` are provided, `stage_id` takes precedence. If only `status` is provided, the first available stage for that status will be automatically selected. |
+| `stage_id` | `number` | No | The ID of the project stage for this project. This field takes precedence over `status` when both are provided. If omitted, the first available stage related to the project's `status` will be used. |
+| `tentative` | `number` | No | (**Deprecated** - see `status`): Is this project tentative? `1` = Yes, `0` = No |
+| `locked_task_list` | `number` | No | Are members locked from adding project tasks (Only Project Managers can add to this list)? 1 = Yes, locked to project editors, 0 = No, anyone can add tasks |
+| `active` | `number` | No | Is this project active or archived? `1` = Active, `0` = Archived |
+| `project_manager` | `number` | No | The account ID of the project owner |
+| `all_pms_schedule` | `number` | No | Managers not assigned to the project team can edit this project. `1` = Yes, `0` = No |
+| `start_date` | `string` | No | The start date of this project which is either manually set or calculated from the earliest phase, milestone, allocation, or logged time |
+| `end_date` | `string` | No | The end date of this project which is either manually set or calculated from the latest phase, milestone, allocation, or logged time |
+| `expenses` | `object[]` | No | `expand` field. The expenses assigned to this project |
+| `project_tasks` | `object[]` | No | `expand` field. A list of the project tasks available in this project |
+| `phases` | `object[]` | No | `expand` field. A list of phases on this project (`phase_id`, `name`, `color`, `budget`, `start_date`, `end_date`), the list may be empty |
+| `project_team` | `object[]` | No | `expand` field. A list of project-level team members by `people_id`, `role_id`, and `hourly_rate`. Only entries with `phase_id` = `0` are returned; for phase-specific roles and rates use `GET /phases?project_id=project_id` and add `expand=phase_team` |
+| `currency_code` | `string` | No | `expand` field. The ISO 4217 currency code assigned to this project. Only returned when using `expand=currency`. Can be set via POST and PATCH; the value must correspond to a `target_currency` in the company's currencies list |
+| `fx_rate` | `number` | No | `expand` field. The exchange rate applied to this project's currency. Only returned when using `expand=currency`. If omitted on POST or PATCH, the default `fx_rate` from the matching currency record is used |
+| `rate_card_id` | `number \| null` | No | The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  name: string,
+  date: string,
+  cost: string,
+  billable?: number,
+  markup?: string,
+  markup_type?: number,
+  quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="project_tasks full type">
+
+```text
+{
+  project_id?: number,
+  phase_id?: number,
+  task_name?: string,
+  billable?: number,
+  budget?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  phase_id?: number,
+  name?: string,
+  color?: string,
+  budget?: number,
+  start_date?: string,
+  end_date?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="project_team full type">
+
+```text
+{
+  people_id?: number,
+  role_id?: number,
+  hourly_rate?: number,
+  phase_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| null` | No | The ID of the project |
+| `name` | `string \| null` | No | The name of the project |
+| `project_code` | `string \| null` | No | An optional third-party identifier unique across all projects enforced using case-insensitive comparison |
+| `office_id` | `number \| null` | No | The ID of the office this project belongs to. Changing the `office_id` moves this project to the new office, including all associated items, both historically and in the future. **Early access, available by request only** |
+| `client_id` | `number \| null` | No | The ID of the project's client |
+| `color` | `string \| null` | No | Project's color in hexadecimal |
+| `notes` | `string \| null` | No | Notes for this project. Maximum 1,500 characters |
+| `tags` | `string[] \| null` | No | List of tags |
+| `budget_type` | `number \| null` | No | Is there a project budget? `1` = Total hours, `2` = Total fee, `3` = Time & materials |
+| `budget_total` | `number \| null` | No | The budget amount for Total hours or Total fee project budgets. Displays as `null` for Time & materials, Phase and Task budgets, also see `budget_priority` |
+| `budget_per_phase` | `number \| null` | No | (**Deprecated** - see `budget_priority`): Is the budget set per Phase? `1` = Yes, `0` = No |
+| `budget_priority` | `number \| null` | No | Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task |
+| `default_hourly_rate` | `string \| number \| null` | No | The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates |
+| `non_billable` | `number \| null` | No | Is this project billable? `0` = Billable, `1` = Non-billable |
+| `status` | `number \| null` | No | The status of the project `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. If both `status` and `stage_id` are provided, `stage_id` takes precedence. If only `status` is provided, the first available stage for that status will be automatically selected. |
+| `stage_id` | `number \| null` | No | The ID of the project stage for this project. This field takes precedence over `status` when both are provided. If omitted, the first available stage related to the project's `status` will be used. |
+| `tentative` | `number \| null` | No | (**Deprecated** - see `status`): Is this project tentative? `1` = Yes, `0` = No |
+| `locked_task_list` | `number \| null` | No | Are members locked from adding project tasks (Only Project Managers can add to this list)? 1 = Yes, locked to project editors, 0 = No, anyone can add tasks |
+| `active` | `number \| null` | No | Is this project active or archived? `1` = Active, `0` = Archived |
+| `project_manager` | `number \| null` | No | The account ID of the project owner |
+| `all_pms_schedule` | `number \| null` | No | Managers not assigned to the project team can edit this project. `1` = Yes, `0` = No |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `start_date` | `string \| null` | No | The start date of this project which is either manually set or calculated from the earliest phase, milestone, allocation, or logged time |
+| `end_date` | `string \| null` | No | The end date of this project which is either manually set or calculated from the latest phase, milestone, allocation, or logged time |
+| `expenses` | `object[] \| null` | No | `expand` field. The expenses assigned to this project |
+| `project_tasks` | `object[] \| null` | No | `expand` field. A list of the project tasks available in this project |
+| `phases` | `object[] \| null` | No | `expand` field. A list of phases on this project (`phase_id`, `name`, `color`, `budget`, `start_date`, `end_date`), the list may be empty |
+| `project_team` | `object[] \| null` | No | `expand` field. A list of project-level team members by `people_id`, `role_id`, and `hourly_rate`. Only entries with `phase_id` = `0` are returned; for phase-specific roles and rates use `GET /phases?project_id=project_id` and add `expand=phase_team` |
+| `currency_code` | `string \| null` | No | `expand` field. The ISO 4217 currency code assigned to this project. Only returned when using `expand=currency`. Can be set via POST and PATCH; the value must correspond to a `target_currency` in the company's currencies list |
+| `fx_rate` | `number \| null` | No | `expand` field. The exchange rate applied to this project's currency. Only returned when using `expand=currency`. If omitted on POST or PATCH, the default `fx_rate` from the matching currency record is used |
+| `rate_card_id` | `number \| null \| null` | No | The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  date?: string | null,
+  cost?: string | null,
+  billable?: number | null,
+  markup?: string | null,
+  markup_type?: number | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_tasks full type">
+
+```text
+{
+  task_meta_id?: number | null,
+  project_id?: number | null,
+  phase_id?: number | null,
+  task_name?: string | null,
+  billable?: number | null,
+  budget?: number | null,
+  count_tasks?: number | null,
+  count_logged_time?: number | null,
+  created?: string | null,
+  modified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  phase_id?: number | null,
+  name?: string | null,
+  color?: string | null,
+  budget?: number | null,
+  start_date?: string | null,
+  end_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_team full type">
+
+```text
+{
+  people_id?: number | null,
+  role_id?: number | null,
+  hourly_rate?: number | null,
+  phase_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromTemplate
+
+`projects.createFromTemplate`
+
+Create a project from a template.
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.projects.createFromTemplate({ project_template_id: 1, project_code: 'PRJ-123456', start_date: '2017-04-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_template_id` | `number` | Yes | The project template's ID |
+| `name` | `string` | No | The name of the project. If omitted, the template name is used |
+| `project_code` | `string` | Yes | **Required.** A third-party identifier unique across all projects, enforced using case-insensitive comparison. Maximum length is 32 characters. Used to retrieve the created project via `GET /projects?project_code={project_code}` after the asynchronous create completes |
+| `client_id` | `number` | No | The ID of the project's client. Overrides the template value when provided |
+| `color` | `string` | No | Project's color in hexadecimal. Overrides the template value when provided |
+| `notes` | `string` | No | Notes for this project. Overrides the template value when provided. Maximum 1,500 characters |
+| `tags` | `string[]` | No | List of tags. Overrides the template value when provided |
+| `budget_type` | `number` | No | Is there a project budget? `1` = Total hours, `2` = Total fee, `3` = Time & materials. Overrides the template value when provided |
+| `budget_total` | `number` | No | The budget amount for Total hours or Total fee project budgets. Displays as `null` for Time & materials, Phase and Task budgets, also see `budget_priority`. Overrides the template value when provided |
+| `budget_priority` | `number` | No | Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. Overrides the template value when provided |
+| `default_hourly_rate` | `string \| number` | No | The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If a `rate_card_id` is applied to the project (inherited from the template or set explicitly in this request), the rate card takes priority and this field is not used to determine bill rates. Overrides the template value when provided |
+| `rate_card_id` | `number \| null` | No | The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person hourly rate inherited from the template. If omitted, the template's `rate_card_id` is inherited. Set to `null` to remove the rate card inherited from the template |
+| `non_billable` | `number` | No | Is this project billable? `0` = Billable, `1` = Non-billable. Overrides the template value when provided |
+| `status` | `number` | No | The status of the project `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. If both `status` and `stage_id` are provided, `stage_id` takes precedence. If only `status` is provided, the first available stage for that status will be automatically selected |
+| `stage_id` | `number` | No | The ID of the project stage for this project. This field takes precedence over `status` when both are provided. If omitted, the first available stage related to the project's `status` will be used |
+| `locked_task_list` | `number` | No | Are members locked from adding project tasks (Only Project Managers can add to this list)? 1 = Yes, locked to project editors, 0 = No, anyone can add tasks |
+| `active` | `number` | No | Is this project active or archived? `1` = Active, `0` = Archived |
+| `project_manager` | `number` | No | The account ID of the project owner |
+| `all_pms_schedule` | `number` | No | Managers not assigned to the project team can edit this project. `1` = Yes, `0` = No |
+| `start_date` | `string` | Yes | **Required.** The start date of the new project. Phases, milestones, expenses, and project tasks are scheduled relative to this date using each item's `parent_offset` and `duration` from the template |
+| `end_date` | `string` | No | The end date of the new project. If omitted, calculated from `start_date` plus the template's `duration` |
+| `currency_code` | `string` | No | The ISO 4217 currency code assigned to this project. The value must correspond to a `target_currency` in the company's currencies list. If provided, `fx_rate` is also required. See `expand=currency` on [projects](/api_reference#Projects) |
+| `fx_rate` | `string` | No | The exchange rate applied to this project's currency. Required when `currency_code` is provided. Also accepts a decimal `number` |
+
+
+
+**Output:** `string`
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a project (DELETE /projects/&#123;project_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.float.api.projects.delete({ project_id: 57891 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | The project's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Float accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Retrieve a single project.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.projects.get({ project_id: 57891 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | The project's ID |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `expenses`, `phases`, `project_tasks`, `project_team`, `currency` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| null` | No | The ID of the project |
+| `name` | `string \| null` | No | The name of the project |
+| `project_code` | `string \| null` | No | An optional third-party identifier unique across all projects enforced using case-insensitive comparison |
+| `office_id` | `number \| null` | No | The ID of the office this project belongs to. Changing the `office_id` moves this project to the new office, including all associated items, both historically and in the future. **Early access, available by request only** |
+| `client_id` | `number \| null` | No | The ID of the project's client |
+| `color` | `string \| null` | No | Project's color in hexadecimal |
+| `notes` | `string \| null` | No | Notes for this project. Maximum 1,500 characters |
+| `tags` | `string[] \| null` | No | List of tags |
+| `budget_type` | `number \| null` | No | Is there a project budget? `1` = Total hours, `2` = Total fee, `3` = Time & materials |
+| `budget_total` | `number \| null` | No | The budget amount for Total hours or Total fee project budgets. Displays as `null` for Time & materials, Phase and Task budgets, also see `budget_priority` |
+| `budget_per_phase` | `number \| null` | No | (**Deprecated** - see `budget_priority`): Is the budget set per Phase? `1` = Yes, `0` = No |
+| `budget_priority` | `number \| null` | No | Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task |
+| `default_hourly_rate` | `string \| number \| null` | No | The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates |
+| `non_billable` | `number \| null` | No | Is this project billable? `0` = Billable, `1` = Non-billable |
+| `status` | `number \| null` | No | The status of the project `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. If both `status` and `stage_id` are provided, `stage_id` takes precedence. If only `status` is provided, the first available stage for that status will be automatically selected. |
+| `stage_id` | `number \| null` | No | The ID of the project stage for this project. This field takes precedence over `status` when both are provided. If omitted, the first available stage related to the project's `status` will be used. |
+| `tentative` | `number \| null` | No | (**Deprecated** - see `status`): Is this project tentative? `1` = Yes, `0` = No |
+| `locked_task_list` | `number \| null` | No | Are members locked from adding project tasks (Only Project Managers can add to this list)? 1 = Yes, locked to project editors, 0 = No, anyone can add tasks |
+| `active` | `number \| null` | No | Is this project active or archived? `1` = Active, `0` = Archived |
+| `project_manager` | `number \| null` | No | The account ID of the project owner |
+| `all_pms_schedule` | `number \| null` | No | Managers not assigned to the project team can edit this project. `1` = Yes, `0` = No |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `start_date` | `string \| null` | No | The start date of this project which is either manually set or calculated from the earliest phase, milestone, allocation, or logged time |
+| `end_date` | `string \| null` | No | The end date of this project which is either manually set or calculated from the latest phase, milestone, allocation, or logged time |
+| `expenses` | `object[] \| null` | No | `expand` field. The expenses assigned to this project |
+| `project_tasks` | `object[] \| null` | No | `expand` field. A list of the project tasks available in this project |
+| `phases` | `object[] \| null` | No | `expand` field. A list of phases on this project (`phase_id`, `name`, `color`, `budget`, `start_date`, `end_date`), the list may be empty |
+| `project_team` | `object[] \| null` | No | `expand` field. A list of project-level team members by `people_id`, `role_id`, and `hourly_rate`. Only entries with `phase_id` = `0` are returned; for phase-specific roles and rates use `GET /phases?project_id=project_id` and add `expand=phase_team` |
+| `currency_code` | `string \| null` | No | `expand` field. The ISO 4217 currency code assigned to this project. Only returned when using `expand=currency`. Can be set via POST and PATCH; the value must correspond to a `target_currency` in the company's currencies list |
+| `fx_rate` | `number \| null` | No | `expand` field. The exchange rate applied to this project's currency. Only returned when using `expand=currency`. If omitted on POST or PATCH, the default `fx_rate` from the matching currency record is used |
+| `rate_card_id` | `number \| null \| null` | No | The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  date?: string | null,
+  cost?: string | null,
+  billable?: number | null,
+  markup?: string | null,
+  markup_type?: number | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_tasks full type">
+
+```text
+{
+  task_meta_id?: number | null,
+  project_id?: number | null,
+  phase_id?: number | null,
+  task_name?: string | null,
+  billable?: number | null,
+  budget?: number | null,
+  count_tasks?: number | null,
+  count_logged_time?: number | null,
+  created?: string | null,
+  modified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  phase_id?: number | null,
+  name?: string | null,
+  color?: string | null,
+  budget?: number | null,
+  start_date?: string | null,
+  end_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_team full type">
+
+```text
+{
+  people_id?: number | null,
+  role_id?: number | null,
+  hourly_rate?: number | null,
+  phase_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects (GET /projects).
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_code` | `string` | No | Case-insensitive, URL encoded match of a project code to filter the list response to a single project |
+| `client_id` | `number` | No | A client ID associated with projects to filter the response on |
+| `active` | `number` | No | Filter only on `0` = non-active or `1` = active entities in the response |
+| `non_billable` | `number` | No | Filter response on `0` = billable or `1` = non-billable projects |
+| `status` | `number` | No | Filter response on the `status` of a project |
+| `tag_name` | `string` | No | Case-insensitive, URL encoded, exact text match of tag names to filter the response on. Comma-delimited values will return all matching records. |
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+| `sort` | `string` | No | A field to sort the list values in the response, ascending (default), pre-fix `-` to apply descending. (Limited fields, varies per endpoint) |
+| `modified_since` | `string` | No | Datetime in either `YYYY-MM-DD hh:mm:ss` or as a Unix timestamp in seconds to filter on all records with an equal or later `modified` timestamp |
+| `fields` | `string[]` | No | Comma-delimited set of fields to include in the response |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `expenses`, `phases`, `project_tasks`, `project_team`, `currency` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  project_id?: number | null,
+  name?: string | null,
+  project_code?: string | null,
+  office_id?: number | null,
+  client_id?: number | null,
+  color?: string | null,
+  notes?: string | null,
+  tags?: string[] | null,
+  budget_type?: number | null,
+  budget_total?: number | null,
+  budget_per_phase?: number | null,
+  budget_priority?: number | null,
+  default_hourly_rate?: string | number | null,
+  non_billable?: number | null,
+  status?: number | null,
+  stage_id?: number | null,
+  tentative?: number | null,
+  locked_task_list?: number | null,
+  active?: number | null,
+  project_manager?: number | null,
+  all_pms_schedule?: number | null,
+  created?: string | null,
+  modified?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  expenses?: {
+    id?: number | null,
+    name?: string | null,
+    date?: string | null,
+    cost?: string | null,
+    billable?: number | null,
+    markup?: string | null,
+    markup_type?: number | null,
+    quantity?: number | null
+  }[] | null,
+  project_tasks?: {
+    task_meta_id?: number | null,
+    project_id?: number | null,
+    phase_id?: number | null,
+    task_name?: string | null,
+    billable?: number | null,
+    budget?: number | null,
+    count_tasks?: number | null,
+    count_logged_time?: number | null,
+    created?: string | null,
+    modified?: string | null
+  }[] | null,
+  phases?: {
+    phase_id?: number | null,
+    name?: string | null,
+    color?: string | null,
+    budget?: number | null,
+    start_date?: string | null,
+    end_date?: string | null
+  }[] | null,
+  project_team?: {
+    people_id?: number | null,
+    role_id?: number | null,
+    hourly_rate?: number | null,
+    phase_id?: number | null
+  }[] | null,
+  currency_code?: string | null,
+  fx_rate?: number | null,
+  rate_card_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update a project's details, read-only fields are ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.float.api.projects.update({ project_id: 57891, name: 'Sarah-Jane Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | The project's ID |
+| `expand` | `string` | No | Comma-delimited values expands the response with additional fields: `expenses`, `phases`, `project_tasks`, `project_team`, `currency` |
+| `name` | `string` | Yes | The name of the project |
+| `project_code` | `string` | No | An optional third-party identifier unique across all projects enforced using case-insensitive comparison |
+| `office_id` | `number` | No | The ID of the office this project belongs to. Changing the `office_id` moves this project to the new office, including all associated items, both historically and in the future. **Early access, available by request only** |
+| `client_id` | `number` | No | The ID of the project's client |
+| `color` | `string` | No | Project's color in hexadecimal |
+| `notes` | `string` | No | Notes for this project. Maximum 1,500 characters |
+| `tags` | `string[]` | No | List of tags |
+| `budget_type` | `number` | No | Is there a project budget? `1` = Total hours, `2` = Total fee, `3` = Time & materials |
+| `budget_total` | `number` | No | The budget amount for Total hours or Total fee project budgets. Displays as `null` for Time & materials, Phase and Task budgets, also see `budget_priority` |
+| `budget_per_phase` | `number` | No | (**Deprecated** - see `budget_priority`): Is the budget set per Phase? `1` = Yes, `0` = No |
+| `budget_priority` | `number` | No | Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task |
+| `default_hourly_rate` | `string \| number` | No | The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates |
+| `non_billable` | `number` | No | Is this project billable? `0` = Billable, `1` = Non-billable |
+| `status` | `number` | No | The status of the project `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. If both `status` and `stage_id` are provided, `stage_id` takes precedence. If only `status` is provided, the first available stage for that status will be automatically selected. |
+| `stage_id` | `number` | No | The ID of the project stage for this project. This field takes precedence over `status` when both are provided. If omitted, the first available stage related to the project's `status` will be used. |
+| `tentative` | `number` | No | (**Deprecated** - see `status`): Is this project tentative? `1` = Yes, `0` = No |
+| `locked_task_list` | `number` | No | Are members locked from adding project tasks (Only Project Managers can add to this list)? 1 = Yes, locked to project editors, 0 = No, anyone can add tasks |
+| `active` | `number` | No | Is this project active or archived? `1` = Active, `0` = Archived |
+| `project_manager` | `number` | No | The account ID of the project owner |
+| `all_pms_schedule` | `number` | No | Managers not assigned to the project team can edit this project. `1` = Yes, `0` = No |
+| `start_date` | `string` | No | The start date of this project which is either manually set or calculated from the earliest phase, milestone, allocation, or logged time |
+| `end_date` | `string` | No | The end date of this project which is either manually set or calculated from the latest phase, milestone, allocation, or logged time |
+| `expenses` | `object[]` | No | `expand` field. The expenses assigned to this project |
+| `project_tasks` | `object[]` | No | `expand` field. A list of the project tasks available in this project |
+| `phases` | `object[]` | No | `expand` field. A list of phases on this project (`phase_id`, `name`, `color`, `budget`, `start_date`, `end_date`), the list may be empty |
+| `project_team` | `object` | No | Manages the composition and details of the project team. |
+| `currency_code` | `string` | No | `expand` field. The ISO 4217 currency code assigned to this project. Only returned when using `expand=currency`. Can be set via POST and PATCH; the value must correspond to a `target_currency` in the company's currencies list |
+| `fx_rate` | `number` | No | `expand` field. The exchange rate applied to this project's currency. Only returned when using `expand=currency`. If omitted on POST or PATCH, the default `fx_rate` from the matching currency record is used |
+| `rate_card_id` | `number \| null` | No | The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  name: string,
+  date: string,
+  cost: string,
+  billable?: number,
+  markup?: string,
+  markup_type?: number,
+  quantity?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="project_tasks full type">
+
+```text
+{
+  project_id?: number,
+  phase_id?: number,
+  task_name?: string,
+  billable?: number,
+  budget?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  phase_id?: number,
+  name?: string,
+  color?: string,
+  budget?: number,
+  start_date?: string,
+  end_date?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="project_team full type">
+
+```text
+{
+  set?: {
+    people_id: number,
+    role_id?: number,
+    hourly_rate?: number
+  }[],
+  add?: {
+    people_id: number,
+    role_id?: number,
+    hourly_rate?: number
+  }[],
+  del?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number \| null` | No | The ID of the project |
+| `name` | `string \| null` | No | The name of the project |
+| `project_code` | `string \| null` | No | An optional third-party identifier unique across all projects enforced using case-insensitive comparison |
+| `office_id` | `number \| null` | No | The ID of the office this project belongs to. Changing the `office_id` moves this project to the new office, including all associated items, both historically and in the future. **Early access, available by request only** |
+| `client_id` | `number \| null` | No | The ID of the project's client |
+| `color` | `string \| null` | No | Project's color in hexadecimal |
+| `notes` | `string \| null` | No | Notes for this project. Maximum 1,500 characters |
+| `tags` | `string[] \| null` | No | List of tags |
+| `budget_type` | `number \| null` | No | Is there a project budget? `1` = Total hours, `2` = Total fee, `3` = Time & materials |
+| `budget_total` | `number \| null` | No | The budget amount for Total hours or Total fee project budgets. Displays as `null` for Time & materials, Phase and Task budgets, also see `budget_priority` |
+| `budget_per_phase` | `number \| null` | No | (**Deprecated** - see `budget_priority`): Is the budget set per Phase? `1` = Yes, `0` = No |
+| `budget_priority` | `number \| null` | No | Defines which level the budget will be determined from; `0` = Project, `1` = Phase, `2` = Task. For non-project levels, the total budget can be calculated from the sum of budgets in each Phase or Task |
+| `default_hourly_rate` | `string \| number \| null` | No | The hourly rate applied to every person on the project team by using the 'Set same for everyone' billing rate option, for fee-based budgets. The request also accepts a decimal `number`. If `rate_card_id` is also set on the project, the rate card takes priority and this field is not used to determine bill rates |
+| `non_billable` | `number \| null` | No | Is this project billable? `0` = Billable, `1` = Non-billable |
+| `status` | `number \| null` | No | The status of the project `0` = Draft, `1` = Tentative, `2` = Confirmed, `3` = Completed, `4` = Canceled. If both `status` and `stage_id` are provided, `stage_id` takes precedence. If only `status` is provided, the first available stage for that status will be automatically selected. |
+| `stage_id` | `number \| null` | No | The ID of the project stage for this project. This field takes precedence over `status` when both are provided. If omitted, the first available stage related to the project's `status` will be used. |
+| `tentative` | `number \| null` | No | (**Deprecated** - see `status`): Is this project tentative? `1` = Yes, `0` = No |
+| `locked_task_list` | `number \| null` | No | Are members locked from adding project tasks (Only Project Managers can add to this list)? 1 = Yes, locked to project editors, 0 = No, anyone can add tasks |
+| `active` | `number \| null` | No | Is this project active or archived? `1` = Active, `0` = Archived |
+| `project_manager` | `number \| null` | No | The account ID of the project owner |
+| `all_pms_schedule` | `number \| null` | No | Managers not assigned to the project team can edit this project. `1` = Yes, `0` = No |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+| `start_date` | `string \| null` | No | The start date of this project which is either manually set or calculated from the earliest phase, milestone, allocation, or logged time |
+| `end_date` | `string \| null` | No | The end date of this project which is either manually set or calculated from the latest phase, milestone, allocation, or logged time |
+| `expenses` | `object[] \| null` | No | `expand` field. The expenses assigned to this project |
+| `project_tasks` | `object[] \| null` | No | `expand` field. A list of the project tasks available in this project |
+| `phases` | `object[] \| null` | No | `expand` field. A list of phases on this project (`phase_id`, `name`, `color`, `budget`, `start_date`, `end_date`), the list may be empty |
+| `project_team` | `object[] \| null` | No | `expand` field. A list of project-level team members by `people_id`, `role_id`, and `hourly_rate`. Only entries with `phase_id` = `0` are returned; for phase-specific roles and rates use `GET /phases?project_id=project_id` and add `expand=phase_team` |
+| `currency_code` | `string \| null` | No | `expand` field. The ISO 4217 currency code assigned to this project. Only returned when using `expand=currency`. Can be set via POST and PATCH; the value must correspond to a `target_currency` in the company's currencies list |
+| `fx_rate` | `number \| null` | No | `expand` field. The exchange rate applied to this project's currency. Only returned when using `expand=currency`. If omitted on POST or PATCH, the default `fx_rate` from the matching currency record is used |
+| `rate_card_id` | `number \| null \| null` | No | The ID of the [rate card](/api_reference#Rate_Cards) applied to this project. Only supported for fee-based budgets (`budget_type` = `2` or `3`). When set, it determines the bill rate for each project team member based on their role, taking priority over `default_hourly_rate` and any per-person `hourly_rate` on `project_team`. Set to `null` to remove the rate card from the project |
+
+<AccordionGroup>
+<Accordion title="expenses full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  date?: string | null,
+  cost?: string | null,
+  billable?: number | null,
+  markup?: string | null,
+  markup_type?: number | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_tasks full type">
+
+```text
+{
+  task_meta_id?: number | null,
+  project_id?: number | null,
+  phase_id?: number | null,
+  task_name?: string | null,
+  billable?: number | null,
+  budget?: number | null,
+  count_tasks?: number | null,
+  count_logged_time?: number | null,
+  created?: string | null,
+  modified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  phase_id?: number | null,
+  name?: string | null,
+  color?: string | null,
+  budget?: number | null,
+  start_date?: string | null,
+  end_date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project_team full type">
+
+```text
+{
+  people_id?: number | null,
+  role_id?: number | null,
+  hourly_rate?: number | null,
+  phase_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

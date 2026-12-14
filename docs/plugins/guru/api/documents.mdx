@@ -1,0 +1,434 @@
+---
+title: "Guru API: Documents"
+sidebarTitle: "Documents"
+description: "Guru API reference for Documents: 1 `guru.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Guru API reference](/plugins/guru/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`documents.search`
+
+Search across Guru and your connected Sources. Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.documents.search({ searchTerms: 'onboarding checklist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activitySubType` | `string` | No | — |
+| `token` | `string` | No | Continuation token from the previous response. |
+| `includeFacets` | `boolean` | No | — |
+| `includeSnippets` | `boolean` | No | — |
+| `includeContent` | `boolean` | No | — |
+| `chunkDocs` | `boolean` | No | — |
+| `sourceTypes` | `string[]` | No | — |
+| `agentId` | `string` | No | — |
+| `query` | `object` | No | — |
+| `startIndex` | `number` | No | — |
+| `collectionIds` | `string[]` | No | — |
+| `sorts` | `object[]` | No | — |
+| `queryType` | `cards \| archived \| draft \| legacy \| search_cards` | No | — |
+| `searchTerms` | `string` | No | — |
+| `maxResults` | `number` | No | — |
+| `showArchived` | `boolean` | No | — |
+| `collectionUids` | `number[]` | No | — |
+| `sourceIds` | `string[]` | No | — |
+| `phrase` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& absolute-date,
+  value?: string,
+  field?: DATECREATED | NEXTVERIFICATION | LASTVERIFIED | LASTMODIFIED | FIRST_COMMENT_CREATED_EVENT | LAST_COMMENT_CREATED_EVENT | FIRST_CARD_COPIED_EVENT | LAST_CARD_COPIED_EVENT | LAST_CARD_VIEWED_EVENT | FIRST_CARD_VIEWED_EVENT,
+  op?: GT | GTE | LT | LTE
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& auto-archived,
+  op?: WASAUTOARCHIVED | WASNOTAUTOARCHIVED | ISPENDINGAUTOARCHIVE | ISNOTPENDINGAUTOARCHIVE
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& board-ids,
+  op?: CONTAINS | NOTCONTAINS | CONTAINSIMMEDIATE | NOTCONTAINSIMMEDIATE,
+  ids?: string[]
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& card-template,
+  value?: string,
+  op?: EQ | NOTEXISTS
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& comment-from,
+  op?: EQ | NE,
+  email?: string
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& count,
+  value?: number,
+  field?: VERINTERVAL | COMMENTCOUNT | FAVORITECOUNT | BOARDCOUNT | UNVERIFIEDCOPYCOUNT | UNVERIFIEDVIEWCOUNT | TAGCOUNT | CARD_COPIED | CARD_VIEWED | FOLLOWCOUNT,
+  op?: EQ | NE | GT | GTE | LT | LTE
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& file-attachment,
+  op?: EXISTS | NOTEXISTS
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& file-type,
+  value?: string,
+  op?: EQ | NE
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& folder-ids,
+  op?: CONTAINS | NOTCONTAINS | CONTAINSIMMEDIATE | NOTCONTAINSIMMEDIATE,
+  ids?: string[]
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& group-collaborator,
+  id?: string,
+  op?: EQ
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& group-verifier,
+  op?: EQ | NE,
+  groupId?: string
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& grouping,
+  op?: AND | OR,
+  nestedExpressions?: (any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any | any)[]
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& last-modified-by,
+  op?: EQ | NE,
+  email?: string
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& last-verified-by,
+  op?: EQ | NE,
+  email?: string
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& mostPopularUnverified
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& mycards
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& myfavorite
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& myfollowedcards
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& myverifiedcards
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& object-type-id,
+  id?: string,
+  op?: EQ
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& originalOwner,
+  op?: EQ | NE,
+  email?: string
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& owner,
+  op?: EQ | NE,
+  email?: string
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& pin,
+  op?: EXISTS | NOTEXISTS
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& pin-url,
+  value?: string
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& public-card,
+  op?: ISPUBLIC | ISNOTPUBLIC
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& recentCardsViewed,
+  daysAgo?: number
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& relative-date,
+  daysFromNow?: number,
+  daysAgo?: number,
+  field?: DATECREATED | NEXTVERIFICATION | LASTVERIFIED | LASTMODIFIED | FIRST_COMMENT_CREATED_EVENT | LAST_COMMENT_CREATED_EVENT | FIRST_CARD_COPIED_EVENT | LAST_CARD_COPIED_EVENT | LAST_CARD_VIEWED_EVENT | FIRST_CARD_VIEWED_EVENT,
+  op?: GT | GTE | LT | LTE
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& share-type,
+  op?: EQ | NE,
+  shareType?: PRIVATE | TEAM | PUBLIC
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& shared-to-user,
+  email?: string
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& sourceCustomField,
+  op?: EQUALS | NOT_EQUALS | LESS_THAN | LESS_THAN_OR_EQUAL | GREATER_THAN | GREATER_THAN_OR_EQUAL | IN | CONTAINS | LT_DAYS_FROM_NOW | GT_DAYS_FROM_NOW | LTE_DAYS_FROM_NOW | GTE_DAYS_FROM_NOW,
+  fieldId?: string,
+  fieldValue?: string
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& tagcategory,
+  op?: EXISTS | NOTEXISTS,
+  ids?: string[]
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& tag,
+  op?: EXISTS | NOTEXISTS,
+  ids?: string[]
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& title,
+  value?: string,
+  op?: IS | CONTAINS | NOTCONTAINS | STARTSWITH | ENDSWITH
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& topPerformers
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& trust-state,
+  op?: EQ | NE,
+  verificationState?: TRUSTED | STALE | NEEDS_VERIFICATION | SYNCED_NO_VERIFICATION | NONE
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& unverifiable
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& user-collaborator,
+  id?: string,
+  op?: EQ
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& user-verifier,
+  op?: EQ | NE,
+  email?: string
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& verification-modification-type,
+  op?: EQ,
+  verificationModificationType?: AUTOMATION | USER
+} | {
+  type: (tagcategory | tag | absolute-date | board-ids | folder-ids | comment-from | count | file-attachment | file-type | grouping | group-verifier | last-verified-by | last-modified-by | owner | originalOwner | pin | myfavorite | myfollowedcards | unverifiable | topPerformers | mostPopularUnverified | mycards | pin-url | relative-date | shared-to-user | title | trust-state | share-type | user-verifier | recentCardsViewed | card-template | public-card | verification-type | user-collaborator | group-collaborator | auto-archived | myverifiedcards | sourceCustomField | verification-modification-type | object-type-id)& verification-type,
+  verificationType?: ABSOLUTE | RELATIVE | MANUAL
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  type?: lastModified | lastModifiedBy | boardCount | verificationState | copyCount | viewCount | favoriteCount | followerCount | dateCreated | verificationInterval | verifier | owner | originalOwner | lastVerifiedBy | lastVerified | verificationReason | popularity | unverifiedViewsCopies | nextVerificationDate | collection | title | followedDate | pendingAutoArchive | relevancy | verification_state | last_ver_action_date | last_ver_action_type,
+  dir?: ASC | DESC
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  facets?: {
+    collections?: {
+      id?: string | null,
+      name?: string | null,
+      count?: number | null,
+      color?: string | null
+    }[] | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    authors?: {
+      id?: string | null,
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    sources?: {
+      id?: string | null,
+      name?: string | null,
+      count?: number | null,
+      gldObjectTypes?: any[] | null
+    }[] | null,
+    sourceTypes?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      iconUrl?: string | null,
+      count?: number | null
+    }[] | null
+  } | null,
+  documents?: (
+    {
+      id?: string | null,
+      content?: string | null,
+      lastModified?: string | null,
+      version?: number | null,
+      deleted?: boolean | null,
+      verificationState?: string | null,
+      lastVerifiedBy?: any | null,
+      url?: string | null,
+      title?: string | null,
+      dateCreated?: string | null,
+      lastVerified?: string | null,
+      inaccessibleToAsker?: boolean | null,
+      inaccessible?: boolean | null,
+      latestVersion?: number | null,
+      includedInPrompt?: boolean | null,
+      lastVerificationModifiedByType?: string | null,
+      lastVerificationNotes?: string | null,
+      lastVerificationActionDate?: string | null,
+      lastVerificationConfidenceScore?: number | null,
+      documentType?: string & string | null,
+      size?: number | null,
+      extension?: string | null,
+      mimetype?: string | null,
+      previewable?: boolean | null
+    } | {
+      id?: string & string | null,
+      content?: string & string | null,
+      lastModified?: string & string | null,
+      version?: number & number | null,
+      deleted?: boolean | null,
+      verificationState?: string & string | null,
+      lastVerifiedBy?: {
+        id?: string & string | null,
+        firstName?: string & string | null,
+        lastName?: string & string | null,
+        status?: string & string | null,
+        email?: string & string | null,
+        userProfile?: {
+          roleLevel?: string & string | null,
+          useCaseList?: any[]& any[] | null,
+          role?: string & string | null
+        } | null,
+        profilePicUrl?: string & string | null,
+        joinedDate?: string & string | null,
+        extendedInfo?: any & any | null,
+        userType?: string & string | null
+      } | null,
+      url?: string | null,
+      title?: string | null,
+      dateCreated?: string & string | null,
+      lastVerified?: string & string | null,
+      inaccessibleToAsker?: boolean | null,
+      inaccessible?: boolean | null,
+      latestVersion?: number | null,
+      includedInPrompt?: boolean | null,
+      lastVerificationModifiedByType?: string | null,
+      lastVerificationNotes?: string | null,
+      lastVerificationActionDate?: string | null,
+      lastVerificationConfidenceScore?: number | null,
+      documentType?: string & string | null,
+      userAllowedToVerify?: boolean | null,
+      permissions?: string[] | null,
+      owner?: any | null,
+      verificationReason?: string | null,
+      lastModifiedBy?: any | null,
+      tags?: any[] | null,
+      collection?: any | null,
+      slug?: string | null,
+      boards?: any[] | null,
+      shareStatus?: string | null,
+      suppressVerification?: boolean | null,
+      verificationInterval?: number | null,
+      verifiers?: any[] | null,
+      verificationType?: string | null,
+      collaborators?: any[] | null,
+      favoritedDate?: string | null,
+      publicLinkAllowed?: boolean | null,
+      archived?: boolean | null,
+      nextVerificationDate?: string | null,
+      originalOwner?: any | null,
+      lastViewed?: string | null,
+      favorited?: boolean | null,
+      attachments?: any[] | null,
+      verificationReasons?: string[] | null,
+      verificationInitiator?: any | null,
+      commentCount?: number | null,
+      cardInfo?: any | null,
+      syncInfo?: any | null,
+      verificationInitiationDate?: string | null,
+      cardTemplateId?: string | null,
+      folderCount?: number | null,
+      answerId?: string | null,
+      commentsEnabled?: boolean | null,
+      pendingAutoArchive?: boolean | null,
+      settingsUpdate?: boolean | null,
+      qualityCheckAllowed?: boolean | null,
+      cardType?: string | null
+    } | {
+      id?: string | null,
+      content?: string | null,
+      lastModified?: string | null,
+      version?: number | null,
+      deleted?: boolean | null,
+      verificationState?: string | null,
+      lastVerifiedBy?: any | null,
+      url?: string | null,
+      title?: string | null,
+      dateCreated?: string | null,
+      lastVerified?: string | null,
+      inaccessibleToAsker?: boolean | null,
+      inaccessible?: boolean | null,
+      latestVersion?: number | null,
+      includedInPrompt?: boolean | null,
+      lastVerificationModifiedByType?: string | null,
+      lastVerificationNotes?: string | null,
+      lastVerificationActionDate?: string | null,
+      lastVerificationConfidenceScore?: number | null,
+      documentType?: string & string | null,
+      toolName?: string | null,
+      toolCallId?: string | null,
+      mcpDisplayName?: string | null,
+      mcpIconUrl?: string | null
+    } | {
+      id?: string | null,
+      content?: string | null,
+      lastModified?: string | null,
+      version?: number | null,
+      deleted?: boolean | null,
+      verificationState?: string | null,
+      lastVerifiedBy?: any | null,
+      url?: string | null,
+      title?: string | null,
+      dateCreated?: string | null,
+      lastVerified?: string | null,
+      inaccessibleToAsker?: boolean | null,
+      inaccessible?: boolean | null,
+      latestVersion?: number | null,
+      includedInPrompt?: boolean | null,
+      lastVerificationModifiedByType?: string | null,
+      lastVerificationNotes?: string | null,
+      lastVerificationActionDate?: string | null,
+      lastVerificationConfidenceScore?: number | null,
+      documentType?: string & string | null,
+      source?: any | null,
+      userAllowedToVerify?: boolean | null
+    } | {
+      id?: string | null,
+      content?: string | null,
+      lastModified?: string | null,
+      version?: number | null,
+      deleted?: boolean | null,
+      verificationState?: string | null,
+      lastVerifiedBy?: any | null,
+      url?: string | null,
+      title?: string | null,
+      dateCreated?: string | null,
+      lastVerified?: string | null,
+      inaccessibleToAsker?: boolean | null,
+      inaccessible?: boolean | null,
+      latestVersion?: number | null,
+      includedInPrompt?: boolean | null,
+      lastVerificationModifiedByType?: string | null,
+      lastVerificationNotes?: string | null,
+      lastVerificationActionDate?: string | null,
+      lastVerificationConfidenceScore?: number | null,
+      documentType?: string & string | null,
+      webSearchIconUrl?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

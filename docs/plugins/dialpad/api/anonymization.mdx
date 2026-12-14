@@ -1,0 +1,151 @@
+---
+title: "Dialpad API: Anonymization"
+sidebarTitle: "Anonymization"
+description: "Dialpad API reference for Anonymization: 3 `dialpad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## callcontent
+
+`anonymization.callcontent`
+
+Call Content -- Delete (Bulk). Removes call recordings, screen recordings, transcripts, and AI data from the specified calls. The call records themselves are preserved. This operation is asynchronous — queues a task and returns a request_id for status polling. Rate limit: 10 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.anonymization.callcontent({ body: {"call_ids":[]} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  call_ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed_count` | `number \| string` | Yes | — |
+| `date_completed` | `string \| null` | No | — |
+| `date_created` | `string` | Yes | — |
+| `failed_count` | `number \| string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+
+
+
+---
+
+## contacts
+
+`anonymization.contacts`
+
+Anonymize -- Contacts (Bulk). Anonymizes the specified contacts by removing all PII (name, phone, email, etc). Call recordings and AI data associated with these contacts are also removed. This operation is asynchronous — queues one task per contact and returns a request_id for status polling. Rate limit: 10 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.anonymization.contacts({ body: {"contact_keys":[]} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_keys: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed_count` | `number \| string` | Yes | — |
+| `date_completed` | `string \| null` | No | — |
+| `date_created` | `string` | Yes | — |
+| `failed_count` | `number \| string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+
+
+
+---
+
+## requests.get
+
+`anonymization.requests.get`
+
+Anonymization Request -- Get. Returns the current status of an anonymization request. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.anonymization.requests.get({ path: {"request_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed_count` | `number \| string` | Yes | — |
+| `date_completed` | `string \| null` | No | — |
+| `date_created` | `string` | Yes | — |
+| `failed_count` | `number \| string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,731 @@
+---
+title: "PingOne API: Fido2Policies"
+sidebarTitle: "Fido2Policies"
+description: "PingOne API reference for Fido2Policies: 5 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fido2Policies.create`
+
+Creates a new FIDO policy for an environment. Needs the PingOne permission `mfa:create:fidoPolicy`. The reference documents these request shapes: Create FIDO policy - FIDO-certified and enterprise; Create FIDO policy - all FIDO-certified authenticators; Create FIDO policy - specific authenticators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.fido2Policies.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'FIDO Policy - all FIDO-certified authenticators',
+	description: 'FIDO Policy that specifies that only FIDO-certified authenticators can be used',
+	deviceDisplayName: 'Fido2 device',
+	discoverableCredentials: 'REQUIRED',
+	authenticatorAttachment: 'BOTH',
+	userVerification: { option: 'DISCOURAGED' },
+	userPresenceTimeout: { duration: 4, timeUnit: 'MINUTES' },
+	backupEligibility: { enforceDuringAuthentication: true, allow: true },
+	userDisplayNameAttributes: {
+		attributes: [{ name: 'username' }, { name: 'email' }],
+	},
+	attestationRequirements: 'DIRECT',
+	mdsAuthenticatorsRequirements: { option: 'CERTIFIED', enforceDuringAuthentication: true },
+	publicKeyCredentialHints: ['SECURITY_KEY', 'CLIENT_DEVICE', 'HYBRID'],
+	relyingPartyId: 'relyingpartydomain.pingidentity.com',
+	default: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `environment` | `object` | No | — |
+| `attestationRequirements` | `DIRECT \| NONE` | Yes | Set to `DIRECT` if you want to require attestation. Set to `NONE` if you don't want to require attestation. If you set `attestationRequirements` to `NONE`, you should also set `mdsAuthenticatorsRequirements.option` to `NONE`. |
+| `authenticatorAttachment` | `PLATFORM \| CROSS_PLATFORM \| BOTH` | Yes | Used to control the type of authenticators that are allowed. Can be one of the following values: - `PLATFORM` - only allow the use of FIDO device authenticators that contain an internal authenticator (such as a face or fingerprint scanner) - `CROSS_PLATFORM` - allow use of cross-platform authenticators, which are external to the accessing device (such as a security key) - `BOTH` - allow both categories of authenticators |
+| `backupEligibility` | `object` | Yes | Used to control whether users should be allowed to register and authenticate with a device that uses cloud-synced credentials, such as a passkey. |
+| `default` | `boolean` | No | Whether this policy should serve as the default FIDO policy. |
+| `description` | `string` | No | Description of the FIDO policy. |
+| `deviceDisplayName` | `string` | Yes | The name to display for the device in registration and authentication windows. Can be up to 100 characters. If you want to use translatable text, you can use any of the keys listed on the *FIDO Policy* page of the *Self-Service* module and the *Sign On Policy* module. The value of the parameter should include only the part of the key name that comes after the module name, for example, `fidoPolicy.deviceDisplayName01` or `fidoPolicy.deviceDisplayName07`. See the pages in the UI for the full list of keys. For more information on translatable keys, see [Modifying translatable keys](https://docs.pingidentity.com/access/sources/dita/topic?category=p1&resourceid=pingone_modifying_translatable_keys) in the PingOne documentation. |
+| `discoverableCredentials` | `DISCOURAGED \| REQUIRED \| PREFERRED` | Yes | Use this field to specify when registered users can authenticate without providing credentials. The possible values are: - `DISCOURAGED` - discoverable credentials are not used, even when supported by the FIDO device. In cases where use of discoverable credentials is required by the FIDO device itself, this setting does not override the device setting. - `REQUIRED` - require the use of discoverable credentials. This option is required for usernameless authentication. - `PREFERRED` - use discoverable credentials where possible. |
+| `mdsAuthenticatorsRequirements` | `object` | Yes | Used to specify whether attestation is requested from the authenticator, and whether this information is used to restrict authenticator usage. |
+| `name` | `string` | Yes | The name to use for the FIDO policy. Can be up to 256 characters. |
+| `publicKeyCredentialHints` | `(SECURITY_KEY \| CLIENT_DEVICE \| HYBRID)[]` | No | The `publicKeyCredentialHints` array is used to indicate that you want to provide public key credential hints to the browser to help give priority to the authentication method that the user is most likely to use. You can include in the array one or more of the following values `SECURITY_KEY`, `CLIENT_DEVICE`, `HYBRID`. |
+| `relyingPartyId` | `string` | Yes | The ID of the relying party. The value should be a domain name, such as `example.com` (in lower-case characters). |
+| `userDisplayNameAttributes` | `object` | Yes | Used to specify the string associated with the users's account that is displayed during registration and authentication. |
+| `userPresenceTimeout` | `object` | No | Used to specify the amount of time the user has to perform a user presence gesture with their FIDO device before the request expires. The defined timeout applies also to the pairing of the device. Note that the information is provided as a hint to the authenticator so the actual time given may differ from what you defined. |
+| `userVerification` | `object` | Yes | Used to control whether the user must perform a gesture (such as a public key credential, fingerprint scan, or a PIN code) when registering or authenticating with their FIDO device. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="backupEligibility full type">
+
+```text
+{
+  allow: boolean,
+  enforceDuringAuthentication: boolean
+}
+```
+</Accordion>
+
+<Accordion title="mdsAuthenticatorsRequirements full type">
+
+```text
+{
+  allowedAuthenticators?: {
+    id: string
+  }[],
+  enforceDuringAuthentication: boolean,
+  option: NONE | AUDIT_ONLY | GLOBAL | CERTIFIED | SPECIFIC
+}
+```
+</Accordion>
+
+<Accordion title="userDisplayNameAttributes full type">
+
+```text
+{
+  attributes: {
+    name: string,
+    subAttributes?: {
+      name: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="userPresenceTimeout full type">
+
+```text
+{
+  duration?: number,
+  timeUnit?: MINUTES | SECONDS
+}
+```
+</Accordion>
+
+<Accordion title="userVerification full type">
+
+```text
+{
+  enforceDuringAuthentication?: boolean,
+  option: REQUIRED | DISCOURAGED | PREFERRED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | FIDO policy's UUID. |
+| `environment` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+| `attestationRequirements` | `string \| null` | No | Set to `DIRECT` if you want to require attestation. Set to `NONE` if you don't want to require attestation. If you set `attestationRequirements` to `NONE`, you should also set `mdsAuthenticatorsRequirements.option` to `NONE`. |
+| `authenticatorAttachment` | `string \| null` | No | Used to control the type of authenticators that are allowed. Can be one of the following values: - `PLATFORM` - only allow the use of FIDO device authenticators that contain an internal authenticator (such as a face or fingerprint scanner) - `CROSS_PLATFORM` - allow use of cross-platform authenticators, which are external to the accessing device (such as a security key) - `BOTH` - allow both categories of authenticators |
+| `backupEligibility` | `object \| null` | No | Used to control whether users should be allowed to register and authenticate with a device that uses cloud-synced credentials, such as a passkey. |
+| `default` | `boolean \| null` | No | Whether this policy should serve as the default FIDO policy. |
+| `description` | `string \| null` | No | Description of the FIDO policy. |
+| `deviceAuthenticationPolicies` | `string[] \| null` | No | The device authentication policies that use the relevant FIDO policy. If you include the parameter `expand=deviceAuthenticationPolicies` in the URL of the request, this array is included in the response when reading FIDO policies. Each object in the array contains the ID and the name of the device authentication policy. |
+| `deviceDisplayName` | `string \| null` | No | The name to display for the device in registration and authentication windows. Can be up to 100 characters. If you want to use translatable text, you can use any of the keys listed on the *FIDO Policy* page of the *Self-Service* module and the *Sign On Policy* module. The value of the parameter should include only the part of the key name that comes after the module name, for example, `fidoPolicy.deviceDisplayName01` or `fidoPolicy.deviceDisplayName07`. See the pages in the UI for the full list of keys. For more information on translatable keys, see [Modifying translatable keys](https://docs.pingidentity.com/access/sources/dita/topic?category=p1&resourceid=pingone_modifying_translatable_keys) in the PingOne documentation. |
+| `discoverableCredentials` | `string \| null` | No | Use this field to specify when registered users can authenticate without providing credentials. The possible values are: - `DISCOURAGED` - discoverable credentials are not used, even when supported by the FIDO device. In cases where use of discoverable credentials is required by the FIDO device itself, this setting does not override the device setting. - `REQUIRED` - require the use of discoverable credentials. This option is required for usernameless authentication. - `PREFERRED` - use discoverable credentials where possible. |
+| `mdsAuthenticatorsRequirements` | `object \| null` | No | Used to specify whether attestation is requested from the authenticator, and whether this information is used to restrict authenticator usage. |
+| `name` | `string \| null` | No | The name to use for the FIDO policy. Can be up to 256 characters. |
+| `publicKeyCredentialHints` | `string[] \| null` | No | The `publicKeyCredentialHints` array is used to indicate that you want to provide public key credential hints to the browser to help give priority to the authentication method that the user is most likely to use. You can include in the array one or more of the following values `SECURITY_KEY`, `CLIENT_DEVICE`, `HYBRID`. |
+| `relyingPartyId` | `string \| null` | No | The ID of the relying party. The value should be a domain name, such as `example.com` (in lower-case characters). |
+| `userDisplayNameAttributes` | `object \| null` | No | Used to specify the string associated with the users's account that is displayed during registration and authentication. |
+| `userPresenceTimeout` | `object \| null` | No | Used to specify the amount of time the user has to perform a user presence gesture with their FIDO device before the request expires. The defined timeout applies also to the pairing of the device. Note that the information is provided as a hint to the authenticator so the actual time given may differ from what you defined. |
+| `userVerification` | `object \| null` | No | Used to control whether the user must perform a gesture (such as a public key credential, fingerprint scan, or a PIN code) when registering or authenticating with their FIDO device. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupEligibility full type">
+
+```text
+{
+  allow?: boolean | null,
+  enforceDuringAuthentication?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mdsAuthenticatorsRequirements full type">
+
+```text
+{
+  allowedAuthenticators?: {
+    id?: string | null
+  }[] | null,
+  enforceDuringAuthentication?: boolean | null,
+  option?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userDisplayNameAttributes full type">
+
+```text
+{
+  attributes?: {
+    name?: string | null,
+    subAttributes?: {
+      name?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userPresenceTimeout full type">
+
+```text
+{
+  duration?: number | null,
+  timeUnit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userVerification full type">
+
+```text
+{
+  enforceDuringAuthentication?: boolean | null,
+  option?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fido2Policies.delete`
+
+Deletes a specific FIDO policy. The policy ID can be taken from the `id` field for the policy in the list of policies returned when you retrieve all of the FIDO policies for an environment. The ID of each policy is also displayed on the FIDO Policies page in the PingOne UI. Needs the PingOne permission `mfa:delete:fidoPolicy`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.fido2Policies.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', fido2PolicyID: '0a7be781-881e-5279-8fae-a76b8b6620a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `fido2PolicyID` | `string` | Yes | The ID of the FIDO2 policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`fido2Policies.get`
+
+Retrieves the details of a specific FIDO policy. The policy ID can be taken from the `id` field for the policy in the list of policies returned when you retrieve all of the FIDO policies for an environment. The ID of each policy is also displayed on the FIDO Policies page in the PingOne UI. Needs the PingOne permission `mfa:read:fidoPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.fido2Policies.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', fido2PolicyID: '0a7be781-881e-5279-8fae-a76b8b6620a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `fido2PolicyID` | `string` | Yes | The ID of the FIDO2 policy. |
+| `expand` | `deviceAuthenticationPolicies` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | FIDO policy's UUID. |
+| `environment` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+| `attestationRequirements` | `string \| null` | No | Set to `DIRECT` if you want to require attestation. Set to `NONE` if you don't want to require attestation. If you set `attestationRequirements` to `NONE`, you should also set `mdsAuthenticatorsRequirements.option` to `NONE`. |
+| `authenticatorAttachment` | `string \| null` | No | Used to control the type of authenticators that are allowed. Can be one of the following values: - `PLATFORM` - only allow the use of FIDO device authenticators that contain an internal authenticator (such as a face or fingerprint scanner) - `CROSS_PLATFORM` - allow use of cross-platform authenticators, which are external to the accessing device (such as a security key) - `BOTH` - allow both categories of authenticators |
+| `backupEligibility` | `object \| null` | No | Used to control whether users should be allowed to register and authenticate with a device that uses cloud-synced credentials, such as a passkey. |
+| `default` | `boolean \| null` | No | Whether this policy should serve as the default FIDO policy. |
+| `description` | `string \| null` | No | Description of the FIDO policy. |
+| `deviceAuthenticationPolicies` | `string[] \| null` | No | The device authentication policies that use the relevant FIDO policy. If you include the parameter `expand=deviceAuthenticationPolicies` in the URL of the request, this array is included in the response when reading FIDO policies. Each object in the array contains the ID and the name of the device authentication policy. |
+| `deviceDisplayName` | `string \| null` | No | The name to display for the device in registration and authentication windows. Can be up to 100 characters. If you want to use translatable text, you can use any of the keys listed on the *FIDO Policy* page of the *Self-Service* module and the *Sign On Policy* module. The value of the parameter should include only the part of the key name that comes after the module name, for example, `fidoPolicy.deviceDisplayName01` or `fidoPolicy.deviceDisplayName07`. See the pages in the UI for the full list of keys. For more information on translatable keys, see [Modifying translatable keys](https://docs.pingidentity.com/access/sources/dita/topic?category=p1&resourceid=pingone_modifying_translatable_keys) in the PingOne documentation. |
+| `discoverableCredentials` | `string \| null` | No | Use this field to specify when registered users can authenticate without providing credentials. The possible values are: - `DISCOURAGED` - discoverable credentials are not used, even when supported by the FIDO device. In cases where use of discoverable credentials is required by the FIDO device itself, this setting does not override the device setting. - `REQUIRED` - require the use of discoverable credentials. This option is required for usernameless authentication. - `PREFERRED` - use discoverable credentials where possible. |
+| `mdsAuthenticatorsRequirements` | `object \| null` | No | Used to specify whether attestation is requested from the authenticator, and whether this information is used to restrict authenticator usage. |
+| `name` | `string \| null` | No | The name to use for the FIDO policy. Can be up to 256 characters. |
+| `publicKeyCredentialHints` | `string[] \| null` | No | The `publicKeyCredentialHints` array is used to indicate that you want to provide public key credential hints to the browser to help give priority to the authentication method that the user is most likely to use. You can include in the array one or more of the following values `SECURITY_KEY`, `CLIENT_DEVICE`, `HYBRID`. |
+| `relyingPartyId` | `string \| null` | No | The ID of the relying party. The value should be a domain name, such as `example.com` (in lower-case characters). |
+| `userDisplayNameAttributes` | `object \| null` | No | Used to specify the string associated with the users's account that is displayed during registration and authentication. |
+| `userPresenceTimeout` | `object \| null` | No | Used to specify the amount of time the user has to perform a user presence gesture with their FIDO device before the request expires. The defined timeout applies also to the pairing of the device. Note that the information is provided as a hint to the authenticator so the actual time given may differ from what you defined. |
+| `userVerification` | `object \| null` | No | Used to control whether the user must perform a gesture (such as a public key credential, fingerprint scan, or a PIN code) when registering or authenticating with their FIDO device. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupEligibility full type">
+
+```text
+{
+  allow?: boolean | null,
+  enforceDuringAuthentication?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mdsAuthenticatorsRequirements full type">
+
+```text
+{
+  allowedAuthenticators?: {
+    id?: string | null
+  }[] | null,
+  enforceDuringAuthentication?: boolean | null,
+  option?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userDisplayNameAttributes full type">
+
+```text
+{
+  attributes?: {
+    name?: string | null,
+    subAttributes?: {
+      name?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userPresenceTimeout full type">
+
+```text
+{
+  duration?: number | null,
+  timeUnit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userVerification full type">
+
+```text
+{
+  enforceDuringAuthentication?: boolean | null,
+  option?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fido2Policies.list`
+
+Returns all FIDO2 policies of the environment in `fido2Policies`. With `expand=deviceAuthenticationPolicies`, each policy also lists in `_embedded.deviceAuthenticationPolicies` the name and ID of the device authentication policies that use it. Needs the PingOne permission `mfa:read:fidoPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.fido2Policies.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', expand: 'deviceAuthenticationPolicies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `filter` | `string` | No | N/A |
+| `limit` | `string` | No | N/A |
+| `expand` | `string` | No | `deviceAuthenticationPolicies` |
+| `order` | `string` | No | N/A |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  fido2Policies?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    attestationRequirements?: string | null,
+    authenticatorAttachment?: string | null,
+    backupEligibility?: {
+      allow?: boolean | null,
+      enforceDuringAuthentication?: boolean | null
+    } | null,
+    default?: boolean | null,
+    description?: string | null,
+    deviceAuthenticationPolicies?: string[] | null,
+    deviceDisplayName?: string | null,
+    discoverableCredentials?: string | null,
+    mdsAuthenticatorsRequirements?: {
+      allowedAuthenticators?: {
+        id?: string | null
+      }[] | null,
+      enforceDuringAuthentication?: boolean | null,
+      option?: string | null
+    } | null,
+    name?: string | null,
+    publicKeyCredentialHints?: string[] | null,
+    relyingPartyId?: string | null,
+    userDisplayNameAttributes?: {
+      attributes?: {
+        name?: string | null,
+        subAttributes?: {
+          name?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    userPresenceTimeout?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    userVerification?: {
+      enforceDuringAuthentication?: boolean | null,
+      option?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fido2Policies.update`
+
+Updates the details of an existing FIDO policy. The policy ID can be taken from the `id` field for the policy in the list of policies returned when you retrieve all of the FIDO policies for an environment. The ID of each policy is also displayed on the FIDO Policies page in the PingOne UI. Needs the PingOne permission `mfa:update:fidoPolicy`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.fido2Policies.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	fido2PolicyID: '0a7be781-881e-5279-8fae-a76b8b6620a8',
+	name: 'FIDO Policy - specific authenticators - using updated list of authenticators',
+	description: 'FIDO Policy that specifies two authenticators that can be used',
+	deviceDisplayName: 'Fido2 device B',
+	discoverableCredentials: 'REQUIRED',
+	authenticatorAttachment: 'BOTH',
+	userVerification: { enforceDuringAuthentication: true, option: 'REQUIRED' },
+	backupEligibility: { enforceDuringAuthentication: true, allow: true },
+	userDisplayNameAttributes: {
+		attributes: [{ name: 'username' }, { name: 'email' }],
+	},
+	attestationRequirements: 'DIRECT',
+	mdsAuthenticatorsRequirements: {
+		option: 'SPECIFIC',
+		allowedAuthenticators: [{ id: 'd8ccfeec-e2ab-53cc-be5a-67ceedce2614' }, { id: 'e5a1bf60-c71a-5b96-a89e-0618a15264dd' }],
+		enforceDuringAuthentication: true,
+	},
+	publicKeyCredentialHints: ['SECURITY_KEY', 'CLIENT_DEVICE', 'HYBRID'],
+	relyingPartyId: 'relyingpartydomain.pingidentity.com',
+	default: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `fido2PolicyID` | `string` | Yes | The ID of the FIDO2 policy. |
+| `environment` | `object` | No | — |
+| `attestationRequirements` | `DIRECT \| NONE` | Yes | Set to `DIRECT` if you want to require attestation. Set to `NONE` if you don't want to require attestation. If you set `attestationRequirements` to `NONE`, you should also set `mdsAuthenticatorsRequirements.option` to `NONE`. |
+| `authenticatorAttachment` | `PLATFORM \| CROSS_PLATFORM \| BOTH` | Yes | Used to control the type of authenticators that are allowed. Can be one of the following values: - `PLATFORM` - only allow the use of FIDO device authenticators that contain an internal authenticator (such as a face or fingerprint scanner) - `CROSS_PLATFORM` - allow use of cross-platform authenticators, which are external to the accessing device (such as a security key) - `BOTH` - allow both categories of authenticators |
+| `backupEligibility` | `object` | Yes | Used to control whether users should be allowed to register and authenticate with a device that uses cloud-synced credentials, such as a passkey. |
+| `default` | `boolean` | No | Whether this policy should serve as the default FIDO policy. |
+| `description` | `string` | No | Description of the FIDO policy. |
+| `deviceDisplayName` | `string` | Yes | The name to display for the device in registration and authentication windows. Can be up to 100 characters. If you want to use translatable text, you can use any of the keys listed on the *FIDO Policy* page of the *Self-Service* module and the *Sign On Policy* module. The value of the parameter should include only the part of the key name that comes after the module name, for example, `fidoPolicy.deviceDisplayName01` or `fidoPolicy.deviceDisplayName07`. See the pages in the UI for the full list of keys. For more information on translatable keys, see [Modifying translatable keys](https://docs.pingidentity.com/access/sources/dita/topic?category=p1&resourceid=pingone_modifying_translatable_keys) in the PingOne documentation. |
+| `discoverableCredentials` | `DISCOURAGED \| REQUIRED \| PREFERRED` | Yes | Use this field to specify when registered users can authenticate without providing credentials. The possible values are: - `DISCOURAGED` - discoverable credentials are not used, even when supported by the FIDO device. In cases where use of discoverable credentials is required by the FIDO device itself, this setting does not override the device setting. - `REQUIRED` - require the use of discoverable credentials. This option is required for usernameless authentication. - `PREFERRED` - use discoverable credentials where possible. |
+| `mdsAuthenticatorsRequirements` | `object` | Yes | Used to specify whether attestation is requested from the authenticator, and whether this information is used to restrict authenticator usage. |
+| `name` | `string` | Yes | The name to use for the FIDO policy. Can be up to 256 characters. |
+| `publicKeyCredentialHints` | `(SECURITY_KEY \| CLIENT_DEVICE \| HYBRID)[]` | No | The `publicKeyCredentialHints` array is used to indicate that you want to provide public key credential hints to the browser to help give priority to the authentication method that the user is most likely to use. You can include in the array one or more of the following values `SECURITY_KEY`, `CLIENT_DEVICE`, `HYBRID`. |
+| `relyingPartyId` | `string` | Yes | The ID of the relying party. The value should be a domain name, such as `example.com` (in lower-case characters). |
+| `userDisplayNameAttributes` | `object` | Yes | Used to specify the string associated with the users's account that is displayed during registration and authentication. |
+| `userPresenceTimeout` | `object` | No | Used to specify the amount of time the user has to perform a user presence gesture with their FIDO device before the request expires. The defined timeout applies also to the pairing of the device. Note that the information is provided as a hint to the authenticator so the actual time given may differ from what you defined. |
+| `userVerification` | `object` | Yes | Used to control whether the user must perform a gesture (such as a public key credential, fingerprint scan, or a PIN code) when registering or authenticating with their FIDO device. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="backupEligibility full type">
+
+```text
+{
+  allow: boolean,
+  enforceDuringAuthentication: boolean
+}
+```
+</Accordion>
+
+<Accordion title="mdsAuthenticatorsRequirements full type">
+
+```text
+{
+  allowedAuthenticators?: {
+    id: string
+  }[],
+  enforceDuringAuthentication: boolean,
+  option: NONE | AUDIT_ONLY | GLOBAL | CERTIFIED | SPECIFIC
+}
+```
+</Accordion>
+
+<Accordion title="userDisplayNameAttributes full type">
+
+```text
+{
+  attributes: {
+    name: string,
+    subAttributes?: {
+      name: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="userPresenceTimeout full type">
+
+```text
+{
+  duration?: number,
+  timeUnit?: MINUTES | SECONDS
+}
+```
+</Accordion>
+
+<Accordion title="userVerification full type">
+
+```text
+{
+  enforceDuringAuthentication?: boolean,
+  option: REQUIRED | DISCOURAGED | PREFERRED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | FIDO policy's UUID. |
+| `environment` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+| `attestationRequirements` | `string \| null` | No | Set to `DIRECT` if you want to require attestation. Set to `NONE` if you don't want to require attestation. If you set `attestationRequirements` to `NONE`, you should also set `mdsAuthenticatorsRequirements.option` to `NONE`. |
+| `authenticatorAttachment` | `string \| null` | No | Used to control the type of authenticators that are allowed. Can be one of the following values: - `PLATFORM` - only allow the use of FIDO device authenticators that contain an internal authenticator (such as a face or fingerprint scanner) - `CROSS_PLATFORM` - allow use of cross-platform authenticators, which are external to the accessing device (such as a security key) - `BOTH` - allow both categories of authenticators |
+| `backupEligibility` | `object \| null` | No | Used to control whether users should be allowed to register and authenticate with a device that uses cloud-synced credentials, such as a passkey. |
+| `default` | `boolean \| null` | No | Whether this policy should serve as the default FIDO policy. |
+| `description` | `string \| null` | No | Description of the FIDO policy. |
+| `deviceAuthenticationPolicies` | `string[] \| null` | No | The device authentication policies that use the relevant FIDO policy. If you include the parameter `expand=deviceAuthenticationPolicies` in the URL of the request, this array is included in the response when reading FIDO policies. Each object in the array contains the ID and the name of the device authentication policy. |
+| `deviceDisplayName` | `string \| null` | No | The name to display for the device in registration and authentication windows. Can be up to 100 characters. If you want to use translatable text, you can use any of the keys listed on the *FIDO Policy* page of the *Self-Service* module and the *Sign On Policy* module. The value of the parameter should include only the part of the key name that comes after the module name, for example, `fidoPolicy.deviceDisplayName01` or `fidoPolicy.deviceDisplayName07`. See the pages in the UI for the full list of keys. For more information on translatable keys, see [Modifying translatable keys](https://docs.pingidentity.com/access/sources/dita/topic?category=p1&resourceid=pingone_modifying_translatable_keys) in the PingOne documentation. |
+| `discoverableCredentials` | `string \| null` | No | Use this field to specify when registered users can authenticate without providing credentials. The possible values are: - `DISCOURAGED` - discoverable credentials are not used, even when supported by the FIDO device. In cases where use of discoverable credentials is required by the FIDO device itself, this setting does not override the device setting. - `REQUIRED` - require the use of discoverable credentials. This option is required for usernameless authentication. - `PREFERRED` - use discoverable credentials where possible. |
+| `mdsAuthenticatorsRequirements` | `object \| null` | No | Used to specify whether attestation is requested from the authenticator, and whether this information is used to restrict authenticator usage. |
+| `name` | `string \| null` | No | The name to use for the FIDO policy. Can be up to 256 characters. |
+| `publicKeyCredentialHints` | `string[] \| null` | No | The `publicKeyCredentialHints` array is used to indicate that you want to provide public key credential hints to the browser to help give priority to the authentication method that the user is most likely to use. You can include in the array one or more of the following values `SECURITY_KEY`, `CLIENT_DEVICE`, `HYBRID`. |
+| `relyingPartyId` | `string \| null` | No | The ID of the relying party. The value should be a domain name, such as `example.com` (in lower-case characters). |
+| `userDisplayNameAttributes` | `object \| null` | No | Used to specify the string associated with the users's account that is displayed during registration and authentication. |
+| `userPresenceTimeout` | `object \| null` | No | Used to specify the amount of time the user has to perform a user presence gesture with their FIDO device before the request expires. The defined timeout applies also to the pairing of the device. Note that the information is provided as a hint to the authenticator so the actual time given may differ from what you defined. |
+| `userVerification` | `object \| null` | No | Used to control whether the user must perform a gesture (such as a public key credential, fingerprint scan, or a PIN code) when registering or authenticating with their FIDO device. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backupEligibility full type">
+
+```text
+{
+  allow?: boolean | null,
+  enforceDuringAuthentication?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mdsAuthenticatorsRequirements full type">
+
+```text
+{
+  allowedAuthenticators?: {
+    id?: string | null
+  }[] | null,
+  enforceDuringAuthentication?: boolean | null,
+  option?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userDisplayNameAttributes full type">
+
+```text
+{
+  attributes?: {
+    name?: string | null,
+    subAttributes?: {
+      name?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userPresenceTimeout full type">
+
+```text
+{
+  duration?: number | null,
+  timeUnit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userVerification full type">
+
+```text
+{
+  enforceDuringAuthentication?: boolean | null,
+  option?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

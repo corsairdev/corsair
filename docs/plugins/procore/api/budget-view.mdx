@@ -1,0 +1,112 @@
+---
+title: "Procore API: Budget View"
+sidebarTitle: "Budget View"
+description: "Procore API reference for Budget View: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`budgetView.get`
+
+Get a Budget View. Get data for a budget view, including its `columns` array. Each column's `attribute` is the key used for that column's value in every row returned by the Detail Rows and Summary Rows v2.0 endpoints for this budget view. Pass `source_snapshot_id` to read the budget view as of a snapshot instead of live. Only the contents of `columns` change between live and snapshot responses — the response shape is otherwise identical.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetView.get({ company_id: '8', budget_view_id: '750754' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `budget_view_id` | `string` | Yes | Unique identifier for the Budget View (also known as Budget Template). |
+| `source_snapshot_id` | `string` | No | Unique identifier for a budget snapshot. If provided, the response reflects that snapshot instead of the live budget. If omitted, the response reflects the live budget. This single query parameter is shared across the Budget View, Detail Rows, and Summary Rows v2.0 endpoints. |
+| `project_id` | `string` | No | Unique identifier for the project. Must be provided to return a snapshot's budget view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  role?: string | null,
+  created_by?: string | number | null | null,
+  assignment_level?: string | null,
+  assigned_projects_count?: number | string | null,
+  total_projects_count?: number | string | null,
+  date_created?: string | number | null,
+  columns?: {
+    id?: string | number | null,
+    alias?: string | number | null,
+    label?: string | number | null,
+    position?: number | string | null,
+    type?: string | number | null,
+    aggregatable?: boolean | null,
+    format?: string | number | null,
+    attribute?: string | number | null,
+    definition?: {
+      sources?: {
+        id?: string | number | null,
+        type?: string | number | null,
+        label?: string | number | null,
+        filters?: {
+          type?: string | number | null,
+          label?: string | number | null,
+          values?: {
+            label?: string | number | null,
+            value?: string | number | null
+          }[] | null
+        }[] | null
+      }[] | null
+    } | {
+      original_label?: string | number | null
+    } | {
+      formatted_list?: (string | number)[] | null
+    } | null,
+    editable?: boolean | null | null,
+    show_cell_details?: boolean | null | null,
+    spreadable?: boolean | null | null,
+    actuals?: boolean | null | null,
+    enable_lump_sum_manual_entries?: boolean | null | null,
+    importable?: boolean | null | null,
+    display_rules?: {
+      scope?: string | null,
+      segment_id?: string | number | null,
+      segment_type?: string | number | null,
+      segment_items?: {
+        id?: string | number | null,
+        name?: string | number | null | null
+      }[] | null
+    } | null | null
+  }[] | null,
+  groupings?: {
+    tier?: number | string | null,
+    type?: string | number | null,
+    value?: string | number | null,
+    label?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,256 @@
+---
+title: "Mixpanel API: Groups"
+sidebarTitle: "Groups"
+description: "Mixpanel API reference for Groups: 7 `mixpanel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixpanel API reference](/plugins/mixpanel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchUpdate
+
+`groups.batchUpdate`
+
+Apply up to 200 mixed group profile updates in one request; $unset and $delete entries remove data
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixpanel.api.groups.batchUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updates` | `object[]` | Yes | Up to 200 group updates, each with $group_key, $group_id and one operation. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  $group_key: string,
+  $group_id: string,
+  $set?: Record<string, any>,
+  $set_once?: Record<string, any>,
+  $union?: Record<string, any[]>,
+  $remove?: Record<string, any>,
+  $unset?: string[],
+  $delete?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Permanently delete a group profile and its properties
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mixpanel.api.groups.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_key` | `string` | Yes | The group key, the property groups are keyed on (e.g. company). |
+| `group_id` | `string` | Yes | The id of the group to update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`groups.remove`
+
+Remove a value from list properties on a group profile
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.groups.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_key` | `string` | Yes | The group key, the property groups are keyed on (e.g. company). |
+| `group_id` | `string` | Yes | The id of the group to update. |
+| `$remove` | `Record<string, any>` | Yes | List properties and one value each to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## set
+
+`groups.set`
+
+Set properties on a group profile, creating it if needed
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.groups.set({ group_key: 'company', group_id: 'Acme', $set: { tier: 'enterprise' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_key` | `string` | Yes | The group key, the property groups are keyed on (e.g. company). |
+| `group_id` | `string` | Yes | The id of the group to update. |
+| `$set` | `Record<string, any>` | Yes | Properties to set, overwriting current values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## setOnce
+
+`groups.setOnce`
+
+Set properties on a group profile only where they are not set yet
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.groups.setOnce({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_key` | `string` | Yes | The group key, the property groups are keyed on (e.g. company). |
+| `group_id` | `string` | Yes | The id of the group to update. |
+| `$set_once` | `Record<string, any>` | Yes | Properties to set only where not already set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## union
+
+`groups.union`
+
+Merge values into list properties on a group profile, skipping duplicates
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.groups.union({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_key` | `string` | Yes | The group key, the property groups are keyed on (e.g. company). |
+| `group_id` | `string` | Yes | The id of the group to update. |
+| `$union` | `Record<string, any[]>` | Yes | List properties and the values to merge in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## unset
+
+`groups.unset`
+
+Delete properties from a group profile
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixpanel.api.groups.unset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_key` | `string` | Yes | The group key, the property groups are keyed on (e.g. company). |
+| `group_id` | `string` | Yes | The id of the group to update. |
+| `$unset` | `string[]` | Yes | Property names to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+

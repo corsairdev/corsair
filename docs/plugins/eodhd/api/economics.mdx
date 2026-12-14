@@ -1,0 +1,172 @@
+---
+title: "EODHD API: Economics"
+sidebarTitle: "Economics"
+description: "EODHD API reference for Economics: 3 `eodhd.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [EODHD API reference](/plugins/eodhd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCommodityHistoricalData
+
+`economics.getCommodityHistoricalData`
+
+Get historical commodity prices.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.economics.getCommodityHistoricalData({ code: 'WTI', interval: 'monthly', pageLimit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Commodity code (e.g., 'WTI', 'BRENT', 'NATURAL_GAS', 'GOLD', 'SILVER', 'COPPER', 'PLATINUM', 'PALLADIUM', 'WHEAT', 'CORN', 'SOYBEANS', 'RICE', 'SUGAR', 'COFFEE', 'COTTON', 'COCOA', 'OATS', 'LUMBER', 'RUBBER', 'ETHANOL', 'PROPANE', 'URANIUM', 'COAL'). |
+| `interval` | `daily \| weekly \| monthly \| quarterly \| annual` | No | Data interval — 'daily' (default), 'weekly', or 'monthly'. |
+| `pageLimit` | `number` | No | — |
+| `pageOffset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  name?: string | null,
+  interval?: string | null,
+  unit?: string | null,
+  offset?: number | null,
+  limit?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEconomicEventsData
+
+`economics.getEconomicEventsData`
+
+Retrieve economic events data.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.economics.getEconomicEventsData({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date for data retrieval in 'YYYY-MM-DD' format. |
+| `to` | `string` | No | End date for data retrieval in 'YYYY-MM-DD' format. |
+| `country` | `string` | No | Country code in ISO 3166-1 alpha-2 format, e.g., 'US' for the United States. |
+| `comparison` | `mom \| qoq \| yoy` | No | Comparison type, e.g., 'mom' for month-over-month, 'qoq' for quarter-over-quarter, 'yoy' for year-over-year. |
+| `offset` | `number` | No | Data offset, from 0 to 1000. Default is 0. |
+| `limit` | `number` | No | Number of results to return, from 0 to 1000. Default is 50. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  comparison?: string | null | null,
+  period?: string | null | null,
+  country?: string | null,
+  date?: string | null,
+  actual?: number | null | null,
+  previous?: number | null | null,
+  estimate?: number | null | null,
+  change?: number | null | null,
+  change_percentage?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMacroIndicatorData
+
+`economics.getMacroIndicatorData`
+
+Retrieve macroeconomic indicators for a specific country.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.economics.getMacroIndicatorData({ country: 'USA', indicator: 'gdp_current_usd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | Country code in ISO Alpha-3 format (e.g., 'USA' for United States, 'FRA' for France). |
+| `indicator` | `real_interest_rate \| population_total \| population_growth_annual \| inflation_consumer_prices_annual \| consumer_price_index \| gdp_current_usd \| gdp_per_capita_usd \| gdp_growth_annual \| debt_percent_gdp \| net_trades_goods_services \| inflation_gdp_deflator_annual \| agriculture_value_added_percent_gdp \| industry_value_added_percent_gdp \| services_value_added_percent_gdp \| exports_of_goods_services_percent_gdp \| imports_of_goods_services_percent_gdp \| gross_capital_formation_percent_gdp \| net_migration \| gni_usd \| gni_per_capita_usd \| gni_ppp_usd \| gni_per_capita_ppp_usd \| income_share_lowest_twenty \| life_expectancy \| fertility_rate \| prevalence_hiv_total \| co2_emissions_tons_per_capita \| surface_area_km \| poverty_poverty_lines_percent_population \| revenue_excluding_grants_percent_gdp \| cash_surplus_deficit_percent_gdp \| startup_procedures_register \| market_cap_domestic_companies_percent_gdp \| mobile_subscriptions_per_hundred \| internet_users_per_hundred \| high_technology_exports_percent_total \| merchandise_trade_percent_gdp \| total_debt_service_percent_gni \| unemployment_total_percent` | No | The macroeconomic indicator to retrieve. Default is 'gdp_current_usd'. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  CountryCode?: string | null,
+  CountryName?: string | null,
+  Indicator?: string | null,
+  Date?: string | null,
+  Period?: string | null,
+  Value?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

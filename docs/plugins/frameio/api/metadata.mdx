@@ -1,0 +1,900 @@
+---
+title: "Frame.io API: Metadata"
+sidebarTitle: "Metadata"
+description: "Frame.io API reference for Metadata: 6 `frameio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdate
+
+`metadata.bulkUpdate`
+
+Update metadata values across multiple files. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.metadata.bulkUpdate({
+	data: {
+		file_ids: ['c9bc4622-d0e7-4431-adee-a96d3da4fed0', '97b2fc96-69ad-4df2-a9f4-391da498bfc1'],
+		values: [{
+			field_definition_id: '40f39da3-6810-435b-9a67-32f7b901778f',
+			value: [{ id: 'd17a80b1-37c5-4cc8-9827-180007b6b354', type: 'user' }, { id: '36e49a35-71b9-4763-8d18-6de49fa0d572', type: 'account_user_group' }],
+		}],
+	},
+	account_id: '7627a75b-ba99-4707-a711-e44f9d84c6ce',
+	project_id: '5d3b7e03-2e01-4f84-8614-9becd196119c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `project_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_ids: string[],
+  values: {
+    field_definition_id: string,
+    value: any
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## fieldDefinitions.create
+
+`metadata.fieldDefinitions.create`
+
+Create account level field definitions. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.metadata.fieldDefinitions.create({
+	data: {
+		field_configuration: {
+			enable_add_new: false,
+			options: [{ display_name: 'Option 1' }, { display_name: 'Option 2' }],
+		},
+		field_type: 'select',
+		name: 'Fields definition name',
+	},
+	account_id: 'a8a2003c-2d8f-425f-a9eb-9cb3d75470d6',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name: string
+} | {
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name: string
+} | {
+  field_configuration: {
+    color?: string,
+    max_value: number,
+    style?: star | heart | thumbs_up
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name: string
+} | {
+  field_configuration: {
+    number_format?: bitrate | bits | duration | framerate | frequency | storage | timecode,
+    scale: number
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name: string
+} | {
+  field_configuration?: {
+    color?: string
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name: string
+} | {
+  field_configuration: {
+    display_format: local | friendly | usa | euro | iso,
+    display_timezone?: boolean,
+    include_time?: boolean,
+    time_format?: twelve_hour | twenty_four_hour
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name: string
+} | {
+  field_configuration: {
+    enable_add_new?: boolean,
+    options: {
+      color?: string,
+      display_name: string
+    }[]
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name: string
+} | {
+  field_configuration: {
+    enable_add_new?: boolean,
+    options: {
+      color?: string,
+      display_name: string
+    }[]
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name: string
+} | {
+  field_configuration: {
+    custom_members?: {
+      id: string,
+      type: user | account_user_group
+    }[],
+    member_options_type: all_project_members | custom,
+    notify_members: boolean
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name: string
+} | {
+  field_configuration: {
+    custom_members?: {
+      id: string,
+      type: user | account_user_group
+    }[],
+    member_options_type: all_project_members | custom,
+    notify_members: boolean
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    color?: string | null | null,
+    max_value?: number | null,
+    style?: string | null | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    number_format?: string | null | null,
+    scale?: number | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    color?: string | null | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    display_format?: string | null,
+    display_timezone?: boolean | null,
+    include_time?: boolean | null,
+    time_format?: string | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    enable_add_new?: boolean | null,
+    options?: {
+      color?: string | null | null,
+      display_name?: string | null,
+      id?: string | null
+    }[] | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    enable_add_new?: boolean | null,
+    options?: {
+      color?: string | null | null,
+      display_name?: string | null,
+      id?: string | null
+    }[] | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    custom_members?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    member_options_type?: string | null,
+    notify_members?: boolean | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    custom_members?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    member_options_type?: string | null,
+    notify_members?: boolean | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fieldDefinitions.delete
+
+`metadata.fieldDefinitions.delete`
+
+Delete account level custom field definitions. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.metadata.fieldDefinitions.delete({ account_id: '76d1b09f-3ca3-457f-bf93-41641231e69e', field_definition_id: '5fd5203f-b170-43dc-b7ec-f2e251497a74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `field_definition_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## fieldDefinitions.list
+
+`metadata.fieldDefinitions.list`
+
+List account level field definitions. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.metadata.fieldDefinitions.list({ account_id: 'e070eb3e-4408-4cab-950c-6824e634c22b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `filters` | `object` | No | Filter parameters |
+| `include` | `creator` | No | Include query parameter for metadata field definitions |
+| `sort` | `name_asc \| created_at_asc \| name_desc \| created_at_desc` | No | Sort field definitions by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  exclude_immutable?: boolean,
+  exclude_inactive?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Field definitions |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    created_at?: string | null,
+    creator_id?: string | null,
+    field_configuration?: {
+    } | null,
+    field_type?: string | null,
+    id?: string | null,
+    mutable?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null,
+    creator?: any | null
+  } | {
+    created_at?: string | null,
+    creator_id?: string | null,
+    field_configuration?: {
+    } | null,
+    field_type?: string | null,
+    id?: string | null,
+    mutable?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null,
+    creator?: any | null
+  } | {
+    created_at?: string | null,
+    creator_id?: string | null,
+    field_configuration?: {
+      color?: string | null | null,
+      max_value?: number | null,
+      style?: string | null | null
+    } | null,
+    field_type?: string | null,
+    id?: string | null,
+    mutable?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null,
+    creator?: any | null
+  } | {
+    created_at?: string | null,
+    creator_id?: string | null,
+    field_configuration?: {
+      number_format?: string | null | null,
+      scale?: number | null
+    } | null,
+    field_type?: string | null,
+    id?: string | null,
+    mutable?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null,
+    creator?: any | null
+  } | {
+    created_at?: string | null,
+    creator_id?: string | null,
+    field_configuration?: {
+      color?: string | null | null
+    } | null,
+    field_type?: string | null,
+    id?: string | null,
+    mutable?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null,
+    creator?: any | null
+  } | {
+    created_at?: string | null,
+    creator_id?: string | null,
+    field_configuration?: {
+      display_format?: string | null,
+      display_timezone?: boolean | null,
+      include_time?: boolean | null,
+      time_format?: string | null
+    } | null,
+    field_type?: string | null,
+    id?: string | null,
+    mutable?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null,
+    creator?: any | null
+  } | {
+    created_at?: string | null,
+    creator_id?: string | null,
+    field_configuration?: {
+      enable_add_new?: boolean | null,
+      options?: {
+        color?: string | null | null,
+        display_name?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    field_type?: string | null,
+    id?: string | null,
+    mutable?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null,
+    creator?: any | null
+  } | {
+    created_at?: string | null,
+    creator_id?: string | null,
+    field_configuration?: {
+      enable_add_new?: boolean | null,
+      options?: {
+        color?: string | null | null,
+        display_name?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    field_type?: string | null,
+    id?: string | null,
+    mutable?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null,
+    creator?: any | null
+  } | {
+    created_at?: string | null,
+    creator_id?: string | null,
+    field_configuration?: {
+      custom_members?: {
+        id?: string | null,
+        type?: string | null
+      }[] | null,
+      member_options_type?: string | null,
+      notify_members?: boolean | null
+    } | null,
+    field_type?: string | null,
+    id?: string | null,
+    mutable?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null,
+    creator?: any | null
+  } | {
+    created_at?: string | null,
+    creator_id?: string | null,
+    field_configuration?: {
+      custom_members?: {
+        id?: string | null,
+        type?: string | null
+      }[] | null,
+      member_options_type?: string | null,
+      notify_members?: boolean | null
+    } | null,
+    field_type?: string | null,
+    id?: string | null,
+    mutable?: boolean | null,
+    name?: string | null,
+    updated_at?: string | null,
+    creator?: any | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fieldDefinitions.update
+
+`metadata.fieldDefinitions.update`
+
+Update account level custom field definitions. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.metadata.fieldDefinitions.update({
+	data: {
+		field_configuration: {
+			enable_add_new: false,
+			options: [{ display_name: 'Option 1' }, { display_name: 'Option 2' }],
+		},
+		field_type: 'select',
+		name: 'Updated-Field-Name',
+	},
+	account_id: '7c2295f3-1fb0-47a2-9ca3-64658747ddb8',
+	field_definition_id: 'aefff14c-ce13-428f-b038-a25c2ba229f7',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `field_definition_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name?: string
+} | {
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name?: string
+} | {
+  field_configuration?: {
+    color?: string,
+    max_value?: number,
+    style?: star | heart | thumbs_up
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name?: string
+} | {
+  field_configuration?: {
+    number_format?: bitrate | bits | duration | framerate | frequency | storage | timecode,
+    scale?: number
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name?: string
+} | {
+  field_configuration?: {
+    color?: string
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name?: string
+} | {
+  field_configuration?: {
+    display_format?: local | friendly | usa | euro | iso,
+    display_timezone?: boolean,
+    include_time?: boolean,
+    time_format?: twelve_hour | twenty_four_hour
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name?: string
+} | {
+  field_configuration?: {
+    enable_add_new?: boolean,
+    options?: {
+      color?: string,
+      display_name: string
+    }[]
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name?: string
+} | {
+  field_configuration?: {
+    enable_add_new?: boolean,
+    options?: {
+      color?: string,
+      display_name: string
+    }[]
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name?: string
+} | {
+  field_configuration?: {
+    custom_members?: {
+      id: string,
+      type: user | account_user_group
+    }[],
+    member_options_type: all_project_members | custom,
+    notify_members: boolean
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name?: string
+} | {
+  field_configuration?: {
+    custom_members?: {
+      id: string,
+      type: user | account_user_group
+    }[],
+    member_options_type: all_project_members | custom,
+    notify_members: boolean
+  },
+  field_type: text | long_text | select | select_multi | rating | number | toggle | date | user_multi | user_single,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    color?: string | null | null,
+    max_value?: number | null,
+    style?: string | null | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    number_format?: string | null | null,
+    scale?: number | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    color?: string | null | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    display_format?: string | null,
+    display_timezone?: boolean | null,
+    include_time?: boolean | null,
+    time_format?: string | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    enable_add_new?: boolean | null,
+    options?: {
+      color?: string | null | null,
+      display_name?: string | null,
+      id?: string | null
+    }[] | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    enable_add_new?: boolean | null,
+    options?: {
+      color?: string | null | null,
+      display_name?: string | null,
+      id?: string | null
+    }[] | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    custom_members?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    member_options_type?: string | null,
+    notify_members?: boolean | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | {
+  created_at?: string | null,
+  creator_id?: string | null,
+  field_configuration?: {
+    custom_members?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    member_options_type?: string | null,
+    notify_members?: boolean | null
+  } | null,
+  field_type?: string | null,
+  id?: string | null,
+  mutable?: boolean | null,
+  name?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`metadata.get`
+
+Show the metadata of a file. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.metadata.get({ account_id: 'e2133422-f464-4c7a-89a8-535f19ff71e6', file_id: 'd7ccebad-b168-41e9-8ea0-6cbee984aa33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `file_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `show_null` | `boolean` | No | Enables display of null values and field details when true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file_id?: string | null,
+  metadata?: (any | any | any | any | any | any | any | any | any)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

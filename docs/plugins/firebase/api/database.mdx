@@ -1,0 +1,271 @@
+---
+title: "Firebase API: Database"
+sidebarTitle: "Database"
+description: "Firebase API reference for Database: 7 `firebase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firebase API reference](/plugins/firebase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`database.delete`
+
+Delete the value at a path and everything under it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.database.delete({ databaseUrl: 'https://demo-project-default-rtdb.firebaseio.com', path: 'users/ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseUrl` | `string` | Yes | The database URL: https://&lt;name&gt;.firebaseio.com or https://&lt;name&gt;.&lt;region&gt;.firebasedatabase.app (databaseInstances.list returns it as databaseUrl). |
+| `path` | `string` | No | The location in the database, `users/ada` (empty for the root). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## get
+
+`database.get`
+
+Read the value at a path of a Realtime Database, optionally filtered and ordered
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.database.get({
+	databaseUrl: 'https://demo-project-default-rtdb.firebaseio.com',
+	path: 'users',
+	orderBy: '$key',
+	limitToFirst: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseUrl` | `string` | Yes | The database URL: https://&lt;name&gt;.firebaseio.com or https://&lt;name&gt;.&lt;region&gt;.firebasedatabase.app (databaseInstances.list returns it as databaseUrl). |
+| `path` | `string` | No | The location in the database, `users/ada` (empty for the root). |
+| `orderBy` | `string` | No | Order by "$key", "$value", "$priority" or a child key ("height"); the plugin adds the JSON quotes. Needs an index rule for child keys. |
+| `startAt` | `string \| number \| boolean \| null` | No | Start at this value of orderBy, inclusive (a string, number, boolean or null; the plugin JSON-encodes it). null sorts first, so `startAt: null` keeps everything; `equalTo: null` selects only children without the key. |
+| `endAt` | `string \| number \| boolean \| null` | No | End at this value of orderBy (the plugin JSON-encodes it). |
+| `equalTo` | `string \| number \| boolean \| null` | No | Only values equal to this (the plugin JSON-encodes it). |
+| `limitToFirst` | `number` | No | — |
+| `limitToLast` | `number` | No | — |
+| `shallow` | `boolean` | No | Return only the keys below the path, each as true. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## push
+
+`database.push`
+
+Add a child with a generated key under a path (returns &#123; name &#125;)
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.database.push({
+	databaseUrl: 'https://demo-project-default-rtdb.firebaseio.com',
+	path: 'messages',
+	data: { text: 'Hello', from: 'ada' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseUrl` | `string` | Yes | The database URL: https://&lt;name&gt;.firebaseio.com or https://&lt;name&gt;.&lt;region&gt;.firebasedatabase.app (databaseInstances.list returns it as databaseUrl). |
+| `path` | `string` | No | The location in the database, `users/ada` (empty for the root). |
+| `data` | `any` | Yes | Any JSON value: an object, a list, a string, a number, a boolean or null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The generated key. |
+
+
+
+---
+
+## rules.get
+
+`database.rules.get`
+
+Read the database's security rules
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.database.rules.get({ databaseUrl: 'https://demo-project-default-rtdb.firebaseio.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseUrl` | `string` | Yes | The database URL: https://&lt;name&gt;.firebaseio.com or https://&lt;name&gt;.&lt;region&gt;.firebasedatabase.app (databaseInstances.list returns it as databaseUrl). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object \| null` | No | The rules: ".read", ".write", ".validate" and ".indexOn" entries, nested by path. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rules.set
+
+`database.rules.set`
+
+Replace the database's security rules
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.database.rules.set({
+	databaseUrl: 'https://demo-project-default-rtdb.firebaseio.com',
+	rules: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseUrl` | `string` | Yes | The database URL: https://&lt;name&gt;.firebaseio.com or https://&lt;name&gt;.&lt;region&gt;.firebasedatabase.app (databaseInstances.list returns it as databaseUrl). |
+| `rules` | `object` | Yes | The rules document: &#123; "rules": &#123; ".read": ..., ".write": ... &#125; &#125;. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | "ok" when the rules were saved. |
+
+
+
+---
+
+## set
+
+`database.set`
+
+Write a value at a path, replacing what is there
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.database.set({
+	databaseUrl: 'https://demo-project-default-rtdb.firebaseio.com',
+	path: 'users/ada',
+	data: { name: 'Ada', born: 1815 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseUrl` | `string` | Yes | The database URL: https://&lt;name&gt;.firebaseio.com or https://&lt;name&gt;.&lt;region&gt;.firebasedatabase.app (databaseInstances.list returns it as databaseUrl). |
+| `path` | `string` | No | The location in the database, `users/ada` (empty for the root). |
+| `data` | `any` | Yes | Any JSON value: an object, a list, a string, a number, a boolean or null. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`database.update`
+
+Update some children at a path, leaving the others
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.database.update({
+	databaseUrl: 'https://demo-project-default-rtdb.firebaseio.com',
+	path: 'users/ada',
+	data: { born: 1815, title: 'Countess of Lovelace' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseUrl` | `string` | Yes | The database URL: https://&lt;name&gt;.firebaseio.com or https://&lt;name&gt;.&lt;region&gt;.firebasedatabase.app (databaseInstances.list returns it as databaseUrl). |
+| `path` | `string` | No | The location in the database, `users/ada` (empty for the root). |
+| `data` | `object` | Yes | The children to write: &#123; "&lt;child or child/path&gt;": value &#125;. Children not named stay as they are; a null value deletes that child. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

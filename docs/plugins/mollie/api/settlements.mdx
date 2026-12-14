@@ -1,0 +1,1237 @@
+---
+title: "Mollie API: Settlements"
+sidebarTitle: "Settlements"
+description: "Mollie API reference for Settlements: 8 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`settlements.get`
+
+Retrieve a single settlement by its ID. To lookup settlements by their bank reference, replace the ID in the URL by a reference. For example: `1234567.2404.03`. A settlement represents a transfer of your balance funds to your external bank account. Settlements will typically include a report that details what balance transactions have taken place between this settlement and the previous one. For more accurate bookkeeping, refer to the balance report endpoint or the balance transactions endpoint. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.settlements.get({ settlementId: 'stl_jDk30akdN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settlementId` | `string` | Yes | Provide the ID of the related settlement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a settlement object. Will always contain the string `settlement` for this endpoint. |
+| `id` | `string & string \| null` | No | — |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `reference` | `string \| null \| null` | No | The settlement's bank reference, as found in your Mollie account and on your bank statement. |
+| `settledAt` | `string \| null \| null` | No | The date on which the settlement was settled, in ISO 8601 format. For an [open settlement](https://docs.mollie.com/reference/get-open-settlement) or for the [next settlement](https://docs.mollie.com/reference/get-next-settlement), no settlement date is available. |
+| `status` | `string \| null` | No | The status of the settlement. |
+| `amount` | `object \| null` | No | The total amount of the settlement. |
+| `balanceId` | `string \| null` | No | The balance token that the settlement was settled to. |
+| `invoiceId` | `string \| null \| null` | No | The ID of the oldest invoice created for all the periods, if the invoice has been created yet. |
+| `periods` | `object \| null` | No | For bookkeeping purposes, the settlement includes an overview of transactions included in the settlement. These transactions are grouped into 'period' objects — one for each calendar month. For example, if a settlement includes funds from 15 April until 4 May, it will include two period objects. One for all transactions processed between 15 April and 30 April, and one for all transactions between 1 May and 4 May. Period objects are grouped by year, and then by month. So in the above example, the full `periods` collection will look as follows: `{"2024": {"04": {...}, "05": {...}}}`. The year and month in this documentation are referred as `<year>` and `<month>`. The example response should give a good idea of what this looks like in practise. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+Record<string, Record<string, {
+  costs?: {
+    description?: string | null,
+    method?: string | null | null,
+    count?: number | null,
+    rate?: {
+      fixed?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null,
+      percentage?: string | null | null
+    } | null,
+    amountNet?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountVat?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    amountGross?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  revenue?: {
+    description?: string | null,
+    method?: string | null | null,
+    count?: number | null,
+    amountNet?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountVat?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    amountGross?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  invoiceId?: string | null,
+  invoiceReference?: string | null | null
+}>> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  payments?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  captures?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  refunds?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  chargebacks?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  invoice?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNext
+
+`settlements.getNext`
+
+Retrieve the details of the current settlement, that has not yet been paid out. For a complete reference of the settlement object, refer to the Get settlement endpoint documentation. For more accurate bookkeeping, refer to the balance report endpoint or the balance transactions endpoint. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.settlements.getNext({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a settlement object. Will always contain the string `settlement` for this endpoint. |
+| `id` | `string & string \| null` | No | — |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `reference` | `string \| null \| null` | No | The settlement's bank reference, as found in your Mollie account and on your bank statement. |
+| `settledAt` | `string \| null \| null` | No | The date on which the settlement was settled, in ISO 8601 format. For an [open settlement](https://docs.mollie.com/reference/get-open-settlement) or for the [next settlement](https://docs.mollie.com/reference/get-next-settlement), no settlement date is available. |
+| `status` | `string \| null` | No | The status of the settlement. |
+| `amount` | `object \| null` | No | The total amount of the settlement. |
+| `balanceId` | `string \| null` | No | The balance token that the settlement was settled to. |
+| `invoiceId` | `string \| null \| null` | No | The ID of the oldest invoice created for all the periods, if the invoice has been created yet. |
+| `periods` | `object \| null` | No | For bookkeeping purposes, the settlement includes an overview of transactions included in the settlement. These transactions are grouped into 'period' objects — one for each calendar month. For example, if a settlement includes funds from 15 April until 4 May, it will include two period objects. One for all transactions processed between 15 April and 30 April, and one for all transactions between 1 May and 4 May. Period objects are grouped by year, and then by month. So in the above example, the full `periods` collection will look as follows: `{"2024": {"04": {...}, "05": {...}}}`. The year and month in this documentation are referred as `<year>` and `<month>`. The example response should give a good idea of what this looks like in practise. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+Record<string, Record<string, {
+  costs?: {
+    description?: string | null,
+    method?: string | null | null,
+    count?: number | null,
+    rate?: {
+      fixed?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null,
+      percentage?: string | null | null
+    } | null,
+    amountNet?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountVat?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    amountGross?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  revenue?: {
+    description?: string | null,
+    method?: string | null | null,
+    count?: number | null,
+    amountNet?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountVat?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    amountGross?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  invoiceId?: string | null,
+  invoiceReference?: string | null | null
+}>> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpen
+
+`settlements.getOpen`
+
+Retrieve the details of the open balance of the organization. This will return a settlement object representing your organization's balance. For a complete reference of the settlement object, refer to the Get settlement endpoint documentation. For more accurate bookkeeping, refer to the balance report endpoint or the balance transactions endpoint. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.settlements.getOpen({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a settlement object. Will always contain the string `settlement` for this endpoint. |
+| `id` | `string & string \| null` | No | — |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `reference` | `string \| null \| null` | No | The settlement's bank reference, as found in your Mollie account and on your bank statement. |
+| `settledAt` | `string \| null \| null` | No | The date on which the settlement was settled, in ISO 8601 format. For an [open settlement](https://docs.mollie.com/reference/get-open-settlement) or for the [next settlement](https://docs.mollie.com/reference/get-next-settlement), no settlement date is available. |
+| `status` | `string \| null` | No | The status of the settlement. |
+| `amount` | `object \| null` | No | The total amount of the settlement. |
+| `balanceId` | `string \| null` | No | The balance token that the settlement was settled to. |
+| `invoiceId` | `string \| null \| null` | No | The ID of the oldest invoice created for all the periods, if the invoice has been created yet. |
+| `periods` | `object \| null` | No | For bookkeeping purposes, the settlement includes an overview of transactions included in the settlement. These transactions are grouped into 'period' objects — one for each calendar month. For example, if a settlement includes funds from 15 April until 4 May, it will include two period objects. One for all transactions processed between 15 April and 30 April, and one for all transactions between 1 May and 4 May. Period objects are grouped by year, and then by month. So in the above example, the full `periods` collection will look as follows: `{"2024": {"04": {...}, "05": {...}}}`. The year and month in this documentation are referred as `<year>` and `<month>`. The example response should give a good idea of what this looks like in practise. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+Record<string, Record<string, {
+  costs?: {
+    description?: string | null,
+    method?: string | null | null,
+    count?: number | null,
+    rate?: {
+      fixed?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null,
+      percentage?: string | null | null
+    } | null,
+    amountNet?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountVat?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    amountGross?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  revenue?: {
+    description?: string | null,
+    method?: string | null | null,
+    count?: number | null,
+    amountNet?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountVat?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    amountGross?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  invoiceId?: string | null,
+  invoiceReference?: string | null | null
+}>> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`settlements.list`
+
+Retrieve a list of all your settlements. The results are paginated. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.settlements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `balanceId` | `string` | No | Provide the token of the balance to filter the settlements by. This is the balance token that the settlement was settled to. |
+| `year` | `string \| null` | No | Provide the year to query the settlements. Must be used combined with `month` parameter |
+| `month` | `string \| null` | No | Provide the month to query the settlements. Must be used combined with `year` parameter |
+| `currencies` | `string \| null` | No | Provides the currencies to retrieve the settlements. It accepts multiple currencies in a comma-separated format. One or more of `EUR`, `GBP`, `CHF`, `DKK`, `NOK`, `PLN`, `SEK`, `USD`, `CZK`, `HUF`, `AUD`, `CAD`, `RON`, joined with commas. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  settlements?: {
+    resource?: string | null,
+    id?: string & string | null,
+    createdAt?: string | null,
+    reference?: string | null | null,
+    settledAt?: string | null | null,
+    status?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    balanceId?: string | null,
+    invoiceId?: string | null | null,
+    periods?: Record<string, Record<string, {
+      costs?: {
+        description?: string | null,
+        method?: string | null | null,
+        count?: number | null,
+        rate?: {
+          fixed?: {
+            currency?: string | null,
+            value?: string | null
+          } | null | null,
+          percentage?: string | null | null
+        } | null,
+        amountNet?: {
+          currency?: string | null,
+          value?: string | null
+        } | null,
+        amountVat?: {
+          currency?: string | null,
+          value?: string | null
+        } | null | null,
+        amountGross?: {
+          currency?: string | null,
+          value?: string | null
+        } | null
+      }[] | null,
+      revenue?: {
+        description?: string | null,
+        method?: string | null | null,
+        count?: number | null,
+        amountNet?: {
+          currency?: string | null,
+          value?: string | null
+        } | null,
+        amountVat?: {
+          currency?: string | null,
+          value?: string | null
+        } | null | null,
+        amountGross?: {
+          currency?: string | null,
+          value?: string | null
+        } | null
+      }[] | null,
+      invoiceId?: string | null,
+      invoiceReference?: string | null | null
+    }>> | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payments?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      captures?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      refunds?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      chargebacks?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      invoice?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      documentation?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCaptures
+
+`settlements.listCaptures`
+
+Retrieve all captures included in the given settlement. The response is in the same format as the response of the List captures endpoint. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.settlements.listCaptures({ settlementId: 'stl_jDk30akdN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settlementId` | `string` | Yes | Provide the ID of the related settlement. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  captures?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string & string | null,
+    description?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null | null,
+    status?: string & string | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    paymentId?: string | null,
+    shipmentId?: string | null | null,
+    settlementId?: string | null | null,
+    createdAt?: string | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      shipment?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null
+    } | null,
+    settlementAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChargebacks
+
+`settlements.listChargebacks`
+
+Retrieve all chargebacks 'deducted' from the given settlement. The response is in the same format as the response of the List chargebacks endpoint. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.settlements.listChargebacks({ settlementId: 'stl_jDk30akdN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settlementId` | `string` | Yes | Provide the ID of the related settlement. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  chargebacks?: {
+    resource?: string | null,
+    id?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    reason?: {
+      code?: string | null,
+      description?: string | null
+    } | null | null,
+    paymentId?: string | null,
+    settlementId?: string | null | null,
+    createdAt?: string | null,
+    reversedAt?: string | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null
+    } | null,
+    mode?: string | null,
+    settlementAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`settlements.listPayments`
+
+Retrieve all payments included in the given settlement. The response is in the same format as the response of the List payments endpoint. For capture-based payment methods such as Klarna, the payments are not listed here. Refer to the List captures endpoint endpoint instead. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.settlements.listPayments({ settlementId: 'stl_jDk30akdN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settlementId` | `string` | Yes | Provide the ID of the related settlement. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
+| `profileId` | `string` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve the resources for. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  payments?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string & string | null,
+    description?: string | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountRefunded?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountRemaining?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountCaptured?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    amountChargedBack?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    redirectUrl?: string | null | null,
+    cancelUrl?: string | null | null,
+    webhookUrl?: string | null | null,
+    lines?: {
+      type?: string | null,
+      description?: string | null,
+      quantity?: number | null,
+      quantityUnit?: string | null,
+      unitPrice?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      discountAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      totalAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      vatRate?: string | null,
+      vatAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      sku?: string | null,
+      categories?: string[] | null,
+      imageUrl?: string | null,
+      productUrl?: string | null,
+      recurring?: {
+        description?: string | null,
+        interval?: string | null,
+        amount?: {
+          currency?: string | null,
+          value?: string | null
+        } | null,
+        times?: number | null,
+        startDate?: string | null | null
+      } | null
+    }[] | null | null,
+    billingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    shippingAddress?: {
+      title?: string | null,
+      givenName?: string | null,
+      familyName?: string | null,
+      organizationName?: string | null,
+      streetAndNumber?: string | null,
+      streetAdditional?: string | null,
+      postalCode?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      city?: string | null,
+      region?: string | null,
+      country?: string | null
+    } | null,
+    locale?: string | null | null,
+    countryCode?: string | null | null,
+    method?: string | null | null,
+    issuer?: string | null | null,
+    restrictPaymentMethodsToCountry?: string | null | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    captureMode?: string | null | null,
+    captureDelay?: string | null | null,
+    captureBefore?: string | null | null,
+    applicationFee?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null
+    } | null | null,
+    routing?: {
+      resource?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      destination?: {
+        type?: string | null,
+        organizationId?: string | null
+      } | null,
+      createdAt?: string | null,
+      releaseDate?: string | null | null,
+      _links?: {
+        self?: {
+          href?: string | null,
+          type?: string | null
+        } | null,
+        payment?: {
+          href?: string | null,
+          type?: string | null
+        } | null
+      } | null
+    }[] | null | null,
+    sequenceType?: string | null,
+    subscriptionId?: string | null | null,
+    mandateId?: string | null | null,
+    customerId?: string | null,
+    profileId?: string | null,
+    settlementId?: string | null | null,
+    orderId?: string | null | null,
+    status?: string & string | null,
+    statusReason?: {
+      code?: string & (string | string | string | string) | null,
+      message?: string | null
+    } | null | null,
+    isCancelable?: boolean | null | null,
+    details?: {
+      consumerName?: string | null | null,
+      consumerAccount?: string | null | null,
+      consumerBic?: string | null | null,
+      shippingAddress?: {
+      } | null | null,
+      cardNumber?: string | null | null,
+      bankName?: string | null,
+      bankAccount?: string | null,
+      bankBic?: string | null,
+      transferReference?: string | null | null,
+      bizumReference?: string | null | null,
+      cardFingerprint?: string | null | null,
+      cardHolder?: string | null | null,
+      cardAudience?: string | null | null,
+      cardLabel?: string | null | null,
+      cardCountryCode?: string | null | null,
+      cardExpiryDate?: string | null | null,
+      cardFunding?: string | null | null,
+      cardSecurity?: string | null | null,
+      feeRegion?: string | null | null,
+      cardMaskedNumber?: string | null | null,
+      card3dsEci?: string | null | null,
+      cardBin?: string | null | null,
+      cardIssuer?: string | null | null,
+      failureReason?: string | null | null,
+      failureMessage?: string | null | null,
+      wallet?: string | null | null,
+      multibancoReference?: string | null | null,
+      multibancoEntity?: string | null | null,
+      paypalReference?: string | null | null,
+      paypalPayerId?: string | null | null,
+      sellerProtection?: string | null | null,
+      paypalFee?: {
+        currency?: string | null,
+        value?: string | null
+      } | null | null,
+      customerReference?: string | null,
+      terminalId?: string | null,
+      maskedNumber?: string | null | null,
+      creditorIdentifier?: string | null | null,
+      dueDate?: string | null | null,
+      signatureDate?: string | null | null,
+      bankReasonCode?: string | null | null,
+      bankReason?: string | null | null,
+      endToEndIdentifier?: string | null | null,
+      mandateReference?: string | null | null,
+      batchReference?: string | null | null,
+      fileReference?: string | null | null,
+      qrCode?: {
+        height?: number | null,
+        width?: number | null,
+        src?: string | null
+      } | null,
+      voucherNumber?: string | null,
+      giftcards?: {
+      }[] | null,
+      issuer?: string | null,
+      vouchers?: {
+      }[] | null,
+      remainderAmount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      remainderMethod?: string | null,
+      remainderDetails?: {
+      } | null
+    } | null | null,
+    createdAt?: string | null,
+    authorizedAt?: string | null | null,
+    paidAt?: string | null | null,
+    canceledAt?: string | null | null,
+    expiresAt?: string | null | null,
+    expiredAt?: string | null | null,
+    failedAt?: string | null | null,
+    dueDate?: string | null | null,
+    storeCredentials?: boolean | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      checkout?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      mobileAppCheckout?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      changePaymentState?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null,
+      dashboard?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      refunds?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      chargebacks?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      captures?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      customer?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      mandate?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      subscription?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      order?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      terminal?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      status?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payOnline?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    settlementAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRefunds
+
+`settlements.listRefunds`
+
+Retrieve all refunds 'deducted' from the given settlement. The response is in the same format as the response of the List refunds endpoint. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.settlements.listRefunds({ settlementId: 'stl_jDk30akdN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settlementId` | `string` | Yes | Provide the ID of the related settlement. |
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `embed` | `string \| null` | No | This endpoint allows embedding related API items by appending the following values via the `embed` query string parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  refunds?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string & string | null,
+    description?: string | null | null,
+    amount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null,
+    metadata?: string | number | {
+    } | string[] | null | null,
+    paymentId?: string | null,
+    settlementId?: string | null | null,
+    status?: string & string | null,
+    createdAt?: string | null,
+    externalReference?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    reverseRouting?: boolean | null | null,
+    routingReversals?: {
+      amount?: {
+        currency?: string | null,
+        value?: string | null
+      } | null,
+      source?: {
+        type?: string | null,
+        organizationId?: string | null
+      } | null
+    }[] | null | null,
+    testmode?: boolean | null | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      payment?: {
+        href?: string | null,
+        type?: string | null
+      } | null,
+      settlement?: {
+        href?: string | null,
+        type?: string | null
+      } | null | null
+    } | null,
+    settlementAmount?: {
+      currency?: string | null,
+      value?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

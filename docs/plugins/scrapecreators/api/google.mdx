@@ -1,0 +1,178 @@
+---
+title: "ScrapeCreators API: Google"
+sidebarTitle: "Google"
+description: "ScrapeCreators API reference for Google: 4 `scrapecreators.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ScrapeCreators API reference](/plugins/scrapecreators/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ad
+
+`google.ad`
+
+Retrieves detailed information about a specific Google ad including advertiserId, creativeId, format, firstShown, lastShown, and overallImpressions
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.google.ad({ url: 'https://adstransparency.google.com/advertiser/AR18378488041124659201/creative/CR05988284867144581121' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The url of the ad |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `advertiserId` | `string \| number \| null` | No | — |
+| `creativeId` | `string \| number \| null` | No | — |
+| `firstShown` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `lastShown` | `string \| number \| null` | No | — |
+| `format` | `string \| number \| null` | No | — |
+| `overallImpressions` | `Record<string, any> \| null` | No | — |
+| `spend` | `Record<string, any> \| null` | No | — |
+| `targeting` | `Record<string, any> \| null` | No | — |
+| `creativeRegions` | `any[] \| null` | No | — |
+| `regionStats` | `any[] \| null` | No | — |
+| `variations` | `any[] \| null` | No | — |
+
+
+
+---
+
+## adLibrarySearchAdvertisers
+
+`google.adLibrarySearchAdvertisers`
+
+Searches the Google Ad Transparency Library for advertisers by name
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.google.adLibrarySearchAdvertisers({ query: 'nike' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The query to search for |
+| `region` | `string` | No | 2-letter country code to search in. Defaults to US when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `advertisers` | `any[] \| null` | No | — |
+| `websites` | `any[] \| null` | No | — |
+
+
+
+---
+
+## companyAds
+
+`google.companyAds`
+
+Fetches public company ads by domain or advertiser_id
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.google.companyAds({ domain: 'nike.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | The domain of the company |
+| `advertiser_id` | `string` | No | The advertiser id of the company |
+| `topic` | `all \| political` | No | The topic to search for. If you search for 'political', you will also need to pass a 'region', like 'US' or 'AU' |
+| `region` | `string` | No | The region to search for. Defaults to anywhere |
+| `start_date` | `string` | No | Start date to search for. Format: YYYY-MM-DD |
+| `end_date` | `string` | No | End date to search for. Format: YYYY-MM-DD |
+| `platform` | `google_maps \| google_play \| google_search \| google_shopping \| youtube` | No | Platform to search for. |
+| `format` | `text \| image \| video` | No | Ad format to search for. |
+| `get_ad_details` | `string` | No | Set to true to get the ad details. Will cost 25 credits. |
+| `cursor` | `string \| number` | No | Leave empty for the first request. For the next page, use the cursor from your previous response and keep the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `ads` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `number_of_ads_estimate` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`google.search`
+
+Performs a Google search and returns organic results with url, title, and description for each result
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.google.search({ query: 'nasa artemis ii' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query |
+| `region` | `string` | No | 2 letter country code, ie US, UK, CA, etc This will show results from that country |
+| `date_posted` | `last-hour \| last-day \| last-week \| last-month \| last-year` | No | Date posted |
+| `page` | `number` | No | Page number to retrieve. Must be between 1 and 11; page 12 or greater returns a 400 response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `results` | `any[] \| null` | No | — |
+
+
+
+---
+

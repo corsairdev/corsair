@@ -1,0 +1,165 @@
+---
+title: "Front API: Notes"
+sidebarTitle: "Notes"
+description: "Front API reference for Notes: 2 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`notes.add`
+
+Create a new note on a contact. Required scope: `contacts:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.notes.add({ contact_id: 'crd_123', author_id: 'tea_37j', body: 'I reviewed the request and will follow up tomorrow.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The contact ID. Alternatively, you can supply the contact's source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `author_id` | `string` | Yes | ID of teammate creating the note |
+| `body` | `string` | Yes | Content of the note |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `author` | `object \| null` | No | A teammate is a user in Front. |
+| `body` | `string \| null` | No | Content of the note |
+| `created_at` | `number \| null` | No | The timestamp when the note was created |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  related?: {
+    author?: string | null,
+    owner?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      inboxes?: string | null,
+      conversations?: string | null,
+      botSource?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  email?: string | null,
+  username?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  is_admin?: boolean | null,
+  is_available?: boolean | null,
+  is_blocked?: boolean | null,
+  type?: string | null,
+  custom_fields?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List the notes added to a contact. Required scope: `contacts:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.notes.list({ contact_id: 'crd_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The contact ID. Alternatively, you can supply the contact's source and handle as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    related?: {
+      author?: string | null,
+      owner?: string | null | null
+    } | null
+  } | null,
+  author?: {
+    _links?: {
+      self?: string | null,
+      related?: {
+        inboxes?: string | null,
+        conversations?: string | null,
+        botSource?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    is_admin?: boolean | null,
+    is_available?: boolean | null,
+    is_blocked?: boolean | null,
+    type?: string | null,
+    custom_fields?: {
+    } | null
+  } | null,
+  body?: string | null,
+  created_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

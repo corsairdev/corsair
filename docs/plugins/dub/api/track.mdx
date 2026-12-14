@@ -1,0 +1,210 @@
+---
+title: "Dub API: Track"
+sidebarTitle: "Track"
+description: "Dub API reference for Track: 3 `dub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dub API reference](/plugins/dub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## lead
+
+`track.lead`
+
+Record a lead conversion attributed to a click; there is no delete, so a tracked lead cannot be undone
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dub.api.track.lead({ clickId: 'click_1KAP4CD1E2', eventName: 'Sign up', customerExternalId: 'ext_123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clickId` | `string` | Yes | The click ID from the dub_id cookie. An empty string asks Dub to reuse the last click of the customer. |
+| `eventName` | `string` | Yes | — |
+| `customerExternalId` | `string` | Yes | — |
+| `customerName` | `string \| null` | No | — |
+| `customerEmail` | `string \| null` | No | — |
+| `customerAvatar` | `string \| null` | No | — |
+| `mode` | `async \| wait \| deferred` | No | — |
+| `eventQuantity` | `number \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `click` | `object \| null` | No | — |
+| `link` | `object \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="click full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="link full type">
+
+```text
+{
+  id?: string | null,
+  domain?: string | null,
+  key?: string | null,
+  shortLink?: string | null,
+  url?: string | null,
+  partnerId?: string | null,
+  programId?: string | null,
+  tenantId?: string | null,
+  externalId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  avatar?: string | null,
+  externalId?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## open
+
+`track.open`
+
+Track a deep link open event: this endpoint is used to track when a user opens your app via a Dub-powered deep link (for both iOS and Android).
+
+**Risk:** `write`
+
+```ts
+await corsair.dub.api.track.open({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deepLink` | `string` | No | The deep link that brought the user to the app. If left blank, Dub will fallback to probabilistic tracking by using the `dubDomain` parameter to check if there is an associated click event for the… |
+| `dubDomain` | `string` | No | Your deep link custom domain on Dub (e.g. `acme.link`). This is used in probabilistic tracking to check if there is an associated click event for the user's IP address. Learn more: https://d.to/ddl |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clickId` | `string \| null` | No | — |
+| `link` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="link full type">
+
+```text
+{
+  id?: string | null,
+  domain?: string | null,
+  key?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sale
+
+`track.sale`
+
+Record a sale conversion in cents attributed to a customer; invoiceId deduplicates, but a tracked sale cannot be undone
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dub.api.track.sale({ customerExternalId: 'ext_123456', amount: 4900, eventName: 'Invoice paid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerExternalId` | `string` | Yes | — |
+| `amount` | `number` | Yes | The sale amount in cents, or the full integer for zero-decimal currencies. |
+| `currency` | `string` | No | — |
+| `eventName` | `string` | No | — |
+| `paymentProcessor` | `stripe \| shopify \| polar \| paddle \| apple \| revenuecat \| lemonsqueezy \| dub \| custom` | No | — |
+| `invoiceId` | `string \| null` | No | Acts as an idempotency key: only one sale is recorded per invoice ID. |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `leadEventName` | `string \| null` | No | — |
+| `clickId` | `string \| null` | No | — |
+| `customerName` | `string \| null` | No | — |
+| `customerEmail` | `string \| null` | No | — |
+| `customerAvatar` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventName` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `sale` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  avatar?: string | null,
+  externalId?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sale full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  paymentProcessor?: string | null,
+  invoiceId?: string | null,
+  metadata?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

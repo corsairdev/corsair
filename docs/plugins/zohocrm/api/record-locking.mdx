@@ -1,0 +1,865 @@
+---
+title: "Zoho CRM API: Record Locking"
+sidebarTitle: "Record Locking"
+description: "Zoho CRM API reference for Record Locking: 12 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configurations.create
+
+`recordLocking.configurations.create`
+
+Create record locking configuration. Creates a new record locking configuration for the specified module. You can define locking rules, restricted actions, excluded fields, and other settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.recordLocking.configurations.create({
+	module: 'Leads',
+	record_locking_configurations: [{ lock_type: 'automatic' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | The API name of the module for which the record locking configuration is being managed. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module names. |
+| `record_locking_configurations` | `object[]` | Yes | Array containing the record locking configuration details to be created. |
+
+<AccordionGroup>
+<Accordion title="record_locking_configurations full type">
+
+```text
+{
+  lock_type: automatic | manual | both,
+  locked_for?: all_profiles | all_profiles_except_excluded_profiles,
+  restricted_actions?: (change_owner | update | delete | tags)[],
+  excluded_fields?: {
+    id: string
+  }[],
+  feature_type?: string,
+  locking_rules?: {
+    name: string,
+    lock_existing_records?: boolean,
+    criteria: {
+    }
+  }[],
+  restricted_communications?: string[],
+  restricted_custom_buttons?: {
+    id: string
+  }[],
+  lock_excluded_profiles?: {
+    id: string
+  }[],
+  lock_for_portal_users?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_locking_configurations` | `object[] \| null` | No | Array containing details of the created record locking configuration. |
+
+<AccordionGroup>
+<Accordion title="record_locking_configurations full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configurations.delete
+
+`recordLocking.configurations.delete`
+
+Delete specific record locking configuration. Deletes a specific record locking configuration using the configuration ID provided in the URL path. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.recordLocking.configurations.delete({ id: '4876876000000333001', module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the record locking configuration. This ID is returned in the response when a configuration is created or retrieved. |
+| `module` | `string` | Yes | API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_locking_configurations` | `object[] \| null` | No | Array containing the deletion response. |
+
+<AccordionGroup>
+<Accordion title="record_locking_configurations full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configurations.deleteMany
+
+`recordLocking.configurations.deleteMany`
+
+Delete record locking configuration. Deletes the record locking configuration(s) for the specified module using the provided configuration IDs. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.recordLocking.configurations.deleteMany({ module: 'Leads', ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | The API name of the module for which the configuration should be deleted. |
+| `ids` | `string` | Yes | Comma-separated list of record locking configuration IDs to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_locking_configurations` | `object[] \| null` | No | Array containing details of the deleted configuration(s). |
+
+<AccordionGroup>
+<Accordion title="record_locking_configurations full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configurations.get
+
+`recordLocking.configurations.get`
+
+Get specific record locking configuration. Retrieves a specific record locking configuration using the configuration ID provided in the URL path.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.recordLocking.configurations.get({ module: 'Leads', id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module names. |
+| `id` | `string` | Yes | Unique identifier of the record locking configuration. This ID is returned in the response when a configuration is created or retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  record_locking_configurations?: {
+    lock_type?: string | null,
+    locked_for?: string | null,
+    restricted_actions?: string[] | null,
+    created_time?: string | null,
+    excluded_fields?: {
+      api_name?: string | null,
+      id?: string | null
+    }[] | null,
+    feature_type?: string | null,
+    locking_rules?: {
+      name?: string | null,
+      id?: string | null,
+      lock_existing_records?: boolean | null,
+      criteria?: {
+        comparator?: string | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null,
+        type?: string | null,
+        value?: any | null
+      } | null
+    }[] | null,
+    modified_time?: string | null,
+    restricted_communications?: string[] | null,
+    system_defined?: boolean | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    restricted_custom_buttons?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null | null,
+    lock_excluded_profiles?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null,
+    lock_for_portal_users?: boolean | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## configurations.list
+
+`recordLocking.configurations.list`
+
+Get record locking configuration. Retrieves the existing record locking configuration for the specified module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.recordLocking.configurations.list({ module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | The API name of the module for which the record locking configuration is being managed. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module names. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  record_locking_configurations?: {
+    lock_type?: string | null,
+    locked_for?: string | null,
+    restricted_actions?: string[] | null,
+    created_time?: string | null,
+    excluded_fields?: {
+      api_name?: string | null,
+      id?: string | null
+    }[] | null,
+    feature_type?: string | null,
+    locking_rules?: {
+      name?: string | null,
+      id?: string | null,
+      lock_existing_records?: boolean | null,
+      criteria?: {
+        comparator?: string | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null,
+        type?: string | null,
+        value?: any | null
+      } | null
+    }[] | null,
+    modified_time?: string | null,
+    restricted_communications?: string[] | null,
+    system_defined?: boolean | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    restricted_custom_buttons?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null | null,
+    lock_excluded_profiles?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null,
+    lock_for_portal_users?: boolean | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## configurations.update
+
+`recordLocking.configurations.update`
+
+Update specific record locking configuration. Updates an existing record locking configuration for the specified module using the configuration ID provided in the URL path.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.recordLocking.configurations.update({
+	id: '4876876000000333001',
+	module: 'Leads',
+	record_locking_configurations: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the record locking configuration. This ID is returned in the response when a configuration is created or retrieved. |
+| `module` | `string` | Yes | API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module names. |
+| `record_locking_configurations` | `object[]` | Yes | Array containing the updated configuration. |
+
+<AccordionGroup>
+<Accordion title="record_locking_configurations full type">
+
+```text
+{
+  lock_type?: automatic | manual | both,
+  locked_for?: all_profiles | all_profiles_except_excluded_profiles,
+  restricted_actions?: (change_owner | update | delete | tags)[],
+  excluded_fields?: {
+    id: string
+  }[],
+  feature_type?: string,
+  locking_rules?: {
+    name: string,
+    id?: string,
+    lock_existing_records?: boolean,
+    criteria: {
+    }
+  }[],
+  restricted_communications?: string[],
+  id: string,
+  lock_excluded_profiles?: {
+    id: string
+  }[],
+  lock_for_portal_users?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_locking_configurations` | `object[] \| null` | No | Array containing the update response. |
+
+<AccordionGroup>
+<Accordion title="record_locking_configurations full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configurations.updateMany
+
+`recordLocking.configurations.updateMany`
+
+Update record locking configuration. Updates an existing record locking configuration for the specified module. You can modify any of the configuration settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.recordLocking.configurations.updateMany({
+	module: 'Leads',
+	record_locking_configurations: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | The API name of the module for which the record locking configuration is being managed. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module names. |
+| `record_locking_configurations` | `object[]` | Yes | Array containing the updated record locking configuration. |
+
+<AccordionGroup>
+<Accordion title="record_locking_configurations full type">
+
+```text
+{
+  lock_type?: automatic | manual | both,
+  locked_for?: all_profiles | all_profiles_except_excluded_profiles,
+  restricted_actions?: (change_owner | update | delete | tags)[],
+  excluded_fields?: {
+    id: string
+  }[],
+  feature_type?: string,
+  locking_rules?: {
+    name: string,
+    id?: string,
+    lock_existing_records?: boolean,
+    criteria: {
+    }
+  }[],
+  restricted_communications?: string[],
+  id: string,
+  lock_excluded_profiles?: {
+    id: string
+  }[],
+  lock_for_portal_users?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record_locking_configurations` | `object[] \| null` | No | Array containing the update response. |
+
+<AccordionGroup>
+<Accordion title="record_locking_configurations full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLock
+
+`recordLocking.getLock`
+
+Get record locking information by ID. To retrieve the locking information details of a specific locked record in your Zoho CRM account using its locking information ID, including the user who locked the record, the lock source, reason, and timestamp.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.recordLocking.getLock({ moduleName: 'Leads', recordId: '4876876000000333001', lockId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | The API name of the module to which the locked record belongs. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. |
+| `recordId` | `string` | Yes | Specify the unique identifier of the record for which you want to manage the lock. |
+| `lockId` | `string` | Yes | Specify the unique identifier of the lock record to be removed or updated. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    Locked_By__s?: {
+      name?: string | null,
+      id?: string | null,
+      module?: string | null
+    } | null | null,
+    Locked_For__s?: {
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    $field_states?: string | null | null,
+    Locked_Reason__s?: string | null | null,
+    $editable?: boolean | null,
+    $sharing_permission?: string | null,
+    Lock_Source__s?: string | null,
+    Locked_Time__s?: string | null,
+    Record_Locking_Configuration_Id__s?: string | null,
+    Record_Locking_Rule_Id__s?: string | null | null,
+    id?: string | null,
+    Feature_Type__s?: string | null,
+    $zia_visions?: string | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLocks
+
+`recordLocking.listLocks`
+
+Get record locking information. To retrieve the locking information details of a locked record in your Zoho CRM account, including the user who locked the record, the lock source, reason, and timestamp.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.recordLocking.listLocks({ moduleName: 'Leads', recordId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | The API name of the module to which the locked record belongs. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. |
+| `recordId` | `string` | Yes | Specify the unique identifier of the record for which you want to manage the lock. |
+| `fields` | `string` | No | Specify the field API names to include in the response. Accepts comma-separated values. Use the [Get Fields Metadata API](fields.yaml#$.paths./settings/fields.get) to retrieve the field IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    Locked_By__s?: {
+      name?: string | null,
+      id?: string | null,
+      module?: string | null
+    } | null | null,
+    Locked_For__s?: {
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    $field_states?: string | null | null,
+    Locked_Reason__s?: string | null | null,
+    $editable?: boolean | null,
+    $sharing_permission?: string | null,
+    Lock_Source__s?: string | null,
+    Locked_Time__s?: string | null,
+    Record_Locking_Configuration_Id__s?: string | null,
+    Record_Locking_Rule_Id__s?: string | null | null,
+    id?: string | null,
+    Feature_Type__s?: string | null,
+    $zia_visions?: string | null | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null,
+    next_page_token?: string | null | null,
+    previous_page_token?: string | null | null,
+    page_token_expiry?: string | null | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lock
+
+`recordLocking.lock`
+
+Lock a record. To lock a record in the specified module of your Zoho CRM account with a reason for locking.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.recordLocking.lock({
+	recordId: '4876876000000333001',
+	moduleName: 'Leads',
+	data: [{ Locked_Reason__s: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string` | Yes | Specify the unique identifier of the record for which you want to manage the lock. |
+| `moduleName` | `string` | Yes | The API name of the module to which the locked record belongs. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. |
+| `data` | `object[]` | Yes | Specify the locking information details for the record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Locked_Reason__s: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Contains the response details for the lock operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null,
+    Created_Time?: string | null,
+    Modified_Time?: string | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  } | {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlock
+
+`recordLocking.unlock`
+
+Remove lock from a locked record. To remove the lock from a locked record in the specified module of your Zoho CRM account. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.recordLocking.unlock({ moduleName: 'Leads', recordId: '4876876000000333001', lockId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | The ID of the locked record from which the lock is to be removed. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. |
+| `recordId` | `string` | Yes | The ID of the locked record from which the lock is to be removed. |
+| `lockId` | `string` | Yes | Specify the unique identifier of the lock record to be removed or updated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Contains the response details for the unlock operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null,
+    Created_Time?: string | null,
+    Modified_Time?: string | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  } | {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLock
+
+`recordLocking.updateLock`
+
+Update locking reason of a locked record. To update the locking reason of a locked record in the specified module of your Zoho CRM account.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.recordLocking.updateLock({
+	moduleName: 'Leads',
+	recordId: '4876876000000333001',
+	lockId: 'example',
+	data: [{ Locked_Reason__s: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | The unique identifier of the record whose locking reason needs to be updated. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module IDs. |
+| `recordId` | `string` | Yes | The unique identifier of the record whose locking reason needs to be updated. |
+| `lockId` | `string` | Yes | Specify the unique identifier of the lock record to be removed or updated. |
+| `data` | `object[]` | Yes | Specify the locking information details for the record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Locked_Reason__s: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Contains the response details for the update operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    id?: string | null,
+    Created_Time?: string | null,
+    Modified_Time?: string | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  } | {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

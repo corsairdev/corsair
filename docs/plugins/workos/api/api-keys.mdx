@@ -1,0 +1,154 @@
+---
+title: "WorkOS API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "WorkOS API reference for Api Keys: 3 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`apiKeys.delete`
+
+Delete an API key (DELETE /api_keys/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.apiKeys.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the API key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## expire
+
+`apiKeys.expire`
+
+Expire an API key (POST /api_keys/&#123;id&#125;/expire).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.apiKeys.expire({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the API key. |
+| `expires_at` | `string \| null` | No | When the API key should expire. If omitted or in the past, the key expires immediately. Use null to clear a scheduled future expiration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the API Key object. |
+| `id` | `string \| null` | No | Unique identifier of the API Key. |
+| `owner` | `object \| null` | No | The entity that owns the API Key. |
+| `name` | `string \| null` | No | A descriptive name for the API Key. |
+| `obfuscated_value` | `string \| null` | No | An obfuscated representation of the API Key value. |
+| `last_used_at` | `string \| null \| null` | No | Timestamp of when the API Key was last used. |
+| `expires_at` | `string \| null \| null` | No | Timestamp when the API Key expires. Null means the key does not expire. |
+| `permissions` | `string[] \| null` | No | The permission slugs assigned to the API Key. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  organization_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validations.create
+
+`apiKeys.validations.create`
+
+Validate API key (POST /api_keys/validations).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.apiKeys.validations.create({ value: 'sk_example_1234567890abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | The value for an API key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `object \| null` | No | — |
+| `agent_registration_id` | `string \| null` | No | The ID of the agent registration this API Key was issued for. Present only when the API Key is assigned to an agent registration. |
+
+<AccordionGroup>
+<Accordion title="api_key full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  owner?: {
+    type?: string | null,
+    id?: string | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    organization_id?: string | null
+  } | null,
+  name?: string | null,
+  obfuscated_value?: string | null,
+  last_used_at?: string | null | null,
+  expires_at?: string | null | null,
+  permissions?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

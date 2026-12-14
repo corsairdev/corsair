@@ -1,0 +1,709 @@
+---
+title: "Metabase API: Transform Job"
+sidebarTitle: "Transform Job"
+description: "Metabase API reference for Transform Job: 10 `metabase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Metabase API reference](/plugins/metabase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transformJob.get`
+
+Get all transform jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.transformJob.get({ "query": {  } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  last-run-start-time?: string | null,
+  next-run-start-time?: string | null,
+  last-run-statuses?: (started | succeeded | failed | timeout)[] | null,
+  tag-ids?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  built_in_type?: string | null | null,
+  entity_id?: string | null | null,
+  last_run?: {
+    message?: string | null | null,
+    is_active?: boolean | null | null,
+    id?: number | null,
+    run_method?: string | null,
+    updated_at?: JsonValue | null,
+    status?: started | succeeded | failed | timeout | canceled | null,
+    job_id?: number | null,
+    end_time?: JsonValue | null,
+    job_entity_id?: string | null | null,
+    created_at?: JsonValue | null,
+    job_name?: string | null | null,
+    start_time?: JsonValue | null
+  } | null | null,
+  ui_display_type?: cron/raw | cron/builder | null,
+  next_run?: {
+    start_time?: JsonValue | null
+  } | null | null,
+  id?: number | null,
+  name?: string | string | null,
+  schedule?: string | null,
+  updated_at?: JsonValue | null,
+  tag_ids?: number[] | null,
+  created_at?: JsonValue | null,
+  active?: boolean | null,
+  description?: string | string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByJobId
+
+`transformJob.getByJobId`
+
+Get a transform job by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.transformJob.getByJobId({ "path": { "job-id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  job-id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `built_in_type` | `string \| null \| null` | No | — |
+| `entity_id` | `string \| null \| null` | No | — |
+| `last_run` | `object \| null` | No | — |
+| `ui_display_type` | `cron/raw \| cron/builder \| null` | No | — |
+| `next_run` | `object \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| string \| null` | No | — |
+| `schedule` | `string \| null` | No | — |
+| `updated_at` | `JsonValue \| null` | No | — |
+| `tag_ids` | `number[] \| null` | No | — |
+| `created_at` | `JsonValue \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `description` | `string \| string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_run full type">
+
+```text
+{
+  message?: string | null | null,
+  is_active?: boolean | null | null,
+  id?: number | null,
+  run_method?: string | null,
+  updated_at?: JsonValue | null,
+  status?: started | succeeded | failed | timeout | canceled | null,
+  job_id?: number | null,
+  end_time?: JsonValue | null,
+  job_entity_id?: string | null | null,
+  created_at?: JsonValue | null,
+  job_name?: string | null | null,
+  start_time?: JsonValue | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next_run full type">
+
+```text
+{
+  start_time?: JsonValue | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByJobIdRuns
+
+`transformJob.getByJobIdRuns`
+
+Get paginated run history for a transform job.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.transformJob.getByJobIdRuns({ "path": { "job-id": 1 }, "query": {  } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  job-id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  offset?: number,
+  status?: started | succeeded | failed | timeout | canceled | null,
+  run-method?: manual | cron | null,
+  start-time?: string | null,
+  sort-column?: start_time | end_time | null,
+  sort-direction?: asc | desc | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null | null,
+  is_active?: boolean | null | null,
+  id?: number | null,
+  run_method?: string | null,
+  updated_at?: JsonValue | null,
+  status?: started | succeeded | failed | timeout | canceled | null,
+  job_id?: number | null,
+  end_time?: JsonValue | null,
+  job_entity_id?: string | null | null,
+  created_at?: JsonValue | null,
+  job_name?: string | null | null,
+  start_time?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByJobIdRunsByRunIdTransformRuns
+
+`transformJob.getByJobIdRunsByRunIdTransformRuns`
+
+Get the transform runs that made up a specific job run.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.transformJob.getByJobIdRunsByRunIdTransformRuns({ "path": { "job-id": 1, "run-id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  job-id: number,
+  run-id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null | null,
+  user_id?: number | null | null,
+  checkpoint_hi_value?: string | null | null,
+  is_active?: boolean | null | null,
+  transform_id?: number | null | null,
+  id?: number | null,
+  transform?: Record<string, JsonValue> | null | null,
+  run_method?: string | null,
+  checkpoint_lo_value?: string | null | null,
+  status?: started | succeeded | failed | timeout | canceled | canceling | null,
+  transform_entity_id?: string | null | null,
+  checkpoint_filter_field_id?: number | null | null,
+  end_time?: JsonValue | null,
+  metered_as?: string | null | null,
+  dag_run_id?: number | null | null,
+  transform_name?: string | null | null,
+  start_time?: JsonValue | null,
+  job_run_id?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByJobIdTransforms
+
+`transformJob.getByJobIdTransforms`
+
+Get the transforms of job specified by the job's ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.metabase.api.transformJob.getByJobIdTransforms({ "path": { "job-id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  job-id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  source_type?: string | null,
+  entity_id?: string | null | null,
+  scheduled?: boolean | null,
+  id?: number | null,
+  creator?: {
+    is_qbnewb?: boolean | null,
+    last_login?: JsonValue | null,
+    id?: number | null,
+    email?: string | null,
+    is_data_analyst?: boolean | null,
+    is_superuser?: boolean | null,
+    tenant_id?: string | null | null,
+    last_name?: string | null | null,
+    first_name?: string | null | null,
+    date_joined?: JsonValue | null,
+    common_name?: string | null | null
+  } | null,
+  name?: string | null,
+  updated_at?: JsonValue | null,
+  dependency?: boolean | null,
+  collection_id?: number | null | null,
+  source?: JsonValue | null,
+  target?: JsonValue | null,
+  created_at?: JsonValue | null,
+  creator_id?: number | null,
+  run_trigger?: string | null | null,
+  description?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## post
+
+`transformJob.post`
+
+Create a new transform job.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.transformJob.post({ "body": { "name": "a", "schedule": "a" } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  name: string,
+  schedule: string,
+  tag_ids?: number[],
+  ui_display_type?: cron/raw | cron/builder
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `built_in_type` | `string \| null \| null` | No | — |
+| `entity_id` | `string \| null \| null` | No | — |
+| `last_run` | `object \| null` | No | — |
+| `ui_display_type` | `cron/raw \| cron/builder \| null` | No | — |
+| `next_run` | `object \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| string \| null` | No | — |
+| `schedule` | `string \| null` | No | — |
+| `updated_at` | `JsonValue \| null` | No | — |
+| `tag_ids` | `number[] \| null` | No | — |
+| `created_at` | `JsonValue \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `description` | `string \| string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_run full type">
+
+```text
+{
+  message?: string | null | null,
+  is_active?: boolean | null | null,
+  id?: number | null,
+  run_method?: string | null,
+  updated_at?: JsonValue | null,
+  status?: started | succeeded | failed | timeout | canceled | null,
+  job_id?: number | null,
+  end_time?: JsonValue | null,
+  job_entity_id?: string | null | null,
+  created_at?: JsonValue | null,
+  job_name?: string | null | null,
+  start_time?: JsonValue | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next_run full type">
+
+```text
+{
+  start_time?: JsonValue | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postByJobIdRun
+
+`transformJob.postByJobIdRun`
+
+Run a transform job manually.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metabase.api.transformJob.postByJobIdRun({ "path": { "job-id": 1 }, "body": {  } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  job-id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  run_all?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_run_id` | `number \| null \| null` | No | — |
+| `message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## postByJobIdRunsByRunIdCancel
+
+`transformJob.postByJobIdRunsByRunIdCancel`
+
+Cancel an in-progress job run and request cancellation of its still-running transforms.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metabase.api.transformJob.postByJobIdRunsByRunIdCancel({ "path": { "job-id": 1, "run-id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  job-id: number,
+  run-id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## putActive
+
+`transformJob.putActive`
+
+Activate or deactivate every transform job.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.transformJob.putActive({ "body": { "active": false } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed` | `number \| null` | No | — |
+| `updated` | `number \| null` | No | — |
+
+
+
+---
+
+## putByJobId
+
+`transformJob.putByJobId`
+
+Update a transform job.
+
+**Risk:** `write`
+
+```ts
+await corsair.metabase.api.transformJob.putByJobId({ "path": { "job-id": 1 }, "body": {  } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  job-id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  active?: boolean,
+  description?: string | null,
+  name?: string,
+  schedule?: string,
+  tag_ids?: number[],
+  ui_display_type?: cron/raw | cron/builder
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `built_in_type` | `string \| null \| null` | No | — |
+| `entity_id` | `string \| null \| null` | No | — |
+| `last_run` | `object \| null` | No | — |
+| `ui_display_type` | `cron/raw \| cron/builder \| null` | No | — |
+| `next_run` | `object \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| string \| null` | No | — |
+| `schedule` | `string \| null` | No | — |
+| `updated_at` | `JsonValue \| null` | No | — |
+| `tag_ids` | `number[] \| null` | No | — |
+| `created_at` | `JsonValue \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `description` | `string \| string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_run full type">
+
+```text
+{
+  message?: string | null | null,
+  is_active?: boolean | null | null,
+  id?: number | null,
+  run_method?: string | null,
+  updated_at?: JsonValue | null,
+  status?: started | succeeded | failed | timeout | canceled | null,
+  job_id?: number | null,
+  end_time?: JsonValue | null,
+  job_entity_id?: string | null | null,
+  created_at?: JsonValue | null,
+  job_name?: string | null | null,
+  start_time?: JsonValue | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next_run full type">
+
+```text
+{
+  start_time?: JsonValue | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

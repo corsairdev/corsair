@@ -1,0 +1,734 @@
+---
+title: "Baserow API: Templates"
+sidebarTitle: "Templates"
+description: "Baserow API reference for Templates: 7 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`templates.delete`
+
+Deletes a user template. Its owner can delete it in any state, and an instance admin can delete any user template. It's gone for everybody right away, and its revisions and content are removed later. The applications installed from it are kept. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.templates.delete({ slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug of the template to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`templates.download`
+
+Responds with the URL of the archive of a user template, which imports like a workspace export. The archive is built on the first download: while there is none, a job that builds it is started instead, or the one of the user that builds it already is responded with. Once the job is finished, the….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.templates.download({ slug: 'example', revision_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateAuthorization` | `string` | No | The token of the private link of a user template, which gives access to it while it's private. |
+| `slug` | `string` | Yes | The slug of the user template to download. |
+| `revision_id` | `number` | Yes | The id of the revision of the user template that the user was shown. Its owner and the instance admins may download any revision. Anyone else downloads the public revision, or the latest one of a template that isn't public with the token of its private link. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  file_name?: string | null
+} | {
+  id?: number | null,
+  type?: any | null,
+  progress_percentage?: number | null,
+  state?: string | null,
+  human_readable_error?: string | null,
+  error_code?: string | null,
+  created_on?: string | null,
+  updated_on?: string | null,
+  slug?: any | null | null,
+  revision_id?: number | null | null,
+  template_name?: any | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## install
+
+`templates.install`
+
+(Deprecated) Installs the applications of the given template into the given workspace if the user has access to that workspace. The response contains those newly created applications.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.templates.install({ template_id: 1, workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `template_id` | `number \| string` | Yes | The id related to the template that must be installed. |
+| `workspace_id` | `number \| string` | Yes | The id related to the workspace where the template applications must be installed into. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    tables?: {
+      id?: number | null,
+      name?: string | null,
+      order?: number | null,
+      database_id?: number | null,
+      data_sync?: {
+        id?: number | null,
+        type?: any | null,
+        table_id?: number | null,
+        database_id?: any | null,
+        synced_properties?: {
+          field_id?: number | null,
+          key?: string | null,
+          unique_primary?: boolean | null
+        }[] | null,
+        last_sync?: string | null | null,
+        last_error?: string | null | null,
+        auto_add_new_properties?: boolean | null,
+        delete_unmatched_rows?: boolean | null,
+        two_way_sync?: boolean | null
+      } | null
+    }[] | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    description?: string | null,
+    public?: boolean | null,
+    slug?: string | null,
+    public_has_password?: boolean | null,
+    show_logo?: boolean | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    workflows?: {
+      id?: number | null,
+      name?: string | null,
+      description?: string | null,
+      untrusted_content?: boolean | null,
+      import_report?: any | null,
+      order?: number | null,
+      automation_id?: number | null,
+      allow_test_run_until?: string | null | null,
+      simulate_until_node_id?: number | null | null,
+      published_on?: any | null,
+      state?: any | null,
+      graph?: any | null,
+      notification_recipient_ids?: number[] | null,
+      immediate_dispatch?: boolean | null
+    }[] | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    readiness?: string | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    order?: number | null,
+    type?: any | null,
+    workspace?: {
+      id?: number | null,
+      name?: string | null,
+      generative_ai_models_enabled?: any | null
+    } | null,
+    created_on?: string | null,
+    last_viewed?: string | null | null,
+    pending_count?: number | null,
+    import_report?: any | null,
+    untrusted_content?: boolean | null,
+    favicon_file?: {
+      size?: number | null,
+      mime_type?: string | null,
+      is_image?: boolean | null,
+      image_width?: number | null | null,
+      image_height?: number | null | null,
+      uploaded_at?: string | null,
+      url?: string | null,
+      thumbnails?: Record<string, any> | null,
+      name?: any | null,
+      original_name?: string | null
+    } | null | null,
+    login_page_id?: number | null | null,
+    breakpoints?: Record<string, number> | null,
+    pages?: {
+      id?: number | null,
+      name?: string | null,
+      path?: string | null,
+      path_params?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      order?: number | null,
+      builder_id?: number | null,
+      shared?: boolean | null,
+      visibility?: string | null,
+      role_type?: string | null,
+      roles?: any | null,
+      query_params?: {
+        name?: string | null,
+        type?: string | null
+      }[] | null,
+      graph?: any | null
+    }[] | null,
+    theme?: {
+      primary_color?: string | null,
+      secondary_color?: string | null,
+      border_color?: string | null,
+      main_success_color?: string | null,
+      main_warning_color?: string | null,
+      main_error_color?: string | null,
+      custom_colors?: any | null,
+      heading_1_text_decoration?: boolean[] | null,
+      heading_2_text_decoration?: boolean[] | null,
+      heading_3_text_decoration?: boolean[] | null,
+      heading_4_text_decoration?: boolean[] | null,
+      heading_5_text_decoration?: boolean[] | null,
+      heading_6_text_decoration?: boolean[] | null,
+      body_font_family?: string | null,
+      body_font_size?: number | null,
+      body_font_weight?: string | null,
+      body_text_color?: string | null,
+      body_text_alignment?: string | null,
+      heading_1_font_family?: string | null,
+      heading_1_font_size?: number | null,
+      heading_1_font_weight?: string | null,
+      heading_1_text_color?: string | null,
+      heading_1_text_alignment?: string | null,
+      heading_2_font_family?: string | null,
+      heading_2_font_size?: number | null,
+      heading_2_font_weight?: string | null,
+      heading_2_text_color?: string | null,
+      heading_2_text_alignment?: string | null,
+      heading_3_font_family?: string | null,
+      heading_3_font_size?: number | null,
+      heading_3_font_weight?: string | null,
+      heading_3_text_color?: string | null,
+      heading_3_text_alignment?: string | null,
+      heading_4_font_family?: string | null,
+      heading_4_font_size?: number | null,
+      heading_4_font_weight?: string | null,
+      heading_4_text_color?: string | null,
+      heading_4_text_alignment?: string | null,
+      heading_5_font_family?: string | null,
+      heading_5_font_size?: number | null,
+      heading_5_font_weight?: string | null,
+      heading_5_text_color?: string | null,
+      heading_5_text_alignment?: string | null,
+      heading_6_font_family?: string | null,
+      heading_6_font_size?: number | null,
+      heading_6_font_weight?: string | null,
+      heading_6_text_color?: string | null,
+      heading_6_text_alignment?: string | null,
+      button_font_family?: string | null,
+      button_font_size?: number | null,
+      button_font_weight?: string | null,
+      button_alignment?: string | null,
+      button_text_alignment?: string | null,
+      button_width?: string | null,
+      button_background_color?: string | null,
+      button_text_color?: string | null,
+      button_border_color?: string | null,
+      button_border_size?: number | null,
+      button_border_radius?: number | null,
+      button_vertical_padding?: number | null,
+      button_horizontal_padding?: number | null,
+      button_hover_background_color?: string | null,
+      button_hover_text_color?: string | null,
+      button_hover_border_color?: string | null,
+      button_active_background_color?: string | null,
+      button_active_text_color?: string | null,
+      button_active_border_color?: string | null,
+      image_max_height?: number | null,
+      image_alignment?: string | null,
+      image_max_width?: number | null,
+      image_border_radius?: number | null,
+      image_constraint?: string | null,
+      page_background_file?: {
+        size?: number | null,
+        mime_type?: string | null,
+        is_image?: boolean | null,
+        image_width?: number | null | null,
+        image_height?: number | null | null,
+        uploaded_at?: string | null,
+        url?: string | null,
+        thumbnails?: Record<string, any> | null,
+        name?: any | null,
+        original_name?: string | null
+      } | null | null,
+      page_background_color?: string | null,
+      page_background_mode?: string | null,
+      label_font_family?: string | null,
+      label_text_color?: string | null,
+      label_font_size?: number | null,
+      label_font_weight?: string | null,
+      input_font_family?: string | null,
+      input_font_size?: number | null,
+      input_font_weight?: string | null,
+      input_text_color?: string | null,
+      input_background_color?: string | null,
+      input_border_color?: string | null,
+      input_border_size?: number | null,
+      input_border_radius?: number | null,
+      input_vertical_padding?: number | null,
+      input_horizontal_padding?: number | null,
+      table_border_color?: string | null,
+      table_border_size?: number | null,
+      table_border_radius?: number | null,
+      table_header_background_color?: string | null,
+      table_header_text_color?: string | null,
+      table_header_font_size?: number | null,
+      table_header_font_weight?: string | null,
+      table_header_font_family?: string | null,
+      table_header_text_alignment?: string | null,
+      table_cell_background_color?: string | null,
+      table_cell_alternate_background_color?: string | null,
+      table_cell_alignment?: string | null,
+      table_cell_vertical_padding?: number | null,
+      table_cell_horizontal_padding?: number | null,
+      table_vertical_separator_color?: string | null,
+      table_vertical_separator_size?: number | null,
+      table_horizontal_separator_color?: string | null,
+      table_horizontal_separator_size?: number | null,
+      link_default_text_decoration?: boolean[] | null,
+      link_hover_text_decoration?: boolean[] | null,
+      link_active_text_decoration?: boolean[] | null,
+      link_font_family?: string | null,
+      link_font_size?: number | null,
+      link_font_weight?: string | null,
+      link_text_alignment?: string | null,
+      link_text_color?: string | null,
+      link_hover_text_color?: string | null,
+      link_active_text_color?: string | null
+    } | null,
+    scripts?: {
+      id?: number | null,
+      type?: string | null,
+      url?: string | string | null,
+      load_type?: string | string | null,
+      crossorigin?: string | string | null
+    }[] | null,
+    custom_code?: {
+      css?: string | null,
+      js?: string | null
+    } | null,
+    head_html?: any | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## installAsync
+
+`templates.installAsync`
+
+Start an async job to install the applications of the given template into the given workspace if the user has access to that workspace. The response contains those newly created applications. A user template can be installed by its owner, by the instance admins, by anyone signed in while it's….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.templates.installAsync({ template_id: 1, workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateAuthorization` | `string` | No | The token of the private link of a user template, which gives access to it while it's private. |
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `latest` | `boolean` | No | Installs the latest revision of a user template, also while it's public. Only its owner may ask for it. Ignored for official templates. |
+| `revision_id` | `number \| string` | No | The `revision_id` of the user template that was shown. If another revision would be installed, because the template was updated since, nothing is installed. Ignored for official templates. |
+| `template_id` | `number \| string` | Yes | The id related to the template that must be installed. |
+| `workspace_id` | `number \| string` | Yes | The id related to the workspace where the template applications must be installed into. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the job. |
+| `progress_percentage` | `number \| null` | No | A percentage indicating how far along the job is. 100 means that it's finished. |
+| `state` | `string \| null` | No | Indicates the state of the import job. |
+| `human_readable_error` | `string \| null` | No | A human readable error message indicating what went wrong. |
+| `error_code` | `string \| null` | No | A machine readable error code indicating why the job failed. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `workspace` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `installed_applications` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  generative_ai_models_enabled?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: number | null,
+  revision_id?: number | null,
+  type?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  icon?: string | null,
+  keywords?: any | null,
+  workspace_id?: number | null | null,
+  is_default?: any | null,
+  open_application?: number | null | null,
+  author_name?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+Lists the templates. The template's workspace_id can be used for previewing purposes because that workspace contains the applications that are in the template. All the get and list endpoints related to that workspace are accessible to whoever can list the template. The view query parameter….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `number` | No | Only templates in the category with this id. Only with `view=flat`. |
+| `limit` | `number` | No | How many templates to return, at most 100. Only with `view=flat`. |
+| `listed` | `boolean` | No | Only the templates everybody can open, each as everybody sees it: the official templates, unless `type=user`, and the public revision of the public user templates. The authenticated user's own come first, then the most recently listed. Only with `view=flat`. |
+| `offset` | `number` | No | The offset of the templates to return. Only with `view=flat`. |
+| `owned` | `boolean` | No | Only templates owned by the authenticated user. Only with `view=flat`. |
+| `search` | `string` | No | Only templates whose name or description contains this value. Only with `view=flat`. |
+| `type` | `official \| user` | No | Only templates of this type. Only with `view=flat`. |
+| `view` | `flat \| public_categories` | No | `flat` responds with a paginated list of templates, `public_categories` with the categories of the public user templates, without the official ones. Otherwise, the response is the list of categories with their official templates, which is deprecated. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    id?: number | null,
+    revision_id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    icon?: string | null,
+    keywords?: any | null,
+    workspace_id?: number | null | null,
+    is_default?: any | null,
+    open_application?: number | null | null,
+    author_name?: any | null | null,
+    is_own?: boolean | null,
+    updated_on?: string | null,
+    categories?: {
+      id?: number | null,
+      name?: string | null,
+      user_selectable?: boolean | null
+    }[] | null,
+    state?: string | any | null | null | null,
+    reason?: any | null,
+    can_make_public?: boolean | null | null,
+    make_public_needs_review?: boolean | null | null,
+    update_needs_review?: boolean | null | null,
+    listed?: boolean | null | null,
+    source_workspace_id?: number | null,
+    source_application_ids?: number[] | null | null,
+    install_count?: number | null | null,
+    private_link_token?: any | null | null,
+    created_on?: string | null
+  }[] | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  templates?: {
+    id?: number | null,
+    revision_id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    icon?: string | null,
+    keywords?: any | null,
+    workspace_id?: number | null | null,
+    is_default?: any | null,
+    open_application?: number | null | null,
+    author_name?: any | null | null
+  }[] | null,
+  user_selectable?: boolean | null
+}[] | {
+  id?: number | null,
+  name?: string | null,
+  user_selectable?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rotatePrivateLinkToken
+
+`templates.rotatePrivateLinkToken`
+
+Replaces the token of the private link of a user template owned by the user, which takes the access away from everybody who has the old link. The new token is in private_link_token. A template without a private link keeps having none. The private link of a blocked template can't be changed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.templates.rotatePrivateLinkToken({ slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug of the template whose private link is regenerated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `revision_id` | `number \| null` | No | The id of the serialized revision. Sent with an install, so that the template isn't installed if it was updated since. |
+| `type` | `string \| null` | No | Whether it's an official or a user template. |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | The description of this revision. |
+| `icon` | `string \| null` | No | The icon class name that can be used for displaying purposes. |
+| `keywords` | `any \| null` | No | — |
+| `workspace_id` | `number \| null \| null` | No | The group containing the applications related to the template. The read endpoints related to that group are publicly accessible for preview purposes. Revisions of the same template that only differ in their details share it. |
+| `is_default` | `any \| null` | No | Indicates if the template must be selected by default. The web-frontend automatically selects the first `is_default` template that it can find. |
+| `open_application` | `number \| null \| null` | No | The application ID that must be opened when the template is previewed. If null, then the first will automatically be chosen. |
+| `author_name` | `any \| null \| null` | No | The first name of the author of a user template. Null for an official template or a deleted author. |
+| `is_own` | `boolean \| null` | No | Whether the authenticated user owns this user template. |
+| `updated_on` | `string \| null` | No | When the content shown was last changed: the creation of the revision of a user template, the last update of an official one. |
+| `categories` | `object[] \| null` | No | — |
+| `state` | `string \| any \| null \| null \| null` | No | The state of the template as shown to its owner, and to instance admins on the template page. Null for anyone else. |
+| `reason` | `any \| null` | No | Why the template was rejected or blocked, if given. Only shown to its owner, and to instance admins on the template page. |
+| `can_make_public` | `boolean \| null \| null` | No | Whether making the template public lists it or sends it to review: it's not blocked, in review, or listed as it is. Only shown to its owner, null on listed rows. |
+| `make_public_needs_review` | `boolean \| null \| null` | No | Whether making the template public sends it to the review of an instance admin, because approval is required or an admin rejected it since it was last approved. Only shown to its owner, null on listed rows. |
+| `update_needs_review` | `boolean \| null \| null` | No | Whether an update of the template sends it to the review of an instance admin: when it's listed and approval is required or an admin rejected it since it was last approved, or when it's in review already. Only shown to its owner. |
+| `listed` | `boolean \| null \| null` | No | Whether a revision of the template is listed for everybody, also while a later one is in review or rejected. Only shown to its owner, and to instance admins on the template page. |
+| `source_workspace_id` | `number \| null` | No | The workspace the applications of the latest revision were copied from, if known. Only shown to its owner. |
+| `source_application_ids` | `number[] \| null \| null` | No | The applications the latest revision was copied from. Only shown to its owner. |
+| `install_count` | `number \| null \| null` | No | How many times the template was installed. Only shown to its owner. |
+| `private_link_token` | `any \| null \| null` | No | The token of the private link, null without one. Only shown to its owner. |
+| `created_on` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  user_selectable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Updates a user template owned by the user. With visibility public, its latest revision goes to review, and once an instance admin approves it, it's listed, with the name of its author, for everybody on this instance, who can open it. Signed-in users can install it. It's listed right away only….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.templates.update({ slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug of the template to update. |
+| `visibility` | `public \| private` | No | `public` lists the template, with the name of its author, for everybody on this instance. `private` takes it out of that listing, so that only its owner and anyone with its private link can open it. * `public` - public * `private` - private |
+| `public_listing_consent` | `boolean` | No | Must be true with `public`: the author agrees that the template and their name are listed for everybody on this instance. It's recorded in the audit log. |
+| `private_link` | `boolean` | No | `true` creates the private link of the template. Anyone with the link can preview the template, also signed out, and install or download it once signed in. `false` turns the link off, so that it stops working. A public template stays public. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `revision_id` | `number \| null` | No | The id of the serialized revision. Sent with an install, so that the template isn't installed if it was updated since. |
+| `type` | `string \| null` | No | Whether it's an official or a user template. |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | The description of this revision. |
+| `icon` | `string \| null` | No | The icon class name that can be used for displaying purposes. |
+| `keywords` | `any \| null` | No | — |
+| `workspace_id` | `number \| null \| null` | No | The group containing the applications related to the template. The read endpoints related to that group are publicly accessible for preview purposes. Revisions of the same template that only differ in their details share it. |
+| `is_default` | `any \| null` | No | Indicates if the template must be selected by default. The web-frontend automatically selects the first `is_default` template that it can find. |
+| `open_application` | `number \| null \| null` | No | The application ID that must be opened when the template is previewed. If null, then the first will automatically be chosen. |
+| `author_name` | `any \| null \| null` | No | The first name of the author of a user template. Null for an official template or a deleted author. |
+| `is_own` | `boolean \| null` | No | Whether the authenticated user owns this user template. |
+| `updated_on` | `string \| null` | No | When the content shown was last changed: the creation of the revision of a user template, the last update of an official one. |
+| `categories` | `object[] \| null` | No | — |
+| `state` | `string \| any \| null \| null \| null` | No | The state of the template as shown to its owner, and to instance admins on the template page. Null for anyone else. |
+| `reason` | `any \| null` | No | Why the template was rejected or blocked, if given. Only shown to its owner, and to instance admins on the template page. |
+| `can_make_public` | `boolean \| null \| null` | No | Whether making the template public lists it or sends it to review: it's not blocked, in review, or listed as it is. Only shown to its owner, null on listed rows. |
+| `make_public_needs_review` | `boolean \| null \| null` | No | Whether making the template public sends it to the review of an instance admin, because approval is required or an admin rejected it since it was last approved. Only shown to its owner, null on listed rows. |
+| `update_needs_review` | `boolean \| null \| null` | No | Whether an update of the template sends it to the review of an instance admin: when it's listed and approval is required or an admin rejected it since it was last approved, or when it's in review already. Only shown to its owner. |
+| `listed` | `boolean \| null \| null` | No | Whether a revision of the template is listed for everybody, also while a later one is in review or rejected. Only shown to its owner, and to instance admins on the template page. |
+| `source_workspace_id` | `number \| null` | No | The workspace the applications of the latest revision were copied from, if known. Only shown to its owner. |
+| `source_application_ids` | `number[] \| null \| null` | No | The applications the latest revision was copied from. Only shown to its owner. |
+| `install_count` | `number \| null \| null` | No | How many times the template was installed. Only shown to its owner. |
+| `private_link_token` | `any \| null \| null` | No | The token of the private link, null without one. Only shown to its owner. |
+| `created_on` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  user_selectable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

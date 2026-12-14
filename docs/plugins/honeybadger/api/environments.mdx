@@ -1,0 +1,399 @@
+---
+title: "Honeybadger API: Environments"
+sidebarTitle: "Environments"
+description: "Honeybadger API reference for Environments: 7 `honeybadger.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeybadger API reference](/plugins/honeybadger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`environments.bulkDelete`
+
+Delete several environments at once; if any ID is not one of the project's, nothing is deleted
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeybadger.api.environments.bulkDelete({ project_id: 'Xk9mZp', environment_ids: ['En6tRm'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `environment_ids` | `string[]` | Yes | IDs of the environments to change. If any ID is not one of the project's environments, nothing changes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count: number
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdate
+
+`environments.bulkUpdate`
+
+Turn notifications on or off for several environments at once; if any ID is not one of the project's, nothing changes
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.environments.bulkUpdate({ project_id: 'Xk9mZp', environment_ids: ['En6tRm'], notifications: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `environment_ids` | `string[]` | Yes | IDs of the environments to change. If any ID is not one of the project's environments, nothing changes. |
+| `notifications` | `boolean` | Yes | Whether notifications should fire for these environments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count: number
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`environments.create`
+
+Create an environment; names are unique per project and case-sensitive
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.environments.create({ project_id: 'Xk9mZp', name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `name` | `string` | Yes | Environment name. Unique per project, and case-sensitive. |
+| `notifications` | `boolean \| null` | No | Whether errors in this environment notify. Null means the default, true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name: string,
+  notifications?: boolean | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Delete an environment; its faults and notices stay, and the next notice under that name recreates it with notifications on
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeybadger.api.environments.delete({ project_id: 'Xk9mZp', environment_id: 'En6tRm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `environment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `environment_id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Read one environment and whether its errors send notifications
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.environments.get({ project_id: 'Xk9mZp', environment_id: 'En6tRm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `environment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name: string,
+  notifications?: boolean | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+List a project's environments and whether each sends notifications
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.environments.list({ project_id: 'Xk9mZp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `page` | `number` | No | Page number, 1-indexed. Defaults to 1. |
+| `per_page` | `number` | No | Items per page, 1 to 100. Defaults to 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Root-relative paths, to be resolved against the API host. |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name: string,
+  notifications?: boolean | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  per_page?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Change whether an environment notifies; an environment cannot be renamed
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.environments.update({ project_id: 'Xk9mZp', environment_id: 'En6tRm', notifications: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `environment_id` | `string` | Yes | — |
+| `notifications` | `boolean \| null` | No | Whether errors in this environment notify. Null resets it to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name: string,
+  notifications?: boolean | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

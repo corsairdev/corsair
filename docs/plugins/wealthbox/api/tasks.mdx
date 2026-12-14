@@ -1,0 +1,765 @@
+---
+title: "Wealthbox API: Tasks"
+sidebarTitle: "Tasks"
+description: "Wealthbox API reference for Tasks: 5 `wealthbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wealthbox API reference](/plugins/wealthbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a new task and assign it to a user. This route also supports the other assignment or step variant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wealthbox.api.tasks.create({
+	name: 'Return Bill\'s call',
+	due_date: '2015-05-24 11:00 AM -0400',
+	complete: true,
+	category: 1,
+	linked_to: [{ id: 1, type: 'Contact', name: 'Kevin Anderson' }],
+	priority: 'Low',
+	visible_to: 'Everyone',
+	due_later: '2 days later at 5:00 PM',
+	subtasks: [{
+		id: 1,
+		creator: 1,
+		created_at: '2015-05-24 10:00 AM -0400',
+		updated_at: '2015-10-12 11:30 PM -0400',
+		due_date: '2024-10-03 12:00 PM -0400',
+		name: 'Call with client',
+		frame: 'specific',
+		complete: true,
+		repeats: true,
+		description: 'Review meeting for Kevin...',
+		description_html: '<p>Review meeting for Kevin...</p>',
+		priority: 'None',
+		due_later: '2 days later at 5:00 PM',
+		completer: 1,
+		category: 'null',
+		linked_to: [{ id: 1, type: 'Contact', name: 'Kevin Anderson' }],
+		parent: [{ id: 1, type: 'Task' }],
+	}],
+	custom_fields: [{ id: 1, value: '123456789' }],
+	assigned_to: 1,
+	description: 'Follow up from message...',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the task being returned |
+| `due_date` | `string` | Yes | The time at which the task is due |
+| `complete` | `boolean` | No | Flag to indicate whether or not the task is complete |
+| `category` | `number` | No | The category the task will belong to |
+| `linked_to` | `object[]` | No | An array of resources that are linked to this task. Supported resource types: contacts, projects, and opportunities. |
+| `priority` | `Low \| Medium \| High` | No | String to indicate the priority of the task you are creating |
+| `visible_to` | `Everyone \| Private \| object` | No | The user, or user group, able to view the resource. |
+| `due_later` | `string \| null` | No | A string representing the interval of time when this subtask is due after the start of a parent todo |
+| `subtasks` | `object[]` | No | An array of subtasks, included only for parent tasks (tasks that are not subtasks themselves) |
+| `custom_fields` | `object[]` | No | An array of custom fields for this task |
+| `assigned_to` | `number` | No | The id of the user who the task is assigned to |
+| `description` | `string` | No | A short explaination of the task being returned as plain text or html |
+| `assigned_to_team` | `number` | No | The id of the team which the task is assigned to |
+
+<AccordionGroup>
+<Accordion title="linked_to full type">
+
+```text
+{
+  id: number,
+  type: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="visible_to full type">
+
+```text
+Everyone | Private | {
+  user_group_id
+}
+```
+</Accordion>
+
+<Accordion title="subtasks full type">
+
+```text
+{
+  id?: number,
+  creator?: number,
+  created_at?: string,
+  updated_at?: string,
+  due_date?: string,
+  name?: string,
+  frame?: string,
+  complete?: boolean,
+  repeats?: boolean,
+  description?: string,
+  description_html?: string,
+  priority: None | Low | Medium | High,
+  due_later?: string,
+  completer?: number,
+  category?: string,
+  linked_to?: {
+    id: number,
+    type: string,
+    name?: string
+  }[],
+  parent?: {
+    id?: number,
+    type?: Task | WorkflowStep
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `creator` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `complete` | `boolean \| null` | No | — |
+| `category` | `number \| null` | No | — |
+| `linked_to` | `object[] \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `visible_to` | `string \| null` | No | — |
+| `due_later` | `string \| null` | No | — |
+| `subtasks` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `frame` | `string \| null` | No | — |
+| `repeats` | `boolean \| null` | No | — |
+| `completer` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `description_html` | `string \| null` | No | — |
+| `assigned_to` | `number \| null` | No | — |
+| `assigned_to_team` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_to full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subtasks full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  due_date?: string | null,
+  name?: string | null,
+  frame?: string | null,
+  complete?: boolean | null,
+  repeats?: boolean | null,
+  description?: string | null,
+  description_html?: string | null,
+  priority?: string | null,
+  due_later?: string | null,
+  completer?: number | null,
+  category?: string | null,
+  linked_to?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  parent?: {
+    id?: number | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  document_type?: string | null,
+  field_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete an existing task from your account (workspace). This task will not be available to you going forward in the future.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wealthbox.api.tasks.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `creator` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `complete` | `boolean \| null` | No | — |
+| `category` | `number \| null` | No | — |
+| `linked_to` | `object[] \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `visible_to` | `string \| null` | No | — |
+| `due_later` | `string \| null` | No | — |
+| `subtasks` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `frame` | `string \| null` | No | — |
+| `repeats` | `boolean \| null` | No | — |
+| `completer` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `description_html` | `string \| null` | No | — |
+| `assigned_to` | `number \| null` | No | — |
+| `assigned_to_team` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_to full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subtasks full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  due_date?: string | null,
+  name?: string | null,
+  frame?: string | null,
+  complete?: boolean | null,
+  repeats?: boolean | null,
+  description?: string | null,
+  description_html?: string | null,
+  priority?: string | null,
+  due_later?: string | null,
+  completer?: number | null,
+  category?: string | null,
+  linked_to?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  parent?: {
+    id?: number | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  document_type?: string | null,
+  field_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Retrieve a specific task using its unique identifier. The task returned will include the attributes listed below. This also includes subtasks for parent tasks (tasks that are not subtasks themselves).
+
+**Risk:** `read`
+
+```ts
+await corsair.wealthbox.api.tasks.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `creator` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `complete` | `boolean \| null` | No | — |
+| `category` | `number \| null` | No | — |
+| `linked_to` | `object[] \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `visible_to` | `string \| null` | No | — |
+| `due_later` | `string \| null` | No | — |
+| `subtasks` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `frame` | `string \| null` | No | — |
+| `repeats` | `boolean \| null` | No | — |
+| `completer` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `description_html` | `string \| null` | No | — |
+| `assigned_to` | `number \| null` | No | — |
+| `assigned_to_team` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_to full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subtasks full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  due_date?: string | null,
+  name?: string | null,
+  frame?: string | null,
+  complete?: boolean | null,
+  repeats?: boolean | null,
+  description?: string | null,
+  description_html?: string | null,
+  priority?: string | null,
+  due_later?: string | null,
+  completer?: number | null,
+  category?: string | null,
+  linked_to?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  parent?: {
+    id?: number | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  document_type?: string | null,
+  field_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+This endpoint will retrieve all of the tasks that are accessible by the user. This way the user can not access any tasks they don’t have access to. This also includes subtasks for parent tasks (tasks that are not subtasks themselves).
+
+**Risk:** `read`
+
+```ts
+await corsair.wealthbox.api.tasks.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `number` | No | The id of the resource being searched for |
+| `resource_type` | `string` | No | The type of resource being searched for |
+| `assigned_to` | `number` | No | The id of the user which the task is assigned to |
+| `assigned_to_team` | `number` | No | The id of the team which the task is assigned to |
+| `created_by` | `number` | No | The id of the user who created the task |
+| `completed` | `boolean` | No | Return completed tasks as well |
+| `task_type` | `all \| parents \| subtasks` | No | The type of tasks that should be returned from this endpoint |
+| `subtasks` | `string[]` | No | An array of subtasks associated with this task |
+| `updated_since` | `string` | No | Only returns tasks updated on or after this timestamp |
+| `updated_before` | `string` | No | Only returns tasks updated on or before this timestamp |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  due_date?: string | null,
+  complete?: boolean | null,
+  category?: number | null,
+  linked_to?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  priority?: string | null,
+  visible_to?: string | null,
+  due_later?: string | null,
+  subtasks?: {
+    id?: number | null,
+    creator?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    due_date?: string | null,
+    name?: string | null,
+    frame?: string | null,
+    complete?: boolean | null,
+    repeats?: boolean | null,
+    description?: string | null,
+    description_html?: string | null,
+    priority?: string | null,
+    due_later?: string | null,
+    completer?: number | null,
+    category?: string | null,
+    linked_to?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null
+    }[] | null,
+    parent?: {
+      id?: number | null,
+      type?: string | null
+    }[] | null
+  }[] | null,
+  custom_fields?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    document_type?: string | null,
+    field_type?: string | null
+  }[] | null,
+  frame?: string | null,
+  repeats?: boolean | null,
+  completer?: number | null,
+  description?: string | null,
+  description_html?: string | null,
+  assigned_to?: number | null,
+  assigned_to_team?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update an existing task and assign it to a user with some new properties, these properties will be saved to the database and the new task will be returned. This route also supports the other assignment or step variant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wealthbox.api.tasks.update({
+	id: 1,
+	name: 'Return Bill\'s call',
+	due_date: '2015-05-24 11:00 AM -0400',
+	complete: true,
+	category: 1,
+	linked_to: [{ id: 1, type: 'Contact', name: 'Kevin Anderson' }],
+	priority: 'Low',
+	visible_to: 'Everyone',
+	due_later: '2 days later at 5:00 PM',
+	subtasks: [{
+		id: 1,
+		creator: 1,
+		created_at: '2015-05-24 10:00 AM -0400',
+		updated_at: '2015-10-12 11:30 PM -0400',
+		due_date: '2024-10-03 12:00 PM -0400',
+		name: 'Call with client',
+		frame: 'specific',
+		complete: true,
+		repeats: true,
+		description: 'Review meeting for Kevin...',
+		description_html: '<p>Review meeting for Kevin...</p>',
+		priority: 'None',
+		due_later: '2 days later at 5:00 PM',
+		completer: 1,
+		category: 'null',
+		linked_to: [{ id: 1, type: 'Contact', name: 'Kevin Anderson' }],
+		parent: [{ id: 1, type: 'Task' }],
+	}],
+	custom_fields: [{ id: 1, value: '123456789' }],
+	assigned_to: 1,
+	description: 'Follow up from message...',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | The name of the task being returned |
+| `due_date` | `string` | Yes | The time at which the task is due |
+| `complete` | `boolean` | No | Flag to indicate whether or not the task is complete |
+| `category` | `number` | No | The category the task will belong to |
+| `linked_to` | `object[]` | No | An array of resources that are linked to this task. Supported resource types: contacts, projects, and opportunities. |
+| `priority` | `Low \| Medium \| High` | No | String to indicate the priority of the task you are creating |
+| `visible_to` | `Everyone \| Private \| object` | No | The user, or user group, able to view the resource. |
+| `due_later` | `string \| null` | No | A string representing the interval of time when this subtask is due after the start of a parent todo |
+| `subtasks` | `object[]` | No | An array of subtasks, included only for parent tasks (tasks that are not subtasks themselves) |
+| `custom_fields` | `object[]` | No | An array of custom fields for this task |
+| `assigned_to` | `number` | No | The id of the user who the task is assigned to |
+| `description` | `string` | No | A short explaination of the task being returned as plain text or html |
+| `assigned_to_team` | `number` | No | The id of the team which the task is assigned to |
+
+<AccordionGroup>
+<Accordion title="linked_to full type">
+
+```text
+{
+  id: number,
+  type: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="visible_to full type">
+
+```text
+Everyone | Private | {
+  user_group_id
+}
+```
+</Accordion>
+
+<Accordion title="subtasks full type">
+
+```text
+{
+  id?: number,
+  creator?: number,
+  created_at?: string,
+  updated_at?: string,
+  due_date?: string,
+  name?: string,
+  frame?: string,
+  complete?: boolean,
+  repeats?: boolean,
+  description?: string,
+  description_html?: string,
+  priority: None | Low | Medium | High,
+  due_later?: string,
+  completer?: number,
+  category?: string,
+  linked_to?: {
+    id: number,
+    type: string,
+    name?: string
+  }[],
+  parent?: {
+    id?: number,
+    type?: Task | WorkflowStep
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `creator` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `complete` | `boolean \| null` | No | — |
+| `category` | `number \| null` | No | — |
+| `linked_to` | `object[] \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `visible_to` | `string \| null` | No | — |
+| `due_later` | `string \| null` | No | — |
+| `subtasks` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `frame` | `string \| null` | No | — |
+| `repeats` | `boolean \| null` | No | — |
+| `completer` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `description_html` | `string \| null` | No | — |
+| `assigned_to` | `number \| null` | No | — |
+| `assigned_to_team` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="linked_to full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subtasks full type">
+
+```text
+{
+  id?: number | null,
+  creator?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  due_date?: string | null,
+  name?: string | null,
+  frame?: string | null,
+  complete?: boolean | null,
+  repeats?: boolean | null,
+  description?: string | null,
+  description_html?: string | null,
+  priority?: string | null,
+  due_later?: string | null,
+  completer?: number | null,
+  category?: string | null,
+  linked_to?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  parent?: {
+    id?: number | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  document_type?: string | null,
+  field_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

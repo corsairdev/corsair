@@ -1,0 +1,536 @@
+---
+title: "Postman API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Postman API reference for Workspaces: 9 `postman.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Postman API reference](/plugins/postman/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+Create a workspace
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.workspaces.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  name: string,
+  type: personal | private | public | team | partner,
+  description?: string,
+  about?: string,
+  teamId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Get a workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.postman.api.workspaces.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `include` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  type?: personal | team | private | public | partner,
+  description?: string | null,
+  visibility?: personal | team | private | public | partner,
+  createdBy?: string,
+  updatedBy?: string,
+  createdAt?: string,
+  updatedAt?: string,
+  about?: string,
+  team?: string,
+  collections?: {
+    id?: string,
+    name?: string,
+    uid?: string
+  }[],
+  environments?: {
+    id?: string,
+    name?: string,
+    uid?: string
+  }[],
+  mocks?: {
+    id?: string,
+    name?: string,
+    uid?: string,
+    deactivated?: boolean
+  }[],
+  monitors?: {
+    id?: string,
+    name?: string,
+    uid?: string,
+    deactivated?: boolean
+  }[],
+  specs?: {
+    id?: string,
+    name?: string,
+    uid?: string
+  }[],
+  scim?: {
+    createdBy?: string,
+    updatedBy?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActivity
+
+`workspaces.getActivity`
+
+Get a workspace's activity feed
+
+**Risk:** `read`
+
+```ts
+await corsair.postman.api.workspaces.getActivity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `userId` | `number` | No | — |
+| `elementType` | `collection \| workspace \| environment \| mock \| monitor` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workspaceId?: string,
+  createdAt?: string,
+  updatedAt?: string,
+  id?: number,
+  user?: {
+    id?: number,
+    username?: string,
+    isPartner?: boolean,
+    name?: string
+  },
+  action?: create | update | destroy,
+  elementType?: string,
+  trigger?: string,
+  elementId?: string,
+  elementName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGlobalVariables
+
+`workspaces.getGlobalVariables`
+
+Get global variables
+
+**Risk:** `read`
+
+```ts
+await corsair.postman.api.workspaces.getGlobalVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  key?: string,
+  type?: default | secret,
+  value?: string,
+  enabled?: boolean,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRoles
+
+`workspaces.getRoles`
+
+Get a workspace's roles
+
+**Risk:** `read`
+
+```ts
+await corsair.postman.api.workspaces.getRoles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `include` | `scim` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id?: string,
+  user?: string[],
+  usergroup?: string[],
+  partner?: string[],
+  displayName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+Get all workspaces
+
+**Risk:** `read`
+
+```ts
+await corsair.postman.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `personal \| team \| private \| public \| partner` | No | — |
+| `createdBy` | `number` | No | — |
+| `include` | `mocks:deactivated \| scim` | No | — |
+| `elementType` | `collection \| specification` | No | — |
+| `elementId` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaces` | `object[]` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  type?: personal | team | private | public | partner,
+  visibility?: personal | team | private | public | partner,
+  createdBy?: string,
+  about?: string,
+  createdAt?: string,
+  updatedAt?: string,
+  scim?: {
+    createdBy?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  nextCursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`workspaces.remove`
+
+Delete a workspace
+
+**Risk:** `destructive`
+
+```ts
+await corsair.postman.api.workspaces.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Update a workspace
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.workspaces.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `workspace` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  name?: string,
+  type?: private | personal | team | public,
+  description?: string,
+  about?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGlobalVariables
+
+`workspaces.updateGlobalVariables`
+
+Update global variables
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.workspaces.updateGlobalVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `values` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  key?: string,
+  type?: default | secret,
+  value?: string,
+  enabled?: boolean,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  key?: string,
+  type?: default | secret,
+  value?: string,
+  enabled?: boolean,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

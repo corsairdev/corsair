@@ -1,0 +1,542 @@
+---
+title: "Salesloft API: Bulk Jobs"
+sidebarTitle: "Bulk Jobs"
+description: "Salesloft API reference for Bulk Jobs: 8 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addJobData
+
+`bulkJobs.addJobData`
+
+Upload job data for the specified bulk job. Upload an array of objects, where element contains the parameters necessary to execute the individual calls. Each call to this endpoint can handle up to 5,000 records at a time. There is no limit to how many times you can create job data for a given bulk job. For additional information on creating bulk jobs, the types of supported bulk jobs, and examples of the bulk job flow, visit the bulk job details page (https://developers.salesloft.com/docs/platform/bulk-jobs).
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.bulkJobs.addJobData({
+	bulk_jobs_id: 211,
+	data: [{ email_address: 'pat.johnson@acme.example', first_name: 'Pat', upsert_key: 'email_address' }, { email_address: 'sam.lee@acme.example', first_name: 'Sam', upsert_key: 'email_address' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_jobs_id` | `number` | Yes | The id for the bulk job to which the job data relates |
+| `data` | `object[]` | Yes | Array of objects containing parameters to be used to execute an instance of each. Array must be 5,000 records or less. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`bulkJobs.cancel`
+
+Cancels a bulk job and marks all pending records as cancelled. Cannot cancel jobs that are already completed. For additional information on bulk jobs, visit the bulk job details page (https://developers.salesloft.com/docs/platform/bulk-jobs). Cancels every pending record of the bulk job.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.bulkJobs.cancel({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The id for the bulk job to cancel |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated_at?: string | null,
+  type?: string | null,
+  total?: number | null,
+  state?: string | null,
+  started_at?: string | null,
+  scopes?: string[] | null,
+  ready_to_execute?: boolean | null,
+  processed?: number | null,
+  name?: string | null,
+  marked_ready_at?: string | null,
+  id?: number | null,
+  finished_at?: string | null,
+  errors?: number | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`bulkJobs.create`
+
+Creates a bulk job. The type of the bulk job must be included when created. For additional information on creating bulk jobs, the types of supported bulk jobs, and examples of the bulk job flow, visit the bulk job details page (https://developers.salesloft.com/docs/platform/bulk-jobs).
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.bulkJobs.create({ type: 'person/upsert' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `account/upsert \| calendar/events/upsert \| person/upsert` | Yes | The bulk type: `person/upsert` (POST /person_upserts), `account/upsert` (POST /account_upserts) or `calendar/events/upsert` (POST /calendar/events/upsert). |
+| `name` | `string` | No | Name for your bulk job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated_at?: string | null,
+  type?: string | null,
+  total?: number | null,
+  state?: string | null,
+  started_at?: string | null,
+  scopes?: string[] | null,
+  ready_to_execute?: boolean | null,
+  processed?: number | null,
+  name?: string | null,
+  marked_ready_at?: string | null,
+  id?: number | null,
+  finished_at?: string | null,
+  errors?: number | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bulkJobs.get`
+
+Fetches a bulk job, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.bulkJobs.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The id for the Bulk Job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated_at?: string | null,
+  type?: string | null,
+  total?: number | null,
+  state?: string | null,
+  started_at?: string | null,
+  scopes?: string[] | null,
+  ready_to_execute?: boolean | null,
+  processed?: number | null,
+  name?: string | null,
+  marked_ready_at?: string | null,
+  id?: number | null,
+  finished_at?: string | null,
+  errors?: number | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bulkJobs.list`
+
+Fetches multiple bulk job records.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.bulkJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `(open \| executing \| done)[]` | No | The state of the bulk job. Accepts multiple states. Each state must be one of: open, executing, done |
+| `id` | `object` | No | Filter by id using comparison operators. Only supports greater than (gt) comparison (i.e. id[gt]=123) |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  gt: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated_at?: string | null,
+  type?: string | null,
+  total?: number | null,
+  state?: string | null,
+  started_at?: string | null,
+  scopes?: string[] | null,
+  ready_to_execute?: boolean | null,
+  processed?: number | null,
+  name?: string | null,
+  marked_ready_at?: string | null,
+  id?: number | null,
+  finished_at?: string | null,
+  errors?: number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobData
+
+`bulkJobs.listJobData`
+
+Fetches multiple job data records for a given bulk job. Pagination is not supported, but cursor based polling is via use of the `id[gt]` filter. Pass the last id seen (i.e. `id[gt]=1234`) in order to get the next batch of records.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.bulkJobs.listJobData({ bulk_jobs_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_jobs_id` | `number` | Yes | The id for the bulk job to which the job data relates |
+| `status` | `(pending \| success \| error \| retrying \| cancelled)[]` | No | Filter by result status. Accepts multiple statuses. Each status must be one of pending, success, error, retrying, cancelled |
+| `id` | `object` | No | Filter by id using comparison operators. Only supports greater than (gt) comparison (i.e. id[gt]=123) |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  gt: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  resource?: {
+  } | null,
+  record?: {
+  } | null,
+  id?: number | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResults
+
+`bulkJobs.listResults`
+
+Fetches multiple job data records for a completed bulk job. Note that until a bulk job's state is set to `done` the returned `data` will be an empty array. Pagination is not supported, but cursor based polling is via use of the `id[gt]` filter. Pass the last id seen (i.e. `id[gt]=1234`) in order to get the next batch of records.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.bulkJobs.listResults({ bulk_jobs_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_jobs_id` | `number` | Yes | The id for the Bulk Job |
+| `status` | `(pending \| success \| error \| retrying \| cancelled)[]` | No | Filter by result status. Accepts multiple statuses. Each status must be one of pending, success, error, retrying, cancelled |
+| `id` | `object` | No | Filter by id using comparison operators. Only supports greater than (gt) comparison (i.e. id[gt]=123) |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  gt: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  resource?: {
+  } | null,
+  record?: {
+  } | null,
+  id?: number | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bulkJobs.update`
+
+Updates a bulk job's name and / or marks a bulk job as 'ready_to_execute'. May only be updated if the bulk job is still in an "open" state. For additional information on creating bulk jobs, the types of supported bulk jobs, and examples of the bulk job flow, visit the bulk job details page (https://developers.salesloft.com/docs/platform/bulk-jobs). Marking the job ready_to_execute runs every uploaded record (upserts that overwrite people and accounts).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.bulkJobs.update({ id: 211, ready_to_execute: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The id for the bulk job to which the job data relates |
+| `ready_to_execute` | `boolean` | No | Whether the job is ready to be executed. Must be true or false. |
+| `name` | `string` | No | Name for your bulk job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated_at?: string | null,
+  type?: string | null,
+  total?: number | null,
+  state?: string | null,
+  started_at?: string | null,
+  scopes?: string[] | null,
+  ready_to_execute?: boolean | null,
+  processed?: number | null,
+  name?: string | null,
+  marked_ready_at?: string | null,
+  id?: number | null,
+  finished_at?: string | null,
+  errors?: number | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

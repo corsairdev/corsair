@@ -1,0 +1,282 @@
+---
+title: "Dify API: Metadata"
+sidebarTitle: "Metadata"
+description: "Dify API reference for Metadata: 7 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`metadata.create`
+
+Create a custom metadata field for annotating documents in the knowledge base with structured information.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.metadata.create({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', type: 'string', name: 'department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `name` | `string` | Yes | Name for the metadata field. Must be unique among the knowledge base's fields and at most 255 characters. |
+| `type` | `string \| number \| time` | Yes | `string` for text values, `number` for numeric values, `time` for date/time values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Metadata field identifier. |
+| `name` | `string \| null` | No | Metadata field name. |
+| `type` | `string \| null` | No | Metadata field type. |
+
+
+
+---
+
+## delete
+
+`metadata.delete`
+
+Permanently delete a custom metadata field. Documents that used the field lose their values for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.metadata.delete({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', metadata_id: 'f3b6c2d1-8e4a-4f7b-9c5d-2a1e0f9b8c7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `metadata_id` | `string` | Yes | ID of the metadata field to delete. See [List Metadata Fields](https://docs.dify.ai/en/api-reference/metadata/list-metadata-fields). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dify accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`metadata.list`
+
+Returns all metadata fields for the knowledge base, both custom and built-in, with the count of documents using each field.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.metadata.list({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `built_in_field_enabled` | `boolean \| null` | No | Whether built-in metadata fields are enabled for this knowledge base. |
+| `doc_metadata` | `object[] \| null` | No | List of metadata field definitions. |
+
+<AccordionGroup>
+<Accordion title="doc_metadata full type">
+
+```text
+{
+  count?: number | null,
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBuiltIn
+
+`metadata.listBuiltIn`
+
+Returns the built-in metadata fields provided by the system.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.metadata.listBuiltIn({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | List of system-provided metadata fields. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## toggleBuiltIn
+
+`metadata.toggleBuiltIn`
+
+Enable or disable built-in metadata fields for the knowledge base.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.metadata.toggleBuiltIn({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', action: 'enable' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `action` | `enable \| disable` | Yes | `enable` to activate built-in metadata fields, `disable` to deactivate them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Operation result. |
+
+
+
+---
+
+## update
+
+`metadata.update`
+
+Rename a custom metadata field.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.metadata.update({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', metadata_id: 'f3b6c2d1-8e4a-4f7b-9c5d-2a1e0f9b8c7d', name: 'team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `metadata_id` | `string` | Yes | ID of the metadata field to rename. See [List Metadata Fields](https://docs.dify.ai/en/api-reference/metadata/list-metadata-fields). |
+| `name` | `string` | Yes | New name for the field. Must be unique among the knowledge base's fields and at most 255 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Metadata field identifier. |
+| `name` | `string \| null` | No | Metadata field name. |
+| `type` | `string \| null` | No | Metadata field type. |
+
+
+
+---
+
+## updateDocuments
+
+`metadata.updateDocuments`
+
+Update metadata values for multiple documents in a single request. Without `partial_update: true` on an entry, Dify replaces that document's metadata with `metadata_list`: every other value on the document is removed and cannot be restored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.metadata.updateDocuments({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	operation_data: [{
+		document_id: 'a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a',
+		metadata_list: [{ id: 'f3b6c2d1-8e4a-4f7b-9c5d-2a1e0f9b8c7d', name: 'department', value: 'Billing' }],
+		partial_update: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `operation_data` | `object[]` | Yes | Document metadata update operations, one entry per document. |
+
+<AccordionGroup>
+<Accordion title="operation_data full type">
+
+```text
+{
+  document_id: string,
+  metadata_list: {
+    id: string,
+    name: string,
+    value?: any
+  }[],
+  partial_update?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| null` | No | Operation result. |
+
+
+
+---
+

@@ -1,0 +1,143 @@
+---
+title: "noCRM API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "noCRM API reference for Webhooks: 4 `nocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [noCRM API reference](/plugins/nocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`webhooks.activate`
+
+Activate the webhook specified by its id.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.webhooks.activate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The id of the webhook |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`webhooks.create`
+
+Create a webhook or a notification in the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.nocrm.api.webhooks.create({ event: 'lead.status.changed.to.won', targetType: 'url', target: 'https://example.com/nocrm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | Event name to subscribe. The list of event depends on your edition, some events are only available in advanced features. |
+| `targetType` | `string` | Yes | Kind of webhook you want to create. Can be url (webhook) or email (notification). |
+| `target` | `string` | Yes | A url in case of webhook or an email address in case of notification |
+| `name` | `string` | No | Name of the webhook |
+| `addToLeadActionMenu` | `boolean` | No | Only application for the event lead.manual.trigger to add the webhook as an action menu automatically |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `target_type` | `string \| null` | No | — |
+| `params` | `any \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## disable
+
+`webhooks.disable`
+
+Disable the webhook specified by its id. DELETE /api/v2/webhooks/&#123;id&#125;; webhooks.activate turns it back on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nocrm.api.webhooks.disable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The id of the webhook |
+
+DELETE /api/v2/webhooks/&#123;id&#125;. webhooks.activate turns it back on.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Retrieve all the webhooks and notifications created in the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocrm.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  event?: string | null,
+  target?: string | null,
+  target_type?: string | null,
+  params?: any | null,
+  name?: string | null,
+  is_disabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

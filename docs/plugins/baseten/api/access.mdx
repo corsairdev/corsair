@@ -1,0 +1,1370 @@
+---
+title: "Baseten API: Access"
+sidebarTitle: "Access"
+description: "Baseten API reference for Access: 24 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignments.create
+
+`access.assignments.create`
+
+Assigns a role. Gives a user, service account, or directory group a role, for the organization or in a team. Needs access.member.write there, or access.group.write for a directory group. A service account's roles also need service_account.write where the account belongs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.access.assignments.create({ role_id: 'example', subject_type: 'USER', subject_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string` | Yes | ID of the role to assign |
+| `subject_type` | `USER \| SERVICE_ACCOUNT \| DIRECTORY_GROUP` | Yes | Who holds a role. |
+| `subject_id` | `string` | Yes | ID of the user, service account, or directory group to give the role to |
+| `team_id` | `string \| null` | No | ID of the team to assign a team role in. Omit for an organization role. |
+| `resource_sets` | `object[] \| null` | No | Sets of resources the role applies to. It applies to what any set matches, and a set matches what every resource in its `all_of` matches. For example, one set for a model in staging and another for a different model in production. An environment name no deployment uses yet applies once one does. Omit for every resource where the role applies. |
+
+<AccordionGroup>
+<Accordion title="resource_sets full type">
+
+```text
+{
+  all_of: {
+    type: CHAIN | ENVIRONMENT | GATEWAY_ENDPOINT | GATEWAY_GROUP | GATEWAY_KEY | GRID_CONNECTION | GRID_ROUTE | LIBRARY_LISTING | MODEL | MODEL_API | SANDBOX | SECRET | SERVICE_ACCOUNT | TRAINING_JOB | TRAINING_LOOP | TRAINING_PROJECT | VOLUME | WEBHOOK_SECRET,
+    identifier: string
+  }[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Unique identifier of the role assignment. Null for a built-in role held through organization or team membership. |
+| `granted_via` | `string \| null` | No | How a role is held. |
+| `role_id` | `string \| null` | No | ID of the role |
+| `role_name` | `string \| null` | No | Name of the role |
+| `subject_type` | `string \| null` | No | Who holds a role. |
+| `subject_id` | `string \| null` | No | ID of the user, service account, or directory group that holds the role |
+| `subject_name` | `string \| null` | No | Name of the user, service account, or directory group that holds the role |
+| `team_id` | `string \| null \| null` | No | ID of the team the role applies in. Null for the organization. |
+| `team_name` | `string \| null \| null` | No | Name of the team the role applies in. Null for the organization. |
+| `resource_sets` | `object[] \| null` | No | Sets of resources the role applies to. It applies to what any set matches, and a set matches what every resource in its `all_of` matches. Empty for every resource where it applies. |
+| `created_by` | `string \| null \| null` | No | ID of the user who assigned the role. Null for a role held through membership, or one no user assigned. |
+| `created_at` | `string \| null \| null` | No | Time the role was assigned. Null for a role held through membership. |
+
+<AccordionGroup>
+<Accordion title="resource_sets full type">
+
+```text
+{
+  all_of?: {
+    type?: string | null,
+    identifier?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignments.delete
+
+`access.assignments.delete`
+
+Removes a role assignment. Needs access.member.delete where the role applies, or access.group.write for a directory group. A service account's roles also need service_account.write where the account belongs. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.access.assignments.delete({ assignment_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the removed role assignment |
+
+
+
+---
+
+## assignments.get
+
+`access.assignments.get`
+
+Gets a role assignment. Needs access.member.read where the role applies.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.assignments.get({ assignment_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | Unique identifier of the role assignment. Null for a built-in role held through organization or team membership. |
+| `granted_via` | `string \| null` | No | How a role is held. |
+| `role_id` | `string \| null` | No | ID of the role |
+| `role_name` | `string \| null` | No | Name of the role |
+| `subject_type` | `string \| null` | No | Who holds a role. |
+| `subject_id` | `string \| null` | No | ID of the user, service account, or directory group that holds the role |
+| `subject_name` | `string \| null` | No | Name of the user, service account, or directory group that holds the role |
+| `team_id` | `string \| null \| null` | No | ID of the team the role applies in. Null for the organization. |
+| `team_name` | `string \| null \| null` | No | Name of the team the role applies in. Null for the organization. |
+| `resource_sets` | `object[] \| null` | No | Sets of resources the role applies to. It applies to what any set matches, and a set matches what every resource in its `all_of` matches. Empty for every resource where it applies. |
+| `created_by` | `string \| null \| null` | No | ID of the user who assigned the role. Null for a role held through membership, or one no user assigned. |
+| `created_at` | `string \| null \| null` | No | Time the role was assigned. Null for a role held through membership. |
+
+<AccordionGroup>
+<Accordion title="resource_sets full type">
+
+```text
+{
+  all_of?: {
+    type?: string | null,
+    identifier?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignments.list
+
+`access.assignments.list`
+
+Lists role assignments. Needs access.member.read for the organization, or in the team you pass as team_id. Roles held through organization and team membership aren't listed.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.assignments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `team_id` | `string \| null` | No | ID of a team. Lists only the assignments in it. |
+| `role_id` | `string \| null` | No | ID of a role. Lists only its assignments. |
+| `subject_type` | `USER \| SERVICE_ACCOUNT \| DIRECTORY_GROUP \| null` | No | Lists only the assignments to this type of subject |
+| `subject_id` | `string \| null` | No | ID of a user, service account, or directory group. Lists only its assignments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null | null,
+  granted_via?: string | null,
+  role_id?: string | null,
+  role_name?: string | null,
+  subject_type?: string | null,
+  subject_id?: string | null,
+  subject_name?: string | null,
+  team_id?: string | null | null,
+  team_name?: string | null | null,
+  resource_sets?: {
+    all_of?: {
+      type?: string | null,
+      identifier?: string | null
+    }[] | null
+  }[] | null,
+  created_by?: string | null | null,
+  created_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## check
+
+`access.check`
+
+Checks whether you hold permissions. Answers each check as fine-grained authorization decides it. Users and service accounts can call it, with the same access as GET /v1/users/me/access. Returns 503 while authorization is unavailable.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.check({
+	checks: [{ permission: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checks` | `object[]` | Yes | Permissions to check, at most 100 |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  permission: string,
+  team_id?: string | null,
+  resource_set?: {
+    type: CHAIN | ENVIRONMENT | GATEWAY_ENDPOINT | GATEWAY_GROUP | GATEWAY_KEY | GRID_CONNECTION | GRID_ROUTE | LIBRARY_LISTING | MODEL | MODEL_API | SANDBOX | SECRET | SERVICE_ACCOUNT | TRAINING_JOB | TRAINING_LOOP | TRAINING_PROJECT | VOLUME | WEBHOOK_SECRET,
+    identifier: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | One result per check, in the order you sent them |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  permission?: string | null,
+  team_id?: string | null | null,
+  resource_set?: {
+    type?: string | null,
+    identifier?: string | null
+  }[] | null,
+  allowed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identityProviders.create
+
+`access.identityProviders.create`
+
+Adds an identity provider. Adds a predefined or custom identity provider to the organization. For a predefined provider with a per-customer issuer, the issuer must match the provider's format. A custom provider needs a name and an issuer that no predefined provider uses.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.access.identityProviders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name, unique in the organization. Required for a custom provider. A predefined provider defaults to its display name, so pass one when adding a second issuer of the same provider. |
+| `description` | `string \| null` | No | Optional description |
+| `predefined` | `object \| null` | No | The predefined provider to add. Pass this or `custom`. |
+| `custom` | `object \| null` | No | The custom provider to add. Pass this or `predefined`. |
+
+<AccordionGroup>
+<Accordion title="predefined full type">
+
+```text
+{
+  kind: GITHUB_ACTIONS | GCP | BASETEN | AWS_IAM | AWS_EKS | AZURE_MANAGED_IDENTITY_V1 | AZURE_MANAGED_IDENTITY_V2 | AZURE_AKS,
+  issuer_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom full type">
+
+```text
+{
+  issuer_url: string,
+  jwks: {
+    type: DISCOVERY | EXPLICIT_URL | INLINE,
+    url?: string | null,
+    keys?: {
+    }[] | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identity provider ID |
+| `name` | `string \| null` | No | Name, unique in the organization |
+| `description` | `string \| null \| null` | No | Description |
+| `predefined` | `object \| null` | No | Settings of a predefined provider. Null for a custom one. |
+| `custom` | `object \| null` | No | Settings of a custom provider. Null for a predefined one. |
+| `created_by` | `string \| null` | No | ID of the user who added the provider |
+| `created_at` | `string \| null` | No | Time the provider was added |
+| `updated_at` | `string \| null` | No | Time the provider was last updated |
+
+<AccordionGroup>
+<Accordion title="predefined full type">
+
+```text
+{
+  kind?: string | null,
+  issuer_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom full type">
+
+```text
+{
+  issuer_url?: string | null,
+  jwks?: {
+    type?: string | null,
+    url?: string | null | null,
+    keys?: {
+    }[] | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identityProviders.delete
+
+`access.identityProviders.delete`
+
+Deletes an identity provider. Removes the identity provider from the organization. Returns 409 while a trust rule uses it. Only organization admins can call this endpoint. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.access.identityProviders.delete({ identity_provider_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_provider_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the deleted identity provider |
+| `deleted` | `boolean \| null` | No | Always true |
+
+
+
+---
+
+## identityProviders.get
+
+`access.identityProviders.get`
+
+Gets an identity provider. (GET /v1/access/identity_providers/&#123;identity_provider_id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.identityProviders.get({ identity_provider_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_provider_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identity provider ID |
+| `name` | `string \| null` | No | Name, unique in the organization |
+| `description` | `string \| null \| null` | No | Description |
+| `predefined` | `object \| null` | No | Settings of a predefined provider. Null for a custom one. |
+| `custom` | `object \| null` | No | Settings of a custom provider. Null for a predefined one. |
+| `created_by` | `string \| null` | No | ID of the user who added the provider |
+| `created_at` | `string \| null` | No | Time the provider was added |
+| `updated_at` | `string \| null` | No | Time the provider was last updated |
+
+<AccordionGroup>
+<Accordion title="predefined full type">
+
+```text
+{
+  kind?: string | null,
+  issuer_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom full type">
+
+```text
+{
+  issuer_url?: string | null,
+  jwks?: {
+    type?: string | null,
+    url?: string | null | null,
+    keys?: {
+    }[] | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identityProviders.list
+
+`access.identityProviders.list`
+
+Lists identity providers. Lists the organization's identity providers. Organization and team admins can list them.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.identityProviders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `name` | `string \| null` | No | Only the provider with this name, ignoring case |
+| `predefined_kind` | `GITHUB_ACTIONS \| GCP \| BASETEN \| AWS_IAM \| AWS_EKS \| AZURE_MANAGED_IDENTITY_V1 \| AZURE_MANAGED_IDENTITY_V2 \| AZURE_AKS \| null` | No | Only this predefined provider's issuers |
+| `type` | `PREDEFINED \| CUSTOM \| null` | No | Only predefined or only custom providers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  predefined?: {
+    kind?: string | null,
+    issuer_url?: string | null | null
+  } | null | null,
+  custom?: {
+    issuer_url?: string | null,
+    jwks?: {
+      type?: string | null,
+      url?: string | null | null,
+      keys?: {
+      }[] | null | null
+    } | null
+  } | null | null,
+  created_by?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identityProviders.listPredefined
+
+`access.identityProviders.listPredefined`
+
+Lists predefined identity providers. Lists the identity providers Baseten supports, with the issuer format for those where each account, tenant, or cluster has its own issuer.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.identityProviders.listPredefined({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Identity providers Baseten supports |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  kind?: string | null,
+  name?: string | null,
+  issuer_url?: string | null | null,
+  issuer_url_example?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identityProviders.update
+
+`access.identityProviders.update`
+
+Updates an identity provider. Updates the fields you send. The provider and issuer can't change; a custom provider's jwks can, and new keys are read before they're saved. Only organization admins can call this endpoint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.access.identityProviders.update({ identity_provider_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_provider_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | Name, unique in the organization |
+| `description` | `string \| null` | No | Description; null clears it |
+| `custom` | `object \| null` | No | A custom provider's settings to change. A predefined provider's can't be changed. |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  jwks: {
+    type: DISCOVERY | EXPLICIT_URL | INLINE,
+    url?: string | null,
+    keys?: {
+    }[] | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Identity provider ID |
+| `name` | `string \| null` | No | Name, unique in the organization |
+| `description` | `string \| null \| null` | No | Description |
+| `predefined` | `object \| null` | No | Settings of a predefined provider. Null for a custom one. |
+| `custom` | `object \| null` | No | Settings of a custom provider. Null for a predefined one. |
+| `created_by` | `string \| null` | No | ID of the user who added the provider |
+| `created_at` | `string \| null` | No | Time the provider was added |
+| `updated_at` | `string \| null` | No | Time the provider was last updated |
+
+<AccordionGroup>
+<Accordion title="predefined full type">
+
+```text
+{
+  kind?: string | null,
+  issuer_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom full type">
+
+```text
+{
+  issuer_url?: string | null,
+  jwks?: {
+    type?: string | null,
+    url?: string | null | null,
+    keys?: {
+    }[] | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identityProviders.verify
+
+`access.identityProviders.verify`
+
+Checks an identity provider before adding it. Runs the checks that adding the identity provider runs, without adding it: the issuer's format, that the organization doesn't have it yet, and, for a provider with a per-customer issuer or a custom provider, that its signing keys can be read.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.identityProviders.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `predefined` | `object \| null` | No | The predefined provider to check, as you'd pass it when adding it. Pass this or `custom`. |
+| `custom` | `object \| null` | No | The custom provider to check, as you'd pass it when adding it. Pass this or `predefined`. |
+
+<AccordionGroup>
+<Accordion title="predefined full type">
+
+```text
+{
+  kind: GITHUB_ACTIONS | GCP | BASETEN | AWS_IAM | AWS_EKS | AZURE_MANAGED_IDENTITY_V1 | AZURE_MANAGED_IDENTITY_V2 | AZURE_AKS,
+  issuer_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom full type">
+
+```text
+{
+  issuer_url: string,
+  jwks: {
+    type: DISCOVERY | EXPLICIT_URL | INLINE,
+    url?: string | null,
+    keys?: {
+    }[] | null
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | Whether the input passes every check |
+| `error` | `string \| null \| null` | No | Why the input fails, as creating it would report. Null when it's valid. |
+
+
+
+---
+
+## permissions.list
+
+`access.permissions.list`
+
+Lists permissions and their categories. Every caller gets the same permissions and categories; only available depends on your organization. Users and service accounts can call it, with the same access as GET /v1/users/me/access.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.permissions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | Every permission category |
+| `permissions` | `object[] \| null` | No | Every permission, including those for features your organization doesn't have. Only `available` differs between organizations. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  resource_types?: string[] | null,
+  supports_environments?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  name?: string | null,
+  category?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  role_kinds?: string[] | null,
+  reserved?: boolean | null,
+  available?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.create
+
+`access.roles.create`
+
+Creates a custom role. Needs access.role.write for the organization, or in the role's team while your organization lets team admins manage roles. Unknown, reserved, or unavailable permissions return 400 with the reason in the error details.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.access.roles.create({ name: 'example', kind: 'ORGANIZATION' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the role, unique in your organization |
+| `kind` | `ORGANIZATION \| TEAM \| MEMBERSHIP` | Yes | Where a role is assigned. |
+| `team_id` | `string \| null` | No | For a team role, ID of the only team it can be assigned in. Omit to let any team use it. |
+| `description` | `string` | No | Description of the role |
+| `permissions` | `string[]` | No | Names of the permissions the role grants |
+| `include_role_ids` | `string[]` | No | IDs of built-in roles whose permissions the role also grants, such as `baseten:reader` |
+| `template_role_id` | `string \| null` | No | ID of a built-in role whose current permissions to copy into `permissions` once, leaving out those the role's kind can't hold and those not available to your organization. Unlike `include_role_ids`, later changes to that role don't apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the role. Built-in role IDs start with `baseten:`, such as `baseten:reader`. |
+| `name` | `string \| null` | No | Name of the role |
+| `description` | `string \| null` | No | Description of the role |
+| `built_in` | `boolean \| null` | No | Whether Baseten defines the role. Built-in roles are read-only. |
+| `kind` | `string \| null` | No | Where a role is assigned. |
+| `team_id` | `string \| null \| null` | No | ID of the only team a team role can be assigned in. Null when any team can use it, and for other kinds of role. |
+| `team_name` | `string \| null \| null` | No | Name of the only team a team role can be assigned in |
+| `permissions` | `string[] \| null` | No | Names of the role's own permissions |
+| `include_roles` | `object[] \| null` | No | Built-in roles whose permissions this role also grants, including permissions Baseten adds to them later, each with the roles it includes |
+
+<AccordionGroup>
+<Accordion title="include_roles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  built_in?: boolean | null,
+  kind?: string | null,
+  team_id?: string | null | null,
+  team_name?: string | null | null,
+  permissions?: string[] | null,
+  include_roles?: (recursive)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.delete
+
+`access.roles.delete`
+
+Deletes a custom role. Needs access.role.delete where the role applies; for a team's role, for the organization unless it lets team admins manage roles. While any assignment uses the role, it returns 409 with reason ROLE_IN_USE. Built-in roles return 400. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.access.roles.delete({ role_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the deleted role |
+
+
+
+---
+
+## roles.get
+
+`access.roles.get`
+
+Gets a role. Needs access.role.read, or access.role.write in the role's team. Pass team_id to get the role as that team's role list shows it: access.role.write in that team is then enough, and a role the list leaves out returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.roles.get({ role_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string` | Yes | — |
+| `team_id` | `string \| null` | No | ID of a team. Gets the role only if `GET /v1/access/roles` lists it for that team, and checks your access in that team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the role. Built-in role IDs start with `baseten:`, such as `baseten:reader`. |
+| `name` | `string \| null` | No | Name of the role |
+| `description` | `string \| null` | No | Description of the role |
+| `built_in` | `boolean \| null` | No | Whether Baseten defines the role. Built-in roles are read-only. |
+| `kind` | `string \| null` | No | Where a role is assigned. |
+| `team_id` | `string \| null \| null` | No | ID of the only team a team role can be assigned in. Null when any team can use it, and for other kinds of role. |
+| `team_name` | `string \| null \| null` | No | Name of the only team a team role can be assigned in |
+| `permissions` | `string[] \| null` | No | Names of the role's own permissions |
+| `include_roles` | `object[] \| null` | No | Built-in roles whose permissions this role also grants, including permissions Baseten adds to them later, each with the roles it includes |
+
+<AccordionGroup>
+<Accordion title="include_roles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  built_in?: boolean | null,
+  kind?: string | null,
+  team_id?: string | null | null,
+  team_name?: string | null | null,
+  permissions?: string[] | null,
+  include_roles?: (recursive)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.list
+
+`access.roles.list`
+
+Lists roles. Lists built-in roles and your organization's custom roles, sorted by name. Needs access.role.read, or access.role.write in the team you pass as team_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.roles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `team_id` | `string \| null` | No | ID of a team. Lists only the roles available there: built-in roles and the team roles it can use. |
+| `name` | `string \| null` | No | Lists only the roles with this name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  built_in?: boolean | null,
+  kind?: string | null,
+  team_id?: string | null | null,
+  team_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.update
+
+`access.roles.update`
+
+Updates a custom role. Changes the fields you send. permissions and include_role_ids add to the role's lists, and the _to_delete fields remove from them. Needs access.role.write where the role applies; for a team's role, for the organization unless it lets team admins manage roles. Built-in roles return 400.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.access.roles.update({ role_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | New name of the role |
+| `description` | `string \| null` | No | New description of the role |
+| `permissions` | `string[]` | No | Names of permissions to add to the role |
+| `permissions_to_delete` | `string[]` | No | Names of permissions to remove from the role |
+| `include_role_ids` | `string[]` | No | IDs of built-in roles for the role to include |
+| `include_role_ids_to_delete` | `string[]` | No | IDs of built-in roles for the role to stop including |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the role. Built-in role IDs start with `baseten:`, such as `baseten:reader`. |
+| `name` | `string \| null` | No | Name of the role |
+| `description` | `string \| null` | No | Description of the role |
+| `built_in` | `boolean \| null` | No | Whether Baseten defines the role. Built-in roles are read-only. |
+| `kind` | `string \| null` | No | Where a role is assigned. |
+| `team_id` | `string \| null \| null` | No | ID of the only team a team role can be assigned in. Null when any team can use it, and for other kinds of role. |
+| `team_name` | `string \| null \| null` | No | Name of the only team a team role can be assigned in |
+| `permissions` | `string[] \| null` | No | Names of the role's own permissions |
+| `include_roles` | `object[] \| null` | No | Built-in roles whose permissions this role also grants, including permissions Baseten adds to them later, each with the roles it includes |
+
+<AccordionGroup>
+<Accordion title="include_roles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  built_in?: boolean | null,
+  kind?: string | null,
+  team_id?: string | null | null,
+  team_name?: string | null | null,
+  permissions?: string[] | null,
+  include_roles?: (recursive)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trustRules.create
+
+`access.trustRules.create`
+
+Creates a trust rule. Creates a rule that lets tokens from an identity provider act as a service account. Organization admins can create rules for any service account, team admins for their own team's. An organization API key manager key can't target organization accounts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.access.trustRules.create({
+	name: 'example',
+	identity_provider_id: 'example',
+	service_account_id: 'example',
+	condition: 'example',
+	audience: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, unique in the organization. Can be changed later. |
+| `description` | `string \| null` | No | Optional description |
+| `identity_provider_id` | `string` | Yes | Whose tokens the rule accepts. Can't be changed. |
+| `service_account_id` | `string` | Yes | The service account its tokens act as. Can be changed later. |
+| `condition` | `string` | Yes | A CEL expression over the token's `claims` that must evaluate to true. It must pin a specific `claims.sub` in a top-level `&&` clause, plus any provider-required checks. Up to 4,096 characters. Can be changed later. |
+| `audience` | `string` | Yes | The token's `aud` must equal this, or contain it when `aud` is a list. Up to 1,024 characters. Can be changed later. |
+| `max_access_token_lifetime_seconds` | `number` | No | Longest lifetime of a token the rule issues, 60 to 3600 seconds. Can be changed later. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Trust rule ID. Workloads pass it when they exchange a token. |
+| `name` | `string \| null` | No | Name, unique in the organization |
+| `description` | `string \| null \| null` | No | Description |
+| `identity_provider_id` | `string \| null` | No | The identity provider whose tokens it accepts |
+| `identity_provider_name` | `string \| null` | No | Name of the identity provider |
+| `service_account_id` | `string \| null` | No | The service account its tokens act as |
+| `service_account_name` | `string \| null` | No | Name of the service account |
+| `team_id` | `string \| null \| null` | No | The service account's team. Null for an organization service account. |
+| `team_name` | `string \| null \| null` | No | Name of the service account's team. Null for an organization service account. |
+| `condition` | `string \| null` | No | A CEL expression over the token's `claims` that must evaluate to true. It must pin a specific `claims.sub` in a top-level `&&` clause, plus any provider-required checks. Up to 4,096 characters. |
+| `audience` | `string \| null` | No | The token's `aud` must equal this, or contain it when `aud` is a list. Up to 1,024 characters. |
+| `max_access_token_lifetime_seconds` | `number \| null` | No | Longest lifetime of a token the rule issues, in seconds |
+| `last_used_at` | `string \| null \| null` | No | Last time a request authenticated with a token the rule issued, to within an hour. Null until the first. |
+| `created_by` | `string \| null` | No | ID of the user who created the rule |
+| `created_at` | `string \| null` | No | Time the rule was created |
+| `updated_at` | `string \| null` | No | Time the rule was last updated |
+
+
+
+---
+
+## trustRules.delete
+
+`access.trustRules.delete`
+
+Deletes a trust rule. New exchanges through the rule fail at once; tokens already issued keep working until they expire. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.access.trustRules.delete({ trust_rule_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trust_rule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the deleted trust rule |
+| `deleted` | `boolean \| null` | No | Always true |
+
+
+
+---
+
+## trustRules.get
+
+`access.trustRules.get`
+
+Gets a trust rule. (GET /v1/access/trust_rules/&#123;trust_rule_id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.trustRules.get({ trust_rule_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trust_rule_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Trust rule ID. Workloads pass it when they exchange a token. |
+| `name` | `string \| null` | No | Name, unique in the organization |
+| `description` | `string \| null \| null` | No | Description |
+| `identity_provider_id` | `string \| null` | No | The identity provider whose tokens it accepts |
+| `identity_provider_name` | `string \| null` | No | Name of the identity provider |
+| `service_account_id` | `string \| null` | No | The service account its tokens act as |
+| `service_account_name` | `string \| null` | No | Name of the service account |
+| `team_id` | `string \| null \| null` | No | The service account's team. Null for an organization service account. |
+| `team_name` | `string \| null \| null` | No | Name of the service account's team. Null for an organization service account. |
+| `condition` | `string \| null` | No | A CEL expression over the token's `claims` that must evaluate to true. It must pin a specific `claims.sub` in a top-level `&&` clause, plus any provider-required checks. Up to 4,096 characters. |
+| `audience` | `string \| null` | No | The token's `aud` must equal this, or contain it when `aud` is a list. Up to 1,024 characters. |
+| `max_access_token_lifetime_seconds` | `number \| null` | No | Longest lifetime of a token the rule issues, in seconds |
+| `last_used_at` | `string \| null \| null` | No | Last time a request authenticated with a token the rule issued, to within an hour. Null until the first. |
+| `created_by` | `string \| null` | No | ID of the user who created the rule |
+| `created_at` | `string \| null` | No | Time the rule was created |
+| `updated_at` | `string \| null` | No | Time the rule was last updated |
+
+
+
+---
+
+## trustRules.list
+
+`access.trustRules.list`
+
+Lists trust rules. Lists the trust rules you administer: every rule for an organization admin, and rules for your teams' service accounts for a team admin.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.trustRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `name` | `string \| null` | No | Only the rule with this name, ignoring case |
+| `identity_provider_id` | `string \| null` | No | Only this provider's rules |
+| `service_account_id` | `string \| null` | No | Only rules for this service account |
+| `team_id` | `string \| null` | No | Only rules for this team's service accounts |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  identity_provider_id?: string | null,
+  identity_provider_name?: string | null,
+  service_account_id?: string | null,
+  service_account_name?: string | null,
+  team_id?: string | null | null,
+  team_name?: string | null | null,
+  condition?: string | null,
+  audience?: string | null,
+  max_access_token_lifetime_seconds?: number | null,
+  last_used_at?: string | null | null,
+  created_by?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trustRules.update
+
+`access.trustRules.update`
+
+Updates a trust rule. Updates the fields you send. Changes apply to new exchanges only. The identity provider can't change.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.access.trustRules.update({ trust_rule_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trust_rule_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | Name, unique in the organization |
+| `description` | `string \| null` | No | Description; null clears it |
+| `condition` | `string \| null` | No | A CEL expression over the token's `claims` that must evaluate to true. It must pin a specific `claims.sub` in a top-level `&&` clause, plus any provider-required checks. Up to 4,096 characters. |
+| `audience` | `string \| null` | No | The token's `aud` must equal this, or contain it when `aud` is a list. Up to 1,024 characters. |
+| `max_access_token_lifetime_seconds` | `number \| null` | No | Longest lifetime of a token the rule issues, 60 to 3600 seconds. Tokens already issued keep their lifetime. |
+| `service_account_id` | `string \| null` | No | Moves the rule to another service account. Tokens already issued keep the old account until they expire. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Trust rule ID. Workloads pass it when they exchange a token. |
+| `name` | `string \| null` | No | Name, unique in the organization |
+| `description` | `string \| null \| null` | No | Description |
+| `identity_provider_id` | `string \| null` | No | The identity provider whose tokens it accepts |
+| `identity_provider_name` | `string \| null` | No | Name of the identity provider |
+| `service_account_id` | `string \| null` | No | The service account its tokens act as |
+| `service_account_name` | `string \| null` | No | Name of the service account |
+| `team_id` | `string \| null \| null` | No | The service account's team. Null for an organization service account. |
+| `team_name` | `string \| null \| null` | No | Name of the service account's team. Null for an organization service account. |
+| `condition` | `string \| null` | No | A CEL expression over the token's `claims` that must evaluate to true. It must pin a specific `claims.sub` in a top-level `&&` clause, plus any provider-required checks. Up to 4,096 characters. |
+| `audience` | `string \| null` | No | The token's `aud` must equal this, or contain it when `aud` is a list. Up to 1,024 characters. |
+| `max_access_token_lifetime_seconds` | `number \| null` | No | Longest lifetime of a token the rule issues, in seconds |
+| `last_used_at` | `string \| null \| null` | No | Last time a request authenticated with a token the rule issued, to within an hour. Null until the first. |
+| `created_by` | `string \| null` | No | ID of the user who created the rule |
+| `created_at` | `string \| null` | No | Time the rule was created |
+| `updated_at` | `string \| null` | No | Time the rule was last updated |
+
+
+
+---
+
+## trustRules.verify
+
+`access.trustRules.verify`
+
+Checks a trust rule's condition and audience. Runs the checks that creating or updating a trust rule runs on its condition and audience, without saving anything: that the condition compiles and pins the claims the identity provider requires. A failed check returns 200 with valid false and the reason.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.access.trustRules.verify({ identity_provider_id: 'example', condition: 'example', audience: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_provider_id` | `string` | Yes | The identity provider the rule is for, which decides the claims it must pin |
+| `condition` | `string` | Yes | A CEL expression over the token's `claims` that must evaluate to true. It must pin a specific `claims.sub` in a top-level `&&` clause, plus any provider-required checks. Up to 4,096 characters. |
+| `audience` | `string` | Yes | The token's `aud` must equal this, or contain it when `aud` is a list. Up to 1,024 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | Whether the input passes every check |
+| `error` | `string \| null \| null` | No | Why the input fails, as creating it would report. Null when it's valid. |
+
+
+
+---
+

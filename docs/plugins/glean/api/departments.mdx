@@ -1,0 +1,113 @@
+---
+title: "Glean API: Departments"
+sidebarTitle: "Departments"
+description: "Glean API reference for Departments: 2 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`departments.get`
+
+Get one department by its department_id. The department can be any department that the list returns, including one that only a usage limit names. A department_id that is not valid, or that no user and no usage limit uses, returns 404 resource_not_found. A department_id comes from the exact department name, so a renamed department gets a new ID, and a name that is used again gets its old ID back. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.departments.get({ department_id: 'dept_eng' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id` | `string` | Yes | The department_id from a list departments response or from a user's department. IDs are opaque. Do not parse or build them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `object \| null` | No | A department in the Glean directory. |
+| `request_id` | `string \| null` | No | Request identifier for correlating this response. |
+
+<AccordionGroup>
+<Accordion title="department full type">
+
+```text
+{
+  department_id?: string | null,
+  display_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`departments.list`
+
+List the departments in the Glean directory, ordered by display_name and then by department_id. Only about the first 2 KB of a name is compared, less when department_id is long, so names that share that leading part are ordered by department_id. The list includes every department that at least one user belongs to or that a usage limit names, so a caller can show the name of a department that a usage limit still names after its users leave it. Department names are exact, so names that differ only by case are different departments. Send a name filter to return only the departments whose display_name contains a value. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.departments.list({ page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Maximum number of departments to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. Send the same filters that the previous request used. |
+| `filters` | `object[]` | No | JSON-encoded filters that choose which departments are returned. The only supported field is name, with the operator EQUALS. Multiple values OR within a filter. The field may appear in only one filter. A value that matches no department returns no departments rather than an error. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  values: string[],
+  operator?: EQUALS | NOT_EQUALS | GT | GTE | LT | LTE
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The departments on this page, ordered by display_name and then by department_id. Only about the first 2 KB of a name is compared, less when department_id is long, so names that share that leading part are ordered by department_id. |
+| `has_more` | `boolean \| null` | No | Whether more departments are available after this page. |
+| `next_cursor` | `string \| null \| null` | No | Opaque cursor for the next page; null or absent when has_more is false. |
+| `request_id` | `string \| null` | No | Request identifier for correlating this response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  department_id?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

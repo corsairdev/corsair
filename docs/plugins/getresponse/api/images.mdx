@@ -1,0 +1,117 @@
+---
+title: "GetResponse API: Images"
+sidebarTitle: "Images"
+description: "GetResponse API reference for Images: 2 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`images.list`
+
+Get images list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.images.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  imageId?: string | null,
+  originalImageUrl?: string | null | null,
+  size?: string | null,
+  name?: string | null,
+  thumbnailUrl?: string | null,
+  url?: string | null,
+  extension?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`images.upload`
+
+Upload image. Takes `file`. The uploaded image is served from a public URL anyone can open.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.images.upload({
+	file: { base64: 'R0lGODlhAQABAAAAACw=', filename: 'spring-banner.gif', contentType: 'image/gif' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string \| null` | No | Image ID |
+| `originalImageUrl` | `string \| null \| null` | No | URL from which image was downloaded |
+| `size` | `string \| null` | No | Size in bytes |
+| `name` | `string \| null` | No | Original name |
+| `thumbnailUrl` | `string \| null` | No | Thumbnail URL |
+| `url` | `string \| null` | No | Asset URL |
+| `extension` | `string \| null` | No | File extension |
+
+
+
+---
+

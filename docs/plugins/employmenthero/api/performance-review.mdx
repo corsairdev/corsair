@@ -1,0 +1,497 @@
+---
+title: "Employment Hero API: Performance Review"
+sidebarTitle: "Performance Review"
+description: "Employment Hero API reference for Performance Review: 7 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`performanceReview.create`
+
+Performance Reviews.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.performanceReview.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Annual Review 2026',
+	review_template_ids: ['c4a9e1b7-3f52-4d68-9a10-5b7e2d8f6a01'],
+	fixed_date: true,
+	employee_start_date: '2026-07-01',
+	employee_end_date: '2026-07-31',
+	employee_lock_out_date: '2026-08-15',
+	reviewer_start_date: '2026-08-01',
+	reviewer_end_date: '2026-08-10',
+	reviewer_lock_out_date: '2026-08-20',
+	reviewer_types: ['primary_manager'],
+	employee_response_visibility: 'visibility_own_responses_only',
+	member_ids: ['a1f3c7d9-5e28-4b60-93d4-7c2e8f0b1a03'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `name` | `string` | Yes | The review title. |
+| `review_template_ids` | `string[]` | Yes | IDs of the review templates to use. |
+| `description` | `string` | No | The review description. |
+| `file_ids` | `string[]` | No | File handles returned by the file upload endpoint to attach to the review. |
+| `publish_draft_responses_on_lock_out` | `boolean` | No | Publish draft responses when the review locks out. |
+| `use_overall_score` | `boolean` | No | Use an overall score. |
+| `use_weighted_questions` | `boolean` | No | Use weighted questions. Requires `use_overall_score` to be `true`. |
+| `employee_response_visibility` | `string` | No | What employees can see of review responses. `visibility_all_responses_on_specific_date` is only available for fixed date reviews and requires `employee_responses_release_date`. |
+| `employee_responses_release_date` | `string` | No | Required when `employee_response_visibility` is `visibility_all_responses_on_specific_date`. |
+| `allowed_manager_roles` | `string[]` | No | Manager roles allowed to view the review. |
+| `employee_start_date` | `string` | No | The employee review start date. Required for fixed date reviews.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). When employees can start their review.&lt;/Callout&gt; |
+| `employee_end_date` | `string` | No | The employee review end date. Required for fixed date reviews.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). When the employee review window closes.&lt;/Callout&gt; |
+| `employee_lock_out_date` | `string` | No | The employee lock out date. Must be after the end date. Required for fixed date reviews.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). After this date employees can no longer edit.&lt;/Callout&gt; |
+| `reviewer_start_date` | `string` | No | The reviewer review start date. Required for fixed date reviews.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). When reviewers can start their reviews.&lt;/Callout&gt; |
+| `reviewer_end_date` | `string` | No | The reviewer review end date. Required for fixed date reviews.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). When the reviewer review window closes.&lt;/Callout&gt; |
+| `reviewer_lock_out_date` | `string` | No | The reviewer lock out date. Must be after the end date. Required for fixed date reviews.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). After this date reviewers can no longer edit.&lt;/Callout&gt; |
+| `pre_launch_reminder_days` | `number` | No | Days before launch to send a reminder. Minimum 1.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). Sets how far ahead of the start date the reminder is sent.&lt;/Callout&gt; |
+| `send_reminders_at` | `string` | No | The date reminders are sent.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). Sets one fixed calendar date for reminders.&lt;/Callout&gt; |
+| `reviewer_types` | `(primary_manager \| secondary_manager)[]` | No | Reviewer types. Defaults to `primary_manager` when omitted.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). Chooses which managers review each employee.&lt;/Callout&gt; |
+| `employee_period_months` | `number` | No | Months in the employee review period.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `false` (continuous reviews). Together with `employee_period_days`, sets the length of each employee review. Omitted values default to 0, and months and days cannot both be 0.&lt;/Callout&gt; |
+| `employee_period_days` | `number` | No | Days in the employee review period.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `false` (continuous reviews). Together with `employee_period_months`, sets the length of each employee review. Omitted values default to 0, and months and days cannot both be 0.&lt;/Callout&gt; |
+| `reviewer_period_months` | `number` | No | Months in the reviewer review period.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `false` (continuous reviews). Together with `reviewer_period_days`, sets the length of each reviewer review. Omitted values default to 0, and months and days cannot both be 0.&lt;/Callout&gt; |
+| `reviewer_period_days` | `number` | No | Days in the reviewer review period.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `false` (continuous reviews). Together with `reviewer_period_months`, sets the length of each reviewer review. Omitted values default to 0, and months and days cannot both be 0.&lt;/Callout&gt; |
+| `employee_lock_out_days` | `number` | No | Days after the period ends before employees are locked out.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `false` (continuous reviews). Relative equivalent of `employee_lock_out_date`: employees are locked out this many days after their period ends. Only applied when continuous review grace periods are enabled for the organisation.&lt;/Callout&gt; |
+| `manager_lock_out_days` | `number` | No | Days after the period ends before managers are locked out.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `false` (continuous reviews). Relative equivalent of `reviewer_lock_out_date`: managers are locked out this many days after their period ends. Only applied when continuous review grace periods are enabled for the organisation.&lt;/Callout&gt; |
+| `send_reminder_days` | `number` | No | Days before the period ends to send reminders.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `false` (continuous reviews). Reminders go out this many days before each period ends. Only applied when continuous review grace periods are enabled for the organisation.&lt;/Callout&gt; |
+| `member_ids` | `string[]` | No | IDs of the employees to include. |
+| `group_ids` | `string[]` | No | IDs of the teams whose members are included. |
+| `location_ids` | `string[]` | No | IDs of the locations whose members are included. |
+| `organisation_division_ids` | `string[]` | No | IDs of the divisions whose members are included. |
+| `exclude_pending_employees` | `boolean` | No | Exclude pending employees. Defaults to `false`. |
+| `fixed_date` | `boolean` | No | `true` (default) creates a fixed date review using the date fields. `false` creates a continuous review using the period fields. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`performanceReview.delete`
+
+Delete performance review.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.performanceReview.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', performance_review_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `performance_review_id` | `string` | Yes | The ID of the review period. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`performanceReview.get`
+
+Get performance review.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.performanceReview.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', performance_review_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `performance_review_id` | `string` | Yes | The ID of the review period. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: any | null,
+    title?: any | null,
+    fixed_date?: any | null,
+    archived?: any | null,
+    start_date?: any | null,
+    end_date?: any | null,
+    lock_out_date?: any | null,
+    reviewer_start_date?: any | null,
+    manager_end_date?: any | null,
+    manager_lock_out_date?: any | null,
+    employee_period_months?: any | null,
+    employee_period_days?: any | null,
+    manager_period_months?: any | null,
+    manager_period_days?: any | null,
+    templates?: any | null,
+    employee_completion?: any | null,
+    manager_completion?: any | null,
+    employee_completion_ratio?: any | null,
+    manager_completion_ratio?: any | null,
+    description?: string | null | null,
+    employee_response_visibility?: string | null | null,
+    employee_responses_release_date?: string | null | null,
+    publish_responses?: boolean | null,
+    primary_manager_enabled?: boolean | null,
+    secondary_manager_enabled?: boolean | null,
+    use_overall_score?: boolean | null,
+    use_weighted_questions?: boolean | null,
+    allowed_manager_roles?: string[] | null,
+    additional_viewer_member_ids?: string[] | null,
+    files?: {
+      file_id?: string | null,
+      filename?: string | null,
+      url?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`performanceReview.list`
+
+Performance Reviews. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.performanceReview.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `archived` | `boolean` | No | Filter by archived status. Omit to return both archived and active review periods. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      title?: string | null,
+      fixed_date?: boolean | null,
+      archived?: boolean | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      lock_out_date?: string | null | null,
+      reviewer_start_date?: string | null | null,
+      manager_end_date?: string | null | null,
+      manager_lock_out_date?: string | null | null,
+      employee_period_months?: number | null | null,
+      employee_period_days?: number | null | null,
+      manager_period_months?: number | null | null,
+      manager_period_days?: number | null | null,
+      templates?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      employee_completion?: string | null,
+      manager_completion?: string | null,
+      employee_completion_ratio?: string | null,
+      manager_completion_ratio?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByParticipants
+
+`performanceReview.listByParticipants`
+
+Participants. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.performanceReview.listByParticipants({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', performance_review_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `performance_review_id` | `string` | Yes | The ID of the review period. |
+| `page_index` | `any` | No | — |
+| `item_per_page` | `any` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      employee_id?: string | null,
+      employee_name?: string | null,
+      self_review_status?: string | null,
+      results_url?: string | null,
+      reviewers?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        status?: string | null
+      }[] | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: any | null,
+    total_pages?: any | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByResults
+
+`performanceReview.listByResults`
+
+Results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.performanceReview.listByResults({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', performance_review_id: 'ba967883-a3db-44a0-b807-bfac746599f7', employee_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `performance_review_id` | `string` | Yes | The ID of the review period. |
+| `employee_id` | `string` | Yes | The ID of the employee being reviewed. Use the `employee_id` returned by the participants endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    review_id?: string | null,
+    employee_id?: string | null,
+    employee_name?: string | null,
+    self_review_status?: string | null,
+    overall_score?: number | null | null,
+    questions?: {
+      title?: string | null,
+      question_type?: string | null,
+      employee_answer?: {
+        rating?: number | null | null,
+        explanation?: string | null | null
+      } | null,
+      reviewer_answers?: {
+        reviewer_id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        rating?: number | null | null,
+        explanation?: string | null | null
+      }[] | null
+    }[] | null,
+    template_ratings?: {
+      template_name?: string | null,
+      reviewer_id?: string | null | null,
+      type?: string | null,
+      overall_rating?: number | null | null
+    }[] | null,
+    next_steps?: {
+      id?: number | null,
+      item_type?: string | null,
+      item_id?: number | null,
+      name?: string | null | null,
+      created_at?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`performanceReview.update`
+
+Update performance review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.performanceReview.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	performance_review_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Annual Review 2026 (updated)',
+	employee_lock_out_date: '2026-08-20',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `performance_review_id` | `string` | Yes | The ID of the review period. |
+| `name` | `string` | No | The review title. |
+| `review_template_ids` | `string[]` | No | IDs of the review templates to use. |
+| `description` | `any` | No | — |
+| `file_ids` | `any` | No | — |
+| `publish_draft_responses_on_lock_out` | `any` | No | — |
+| `use_overall_score` | `any` | No | — |
+| `use_weighted_questions` | `any` | No | — |
+| `employee_response_visibility` | `any` | No | — |
+| `employee_responses_release_date` | `any` | No | — |
+| `allowed_manager_roles` | `any` | No | — |
+| `employee_start_date` | `string` | No | The employee review start date.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). When employees can start their review.&lt;/Callout&gt; |
+| `employee_end_date` | `string` | No | The employee review end date.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). When the employee review window closes.&lt;/Callout&gt; |
+| `employee_lock_out_date` | `string` | No | The employee lock out date. Must be after the end date.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). After this date employees can no longer edit.&lt;/Callout&gt; |
+| `reviewer_start_date` | `string` | No | The reviewer review start date.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). When reviewers can start their reviews.&lt;/Callout&gt; |
+| `reviewer_end_date` | `string` | No | The reviewer review end date.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). When the reviewer review window closes.&lt;/Callout&gt; |
+| `reviewer_lock_out_date` | `string` | No | The reviewer lock out date. Must be after the end date.&lt;Callout type="info" title="Note"&gt;Only used when `fixed_date` is `true` (fixed date reviews). After this date reviewers can no longer edit.&lt;/Callout&gt; |
+| `pre_launch_reminder_days` | `any` | No | — |
+| `send_reminders_at` | `any` | No | — |
+| `reviewer_types` | `any` | No | — |
+| `employee_period_months` | `any` | No | — |
+| `employee_period_days` | `any` | No | — |
+| `reviewer_period_months` | `any` | No | — |
+| `reviewer_period_days` | `any` | No | — |
+| `employee_lock_out_days` | `any` | No | — |
+| `manager_lock_out_days` | `any` | No | — |
+| `send_reminder_days` | `any` | No | — |
+| `archived` | `boolean` | No | `true` archives the review period, `false` unarchives it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

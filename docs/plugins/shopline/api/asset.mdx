@@ -1,0 +1,308 @@
+---
+title: "SHOPLINE API: Asset"
+sidebarTitle: "Asset"
+description: "SHOPLINE API reference for Asset: 5 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchCreateModifyAssetContent
+
+`asset.batchCreateModifyAssetContent`
+
+batch create or update asset file api Required access scope * `write_themes`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.asset.batchCreateModifyAssetContent({
+	theme_id: '5703943240925324252',
+	assets: [{ key: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `theme_id` | `string` | Yes | Theme id |
+| `assets` | `object[]` | Yes | File list |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  src?: string,
+  value?: string,
+  attachment?: string,
+  key: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assets?: {
+    size?: number | null,
+    theme_id?: string | null,
+    updated_at?: number | null,
+    checksum?: string | null,
+    content_type?: string | null,
+    created_at?: number | null,
+    key?: string | null,
+    public_url?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOrUpdateAThemeFile
+
+`asset.createOrUpdateAThemeFile`
+
+Create or update a specified theme asset file. If the file does not exist, a new one is created using the provided information. Required access scope * `write_themes`.
+
+**Risk:** `write`
+
+```ts
+await corsair.shopline.api.asset.createOrUpdateAThemeFile({
+	theme_id: '5703943240925324252',
+	asset: { key: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `theme_id` | `string` | Yes | The unique ID of the theme. |
+| `asset` | `object` | Yes | The theme asset file information to be created or modified. Specify one of the fields: `value`, `src`, `attachment`, or `source_key`. They cannot be used simultaneously or left all empty. |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  source_key?: string,
+  src?: string,
+  value?: string,
+  attachment?: string,
+  key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset?: {
+    key?: string | null,
+    public_url?: string | null,
+    size?: number | null,
+    theme_id?: string | null,
+    updated_at?: number | null,
+    checksum?: string | null,
+    content_type?: string | null,
+    created_at?: number | null
+  } | null,
+  check_errors?: {
+    filename?: string | null,
+    message?: string[] | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteThemeAsset
+
+`asset.deleteThemeAsset`
+
+delete-theme-asset. SHOPLINE applies this operation to the authenticated store. Required access scope * `write_themes`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shopline.api.asset.deleteThemeAsset({ theme_id: '5703943240925324252', asset_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `theme_id` | `string` | Yes | Theme id |
+| `asset_key` | `string` | Yes | File name |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAllFilesForATheme
+
+`asset.getAllFilesForATheme`
+
+Get all asset files for a theme using its unique ID. Required access scope * `read_themes`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.asset.getAllFilesForATheme({ theme_id: '5703943240925324252' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `theme_id` | `string` | Yes | The unique ID of the theme. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assets?: {
+    key?: string | null,
+    public_url?: string | null,
+    size?: number | null,
+    theme_id?: string | null,
+    updated_at?: number | null,
+    checksum?: string | null,
+    content_type?: string | null,
+    created_at?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDetailsForAThemeFile
+
+`asset.getDetailsForAThemeFile`
+
+Get details of a specified theme asset file. Required access scope * `read_themes`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.asset.getDetailsForAThemeFile({ theme_id: '5703943240925324252', asset_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `theme_id` | `string` | Yes | The unique ID of the theme. |
+| `asset_key` | `string` | Yes | The name of the theme asset file. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset?: {
+    theme_id?: string | null,
+    key?: string | null,
+    size?: number | null,
+    updated_at?: number | null,
+    value?: string | null,
+    checksum?: string | null,
+    content_type?: string | null,
+    created_at?: number | null,
+    public_url?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,243 @@
+---
+title: "Zoho Projects API: Blueprints"
+sidebarTitle: "Blueprints"
+description: "Zoho Projects API reference for Blueprints: 4 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## executeBlueprintTransition
+
+`blueprints.executeBlueprintTransition`
+
+Execute transition in a blueprint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.blueprints.executeBlueprintTransition({
+	portal_id: '123456789',
+	blueprint_id: '123456789',
+	transition_id: '123456789',
+	entity_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `blueprint_id` | `string` | Yes | Identifier of a blueprint. Obtained from the [Get Blueprints API](automation/blueprints#automation-blueprints-get_blueprints_list) - the "id" field in the response corresponds to blueprint_id. |
+| `transition_id` | `string` | Yes | Identifier of a transition. Obtained from the [Get Next Available Transitions API](automation/blueprints#automation-blueprints-get_next_transitions) - the "id" field in the response corresponds to transition_id. |
+| `entity_id` | `string` | Yes | Enter the entity ID |
+| `skip_bug_validation` | `boolean` | No | Specify whether to skip issue validation during transition execution. By default, a transition cannot be executed while the associated task has open issues. Accepted values: &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt; |
+| `field_values` | `object[]` | No | Enter the field values to update during the transition. |
+
+<AccordionGroup>
+<Accordion title="field_values full type">
+
+```text
+{
+  id: string,
+  value: string,
+  is_days?: boolean,
+  attachment_ids?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## getNextTransitions
+
+`blueprints.getNextTransitions`
+
+Retrieve actions that are set to execute after transition.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.blueprints.getNextTransitions({ portal_id: '123456789', entity_id: '123456789', module_name: 'Task' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `entity_id` | `string` | Yes | Enter the entity ID. |
+| `module_name` | `string` | Yes | Enter the module name. Accepted value: &lt;code&gt;Task&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## getTransitionDuringData
+
+`blueprints.getTransitionDuringData`
+
+Retrieve data of the action that is set to execute during the transition.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.blueprints.getTransitionDuringData({
+	portal_id: '123456789',
+	blueprint_id: '123456789',
+	transition_id: '123456789',
+	entity_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `blueprint_id` | `string` | Yes | Identifier of a blueprint. Obtained from the [Get Blueprints API](automation/blueprints#automation-blueprints-get_blueprints_list) - the "id" field in the response corresponds to blueprint_id. |
+| `transition_id` | `string` | Yes | Identifier of a transition. Obtained from the [Get Next Available Transitions API](automation/blueprints#automation-blueprints-get_next_transitions) - the "id" field in the response corresponds to transition_id. |
+| `entity_id` | `string` | Yes | Enter the entity ID. |
+| `skip_bug_validation` | `boolean` | No | Specify whether to skip issue validation during transition execution. By default, a transition cannot be executed while the associated task has open issues. Accepted values: &lt;code&gt;true&lt;/code&gt; or &lt;code&gt;false&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | Fields to fill in during the transition. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | null,
+  during_field_type?: string | null,
+  field_value?: {
+    id?: number | null,
+    value?: string | null
+  }[] | null,
+  is_mandatory?: boolean | null,
+  is_prefill_value?: boolean | null,
+  field_property?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`blueprints.list`
+
+Retrieve details of all blueprints from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.blueprints.list({ portal_id: '123456789', module_name: 'Task' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_name` | `string` | Yes | Enter the module name. Accepted value: &lt;code&gt;Task&lt;/code&gt; |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to display per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprints` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  is_enabled?: boolean | null,
+  sequence?: number | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  has_drafted?: boolean | null,
+  is_published?: boolean | null,
+  name?: string | null,
+  modified_by?: {
+    zpuid?: string | null,
+    full_name?: string | null,
+    name?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    is_client_user?: boolean | null,
+    first_name?: string | null,
+    email?: string | null
+  } | null,
+  id?: string | null,
+  created_by?: {
+    zpuid?: string | null,
+    full_name?: string | null,
+    name?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    is_client_user?: boolean | null,
+    first_name?: string | null,
+    email?: string | null
+  } | null,
+  layout_details?: {
+    layout_id?: string | null,
+    layout_name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

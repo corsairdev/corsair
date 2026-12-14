@@ -1,0 +1,620 @@
+---
+title: "Polar API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Polar API reference for Custom Fields: 5 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Create a custom field. Body: metadata, type (required), slug (required), name (required), organization_id, properties (required). Scope: custom_fields:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.customFields.create({
+	type: 'select',
+	slug: 'company_size',
+	name: 'Company size',
+	properties: {
+		options: [{ value: '1-10', label: '1 to 10' }, { value: '11-50', label: '11 to 50' }, { value: '51+', label: 'More than 50' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `type` | `text \| number \| date \| checkbox \| select` | Yes | — |
+| `slug` | `string` | Yes | Identifier of the custom field. It'll be used as key when storing the value. Must be unique across the organization.It can only contain ASCII letters, numbers and hyphens. |
+| `name` | `string` | Yes | Name of the custom field. |
+| `organization_id` | `string \| null` | No | The ID of the organization owning the custom field. **Required unless you use an organization token.** |
+| `properties` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  form_label?: string,
+  form_help_text?: string,
+  form_placeholder?: string,
+  textarea?: boolean,
+  min_length?: number,
+  max_length?: number
+} | {
+  form_label?: string,
+  form_help_text?: string,
+  form_placeholder?: string,
+  ge?: number,
+  le?: number
+} | {
+  form_label?: string,
+  form_help_text?: string,
+  form_placeholder?: string,
+  ge?: number,
+  le?: number
+} | {
+  form_label?: string,
+  form_help_text?: string,
+  form_placeholder?: string
+} | {
+  form_label?: string,
+  form_help_text?: string,
+  form_placeholder?: string,
+  options: {
+    value: string,
+    label: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    textarea?: boolean | null,
+    min_length?: number | null,
+    max_length?: number | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    ge?: number | null,
+    le?: number | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    ge?: number | null,
+    le?: number | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    options?: {
+      value?: string | null,
+      label?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Delete a custom field. Scope: custom_fields:write. The field disappears from checkouts and its answers from new orders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.customFields.delete({ id: '6d1c3e5a-7b9f-4a2d-8e0c-4f6b8d0a2c95' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The custom field ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Polar accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customFields.get`
+
+Get a custom field by ID. Returns created_at, modified_at, id, metadata, type, slug, name, organization_id, properties. Scope: custom_fields:read or custom_fields:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.customFields.get({ id: '6d1c3e5a-7b9f-4a2d-8e0c-4f6b8d0a2c95' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The custom field ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    textarea?: boolean | null,
+    min_length?: number | null,
+    max_length?: number | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    ge?: number | null,
+    le?: number | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    ge?: number | null,
+    le?: number | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    options?: {
+      value?: string | null,
+      label?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customFields.list`
+
+List custom fields. Filters: organization_id, query, type, sorting. Scope: custom_fields:read or custom_fields:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| string[] \| null` | No | Filter by organization ID. |
+| `query` | `string \| null` | No | Filter by custom field name or slug. |
+| `type` | `text \| number \| date \| checkbox \| select \| (text \| number \| date \| checkbox \| select)[] \| null` | No | Filter by custom field type. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+| `sorting` | `(created_at \| -created_at \| slug \| -slug \| name \| -name \| type \| -type)[] \| null` | No | Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      textarea?: boolean | null,
+      min_length?: number | null,
+      max_length?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      ge?: number | null,
+      le?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      ge?: number | null,
+      le?: number | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null
+    } | null
+  } | {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    type?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    organization_id?: string | null,
+    properties?: {
+      form_label?: string | null,
+      form_help_text?: string | null,
+      form_placeholder?: string | null,
+      options?: {
+        value?: string | null,
+        label?: string | null
+      }[] | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Update a custom field. Body: metadata, name, slug, type (required), properties. Scope: custom_fields:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.customFields.update({ id: '6d1c3e5a-7b9f-4a2d-8e0c-4f6b8d0a2c95', type: 'select', name: 'Team size' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The custom field ID. |
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `name` | `string \| null` | No | Name of the custom field. |
+| `slug` | `string \| null` | No | Identifier of the custom field. It'll be used as key when storing the value. Must be unique across the organization.It can only contain ASCII letters, numbers and hyphens. |
+| `type` | `text \| number \| date \| checkbox \| select` | Yes | — |
+| `properties` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  form_label?: string,
+  form_help_text?: string,
+  form_placeholder?: string,
+  textarea?: boolean,
+  min_length?: number,
+  max_length?: number
+} | {
+  form_label?: string,
+  form_help_text?: string,
+  form_placeholder?: string,
+  ge?: number,
+  le?: number
+} | null | {
+  form_label?: string,
+  form_help_text?: string,
+  form_placeholder?: string,
+  ge?: number,
+  le?: number
+} | null | {
+  form_label?: string,
+  form_help_text?: string,
+  form_placeholder?: string
+} | null | {
+  form_label?: string,
+  form_help_text?: string,
+  form_placeholder?: string,
+  options: {
+    value: string,
+    label: string
+  }[]
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    textarea?: boolean | null,
+    min_length?: number | null,
+    max_length?: number | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    ge?: number | null,
+    le?: number | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    ge?: number | null,
+    le?: number | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null
+  } | null
+} | {
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  type?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  properties?: {
+    form_label?: string | null,
+    form_help_text?: string | null,
+    form_placeholder?: string | null,
+    options?: {
+      value?: string | null,
+      label?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,64 @@
+---
+title: "Mezmo API: Export"
+sidebarTitle: "Export"
+description: "Mezmo API reference for Export: 1 `mezmo.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Mezmo API reference](/plugins/mezmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## v2
+
+`export.v2`
+
+Export log lines Requires the log:read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.mezmo.api.export.v2({
+	query: { from: '1704067200', to: '1704070800' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+Each response contains lines and a nullable pagination_id. A page is limited to 10,000 log lines. Reuse the initial filters unchanged on later requests and send the returned pagination_id until it is null. The example timestamps are Unix seconds; replace them with a range inside your account's retention window. The API reference also documents from=0 and to=0 as retention-boundary/current-time shortcuts.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  from: string,
+  to: string,
+  size?: string,
+  hosts?: string,
+  apps?: string,
+  levels?: string,
+  query?: string,
+  prefer?: head | tail,
+  pagination_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lines` | `Record<string, JsonValue>[]` | Yes | — |
+| `pagination_id` | `string \| null` | Yes | — |
+
+
+
+---
+

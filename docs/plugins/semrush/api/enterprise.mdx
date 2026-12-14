@@ -1,0 +1,504 @@
+---
+title: "Semrush API: Enterprise"
+sidebarTitle: "Enterprise"
+description: "Semrush API reference for Enterprise: 6 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAioProject
+
+`enterprise.getAioProject`
+
+Returns a single AIO project. Poll this endpoint to check aio_data_ready before you request project data from the other endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.enterprise.getAioProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace ID (UUID), as returned by the Get Workspaces endpoint. An unknown workspace_id returns a 404 error. |
+| `project_id` | `string` | Yes | AIO tracking project ID (UUID), as returned by the Get AIO Projects endpoint. The project must belong to the specified workspace; otherwise, the request returns a 404 error. |
+| `format` | `json` | No | Response format. Supported values: json, csv. Default: json. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  country?: string | null,
+  language?: string | null,
+  aio_data_ready?: boolean | null,
+  ai_platforms?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBrief
+
+`enterprise.getBrief`
+
+Returns a brief with its content guidelines, score targets, terms, competing pages from Google search results, and sources cited in AI responses. Use this guidance to write an article or brief a writer.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.enterprise.getBrief({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace ID (UUID), as returned by the Get Workspaces endpoint. |
+| `brief_id` | `number \| string` | Yes | Brief ID, as returned by the List Briefs endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  brief_id?: number | null,
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  workspace_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  brief_id?: number | null,
+  name?: string | null,
+  language?: string | null,
+  country?: string | null,
+  created_at?: string | null,
+  analysis_status?: string | null,
+  domain?: string | null,
+  keywords?: string[] | null,
+  prompts?: any[] | null,
+  content_guidelines?: {
+    main_topic?: string | null,
+    main_value_proposition?: string | null,
+    article_type?: string | null,
+    target_audience?: string | null,
+    tone_of_voice?: string | null,
+    search_intent?: string[] | null,
+    key_takeaways?: string[] | null,
+    questions?: string[] | null,
+    sub_topics?: string[] | null,
+    new_titles?: string[] | null,
+    proposed_structure?: {
+      name?: string | null,
+      sub_heading?: string[] | null
+    }[] | null
+  } | null,
+  scores?: {
+    seo_score_data?: {
+      seo_score_target?: number | null,
+      core_word_count_target?: number | null,
+      sentence_count_target?: number | null
+    } | null,
+    aio_score_data?: {
+      aio_score?: number | null
+    } | null
+  } | null,
+  terms?: {
+    must_have?: {
+      total?: number | null,
+      items?: {
+        term?: string | null,
+        type?: string | null,
+        target_count?: number | null,
+        status?: string | null,
+        is_heading?: boolean | null,
+        is_custom?: boolean | null
+      }[] | null
+    } | null,
+    good_to_have?: {
+      total?: number | null,
+      items?: {
+        term?: string | null,
+        type?: string | null,
+        target_count?: number | null,
+        status?: string | null,
+        is_heading?: boolean | null,
+        is_custom?: boolean | null
+      }[] | null
+    } | null
+  } | null,
+  serp_competitors?: {
+    keyword?: string | null,
+    competitor_list?: {
+      url?: string | null,
+      domain?: string | null,
+      position?: number | null
+    }[] | null
+  }[] | null,
+  sources?: {
+    url?: string | null,
+    domain?: string | null,
+    frequency?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAioProjects
+
+`enterprise.listAioProjects`
+
+Returns the AIO projects in a workspace. The id of each returned project is the project_id required by all other AIO endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.enterprise.listAioProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace ID (UUID), as returned by the Get Workspaces endpoint. An unknown workspace_id returns a 404 error. |
+| `order_by` | `string` | No | Field to sort the results by. |
+| `direction` | `string` | No | Sort direction. Supported values: ASC, DESC. |
+| `limit` | `number` | No | Number of results to return. Default: 100. Minimum: 1. Maximum: 10000. |
+| `offset` | `number` | No | Number of results to skip. The sum of offset and limit must not exceed 50000. |
+| `format` | `json` | No | Response format. Supported values: json, csv. Default: json. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  country?: string | null,
+  language?: string | null,
+  aio_data_ready?: boolean | null,
+  ai_platforms?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBriefs
+
+`enterprise.listBriefs`
+
+Returns the briefs in a workspace, newest first, with the analysis status of each brief. Use the list to find a brief to open or score. The list excludes legacy, canceled, and read-only briefs.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.enterprise.listBriefs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace ID (UUID), as returned by the Get Workspaces endpoint. |
+| `limit` | `number` | No | Number of briefs to return. Default: 100. Minimum: 1. Maximum: 500. Set to 0 to use the default. |
+| `offset` | `number` | No | Number of briefs to skip, starting with the newest. Default: 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  total_count?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  workspace_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  analysis_status?: string | null,
+  brief_id?: number | null,
+  country?: string | null,
+  created_at?: string | null,
+  domain?: string | null,
+  keywords?: string[] | null,
+  language?: string | null,
+  name?: string | null,
+  prompts?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkspaces
+
+`enterprise.listWorkspaces`
+
+Returns the workspaces available to the authenticated user. Call it first: the id of each returned workspace is the workspace_id required by all AIO endpoints, starting with Get AIO Projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.enterprise.listWorkspaces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_by` | `string` | No | Field to sort the results by. |
+| `direction` | `string` | No | Sort direction. Supported values: ASC, DESC. |
+| `limit` | `number` | No | Number of results to return. Default: 100. Minimum: 1. Maximum: 1000. |
+| `offset` | `number` | No | Number of results to skip. The sum of offset and limit must not exceed 50000. |
+| `format` | `json` | No | Response format. Supported values: json, csv. Default: json. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scoreBriefDraft
+
+`enterprise.scoreBriefDraft`
+
+Returns the overall, SEO, and AI SEO scores and term counts for an HTML draft scored against a brief. The results match what the editor shows for the same draft.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.enterprise.scoreBriefDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | Workspace ID (UUID), as returned by the Get Workspaces endpoint. |
+| `brief_id` | `number \| string` | Yes | Brief ID, as returned by the List Briefs endpoint. |
+| `title` | `string` | Yes | Page title as plain text (the content of the tag). Can be an empty string. An empty title fails the title check of the AI SEO structure score. Example: What does cap mean? |
+| `description` | `string` | Yes | Meta description of the page as plain text. Can be an empty string. An empty description fails the meta description check of the AI SEO structure score. |
+| `html` | `string` | Yes | Body of the draft as HTML. The AI SEO structure checks use HTML headings, lists, and paragraphs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null,
+  brief_id?: number | null,
+  workspace_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  total_score?: number | null,
+  seo_score_data?: {
+    seo_score?: number | null,
+    seo_score_target?: number | null,
+    keyword_coverage?: number | null,
+    relevancy_score?: number | null,
+    readability_score?: number | null,
+    spam_score?: number | null,
+    core_word_count?: number | null,
+    core_word_count_recommended?: number | null,
+    sentence_count?: number | null,
+    sentence_count_recommended?: number | null,
+    readability_supported?: boolean | null
+  } | null,
+  aio_score_data?: {
+    aio_score?: number | null,
+    question_score?: {
+      score?: number | null,
+      items?: {
+        text?: string | null,
+        covered?: boolean | null,
+        details?: string | null
+      }[] | null
+    } | null,
+    subtopics_score?: {
+      score?: number | null,
+      items?: {
+        text?: string | null,
+        covered?: boolean | null,
+        details?: string | null
+      }[] | null
+    } | null,
+    structure_score?: {
+      score?: number | null,
+      items?: {
+        text?: string | null,
+        covered?: boolean | null,
+        details?: string | null
+      }[] | null
+    } | null
+  } | null,
+  terms?: {
+    must_have?: {
+      passed?: number | null,
+      total?: number | null,
+      items?: {
+        term?: string | null,
+        type?: string | null,
+        text_count?: number | null,
+        target_count?: number | null,
+        status?: string | null,
+        is_heading?: boolean | null,
+        is_custom?: boolean | null
+      }[] | null
+    } | null,
+    good_to_have?: {
+      passed?: number | null,
+      total?: number | null,
+      items?: any[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

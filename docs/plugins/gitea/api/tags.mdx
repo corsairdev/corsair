@@ -1,0 +1,198 @@
+---
+title: "Gitea API: Tags"
+sidebarTitle: "Tags"
+description: "Gitea API reference for Tags: 4 `gitea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Create a new git tag in a repository
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.tags.create({ owner: 'ada', repo: 'website', tag_name: 'v1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `message` | `string` | No | The message to associate with the tag |
+| `tag_name` | `string` | Yes | The name of the tag to create |
+| `target` | `string` | No | The target commit SHA or branch name for the tag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The ID (SHA) of the tag |
+| `message` | `string \| null` | No | The message associated with the tag |
+| `name` | `string \| null` | No | The name of the tag |
+| `tarball_url` | `string \| null` | No | The URL to download the tarball archive |
+| `zipball_url` | `string \| null` | No | The URL to download the zipball archive |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  created?: string | null,
+  sha?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a repository's tag by name
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.tags.delete({ owner: 'ada', repo: 'website', tag: 'v1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `tag` | `string` | Yes | name of tag to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Get the tag of a repository by tag name
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.tags.get({ owner: 'ada', repo: 'website', tag: 'v1.0.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `tag` | `string` | Yes | name of tag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The ID (SHA) of the tag |
+| `message` | `string \| null` | No | The message associated with the tag |
+| `name` | `string \| null` | No | The name of the tag |
+| `tarball_url` | `string \| null` | No | The URL to download the tarball archive |
+| `zipball_url` | `string \| null` | No | The URL to download the zipball archive |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  created?: string | null,
+  sha?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List a repository's tags, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.tags.list({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results, default maximum page size is 50 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  commit?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  } | null,
+  id?: string | null,
+  message?: string | null,
+  name?: string | null,
+  tarball_url?: string | null,
+  zipball_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,3448 @@
+---
+title: "Maritime API: Agents"
+sidebarTitle: "Agents"
+description: "Maritime API reference for Agents: 93 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity
+
+`agents.activity`
+
+Get the stored events of the agent, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.activity({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `before` | `string` | No | Only entries strictly older than this ISO timestamp (pagination cursor). |
+| `type` | `trigger_fired \| llm_call \| tool_call \| lifecycle \| error \| outcome` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+| `nextBefore` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  timestamp?: string | null,
+  type?: string | null,
+  success?: boolean | null,
+  triggerType?: string | null | null,
+  toolName?: string | null | null,
+  llmModel?: string | null | null,
+  lifecyclePhase?: string | null | null,
+  errorClass?: string | null | null,
+  promptTokens?: number | null,
+  completionTokens?: number | null,
+  latencyMs?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## browserLiveView
+
+`agents.browserLiveView`
+
+Get a live view link to an agent's browser
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.browserLiveView({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `liveViewUrl` | `string \| null \| null` | No | — |
+| `sessionId` | `string \| null \| null` | No | — |
+| `startedAt` | `string \| null \| null` | No | — |
+| `reason` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## capabilities.change
+
+`agents.capabilities.change`
+
+Turn one of an agent's capabilities (browser, screen, email ...) on or off
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.capabilities.change({ agent_id: 'ag_3k9x2m7q', capability: 'identity', action: 'add' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `capability` | `identity \| browser` | Yes | — |
+| `action` | `add \| remove` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## capabilities.get
+
+`agents.capabilities.get`
+
+Get an agent's capabilities and whether each is on
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.capabilities.get({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## channels.get
+
+`agents.channels.get`
+
+Read gateway channels: from the live container when active, else from stored boot config
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.channels.get({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## channels.update
+
+`agents.channels.update`
+
+Update gateway channels
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.channels.update({
+	agent_id: 'ag_3k9x2m7q',
+	channels: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `channels` | `object` | Yes | — |
+| `auto_start` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## channels.validateTelegram
+
+`agents.channels.validateTelegram`
+
+Validate a BotFather token via Telegram getMe (no container required)
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.channels.validateTelegram({ agent_id: 'ag_3k9x2m7q', bot_token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `bot_token` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## chat.getTurn
+
+`agents.chat.getTurn`
+
+Get the caller's retained builtin result without submitting a new message
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.chat.getTurn({ agent_id: 'ag_3k9x2m7q', delivery_id: 'dlv_6m3q8z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `delivery_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery_id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `response` | `string \| null \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## chat.send
+
+`agents.chat.send`
+
+Send a message to an agent and wait for its reply; a sleeping agent wakes first
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.chat.send({ agent_id: 'ag_3k9x2m7q', message: 'Summarize today', conversation_id: 'customer-481:c_9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `idempotency_key` | `string` | No | Idempotency-Key header: a retry with the same key returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `chat_result` | `string` | No | X-Maritime-Chat-Result header. 'turns-v1' answers with a turn receipt (pending, reply or failure) instead of the legacy reply; read a pending turn with agents.chat.getTurn. |
+| `message` | `string` | Yes | — |
+| `conversation_id` | `string \| null` | No | — |
+| `context` | `Record<string, string> \| null` | No | String key-value pairs delivered to the agent's container with this message only, for example the sender's user id and a short-lived token for your own tools. Maritime does not store or log them and does not show them to the model. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`agents.create`
+
+Create an agent from a template (agentTemplates.list) and start deploying it; billed while it exists
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.agents.create({ name: 'support-agent', templateId: 'openclaw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `framework` | `string` | No | — |
+| `tier` | `string` | No | — |
+| `memMb` | `number \| null` | No | — |
+| `vcpus` | `number \| null` | No | — |
+| `idleTtlSeconds` | `number \| null` | No | — |
+| `diskGb` | `number \| null` | No | — |
+| `computeMinutesLimit` | `number \| null` | No | — |
+| `githubRepo` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `imageName` | `string \| null` | No | — |
+| `templateId` | `string \| null` | No | — |
+| `autoPair` | `boolean` | No | — |
+| `gatewayPassword` | `string \| null` | No | — |
+| `serverId` | `string \| null` | No | — |
+| `initialEnvVars` | `object[]` | No | — |
+| `useMaritimeLlm` | `boolean` | No | — |
+| `exposedPort` | `number \| null` | No | — |
+| `healthCheckPath` | `string \| null` | No | — |
+| `hasWebUi` | `boolean` | No | — |
+| `publicWeb` | `boolean` | No | — |
+| `desktop` | `boolean` | No | — |
+| `uploadS3Key` | `string \| null` | No | — |
+| `addOns` | `string[]` | No | — |
+| `network` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="initialEnvVars full type">
+
+```text
+{
+  key: string,
+  value: string,
+  isSecret?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `githubRepo` | `string \| null \| null` | No | — |
+| `autoPair` | `boolean \| null` | No | — |
+| `exposedPort` | `number \| null \| null` | No | — |
+| `healthCheckPath` | `string \| null \| null` | No | — |
+| `hasWebUi` | `boolean \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | — |
+| `publicPlay` | `boolean \| null` | No | — |
+| `publicWeb` | `boolean \| null` | No | — |
+| `publicUrl` | `string \| null \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `webUrl` | `string \| null \| null` | No | — |
+| `desktopEnabled` | `boolean \| null` | No | — |
+| `invocationCount` | `number \| null` | No | — |
+| `totalComputeSeconds` | `number \| null` | No | — |
+| `memMb` | `number \| null \| null` | No | — |
+| `vcpus` | `number \| null \| null` | No | — |
+| `idleTtlSeconds` | `number \| null \| null` | No | — |
+| `diskMb` | `number \| null \| null` | No | — |
+| `computeMinutesLimit` | `number \| null \| null` | No | — |
+| `sleepPolicy` | `string \| null` | No | — |
+| `lastStartedAt` | `string \| null \| null` | No | — |
+| `lastActiveAt` | `string \| null \| null` | No | — |
+| `statusChangedAt` | `string \| null \| null` | No | — |
+| `derivedImageTag` | `string \| null \| null` | No | — |
+| `imageName` | `string \| null \| null` | No | — |
+| `browserbaseConfigured` | `boolean \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `projectRole` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## createOwnerLink
+
+`agents.createOwnerLink`
+
+Mints the owner's 24-hour link to a private agent URL
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.createOwnerLink({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `expiresAt` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Delete an agent
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.delete({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## desktop.getMode
+
+`agents.desktop.getMode`
+
+Get whether an agent's desktop is driven by the agent or taken over by a person
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.desktop.getMode({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## desktop.takeover
+
+`agents.desktop.takeover`
+
+Take over or hand back an agent's desktop
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.desktop.takeover({ agent_id: 'ag_3k9x2m7q', mode: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `mode` | `string` | Yes | — |
+| `reason` | `string \| null` | No | — |
+| `success` | `boolean` | No | — |
+| `note` | `string \| null` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## desktop.updateConfig
+
+`agents.desktop.updateConfig`
+
+Turn the screen capability on/off for an existing agent (owner only)
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.desktop.updateConfig({ agent_id: 'ag_3k9x2m7q', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## diagnostic
+
+`agents.diagnostic`
+
+Get the current recognized issue for an errored agent, if any
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.diagnostic({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `deploymentId` | `string \| null \| null` | No | — |
+| `technicalDetails` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## duplicate
+
+`agents.duplicate`
+
+Create N new agents from this agent's definition (each billed while it exists)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.agents.duplicate({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `namePrefix` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| null` | No | — |
+| `created` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  instructions?: string | null | null,
+  externalId?: string | null | null,
+  framework?: string | null,
+  tier?: string | null,
+  status?: string | null,
+  githubRepo?: string | null | null,
+  autoPair?: boolean | null,
+  exposedPort?: number | null | null,
+  healthCheckPath?: string | null | null,
+  hasWebUi?: boolean | null,
+  templateId?: string | null | null,
+  publicPlay?: boolean | null,
+  publicWeb?: boolean | null,
+  publicUrl?: string | null | null,
+  visibility?: string | null,
+  webUrl?: string | null | null,
+  desktopEnabled?: boolean | null,
+  invocationCount?: number | null,
+  totalComputeSeconds?: number | null,
+  memMb?: number | null | null,
+  vcpus?: number | null | null,
+  idleTtlSeconds?: number | null | null,
+  diskMb?: number | null | null,
+  computeMinutesLimit?: number | null | null,
+  sleepPolicy?: string | null,
+  lastStartedAt?: string | null | null,
+  lastActiveAt?: string | null | null,
+  statusChangedAt?: string | null | null,
+  derivedImageTag?: string | null | null,
+  imageName?: string | null | null,
+  browserbaseConfigured?: boolean | null,
+  projectId?: string | null | null,
+  projectRole?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## env.create
+
+`agents.env.create`
+
+Create or replace one environment variable of an agent
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.env.create({ agent_id: 'ag_3k9x2m7q', key: 'OPENAI_API_KEY', value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+| `isSecret` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agentId` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `isSecret` | `boolean \| null` | No | — |
+| `warning` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## env.delete
+
+`agents.env.delete`
+
+Delete one environment variable of an agent
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.env.delete({ agent_id: 'ag_3k9x2m7q', key: 'OPENAI_API_KEY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## env.list
+
+`agents.env.list`
+
+List an agent's environment variables (secret values masked)
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.env.list({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null,
+  key?: string | null,
+  value?: string | null,
+  isSecret?: boolean | null,
+  warning?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## env.update
+
+`agents.env.update`
+
+Update one environment variable of an agent
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.env.update({ agent_id: 'ag_3k9x2m7q', key: 'OPENAI_API_KEY', value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+| `isSecret` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agentId` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `isSecret` | `boolean \| null` | No | — |
+| `warning` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## exec.cancel
+
+`agents.exec.cancel`
+
+Cancel a running execution; answers with its final result
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.exec.cancel({ agent_id: 'ag_3k9x2m7q', execution_id: 'exe_4n8r2v' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `execution_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## exec.get
+
+`agents.exec.get`
+
+Get an execution started with agents.exec.run: status, exit code and output
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.exec.get({ agent_id: 'ag_3k9x2m7q', execution_id: 'exe_4n8r2v' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `execution_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## exec.run
+
+`agents.exec.run`
+
+Run a shell command in an agent's machine, attached (waits) or detached (returns an execution id)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.exec.run({
+	agent_id: 'ag_3k9x2m7q',
+	command: ['printf', 'hello\\n'],
+	timeout: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `command` | `string \| string[]` | Yes | A shell string, or an array of arguments the server shell-quotes. |
+| `detached` | `boolean` | No | true answers 202 at once with an executionId (read it with agents.exec.get); false (default) waits. |
+| `timeout` | `number` | No | Execution limit in seconds. Default 60 attached, 3,600 detached. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## files.delete
+
+`agents.files.delete`
+
+Delete a file or directory (recursive) within the agent's persistent volume
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.files.delete({ agent_id: 'ag_3k9x2m7q', path: '/data/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## files.download
+
+`agents.files.download`
+
+Download a file from an agent's machine by absolute path (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.files.download({ agent_id: 'ag_3k9x2m7q', path: '/data/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## files.list
+
+`agents.files.list`
+
+List a directory inside the agent's container (file browser)
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.files.list({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `path` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## files.mkdir
+
+`agents.files.mkdir`
+
+Create a directory (mkdir -p) inside the agent's persistent volume
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.files.mkdir({ agent_id: 'ag_3k9x2m7q', path: '/data/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `path` | `string` | Yes | Absolute path of the new directory. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## files.move
+
+`agents.files.move`
+
+Rename or move a file/directory within the agent's persistent volume
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.files.move({ agent_id: 'ag_3k9x2m7q', from: '/data/notes.md', to: '/data/notes.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `from` | `string` | Yes | Absolute source path. |
+| `to` | `string` | Yes | Absolute destination path; 409 if it exists. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## files.upload
+
+`agents.files.upload`
+
+Upload a file to an agent's disk (dest_dir) or as a chat attachment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.files.upload({
+	agent_id: 'ag_3k9x2m7q',
+	file: { base64: 'aGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.md', contentType: 'text/markdown' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `message` | `string \| null` | No | — |
+| `dest_dir` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## files.write
+
+`agents.files.write`
+
+Write text content to a file inside the agent container (workspace editor)
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.files.write({ agent_id: 'ag_3k9x2m7q', path: '/data/notes.md', content: 'hello from Corsair' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `path` | `string` | Yes | Absolute path on the agent's volume (the root files.list reports). |
+| `content` | `string` | Yes | UTF-8 text to write. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`agents.get`
+
+Get one agent: status, template, size, URLs and end user
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.get({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `githubRepo` | `string \| null \| null` | No | — |
+| `autoPair` | `boolean \| null` | No | — |
+| `exposedPort` | `number \| null \| null` | No | — |
+| `healthCheckPath` | `string \| null \| null` | No | — |
+| `hasWebUi` | `boolean \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | — |
+| `publicPlay` | `boolean \| null` | No | — |
+| `publicWeb` | `boolean \| null` | No | — |
+| `publicUrl` | `string \| null \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `webUrl` | `string \| null \| null` | No | — |
+| `desktopEnabled` | `boolean \| null` | No | — |
+| `invocationCount` | `number \| null` | No | — |
+| `totalComputeSeconds` | `number \| null` | No | — |
+| `memMb` | `number \| null \| null` | No | — |
+| `vcpus` | `number \| null \| null` | No | — |
+| `idleTtlSeconds` | `number \| null \| null` | No | — |
+| `diskMb` | `number \| null \| null` | No | — |
+| `computeMinutesLimit` | `number \| null \| null` | No | — |
+| `sleepPolicy` | `string \| null` | No | — |
+| `lastStartedAt` | `string \| null \| null` | No | — |
+| `lastActiveAt` | `string \| null \| null` | No | — |
+| `statusChangedAt` | `string \| null \| null` | No | — |
+| `derivedImageTag` | `string \| null \| null` | No | — |
+| `imageName` | `string \| null \| null` | No | — |
+| `browserbaseConfigured` | `boolean \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `projectRole` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## getStopOperation
+
+`agents.getStopOperation`
+
+Get the progress of a graceful agent stop
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.getStopOperation({ agent_id: 'ag_3k9x2m7q', operation_id: 'op_3x7k2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | Names the finite operation kinds in the Fleet API. |
+| `state` | `string \| null` | No | Names operation states, including immutable terminal outcomes. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `deadline_at` | `string \| null` | No | — |
+| `agent_id` | `string \| null \| null` | No | — |
+| `queue_reason` | `string \| null \| null` | No | — |
+| `result` | `object \| null` | No | Contains immutable resource references produced by a successful workflow. |
+| `error` | `object \| null` | No | Contains a content-free error supplied by the workflow owner. |
+| `targets` | `object[] \| null` | No | — |
+| `outcome` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  agent_id?: string | null | null,
+  snapshot_id?: string | null | null,
+  delivery_id?: string | null | null,
+  deletion_report_id?: string | null | null,
+  boot_id?: string | null | null,
+  drain_outcome?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  type?: string | null,
+  title?: string | null,
+  status?: number | null,
+  code?: string | null,
+  detail?: string | null,
+  request_id?: string | null,
+  retryable?: boolean | null,
+  violations?: {
+    field?: string | null,
+    reason?: string | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  agent_id?: string | null,
+  state?: string | null,
+  error?: {
+    type?: string | null,
+    title?: string | null,
+    status?: number | null,
+    code?: string | null,
+    detail?: string | null,
+    request_id?: string | null,
+    retryable?: boolean | null,
+    violations?: {
+      field?: string | null,
+      reason?: string | null
+    }[] | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## gmail.connect
+
+`agents.gmail.connect`
+
+Inject Gmail credentials into the running agent container
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.gmail.connect({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## gmail.disconnect
+
+`agents.gmail.disconnect`
+
+Disconnect Gmail: remove credentials, clean container, delete trigger
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.gmail.disconnect({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## gmail.enable
+
+`agents.gmail.enable`
+
+Enable Gmail for an agent (older name of agents.gmail.connect)
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.gmail.enable({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## gmail.status
+
+`agents.gmail.status`
+
+Check whether Gmail is connected for this agent
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.gmail.status({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## hermes.pairings.allow
+
+`agents.hermes.pairings.allow`
+
+Pre-approve a contact by identity
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.hermes.pairings.allow({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## hermes.pairings.approve
+
+`agents.hermes.pairings.approve`
+
+Approve a one-time pairing code the contact relayed
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.hermes.pairings.approve({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## hermes.pairings.list
+
+`agents.hermes.pairings.list`
+
+Pending pairing requests + approved contacts across all platforms
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.hermes.pairings.list({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## hermes.pairings.revoke
+
+`agents.hermes.pairings.revoke`
+
+Remove a contact from the approved list
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.hermes.pairings.revoke({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## inkboxIdentity
+
+`agents.inkboxIdentity`
+
+Get the Inkbox identity info (phone number, email) for an agent
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.inkboxIdentity({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## invoke
+
+`agents.invoke`
+
+Post a payload to an agent's invoke URL; it is delivered in the background, waking the agent
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.invoke({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `token` | `string` | No | The agent's invoke token (agents.webhookToken.get). Calls without one still work for now but are being phased out. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`agents.list`
+
+List your agents
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Filter by exact agent name |
+| `externalId` | `string` | No | Filter by caller-supplied external id (exact match) |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listServers
+
+`agents.listServers`
+
+Get active servers for server selection during deploy
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.listServers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## llm.calls
+
+`agents.llm.calls`
+
+Get the metered LLM calls of the agent with tokens and cost, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.llm.calls({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `before` | `string` | No | Only entries strictly older than this ISO timestamp (pagination cursor). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calls` | `object[] \| null` | No | — |
+| `nextBefore` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="calls full type">
+
+```text
+{
+  id?: string | null,
+  timestamp?: string | null,
+  model?: string | null,
+  promptTokens?: number | null,
+  cachedTokens?: number | null,
+  completionTokens?: number | null,
+  reasoningTokens?: number | null,
+  costCents?: number | null,
+  upstreamRequestId?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## llm.deleteSpendLimit
+
+`agents.llm.deleteSpendLimit`
+
+Removes the agent's own limit, so the agent follows the account default
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.llm.deleteSpendLimit({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## llm.getSpendLimit
+
+`agents.llm.getSpendLimit`
+
+Get the limit that applies to the agent and its spend this month
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.llm.getSpendLimit({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthlyLimitCents` | `number \| null \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `spentThisMonthCents` | `number \| null` | No | — |
+| `limitReached` | `boolean \| null` | No | — |
+| `periodStart` | `string \| null` | No | — |
+| `periodEnd` | `string \| null` | No | — |
+
+
+
+---
+
+## llm.reset
+
+`agents.llm.reset`
+
+Replace the agent's OpenAI key with a Maritime proxy token and set the base URL
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.llm.reset({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## llm.setSpendLimit
+
+`agents.llm.setSpendLimit`
+
+Sets the agent's own monthly limit
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.llm.setSpendLimit({ agent_id: 'ag_3k9x2m7q', monthlyLimitCents: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `monthlyLimitCents` | `number \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthlyLimitCents` | `number \| null \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `spentThisMonthCents` | `number \| null` | No | — |
+| `limitReached` | `boolean \| null` | No | — |
+| `periodStart` | `string \| null` | No | — |
+| `periodEnd` | `string \| null` | No | — |
+
+
+
+---
+
+## llm.status
+
+`agents.llm.status`
+
+Check whether the agent is using the Maritime LLM proxy or a custom key
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.llm.status({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## logs
+
+`agents.logs`
+
+Read an agent's logs, newest first, filtered by level
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.logs({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `level` | `string` | No | — |
+| `before` | `string` | No | Only entries strictly older than this ISO timestamp (pagination cursor). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null,
+  level?: string | null,
+  message?: string | null,
+  timestamp?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## maritimeTelegram.connect
+
+`agents.maritimeTelegram.connect`
+
+Issue a one-tap deep link the user opens in Telegram
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.maritimeTelegram.connect({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## maritimeTelegram.disconnect
+
+`agents.maritimeTelegram.disconnect`
+
+Remove this agent's binding to the shared Maritime bot
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.maritimeTelegram.disconnect({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## maritimeTelegram.status
+
+`agents.maritimeTelegram.status`
+
+Get current binding state: not_connected | pending | bound
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.maritimeTelegram.status({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## reloadEnv
+
+`agents.reloadEnv`
+
+Applies saved environment variables, starting a parked Agent when necessary
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.reloadEnv({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `githubRepo` | `string \| null \| null` | No | — |
+| `autoPair` | `boolean \| null` | No | — |
+| `exposedPort` | `number \| null \| null` | No | — |
+| `healthCheckPath` | `string \| null \| null` | No | — |
+| `hasWebUi` | `boolean \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | — |
+| `publicPlay` | `boolean \| null` | No | — |
+| `publicWeb` | `boolean \| null` | No | — |
+| `publicUrl` | `string \| null \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `webUrl` | `string \| null \| null` | No | — |
+| `desktopEnabled` | `boolean \| null` | No | — |
+| `invocationCount` | `number \| null` | No | — |
+| `totalComputeSeconds` | `number \| null` | No | — |
+| `memMb` | `number \| null \| null` | No | — |
+| `vcpus` | `number \| null \| null` | No | — |
+| `idleTtlSeconds` | `number \| null \| null` | No | — |
+| `diskMb` | `number \| null \| null` | No | — |
+| `computeMinutesLimit` | `number \| null \| null` | No | — |
+| `sleepPolicy` | `string \| null` | No | — |
+| `lastStartedAt` | `string \| null \| null` | No | — |
+| `lastActiveAt` | `string \| null \| null` | No | — |
+| `statusChangedAt` | `string \| null \| null` | No | — |
+| `derivedImageTag` | `string \| null \| null` | No | — |
+| `imageName` | `string \| null \| null` | No | — |
+| `browserbaseConfigured` | `boolean \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `projectRole` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## resetToUpstream
+
+`agents.resetToUpstream`
+
+Requests a fresh upstream root while preserving the assigned /data volume
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.resetToUpstream({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `githubRepo` | `string \| null \| null` | No | — |
+| `autoPair` | `boolean \| null` | No | — |
+| `exposedPort` | `number \| null \| null` | No | — |
+| `healthCheckPath` | `string \| null \| null` | No | — |
+| `hasWebUi` | `boolean \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | — |
+| `publicPlay` | `boolean \| null` | No | — |
+| `publicWeb` | `boolean \| null` | No | — |
+| `publicUrl` | `string \| null \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `webUrl` | `string \| null \| null` | No | — |
+| `desktopEnabled` | `boolean \| null` | No | — |
+| `invocationCount` | `number \| null` | No | — |
+| `totalComputeSeconds` | `number \| null` | No | — |
+| `memMb` | `number \| null \| null` | No | — |
+| `vcpus` | `number \| null \| null` | No | — |
+| `idleTtlSeconds` | `number \| null \| null` | No | — |
+| `diskMb` | `number \| null \| null` | No | — |
+| `computeMinutesLimit` | `number \| null \| null` | No | — |
+| `sleepPolicy` | `string \| null` | No | — |
+| `lastStartedAt` | `string \| null \| null` | No | — |
+| `lastActiveAt` | `string \| null \| null` | No | — |
+| `statusChangedAt` | `string \| null \| null` | No | — |
+| `derivedImageTag` | `string \| null \| null` | No | — |
+| `imageName` | `string \| null \| null` | No | — |
+| `browserbaseConfigured` | `boolean \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `projectRole` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## resize
+
+`agents.resize`
+
+Change an agent's RAM / SSD allocation or always-on state
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.agents.resize({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `mem_mb` | `number \| null` | No | — |
+| `disk_gb` | `number \| null` | No | — |
+| `always_on` | `boolean \| null` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## restart
+
+`agents.restart`
+
+Get the Agent after the configured restart operation completes
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.agents.restart({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `githubRepo` | `string \| null \| null` | No | — |
+| `autoPair` | `boolean \| null` | No | — |
+| `exposedPort` | `number \| null \| null` | No | — |
+| `healthCheckPath` | `string \| null \| null` | No | — |
+| `hasWebUi` | `boolean \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | — |
+| `publicPlay` | `boolean \| null` | No | — |
+| `publicWeb` | `boolean \| null` | No | — |
+| `publicUrl` | `string \| null \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `webUrl` | `string \| null \| null` | No | — |
+| `desktopEnabled` | `boolean \| null` | No | — |
+| `invocationCount` | `number \| null` | No | — |
+| `totalComputeSeconds` | `number \| null` | No | — |
+| `memMb` | `number \| null \| null` | No | — |
+| `vcpus` | `number \| null \| null` | No | — |
+| `idleTtlSeconds` | `number \| null \| null` | No | — |
+| `diskMb` | `number \| null \| null` | No | — |
+| `computeMinutesLimit` | `number \| null \| null` | No | — |
+| `sleepPolicy` | `string \| null` | No | — |
+| `lastStartedAt` | `string \| null \| null` | No | — |
+| `lastActiveAt` | `string \| null \| null` | No | — |
+| `statusChangedAt` | `string \| null \| null` | No | — |
+| `derivedImageTag` | `string \| null \| null` | No | — |
+| `imageName` | `string \| null \| null` | No | — |
+| `browserbaseConfigured` | `boolean \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `projectRole` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## setVisibility
+
+`agents.setVisibility`
+
+Sets who may open the agent URL: ``private`` or ``public``
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.setVisibility({ agent_id: 'ag_3k9x2m7q', visibility: 'private' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `visibility` | `private \| public` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `githubRepo` | `string \| null \| null` | No | — |
+| `autoPair` | `boolean \| null` | No | — |
+| `exposedPort` | `number \| null \| null` | No | — |
+| `healthCheckPath` | `string \| null \| null` | No | — |
+| `hasWebUi` | `boolean \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | — |
+| `publicPlay` | `boolean \| null` | No | — |
+| `publicWeb` | `boolean \| null` | No | — |
+| `publicUrl` | `string \| null \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `webUrl` | `string \| null \| null` | No | — |
+| `desktopEnabled` | `boolean \| null` | No | — |
+| `invocationCount` | `number \| null` | No | — |
+| `totalComputeSeconds` | `number \| null` | No | — |
+| `memMb` | `number \| null \| null` | No | — |
+| `vcpus` | `number \| null \| null` | No | — |
+| `idleTtlSeconds` | `number \| null \| null` | No | — |
+| `diskMb` | `number \| null \| null` | No | — |
+| `computeMinutesLimit` | `number \| null \| null` | No | — |
+| `sleepPolicy` | `string \| null` | No | — |
+| `lastStartedAt` | `string \| null \| null` | No | — |
+| `lastActiveAt` | `string \| null \| null` | No | — |
+| `statusChangedAt` | `string \| null \| null` | No | — |
+| `derivedImageTag` | `string \| null \| null` | No | — |
+| `imageName` | `string \| null \| null` | No | — |
+| `browserbaseConfigured` | `boolean \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `projectRole` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## shareLinks.create
+
+`agents.shareLinks.create`
+
+Mints a shared link
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.shareLinks.create({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `ttlSeconds` | `number \| null` | No | — |
+| `endUserExternalId` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `expiresAt` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## shareLinks.list
+
+`agents.shareLinks.list`
+
+Lists the agent's live links without their secrets
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.shareLinks.list({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  endUserExternalId?: string | null | null,
+  expiresAt?: string | null | null,
+  createdAt?: string | null,
+  lastUsedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shareLinks.revoke
+
+`agents.shareLinks.revoke`
+
+Revokes one link
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.shareLinks.revoke({ agent_id: 'ag_3k9x2m7q', link_id: 'lnk_7t3n6w' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `link_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## shareLinks.revokeForEndUser
+
+`agents.shareLinks.revokeForEndUser`
+
+Revokes every live link of the agent bound to the end user and returns the count
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.shareLinks.revokeForEndUser({ agent_id: 'ag_3k9x2m7q', endUserExternalId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `endUserExternalId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revoked` | `number \| null` | No | — |
+
+
+
+---
+
+## signedWebhook.delete
+
+`agents.signedWebhook.delete`
+
+Removes the agent's signed webhook address
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.signedWebhook.delete({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## signedWebhook.get
+
+`agents.signedWebhook.get`
+
+Get the agent's signed webhook address
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.signedWebhook.get({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| null` | No | — |
+| `scheme` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## signedWebhook.set
+
+`agents.signedWebhook.set`
+
+Sets the agent's one signed webhook address
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.signedWebhook.set({
+	agent_id: 'ag_3k9x2m7q',
+	path: '/data/notes.md',
+	scheme: 'spectrum_v0',
+	secret: 'examplexxxxxxxxx',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `scheme` | `spectrum_v0` | Yes | — |
+| `secret` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| null` | No | — |
+| `scheme` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## skills.delete
+
+`agents.skills.delete`
+
+Remove an installed skill (workspace or managed dir) and drop its lines from the dependency manifest
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.skills.delete({ agent_id: 'ag_3k9x2m7q', skill_name: 'web-search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `skill_name` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## skills.export
+
+`agents.skills.export`
+
+Download an installed skill as a .tar.gz: the other half of upload
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.skills.export({ agent_id: 'ag_3k9x2m7q', skill_name: 'web-search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `skill_name` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## skills.install
+
+`agents.skills.install`
+
+Install a skill from ClawHub on an agent
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.skills.install({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `git` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `force` | `boolean` | No | — |
+| `env` | `Record<string, string> \| null` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## skills.list
+
+`agents.skills.list`
+
+Enumerate OpenClaw skills available in this agent's runtime
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.skills.list({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## skills.search
+
+`agents.skills.search`
+
+Search the framework's community registry server-side: ClawHub (clawhub.ai) for openclaw-family agents, skills.sh for hermes-family
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.skills.search({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `q` | `string` | No | ClawHub search query (empty returns nothing) |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## skills.setAllowlist
+
+`agents.skills.setAllowlist`
+
+Set the per-agent skill toggle state inside the running container
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.skills.setAllowlist({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `allowlist` | `string[] \| null` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## skills.setEnv
+
+`agents.skills.setEnv`
+
+Upsert env vars for skills that gate on them (NOTION_API_KEY, GOOGLE_PLACES_API_KEY, …) and trigger a container restart so the agent's gateway picks them up
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.skills.setEnv({
+	agent_id: 'ag_3k9x2m7q',
+	env: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `env` | `Record<string, string>` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## skills.upload
+
+`agents.skills.upload`
+
+Install a CUSTOM skill from an uploaded archive, then run the same just-works pipeline as /skills/install (env apply, binary auto-resolve, final-state report)
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.skills.upload({ agent_id: 'ag_3k9x2m7q', archiveBase64: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `archiveBase64` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `env` | `Record<string, string> \| null` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## sleep
+
+`agents.sleep`
+
+Put an agent to sleep now (it wakes on the next message, webhook or trigger)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.sleep({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `githubRepo` | `string \| null \| null` | No | — |
+| `autoPair` | `boolean \| null` | No | — |
+| `exposedPort` | `number \| null \| null` | No | — |
+| `healthCheckPath` | `string \| null \| null` | No | — |
+| `hasWebUi` | `boolean \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | — |
+| `publicPlay` | `boolean \| null` | No | — |
+| `publicWeb` | `boolean \| null` | No | — |
+| `publicUrl` | `string \| null \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `webUrl` | `string \| null \| null` | No | — |
+| `desktopEnabled` | `boolean \| null` | No | — |
+| `invocationCount` | `number \| null` | No | — |
+| `totalComputeSeconds` | `number \| null` | No | — |
+| `memMb` | `number \| null \| null` | No | — |
+| `vcpus` | `number \| null \| null` | No | — |
+| `idleTtlSeconds` | `number \| null \| null` | No | — |
+| `diskMb` | `number \| null \| null` | No | — |
+| `computeMinutesLimit` | `number \| null \| null` | No | — |
+| `sleepPolicy` | `string \| null` | No | — |
+| `lastStartedAt` | `string \| null \| null` | No | — |
+| `lastActiveAt` | `string \| null \| null` | No | — |
+| `statusChangedAt` | `string \| null \| null` | No | — |
+| `derivedImageTag` | `string \| null \| null` | No | — |
+| `imageName` | `string \| null \| null` | No | — |
+| `browserbaseConfigured` | `boolean \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `projectRole` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## start
+
+`agents.start`
+
+Start a stopped agent (billed while it runs)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maritime.api.agents.start({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `githubRepo` | `string \| null \| null` | No | — |
+| `autoPair` | `boolean \| null` | No | — |
+| `exposedPort` | `number \| null \| null` | No | — |
+| `healthCheckPath` | `string \| null \| null` | No | — |
+| `hasWebUi` | `boolean \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | — |
+| `publicPlay` | `boolean \| null` | No | — |
+| `publicWeb` | `boolean \| null` | No | — |
+| `publicUrl` | `string \| null \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `webUrl` | `string \| null \| null` | No | — |
+| `desktopEnabled` | `boolean \| null` | No | — |
+| `invocationCount` | `number \| null` | No | — |
+| `totalComputeSeconds` | `number \| null` | No | — |
+| `memMb` | `number \| null \| null` | No | — |
+| `vcpus` | `number \| null \| null` | No | — |
+| `idleTtlSeconds` | `number \| null \| null` | No | — |
+| `diskMb` | `number \| null \| null` | No | — |
+| `computeMinutesLimit` | `number \| null \| null` | No | — |
+| `sleepPolicy` | `string \| null` | No | — |
+| `lastStartedAt` | `string \| null \| null` | No | — |
+| `lastActiveAt` | `string \| null \| null` | No | — |
+| `statusChangedAt` | `string \| null \| null` | No | — |
+| `derivedImageTag` | `string \| null \| null` | No | — |
+| `imageName` | `string \| null \| null` | No | — |
+| `browserbaseConfigured` | `boolean \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `projectRole` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## stats
+
+`agents.stats`
+
+Get an agent's CPU, memory and disk use
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.stats({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## stop
+
+`agents.stop`
+
+Stops immediately or accepts a graceful stop for the Agent's current boot
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.stop({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `idempotency_key` | `string` | No | Idempotency-Key header: a retry with the same key returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `drain_timeout_seconds` | `number` | No | — |
+| `force` | `boolean` | No | — |
+| `deadline_at` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  instructions?: string | null | null,
+  externalId?: string | null | null,
+  framework?: string | null,
+  tier?: string | null,
+  status?: string | null,
+  githubRepo?: string | null | null,
+  autoPair?: boolean | null,
+  exposedPort?: number | null | null,
+  healthCheckPath?: string | null | null,
+  hasWebUi?: boolean | null,
+  templateId?: string | null | null,
+  publicPlay?: boolean | null,
+  publicWeb?: boolean | null,
+  publicUrl?: string | null | null,
+  visibility?: string | null,
+  webUrl?: string | null | null,
+  desktopEnabled?: boolean | null,
+  invocationCount?: number | null,
+  totalComputeSeconds?: number | null,
+  memMb?: number | null | null,
+  vcpus?: number | null | null,
+  idleTtlSeconds?: number | null | null,
+  diskMb?: number | null | null,
+  computeMinutesLimit?: number | null | null,
+  sleepPolicy?: string | null,
+  lastStartedAt?: string | null | null,
+  lastActiveAt?: string | null | null,
+  statusChangedAt?: string | null | null,
+  derivedImageTag?: string | null | null,
+  imageName?: string | null | null,
+  browserbaseConfigured?: boolean | null,
+  projectId?: string | null | null,
+  projectRole?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | {
+  id?: string | null,
+  kind?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deadline_at?: string | null,
+  agent_id?: string | null | null,
+  queue_reason?: string | null | null,
+  result?: {
+    agent_id?: string | null | null,
+    snapshot_id?: string | null | null,
+    delivery_id?: string | null | null,
+    deletion_report_id?: string | null | null,
+    boot_id?: string | null | null,
+    drain_outcome?: string | null | null
+  } | null | null,
+  error?: {
+    type?: string | null,
+    title?: string | null,
+    status?: number | null,
+    code?: string | null,
+    detail?: string | null,
+    request_id?: string | null,
+    retryable?: boolean | null,
+    violations?: {
+      field?: string | null,
+      reason?: string | null
+    }[] | null | null
+  } | null | null,
+  targets?: {
+    agent_id?: string | null,
+    state?: string | null,
+    error?: {
+      type?: string | null,
+      title?: string | null,
+      status?: number | null,
+      code?: string | null,
+      detail?: string | null,
+      request_id?: string | null,
+      retryable?: boolean | null,
+      violations?: {
+        field?: string | null,
+        reason?: string | null
+      }[] | null | null
+    } | null | null
+  }[] | null | null,
+  outcome?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## triggers.create
+
+`agents.triggers.create`
+
+Create a trigger that wakes an agent on a schedule or event
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.triggers.create({ agent_id: 'ag_3k9x2m7q', type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `config` | `object` | No | — |
+| `enabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agentId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggers.delete
+
+`agents.triggers.delete`
+
+Delete one of an agent's triggers
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.triggers.delete({ agent_id: 'ag_3k9x2m7q', trigger_id: 'trg_6b1m9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `trigger_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maritime accepted the call; it answered with no body. |
+
+
+
+---
+
+## triggers.list
+
+`agents.triggers.list`
+
+List an agent's triggers
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.triggers.list({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agentId?: string | null,
+  type?: string | null,
+  config?: {
+  } | null,
+  enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## triggers.update
+
+`agents.triggers.update`
+
+Update one of an agent's triggers
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.triggers.update({ agent_id: 'ag_3k9x2m7q', trigger_id: 'trg_6b1m9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `trigger_id` | `string` | Yes | — |
+| `config` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agentId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agents.update`
+
+Update agent metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.update({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `instructions` | `string \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `githubRepo` | `string \| null` | No | — |
+| `autoPair` | `boolean \| null` | No | — |
+| `exposedPort` | `number \| null` | No | — |
+| `healthCheckPath` | `string \| null` | No | — |
+| `hasWebUi` | `boolean \| null` | No | — |
+| `publicPlay` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `githubRepo` | `string \| null \| null` | No | — |
+| `autoPair` | `boolean \| null` | No | — |
+| `exposedPort` | `number \| null \| null` | No | — |
+| `healthCheckPath` | `string \| null \| null` | No | — |
+| `hasWebUi` | `boolean \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | — |
+| `publicPlay` | `boolean \| null` | No | — |
+| `publicWeb` | `boolean \| null` | No | — |
+| `publicUrl` | `string \| null \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `webUrl` | `string \| null \| null` | No | — |
+| `desktopEnabled` | `boolean \| null` | No | — |
+| `invocationCount` | `number \| null` | No | — |
+| `totalComputeSeconds` | `number \| null` | No | — |
+| `memMb` | `number \| null \| null` | No | — |
+| `vcpus` | `number \| null \| null` | No | — |
+| `idleTtlSeconds` | `number \| null \| null` | No | — |
+| `diskMb` | `number \| null \| null` | No | — |
+| `computeMinutesLimit` | `number \| null \| null` | No | — |
+| `sleepPolicy` | `string \| null` | No | — |
+| `lastStartedAt` | `string \| null \| null` | No | — |
+| `lastActiveAt` | `string \| null \| null` | No | — |
+| `statusChangedAt` | `string \| null \| null` | No | — |
+| `derivedImageTag` | `string \| null \| null` | No | — |
+| `imageName` | `string \| null \| null` | No | — |
+| `browserbaseConfigured` | `boolean \| null` | No | — |
+| `projectId` | `string \| null \| null` | No | — |
+| `projectRole` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## webhookToken.get
+
+`agents.webhookToken.get`
+
+Get the invoke token for an agent you own, plus a ready-to-use URL
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.webhookToken.get({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## webhookToken.rotate
+
+`agents.webhookToken.rotate`
+
+Replaces the agent's invoke token with a new stored secret
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maritime.api.agents.webhookToken.rotate({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## whatsapp.cancel
+
+`agents.whatsapp.cancel`
+
+Cancel the WhatsApp linking that agents.whatsapp.start began
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.whatsapp.cancel({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## whatsapp.log
+
+`agents.whatsapp.log`
+
+Get the last ~4KB of helper stdout/stderr for debugging
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.whatsapp.log({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## whatsapp.pairings.approve
+
+`agents.whatsapp.pairings.approve`
+
+Approve a WhatsApp contact asking to talk to an agent, by pairing code
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.whatsapp.pairings.approve({ agent_id: 'ag_3k9x2m7q', code: 'ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## whatsapp.pairings.deny
+
+`agents.whatsapp.pairings.deny`
+
+Deny a WhatsApp contact asking to talk to an agent, by pairing code
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.whatsapp.pairings.deny({ agent_id: 'ag_3k9x2m7q', code: 'ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## whatsapp.pairings.list
+
+`agents.whatsapp.pairings.list`
+
+Get the WhatsApp pending pairing list + current allowlist
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.whatsapp.pairings.list({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## whatsapp.start
+
+`agents.whatsapp.start`
+
+Start linking a WhatsApp number to an agent (returns the QR or pairing step)
+
+**Risk:** `write`
+
+```ts
+await corsair.maritime.api.agents.whatsapp.start({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## whatsapp.status
+
+`agents.whatsapp.status`
+
+Get the state of an agent's WhatsApp link
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.agents.whatsapp.status({ agent_id: 'ag_3k9x2m7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+

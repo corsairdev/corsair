@@ -1,0 +1,1576 @@
+---
+title: "Zoho Billing API: Invoices"
+sidebarTitle: "Invoices"
+description: "Zoho Billing API reference for Invoices: 17 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachmentTo
+
+`invoices.addAttachmentTo`
+
+Add attachment to an invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.invoices.addAttachmentTo({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `can_send_in_mail` | `boolean` | No | True to send the attachment with the invoice when emailed. |
+| `attachment` | `string \| object \| custom` | No | The file to be attached.Allowed Extensions: &lt;code&gt;gif&lt;/code&gt;, &lt;code&gt;png&lt;/code&gt;, &lt;code&gt;jpeg&lt;/code&gt;, &lt;code&gt;jpg&lt;/code&gt;, &lt;code&gt;bmp&lt;/code&gt; and &lt;code&gt;pdf&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## addUsageChargesTo
+
+`invoices.addUsageChargesTo`
+
+Add items to a pending invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.invoices.addUsageChargesTo({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `invoice_items` | `object[]` | No | The list of items which are all included in the invoice. Each item object will have &lt;code&gt;item_id&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;code&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt;, &lt;code&gt;quantity&lt;/code&gt; and &lt;code&gt;item_total&lt;/code&gt;. description: Small description about the Invoice item. example: "Charges for this duration (from 16-April-2016 to 8-June-2016)" |
+
+<AccordionGroup>
+<Accordion title="invoice_items full type">
+
+```text
+{
+  code?: string,
+  product_id?: string,
+  name?: string,
+  description?: string,
+  price?: number,
+  quantity?: number,
+  tax_id?: string,
+  tax_exemption_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoice_id?: string | null,
+  number?: string | null,
+  status?: string | null,
+  invoice_date?: string | null,
+  due_date?: string | null,
+  payment_expected_date?: string | null,
+  ach_payment_initiated?: boolean | null,
+  transaction_type?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  invoice_items?: {
+    item_id?: string | null,
+    name?: string | null,
+    description?: any | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    code?: string | null,
+    price?: string | null,
+    quantity?: number | null,
+    discount_amount?: number | null,
+    item_total?: number | null,
+    tax_id?: string | null,
+    product_type?: string | null,
+    hsn_or_sac?: string | null,
+    tax_exemption_id?: string | null,
+    tax_exemption_code?: string | null
+  }[] | null,
+  coupons?: {
+    coupon_code?: string | null,
+    coupon_name?: string | null,
+    discount_amount?: number | null
+  }[] | null,
+  credits?: {
+    creditnote_id?: string | null,
+    creditnotes_number?: string | null,
+    credited_date?: string | null,
+    credited_amount?: string | null
+  }[] | null,
+  total?: number | null,
+  payment_made?: number | null,
+  balance?: number | null,
+  credits_applied?: number | null,
+  write_off_amount?: number | null,
+  payments?: {
+    payment_id?: string | null,
+    payment_mode?: string | null,
+    invoice_payment_id?: string | null,
+    gateway_transaction_id?: string | null,
+    description?: string | null,
+    date?: string | null,
+    reference_number?: string | null,
+    amount?: number | null,
+    bank_charges?: number | null,
+    exchange_rate?: number | null
+  }[] | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  invoice_url?: string | null,
+  billing_address?: {
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  comments?: {
+    comment_id?: string | null,
+    description?: any | null,
+    commented_by_id?: string | null,
+    commented_by?: string | null,
+    comment_type?: string | null,
+    date?: any | null,
+    time?: string | null,
+    operation_type?: string | null,
+    transaction_id?: string | null,
+    transaction_type?: any | null
+  }[] | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applyCreditsTo
+
+`invoices.applyCreditsTo`
+
+Apply Multiple Credits to Invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.invoices.applyCreditsTo({
+	invoice_id: '460000000026049',
+	apply_creditnotes: [{ creditnote_id: '460000000026049', amount_applied: 1 }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `apply_creditnotes` | `object[]` | Yes | List of creditnotes applied to the object. |
+
+<AccordionGroup>
+<Accordion title="apply_creditnotes full type">
+
+```text
+{
+  creditnote_id: string,
+  amount_applied: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `apply_creditnotes` | `object[] \| null` | No | List of creditnotes applied to the object. |
+
+<AccordionGroup>
+<Accordion title="apply_creditnotes full type">
+
+```text
+{
+  creditnotes_invoice_id?: string | null,
+  creditnote_id?: string | null,
+  invoice_id?: string | null,
+  amount_applied?: number | null,
+  date?: string | null,
+  date_formatted?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelWriteOff
+
+`invoices.cancelWriteOff`
+
+Cancel write off in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.invoices.cancelWriteOff({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## collectPayment
+
+`invoices.collectPayment`
+
+Collect charge via bank account / credit card.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.invoices.collectPayment({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `account_id` | `string` | No | Unique ID of the bank account. If you are collecting charge via credit card, use &lt;code&gt;card_id&lt;/code&gt; (Card ID of the card associated with the transaction) |
+| `card_id` | `string` | No | Card ID of the card associated with the transaction. If you are collecting charge via bank account, use &lt;code&gt;account_id&lt;/code&gt; (Unique ID of the bank account) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  payment_id?: string | null,
+  payment_mode?: string | null,
+  amount?: number | null,
+  amount_refunded?: number | null,
+  bank_charges?: number | null,
+  date?: string | null,
+  status?: string | null,
+  reference_number?: string | null,
+  due_date?: string | null,
+  amount_due?: number | null,
+  description?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  autotransaction?: {
+    autotransaction_id?: string | null,
+    payment_gateway?: string | null,
+    gateway_transaction_id?: string | null,
+    gateway_error_message?: string | null,
+    account_id?: string | null
+  } | null,
+  invoices?: {
+    invoice_id?: string | null,
+    invoice_number?: string | null,
+    date?: any | null,
+    invoice_amount?: number | null,
+    amount_applied?: number | null,
+    balance_amount?: number | null
+  }[] | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    label?: string | null,
+    data_type?: string | null
+  }[] | null,
+  created_time?: string | null,
+  updated_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## convertToOpen
+
+`invoices.convertToOpen`
+
+Convert to open in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.invoices.convertToOpen({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Create an invoice in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.invoices.create({
+	customer_id: '460000000026049',
+	invoice_items: [{ product_id: '3888833000000114027' }],
+	date: '2026-04-09',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `send` | `boolean` | No | Send the invoice to the contact person(s) associated with the invoice. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt;. |
+| `ignore_auto_number_generation` | `boolean` | No | Ignore auto invoice number generation for this invoice. This mandates the invoice number. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt; |
+| `customer_id` | `string` | Yes | Customer ID of the customer to whom the invoice is raised. |
+| `currency_id` | `string` | No | Currency ID of the currency |
+| `contactpersons` | `object[]` | No | The IDs of the contact person associated with the contact. |
+| `invoice_number` | `string` | No | Unique ID (starts with INV) of an invoice. |
+| `reference_number` | `string` | No | Reference number of the invoice for which payment is made. |
+| `place_of_supply` | `string` | No | Place where the goods/services are supplied to. (If not given, &lt;code&gt;place of contact&lt;/code&gt; given for the contact will be taken) |
+| `vat_treatment` | `string` | No | (Optional) VAT treatment for the invoices. VAT treatment denotes the location of the customer, if the customer resides in UK then the VAT treatment is &lt;code&gt;uk&lt;/code&gt;. If the customer is in an EU country & VAT registered, you are resides in Northen Ireland and selling Goods then his VAT treatment is &lt;code&gt;eu_vat_registered&lt;/code&gt;, if he resides outside of the UK then his VAT treatment is &lt;code&gt;overseas&lt;/code&gt; (For Pre Brexit, this can be split as &lt;code&gt;eu_vat_registered&lt;/code&gt;, &lt;code&gt;eu_vat_not_registered&lt;/code&gt; and &lt;code&gt;non_eu&lt;/code&gt;). |
+| `gst_treatment` | `string` | No | Choose whether the contact is GST registered/unregistered/consumer/overseas. Allowed values are &lt;code&gt; business_gst &lt;/code&gt; , &lt;code&gt; business_none &lt;/code&gt; , &lt;code&gt; overseas &lt;/code&gt; , &lt;code&gt; consumer &lt;/code&gt;. |
+| `tax_treatment` | `string` | No | VAT treatment for the Estimate.Allowed Values:&lt;/br&gt;&lt;code&gt;home_country_mexico&lt;/code&gt;,&lt;code&gt;border_region_mexico&lt;/code&gt;,&lt;code&gt;non_mexico&lt;/code&gt; supported only for &lt;b&gt;MX&lt;/b&gt;. |
+| `cfdi_usage` | `string` | No | Choose CFDI Usage. Allowed values:&lt;/br&gt;&lt;code&gt;acquisition_of_merchandise&lt;/code&gt;, &lt;code&gt;return_discount_bonus&lt;/code&gt;, &lt;code&gt;general_expense&lt;/code&gt;, &lt;code&gt;buildings&lt;/code&gt;, &lt;code&gt;furniture_office_equipment&lt;/code&gt;, &lt;code&gt;transport_equipment&lt;/code&gt;, &lt;code&gt;computer_equipmentdye_molds_tools&lt;/code&gt;, &lt;code&gt;telephone_communication&lt;/code&gt;, &lt;code&gt;satellite_communication&lt;/code&gt;, &lt;code&gt;other_machinery_equipment&lt;/code&gt;, &lt;code&gt;hospital_expense&lt;/code&gt;, &lt;code&gt;medical_expense_disability&lt;/code&gt;, &lt;code&gt;funeral_expense&lt;/code&gt;, &lt;code&gt;donation&lt;/code&gt;, &lt;code&gt;interest_mortage_loans&lt;/code&gt;, &lt;code&gt;contribution_sar&lt;/code&gt;, &lt;code&gt;medical_expense_insurance_pormium&lt;/code&gt;, &lt;code&gt;school_transportation_expense&lt;/code&gt;, &lt;code&gt;deposit_saving_account&lt;/code&gt;, &lt;code&gt;payment_educational_service&lt;/code&gt;, &lt;code&gt;no_tax_effect&lt;/code&gt;, &lt;code&gt;payment&lt;/code&gt;, &lt;code&gt;payroll&lt;/code&gt;. |
+| `gst_no` | `string` | No | 15 digit GST identification number of the customer. |
+| `shipping_gst_no` | `string` | No | GSTIN of the shipping party, when it differs from the billed customer. Used for e-Way Bill and e-Invoice compliance. Max-length [15]. |
+| `shipping_trader_name` | `string` | No | Trade name of the shipping party, when it differs from the billed customer. Used for e-Way Bill and e-Invoice compliance. Max-length [100]. |
+| `shipping_legal_name` | `string` | No | Legal name of the shipping party, when it differs from the billed customer. Used for e-Invoice compliance. Max-length [100]. |
+| `shipping_address` | `object` | No | Customer's shipping address object. It contains &lt;code&gt;street&lt;/code&gt;, &lt;code&gt;city&lt;/code&gt;, &lt;code&gt;state&lt;/code&gt;,&lt;code&gt;zip&lt;/code&gt; and &lt;code&gt;country&lt;/code&gt;. |
+| `template_id` | `string` | No | ID of the pdf template associated with the invoice. |
+| `date` | `string` | Yes | Date on which the invoice is paid. |
+| `payment_terms` | `number` | No | Payment terms in days e.g. 15, 30, 60. Invoice due date will be calculated based on this. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `payment_terms_label` | `string` | No | Used to override the default payment terms label. Default value for 15 days is "Net 15 Days". &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `due_date` | `string` | No | Date on which the invoice is due. If the invoice is not fully paid on or before this date, the status of the invoice will be changed to &lt;code&gt;overdue&lt;/code&gt;. If the invoice is only partially paid, its status will be &lt;code&gt;partially_paid&lt;/code&gt;. |
+| `discount` | `number` | No | Discount applied to the invoice. It can be either in % or in amount like 10% or 200.For percentage discounts, the value should include the % symbol (e.g., 10%).For example, on Rs.1000, a 10% discount results in Rs.900, while a flat Rs.200 discount results in Rs.800. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `is_discount_before_tax` | `boolean` | No | Check if discount is exclusive of tax |
+| `discount_type` | `string` | No | Type of discount. Allowed values: &lt;code&gt;entity_level&lt;/code&gt; and &lt;code&gt;item_level&lt;/code&gt;. |
+| `is_inclusive_tax` | `boolean` | No | To check if discount is inclusive of tax |
+| `exchange_rate` | `number` | No | Exchange-Rate for the currency. |
+| `invoiced_estimate_id` | `string` | No | ID of the invoice from which the invoice is created. |
+| `salesperson_name` | `string` | No | Name of the sales person associated with the invoice for offline payments. |
+| `custom_fields` | `object[]` | No | Custom fields for an invoice. |
+| `project_id` | `string` | No | Unique ID of the projet associated to an invoice |
+| `invoice_items` | `object[]` | Yes | Line items of an invoice. |
+| `payment_options` | `object` | No | Payment options available for payment |
+| `allow_partial_payments` | `boolean` | No | Boolean to check if partial payments are allowed for the contact |
+| `custom_body` | `string` | No | Customized email content |
+| `custom_subject` | `string` | No | Customized Subject line |
+| `notes` | `string` | No | The notes added below expressing gratitude or for conveying some information. |
+| `terms` | `string` | No | The terms added below expressing gratitude or for conveying some information. |
+| `shipping_charge` | `string` | No | Shipping charges applied to the invoice. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `adjustment` | `number` | No | Adjustments made to the invoice. |
+| `adjustment_description` | `string` | No | Customize the adjustment description. E.g. Rounding off. |
+| `reason` | `string` | No | Reason for updating a sent invoice. |
+| `tax_authority_id` | `string` | No | ID of the tax authority. Tax authority depends on the location of the customer. For example, if the customer is located in NY, then the tax authority is NY tax authority. |
+| `tax_exemption_id` | `string` | No | Unique Tax Exemption ID if you dont want to associate a tax to the plan. |
+| `avatax_use_code` | `string` | No | Used to group like customers for exemption purposes. It is a custom value that links customers to a tax rule. Select from Avalara [standard codes][1] or enter a custom code. &lt;code&gt;Maximum length [25]&lt;/code&gt; |
+| `avatax_tax_code` | `string` | No | A tax code is a unique label used to group Items (products, services, or charges) together. &lt;code&gt;Maximum length [25]&lt;/code&gt; |
+| `avatax_exempt_no` | `string` | No | Exemption certificate number of the customer. &lt;code&gt;Maximum length [25]&lt;/code&gt; |
+| `billing_address_id` | `string` | No | Unique identifier of the billing address to be used for this invoice. If omitted, the customer's default billing address will be used. |
+| `shipping_address_id` | `string` | No | Unique identifier of the shipping address to be used for this invoice. If omitted, the customer's default shipping address will be used. |
+
+<AccordionGroup>
+<Accordion title="contactpersons full type">
+
+```text
+{
+  contactperson_id?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  street?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  fax?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="invoice_items full type">
+
+```text
+{
+  product_id: string,
+  project_id?: string,
+  time_entry_ids?: string[],
+  expense_id?: string,
+  name?: string,
+  product_type?: string,
+  hsn_or_sac?: string,
+  sat_item_key_code?: string,
+  unitkey_code?: string,
+  description?: string,
+  item_order?: number,
+  price?: string,
+  rate?: number,
+  quantity?: number,
+  unit?: string,
+  discount?: number,
+  tax_id?: string,
+  tds_tax_id?: string,
+  tax_exemption_id?: string,
+  avatax_use_code?: string,
+  avatax_exempt_no?: string,
+  tax_name?: string,
+  tax_type?: string,
+  tax_percentage?: number,
+  item_total?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_gateways?: {
+    configured?: boolean,
+    additional_field1?: string,
+    gateway_name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoice_id?: string | null,
+  ach_payment_initiated?: boolean | null,
+  invoice_number?: string | null,
+  is_pre_gst?: boolean | null,
+  place_of_supply?: string | null,
+  gst_no?: string | null,
+  shipping_gst_no?: string | null,
+  shipping_trader_name?: string | null,
+  shipping_legal_name?: string | null,
+  gst_treatment?: string | null,
+  tax_treatment?: string | null,
+  cfdi_usage?: string | null,
+  vat_treatment?: string | null,
+  vat_reg_no?: string | null,
+  date?: string | null,
+  status?: string | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  due_date?: string | null,
+  payment_expected_date?: string | null,
+  last_payment_date?: string | null,
+  reference_number?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  contactpersons?: {
+    contactperson_id?: number | null
+  }[] | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  discount?: number | null,
+  is_discount_before_tax?: boolean | null,
+  discount_type?: string | null,
+  is_inclusive_tax?: boolean | null,
+  is_viewed_by_client?: boolean | null,
+  has_attachment?: any | null,
+  client_viewed_time?: string | null,
+  invoice_items?: {
+    item_id?: string | null,
+    product_id?: string | null,
+    project_id?: string | null,
+    project_name?: string | null,
+    time_entry_ids?: string[] | null,
+    item_type?: string | null,
+    product_type?: string | null,
+    expense_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    item_order?: number | null,
+    bcy_rate?: number | null,
+    price?: string | null,
+    quantity?: number | null,
+    unit?: string | null,
+    discount_amount?: number | null,
+    discount?: number | null,
+    tax_id?: string | null,
+    tds_tax_id?: string | null,
+    tax_name?: string | null,
+    tax_type?: string | null,
+    tax_percentage?: number | null,
+    item_total?: number | null,
+    sat_item_key_code?: string | null,
+    unitkey_code?: string | null
+  }[] | null,
+  shipping_charge?: string | null,
+  adjustment?: number | null,
+  adjustment_description?: string | null,
+  sub_total?: number | null,
+  tax_total?: number | null,
+  total?: number | null,
+  taxes?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  payment_reminder_enabled?: boolean | null,
+  payment_made?: number | null,
+  credits_applied?: number | null,
+  tax_amount_withheld?: number | null,
+  balance?: number | null,
+  write_off_amount?: number | null,
+  allow_partial_payments?: boolean | null,
+  price_precision?: number | null,
+  payment_options?: {
+    payment_gateways?: {
+      configured?: boolean | null,
+      additional_field1?: string | null,
+      gateway_name?: string | null
+    }[] | null
+  } | null,
+  is_emailed?: boolean | null,
+  reminders_sent?: number | null,
+  last_reminder_sent_date?: string | null,
+  billing_address?: {
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  notes?: string | null,
+  terms?: string | null,
+  custom_fields?: string[] | null,
+  template_id?: string | null,
+  template_name?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  attachment_name?: string | null,
+  can_send_in_mail?: any | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  invoice_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Delete an invoice in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.invoices.delete({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteLineItemFrom
+
+`invoices.deleteLineItemFrom`
+
+Delete items from a pending invoice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.invoices.deleteLineItemFrom({ invoice_id: '460000000026049', item_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `item_id` | `string` | Yes | Unique identifier of the item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## email
+
+`invoices.email`
+
+Email an invoice in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.invoices.email({
+	invoice_id: '460000000026049',
+	to_mail_ids: ['patricia@zylker.com'],
+	subject: 'Zylker Orders',
+	body: 'Approved for the next release.',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `attachments` | `string \| object \| custom` | No | File attachments to be included with the email. |
+| `send_attachment` | `boolean` | No | Send the invoice PDF as an attachment in the email. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt;. |
+| `send_customer_statement` | `boolean` | No | Send the customer statement along with the invoice email. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt;. |
+| `to_mail_ids` | `string[]` | Yes | The email IDs to which the invoice is to be mailed. |
+| `cc_mail_ids` | `string[]` | No | The email IDs that have to be copied when the credit note is to be mailed. |
+| `subject` | `string` | Yes | The subject of the email. |
+| `body` | `string` | Yes | The body of the email. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Retrieve an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.invoices.get({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `print` | `boolean` | No | Export the invoice as a PDF. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoice_id?: string | null,
+  number?: string | null,
+  status?: string | null,
+  invoice_date?: string | null,
+  due_date?: string | null,
+  payment_expected_date?: string | null,
+  ach_payment_initiated?: boolean | null,
+  transaction_type?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  invoice_items?: {
+    item_id?: string | null,
+    product_id?: string | null,
+    name?: string | null,
+    description?: any | null,
+    code?: string | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    price?: string | null,
+    quantity?: number | null,
+    discount_amount?: number | null,
+    item_total?: number | null,
+    tax_id?: string | null,
+    tax_exemption_id?: string | null,
+    tax_exemption_code?: string | null
+  }[] | null,
+  coupons?: {
+    coupon_code?: string | null,
+    coupon_name?: string | null,
+    discount_amount?: number | null
+  }[] | null,
+  credits?: {
+    creditnote_id?: string | null,
+    creditnotes_number?: string | null,
+    credited_date?: string | null,
+    credited_amount?: string | null
+  }[] | null,
+  total?: number | null,
+  payment_made?: number | null,
+  balance?: number | null,
+  credits_applied?: number | null,
+  write_off_amount?: number | null,
+  payments?: {
+    payment_id?: string | null,
+    payment_mode?: string | null,
+    invoice_payment_id?: string | null,
+    amount_refunded?: number | null,
+    gateway_transaction_id?: string | null,
+    description?: string | null,
+    date?: string | null,
+    reference_number?: string | null,
+    amount?: number | null,
+    bank_charges?: number | null,
+    exchange_rate?: number | null,
+    autotransaction?: {
+      autotransaction_id?: string | null,
+      payment_gateway?: string | null,
+      gateway_transaction_id?: string | null,
+      gateway_error_message?: string | null,
+      account_id?: string | null
+    } | null
+  }[] | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  invoice_url?: string | null,
+  billing_address?: {
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_gst_no?: string | null,
+  shipping_trader_name?: string | null,
+  shipping_legal_name?: string | null,
+  comments?: {
+    comment_id?: string | null,
+    description?: any | null,
+    commented_by_id?: string | null,
+    commented_by?: string | null,
+    comment_type?: string | null,
+    date?: any | null,
+    time?: string | null,
+    operation_type?: string | null,
+    transaction_id?: string | null,
+    transaction_type?: any | null
+  }[] | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  can_send_in_mail?: any | null,
+  documents?: {
+    file_name?: any | null,
+    file_type?: any | null,
+    file_size?: any | null,
+    file_size_formatted?: any | null,
+    document_id?: any | null,
+    attachment_order?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List all invoices in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.invoices.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `filter_by` | `Status.All \| Status.Sent \| Status.Draft \| Status.OverDue \| Status.Paid \| Status.Void \| Status.Unpaid \| Status.PartiallyPaid \| Status.Viewed \| Status.AvalaraSyncFailed \| Status.TaxAutomationFailed \| Status.WriteOff \| Status.Pending \| Status.Pushed \| Status.YetToBePushed \| Status.Failed \| Status.CancelInitiated \| Status.SLPDExceeded \| InvoiceDate.ThisMonth \| InvoiceDate.PreviousMonth \| ExceptionList \| ACHPaymentInitiated` | No | Filter invoices by status or date. Allowed Values: &lt;code&gt;Status.All&lt;/code&gt;, &lt;code&gt;Status.Sent&lt;/code&gt;, &lt;code&gt;Status.Draft&lt;/code&gt;, &lt;code&gt;Status.OverDue&lt;/code&gt;, &lt;code&gt;Status.Paid&lt;/code&gt;, &lt;code&gt;Status.Void&lt;/code&gt;, &lt;code&gt;Status.Unpaid&lt;/code&gt;, &lt;code&gt;Status.PartiallyPaid&lt;/code&gt;, &lt;code&gt;Status.Viewed&lt;/code&gt;, &lt;code&gt;Status.AvalaraSyncFailed&lt;/code&gt;, &lt;code&gt;Status.WriteOff&lt;/code&gt;, &lt;code&gt;Status.Pending&lt;/code&gt;, &lt;code&gt;Status.Pushed&lt;/code&gt;, &lt;code&gt;Status.YetToBePushed&lt;/code&gt;, &lt;code&gt;Status.Failed&lt;/code&gt;, &lt;code&gt;Status.CancelInitiated&lt;/code&gt;, &lt;code&gt;InvoiceDate.ThisMonth&lt;/code&gt;, &lt;code&gt;InvoiceDate.PreviousMonth&lt;/code&gt;. |
+| `customer_id` | `string` | No | Search invoices by customer ID. |
+| `status` | `string` | No | Search invoices by status. Filters invoices based on their current state. Allowed values: &lt;code&gt;draft&lt;/code&gt;, &lt;code&gt;pending_approval&lt;/code&gt;, &lt;code&gt;approved&lt;/code&gt;, &lt;code&gt;sent&lt;/code&gt;, &lt;code&gt;paid&lt;/code&gt;, &lt;code&gt;overdue&lt;/code&gt;, &lt;code&gt;void&lt;/code&gt;, &lt;code&gt;partially_paid&lt;/code&gt;, &lt;code&gt;viewed&lt;/code&gt;, &lt;code&gt;unpaid&lt;/code&gt;, &lt;code&gt;pending&lt;/code&gt;, &lt;code&gt;written_off&lt;/code&gt;, &lt;code&gt;signed&lt;/code&gt;, &lt;code&gt;pending_signature&lt;/code&gt; and &lt;code&gt;rejected&lt;/code&gt;. |
+| `date` | `string` | No | Filter invoices for an exact invoice date. Use yyyy-mm-dd format. |
+| `date_start` | `string` | No | Filter invoices with an invoice date on or after the specified date. Use yyyy-mm-dd format. |
+| `date_end` | `string` | No | Filter invoices with an invoice date on or before the specified date. Use yyyy-mm-dd format. |
+| `due_date` | `string` | No | Search invoices by due date. Use yyyy-mm-dd format. Supports variants: &lt;code&gt;due_date_start&lt;/code&gt;, &lt;code&gt;due_date_end&lt;/code&gt;, &lt;code&gt;due_date_before&lt;/code&gt; and &lt;code&gt;due_date_after&lt;/code&gt;. |
+| `due_date_start` | `string` | No | Filter invoices with due date on or after the specified date. Use yyyy-mm-dd format. |
+| `due_date_end` | `string` | No | Filter invoices with due date on or before the specified date. Use yyyy-mm-dd format. |
+| `due_date_before` | `string` | No | Filter invoices with due date strictly before the specified date (exclusive). Use yyyy-mm-dd format. |
+| `due_date_after` | `string` | No | Filter invoices with due date strictly after the specified date (exclusive). Use yyyy-mm-dd format. |
+| `created_date` | `string` | No | Search invoices by creation date. Use yyyy-mm-dd format. Supports variants: &lt;code&gt;created_date_start&lt;/code&gt; and &lt;code&gt;created_date_end&lt;/code&gt;. |
+| `created_date_start` | `string` | No | Filter invoices with invoice created date on or after the specified date. Useful for defining the start of a date range. Use yyyy-mm-dd format. |
+| `created_date_end` | `string` | No | Filter invoices with invoice created date on or before the specified date. Use yyyy-mm-dd format. |
+| `total` | `string` | No | Search invoices by total amount. Filters invoices based on the final invoice amount. Supports variants: &lt;code&gt;total_start&lt;/code&gt;, &lt;code&gt;total_end&lt;/code&gt;, &lt;code&gt;total_less_than&lt;/code&gt;, &lt;code&gt;total_less_equals&lt;/code&gt;, &lt;code&gt;total_greater_than&lt;/code&gt; and &lt;code&gt;total_greater_equals&lt;/code&gt;. |
+| `search_text` | `string` | No | Search invoices by invoice number or customer name. Maximum length is 100 characters. |
+| `sort_column` | `invoice_number \| customer_name \| invoice_date \| due_date \| total \| balance \| created_time \| updated_time` | No | Sort invoices by specific column. Allowed values: &lt;code&gt;invoice_number&lt;/code&gt;, &lt;code&gt;customer_name&lt;/code&gt;, &lt;code&gt;invoice_date&lt;/code&gt;, &lt;code&gt;due_date&lt;/code&gt;, &lt;code&gt;total&lt;/code&gt;, &lt;code&gt;balance&lt;/code&gt;, &lt;code&gt;created_time&lt;/code&gt; and &lt;code&gt;updated_time&lt;/code&gt; |
+| `sort_order` | `string` | No | Order in which the invoices are listed. Allowed values: &lt;code&gt;A&lt;/code&gt; for ascending and &lt;code&gt;D&lt;/code&gt; for descending. |
+| `subscription_id` | `string` | No | Filter invoices by subscription ID. Returns invoices associated with the specified subscription. |
+| `plan_id` | `string` | No | Filter invoices by plan ID. Returns invoices associated with the specified plan. |
+| `addon_id` | `string` | No | Filter invoices by addon ID. Returns invoices associated with the specified addon. |
+| `invoice_number_contains` | `string` | No | Search invoices where the invoice number contains the specified text. Maximum length is 100 characters. |
+| `salesperson_id` | `string` | No | Filter invoices by salesperson ID. |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invoices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoice_id?: string | null,
+  number?: string | null,
+  status?: string | null,
+  invoice_date?: string | null,
+  due_date?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  balance?: number | null,
+  total?: number | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  has_attachment?: any | null,
+  created_time?: string | null,
+  updated_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsVoid
+
+`invoices.markAsVoid`
+
+Void an invoice in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.invoices.markAsVoid({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Update an invoice in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.invoices.update({
+	invoice_id: '460000000026049',
+	customer_id: '460000000026049',
+	invoice_items: [{ product_id: '3888833000000114027' }],
+	reason: 'Order details were updated',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `ignore_auto_number_generation` | `boolean` | No | Ignore auto invoice number generation for this invoice. This mandates the invoice number. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt; |
+| `customer_id` | `string` | Yes | Customer ID of the customer to whom the invoice is raised. |
+| `reason` | `string` | Yes | Reason for updating a sent invoice. |
+| `contactpersons` | `object[]` | No | The IDs of the contact person associated with the contact. |
+| `invoice_number` | `string` | No | Unique ID (starts with INV) of an invoice. |
+| `reference_number` | `string` | No | Reference number of the invoice for which payment is made. |
+| `place_of_supply` | `string` | No | Place where the goods/services are supplied to. (If not given, &lt;code&gt;place of contact&lt;/code&gt; given for the contact will be taken) |
+| `vat_treatment` | `string` | No | (Optional) VAT treatment for the invoices. VAT treatment denotes the location of the customer, if the customer resides in UK then the VAT treatment is &lt;code&gt;uk&lt;/code&gt;. If the customer is in an EU country & VAT registered, you are resides in Northen Ireland and selling Goods then his VAT treatment is &lt;code&gt;eu_vat_registered&lt;/code&gt;, if he resides outside of the UK then his VAT treatment is &lt;code&gt;overseas&lt;/code&gt; (For Pre Brexit, this can be split as &lt;code&gt;eu_vat_registered&lt;/code&gt;, &lt;code&gt;eu_vat_not_registered&lt;/code&gt; and &lt;code&gt;non_eu&lt;/code&gt;). |
+| `gst_treatment` | `string` | No | Choose whether the contact is GST registered/unregistered/consumer/overseas. Allowed values are &lt;code&gt; business_gst &lt;/code&gt; , &lt;code&gt; business_none &lt;/code&gt; , &lt;code&gt; overseas &lt;/code&gt; , &lt;code&gt; consumer &lt;/code&gt;. |
+| `tax_treatment` | `string` | No | VAT treatment for the Estimate.Allowed Values:&lt;/br&gt;&lt;code&gt;home_country_mexico&lt;/code&gt;,&lt;code&gt;border_region_mexico&lt;/code&gt;,&lt;code&gt;non_mexico&lt;/code&gt; supported only for &lt;b&gt;MX&lt;/b&gt;. |
+| `cfdi_usage` | `string` | No | Choose CFDI Usage. Allowed values:&lt;/br&gt;&lt;code&gt;acquisition_of_merchandise&lt;/code&gt;, &lt;code&gt;return_discount_bonus&lt;/code&gt;, &lt;code&gt;general_expense&lt;/code&gt;, &lt;code&gt;buildings&lt;/code&gt;, &lt;code&gt;furniture_office_equipment&lt;/code&gt;, &lt;code&gt;transport_equipment&lt;/code&gt;, &lt;code&gt;computer_equipmentdye_molds_tools&lt;/code&gt;, &lt;code&gt;telephone_communication&lt;/code&gt;, &lt;code&gt;satellite_communication&lt;/code&gt;, &lt;code&gt;other_machinery_equipment&lt;/code&gt;, &lt;code&gt;hospital_expense&lt;/code&gt;, &lt;code&gt;medical_expense_disability&lt;/code&gt;, &lt;code&gt;funeral_expense&lt;/code&gt;, &lt;code&gt;donation&lt;/code&gt;, &lt;code&gt;interest_mortage_loans&lt;/code&gt;, &lt;code&gt;contribution_sar&lt;/code&gt;, &lt;code&gt;medical_expense_insurance_pormium&lt;/code&gt;, &lt;code&gt;school_transportation_expense&lt;/code&gt;, &lt;code&gt;deposit_saving_account&lt;/code&gt;, &lt;code&gt;payment_educational_service&lt;/code&gt;, &lt;code&gt;no_tax_effect&lt;/code&gt;, &lt;code&gt;payment&lt;/code&gt;, &lt;code&gt;payroll&lt;/code&gt;. |
+| `gst_no` | `string` | No | 15 digit GST identification number of the customer. |
+| `shipping_gst_no` | `string` | No | GSTIN of the shipping party, when it differs from the billed customer. Used for e-Way Bill and e-Invoice compliance. Max-length [15]. |
+| `shipping_trader_name` | `string` | No | Trade name of the shipping party, when it differs from the billed customer. Used for e-Way Bill and e-Invoice compliance. Max-length [100]. |
+| `shipping_legal_name` | `string` | No | Legal name of the shipping party, when it differs from the billed customer. Used for e-Invoice compliance. Max-length [100]. |
+| `template_id` | `string` | No | ID of the pdf template associated with the invoice. |
+| `date` | `string` | No | Date on which the invoice is paid. |
+| `payment_terms` | `number` | No | Payment terms in days e.g. 15, 30, 60. Invoice due date will be calculated based on this. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `payment_terms_label` | `string` | No | Used to override the default payment terms label. Default value for 15 days is "Net 15 Days". &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `due_date` | `string` | No | Date on which the invoice is due. If the invoice is not fully paid on or before this date, the status of the invoice will be changed to &lt;code&gt;overdue&lt;/code&gt;. If the invoice is only partially paid, its status will be &lt;code&gt;partially_paid&lt;/code&gt;. |
+| `discount` | `number` | No | Discount applied to the invoice. It can be either in % or in amount like 10% or 200.For percentage discounts, the value should include the % symbol (e.g., 10%).For example, on Rs.1000, a 10% discount results in Rs.900, while a flat Rs.200 discount results in Rs.800. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `is_discount_before_tax` | `boolean` | No | Check if discount is exclusive of tax |
+| `discount_type` | `string` | No | Type of discount. Allowed values: &lt;code&gt;entity_level&lt;/code&gt; and &lt;code&gt;item_level&lt;/code&gt;. |
+| `is_inclusive_tax` | `boolean` | No | To check if discount is inclusive of tax |
+| `exchange_rate` | `number` | No | Exchange-Rate for the currency. |
+| `invoiced_estimate_id` | `string` | No | ID of the invoice from which the invoice is created. |
+| `salesperson_name` | `string` | No | Name of the sales person associated with the invoice for offline payments. |
+| `custom_fields` | `object[]` | No | Custom fields for an invoice. |
+| `project_id` | `string` | No | Unique ID of the projet associated to an invoice |
+| `invoice_items` | `object[]` | Yes | Line items of an invoice. |
+| `payment_options` | `object` | No | Payment options available for payment |
+| `allow_partial_payments` | `boolean` | No | Boolean to check if partial payments are allowed for the contact |
+| `custom_body` | `string` | No | Customized email content |
+| `custom_subject` | `string` | No | Customized Subject line |
+| `notes` | `string` | No | The notes added below expressing gratitude or for conveying some information. |
+| `terms` | `string` | No | The terms added below expressing gratitude or for conveying some information. |
+| `shipping_charge` | `string` | No | Shipping charges applied to the invoice. &lt;code&gt;Maximum length [100]&lt;/code&gt; |
+| `adjustment` | `number` | No | Adjustments made to the invoice. |
+| `adjustment_description` | `string` | No | Customize the adjustment description. E.g. Rounding off. |
+| `tax_authority_id` | `string` | No | ID of the tax authority. Tax authority depends on the location of the customer. For example, if the customer is located in NY, then the tax authority is NY tax authority. |
+| `tax_exemption_id` | `string` | No | Unique Tax Exemption ID if you dont want to associate a tax to the plan. |
+| `avatax_use_code` | `string` | No | Used to group like customers for exemption purposes. It is a custom value that links customers to a tax rule. Select from Avalara [standard codes][1] or enter a custom code. &lt;code&gt;Maximum length [25]&lt;/code&gt; |
+| `avatax_tax_code` | `string` | No | A tax code is a unique label used to group Items (products, services, or charges) together. &lt;code&gt;Maximum length [25]&lt;/code&gt; |
+| `avatax_exempt_no` | `string` | No | Exemption certificate number of the customer. &lt;code&gt;Maximum length [25]&lt;/code&gt; |
+
+<AccordionGroup>
+<Accordion title="contactpersons full type">
+
+```text
+{
+  contactperson_id?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="invoice_items full type">
+
+```text
+{
+  product_id: string,
+  project_id?: string,
+  time_entry_ids?: string[],
+  expense_id?: string,
+  name?: string,
+  product_type?: string,
+  hsn_or_sac?: string,
+  sat_item_key_code?: string,
+  unitkey_code?: string,
+  description?: string,
+  item_order?: number,
+  price?: string,
+  rate?: number,
+  quantity?: number,
+  unit?: string,
+  discount?: number,
+  tax_id?: string,
+  tds_tax_id?: string,
+  tax_exemption_id?: string,
+  avatax_use_code?: string,
+  avatax_exempt_no?: string,
+  tax_name?: string,
+  tax_type?: string,
+  tax_percentage?: number,
+  item_total?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_options full type">
+
+```text
+{
+  payment_gateways?: {
+    configured?: boolean,
+    additional_field1?: string,
+    gateway_name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoice_id?: string | null,
+  ach_payment_initiated?: boolean | null,
+  invoice_number?: string | null,
+  date?: string | null,
+  status?: string | null,
+  is_pre_gst?: boolean | null,
+  place_of_supply?: string | null,
+  gst_no?: string | null,
+  shipping_gst_no?: string | null,
+  shipping_trader_name?: string | null,
+  shipping_legal_name?: string | null,
+  gst_treatment?: string | null,
+  tax_treatment?: string | null,
+  cfdi_usage?: string | null,
+  vat_treatment?: string | null,
+  vat_reg_no?: string | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  due_date?: string | null,
+  payment_expected_date?: string | null,
+  last_payment_date?: string | null,
+  reference_number?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  contact_persons?: {
+    contactperson_id?: number | null
+  }[] | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: number | null,
+  discount?: number | null,
+  is_discount_before_tax?: boolean | null,
+  discount_type?: string | null,
+  is_inclusive_tax?: boolean | null,
+  is_viewed_by_client?: boolean | null,
+  has_attachment?: any | null,
+  client_viewed_time?: string | null,
+  invoice_items?: {
+    item_id?: string | null,
+    product_id?: string | null,
+    project_id?: string | null,
+    project_name?: string | null,
+    item_type?: string | null,
+    product_type?: string | null,
+    time_entry_ids?: string[] | null,
+    expense_id?: string | null,
+    expense_receipt_name?: string | null,
+    name?: string | null,
+    description?: string | null,
+    item_order?: number | null,
+    bcy_rate?: number | null,
+    price?: string | null,
+    quantity?: number | null,
+    unit?: string | null,
+    discount_amount?: number | null,
+    discount?: number | null,
+    tax_id?: string | null,
+    tds_tax_id?: string | null,
+    tax_name?: string | null,
+    tax_type?: string | null,
+    tax_percentage?: number | null,
+    item_total?: number | null,
+    sat_item_key_code?: string | null,
+    unitkey_code?: string | null
+  }[] | null,
+  shipping_charge?: string | null,
+  adjustment?: number | null,
+  adjustment_description?: string | null,
+  sub_total?: number | null,
+  tax_total?: number | null,
+  total?: number | null,
+  taxes?: {
+    tax_name?: string | null,
+    tax_amount?: number | null
+  }[] | null,
+  payment_reminder_enabled?: boolean | null,
+  payment_made?: number | null,
+  credits_applied?: number | null,
+  tax_amount_withheld?: number | null,
+  balance?: number | null,
+  write_off_amount?: number | null,
+  allow_partial_payments?: boolean | null,
+  price_precision?: number | null,
+  payment_options?: {
+    payment_gateways?: {
+      configured?: boolean | null,
+      additional_field1?: string | null,
+      gateway_name?: string | null
+    }[] | null
+  } | null,
+  is_emailed?: boolean | null,
+  reminders_sent?: number | null,
+  last_reminder_sent_date?: string | null,
+  billing_address?: {
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  notes?: string | null,
+  terms?: string | null,
+  custom_fields?: string[] | null,
+  template_id?: string | null,
+  template_name?: string | null,
+  created_time?: string | null,
+  last_modified_time?: string | null,
+  attachment_name?: string | null,
+  can_send_in_mail?: any | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  invoice_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAddress
+
+`invoices.updateAddress`
+
+Update address in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.invoices.updateAddress({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `billing_address` | `object` | No | Customer's billing address object. It contains &lt;code&gt;street&lt;/code&gt;, &lt;code&gt;city&lt;/code&gt;, &lt;code&gt;state&lt;/code&gt;,&lt;code&gt;zip&lt;/code&gt; and &lt;code&gt;country&lt;/code&gt;. |
+| `shipping_address` | `object` | No | Customer's shipping address object. It contains &lt;code&gt;street&lt;/code&gt;, &lt;code&gt;city&lt;/code&gt;, &lt;code&gt;state&lt;/code&gt;,&lt;code&gt;zip&lt;/code&gt; and &lt;code&gt;country&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  fax?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  street?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  fax?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invoice_address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice_address full type">
+
+```text
+{
+  billing_address?: {
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomFieldsIn
+
+`invoices.updateCustomFieldsIn`
+
+Update custom field in existing invoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.invoices.updateCustomFieldsIn({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `custom_fields` | `string[]` | No | Additional fields for the invoices. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## writeOff
+
+`invoices.writeOff`
+
+Write off an invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.invoices.writeOff({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | Unique identifier of the invoice. |
+| `organization_id` | `string` | Yes | — |
+| `reason` | `string` | No | Description for Write off. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

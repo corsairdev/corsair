@@ -1,0 +1,648 @@
+---
+title: "PingOne API: Integrations"
+sidebarTitle: "Integrations"
+description: "PingOne API reference for Integrations: 7 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`integrations.get`
+
+Retrieves the integration metadata for the integration with the provided *&#123;integrationID&#125;*. Needs the PingOne permission `integrations:read:integration`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.integrations.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', integrationID: 'bbc481d6-058c-5e11-88a3-92cb2823291f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `integrationID` | `string` | Yes | The ID of the integration. |
+| `expand` | `string` | No | Use the `expand` flag to return relevant data from the request. For example, if you call `{{apiPath}}/v1/environments/{{envID}}/integrations?expand=versions`, you will receive version information within the response data. The options for the `expand` flag include:\\* `versions` - Include version information.\\* `latestVersion` - Include only the latest version metadata in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string[] \| null` | No | The list of categories used to classify the integration. Valid strings include alphanumeric characters, underscore, hyphen, and space. |
+| `createdAt` | `string \| null` | No | Creation date of the integration. |
+| `description` | `string \| null` | No | The description of the integration in HTML to be used for the integration listing. You can use class and style attributes for inline styling. There's a 4000 character limit for the description. |
+| `id` | `string \| null` | No | The platform-generated ID of this integration. |
+| `logo` | `object \| null` | No | A logo to use for the integration. If specified, the associated properties are required. |
+| `marketingLandingPageUrl` | `string \| null` | No | Absolute URL link to the marketing landing page. |
+| `name` | `string \| null` | No | Name of the integration. |
+| `pingProductNames` | `string[] \| null` | No | The Ping product associated with the integration. Can include `PINGID`, `PINGONE_ENTERPRISE`, `PINGONE`, `PINGACCESS`, `PINGFEDERATE`, `PINGDIRECTORY`, `PINGDATAGOVERNANCE`, `PINGINTELLIGENCE_FOR_APIS` or `PINGONE_ADVANCED_SERVICES` |
+| `publisher` | `string \| null` | No | Name of the publisher. |
+| `tags` | `string[] \| null` | No | Tags to apply to the integration metadata. Can include `SSO`, `AUTHENTICATION`, `MFA`, `INTELLIGENCE`, `GOVERNANCE`, `IDAAS`, `ACCESS`, `DIRECTORY`, or `PROVISIONING`. |
+| `thirdParty` | `object \| null` | No | Metadata that defines the third party related to this integration. |
+
+<AccordionGroup>
+<Accordion title="logo full type">
+
+```text
+{
+  href?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thirdParty full type">
+
+```text
+{
+  companyName?: string | null,
+  products?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+Retrieves a list of integration metadata for the environment identified by *&#123;envID&#125;*. You can apply query parameters to create a more targeted list of results. For example, include the `filter` flag to filter the results that PingOne includes in the response for this endpoint. So, `?expand=versions&filter=(pingProductNames eq "PINGFEDERATE" and version.releasedOn ge "2020-05-20")` will respond with a list that includes version information (expand=versions) for integrations that support PingFederate and that were released on or after May 5, 2020. Needs the PingOne permission `integrations:read:integration`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.integrations.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `filter` | `string` | No | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  integrations?: {
+    categories?: string[] | null,
+    createdAt?: string | null,
+    description?: string | null,
+    id?: string | null,
+    logo?: {
+      href?: string | null,
+      id?: string | null
+    } | null,
+    marketingLandingPageUrl?: string | null,
+    name?: string | null,
+    pingProductNames?: string[] | null,
+    publisher?: string | null,
+    tags?: string[] | null,
+    thirdParty?: {
+      companyName?: string | null,
+      products?: string[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.get
+
+`integrations.versions.get`
+
+Retrieves the metadata for the integration version identified by *&#123;integrationID&#125;* and *&#123;integrationVersionID&#125;*. Needs the PingOne permission `integrations:read:integration`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.integrations.versions.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', integrationID: 'bbc481d6-058c-5e11-88a3-92cb2823291f', integrationVersionID: '3eaaac04-6c5c-56c9-80c9-c80e9935ed2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `integrationID` | `string` | Yes | The ID of the integration. |
+| `integrationVersionID` | `string` | Yes | The ID of the integration version. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  configuration?: {
+    schema?: {
+    } | null,
+    properties?: {
+    } | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  number?: string & string | null,
+  type?: string | null,
+  documentationUrl?: string | null,
+  endOfLifeOn?: string | null,
+  integratedWith?: {
+    name?: string | null,
+    minVersion?: string | null,
+    maxVersion?: string | null
+  } | null,
+  releasedOn?: string | null
+} | {
+  configuration?: {
+    schema?: {
+    } | null,
+    properties?: {
+    } | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  number?: string | null,
+  type?: string | null,
+  assertionConsumerService?: string | null,
+  assertionEncrypted?: boolean | null,
+  defaultTarget?: string | null,
+  entityId?: string | null,
+  nameIdFormat?: string | null,
+  protocolVersion?: string | null,
+  slo?: {
+    requestEndpoint?: string | null,
+    responseEndpoint?: string | null,
+    binding?: string | null
+  } | null,
+  thirdParty?: {
+    metadata?: {
+      href?: string | null
+    } | null,
+    instructions?: {
+      href?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## versions.getAsset
+
+`integrations.versions.getAsset`
+
+Downloads the integration asset specified by *&#123;integrationID&#125;* and *&#123;integrationVersionID&#125;*. To complete the download, the endpoint will redirect to a time-limited presigned URL with response code "307 Temporary Redirect". Response headers will include: | Key | Value Content-Type | `application/zip` or `application/x-zip-compressed` Content-Disposition | attachment;filename=&#123;version.name&#125;-&#123;version.number&#125;.zip x-amz-meta-etag | sha256 hash you can use as integrity check | Note: The maximum download size is 50 MB. Needs the PingOne permission `integrations:read:integration`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.integrations.versions.getAsset({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', integrationID: 'bbc481d6-058c-5e11-88a3-92cb2823291f', integrationVersionID: '3eaaac04-6c5c-56c9-80c9-c80e9935ed2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `integrationID` | `string` | Yes | The ID of the integration. |
+| `integrationVersionID` | `string` | Yes | The ID of the integration version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## versions.getAttribute
+
+`integrations.versions.getAttribute`
+
+Retrieves the specified attribute assigned to the integration version identified by `integrationID` and `integrationVersionID`. Needs the PingOne permission `integrations:read:integration`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.integrations.versions.getAttribute({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	integrationID: 'bbc481d6-058c-5e11-88a3-92cb2823291f',
+	integrationVersionID: '3eaaac04-6c5c-56c9-80c9-c80e9935ed2d',
+	integrationVersionAttributeID: 'b51fc503-3eee-56be-ae46-0a7bc17a51a3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `integrationID` | `string` | Yes | The ID of the integration. |
+| `integrationVersionID` | `string` | Yes | The ID of the integration version. |
+| `integrationVersionAttributeID` | `string` | Yes | The ID of the integration version attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Auto-generated ID of this attribute. |
+| `integration` | `object \| null` | No | The parent integration of the integration version. |
+| `name` | `string \| null` | No | Attribute name the application expects. Unique within the integration version and in the form `urn:oasis:names:tc:SAML:2.0:attrname-format:uri`. |
+| `required` | `boolean \| null` | No | Whether or not the attribute is required. If true, the value property must be set with a non-empty value. Default is false. |
+| `schema` | `object \| null` | No | A JSON Schema object describing the current attribute mapping. |
+| `version` | `object \| null` | No | The relationship to the parent integration version. |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`integrations.versions.list`
+
+Retrieves the metadata for the versions of the integration identified by *&#123;integrationID&#125;*. Needs the PingOne permission `integrations:read:integration`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.integrations.versions.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', integrationID: 'bbc481d6-058c-5e11-88a3-92cb2823291f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `integrationID` | `string` | Yes | The ID of the integration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  versions?: (
+    {
+      configuration?: {
+        schema?: {
+        } | null,
+        properties?: {
+        } | null
+      } | null,
+      description?: string | null,
+      id?: string | null,
+      integration?: {
+        id?: string | null
+      } | null,
+      name?: string | null,
+      number?: string & string | null,
+      type?: string | null,
+      documentationUrl?: string | null,
+      endOfLifeOn?: string | null,
+      integratedWith?: {
+        name?: string | null,
+        minVersion?: string | null,
+        maxVersion?: string | null
+      } | null,
+      releasedOn?: string | null
+    } | {
+      configuration?: {
+        schema?: {
+        } | null,
+        properties?: {
+        } | null
+      } | null,
+      description?: string | null,
+      id?: string | null,
+      integration?: {
+        id?: string | null
+      } | null,
+      name?: string | null,
+      number?: string | null,
+      type?: string | null,
+      assertionConsumerService?: string | null,
+      assertionEncrypted?: boolean | null,
+      defaultTarget?: string | null,
+      entityId?: string | null,
+      nameIdFormat?: string | null,
+      protocolVersion?: string | null,
+      slo?: {
+        requestEndpoint?: string | null,
+        responseEndpoint?: string | null,
+        binding?: string | null
+      } | null,
+      thirdParty?: {
+        metadata?: {
+          href?: string | null
+        } | null,
+        instructions?: {
+          href?: string | null
+        } | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.listAttributes
+
+`integrations.versions.listAttributes`
+
+Retrieves the attributes assigned to the integration version identified by `integrationID` and `integrationVersionID`. Needs the PingOne permission `integrations:read:integration`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.integrations.versions.listAttributes({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', integrationID: 'bbc481d6-058c-5e11-88a3-92cb2823291f', integrationVersionID: '3eaaac04-6c5c-56c9-80c9-c80e9935ed2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `integrationID` | `string` | Yes | The ID of the integration. |
+| `integrationVersionID` | `string` | Yes | The ID of the integration version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  attributes?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      application?: {
+        id?: string | null
+      } | null,
+      createdAt?: string | null,
+      mappingType?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      updatedAt?: string | null,
+      value?: string | null,
+      nameFormat?: string | null,
+      idToken?: boolean | null,
+      userInfo?: boolean | null,
+      oidcScopes?: string[] | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      mappingType?: string | null,
+      name?: string | null,
+      value?: string | null,
+      update?: string | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      identityProvider?: {
+        id?: string | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      displayName?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      ldapAttribute?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      schema?: {
+        id?: string | null
+      } | null,
+      schemaType?: string | null,
+      subAttributes?: {
+        _links?: Record<string, {
+          href?: string | null
+        }> | null,
+        description?: string | null,
+        displayName?: string | null,
+        enabled?: boolean | null,
+        environment?: {
+          id?: string | null
+        } | null,
+        id?: string | null,
+        ldapAttribute?: string | null,
+        name?: string | null,
+        required?: boolean | null,
+        schema?: {
+          id?: string | null
+        } | null,
+        schemaType?: string | null,
+        subAttributes?: (recursive)[] | null,
+        type?: string | null,
+        unique?: boolean | null,
+        multiValued?: boolean | null,
+        enumeratedValues?: {
+          value?: string | null,
+          archived?: boolean | null,
+          description?: string | null
+        }[] | null,
+        regexValidation?: {
+          pattern?: string | null,
+          requirements?: string | null,
+          valuesPatternShouldMatch?: string[] | null,
+          valuesPatternShouldNotMatch?: string[] | null
+        } | null
+      }[] | null,
+      type?: string | null,
+      unique?: boolean | null,
+      multiValued?: boolean | null,
+      enumeratedValues?: {
+        value?: string | null,
+        archived?: boolean | null,
+        description?: string | null
+      }[] | null,
+      regexValidation?: {
+        pattern?: string | null,
+        requirements?: string | null,
+        valuesPatternShouldMatch?: string[] | null,
+        valuesPatternShouldNotMatch?: string[] | null
+      } | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      value?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      resource?: {
+        id?: string | null
+      } | null,
+      idToken?: boolean | null,
+      userInfo?: boolean | null
+    } | {
+      id?: string | null,
+      integration?: {
+        id?: string | null
+      } | null,
+      name?: string | null,
+      required?: boolean | null,
+      schema?: {
+      } | null,
+      version?: {
+        id?: string | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

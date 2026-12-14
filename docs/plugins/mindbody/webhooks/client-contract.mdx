@@ -1,0 +1,186 @@
+---
+title: "Mindbody webhooks: Client Contract"
+sidebarTitle: "Client Contract"
+description: "Mindbody webhooks for Client Contract: 3 events with payload and response types."
+---
+
+<Info>
+Part of the [Mindbody webhooks reference](/plugins/mindbody/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Cancelled
+
+`clientContract.cancelled`
+
+Mindbody sends this event when a client's contract is deleted. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `clientContract.cancelled` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  clientId?: string | null,
+  clientUniqueId?: number | null,
+  clientContractId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        clientContract: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Created
+
+`clientContract.created`
+
+Mindbody sends this event when a client purchases a contract, or a staff member sells a contract to a client. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `clientContract.created` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  clientId?: string | null,
+  clientUniqueId?: number | null,
+  clientFirstName?: string | null,
+  clientLastName?: string | null,
+  clientEmail?: string | null,
+  agreementDateTime?: string | null,
+  contractSoldByStaffId?: number | null,
+  contractSoldByStaffFirstName?: string | null,
+  contractSoldByStaffLastName?: string | null,
+  contractOriginationLocation?: number | null,
+  contractId?: number | null,
+  contractName?: string | null,
+  clientContractId?: number | null,
+  contractStartDateTime?: string | null,
+  contractEndDateTime?: string | null,
+  isAutoRenewing?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        clientContract: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Updated
+
+`clientContract.updated`
+
+Mindbody sends this event when a client's contract is changed. Note that both contract suspensions and terminations count as changes, not as cancellations. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `clientContract.updated` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  agreementDateTime?: string | null,
+  clientId?: string | null,
+  clientUniqueId?: number | null,
+  clientContractId?: number | null,
+  contractStartDateTime?: string | null,
+  contractEndDateTime?: string | null,
+  isAutoRenewing?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        clientContract: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

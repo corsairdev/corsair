@@ -1,0 +1,350 @@
+---
+title: "Zeplin API: Notes"
+sidebarTitle: "Notes"
+description: "Zeplin API reference for Notes: 5 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Create a note on the screen.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.notes.create({
+	project_id: '5db81e73e1e36ee19f138c1a',
+	screen_id: '5dbad85a76ea51c1f35b6f69',
+	content: 'Can we update the button label?',
+	position: { x: 0.5, y: 0.5 },
+	color: 'yellow',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `screen_id` | `string` | Yes | Screen id |
+| `content` | `string` | Yes | Content of the first comment of the note |
+| `position` | `object` | Yes | Position of the note with respect to top left corner. Values are normalized in [0, 1] |
+| `color` | `yellow \| orange \| peach \| green \| turquoise \| cornflower_blue \| deep_purple` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="position full type">
+
+```text
+{
+  x: number,
+  y: number,
+  x_start?: number,
+  y_start?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete a note on the screen.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.notes.delete({ project_id: '5db81e73e1e36ee19f138c1a', screen_id: '5dbad85a76ea51c1f35b6f69', note_id: '5dbad85a76ea51c1f35b6f69' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `screen_id` | `string` | Yes | Screen id |
+| `note_id` | `string` | Yes | Screen note id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Get a screen note by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.notes.get({ project_id: '5db81e73e1e36ee19f138c1a', screen_id: '5dbad85a76ea51c1f35b6f69', note_id: '5dbad85a76ea51c1f35b6f69' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `screen_id` | `string` | Yes | Screen id |
+| `note_id` | `string` | Yes | Screen note id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creator?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  } | null,
+  order?: number | null,
+  status?: string | null,
+  position?: {
+    x?: number | null,
+    y?: number | null,
+    x_start?: number | null,
+    y_start?: number | null
+  } | null,
+  color?: {
+    name?: string | null,
+    r?: number | null,
+    g?: number | null,
+    b?: number | null,
+    a?: number | null
+  } | null,
+  comments?: {
+    id?: string | null,
+    content?: string | null,
+    author?: {
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      emotar?: string | null,
+      avatar?: string | null,
+      last_seen?: number | null
+    } | null,
+    updated?: number | null,
+    reactions?: {
+      id?: string | null,
+      short_code?: string | null,
+      unicode?: string | null,
+      users?: {
+        id?: string | null,
+        email?: string | null,
+        username?: string | null,
+        emotar?: string | null,
+        avatar?: string | null,
+        last_seen?: number | null
+      }[] | null
+    }[] | null,
+    screen_version_id?: string | null
+  }[] | null,
+  created?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`notes.list`
+
+List all notes in the screen.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.notes.list({ project_id: '5db81e73e1e36ee19f138c1a', screen_id: '5dbad85a76ea51c1f35b6f69', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `screen_id` | `string` | Yes | Screen id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creator?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  } | null,
+  order?: number | null,
+  status?: string | null,
+  position?: {
+    x?: number | null,
+    y?: number | null,
+    x_start?: number | null,
+    y_start?: number | null
+  } | null,
+  color?: {
+    name?: string | null,
+    r?: number | null,
+    g?: number | null,
+    b?: number | null,
+    a?: number | null
+  } | null,
+  comments?: {
+    id?: string | null,
+    content?: string | null,
+    author?: {
+      id?: string | null,
+      email?: string | null,
+      username?: string | null,
+      emotar?: string | null,
+      avatar?: string | null,
+      last_seen?: number | null
+    } | null,
+    updated?: number | null,
+    reactions?: {
+      id?: string | null,
+      short_code?: string | null,
+      unicode?: string | null,
+      users?: {
+        id?: string | null,
+        email?: string | null,
+        username?: string | null,
+        emotar?: string | null,
+        avatar?: string | null,
+        last_seen?: number | null
+      }[] | null
+    }[] | null,
+    screen_version_id?: string | null
+  }[] | null,
+  created?: number | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notes.update`
+
+Update a note on the screen.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.notes.update({
+	project_id: '5db81e73e1e36ee19f138c1a',
+	screen_id: '5dbad85a76ea51c1f35b6f69',
+	note_id: '5dbad85a76ea51c1f35b6f69',
+	status: 'open',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project id |
+| `screen_id` | `string` | Yes | Screen id |
+| `note_id` | `string` | Yes | Screen note id |
+| `status` | `open \| resolved` | No | Status of the note |
+| `position` | `object` | No | Position of the note with respect to top left corner. Values are normalized in [0, 1] |
+| `color` | `yellow \| orange \| peach \| green \| turquoise \| cornflower_blue \| deep_purple` | No | — |
+
+<AccordionGroup>
+<Accordion title="position full type">
+
+```text
+{
+  x: number,
+  y: number,
+  x_start?: number,
+  y_start?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

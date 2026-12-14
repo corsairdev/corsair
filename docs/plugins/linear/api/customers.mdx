@@ -1,0 +1,827 @@
+---
+title: "Linear API: Customers"
+sidebarTitle: "Customers"
+description: "Linear API reference for Customers: 8 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Creates a customer when the Customers feature is available and enabled in the workspace. Business domains and external IDs must not belong to another customer, including archived customers. If no status is supplied, the first customer status by position is used.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.customers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The customer to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  domains?: string[] | null,
+  externalIds?: string[] | null,
+  id?: string | null,
+  logoUrl?: string | null,
+  mainSourceId?: string | null,
+  name: string,
+  ownerId?: string | null,
+  revenue?: number | null,
+  size?: number | null,
+  slackChannelId?: string | null,
+  statusId?: string | null,
+  tierId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | The customer entity that was created or updated by the mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  approximateNeedCount?: number | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  domains?: string[] | null,
+  externalIds?: string[] | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  logoUrl?: string | null,
+  mainSourceId?: string | null,
+  name?: string | null,
+  needs?: {
+    id?: string | null
+  }[] | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  revenue?: number | null,
+  size?: number | null,
+  slackChannelId?: string | null,
+  slugId?: string | null,
+  status?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  tier?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Permanently deletes a customer, including an archived customer. Use customerMerge when you want to preserve its requests by transferring them to another customer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.customers.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the customer to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Retrieves a single customer by ID or slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.customers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier or slug of the customer to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approximateNeedCount` | `number \| null` | No | An approximate count of the customer’s distinct requests, counting multiple needs for the same issue or project once. The count is updated separately and may lag recent changes; use needs to inspect the individual records. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `domains` | `string[] \| null` | No | Business email domains used to match requests to this customer. Domains must be unique across customers in the workspace, including archived customers; public email domains are not allowed. |
+| `externalIds` | `string[] \| null` | No | Customer identifiers in external systems. Each ID must be unique across customers in the workspace, including archived customers. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `integration` | `object \| null` | No | The integration that manages this customer's data (e.g., Intercom, Salesforce). Null if the customer is not managed by any data source integration. |
+| `logoUrl` | `string \| null` | No | URL of the customer's logo image. Null if no logo has been uploaded. |
+| `mainSourceId` | `string \| null` | No | The external ID selected as the primary data source. When set, it must be in externalIds. Null when no primary source has been selected. |
+| `name` | `string \| null` | No | The display name of the customer organization. |
+| `needs` | `object[] \| null` | No | The list of customer needs (product requests and feedback) associated with this customer. |
+| `owner` | `object \| null` | No | The workspace member assigned as the owner of this customer. Null if no owner has been assigned. App users cannot be set as customer owners. |
+| `revenue` | `number \| null` | No | Annual revenue in whole units of the workspace’s configured revenue currency. Null if not provided; the value remains annual when the UI displays monthly revenue. |
+| `size` | `number \| null` | No | The number of employees or seats at the customer organization. Null if size data has not been provided. May be synced from an external data source such as a CRM integration. |
+| `slackChannelId` | `string \| null` | No | The ID of the Slack channel linked to this customer for communication. Null if no Slack channel has been associated. Must be unique across all customers in the workspace. |
+| `slugId` | `string \| null` | No | A unique, human-readable URL slug for the customer. Automatically generated and used in customer page URLs. |
+| `status` | `object \| null` | No | The current lifecycle status of the customer. Defaults to the first status by position when a customer is created without an explicit status. |
+| `tier` | `object \| null` | No | The workspace-defined customer tier used for prioritization. Null if no tier has been assigned. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `url` | `string \| null` | No | The URL of the customer's page in the Linear application. |
+
+<AccordionGroup>
+<Accordion title="integration full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="needs full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tier full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+All customers in the workspace, with optional filtering and sorting. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned customers. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+| `sorts` | `object[] \| null` | No | Sort criteria for the returned customers. Up to 3 sort fields can be specified. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  domains?: Record<string, any> | null,
+  externalIds?: Record<string, any> | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  name?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  needs?: Record<string, any> | null,
+  or?: Record<string, any>[] | null,
+  owner?: Record<string, any> | null,
+  revenue?: {
+    eq?: number | null,
+    gt?: number | null,
+    gte?: number | null,
+    in?: number[] | null,
+    lt?: number | null,
+    lte?: number | null,
+    neq?: number | null,
+    nin?: number[] | null
+  } | null,
+  size?: {
+    eq?: number | null,
+    gt?: number | null,
+    gte?: number | null,
+    in?: number[] | null,
+    lt?: number | null,
+    lte?: number | null,
+    neq?: number | null,
+    nin?: number[] | null
+  } | null,
+  slackChannelId?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  status?: Record<string, any> | null,
+  tier?: Record<string, any> | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  approximateNeedCount?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  createdAt?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  name?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  owner?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  revenue?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  size?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  status?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null,
+  tier?: {
+    nulls?: first | last | null,
+    order?: Ascending | Descending | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  approximateNeedCount?: number | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  domains?: string[] | null,
+  externalIds?: string[] | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  logoUrl?: string | null,
+  mainSourceId?: string | null,
+  name?: string | null,
+  needs?: {
+    id?: string | null
+  }[] | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  revenue?: number | null,
+  size?: number | null,
+  slackChannelId?: string | null,
+  slugId?: string | null,
+  status?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  tier?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`customers.merge`
+
+Merges two customers by transferring all needs from the source customer to the target customer. The source customer is archived after the merge. Domains, external IDs, and metadata are combined on the target customer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.customers.merge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceCustomerId` | `string` | Yes | The ID of the source customer to merge. All needs from this customer will be transferred to the target, and this customer will be archived. |
+| `targetCustomerId` | `string` | Yes | The ID of the target customer to merge into. This customer will receive all needs from the source customer and retain its own. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | The customer entity that was created or updated by the mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  approximateNeedCount?: number | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  domains?: string[] | null,
+  externalIds?: string[] | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  logoUrl?: string | null,
+  mainSourceId?: string | null,
+  name?: string | null,
+  needs?: {
+    id?: string | null
+  }[] | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  revenue?: number | null,
+  size?: number | null,
+  slackChannelId?: string | null,
+  slugId?: string | null,
+  status?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  tier?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsync
+
+`customers.unsync`
+
+Disconnects a customer from its configured data source integration so the integration no longer updates it. External IDs belonging to that source are cleared. Requires permission to manage workspace customer settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.customers.unsync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the customer to unsync. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | The customer entity that was created or updated by the mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  approximateNeedCount?: number | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  domains?: string[] | null,
+  externalIds?: string[] | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  logoUrl?: string | null,
+  mainSourceId?: string | null,
+  name?: string | null,
+  needs?: {
+    id?: string | null
+  }[] | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  revenue?: number | null,
+  size?: number | null,
+  slackChannelId?: string | null,
+  slugId?: string | null,
+  status?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  tier?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Updates the supplied customer fields, leaving omitted fields unchanged. For a customer managed by an integration, only fields that are editable in Linear are applied; managed fields are ignored. The request fails if none of the supplied fields are editable.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.customers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the customer to update. |
+| `input` | `object` | Yes | The properties of the customer to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  domains?: string[] | null,
+  externalIds?: string[] | null,
+  logoUrl?: string | null,
+  mainSourceId?: string | null,
+  name?: string | null,
+  ownerId?: string | null,
+  revenue?: number | null,
+  size?: number | null,
+  slackChannelId?: string | null,
+  statusId?: string | null,
+  tierId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | The customer entity that was created or updated by the mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  approximateNeedCount?: number | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  domains?: string[] | null,
+  externalIds?: string[] | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  logoUrl?: string | null,
+  mainSourceId?: string | null,
+  name?: string | null,
+  needs?: {
+    id?: string | null
+  }[] | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  revenue?: number | null,
+  size?: number | null,
+  slackChannelId?: string | null,
+  slugId?: string | null,
+  status?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  tier?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`customers.upsert`
+
+Finds a customer using the supplied UUID, external ID, Slack channel, or domains, and updates it; otherwise creates one. A name is required when no customer matches.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.customers.upsert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The customer to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  domains?: string[] | null,
+  externalId?: string | null,
+  id?: string | null,
+  logoUrl?: string | null,
+  name?: string | null,
+  ownerId?: string | null,
+  revenue?: number | null,
+  size?: number | null,
+  slackChannelId?: string | null,
+  statusId?: string | null,
+  tierId?: string | null,
+  tierName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | The customer entity that was created or updated by the mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  approximateNeedCount?: number | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  domains?: string[] | null,
+  externalIds?: string[] | null,
+  id?: string | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  logoUrl?: string | null,
+  mainSourceId?: string | null,
+  name?: string | null,
+  needs?: {
+    id?: string | null
+  }[] | null,
+  owner?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  revenue?: number | null,
+  size?: number | null,
+  slackChannelId?: string | null,
+  slugId?: string | null,
+  status?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  tier?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

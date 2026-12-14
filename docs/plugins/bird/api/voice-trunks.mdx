@@ -1,0 +1,647 @@
+---
+title: "Bird API: Voice Trunks"
+sidebarTitle: "Voice Trunks"
+description: "Bird API reference for Voice Trunks: 11 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`voiceTrunks.create`
+
+Create a SIP trunk using the Bird API.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.voiceTrunks.create({ name: 'March campaign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string` | Yes | A human-readable label for this SIP trunk. Mutable, and distinct from the generated wire domain. |
+| `sip_trunking_enabled` | `boolean` | No | Whether your PBX may place calls through the new trunk. Omit it to create a trunk that carries no calls yet, and turn on what you need once you know what the trunk is for. |
+| `did_delivery_enabled` | `boolean` | No | Whether the new trunk may receive calls. A trunk receives no calls until it also has at least one gateway and at least one number, both added after create. |
+| `workspace_users_enabled` | `boolean` | No | Whether people in this workspace may place calls through the new trunk with a session credential, from the dashboard phone, the CLI or MCP. Omit it for a trunk reached only by a PBX. |
+| `outbound_enabled` | `boolean` | No | Deprecated: use `sip_trunking_enabled`. `true` turns on `sip_trunking_enabled`; a request that also sends `sip_trunking_enabled: false` is rejected. |
+| `inbound_enabled` | `boolean` | No | Deprecated: use `did_delivery_enabled`. A request that sends both with different values is rejected. |
+| `media_bypass` | `boolean` | No | Whether we take ourselves out of the audio path for calls we forward to this trunk. Omit it to create the trunk with this off, which is what suits equipment behind NAT and any account that wants call recording. It is an inbound setting, so `true` is accepted only alongside `did_delivery_enabled: true`; `false` is always accepted. It can be changed later. |
+| `media` | `object` | No | How the new trunk carries call audio. An omitted member takes its default. |
+| `digest_algorithms` | `(SHA-256 \| MD5)[]` | No | The Digest hash algorithms to offer, in the order they should be offered. Omit this to use the default of `["SHA-256", "MD5"]`, which suits most equipment. Send `["MD5"]` for a PBX that only implements MD5 and rejects or ignores a challenge offering SHA-256 first. This governs clients that authenticate with an API key. Session credentials, including the dashboard phone's, are always offered MD5 as well and accepted with MD5 or SHA-256. It applies to calls the trunk places, so send it alongside `sip_trunking_enabled` or `workspace_users_enabled` set to `true`. This can be changed later without re-issuing credentials. |
+| `session_credentials_enabled` | `boolean` | No | Deprecated: use `workspace_users_enabled`. A request that sends both with different values is rejected. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  encryption?: off | preferred | required,
+  sites?: (ap1 | eu1 | us1)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | A human-readable label for this SIP trunk. Mutable, and distinct from the generated wire domain. |
+| `domain` | `string \| null` | No | Full SIP address for this trunk, generated as `{trunk-id}.trunk.{region}.sip.bird.com`. This is the trunk's identity, so configure your PBX or SIP client to send calls to this address. It is derived from the trunk id and cannot be chosen or changed. |
+| `sip_trunking_enabled` | `boolean \| null` | No | Whether your PBX may place calls through this trunk, admitted by `ip_acls` or `allowed_api_key_ids`. Off on a new trunk. While it is off, the allow lists admit no call. Set `sip_trunking_enabled` when you create the trunk or through the trunk update operation. |
+| `did_delivery_enabled` | `boolean \| null` | No | Whether this trunk may receive calls: we dial the addresses you declared, for the numbers this trunk answers. Off on a new trunk. Turning it off resets number routes that use this trunk to reject incoming calls. Turning it back on does not restore those routes. Set `did_delivery_enabled` when you create the trunk or through the trunk update operation. |
+| `workspace_users_enabled` | `boolean \| null` | No | Whether people in this workspace may place calls through this trunk with a session credential, from the dashboard phone, the CLI or MCP. Off on a new trunk. It grants nothing on its own: a call still has to present a credential issued to this workspace, and each one expires within minutes. Set `workspace_users_enabled` when you create the trunk or through the trunk update operation. |
+| `outbound_enabled` | `boolean \| null` | No | Deprecated: read `sip_trunking_enabled` and `workspace_users_enabled` instead. `true` while any caller may place calls through this trunk. |
+| `inbound_enabled` | `boolean \| null` | No | Deprecated: read `did_delivery_enabled`, which has the same value. |
+| `media_bypass` | `boolean \| null` | No | Whether we take ourselves out of the audio path for calls we forward to this trunk: your equipment and the originating carrier exchange audio directly, and only the call signalling passes through us. Off by default. It applies to inbound calls alone (calls this trunk places are always carried through us, whatever this says). While it is on we cannot record those calls, report their audio quality, or end one because its audio stopped. Your equipment must be reachable for audio from the public internet. Set `media_bypass` through the trunk update operation. |
+| `ip_acls` | `object[] \| null` | No | The trunk's IP allow list. IP filtering is active whenever this has at least one entry: calls admitted through the allow lists must come from those CIDR ranges. This restriction does not apply to session credentials when `workspace_users_enabled` is true. An empty list means no IP restriction. Replace the whole `ip_acls` list through the trunk update operation. |
+| `allowed_api_key_ids` | `string[] \| null` | No | The API keys allowed to authenticate this trunk over SIP Digest. A key must hold `voice` at write level and be neither revoked nor expired to authenticate. `ineligible_api_key_ids` names the entries that currently cannot. A nonempty list enables API-key authentication, limited to its eligible keys. An empty list means no API-key authentication. A trunk with empty `ip_acls` and `allowed_api_key_ids` lists accepts no call from your PBX. Replace the whole `allowed_api_key_ids` list through the trunk update operation. |
+| `ineligible_api_key_ids` | `string[] \| null` | No | The entries in `allowed_api_key_ids` that cannot authenticate this trunk right now because the key lacks `voice` at write level, has expired, or was revoked. The bindings remain until you remove them from the trunk. Restoring `voice` at write level makes a key eligible again if it is still unexpired and unrevoked, without changing its secret or trunk binding. Empty when every allowed key can authenticate. |
+| `digest_algorithms` | `string[] \| null` | No | The Digest hash algorithms this trunk offers, in the order they are offered. We send one challenge line per algorithm and your PBX answers with the first it supports, so the order decides what most equipment picks. Always populated: a trunk with no explicit setting reports the default, `["SHA-256", "MD5"]`. The list governs clients that authenticate with an API key: their answer with an algorithm that is not on it is rejected, so narrowing the list also narrows what the trunk accepts from them. Session credentials, which the dashboard phone uses and `POST /v1/voice/session-credentials` creates, are the exception: with `workspace_users_enabled`, the challenge always ends with an MD5 line, after the list in its own order, and a valid session credential is accepted with MD5 or SHA-256. An API-key answer with that extra MD5 is still rejected. Replace `digest_algorithms` through the trunk update operation. |
+| `session_credentials_enabled` | `boolean \| null` | No | Deprecated: read `workspace_users_enabled`, which has the same value. |
+| `media` | `object \| null` | No | How the trunk carries call audio. Set it through the trunk update operation. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ip_acls full type">
+
+```text
+{
+  id?: string | null,
+  trunk_id?: string | null,
+  cidr?: string | null,
+  description?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  encryption?: string | null,
+  sites?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGateway
+
+`voiceTrunks.createGateway`
+
+Create a gateway on a SIP trunk.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.voiceTrunks.createGateway({ trunk_id: 'spt_01krdgeqcxet5s7t44vh8rt9mg', sip_uri: 'sip:reception@northwind.test', priority: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `sip_uri` | `string` | Yes | SIP URI an inbound call to this trunk should be forwarded to. Give the host only, with an optional port: which number is dialed there comes from `destination_format`, so a URI carrying a user part is rejected. |
+| `priority` | `number` | Yes | The gateway's place in the trunk's **All gateways (automatic)** hunt group, which tries the lowest priority first. Give two gateways the same priority to share calls between them evenly. Hunt groups you build in the trunk's inbound routing in the dashboard set their own order. |
+| `origination_format` | `string` | No | The format of the calling number sent to this gateway. On an ordinary call, the result is the user part of `From`. A withheld caller has an anonymous `From`. Use `{number}` for the digits without the leading `+`, or omit the placeholder for a fixed value. Omit the field for E.164 (`+{number}`). A format can contain digits, letters and the characters `-_.!~*'()&=+$,;?/%#`. Use `{number}` at most once. Other placeholders are rejected. When a number (DID) routes a call directly to this trunk, Bird sends the selected identity header (P-Asserted-Identity by default) when the value matches the carrier-delivered caller, including its configured number format, or is an E.164 number the workspace may present. Otherwise Bird omits the header. A Voice Sequence dialing this trunk can supply its own caller. If your PBX screens callers, verify that it accepts an ordinary call with the identity header absent before switching traffic. |
+| `destination_format` | `string` | No | How this gateway formats the dialed number. In the template, `{number}` represents the number without its leading `+`. The result is placed before the `sip_uri` host. For example, `1234#{number}` formats `+31201234567` as `sip:1234#31201234567@pbx.example.com:5060`. Omit it for E.164, which is `+{number}`. A format with no `{number}` at all sends every number this trunk answers to one fixed number, so `777000447973` reaches `sip:777000447973@pbx.example.com:5060` whatever was dialed. The same rules as `origination_format` apply to what the template may contain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `trunk_id` | `string \| null` | No | — |
+| `sip_uri` | `string \| null` | No | SIP URI an inbound call to this trunk is forwarded to. The host only: which number is dialed at that host comes from `destination_format`, because it changes with every call. |
+| `priority` | `number \| null` | No | The gateway's place in the trunk's **All gateways (automatic)** hunt group, which tries the lowest priority first. Gateways sharing a priority take an equal share of calls, and any of them may be tried first on a given call. Hunt groups you build in the trunk's inbound routing in the dashboard set their own order. |
+| `origination_format` | `string \| null` | No | The format of the calling number sent to this gateway. On an ordinary call, the result is the user part of `From`. A withheld caller has an anonymous `From`. Use `{number}` for the digits without the leading `+`, or omit the placeholder for a fixed value. The default is E.164 (`+{number}`). When a number (DID) routes a call directly to this trunk, Bird sends the selected identity header (P-Asserted-Identity by default) when the value matches the carrier-delivered caller, including its configured number format, or is an E.164 number the workspace may present. Otherwise Bird omits the header. A Voice Sequence dialing this trunk can supply its own caller. If your PBX screens callers, verify that it accepts an ordinary call with the identity header absent before switching traffic. |
+| `destination_format` | `string \| null` | No | How this gateway formats the dialed number. In the template, `{number}` represents the number without its leading `+`. The result is placed before the `sip_uri` host. For example, `1234#{number}` formats `+31201234567` as `sip:1234#31201234567@pbx.example.com:5060`. A gateway that has not asked for anything else reports `+{number}`, which is E.164. A format with no `{number}` is dialed as it stands, so every number the trunk answers reaches that one number. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createSessionCredential
+
+`voiceTrunks.createSessionCredential`
+
+Create a SIP session credential.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.voiceTrunks.createSessionCredential({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Does not deduplicate this operation. Every successful attempt creates a fresh credential. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | SIP digest username. Always `bird`. The credential identifies the workspace through `realm`. The username does not identify the workspace. |
+| `password` | `string \| null` | No | SIP digest password, returned once. Treat it as a bearer secret: until it expires it can place calls billed to this workspace. |
+| `realm` | `string \| null` | No | SIP digest realm to authenticate against. Workspace-scoped, so a credential minted for one workspace cannot authenticate against another. |
+| `expires_at` | `string \| null` | No | When the credential stops authenticating, five minutes after creation. Existing calls may continue; use a fresh credential for later authentication. |
+| `handshake_token` | `string \| null` | No | Short-lived token required when upgrading the WebSocket connection. The token authorizes the connection only; each call still authenticates with `password`. |
+
+
+
+---
+
+## delete
+
+`voiceTrunks.delete`
+
+Delete a SIP trunk using the Bird API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.voiceTrunks.delete({ trunk_id: 'spt_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteGateway
+
+`voiceTrunks.deleteGateway`
+
+Delete a SIP trunk gateway.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.voiceTrunks.deleteGateway({ trunk_id: 'spt_01krdgeqcxet5s7t44vh8rt9mg', gateway_id: 'vtg_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk_id` | `string` | Yes | — |
+| `gateway_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`voiceTrunks.get`
+
+Get a SIP trunk using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceTrunks.get({ trunk_id: 'spt_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | A human-readable label for this SIP trunk. Mutable, and distinct from the generated wire domain. |
+| `domain` | `string \| null` | No | Full SIP address for this trunk, generated as `{trunk-id}.trunk.{region}.sip.bird.com`. This is the trunk's identity, so configure your PBX or SIP client to send calls to this address. It is derived from the trunk id and cannot be chosen or changed. |
+| `sip_trunking_enabled` | `boolean \| null` | No | Whether your PBX may place calls through this trunk, admitted by `ip_acls` or `allowed_api_key_ids`. Off on a new trunk. While it is off, the allow lists admit no call. Set `sip_trunking_enabled` when you create the trunk or through the trunk update operation. |
+| `did_delivery_enabled` | `boolean \| null` | No | Whether this trunk may receive calls: we dial the addresses you declared, for the numbers this trunk answers. Off on a new trunk. Turning it off resets number routes that use this trunk to reject incoming calls. Turning it back on does not restore those routes. Set `did_delivery_enabled` when you create the trunk or through the trunk update operation. |
+| `workspace_users_enabled` | `boolean \| null` | No | Whether people in this workspace may place calls through this trunk with a session credential, from the dashboard phone, the CLI or MCP. Off on a new trunk. It grants nothing on its own: a call still has to present a credential issued to this workspace, and each one expires within minutes. Set `workspace_users_enabled` when you create the trunk or through the trunk update operation. |
+| `outbound_enabled` | `boolean \| null` | No | Deprecated: read `sip_trunking_enabled` and `workspace_users_enabled` instead. `true` while any caller may place calls through this trunk. |
+| `inbound_enabled` | `boolean \| null` | No | Deprecated: read `did_delivery_enabled`, which has the same value. |
+| `media_bypass` | `boolean \| null` | No | Whether we take ourselves out of the audio path for calls we forward to this trunk: your equipment and the originating carrier exchange audio directly, and only the call signalling passes through us. Off by default. It applies to inbound calls alone (calls this trunk places are always carried through us, whatever this says). While it is on we cannot record those calls, report their audio quality, or end one because its audio stopped. Your equipment must be reachable for audio from the public internet. Set `media_bypass` through the trunk update operation. |
+| `ip_acls` | `object[] \| null` | No | The trunk's IP allow list. IP filtering is active whenever this has at least one entry: calls admitted through the allow lists must come from those CIDR ranges. This restriction does not apply to session credentials when `workspace_users_enabled` is true. An empty list means no IP restriction. Replace the whole `ip_acls` list through the trunk update operation. |
+| `allowed_api_key_ids` | `string[] \| null` | No | The API keys allowed to authenticate this trunk over SIP Digest. A key must hold `voice` at write level and be neither revoked nor expired to authenticate. `ineligible_api_key_ids` names the entries that currently cannot. A nonempty list enables API-key authentication, limited to its eligible keys. An empty list means no API-key authentication. A trunk with empty `ip_acls` and `allowed_api_key_ids` lists accepts no call from your PBX. Replace the whole `allowed_api_key_ids` list through the trunk update operation. |
+| `ineligible_api_key_ids` | `string[] \| null` | No | The entries in `allowed_api_key_ids` that cannot authenticate this trunk right now because the key lacks `voice` at write level, has expired, or was revoked. The bindings remain until you remove them from the trunk. Restoring `voice` at write level makes a key eligible again if it is still unexpired and unrevoked, without changing its secret or trunk binding. Empty when every allowed key can authenticate. |
+| `digest_algorithms` | `string[] \| null` | No | The Digest hash algorithms this trunk offers, in the order they are offered. We send one challenge line per algorithm and your PBX answers with the first it supports, so the order decides what most equipment picks. Always populated: a trunk with no explicit setting reports the default, `["SHA-256", "MD5"]`. The list governs clients that authenticate with an API key: their answer with an algorithm that is not on it is rejected, so narrowing the list also narrows what the trunk accepts from them. Session credentials, which the dashboard phone uses and `POST /v1/voice/session-credentials` creates, are the exception: with `workspace_users_enabled`, the challenge always ends with an MD5 line, after the list in its own order, and a valid session credential is accepted with MD5 or SHA-256. An API-key answer with that extra MD5 is still rejected. Replace `digest_algorithms` through the trunk update operation. |
+| `session_credentials_enabled` | `boolean \| null` | No | Deprecated: read `workspace_users_enabled`, which has the same value. |
+| `media` | `object \| null` | No | How the trunk carries call audio. Set it through the trunk update operation. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ip_acls full type">
+
+```text
+{
+  id?: string | null,
+  trunk_id?: string | null,
+  cidr?: string | null,
+  description?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  encryption?: string | null,
+  sites?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGateway
+
+`voiceTrunks.getGateway`
+
+Get a SIP trunk gateway.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceTrunks.getGateway({ trunk_id: 'spt_01krdgeqcxet5s7t44vh8rt9mg', gateway_id: 'vtg_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk_id` | `string` | Yes | — |
+| `gateway_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `trunk_id` | `string \| null` | No | — |
+| `sip_uri` | `string \| null` | No | SIP URI an inbound call to this trunk is forwarded to. The host only: which number is dialed at that host comes from `destination_format`, because it changes with every call. |
+| `priority` | `number \| null` | No | The gateway's place in the trunk's **All gateways (automatic)** hunt group, which tries the lowest priority first. Gateways sharing a priority take an equal share of calls, and any of them may be tried first on a given call. Hunt groups you build in the trunk's inbound routing in the dashboard set their own order. |
+| `origination_format` | `string \| null` | No | The format of the calling number sent to this gateway. On an ordinary call, the result is the user part of `From`. A withheld caller has an anonymous `From`. Use `{number}` for the digits without the leading `+`, or omit the placeholder for a fixed value. The default is E.164 (`+{number}`). When a number (DID) routes a call directly to this trunk, Bird sends the selected identity header (P-Asserted-Identity by default) when the value matches the carrier-delivered caller, including its configured number format, or is an E.164 number the workspace may present. Otherwise Bird omits the header. A Voice Sequence dialing this trunk can supply its own caller. If your PBX screens callers, verify that it accepts an ordinary call with the identity header absent before switching traffic. |
+| `destination_format` | `string \| null` | No | How this gateway formats the dialed number. In the template, `{number}` represents the number without its leading `+`. The result is placed before the `sip_uri` host. For example, `1234#{number}` formats `+31201234567` as `sip:1234#31201234567@pbx.example.com:5060`. A gateway that has not asked for anything else reports `+{number}`, which is E.164. A format with no `{number}` is dialed as it stands, so every number the trunk answers reaches that one number. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`voiceTrunks.list`
+
+List SIP trunks using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceTrunks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at` | No | Field used to sort the list. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: string | null,
+  name?: string | null,
+  domain?: string | null,
+  sip_trunking_enabled?: boolean | null,
+  did_delivery_enabled?: boolean | null,
+  workspace_users_enabled?: boolean | null,
+  outbound_enabled?: boolean | null,
+  inbound_enabled?: boolean | null,
+  media_bypass?: boolean | null,
+  ip_acls?: {
+    id?: string | null,
+    trunk_id?: string | null,
+    cidr?: string | null,
+    description?: string | null | null,
+    created_at?: string | null
+  }[] | null,
+  allowed_api_key_ids?: string[] | null,
+  ineligible_api_key_ids?: string[] | null,
+  digest_algorithms?: string[] | null,
+  session_credentials_enabled?: boolean | null,
+  media?: {
+    encryption?: string | null,
+    sites?: string[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGateways
+
+`voiceTrunks.listGateways`
+
+List a SIP trunk's gateways.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceTrunks.listGateways({ trunk_id: 'spt_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The trunk's gateways, in priority order. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  trunk_id?: string | null,
+  sip_uri?: string | null,
+  priority?: number | null,
+  origination_format?: string | null,
+  destination_format?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`voiceTrunks.update`
+
+Update a SIP trunk using the Bird API.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.voiceTrunks.update({ trunk_id: 'spt_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `name` | `string` | No | A human-readable label for this SIP trunk. Mutable, and distinct from the generated wire domain. |
+| `sip_trunking_enabled` | `boolean` | No | Whether your PBX may place calls through this trunk. Turning it off stops the allow lists admitting calls at the next call setup and leaves them stored, so turning it back on restores a working trunk. Omit the field to leave it unchanged. |
+| `did_delivery_enabled` | `boolean` | No | Whether this trunk may receive calls. Turning it off resets number routes that use this trunk to reject incoming calls. Turning it back on does not restore those routes. Clear an attached emergency number in the dashboard before turning it off. The gateways remain configured. Omit the field to leave it unchanged. |
+| `workspace_users_enabled` | `boolean` | No | Whether people in this workspace may place calls through this trunk with a session credential, from the dashboard phone, the CLI or MCP. Turning it off stops those calls at the next call setup without re-issuing anything. Omit the field to leave it unchanged. |
+| `outbound_enabled` | `boolean` | No | Deprecated: use `sip_trunking_enabled` and `workspace_users_enabled`. `true` turns on `sip_trunking_enabled`. `false` stops every caller placing calls through this trunk. A request that also turns one of those switches the other way is rejected. |
+| `inbound_enabled` | `boolean` | No | Deprecated: use `did_delivery_enabled`. A request that sends both with different values is rejected. |
+| `media_bypass` | `boolean` | No | Whether we take ourselves out of the audio path for calls we forward to this trunk. Turning it on takes effect at the next call setup and leaves calls already up untouched. It is an inbound setting, so the trunk must have `did_delivery_enabled` on; one update can do both. While it is on we cannot record those calls, report their audio quality, or end one because its audio stopped, and your equipment must be reachable for audio from the public internet. Turning it off puts us back in the path at the next call setup. Omit the field to leave it unchanged. |
+| `media` | `object` | No | A change to how the trunk carries call audio. |
+| `ip_acls` | `object[]` | No | Replaces the trunk's entire IP allow list. When present, the allow list is set to exactly these CIDR blocks: ranges not listed are removed and new ones are added. Send an empty array to clear the list, turning IP filtering off. Omit the field to leave the allow list unchanged. |
+| `allowed_api_key_ids` | `string[]` | No | Replaces the trunk's entire set of allowed API keys. When present, exactly these keys may authenticate the trunk over SIP Digest. Each key you ADD must belong to this workspace and hold `voice` at write level; a key that does not is refused and the whole update is rolled back. A key already on the list that has since lost the permission or expired does not block the update, so you can keep editing the trunk while you put its permission back. A non-empty list turns API-key authentication on; send an empty array to turn it off. Omit the field to leave the allowed keys unchanged. |
+| `digest_algorithms` | `(SHA-256 \| MD5)[]` | No | Replaces the Digest hash algorithms this trunk offers, in the order they should be offered. Send `["MD5"]` for a PBX that only implements MD5 and rejects or ignores a challenge offering SHA-256 first. Send an empty array to return to the default of `["SHA-256", "MD5"]`. The offer is never empty, because a trunk that offered nothing could not be authenticated at all. The list governs clients that authenticate with an API key, and narrowing it also narrows what the trunk accepts from them: an answer using an algorithm no longer offered is rejected. Session credentials, including the dashboard phone's, are always offered MD5 as well and accepted with MD5 or SHA-256. Takes effect on the next call setup; no credential is re-issued. Omit the field to leave the offer unchanged. |
+| `session_credentials_enabled` | `boolean` | No | Deprecated: use `workspace_users_enabled`. A request that sends both with different values is rejected. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  encryption?: off | preferred | required,
+  sites?: (ap1 | eu1 | us1)[]
+}
+```
+</Accordion>
+
+<Accordion title="ip_acls full type">
+
+```text
+{
+  cidr: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | A human-readable label for this SIP trunk. Mutable, and distinct from the generated wire domain. |
+| `domain` | `string \| null` | No | Full SIP address for this trunk, generated as `{trunk-id}.trunk.{region}.sip.bird.com`. This is the trunk's identity, so configure your PBX or SIP client to send calls to this address. It is derived from the trunk id and cannot be chosen or changed. |
+| `sip_trunking_enabled` | `boolean \| null` | No | Whether your PBX may place calls through this trunk, admitted by `ip_acls` or `allowed_api_key_ids`. Off on a new trunk. While it is off, the allow lists admit no call. Set `sip_trunking_enabled` when you create the trunk or through the trunk update operation. |
+| `did_delivery_enabled` | `boolean \| null` | No | Whether this trunk may receive calls: we dial the addresses you declared, for the numbers this trunk answers. Off on a new trunk. Turning it off resets number routes that use this trunk to reject incoming calls. Turning it back on does not restore those routes. Set `did_delivery_enabled` when you create the trunk or through the trunk update operation. |
+| `workspace_users_enabled` | `boolean \| null` | No | Whether people in this workspace may place calls through this trunk with a session credential, from the dashboard phone, the CLI or MCP. Off on a new trunk. It grants nothing on its own: a call still has to present a credential issued to this workspace, and each one expires within minutes. Set `workspace_users_enabled` when you create the trunk or through the trunk update operation. |
+| `outbound_enabled` | `boolean \| null` | No | Deprecated: read `sip_trunking_enabled` and `workspace_users_enabled` instead. `true` while any caller may place calls through this trunk. |
+| `inbound_enabled` | `boolean \| null` | No | Deprecated: read `did_delivery_enabled`, which has the same value. |
+| `media_bypass` | `boolean \| null` | No | Whether we take ourselves out of the audio path for calls we forward to this trunk: your equipment and the originating carrier exchange audio directly, and only the call signalling passes through us. Off by default. It applies to inbound calls alone (calls this trunk places are always carried through us, whatever this says). While it is on we cannot record those calls, report their audio quality, or end one because its audio stopped. Your equipment must be reachable for audio from the public internet. Set `media_bypass` through the trunk update operation. |
+| `ip_acls` | `object[] \| null` | No | The trunk's IP allow list. IP filtering is active whenever this has at least one entry: calls admitted through the allow lists must come from those CIDR ranges. This restriction does not apply to session credentials when `workspace_users_enabled` is true. An empty list means no IP restriction. Replace the whole `ip_acls` list through the trunk update operation. |
+| `allowed_api_key_ids` | `string[] \| null` | No | The API keys allowed to authenticate this trunk over SIP Digest. A key must hold `voice` at write level and be neither revoked nor expired to authenticate. `ineligible_api_key_ids` names the entries that currently cannot. A nonempty list enables API-key authentication, limited to its eligible keys. An empty list means no API-key authentication. A trunk with empty `ip_acls` and `allowed_api_key_ids` lists accepts no call from your PBX. Replace the whole `allowed_api_key_ids` list through the trunk update operation. |
+| `ineligible_api_key_ids` | `string[] \| null` | No | The entries in `allowed_api_key_ids` that cannot authenticate this trunk right now because the key lacks `voice` at write level, has expired, or was revoked. The bindings remain until you remove them from the trunk. Restoring `voice` at write level makes a key eligible again if it is still unexpired and unrevoked, without changing its secret or trunk binding. Empty when every allowed key can authenticate. |
+| `digest_algorithms` | `string[] \| null` | No | The Digest hash algorithms this trunk offers, in the order they are offered. We send one challenge line per algorithm and your PBX answers with the first it supports, so the order decides what most equipment picks. Always populated: a trunk with no explicit setting reports the default, `["SHA-256", "MD5"]`. The list governs clients that authenticate with an API key: their answer with an algorithm that is not on it is rejected, so narrowing the list also narrows what the trunk accepts from them. Session credentials, which the dashboard phone uses and `POST /v1/voice/session-credentials` creates, are the exception: with `workspace_users_enabled`, the challenge always ends with an MD5 line, after the list in its own order, and a valid session credential is accepted with MD5 or SHA-256. An API-key answer with that extra MD5 is still rejected. Replace `digest_algorithms` through the trunk update operation. |
+| `session_credentials_enabled` | `boolean \| null` | No | Deprecated: read `workspace_users_enabled`, which has the same value. |
+| `media` | `object \| null` | No | How the trunk carries call audio. Set it through the trunk update operation. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ip_acls full type">
+
+```text
+{
+  id?: string | null,
+  trunk_id?: string | null,
+  cidr?: string | null,
+  description?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  encryption?: string | null,
+  sites?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGateway
+
+`voiceTrunks.updateGateway`
+
+Update a SIP trunk gateway.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.voiceTrunks.updateGateway({ trunk_id: 'spt_01krdgeqcxet5s7t44vh8rt9mg', gateway_id: 'vtg_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk_id` | `string` | Yes | — |
+| `gateway_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `sip_uri` | `string` | No | SIP URI an inbound call to this trunk should be forwarded to. Give the host only, with an optional port: which number is dialed there comes from `destination_format`, so a URI carrying a user part is rejected. |
+| `priority` | `number` | No | The gateway's place in the trunk's **All gateways (automatic)** hunt group, which tries the lowest priority first. Give two gateways the same priority to share calls between them evenly. Hunt groups you build in the trunk's inbound routing in the dashboard set their own order. |
+| `origination_format` | `string` | No | The format of the calling number sent to this gateway. On an ordinary call, the result is the user part of `From`. A withheld caller has an anonymous `From`. Use `{number}` for the digits without the leading `+`, or omit the placeholder for a fixed value. Send an empty string to restore E.164 (`+{number}`). A format can contain digits, letters and the characters `-_.!~*'()&=+$,;?/%#`. Use `{number}` at most once. Other placeholders are rejected. When a number (DID) routes a call directly to this trunk, Bird sends the selected identity header (P-Asserted-Identity by default) when the value matches the carrier-delivered caller, including its configured number format, or is an E.164 number the workspace may present. Otherwise Bird omits the header. A Voice Sequence dialing this trunk can supply its own caller. If your PBX screens callers, verify that it accepts an ordinary call with the identity header absent before switching traffic. |
+| `destination_format` | `string` | No | How this gateway formats the dialed number. In the template, `{number}` represents the number without its leading `+`. The result is placed before the `sip_uri` host. For example, `1234#{number}` formats `+31201234567` as `sip:1234#31201234567@pbx.example.com:5060`. Send an empty string to go back to E.164, which is `+{number}`. A format with no `{number}` at all sends every number this trunk answers to one fixed number, so `777000447973` reaches `sip:777000447973@pbx.example.com:5060` whatever was dialed. The same rules as `origination_format` apply to what the template may contain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `trunk_id` | `string \| null` | No | — |
+| `sip_uri` | `string \| null` | No | SIP URI an inbound call to this trunk is forwarded to. The host only: which number is dialed at that host comes from `destination_format`, because it changes with every call. |
+| `priority` | `number \| null` | No | The gateway's place in the trunk's **All gateways (automatic)** hunt group, which tries the lowest priority first. Gateways sharing a priority take an equal share of calls, and any of them may be tried first on a given call. Hunt groups you build in the trunk's inbound routing in the dashboard set their own order. |
+| `origination_format` | `string \| null` | No | The format of the calling number sent to this gateway. On an ordinary call, the result is the user part of `From`. A withheld caller has an anonymous `From`. Use `{number}` for the digits without the leading `+`, or omit the placeholder for a fixed value. The default is E.164 (`+{number}`). When a number (DID) routes a call directly to this trunk, Bird sends the selected identity header (P-Asserted-Identity by default) when the value matches the carrier-delivered caller, including its configured number format, or is an E.164 number the workspace may present. Otherwise Bird omits the header. A Voice Sequence dialing this trunk can supply its own caller. If your PBX screens callers, verify that it accepts an ordinary call with the identity header absent before switching traffic. |
+| `destination_format` | `string \| null` | No | How this gateway formats the dialed number. In the template, `{number}` represents the number without its leading `+`. The result is placed before the `sip_uri` host. For example, `1234#{number}` formats `+31201234567` as `sip:1234#31201234567@pbx.example.com:5060`. A gateway that has not asked for anything else reports `+{number}`, which is E.164. A format with no `{number}` is dialed as it stands, so every number the trunk answers reaches that one number. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

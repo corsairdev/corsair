@@ -1,0 +1,246 @@
+---
+title: "Tremendous API: Connected Organizations"
+sidebarTitle: "Connected Organizations"
+description: "Tremendous API reference for Connected Organizations: 4 `tremendous.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tremendous API reference](/plugins/tremendous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`connectedOrganizations.create`
+
+Create a connected organization. Optionally pass `currency_code` to set the connected organization's balance currency. Supported values are `USD`, `EUR`, `GBP`, and `CAD`. If omitted, the balance currency defaults to `USD`. Optionally pass a `kyb_prefill` object to forward KYB (Know Your Business) details you have already collected for the end client. When provided, these values prefill the end client's onboarding form; the end client still reviews, edits where needed, and submits the form. Every `kyb_prefill` field is optional, but any value provided is validated. Malformed KYB details (for example an unsupported `country_code` or a malformed `website_url`) return a `400`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.connectedOrganizations.create({ client_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string` | Yes | The client ID of the OAuth application. |
+| `currency_code` | `string \| null` | No | The currency used for the connected organization's balance. Supported values are `USD`, `EUR`, `GBP`, and `CAD`. Defaults to `USD` if omitted, `null`, or blank. |
+| `kyb_prefill` | `object` | No | Optional KYB details to forward for the end client. When provided, these values prefill the end client's onboarding form. Every field is optional. |
+
+<AccordionGroup>
+<Accordion title="kyb_prefill full type">
+
+```text
+{
+  company_name?: string,
+  doing_business_as?: string,
+  company_structure?: string,
+  company_registration_number?: string,
+  country_code?: string,
+  website_url?: string,
+  address_1?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  postal_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  connected_organization?: {
+    id?: string | null,
+    client_id?: string | null,
+    created_at?: string | null,
+    organization?: {
+      id?: string | null,
+      name?: string | null,
+      website?: string | null,
+      currency_code?: string | null,
+      timezone?: string | null | null,
+      status?: string | null,
+      created_at?: string | null
+    } | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`connectedOrganizations.delete`
+
+Deletes a connected organization and revokes the associated OAuth connection. The underlying Tremendous organization is not affected and remains accessible.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tremendous.api.connectedOrganizations.delete({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the connected organization to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  connected_organization?: {
+    id?: string | null,
+    client_id?: string | null,
+    created_at?: string | null,
+    organization?: {
+      id?: string | null,
+      name?: string | null,
+      website?: string | null,
+      currency_code?: string | null,
+      timezone?: string | null | null,
+      status?: string | null,
+      created_at?: string | null
+    } | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`connectedOrganizations.get`
+
+Retrieve the connected organization, identified by the given `id` in the URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.connectedOrganizations.get({ id: '2V3PCCL7QXDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the connected organization that should be retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  connected_organization?: {
+    id?: string | null,
+    client_id?: string | null,
+    created_at?: string | null,
+    organization?: {
+      id?: string | null,
+      name?: string | null,
+      website?: string | null,
+      currency_code?: string | null,
+      timezone?: string | null | null,
+      status?: string | null,
+      created_at?: string | null
+    } | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`connectedOrganizations.list`
+
+Retrieve a list of connected organizations.
+
+**Risk:** `read`
+
+```ts
+await corsair.tremendous.api.connectedOrganizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offsets the returned list by the given number of connected organizations. |
+| `limit` | `number` | No | Limits the number of connected organizations listed. The maximum value is 100 and the default is 10. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  connected_organizations?: {
+    id?: string | null,
+    client_id?: string | null,
+    created_at?: string | null,
+    organization?: {
+      id?: string | null,
+      name?: string | null,
+      website?: string | null,
+      currency_code?: string | null,
+      timezone?: string | null | null,
+      status?: string | null,
+      created_at?: string | null
+    } | null | null
+  }[] | null,
+  total_count?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

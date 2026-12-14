@@ -1,0 +1,254 @@
+---
+title: "CloudTalk API: Bulks"
+sidebarTitle: "Bulks"
+description: "CloudTalk API reference for Bulks: 1 `cloudtalk.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CloudTalk API reference](/plugins/cloudtalk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## contactActions
+
+`bulks.contactActions`
+
+Contact actions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudtalk.api.bulks.contactActions({
+	body: [{
+		action: 'add_contact',
+		command_id: '123',
+		data: {
+			name: 'John Snow',
+			title: 'Ing.',
+			company: 'Night watch',
+			industry: 'it',
+			website: 'https://www.castleblack.com/',
+			address: 'Room 1',
+			city: 'New York',
+			zip: '18104',
+			state: 'NY',
+			country_id: 201,
+			ContactNumber: [{ public_number: 421901123456 }],
+			ContactEmail: [{ email: 'snow@example.com' }],
+			ContactsTag: [{ name: 'watch' }],
+		},
+	}, {
+		action: 'delete_contact',
+		command_id: '1234',
+		data: { id: 1234 },
+	}, {
+		action: 'edit_contact',
+		command_id: '12345',
+		data: {
+			id: 123,
+			name: 'Daenerys Stormborn',
+			title: 'Ing.',
+			company: 'Targaryen inc.',
+			industry: 'it',
+			website: 'https://www.fireandblood.com/',
+			address: 'First st.',
+			zip: '18104',
+			state: 'NY',
+			country_id: 201,
+			ContactNumber: [{ public_number: 421901123456 }, { public_number: 421908123456 }],
+			ContactEmail: [{ email: 'danny@example.com' }, { email: 'targ@example.com' }],
+			ContactsTag: [{ name: 'fire' }, { name: 'dragons' }],
+		},
+	}, {
+		action: 'add_activity',
+		command_id: '123456',
+		data: {
+			contact_id: 123,
+			type: 'order',
+			name: 'Burn the usurper',
+			activity_date: '2020-08-22T09:53:47.000Z',
+			description: 'Defeat the forces at kings landing',
+			activity_author: 'Danny Stormborn',
+			external_id: 123456,
+			external_url: 'https://fireandblood.io/order',
+		},
+	}, {
+		action: 'delete_activity',
+		command_id: '1234567',
+		data: { id: 12345 },
+	}, {
+		action: 'edit_activity',
+		command_id: '12345678',
+		data: {
+			id: 123456,
+			contact_id: 123456,
+			type: 'order',
+			name: 'Defend the Wall',
+			activity_date: '2020-08-25T09:53:47.000Z',
+			description: 'Repel white walkers attack',
+			activity_author: 'Danny Stormborn',
+			external_id: 1234567,
+			external_url: 'https://fireandblood.com/defend',
+		},
+	}, {
+		action: 'add_note',
+		command_id: '123456789',
+		data: { contact_id: 1234, note: 'Dont feed the dragon', user_id: 12345678 },
+	}, {
+		action: 'delete_note',
+		command_id: '1234567890',
+		data: { id: 1234567890 },
+	}, {
+		action: 'edit_note',
+		command_id: '1234567890A',
+		data: {
+			id: 123456789,
+			note: 'Seriously, dont',
+			user_id: 1075,
+			contact_id: 1234,
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: add_contact | edit_contact | delete_contact | add_activity | edit_activity | delete_activity | add_note | edit_note | delete_note,
+  command_id: string,
+  data: {
+    name?: string,
+    title?: string,
+    company?: string,
+    industry?: string,
+    website?: string,
+    address?: string,
+    city?: string,
+    zip?: string,
+    state?: string,
+    country_id?: number,
+    favorite_agent?: number,
+    ExternalUrl?: {
+      name?: string,
+      url?: string
+    }[],
+    ContactNumber?: {
+      public_number?: string | number
+    }[],
+    ContactEmail?: {
+      email?: string
+    }[],
+    ContactsTag?: {
+      name?: string
+    }[],
+    ContactAttribute?: {
+      attribute_id?: number,
+      value?: string
+    }[]
+  } | {
+    id?: number
+  } | {
+    id?: number,
+    name?: string,
+    title?: string,
+    company?: string,
+    industry?: string,
+    website?: string,
+    address?: string,
+    city?: string,
+    zip?: string,
+    state?: string,
+    country_id?: number,
+    favorite_agent?: number,
+    ExternalUrl?: {
+      name?: string,
+      url?: string
+    }[],
+    ContactNumber?: {
+      public_number?: string | number
+    }[],
+    ContactEmail?: {
+      email?: string
+    }[],
+    ContactsTag?: {
+      name?: string
+    }[],
+    ContactAttribute?: {
+      attribute_id?: number,
+      value?: string
+    }[]
+  } | {
+    name?: string,
+    contact_id?: number,
+    type?: order | task | chat | ticket | other | invoice | proforma | estimate | cancel,
+    activity_date?: string,
+    description?: string,
+    activity_author?: string,
+    external_id?: number,
+    external_url?: string
+  } | {
+    id?: number,
+    name?: string,
+    contact_id?: number,
+    type?: order | task | chat | ticket | other | invoice | proforma | estimate | cancel,
+    activity_date?: string,
+    description?: string,
+    activity_author?: string,
+    external_id?: number,
+    external_url?: string
+  } | {
+    contact_id?: number,
+    user_id?: number,
+    note?: string
+  } | {
+    id?: number,
+    contact_id?: number,
+    user_id?: number,
+    note?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responseData?: {
+    status?: number | null,
+    data?: {
+      command_id?: string | null,
+      status?: number | null,
+      message?: string | null,
+      data?: {
+      } | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

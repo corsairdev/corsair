@@ -1,0 +1,318 @@
+---
+title: "Better Stack API: Heartbeats"
+sidebarTitle: "Heartbeats"
+description: "Better Stack API reference for Heartbeats: 6 `betterstack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Better Stack API reference](/plugins/betterstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## availability
+
+`heartbeats.availability`
+
+Retrieve availability summary for a specific heartbeat
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.heartbeats.availability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `heartbeat_id` | `string \| number` | Yes | heartbeat_id (path parameter) |
+| `from` | `string` | No | Start date (e.g., 2021-01-26) |
+| `to` | `string` | No | End date (e.g., 2021-01-27) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`heartbeats.create`
+
+Create a new heartbeat monitor for cron jobs and scheduled tasks
+
+**Risk:** `write`
+
+```ts
+await corsair.betterstack.api.heartbeats.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_name` | `string` | No | Required if using global API token to specify the team which should own the resource |
+| `name` | `string` | No | The name of the service for this heartbeat. |
+| `period` | `number` | No | How often should we expect this heartbeat? In seconds Minimum value: 30 seconds |
+| `grace` | `number` | No | Heartbeats can fluctuate; specify this value to control what is still acceptable Minimum value: 0 seconds We recommend setting this to approx. 20% of period |
+| `call` | `boolean` | No | Should we call the on-call person? |
+| `sms` | `boolean` | No | Should we send an SMS to the on-call person? |
+| `email` | `boolean` | No | Should we send an email to the on-call person? |
+| `push` | `boolean` | No | Should we send a push notification to the on-call person? |
+| `critical_alert` | `boolean` | No | Should we send a critical push notification that ignores the mute switch and Do not Disturb mode? |
+| `team_wait` | `number` | No | How long should we wait before escalating the incident alert to the team? Leave blank to disable escalating to the entire team. |
+| `heartbeat_group_id` | `number` | No | Set this attribute if you want to add this heartbeat to a heartbeat group |
+| `sort_index` | `number` | No | An index controlling the position of a heartbeat in the heartbeat group. |
+| `paused` | `boolean` | No | Set to true to pause monitoring — we won't notify you about downtime. Set to false to resume monitoring |
+| `server_timezone` | `string` | No | Optional IANA timezone (e.g. Europe/Berlin) used for DST-aware missed-beat detection. Requires period &gt;= 3600 (1 hour) |
+| `maintenance_days` | `string[]` | No | An array of maintenance days to set. If a maintenance window is overnight both affected days should be set. Allowed values are ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] or  |
+| `maintenance_from` | `string` | No | Start of the maintenance window each day. We won't check your website during this window. Example: '01:00:00' |
+| `maintenance_to` | `string` | No | End of the maintenance window each day. Example: '03:00:00' |
+| `maintenance_timezone` | `string` | No | The timezone to use for the maintenance window each day. Defaults to UTC. The accepted values can be found in the Rails TimeZone documentation. https://api.rubyonrails.org/classes/ |
+| `policy_id` | `number` | No | Set the escalation policy for the monitor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`heartbeats.get`
+
+Get a single heartbeat by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.heartbeats.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `heartbeat_id` | `string \| number` | Yes | heartbeat_id (path parameter) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`heartbeats.list`
+
+List all heartbeats
+
+**Risk:** `read`
+
+```ts
+await corsair.betterstack.api.heartbeats.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page of results to return. Defaults to the first page. |
+| `per_page` | `number` | No | Records per page. Values above the provider maximum are silently clamped. |
+| `team_name` | `string` | No | Filter heartbeats belonging to a specified team when using global API token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`heartbeats.remove`
+
+Permanently delete a heartbeat by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.betterstack.api.heartbeats.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `heartbeat_id` | `string \| number` | Yes | heartbeat_id (path parameter) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`heartbeats.update`
+
+Update an existing heartbeat configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.betterstack.api.heartbeats.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `heartbeat_id` | `string \| number` | Yes | heartbeat_id (path parameter) |
+| `name` | `string` | No | The name of the service for this heartbeat. |
+| `period` | `number` | No | How often should we expect this heartbeat? In seconds Minimum value: 30 seconds |
+| `grace` | `number` | No | Heartbeats can fluctuate; specify this value to control what is still acceptable Minimum value: 0 seconds We recommend setting this to approx. 20% of period |
+| `call` | `boolean` | No | Should we call the on-call person? |
+| `sms` | `boolean` | No | Should we send an SMS to the on-call person? |
+| `email` | `boolean` | No | Should we send an email to the on-call person? |
+| `push` | `boolean` | No | Should we send a push notification to the on-call person? |
+| `critical_alert` | `boolean` | No | Should we send a critical push notification that ignores the mute switch and Do not Disturb mode? |
+| `team_wait` | `number` | No | How long should we wait before escalating the incident alert to the team? Leave blank to disable escalating to the entire team. |
+| `heartbeat_group_id` | `number` | No | Set this attribute if you want to add this heartbeat to a heartbeat group |
+| `sort_index` | `number` | No | An index controlling the position of a heartbeat in the heartbeat group. |
+| `maintenance_days` | `string[]` | No | An array of maintenance days to set. If a maintenance window is overnight both affected days should be set. Allowed values are ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] or  |
+| `maintenance_from` | `string` | No | Start of the maintenance window each day. We won't check your website during this window. Example: '01:00:00' |
+| `maintenance_to` | `string` | No | End of the maintenance window each day. Example: '03:00:00' |
+| `maintenance_timezone` | `string` | No | The timezone to use for the maintenance window each day. Defaults to UTC. The accepted values can be found in the Rails TimeZone documentation. https://api.rubyonrails.org/classes/ |
+| `paused` | `boolean` | No | Set to true to pause monitoring — we won't notify you about downtime. Set to false to resume monitoring |
+| `server_timezone` | `string` | No | Optional IANA timezone (e.g. Europe/Berlin) used for DST-aware missed-beat detection. Requires period &gt;= 3600 (1 hour). Pass an empty string or null to clear |
+| `policy_id` | `number` | No | Set the escalation policy for the monitor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type?: string | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

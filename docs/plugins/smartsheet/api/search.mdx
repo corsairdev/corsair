@@ -1,0 +1,71 @@
+---
+title: "Smartsheet API: Search"
+sidebarTitle: "Search"
+description: "Smartsheet API reference for Search: 1 `smartsheet.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## run
+
+`search.run`
+
+Search everything. Searches all sheets that the user can access, for the specified text. &gt; **Important:** If you have't used the public API in a while, we will need to provision your data.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.search.run({ query: 'budget' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text with which to perform the search. **Tip:** To match the exact text, wrap the query in double-quotes. |
+| `location` | `string` | No | **Deprecated** When specified with a value of **personalWorkspace**, limits the response to only those items in the user's workspaces. |
+| `modifiedSince` | `string \| number` | No | — |
+| `include` | `favoriteFlag` | No | When specified with a value of `"favoriteFlag"`, the response indicates which returned items and item parents belong to the user's favorites. **Scenarios:** - If a matching item is a favorite, the search result for that item includes this property setting: `"favorite": true` - If the parent of a matching item is a favorite, the search result for that item includes this property setting: `"parentObjectFavorite": true` |
+| `scopes` | `(attachments \| cellData \| comments \| folderNames \| reportNames \| sheetNames \| sightNames \| summaryFields \| templateNames \| workspaceNames)[]` | No | If search fails, try using an array for each type of this comma-separated list of search filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Array of matching items. |
+| `totalCount` | `number \| null` | No | Total number of search results in the `results` array. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    text?: string | null,
+    objectType?: string | null,
+    objectId?: number | null,
+    contextData?: string[] | null,
+    favorite?: boolean | null
+  } | {
+    text?: string | null,
+    objectType?: string | null,
+    objectId?: number | null,
+    contextData?: string[] | null,
+    parentObjectType?: string | null,
+    parentObjectId?: number | null,
+    parentObjectName?: string | null,
+    parentObjectFavorite?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

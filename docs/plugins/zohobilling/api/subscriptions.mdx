@@ -1,0 +1,3520 @@
+---
+title: "Zoho Billing API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Zoho Billing API reference for Subscriptions: 32 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addChargeTo
+
+`subscriptions.addChargeTo`
+
+Add Charge in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.addChargeTo({ subscription_id: '460000000026049', amount: 1, organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `amount` | `number` | Yes | The amount that needs to be charged for the subscription. |
+| `description` | `string` | No | Make a note of why the customer was charged so that if can be used for any future reference. |
+| `tags` | `object[]` | No | List of tags to be associated. |
+| `item_custom_fields` | `object[]` | No | Custom fields for a item. |
+| `account_id` | `string` | No | Account ID which the add charge is associated. |
+| `add_to_unbilled_charges` | `boolean` | No | When the value is given as true, the charges will be put as unbilled. If the subscription already has unbilled-charges, this will be added as another line item to it. The unbilled charge can be converted to invoice at any later point of time. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: string,
+  tag_option_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="item_custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoice_id?: string | null,
+  number?: string | null,
+  status?: string | null,
+  invoice_items?: {
+    item_id?: string | null,
+    name?: any | null,
+    description?: any | null,
+    code?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    item_total?: number | null,
+    account_id?: string | null,
+    account_name?: string | null
+  }[] | null,
+  invoice_date?: string | null,
+  due_date?: string | null,
+  payment_expected_date?: string | null,
+  ach_payment_initiated?: boolean | null,
+  transaction_type?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  total?: number | null,
+  payment_made?: any | null,
+  balance?: number | null,
+  credits_applied?: number | null,
+  write_off_amount?: number | null,
+  payments?: {
+    payment_id?: string | null,
+    payment_mode?: string | null,
+    invoice_payment_id?: string | null,
+    gateway_transaction_id?: string | null,
+    description?: string | null,
+    date?: string | null,
+    reference_number?: string | null,
+    amount?: number | null,
+    exchange_rate?: number | null
+  }[] | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  billing_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    fax?: string | null
+  } | null,
+  comments?: {
+    comment_id?: string | null,
+    description?: any | null,
+    commented_by_id?: string | null,
+    commented_by?: any | null,
+    comment_type?: string | null,
+    date?: any | null,
+    time?: string | null,
+    operation_type?: string | null,
+    transaction_id?: string | null,
+    transaction_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addContactPersonTo
+
+`subscriptions.addContactPersonTo`
+
+Add contact person in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.addContactPersonTo({
+	subscription_id: '460000000026049',
+	contactpersons: [{ contactperson_id: '460000000026049' }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `contactpersons` | `object[]` | Yes | List of contact person objects. Each object contains &lt;code&gt;contactperson_id&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="contactpersons full type">
+
+```text
+{
+  contactperson_id: string,
+  communication_preference?: {
+    is_email_enabled?: boolean,
+    is_sms_enabled?: boolean,
+    is_whatsapp_enabled?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    customer_id?: any | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addNotes
+
+`subscriptions.addNotes`
+
+Add a note in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.addNotes({ subscription_id: '460000000026049', description: 'Quarterly inventory and order review', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `description` | `string` | Yes | Small description about the note. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `note` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  notes?: {
+    note_id?: string | null,
+    subscription_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applyCouponTo
+
+`subscriptions.applyCouponTo`
+
+Associate a coupon in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.applyCouponTo({ subscription_id: '460000000026049', coupon_code: 'summer', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `coupon_code` | `string` | Yes | Unique code of the coupon. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## buyOneTimeAddon
+
+`subscriptions.buyOneTimeAddon`
+
+Buy one-time addon in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.buyOneTimeAddon({
+	subscription_id: '460000000026049',
+	addons: [{ addon_code: 'support' }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `addons` | `object[]` | Yes | List of addon objects which are to be included in the subscription. Each object contains &lt;code&gt;addon_code&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt; and &lt;code&gt;quantity&lt;/code&gt;. |
+| `exchange_rate` | `number` | No | This will be the exchange rate provided for the organization's currency and the customer's currency. The subscription fee would be the multiplicative product of the original price and the exchange rate. |
+| `coupon_code` | `string` | No | The coupon code of the coupon which is to be applied to the one-time addon. |
+| `add_to_unbilled_charges` | `boolean` | No | When the value is given as true, the charges for the add-on will be put as unbilled. If the subscription already has unbilled-charges, this will be added as another line item to it. The unbilled charge can be converted to invoice at any later point of time. |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  addon_code: string,
+  quantity?: number,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  price?: number,
+  tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string,
+  product_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoice_id?: string | null,
+  number?: string | null,
+  status?: string | null,
+  invoice_date?: string | null,
+  due_date?: string | null,
+  payment_expected_date?: string | null,
+  ach_payment_initiated?: boolean | null,
+  invoice_items?: {
+    item_id?: string | null,
+    name?: string | null,
+    description?: any | null,
+    code?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    discount_amount?: number | null,
+    item_total?: number | null
+  }[] | null,
+  transaction_type?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  total?: number | null,
+  payment_made?: number | null,
+  balance?: number | null,
+  coupons?: {
+    coupon_code?: string | null,
+    coupon_name?: string | null,
+    discount_amount?: number | null
+  }[] | null,
+  credits_applied?: number | null,
+  credits?: {
+    creditnote_id?: string | null,
+    creditnotes_number?: string | null,
+    credited_date?: string | null,
+    credited_amount?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  write_off_amount?: number | null,
+  payments?: {
+    payment_id?: string | null,
+    payment_mode?: string | null,
+    invoice_payment_id?: string | null,
+    gateway_transaction_id?: string | null,
+    description?: string | null,
+    date?: string | null,
+    reference_number?: string | null,
+    amount?: number | null,
+    exchange_rate?: number | null
+  }[] | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  billing_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    fax?: string | null
+  } | null,
+  shipping_address?: {
+    attention?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    fax?: string | null
+  } | null,
+  comments?: {
+    comment_id?: string | null,
+    description?: any | null,
+    commented_by_id?: string | null,
+    commented_by?: any | null,
+    comment_type?: string | null,
+    date?: any | null,
+    time?: string | null,
+    operation_type?: string | null,
+    transaction_id?: string | null,
+    transaction_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancel a subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.cancel({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `cancel_at_end` | `boolean` | No | If `cancel_at_end` is set to &lt;strong&gt;true&lt;/strong&gt; then the `status` of the subscription is changed to &lt;strong&gt;non_renewing&lt;/strong&gt; and if it is &lt;strong&gt;false&lt;/strong&gt;, the `status` would be &lt;strong&gt;cancelled&lt;/strong&gt;. |
+| `reason` | `string` | No | Reason for cancelling the subscription. |
+| `body_cancel_at_end` | `boolean` | No | Set to true to cancel at end of current term, false to cancel immediately. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    customer_id?: any | null,
+    display_name?: string | null,
+    salutation?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Create a subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.create({
+	customer: { display_name: 'Zylker', email: 'billing@example.test' },
+	customer_id: '460000000026049',
+	card_id: '460000000026049',
+	account_id: '3888833000000114027',
+	plan: { plan_code: 'monthly' },
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `add_to_unbilled_charges` | `boolean` | No | When the value is given as true, the subscription would be created and charges for the current billing cycle will be put as unbilled. This can be converted to invoice at any later point of time. |
+| `customer` | `object` | Yes | Customer object of the customer for whom you want to create a subscription. Each object contains &lt;code&gt;display_name&lt;/code&gt;, &lt;code&gt;company_name&lt;/code&gt;, &lt;code&gt;first_name&lt;/code&gt;, &lt;code&gt;last_name&lt;/code&gt;, &lt;code&gt;email&lt;/code&gt;, &lt;code&gt;fax&lt;/code&gt;, &lt;code&gt;currency_code&lt;/code&gt; and &lt;code&gt;billing_address&lt;/code&gt;. |
+| `customer_id` | `string` | Yes | Customer ID of the customer for whom a subscription needs to be created. |
+| `payment_terms` | `number` | No | Payment Due details for the invoices. |
+| `payment_terms_label` | `string` | No | Label for the paymet due details. |
+| `custom_fields` | `object[]` | No | Additional fields for the invoices. |
+| `contact_persons_associated` | `object[]` | No | Contact persons associated with the transaction. |
+| `card_id` | `string` | Yes | Enter the card_id of the card which has to be updated. Must be a valid card ID belonging to the customer in this request. |
+| `starts_at` | `string` | No | Generally the subscription will start on the day it is created. But, the date can also be a future or past date depending upon your usecase. For future dates, the subscription status would be Future till the starts_at date. And for past dates, the subscription status can be Trial, Live or Expired depending on the subscription interval that you have selected. |
+| `exchange_rate` | `number` | No | This will be the exchange rate provided for the organization's currency and the customer's currency. The subscription fee would be the multiplicative product of the original price and the exchange rate. |
+| `place_of_supply` | `string` | No | Place of Supply for the customer's subscription. |
+| `shipping_gst_no` | `string` | No | GSTIN of the shipping party, when it differs from the billed customer. Used for e-Way Bill and e-Invoice compliance. Max-length [15]. |
+| `shipping_trader_name` | `string` | No | Trade name of the shipping party, when it differs from the billed customer. Used for e-Way Bill and e-Invoice compliance. Max-length [100]. |
+| `shipping_legal_name` | `string` | No | Legal name of the shipping party, when it differs from the billed customer. Used for e-Invoice compliance. Max-length [100]. |
+| `plan` | `object` | Yes | Plan object for which the subscription is to be created. This contains &lt;code&gt;plan_code&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt;, &lt;code&gt;quantity&lt;/code&gt;. |
+| `addons` | `object[]` | No | List of addon objects which are to be included in the subscription. Each object contains &lt;code&gt;addon_code&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt; and &lt;code&gt;quantity&lt;/code&gt;. |
+| `coupon_code` | `string` | No | The coupon code of the coupon which is to be applied to the subscription. |
+| `auto_collect` | `boolean` | No | auto_collect is set to true for creating an online subscription which will charge the customer's card automatically on every renewal. To create an offline subscriptions, set auto_collect to false. |
+| `reference_id` | `string` | No | A string of your choice is required to easily identify and keep track of your subscriptions. |
+| `salesperson_name` | `string` | No | Name of the sales person assigned for the subscription. |
+| `payment_gateways` | `object[]` | No | List of payment gateways configured for the customer. |
+| `create_backdated_invoice` | `boolean` | No | To allow creation of invoice for current billing cycle for back dated subscriptions. |
+| `can_charge_setup_fee_immediately` | `boolean` | No | If set to "true", a separate invoice will be raised for the setup fee as soon as the subscription's trial period starts. Set the value as "false", or remove this optional argument if you want the setup fee to be billed at the end of the trial period, along with the other subscription related charges. |
+| `template_id` | `string` | No | Defaulte Invoice Template ID for all the invoices created from the subscription. |
+| `cfdi_usage` | `string` | No | Choose CFDI Usage. Allowed values:&lt;/br&gt;&lt;code&gt;acquisition_of_merchandise&lt;/code&gt;, &lt;code&gt;return_discount_bonus&lt;/code&gt;, &lt;code&gt;general_expense&lt;/code&gt;, &lt;code&gt;buildings&lt;/code&gt;, &lt;code&gt;furniture_office_equipment&lt;/code&gt;, &lt;code&gt;transport_equipment&lt;/code&gt;, &lt;code&gt;computer_equipmentdye_molds_tools&lt;/code&gt;, &lt;code&gt;telephone_communication&lt;/code&gt;, &lt;code&gt;satellite_communication&lt;/code&gt;, &lt;code&gt;other_machinery_equipment&lt;/code&gt;, &lt;code&gt;hospital_expense&lt;/code&gt;, &lt;code&gt;medical_expense_disability&lt;/code&gt;, &lt;code&gt;funeral_expense&lt;/code&gt;, &lt;code&gt;donation&lt;/code&gt;, &lt;code&gt;interest_mortage_loans&lt;/code&gt;, &lt;code&gt;contribution_sar&lt;/code&gt;, &lt;code&gt;medical_expense_insurance_pormium&lt;/code&gt;, &lt;code&gt;school_transportation_expense&lt;/code&gt;, &lt;code&gt;deposit_saving_account&lt;/code&gt;, &lt;code&gt;payment_educational_service&lt;/code&gt;, &lt;code&gt;no_tax_effect&lt;/code&gt;, &lt;code&gt;payment&lt;/code&gt;, &lt;code&gt;payroll&lt;/code&gt;. |
+| `allow_partial_payments` | `boolean` | No | Boolean to check if partial payments are allowed for the contact |
+| `account_id` | `string` | Yes | Account ID of the bank account from which payment is made by the customer. |
+| `subscription_estimate_id` | `string` | No | Unique identifier of the subscription quote from which a subscription will be created or updated. When included, the subscription is created or updated using the plan, pricing, coupon, and other details from the associated quote are carried over to the subscription. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  display_name: string,
+  salutation?: string,
+  first_name?: string,
+  last_name?: string,
+  email: string,
+  company_name?: string,
+  billing_address?: {
+    attention?: string,
+    street?: string,
+    city?: string,
+    state?: string,
+    country?: string,
+    zip?: string,
+    fax?: string
+  },
+  shipping_address?: {
+    attention?: string,
+    street?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string,
+    fax?: string
+  },
+  payment_terms?: number,
+  payment_terms_label?: string,
+  custom_fields?: {
+    label: string,
+    value: string
+  }[],
+  place_of_contact?: string,
+  gst_no?: string,
+  gst_treatment?: string,
+  vat_treatment?: string,
+  vat_reg_no?: string,
+  country_code?: string,
+  is_taxable?: string,
+  tax_id?: string,
+  tax_authority_id?: string,
+  tax_authority_name?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="contact_persons_associated full type">
+
+```text
+{
+  contact_person_id?: string,
+  communication_preference?: {
+    is_email_enabled?: boolean,
+    is_sms_enabled?: boolean,
+    is_whatsapp_enabled?: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  plan_code: string,
+  plan_description?: string,
+  price?: number,
+  setup_fee?: number,
+  setup_fee_tax_id?: string,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  quantity?: number,
+  tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string,
+  tds_tax_id?: string,
+  sat_item_key_code?: string,
+  unitkey_code?: string,
+  setup_fee_tax_exemption_id?: string,
+  setup_fee_tax_exemption_code?: string,
+  exclude_trial?: boolean,
+  exclude_setup_fee?: boolean,
+  billing_cycles?: number,
+  trial_days?: number
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  addon_code: string,
+  addon_description?: string,
+  price?: number,
+  quantity?: number,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string,
+  tds_tax_id?: string,
+  sat_item_key_code?: string,
+  unitkey_code?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_gateways full type">
+
+```text
+{
+  payment_gateway?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  subscription_number?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  pause_date?: string | null,
+  resume_date?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  place_of_supply?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  trial_starts_at?: string | null,
+  trial_ends_at?: string | null,
+  cancelled_at?: string | null,
+  gst_treatment?: string | null,
+  pricebook_id?: string | null,
+  is_metered_billing?: boolean | null,
+  bank_account_id?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    customer_id?: any | null,
+    display_name?: string | null,
+    salutation?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null,
+  unbilled_charge_id?: string | null,
+  can_charge_setup_fee_immediately?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Delete a subscription.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.subscriptions.delete({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteManyScheduledChanges
+
+`subscriptions.deleteManyScheduledChanges`
+
+Delete Scheduled Changes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.subscriptions.deleteManyScheduledChanges({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteNotes
+
+`subscriptions.deleteNotes`
+
+Delete a note in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.subscriptions.deleteNotes({ subscription_id: '460000000026049', note_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `note_id` | `string` | Yes | Unique identifier of the note. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## disableMeteredBilling
+
+`subscriptions.disableMeteredBilling`
+
+Disable Metered Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.disableMeteredBilling({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableMeteredBilling
+
+`subscriptions.enableMeteredBilling`
+
+Enable Metered Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.enableMeteredBilling({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## extendBillingCycle
+
+`subscriptions.extendBillingCycle`
+
+Extend Billing Cycles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.extendBillingCycle({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `billing_cycles` | `number` | No | Number of billing cycles to extend the subscription by. |
+| `payment` | `object` | No | Payment details to record along with the extension. |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  amount?: number,
+  payment_mode?: string,
+  date?: string,
+  description?: string,
+  reference_number?: string,
+  deposit_to_account_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Retrieve a subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.subscriptions.get({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  unbilled_charge_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  trial_starts_at?: string | null,
+  trial_ends_at?: string | null,
+  cancelled_at?: string | null,
+  gst_treatment?: string | null,
+  place_of_supply?: string | null,
+  shipping_gst_no?: string | null,
+  shipping_trader_name?: string | null,
+  shipping_legal_name?: string | null,
+  pricebook_id?: string | null,
+  is_metered_billing?: boolean | null,
+  bank_account_id?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    price?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null,
+    is_primary?: boolean | null,
+    is_backup?: boolean | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    customer_id?: any | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomFields
+
+`subscriptions.getCustomFields`
+
+Get Custom Fields in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.subscriptions.getCustomFields({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `customfields` | `object[] \| null` | No | List of custom fields associated with the subscription. |
+
+<AccordionGroup>
+<Accordion title="customfields full type">
+
+```text
+{
+  customfield_id?: string | null,
+  label?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List all subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.subscriptions.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `customer_id` | `string` | No | Filter subscriptions belonging to a specific customer. |
+| `reference_contains` | `string` | No | Filter subscriptions by reference number. Returns subscriptions whose reference number contains the given value. |
+| `filter_by` | `string` | No | The possible values for SubscriptionStatus are &lt;code&gt;SubscriptionStatus.All&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.ACTIVE&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.LIVE&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.FUTURE&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.TRIAL&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.PAST_DUE&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.UNPAID&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.NON_RENEWING&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.CANCELLED_FROM_DUNNING&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.CANCELLED&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.EXPIRED&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.TRIAL_EXPIRED&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.CANCELLED_LAST_MONTH&lt;/code&gt;, &lt;code&gt;SubscriptionStatus.CANCELLED_THIS_MONTH&lt;/code&gt;. &lt;br&gt;&lt;br&gt;To list subscriptions based on Online/Offline, pass the &lt;code&gt;filter_by&lt;/code&gt; param value as &lt;code&gt;SubscriptionMode.ONLINE&lt;/code&gt; or &lt;code&gt;SubscriptionMode.OFFLINE&lt;/code&gt;. |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  customer_id?: string | null,
+  customer_name?: string | null,
+  email?: string | null,
+  plan_name?: string | null,
+  subscription_id?: string | null,
+  subscription_number?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  trial_starts_at?: string | null,
+  cancelled_at?: string | null,
+  pause_date?: string | null,
+  resume_date?: string | null,
+  current_term_ends_at?: string | null,
+  current_term_starts_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotes
+
+`subscriptions.listNotes`
+
+List Notes in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.subscriptions.listNotes({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `sort_column` | `string` | No | Sort the notes. Allowed value: &lt;code&gt;commented_time&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `notes` | `object[] \| null` | No | List of notes associated with the subscription. |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  note_id?: string | null,
+  description?: string | null,
+  commented_by?: string | null,
+  commented_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecentActivities
+
+`subscriptions.listRecentActivities`
+
+Subscription Activities.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.subscriptions.listRecentActivities({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `activities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  activity_id?: string | null,
+  description?: string | null,
+  activity_time?: string | null,
+  commented_by?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`subscriptions.pause`
+
+Pause a Subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.pause({
+	subscription_id: '460000000026049',
+	pause_at: '2026-04-09T10:00:00Z',
+	reason: 'Order details were updated',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `pause_at` | `string` | Yes | Date on which the subscription should be paused. |
+| `reason` | `string` | Yes | Reason for pausing the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postponeRenewal
+
+`subscriptions.postponeRenewal`
+
+Postpone renewal in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.postponeRenewal({ subscription_id: '460000000026049', renewal_at: '2026-04-09T10:00:00Z', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `renewal_at` | `string` | Yes | Enter the future date to which the subscription renewal has to be postponed. Must be a date within the current billing term in YYYY-MM-DD format (e.g. 2025-12-31) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    customer_id?: any | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`subscriptions.reactivate`
+
+Reactivate subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.reactivate({ subscription_id: '460000000026049', billing_cycle: 1, organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `billing_cycle` | `number` | Yes | This subscription will stay active for the specified number of billing cycles after it has been reactivated. Pass &lt;code&gt;-1&lt;/code&gt; for the subscription to never expire. |
+| `reason` | `string` | No | Reason for reactivating the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    billing_cycles?: number | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    customer_id?: any | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCard
+
+`subscriptions.removeCard`
+
+Remove Card in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.subscriptions.removeCard({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## removeCouponFrom
+
+`subscriptions.removeCouponFrom`
+
+Remove a coupon in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.subscriptions.removeCouponFrom({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## resume
+
+`subscriptions.resume`
+
+Resume a Subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.resume({
+	subscription_id: '460000000026049',
+	resume_at: '2026-04-09T10:00:00Z',
+	reason: 'Order details were updated',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `resume_at` | `string` | Yes | Date on which the subscription should resume. |
+| `reason` | `string` | Yes | Reason for resuming the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAutoCollectMode
+
+`subscriptions.setAutoCollectMode`
+
+Change to Online/Offline mode.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.setAutoCollectMode({ subscription_id: '460000000026049', auto_collect: true, organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `auto_collect` | `boolean` | Yes | auto_collect is set to true for creating an online subscription which will charge the customer's card automatically on every renewal. To create an offline subscriptions, set auto_collect to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    customer_id?: any | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update a subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.update({
+	subscription_id: '460000000026049',
+	customer_id: '460000000026049',
+	card_id: '460000000026049',
+	account_id: '3888833000000114027',
+	plan: { plan_code: 'monthly' },
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `card_id` | `string` | Yes | Enter the card_id of the card which has to be updated. |
+| `exchange_rate` | `number` | No | This will be the exchange rate provided for the organization's currency and the customer's currency. The subscription fee would be the multiplicative product of the original price and the exchange rate. |
+| `shipping_gst_no` | `string` | No | GSTIN of the shipping party, when it differs from the billed customer. Used for e-Way Bill and e-Invoice compliance. Max-length [15]. |
+| `shipping_trader_name` | `string` | No | Trade name of the shipping party, when it differs from the billed customer. Used for e-Way Bill and e-Invoice compliance. Max-length [100]. |
+| `shipping_legal_name` | `string` | No | Legal name of the shipping party, when it differs from the billed customer. Used for e-Invoice compliance. Max-length [100]. |
+| `plan` | `object` | Yes | Plan object for which the subscription is to be created. This contains &lt;code&gt;plan_code&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt;, &lt;code&gt;quantity&lt;/code&gt;. |
+| `addons` | `object[]` | No | List of addon objects which are to be included in the subscription. Each object contains &lt;code&gt;addon_code&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt; and &lt;code&gt;quantity&lt;/code&gt;. |
+| `auto_collect` | `boolean` | No | auto_collect is set to true for creating an online subscription which will charge the customer's card automatically on every renewal. To create an offline subscriptions, set auto_collect to false. |
+| `coupon_code` | `string` | No | The coupon code of the coupon which is to be applied to the subscription. |
+| `reference_id` | `string` | No | A string of your choice is required to easily identify and keep track of your subscriptions. |
+| `salesperson_id` | `string` | No | Unique Id of the sales person assigned for the subscription. |
+| `salesperson_name` | `string` | No | Name of the sales person assigned for the subscription. |
+| `end_of_term` | `boolean` | No | If there are any changes in the plan's subscriptions, those subscription changes can be made immediately if &lt;code&gt;end_of_term&lt;/code&gt; is set to false. If &lt;code&gt;end_of_term&lt;/code&gt; is set to true, the subscription changes take effect only after the current term of the subscription ends. |
+| `contact_persons_associated` | `object[]` | No | Contact persons associated with the transaction. |
+| `payment_terms` | `number` | No | Payment Due details for the invoices. |
+| `payment_terms_label` | `string` | No | Label for the paymet due details. |
+| `payment_gateways` | `object[]` | No | List of payment gateways configured for the customer. |
+| `custom_fields` | `object[]` | No | Additional fields for the invoices. |
+| `template_id` | `string` | No | Defaulte Invoice Template ID for all the invoices created from the subscription. |
+| `can_charge_setup_fee_immediately` | `boolean` | No | If set to "true", a separate invoice will be raised for the setup fee as soon as the subscription's trial period starts. Set the value as "false", or remove this optional argument if you want the setup fee to be billed at the end of the trial period, along with the other subscription related charges. |
+| `cfdi_usage` | `string` | No | Choose CFDI Usage. Allowed values:&lt;/br&gt;&lt;code&gt;acquisition_of_merchandise&lt;/code&gt;, &lt;code&gt;return_discount_bonus&lt;/code&gt;, &lt;code&gt;general_expense&lt;/code&gt;, &lt;code&gt;buildings&lt;/code&gt;, &lt;code&gt;furniture_office_equipment&lt;/code&gt;, &lt;code&gt;transport_equipment&lt;/code&gt;, &lt;code&gt;computer_equipmentdye_molds_tools&lt;/code&gt;, &lt;code&gt;telephone_communication&lt;/code&gt;, &lt;code&gt;satellite_communication&lt;/code&gt;, &lt;code&gt;other_machinery_equipment&lt;/code&gt;, &lt;code&gt;hospital_expense&lt;/code&gt;, &lt;code&gt;medical_expense_disability&lt;/code&gt;, &lt;code&gt;funeral_expense&lt;/code&gt;, &lt;code&gt;donation&lt;/code&gt;, &lt;code&gt;interest_mortage_loans&lt;/code&gt;, &lt;code&gt;contribution_sar&lt;/code&gt;, &lt;code&gt;medical_expense_insurance_pormium&lt;/code&gt;, &lt;code&gt;school_transportation_expense&lt;/code&gt;, &lt;code&gt;deposit_saving_account&lt;/code&gt;, &lt;code&gt;payment_educational_service&lt;/code&gt;, &lt;code&gt;no_tax_effect&lt;/code&gt;, &lt;code&gt;payment&lt;/code&gt;, &lt;code&gt;payroll&lt;/code&gt;. |
+| `allow_partial_payments` | `boolean` | No | Boolean to check if partial payments are allowed for the contact |
+| `customer_id` | `string` | Yes | Customer ID of the customer for whom a subscription needs to be created. |
+| `account_id` | `string` | Yes | Account ID of the bank account from which payment is made by the customer. |
+| `subscription_estimate_id` | `string` | No | Unique identifier of the subscription quote from which a subscription will be created or updated. When included, the subscription is created or updated using the plan, pricing, coupon, and other details from the associated quote are carried over to the subscription. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  plan_code: string,
+  plan_description?: string,
+  price?: number,
+  setup_fee?: number,
+  quantity?: number,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string,
+  tds_tax_id?: string,
+  sat_item_key_code?: string,
+  unitkey_code?: string,
+  setup_fee_tax_exemption_id?: string,
+  setup_fee_tax_exemption_code?: string,
+  exclude_trial?: boolean,
+  exclude_setup_fee?: boolean,
+  billing_cycles?: number,
+  trial_days?: number
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  addon_code: string,
+  addon_description?: string,
+  price?: number,
+  quantity?: number,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string,
+  tds_tax_id?: string,
+  sat_item_key_code?: string,
+  unitkey_code?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="contact_persons_associated full type">
+
+```text
+{
+  contact_person_id?: string,
+  communication_preference?: {
+    is_email_enabled?: boolean,
+    is_sms_enabled?: boolean,
+    is_whatsapp_enabled?: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_gateways full type">
+
+```text
+{
+  payment_gateway?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  index?: number,
+  label?: string,
+  value?: string,
+  data_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    display_name?: string | null,
+    salutation?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null,
+  can_charge_setup_fee_immediately?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCard
+
+`subscriptions.updateCard`
+
+Update Card in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.updateCard({ subscription_id: '460000000026049', card_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `card_id` | `string` | Yes | Enter the card_id of the card which has to be updated. Must be a valid card ID belonging to the customer specified in &lt;code&gt;customer_id&lt;/code&gt;. Obtain it from the customer card list (GET /customers/&#123;customer_id&#125;/cards) or from the card details returned when a card was added. |
+| `auto_collect` | `boolean` | No | auto_collect is set to true for creating an online subscription which will charge the customer's card automatically on every renewal. To create an offline subscriptions, set auto_collect to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    customer_id?: any | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCustomFieldsIn
+
+`subscriptions.updateCustomFieldsIn`
+
+Update Custom Fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.updateCustomFieldsIn({
+	subscription_id: '460000000026049',
+	custom_fields: [{ label: 'Zylker Orders', value: 'Zylker Orders' }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `custom_fields` | `object[]` | Yes | List of custom fields to update. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  index?: number | null,
+  value?: string | null,
+  label?: string | null,
+  data_type?: string | null,
+  customfield_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePlanDescriptionIn
+
+`subscriptions.updatePlanDescriptionIn`
+
+Add/Edit description for a item in line items list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.updatePlanDescriptionIn({
+	subscription_id: '460000000026049',
+	plan_code: 'monthly',
+	description: 'Quarterly inventory and order review',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `plan_code` | `string` | Yes | Unique code of the plan. |
+| `description` | `string` | Yes | Make a note of why the customer was charged so that if can be used for any future reference. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateReference
+
+`subscriptions.updateReference`
+
+Update Reference in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.updateReference({ subscription_id: '460000000026049', reference_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `reference_id` | `string` | Yes | A string of your choice is required to easily identify and keep track of your subscriptions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    customer_id?: any | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSalesperson
+
+`subscriptions.updateSalesperson`
+
+Update Sales Person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.subscriptions.updateSalesperson({
+	subscription_id: '460000000026049',
+	salesperson_id: '3888833000000114027',
+	salesperson_name: 'Zylker Orders',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+| `salesperson_id` | `string` | Yes | Unique Id of the sales person assigned for the subscription. |
+| `salesperson_name` | `string` | Yes | Name of the sales person assigned for the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_starts_at?: string | null,
+  current_term_ends_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  child_invoice_id?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  end_of_term?: boolean | null,
+  product_id?: string | null,
+  product_name?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  card?: {
+    card_id?: any | null,
+    last_four_digits?: number | null,
+    payment_gateway?: string | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null
+  } | null,
+  payment_terms?: number | null,
+  payment_terms_label?: string | null,
+  can_add_bank_account?: boolean | null,
+  customer?: {
+    customer_id?: any | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null
+  } | null,
+  custom_fields?: {
+    index?: number | null,
+    label?: string | null,
+    value?: string | null,
+    data_type?: string | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  contact_persons_associated?: {
+    contact_person_id?: string | null,
+    contact_person_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    contact_person_email?: string | null,
+    phone?: string | null,
+    mobile?: string | null,
+    communication_preference?: {
+      is_email_enabled?: boolean | null,
+      is_sms_enabled?: boolean | null,
+      is_whatsapp_enabled?: boolean | null
+    } | null
+  }[] | null,
+  notes?: {
+    note_id?: string | null,
+    description?: string | null,
+    commented_by?: string | null,
+    commented_time?: string | null
+  }[] | null,
+  payment_gateways?: {
+    payment_gateway?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## viewScheduledChanges
+
+`subscriptions.viewScheduledChanges`
+
+View Scheduled Changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.subscriptions.viewScheduledChanges({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | The numeric ID of the subscription. Obtain it from the Subscriptions API (GET /subscriptions) or the Create Subscription response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  subscription_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  created_at?: string | null,
+  activated_at?: string | null,
+  current_term_ends_at?: string | null,
+  current_term_starts_at?: string | null,
+  last_billing_at?: string | null,
+  next_billing_at?: string | null,
+  expires_at?: string | null,
+  interval?: string | null,
+  interval_unit?: string | null,
+  auto_collect?: boolean | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  reference_id?: string | null,
+  salesperson_id?: string | null,
+  salesperson_name?: string | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  product_id?: string | null,
+  plan?: {
+    plan_code?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: number | null,
+    total?: number | null,
+    setup_fee?: number | null,
+    plan_description?: string | null,
+    tax_id?: string | null,
+    trial_days?: number | null
+  } | null,
+  addons?: {
+    addon_code?: string | null,
+    name?: any | null,
+    addon_description?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    discount?: any | null,
+    total?: any | null,
+    tax_id?: any | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  coupon?: {
+    coupon_code?: string | null,
+    discount_amount?: number | null
+  } | null,
+  tax_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

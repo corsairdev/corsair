@@ -1,0 +1,446 @@
+---
+title: "Alpaca API: Crypto"
+sidebarTitle: "Crypto"
+description: "Alpaca API reference for Crypto: 8 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bars
+
+`crypto.bars`
+
+The crypto bars API provides historical aggregates for a list of crypto symbols between the specified dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.crypto.bars({ loc: 'us', symbols: 'BTC/USD,LTC/USD', timeframe: '1Min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loc` | `us \| us-1 \| us-2 \| eu-1 \| bs-1` | Yes | Crypto location from where the historical market data is retrieved. |
+| `symbols` | `string` | Yes | A comma-separated list of crypto symbols. |
+| `timeframe` | `string` | Yes | The timeframe represented by each bar in aggregation. You can use any of the following values: `[1-59]Min` or `[1-59]T`, e.g. `5Min` or `5T` creates 5-minute aggregations; `[1-23]Hour` or `[1-23]H`, e.g. `12Hour` or `12H` creates 12-hour aggregations; `1Day` or `1D` creates 1-day aggregations; `1Week` or `1W` creates 1-week aggregations; `[1,2,3,4,6,12]Month` or `[1,2,3,4,6,12]M`, e.g. `3Month` or `3M` creates 3-month aggregations. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bars` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+
+<AccordionGroup>
+<Accordion title="bars full type">
+
+```text
+Record<string, {
+  c?: number | null,
+  h?: number | null,
+  l?: number | null,
+  n?: number | null,
+  o?: number | null,
+  t?: string | null,
+  v?: number | null,
+  vw?: number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestBars
+
+`crypto.latestBars`
+
+The latest multi-bars endpoint returns the latest minute-aggregated historical bar data for each of the crypto symbols provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.crypto.latestBars({ loc: 'us', symbols: 'BTC/USD,LTC/USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loc` | `us \| us-1 \| us-2 \| eu-1 \| bs-1` | Yes | Crypto location from where the latest market data is retrieved. |
+| `symbols` | `string` | Yes | A comma-separated list of crypto symbols. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bars` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bars full type">
+
+```text
+Record<string, {
+  c?: number | null,
+  h?: number | null,
+  l?: number | null,
+  n?: number | null,
+  o?: number | null,
+  t?: string | null,
+  v?: number | null,
+  vw?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestOrderbooks
+
+`crypto.latestOrderbooks`
+
+The latest orderbook endpoint returns the latest bid and ask orderbook for the crypto symbols provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.crypto.latestOrderbooks({ loc: 'us', symbols: 'BTC/USD,LTC/USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loc` | `us \| us-1 \| us-2 \| eu-1 \| bs-1` | Yes | Crypto location from where the latest market data is retrieved. |
+| `symbols` | `string` | Yes | A comma-separated list of crypto symbols. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderbooks` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderbooks full type">
+
+```text
+Record<string, {
+  a?: {
+    p?: number | null,
+    s?: number | null
+  }[] | null,
+  b?: {
+    p?: number | null,
+    s?: number | null
+  }[] | null,
+  t?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestQuotes
+
+`crypto.latestQuotes`
+
+The latest quotes endpoint returns the latest bid and ask prices for the crypto symbols provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.crypto.latestQuotes({ loc: 'us', symbols: 'BTC/USD,LTC/USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loc` | `us \| us-1 \| us-2 \| eu-1 \| bs-1` | Yes | Crypto location from where the latest market data is retrieved. |
+| `symbols` | `string` | Yes | A comma-separated list of crypto symbols. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, {
+  ap?: number | null,
+  as?: number | null,
+  bp?: number | null,
+  bs?: number | null,
+  t?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestTrades
+
+`crypto.latestTrades`
+
+The latest trades endpoint returns the latest trade data for the crypto symbols provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.crypto.latestTrades({ loc: 'us', symbols: 'BTC/USD,LTC/USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loc` | `us \| us-1 \| us-2 \| eu-1 \| bs-1` | Yes | Crypto location from where the latest market data is retrieved. |
+| `symbols` | `string` | Yes | A comma-separated list of crypto symbols. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trades` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+Record<string, {
+  i?: number | null,
+  p?: number | null,
+  s?: number | null,
+  t?: string | null,
+  tks?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quotes
+
+`crypto.quotes`
+
+The crypto quotes API provides historical quote data for a list of crypto symbols between the specified dates. The oldest date to retrieve historical quotes of us-1 location is 14th October, 2025 12AM UTC.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.crypto.quotes({ loc: 'us', symbols: 'BTC/USD,LTC/USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loc` | `us \| us-1 \| us-2 \| eu-1 \| bs-1` | Yes | Crypto location from where the historical market data is retrieved. |
+| `symbols` | `string` | Yes | A comma-separated list of crypto symbols. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `quotes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, {
+  ap?: number | null,
+  as?: number | null,
+  bp?: number | null,
+  bs?: number | null,
+  t?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshots
+
+`crypto.snapshots`
+
+The snapshots endpoint returns the latest trade, latest quote, latest minute bar, latest daily bar, and previous daily bar data for crypto symbols.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.crypto.snapshots({ loc: 'us', symbols: 'BTC/USD,LTC/USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loc` | `us \| us-1 \| us-2 \| eu-1 \| bs-1` | Yes | Crypto location from where the latest market data is retrieved. |
+| `symbols` | `string` | Yes | A comma-separated list of crypto symbols. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshots` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+Record<string, {
+  dailyBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null,
+  latestQuote?: {
+    ap?: number | null,
+    as?: number | null,
+    bp?: number | null,
+    bs?: number | null,
+    t?: string | null
+  } | null,
+  latestTrade?: {
+    i?: number | null,
+    p?: number | null,
+    s?: number | null,
+    t?: string | null,
+    tks?: string | null
+  } | null,
+  minuteBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null,
+  prevDailyBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades
+
+`crypto.trades`
+
+The crypto trades API provides historical trade data for a list of crypto symbols between the specified dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.crypto.trades({ loc: 'us', symbols: 'BTC/USD,LTC/USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loc` | `us \| us-1 \| us-2 \| eu-1 \| bs-1` | Yes | Crypto location from where the historical market data is retrieved. |
+| `symbols` | `string` | Yes | A comma-separated list of crypto symbols. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `trades` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+Record<string, {
+  i?: number | null,
+  p?: number | null,
+  s?: number | null,
+  t?: string | null,
+  tks?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

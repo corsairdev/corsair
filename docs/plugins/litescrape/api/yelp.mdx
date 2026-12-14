@@ -1,0 +1,444 @@
+---
+title: "LiteScrape API: Yelp"
+sidebarTitle: "Yelp"
+description: "LiteScrape API reference for Yelp: 3 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## place
+
+`yelp.place`
+
+Get a Yelp business's details and menu
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.yelp.place({ place_id: 'arabica-brooklyn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `place_id` | `string` | Yes | Required Yelp encoded business ID or business alias. |
+| `yelp_domain` | `string` | No | Supported localized Yelp hostname. |
+| `business_alert` | `boolean` | No | Include business alert information when available. |
+| `full_menu` | `boolean` | No | Fetch the full menu when available; otherwise return place details with an explanation. |
+| `menu_name` | `string \| null` | No | Select a named menu when more than one is available. Requires full_menu=true. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `Record<string, any> \| null \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null \| null` | No | — |
+| `search_information` | `Record<string, any> \| null \| null` | No | — |
+| `place_results` | `Record<string, any> \| null \| null` | No | — |
+| `full_menu_results` | `Record<string, any> \| null \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+
+
+---
+
+## reviews
+
+`yelp.reviews`
+
+Get Yelp reviews with rating, text, reviewer and owner replies
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.yelp.reviews({ place_id: 'dDz2erKJ_Z2HMur0tQ_iJA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `place_id` | `string` | Yes | Enter an encoded Yelp business ID or the alias from its business URL. |
+| `yelp_domain` | `string` | No | Supported localized Yelp hostname. |
+| `hl` | `string` | No | Review language such as en or fr-FR. |
+| `q` | `string \| null` | No | Search review text for these terms. |
+| `sortby` | `relevance_desc \| date_desc \| date_asc \| rating_desc \| rating_asc \| elites_desc` | No | Yelp review ordering. |
+| `rating` | `string \| null` | No | Comma-separated ratings from 1 through 5. |
+| `not_recommended` | `boolean` | No | Fetch reviews that Yelp does not recommend. |
+| `not_recommended_start` | `number \| null` | No | Offset within not-recommended reviews. Requires not_recommended=true. |
+| `start` | `number` | No | Review offset from 0 through 10,000. |
+| `num` | `number` | No | Review count from 1 through 49. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `search_information` | `object \| null` | No | — |
+| `review_languages` | `object[] \| null` | No | — |
+| `reviews` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  total_time_taken?: number | null | null,
+  json_endpoint?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  place_id?: string | null | null,
+  yelp_domain?: string | null | null,
+  hl?: string | null | null,
+  q?: string | null | null,
+  rating?: string | null | null,
+  not_recommended_start?: number | null | null,
+  sortby?: string | null | null,
+  not_recommended?: boolean | null | null,
+  start?: number | null | null,
+  num?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  total_results?: number | null | null,
+  business?: string | null | null,
+  rating?: number | null | null,
+  rating_distribution?: {
+    rating?: number | null | null,
+    count?: number | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="review_languages full type">
+
+```text
+{
+  hl?: string | null | null,
+  count?: number | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  position?: number | null | null,
+  id?: string | null | null,
+  link?: string | null | null,
+  user?: {
+    name?: string | null | null,
+    user_id?: string | null | null,
+    link?: string | null | null,
+    thumbnail?: string | null | null,
+    address?: string | null | null,
+    friends?: number | null | null,
+    photos?: number | null | null,
+    reviews?: number | null | null
+  } | null | null,
+  comment?: {
+    text?: string | null | null,
+    language?: string | null | null
+  } | null | null,
+  date?: string | null | null,
+  local_date?: string | null | null,
+  rating?: number | null | null,
+  photos?: {
+    id?: string | null | null,
+    link?: string | null | null,
+    thumbnail?: string | null | null,
+    caption?: string | null | null,
+    helpful?: number | null | null
+  }[] | null | null,
+  feedback?: {
+    useful?: number | null | null,
+    funny?: number | null | null,
+    cool?: number | null | null
+  } | null | null,
+  reactions?: {
+    type?: string | null | null,
+    label?: string | null | null,
+    count?: number | null | null
+  }[] | null | null,
+  owner_replies?: {
+    owner?: {
+      name?: string | null | null,
+      id?: string | null | null,
+      thumbnail?: string | null | null,
+      role?: string | null | null
+    } | null | null,
+    comment?: string | null | null,
+    date?: string | null | null,
+    id?: string | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`yelp.search`
+
+Search Yelp businesses with rating, reviews, categories and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.yelp.search({ find_desc: 'coffee', find_loc: 'Austin, TX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `find_desc` | `string \| null` | No | Business name, category, or search terms. |
+| `find_loc` | `string` | Yes | Required Yelp search location. |
+| `yelp_domain` | `string` | No | Supported Yelp hostname. Results use the language of the selected domain. |
+| `l` | `string \| null` | No | Optional Yelp-native map bounds token. |
+| `cflt` | `string \| null` | No | Yelp category identifier containing letters, numbers, _ or -. |
+| `sortby` | `recommended \| rating \| review_count` | No | Native Yelp ordering. |
+| `attrs` | `string \| null` | No | Yelp-native comma-separated attribute filters. |
+| `start` | `number` | No | Result offset from 0 through 10,000. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `search_information` | `object \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `ads_results` | `object[] \| null` | No | — |
+| `organic_results` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `litescrape_pagination` | `object \| null` | No | — |
+| `related_links` | `object[] \| null` | No | — |
+| `faqs` | `object[] \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  total_time_taken?: number | null | null,
+  json_endpoint?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  find_desc?: string | null | null,
+  find_loc?: string | null | null,
+  yelp_domain?: string | null | null,
+  sortby?: string | null | null,
+  start?: number | null | null,
+  cflt?: string | null | null,
+  attrs?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  page_title?: string | null | null,
+  total_results?: number | null | null,
+  results_per_page?: number | null | null,
+  start_result?: number | null | null,
+  query?: string | null | null,
+  location?: {
+    display?: string | null | null
+  } | null | null,
+  provider_domain?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  price?: {
+    text?: string | null | null,
+    value?: string | null | null
+  }[] | null | null,
+  features?: {
+    text?: string | null | null,
+    value?: string | null | null,
+    selected?: boolean | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ads_results full type">
+
+```text
+{
+  block_position?: string | null | null,
+  place_id?: string | null | null,
+  alias?: string | null | null,
+  title?: string | null | null,
+  link?: string | null | null,
+  reviews_link?: string | null | null,
+  categories?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  price?: string | null | null,
+  rating?: number | null | null,
+  reviews?: number | null | null,
+  neighborhoods?: string[] | null | null,
+  address?: string | null | null,
+  phone?: string | null | null,
+  highlights?: string[] | null | null,
+  tags?: string[] | null | null,
+  features?: string[] | null | null,
+  service_options?: {
+    outdoor_dining?: boolean | null | null
+  } | null | null,
+  snippet?: string | null | null,
+  actions?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  button?: {
+    text?: string | null | null,
+    link?: string | null | null
+  } | null | null,
+  thumbnail?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="organic_results full type">
+
+```text
+{
+  position?: number | null | null,
+  place_id?: string | null | null,
+  alias?: string | null | null,
+  title?: string | null | null,
+  link?: string | null | null,
+  reviews_link?: string | null | null,
+  categories?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  price?: string | null | null,
+  rating?: number | null | null,
+  reviews?: number | null | null,
+  neighborhoods?: string[] | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  postal_code?: string | null | null,
+  country?: string | null | null,
+  gps_coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null,
+  phone?: string | null | null,
+  snippet?: string | null | null,
+  thumbnail?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="litescrape_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="related_links full type">
+
+```text
+{
+  title?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="faqs full type">
+
+```text
+{
+  question?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

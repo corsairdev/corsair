@@ -1,0 +1,307 @@
+---
+title: "Procore API: Replies"
+sidebarTitle: "Replies"
+description: "Procore API reference for Replies: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRfi
+
+`replies.createRfi`
+
+Create RFI Reply. Creates a reply for a specified RFI Takes `project_id`, `rfi_id`, `reply`; optional `attachments`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.replies.createRfi({
+	project_id: 6778,
+	rfi_id: 774957,
+	reply: {
+		drawing_revision_ids: [4, 5],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `rfi_id` | `number` | Yes | RFI ID |
+| `reply` | `object` | Yes | — |
+| `attachments` | `string[]` | No | RFI Response Attachments. To upload attachments you must upload the entire payload as `multipart/form-data` content-type and specify each parameter as form-data together with `attachments[]` as files. |
+
+<AccordionGroup>
+<Accordion title="reply full type">
+
+```text
+{
+  body?: string,
+  official?: boolean,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `official` | `boolean \| null` | No | — |
+| `answer_date` | `string \| number \| null` | No | — |
+| `plain_text_body` | `string \| number \| null` | No | — |
+| `rich_text_body` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `created_by_id` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRfiResponse
+
+`replies.deleteRfiResponse`
+
+Delete an RFI Response. Deletes a specified response associated with a specified RFI and specified Project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.replies.deleteRfiResponse({ project_id: 6778, rfi_id: 774957, id: 284402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `rfi_id` | `number` | Yes | RFI ID |
+| `id` | `number` | Yes | Reply ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getRfi
+
+`replies.getRfi`
+
+Show RFI Reply. Returns detailed information on a specified RFI reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.replies.getRfi({ project_id: 6778, rfi_id: 774957, id: 284402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `rfi_id` | `number` | Yes | RFI ID |
+| `id` | `number` | Yes | Reply ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `official` | `boolean \| null` | No | — |
+| `answer_date` | `string \| number \| null` | No | — |
+| `plain_text_body` | `string \| number \| null` | No | — |
+| `rich_text_body` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `created_by_id` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRfi
+
+`replies.listRfi`
+
+List RFI Replies. Returns a list of replies for a specified RFI.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.replies.listRfi({ project_id: 6778, rfi_id: 774957 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `rfi_id` | `number` | Yes | RFI ID |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  official?: boolean | null,
+  answer_date?: string | number | null,
+  plain_text_body?: string | number | null,
+  rich_text_body?: string | number | null,
+  created_by?: string | number | null,
+  created_by_id?: number | string | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRfi
+
+`replies.updateRfi`
+
+Update RFI Reply. Updates a specified RFI reply Takes `project_id`, `rfi_id`, `id`, `reply`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.replies.updateRfi({
+	project_id: 6778,
+	rfi_id: 774957,
+	id: 284402,
+	reply: { official: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `rfi_id` | `number` | Yes | RFI ID |
+| `id` | `number` | Yes | Reply ID |
+| `reply` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reply full type">
+
+```text
+{
+  official?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `official` | `boolean \| null` | No | — |
+| `answer_date` | `string \| number \| null` | No | — |
+| `plain_text_body` | `string \| number \| null` | No | — |
+| `rich_text_body` | `string \| number \| null` | No | — |
+| `created_by` | `string \| number \| null` | No | — |
+| `created_by_id` | `number \| string \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

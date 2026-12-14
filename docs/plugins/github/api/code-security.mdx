@@ -1,0 +1,1894 @@
+---
+title: "GitHub API: Code Security"
+sidebarTitle: "Code Security"
+description: "GitHub API reference for Code Security: 20 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachConfiguration
+
+`codeSecurity.attachConfiguration`
+
+Attach a configuration to repositories. Attach a code security configuration to a set of repositories. If the repositories specified are already attached to a configuration, they will be re-attached to the provided configuration. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeSecurity.attachConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+| `scope` | `all \| all_without_configurations \| public \| private_or_internal \| selected` | Yes | The type of repositories to attach the configuration to. `selected` means the configuration will be attached to only the repositories specified by `selected_repository_ids` |
+| `selected_repository_ids` | `number[]` | No | An array of repository IDs to attach the configuration to. You can only provide a list of repository ids when the `scope` is set to `selected`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## attachEnterpriseConfiguration
+
+`codeSecurity.attachEnterpriseConfiguration`
+
+Attach an enterprise configuration to repositories. Attaches an enterprise code security configuration to repositories. If the repositories specified are already attached to a configuration, they will be re-attached to the provided configuration. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeSecurity.attachEnterpriseConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+| `scope` | `all \| all_without_configurations` | Yes | The type of repositories to attach the configuration to. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createConfiguration
+
+`codeSecurity.createConfiguration`
+
+Create a code security configuration. Creates a code security configuration in an organization. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeSecurity.createConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the code security configuration. Must be unique within the organization. |
+| `description` | `string` | No | A description of the code security configuration |
+| `advanced_security` | `enabled \| disabled \| code_security \| secret_protection` | No | The enablement status of GitHub Advanced Security features. `enabled` will enable both Code Security and Secret Protection features. &gt; [!WARNING] &gt; `code_security` and `secret_protection` are deprecated values for this field. Prefer the individual `code_security` and `secret_protection` fields to set the status of these features. |
+| `code_security` | `enabled \| disabled \| not_set` | No | The enablement status of GitHub Code Security features. |
+| `dependency_graph` | `enabled \| disabled \| not_set` | No | The enablement status of Dependency Graph |
+| `dependency_graph_autosubmit_action` | `enabled \| disabled \| not_set` | No | The enablement status of Automatic dependency submission |
+| `dependency_graph_autosubmit_action_options` | `object` | No | Feature options for Automatic dependency submission |
+| `dependabot_alerts` | `enabled \| disabled \| not_set` | No | The enablement status of Dependabot alerts |
+| `dependabot_reachability` | `enabled \| disabled \| not_set` | No | The enablement status of reachability analysis for Dependabot. Only available for organizations with access to reachability analysis. Requires Dependabot alerts to be enabled when set to `enabled`. Must be `disabled` when Dependabot alerts is `disabled`. `not_set` leaves existing repository settings unchanged. |
+| `dependabot_security_updates` | `enabled \| disabled \| not_set` | No | The enablement status of Dependabot security updates |
+| `dependabot_delegated_alert_dismissal` | `enabled \| disabled \| not_set` | No | The enablement status of Dependabot delegated alert dismissal. Requires Dependabot alerts to be enabled. |
+| `code_scanning_options` | `object \| null` | No | Security Configuration feature options for code scanning |
+| `code_scanning_default_setup` | `enabled \| disabled \| not_set` | No | The enablement status of code scanning default setup |
+| `code_scanning_default_setup_options` | `object \| null` | No | Feature options for code scanning default setup |
+| `code_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set` | No | The enablement status of code scanning delegated alert dismissal |
+| `secret_protection` | `enabled \| disabled \| not_set` | No | The enablement status of GitHub Secret Protection features. |
+| `secret_scanning` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning |
+| `secret_scanning_push_protection` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning push protection |
+| `secret_scanning_delegated_bypass` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning delegated bypass |
+| `secret_scanning_delegated_bypass_options` | `object` | No | Feature options for secret scanning delegated bypass |
+| `secret_scanning_validity_checks` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning validity checks |
+| `secret_scanning_non_provider_patterns` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning non provider patterns |
+| `secret_scanning_generic_secrets` | `enabled \| disabled \| not_set` | No | The enablement status of Copilot secret scanning |
+| `secret_scanning_generic_secrets_push_protection` | `enabled \| disabled \| not_set` | No | The enablement status of generic secrets push protection |
+| `secret_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning delegated alert dismissal |
+| `secret_scanning_extended_metadata` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning extended metadata |
+| `private_vulnerability_reporting` | `enabled \| disabled \| not_set` | No | The enablement status of private vulnerability reporting |
+| `enforcement` | `enforced \| unenforced` | No | The enforcement status for a security configuration |
+
+<AccordionGroup>
+<Accordion title="dependency_graph_autosubmit_action_options full type">
+
+```text
+{
+  labeled_runners?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="code_scanning_options full type">
+
+```text
+{
+  allow_advanced?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_default_setup_options full type">
+
+```text
+{
+  runner_type?: standard | labeled | not_set,
+  runner_label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secret_scanning_delegated_bypass_options full type">
+
+```text
+{
+  reviewers?: {
+    reviewer_id: number,
+    reviewer_type: TEAM | ROLE,
+    mode?: ALWAYS | EXEMPT
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the code security configuration |
+| `name` | `string \| null` | No | The name of the code security configuration. Must be unique within the organization. |
+| `target_type` | `global \| organization \| enterprise \| string \| null` | No | The type of the code security configuration. |
+| `description` | `string \| null \| null` | No | A description of the code security configuration |
+| `advanced_security` | `enabled \| disabled \| code_security \| secret_protection \| string \| null` | No | The enablement status of GitHub Advanced Security |
+| `dependency_graph` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependency Graph |
+| `dependency_graph_autosubmit_action` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Automatic dependency submission |
+| `dependency_graph_autosubmit_action_options` | `object \| null` | No | Feature options for Automatic dependency submission |
+| `dependabot_alerts` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot alerts |
+| `dependabot_reachability` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of reachability analysis for Dependabot. Only returned for organizations and enterprises with access to reachability analysis. |
+| `dependabot_security_updates` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot security updates |
+| `dependabot_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null \| null` | No | The enablement status of Dependabot delegated alert dismissal |
+| `code_scanning_options` | `object \| null` | No | Feature options for code scanning |
+| `code_scanning_default_setup` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning default setup |
+| `code_scanning_default_setup_options` | `object \| null` | No | Feature options for code scanning default setup |
+| `code_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning delegated alert dismissal |
+| `secret_scanning` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning |
+| `secret_scanning_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning push protection |
+| `secret_scanning_delegated_bypass` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated bypass |
+| `secret_scanning_delegated_bypass_options` | `object \| null` | No | Feature options for secret scanning delegated bypass |
+| `secret_scanning_validity_checks` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning validity checks |
+| `secret_scanning_non_provider_patterns` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning non-provider patterns |
+| `secret_scanning_generic_secrets` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Copilot secret scanning |
+| `secret_scanning_generic_secrets_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of generic secrets push protection |
+| `secret_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated alert dismissal |
+| `secret_scanning_extended_metadata` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning extended metadata |
+| `private_vulnerability_reporting` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of private vulnerability reporting |
+| `enforcement` | `enforced \| unenforced \| enterprise_enforced \| string \| null` | No | The enforcement status for a security configuration |
+| `url` | `string \| null` | No | The URL of the configuration |
+| `html_url` | `string \| null` | No | The URL of the configuration |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependency_graph_autosubmit_action_options full type">
+
+```text
+{
+  labeled_runners?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_options full type">
+
+```text
+{
+  allow_advanced?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_default_setup_options full type">
+
+```text
+{
+  runner_type?: standard | labeled | not_set | string | null | null,
+  runner_label?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="secret_scanning_delegated_bypass_options full type">
+
+```text
+{
+  reviewers?: (
+    {
+      reviewer_id?: number | null,
+      reviewer_type?: TEAM | ROLE | string | null,
+      mode?: ALWAYS | EXEMPT | string | null,
+      security_configuration_id?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConfigurationForEnterprise
+
+`codeSecurity.createConfigurationForEnterprise`
+
+Create a code security configuration for an enterprise. Creates a code security configuration in an enterprise. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeSecurity.createConfigurationForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `name` | `string` | Yes | The name of the code security configuration. Must be unique within the enterprise. |
+| `description` | `string` | No | A description of the code security configuration |
+| `advanced_security` | `enabled \| disabled \| code_security \| secret_protection` | No | The enablement status of GitHub Advanced Security features. `enabled` will enable both Code Security and Secret Protection features. &gt; [!WARNING] &gt; `code_security` and `secret_protection` are deprecated values for this field. Prefer the individual `code_security` and `secret_protection` fields to set the status of these features. |
+| `code_security` | `enabled \| disabled \| not_set` | No | The enablement status of GitHub Code Security features. |
+| `dependency_graph` | `enabled \| disabled \| not_set` | No | The enablement status of Dependency Graph |
+| `dependency_graph_autosubmit_action` | `enabled \| disabled \| not_set` | No | The enablement status of Automatic dependency submission |
+| `dependency_graph_autosubmit_action_options` | `object` | No | Feature options for Automatic dependency submission |
+| `dependabot_alerts` | `enabled \| disabled \| not_set` | No | The enablement status of Dependabot alerts |
+| `dependabot_reachability` | `enabled \| disabled \| not_set` | No | The enablement status of reachability analysis for Dependabot. Only available for enterprises with access to reachability analysis. Requires Dependabot alerts to be enabled when set to `enabled`. Must be `disabled` when Dependabot alerts is `disabled`. `not_set` leaves existing repository settings unchanged. |
+| `dependabot_security_updates` | `enabled \| disabled \| not_set` | No | The enablement status of Dependabot security updates |
+| `code_scanning_options` | `object \| null` | No | Security Configuration feature options for code scanning |
+| `code_scanning_default_setup` | `enabled \| disabled \| not_set` | No | The enablement status of code scanning default setup |
+| `code_scanning_default_setup_options` | `object \| null` | No | Feature options for code scanning default setup |
+| `code_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set` | No | The enablement status of code scanning delegated alert dismissal |
+| `secret_protection` | `enabled \| disabled \| not_set` | No | The enablement status of GitHub Secret Protection features. |
+| `secret_scanning` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning |
+| `secret_scanning_push_protection` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning push protection |
+| `secret_scanning_validity_checks` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning validity checks |
+| `secret_scanning_non_provider_patterns` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning non provider patterns |
+| `secret_scanning_generic_secrets` | `enabled \| disabled \| not_set` | No | The enablement status of Copilot secret scanning |
+| `secret_scanning_generic_secrets_push_protection` | `enabled \| disabled \| not_set` | No | The enablement status of generic secrets push protection |
+| `secret_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning delegated alert dismissal |
+| `secret_scanning_extended_metadata` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning extended metadata |
+| `private_vulnerability_reporting` | `enabled \| disabled \| not_set` | No | The enablement status of private vulnerability reporting |
+| `enforcement` | `enforced \| unenforced \| enterprise_enforced` | No | The enforcement status for a security configuration |
+
+<AccordionGroup>
+<Accordion title="dependency_graph_autosubmit_action_options full type">
+
+```text
+{
+  labeled_runners?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="code_scanning_options full type">
+
+```text
+{
+  allow_advanced?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_default_setup_options full type">
+
+```text
+{
+  runner_type?: standard | labeled | not_set,
+  runner_label?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the code security configuration |
+| `name` | `string \| null` | No | The name of the code security configuration. Must be unique within the organization. |
+| `target_type` | `global \| organization \| enterprise \| string \| null` | No | The type of the code security configuration. |
+| `description` | `string \| null \| null` | No | A description of the code security configuration |
+| `advanced_security` | `enabled \| disabled \| code_security \| secret_protection \| string \| null` | No | The enablement status of GitHub Advanced Security |
+| `dependency_graph` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependency Graph |
+| `dependency_graph_autosubmit_action` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Automatic dependency submission |
+| `dependency_graph_autosubmit_action_options` | `object \| null` | No | Feature options for Automatic dependency submission |
+| `dependabot_alerts` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot alerts |
+| `dependabot_reachability` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of reachability analysis for Dependabot. Only returned for organizations and enterprises with access to reachability analysis. |
+| `dependabot_security_updates` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot security updates |
+| `dependabot_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null \| null` | No | The enablement status of Dependabot delegated alert dismissal |
+| `code_scanning_options` | `object \| null` | No | Feature options for code scanning |
+| `code_scanning_default_setup` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning default setup |
+| `code_scanning_default_setup_options` | `object \| null` | No | Feature options for code scanning default setup |
+| `code_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning delegated alert dismissal |
+| `secret_scanning` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning |
+| `secret_scanning_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning push protection |
+| `secret_scanning_delegated_bypass` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated bypass |
+| `secret_scanning_delegated_bypass_options` | `object \| null` | No | Feature options for secret scanning delegated bypass |
+| `secret_scanning_validity_checks` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning validity checks |
+| `secret_scanning_non_provider_patterns` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning non-provider patterns |
+| `secret_scanning_generic_secrets` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Copilot secret scanning |
+| `secret_scanning_generic_secrets_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of generic secrets push protection |
+| `secret_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated alert dismissal |
+| `secret_scanning_extended_metadata` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning extended metadata |
+| `private_vulnerability_reporting` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of private vulnerability reporting |
+| `enforcement` | `enforced \| unenforced \| enterprise_enforced \| string \| null` | No | The enforcement status for a security configuration |
+| `url` | `string \| null` | No | The URL of the configuration |
+| `html_url` | `string \| null` | No | The URL of the configuration |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependency_graph_autosubmit_action_options full type">
+
+```text
+{
+  labeled_runners?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_options full type">
+
+```text
+{
+  allow_advanced?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_default_setup_options full type">
+
+```text
+{
+  runner_type?: standard | labeled | not_set | string | null | null,
+  runner_label?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="secret_scanning_delegated_bypass_options full type">
+
+```text
+{
+  reviewers?: (
+    {
+      reviewer_id?: number | null,
+      reviewer_type?: TEAM | ROLE | string | null,
+      mode?: ALWAYS | EXEMPT | string | null,
+      security_configuration_id?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteConfiguration
+
+`codeSecurity.deleteConfiguration`
+
+Delete a code security configuration. Deletes the desired code security configuration from an organization. Repositories attached to the configuration will retain their settings but will no longer be associated with the configuration. GitHub App permission: organization_administration (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.codeSecurity.deleteConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteConfigurationForEnterprise
+
+`codeSecurity.deleteConfigurationForEnterprise`
+
+Delete a code security configuration for an enterprise. Deletes a code security configuration from an enterprise. Repositories attached to the configuration will retain their settings but will no longer be associated with the configuration. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.codeSecurity.deleteConfigurationForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## detachConfiguration
+
+`codeSecurity.detachConfiguration`
+
+Detach configurations from repositories. Detach code security configuration(s) from a set of repositories. Repositories will retain their settings but will no longer be associated with the configuration. GitHub App permission: organization_administration (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.codeSecurity.detachConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `selected_repository_ids` | `number[]` | Yes | An array of repository IDs to detach from configurations. Up to 250 IDs can be provided. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getConfiguration
+
+`codeSecurity.getConfiguration`
+
+Get a code security configuration. Gets a code security configuration available in an organization. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeSecurity.getConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the code security configuration |
+| `name` | `string \| null` | No | The name of the code security configuration. Must be unique within the organization. |
+| `target_type` | `global \| organization \| enterprise \| string \| null` | No | The type of the code security configuration. |
+| `description` | `string \| null \| null` | No | A description of the code security configuration |
+| `advanced_security` | `enabled \| disabled \| code_security \| secret_protection \| string \| null` | No | The enablement status of GitHub Advanced Security |
+| `dependency_graph` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependency Graph |
+| `dependency_graph_autosubmit_action` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Automatic dependency submission |
+| `dependency_graph_autosubmit_action_options` | `object \| null` | No | Feature options for Automatic dependency submission |
+| `dependabot_alerts` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot alerts |
+| `dependabot_reachability` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of reachability analysis for Dependabot. Only returned for organizations and enterprises with access to reachability analysis. |
+| `dependabot_security_updates` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot security updates |
+| `dependabot_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null \| null` | No | The enablement status of Dependabot delegated alert dismissal |
+| `code_scanning_options` | `object \| null` | No | Feature options for code scanning |
+| `code_scanning_default_setup` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning default setup |
+| `code_scanning_default_setup_options` | `object \| null` | No | Feature options for code scanning default setup |
+| `code_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning delegated alert dismissal |
+| `secret_scanning` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning |
+| `secret_scanning_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning push protection |
+| `secret_scanning_delegated_bypass` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated bypass |
+| `secret_scanning_delegated_bypass_options` | `object \| null` | No | Feature options for secret scanning delegated bypass |
+| `secret_scanning_validity_checks` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning validity checks |
+| `secret_scanning_non_provider_patterns` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning non-provider patterns |
+| `secret_scanning_generic_secrets` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Copilot secret scanning |
+| `secret_scanning_generic_secrets_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of generic secrets push protection |
+| `secret_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated alert dismissal |
+| `secret_scanning_extended_metadata` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning extended metadata |
+| `private_vulnerability_reporting` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of private vulnerability reporting |
+| `enforcement` | `enforced \| unenforced \| enterprise_enforced \| string \| null` | No | The enforcement status for a security configuration |
+| `url` | `string \| null` | No | The URL of the configuration |
+| `html_url` | `string \| null` | No | The URL of the configuration |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependency_graph_autosubmit_action_options full type">
+
+```text
+{
+  labeled_runners?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_options full type">
+
+```text
+{
+  allow_advanced?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_default_setup_options full type">
+
+```text
+{
+  runner_type?: standard | labeled | not_set | string | null | null,
+  runner_label?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="secret_scanning_delegated_bypass_options full type">
+
+```text
+{
+  reviewers?: (
+    {
+      reviewer_id?: number | null,
+      reviewer_type?: TEAM | ROLE | string | null,
+      mode?: ALWAYS | EXEMPT | string | null,
+      security_configuration_id?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfigurationForRepository
+
+`codeSecurity.getConfigurationForRepository`
+
+Get the code security configuration associated with a repository. Get the code security configuration that manages a repository's code security settings. GitHub App permission: administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeSecurity.getConfigurationForRepository({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `attached \| attaching \| detached \| removed \| enforced \| failed \| updating \| removed_by_enterprise \| enterprise_enforced \| string \| null` | No | The attachment status of the code security configuration on the repository. |
+| `configuration` | `object \| null` | No | A code security configuration |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  target_type?: global | organization | enterprise | string | null,
+  description?: string | null | null,
+  advanced_security?: enabled | disabled | code_security | secret_protection | string | null,
+  dependency_graph?: enabled | disabled | not_set | string | null,
+  dependency_graph_autosubmit_action?: enabled | disabled | not_set | string | null,
+  dependency_graph_autosubmit_action_options?: {
+    labeled_runners?: boolean | null
+  } | null,
+  dependabot_alerts?: enabled | disabled | not_set | string | null,
+  dependabot_reachability?: enabled | disabled | not_set | string | null,
+  dependabot_security_updates?: enabled | disabled | not_set | string | null,
+  dependabot_delegated_alert_dismissal?: enabled | disabled | not_set | string | null | null,
+  code_scanning_options?: {
+    allow_advanced?: boolean | null | null
+  } | null | null,
+  code_scanning_default_setup?: enabled | disabled | not_set | string | null,
+  code_scanning_default_setup_options?: {
+    runner_type?: standard | labeled | not_set | string | null | null,
+    runner_label?: string | null | null
+  } | null | null,
+  code_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+  secret_scanning?: enabled | disabled | not_set | string | null,
+  secret_scanning_push_protection?: enabled | disabled | not_set | string | null,
+  secret_scanning_delegated_bypass?: enabled | disabled | not_set | string | null,
+  secret_scanning_delegated_bypass_options?: {
+    reviewers?: (
+      {
+        reviewer_id?: number | null,
+        reviewer_type?: TEAM | ROLE | string | null,
+        mode?: ALWAYS | EXEMPT | string | null,
+        security_configuration_id?: number | null
+      } | null
+    )[] | null
+  } | null,
+  secret_scanning_validity_checks?: enabled | disabled | not_set | string | null,
+  secret_scanning_non_provider_patterns?: enabled | disabled | not_set | string | null,
+  secret_scanning_generic_secrets?: enabled | disabled | not_set | string | null,
+  secret_scanning_generic_secrets_push_protection?: enabled | disabled | not_set | string | null,
+  secret_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+  secret_scanning_extended_metadata?: enabled | disabled | not_set | string | null,
+  private_vulnerability_reporting?: enabled | disabled | not_set | string | null,
+  enforcement?: enforced | unenforced | enterprise_enforced | string | null,
+  url?: string | null,
+  html_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfigurationsForEnterprise
+
+`codeSecurity.getConfigurationsForEnterprise`
+
+Get code security configurations for an enterprise. Lists all code security configurations available in an enterprise. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeSecurity.getConfigurationsForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    target_type?: global | organization | enterprise | string | null,
+    description?: string | null | null,
+    advanced_security?: enabled | disabled | code_security | secret_protection | string | null,
+    dependency_graph?: enabled | disabled | not_set | string | null,
+    dependency_graph_autosubmit_action?: enabled | disabled | not_set | string | null,
+    dependency_graph_autosubmit_action_options?: {
+      labeled_runners?: boolean | null
+    } | null,
+    dependabot_alerts?: enabled | disabled | not_set | string | null,
+    dependabot_reachability?: enabled | disabled | not_set | string | null,
+    dependabot_security_updates?: enabled | disabled | not_set | string | null,
+    dependabot_delegated_alert_dismissal?: enabled | disabled | not_set | string | null | null,
+    code_scanning_options?: {
+      allow_advanced?: boolean | null | null
+    } | null | null,
+    code_scanning_default_setup?: enabled | disabled | not_set | string | null,
+    code_scanning_default_setup_options?: {
+      runner_type?: standard | labeled | not_set | string | null | null,
+      runner_label?: string | null | null
+    } | null | null,
+    code_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+    secret_scanning?: enabled | disabled | not_set | string | null,
+    secret_scanning_push_protection?: enabled | disabled | not_set | string | null,
+    secret_scanning_delegated_bypass?: enabled | disabled | not_set | string | null,
+    secret_scanning_delegated_bypass_options?: {
+      reviewers?: (
+        {
+          reviewer_id?: number | null,
+          reviewer_type?: TEAM | ROLE | string | null,
+          mode?: ALWAYS | EXEMPT | string | null,
+          security_configuration_id?: number | null
+        } | null
+      )[] | null
+    } | null,
+    secret_scanning_validity_checks?: enabled | disabled | not_set | string | null,
+    secret_scanning_non_provider_patterns?: enabled | disabled | not_set | string | null,
+    secret_scanning_generic_secrets?: enabled | disabled | not_set | string | null,
+    secret_scanning_generic_secrets_push_protection?: enabled | disabled | not_set | string | null,
+    secret_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+    secret_scanning_extended_metadata?: enabled | disabled | not_set | string | null,
+    private_vulnerability_reporting?: enabled | disabled | not_set | string | null,
+    enforcement?: enforced | unenforced | enterprise_enforced | string | null,
+    url?: string | null,
+    html_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConfigurationsForOrg
+
+`codeSecurity.getConfigurationsForOrg`
+
+Get code security configurations for an organization. Lists all code security configurations available in an organization. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeSecurity.getConfigurationsForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `target_type` | `global \| all` | No | The target type of the code security configuration |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    target_type?: global | organization | enterprise | string | null,
+    description?: string | null | null,
+    advanced_security?: enabled | disabled | code_security | secret_protection | string | null,
+    dependency_graph?: enabled | disabled | not_set | string | null,
+    dependency_graph_autosubmit_action?: enabled | disabled | not_set | string | null,
+    dependency_graph_autosubmit_action_options?: {
+      labeled_runners?: boolean | null
+    } | null,
+    dependabot_alerts?: enabled | disabled | not_set | string | null,
+    dependabot_reachability?: enabled | disabled | not_set | string | null,
+    dependabot_security_updates?: enabled | disabled | not_set | string | null,
+    dependabot_delegated_alert_dismissal?: enabled | disabled | not_set | string | null | null,
+    code_scanning_options?: {
+      allow_advanced?: boolean | null | null
+    } | null | null,
+    code_scanning_default_setup?: enabled | disabled | not_set | string | null,
+    code_scanning_default_setup_options?: {
+      runner_type?: standard | labeled | not_set | string | null | null,
+      runner_label?: string | null | null
+    } | null | null,
+    code_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+    secret_scanning?: enabled | disabled | not_set | string | null,
+    secret_scanning_push_protection?: enabled | disabled | not_set | string | null,
+    secret_scanning_delegated_bypass?: enabled | disabled | not_set | string | null,
+    secret_scanning_delegated_bypass_options?: {
+      reviewers?: (
+        {
+          reviewer_id?: number | null,
+          reviewer_type?: TEAM | ROLE | string | null,
+          mode?: ALWAYS | EXEMPT | string | null,
+          security_configuration_id?: number | null
+        } | null
+      )[] | null
+    } | null,
+    secret_scanning_validity_checks?: enabled | disabled | not_set | string | null,
+    secret_scanning_non_provider_patterns?: enabled | disabled | not_set | string | null,
+    secret_scanning_generic_secrets?: enabled | disabled | not_set | string | null,
+    secret_scanning_generic_secrets_push_protection?: enabled | disabled | not_set | string | null,
+    secret_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+    secret_scanning_extended_metadata?: enabled | disabled | not_set | string | null,
+    private_vulnerability_reporting?: enabled | disabled | not_set | string | null,
+    enforcement?: enforced | unenforced | enterprise_enforced | string | null,
+    url?: string | null,
+    html_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefaultConfigurations
+
+`codeSecurity.getDefaultConfigurations`
+
+Get default code security configurations. Lists the default code security configurations for an organization. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeSecurity.getDefaultConfigurations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    default_for_new_repos?: public | private_and_internal | all | string | null,
+    configuration?: {
+      id?: number | null,
+      name?: string | null,
+      target_type?: global | organization | enterprise | string | null,
+      description?: string | null | null,
+      advanced_security?: enabled | disabled | code_security | secret_protection | string | null,
+      dependency_graph?: enabled | disabled | not_set | string | null,
+      dependency_graph_autosubmit_action?: enabled | disabled | not_set | string | null,
+      dependency_graph_autosubmit_action_options?: {
+        labeled_runners?: boolean | null
+      } | null,
+      dependabot_alerts?: enabled | disabled | not_set | string | null,
+      dependabot_reachability?: enabled | disabled | not_set | string | null,
+      dependabot_security_updates?: enabled | disabled | not_set | string | null,
+      dependabot_delegated_alert_dismissal?: enabled | disabled | not_set | string | null | null,
+      code_scanning_options?: {
+        allow_advanced?: boolean | null | null
+      } | null | null,
+      code_scanning_default_setup?: enabled | disabled | not_set | string | null,
+      code_scanning_default_setup_options?: {
+        runner_type?: standard | labeled | not_set | string | null | null,
+        runner_label?: string | null | null
+      } | null | null,
+      code_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+      secret_scanning?: enabled | disabled | not_set | string | null,
+      secret_scanning_push_protection?: enabled | disabled | not_set | string | null,
+      secret_scanning_delegated_bypass?: enabled | disabled | not_set | string | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null,
+            security_configuration_id?: number | null
+          } | null
+        )[] | null
+      } | null,
+      secret_scanning_validity_checks?: enabled | disabled | not_set | string | null,
+      secret_scanning_non_provider_patterns?: enabled | disabled | not_set | string | null,
+      secret_scanning_generic_secrets?: enabled | disabled | not_set | string | null,
+      secret_scanning_generic_secrets_push_protection?: enabled | disabled | not_set | string | null,
+      secret_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+      secret_scanning_extended_metadata?: enabled | disabled | not_set | string | null,
+      private_vulnerability_reporting?: enabled | disabled | not_set | string | null,
+      enforcement?: enforced | unenforced | enterprise_enforced | string | null,
+      url?: string | null,
+      html_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefaultConfigurationsForEnterprise
+
+`codeSecurity.getDefaultConfigurationsForEnterprise`
+
+Get default code security configurations for an enterprise. Lists the default code security configurations for an enterprise. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeSecurity.getDefaultConfigurationsForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    default_for_new_repos?: public | private_and_internal | all | string | null,
+    configuration?: {
+      id?: number | null,
+      name?: string | null,
+      target_type?: global | organization | enterprise | string | null,
+      description?: string | null | null,
+      advanced_security?: enabled | disabled | code_security | secret_protection | string | null,
+      dependency_graph?: enabled | disabled | not_set | string | null,
+      dependency_graph_autosubmit_action?: enabled | disabled | not_set | string | null,
+      dependency_graph_autosubmit_action_options?: {
+        labeled_runners?: boolean | null
+      } | null,
+      dependabot_alerts?: enabled | disabled | not_set | string | null,
+      dependabot_reachability?: enabled | disabled | not_set | string | null,
+      dependabot_security_updates?: enabled | disabled | not_set | string | null,
+      dependabot_delegated_alert_dismissal?: enabled | disabled | not_set | string | null | null,
+      code_scanning_options?: {
+        allow_advanced?: boolean | null | null
+      } | null | null,
+      code_scanning_default_setup?: enabled | disabled | not_set | string | null,
+      code_scanning_default_setup_options?: {
+        runner_type?: standard | labeled | not_set | string | null | null,
+        runner_label?: string | null | null
+      } | null | null,
+      code_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+      secret_scanning?: enabled | disabled | not_set | string | null,
+      secret_scanning_push_protection?: enabled | disabled | not_set | string | null,
+      secret_scanning_delegated_bypass?: enabled | disabled | not_set | string | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null,
+            security_configuration_id?: number | null
+          } | null
+        )[] | null
+      } | null,
+      secret_scanning_validity_checks?: enabled | disabled | not_set | string | null,
+      secret_scanning_non_provider_patterns?: enabled | disabled | not_set | string | null,
+      secret_scanning_generic_secrets?: enabled | disabled | not_set | string | null,
+      secret_scanning_generic_secrets_push_protection?: enabled | disabled | not_set | string | null,
+      secret_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+      secret_scanning_extended_metadata?: enabled | disabled | not_set | string | null,
+      private_vulnerability_reporting?: enabled | disabled | not_set | string | null,
+      enforcement?: enforced | unenforced | enterprise_enforced | string | null,
+      url?: string | null,
+      html_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRepositoriesForConfiguration
+
+`codeSecurity.getRepositoriesForConfiguration`
+
+Get repositories associated with a code security configuration. Lists the repositories associated with a code security configuration in an organization. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeSecurity.getRepositoriesForConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `status` | `string` | No | A comma-separated list of statuses. If specified, only repositories with these attachment statuses will be returned. Can be: `all`, `attached`, `attaching`, `detached`, `removed`, `enforced`, `failed`, `updating`, `removed_by_enterprise`, `enterprise_enforced` |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    status?: attached | attaching | detached | removed | enforced | failed | updating | removed_by_enterprise | enterprise_enforced | string | null,
+    repository?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      hooks_url?: string | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRepositoriesForEnterpriseConfiguration
+
+`codeSecurity.getRepositoriesForEnterpriseConfiguration`
+
+Get repositories associated with an enterprise code security configuration. Lists the repositories associated with an enterprise code security configuration in an organization. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeSecurity.getRepositoriesForEnterpriseConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `status` | `string` | No | A comma-separated list of statuses. If specified, only repositories with these attachment statuses will be returned. Can be: `all`, `attached`, `attaching`, `removed`, `enforced`, `failed`, `updating`, `removed_by_enterprise`, `enterprise_enforced` |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    status?: attached | attaching | detached | removed | enforced | failed | updating | removed_by_enterprise | enterprise_enforced | string | null,
+    repository?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      hooks_url?: string | null
+    } | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSingleConfigurationForEnterprise
+
+`codeSecurity.getSingleConfigurationForEnterprise`
+
+Retrieve a code security configuration of an enterprise. Gets a code security configuration available in an enterprise. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeSecurity.getSingleConfigurationForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the code security configuration |
+| `name` | `string \| null` | No | The name of the code security configuration. Must be unique within the organization. |
+| `target_type` | `global \| organization \| enterprise \| string \| null` | No | The type of the code security configuration. |
+| `description` | `string \| null \| null` | No | A description of the code security configuration |
+| `advanced_security` | `enabled \| disabled \| code_security \| secret_protection \| string \| null` | No | The enablement status of GitHub Advanced Security |
+| `dependency_graph` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependency Graph |
+| `dependency_graph_autosubmit_action` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Automatic dependency submission |
+| `dependency_graph_autosubmit_action_options` | `object \| null` | No | Feature options for Automatic dependency submission |
+| `dependabot_alerts` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot alerts |
+| `dependabot_reachability` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of reachability analysis for Dependabot. Only returned for organizations and enterprises with access to reachability analysis. |
+| `dependabot_security_updates` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot security updates |
+| `dependabot_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null \| null` | No | The enablement status of Dependabot delegated alert dismissal |
+| `code_scanning_options` | `object \| null` | No | Feature options for code scanning |
+| `code_scanning_default_setup` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning default setup |
+| `code_scanning_default_setup_options` | `object \| null` | No | Feature options for code scanning default setup |
+| `code_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning delegated alert dismissal |
+| `secret_scanning` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning |
+| `secret_scanning_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning push protection |
+| `secret_scanning_delegated_bypass` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated bypass |
+| `secret_scanning_delegated_bypass_options` | `object \| null` | No | Feature options for secret scanning delegated bypass |
+| `secret_scanning_validity_checks` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning validity checks |
+| `secret_scanning_non_provider_patterns` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning non-provider patterns |
+| `secret_scanning_generic_secrets` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Copilot secret scanning |
+| `secret_scanning_generic_secrets_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of generic secrets push protection |
+| `secret_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated alert dismissal |
+| `secret_scanning_extended_metadata` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning extended metadata |
+| `private_vulnerability_reporting` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of private vulnerability reporting |
+| `enforcement` | `enforced \| unenforced \| enterprise_enforced \| string \| null` | No | The enforcement status for a security configuration |
+| `url` | `string \| null` | No | The URL of the configuration |
+| `html_url` | `string \| null` | No | The URL of the configuration |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependency_graph_autosubmit_action_options full type">
+
+```text
+{
+  labeled_runners?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_options full type">
+
+```text
+{
+  allow_advanced?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_default_setup_options full type">
+
+```text
+{
+  runner_type?: standard | labeled | not_set | string | null | null,
+  runner_label?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="secret_scanning_delegated_bypass_options full type">
+
+```text
+{
+  reviewers?: (
+    {
+      reviewer_id?: number | null,
+      reviewer_type?: TEAM | ROLE | string | null,
+      mode?: ALWAYS | EXEMPT | string | null,
+      security_configuration_id?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setConfigurationAsDefault
+
+`codeSecurity.setConfigurationAsDefault`
+
+Set a code security configuration as a default for an organization. Sets a code security configuration as a default to be applied to new repositories in your organization. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeSecurity.setConfigurationAsDefault({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+| `default_for_new_repos` | `all \| none \| private_and_internal \| public` | No | Specify which types of repository this security configuration should be applied to by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_for_new_repos` | `all \| none \| private_and_internal \| public \| string \| null` | No | Specifies which types of repository this security configuration is applied to by default. |
+| `configuration` | `object \| null` | No | A code security configuration |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  target_type?: global | organization | enterprise | string | null,
+  description?: string | null | null,
+  advanced_security?: enabled | disabled | code_security | secret_protection | string | null,
+  dependency_graph?: enabled | disabled | not_set | string | null,
+  dependency_graph_autosubmit_action?: enabled | disabled | not_set | string | null,
+  dependency_graph_autosubmit_action_options?: {
+    labeled_runners?: boolean | null
+  } | null,
+  dependabot_alerts?: enabled | disabled | not_set | string | null,
+  dependabot_reachability?: enabled | disabled | not_set | string | null,
+  dependabot_security_updates?: enabled | disabled | not_set | string | null,
+  dependabot_delegated_alert_dismissal?: enabled | disabled | not_set | string | null | null,
+  code_scanning_options?: {
+    allow_advanced?: boolean | null | null
+  } | null | null,
+  code_scanning_default_setup?: enabled | disabled | not_set | string | null,
+  code_scanning_default_setup_options?: {
+    runner_type?: standard | labeled | not_set | string | null | null,
+    runner_label?: string | null | null
+  } | null | null,
+  code_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+  secret_scanning?: enabled | disabled | not_set | string | null,
+  secret_scanning_push_protection?: enabled | disabled | not_set | string | null,
+  secret_scanning_delegated_bypass?: enabled | disabled | not_set | string | null,
+  secret_scanning_delegated_bypass_options?: {
+    reviewers?: (
+      {
+        reviewer_id?: number | null,
+        reviewer_type?: TEAM | ROLE | string | null,
+        mode?: ALWAYS | EXEMPT | string | null,
+        security_configuration_id?: number | null
+      } | null
+    )[] | null
+  } | null,
+  secret_scanning_validity_checks?: enabled | disabled | not_set | string | null,
+  secret_scanning_non_provider_patterns?: enabled | disabled | not_set | string | null,
+  secret_scanning_generic_secrets?: enabled | disabled | not_set | string | null,
+  secret_scanning_generic_secrets_push_protection?: enabled | disabled | not_set | string | null,
+  secret_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+  secret_scanning_extended_metadata?: enabled | disabled | not_set | string | null,
+  private_vulnerability_reporting?: enabled | disabled | not_set | string | null,
+  enforcement?: enforced | unenforced | enterprise_enforced | string | null,
+  url?: string | null,
+  html_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setConfigurationAsDefaultForEnterprise
+
+`codeSecurity.setConfigurationAsDefaultForEnterprise`
+
+Set a code security configuration as a default for an enterprise. Sets a code security configuration as a default to be applied to new repositories in your enterprise. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeSecurity.setConfigurationAsDefaultForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+| `default_for_new_repos` | `all \| none \| private_and_internal \| public` | No | Specify which types of repository this security configuration should be applied to by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_for_new_repos` | `all \| none \| private_and_internal \| public \| string \| null` | No | Specifies which types of repository this security configuration is applied to by default. |
+| `configuration` | `object \| null` | No | A code security configuration |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  target_type?: global | organization | enterprise | string | null,
+  description?: string | null | null,
+  advanced_security?: enabled | disabled | code_security | secret_protection | string | null,
+  dependency_graph?: enabled | disabled | not_set | string | null,
+  dependency_graph_autosubmit_action?: enabled | disabled | not_set | string | null,
+  dependency_graph_autosubmit_action_options?: {
+    labeled_runners?: boolean | null
+  } | null,
+  dependabot_alerts?: enabled | disabled | not_set | string | null,
+  dependabot_reachability?: enabled | disabled | not_set | string | null,
+  dependabot_security_updates?: enabled | disabled | not_set | string | null,
+  dependabot_delegated_alert_dismissal?: enabled | disabled | not_set | string | null | null,
+  code_scanning_options?: {
+    allow_advanced?: boolean | null | null
+  } | null | null,
+  code_scanning_default_setup?: enabled | disabled | not_set | string | null,
+  code_scanning_default_setup_options?: {
+    runner_type?: standard | labeled | not_set | string | null | null,
+    runner_label?: string | null | null
+  } | null | null,
+  code_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+  secret_scanning?: enabled | disabled | not_set | string | null,
+  secret_scanning_push_protection?: enabled | disabled | not_set | string | null,
+  secret_scanning_delegated_bypass?: enabled | disabled | not_set | string | null,
+  secret_scanning_delegated_bypass_options?: {
+    reviewers?: (
+      {
+        reviewer_id?: number | null,
+        reviewer_type?: TEAM | ROLE | string | null,
+        mode?: ALWAYS | EXEMPT | string | null,
+        security_configuration_id?: number | null
+      } | null
+    )[] | null
+  } | null,
+  secret_scanning_validity_checks?: enabled | disabled | not_set | string | null,
+  secret_scanning_non_provider_patterns?: enabled | disabled | not_set | string | null,
+  secret_scanning_generic_secrets?: enabled | disabled | not_set | string | null,
+  secret_scanning_generic_secrets_push_protection?: enabled | disabled | not_set | string | null,
+  secret_scanning_delegated_alert_dismissal?: enabled | disabled | not_set | string | null,
+  secret_scanning_extended_metadata?: enabled | disabled | not_set | string | null,
+  private_vulnerability_reporting?: enabled | disabled | not_set | string | null,
+  enforcement?: enforced | unenforced | enterprise_enforced | string | null,
+  url?: string | null,
+  html_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConfiguration
+
+`codeSecurity.updateConfiguration`
+
+Update a code security configuration. Updates a code security configuration in an organization. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeSecurity.updateConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+| `name` | `string` | No | The name of the code security configuration. Must be unique within the organization. |
+| `description` | `string` | No | A description of the code security configuration |
+| `advanced_security` | `enabled \| disabled \| code_security \| secret_protection` | No | The enablement status of GitHub Advanced Security features. `enabled` will enable both Code Security and Secret Protection features. &gt; [!WARNING] &gt; `code_security` and `secret_protection` are deprecated values for this field. Prefer the individual `code_security` and `secret_protection` fields to set the status of these features. |
+| `code_security` | `enabled \| disabled \| not_set` | No | The enablement status of GitHub Code Security features. |
+| `dependency_graph` | `enabled \| disabled \| not_set` | No | The enablement status of Dependency Graph |
+| `dependency_graph_autosubmit_action` | `enabled \| disabled \| not_set` | No | The enablement status of Automatic dependency submission |
+| `dependency_graph_autosubmit_action_options` | `object` | No | Feature options for Automatic dependency submission |
+| `dependabot_alerts` | `enabled \| disabled \| not_set` | No | The enablement status of Dependabot alerts |
+| `dependabot_reachability` | `enabled \| disabled \| not_set` | No | The enablement status of reachability analysis for Dependabot. Only available for organizations with access to reachability analysis. Requires Dependabot alerts to be enabled when set to `enabled`. Must be `disabled` when Dependabot alerts is `disabled`. `not_set` leaves existing repository settings unchanged. Omit this field to preserve the configuration's current value. |
+| `dependabot_security_updates` | `enabled \| disabled \| not_set` | No | The enablement status of Dependabot security updates |
+| `dependabot_delegated_alert_dismissal` | `enabled \| disabled \| not_set` | No | The enablement status of Dependabot delegated alert dismissal. Requires Dependabot alerts to be enabled. |
+| `code_scanning_default_setup` | `enabled \| disabled \| not_set` | No | The enablement status of code scanning default setup |
+| `code_scanning_default_setup_options` | `object \| null` | No | Feature options for code scanning default setup |
+| `code_scanning_options` | `object \| null` | No | Security Configuration feature options for code scanning |
+| `code_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set` | No | The enablement status of code scanning delegated alert dismissal |
+| `secret_protection` | `enabled \| disabled \| not_set` | No | The enablement status of GitHub Secret Protection features. |
+| `secret_scanning` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning |
+| `secret_scanning_push_protection` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning push protection |
+| `secret_scanning_delegated_bypass` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning delegated bypass |
+| `secret_scanning_delegated_bypass_options` | `object` | No | Feature options for secret scanning delegated bypass |
+| `secret_scanning_validity_checks` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning validity checks |
+| `secret_scanning_non_provider_patterns` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning non-provider patterns |
+| `secret_scanning_generic_secrets` | `enabled \| disabled \| not_set` | No | The enablement status of Copilot secret scanning |
+| `secret_scanning_generic_secrets_push_protection` | `enabled \| disabled \| not_set` | No | The enablement status of generic secrets push protection |
+| `secret_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning delegated alert dismissal |
+| `secret_scanning_extended_metadata` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning extended metadata |
+| `private_vulnerability_reporting` | `enabled \| disabled \| not_set` | No | The enablement status of private vulnerability reporting |
+| `enforcement` | `enforced \| unenforced` | No | The enforcement status for a security configuration |
+
+<AccordionGroup>
+<Accordion title="dependency_graph_autosubmit_action_options full type">
+
+```text
+{
+  labeled_runners?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="code_scanning_default_setup_options full type">
+
+```text
+{
+  runner_type?: standard | labeled | not_set,
+  runner_label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_options full type">
+
+```text
+{
+  allow_advanced?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secret_scanning_delegated_bypass_options full type">
+
+```text
+{
+  reviewers?: {
+    reviewer_id: number,
+    reviewer_type: TEAM | ROLE,
+    mode?: ALWAYS | EXEMPT
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the code security configuration |
+| `name` | `string \| null` | No | The name of the code security configuration. Must be unique within the organization. |
+| `target_type` | `global \| organization \| enterprise \| string \| null` | No | The type of the code security configuration. |
+| `description` | `string \| null \| null` | No | A description of the code security configuration |
+| `advanced_security` | `enabled \| disabled \| code_security \| secret_protection \| string \| null` | No | The enablement status of GitHub Advanced Security |
+| `dependency_graph` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependency Graph |
+| `dependency_graph_autosubmit_action` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Automatic dependency submission |
+| `dependency_graph_autosubmit_action_options` | `object \| null` | No | Feature options for Automatic dependency submission |
+| `dependabot_alerts` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot alerts |
+| `dependabot_reachability` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of reachability analysis for Dependabot. Only returned for organizations and enterprises with access to reachability analysis. |
+| `dependabot_security_updates` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot security updates |
+| `dependabot_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null \| null` | No | The enablement status of Dependabot delegated alert dismissal |
+| `code_scanning_options` | `object \| null` | No | Feature options for code scanning |
+| `code_scanning_default_setup` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning default setup |
+| `code_scanning_default_setup_options` | `object \| null` | No | Feature options for code scanning default setup |
+| `code_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning delegated alert dismissal |
+| `secret_scanning` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning |
+| `secret_scanning_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning push protection |
+| `secret_scanning_delegated_bypass` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated bypass |
+| `secret_scanning_delegated_bypass_options` | `object \| null` | No | Feature options for secret scanning delegated bypass |
+| `secret_scanning_validity_checks` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning validity checks |
+| `secret_scanning_non_provider_patterns` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning non-provider patterns |
+| `secret_scanning_generic_secrets` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Copilot secret scanning |
+| `secret_scanning_generic_secrets_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of generic secrets push protection |
+| `secret_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated alert dismissal |
+| `secret_scanning_extended_metadata` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning extended metadata |
+| `private_vulnerability_reporting` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of private vulnerability reporting |
+| `enforcement` | `enforced \| unenforced \| enterprise_enforced \| string \| null` | No | The enforcement status for a security configuration |
+| `url` | `string \| null` | No | The URL of the configuration |
+| `html_url` | `string \| null` | No | The URL of the configuration |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependency_graph_autosubmit_action_options full type">
+
+```text
+{
+  labeled_runners?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_options full type">
+
+```text
+{
+  allow_advanced?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_default_setup_options full type">
+
+```text
+{
+  runner_type?: standard | labeled | not_set | string | null | null,
+  runner_label?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="secret_scanning_delegated_bypass_options full type">
+
+```text
+{
+  reviewers?: (
+    {
+      reviewer_id?: number | null,
+      reviewer_type?: TEAM | ROLE | string | null,
+      mode?: ALWAYS | EXEMPT | string | null,
+      security_configuration_id?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEnterpriseConfiguration
+
+`codeSecurity.updateEnterpriseConfiguration`
+
+Update a custom code security configuration for an enterprise. Updates a code security configuration in an enterprise. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeSecurity.updateEnterpriseConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `configuration_id` | `number \| string` | Yes | The unique identifier of the code security configuration. |
+| `name` | `string` | No | The name of the code security configuration. Must be unique across the enterprise. |
+| `description` | `string` | No | A description of the code security configuration |
+| `advanced_security` | `enabled \| disabled \| code_security \| secret_protection` | No | The enablement status of GitHub Advanced Security features. `enabled` will enable both Code Security and Secret Protection features. &gt; [!WARNING] &gt; `code_security` and `secret_protection` are deprecated values for this field. Prefer the individual `code_security` and `secret_protection` fields to set the status of these features. |
+| `code_security` | `enabled \| disabled \| not_set` | No | The enablement status of GitHub Code Security features. |
+| `dependency_graph` | `enabled \| disabled \| not_set` | No | The enablement status of Dependency Graph |
+| `dependency_graph_autosubmit_action` | `enabled \| disabled \| not_set` | No | The enablement status of Automatic dependency submission |
+| `dependency_graph_autosubmit_action_options` | `object` | No | Feature options for Automatic dependency submission |
+| `dependabot_alerts` | `enabled \| disabled \| not_set` | No | The enablement status of Dependabot alerts |
+| `dependabot_reachability` | `enabled \| disabled \| not_set` | No | The enablement status of reachability analysis for Dependabot. Only available for enterprises with access to reachability analysis. Requires Dependabot alerts to be enabled when set to `enabled`. Must be `disabled` when Dependabot alerts is `disabled`. `not_set` leaves existing repository settings unchanged. Omit this field to preserve the configuration's current value. |
+| `dependabot_security_updates` | `enabled \| disabled \| not_set` | No | The enablement status of Dependabot security updates |
+| `code_scanning_default_setup` | `enabled \| disabled \| not_set` | No | The enablement status of code scanning default setup |
+| `code_scanning_default_setup_options` | `object \| null` | No | Feature options for code scanning default setup |
+| `code_scanning_options` | `object \| null` | No | Security Configuration feature options for code scanning |
+| `code_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set` | No | The enablement status of code scanning delegated alert dismissal |
+| `secret_protection` | `enabled \| disabled \| not_set` | No | The enablement status of GitHub Secret Protection features. |
+| `secret_scanning` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning |
+| `secret_scanning_push_protection` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning push protection |
+| `secret_scanning_validity_checks` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning validity checks |
+| `secret_scanning_non_provider_patterns` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning non-provider patterns |
+| `secret_scanning_generic_secrets` | `enabled \| disabled \| not_set` | No | The enablement status of Copilot secret scanning |
+| `secret_scanning_generic_secrets_push_protection` | `enabled \| disabled \| not_set` | No | The enablement status of generic secrets push protection |
+| `secret_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning delegated alert dismissal |
+| `secret_scanning_extended_metadata` | `enabled \| disabled \| not_set` | No | The enablement status of secret scanning extended metadata |
+| `private_vulnerability_reporting` | `enabled \| disabled \| not_set` | No | The enablement status of private vulnerability reporting |
+| `enforcement` | `enforced \| unenforced \| enterprise_enforced` | No | The enforcement status for a security configuration |
+
+<AccordionGroup>
+<Accordion title="dependency_graph_autosubmit_action_options full type">
+
+```text
+{
+  labeled_runners?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="code_scanning_default_setup_options full type">
+
+```text
+{
+  runner_type?: standard | labeled | not_set,
+  runner_label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_options full type">
+
+```text
+{
+  allow_advanced?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the code security configuration |
+| `name` | `string \| null` | No | The name of the code security configuration. Must be unique within the organization. |
+| `target_type` | `global \| organization \| enterprise \| string \| null` | No | The type of the code security configuration. |
+| `description` | `string \| null \| null` | No | A description of the code security configuration |
+| `advanced_security` | `enabled \| disabled \| code_security \| secret_protection \| string \| null` | No | The enablement status of GitHub Advanced Security |
+| `dependency_graph` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependency Graph |
+| `dependency_graph_autosubmit_action` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Automatic dependency submission |
+| `dependency_graph_autosubmit_action_options` | `object \| null` | No | Feature options for Automatic dependency submission |
+| `dependabot_alerts` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot alerts |
+| `dependabot_reachability` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of reachability analysis for Dependabot. Only returned for organizations and enterprises with access to reachability analysis. |
+| `dependabot_security_updates` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Dependabot security updates |
+| `dependabot_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null \| null` | No | The enablement status of Dependabot delegated alert dismissal |
+| `code_scanning_options` | `object \| null` | No | Feature options for code scanning |
+| `code_scanning_default_setup` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning default setup |
+| `code_scanning_default_setup_options` | `object \| null` | No | Feature options for code scanning default setup |
+| `code_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of code scanning delegated alert dismissal |
+| `secret_scanning` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning |
+| `secret_scanning_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning push protection |
+| `secret_scanning_delegated_bypass` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated bypass |
+| `secret_scanning_delegated_bypass_options` | `object \| null` | No | Feature options for secret scanning delegated bypass |
+| `secret_scanning_validity_checks` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning validity checks |
+| `secret_scanning_non_provider_patterns` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning non-provider patterns |
+| `secret_scanning_generic_secrets` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of Copilot secret scanning |
+| `secret_scanning_generic_secrets_push_protection` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of generic secrets push protection |
+| `secret_scanning_delegated_alert_dismissal` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning delegated alert dismissal |
+| `secret_scanning_extended_metadata` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of secret scanning extended metadata |
+| `private_vulnerability_reporting` | `enabled \| disabled \| not_set \| string \| null` | No | The enablement status of private vulnerability reporting |
+| `enforcement` | `enforced \| unenforced \| enterprise_enforced \| string \| null` | No | The enforcement status for a security configuration |
+| `url` | `string \| null` | No | The URL of the configuration |
+| `html_url` | `string \| null` | No | The URL of the configuration |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependency_graph_autosubmit_action_options full type">
+
+```text
+{
+  labeled_runners?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_options full type">
+
+```text
+{
+  allow_advanced?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="code_scanning_default_setup_options full type">
+
+```text
+{
+  runner_type?: standard | labeled | not_set | string | null | null,
+  runner_label?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="secret_scanning_delegated_bypass_options full type">
+
+```text
+{
+  reviewers?: (
+    {
+      reviewer_id?: number | null,
+      reviewer_type?: TEAM | ROLE | string | null,
+      mode?: ALWAYS | EXEMPT | string | null,
+      security_configuration_id?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

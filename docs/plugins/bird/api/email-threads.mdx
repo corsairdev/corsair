@@ -1,0 +1,1439 @@
+---
+title: "Bird API: Email Threads"
+sidebarTitle: "Email Threads"
+description: "Bird API reference for Email Threads: 19 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelMailboxScheduledMessage
+
+`emailThreads.cancelMailboxScheduledMessage`
+
+Cancel a scheduled mailbox send.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailThreads.cancelMailboxScheduledMessage({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', scheduled_message_id: 'msm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `scheduled_message_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## createMailboxMessage
+
+`emailThreads.createMailboxMessage`
+
+Create a message from a mailbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailThreads.createMailboxMessage({
+	mailbox_id: 'mailbox-primary',
+	to: ['jane.doe@northwind.test'],
+	subject: 'Order update',
+	text: 'Your order is on the way.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `scheduled_at` | `string` | No | Send between 30 seconds and 30 days ahead, sharing the scheduled-email allowance. The scheduled send is listed separately and enters the conversation only at dispatch. Sender, mailbox and send-volume eligibility are rechecked then; refusal fails the schedule record without adding a conversation message. Retention starts at dispatch. Attachments are not supported on scheduled messages; send now or schedule without attachments. |
+| `to` | `object[]` | Yes | Primary recipients. Each entry is a plain email string, an RFC 5322 mailbox string (`Jane <jane@acme.com>`), or an object with an optional display name. |
+| `cc` | `object[]` | No | CC recipients. Each entry is a plain email string, an RFC 5322 mailbox string (`Jane <jane@acme.com>`), or an object with an optional display name. |
+| `bcc` | `object[]` | No | BCC recipients. Each entry is a plain email string, an RFC 5322 mailbox string (`Jane <jane@acme.com>`), or an object with an optional display name. |
+| `subject` | `string` | Yes | Message subject line. |
+| `html` | `string` | No | HTML body. At least one of html or text must be provided. |
+| `text` | `string` | No | Plain-text body. At least one of html or text must be provided. |
+| `reply_to` | `object[]` | No | Reply-To addresses. When omitted, the mailbox's `default_reply_to` applies (replies then come back to the mailbox itself). |
+| `attachments` | `object[]` | No | File attachments. The send is rejected when the estimated generated message size exceeds 20 MB (bodies plus all attachments after base64 encoding). Keep total raw attachment content at or below 15 MB for reliable headroom. Attachment metadata stays on the message's `attachment_manifest`, and the bytes are downloadable for the mailbox's retention tier. |
+| `tags` | `object[]` | No | Structured `{name, value}` labels for filtering and analytics on the sent-message log. Cap: 20 tags per send. |
+| `metadata` | `object` | No | Arbitrary JSON object stored on the send and echoed in webhook payloads. Cap: 2 KB serialized. |
+| `category` | `marketing \| transactional` | No | Content classification, which controls suppression policy: - `marketing`: Blocks on all suppression reasons. - `transactional`: Allows delivery through complaint and unsubscribe suppressions, for receipts, password resets, and similar operational mail. |
+| `cancel_on_reply` | `boolean` | No | When scheduled_at is set, cancel if an inbound message arrives in the conversation before dispatch is claimed. Defaults to false: the frozen parent, recipients and content are sent unchanged even if new mail arrives. |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content: string,
+  content_type?: string,
+  content_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_message_id` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | Planned send time on a scheduled acknowledgement. |
+| `mailbox_id` | `string \| null` | No | — |
+| `notice` | `string \| null` | No | Informational notice when conversation retention expires before dispatch; the reserved thread is recreated without expired messages. |
+| `id` | `string \| null` | No | Message ID. Received messages have a `rem_` ID, sent messages an `em_` ID: the same IDs used by the received-message and sent-message logs. |
+| `direction` | `string \| null` | No | Which way the message went. `inbound` means you received it, `outbound` means you sent it. |
+| `channel` | `string \| null` | No | Channel this message lives on. Always `email`. |
+| `thread_id` | `string \| null` | No | — |
+| `from` | `string \| null` | No | Sender address. |
+| `from_name` | `string \| null \| null` | No | Display name in the sender's From header, such as `Ada Lovelace`. The sender chooses it and it is not verified, so identify the sender by `from`. Null when the sender gave no name or the name is not available. |
+| `to` | `string[] \| null` | No | Recipient addresses on the To line. |
+| `cc` | `string[] \| null` | No | Recipient addresses on the Cc line. Empty when the message had none. |
+| `delivered_to` | `string \| null \| null` | No | Address the message was actually delivered to, when it differs from the mailbox address (for example mail routed in from another address). Null for sent messages and for mail addressed directly to the mailbox. |
+| `subject` | `string \| null \| null` | No | Message subject. Null when the message had no subject. |
+| `preview` | `string \| null \| null` | No | Short plain-text preview of the message body. |
+| `extracted_text` | `string \| null \| null` | No | Plain-text content of the message with quoted history stripped. Readable for the mailbox's full retention tier, in both directions. Always present when fetching a single message. On list endpoints it is included only when the request sets `include=extracted_text`. Null when no text could be extracted. |
+| `labels` | `string[] \| null` | No | Labels on this message. A received message always has exactly one placement label: - `inbox`: Accepted mail. - `archive`: The message's conversation was filed away. - `spam`: The message is filed in Spam. - `blocked`: The message was rejected by the mailbox's receive policy or rules. A received message also has `unread` until it is read. `trash` marks a message in the trash, in either direction. Custom labels share the same list, and a message has at most 20 labels in total. |
+| `status` | `string \| null \| null` | No | Aggregate delivery status of a sent message: - `scheduled`: Acknowledgement only; the separate schedule is linked by scheduled_message_id. - `accepted`: Accepted for sending. - `sent`: Handed off to the provider. - `delivered`: All attempted recipients delivered. - `failed`: Terminal failure. Null for received messages. |
+| `recipients` | `object[] \| null` | No | Terminal delivery outcomes for the visible To and Cc recipients of a sent message, filled in as each one becomes known and kept for the mailbox's full retention tier. Bcc recipients are omitted; aggregate status still includes every attempted recipient. Null for received messages and before any visible recipient reaches a terminal state. Per-recipient event detail lives on the sent-message log (`source`) for 30 days. |
+| `authentication` | `string \| null \| null` | No | DMARC result for the domain in the received message's `From` header. - `pass`: SPF or DKIM passed and aligned with that domain. - `fail`: DMARC was evaluated and did not pass. - `unknown`: no trustworthy verdict is available. This follows `dmarc_pass` and does not verify a particular person. The receiving provider currently supplies no DMARC result, so received messages report `unknown`. Null for sent messages. This field is readable for the mailbox's full retention tier, so the verdict is still available after the 30-day received-message log has expired. |
+| `spf_pass` | `boolean \| null \| null` | No | Whether the receiving provider reports that SPF authorized the envelope sender for the sending server. A soft failure is `false`. Missing, neutral and inconclusive results are `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `dkim_pass` | `boolean \| null \| null` | No | Whether the receiving provider verified a DKIM signature. A passing signature makes this `true` even when another signature fails. Missing signatures and inconclusive verification results are `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `dmarc_pass` | `boolean \| null \| null` | No | Whether SPF or DKIM passed and aligned with the domain in the message's `From` header. The receiving provider currently supplies no DMARC result, so this is `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `purge_at` | `string \| null` | No | Scheduled permanent-deletion time. For a scheduled acknowledgement, this is based on the due time and replaced with actual dispatch-based retention once it sends. This is the end of the mailbox's retention tier, moved to no more than 30 days in the future while the message is in the trash. Restore a trashed message before then with `PATCH {"labels": {"remove": ["trash"]}}`. |
+| `attachment_count` | `number \| null` | No | Number of attachments on the message. |
+| `attachment_manifest` | `object[] \| null` | No | Attachment metadata (filename, content type, size). Both the metadata and the attachment bytes stay available for the mailbox's retention tier. |
+| `reference_ids` | `string[] \| null` | No | RFC 5322 References header entries used to thread the conversation. |
+| `contact_id` | `string \| null \| null` | No | Contact linked to this message, or null when none is linked. |
+| `source` | `object \| null` | No | Link to the message's entry in the received-message or sent-message log, which has delivery analytics such as per-recipient events. Log entries expire 30 days after the message occurred. |
+| `occurred_at` | `string \| null` | No | When the message was received or accepted for sending. For a scheduled acknowledgement, the time it is due to send, replaced by the actual send time once it sends. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  address?: string | null,
+  status?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachment_manifest full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null | null,
+  content_type?: string | null | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  resource?: string | null,
+  available_until?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createReplyEmailThreadMessage
+
+`emailThreads.createReplyEmailThreadMessage`
+
+Reply to a thread message.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailThreads.createReplyEmailThreadMessage({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg', message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | Message ID (`rem_` for a received message, `em_` for a sent one). |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `scheduled_at` | `string` | No | Send between 30 seconds and 30 days ahead, sharing the scheduled-email allowance. The scheduled send is listed separately and enters the conversation only at dispatch. Sender, mailbox and send-volume eligibility are rechecked then; refusal fails the schedule record without adding a conversation message. Retention starts at dispatch. Attachments are not supported on scheduled messages; send now or schedule without attachments. |
+| `html` | `string` | No | HTML body of the reply. At least one of html or text must be provided. |
+| `text` | `string` | No | Plain-text body of the reply. At least one of html or text must be provided. |
+| `cc` | `string[]` | No | Additional Cc recipients, merged with recipients derived by `reply_all`. Addresses already on the derived To line are dropped (case-insensitive). The merged Cc set must contain at most 50 addresses; larger sets return 422. |
+| `bcc` | `string[]` | No | Blind-copy recipients. Addresses already on the derived To or merged Cc line are dropped (case-insensitive). Bcc addresses are omitted from conversation participants, visible recipient headers, and the 202 response. Bcc delivery outcomes are excluded from the message's `recipients` list. |
+| `reply_all` | `boolean` | No | Also send the reply to the original To and Cc recipients, minus the mailbox's own address. |
+| `tags` | `object[]` | No | Structured `{name, value}` labels for filtering and analytics on the sent-message log. Cap: 20 tags per send. |
+| `metadata` | `object` | No | Arbitrary JSON object stored on the send and echoed in webhook payloads. Cap: 2 KB serialized. |
+| `category` | `marketing \| transactional` | No | Content classification, which controls suppression policy: - `marketing`: Blocks on all suppression reasons. - `transactional`: Allows delivery through complaint and unsubscribe suppressions, for receipts, password resets, and similar operational mail. |
+| `attachments` | `object[]` | No | File attachments to include with the reply. The send is rejected when the estimated generated message size exceeds 20 MB (bodies plus all attachments after base64 encoding). Keep total raw attachment content at or below 15 MB for reliable headroom. Attachment metadata stays on the message's `attachment_manifest`, and the bytes are downloadable for the mailbox's retention tier. |
+| `cancel_on_reply` | `boolean` | No | When scheduled_at is set, cancel if an inbound message arrives in the conversation before dispatch is claimed. Defaults to false: the frozen parent, recipients and content are sent unchanged even if new mail arrives. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content: string,
+  content_type?: string,
+  content_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_message_id` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | Planned send time on a scheduled acknowledgement. |
+| `mailbox_id` | `string \| null` | No | — |
+| `notice` | `string \| null` | No | Informational notice when conversation retention expires before dispatch; the reserved thread is recreated without expired messages. |
+| `id` | `string \| null` | No | Message ID. Received messages have a `rem_` ID, sent messages an `em_` ID: the same IDs used by the received-message and sent-message logs. |
+| `direction` | `string \| null` | No | Which way the message went. `inbound` means you received it, `outbound` means you sent it. |
+| `channel` | `string \| null` | No | Channel this message lives on. Always `email`. |
+| `thread_id` | `string \| null` | No | — |
+| `from` | `string \| null` | No | Sender address. |
+| `from_name` | `string \| null \| null` | No | Display name in the sender's From header, such as `Ada Lovelace`. The sender chooses it and it is not verified, so identify the sender by `from`. Null when the sender gave no name or the name is not available. |
+| `to` | `string[] \| null` | No | Recipient addresses on the To line. |
+| `cc` | `string[] \| null` | No | Recipient addresses on the Cc line. Empty when the message had none. |
+| `delivered_to` | `string \| null \| null` | No | Address the message was actually delivered to, when it differs from the mailbox address (for example mail routed in from another address). Null for sent messages and for mail addressed directly to the mailbox. |
+| `subject` | `string \| null \| null` | No | Message subject. Null when the message had no subject. |
+| `preview` | `string \| null \| null` | No | Short plain-text preview of the message body. |
+| `extracted_text` | `string \| null \| null` | No | Plain-text content of the message with quoted history stripped. Readable for the mailbox's full retention tier, in both directions. Always present when fetching a single message. On list endpoints it is included only when the request sets `include=extracted_text`. Null when no text could be extracted. |
+| `labels` | `string[] \| null` | No | Labels on this message. A received message always has exactly one placement label: - `inbox`: Accepted mail. - `archive`: The message's conversation was filed away. - `spam`: The message is filed in Spam. - `blocked`: The message was rejected by the mailbox's receive policy or rules. A received message also has `unread` until it is read. `trash` marks a message in the trash, in either direction. Custom labels share the same list, and a message has at most 20 labels in total. |
+| `status` | `string \| null \| null` | No | Aggregate delivery status of a sent message: - `scheduled`: Acknowledgement only; the separate schedule is linked by scheduled_message_id. - `accepted`: Accepted for sending. - `sent`: Handed off to the provider. - `delivered`: All attempted recipients delivered. - `failed`: Terminal failure. Null for received messages. |
+| `recipients` | `object[] \| null` | No | Terminal delivery outcomes for the visible To and Cc recipients of a sent message, filled in as each one becomes known and kept for the mailbox's full retention tier. Bcc recipients are omitted; aggregate status still includes every attempted recipient. Null for received messages and before any visible recipient reaches a terminal state. Per-recipient event detail lives on the sent-message log (`source`) for 30 days. |
+| `authentication` | `string \| null \| null` | No | DMARC result for the domain in the received message's `From` header. - `pass`: SPF or DKIM passed and aligned with that domain. - `fail`: DMARC was evaluated and did not pass. - `unknown`: no trustworthy verdict is available. This follows `dmarc_pass` and does not verify a particular person. The receiving provider currently supplies no DMARC result, so received messages report `unknown`. Null for sent messages. This field is readable for the mailbox's full retention tier, so the verdict is still available after the 30-day received-message log has expired. |
+| `spf_pass` | `boolean \| null \| null` | No | Whether the receiving provider reports that SPF authorized the envelope sender for the sending server. A soft failure is `false`. Missing, neutral and inconclusive results are `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `dkim_pass` | `boolean \| null \| null` | No | Whether the receiving provider verified a DKIM signature. A passing signature makes this `true` even when another signature fails. Missing signatures and inconclusive verification results are `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `dmarc_pass` | `boolean \| null \| null` | No | Whether SPF or DKIM passed and aligned with the domain in the message's `From` header. The receiving provider currently supplies no DMARC result, so this is `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `purge_at` | `string \| null` | No | Scheduled permanent-deletion time. For a scheduled acknowledgement, this is based on the due time and replaced with actual dispatch-based retention once it sends. This is the end of the mailbox's retention tier, moved to no more than 30 days in the future while the message is in the trash. Restore a trashed message before then with `PATCH {"labels": {"remove": ["trash"]}}`. |
+| `attachment_count` | `number \| null` | No | Number of attachments on the message. |
+| `attachment_manifest` | `object[] \| null` | No | Attachment metadata (filename, content type, size). Both the metadata and the attachment bytes stay available for the mailbox's retention tier. |
+| `reference_ids` | `string[] \| null` | No | RFC 5322 References header entries used to thread the conversation. |
+| `contact_id` | `string \| null \| null` | No | Contact linked to this message, or null when none is linked. |
+| `source` | `object \| null` | No | Link to the message's entry in the received-message or sent-message log, which has delivery analytics such as per-recipient events. Log entries expire 30 days after the message occurred. |
+| `occurred_at` | `string \| null` | No | When the message was received or accepted for sending. For a scheduled acknowledgement, the time it is due to send, replaced by the actual send time once it sends. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  address?: string | null,
+  status?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachment_manifest full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null | null,
+  content_type?: string | null | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  resource?: string | null,
+  available_until?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRestoreEmailThread
+
+`emailThreads.createRestoreEmailThread`
+
+Restore a thread from trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailThreads.createRestoreEmailThread({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | Channel this conversation lives on. Always `email`. |
+| `contact_id` | `string \| null \| null` | No | Contact linked to this conversation, or null when none is linked. |
+| `subject` | `string \| null \| null` | No | Subject of the conversation, taken from its first message. Null when that message had no subject. |
+| `participants` | `string[] \| null` | No | Addresses that appear on the retained messages in this conversation, including the mailbox's own address. |
+| `participant_names` | `object[] \| null` | No | Display names for participants, taken from this conversation's messages. A name is either the one a sender gave in their From header or the one your mailbox gave a To or Cc recipient when sending. When a participant was named more than once, the most recent name is shown. Names are not verified, so identify participants by address. A participant without a name is absent. |
+| `message_count` | `number \| null` | No | Number of retained messages in this conversation, both directions. |
+| `unread_count` | `number \| null` | No | Number of retained received messages that are still unread. Spam and blocked mail is not counted. |
+| `last_message_at` | `string \| null` | No | When the most recent retained message in this conversation was received or sent. |
+| `last_direction` | `string \| null` | No | Direction of the most recent message: `inbound` for a received message, `outbound` for a sent one. |
+| `folder` | `string \| null` | No | Primary conversation folder. The supported folders are inbox, archive, spam, blocked, sent, and trash. Blocked and sent are assigned automatically. The sent filter also includes sent conversations that received replies and still sit in the inbox; moving them with PATCH removes them from the sent filter. |
+| `read` | `boolean \| null` | No | Whether every retained received message is read, including trash, spam and blocked messages. Outbound messages do not affect this state. |
+| `labels` | `string[] \| null` | No | Custom labels applied to this conversation. Folder and read state are separate fields. |
+| `created_at` | `string \| null` | No | When the thread was created. |
+| `updated_at` | `string \| null` | No | When the thread last changed. |
+| `highlights` | `object \| null` | No | Matched search fragments for a thread, one array per field the query matched, with the matched terms wrapped in `**`. A field is present only when the query matched it, so the keys that are present tell you which fields produced the hit. Returned only on thread search results. |
+| `scheduled_count` | `number \| null` | No | Scheduled or dispatching sends targeting this conversation. Returned by conversation get and list, including zero when none remain. Omitted by search. |
+| `next_scheduled_at` | `string \| null` | No | Earliest due time among scheduled or dispatching sends. Returned by conversation get and list only when scheduled_count is positive. Omitted by search and when no sends remain. |
+
+<AccordionGroup>
+<Accordion title="participant_names full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="highlights full type">
+
+```text
+{
+  subject?: string[] | null,
+  text?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`emailThreads.delete`
+
+Delete a thread using the Bird API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.emailThreads.delete({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `permanent` | `boolean` | No | Permanently delete the conversation and its messages immediately instead of moving them to the trash. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMessage
+
+`emailThreads.deleteMessage`
+
+Delete a message in a thread.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.emailThreads.deleteMessage({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg', message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | Message ID (`rem_` for a received message, `em_` for a sent one). |
+| `permanent` | `boolean` | No | Permanently delete the message immediately instead of moving it to the trash. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`emailThreads.get`
+
+Get a thread using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.get({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | Channel this conversation lives on. Always `email`. |
+| `contact_id` | `string \| null \| null` | No | Contact linked to this conversation, or null when none is linked. |
+| `subject` | `string \| null \| null` | No | Subject of the conversation, taken from its first message. Null when that message had no subject. |
+| `participants` | `string[] \| null` | No | Addresses that appear on the retained messages in this conversation, including the mailbox's own address. |
+| `participant_names` | `object[] \| null` | No | Display names for participants, taken from this conversation's messages. A name is either the one a sender gave in their From header or the one your mailbox gave a To or Cc recipient when sending. When a participant was named more than once, the most recent name is shown. Names are not verified, so identify participants by address. A participant without a name is absent. |
+| `message_count` | `number \| null` | No | Number of retained messages in this conversation, both directions. |
+| `unread_count` | `number \| null` | No | Number of retained received messages that are still unread. Spam and blocked mail is not counted. |
+| `last_message_at` | `string \| null` | No | When the most recent retained message in this conversation was received or sent. |
+| `last_direction` | `string \| null` | No | Direction of the most recent message: `inbound` for a received message, `outbound` for a sent one. |
+| `folder` | `string \| null` | No | Primary conversation folder. The supported folders are inbox, archive, spam, blocked, sent, and trash. Blocked and sent are assigned automatically. The sent filter also includes sent conversations that received replies and still sit in the inbox; moving them with PATCH removes them from the sent filter. |
+| `read` | `boolean \| null` | No | Whether every retained received message is read, including trash, spam and blocked messages. Outbound messages do not affect this state. |
+| `labels` | `string[] \| null` | No | Custom labels applied to this conversation. Folder and read state are separate fields. |
+| `created_at` | `string \| null` | No | When the thread was created. |
+| `updated_at` | `string \| null` | No | When the thread last changed. |
+| `highlights` | `object \| null` | No | Matched search fragments for a thread, one array per field the query matched, with the matched terms wrapped in `**`. A field is present only when the query matched it, so the keys that are present tell you which fields produced the hit. Returned only on thread search results. |
+| `scheduled_count` | `number \| null` | No | Scheduled or dispatching sends targeting this conversation. Returned by conversation get and list, including zero when none remain. Omitted by search. |
+| `next_scheduled_at` | `string \| null` | No | Earliest due time among scheduled or dispatching sends. Returned by conversation get and list only when scheduled_count is positive. Omitted by search and when no sends remain. |
+
+<AccordionGroup>
+<Accordion title="participant_names full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="highlights full type">
+
+```text
+{
+  subject?: string[] | null,
+  text?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMailboxScheduledMessage
+
+`emailThreads.getMailboxScheduledMessage`
+
+Get a scheduled mailbox send.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.getMailboxScheduledMessage({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', scheduled_message_id: 'msm_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `scheduled_message_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `thread_id` | `string \| null` | No | — |
+| `message_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | - `scheduled`: Waiting for its due time; cancellation is still possible. - `sending`: Dispatch has been claimed; cancellation is no longer possible. - `sent`: Handed to the ordinary send pipeline, not necessarily delivered. Follow message_id for delivery status. - `failed`: Terminal dispatch refusal or failure; see failure_reason. The schedule will not retry. - `canceled`: Terminal cancellation before dispatch; see cancellation_reason. The message will not send. |
+| `scheduled_at` | `string \| null` | No | Scheduled at. |
+| `cancel_on_reply` | `boolean \| null` | No | Whether an inbound message cancels this send before dispatch is claimed. |
+| `failure_reason` | `string \| null` | No | Why dispatch failed. |
+| `cancellation_reason` | `string \| null` | No | Why canceled; replied means new inbound mail canceled an opted-in schedule. |
+| `subject` | `string \| null` | No | Frozen subject. |
+| `snippet` | `string \| null` | No | Plain-text preview of the frozen message. |
+| `recipients` | `string[] \| null` | No | Visible recipients (To and Cc). Bcc addresses remain only in the frozen send payload. |
+| `created_by` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  display_name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessage
+
+`emailThreads.getMessage`
+
+Get a message in a thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.getMessage({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg', message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | Message ID (`rem_` for a received message, `em_` for a sent one). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_message_id` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | Planned send time on a scheduled acknowledgement. |
+| `mailbox_id` | `string \| null` | No | — |
+| `notice` | `string \| null` | No | Informational notice when conversation retention expires before dispatch; the reserved thread is recreated without expired messages. |
+| `id` | `string \| null` | No | Message ID. Received messages have a `rem_` ID, sent messages an `em_` ID: the same IDs used by the received-message and sent-message logs. |
+| `direction` | `string \| null` | No | Which way the message went. `inbound` means you received it, `outbound` means you sent it. |
+| `channel` | `string \| null` | No | Channel this message lives on. Always `email`. |
+| `thread_id` | `string \| null` | No | — |
+| `from` | `string \| null` | No | Sender address. |
+| `from_name` | `string \| null \| null` | No | Display name in the sender's From header, such as `Ada Lovelace`. The sender chooses it and it is not verified, so identify the sender by `from`. Null when the sender gave no name or the name is not available. |
+| `to` | `string[] \| null` | No | Recipient addresses on the To line. |
+| `cc` | `string[] \| null` | No | Recipient addresses on the Cc line. Empty when the message had none. |
+| `delivered_to` | `string \| null \| null` | No | Address the message was actually delivered to, when it differs from the mailbox address (for example mail routed in from another address). Null for sent messages and for mail addressed directly to the mailbox. |
+| `subject` | `string \| null \| null` | No | Message subject. Null when the message had no subject. |
+| `preview` | `string \| null \| null` | No | Short plain-text preview of the message body. |
+| `extracted_text` | `string \| null \| null` | No | Plain-text content of the message with quoted history stripped. Readable for the mailbox's full retention tier, in both directions. Always present when fetching a single message. On list endpoints it is included only when the request sets `include=extracted_text`. Null when no text could be extracted. |
+| `labels` | `string[] \| null` | No | Labels on this message. A received message always has exactly one placement label: - `inbox`: Accepted mail. - `archive`: The message's conversation was filed away. - `spam`: The message is filed in Spam. - `blocked`: The message was rejected by the mailbox's receive policy or rules. A received message also has `unread` until it is read. `trash` marks a message in the trash, in either direction. Custom labels share the same list, and a message has at most 20 labels in total. |
+| `status` | `string \| null \| null` | No | Aggregate delivery status of a sent message: - `scheduled`: Acknowledgement only; the separate schedule is linked by scheduled_message_id. - `accepted`: Accepted for sending. - `sent`: Handed off to the provider. - `delivered`: All attempted recipients delivered. - `failed`: Terminal failure. Null for received messages. |
+| `recipients` | `object[] \| null` | No | Terminal delivery outcomes for the visible To and Cc recipients of a sent message, filled in as each one becomes known and kept for the mailbox's full retention tier. Bcc recipients are omitted; aggregate status still includes every attempted recipient. Null for received messages and before any visible recipient reaches a terminal state. Per-recipient event detail lives on the sent-message log (`source`) for 30 days. |
+| `authentication` | `string \| null \| null` | No | DMARC result for the domain in the received message's `From` header. - `pass`: SPF or DKIM passed and aligned with that domain. - `fail`: DMARC was evaluated and did not pass. - `unknown`: no trustworthy verdict is available. This follows `dmarc_pass` and does not verify a particular person. The receiving provider currently supplies no DMARC result, so received messages report `unknown`. Null for sent messages. This field is readable for the mailbox's full retention tier, so the verdict is still available after the 30-day received-message log has expired. |
+| `spf_pass` | `boolean \| null \| null` | No | Whether the receiving provider reports that SPF authorized the envelope sender for the sending server. A soft failure is `false`. Missing, neutral and inconclusive results are `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `dkim_pass` | `boolean \| null \| null` | No | Whether the receiving provider verified a DKIM signature. A passing signature makes this `true` even when another signature fails. Missing signatures and inconclusive verification results are `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `dmarc_pass` | `boolean \| null \| null` | No | Whether SPF or DKIM passed and aligned with the domain in the message's `From` header. The receiving provider currently supplies no DMARC result, so this is `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `purge_at` | `string \| null` | No | Scheduled permanent-deletion time. For a scheduled acknowledgement, this is based on the due time and replaced with actual dispatch-based retention once it sends. This is the end of the mailbox's retention tier, moved to no more than 30 days in the future while the message is in the trash. Restore a trashed message before then with `PATCH {"labels": {"remove": ["trash"]}}`. |
+| `attachment_count` | `number \| null` | No | Number of attachments on the message. |
+| `attachment_manifest` | `object[] \| null` | No | Attachment metadata (filename, content type, size). Both the metadata and the attachment bytes stay available for the mailbox's retention tier. |
+| `reference_ids` | `string[] \| null` | No | RFC 5322 References header entries used to thread the conversation. |
+| `contact_id` | `string \| null \| null` | No | Contact linked to this message, or null when none is linked. |
+| `source` | `object \| null` | No | Link to the message's entry in the received-message or sent-message log, which has delivery analytics such as per-recipient events. Log entries expire 30 days after the message occurred. |
+| `occurred_at` | `string \| null` | No | When the message was received or accepted for sending. For a scheduled acknowledgement, the time it is due to send, replaced by the actual send time once it sends. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  address?: string | null,
+  status?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachment_manifest full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null | null,
+  content_type?: string | null | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  resource?: string | null,
+  available_until?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessageAttachment
+
+`emailThreads.getMessageAttachment`
+
+Get a thread message's attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.getMessageAttachment({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg', message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg', attachment_id: 'ea_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | Message ID (`rem_` for a received message, `em_` for a sent one). |
+| `attachment_id` | `string` | Yes | Attachment identifier. Starts with `ea_` for sent mail or `rea_` for received mail. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getMessageBody
+
+`emailThreads.getMessageBody`
+
+Get a thread message's original body.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.getMessageBody({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg', message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | Message ID (`rem_` for a received message, `em_` for a sent one). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string \| null \| null` | No | The HTML body of the message, or null when the message had no HTML part. |
+| `text` | `string \| null \| null` | No | The plain-text body of the message, or null when the message had no text part. |
+
+
+
+---
+
+## getMessageRaw
+
+`emailThreads.getMessageRaw`
+
+Get a thread message's raw content.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.getMessageRaw({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg', message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | Message ID (`rem_` for a received message, `em_` for a sent one). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`emailThreads.list`
+
+List threads using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | No | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `contact_id` | `string` | No | — |
+| `folder` | `inbox \| archive \| spam \| blocked \| sent \| trash` | No | Primary conversation folder. The supported folders are inbox, archive, spam, blocked, sent, and trash. Blocked and sent are assigned automatically. The sent filter also includes sent conversations that received replies and still sit in the inbox; moving them with PATCH removes them from the sent filter. |
+| `read_state` | `read \| unread` | No | Whether retained received messages in the thread have been read. Includes retained trash, spam and blocked messages. |
+| `labels` | `string[]` | No | Match every listed custom label. Repeat labels to supply more than one. System label names are refused. Names match in any casing. |
+| `participant` | `string` | No | Conversations involving this address, matching the sender or any recipient. The match is case-insensitive and matches on any part of the address, so a fragment works as well as the whole address. |
+| `subject` | `string` | No | Conversations whose subject contains this text (case-insensitive). |
+| `after` | `string` | No | Filter to conversations whose most recent message is at or after this time. Use the response cursors for pagination. |
+| `before` | `string` | No | Filter to conversations whose most recent message is at or before this time. Use the response cursors for pagination. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  channel?: string | null,
+  contact_id?: string | null | null,
+  subject?: string | null | null,
+  participants?: string[] | null,
+  participant_names?: {
+    address?: string | null,
+    name?: string | null
+  }[] | null,
+  message_count?: number | null,
+  unread_count?: number | null,
+  last_message_at?: string | null,
+  last_direction?: string | null,
+  folder?: string | null,
+  read?: boolean | null,
+  labels?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  highlights?: {
+    subject?: string[] | null,
+    text?: string[] | null
+  } | null,
+  scheduled_count?: number | null,
+  next_scheduled_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMailboxMessages
+
+`emailThreads.listMailboxMessages`
+
+List a mailbox's messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.listMailboxMessages({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `label` | `string` | No | Filter to messages that have this label. `trash` lists trashed messages. Any other label, whether that is `archive`, `spam`, `blocked`, `unread` or one of your own, lists the messages that have it and are not in the trash. When omitted, received messages in the inbox and all sent messages are returned. A custom label name matches in any casing. |
+| `direction` | `outbound \| inbound` | No | Whether a message was sent from the workspace (`outbound`) or received by it (`inbound`). |
+| `status` | `accepted \| sent \| delivered \| failed` | No | Filter sent messages by combined delivery status: `accepted`, `sent`, `delivered`, or `failed`. |
+| `after` | `string` | No | Filter to messages that occurred at or after this time. Page through results with `starting_after` or `ending_before` instead of this value. |
+| `before` | `string` | No | Filter to messages that occurred at or before this time. Page through results with `starting_after` or `ending_before` instead of this value. |
+| `include` | `extracted_text` | No | Set to `extracted_text` to inline each message's extracted plain text. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scheduled_message_id?: string | null,
+  scheduled_at?: string | null,
+  mailbox_id?: string | null,
+  notice?: string | null,
+  id?: string | null,
+  direction?: string | null,
+  channel?: string | null,
+  thread_id?: string | null,
+  from?: string | null,
+  from_name?: string | null | null,
+  to?: string[] | null,
+  cc?: string[] | null,
+  delivered_to?: string | null | null,
+  subject?: string | null | null,
+  preview?: string | null | null,
+  extracted_text?: string | null | null,
+  labels?: string[] | null,
+  status?: string | null | null,
+  recipients?: {
+    address?: string | null,
+    status?: string | null
+  }[] | null | null,
+  authentication?: string | null | null,
+  spf_pass?: boolean | null | null,
+  dkim_pass?: boolean | null | null,
+  dmarc_pass?: boolean | null | null,
+  purge_at?: string | null,
+  attachment_count?: number | null,
+  attachment_manifest?: {
+    id?: string | null,
+    filename?: string | null | null,
+    content_type?: string | null | null,
+    size?: number | null
+  }[] | null,
+  reference_ids?: string[] | null,
+  contact_id?: string | null | null,
+  source?: {
+    resource?: string | null,
+    available_until?: string | null
+  } | null,
+  occurred_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMailboxScheduledMessages
+
+`emailThreads.listMailboxScheduledMessages`
+
+List scheduled mailbox sends.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.listMailboxScheduledMessages({ mailbox_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string` | Yes | Mailbox ID beginning with mbx_, or the mailbox email address in this workspace. Email addresses are case-insensitive. Responses return the canonical mailbox ID. |
+| `thread_id` | `string` | No | — |
+| `status` | `scheduled \| sending \| sent \| failed \| canceled` | No | - `scheduled`: Waiting for its due time; cancellation is still possible. - `sending`: Dispatch has been claimed; cancellation is no longer possible. - `sent`: Handed to the ordinary send pipeline, not necessarily delivered. Follow message_id for delivery status. - `failed`: Terminal dispatch refusal or failure; see failure_reason. The schedule will not retry. - `canceled`: Terminal cancellation before dispatch; see cancellation_reason. The message will not send. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  mailbox_id?: string | null,
+  thread_id?: string | null,
+  message_id?: string | null,
+  status?: string | null,
+  scheduled_at?: string | null,
+  cancel_on_reply?: boolean | null,
+  failure_reason?: string | null,
+  cancellation_reason?: string | null,
+  subject?: string | null,
+  snippet?: string | null,
+  recipients?: string[] | null,
+  created_by?: {
+    id?: string | null,
+    type?: string | null,
+    display_name?: string | null | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessageAttachments
+
+`emailThreads.listMessageAttachments`
+
+List a thread message's attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.listMessageAttachments({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg', message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | Message ID (`rem_` for a received message, `em_` for a sent one). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null | null,
+  content_type?: string | null | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`emailThreads.listMessages`
+
+List messages in a thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailThreads.listMessages({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `direction` | `outbound \| inbound` | No | Whether a message was sent from the workspace (`outbound`) or received by it (`inbound`). |
+| `label` | `string` | No | Filter to messages that have this label. `trash` lists trashed messages. Any other label, whether that is `archive`, `spam`, `blocked`, `unread` or one of your own, lists the messages that have it and are not in the trash. When omitted, every message that is not trashed is returned, whichever folder the conversation is in. A custom label name matches in any casing. |
+| `include` | `extracted_text` | No | Set to `extracted_text` to inline each message's extracted plain text. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scheduled_message_id?: string | null,
+  scheduled_at?: string | null,
+  mailbox_id?: string | null,
+  notice?: string | null,
+  id?: string | null,
+  direction?: string | null,
+  channel?: string | null,
+  thread_id?: string | null,
+  from?: string | null,
+  from_name?: string | null | null,
+  to?: string[] | null,
+  cc?: string[] | null,
+  delivered_to?: string | null | null,
+  subject?: string | null | null,
+  preview?: string | null | null,
+  extracted_text?: string | null | null,
+  labels?: string[] | null,
+  status?: string | null | null,
+  recipients?: {
+    address?: string | null,
+    status?: string | null
+  }[] | null | null,
+  authentication?: string | null | null,
+  spf_pass?: boolean | null | null,
+  dkim_pass?: boolean | null | null,
+  dmarc_pass?: boolean | null | null,
+  purge_at?: string | null,
+  attachment_count?: number | null,
+  attachment_manifest?: {
+    id?: string | null,
+    filename?: string | null | null,
+    content_type?: string | null | null,
+    size?: number | null
+  }[] | null,
+  reference_ids?: string[] | null,
+  contact_id?: string | null | null,
+  source?: {
+    resource?: string | null,
+    available_until?: string | null
+  } | null,
+  occurred_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`emailThreads.update`
+
+Update a thread using the Bird API.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailThreads.update({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `read` | `boolean` | No | Mark all retained received messages read or unread. Includes trash, spam and blocked messages; unread_count continues to exclude them. |
+| `folder` | `inbox \| archive \| spam` | No | Folder a caller can choose through PATCH. Use DELETE to move a thread to trash and [Restore a thread from trash](/docs/api/reference/restore-email-thread) (POST /v1/email/threads/&#123;thread_id&#125;/restore) to recover it. |
+| `labels` | `object` | No | Custom labels to add or remove, or the full set to replace them with. Send `set` on its own; combining it with `add` or `remove` returns 422. System names are refused; use read and folder for thread state. Reserved names are refused too, except a label the conversation already carries from before its name was reserved, which can still be removed, and kept in a `set` in any casing. The resulting custom-label set must contain at most 20 labels; larger sets return 422. A custom name added or set that the workspace does not have yet becomes a workspace label that stays after it is removed from every conversation; once the workspace has 100 labels, a write that would create one more is refused with `E17057`. Custom label names match the workspace's labels in any casing, so adding `Urgent` where the workspace has `urgent` applies `urgent`, and responses return the workspace's spelling. |
+| `contact_id` | `string \| null` | No | Contact to link this conversation to, or null to unlink the current contact. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[],
+  set?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | Channel this conversation lives on. Always `email`. |
+| `contact_id` | `string \| null \| null` | No | Contact linked to this conversation, or null when none is linked. |
+| `subject` | `string \| null \| null` | No | Subject of the conversation, taken from its first message. Null when that message had no subject. |
+| `participants` | `string[] \| null` | No | Addresses that appear on the retained messages in this conversation, including the mailbox's own address. |
+| `participant_names` | `object[] \| null` | No | Display names for participants, taken from this conversation's messages. A name is either the one a sender gave in their From header or the one your mailbox gave a To or Cc recipient when sending. When a participant was named more than once, the most recent name is shown. Names are not verified, so identify participants by address. A participant without a name is absent. |
+| `message_count` | `number \| null` | No | Number of retained messages in this conversation, both directions. |
+| `unread_count` | `number \| null` | No | Number of retained received messages that are still unread. Spam and blocked mail is not counted. |
+| `last_message_at` | `string \| null` | No | When the most recent retained message in this conversation was received or sent. |
+| `last_direction` | `string \| null` | No | Direction of the most recent message: `inbound` for a received message, `outbound` for a sent one. |
+| `folder` | `string \| null` | No | Primary conversation folder. The supported folders are inbox, archive, spam, blocked, sent, and trash. Blocked and sent are assigned automatically. The sent filter also includes sent conversations that received replies and still sit in the inbox; moving them with PATCH removes them from the sent filter. |
+| `read` | `boolean \| null` | No | Whether every retained received message is read, including trash, spam and blocked messages. Outbound messages do not affect this state. |
+| `labels` | `string[] \| null` | No | Custom labels applied to this conversation. Folder and read state are separate fields. |
+| `created_at` | `string \| null` | No | When the thread was created. |
+| `updated_at` | `string \| null` | No | When the thread last changed. |
+| `highlights` | `object \| null` | No | Matched search fragments for a thread, one array per field the query matched, with the matched terms wrapped in `**`. A field is present only when the query matched it, so the keys that are present tell you which fields produced the hit. Returned only on thread search results. |
+| `scheduled_count` | `number \| null` | No | Scheduled or dispatching sends targeting this conversation. Returned by conversation get and list, including zero when none remain. Omitted by search. |
+| `next_scheduled_at` | `string \| null` | No | Earliest due time among scheduled or dispatching sends. Returned by conversation get and list only when scheduled_count is positive. Omitted by search and when no sends remain. |
+
+<AccordionGroup>
+<Accordion title="participant_names full type">
+
+```text
+{
+  address?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="highlights full type">
+
+```text
+{
+  subject?: string[] | null,
+  text?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMessage
+
+`emailThreads.updateMessage`
+
+Update a message in a thread.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.emailThreads.updateMessage({ thread_id: 'thr_01krdgeqcxet5s7t44vh8rt9mg', message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | Message ID (`rem_` for a received message, `em_` for a sent one). |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `labels` | `object` | No | Label changes to apply. Labels in `add` are applied and labels in `remove` are taken off; other labels are left untouched. Adding a label that is already present, or removing one that is not, has no effect. `set` instead replaces every custom label and leaves system labels as they are; send it on its own, since combining it with `add` or `remove` returns 422. On a message, adding or removing `unread` flips read state. Adding or removing `trash` moves it to or out of the trash. Placement labels cannot be applied to a message; use `folder` on [Update a thread](/docs/api/reference/update-email-thread) (`PATCH /v1/email/threads/{thread_id}`) to move its conversation. A sent message cannot use unread. Custom labels are 1-64 characters with no commas, control characters, or leading or trailing whitespace. System label names and a small reserved set (`all`, `archived`, `assigned`, `closed`, `deleted`, `draft`, `drafts`, `flagged`, `important`, `junk`, `muted`, `none`, `open`, `outbox`, `pinned`, `read`, `scheduled`, `snoozed`, `starred`) cannot be applied as custom labels, in any casing. A label applied before its name was reserved can still be removed, added again under the same name with no effect, and kept in a `set` in any casing. A conversation or message has at most 20 labels, system labels included. A custom name added or set that the workspace does not have yet becomes a workspace label that stays after it is removed from every conversation; once the workspace has 100 labels, a write that would create one more is refused with `E17057`. A name in both `add` and `remove` is removed and does not count as added. Custom label names match the workspace's labels in any casing: adding `Urgent` where the workspace has `urgent` applies `urgent`, and responses return the workspace's spelling. |
+| `contact_id` | `string \| null` | No | Contact to link this message to, or null to unlink the current contact. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[],
+  set?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_message_id` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | Planned send time on a scheduled acknowledgement. |
+| `mailbox_id` | `string \| null` | No | — |
+| `notice` | `string \| null` | No | Informational notice when conversation retention expires before dispatch; the reserved thread is recreated without expired messages. |
+| `id` | `string \| null` | No | Message ID. Received messages have a `rem_` ID, sent messages an `em_` ID: the same IDs used by the received-message and sent-message logs. |
+| `direction` | `string \| null` | No | Which way the message went. `inbound` means you received it, `outbound` means you sent it. |
+| `channel` | `string \| null` | No | Channel this message lives on. Always `email`. |
+| `thread_id` | `string \| null` | No | — |
+| `from` | `string \| null` | No | Sender address. |
+| `from_name` | `string \| null \| null` | No | Display name in the sender's From header, such as `Ada Lovelace`. The sender chooses it and it is not verified, so identify the sender by `from`. Null when the sender gave no name or the name is not available. |
+| `to` | `string[] \| null` | No | Recipient addresses on the To line. |
+| `cc` | `string[] \| null` | No | Recipient addresses on the Cc line. Empty when the message had none. |
+| `delivered_to` | `string \| null \| null` | No | Address the message was actually delivered to, when it differs from the mailbox address (for example mail routed in from another address). Null for sent messages and for mail addressed directly to the mailbox. |
+| `subject` | `string \| null \| null` | No | Message subject. Null when the message had no subject. |
+| `preview` | `string \| null \| null` | No | Short plain-text preview of the message body. |
+| `extracted_text` | `string \| null \| null` | No | Plain-text content of the message with quoted history stripped. Readable for the mailbox's full retention tier, in both directions. Always present when fetching a single message. On list endpoints it is included only when the request sets `include=extracted_text`. Null when no text could be extracted. |
+| `labels` | `string[] \| null` | No | Labels on this message. A received message always has exactly one placement label: - `inbox`: Accepted mail. - `archive`: The message's conversation was filed away. - `spam`: The message is filed in Spam. - `blocked`: The message was rejected by the mailbox's receive policy or rules. A received message also has `unread` until it is read. `trash` marks a message in the trash, in either direction. Custom labels share the same list, and a message has at most 20 labels in total. |
+| `status` | `string \| null \| null` | No | Aggregate delivery status of a sent message: - `scheduled`: Acknowledgement only; the separate schedule is linked by scheduled_message_id. - `accepted`: Accepted for sending. - `sent`: Handed off to the provider. - `delivered`: All attempted recipients delivered. - `failed`: Terminal failure. Null for received messages. |
+| `recipients` | `object[] \| null` | No | Terminal delivery outcomes for the visible To and Cc recipients of a sent message, filled in as each one becomes known and kept for the mailbox's full retention tier. Bcc recipients are omitted; aggregate status still includes every attempted recipient. Null for received messages and before any visible recipient reaches a terminal state. Per-recipient event detail lives on the sent-message log (`source`) for 30 days. |
+| `authentication` | `string \| null \| null` | No | DMARC result for the domain in the received message's `From` header. - `pass`: SPF or DKIM passed and aligned with that domain. - `fail`: DMARC was evaluated and did not pass. - `unknown`: no trustworthy verdict is available. This follows `dmarc_pass` and does not verify a particular person. The receiving provider currently supplies no DMARC result, so received messages report `unknown`. Null for sent messages. This field is readable for the mailbox's full retention tier, so the verdict is still available after the 30-day received-message log has expired. |
+| `spf_pass` | `boolean \| null \| null` | No | Whether the receiving provider reports that SPF authorized the envelope sender for the sending server. A soft failure is `false`. Missing, neutral and inconclusive results are `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `dkim_pass` | `boolean \| null \| null` | No | Whether the receiving provider verified a DKIM signature. A passing signature makes this `true` even when another signature fails. Missing signatures and inconclusive verification results are `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `dmarc_pass` | `boolean \| null \| null` | No | Whether SPF or DKIM passed and aligned with the domain in the message's `From` header. The receiving provider currently supplies no DMARC result, so this is `null`. Sent messages have `null` results. Kept for the mailbox retention tier. |
+| `purge_at` | `string \| null` | No | Scheduled permanent-deletion time. For a scheduled acknowledgement, this is based on the due time and replaced with actual dispatch-based retention once it sends. This is the end of the mailbox's retention tier, moved to no more than 30 days in the future while the message is in the trash. Restore a trashed message before then with `PATCH {"labels": {"remove": ["trash"]}}`. |
+| `attachment_count` | `number \| null` | No | Number of attachments on the message. |
+| `attachment_manifest` | `object[] \| null` | No | Attachment metadata (filename, content type, size). Both the metadata and the attachment bytes stay available for the mailbox's retention tier. |
+| `reference_ids` | `string[] \| null` | No | RFC 5322 References header entries used to thread the conversation. |
+| `contact_id` | `string \| null \| null` | No | Contact linked to this message, or null when none is linked. |
+| `source` | `object \| null` | No | Link to the message's entry in the received-message or sent-message log, which has delivery analytics such as per-recipient events. Log entries expire 30 days after the message occurred. |
+| `occurred_at` | `string \| null` | No | When the message was received or accepted for sending. For a scheduled acknowledgement, the time it is due to send, replaced by the actual send time once it sends. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  address?: string | null,
+  status?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachment_manifest full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null | null,
+  content_type?: string | null | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  resource?: string | null,
+  available_until?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

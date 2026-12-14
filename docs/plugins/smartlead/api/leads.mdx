@@ -1,0 +1,445 @@
+---
+title: "Smartlead API: Leads"
+sidebarTitle: "Leads"
+description: "Smartlead API reference for Leads: 8 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkPauseResume
+
+`leads.bulkPauseResume`
+
+Pause or resume up to 100 leads of one campaign in a single call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.leads.bulkPauseResume({
+	campaign_id: 123,
+	action: 'pause',
+	lead_ids: [456],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number` | Yes | The campaign ID containing the leads (positive whole number) |
+| `action` | `pause \| resume` | Yes | What to do with every lead in `lead_ids`: `pause` or `resume` (lower case). |
+| `lead_ids` | `number[]` | Yes | Lead ids (positive integers, no duplicates), 1 to 100. For more leads, send several requests. |
+| `resume_lead_with_delay_days` | `number \| null` | No | Used by `resume` only; ignored by `pause`. Number of days (0 or more) to wait before sending the next email, applied to every lead in the request. If omitted or `null`, each lead uses the default delay from the sequence configuration. The next email timestamp is calculated as `last_sent_time + delay_days`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok?: boolean | null,
+  action?: string | null,
+  updated?: number[] | null,
+  failed?: any[] | null
+} | {
+  ok?: boolean | null,
+  action?: string | null,
+  updated?: number[] | null,
+  failed?: {
+    lead_id?: number | null,
+    status_code?: number | null,
+    error?: string | null,
+    code?: string | null
+  }[] | null
+} | {
+  ok?: boolean | null,
+  action?: string | null,
+  updated?: any[] | null,
+  failed?: {
+    lead_id?: number | null,
+    status_code?: number | null,
+    error?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## campaignOverview
+
+`leads.campaignOverview`
+
+Get a lead's details and every campaign it is in, with its status and current sequence step in each.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.leads.campaignOverview({ leadId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `number` | Yes | Lead ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  email?: string | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  phone_number?: any | null,
+  company_name?: string | null,
+  website?: string | null,
+  company_url?: string | null,
+  location?: any | null,
+  custom_fields?: {
+  } | null,
+  linkedin_profile?: any | null,
+  esp_domain_type?: number | null,
+  email_campaign_leads_mappings?: {
+    id?: string | null,
+    status?: string | null,
+    lead_category_id?: any | null,
+    revenue?: any | null,
+    current_seq_num?: string | null,
+    next_timestamp_to_reach?: string | null,
+    email_campaign_id?: string | null,
+    email_account_id?: string | null,
+    is_active?: boolean | null,
+    email_campaign?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      sequence_count?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`leads.deleteMany`
+
+Permanently delete up to 10,000 leads from your account, including from every campaign and list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.leads.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadIds` | `number[]` | No | Lead ids to delete, 1 to 10,000. Required unless `allLeads` is `true`. |
+| `allLeads` | `boolean` | No | `true` deletes the leads that match `filters` (the All Leads list filters), newest first, up to 10,000 per call. With no `filters` it deletes up to 10,000 of your leads. |
+| `filters` | `object` | No | All Leads list filters, used only with `allLeads: true`. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`leads.get`
+
+Retrieve detailed information about a specific lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.leads.get({ lead_id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `number` | Yes | Lead ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone_number?: any | null,
+  company_name?: string | null,
+  website?: string | null,
+  location?: any | null,
+  custom_fields?: {
+    job_title?: string | null
+  } | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  linkedin_profile?: any | null,
+  company_url?: any | null,
+  is_unsubscribed?: boolean | null,
+  unsubscribed_client_id_map?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByEmail
+
+`leads.getByEmail`
+
+Search for a lead by email address and retrieve all associated campaign data.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.leads.getByEmail({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address to search for |
+| `sort_by_latest_reply` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  company_name?: string | null,
+  website?: string | null,
+  location?: string | null,
+  linkedin_profile?: string | null,
+  company_url?: string | null,
+  custom_fields?: {
+    job_title?: string | null,
+    industry?: string | null
+  } | null,
+  is_unsubscribed?: boolean | null,
+  unsubscribed_client_id_map?: any | null,
+  created_at?: string | null,
+  lead_campaign_data?: {
+    campaign_lead_map_id?: number | null,
+    campaign_id?: number | null,
+    campaign_name?: string | null,
+    client_id?: number | null,
+    client_email?: string | null,
+    lead_category_id?: number | null,
+    last_reply_at?: string | null,
+    last_sent_at?: string | null,
+    last_activity_at?: string | null
+  }[] | null
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resubscribe
+
+`leads.resubscribe`
+
+Undo an API unsubscribe for up to 100 leads, at account, campaign or client level.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.leads.resubscribe({
+	level: 'account',
+	lead_ids: [456],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `level` | `account \| campaign \| client` | Yes | Where to clear the unsubscribe: `account`, `campaign` or `client`. - `account`: the unsubscribe on your main account (campaigns without a client). Not available with a client API key. - `campaign`: the unsubscribe that applies to this campaign, which is its client's when the campaign belongs to a client, otherwise your account's. Requires `campaign_id`. - `client`: the unsubscribe on one client. Requires `client_id`. A client API key can only use its own client. |
+| `lead_ids` | `number[]` | Yes | Lead ids (positive integers, no duplicates), 1 to 100. |
+| `campaign_id` | `number` | No | Required when `level` is `campaign`; not allowed otherwise. |
+| `client_id` | `number` | No | Required when `level` is `client`; not allowed otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `level` | `string \| null` | No | — |
+| `campaign_id` | `any \| null` | No | — |
+| `client_id` | `any \| null` | No | — |
+| `cleared` | `number[] \| null` | No | — |
+| `skipped` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skipped full type">
+
+```text
+{
+  lead_id?: number | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sequenceDetails
+
+`leads.sequenceDetails`
+
+Get the send status of every sequence step for a lead in a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.leads.sequenceDetails({ leadMapId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadMapId` | `number` | Yes | Lead map ID (positive integer) |
+| `campaignId` | `number` | No | Campaign ID to restrict the results to (positive integer) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  sent_time?: any | null,
+  status_message?: any | null,
+  email_campaign_seq_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsubscribe
+
+`leads.unsubscribe`
+
+Globally unsubscribe a lead from all current and future campaigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.leads.unsubscribe({ lead_id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `number` | Yes | The lead ID to unsubscribe globally |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

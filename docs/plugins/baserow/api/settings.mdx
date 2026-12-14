@@ -1,0 +1,186 @@
+---
+title: "Baserow API: Settings"
+sidebarTitle: "Settings"
+description: "Baserow API reference for Settings: 3 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`settings.get`
+
+Responds with all the admin configured settings. Public: no sign-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_new_signups` | `boolean \| null` | No | Indicates whether new users can create a new account when signing up. |
+| `allow_signups_via_workspace_invitations` | `boolean \| null` | No | Indicates whether invited users can create an account when signing up, even if allow_new_signups is disabled. |
+| `allow_reset_password` | `boolean \| null` | No | Indicates whether users can request a password reset link. |
+| `allow_global_workspace_creation` | `boolean \| null` | No | Indicates whether all users can create workspaces, or just staff. |
+| `account_deletion_grace_delay` | `number \| null` | No | Number of days after the last login for an account pending deletion to be deleted |
+| `show_admin_signup_page` | `boolean \| null` | No | Indicates that there are no admin users in the database yet, so in the frontend the signup form will be shown instead of the login page. |
+| `track_workspace_usage` | `boolean \| null` | No | Runs a job once per day which calculates per workspace row counts and file storage usage, displayed on the admin workspace page. |
+| `show_baserow_help_request` | `boolean \| null` | No | Indicates whether the `We need your help!` message will be shown on the dashboard |
+| `co_branding_logo` | `object \| null` | No | Co-branding logo that's placed next to the Baserow logo (176x29). |
+| `email_verification` | `string \| any \| null \| null \| null` | No | Controls whether user email addresses have to be verified. * `no_verification` - no_verification * `recommended` - recommended * `enforced` - enforced |
+| `verify_import_signature` | `boolean \| null` | No | Indicates whether the signature of imported files should be verified. |
+| `allow_reporting_abuse` | `boolean \| null` | No | Indicates whether anonymous visitors can report publicly shared resources, like views and forms, for abuse. |
+| `user_templates_require_approval` | `boolean \| null` | No | Whether a user template made public, and every edit of a listed one, is listed only once an instance admin approves it. Switching it off approves the templates in review that an admin could approve, except the ones rejected since their last approval. Can only be changed with the user templates feature enabled. |
+| `inbound_email_enabled` | `boolean \| null` | No | Whether this instance is configured to receive inbound email for the automation email trigger. Derived from the instance's environment and read-only. |
+| `email_delivery_enabled` | `boolean \| null` | No | Whether this instance is configured to deliver emails, for example invitations and email verifications. Derived from the instance's environment and read-only. |
+
+<AccordionGroup>
+<Accordion title="co_branding_logo full type">
+
+```text
+{
+  size?: number | null,
+  mime_type?: string | null,
+  is_image?: boolean | null,
+  image_width?: number | null | null,
+  image_height?: number | null | null,
+  uploaded_at?: string | null,
+  url?: string | null,
+  thumbnails?: Record<string, any> | null,
+  name?: any | null,
+  original_name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInstanceId
+
+`settings.getInstanceId`
+
+Responds with the self hosted instance id. Only a user with staff permissions can request it.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.settings.getInstanceId({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`settings.update`
+
+Updates the admin configured settings if the user has admin permissions.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.settings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_new_signups` | `boolean` | No | Indicates whether new users can create a new account when signing up. |
+| `allow_signups_via_workspace_invitations` | `boolean` | No | Indicates whether invited users can create an account when signing up, even if allow_new_signups is disabled. |
+| `allow_reset_password` | `boolean` | No | Indicates whether users can request a password reset link. |
+| `allow_global_workspace_creation` | `boolean` | No | Indicates whether all users can create workspaces, or just staff. |
+| `account_deletion_grace_delay` | `number` | No | Number of days after the last login for an account pending deletion to be deleted |
+| `show_admin_signup_page` | `boolean` | No | Indicates that there are no admin users in the database yet, so in the frontend the signup form will be shown instead of the login page. |
+| `track_workspace_usage` | `boolean` | No | Runs a job once per day which calculates per workspace row counts and file storage usage, displayed on the admin workspace page. |
+| `show_baserow_help_request` | `boolean` | No | Indicates whether the `We need your help!` message will be shown on the dashboard |
+| `co_branding_logo` | `object \| null` | No | Co-branding logo that's placed next to the Baserow logo (176x29). |
+| `email_verification` | `no_verification \| recommended \| enforced \| never \| null \| null` | No | Controls whether user email addresses have to be verified. * `no_verification` - no_verification * `recommended` - recommended * `enforced` - enforced |
+| `verify_import_signature` | `boolean` | No | Indicates whether the signature of imported files should be verified. |
+| `allow_reporting_abuse` | `boolean` | No | Indicates whether anonymous visitors can report publicly shared resources, like views and forms, for abuse. |
+| `user_templates_require_approval` | `boolean` | No | Whether a user template made public, and every edit of a listed one, is listed only once an instance admin approves it. Switching it off approves the templates in review that an admin could approve, except the ones rejected since their last approval. Can only be changed with the user templates feature enabled. |
+
+<AccordionGroup>
+<Accordion title="co_branding_logo full type">
+
+```text
+{
+  size: number,
+  mime_type?: string,
+  is_image?: boolean,
+  image_width?: number | null,
+  image_height?: number | null,
+  original_name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_new_signups` | `boolean \| null` | No | Indicates whether new users can create a new account when signing up. |
+| `allow_signups_via_workspace_invitations` | `boolean \| null` | No | Indicates whether invited users can create an account when signing up, even if allow_new_signups is disabled. |
+| `allow_reset_password` | `boolean \| null` | No | Indicates whether users can request a password reset link. |
+| `allow_global_workspace_creation` | `boolean \| null` | No | Indicates whether all users can create workspaces, or just staff. |
+| `account_deletion_grace_delay` | `number \| null` | No | Number of days after the last login for an account pending deletion to be deleted |
+| `show_admin_signup_page` | `boolean \| null` | No | Indicates that there are no admin users in the database yet, so in the frontend the signup form will be shown instead of the login page. |
+| `track_workspace_usage` | `boolean \| null` | No | Runs a job once per day which calculates per workspace row counts and file storage usage, displayed on the admin workspace page. |
+| `show_baserow_help_request` | `boolean \| null` | No | Indicates whether the `We need your help!` message will be shown on the dashboard |
+| `co_branding_logo` | `object \| null` | No | Co-branding logo that's placed next to the Baserow logo (176x29). |
+| `email_verification` | `string \| any \| null \| null \| null` | No | Controls whether user email addresses have to be verified. * `no_verification` - no_verification * `recommended` - recommended * `enforced` - enforced |
+| `verify_import_signature` | `boolean \| null` | No | Indicates whether the signature of imported files should be verified. |
+| `allow_reporting_abuse` | `boolean \| null` | No | Indicates whether anonymous visitors can report publicly shared resources, like views and forms, for abuse. |
+| `user_templates_require_approval` | `boolean \| null` | No | Whether a user template made public, and every edit of a listed one, is listed only once an instance admin approves it. Switching it off approves the templates in review that an admin could approve, except the ones rejected since their last approval. Can only be changed with the user templates feature enabled. |
+| `inbound_email_enabled` | `boolean \| null` | No | Whether this instance is configured to receive inbound email for the automation email trigger. Derived from the instance's environment and read-only. |
+| `email_delivery_enabled` | `boolean \| null` | No | Whether this instance is configured to deliver emails, for example invitations and email verifications. Derived from the instance's environment and read-only. |
+
+<AccordionGroup>
+<Accordion title="co_branding_logo full type">
+
+```text
+{
+  size?: number | null,
+  mime_type?: string | null,
+  is_image?: boolean | null,
+  image_width?: number | null | null,
+  image_height?: number | null | null,
+  uploaded_at?: string | null,
+  url?: string | null,
+  thumbnails?: Record<string, any> | null,
+  name?: any | null,
+  original_name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

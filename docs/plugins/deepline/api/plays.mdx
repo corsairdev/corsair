@@ -1,0 +1,1375 @@
+---
+title: "Deepline API: Plays"
+sidebarTitle: "Plays"
+description: "Deepline API reference for Plays: 23 `deepline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deepline API reference](/plugins/deepline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity
+
+`plays.activity`
+
+Count Play runs and delivered Monitor findings by day
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.activity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeZone` | `string` | No | — |
+| `days` | `number` | No | — |
+| `endDate` | `string` | No | — |
+| `groupBy` | `kind \| trigger_source` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeZone` | `string` | Yes | — |
+| `groupBy` | `string` | Yes | — |
+| `endDate` | `string` | Yes | — |
+| `asOfAt` | `number \| null` | No | — |
+| `buckets` | `object[]` | Yes | — |
+| `coverage` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  key: string,
+  label: string,
+  startAt: number,
+  endAt: number,
+  groups: {
+    group: string,
+    count: number
+  }[],
+  failedPlayRuns: number,
+  complete: {
+    playRuns: boolean,
+    monitorDeliveries: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="coverage full type">
+
+```text
+{
+  playRunsEarliestCompleteAt: number | null,
+  monitorDeliveriesEarliestCompleteAt: number | null,
+  monitorDeliveriesCompleteThroughAt: number | null,
+  projectionPending: boolean,
+  earliestPendingAt: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clearHistory
+
+`plays.clearHistory`
+
+Permanently delete a Play's run history and saved sheet data, keeping its code and versions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.plays.clearHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+| `tableNamespaces` | `string[]` | No | Dataset keys (ctx.dataset names) to clear. Omit to clear every sheet found for the Play. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playName` | `string` | Yes | — |
+| `deletedRuns` | `number` | Yes | — |
+| `droppedTables` | `string[]` | Yes | — |
+
+
+
+---
+
+## cost
+
+`plays.cost`
+
+Estimate credits per row or run for one saved or prebuilt Play (does not start a run)
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.cost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Play name, or prebuilt reference such as prebuilt/&lt;name&gt;, as returned by plays.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reference` | `string` | Yes | — |
+| `costEstimate` | `object` | Yes | — |
+| `observedCost` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="costEstimate full type">
+
+```text
+{
+  status: available,
+  source: string,
+  unit: string,
+  lowCredits: number,
+  highCredits: number,
+  sampleRunCount: number,
+  basedOnRunId?: string | null,
+  modelVersion: string
+} | {
+  status: unavailable,
+  reason: string,
+  message: string,
+  modelVersion?: string
+}
+```
+</Accordion>
+
+<Accordion title="observedCost full type">
+
+```text
+{
+  status: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`plays.delete`
+
+Move a workspace Play to Trash and disable its cron and webhook triggers (restorable)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.plays.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | Yes | — |
+| `alreadyArchived` | `boolean` | Yes | — |
+| `name` | `string` | Yes | — |
+| `archivedBindingCount` | `number` | Yes | — |
+
+
+
+---
+
+## get
+
+`plays.get`
+
+Describe one callable Play
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name returned by the related Deepline API call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `play` | `object` | Yes | — |
+| `latestRuns` | `Record<string, any>[]` | Yes | — |
+| `source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="play full type">
+
+```text
+{
+  name: string,
+  reference?: string | null,
+  displayName?: string | null,
+  description?: string | null | null,
+  origin?: string | null,
+  ownerType?: string | null,
+  scope?: string | null,
+  inputSchema?: Record<string, any> | null | null,
+  outputSchema?: Record<string, any> | null | null,
+  currentRevision?: Record<string, any> | null | null,
+  liveRevision?: Record<string, any> | null | null,
+  canEdit?: boolean | null,
+  canClone?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`plays.list`
+
+List and search callable Plays
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Continue with the previous page cursor and the same filters. |
+| `origin` | `prebuilt \| owned` | No | — |
+| `summary_only` | `1` | No | Load compact metadata without source or revisions. Cost and category requests still load the data they require. |
+| `search` | `string` | No | Text to match against callable Play metadata and contracts. Returns every match in one response; cursor and inventory paging apply only without search. |
+| `limit` | `number` | No | Maximum Plays to return. |
+
+Uses SDK inventory pagination. Pass cursor with unchanged filters; search maps to grep on the wire.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plays` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `hasMore` | `boolean` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="plays full type">
+
+```text
+{
+  name: string,
+  reference?: string | null,
+  displayName?: string | null,
+  description?: string | null | null,
+  origin?: string | null,
+  ownerType?: string | null,
+  scope?: string | null,
+  inputSchema?: Record<string, any> | null | null,
+  outputSchema?: Record<string, any> | null | null,
+  currentRevision?: Record<string, any> | null | null,
+  liveRevision?: Record<string, any> | null | null,
+  canEdit?: boolean | null,
+  canClone?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paths
+
+`plays.paths`
+
+List the folder locations of workspace Plays, one page
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.paths({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `root` | `person \| team` | No | Only list Plays under this root. |
+| `limit` | `number` | No | Plays to inspect on this page, 1-100. |
+| `cursor` | `string` | No | cursor from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paths` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+| `roots` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="paths full type">
+
+```text
+{
+  path: null | {
+    root: person | team,
+    folders?: string[]
+  },
+  ownerUserId?: string | null,
+  ownerName?: string | null,
+  playName: string
+}[]
+```
+</Accordion>
+
+<Accordion title="roots full type">
+
+```text
+{
+  value: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pin
+
+`plays.pin`
+
+Pin or unpin a workspace Play so it sorts first
+
+**Risk:** `write`
+
+```ts
+await corsair.deepline.api.plays.pin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+| `pinned` | `boolean` | Yes | true sorts the Play before unpinned Plays; false unpins it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `pinned` | `boolean` | Yes | — |
+
+
+
+---
+
+## restore
+
+`plays.restore`
+
+Restore a workspace Play from Trash
+
+**Risk:** `write`
+
+```ts
+await corsair.deepline.api.plays.restore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play this workspace previously moved to Trash. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `restored` | `boolean` | Yes | — |
+| `alreadyActive` | `boolean` | No | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## run
+
+`plays.run`
+
+Start a saved or prebuilt Play run (may spend credits or perform external actions)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.plays.run({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Saved or prebuilt Play reference. |
+| `input` | `Record<string, any>` | No | Input matching the selected Play schema. |
+| `revisionId` | `string` | No | Run a specific saved revision belonging to the named Play. |
+| `force` | `boolean` | No | Compatibility flag. Active sibling runs are allowed. |
+| `forceToolRefresh` | `boolean` | No | Bypass cached dataset and tool-call reuse. |
+| `maxCredits` | `number` | No | Per-run Deepline-credit cap. Replaces the Play’s declared maxCreditsPerRun for this run. |
+| `maxConcurrentExternalCalls` | `number` | No | Per-run ceiling on concurrently resident provider-tool executions and direct HTTP calls. |
+| `maxConcurrentRows` | `number` | No | Run-wide default and ceiling for live dataset-map row resolvers. |
+| `waitForCompletionMs` | `number` | No | Briefly wait for completion. A timeout returns the existing run, not a new execution. |
+| `terminalStatus` | `full` | No | With a completion wait, request the full terminal detail wrapper. |
+
+May spend credits or perform external actions. A wait timeout returns the existing run. Inspect run.id instead of submitting again.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  schemaVersion: 1,
+  kind: play_run,
+  run: {
+    id: string,
+    playName: string,
+    status: string,
+    dashboardUrl?: string | null,
+    runUrl?: string | null
+  },
+  steps: Record<string, any>[],
+  outputs: Record<string, any>,
+  datasets: Record<string, any>[],
+  next: Record<string, any>
+} | {
+  status: string,
+  result?: any | null,
+  package: {
+    schemaVersion: 1,
+    kind: play_run,
+    run: {
+      id: string,
+      playName: string,
+      status: string,
+      dashboardUrl?: string | null,
+      runUrl?: string | null
+    },
+    steps: Record<string, any>[],
+    outputs: Record<string, any>,
+    datasets: Record<string, any>[],
+    next: Record<string, any>
+  }
+} | {
+  runId: string,
+  snapshot: Record<string, any>,
+  terminalStatus?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## settings.get
+
+`plays.settings.get`
+
+Read a workspace Play's location and display name
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.settings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playDefinitionId` | `string` | Yes | — |
+| `ownerUserId` | `string \| null` | No | — |
+| `ownerName` | `string \| null` | No | — |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  path?: null | {
+    root: person | team,
+    folders?: string[]
+  },
+  displayName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.update
+
+`plays.settings.update`
+
+Change a workspace Play's location or display name; omitted fields stay as they are
+
+**Risk:** `write`
+
+```ts
+await corsair.deepline.api.plays.settings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+| `path` | `null \| object` | No | New location. null moves it to the creator's personal root. Omit to keep the current location. |
+| `displayName` | `string \| null` | No | Name shown in the UI. null or an empty string uses the name derived from the identifier. Omit to keep the current one. |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+null | {
+  root: person | team,
+  folders?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playDefinitionId` | `string` | Yes | — |
+| `ownerUserId` | `string \| null` | No | — |
+| `ownerName` | `string \| null` | No | — |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  path?: null | {
+    root: person | team,
+    folders?: string[]
+  },
+  displayName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share.get
+
+`plays.share.get`
+
+Read a Play's public share page status and revision picker
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.share.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+| `revisionId` | `string` | No | Keep this revision in the returned revision picker even if it is older. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playName` | `string` | Yes | — |
+| `share` | `object \| null` | Yes | — |
+| `publishedCopy` | `any` | No | — |
+| `revisions` | `object[]` | Yes | — |
+| `warning` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  shareSlug: string,
+  orgSlug: string,
+  publishedRevisionId: string,
+  publishedVersion: number,
+  visibility: string,
+  seoIndexing: string,
+  showAverageDeeplineCost?: boolean,
+  showAverageLatency?: boolean,
+  publicPath: string,
+  canonicalPath?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="revisions full type">
+
+```text
+{
+  revisionId: string,
+  version: number,
+  isLive?: boolean,
+  isWorking?: boolean,
+  isPublished?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share.publish
+
+`plays.share.publish`
+
+Publish or repoint a Play's public share page to a revision (publicly viewable)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.plays.share.publish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+| `revisionId` | `string` | Yes | Revision to publish or repoint the public page to (from plays.share.get revisions). |
+| `acknowledgedUnlisted` | `true` | Yes | Must be true: confirms the page will be publicly viewable by anyone with the link. |
+| `showAverageDeeplineCost` | `boolean` | No | Show the average Deepline credit cost on the page. |
+| `showAverageLatency` | `boolean` | No | Show the average run latency on the page. |
+| `seoIndexing` | `index \| noindex` | No | Whether search engines may index the public page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playName` | `string` | Yes | — |
+| `share` | `object \| null` | Yes | — |
+| `publishedCopy` | `any` | No | — |
+| `revisions` | `object[]` | Yes | — |
+| `warning` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  shareSlug: string,
+  orgSlug: string,
+  publishedRevisionId: string,
+  publishedVersion: number,
+  visibility: string,
+  seoIndexing: string,
+  showAverageDeeplineCost?: boolean,
+  showAverageLatency?: boolean,
+  publicPath: string,
+  canonicalPath?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="revisions full type">
+
+```text
+{
+  revisionId: string,
+  version: number,
+  isLive?: boolean,
+  isWorking?: boolean,
+  isPublished?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share.regenerate
+
+`plays.share.regenerate`
+
+Regenerate a Play's public share page copy with an LLM (rewrites the public page)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.plays.share.regenerate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+| `revisionId` | `string` | No | Revision whose page copy to regenerate. Omit for the published revision. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playName` | `string` | Yes | — |
+| `share` | `object \| null` | Yes | — |
+| `publishedCopy` | `any` | No | — |
+| `revisions` | `object[]` | Yes | — |
+| `warning` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  shareSlug: string,
+  orgSlug: string,
+  publishedRevisionId: string,
+  publishedVersion: number,
+  visibility: string,
+  seoIndexing: string,
+  showAverageDeeplineCost?: boolean,
+  showAverageLatency?: boolean,
+  publicPath: string,
+  canonicalPath?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="revisions full type">
+
+```text
+{
+  revisionId: string,
+  version: number,
+  isLive?: boolean,
+  isWorking?: boolean,
+  isPublished?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share.unpublish
+
+`plays.share.unpublish`
+
+Delete a Play's public share page and its cards
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.plays.share.unpublish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playName` | `string` | Yes | — |
+| `share` | `object \| null` | Yes | — |
+| `publishedCopy` | `any` | No | — |
+| `revisions` | `object[]` | Yes | — |
+| `warning` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  shareSlug: string,
+  orgSlug: string,
+  publishedRevisionId: string,
+  publishedVersion: number,
+  visibility: string,
+  seoIndexing: string,
+  showAverageDeeplineCost?: boolean,
+  showAverageLatency?: boolean,
+  publicPath: string,
+  canonicalPath?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="revisions full type">
+
+```text
+{
+  revisionId: string,
+  version: number,
+  isLive?: boolean,
+  isWorking?: boolean,
+  isPublished?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share.update
+
+`plays.share.update`
+
+Change share page settings: search indexing, cost and latency display
+
+**Risk:** `write`
+
+```ts
+await corsair.deepline.api.plays.share.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+| `showAverageDeeplineCost` | `boolean` | No | Show the average Deepline credit cost on the page. |
+| `showAverageLatency` | `boolean` | No | Show the average run latency on the page. |
+| `seoIndexing` | `index \| noindex` | No | Whether search engines may index the public page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playName` | `string` | Yes | — |
+| `share` | `object \| null` | Yes | — |
+| `publishedCopy` | `any` | No | — |
+| `revisions` | `object[]` | Yes | — |
+| `warning` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  shareSlug: string,
+  orgSlug: string,
+  publishedRevisionId: string,
+  publishedVersion: number,
+  visibility: string,
+  seoIndexing: string,
+  showAverageDeeplineCost?: boolean,
+  showAverageLatency?: boolean,
+  publicPath: string,
+  canonicalPath?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="revisions full type">
+
+```text
+{
+  revisionId: string,
+  version: number,
+  isLive?: boolean,
+  isWorking?: boolean,
+  isPublished?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggers.get
+
+`plays.triggers.get`
+
+Read a workspace Play's cron schedule and inbound webhook trigger, with the webhook URL
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.triggers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `playDefinitionId` | `string` | Yes | — |
+| `liveRevisionId` | `string \| null` | Yes | — |
+| `liveVersion` | `number \| null` | Yes | — |
+| `readOnly` | `object \| null` | Yes | — |
+| `cron` | `object \| null` | Yes | — |
+| `webhook` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="readOnly full type">
+
+```text
+{
+  reason: string,
+  message: string
+} | null
+```
+</Accordion>
+
+<Accordion title="cron full type">
+
+```text
+{
+  bindingId: string | null,
+  schedule: string,
+  timezone?: string | null,
+  input?: Record<string, any> | null,
+  status?: string | null,
+  nextScheduledAt?: number | null,
+  lastScheduledAt?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  bindingId: string | null,
+  url: string | null,
+  status?: string | null,
+  auth?: {
+    type: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggers.history
+
+`plays.triggers.history`
+
+List one trigger's recent runs
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.triggers.history({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bindingId` | `string` | Yes | Trigger bindingId from plays.triggers.inventory. |
+| `limit` | `number` | No | Recent runs to return, 1-30. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recentRuns` | `object[]` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+| `cronInput` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recentRuns full type">
+
+```text
+{
+  workflowId: string,
+  runId: string | null,
+  status: string,
+  createdAt: number,
+  startedAt?: number | null,
+  finishedAt?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggers.inventory
+
+`plays.triggers.inventory`
+
+List cron and webhook triggers across the workspace, one page
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.triggers.inventory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | continueCursor from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object[]` | Yes | — |
+| `continueCursor` | `string` | Yes | — |
+| `isDone` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  bindingId: string,
+  name: string,
+  type: string,
+  status: string,
+  cron?: string | null,
+  timezone?: string | null,
+  nextScheduledAt?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggers.update
+
+`plays.triggers.update`
+
+Set or remove a Play cron schedule or inbound webhook (optional HMAC or Standard Webhooks signing) and publish it live (scheduled runs may spend credits)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.plays.triggers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+| `cron` | `object \| null` | No | Desired cron trigger. null removes it; omit to keep it. |
+| `webhook` | `object \| null` | No | Desired webhook trigger. null removes it; omit to keep it. |
+| `expectedRevisionId` | `string` | No | liveRevisionId from plays.triggers.get. The update is refused (409) if the live revision changed. |
+
+<AccordionGroup>
+<Accordion title="cron full type">
+
+```text
+{
+  schedule: string,
+  timezone?: string,
+  input?: Record<string, any>
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  auth?: {
+    type: standard-webhooks,
+    headerFamily: standard | svix,
+    signingSecrets: string[],
+    toleranceSeconds?: number
+  } | {
+    type: hmac,
+    secretEnv: string,
+    header?: string,
+    signaturePrefix?: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `boolean` | Yes | — |
+| `revisionId` | `string \| null` | Yes | — |
+| `version` | `number \| null` | Yes | — |
+| `triggers` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  name: string,
+  playDefinitionId: string,
+  liveRevisionId: string | null,
+  liveVersion: number | null,
+  readOnly: {
+    reason: string,
+    message: string
+  } | null,
+  cron: {
+    bindingId: string | null,
+    schedule: string,
+    timezone?: string | null,
+    input?: Record<string, any> | null,
+    status?: string | null,
+    nextScheduledAt?: number | null,
+    lastScheduledAt?: number | null
+  } | null,
+  webhook: {
+    bindingId: string | null,
+    url: string | null,
+    status?: string | null,
+    auth?: {
+      type: string
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`plays.versions.list`
+
+List a Play's saved versions, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.plays.versions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Play name, or prebuilt reference such as prebuilt/&lt;name&gt;, as returned by plays.list. |
+| `full` | `boolean` | No | Include each revision’s source code and pipeline. Large; leave unset for summaries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[]` | Yes | — |
+| `playName` | `string` | No | — |
+| `definitionName` | `string` | No | — |
+| `revisionWindow` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  _id?: string,
+  version: number,
+  description?: string | null,
+  createdAt?: number,
+  updatedAt?: number,
+  isLive?: boolean,
+  isWorking?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="revisionWindow full type">
+
+```text
+{
+  order: string,
+  complete: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.publish
+
+`plays.versions.publish`
+
+Make a Play version live; its cron and webhook triggers then run that version (may spend credits)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.plays.versions.publish({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of a Play owned by this workspace, as returned by plays.list. Prebuilt Plays are read-only. |
+| `revisionId` | `string` | No | Revision _id from plays.versions.list to make live. Omit to make the current working revision live. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `name` | `string` | Yes | — |
+| `liveVersion` | `number \| null` | No | — |
+
+
+
+---
+

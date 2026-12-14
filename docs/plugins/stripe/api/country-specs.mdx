@@ -1,0 +1,140 @@
+---
+title: "Stripe API: Country Specs"
+sidebarTitle: "Country Specs"
+description: "Stripe API reference for Country Specs: 2 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`countrySpecs.get`
+
+Retrieve a Country Spec. Returns a Country Spec for a given Country code.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.countrySpecs.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_currency` | `string \| null` | No | The default currency for this country. This applies to both payment methods and bank accounts. |
+| `id` | `string \| null` | No | Unique identifier for the object. Represented as the ISO country code for this country. |
+| `object` | `country_spec \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `supported_bank_account_currencies` | `object \| null` | No | Currencies that can be accepted in the specific country (for transfers). |
+| `supported_payment_currencies` | `(string \| null)[] \| null` | No | Currencies that can be accepted in the specified country (for payments). |
+| `supported_payment_methods` | `(string \| null)[] \| null` | No | Payment methods available in the specified country. You may need to enable some payment methods (e.g., [ACH](https://stripe.com/docs/ach)) on your account before they appear in this list. The `stripe` payment method refers to [charging through your platform](https://stripe.com/docs/connect/destination-charges). |
+| `supported_transfer_countries` | `(string \| null)[] \| null` | No | Countries that can accept transfers from the specified country. |
+| `verification_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supported_bank_account_currencies full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="verification_fields full type">
+
+```text
+{
+  company?: {
+    additional?: (string | null)[] | null,
+    minimum?: (string | null)[] | null
+  } | null,
+  individual?: {
+    additional?: (string | null)[] | null,
+    minimum?: (string | null)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`countrySpecs.list`
+
+List Country Specs. Lists all Country Spec objects available in the API.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.countrySpecs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    default_currency?: string | null,
+    id?: string | null,
+    object?: country_spec | string | null,
+    supported_bank_account_currencies?: {
+    } | null,
+    supported_payment_currencies?: (string | null)[] | null,
+    supported_payment_methods?: (string | null)[] | null,
+    supported_transfer_countries?: (string | null)[] | null,
+    verification_fields?: {
+      company?: {
+        additional?: (string | null)[] | null,
+        minimum?: (string | null)[] | null
+      } | null,
+      individual?: {
+        additional?: (string | null)[] | null,
+        minimum?: (string | null)[] | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

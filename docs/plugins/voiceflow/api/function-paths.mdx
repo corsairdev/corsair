@@ -1,0 +1,298 @@
+---
+title: "Voiceflow API: Function Paths"
+sidebarTitle: "Function Paths"
+description: "Voiceflow API reference for Function Paths: 6 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`functionPaths.create`
+
+Adds a function path to its function, one of the named exits a function can return through. The response carries the ID that later calls address it by.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.functionPaths.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'success',
+	functionID: '6745c1a9e3b0f2a1d4c8e908',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `name` | `string` | Yes | The name of the exit path, referenced by the function code when returning which path to take. |
+| `functionID` | `string` | Yes | The ID of the function this path belongs to. |
+| `label` | `string \| null` | No | The display label shown for this path in the Voiceflow UI; falls back to `name` when null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  functionID?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`functionPaths.createMany`
+
+Adds several function paths to its function in one request, each taking the fields the single-create call takes. The response carries the created function paths in the same shape the list call returns.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.functionPaths.createMany({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	functionID: '6745c1a9e3b0f2a1d4c8e908',
+	paths: [{ name: 'success' }, { name: 'not_found' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `functionID` | `string` | Yes | The ID of the function to create the paths for. |
+| `paths` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paths full type">
+
+```text
+{
+  name: string,
+  label?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paths` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paths full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  functionID?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`functionPaths.delete`
+
+Deletes a single function path by ID. A function path is one of the named exits a function can return through. The response carries only a confirmation message, so refetch the function paths to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.functionPaths.delete({ pathID: '6745c1a9e3b0f2a1d4c8e909', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathID` | `string` | Yes | The ID of the function path to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`functionPaths.get`
+
+Returns a single function path by ID, with the fields that define it. A function path is one of the named exits a function can return through.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.functionPaths.get({ pathID: '6745c1a9e3b0f2a1d4c8e909', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathID` | `string` | Yes | The ID of the function path to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  functionID?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`functionPaths.list`
+
+Returns every function path in its function. A function path is one of the named exits a function can return through. The call takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.functionPaths.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', functionID: '6745c1a9e3b0f2a1d4c8e908' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `functionID` | `string` | Yes | The ID of the function whose paths to list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paths` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paths full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  label?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  functionID?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`functionPaths.update`
+
+Changes an existing function path in place. The response carries only a confirmation message, so refetch the function path to read its new values.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.functionPaths.update({
+	pathID: '6745c1a9e3b0f2a1d4c8e909',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	label: 'Order found',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathID` | `string` | Yes | The ID of the function path to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `name` | `string` | No | The name of the exit path, referenced by the function code when returning which path to take. |
+| `label` | `string \| null` | No | The display label shown for this path in the Voiceflow UI; falls back to `name` when null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

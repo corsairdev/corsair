@@ -1,0 +1,441 @@
+---
+title: "Teamleader Focus API: Time Tracking"
+sidebarTitle: "Time Tracking"
+description: "Teamleader Focus API reference for Time Tracking: 6 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeTracking.create`
+
+Add tracked time. Takes `work_type_id`, `description`, `subject`, `invoiceable`, `user_id`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.timeTracking.create({
+	work_type_id: '2175597d-484e-4a1c-a781-cbc3d9f893ba',
+	description: 'Monthly office supplies',
+	subject: { id: 'eab232c6-49b2-4b7e-a977-5e1148dad471', type: 'company' },
+	invoiceable: true,
+	user_id: '87982c96-f2fe-4b05-838c-ff42c0525758',
+	started_at: '2017-04-26T10:01:49+00:00',
+	duration: 3600,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_type_id` | `string` | No | — |
+| `description` | `string` | No | — |
+| `subject` | `object` | No | — |
+| `invoiceable` | `boolean` | No | — |
+| `user_id` | `string` | No | To add tracked time for a different user. |
+| `started_at` | `string` | No | — |
+| `duration` | `number` | No | — |
+| `ended_at` | `string` | No | — |
+| `started_on` | `string` | No | Only available if duration time tracking is enabled. |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  id: string,
+  type: string & (company | contact | event | milestone | nextgenTask | ticket | todo)
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timeTracking.delete`
+
+Delete a tracked time. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.timeTracking.delete({ id: '6caeea11-aa83-4da9-9859-5b62bbf3a476' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`timeTracking.get`
+
+Get information about tracked time. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.timeTracking.get({ id: '6caeea11-aa83-4da9-9859-5b62bbf3a476', includes: 'materials,relates_to' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includes` | `string` | No | Comma-separated list of optional includes |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    user?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    work_type?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    started_on?: string | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    duration?: number | null,
+    description?: string | null,
+    subject?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    invoiceable?: boolean | null,
+    locked?: boolean | null,
+    billing_info?: {
+      type?: string | null,
+      invoice?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    } | null | null,
+    materials?: {
+      product?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null,
+      description?: string | null,
+      unit_price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      quantity?: number | null
+    }[] | null,
+    relates_to?: {
+      id?: string | null,
+      type?: string & string | null
+    }[] | null,
+    hourly_rate?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  meta?: {
+    updatable?: boolean | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`timeTracking.list`
+
+Get a list of tracked time. Takes `filter`, `sort`, `page`, `includes`. Filters: `ids`, `user_id`, `started_after`, `started_before`, `ended_after`, `ended_before`, `subject`, `subject_types` and more. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `starts_on`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.timeTracking.list({
+	filter: {
+		ids: ['3453e3c8-7ef6-598e-8f19-28f155e705fd'],
+		user_id: '87982c96-f2fe-4b05-838c-ff42c0525758',
+		started_after: '2017-04-26T10:01:49+00:00',
+		started_before: '2017-04-26T10:01:49+00:00',
+		ended_after: '2017-04-26T10:01:49+00:00',
+		ended_before: '2017-05-26T10:01:49+00:00',
+		subject: { id: 'eab232c6-49b2-4b7e-a977-5e1148dad471', type: 'company' },
+		subject_types: ['company'],
+		relates_to: { id: 'eab232c6-49b2-4b7e-a977-5e1148dad471', type: 'milestone' },
+	},
+	sort: [{ field: 'starts_on', order: 'asc' }],
+	page: { size: 20, number: 1 },
+	includes: 'materials,relates_to',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+| `page` | `object` | No | — |
+| `includes` | `string` | No | Comma-separated list of optional includes |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  user_id?: string,
+  started_after?: string,
+  started_before?: string,
+  ended_after?: string,
+  ended_before?: string,
+  subject?: {
+    id: string,
+    type: string & (company | contact | event | todo | milestone | ticket)
+  },
+  subject_types?: (company | contact | event | todo | milestone | ticket)[],
+  relates_to?: {
+    id: string,
+    type: string & (milestone | project | nextgenProject | nextgenProjectGroup)
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & starts_on,
+  order?: asc | desc
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    user?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    work_type?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    started_on?: string | null,
+    started_at?: string | null | null,
+    ended_at?: string | null | null,
+    duration?: number | null,
+    description?: string | null,
+    subject?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    invoiceable?: boolean | null,
+    billing_info?: {
+      type?: string | null,
+      invoice?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    } | null | null,
+    materials?: {
+      product?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null,
+      description?: string | null,
+      unit_price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      quantity?: number | null
+    }[] | null,
+    relates_to?: {
+      id?: string | null,
+      type?: string & string | null
+    }[] | null,
+    hourly_rate?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resume
+
+`timeTracking.resume`
+
+Start a new timer based on previously tracked time. Needs `id`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.timeTracking.resume({ id: '06dfa08a-b769-4005-a912-45ab885c5737', started_at: '2017-04-26T10:01:49+00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `started_at` | `string` | No | If not provided, current time will be used |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timeTracking.update`
+
+Update tracked time. Needs `id`, `duration`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.timeTracking.update({
+	id: '66621f54-3d0d-420f-8d4b-ddd7fc473bf2',
+	duration: 3600,
+	work_type_id: 'a12f4289-3580-4780-bb6d-b4e9f84f80ad',
+	description: 'Monthly office supplies',
+	subject: { id: 'eab232c6-49b2-4b7e-a977-5e1148dad471', type: 'company' },
+	invoiceable: true,
+	started_at: '2017-04-26T10:01:49+00:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `work_type_id` | `string \| null` | No | — |
+| `duration` | `number` | Yes | In seconds |
+| `description` | `string \| null` | No | — |
+| `subject` | `object \| null` | No | — |
+| `invoiceable` | `boolean` | No | — |
+| `started_at` | `string` | No | — |
+| `started_on` | `string` | No | Only available if duration time tracking is enabled. |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  id: string,
+  type: string & (company | contact | event | todo | milestone | ticket)
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

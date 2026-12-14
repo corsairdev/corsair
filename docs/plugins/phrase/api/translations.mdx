@@ -1,0 +1,1372 @@
+---
+title: "Phrase Strings API: Translations"
+sidebarTitle: "Translations"
+description: "Phrase Strings API reference for Translations: 20 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`translations.create`
+
+Creates the translation of a key in one locale: content (with plural_suffix for a plural key), and whether it is unverified, excluded from exports or reviewed. autotranslate (default locale only) machine-translates it into the other locales. Returns the translation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.translations.create({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `locale_id` | `string` | No | Locale. Can be the name or id of the locale. Preferred is id |
+| `key_id` | `string` | No | Key |
+| `content` | `string \| null` | No | Translation content. Send an empty string or `null` to create the translation with empty content. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `plural_suffix` | `string` | No | Plural suffix. Can be one of: zero, one, two, few, many, other. Must be specified if the key associated to the translation is pluralized. |
+| `unverified` | `boolean` | No | Indicates whether translation is unverified. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `excluded` | `boolean` | No | Indicates whether translation is excluded. |
+| `autotranslate` | `boolean` | No | Indicates whether the translation should be auto-translated. Responses with status 422 if provided for translation within a non-default locale or the project does not have the Autopilot feature enabled. |
+| `minor_change` | `boolean` | No | When `true`, the translation is marked as a minor edit and does not trigger downstream re-verification on the linked locales' translations. |
+| `reviewed` | `boolean` | No | When `true` and the project's review workflow is enabled, the translation is created in the `reviewed` state. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `unverified` | `boolean \| null` | No | — |
+| `excluded` | `boolean \| null` | No | — |
+| `plural_suffix` | `string \| null` | No | — |
+| `key` | `object \| null` | No | — |
+| `locale` | `object \| null` | No | — |
+| `placeholders` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_translation` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exclude
+
+`translations.exclude`
+
+Set exclude from export flag on an existing translation.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.exclude({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `unverified` | `boolean \| null` | No | — |
+| `excluded` | `boolean \| null` | No | — |
+| `plural_suffix` | `string \| null` | No | — |
+| `key` | `object \| null` | No | — |
+| `locale` | `object \| null` | No | — |
+| `placeholders` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_translation` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## excludeMany
+
+`translations.excludeMany`
+
+Exclude translations matching query from locale export.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.excludeMany({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | No | Specify a query to find translations by content (including wildcards). *Note: Search is limited to 10000 results and may not include recently updated data (depending on the project size).* The following qualifiers are supported in the query: * `id:translation_id,...` for queries on a comma-separated list of translation ids * `key.id:key_id,...` for queries on a comma-separated list of translation key ids * `key.name:key_name,...` for queries on a comma-separated list of translation key names * `locale.id:locale_id,...` for queries on a comma-separated list of locale ids * `locale.name:locale_name,...` for queries on a comma-separated list of locale names * `tags:XYZ` for tags on the translation * `unverified:{true\|false}` for verification status * `excluded:{true\|false}` for exclusion status * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `reviewed_after:2013-02-21T00:00:00Z` for fetching translations that were reviewed after the given timestamp Find more examples [here](/en/api/strings/usage-examples). |
+| `sort` | `string` | No | Sort criteria. Can be one of: key_name, created_at, updated_at. |
+| `order` | `string` | No | Order direction. Can be one of: asc, desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`translations.get`
+
+Get details on a single translation.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.translations.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `unverified` | `boolean \| null` | No | — |
+| `excluded` | `boolean \| null` | No | — |
+| `plural_suffix` | `string \| null` | No | — |
+| `key` | `object \| null` | No | — |
+| `locale` | `object \| null` | No | — |
+| `placeholders` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_translation` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQualityScores
+
+`translations.getQualityScores`
+
+Retrieves the quality scores for your Strings translations. Returns a score, measured by Phrase QPS.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.translations.getQualityScores({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `translation_ids` | `string[]` | No | Translation ids you want to get the quality performance score for |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: {
+    message?: string | null,
+    code?: string | null
+  } | null
+}& {
+  error: {
+  }
+} | {
+  data?: {
+    translations?: {
+      engine?: string | null,
+      score?: number | null,
+      id?: string | null
+    }[] | null
+  } | null,
+  errors?: {
+    message?: string | null,
+    code?: string | null,
+    id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## include
+
+`translations.include`
+
+Remove exclude from export flag from an existing translation.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.include({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `unverified` | `boolean \| null` | No | — |
+| `excluded` | `boolean \| null` | No | — |
+| `plural_suffix` | `string \| null` | No | — |
+| `key` | `object \| null` | No | — |
+| `locale` | `object \| null` | No | — |
+| `placeholders` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_translation` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## includeMany
+
+`translations.includeMany`
+
+Include translations matching query in locale export.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.includeMany({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | No | Specify a query to find translations by content (including wildcards). *Note: Search is limited to 10000 results and may not include recently updated data (depending on the project size).* The following qualifiers are supported in the query: * `id:translation_id,...` for queries on a comma-separated list of translation ids * `key.id:key_id,...` for queries on a comma-separated list of translation key ids * `key.name:key_name,...` for queries on a comma-separated list of translation key names * `locale.id:locale_id,...` for queries on a comma-separated list of locale ids * `locale.name:locale_name,...` for queries on a comma-separated list of locale names * `tags:XYZ` for tags on the translation * `unverified:{true\|false}` for verification status * `excluded:{true\|false}` for exclusion status * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `reviewed_after:2013-02-21T00:00:00Z` for fetching translations that were reviewed after the given timestamp Find more examples [here](/en/api/strings/usage-examples). |
+| `sort` | `string` | No | Sort criteria. Can be one of: key_name, created_at, updated_at. |
+| `order` | `string` | No | Order direction. Can be one of: asc, desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`translations.list`
+
+List translations for the given project. If you want to download all translations for one locale we recommend to use the `locales#download` endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.translations.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `branch` | `string` | No | specify the branch to use |
+| `key_id` | `string` | No | Filter translations to those attached to the key identified by this code. Equivalent to calling `GET /projects/{project_id}/keys/{key_id}/translations`. |
+| `locale_id` | `string` | No | Filter translations to those for the given locale (locale code or id). Equivalent to calling `GET /projects/{project_id}/locales/{locale_id}/translations`. |
+| `sort` | `string` | No | Sort criteria. Can be one of: key_name, created_at, updated_at. |
+| `order` | `string` | No | Order direction. Can be one of: asc, desc. |
+| `q` | `string` | No | Specify a query to find translations by content (including wildcards). *Note: Search is limited to 10000 results and may not include recently updated data (depending on the project size).* The following qualifiers are supported in the query: * `id:translation_id,...` for queries on a comma-separated list of translation ids * `key.id:key_id,...` for queries on a comma-separated list of translation key ids * `key.name:key_name,...` for queries on a comma-separated list of translation key names * `locale.id:locale_id,...` for queries on a comma-separated list of locale ids * `locale.name:locale_name,...` for queries on a comma-separated list of locale names * `tags:XYZ` for tags on the translation * `unverified:{true\|false}` for verification status * `excluded:{true\|false}` for exclusion status * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `reviewed_after:2013-02-21T00:00:00Z` for fetching translations that were reviewed after the given timestamp Find more examples [here](/en/api/strings/usage-examples). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  unverified?: boolean | null,
+  excluded?: boolean | null,
+  plural_suffix?: string | null,
+  key?: {
+    id?: string | null,
+    name?: string | null,
+    plural?: boolean | null,
+    use_ordinal_rules?: boolean | null
+  } | null,
+  locale?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  placeholders?: string[] | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  linked_translation?: {
+    id?: string | null,
+    content?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForKey
+
+`translations.listForKey`
+
+List translations for a specific key.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.translations.listForKey({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', key_id: '2b4d6f8a0c1e3a5b7d9f1a3c5e7b9d1f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `key_id` | `string` | Yes | Translation Key ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `branch` | `string` | No | specify the branch to use |
+| `sort` | `string` | No | Sort criteria. Can be one of: key_name, created_at, updated_at. |
+| `order` | `string` | No | Order direction. Can be one of: asc, desc. |
+| `q` | `string` | No | Specify a query to find translations by content (including wildcards). *Note: Search is limited to 10000 results and may not include recently updated data (depending on the project size).* The following qualifiers are supported in the query: * `id:translation_id,...` for queries on a comma-separated list of translation ids * `locale.id:locale_id,...` for queries on a comma-separated list of locale ids * `locale.name:locale_name,...` for queries on a comma-separated list of locale names * `tags:XYZ` for tags on the translation * `unverified:{true\|false}` for verification status * `excluded:{true\|false}` for exclusion status * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `reviewed_after:2013-02-21T00:00:00Z` for fetching translations that were reviewed after the given timestamp Find more examples [here](/en/api/strings/usage-examples). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  unverified?: boolean | null,
+  excluded?: boolean | null,
+  plural_suffix?: string | null,
+  key?: {
+    id?: string | null,
+    name?: string | null,
+    plural?: boolean | null,
+    use_ordinal_rules?: boolean | null
+  } | null,
+  locale?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  placeholders?: string[] | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  linked_translation?: {
+    id?: string | null,
+    content?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForLocale
+
+`translations.listForLocale`
+
+List translations for a specific locale. If you want to download all translations for one locale we recommend to use the `locales#download` endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.translations.listForLocale({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', locale_id: 'de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `locale_id` | `string` | Yes | Locale ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `branch` | `string` | No | specify the branch to use |
+| `sort` | `string` | No | Sort criteria. Can be one of: key_name, created_at, updated_at. |
+| `order` | `string` | No | Order direction. Can be one of: asc, desc. |
+| `q` | `string` | No | Specify a query to find translations by content (including wildcards). *Note: Search is limited to 10000 results and may not include recently updated data (depending on the project size).* The following qualifiers are supported in the query: * `id:translation_id,...` for queries on a comma-separated list of translation ids * `key.id:key_id,...` for queries on a comma-separated list of translation key ids * `key.name:key_name,...` for queries on a comma-separated list of translation key names * `tags:XYZ` for tags on the translation * `unverified:{true\|false}` for verification status * `excluded:{true\|false}` for exclusion status * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `reviewed_after:2013-02-21T00:00:00Z` for fetching translations that were reviewed after the given timestamp Find more examples [here](/en/api/strings/usage-examples). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  unverified?: boolean | null,
+  excluded?: boolean | null,
+  plural_suffix?: string | null,
+  key?: {
+    id?: string | null,
+    name?: string | null,
+    plural?: boolean | null,
+    use_ordinal_rules?: boolean | null
+  } | null,
+  locale?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  placeholders?: string[] | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  linked_translation?: {
+    id?: string | null,
+    content?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## review
+
+`translations.review`
+
+Mark an existing translation as reviewed.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.review({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `unverified` | `boolean \| null` | No | — |
+| `excluded` | `boolean \| null` | No | — |
+| `plural_suffix` | `string \| null` | No | — |
+| `key` | `object \| null` | No | — |
+| `locale` | `object \| null` | No | — |
+| `placeholders` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_translation` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewMany
+
+`translations.reviewMany`
+
+Review translations matching query.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.reviewMany({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | No | Specify a query to find translations by content (including wildcards). *Note: Search is limited to 10000 results and may not include recently updated data (depending on the project size).* The following qualifiers are supported in the query: * `id:translation_id,...` for queries on a comma-separated list of translation ids * `key.id:key_id,...` for queries on a comma-separated list of translation key ids * `key.name:key_name,...` for queries on a comma-separated list of translation key names * `locale.id:locale_id,...` for queries on a comma-separated list of locale ids * `locale.name:locale_name,...` for queries on a comma-separated list of locale names * `tags:XYZ` for tags on the translation * `unverified:{true\|false}` for verification status * `excluded:{true\|false}` for exclusion status * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `reviewed_after:2013-02-21T00:00:00Z` for fetching translations that were reviewed after the given timestamp Find more examples [here](/en/api/strings/usage-examples). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`translations.search`
+
+Search translations for the given project. Provides the same search interface as `translations#index` but allows POST requests to avoid limitations imposed by GET requests. If you want to download all translations for one locale we recommend to use the `locales#download` endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.translations.search({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `branch` | `string` | No | specify the branch to use |
+| `sort` | `string` | No | Sort criteria. Can be one of: key_name, created_at, updated_at. |
+| `order` | `string` | No | Order direction. Can be one of: asc, desc. |
+| `q` | `string` | No | Specify a query to find translations by content (including wildcards). *Note: Search is limited to 10000 results and may not include recently updated data (depending on the project size).* The following qualifiers are supported in the query: * `id:translation_id,...` for queries on a comma-separated list of translation ids * `key.id:key_id,...` for queries on a comma-separated list of translation key ids * `key.name:key_name,...` for queries on a comma-separated list of translation key names * `locale.id:locale_id,...` for queries on a comma-separated list of locale ids * `locale.name:locale_name,...` for queries on a comma-separated list of locale names * `tags:XYZ` for tags on the translation * `unverified:{true\|false}` for verification status * `excluded:{true\|false}` for exclusion status * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `reviewed_after:2013-02-21T00:00:00Z` for fetching translations that were reviewed after the given timestamp Find more examples [here](/en/api/strings/usage-examples). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  unverified?: boolean | null,
+  excluded?: boolean | null,
+  plural_suffix?: string | null,
+  key?: {
+    id?: string | null,
+    name?: string | null,
+    plural?: boolean | null,
+    use_ordinal_rules?: boolean | null
+  } | null,
+  locale?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  placeholders?: string[] | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  linked_translation?: {
+    id?: string | null,
+    content?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unreview
+
+`translations.unreview`
+
+Mark a reviewed translation as translated.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.unreview({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `unverified` | `boolean \| null` | No | — |
+| `excluded` | `boolean \| null` | No | — |
+| `plural_suffix` | `string \| null` | No | — |
+| `key` | `object \| null` | No | — |
+| `locale` | `object \| null` | No | — |
+| `placeholders` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_translation` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unreviewMany
+
+`translations.unreviewMany`
+
+Unreview translations matching query.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.unreviewMany({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | No | Specify a query to find translations by content (including wildcards). *Note: Search is limited to 10000 results and may not include recently updated data (depending on the project size).* The following qualifiers are supported in the query: * `id:translation_id,...` for queries on a comma-separated list of translation ids * `key.id:key_id,...` for queries on a comma-separated list of translation key ids * `key.name:key_name,...` for queries on a comma-separated list of translation key names * `locale.id:locale_id,...` for queries on a comma-separated list of locale ids * `locale.name:locale_name,...` for queries on a comma-separated list of locale names * `tags:XYZ` for tags on the translation * `unverified:{true\|false}` for verification status * `excluded:{true\|false}` for exclusion status * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `reviewed_after:2013-02-21T00:00:00Z` for fetching translations that were reviewed after the given timestamp Find more examples [here](/en/api/strings/usage-examples). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+
+## unverify
+
+`translations.unverify`
+
+Mark an existing translation as unverified.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.unverify({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `unverified` | `boolean \| null` | No | — |
+| `excluded` | `boolean \| null` | No | — |
+| `plural_suffix` | `string \| null` | No | — |
+| `key` | `object \| null` | No | — |
+| `locale` | `object \| null` | No | — |
+| `placeholders` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_translation` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unverifyMany
+
+`translations.unverifyMany`
+
+Mark translations matching query as unverified. To unverify the translations of specific keys, filter by key id (and optionally locale) directly, for example `key.id:KEY_ID_1,KEY_ID_2 locale.id:LOCALE_ID`. There is no need to look up translation ids first.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.unverifyMany({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `q` | `string` | No | Specify a query to find translations by content (including wildcards). *Note: Search is limited to 10000 results and may not include recently updated data (depending on the project size).* The following qualifiers are supported in the query: * `id:translation_id,...` for queries on a comma-separated list of translation ids * `key.id:key_id,...` for queries on a comma-separated list of translation key ids * `key.name:key_name,...` for queries on a comma-separated list of translation key names * `locale.id:locale_id,...` for queries on a comma-separated list of locale ids * `locale.name:locale_name,...` for queries on a comma-separated list of locale names * `tags:XYZ` for tags on the translation * `unverified:{true\|false}` for verification status * `excluded:{true\|false}` for exclusion status * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `reviewed_after:2013-02-21T00:00:00Z` for fetching translations that were reviewed after the given timestamp Find more examples [here](/en/api/strings/usage-examples). |
+| `sort` | `string` | No | Sort criteria. Can be one of: key_name, created_at, updated_at. |
+| `order` | `string` | No | Order direction. Can be one of: asc, desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`translations.update`
+
+Update an existing translation.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.update({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+| `content` | `string \| null` | No | Translation content. Send an empty string or `null` to clear the translation's content; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `plural_suffix` | `string` | No | Plural suffix. Can be one of: zero, one, two, few, many, other. Must be specified if the key associated to the translation is pluralized. |
+| `unverified` | `boolean` | No | Indicates whether translation is unverified. Part of the [Advanced Workflows](https://support.phrase.com/hc/en-us/articles/5784094755484) feature. |
+| `excluded` | `boolean` | No | Indicates whether translation is excluded. |
+| `autotranslate` | `boolean` | No | Indicates whether the translation should be auto-translated. Responses with status 422 if provided for translation within a non-default locale or the project does not have the Autopilot feature enabled. |
+| `reviewed` | `boolean` | No | When set to `true`, the translation will be marked as reviewed. |
+| `minor_change` | `boolean` | No | When `true`, the update is treated as a minor edit and does not trigger downstream re-verification on the linked locales' translations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `unverified` | `boolean \| null` | No | — |
+| `excluded` | `boolean \| null` | No | — |
+| `plural_suffix` | `string \| null` | No | — |
+| `key` | `object \| null` | No | — |
+| `locale` | `object \| null` | No | — |
+| `placeholders` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_translation` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`translations.verify`
+
+Verify an existing translation.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.verify({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `branch` | `string` | No | specify the branch to use |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `unverified` | `boolean \| null` | No | — |
+| `excluded` | `boolean \| null` | No | — |
+| `plural_suffix` | `string \| null` | No | — |
+| `key` | `object \| null` | No | — |
+| `locale` | `object \| null` | No | — |
+| `placeholders` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `linked_translation` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `word_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyMany
+
+`translations.verifyMany`
+
+Verify translations matching query.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.translations.verifyMany({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `branch` | `string` | No | specify the branch to use |
+| `locale_id` | `string` | No | specify the locale of the translations to be verified |
+| `q` | `string` | No | Specify a query to find translations by content (including wildcards). *Note: Search is limited to 10000 results and may not include recently updated data (depending on the project size).* The following qualifiers are supported in the query: * `id:translation_id,...` for queries on a comma-separated list of translation ids * `key.id:key_id,...` for queries on a comma-separated list of translation key ids * `key.name:key_name,...` for queries on a comma-separated list of translation key names * `locale.id:locale_id,...` for queries on a comma-separated list of locale ids * `locale.name:locale_name,...` for queries on a comma-separated list of locale names * `tags:XYZ` for tags on the translation * `unverified:{true\|false}` for verification status * `excluded:{true\|false}` for exclusion status * `updated_at:{>=\|<=}2013-02-21T00:00:00Z` for date range queries * `reviewed_after:2013-02-21T00:00:00Z` for fetching translations that were reviewed after the given timestamp Find more examples [here](/en/api/strings/usage-examples). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records_affected` | `number \| null` | No | — |
+
+
+
+---
+

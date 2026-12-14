@@ -1,0 +1,336 @@
+---
+title: "Honeycomb API: Queries"
+sidebarTitle: "Queries"
+description: "Honeycomb API reference for Queries: 2 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`queries.create`
+
+Create a Query (POST /1/queries/&#123;datasetSlug&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.queries.create({ datasetSlug: 'backend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `breakdowns` | `string[]` | No | the columns by which to break events down into groups |
+| `calculations` | `object[]` | No | the calculations to return as a time series and summary table |
+| `filters` | `object \| < \| <= \| starts-with \| does-not-start-with \| ends-with \| does-not-end-with \| exists \| does-not-exist \| contains \| does-not-contain \| in \| not-in, column: string \| null, value?: number \| number \| string \| boolean \| any[] \| null })[]` | No | The filters with which to restrict the considered events |
+| `filter_combination` | `AND \| OR` | No | Set to "OR" to match ANY filter in the filter list |
+| `formulas` | `object[]` | No | Mathematical formulas to be returned as a time series and summary table. Formulas operate on the results of named calculations and are returned in query results instead of calculations. |
+| `granularity` | `number` | No | The time resolution of the query's graph, in seconds. Given a query time range T, valid values (T/1000...T/1). If left blank, granularity may be set to a sub-second value for queries with short time ranges. |
+| `orders` | `object[]` | No | The terms on which to order the query results. Each term must appear in the `breakdowns` field, the `calculations` field, or the `formulas` field. Formulas and calculations with name properties can be referenced by putting the name in the column property. |
+| `limit` | `number` | No | The maximum number of unique groups returned in 'results'. Aggregating many unique groups across a large time range is computationally expensive, and too high a limit with too many unique groups may cause queries to fail completely. Limiting the results to only the needed values can significantly speed up queries. The normal allowed maximum value when creating a query is 1_000. When running 'disable_series' queries, this can be overridden to be up to 10_000, so the maximum value returned from the API when fetching a query may be up to 10_000. |
+| `start_time` | `number` | No | Absolute start time of query, in seconds since UNIX epoch. Must be &lt;= `end_time`. |
+| `end_time` | `number` | No | Absolute end time of query, in seconds since UNIX epoch. Without `start_time` or `time_range`, must be greater than 7200. |
+| `time_range` | `number` | No | Time range of query in seconds. Can be used with either `start_time` (seconds after `start_time`), `end_time` (seconds before `end_time`), or without either (seconds before now), but not with both. Defaults to 7200 (2 hours) unless both `start_time` and `end_time` are set. |
+| `havings` | `object \| < \| <=, value?: number })[]` | No | The Having clause allows you to filter on the results table. This operation is distinct from the Where clause, which filters the underlying events. Order By allows you to order the results, and Having filters them. Each having must refer to a result of the query. With formulas, `column` must be a formula name and `calculate_op` must be omitted. Without formulas, a having on a named calculation sets `column` to its name and omits `calculate_op`, and a having on an unnamed calculation uses its `column` and `op` as `column` and `calculate_op`. Several havings may refer to the same calculation. |
+| `calculated_fields` | `object[]` | No | Computed properties that are calculated by a formula. |
+| `compare_time_offset_seconds` | `number` | No | When set, offsets the query's time range by this number of seconds into the past, allowing comparison with historical data from an earlier time period. For example, setting this to 86400 (24 hours) will compare current results against data from 24 hours ago. Must be the query's time range in seconds, or one of 1800 (30 minutes), 3600 (1 hour), 7200 (2 hours), 28800 (8 hours), 86400 (24 hours), 604800 (7 days), 2419200 (28 days) or 15724800 (6 months). Must be greater than or equal to the query's time range. |
+| `usage_mode` | `boolean` | No | If `true`, query results will return aggregates without correcting for sample rates. This is useful for understanding the actual volume of data stored rather than the estimated original event counts. By default, aggregates are adjusted to reflect the estimated original event volume based on sample rates. Note: This field is not supported for triggers. |
+
+<AccordionGroup>
+<Accordion title="calculations full type">
+
+```text
+{
+  op: (COUNT | CONCURRENCY | SUM | AVG | COUNT_DISTINCT | HEATMAP | MAX | MIN | P001 | P01 | P05 | P10 | P20 | P25 | P50 | P75 | P80 | P90 | P95 | P99 | P999 | RATE_AVG | RATE_SUM | RATE_MAX | COUNT_DATAPOINTS | HISTOGRAM_COUNT)& any,
+  column?: string | null,
+  name?: string | null,
+  filters?: (
+    {
+      op: = | != |
+    > |
+  >= | < | <= | starts-with | does-not-start-with | ends-with | does-not-end-with | exists | does-not-exist | contains | does-not-contain | in | not-in, column: string | null, value?: number | number | string | boolean | any[] | null})[],
+  filter_combination?: AND | OR
+}[]
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    op: = | != |
+  > |
+>= | < | <= | starts-with | does-not-start-with | ends-with | does-not-end-with | exists | does-not-exist | contains | does-not-contain | in | not-in, column: string | null, value?: number | number | string | boolean | any[] | null})[]
+```
+</Accordion>
+
+<Accordion title="formulas full type">
+
+```text
+{
+  name: string,
+  expression: string
+}[]
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  column?: string,
+  op?: COUNT | CONCURRENCY | SUM | AVG | COUNT_DISTINCT | HEATMAP | MAX | MIN | P001 | P01 | P05 | P10 | P20 | P25 | P50 | P75 | P80 | P90 | P95 | P99 | P999 | RATE_AVG | RATE_SUM | RATE_MAX | COUNT_DATAPOINTS | HISTOGRAM_COUNT,
+  order?: ascending | descending
+}[]
+```
+</Accordion>
+
+<Accordion title="havings full type">
+
+```text
+(
+  {
+    calculate_op?: COUNT | CONCURRENCY | SUM | AVG | COUNT_DISTINCT | MAX | MIN | P001 | P01 | P05 | P10 | P20 | P25 | P50 | P75 | P80 | P90 | P95 | P99 | P999 | RATE_AVG | RATE_SUM | RATE_MAX | COUNT_DATAPOINTS | HISTOGRAM_COUNT,
+    column?: string | null,
+    op?: = | != |
+  > |
+>= | < | <=, value?: number})[]
+```
+</Accordion>
+
+<Accordion title="calculated_fields full type">
+
+```text
+{
+  name: string,
+  expression: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `breakdowns` | `string[] \| null` | No | the columns by which to break events down into groups |
+| `calculations` | `object[] \| null` | No | the calculations to return as a time series and summary table |
+| `filters` | `object[] \| null` | No | The filters with which to restrict the considered events |
+| `filter_combination` | `string \| null` | No | Set to "OR" to match ANY filter in the filter list |
+| `formulas` | `object[] \| null` | No | Mathematical formulas to be returned as a time series and summary table. Formulas operate on the results of named calculations and are returned in query results instead of calculations. |
+| `granularity` | `number \| null` | No | The time resolution of the query's graph, in seconds. Given a query time range T, valid values (T/1000...T/1). If left blank, granularity may be set to a sub-second value for queries with short time ranges. |
+| `orders` | `object[] \| null` | No | The terms on which to order the query results. Each term must appear in the `breakdowns` field, the `calculations` field, or the `formulas` field. Formulas and calculations with name properties can be referenced by putting the name in the column property. |
+| `limit` | `number \| null` | No | The maximum number of unique groups returned in 'results'. Aggregating many unique groups across a large time range is computationally expensive, and too high a limit with too many unique groups may cause queries to fail completely. Limiting the results to only the needed values can significantly speed up queries. The normal allowed maximum value when creating a query is 1_000. When running 'disable_series' queries, this can be overridden to be up to 10_000, so the maximum value returned from the API when fetching a query may be up to 10_000. |
+| `start_time` | `number \| null` | No | Absolute start time of query, in seconds since UNIX epoch. Must be &lt;= `end_time`. |
+| `end_time` | `number \| null` | No | Absolute end time of query, in seconds since UNIX epoch. Without `start_time` or `time_range`, must be greater than 7200. |
+| `time_range` | `number \| null` | No | Time range of query in seconds. Can be used with either `start_time` (seconds after `start_time`), `end_time` (seconds before `end_time`), or without either (seconds before now), but not with both. Defaults to 7200 (2 hours) unless both `start_time` and `end_time` are set. |
+| `havings` | `object[] \| null` | No | The Having clause allows you to filter on the results table. This operation is distinct from the Where clause, which filters the underlying events. Order By allows you to order the results, and Having filters them. Each having must refer to a result of the query. With formulas, `column` must be a formula name and `calculate_op` must be omitted. Without formulas, a having on a named calculation sets `column` to its name and omits `calculate_op`, and a having on an unnamed calculation uses its `column` and `op` as `column` and `calculate_op`. Several havings may refer to the same calculation. |
+| `calculated_fields` | `object[] \| null` | No | Computed properties that are calculated by a formula. |
+| `compare_time_offset_seconds` | `number \| null` | No | When set, offsets the query's time range by this number of seconds into the past, allowing comparison with historical data from an earlier time period. For example, setting this to 86400 (24 hours) will compare current results against data from 24 hours ago. Must be the query's time range in seconds, or one of 1800 (30 minutes), 3600 (1 hour), 7200 (2 hours), 28800 (8 hours), 86400 (24 hours), 604800 (7 days), 2419200 (28 days) or 15724800 (6 months). Must be greater than or equal to the query's time range. |
+| `usage_mode` | `boolean \| null` | No | If `true`, query results will return aggregates without correcting for sample rates. This is useful for understanding the actual volume of data stored rather than the estimated original event counts. By default, aggregates are adjusted to reflect the estimated original event volume based on sample rates. Note: This field is not supported for triggers. |
+
+<AccordionGroup>
+<Accordion title="calculations full type">
+
+```text
+{
+  op?: string & any | null,
+  column?: string | null | null,
+  name?: string | null | null,
+  filters?: {
+    op?: string | null,
+    column?: string | null | null,
+    value?: number | number | string | boolean | any[] | null | null
+  }[] | null,
+  filter_combination?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  op?: string | null,
+  column?: string | null | null,
+  value?: number | number | string | boolean | any[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="formulas full type">
+
+```text
+{
+  name?: string | null,
+  expression?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  column?: string | null,
+  op?: string | null,
+  order?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="havings full type">
+
+```text
+{
+  calculate_op?: string | null,
+  column?: string | null | null,
+  op?: string | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calculated_fields full type">
+
+```text
+{
+  name?: string | null,
+  expression?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`queries.get`
+
+Get a Query (GET /1/queries/&#123;datasetSlug&#125;/&#123;queryId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.queries.get({ datasetSlug: 'backend', queryId: 'XHRigWjN9WF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `queryId` | `string` | Yes | The unique identifier (ID) of a query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `breakdowns` | `string[] \| null` | No | the columns by which to break events down into groups |
+| `calculations` | `object[] \| null` | No | the calculations to return as a time series and summary table |
+| `filters` | `object[] \| null` | No | The filters with which to restrict the considered events |
+| `filter_combination` | `string \| null` | No | Set to "OR" to match ANY filter in the filter list |
+| `formulas` | `object[] \| null` | No | Mathematical formulas to be returned as a time series and summary table. Formulas operate on the results of named calculations and are returned in query results instead of calculations. |
+| `granularity` | `number \| null` | No | The time resolution of the query's graph, in seconds. Given a query time range T, valid values (T/1000...T/1). If left blank, granularity may be set to a sub-second value for queries with short time ranges. |
+| `orders` | `object[] \| null` | No | The terms on which to order the query results. Each term must appear in the `breakdowns` field, the `calculations` field, or the `formulas` field. Formulas and calculations with name properties can be referenced by putting the name in the column property. |
+| `limit` | `number \| null` | No | The maximum number of unique groups returned in 'results'. Aggregating many unique groups across a large time range is computationally expensive, and too high a limit with too many unique groups may cause queries to fail completely. Limiting the results to only the needed values can significantly speed up queries. The normal allowed maximum value when creating a query is 1_000. When running 'disable_series' queries, this can be overridden to be up to 10_000, so the maximum value returned from the API when fetching a query may be up to 10_000. |
+| `start_time` | `number \| null` | No | Absolute start time of query, in seconds since UNIX epoch. Must be &lt;= `end_time`. |
+| `end_time` | `number \| null` | No | Absolute end time of query, in seconds since UNIX epoch. Without `start_time` or `time_range`, must be greater than 7200. |
+| `time_range` | `number \| null` | No | Time range of query in seconds. Can be used with either `start_time` (seconds after `start_time`), `end_time` (seconds before `end_time`), or without either (seconds before now), but not with both. Defaults to 7200 (2 hours) unless both `start_time` and `end_time` are set. |
+| `havings` | `object[] \| null` | No | The Having clause allows you to filter on the results table. This operation is distinct from the Where clause, which filters the underlying events. Order By allows you to order the results, and Having filters them. Each having must refer to a result of the query. With formulas, `column` must be a formula name and `calculate_op` must be omitted. Without formulas, a having on a named calculation sets `column` to its name and omits `calculate_op`, and a having on an unnamed calculation uses its `column` and `op` as `column` and `calculate_op`. Several havings may refer to the same calculation. |
+| `calculated_fields` | `object[] \| null` | No | Computed properties that are calculated by a formula. |
+| `compare_time_offset_seconds` | `number \| null` | No | When set, offsets the query's time range by this number of seconds into the past, allowing comparison with historical data from an earlier time period. For example, setting this to 86400 (24 hours) will compare current results against data from 24 hours ago. Must be the query's time range in seconds, or one of 1800 (30 minutes), 3600 (1 hour), 7200 (2 hours), 28800 (8 hours), 86400 (24 hours), 604800 (7 days), 2419200 (28 days) or 15724800 (6 months). Must be greater than or equal to the query's time range. |
+| `usage_mode` | `boolean \| null` | No | If `true`, query results will return aggregates without correcting for sample rates. This is useful for understanding the actual volume of data stored rather than the estimated original event counts. By default, aggregates are adjusted to reflect the estimated original event volume based on sample rates. Note: This field is not supported for triggers. |
+
+<AccordionGroup>
+<Accordion title="calculations full type">
+
+```text
+{
+  op?: string & any | null,
+  column?: string | null | null,
+  name?: string | null | null,
+  filters?: {
+    op?: string | null,
+    column?: string | null | null,
+    value?: number | number | string | boolean | any[] | null | null
+  }[] | null,
+  filter_combination?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  op?: string | null,
+  column?: string | null | null,
+  value?: number | number | string | boolean | any[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="formulas full type">
+
+```text
+{
+  name?: string | null,
+  expression?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  column?: string | null,
+  op?: string | null,
+  order?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="havings full type">
+
+```text
+{
+  calculate_op?: string | null,
+  column?: string | null | null,
+  op?: string | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calculated_fields full type">
+
+```text
+{
+  name?: string | null,
+  expression?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

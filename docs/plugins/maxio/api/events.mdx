@@ -1,0 +1,974 @@
+---
+title: "Maxio API: Events"
+sidebarTitle: "Events"
+description: "Maxio API reference for Events: 3 `maxio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maxio API reference](/plugins/maxio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`events.count`
+
+Returns the total count of events for a given site. If you’re using the [enhanced Catalog experience](page:help/announcements/2026-announcements#new- catalog-experience-and-terminology), you’ll see updated naming in webhook events and messages. Event name changes: - subscription_product_change → subscription_plan_change - component_allocation_change → allocation_change - component_billing_date_change → product_billing_date_change Message updates: - “Successful payment for allocation changes to Product on Subscription” - “Failed payment for allocation changes to Product on Subscription” - “Plan changed on Subscription from previous plan to new plan”.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.events.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `since_id` | `number` | No | — |
+| `max_id` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `filter` | `(payment_success \| payment_failure \| signup_success \| signup_failure \| delayed_signup_creation_success \| delayed_signup_creation_failure \| billing_date_change \| expiration_date_change \| renewal_success \| renewal_failure \| subscription_state_change \| subscription_product_change \| subscription_product_change_scheduled \| pending_cancellation_change \| expiring_card \| customer_update \| customer_create \| customer_delete \| component_allocation_change \| metered_usage \| prepaid_usage \| upgrade_downgrade_success \| upgrade_downgrade_failure \| statement_closed \| statement_settled \| subscription_card_update \| subscription_group_card_update \| subscription_bank_account_update \| refund_success \| refund_failure \| upcoming_renewal_notice \| trial_end_notice \| dunning_step_reached \| invoice_issued \| invoice_pending \| prepaid_subscription_balance_changed \| subscription_group_signup_success \| subscription_group_signup_failure \| direct_debit_payment_paid_out \| direct_debit_payment_rejected \| direct_debit_payment_pending \| pending_payment_created \| pending_payment_failed \| pending_payment_completed \| proforma_invoice_issued \| subscription_prepayment_account_balance_changed \| subscription_service_credit_account_balance_changed \| custom_field_value_change \| item_price_point_changed \| renewal_success_recreated \| renewal_failure_recreated \| payment_success_recreated \| payment_failure_recreated \| subscription_deletion \| subscription_group_bank_account_update \| subscription_paypal_account_update \| subscription_group_paypal_account_update \| subscription_customer_change \| account_transaction_changed \| go_cardless_payment_paid_out \| go_cardless_payment_rejected \| go_cardless_payment_pending \| stripe_direct_debit_payment_paid_out \| stripe_direct_debit_payment_rejected \| stripe_direct_debit_payment_pending \| maxio_payments_direct_debit_payment_paid_out \| maxio_payments_direct_debit_payment_rejected \| maxio_payments_direct_debit_payment_pending \| invoice_in_collections_canceled \| subscription_added_to_group \| subscription_removed_from_group \| chargeback_opened \| chargeback_lost \| chargeback_accepted \| chargeback_closed \| chargeback_won \| payment_collection_method_changed \| component_billing_date_changed \| chjs_tokenization_failure \| chjs_tokenization_success \| subscription_term_renewal_scheduled \| subscription_term_renewal_pending \| subscription_term_renewal_activated \| subscription_term_renewal_removed)[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`events.list`
+
+Lists events for a site. Events include various activity that happens around a Site. This information is especially useful to track down issues that arise when subscriptions are not created due to errors. Within the UI, Events are referred to as Site Activity. For more information, see Site Activity (https://docs.maxio.com/configuration/advanced-billing/sites/site-activity). Use query string filters to narrow down results. You can use the `filter` parameter to filter by event key.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `since_id` | `number` | No | — |
+| `max_id` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `filter` | `(payment_success \| payment_failure \| signup_success \| signup_failure \| delayed_signup_creation_success \| delayed_signup_creation_failure \| billing_date_change \| expiration_date_change \| renewal_success \| renewal_failure \| subscription_state_change \| subscription_product_change \| subscription_product_change_scheduled \| pending_cancellation_change \| expiring_card \| customer_update \| customer_create \| customer_delete \| component_allocation_change \| metered_usage \| prepaid_usage \| upgrade_downgrade_success \| upgrade_downgrade_failure \| statement_closed \| statement_settled \| subscription_card_update \| subscription_group_card_update \| subscription_bank_account_update \| refund_success \| refund_failure \| upcoming_renewal_notice \| trial_end_notice \| dunning_step_reached \| invoice_issued \| invoice_pending \| prepaid_subscription_balance_changed \| subscription_group_signup_success \| subscription_group_signup_failure \| direct_debit_payment_paid_out \| direct_debit_payment_rejected \| direct_debit_payment_pending \| pending_payment_created \| pending_payment_failed \| pending_payment_completed \| proforma_invoice_issued \| subscription_prepayment_account_balance_changed \| subscription_service_credit_account_balance_changed \| custom_field_value_change \| item_price_point_changed \| renewal_success_recreated \| renewal_failure_recreated \| payment_success_recreated \| payment_failure_recreated \| subscription_deletion \| subscription_group_bank_account_update \| subscription_paypal_account_update \| subscription_group_paypal_account_update \| subscription_customer_change \| account_transaction_changed \| go_cardless_payment_paid_out \| go_cardless_payment_rejected \| go_cardless_payment_pending \| stripe_direct_debit_payment_paid_out \| stripe_direct_debit_payment_rejected \| stripe_direct_debit_payment_pending \| maxio_payments_direct_debit_payment_paid_out \| maxio_payments_direct_debit_payment_rejected \| maxio_payments_direct_debit_payment_pending \| invoice_in_collections_canceled \| subscription_added_to_group \| subscription_removed_from_group \| chargeback_opened \| chargeback_lost \| chargeback_accepted \| chargeback_closed \| chargeback_won \| payment_collection_method_changed \| component_billing_date_changed \| chjs_tokenization_failure \| chjs_tokenization_success \| subscription_term_renewal_scheduled \| subscription_term_renewal_pending \| subscription_term_renewal_activated \| subscription_term_renewal_removed)[]` | No | — |
+| `date_field` | `created_at` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `start_datetime` | `string` | No | — |
+| `end_datetime` | `string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  event?: {
+    id?: number | null,
+    key?: string | null,
+    message?: string | null,
+    subscription_id?: number | null | null,
+    customer_id?: number | null | null,
+    created_at?: string | null,
+    event_specific_data?: {
+      previous_product_id?: number | null,
+      new_product_id?: number | null,
+      previous_product_price_point_id?: number | null | null,
+      new_product_price_point_id?: number | null | null,
+      effective_at?: string | null | null
+    } | {
+      previous_subscription_state?: string | null,
+      new_subscription_state?: string | null
+    } | {
+      product_id?: number | null,
+      account_transaction_id?: number | null
+    } | {
+      refund_id?: number | null,
+      gateway_transaction_id?: number | null,
+      product_id?: number | null
+    } | {
+      previous_allocation?: number | null,
+      new_allocation?: number | null,
+      component_id?: number | null,
+      component_handle?: string | null,
+      memo?: string | null,
+      allocation_id?: number | null,
+      allocated_quantity?: number | string | null
+    } | {
+      previous_unit_balance?: string | null,
+      new_unit_balance?: number | string | null,
+      usage_quantity?: number | null,
+      component_id?: number | null,
+      component_handle?: string | null,
+      memo?: string | null
+    } | {
+      previous_unit_balance?: string | null,
+      previous_overage_unit_balance?: string | null,
+      new_unit_balance?: number | string | null,
+      new_overage_unit_balance?: number | string | null,
+      usage_quantity?: number | null,
+      overage_usage_quantity?: number | null,
+      component_id?: number | null,
+      component_handle?: string | null,
+      memo?: string | null,
+      allocation_details?: {
+        allocation_id?: number | null,
+        charge_id?: number | null,
+        usage_quantity?: number | null
+      }[] | null
+    } | {
+      dunner?: {
+        state?: string | null,
+        subscription_id?: number | null,
+        revenue_at_risk_in_cents?: number | null,
+        created_at?: string | null,
+        attempts?: number | null,
+        last_attempted_at?: string | null
+      } | null,
+      current_step?: {
+        day_threshold?: number | null,
+        action?: string | null,
+        email_body?: string | null | null,
+        email_subject?: string | null | null,
+        send_email?: boolean | null,
+        send_bcc_email?: boolean | null,
+        send_sms?: boolean | null,
+        sms_body?: string | null | null
+      } | null,
+      next_step?: {
+        day_threshold?: number | null,
+        action?: string | null,
+        email_body?: string | null | null,
+        email_subject?: string | null | null,
+        send_email?: boolean | null,
+        send_bcc_email?: boolean | null,
+        send_sms?: boolean | null,
+        sms_body?: string | null | null
+      } | null
+    } | {
+      uid?: string | null,
+      number?: string | null,
+      role?: string | null,
+      due_date?: string | null | null,
+      issue_date?: string | null,
+      paid_date?: string | null,
+      due_amount?: string | null,
+      paid_amount?: string | null,
+      tax_amount?: string | null,
+      refund_amount?: string | null,
+      total_amount?: string | null,
+      status_amount?: string | null,
+      product_name?: string | null,
+      consolidation_level?: string | null,
+      line_items?: {
+        uid?: string | null,
+        title?: string | null,
+        description?: string | null,
+        quantity?: number | null,
+        quantity_delta?: number | null | null,
+        unit_price?: string | null,
+        period_range_start?: string | null,
+        period_range_end?: string | null,
+        amount?: string | null,
+        line_references?: string | null,
+        pricing_details_index?: number | null | null,
+        pricing_details?: {
+          label?: string | null,
+          amount?: string | null
+        }[] | null,
+        tax_code?: string | null | null,
+        tax_amount?: string | null,
+        product_id?: number | null,
+        product_price_point_id?: number | null | null,
+        price_point_id?: number | null | null,
+        component_id?: number | null | null,
+        billing_schedule_item_id?: number | null | null,
+        custom_item?: boolean | null | null
+      }[] | null
+    } | {
+      cancellation_state?: string | null,
+      cancels_at?: string | null
+    } | {
+      reason?: string | null,
+      current_account_balance_in_cents?: number | null,
+      prepayment_account_balance_in_cents?: number | null,
+      current_usage_amount_in_cents?: number | null
+    } | {
+      uid?: string | null,
+      number?: string | null,
+      role?: string | null,
+      delivery_date?: string | null,
+      created_at?: string | null,
+      due_amount?: string | null,
+      paid_amount?: string | null,
+      tax_amount?: string | null,
+      total_amount?: string | null,
+      product_name?: string | null,
+      line_items?: {
+        uid?: string | null,
+        title?: string | null,
+        description?: string | null,
+        quantity?: number | null,
+        quantity_delta?: number | null | null,
+        unit_price?: string | null,
+        period_range_start?: string | null,
+        period_range_end?: string | null,
+        amount?: string | null,
+        line_references?: string | null,
+        pricing_details_index?: number | null | null,
+        pricing_details?: {
+          label?: string | null,
+          amount?: string | null
+        }[] | null,
+        tax_code?: string | null | null,
+        tax_amount?: string | null,
+        product_id?: number | null,
+        product_price_point_id?: number | null | null,
+        price_point_id?: number | null | null,
+        component_id?: number | null | null,
+        billing_schedule_item_id?: number | null | null,
+        custom_item?: boolean | null | null
+      }[] | null
+    } | {
+      subscription_group?: {
+        payer_id?: number | null,
+        payer_reference?: string | null,
+        payment_profile_id?: number | null,
+        payment_collection_method?: string | null,
+        payer_attributes?: {
+          first_name?: string | null,
+          last_name?: string | null,
+          email?: string | null,
+          cc_emails?: string | null,
+          organization?: string | null,
+          reference?: string | null,
+          address?: string | null,
+          address_2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          zip?: string | null,
+          country?: string | null,
+          phone?: string | null,
+          locale?: string | null,
+          vat_number?: string | null,
+          tax_exempt?: boolean | null,
+          tax_exempt_reason?: string | null,
+          metafields?: Record<string, string> | null
+        } | null,
+        credit_card_attributes?: {
+          chargify_token?: string | null,
+          vault_token?: string | null,
+          current_vault?: string | null,
+          gateway_handle?: string | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          billing_address?: string | null,
+          billing_address_2?: string | null,
+          billing_city?: string | null,
+          billing_state?: string | null,
+          billing_zip?: string | null,
+          billing_country?: string | null,
+          full_number?: string | number | null,
+          expiration_month?: string | number | null,
+          expiration_year?: string | number | null,
+          last_four?: string | null,
+          card_type?: string | null,
+          customer_vault_token?: string | null,
+          cvv?: string | null,
+          payment_type?: string | null
+        } | null,
+        bank_account_attributes?: {
+          bank_name?: string | null,
+          bank_account_number?: string | null,
+          bank_routing_number?: string | null,
+          bank_iban?: string | null,
+          bank_branch_code?: string | null,
+          bank_account_type?: string | null,
+          bank_account_holder_type?: string | null,
+          payment_type?: string | null,
+          billing_address?: string | null,
+          billing_city?: string | null,
+          billing_state?: string | null,
+          billing_zip?: string | null,
+          billing_country?: string | null,
+          chargify_token?: string | null,
+          current_vault?: string | null,
+          gateway_handle?: string | null
+        } | null,
+        subscriptions?: {
+          product_handle?: string | null,
+          product_id?: number | null,
+          product_price_point_id?: number | null,
+          product_price_point_handle?: string | null,
+          offer_id?: number | null,
+          reference?: string | null,
+          customer_id?: number | null,
+          customer_reference?: string | null,
+          primary?: boolean | null,
+          currency?: string | null,
+          coupon_codes?: string[] | null,
+          components?: {
+            component_id?: string | number | null,
+            allocated_quantity?: string | number | null,
+            unit_balance?: string | number | null,
+            price_point_id?: string | number | null,
+            custom_price?: {
+              pricing_scheme?: string | null,
+              prices?: {
+                starting_quantity?: number | string | null,
+                ending_quantity?: number | string | null | null,
+                unit_price?: number | string | null
+              }[] | null,
+              overage_pricing?: {
+                tax_included?: boolean | null,
+                pricing_scheme?: string | null,
+                interval?: number | null,
+                interval_unit?: string | null | null,
+                list_price_point_id?: number | null | null,
+                use_default_list_price?: boolean | null,
+                prices?: {
+                  starting_quantity?: number | string | null,
+                  ending_quantity?: number | string | null | null,
+                  unit_price?: number | string | null
+                }[] | null,
+                renew_prepaid_allocation?: boolean | null,
+                rollover_prepaid_remainder?: boolean | null,
+                expiration_interval?: number | null | null,
+                expiration_interval_unit?: string | null | null,
+                segments?: {
+                  segment_property_1_value?: string | number | null,
+                  segment_property_2_value?: string | number | null,
+                  segment_property_3_value?: string | number | null,
+                  segment_property_4_value?: string | number | null,
+                  segment_property_5_value?: string | number | null,
+                  segment_property_6_value?: string | number | null,
+                  segment_property_7_value?: string | number | null,
+                  segment_property_8_value?: string | number | null,
+                  segment_property_9_value?: string | number | null,
+                  segment_property_10_value?: string | number | null,
+                  pricing_scheme?: string | null,
+                  prices?: {
+                    starting_quantity?: number | null,
+                    ending_quantity?: number | null,
+                    unit_price?: string | number | null
+                  }[] | null
+                }[] | null
+              }[] | null
+            } | null
+          }[] | null,
+          custom_price?: {
+            name?: string | null,
+            handle?: string | null,
+            price_in_cents?: string | number | null,
+            interval?: string | number | null,
+            interval_unit?: string | null | null,
+            trial_price_in_cents?: string | number | null,
+            trial_interval?: string | number | null,
+            trial_interval_unit?: string | null,
+            trial_type?: string | null | null,
+            initial_charge_in_cents?: string | number | null,
+            initial_charge_after_trial?: boolean | null,
+            expiration_interval?: string | number | null,
+            expiration_interval_unit?: string | null | null,
+            tax_included?: boolean | null,
+            list_price_point_id?: number | null | null,
+            use_default_list_price?: boolean | null
+          } | null,
+          calendar_billing?: {
+            snap_day?: number | string | null,
+            calendar_billing_first_charge?: string | null
+          } | null,
+          metafields?: Record<string, string> | null
+        }[] | null
+      } | null,
+      customer?: {
+        first_name?: string | null,
+        last_name?: string | null,
+        email?: string | null,
+        cc_emails?: string | null | null,
+        organization?: string | null | null,
+        reference?: string | null | null,
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        address?: string | null | null,
+        address_2?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        state_name?: string | null | null,
+        zip?: string | null | null,
+        country?: string | null | null,
+        country_name?: string | null | null,
+        phone?: string | null | null,
+        verified?: boolean | null | null,
+        portal_customer_created_at?: string | null | null,
+        portal_invite_last_sent_at?: string | null | null,
+        portal_invite_last_accepted_at?: string | null | null,
+        tax_exempt?: boolean | null,
+        surcharging?: boolean | null,
+        vat_number?: string | null | null,
+        vat_country?: string | null | null,
+        entity_identifier_kind?: string | null | null,
+        entity_identifier_value?: string | null | null,
+        parent_id?: number | null | null,
+        locale?: string | null | null,
+        default_subscription_group_uid?: string | null | null,
+        salesforce_id?: string | null | null,
+        tax_exempt_reason?: string | null | null,
+        default_auto_renewal_profile_id?: number | null | null,
+        maxioid?: string | null | null,
+        branding_theme_id?: number | null | null,
+        electronic_address_kind?: string | null | null,
+        electronic_address_value?: string | null | null,
+        autopay_enrollment?: string | null | null
+      } | null | null
+    } | {
+      reason?: string | null,
+      service_credit_account_balance_in_cents?: number | null,
+      service_credit_balance_change_in_cents?: number | null,
+      currency_code?: string | null,
+      at_time?: string | null
+    } | {
+      reason?: string | null,
+      prepayment_account_balance_in_cents?: number | null,
+      prepayment_balance_change_in_cents?: number | null,
+      currency_code?: string | null
+    } | {
+      previous_value?: string | null,
+      current_value?: string | null
+    } | {
+      item_id?: number | null,
+      item_type?: string | null,
+      item_handle?: string | null,
+      item_name?: string | null,
+      previous_price_point?: {
+        id?: number | null,
+        handle?: string | null,
+        name?: string | null
+      } | null,
+      current_price_point?: {
+        id?: number | null,
+        handle?: string | null,
+        name?: string | null
+      } | null
+    } | {
+      event_type?: string | null,
+      metafield_name?: string | null,
+      metafield_id?: number | null,
+      old_value?: string | null | null,
+      new_value?: string | null | null,
+      resource_type?: string | null,
+      resource_id?: number | null
+    } | {
+      payment_profile?: {
+        id?: number | null,
+        vault_token?: string | null,
+        gateway_handle?: string | null | null,
+        customer_vault_token?: string | null | null
+      } | null,
+      gateway_customer_id?: number | null | null
+    } | {
+      errors?: string | null,
+      payment_profile_params?: {
+        first_name?: string | null,
+        last_name?: string | null,
+        card_type?: string | null
+      } | null
+    } | null | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForSubscription
+
+`events.listForSubscription`
+
+Lists events for a subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.maxio.api.events.listForSubscription({ subscriptionId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `since_id` | `number` | No | — |
+| `max_id` | `number` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `filter` | `(payment_success \| payment_failure \| signup_success \| signup_failure \| delayed_signup_creation_success \| delayed_signup_creation_failure \| billing_date_change \| expiration_date_change \| renewal_success \| renewal_failure \| subscription_state_change \| subscription_product_change \| subscription_product_change_scheduled \| pending_cancellation_change \| expiring_card \| customer_update \| customer_create \| customer_delete \| component_allocation_change \| metered_usage \| prepaid_usage \| upgrade_downgrade_success \| upgrade_downgrade_failure \| statement_closed \| statement_settled \| subscription_card_update \| subscription_group_card_update \| subscription_bank_account_update \| refund_success \| refund_failure \| upcoming_renewal_notice \| trial_end_notice \| dunning_step_reached \| invoice_issued \| invoice_pending \| prepaid_subscription_balance_changed \| subscription_group_signup_success \| subscription_group_signup_failure \| direct_debit_payment_paid_out \| direct_debit_payment_rejected \| direct_debit_payment_pending \| pending_payment_created \| pending_payment_failed \| pending_payment_completed \| proforma_invoice_issued \| subscription_prepayment_account_balance_changed \| subscription_service_credit_account_balance_changed \| custom_field_value_change \| item_price_point_changed \| renewal_success_recreated \| renewal_failure_recreated \| payment_success_recreated \| payment_failure_recreated \| subscription_deletion \| subscription_group_bank_account_update \| subscription_paypal_account_update \| subscription_group_paypal_account_update \| subscription_customer_change \| account_transaction_changed \| go_cardless_payment_paid_out \| go_cardless_payment_rejected \| go_cardless_payment_pending \| stripe_direct_debit_payment_paid_out \| stripe_direct_debit_payment_rejected \| stripe_direct_debit_payment_pending \| maxio_payments_direct_debit_payment_paid_out \| maxio_payments_direct_debit_payment_rejected \| maxio_payments_direct_debit_payment_pending \| invoice_in_collections_canceled \| subscription_added_to_group \| subscription_removed_from_group \| chargeback_opened \| chargeback_lost \| chargeback_accepted \| chargeback_closed \| chargeback_won \| payment_collection_method_changed \| component_billing_date_changed \| chjs_tokenization_failure \| chjs_tokenization_success \| subscription_term_renewal_scheduled \| subscription_term_renewal_pending \| subscription_term_renewal_activated \| subscription_term_renewal_removed)[]` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  event?: {
+    id?: number | null,
+    key?: string | null,
+    message?: string | null,
+    subscription_id?: number | null | null,
+    customer_id?: number | null | null,
+    created_at?: string | null,
+    event_specific_data?: {
+      previous_product_id?: number | null,
+      new_product_id?: number | null,
+      previous_product_price_point_id?: number | null | null,
+      new_product_price_point_id?: number | null | null,
+      effective_at?: string | null | null
+    } | {
+      previous_subscription_state?: string | null,
+      new_subscription_state?: string | null
+    } | {
+      product_id?: number | null,
+      account_transaction_id?: number | null
+    } | {
+      refund_id?: number | null,
+      gateway_transaction_id?: number | null,
+      product_id?: number | null
+    } | {
+      previous_allocation?: number | null,
+      new_allocation?: number | null,
+      component_id?: number | null,
+      component_handle?: string | null,
+      memo?: string | null,
+      allocation_id?: number | null,
+      allocated_quantity?: number | string | null
+    } | {
+      previous_unit_balance?: string | null,
+      new_unit_balance?: number | string | null,
+      usage_quantity?: number | null,
+      component_id?: number | null,
+      component_handle?: string | null,
+      memo?: string | null
+    } | {
+      previous_unit_balance?: string | null,
+      previous_overage_unit_balance?: string | null,
+      new_unit_balance?: number | string | null,
+      new_overage_unit_balance?: number | string | null,
+      usage_quantity?: number | null,
+      overage_usage_quantity?: number | null,
+      component_id?: number | null,
+      component_handle?: string | null,
+      memo?: string | null,
+      allocation_details?: {
+        allocation_id?: number | null,
+        charge_id?: number | null,
+        usage_quantity?: number | null
+      }[] | null
+    } | {
+      dunner?: {
+        state?: string | null,
+        subscription_id?: number | null,
+        revenue_at_risk_in_cents?: number | null,
+        created_at?: string | null,
+        attempts?: number | null,
+        last_attempted_at?: string | null
+      } | null,
+      current_step?: {
+        day_threshold?: number | null,
+        action?: string | null,
+        email_body?: string | null | null,
+        email_subject?: string | null | null,
+        send_email?: boolean | null,
+        send_bcc_email?: boolean | null,
+        send_sms?: boolean | null,
+        sms_body?: string | null | null
+      } | null,
+      next_step?: {
+        day_threshold?: number | null,
+        action?: string | null,
+        email_body?: string | null | null,
+        email_subject?: string | null | null,
+        send_email?: boolean | null,
+        send_bcc_email?: boolean | null,
+        send_sms?: boolean | null,
+        sms_body?: string | null | null
+      } | null
+    } | {
+      uid?: string | null,
+      number?: string | null,
+      role?: string | null,
+      due_date?: string | null | null,
+      issue_date?: string | null,
+      paid_date?: string | null,
+      due_amount?: string | null,
+      paid_amount?: string | null,
+      tax_amount?: string | null,
+      refund_amount?: string | null,
+      total_amount?: string | null,
+      status_amount?: string | null,
+      product_name?: string | null,
+      consolidation_level?: string | null,
+      line_items?: {
+        uid?: string | null,
+        title?: string | null,
+        description?: string | null,
+        quantity?: number | null,
+        quantity_delta?: number | null | null,
+        unit_price?: string | null,
+        period_range_start?: string | null,
+        period_range_end?: string | null,
+        amount?: string | null,
+        line_references?: string | null,
+        pricing_details_index?: number | null | null,
+        pricing_details?: {
+          label?: string | null,
+          amount?: string | null
+        }[] | null,
+        tax_code?: string | null | null,
+        tax_amount?: string | null,
+        product_id?: number | null,
+        product_price_point_id?: number | null | null,
+        price_point_id?: number | null | null,
+        component_id?: number | null | null,
+        billing_schedule_item_id?: number | null | null,
+        custom_item?: boolean | null | null
+      }[] | null
+    } | {
+      cancellation_state?: string | null,
+      cancels_at?: string | null
+    } | {
+      reason?: string | null,
+      current_account_balance_in_cents?: number | null,
+      prepayment_account_balance_in_cents?: number | null,
+      current_usage_amount_in_cents?: number | null
+    } | {
+      uid?: string | null,
+      number?: string | null,
+      role?: string | null,
+      delivery_date?: string | null,
+      created_at?: string | null,
+      due_amount?: string | null,
+      paid_amount?: string | null,
+      tax_amount?: string | null,
+      total_amount?: string | null,
+      product_name?: string | null,
+      line_items?: {
+        uid?: string | null,
+        title?: string | null,
+        description?: string | null,
+        quantity?: number | null,
+        quantity_delta?: number | null | null,
+        unit_price?: string | null,
+        period_range_start?: string | null,
+        period_range_end?: string | null,
+        amount?: string | null,
+        line_references?: string | null,
+        pricing_details_index?: number | null | null,
+        pricing_details?: {
+          label?: string | null,
+          amount?: string | null
+        }[] | null,
+        tax_code?: string | null | null,
+        tax_amount?: string | null,
+        product_id?: number | null,
+        product_price_point_id?: number | null | null,
+        price_point_id?: number | null | null,
+        component_id?: number | null | null,
+        billing_schedule_item_id?: number | null | null,
+        custom_item?: boolean | null | null
+      }[] | null
+    } | {
+      subscription_group?: {
+        payer_id?: number | null,
+        payer_reference?: string | null,
+        payment_profile_id?: number | null,
+        payment_collection_method?: string | null,
+        payer_attributes?: {
+          first_name?: string | null,
+          last_name?: string | null,
+          email?: string | null,
+          cc_emails?: string | null,
+          organization?: string | null,
+          reference?: string | null,
+          address?: string | null,
+          address_2?: string | null,
+          city?: string | null,
+          state?: string | null,
+          zip?: string | null,
+          country?: string | null,
+          phone?: string | null,
+          locale?: string | null,
+          vat_number?: string | null,
+          tax_exempt?: boolean | null,
+          tax_exempt_reason?: string | null,
+          metafields?: Record<string, string> | null
+        } | null,
+        credit_card_attributes?: {
+          chargify_token?: string | null,
+          vault_token?: string | null,
+          current_vault?: string | null,
+          gateway_handle?: string | null,
+          first_name?: string | null,
+          last_name?: string | null,
+          billing_address?: string | null,
+          billing_address_2?: string | null,
+          billing_city?: string | null,
+          billing_state?: string | null,
+          billing_zip?: string | null,
+          billing_country?: string | null,
+          full_number?: string | number | null,
+          expiration_month?: string | number | null,
+          expiration_year?: string | number | null,
+          last_four?: string | null,
+          card_type?: string | null,
+          customer_vault_token?: string | null,
+          cvv?: string | null,
+          payment_type?: string | null
+        } | null,
+        bank_account_attributes?: {
+          bank_name?: string | null,
+          bank_account_number?: string | null,
+          bank_routing_number?: string | null,
+          bank_iban?: string | null,
+          bank_branch_code?: string | null,
+          bank_account_type?: string | null,
+          bank_account_holder_type?: string | null,
+          payment_type?: string | null,
+          billing_address?: string | null,
+          billing_city?: string | null,
+          billing_state?: string | null,
+          billing_zip?: string | null,
+          billing_country?: string | null,
+          chargify_token?: string | null,
+          current_vault?: string | null,
+          gateway_handle?: string | null
+        } | null,
+        subscriptions?: {
+          product_handle?: string | null,
+          product_id?: number | null,
+          product_price_point_id?: number | null,
+          product_price_point_handle?: string | null,
+          offer_id?: number | null,
+          reference?: string | null,
+          customer_id?: number | null,
+          customer_reference?: string | null,
+          primary?: boolean | null,
+          currency?: string | null,
+          coupon_codes?: string[] | null,
+          components?: {
+            component_id?: string | number | null,
+            allocated_quantity?: string | number | null,
+            unit_balance?: string | number | null,
+            price_point_id?: string | number | null,
+            custom_price?: {
+              pricing_scheme?: string | null,
+              prices?: {
+                starting_quantity?: number | string | null,
+                ending_quantity?: number | string | null | null,
+                unit_price?: number | string | null
+              }[] | null,
+              overage_pricing?: {
+                tax_included?: boolean | null,
+                pricing_scheme?: string | null,
+                interval?: number | null,
+                interval_unit?: string | null | null,
+                list_price_point_id?: number | null | null,
+                use_default_list_price?: boolean | null,
+                prices?: {
+                  starting_quantity?: number | string | null,
+                  ending_quantity?: number | string | null | null,
+                  unit_price?: number | string | null
+                }[] | null,
+                renew_prepaid_allocation?: boolean | null,
+                rollover_prepaid_remainder?: boolean | null,
+                expiration_interval?: number | null | null,
+                expiration_interval_unit?: string | null | null,
+                segments?: {
+                  segment_property_1_value?: string | number | null,
+                  segment_property_2_value?: string | number | null,
+                  segment_property_3_value?: string | number | null,
+                  segment_property_4_value?: string | number | null,
+                  segment_property_5_value?: string | number | null,
+                  segment_property_6_value?: string | number | null,
+                  segment_property_7_value?: string | number | null,
+                  segment_property_8_value?: string | number | null,
+                  segment_property_9_value?: string | number | null,
+                  segment_property_10_value?: string | number | null,
+                  pricing_scheme?: string | null,
+                  prices?: {
+                    starting_quantity?: number | null,
+                    ending_quantity?: number | null,
+                    unit_price?: string | number | null
+                  }[] | null
+                }[] | null
+              }[] | null
+            } | null
+          }[] | null,
+          custom_price?: {
+            name?: string | null,
+            handle?: string | null,
+            price_in_cents?: string | number | null,
+            interval?: string | number | null,
+            interval_unit?: string | null | null,
+            trial_price_in_cents?: string | number | null,
+            trial_interval?: string | number | null,
+            trial_interval_unit?: string | null,
+            trial_type?: string | null | null,
+            initial_charge_in_cents?: string | number | null,
+            initial_charge_after_trial?: boolean | null,
+            expiration_interval?: string | number | null,
+            expiration_interval_unit?: string | null | null,
+            tax_included?: boolean | null,
+            list_price_point_id?: number | null | null,
+            use_default_list_price?: boolean | null
+          } | null,
+          calendar_billing?: {
+            snap_day?: number | string | null,
+            calendar_billing_first_charge?: string | null
+          } | null,
+          metafields?: Record<string, string> | null
+        }[] | null
+      } | null,
+      customer?: {
+        first_name?: string | null,
+        last_name?: string | null,
+        email?: string | null,
+        cc_emails?: string | null | null,
+        organization?: string | null | null,
+        reference?: string | null | null,
+        id?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        address?: string | null | null,
+        address_2?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        state_name?: string | null | null,
+        zip?: string | null | null,
+        country?: string | null | null,
+        country_name?: string | null | null,
+        phone?: string | null | null,
+        verified?: boolean | null | null,
+        portal_customer_created_at?: string | null | null,
+        portal_invite_last_sent_at?: string | null | null,
+        portal_invite_last_accepted_at?: string | null | null,
+        tax_exempt?: boolean | null,
+        surcharging?: boolean | null,
+        vat_number?: string | null | null,
+        vat_country?: string | null | null,
+        entity_identifier_kind?: string | null | null,
+        entity_identifier_value?: string | null | null,
+        parent_id?: number | null | null,
+        locale?: string | null | null,
+        default_subscription_group_uid?: string | null | null,
+        salesforce_id?: string | null | null,
+        tax_exempt_reason?: string | null | null,
+        default_auto_renewal_profile_id?: number | null | null,
+        maxioid?: string | null | null,
+        branding_theme_id?: number | null | null,
+        electronic_address_kind?: string | null | null,
+        electronic_address_value?: string | null | null,
+        autopay_enrollment?: string | null | null
+      } | null | null
+    } | {
+      reason?: string | null,
+      service_credit_account_balance_in_cents?: number | null,
+      service_credit_balance_change_in_cents?: number | null,
+      currency_code?: string | null,
+      at_time?: string | null
+    } | {
+      reason?: string | null,
+      prepayment_account_balance_in_cents?: number | null,
+      prepayment_balance_change_in_cents?: number | null,
+      currency_code?: string | null
+    } | {
+      previous_value?: string | null,
+      current_value?: string | null
+    } | {
+      item_id?: number | null,
+      item_type?: string | null,
+      item_handle?: string | null,
+      item_name?: string | null,
+      previous_price_point?: {
+        id?: number | null,
+        handle?: string | null,
+        name?: string | null
+      } | null,
+      current_price_point?: {
+        id?: number | null,
+        handle?: string | null,
+        name?: string | null
+      } | null
+    } | {
+      event_type?: string | null,
+      metafield_name?: string | null,
+      metafield_id?: number | null,
+      old_value?: string | null | null,
+      new_value?: string | null | null,
+      resource_type?: string | null,
+      resource_id?: number | null
+    } | {
+      payment_profile?: {
+        id?: number | null,
+        vault_token?: string | null,
+        gateway_handle?: string | null | null,
+        customer_vault_token?: string | null | null
+      } | null,
+      gateway_customer_id?: number | null | null
+    } | {
+      errors?: string | null,
+      payment_profile_params?: {
+        first_name?: string | null,
+        last_name?: string | null,
+        card_type?: string | null
+      } | null
+    } | null | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

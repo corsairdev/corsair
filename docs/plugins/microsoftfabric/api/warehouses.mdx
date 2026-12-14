@@ -1,0 +1,1676 @@
+---
+title: "Microsoft Fabric API: Warehouses"
+sidebarTitle: "Warehouses"
+description: "Microsoft Fabric API reference for Warehouses: 19 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`warehouses.create`
+
+Creates a warehouse in the specified workspace. To create a warehouse with a public definition, see Warehouse definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'Warehouse 1', description: 'A warehouse description.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | Yes | The warehouse display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The warehouse description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder ID. If not specified or null, the warehouse is created with the workspace as its folder. |
+| `creationPayload` | `object` | No | Warehouse item payload |
+| `definition` | `object` | No | The warehouse public definition object. Refer to this article for more details on the structure of the warehouse definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="creationPayload full type">
+
+```text
+{
+  collationType: Latin1_General_100_BIN2_UTF8 | Latin1_General_100_CI_AS_KS_WS_SC_UTF8
+}
+```
+</Accordion>
+
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    connectionString?: string | null,
+    createdDate?: string | null,
+    lastUpdatedTime?: string | null,
+    collationType?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createRestorePoint
+
+`warehouses.createRestorePoint`
+
+Creates a restore point for a warehouse at the current timestamp.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.createRestorePoint({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	warehouseId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'Restore point 1',
+	description: 'Restore point 1 description.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `displayName` | `string` | No | The restore point name. Maximum length is 128 characters. |
+| `description` | `string` | No | The restore point description. Maximum length is 512 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  creationMode?: string | null,
+  creationDetails?: {
+    eventDateTime?: string | null,
+    eventInitiator?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`warehouses.delete`
+
+Deletes the specified warehouse.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', warehouseId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `hardDelete` | `boolean` | No | Specifies whether to perform a hard delete. When set to `true`, the item is permanently deleted and cannot be recovered. When set to `false` or not specified, the item is soft-deleted if the item type supports it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRestorePoint
+
+`warehouses.deleteRestorePoint`
+
+Deletes a restore point specified for a warehouse.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.deleteRestorePoint({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', warehouseId: '5b218778-e7a5-4d73-8187-f10824047715', restorePointId: '1726617378000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `restorePointId` | `string` | Yes | The restore point ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`warehouses.get`
+
+Returns properties of the specified warehouse.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', warehouseId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    connectionString?: string | null,
+    createdDate?: string | null,
+    lastUpdatedTime?: string | null,
+    collationType?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConnectionString
+
+`warehouses.getConnectionString`
+
+Returns the SQL connection string of the specified warehouse.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.getConnectionString({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', warehouseId: '5b218778-e7a5-4d73-8187-f10824047715', guestTenantId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `guestTenantId` | `string` | No | The guest tenant ID if the end user's tenant is different from the warehouse tenant. |
+| `privateLinkType` | `None \| Workspace` | No | Indicates the type of private link this connection string uses. Additional `privateLinkType` types may be added over time. None: No private link (default); Workspace: Workspace private Link. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  connectionString?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefinition
+
+`warehouses.getDefinition`
+
+Returns the specified warehouse public definition. When you get a warehouse's public definition, the sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.getDefinition({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', warehouseId: '5b218778-e7a5-4d73-8187-f10824047715', format: 'dacpac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `format` | `dacpac \| sqlproj` | No | The format of the warehouse public definition. Supported formats: `dacpac` and `sqlproj`. If no format is provided, `sqlproj` is used. Additional warehouse definition formats may be added over time. dacpac: The warehouse definition in DACPAC format; sqlproj: The warehouse definition in SQL project format. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRestorePoint
+
+`warehouses.getRestorePoint`
+
+Returns the properties of a restore point specified for a warehouse.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.getRestorePoint({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', warehouseId: '5b218778-e7a5-4d73-8187-f10824047715', restorePointId: '1726617378000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `restorePointId` | `string` | Yes | The restore point ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  creationMode?: string | null,
+  creationDetails?: {
+    eventDateTime?: string | null,
+    eventInitiator?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSqlAuditSettings
+
+`warehouses.getSqlAuditSettings`
+
+Returns the settings associated with the warehouse.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.getSqlAuditSettings({ workspaceId: 'a97f3e88-9f0a-4183-b1d9-31e6eb00e778', itemId: '70bcc992-a346-4f21-afe5-8b9ed1596a2b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  state?: string | null,
+  retentionDays?: number | null,
+  auditActionsAndGroups?: string[] | null,
+  predicateExpression?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSqlPoolsConfiguration
+
+`warehouses.getSqlPoolsConfiguration`
+
+Gets the SQL Pools configuration in the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.getSqlPoolsConfiguration({ workspaceId: 'a97f3e88-9f0a-4183-b1d9-31e6eb00e778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customSQLPoolsEnabled?: boolean | null,
+  customSQLPools?: {
+    name?: string | null,
+    isDefault?: boolean | null,
+    maxResourcePercentage?: number | null,
+    optimizeForReads?: boolean | null,
+    classifier?: {
+      type?: string | null,
+      value?: string[] | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`warehouses.list`
+
+Returns a list of warehouses from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null,
+    properties?: {
+      connectionString?: string | null,
+      createdDate?: string | null,
+      lastUpdatedTime?: string | null,
+      collationType?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRestorePoints
+
+`warehouses.listRestorePoints`
+
+Returns all restore points for a warehouse.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.listRestorePoints({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', warehouseId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    creationMode?: string | null,
+    creationDetails?: {
+      eventDateTime?: string | null,
+      eventInitiator?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: {
+            id?: string | null,
+            displayName?: string | null,
+            type?: string & string | null,
+            userDetails?: {
+              userPrincipalName?: string | null
+            } | null
+          } | {
+            id?: string | null,
+            displayName?: string | null,
+            type?: string & string | null,
+            servicePrincipalDetails?: {
+              aadAppId?: string | null
+            } | null
+          } | {
+            id?: string | null,
+            displayName?: string | null,
+            type?: string & string | null,
+            groupDetails?: {
+              groupType?: string | null
+            } | null
+          } | {
+            id?: string | null,
+            displayName?: string | null,
+            type?: string & string | null,
+            servicePrincipalProfileDetails?: {
+              parentPrincipal?: (recursive) | null
+            } | null
+          } | {
+            id?: string | null,
+            displayName?: string | null,
+            type?: string & string | null
+          } | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreToRestorePoint
+
+`warehouses.restoreToRestorePoint`
+
+Restores a warehouse in-place to the restore point specified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.restoreToRestorePoint({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', warehouseId: '5b218778-e7a5-4d73-8187-f10824047715', restorePointId: '1726617378000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `restorePointId` | `string` | Yes | The restore point ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setAuditActionsAndGroups
+
+`warehouses.setAuditActionsAndGroups`
+
+Update the audit actions and groups for this warehouse.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.setAuditActionsAndGroups({
+	workspaceId: 'a97f3e88-9f0a-4183-b1d9-31e6eb00e778',
+	itemId: '70bcc992-a346-4f21-afe5-8b9ed1596a2b',
+	body: ['SUCCESSFUL_DATABASE_AUTHENTICATION_GROUP', 'FAILED_DATABASE_AUTHENTICATION_GROUP', 'BATCH_COMPLETED_GROUP'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`warehouses.update`
+
+Updates the properties of the specified warehouse.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	warehouseId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'Warehouse\'s New name',
+	description: 'A new description for warehouse.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `displayName` | `string` | No | The warehouse display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The warehouse description. Maximum length is 256 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    connectionString?: string | null,
+    createdDate?: string | null,
+    lastUpdatedTime?: string | null,
+    collationType?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefinition
+
+`warehouses.updateDefinition`
+
+Overrides the definition for the specified warehouse. Updating the warehouse's definition does not affect its sensitivity label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	warehouseId: '5b218778-e7a5-4d73-8187-f10824047715',
+	updateMetadata: true,
+	definition: {
+		format: 'dacpac',
+		parts: [{ path: 'definition.dacpac', payload: 'UEsDBBQAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAGRlZmluaXRpb24uZGFjcGFj', payloadType: 'InlineBase64' }, { path: '.platform', payload: 'ewogICIkc2NoZW1hIjogImh0dHBzOi8vZGV2ZWxvcGVyLm1pY3Jvc29mdC5jb20vanNvbi1zY2hlbWFzL2ZhYnJpYy9naXRJbnRlZ3JhdGlvbi9wbGF0Zm9ybVByb3BlcnRpZXMvMi4wLjAvc2NoZW1hLmpzb24iLAogICJtZXRhZGF0YSI6IHsKICAgICJ0eXBlIjogIldhcmVob3VzZSIsCiAgICAiZGlzcGxheU5hbWUiOiAiV2FyZWhvdXNlXzEiCiAgfSwKICAiY29uZmlnIjogewogICAgInZlcnNpb24iOiAiMi4wIiwKICAgICJsb2dpY2FsSWQiOiAiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwIgogIH0KfQ==', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `updateMetadata` | `boolean` | No | When set to `true` and the `.platform` file is provided as part of the definition, the item's metadata is updated using the metadata in the `.platform` file. |
+| `definition` | `object` | Yes | The warehouse public definition object. Refer to this article for more details on the structure of the warehouse definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: string,
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRestorePoint
+
+`warehouses.updateRestorePoint`
+
+Updates an existing restore point by renaming the name or description of it.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.updateRestorePoint({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	warehouseId: '5b218778-e7a5-4d73-8187-f10824047715',
+	restorePointId: '1726617378000',
+	displayName: 'Restore point 3',
+	description: 'Restore point 3 description.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `warehouseId` | `string` | Yes | The warehouse ID. |
+| `restorePointId` | `string` | Yes | The restore point ID. |
+| `displayName` | `string` | No | The restore point name. Maximum length is 128 characters. |
+| `description` | `string` | No | The restore point description. Maximum length is 512 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  creationMode?: string | null,
+  creationDetails?: {
+    eventDateTime?: string | null,
+    eventInitiator?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSqlAuditSettings
+
+`warehouses.updateSqlAuditSettings`
+
+Update settings associated with the warehouse.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.updateSqlAuditSettings({
+	workspaceId: 'a97f3e88-9f0a-4183-b1d9-31e6eb00e778',
+	itemId: '70bcc992-a346-4f21-afe5-8b9ed1596a2b',
+	state: 'Enabled',
+	retentionDays: 10,
+	predicateExpression: 'NOT statement LIKE \'SELECT %\'',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `state` | `Enabled \| Disabled` | No | Audit settings state. Additional AuditSettingsState may be added over time. Enabled: Enable the SQL audit; Disabled: Disable the SQL audit. |
+| `retentionDays` | `number` | No | Retention days. |
+| `predicateExpression` | `string` | No | The predicate expression that determines whether an audit event is processed. Specify only the `<predicate_expression>` value; don't include the `WHERE` keyword. The expression uses the following syntax from CREATE SERVER AUDIT (Transact-SQL) (https://learn.microsoft.com/sql/t-sql/statements/create-server-audit-transact-sql?view=sql-server-ver17):<br /><br />```syntaxsql<br /><predicate_expression> ::=<br />    { [ NOT ] <predicate_factor><br />    [ { AND \| OR } [ NOT ] { <predicate_factor> } ] [ ,... n ] }<br /><br /><predicate_factor> ::=<br />    event_field_name { = \| < > \| != \| > \| >= \| < \| <= \| LIKE }<br />    { number \| 'string' }<br />```<br /><br />Event field names correspond to the audit record columns documented in sys.fn_get_audit_file (Transact-SQL) (https://learn.microsoft.com/sql/relational-databases/system-functions/sys-fn-get-audit-file-transact-sql?view=sql-server-ver17&tabs=sqlserver). All documented fields can be used except `file_name`, `audit_file_offset`, and `event_time`. Although `action_id` and `class_type` are returned as strings, they can only be compared with numeric values in a predicate. String comparisons don't perform implicit type conversion. The maximum expression length is 3,000 characters. When SQL auditing is enabled for the first time, omitting this property applies no predicate. On subsequent updates, omitting this property leaves the existing predicate unchanged. Specify an empty string to remove the existing predicate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  state?: string | null,
+  retentionDays?: number | null,
+  auditActionsAndGroups?: string[] | null,
+  predicateExpression?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSqlPoolsConfiguration
+
+`warehouses.updateSqlPoolsConfiguration`
+
+Updates the SQL Pools configuration in the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.warehouses.updateSqlPoolsConfiguration({
+	workspaceId: 'a97f3e88-9f0a-4183-b1d9-31e6eb00e778',
+	customSQLPoolsEnabled: true,
+	customSQLPools: [{
+		name: 'ETL',
+		isDefault: false,
+		maxResourcePercentage: 20,
+		optimizeForReads: false,
+		classifier: {
+			type: 'Application Name',
+			value: ['ETL', 'Load', 'Pipeline'],
+		},
+	}, {
+		name: 'Reporting',
+		isDefault: false,
+		maxResourcePercentage: 30,
+		optimizeForReads: true,
+		classifier: {
+			type: 'Application Name',
+			value: ['Reports'],
+		},
+	}, {
+		name: 'Adhoc',
+		isDefault: true,
+		optimizeForReads: false,
+		maxResourcePercentage: 50,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `customSQLPoolsEnabled` | `boolean` | No | Indicates whether the SQL pools configuration is enabled. When set to false, the configuration is disabled but preserved. Re-enabling it restores the previously saved configuration. |
+| `customSQLPools` | `object[]` | No | A list of SQL pool elements. In update requests, you must explicitly specify the name of the pools to retain. Any SQL pool not included in the update request will be deleted. |
+
+<AccordionGroup>
+<Accordion title="customSQLPools full type">
+
+```text
+{
+  name?: string,
+  isDefault?: boolean,
+  maxResourcePercentage?: number,
+  optimizeForReads?: boolean,
+  classifier?: {
+    type: Application Name | Application Name Regex | Statement Type,
+    value: string[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

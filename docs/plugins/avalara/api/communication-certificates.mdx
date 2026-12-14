@@ -1,0 +1,155 @@
+---
+title: "Avalara API: Communication Certificates"
+sidebarTitle: "Communication Certificates"
+description: "Avalara API reference for Communication Certificates: 2 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`communicationCertificates.get`
+
+Retrieve a single communication certificate. Needs one of these Avalara subscriptions: ECMPremiumComms, ECMProComms.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.communicationCertificates.get({ companyId: 1, certificateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID number of the company to search |
+| `certificateId` | `number` | Yes | The ID number of the certificate to search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Certificate Id |
+| `effectiveDate` | `string \| null` | No | Certificate effective date |
+| `expirationDate` | `string \| null` | No | Certificate expiration date |
+| `exemptionReason` | `string \| null` | No | Certificate exemption reason |
+| `exemptionRegion` | `string \| null` | No | Certificate exemption region |
+| `taxNumber` | `string \| null` | No | Certificate tax number |
+| `certificateStatus` | `string \| null` | No | Certificate status |
+| `customers` | `object[] \| null` | No | Customers which have this certificate |
+| `exemptions` | `object[] \| null` | No | Tax details of this certificate |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  id?: number | null,
+  customerNumber?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exemptions full type">
+
+```text
+{
+  location?: {
+    country?: string | null,
+    state?: string | null,
+    county?: string | null,
+    city?: string | null
+  } | null,
+  exemptionDesignator?: {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  scope?: string[] | null,
+  domain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`communicationCertificates.list`
+
+List all communication certificates that can be seen by the current user. This API lists all communication certificates you are allowed to see. For more information about filtering in REST, please see the documentation at http://developer.avalara.com/avatax/filtering-in-rest/ . Needs one of these Avalara subscriptions: ECMPremiumComms, ECMProComms.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.communicationCertificates.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* EffectiveDate, ExpirationDate, TaxNumber, Exemptions |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+| `companyId` | `number` | Yes | The ID number of the company to search |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Count of records |
+| `value` | `object[] \| null` | No | Requested model list |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  effectiveDate?: string | null,
+  expirationDate?: string | null,
+  exemptionReason?: string | null,
+  exemptionRegion?: string | null,
+  taxNumber?: string | null,
+  certificateStatus?: string | null,
+  customers?: {
+    id?: number | null,
+    customerNumber?: string | null,
+    name?: string | null
+  }[] | null,
+  exemptions?: {
+    location?: {
+      country?: string | null,
+      state?: string | null,
+      county?: string | null,
+      city?: string | null
+    } | null,
+    exemptionDesignator?: {
+      id?: number | null,
+      type?: string | null,
+      name?: string | null
+    } | null,
+    scope?: string[] | null,
+    domain?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

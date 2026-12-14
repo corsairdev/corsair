@@ -1,0 +1,895 @@
+---
+title: "Slack Bot API: Files"
+sidebarTitle: "Files"
+description: "Slack Bot API reference for Files: 14 `slackbot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Slack Bot API reference](/plugins/slackbot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## commentsDelete
+
+`files.commentsDelete`
+
+Delete a comment on a file
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slackbot.api.files.commentsDelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Delete a file by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slackbot.api.files.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+
+
+
+---
+
+## download
+
+`files.download`
+
+Download a Slack file. On Corsair up to about 700 KB comes back inline as content and a larger file comes back as fileId, a Files id; without a host that keeps files the content comes back inline up to max_bytes.
+
+**Risk:** `read`
+
+```ts
+await corsair.slackbot.api.files.download({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | — |
+| `max_bytes` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `file` | `object` | No | — |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `content` | `string` | No | The file, base64-encoded. Missing when contentOmitted is set, or when a host kept a file too large to return inline (fileId). |
+| `content_type` | `string` | No | — |
+| `byte_size` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## info
+
+`files.info`
+
+Retrieve detailed information about a file
+
+**Risk:** `read`
+
+```ts
+await corsair.slackbot.api.files.info({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `file` | `object` | No | — |
+| `content` | `string` | No | — |
+| `comments` | `Record<string, any>[]` | No | — |
+| `response_metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  warnings?: string[],
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+List files in the workspace, filtered by channel, user or type
+
+**Risk:** `read`
+
+```ts
+await corsair.slackbot.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | No | — |
+| `user` | `string` | No | — |
+| `ts_from` | `number` | No | — |
+| `ts_to` | `number` | No | — |
+| `types` | `string` | No | — |
+| `show_files_hidden_by_limit` | `boolean` | No | — |
+| `team_id` | `string` | No | — |
+| `count` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `files` | `object[]` | No | — |
+| `paging` | `Record<string, any>` | No | — |
+| `response_metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  warnings?: string[],
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteAdd
+
+`files.remoteAdd`
+
+Register an externally hosted file with Slack
+
+**Risk:** `write`
+
+```ts
+await corsair.slackbot.api.files.remoteAdd({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | — |
+| `external_url` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `filetype` | `string` | No | — |
+| `indexable_file_contents` | `string` | No | — |
+| `preview_image` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteInfo
+
+`files.remoteInfo`
+
+Retrieve a remote file metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.slackbot.api.files.remoteInfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | No | — |
+| `external_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteList
+
+`files.remoteList`
+
+List remote files
+
+**Risk:** `read`
+
+```ts
+await corsair.slackbot.api.files.remoteList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | No | — |
+| `ts_from` | `number` | No | — |
+| `ts_to` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `files` | `object[]` | No | — |
+| `response_metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string,
+  warnings?: string[],
+  messages?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteRemove
+
+`files.remoteRemove`
+
+Remove a remote file
+
+**Risk:** `destructive`
+
+```ts
+await corsair.slackbot.api.files.remoteRemove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | No | — |
+| `external_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+
+
+
+---
+
+## remoteShare
+
+`files.remoteShare`
+
+Share a remote file into one or more channels
+
+**Risk:** `write`
+
+```ts
+await corsair.slackbot.api.files.remoteShare({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `string` | Yes | — |
+| `file` | `string` | No | — |
+| `external_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remoteUpdate
+
+`files.remoteUpdate`
+
+Update an existing remote file
+
+**Risk:** `write`
+
+```ts
+await corsair.slackbot.api.files.remoteUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `external_url` | `string` | No | — |
+| `title` | `string` | No | — |
+| `filetype` | `string` | No | — |
+| `indexable_file_contents` | `string` | No | — |
+| `preview_image` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokePublicUrl
+
+`files.revokePublicUrl`
+
+Revoke a file public URL
+
+**Risk:** `write`
+
+```ts
+await corsair.slackbot.api.files.revokePublicUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sharePublicUrl
+
+`files.sharePublicUrl`
+
+Create a public URL for a file
+
+**Risk:** `write`
+
+```ts
+await corsair.slackbot.api.files.sharePublicUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file to Slack and optionally share it to a channel
+
+**Risk:** `write`
+
+```ts
+await corsair.slackbot.api.files.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `alt_txt` | `string` | No | — |
+| `snippet_type` | `string` | No | — |
+| `channel_id` | `string` | No | — |
+| `initial_comment` | `string` | No | — |
+| `thread_ts` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `error` | `string` | No | — |
+| `warning` | `string` | No | — |
+| `needed` | `string` | No | — |
+| `provided` | `string` | No | — |
+| `files` | `object[]` | No | — |
+| `file` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  title?: string,
+  mimetype?: string,
+  filetype?: string,
+  size?: number,
+  user?: string,
+  created?: number,
+  is_external?: boolean,
+  is_public?: boolean,
+  url_private?: string,
+  url_private_download?: string,
+  permalink?: string,
+  permalink_public?: string,
+  external_id?: string,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

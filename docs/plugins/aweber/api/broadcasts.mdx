@@ -1,0 +1,697 @@
+---
+title: "AWeber API: Broadcasts"
+sidebarTitle: "Broadcasts"
+description: "AWeber API reference for Broadcasts: 12 `aweber.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWeber API reference](/plugins/aweber/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`broadcasts.cancel`
+
+Cancel a currently scheduled broadcast.
+
+**Risk:** `write`
+
+```ts
+await corsair.aweber.api.broadcasts.cancel({ accountId: 123, listId: 456, broadcastId: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `broadcastId` | `number` | Yes | The broadcast ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self_link` | `string \| null` | No | The link to this resource. |
+
+
+
+---
+
+## count
+
+`broadcasts.count`
+
+Get the total number of broadcasts in a particular state.
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.broadcasts.count({ accountId: 123, listId: 456, status: 'draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `status` | `draft \| scheduled \| sent` | Yes | The status of the broadcasts to retrieve. **(Please be aware that `draft` only returns API created Broadcast drafts)** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_size` | `number \| null` | No | The total broadcasts with the status. |
+
+
+
+---
+
+## create
+
+`broadcasts.create`
+
+Create a broadcast message draft. This POST request is limited to 1 million bytes.
+
+**Risk:** `write`
+
+```ts
+await corsair.aweber.api.broadcasts.create({
+	accountId: 123,
+	listId: 456,
+	subject: 'Weekly Recipes',
+	body_html: '<html><h1>Weekly Recipes</h1><body>This week: three soups for cold nights.</body></html>',
+	body_text: 'Weekly Recipes. This week: three soups for cold nights.',
+	include_lists: ['https://api.aweber.com/1.0/accounts/123/lists/456'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `body_html` | `string` | No | The content of the message in html format. If body_text is not provided, it will be auto-generated. If body_text is not provided, body_html must be provided. |
+| `body_text` | `string` | No | The content of the message in plain text, used when HTML is not supported. If body_html is not provided, the broadcast will be sent using only the body_text. If body_text is not provided, body_html must be provided. |
+| `body_amp` | `string` | No | [Please read our KB article before using this field.] The content of the message in AMP format. |
+| `click_tracking_enabled` | `boolean` | No | Enables links in the email message to be tracked |
+| `exclude_lists` | `string[]` | No | The Lists URLs to exclude in the delivery of this broadcast. Use the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`. If updated, this value will replace the existing excluded_lists. |
+| `include_lists` | `string[]` | No | The Lists URLs to include in the delivery of this broadcast. Use the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`. If updated, this value will replace the existing included_lists. |
+| `facebook_integration` | `string` | No | URL to the Facebook broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be posted to this Facebook integration - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` |
+| `is_archived` | `boolean` | No | Whether the broadcast enabled sharing via an archive url |
+| `notify_on_send` | `boolean` | No | If true, notify when stats are available on a sent broadcast message |
+| `segment_link` | `string` | No | URL to the Segment to send this broadcast to. Use the `self_link` of the segment here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>/segments/<segment_id>`. If not specified, the broadcast will be sent to the “Active Subscribers” segment. |
+| `subject` | `string` | Yes | The broadcast subject line. Subject must not be empty nor contain only whitespace. |
+| `twitter_integration` | `string` | No | URL to the Twitter broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be tweeted - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archive_url` | `string \| null` | No | The link to the broadcast archive page, only set if the broadcast was sent. |
+| `body_html` | `string \| null` | No | The content of the message in html format. |
+| `body_text` | `string \| null` | No | The content of the message in plain text, displayed when HTML is not supported. |
+| `body_amp` | `string \| null` | No | [Please read our KB article before using this field.] The content of the message in AMP format. |
+| `broadcast_id` | `number \| null` | No | The broadcast ID. |
+| `click_tracking_enabled` | `boolean \| null` | No | Enables links in the email message to be tracked. |
+| `clicks_collection_link` | `string \| null` | No | The link to this broadcasts clicks collection. |
+| `created_at` | `string \| null` | No | When the message was created. |
+| `exclude_lists` | `string[] \| null` | No | List of Lists URLs that are excluded in the delivery of this broadcast. This is the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>` |
+| `facebook_integration` | `string \| null` | No | URL to the Facebook broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be posted to this Facebook integration - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` |
+| `has_customized_body_text` | `boolean \| null` | No | If true, the plain text field will be shown when HTML is not supported. If false, it will auto-generate plain text based on the HTML given. |
+| `include_lists` | `string[] \| null` | No | List of Lists URLs that are included in the delivery of this broadcast. This is the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>` |
+| `is_archived` | `boolean \| null` | No | Whether the broadcast enabled sharing via an archive url. |
+| `links` | `object[] \| null` | No | A list of links relevant to the broadcast such as RSS feeds and broadcast archives. |
+| `notify_on_send` | `boolean \| null` | No | If true, notify when stats are available on a sent broadcast message, defaults to true. |
+| `opens_collection_link` | `string \| null` | No | The link to this broadcasts opens collection. |
+| `scheduled_for` | `string \| null` | No | When broadcast is scheduled to send. |
+| `segment_link` | `any \| null` | No | URL to the Segment to send this broadcast to. |
+| `segment_name` | `string \| null` | No | The name of the segment the broadcast will be sent to, or Unknown if the segment no longer exists. |
+| `self_link` | `string \| null` | No | The link to this resource. |
+| `sent_at` | `string \| null` | No | Date/Time broadcast was sent. |
+| `stats` | `object \| null` | No | A list of statistics for a broadcast, only set for sent broadcasts. |
+| `status` | `string \| null` | No | The status of the broadcast. |
+| `subject` | `string \| null` | No | The broadcast subject line. |
+| `twitter_integration` | `string \| null` | No | URL to the Twitter broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be tweeted - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` |
+| `uuid` | `string \| null` | No | The broadcast UUID. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`broadcasts.delete`
+
+Deletes a draft broadcast. Only drafts created through the API can be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aweber.api.broadcasts.delete({ accountId: 123, listId: 456, broadcastId: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `broadcastId` | `number` | Yes | The broadcast ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AWeber accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`broadcasts.get`
+
+Retrieve a broadcast message.
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.broadcasts.get({ accountId: 123, listId: 456, broadcastId: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `broadcastId` | `number` | Yes | The broadcast ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archive_url` | `string \| null` | No | The link to the broadcast archive page, only set if the broadcast was sent. |
+| `body_html` | `string \| null` | No | The content of the message in html format. |
+| `body_text` | `string \| null` | No | The content of the message in plain text, displayed when HTML is not supported. |
+| `body_amp` | `string \| null` | No | [Please read our KB article before using this field.] The content of the message in AMP format. |
+| `broadcast_id` | `number \| null` | No | The broadcast ID. |
+| `click_tracking_enabled` | `boolean \| null` | No | Enables links in the email message to be tracked. |
+| `clicks_collection_link` | `string \| null` | No | The link to this broadcasts clicks collection. |
+| `created_at` | `string \| null` | No | When the message was created. |
+| `exclude_lists` | `string[] \| null` | No | List of Lists URLs that are excluded in the delivery of this broadcast. This is the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>` |
+| `facebook_integration` | `string \| null` | No | URL to the Facebook broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be posted to this Facebook integration - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` |
+| `has_customized_body_text` | `boolean \| null` | No | If true, the plain text field will be shown when HTML is not supported. If false, it will auto-generate plain text based on the HTML given. |
+| `include_lists` | `string[] \| null` | No | List of Lists URLs that are included in the delivery of this broadcast. This is the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>` |
+| `is_archived` | `boolean \| null` | No | Whether the broadcast enabled sharing via an archive url. |
+| `links` | `object[] \| null` | No | A list of links relevant to the broadcast such as RSS feeds and broadcast archives. |
+| `notify_on_send` | `boolean \| null` | No | If true, notify when stats are available on a sent broadcast message, defaults to true. |
+| `opens_collection_link` | `string \| null` | No | The link to this broadcasts opens collection. |
+| `scheduled_for` | `string \| null` | No | When broadcast is scheduled to send. |
+| `segment_link` | `any \| null` | No | URL to the Segment to send this broadcast to. |
+| `segment_name` | `string \| null` | No | The name of the segment the broadcast will be sent to, or Unknown if the segment no longer exists. |
+| `self_link` | `string \| null` | No | The link to this resource. |
+| `sent_at` | `string \| null` | No | Date/Time broadcast was sent. |
+| `stats` | `object \| null` | No | A list of statistics for a broadcast, only set for sent broadcasts. |
+| `status` | `string \| null` | No | The status of the broadcast. |
+| `subject` | `string \| null` | No | The broadcast subject line. |
+| `twitter_integration` | `string \| null` | No | URL to the Twitter broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be tweeted - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` |
+| `uuid` | `string \| null` | No | The broadcast UUID. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStat
+
+`broadcasts.getStat`
+
+A statistic for a broadcast campaign message.
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.broadcasts.getStat({
+	accountId: 123,
+	listId: 456,
+	campaignId: 789,
+	statsId: 'total_opens',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `campaignId` | `number` | Yes | The campaign ID |
+| `statsId` | `total_clicks \| unique_clicks \| total_opens \| unique_opens \| total_sales \| total_sales_dollars \| total_unsubscribed \| hourly_opens \| hourly_clicks \| hourly_webhits \| hourly_sales \| hourly_unsubscribed \| daily_opens \| daily_clicks \| daily_webhits \| daily_sales \| daily_unsubscribed \| clicks_by_link \| webhits_by_link \| opens_by_subscriber \| sales_by_subscriber` | Yes | The statistic's ID. The datatype of the ID may be different for each Stat. Below is a list of the statistic IDs that can be passed in. __Aggregate Statistics__ \| Stat ID \| Description \| \|---------\|-------------\| \| total_clicks \| Total number of times a subscriber clicked any link appearing in your campaign except the unsubscribe link (includes multiple clicks of the same link) \| \| unique_clicks \| Total number of subscribers who clicked any link in your campaign \| \| total_opens \| Total number of times your campaign was opened by any subscriber your campaign was sent to (including multiple opens by the same subscriber) \| \| unique_opens \| Total number of subscribers who opened your campaign \| \| total_sales \| Total number of sales made by subscribers who received your campaign \| \| total_sales_dollars \| Total monetary value of sales made by subscribers who received your campaign \| \| total_unsubscribed \| Total number of subscribers who unsubscribed by clicking the unsubscribe link in your campaign \| __Time Related Statistics__ \| Stat ID \| Description \| \|---------\|-------------\| \| hourly_clicks \| Hourly breakdown of unique and total clicks for the first 24 hours after a campaign was sent \| \| hourly_opens \| Hourly breakdown of unique and total opens for the first 24 hours after a campaign was sent \| \| hourly_sales \| Hourly breakdown of sales for the first 24 hours after a campaign was sent \| \| hourly_unsubscribed \| Hourly breakdown of subscribers who unsubscribed by clicking the unsubscribed link for the first 24 hours after a campaign was sent \| \| hourly_webhits \| Hourly breakdown of webhits to your website from subscribers sent this message for the first 24 hours after a campaign was sent \| \| daily_clicks \| Daily breakdown of unique and total clicks for the first 14 days after a campaign was sent \| \| daily_opens \| Daily breakdown of unique and total opens for the first 14 days after a campaign was sent \| \| daily_sales \| Daily breakdown of sales for the first 14 days after a campaign was sent \| \| daily_unsubscribed \| Daily breakdown of subscribers who unsuscribed by clicking the unsubscribed link for the first 14 days after a campaign was sent \| \| daily_webhits \| Daily breakdown of webhits to your website from subscribers sent this message for the first 14 days after a campaign was sent \| __Top 10 URL Statistics__ \| Stat ID \| Description \| \|---------\|-------------\| \| clicks_by_link \| Top 10 links that were clicked (ranked by total_clicked) \| \| webhits_by_link \| Top 10 webhits by click (ranked by total clicks) \| __Top 10 Subscriber Statistics__ (Requires access to subscriber data) \| Stat ID \| Description \| \|---------\|-------------\| \| opens_by_subscriber \| Top 10 subscribers that opened your message (ranked by total opens) \| \| sales_by_subscriber \| Top 10 subscribers that made a sale from your message (ranked by total sales dollars) \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | A description of the statistic |
+| `id` | `string \| null` | No | Statistic's ID |
+| `resource_type_link` | `string \| null` | No | A link that identifies the type of resource that this represents |
+| `self_link` | `string \| null` | No | The link to this resource |
+| `value` | `number \| string \| object[] \| null` | No | The statistic's value The datatype of the value attribute may be different for each Stat. Stats can be integer_stat, decimal_stat, or list_stat. Evaluate the resource_type_link attribute if you must programmatically handle different datatypes in a special way. Below is a list of the statistics ID and return type __Aggregate Statistics__ * total_clicks - integer_stat * unique_clicks - integer_stat * total_opens - integer_stat * unique_opens - integer_stat * total_sales - integer_stat * total_sales_dollars - decimal_stat * total_unsubscribed - integer_stat __Time Related Statistics__ * hourly_opens - list_stat * hourly_clicks - list_stat * hourly_webhits - list_stat * hourly_sales - list_stat * hourly_unsubscribes - list_stat * daily_opens - list_stat * daily_clicks - list_stat * daily_webhits - list_stat * daily_sales - list_stat * daily_unsubscribes - list_stat __Top 10 URL Statistics__ * clicks_by_link - list_stat * webhits_by_link - list_stat __Top 10 Subscriber Statistics__ (Requires access to subscriber data) * opens_by_subscriber - list_stat * sales_by_subscriber - list_stat |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+number | number | string | {
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`broadcasts.list`
+
+Get a paginated collection of broadcasts under the specified account and list. The sort order is dependent on the requested status. draft messages are sorted by `broadcast_id` and only include API created broadcast drafts; scheduled messages are sorted by `scheduled_for`; sent messages are sorted by `sent_at`. Returns one page of `entries`; `start` is the zero-based offset of the first entry and `size` takes up to 100 (100 by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.broadcasts.list({ accountId: 123, listId: 456, status: 'draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `status` | `draft \| scheduled \| sent` | Yes | The status of the broadcasts to retrieve. **(Please be aware that `draft` only returns API created Broadcast drafts)** |
+| `start` | `number` | No | The pagination starting offset |
+| `size` | `number` | No | The pagination total entries to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | The list of broadcast entries. |
+| `next_collection_link` | `string \| null` | No | A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries. |
+| `prev_collection_link` | `string \| null` | No | A link to the previous page of entries if previous entries exist. This attribute is omitted if this is the first page. |
+| `resource_type_link` | `string \| null` | No | A link that identifies the type of resource that this collection represents. |
+| `self_link` | `string \| null` | No | A link to the current page of entries. |
+| `start` | `number \| null` | No | The starting offset for the page of entries to retrieve. |
+| `total_size_link` | `string \| null` | No | A link to a resource that provides the total number of broadcasts in the collection. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  uuid?: string | null,
+  broadcast_id?: number | null,
+  self_link?: string | null,
+  status?: string | null,
+  scheduled_for?: string | null,
+  sent_at?: string | null,
+  subject?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClicks
+
+`broadcasts.listClicks`
+
+Retrieve a broadcast message's clicks. By default, returns aggregated click data showing the first click per subscriber along with click statistics. When detailed=true, returns individual click events including the specific URLs that were clicked. Results are returned in most recent order by event_time. The subscriber's email address will only be returned if the token has the `subscriber.read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.broadcasts.listClicks({ accountId: 123, listId: 456, broadcastId: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `broadcastId` | `number` | Yes | The broadcast ID |
+| `before` | `string` | No | The pagination key when paging in reverse. Cannot be combined with `after`. |
+| `after` | `string` | No | The pagination key when paging forward. Cannot be combined with `before`. |
+| `page_size` | `number` | No | The pagination total entries to retrieve |
+| `detailed` | `boolean` | No | When true, returns individual click events with URLs instead of aggregated click data per subscriber |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entries?: {
+    email?: string | null,
+    event_time?: string | null,
+    resource_type_link?: string | null,
+    subscriber_link?: string | null,
+    type?: string | null,
+    first_click_at?: string | null,
+    last_click_at?: string | null,
+    total_clicks?: number | null
+  }[] | null,
+  next_collection_link?: string | null,
+  prev_collection_link?: string | null,
+  resource_type_link?: string | null,
+  total_size?: number | null
+} | {
+  entries?: {
+    email?: string | null,
+    event_time?: string | null,
+    resource_type_link?: string | null,
+    subscriber_link?: string | null,
+    type?: string | null,
+    clicked_at?: string | null,
+    url?: string | null
+  }[] | null,
+  next_collection_link?: string | null,
+  prev_collection_link?: string | null,
+  resource_type_link?: string | null,
+  total_size?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOpens
+
+`broadcasts.listOpens`
+
+Retrieve a broadcast message's unique opens. If a subscriber has opened several times, the first open record will be returned for the subscriber. Results are returned in most recent order by event_time. The subscriber's email address will only be returned if the token has the `subscriber.read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.broadcasts.listOpens({ accountId: 123, listId: 456, broadcastId: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `broadcastId` | `number` | Yes | The broadcast ID |
+| `before` | `string` | No | The pagination key when paging in reverse. Cannot be combined with `after`. |
+| `after` | `string` | No | The pagination key when paging forward. Cannot be combined with `before`. |
+| `page_size` | `number` | No | The pagination total entries to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | A list of entries |
+| `next_collection_link` | `string \| null` | No | A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries. |
+| `prev_collection_link` | `string \| null` | No | A link to the previous page of entries if any exist. |
+| `resource_type_link` | `string \| null` | No | A link that identifies the type of resource that this collection represents |
+| `total_size` | `number \| null` | No | The total number of entries |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  email?: string | null,
+  event_time?: string | null,
+  resource_type_link?: string | null,
+  subscriber_link?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStats
+
+`broadcasts.listStats`
+
+A paginated collection of statistics for a broadcast campaign message sorted by "statistics ID". Returns one page of `entries`; `start` is the zero-based offset of the first entry and `size` takes up to 100 (100 by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.broadcasts.listStats({ accountId: 123, listId: 456, campaignId: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `campaignId` | `number` | Yes | The campaign ID |
+| `start` | `number` | No | The pagination starting offset |
+| `size` | `number` | No | The pagination total entries to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | A list of stats entries |
+| `next_collection_link` | `string \| null` | No | A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries. |
+| `prev_collection_link` | `string \| null` | No | A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0. |
+| `resource_type_link` | `string \| null` | No | A link that identifies the type of resource that this represents |
+| `start` | `number \| null` | No | The starting offset for the page of entries to retrieve |
+| `total_size` | `number \| null` | No | The total number of entries |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  resource_type_link?: string | null,
+  self_link?: string | null,
+  value?: number | number | string | {
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`broadcasts.schedule`
+
+Schedule a broadcast. Schedules the broadcast to go to the list (and its linked Facebook or X account) at `scheduled_for`: the current time sends it right away (a time in the past is refused, `BroadcastDatetimeExpired`), and a sent email can't be recalled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aweber.api.broadcasts.schedule({
+	accountId: 123,
+	listId: 456,
+	broadcastId: 789,
+	scheduled_for: '2026-12-18T15:00:00+00:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `broadcastId` | `number` | Yes | The broadcast ID |
+| `scheduled_for` | `string` | Yes | Scheduled time for sending broadcast message, ISO-8601 formatted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self_link` | `string \| null` | No | The link to the broadcast resource. |
+
+
+
+---
+
+## update
+
+`broadcasts.update`
+
+Replace existing details of a broadcast message in a draft state. (Please be aware that only broadcast drafts created by the API are available to update) `include_lists` and `exclude_lists` replace the lists it goes to and the lists it skips, which decides who gets it once it is scheduled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aweber.api.broadcasts.update({
+	accountId: 123,
+	listId: 456,
+	broadcastId: 789,
+	subject: 'Weekly Recipes: soups',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `listId` | `number` | Yes | The list ID |
+| `broadcastId` | `number` | Yes | The broadcast ID |
+| `body_html` | `string` | No | The content of the message in html format. If body_text is not provided, it will be auto-generated. |
+| `body_text` | `string` | No | The content of the message in plain text, used when HTML is not supported. If body_html is not provided, the broadcast will be sent using only the body_text. |
+| `body_amp` | `string` | No | [Please read our KB article before using this field.] The content of the message in AMP format. |
+| `click_tracking_enabled` | `boolean` | No | Enables links in the email message to be tracked. |
+| `exclude_lists` | `string[]` | No | The Lists URLs to exclude in the delivery of this broadcast. Use the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`. If updated, this value will replace the existing excluded_lists. |
+| `include_lists` | `string[]` | No | The Lists URLs to include in the delivery of this broadcast. Use the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`. If updated, this value will replace the existing included_lists. |
+| `facebook_integration` | `string` | No | URL to the Facebook broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be posted to this Facebook integration - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` |
+| `is_archived` | `boolean` | No | Whether the broadcast enabled sharing via an archive url. |
+| `notify_on_send` | `boolean` | No | If true, notify when stats are available on a sent broadcast message, defaults to true. |
+| `subject` | `string` | No | The broadcast subject line. Subject must not be empty nor contain only whitespace. |
+| `twitter_integration` | `string` | No | URL to the Twitter broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be tweeted - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` |
+| `segment_link` | `string` | No | URL to the Segment to send this broadcast to. Use the `self_link` of the segment here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>/segments/<segment_id>`. If not specified, the broadcast will be sent to the “Active Subscribers” segment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archive_url` | `string \| null` | No | The link to the broadcast archive page, only set if the broadcast was sent. |
+| `body_html` | `string \| null` | No | The content of the message in html format. |
+| `body_text` | `string \| null` | No | The content of the message in plain text, displayed when HTML is not supported. |
+| `body_amp` | `string \| null` | No | [Please read our KB article before using this field.] The content of the message in AMP format. |
+| `broadcast_id` | `number \| null` | No | The broadcast ID. |
+| `click_tracking_enabled` | `boolean \| null` | No | Enables links in the email message to be tracked. |
+| `clicks_collection_link` | `string \| null` | No | The link to this broadcasts clicks collection. |
+| `created_at` | `string \| null` | No | When the message was created. |
+| `exclude_lists` | `string[] \| null` | No | List of Lists URLs that are excluded in the delivery of this broadcast. This is the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>` |
+| `facebook_integration` | `string \| null` | No | URL to the Facebook broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be posted to this Facebook integration - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` |
+| `has_customized_body_text` | `boolean \| null` | No | If true, the plain text field will be shown when HTML is not supported. If false, it will auto-generate plain text based on the HTML given. |
+| `include_lists` | `string[] \| null` | No | List of Lists URLs that are included in the delivery of this broadcast. This is the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>` |
+| `is_archived` | `boolean \| null` | No | Whether the broadcast enabled sharing via an archive url. |
+| `links` | `object[] \| null` | No | A list of links relevant to the broadcast such as RSS feeds and broadcast archives. |
+| `notify_on_send` | `boolean \| null` | No | If true, notify when stats are available on a sent broadcast message, defaults to true. |
+| `opens_collection_link` | `string \| null` | No | The link to this broadcasts opens collection. |
+| `scheduled_for` | `string \| null` | No | When broadcast is scheduled to send. |
+| `segment_link` | `any \| null` | No | URL to the Segment to send this broadcast to. |
+| `segment_name` | `string \| null` | No | The name of the segment the broadcast will be sent to, or Unknown if the segment no longer exists. |
+| `self_link` | `string \| null` | No | The link to this resource. |
+| `sent_at` | `string \| null` | No | Date/Time broadcast was sent. |
+| `stats` | `object \| null` | No | A list of statistics for a broadcast, only set for sent broadcasts. |
+| `status` | `string \| null` | No | The status of the broadcast. |
+| `subject` | `string \| null` | No | The broadcast subject line. |
+| `twitter_integration` | `string \| null` | No | URL to the Twitter broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be tweeted - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` |
+| `uuid` | `string \| null` | No | The broadcast UUID. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

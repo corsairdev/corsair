@@ -1,0 +1,2120 @@
+---
+title: "InfluxDB API: Templates"
+sidebarTitle: "Templates"
+description: "InfluxDB API reference for Templates: 2 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`templates.apply`
+
+Apply or dry-run a template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.templates.apply({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dryRun` | `boolean` | No | Only applies a dry run of the templates passed in the request. - Validates the template and generates a resource diff and summary. - Doesn't install templates or make changes to the InfluxDB instance. |
+| `orgID` | `string` | No | Organization ID. InfluxDB applies templates to this organization. The organization owns all resources created by the template. To find your organization, see how to [view organizations](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/organizations/view-orgs/). |
+| `stackID` | `string` | No | ID of the stack to update. To apply templates to an existing stack in the organization, use the `stackID` parameter. If you apply templates without providing a stack ID, InfluxDB initializes a new stack with all new resources. To find a stack ID, use the InfluxDB [`/api/v2/stacks` API endpoint](#operation/ListStacks) to list stacks. #### Related guides - [Stacks](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/influxdb-templates/stacks/) - [View stacks](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/influxdb-templates/stacks/view/) |
+| `template` | `object` | No | A template object to apply. A template object has a `contents` property with an array of InfluxDB resource configurations. Pass `template` to apply only one template object. If you use `template`, you can't use the `templates` parameter. If you want to apply multiple template objects, use `templates` instead. |
+| `templates` | `object[]` | No | A list of template objects to apply. A template object has a `contents` property with an array of InfluxDB resource configurations. Use the `templates` parameter to apply multiple template objects. If you use `templates`, you can't use the `template` parameter. |
+| `envRefs` | `Record<string, string \| number \| number \| boolean>` | No | An object with key-value pairs that map to **environment references** in templates. Environment references in templates are `envRef` objects with an `envRef.key` property. To substitute a custom environment reference value when applying templates, pass `envRefs` with the `envRef.key` and the value. When you apply a template, InfluxDB replaces `envRef` objects in the template with the values that you provide in the `envRefs` parameter. For more examples, see how to [define environment references](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/influxdb-templates/use/#define-environment-references). The following template fields may use environment references: - `metadata.name` - `spec.endpointName` - `spec.associations.name` For more information about including environment references in template fields, see how to [include user-definable resource names](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/influxdb-templates/create/#include-user-definable-resource-names). |
+| `secrets` | `Record<string, string>` | No | An object with key-value pairs that map to **secrets** in queries. Queries may reference secrets stored in InfluxDB--for example, the following Flux script retrieves `POSTGRES_USERNAME` and `POSTGRES_PASSWORD` secrets and then uses them to connect to a PostgreSQL database: ```js import "sql" import "influxdata/influxdb/secrets" username = secrets.get(key: "POSTGRES_USERNAME") password = secrets.get(key: "POSTGRES_PASSWORD") sql.from( driverName: "postgres", dataSourceName: "postgresql://${username}:${password}@localhost:5432", query: "SELECT * FROM example_table", ) ``` To define secret values in your `/api/v2/templates/apply` request, pass the `secrets` parameter with key-value pairs--for example: ```json { ... "secrets": { "POSTGRES_USERNAME": "pguser", "POSTGRES_PASSWORD": "foo" } ... } ``` InfluxDB stores the key-value pairs as secrets that you can access with `secrets.get()`. Once stored, you can't view secret values in InfluxDB. #### Related guides - [How to pass secrets when installing a template](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/influxdb-templates/use/#pass-secrets-when-installing-a-template) |
+| `remotes` | `object[]` | No | A list of URLs for template files. To apply a template manifest file located at a URL, pass `remotes` with an array that contains the URL. |
+| `actions` | `object[]` | No | A list of `action` objects. Actions let you customize how InfluxDB applies templates in the request. You can use the following actions to prevent creating or updating resources: - A `skipKind` action skips template resources of a specified `kind`. - A `skipResource` action skips template resources with a specified `metadata.name` and `kind`. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  contentType?: string,
+  sources?: string[],
+  contents?: {
+    apiVersion?: string,
+    kind?: Bucket | Check | CheckDeadman | CheckThreshold | Dashboard | Label | NotificationEndpoint | NotificationEndpointHTTP | NotificationEndpointPagerDuty | NotificationEndpointSlack | NotificationRule | Task | Telegraf | Variable,
+    metadata?: {
+      name?: string
+    },
+    spec?: {
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="templates full type">
+
+```text
+{
+  contentType?: string,
+  sources?: string[],
+  contents?: {
+    apiVersion?: string,
+    kind?: Bucket | Check | CheckDeadman | CheckThreshold | Dashboard | Label | NotificationEndpoint | NotificationEndpointHTTP | NotificationEndpointPagerDuty | NotificationEndpointSlack | NotificationRule | Task | Telegraf | Variable,
+    metadata?: {
+      name?: string
+    },
+    spec?: {
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="remotes full type">
+
+```text
+{
+  url: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    action?: skipKind,
+    properties?: {
+      kind: Bucket | Check | CheckDeadman | CheckThreshold | Dashboard | Label | NotificationEndpoint | NotificationEndpointHTTP | NotificationEndpointPagerDuty | NotificationEndpointSlack | NotificationRule | Task | Telegraf | Variable
+    }
+  } | {
+    action?: skipResource,
+    properties?: {
+      kind: Bucket | Check | CheckDeadman | CheckThreshold | Dashboard | Label | NotificationEndpoint | NotificationEndpointHTTP | NotificationEndpointPagerDuty | NotificationEndpointSlack | NotificationRule | Task | Telegraf | Variable,
+      resourceTemplateName: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `string[] \| null` | No | — |
+| `stackID` | `string \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `diff` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  buckets?: {
+    id?: string | null,
+    orgID?: string | null,
+    kind?: string | null,
+    templateMetaName?: string | null,
+    name?: string | null,
+    description?: string | null,
+    retentionPeriod?: number | null,
+    labelAssociations?: {
+      id?: string | null,
+      orgID?: string | null,
+      kind?: string | null,
+      templateMetaName?: string | null,
+      name?: string | null,
+      properties?: {
+        color?: string | null,
+        description?: string | null
+      } | null,
+      envReferences?: {
+        resourceField?: string | null,
+        envRefKey?: string | null,
+        value?: string | null | number | null | number | null | boolean | null | null,
+        defaultValue?: string | null | number | null | number | null | boolean | null | null
+      }[] | null
+    }[] | null,
+    envReferences?: {
+      resourceField?: string | null,
+      envRefKey?: string | null,
+      value?: string | null | number | null | number | null | boolean | null | null,
+      defaultValue?: string | null | number | null | number | null | boolean | null | null
+    }[] | null
+  }[] | null,
+  checks?: ((
+    {
+      id?: string | null,
+      name?: string | null,
+      orgID?: string | null,
+      taskID?: string | null,
+      ownerID?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      query?: {
+        text?: string | null,
+        editMode?: string | null,
+        name?: string | null,
+        builderConfig?: {
+          buckets?: string[] | null,
+          tags?: {
+            key?: string | null,
+            values?: string[] | null,
+            aggregateFunctionType?: string | null
+          }[] | null,
+          functions?: {
+            name?: string | null
+          }[] | null,
+          aggregateWindow?: {
+            period?: string | null,
+            fillValues?: boolean | null
+          } | null
+        } | null
+      } | null,
+      status?: string | null,
+      description?: string | null,
+      latestCompleted?: string | null,
+      lastRunStatus?: string | null,
+      lastRunError?: string | null,
+      labels?: {
+        id?: string | null,
+        orgID?: string | null,
+        name?: string | null,
+        properties?: Record<string, string> | null
+      }[] | null,
+      links?: {
+        self?: string | null,
+        labels?: string | null,
+        members?: string | null,
+        owners?: string | null,
+        query?: string | null
+      } | null,
+      type?: string | null,
+      timeSince?: string | null,
+      staleTime?: string | null,
+      reportZero?: boolean | null,
+      level?: string | null,
+      every?: string | null,
+      offset?: string | null,
+      tags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null,
+      statusMessageTemplate?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      orgID?: string | null,
+      taskID?: string | null,
+      ownerID?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      query?: {
+        text?: string | null,
+        editMode?: string | null,
+        name?: string | null,
+        builderConfig?: {
+          buckets?: string[] | null,
+          tags?: {
+            key?: string | null,
+            values?: string[] | null,
+            aggregateFunctionType?: string | null
+          }[] | null,
+          functions?: {
+            name?: string | null
+          }[] | null,
+          aggregateWindow?: {
+            period?: string | null,
+            fillValues?: boolean | null
+          } | null
+        } | null
+      } | null,
+      status?: string | null,
+      description?: string | null,
+      latestCompleted?: string | null,
+      lastRunStatus?: string | null,
+      lastRunError?: string | null,
+      labels?: {
+        id?: string | null,
+        orgID?: string | null,
+        name?: string | null,
+        properties?: Record<string, string> | null
+      }[] | null,
+      links?: {
+        self?: string | null,
+        labels?: string | null,
+        members?: string | null,
+        owners?: string | null,
+        query?: string | null
+      } | null,
+      type?: string | null,
+      thresholds?: (
+        {
+          level?: string | null,
+          allValues?: boolean | null,
+          type?: string | null,
+          value?: number | null
+        } | {
+          level?: string | null,
+          allValues?: boolean | null,
+          type?: string | null,
+          value?: number | null
+        } | {
+          level?: string | null,
+          allValues?: boolean | null,
+          type?: string | null,
+          min?: number | null,
+          max?: number | null,
+          within?: boolean | null
+        }
+      )[] | null,
+      every?: string | null,
+      offset?: string | null,
+      tags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null,
+      statusMessageTemplate?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      orgID?: string | null,
+      taskID?: string | null,
+      ownerID?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      query?: {
+        text?: string | null,
+        editMode?: string | null,
+        name?: string | null,
+        builderConfig?: {
+          buckets?: string[] | null,
+          tags?: {
+            key?: string | null,
+            values?: string[] | null,
+            aggregateFunctionType?: string | null
+          }[] | null,
+          functions?: {
+            name?: string | null
+          }[] | null,
+          aggregateWindow?: {
+            period?: string | null,
+            fillValues?: boolean | null
+          } | null
+        } | null
+      } | null,
+      status?: string | null,
+      description?: string | null,
+      latestCompleted?: string | null,
+      lastRunStatus?: string | null,
+      lastRunError?: string | null,
+      labels?: {
+        id?: string | null,
+        orgID?: string | null,
+        name?: string | null,
+        properties?: Record<string, string> | null
+      }[] | null,
+      links?: {
+        self?: string | null,
+        labels?: string | null,
+        members?: string | null,
+        owners?: string | null,
+        query?: string | null
+      } | null,
+      type?: string | null
+    }
+  )& {
+    kind?: string | null,
+    templateMetaName?: string | null,
+    labelAssociations?: {
+      id?: string | null,
+      orgID?: string | null,
+      kind?: string | null,
+      templateMetaName?: string | null,
+      name?: string | null,
+      properties?: {
+        color?: string | null,
+        description?: string | null
+      } | null,
+      envReferences?: {
+        resourceField?: string | null,
+        envRefKey?: string | null,
+        value?: string | null | number | null | number | null | boolean | null | null,
+        defaultValue?: string | null | number | null | number | null | boolean | null | null
+      }[] | null
+    }[] | null,
+    envReferences?: {
+      resourceField?: string | null,
+      envRefKey?: string | null,
+      value?: string | null | number | null | number | null | boolean | null | null,
+      defaultValue?: string | null | number | null | number | null | boolean | null | null
+    }[] | null
+  })[] | null,
+  dashboards?: {
+    id?: string | null,
+    orgID?: string | null,
+    kind?: string | null,
+    templateMetaName?: string | null,
+    name?: string | null,
+    description?: string | null,
+    labelAssociations?: {
+      id?: string | null,
+      orgID?: string | null,
+      kind?: string | null,
+      templateMetaName?: string | null,
+      name?: string | null,
+      properties?: {
+        color?: string | null,
+        description?: string | null
+      } | null,
+      envReferences?: {
+        resourceField?: string | null,
+        envRefKey?: string | null,
+        value?: string | null | number | null | number | null | boolean | null | null,
+        defaultValue?: string | null | number | null | number | null | boolean | null | null
+      }[] | null
+    }[] | null,
+    charts?: {
+      xPos?: number | null,
+      yPos?: number | null,
+      height?: number | null,
+      width?: number | null,
+      properties?: {
+        adaptiveZoomHide?: boolean | null,
+        timeFormat?: string | null,
+        type?: string | null,
+        queries?: {
+          text?: string | null,
+          editMode?: string | null,
+          name?: string | null,
+          builderConfig?: {
+            buckets?: string[] | null,
+            tags?: {
+              key?: string | null,
+              values?: string[] | null,
+              aggregateFunctionType?: string | null
+            }[] | null,
+            functions?: {
+              name?: string | null
+            }[] | null,
+            aggregateWindow?: {
+              period?: string | null,
+              fillValues?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        colors?: {
+          id?: string | null,
+          type?: string | null,
+          hex?: string | null,
+          name?: string | null,
+          value?: number | null
+        }[] | null,
+        shape?: string | null,
+        note?: string | null,
+        showNoteWhenEmpty?: boolean | null,
+        axes?: {
+          x?: {
+            bounds?: string[] | null,
+            label?: string | null,
+            prefix?: string | null,
+            suffix?: string | null,
+            base?: string | null,
+            scale?: string | null
+          } | null,
+          y?: {
+            bounds?: string[] | null,
+            label?: string | null,
+            prefix?: string | null,
+            suffix?: string | null,
+            base?: string | null,
+            scale?: string | null
+          } | null
+        } | null,
+        staticLegend?: {
+          colorizeRows?: boolean | null,
+          heightRatio?: number | null,
+          show?: boolean | null,
+          opacity?: number | null,
+          orientationThreshold?: number | null,
+          valueAxis?: string | null,
+          widthRatio?: number | null
+        } | null,
+        xColumn?: string | null,
+        generateXAxisTicks?: string[] | null,
+        xTotalTicks?: number | null,
+        xTickStart?: number | null,
+        xTickStep?: number | null,
+        yColumn?: string | null,
+        generateYAxisTicks?: string[] | null,
+        yTotalTicks?: number | null,
+        yTickStart?: number | null,
+        yTickStep?: number | null,
+        shadeBelow?: boolean | null,
+        hoverDimension?: string | null,
+        position?: string | null,
+        prefix?: string | null,
+        suffix?: string | null,
+        decimalPlaces?: {
+          isEnforced?: boolean | null,
+          digits?: number | null
+        } | null,
+        legendColorizeRows?: boolean | null,
+        legendHide?: boolean | null,
+        legendOpacity?: number | null,
+        legendOrientationThreshold?: number | null
+      } | {
+        adaptiveZoomHide?: boolean | null,
+        timeFormat?: string | null,
+        type?: string | null,
+        queries?: {
+          text?: string | null,
+          editMode?: string | null,
+          name?: string | null,
+          builderConfig?: {
+            buckets?: string[] | null,
+            tags?: {
+              key?: string | null,
+              values?: string[] | null,
+              aggregateFunctionType?: string | null
+            }[] | null,
+            functions?: {
+              name?: string | null
+            }[] | null,
+            aggregateWindow?: {
+              period?: string | null,
+              fillValues?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        colors?: {
+          id?: string | null,
+          type?: string | null,
+          hex?: string | null,
+          name?: string | null,
+          value?: number | null
+        }[] | null,
+        colorMapping?: Record<string, string> | null,
+        shape?: string | null,
+        note?: string | null,
+        showNoteWhenEmpty?: boolean | null,
+        axes?: {
+          x?: {
+            bounds?: string[] | null,
+            label?: string | null,
+            prefix?: string | null,
+            suffix?: string | null,
+            base?: string | null,
+            scale?: string | null
+          } | null,
+          y?: {
+            bounds?: string[] | null,
+            label?: string | null,
+            prefix?: string | null,
+            suffix?: string | null,
+            base?: string | null,
+            scale?: string | null
+          } | null
+        } | null,
+        staticLegend?: {
+          colorizeRows?: boolean | null,
+          heightRatio?: number | null,
+          show?: boolean | null,
+          opacity?: number | null,
+          orientationThreshold?: number | null,
+          valueAxis?: string | null,
+          widthRatio?: number | null
+        } | null,
+        xColumn?: string | null,
+        generateXAxisTicks?: string[] | null,
+        xTotalTicks?: number | null,
+        xTickStart?: number | null,
+        xTickStep?: number | null,
+        yColumn?: string | null,
+        generateYAxisTicks?: string[] | null,
+        yTotalTicks?: number | null,
+        yTickStart?: number | null,
+        yTickStep?: number | null,
+        shadeBelow?: boolean | null,
+        hoverDimension?: string | null,
+        position?: string | null,
+        geom?: string | null,
+        legendColorizeRows?: boolean | null,
+        legendHide?: boolean | null,
+        legendOpacity?: number | null,
+        legendOrientationThreshold?: number | null
+      } | {
+        type?: string | null,
+        queries?: {
+          text?: string | null,
+          editMode?: string | null,
+          name?: string | null,
+          builderConfig?: {
+            buckets?: string[] | null,
+            tags?: {
+              key?: string | null,
+              values?: string[] | null,
+              aggregateFunctionType?: string | null
+            }[] | null,
+            functions?: {
+              name?: string | null
+            }[] | null,
+            aggregateWindow?: {
+              period?: string | null,
+              fillValues?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        colors?: {
+          id?: string | null,
+          type?: string | null,
+          hex?: string | null,
+          name?: string | null,
+          value?: number | null
+        }[] | null,
+        shape?: string | null,
+        note?: string | null,
+        showNoteWhenEmpty?: boolean | null,
+        prefix?: string | null,
+        tickPrefix?: string | null,
+        suffix?: string | null,
+        tickSuffix?: string | null,
+        staticLegend?: {
+          colorizeRows?: boolean | null,
+          heightRatio?: number | null,
+          show?: boolean | null,
+          opacity?: number | null,
+          orientationThreshold?: number | null,
+          valueAxis?: string | null,
+          widthRatio?: number | null
+        } | null,
+        decimalPlaces?: {
+          isEnforced?: boolean | null,
+          digits?: number | null
+        } | null
+      } | {
+        type?: string | null,
+        queries?: {
+          text?: string | null,
+          editMode?: string | null,
+          name?: string | null,
+          builderConfig?: {
+            buckets?: string[] | null,
+            tags?: {
+              key?: string | null,
+              values?: string[] | null,
+              aggregateFunctionType?: string | null
+            }[] | null,
+            functions?: {
+              name?: string | null
+            }[] | null,
+            aggregateWindow?: {
+              period?: string | null,
+              fillValues?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        colors?: {
+          id?: string | null,
+          type?: string | null,
+          hex?: string | null,
+          name?: string | null,
+          value?: number | null
+        }[] | null,
+        shape?: string | null,
+        note?: string | null,
+        showNoteWhenEmpty?: boolean | null,
+        xColumn?: string | null,
+        fillColumns?: string[] | null,
+        xDomain?: number[] | null,
+        xAxisLabel?: string | null,
+        position?: string | null,
+        binCount?: number | null,
+        legendColorizeRows?: boolean | null,
+        legendHide?: boolean | null,
+        legendOpacity?: number | null,
+        legendOrientationThreshold?: number | null
+      } | {
+        type?: string | null,
+        queries?: {
+          text?: string | null,
+          editMode?: string | null,
+          name?: string | null,
+          builderConfig?: {
+            buckets?: string[] | null,
+            tags?: {
+              key?: string | null,
+              values?: string[] | null,
+              aggregateFunctionType?: string | null
+            }[] | null,
+            functions?: {
+              name?: string | null
+            }[] | null,
+            aggregateWindow?: {
+              period?: string | null,
+              fillValues?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        colors?: {
+          id?: string | null,
+          type?: string | null,
+          hex?: string | null,
+          name?: string | null,
+          value?: number | null
+        }[] | null,
+        shape?: string | null,
+        note?: string | null,
+        showNoteWhenEmpty?: boolean | null,
+        prefix?: string | null,
+        tickPrefix?: string | null,
+        suffix?: string | null,
+        tickSuffix?: string | null,
+        decimalPlaces?: {
+          isEnforced?: boolean | null,
+          digits?: number | null
+        } | null
+      } | {
+        type?: string | null,
+        queries?: {
+          text?: string | null,
+          editMode?: string | null,
+          name?: string | null,
+          builderConfig?: {
+            buckets?: string[] | null,
+            tags?: {
+              key?: string | null,
+              values?: string[] | null,
+              aggregateFunctionType?: string | null
+            }[] | null,
+            functions?: {
+              name?: string | null
+            }[] | null,
+            aggregateWindow?: {
+              period?: string | null,
+              fillValues?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        colors?: {
+          id?: string | null,
+          type?: string | null,
+          hex?: string | null,
+          name?: string | null,
+          value?: number | null
+        }[] | null,
+        shape?: string | null,
+        note?: string | null,
+        showNoteWhenEmpty?: boolean | null,
+        tableOptions?: {
+          verticalTimeAxis?: boolean | null,
+          sortBy?: {
+            internalName?: string | null,
+            displayName?: string | null,
+            visible?: boolean | null
+          } | null,
+          wrapping?: string | null,
+          fixFirstColumn?: boolean | null
+        } | null,
+        fieldOptions?: {
+          internalName?: string | null,
+          displayName?: string | null,
+          visible?: boolean | null
+        }[] | null,
+        timeFormat?: string | null,
+        decimalPlaces?: {
+          isEnforced?: boolean | null,
+          digits?: number | null
+        } | null
+      } | {
+        type?: string | null,
+        showAll?: boolean | null,
+        queries?: {
+          text?: string | null,
+          editMode?: string | null,
+          name?: string | null,
+          builderConfig?: {
+            buckets?: string[] | null,
+            tags?: {
+              key?: string | null,
+              values?: string[] | null,
+              aggregateFunctionType?: string | null
+            }[] | null,
+            functions?: {
+              name?: string | null
+            }[] | null,
+            aggregateWindow?: {
+              period?: string | null,
+              fillValues?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        shape?: string | null,
+        note?: string | null,
+        showNoteWhenEmpty?: boolean | null
+      } | {
+        type?: string | null,
+        shape?: string | null,
+        note?: string | null
+      } | {
+        adaptiveZoomHide?: boolean | null,
+        type?: string | null,
+        shape?: string | null,
+        checkID?: string | null,
+        check?: {
+          id?: string | null,
+          name?: string | null,
+          orgID?: string | null,
+          taskID?: string | null,
+          ownerID?: string | null,
+          createdAt?: string | null,
+          updatedAt?: string | null,
+          query?: {
+            text?: string | null,
+            editMode?: string | null,
+            name?: string | null,
+            builderConfig?: {
+              buckets?: string[] | null,
+              tags?: {
+                key?: string | null,
+                values?: string[] | null,
+                aggregateFunctionType?: string | null
+              }[] | null,
+              functions?: {
+                name?: string | null
+              }[] | null,
+              aggregateWindow?: {
+                period?: string | null,
+                fillValues?: boolean | null
+              } | null
+            } | null
+          } | null,
+          status?: string | null,
+          description?: string | null,
+          latestCompleted?: string | null,
+          lastRunStatus?: string | null,
+          lastRunError?: string | null,
+          labels?: {
+            id?: string | null,
+            orgID?: string | null,
+            name?: string | null,
+            properties?: Record<string, string> | null
+          }[] | null,
+          links?: {
+            self?: string | null,
+            labels?: string | null,
+            members?: string | null,
+            owners?: string | null,
+            query?: string | null
+          } | null,
+          type?: string | null,
+          timeSince?: string | null,
+          staleTime?: string | null,
+          reportZero?: boolean | null,
+          level?: string | null,
+          every?: string | null,
+          offset?: string | null,
+          tags?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          statusMessageTemplate?: string | null
+        } | {
+          id?: string | null,
+          name?: string | null,
+          orgID?: string | null,
+          taskID?: string | null,
+          ownerID?: string | null,
+          createdAt?: string | null,
+          updatedAt?: string | null,
+          query?: {
+            text?: string | null,
+            editMode?: string | null,
+            name?: string | null,
+            builderConfig?: {
+              buckets?: string[] | null,
+              tags?: {
+                key?: string | null,
+                values?: string[] | null,
+                aggregateFunctionType?: string | null
+              }[] | null,
+              functions?: {
+                name?: string | null
+              }[] | null,
+              aggregateWindow?: {
+                period?: string | null,
+                fillValues?: boolean | null
+              } | null
+            } | null
+          } | null,
+          status?: string | null,
+          description?: string | null,
+          latestCompleted?: string | null,
+          lastRunStatus?: string | null,
+          lastRunError?: string | null,
+          labels?: {
+            id?: string | null,
+            orgID?: string | null,
+            name?: string | null,
+            properties?: Record<string, string> | null
+          }[] | null,
+          links?: {
+            self?: string | null,
+            labels?: string | null,
+            members?: string | null,
+            owners?: string | null,
+            query?: string | null
+          } | null,
+          type?: string | null,
+          thresholds?: (
+            {
+              level?: string | null,
+              allValues?: boolean | null,
+              type?: string | null,
+              value?: number | null
+            } | {
+              level?: string | null,
+              allValues?: boolean | null,
+              type?: string | null,
+              value?: number | null
+            } | {
+              level?: string | null,
+              allValues?: boolean | null,
+              type?: string | null,
+              min?: number | null,
+              max?: number | null,
+              within?: boolean | null
+            }
+          )[] | null,
+          every?: string | null,
+          offset?: string | null,
+          tags?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null,
+          statusMessageTemplate?: string | null
+        } | {
+          id?: string | null,
+          name?: string | null,
+          orgID?: string | null,
+          taskID?: string | null,
+          ownerID?: string | null,
+          createdAt?: string | null,
+          updatedAt?: string | null,
+          query?: {
+            text?: string | null,
+            editMode?: string | null,
+            name?: string | null,
+            builderConfig?: {
+              buckets?: string[] | null,
+              tags?: {
+                key?: string | null,
+                values?: string[] | null,
+                aggregateFunctionType?: string | null
+              }[] | null,
+              functions?: {
+                name?: string | null
+              }[] | null,
+              aggregateWindow?: {
+                period?: string | null,
+                fillValues?: boolean | null
+              } | null
+            } | null
+          } | null,
+          status?: string | null,
+          description?: string | null,
+          latestCompleted?: string | null,
+          lastRunStatus?: string | null,
+          lastRunError?: string | null,
+          labels?: {
+            id?: string | null,
+            orgID?: string | null,
+            name?: string | null,
+            properties?: Record<string, string> | null
+          }[] | null,
+          links?: {
+            self?: string | null,
+            labels?: string | null,
+            members?: string | null,
+            owners?: string | null,
+            query?: string | null
+          } | null,
+          type?: string | null
+        } | null,
+        queries?: {
+          text?: string | null,
+          editMode?: string | null,
+          name?: string | null,
+          builderConfig?: {
+            buckets?: string[] | null,
+            tags?: {
+              key?: string | null,
+              values?: string[] | null,
+              aggregateFunctionType?: string | null
+            }[] | null,
+            functions?: {
+              name?: string | null
+            }[] | null,
+            aggregateWindow?: {
+              period?: string | null,
+              fillValues?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        colors?: {
+          id?: string | null,
+          type?: string | null,
+          hex?: string | null,
+          name?: string | null,
+          value?: number | null
+        }[] | null,
+        legendColorizeRows?: boolean | null,
+        legendHide?: boolean | null,
+        legendOpacity?: number | null,
+        legendOrientationThreshold?: number | null
+      } | {
+        adaptiveZoomHide?: boolean | null,
+        timeFormat?: string | null,
+        type?: string | null,
+        queries?: {
+          text?: string | null,
+          editMode?: string | null,
+          name?: string | null,
+          builderConfig?: {
+            buckets?: string[] | null,
+            tags?: {
+              key?: string | null,
+              values?: string[] | null,
+              aggregateFunctionType?: string | null
+            }[] | null,
+            functions?: {
+              name?: string | null
+            }[] | null,
+            aggregateWindow?: {
+              period?: string | null,
+              fillValues?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        colors?: string[] | null,
+        shape?: string | null,
+        note?: string | null,
+        showNoteWhenEmpty?: boolean | null,
+        xColumn?: string | null,
+        generateXAxisTicks?: string[] | null,
+        xTotalTicks?: number | null,
+        xTickStart?: number | null,
+        xTickStep?: number | null,
+        yColumn?: string | null,
+        generateYAxisTicks?: string[] | null,
+        yTotalTicks?: number | null,
+        yTickStart?: number | null,
+        yTickStep?: number | null,
+        fillColumns?: string[] | null,
+        symbolColumns?: string[] | null,
+        xDomain?: number[] | null,
+        yDomain?: number[] | null,
+        xAxisLabel?: string | null,
+        yAxisLabel?: string | null,
+        xPrefix?: string | null,
+        xSuffix?: string | null,
+        yPrefix?: string | null,
+        ySuffix?: string | null,
+        legendColorizeRows?: boolean | null,
+        legendHide?: boolean | null,
+        legendOpacity?: number | null,
+        legendOrientationThreshold?: number | null
+      } | {
+        adaptiveZoomHide?: boolean | null,
+        timeFormat?: string | null,
+        type?: string | null,
+        queries?: {
+          text?: string | null,
+          editMode?: string | null,
+          name?: string | null,
+          builderConfig?: {
+            buckets?: string[] | null,
+            tags?: {
+              key?: string | null,
+              values?: string[] | null,
+              aggregateFunctionType?: string | null
+            }[] | null,
+            functions?: {
+              name?: string | null
+            }[] | null,
+            aggregateWindow?: {
+              period?: string | null,
+              fillValues?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        colors?: string[] | null,
+        shape?: string | null,
+        note?: string | null,
+        showNoteWhenEmpty?: boolean | null,
+        xColumn?: string | null,
+        generateXAxisTicks?: string[] | null,
+        xTotalTicks?: number | null,
+        xTickStart?: number | null,
+        xTickStep?: number | null,
+        yColumn?: string | null,
+… 593 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="diff full type">
+
+```text
+{
+  buckets?: {
+    kind?: string | null,
+    stateStatus?: string | null,
+    id?: string | null,
+    templateMetaName?: string | null,
+    new?: {
+      name?: string | null,
+      description?: string | null,
+      retentionRules?: {
+        type?: string | null,
+        everySeconds?: number | null,
+        shardGroupDurationSeconds?: number | null
+      }[] | null
+    } | null,
+    old?: {
+      name?: string | null,
+      description?: string | null,
+      retentionRules?: {
+        type?: string | null,
+        everySeconds?: number | null,
+        shardGroupDurationSeconds?: number | null
+      }[] | null
+    } | null
+  }[] | null,
+  checks?: {
+    kind?: string | null,
+    stateStatus?: string | null,
+    id?: string | null,
+    templateMetaName?: string | null,
+    new?: {
+      id?: string | null,
+      name?: string | null,
+      orgID?: string | null,
+      taskID?: string | null,
+      ownerID?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      query?: {
+        text?: string | null,
+        editMode?: string | null,
+        name?: string | null,
+        builderConfig?: {
+          buckets?: string[] | null,
+          tags?: {
+            key?: string | null,
+            values?: string[] | null,
+            aggregateFunctionType?: string | null
+          }[] | null,
+          functions?: {
+            name?: string | null
+          }[] | null,
+          aggregateWindow?: {
+            period?: string | null,
+            fillValues?: boolean | null
+          } | null
+        } | null
+      } | null,
+      status?: string | null,
+      description?: string | null,
+      latestCompleted?: string | null,
+      lastRunStatus?: string | null,
+      lastRunError?: string | null,
+      labels?: {
+        id?: string | null,
+        orgID?: string | null,
+        name?: string | null,
+        properties?: Record<string, string> | null
+      }[] | null,
+      links?: {
+        self?: string | null,
+        labels?: string | null,
+        members?: string | null,
+        owners?: string | null,
+        query?: string | null
+      } | null,
+      type?: string | null,
+      timeSince?: string | null,
+      staleTime?: string | null,
+      reportZero?: boolean | null,
+      level?: string | null,
+      every?: string | null,
+      offset?: string | null,
+      tags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null,
+      statusMessageTemplate?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      orgID?: string | null,
+      taskID?: string | null,
+      ownerID?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      query?: {
+        text?: string | null,
+        editMode?: string | null,
+        name?: string | null,
+        builderConfig?: {
+          buckets?: string[] | null,
+          tags?: {
+            key?: string | null,
+            values?: string[] | null,
+            aggregateFunctionType?: string | null
+          }[] | null,
+          functions?: {
+            name?: string | null
+          }[] | null,
+          aggregateWindow?: {
+            period?: string | null,
+            fillValues?: boolean | null
+          } | null
+        } | null
+      } | null,
+      status?: string | null,
+      description?: string | null,
+      latestCompleted?: string | null,
+      lastRunStatus?: string | null,
+      lastRunError?: string | null,
+      labels?: {
+        id?: string | null,
+        orgID?: string | null,
+        name?: string | null,
+        properties?: Record<string, string> | null
+      }[] | null,
+      links?: {
+        self?: string | null,
+        labels?: string | null,
+        members?: string | null,
+        owners?: string | null,
+        query?: string | null
+      } | null,
+      type?: string | null,
+      thresholds?: (
+        {
+          level?: string | null,
+          allValues?: boolean | null,
+          type?: string | null,
+          value?: number | null
+        } | {
+          level?: string | null,
+          allValues?: boolean | null,
+          type?: string | null,
+          value?: number | null
+        } | {
+          level?: string | null,
+          allValues?: boolean | null,
+          type?: string | null,
+          min?: number | null,
+          max?: number | null,
+          within?: boolean | null
+        }
+      )[] | null,
+      every?: string | null,
+      offset?: string | null,
+      tags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null,
+      statusMessageTemplate?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      orgID?: string | null,
+      taskID?: string | null,
+      ownerID?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      query?: {
+        text?: string | null,
+        editMode?: string | null,
+        name?: string | null,
+        builderConfig?: {
+          buckets?: string[] | null,
+          tags?: {
+            key?: string | null,
+            values?: string[] | null,
+            aggregateFunctionType?: string | null
+          }[] | null,
+          functions?: {
+            name?: string | null
+          }[] | null,
+          aggregateWindow?: {
+            period?: string | null,
+            fillValues?: boolean | null
+          } | null
+        } | null
+      } | null,
+      status?: string | null,
+      description?: string | null,
+      latestCompleted?: string | null,
+      lastRunStatus?: string | null,
+      lastRunError?: string | null,
+      labels?: {
+        id?: string | null,
+        orgID?: string | null,
+        name?: string | null,
+        properties?: Record<string, string> | null
+      }[] | null,
+      links?: {
+        self?: string | null,
+        labels?: string | null,
+        members?: string | null,
+        owners?: string | null,
+        query?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    old?: {
+      id?: string | null,
+      name?: string | null,
+      orgID?: string | null,
+      taskID?: string | null,
+      ownerID?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      query?: {
+        text?: string | null,
+        editMode?: string | null,
+        name?: string | null,
+        builderConfig?: {
+          buckets?: string[] | null,
+          tags?: {
+            key?: string | null,
+            values?: string[] | null,
+            aggregateFunctionType?: string | null
+          }[] | null,
+          functions?: {
+            name?: string | null
+          }[] | null,
+          aggregateWindow?: {
+            period?: string | null,
+            fillValues?: boolean | null
+          } | null
+        } | null
+      } | null,
+      status?: string | null,
+      description?: string | null,
+      latestCompleted?: string | null,
+      lastRunStatus?: string | null,
+      lastRunError?: string | null,
+      labels?: {
+        id?: string | null,
+        orgID?: string | null,
+        name?: string | null,
+        properties?: Record<string, string> | null
+      }[] | null,
+      links?: {
+        self?: string | null,
+        labels?: string | null,
+        members?: string | null,
+        owners?: string | null,
+        query?: string | null
+      } | null,
+      type?: string | null,
+      timeSince?: string | null,
+      staleTime?: string | null,
+      reportZero?: boolean | null,
+      level?: string | null,
+      every?: string | null,
+      offset?: string | null,
+      tags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null,
+      statusMessageTemplate?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      orgID?: string | null,
+      taskID?: string | null,
+      ownerID?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      query?: {
+        text?: string | null,
+        editMode?: string | null,
+        name?: string | null,
+        builderConfig?: {
+          buckets?: string[] | null,
+          tags?: {
+            key?: string | null,
+            values?: string[] | null,
+            aggregateFunctionType?: string | null
+          }[] | null,
+          functions?: {
+            name?: string | null
+          }[] | null,
+          aggregateWindow?: {
+            period?: string | null,
+            fillValues?: boolean | null
+          } | null
+        } | null
+      } | null,
+      status?: string | null,
+      description?: string | null,
+      latestCompleted?: string | null,
+      lastRunStatus?: string | null,
+      lastRunError?: string | null,
+      labels?: {
+        id?: string | null,
+        orgID?: string | null,
+        name?: string | null,
+        properties?: Record<string, string> | null
+      }[] | null,
+      links?: {
+        self?: string | null,
+        labels?: string | null,
+        members?: string | null,
+        owners?: string | null,
+        query?: string | null
+      } | null,
+      type?: string | null,
+      thresholds?: (
+        {
+          level?: string | null,
+          allValues?: boolean | null,
+          type?: string | null,
+          value?: number | null
+        } | {
+          level?: string | null,
+          allValues?: boolean | null,
+          type?: string | null,
+          value?: number | null
+        } | {
+          level?: string | null,
+          allValues?: boolean | null,
+          type?: string | null,
+          min?: number | null,
+          max?: number | null,
+          within?: boolean | null
+        }
+      )[] | null,
+      every?: string | null,
+      offset?: string | null,
+      tags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null,
+      statusMessageTemplate?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      orgID?: string | null,
+      taskID?: string | null,
+      ownerID?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      query?: {
+        text?: string | null,
+        editMode?: string | null,
+        name?: string | null,
+        builderConfig?: {
+          buckets?: string[] | null,
+          tags?: {
+            key?: string | null,
+            values?: string[] | null,
+            aggregateFunctionType?: string | null
+          }[] | null,
+          functions?: {
+            name?: string | null
+          }[] | null,
+          aggregateWindow?: {
+            period?: string | null,
+            fillValues?: boolean | null
+          } | null
+        } | null
+      } | null,
+      status?: string | null,
+      description?: string | null,
+      latestCompleted?: string | null,
+      lastRunStatus?: string | null,
+      lastRunError?: string | null,
+      labels?: {
+        id?: string | null,
+        orgID?: string | null,
+        name?: string | null,
+        properties?: Record<string, string> | null
+      }[] | null,
+      links?: {
+        self?: string | null,
+        labels?: string | null,
+        members?: string | null,
+        owners?: string | null,
+        query?: string | null
+      } | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  dashboards?: {
+    stateStatus?: string | null,
+    id?: string | null,
+    kind?: string | null,
+    templateMetaName?: string | null,
+    new?: {
+      name?: string | null,
+      description?: string | null,
+      charts?: {
+        xPos?: number | null,
+        yPos?: number | null,
+        height?: number | null,
+        width?: number | null,
+        properties?: {
+          adaptiveZoomHide?: boolean | null,
+          timeFormat?: string | null,
+          type?: string | null,
+          queries?: {
+            text?: string | null,
+            editMode?: string | null,
+            name?: string | null,
+            builderConfig?: {
+              buckets?: string[] | null,
+              tags?: {
+                key?: string | null,
+                values?: string[] | null,
+                aggregateFunctionType?: string | null
+              }[] | null,
+              functions?: {
+                name?: string | null
+              }[] | null,
+              aggregateWindow?: {
+                period?: string | null,
+                fillValues?: boolean | null
+              } | null
+            } | null
+          }[] | null,
+          colors?: {
+            id?: string | null,
+            type?: string | null,
+            hex?: string | null,
+            name?: string | null,
+            value?: number | null
+          }[] | null,
+          shape?: string | null,
+          note?: string | null,
+          showNoteWhenEmpty?: boolean | null,
+          axes?: {
+            x?: {
+              bounds?: string[] | null,
+              label?: string | null,
+              prefix?: string | null,
+              suffix?: string | null,
+              base?: string | null,
+              scale?: string | null
+            } | null,
+            y?: {
+              bounds?: string[] | null,
+              label?: string | null,
+              prefix?: string | null,
+              suffix?: string | null,
+              base?: string | null,
+              scale?: string | null
+            } | null
+          } | null,
+          staticLegend?: {
+            colorizeRows?: boolean | null,
+            heightRatio?: number | null,
+            show?: boolean | null,
+            opacity?: number | null,
+            orientationThreshold?: number | null,
+            valueAxis?: string | null,
+            widthRatio?: number | null
+          } | null,
+          xColumn?: string | null,
+          generateXAxisTicks?: string[] | null,
+          xTotalTicks?: number | null,
+          xTickStart?: number | null,
+          xTickStep?: number | null,
+          yColumn?: string | null,
+          generateYAxisTicks?: string[] | null,
+          yTotalTicks?: number | null,
+          yTickStart?: number | null,
+          yTickStep?: number | null,
+          shadeBelow?: boolean | null,
+          hoverDimension?: string | null,
+          position?: string | null,
+          prefix?: string | null,
+          suffix?: string | null,
+          decimalPlaces?: {
+            isEnforced?: boolean | null,
+            digits?: number | null
+          } | null,
+          legendColorizeRows?: boolean | null,
+          legendHide?: boolean | null,
+          legendOpacity?: number | null,
+          legendOrientationThreshold?: number | null
+        } | {
+          adaptiveZoomHide?: boolean | null,
+          timeFormat?: string | null,
+          type?: string | null,
+          queries?: {
+            text?: string | null,
+            editMode?: string | null,
+            name?: string | null,
+            builderConfig?: {
+              buckets?: string[] | null,
+              tags?: {
+                key?: string | null,
+                values?: string[] | null,
+                aggregateFunctionType?: string | null
+              }[] | null,
+              functions?: {
+                name?: string | null
+              }[] | null,
+              aggregateWindow?: {
+                period?: string | null,
+                fillValues?: boolean | null
+              } | null
+            } | null
+          }[] | null,
+          colors?: {
+            id?: string | null,
+            type?: string | null,
+            hex?: string | null,
+            name?: string | null,
+            value?: number | null
+          }[] | null,
+          colorMapping?: Record<string, string> | null,
+          shape?: string | null,
+          note?: string | null,
+          showNoteWhenEmpty?: boolean | null,
+          axes?: {
+            x?: {
+              bounds?: string[] | null,
+              label?: string | null,
+              prefix?: string | null,
+              suffix?: string | null,
+              base?: string | null,
+              scale?: string | null
+            } | null,
+            y?: {
+              bounds?: string[] | null,
+              label?: string | null,
+              prefix?: string | null,
+              suffix?: string | null,
+              base?: string | null,
+              scale?: string | null
+            } | null
+          } | null,
+          staticLegend?: {
+            colorizeRows?: boolean | null,
+            heightRatio?: number | null,
+            show?: boolean | null,
+            opacity?: number | null,
+            orientationThreshold?: number | null,
+            valueAxis?: string | null,
+            widthRatio?: number | null
+          } | null,
+          xColumn?: string | null,
+          generateXAxisTicks?: string[] | null,
+          xTotalTicks?: number | null,
+          xTickStart?: number | null,
+          xTickStep?: number | null,
+          yColumn?: string | null,
+          generateYAxisTicks?: string[] | null,
+          yTotalTicks?: number | null,
+          yTickStart?: number | null,
+          yTickStep?: number | null,
+          shadeBelow?: boolean | null,
+          hoverDimension?: string | null,
+          position?: string | null,
+          geom?: string | null,
+          legendColorizeRows?: boolean | null,
+          legendHide?: boolean | null,
+          legendOpacity?: number | null,
+          legendOrientationThreshold?: number | null
+        } | {
+          type?: string | null,
+          queries?: {
+            text?: string | null,
+            editMode?: string | null,
+            name?: string | null,
+            builderConfig?: {
+              buckets?: string[] | null,
+              tags?: {
+                key?: string | null,
+                values?: string[] | null,
+                aggregateFunctionType?: string | null
+              }[] | null,
+              functions?: {
+                name?: string | null
+              }[] | null,
+              aggregateWindow?: {
+                period?: string | null,
+                fillValues?: boolean | null
+              } | null
+            } | null
+          }[] | null,
+          colors?: {
+            id?: string | null,
+            type?: string | null,
+            hex?: string | null,
+            name?: string | null,
+            value?: number | null
+          }[] | null,
+          shape?: string | null,
+          note?: string | null,
+          showNoteWhenEmpty?: boolean | null,
+          prefix?: string | null,
+          tickPrefix?: string | null,
+          suffix?: string | null,
+          tickSuffix?: string | null,
+          staticLegend?: {
+            colorizeRows?: boolean | null,
+            heightRatio?: number | null,
+            show?: boolean | null,
+            opacity?: number | null,
+            orientationThreshold?: number | null,
+            valueAxis?: string | null,
+            widthRatio?: number | null
+          } | null,
+          decimalPlaces?: {
+            isEnforced?: boolean | null,
+            digits?: number | null
+          } | null
+        } | {
+          type?: string | null,
+          queries?: {
+            text?: string | null,
+            editMode?: string | null,
+            name?: string | null,
+            builderConfig?: {
+              buckets?: string[] | null,
+              tags?: {
+                key?: string | null,
+                values?: string[] | null,
+                aggregateFunctionType?: string | null
+              }[] | null,
+              functions?: {
+                name?: string | null
+              }[] | null,
+              aggregateWindow?: {
+                period?: string | null,
+                fillValues?: boolean | null
+              } | null
+            } | null
+          }[] | null,
+          colors?: {
+            id?: string | null,
+            type?: string | null,
+            hex?: string | null,
+            name?: string | null,
+            value?: number | null
+          }[] | null,
+          shape?: string | null,
+          note?: string | null,
+          showNoteWhenEmpty?: boolean | null,
+          xColumn?: string | null,
+          fillColumns?: string[] | null,
+          xDomain?: number[] | null,
+          xAxisLabel?: string | null,
+          position?: string | null,
+          binCount?: number | null,
+          legendColorizeRows?: boolean | null,
+          legendHide?: boolean | null,
+          legendOpacity?: number | null,
+          legendOrientationThreshold?: number | null
+        } | {
+          type?: string | null,
+          queries?: {
+            text?: string | null,
+            editMode?: string | null,
+            name?: string | null,
+            builderConfig?: {
+              buckets?: string[] | null,
+              tags?: {
+                key?: string | null,
+                values?: string[] | null,
+                aggregateFunctionType?: string | null
+              }[] | null,
+              functions?: {
+                name?: string | null
+              }[] | null,
+              aggregateWindow?: {
+                period?: string | null,
+                fillValues?: boolean | null
+              } | null
+            } | null
+          }[] | null,
+          colors?: {
+            id?: string | null,
+            type?: string | null,
+            hex?: string | null,
+            name?: string | null,
+            value?: number | null
+          }[] | null,
+          shape?: string | null,
+          note?: string | null,
+          showNoteWhenEmpty?: boolean | null,
+          prefix?: string | null,
+          tickPrefix?: string | null,
+          suffix?: string | null,
+          tickSuffix?: string | null,
+          decimalPlaces?: {
+            isEnforced?: boolean | null,
+            digits?: number | null
+          } | null
+        } | {
+          type?: string | null,
+          queries?: {
+            text?: string | null,
+            editMode?: string | null,
+            name?: string | null,
+            builderConfig?: {
+              buckets?: string[] | null,
+              tags?: {
+                key?: string | null,
+                values?: string[] | null,
+                aggregateFunctionType?: string | null
+              }[] | null,
+              functions?: {
+                name?: string | null
+              }[] | null,
+              aggregateWindow?: {
+                period?: string | null,
+                fillValues?: boolean | null
+              } | null
+            } | null
+          }[] | null,
+          colors?: {
+            id?: string | null,
+            type?: string | null,
+            hex?: string | null,
+            name?: string | null,
+            value?: number | null
+          }[] | null,
+          shape?: string | null,
+          note?: string | null,
+          showNoteWhenEmpty?: boolean | null,
+          tableOptions?: {
+            verticalTimeAxis?: boolean | null,
+            sortBy?: {
+              internalName?: string | null,
+              displayName?: string | null,
+              visible?: boolean | null
+            } | null,
+            wrapping?: string | null,
+            fixFirstColumn?: boolean | null
+          } | null,
+          fieldOptions?: {
+            internalName?: string | null,
+            displayName?: string | null,
+            visible?: boolean | null
+          }[] | null,
+          timeFormat?: string | null,
+          decimalPlaces?: {
+            isEnforced?: boolean | null,
+            digits?: number | null
+          } | null
+        } | {
+          type?: string | null,
+          showAll?: boolean | null,
+          queries?: {
+            text?: string | null,
+            editMode?: string | null,
+            name?: string | null,
+            builderConfig?: {
+              buckets?: string[] | null,
+              tags?: {
+                key?: string | null,
+                values?: string[] | null,
+                aggregateFunctionType?: string | null
+              }[] | null,
+              functions?: {
+                name?: string | null
+              }[] | null,
+              aggregateWindow?: {
+                period?: string | null,
+                fillValues?: boolean | null
+              } | null
+            } | null
+          }[] | null,
+          shape?: string | null,
+          note?: string | null,
+          showNoteWhenEmpty?: boolean | null
+        } | {
+          type?: string | null,
+          shape?: string | null,
+          note?: string | null
+        } | {
+          adaptiveZoomHide?: boolean | null,
+          type?: string | null,
+          shape?: string | null,
+          checkID?: string | null,
+          check?: {
+            id?: string | null,
+            name?: string | null,
+            orgID?: string | null,
+            taskID?: string | null,
+            ownerID?: string | null,
+            createdAt?: string | null,
+            updatedAt?: string | null,
+            query?: {
+              text?: string | null,
+              editMode?: string | null,
+              name?: string | null,
+              builderConfig?: {
+                buckets?: string[] | null,
+                tags?: {
+                  key?: string | null,
+                  values?: string[] | null,
+                  aggregateFunctionType?: string | null
+                }[] | null,
+                functions?: {
+                  name?: string | null
+                }[] | null,
+                aggregateWindow?: {
+                  period?: string | null,
+                  fillValues?: boolean | null
+                } | null
+              } | null
+            } | null,
+            status?: string | null,
+            description?: string | null,
+            latestCompleted?: string | null,
+            lastRunStatus?: string | null,
+            lastRunError?: string | null,
+            labels?: {
+              id?: string | null,
+              orgID?: string | null,
+              name?: string | null,
+              properties?: Record<string, string> | null
+            }[] | null,
+            links?: {
+              self?: string | null,
+              labels?: string | null,
+              members?: string | null,
+              owners?: string | null,
+              query?: string | null
+            } | null,
+            type?: string | null,
+            timeSince?: string | null,
+            staleTime?: string | null,
+            reportZero?: boolean | null,
+            level?: string | null,
+            every?: string | null,
+            offset?: string | null,
+            tags?: {
+              key?: string | null,
+              value?: string | null
+            }[] | null,
+            statusMessageTemplate?: string | null
+          } | {
+            id?: string | null,
+            name?: string | null,
+            orgID?: string | null,
+            taskID?: string | null,
+            ownerID?: string | null,
+            createdAt?: string | null,
+            updatedAt?: string | null,
+            query?: {
+              text?: string | null,
+              editMode?: string | null,
+              name?: string | null,
+              builderConfig?: {
+                buckets?: string[] | null,
+                tags?: {
+                  key?: string | null,
+                  values?: string[] | null,
+                  aggregateFunctionType?: string | null
+                }[] | null,
+                functions?: {
+                  name?: string | null
+                }[] | null,
+                aggregateWindow?: {
+                  period?: string | null,
+                  fillValues?: boolean | null
+                } | null
+              } | null
+            } | null,
+            status?: string | null,
+            description?: string | null,
+            latestCompleted?: string | null,
+            lastRunStatus?: string | null,
+            lastRunError?: string | null,
+            labels?: {
+              id?: string | null,
+              orgID?: string | null,
+              name?: string | null,
+              properties?: Record<string, string> | null
+            }[] | null,
+            links?: {
+              self?: string | null,
+              labels?: string | null,
+              members?: string | null,
+              owners?: string | null,
+              query?: string | null
+            } | null,
+            type?: string | null,
+            thresholds?: (
+              {
+                level?: string | null,
+                allValues?: boolean | null,
+                type?: string | null,
+                value?: number | null
+              } | {
+                level?: string | null,
+                allValues?: boolean | null,
+                type?: string | null,
+                value?: number | null
+              } | {
+                level?: string | null,
+                allValues?: boolean | null,
+                type?: string | null,
+                min?: number | null,
+                max?: number | null,
+                within?: boolean | null
+              }
+            )[] | null,
+            every?: string | null,
+            offset?: string | null,
+            tags?: {
+              key?: string | null,
+              value?: string | null
+            }[] | null,
+            statusMessageTemplate?: string | null
+          } | {
+            id?: string | null,
+            name?: string | null,
+            orgID?: string | null,
+            taskID?: string | null,
+            ownerID?: string | null,
+            createdAt?: string | null,
+            updatedAt?: string | null,
+            query?: {
+              text?: string | null,
+              editMode?: string | null,
+              name?: string | null,
+              builderConfig?: {
+                buckets?: string[] | null,
+                tags?: {
+                  key?: string | null,
+                  values?: string[] | null,
+                  aggregateFunctionType?: string | null
+                }[] | null,
+                functions?: {
+                  name?: string | null
+                }[] | null,
+                aggregateWindow?: {
+                  period?: string | null,
+                  fillValues?: boolean | null
+                } | null
+              } | null
+            } | null,
+            status?: string | null,
+            description?: string | null,
+… 1,766 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  kind?: string | null,
+  reason?: string | null,
+  fields?: string[] | null,
+  indexes?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`templates.export`
+
+Export a new template.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.templates.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stackID` | `string` | No | — |
+| `orgIDs` | `object[]` | No | — |
+| `resources` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="orgIDs full type">
+
+```text
+{
+  orgID?: string,
+  resourceFilters?: {
+    byLabel?: string[],
+    byResourceKind?: (Bucket | Check | CheckDeadman | CheckThreshold | Dashboard | Label | NotificationEndpoint | NotificationEndpointHTTP | NotificationEndpointPagerDuty | NotificationEndpointSlack | NotificationRule | Task | Telegraf | Variable)[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  id: string,
+  kind: Bucket | Check | CheckDeadman | CheckThreshold | Dashboard | Label | NotificationEndpoint | NotificationEndpointHTTP | NotificationEndpointPagerDuty | NotificationEndpointSlack | NotificationRule | Task | Telegraf | Variable,
+  name?: string
+}[] | {
+  kind: Bucket | Check | CheckDeadman | CheckThreshold | Dashboard | Label | NotificationEndpoint | NotificationEndpointHTTP | NotificationEndpointPagerDuty | NotificationEndpointSlack | NotificationRule | Task | Telegraf | Variable,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  apiVersion?: string | null,
+  kind?: string | null,
+  metadata?: {
+    name?: string | null
+  } | null,
+  spec?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

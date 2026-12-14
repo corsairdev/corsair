@@ -1,0 +1,152 @@
+---
+title: "Productlane API: Billing"
+sidebarTitle: "Billing"
+description: "Productlane API reference for Billing: 4 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelTheSubscription
+
+`billing.cancelTheSubscription`
+
+Cancel at the end of the paid period; access continues until then. Startup program contracts cannot cancel this way. Requires the admin scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.billing.cancelTheSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reason` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `seats` | `number` | Yes | — |
+| `current_period_end` | `string \| null` | Yes | — |
+| `cancel_at_period_end` | `boolean` | Yes | — |
+| `trial_ends_at` | `string \| null` | Yes | — |
+
+
+
+---
+
+## getSubscription
+
+`billing.getSubscription`
+
+Report the workspace's plan, subscription status, seat count, and renewal date. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.billing.getSubscription({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `seats` | `number` | Yes | — |
+| `current_period_end` | `string \| null` | Yes | — |
+| `cancel_at_period_end` | `boolean` | Yes | — |
+| `trial_ends_at` | `string \| null` | Yes | — |
+
+
+
+---
+
+## listInvoices
+
+`billing.listInvoices`
+
+List recent invoices, newest first, with links to the hosted copies. Requires the admin scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.billing.listInvoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  number: string | null,
+  status: string | null,
+  total: number,
+  currency: string,
+  created_at: string,
+  hosted_invoice_url: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeACancellingSubscription
+
+`billing.resumeACancellingSubscription`
+
+Clear a pending cancellation so the subscription renews as normal. Requires the admin scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.billing.resumeACancellingSubscription({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `seats` | `number` | Yes | — |
+| `current_period_end` | `string \| null` | Yes | — |
+| `cancel_at_period_end` | `boolean` | Yes | — |
+| `trial_ends_at` | `string \| null` | Yes | — |
+
+
+
+---
+

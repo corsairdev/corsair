@@ -1,0 +1,392 @@
+---
+title: "Spendesk API: Invoices"
+sidebarTitle: "Invoices"
+description: "Spendesk API reference for Invoices: 3 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`invoices.get`
+
+Allowed Scopes: `experimental:invoice:read` Returns a single supplier invoice by id. Invoice data is cached for up to 20 minutes. Changes, including those made through the API, can take up to 20 minutes to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.invoices.get({ companyId: 'olal1n9o5bsbyb', id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Company ID. |
+| `id` | `string` | Yes | Opaque unique identifier of an invoice. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountingDate?: string | null | null,
+  amountDue?: number | null | null,
+  amountPaid?: number | null | null,
+  analyticalSplits?: {
+    analyticalProperties?: {
+      fieldId?: string | null,
+      fieldName?: string | null,
+      valueId?: string | null | null,
+      valueName?: string | null | null
+    }[] | null,
+    costCenter?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    percentage?: number | null
+  }[] | null,
+  approval?: {
+    autoApprovalReason?: string | null | null,
+    isAutoApproved?: boolean | null,
+    steps?: {
+      approvers?: {
+        actingUserId?: string | null | null,
+        isDelegated?: boolean | null,
+        type?: string | null,
+        userId?: string | null
+      }[] | null,
+      decision?: {
+        at?: string | null,
+        byUserId?: string | null,
+        reason?: string | null | null
+      } | null | null,
+      state?: string | null
+    }[] | null
+  } | null,
+  attachments?: {
+    downloadUrl?: string | null,
+    fileName?: string | null,
+    id?: string | null,
+    mimeType?: string | null
+  }[] | null,
+  buyer?: {
+    email?: string | null | null,
+    firstName?: string | null | null,
+    id?: string | null,
+    lastName?: string | null | null
+  } | null | null,
+  cancelledAt?: string | null | null,
+  costCenter?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  createdAt?: string | null,
+  currency?: string | null | null,
+  description?: string | null | null,
+  dispute?: {
+    disputedAt?: string | null,
+    disputedBy?: string | null,
+    reason?: string | null | null,
+    reasonCode?: string | null | null
+  } | null | null,
+  documentaryEvidenceStatus?: string | null | null,
+  dueDate?: string | null | null,
+  expenseCategories?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  exportStatus?: string | null | null,
+  exportedAt?: string | null | null,
+  functionalAmount?: number | null | null,
+  functionalCurrency?: string | null | null,
+  functionalExchangeRate?: number | null | null,
+  grossAmount?: number | null | null,
+  id?: string | null,
+  invoiceNumber?: string | null | null,
+  issueDate?: string | null | null,
+  lineItems?: {
+    analyticalProperties?: {
+      fieldId?: string | null,
+      fieldName?: string | null,
+      valueId?: string | null | null,
+      valueName?: string | null | null
+    }[] | null,
+    costCenter?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    description?: string | null,
+    expenseCategory?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    grossAmount?: number | null | null,
+    netAmount?: number | null | null,
+    quantity?: number | null,
+    taxAmount?: number | null | null,
+    taxRate?: number | null | null,
+    unitPrice?: number | null | null
+  }[] | null,
+  netAmount?: number | null | null,
+  payableId?: string | null | null,
+  paymentStatus?: string | null,
+  payments?: {
+    amount?: number | null,
+    currency?: string | null,
+    fees?: {
+      amount?: number | null,
+      currency?: string | null,
+      type?: string | null
+    }[] | null,
+    fx?: {
+      rate?: number | null,
+      settlementAmount?: number | null,
+      settlementCurrency?: string | null
+    } | null | null,
+    id?: string | null,
+    method?: string | null | null,
+    paidDate?: string | null | null,
+    reference?: string | null | null,
+    scheduledDate?: string | null | null,
+    source?: string | null,
+    status?: string | null,
+    statusReason?: {
+      code?: string | null | null,
+      message?: string | null
+    } | null | null
+  }[] | null,
+  purchaseOrders?: {
+    id?: string | null
+  }[] | null,
+  review?: {
+    validatedAt?: string | null,
+    validatedBy?: string | null
+  } | null | null,
+  stage?: string | null,
+  supplier?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  taxAmount?: number | null | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSummary
+
+`invoices.getSummary`
+
+Allowed Scopes: `experimental:invoice:read` Returns aggregate figures (count + amount totals by currency) over all invoices matching the filters. With no `type` filter, only invoices are included — credit notes are neither counted nor netted off. The `createdAfter`, `createdBefore`, `updatedAfter` and `updatedBefore` filters use only the UTC date of the value: After includes that day, Before excludes it. Invoice summary data is cached for up to 20 minutes. Changes, including those made through the API, can take up to 20 minutes to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.invoices.getSummary({ companyId: 'olal1n9o5bsbyb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceNumber` | `string` | No | Filter by the supplier's invoice number (case-insensitive exact match). Ignored with type=creditNote; use search to find a credit note by its number. |
+| `supplierId` | `string[]` | No | — |
+| `buyerId` | `string[]` | No | — |
+| `purchaseOrderId` | `string[]` | No | — |
+| `costCenterId` | `string[]` | No | — |
+| `expenseCategoryId` | `string[]` | No | Filter by expense category, matching the ids in the invoice `expenseCategories`. A split invoice matches if any of its categories does. Known gap: fully paid invoices (stage `settled`) are not matched by this filter, so they are left out of the result. |
+| `type` | `invoice \| creditNote` | No | Kind of document the record represents. \| Type \| Description \| \| --- \| --- \| \| `invoice` \| A supplier invoice: an amount the company owes the supplier for goods or services. Amounts are positive. \| \| `creditNote` \| A supplier credit note: a document from the same supplier that reduces an amount owed (a refund, cancellation, or correction of a prior invoice). Amounts are negative. \| |
+| `stage` | `(pendingApproval \| inReview \| disputed \| toSettle \| settled \| rejected \| cancelled)[]` | No | Filter by stage; any of the listed values matches. When omitted, every stage except `cancelled` is returned; pass `cancelled` to get cancelled invoices. Draft and incomplete invoices are never listed here, not even under `pendingApproval`; fetch one by ID instead, which fails while it still lacks a supplier, issue date or currency. A credit note in dispute with the supplier is never returned or counted, under any stage. |
+| `paymentStatus` | `(unpaid \| partiallyPaid \| paid)[]` | No | — |
+| `paymentSource` | `(spendesk \| external)[]` | No | Not applied yet: results are not filtered by payment source. |
+| `paymentMethod` | `(wireTransfer \| sepa \| swift \| ach \| card \| directDebit \| check \| cash \| other)[]` | No | Not applied yet: results are not filtered by payment method. |
+| `exportStatus` | `(pending \| exported \| failed)[]` | No | — |
+| `documentaryEvidenceStatus` | `(provided \| missing \| cannotBeProvided \| declaredAsInvalid)[]` | No | — |
+| `isDisputed` | `boolean` | No | `true`: only invoices currently in dispute with the supplier, the same as `stage` `disputed`; `false`: all others. Combined with `stage`, both must match. An invoice archived after a dispute is `cancelled`, not disputed, and credit notes are never returned as disputed. |
+| `currency` | `string` | No | If the payment was made in a foreign currency, this amount will be the one in the payment currency. Three-letter [ISO currency codes](https://www.iso.org/iso-4217-currency-codes.html). |
+| `minGrossAmount` | `number` | No | — |
+| `maxGrossAmount` | `number` | No | — |
+| `issuedAfter` | `string` | No | String containing a date expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12`. |
+| `issuedBefore` | `string` | No | String containing a date expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12`. |
+| `dueAfter` | `string` | No | String containing a date expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12`. |
+| `dueBefore` | `string` | No | String containing a date expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12`. |
+| `createdAfter` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `createdBefore` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `updatedAfter` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `updatedBefore` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `search` | `string` | No | — |
+| `companyId` | `string` | Yes | Company ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null,
+  totalsByCurrency?: {
+    amountDue?: number | null,
+    count?: number | null,
+    currency?: string | null,
+    grossAmount?: number | null,
+    netAmount?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`invoices.list`
+
+Allowed Scopes: `experimental:invoice:read` Returns supplier invoices for the company, most-recent first by default, using forward-only cursor pagination. The `createdAfter`, `createdBefore`, `updatedAfter` and `updatedBefore` filters use only the UTC date of the value: After includes that day, Before excludes it. Invoice data is cached for up to 20 minutes. Changes, including those made through the API, can take up to 20 minutes to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.invoices.list({ companyId: 'olal1n9o5bsbyb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | — |
+| `invoiceNumber` | `string` | No | Filter by the supplier's invoice number (case-insensitive exact match). Ignored with type=creditNote; use search to find a credit note by its number. |
+| `supplierId` | `string[]` | No | — |
+| `buyerId` | `string[]` | No | — |
+| `purchaseOrderId` | `string[]` | No | — |
+| `costCenterId` | `string[]` | No | — |
+| `expenseCategoryId` | `string[]` | No | Filter by expense category, matching the ids in the invoice `expenseCategories`. A split invoice matches if any of its categories does. Known gap: fully paid invoices (stage `settled`) are not matched by this filter, so they are left out of the result. |
+| `type` | `invoice \| creditNote` | No | Kind of document the record represents. \| Type \| Description \| \| --- \| --- \| \| `invoice` \| A supplier invoice: an amount the company owes the supplier for goods or services. Amounts are positive. \| \| `creditNote` \| A supplier credit note: a document from the same supplier that reduces an amount owed (a refund, cancellation, or correction of a prior invoice). Amounts are negative. \| |
+| `stage` | `(pendingApproval \| inReview \| disputed \| toSettle \| settled \| rejected \| cancelled)[]` | No | Filter by stage; any of the listed values matches. When omitted, every stage except `cancelled` is returned; pass `cancelled` to get cancelled invoices. Draft and incomplete invoices are never listed here, not even under `pendingApproval`; fetch one by ID instead, which fails while it still lacks a supplier, issue date or currency. A credit note in dispute with the supplier is never returned or counted, under any stage. |
+| `paymentStatus` | `(unpaid \| partiallyPaid \| paid)[]` | No | — |
+| `paymentSource` | `(spendesk \| external)[]` | No | Not applied yet: results are not filtered by payment source. |
+| `paymentMethod` | `(wireTransfer \| sepa \| swift \| ach \| card \| directDebit \| check \| cash \| other)[]` | No | Not applied yet: results are not filtered by payment method. |
+| `exportStatus` | `(pending \| exported \| failed)[]` | No | — |
+| `documentaryEvidenceStatus` | `(provided \| missing \| cannotBeProvided \| declaredAsInvalid)[]` | No | — |
+| `isDisputed` | `boolean` | No | `true`: only invoices currently in dispute with the supplier, the same as `stage` `disputed`; `false`: all others. Combined with `stage`, both must match. An invoice archived after a dispute is `cancelled`, not disputed, and credit notes are never returned as disputed. |
+| `currency` | `string` | No | If the payment was made in a foreign currency, this amount will be the one in the payment currency. Three-letter [ISO currency codes](https://www.iso.org/iso-4217-currency-codes.html). |
+| `minGrossAmount` | `number` | No | — |
+| `maxGrossAmount` | `number` | No | — |
+| `issuedAfter` | `string` | No | String containing a date expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12`. |
+| `issuedBefore` | `string` | No | String containing a date expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12`. |
+| `dueAfter` | `string` | No | String containing a date expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12`. |
+| `dueBefore` | `string` | No | String containing a date expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12`. |
+| `createdAfter` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `createdBefore` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `updatedAfter` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `updatedBefore` | `string` | No | String containing a UTC datetime expressed in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format like `2023-05-12T14:06:40Z`. |
+| `search` | `string` | No | — |
+| `limit` | `number` | No | Maximum number of invoices to return in one page. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as `meta.pagination.nextCursor` by a previous call. Omit to fetch the first page. |
+| `sortBy` | `createdAt \| updatedAt \| issueDate \| dueDate \| grossAmount` | No | Field to sort by. Combined with `sort` to set direction. |
+| `sort` | `asc \| desc` | No | Sort direction. |
+| `companyId` | `string` | Yes | Company ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amountDue?: number | null | null,
+    analyticalSplits?: {
+      analyticalProperties?: {
+        fieldId?: string | null,
+        fieldName?: string | null,
+        valueId?: string | null | null,
+        valueName?: string | null | null
+      }[] | null,
+      costCenter?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null,
+      percentage?: number | null
+    }[] | null,
+    costCenter?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    currency?: string | null,
+    description?: string | null | null,
+    dispute?: {
+      disputedAt?: string | null,
+      disputedBy?: string | null,
+      reason?: string | null | null,
+      reasonCode?: string | null | null
+    } | null | null,
+    dueDate?: string | null | null,
+    expenseCategories?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    grossAmount?: number | null | null,
+    id?: string | null,
+    invoiceNumber?: string | null | null,
+    issueDate?: string | null,
+    netAmount?: number | null | null,
+    paymentStatus?: string | null,
+    purchaseOrders?: {
+      id?: string | null
+    }[] | null,
+    stage?: string | null,
+    supplier?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    taxAmount?: number | null | null,
+    type?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      hasNextPage?: boolean | null,
+      limit?: number | null,
+      nextCursor?: string | null | null,
+      nextUrl?: string | null | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

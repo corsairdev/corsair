@@ -1,0 +1,1070 @@
+---
+title: "Podio API: Tasks"
+sidebarTitle: "Tasks"
+description: "Podio API reference for Tasks: 30 `podio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Podio API reference](/plugins/podio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`tasks.assign`
+
+Assign task. Assigns the task to another user. This makes the user responsible for the task and its completion. Podio notifies the new responsible person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.tasks.assign({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `responsible` | `any` | No | The contact responsible (user_id), or null if no one should be responsible |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## complete
+
+`tasks.complete`
+
+Complete task. Mark the given task as completed. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.complete({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## countByReference
+
+`tasks.countByReference`
+
+Get task count. Returns the total open tasks for the user on the reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.countByReference({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`tasks.create`
+
+Create task. Creates a new task. It assigns the task to the people named as responsible, and Podio notifies them. It can invite people by email (contact identifiers of type `mail` invite non-Podio users). Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.tasks.create({
+	text: 'Send the signed contract to Acme',
+	due_date: '2026-12-18',
+	responsible: 5129873,
+	ref_type: 'item',
+	ref_id: 2148306524,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `text` | `string` | No | The text of the task |
+| `description` | `string` | No | The description of the task (optional) |
+| `private` | `boolean` | No | True if the task should be private, false otherwise |
+| `due_date` | `string` | No | The due date of the task, if any (in local time) |
+| `due_time` | `string` | No | The due time of the task, if any (in local time) |
+| `due_on` | `string` | No | The due date and time of the task, if any (in UTC) |
+| `ref_type` | `string` | No | Optional ref type to which the task is attached to |
+| `ref_id` | `number` | No | Optional ref id to which the task is attached to |
+| `responsible` | `any` | No | The contact(s) responsible for the task, identified by either: An integer (user_id) A &#123;"type": contact identifier type, "id": contact identifier value&#125; object A list of integers and/or contact identifier objects (with 5 supported contact identifier types: "user", "profile", "mail", "space", "external") |
+| `file_ids` | `number[]` | No | The list of files to attach to this task |
+| `labels` | `string[]` | No | The list of labels in text form |
+| `label_ids` | `number[]` | No | The list labels in id form |
+| `reminder` | `object` | No | Optional reminder on this task |
+| `recurrence` | `object` | No | The recurrence for the task, if any |
+| `external_id` | `string` | No | Any external id for the task, if from another system |
+
+<AccordionGroup>
+<Accordion title="reminder full type">
+
+```text
+{
+  remind_delta?: number
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  name?: string,
+  config?: {
+    days?: (monday | tuesday | wednesday | thursday | friday | saturday | sunday)[],
+    repeat_on?: string
+  },
+  step?: number,
+  until?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createLabel
+
+`tasks.createLabel`
+
+Create label. Creates a new personal label for the user.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.createLabel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | The name of the new label |
+| `color` | `string` | No | The color of the label in hex format (xxxxxx) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createWithReference
+
+`tasks.createWithReference`
+
+Create task with reference. Creates a new task with a reference to the given object. The valid types of objects are "item", "status", "app", "space" and "conversation". It assigns the task to the people named as responsible, and Podio notifies them. It can invite people by email (contact identifiers of type `mail` invite non-Podio users). Rate limit: Limit A (250 calls an hour). Works with app authentication.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.tasks.createWithReference({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `text` | `string` | No | The text of the task |
+| `description` | `string` | No | The description of the task (optional) |
+| `private` | `boolean` | No | True if the task should be private, false otherwise |
+| `due_date` | `string` | No | The due date of the task, if any (in local time) |
+| `due_time` | `string` | No | The due time of the task, if any (in local time) |
+| `due_on` | `string` | No | The due date and time of the task, if any (in UTC) |
+| `responsible` | `any` | No | The contact(s) responsible for the task, identified by either: An integer (user_id) A &#123;"type": contact identifier type, "id": contact identifier value&#125; object A list of integers and/or contact identifier objects (with 5 supported contact identifier types: "user", "profile", "mail", "space", "external") |
+| `file_ids` | `number[]` | No | The list of files to attach to this task |
+| `labels` | `string[]` | No | The list of labels in text form |
+| `label_ids` | `number[]` | No | The list labels in id form |
+| `reminder` | `object` | No | Optional reminder on this task |
+| `recurrence` | `object` | No | The recurrence for the task, if any |
+| `external_id` | `string` | No | Any external id for the task, if from another system |
+
+<AccordionGroup>
+<Accordion title="reminder full type">
+
+```text
+{
+  remind_delta?: number
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  name?: string,
+  config?: {
+    days?: (monday | tuesday | wednesday | thursday | friday | saturday | sunday)[],
+    repeat_on?: string
+  },
+  step?: number,
+  until?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete task. Deletes the task with the given id. Podio's API has no way to restore it. Works with app authentication.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.tasks.delete({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteLabel
+
+`tasks.deleteLabel`
+
+Delete label. Deletes the label with the given id. This will remove the label from all tasks. Podio's API has no way to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.podio.api.tasks.deleteLabel({ label_id: 128844 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get task. Returns the task with the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.get({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getOrgSummary
+
+`tasks.getOrgSummary`
+
+Get task summary for organization. Returns the task summary for the organization for the active user.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.getOrgSummary({ org_id: 1873402 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of tasks to return in each group |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getPersonalSummary
+
+`tasks.getPersonalSummary`
+
+Get task summary for personal. Returns the tasks summary for personal tasks and tasks on personal spaces and sub-orgs.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.getPersonalSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of tasks to return in each group |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getReferenceSummary
+
+`tasks.getReferenceSummary`
+
+Get task summary for reference. Returns the task summary for the given object.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.getReferenceSummary({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of tasks to return in each group |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getSpaceSummary
+
+`tasks.getSpaceSummary`
+
+Get task summary for space. Returns the task summary for the given space for the active user.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.getSpaceSummary({ space_id: 7413206 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of tasks to return in each group |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getSummary
+
+`tasks.getSummary`
+
+Get task summary. Returns the task summary for the active user.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of tasks to return in each group |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getTotals
+
+`tasks.getTotals`
+
+Get task totals v2. Get the totals for the users active tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.getTotals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space` | `string` | No | An optional list space ids separated by semi-colon, which will limit the totals to the given spaces. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getTotalsByTime
+
+`tasks.getTotalsByTime`
+
+Get task totals by time. Returns the total number of tasks for the given time. The valid values for time are: "overdue", "due", "today" and "all".
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.getTotalsByTime({ time: 'overdue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time` | `string` | Yes | — |
+| `space_id` | `number` | No | Get only tasks for the given space |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## incomplete
+
+`tasks.incomplete`
+
+Incomplete task. Mark the completed task as no longer being completed. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.incomplete({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tasks.list`
+
+Get tasks. Returns a list of all tasks matching all given filters and grouped by the specified group. Rate limit: Limit A (250 calls an hour).
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | No | — |
+| `completed` | `boolean` | No | True to only return completed tasks, False to return open tasks. |
+| `completed_by` | `string` | No | The entities that completed the task. See auth objects on the filtering area for details. |
+| `completed_on` | `string` | No | The from and to date the task should be completed between. Format: "YYYY-MM-DD-YYYY-MM-DD". Example for all tasks completed in Jun 2017: "2017-06-01-2017-06-30" |
+| `created_by` | `string` | No | The entities that created the task. See auth objects on the filtering area for details. |
+| `created_on` | `string` | No | The from and to date the task should be created between. Format: "YYYY-MM-DD-YYYY-MM-DD". |
+| `created_via` | `string` | No | The id of the client the task was created via. |
+| `due_date` | `string` | No | The from and to date the task should be due between. Format: "YYYY-MM-DD-YYYY-MM-DD". |
+| `external_id` | `string` | No | The external id of the task |
+| `files` | `boolean` | No | True if there should be files on the task, False if there should be no files on the task, leave out for no restriction. |
+| `grouping` | `string` | No | The grouping to use. Valid options are "due_date", "created_by", "responsible", "app", "space" and "org". |
+| `label` | `string` | No | The id of the a required label on the tasks. |
+| `limit` | `number` | No | The maximum number of tasks to return |
+| `offset` | `number` | No | The offset into the tasks to return |
+| `org` | `string` | No | The ids of the orgs the tasks are related to. |
+| `reassigned` | `boolean` | No | True to only return tasks the active user has assigned to someone else, false to only return tasks that the active user has not assigned to someone else. |
+| `reference` | `string` | No | The list of references on the form "type:id" separated by semi-colon. |
+| `responsible` | `string` | No | The user ids that are responsible for the task. See the filtering area for details. |
+| `sort_by` | `created_on \| completed_on \| rank` | No | The sort order of the tasks returned. Either "created_on", "completed_on" or "rank". |
+| `sort_desc` | `boolean` | No | True if tasks should be sorted descending, false otherwise |
+| `space` | `string` | No | The ids of the spaces the tasks are related to. |
+| `view` | `string` | No | The level of information to return. Setting to "full" will return the full task as specific on the get task operation. |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listByReference
+
+`tasks.listByReference`
+
+Get tasks with reference. Gets a list of tasks with a reference to the given object. This will return both active and completed tasks. The reference will not be set on the individual tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.listByReference({ ref_type: 'item', ref_id: 2148306524 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref_type` | `string` | Yes | — |
+| `ref_id` | `number` | Yes | — |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listLabels
+
+`tasks.listLabels`
+
+Get labels. Returns the users task labels.
+
+**Risk:** `read`
+
+```ts
+await corsair.podio.api.tasks.listLabels({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any[]`
+
+
+---
+
+## rank
+
+`tasks.rank`
+
+Rank task. Ranks the task in comparision to one or two other tasks.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.rank({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `after` | `string` | No | The other task the updated task has to be after |
+| `before` | `string` | No | The task the the updated task has to be before |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeReference
+
+`tasks.removeReference`
+
+Remove task reference. Deletes the reference on the task. It removes the task from the object it was attached to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.tasks.removeReference({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update task. Updates the task with the given attributes. Any attributes not specified will remain unchanged. It can reassign the task (`responsible`), and Podio notifies the new responsible person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podio.api.tasks.update({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `text` | `string` | No | The updated text (title) for the task |
+| `description` | `string` | No | The updated description for the task |
+| `due_date` | `string` | No | The new due date for the task (in users timezone) |
+| `due_time` | `string` | No | The new due time for the task (in users timezone) |
+| `responsible` | `any` | No | The user id of the responsible user |
+| `private` | `boolean` | No | True if the task is private, False otherwise |
+| `ref_type` | `string` | No | The reference type for the task |
+| `ref_id` | `number` | No | The reference id for the task |
+| `completed` | `boolean` | No | Boolean indicating if the task has been marked as completed / not completed |
+| `labels` | `(number \| string)[]` | No | The labels for the task. Either a list of label ids or label texts |
+| `file_ids` | `number[]` | No | The list of files that should be attached to the task |
+| `reminder` | `object` | No | Optional reminder on this task |
+
+<AccordionGroup>
+<Accordion title="reminder full type">
+
+```text
+{
+  remind_delta?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateDescription
+
+`tasks.updateDescription`
+
+Update task description. Updates the description of the task. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.updateDescription({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `description` | `string` | No | The new description of the task |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDue
+
+`tasks.updateDue`
+
+Update task due on. Updates the due on property on the task. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.updateDue({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `due_on` | `string` | No | The date and time the task is due (in UTC) |
+| `due_date` | `string` | No | The date the task is due (in local time) |
+| `due_time` | `string` | No | The time the task is due (in local time) |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLabel
+
+`tasks.updateLabel`
+
+Update label. Updates the label with the given id.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.updateLabel({ label_id: 128844 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_id` | `number` | Yes | — |
+| `text` | `string` | No | The name of the new label |
+| `color` | `string` | No | The color of the label in hex format (xxxxxx) |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLabels
+
+`tasks.updateLabels`
+
+Update task labels. Updates the task with new labels. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.updateLabels({
+	task_id: 238511734,
+	body: [128844, 'follow-up'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `body` | `(number \| string)[]` | Yes | The labels, by id or by text. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePrivate
+
+`tasks.updatePrivate`
+
+Update task private. Update the private flag on the given task. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.updatePrivate({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `private` | `boolean` | No | True if the task should be private, false otherwise |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Podio accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateReference
+
+`tasks.updateReference`
+
+Update task reference. Attached this task to an object. If the task is already attached to an object, it will be detached from that object and reattached on the new object. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.updateReference({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `ref_type` | `string` | No | The type of reference |
+| `ref_id` | `number` | No | The id of the reference |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateText
+
+`tasks.updateText`
+
+Update task text. Updates the text of the task. Works with app authentication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podio.api.tasks.updateText({ task_id: 238511734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | Yes | — |
+| `hook` | `boolean` | No | True if hooks should be executed for the change, false otherwise. |
+| `silent` | `boolean` | No | If set to true, the object will not be bumped up in the stream and notifications will not be generated. |
+| `text` | `string` | No | The new text of the task |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,188 @@
+---
+title: "QuickNode API: Activity Logs"
+sidebarTitle: "Activity Logs"
+description: "QuickNode API reference for Activity Logs: 3 `quicknode.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickNode API reference](/plugins/quicknode/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`activityLogs.get`
+
+Returns one activity log entry: when, the action and its description, what it changed (an endpoint, team or other target) and who did it (a user or API key, with name and email).
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.activityLogs.get({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The UUID of the activity log entry. Get an id from the list activity log entries response. The ID is not case-sensitive. Returns 404 if the ID is not in your account's log. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The activity log entry. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  occurred_at?: string | null,
+  action?: string | null,
+  description?: string | null,
+  target?: {
+    id?: string | null,
+    kind?: string | null,
+    label?: string | null,
+    name?: string | null | null
+  } | null,
+  actor?: {
+    id?: string | null | null,
+    type?: string | null,
+    name?: string | null | null,
+    email?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activityLogs.list`
+
+Lists activity log entries (who changed endpoints, teams, members, roles, billing, add-ons or API keys), newest first. q searches; actor and type (from activityLogs.listFilters), endpoint_id, from and to narrow it; pages with limit (up to 100) and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.activityLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Search entry descriptions, endpoint subdomains, and team names. Case-insensitive. |
+| `actor` | `string` | No | Only entries made by this user or API key. Use an id from /v0/activity_logs/filters. |
+| `type` | `string` | No | Only entries about this kind of thing: endpoint, team, member, role, billing, add_on, or api_key. |
+| `endpoint_id` | `string` | No | Only entries about this endpoint, by endpoint ID. |
+| `from` | `string` | No | Only entries at or after this time. ISO 8601 date or date-time. |
+| `to` | `string` | No | Only entries at or before this time. ISO 8601 date or date-time. |
+| `limit` | `number` | No | Page size. Defaults to 20, maximum 100; larger values return 100. |
+| `offset` | `number` | No | Number of entries to skip. Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of activity log entries, newest first. |
+| `pagination` | `object \| null` | No | Pagination metadata. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  occurred_at?: string | null,
+  action?: string | null,
+  description?: string | null,
+  target?: {
+    id?: string | null,
+    kind?: string | null,
+    label?: string | null,
+    name?: string | null | null
+  } | null,
+  actor?: {
+    id?: string | null | null,
+    type?: string | null,
+    name?: string | null | null,
+    email?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilters
+
+`activityLogs.listFilters`
+
+Returns the actors (users and API keys) and types of thing the activity log can be filtered by, as activityLogs.list takes them.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.activityLogs.listFilters({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Filter values available for your account. |
+| `error` | `string \| null \| null` | No | Error message on failure; null on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actors?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null
+  }[] | null,
+  types?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

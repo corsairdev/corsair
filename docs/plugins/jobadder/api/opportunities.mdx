@@ -1,0 +1,392 @@
+---
+title: "JobAdder API: Opportunities"
+sidebarTitle: "Opportunities"
+description: "JobAdder API reference for Opportunities: 7 `jobadder.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [JobAdder API reference](/plugins/jobadder/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`opportunities.create`
+
+Add an opportunity. Requested opportunity details.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobadder.api.opportunities.create({
+	companyId: 1,
+	opportunityTitle: 'example',
+	ownerUserIds: [1],
+	stageId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `number \| null` | No | — |
+| `workTypeId` | `number \| null` | No | — |
+| `value` | `number \| null` | No | — |
+| `estimatedClose` | `string \| null` | No | — |
+| `additionalInformation` | `string \| null` | No | — |
+| `opportunityTitle` | `string` | Yes | — |
+| `companyId` | `number` | Yes | — |
+| `stageId` | `string` | Yes | — |
+| `ownerUserIds` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`opportunities.get`
+
+Get an opportunity. Requested opportunity details.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobadder.api.opportunities.get({ opportunityId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string` | Yes | Opportunity Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string \| null` | No | — |
+| `opportunityTitle` | `string \| null \| null` | No | — |
+| `company` | `number \| null` | No | — |
+| `contact` | `number \| null \| null` | No | — |
+| `workType` | `number \| null \| null` | No | — |
+| `currentStage` | `object \| null` | No | — |
+| `value` | `object \| null` | No | — |
+| `estimatedClose` | `string \| null \| null` | No | — |
+| `owners` | `number[] \| null \| null` | No | — |
+| `additionalInformation` | `string \| null \| null` | No | — |
+| `createdBy` | `number \| null` | No | — |
+| `createdAt` | `string \| null \| null` | No | — |
+| `updatedBy` | `number \| null` | No | — |
+| `updatedAt` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currentStage full type">
+
+```text
+{
+  stageId?: string | null | null,
+  name?: string | null | null,
+  active?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+  value?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`opportunities.list`
+
+Find opportunities. List of opportunity matching the specified criteria. Set Offset and Limit to request subsequent pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobadder.api.opportunities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Active` | `boolean` | No | Filter on opportunity stage. |
+| `OwnerId` | `number[]` | No | Search for opportunities by owner |
+| `CompanyId` | `number[]` | No | Search for opportunities by company |
+| `WorkTypeId` | `number[]` | No | Search for opportunities by worktype |
+| `UserGroupId` | `number[]` | No | Search for opportunities by user group |
+| `EstimatedClose` | `string[]` | No | Search for opportunities with a specific estimated close date (UTC assumed, [ISO date-time](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6)). Prefix with ```<``` or ```>``` to search dates before or after (inclusive) the specified date and time. Specify multiple times to search for a range. |
+| `CreatedAt` | `string[]` | No | Search for opportunities created at a specific date and time (UTC assumed, [ISO date-time](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6)). Prefix with ```<``` or ```>``` to search dates before or after (inclusive) the specified date and time. Specify multiple times to search for a range. |
+| `UpdatedAt` | `string[]` | No | Search for opportunities updated at a specific date and time (UTC assumed, [ISO date-time](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6)). Prefix with ```<``` or ```>``` to search dates before or after (inclusive) the specified date and time. Specify multiple times to search for a range. |
+| `Offset` | `number` | No | The index of the first entry to return from the resource collection |
+| `Limit` | `number` | No | The maximum number of entries to return.&lt;br /&gt; Setting to 0 will return only the total count of matching resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  opportunityId?: string | null,
+  opportunityTitle?: string | null | null,
+  company?: number | null,
+  contact?: number | null | null,
+  workType?: number | null | null,
+  currentStage?: {
+    stageId?: string | null | null,
+    name?: string | null | null,
+    active?: boolean | null
+  } | null,
+  value?: {
+    value?: number | null | null
+  } | null,
+  estimatedClose?: string | null | null,
+  owners?: number[] | null | null,
+  additionalInformation?: string | null | null,
+  createdBy?: number | null,
+  createdAt?: string | null | null,
+  updatedBy?: number | null,
+  updatedAt?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null,
+  last?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notes.create
+
+`opportunities.notes.create`
+
+Add an opportunity note. Requested opportunity note.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobadder.api.opportunities.notes.create({ opportunityId: 'example', text: 'Confirmed the interview schedule.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string` | Yes | Opportunity Id |
+| `text` | `string` | Yes | — |
+| `createdBy` | `object` | No | The user creating the note if not the authenticated user.&lt;br /&gt; Specify either userId or email. |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  userId?: number | null,
+  email?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityNoteId` | `number \| null` | No | — |
+
+
+
+---
+
+## notes.list
+
+`opportunities.notes.list`
+
+Get opportunity notes. List of opportunity note. Set Offset and Limit to request subsequent pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobadder.api.opportunities.notes.list({ opportunityId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string` | Yes | Opportunity Id |
+| `Offset` | `number` | No | The index of the first entry to return from the resource collection |
+| `Limit` | `number` | No | The maximum number of entries to return.&lt;br /&gt; Setting to 0 will return only the total count of matching resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  textPartial?: string | null | null,
+  createdBy?: {
+    userId?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    position?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    inactive?: boolean | null,
+    deleted?: boolean | null
+  } | null,
+  createdAt?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null,
+  last?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stages.get
+
+`opportunities.stages.get`
+
+Get all stages. List of stages.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobadder.api.opportunities.stages.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  stageId?: string | null | null,
+  name?: string | null | null,
+  active?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`opportunities.update`
+
+Update an opportunity. Requested opportunity details.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobadder.api.opportunities.update({ opportunityId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string` | Yes | Opportunity Id |
+| `opportunityTitle` | `string \| null` | No | — |
+| `companyId` | `number` | No | — |
+| `contactId` | `number \| null` | No | — |
+| `workTypeId` | `number \| null` | No | — |
+| `stageId` | `string \| null` | No | — |
+| `value` | `number \| null` | No | — |
+| `estimatedClose` | `string \| null` | No | — |
+| `ownerUserIds` | `number[] \| null` | No | — |
+| `additionalInformation` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `opportunityId` | `string \| null` | No | — |
+
+
+
+---

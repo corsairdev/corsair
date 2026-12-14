@@ -1,0 +1,45 @@
+displayName: Kroger
+domain: kroger.com
+description: Search Kroger products and stores, read a shopper profile, and add products to a connected Kroger cart.
+overviewNote: |
+  Connect a Kroger developer application. The shopper OAuth flow defaults to `product.compact`, `cart.basic:write`, and `profile.compact`. Register all three API products, or provide an `oauthScopes` list that matches your application. Kroger access tokens last 30 minutes. The shopper flow refreshes them using its refresh token.
+
+  For application-only catalog and store requests, choose `authType: 'api_key'`, pass the application ID as `clientId`, and pass the secret as `clientSecret`. For multiple tenants, store each application's client ID as `kroger_client_id` with that account's client secret and store its scope as `kroger_client_scope`. The plugin exchanges the secret for a scoped token and caches it through expiry. For an application registered only for Locations, set `clientScope` to an empty string in the SDK or store `locations-only` as `kroger_client_scope` on its connection. Cart and profile operations use a shopper connection.
+
+  Product lists support `start` and `limit` and return `meta.pagination`. Pass `locationId` to get the prices, availability, and aisle information for that store. Adding products places them in the cart. Kroger's public API has no checkout, cart deletion, or webhook subscription operation.
+examples:
+  read:
+    path: products.list
+    title: Find products available at a store
+    args: {"term":"milk","locationId":"01400751","limit":10}
+  write:
+    path: cart.add
+    title: Add a product to the connected cart
+    args: {"items":[{"upc":"0001111040101","quantity":1}]}
+apiExamples:
+  products.list:
+    args: {"term":"milk","locationId":"01400751","limit":10}
+  products.get:
+    args: {"productId":"0001111040101","locationId":"01400751"}
+  locations.list:
+    args: {"zipCode":"45202","limit":10}
+  locations.get:
+    args: {"locationId":"01400751"}
+  locations.exists:
+    args: {"locationId":"01400751"}
+  chains.list:
+    args: {}
+  chains.get:
+    args: {"name":"Kroger"}
+  chains.exists:
+    args: {"name":"Kroger"}
+  departments.list:
+    args: {}
+  departments.get:
+    args: {"departmentId":"pharmacy"}
+  departments.exists:
+    args: {"departmentId":"pharmacy"}
+  identity.getProfile:
+    args: {}
+  cart.add:
+    args: {"items":[{"upc":"0001111040101","quantity":1}]}

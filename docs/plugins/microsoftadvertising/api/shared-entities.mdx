@@ -1,0 +1,1831 @@
+---
+title: "Microsoft Advertising API: Shared Entities"
+sidebarTitle: "Shared Entities"
+description: "Microsoft Advertising API reference for Shared Entities: 12 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`sharedEntities.add`
+
+Adds a negative keyword list to the ad account library, or adds a website exclusion list to the manager account (customer) library.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.add({
+	SharedEntity: { Type: 'NegativeKeywordList', Name: 'Exclude free and cheap queries' },
+	ListItems: [{ Type: 'NegativeKeyword', Text: 'free', MatchType: 'Phrase' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `SharedEntity` | `object \| null` | No | The negative keyword list or website exclusion list. If the SharedEntityScope is either empty or set to Account, and if the SharedEntity is a NegativeKeywordList, then the ListItems must be negative keyword (NegativeKeyword) objects. |
+| `ListItems` | `object[] \| null` | No | The negative keywords (5,000 total maximum) to include with the new negative keyword list, or negative sites (10,000 total maximum) to include with the new website exclusion list. The list can contain a maximum of 5,000 items per service call. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword lists. |
+
+<AccordionGroup>
+<Accordion title="SharedEntity full type">
+
+```text
+{
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountContentNegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountNegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountPlacementExclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountPlacementInclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: BrandList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: NegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: PlacementExclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ListItems full type">
+
+```text
+(
+  {
+    Type?: BrandItem | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    BrandId?: string | null
+  } | {
+    Type?: NegativeKeyword | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Id?: string | null,
+    Text?: string | null,
+    MatchType?: Exact | Phrase | Broad | null
+  } | {
+    Type?: NegativeSite | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Id?: string | null,
+    Url?: string | null
+  } | {
+    Type?: Site | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Id?: string | null,
+    Url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SharedEntityId` | `string \| null \| null` | No | — |
+| `ListItemIds` | `string[] \| null \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addListItems
+
+`sharedEntities.addListItems`
+
+Adds negative keywords to a negative keyword list, or negative sites to a website exclusion list. The operation is only used for negative keywords and negative sites via shared lists. To add negative keywords directly to campaigns or ad groups, see AddNegativeKeywordsToEntities. To set or replace negative sites that are assigned directly to campaigns or ad groups, see SetNegativeSitesToCampaigns and SetNegativeSitesToAdGroups.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.addListItems({
+	ListItems: [{ Type: 'NegativeKeyword', Text: 'free', MatchType: 'Exact' }],
+	SharedList: { Type: 'NegativeKeywordList', Name: 'Exclude free and cheap queries' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ListItems` | `object[] \| null` | No | The negative keywords to add to the negative keyword list, or the negative sites to add to the website exclusion list. The list can contain a maximum of 5,000 items per service call. |
+| `SharedList` | `object \| null` | No | The negative keyword list or website exclusion list. If the SharedEntityScope is either empty or set to Account, and if the SharedList is a NegativeKeywordList or AccountNegativeKeywordList, then the ListItems must be negative keyword (NegativeKeyword) objects. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword lists. |
+
+<AccordionGroup>
+<Accordion title="ListItems full type">
+
+```text
+(
+  {
+    Type?: BrandItem | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    BrandId?: string | null
+  } | {
+    Type?: NegativeKeyword | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Id?: string | null,
+    Text?: string | null,
+    MatchType?: Exact | Phrase | Broad | null
+  } | {
+    Type?: NegativeSite | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Id?: string | null,
+    Url?: string | null
+  } | {
+    Type?: Site | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Id?: string | null,
+    Url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="SharedList full type">
+
+```text
+{
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountContentNegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountNegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountPlacementExclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountPlacementInclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: BrandList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: NegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: PlacementExclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListItemIds` | `string[] \| null \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteListItems
+
+`sharedEntities.deleteListItems`
+
+Deletes negative keywords from a negative keyword list, or negative sites from a website exclusion list. The operation is only used for negative keywords and negative sites via shared lists. To remove negative keywords that are assigned directly to campaigns or ad groups, see DeleteNegativeKeywordsFromEntities. To set or replace negative sites that are assigned directly to campaigns or ad groups, see SetNegativeSitesToCampaigns and SetNegativeSitesToAdGroups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.deleteListItems({
+	ListItemIds: ['843785086'],
+	SharedList: { Type: 'NegativeKeywordList', Name: 'Exclude free and cheap queries' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ListItemIds` | `string[] \| null` | No | The list of identifiers of negative keywords to delete from the negative keyword list, or the negative sites to delete from the website exclusion list. The list can contain a maximum of 5,000 items per service call. |
+| `SharedList` | `object \| null` | No | The negative keyword list or website exclusion list. If the SharedEntityScope is either empty or set to Account, and if the SharedList is a NegativeKeywordList, then the ListItemIds must identify negative keyword (NegativeKeyword) objects. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword lists. |
+
+<AccordionGroup>
+<Accordion title="SharedList full type">
+
+```text
+{
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountContentNegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountNegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountPlacementExclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountPlacementInclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: BrandList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: NegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: PlacementExclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`sharedEntities.deleteMany`
+
+Deletes negative keyword lists from the ad account library, or deletes website exclusion lists from the manager account (customer) library.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.deleteMany({
+	SharedEntities: [{ Type: 'NegativeKeywordList', Id: '617283940' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `SharedEntities` | `object[] \| null` | No | The negative keyword lists or website exclusion lists to delete. If the SharedEntityScope is either empty or set to Account, then the SharedEntities must be negative keyword list (NegativeKeywordList) objects. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword lists. |
+
+<AccordionGroup>
+<Accordion title="SharedEntities full type">
+
+```text
+(
+  {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: AccountContentNegativeKeywordList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: AccountNegativeKeywordList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: AccountPlacementExclusionList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: AccountPlacementInclusionList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: BrandList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: NegativeKeywordList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: PlacementExclusionList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyAssociations
+
+`sharedEntities.deleteManyAssociations`
+
+Deletes the negative keyword list to campaign associations, or website exclusion list to ad account associations. For AI Max campaigns, brand list inclusion associations can be added or removed only when search term matching (STM) is enabled. If STM is disabled, the operation is rejected and an error is returned.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.deleteManyAssociations({
+	Associations: [{
+		SharedEntityId: '617283940',
+		SharedEntityType: 'NegativeKeywordList',
+		EntityId: '930201736',
+		EntityType: 'Campaign',
+		IsExclusion: true,
+		Status: 'Active',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Associations` | `object[] \| null` | No | The list of negative keyword list to campaign associations, website exclusion list to ad account associations, or brand exclusion or inclusion list to campaign associations. This array can contain a maximum of 10,000 elements. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword list to campaign associations. |
+
+<AccordionGroup>
+<Accordion title="Associations full type">
+
+```text
+(
+  {
+    SharedEntityId?: string | null,
+    SharedEntityType?: string | null,
+    EntityId?: string | null,
+    EntityType?: string | null,
+    SharedEntityCustomerId?: string | null,
+    IsExclusion?: boolean | null,
+    Status?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sharedEntities.list`
+
+Gets negative keyword lists or website exclusion lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.list({ SharedEntityType: 'NegativeKeywordList' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `SharedEntityType` | `string \| null` | No | The type of shared entity to get from the ad account or manager account (customer) library. Set this element to NegativeKeywordList to get negative keyword lists (NegativeKeywordList) in your ad account shared library. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword lists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SharedEntities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="SharedEntities full type">
+
+```text
+(
+  {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssociationsByEntityIds
+
+`sharedEntities.listAssociationsByEntityIds`
+
+Gets the negative keyword list to campaign associations by campaign IDs, or website exclusion list to ad account associations by ad account IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.listAssociationsByEntityIds({
+	EntityIds: ['930201736'],
+	EntityType: 'Campaign',
+	SharedEntityType: 'NegativeKeywordList',
+	ReturnAdditionalFields: 'BrandListFields',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `EntityIds` | `string[] \| null` | No | The list of either campaign or ad account identifiers. This array can contain a maximum of 100 elements. |
+| `EntityType` | `string \| null` | No | The type of entity corresponding to the specified EntityIds element. Set this element to "Campaign" to get negative keyword list to campaign associations in your ad account shared library. |
+| `SharedEntityType` | `string \| null` | No | The type of shared entity to get associations. Set this element to "NegativeKeywordList" to get negative keyword list to campaign associations in your ad account shared library. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword list to campaign associations. |
+| `ReturnAdditionalFields` | `string \| null` | No | The list of additional properties to include with each returned shared entity association. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Associations` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Associations full type">
+
+```text
+(
+  {
+    SharedEntityId?: string | null | null,
+    SharedEntityType?: string | null | null,
+    EntityId?: string | null | null,
+    EntityType?: string | null | null,
+    SharedEntityCustomerId?: string | null | null,
+    IsExclusion?: boolean | null | null,
+    Status?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssociationsBySharedEntityIds
+
+`sharedEntities.listAssociationsBySharedEntityIds`
+
+Gets the negative keyword list to campaign associations by negative keyword list IDs, or website exclusion list to ad account associations by website exclusion list IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.listAssociationsBySharedEntityIds({
+	EntityType: 'Campaign',
+	SharedEntityIds: ['617283940'],
+	SharedEntityType: 'NegativeKeywordList',
+	ReturnAdditionalFields: 'BrandListFields',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `EntityType` | `string \| null` | No | The type of entity corresponding to the specified SharedEntityIds element. Set this element to "Campaign" to get negative keyword list to campaign associations, or brand exclusion or inclusion list to campaign associations in your ad account shared library. |
+| `SharedEntityIds` | `string[] \| null` | No | The list of either negative keyword list or website exclusion list identifiers. This array can contain a maximum of one element. |
+| `SharedEntityType` | `string \| null` | No | The type of shared entity to get associations. Set this element to "NegativeKeywordList" to get negative keyword list to campaign associations in your ad account shared library. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword list to campaign associations. |
+| `ReturnAdditionalFields` | `string \| null` | No | The list of additional properties to include with each returned shared entity association. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Associations` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Associations full type">
+
+```text
+(
+  {
+    SharedEntityId?: string | null | null,
+    SharedEntityType?: string | null | null,
+    EntityId?: string | null | null,
+    EntityType?: string | null | null,
+    SharedEntityCustomerId?: string | null | null,
+    IsExclusion?: boolean | null | null,
+    Status?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByAccountId
+
+`sharedEntities.listByAccountId`
+
+Gets negative keyword lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.listByAccountId({ SharedEntityType: 'NegativeKeywordList' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `SharedEntityType` | `string \| null` | No | The type of shared entity to get from the ad account shared library. Set this element to NegativeKeywordList to get negative keyword lists (NegativeKeywordList) in your ad account shared library. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SharedEntities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="SharedEntities full type">
+
+```text
+(
+  {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    ItemCount?: number | null | null,
+    Id?: string | null | null,
+    Name?: string | null | null,
+    Type?: string | null | null,
+    AssociationCount?: number | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listListItems
+
+`sharedEntities.listListItems`
+
+Gets the negative keywords of a negative keyword list, or negative sites of a website exclusion list. The operation is only used for negative keywords and negative sites via shared lists. To get negative keywords that are assigned directly to campaigns or ad groups, see GetNegativeKeywordsByEntityIds. To get negative sites that are assigned directly to campaigns or ad groups, see GetNegativeSitesByCampaignIds and GetNegativeSitesByAdGroupIds.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.listListItems({
+	SharedList: { Type: 'NegativeKeywordList', Name: 'Exclude free and cheap queries' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `SharedList` | `object \| null` | No | The negative keyword list or website exclusion list. If the SharedEntityScope is either empty or set to Account, and if the SharedList is a NegativeKeywordList, then the returned list items will be negative keyword (NegativeKeyword) objects. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword lists. |
+
+<AccordionGroup>
+<Accordion title="SharedList full type">
+
+```text
+{
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountContentNegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountNegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountPlacementExclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: AccountPlacementInclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: BrandList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: NegativeKeywordList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | {
+  ItemCount?: number | null,
+  Id?: string | null,
+  Name?: string | null,
+  Type?: PlacementExclusionList | null,
+  AssociationCount?: number | null,
+  ForwardCompatibilityMap?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ListItems full type">
+
+```text
+(
+  {
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    BrandId?: string | null | null
+  } | {
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    Id?: string | null | null,
+    Text?: string | null | null,
+    MatchType?: string | null | null
+  } | {
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    Id?: string | null | null,
+    Url?: string | null | null
+  } | {
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    Id?: string | null | null,
+    Url?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAssociations
+
+`sharedEntities.setAssociations`
+
+Sets the negative keyword list to campaign associations, or website exclusion list to ad account associations. For AI Max brand inclusion, brand list inclusion associations can be added or removed only when search term matching (STM) is enabled. If STM is disabled, the operation is rejected and an error is returned.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.setAssociations({
+	Associations: [{
+		SharedEntityId: '617283940',
+		SharedEntityType: 'NegativeKeywordList',
+		EntityId: '930201736',
+		EntityType: 'Campaign',
+		IsExclusion: true,
+		Status: 'Active',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Associations` | `object[] \| null` | No | The list of negative keyword list to campaign associations, website exclusion list to ad account associations, or brand exclusion or inclusion list to campaign associations. This array can contain a maximum of 10,000 elements. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword list to campaign associations. |
+
+<AccordionGroup>
+<Accordion title="Associations full type">
+
+```text
+(
+  {
+    SharedEntityId?: string | null,
+    SharedEntityType?: string | null,
+    EntityId?: string | null,
+    EntityType?: string | null,
+    SharedEntityCustomerId?: string | null,
+    IsExclusion?: boolean | null,
+    Status?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sharedEntities.update`
+
+Updates the negative keyword lists or website exclusion lists.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.sharedEntities.update({
+	SharedEntities: [{ Type: 'NegativeKeywordList', Id: '617283940', Name: 'Exclude free, cheap and used queries' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `SharedEntities` | `object[] \| null` | No | The negative keyword lists or website exclusion lists to update. If the SharedEntityScope is either empty or set to Account, then the SharedEntities must be negative keyword list (NegativeKeywordList) objects. |
+| `SharedEntityScope` | `Account \| Customer \| null` | No | Indicates whether the shared entity is available at the ad account (Account) or manager account (Customer) level. This element is optional and defaults to Account scope. The ad account scope is only applicable for negative keyword lists. |
+
+<AccordionGroup>
+<Accordion title="SharedEntities full type">
+
+```text
+(
+  {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: AccountContentNegativeKeywordList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: AccountNegativeKeywordList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: AccountPlacementExclusionList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: AccountPlacementInclusionList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: BrandList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: NegativeKeywordList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | {
+    ItemCount?: number | null,
+    Id?: string | null,
+    Name?: string | null,
+    Type?: PlacementExclusionList | null,
+    AssociationCount?: number | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

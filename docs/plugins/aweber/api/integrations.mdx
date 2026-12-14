@@ -1,0 +1,99 @@
+---
+title: "AWeber API: Integrations"
+sidebarTitle: "Integrations"
+description: "AWeber API reference for Integrations: 2 `aweber.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWeber API reference](/plugins/aweber/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`integrations.get`
+
+Retrieve the information for a specific connected integration. A specific integration will be Facebook, Twitter, PayPal or Shopify. The integration is typically used when creating a broadcast and cross-posting the broadcast to Twitter or Facebook, the integration `self_link` is needed in this case.
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.integrations.get({ accountId: 123, integrationId: 1029 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `integrationId` | `number` | Yes | The integration ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `http_etag` | `string \| null` | No | The ETag HTTP header |
+| `id` | `number \| null` | No | The unique ID for the integration |
+| `login` | `string \| null` | No | The integration user name |
+| `service_name` | `string \| null` | No | The integration name |
+| `resource_type_link` | `string \| null` | No | The link to the integration type |
+| `self_link` | `string \| null` | No | The link to this resource |
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+Get a paginated collection of integrations. The integrations returned include Facebook, Twitter, PayPal and Shopify, if connected. The integrations are typically used when creating a broadcast and cross-posting the broadcast to Twitter or Facebook, the integration `self_link` is needed in this case. Returns one page of `entries`; `start` is the zero-based offset of the first entry and `size` takes up to 100 (100 by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.aweber.api.integrations.list({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The account ID |
+| `start` | `number` | No | The pagination starting offset |
+| `size` | `number` | No | The pagination total entries to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | A list of integration entries |
+| `next_collection_link` | `string \| null` | No | A link to the next page of entries if more entries exist. This attribute is omitted from the collection if there are no more entries. |
+| `prev_collection_link` | `string \| null` | No | A link to the previous page of entries if any exist. This attribute is omitted from the collection if ws.start is 0. |
+| `resource_type_link` | `string \| null` | No | A link that identifies the type of resource that this collection represents |
+| `start` | `number \| null` | No | The starting offset for the page of entries to retrieve |
+| `total_size` | `number \| null` | No | The total number of entries |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  http_etag?: string | null,
+  id?: number | null,
+  login?: string | null,
+  service_name?: string | null,
+  resource_type_link?: string | null,
+  self_link?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

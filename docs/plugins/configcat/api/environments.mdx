@@ -1,0 +1,279 @@
+---
+title: "ConfigCat API: Environments"
+sidebarTitle: "Environments"
+description: "ConfigCat API reference for Environments: 5 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environments.create`
+
+Creates a new Environment in a specified Product identified by the `productId` parameter, which can be obtained from the List Products endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.environments.create({
+	productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6',
+	name: 'Staging',
+	color: '#1e88e5',
+	description: 'Pre-release checks',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+| `name` | `string` | Yes | The name of the Environment. |
+| `color` | `string \| null` | No | The color of the Environment. RGB or HTML color codes are allowed. |
+| `description` | `string \| null` | No | The description of the Environment. |
+| `order` | `number \| null` | No | The order of the Environment represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Details of the Product. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `name` | `string \| null` | No | Name of the Environment. |
+| `color` | `string \| null \| null` | No | The configured color of the Environment. |
+| `description` | `string \| null \| null` | No | Description of the Environment. |
+| `order` | `number \| null` | No | The order of the Environment represented on the ConfigCat Dashboard. |
+| `reasonRequired` | `boolean \| null` | No | Determines whether a mandatory reason must be given every time when the Feature Flags or Settings in the given Environment are saved. |
+| `approveRequired` | `boolean \| null` | No | Determines whether changes must be approved before they are applied in the given Environment. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Removes an Environment identified by the `environmentId` parameter. If the `cleanupAuditLogs` flag is set to true, it also deletes the audit log records related to the environment (except for the `Created a new environment` and `Deleted an environment` records).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.configcat.api.environments.delete({ environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `cleanupAuditLogs` | `boolean` | No | An optional flag which indicates whether the audit log records related to the environment should be deleted or not. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConfigCat accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Returns the metadata of an Environment identified by the `environmentId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.environments.get({ environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Details of the Product. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `name` | `string \| null` | No | Name of the Environment. |
+| `color` | `string \| null \| null` | No | The configured color of the Environment. |
+| `description` | `string \| null \| null` | No | Description of the Environment. |
+| `order` | `number \| null` | No | The order of the Environment represented on the ConfigCat Dashboard. |
+| `reasonRequired` | `boolean \| null` | No | Determines whether a mandatory reason must be given every time when the Feature Flags or Settings in the given Environment are saved. |
+| `approveRequired` | `boolean \| null` | No | Determines whether changes must be approved before they are applied in the given Environment. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+Returns the list of the Environments that belongs to the given Product identified by the `productId` parameter, which can be obtained from the List Products endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.environments.list({ productId: '1c2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The identifier of the Product. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`environments.update`
+
+Updates an Environment identified by the `environmentId` parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.configcat.api.environments.update({ environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7', name: 'Staging', description: 'Pre-release checks before production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `name` | `string \| null` | No | The name of the Environment. |
+| `color` | `string \| null` | No | The color of the Environment. RGB or HTML color codes are allowed. |
+| `description` | `string \| null` | No | The description of the Environment. |
+| `order` | `number \| null` | No | The order of the Environment represented on the ConfigCat Dashboard. Determined from an ascending sequence of integers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Details of the Product. |
+| `environmentId` | `string \| null` | No | Identifier of the Environment. |
+| `name` | `string \| null` | No | Name of the Environment. |
+| `color` | `string \| null \| null` | No | The configured color of the Environment. |
+| `description` | `string \| null \| null` | No | Description of the Environment. |
+| `order` | `number \| null` | No | The order of the Environment represented on the ConfigCat Dashboard. |
+| `reasonRequired` | `boolean \| null` | No | Determines whether a mandatory reason must be given every time when the Feature Flags or Settings in the given Environment are saved. |
+| `approveRequired` | `boolean \| null` | No | Determines whether changes must be approved before they are applied in the given Environment. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  organization?: {
+    organizationId?: string | null,
+    name?: string | null
+  } | null,
+  productId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

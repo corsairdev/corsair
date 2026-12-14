@@ -1,0 +1,192 @@
+---
+title: "Zeplin API: Organization Members"
+sidebarTitle: "Organization Members"
+description: "Zeplin API reference for Organization Members: 4 `zeplin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zeplin API reference](/plugins/zeplin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`organizationMembers.delete`
+
+Remove a member from organization. *Only organization admins (or higher) can remove members using personal access tokens. OAuth applications are not allowed.*.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.organizationMembers.delete({ organization_id: '5db981b14ce405d079b376f0', member_id: '5d9caaecb4a3fa9bc9718686' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization id |
+| `member_id` | `string` | Yes | Member id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## invite
+
+`organizationMembers.invite`
+
+Invite a new organization member. *Only organization admins (or higher) can invite members using personal access tokens. OAuth applications are not allowed.* A personal access token belonging to an organization admin is required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.organizationMembers.invite({
+	organization_id: '5db981b14ce405d079b376f0',
+	handle: '5db81e73e1e36ee19f138c1a',
+	role: 'admin',
+	restricted: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization id |
+| `handle` | `string` | Yes | Email, username or unique identifier of the user |
+| `tags` | `string[]` | No | Tags of the user in the organization |
+| `role` | `admin \| editor \| member \| alien` | Yes | The role of the user in the organization ☝️Note that the Developer role maps to `member` and the Reviewer role maps to `alien` in the API. |
+| `restricted` | `boolean` | Yes | Whether the user's membership is restricted to only the projects that they are member of |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  } | null,
+  tags?: string[] | null,
+  role?: string | null,
+  restricted?: boolean | null,
+  invited?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`organizationMembers.list`
+
+List all members in the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zeplin.api.organizationMembers.list({ organization_id: '5db981b14ce405d079b376f0', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization id |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `handle` | `string[]` | No | Filter organization members by email, username or unique identifier of the user ☝️Note that only organization admins (or higher) can filter members using email addresses. Example: `?handle=zozo&handle=5d9caaecb4a3fa9bc9718686&handle=zozo%40zeplin.io` |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    id?: string | null,
+    email?: string | null,
+    username?: string | null,
+    emotar?: string | null,
+    avatar?: string | null,
+    last_seen?: number | null
+  } | null,
+  tags?: string[] | null,
+  role?: string | null,
+  restricted?: boolean | null,
+  invited?: number | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`organizationMembers.update`
+
+Update an organization member's role, access restriction, and tags. *Only organization admins (or higher) can update members using personal access tokens. OAuth applications are not allowed.*.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zeplin.api.organizationMembers.update({ organization_id: '5db981b14ce405d079b376f0', member_id: '5d9caaecb4a3fa9bc9718686', role: 'member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization id |
+| `member_id` | `string` | Yes | Member id |
+| `tags` | `string[]` | No | Tags of the user in the organization |
+| `role` | `admin \| editor \| member \| alien` | No | The role of the user in the organization ☝️Note that the Developer role maps to `member` and the Reviewer role maps to `alien` in the API. |
+| `restricted` | `boolean` | No | Whether the user's membership is restricted to only the |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

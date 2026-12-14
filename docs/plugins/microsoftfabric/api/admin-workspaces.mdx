@@ -1,0 +1,596 @@
+---
+title: "Microsoft Fabric API: Admin Workspaces"
+sidebarTitle: "Admin Workspaces"
+description: "Microsoft Fabric API reference for Admin Workspaces: 8 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`adminWorkspaces.get`
+
+Returns the specified workspace (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkspaces.get({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  state?: string | null,
+  capacityId?: string | null,
+  domainId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  encryption?: {
+    keyIdentifier?: string | null,
+    status?: string | null,
+    previousKeyIdentifier?: string | null,
+    previousStatus?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## grantAdminTemporaryAccess
+
+`adminWorkspaces.grantAdminTemporaryAccess`
+
+Grants admin temporary (24h) access to a user's 'My Workspace'.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkspaces.grantAdminTemporaryAccess({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`adminWorkspaces.list`
+
+Returns a list of workspaces. A maximum of 10,000 records can be returned per request. With the continuation token provided in the response, you can get the next 10,000 records.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkspaces.list({ state: 'Active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | The workspace type. Supported types are personal, workspace, adminworkspace. |
+| `capacityId` | `string` | No | The capacity ID of the workspace. |
+| `name` | `string` | No | The workspace name. |
+| `state` | `string` | No | The workspace state. Supported states are active and deleted. |
+| `continuationToken` | `string` | No | Continuation token. Used to get the next items in the list. |
+| `encryptionStatus` | `string` | No | Indicates the CMK encryption status of the workspace and is used to filter workspaces that match the specified status. |
+| `include` | `string` | No | Specifies additional data to include for each workspace in the response. Supported values: `encryption`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  workspaces?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    state?: string | null,
+    capacityId?: string | null,
+    domainId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    encryption?: {
+      keyIdentifier?: string | null,
+      status?: string | null,
+      previousKeyIdentifier?: string | null,
+      previousStatus?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAccessDetails
+
+`adminWorkspaces.listAccessDetails`
+
+Returns a list of users (including groups and ServicePrincipals) that have access to the specified workspace (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkspaces.listAccessDetails({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accessDetails?: {
+    principal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    workspaceAccessDetails?: {
+      type?: string | null,
+      workspaceRole?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGitConnections
+
+`adminWorkspaces.listGitConnections`
+
+Returns a list of Git connections (preview). A maximum of 1,000 records can be returned per request. With the continuous token provided in the response, you can get the next 1,000 records.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkspaces.listGitConnections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    workspaceId?: string | null,
+    gitProviderDetails?: {
+      gitProviderType?: string & string | null,
+      repositoryName?: string | null,
+      branchName?: string | null,
+      directoryName?: string | null,
+      organizationName?: string | null,
+      projectName?: string | null
+    } | {
+      gitProviderType?: string & string | null,
+      repositoryName?: string | null,
+      branchName?: string | null,
+      directoryName?: string | null,
+      ownerName?: string | null,
+      customDomainName?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNetworkingCommunicationPolicies
+
+`adminWorkspaces.listNetworkingCommunicationPolicies`
+
+Returns network communication policy settings for all workspaces in the tenant. Returns paginated network communication policy details for all workspaces. The response includes inbound access protection settings (public access rules and IP firewall rules), outbound access protection settings (public access rules, connection rules, gateway rules, Git policy, and managed private endpoints), and workspace metadata. With the continuation token provided in the response, you can get the next set of records.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkspaces.listNetworkingCommunicationPolicies({ filter: 'inbound/publicAccessRules/defaultAction eq \'deny\'' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+| `filter` | `string` | No | Filters workspaces by policy direction. Supported filter expressions: `inbound/publicAccessRules/defaultAction eq 'deny'`, `outbound/publicAccessRules/defaultAction eq 'deny'`, or both combined with `or`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    workspaceId?: string | null,
+    workspaceName?: string | null,
+    workspaceType?: string | null,
+    inbound?: {
+      publicAccessRules?: {
+        defaultAction?: string | null
+      } | null,
+      firewall?: {
+        rules?: {
+          displayName?: string | null,
+          value?: string | null
+        }[] | null
+      } | null
+    } | null,
+    outbound?: {
+      publicAccessRules?: {
+        defaultAction?: string | null
+      } | null,
+      connections?: {
+        defaultAction?: string | null,
+        rules?: {
+          connectionType?: string | null,
+          defaultAction?: string | null,
+          allowedEndpoints?: {
+            hostnamePattern?: string | null
+          }[] | null,
+          allowedWorkspaces?: {
+            workspaceId?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      gateways?: {
+        defaultAction?: string | null,
+        allowedGateways?: {
+          id?: string | null
+        }[] | null
+      } | null,
+      git?: {
+        defaultAction?: string | null
+      } | null,
+      managedPrivateEndpoints?: {
+        id?: string | null,
+        name?: string | null,
+        targetPrivateLinkResourceId?: string | null,
+        targetSubresourceType?: string | null,
+        provisioningState?: string | null,
+        connectionState?: {
+          status?: string | null,
+          description?: string | null,
+          actionsRequired?: string | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAdminTemporaryAccess
+
+`adminWorkspaces.removeAdminTemporaryAccess`
+
+Removes admin temporary access from a user's 'My Workspace'.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkspaces.removeAdminTemporaryAccess({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`adminWorkspaces.restore`
+
+Restores a deleted workspace (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.adminWorkspaces.restore({
+	workspaceId: '97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f',
+	newWorkspaceName: 'Contoso Workspace',
+	newWorkspaceAdminPrincipal: { id: '17dd1e38-a4c6-41ed-bc4f-1e383f8ddd01', type: 'User' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `newWorkspaceName` | `string` | No | The name of the workspace. Mandatory if the restore request is for *My workspace*. |
+| `newWorkspaceAdminPrincipal` | `object` | No | Represents an identity or a Microsoft Entra group. |
+
+<AccordionGroup>
+<Accordion title="newWorkspaceAdminPrincipal full type">
+
+```text
+{
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+  userDetails?: any
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+  servicePrincipalDetails?: any
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+  groupDetails?: {
+    groupType?: Unknown | SecurityGroup | DistributionList
+  }
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+      userDetails?: any
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+      servicePrincipalDetails?: any
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+      groupDetails?: {
+        groupType?: Unknown | SecurityGroup | DistributionList
+      }
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive)
+      }
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+    }
+  }
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,1658 @@
+---
+title: "Braintree API: Readers"
+sidebarTitle: "Readers"
+description: "Braintree API reference for Readers: 18 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`readers.list`
+
+A paginated list of in-store readers that match the InStoreReaderSearchInput.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.readers.list({
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for searching for in-store readers. |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  conditionsIn?: {
+    id?: {
+      is?: string,
+      in?: string[]
+    },
+    name?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string,
+      in?: string[]
+    },
+    status?: OFFLINE | ONLINE,
+    softwareVersion?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string,
+      in?: string[]
+    },
+    model?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string,
+      in?: string[]
+    },
+    serialNumber?: {
+      is?: string,
+      isNot?: string,
+      startsWith?: string,
+      endsWith?: string,
+      contains?: string,
+      in?: string[]
+    },
+    location?: {
+      id?: {
+        is?: string,
+        in?: string[]
+      },
+      name?: {
+        is?: string,
+        isNot?: string,
+        startsWith?: string,
+        endsWith?: string,
+        contains?: string,
+        in?: string[]
+      },
+      internalName?: {
+        is?: string,
+        isNot?: string,
+        startsWith?: string,
+        endsWith?: string,
+        contains?: string,
+        in?: string[]
+      },
+      address?: {
+        streetAddress?: {
+          is?: string,
+          isNot?: string,
+          startsWith?: string,
+          endsWith?: string,
+          contains?: string,
+          in?: string[]
+        },
+        extendedAddress?: {
+          is?: string,
+          isNot?: string,
+          startsWith?: string,
+          endsWith?: string,
+          contains?: string,
+          in?: string[]
+        },
+        locality?: {
+          is?: string,
+          isNot?: string,
+          startsWith?: string,
+          endsWith?: string,
+          contains?: string,
+          in?: string[]
+        },
+        region?: {
+          is?: string,
+          isNot?: string,
+          startsWith?: string,
+          endsWith?: string,
+          contains?: string,
+          in?: string[]
+        },
+        postalCode?: {
+          is?: string,
+          isNot?: string,
+          startsWith?: string,
+          endsWith?: string,
+          contains?: string,
+          in?: string[]
+        }
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  vendor?: {
+    __typename?: string | null
+  } | null,
+  location?: {
+    id?: string | null,
+    name?: string | null,
+    internalName?: string | null,
+    payerId?: string | null,
+    qrCodePaymentsEnabled?: boolean | null
+  } | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pair
+
+`readers.pair`
+
+Pairs a Reader to an account and In-Store Location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.pair({
+	input: {
+		userCode: 'KQ4R7H',
+		reader: { locationId: 'bG9jYXRpb25fNzgxMjM0' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for pairing an in store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  userCode: string,
+  reader: {
+    locationId: string,
+    name?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestAmountPrompt
+
+`readers.requestAmountPrompt`
+
+Request an in-store reader to display an amount prompt. Only supported on payment application versions &gt;= 5.2.0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestAmountPrompt({
+	input: { readerId: 'cmVhZGVyXzc4MTIzNA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for requesting an amount on an in-store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  title?: string,
+  text?: string,
+  alignment?: CENTER | LEFT,
+  waitForNextRequest?: boolean,
+  displayTimeout?: number,
+  decimalPlaces?: THREE | TWO | ZERO,
+  cancellationText?: string,
+  confirmationText?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestAuthorize
+
+`readers.requestAuthorize`
+
+Request an in-store reader to begin the authorize flow. Only supported on payment application versions &gt;= 5.1.0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestAuthorize({
+	input: {
+		readerId: 'cmVhZGVyXzc4MTIzNA',
+		transaction: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for requesting an authorization from an in-store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  transaction: {
+    amount: string,
+    merchantAccountId?: string,
+    orderId?: string,
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    },
+    customerId?: string,
+    vaultPaymentMethodAfterTransacting?: {
+      when: ALWAYS | ON_SUCCESSFUL_TRANSACTION
+    },
+    channel?: string,
+    industry?: {
+      lodging?: {
+        folioNumber?: string,
+        checkInDate?: string,
+        checkOutDate?: string,
+        roomRate?: string,
+        roomTax?: string,
+        noShow?: boolean,
+        advancedDeposit?: boolean,
+        fireSafe?: boolean,
+        propertyPhone?: string,
+        additionalCharges?: {
+          kind: GIFT_SHOP | LAUNDRY | MINI_BAR | OTHER | RESTAURANT | TELEPHONE,
+          amount: string
+        }[]
+      },
+      cruise?: {
+        travelPackage: CAR | FLIGHT | FLIGHT_AND_CAR | OTHER,
+        lodgingCheckInDate?: string,
+        lodgingCheckOutDate?: string,
+        departureDate?: string,
+        lodgingName?: string
+      },
+      flight?: {
+        passengerFirstName?: string,
+        passengerLastName?: string,
+        passengerMiddleInitial?: string,
+        passengerTitle?: string,
+        dateOfBirth?: string,
+        countryCode?: string,
+        issuedDate?: string,
+        travelAgencyName?: string,
+        travelAgencyCode?: string,
+        ticketNumber?: string,
+        issuingCarrierCode?: string,
+        customerCode?: string,
+        fareAmount?: string,
+        feeAmount?: string,
+        taxAmount?: string,
+        restrictedTicket: boolean,
+        arrivalDate?: string,
+        ticketIssuerAddress?: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        },
+        legs?: {
+          conjunctionTicket?: string,
+          exchangeTicket?: string,
+          couponNumber?: string,
+          serviceClass?: string,
+          carrierCode?: string,
+          fareBasisCode?: string,
+          flightNumber?: string,
+          departureDate?: string,
+          departureAirportCode?: string,
+          departureTime?: string,
+          arrivalAirportCode?: string,
+          arrivalTime?: string,
+          stopoverPermitted?: boolean,
+          fareAmount?: string,
+          feeAmount?: string,
+          taxAmount?: string,
+          endorsementOrRestrictions?: string
+        }[]
+      }
+    },
+    acceptPartialAuthorization?: boolean,
+    paymentInitiator?: ESTIMATED
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestCancel
+
+`readers.requestCancel`
+
+Request an in-store reader to cancel the charge flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestCancel({
+	input: { inStoreContextId: 'Y29udGV4dF83ODEyMzQ' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for requesting a cancel during an in-store charge flow. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  inStoreContextId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestCharge
+
+`readers.requestCharge`
+
+Request an in-store reader to begin the charge flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestCharge({
+	input: {
+		readerId: 'cmVhZGVyXzc4MTIzNA',
+		transaction: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for beginning the in-store charge flow. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  transaction: {
+    amount: string,
+    merchantAccountId?: string,
+    orderId?: string,
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    },
+    customerId?: string,
+    vaultPaymentMethodAfterTransacting?: {
+      when: ALWAYS | ON_SUCCESSFUL_TRANSACTION,
+      qrcOverride?: HIDE_QRC | SHOW_QRC_NO_VAULT
+    },
+    channel?: string,
+    purchaseOrderNumber?: string,
+    tax?: {
+      taxAmount?: string,
+      taxExempt?: boolean
+    },
+    shipping?: {
+      shippingAddress?: {
+        company?: string,
+        streetAddress?: string,
+        addressLine1?: string,
+        extendedAddress?: string,
+        addressLine2?: string,
+        firstName?: string,
+        lastName?: string,
+        locality?: string,
+        adminArea2?: string,
+        region?: string,
+        adminArea1?: string,
+        postalCode?: string,
+        countryCode?: string,
+        phone?: {
+          countryPhoneCode: string,
+          phoneNumber: string,
+          extensionNumber?: string
+        }
+      },
+      shippingAmount?: string,
+      shipsFromPostalCode?: string,
+      shippingMethod?: ELECTRONIC | GROUND | NEXT_DAY | PICKUP_IN_STORE | PRIORITY | SAME_DAY | SHIP_TO_STORE,
+      shippingTaxAmount?: string
+    },
+    discountAmount?: string,
+    lineItems?: {
+      name: string,
+      kind: CREDIT | DEBIT,
+      quantity: string,
+      unitAmount: string,
+      totalAmount: string,
+      unitTaxAmount?: string,
+      taxAmount?: string,
+      discountAmount?: string,
+      unitOfMeasure?: string,
+      productCode?: string,
+      commodityCode?: string,
+      description?: string,
+      url?: string,
+      itemType?: string,
+      imageUrl?: string,
+      upc?: {
+        upcCode: string,
+        upcType: UPC_2 | UPC_5 | UPC_A | UPC_B | UPC_C | UPC_D | UPC_E
+      }
+    }[],
+    industry?: {
+      lodging?: {
+        folioNumber?: string,
+        checkInDate?: string,
+        checkOutDate?: string,
+        roomRate?: string,
+        roomTax?: string,
+        noShow?: boolean,
+        advancedDeposit?: boolean,
+        fireSafe?: boolean,
+        propertyPhone?: string,
+        additionalCharges?: {
+          kind: GIFT_SHOP | LAUNDRY | MINI_BAR | OTHER | RESTAURANT | TELEPHONE,
+          amount: string
+        }[]
+      },
+      cruise?: {
+        travelPackage: CAR | FLIGHT | FLIGHT_AND_CAR | OTHER,
+        lodgingCheckInDate?: string,
+        lodgingCheckOutDate?: string,
+        departureDate?: string,
+        lodgingName?: string
+      },
+      flight?: {
+        passengerFirstName?: string,
+        passengerLastName?: string,
+        passengerMiddleInitial?: string,
+        passengerTitle?: string,
+        dateOfBirth?: string,
+        countryCode?: string,
+        issuedDate?: string,
+        travelAgencyName?: string,
+        travelAgencyCode?: string,
+        ticketNumber?: string,
+        issuingCarrierCode?: string,
+        customerCode?: string,
+        fareAmount?: string,
+        feeAmount?: string,
+        taxAmount?: string,
+        restrictedTicket: boolean,
+        arrivalDate?: string,
+        ticketIssuerAddress?: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        },
+        legs?: {
+          conjunctionTicket?: string,
+          exchangeTicket?: string,
+          couponNumber?: string,
+          serviceClass?: string,
+          carrierCode?: string,
+          fareBasisCode?: string,
+          flightNumber?: string,
+          departureDate?: string,
+          departureAirportCode?: string,
+          departureTime?: string,
+          arrivalAirportCode?: string,
+          arrivalTime?: string,
+          stopoverPermitted?: boolean,
+          fareAmount?: string,
+          feeAmount?: string,
+          taxAmount?: string,
+          endorsementOrRestrictions?: string
+        }[]
+      }
+    },
+    acceptPartialAuthorization?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestConfirmationPrompt
+
+`readers.requestConfirmationPrompt`
+
+Request an in-store reader to display a confirmation prompt. Only supported on payment application versions &gt;= 3.3.0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestConfirmationPrompt({
+	input: { readerId: 'cmVhZGVyXzc4MTIzNA', title: 'Northwind order', text: 'Order 78214 confirmed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for requesting a confirmation prompt on an in-store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  title: string,
+  text: string,
+  alignment?: CENTER | LEFT,
+  waitForNextRequest?: boolean,
+  displayTimeout?: number,
+  cancellationText?: string,
+  confirmationText?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestFirmwareUpdate
+
+`readers.requestFirmwareUpdate`
+
+Request an in-store reader to update to the latest version of software.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestFirmwareUpdate({
+	input: { readerId: 'cmVhZGVyXzc4MTIzNA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for requesting a firmware update for an in-store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestItemDisplay
+
+`readers.requestItemDisplay`
+
+Request an in-store reader to display line items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestItemDisplay({
+	input: { readerId: 'cmVhZGVyXzc4MTIzNA', tax: '1.23', amount: '12.34' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for beginning the in-store display line items flow. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  displayItems?: {
+    kind: CHARGE | DISCOUNT | LINE_BREAK | TEXT,
+    description?: string,
+    quantity?: number,
+    amount?: string
+  }[],
+  tax: string,
+  amount: string,
+  discountAmount?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestMultiChoiceSingleSelectPrompt
+
+`readers.requestMultiChoiceSingleSelectPrompt`
+
+Request an in-store reader to display a multi-choice single-select prompt. Only supported on payment application versions &gt;= 5.4.0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestMultiChoiceSingleSelectPrompt({
+	input: {
+		readerId: 'cmVhZGVyXzc4MTIzNA',
+		choices: [{ primaryText: 'Order 78214' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for requesting a multi-choice single select prompt on an in-store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  title?: string,
+  text?: string,
+  alignment?: CENTER | LEFT,
+  waitForNextRequest?: boolean,
+  displayTimeout?: number,
+  choices: {
+    primaryText: string,
+    secondaryText?: string,
+    style?: PRIMARY | SECONDARY
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestNonPciCardData
+
+`readers.requestNonPciCardData`
+
+Request an in-store reader to collect non [PCI-scoped](https://www.braintreepayments.com/blog/understanding-pci-dss-compliance) card data. Only supported on payment application versions &gt;= 5.2.0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestNonPciCardData({
+	input: { readerId: 'cmVhZGVyXzc4MTIzNA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for requesting non [PCI-scoped](https://www.braintreepayments.com/blog/understanding-pci-dss-compliance) card data from an in-store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  title?: string,
+  textAreaOne?: string,
+  textAreaTwo?: string,
+  waitForNextRequest?: boolean,
+  displayTimeout?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestPrint
+
+`readers.requestPrint`
+
+Request an in-store reader to print content. Only supported on the Verifone V400m device using payment application version &gt;= 5.5.0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestPrint({
+	input: {
+		readerId: 'cmVhZGVyXzc4MTIzNA',
+		contents: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for initiating a request to print content on an in-store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  contents: {
+    text?: {
+      value: string,
+      endOfLineFlag?: boolean,
+      alignment?: CENTER | LEFT | RIGHT,
+      textDecoration?: LINE_THROUGH | NORMAL | OVERLINE | UNDERLINE,
+      fontWeight?: BOLD | NORMAL,
+      fontStyle?: ITALIC | NORMAL,
+      fontSize?: number
+    },
+    image?: {
+      value: string,
+      endOfLineFlag?: boolean,
+      alignment?: CENTER | LEFT | RIGHT
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestRefund
+
+`readers.requestRefund`
+
+Request an in-store reader to start an unreferenced refund flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestRefund({
+	input: {
+		readerId: 'cmVhZGVyXzc4MTIzNA',
+		refund: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for beginning the in-store refund flow. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  refund: {
+    amount: string,
+    merchantAccountId?: string,
+    orderId?: string,
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestSignaturePrompt
+
+`readers.requestSignaturePrompt`
+
+Request an in-store reader to display a signature prompt. Only supported on payment application versions &gt;= 3.3.0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestSignaturePrompt({
+	input: { readerId: 'cmVhZGVyXzc4MTIzNA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for requesting a signature prompt on an in-store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  title?: string,
+  waitForNextRequest?: boolean,
+  displayTimeout?: number,
+  cancellationText?: string,
+  confirmationText?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestTextDisplay
+
+`readers.requestTextDisplay`
+
+Request an in-store reader to display text.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestTextDisplay({
+	input: { readerId: 'cmVhZGVyXzc4MTIzNA', text: 'Order 78214 confirmed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for beginning the in-store display text flow. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  title?: string,
+  alignment?: CENTER | LEFT,
+  text: string,
+  waitForNextRequest?: boolean,
+  displayTimeout?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestTextPrompt
+
+`readers.requestTextPrompt`
+
+Request an in-store reader to display a text prompt. Only supported on payment application versions &gt;= 5.2.0.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestTextPrompt({
+	input: { readerId: 'cmVhZGVyXzc4MTIzNA', inputType: 'ALPHANUMERIC' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for requesting a text on an in-store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  title?: string,
+  text?: string,
+  alignment?: CENTER | LEFT,
+  waitForNextRequest?: boolean,
+  displayTimeout?: number,
+  inputType: ALPHANUMERIC | NUMERIC | SENSITIVE_ALPHANUMERIC | SENSITIVE_NUMERIC,
+  inputPlaceholder?: string,
+  inputFormat?: string,
+  cancellationText?: string,
+  confirmationText?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestVault
+
+`readers.requestVault`
+
+Request an in-store reader to vault a payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.requestVault({
+	input: { readerId: 'cmVhZGVyXzc4MTIzNA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for beginning the in-store charge flow. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  verification?: {
+    merchantAccountId?: string,
+    skip?: boolean
+  },
+  customerId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `id` | `string \| null` | No | A unique ID for this in-store context request. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+| `status` | `string \| null` | No | Potential statuses of a context created as part of an in-store request. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`readers.update`
+
+Updates an In-Store Reader.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.readers.update({
+	input: { readerId: 'cmVhZGVyXzc4MTIzNA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for updating an in-store reader. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  readerId: string,
+  name?: string,
+  locationId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `reader` | `object \| null` | No | An in-store payment card reader. |
+
+<AccordionGroup>
+<Accordion title="reader full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  pairedAt?: any | null,
+  lastSeenAt?: any | null,
+  offlineSince?: any | null,
+  softwareVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

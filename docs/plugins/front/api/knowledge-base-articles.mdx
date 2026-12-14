@@ -1,0 +1,266 @@
+---
+title: "Front API: Knowledge Base Articles"
+sidebarTitle: "Knowledge Base Articles"
+description: "Front API reference for Knowledge Base Articles: 4 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`knowledgeBaseArticles.delete`
+
+Deletes an article and all its content and translations. Required scope: `knowledge_bases:delete`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.knowledgeBaseArticles.delete({ article_id: 'kba_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article_id` | `string` | Yes | The ID of the article to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base article |
+| `slug` | `string \| null` | No | URL slug of the article. Construct the full URL using the template of protocol/knowledge base domain/locale/slug, such as https://yourDomain.com/en/articles/5 |
+| `locales` | `string[] \| null` | No | List of the locales the article supports |
+| `created_at` | `number \| null` | No | Timestamp when the article was created |
+| `updated_at` | `number \| null` | No | Timestamp when the article was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    knowledge_base?: string | null,
+    category?: string | null | null,
+    content?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`knowledgeBaseArticles.get`
+
+Fetches a knowledge base article. Required scope: `knowledge_bases:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.knowledgeBaseArticles.get({ article_id: 'kba_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article_id` | `string` | Yes | The ID of the article to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base article |
+| `slug` | `string \| null` | No | URL slug of the article. Construct the full URL using the template of protocol/knowledge base domain/locale/slug, such as https://yourDomain.com/en/articles/5 |
+| `locales` | `string[] \| null` | No | List of the locales the article supports |
+| `created_at` | `number \| null` | No | Timestamp when the article was created |
+| `updated_at` | `number \| null` | No | Timestamp when the article was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    knowledge_base?: string | null,
+    category?: string | null | null,
+    content?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContent
+
+`knowledgeBaseArticles.getContent`
+
+Fetches a knowledge base article with content for a given locale. Required scope: `knowledge_bases:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.knowledgeBaseArticles.getContent({ article_id: 'kba_3qhl', locale: 'en-US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article_id` | `string` | Yes | The ID of the article to fetch |
+| `locale` | `string` | Yes | The [locale](https://dev.frontapp.com/reference/knowledge-bases#locales) of the content to fetch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base article |
+| `slug` | `string \| null` | No | URL slug of the article. Construct the full URL using the template of protocol/knowledge base domain/locale/slug, such as https://yourDomain.com/en/articles/5 |
+| `name` | `string \| null` | No | Name of the article |
+| `status` | `string \| null` | No | Status of the article |
+| `keywords` | `string[] \| null` | No | Article keywords |
+| `content` | `string \| null` | No | Article HTML content |
+| `locale` | `string \| null` | No | Locale of the article |
+| `attachments` | `object[] \| null` | No | List of files attached to the article |
+| `last_edited_at` | `number \| null` | No | Timestamp when the article was last edited |
+| `created_at` | `number \| null` | No | Timestamp when the article was created |
+| `updated_at` | `number \| null` | No | Timestamp when the article was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    knowledge_base?: string | null,
+    category?: string | null,
+    last_editor?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  url?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  metadata?: {
+    is_inline?: boolean | null,
+    cid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContent
+
+`knowledgeBaseArticles.updateContent`
+
+Updates an article's content for a given locale. Required scope: `knowledge_bases:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.knowledgeBaseArticles.updateContent({ article_id: 'kba_3qhl', locale: 'en-US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article_id` | `string` | Yes | The ID of the article to update |
+| `locale` | `string` | Yes | The [locale](https://dev.frontapp.com/reference/knowledge-bases#locales) of the updated content |
+| `author_id` | `string` | No | Teammate ID of the article author |
+| `subject` | `string` | No | Subject of the article |
+| `content` | `string` | No | HTML content of the article |
+| `status` | `draft \| published` | No | Article status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base article |
+| `slug` | `string \| null` | No | URL slug of the article. Construct the full URL using the template of protocol/knowledge base domain/locale/slug, such as https://yourDomain.com/en/articles/5 |
+| `name` | `string \| null` | No | Name of the article |
+| `status` | `string \| null` | No | Status of the article |
+| `keywords` | `string[] \| null` | No | Article keywords |
+| `content` | `string \| null` | No | Article HTML content |
+| `locale` | `string \| null` | No | Locale of the article |
+| `attachments` | `object[] \| null` | No | List of files attached to the article |
+| `last_edited_at` | `number \| null` | No | Timestamp when the article was last edited |
+| `created_at` | `number \| null` | No | Timestamp when the article was created |
+| `updated_at` | `number \| null` | No | Timestamp when the article was updated |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    knowledge_base?: string | null,
+    category?: string | null,
+    last_editor?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  url?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  metadata?: {
+    is_inline?: boolean | null,
+    cid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

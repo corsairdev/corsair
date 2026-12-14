@@ -1,0 +1,117 @@
+---
+title: "Glean API: Trigger Events"
+sidebarTitle: "Trigger Events"
+description: "Glean API reference for Trigger Events: 2 `glean.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## preview
+
+`triggerEvents.preview`
+
+Search recent content events an unsaved trigger built from this preset would match, to preview it before creating the trigger. Read-only — no trigger is created and no webhook delivery is made. Covers the last seven days. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.triggerEvents.preview({
+	inputs: { repository: 'acme/payments-api' },
+	page_size: 10,
+	preset_id: 'GITHUB_1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preset_id` | `string` | Yes | ID of the preset to preview. |
+| `inputs` | `Record<string, string>` | No | Values for the preset's input fields, keyed by field name. |
+| `page_size` | `number` | No | Maximum number of events to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Matching events, most recent first. |
+| `has_more` | `boolean \| null` | No | Whether more events matched than were returned. Raise `page_size` to see more; cursor-based paging is not offered yet. |
+| `request_id` | `string \| null` | No | Unique identifier for this request, for support and debugging. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  event_type?: string | null,
+  datasource?: string | null,
+  reason?: string | null,
+  doc_type?: string | null,
+  doc_id?: string | null,
+  view_url?: string | null,
+  title?: string | null,
+  event_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`triggerEvents.search`
+
+Search recent content events an existing trigger matches. Read-only — no webhook delivery is made. Covers the last seven days. This operation uses the Glean Platform beta API.
+
+**Risk:** `read`
+
+```ts
+await corsair.glean.api.triggerEvents.search({ page_size: 10, trigger_id: 'trigger_test_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string` | Yes | ID of the trigger whose events to search. |
+| `page_size` | `number` | No | Maximum number of events to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Matching events, most recent first. |
+| `has_more` | `boolean \| null` | No | Whether more events matched than were returned. Raise `page_size` to see more; cursor-based paging is not offered yet. |
+| `request_id` | `string \| null` | No | Unique identifier for this request, for support and debugging. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  event_type?: string | null,
+  datasource?: string | null,
+  reason?: string | null,
+  doc_type?: string | null,
+  doc_id?: string | null,
+  view_url?: string | null,
+  title?: string | null,
+  event_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

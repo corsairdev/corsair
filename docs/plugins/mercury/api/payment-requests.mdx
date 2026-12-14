@@ -1,0 +1,221 @@
+---
+title: "Mercury API: Payment Requests"
+sidebarTitle: "Payment Requests"
+description: "Mercury API reference for Payment Requests: 3 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentRequests.create`
+
+Request to send money. Mercury POST /api/v1/account/&#123;accountId&#125;/request-send-money.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.paymentRequests.create({
+	accountId: '0488b9fd-5ef2-5c69-8d5e-1e4cf5c2b304',
+	amount: 1,
+	idempotencyKey: '6cdc24ca-b6f4-4e69-8792-548656aec633',
+	paymentMethod: 'ach',
+	recipientId: 'e159e118-f5e9-5ad7-afab-61faf9825b85',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | ID for a Mercury account. |
+| `amount` | `number` | Yes | A positive dollar amount with at least 1 cent. |
+| `chargeType` | `ours \| shared` | No | Who pays intermediary bank fees on a USD international wire. Pass 'ours' so the recipient receives the full amount (Mercury charges a $15 fee), or 'shared' to split those fees. If omitted on a USD international wire, this defaults to 'ours'. Do not include this field for other payment methods or accounts that are not charged international-wire fees. |
+| `duplicateCheckOverride` | `boolean` | No | Set to true to skip the duplicate payment check. By default, payments are blocked if the same account sent the same amount to the same recipient with the same payment method in the last 24 hours, even when the idempotency key is different. Use this field only when you intentionally send a repeat payment. The check occurs when you create the request. When an approver approves the request, the check does not occur again. |
+| `externalMemo` | `string` | No | Optional external memo |
+| `idempotencyKey` | `string` | Yes | Unique string identifying the transaction |
+| `note` | `string` | No | Optional note |
+| `paymentMethod` | `ach \| check \| domesticWire \| internationalWire \| realTimePayment` | Yes | — |
+| `purpose` | `object` | No | External API representation of SendMoneyPurpose. Only exposes the 'simple' field to decouple internal implementation from external API. |
+| `recipientId` | `string` | Yes | ID for a Mercury account. |
+
+<AccordionGroup>
+<Accordion title="purpose full type">
+
+```text
+{
+  simple?: {
+    additionalInfo?: string,
+    category: employee | landlord | vendor | contractor | subsidiary | transferToMyExternalAccount | familyMemberOrFriend | forGoodsOrServices | angelInvestment | savingsOrInvestments | expenses | travel | other
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | ID for a Mercury account. |
+| `amount` | `number \| null` | No | A positive dollar amount with at least 1 cent. |
+| `createdAt` | `string \| null` | No | — |
+| `memo` | `string \| null \| null` | No | — |
+| `numberOfApproversRequired` | `number \| null \| null` | No | Total number of approvals required for this payment to be sent. Omitted for older requests where the requirement is not available. |
+| `paymentMethod` | `string \| null` | No | — |
+| `recipientId` | `string \| null` | No | ID for a Mercury account. |
+| `requestId` | `string \| null` | No | — |
+| `requestedByUserId` | `string \| null` | No | ID for the user |
+| `requesterMayApprove` | `boolean \| null \| null` | No | True when the approval requirement recorded for this payment names the requester as its approver. Reflects the recorded requirement, not the requester's current standing, so submitting the approval can still be refused. The value persists after the request settles and says only whether the requirement names the requester; whether an approval is still outstanding is carried by numberOfApproversRequired and status. Omitted for older requests where the requirement is not available. |
+| `reviews` | `object[] \| null` | No | Approval decisions recorded against this request, ordered from oldest to most recent. |
+| `scheduledSendDate` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  reviewedAt?: string | null,
+  reviewerUserId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentRequests.get`
+
+Get send money approval request by ID. Mercury GET /api/v1/request-send-money/&#123;requestId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.paymentRequests.get({ requestId: '23d34f53-774f-576c-9104-a88e8bab05ce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | ID for the send money approval request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | ID for a Mercury account. |
+| `amount` | `number \| null` | No | A positive dollar amount with at least 1 cent. |
+| `createdAt` | `string \| null` | No | — |
+| `memo` | `string \| null \| null` | No | — |
+| `numberOfApproversRequired` | `number \| null \| null` | No | Total number of approvals required for this payment to be sent. Omitted for older requests where the requirement is not available. |
+| `paymentMethod` | `string \| null` | No | — |
+| `recipientId` | `string \| null` | No | ID for a Mercury account. |
+| `requestId` | `string \| null` | No | — |
+| `requestedByUserId` | `string \| null` | No | ID for the user |
+| `requesterMayApprove` | `boolean \| null \| null` | No | True when the approval requirement recorded for this payment names the requester as its approver. Reflects the recorded requirement, not the requester's current standing, so submitting the approval can still be refused. The value persists after the request settles and says only whether the requirement names the requester; whether an approval is still outstanding is carried by numberOfApproversRequired and status. Omitted for older requests where the requirement is not available. |
+| `reviews` | `object[] \| null` | No | Approval decisions recorded against this request, ordered from oldest to most recent. |
+| `scheduledSendDate` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  reviewedAt?: string | null,
+  reviewerUserId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentRequests.list`
+
+List send money approval requests. Mercury GET /api/v1/request-send-money.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.paymentRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | No | ID for a Mercury account. |
+| `status` | `pendingApproval \| approved \| rejected \| cancelled` | No | — |
+| `start_after` | `string` | No | The ID of the send money approval request to start the page after (exclusive). When provided, results will begin with the send money approval request immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the send money approval request to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `requests` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="requests full type">
+
+```text
+{
+  accountId?: string | null,
+  amount?: number | null,
+  createdAt?: string | null,
+  memo?: string | null | null,
+  numberOfApproversRequired?: number | null | null,
+  paymentMethod?: string | null,
+  recipientId?: string | null,
+  requestId?: string | null,
+  requestedByUserId?: string | null,
+  requesterMayApprove?: boolean | null | null,
+  reviews?: {
+    reviewedAt?: string | null,
+    reviewerUserId?: string | null,
+    status?: string | null
+  }[] | null,
+  scheduledSendDate?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

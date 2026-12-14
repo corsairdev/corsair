@@ -1,0 +1,266 @@
+---
+title: "Chargebee API: Tokens"
+sidebarTitle: "Tokens"
+description: "Chargebee API reference for Tokens: 3 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createForCard
+
+`tokens.createForCard`
+
+Create a card payment method token. Generate a token that holds card related information.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.tokens.createForCard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `browser_details` | `object` | No | — |
+| `card` | `object` | No | Parameters for card |
+
+<AccordionGroup>
+<Accordion title="browser_details full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  gateway_account_id?: string,
+  first_name?: string,
+  last_name?: string,
+  number: string,
+  expiry_month: number,
+  expiry_year: number,
+  cvv?: string,
+  preferred_scheme?: cartes_bancaires | mastercard | visa | dankort,
+  billing_addr1?: string,
+  billing_addr2?: string,
+  billing_city?: string,
+  billing_state_code?: string,
+  billing_state?: string,
+  billing_zip?: string,
+  billing_country?: string,
+  additional_information?: {
+  },
+  card_type?: visa | mastercard | american_express | discover | jcb | diners_club | bancontact | cmr_falabella | tarjeta_naranja | nativa | cencosud | cabal | argencard | elo | hipercard | carnet | rupay | maestro | dankort | cartes_bancaires | mada | other | not_applicable,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `object \| null` | No | Tokenization hides sensitive payment information into a unique token for a secure transaction. The token does not expose any actual payment details. |
+
+<AccordionGroup>
+<Accordion title="token full type">
+
+```text
+{
+  id?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  payment_method_type?: string | null,
+  status?: string | null,
+  id_at_vault?: string | null,
+  vault?: string | null,
+  ip_address?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  expired_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUsingTempToken
+
+`tokens.createUsingTempToken`
+
+Create using vault temp token. Generate a token using the one time token created by payment gateways for any specific payment method.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.tokens.createUsingTempToken({ id_at_vault: 'example', payment_method_type: 'card' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `gateway_account_id` | `string` | No | The gateway account to which the token is associated. |
+| `payment_method_type` | `card \| paypal_express_checkout \| amazon_payments \| direct_debit \| generic \| alipay \| unionpay \| apple_pay \| wechat_pay \| ideal \| google_pay \| sofort \| bancontact \| giropay \| dotpay \| upi \| netbanking_emandates \| venmo \| pay_to \| faster_payments \| sepa_instant_transfer \| automated_bank_transfer \| klarna_pay_now \| online_banking_poland \| payconiq_by_bancontact \| electronic_payment_standard \| kbc_payment_button \| pay_by_bank \| trustly \| stablecoin \| kakao_pay \| naver_pay \| revolut_pay \| cash_app_pay \| twint \| go_pay \| grab_pay \| pay_co \| after_pay \| swish \| payme \| pix \| klarna \| alipay_hk \| paypay \| gcash \| south_korean_cards \| paynow \| bizum \| promptpay \| dana \| touch_n_go \| tamara \| qpay \| ovo \| momo \| mercado_pago \| nequi \| nupay \| picpay \| thai_qr \| blik \| fpx \| wero \| p24 \| affirm_pay \| rakuten_pay` | Yes | Type of payment method of the token. * google_pay - Payments made via Google Pay. * pay_co - Payments made via PayCo * tamara - Payments made via Tamara. * alipay_hk - Payments made via Alipay HK. * ovo - Payments made via OVO. * apple_pay - Payments made via Apple Pay. * unionpay - Payments made via UnionPay. * ideal - Payments made via iDEAL. * bancontact - Payments made via Bancontact Card. * nequi - Payments made via Nequi. * netbanking_emandates - Netbanking (eMandates) Payments. * trustly - Trustly * after_pay - Payments made via Afterpay * alipay - Payments made via Alipay. This payment source is deprecated. * picpay - Payments made via PicPay. * dotpay - Payments made via Dotpay. * giropay - Payments made via giropay. * fpx - Payments made via FPX. * sofort - Payments made via Sofort. * momo - Payments made via MoMo. * gcash - Payments made via GCash. * mercado_pago - Payments made via Mercado Pago. * nupay - Payments made via NuPay. * blik - Payments made via BLIK. * direct_debit - Represents bank account for which the direct debit or ACH agreement/mandate is created. * dana - Payments made via Dana. * paypal_express_checkout - Payments made via PayPal Express Checkout. * touch_n_go - Payments made via Touch 'n Go. * rakuten_pay - Payments made via Rakuten Pay. * qpay - Payments made via Qpay. * amazon_payments - Payments made via Amazon Payments. * electronic_payment_standard - Electronic Payment Standard * grab_pay - Payments made via GrabPay * card - Card based payment including credit cards and debit cards. Details about the card can be obtained from the card resource. * upi - UPI Payments. * affirm_pay - Payments made via Affirm Pay. * p24 - Payments made via Przelewy24 (P24). * thai_qr - Payments made via Thai QR. * wero - Payments made via Wero. * pay_by_bank - Pay By Bank * go_pay - Payments made via GoPay * swish - Payments made via Swish * twint - Payments made via Twint * generic - Payments made via Generic Payment Method. * payme - Payments made via PayMe * wechat_pay - Payments made via WeChat Pay. This payment source is deprecated. * kbc_payment_button - KBC Payment Button |
+| `id_at_vault` | `string` | Yes | Single-use token created by payment gateways. In Stripe, a single-use token is created for Apple Pay Wallet, card details or direct debit. In Braintree, a nonce is created for Apple Pay Wallet, PayPal, or card details. In Authorize.net, a nonce is created for card details. In Adyen, an encrypted data is created from the card details. |
+| `gw_obj_type` | `string` | No | Represents what type of object at gateway eg. "token" in case Stripe token and "source" in case of Stripe Source. |
+| `currency_code` | `string` | No | Used to derieve Bank Account Scheme by default will take site default currency. |
+| `additional_information` | `object` | No | * `checkout_com`: While adding a new payment method using [permanent token](/docs/api/payment_sources/create-using-permanent-token) or passing raw card details to Checkout.com, `document` ID and `country_of_residence` are required to support payments through [dLocal](https://www.checkout.com/docs/previous/payments/payment-methods/cards/dlocal). * `payer`: User related information. * `country_of_residence`: This is required since the billing country associated with the user's payment method may not be the same as their country of residence. Hence the user's country of residence needs to be specified. The country code should be a [two-character ISO code](https://docs.checkout.com/resources/codes/country-codes). * `document`: Document ID is the user's [identification number](https://docs.dlocal.com/api-documentation/payins-api-reference/country-reference#documents) based on their country. * `bluesnap`: While passing raw card details to BlueSnap, if `fraud_session_id` is added, [additional validation](https://developers.bluesnap.com/docs/fraud-prevention) is performed to avoid fraudulent transactions. * `fraud`: Fraud identification related information. * `fraud_session_id`: Your [BlueSnap fraud session ID](https://developers.bluesnap.com/docs/fraud-prevention#section-implementing-device-data-collector) required to perform anti-fraud validation. * `braintree`: While passing raw card details to Braintree, your `fraud_merchant_id` and the user's `device_session_id` can be added to perform [additional validation](https://developers.braintreepayments.com/guides/premium-fraud-management-tools/device-data-collection/javascript/v3#collecting-device-data) and avoid fraudulent transactions. * `fraud`: Fraud identification related information. * `device_session_id`: Session ID associated with the user's device. * `fraud_merchant_id`: Your [merchant ID](https://developers.braintreepayments.com/guides/premium-fraud-management-tools/device-data-collection/javascript/v3#collecting-device-data) for fraud detection. * `chargebee_payments`: While passing raw card details to Chargebee Payments, if `fraud_session_id` is added, additional validation is performed to avoid fraudulent transactions. * `fraud`: Fraud identification related information. * `fraud_session_id`: Your Chargebee Payments fraud session ID required to perform anti-fraud validation. * `bank_of_america`: While passing raw card details to Bank of America, your user's `device_session_id` can be added to perform additional validation and avoid fraudulent transactions. * `fraud`: Fraud identification related information. * `device_session_id`: Session ID associated with the user's device. * `ecentric`: This parameter is used to verify and process payment method details in Ecentric. If the `merchant_id` parameter is included, Chargebee will vault it / perform a lookup and verification against this `merchant_id`, overriding the one configured in Chargebee. If tokens and processing occur in the same Merchant GUID, you can just skip this part. * `merchant_id`: Merchant GUID where the card is vaulted or need to be vaulted. * `ebanx`: While passing raw card details to EBANX, the user's `document` is required for some countries and `device_session_id` can be added to perform [additional validation](https://developer.ebanx.com/docs/payments/guides/features/device-fingerprint#device-fingerprint) and avoid fraudulent transactions. * `payer`: User related information. * `document`: Document is the user's identification number based on their country. * `fraud`: Fraud identification related information. * `device_session_id`: Session ID associated with the user's device . |
+| `browser_details` | `object` | No | — |
+| `token_additional_detail` | `object` | No | Parameters for token_additional_detail |
+| `token_billing_address` | `object` | No | Parameters for token_billing_address |
+
+<AccordionGroup>
+<Accordion title="additional_information full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="browser_details full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="token_additional_detail full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  expiry_month?: number,
+  expiry_year?: number
+}
+```
+</Accordion>
+
+<Accordion title="token_billing_address full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  city?: string,
+  state?: string,
+  state_code?: string,
+  country_code?: string,
+  zip?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `object \| null` | No | Tokenization hides sensitive payment information into a unique token for a secure transaction. The token does not expose any actual payment details. |
+
+<AccordionGroup>
+<Accordion title="token full type">
+
+```text
+{
+  id?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  payment_method_type?: string | null,
+  status?: string | null,
+  id_at_vault?: string | null,
+  vault?: string | null,
+  ip_address?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  expired_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tokens.get`
+
+Retrieve a token. using token ID. (GET /tokens/&#123;cb-token-id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.tokens.get({ cbTokenId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `cbTokenId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `object \| null` | No | Tokenization hides sensitive payment information into a unique token for a secure transaction. The token does not expose any actual payment details. |
+
+<AccordionGroup>
+<Accordion title="token full type">
+
+```text
+{
+  id?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  payment_method_type?: string | null,
+  status?: string | null,
+  id_at_vault?: string | null,
+  vault?: string | null,
+  ip_address?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  created_at?: number | null,
+  expired_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

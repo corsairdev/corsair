@@ -1,0 +1,186 @@
+---
+title: "Krea API: Assets"
+sidebarTitle: "Assets"
+description: "Krea API reference for Assets: 4 `krea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Krea API reference](/plugins/krea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`assets.delete`
+
+Delete an uploaded asset by its id. Its URL stops working, including in jobs that still reference it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.krea.api.assets.delete({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Asset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`assets.get`
+
+Get a single asset by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.assets.get({ id: 'cb4a6ec6-2557-4b48-8dd2-44924f865e2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Asset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | — |
+| `width` | `number \| null \| null` | No | — |
+| `height` | `number \| null \| null` | No | — |
+| `size_bytes` | `number \| null \| null` | No | — |
+| `mime_type` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List assets with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.krea.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to return (1-1000, default: 100) |
+| `cursor` | `string` | No | Cursor for pagination |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  image_url?: string | null,
+  uploaded_at?: string | null,
+  width?: number | null | null,
+  height?: number | null | null,
+  size_bytes?: number | null | null,
+  mime_type?: string | null | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`assets.upload`
+
+Upload a new asset (image, video, audio, or 3D model). Accepts multipart/form-data with a file and optional description. Maximum file size: 75MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.krea.api.assets.upload({
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC', filename: 'cabin.png', contentType: 'image/png' },
+	description: 'Reference photo of the cabin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file to upload (JPEG, PNG, WebP, HEIC, MP4, MOV, WebM, GLB, WAV, MP3). Maximum size: 75MB. |
+| `description` | `string` | No | Optional description for the asset |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | — |
+| `width` | `number \| null \| null` | No | — |
+| `height` | `number \| null \| null` | No | — |
+| `size_bytes` | `number \| null \| null` | No | — |
+| `mime_type` | `string \| null \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+

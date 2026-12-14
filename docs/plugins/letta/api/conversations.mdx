@@ -1,0 +1,4111 @@
+---
+title: "Letta API: Conversations"
+sidebarTitle: "Conversations"
+description: "Letta API reference for Conversations: 12 `letta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Letta API reference](/plugins/letta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`conversations.cancel`
+
+Cancel Conversation. Cancel runs associated with a conversation. Note: To cancel active runs, Redis is required. Agent-direct mode: Pass conversation_id="default" with agent_id query parameter to cancel runs for the agent's default conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.conversations.cancel({ conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation identifier. Can be a conversation ID ('conv-&lt;uuid4&gt;'), 'default' for agent-direct mode (with agent_id parameter), or an agent ID ('agent-&lt;uuid4&gt;') for backwards compatibility (deprecated). |
+| `agent_id` | `string` | No | Agent ID for agent-direct mode with 'default' conversation |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`conversations.create`
+
+Create Conversation. Create a new conversation for an agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.conversations.create({ agent_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent ID to create a conversation for |
+| `context_window_limit` | `number` | No | The context window limit for this conversation (overrides agent's context window). |
+| `description` | `string` | No | A generated description of the conversation used for search and bootstrap context. |
+| `hidden` | `boolean` | No | Whether the new conversation should be hidden from listings. |
+| `model` | `string` | No | The model handle for this conversation (overrides agent's model). Format: provider/model-name. |
+| `model_settings` | `object` | No | The model settings for this conversation (overrides agent's model settings). |
+| `summary` | `string` | No | A summary of the conversation. |
+
+<AccordionGroup>
+<Accordion title="model_settings full type">
+
+```text
+{
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: openai,
+  reasoning?: {
+    reasoning_effort?: none | minimal | low | medium | high | xhigh
+  },
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  strict?: boolean,
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: openai,
+  reasoning?: {
+    reasoning_effort?: none | minimal | low | medium | high | xhigh
+  },
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  strict?: boolean,
+  temperature?: number
+} | {
+  effort?: low | medium | high | xhigh | max,
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: anthropic,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  strict?: boolean,
+  temperature?: number,
+  thinking?: {
+    budget_tokens?: number,
+    type?: enabled | disabled
+  },
+  verbosity?: low | medium | high
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: google_ai,
+  response_schema?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number,
+  thinking_config?: {
+    include_thoughts?: boolean,
+    thinking_budget?: number
+  }
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: google_vertex,
+  response_schema?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number,
+  thinking_config?: {
+    include_thoughts?: boolean,
+    thinking_budget?: number
+  }
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: azure,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: xai,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: moonshot,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  strict?: boolean,
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: zai,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number,
+  thinking?: {
+    clear_thinking?: boolean,
+    type?: enabled | disabled
+  }
+} | {
+  effort?: low | medium | high | xhigh | max,
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: moonshot_coding,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  strict?: boolean,
+  temperature?: number,
+  thinking?: {
+    budget_tokens?: number,
+    type?: enabled | disabled
+  },
+  verbosity?: low | medium | high
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: groq,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: deepseek,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: together,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: bedrock,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: baseten,
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: openrouter,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: chatgpt_oauth,
+  reasoning?: {
+    reasoning_effort?: none | low | medium | high | xhigh
+  },
+  temperature?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the conversation. |
+| `agent_id` | `string \| null` | No | The ID of the agent this conversation belongs to. |
+| `archived` | `boolean \| null` | No | Whether the conversation is archived. |
+| `archived_at` | `string \| null` | No | Timestamp of when the conversation was archived. |
+| `context_window_limit` | `number \| null` | No | The context window limit for this conversation (overrides agent's context window). |
+| `created_at` | `string \| null` | No | The timestamp when the object was created. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this object. |
+| `description` | `string \| null` | No | A generated description of the conversation used for search and bootstrap context. |
+| `in_context_message_ids` | `string[] \| null` | No | The IDs of in-context messages for the conversation. Null means this field was not retrieved/hydrated for this response. |
+| `last_message_at` | `string \| null` | No | Timestamp of the most recent message request sent to this conversation. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that made this object. |
+| `model` | `string \| null` | No | The model handle for this conversation (overrides agent's model). Format: provider/model-name. |
+| `model_settings` | `object \| null` | No | The model settings for this conversation (overrides agent's model settings). |
+| `summary` | `string \| null` | No | A summary of the conversation. |
+| `updated_at` | `string \| null` | No | The timestamp when the object was last updated. |
+
+<AccordionGroup>
+<Accordion title="model_settings full type">
+
+```text
+{
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  effort?: string | null,
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null,
+  thinking?: {
+    budget_tokens?: number | null,
+    type?: string | null
+  } | null,
+  verbosity?: string | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_schema?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking_config?: {
+    include_thoughts?: boolean | null,
+    thinking_budget?: number | null
+  } | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_schema?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking_config?: {
+    include_thoughts?: boolean | null,
+    thinking_budget?: number | null
+  } | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking?: {
+    clear_thinking?: boolean | null,
+    type?: string | null
+  } | null
+} | {
+  effort?: string | null,
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null,
+  thinking?: {
+    budget_tokens?: number | null,
+    type?: string | null
+  } | null,
+  verbosity?: string | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  temperature?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`conversations.delete`
+
+Delete Conversation. Delete a conversation. The conversation will no longer appear in list operations. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.conversations.delete({ conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The ID of the conv in the format 'conv-&lt;uuid4&gt;' |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## fork
+
+`conversations.fork`
+
+Fork Conversation. Fork an existing conversation. Creates a new conversation that shares the same in-context messages as the source conversation, but with a newly compiled system message reflecting the latest memory block values. The forked conversation belongs to the same agent as the source.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.conversations.fork({ conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation identifier. Can be a conversation ID ('conv-&lt;uuid4&gt;'), 'default' for agent-direct mode (with agent_id parameter), or an agent ID ('agent-&lt;uuid4&gt;') for backwards compatibility (deprecated). |
+| `agent_id` | `string` | No | Agent ID for agent-direct mode with 'default' conversation |
+| `hidden` | `boolean` | No | Whether the forked conversation should be hidden from listings |
+| `message_id` | `string` | No | The ID of the message in the format 'message-&lt;uuid4&gt;' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the conversation. |
+| `agent_id` | `string \| null` | No | The ID of the agent this conversation belongs to. |
+| `archived` | `boolean \| null` | No | Whether the conversation is archived. |
+| `archived_at` | `string \| null` | No | Timestamp of when the conversation was archived. |
+| `context_window_limit` | `number \| null` | No | The context window limit for this conversation (overrides agent's context window). |
+| `created_at` | `string \| null` | No | The timestamp when the object was created. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this object. |
+| `description` | `string \| null` | No | A generated description of the conversation used for search and bootstrap context. |
+| `in_context_message_ids` | `string[] \| null` | No | The IDs of in-context messages for the conversation. Null means this field was not retrieved/hydrated for this response. |
+| `last_message_at` | `string \| null` | No | Timestamp of the most recent message request sent to this conversation. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that made this object. |
+| `model` | `string \| null` | No | The model handle for this conversation (overrides agent's model). Format: provider/model-name. |
+| `model_settings` | `object \| null` | No | The model settings for this conversation (overrides agent's model settings). |
+| `summary` | `string \| null` | No | A summary of the conversation. |
+| `updated_at` | `string \| null` | No | The timestamp when the object was last updated. |
+
+<AccordionGroup>
+<Accordion title="model_settings full type">
+
+```text
+{
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  effort?: string | null,
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null,
+  thinking?: {
+    budget_tokens?: number | null,
+    type?: string | null
+  } | null,
+  verbosity?: string | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_schema?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking_config?: {
+    include_thoughts?: boolean | null,
+    thinking_budget?: number | null
+  } | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_schema?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking_config?: {
+    include_thoughts?: boolean | null,
+    thinking_budget?: number | null
+  } | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking?: {
+    clear_thinking?: boolean | null,
+    type?: string | null
+  } | null
+} | {
+  effort?: string | null,
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null,
+  thinking?: {
+    budget_tokens?: number | null,
+    type?: string | null
+  } | null,
+  verbosity?: string | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  temperature?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Retrieve Conversation. Retrieve a specific conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.conversations.get({ conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The ID of the conv in the format 'conv-&lt;uuid4&gt;' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the conversation. |
+| `agent_id` | `string \| null` | No | The ID of the agent this conversation belongs to. |
+| `archived` | `boolean \| null` | No | Whether the conversation is archived. |
+| `archived_at` | `string \| null` | No | Timestamp of when the conversation was archived. |
+| `context_window_limit` | `number \| null` | No | The context window limit for this conversation (overrides agent's context window). |
+| `created_at` | `string \| null` | No | The timestamp when the object was created. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this object. |
+| `description` | `string \| null` | No | A generated description of the conversation used for search and bootstrap context. |
+| `in_context_message_ids` | `string[] \| null` | No | The IDs of in-context messages for the conversation. Null means this field was not retrieved/hydrated for this response. |
+| `last_message_at` | `string \| null` | No | Timestamp of the most recent message request sent to this conversation. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that made this object. |
+| `model` | `string \| null` | No | The model handle for this conversation (overrides agent's model). Format: provider/model-name. |
+| `model_settings` | `object \| null` | No | The model settings for this conversation (overrides agent's model settings). |
+| `summary` | `string \| null` | No | A summary of the conversation. |
+| `updated_at` | `string \| null` | No | The timestamp when the object was last updated. |
+
+<AccordionGroup>
+<Accordion title="model_settings full type">
+
+```text
+{
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  effort?: string | null,
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null,
+  thinking?: {
+    budget_tokens?: number | null,
+    type?: string | null
+  } | null,
+  verbosity?: string | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_schema?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking_config?: {
+    include_thoughts?: boolean | null,
+    thinking_budget?: number | null
+  } | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_schema?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking_config?: {
+    include_thoughts?: boolean | null,
+    thinking_budget?: number | null
+  } | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking?: {
+    clear_thinking?: boolean | null,
+    type?: string | null
+  } | null
+} | {
+  effort?: string | null,
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null,
+  thinking?: {
+    budget_tokens?: number | null,
+    type?: string | null
+  } | null,
+  verbosity?: string | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  temperature?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List Conversations. List all conversations for an agent (or all conversations if agent_id not provided).
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Cursor for pagination (conv ID). Returns results relative to this ID in the specified sort order. Expected format: 'conv-&lt;uuid4&gt;' |
+| `agent_id` | `string` | No | The agent ID to list conversations for (optional - returns all conversations if not provided) |
+| `archive_status` | `unarchived \| archived \| all` | No | Whether to return unarchived conversations only, archived conversations only, or all conversations |
+| `limit` | `number` | No | Maximum number of conversations to return |
+| `order` | `asc \| desc` | No | Sort order for conversations. 'asc' for oldest first, 'desc' for newest first |
+| `order_by` | `created_at \| last_run_completion \| last_message_at` | No | Field to sort by |
+| `summary_search` | `string` | No | Search for text within conversation summaries |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null,
+  archived?: boolean | null,
+  archived_at?: string | null,
+  context_window_limit?: number | null,
+  created_at?: string | null,
+  created_by_id?: string | null,
+  description?: string | null,
+  in_context_message_ids?: string[] | null,
+  last_message_at?: string | null,
+  last_updated_by_id?: string | null,
+  model?: string | null,
+  model_settings?: {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    reasoning?: {
+      reasoning_effort?: string | null
+    } | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    reasoning?: {
+      reasoning_effort?: string | null
+    } | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null
+  } | {
+    effort?: string | null,
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null,
+    thinking?: {
+      budget_tokens?: number | null,
+      type?: string | null
+    } | null,
+    verbosity?: string | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_schema?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking_config?: {
+      include_thoughts?: boolean | null,
+      thinking_budget?: number | null
+    } | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_schema?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking_config?: {
+      include_thoughts?: boolean | null,
+      thinking_budget?: number | null
+    } | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking?: {
+      clear_thinking?: boolean | null,
+      type?: string | null
+    } | null
+  } | {
+    effort?: string | null,
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null,
+    thinking?: {
+      budget_tokens?: number | null,
+      type?: string | null
+    } | null,
+    verbosity?: string | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    reasoning?: {
+      reasoning_effort?: string | null
+    } | null,
+    temperature?: number | null
+  } | null,
+  summary?: string | null,
+  updated_at?: string | null
+}[] | {
+  id?: string | null,
+  agent_id?: string | null,
+  archived?: boolean | null,
+  archived_at?: string | null,
+  context_window_limit?: number | null,
+  created_at?: string | null,
+  created_by_id?: string | null,
+  description?: string | null,
+  in_context_message_ids?: string[] | null,
+  last_message_at?: string | null,
+  last_updated_by_id?: string | null,
+  model?: string | null,
+  model_settings?: {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    reasoning?: {
+      reasoning_effort?: string | null
+    } | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    reasoning?: {
+      reasoning_effort?: string | null
+    } | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null
+  } | {
+    effort?: string | null,
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null,
+    thinking?: {
+      budget_tokens?: number | null,
+      type?: string | null
+    } | null,
+    verbosity?: string | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_schema?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking_config?: {
+      include_thoughts?: boolean | null,
+      thinking_budget?: number | null
+    } | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_schema?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking_config?: {
+      include_thoughts?: boolean | null,
+      thinking_budget?: number | null
+    } | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null,
+    thinking?: {
+      clear_thinking?: boolean | null,
+      type?: string | null
+    } | null
+  } | {
+    effort?: string | null,
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    strict?: boolean | null,
+    temperature?: number | null,
+    thinking?: {
+      budget_tokens?: number | null,
+      type?: string | null
+    } | null,
+    verbosity?: string | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    response_format?: {
+      type?: string | null
+    } | {
+      json_schema?: {
+      } | null,
+      type?: string | null
+    } | {
+      type?: string | null
+    } | null,
+    temperature?: number | null
+  } | {
+    max_output_tokens?: number | null,
+    parallel_tool_calls?: boolean | null,
+    provider_type?: string | null,
+    reasoning?: {
+      reasoning_effort?: string | null
+    } | null,
+    temperature?: number | null
+  } | null,
+  summary?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.compact
+
+`conversations.messages.compact`
+
+Compact Conversation. Compact (summarize) a conversation's message history. This endpoint summarizes the in-context messages for a specific conversation, reducing the message count while preserving important context.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.conversations.messages.compact({ conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation identifier. Can be a conversation ID ('conv-&lt;uuid4&gt;'), 'default' for agent-direct mode (with agent_id parameter), or an agent ID ('agent-&lt;uuid4&gt;') for backwards compatibility (deprecated). |
+| `agent_id` | `string` | No | Agent ID for agent-direct mode with 'default' conversation. Use with conversation_id='default' in the URL path. |
+| `compaction_settings` | `object` | No | Configuration for conversation compaction / summarization. Per-model settings (temperature, max tokens, etc.) are derived from the default configuration for that handle. |
+
+<AccordionGroup>
+<Accordion title="compaction_settings full type">
+
+```text
+{
+  clip_chars?: number,
+  mode?: all | sliding_window | self_compact_all | self_compact_sliding_window,
+  model?: string,
+  model_settings?: {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: openai,
+    reasoning?: {
+      reasoning_effort?: none | minimal | low | medium | high | xhigh
+    },
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    strict?: boolean,
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: openai,
+    reasoning?: {
+      reasoning_effort?: none | minimal | low | medium | high | xhigh
+    },
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    strict?: boolean,
+    temperature?: number
+  } | {
+    effort?: low | medium | high | xhigh | max,
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: anthropic,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    strict?: boolean,
+    temperature?: number,
+    thinking?: {
+      budget_tokens?: number,
+      type?: enabled | disabled
+    },
+    verbosity?: low | medium | high
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: google_ai,
+    response_schema?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number,
+    thinking_config?: {
+      include_thoughts?: boolean,
+      thinking_budget?: number
+    }
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: google_vertex,
+    response_schema?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number,
+    thinking_config?: {
+      include_thoughts?: boolean,
+      thinking_budget?: number
+    }
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: azure,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: xai,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: moonshot,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    strict?: boolean,
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: zai,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number,
+    thinking?: {
+      clear_thinking?: boolean,
+      type?: enabled | disabled
+    }
+  } | {
+    effort?: low | medium | high | xhigh | max,
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: moonshot_coding,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    strict?: boolean,
+    temperature?: number,
+    thinking?: {
+      budget_tokens?: number,
+      type?: enabled | disabled
+    },
+    verbosity?: low | medium | high
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: groq,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: deepseek,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: together,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: bedrock,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: baseten,
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: openrouter,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: chatgpt_oauth,
+    reasoning?: {
+      reasoning_effort?: none | low | medium | high | xhigh
+    },
+    temperature?: number
+  },
+  prompt?: string,
+  prompt_acknowledgement?: boolean,
+  sliding_window_percentage?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `num_messages_after` | `number \| null` | No | — |
+| `num_messages_before` | `number \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+
+
+
+---
+
+## messages.create
+
+`conversations.messages.create`
+
+Send Conversation Message. Send a message to a conversation and get a response. This endpoint sends a message to an existing conversation. By default (streaming=true), returns a streaming response (Server-Sent Events). Set streaming=false to get a complete JSON response. Runs the agent in this conversation: it calls its model and may run tools. Letta streams by default here: the answer is the server-sent event text as a string unless you pass streaming: false.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.conversations.messages.create({ conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation identifier. Can be a conversation ID ('conv-&lt;uuid4&gt;'), 'default' for agent-direct mode (with agent_id parameter), or an agent ID ('agent-&lt;uuid4&gt;') for backwards compatibility (deprecated). |
+| `agent_id` | `string` | No | Agent ID for agent-direct mode with 'default' conversation. Use with conversation_id='default' in the URL path. |
+| `assistant_message_tool_kwarg` | `string` | No | The name of the message argument in the designated message tool. Still supported for legacy agent types, but deprecated for letta_v1_agent onward. |
+| `assistant_message_tool_name` | `string` | No | The name of the designated message tool. Still supported for legacy agent types, but deprecated for letta_v1_agent onward. |
+| `background` | `boolean` | No | Whether to process the request in the background (only used when streaming=true). |
+| `client_skills` | `object[]` | No | Client-side skills available in the environment. These are rendered in the system prompt's available skills section alongside agent-scoped skills from MemFS. |
+| `client_tools` | `object[]` | No | Client-side tools that the agent can call. When the agent calls a client-side tool, execution pauses and returns control to the client to execute the tool and provide the result via a ToolReturn. |
+| `enable_thinking` | `string` | No | If set to True, enables reasoning before responses or tool calls from the agent. |
+| `include_compaction_messages` | `boolean` | No | If True, compaction events emit structured `SummaryMessage` and `EventMessage` types. If False (default), compaction messages are not included in the response. |
+| `include_pings` | `boolean` | No | Whether to include periodic keepalive ping messages in the stream to prevent connection timeouts (only used when streaming=true). |
+| `include_return_message_types` | `(system_message \| user_message \| assistant_message \| reasoning_message \| hidden_reasoning_message \| tool_call_message \| tool_return_message \| approval_request_message \| approval_response_message \| summary_message \| event_message)[]` | No | Only return specified message types in the response. If `None` (default) returns all messages. |
+| `input` | `string \| object[] \| object` | No | Syntactic sugar for a single user message. Equivalent to messages=[&#123;'role': 'user', 'content': input&#125;]. |
+| `max_steps` | `number` | No | Maximum number of steps the agent should take to process the request. |
+| `messages` | `object[]` | No | The messages to be sent to the agent. |
+| `override_model` | `string` | No | Model handle to use for this request instead of the agent's default model. This allows sending a message to a different model without changing the agent's configuration. |
+| `override_system` | `string` | No | Optional per-request system prompt override. When set, this is passed directly to the underlying LLM request and bypasses the persisted/compiled system message for that request. |
+| `return_logprobs` | `boolean` | No | If True, returns log probabilities of the output tokens in the response. Useful for RL training. Only supported for OpenAI-compatible providers (including SGLang). |
+| `return_token_ids` | `boolean` | No | If True, returns token IDs and logprobs for ALL LLM generations in the agent step, not just the last one. Uses SGLang native /generate endpoint. Returns 'turns' field with TurnTokenData for each assistant/tool turn. Required for proper multi-turn RL training with loss masking. |
+| `stream_tokens` | `boolean` | No | Flag to determine if individual tokens should be streamed, rather than streaming per step (only used when streaming=true). |
+| `streaming` | `boolean` | No | If True (default), returns a streaming response (Server-Sent Events). If False, returns a complete JSON response. |
+| `top_logprobs` | `number` | No | Number of most likely tokens to return at each position (0-20). Requires return_logprobs=True. |
+| `use_assistant_message` | `boolean` | No | Whether the server should parse specific tool call arguments (default `send_message`) as `AssistantMessage` objects. Still supported for legacy agent types, but deprecated for letta_v1_agent onward. |
+
+<AccordionGroup>
+<Accordion title="client_skills full type">
+
+```text
+{
+  description: string,
+  location: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="client_tools full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  parameters?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+string | (
+  {
+    text: string,
+    signature?: string,
+    type?: text
+  } | {
+    source: {
+      url: string,
+      type?: url
+    } | {
+      data: string,
+      media_type: string,
+      detail?: string,
+      type?: base64
+    } | {
+      file_id: string,
+      data?: string,
+      detail?: string,
+      media_type?: string,
+      type?: letta
+    },
+    type?: image
+  } | {
+    id: string,
+    input: {
+    },
+    name: string,
+    signature?: string,
+    type?: tool_call
+  } | {
+    content: string,
+    is_error: boolean,
+    tool_call_id: string,
+    type?: tool_return
+  } | {
+    is_native: boolean,
+    reasoning: string,
+    signature?: string,
+    type?: reasoning
+  } | {
+    data: string,
+    type?: redacted_reasoning
+  } | {
+    signature?: string,
+    type?: omitted_reasoning
+  } | {
+    id: string,
+    summary: {
+      index: number,
+      text: string
+    }[],
+    encrypted_content?: string,
+    type?: summarized_reasoning
+  }
+)[] | {
+  source: {
+    url: string,
+    type?: url
+  } | {
+    data: string,
+    media_type: string,
+    detail?: string,
+    type?: base64
+  } | {
+    file_id: string,
+    data?: string,
+    detail?: string,
+    media_type?: string,
+    type?: letta
+  },
+  type?: image
+} | {
+  id: string,
+  input: {
+  },
+  name: string,
+  signature?: string,
+  type?: tool_call
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+(
+  {
+    content: (
+      {
+        text: string,
+        signature?: string,
+        type?: text
+      } | {
+        source: {
+          url: string,
+          type?: url
+        } | {
+          data: string,
+          media_type: string,
+          detail?: string,
+          type?: base64
+        } | {
+          file_id: string,
+          data?: string,
+          detail?: string,
+          media_type?: string,
+          type?: letta
+        },
+        type?: image
+      } | {
+        id: string,
+        input: {
+        },
+        name: string,
+        signature?: string,
+        type?: tool_call
+      } | {
+        content: string,
+        is_error: boolean,
+        tool_call_id: string,
+        type?: tool_return
+      } | {
+        is_native: boolean,
+        reasoning: string,
+        signature?: string,
+        type?: reasoning
+      } | {
+        data: string,
+        type?: redacted_reasoning
+      } | {
+        signature?: string,
+        type?: omitted_reasoning
+      }
+    )[] | string,
+    role: user | system | assistant,
+    batch_item_id?: string,
+    group_id?: string,
+    name?: string,
+    otid?: string,
+    sender_id?: string,
+    type?: message
+  } | {
+    approval_request_id?: string,
+    approvals?: (
+      {
+        approve: boolean,
+        tool_call_id: string,
+        reason?: string,
+        type?: approval
+      } | {
+        status: success | error,
+        tool_call_id: string,
+        tool_return: (
+          {
+            text: string,
+            signature?: string,
+            type?: text
+          } | {
+            source: {
+              url: string,
+              type?: url
+            } | {
+              data: string,
+              media_type: string,
+              detail?: string,
+              type?: base64
+            } | {
+              file_id: string,
+              data?: string,
+              detail?: string,
+              media_type?: string,
+              type?: letta
+            },
+            type?: image
+          }
+        )[] | string,
+        stderr?: string[],
+        stdout?: string[],
+        type?: tool
+      }
+    )[],
+    approve?: boolean,
+    group_id?: string,
+    otid?: string,
+    reason?: string,
+    type?: approval
+  } | {
+    content: (
+      {
+        text: string,
+        signature?: string,
+        type?: text
+      } | {
+        source: {
+          url: string,
+          type?: url
+        } | {
+          data: string,
+          media_type: string,
+          detail?: string,
+          type?: base64
+        } | {
+          file_id: string,
+          data?: string,
+          detail?: string,
+          media_type?: string,
+          type?: letta
+        },
+        type?: image
+      } | {
+        id: string,
+        input: {
+        },
+        name: string,
+        signature?: string,
+        type?: tool_call
+      } | {
+        content: string,
+        is_error: boolean,
+        tool_call_id: string,
+        type?: tool_return
+      } | {
+        is_native: boolean,
+        reasoning: string,
+        signature?: string,
+        type?: reasoning
+      } | {
+        data: string,
+        type?: redacted_reasoning
+      } | {
+        signature?: string,
+        type?: omitted_reasoning
+      }
+    )[] | string,
+    role: user | system | assistant,
+    batch_item_id?: string,
+    group_id?: string,
+    name?: string,
+    otid?: string,
+    sender_id?: string,
+    type?: message
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  messages?: (
+    {
+      id?: string | null,
+      content?: string | null,
+      date?: string | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      step_id?: string | null
+    } | {
+      id?: string | null,
+      content?: (
+        {
+          text?: string | null,
+          signature?: string | null,
+          type?: string | null
+        } | {
+          source?: {
+            url?: string | null,
+            type?: string | null
+          } | {
+            data?: string | null,
+            media_type?: string | null,
+            detail?: string | null,
+            type?: string | null
+          } | {
+            file_id?: string | null,
+            data?: string | null,
+            detail?: string | null,
+            media_type?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | string | null,
+      date?: string | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      step_id?: string | null
+    } | {
+      id?: string | null,
+      date?: string | null,
+      reasoning?: string | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      signature?: string | null,
+      source?: string | null,
+      step_id?: string | null
+    } | {
+      id?: string | null,
+      date?: string | null,
+      state?: string | null,
+      hidden_reasoning?: string | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      step_id?: string | null
+    } | {
+      id?: string | null,
+      date?: string | null,
+      tool_call?: {
+        arguments?: string | null,
+        name?: string | null,
+        tool_call_id?: string | null
+      } | {
+        arguments?: string | null,
+        name?: string | null,
+        tool_call_id?: string | null
+      } | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      step_id?: string | null,
+      tool_calls?: {
+        arguments?: string | null,
+        name?: string | null,
+        tool_call_id?: string | null
+      }[] | {
+        arguments?: string | null,
+        name?: string | null,
+        tool_call_id?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      date?: string | null,
+      status?: string | null,
+      tool_call_id?: string | null,
+      tool_return?: string | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      stderr?: string[] | null,
+      stdout?: string[] | null,
+      step_id?: string | null,
+      tool_returns?: {
+        status?: string | null,
+        tool_call_id?: string | null,
+        tool_return?: (
+          {
+            text?: string | null,
+            signature?: string | null,
+            type?: string | null
+          } | {
+            source?: {
+              url?: string | null,
+              type?: string | null
+            } | {
+              data?: string | null,
+              media_type?: string | null,
+              detail?: string | null,
+              type?: string | null
+            } | {
+              file_id?: string | null,
+              data?: string | null,
+              detail?: string | null,
+              media_type?: string | null,
+              type?: string | null
+            } | null,
+            type?: string | null
+          }
+        )[] | string | null,
+        stderr?: string[] | null,
+        stdout?: string[] | null,
+        type?: string | null
+      }[] | null
+    } | {
+      id?: string | null,
+      content?: {
+        text?: string | null,
+        signature?: string | null,
+        type?: string | null
+      }[] | string | null,
+      date?: string | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      step_id?: string | null
+    } | {
+      id?: string | null,
+      date?: string | null,
+      tool_call?: {
+        arguments?: string | null,
+        name?: string | null,
+        tool_call_id?: string | null
+      } | {
+        arguments?: string | null,
+        name?: string | null,
+        tool_call_id?: string | null
+      } | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      step_id?: string | null,
+      tool_calls?: {
+        arguments?: string | null,
+        name?: string | null,
+        tool_call_id?: string | null
+      }[] | {
+        arguments?: string | null,
+        name?: string | null,
+        tool_call_id?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      date?: string | null,
+      approval_request_id?: string | null,
+      approvals?: (
+        {
+          approve?: boolean | null,
+          tool_call_id?: string | null,
+          reason?: string | null,
+          type?: string | null
+        } | {
+          status?: string | null,
+          tool_call_id?: string | null,
+          tool_return?: (
+            {
+              text?: string | null,
+              signature?: string | null,
+              type?: string | null
+            } | {
+              source?: {
+                url?: string | null,
+                type?: string | null
+              } | {
+                data?: string | null,
+                media_type?: string | null,
+                detail?: string | null,
+                type?: string | null
+              } | {
+                file_id?: string | null,
+                data?: string | null,
+                detail?: string | null,
+                media_type?: string | null,
+                type?: string | null
+              } | null,
+              type?: string | null
+            }
+          )[] | string | null,
+          stderr?: string[] | null,
+          stdout?: string[] | null,
+          type?: string | null
+        }
+      )[] | null,
+      approve?: boolean | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      reason?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      step_id?: string | null
+    } | {
+      id?: string | null,
+      date?: string | null,
+      summary?: string | null,
+      compaction_stats?: {
+        context_window?: number | null,
+        messages_count_after?: number | null,
+        messages_count_before?: number | null,
+        trigger?: string | null,
+        context_tokens_after?: number | null,
+        context_tokens_before?: number | null
+      } | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      step_id?: string | null
+    } | {
+      id?: string | null,
+      date?: string | null,
+      event_data?: {
+      } | null,
+      event_type?: string | null,
+      is_err?: boolean | null,
+      message_type?: string | null,
+      name?: string | null,
+      otid?: string | null,
+      run_id?: string | null,
+      sender_id?: string | null,
+      seq_id?: number | null,
+      step_id?: string | null
+    }
+  )[] | null,
+  stop_reason?: {
+    stop_reason?: string | string | string | string | string | string | string | string | string | string | string | string | string | null,
+    message_type?: string | null
+  } | null,
+  usage?: {
+    cache_write_tokens?: number | null,
+    cached_input_tokens?: number | null,
+    completion_tokens?: number | null,
+    context_tokens?: number | null,
+    message_type?: string | null,
+    prompt_tokens?: number | null,
+    reasoning_tokens?: number | null,
+    run_ids?: string[] | null,
+    step_count?: number | null,
+    total_tokens?: number | null
+  } | null,
+  logprobs?: {
+    content?: {
+      token?: string | null,
+      logprob?: number | null,
+      top_logprobs?: {
+        token?: string | null,
+        logprob?: number | null,
+        bytes?: number[] | null
+      }[] | null,
+      bytes?: number[] | null
+    }[] | null,
+    refusal?: {
+      token?: string | null,
+      logprob?: number | null,
+      top_logprobs?: {
+        token?: string | null,
+        logprob?: number | null,
+        bytes?: number[] | null
+      }[] | null,
+      bytes?: number[] | null
+    }[] | null
+  } | null,
+  turns?: {
+    role?: string | null,
+    content?: string | null,
+    output_ids?: number[] | null,
+    output_token_logprobs?: any[][] | null,
+    tool_name?: string | null
+  }[] | null
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.list
+
+`conversations.messages.list`
+
+List Conversation Messages. List all messages in a conversation. Returns LettaMessage objects (UserMessage, AssistantMessage, etc.) for all messages in the conversation, with support for cursor-based pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.conversations.messages.list({ conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation identifier. Can be a conversation ID ('conv-&lt;uuid4&gt;'), 'default' for agent-direct mode (with agent_id parameter), or an agent ID ('agent-&lt;uuid4&gt;') for backwards compatibility (deprecated). |
+| `after` | `string` | No | Cursor for pagination (message ID). Returns results relative to this ID in the specified sort order. Expected format: 'message-&lt;uuid4&gt;' |
+| `agent_id` | `string` | No | Agent ID for agent-direct mode with 'default' conversation |
+| `before` | `string` | No | Cursor for pagination (message ID). Returns results relative to this ID in the specified sort order. Expected format: 'message-&lt;uuid4&gt;' |
+| `group_id` | `string` | No | Group ID to filter messages by. |
+| `include_err` | `boolean` | No | Whether to include error messages and error statuses. For debugging purposes only. |
+| `include_return_message_types` | `(system_message \| user_message \| assistant_message \| reasoning_message \| hidden_reasoning_message \| tool_call_message \| tool_return_message \| approval_request_message \| approval_response_message \| summary_message \| event_message)[]` | No | Message types to include in response. When null, all message types are returned. |
+| `limit` | `number` | No | Maximum number of messages to return |
+| `order` | `asc \| desc` | No | Sort order for messages by creation time. 'asc' for oldest first, 'desc' for newest first |
+| `order_by` | `created_at` | No | Field to sort by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    content?: string | null,
+    date?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    content?: (
+      {
+        text?: string | null,
+        signature?: string | null,
+        type?: string | null
+      } | {
+        source?: {
+          url?: string | null,
+          type?: string | null
+        } | {
+          data?: string | null,
+          media_type?: string | null,
+          detail?: string | null,
+          type?: string | null
+        } | {
+          file_id?: string | null,
+          data?: string | null,
+          detail?: string | null,
+          media_type?: string | null,
+          type?: string | null
+        } | null,
+        type?: string | null
+      }
+    )[] | string | null,
+    date?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    reasoning?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    signature?: string | null,
+    source?: string | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    state?: string | null,
+    hidden_reasoning?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    tool_call?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null,
+    tool_calls?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    }[] | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    status?: string | null,
+    tool_call_id?: string | null,
+    tool_return?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    stderr?: string[] | null,
+    stdout?: string[] | null,
+    step_id?: string | null,
+    tool_returns?: {
+      status?: string | null,
+      tool_call_id?: string | null,
+      tool_return?: (
+        {
+          text?: string | null,
+          signature?: string | null,
+          type?: string | null
+        } | {
+          source?: {
+            url?: string | null,
+            type?: string | null
+          } | {
+            data?: string | null,
+            media_type?: string | null,
+            detail?: string | null,
+            type?: string | null
+          } | {
+            file_id?: string | null,
+            data?: string | null,
+            detail?: string | null,
+            media_type?: string | null,
+            type?: string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | string | null,
+      stderr?: string[] | null,
+      stdout?: string[] | null,
+      type?: string | null
+    }[] | null
+  } | {
+    id?: string | null,
+    content?: {
+      text?: string | null,
+      signature?: string | null,
+      type?: string | null
+    }[] | string | null,
+    date?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    tool_call?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null,
+    tool_calls?: {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    }[] | {
+      arguments?: string | null,
+      name?: string | null,
+      tool_call_id?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    approval_request_id?: string | null,
+    approvals?: (
+      {
+        approve?: boolean | null,
+        tool_call_id?: string | null,
+        reason?: string | null,
+        type?: string | null
+      } | {
+        status?: string | null,
+        tool_call_id?: string | null,
+        tool_return?: (
+          {
+            text?: string | null,
+            signature?: string | null,
+            type?: string | null
+          } | {
+            source?: {
+              url?: string | null,
+              type?: string | null
+            } | {
+              data?: string | null,
+              media_type?: string | null,
+              detail?: string | null,
+              type?: string | null
+            } | {
+              file_id?: string | null,
+              data?: string | null,
+              detail?: string | null,
+              media_type?: string | null,
+              type?: string | null
+            } | null,
+            type?: string | null
+          }
+        )[] | string | null,
+        stderr?: string[] | null,
+        stdout?: string[] | null,
+        type?: string | null
+      }
+    )[] | null,
+    approve?: boolean | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    reason?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    summary?: string | null,
+    compaction_stats?: {
+      context_window?: number | null,
+      messages_count_after?: number | null,
+      messages_count_before?: number | null,
+      trigger?: string | null,
+      context_tokens_after?: number | null,
+      context_tokens_before?: number | null
+    } | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  } | {
+    id?: string | null,
+    date?: string | null,
+    event_data?: {
+    } | null,
+    event_type?: string | null,
+    is_err?: boolean | null,
+    message_type?: string | null,
+    name?: string | null,
+    otid?: string | null,
+    run_id?: string | null,
+    sender_id?: string | null,
+    seq_id?: number | null,
+    step_id?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## messages.stream
+
+`conversations.messages.stream`
+
+Retrieve Conversation Stream. Resume the stream for the most recent active run in a conversation. This endpoint allows you to reconnect to an active background stream for a conversation, enabling recovery from network interruptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.conversations.messages.stream({ conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation identifier. Can be a conversation ID ('conv-&lt;uuid4&gt;'), 'default' for agent-direct mode (with agent_id parameter), or an agent ID ('agent-&lt;uuid4&gt;') for backwards compatibility (deprecated). |
+| `agent_id` | `string` | No | Agent ID for agent-direct mode with 'default' conversation. Use with conversation_id='default' in the URL path. |
+| `batch_size` | `number` | No | Number of entries to read per batch. |
+| `include_pings` | `boolean` | No | Whether to include periodic keepalive ping messages in the stream to prevent connection timeouts. |
+| `otid` | `string` | No | Offline threading ID to look up the run_id. Bypasses active run lookup if run_id not provided. |
+| `poll_interval` | `number` | No | Seconds to wait between polls when no new data. |
+| `run_id` | `string` | No | Run ID to stream directly, bypassing run lookup. Use for recovery from duplicate requests. |
+| `starting_after` | `number` | No | Sequence id to use as a cursor for pagination. Response will start streaming after this chunk sequence id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Letta answered with. |
+
+
+
+---
+
+## recompile
+
+`conversations.recompile`
+
+Recompile Conversation. Manually trigger system prompt recompilation for a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.conversations.recompile({ conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The conversation identifier. Can be a conversation ID ('conv-&lt;uuid4&gt;'), 'default' for agent-direct mode (with agent_id parameter), or an agent ID ('agent-&lt;uuid4&gt;') for backwards compatibility (deprecated). |
+| `dry_run` | `boolean` | No | If True, do not persist changes; still returns the compiled system prompt. |
+| `agent_id` | `string` | No | Agent ID for agent-direct mode with 'default' conversation. Use with conversation_id='default' in the URL path. |
+| `compaction_settings` | `object` | No | Configuration for conversation compaction / summarization. Per-model settings (temperature, max tokens, etc.) are derived from the default configuration for that handle. |
+
+<AccordionGroup>
+<Accordion title="compaction_settings full type">
+
+```text
+{
+  clip_chars?: number,
+  mode?: all | sliding_window | self_compact_all | self_compact_sliding_window,
+  model?: string,
+  model_settings?: {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: openai,
+    reasoning?: {
+      reasoning_effort?: none | minimal | low | medium | high | xhigh
+    },
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    strict?: boolean,
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: openai,
+    reasoning?: {
+      reasoning_effort?: none | minimal | low | medium | high | xhigh
+    },
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    strict?: boolean,
+    temperature?: number
+  } | {
+    effort?: low | medium | high | xhigh | max,
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: anthropic,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    strict?: boolean,
+    temperature?: number,
+    thinking?: {
+      budget_tokens?: number,
+      type?: enabled | disabled
+    },
+    verbosity?: low | medium | high
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: google_ai,
+    response_schema?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number,
+    thinking_config?: {
+      include_thoughts?: boolean,
+      thinking_budget?: number
+    }
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: google_vertex,
+    response_schema?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number,
+    thinking_config?: {
+      include_thoughts?: boolean,
+      thinking_budget?: number
+    }
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: azure,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: xai,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: moonshot,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    strict?: boolean,
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: zai,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number,
+    thinking?: {
+      clear_thinking?: boolean,
+      type?: enabled | disabled
+    }
+  } | {
+    effort?: low | medium | high | xhigh | max,
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: moonshot_coding,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    strict?: boolean,
+    temperature?: number,
+    thinking?: {
+      budget_tokens?: number,
+      type?: enabled | disabled
+    },
+    verbosity?: low | medium | high
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: groq,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: deepseek,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: together,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: bedrock,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: baseten,
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: openrouter,
+    response_format?: {
+      type?: text
+    } | {
+      json_schema: {
+      },
+      type?: json_schema
+    } | {
+      type?: json_object
+    },
+    temperature?: number
+  } | {
+    max_output_tokens?: number,
+    parallel_tool_calls?: boolean,
+    provider_type?: chatgpt_oauth,
+    reasoning?: {
+      reasoning_effort?: none | low | medium | high | xhigh
+    },
+    temperature?: number
+  },
+  prompt?: string,
+  prompt_acknowledgement?: boolean,
+  sliding_window_percentage?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`conversations.update`
+
+Update Conversation. Update a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.letta.api.conversations.update({ conversation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | The ID of the conv in the format 'conv-&lt;uuid4&gt;' |
+| `archived` | `boolean` | No | Whether the conversation is archived. |
+| `context_window_limit` | `number` | No | The context window limit for this conversation (overrides agent's context window). |
+| `description` | `string` | No | A generated description of the conversation used for search and bootstrap context. |
+| `last_message_at` | `string` | No | Timestamp of the most recent message request sent to this conversation. |
+| `model` | `string` | No | The model handle for this conversation (overrides agent's model). Format: provider/model-name. |
+| `model_settings` | `object` | No | The model settings for this conversation (overrides agent's model settings). |
+| `summary` | `string` | No | A summary of the conversation. |
+
+<AccordionGroup>
+<Accordion title="model_settings full type">
+
+```text
+{
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: openai,
+  reasoning?: {
+    reasoning_effort?: none | minimal | low | medium | high | xhigh
+  },
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  strict?: boolean,
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: openai,
+  reasoning?: {
+    reasoning_effort?: none | minimal | low | medium | high | xhigh
+  },
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  strict?: boolean,
+  temperature?: number
+} | {
+  effort?: low | medium | high | xhigh | max,
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: anthropic,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  strict?: boolean,
+  temperature?: number,
+  thinking?: {
+    budget_tokens?: number,
+    type?: enabled | disabled
+  },
+  verbosity?: low | medium | high
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: google_ai,
+  response_schema?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number,
+  thinking_config?: {
+    include_thoughts?: boolean,
+    thinking_budget?: number
+  }
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: google_vertex,
+  response_schema?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number,
+  thinking_config?: {
+    include_thoughts?: boolean,
+    thinking_budget?: number
+  }
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: azure,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: xai,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: moonshot,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  strict?: boolean,
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: zai,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number,
+  thinking?: {
+    clear_thinking?: boolean,
+    type?: enabled | disabled
+  }
+} | {
+  effort?: low | medium | high | xhigh | max,
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: moonshot_coding,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  strict?: boolean,
+  temperature?: number,
+  thinking?: {
+    budget_tokens?: number,
+    type?: enabled | disabled
+  },
+  verbosity?: low | medium | high
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: groq,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: deepseek,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: together,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: bedrock,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: baseten,
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: openrouter,
+  response_format?: {
+    type?: text
+  } | {
+    json_schema: {
+    },
+    type?: json_schema
+  } | {
+    type?: json_object
+  },
+  temperature?: number
+} | {
+  max_output_tokens?: number,
+  parallel_tool_calls?: boolean,
+  provider_type?: chatgpt_oauth,
+  reasoning?: {
+    reasoning_effort?: none | low | medium | high | xhigh
+  },
+  temperature?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the conversation. |
+| `agent_id` | `string \| null` | No | The ID of the agent this conversation belongs to. |
+| `archived` | `boolean \| null` | No | Whether the conversation is archived. |
+| `archived_at` | `string \| null` | No | Timestamp of when the conversation was archived. |
+| `context_window_limit` | `number \| null` | No | The context window limit for this conversation (overrides agent's context window). |
+| `created_at` | `string \| null` | No | The timestamp when the object was created. |
+| `created_by_id` | `string \| null` | No | The id of the user that made this object. |
+| `description` | `string \| null` | No | A generated description of the conversation used for search and bootstrap context. |
+| `in_context_message_ids` | `string[] \| null` | No | The IDs of in-context messages for the conversation. Null means this field was not retrieved/hydrated for this response. |
+| `last_message_at` | `string \| null` | No | Timestamp of the most recent message request sent to this conversation. |
+| `last_updated_by_id` | `string \| null` | No | The id of the user that made this object. |
+| `model` | `string \| null` | No | The model handle for this conversation (overrides agent's model). Format: provider/model-name. |
+| `model_settings` | `object \| null` | No | The model settings for this conversation (overrides agent's model settings). |
+| `summary` | `string \| null` | No | A summary of the conversation. |
+| `updated_at` | `string \| null` | No | The timestamp when the object was last updated. |
+
+<AccordionGroup>
+<Accordion title="model_settings full type">
+
+```text
+{
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  effort?: string | null,
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null,
+  thinking?: {
+    budget_tokens?: number | null,
+    type?: string | null
+  } | null,
+  verbosity?: string | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_schema?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking_config?: {
+    include_thoughts?: boolean | null,
+    thinking_budget?: number | null
+  } | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_schema?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking_config?: {
+    include_thoughts?: boolean | null,
+    thinking_budget?: number | null
+  } | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null,
+  thinking?: {
+    clear_thinking?: boolean | null,
+    type?: string | null
+  } | null
+} | {
+  effort?: string | null,
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  strict?: boolean | null,
+  temperature?: number | null,
+  thinking?: {
+    budget_tokens?: number | null,
+    type?: string | null
+  } | null,
+  verbosity?: string | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  response_format?: {
+    type?: string | null
+  } | {
+    json_schema?: {
+    } | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  temperature?: number | null
+} | {
+  max_output_tokens?: number | null,
+  parallel_tool_calls?: boolean | null,
+  provider_type?: string | null,
+  reasoning?: {
+    reasoning_effort?: string | null
+  } | null,
+  temperature?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

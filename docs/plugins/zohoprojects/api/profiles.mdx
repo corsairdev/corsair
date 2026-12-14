@@ -1,0 +1,274 @@
+---
+title: "Zoho Projects API: Profiles"
+sidebarTitle: "Profiles"
+description: "Zoho Projects API reference for Profiles: 6 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`profiles.create`
+
+Create a new profile in a specific portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.profiles.create({ portal_id: '123456789', name: 'Zylker Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `name` | `string` | Yes | Enter the profile name. |
+| `type` | `0 \| 3 \| normal \| client` | No | Enter the profile type. &lt;/br&gt;Accepted values: Normal or Client. |
+| `is_primary` | `boolean` | No | Specify whether the profile should be marked as default.&lt;/br&gt; Accepted values: true or false. |
+| `clone_from` | `string` | No | Enter the ID of an existing profile to clone from, if applicable. You can obtain it from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_primary` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `is_customized` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`profiles.delete`
+
+Remove a specific profile from a portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.profiles.delete({ portal_id: '123456789', profile_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+| `alternate_profile` | `number` | No | Enter the ID of the alternate profile.&lt;/br&gt;If provided, users with the profile being deleted will be migrated to this alternate profile.&lt;/br&gt;If left blank, users will be migrated to the default profile. You can obtain it from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) (the "id" field in the response). |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`profiles.get`
+
+Retrieve the details of a specific profile in a portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.profiles.get({ portal_id: '123456789', profile_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Profile ID. |
+| `name` | `string \| null` | No | Profile name. |
+| `type` | `string \| null` | No | Profile type code. |
+| `is_default` | `boolean \| null` | No | Whether the profile is system defined. |
+| `is_primary` | `boolean \| null` | No | Whether the profile is marked as the default profile. |
+
+
+
+---
+
+## list
+
+`profiles.list`
+
+Retrieve all profiles in a specific portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.profiles.list({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `sort_by` | `string` | No | Enter the sort order. &lt;/br&gt;Accepted values: ASC(field_name) or DESC(field_name). &lt;/br&gt;Available fields: name, type, created_by, created_time, last_updated_by, last_updated_time, default_profile, system_defined. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `filter` | `object` | No | Enter the filter criteria to narrow down the profile results. |
+| `ids` | `string` | No | Enter the profile IDs. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    module?: string,
+    field_name?: string,
+    module_name?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `profiles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  count?: number | null,
+  page_count?: number | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profiles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  is_default?: boolean | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefaultProfile
+
+`profiles.setDefaultProfile`
+
+Set a specific profile as the default profile in a portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.profiles.setDefaultProfile({ portal_id: '123456789', profile_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`profiles.update`
+
+Modify the details of a specific profile in a portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.profiles.update({ portal_id: '123456789', profile_id: '123456789', name: 'Zylker Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `profile_id` | `string` | Yes | Identifier of a profile. Obtained from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) - the "id" field in the response corresponds to profile_id. |
+| `name` | `string` | Yes | Enter the updated profile name. |
+| `is_primary` | `boolean` | No | Specify whether the profile should be marked as default. Accepted values: true or false. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

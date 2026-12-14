@@ -1,0 +1,727 @@
+---
+title: "Deel API: Shifts"
+sidebarTitle: "Shifts"
+description: "Deel API reference for Shifts: 7 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shifts.create`
+
+Creates categorised shifts, each with a shift type and rate, for a Global Payroll contract, including corrections to shifts already exported to payroll. Shifts are saved first and exported to payroll in the background, so the call returns before the export finishes. To create shifts with only clock-in and clock-out times, use `shifts.createRaw`. Deel scope: time-tracking:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.shifts.create({
+	data: {
+		shifts: [{
+			summary: {
+				shift_duration_hours: 8,
+				total_break_hours: 0.5,
+				payable_break_hours: 0.5,
+				total_payable_hours: 8,
+				shift_rate_external_id: 'RATE-NIGHT-01',
+			},
+			description: 'Warehouse night shift',
+			external_id: 'SHIFT-0412-N',
+			date_of_work: '2026-04-12',
+		}],
+		contract_id: 'p4n8w2k',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  shifts: (
+    {
+      summary: {
+        time_unit?: DAY | HOUR | MONTH | WEEK,
+        time_amount?: number,
+        total_break_hours?: number,
+        payable_break_hours?: number,
+        total_payable_hours?: number,
+        shift_duration_hours?: number,
+        shift_rate_external_id?: string
+      },
+      shift_type?: REGULAR,
+      description: string,
+      external_id: string,
+      date_of_work: string,
+      payroll_cycle_ref?: {
+        date: string
+      }
+    } | {
+      summary: {
+        time_unit?: DAY | HOUR | MONTH | WEEK,
+        time_amount?: number,
+        total_break_hours?: number,
+        payable_break_hours?: number,
+        total_payable_hours?: number,
+        shift_duration_hours?: number
+      },
+      shift_type: CORRECTION_ABSOLUTE,
+      description: string,
+      external_id: string,
+      payroll_cycle_ref?: {
+        date: string
+      },
+      shift_reference_id: string
+    } | {
+      shift_type: CORRECTION_DELTA,
+      corrections: {
+        type: ADDITION | SUBTRACTION,
+        time_amount?: number,
+        total_break_hours?: number,
+        payable_break_hours?: number,
+        total_payable_hours?: number,
+        shift_duration_hours?: number
+      }[],
+      description: string,
+      external_id: string,
+      payroll_cycle_ref?: {
+        date: string
+      },
+      shift_reference_id: string
+    }
+  )[],
+  contract_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meta?: {
+    end?: {
+      date?: string | null,
+      time?: string | null,
+      is_rest_day?: boolean | null,
+      is_public_holiday?: boolean | null
+    } | null,
+    start?: {
+      date?: string | null,
+      time?: string | null,
+      is_rest_day?: boolean | null,
+      is_public_holiday?: boolean | null
+    } | null,
+    breaks?: {
+      end?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      start?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      is_paid?: boolean | null
+    }[] | null,
+    approval_date?: string | null
+  } | null,
+  summary?: {
+    time_unit?: string | null,
+    time_amount?: number | null,
+    total_break_hours?: number | null,
+    payable_break_hours?: number | null,
+    total_payable_hours?: number | null,
+    shift_duration_hours?: number | null,
+    shift_rate_external_id?: string | null
+  } | null,
+  created_at?: string | null,
+  shift_type?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  description?: string | null,
+  external_id?: string | null,
+  date_of_work?: string | null,
+  payroll_cycle_ref?: {
+    date?: string | null
+  } | null,
+  shift_reference_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRaw
+
+`shifts.createRaw`
+
+Create raw shifts for the specified contract ID. "Raw shifts" refers to uncategorized entries—simply submit the clock-in and clock-out times. The classification of those hours (e.g., regular or overtime) will be handled by the Deel platform. Deel scope: time-tracking:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.shifts.createRaw({
+	data: {
+		shifts: [{
+			meta: {
+				end: {
+					date: '2026-04-13',
+					time: '06:00',
+					is_rest_day: true,
+					is_public_holiday: true,
+				},
+				start: {
+					date: '2026-04-12',
+					time: '22:00',
+					is_rest_day: true,
+					is_public_holiday: true,
+				},
+			},
+			description: 'Warehouse night shift',
+			external_id: 'SHIFT-0412-N',
+			date_of_work: '2026-04-12',
+		}],
+		contract_id: 'p4n8w2k',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  shifts: {
+    meta: {
+      end: {
+        date: string,
+        time: string,
+        is_rest_day: boolean,
+        is_public_holiday: boolean
+      },
+      start: {
+        date: string,
+        time: string,
+        is_rest_day: boolean,
+        is_public_holiday: boolean
+      },
+      breaks?: {
+        end: {
+          date: string,
+          time: string
+        },
+        start: {
+          date: string,
+          time: string
+        },
+        is_paid?: boolean
+      }[],
+      approval_date?: string
+    },
+    description: string,
+    external_id: string,
+    date_of_work: string,
+    payroll_cycle_ref?: {
+      date: string
+    }
+  }[],
+  contract_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meta?: {
+    end?: {
+      date?: string | null,
+      time?: string | null,
+      is_rest_day?: boolean | null,
+      is_public_holiday?: boolean | null
+    } | null,
+    start?: {
+      date?: string | null,
+      time?: string | null,
+      is_rest_day?: boolean | null,
+      is_public_holiday?: boolean | null
+    } | null,
+    breaks?: {
+      end?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      start?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      is_paid?: boolean | null
+    }[] | null,
+    approval_date?: string | null
+  } | null,
+  summary?: {
+    time_unit?: string | null,
+    time_amount?: number | null,
+    total_break_hours?: number | null,
+    payable_break_hours?: number | null,
+    total_payable_hours?: number | null,
+    shift_duration_hours?: number | null,
+    shift_rate_external_id?: string | null
+  } | null,
+  created_at?: string | null,
+  shift_type?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  description?: string | null,
+  external_id?: string | null,
+  date_of_work?: string | null,
+  payroll_cycle_ref?: {
+    date?: string | null
+  } | null,
+  shift_reference_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shifts.delete`
+
+Permanently deletes a shift identified by its external_id. Once deleted, the shift cannot be retrieved or modified. Deletion is blocked once the payroll cycle the shift belongs to has closed. Deel scope: time-tracking:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.shifts.delete({ external_id: 'EXT-ENG-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The unique external identifier of the shift to be deleted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`shifts.deleteMany`
+
+Permanently deletes multiple shifts in a single call using their external IDs; once deleted, the shifts cannot be retrieved or modified. Deletion is blocked once the payroll cycle a shift belongs to has closed. The call is all-or-nothing: if any referenced shift has a closed payroll cycle or cannot be found, no shifts are deleted and the request fails. Deel scope: time-tracking:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.shifts.deleteMany({
+	data: {
+		external_ids: ['SHIFT-0412-N', 'SHIFT-0413-N'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shifts.get`
+
+Retrieves a shift by its external ID. Use it to review a single shift you created before correcting or removing it; to find the ID, use `shifts.list`. Deel scope: time-tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.shifts.get({ external_id: 'EXT-ENG-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | Unique identifier of the shift to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meta?: {
+    end?: {
+      date?: string | null,
+      time?: string | null,
+      is_rest_day?: boolean | null,
+      is_public_holiday?: boolean | null
+    } | null,
+    start?: {
+      date?: string | null,
+      time?: string | null,
+      is_rest_day?: boolean | null,
+      is_public_holiday?: boolean | null
+    } | null,
+    breaks?: {
+      end?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      start?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      is_paid?: boolean | null
+    }[] | null,
+    approval_date?: string | null
+  } | null,
+  summary?: {
+    time_unit?: string | null,
+    time_amount?: number | null,
+    total_break_hours?: number | null,
+    payable_break_hours?: number | null,
+    total_payable_hours?: number | null,
+    shift_duration_hours?: number | null,
+    shift_rate_external_id?: string | null
+  } | null,
+  created_at?: string | null,
+  shift_type?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  description?: string | null,
+  external_id?: string | null,
+  date_of_work?: string | null,
+  payroll_cycle_ref?: {
+    date?: string | null
+  } | null,
+  shift_reference_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shifts.list`
+
+Lists the shifts of your organization. Use it to review or reconcile the shifts of a contract; use `shifts.get` for a single shift. Only shifts created through this API are included; shifts from integrations or Deel time tracking are not. Deel scope: time-tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.shifts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of results |
+| `offset` | `number` | No | Offset for pagination |
+| `from_date` | `string` | No | Filter shifts from this date (YYYY-MM-DD) |
+| `to_date` | `string` | No | Filter shifts until this date (YYYY-MM-DD) |
+| `contract_id` | `string[]` | No | Filter shifts by one or more contract IDs |
+| `contract_id[]` | `string[]` | No | Filter shifts by one or more contract IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meta?: {
+    end?: {
+      date?: string | null,
+      time?: string | null,
+      is_rest_day?: boolean | null,
+      is_public_holiday?: boolean | null
+    } | null,
+    start?: {
+      date?: string | null,
+      time?: string | null,
+      is_rest_day?: boolean | null,
+      is_public_holiday?: boolean | null
+    } | null,
+    breaks?: {
+      end?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      start?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      is_paid?: boolean | null
+    }[] | null,
+    approval_date?: string | null
+  } | null,
+  summary?: {
+    time_unit?: string | null,
+    time_amount?: number | null,
+    total_break_hours?: number | null,
+    payable_break_hours?: number | null,
+    total_payable_hours?: number | null,
+    shift_duration_hours?: number | null,
+    shift_rate_external_id?: string | null
+  } | null,
+  created_at?: string | null,
+  shift_type?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  description?: string | null,
+  external_id?: string | null,
+  date_of_work?: string | null,
+  payroll_cycle_ref?: {
+    date?: string | null
+  } | null,
+  shift_reference_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number | null,
+  total_rows?: number | null,
+  items_per_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shifts.update`
+
+Applies a partial update to an existing shift, modifying only the fields supplied in the request body. Fields omitted from the request are left unchanged. Correction shifts cannot be updated through this endpoint, the update is blocked once the payroll cycle the shift belongs to has closed, and `summary.shift_rate_external_id` cannot be repointed to a shift rate of a different type than the shift currently has. Deel scope: time-tracking:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.shifts.update({
+	external_id: 'EXT-ENG-001',
+	data: {
+		description: 'Warehouse night shift, extended',
+		summary: { shift_duration_hours: 9, total_break_hours: 1, total_payable_hours: 8 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | Unique identifier of the shift to be updated. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: {
+    time_amount?: number,
+    total_break_hours?: number,
+    payable_break_hours?: number,
+    total_payable_hours?: number,
+    shift_duration_hours?: number,
+    shift_rate_external_id?: string
+  },
+  description?: string,
+  date_of_work?: string,
+  payroll_cycle_ref?: {
+    date: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meta?: {
+    end?: {
+      date?: string | null,
+      time?: string | null,
+      is_rest_day?: boolean | null,
+      is_public_holiday?: boolean | null
+    } | null,
+    start?: {
+      date?: string | null,
+      time?: string | null,
+      is_rest_day?: boolean | null,
+      is_public_holiday?: boolean | null
+    } | null,
+    breaks?: {
+      end?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      start?: {
+        date?: string | null,
+        time?: string | null
+      } | null,
+      is_paid?: boolean | null
+    }[] | null,
+    approval_date?: string | null
+  } | null,
+  summary?: {
+    time_unit?: string | null,
+    time_amount?: number | null,
+    total_break_hours?: number | null,
+    payable_break_hours?: number | null,
+    total_payable_hours?: number | null,
+    shift_duration_hours?: number | null,
+    shift_rate_external_id?: string | null
+  } | null,
+  created_at?: string | null,
+  shift_type?: string | null,
+  updated_at?: string | null,
+  contract_id?: string | null,
+  description?: string | null,
+  external_id?: string | null,
+  date_of_work?: string | null,
+  payroll_cycle_ref?: {
+    date?: string | null
+  } | null,
+  shift_reference_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

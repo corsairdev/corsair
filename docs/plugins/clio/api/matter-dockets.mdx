@@ -1,0 +1,626 @@
+---
+title: "Clio API: Matter Dockets"
+sidebarTitle: "Matter Dockets"
+description: "Clio API reference for Matter Dockets: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`matterDockets.create`
+
+Creates a matter docket. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, start_date, start_time, status, created_at, updated_at, deleted_at, matter, jurisdiction, trigger, service_type, calendar_entries.
+
+**Risk:** `write`
+
+```ts
+await corsair.clio.api.matterDockets.create({
+	data: {
+		jurisdiction: { id: 1 },
+		matter: { id: 1 },
+		name: 'Matter docket A',
+		start_date: '2026-04-09',
+		trigger: { id: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jurisdiction: {
+    id: number
+  },
+  matter: {
+    id: number
+  },
+  name: string,
+  start_date: string,
+  start_time?: string,
+  trigger: {
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  start_date?: string | number | null,
+  start_time?: string | number | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  jurisdiction?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    default?: boolean | null,
+    display_timezone?: string | number | null,
+    valid_subscription?: boolean | null,
+    is_local_timezone?: boolean | null
+  } | null,
+  trigger?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    do_not_recalculate?: boolean | null,
+    is_served?: boolean | null,
+    is_requirements_required?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  service_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    default?: boolean | null
+  } | null,
+  calendar_entries?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    summary?: string | number | null,
+    description?: string | number | null,
+    location?: string | number | null,
+    start_at?: string | number | null,
+    start_date?: string | number | null,
+    start_time?: string | number | null,
+    end_at?: string | number | null,
+    end_date?: string | number | null,
+    end_time?: string | number | null,
+    all_day?: boolean | null,
+    recurrence_rule?: string | number | null,
+    parent_calendar_entry_id?: number | string | null,
+    court_rule?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    permission?: string | number | null,
+    calendar_owner_id?: number | string | null,
+    start_at_time_zone?: string | number | null,
+    time_entries_count?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`matterDockets.delete`
+
+Deletes the requested matter docket. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.matterDockets.delete({ id: 182369 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the MatterDocket. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`matterDockets.get`
+
+Return the data for the matter docket. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, start_date, start_time, status, created_at, updated_at, deleted_at, matter, jurisdiction, trigger, service_type, calendar_entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.matterDockets.get({ id: 182369, fields: 'id,name,start_date,start_time' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the MatterDocket. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  start_date?: string | number | null,
+  start_time?: string | number | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  jurisdiction?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    default?: boolean | null,
+    display_timezone?: string | number | null,
+    valid_subscription?: boolean | null,
+    is_local_timezone?: boolean | null
+  } | null,
+  trigger?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    do_not_recalculate?: boolean | null,
+    is_served?: boolean | null,
+    is_requirements_required?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  service_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    default?: boolean | null
+  } | null,
+  calendar_entries?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    summary?: string | number | null,
+    description?: string | number | null,
+    location?: string | number | null,
+    start_at?: string | number | null,
+    start_date?: string | number | null,
+    start_time?: string | number | null,
+    end_at?: string | number | null,
+    end_date?: string | number | null,
+    end_time?: string | number | null,
+    all_day?: boolean | null,
+    recurrence_rule?: string | number | null,
+    parent_calendar_entry_id?: number | string | null,
+    court_rule?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    permission?: string | number | null,
+    calendar_owner_id?: number | string | null,
+    start_at_time_zone?: string | number | null,
+    time_entries_count?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`matterDockets.list`
+
+Return the data for all matter dockets. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, start_date, start_time, status, created_at, updated_at, deleted_at, matter, jurisdiction, trigger, service_type, calendar_entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.matterDockets.list({ fields: 'id,name,start_date,start_time' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_since` | `string` | No | Filter MatterDocket records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter MatterDocket records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of MatterDocket records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `matter_id` | `number` | No | The unique identifier for a single Matter. The keyword `null` is not valid for this field. The list will be filtered to include only the MatterDocket records with the matching property. |
+| `matter_status` | `open \| closed \| pending` | No | Filter MatterDocket records to those with Matters having a specific status. |
+| `order` | `id(asc) \| id(desc) \| date(asc) \| date(desc)` | No | Orders the MatterDocket records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `query` | `string` | No | Wildcard search for `name` matching a given string. |
+| `service_type_id` | `number` | No | The unique identifier for a single ServiceType. Use the keyword `null` to match those without a MatterDocket. The list will be filtered to include only the MatterDocket records with the matching property. |
+| `status` | `not_started, \| in_progress, \| failed, \| completed` | No | Filter MatterDocket records to those having a specific status. |
+| `updated_since` | `string` | No | Filter MatterDocket records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | MatterDocket List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  start_date?: string | number | null,
+  start_time?: string | number | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  jurisdiction?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    default?: boolean | null,
+    display_timezone?: string | number | null,
+    valid_subscription?: boolean | null,
+    is_local_timezone?: boolean | null
+  } | null,
+  trigger?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    do_not_recalculate?: boolean | null,
+    is_served?: boolean | null,
+    is_requirements_required?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  service_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    default?: boolean | null
+  } | null,
+  calendar_entries?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    summary?: string | number | null,
+    description?: string | number | null,
+    location?: string | number | null,
+    start_at?: string | number | null,
+    start_date?: string | number | null,
+    start_time?: string | number | null,
+    end_at?: string | number | null,
+    end_date?: string | number | null,
+    end_time?: string | number | null,
+    all_day?: boolean | null,
+    recurrence_rule?: string | number | null,
+    parent_calendar_entry_id?: number | string | null,
+    court_rule?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    permission?: string | number | null,
+    calendar_owner_id?: number | string | null,
+    start_at_time_zone?: string | number | null,
+    time_entries_count?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`matterDockets.preview`
+
+Preview calendar dates for the docket. Calculates the calendar entries a matter docket would create for the given jurisdiction, trigger and start date, without saving anything. The response is a matter docket containing only ```calendar_entries```, each including ```summary```, ```description```, ```start_at```, ```end_at``` and ```all_day```. ```meta.records``` is the number of calendar entries. Unknown or mismatched jurisdiction, trigger and service type ids return 422 Unprocessable Entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.matterDockets.preview({ 'jurisdiction[id]': 1, start_date: '2026-04-09', 'trigger[id]': 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_prefix` | `string` | No | The prefix that will be added to the beginning of all court rule event titles |
+| `jurisdiction[id]` | `number` | Yes | The unique identifier for a single Jurisdiction the account is subscribed to. |
+| `service_type[id]` | `number` | No | The unique identifier for a single service type. Adjusts deadlines for the method of service. |
+| `start_date` | `string` | Yes | The date of the triggering event. (Expects an ISO-8601 date). |
+| `start_time` | `string` | No | The time of the triggering event. (Expects an ISO-8601 timestamp). Some triggers only produce events when a time is supplied. |
+| `trigger[id]` | `number` | Yes | The unique identifier for a single Trigger within the Jurisdiction, as returned by the Jurisdictions To Triggers endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  start_date?: string | number | null,
+  start_time?: string | number | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  jurisdiction?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    default?: boolean | null,
+    display_timezone?: string | number | null,
+    valid_subscription?: boolean | null,
+    is_local_timezone?: boolean | null
+  } | null,
+  trigger?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    do_not_recalculate?: boolean | null,
+    is_served?: boolean | null,
+    is_requirements_required?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  service_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    system_id?: number | string | null,
+    description?: string | number | null,
+    default?: boolean | null
+  } | null,
+  calendar_entries?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    summary?: string | number | null,
+    description?: string | number | null,
+    location?: string | number | null,
+    start_at?: string | number | null,
+    start_date?: string | number | null,
+    start_time?: string | number | null,
+    end_at?: string | number | null,
+    end_date?: string | number | null,
+    end_time?: string | number | null,
+    all_day?: boolean | null,
+    recurrence_rule?: string | number | null,
+    parent_calendar_entry_id?: number | string | null,
+    court_rule?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    permission?: string | number | null,
+    calendar_owner_id?: number | string | null,
+    start_at_time_zone?: string | number | null,
+    time_entries_count?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

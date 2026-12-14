@@ -1,0 +1,296 @@
+---
+title: "Ordinal API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Ordinal API reference for Webhooks: 5 `ordinal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ordinal API reference](/plugins/ordinal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook for the current workspace. The webhook will receive events for the specified topics. The signing secret is included in this response and omitted from later reads.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.webhooks.create({
+	body: {
+		name: 'CRM Sync',
+		url: 'https://example.com/webhooks/ordinal',
+		description: 'Sync published posts to our CRM',
+		topics: ['post.published', 'post.archived'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  url: string,
+  description?: string,
+  topics: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  topics?: string[] | null,
+  createdAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook from the current workspace. The webhook will no longer receive events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.webhooks.delete({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook by ID for the current workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.webhooks.get({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  description?: string | null,
+  topics?: string[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List all webhooks for the current workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: {
+    firstName?: string | null,
+    id?: string | null,
+    lastName?: string | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  name?: string | null,
+  topics?: any[] | null,
+  url?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update an existing webhook for the current workspace. All fields are optional—only include the fields you want to update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.webhooks.update({
+	id: '497f6eca-6276-4993-bfeb-53cbbbba6f08',
+	body: {
+		name: 'CRM Sync (Updated)',
+		url: 'https://example.com/webhooks/ordinal-v2',
+		topics: ['post.published', 'post.archived', 'post.content.edited'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  url?: string,
+  description?: string,
+  topics?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  description?: string | null,
+  topics?: string[] | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

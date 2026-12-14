@@ -1,0 +1,133 @@
+---
+title: "Procore API: Coordination Issue Template Picker"
+sidebarTitle: "Coordination Issue Template Picker"
+description: "Procore API reference for Coordination Issue Template Picker: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDetailForCreationRestV2
+
+`coordinationIssueTemplatePicker.getDetailForCreationRestV2`
+
+Show template detail for the issue creation picker (REST v2.0). Returns a single active template with enriched issue details. The `fields` array contains label/value pairs for all non-title, non-custom-field keys in `issue_details`, with values resolved to display names (e.g., location name instead of location ID). Used to preview template defaults before creating a coordination issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssueTemplatePicker.getDetailForCreationRestV2({ company_id: '8', project_id: '6778', template_id: '566722' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `template_id` | `string` | Yes | Coordination Issue Template ID (numeric). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  abbreviation?: string | number | null,
+  title?: string | number | null | null,
+  is_active?: boolean | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    project_id?: string | number | null | null,
+    scope?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null | null,
+  fields?: {
+    label?: string | number | null,
+    value?: string | number | (string | number)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActiveForCreationRestV2
+
+`coordinationIssueTemplatePicker.listActiveForCreationRestV2`
+
+List active templates for the issue creation picker (REST v2.0). Returns a paginated list of active coordination issue templates suitable for the issue creation picker UI. Templates are sorted by abbreviation ascending. Response includes a `recent` array of up to 5 templates recently used by the current user (based on the most recent coordination issues they created with a template). Use the `search` parameter to filter templates by abbreviation or title (case-insensitive partial match).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssueTemplatePicker.listActiveForCreationRestV2({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `search` | `string` | No | Case-insensitive partial match against template `abbreviation` or `title` (from `issue_details`). |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    abbreviation?: string | number | null,
+    title?: string | number | null | null,
+    is_active?: boolean | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      project_id?: string | number | null | null,
+      scope?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null | null
+  }[] | null,
+  recent?: {
+    id?: string | number | null,
+    abbreviation?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

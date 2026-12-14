@@ -1,0 +1,200 @@
+---
+title: "Hail API: Phone Checks"
+sidebarTitle: "Phone Checks"
+description: "Hail API reference for Phone Checks: 4 `hail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hail API reference](/plugins/hail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## confirm
+
+`phoneChecks.confirm`
+
+Confirm a phone with the code it received. The phone is then verified: Hail may forward or hand calls to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.phoneChecks.confirm({ code: '123456', check_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `check_id` | `string` | Yes | — |
+| `code` | `string` | Yes | The 6-digit code the phone received. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  phone_e164?: string | null,
+  method?: string | null,
+  status?: string | null,
+  verified_at?: string | null | null,
+  last_send?: string | null | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`phoneChecks.list`
+
+List the workspace's phone checks, newest first. Cursor-paginated: pass the returned next_cursor to fetch the next page; a null next_cursor means there are no more results.
+
+**Risk:** `read`
+
+```ts
+await corsair.hail.api.phoneChecks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    phone_e164?: string | null,
+    method?: string | null,
+    status?: string | null,
+    verified_at?: string | null | null,
+    last_send?: string | null | null,
+    created_at?: string | null
+  }[] | null,
+  next_cursor?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## start
+
+`phoneChecks.start`
+
+Send a 6-digit code to a phone the workspace wants to forward or hand calls to. sms texts the code. call places a short call that reads the code twice, in language, for phones that cannot get texts. It returns before the phone rings. If the call fails before the phone can ring, and no one has tried the new code yet, the new code is cancelled and this send does not count. Any earlier code keeps working. The code expires in 10 minutes. A new code replaces the old one. Code texts and calls are free, but the workspace needs credits or a plan to send one. Confirm the code with POST /v1/phone-checks/&#123;id&#125;/confirm. last_send is unconfirmed when the carrier did not answer in time: the code may still arrive. Show the code screen as usual, and offer a new code if none comes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hail.api.phoneChecks.start({ phone_e164: '+14155550100', method: 'sms' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_e164` | `string` | Yes | The phone to check, in E.164 (e.g. +12025550123). Hail sends a 6-digit code to it. |
+| `method` | `sms \| call` | Yes | How the code arrives: 'sms' texts it, 'call' places a short call that reads it twice (for phones that cannot get texts). |
+| `language` | `ar \| bg \| bn \| cs \| da \| de \| el \| en \| es \| fi \| fr \| gu \| he \| hi \| hr \| hu \| id \| it \| ja \| kn \| ko \| mr \| ms \| nl \| no \| pl \| pt \| ro \| ru \| sk \| sv \| ta \| te \| th \| tl \| tr \| uk \| vi \| zh` | No | The language the code call speaks. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  phone_e164?: string | null,
+  method?: string | null,
+  status?: string | null,
+  verified_at?: string | null | null,
+  last_send?: string | null | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## stop
+
+`phoneChecks.stop`
+
+Stop a phone: call flows do not ring it until a new code is confirmed. Any open code ends. A number whose call flow can no longer answer without this phone stops taking calls.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hail.api.phoneChecks.stop({ check_id: '31559560-5f99-404d-86c3-e66399e5d83f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `check_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  phone_e164?: string | null,
+  method?: string | null,
+  status?: string | null,
+  verified_at?: string | null | null,
+  last_send?: string | null | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

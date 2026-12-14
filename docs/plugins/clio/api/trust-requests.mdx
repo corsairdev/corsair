@@ -1,0 +1,87 @@
+---
+title: "Clio API: Trust Requests"
+sidebarTitle: "Trust Requests"
+description: "Clio API reference for Trust Requests: 1 `clio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`trustRequests.create`
+
+Create a new TrustRequest. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, created_at, updated_at. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.trustRequests.create({
+	data: {
+		trust_type: 'client',
+		client_id: 468499,
+		issue_date: '2026-04-09',
+		due_date: '2026-04-09',
+		approved: true,
+		trust_amount: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approved: boolean,
+  client_id: number,
+  currency_id?: number,
+  due_date: string,
+  issue_date: string,
+  matter?: {
+    id?: number,
+    trust_amount?: number,
+    note?: string
+  }[],
+  note?: string,
+  trust_amount: number,
+  trust_type: client | matter
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

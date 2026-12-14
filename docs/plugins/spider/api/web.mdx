@@ -1,0 +1,935 @@
+---
+title: "Spider API: Web"
+sidebarTitle: "Web"
+description: "Spider API reference for Web: 4 `spider.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spider API reference](/plugins/spider/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## collectLinks
+
+`web.collectLinks`
+
+Crawls like /crawl and returns the URLs found on each page instead of the content. Content is null on each page. Spends credits for the bandwidth and compute it uses (10,000 credits are $1), whatever status the page returns; each page reports its `costs`.
+
+**Risk:** `read`
+
+```ts
+await corsair.spider.api.web.collectLinks({ url: 'https://books.toscrape.com/', limit: 2, request: 'http' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. |
+| `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. |
+| `cookies` | `string` | No | Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. |
+| `cache` | `boolean \| object` | No | Use HTTP caching. Defaults to true. Standard routes skip browser when cached; AI routes always use browser. |
+| `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
+| `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
+| `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
+| `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
+| `locale` | `string` | No | Locale for the request, for example en-US. |
+| `request_timeout` | `number` | No | Timeout for each request in seconds, from 5 to 255. |
+| `delay` | `number` | No | Milliseconds to wait between requests, up to 60000. Turns off concurrency. |
+| `stealth` | `boolean` | No | Set true for a page that refuses plain requests or returns a challenge page. Costs more than a standard request. |
+| `headers` | `object` | No | HTTP headers to send with every request, as a map of name to value. Sent to the target site; the values are kept out of errors. |
+| `viewport` | `object` | No | Browser viewport: width, height, device_scale_factor, emulating_mobile, is_landscape, has_touch. |
+| `device` | `mobile \| tablet \| desktop` | No | Device class to present as. |
+| `readability` | `boolean` | No | Strip boilerplate before converting. Default false. |
+| `subdomains` | `boolean` | No | Follow links to subdomains. Default false. |
+| `tld` | `boolean` | No | Follow links to other top level domains of the same name. Default false. |
+| `user_agent` | `string` | No | User agent to send. The default rotates real agents. |
+| `blacklist` | `string[]` | No | Paths to skip. Regex is supported. |
+| `whitelist` | `string[]` | No | Paths to allow. Everything else is skipped. Regex is supported. |
+| `full_resources` | `boolean` | No | Download every resource on the site, images and scripts included. |
+| `metadata` | `boolean` | No | Add title, description, keywords and og:image to each page. Default false. |
+| `fingerprint` | `boolean` | No | Give browser requests a complete, consistent browser profile. Default true. |
+| `respect_robots` | `boolean` | No | Follow robots.txt. Default true. |
+| `chunking_alg` | `object` | No | Split the output into chunks, for example &#123;"type": "bysentence", "value": 2&#125;. |
+| `skip_config_checks` | `boolean` | No | Skip the lookup of stored settings for the site. Faster for single page requests. |
+| `text` | `string` | No | Text to pull URLs from when no url is sent. Up to 10 MB. |
+| `website_limit` | `number` | No | How many sites to take from a list sent in url or text. |
+| `sitemap` | `boolean` | No | Add pages from the sitemap to the crawl. Default false. |
+| `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
+| `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
+| `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
+| `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
+| `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
+| `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
+| `disable_first_party_visuals` | `boolean` | No | Also block first-party visuals when visuals are blocked. Default false. |
+| `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
+| `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
+| `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
+| `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
+| `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
+| `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
+| `return_json_data` | `boolean` | No | Add JSON found in script tags used for server rendering. Default false. |
+| `return_embeddings` | `boolean` | No | Add embeddings for the title and description. Needs metadata: true. |
+| `redirect_policy` | `Loose \| Strict \| None` | No | How redirects are followed. Default Loose. |
+| `preserve_host` | `boolean` | No | Keep the original Host header. Default false. |
+| `filter_output_images` | `boolean` | No | Drop images from the output. |
+| `filter_output_svg` | `boolean` | No | Drop SVG from the output. |
+| `filter_output_main_only` | `boolean` | No | Drop nav, aside and footer from the output. When unset, markdown and text are filtered and raw HTML is the whole page. |
+| `concurrency_limit` | `number` | No | Cap on parallel requests, for sites that slow down under load. |
+| `session` | `boolean` | No | Keep headers and cookies across the crawl. Default true. |
+| `block_ads` | `boolean` | No | Block ads in the browser. Default true. |
+| `block_analytics` | `boolean` | No | Block analytics scripts in the browser. Default true. |
+| `block_stylesheets` | `boolean` | No | Block stylesheets in the browser. Default true. |
+
+<AccordionGroup>
+<Accordion title="cache full type">
+
+```text
+boolean | {
+  maxAge?: number,
+  allowStale?: boolean,
+  skipBrowser?: boolean,
+  period?: string
+}
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="chunking_alg full type">
+
+```text
+{
+  type?: bywords | bylines | bycharacterlength | bysentence,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="wait_for full type">
+
+```text
+{
+  selector?: {
+    selector?: string,
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  dom?: {
+    selector?: string,
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  idle_network?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  idle_network0?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  almost_idle_network0?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  delay?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  page_navigations?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="css_extraction_map full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  content?: string | Record<string, string | null> | null | null,
+  status?: number | null,
+  error?: string | null | null,
+  duration_elasped_ms?: number | null,
+  costs?: {
+    total_cost?: number | null,
+    ai_cost?: number | null,
+    compute_cost?: number | null,
+    file_cost?: number | null,
+    bytes_transferred_cost?: number | null,
+    transform_cost?: number | null,
+    total_cost_formatted?: string | null,
+    ai_cost_formatted?: string | null,
+    compute_cost_formatted?: string | null,
+    file_cost_formatted?: string | null,
+    bytes_transferred_cost_formatted?: string | null,
+    transform_cost_formatted?: string | null
+  } | null | null,
+  links?: string[] | null,
+  metadata?: {
+  } | null,
+  css_extracted?: {
+  } | null,
+  headers?: {
+  } | null,
+  cookies?: {
+  } | null,
+  json_data?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## crawl
+
+`web.crawl`
+
+Follows links from the starting URL and returns one object per page. Set limit to bound the crawl. Returns the pages in return_format. Spends credits for the bandwidth and compute it uses (10,000 credits are $1), whatever status the page returns; each page reports its `costs`. The call waits up to 5 minutes for the answer; set limit on a large site.
+
+**Risk:** `read`
+
+```ts
+await corsair.spider.api.web.crawl({
+	url: 'https://books.toscrape.com/',
+	limit: 3,
+	return_format: 'markdown',
+	request: 'http',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. |
+| `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. |
+| `cookies` | `string` | No | Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. |
+| `cache` | `boolean \| object` | No | Use HTTP caching. Defaults to true. Standard routes skip browser when cached; AI routes always use browser. |
+| `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
+| `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
+| `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
+| `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
+| `locale` | `string` | No | Locale for the request, for example en-US. |
+| `request_timeout` | `number` | No | Timeout for each request in seconds, from 5 to 255. |
+| `delay` | `number` | No | Milliseconds to wait between requests, up to 60000. Turns off concurrency. |
+| `stealth` | `boolean` | No | Set true for a page that refuses plain requests or returns a challenge page. Costs more than a standard request. |
+| `headers` | `object` | No | HTTP headers to send with every request, as a map of name to value. Sent to the target site; the values are kept out of errors. |
+| `viewport` | `object` | No | Browser viewport: width, height, device_scale_factor, emulating_mobile, is_landscape, has_touch. |
+| `device` | `mobile \| tablet \| desktop` | No | Device class to present as. |
+| `readability` | `boolean` | No | Strip boilerplate before converting. Default false. |
+| `subdomains` | `boolean` | No | Follow links to subdomains. Default false. |
+| `tld` | `boolean` | No | Follow links to other top level domains of the same name. Default false. |
+| `user_agent` | `string` | No | User agent to send. The default rotates real agents. |
+| `blacklist` | `string[]` | No | Paths to skip. Regex is supported. |
+| `whitelist` | `string[]` | No | Paths to allow. Everything else is skipped. Regex is supported. |
+| `full_resources` | `boolean` | No | Download every resource on the site, images and scripts included. |
+| `metadata` | `boolean` | No | Add title, description, keywords and og:image to each page. Default false. |
+| `fingerprint` | `boolean` | No | Give browser requests a complete, consistent browser profile. Default true. |
+| `respect_robots` | `boolean` | No | Follow robots.txt. Default true. |
+| `chunking_alg` | `object` | No | Split the output into chunks, for example &#123;"type": "bysentence", "value": 2&#125;. |
+| `skip_config_checks` | `boolean` | No | Skip the lookup of stored settings for the site. Faster for single page requests. |
+| `text` | `string` | No | Text to pull URLs from when no url is sent. Up to 10 MB. |
+| `website_limit` | `number` | No | How many sites to take from a list sent in url or text. |
+| `sitemap` | `boolean` | No | Add pages from the sitemap to the crawl. Default false. |
+| `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
+| `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
+| `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
+| `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
+| `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
+| `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
+| `disable_first_party_visuals` | `boolean` | No | Also block first-party visuals when visuals are blocked. Default false. |
+| `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
+| `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
+| `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
+| `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
+| `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
+| `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
+| `return_json_data` | `boolean` | No | Add JSON found in script tags used for server rendering. Default false. |
+| `return_embeddings` | `boolean` | No | Add embeddings for the title and description. Needs metadata: true. |
+| `redirect_policy` | `Loose \| Strict \| None` | No | How redirects are followed. Default Loose. |
+| `preserve_host` | `boolean` | No | Keep the original Host header. Default false. |
+| `filter_output_images` | `boolean` | No | Drop images from the output. |
+| `filter_output_svg` | `boolean` | No | Drop SVG from the output. |
+| `filter_output_main_only` | `boolean` | No | Drop nav, aside and footer from the output. When unset, markdown and text are filtered and raw HTML is the whole page. |
+| `concurrency_limit` | `number` | No | Cap on parallel requests, for sites that slow down under load. |
+| `session` | `boolean` | No | Keep headers and cookies across the crawl. Default true. |
+| `block_ads` | `boolean` | No | Block ads in the browser. Default true. |
+| `block_analytics` | `boolean` | No | Block analytics scripts in the browser. Default true. |
+| `block_stylesheets` | `boolean` | No | Block stylesheets in the browser. Default true. |
+
+<AccordionGroup>
+<Accordion title="cache full type">
+
+```text
+boolean | {
+  maxAge?: number,
+  allowStale?: boolean,
+  skipBrowser?: boolean,
+  period?: string
+}
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="chunking_alg full type">
+
+```text
+{
+  type?: bywords | bylines | bycharacterlength | bysentence,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="wait_for full type">
+
+```text
+{
+  selector?: {
+    selector?: string,
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  dom?: {
+    selector?: string,
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  idle_network?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  idle_network0?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  almost_idle_network0?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  delay?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  page_navigations?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="css_extraction_map full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  content?: string | Record<string, string | null> | null | null,
+  status?: number | null,
+  error?: string | null | null,
+  duration_elasped_ms?: number | null,
+  costs?: {
+    total_cost?: number | null,
+    ai_cost?: number | null,
+    compute_cost?: number | null,
+    file_cost?: number | null,
+    bytes_transferred_cost?: number | null,
+    transform_cost?: number | null,
+    total_cost_formatted?: string | null,
+    ai_cost_formatted?: string | null,
+    compute_cost_formatted?: string | null,
+    file_cost_formatted?: string | null,
+    bytes_transferred_cost_formatted?: string | null,
+    transform_cost_formatted?: string | null
+  } | null | null,
+  links?: string[] | null,
+  metadata?: {
+  } | null,
+  css_extracted?: {
+  } | null,
+  headers?: {
+  } | null,
+  cookies?: {
+  } | null,
+  json_data?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## scrape
+
+`web.scrape`
+
+Fetches one page with no traversal and returns it in return_format, inside a one-item array. Spider's keyless free tier (the key `free`, rate limited per IP) covers this route only. Spends credits for the bandwidth and compute it uses (10,000 credits are $1), whatever status the page returns; each page reports its `costs`.
+
+**Risk:** `read`
+
+```ts
+await corsair.spider.api.web.scrape({ url: 'https://books.toscrape.com/', return_format: 'markdown', request: 'http' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. |
+| `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. |
+| `cookies` | `string` | No | Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. |
+| `cache` | `boolean \| object` | No | Use HTTP caching. Defaults to true. Standard routes skip browser when cached; AI routes always use browser. |
+| `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
+| `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
+| `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
+| `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
+| `locale` | `string` | No | Locale for the request, for example en-US. |
+| `request_timeout` | `number` | No | Timeout for each request in seconds, from 5 to 255. |
+| `delay` | `number` | No | Milliseconds to wait between requests, up to 60000. Turns off concurrency. |
+| `stealth` | `boolean` | No | Set true for a page that refuses plain requests or returns a challenge page. Costs more than a standard request. |
+| `headers` | `object` | No | HTTP headers to send with every request, as a map of name to value. Sent to the target site; the values are kept out of errors. |
+| `viewport` | `object` | No | Browser viewport: width, height, device_scale_factor, emulating_mobile, is_landscape, has_touch. |
+| `device` | `mobile \| tablet \| desktop` | No | Device class to present as. |
+| `readability` | `boolean` | No | Strip boilerplate before converting. Default false. |
+| `subdomains` | `boolean` | No | Follow links to subdomains. Default false. |
+| `tld` | `boolean` | No | Follow links to other top level domains of the same name. Default false. |
+| `user_agent` | `string` | No | User agent to send. The default rotates real agents. |
+| `blacklist` | `string[]` | No | Paths to skip. Regex is supported. |
+| `whitelist` | `string[]` | No | Paths to allow. Everything else is skipped. Regex is supported. |
+| `full_resources` | `boolean` | No | Download every resource on the site, images and scripts included. |
+| `metadata` | `boolean` | No | Add title, description, keywords and og:image to each page. Default false. |
+| `fingerprint` | `boolean` | No | Give browser requests a complete, consistent browser profile. Default true. |
+| `respect_robots` | `boolean` | No | Follow robots.txt. Default true. |
+| `chunking_alg` | `object` | No | Split the output into chunks, for example &#123;"type": "bysentence", "value": 2&#125;. |
+| `skip_config_checks` | `boolean` | No | Skip the lookup of stored settings for the site. Faster for single page requests. |
+| `text` | `string` | No | Text to pull URLs from when no url is sent. Up to 10 MB. |
+| `website_limit` | `number` | No | How many sites to take from a list sent in url or text. |
+| `sitemap` | `boolean` | No | Add pages from the sitemap to the crawl. Default false. |
+| `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
+| `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
+| `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
+| `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
+| `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
+| `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
+| `disable_first_party_visuals` | `boolean` | No | Also block first-party visuals when visuals are blocked. Default false. |
+| `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
+| `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
+| `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
+| `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
+| `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
+| `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
+| `return_json_data` | `boolean` | No | Add JSON found in script tags used for server rendering. Default false. |
+| `return_embeddings` | `boolean` | No | Add embeddings for the title and description. Needs metadata: true. |
+| `redirect_policy` | `Loose \| Strict \| None` | No | How redirects are followed. Default Loose. |
+| `preserve_host` | `boolean` | No | Keep the original Host header. Default false. |
+| `filter_output_images` | `boolean` | No | Drop images from the output. |
+| `filter_output_svg` | `boolean` | No | Drop SVG from the output. |
+| `filter_output_main_only` | `boolean` | No | Drop nav, aside and footer from the output. When unset, markdown and text are filtered and raw HTML is the whole page. |
+| `concurrency_limit` | `number` | No | Cap on parallel requests, for sites that slow down under load. |
+| `session` | `boolean` | No | Keep headers and cookies across the crawl. Default true. |
+| `block_ads` | `boolean` | No | Block ads in the browser. Default true. |
+| `block_analytics` | `boolean` | No | Block analytics scripts in the browser. Default true. |
+| `block_stylesheets` | `boolean` | No | Block stylesheets in the browser. Default true. |
+
+<AccordionGroup>
+<Accordion title="cache full type">
+
+```text
+boolean | {
+  maxAge?: number,
+  allowStale?: boolean,
+  skipBrowser?: boolean,
+  period?: string
+}
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="chunking_alg full type">
+
+```text
+{
+  type?: bywords | bylines | bycharacterlength | bysentence,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="wait_for full type">
+
+```text
+{
+  selector?: {
+    selector?: string,
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  dom?: {
+    selector?: string,
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  idle_network?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  idle_network0?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  almost_idle_network0?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  delay?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  page_navigations?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="css_extraction_map full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  content?: string | Record<string, string | null> | null | null,
+  status?: number | null,
+  error?: string | null | null,
+  duration_elasped_ms?: number | null,
+  costs?: {
+    total_cost?: number | null,
+    ai_cost?: number | null,
+    compute_cost?: number | null,
+    file_cost?: number | null,
+    bytes_transferred_cost?: number | null,
+    transform_cost?: number | null,
+    total_cost_formatted?: string | null,
+    ai_cost_formatted?: string | null,
+    compute_cost_formatted?: string | null,
+    file_cost_formatted?: string | null,
+    bytes_transferred_cost_formatted?: string | null,
+    transform_cost_formatted?: string | null
+  } | null | null,
+  links?: string[] | null,
+  metadata?: {
+  } | null,
+  css_extracted?: {
+  } | null,
+  headers?: {
+  } | null,
+  cookies?: {
+  } | null,
+  json_data?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`web.search`
+
+Returns ranked results for a query. With fetch_page_content: true it also fetches each result and returns page objects instead. Spends credits for the bandwidth and compute it uses (10,000 credits are $1), whatever status the page returns; each page reports its `costs`.
+
+**Risk:** `read`
+
+```ts
+await corsair.spider.api.web.search({ search: 'web scraping api', search_limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | The page or site to fetch. Separate several URLs with commas. A value Spider cannot parse as a URL gets HTTP 200 with an empty body (live 2026-12-08), which the plugin raises as an error. |
+| `limit` | `number` | No | Maximum pages to crawl per site. Unset or 0 crawls every page found, capped by your remaining credit balance. |
+| `cookies` | `string` | No | Cookie header value to send with each request, for pages that need a session. Sent to the target site; the value is kept out of errors. |
+| `cache` | `boolean \| object` | No | Use HTTP caching. Defaults to true. Standard routes skip browser when cached; AI routes always use browser. |
+| `budget` | `object` | No | Page budget per path, for example &#123;"*": 100, "/docs/": 20&#125;. "*" matches every path. |
+| `root_selector` | `string` | No | CSS selector for the subtree to extract, for example "#container". |
+| `exclude_selector` | `string` | No | CSS selector for content to drop from the output. |
+| `return_format` | `raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot \| (raw \| bytes \| text \| html2text \| markdown \| commonmark \| xml \| empty \| screenshot)[]` | No | Output format, or an array of formats. Default raw, the unmodified HTML. Use markdown for LLM input. Spider falls back to raw for a value it does not know; Corsair refuses one before calling Spider. |
+| `request` | `smart \| http \| browser \| chrome \| headless \| SmartMode` | No | How to fetch. http is fastest and runs no JavaScript. browser renders the page. smart, the default, tries http and moves to a browser only when the page needs it. chrome and headless are older names for browser. Spider falls back to http for a value it does not know; Corsair refuses one before calling Spider. On Unlimited a request counts as 1 in http mode and 2 in browser mode. Smart mode counts as 1, and as 2 once a page needs a browser. |
+| `depth` | `number` | No | Maximum crawl depth. Default 25. 0 removes the limit. |
+| `encoding` | `string` | No | Character encoding for the content, for example UTF-8 or SHIFT_JIS. |
+| `locale` | `string` | No | Locale for the request, for example en-US. |
+| `request_timeout` | `number` | No | Timeout for each request in seconds, from 5 to 255. |
+| `delay` | `number` | No | Milliseconds to wait between requests, up to 60000. Turns off concurrency. |
+| `stealth` | `boolean` | No | Set true for a page that refuses plain requests or returns a challenge page. Costs more than a standard request. |
+| `headers` | `object` | No | HTTP headers to send with every request, as a map of name to value. Sent to the target site; the values are kept out of errors. |
+| `viewport` | `object` | No | Browser viewport: width, height, device_scale_factor, emulating_mobile, is_landscape, has_touch. |
+| `device` | `mobile \| tablet \| desktop` | No | Device class to present as. |
+| `readability` | `boolean` | No | Strip boilerplate before converting. Default false. |
+| `subdomains` | `boolean` | No | Follow links to subdomains. Default false. |
+| `tld` | `boolean` | No | Follow links to other top level domains of the same name. Default false. |
+| `user_agent` | `string` | No | User agent to send. The default rotates real agents. |
+| `blacklist` | `string[]` | No | Paths to skip. Regex is supported. |
+| `whitelist` | `string[]` | No | Paths to allow. Everything else is skipped. Regex is supported. |
+| `full_resources` | `boolean` | No | Download every resource on the site, images and scripts included. |
+| `metadata` | `boolean` | No | Add title, description, keywords and og:image to each page. Default false. |
+| `fingerprint` | `boolean` | No | Give browser requests a complete, consistent browser profile. Default true. |
+| `respect_robots` | `boolean` | No | Follow robots.txt. Default true. |
+| `chunking_alg` | `object` | No | Split the output into chunks, for example &#123;"type": "bysentence", "value": 2&#125;. |
+| `skip_config_checks` | `boolean` | No | Skip the lookup of stored settings for the site. Faster for single page requests. |
+| `text` | `string` | No | Text to pull URLs from when no url is sent. Up to 10 MB. |
+| `website_limit` | `number` | No | How many sites to take from a list sent in url or text. |
+| `sitemap` | `boolean` | No | Add pages from the sitemap to the crawl. Default false. |
+| `sitemap_path` | `string` | No | The sitemap URL to read when sitemap is true. |
+| `country_code` | `string` | No | ISO country code for the proxy exit, for example gb. |
+| `wait_for` | `object` | No | When a browser page counts as ready. Keys: selector, dom, idle_network, idle_network0, almost_idle_network0, delay, page_navigations. Each timeout is &#123;"secs": n, "nanos": n&#125;. Applies to browser and smart requests. |
+| `disable_intercept` | `boolean` | No | Turn off request interception on browser and smart requests. Default false. |
+| `disable_first_party_stylesheets` | `boolean` | No | Also block first-party stylesheets when block_stylesheets is on. Default false, so first-party CSS still loads and single page apps hydrate. |
+| `disable_first_party_javascript` | `boolean` | No | Apply blocklists to first-party scripts too. Default false. |
+| `disable_first_party_visuals` | `boolean` | No | Also block first-party visuals when visuals are blocked. Default false. |
+| `external_domains` | `string[]` | No | Other domains to treat as part of the same site. "*" allows all. |
+| `css_extraction_map` | `object` | No | Fields to extract by CSS selector, keyed by URL path. "/" matches every page. Any other key matches only the page whose path is exactly that key; a prefix such as "/products" currently matches nothing. Each value is a list of &#123;"name": "field", "selectors": ["css"]&#125;. Results arrive under css_extracted. |
+| `scroll` | `number` | No | Scroll the page as new content loads, for up to this many milliseconds. Needs a browser request. |
+| `return_headers` | `boolean` | No | Add the response headers to each page. Default false. |
+| `return_cookies` | `boolean` | No | Add the response cookies to each page. Default false. |
+| `return_page_links` | `boolean` | No | Add the links found on each page. Default false. |
+| `return_json_data` | `boolean` | No | Add JSON found in script tags used for server rendering. Default false. |
+| `return_embeddings` | `boolean` | No | Add embeddings for the title and description. Needs metadata: true. |
+| `redirect_policy` | `Loose \| Strict \| None` | No | How redirects are followed. Default Loose. |
+| `preserve_host` | `boolean` | No | Keep the original Host header. Default false. |
+| `filter_output_images` | `boolean` | No | Drop images from the output. |
+| `filter_output_svg` | `boolean` | No | Drop SVG from the output. |
+| `filter_output_main_only` | `boolean` | No | Drop nav, aside and footer from the output. When unset, markdown and text are filtered and raw HTML is the whole page. |
+| `concurrency_limit` | `number` | No | Cap on parallel requests, for sites that slow down under load. |
+| `session` | `boolean` | No | Keep headers and cookies across the crawl. Default true. |
+| `block_ads` | `boolean` | No | Block ads in the browser. Default true. |
+| `block_analytics` | `boolean` | No | Block analytics scripts in the browser. Default true. |
+| `block_stylesheets` | `boolean` | No | Block stylesheets in the browser. Default true. |
+| `search` | `string` | Yes | The query. Required on /search. On /ai/search the prompt becomes the query when this is left out. |
+| `search_limit` | `number` | No | How many results to fetch or crawl. 0 for all. |
+| `fetch_page_content` | `boolean` | No | Fetch the content of each result. Default false. |
+| `location` | `string` | No | Where the search originates, for example United Kingdom. |
+| `country` | `string` | No | Two letter country code, for example us. |
+| `language` | `string` | No | Two letter language code, for example en. |
+| `latitude` | `number` | No | Latitude for a search pinned to coordinates. Send it with longitude. It takes precedence over location. |
+| `longitude` | `number` | No | Longitude for a search pinned to coordinates. Send it with latitude. |
+| `radius` | `number` | No | Bias radius in meters around the coordinates. Default -1, which means unset. |
+| `num` | `number` | No | Maximum results to return. |
+| `page` | `number` | No | Result page number. |
+| `tbs` | `string` | No | Time range: qdr:h, qdr:d, qdr:w, qdr:m or qdr:y. |
+| `quick_search` | `boolean` | No | Favor speed over result count. Default true. |
+| `auto_pagination` | `boolean` | No | Page through results to reach the requested count. Costs more. |
+
+<AccordionGroup>
+<Accordion title="cache full type">
+
+```text
+boolean | {
+  maxAge?: number,
+  allowStale?: boolean,
+  skipBrowser?: boolean,
+  period?: string
+}
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="viewport full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="chunking_alg full type">
+
+```text
+{
+  type?: bywords | bylines | bycharacterlength | bysentence,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="wait_for full type">
+
+```text
+{
+  selector?: {
+    selector?: string,
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  dom?: {
+    selector?: string,
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  idle_network?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  idle_network0?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  almost_idle_network0?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  delay?: {
+    timeout?: {
+      secs: number,
+      nanos: number
+    }
+  },
+  page_navigations?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="css_extraction_map full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: {
+    title?: string | null,
+    description?: string | null,
+    url?: string | null
+  }[] | null
+} | {
+  url?: string | null,
+  content?: string | Record<string, string | null> | null | null,
+  status?: number | null,
+  error?: string | null | null,
+  duration_elasped_ms?: number | null,
+  costs?: {
+    total_cost?: number | null,
+    ai_cost?: number | null,
+    compute_cost?: number | null,
+    file_cost?: number | null,
+    bytes_transferred_cost?: number | null,
+    transform_cost?: number | null,
+    total_cost_formatted?: string | null,
+    ai_cost_formatted?: string | null,
+    compute_cost_formatted?: string | null,
+    file_cost_formatted?: string | null,
+    bytes_transferred_cost_formatted?: string | null,
+    transform_cost_formatted?: string | null
+  } | null | null,
+  links?: string[] | null,
+  metadata?: {
+  } | null,
+  css_extracted?: {
+  } | null,
+  headers?: {
+  } | null,
+  cookies?: {
+  } | null,
+  json_data?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

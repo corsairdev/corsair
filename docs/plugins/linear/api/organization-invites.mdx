@@ -1,0 +1,470 @@
+---
+title: "Linear API: Organization Invites"
+sidebarTitle: "Organization Invites"
+description: "Linear API reference for Organization Invites: 8 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`organizationInvites.create`
+
+Invites an email address to the workspace and sends an invitation email. Your role and workspace invitation settings must allow the requested role and teams. Guest invitations require teams; an existing user or unexpired invitation for the address causes an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linear.api.organizationInvites.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The organization invite object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  email: string,
+  id?: string | null,
+  role?: admin | app | guest | owner | user | null,
+  teamIds?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `organizationInvite` | `object \| null` | No | The workspace invitation that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="organizationInvite full type">
+
+```text
+{
+  acceptedAt?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  email?: string | null,
+  expiresAt?: string | null,
+  external?: boolean | null,
+  id?: string | null,
+  invitee?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  inviter?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  role?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`organizationInvites.delete`
+
+Deletes (archives) a workspace invite, preventing it from being accepted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.organizationInvites.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the organization invite to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## details
+
+`organizationInvites.details`
+
+Fetches public details of a specific workspace invite by its ID. This query does not require authentication and is used for invite acceptance flows.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.organizationInvites.details({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the invite to retrieve details for. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  accepted?: boolean | null,
+  allowedAuthServices?: string[] | null,
+  createdAt?: string | null,
+  email?: string | null,
+  expired?: boolean | null,
+  inviter?: string | null,
+  organizationId?: string | null,
+  organizationLogoUrl?: string | null,
+  organizationName?: string | null,
+  role?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`organizationInvites.get`
+
+Fetches a specific workspace invite by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.organizationInvites.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the invite to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptedAt` | `string \| null` | No | The time the invitation was accepted. Null if it has not been accepted, including expired invitations. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `email` | `string \| null` | No | The email address of the person being invited to the workspace. |
+| `expiresAt` | `string \| null` | No | The time at which the invite will expire and can no longer be accepted. Null if the invite does not have an expiration date. |
+| `external` | `boolean \| null` | No | Whether the invite was sent to an email address outside the workspace's verified domains. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `invitee` | `object \| null` | No | The user who has accepted the invite. Null, if the invite hasn't been accepted. |
+| `inviter` | `object \| null` | No | The user who created the invitation. |
+| `metadata` | `any \| null` | No | Extra metadata associated with the invite. |
+| `organization` | `object \| null` | No | The workspace that the invite is associated with. |
+| `role` | `string \| null` | No | The workspace role (admin, member, guest, or owner) that the invitee will receive upon accepting the invite. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="invitee full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inviter full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`organizationInvites.list`
+
+All pending and accepted invites for the workspace. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.organizationInvites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  acceptedAt?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  email?: string | null,
+  expiresAt?: string | null,
+  external?: boolean | null,
+  id?: string | null,
+  invitee?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  inviter?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  role?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resend
+
+`organizationInvites.resend`
+
+Re-sends a workspace invitation email for the specified invite ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linear.api.organizationInvites.resend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the organization invite to re-send. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## resendByEmail
+
+`organizationInvites.resendByEmail`
+
+Re-sends a workspace invitation email to the specified email address, if an outstanding invite exists for that address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linear.api.organizationInvites.resendByEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address tied to the organization invite to re-send. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## update
+
+`organizationInvites.update`
+
+Replaces the teams an invitee will join on acceptance. Requires permission to manage invitations, and the selected teams must be valid for the invite’s role. This does not change the invitee’s email or role.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.organizationInvites.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the organization invite to update. |
+| `input` | `object` | Yes | The updates to make to the organization invite object. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  teamIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `organizationInvite` | `object \| null` | No | The workspace invitation that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="organizationInvite full type">
+
+```text
+{
+  acceptedAt?: string | null,
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  email?: string | null,
+  expiresAt?: string | null,
+  external?: boolean | null,
+  id?: string | null,
+  invitee?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  inviter?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  metadata?: any | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  role?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

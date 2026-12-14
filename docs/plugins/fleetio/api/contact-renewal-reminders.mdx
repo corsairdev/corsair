@@ -1,0 +1,423 @@
+---
+title: "Fleetio API: Contact Renewal Reminders"
+sidebarTitle: "Contact Renewal Reminders"
+description: "Fleetio API reference for Contact Renewal Reminders: 5 `fleetio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fleetio API reference](/plugins/fleetio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contactRenewalReminders.create`
+
+Creates a new ContactRenewalReminder.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.contactRenewalReminders.create({ contact_id: 1, contact_renewal_type_id: 1, next_due_at: '2026-04-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number` | Yes | The ID of the `Contact` this Renewal Reminder is for. |
+| `contact_renewal_type_id` | `number` | Yes | The ID of the `Contact Renewal Type` this Renewal Reminder is for. |
+| `active` | `boolean` | No | Whether or not this Renewal Reminder is active. |
+| `next_due_at` | `string` | Yes | The date at which this Renewal Reminder is due. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `due_soon_at` | `string` | No | The date at which this Renewal Reminder is due soon. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `due_soon_time_threshold_interval` | `number` | No | Used in conjunction with `due_soon_time_threshold_frequency`. Together they form a full due soon parameter eg; "1 week", "5 months", "10 years" |
+| `due_soon_time_threshold_frequency` | `day \| week \| month \| year \| days \| weeks \| months \| years \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  active?: boolean | null | null,
+  next_due_at?: string | null,
+  last_sent_at?: string | null | null,
+  due_soon_at?: string | null | null,
+  due_soon_time_threshold_interval?: number | null | null,
+  due_soon_time_threshold_frequency?: string | null | null,
+  account_id?: number | null,
+  contact_id?: number | null,
+  contact_renewal_type_id?: number | null,
+  contact_archived_at?: string | null | null,
+  is_sample?: boolean | null,
+  comments_count?: number | null | null,
+  watchers_count?: number | null,
+  watchable_options?: {
+  } | null,
+  bulk_watch_record?: boolean | null,
+  skip_automatic_watchers_callbacks?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`contactRenewalReminders.delete`
+
+Delete a Contact Renewal Reminder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fleetio.api.contactRenewalReminders.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`contactRenewalReminders.get`
+
+Retrieve the details of an existing Contact Renewal Reminder.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.contactRenewalReminders.get({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  active?: boolean | null | null,
+  next_due_at?: string | null,
+  last_sent_at?: string | null | null,
+  due_soon_at?: string | null | null,
+  due_soon_time_threshold_interval?: number | null | null,
+  due_soon_time_threshold_frequency?: string | null | null,
+  overdue?: boolean | null,
+  due_soon?: boolean | null,
+  contact_id?: number | null,
+  contact_renewal_type_id?: number | null,
+  contact_renewal_type_name?: string | null,
+  contact_archived_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contactRenewalReminders.list`
+
+Returns a list of your ContactRenewalReminders. Pass next_cursor as start_cursor to continue paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.fleetio.api.contactRenewalReminders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_cursor` | `string` | No | The start cursor for Keyset pagination. |
+| `per_page` | `number` | No | The number of records per page to return. |
+| `filter` | `object` | No | The fields, operations, and values to filter the records by. |
+| `sort` | `object` | No | The fields and direction to sort the results by. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  contact_id?: {
+    eq: string
+  },
+  contact_renewal_type_id?: {
+    eq: string
+  },
+  active?: {
+    eq: true | false
+  },
+  contact_renewal_reminder_status?: {
+    eq: ok | overdue | due_soon
+  },
+  due_soon_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  last_sent_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  next_due_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  created_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  },
+  updated_at?: {
+    lt: string
+  } | {
+    lte: string
+  } | {
+    gt: string
+  } | {
+    gte: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  id?: asc | desc,
+  due_soon_at?: asc | desc,
+  last_sent_at?: asc | desc,
+  next_due_at?: asc | desc,
+  created_at?: asc | desc,
+  updated_at?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  start_cursor?: string | null | null,
+  next_cursor?: string | null | null,
+  per_page?: number | null,
+  estimated_remaining_count?: number | null,
+  filtered_by?: (
+    {
+      contact_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      contact_renewal_type_id?: {
+        eq?: string | null
+      } | null
+    } | {
+      active?: {
+        eq?: string | null
+      } | null
+    } | {
+      contact_renewal_reminder_status?: {
+        eq?: string | null
+      } | null
+    } | {
+      due_soon_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      last_sent_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      next_due_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      created_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    } | {
+      updated_at?: {
+        lt?: string | null
+      } | {
+        lte?: string | null
+      } | {
+        gt?: string | null
+      } | {
+        gte?: string | null
+      } | null
+    }
+  )[] | null,
+  sorted_by?: (
+    {
+      due_soon_at?: string | null
+    } | {
+      last_sent_at?: string | null
+    } | {
+      next_due_at?: string | null
+    } | {
+      created_at?: string | null
+    } | {
+      updated_at?: string | null
+    } | {
+      id?: string | null
+    }
+  )[] | null,
+  records?: {
+    id?: number | null,
+    active?: boolean | null,
+    contact_id?: number | null,
+    contact_renewal_type_id?: number | null,
+    contact_renewal_reminder_status?: string | null,
+    contact_archived_at?: string | null | null,
+    next_due_at?: string | null,
+    last_sent_at?: string | null | null,
+    due_soon_at?: string | null | null,
+    due_soon_at_threshold_interval?: number | null | null,
+    due_soon_time_threshold_frequency?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contactRenewalReminders.update`
+
+Update a ContactRenewalReminder.
+
+**Risk:** `write`
+
+```ts
+await corsair.fleetio.api.contactRenewalReminders.update({ id: '42', contact_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the relevant record |
+| `contact_id` | `number` | No | The ID of the `Contact` this Renewal Reminder is for. |
+| `contact_renewal_type_id` | `number` | No | The ID of the `Contact Renewal Type` this Renewal Reminder is for. |
+| `active` | `boolean` | No | Whether or not this Renewal Reminder is active. |
+| `next_due_at` | `string` | No | The date at which this Renewal Reminder is due. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `due_soon_at` | `string` | No | The date at which this Renewal Reminder is due soon. We recommend using [ISO-8601](/docs/overview/date-formatting) formatted dates to avoid ambiguity. |
+| `due_soon_time_threshold_interval` | `number` | No | Used in conjunction with `due_soon_time_threshold_frequency`. Together they form a full due soon parameter eg; "1 week", "5 months", "10 years" |
+| `due_soon_time_threshold_frequency` | `day \| week \| month \| year \| days \| weeks \| months \| years \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

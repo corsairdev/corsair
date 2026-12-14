@@ -1,0 +1,359 @@
+---
+title: "Orshot API: Comments"
+sidebarTitle: "Comments"
+description: "Orshot API reference for Comments: 5 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Adds a comment or a reply (parentId) to a template, optionally pinned to a page or element.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.comments.create({
+	templateId: 101,
+	body: { body: '@[Priya Shah](user:9a4c7e2b-1d6f-4e3a-8b5c-2f7d0e9a4c61) can you check the claim in the headline?' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  body: string,
+  parentId?: number,
+  anchor?: Record<string, JsonValue>,
+  flow?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  comment?: {
+    id?: number | null,
+    templateId?: number | null,
+    parentId?: any | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      role?: string | null
+    } | null,
+    body?: string | null,
+    anchor?: any | null,
+    item?: any | null,
+    resolvedAt?: any | null,
+    editedAt?: any | null,
+    deletedAt?: any | null,
+    createdAt?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Deletes your own comment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.comments.delete({ comment: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `number` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deleted?: boolean | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`comments.list`
+
+Lists comment threads on a template, oldest first, with replies and resolved state.
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.comments.list({ templateId: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+| `includeResolved` | `boolean` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  comments?: {
+    id?: number | null,
+    templateId?: number | null,
+    parentId?: any | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      role?: string | null
+    } | null,
+    body?: string | null,
+    anchor?: any | null,
+    item?: {
+      id?: number | null,
+      stageId?: number | null
+    } | null,
+    resolvedAt?: any | null,
+    editedAt?: any | null,
+    deletedAt?: any | null,
+    createdAt?: string | null
+  }[] | null,
+  nextCursor?: any | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resolve
+
+`comments.resolve`
+
+Marks a comment thread resolved, or reopens it with resolved: false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.comments.resolve({
+	comment: 4,
+	body: { resolved: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `number` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  resolved?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  comment?: {
+    id?: number | null,
+    templateId?: number | null,
+    parentId?: any | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      role?: string | null
+    } | null,
+    body?: string | null,
+    anchor?: any | null,
+    item?: any | null,
+    resolvedAt?: string | null,
+    editedAt?: string | null,
+    deletedAt?: any | null,
+    createdAt?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`comments.update`
+
+Edits the text of a comment the signed-in person wrote.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.comments.update({
+	comment: 4,
+	body: { body: '@[Priya Shah](user:9a4c7e2b-1d6f-4e3a-8b5c-2f7d0e9a4c61) can you check the "50% off" claim in the headline?' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment` | `number` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  body: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  comment?: {
+    id?: number | null,
+    templateId?: number | null,
+    parentId?: any | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      role?: string | null
+    } | null,
+    body?: string | null,
+    anchor?: any | null,
+    item?: any | null,
+    resolvedAt?: any | null,
+    editedAt?: string | null,
+    deletedAt?: any | null,
+    createdAt?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

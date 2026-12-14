@@ -1,0 +1,334 @@
+---
+title: "Samsara API: Ground Intelligence"
+sidebarTitle: "Ground Intelligence"
+description: "Samsara API reference for Ground Intelligence: 4 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWatchpoint
+
+`groundIntelligence.createWatchpoint`
+
+Create a watchpoint. Creates a Ground Intelligence watchpoint for the organization. The submitted location may be snapped to a road within 75 meters. Use the location returned in the response as the saved watchpoint location. Rate limit: 100 requests/min. Token scope: Write Watchpoints (Ground Intelligence). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.groundIntelligence.createWatchpoint({
+	location: { latitude: 37.7749, longitude: -122.4194 },
+	mode: 'daily',
+	observationType: 'roadDefect',
+	bearingRange: { endDegrees: 270, startDegrees: 90 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bearingRange` | `object` | No | Inclusive clockwise range for the vehicle's direction of travel, measured in degrees from true north. Endpoints must be finite, distinct, and in [0, 360). A start greater than the end wraps through north. When absent, observations are not filtered by direction of travel. |
+| `customDetections` | `object[]` | No | Conditions to detect in new observations. Defaults to none. Requires custom detections to be enabled for your organization. Types must be distinct. |
+| `location` | `object` | Yes | Watchpoint latitude and longitude. |
+| `mode` | `justOnce \| daily \| weekly \| monthly \| every15Minutes \| hourly` | Yes | Recurrence frequency for observations. Valid values: `justOnce`, `daily`, `weekly`, `monthly`, `every15Minutes`, `hourly` |
+| `name` | `string` | No | Customer-provided name for the watchpoint. |
+| `note` | `string` | No | Customer-provided note about the watchpoint. |
+| `observationType` | `roadDefect \| utilityCut \| guardrail \| streetlight \| signage \| stormDrain \| graffiti \| vegetation \| blight \| illegalDumping \| littering \| highVegetationWeeds \| fire \| other` | Yes | Type of condition to observe at this watchpoint. Valid values: `roadDefect`, `utilityCut`, `guardrail`, `streetlight`, `signage`, `stormDrain`, `graffiti`, `vegetation`, `blight`, `illegalDumping`, `littering`, `highVegetationWeeds`, `fire`, `other` |
+| `sendDashboardNotification` | `boolean` | No | Sends the authenticated user a dashboard notification for each new observation. Defaults to false. Ignored when the API token is not associated with a user. |
+
+<AccordionGroup>
+<Accordion title="bearingRange full type">
+
+```text
+{
+  endDegrees: number,
+  startDegrees: number
+}
+```
+</Accordion>
+
+<Accordion title="customDetections full type">
+
+```text
+{
+  query?: string,
+  type: workZone | stoppedVehicle | vehicleCollision | roadObstruction | roadClosure | roadDefect | trafficSignalFault | flooding
+}[]
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  latitude: number,
+  longitude: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Watchpoint object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bearingRange?: {
+    endDegrees?: number | string | null,
+    startDegrees?: number | string | null
+  } | null,
+  createdAtTime?: string | number | null,
+  customDetections?: {
+    query?: string | number | null,
+    type?: string | null
+  }[] | null,
+  id?: string | number | null,
+  lastObservationTime?: string | number | null | null,
+  location?: {
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  mode?: string | null,
+  monitoringEndTime?: string | number | null,
+  monitoringStartTime?: string | number | null,
+  name?: string | number | null | null,
+  note?: string | number | null | null,
+  observationCount?: number | string | null,
+  observationType?: string | null,
+  samsaraDashboardUrl?: string | number | null,
+  status?: string | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIssues
+
+`groundIntelligence.listIssues`
+
+List Ground Intelligence issues. Returns a paginated list of Ground Intelligence issues for an organization, ordered by updatedAtTime descending and then id ascending. Rate limit: 5 requests/sec. Token scope: Read Ground Intelligence Issues (Ground Intelligence). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.groundIntelligence.listIssues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | A filter on the data based on this comma-separated list of ID values. |
+| `types` | `string` | No | A filter on the data based on this comma-separated list of Type values. |
+| `statuses` | `string` | No | A filter on the data based on this comma-separated list of Status values. |
+| `severities` | `string` | No | A filter on the data based on this comma-separated list of Severity values. |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Millisecond precision and timezones are supported. |
+| `queryByTimeField` | `string` | No | Time field to filter with startTime and endTime. Defaults to updatedAtTime. |
+| `startTime` | `string` | No | A start time in RFC 3339 format. Millisecond precision and timezones are supported. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 200 objects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of GroundIntelligenceIssues |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | number | null,
+  dashboardUrl?: string | number | null,
+  firstSeenTime?: string | number | null,
+  id?: string | number | null,
+  lastSeenTime?: string | number | null,
+  location?: {
+    point?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    type?: string | number | null
+  } | null,
+  observationCount?: number | string | null,
+  roadSegment?: {
+    roadClass?: string | number | null,
+    roadName?: string | number | null,
+    roadSurface?: string | number | null
+  } | null,
+  severity?: string | number | null,
+  status?: string | number | null,
+  type?: string | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIssue
+
+`groundIntelligence.updateIssue`
+
+Update a Ground Intelligence issue. Updates the status, type, or dismissal metadata for a Ground Intelligence road-condition issue. Rate limit: 100 requests/min. Token scope: Write Ground Intelligence Issues (Ground Intelligence). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.groundIntelligence.updateIssue({ id: '495335', dismissalNote: 'Repair is already scheduled.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the Ground Intelligence issue. |
+| `dismissalNote` | `string \| null` | No | Optional note about the dismissal. Set to null to clear. |
+| `dismissalReason` | `notMyJurisdiction \| knownIssue \| duplicate \| inaccurateDetection \| other` | No | Reason for dismissing the issue. Required when status is dismissed. Valid values: `notMyJurisdiction`, `knownIssue`, `duplicate`, `inaccurateDetection`, `other` |
+| `status` | `needsReview \| reviewed \| resolved \| dismissed` | No | Customer-facing review status for the issue. Valid values: `needsReview`, `reviewed`, `resolved`, `dismissed` |
+| `type` | `pothole \| roadCracking \| patchedPothole \| transverseCrack \| longitudinalCrack \| alligatorCrack \| utilityCut \| steelPlate \| repavingNeeded` | No | Customer-facing road-condition type for the issue. Valid values: `pothole`, `roadCracking`, `patchedPothole`, `transverseCrack`, `longitudinalCrack`, `alligatorCrack`, `utilityCut`, `steelPlate`, `repavingNeeded` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | GroundIntelligenceIssue object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | number | null,
+  dashboardUrl?: string | number | null,
+  firstSeenTime?: string | number | null,
+  id?: string | number | null,
+  lastSeenTime?: string | number | null,
+  location?: {
+    point?: {
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    type?: string | number | null
+  } | null,
+  observationCount?: number | string | null,
+  roadSegment?: {
+    roadClass?: string | number | null,
+    roadName?: string | number | null,
+    roadSurface?: string | number | null
+  } | null,
+  severity?: string | number | null,
+  status?: string | number | null,
+  type?: string | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWatchpoint
+
+`groundIntelligence.updateWatchpoint`
+
+Update a watchpoint. Updates the name, note, or observation type for an existing Ground Intelligence watchpoint. Rate limit: 100 requests/min. Token scope: Write Watchpoints (Ground Intelligence). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.groundIntelligence.updateWatchpoint({ id: '495335', name: 'Market Street' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the Watchpoint record. |
+| `name` | `string \| null` | No | Customer-provided name for the watchpoint. Set to null to clear. |
+| `note` | `string \| null` | No | Customer-provided note about the watchpoint. Set to null to clear. |
+| `observationType` | `roadDefect \| utilityCut \| guardrail \| streetlight \| signage \| stormDrain \| graffiti \| vegetation \| blight \| illegalDumping \| littering \| highVegetationWeeds \| fire \| other` | No | Type of condition to observe at this watchpoint. Valid values: `roadDefect`, `utilityCut`, `guardrail`, `streetlight`, `signage`, `stormDrain`, `graffiti`, `vegetation`, `blight`, `illegalDumping`, `littering`, `highVegetationWeeds`, `fire`, `other` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Watchpoint object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bearingRange?: {
+    endDegrees?: number | string | null,
+    startDegrees?: number | string | null
+  } | null,
+  createdAtTime?: string | number | null,
+  customDetections?: {
+    query?: string | number | null,
+    type?: string | null
+  }[] | null,
+  id?: string | number | null,
+  lastObservationTime?: string | number | null | null,
+  location?: {
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  mode?: string | null,
+  monitoringEndTime?: string | number | null,
+  monitoringStartTime?: string | number | null,
+  name?: string | number | null | null,
+  note?: string | number | null | null,
+  observationCount?: number | string | null,
+  observationType?: string | null,
+  samsaraDashboardUrl?: string | number | null,
+  status?: string | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

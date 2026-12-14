@@ -1,0 +1,1086 @@
+---
+title: "Lucid API: Data Sources"
+sidebarTitle: "Data Sources"
+description: "Lucid API reference for Data Sources: 25 `lucid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lucid API reference](/plugins/lucid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aws.createByAwsDataSourceId
+
+`dataSources.aws.createByAwsDataSourceId`
+
+Update AWS Data Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.aws.createByAwsDataSourceId({ awsDataSourceId: 'awsds_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `awsDataSourceId` | `string` | Yes | AWS data source ID |
+| `regions` | `string[]` | No | The AWS regions which contain the data from which to update the data source. Use the "Get Supported AWS Regions" endpoint to see a list of all supported regions. |
+| `resourceSelection` | `string[]` | No | The AWS resources to include in the data source. Use the "Get Fully Supported AWS Resources" endpoint to see a list of all supported resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+
+
+
+---
+
+## aws.createResource
+
+`dataSources.aws.createResource`
+
+Create AWS Data Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.aws.createResource({
+	name: 'Quarterly planning',
+	awsCredentialId: 'aws_123',
+	awsAccountId: '123456789012',
+	regions: ['us-east-1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name to give the data source |
+| `awsCredentialId` | `string` | Yes | AWS credential ID |
+| `awsAccountId` | `string` | Yes | The ID of the AWS account which contains the data from which to create the data source |
+| `regions` | `string[]` | Yes | The AWS regions which contain the data from which to create the data source. Use the "Get Supported AWS Regions" endpoint to see a list of all supported regions. |
+| `resourceSelection` | `string[]` | No | The AWS resources to include in the data source. Use the "Get Fully Supported AWS Resources" endpoint to see a list of all supported resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+
+
+
+---
+
+## aws.update
+
+`dataSources.aws.update`
+
+Edit AWS Data Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.aws.update({ awsDataSourceId: 'awsds_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `awsDataSourceId` | `string` | Yes | AWS data source ID |
+| `name` | `string` | No | The new display name to give to the AWS data source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string \| null` | No | AWS data source ID |
+| `type` | `string \| null` | No | — |
+| `params` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  name?: string | null,
+  importType?: string | null,
+  awsAccountId?: string | null,
+  regions?: string[] | null,
+  resourceSelection?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## awsRegions.list
+
+`dataSources.awsRegions.list`
+
+Get Supported AWS Regions.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.awsRegions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## awsResources.list
+
+`dataSources.awsResources.list`
+
+Get Fully Supported AWS Resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.awsResources.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## awsStatus.getByJobReferenceId
+
+`dataSources.awsStatus.getByJobReferenceId`
+
+Get "Create AWS Data Source" Job Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.awsStatus.getByJobReferenceId({ jobReferenceId: 'jobr_328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobReferenceId` | `string` | Yes | Unique identifier for an asynchronous job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+| `status` | `string \| null` | No | Status of an asynchronous job |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  name?: string | null,
+  dataSourceId?: string | null,
+  message?: string | null
+} | {
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## awsStatus.getForSource
+
+`dataSources.awsStatus.getForSource`
+
+Get "Update AWS Data Source" Job Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.awsStatus.getForSource({ awsDataSourceId: 'awsds_123', jobReferenceId: 'jobr_328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `awsDataSourceId` | `string` | Yes | AWS data source ID |
+| `jobReferenceId` | `string` | Yes | Unique identifier for an asynchronous job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+| `status` | `string \| null` | No | Status of an asynchronous job |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  name?: string | null,
+  dataSourceId?: string | null,
+  message?: string | null
+} | {
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## awsUpload.create
+
+`dataSources.awsUpload.create`
+
+Update AWS Data Source from File.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.awsUpload.create({
+	awsDataSourceId: 'awsds_123',
+	awsclijson: { base64: 'eyJSZXNlcnZhdGlvbnMiOltdfQ==', filename: 'aws-instances.json', contentType: 'application/json' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `awsDataSourceId` | `string` | Yes | AWS data source ID |
+| `awsclijson` | `string \| object \| custom` | Yes | The AWS-CLI-generated JSON file from which to update the data source |
+
+<AccordionGroup>
+<Accordion title="awsclijson full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+
+
+
+---
+
+## azure.createByAzureDataSourceId
+
+`dataSources.azure.createByAzureDataSourceId`
+
+Update Azure Data Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.azure.createByAzureDataSourceId({ azureDataSourceId: 'azureds_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `azureDataSourceId` | `string` | Yes | Azure data source ID |
+| `resourceSelection` | `string[]` | No | The Azure resources to include in the data source. Use the "Get Fully Supported Azure Resources" endpoint to see a list of all supported resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+
+
+
+---
+
+## azure.createResource
+
+`dataSources.azure.createResource`
+
+Create Azure Data Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.azure.createResource({
+	name: 'Quarterly planning',
+	azureCredentialId: 'azure_123',
+	tenantId: 'de991a0e-5765-429a-bc8e-1a053bb61911',
+	subscriptionIds: ['a1b2c3d4-e5f6-7890-abcd-ef1234567890'],
+	resourceSelection: ['Microsoft.Compute/virtualMachines'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name to give the data source |
+| `azureCredentialId` | `string` | Yes | Azure credential ID |
+| `tenantId` | `string` | Yes | The ID of the Azure directory which contains the data from which to create the data source |
+| `subscriptionIds` | `string[]` | Yes | The IDs of the subscriptions which contain the data from which to create the data source |
+| `resourceSelection` | `string[]` | Yes | The Azure resources to include in the data source. Use the "Get Fully Supported Azure Resources" endpoint to see a list of all supported resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+
+
+
+---
+
+## azure.update
+
+`dataSources.azure.update`
+
+Edit Azure Data Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.azure.update({ azureDataSourceId: 'azureds_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `azureDataSourceId` | `string` | Yes | Azure data source ID |
+| `name` | `string` | No | The new display name to give to the Azure data source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string \| null` | No | Azure data source ID |
+| `type` | `string \| null` | No | — |
+| `params` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  name?: string | null,
+  importType?: string | null,
+  subscriptionId?: string | null,
+  resourceSelection?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## azureResources.list
+
+`dataSources.azureResources.list`
+
+Get Fully Supported Azure Resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.azureResources.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## azureStatus.getByJobReferenceId
+
+`dataSources.azureStatus.getByJobReferenceId`
+
+Get "Create Azure Data Source" Job Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.azureStatus.getByJobReferenceId({ jobReferenceId: 'jobr_328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobReferenceId` | `string` | Yes | Unique identifier for an asynchronous job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+| `status` | `string \| null` | No | Status of an asynchronous job |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  name?: string | null,
+  dataSourceId?: string | null,
+  message?: string | null
+} | {
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## azureStatus.getForSource
+
+`dataSources.azureStatus.getForSource`
+
+Get "Update Azure Data Source" Job Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.azureStatus.getForSource({ azureDataSourceId: 'azureds_123', jobReferenceId: 'jobr_328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `azureDataSourceId` | `string` | Yes | Azure data source ID |
+| `jobReferenceId` | `string` | Yes | Unique identifier for an asynchronous job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+| `status` | `string \| null` | No | Status of an asynchronous job |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  name?: string | null,
+  dataSourceId?: string | null,
+  message?: string | null
+} | {
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## azureUpload.create
+
+`dataSources.azureUpload.create`
+
+Update Azure Data Source from File.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.azureUpload.create({
+	azureDataSourceId: 'azureds_123',
+	azureclijson: { base64: 'W10=', filename: 'azure-resources.json', contentType: 'application/json' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `azureDataSourceId` | `string` | Yes | Azure data source ID |
+| `azureclijson` | `string \| object \| custom` | Yes | The Azure-CLI-generated JSON file from which to update the data source |
+
+<AccordionGroup>
+<Accordion title="azureclijson full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+
+
+
+---
+
+## delete
+
+`dataSources.delete`
+
+Delete Data Source (DELETE /dataSources/&#123;dataSourceId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lucid.api.dataSources.delete({ dataSourceId: 'awsds_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string` | Yes | Cloud data source ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`dataSources.get`
+
+Get Data Source (GET /dataSources/&#123;dataSourceId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.get({ dataSourceId: 'awsds_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string` | Yes | Cloud data source ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dataSourceId?: string | null,
+  type?: string | null,
+  params?: {
+    name?: string | null,
+    importType?: string | null,
+    awsAccountId?: string | null,
+    regions?: string[] | null,
+    resourceSelection?: string[] | null
+  } | null
+} | {
+  dataSourceId?: string | null,
+  type?: string | null,
+  params?: {
+    name?: string | null,
+    importType?: string | null,
+    subscriptionId?: string | null,
+    resourceSelection?: string[] | null
+  } | null
+} | {
+  dataSourceId?: string | null,
+  type?: string | null,
+  params?: {
+    name?: string | null,
+    importType?: string | null,
+    projectIds?: string[] | null,
+    resourceSelection?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## googleCloud.createByGoogleCloudDataSourceId
+
+`dataSources.googleCloud.createByGoogleCloudDataSourceId`
+
+Update Google Cloud Data Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.googleCloud.createByGoogleCloudDataSourceId({ googleCloudDataSourceId: 'googlecloudds_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `googleCloudDataSourceId` | `string` | Yes | Google Cloud data source ID |
+| `resourceSelection` | `string[]` | No | The Google Cloud resources to include in the data source. Use the "Get Fully Supported Google Cloud Resources" endpoint to see a list of all supported resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+
+
+
+---
+
+## googleCloud.createResource
+
+`dataSources.googleCloud.createResource`
+
+Create Google Cloud Data Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.googleCloud.createResource({
+	name: 'Quarterly planning',
+	googleCloudCredentialId: 'googlecloud_123',
+	projectIds: ['some-project-id-13579'],
+	resourceSelection: ['compute.googleapis.com/Instance'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name to give the data source |
+| `googleCloudCredentialId` | `string` | Yes | Google Cloud credential ID |
+| `projectIds` | `string[]` | Yes | The IDs of the Google Cloud projects which contain the data from which to create the data source |
+| `resourceSelection` | `string[]` | Yes | The Google Cloud resources to include in the data source. Use the "Get Fully Supported Google Cloud Resources" endpoint to see a list of all supported resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+
+
+
+---
+
+## googleCloud.update
+
+`dataSources.googleCloud.update`
+
+Edit Google Cloud Data Source.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.googleCloud.update({ googleCloudDataSourceId: 'googlecloudds_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `googleCloudDataSourceId` | `string` | Yes | Google Cloud data source ID |
+| `name` | `string` | No | The new display name to give to the Google Cloud data source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string \| null` | No | Google Cloud data source ID |
+| `type` | `string \| null` | No | — |
+| `params` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  name?: string | null,
+  importType?: string | null,
+  projectIds?: string[] | null,
+  resourceSelection?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## googleCloudResources.list
+
+`dataSources.googleCloudResources.list`
+
+Get Fully Supported Google Cloud Resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.googleCloudResources.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## googleCloudStatus.getByJobReferenceId
+
+`dataSources.googleCloudStatus.getByJobReferenceId`
+
+Get "Create Google Cloud Data Source" Job Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.googleCloudStatus.getByJobReferenceId({ jobReferenceId: 'jobr_328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobReferenceId` | `string` | Yes | Unique identifier for an asynchronous job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+| `status` | `string \| null` | No | Status of an asynchronous job |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  name?: string | null,
+  dataSourceId?: string | null,
+  message?: string | null
+} | {
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## googleCloudStatus.getForSource
+
+`dataSources.googleCloudStatus.getForSource`
+
+Get "Update Google Cloud Data Source" Job Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.googleCloudStatus.getForSource({ googleCloudDataSourceId: 'googlecloudds_123', jobReferenceId: 'jobr_328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `googleCloudDataSourceId` | `string` | Yes | Google Cloud data source ID |
+| `jobReferenceId` | `string` | Yes | Unique identifier for an asynchronous job |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+| `status` | `string \| null` | No | Status of an asynchronous job |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  name?: string | null,
+  dataSourceId?: string | null,
+  message?: string | null
+} | {
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## googleCloudUpload.create
+
+`dataSources.googleCloudUpload.create`
+
+Update Google Cloud Data Source from File.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.dataSources.googleCloudUpload.create({
+	googleCloudDataSourceId: 'googlecloudds_123',
+	googlecloudclijson: { base64: 'eyJhc3NldHMiOltdfQ==', filename: 'google-cloud-assets.json', contentType: 'application/json' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `googleCloudDataSourceId` | `string` | Yes | Google Cloud data source ID |
+| `googlecloudclijson` | `string \| object \| custom` | Yes | The Google-Cloud-CLI-generated JSON file from which to update the data source |
+
+<AccordionGroup>
+<Accordion title="googlecloudclijson full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | Unique identifier for an asynchronous job |
+
+
+
+---
+
+## list
+
+`dataSources.list`
+
+List Data Sources (GET /dataSources).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.dataSources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    dataSourceId?: string | null,
+    type?: string | null,
+    params?: {
+      name?: string | null,
+      importType?: string | null,
+      awsAccountId?: string | null,
+      regions?: string[] | null,
+      resourceSelection?: string[] | null
+    } | null
+  } | {
+    dataSourceId?: string | null,
+    type?: string | null,
+    params?: {
+      name?: string | null,
+      importType?: string | null,
+      subscriptionId?: string | null,
+      resourceSelection?: string[] | null
+    } | null
+  } | {
+    dataSourceId?: string | null,
+    type?: string | null,
+    params?: {
+      name?: string | null,
+      importType?: string | null,
+      projectIds?: string[] | null,
+      resourceSelection?: string[] | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

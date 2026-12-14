@@ -1,0 +1,757 @@
+---
+title: "Detrack API: Contacts"
+sidebarTitle: "Contacts"
+description: "Detrack API reference for Contacts: 6 `detrack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Detrack API reference](/plugins/detrack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a contact
+
+**Risk:** `write`
+
+```ts
+await corsair.detrack.api.contacts.create({
+	data: { deliver_to_collect_from: 'Receiving', address: '12 Sample Street' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | Contact fields you can send. On update, send only the fields you want to change. A contact needs `deliver_to_collect_from` or `company_name`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deliver_to_collect_from?: string,
+  company_name?: string,
+  last_name?: string,
+  address?: string,
+  address_1?: string,
+  address_2?: string,
+  address_3?: string,
+  postal_code?: string,
+  city?: string,
+  state?: string,
+  country?: string,
+  address_lat?: number,
+  address_lng?: number,
+  phone_number?: string,
+  fax_number?: string,
+  notify_email?: string,
+  job_time?: string,
+  customer?: string,
+  zone?: string,
+  instructions?: string,
+  boxes?: string,
+  cubic_meters?: number,
+  cartons?: number,
+  pieces?: number,
+  envelopes?: number,
+  pallets?: number,
+  remarks?: string,
+  account_number?: string,
+  sales_person?: string,
+  sender_phone_number?: string,
+  pick_up_from?: string,
+  pick_up_time?: string,
+  pick_up_address?: string,
+  pick_up_address_1?: string,
+  pick_up_address_2?: string,
+  pick_up_address_3?: string,
+  pick_up_city?: string,
+  pick_up_state?: string,
+  pick_up_country?: string,
+  pick_up_postal_code?: string,
+  pick_up_zone?: string,
+  pick_up_lat?: number,
+  pick_up_lng?: number,
+  groups?: {
+    id: string
+  }[],
+  items?: {
+    id?: string,
+    _destroy?: boolean,
+    sku?: string,
+    description?: string,
+    quantity?: number,
+    unit_price?: number,
+    fixed_price?: number,
+    minimum_quantity?: number,
+    position?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A saved recipient. Empty fields are `null`. The pick-up fields (`pick_up_*`) are returned only if your account uses point-to-point jobs. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  job_time?: string | null | null,
+  customer?: string | null | null,
+  company_name?: string | null | null,
+  address?: string | null | null,
+  postal_code?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  phone_number?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  zone?: string | null | null,
+  instructions?: string | null | null,
+  boxes?: string | null | null,
+  cubic_meters?: number | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  remarks?: string | null | null,
+  account_number?: string | null | null,
+  sales_person?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  sender_phone_number?: string | null | null,
+  groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null | null,
+    description?: string | null | null,
+    quantity?: number | null | null,
+    unit_price?: number | null | null,
+    fixed_price?: number | null | null,
+    minimum_quantity?: number | null | null,
+    position?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`contacts.createMany`
+
+Creates up to 100 contacts. Each is checked and saved as [Create a contact](/api-reference/contacts/create) does, so one invalid contact doesn't stop the rest.
+
+**Risk:** `write`
+
+```ts
+await corsair.detrack.api.contacts.createMany({
+	data: [{ deliver_to_collect_from: 'Receiving', address: '12 Sample Street' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | 1 to 100 contacts. Send more than 100 and nothing is saved. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deliver_to_collect_from?: string,
+  company_name?: string,
+  last_name?: string,
+  address?: string,
+  address_1?: string,
+  address_2?: string,
+  address_3?: string,
+  postal_code?: string,
+  city?: string,
+  state?: string,
+  country?: string,
+  address_lat?: number,
+  address_lng?: number,
+  phone_number?: string,
+  fax_number?: string,
+  notify_email?: string,
+  job_time?: string,
+  customer?: string,
+  zone?: string,
+  instructions?: string,
+  boxes?: string,
+  cubic_meters?: number,
+  cartons?: number,
+  pieces?: number,
+  envelopes?: number,
+  pallets?: number,
+  remarks?: string,
+  account_number?: string,
+  sales_person?: string,
+  sender_phone_number?: string,
+  pick_up_from?: string,
+  pick_up_time?: string,
+  pick_up_address?: string,
+  pick_up_address_1?: string,
+  pick_up_address_2?: string,
+  pick_up_address_3?: string,
+  pick_up_city?: string,
+  pick_up_state?: string,
+  pick_up_country?: string,
+  pick_up_postal_code?: string,
+  pick_up_zone?: string,
+  pick_up_lat?: number,
+  pick_up_lng?: number,
+  groups?: {
+    id: string
+  }[],
+  items?: {
+    id?: string,
+    _destroy?: boolean,
+    sku?: string,
+    description?: string,
+    quantity?: number,
+    unit_price?: number,
+    fixed_price?: number,
+    minimum_quantity?: number,
+    position?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  job_time?: string | null | null,
+  customer?: string | null | null,
+  company_name?: string | null | null,
+  address?: string | null | null,
+  postal_code?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  phone_number?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  zone?: string | null | null,
+  instructions?: string | null | null,
+  boxes?: string | null | null,
+  cubic_meters?: number | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  remarks?: string | null | null,
+  account_number?: string | null | null,
+  sales_person?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  sender_phone_number?: string | null | null,
+  groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null | null,
+    description?: string | null | null,
+    quantity?: number | null | null,
+    unit_price?: number | null | null,
+    fixed_price?: number | null | null,
+    minimum_quantity?: number | null | null,
+    position?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.detrack.api.contacts.delete({ id: '65263b0c29e804cae4fedd76' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The contact's `id`, from [List contacts](/api-reference/contacts/list) or [Create a contact](/api-reference/contacts/create). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieve a contact
+
+**Risk:** `read`
+
+```ts
+await corsair.detrack.api.contacts.get({ id: '65263b0c29e804cae4fedd76' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The contact's `id`, from [List contacts](/api-reference/contacts/list) or [Create a contact](/api-reference/contacts/create). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A saved recipient. Empty fields are `null`. The pick-up fields (`pick_up_*`) are returned only if your account uses point-to-point jobs. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  job_time?: string | null | null,
+  customer?: string | null | null,
+  company_name?: string | null | null,
+  address?: string | null | null,
+  postal_code?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  phone_number?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  zone?: string | null | null,
+  instructions?: string | null | null,
+  boxes?: string | null | null,
+  cubic_meters?: number | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  remarks?: string | null | null,
+  account_number?: string | null | null,
+  sales_person?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  sender_phone_number?: string | null | null,
+  groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null | null,
+    description?: string | null | null,
+    quantity?: number | null | null,
+    unit_price?: number | null | null,
+    fixed_price?: number | null | null,
+    minimum_quantity?: number | null | null,
+    position?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Returns a paginated list of the contacts your API key's user can see. Without sort, contacts are sorted by company_name and then deliver_to_collect_from if your account uses the company name field, or by deliver_to_collect_from if it doesn't.
+
+**Risk:** `read`
+
+```ts
+await corsair.detrack.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. |
+| `limit` | `number` | No | Records per page. Values above 100 are clamped to 100. |
+| `q` | `string` | No | Search text. Matches `deliver_to_collect_from`, `last_name`, or `company_name` (partial, case-insensitive). |
+| `sort` | `string` | No | Comma-separated fields to sort by, using the field names in the response. Prefix a field with `-` for descending, for example `-company_name`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  job_time?: string | null | null,
+  customer?: string | null | null,
+  company_name?: string | null | null,
+  address?: string | null | null,
+  postal_code?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  phone_number?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  zone?: string | null | null,
+  instructions?: string | null | null,
+  boxes?: string | null | null,
+  cubic_meters?: number | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  remarks?: string | null | null,
+  account_number?: string | null | null,
+  sales_person?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  sender_phone_number?: string | null | null,
+  groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null | null,
+    description?: string | null | null,
+    quantity?: number | null | null,
+    unit_price?: number | null | null,
+    fixed_price?: number | null | null,
+    minimum_quantity?: number | null | null,
+    position?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  last?: string | null | null,
+  next?: string | null | null,
+  prev?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Updates one contact. Send only the fields you want to change.
+
+**Risk:** `write`
+
+```ts
+await corsair.detrack.api.contacts.update({
+	data: { account_number: 'volunteer' },
+	id: '65263b0c29e804cae4fedd76',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The contact's `id`, from [List contacts](/api-reference/contacts/list) or [Create a contact](/api-reference/contacts/create). |
+| `data` | `object` | Yes | Contact fields you can send. On update, send only the fields you want to change. A contact needs `deliver_to_collect_from` or `company_name`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deliver_to_collect_from?: string,
+  company_name?: string,
+  last_name?: string,
+  address?: string,
+  address_1?: string,
+  address_2?: string,
+  address_3?: string,
+  postal_code?: string,
+  city?: string,
+  state?: string,
+  country?: string,
+  address_lat?: number,
+  address_lng?: number,
+  phone_number?: string,
+  fax_number?: string,
+  notify_email?: string,
+  job_time?: string,
+  customer?: string,
+  zone?: string,
+  instructions?: string,
+  boxes?: string,
+  cubic_meters?: number,
+  cartons?: number,
+  pieces?: number,
+  envelopes?: number,
+  pallets?: number,
+  remarks?: string,
+  account_number?: string,
+  sales_person?: string,
+  sender_phone_number?: string,
+  pick_up_from?: string,
+  pick_up_time?: string,
+  pick_up_address?: string,
+  pick_up_address_1?: string,
+  pick_up_address_2?: string,
+  pick_up_address_3?: string,
+  pick_up_city?: string,
+  pick_up_state?: string,
+  pick_up_country?: string,
+  pick_up_postal_code?: string,
+  pick_up_zone?: string,
+  pick_up_lat?: number,
+  pick_up_lng?: number,
+  groups?: {
+    id: string
+  }[],
+  items?: {
+    id?: string,
+    _destroy?: boolean,
+    sku?: string,
+    description?: string,
+    quantity?: number,
+    unit_price?: number,
+    fixed_price?: number,
+    minimum_quantity?: number,
+    position?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A saved recipient. Empty fields are `null`. The pick-up fields (`pick_up_*`) are returned only if your account uses point-to-point jobs. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  deliver_to_collect_from?: string | null | null,
+  last_name?: string | null | null,
+  job_time?: string | null | null,
+  customer?: string | null | null,
+  company_name?: string | null | null,
+  address?: string | null | null,
+  postal_code?: string | null | null,
+  address_1?: string | null | null,
+  address_2?: string | null | null,
+  address_3?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  country?: string | null | null,
+  address_lat?: number | null | null,
+  address_lng?: number | null | null,
+  phone_number?: string | null | null,
+  fax_number?: string | null | null,
+  notify_email?: string | null | null,
+  zone?: string | null | null,
+  instructions?: string | null | null,
+  boxes?: string | null | null,
+  cubic_meters?: number | null | null,
+  cartons?: number | null | null,
+  pieces?: number | null | null,
+  envelopes?: number | null | null,
+  pallets?: number | null | null,
+  remarks?: string | null | null,
+  account_number?: string | null | null,
+  sales_person?: string | null | null,
+  pick_up_from?: string | null | null,
+  pick_up_time?: string | null | null,
+  pick_up_address?: string | null | null,
+  pick_up_address_1?: string | null | null,
+  pick_up_address_2?: string | null | null,
+  pick_up_address_3?: string | null | null,
+  pick_up_city?: string | null | null,
+  pick_up_state?: string | null | null,
+  pick_up_country?: string | null | null,
+  pick_up_postal_code?: string | null | null,
+  pick_up_zone?: string | null | null,
+  pick_up_lat?: number | null | null,
+  pick_up_lng?: number | null | null,
+  sender_phone_number?: string | null | null,
+  groups?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  items?: {
+    id?: string | null,
+    sku?: string | null | null,
+    description?: string | null | null,
+    quantity?: number | null | null,
+    unit_price?: number | null | null,
+    fixed_price?: number | null | null,
+    minimum_quantity?: number | null | null,
+    position?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

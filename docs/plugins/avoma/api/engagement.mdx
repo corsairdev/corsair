@@ -1,0 +1,466 @@
+---
+title: "Avoma API: Engagement"
+sidebarTitle: "Engagement"
+description: "Avoma API reference for Engagement: 4 `avoma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avoma API reference](/plugins/avoma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`engagement.get`
+
+Get Engagement Metrics for Specific User.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.engagement.get({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | UUID of the user to get engagement metrics for |
+| `from_date` | `string` | Yes | To retrieve engagement data for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-01T00:00:00Z". |
+| `to_date` | `string` | Yes | To retrieve engagement data for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-31T23:59:59Z". |
+| `page` | `number` | No | Page number for pagination |
+| `page_size` | `number` | No | Number of items per page (max 100) |
+| `o` | `participant_email \| -participant_email \| conversations_listened \| -conversations_listened \| snippets_listened \| -snippets_listened \| conversations_shared \| -conversations_shared \| conversations_commented \| -conversations_commented \| total_comments \| -total_comments \| avg_playback_speed \| -avg_playback_speed \| conversations_listened_duration \| -conversations_listened_duration \| conversations_listened_percent \| -conversations_listened_percent` | No | Field to order results by. Prefix with `-` for descending order. Example: `o=-conversations_listened` for descending order by conversations listened. |
+| `participant_email` | `string[]` | No | Filter by participant email(s). Can be passed multiple times. |
+| `is_call` | `boolean` | No | Filter by call type: - `true`: Only voice calls - `false`: Only video meetings |
+| `is_internal` | `boolean` | No | Filter by meeting type: - `true`: Only internal meetings (no external attendees) - `false`: Only external meetings (has external attendees) |
+| `meeting_outcome_uuid` | `string[]` | No | Filter by meeting outcome UUID(s). Can be passed multiple times. |
+| `meeting_type_uuid` | `string[]` | No | Filter by meeting type UUID(s). Can be passed multiple times. |
+| `recording_duration__gte` | `number` | No | Filter meetings with recording duration greater than or equal to specified seconds |
+| `recording_duration__lte` | `number` | No | Filter meetings with recording duration less than or equal to specified seconds |
+| `shared_meetings_only` | `boolean` | No | If true, only include shared meetings |
+| `is_impromptu` | `boolean` | No | Filter by impromptu meetings (unscheduled/ad-hoc) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Array of engagement metrics |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    user_email?: string | null,
+    conversations_listened?: number | {
+      value?: number | null | null
+    }& any | null,
+    snippets_listened?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_shared?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_commented?: number | {
+      value?: number | null | null
+    }& any | null,
+    total_comments?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_duration?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_percent?: number | {
+      value?: number | null | null
+    }& any | null
+  } | {
+    participant_email?: string | null,
+    conversations_listened?: number | {
+      value?: number | null | null
+    }& any | null,
+    snippets_listened?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_shared?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_commented?: number | {
+      value?: number | null | null
+    }& any | null,
+    total_comments?: number | {
+      value?: number | null | null
+    }& any | null,
+    avg_playback_speed?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_duration?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_percent?: number | {
+      value?: number | null | null
+    }& any | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`engagement.getSummary`
+
+Get Overall Engagement Summary for All Users.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.engagement.getSummary({ from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | To retrieve engagement summary for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-01T00:00:00Z". |
+| `to_date` | `string` | Yes | To retrieve engagement summary for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-31T23:59:59Z". |
+| `user_email` | `string[]` | No | Filter by specific user email(s). Can be passed multiple times. |
+| `is_call` | `boolean` | No | Filter by call type (true=voice calls, false=video meetings) |
+| `is_internal` | `boolean` | No | Filter by meeting type (true=internal only, false=external only) |
+| `meeting_outcome_uuid` | `string[]` | No | Filter by meeting outcome UUID(s) |
+| `meeting_type_uuid` | `string[]` | No | Filter by meeting type UUID(s) |
+| `recording_duration__gte` | `number` | No | Filter meetings with recording duration &gt;= specified seconds |
+| `recording_duration__lte` | `number` | No | Filter meetings with recording duration &lt;= specified seconds |
+| `shared_meetings_only` | `boolean` | No | If true, only include shared meetings |
+| `is_impromptu` | `boolean` | No | Filter by impromptu meetings (unscheduled/ad-hoc) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations_listened` | `number \| object \| null` | No | — |
+| `snippets_listened` | `number \| object \| null` | No | — |
+| `conversations_shared` | `number \| object \| null` | No | — |
+| `conversations_commented` | `number \| object \| null` | No | — |
+| `total_comments` | `number \| object \| null` | No | — |
+| `avg_playback_speed` | `number \| object \| null` | No | — |
+| `conversations_listened_duration` | `number \| object \| null` | No | — |
+| `conversations_listened_percent` | `number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations_listened full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="snippets_listened full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_shared full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_commented full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="total_comments full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="avg_playback_speed full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_listened_duration full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_listened_percent full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserSummary
+
+`engagement.getUserSummary`
+
+Get Engagement Summary for Specific User's Participants.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.engagement.getUserSummary({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | UUID of the user to get participant summary for |
+| `from_date` | `string` | Yes | To retrieve engagement summary for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-01T00:00:00Z". |
+| `to_date` | `string` | Yes | To retrieve engagement summary for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-31T23:59:59Z". |
+| `participant_email` | `string[]` | No | Filter by participant email(s). Can be passed multiple times. |
+| `is_call` | `boolean` | No | Filter by call type (true=voice calls, false=video meetings) |
+| `is_internal` | `boolean` | No | Filter by meeting type (true=internal only, false=external only) |
+| `meeting_outcome_uuid` | `string[]` | No | Filter by meeting outcome UUID(s) |
+| `meeting_type_uuid` | `string[]` | No | Filter by meeting type UUID(s) |
+| `recording_duration__gte` | `number` | No | Filter meetings with recording duration &gt;= specified seconds |
+| `recording_duration__lte` | `number` | No | Filter meetings with recording duration &lt;= specified seconds |
+| `shared_meetings_only` | `boolean` | No | If true, only include shared meetings |
+| `is_impromptu` | `boolean` | No | Filter by impromptu meetings (unscheduled/ad-hoc) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations_listened` | `number \| object \| null` | No | — |
+| `snippets_listened` | `number \| object \| null` | No | — |
+| `conversations_shared` | `number \| object \| null` | No | — |
+| `conversations_commented` | `number \| object \| null` | No | — |
+| `total_comments` | `number \| object \| null` | No | — |
+| `avg_playback_speed` | `number \| object \| null` | No | — |
+| `conversations_listened_duration` | `number \| object \| null` | No | — |
+| `conversations_listened_percent` | `number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations_listened full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="snippets_listened full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_shared full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_commented full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="total_comments full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="avg_playback_speed full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_listened_duration full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="conversations_listened_percent full type">
+
+```text
+number | {
+  value?: number | null | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`engagement.list`
+
+List Engagement Metrics for All Users.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.engagement.list({ from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | Yes | To retrieve engagement data for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-01T00:00:00Z". |
+| `to_date` | `string` | Yes | To retrieve engagement data for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. "2024-01-31T23:59:59Z". |
+| `page` | `number` | No | Page number for pagination |
+| `page_size` | `number` | No | Number of items per page (max 100) |
+| `o` | `user_email \| -user_email \| conversations_listened \| -conversations_listened \| snippets_listened \| -snippets_listened \| conversations_shared \| -conversations_shared \| conversations_commented \| -conversations_commented \| total_comments \| -total_comments \| conversations_listened_duration \| -conversations_listened_duration \| conversations_listened_percent \| -conversations_listened_percent` | No | Field to order results by. Prefix with `-` for descending order. Example: `o=-conversations_listened` for descending order by conversations listened. |
+| `user_email` | `string[]` | No | Filter by specific user email(s). Can be passed multiple times. |
+| `is_call` | `boolean` | No | Filter by call type: - `true`: Only voice calls - `false`: Only video meetings |
+| `is_internal` | `boolean` | No | Filter by meeting type: - `true`: Only internal meetings (no external attendees) - `false`: Only external meetings (has external attendees) |
+| `meeting_outcome_uuid` | `string[]` | No | Filter by meeting outcome UUID(s). Can be passed multiple times. |
+| `meeting_type_uuid` | `string[]` | No | Filter by meeting type UUID(s). Can be passed multiple times. |
+| `recording_duration__gte` | `number` | No | Filter meetings with recording duration greater than or equal to specified seconds |
+| `recording_duration__lte` | `number` | No | Filter meetings with recording duration less than or equal to specified seconds |
+| `shared_meetings_only` | `boolean` | No | If true, only include shared meetings |
+| `is_impromptu` | `boolean` | No | Filter by impromptu meetings (unscheduled/ad-hoc) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Array of engagement metrics |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    user_email?: string | null,
+    conversations_listened?: number | {
+      value?: number | null | null
+    }& any | null,
+    snippets_listened?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_shared?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_commented?: number | {
+      value?: number | null | null
+    }& any | null,
+    total_comments?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_duration?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_percent?: number | {
+      value?: number | null | null
+    }& any | null
+  } | {
+    participant_email?: string | null,
+    conversations_listened?: number | {
+      value?: number | null | null
+    }& any | null,
+    snippets_listened?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_shared?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_commented?: number | {
+      value?: number | null | null
+    }& any | null,
+    total_comments?: number | {
+      value?: number | null | null
+    }& any | null,
+    avg_playback_speed?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_duration?: number | {
+      value?: number | null | null
+    }& any | null,
+    conversations_listened_percent?: number | {
+      value?: number | null | null
+    }& any | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

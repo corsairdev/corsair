@@ -1,0 +1,791 @@
+---
+title: "InfluxDB API: Organizations"
+sidebarTitle: "Organizations"
+description: "InfluxDB API reference for Organizations: 16 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`organizations.create`
+
+Create an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.organizations.create({ name: 'get-started' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the organization. |
+| `description` | `string` | No | The description of the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `defaultStorageType` | `string \| null` | No | Discloses whether the organization uses TSM or IOx. |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | If inactive, the organization is inactive. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  members?: string | null,
+  owners?: string | null,
+  labels?: string | null,
+  secrets?: string | null,
+  buckets?: string | null,
+  tasks?: string | null,
+  dashboards?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`organizations.delete`
+
+Delete an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.organizations.delete({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The ID of the organization to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`organizations.get`
+
+Retrieve an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.organizations.get({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The ID of the organization to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `defaultStorageType` | `string \| null` | No | Discloses whether the organization uses TSM or IOx. |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | If inactive, the organization is inactive. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  members?: string | null,
+  owners?: string | null,
+  labels?: string | null,
+  secrets?: string | null,
+  buckets?: string | null,
+  tasks?: string | null,
+  dashboards?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLimits
+
+`organizations.getLimits`
+
+Retrieve limits for an organization. Available on legacy InfluxDB Cloud (TSM).
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.organizations.getLimits({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The ID of the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+| `limits` | `object \| null` | No | These are org limits similar to those configured in/by quartz. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  orgID?: string | null,
+  rate?: {
+    queryTime?: number | null,
+    readKBs?: number | null,
+    concurrentReadRequests?: number | null,
+    writeKBs?: number | null,
+    concurrentWriteRequests?: number | null,
+    cardinality?: number | null,
+    concurrentDeleteRequests?: number | null,
+    deleteRequestsPerSecond?: number | null
+  } | null,
+  bucket?: {
+    maxBuckets?: number | null,
+    maxRetentionDuration?: number | null
+  } | null,
+  task?: {
+    maxTasks?: number | null
+  } | null,
+  dashboard?: {
+    maxDashboards?: number | null
+  } | null,
+  check?: {
+    maxChecks?: number | null
+  } | null,
+  notificationRule?: {
+    maxNotifications?: number | null,
+    blockedNotificationRules?: string | null
+  } | null,
+  notificationEndpoint?: {
+    blockedNotificationEndpoints?: string | null
+  } | null,
+  stack?: {
+    enabled?: boolean | null
+  } | null,
+  timeout?: {
+    queryUnconditionalTimeoutSeconds?: number | null,
+    queryidleWriteTimeoutSeconds?: number | null
+  } | null,
+  ioxQuery?: {
+    partitions?: number | null,
+    parquetFiles?: number | null
+  } | null,
+  features?: {
+    allowDelete?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`organizations.getUsage`
+
+Retrieve usage for an organization. Available on legacy InfluxDB Cloud (TSM).
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.organizations.getUsage({ orgID: '1a2b3c4d5e6f7a8b', start: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The ID of the organization. |
+| `start` | `number` | Yes | Earliest time to include in results. For more information about timestamps, see [Manipulate timestamps with Flux](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/query-data/flux/manipulate-timestamps/). |
+| `stop` | `number` | No | Latest time to include in results. For more information about timestamps, see [Manipulate timestamps with Flux](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/query-data/flux/manipulate-timestamps/). |
+| `raw` | `boolean` | No | return raw usage data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type InfluxDB answered with. |
+
+
+
+---
+
+## list
+
+`organizations.list`
+
+List organizations in the connected InfluxDB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.organizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | The offset for pagination. The number of records to skip. For more information about pagination parameters, see [Pagination](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/api/#tag/Pagination). |
+| `limit` | `number` | No | Limits the number of records returned. Default is `20`. |
+| `descending` | `boolean` | No | — |
+| `org` | `string` | No | An organization name. Only returns the specified organization. |
+| `orgID` | `string` | No | An organization ID. Only returns the specified organization. |
+| `userID` | `string` | No | A user ID. Only returns organizations where the specified user is a member or owner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+| `orgs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orgs full type">
+
+```text
+{
+  links?: {
+    self?: string | null,
+    members?: string | null,
+    owners?: string | null,
+    labels?: string | null,
+    secrets?: string | null,
+    buckets?: string | null,
+    tasks?: string | null,
+    dashboards?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  defaultStorageType?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.add
+
+`organizations.members.add`
+
+Add a member to an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.organizations.members.add({ orgID: '1a2b3c4d5e6f7a8b', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The ID of the organization. |
+| `id` | `string` | Yes | The ID of the user to add to the resource. |
+| `name` | `string` | No | The name of the user to add to the resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The user ID. |
+| `name` | `string \| null` | No | The user name. |
+| `status` | `string \| null` | No | The status of a user. An inactive user can't read or write resources. |
+| `links` | `object \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.delete
+
+`organizations.members.delete`
+
+Remove a member from an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.organizations.members.delete({ userID: '09cfb87051cbe000', orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | The ID of the user to remove. |
+| `orgID` | `string` | Yes | The ID of the organization to remove a user from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.list
+
+`organizations.members.list`
+
+List all members of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.organizations.members.list({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The ID of the organization to retrieve users for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## owners.add
+
+`organizations.owners.add`
+
+Add an owner to an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.organizations.owners.add({ orgID: '1a2b3c4d5e6f7a8b', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The ID of the organization that you want to add an owner for. |
+| `id` | `string` | Yes | The ID of the user to add to the resource. |
+| `name` | `string` | No | The name of the user to add to the resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The user ID. |
+| `name` | `string \| null` | No | The user name. |
+| `status` | `string \| null` | No | The status of a user. An inactive user can't read or write resources. |
+| `links` | `object \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## owners.delete
+
+`organizations.owners.delete`
+
+Remove an owner from an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.organizations.owners.delete({ userID: '09cfb87051cbe000', orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | The ID of the user to remove. |
+| `orgID` | `string` | Yes | The ID of the organization to remove an owner from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## owners.list
+
+`organizations.owners.list`
+
+List all owners of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.organizations.owners.list({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The ID of the organization to list owners for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.delete
+
+`organizations.secrets.delete`
+
+Delete a secret from an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.organizations.secrets.delete({ orgID: '1a2b3c4d5e6f7a8b', secretID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The organization ID. |
+| `secretID` | `string` | Yes | The secret ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## secrets.list
+
+`organizations.secrets.list`
+
+List all secret keys for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.organizations.secrets.list({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The organization ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secrets` | `string[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  org?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.update
+
+`organizations.secrets.update`
+
+Update secrets in an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.organizations.secrets.update({
+	orgID: '1a2b3c4d5e6f7a8b',
+	data: { notificationToken: 'mock-service-token' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The organization ID. |
+| `data` | `Record<string, string>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`organizations.update`
+
+Update an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.organizations.update({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The ID of the organization to update. |
+| `name` | `string` | No | The name of the organization. |
+| `description` | `string` | No | The description of the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `defaultStorageType` | `string \| null` | No | Discloses whether the organization uses TSM or IOx. |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | If inactive, the organization is inactive. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  members?: string | null,
+  owners?: string | null,
+  labels?: string | null,
+  secrets?: string | null,
+  buckets?: string | null,
+  tasks?: string | null,
+  dashboards?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

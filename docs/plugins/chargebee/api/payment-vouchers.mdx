@@ -1,0 +1,166 @@
+---
+title: "Chargebee API: Payment Vouchers"
+sidebarTitle: "Payment Vouchers"
+description: "Chargebee API reference for Payment Vouchers: 2 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentVouchers.create`
+
+Create a voucher for the customer to initiate payment. Creates a voucher type payment source. If you create this voucher type payment source using customer details, like tax ID, you can then generate a voucher with that payment source.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.paymentVouchers.create({ customer_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customer_id` | `string` | Yes | The unique identifier of the customer for whom you want to create the voucher. |
+| `payment_source_id` | `string` | No | The identifier of the payment source used for generating the voucher. |
+| `voucher_payment_source` | `object` | No | Parameters for voucher_payment_source |
+| `invoice_allocations` | `object` | No | Parameters for `invoice_allocations` |
+
+<AccordionGroup>
+<Accordion title="voucher_payment_source full type">
+
+```text
+{
+  voucher_type: boleto
+}
+```
+</Accordion>
+
+<Accordion title="invoice_allocations full type">
+
+```text
+{
+  invoice_id: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_voucher` | `object \| null` | No | The Payment Voucher resource represents a voucher that has been created for a customer to initiate voucher-based payment. This resource contains relevant details such as the voucher URL, the amount of the voucher, the status of the voucher, and more. Currently, the only supported voucher-based payment source is Boleto. Boleto is a payment method in Brazil that is regulated by the Central Bank of Brazil and is considered an official form of payment. This is also a popular voucher-based payment method in Brazil. **Note:** This resource can be extended in the future to support other types of payment sources for vouchers. |
+
+<AccordionGroup>
+<Accordion title="payment_voucher full type">
+
+```text
+{
+  id?: string | null,
+  id_at_gateway?: string | null,
+  payment_voucher_type?: string | null,
+  expires_at?: number | null,
+  status?: string | null,
+  subscription_id?: string | null,
+  currency_code?: string | null,
+  amount?: number | null,
+  gateway_account_id?: string | null,
+  payment_source_id?: string | null,
+  gateway?: string | null,
+  payload?: string | null,
+  error_code?: string | null,
+  error_text?: string | null,
+  url?: string | null,
+  date?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  customer_id?: string | null,
+  linked_invoices?: {
+    invoice_id?: string | null,
+    txn_id?: string | null,
+    applied_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentVouchers.get`
+
+Retrieve voucher data. Retrieves a voucher using the unique payment_voucher_id .
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.paymentVouchers.get({ paymentVoucherId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `paymentVoucherId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_voucher` | `object \| null` | No | The Payment Voucher resource represents a voucher that has been created for a customer to initiate voucher-based payment. This resource contains relevant details such as the voucher URL, the amount of the voucher, the status of the voucher, and more. Currently, the only supported voucher-based payment source is Boleto. Boleto is a payment method in Brazil that is regulated by the Central Bank of Brazil and is considered an official form of payment. This is also a popular voucher-based payment method in Brazil. **Note:** This resource can be extended in the future to support other types of payment sources for vouchers. |
+
+<AccordionGroup>
+<Accordion title="payment_voucher full type">
+
+```text
+{
+  id?: string | null,
+  id_at_gateway?: string | null,
+  payment_voucher_type?: string | null,
+  expires_at?: number | null,
+  status?: string | null,
+  subscription_id?: string | null,
+  currency_code?: string | null,
+  amount?: number | null,
+  gateway_account_id?: string | null,
+  payment_source_id?: string | null,
+  gateway?: string | null,
+  payload?: string | null,
+  error_code?: string | null,
+  error_text?: string | null,
+  url?: string | null,
+  date?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  customer_id?: string | null,
+  linked_invoices?: {
+    invoice_id?: string | null,
+    txn_id?: string | null,
+    applied_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

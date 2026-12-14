@@ -1,0 +1,310 @@
+---
+title: "Phrase Strings API: Accounts"
+sidebarTitle: "Accounts"
+description: "Phrase Strings API reference for Accounts: 4 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`accounts.get`
+
+Get details on a single account.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.accounts.get({ id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string & string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `company_logo_url` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `roles` | `string[] \| null` | No | Roles the requesting user holds in the account. |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  is_current?: boolean | null,
+  trial_expired?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List all accounts the current user has access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## locales.list
+
+`accounts.locales.list`
+
+List all locales unique by locale code used across all projects within an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.accounts.locales.list({ id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`accounts.search`
+
+Search for keys and translations in all account projects *Note: Search is limited to 10000 results and may not include recently updated data depending on the project sizes.*.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.accounts.search({ account_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Account ID |
+| `query` | `string` | No | Search query |
+| `locale_code` | `string` | No | Locale code |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Number of results per page |
+| `project_ids` | `string[]` | No | Limit the search to the given project codes. When omitted, the search spans every project the user can access in this account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| null` | No | — |
+| `excerpt` | `string \| null` | No | — |
+| `key` | `object \| null` | No | — |
+| `locale` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `translation` | `object \| null` | No | — |
+| `other_translations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  plural?: boolean | null,
+  use_ordinal_rules?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locale full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  main_format?: string | null,
+  project_image_url?: string | null,
+  media?: string | null,
+  account?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    company?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    company_logo_url?: string | null
+  } | null,
+  space?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    projects_count?: number | null
+  } | null,
+  point_of_contact?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="translation full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  unverified?: boolean | null,
+  excluded?: boolean | null,
+  plural_suffix?: string | null,
+  key?: {
+    id?: string | null,
+    name?: string | null,
+    plural?: boolean | null,
+    use_ordinal_rules?: boolean | null
+  } | null,
+  locale?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  placeholders?: string[] | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  linked_translation?: {
+    id?: string | null,
+    content?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="other_translations full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  unverified?: boolean | null,
+  excluded?: boolean | null,
+  plural_suffix?: string | null,
+  key?: {
+    id?: string | null,
+    name?: string | null,
+    plural?: boolean | null,
+    use_ordinal_rules?: boolean | null
+  } | null,
+  locale?: {
+    id?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  placeholders?: string[] | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  linked_translation?: {
+    id?: string | null,
+    content?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

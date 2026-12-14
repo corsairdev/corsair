@@ -1,0 +1,125 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Raindrop's API documentation;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Raindrop.io
+domain: raindrop.io
+description: "Save, search and organize Raindrop.io bookmarks: collections, highlights, tags, sharing, import, export and backups (49 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Connect with OAuth 2 (an app registered in Raindrop's [App Management Console](https://app.raindrop.io/settings/integrations), with its redirect URL), or, for your own account only, paste the app's **Test token** as an API key. OAuth access tokens "expire after two weeks"; the plugin refreshes them with the stored refresh token. Test tokens don't expire.
+
+  Raindrop calls bookmarks "raindrops". Every raindrop is in one collection; the system collections are `0` (all except Trash), `-1` (Unsorted) and `-99` (Trash). `raindrops.list` takes the same `search` syntax as the app's search field. Deleting a raindrop moves it to Trash; deleting it from Trash, or `collections.emptyTrash`, removes it for good.
+
+  Highlights are part of their raindrop: read them with `raindrops.get` or `highlights.list`, and add, change or remove them with `raindrops.update`.
+
+  Limits: the API docs ("Rate Limiting") say "you can make up to 120 requests per minute per authenticated user". The live headers say more and differ by route: `X-RateLimit-Limit: 240` on most routes, 100 on `import.parseUrl` and 60 on the tag routes, with `X-RateLimit-Reset` in epoch seconds. Over a limit Raindrop answers 429; the plugin waits 10, 20 and 40 seconds (past the end of the one-minute window) before giving up.
+
+  A new account's email must be confirmed first: until then some routes answer 403 `email-not-confirmed` (seen live).
+examples:
+  read:
+    path: raindrops.list
+    title: Search bookmarks
+    args: {"collectionId": 0, "search": "#design", "sort": "-created", "perpage": 25}
+  write:
+    path: raindrops.create
+    title: Save a link
+    args: {"link": "https://help.raindrop.io/using-search", "tags": ["raindrop", "docs"], "collection": {"$id": 8492393}, "pleaseParse": {}}
+apiExamples:
+  backups.create:
+    args: {}
+  backups.download:
+    args: {"id": "659d42a35ffbb2eb5ae1cb86", "format": "csv"}
+  backups.list:
+    args: {}
+  collections.acceptInvitation:
+    args: {"id": 8492393, "token": "invitation-token-from-email"}
+  collections.create:
+    args: {"title": "Development", "view": "list", "parent": {"$id": 1111}}
+  collections.delete:
+    args: {"id": 8492393}
+  collections.deleteMany:
+    args: {"ids": [8492393, 8364483]}
+  collections.emptyTrash:
+    args: {}
+  collections.get:
+    args: {"id": 8492393}
+  collections.getSystemCounts:
+    args: {}
+  collections.listChildren:
+    args: {}
+  collections.listCollaborators:
+    args: {"id": 8492393}
+  collections.listFeaturedCovers:
+    args: {}
+  collections.listRoot:
+    args: {}
+  collections.merge:
+    args: {"to": 8492393, "ids": [8364483, 8364403]}
+  collections.removeCollaborator:
+    args: {"id": 8492393, "userId": 373381}
+  collections.removeEmpty:
+    args: {}
+  collections.searchCovers:
+    args: {"text": "pokemon"}
+  collections.share:
+    args: {"id": 8492393, "role": "viewer", "emails": ["some@user.com", "other@user.com"]}
+  collections.unshare:
+    args: {"id": 8492393}
+  collections.update:
+    args: {"id": 8492393, "title": "Development", "view": "grid", "expanded": false}
+  collections.updateAll:
+    args: {"sort": "-count"}
+  collections.updateCollaboratorRole:
+    args: {"id": 8492393, "userId": 373381, "role": "member"}
+  collections.uploadCover:
+    args: {"id": 8492393, "cover": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==", "filename": "cover.png", "contentType": "image/png"}}
+  filters.get:
+    args: {"collectionId": 0, "tagsSort": "-count"}
+  highlights.list:
+    args: {"page": 0, "perpage": 25}
+  highlights.listInCollection:
+    args: {"collectionId": 8492393, "perpage": 50}
+  import.checkUrls:
+    args: {"urls": ["https://aaa.com/a", "https://bbb.com/b"]}
+  import.parseFile:
+    args: {"import": {"base64": "PCFET0NUWVBFIE5FVFNDQVBFLUJvb2ttYXJrLWZpbGUtMT4KPERMPjxwPgo8RFQ+PEEgSFJFRj0iaHR0cHM6Ly9iYmIuY29tL2IiPk5hbWUgMjwvQT4KPC9ETD48cD4K", "filename": "bookmarks.html", "contentType": "text/html"}}
+  import.parseUrl:
+    args: {"url": "https://help.raindrop.io/using-search"}
+  raindrops.create:
+    args: {"link": "https://help.raindrop.io/using-search", "title": "Using search", "tags": ["raindrop", "docs"], "collection": {"$id": 8492393}, "pleaseParse": {}}
+  raindrops.createMany:
+    args: {"items": [{"link": "https://aaa.com/a", "title": "Name 1", "tags": ["tag"]}, {"link": "https://bbb.com/b", "title": "Name 2", "collection": {"$id": 8492393}}]}
+  raindrops.delete:
+    args: {"id": 373777232}
+  raindrops.deleteMany:
+    args: {"collectionId": 8492393, "ids": [373777232]}
+  raindrops.export:
+    args: {"collectionId": 0, "format": "csv", "sort": "title"}
+  raindrops.get:
+    args: {"id": 373777232}
+  raindrops.list:
+    args: {"collectionId": 8492393, "search": "#design", "sort": "-created", "perpage": 25, "page": 0}
+  raindrops.suggest:
+    args: {"id": 373777232}
+  raindrops.suggestForLink:
+    args: {"link": "https://fonts.google.com/icons"}
+  raindrops.update:
+    args: {"id": 373777232, "highlights": [{"text": "Some quote", "color": "red", "note": "Some note"}, {"_id": "62388e9e48b63606f41e44a6", "note": "New note"}]}
+  raindrops.updateMany:
+    args: {"collectionId": 8492393, "ids": [373777232], "important": true, "tags": ["to-read"]}
+  raindrops.uploadCover:
+    args: {"id": 373777232, "cover": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==", "filename": "cover.png", "contentType": "image/png"}}
+  raindrops.uploadFile:
+    args: {"file": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==", "filename": "screenshot.png", "contentType": "image/png"}, "collectionId": "8492393"}
+  tags.deleteMany:
+    args: {"collectionId": 8492393, "tags": ["invalid_parser"]}
+  tags.list:
+    args: {"collectionId": 0}
+  tags.rename:
+    args: {"collectionId": 0, "replace": "performance", "tags": ["performanc"]}
+  user.get:
+    args: {}
+  user.getById:
+    args: {"id": 32}
+  user.update:
+    args: {"config": {"raindrops_sort": "-lastUpdate", "raindrops_view": "list"}}

@@ -1,0 +1,3954 @@
+---
+title: "Inkbox API: Identities"
+sidebarTitle: "Identities"
+description: "Inkbox API reference for Identities: 46 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## avatar.delete
+
+`identities.avatar.delete`
+
+Removes an identity's avatar so future contact cards go out without a photo. Succeeds even when no avatar is set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.identities.avatar.delete({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## avatar.get
+
+`identities.avatar.get`
+
+Downloads an identity's avatar as a 600x600 JPEG image.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.avatar.get({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## avatar.getMetadata
+
+`identities.avatar.getMetadata`
+
+Returns whether an identity has an avatar, its content type, and a temporary authorized URL to fetch it.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.avatar.getMetadata({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string \| null` | No | — |
+| `has_avatar` | `boolean \| null` | No | — |
+| `content_type` | `string \| null \| null` | No | — |
+| `authorized_url` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## avatar.setFromStagedMedia
+
+`identities.avatar.setFromStagedMedia`
+
+Sets an identity's avatar from a previously uploaded staged media file (`staged_media_handle`) instead of a direct upload.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.avatar.setFromStagedMedia({ agent_handle: 'support-agent', staged_media_handle: 'examplexxxxxxxxxxxxxxxxxxxxxxxxxxxxx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `staged_media_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string \| null` | No | — |
+| `agent_handle` | `string \| null` | No | — |
+| `has_avatar` | `boolean \| null` | No | — |
+| `sha256` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## avatar.upload
+
+`identities.avatar.upload`
+
+Uploads or replaces an identity's avatar image (`file`, multipart), used as the photo on the contact cards it shares.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.avatar.upload({
+	agent_handle: 'support-agent',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', filename: 'avatar.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `agent_handle` | `string \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `whatsapp_enabled` | `boolean \| null` | No | — |
+| `whatsapp_configured` | `boolean \| null` | No | — |
+| `whatsapp_number` | `string \| null \| null` | No | — |
+| `imessage_enabled` | `boolean \| null` | No | — |
+| `contact_sharing_enabled` | `boolean \| null` | No | — |
+| `imessage_filter_mode` | `string \| null` | No | — |
+| `mail_filter_mode` | `string \| null` | No | — |
+| `phone_filter_mode` | `string \| null` | No | — |
+| `slack_filter_mode` | `string \| null` | No | — |
+| `slack_inbound_filter_mode` | `string \| null` | No | — |
+| `slack_outbound_filter_mode` | `string \| null` | No | — |
+| `mail_inbound_filter_mode` | `string \| null` | No | — |
+| `mail_outbound_filter_mode` | `string \| null` | No | — |
+| `phone_inbound_filter_mode` | `string \| null` | No | — |
+| `phone_outbound_filter_mode` | `string \| null` | No | — |
+| `email_address` | `string \| null \| null` | No | — |
+| `has_avatar` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `signing_key_configured` | `boolean \| null` | No | — |
+| `signing_key_created_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## companion.get
+
+`identities.companion.get`
+
+Returns an identity's Companion mode setting (whether it can join group conversations when an allowed sender brings it in) and per-channel readiness.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.companion.get({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `config_revision` | `number \| null` | No | — |
+| `readiness` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="readiness full type">
+
+```text
+Record<string, {
+  ready?: boolean | null,
+  reasons?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## companion.getHistory
+
+`identities.companion.getHistory`
+
+Returns the authorized message history for one Companion mode activation (`activation_id`), including the sponsor's triggering message, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.companion.getHistory({ activation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activation_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `scope_id` | `string \| null` | No | — |
+| `activation_id` | `string \| null` | No | — |
+| `conversation_id` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `history_complete` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `reply_context` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  author?: string | null,
+  occurred_at?: string | null,
+  text?: string | null,
+  historical?: boolean | null,
+  is_trigger?: boolean | null,
+  attachments?: {
+  }[] | null,
+  sender_access?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reply_context full type">
+
+```text
+{
+  channel?: string | null,
+  conversation_id?: string | null,
+  connection_id?: string | null | null,
+  slack_conversation_id?: string | null | null,
+  thread_ts?: string | null | null,
+  reply_to_message_id?: string | null | null,
+  to?: string[] | null | null,
+  cc?: string[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## companion.listConversations
+
+`identities.companion.listConversations`
+
+Lists an identity's Companion mode conversation scopes (pending or active sponsorship), optionally filtered by `channel`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.companion.listConversations({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `channel` | `mail \| phone \| imessage \| slack \| whatsapp \| null` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  scope_id?: string | null,
+  conversation_id?: string | null,
+  channel?: string | null,
+  status?: string | null,
+  activation_id?: string | null | null,
+  reply_ready?: boolean | null,
+  reasons?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## companion.update
+
+`identities.companion.update`
+
+Turns Companion mode on or off (`enabled`) for an identity. Requires an admin API key; it never creates contact rules or channels.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.companion.update({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `enabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `config_revision` | `number \| null` | No | — |
+| `readiness` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="readiness full type">
+
+```text
+Record<string, {
+  ready?: boolean | null,
+  reasons?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectImessageNumber
+
+`identities.connectImessageNumber`
+
+Attaches an existing dedicated iMessage number (`imessage_number_id`) to an identity.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.connectImessageNumber({ agent_handle: 'support-agent', imessage_number_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `imessage_number_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `line_role` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `inbound_only` | `boolean \| null` | No | Deprecated compatibility field; dedicated lines can initiate. |
+
+
+
+---
+
+## contactAccess.get
+
+`identities.contactAccess.get`
+
+Returns what an identity can see and contact for one contact: email and phone visibility, addresses it may send to or receive from, profile and memories. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.contactAccess.get({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `phone` | `object \| null` | No | — |
+| `profile` | `boolean \| null` | No | — |
+| `memories` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  visible?: boolean | null,
+  contactable?: string[] | null,
+  inbound_contactable?: string[] | null,
+  outbound_contactable?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  visible?: boolean | null,
+  contactable?: string[] | null,
+  inbound_contactable?: string[] | null,
+  outbound_contactable?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contactAccess.update
+
+`identities.contactAccess.update`
+
+Sets an identity's access to one contact by group: `email` and `phone` visibility and inbound/outbound contactable lists (replacing that side), `profile` and `memories`. Admin API key only.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.contactAccess.update({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `email` | `object` | No | — |
+| `phone` | `object` | No | — |
+| `profile` | `boolean` | No | — |
+| `memories` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  visible?: boolean,
+  contactable?: string[],
+  inbound_contactable?: string[],
+  outbound_contactable?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  visible?: boolean,
+  contactable?: string[],
+  inbound_contactable?: string[],
+  outbound_contactable?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `phone` | `object \| null` | No | — |
+| `profile` | `boolean \| null` | No | — |
+| `memories` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  visible?: boolean | null,
+  contactable?: string[] | null,
+  inbound_contactable?: string[] | null,
+  outbound_contactable?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  visible?: boolean | null,
+  contactable?: string[] | null,
+  inbound_contactable?: string[] | null,
+  outbound_contactable?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contactPermissions.get
+
+`identities.contactPermissions.get`
+
+Returns an identity's legacy per-address email and phone permissions (inbound and outbound) for one contact, plus profile and memories access. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.contactPermissions.get({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `emails` | `Record<string, boolean> \| null` | No | — |
+| `phones` | `Record<string, boolean> \| null` | No | — |
+| `inbound_emails` | `Record<string, boolean> \| null` | No | — |
+| `outbound_emails` | `Record<string, boolean> \| null` | No | — |
+| `inbound_phones` | `Record<string, boolean> \| null` | No | — |
+| `outbound_phones` | `Record<string, boolean> \| null` | No | — |
+| `profile` | `boolean \| null` | No | — |
+| `memories` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contactPermissions.list
+
+`identities.contactPermissions.list`
+
+Lists every contact in the organization with an identity's permissions, including contacts hidden from that identity. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.contactPermissions.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `q` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order` | `name \| recent` | No | — |
+| `review_status` | `(unreviewed \| confirmed)[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    preferred_name?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    company_name?: string | null | null,
+    review_status?: string | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null
+  } | null,
+  revision?: number | null,
+  visibility?: {
+    defaults?: {
+      profile?: string | null,
+      memories?: string | null
+    } | null,
+    identity_override?: {
+      profile?: string | null,
+      memories?: string | null
+    } | null
+  } | null,
+  effective?: {
+    profile?: boolean | null,
+    memories?: boolean | null,
+    email?: string | null,
+    phone?: string | null,
+    inbound_email?: string | null,
+    outbound_email?: string | null,
+    inbound_phone?: string | null,
+    outbound_phone?: string | null
+  } | null,
+  access?: {
+    notices?: {
+      code?: string | null,
+      level?: string | null,
+      message?: string | null
+    }[] | null | null,
+    email?: {
+      visible?: boolean | null,
+      contactable?: string[] | null,
+      inbound_contactable?: string[] | null,
+      outbound_contactable?: string[] | null
+    } | null,
+    phone?: {
+      visible?: boolean | null,
+      contactable?: string[] | null,
+      inbound_contactable?: string[] | null,
+      outbound_contactable?: string[] | null
+    } | null,
+    profile?: boolean | null,
+    memories?: boolean | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contactPermissions.update
+
+`identities.contactPermissions.update`
+
+Updates an identity's legacy permissions for one contact: `emails`/`phones` maps set both directions, `inbound_*`/`outbound_*` maps set one. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.contactPermissions.update({ contact_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `emails` | `Record<string, boolean>` | No | — |
+| `phones` | `Record<string, boolean>` | No | — |
+| `inbound_emails` | `Record<string, boolean>` | No | — |
+| `outbound_emails` | `Record<string, boolean>` | No | — |
+| `inbound_phones` | `Record<string, boolean>` | No | — |
+| `outbound_phones` | `Record<string, boolean>` | No | — |
+| `profile` | `boolean` | No | — |
+| `memories` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `emails` | `Record<string, boolean> \| null` | No | — |
+| `phones` | `Record<string, boolean> \| null` | No | — |
+| `inbound_emails` | `Record<string, boolean> \| null` | No | — |
+| `outbound_emails` | `Record<string, boolean> \| null` | No | — |
+| `inbound_phones` | `Record<string, boolean> \| null` | No | — |
+| `outbound_phones` | `Record<string, boolean> \| null` | No | — |
+| `profile` | `boolean \| null` | No | — |
+| `memories` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`identities.create`
+
+Creates an agent identity (`agent_handle`) with its mailbox and tunnel, optionally provisioning a phone number, claiming an iMessage line or attaching vault secrets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.identities.create({ agent_handle: 'support-agent', display_name: 'Support Agent', description: 'Answers customer email for the support team.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | Agent handle for the identity. A leading '@' is stripped automatically and the handle must be globally unique. |
+| `display_name` | `string \| null` | No | Human-readable display name for the identity. Defaults to agent_handle if omitted. |
+| `description` | `string \| null` | No | Free-form description of what the identity is. Visible only to your org. |
+| `imessage_enabled` | `boolean` | No | Whether this identity can be reached through the shared iMessage service. Defaults to false; set true to opt in. |
+| `whatsapp_enabled` | `boolean` | No | Whether this identity can be reached through WhatsApp. Defaults to false; set true to opt in. Paid plans include WhatsApp through shared numbers on one agent; other WhatsApp access is invite-only while in beta. |
+| `contact_sharing_enabled` | `boolean` | No | Whether an attached dedicated iMessage line automatically shares this identity's name and optional avatar. Defaults to true. |
+| `claim_imessage_number` | `true \| null` | No | Claim and attach a dedicated iMessage line during identity creation. Requires imessage_enabled=true. |
+| `mailbox` | `object \| null` | No | Optional mailbox-spec; the mailbox is always created. Omit to default to the org's sending domain with a server-chosen local part. |
+| `tunnel` | `object \| null` | No | Optional tunnel-spec. Unless `hosted` is true, the tunnel is provisioned with name = agent_handle; this body only opts into PASSTHROUGH or sets a description. |
+| `hosted` | `boolean` | No | Create the identity for an Inkbox-hosted agent. Hosted agents receive events without a tunnel, so none is created and `tunnel` must be omitted. |
+| `phone_number` | `object \| null` | No | Optional phone-number provisioning payload to create and link a phone number to the identity during identity creation. |
+| `vault_secret_ids` | `string \| string[] \| * \| all \| null` | No | Optional vault secret attachment request to scope vault secret access to the newly created agent identity. |
+
+<AccordionGroup>
+<Accordion title="mailbox full type">
+
+```text
+{
+  email_local_part?: string | null,
+  sending_domain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tunnel full type">
+
+```text
+{
+  tls_mode?: edge | passthrough
+} | null
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  type?: local | toll_free,
+  state?: string | null,
+  incoming_call_action?: auto_accept | auto_reject | webhook | hosted_agent | forward,
+  client_websocket_url?: string | null,
+  incoming_call_webhook_url?: string | null,
+  forwarding_target_type?: phone | sip | null,
+  forwarding_phone_number?: string | null,
+  forwarding_sip_uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `agent_handle` | `string \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `whatsapp_enabled` | `boolean \| null` | No | — |
+| `whatsapp_configured` | `boolean \| null` | No | — |
+| `whatsapp_number` | `string \| null \| null` | No | — |
+| `imessage_enabled` | `boolean \| null` | No | — |
+| `contact_sharing_enabled` | `boolean \| null` | No | — |
+| `imessage_filter_mode` | `string \| null` | No | — |
+| `mail_filter_mode` | `string \| null` | No | — |
+| `phone_filter_mode` | `string \| null` | No | — |
+| `slack_filter_mode` | `string \| null` | No | — |
+| `slack_inbound_filter_mode` | `string \| null` | No | — |
+| `slack_outbound_filter_mode` | `string \| null` | No | — |
+| `mail_inbound_filter_mode` | `string \| null` | No | — |
+| `mail_outbound_filter_mode` | `string \| null` | No | — |
+| `phone_inbound_filter_mode` | `string \| null` | No | — |
+| `phone_outbound_filter_mode` | `string \| null` | No | — |
+| `email_address` | `string \| null \| null` | No | — |
+| `has_avatar` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `signing_key_configured` | `boolean \| null` | No | — |
+| `signing_key_created_at` | `string \| null \| null` | No | — |
+| `hosting_mode` | `string \| null` | No | — |
+| `mailbox` | `object \| null` | No | — |
+| `phone_number` | `object \| null` | No | — |
+| `imessage_number` | `object \| null` | No | — |
+| `tunnel` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="mailbox full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  email_address?: string | null,
+  status?: string | null,
+  sending_domain?: string | null,
+  filter_mode?: string | null,
+  inbound_filter_mode?: string | null,
+  outbound_filter_mode?: string | null,
+  agent_identity_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  storage_used_bytes?: number | null,
+  storage_limit_bytes?: number | null | null,
+  signature_html?: string | null | null,
+  signature_text?: string | null | null,
+  signature_enabled?: boolean | null,
+  filter_mode_change_notice?: {
+    new_filter_mode?: string | null,
+    redundant_rule_action?: string | null,
+    redundant_rule_count?: number | null
+  } | null | null,
+  unread_count?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  number?: string | null,
+  type?: string | null,
+  status?: string | null,
+  sms_status?: string | null,
+  sms_error_code?: string | null | null,
+  sms_error_detail?: string | null | null,
+  sms_ready_at?: string | null | null,
+  incoming_call_action?: string | null,
+  client_websocket_url?: string | null | null,
+  incoming_call_webhook_url?: string | null | null,
+  forwarding_target_type?: string | null | null,
+  forwarding_phone_number?: string | null | null,
+  forwarding_sip_uri?: string | null | null,
+  filter_mode?: string | null,
+  inbound_filter_mode?: string | null,
+  outbound_filter_mode?: string | null,
+  country?: string | null,
+  state?: string | null | null,
+  agent_identity_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  filter_mode_change_notice?: {
+    new_filter_mode?: string | null,
+    redundant_rule_action?: string | null,
+    redundant_rule_count?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="imessage_number full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  type?: string | null,
+  line_role?: string | null,
+  status?: string | null | null,
+  inbound_only?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tunnel full type">
+
+```text
+{
+  id?: string | null,
+  tunnel_name?: string | null,
+  agent_identity_id?: string | null | null,
+  tls_mode?: string | null,
+  status?: string | null,
+  public_host?: string | null,
+  zone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTunnel
+
+`identities.createTunnel`
+
+Creates the tunnel for an identity that has none (for example one created with `hosted: true`), named after its handle. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.createTunnel({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `tunnel_name` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null \| null` | No | Identifier of the identity associated with this tunnel, when available. |
+| `tls_mode` | `string \| null` | No | — |
+| `cert_pem` | `string \| null \| null` | No | — |
+| `cert_fingerprint_sha256` | `string \| null \| null` | No | — |
+| `cert_expires_at` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `last_connected_at` | `string \| null \| null` | No | — |
+| `last_connected_ip_addr` | `string \| null \| null` | No | Caller IP (leftmost X-Forwarded-For hop, falling back to the direct peer) recorded at the most recent /_system/hello. |
+| `last_disconnected_at` | `string \| null \| null` | No | Best-effort timestamp of the most recently observed transition from connected to disconnected. Null means no disconnect has been recorded. Use ``currently_connected`` for current liveness. |
+| `currently_connected` | `boolean \| null` | No | Live agent-connection state at read time: true if at least one agent connection is registered in Redis. Always resolved live on every tunnels endpoint — runtime state never appears as a stale placeholder. Identity payloads embed ``TunnelSummaryResponse`` instead, which carries no liveness. |
+| `public_host` | `string \| null` | No | Per-tunnel public hostname, e.g. ``my-agent.inkboxwire.com`` in production (non-production environments include the environment label in the tunnel zone, e.g. ``my-agent.beta.inkboxwire.com``). Use this for constructing the public URL the third party hits. |
+| `zone` | `string \| null` | No | Tunnel zone host, e.g. ``inkboxwire.com`` in production. Use this as the data-plane h2 endpoint — the agent connects to ``https://{zone}/_system/connect``, not to ``https://{public_host}/_system/connect``. |
+| `metadata` | `object \| null` | No | Customer-supplied free-form metadata, set via ``PATCH /tunnels/{id}`` with ``metadata={...}``. Returned as-is on read. Empty dict (``{}``) when unset or cleared. Capped at 4 KB serialized JSON; over-limit writes return 422. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`identities.delete`
+
+Deletes an identity with its mailbox and tunnel, revokes its scoped API keys and releases its phone number to the carrier. Cannot be undone; the handle stays reserved.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.identities.delete({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## disconnectImessageNumber
+
+`identities.disconnectImessageNumber`
+
+Detaches the dedicated iMessage number from an identity.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.identities.disconnectImessageNumber({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## domainAffiliation.get
+
+`identities.domainAffiliation.get`
+
+Returns the verified organization domain an identity is affiliated with, as shown to A2A peers, and the affiliation's validity.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.domainAffiliation.get({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_claim_id` | `string \| null \| null` | No | — |
+| `domain` | `string \| null \| null` | No | — |
+| `affiliation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affiliation full type">
+
+```text
+{
+  domain?: string | null,
+  verifier?: string | null,
+  last_success_at?: string | null,
+  valid_until?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## domainAffiliation.remove
+
+`identities.domainAffiliation.remove`
+
+Removes an identity's affiliation with a verified organization domain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.identities.domainAffiliation.remove({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## domainAffiliation.set
+
+`identities.domainAffiliation.set`
+
+Affiliates an identity with a verified organization domain claim (`domain_claim_id`) so A2A peers see it belongs to that domain's owner.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.domainAffiliation.set({ agent_handle: 'support-agent', domain_claim_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `domain_claim_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_claim_id` | `string \| null \| null` | No | — |
+| `domain` | `string \| null \| null` | No | — |
+| `affiliation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="affiliation full type">
+
+```text
+{
+  domain?: string | null,
+  verifier?: string | null,
+  last_success_at?: string | null,
+  valid_until?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`identities.get`
+
+Returns one identity with its linked mailbox, tunnel, phone number and iMessage line, plus its channel and filter settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.get({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `agent_handle` | `string \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `whatsapp_enabled` | `boolean \| null` | No | — |
+| `whatsapp_configured` | `boolean \| null` | No | — |
+| `whatsapp_number` | `string \| null \| null` | No | — |
+| `imessage_enabled` | `boolean \| null` | No | — |
+| `contact_sharing_enabled` | `boolean \| null` | No | — |
+| `imessage_filter_mode` | `string \| null` | No | — |
+| `mail_filter_mode` | `string \| null` | No | — |
+| `phone_filter_mode` | `string \| null` | No | — |
+| `slack_filter_mode` | `string \| null` | No | — |
+| `slack_inbound_filter_mode` | `string \| null` | No | — |
+| `slack_outbound_filter_mode` | `string \| null` | No | — |
+| `mail_inbound_filter_mode` | `string \| null` | No | — |
+| `mail_outbound_filter_mode` | `string \| null` | No | — |
+| `phone_inbound_filter_mode` | `string \| null` | No | — |
+| `phone_outbound_filter_mode` | `string \| null` | No | — |
+| `email_address` | `string \| null \| null` | No | — |
+| `has_avatar` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `signing_key_configured` | `boolean \| null` | No | — |
+| `signing_key_created_at` | `string \| null \| null` | No | — |
+| `hosting_mode` | `string \| null` | No | — |
+| `mailbox` | `object \| null` | No | — |
+| `phone_number` | `object \| null` | No | — |
+| `imessage_number` | `object \| null` | No | — |
+| `tunnel` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="mailbox full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  email_address?: string | null,
+  status?: string | null,
+  sending_domain?: string | null,
+  filter_mode?: string | null,
+  inbound_filter_mode?: string | null,
+  outbound_filter_mode?: string | null,
+  agent_identity_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  storage_used_bytes?: number | null,
+  storage_limit_bytes?: number | null | null,
+  signature_html?: string | null | null,
+  signature_text?: string | null | null,
+  signature_enabled?: boolean | null,
+  filter_mode_change_notice?: {
+    new_filter_mode?: string | null,
+    redundant_rule_action?: string | null,
+    redundant_rule_count?: number | null
+  } | null | null,
+  unread_count?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  number?: string | null,
+  type?: string | null,
+  status?: string | null,
+  sms_status?: string | null,
+  sms_error_code?: string | null | null,
+  sms_error_detail?: string | null | null,
+  sms_ready_at?: string | null | null,
+  incoming_call_action?: string | null,
+  client_websocket_url?: string | null | null,
+  incoming_call_webhook_url?: string | null | null,
+  forwarding_target_type?: string | null | null,
+  forwarding_phone_number?: string | null | null,
+  forwarding_sip_uri?: string | null | null,
+  filter_mode?: string | null,
+  inbound_filter_mode?: string | null,
+  outbound_filter_mode?: string | null,
+  country?: string | null,
+  state?: string | null | null,
+  agent_identity_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  filter_mode_change_notice?: {
+    new_filter_mode?: string | null,
+    redundant_rule_action?: string | null,
+    redundant_rule_count?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="imessage_number full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  type?: string | null,
+  line_role?: string | null,
+  status?: string | null | null,
+  inbound_only?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tunnel full type">
+
+```text
+{
+  id?: string | null,
+  tunnel_name?: string | null,
+  agent_identity_id?: string | null | null,
+  tls_mode?: string | null,
+  status?: string | null,
+  public_host?: string | null,
+  zone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannelStatus
+
+`identities.getChannelStatus`
+
+Returns which channels an identity can use right now: email and sending domain, phone, SMS and calling availability, iMessage and WhatsApp status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.getChannelStatus({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `sending_domain` | `object \| null` | No | — |
+| `phone` | `object \| null` | No | — |
+| `imessage` | `object \| null` | No | — |
+| `whatsapp` | `object \| null` | No | — |
+| `calling_available` | `boolean \| null` | No | — |
+| `sms_available` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  assigned?: boolean | null,
+  address?: string | null | null,
+  status?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sending_domain full type">
+
+```text
+{
+  kind?: string | null,
+  domain?: string | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  assigned?: boolean | null,
+  id?: string | null | null,
+  number?: string | null | null,
+  status?: string | null | null,
+  sms_status?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="imessage full type">
+
+```text
+{
+  enabled?: boolean | null,
+  dedicated_number?: string | null | null,
+  status?: string | null | null,
+  awaiting_inbound?: {
+    remote_number?: string | null,
+    connected_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="whatsapp full type">
+
+```text
+{
+  enabled?: boolean | null,
+  number?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrent
+
+`identities.getCurrent`
+
+Returns the identity the calling agent-scoped API key belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `agent_handle` | `string \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `whatsapp_enabled` | `boolean \| null` | No | — |
+| `whatsapp_configured` | `boolean \| null` | No | — |
+| `whatsapp_number` | `string \| null \| null` | No | — |
+| `imessage_enabled` | `boolean \| null` | No | — |
+| `contact_sharing_enabled` | `boolean \| null` | No | — |
+| `imessage_filter_mode` | `string \| null` | No | — |
+| `mail_filter_mode` | `string \| null` | No | — |
+| `phone_filter_mode` | `string \| null` | No | — |
+| `slack_filter_mode` | `string \| null` | No | — |
+| `slack_inbound_filter_mode` | `string \| null` | No | — |
+| `slack_outbound_filter_mode` | `string \| null` | No | — |
+| `mail_inbound_filter_mode` | `string \| null` | No | — |
+| `mail_outbound_filter_mode` | `string \| null` | No | — |
+| `phone_inbound_filter_mode` | `string \| null` | No | — |
+| `phone_outbound_filter_mode` | `string \| null` | No | — |
+| `email_address` | `string \| null \| null` | No | — |
+| `has_avatar` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `signing_key_configured` | `boolean \| null` | No | — |
+| `signing_key_created_at` | `string \| null \| null` | No | — |
+| `hosting_mode` | `string \| null` | No | — |
+| `mailbox` | `object \| null` | No | — |
+| `phone_number` | `object \| null` | No | — |
+| `imessage_number` | `object \| null` | No | — |
+| `tunnel` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="mailbox full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  email_address?: string | null,
+  status?: string | null,
+  sending_domain?: string | null,
+  filter_mode?: string | null,
+  inbound_filter_mode?: string | null,
+  outbound_filter_mode?: string | null,
+  agent_identity_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  storage_used_bytes?: number | null,
+  storage_limit_bytes?: number | null | null,
+  signature_html?: string | null | null,
+  signature_text?: string | null | null,
+  signature_enabled?: boolean | null,
+  filter_mode_change_notice?: {
+    new_filter_mode?: string | null,
+    redundant_rule_action?: string | null,
+    redundant_rule_count?: number | null
+  } | null | null,
+  unread_count?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  number?: string | null,
+  type?: string | null,
+  status?: string | null,
+  sms_status?: string | null,
+  sms_error_code?: string | null | null,
+  sms_error_detail?: string | null | null,
+  sms_ready_at?: string | null | null,
+  incoming_call_action?: string | null,
+  client_websocket_url?: string | null | null,
+  incoming_call_webhook_url?: string | null | null,
+  forwarding_target_type?: string | null | null,
+  forwarding_phone_number?: string | null | null,
+  forwarding_sip_uri?: string | null | null,
+  filter_mode?: string | null,
+  inbound_filter_mode?: string | null,
+  outbound_filter_mode?: string | null,
+  country?: string | null,
+  state?: string | null | null,
+  agent_identity_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  filter_mode_change_notice?: {
+    new_filter_mode?: string | null,
+    redundant_rule_action?: string | null,
+    redundant_rule_count?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="imessage_number full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  type?: string | null,
+  line_role?: string | null,
+  status?: string | null | null,
+  inbound_only?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tunnel full type">
+
+```text
+{
+  id?: string | null,
+  tunnel_name?: string | null,
+  agent_identity_id?: string | null | null,
+  tls_mode?: string | null,
+  status?: string | null,
+  public_host?: string | null,
+  zone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`identities.list`
+
+Lists all identities in the organization, newest first, each with its mailbox, tunnel, phone number and iMessage line.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  organization_id?: string | null,
+  agent_handle?: string | null,
+  display_name?: string | null | null,
+  description?: string | null | null,
+  status?: string | null,
+  whatsapp_enabled?: boolean | null,
+  whatsapp_configured?: boolean | null,
+  whatsapp_number?: string | null | null,
+  imessage_enabled?: boolean | null,
+  contact_sharing_enabled?: boolean | null,
+  imessage_filter_mode?: string | null,
+  mail_filter_mode?: string | null,
+  phone_filter_mode?: string | null,
+  slack_filter_mode?: string | null,
+  slack_inbound_filter_mode?: string | null,
+  slack_outbound_filter_mode?: string | null,
+  mail_inbound_filter_mode?: string | null,
+  mail_outbound_filter_mode?: string | null,
+  phone_inbound_filter_mode?: string | null,
+  phone_outbound_filter_mode?: string | null,
+  email_address?: string | null | null,
+  has_avatar?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  signing_key_configured?: boolean | null,
+  signing_key_created_at?: string | null | null,
+  hosting_mode?: string | null,
+  mailbox?: {
+    notices?: {
+      code?: string | null,
+      level?: string | null,
+      message?: string | null
+    }[] | null | null,
+    id?: string | null,
+    email_address?: string | null,
+    status?: string | null,
+    sending_domain?: string | null,
+    filter_mode?: string | null,
+    inbound_filter_mode?: string | null,
+    outbound_filter_mode?: string | null,
+    agent_identity_id?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    storage_used_bytes?: number | null,
+    storage_limit_bytes?: number | null | null,
+    signature_html?: string | null | null,
+    signature_text?: string | null | null,
+    signature_enabled?: boolean | null,
+    filter_mode_change_notice?: {
+      new_filter_mode?: string | null,
+      redundant_rule_action?: string | null,
+      redundant_rule_count?: number | null
+    } | null | null,
+    unread_count?: number | null | null
+  } | null | null,
+  phone_number?: {
+    notices?: {
+      code?: string | null,
+      level?: string | null,
+      message?: string | null
+    }[] | null | null,
+    id?: string | null,
+    number?: string | null,
+    type?: string | null,
+    status?: string | null,
+    sms_status?: string | null,
+    sms_error_code?: string | null | null,
+    sms_error_detail?: string | null | null,
+    sms_ready_at?: string | null | null,
+    incoming_call_action?: string | null,
+    client_websocket_url?: string | null | null,
+    incoming_call_webhook_url?: string | null | null,
+    forwarding_target_type?: string | null | null,
+    forwarding_phone_number?: string | null | null,
+    forwarding_sip_uri?: string | null | null,
+    filter_mode?: string | null,
+    inbound_filter_mode?: string | null,
+    outbound_filter_mode?: string | null,
+    country?: string | null,
+    state?: string | null | null,
+    agent_identity_id?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    filter_mode_change_notice?: {
+      new_filter_mode?: string | null,
+      redundant_rule_action?: string | null,
+      redundant_rule_count?: number | null
+    } | null | null
+  } | null | null,
+  imessage_number?: {
+    id?: string | null,
+    number?: string | null,
+    type?: string | null,
+    line_role?: string | null,
+    status?: string | null | null,
+    inbound_only?: boolean | null
+  } | null | null,
+  tunnel?: {
+    id?: string | null,
+    tunnel_name?: string | null,
+    agent_identity_id?: string | null | null,
+    tls_mode?: string | null,
+    status?: string | null,
+    public_host?: string | null,
+    zone?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactCommunicationPolicies
+
+`identities.listContactCommunicationPolicies`
+
+Lists an identity's per-contact communication policies (which contact addresses it may use) with paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.listContactCommunicationPolicies({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  identity_id?: string | null,
+  contact?: {
+    id?: string | null,
+    organization_id?: string | null,
+    preferred_name?: string | null | null,
+    name_prefix?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    name_suffix?: string | null | null,
+    company_name?: string | null | null,
+    job_title?: string | null | null,
+    birthday?: string | null | null,
+    notes?: string | null | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    slack_accounts?: {
+      workspace_id?: string | null,
+      user_id?: string | null,
+      workspace_name?: string | null | null
+    }[] | null,
+    websites?: {
+      url?: string | null,
+      label?: string | null | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      label?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal?: string | null | null,
+      country?: string | null | null,
+      label?: string | null | null
+    }[] | null,
+    custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    creation_source?: string | null,
+    review_status?: string | null,
+    reviewed_at?: string | null | null,
+    reviewed_by?: string | null | null,
+    preferred_name_source?: string | null,
+    preferred_name_locked_at?: string | null | null,
+    created_by_identity_id?: string | null | null,
+    merged_into_contact_id?: string | null | null,
+    is_auto_created?: boolean | null,
+    is_confirmed?: boolean | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    access?: {
+      id?: string | null,
+      contact_id?: string | null,
+      identity_id?: string | null | null,
+      created_at?: string | null
+    }[] | null,
+    memory_count?: number | null,
+    latest_memory?: {
+      id?: string | null,
+      content?: string | null,
+      updated_at?: string | null
+    } | null | null
+  } | null | null,
+  email?: boolean | null,
+  phone?: boolean | null,
+  inbound_email?: boolean | null,
+  outbound_email?: boolean | null,
+  inbound_phone?: boolean | null,
+  outbound_phone?: boolean | null,
+  full_profile?: boolean | null,
+  visibility?: {
+    profile?: boolean | null,
+    memories?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mailContactRules.create
+
+`identities.mailContactRules.create`
+
+Creates an email allow or block rule (`action`) for an identity matching an exact address or domain (`match_type`, `match_target`), optionally per `direction`. Admin API key only.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.mailContactRules.create({
+	agent_handle: 'support-agent',
+	action: 'allow',
+	match_type: 'exact_email',
+	match_target: 'example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `direction` | `inbound \| outbound \| both` | No | — |
+| `action` | `allow \| block` | Yes | — |
+| `match_type` | `exact_email \| domain` | Yes | — |
+| `match_target` | `string` | Yes | What the rule matches against. For EXACT_EMAIL: a full email address (stored lowercased). For DOMAIN: a bare domain like 'gmail.com'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mailContactRules.delete
+
+`identities.mailContactRules.delete`
+
+Deletes an email contact rule from an identity. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.identities.mailContactRules.delete({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## mailContactRules.get
+
+`identities.mailContactRules.get`
+
+Returns one email allow or block rule of an identity by `rule_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.mailContactRules.get({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mailContactRules.list
+
+`identities.mailContactRules.list`
+
+Lists an identity's email allow and block rules, newest first, filterable by `action`, `match_type` and `direction`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.mailContactRules.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `action` | `allow \| block \| null` | No | Filter by allow or block. |
+| `match_type` | `exact_email \| domain \| null` | No | Filter by exact_email or domain. |
+| `direction` | `inbound \| outbound \| both \| null` | No | Filter by applicable direction; both selects only bidirectional rules. |
+| `limit` | `number` | No | Max rules to return. |
+| `offset` | `number` | No | Number of rules to skip. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    organization_id?: string | null,
+    preferred_name?: string | null | null,
+    name_prefix?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    name_suffix?: string | null | null,
+    company_name?: string | null | null,
+    job_title?: string | null | null,
+    birthday?: string | null | null,
+    notes?: string | null | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    slack_accounts?: {
+      workspace_id?: string | null,
+      user_id?: string | null,
+      workspace_name?: string | null | null
+    }[] | null,
+    websites?: {
+      url?: string | null,
+      label?: string | null | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      label?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal?: string | null | null,
+      country?: string | null | null,
+      label?: string | null | null
+    }[] | null,
+    custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    creation_source?: string | null,
+    review_status?: string | null,
+    reviewed_at?: string | null | null,
+    reviewed_by?: string | null | null,
+    preferred_name_source?: string | null,
+    preferred_name_locked_at?: string | null | null,
+    created_by_identity_id?: string | null | null,
+    merged_into_contact_id?: string | null | null,
+    is_auto_created?: boolean | null,
+    is_confirmed?: boolean | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    access?: {
+      id?: string | null,
+      contact_id?: string | null,
+      identity_id?: string | null | null,
+      created_at?: string | null
+    }[] | null
+  } | null | null,
+  id?: string | null,
+  agent_identity_id?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  match_type?: string | null,
+  match_target?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mailContactRules.update
+
+`identities.mailContactRules.update`
+
+Changes an email contact rule's `action` or `direction`, or edits one side with `apply_to`. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.mailContactRules.update({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `action` | `allow \| block \| null` | No | — |
+| `direction` | `inbound \| outbound \| both \| null` | No | — |
+| `apply_to` | `inbound \| outbound \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## phoneContactRules.create
+
+`identities.phoneContactRules.create`
+
+Creates a phone allow or block rule for an E.164 number (`match_target`) covering an identity's SMS, calls, iMessage and WhatsApp, optionally per `direction`. Admin API key only.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.phoneContactRules.create({
+	agent_handle: 'support-agent',
+	action: 'block',
+	match_type: 'exact_number',
+	match_target: '+14155550123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `direction` | `inbound \| outbound \| both` | No | — |
+| `action` | `allow \| block` | Yes | — |
+| `match_type` | `exact_number` | No | — |
+| `match_target` | `string` | Yes | Phone number to match, in E.164 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## phoneContactRules.delete
+
+`identities.phoneContactRules.delete`
+
+Deletes a phone contact rule from an identity. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.identities.phoneContactRules.delete({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## phoneContactRules.get
+
+`identities.phoneContactRules.get`
+
+Returns one phone allow or block rule of an identity by `rule_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.phoneContactRules.get({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## phoneContactRules.list
+
+`identities.phoneContactRules.list`
+
+Lists an identity's phone allow and block rules, newest first, filterable by `action`, `match_type` and `direction`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.phoneContactRules.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `action` | `allow \| block \| null` | No | Filter by allow or block. |
+| `match_type` | `exact_number \| null` | No | Filter by match type (only 'exact_number' in v1). |
+| `direction` | `inbound \| outbound \| both \| null` | No | Filter by applicable direction; both selects only bidirectional rules. |
+| `limit` | `number` | No | Max rules to return. |
+| `offset` | `number` | No | Number of rules to skip. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    organization_id?: string | null,
+    preferred_name?: string | null | null,
+    name_prefix?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    name_suffix?: string | null | null,
+    company_name?: string | null | null,
+    job_title?: string | null | null,
+    birthday?: string | null | null,
+    notes?: string | null | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    slack_accounts?: {
+      workspace_id?: string | null,
+      user_id?: string | null,
+      workspace_name?: string | null | null
+    }[] | null,
+    websites?: {
+      url?: string | null,
+      label?: string | null | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      label?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal?: string | null | null,
+      country?: string | null | null,
+      label?: string | null | null
+    }[] | null,
+    custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    creation_source?: string | null,
+    review_status?: string | null,
+    reviewed_at?: string | null | null,
+    reviewed_by?: string | null | null,
+    preferred_name_source?: string | null,
+    preferred_name_locked_at?: string | null | null,
+    created_by_identity_id?: string | null | null,
+    merged_into_contact_id?: string | null | null,
+    is_auto_created?: boolean | null,
+    is_confirmed?: boolean | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    access?: {
+      id?: string | null,
+      contact_id?: string | null,
+      identity_id?: string | null | null,
+      created_at?: string | null
+    }[] | null
+  } | null | null,
+  id?: string | null,
+  agent_identity_id?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  match_type?: string | null,
+  match_target?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## phoneContactRules.update
+
+`identities.phoneContactRules.update`
+
+Changes a phone contact rule's `action` or `direction`, or edits one side with `apply_to`; the number cannot change. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.phoneContactRules.update({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `action` | `allow \| block \| null` | No | — |
+| `direction` | `inbound \| outbound \| both \| null` | No | — |
+| `apply_to` | `inbound \| outbound \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releasePhoneNumber
+
+`identities.releasePhoneNumber`
+
+Releases an identity's phone number back to the carrier; it is removed from your account and cannot be reassigned. The identity stays active.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.identities.releasePhoneNumber({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## signingKey.createOrRotate
+
+`identities.signingKey.createOrRotate`
+
+Creates the identity's webhook signing key, or replaces the existing one so payloads are signed with the new key. The key is returned only once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.identities.signingKey.createOrRotate({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_key` | `string \| null` | No | Plaintext signing key (shown once — store it securely) |
+| `created_at` | `string \| null` | No | When the key was created (or rotated) |
+
+
+
+---
+
+## signingKey.getStatus
+
+`identities.signingKey.getStatus`
+
+Reports whether an identity has a webhook signing key configured and when it was created, without returning the secret.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.signingKey.getStatus({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configured` | `boolean \| null` | No | Whether the caller's organization has a signing key configured |
+| `created_at` | `string \| null \| null` | No | When the key was created (or last rotated), if configured |
+
+
+
+---
+
+## slackContactRules.create
+
+`identities.slackContactRules.create`
+
+Creates a Slack allow or block rule for an identity matching one Slack user or a whole workspace (`match_type`, `match_target`), optionally per `direction`. Admin API key only.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.slackContactRules.create({
+	agent_handle: 'support-agent',
+	action: 'allow',
+	match_type: 'exact_user',
+	match_target: 'example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `direction` | `inbound \| outbound \| both` | No | — |
+| `action` | `allow \| block` | Yes | — |
+| `match_type` | `exact_user \| workspace` | Yes | — |
+| `match_target` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## slackContactRules.delete
+
+`identities.slackContactRules.delete`
+
+Deletes a Slack contact rule from an identity. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.identities.slackContactRules.delete({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## slackContactRules.get
+
+`identities.slackContactRules.get`
+
+Returns one Slack allow or block rule of an identity by `rule_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.slackContactRules.get({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## slackContactRules.list
+
+`identities.slackContactRules.list`
+
+Lists an identity's Slack allow and block rules, filterable by `action`, `match_type` (exact_user or workspace) and `direction`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.identities.slackContactRules.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `action` | `allow \| block \| null` | No | Filter by allow or block. |
+| `match_type` | `exact_user \| workspace \| null` | No | Filter by exact_user or workspace. |
+| `direction` | `inbound \| outbound \| both \| null` | No | Filter by applicable direction; both selects only bidirectional rules. |
+| `limit` | `number` | No | Max rules to return. |
+| `offset` | `number` | No | Number of rules to skip. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    organization_id?: string | null,
+    preferred_name?: string | null | null,
+    name_prefix?: string | null | null,
+    given_name?: string | null | null,
+    middle_name?: string | null | null,
+    family_name?: string | null | null,
+    name_suffix?: string | null | null,
+    company_name?: string | null | null,
+    job_title?: string | null | null,
+    birthday?: string | null | null,
+    notes?: string | null | null,
+    emails?: {
+      value?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    phones?: {
+      value_e164?: string | null,
+      label?: string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    slack_accounts?: {
+      workspace_id?: string | null,
+      user_id?: string | null,
+      workspace_name?: string | null | null
+    }[] | null,
+    websites?: {
+      url?: string | null,
+      label?: string | null | null
+    }[] | null,
+    dates?: {
+      date?: string | null,
+      label?: string | null
+    }[] | null,
+    addresses?: {
+      street?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal?: string | null | null,
+      country?: string | null | null,
+      label?: string | null | null
+    }[] | null,
+    custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    creation_source?: string | null,
+    review_status?: string | null,
+    reviewed_at?: string | null | null,
+    reviewed_by?: string | null | null,
+    preferred_name_source?: string | null,
+    preferred_name_locked_at?: string | null | null,
+    created_by_identity_id?: string | null | null,
+    merged_into_contact_id?: string | null | null,
+    is_auto_created?: boolean | null,
+    is_confirmed?: boolean | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    access?: {
+      id?: string | null,
+      contact_id?: string | null,
+      identity_id?: string | null | null,
+      created_at?: string | null
+    }[] | null
+  } | null | null,
+  id?: string | null,
+  agent_identity_id?: string | null,
+  action?: string | null,
+  match_type?: string | null,
+  match_target?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## slackContactRules.update
+
+`identities.slackContactRules.update`
+
+Changes a Slack contact rule's `action` or `direction`, or edits one side with `apply_to`. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.identities.slackContactRules.update({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `action` | `allow \| block \| null` | No | — |
+| `direction` | `inbound \| outbound \| both \| null` | No | — |
+| `apply_to` | `inbound \| outbound \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  preferred_name?: string | null | null,
+  name_prefix?: string | null | null,
+  given_name?: string | null | null,
+  middle_name?: string | null | null,
+  family_name?: string | null | null,
+  name_suffix?: string | null | null,
+  company_name?: string | null | null,
+  job_title?: string | null | null,
+  birthday?: string | null | null,
+  notes?: string | null | null,
+  emails?: {
+    value?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phones?: {
+    value_e164?: string | null,
+    label?: string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  slack_accounts?: {
+    workspace_id?: string | null,
+    user_id?: string | null,
+    workspace_name?: string | null | null
+  }[] | null,
+  websites?: {
+    url?: string | null,
+    label?: string | null | null
+  }[] | null,
+  dates?: {
+    date?: string | null,
+    label?: string | null
+  }[] | null,
+  addresses?: {
+    street?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal?: string | null | null,
+    country?: string | null | null,
+    label?: string | null | null
+  }[] | null,
+  custom_fields?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  creation_source?: string | null,
+  review_status?: string | null,
+  reviewed_at?: string | null | null,
+  reviewed_by?: string | null | null,
+  preferred_name_source?: string | null,
+  preferred_name_locked_at?: string | null | null,
+  created_by_identity_id?: string | null | null,
+  merged_into_contact_id?: string | null | null,
+  is_auto_created?: boolean | null,
+  is_confirmed?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  access?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identity_id?: string | null | null,
+    created_at?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`identities.update`
+
+Updates an identity's display name, description, iMessage and WhatsApp reachability, attached iMessage line, and whitelist/blacklist filter modes per channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.identities.update({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `display_name` | `string \| null` | No | New human-readable display name for the identity. Omit to leave unchanged; send null to clear. |
+| `description` | `string \| null` | No | New free-form description of what the identity is. Omit to leave unchanged; send null to clear. |
+| `imessage_enabled` | `boolean \| null` | No | Whether this identity can be reached through the shared iMessage service. Omit to leave unchanged. |
+| `whatsapp_enabled` | `boolean \| null` | No | Whether this identity can be reached through WhatsApp shared numbers and routers. Omit to leave unchanged. |
+| `contact_sharing_enabled` | `boolean \| null` | No | Whether an attached dedicated iMessage line automatically shares this identity's name and optional avatar. Omit to leave unchanged. |
+| `imessage_number_id` | `string \| null` | No | Dedicated iMessage number to attach. Send a number UUID to attach or atomically swap from the current dedicated number, null to move to the shared service, or omit to leave unchanged. Available to admin-scoped API keys and JWT callers. |
+| `claim_imessage_number` | `true \| null` | No | Claim and attach a dedicated iMessage line. Omit to avoid provisioning. Requires an Idempotency-Key header when supplied. |
+| `imessage_filter_mode` | `whitelist \| blacklist \| null` | No | Alias of phone_filter_mode for the shared SMS, calls, and iMessage list. Manage with admin credentials or through the Console; omit to leave unchanged. |
+| `mail_filter_mode` | `whitelist \| blacklist \| null` | No | Whitelist/blacklist mode for this identity's mail contact rules. Manage with admin credentials or through the Console; omit to leave unchanged. |
+| `phone_filter_mode` | `whitelist \| blacklist \| null` | No | Whitelist/blacklist mode for this identity's SMS, calls, and iMessage list. Manage with admin credentials or through the Console; omit to leave unchanged. |
+| `slack_filter_mode` | `whitelist \| blacklist \| null` | No | Shared Slack whitelist or blacklist mode; resets directional overrides. |
+| `slack_inbound_filter_mode` | `whitelist \| blacklist \| null` | No | Slack inbound whitelist or blacklist mode. |
+| `slack_outbound_filter_mode` | `whitelist \| blacklist \| null` | No | Slack outbound whitelist or blacklist mode. |
+| `mail_inbound_filter_mode` | `whitelist \| blacklist \| null` | No | Email receiving mode. Omit to leave unchanged; null is not accepted. |
+| `mail_outbound_filter_mode` | `whitelist \| blacklist \| null` | No | Email sending mode. Omit to leave unchanged; null is not accepted. |
+| `phone_inbound_filter_mode` | `whitelist \| blacklist \| null` | No | Receiving mode for calls, SMS and iMessage. Omit to leave unchanged; null is not accepted. |
+| `phone_outbound_filter_mode` | `whitelist \| blacklist \| null` | No | Sending mode for calls, SMS and iMessage. Omit to leave unchanged; null is not accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notices` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `agent_handle` | `string \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `whatsapp_enabled` | `boolean \| null` | No | — |
+| `whatsapp_configured` | `boolean \| null` | No | — |
+| `whatsapp_number` | `string \| null \| null` | No | — |
+| `imessage_enabled` | `boolean \| null` | No | — |
+| `contact_sharing_enabled` | `boolean \| null` | No | — |
+| `imessage_filter_mode` | `string \| null` | No | — |
+| `mail_filter_mode` | `string \| null` | No | — |
+| `phone_filter_mode` | `string \| null` | No | — |
+| `slack_filter_mode` | `string \| null` | No | — |
+| `slack_inbound_filter_mode` | `string \| null` | No | — |
+| `slack_outbound_filter_mode` | `string \| null` | No | — |
+| `mail_inbound_filter_mode` | `string \| null` | No | — |
+| `mail_outbound_filter_mode` | `string \| null` | No | — |
+| `phone_inbound_filter_mode` | `string \| null` | No | — |
+| `phone_outbound_filter_mode` | `string \| null` | No | — |
+| `email_address` | `string \| null \| null` | No | — |
+| `has_avatar` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `signing_key_configured` | `boolean \| null` | No | — |
+| `signing_key_created_at` | `string \| null \| null` | No | — |
+| `hosting_mode` | `string \| null` | No | — |
+| `mailbox` | `object \| null` | No | — |
+| `phone_number` | `object \| null` | No | — |
+| `imessage_number` | `object \| null` | No | — |
+| `tunnel` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notices full type">
+
+```text
+{
+  code?: string | null,
+  level?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="mailbox full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  email_address?: string | null,
+  status?: string | null,
+  sending_domain?: string | null,
+  filter_mode?: string | null,
+  inbound_filter_mode?: string | null,
+  outbound_filter_mode?: string | null,
+  agent_identity_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  storage_used_bytes?: number | null,
+  storage_limit_bytes?: number | null | null,
+  signature_html?: string | null | null,
+  signature_text?: string | null | null,
+  signature_enabled?: boolean | null,
+  filter_mode_change_notice?: {
+    new_filter_mode?: string | null,
+    redundant_rule_action?: string | null,
+    redundant_rule_count?: number | null
+  } | null | null,
+  unread_count?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="phone_number full type">
+
+```text
+{
+  notices?: {
+    code?: string | null,
+    level?: string | null,
+    message?: string | null
+  }[] | null | null,
+  id?: string | null,
+  number?: string | null,
+  type?: string | null,
+  status?: string | null,
+  sms_status?: string | null,
+  sms_error_code?: string | null | null,
+  sms_error_detail?: string | null | null,
+  sms_ready_at?: string | null | null,
+  incoming_call_action?: string | null,
+  client_websocket_url?: string | null | null,
+  incoming_call_webhook_url?: string | null | null,
+  forwarding_target_type?: string | null | null,
+  forwarding_phone_number?: string | null | null,
+  forwarding_sip_uri?: string | null | null,
+  filter_mode?: string | null,
+  inbound_filter_mode?: string | null,
+  outbound_filter_mode?: string | null,
+  country?: string | null,
+  state?: string | null | null,
+  agent_identity_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  filter_mode_change_notice?: {
+    new_filter_mode?: string | null,
+    redundant_rule_action?: string | null,
+    redundant_rule_count?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="imessage_number full type">
+
+```text
+{
+  id?: string | null,
+  number?: string | null,
+  type?: string | null,
+  line_role?: string | null,
+  status?: string | null | null,
+  inbound_only?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tunnel full type">
+
+```text
+{
+  id?: string | null,
+  tunnel_name?: string | null,
+  agent_identity_id?: string | null | null,
+  tls_mode?: string | null,
+  status?: string | null,
+  public_host?: string | null,
+  zone?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

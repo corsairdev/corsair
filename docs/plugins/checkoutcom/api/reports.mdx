@@ -1,0 +1,214 @@
+---
+title: "Checkout.com API: Reports"
+sidebarTitle: "Reports"
+description: "Checkout.com API reference for Reports: 3 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reports.get`
+
+Use this endpoint to retrieve a specific report using its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.reports.get({ id: 'rpt_lmmldzousk7etoqijqundqexa4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the report to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The report ID. |
+| `created_on` | `string \| null` | No | The date and time the report was created. |
+| `last_modified_on` | `string \| null` | No | The date the report was last modified. |
+| `type` | `string \| null` | No | The report type. |
+| `description` | `string \| null` | No | The report description. |
+| `account` | `object \| null` | No | The client and entity details. |
+| `tags` | `string[] \| null` | No | The list of tags for filtering. |
+| `from` | `string \| null` | No | The reporting period's start date and time. |
+| `to` | `string \| null` | No | The reporting period's end date and time. |
+| `files` | `object[] \| null` | No | The list of files included in the report. |
+| `_links` | `object \| null` | No | The links object. |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  client_id?: string | null,
+  entity_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  format?: string | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFile
+
+`reports.getFile`
+
+Use this endpoint to retrieve a specific file from a given report using their respective IDs. Downloads the report file (the API redirects to its download location) and returns the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.reports.getFile({ id: 'rpt_lmmldzousk7etoqijqundqexa4', fileId: 'file_7ysmgfkj4ipunduud22uf73iey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the report that the file belongs to. |
+| `fileId` | `string` | Yes | The ID of the file to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`reports.list`
+
+Returns the list of reports and their details.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_after` | `string` | No | Filters reports to those created on or after the specified timestamp, in UTC. Format – ISO 8601 code |
+| `created_before` | `string` | No | Filters reports to those created before the specified timestamp, in UTC. Format – ISO 8601 code |
+| `entity_id` | `string` | No | Filters reports to those created for the specified entity. Sub-entity IDs are not supported. |
+| `limit` | `number` | No | The number of results you want to include per page. For example, if there are 50 results and you set limit=10, you receive 5 pages each containing 10 results. |
+| `pagination_token` | `string` | No | A token used to paginate multiple pages of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total number of reports on the current page. |
+| `limit` | `number \| null` | No | The maximum number of results included per page. |
+| `data` | `object[] \| null` | No | The list of reports from the current page. |
+| `_links` | `object \| null` | No | The links object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_on?: string | null,
+  last_modified_on?: string | null,
+  type?: string | null,
+  description?: string | null,
+  account?: {
+    client_id?: string | null,
+    entity_id?: string | null
+  } | null,
+  tags?: string[] | null,
+  from?: string | null,
+  to?: string | null,
+  files?: {
+    id?: string | null,
+    filename?: string | null,
+    format?: string | null,
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null
+  }[] | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

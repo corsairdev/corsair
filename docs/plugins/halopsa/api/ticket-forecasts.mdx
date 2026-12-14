@@ -1,0 +1,112 @@
+---
+title: "HaloPSA API: Ticket Forecasts"
+sidebarTitle: "Ticket Forecasts"
+description: "HaloPSA API reference for Ticket Forecasts: 2 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`ticketForecasts.createOrUpdate`
+
+Create or update ticket time forecast records (FaultsForecasting). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules). Fields include agent_id, ticket_id, date, hours.
+
+**Risk:** `write`
+
+```ts
+await corsair.halopsa.api.ticketForecasts.createOrUpdate({
+	records: [{ ticket_id: 2155, agent_id: 4, date: '2026-12-08T09:00:00Z' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number,
+  agent_id?: number | null,
+  ticket_id?: number | null,
+  date?: string | null,
+  hours?: number | null,
+  _warning?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  agent_id?: number | null | null,
+  ticket_id?: number | null | null,
+  date?: string | null | null,
+  hours?: number | null | null,
+  _warning?: string | null | null
+} | {
+  id?: number | null,
+  agent_id?: number | null | null,
+  ticket_id?: number | null | null,
+  date?: string | null | null,
+  hours?: number | null | null,
+  _warning?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`ticketForecasts.get`
+
+Get one ticket time forecast record (FaultsForecasting) by id. Fields include agent_id, ticket_id, date, hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.ticketForecasts.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `includedetails` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `agent_id` | `number \| null \| null` | No | — |
+| `ticket_id` | `number \| null \| null` | No | — |
+| `date` | `string \| null \| null` | No | — |
+| `hours` | `number \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+
+
+
+---
+

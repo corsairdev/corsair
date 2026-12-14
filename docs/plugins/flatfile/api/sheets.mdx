@@ -1,0 +1,2971 @@
+---
+title: "Flatfile API: Sheets"
+sidebarTitle: "Sheets"
+description: "Flatfile API reference for Sheets: 5 `flatfile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Flatfile API reference](/plugins/flatfile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## counts
+
+`sheets.counts`
+
+Returns counts of records from a sheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.flatfile.api.sheets.counts({ sheetId: 'us_sh_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `string` | Yes | Sheet ID |
+| `versionId` | `string` | No | Returns records that were changed in that version and only those records. |
+| `sinceVersionId` | `string` | No | Version ID |
+| `commitId` | `string` | No | Commit ID |
+| `sinceCommitId` | `string` | No | Commit ID |
+| `filter` | `valid \| error \| all \| none` | No | Options to filter records |
+| `filterField` | `string` | No | Use this to narrow the valid/error filter results to a specific field |
+| `searchValue` | `string` | No | Search for the given value, returning matching rows. For exact matches, wrap the value in double quotes ("Bob"). To search for null values, send empty double quotes ("") |
+| `searchField` | `string` | No | Use this to narrow the searchValue results to a specific field |
+| `byField` | `boolean` | No | If true, the counts for each field will also be returned |
+| `q` | `string` | No | An FFQL query used to filter the result set to be counted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  data?: {
+    counts?: {
+      total?: number | null,
+      valid?: number | null,
+      error?: number | null,
+      errorsByField?: Record<string, number> | null,
+      byField?: Record<string, {
+        total?: number | null,
+        valid?: number | null,
+        error?: number | null,
+        empty?: number | null
+      }> | null
+    } | null,
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`sheets.delete`
+
+Deletes a specific sheet from a workbook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.sheets.delete({ sheetId: 'us_sh_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `string` | Yes | Sheet ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  data?: {
+    success?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`sheets.get`
+
+Returns a sheet in a workbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.flatfile.api.sheets.get({ sheetId: 'us_sh_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `string` | Yes | Sheet ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  data?: {
+    id?: string | null,
+    workbookId?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    config?: {
+      name?: string | null,
+      description?: string | null,
+      slug?: string | null,
+      readonly?: boolean | null,
+      allowAdditionalFields?: boolean | null,
+      mappingConfidenceThreshold?: number | null,
+      access?: string[] | null,
+      fields?: (
+        {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          config?: {
+            size?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          isArray?: boolean | null,
+          config?: {
+            decimalPlaces?: number | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          config?: {
+            allowIndeterminate?: boolean | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          isArray?: boolean | null,
+          multi?: boolean | null,
+          config?: {
+            allowCustom?: boolean | null,
+            options?: {
+              label?: string | null,
+              description?: string | null,
+              color?: string | null,
+              icon?: string | null,
+              meta?: Record<string, any> | null,
+              value?: any | null,
+              alternativeNames?: string[] | null,
+              ordinal?: number | null
+            }[] | null,
+            sortBy?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          isArray?: boolean | null,
+          config?: {
+            ref?: string | null,
+            key?: string | null,
+            filter?: {
+              refField?: string | null,
+              recordField?: string | null
+            } | null,
+            relationship?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+… 405 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`sheets.list`
+
+Returns sheets in a workbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.flatfile.api.sheets.list({ workbookId: 'us_wb_YOUR_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | Workbook ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  data?: {
+    id?: string | null,
+    workbookId?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    config?: {
+      name?: string | null,
+      description?: string | null,
+      slug?: string | null,
+      readonly?: boolean | null,
+      allowAdditionalFields?: boolean | null,
+      mappingConfidenceThreshold?: number | null,
+      access?: string[] | null,
+      fields?: (
+        {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          config?: {
+            size?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          isArray?: boolean | null,
+          config?: {
+            decimalPlaces?: number | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          config?: {
+            allowIndeterminate?: boolean | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          isArray?: boolean | null,
+          multi?: boolean | null,
+          config?: {
+            allowCustom?: boolean | null,
+            options?: {
+              label?: string | null,
+              description?: string | null,
+              color?: string | null,
+              icon?: string | null,
+              meta?: Record<string, any> | null,
+              value?: any | null,
+              alternativeNames?: string[] | null,
+              ordinal?: number | null
+            }[] | null,
+            sortBy?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          isArray?: boolean | null,
+          config?: {
+            ref?: string | null,
+            key?: string | null,
+            filter?: {
+              refField?: string | null,
+              recordField?: string | null
+            } | null,
+            relationship?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+… 405 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`sheets.update`
+
+Update a sheet in the connected Flatfile environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flatfile.api.sheets.update({ sheetId: 'us_sh_YOUR_ID', name: 'Customers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `string` | Yes | Sheet ID |
+| `name` | `string` | No | The name of the Sheet. |
+| `slug` | `string` | No | The slug of the Sheet. |
+| `metadata` | `any` | No | Useful for any contextual metadata regarding the sheet. Store any valid json |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: JsonValue
+} | {
+  data?: {
+    id?: string | null,
+    workbookId?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    config?: {
+      name?: string | null,
+      description?: string | null,
+      slug?: string | null,
+      readonly?: boolean | null,
+      allowAdditionalFields?: boolean | null,
+      mappingConfidenceThreshold?: number | null,
+      access?: string[] | null,
+      fields?: (
+        {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          config?: {
+            size?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          isArray?: boolean | null,
+          config?: {
+            decimalPlaces?: number | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          config?: {
+            allowIndeterminate?: boolean | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          isArray?: boolean | null,
+          multi?: boolean | null,
+          config?: {
+            allowCustom?: boolean | null,
+            options?: {
+              label?: string | null,
+              description?: string | null,
+              color?: string | null,
+              icon?: string | null,
+              meta?: Record<string, any> | null,
+              value?: any | null,
+              alternativeNames?: string[] | null,
+              ordinal?: number | null
+            }[] | null,
+            sortBy?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+            invalidRecordsMessage?: string | null,
+            label?: string | null
+          }[] | null,
+          metadata?: any | null,
+          treatments?: string[] | null,
+          alternativeNames?: string[] | null,
+          isArray?: boolean | null,
+          config?: {
+            ref?: string | null,
+            key?: string | null,
+            filter?: {
+              refField?: string | null,
+              recordField?: string | null
+            } | null,
+            relationship?: string | null
+          } | null
+        } | {
+          type?: string | null,
+          key?: string | null,
+          label?: string | null,
+          description?: string | null,
+          constraints?: (
+            {
+              type?: string | null,
+              config?: {
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null,
+              config?: {
+                caseSensitive?: boolean | null,
+                ignoreEmpty?: boolean | null,
+                message?: string | null,
+                level?: string | null
+              } | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            } | {
+              type?: string | null,
+              validator?: string | null,
+              version?: number | null,
+              description?: string | null,
+              label?: string | null,
+              config?: any | null
+            }
+          )[] | null,
+          readonly?: boolean | null,
+          appearance?: {
+            size?: string | null
+          } | null,
+          actions?: {
+            slug?: string | null,
+            operation?: string | null,
+            mode?: string | null,
+            tooltip?: string | null,
+            messages?: {
+              type?: string | null,
+              content?: string | null
+            }[] | null,
+            type?: string | null,
+            description?: string | null,
+            schedule?: string | null,
+            primary?: boolean | null,
+            confirm?: boolean | null,
+            icon?: string | null,
+            requireAllValid?: boolean | null,
+            requireSelection?: boolean | null,
+            inputForm?: {
+              type?: string | null,
+              fields?: {
+                key?: string | null,
+                label?: string | null,
+                description?: string | null,
+                type?: string | null,
+                defaultValue?: any | null,
+                config?: {
+                  options?: {
+                    label?: string | null,
+                    description?: string | null,
+                    color?: string | null,
+                    icon?: string | null,
+                    meta?: Record<string, any> | null,
+                    value?: any | null
+                  }[] | null
+                } | null,
+                constraints?: {
+                  type?: string | null
+                }[] | null
+              }[] | null
+            } | null,
+            constraints?: (
+              {
+                type?: string | null,
+                ignoreSelection?: boolean | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              } | {
+                type?: string | null
+              }
+            )[] | null,
+            mount?: {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              slugs?: string[] | null
+            } | {
+              type?: string | null,
+              keys?: string[] | null
+            } | {
+              type?: string | null
+            } | {
+              type?: string | null
+            } | null,
+            guide?: {
+              content?: string | null
+            } | null,
+            guardrail?: {
+              content?: string | null
+            } | null,
+            createdFrom?: string | null,
+            lastPropagatedAt?: string | null,
+            deletedAt?: string | null,
+            invalidConditionalMessaging?: boolean | null,
+            validRecordsMessage?: string | null,
+… 405 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

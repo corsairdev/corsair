@@ -1,0 +1,1187 @@
+---
+title: "Guru API: Collections"
+sidebarTitle: "Collections"
+description: "Guru API reference for Collections: 5 `guru.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Guru API reference](/plugins/guru/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`collections.create`
+
+Create a collection in the authenticated Guru workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.guru.api.collections.create({ name: 'Engineering onboarding', description: 'Guides for new engineering team members' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Collection Name |
+| `readOnly` | `boolean` | No | — |
+| `permissions` | `(AGENT_DELETE \| AGENT_MANAGE_ALL_AUTOMATIONS \| AGENT_MANAGE_OWN_AUTOMATIONS \| AGENT_MANAGE_PERMISSIONS \| AGENT_MANAGE_QUESTIONS \| AGENT_MANAGE_SETTINGS \| AGENT_VIEW \| AGENT_VIEW_ANALYTICS \| AGENT_VERIFY_SOURCES \| COLLECTION_VIEW \| COLLECTION_CARD_VERIFY \| COLLECTION_CREATE_DRAFTS \| COLLECTION_PUBLISH \| COLLECTION_CARD_COMMENT \| COLLECTION_CARD_UNVERIFY \| COLLECTION_MANAGE_CARD_SETTINGS \| COLLECTION_MANAGE_CARD_PERMISSIONS \| COLLECTION_ANNOUNCEMENT \| COLLECTION_CARD_ARCHIVE \| COLLECTION_CARD_DELETE \| COLLECTION_CREATE_DRAFT_EXISTING \| COLLECTION_CREATE_FOLDERS \| COLLECTION_MANAGE_FOLDERS \| COLLECTION_MANAGE_FOLDER_PERMISSIONS \| COLLECTION_FOLDER_DELETE \| COLLECTION_DELETE \| COLLECTION_MANAGE_CARDS \| COLLECTION_MANAGE_SETTINGS \| COLLECTION_MANAGE_PERMISSIONS \| COLLECTION_VIEW_USER_ANALYTICS \| COLLECTION_VIEW_CARD_ANALYTICS \| COLLECTION_VIEW_AUTHOR_ANALYTICS \| COLLECTION_MANAGE_TAGS \| COLLECTION_MANAGE_TEMPLATES \| GROUP_DELETE \| GROUP_MANAGE \| KT_DELETE \| KT_EDIT \| KT_MANAGE_PERMISSIONS \| KT_VIEW \| PAGE_DELETE \| PAGE_EDIT \| PAGE_MANAGE_PERMISSIONS \| PAGE_VIEW \| SOURCE_DELETE \| SOURCE_MANAGE \| SOURCE_VIEW \| WS_CREATE_AGENTS \| WS_CREATE_COLLECTIONS \| WS_CREATE_GROUPS \| WS_CREATE_KTS \| WS_CREATE_PAGES \| WS_CREATE_SOURCES \| WS_CREATE_WORKSPACES \| WS_MANAGE_ALL_AGENTS \| WS_MANAGE_ALL_COLLECTIONS \| WS_MANAGE_ALL_GROUPS \| WS_MANAGE_ALL_KTS \| WS_MANAGE_ALL_PAGES \| WS_MANAGE_ALL_SOURCES \| WS_MANAGE_APPS_INTS \| WS_MANAGE_ASSIST \| WS_MANAGE_BILLING \| WS_MANAGE_HRIS \| WS_MANAGE_SSO \| WS_MANAGE_ROLES \| WS_MANAGE_USERS \| WS_MANAGE_SETTINGS \| WS_VIEW_ANALYTICS)[]` | No | — |
+| `id` | `string` | No | ID of the collection |
+| `color` | `string` | No | A hex value for the color of the Collection |
+| `collectionStats` | `object` | No | — |
+| `lastSyncedDate` | `string` | No | The date that the Collection was last synced from the source |
+| `topLevelSyncLocation` | `string` | No | The URL where the content of the Collection is being synced from |
+| `publicCards` | `number` | No | — |
+| `madeByGuru` | `boolean` | No | — |
+| `homeBoardSlug` | `string` | No | — |
+| `defaultVerificationInterval` | `number` | No | — |
+| `defaultVerificationType` | `ABSOLUTE \| RELATIVE \| MANUAL` | No | — |
+| `deleted` | `boolean` | No | Flag for whether this Collection has been deleted |
+| `defaultVerifier` | `string` | No | — |
+| `publicCardsEnabled` | `boolean` | No | — |
+| `cards` | `number` | No | Number of cards in this Collection |
+| `description` | `string` | No | Collection Description |
+| `token` | `string` | No | — |
+| `tags` | `number` | No | Returns all Tag objects associated with this collection |
+| `team` | `object` | No | — |
+| `syncType` | `ZENDESK \| ZENDESK_IMPORT \| CONFLUENCE \| MANUAL \| GOOGLE_DRIVE \| ZENEFITS \| BOX \| KUSTOMER \| DROPBOX \| SALESFORCE \| GURU` | No | If this Collection has been synced, this will return the type. Types include: Zendesk, Confluence, Google Drive, and Manual. |
+| `slug` | `string` | No | The slug is the URL to get to this Collection |
+| `collectionType` | `INTERNAL \| EXTERNAL` | No | The type can be either INTERNAL or EXTERNAL. EXTERNAL indicates that the card is from a synced Collection. |
+| `syncVerificationEnabled` | `boolean` | No | — |
+| `collectionTypeDetail` | `ONBOARDING \| FRAMEWORK \| USER \| EXTERNAL \| SOURCE \| WELCOME \| ONBOARDING_UNEDITED` | No | The type can be FRAMEWORK, ONBOARDING, USER or EXTERNAL. |
+| `boards` | `number` | No | Number of boards in this Collection |
+| `verificationInterval` | `number` | No | — |
+| `emoji` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="collectionStats full type">
+
+```text
+{
+  stats?: Record<string, {
+    type: (team-card-count | team-trust-score | collection-trust-score | card-count)& card-count,
+    count?: number
+  } | {
+    type: (team-card-count | team-trust-score | collection-trust-score | card-count)& collection-trust-score,
+    trustedCount?: number,
+    needsVerificationCount?: number
+  } | {
+    type: (team-card-count | team-trust-score | collection-trust-score | card-count)& team-card-count,
+    count?: number
+  } | {
+    type: (team-card-count | team-trust-score | collection-trust-score | card-count)& team-trust-score,
+    trustedCount?: number,
+    needsVerificationCount?: number
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  id?: string,
+  currentUserIsMember?: boolean,
+  billableUsers?: number,
+  totalUsers?: number,
+  teamDomains?: {
+    verified?: boolean,
+    capture?: boolean,
+    domain?: string,
+    verificationCode?: string
+  }[],
+  slackCommandState?: string,
+  clearProfilePic?: boolean,
+  defaultGroup?: {
+    name?: string,
+    id?: string,
+    members?: {
+      id?: string,
+      user: any,
+      dateCreated?: string,
+      managedByScim?: boolean
+    }[],
+    role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+    team?: {
+      name?: string,
+      id?: string,
+      currentUserIsMember?: boolean,
+      billableUsers?: number,
+      totalUsers?: number,
+      teamDomains?: any[],
+      slackCommandState?: string,
+      clearProfilePic?: boolean,
+      defaultGroup?: any,
+      defaultUserType?: FREE_CORE | CORE,
+      trialExpirationDate?: string,
+      fileSharingDisabled?: boolean,
+      collectionCreated?: boolean,
+      teamCreationToken?: string,
+      cardsCreated?: number,
+      topLevelOrganizationId?: string,
+      numberOfCollections?: number,
+      numberOfOrgSharedCollections?: number,
+      allMembersGroupId?: string,
+      deleted?: boolean,
+      edition?: any,
+      domain?: string,
+      description?: string,
+      status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+      organization?: any,
+      dateCreated?: string,
+      profilePicUrl?: string,
+      userRole?: string,
+      useCase?: string,
+      companyName?: string
+    },
+    dateCreated?: string,
+    expertIdRank?: number,
+    numberOfCardsAsVerifier?: number,
+    managedByScim?: boolean,
+    groupIdentifier?: string,
+    numberOfMembers?: number,
+    modifiable?: boolean,
+    userModifiable?: boolean,
+    singleUser?: boolean
+  },
+  defaultUserType?: FREE_CORE | CORE,
+  trialExpirationDate?: string,
+  fileSharingDisabled?: boolean,
+  collectionCreated?: boolean,
+  teamCreationToken?: string,
+  cardsCreated?: number,
+  topLevelOrganizationId?: string,
+  numberOfCollections?: number,
+  numberOfOrgSharedCollections?: number,
+  allMembersGroupId?: string,
+  deleted?: boolean,
+  edition?: {
+    adminOverrides?: Record<string, string>,
+    name?: string,
+    key?: string,
+    id?: string,
+    usage?: Record<string, number>,
+    features?: Record<string, string>,
+    code?: string
+  },
+  domain?: string,
+  description?: string,
+  status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+  organization?: {
+    name?: string,
+    id?: string,
+    workspaces?: {
+      name?: string,
+      id?: string,
+      currentUserIsMember?: boolean,
+      billableUsers?: number,
+      totalUsers?: number,
+      teamDomains?: any[],
+      slackCommandState?: string,
+      clearProfilePic?: boolean,
+      defaultGroup?: any,
+      defaultUserType?: FREE_CORE | CORE,
+      trialExpirationDate?: string,
+      fileSharingDisabled?: boolean,
+      collectionCreated?: boolean,
+      teamCreationToken?: string,
+      cardsCreated?: number,
+      topLevelOrganizationId?: string,
+      numberOfCollections?: number,
+      numberOfOrgSharedCollections?: number,
+      allMembersGroupId?: string,
+      deleted?: boolean,
+      edition?: any,
+      domain?: string,
+      description?: string,
+      status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+      organization?: any,
+      dateCreated?: string,
+      profilePicUrl?: string,
+      userRole?: string,
+      useCase?: string,
+      companyName?: string
+    }[]
+  },
+  dateCreated?: string,
+  profilePicUrl?: string,
+  userRole?: string,
+  useCase?: string,
+  companyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Collection Name |
+| `readOnly` | `boolean \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | ID of the collection |
+| `color` | `string \| null` | No | A hex value for the color of the Collection |
+| `collectionStats` | `object \| null` | No | — |
+| `lastSyncedDate` | `string \| null` | No | The date that the Collection was last synced from the source |
+| `topLevelSyncLocation` | `string \| null` | No | The URL where the content of the Collection is being synced from |
+| `publicCards` | `number \| null` | No | — |
+| `madeByGuru` | `boolean \| null` | No | — |
+| `homeBoardSlug` | `string \| null` | No | — |
+| `defaultVerificationInterval` | `number \| null` | No | — |
+| `defaultVerificationType` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | Flag for whether this Collection has been deleted |
+| `defaultVerifier` | `string \| null` | No | — |
+| `publicCardsEnabled` | `boolean \| null` | No | — |
+| `cards` | `number \| null` | No | Number of cards in this Collection |
+| `description` | `string \| null` | No | Collection Description |
+| `token` | `string \| null` | No | — |
+| `tags` | `number \| null` | No | Returns all Tag objects associated with this collection |
+| `team` | `object \| null` | No | — |
+| `syncType` | `string \| null` | No | If this Collection has been synced, this will return the type. Types include: Zendesk, Confluence, Google Drive, and Manual. |
+| `dateCreated` | `string \| null` | No | Date the collection was created |
+| `slug` | `string \| null` | No | The slug is the URL to get to this Collection |
+| `collectionType` | `string \| null` | No | The type can be either INTERNAL or EXTERNAL. EXTERNAL indicates that the card is from a synced Collection. |
+| `syncVerificationEnabled` | `boolean \| null` | No | — |
+| `collectionTypeDetail` | `string \| null` | No | The type can be FRAMEWORK, ONBOARDING, USER or EXTERNAL. |
+| `boards` | `number \| null` | No | Number of boards in this Collection |
+| `verificationInterval` | `number \| null` | No | — |
+| `emoji` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collectionStats full type">
+
+```text
+{
+  stats?: Record<string, any | any | any | any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  currentUserIsMember?: boolean | null,
+  billableUsers?: number | null,
+  totalUsers?: number | null,
+  teamDomains?: {
+    verified?: boolean | null,
+    capture?: boolean | null,
+    domain?: string | null,
+    verificationCode?: string | null
+  }[] | null,
+  slackCommandState?: string | null,
+  clearProfilePic?: boolean | null,
+  defaultGroup?: {
+    name?: string | null,
+    id?: string | null,
+    members?: any[] | null,
+    role?: string | null,
+    team?: any | null,
+    dateCreated?: string | null,
+    expertIdRank?: number | null,
+    numberOfCardsAsVerifier?: number | null,
+    managedByScim?: boolean | null,
+    groupIdentifier?: string | null,
+    numberOfMembers?: number | null,
+    modifiable?: boolean | null,
+    userModifiable?: boolean | null,
+    singleUser?: boolean | null
+  } | null,
+  defaultUserType?: string | null,
+  trialExpirationDate?: string | null,
+  fileSharingDisabled?: boolean | null,
+  collectionCreated?: boolean | null,
+  teamCreationToken?: string | null,
+  cardsCreated?: number | null,
+  topLevelOrganizationId?: string | null,
+  numberOfCollections?: number | null,
+  numberOfOrgSharedCollections?: number | null,
+  allMembersGroupId?: string | null,
+  deleted?: boolean | null,
+  edition?: {
+    adminOverrides?: Record<string, string> | null,
+    name?: string | null,
+    key?: string | null,
+    id?: string | null,
+    usage?: Record<string, number> | null,
+    features?: Record<string, string> | null,
+    code?: string | null
+  } | null,
+  domain?: string | null,
+  description?: string | null,
+  status?: string | null,
+  organization?: {
+    name?: string | null,
+    id?: string | null,
+    workspaces?: any[] | null
+  } | null,
+  dateCreated?: string | null,
+  profilePicUrl?: string | null,
+  userRole?: string | null,
+  useCase?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`collections.delete`
+
+Delete a collection in the authenticated Guru workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.collections.delete({ collectionId: '8f2ef39e-4102-4767-97b2-ca798eec431c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | The ID of the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Team Name |
+| `id` | `string \| null` | No | ID of the fact |
+| `currentUserIsMember` | `boolean \| null` | No | — |
+| `billableUsers` | `number \| null` | No | — |
+| `totalUsers` | `number \| null` | No | — |
+| `teamDomains` | `object[] \| null` | No | — |
+| `slackCommandState` | `string \| null` | No | — |
+| `clearProfilePic` | `boolean \| null` | No | — |
+| `defaultGroup` | `object \| null` | No | — |
+| `defaultUserType` | `string \| null` | No | — |
+| `trialExpirationDate` | `string \| null` | No | — |
+| `fileSharingDisabled` | `boolean \| null` | No | — |
+| `collectionCreated` | `boolean \| null` | No | — |
+| `teamCreationToken` | `string \| null` | No | — |
+| `cardsCreated` | `number \| null` | No | — |
+| `topLevelOrganizationId` | `string \| null` | No | — |
+| `numberOfCollections` | `number \| null` | No | — |
+| `numberOfOrgSharedCollections` | `number \| null` | No | — |
+| `allMembersGroupId` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | Indicates if the fact has been deleted |
+| `edition` | `object \| null` | No | — |
+| `domain` | `string \| null` | No | Domain |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `dateCreated` | `string \| null` | No | Date the team was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `profilePicUrl` | `string \| null` | No | — |
+| `userRole` | `string \| null` | No | — |
+| `useCase` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | Team Company Name |
+
+<AccordionGroup>
+<Accordion title="teamDomains full type">
+
+```text
+{
+  verified?: boolean | null,
+  capture?: boolean | null,
+  domain?: string | null,
+  verificationCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultGroup full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  members?: {
+    id?: string | null,
+    user?: any | null,
+    dateCreated?: string | null,
+    managedByScim?: boolean | null
+  }[] | null,
+  role?: string | null,
+  team?: {
+    name?: string | null,
+    id?: string | null,
+    currentUserIsMember?: boolean | null,
+    billableUsers?: number | null,
+    totalUsers?: number | null,
+    teamDomains?: any[] | null,
+    slackCommandState?: string | null,
+    clearProfilePic?: boolean | null,
+    defaultGroup?: any | null,
+    defaultUserType?: string | null,
+    trialExpirationDate?: string | null,
+    fileSharingDisabled?: boolean | null,
+    collectionCreated?: boolean | null,
+    teamCreationToken?: string | null,
+    cardsCreated?: number | null,
+    topLevelOrganizationId?: string | null,
+    numberOfCollections?: number | null,
+    numberOfOrgSharedCollections?: number | null,
+    allMembersGroupId?: string | null,
+    deleted?: boolean | null,
+    edition?: any | null,
+    domain?: string | null,
+    description?: string | null,
+    status?: string | null,
+    organization?: any | null,
+    dateCreated?: string | null,
+    profilePicUrl?: string | null,
+    userRole?: string | null,
+    useCase?: string | null,
+    companyName?: string | null
+  } | null,
+  dateCreated?: string | null,
+  expertIdRank?: number | null,
+  numberOfCardsAsVerifier?: number | null,
+  managedByScim?: boolean | null,
+  groupIdentifier?: string | null,
+  numberOfMembers?: number | null,
+  modifiable?: boolean | null,
+  userModifiable?: boolean | null,
+  singleUser?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="edition full type">
+
+```text
+{
+  adminOverrides?: Record<string, string> | null,
+  name?: string | null,
+  key?: string | null,
+  id?: string | null,
+  usage?: Record<string, number> | null,
+  features?: Record<string, string> | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  workspaces?: {
+    name?: string | null,
+    id?: string | null,
+    currentUserIsMember?: boolean | null,
+    billableUsers?: number | null,
+    totalUsers?: number | null,
+    teamDomains?: any[] | null,
+    slackCommandState?: string | null,
+    clearProfilePic?: boolean | null,
+    defaultGroup?: any | null,
+    defaultUserType?: string | null,
+    trialExpirationDate?: string | null,
+    fileSharingDisabled?: boolean | null,
+    collectionCreated?: boolean | null,
+    teamCreationToken?: string | null,
+    cardsCreated?: number | null,
+    topLevelOrganizationId?: string | null,
+    numberOfCollections?: number | null,
+    numberOfOrgSharedCollections?: number | null,
+    allMembersGroupId?: string | null,
+    deleted?: boolean | null,
+    edition?: any | null,
+    domain?: string | null,
+    description?: string | null,
+    status?: string | null,
+    organization?: any | null,
+    dateCreated?: string | null,
+    profilePicUrl?: string | null,
+    userRole?: string | null,
+    useCase?: string | null,
+    companyName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`collections.get`
+
+Find a collection by ID in the authenticated Guru workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.collections.get({ collectionId: '8f2ef39e-4102-4767-97b2-ca798eec431c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | The ID of the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Collection Name |
+| `readOnly` | `boolean \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | ID of the collection |
+| `color` | `string \| null` | No | A hex value for the color of the Collection |
+| `collectionStats` | `object \| null` | No | — |
+| `lastSyncedDate` | `string \| null` | No | The date that the Collection was last synced from the source |
+| `topLevelSyncLocation` | `string \| null` | No | The URL where the content of the Collection is being synced from |
+| `publicCards` | `number \| null` | No | — |
+| `madeByGuru` | `boolean \| null` | No | — |
+| `homeBoardSlug` | `string \| null` | No | — |
+| `defaultVerificationInterval` | `number \| null` | No | — |
+| `defaultVerificationType` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | Flag for whether this Collection has been deleted |
+| `defaultVerifier` | `string \| null` | No | — |
+| `publicCardsEnabled` | `boolean \| null` | No | — |
+| `cards` | `number \| null` | No | Number of cards in this Collection |
+| `description` | `string \| null` | No | Collection Description |
+| `token` | `string \| null` | No | — |
+| `tags` | `number \| null` | No | Returns all Tag objects associated with this collection |
+| `team` | `object \| null` | No | — |
+| `syncType` | `string \| null` | No | If this Collection has been synced, this will return the type. Types include: Zendesk, Confluence, Google Drive, and Manual. |
+| `dateCreated` | `string \| null` | No | Date the collection was created |
+| `slug` | `string \| null` | No | The slug is the URL to get to this Collection |
+| `collectionType` | `string \| null` | No | The type can be either INTERNAL or EXTERNAL. EXTERNAL indicates that the card is from a synced Collection. |
+| `syncVerificationEnabled` | `boolean \| null` | No | — |
+| `collectionTypeDetail` | `string \| null` | No | The type can be FRAMEWORK, ONBOARDING, USER or EXTERNAL. |
+| `boards` | `number \| null` | No | Number of boards in this Collection |
+| `verificationInterval` | `number \| null` | No | — |
+| `emoji` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="collectionStats full type">
+
+```text
+{
+  stats?: Record<string, any | any | any | any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  currentUserIsMember?: boolean | null,
+  billableUsers?: number | null,
+  totalUsers?: number | null,
+  teamDomains?: {
+    verified?: boolean | null,
+    capture?: boolean | null,
+    domain?: string | null,
+    verificationCode?: string | null
+  }[] | null,
+  slackCommandState?: string | null,
+  clearProfilePic?: boolean | null,
+  defaultGroup?: {
+    name?: string | null,
+    id?: string | null,
+    members?: any[] | null,
+    role?: string | null,
+    team?: any | null,
+    dateCreated?: string | null,
+    expertIdRank?: number | null,
+    numberOfCardsAsVerifier?: number | null,
+    managedByScim?: boolean | null,
+    groupIdentifier?: string | null,
+    numberOfMembers?: number | null,
+    modifiable?: boolean | null,
+    userModifiable?: boolean | null,
+    singleUser?: boolean | null
+  } | null,
+  defaultUserType?: string | null,
+  trialExpirationDate?: string | null,
+  fileSharingDisabled?: boolean | null,
+  collectionCreated?: boolean | null,
+  teamCreationToken?: string | null,
+  cardsCreated?: number | null,
+  topLevelOrganizationId?: string | null,
+  numberOfCollections?: number | null,
+  numberOfOrgSharedCollections?: number | null,
+  allMembersGroupId?: string | null,
+  deleted?: boolean | null,
+  edition?: {
+    adminOverrides?: Record<string, string> | null,
+    name?: string | null,
+    key?: string | null,
+    id?: string | null,
+    usage?: Record<string, number> | null,
+    features?: Record<string, string> | null,
+    code?: string | null
+  } | null,
+  domain?: string | null,
+  description?: string | null,
+  status?: string | null,
+  organization?: {
+    name?: string | null,
+    id?: string | null,
+    workspaces?: any[] | null
+  } | null,
+  dateCreated?: string | null,
+  profilePicUrl?: string | null,
+  userRole?: string | null,
+  useCase?: string | null,
+  companyName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+Returns all undeleted collections accessible to the authenticated user Pass nextPageToken as token to continue listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guru.api.collections.list({ search: 'Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search term |
+| `sortField` | `string` | No | Sort field |
+| `sortDir` | `string` | No | Sort order |
+| `filter` | `string` | No | Filter |
+| `token` | `string` | No | Continuation token from the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  readOnly?: boolean | null,
+  permissions?: string[] | null,
+  id?: string | null,
+  color?: string | null,
+  collectionStats?: {
+    stats?: Record<string, any | any | any | any> | null
+  } | null,
+  lastSyncedDate?: string | null,
+  topLevelSyncLocation?: string | null,
+  publicCards?: number | null,
+  madeByGuru?: boolean | null,
+  homeBoardSlug?: string | null,
+  defaultVerificationInterval?: number | null,
+  defaultVerificationType?: string | null,
+  deleted?: boolean | null,
+  defaultVerifier?: string | null,
+  publicCardsEnabled?: boolean | null,
+  cards?: number | null,
+  description?: string | null,
+  token?: string | null,
+  tags?: number | null,
+  team?: {
+    name?: string | null,
+    id?: string | null,
+    currentUserIsMember?: boolean | null,
+    billableUsers?: number | null,
+    totalUsers?: number | null,
+    teamDomains?: {
+      verified?: boolean | null,
+      capture?: boolean | null,
+      domain?: string | null,
+      verificationCode?: string | null
+    }[] | null,
+    slackCommandState?: string | null,
+    clearProfilePic?: boolean | null,
+    defaultGroup?: {
+      name?: string | null,
+      id?: string | null,
+      members?: any[] | null,
+      role?: string | null,
+      team?: any | null,
+      dateCreated?: string | null,
+      expertIdRank?: number | null,
+      numberOfCardsAsVerifier?: number | null,
+      managedByScim?: boolean | null,
+      groupIdentifier?: string | null,
+      numberOfMembers?: number | null,
+      modifiable?: boolean | null,
+      userModifiable?: boolean | null,
+      singleUser?: boolean | null
+    } | null,
+    defaultUserType?: string | null,
+    trialExpirationDate?: string | null,
+    fileSharingDisabled?: boolean | null,
+    collectionCreated?: boolean | null,
+    teamCreationToken?: string | null,
+    cardsCreated?: number | null,
+    topLevelOrganizationId?: string | null,
+    numberOfCollections?: number | null,
+    numberOfOrgSharedCollections?: number | null,
+    allMembersGroupId?: string | null,
+    deleted?: boolean | null,
+    edition?: {
+      adminOverrides?: Record<string, string> | null,
+      name?: string | null,
+      key?: string | null,
+      id?: string | null,
+      usage?: Record<string, number> | null,
+      features?: Record<string, string> | null,
+      code?: string | null
+    } | null,
+    domain?: string | null,
+    description?: string | null,
+    status?: string | null,
+    organization?: {
+      name?: string | null,
+      id?: string | null,
+      workspaces?: any[] | null
+    } | null,
+    dateCreated?: string | null,
+    profilePicUrl?: string | null,
+    userRole?: string | null,
+    useCase?: string | null,
+    companyName?: string | null
+  } | null,
+  syncType?: string | null,
+  dateCreated?: string | null,
+  slug?: string | null,
+  collectionType?: string | null,
+  syncVerificationEnabled?: boolean | null,
+  collectionTypeDetail?: string | null,
+  boards?: number | null,
+  verificationInterval?: number | null,
+  emoji?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`collections.update`
+
+Update a collection in the authenticated Guru workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guru.api.collections.update({ collectionId: '8f2ef39e-4102-4767-97b2-ca798eec431c', name: 'Engineering handbook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | The ID of the collection |
+| `name` | `string` | No | Collection Name |
+| `readOnly` | `boolean` | No | — |
+| `permissions` | `(AGENT_DELETE \| AGENT_MANAGE_ALL_AUTOMATIONS \| AGENT_MANAGE_OWN_AUTOMATIONS \| AGENT_MANAGE_PERMISSIONS \| AGENT_MANAGE_QUESTIONS \| AGENT_MANAGE_SETTINGS \| AGENT_VIEW \| AGENT_VIEW_ANALYTICS \| AGENT_VERIFY_SOURCES \| COLLECTION_VIEW \| COLLECTION_CARD_VERIFY \| COLLECTION_CREATE_DRAFTS \| COLLECTION_PUBLISH \| COLLECTION_CARD_COMMENT \| COLLECTION_CARD_UNVERIFY \| COLLECTION_MANAGE_CARD_SETTINGS \| COLLECTION_MANAGE_CARD_PERMISSIONS \| COLLECTION_ANNOUNCEMENT \| COLLECTION_CARD_ARCHIVE \| COLLECTION_CARD_DELETE \| COLLECTION_CREATE_DRAFT_EXISTING \| COLLECTION_CREATE_FOLDERS \| COLLECTION_MANAGE_FOLDERS \| COLLECTION_MANAGE_FOLDER_PERMISSIONS \| COLLECTION_FOLDER_DELETE \| COLLECTION_DELETE \| COLLECTION_MANAGE_CARDS \| COLLECTION_MANAGE_SETTINGS \| COLLECTION_MANAGE_PERMISSIONS \| COLLECTION_VIEW_USER_ANALYTICS \| COLLECTION_VIEW_CARD_ANALYTICS \| COLLECTION_VIEW_AUTHOR_ANALYTICS \| COLLECTION_MANAGE_TAGS \| COLLECTION_MANAGE_TEMPLATES \| GROUP_DELETE \| GROUP_MANAGE \| KT_DELETE \| KT_EDIT \| KT_MANAGE_PERMISSIONS \| KT_VIEW \| PAGE_DELETE \| PAGE_EDIT \| PAGE_MANAGE_PERMISSIONS \| PAGE_VIEW \| SOURCE_DELETE \| SOURCE_MANAGE \| SOURCE_VIEW \| WS_CREATE_AGENTS \| WS_CREATE_COLLECTIONS \| WS_CREATE_GROUPS \| WS_CREATE_KTS \| WS_CREATE_PAGES \| WS_CREATE_SOURCES \| WS_CREATE_WORKSPACES \| WS_MANAGE_ALL_AGENTS \| WS_MANAGE_ALL_COLLECTIONS \| WS_MANAGE_ALL_GROUPS \| WS_MANAGE_ALL_KTS \| WS_MANAGE_ALL_PAGES \| WS_MANAGE_ALL_SOURCES \| WS_MANAGE_APPS_INTS \| WS_MANAGE_ASSIST \| WS_MANAGE_BILLING \| WS_MANAGE_HRIS \| WS_MANAGE_SSO \| WS_MANAGE_ROLES \| WS_MANAGE_USERS \| WS_MANAGE_SETTINGS \| WS_VIEW_ANALYTICS)[]` | No | — |
+| `id` | `string` | No | ID of the collection |
+| `color` | `string` | No | A hex value for the color of the Collection |
+| `collectionStats` | `object` | No | — |
+| `lastSyncedDate` | `string` | No | The date that the Collection was last synced from the source |
+| `topLevelSyncLocation` | `string` | No | The URL where the content of the Collection is being synced from |
+| `publicCards` | `number` | No | — |
+| `madeByGuru` | `boolean` | No | — |
+| `homeBoardSlug` | `string` | No | — |
+| `defaultVerificationInterval` | `number` | No | — |
+| `defaultVerificationType` | `ABSOLUTE \| RELATIVE \| MANUAL` | No | — |
+| `deleted` | `boolean` | No | Flag for whether this Collection has been deleted |
+| `defaultVerifier` | `string` | No | — |
+| `publicCardsEnabled` | `boolean` | No | — |
+| `cards` | `number` | No | Number of cards in this Collection |
+| `description` | `string` | No | Collection Description |
+| `token` | `string` | No | — |
+| `tags` | `number` | No | Returns all Tag objects associated with this collection |
+| `team` | `object` | No | — |
+| `syncType` | `ZENDESK \| ZENDESK_IMPORT \| CONFLUENCE \| MANUAL \| GOOGLE_DRIVE \| ZENEFITS \| BOX \| KUSTOMER \| DROPBOX \| SALESFORCE \| GURU` | No | If this Collection has been synced, this will return the type. Types include: Zendesk, Confluence, Google Drive, and Manual. |
+| `slug` | `string` | No | The slug is the URL to get to this Collection |
+| `collectionType` | `INTERNAL \| EXTERNAL` | No | The type can be either INTERNAL or EXTERNAL. EXTERNAL indicates that the card is from a synced Collection. |
+| `syncVerificationEnabled` | `boolean` | No | — |
+| `collectionTypeDetail` | `ONBOARDING \| FRAMEWORK \| USER \| EXTERNAL \| SOURCE \| WELCOME \| ONBOARDING_UNEDITED` | No | The type can be FRAMEWORK, ONBOARDING, USER or EXTERNAL. |
+| `boards` | `number` | No | Number of boards in this Collection |
+| `verificationInterval` | `number` | No | — |
+| `emoji` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="collectionStats full type">
+
+```text
+{
+  stats?: Record<string, {
+    type: (team-card-count | team-trust-score | collection-trust-score | card-count)& card-count,
+    count?: number
+  } | {
+    type: (team-card-count | team-trust-score | collection-trust-score | card-count)& collection-trust-score,
+    trustedCount?: number,
+    needsVerificationCount?: number
+  } | {
+    type: (team-card-count | team-trust-score | collection-trust-score | card-count)& team-card-count,
+    count?: number
+  } | {
+    type: (team-card-count | team-trust-score | collection-trust-score | card-count)& team-trust-score,
+    trustedCount?: number,
+    needsVerificationCount?: number
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  name?: string,
+  id?: string,
+  currentUserIsMember?: boolean,
+  billableUsers?: number,
+  totalUsers?: number,
+  teamDomains?: {
+    verified?: boolean,
+    capture?: boolean,
+    domain?: string,
+    verificationCode?: string
+  }[],
+  slackCommandState?: string,
+  clearProfilePic?: boolean,
+  defaultGroup?: {
+    name?: string,
+    id?: string,
+    members?: {
+      id?: string,
+      user: any,
+      dateCreated?: string,
+      managedByScim?: boolean
+    }[],
+    role?: ADMIN | AUTHOR | MEMBER | COLL_ADMIN,
+    team?: {
+      name?: string,
+      id?: string,
+      currentUserIsMember?: boolean,
+      billableUsers?: number,
+      totalUsers?: number,
+      teamDomains?: any[],
+      slackCommandState?: string,
+      clearProfilePic?: boolean,
+      defaultGroup?: any,
+      defaultUserType?: FREE_CORE | CORE,
+      trialExpirationDate?: string,
+      fileSharingDisabled?: boolean,
+      collectionCreated?: boolean,
+      teamCreationToken?: string,
+      cardsCreated?: number,
+      topLevelOrganizationId?: string,
+      numberOfCollections?: number,
+      numberOfOrgSharedCollections?: number,
+      allMembersGroupId?: string,
+      deleted?: boolean,
+      edition?: any,
+      domain?: string,
+      description?: string,
+      status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+      organization?: any,
+      dateCreated?: string,
+      profilePicUrl?: string,
+      userRole?: string,
+      useCase?: string,
+      companyName?: string
+    },
+    dateCreated?: string,
+    expertIdRank?: number,
+    numberOfCardsAsVerifier?: number,
+    managedByScim?: boolean,
+    groupIdentifier?: string,
+    numberOfMembers?: number,
+    modifiable?: boolean,
+    userModifiable?: boolean,
+    singleUser?: boolean
+  },
+  defaultUserType?: FREE_CORE | CORE,
+  trialExpirationDate?: string,
+  fileSharingDisabled?: boolean,
+  collectionCreated?: boolean,
+  teamCreationToken?: string,
+  cardsCreated?: number,
+  topLevelOrganizationId?: string,
+  numberOfCollections?: number,
+  numberOfOrgSharedCollections?: number,
+  allMembersGroupId?: string,
+  deleted?: boolean,
+  edition?: {
+    adminOverrides?: Record<string, string>,
+    name?: string,
+    key?: string,
+    id?: string,
+    usage?: Record<string, number>,
+    features?: Record<string, string>,
+    code?: string
+  },
+  domain?: string,
+  description?: string,
+  status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+  organization?: {
+    name?: string,
+    id?: string,
+    workspaces?: {
+      name?: string,
+      id?: string,
+      currentUserIsMember?: boolean,
+      billableUsers?: number,
+      totalUsers?: number,
+      teamDomains?: any[],
+      slackCommandState?: string,
+      clearProfilePic?: boolean,
+      defaultGroup?: any,
+      defaultUserType?: FREE_CORE | CORE,
+      trialExpirationDate?: string,
+      fileSharingDisabled?: boolean,
+      collectionCreated?: boolean,
+      teamCreationToken?: string,
+      cardsCreated?: number,
+      topLevelOrganizationId?: string,
+      numberOfCollections?: number,
+      numberOfOrgSharedCollections?: number,
+      allMembersGroupId?: string,
+      deleted?: boolean,
+      edition?: any,
+      domain?: string,
+      description?: string,
+      status?: ACTIVE | DORMANT | LOCKED | EXPIRED | LOCKED_PAY,
+      organization?: any,
+      dateCreated?: string,
+      profilePicUrl?: string,
+      userRole?: string,
+      useCase?: string,
+      companyName?: string
+    }[]
+  },
+  dateCreated?: string,
+  profilePicUrl?: string,
+  userRole?: string,
+  useCase?: string,
+  companyName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Team Name |
+| `id` | `string \| null` | No | ID of the fact |
+| `currentUserIsMember` | `boolean \| null` | No | — |
+| `billableUsers` | `number \| null` | No | — |
+| `totalUsers` | `number \| null` | No | — |
+| `teamDomains` | `object[] \| null` | No | — |
+| `slackCommandState` | `string \| null` | No | — |
+| `clearProfilePic` | `boolean \| null` | No | — |
+| `defaultGroup` | `object \| null` | No | — |
+| `defaultUserType` | `string \| null` | No | — |
+| `trialExpirationDate` | `string \| null` | No | — |
+| `fileSharingDisabled` | `boolean \| null` | No | — |
+| `collectionCreated` | `boolean \| null` | No | — |
+| `teamCreationToken` | `string \| null` | No | — |
+| `cardsCreated` | `number \| null` | No | — |
+| `topLevelOrganizationId` | `string \| null` | No | — |
+| `numberOfCollections` | `number \| null` | No | — |
+| `numberOfOrgSharedCollections` | `number \| null` | No | — |
+| `allMembersGroupId` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | Indicates if the fact has been deleted |
+| `edition` | `object \| null` | No | — |
+| `domain` | `string \| null` | No | Domain |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `dateCreated` | `string \| null` | No | Date the team was created. Dates are in ISO-8601 format. Example date (January 2nd 2014 12pm UTC): 2014-01-02T12:00:00.000+0000 |
+| `profilePicUrl` | `string \| null` | No | — |
+| `userRole` | `string \| null` | No | — |
+| `useCase` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | Team Company Name |
+
+<AccordionGroup>
+<Accordion title="teamDomains full type">
+
+```text
+{
+  verified?: boolean | null,
+  capture?: boolean | null,
+  domain?: string | null,
+  verificationCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="defaultGroup full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  members?: {
+    id?: string | null,
+    user?: any | null,
+    dateCreated?: string | null,
+    managedByScim?: boolean | null
+  }[] | null,
+  role?: string | null,
+  team?: {
+    name?: string | null,
+    id?: string | null,
+    currentUserIsMember?: boolean | null,
+    billableUsers?: number | null,
+    totalUsers?: number | null,
+    teamDomains?: any[] | null,
+    slackCommandState?: string | null,
+    clearProfilePic?: boolean | null,
+    defaultGroup?: any | null,
+    defaultUserType?: string | null,
+    trialExpirationDate?: string | null,
+    fileSharingDisabled?: boolean | null,
+    collectionCreated?: boolean | null,
+    teamCreationToken?: string | null,
+    cardsCreated?: number | null,
+    topLevelOrganizationId?: string | null,
+    numberOfCollections?: number | null,
+    numberOfOrgSharedCollections?: number | null,
+    allMembersGroupId?: string | null,
+    deleted?: boolean | null,
+    edition?: any | null,
+    domain?: string | null,
+    description?: string | null,
+    status?: string | null,
+    organization?: any | null,
+    dateCreated?: string | null,
+    profilePicUrl?: string | null,
+    userRole?: string | null,
+    useCase?: string | null,
+    companyName?: string | null
+  } | null,
+  dateCreated?: string | null,
+  expertIdRank?: number | null,
+  numberOfCardsAsVerifier?: number | null,
+  managedByScim?: boolean | null,
+  groupIdentifier?: string | null,
+  numberOfMembers?: number | null,
+  modifiable?: boolean | null,
+  userModifiable?: boolean | null,
+  singleUser?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="edition full type">
+
+```text
+{
+  adminOverrides?: Record<string, string> | null,
+  name?: string | null,
+  key?: string | null,
+  id?: string | null,
+  usage?: Record<string, number> | null,
+  features?: Record<string, string> | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  workspaces?: {
+    name?: string | null,
+    id?: string | null,
+    currentUserIsMember?: boolean | null,
+    billableUsers?: number | null,
+    totalUsers?: number | null,
+    teamDomains?: any[] | null,
+    slackCommandState?: string | null,
+    clearProfilePic?: boolean | null,
+    defaultGroup?: any | null,
+    defaultUserType?: string | null,
+    trialExpirationDate?: string | null,
+    fileSharingDisabled?: boolean | null,
+    collectionCreated?: boolean | null,
+    teamCreationToken?: string | null,
+    cardsCreated?: number | null,
+    topLevelOrganizationId?: string | null,
+    numberOfCollections?: number | null,
+    numberOfOrgSharedCollections?: number | null,
+    allMembersGroupId?: string | null,
+    deleted?: boolean | null,
+    edition?: any | null,
+    domain?: string | null,
+    description?: string | null,
+    status?: string | null,
+    organization?: any | null,
+    dateCreated?: string | null,
+    profilePicUrl?: string | null,
+    userRole?: string | null,
+    useCase?: string | null,
+    companyName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

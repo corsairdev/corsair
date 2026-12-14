@@ -1,0 +1,2255 @@
+---
+title: "LiveChat API: Reports"
+sidebarTitle: "Reports"
+description: "LiveChat API reference for Reports: 17 `livechat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiveChat API reference](/plugins/livechat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agentsAvailability
+
+`reports.agentsAvailability`
+
+Returns for how long an agent, group, or the whole account was available for chatting during a specified period of time. Depending on the `distribution` parameter, the response contains a different time resolution.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.agentsAvailability({
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for agents reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one time-based filter (`from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    values?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total time the chat was available in the specified date range. |
+| `records` | `object \| null` | No | Contains distribution objects, for example, `day`. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  hours?: number | null,
+  minutes?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agentsPerformance
+
+`reports.agentsPerformance`
+
+Returns the total number of agent chats, the number of good and bad ratings they received, and how well they performed in the early stages of a chat. The report also shows the time an agent spent chatting, accepting and not accepting chats, as well as the total time they were logged in.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.agentsPerformance({
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for agents reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one time-based filter (`from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    values?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | A summary for all agents. |
+| `records` | `object \| null` | No | Contains agent objects keyed by agent identifier. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  chats_count?: number | null,
+  chats_rated_good?: number | null,
+  chats_rated_bad?: number | null,
+  first_response_chats_count?: number | null,
+  first_response_time?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  chats_count?: number | null,
+  chats_rated_good?: number | null,
+  chats_rated_bad?: number | null,
+  first_response_chats_count?: number | null,
+  first_response_time?: number | null,
+  accepting_chats_time?: number | null,
+  chatting_time?: number | null,
+  logged_in_time?: number | null,
+  not_accepting_chats_time?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsDuration
+
+`reports.chatsDuration`
+
+Returns the average chatting duration of agents within a license.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsDuration({
+	distribution: 'day',
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `records` | `object \| null` | No | Contains distribution objects, for example, `day`. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  count?: number | null,
+  agents_chatting_duration?: number | null,
+  duration?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsEngagement
+
+`reports.chatsEngagement`
+
+Returns the distribution of chats based on engagement during the specified period.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsEngagement({
+	distribution: 'day',
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `records` | `object \| null` | No | Contains distribution objects, for example, `day`. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  total?: number | null,
+  started_by_customer_from_greeting?: number | null,
+  started_by_customer_without_greeting?: number | null,
+  started_by_agent?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsFirstResponseTime
+
+`reports.chatsFirstResponseTime`
+
+Returns the average agents' first response time within a licence.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsFirstResponseTime({
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `records` | `object \| null` | No | Contains distribution objects, for example, `day`. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  count?: number | null,
+  first_response_time?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsForms
+
+`reports.chatsForms`
+
+Returns the number of submitted chat forms along with the count of specific answers. The `distribution` parameter has no effect on the response of this method.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsForms({
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | Contains form objects. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  form_id?: string | null,
+  count?: number | null,
+  group_id?: number | null,
+  fields?: {
+    field_id?: string | null,
+    label?: string | null,
+    answers?: {
+      answer_id?: string | null,
+      label?: string | null,
+      count?: number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsGreetingsConversion
+
+`reports.chatsGreetingsConversion`
+
+Returns the number of greetings sent to the customers and how many of those resulted in a chat or a goal. Greetings are also known as targeted messages. The method returns only up to 100 values for each day. If there are more than 100 values, use the Text app to access the full data for a given day.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsGreetingsConversion({
+	distribution: 'day',
+	filters: {
+		greetings: {
+			from: '2026-06-08T00:00:00-00:00',
+			to: '2026-06-15T23:59:59-00:00',
+			groups: {
+				values: [1],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `records` | `object \| null` | No | Contains distribution objects (for example, `day`). Each period contains objects keyed by `greeting_id`. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, Record<string, {
+  accepted?: number | null,
+  canceled?: number | null,
+  displayed?: number | null,
+  goals?: number | null
+}>> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsGroups
+
+`reports.chatsGroups`
+
+Returns the total number of chats handled by each group during the specified period.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsGroups({
+	distribution: 'day',
+	filters: { from: '2026-06-20T00:00:00-00:00', to: '2026-06-22T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `records` | `Record<string, Record<string, number>> \| null` | No | Contains distribution objects, for example, `day`. |
+
+
+
+---
+
+## chatsQueuedVisitors
+
+`reports.chatsQueuedVisitors`
+
+Returns the number of customers who waited in the queue during the specified period.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsQueuedVisitors({
+	distribution: 'day',
+	filters: { from: '2026-06-01T00:00:00-00:00', to: '2026-06-03T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `records` | `object \| null` | No | Contains distribution objects, for example, `day`. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  left_queue?: {
+    count?: number | null,
+    min?: number | null,
+    max?: number | null,
+    avg?: number | null
+  } | null,
+  queued?: {
+    count?: number | null,
+    min?: number | null,
+    max?: number | null,
+    avg?: number | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsQueuedVisitorsLeft
+
+`reports.chatsQueuedVisitorsLeft`
+
+Returns queue records for visitors who left the queue during the specified period.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsQueuedVisitorsLeft({
+	distribution: 'day',
+	filters: { from: '2026-06-01T00:00:00-00:00', to: '2026-06-03T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+| `page` | `number` | No | A non-negative integer for result pagination. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `summary` | `object \| null` | No | A report summary. |
+| `records` | `object \| null` | No | A map of records keyed by chat ID. Each value contains information about visitors who abandoned the queue. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  left_without_details?: number | null,
+  total_pages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  prechat_survey?: {
+    key?: string | null,
+    value?: string | null,
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  visitor?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    ip?: string | null,
+    visitor_custom_variables?: {
+      key?: string | null,
+      value?: string | null | null
+    }[] | null
+  } | null,
+  queue?: {
+    duration?: number | null,
+    url?: string | null,
+    group?: number | null,
+    start_date?: string | null
+  } | null,
+  integration_variables?: {
+    key?: string | null,
+    value?: string | null | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsRanking
+
+`reports.chatsRanking`
+
+Returns the ratio of good to bad ratings for each operator. The `distribution` parameter has no effect on the response of this method.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsRanking({
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object \| null` | No | Contains agent objects keyed by agent identifier. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  total?: number | null,
+  good?: number | null,
+  bad?: number | null,
+  score?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsRatings
+
+`reports.chatsRatings`
+
+Returns the number of rated chats along with their ratings during a specified period of time.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsRatings({
+	distribution: 'day',
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `records` | `object \| null` | No | Contains distribution objects, for example, `day`. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  chats?: number | null,
+  bad?: number | null,
+  good?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsResponseTime
+
+`reports.chatsResponseTime`
+
+Returns the average agents' response time within a licence.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsResponseTime({
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `records` | `object \| null` | No | Contains distribution objects, for example, `day`. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  count?: number | null,
+  response_time?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chatsTags
+
+`reports.chatsTags`
+
+Returns the distribution of tags for chats.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsTags({
+	distribution: 'day',
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `records` | `Record<string, Record<string, number>> \| null` | No | Contains distribution objects. Each key is a period (for example, `day`) and the value is an object of `:` pairs. |
+
+
+
+---
+
+## chatsTotalChats
+
+`reports.chatsTotalChats`
+
+Returns how many chats occurred during the specified period.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.chatsTotalChats({
+	distribution: 'day',
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distribution` | `hour \| day \| day-hours \| month \| year` | No | The time distribution of results. |
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for chats reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one pair of time-based filters (`from`/`to`, `greetings.from`/`to`, or `surveys.from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  properties?: Record<string, Record<string, {
+    exists?: boolean,
+    values?: any[],
+    exclude_values?: any[]
+  }>>,
+  agents?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  tags?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  sales?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  goals?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  forms?: {
+    type?: pre_chat | post_chat,
+    values?: string[],
+    exclude_values?: string[],
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  }[],
+  event_types?: {
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  },
+  groups?: {
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    require_every_value?: boolean
+  },
+  greetings?: {
+    from?: string,
+    to?: string,
+    exists?: boolean,
+    values?: number[],
+    exclude_values?: number[],
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  agent_response?: {
+    exists?: boolean,
+    first?: boolean,
+    agents?: {
+      exists?: boolean,
+      values?: string[],
+      exclude_values?: string[],
+      require_every_value?: boolean
+    },
+    groups?: {
+      exists?: boolean,
+      values?: number[],
+      exclude_values?: number[],
+      require_every_value?: boolean
+    }
+  },
+  customer_countries?: {
+    exists?: boolean,
+    values?: string[],
+    exclude_values?: string[],
+    require_every_value?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of chats in the specified date range. |
+| `records` | `object \| null` | No | Contains distribution objects, for example, `day`. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  total?: number | null,
+  continuous?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customersUniqueVisitors
+
+`reports.customersUniqueVisitors`
+
+Returns the total number of page views and unique visitors during the specified period.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.customersUniqueVisitors({
+	filters: { from: '2026-06-08T00:00:00-00:00', to: '2026-06-15T23:59:59-00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | Filters for customer reports. If none provided, the report spans the last seven days. If filters are provided, they must contain exactly one time-based filter (`from`/`to`). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | A report summary. |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  unique_visitors?: number | null,
+  page_views?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tagsChatUsage
+
+`reports.tagsChatUsage`
+
+Returns the total number of chats marked with each tag listed in the report.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.reports.tagsChatUsage({
+	filters: {
+		from: '2026-06-08T00:00:00-00:00',
+		to: '2026-06-15T23:59:59-00:00',
+		groups: {
+			values: [0, 42],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timezone` | `string` | No | The IANA Time Zone identifier (for example, `America/Phoenix`). By default, the timezone is taken from the request. If not provided, it's taken from the agent's timezone. When the agent's timezone cannot be determined, `filters.from` is used to derive it. |
+| `filters` | `object` | No | Filters for the Chat Usage report. If none provided, the report spans the last seven days. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  groups?: {
+    values?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `Record<string, number> \| null` | No | Contains `:` pairs. |
+
+
+
+---
+

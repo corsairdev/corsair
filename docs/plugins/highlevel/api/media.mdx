@@ -1,0 +1,307 @@
+---
+title: "HighLevel API: Media"
+sidebarTitle: "Media"
+description: "HighLevel API reference for Media: 7 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`media.create`
+
+Update File/Folder (POST /medias/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.media.create({
+	id: 'doc_8f2k1x9q',
+	name: 'Quarterly planning',
+	altType: 'location',
+	altId: '6578278e879ad2646715ba9c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the file or folder to update |
+| `name` | `string` | Yes | New name for the file or folder |
+| `altType` | `location` | Yes | Type of entity that owns the file or folder |
+| `altId` | `string` | Yes | Location identifier that owns the file or folder |
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`media.delete`
+
+Delete File or Folder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.media.delete({ id: 'doc_8f2k1x9q', altType: 'location', altId: '6578278e879ad2646715ba9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `altType` | `location` | Yes | AltType |
+| `altId` | `string` | Yes | location Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteFiles.update
+
+`media.deleteFiles.update`
+
+Bulk Delete / Trash Files/Folders.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.media.deleteFiles.update({
+	filesToBeDeleted: [{ _id: '63d147176c5bbc30e9e091a4' }],
+	altType: 'location',
+	altId: '6578278e879ad2646715ba9c',
+	status: 'deleted',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filesToBeDeleted` | `object[]` | Yes | Array of file objects to be deleted or trashed |
+| `altType` | `location` | Yes | Type of entity that owns the files |
+| `altId` | `string` | Yes | Location identifier |
+| `status` | `deleted \| trashed` | Yes | Status to set for the files (deleted or trashed) |
+
+<AccordionGroup>
+<Accordion title="filesToBeDeleted full type">
+
+```text
+{
+  _id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## files.list
+
+`media.files.list`
+
+Get List of Files/Folders.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.media.files.list({
+	sortBy: 'last_message_date',
+	sortOrder: 'descend',
+	type: 'INTEGRATION',
+	altType: 'location',
+	altId: '6578278e879ad2646715ba9c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `string` | No | Number of files to skip in listing |
+| `limit` | `string` | No | Number of files to show in the listing |
+| `sortBy` | `string` | Yes | Field to sorting the file listing by (e.g. updatedAt, name) |
+| `sortOrder` | `string` | Yes | Direction in which file needs to be sorted |
+| `type` | `string` | Yes | Type |
+| `query` | `string` | No | Query text |
+| `altType` | `location` | Yes | AltType |
+| `altId` | `string` | Yes | location Id |
+| `parentId` | `string` | No | parent id or folder id |
+| `fetchAll` | `string` | No | Fetch all files or folders |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `string[] \| null` | No | Array of File Objects |
+
+
+
+---
+
+## folder.create
+
+`media.folder.create`
+
+Create Folder (POST /medias/folder).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.media.folder.create({ altId: '6578278e879ad2646715ba9c', altType: 'location', name: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id |
+| `altType` | `location` | Yes | Type of entity (location only) |
+| `name` | `string` | Yes | Name of the folder to be created |
+| `parentId` | `string` | No | ID of the parent folder (optional) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string \| null` | No | Location identifier that owns this folder |
+| `altType` | `string \| null` | No | Type of entity that owns the folder |
+| `name` | `string \| null` | No | Name of the folder |
+| `parentId` | `string \| null` | No | ID of the parent folder (null for root folders) |
+| `type` | `string \| null` | No | Type of the object (always 'folder' for folders) |
+| `deleted` | `boolean \| null` | No | Whether the folder has been deleted |
+| `pendingUpload` | `boolean \| null` | No | Whether there are pending uploads to this folder |
+| `category` | `string \| null` | No | Primary category of content stored in the folder |
+| `subCategory` | `string \| null` | No | Sub-category of content stored in the folder |
+| `isPrivate` | `boolean \| null` | No | Whether the folder is private and not publicly accessible |
+| `relocatedFolder` | `boolean \| null` | No | Whether the folder has been moved from its original location |
+| `migrationCompleted` | `boolean \| null` | No | Whether the data migration process has been completed for this folder |
+| `appFolder` | `boolean \| null` | No | Whether this is a system-generated application folder |
+| `isEssential` | `boolean \| null` | No | Whether the folder is essential and should not be deleted |
+| `status` | `string \| null` | No | Current status of the folder |
+| `lastUpdatedBy` | `string \| null` | No | ID of the user who last updated the folder |
+
+
+
+---
+
+## updateFiles.update
+
+`media.updateFiles.update`
+
+Bulk Update Files/Folders.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.media.updateFiles.update({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	filesToBeUpdated: [{ id: 'doc_8f2k1x9q' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location identifier |
+| `altType` | `location` | Yes | Type of entity that owns the files |
+| `filesToBeUpdated` | `object[]` | Yes | Array of file objects to be updated |
+
+<AccordionGroup>
+<Accordion title="filesToBeUpdated full type">
+
+```text
+{
+  id: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## uploadFile.create
+
+`media.uploadFile.create`
+
+Upload File into Media Storage.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.media.uploadFile.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `hosted` | `boolean` | No | — |
+| `fileUrl` | `string` | No | — |
+| `name` | `string` | No | — |
+| `parentId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string \| null` | No | ID of the uploaded file |
+| `url` | `string \| null` | No | Google Cloud Storage URL of the uploaded file |
+
+
+
+---
+

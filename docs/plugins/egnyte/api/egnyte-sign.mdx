@@ -1,0 +1,380 @@
+---
+title: "Egnyte API: Egnyte Sign"
+sidebarTitle: "Egnyte Sign"
+description: "Egnyte API reference for Egnyte Sign: 6 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## signatureRequests.cancel
+
+`egnyteSign.signatureRequests.cancel`
+
+Cancel Signature Request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.egnyteSign.signatureRequests.cancel({ agreement_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agreement_id` | `string` | Yes | Unique identifier for the signature request to cancel (UUID) |
+| `message` | `string` | No | Reason for cancellation (max 500 characters) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## signatureRequests.create
+
+`egnyteSign.signatureRequests.create`
+
+Create Signature Request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.egnyte.api.egnyteSign.signatureRequests.create({ template_id: '328caaff-08d6-4461-bd52-bb2fbd556420', signature_request_name: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | Template UUID to use for the signature request |
+| `signature_request_name` | `string` | Yes | Name for the signature request (max 255 characters) |
+| `email_message` | `string` | No | Custom email message |
+| `recipients` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  template_participant_id?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  agreement_id?: string | null,
+  agreement_name?: string | null,
+  target_location?: string | null,
+  status?: string | null,
+  participants?: {
+    participant_id?: string | null,
+    link_id?: string | null,
+    role?: string | null,
+    status?: string | null,
+    order?: number | null,
+    color_code?: string | null,
+    expires_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_internal?: boolean | null
+  }[] | null,
+  documents?: {
+    document_id?: string | null,
+    entry_id?: string | null,
+    document_order?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signatureRequestsMyRequests.list
+
+`egnyteSign.signatureRequestsMyRequests.list`
+
+List Assigned Signature Requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.egnyteSign.signatureRequestsMyRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `INPROGRESS \| DECLINED \| COMPLETED \| CANCELLED` | No | — |
+| `sort_by` | `name \| dueDate \| createdAt` | No | — |
+| `sort_direction` | `ASC \| DESC` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  agreement_id?: string | null,
+  signature_request_name?: string | null,
+  sent_by_name?: string | null,
+  sent_by_email?: string | null,
+  created_by?: number | null,
+  expires_at?: string | null,
+  created_at?: string | null,
+  link_url?: string | null,
+  signing_log_generation_status?: string | null,
+  document_info?: {
+    document_id?: string | null
+  }[] | null,
+  agreement_participant_status?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signatureRequestsSentRequests.list
+
+`egnyteSign.signatureRequestsSentRequests.list`
+
+List Sent Signature Requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.egnyteSign.signatureRequestsSentRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `INPROGRESS \| DECLINED \| COMPLETED \| CANCELLED \| EXPIRED \| FAILED` | No | — |
+| `sort_by` | `name \| dueDate \| createdAt` | No | — |
+| `sort_direction` | `ASC \| DESC` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  agreement_id?: string | null,
+  signature_request_name?: string | null,
+  status?: string | null,
+  documents?: {
+    document_id?: string | null
+  }[] | null,
+  participants?: {
+    participant_id?: string | null,
+    email?: string | null,
+    name?: string | null | null,
+    role?: string | null,
+    status?: string | null,
+    order?: number | null,
+    signed_at?: string | null | null,
+    is_in_queue?: boolean | null
+  }[] | null,
+  created_at?: string | null,
+  due_date?: string | null,
+  template_id?: string | null,
+  template_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.get
+
+`egnyteSign.templates.get`
+
+Get Template Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.egnyteSign.templates.get({ template_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | Unique identifier for the template (UUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `target_location` | `string \| null` | No | — |
+| `is_ordered_signing` | `boolean \| null` | No | — |
+| `email_message` | `string \| null` | No | — |
+| `expiration_days` | `number \| null` | No | — |
+| `signer_allowed_to_reassign` | `boolean \| null` | No | — |
+| `reminder_details` | `object \| null` | No | — |
+| `template_participants` | `object[] \| null` | No | — |
+| `template_documents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reminder_details full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="template_participants full type">
+
+```text
+{
+  template_participant_id?: string | null,
+  participant_type?: string | null,
+  order?: number | null,
+  email?: string | null | null,
+  type?: string | null,
+  role_name?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="template_documents full type">
+
+```text
+{
+  template_document_id?: string | null,
+  document_name?: string | null,
+  document_type?: string | null,
+  entry_id?: string | null,
+  location?: string | null,
+  document_order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.list
+
+`egnyteSign.templates.list`
+
+List Templates (GET /pubapi/v1/egnyte-sign/templates).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.egnyteSign.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ACTIVE \| INACTIVE` | No | Filter templates by status. |
+| `sort_by` | `name \| created_at` | No | Field to sort results by. |
+| `sort_direction` | `ASC \| DESC` | No | Sort direction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of templates returned |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  template_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  created_by?: number | null,
+  full_name?: string | null,
+  created_at?: string | null,
+  template_documents?: {
+    template_document_id?: string | null,
+    document_name?: string | null,
+    document_type?: string | null,
+    entry_id?: string | null,
+    location?: string | null,
+    document_order?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

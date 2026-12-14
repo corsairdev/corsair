@@ -1,0 +1,553 @@
+---
+title: "Dovetail API: Insights"
+sidebarTitle: "Insights"
+description: "Dovetail API reference for Insights: 8 `dovetail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dovetail API reference](/plugins/dovetail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`insights.create`
+
+Creates a new insight in Dovetail to store synthesized research findings, observations, or conclusions. Use this tool when you need to document and save key findings from user research, interviews, or data analysis. Insights can optionally be linked to a project for better organization. Returns the created insight's ID, title, creation timestamp, and other metadata. Note: The body content is stored but not included in the response.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.insights.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | — |
+| `content` | `string` | No | — |
+| `content_type` | `text \| html \| markdown` | No | — |
+| `project_id` | `string` | No | — |
+| `folder_id` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  label: string,
+  value?: any,
+  type?: BOOLEAN | DATETIME | EMAIL | NPS | NUMBER | PERSON | PHONE | SELECT | TEXT | URL
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`insights.delete`
+
+Tool to delete an existing insight. Use when you have confirmed the insight ID and want to move it to trash (restorable for 30 days).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dovetail.api.insights.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `insight_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`insights.export`
+
+Tool to export an insight in HTML or Markdown format. Use when you need to retrieve the full content of an insight for documentation, reporting, or sharing purposes. The exported content includes the insight's title and body in the specified format.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.insights.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `insight_id` | `string` | Yes | — |
+| `type` | `html \| markdown` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  content_html?: string,
+  content_markdown?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`insights.get`
+
+Tool to retrieve details of a specific insight by ID. Use when you need full insight metadata from Dovetail.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.insights.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `insight_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFile
+
+`insights.importFile`
+
+Tool to import a file from a public URL as a new insight in Dovetail. Use when you need to create an insight from an external file source such as PDFs, images, or documents. The file must be publicly accessible for Dovetail to fetch and import it. After import, the insight can be analyzed, tagged, and connected to projects.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.insights.importFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `project_id` | `string` | No | — |
+| `folder_id` | `string` | No | — |
+| `url` | `string` | No | — |
+| `file_id` | `string` | No | — |
+| `mime_type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`insights.list`
+
+Tool to get a list of insights associated with a workspace. Use when you need to retrieve insights with optional filtering by project, publication status, or title, and support for cursor-based pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.insights.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | — |
+| `filter` | `object` | No | — |
+| `sort` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  start_cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  project_id?: string,
+  folder_id?: string,
+  title?: string,
+  created_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total_count?: number,
+  has_more?: boolean,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserInsights
+
+`insights.listUserInsights`
+
+List personal insights for a user in Dovetail. Returns a paginated list of insights including their IDs, titles, creation dates, and published status. Use DOVETAIL_GET_TOKEN_INFO to obtain a valid user_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.dovetail.api.insights.listUserInsights({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `page` | `object` | No | — |
+| `filter` | `object` | No | — |
+| `sort` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  start_cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  project_id?: string,
+  folder_id?: string,
+  title?: string,
+  created_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  total_count?: number,
+  has_more?: boolean,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`insights.update`
+
+Updates an existing insight in Dovetail, allowing you to modify the title and custom fields. Use when you need to revise insight information, correct titles, or update custom field values.
+
+**Risk:** `write`
+
+```ts
+await corsair.dovetail.api.insights.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `insight_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `folder_id` | `string` | No | — |
+| `cover_image_file_id` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  label: string,
+  value?: any,
+  type?: BOOLEAN | DATETIME | EMAIL | NPS | NUMBER | PERSON | PHONE | SELECT | TEXT | URL
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  project_id?: string | null,
+  folder_id?: string | null,
+  cover_image_file_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: {
+    id?: string,
+    label: string,
+    value?: any,
+    type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

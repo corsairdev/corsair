@@ -1,0 +1,147 @@
+---
+title: "Avoma API: Transcriptions"
+sidebarTitle: "Transcriptions"
+description: "Avoma API reference for Transcriptions: 2 `avoma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avoma API reference](/plugins/avoma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transcriptions.get`
+
+Get Transcription using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.transcriptions.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the transcription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_uuid` | `string \| null` | No | Unique ID of the meeting that this transcription belongs to. |
+| `speakers` | `object[] \| null` | No | — |
+| `transcript` | `object[] \| null` | No | — |
+| `transcription_vtt_url` | `string \| null` | No | Signed url of the transcription vtt file. |
+| `uuid` | `string \| null` | No | Unique ID of the transcription. |
+
+<AccordionGroup>
+<Accordion title="speakers full type">
+
+```text
+{
+  email?: string | null,
+  id?: number | null,
+  is_rep?: boolean | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transcript full type">
+
+```text
+{
+  speaker_id?: number | null,
+  timestamps?: number[] | null,
+  transcript?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transcriptions.list`
+
+List Transcriptions using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.transcriptions.list({ meeting_uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_date` | `string` | No | To retrieve transcriptions for meetings started at or started after given date-time(UTC). Not required when `meeting_uuid' is provided |
+| `to_date` | `string` | No | To retrieve transcriptions for meetings started at or started before given date-time(UTC). Not required when `meeting_uuid' is provided |
+| `meeting_uuid` | `string` | No | Unique ID of the meeting for which transcriptions will be fetched. |
+| `page` | `number` | No | Page number for pagination (only used when meeting_uuid is not provided) |
+| `page_size` | `number` | No | Number of items per page (max 100, only used when meeting_uuid is not provided) |
+| `attendee_emails` | `string` | No | Comma-separated list of attendee emails to filter meetings by. &lt;br&gt;Meetings with ***any*** of the attendees will be returned. |
+| `crm_account_ids` | `string` | No | Comma-separated list of CRM account external IDs to filter by. |
+| `crm_opportunity_ids` | `string` | No | Comma-separated list of CRM opportunity external IDs to filter by. |
+| `crm_contact_ids` | `string` | No | Comma-separated list of CRM contact external IDs to filter by. |
+| `crm_lead_ids` | `string` | No | Comma-separated list of CRM lead external IDs to filter by. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meeting_uuid?: string | null,
+  speakers?: {
+    email?: string | null,
+    id?: number | null,
+    is_rep?: boolean | null,
+    name?: string | null | null
+  }[] | null,
+  transcript?: {
+    speaker_id?: number | null,
+    timestamps?: number[] | null,
+    transcript?: string | null
+  }[] | null,
+  transcription_vtt_url?: string | null,
+  uuid?: string | null
+}[] | {
+  count?: number | null,
+  next?: string | null | null,
+  previous?: string | null | null,
+  results?: {
+    meeting_uuid?: string | null,
+    speakers?: {
+      email?: string | null,
+      id?: number | null,
+      is_rep?: boolean | null,
+      name?: string | null | null
+    }[] | null,
+    transcript?: {
+      speaker_id?: number | null,
+      timestamps?: number[] | null,
+      transcript?: string | null
+    }[] | null,
+    transcription_vtt_url?: string | null,
+    uuid?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

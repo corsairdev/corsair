@@ -1,0 +1,265 @@
+---
+title: "Instantly API: Workspace Members"
+sidebarTitle: "Workspace Members"
+description: "Instantly API reference for Workspace Members: 5 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaceMembers.create`
+
+Add a user to the workspace by email, with a role
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.workspaceMembers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the workspace member |
+| `user_email` | `string \| null` | No | Email address of the user |
+| `nickname` | `string \| null` | No | Private workspace member nickname visible only to the workspace owner |
+| `role` | `owner \| admin \| editor \| view \| client` | Yes | THe role of the workspace member defining their access level. While the "owner" role is listed in the enum, it cannot be created via the API, and is only assigned to the user who creates the workspace.; owner Owner - Full access and workspace management, admin Admin - Full access except workspace deletion, editor Editor - Can edit but not manage workspace settings, view View - Read-only access, clien |
+| `permissions` | `(dashboard.view \| campaigns.view \| campaigns.create \| campaigns.edit \| campaigns.delete \| organization.manage \| organization.integrations \| organization.billing \| organization.users.manage \| leadFinder.view \| customLeadLabels.create \| customLeadLabels.edit \| customLeadLabels.delete \| unibox.all \| analytics.view \| websiteChat.view \| websiteChat.manage \| agency.manage \| accounts.view \| accounts.manage \| leadManagement.view \| leads.move \| crm.view \| websiteVisitors.view \| blocklist.manage \| preferences.manage \| inboxPlacement.view \| aiAgents.manage \| workspaceGroupMembers.invite \| workspaceGroupMembers.remove \| workspaceGroupMembers.leave)[] \| null` | No | The permissions for this workspace member. Used in the app to restrict access to certain sections |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  user_id?: string | null,
+  user_email?: string | null,
+  nickname?: string | null,
+  name?: Record<string, any> | null,
+  picture_url?: string | null,
+  role?: string | null,
+  timestamp_created?: string | null,
+  workspace_id?: string | null,
+  accepted?: boolean | null,
+  issuer_id?: string | null,
+  permissions?: string[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`workspaceMembers.delete`
+
+Remove a member from the workspace
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instantly.api.workspaceMembers.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  user_id?: string | null,
+  user_email?: string | null,
+  nickname?: string | null,
+  name?: Record<string, any> | null,
+  picture_url?: string | null,
+  role?: string | null,
+  timestamp_created?: string | null,
+  workspace_id?: string | null,
+  accepted?: boolean | null,
+  issuer_id?: string | null,
+  permissions?: string[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workspaceMembers.get`
+
+Get one workspace member by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.workspaceMembers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the workspace member |
+| `email` | `string \| null` | No | Email address of the workspace member |
+| `user_id` | `string \| null` | No | User ID of the workspace member |
+| `user_email` | `string \| null` | No | Email address of the user |
+| `nickname` | `string \| null` | No | Private workspace member nickname visible only to the workspace owner |
+| `name` | `Record<string, any> \| null` | No | — |
+| `picture_url` | `string \| null` | No | URL of the profile picture the user uploaded, if any. Returned when listing workspace members. |
+| `role` | `string \| null` | No | THe role of the workspace member defining their access level. While the "owner" role is listed in the enum, it cannot be created via the...; owner Owner - Full access and workspace management, admin Admin - Full access except workspace deletion, editor Editor - Can edit but not manage workspace settings, view View - Read-only access, clien |
+| `timestamp_created` | `string \| null` | No | Timestamp when the workspace member was created |
+| `workspace_id` | `string \| null` | No | ID of the workspace this member belongs to |
+| `accepted` | `boolean \| null` | No | Whether the member has accepted the workspace invitation |
+| `issuer_id` | `string \| null` | No | ID of the user who added this member to the workspace |
+| `permissions` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workspaceMembers.list`
+
+List the workspace's members
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.workspaceMembers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return |
+| `starting_after` | `string` | No | The ID of the last item in the previous page - used for pagination. You can use the value of the `next_starting_after` field from the previous response. |
+| `accepted` | `boolean` | No | Filter workspace members by invitation acceptance status |
+| `search` | `string` | No | Search by name or email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  user_id?: string | null,
+  user_email?: string | null,
+  nickname?: string | null,
+  name?: Record<string, any> | null,
+  picture_url?: string | null,
+  role?: string | null,
+  timestamp_created?: string | null,
+  workspace_id?: string | null,
+  accepted?: boolean | null,
+  issuer_id?: string | null,
+  permissions?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaceMembers.update`
+
+Change a member's nickname or role
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.workspaceMembers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the item to update |
+| `nickname` | `string \| null` | No | Private workspace member nickname visible only to the workspace owner |
+| `role` | `owner \| admin \| editor \| view \| client` | No | THe role of the workspace member defining their access level. While the "owner" role is listed in the enum, it cannot be created via the API, and is only assigned to the user who creates the workspace.; owner Owner - Full access and workspace management, admin Admin - Full access except workspace deletion, editor Editor - Can edit but not manage workspace settings, view View - Read-only access, clien |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  user_id?: string | null,
+  user_email?: string | null,
+  nickname?: string | null,
+  name?: Record<string, any> | null,
+  picture_url?: string | null,
+  role?: string | null,
+  timestamp_created?: string | null,
+  workspace_id?: string | null,
+  accepted?: boolean | null,
+  issuer_id?: string | null,
+  permissions?: string[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

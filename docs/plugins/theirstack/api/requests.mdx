@@ -1,0 +1,370 @@
+---
+title: "TheirStack API: Requests"
+sidebarTitle: "Requests"
+description: "TheirStack API reference for Requests: 5 `theirstack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TheirStack API reference](/plugins/theirstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`requests.count`
+
+Retrieve the daily count of API requests made by your team within a specified date range. Filter by types, exact endpoint path, origin, API key or search_pattern_key. credit_start_datetime/credit_end_datetime selects requests by charge date and suppresses request-date defaults; returned buckets still use the actual request date. credit_types selects positive API or Company credit charges. min_credits_consumed/max_credits_consumed bound the total (api + ui) credits a request consumed, matching the filter on the request list.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.requests.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_datetime` | `string \| null` | No | Start datetime in ISO format (e.g., 2023-01-01T00:00:00) |
+| `end_datetime` | `string \| null` | No | End datetime in ISO format (e.g., 2023-01-01T23:59:59) |
+| `is_origin_app` | `boolean \| null` | No | Filter by origin app or api |
+| `origin` | `api \| app \| web \| mcp \| admin_mcp \| cli \| null` | No | Filter by request origin (api, app, web, mcp) |
+| `api_key_id` | `string \| null` | No | Filter by API key id |
+| `search_pattern_key` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | Exact request URL path, e.g. /v1/jobs/search; host and query string are ignored. |
+| `credit_start_datetime` | `string \| null` | No | Start of the charge-date window (inclusive), independent of when requests ran. |
+| `credit_end_datetime` | `string \| null` | No | End of the charge-date window (inclusive). |
+| `credit_types` | `(api \| ui)[] \| null` | No | Only requests with positive charges of these types in the charge window: api or ui (Company credits). Returned credit totals use the same window and selected types. |
+| `types` | `(jobs \| companies \| technologies)[] \| null` | No | Filter by search type. |
+| `endpoints` | `string[] \| null` | No | Match any exact request URL path; unassigned selects charges without a recorded endpoint. Intersects the singular endpoint filter. |
+| `status_codes` | `number[] \| null` | No | Match any HTTP response status code. |
+| `origins` | `(api \| app \| web \| mcp \| admin_mcp \| cli \| unassigned \| webhook)[] \| null` | No | Match any recorded origin; webhook requires a linked webhook event and unassigned selects missing attribution. Intersects the singular origin filter. |
+| `min_credits_consumed` | `number \| null` | No | Only requests whose total (api + ui) credits consumed are at least this. |
+| `max_credits_consumed` | `number \| null` | No | Only requests whose total (api + ui) credits consumed are at most this. |
+| `timezone` | `string` | No | IANA timezone, such as Europe/Madrid. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  period_start?: string | null,
+  number_of_requests?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAnalytics
+
+`requests.getAnalytics`
+
+Get Daily Request Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.requests.getAnalytics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_by` | `search_pattern \| endpoint \| origin \| status \| null` | No | — |
+| `start_datetime` | `string \| null` | No | — |
+| `end_datetime` | `string \| null` | No | — |
+| `origins` | `(api \| app \| web \| mcp \| admin_mcp \| cli \| unassigned \| webhook)[] \| null` | No | — |
+| `endpoints` | `string[] \| null` | No | — |
+| `status_codes` | `number[] \| null` | No | — |
+| `api_key_id` | `string \| null` | No | — |
+| `search_pattern_key` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `origin` | `api \| app \| web \| mcp \| admin_mcp \| cli \| null` | No | — |
+| `is_origin_app` | `boolean \| null` | No | — |
+| `types` | `(jobs \| companies \| technologies)[] \| null` | No | — |
+| `min_credits_consumed` | `number \| null` | No | Only requests whose total (api + ui) credits consumed are at least this. |
+| `max_credits_consumed` | `number \| null` | No | Only requests whose total (api + ui) credits consumed are at most this. |
+| `timezone` | `string` | No | IANA timezone, such as Europe/Madrid. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  period_start?: string | null,
+  number_of_requests?: number | null,
+  api_credits_consumed?: number | null,
+  ui_credits_consumed?: number | null,
+  group_key?: string | null | null,
+  group_name?: string | null | null,
+  search_type?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFacetMetrics
+
+`requests.getFacetMetrics`
+
+Get Usage Per Request Filter Value.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.requests.getFacetMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_datetime` | `string \| null` | No | — |
+| `end_datetime` | `string \| null` | No | — |
+| `origins` | `(api \| app \| web \| mcp \| admin_mcp \| cli \| unassigned \| webhook)[] \| null` | No | — |
+| `endpoints` | `string[] \| null` | No | — |
+| `status_codes` | `number[] \| null` | No | — |
+| `api_key_id` | `string \| null` | No | — |
+| `search_pattern_key` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `origin` | `api \| app \| web \| mcp \| admin_mcp \| cli \| null` | No | — |
+| `is_origin_app` | `boolean \| null` | No | — |
+| `types` | `(jobs \| companies \| technologies)[] \| null` | No | — |
+| `min_credits_consumed` | `number \| null` | No | Only requests whose total (api + ui) credits consumed are at least this. |
+| `max_credits_consumed` | `number \| null` | No | Only requests whose total (api + ui) credits consumed are at most this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object \| null` | No | — |
+| `search_patterns` | `object[] \| null` | No | — |
+| `search_pattern_keys` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+Record<string, {
+  value?: string | null,
+  number_of_requests?: number | null,
+  api_credits_consumed?: number | null,
+  ui_credits_consumed?: number | null
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="search_patterns full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`requests.list`
+
+List your team's individual API and app requests in a time range. Each request reports how many credits it consumed (api_credits, ui_credits), its response time (duration, in seconds), HTTP status code, endpoint type and the number of records returned. Use it to inspect per-request consumption and latency. Set group_by=search_pattern to return named summaries in groups, with an empty data list. Search patterns group requests with the same stable filters and includes credits, records, company domain sends and deduplication coverage. The date range selects when requests ran. Filter by types, exact endpoint path, origin, API key or search_pattern_key. Use credit_start_datetime/credit_end_datetime to find requests charged in that window even if they ran earlier; no request-date defaults apply in charge-window mode, and metadata.total_results reports matching requests. Unlinked charges have no request to return. Otherwise defaults to the last 5 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.requests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_datetime` | `string \| null` | No | Start datetime in ISO format (e.g., 2023-01-01T00:00:00). Defaults to 5 days ago. |
+| `end_datetime` | `string \| null` | No | End datetime in ISO format (e.g., 2023-01-01T23:59:59). Defaults to now. |
+| `request_id_or` | `number[] \| null` | No | Return only these request ids. When set, the date range is ignored, so a single request can be addressed without knowing when it ran. |
+| `page` | `number` | No | The page number of the results |
+| `limit` | `number` | No | Return at most this many results |
+| `group_by` | `search_pattern \| null` | No | — |
+| `search_pattern_key` | `string \| null` | No | Only requests from this search pattern key. |
+| `credit_start_datetime` | `string \| null` | No | Start of the charge-date window (inclusive), independent of when requests ran. |
+| `credit_end_datetime` | `string \| null` | No | End of the charge-date window (inclusive). |
+| `credit_types` | `(api \| ui)[] \| null` | No | Only requests with positive charges of these types in the charge window: api or ui (Company credits). Returned credit totals use the same window and selected types. |
+| `is_origin_app` | `boolean \| null` | No | Filter by origin app or api |
+| `origin` | `api \| app \| web \| mcp \| admin_mcp \| cli \| null` | No | Filter by request origin (api, app, web, mcp) |
+| `api_key_id` | `string \| null` | No | Filter by API key id |
+| `types` | `(jobs \| companies \| technologies)[] \| null` | No | Filter by search type. |
+| `endpoints` | `string[] \| null` | No | Match any exact request URL path; unassigned selects charges without a recorded endpoint. Intersects the singular endpoint filter. |
+| `status_codes` | `number[] \| null` | No | Match any HTTP response status code. |
+| `origins` | `(api \| app \| web \| mcp \| admin_mcp \| cli \| unassigned \| webhook)[] \| null` | No | Match any recorded origin; webhook requires a linked webhook event and unassigned selects missing attribution. Intersects the singular origin filter. |
+| `endpoint` | `string \| null` | No | Exact request URL path, e.g. /v1/jobs/search; host and query string are ignored. |
+| `min_credits_consumed` | `number \| null` | No | Only requests whose total (api + ui) credits consumed are at least this. |
+| `max_credits_consumed` | `number \| null` | No | Only requests whose total (api + ui) credits consumed are at most this. |
+| `timezone` | `string` | No | IANA timezone, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  start_datetime?: string | null,
+  duration?: number | null | null,
+  user_id?: number | null | null,
+  user?: {
+    id?: number | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    email?: string | null | null
+  } | null | null,
+  url?: string | null,
+  method?: string | null | null,
+  body?: {
+  } | null | null,
+  body_too_large?: boolean | null,
+  type?: string | null | null,
+  num_returned_companies?: number | null | null,
+  num_returned_jobs?: number | null | null,
+  completed?: boolean | null | null,
+  status_code?: number | null | null,
+  ip_address?: string | null | null,
+  is_origin_app?: boolean | null | null,
+  origin?: string | null | null,
+  api_key_id?: string | null | null,
+  api_credits?: number | null | null,
+  ui_credits?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  key?: string | null,
+  filters?: {
+  } | null,
+  type?: string | null | null,
+  observed_filters?: {
+    filter?: string | null,
+    requests?: number | null,
+    distinct_values?: number | null,
+    values?: {
+      value?: any | null,
+      requests?: number | null
+    }[] | null
+  }[] | null,
+  endpoints?: string[] | null,
+  origins?: string[] | null,
+  request_origins?: string[] | null,
+  name?: string | null,
+  requests?: number | null,
+  batches?: number | null,
+  api_credits?: number | null,
+  ui_credits?: number | null,
+  records?: number | null,
+  days_run?: number | null,
+  entities_enumerated?: number | null,
+  entity_sends?: number | null,
+  repeat_sends?: number | null,
+  dedupe_requests?: number | null,
+  dedupe_coverage?: number | null,
+  truncated_requests?: number | null,
+  first_request_at?: string | null,
+  last_request_at?: string | null,
+  requests_per_day?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  total_results?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFacets
+
+`requests.listFacets`
+
+List Request Filter Values.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.requests.listFacets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_datetime` | `string \| null` | No | — |
+| `end_datetime` | `string \| null` | No | — |
+| `origins` | `(api \| app \| web \| mcp \| admin_mcp \| cli \| unassigned \| webhook)[] \| null` | No | — |
+| `endpoints` | `string[] \| null` | No | — |
+| `status_codes` | `number[] \| null` | No | — |
+| `api_key_id` | `string \| null` | No | — |
+| `search_pattern_key` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `origin` | `api \| app \| web \| mcp \| admin_mcp \| cli \| null` | No | — |
+| `is_origin_app` | `boolean \| null` | No | — |
+| `types` | `(jobs \| companies \| technologies)[] \| null` | No | — |
+| `min_credits_consumed` | `number \| null` | No | Only requests whose total (api + ui) credits consumed are at least this. |
+| `max_credits_consumed` | `number \| null` | No | Only requests whose total (api + ui) credits consumed are at most this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origins` | `string[] \| null` | No | — |
+| `endpoints` | `string[] \| null` | No | — |
+| `status_codes` | `number[] \| null` | No | — |
+| `api_key_ids` | `string[] \| null` | No | — |
+
+
+
+---
+

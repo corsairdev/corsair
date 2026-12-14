@@ -1,0 +1,270 @@
+---
+title: "Wistia API: Speakers"
+sidebarTitle: "Speakers"
+description: "Wistia API reference for Speakers: 6 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignToMedia
+
+`speakers.assignToMedia`
+
+Assign Speaker to Media.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.speakers.assignToMedia({ mediaHashedId: '4d23503f70', speaker_profile_id: 'd7e19a6e-d7d7-537a-9995-16aa77c2a961' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media to assign the speaker to. |
+| `speaker_profile_id` | `string` | Yes | The reusable speaker profile to assign, as returned by List Speakers. Look the person up there first; create a profile only when they aren't listed. |
+| `detected_speaker_id` | `string` | No | Only when the user identifies which voice is this person (e.g. "Speaker 1 is Annie"): that speaker's `detected_speaker_id`, such as `default_speaker_0`, from the media's diarized transcript segments. Every turn by that voice is attributed to the profile, and assigning a second detected speaker to the same profile merges them. Omit it to credit the person on the media without naming any turns; don't guess which voice is theirs. |
+| `expected_version` | `number` | No | The media's current `speaker_data_version` from its diarized transcript segments. Required with `detected_speaker_id`; a stale value returns 409. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `created` when the profile was newly assigned to the media, `reused` when it was already assigned and more turns were named, and `no_op` when nothing changed. |
+| `speaker` | `object \| null` | No | — |
+| `speaker_data_version` | `number \| null \| null` | No | The media's speaker data version after the assignment, or null when the media has no speaker data. |
+| `changed_runs` | `number \| null` | No | The number of speaker turns that were renamed. |
+
+<AccordionGroup>
+<Accordion title="speaker full type">
+
+```text
+{
+  media_speaker_id?: string | null,
+  speaker_profile_id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`speakers.create`
+
+Adds a reusable speaker profile to the account's speaker library.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.speakers.create({ name: 'Studio update' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The speaker's display name. Leading and trailing whitespace is removed. |
+| `title` | `string \| null` | No | The speaker's title. Leading and trailing whitespace is removed. Omit it, or send null or an empty string, to leave it unset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speaker_profile_id` | `string \| null` | No | The unique identifier for this reusable speaker profile. |
+| `name` | `string \| null` | No | The speaker's display name. |
+| `title` | `string \| null \| null` | No | The speaker's title. |
+| `image_url` | `string \| null \| null` | No | The URL of the speaker's profile image. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+
+
+---
+
+## delete
+
+`speakers.delete`
+
+Deletes a speaker profile from the account's speaker library.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.speakers.delete({ speakerProfileId: 'd7e19a6e-d7d7-537a-9995-16aa77c2a961' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speakerProfileId` | `string` | Yes | The `speaker_profile_id` of the profile to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speaker_profile_id` | `string \| null` | No | The unique identifier for this reusable speaker profile. |
+| `name` | `string \| null` | No | The speaker's display name. |
+| `title` | `string \| null \| null` | No | The speaker's title. |
+| `image_url` | `string \| null \| null` | No | The URL of the speaker's profile image. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+
+
+---
+
+## list
+
+`speakers.list`
+
+Lists reusable speaker profiles belonging to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.speakers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Restrict the results to speaker profiles whose name contains this value (case-insensitive). |
+| `sort_by` | `id \| name \| created \| updated` | No | Field to order by. The default is id. |
+| `sort_direction` | `0 \| 1` | No | Direction to order by. (0 = desc, 1 = asc; default is 1) |
+| `page` | `number` | No | The page number to retrieve. This cannot be combined with `cursor`, pagination. |
+| `per_page` | `number` | No | The number of medias per page. Use this for both offset pagination and cursor pagination. |
+| `cursor` | `object` | No | Cursor pagination. When cursor pagination is enabled, each record returned has a `cursor`: pass the last one as `cursor[after]` for the next page, or the first one as `cursor[before]` for the previous page. A cursor only works with the `sort_by` it was fetched with. For example, you cannot fetch using `sort_by` id and then pass that cursor value to a `sort_by` name. Setting `cursor[enabled]` to 1 fetches the first page with cursor pagination on, up to `per_page` records. Setting `cursor[before]` or `cursor[after]` turns it on too. |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  enabled?: 0 | 1,
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  speaker_profile_id?: string | null,
+  name?: string | null,
+  title?: string | null | null,
+  image_url?: string | null | null,
+  cursor?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeFromMedia
+
+`speakers.removeFromMedia`
+
+Remove Speaker from Media.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.speakers.removeFromMedia({ mediaHashedId: '4d23503f70', mediaSpeakerId: '55232dfd-c7e4-5c8f-ab5c-02f5ee696615' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media to remove the speaker from. |
+| `mediaSpeakerId` | `string` | Yes | The `media_speaker_id` of the assignment to remove, from `include=speakers` on the media. |
+| `expected_version` | `number` | No | The media's current `speaker_data_version`. When given, a stale value returns 409. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Always `removed`. |
+| `speaker` | `object \| null` | No | — |
+| `speaker_data_version` | `number \| null \| null` | No | The media's speaker data version after the removal, or null when the media has no speaker data. |
+| `changed_runs` | `number \| null` | No | The number of speaker turns returned to an anonymous detected speaker. |
+
+<AccordionGroup>
+<Accordion title="speaker full type">
+
+```text
+{
+  media_speaker_id?: string | null,
+  speaker_profile_id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`speakers.update`
+
+Changes a speaker profile's name or title.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.speakers.update({ speakerProfileId: 'd7e19a6e-d7d7-537a-9995-16aa77c2a961' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speakerProfileId` | `string` | Yes | The `speaker_profile_id` of the profile to change. |
+| `name` | `string` | No | The speaker's new display name. Leading and trailing whitespace is removed. |
+| `title` | `string \| null` | No | The speaker's new title. Leading and trailing whitespace is removed. Send null or an empty string to clear it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speaker_profile_id` | `string \| null` | No | The unique identifier for this reusable speaker profile. |
+| `name` | `string \| null` | No | The speaker's display name. |
+| `title` | `string \| null \| null` | No | The speaker's title. |
+| `image_url` | `string \| null \| null` | No | The URL of the speaker's profile image. |
+| `cursor` | `string \| null \| null` | No | A cursor for stable pagination based on current `sort_by` order. You can pass this to `cursor[before]` or `cursor[after]` as a parameter to fetch the records before or after this record in the same sort order. This is only populated if records were fetched with `cursor[enabled]`, or `cursor[before]` or `cursor[after]`. |
+
+
+
+---
+

@@ -1,0 +1,83 @@
+---
+title: "Digits API: Sso Audit"
+sidebarTitle: "Sso Audit"
+description: "Digits API reference for Sso Audit: 1 `digits.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`ssoAudit.list`
+
+Audit all SSO users in the organization with their current client organization access. Requires scope: `user:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.ssoAudit.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return per request. Default and max size is 100. |
+| `cursor` | `string` | No | Cursor for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  givenName?: string | null,
+  familyName?: string | null,
+  emailAddress?: string | null,
+  externalId?: string | null,
+  clientOrganizations?: {
+    organizationId?: string | null,
+    organizationExternalId?: string | null,
+    organizationRole?: string | null,
+    entityRole?: string | null,
+    entities?: {
+      entityId?: string | null,
+      entityExternalId?: string | null,
+      entityRole?: string | null
+    }[] | null,
+    clientRole?: string | null,
+    clientEntities?: {
+      clientEntityId?: string | null,
+      clientEntityExternalId?: string | null,
+      clientRole?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

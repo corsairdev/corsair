@@ -1,0 +1,187 @@
+---
+title: "Dify API: Deletion Jobs"
+sidebarTitle: "Deletion Jobs"
+description: "Dify API reference for Deletion Jobs: 2 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`deletionJobs.get`
+
+Returns the progress of a deletion requested with Delete Document, Delete Document File, or Delete Source, or of one file in Delete Document Files in Batch. Poll it until `run_state` is `completed` or `failed`. Only the API key that requested the deletion can read its job. The job stays readable after the deletion completes. Get Document, Get Document File, or Get Source answers `404` for the deleted object from the moment the deletion is accepted. When a source is deleted with `documents=keep`, its documents are hidden while the job runs and come back when it completes, with `source_id` set to `null`. If the job fails, they stay hidden. A failed deletion cannot be retried over this API. For the deletion flow, see Delete Documents and Sources. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.deletionJobs.get({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', deletion_job_id: 'e7f8a9b0-c1d2-4e3f-a4b5-c6d7e8f9a0b1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `deletion_job_id` | `string` | Yes | Deletion job ID: `job.id` from [Delete Document](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document), [Delete Document File](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document-file), or [Delete Source](https://docs.dify.ai/en/api-reference/sources/delete-source), or the `job.id` of an accepted file in [Delete Document Files in Batch](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document-files-in-batch) or [Get Deletion Batch](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-batch). Their `status_url` points here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint` | `string \| null` | No | How far the deletion has progressed: `requested` (newly accepted), then `quiescing`, `deleting_objects`, `deleting_derived_data`, `deleting_primary_data`, and `completed`. |
+| `completed_at` | `string \| null \| null` | No | When the job completed, ISO 8601. `null` until then, and on a `failed` job. |
+| `created_at` | `string \| null` | No | When the job was accepted, ISO 8601. |
+| `error` | `object \| null` | No | The last error, or `null` when there is none. It is also set while `run_state` is `retry_wait`, so read `run_state`, not `error`, to tell whether the job failed. |
+| `id` | `string \| null` | No | Deletion job ID. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `mode` | `string \| null \| null` | No | How a source deletion treats the source's documents: `cascade` deletes them, `keep` keeps them. Ignore it on a deletion of a document file or a document. |
+| `progress` | `object \| null` | No | Item counts of a multi-item deletion. Not populated by this API. Always `null`. |
+| `retry_at` | `string \| null \| null` | No | When the next automatic retry runs, ISO 8601. `null` when none is scheduled. |
+| `run_state` | `string \| null` | No | Scheduler state: - `dispatch_pending` (newly accepted), `queued`, `running`: in progress. - `retry_wait`: an automatic retry is scheduled at `retry_at`. - `completed`: everything was removed. - `failed`: cleanup stopped, and the target stays hidden. It can't be retried. |
+| `target_id` | `string \| null` | No | ID of the target: the document file ID for `document`, the document ID for `logical_document`, the source ID for `source`. |
+| `target_type` | `string \| null` | No | What the job deletes: `document` for a document file, `logical_document` for a whole document, `source` for a source. |
+| `updated_at` | `string \| null` | No | When the job last changed, ISO 8601. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  retryable?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  completed_items?: number | null,
+  current_item_kind?: string | null | null,
+  total_items?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatch
+
+`deletionJobs.getBatch`
+
+Returns a Delete Document Files in Batch request with each file's outcome and the current state of each accepted file's deletion job. Only the API key that sent the batch can read it. The batch is done when every entry in `results` is `rejected` or its `job.run_state` is `completed` or `failed`. Reading the batch never moves a `pending` file forward. Files left `pending` weren't accepted when the batch stopped partway. To retry them, send the original request again with the same `Idempotency-Key`. For the deletion flow, see Delete Documents and Sources. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.deletionJobs.getBatch({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', deletion_batch_id: 'd1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `deletion_batch_id` | `string` | Yes | Deletion batch ID: `batch_id` from [Delete Document Files in Batch](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document-files-in-batch). Its `status_url` points here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null \| null` | No | ID of the batch that records this request. |
+| `items` | `object[] \| null` | No | One entry per accepted file. |
+| `results` | `object[] \| null` | No | One entry per requested file, with its outcome. |
+| `status_url` | `string \| null \| null` | No | URL of [Get Deletion Batch](https://docs.dify.ai/en/api-reference/deletion-jobs/get-deletion-batch) for this batch: absolute when the deployment sets `SERVICE_API_URL`, otherwise a path that starts with `/v1/`. [Delete Document Files in Batch](https://docs.dify.ai/en/api-reference/documents-and-chunks/delete-document-files-in-batch) also sends it in the `Location` response header. |
+| `total` | `number \| null` | No | Number of files in the original request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  document_id?: string | null,
+  document_title?: string | null | null,
+  job?: {
+    checkpoint?: string | null,
+    completed_at?: string | null | null,
+    created_at?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      retryable?: boolean | null
+    } | null | null,
+    id?: string | null,
+    knowledge_space_id?: string | null,
+    mode?: string | null | null,
+    progress?: {
+      completed_items?: number | null,
+      current_item_kind?: string | null | null,
+      total_items?: number | null | null
+    } | null | null,
+    retry_at?: string | null | null,
+    run_state?: string | null,
+    target_id?: string | null,
+    target_type?: string | null,
+    updated_at?: string | null
+  } | null,
+  status_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  document_id?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  } | null | null,
+  job?: {
+    checkpoint?: string | null,
+    completed_at?: string | null | null,
+    created_at?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      retryable?: boolean | null
+    } | null | null,
+    id?: string | null,
+    knowledge_space_id?: string | null,
+    mode?: string | null | null,
+    progress?: {
+      completed_items?: number | null,
+      current_item_kind?: string | null | null,
+      total_items?: number | null | null
+    } | null | null,
+    retry_at?: string | null | null,
+    run_state?: string | null,
+    target_id?: string | null,
+    target_type?: string | null,
+    updated_at?: string | null
+  } | null | null,
+  status?: string | null,
+  status_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

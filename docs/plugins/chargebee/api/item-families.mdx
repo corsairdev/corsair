@@ -1,0 +1,340 @@
+---
+title: "Chargebee API: Item Families"
+sidebarTitle: "Item Families"
+description: "Chargebee API reference for Item Families: 5 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`itemFamilies.create`
+
+Create an item family. This endpoint creates an item family for your product line or service.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.itemFamilies.create({ id: 'cust_8gsnbYfsMLds', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `id` | `string` | Yes | The identifier for the item family. Must be unique and is immutable. |
+| `name` | `string` | Yes | The display name for the item family. Must be unique. This is visible only in Chargebee and not to customers. |
+| `description` | `string` | No | Description of the item family. This is visible only in Chargebee and not to customers. |
+| `business_entity_id` | `string` | No | The unique ID of the [business entity](/docs/api/business_entities) for this `item_family`. This is applicable only when multiple business entities have been created for the site. When provided, the operation will read or write data associated with the specified business entity. If not provided, the resource will be created at the site level, and the `business_entity_id` will not be included in the API response. **Note** An alternative way of passing this parameter is by means of a [custom HTTP header](/docs/api/advanced-features#mbe-header-main). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_family` | `object \| null` | No | If you're a company that sells multiple product lines then each product line or service is an item family in the Chargebee API. For example, if you are a SaaS company that offers separate products for project management, content collaboration, and customer support. Each of those can be an item family under which the various plans, addons and charges can be the [items](/docs/api/items). Item families compartmentalize items such that only items belonging to the same family can be part of any given subscription. **Note:** You must have the [Product Families](https://www.chargebee.com/docs/2.0/product-families.html) enabled for your site to be able to set up item families. |
+
+<AccordionGroup>
+<Accordion title="item_family full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`itemFamilies.delete`
+
+Delete an item family. Deletes an item family, marking its status as deleted . This is not allowed if there are active items under the item family. Once deleted, the id and name of the item family can be reused to create a new item family.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.itemFamilies.delete({ itemFamilyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemFamilyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_family` | `object \| null` | No | If you're a company that sells multiple product lines then each product line or service is an item family in the Chargebee API. For example, if you are a SaaS company that offers separate products for project management, content collaboration, and customer support. Each of those can be an item family under which the various plans, addons and charges can be the [items](/docs/api/items). Item families compartmentalize items such that only items belonging to the same family can be part of any given subscription. **Note:** You must have the [Product Families](https://www.chargebee.com/docs/2.0/product-families.html) enabled for your site to be able to set up item families. |
+
+<AccordionGroup>
+<Accordion title="item_family full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`itemFamilies.get`
+
+Retrieve an item family. This endpoint retrieves an item family based on the item family id.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.itemFamilies.get({ itemFamilyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemFamilyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_family` | `object \| null` | No | If you're a company that sells multiple product lines then each product line or service is an item family in the Chargebee API. For example, if you are a SaaS company that offers separate products for project management, content collaboration, and customer support. Each of those can be an item family under which the various plans, addons and charges can be the [items](/docs/api/items). Item families compartmentalize items such that only items belonging to the same family can be part of any given subscription. **Note:** You must have the [Product Families](https://www.chargebee.com/docs/2.0/product-families.html) enabled for your site to be able to set up item families. |
+
+<AccordionGroup>
+<Accordion title="item_family full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`itemFamilies.list`
+
+List item families. Returns a list of item families satisfying all the conditions specified in the filter parameters below. The list is sorted by date of creation, in descending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.itemFamilies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter The identifier for the item family. It is unique and immutable. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *id\\[is\\] = "family-id"* |
+| `name` | `object` | No | optional, string filter A unique display name for the item family. This is visible only in Chargebee and not to customers. **Supported operators :** is, is_not, starts_with **Example →** *name\\[is_not\\] = "family-name"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter When the item family was last updated. **Supported operators :** after, before, on, between **Example →** *updated_at\\[before\\] = "1243545465"* |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/business_entities) of this `item_family`. [Learn more](/docs/api/using_business_entity_filters_in_product_catalog_list_apis) about all the scenarios before using this filter. **Supported operators :** is, is_present **Example →** *business_entity_id\\[is_present\\] = "true"* |
+| `include_site_level_resources` | `object` | No | optional, boolean filter Default value is `true` . To exclude site-level resources in [specific cases](), set this parameter to `false`. Possible values are : *true, false* **Supported operators :** is **Example →** *include_site_level_resources\\[is\\] = "null"* |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="name full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="include_site_level_resources full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  item_family?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    channel?: string | null,
+    business_entity_id?: string | null,
+    deleted?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`itemFamilies.update`
+
+Update an item family. This endpoint updates the name and/or description of the item family.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.itemFamilies.update({ itemFamilyId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `itemFamilyId` | `string` | Yes | — |
+| `name` | `string` | No | The display name for the item family. Must be unique. This is visible only in Chargebee and not to customers. |
+| `description` | `string` | No | Description of the item family. This is visible only in Chargebee and not to customers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_family` | `object \| null` | No | If you're a company that sells multiple product lines then each product line or service is an item family in the Chargebee API. For example, if you are a SaaS company that offers separate products for project management, content collaboration, and customer support. Each of those can be an item family under which the various plans, addons and charges can be the [items](/docs/api/items). Item families compartmentalize items such that only items belonging to the same family can be part of any given subscription. **Note:** You must have the [Product Families](https://www.chargebee.com/docs/2.0/product-families.html) enabled for your site to be able to set up item families. |
+
+<AccordionGroup>
+<Accordion title="item_family full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,294 @@
+---
+title: "Eden AI API: Guardrails"
+sidebarTitle: "Guardrails"
+description: "Eden AI API reference for Guardrails: 6 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`guardrails.create`
+
+Creates a guardrail. It starts active and applies to nothing until it is assigned to a key, a member, a team, or made the organization default. Names are unique within the organization (400). `model_rules` is `{"default": "allow" | "deny", "rules": [{"pattern", "action"}]}`: a pattern is a model (`openai/gpt-4o`), a whole provider (`openai/*`) or a Universal AI id (`audio/tts/google`), and `action` is `allow` or `deny`. `rate_limit` is `N/second`, `N/minute`, `N/hour` or `N/day`, within the plan's own limit. `budget_cap` and `budget_period` (`daily`, `weekly`, `monthly`) go together; `budget_alert_percent` (1 to 100) needs them. `pii` is `null` or a list of filters, each with `types` and `action`: `{"types": ["EMAIL_ADDRESS", "IBAN_CODE"], "action": "redact"}`. `types` lists the personal data to look for, from `EMAIL_ADDRESS`, `PHONE_NUMBER`, `CREDIT_CARD`, `IBAN_CODE`, `IP_ADDRESS`, `API_KEY`, `US_SSN` and `FR_NIR`. `action` is `redact`: each value found in an LLM request is replaced by a numbered placeholder such as ``. `detector` is optional and `builtin` is the only one; a read always shows it. `[]` is stored as `null`. A call is held to every filter of every guardrail that applies to it, and their types add up. Requires the `manage:write` scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.guardrails.create({
+	name: 'Support team budget',
+	description: 'Monthly cap for the support team keys',
+	budget_cap: 50,
+	budget_period: 'monthly',
+	budget_alert_percent: 80,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `model_rules` | `any \| null` | No | — |
+| `rate_limit` | `string \| null` | No | — |
+| `budget_cap` | `number \| null` | No | — |
+| `budget_period` | `daily \| weekly \| monthly \| null` | No | * `daily` - Daily * `weekly` - Weekly * `monthly` - Monthly |
+| `budget_alert_percent` | `number \| null` | No | — |
+| `pii` | `any \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `model_rules` | `any \| null \| null` | No | — |
+| `rate_limit` | `string \| null \| null` | No | — |
+| `budget_cap` | `number \| null \| null` | No | — |
+| `budget_period` | `string \| string \| null \| null` | No | — |
+| `budget_alert_percent` | `number \| null \| null` | No | — |
+| `pii` | `any \| null \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_default` | `boolean \| null` | No | Whether this is its organization's default guardrail. Pass ``organization`` in the context (every guardrail view does) so a list reads the default off that one row instead of a query per guardrail. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`guardrails.delete`
+
+Deletes a guardrail. The organization default, a guardrail still assigned to a member, a team or an active key, and one a pending invitation gives cannot be deleted (409): unassign it first, or pause it instead. Requires the `manage:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.guardrails.delete({ guardrail_id: 4182 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `number` | Yes | The guardrail's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Eden AI accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`guardrails.get`
+
+Returns one guardrail of the organization. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.guardrails.get({ guardrail_id: 4182 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `number` | Yes | The guardrail's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `model_rules` | `any \| null \| null` | No | — |
+| `rate_limit` | `string \| null \| null` | No | — |
+| `budget_cap` | `number \| null \| null` | No | — |
+| `budget_period` | `string \| string \| null \| null` | No | — |
+| `budget_alert_percent` | `number \| null \| null` | No | — |
+| `pii` | `any \| null \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_default` | `boolean \| null` | No | Whether this is its organization's default guardrail. Pass ``organization`` in the context (every guardrail view does) so a list reads the default off that one row instead of a query per guardrail. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`guardrails.list`
+
+Lists the organization's guardrails, ordered by name. `is_default` marks the organization default and `is_active` is false for a paused guardrail. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.guardrails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. |
+| `offset` | `number` | No | The initial index from which to return the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | Page size applied to this response (max 100). |
+| `offset` | `number \| null` | No | Index of the first item in this page. |
+| `total_count` | `number \| null` | No | Total number of items across all pages. |
+| `next` | `string \| null \| null` | No | Absolute URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | Absolute URL of the previous page, or null on the first page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  model_rules?: any | null | null,
+  rate_limit?: string | null | null,
+  budget_cap?: number | null | null,
+  budget_period?: string | string | null | null,
+  budget_alert_percent?: number | null | null,
+  pii?: any | null | null,
+  is_active?: boolean | null,
+  is_default?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setActive
+
+`guardrails.setActive`
+
+Pauses (`is_active: false`) or resumes (`is_active: true`) a guardrail. A paused guardrail keeps its assignments but applies to nobody. Each limit comes from the closest active guardrail that sets it, in the order key, member, team, organization default, so the keys and members a paused guardrail covers fall through to the next one. Requires the `manage:write` scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.guardrails.setActive({ guardrail_id: 4182, is_active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `number` | Yes | The guardrail's id. |
+| `is_active` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `model_rules` | `any \| null \| null` | No | — |
+| `rate_limit` | `string \| null \| null` | No | — |
+| `budget_cap` | `number \| null \| null` | No | — |
+| `budget_period` | `string \| string \| null \| null` | No | — |
+| `budget_alert_percent` | `number \| null \| null` | No | — |
+| `pii` | `any \| null \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_default` | `boolean \| null` | No | Whether this is its organization's default guardrail. Pass ``organization`` in the context (every guardrail view does) so a list reads the default off that one row instead of a query per guardrail. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`guardrails.update`
+
+Replaces a guardrail's settings as a whole: a field you leave out is cleared. Its assignments and its paused or active state are kept. `model_rules` is `{"default": "allow" | "deny", "rules": [{"pattern", "action"}]}`: a pattern is a model (`openai/gpt-4o`), a whole provider (`openai/*`) or a Universal AI id (`audio/tts/google`), and `action` is `allow` or `deny`. `rate_limit` is `N/second`, `N/minute`, `N/hour` or `N/day`, within the plan's own limit. `budget_cap` and `budget_period` (`daily`, `weekly`, `monthly`) go together; `budget_alert_percent` (1 to 100) needs them. `pii` is `null` or a list of filters, each with `types` and `action`: `{"types": ["EMAIL_ADDRESS", "IBAN_CODE"], "action": "redact"}`. `types` lists the personal data to look for, from `EMAIL_ADDRESS`, `PHONE_NUMBER`, `CREDIT_CARD`, `IBAN_CODE`, `IP_ADDRESS`, `API_KEY`, `US_SSN` and `FR_NIR`. `action` is `redact`: each value found in an LLM request is replaced by a numbered placeholder such as ``. `detector` is optional and `builtin` is the only one; a read always shows it. `[]` is stored as `null`. A call is held to every filter of every guardrail that applies to it, and their types add up. Requires the `manage:write` scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.guardrails.update({
+	guardrail_id: 4182,
+	name: 'Support team budget',
+	budget_cap: 75,
+	budget_period: 'monthly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guardrail_id` | `number` | Yes | The guardrail's id. |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `model_rules` | `any \| null` | No | — |
+| `rate_limit` | `string \| null` | No | — |
+| `budget_cap` | `number \| null` | No | — |
+| `budget_period` | `daily \| weekly \| monthly \| null` | No | * `daily` - Daily * `weekly` - Weekly * `monthly` - Monthly |
+| `budget_alert_percent` | `number \| null` | No | — |
+| `pii` | `any \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `model_rules` | `any \| null \| null` | No | — |
+| `rate_limit` | `string \| null \| null` | No | — |
+| `budget_cap` | `number \| null \| null` | No | — |
+| `budget_period` | `string \| string \| null \| null` | No | — |
+| `budget_alert_percent` | `number \| null \| null` | No | — |
+| `pii` | `any \| null \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_default` | `boolean \| null` | No | Whether this is its organization's default guardrail. Pass ``organization`` in the context (every guardrail view does) so a list reads the default off that one row instead of a query per guardrail. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

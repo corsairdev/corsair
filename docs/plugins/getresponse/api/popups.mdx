@@ -1,0 +1,157 @@
+---
+title: "GetResponse API: Popups"
+sidebarTitle: "Popups"
+description: "GetResponse API reference for Popups: 3 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`popups.get`
+
+Get a single form or popup by ID. Takes `popupId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.popups.get({ popupId: 'ce84fabc-1349-4992-a2d7-0c44c5534128' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `popupId` | `string` | Yes | The form or popup ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `popupId` | `string \| null` | No | The form or popup ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The form or popup name |
+| `status` | `string \| null` | No | The form or popup status |
+| `type` | `string \| null` | No | The form or popup type |
+| `thumbnailUrl` | `string \| null` | No | Direct hyperlink to a resource |
+| `createdAt` | `string \| null` | No | The date (in GMT) the form or popup was created. Shown in format `ISO 8601` without timezone offset e.g. `2024-01-01T10:35:00`. |
+| `updatedAt` | `string \| null` | No | The date (in GMT) the form or popup was updated. Shown in format `ISO 8601` without timezone offset e.g. `2024-01-10T10:00:00`. |
+
+
+
+---
+
+## getPerformance
+
+`popups.getPerformance`
+
+Get statistics for a single form or popup. Takes `query[date][from]`, `query[date][to]`, `query[location]`, `query[device]`, `popupId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.popups.getPerformance({ popupId: 'ce84fabc-1349-4992-a2d7-0c44c5534128' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[date][from]` | `string` | No | Get statistics for a single form or popup from this date |
+| `query[date][to]` | `string` | No | Get statistics for a single form or popup to this date |
+| `query[location]` | `string` | No | Form or popup statistics by location |
+| `query[device]` | `desktop \| mobile` | No | Form or popup statistics by device |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `popupId` | `string` | Yes | The form or popup ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `popupId` | `string \| null` | No | The form or popup ID |
+| `views` | `number \| null` | No | The total number of times your popup was viewed by website visitors |
+| `clicks` | `number \| null` | No | The number of clicks |
+| `ctr` | `number \| null` | No | The number of clicks divided by the number of views, shown as a percentage |
+| `leads` | `number \| null` | No | The number of leads |
+
+
+
+---
+
+## list
+
+`popups.list`
+
+Get the list of forms and popups. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[status]`, `stats[from]`, `stats[to]`, `sort[name]`, `sort[status]` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.popups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search forms and popups by name |
+| `query[status]` | `published \| unpublished` | No | Search forms and popups by status |
+| `stats[from]` | `string` | No | Show statistics from this date |
+| `stats[to]` | `string` | No | Show statistics to this date |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[status]` | `ASC \| DESC` | No | — |
+| `sort[createdAt]` | `ASC \| DESC` | No | — |
+| `sort[updatedAt]` | `ASC \| DESC` | No | — |
+| `sort[views]` | `ASC \| DESC` | No | — |
+| `sort[uniqueVisitors]` | `ASC \| DESC` | No | — |
+| `sort[leads]` | `ASC \| DESC` | No | — |
+| `sort[ctr]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  popupId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  statistics?: {
+    views?: number | null,
+    uniqueVisitors?: number | null,
+    leads?: number | null,
+    ctr?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

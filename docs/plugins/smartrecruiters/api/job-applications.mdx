@@ -1,0 +1,149 @@
+---
+title: "SmartRecruiters API: Job Applications"
+sidebarTitle: "Job Applications"
+description: "SmartRecruiters API reference for Job Applications: 4 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`jobApplications.delete`
+
+Delete a job application identified by given job application ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartrecruiters.api.jobApplications.delete({ jobApplicationId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobApplicationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`jobApplications.get`
+
+Get a job application for given job application ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.jobApplications.get({ jobApplicationId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobApplicationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `subStatus` | `string \| null` | No | — |
+| `sourceIdentifier` | `string \| null` | No | — |
+| `createDate` | `string \| null` | No | — |
+| `profileId` | `string \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
+
+## getConsentDecision
+
+`jobApplications.getConsentDecision`
+
+Get consent decisions. Depending on the consent approach which a customer chooses, the response will either contain one application consent decision - known as "single consent" - or contain one application consent broken out by the data scopes which the customer has subscribed to - such as SmartRecruit and SmartCRM. This is referred to as "separated consent". Provided there is at least one pending consent request (without a decision) for a candidate, the response contains a date and time of the most recent of such consent requests. Read more about GDPR tools on SmartRecruiters Help Center.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.jobApplications.getConsentDecision({ jobApplicationId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobApplicationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `decisions` | `object[] \| null` | No | List of consent decisions for different scopes |
+| `recentPendingRequestCreatedOn` | `string \| null` | No | The creation date of the most recent pending consent request, if any |
+
+<AccordionGroup>
+<Accordion title="decisions full type">
+
+```text
+{
+  status?: string | null,
+  scope?: string | null,
+  decidedOn?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestConsent
+
+`jobApplications.requestConsent`
+
+Request consent for a job application. Read more about GDPR tools on SmartRecruiters Help Center. SmartRecruiters emails the candidate a consent request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.jobApplications.requestConsent({ jobApplicationId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobApplicationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+

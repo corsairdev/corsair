@@ -1,0 +1,207 @@
+---
+title: "Chargebee API: Offer Fulfillments"
+sidebarTitle: "Offer Fulfillments"
+description: "Chargebee API reference for Offer Fulfillments: 3 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offerFulfillments.create`
+
+Create an offer fulfillment. This API notifies that a user has accepted an offer, logs an accepted event immediately for reporting, and triggers a backend processing depending on the offer's processing_type. You can call this API when a user accepts an offer (e.g., the user clicked Accept Offer or a similar confirmation).
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.offerFulfillments.create({ option_id: 'example', personalized_offer_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `personalized_offer_id` | `string` | Yes | ID of the personalized offer that was accepted. |
+| `option_id` | `string` | Yes | ID of the Offer Option that the user accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer_fulfillment` | `object \| null` | No | Offer fulfillment allows you to initiate, update, and retrieve the lifecycle of an offer fulfillment, after a personalized offer has been accepted. Whether the personalized offer triggers a direct billing change, a hosted checkout flow, or a redirect-based workflow, these APIs track acceptance, execution status, and completion, providing a consistent interface for fulfillment tracking and notifications. **Features of this object:** * Records fulfillment IDs for tracking and reference. * Captures status (`in_progress`, `completed`, `failed`). * Stores redirect/checkout URLs as needed. * Contains timestamps for creation, completion, or failure. * Includes error codes and messages for failure analysis. |
+| `hosted_page` | `object \| null` | No | Hosted pages are the easiest way to integrate Chargebee with your website. For card payment methods, they help meet most of your PCI DSS compliance requirements. Chargebee offers hosted pages where your customers can perform the following actions: * [Checkout a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) * [Checkout changes to an existing subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription) * [Manage payment sources](/docs/api/hosted_pages/manage-payment-sources) * [Make payments for all due invoices](/docs/api/hosted_pages/collect-now) * [Extending a subscription](/docs/api/hosted_pages/extend-subscription) When you create a hosted page, it is available at a secure and unique URL. This URL can then be provided to your customer on your website or by other means such as email. On successful completion of the hosted page workflow by the customer, they are redirected to the `redirect_url` with the hosted page `id` and `state` passed as query string parameters. As soon as the redirection happens, [retrieve the hosted page](/docs/api/hosted_pages/retrieve-a-hosted-page) to get details of the customer, subscription, invoice etc. #### Embedding a hosted page Only the [Checkout](/docs/api/hosted_pages/hosted-page-object#type) hosted page with the full-page [layout](/docs/api/hosted_pages/create-checkout-for-a-new-subscription#layout) supports embedding. To embed checkout in your website or application, use [embedded checkout](https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout.html) with Chargebee.js to mount checkout in a container on your page. Do not place hosted page URLs in your own [iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) elements---Chargebee.js creates and manages the iframe for you. |
+
+<AccordionGroup>
+<Accordion title="offer_fulfillment full type">
+
+```text
+{
+  id?: string | null,
+  personalized_offer_id?: string | null,
+  option_id?: string | null,
+  processing_type?: string | null,
+  status?: string | null,
+  redirect_url?: string | null,
+  failed_at?: number | null,
+  created_at?: number | null,
+  completed_at?: number | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hosted_page full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  url?: string | null,
+  state?: string | null,
+  pass_thru_content?: string | null,
+  created_at?: number | null,
+  expires_at?: number | null,
+  layout?: string | null,
+  content?: {
+  } | null,
+  updated_at?: number | null,
+  resource_version?: number | null,
+  checkout_info?: {
+  } | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`offerFulfillments.get`
+
+Retrieve an offer fulfillment. This API is used to retrieve the fulfillment record. This is typically used to check the latest status of an asynchronous offer fulfillment. You can use this after creating an offer fulfillment (billing update or checkout).
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.offerFulfillments.get({ offerFulfillmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `offerFulfillmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer_fulfillment` | `object \| null` | No | Offer fulfillment allows you to initiate, update, and retrieve the lifecycle of an offer fulfillment, after a personalized offer has been accepted. Whether the personalized offer triggers a direct billing change, a hosted checkout flow, or a redirect-based workflow, these APIs track acceptance, execution status, and completion, providing a consistent interface for fulfillment tracking and notifications. **Features of this object:** * Records fulfillment IDs for tracking and reference. * Captures status (`in_progress`, `completed`, `failed`). * Stores redirect/checkout URLs as needed. * Contains timestamps for creation, completion, or failure. * Includes error codes and messages for failure analysis. |
+
+<AccordionGroup>
+<Accordion title="offer_fulfillment full type">
+
+```text
+{
+  id?: string | null,
+  personalized_offer_id?: string | null,
+  option_id?: string | null,
+  processing_type?: string | null,
+  status?: string | null,
+  redirect_url?: string | null,
+  failed_at?: number | null,
+  created_at?: number | null,
+  completed_at?: number | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`offerFulfillments.update`
+
+Update an offer fulfillment. This API is used to update the status of offer fulfillment for the processing types url_redirect, webhook and email as Chargebee cannot automatically fulfill these offers. If status = failed, you must include a failure_reason to explain why the fulfillment did not succeed.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.offerFulfillments.update({ offerFulfillmentId: 'example', id: 'cust_8gsnbYfsMLds', status: 'completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `offerFulfillmentId` | `string` | Yes | — |
+| `id` | `string` | Yes | ID of the fulfillment that is being updated. |
+| `status` | `completed \| failed` | Yes | Final state of the fulfillment. * failed - Pass this if the fulfillment is failed. * completed - Pass this if the fulfillment is completed. |
+| `failure_reason` | `string` | No | Explanation for failure; required when `status` = `failed` . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offer_fulfillment` | `object \| null` | No | Offer fulfillment allows you to initiate, update, and retrieve the lifecycle of an offer fulfillment, after a personalized offer has been accepted. Whether the personalized offer triggers a direct billing change, a hosted checkout flow, or a redirect-based workflow, these APIs track acceptance, execution status, and completion, providing a consistent interface for fulfillment tracking and notifications. **Features of this object:** * Records fulfillment IDs for tracking and reference. * Captures status (`in_progress`, `completed`, `failed`). * Stores redirect/checkout URLs as needed. * Contains timestamps for creation, completion, or failure. * Includes error codes and messages for failure analysis. |
+
+<AccordionGroup>
+<Accordion title="offer_fulfillment full type">
+
+```text
+{
+  id?: string | null,
+  personalized_offer_id?: string | null,
+  option_id?: string | null,
+  processing_type?: string | null,
+  status?: string | null,
+  redirect_url?: string | null,
+  failed_at?: number | null,
+  created_at?: number | null,
+  completed_at?: number | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

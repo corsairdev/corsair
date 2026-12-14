@@ -1,0 +1,258 @@
+---
+title: "Samsara API: Plans"
+sidebarTitle: "Plans"
+description: "Samsara API reference for Plans: 3 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createHub
+
+`plans.createHub`
+
+Create a new plan. Rate limit: 5 requests/sec. Token scope: Write Routes (Driver Workflow).
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.plans.createHub({ hubId: '550e8400-e29b-41d4-a716-446655440000', name: 'Weekly Plan - Week 15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | The ID of the hub the plan belongs to |
+| `name` | `string` | Yes | The name of the plan |
+| `sessionConfigurationId` | `string` | No | The ID of a saved session configuration (preset) to apply when creating the plan. When provided, the preset's optimization settings and route constructions are applied to the new plan, replacing any defaults. |
+| `shiftStartTime` | `string` | No | The shift start time for the plan in RFC 3339 format. If not provided, defaults to 9:00 AM on the next business day in the hub's timezone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Plan object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  hubId?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  shiftStartTime?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrders
+
+`plans.createOrders`
+
+Create orders in bulk. Create one or more orders (bulk upsert). Pass an array of order objects; any object whose customerOrderId already exists will be updated, otherwise a new order is created. Functions can return JSON arrays in this Order POST format. Orders are initially created at the plan level but will migrate to hub-level entities, with planId becoming optional in future versions. Rate limit: 5 requests/sec. Token scope: Write Routes (Driver Workflow). Needs approval: its action (orders) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.plans.createOrders({
+	data: [{ customerOrderId: 'ORDER-2024-001', hubId: '550e8400-e29b-41d4-a716-446655440000', planId: '650e8400-e29b-41d4-a716-446655440023' }],
+	enableUpdateExistingOrders: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | An array of order objects to be created or updated |
+| `enableUpdateExistingOrders` | `boolean` | No | Enable update of existing orders if an order with the same customerOrderId exists. The input must match the same quantity dimensions as the existing order. If not provided, requests will fail if an order's customerOrderId already exists. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customProperties?: {
+    customPropertyId: string,
+    value: string
+  }[],
+  customerOrderId: string,
+  delivery?: {
+    address?: string,
+    appointmentWindow?: {
+      endTime: string,
+      startTime: string
+    },
+    customerLocationId?: string,
+    latitude?: number,
+    longitude?: number,
+    notes?: string,
+    position?: first | last | any,
+    serviceTimeSeconds?: number
+  },
+  hubId: string,
+  pickup?: {
+    address?: string,
+    appointmentWindow?: {
+      endTime: string,
+      startTime: string
+    },
+    customerLocationId?: string,
+    latitude?: number,
+    longitude?: number,
+    notes?: string,
+    position?: first | last | any,
+    serviceTimeSeconds?: number
+  },
+  planId: string,
+  priority?: number,
+  quantities?: {
+    capacityId: string,
+    quantity: number
+  }[],
+  skillsRequired?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Created order objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAtTime?: string | number | null,
+  customProperties?: {
+    customPropertyId?: string | number | null,
+    name?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  customerOrderId?: string | number | null,
+  delivery?: {
+    address?: string | number | null,
+    appointmentWindow?: {
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    } | null,
+    customerLocationId?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    notes?: string | number | null,
+    position?: string | null,
+    serviceTimeSeconds?: number | string | null
+  } | null,
+  hubId?: string | number | null,
+  id?: string | number | null,
+  pickup?: {
+    address?: string | number | null,
+    appointmentWindow?: {
+      endTime?: string | number | null,
+      startTime?: string | number | null
+    } | null,
+    customerLocationId?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    notes?: string | number | null,
+    position?: string | null,
+    serviceTimeSeconds?: number | string | null
+  } | null,
+  planId?: string | number | null,
+  priority?: number | string | null,
+  quantities?: {
+    capacityId?: string | number | null,
+    quantity?: number | string | null
+  }[] | null,
+  routeId?: string | number | null,
+  skillsRequired?: (string | number)[] | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHub
+
+`plans.listHub`
+
+List plans for a specific hub. Retrieve all plans for a specific hub. Rate limit: 10 requests/sec. Token scope: Read Routes (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.plans.listHub({ hubId: 'Plan hubId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | The hub identifier |
+| `planIds` | `string` | No | Comma-separated list of plan IDs for filtering. |
+| `startTime` | `string` | No | Time filter of when the plan was updated, in RFC 3339 format |
+| `endTime` | `string` | No | Time filter of when the plan was updated, in RFC 3339 format |
+| `after` | `string` | No | If specified, should be the endCursor from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | Maximum number of objects to return. Default and maximum is 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Plan data |
+| `pagination` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  hubId?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  shiftStartTime?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

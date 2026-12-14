@@ -1,0 +1,265 @@
+---
+title: "Daytona API: Docker Registries"
+sidebarTitle: "Docker Registries"
+description: "Daytona API reference for Docker Registries: 6 `daytona.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daytona API reference](/plugins/daytona/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dockerRegistries.create`
+
+Create registry
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.dockerRegistries.create({
+	name: 'my-sandbox',
+	password: 'example',
+	url: 'https://github.com/daytonaio/daytona.git',
+	username: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `mtlsRoleArn` | `string \| null` | No | IAM role ARN for registry mTLS; supply with mtlsSecretArn, or set both to null to clear |
+| `mtlsSecretArn` | `string \| null` | No | Secrets Manager ARN for registry mTLS; supply with mtlsRoleArn, or set both to null to clear |
+| `name` | `string` | Yes | Registry name |
+| `url` | `string` | Yes | Registry URL |
+| `username` | `string` | Yes | Registry username |
+| `password` | `string` | Yes | Registry password |
+| `project` | `string` | No | Registry project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Registry ID |
+| `name` | `string \| null` | No | Registry name |
+| `url` | `string \| null` | No | Registry URL |
+| `username` | `string \| null` | No | Registry username |
+| `mtlsRoleArn` | `string \| null \| null` | No | IAM role ARN for registry mTLS |
+| `mtlsSecretArn` | `string \| null \| null` | No | Secrets Manager ARN for registry mTLS |
+| `project` | `string \| null` | No | Registry project |
+| `registryType` | `string \| null` | No | Registry type |
+| `createdAt` | `string \| null` | No | Creation timestamp |
+| `updatedAt` | `string \| null` | No | Last update timestamp |
+
+
+
+---
+
+## delete
+
+`dockerRegistries.delete`
+
+Delete registry
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.dockerRegistries.delete({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | ID of the docker registry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`dockerRegistries.get`
+
+Get registry
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.dockerRegistries.get({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | ID of the docker registry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Registry ID |
+| `name` | `string \| null` | No | Registry name |
+| `url` | `string \| null` | No | Registry URL |
+| `username` | `string \| null` | No | Registry username |
+| `mtlsRoleArn` | `string \| null \| null` | No | IAM role ARN for registry mTLS |
+| `mtlsSecretArn` | `string \| null \| null` | No | Secrets Manager ARN for registry mTLS |
+| `project` | `string \| null` | No | Registry project |
+| `registryType` | `string \| null` | No | Registry type |
+| `createdAt` | `string \| null` | No | Creation timestamp |
+| `updatedAt` | `string \| null` | No | Last update timestamp |
+
+
+
+---
+
+## getTransientPushAccess
+
+`dockerRegistries.getTransientPushAccess`
+
+Get temporary registry access for pushing snapshots
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.dockerRegistries.getTransientPushAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `regionId` | `string` | No | ID of the region where the snapshot will be available (defaults to organization default region) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | Temporary username for registry authentication |
+| `secret` | `string \| null` | No | Temporary secret for registry authentication |
+| `registryUrl` | `string \| null` | No | Registry URL |
+| `registryId` | `string \| null` | No | Registry ID |
+| `project` | `string \| null` | No | Registry project ID |
+| `expiresAt` | `string \| null` | No | Token expiration time in ISO format |
+
+
+
+---
+
+## list
+
+`dockerRegistries.list`
+
+List registries
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.dockerRegistries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  username?: string | null,
+  mtlsRoleArn?: string | null | null,
+  mtlsSecretArn?: string | null | null,
+  project?: string | null,
+  registryType?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`dockerRegistries.update`
+
+Update registry
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.dockerRegistries.update({
+	id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b',
+	name: 'my-sandbox',
+	url: 'https://github.com/daytonaio/daytona.git',
+	username: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | ID of the docker registry |
+| `mtlsRoleArn` | `string \| null` | No | IAM role ARN for registry mTLS; supply with mtlsSecretArn, or set both to null to clear |
+| `mtlsSecretArn` | `string \| null` | No | Secrets Manager ARN for registry mTLS; supply with mtlsRoleArn, or set both to null to clear |
+| `name` | `string` | Yes | Registry name |
+| `url` | `string` | Yes | Registry URL |
+| `username` | `string` | Yes | Registry username |
+| `password` | `string` | No | Registry password |
+| `project` | `string` | No | Registry project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Registry ID |
+| `name` | `string \| null` | No | Registry name |
+| `url` | `string \| null` | No | Registry URL |
+| `username` | `string \| null` | No | Registry username |
+| `mtlsRoleArn` | `string \| null \| null` | No | IAM role ARN for registry mTLS |
+| `mtlsSecretArn` | `string \| null \| null` | No | Secrets Manager ARN for registry mTLS |
+| `project` | `string \| null` | No | Registry project |
+| `registryType` | `string \| null` | No | Registry type |
+| `createdAt` | `string \| null` | No | Creation timestamp |
+| `updatedAt` | `string \| null` | No | Last update timestamp |
+
+
+
+---
+

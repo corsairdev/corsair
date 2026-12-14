@@ -1,0 +1,1025 @@
+---
+title: "Clio API: Tasks"
+sidebarTitle: "Tasks"
+description: "Clio API reference for Tasks: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a new Task. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, status, description, description_text_type, priority, due_at, permission, completed_at, notify_completion, statute_of_limitations, time_estimated, created_at, updated_at, assigned_group_id, time_entries_count, time_entries, task_type, assigner, matter, assignee, assignees, assigned_group, reminders. Needs approval: it changes who can see or do what (permission).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.tasks.create({
+	data: { name: 'Task A', description: '<a>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assigned_group_id?: number,
+  assignee?: {
+    id?: number,
+    type?: User | Contact
+  },
+  assignees?: {
+    id?: number
+  }[],
+  cascading?: boolean,
+  cascading_offset?: number,
+  cascading_offset_polarity?: CalendarDays | CalendarWeeks | CalendarMonths | CalendarYears | BusinessDays,
+  cascading_offset_type?: Before | After,
+  cascading_source?: number,
+  description: string,
+  description_text_type?: plain_text | rich_text,
+  due_at?: string,
+  matter?: {
+    id?: number
+  },
+  name: string,
+  notify_assignee?: boolean,
+  notify_completion?: boolean,
+  permission?: private | public,
+  priority?: High | Normal | Low,
+  status?: pending | in_progress | in_review | complete | draft,
+  statute_of_limitations?: boolean,
+  task_type?: {
+    id?: number
+  },
+  time_estimated?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  status?: string | null,
+  description?: string | number | null,
+  description_text_type?: string | null,
+  priority?: string | null,
+  due_at?: string | number | null,
+  permission?: string | number | null,
+  completed_at?: string | number | null,
+  notify_completion?: boolean | null,
+  statute_of_limitations?: boolean | null,
+  time_estimated?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  assigned_group_id?: number | string | null,
+  time_entries_count?: number | string | null,
+  time_entries?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    date?: string | number | null,
+    quantity_in_hours?: number | string | null,
+    rounded_quantity_in_hours?: number | string | null,
+    quantity?: number | string | null,
+    rounded_quantity?: number | string | null,
+    quantity_redacted?: boolean | null,
+    price?: number | string | null,
+    note?: string | number | null,
+    flat_rate?: boolean | null,
+    billed?: boolean | null,
+    on_bill?: boolean | null,
+    total?: number | string | null,
+    contingency_fee?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    reference?: string | number | null,
+    non_billable?: boolean | null,
+    non_billable_total?: number | string | null,
+    no_charge?: boolean | null,
+    tax_setting?: string | null,
+    tax_settings?: {
+    }[] | null,
+    input_tax_settings?: {
+    }[] | null,
+    input_tax_amount?: number | string | null,
+    tax_inclusive?: boolean | null,
+    tax_inclusive_total?: number | string | null,
+    currency?: {
+    } | null,
+    rate_table_lineage?: {
+    } | null
+  }[] | null,
+  task_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    deleted_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  assigner?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  assignee?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  } | null,
+  assignees?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  assigned_group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  reminders?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    duration?: number | string | null,
+    next_delivery_at?: string | number | null,
+    state?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a single Task. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.tasks.delete({ id: 717656 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the Task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Return the data for a single Task. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, status, description, description_text_type, priority, due_at, permission, completed_at, notify_completion, statute_of_limitations, time_estimated, created_at, updated_at, assigned_group_id, time_entries_count, time_entries, task_type, assigner, matter, assignee, assignees, assigned_group, reminders.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.tasks.get({ id: 717656, fields: 'id,name,status,description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  status?: string | null,
+  description?: string | number | null,
+  description_text_type?: string | null,
+  priority?: string | null,
+  due_at?: string | number | null,
+  permission?: string | number | null,
+  completed_at?: string | number | null,
+  notify_completion?: boolean | null,
+  statute_of_limitations?: boolean | null,
+  time_estimated?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  assigned_group_id?: number | string | null,
+  time_entries_count?: number | string | null,
+  time_entries?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    date?: string | number | null,
+    quantity_in_hours?: number | string | null,
+    rounded_quantity_in_hours?: number | string | null,
+    quantity?: number | string | null,
+    rounded_quantity?: number | string | null,
+    quantity_redacted?: boolean | null,
+    price?: number | string | null,
+    note?: string | number | null,
+    flat_rate?: boolean | null,
+    billed?: boolean | null,
+    on_bill?: boolean | null,
+    total?: number | string | null,
+    contingency_fee?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    reference?: string | number | null,
+    non_billable?: boolean | null,
+    non_billable_total?: number | string | null,
+    no_charge?: boolean | null,
+    tax_setting?: string | null,
+    tax_settings?: {
+    }[] | null,
+    input_tax_settings?: {
+    }[] | null,
+    input_tax_amount?: number | string | null,
+    tax_inclusive?: boolean | null,
+    tax_inclusive_total?: number | string | null,
+    currency?: {
+    } | null,
+    rate_table_lineage?: {
+    } | null
+  }[] | null,
+  task_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    deleted_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  assigner?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  assignee?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  } | null,
+  assignees?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  assigned_group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  reminders?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    duration?: number | string | null,
+    next_delivery_at?: string | number | null,
+    state?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Return the data for all Tasks. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, status, description, description_text_type, priority, due_at, permission, completed_at, notify_completion, statute_of_limitations, time_estimated, created_at, updated_at, assigned_group_id, time_entries_count, time_entries, task_type, assigner, matter, assignee, assignees, assigned_group, reminders.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.tasks.list({ fields: 'id,name,status,description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee_contact_ids` | `number[]` | No | Filter Task records to those assigned to any of the given contacts. Repeat the parameter once per id. |
+| `assignee_group_ids` | `number[]` | No | Filter Task records to those assigned to any of the given groups. Does not match the members' own tasks. Repeat the parameter once per id. |
+| `assignee_id` | `number` | No | The unique identifier for a single User, Contact or Group. Use the keyword `null` to match those without a Task. The list will be filtered to include only the Task records with the matching property. |
+| `assignee_ids` | `number[]` | No | Filter Task records to those assigned to any of the given firm users. Matches secondary assignees as well as the primary one, and the Task records assigned to the users' groups, unless `assignee_types` includes `user` or `group`. Repeat the parameter once per id. |
+| `assignee_type` | `user \| contact \| group` | No | Filter Task records to those with a specific assignee. Must be passed if filtering by assignee. With `assignee_id`, `user` also matches the Task records assigned to the user's groups, and `group` matches only that group's Task records. Without `assignee_id`, `user` matches every Task assigned to a firm user, which does not include group-assigned Task records, and `group` matches every group-assigned Task. |
+| `assignee_types` | `(user \| contact \| group)[]` | No | Filter Task records to those with any of the given assignee types. Optional: broadens an `assignee_ids` filter to include all firm users, all contacts or all groups. When `user` is present it matches all firm-user-assigned tasks regardless of specific ids, which does not include group-assigned tasks. When `group` is present it matches every task assigned to any group. Cannot be combined with the singular `assignee_type`. |
+| `assigner_id` | `number` | No | The unique identifier for a single User. Use the keyword `null` to match those without a Task. The list will be filtered to include only the Task records with the matching property. |
+| `cascading_source_id` | `number` | No | Filter Task records to those with a parent task that has the specified ID. |
+| `client_id` | `number` | No | The unique identifier for a single Contact. Use the keyword `null` to match those without a Task. The list will be filtered to include only the Task records with the matching property. |
+| `complete` | `boolean` | No | Filter Task records to those which are complete or not. |
+| `created_since` | `string` | No | Filter Task records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `due_at_from` | `string` | No | Start of date range when querying by due_at in a range. (Expects an ISO-8601 date). |
+| `due_at_present` | `boolean` | No | Filter Task records to those that have a due date specified, or not. |
+| `due_at_to` | `string` | No | End of date range when querying by due_at in a range. (Expects an ISO-8601 date). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter Task records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of Task records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `matter_id` | `number` | No | The unique identifier for a single Matter. Use the keyword `null` to match those without a Task. The list will be filtered to include only the Task records with the matching property. |
+| `order` | `name(asc) \| name(desc) \| task_type.name(asc) \| task_type.name(desc) \| id(asc) \| id(desc) \| priority(asc) \| priority(desc) \| matter.display_number(asc) \| matter.display_number(desc) \| due_at(asc) \| due_at(desc) \| due_at_strict(asc) \| due_at_strict(desc) \| completed_at(asc) \| completed_at(desc)` | No | Orders the Task records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `permission` | `private \| public` | No | Filter Task records to those with the given permission. Returns all tasks by default. |
+| `priorities` | `(high \| normal \| low)[]` | No | Filter Task records to those with any of the given priorities. Repeat the parameter once per priority. |
+| `priority` | `high \| normal \| low` | No | Filter Task records to those with the given priority. |
+| `query` | `string` | No | Wildcard search for `name` or `description` matching a given string. |
+| `responsible_attorney_id` | `number` | No | Filter Task records to those that have an associated matter with a responsible attorney ID. |
+| `status` | `pending \| in_progress \| in_review \| complete \| draft` | No | Filter Task records to those with the given status. Users without advanced tasks enabled may only specify 'complete' or 'pending'. |
+| `statuses` | `(pending \| in_progress \| in_review \| complete \| draft)[]` | No | Filter Task records to those with the given statuses. Users without advanced tasks enabled may only specify 'complete' or 'pending'. |
+| `statute_of_limitations` | `boolean` | No | Filter Task records to those which are a statute of limitations or not. |
+| `task_type_id` | `number` | No | The unique identifier for a single TaskType. Use the keyword `null` to match those without a Task. The list will be filtered to include only the Task records with the matching property. |
+| `time_entries_present` | `boolean` | No | Filter Task records to those that have associated time entries, or not. |
+| `updated_since` | `string` | No | Filter Task records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Task List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  status?: string | null,
+  description?: string | number | null,
+  description_text_type?: string | null,
+  priority?: string | null,
+  due_at?: string | number | null,
+  permission?: string | number | null,
+  completed_at?: string | number | null,
+  notify_completion?: boolean | null,
+  statute_of_limitations?: boolean | null,
+  time_estimated?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  assigned_group_id?: number | string | null,
+  time_entries_count?: number | string | null,
+  time_entries?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    date?: string | number | null,
+    quantity_in_hours?: number | string | null,
+    rounded_quantity_in_hours?: number | string | null,
+    quantity?: number | string | null,
+    rounded_quantity?: number | string | null,
+    quantity_redacted?: boolean | null,
+    price?: number | string | null,
+    note?: string | number | null,
+    flat_rate?: boolean | null,
+    billed?: boolean | null,
+    on_bill?: boolean | null,
+    total?: number | string | null,
+    contingency_fee?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    reference?: string | number | null,
+    non_billable?: boolean | null,
+    non_billable_total?: number | string | null,
+    no_charge?: boolean | null,
+    tax_setting?: string | null,
+    tax_settings?: {
+    }[] | null,
+    input_tax_settings?: {
+    }[] | null,
+    input_tax_amount?: number | string | null,
+    tax_inclusive?: boolean | null,
+    tax_inclusive_total?: number | string | null,
+    currency?: {
+    } | null,
+    rate_table_lineage?: {
+    } | null
+  }[] | null,
+  task_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    deleted_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  assigner?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  assignee?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  } | null,
+  assignees?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  assigned_group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  reminders?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    duration?: number | string | null,
+    next_delivery_at?: string | number | null,
+    state?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update a single Task. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, status, description, description_text_type, priority, due_at, permission, completed_at, notify_completion, statute_of_limitations, time_estimated, created_at, updated_at, assigned_group_id, time_entries_count, time_entries, task_type, assigner, matter, assignee, assignees, assigned_group, reminders. Needs approval: it changes who can see or do what (permission).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.tasks.update({
+	id: 717656,
+	data: { assigned_group_id: 470071 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Task. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assigned_group_id?: number,
+  assignee?: {
+    id?: number,
+    type?: User | Contact
+  },
+  assignees?: {
+    id?: number
+  }[],
+  cascading?: boolean,
+  cascading_offset?: number,
+  cascading_offset_polarity?: CalendarDays | CalendarWeeks | CalendarMonths | CalendarYears | BusinessDays,
+  cascading_offset_type?: Before | After,
+  cascading_source?: number,
+  description?: string,
+  description_text_type?: plain_text | rich_text,
+  due_at?: string,
+  matter?: {
+    id?: number
+  },
+  name?: string,
+  notify_assignee?: boolean,
+  notify_completion?: boolean,
+  permission?: private | public,
+  priority?: High | Normal | Low,
+  status?: pending | in_progress | in_review | complete | draft,
+  task_type?: {
+    id?: number
+  },
+  time_estimated?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  status?: string | null,
+  description?: string | number | null,
+  description_text_type?: string | null,
+  priority?: string | null,
+  due_at?: string | number | null,
+  permission?: string | number | null,
+  completed_at?: string | number | null,
+  notify_completion?: boolean | null,
+  statute_of_limitations?: boolean | null,
+  time_estimated?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  assigned_group_id?: number | string | null,
+  time_entries_count?: number | string | null,
+  time_entries?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    date?: string | number | null,
+    quantity_in_hours?: number | string | null,
+    rounded_quantity_in_hours?: number | string | null,
+    quantity?: number | string | null,
+    rounded_quantity?: number | string | null,
+    quantity_redacted?: boolean | null,
+    price?: number | string | null,
+    note?: string | number | null,
+    flat_rate?: boolean | null,
+    billed?: boolean | null,
+    on_bill?: boolean | null,
+    total?: number | string | null,
+    contingency_fee?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    reference?: string | number | null,
+    non_billable?: boolean | null,
+    non_billable_total?: number | string | null,
+    no_charge?: boolean | null,
+    tax_setting?: string | null,
+    tax_settings?: {
+    }[] | null,
+    input_tax_settings?: {
+    }[] | null,
+    input_tax_amount?: number | string | null,
+    tax_inclusive?: boolean | null,
+    tax_inclusive_total?: number | string | null,
+    currency?: {
+    } | null,
+    rate_table_lineage?: {
+    } | null
+  }[] | null,
+  task_type?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    deleted_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  assigner?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  assignee?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  } | null,
+  assignees?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    enabled?: boolean | null,
+    name?: string | number | null,
+    initials?: string | number | null,
+    job_title_name?: string | number | null,
+    avatar?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      url?: string | number | null,
+      _destroy?: boolean | null
+    } | null
+  }[] | null,
+  assigned_group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  reminders?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    duration?: number | string | null,
+    next_delivery_at?: string | number | null,
+    state?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

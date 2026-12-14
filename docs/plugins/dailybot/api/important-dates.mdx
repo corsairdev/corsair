@@ -1,0 +1,191 @@
+---
+title: "Dailybot API: Important Dates"
+sidebarTitle: "Important Dates"
+description: "Dailybot API reference for Important Dates: 3 `dailybot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`importantDates.create`
+
+Creates a product important-date row. This is how you set time off programmatically: send `important_date_type: "time_off"`, a `name`, inclusive `start_date` / `end_date` (`YYYY-MM-DD`), and for a person set `scope_user: true` with `user_uuid`. The same storage powers web “manage time off”, chat time-off, check-in / follow-up skip-while-away, and Google Calendar OOO sync. Path is singular `/v1/important-date/` (not plural). Successful create returns HTTP 200 with the created object (not 201).
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.importantDates.create({
+	important_date_type: 'time_off',
+	name: 'Vacation',
+	start_date: '2026-12-22',
+	end_date: '2026-12-31',
+	scope_user: true,
+	user_uuid: '3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `important_date_type` | `time_off \| birthday \| anniversary \| holiday \| reminder \| custom` | Yes | time_off for PTO or leave; also birthday, anniversary, holiday, reminder or custom. |
+| `name` | `string` | Yes | Title shown in Dailybot, such as Vacation. |
+| `start_date` | `string` | Yes | Inclusive start date, YYYY-MM-DD. |
+| `end_date` | `string` | Yes | Inclusive end date, YYYY-MM-DD (the start date for one day). |
+| `scope_user` | `boolean` | No | True attaches the date to user_uuid; false or left out makes it organization-wide. |
+| `user_uuid` | `string` | No | The member the date belongs to. Required when scope_user is true. |
+| `metadata` | `object` | No | Free-form JSON, such as your own calendar event id. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null | null,
+  name?: string | null | null,
+  important_date_type?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  user?: {
+  } | null | null,
+  is_specific_date?: boolean | null | null,
+  metadata?: {
+  } | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`importantDates.get`
+
+Returns a single important-date row by its own entry UUID (not the user UUID). Use this after create, or when you already have the date `uuid` from a list response.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.importantDates.get({ uuid: '2a4c6e8a-0c1e-4b3d-9f5b-7d9f1b3d5f17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Important-date entry UUID (not a user UUID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null \| null` | No | Important-date entry ID. |
+| `name` | `string \| null \| null` | No | Title / label. |
+| `important_date_type` | `string \| null \| null` | No | `time_off`\|`birthday`\|`anniversary`\|`holiday`\|`reminder`\|`custom`. |
+| `start_date` | `string \| null \| null` | No | Inclusive start date. |
+| `end_date` | `string \| null \| null` | No | Inclusive end date. |
+| `user` | `object \| null` | No | User object when scoped to a member; `null` for org-wide dates. |
+| `is_specific_date` | `boolean \| null \| null` | No | Whether the entry is a one-off specific date. |
+| `metadata` | `object \| null` | No | Optional free-form metadata. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`importantDates.list`
+
+Returns upcoming important dates visible for the given user (org-level dates plus that user's personal dates, including `time_off`). The path is singular `/v1/important-date/` — there is no `/v1/important-dates/` route. Query param is `uuid` (the user UUID), not `user_uuid`.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.importantDates.list({ uuid: '3f6c2a91-7d4e-4b58-9a1c-2e8f5b7d0c43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | User UUID whose dates to list. Required. Resolve members via `GET /v1/users/`. |
+| `page` | `number` | No | Page number (page-number pagination). |
+| `page_size` | `number` | No | Page size (defaults follow the platform page-number pagination). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of matching items across all pages. |
+| `next` | `string \| null \| null` | No | URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | URL of the previous page, or null on the first page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[]& {
+  uuid?: string | null | null,
+  name?: string | null | null,
+  important_date_type?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  user?: {
+  } | null | null,
+  is_specific_date?: boolean | null | null,
+  metadata?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

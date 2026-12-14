@@ -1,0 +1,3169 @@
+---
+title: "Gitea API: Admin"
+sidebarTitle: "Admin"
+description: "Gitea API reference for Admin: 33 `gitea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## actions.jobs.list
+
+`admin.actions.jobs.list`
+
+Lists all jobs (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.actions.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | workflow status (requested, pending, queued, in_progress, failure, success, skipped) |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+| `sort` | `string` | No | sort jobs by attribute. Supported values are "id". Default is "id" |
+| `order` | `string` | No | sort order, either "asc" (ascending) or "desc" (descending). Default is "asc" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  completed_at?: string | null,
+  conclusion?: string | null,
+  created_at?: string | null,
+  head_branch?: string | null,
+  head_sha?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  labels?: string[] | null,
+  name?: string | null,
+  run_attempt?: number | null,
+  run_id?: number | null,
+  run_url?: string | null,
+  runner_id?: number | null,
+  runner_name?: string | null,
+  started_at?: string | null,
+  status?: string | null,
+  steps?: {
+    completed_at?: string | null,
+    conclusion?: string | null,
+    name?: string | null,
+    number?: number | null,
+    started_at?: string | null,
+    status?: string | null
+  }[] | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## actions.runners.createRegistrationToken
+
+`admin.actions.runners.createRegistrationToken`
+
+Get a global actions runner registration token (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.actions.runners.createRegistrationToken({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | The token a runner registers with. |
+
+
+
+---
+
+## actions.runners.delete
+
+`admin.actions.runners.delete`
+
+Delete a global runner (site admins only)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.admin.actions.runners.delete({ runner_id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runner_id` | `string \| number` | Yes | id of the runner |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## actions.runners.get
+
+`admin.actions.runners.get`
+
+Get a global runner (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.actions.runners.get({ runner_id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runner_id` | `string \| number` | Yes | id of the runner |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `busy` | `boolean \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `ephemeral` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## actions.runners.list
+
+`admin.actions.runners.list`
+
+Get all runners (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.actions.runners.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disabled` | `boolean` | No | filter by disabled status (true or false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runners` | `object[] \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runners full type">
+
+```text
+{
+  busy?: boolean | null,
+  disabled?: boolean | null,
+  ephemeral?: boolean | null,
+  id?: number | null,
+  labels?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## actions.runners.update
+
+`admin.actions.runners.update`
+
+Update a global runner (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.actions.runners.update({ runner_id: '5', disabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runner_id` | `string \| number` | Yes | id of the runner |
+| `disabled` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `busy` | `boolean \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `ephemeral` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## actions.runs.list
+
+`admin.actions.runs.list`
+
+Lists all runs (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.actions.runs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | No | workflow event name |
+| `branch` | `string` | No | workflow branch |
+| `status` | `string` | No | workflow status (requested, pending, queued, in_progress, failure, success, skipped) |
+| `actor` | `string` | No | triggered by user |
+| `head_sha` | `string` | No | triggering sha of the workflow run |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `workflow_runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflow_runs full type">
+
+```text
+{
+  actor?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  artifacts_url?: string | null,
+  cancel_url?: string | null,
+  completed_at?: string | null,
+  conclusion?: string | null,
+  created_at?: string | null,
+  display_title?: string | null,
+  event?: string | null,
+  head_branch?: string | null,
+  head_repository?: {
+    allow_fast_forward_only_merge?: boolean | null,
+    allow_manual_merge?: boolean | null,
+    allow_merge_commits?: boolean | null,
+    allow_merge_update?: boolean | null,
+    allow_rebase?: boolean | null,
+    allow_rebase_explicit?: boolean | null,
+    allow_rebase_update?: boolean | null,
+    allow_squash_merge?: boolean | null,
+    archived?: boolean | null,
+    archived_at?: string | null,
+    autodetect_manual_merge?: boolean | null,
+    avatar_url?: string | null,
+    branch_count?: number | null,
+    clone_url?: string | null,
+    created_at?: string | null,
+    default_allow_maintainer_edit?: boolean | null,
+    default_branch?: string | null,
+    default_delete_branch_after_merge?: boolean | null,
+    default_merge_style?: string | null,
+    default_target_branch?: string | null,
+    default_update_style?: string | null,
+    description?: string | null,
+    empty?: boolean | null,
+    external_tracker?: {
+      external_tracker_format?: string | null,
+      external_tracker_regexp_pattern?: string | null,
+      external_tracker_style?: string | null,
+      external_tracker_url?: string | null
+    } | null,
+    external_wiki?: {
+      external_wiki_url?: string | null
+    } | null,
+    fork?: boolean | null,
+    forks_count?: number | null,
+    full_name?: string | null,
+    has_actions?: boolean | null,
+    has_code?: boolean | null,
+    has_issues?: boolean | null,
+    has_packages?: boolean | null,
+    has_projects?: boolean | null,
+    has_pull_requests?: boolean | null,
+    has_releases?: boolean | null,
+    has_wiki?: boolean | null,
+    html_url?: string | null,
+    id?: number | null,
+    ignore_whitespace_conflicts?: boolean | null,
+    internal?: boolean | null,
+    internal_tracker?: {
+      allow_only_contributors_to_track_time?: boolean | null,
+      enable_issue_dependencies?: boolean | null,
+      enable_time_tracker?: boolean | null
+    } | null,
+    language?: string | null,
+    languages_url?: string | null,
+    licenses?: string[] | null,
+    link?: string | null,
+    mirror?: boolean | null,
+    mirror_interval?: string | null,
+    mirror_last_sync_at?: string | null,
+    mirror_updated?: string | null,
+    name?: string | null,
+    object_format_name?: string | null,
+    open_issues_count?: number | null,
+    open_pr_counter?: number | null,
+    original_url?: string | null,
+    owner?: {
+      active?: boolean | null,
+      avatar_url?: string | null,
+      created?: string | null,
+      description?: string | null,
+      email?: string | null,
+      followers_count?: number | null,
+      following_count?: number | null,
+      full_name?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      is_admin?: boolean | null,
+      language?: string | null,
+      last_login?: string | null,
+      location?: string | null,
+      login?: string | null,
+      login_name?: string | null,
+      prohibit_login?: boolean | null,
+      restricted?: boolean | null,
+      source_id?: number | null,
+      starred_repos_count?: number | null,
+      type?: string | null,
+      visibility?: string | null,
+      website?: string | null
+    } | null,
+    parent?: {
+      allow_fast_forward_only_merge?: boolean | null,
+      allow_manual_merge?: boolean | null,
+      allow_merge_commits?: boolean | null,
+      allow_merge_update?: boolean | null,
+      allow_rebase?: boolean | null,
+      allow_rebase_explicit?: boolean | null,
+      allow_rebase_update?: boolean | null,
+      allow_squash_merge?: boolean | null,
+      archived?: boolean | null,
+      archived_at?: string | null,
+      autodetect_manual_merge?: boolean | null,
+      avatar_url?: string | null,
+      branch_count?: number | null,
+      clone_url?: string | null,
+      created_at?: string | null,
+      default_allow_maintainer_edit?: boolean | null,
+      default_branch?: string | null,
+      default_delete_branch_after_merge?: boolean | null,
+      default_merge_style?: string | null,
+      default_target_branch?: string | null,
+      default_update_style?: string | null,
+      description?: string | null,
+      empty?: boolean | null,
+      external_tracker?: {
+        external_tracker_format?: string | null,
+        external_tracker_regexp_pattern?: string | null,
+        external_tracker_style?: string | null,
+        external_tracker_url?: string | null
+      } | null,
+      external_wiki?: {
+        external_wiki_url?: string | null
+      } | null,
+      fork?: boolean | null,
+      forks_count?: number | null,
+      full_name?: string | null,
+      has_actions?: boolean | null,
+      has_code?: boolean | null,
+      has_issues?: boolean | null,
+      has_packages?: boolean | null,
+      has_projects?: boolean | null,
+      has_pull_requests?: boolean | null,
+      has_releases?: boolean | null,
+      has_wiki?: boolean | null,
+      html_url?: string | null,
+      id?: number | null,
+      ignore_whitespace_conflicts?: boolean | null,
+      internal?: boolean | null,
+      internal_tracker?: {
+        allow_only_contributors_to_track_time?: boolean | null,
+        enable_issue_dependencies?: boolean | null,
+        enable_time_tracker?: boolean | null
+      } | null,
+      language?: string | null,
+      languages_url?: string | null,
+      licenses?: string[] | null,
+      link?: string | null,
+      mirror?: boolean | null,
+      mirror_interval?: string | null,
+      mirror_last_sync_at?: string | null,
+      mirror_updated?: string | null,
+      name?: string | null,
+      object_format_name?: string | null,
+      open_issues_count?: number | null,
+      open_pr_counter?: number | null,
+      original_url?: string | null,
+      owner?: {
+        active?: boolean | null,
+        avatar_url?: string | null,
+        created?: string | null,
+        description?: string | null,
+        email?: string | null,
+        followers_count?: number | null,
+        following_count?: number | null,
+        full_name?: string | null,
+        html_url?: string | null,
+        id?: number | null,
+        is_admin?: boolean | null,
+        language?: string | null,
+        last_login?: string | null,
+        location?: string | null,
+        login?: string | null,
+        login_name?: string | null,
+        prohibit_login?: boolean | null,
+        restricted?: boolean | null,
+        source_id?: number | null,
+        starred_repos_count?: number | null,
+        type?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      parent?: (recursive) | null,
+      permissions?: {
+        admin?: boolean | null,
+        pull?: boolean | null,
+        push?: boolean | null
+      } | null,
+      private?: boolean | null,
+      projects_mode?: string | null,
+      release_counter?: number | null,
+      repo_transfer?: {
+        doer?: {
+          active?: boolean | null,
+          avatar_url?: string | null,
+          created?: string | null,
+          description?: string | null,
+          email?: string | null,
+          followers_count?: number | null,
+          following_count?: number | null,
+          full_name?: string | null,
+          html_url?: string | null,
+          id?: number | null,
+          is_admin?: boolean | null,
+          language?: string | null,
+          last_login?: string | null,
+          location?: string | null,
+          login?: string | null,
+          login_name?: string | null,
+          prohibit_login?: boolean | null,
+          restricted?: boolean | null,
+          source_id?: number | null,
+          starred_repos_count?: number | null,
+          type?: string | null,
+          visibility?: string | null,
+          website?: string | null
+        } | null,
+        recipient?: {
+          active?: boolean | null,
+          avatar_url?: string | null,
+          created?: string | null,
+          description?: string | null,
+          email?: string | null,
+          followers_count?: number | null,
+          following_count?: number | null,
+          full_name?: string | null,
+          html_url?: string | null,
+          id?: number | null,
+          is_admin?: boolean | null,
+          language?: string | null,
+          last_login?: string | null,
+          location?: string | null,
+          login?: string | null,
+          login_name?: string | null,
+          prohibit_login?: boolean | null,
+          restricted?: boolean | null,
+          source_id?: number | null,
+          starred_repos_count?: number | null,
+          type?: string | null,
+          visibility?: string | null,
+          website?: string | null
+        } | null,
+        teams?: {
+          can_create_org_repo?: boolean | null,
+          description?: string | null,
+          id?: number | null,
+          includes_all_repositories?: boolean | null,
+          name?: string | null,
+          organization?: {
+            avatar_url?: string | null,
+            description?: string | null,
+            email?: string | null,
+            full_name?: string | null,
+            id?: number | null,
+            location?: string | null,
+            name?: string | null,
+            repo_admin_change_team_access?: boolean | null,
+            username?: string | null,
+            visibility?: string | null,
+            website?: string | null
+          } | null,
+          permission?: string | null,
+          units?: string[] | null,
+          units_map?: Record<string, string> | null,
+          visibility?: string | null
+        }[] | null
+      } | null,
+      size?: number | null,
+      ssh_url?: string | null,
+      stars_count?: number | null,
+      template?: boolean | null,
+      topics?: string[] | null,
+      updated_at?: string | null,
+      url?: string | null,
+      watchers_count?: number | null,
+      website?: string | null
+    } | null,
+    permissions?: {
+      admin?: boolean | null,
+      pull?: boolean | null,
+      push?: boolean | null
+    } | null,
+    private?: boolean | null,
+    projects_mode?: string | null,
+    release_counter?: number | null,
+    repo_transfer?: {
+      doer?: {
+        active?: boolean | null,
+        avatar_url?: string | null,
+        created?: string | null,
+        description?: string | null,
+        email?: string | null,
+        followers_count?: number | null,
+        following_count?: number | null,
+        full_name?: string | null,
+        html_url?: string | null,
+        id?: number | null,
+        is_admin?: boolean | null,
+        language?: string | null,
+        last_login?: string | null,
+        location?: string | null,
+        login?: string | null,
+        login_name?: string | null,
+        prohibit_login?: boolean | null,
+        restricted?: boolean | null,
+        source_id?: number | null,
+        starred_repos_count?: number | null,
+        type?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      recipient?: {
+        active?: boolean | null,
+        avatar_url?: string | null,
+        created?: string | null,
+        description?: string | null,
+        email?: string | null,
+        followers_count?: number | null,
+        following_count?: number | null,
+        full_name?: string | null,
+        html_url?: string | null,
+        id?: number | null,
+        is_admin?: boolean | null,
+        language?: string | null,
+        last_login?: string | null,
+        location?: string | null,
+        login?: string | null,
+        login_name?: string | null,
+        prohibit_login?: boolean | null,
+        restricted?: boolean | null,
+        source_id?: number | null,
+        starred_repos_count?: number | null,
+        type?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      teams?: {
+        can_create_org_repo?: boolean | null,
+        description?: string | null,
+        id?: number | null,
+        includes_all_repositories?: boolean | null,
+        name?: string | null,
+        organization?: {
+          avatar_url?: string | null,
+          description?: string | null,
+          email?: string | null,
+          full_name?: string | null,
+          id?: number | null,
+          location?: string | null,
+          name?: string | null,
+          repo_admin_change_team_access?: boolean | null,
+          username?: string | null,
+          visibility?: string | null,
+          website?: string | null
+        } | null,
+        permission?: string | null,
+        units?: string[] | null,
+        units_map?: Record<string, string> | null,
+        visibility?: string | null
+      }[] | null
+    } | null,
+    size?: number | null,
+    ssh_url?: string | null,
+    stars_count?: number | null,
+    template?: boolean | null,
+    topics?: string[] | null,
+    updated_at?: string | null,
+    url?: string | null,
+    watchers_count?: number | null,
+    website?: string | null
+  } | null,
+  head_sha?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  jobs_url?: string | null,
+  logs_url?: string | null,
+  path?: string | null,
+  previous_attempt_url?: string | null,
+  pull_requests?: {
+    base?: {
+      ref?: string | null,
+      repo?: {
+        id?: number | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      sha?: string | null
+    } | null,
+    head?: {
+      ref?: string | null,
+      repo?: {
+        id?: number | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      sha?: string | null
+    } | null,
+    id?: number | null,
+    number?: number | null,
+    url?: string | null
+  }[] | null,
+  repository?: {
+    allow_fast_forward_only_merge?: boolean | null,
+    allow_manual_merge?: boolean | null,
+    allow_merge_commits?: boolean | null,
+    allow_merge_update?: boolean | null,
+    allow_rebase?: boolean | null,
+    allow_rebase_explicit?: boolean | null,
+    allow_rebase_update?: boolean | null,
+    allow_squash_merge?: boolean | null,
+    archived?: boolean | null,
+    archived_at?: string | null,
+    autodetect_manual_merge?: boolean | null,
+    avatar_url?: string | null,
+    branch_count?: number | null,
+    clone_url?: string | null,
+    created_at?: string | null,
+    default_allow_maintainer_edit?: boolean | null,
+    default_branch?: string | null,
+    default_delete_branch_after_merge?: boolean | null,
+    default_merge_style?: string | null,
+    default_target_branch?: string | null,
+    default_update_style?: string | null,
+    description?: string | null,
+    empty?: boolean | null,
+    external_tracker?: {
+      external_tracker_format?: string | null,
+      external_tracker_regexp_pattern?: string | null,
+      external_tracker_style?: string | null,
+      external_tracker_url?: string | null
+    } | null,
+    external_wiki?: {
+      external_wiki_url?: string | null
+    } | null,
+    fork?: boolean | null,
+    forks_count?: number | null,
+    full_name?: string | null,
+    has_actions?: boolean | null,
+    has_code?: boolean | null,
+    has_issues?: boolean | null,
+    has_packages?: boolean | null,
+    has_projects?: boolean | null,
+    has_pull_requests?: boolean | null,
+    has_releases?: boolean | null,
+    has_wiki?: boolean | null,
+    html_url?: string | null,
+    id?: number | null,
+    ignore_whitespace_conflicts?: boolean | null,
+    internal?: boolean | null,
+    internal_tracker?: {
+      allow_only_contributors_to_track_time?: boolean | null,
+      enable_issue_dependencies?: boolean | null,
+      enable_time_tracker?: boolean | null
+    } | null,
+    language?: string | null,
+    languages_url?: string | null,
+    licenses?: string[] | null,
+    link?: string | null,
+    mirror?: boolean | null,
+    mirror_interval?: string | null,
+    mirror_last_sync_at?: string | null,
+    mirror_updated?: string | null,
+    name?: string | null,
+    object_format_name?: string | null,
+    open_issues_count?: number | null,
+    open_pr_counter?: number | null,
+    original_url?: string | null,
+    owner?: {
+      active?: boolean | null,
+      avatar_url?: string | null,
+      created?: string | null,
+      description?: string | null,
+      email?: string | null,
+      followers_count?: number | null,
+      following_count?: number | null,
+      full_name?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      is_admin?: boolean | null,
+      language?: string | null,
+      last_login?: string | null,
+      location?: string | null,
+      login?: string | null,
+      login_name?: string | null,
+      prohibit_login?: boolean | null,
+      restricted?: boolean | null,
+      source_id?: number | null,
+      starred_repos_count?: number | null,
+      type?: string | null,
+      visibility?: string | null,
+      website?: string | null
+    } | null,
+    parent?: {
+      allow_fast_forward_only_merge?: boolean | null,
+      allow_manual_merge?: boolean | null,
+      allow_merge_commits?: boolean | null,
+      allow_merge_update?: boolean | null,
+      allow_rebase?: boolean | null,
+      allow_rebase_explicit?: boolean | null,
+      allow_rebase_update?: boolean | null,
+      allow_squash_merge?: boolean | null,
+      archived?: boolean | null,
+      archived_at?: string | null,
+      autodetect_manual_merge?: boolean | null,
+      avatar_url?: string | null,
+      branch_count?: number | null,
+      clone_url?: string | null,
+      created_at?: string | null,
+      default_allow_maintainer_edit?: boolean | null,
+      default_branch?: string | null,
+      default_delete_branch_after_merge?: boolean | null,
+      default_merge_style?: string | null,
+      default_target_branch?: string | null,
+      default_update_style?: string | null,
+      description?: string | null,
+      empty?: boolean | null,
+      external_tracker?: {
+        external_tracker_format?: string | null,
+        external_tracker_regexp_pattern?: string | null,
+        external_tracker_style?: string | null,
+        external_tracker_url?: string | null
+      } | null,
+      external_wiki?: {
+        external_wiki_url?: string | null
+      } | null,
+      fork?: boolean | null,
+      forks_count?: number | null,
+      full_name?: string | null,
+      has_actions?: boolean | null,
+      has_code?: boolean | null,
+      has_issues?: boolean | null,
+      has_packages?: boolean | null,
+      has_projects?: boolean | null,
+      has_pull_requests?: boolean | null,
+      has_releases?: boolean | null,
+      has_wiki?: boolean | null,
+      html_url?: string | null,
+      id?: number | null,
+      ignore_whitespace_conflicts?: boolean | null,
+      internal?: boolean | null,
+      internal_tracker?: {
+        allow_only_contributors_to_track_time?: boolean | null,
+        enable_issue_dependencies?: boolean | null,
+        enable_time_tracker?: boolean | null
+      } | null,
+      language?: string | null,
+      languages_url?: string | null,
+      licenses?: string[] | null,
+      link?: string | null,
+      mirror?: boolean | null,
+      mirror_interval?: string | null,
+      mirror_last_sync_at?: string | null,
+      mirror_updated?: string | null,
+      name?: string | null,
+      object_format_name?: string | null,
+      open_issues_count?: number | null,
+      open_pr_counter?: number | null,
+      original_url?: string | null,
+      owner?: {
+        active?: boolean | null,
+        avatar_url?: string | null,
+        created?: string | null,
+        description?: string | null,
+        email?: string | null,
+        followers_count?: number | null,
+        following_count?: number | null,
+        full_name?: string | null,
+        html_url?: string | null,
+        id?: number | null,
+        is_admin?: boolean | null,
+        language?: string | null,
+        last_login?: string | null,
+        location?: string | null,
+        login?: string | null,
+        login_name?: string | null,
+        prohibit_login?: boolean | null,
+        restricted?: boolean | null,
+        source_id?: number | null,
+        starred_repos_count?: number | null,
+        type?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      parent?: (recursive) | null,
+      permissions?: {
+        admin?: boolean | null,
+        pull?: boolean | null,
+        push?: boolean | null
+      } | null,
+      private?: boolean | null,
+      projects_mode?: string | null,
+      release_counter?: number | null,
+      repo_transfer?: {
+        doer?: {
+          active?: boolean | null,
+          avatar_url?: string | null,
+          created?: string | null,
+          description?: string | null,
+          email?: string | null,
+          followers_count?: number | null,
+          following_count?: number | null,
+          full_name?: string | null,
+          html_url?: string | null,
+          id?: number | null,
+          is_admin?: boolean | null,
+          language?: string | null,
+          last_login?: string | null,
+          location?: string | null,
+          login?: string | null,
+          login_name?: string | null,
+          prohibit_login?: boolean | null,
+          restricted?: boolean | null,
+          source_id?: number | null,
+          starred_repos_count?: number | null,
+          type?: string | null,
+          visibility?: string | null,
+          website?: string | null
+        } | null,
+        recipient?: {
+          active?: boolean | null,
+          avatar_url?: string | null,
+          created?: string | null,
+          description?: string | null,
+          email?: string | null,
+          followers_count?: number | null,
+          following_count?: number | null,
+          full_name?: string | null,
+          html_url?: string | null,
+          id?: number | null,
+          is_admin?: boolean | null,
+          language?: string | null,
+          last_login?: string | null,
+          location?: string | null,
+          login?: string | null,
+          login_name?: string | null,
+          prohibit_login?: boolean | null,
+          restricted?: boolean | null,
+          source_id?: number | null,
+          starred_repos_count?: number | null,
+          type?: string | null,
+          visibility?: string | null,
+          website?: string | null
+        } | null,
+        teams?: {
+          can_create_org_repo?: boolean | null,
+          description?: string | null,
+          id?: number | null,
+          includes_all_repositories?: boolean | null,
+          name?: string | null,
+          organization?: {
+            avatar_url?: string | null,
+            description?: string | null,
+            email?: string | null,
+            full_name?: string | null,
+            id?: number | null,
+            location?: string | null,
+            name?: string | null,
+            repo_admin_change_team_access?: boolean | null,
+            username?: string | null,
+            visibility?: string | null,
+            website?: string | null
+          } | null,
+          permission?: string | null,
+          units?: string[] | null,
+          units_map?: Record<string, string> | null,
+          visibility?: string | null
+        }[] | null
+      } | null,
+      size?: number | null,
+      ssh_url?: string | null,
+      stars_count?: number | null,
+      template?: boolean | null,
+      topics?: string[] | null,
+      updated_at?: string | null,
+      url?: string | null,
+      watchers_count?: number | null,
+      website?: string | null
+    } | null,
+    permissions?: {
+      admin?: boolean | null,
+      pull?: boolean | null,
+      push?: boolean | null
+    } | null,
+    private?: boolean | null,
+    projects_mode?: string | null,
+    release_counter?: number | null,
+    repo_transfer?: {
+      doer?: {
+        active?: boolean | null,
+        avatar_url?: string | null,
+        created?: string | null,
+        description?: string | null,
+        email?: string | null,
+        followers_count?: number | null,
+        following_count?: number | null,
+        full_name?: string | null,
+        html_url?: string | null,
+        id?: number | null,
+        is_admin?: boolean | null,
+        language?: string | null,
+        last_login?: string | null,
+        location?: string | null,
+        login?: string | null,
+        login_name?: string | null,
+        prohibit_login?: boolean | null,
+        restricted?: boolean | null,
+        source_id?: number | null,
+        starred_repos_count?: number | null,
+        type?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      recipient?: {
+        active?: boolean | null,
+        avatar_url?: string | null,
+        created?: string | null,
+        description?: string | null,
+        email?: string | null,
+        followers_count?: number | null,
+        following_count?: number | null,
+        full_name?: string | null,
+        html_url?: string | null,
+        id?: number | null,
+        is_admin?: boolean | null,
+        language?: string | null,
+        last_login?: string | null,
+        location?: string | null,
+        login?: string | null,
+        login_name?: string | null,
+        prohibit_login?: boolean | null,
+        restricted?: boolean | null,
+        source_id?: number | null,
+        starred_repos_count?: number | null,
+        type?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      teams?: {
+        can_create_org_repo?: boolean | null,
+        description?: string | null,
+        id?: number | null,
+        includes_all_repositories?: boolean | null,
+        name?: string | null,
+        organization?: {
+          avatar_url?: string | null,
+          description?: string | null,
+          email?: string | null,
+          full_name?: string | null,
+          id?: number | null,
+          location?: string | null,
+          name?: string | null,
+          repo_admin_change_team_access?: boolean | null,
+          username?: string | null,
+          visibility?: string | null,
+          website?: string | null
+        } | null,
+        permission?: string | null,
+        units?: string[] | null,
+        units_map?: Record<string, string> | null,
+        visibility?: string | null
+      }[] | null
+    } | null,
+    size?: number | null,
+    ssh_url?: string | null,
+    stars_count?: number | null,
+    template?: boolean | null,
+    topics?: string[] | null,
+    updated_at?: string | null,
+    url?: string | null,
+    watchers_count?: number | null,
+    website?: string | null
+  } | null,
+  repository_id?: number | null,
+  rerun_url?: string | null,
+  run_attempt?: number | null,
+  run_number?: number | null,
+  started_at?: string | null,
+  status?: string | null,
+  trigger_actor?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  updated_at?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cron.list
+
+`admin.cron.list`
+
+List cron tasks, one page at a time (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.cron.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  exec_times?: number | null,
+  name?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  schedule?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cron.run
+
+`admin.cron.run`
+
+Run one of the instance cron tasks now (site admins only)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.admin.cron.run({ task: 'update_mirrors' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `string` | Yes | task to run |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## emails.list
+
+`admin.emails.list`
+
+List all emails, one page at a time (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  email?: string | null,
+  primary?: boolean | null,
+  user_id?: number | null,
+  username?: string | null,
+  verified?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emails.search
+
+`admin.emails.search`
+
+Search all emails, one page at a time (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.emails.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | keyword |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  email?: string | null,
+  primary?: boolean | null,
+  user_id?: number | null,
+  username?: string | null,
+  verified?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hooks.create
+
+`admin.hooks.create`
+
+Create a hook (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.hooks.create({
+	type: 'dingtalk',
+	config: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | Whether the webhook should be active upon creation |
+| `authorization_header` | `string` | No | Authorization header to include in webhook requests |
+| `branch_filter` | `string` | No | Branch filter pattern to determine which branches trigger the webhook |
+| `config` | `Record<string, string>` | Yes | CreateHookOptionConfig has all config options in it required are "content_type" and "url" Required |
+| `events` | `string[]` | No | List of events that will trigger this webhook |
+| `name` | `string` | No | Optional human-readable name for the webhook |
+| `type` | `dingtalk \| discord \| gitea \| gogs \| msteams \| slack \| telegram \| feishu \| wechatwork \| packagist` | Yes | The type of the webhook to create |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether the webhook is active and will be triggered |
+| `authorization_header` | `string \| null` | No | Authorization header to include in webhook requests |
+| `branch_filter` | `string \| null` | No | Branch filter pattern to determine which branches trigger the webhook |
+| `config` | `Record<string, string> \| null` | No | Configuration settings for the webhook |
+| `created_at` | `string \| null` | No | The date and time when the webhook was created |
+| `events` | `string[] \| null` | No | List of events that trigger this webhook |
+| `id` | `number \| null` | No | The unique identifier of the webhook |
+| `name` | `string \| null` | No | Optional human-readable name for the webhook |
+| `type` | `string \| null` | No | The type of the webhook (e.g., gitea, slack, discord) |
+| `updated_at` | `string \| null` | No | The date and time when the webhook was last updated |
+
+
+
+---
+
+## hooks.delete
+
+`admin.hooks.delete`
+
+Delete a hook (site admins only)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.admin.hooks.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | id of the hook to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## hooks.get
+
+`admin.hooks.get`
+
+Get a hook (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.hooks.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | id of the hook to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether the webhook is active and will be triggered |
+| `authorization_header` | `string \| null` | No | Authorization header to include in webhook requests |
+| `branch_filter` | `string \| null` | No | Branch filter pattern to determine which branches trigger the webhook |
+| `config` | `Record<string, string> \| null` | No | Configuration settings for the webhook |
+| `created_at` | `string \| null` | No | The date and time when the webhook was created |
+| `events` | `string[] \| null` | No | List of events that trigger this webhook |
+| `id` | `number \| null` | No | The unique identifier of the webhook |
+| `name` | `string \| null` | No | Optional human-readable name for the webhook |
+| `type` | `string \| null` | No | The type of the webhook (e.g., gitea, slack, discord) |
+| `updated_at` | `string \| null` | No | The date and time when the webhook was last updated |
+
+
+
+---
+
+## hooks.list
+
+`admin.hooks.list`
+
+List system's webhooks, one page at a time (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.hooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+| `type` | `system \| default \| all` | No | system, default or both kinds of webhooks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  active?: boolean | null,
+  authorization_header?: string | null,
+  branch_filter?: string | null,
+  config?: Record<string, string> | null,
+  created_at?: string | null,
+  events?: string[] | null,
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hooks.update
+
+`admin.hooks.update`
+
+Update a hook (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.hooks.update({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | id of the hook to update |
+| `active` | `boolean` | No | Whether the webhook is active and will be triggered |
+| `authorization_header` | `string` | No | Authorization header to include in webhook requests |
+| `branch_filter` | `string` | No | Branch filter pattern to determine which branches trigger the webhook |
+| `config` | `Record<string, string>` | No | Configuration settings for the webhook |
+| `events` | `string[]` | No | List of events that trigger this webhook |
+| `name` | `string` | No | Optional human-readable name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether the webhook is active and will be triggered |
+| `authorization_header` | `string \| null` | No | Authorization header to include in webhook requests |
+| `branch_filter` | `string \| null` | No | Branch filter pattern to determine which branches trigger the webhook |
+| `config` | `Record<string, string> \| null` | No | Configuration settings for the webhook |
+| `created_at` | `string \| null` | No | The date and time when the webhook was created |
+| `events` | `string[] \| null` | No | List of events that trigger this webhook |
+| `id` | `number \| null` | No | The unique identifier of the webhook |
+| `name` | `string \| null` | No | Optional human-readable name for the webhook |
+| `type` | `string \| null` | No | The type of the webhook (e.g., gitea, slack, discord) |
+| `updated_at` | `string \| null` | No | The date and time when the webhook was last updated |
+
+
+
+---
+
+## orgs.list
+
+`admin.orgs.list`
+
+List all organizations, one page at a time (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.orgs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  avatar_url?: string | null,
+  description?: string | null,
+  email?: string | null,
+  full_name?: string | null,
+  id?: number | null,
+  location?: string | null,
+  name?: string | null,
+  repo_admin_change_team_access?: boolean | null,
+  username?: string | null,
+  visibility?: string | null,
+  website?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## packages.list
+
+`admin.packages.list`
+
+List all packages, one page at a time (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.packages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+| `type` | `alpine \| cargo \| chef \| composer \| conan \| conda \| container \| cran \| debian \| generic \| go \| helm \| maven \| npm \| nuget \| pub \| pypi \| rpm \| rubygems \| swift \| terraform \| vagrant` | No | package type filter |
+| `q` | `string` | No | name filter |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  creator?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  html_url?: string | null,
+  id?: number | null,
+  name?: string | null,
+  owner?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  repository?: {
+    allow_fast_forward_only_merge?: boolean | null,
+    allow_manual_merge?: boolean | null,
+    allow_merge_commits?: boolean | null,
+    allow_merge_update?: boolean | null,
+    allow_rebase?: boolean | null,
+    allow_rebase_explicit?: boolean | null,
+    allow_rebase_update?: boolean | null,
+    allow_squash_merge?: boolean | null,
+    archived?: boolean | null,
+    archived_at?: string | null,
+    autodetect_manual_merge?: boolean | null,
+    avatar_url?: string | null,
+    branch_count?: number | null,
+    clone_url?: string | null,
+    created_at?: string | null,
+    default_allow_maintainer_edit?: boolean | null,
+    default_branch?: string | null,
+    default_delete_branch_after_merge?: boolean | null,
+    default_merge_style?: string | null,
+    default_target_branch?: string | null,
+    default_update_style?: string | null,
+    description?: string | null,
+    empty?: boolean | null,
+    external_tracker?: {
+      external_tracker_format?: string | null,
+      external_tracker_regexp_pattern?: string | null,
+      external_tracker_style?: string | null,
+      external_tracker_url?: string | null
+    } | null,
+    external_wiki?: {
+      external_wiki_url?: string | null
+    } | null,
+    fork?: boolean | null,
+    forks_count?: number | null,
+    full_name?: string | null,
+    has_actions?: boolean | null,
+    has_code?: boolean | null,
+    has_issues?: boolean | null,
+    has_packages?: boolean | null,
+    has_projects?: boolean | null,
+    has_pull_requests?: boolean | null,
+    has_releases?: boolean | null,
+    has_wiki?: boolean | null,
+    html_url?: string | null,
+    id?: number | null,
+    ignore_whitespace_conflicts?: boolean | null,
+    internal?: boolean | null,
+    internal_tracker?: {
+      allow_only_contributors_to_track_time?: boolean | null,
+      enable_issue_dependencies?: boolean | null,
+      enable_time_tracker?: boolean | null
+    } | null,
+    language?: string | null,
+    languages_url?: string | null,
+    licenses?: string[] | null,
+    link?: string | null,
+    mirror?: boolean | null,
+    mirror_interval?: string | null,
+    mirror_last_sync_at?: string | null,
+    mirror_updated?: string | null,
+    name?: string | null,
+    object_format_name?: string | null,
+    open_issues_count?: number | null,
+    open_pr_counter?: number | null,
+    original_url?: string | null,
+    owner?: {
+      active?: boolean | null,
+      avatar_url?: string | null,
+      created?: string | null,
+      description?: string | null,
+      email?: string | null,
+      followers_count?: number | null,
+      following_count?: number | null,
+      full_name?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      is_admin?: boolean | null,
+      language?: string | null,
+      last_login?: string | null,
+      location?: string | null,
+      login?: string | null,
+      login_name?: string | null,
+      prohibit_login?: boolean | null,
+      restricted?: boolean | null,
+      source_id?: number | null,
+      starred_repos_count?: number | null,
+      type?: string | null,
+      visibility?: string | null,
+      website?: string | null
+    } | null,
+    parent?: {
+      allow_fast_forward_only_merge?: boolean | null,
+      allow_manual_merge?: boolean | null,
+      allow_merge_commits?: boolean | null,
+      allow_merge_update?: boolean | null,
+      allow_rebase?: boolean | null,
+      allow_rebase_explicit?: boolean | null,
+      allow_rebase_update?: boolean | null,
+      allow_squash_merge?: boolean | null,
+      archived?: boolean | null,
+      archived_at?: string | null,
+      autodetect_manual_merge?: boolean | null,
+      avatar_url?: string | null,
+      branch_count?: number | null,
+      clone_url?: string | null,
+      created_at?: string | null,
+      default_allow_maintainer_edit?: boolean | null,
+      default_branch?: string | null,
+      default_delete_branch_after_merge?: boolean | null,
+      default_merge_style?: string | null,
+      default_target_branch?: string | null,
+      default_update_style?: string | null,
+      description?: string | null,
+      empty?: boolean | null,
+      external_tracker?: {
+        external_tracker_format?: string | null,
+        external_tracker_regexp_pattern?: string | null,
+        external_tracker_style?: string | null,
+        external_tracker_url?: string | null
+      } | null,
+      external_wiki?: {
+        external_wiki_url?: string | null
+      } | null,
+      fork?: boolean | null,
+      forks_count?: number | null,
+      full_name?: string | null,
+      has_actions?: boolean | null,
+      has_code?: boolean | null,
+      has_issues?: boolean | null,
+      has_packages?: boolean | null,
+      has_projects?: boolean | null,
+      has_pull_requests?: boolean | null,
+      has_releases?: boolean | null,
+      has_wiki?: boolean | null,
+      html_url?: string | null,
+      id?: number | null,
+      ignore_whitespace_conflicts?: boolean | null,
+      internal?: boolean | null,
+      internal_tracker?: {
+        allow_only_contributors_to_track_time?: boolean | null,
+        enable_issue_dependencies?: boolean | null,
+        enable_time_tracker?: boolean | null
+      } | null,
+      language?: string | null,
+      languages_url?: string | null,
+      licenses?: string[] | null,
+      link?: string | null,
+      mirror?: boolean | null,
+      mirror_interval?: string | null,
+      mirror_last_sync_at?: string | null,
+      mirror_updated?: string | null,
+      name?: string | null,
+      object_format_name?: string | null,
+      open_issues_count?: number | null,
+      open_pr_counter?: number | null,
+      original_url?: string | null,
+      owner?: {
+        active?: boolean | null,
+        avatar_url?: string | null,
+        created?: string | null,
+        description?: string | null,
+        email?: string | null,
+        followers_count?: number | null,
+        following_count?: number | null,
+        full_name?: string | null,
+        html_url?: string | null,
+        id?: number | null,
+        is_admin?: boolean | null,
+        language?: string | null,
+        last_login?: string | null,
+        location?: string | null,
+        login?: string | null,
+        login_name?: string | null,
+        prohibit_login?: boolean | null,
+        restricted?: boolean | null,
+        source_id?: number | null,
+        starred_repos_count?: number | null,
+        type?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      parent?: (recursive) | null,
+      permissions?: {
+        admin?: boolean | null,
+        pull?: boolean | null,
+        push?: boolean | null
+      } | null,
+      private?: boolean | null,
+      projects_mode?: string | null,
+      release_counter?: number | null,
+      repo_transfer?: {
+        doer?: {
+          active?: boolean | null,
+          avatar_url?: string | null,
+          created?: string | null,
+          description?: string | null,
+          email?: string | null,
+          followers_count?: number | null,
+          following_count?: number | null,
+          full_name?: string | null,
+          html_url?: string | null,
+          id?: number | null,
+          is_admin?: boolean | null,
+          language?: string | null,
+          last_login?: string | null,
+          location?: string | null,
+          login?: string | null,
+          login_name?: string | null,
+          prohibit_login?: boolean | null,
+          restricted?: boolean | null,
+          source_id?: number | null,
+          starred_repos_count?: number | null,
+          type?: string | null,
+          visibility?: string | null,
+          website?: string | null
+        } | null,
+        recipient?: {
+          active?: boolean | null,
+          avatar_url?: string | null,
+          created?: string | null,
+          description?: string | null,
+          email?: string | null,
+          followers_count?: number | null,
+          following_count?: number | null,
+          full_name?: string | null,
+          html_url?: string | null,
+          id?: number | null,
+          is_admin?: boolean | null,
+          language?: string | null,
+          last_login?: string | null,
+          location?: string | null,
+          login?: string | null,
+          login_name?: string | null,
+          prohibit_login?: boolean | null,
+          restricted?: boolean | null,
+          source_id?: number | null,
+          starred_repos_count?: number | null,
+          type?: string | null,
+          visibility?: string | null,
+          website?: string | null
+        } | null,
+        teams?: {
+          can_create_org_repo?: boolean | null,
+          description?: string | null,
+          id?: number | null,
+          includes_all_repositories?: boolean | null,
+          name?: string | null,
+          organization?: {
+            avatar_url?: string | null,
+            description?: string | null,
+            email?: string | null,
+            full_name?: string | null,
+            id?: number | null,
+            location?: string | null,
+            name?: string | null,
+            repo_admin_change_team_access?: boolean | null,
+            username?: string | null,
+            visibility?: string | null,
+            website?: string | null
+          } | null,
+          permission?: string | null,
+          units?: string[] | null,
+          units_map?: Record<string, string> | null,
+          visibility?: string | null
+        }[] | null
+      } | null,
+      size?: number | null,
+      ssh_url?: string | null,
+      stars_count?: number | null,
+      template?: boolean | null,
+      topics?: string[] | null,
+      updated_at?: string | null,
+      url?: string | null,
+      watchers_count?: number | null,
+      website?: string | null
+    } | null,
+    permissions?: {
+      admin?: boolean | null,
+      pull?: boolean | null,
+      push?: boolean | null
+    } | null,
+    private?: boolean | null,
+    projects_mode?: string | null,
+    release_counter?: number | null,
+    repo_transfer?: {
+      doer?: {
+        active?: boolean | null,
+        avatar_url?: string | null,
+        created?: string | null,
+        description?: string | null,
+        email?: string | null,
+        followers_count?: number | null,
+        following_count?: number | null,
+        full_name?: string | null,
+        html_url?: string | null,
+        id?: number | null,
+        is_admin?: boolean | null,
+        language?: string | null,
+        last_login?: string | null,
+        location?: string | null,
+        login?: string | null,
+        login_name?: string | null,
+        prohibit_login?: boolean | null,
+        restricted?: boolean | null,
+        source_id?: number | null,
+        starred_repos_count?: number | null,
+        type?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      recipient?: {
+        active?: boolean | null,
+        avatar_url?: string | null,
+        created?: string | null,
+        description?: string | null,
+        email?: string | null,
+        followers_count?: number | null,
+        following_count?: number | null,
+        full_name?: string | null,
+        html_url?: string | null,
+        id?: number | null,
+        is_admin?: boolean | null,
+        language?: string | null,
+        last_login?: string | null,
+        location?: string | null,
+        login?: string | null,
+        login_name?: string | null,
+        prohibit_login?: boolean | null,
+        restricted?: boolean | null,
+        source_id?: number | null,
+        starred_repos_count?: number | null,
+        type?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      teams?: {
+        can_create_org_repo?: boolean | null,
+        description?: string | null,
+        id?: number | null,
+        includes_all_repositories?: boolean | null,
+        name?: string | null,
+        organization?: {
+          avatar_url?: string | null,
+          description?: string | null,
+          email?: string | null,
+          full_name?: string | null,
+          id?: number | null,
+          location?: string | null,
+          name?: string | null,
+          repo_admin_change_team_access?: boolean | null,
+          username?: string | null,
+          visibility?: string | null,
+          website?: string | null
+        } | null,
+        permission?: string | null,
+        units?: string[] | null,
+        units_map?: Record<string, string> | null,
+        visibility?: string | null
+      }[] | null
+    } | null,
+    size?: number | null,
+    ssh_url?: string | null,
+    stars_count?: number | null,
+    template?: boolean | null,
+    topics?: string[] | null,
+    updated_at?: string | null,
+    url?: string | null,
+    watchers_count?: number | null,
+    website?: string | null
+  } | null,
+  type?: string | null,
+  version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unadopted.adopt
+
+`admin.unadopted.adopt`
+
+Adopt unadopted files as a repository (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.unadopted.adopt({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## unadopted.delete
+
+`admin.unadopted.delete`
+
+Delete unadopted files (site admins only)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.admin.unadopted.delete({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## unadopted.list
+
+`admin.unadopted.list`
+
+List unadopted repositories, one page at a time (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.unadopted.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+| `query` | `string` | No | glob pattern of repositories to search for, in the form owner or owner/repo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `string[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+
+
+---
+
+## users.badges.add
+
+`admin.users.badges.add`
+
+Add a badge to a user (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.users.badges.add({ username: 'ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | username of the user to whom a badge is to be added |
+| `badge_slugs` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.badges.delete
+
+`admin.users.badges.delete`
+
+Remove a badge from a user (site admins only)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.admin.users.badges.delete({ username: 'ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | username of the user whose badge is to be deleted |
+| `badge_slugs` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.badges.list
+
+`admin.users.badges.list`
+
+List a user's badges (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.users.badges.list({ username: 'ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | username of the user whose badges are to be listed |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  id?: number | null,
+  image_url?: string | null,
+  slug?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## users.create
+
+`admin.users.create`
+
+Create a user (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.users.create({
+	username: 'grace',
+	email: 'grace@example.com',
+	password: 'correct-horse-battery-staple',
+	must_change_password: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | No | For explicitly setting the user creation timestamp. Useful when users are migrated from other systems. When omitted, the user's creation timestamp will be set to "now". |
+| `email` | `string` | Yes | — |
+| `full_name` | `string` | No | The full display name of the user |
+| `login_name` | `string` | No | identifier of the user, provided by the external authenticator (if configured) |
+| `must_change_password` | `boolean` | No | Whether the user must change password on first login |
+| `password` | `string` | No | The plain text password for the user |
+| `restricted` | `boolean` | No | Whether the user has restricted access privileges |
+| `send_notify` | `boolean` | No | Whether to send welcome notification email to the user |
+| `source_id` | `number` | No | The authentication source ID to associate with the user |
+| `username` | `string` | Yes | username of the user |
+| `visibility` | `public \| limited \| private` | No | User visibility level: public, limited, or private |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Is user active |
+| `avatar_url` | `string \| null` | No | URL to the user's avatar |
+| `created` | `string \| null` | No | — |
+| `description` | `string \| null` | No | the user's description |
+| `email` | `string \| null` | No | — |
+| `followers_count` | `number \| null` | No | user counts |
+| `following_count` | `number \| null` | No | — |
+| `full_name` | `string \| null` | No | the user's full name |
+| `html_url` | `string \| null` | No | URL to the user's gitea page |
+| `id` | `number \| null` | No | the user's id |
+| `is_admin` | `boolean \| null` | No | Is the user an administrator |
+| `language` | `string \| null` | No | User locale |
+| `last_login` | `string \| null` | No | — |
+| `location` | `string \| null` | No | the user's location |
+| `login` | `string \| null` | No | login of the user, same as `username` |
+| `login_name` | `string \| null` | No | identifier of the user, provided by the external authenticator (if configured) |
+| `prohibit_login` | `boolean \| null` | No | Is user login prohibited |
+| `restricted` | `boolean \| null` | No | Is user restricted |
+| `source_id` | `number \| null` | No | The ID of the user's Authentication Source |
+| `starred_repos_count` | `number \| null` | No | — |
+| `type` | `string \| null` | No | the user type |
+| `visibility` | `string \| null` | No | User visibility level option: public, limited, private |
+| `website` | `string \| null` | No | the user's website |
+
+
+
+---
+
+## users.delete
+
+`admin.users.delete`
+
+Delete a user (site admins only)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.admin.users.delete({ username: 'ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | username of the user to delete |
+| `purge` | `boolean` | No | purge the user from the system completely |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.keys.create
+
+`admin.users.keys.create`
+
+Add a public key on behalf of a user (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.users.keys.create({ username: 'ada', title: 'Login fails on Safari', key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGitea0example0key0value0for0docs ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | username of the user who is to receive a public key |
+| `key` | `string` | Yes | An armored SSH key to add |
+| `read_only` | `boolean` | No | Describe if the key has only read access or read/write |
+| `title` | `string` | Yes | Title of the key to add |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Created is the time when the key was added |
+| `fingerprint` | `string \| null` | No | Fingerprint is the key's fingerprint |
+| `id` | `number \| null` | No | ID is the unique identifier for the public key |
+| `key` | `string \| null` | No | Key contains the actual SSH public key content |
+| `key_type` | `string \| null` | No | KeyType indicates the type of the SSH key |
+| `last_used_at` | `string \| null` | No | Updated is the time when the key was last used |
+| `read_only` | `boolean \| null` | No | ReadOnly indicates if the key has read-only access |
+| `title` | `string \| null` | No | Title is the human-readable name for the key |
+| `url` | `string \| null` | No | URL is the API URL for this key |
+| `user` | `object \| null` | No | User represents a user |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.keys.delete
+
+`admin.users.keys.delete`
+
+Delete a user's public key (site admins only)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.admin.users.keys.delete({ username: 'ada', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | username of the user whose public key is to be deleted |
+| `id` | `number` | Yes | id of the key to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.list
+
+`admin.users.list`
+
+Search users according filter conditions, one page at a time (site admins only)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.admin.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `number` | No | ID of the user's login source to search for |
+| `login_name` | `string` | No | identifier of the user, provided by the external authenticator |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+| `sort` | `string` | No | sort users by attribute. Supported values are "name", "created", "updated" and "id". Default is "name" |
+| `order` | `string` | No | sort order, either "asc" (ascending) or "desc" (descending). Default is "asc", ignored if "sort" is not specified. |
+| `q` | `string` | No | search term (username, full name, email) |
+| `visibility` | `string` | No | visibility filter. Supported values are "public", "limited" and "private". |
+| `is_active` | `boolean` | No | filter active users |
+| `is_admin` | `boolean` | No | filter admin users |
+| `is_restricted` | `boolean` | No | filter restricted users |
+| `is_2fa_enabled` | `boolean` | No | filter 2FA enabled users |
+| `is_prohibit_login` | `boolean` | No | filter login prohibited users |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.orgs.create
+
+`admin.users.orgs.create`
+
+Create an organization (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.users.orgs.create({ owner: 'ada', username: 'acme', full_name: 'Acme Inc.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The user who will own the new organization. |
+| `description` | `string` | No | The description of the organization |
+| `email` | `string` | No | The email address of the organization |
+| `full_name` | `string` | No | The full display name of the organization |
+| `location` | `string` | No | The location of the organization |
+| `repo_admin_change_team_access` | `boolean` | No | Whether repository administrators can change team access |
+| `username` | `string` | Yes | username of the organization |
+| `visibility` | `public \| limited \| private` | No | possible values are `public` (default), `limited` or `private` |
+| `website` | `string` | No | The website URL of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar_url` | `string \| null` | No | The URL of the organization's avatar |
+| `description` | `string \| null` | No | The description of the organization |
+| `email` | `string \| null` | No | The email address of the organization |
+| `full_name` | `string \| null` | No | The full display name of the organization |
+| `id` | `number \| null` | No | The unique identifier of the organization |
+| `location` | `string \| null` | No | The location of the organization |
+| `name` | `string \| null` | No | The name of the organization |
+| `repo_admin_change_team_access` | `boolean \| null` | No | Whether repository administrators can change team access |
+| `username` | `string \| null` | No | username of the organization deprecated |
+| `visibility` | `string \| null` | No | The visibility level of the organization (public, limited, private) |
+| `website` | `string \| null` | No | The website URL of the organization |
+
+
+
+---
+
+## users.rename
+
+`admin.users.rename`
+
+Rename a user (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.users.rename({ username: 'ada', new_username: 'ada-lovelace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | current username of the user |
+| `new_username` | `string` | Yes | New username for this user. This name cannot be in use yet by any other user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.repos.create
+
+`admin.users.repos.create`
+
+Create a repository on behalf of a user (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.users.repos.create({ username: 'ada', name: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | username of the user who will own the created repository |
+| `auto_init` | `boolean` | No | Whether the repository should be auto-initialized? |
+| `default_branch` | `string` | No | DefaultBranch of the repository (used when initializes and in template) |
+| `description` | `string` | No | Description of the repository to create |
+| `gitignores` | `string` | No | Gitignores to use |
+| `issue_labels` | `string` | No | Label-Set to use |
+| `license` | `string` | No | License to use |
+| `name` | `string` | Yes | Name of the repository to create |
+| `object_format_name` | `sha1 \| sha256` | No | ObjectFormatName of the underlying git repository, empty string for default (sha1) |
+| `private` | `boolean` | No | Whether the repository is private |
+| `readme` | `string` | No | Readme of the repository to create |
+| `template` | `boolean` | No | Whether the repository is template |
+| `trust_model` | `default \| collaborator \| committer \| collaboratorcommitter` | No | TrustModel of the repository |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_fast_forward_only_merge` | `boolean \| null` | No | — |
+| `allow_manual_merge` | `boolean \| null` | No | — |
+| `allow_merge_commits` | `boolean \| null` | No | — |
+| `allow_merge_update` | `boolean \| null` | No | — |
+| `allow_rebase` | `boolean \| null` | No | — |
+| `allow_rebase_explicit` | `boolean \| null` | No | — |
+| `allow_rebase_update` | `boolean \| null` | No | — |
+| `allow_squash_merge` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `archived_at` | `string \| null` | No | — |
+| `autodetect_manual_merge` | `boolean \| null` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+| `branch_count` | `number \| null` | No | — |
+| `clone_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `default_allow_maintainer_edit` | `boolean \| null` | No | — |
+| `default_branch` | `string \| null` | No | — |
+| `default_delete_branch_after_merge` | `boolean \| null` | No | — |
+| `default_merge_style` | `string \| null` | No | — |
+| `default_target_branch` | `string \| null` | No | — |
+| `default_update_style` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `empty` | `boolean \| null` | No | — |
+| `external_tracker` | `object \| null` | No | ExternalTracker represents settings for external tracker |
+| `external_wiki` | `object \| null` | No | ExternalWiki represents setting for external wiki |
+| `fork` | `boolean \| null` | No | — |
+| `forks_count` | `number \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `has_actions` | `boolean \| null` | No | — |
+| `has_code` | `boolean \| null` | No | — |
+| `has_issues` | `boolean \| null` | No | — |
+| `has_packages` | `boolean \| null` | No | — |
+| `has_projects` | `boolean \| null` | No | — |
+| `has_pull_requests` | `boolean \| null` | No | — |
+| `has_releases` | `boolean \| null` | No | — |
+| `has_wiki` | `boolean \| null` | No | — |
+| `html_url` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `ignore_whitespace_conflicts` | `boolean \| null` | No | — |
+| `internal` | `boolean \| null` | No | — |
+| `internal_tracker` | `object \| null` | No | InternalTracker represents settings for internal tracker |
+| `language` | `string \| null` | No | — |
+| `languages_url` | `string \| null` | No | — |
+| `licenses` | `string[] \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `mirror` | `boolean \| null` | No | — |
+| `mirror_interval` | `string \| null` | No | — |
+| `mirror_last_sync_at` | `string \| null` | No | — |
+| `mirror_updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `object_format_name` | `string \| null` | No | ObjectFormatName of the underlying git repository |
+| `open_issues_count` | `number \| null` | No | — |
+| `open_pr_counter` | `number \| null` | No | — |
+| `original_url` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | User represents a user |
+| `parent` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | Permission represents a set of permissions |
+| `private` | `boolean \| null` | No | — |
+| `projects_mode` | `string \| null` | No | — |
+| `release_counter` | `number \| null` | No | — |
+| `repo_transfer` | `object \| null` | No | RepoTransfer represents a pending repo transfer |
+| `size` | `number \| null` | No | — |
+| `ssh_url` | `string \| null` | No | — |
+| `stars_count` | `number \| null` | No | — |
+| `template` | `boolean \| null` | No | — |
+| `topics` | `string[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `watchers_count` | `number \| null` | No | — |
+| `website` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="external_tracker full type">
+
+```text
+{
+  external_tracker_format?: string | null,
+  external_tracker_regexp_pattern?: string | null,
+  external_tracker_style?: string | null,
+  external_tracker_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="external_wiki full type">
+
+```text
+{
+  external_wiki_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="internal_tracker full type">
+
+```text
+{
+  allow_only_contributors_to_track_time?: boolean | null,
+  enable_issue_dependencies?: boolean | null,
+  enable_time_tracker?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  allow_fast_forward_only_merge?: boolean | null,
+  allow_manual_merge?: boolean | null,
+  allow_merge_commits?: boolean | null,
+  allow_merge_update?: boolean | null,
+  allow_rebase?: boolean | null,
+  allow_rebase_explicit?: boolean | null,
+  allow_rebase_update?: boolean | null,
+  allow_squash_merge?: boolean | null,
+  archived?: boolean | null,
+  archived_at?: string | null,
+  autodetect_manual_merge?: boolean | null,
+  avatar_url?: string | null,
+  branch_count?: number | null,
+  clone_url?: string | null,
+  created_at?: string | null,
+  default_allow_maintainer_edit?: boolean | null,
+  default_branch?: string | null,
+  default_delete_branch_after_merge?: boolean | null,
+  default_merge_style?: string | null,
+  default_target_branch?: string | null,
+  default_update_style?: string | null,
+  description?: string | null,
+  empty?: boolean | null,
+  external_tracker?: {
+    external_tracker_format?: string | null,
+    external_tracker_regexp_pattern?: string | null,
+    external_tracker_style?: string | null,
+    external_tracker_url?: string | null
+  } | null,
+  external_wiki?: {
+    external_wiki_url?: string | null
+  } | null,
+  fork?: boolean | null,
+  forks_count?: number | null,
+  full_name?: string | null,
+  has_actions?: boolean | null,
+  has_code?: boolean | null,
+  has_issues?: boolean | null,
+  has_packages?: boolean | null,
+  has_projects?: boolean | null,
+  has_pull_requests?: boolean | null,
+  has_releases?: boolean | null,
+  has_wiki?: boolean | null,
+  html_url?: string | null,
+  id?: number | null,
+  ignore_whitespace_conflicts?: boolean | null,
+  internal?: boolean | null,
+  internal_tracker?: {
+    allow_only_contributors_to_track_time?: boolean | null,
+    enable_issue_dependencies?: boolean | null,
+    enable_time_tracker?: boolean | null
+  } | null,
+  language?: string | null,
+  languages_url?: string | null,
+  licenses?: string[] | null,
+  link?: string | null,
+  mirror?: boolean | null,
+  mirror_interval?: string | null,
+  mirror_last_sync_at?: string | null,
+  mirror_updated?: string | null,
+  name?: string | null,
+  object_format_name?: string | null,
+  open_issues_count?: number | null,
+  open_pr_counter?: number | null,
+  original_url?: string | null,
+  owner?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  parent?: (recursive) | null,
+  permissions?: {
+    admin?: boolean | null,
+    pull?: boolean | null,
+    push?: boolean | null
+  } | null,
+  private?: boolean | null,
+  projects_mode?: string | null,
+  release_counter?: number | null,
+  repo_transfer?: {
+    doer?: {
+      active?: boolean | null,
+      avatar_url?: string | null,
+      created?: string | null,
+      description?: string | null,
+      email?: string | null,
+      followers_count?: number | null,
+      following_count?: number | null,
+      full_name?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      is_admin?: boolean | null,
+      language?: string | null,
+      last_login?: string | null,
+      location?: string | null,
+      login?: string | null,
+      login_name?: string | null,
+      prohibit_login?: boolean | null,
+      restricted?: boolean | null,
+      source_id?: number | null,
+      starred_repos_count?: number | null,
+      type?: string | null,
+      visibility?: string | null,
+      website?: string | null
+    } | null,
+    recipient?: {
+      active?: boolean | null,
+      avatar_url?: string | null,
+      created?: string | null,
+      description?: string | null,
+      email?: string | null,
+      followers_count?: number | null,
+      following_count?: number | null,
+      full_name?: string | null,
+      html_url?: string | null,
+      id?: number | null,
+      is_admin?: boolean | null,
+      language?: string | null,
+      last_login?: string | null,
+      location?: string | null,
+      login?: string | null,
+      login_name?: string | null,
+      prohibit_login?: boolean | null,
+      restricted?: boolean | null,
+      source_id?: number | null,
+      starred_repos_count?: number | null,
+      type?: string | null,
+      visibility?: string | null,
+      website?: string | null
+    } | null,
+    teams?: {
+      can_create_org_repo?: boolean | null,
+      description?: string | null,
+      id?: number | null,
+      includes_all_repositories?: boolean | null,
+      name?: string | null,
+      organization?: {
+        avatar_url?: string | null,
+        description?: string | null,
+        email?: string | null,
+        full_name?: string | null,
+        id?: number | null,
+        location?: string | null,
+        name?: string | null,
+        repo_admin_change_team_access?: boolean | null,
+        username?: string | null,
+        visibility?: string | null,
+        website?: string | null
+      } | null,
+      permission?: string | null,
+      units?: string[] | null,
+      units_map?: Record<string, string> | null,
+      visibility?: string | null
+    }[] | null
+  } | null,
+  size?: number | null,
+  ssh_url?: string | null,
+  stars_count?: number | null,
+  template?: boolean | null,
+  topics?: string[] | null,
+  updated_at?: string | null,
+  url?: string | null,
+  watchers_count?: number | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  admin?: boolean | null,
+  pull?: boolean | null,
+  push?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="repo_transfer full type">
+
+```text
+{
+  doer?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  recipient?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null,
+  teams?: {
+    can_create_org_repo?: boolean | null,
+    description?: string | null,
+    id?: number | null,
+    includes_all_repositories?: boolean | null,
+    name?: string | null,
+    organization?: {
+      avatar_url?: string | null,
+      description?: string | null,
+      email?: string | null,
+      full_name?: string | null,
+      id?: number | null,
+      location?: string | null,
+      name?: string | null,
+      repo_admin_change_team_access?: boolean | null,
+      username?: string | null,
+      visibility?: string | null,
+      website?: string | null
+    } | null,
+    permission?: string | null,
+    units?: string[] | null,
+    units_map?: Record<string, string> | null,
+    visibility?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.update
+
+`admin.users.update`
+
+Edit an existing user (site admins only)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.admin.users.update({ username: 'ada', source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | username of the user whose data is to be edited |
+| `active` | `boolean` | No | Whether the user account is active |
+| `admin` | `boolean` | No | Whether the user has administrator privileges |
+| `allow_create_organization` | `boolean` | No | Whether the user can create organizations |
+| `allow_git_hook` | `boolean` | No | Whether the user can use Git hooks |
+| `allow_import_local` | `boolean` | No | Whether the user can import local repositories |
+| `description` | `string` | No | The user's personal description or bio |
+| `email` | `string` | No | The email address of the user |
+| `full_name` | `string` | No | The full display name of the user |
+| `location` | `string` | No | The user's location or address |
+| `login_name` | `string` | No | identifier of the user, provided by the external authenticator (if configured) |
+| `max_repo_creation` | `number` | No | Maximum number of repositories the user can create |
+| `must_change_password` | `boolean` | No | Whether the user must change password on next login |
+| `password` | `string` | No | The plain text password for the user |
+| `prohibit_login` | `boolean` | No | Whether the user is prohibited from logging in |
+| `restricted` | `boolean` | No | Whether the user has restricted access privileges |
+| `source_id` | `number` | Yes | The authentication source ID to associate with the user |
+| `type` | `User \| Organization \| Bot` | No | The user type |
+| `visibility` | `public \| limited \| private` | No | User visibility level: public, limited, or private |
+| `website` | `string` | No | The user's personal website URL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Is user active |
+| `avatar_url` | `string \| null` | No | URL to the user's avatar |
+| `created` | `string \| null` | No | — |
+| `description` | `string \| null` | No | the user's description |
+| `email` | `string \| null` | No | — |
+| `followers_count` | `number \| null` | No | user counts |
+| `following_count` | `number \| null` | No | — |
+| `full_name` | `string \| null` | No | the user's full name |
+| `html_url` | `string \| null` | No | URL to the user's gitea page |
+| `id` | `number \| null` | No | the user's id |
+| `is_admin` | `boolean \| null` | No | Is the user an administrator |
+| `language` | `string \| null` | No | User locale |
+| `last_login` | `string \| null` | No | — |
+| `location` | `string \| null` | No | the user's location |
+| `login` | `string \| null` | No | login of the user, same as `username` |
+| `login_name` | `string \| null` | No | identifier of the user, provided by the external authenticator (if configured) |
+| `prohibit_login` | `boolean \| null` | No | Is user login prohibited |
+| `restricted` | `boolean \| null` | No | Is user restricted |
+| `source_id` | `number \| null` | No | The ID of the user's Authentication Source |
+| `starred_repos_count` | `number \| null` | No | — |
+| `type` | `string \| null` | No | the user type |
+| `visibility` | `string \| null` | No | User visibility level option: public, limited, private |
+| `website` | `string \| null` | No | the user's website |
+
+
+
+---
+

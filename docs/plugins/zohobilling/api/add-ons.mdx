@@ -1,0 +1,803 @@
+---
+title: "Zoho Billing API: Add Ons"
+sidebarTitle: "Add Ons"
+description: "Zoho Billing API reference for Add Ons: 10 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`addOns.addComment`
+
+Add a comment in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.addOns.addComment({ addon_id: '3888833000000114027', description: 'Quarterly inventory and order review', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addon_id` | `string` | Yes | Unique numeric ID of the addon. |
+| `organization_id` | `string` | Yes | — |
+| `description` | `string` | Yes | Content of the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  comment_id?: string | null,
+  product_id?: string | null,
+  description?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  date?: string | null,
+  date_description?: string | null,
+  time?: string | null,
+  comment_type?: string | null,
+  operation_type?: string | null,
+  invoice_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`addOns.create`
+
+Create an addon in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.addOns.create({
+	addon_code: 'support',
+	name: 'Monthly plan',
+	unit_name: 'Zylker Orders',
+	price_brackets: [{ start_quantity: 1, end_quantity: 1, price: 1 }],
+	product_id: '3888833000000114027',
+	plans: [{ plan_code: 'monthly' }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `addon_code` | `string` | Yes | Unique string of your choice which lets you identify this addon. |
+| `name` | `string` | Yes | Name of your choice to be displayed in the interface and invoices. |
+| `unit_name` | `string` | Yes | A name of your choice to refer to one unit of the addon. &lt;code&gt;Max-length [20]&lt;/code&gt; |
+| `pricing_scheme` | `string \| string \| string \| string` | No | — |
+| `price_brackets` | `object[]` | Yes | — |
+| `type` | `string` | No | Indicates type of the addon. This could be either &lt;code&gt;recurring&lt;/code&gt; or &lt;code&gt;one_time&lt;/code&gt;. |
+| `interval_unit` | `string` | No | The billing frequency of the addon only if type is recurring and the values can be &lt;code&gt;monthly&lt;/code&gt; or &lt;code&gt;yearly&lt;/code&gt;. |
+| `tags` | `object[]` | No | List of tags to be associated with the addon. You can create your own tags and associate them with the addon. This will help you to easily identify and filter addons based on the tags associated with them. |
+| `custom_fields` | `object[]` | No | Custom fields for a Addon. |
+| `applicable_to_all_plans` | `boolean` | No | If the addon is to be associated with all plans, applicable_to_all_plans is set to &lt;code&gt;true&lt;/code&gt;; otherwise, it is set to &lt;code&gt;false&lt;/code&gt;. |
+| `plans` | `object[]` | Yes | List of plans that the addon needs to be associated with. If an addon is to be associated with only two plans - "basic" and "professional", then &lt;code&gt;applicable_to_all_plans&lt;/code&gt; is set to false. Only the plan codes of the plans that need to be associated with are required. |
+| `product_id` | `string` | Yes | Product ID to which you want to associate this addon with. |
+| `description` | `string` | No | Short description regarding the addon. |
+| `store_markup_description` | `string` | No | Long Description regarding the plan. |
+| `tax_id` | `string` | No | Tax ID to which you would like to associate with this addon. |
+| `product_type` | `string` | No | Product type for UK Edition. |
+| `hsn_or_sac` | `string` | No | HSN or SAC code for Goods/Services addon |
+| `sat_item_key_code` | `string` | No | Add SAT Item Key Code for your goods/services. Download the &lt;a href= http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/catCFDI_V_4_07122022.xls &gt;CFDI Catalogs.&lt;/a&gt; |
+| `unitkey_code` | `string` | No | Add Unit Key Code for your goods/services. Download the &lt;a href= http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/catCFDI_V_4_07122022.xls &gt;CFDI Catalogs.&lt;/a&gt; |
+| `item_tax_preferences` | `object[]` | No | Tax preference for addon |
+| `tax_exemption_id` | `string` | No | Unique ID of the tax exemption. |
+| `tax_exemption_code` | `string` | No | Unique code of the tax exemption. |
+
+<AccordionGroup>
+<Accordion title="price_brackets full type">
+
+```text
+{
+  start_quantity: number,
+  end_quantity: number,
+  price: number
+}[] | {
+  end_quantity: number,
+  price: number
+}[] | {
+  price: number
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: string,
+  tag_option_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  plan_code: string
+}[]
+```
+</Accordion>
+
+<Accordion title="item_tax_preferences full type">
+
+```text
+{
+  tax_specification?: string,
+  tax_name?: string,
+  tax_percentage?: number,
+  tax_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `addon` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addon full type">
+
+```text
+{
+  addon_code?: string | null,
+  name?: string | null,
+  unit?: string | null,
+  unit_name?: string | null,
+  pricing_scheme?: any | null,
+  price_brackets?: {
+    start_quantity?: number | null,
+    end_quantity?: number | null,
+    price?: number | null
+  }[] | null,
+  type?: string | null,
+  interval_unit?: string | null,
+  tags?: {
+    tag_option_id?: string | null,
+    is_tag_mandatory?: string | null,
+    tag_name?: string | null,
+    tag_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    is_active?: string | null,
+    show_in_all_pdf?: string | null,
+    value_formatted?: string | null,
+    data_type?: string | null,
+    index?: number | null,
+    label?: string | null,
+    show_on_pdf?: string | null,
+    placeholder?: string | null,
+    value?: string | null
+  }[] | null,
+  applicable_to_all_plans?: boolean | null,
+  plans?: {
+    plan_code?: string | null,
+    name?: any | null
+  }[] | null,
+  status?: string | null,
+  product_id?: string | null,
+  description?: string | null,
+  store_markup_description?: string | null,
+  product_type?: string | null,
+  hsn_or_sac?: string | null,
+  sat_item_key_code?: string | null,
+  unitkey_code?: string | null,
+  item_tax_preferences?: {
+    tax_specification?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    tax_id?: string | null
+  }[] | null,
+  tax_id?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`addOns.delete`
+
+Delete an addon in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.addOns.delete({ addon_code: 'support', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addon_code` | `string` | Yes | Unique code of the addon. This is the alphanumeric string defined when the addon was created (e.g. &lt;code&gt;premium_support&lt;/code&gt;). Obtain it using the Addons API (GET /addons) or from the Create Addon response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteComment
+
+`addOns.deleteComment`
+
+Delete a comment in Zoho Billing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.addOns.deleteComment({ addon_id: '3888833000000114027', comment_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addon_id` | `string` | Yes | Unique numeric ID of the addon. |
+| `comment_id` | `string` | Yes | Unique numeric ID of the comment. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`addOns.get`
+
+Retrieve an addon in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.addOns.get({ addon_code: 'support', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addon_code` | `string` | Yes | Unique code of the addon. This is the alphanumeric string defined when the addon was created (e.g. &lt;code&gt;premium_support&lt;/code&gt;). Obtain it using the Addons API (GET /addons) or from the Create Addon response. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `addon` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addon full type">
+
+```text
+{
+  addon_code?: string | null,
+  name?: string | null,
+  unit?: string | null,
+  unit_name?: string | null,
+  pricing_scheme?: string | null,
+  price_brackets?: {
+    start_quantity?: number | null,
+    end_quantity?: number | null,
+    price?: number | null
+  }[] | null,
+  type?: string | null,
+  interval_unit?: string | null,
+  tags?: {
+    tag_option_id?: string | null,
+    is_tag_mandatory?: string | null,
+    tag_name?: string | null,
+    tag_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    is_active?: string | null,
+    show_in_all_pdf?: string | null,
+    value_formatted?: string | null,
+    data_type?: string | null,
+    index?: number | null,
+    label?: string | null,
+    show_on_pdf?: string | null,
+    placeholder?: string | null,
+    value?: string | null
+  }[] | null,
+  applicable_to_all_plans?: boolean | null,
+  plans?: {
+    plan_code?: string | null,
+    name?: any | null
+  }[] | null,
+  status?: string | null,
+  product_id?: string | null,
+  description?: string | null,
+  store_markup_description?: string | null,
+  product_type?: string | null,
+  hsn_or_sac?: string | null,
+  sat_item_key_code?: string | null,
+  unitkey_code?: string | null,
+  item_tax_preferences?: {
+    tax_specification?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    tax_id?: string | null
+  }[] | null,
+  tax_id?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`addOns.list`
+
+List all addons in Zoho Billing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.addOns.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `filter_by` | `AddonStatus.All \| AddonStatus.ACTIVE \| AddonStatus.INACTIVE \| AddonStatus.ONETIME \| AddonStatus.RECURRING \| AddonStatus.USAGE_ENABLED \| AddonStatus.PushedToEInvoice \| AddonStatus.NotPushedToEInvoice \| AddonStatus.EInvoiceIneligible` | No | Filter addons by status. Value must be prefixed with `AddonStatus.` followed by the status. Allowed values: `AddonStatus.All`, `AddonStatus.ACTIVE`, `AddonStatus.INACTIVE`, `AddonStatus.ONETIME`, `AddonStatus.RECURRING`, `AddonStatus.USAGE_ENABLED`, `AddonStatus.PushedToEInvoice`, `AddonStatus.NotPushedToEInvoice`, `AddonStatus.EInvoiceIneligible`. |
+| `product_id` | `string` | No | To list addons of a particular product use the parameter &lt;code&gt;product_id&lt;/code&gt;. |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `addons` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  addon_code?: string | null,
+  name?: string | null,
+  unit?: string | null,
+  unit_name?: string | null,
+  pricing_scheme?: string | null,
+  price_brackets?: {
+    start_quantity?: number | null,
+    end_quantity?: number | null,
+    price?: number | null
+  }[] | null,
+  type?: string | null,
+  interval_unit?: string | null,
+  tags?: {
+    tag_option_id?: string | null,
+    is_tag_mandatory?: string | null,
+    tag_name?: string | null,
+    tag_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    is_active?: string | null,
+    show_in_all_pdf?: string | null,
+    value_formatted?: string | null,
+    data_type?: string | null,
+    index?: number | null,
+    label?: string | null,
+    show_on_pdf?: string | null,
+    placeholder?: string | null,
+    value?: string | null
+  }[] | null,
+  applicable_to_all_plans?: boolean | null,
+  status?: string | null,
+  product_id?: string | null,
+  description?: string | null,
+  store_markup_description?: string | null,
+  product_type?: string | null,
+  hsn_or_sac?: string | null,
+  sat_item_key_code?: string | null,
+  unitkey_code?: string | null,
+  item_tax_preferences?: {
+    tax_specification?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    tax_id?: string | null
+  }[] | null,
+  tax_id?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`addOns.listComments`
+
+List addon comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.addOns.listComments({ addon_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addon_id` | `string` | Yes | Unique numeric ID of the addon. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  comment_id?: string | null,
+  product_id?: string | null,
+  description?: string | null,
+  commented_by_id?: string | null,
+  commented_by?: string | null,
+  date?: string | null,
+  date_description?: string | null,
+  time?: string | null,
+  comment_type?: string | null,
+  operation_type?: string | null,
+  invoice_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsActive
+
+`addOns.markAsActive`
+
+Mark as active in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.addOns.markAsActive({ addon_code: 'support', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addon_code` | `string` | Yes | Unique code of the addon. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## markAsInactive
+
+`addOns.markAsInactive`
+
+Mark as inactive in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.addOns.markAsInactive({ addon_code: 'support', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addon_code` | `string` | Yes | Unique code of the addon. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`addOns.update`
+
+Update an addon in Zoho Billing.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.addOns.update({
+	addon_code: 'support',
+	name: 'Monthly plan',
+	unit_name: 'Zylker Orders',
+	price_brackets: [{ start_quantity: 1, end_quantity: 1, price: 1 }],
+	plans: [{ plan_code: 'monthly' }],
+	product_id: '3888833000000114027',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addon_code` | `string` | Yes | Unique code of the addon. This is the alphanumeric string defined when the addon was created (e.g. &lt;code&gt;premium_support&lt;/code&gt;). Obtain it using the Addons API (GET /addons) or from the Create Addon response. |
+| `organization_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of your choice to be displayed in the interface and invoices. |
+| `unit_name` | `string` | Yes | A name of your choice to refer to one unit of the addon. &lt;code&gt;Max-length [20]&lt;/code&gt; |
+| `pricing_scheme` | `string` | No | Pricing type of the addon can be changed and the values are &lt;code&gt;unit&lt;/code&gt;, &lt;code&gt;volume&lt;/code&gt;, &lt;code&gt;tier&lt;/code&gt; or &lt;code&gt;package&lt;/code&gt;. To know more about pricing schemes click &lt;a href="/billing/help/product-catalog/subscription-items/addons.html#pricing-schemes"&gt;here.&lt;/a&gt; |
+| `price_brackets` | `object[]` | Yes | Array of objects which contains the start quantity, end quantity and price |
+| `type` | `string` | No | Indicates type of the addon. This could be either &lt;code&gt;recurring&lt;/code&gt; or &lt;code&gt;one_time&lt;/code&gt;. |
+| `interval_unit` | `string` | No | The billing frequency of the addon only if type is recurring and the values can be &lt;code&gt;monthly&lt;/code&gt; or &lt;code&gt;yearly&lt;/code&gt;. |
+| `tags` | `object[]` | No | List of tags to be associated with the addon. If you want to associate a tag, you need to provide both the tag_id and tag_option_id. |
+| `custom_fields` | `object[]` | No | Custom fields for a Addon. |
+| `applicable_to_all_plans` | `boolean` | No | If the addon is to be associated with all plans, applicable_to_all_plans is set to &lt;code&gt;true&lt;/code&gt;; otherwise, it is set to &lt;code&gt;false&lt;/code&gt;. |
+| `plans` | `object[]` | Yes | List of plans that the addon needs to be associated with. If an addon is to be associated with only two plans - "basic" and "professional", then &lt;code&gt;applicable_to_all_plans&lt;/code&gt; is set to false. Only the plan codes of the plans that need to be associated with are required. |
+| `product_id` | `string` | Yes | Product ID to which you want to associate this addon with. |
+| `description` | `string` | No | Short description regarding the addon. |
+| `store_markup_description` | `string` | No | Long Description regarding the plan. |
+| `product_type` | `string` | No | Product type for UK Edition. |
+| `hsn_or_sac` | `string` | No | HSN or SAC code for Goods/Services addon |
+| `sat_item_key_code` | `string` | No | Add SAT Item Key Code for your goods/services. Download the &lt;a href= http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/catCFDI_V_4_07122022.xls &gt;CFDI Catalogs.&lt;/a&gt; |
+| `unitkey_code` | `string` | No | Add Unit Key Code for your goods/services. Download the &lt;a href= http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/catCFDI_V_4_07122022.xls &gt;CFDI Catalogs.&lt;/a&gt; |
+| `item_tax_preferences` | `object[]` | No | Tax preference for addon |
+| `tax_id` | `string` | No | Tax ID to which you would like to associate with this addon. |
+| `tax_exemption_id` | `string` | No | Unique ID of the tax exemption. |
+| `tax_exemption_code` | `string` | No | Unique code of the tax exemption. |
+
+<AccordionGroup>
+<Accordion title="price_brackets full type">
+
+```text
+{
+  start_quantity: number,
+  end_quantity: number,
+  price: number
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: string,
+  tag_option_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="plans full type">
+
+```text
+{
+  plan_code: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="item_tax_preferences full type">
+
+```text
+{
+  tax_specification?: string,
+  tax_name?: string,
+  tax_percentage?: number,
+  tax_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `addon` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addon full type">
+
+```text
+{
+  addon_code?: string | null,
+  name?: string | null,
+  unit?: string | null,
+  unit_name?: string | null,
+  pricing_scheme?: string | null,
+  price_brackets?: {
+    start_quantity?: number | null,
+    end_quantity?: number | null,
+    price?: number | null
+  }[] | null,
+  type?: string | null,
+  interval_unit?: string | null,
+  tags?: {
+    tag_option_id?: string | null,
+    is_tag_mandatory?: string | null,
+    tag_name?: string | null,
+    tag_id?: string | null,
+    tag_option_name?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    is_active?: string | null,
+    show_in_all_pdf?: string | null,
+    value_formatted?: string | null,
+    data_type?: string | null,
+    index?: number | null,
+    label?: string | null,
+    show_on_pdf?: string | null,
+    placeholder?: string | null,
+    value?: string | null
+  }[] | null,
+  applicable_to_all_plans?: boolean | null,
+  plans?: {
+    plan_code?: string | null,
+    name?: any | null
+  }[] | null,
+  status?: string | null,
+  product_id?: string | null,
+  description?: string | null,
+  store_markup_description?: string | null,
+  product_type?: string | null,
+  hsn_or_sac?: string | null,
+  sat_item_key_code?: string | null,
+  unitkey_code?: string | null,
+  item_tax_preferences?: {
+    tax_specification?: string | null,
+    tax_name?: string | null,
+    tax_percentage?: number | null,
+    tax_id?: string | null
+  }[] | null,
+  tax_id?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

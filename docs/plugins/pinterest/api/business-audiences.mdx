@@ -1,0 +1,245 @@
+---
+title: "Pinterest API: Business Audiences"
+sidebarTitle: "Business Audiences"
+description: "Pinterest API reference for Business Audiences: 4 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`businessAudiences.list`
+
+Lists the audiences other businesses have shared with this business: name, type, status, size, rule and created time, with bookmark paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.businessAudiences.list({ business_id: '689613899099765649' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `order` | `ASCENDING \| DESCENDING` | No | — |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  audience_type?: string | null,
+  category?: string | null,
+  created_by_company_name?: string | null | null,
+  created_timestamp?: number | null | null,
+  data_source?: string | null,
+  description?: string | null | null,
+  geography?: string[] | null,
+  id?: string | null,
+  is_nca?: boolean | null,
+  name?: string | null,
+  refresh_cadence?: string | null,
+  rule?: {
+    ad_account_id?: string | null,
+    ad_id?: string[] | null,
+    campaign_id?: string[] | null,
+    country?: string | null,
+    customer_list_id?: string | null,
+    engagement_domain?: string[] | null,
+    engagement_type?: string | null,
+    engager_type?: number | null,
+    event?: string | null,
+    event_data?: {
+      currency?: string | null,
+      lead_type?: string | null,
+      line_items?: {
+        product_brand?: string | null,
+        product_category?: string | null,
+        product_id?: number | null,
+        product_name?: string | null,
+        product_price?: string | null,
+        product_quantity?: number | null,
+        product_variant?: string | null,
+        product_variant_id?: string | null
+      } | null,
+      order_id?: string | null,
+      order_quantity?: number | null,
+      page_name?: string | null,
+      promo_code?: string | null,
+      property?: string | null,
+      search_query?: string | null,
+      value?: string | null,
+      video_title?: string | null
+    } | null,
+    event_source?: {
+    } | null,
+    ingestion_source?: {
+    } | null,
+    objective_type?: string[] | null,
+    percentage?: number | null,
+    pin_id?: string[] | null,
+    prefill?: boolean | null,
+    retention_days?: number | null,
+    seed_id?: string[] | null,
+    url?: string[] | null,
+    visitor_source_id?: string | null
+  } | null,
+  size?: number | null | null,
+  status?: string | null,
+  type?: string | null,
+  updated_timestamp?: number | null | null,
+  vertical?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSharedAccounts
+
+`businessAudiences.listSharedAccounts`
+
+List all ad accounts and/or businesses that have access to a specific audience. The audience must either be owned by an ad account in the requesting business, or it must have been shared with the requesting business. If the requesting business is not the owner of the audience, only ad accounts owned by the requesting business will be returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.businessAudiences.listSharedAccounts({ business_id: '689613899099765649', audience_id: '2542621871096', account_type: 'AD_ACCOUNT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `audience_id` | `string` | Yes | Unique identifier of the audience to use to filter the results. |
+| `account_type` | `AD_ACCOUNT \| BUSINESS_ACCOUNT` | Yes | Account type filter for audience sharing. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  account_id?: string | null,
+  account_name?: string | null,
+  account_type?: string | null,
+  shared_on_timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shareWithAdAccounts
+
+`businessAudiences.shareWithAdAccounts`
+
+From a business, share a specific audience with other ad account(s), or revoke access to a previously shared audience. - If the business is the owner of the audience, it can share with any ad account within the same business hierarchy. - If the business is the recipient of the audience, it can share with any of its owned ad accounts. This endpoint is not available to all apps.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessAudiences.shareWithAdAccounts({
+	business_id: '689613899099765649',
+	audience_id: '2542621871096',
+	operation_type: 'SHARE',
+	recipient_account_ids: ['549756359984'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `audience_id` | `string` | Yes | Unique identifier of an audience |
+| `operation_type` | `SHARE \| REVOKE` | Yes | Operation type to share a specific audience or revoke access to a previously shared audience |
+| `recipient_account_ids` | `string[]` | Yes | Ad account IDs to share with or revoke from (request) / that received the audience (response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| null` | No | Unique identifier of an audience |
+| `permissions` | `string[] \| null` | No | Permissions granted to the recipients. |
+| `recipient_account_ids` | `string[] \| null` | No | Ad account IDs to share with or revoke from (request) / that received the audience (response). |
+
+
+
+---
+
+## shareWithBusinesses
+
+`businessAudiences.shareWithBusinesses`
+
+From a business, share a specific audience with another business account, or revoke access to a previously shared audience. Only the audience owner can share the audience with other businesses, and the recipient business must be within the same business hierarchy. This endpoint is not available to all apps.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessAudiences.shareWithBusinesses({
+	business_id: '689613899099765649',
+	audience_id: '2542621871096',
+	operation_type: 'SHARE',
+	recipient_business_ids: ['729090764583391194'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `audience_id` | `string` | Yes | Unique identifier of an audience |
+| `operation_type` | `SHARE \| REVOKE` | Yes | Operation type to share a specific audience or revoke access to a previously shared audience |
+| `recipient_business_ids` | `string[]` | Yes | Business IDs to share with or revoke from (request) / that received the audience (response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| null` | No | Unique identifier of an audience |
+| `permissions` | `string[] \| null` | No | Permissions granted to the recipients. |
+| `recipient_business_ids` | `string[] \| null` | No | Business IDs to share with or revoke from (request) / that received the audience (response). |
+
+
+
+---
+

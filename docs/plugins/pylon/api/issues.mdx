@@ -1,0 +1,2883 @@
+---
+title: "Pylon API: Issues"
+sidebarTitle: "Issues"
+description: "Pylon API reference for Issues: 22 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`issues.create`
+
+Create a new issue. Creates a new issue and its first message. Requires either an account_id or requester information. Requester fields identify the customer, user_id or contact_id identifies the first-message author, and destination_metadata controls delivery. These choices are independent. If destination_metadata is omitted, the first message is an internal note and no customer is contacted. See the request-field descriptions and examples for destination-specific requirements. `destination_metadata.destination` decides delivery: an external destination (email, Slack, in-app chat, SMS, WhatsApp) sends the first message to the customer; `customer_portal` shows it in the customer portal without sending it anywhere; `internal`, or no `destination_metadata`, keeps it an internal note and contacts no customer. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.issues.create({ title: 'Export to CSV fails for large reports', body_html: '<p>Exporting our monthly usage report to CSV times out after about a minute.</p>', requester_email: 'jane@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | No | The account that this issue belongs to. If requester_id is also provided, the requester must belong to this account. If requester_email is provided, the contact is found or created in this account. |
+| `assignee_id` | `string` | No | The user the issue should be assigned to. |
+| `attachment_urls` | `string[]` | No | URLs of files to attach to the issue's first message. |
+| `author_unverified` | `boolean` | No | Whether the requester's identity has NOT been verified. Defaults to false (verified). |
+| `body_html` | `string` | Yes | The HTML content of the body of the issue. |
+| `contact_id` | `string` | No | The contact to attribute the first message to. This controls the message author, not the issue requester. Makes the message appear as a customer message rather than an internal note. Only one of user_id or contact_id can be provided. Requires destination_metadata. |
+| `created_at` | `string` | No | Timestamp of when the issue was created. If not specified, the current time will be used. (RFC3339) |
+| `custom_fields` | `object[]` | No | An array of custom fields to be used on this issue. |
+| `custom_issue_source_id` | `string` | No | The ID of a custom issue source (created in the App Directory under Chat &gt; Add Custom Chat App). Sets the issue source to the custom source's slug. Use this for channels Pylon doesn't natively support (e.g. WeChat). Cannot be combined with destination_metadata. |
+| `customer_portal_visible` | `boolean` | No | Whether the issue should be visible in the customer portal. When destination is "customer_portal", this is set to true and cannot be false. |
+| `destination_metadata` | `object` | No | Specifies if/how communication will be delivered to the customer. You can configure the issue to contact the requester via email, Slack, in-app chat, SMS, WhatsApp, make it available only in the customer portal, or keep it internal. If an external destination is specified, a message with the issue's BodyHTML will be delivered to the requester. The `customer_portal` destination requires Customer Portal to be enabled and creates a customer-visible message without external delivery. To avoid contacting the requester, omit destination_metadata from the create-issue request or specify the `internal` destination. If destination_metadata is provided, destination is required. |
+| `priority` | `urgent \| high \| medium \| low` | No | The priority of the issue. Can be one of: urgent, high, medium, or low. |
+| `requester_avatar_url` | `string` | No | The URL of an avatar of the requester. |
+| `requester_email` | `string` | No | The email of the customer this issue is for. Used when requester_id is omitted. If no matching contact exists, one will be created. When account_id is provided, the contact is found or created in that account. This does not control who authored the first message. |
+| `requester_id` | `string` | No | The customer this issue is for. Sets the "Requester" shown in the issue sidebar but does not control who authored the first message. If account_id is omitted, the requester's primary account is used when available. If requester_email is also provided, requester_id takes precedence. |
+| `requester_name` | `string` | No | The optional full name of the requester. Used when creating a new contact via requester_email. |
+| `requester_phone_number` | `string` | No | The phone number of a new requester. Only supported for direct WhatsApp delivery and cannot be combined with requester_id, requester_email, requester_name, or requester_avatar_url. The number is normalized to E.164 format and used to create a phone-only contact in the same transaction as the issue. |
+| `tags` | `string[]` | No | An array of strings to use as tags on this issue. If provided, the issue tags will be updated to the given tags. |
+| `team_id` | `string` | No | The ID of the team this issue should be assigned to. |
+| `title` | `string` | Yes | The title of the issue. |
+| `type` | `ticket` | No | Set to "ticket" to create the issue as a ticket. Issues with destination "slack" are otherwise created as conversations so that new top-level channel messages can be grouped into them; all other issues are created as tickets. |
+| `user_id` | `string` | No | The internal Pylon user to attribute the first message to. This does not assign the user as the requester. Only one of user_id or contact_id can be provided. If neither is set, the API token's user is used. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="destination_metadata full type">
+
+```text
+{
+  chat_widget_app_id?: string,
+  destination: slack | email | in_app_chat | customer_portal | internal | sms | whatsapp,
+  email?: string,
+  email_bccs?: string[],
+  email_ccs?: string[],
+  from_sms_phone_number?: string,
+  from_sms_phone_number_id?: string,
+  from_whatsapp_phone_number?: string,
+  slack_channel_id?: string,
+  whatsapp_app_id?: string,
+  whatsapp_message_template_language?: string,
+  whatsapp_message_template_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  active_time_by_user?: {
+    active_time_seconds?: number | null,
+    business_hours_active_time_seconds?: number | null,
+    user_id?: string | null
+  }[] | null,
+  active_time_seconds?: number | null,
+  assignee?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  attachment_urls?: string[] | null,
+  author_unverified?: boolean | null,
+  body_html?: string | null,
+  business_hours_active_time_seconds?: number | null,
+  business_hours_first_response_seconds?: number | null,
+  business_hours_resolution_seconds?: number | null,
+  business_hours_time_in_state_seconds?: Record<string, number> | null,
+  business_hours_time_in_status_seconds?: Record<string, number> | null,
+  chat_widget_info?: {
+    page_url?: string | null
+  } | null,
+  child_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  created_at?: string | null,
+  csat_responses?: {
+    comment?: string | null | null,
+    score?: number | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_title?: string | null,
+  customer_portal_visible?: boolean | null,
+  external_incidents?: {
+    external_id?: string | null,
+    link?: string | null,
+    reference?: string | null,
+    source?: string | null
+  }[] | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  first_resolution_time?: string | null | null,
+  first_response_assignee_id_at_breach?: string | null,
+  first_response_breach_time?: string | null,
+  first_response_resolving_user_id?: string | null,
+  first_response_seconds?: number | null,
+  first_response_time?: string | null | null,
+  follow_up?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  google_chat?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  id?: string | null,
+  is_issue_group?: boolean | null,
+  latest_message_time?: string | null | null,
+  link?: string | null,
+  microsoft_teams?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  next_reply?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  number?: number | null,
+  number_of_touches?: number | null,
+  parent_issue_group?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  } | null,
+  requester?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  resolution_assignee_id_at_breach?: string | null,
+  resolution_breach_time?: string | null,
+  resolution_resolving_user_id?: string | null,
+  resolution_seconds?: number | null,
+  resolution_time?: string | null | null,
+  slack?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    workspace_id?: string | null
+  } | null,
+  snoozed_until_time?: string | null,
+  source?: string | null,
+  state?: string | null,
+  tags?: string[] | null | null,
+  team?: {
+    id?: string | null
+  } | null | null,
+  team_slas?: {
+    first_resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    first_response?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    follow_up?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    next_reply?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    team_id?: string | null
+  }[] | null,
+  time_in_state_seconds?: Record<string, number> | null,
+  time_in_status_seconds?: Record<string, number> | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  whatsapp_conversation_type?: string | null,
+  workspace_email?: string | null,
+  workspace_phone_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAiResponse
+
+`issues.createAiResponse`
+
+Create an AI response for an issue. Generates an AI response for the specified issue using the given agent. Unless `post_as_internal_note` is true, the AI agent's answer can be posted to the customer. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.issues.createAiResponse({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', ai_agent_id: '4d6f8a1b-2c3e-4a5b-9c7d-8e9f0a1b2c3d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or number of the issue to create an AI response for. |
+| `ai_agent_id` | `string` | Yes | The ID of the AI agent to use to create the AI response. |
+| `post_as_internal_note` | `boolean` | No | Whether to post the AI response as an internal note on the issue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+| `response_html` | `string \| null` | No | The HTML content of the AI response. |
+| `response_valid` | `boolean \| null` | No | Whether the AI was able to answer the question. |
+
+
+
+---
+
+## createNote
+
+`issues.createNote`
+
+Create an internal note on an issue. Posts an internal note on an issue thread. Not visible to the requester. Thread selection: If thread_id is provided, posts to that internal thread. If message_id is provided, posts to the thread containing that internal note. Providing both thread_id and message_id returns a 400 response. If neither is provided, posts to the most recently created Slack-backed internal thread. If none exists, creates a Pylon-only internal thread. thread_name names that newly created Pylon-only thread and is otherwise ignored. Notes posted to an internal email thread are sent as email, so email_info must contain at least one recipient across to_emails, cc_emails, and bcc_emails. Empty thread_id, message_id, and thread_name values are treated as omitted. The note is posted to the issue's internal thread, which can be a Slack thread, and a note on an internal email thread is sent as email to the `email_info` recipients. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.issues.createNote({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', body_html: '<p>Customer is on the Enterprise plan; their monthly usage report has about 80,000 rows.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue. |
+| `attachment_urls` | `string[]` | No | URLs of files to attach to this internal note. |
+| `body_html` | `string` | Yes | The body of the message in HTML. |
+| `email_info` | `object` | No | Recipient information for notes posted to an internal email thread. Provide at least one address across to_emails, cc_emails, and bcc_emails. Recipients are not inferred from the thread. |
+| `message_id` | `string` | No | The ID of an internal note whose thread should receive the new note. Use the top-level `id` from GET /issues/&#123;id&#125;/messages. Cannot be combined with thread_id. |
+| `thread_id` | `string` | No | The ID of the internal thread to post the note to. Use the `id` field (not `thread_id`) from GET /issues/&#123;id&#125;/threads. Cannot be combined with message_id. |
+| `thread_name` | `string` | No | Optional name for a new Pylon-only internal thread. Used only when neither thread_id nor message_id is provided and no Slack-backed internal thread exists. |
+| `user_id` | `string` | No | Optional user ID to post the message as. If not provided, the API token user will be used. |
+
+<AccordionGroup>
+<Accordion title="email_info full type">
+
+```text
+{
+  bcc_emails?: string[],
+  cc_emails?: string[],
+  to_emails?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  issue_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createThread
+
+`issues.createThread`
+
+Create a thread on an issue. Creates a new internal thread on an issue. With `slack_channel_id` it creates or links a thread in that Slack channel. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.issues.createThread({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue to create a thread for. |
+| `name` | `string` | No | The name of the thread. |
+| `slack_channel_id` | `string` | No | The Slack channel ID to sync the thread to. When slack_thread_ts is also provided, links that existing Slack thread. Otherwise, creates a new Slack-backed thread. Linking an existing Slack thread imports its message history and enables ongoing synchronization. Creating or linking a Slack-backed thread requires an API token configured to act as a human Pylon user whose verified Slack identity is a member of the channel. Pylon bot users and standalone API identities are not supported because they do not have Slack-verifiable channel membership. |
+| `slack_thread_ts` | `string` | No | The root message timestamp of an existing Slack thread to link. Requires slack_channel_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A thread of notes on an issue, for internal discussions not visible to the customer. Threads can be created manually through the UI or from triggers. If a channel ID is set, this thread is being synced with a chat platform. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string | null,
+  delivery_mode?: string | null,
+  id?: string | null,
+  issue_id?: string | null,
+  name?: string | null,
+  source?: string | null,
+  thread_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`issues.delete`
+
+Delete an existing issue. Permanently deletes an issue by ID. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.issues.delete({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`issues.get`
+
+Get an issue by its ID/number. Returns a single issue by ID or issue number. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.issues.get({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or number of the issue to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  active_time_by_user?: {
+    active_time_seconds?: number | null,
+    business_hours_active_time_seconds?: number | null,
+    user_id?: string | null
+  }[] | null,
+  active_time_seconds?: number | null,
+  assignee?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  attachment_urls?: string[] | null,
+  author_unverified?: boolean | null,
+  body_html?: string | null,
+  business_hours_active_time_seconds?: number | null,
+  business_hours_first_response_seconds?: number | null,
+  business_hours_resolution_seconds?: number | null,
+  business_hours_time_in_state_seconds?: Record<string, number> | null,
+  business_hours_time_in_status_seconds?: Record<string, number> | null,
+  chat_widget_info?: {
+    page_url?: string | null
+  } | null,
+  child_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  created_at?: string | null,
+  csat_responses?: {
+    comment?: string | null | null,
+    score?: number | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_title?: string | null,
+  customer_portal_visible?: boolean | null,
+  external_incidents?: {
+    external_id?: string | null,
+    link?: string | null,
+    reference?: string | null,
+    source?: string | null
+  }[] | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  first_resolution_time?: string | null | null,
+  first_response_assignee_id_at_breach?: string | null,
+  first_response_breach_time?: string | null,
+  first_response_resolving_user_id?: string | null,
+  first_response_seconds?: number | null,
+  first_response_time?: string | null | null,
+  follow_up?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  google_chat?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  id?: string | null,
+  is_issue_group?: boolean | null,
+  latest_message_time?: string | null | null,
+  link?: string | null,
+  microsoft_teams?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  next_reply?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  number?: number | null,
+  number_of_touches?: number | null,
+  parent_issue_group?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  } | null,
+  requester?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  resolution_assignee_id_at_breach?: string | null,
+  resolution_breach_time?: string | null,
+  resolution_resolving_user_id?: string | null,
+  resolution_seconds?: number | null,
+  resolution_time?: string | null | null,
+  slack?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    workspace_id?: string | null
+  } | null,
+  snoozed_until_time?: string | null,
+  source?: string | null,
+  state?: string | null,
+  tags?: string[] | null | null,
+  team?: {
+    id?: string | null
+  } | null | null,
+  team_slas?: {
+    first_resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    first_response?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    follow_up?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    next_reply?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    team_id?: string | null
+  }[] | null,
+  time_in_state_seconds?: Record<string, number> | null,
+  time_in_status_seconds?: Record<string, number> | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  whatsapp_conversation_type?: string | null,
+  workspace_email?: string | null,
+  workspace_phone_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkExternalIncident
+
+`issues.linkExternalIncident`
+
+Link or unlink an incident to/from an issue. Links an incident from one of the organization's connected incident systems (incident.io or Rootly). An issue can have several linked incidents, and linking one that is already linked has no effect. To unlink, set the operation field to "unlink". Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.issues.linkExternalIncident({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', source: 'incident_io', incident_id: 'INC-2041' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or number of the issue to link the incident to. |
+| `incident_id` | `string` | Yes | The incident's reference (such as INC-123 or ROOT-123) or its ID in the incident system. |
+| `operation` | `string` | No | Operation to perform. Use "link" to link the incident (default) or "unlink" to unlink it. |
+| `source` | `incident_io \| rootly` | Yes | The incident system the incident belongs to. It must be connected to the organization. Valid values: "incident_io", "rootly" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  active_time_by_user?: {
+    active_time_seconds?: number | null,
+    business_hours_active_time_seconds?: number | null,
+    user_id?: string | null
+  }[] | null,
+  active_time_seconds?: number | null,
+  assignee?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  attachment_urls?: string[] | null,
+  author_unverified?: boolean | null,
+  body_html?: string | null,
+  business_hours_active_time_seconds?: number | null,
+  business_hours_first_response_seconds?: number | null,
+  business_hours_resolution_seconds?: number | null,
+  business_hours_time_in_state_seconds?: Record<string, number> | null,
+  business_hours_time_in_status_seconds?: Record<string, number> | null,
+  chat_widget_info?: {
+    page_url?: string | null
+  } | null,
+  child_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  created_at?: string | null,
+  csat_responses?: {
+    comment?: string | null | null,
+    score?: number | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_title?: string | null,
+  customer_portal_visible?: boolean | null,
+  external_incidents?: {
+    external_id?: string | null,
+    link?: string | null,
+    reference?: string | null,
+    source?: string | null
+  }[] | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  first_resolution_time?: string | null | null,
+  first_response_assignee_id_at_breach?: string | null,
+  first_response_breach_time?: string | null,
+  first_response_resolving_user_id?: string | null,
+  first_response_seconds?: number | null,
+  first_response_time?: string | null | null,
+  follow_up?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  google_chat?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  id?: string | null,
+  is_issue_group?: boolean | null,
+  latest_message_time?: string | null | null,
+  link?: string | null,
+  microsoft_teams?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  next_reply?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  number?: number | null,
+  number_of_touches?: number | null,
+  parent_issue_group?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  } | null,
+  requester?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  resolution_assignee_id_at_breach?: string | null,
+  resolution_breach_time?: string | null,
+  resolution_resolving_user_id?: string | null,
+  resolution_seconds?: number | null,
+  resolution_time?: string | null | null,
+  slack?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    workspace_id?: string | null
+  } | null,
+  snoozed_until_time?: string | null,
+  source?: string | null,
+  state?: string | null,
+  tags?: string[] | null | null,
+  team?: {
+    id?: string | null
+  } | null | null,
+  team_slas?: {
+    first_resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    first_response?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    follow_up?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    next_reply?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    team_id?: string | null
+  }[] | null,
+  time_in_state_seconds?: Record<string, number> | null,
+  time_in_status_seconds?: Record<string, number> | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  whatsapp_conversation_type?: string | null,
+  workspace_email?: string | null,
+  workspace_phone_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkExternalIssues
+
+`issues.linkExternalIssues`
+
+Link or unlink external issues to/from an issue. By default, links external issues. To unlink issues, set the operation field to "unlink". Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.issues.linkExternalIssues({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', source: 'linear', external_issue_id: 'ENG-1423' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or number of the issue to link external issues to. |
+| `external_issue_id` | `string` | Yes | The ID of the external issue in the source system. |
+| `operation` | `string` | No | Operation to perform. Use "link" to link issues (default) or "unlink" to unlink issues. |
+| `source` | `string` | Yes | The source system of the external issue (e.g., "linear", "asana", "jira", "github", "shortcut"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  active_time_by_user?: {
+    active_time_seconds?: number | null,
+    business_hours_active_time_seconds?: number | null,
+    user_id?: string | null
+  }[] | null,
+  active_time_seconds?: number | null,
+  assignee?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  attachment_urls?: string[] | null,
+  author_unverified?: boolean | null,
+  body_html?: string | null,
+  business_hours_active_time_seconds?: number | null,
+  business_hours_first_response_seconds?: number | null,
+  business_hours_resolution_seconds?: number | null,
+  business_hours_time_in_state_seconds?: Record<string, number> | null,
+  business_hours_time_in_status_seconds?: Record<string, number> | null,
+  chat_widget_info?: {
+    page_url?: string | null
+  } | null,
+  child_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  created_at?: string | null,
+  csat_responses?: {
+    comment?: string | null | null,
+    score?: number | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_title?: string | null,
+  customer_portal_visible?: boolean | null,
+  external_incidents?: {
+    external_id?: string | null,
+    link?: string | null,
+    reference?: string | null,
+    source?: string | null
+  }[] | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  first_resolution_time?: string | null | null,
+  first_response_assignee_id_at_breach?: string | null,
+  first_response_breach_time?: string | null,
+  first_response_resolving_user_id?: string | null,
+  first_response_seconds?: number | null,
+  first_response_time?: string | null | null,
+  follow_up?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  google_chat?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  id?: string | null,
+  is_issue_group?: boolean | null,
+  latest_message_time?: string | null | null,
+  link?: string | null,
+  microsoft_teams?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  next_reply?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  number?: number | null,
+  number_of_touches?: number | null,
+  parent_issue_group?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  } | null,
+  requester?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  resolution_assignee_id_at_breach?: string | null,
+  resolution_breach_time?: string | null,
+  resolution_resolving_user_id?: string | null,
+  resolution_seconds?: number | null,
+  resolution_time?: string | null | null,
+  slack?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    workspace_id?: string | null
+  } | null,
+  snoozed_until_time?: string | null,
+  source?: string | null,
+  state?: string | null,
+  tags?: string[] | null | null,
+  team?: {
+    id?: string | null
+  } | null | null,
+  team_slas?: {
+    first_resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    first_response?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    follow_up?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    next_reply?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    team_id?: string | null
+  }[] | null,
+  time_in_state_seconds?: Record<string, number> | null,
+  time_in_status_seconds?: Record<string, number> | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  whatsapp_conversation_type?: string | null,
+  workspace_email?: string | null,
+  workspace_phone_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`issues.list`
+
+Get a list of issues. Returns a paginated list of issues created within a required time range (max 365 days). Results are sorted by created_at, newest first. To filter on updated_at or other timestamps, use POST /issues/search. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.issues.list({ start_time: '2026-04-09T10:00:00Z', end_time: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | The start of the time range, filtering on the issue's created_at (inclusive). Use RFC 3339 with Z or an offset such as +01:00 (the SDK URL-encodes it). The duration between start_time and end_time must be less than or equal to 365 days. |
+| `end_time` | `string` | Yes | The end of the time range, filtering on the issue's created_at (exclusive). Use RFC 3339 with Z or an offset such as +01:00 (the SDK URL-encodes it). The duration between start_time and end_time must be less than or equal to 365 days. |
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of issues to fetch. Defaults to 20000. Set to 0 or omit to use the default. Must be between 0 and 20000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  active_time_by_user?: {
+    active_time_seconds?: number | null,
+    business_hours_active_time_seconds?: number | null,
+    user_id?: string | null
+  }[] | null,
+  active_time_seconds?: number | null,
+  assignee?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  attachment_urls?: string[] | null,
+  author_unverified?: boolean | null,
+  body_html?: string | null,
+  business_hours_active_time_seconds?: number | null,
+  business_hours_first_response_seconds?: number | null,
+  business_hours_resolution_seconds?: number | null,
+  business_hours_time_in_state_seconds?: Record<string, number> | null,
+  business_hours_time_in_status_seconds?: Record<string, number> | null,
+  chat_widget_info?: {
+    page_url?: string | null
+  } | null,
+  child_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  created_at?: string | null,
+  csat_responses?: {
+    comment?: string | null | null,
+    score?: number | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_title?: string | null,
+  customer_portal_visible?: boolean | null,
+  external_incidents?: {
+    external_id?: string | null,
+    link?: string | null,
+    reference?: string | null,
+    source?: string | null
+  }[] | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  first_resolution_time?: string | null | null,
+  first_response_assignee_id_at_breach?: string | null,
+  first_response_breach_time?: string | null,
+  first_response_resolving_user_id?: string | null,
+  first_response_seconds?: number | null,
+  first_response_time?: string | null | null,
+  follow_up?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  google_chat?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  id?: string | null,
+  is_issue_group?: boolean | null,
+  latest_message_time?: string | null | null,
+  link?: string | null,
+  microsoft_teams?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  next_reply?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  number?: number | null,
+  number_of_touches?: number | null,
+  parent_issue_group?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  } | null,
+  requester?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  resolution_assignee_id_at_breach?: string | null,
+  resolution_breach_time?: string | null,
+  resolution_resolving_user_id?: string | null,
+  resolution_seconds?: number | null,
+  resolution_time?: string | null | null,
+  slack?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    workspace_id?: string | null
+  } | null,
+  snoozed_until_time?: string | null,
+  source?: string | null,
+  state?: string | null,
+  tags?: string[] | null | null,
+  team?: {
+    id?: string | null
+  } | null | null,
+  team_slas?: {
+    first_resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    first_response?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    follow_up?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    next_reply?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    team_id?: string | null
+  }[] | null,
+  time_in_state_seconds?: Record<string, number> | null,
+  time_in_status_seconds?: Record<string, number> | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  whatsapp_conversation_type?: string | null,
+  workspace_email?: string | null,
+  workspace_phone_number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFollowers
+
+`issues.listFollowers`
+
+Get followers of an issue. Returns the list of followers for the specified issue. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.issues.listFollowers({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or number of the issue to get followers for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSurveyResponses
+
+`issues.listSurveyResponses`
+
+Get survey responses for an issue. Returns paginated CSAT and custom survey responses associated with an issue. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.issues.listSurveyResponses({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or number of the issue. |
+| `survey_id` | `string` | No | Filter responses by survey template ID. |
+| `submitted_after` | `string` | No | Filter responses submitted after this time (RFC3339 format). |
+| `submitted_before` | `string` | No | Filter responses submitted before this time (RFC3339 format). |
+| `cursor` | `string` | No | The cursor for pagination. |
+| `limit` | `number` | No | The number of responses to fetch. Defaults to 100. Must be greater than 0 and less than 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `issue_id` | `string \| null` | No | The canonical issue ID. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  answers?: {
+    prompt?: string | null,
+    question_id?: string | null,
+    question_type?: string | null,
+    value?: string | null
+  }[] | null | null,
+  contact_id?: string | null,
+  excluded_at?: string | null,
+  id?: string | null,
+  issue_id?: string | null,
+  submitted_at?: string | null,
+  survey_id?: string | null,
+  survey_instance_id?: string | null,
+  survey_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThreads
+
+`issues.listThreads`
+
+Get all threads on an issue. Returns all threads for the specified issue. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.issues.listThreads({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue to fetch threads for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channel_id?: string | null,
+  delivery_mode?: string | null,
+  id?: string | null,
+  issue_id?: string | null,
+  name?: string | null,
+  source?: string | null,
+  thread_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVoiceCalls
+
+`issues.listVoiceCalls`
+
+Get voice calls (with recordings and transcripts) for an issue. Returns voice call records for the specified phone issue. Each call includes its participants and its recordings, with parsed transcript segments and a presigned download URL for the audio file. Recordings whose transcript has not yet completed are omitted; refetch later to see them. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.issues.listVoiceCalls({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue to fetch voice calls for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The voice calls associated with the issue, including recordings and transcripts. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  duration_sec?: number | null,
+  from_phone_number?: string | null,
+  id?: string | null,
+  participants?: {
+    contact_id?: string | null,
+    id?: string | null,
+    joined_at?: string | null,
+    left_at?: string | null,
+    phone_number?: string | null,
+    recording_consent?: string | null,
+    role?: string | null,
+    status?: string | null,
+    user_id?: string | null
+  }[] | null | null,
+  recordings?: {
+    download_url?: string | null,
+    id?: string | null,
+    transcript_segments?: {
+      speaker?: string | null,
+      text?: string | null
+    }[] | null | null
+  }[] | null | null,
+  to_phone_number?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markSpam
+
+`issues.markSpam`
+
+Mark issues as spam. Marks up to 100 email issues as spam. Each issue is deleted, and the sender's email address is blocked unless it belongs to your own domains or support inboxes. If an issue's account has no issues left afterwards, the account is deleted too. Issues from other sources are skipped with reason unsupported_source. Issues that do not exist, or that the caller cannot mark as spam, are skipped and listed in skipped_issues instead of failing the request. Each issue is deleted and the sender is blocked; an account left with no issues is deleted too. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.issues.markSpam({
+	issue_ids: ['8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', '9b4e7f32-5d8c-4fa6-81e9-2a3b4c5d6e7f'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_ids` | `string[]` | Yes | The IDs of the issues to mark as spam. Must contain between 1 and 100 IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  skipped_issues?: {
+    issue_id?: string | null,
+    reason?: string | null
+  }[] | null | null,
+  succeeded_issue_ids?: string[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`issues.merge`
+
+Merge issues. Merges one or more issues into a primary issue. All issues must belong to the same account (or, without an account, the same requester). All issues are found and validated before anything changes, so a request rejected for a missing or ineligible issue merges nothing. Closing messages are sent before the merge and are not recalled: if sending one fails, or the merge fails afterwards, duplicates processed earlier may already have received it. This cannot be undone. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.issues.merge({
+	primary_issue_id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d',
+	duplicate_issue_ids: ['9b4e7f32-5d8c-4fa6-81e9-2a3b4c5d6e7f'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `closing_message` | `string` | No | Optional plain-text message sent to the customer on each merged Slack or form issue before it is merged. |
+| `duplicate_issue_ids` | `string[]` | Yes | The IDs or numbers of the issues to merge into the primary issue. Must contain between 1 and 50 issues, all in the same account as the primary issue. |
+| `primary_issue_id` | `string` | Yes | The ID or number of the issue to merge into. It keeps its ID and receives the messages of the merged issues. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  active_time_by_user?: {
+    active_time_seconds?: number | null,
+    business_hours_active_time_seconds?: number | null,
+    user_id?: string | null
+  }[] | null,
+  active_time_seconds?: number | null,
+  assignee?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  attachment_urls?: string[] | null,
+  author_unverified?: boolean | null,
+  body_html?: string | null,
+  business_hours_active_time_seconds?: number | null,
+  business_hours_first_response_seconds?: number | null,
+  business_hours_resolution_seconds?: number | null,
+  business_hours_time_in_state_seconds?: Record<string, number> | null,
+  business_hours_time_in_status_seconds?: Record<string, number> | null,
+  chat_widget_info?: {
+    page_url?: string | null
+  } | null,
+  child_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  created_at?: string | null,
+  csat_responses?: {
+    comment?: string | null | null,
+    score?: number | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_title?: string | null,
+  customer_portal_visible?: boolean | null,
+  external_incidents?: {
+    external_id?: string | null,
+    link?: string | null,
+    reference?: string | null,
+    source?: string | null
+  }[] | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  first_resolution_time?: string | null | null,
+  first_response_assignee_id_at_breach?: string | null,
+  first_response_breach_time?: string | null,
+  first_response_resolving_user_id?: string | null,
+  first_response_seconds?: number | null,
+  first_response_time?: string | null | null,
+  follow_up?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  google_chat?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  id?: string | null,
+  is_issue_group?: boolean | null,
+  latest_message_time?: string | null | null,
+  link?: string | null,
+  microsoft_teams?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  next_reply?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  number?: number | null,
+  number_of_touches?: number | null,
+  parent_issue_group?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  } | null,
+  requester?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  resolution_assignee_id_at_breach?: string | null,
+  resolution_breach_time?: string | null,
+  resolution_resolving_user_id?: string | null,
+  resolution_seconds?: number | null,
+  resolution_time?: string | null | null,
+  slack?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    workspace_id?: string | null
+  } | null,
+  snoozed_until_time?: string | null,
+  source?: string | null,
+  state?: string | null,
+  tags?: string[] | null | null,
+  team?: {
+    id?: string | null
+  } | null | null,
+  team_slas?: {
+    first_resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    first_response?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    follow_up?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    next_reply?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    team_id?: string | null
+  }[] | null,
+  time_in_state_seconds?: Record<string, number> | null,
+  time_in_status_seconds?: Record<string, number> | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  whatsapp_conversation_type?: string | null,
+  workspace_email?: string | null,
+  workspace_phone_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`issues.reply`
+
+Reply to an issue. Sends a customer-facing reply on an issue, visible to the requester. message_id is required to identify which existing customer-visible conversation or thread to continue. Use the top-level message id returned by GET /issues/&#123;id&#125;/messages; do not use an external provider's message ID or the nested email_info.message_id value. For an email conversation, email_info must contain at least one recipient across to_emails, cc_emails, and bcc_emails. The referenced message controls email threading, but its recipients are not copied automatically. It sends the reply to the customer on the issue's channel. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.issues.reply({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', body_html: '<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>', message_id: 'a1c3e5f7-9b0d-4f2a-8c4e-6a8b0c2d4e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue. |
+| `attachment_urls` | `string[]` | No | URLs of files to attach to this reply. |
+| `body_html` | `string` | Yes | The body of the message in HTML. |
+| `contact_id` | `string` | No | Optional contact ID to post the message as. Only one of user_id or contact_id can be provided. |
+| `custom_source` | `object` | No | — |
+| `email_info` | `object` | No | Recipient information for replies to email conversations. Provide at least one address across to_emails, cc_emails, and bcc_emails. Recipients are not inferred from the referenced message. |
+| `message_id` | `string` | Yes | The top-level Pylon message ID to reply to, from the `id` field returned by GET /issues/&#123;id&#125;/messages. The message must belong to the issue in the request path and must be customer-visible, not an internal note. This selects the external conversation or thread where the reply is delivered. For email, it also sets the In-Reply-To and References chain. Do not use a provider-specific message ID or email_info.message_id. |
+| `user_id` | `string` | No | Optional user ID to post the message as. Only one of user_id or contact_id can be provided. |
+
+<AccordionGroup>
+<Accordion title="custom_source full type">
+
+```text
+{
+  created_at?: string,
+  external_id: string,
+  metadata?: Record<string, any>
+}
+```
+</Accordion>
+
+<Accordion title="email_info full type">
+
+```text
+{
+  bcc_emails?: string[],
+  cc_emails?: string[],
+  to_emails?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  issue_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveDraftReply
+
+`issues.saveDraftReply`
+
+Create or update a draft reply. Creates a private customer-reply draft without sending it. The draft is visible only to its owner and may require a normal issue refetch before appearing in the app. For unlinked or service API tokens, user_id is required. This endpoint updates only untouched drafts that it previously created; every other existing draft returns a conflict. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.issues.saveDraftReply({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', body_html: '<p>Thanks for the report. We can reproduce the export failure and are working on a fix.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue. |
+| `bcc_emails` | `string[]` | No | The draft's BCC recipients. See to_emails. |
+| `body_html` | `string` | Yes | The draft body in HTML. |
+| `cc_emails` | `string[]` | No | The draft's CC recipients. See to_emails. |
+| `to_emails` | `string[]` | No | The draft's To recipients. If any of to_emails, cc_emails, or bcc_emails is provided, the draft uses exactly those lists and an omitted list is saved empty; omit all three to use the composer's default recipients. |
+| `user_id` | `string` | No | The active Pylon user who should own and see the draft. Defaults to the API-token user when it is a human Pylon user; required for unlinked or service API tokens. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  issue_id?: string | null,
+  status?: string | null,
+  updated_at?: string | null,
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`issues.search`
+
+Search issues with a `filter` (its description lists the fields and operators), paged with `limit` and `cursor`. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.issues.search({
+	filter: {
+		field: 'state',
+		operator: 'in',
+		values: ['new', 'waiting_on_you'],
+	},
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `filter` | `object` | No | The filter to apply. Fields and their operators: `created_at`: `time_is_after`, `time_is_before`, `time_range`; `account_id`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `customer_portal_visible`: `equals`, `in`, `not_in`; `ticket_form_id`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `requester_id`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `follower_user_id`: `equals`, `in`, `not_in`; `follower_contact_id`: `equals`, `in`, `not_in`; `state`: `equals`, `in`, `not_in`; `tags`: `contains`, `does_not_contain`, `in`, `not_in`, `includes_exactly`; `subject`: `string_contains`, `string_does_not_contain`; `body_html`: `string_contains`, `string_does_not_contain`; `assignee_id`: `equals`, `in`, `not_in`, `is_set`, `is_unset`, `belongs_to`, `not_belongs_to`; `team_id`: `equals`, `in`, `not_in`; `issue_type`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `issue_is_issue_group`: `equals`, `in`, `not_in`; `resolved_at`: `time_is_after`, `time_is_before`, `time_range`; `latest_message_activity_at`: `time_is_after`, `time_is_before`, `time_range`; `updated_at`: `time_is_after`, `time_is_before`, `time_range`; `slack_channel_id`: `equals`, `in`, `not_in`; `workspace_email`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `reopened`: `equals`, `in`, `not_in`; `number`: `equals`, `in`, `not_in`; `source`: `equals`, `in`, `not_in`; `first_response_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`, `is_set`, `is_unset`; `latest_customer_message_activity_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`, `is_set`, `is_unset`; `latest_vendor_message_activity_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`, `is_set`, `is_unset`; `partner_account_id`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `is_snoozed`: `equals`, `in`, `not_in`; `requester_email`: the operators of the requester's `email`; `parent_issue_group_id`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `number_of_touches`: `equals`, `greater_than`, `greater_than_or_equals`, `less_than`, `less_than_or_equals`; `email_subject`: `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set`, `is_unset`; `first_message_from`: `equals`, `in`, `not_in`, `is_set`; `last_message_from`: `equals`, `in`, `not_in`, `is_set`; `latest_public_message_activity_at`: `time_is_after`, `time_is_before`, `time_range`, `time_is_in_last`, `time_is_not_in_last`, `is_set`, `is_unset`; `number_of_customer_messages`: `equals`, `greater_than`, `greater_than_or_equals`, `less_than`, `less_than_or_equals`, `is_set`, `is_unset`; `message_redaction_used`: `equals`, `in`, `not_in`; `time_to_first_response`: `greater_than`, `greater_than_or_equals`, `less_than`, `less_than_or_equals`, `is_set`; `from_email`: `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set`; `cc_email`: `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set`, `is_unset`; `ccs`: `equals`, `in`, `not_in`, `string_contains`, `string_does_not_contain`, `starts_with`, `ends_with`, `is_set`, `is_unset`; `asana_product_issue`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `github_product_issue`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `jira_product_issue`: `equals`, `in`, `not_in`, `string_contains`, `starts_with`, `ends_with`, `is_set`, `is_unset`; `linear_product_issue`: `equals`, `in`, `not_in`, `string_contains`, `starts_with`, `is_set`, `is_unset`; `shortcut_product_issue`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `product_issue_source`: `equals`, `in`, `not_in`, `is_set`, `is_unset`; `product_ticket_completion`: `equals`; `number_of_child_issues`: `equals`, `greater_than`, `greater_than_or_equals`, `less_than`, `less_than_or_equals`, `is_set`, `is_unset`; `created_in_channel_id`: `equals`, `in`, `not_in`, `string_contains`, `starts_with`, `ends_with`, `is_set`, `is_unset`; `product_area`: `equals`, `in`, `not_in`, `is_set`, `is_unset`. Filter syntax and operators: See Search filters for filter structure, combining conditions, related objects, and operator definitions. The table above lists the operators supported by each issue field. Status and issue properties: Standard `state` values: `new` `waiting_on_you` `waiting_on_customer` `on_hold` `closed` Custom status slugs are also supported. `issue_type`: `conversation` or `ticket`.; `is_snoozed`: `true` or `false`.; `customer_portal_visible`: `true` or `false`. Issue groups always match `false`.; `reopened`: `true` or `false`. Set the first time an issue is reopened after being resolved; stays set and records no timestamp.; `parent_issue_group_id`: The ID of the issue group the issue belongs to.; `product_area`: A product area slug, such as `billing`.; `tags`: A tag name or ID.. Messages, timestamps, and counts: Timestamp values use RFC 3339 format, such as `2026-10-01T00:00:00Z`. `subject`: The issue title. `title` is also accepted as a field name.; `subject`, `body_html`: `contains` and `does_not_contain` are aliases for `string_contains` and `string_does_not_contain`.; `latest_vendor_message_activity_at`: The timestamp of the latest message from your team.; `latest_customer_message_activity_at`: The timestamp of the latest message from the customer.; `first_message_from`, `last_message_from`: `customer`, `vendor`, or a team ID to match messages from that team's members. For example, `"value": "customer"`.; `time_to_first_response`: Seconds by default. Use `"value": "3600"` with `greater_than` for over an hour. `"<N>,seconds"` and `"<N>,milliseconds"` are also accepted.; `number_of_touches`: The issue's `number_of_touches` value.; `number_of_customer_messages`, `number_of_child_issues`: Whole numbers.; `message_redaction_used`: `true` or `false`.. Sources, channels, and email: `source`: The issue's source, such as `slack`, `email`, `chat_widget`, or `manual`. Issues created with a `custom_issue_source_id` match that custom source's slug.; `slack_channel_id`: The Slack channel ID where the issue was created.; `workspace_email`: The email address connected to the Pylon workspace through which the issue's email conversation is routed.; `requester_email`: Shorthand for a `related_object` filter on the requester's `email`.; `ccs`: The CC addresses on the issue's latest email.; `cc_email`: The CC recipients recorded on the issue.. For `from_email`, `ccs`, and `cc_email`, use an address such as `jane@acme.com`, or `string_contains` with `@acme.com` to match a domain. `created_in_channel_id` matches the channel where the issue was created. The value depends on the operator: Operators: Matches, Example; `equals`, `in`, `not_in`: Channel ID; for email issues, an email address., `C0123ABCDEF` or `support@acme.com`; `string_contains`, `starts_with`, `ends_with`: Channel name., `support`. Linked engineering tickets: Use the linked ticket's `external_id` from the issue's `external_issues` entry. Each integration uses a different ID format: Field: ID format, Example; `linear_product_issue`: Linear issue UUID., `2f8c1d3e-6b1a-4c55-9e0f-7a2b3c4d5e6f`; `jira_product_issue`: Jira issue numeric ID., `10042`; `github_product_issue`: `owner/repo/number`., `acme/api/123`; `shortcut_product_issue`: Story numeric ID., `1234`; `asana_product_issue`: Task numeric ID., `1204567890123456`. Human-readable ticket keys such as `ENG-123`, `PROJ-42`, and `sc-1234` aren't accepted for these filters. `product_issue_source` accepts: `asana` `github` `jira` `linear` `shortcut` `product_ticket_completion` accepts `any_done` or `all_done`. Custom fields: Set `field` to the custom field's slug. If a custom field has the same slug as one of the built-in fields listed above, the custom field is matched instead. |
+| `limit` | `number` | No | The number of issues to fetch. Defaults to 100. Must be between 1 and 1000. |
+| `search_text` | `string` | No | Fuzzy text search. Results are intersected with any provided filter. |
+| `sort` | `object[]` | No | The order of results, as a list of sort keys. Only one sort key is supported right now. Omit for the default order. Send the same sort with every page of a cursor. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+  related_object?: {
+    custom_field?: string,
+    filter: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          }[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: {
+            field?: string,
+            operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+            related_object?: (recursive),
+            subfilters?: (recursive)[],
+            value?: string,
+            values?: string[]
+          },
+          relationship?: string
+        },
+        subfilters?: (recursive)[],
+        value?: string,
+        values?: string[]
+      }[],
+      value?: string,
+      values?: string[]
+    },
+    relationship?: string
+  },
+  subfilters?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: (recursive),
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: (recursive),
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  }[],
+  value?: string,
+  values?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: created_at | updated_at | latest_message_time | response_breach_time | resolution_breach_time,
+  order?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  active_time_by_user?: {
+    active_time_seconds?: number | null,
+    business_hours_active_time_seconds?: number | null,
+    user_id?: string | null
+  }[] | null,
+  active_time_seconds?: number | null,
+  assignee?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  attachment_urls?: string[] | null,
+  author_unverified?: boolean | null,
+  body_html?: string | null,
+  business_hours_active_time_seconds?: number | null,
+  business_hours_first_response_seconds?: number | null,
+  business_hours_resolution_seconds?: number | null,
+  business_hours_time_in_state_seconds?: Record<string, number> | null,
+  business_hours_time_in_status_seconds?: Record<string, number> | null,
+  chat_widget_info?: {
+    page_url?: string | null
+  } | null,
+  child_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  created_at?: string | null,
+  csat_responses?: {
+    comment?: string | null | null,
+    score?: number | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_title?: string | null,
+  customer_portal_visible?: boolean | null,
+  external_incidents?: {
+    external_id?: string | null,
+    link?: string | null,
+    reference?: string | null,
+    source?: string | null
+  }[] | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  first_resolution_time?: string | null | null,
+  first_response_assignee_id_at_breach?: string | null,
+  first_response_breach_time?: string | null,
+  first_response_resolving_user_id?: string | null,
+  first_response_seconds?: number | null,
+  first_response_time?: string | null | null,
+  follow_up?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  google_chat?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  id?: string | null,
+  is_issue_group?: boolean | null,
+  latest_message_time?: string | null | null,
+  link?: string | null,
+  microsoft_teams?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  next_reply?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  number?: number | null,
+  number_of_touches?: number | null,
+  parent_issue_group?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  } | null,
+  requester?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  resolution_assignee_id_at_breach?: string | null,
+  resolution_breach_time?: string | null,
+  resolution_resolving_user_id?: string | null,
+  resolution_seconds?: number | null,
+  resolution_time?: string | null | null,
+  slack?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    workspace_id?: string | null
+  } | null,
+  snoozed_until_time?: string | null,
+  source?: string | null,
+  state?: string | null,
+  tags?: string[] | null | null,
+  team?: {
+    id?: string | null
+  } | null | null,
+  team_slas?: {
+    first_resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    first_response?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    follow_up?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    next_reply?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    team_id?: string | null
+  }[] | null,
+  time_in_state_seconds?: Record<string, number> | null,
+  time_in_status_seconds?: Record<string, number> | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  whatsapp_conversation_type?: string | null,
+  workspace_email?: string | null,
+  workspace_phone_number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snooze
+
+`issues.snooze`
+
+Snooze an issue. Snoozes an issue until the specified date and time. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.issues.snooze({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', snooze_until: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or number of the issue to snooze. |
+| `snooze_until` | `string` | Yes | The date and time to snooze the issue until. (RFC3339) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  active_time_by_user?: {
+    active_time_seconds?: number | null,
+    business_hours_active_time_seconds?: number | null,
+    user_id?: string | null
+  }[] | null,
+  active_time_seconds?: number | null,
+  assignee?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  attachment_urls?: string[] | null,
+  author_unverified?: boolean | null,
+  body_html?: string | null,
+  business_hours_active_time_seconds?: number | null,
+  business_hours_first_response_seconds?: number | null,
+  business_hours_resolution_seconds?: number | null,
+  business_hours_time_in_state_seconds?: Record<string, number> | null,
+  business_hours_time_in_status_seconds?: Record<string, number> | null,
+  chat_widget_info?: {
+    page_url?: string | null
+  } | null,
+  child_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  created_at?: string | null,
+  csat_responses?: {
+    comment?: string | null | null,
+    score?: number | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_title?: string | null,
+  customer_portal_visible?: boolean | null,
+  external_incidents?: {
+    external_id?: string | null,
+    link?: string | null,
+    reference?: string | null,
+    source?: string | null
+  }[] | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  first_resolution_time?: string | null | null,
+  first_response_assignee_id_at_breach?: string | null,
+  first_response_breach_time?: string | null,
+  first_response_resolving_user_id?: string | null,
+  first_response_seconds?: number | null,
+  first_response_time?: string | null | null,
+  follow_up?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  google_chat?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  id?: string | null,
+  is_issue_group?: boolean | null,
+  latest_message_time?: string | null | null,
+  link?: string | null,
+  microsoft_teams?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  next_reply?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  number?: number | null,
+  number_of_touches?: number | null,
+  parent_issue_group?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  } | null,
+  requester?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  resolution_assignee_id_at_breach?: string | null,
+  resolution_breach_time?: string | null,
+  resolution_resolving_user_id?: string | null,
+  resolution_seconds?: number | null,
+  resolution_time?: string | null | null,
+  slack?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    workspace_id?: string | null
+  } | null,
+  snoozed_until_time?: string | null,
+  source?: string | null,
+  state?: string | null,
+  tags?: string[] | null | null,
+  team?: {
+    id?: string | null
+  } | null | null,
+  team_slas?: {
+    first_resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    first_response?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    follow_up?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    next_reply?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    team_id?: string | null
+  }[] | null,
+  time_in_state_seconds?: Record<string, number> | null,
+  time_in_status_seconds?: Record<string, number> | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  whatsapp_conversation_type?: string | null,
+  workspace_email?: string | null,
+  workspace_phone_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`issues.update`
+
+Update an existing issue. Updates an existing issue. Only provided fields are modified. Closing an issue can send the requester the organization's CSAT survey, `customer_portal_visible` shows the issue in the customer portal, and the organization's triggers run on the change. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.issues.update({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the issue to update. |
+| `account_id` | `string` | No | The ID of the account that this issue belongs to. To remove the account, pass an empty string and also provide requester_id. The requester can be cleared with an empty string or retained if it has no account memberships. Account removal is supported only for manual, form, and email issues. |
+| `assignee_id` | `string` | No | The ID of the user who should be assigned to this issue. If empty string is passed in, the issue assignee will be removed. |
+| `custom_fields` | `object[]` | No | An array of custom fields to be used on this issue. Only passed in fields will be modified. |
+| `customer_portal_title` | `string` | No | The customer-facing title displayed in the customer portal, separate from the internal issue title. At most 191 characters. Pass an empty string to clear it. Omit to leave unchanged. |
+| `customer_portal_visible` | `boolean` | No | Whether the issue should be visible in the customer portal. |
+| `requester_id` | `string` | No | The ID of the requester that this issue is on behalf of. If an empty string is passed, the requester will be removed. This field must be provided when removing the issue's account, and a retained requester must not belong to any account. |
+| `requestor_id` | `string` | No | Deprecated: Use requester_id instead. |
+| `state` | `string` | No | The state this issue should be moved to. Standard values are `new`, `waiting_on_you`, `waiting_on_customer`, `on_hold`, and `closed`; custom status slugs are also supported. |
+| `tags` | `string[]` | No | An array of strings to use as tags on this issue, applied according to tags_apply_mode. By default the issue tags will be updated to be exactly the given tags. |
+| `tags_apply_mode` | `append_only \| remove_only \| replace` | No | The mode for applying tags. Valid values: "append_only", "remove_only", "replace". Defaults to "replace". |
+| `team_id` | `string` | No | The ID of the team this issue should be assigned to. If empty string is passed in, any assigned team will be removed. |
+| `title` | `string` | No | The title of the issue. |
+| `type` | `conversation \| ticket` | No | The type of the issue. Set to "ticket" to upgrade a conversation to a support ticket. Cannot be downgraded from "ticket" to "conversation". |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account?: {
+    external_ids?: {
+      external_id?: string | null,
+      label?: string | null
+    }[] | null | null,
+    id?: string | null
+  } | null | null,
+  active_time_by_user?: {
+    active_time_seconds?: number | null,
+    business_hours_active_time_seconds?: number | null,
+    user_id?: string | null
+  }[] | null,
+  active_time_seconds?: number | null,
+  assignee?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  attachment_urls?: string[] | null,
+  author_unverified?: boolean | null,
+  body_html?: string | null,
+  business_hours_active_time_seconds?: number | null,
+  business_hours_first_response_seconds?: number | null,
+  business_hours_resolution_seconds?: number | null,
+  business_hours_time_in_state_seconds?: Record<string, number> | null,
+  business_hours_time_in_status_seconds?: Record<string, number> | null,
+  chat_widget_info?: {
+    page_url?: string | null
+  } | null,
+  child_issues?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  }[] | null,
+  created_at?: string | null,
+  csat_responses?: {
+    comment?: string | null | null,
+    score?: number | null
+  }[] | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  customer_portal_title?: string | null,
+  customer_portal_visible?: boolean | null,
+  external_incidents?: {
+    external_id?: string | null,
+    link?: string | null,
+    reference?: string | null,
+    source?: string | null
+  }[] | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  first_resolution_time?: string | null | null,
+  first_response_assignee_id_at_breach?: string | null,
+  first_response_breach_time?: string | null,
+  first_response_resolving_user_id?: string | null,
+  first_response_seconds?: number | null,
+  first_response_time?: string | null | null,
+  follow_up?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  google_chat?: {
+    message_id?: string | null,
+    space_id?: string | null,
+    thread_id?: string | null
+  } | null,
+  id?: string | null,
+  is_issue_group?: boolean | null,
+  latest_message_time?: string | null | null,
+  link?: string | null,
+  microsoft_teams?: {
+    channel_id?: string | null,
+    message_id?: string | null,
+    permalink?: string | null,
+    team_id?: string | null
+  } | null,
+  next_reply?: {
+    assignee_id_at_breach?: string | null,
+    breach_time?: string | null,
+    business_hours_seconds?: number | null,
+    resolving_user_id?: string | null,
+    seconds?: number | null,
+    time?: string | null | null
+  } | null,
+  number?: number | null,
+  number_of_touches?: number | null,
+  parent_issue_group?: {
+    id?: string | null,
+    number?: number | null,
+    title?: string | null
+  } | null,
+  requester?: {
+    email?: string | null,
+    id?: string | null
+  } | null | null,
+  resolution_assignee_id_at_breach?: string | null,
+  resolution_breach_time?: string | null,
+  resolution_resolving_user_id?: string | null,
+  resolution_seconds?: number | null,
+  resolution_time?: string | null | null,
+  slack?: {
+    channel_id?: string | null,
+    message_ts?: string | null,
+    workspace_id?: string | null
+  } | null,
+  snoozed_until_time?: string | null,
+  source?: string | null,
+  state?: string | null,
+  tags?: string[] | null | null,
+  team?: {
+    id?: string | null
+  } | null | null,
+  team_slas?: {
+    first_resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    first_response?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    follow_up?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    next_reply?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    resolution?: {
+      assignee_id_at_breach?: string | null,
+      breach_time?: string | null,
+      business_hours_seconds?: number | null,
+      resolving_user_id?: string | null,
+      seconds?: number | null,
+      time?: string | null | null
+    } | null,
+    team_id?: string | null
+  }[] | null,
+  time_in_state_seconds?: Record<string, number> | null,
+  time_in_status_seconds?: Record<string, number> | null,
+  title?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  whatsapp_conversation_type?: string | null,
+  workspace_email?: string | null,
+  workspace_phone_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFollowers
+
+`issues.updateFollowers`
+
+Add or remove followers to/from an issue. By default, adds followers. To remove followers, set the operation field to "remove". Followers get the issue's updates; contacts can be added as followers. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.issues.updateFollowers({ id: '8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID or number of the issue to add followers to. |
+| `contact_ids` | `string[]` | No | The IDs of contacts to add as followers. |
+| `operation` | `string` | No | Operation to perform. Use "add" to add followers (default) or "remove" to remove followers. |
+| `user_ids` | `string[]` | No | The IDs of users to add as followers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`issues.updateMany`
+
+Update multiple issues. Applies the same changes to up to 100 issues. Only provided fields are modified. Issues that do not exist, or that the caller cannot update, are skipped and listed in skipped_issues instead of failing the request. Closing an issue can send the requester the organization's CSAT survey, `customer_portal_visible` shows the issue in the customer portal, and the organization's triggers run on the change. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.issues.updateMany({
+	issue_ids: ['8a3f6d21-4c7b-4e95-b0d8-1f2e3a4b5c6d', '9b4e7f32-5d8c-4fa6-81e9-2a3b4c5d6e7f'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee_id` | `string` | No | The ID of the user to assign the issues to. If empty string is passed in, the issues will be unassigned. |
+| `custom_fields` | `object[]` | No | Custom fields to set on the issues. Only passed in fields are modified. Clearing a custom field is not supported in bulk; use PATCH /issues/&#123;id&#125;. |
+| `customer_portal_visible` | `boolean` | No | Whether the issues should be visible in the customer portal. |
+| `issue_ids` | `string[]` | Yes | The IDs of the issues to update. Must contain between 1 and 100 IDs. |
+| `state` | `string` | No | The state to move the issues to. Standard values are `new`, `waiting_on_you`, `waiting_on_customer`, `on_hold`, and `closed`; custom status slugs are also supported. |
+| `tags` | `string[]` | No | Tags to apply to the issues, according to tags_apply_mode. |
+| `tags_apply_mode` | `append_only \| remove_only \| replace` | No | The mode for applying tags. Valid values: "append_only", "remove_only", "replace". Defaults to "replace". |
+| `team_id` | `string` | No | The ID of the team to assign the issues to. If empty string is passed in, the team will be removed. Team assignment is applied asynchronously. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  skipped_issues?: {
+    issue_id?: string | null,
+    reason?: string | null
+  }[] | null | null,
+  succeeded_issue_ids?: string[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

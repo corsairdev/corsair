@@ -1,0 +1,718 @@
+---
+title: "Power BI API: Datasets"
+sidebarTitle: "Datasets"
+description: "Power BI API reference for Datasets: 10 `powerbi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Power BI API reference](/plugins/powerbi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`datasets.delete`
+
+Deletes the specified dataset from **My workspace**.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.datasets.delete({ datasetId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteForWorkspace
+
+`datasets.deleteForWorkspace`
+
+Deletes the specified dataset from the specified workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.powerbi.api.datasets.deleteForWorkspace({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', datasetId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`datasets.get`
+
+Returns the specified dataset from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasets.get({ datasetId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dataset ID |
+| `name` | `string \| null` | No | The dataset name |
+| `configuredBy` | `string \| null` | No | The dataset owner |
+| `createdDate` | `string \| null` | No | The dataset creation date and time |
+| `ContentProviderType` | `string \| null` | No | The content provider type for the semantic model. The following ContentProviderTypes are stored in the tenant home region: \| ContentProviderType \| \|-\| \| Excel \| \| CSV \| \| UsageMetricsUserReport \| \| UsageMetricsUserDashboard \| \| RealTimeInPushMode \| \| RealTimeInPubNubMode \| \| RealTimeInStreamingMode \| The following ContentProviderTypes are stored in the Capacity region: \| ContentProviderType \| \|-\| \| PowerBIDesktop \| \| PowerBIModelingService \| \| PbixInImportMode \| \| PbixInDirectQueryMode \| \| PbixInCompositeMode \| \| InImportMode \| \| InDirectQueryMode \| \| InCompositeMode \| |
+| `description` | `string \| null` | No | The dataset description |
+| `upstreamDataflows` | `object[] \| null` | No | The list of all the dataflows this item depends on |
+| `createReportEmbedURL` | `string \| null` | No | The dataset create report embed URL |
+| `qnaEmbedURL` | `string \| null` | No | The dataset Q&A embed URL |
+| `webUrl` | `string \| null` | No | The web URL of the dataset |
+| `isEffectiveIdentityRequired` | `boolean \| null` | No | Whether the dataset requires an effective identity, which you must send in a [GenerateToken](https://learn.microsoft.com/rest/api/power-bi/embed-token/generate-token) API call. |
+| `isEffectiveIdentityRolesRequired` | `boolean \| null` | No | Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role. |
+| `isOnPremGatewayRequired` | `boolean \| null` | No | Whether the dataset requires an on-premises data gateway |
+| `Encryption` | `object \| null` | No | Encryption information for a dataset |
+| `users` | `object[] \| null` | No | (Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter. |
+| `addRowsAPIEnabled` | `boolean \| null` | No | Whether the dataset allows adding new rows |
+| `isRefreshable` | `boolean \| null` | No | This field returns `true` when the dataset is either recently refreshed or is configured for automatic refresh, with the connection mode specifically set to 'Import'. The value will return `false` for other connection modes, such as 'DirectQuery' and 'LiveConnection', regardless of whether the dataset is manually refreshed or is set up for automatic refresh. |
+| `isInPlaceSharingEnabled` | `boolean \| null` | No | Whether the dataset can be shared with external users to be consumed in their own tenant |
+| `targetStorageMode` | `string \| null` | No | The dataset storage mode |
+| `queryScaleOutSettings` | `object \| null` | No | Query scale-out settings of a dataset |
+
+<AccordionGroup>
+<Accordion title="upstreamDataflows full type">
+
+```text
+{
+  targetDataflowId?: string | null,
+  groupId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Encryption full type">
+
+```text
+{
+  EncryptionStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  datasetUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="queryScaleOutSettings full type">
+
+```text
+{
+  autoSyncReadOnlyReplicas?: boolean | null,
+  maxReadOnlyReplicas?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForWorkspace
+
+`datasets.getForWorkspace`
+
+Returns the specified dataset from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasets.getForWorkspace({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', datasetId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dataset ID |
+| `name` | `string \| null` | No | The dataset name |
+| `configuredBy` | `string \| null` | No | The dataset owner |
+| `createdDate` | `string \| null` | No | The dataset creation date and time |
+| `ContentProviderType` | `string \| null` | No | The content provider type for the semantic model. The following ContentProviderTypes are stored in the tenant home region: \| ContentProviderType \| \|-\| \| Excel \| \| CSV \| \| UsageMetricsUserReport \| \| UsageMetricsUserDashboard \| \| RealTimeInPushMode \| \| RealTimeInPubNubMode \| \| RealTimeInStreamingMode \| The following ContentProviderTypes are stored in the Capacity region: \| ContentProviderType \| \|-\| \| PowerBIDesktop \| \| PowerBIModelingService \| \| PbixInImportMode \| \| PbixInDirectQueryMode \| \| PbixInCompositeMode \| \| InImportMode \| \| InDirectQueryMode \| \| InCompositeMode \| |
+| `description` | `string \| null` | No | The dataset description |
+| `upstreamDataflows` | `object[] \| null` | No | The list of all the dataflows this item depends on |
+| `createReportEmbedURL` | `string \| null` | No | The dataset create report embed URL |
+| `qnaEmbedURL` | `string \| null` | No | The dataset Q&A embed URL |
+| `webUrl` | `string \| null` | No | The web URL of the dataset |
+| `isEffectiveIdentityRequired` | `boolean \| null` | No | Whether the dataset requires an effective identity, which you must send in a [GenerateToken](https://learn.microsoft.com/rest/api/power-bi/embed-token/generate-token) API call. |
+| `isEffectiveIdentityRolesRequired` | `boolean \| null` | No | Whether row-level security is defined inside the Power BI .pbix file. If so, you must specify a role. |
+| `isOnPremGatewayRequired` | `boolean \| null` | No | Whether the dataset requires an on-premises data gateway |
+| `Encryption` | `object \| null` | No | Encryption information for a dataset |
+| `users` | `object[] \| null` | No | (Empty value) The dataset user access details. This property will be removed from the payload response in an upcoming release. You can retrieve user information on a Power BI item (such as a report or a dashboard) by using the [Get Dataset Users as Admin](https://learn.microsoft.com/rest/api/power-bi/admin/datasets-get-dataset-users-as-admin) API, or the [PostWorkspaceInfo](https://learn.microsoft.com/rest/api/power-bi/admin/workspace-info-post-workspace-info) API with the `getArtifactUsers` parameter. |
+| `addRowsAPIEnabled` | `boolean \| null` | No | Whether the dataset allows adding new rows |
+| `isRefreshable` | `boolean \| null` | No | This field returns `true` when the dataset is either recently refreshed or is configured for automatic refresh, with the connection mode specifically set to 'Import'. The value will return `false` for other connection modes, such as 'DirectQuery' and 'LiveConnection', regardless of whether the dataset is manually refreshed or is set up for automatic refresh. |
+| `isInPlaceSharingEnabled` | `boolean \| null` | No | Whether the dataset can be shared with external users to be consumed in their own tenant |
+| `targetStorageMode` | `string \| null` | No | The dataset storage mode |
+| `queryScaleOutSettings` | `object \| null` | No | Query scale-out settings of a dataset |
+
+<AccordionGroup>
+<Accordion title="upstreamDataflows full type">
+
+```text
+{
+  targetDataflowId?: string | null,
+  groupId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Encryption full type">
+
+```text
+{
+  EncryptionStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  emailAddress?: string | null,
+  displayName?: string | null,
+  identifier?: string | null,
+  graphId?: string | null,
+  userType?: string | null,
+  principalType?: string | null,
+  profile?: {
+    id?: string | null,
+    displayName?: string | null
+  } | null,
+  datasetUserAccessRight?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="queryScaleOutSettings full type">
+
+```text
+{
+  autoSyncReadOnlyReplicas?: boolean | null,
+  maxReadOnlyReplicas?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`datasets.list`
+
+Returns a list of datasets from **My workspace**.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The datasets |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  configuredBy?: string | null,
+  createdDate?: string | null,
+  ContentProviderType?: string | null,
+  description?: string | null,
+  upstreamDataflows?: {
+    targetDataflowId?: string | null,
+    groupId?: string | null
+  }[] | null,
+  createReportEmbedURL?: string | null,
+  qnaEmbedURL?: string | null,
+  webUrl?: string | null,
+  isEffectiveIdentityRequired?: boolean | null,
+  isEffectiveIdentityRolesRequired?: boolean | null,
+  isOnPremGatewayRequired?: boolean | null,
+  Encryption?: {
+    EncryptionStatus?: string | null
+  } | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    datasetUserAccessRight?: string | null
+  }[] | null,
+  addRowsAPIEnabled?: boolean | null,
+  isRefreshable?: boolean | null,
+  isInPlaceSharingEnabled?: boolean | null,
+  targetStorageMode?: string | null,
+  queryScaleOutSettings?: {
+    autoSyncReadOnlyReplicas?: boolean | null,
+    maxReadOnlyReplicas?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForWorkspace
+
+`datasets.listForWorkspace`
+
+Returns a list of datasets from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasets.listForWorkspace({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | OData context |
+| `value` | `object[] \| null` | No | The datasets |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  configuredBy?: string | null,
+  createdDate?: string | null,
+  ContentProviderType?: string | null,
+  description?: string | null,
+  upstreamDataflows?: {
+    targetDataflowId?: string | null,
+    groupId?: string | null
+  }[] | null,
+  createReportEmbedURL?: string | null,
+  qnaEmbedURL?: string | null,
+  webUrl?: string | null,
+  isEffectiveIdentityRequired?: boolean | null,
+  isEffectiveIdentityRolesRequired?: boolean | null,
+  isOnPremGatewayRequired?: boolean | null,
+  Encryption?: {
+    EncryptionStatus?: string | null
+  } | null,
+  users?: {
+    emailAddress?: string | null,
+    displayName?: string | null,
+    identifier?: string | null,
+    graphId?: string | null,
+    userType?: string | null,
+    principalType?: string | null,
+    profile?: {
+      id?: string | null,
+      displayName?: string | null
+    } | null,
+    datasetUserAccessRight?: string | null
+  }[] | null,
+  addRowsAPIEnabled?: boolean | null,
+  isRefreshable?: boolean | null,
+  isInPlaceSharingEnabled?: boolean | null,
+  targetStorageMode?: string | null,
+  queryScaleOutSettings?: {
+    autoSyncReadOnlyReplicas?: boolean | null,
+    maxReadOnlyReplicas?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`datasets.query`
+
+Executes Data Analysis Expressions (DAX) queries against the provided dataset. The dataset must reside in **My workspace** or another workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.powerbi.api.datasets.query({
+	datasetId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	queries: [{ query: 'EVALUATE ROW("Result", 1)' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+| `queries` | `object[]` | Yes | The list of dataset queries to execute |
+| `serializerSettings` | `object` | No | The serialization settings for the results of a dataset query |
+| `impersonatedUserName` | `string` | No | The UPN of a user to be impersonated. If the model is not RLS enabled, this will be ignored. |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  query: string
+}[]
+```
+</Accordion>
+
+<Accordion title="serializerSettings full type">
+
+```text
+{
+  includeNulls?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `informationProtectionLabel` | `object \| null` | No | The details of the information protection label, if any, associated with the dataset. |
+| `results` | `object[] \| null` | No | The list of results, one per input query. |
+| `error` | `object \| null` | No | The details of an error, if present. |
+
+<AccordionGroup>
+<Accordion title="informationProtectionLabel full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  tables?: {
+    rows?: {
+    }[] | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryForWorkspace
+
+`datasets.queryForWorkspace`
+
+Executes Data Analysis Expressions (DAX) queries against the provided dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.datasets.queryForWorkspace({
+	groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a',
+	datasetId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	queries: [{ query: 'EVALUATE ROW("Result", 1)' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+| `queries` | `object[]` | Yes | The list of dataset queries to execute |
+| `serializerSettings` | `object` | No | The serialization settings for the results of a dataset query |
+| `impersonatedUserName` | `string` | No | The UPN of a user to be impersonated. If the model is not RLS enabled, this will be ignored. |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  query: string
+}[]
+```
+</Accordion>
+
+<Accordion title="serializerSettings full type">
+
+```text
+{
+  includeNulls?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `informationProtectionLabel` | `object \| null` | No | The details of the information protection label, if any, associated with the dataset. |
+| `results` | `object[] \| null` | No | The list of results, one per input query. |
+| `error` | `object \| null` | No | The details of an error, if present. |
+
+<AccordionGroup>
+<Accordion title="informationProtectionLabel full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  tables?: {
+    rows?: {
+    }[] | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`datasets.update`
+
+Updates the properties for the specified dataset from **My workspace**.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.datasets.update({ datasetId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The dataset ID |
+| `targetStorageMode` | `string` | No | The dataset storage mode |
+| `queryScaleOutSettings` | `object` | No | Query scale-out settings of a dataset |
+
+<AccordionGroup>
+<Accordion title="queryScaleOutSettings full type">
+
+```text
+{
+  autoSyncReadOnlyReplicas?: boolean,
+  maxReadOnlyReplicas?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateForWorkspace
+
+`datasets.updateForWorkspace`
+
+Updates the properties for the specified dataset from the specified workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.powerbi.api.datasets.updateForWorkspace({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', datasetId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The workspace ID |
+| `datasetId` | `string` | Yes | The dataset ID |
+| `targetStorageMode` | `string` | No | The dataset storage mode |
+| `queryScaleOutSettings` | `object` | No | Query scale-out settings of a dataset |
+
+<AccordionGroup>
+<Accordion title="queryScaleOutSettings full type">
+
+```text
+{
+  autoSyncReadOnlyReplicas?: boolean,
+  maxReadOnlyReplicas?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PowerBi accepted the call; it answered with no body. |
+
+
+
+---
+

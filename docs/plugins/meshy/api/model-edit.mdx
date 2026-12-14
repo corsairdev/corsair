@@ -1,0 +1,110 @@
+---
+title: "Meshy API: Model Edit"
+sidebarTitle: "Model Edit"
+description: "Meshy API reference for Model Edit: 1 `meshy.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`modelEdit.create`
+
+Reshapes a model as `prompt` describes, around the faces in `selection_face_indices`, or anywhere on the model when it is left out. Send `input_task_id` or `model_url`. Meshy checks the model while it handles the request: a textured model, one over 4,000,000 faces (or, when its size is known up front, over 4,000,000 vertices or 128 MiB of geometry) returns 400 (code `input_file_invalid` for `model_url`, `input_task_unsupported` for `input_task_id`), one it can't read returns 400 (code `input_file_invalid`), and so does a `model_url` file that isn't watertight (the message names `POST /openapi/v2/print/repair`, which is print.repair, to run first; then send that task as `input_task_id`). A Repair Printability task whose model still has holes, or one Meshy can't measure, returns 400 (code `input_task_unsupported`) and can't be edited; a `model_url` file Meshy can't measure returns 400 (code `input_file_invalid`). Meshy turns the selected faces into a 16 x 16 x 16 grid of cells over the model, as the Meshy web app's editor does, so an edit reaches about one sixteenth of the model's longest side around them; an index that isn't a face of the model, or a selection that covers no cell, returns 400 (code `parameter_out_of_range`). A refused request costs nothing. The task costs 20 credits and is refunded if it fails. When selection processing is busy, the request returns 429 (code `rate_limit_exceeded`, message `Selection processing is busy; try again shortly`); retry after a few seconds. The result is one untextured GLB and a preview image; Meshy regenerates the whole mesh, so its faces are numbered anew. Returns the task object (`type: model-edit`) with 202; read the result with tasks.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.modelEdit.create({
+	input_task_id: '018a210d-8ba4-705c-b111-1f1776f7f578',
+	prompt: 'Add a short horn to the top of the head',
+	selection_face_indices: [1204, 1205, 1206, 1311, 1312],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `input_task_id` | `string` | No | A `SUCCEEDED` task of yours, created with the API, whose GLB to edit: a Text to 3D preview task (`mode: preview`), an Image to 3D or Multi-Image to 3D task made with `should_texture: false` (`meshy-6` or a Meshy 7 model such as `meshy-7.1` or `latest`), a Remesh task made with `input_task_id` from one of those, if it has no texture, a Repair Printability task, or an earlier Model Edit task. Meshy 6 Lite, Smart Topology (`meshy-t2`, `meshy-t2.5`, `meshy-t3-preview`) and `geometry_resolution: 4k` models, a Text to 3D task made in one call, and tasks of other types return `400` (`input_task_unsupported`); a Relief task returns `403`. Input task files deleted after `expires_at` return `input_task_expired`. Required unless `model_url` is sent. |
+| `model_url` | `string` | No | The model to edit, as a public http(s) URL whose path ends in `.glb`, or a data URI (`data:model/gltf-binary;base64,...`), up to 400 MB from a URL or 100 MB as a `data:` URI. It must be untextured, watertight, at most 4,000,000 faces and not Draco-compressed; otherwise `400` (`input_file_invalid`). A file over 4,000,000 vertices or 128 MiB of geometry (12 bytes per vertex plus 24 per face) fails the task instead, and the credits are refunded. Required unless `input_task_id` is sent. |
+| `prompt` | `string` | Yes | The change to make, in one sentence, describing a change of shape such as adding, removing, enlarging or reshaping a part. Over 600 characters returns `400` (`request_invalid`). To change color or material, use Retexture. |
+| `selection_face_indices` | `number[]` | No | The faces to edit, as indices of the GLB's triangles, numbered in this order: the default scene's nodes depth first (a node's own mesh before its children), each `TRIANGLES` primitive in order, its triangles as its index buffer stores them (without an index buffer, every three vertices in order). For a single-mesh model, as Meshy outputs are, face `i` is indices `3i` to `3i + 2` of the index buffer. Order and repeats don't matter. Leave it out to let any part of the model change. More than 500,000 indices, or a negative one, returns `400` (`request_invalid`). An empty array, an index that isn't a face of the model, or a selection that covers no part of the model Meshy can change returns `400` (`parameter_out_of_range`). The task's `input` echoes the array as sent. |
+| `reference_image_urls` | `string[]` | No | Up to 5 images of what the change should look like, each a public http(s) URL or a data URI (`data:image/png;base64,...`) of a PNG, JPEG or WebP image of at most 20 MB. More than 5 returns `400` (`request_invalid`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    model_urls?: {
+      glb?: string | null,
+      fbx?: string | null,
+      gltf?: string | null,
+      usdz?: string | null,
+      obj?: string | null,
+      mtl?: string | null,
+      vox?: string | null,
+      blend?: string | null,
+      stl?: string | null,
+      3mf?: string | null,
+      pre_remeshed_glb?: string | null
+    } | null,
+    thumbnail_url?: string | null | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

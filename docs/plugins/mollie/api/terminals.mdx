@@ -1,0 +1,460 @@
+---
+title: "Mollie API: Terminals"
+sidebarTitle: "Terminals"
+description: "Mollie API reference for Terminals: 6 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`terminals.get`
+
+Retrieve a single terminal by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.terminals.get({ terminalId: 'term_7MgL4wea46qkRcoTZjWEH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `terminalId` | `string` | Yes | Provide the ID of the related terminal. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a terminal object. Will always contain the string `terminal` for this endpoint. |
+| `id` | `string \| null` | No | The identifier uniquely referring to this terminal. Example: `term_7MgL4wea46qkRcoTZjWEH`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `description` | `string \| null` | No | A short description of the terminal. The description can be used as an identifier for the terminal. Currently, the description is set when the terminal is initially configured. It will be visible in the Mollie Dashboard, and it may be visible on the device itself depending on the device. |
+| `status` | `string \| null` | No | The status of the terminal. |
+| `brand` | `string \| null \| null` | No | The brand of the terminal. |
+| `model` | `string \| null \| null` | No | The model of the terminal. For example for a PAX A920, this field's value will be `A920`. |
+| `serialNumber` | `string \| null \| null` | No | The serial number of the terminal. The serial number is provided at terminal creation time. |
+| `currency` | `string \| null` | No | The currency configured on the terminal, in ISO 4217 format. Currently most of our terminals are bound to a specific currency, chosen during setup. |
+| `profileId` | `string \| null` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) this entity belongs to. Most API credentials are linked to a single profile. In these cases the `profileId` must not be sent in the creation request. For organization-level credentials such as OAuth access tokens however, the `profileId` parameter is required. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updatedAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPairingCode
+
+`terminals.getPairingCode`
+
+Not available in test mode. Get a pairing code to onboard a point-of-sale terminal. The response includes a human-readable `code` for manual entry on the terminal and, optionally, a QR Code as a base64 encoded SVG data URI when you use the `include` query parameter with value `details.qrCode`. We keep a pairing code for one month after it is revoked or expires, then delete it. Once deleted, this endpoint returns a 404. Active pairing codes are never deleted. Needs an API key (`live_...` or `test_...`); an organization access token is refused. The pairing code is left out of the answer: it pairs a terminal with the account. terminals.requestPairingCode returns a new one.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.terminals.getPairingCode({ pairingCodeId: 'termpc_R7gX5Ea9bC4DkFj3G', include: 'details.qrCode' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pairingCodeId` | `string` | Yes | Provide the ID of the terminal pairing code. |
+| `include` | `string \| null` | No | This endpoint allows you to include additional information via the `include` query string parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a terminal pairing code object. Will always contain the string `terminal-pairing-code` for this endpoint. |
+| `id` | `string \| null` | No | The unique identifier of the pairing code. Example: `termpc_R7gX5Ea9bC4DkFj3G`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `code` | `string \| null` | No | The human-readable pairing code to be entered on the terminal. This code is multi-use and will expire after the time indicated in `expiresAt`. |
+| `profileId` | `string \| null` | No | The ID of the profile the terminal is being paired with. |
+| `status` | `string \| null` | No | The status of the pairing code. |
+| `details` | `object \| null` | No | Additional pairing code data, present only when requested via the `include` parameter. |
+| `expiresAt` | `string \| null` | No | The date and time the pairing code expires, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Pairing codes expire 90 days after creation. After this time, the code can no longer be used to pair a terminal. |
+| `revokedAt` | `string \| null \| null` | No | The date and time the pairing code was revoked, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` if the code has not been revoked. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  qrCode?: {
+    height?: number | null,
+    width?: number | null,
+    src?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  profile?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`terminals.list`
+
+Retrieve a list of all physical point-of-sale devices. The results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.terminals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
+| `testmode` | `boolean` | No | Most API credentials are specifically created for either live mode or test mode. In those cases the `testmode` query parameter must not be sent. For organization-level credentials such as OAuth access tokens, you can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  terminals?: {
+    resource?: string | null,
+    id?: string | null,
+    mode?: string | null,
+    description?: string | null,
+    status?: string | null,
+    brand?: string | null | null,
+    model?: string | null | null,
+    serialNumber?: string | null | null,
+    currency?: string | null,
+    profileId?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPairingCodes
+
+`terminals.listPairingCodes`
+
+Not available in test mode. Returns your pairing codes: `active`, `expired`, and `revoked`. Results are paginated. We keep a pairing code for one month after it is revoked or expires, then delete it. Deleted codes drop out of this list. Active pairing codes are never deleted. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Pairing codes are left out of the answer: they pair a terminal with the account. terminals.requestPairingCode returns a new one.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.terminals.listPairingCodes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| null` | No | Provide an ID to start the result set from the item with the given ID and onwards. This allows you to paginate the result set. |
+| `limit` | `number \| null` | No | The maximum number of items to return. Defaults to 50 items. |
+| `sort` | `asc \| desc` | No | Used for setting the direction of the result set. Defaults to descending order, meaning the results are ordered from newest to oldest. |
+| `profileId` | `string` | No | The identifier referring to the [profile](https://docs.mollie.com/reference/get-profile) you wish to retrieve pairing codes for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of items in this result set. If more items are available, a `_links.next` URL will be present in the result as well. The maximum number of items per result set is controlled by the `limit` property provided in the request. The default limit is 50 items. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | Links to help navigate through the lists of items. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  terminal-pairing-codes?: {
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  previous?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  next?: {
+    href?: string | null,
+    type?: string | null
+  } | null | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestPairingCode
+
+`terminals.requestPairingCode`
+
+Not available in test mode. Request a pairing code to onboard a point-of-sale terminal. The response includes a human-readable `code` for manual entry on the terminal, and a QR Code as a base64 encoded SVG data URI for scanning if you specify the query parameter `include` with value `details.qrCode`. Pairing codes expire after 90 days (see `expiresAt`) and can be used multiple times. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.terminals.requestPairingCode({ include: 'details.qrCode', profileId: 'pfl_jA9bC4DkFj3G' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string \| null` | No | This endpoint allows you to include additional information via the `include` query string parameter. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+| `profileId` | `string` | Yes | The ID of the profile to pair the terminal with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a terminal pairing code object. Will always contain the string `terminal-pairing-code` for this endpoint. |
+| `id` | `string \| null` | No | The unique identifier of the pairing code. Example: `termpc_R7gX5Ea9bC4DkFj3G`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `code` | `string \| null` | No | The human-readable pairing code to be entered on the terminal. This code is multi-use and will expire after the time indicated in `expiresAt`. |
+| `profileId` | `string \| null` | No | The ID of the profile the terminal is being paired with. |
+| `status` | `string \| null` | No | The status of the pairing code. |
+| `details` | `object \| null` | No | Additional pairing code data, present only when requested via the `include` parameter. |
+| `expiresAt` | `string \| null` | No | The date and time the pairing code expires, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Pairing codes expire 90 days after creation. After this time, the code can no longer be used to pair a terminal. |
+| `revokedAt` | `string \| null \| null` | No | The date and time the pairing code was revoked, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` if the code has not been revoked. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  qrCode?: {
+    height?: number | null,
+    width?: number | null,
+    src?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  profile?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokePairingCode
+
+`terminals.revokePairingCode`
+
+Not available in test mode. Revoke a pairing code, preventing the onboarding of new point-of-sale terminals. Terminals that have already paired with this code are not affected. We keep a revoked pairing code for one month, then delete it. Once deleted, this endpoint returns a 404. Needs an API key (`live_...` or `test_...`); an organization access token is refused. Sends an Idempotency-Key (`idempotencyKey`, or a UUID4 Corsair makes); it comes back in the answer and in any error, so a retry with it within an hour is not done twice. Mollie keeps a key for one hour only: after that, check whether the first call went through before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mollie.api.terminals.revokePairingCode({ pairingCodeId: 'termpc_R7gX5Ea9bC4DkFj3G' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pairingCodeId` | `string` | Yes | Provide the ID of the terminal pairing code. |
+| `idempotencyKey` | `string` | No | A unique key to ensure idempotent requests. This key should be a UUID v4 string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a terminal pairing code object. Will always contain the string `terminal-pairing-code` for this endpoint. |
+| `id` | `string \| null` | No | The unique identifier of the pairing code. Example: `termpc_R7gX5Ea9bC4DkFj3G`. |
+| `mode` | `string \| null` | No | Whether this entity was created in live mode or in test mode. |
+| `code` | `string \| null` | No | The human-readable pairing code to be entered on the terminal. This code is multi-use and will expire after the time indicated in `expiresAt`. |
+| `profileId` | `string \| null` | No | The ID of the profile the terminal is being paired with. |
+| `status` | `string \| null` | No | The status of the pairing code. |
+| `details` | `object \| null` | No | Additional pairing code data, present only when requested via the `include` parameter. |
+| `expiresAt` | `string \| null` | No | The date and time the pairing code expires, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. Pairing codes expire 90 days after creation. After this time, the code can no longer be used to pair a terminal. |
+| `revokedAt` | `string \| null \| null` | No | The date and time the pairing code was revoked, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. `null` if the code has not been revoked. |
+| `createdAt` | `string \| null` | No | The entity's date and time of creation, in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  qrCode?: {
+    height?: number | null,
+    width?: number | null,
+    src?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  profile?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

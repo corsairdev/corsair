@@ -1,0 +1,75 @@
+---
+title: "incident.io API: Status Page Incident Updates"
+sidebarTitle: "Status Page Incident Updates"
+description: "incident.io API reference for Status Page Incident Updates: 1 `incidentio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`statusPageIncidentUpdates.create`
+
+CreateStatusPageIncidentUpdate Status Pages V2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.statusPageIncidentUpdates.create({ message: 'The fix has been deployed and we are monitoring the situation. Some users may still experience intermittent issues.', notify_subscribers: true, status_page_incident_id: '01FCNDV6P870EA6S7TK1DSYDG1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `component_statuses` | `object[]` | No | An array of mappings from component ID to component status. This must not be set if the status page incident status is being set to "resolved", as all components statuses will update to "operational". |
+| `incident_status` | `investigating \| identified \| monitoring \| resolved` | No | Optional new status for this status page incident. If not provided, the status will remain unchanged. Setting to "resolved" will end the incident and all component statuses will update to "operational". |
+| `message` | `string` | Yes | Markdown update on what's changed about this status page incident |
+| `notify_subscribers` | `boolean` | Yes | Whether to notify subscribers about this incident update. If your status page has more than 1000 subscribers, requests that set this to true are rejected. This limit applies only to the public API: publishing from the incident.io dashboard or Slack always notifies every subscriber. |
+| `status_page_incident_id` | `string` | Yes | ID of the status page incident |
+
+<AccordionGroup>
+<Accordion title="component_statuses full type">
+
+```text
+{
+  component_id: string,
+  component_status: operational | degraded_performance | partial_outage | full_outage
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_page_incident_update` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_page_incident_update full type">
+
+```text
+{
+  component_statuses?: {
+    component_id?: string | null,
+    component_status?: string | null
+  }[] | null,
+  id?: string | null,
+  incident_status?: string | null,
+  message?: string | null,
+  published_at?: string | null,
+  status_page_incident_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

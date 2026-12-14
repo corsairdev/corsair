@@ -1,0 +1,819 @@
+---
+title: "Holded API: Credit Notes"
+sidebarTitle: "Credit Notes"
+description: "Holded API reference for Credit Notes: 13 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`creditNotes.approve`
+
+Required permission: `sales:invoices.write` Approves a single credit note by setting its approval date. To approve multiple credit notes, use the bulk endpoint (bulk_approve_credit_notes) rather than calling this once per document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.creditNotes.approve({ creditNoteId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## attachCreditNoteFile
+
+`creditNotes.attachCreditNoteFile`
+
+Required permission: `sales:invoices.write` Attaches a file to a credit note. Send the file as `multipart/form-data`. Maximum file size is 10 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.creditNotes.attachCreditNoteFile({
+	creditNoteId: '507f1f77bcf86cd799439011',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`creditNotes.create`
+
+Required permission: `sales:invoices.write` Creates a new credit note for a contact. Credit notes reduce the balance owed by a customer — typically issued to correct an error, apply a discount, or cancel a previously issued invoice. You must provide a `contact_id` referring to an existing contact. Include line items in the `items` array. The response returns the new credit note `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.creditNotes.create({
+	contact_id: '507f1f77bcf86cd799439011',
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | Identifier of an existing contact |
+| `contact_name` | `string` | No | Name of the contact |
+| `description` | `string \| null` | No | Free-text description |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Due date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `notes` | `string \| null` | No | Internal notes visible only to your team |
+| `default_taxes` | `boolean` | No | When true, a line with no taxes of its own, not linked to a catalog product or service, for a contact without default taxes takes the account's default taxes: its sales taxes on a sales document, its purchases taxes on a purchase document. When false or omitted, such a line is created untaxed. |
+| `body` | `string \| null` | No | Rich-text content printed on the credit note |
+| `language` | `string \| null` | No | ISO 639-1 language code |
+| `currency` | `string \| null` | No | ISO 4217 currency code |
+| `currency_change` | `number \| null` | No | Exchange rate |
+| `items` | `object[]` | Yes | Line items to include |
+| `tags` | `string[]` | No | Tags to attach |
+| `custom_fields` | `object[]` | No | Custom field values |
+| `number` | `string \| null` | No | Custom document number. Use only if you do not want to assign the number via one of the numbering series created in Holded (e.g. to replicate exactly the number from another platform). The value is saved as-is, without correlativity validation. If this field is sent, number_line_id is ignored. Warning: do not use a value that matches the format of an existing numbering series. The series keeps its own counter regardless of manually assigned numbers -- e.g. if a series is at number 24 and you manually create a document with 27, the series will keep issuing 25, 26, and when it reaches 27 it will try to create a number that already exists: the request will fail and the series will have lost its correlativity and order. If you need custom numbering, use a prefix or format that does not match any active series, or manage every document in that series with number_line_id. |
+| `number_line_id` | `string \| null` | No | Identifier of the numbering series used to automatically assign the next correlative number. This is the recommended option, as it preserves the document order and correlativity. If both fields are sent, number takes priority and number_line_id is ignored. |
+| `warehouse_id` | `string \| null` | No | Identifier of the warehouse |
+| `sales_channel_id` | `string \| null` | No | Identifier of the sales channel |
+| `discount` | `number \| null` | No | Global discount percentage |
+| `payment_method_id` | `string \| null` | No | Identifier of the default payment method |
+| `design_id` | `string \| null` | No | Identifier of the design template to apply to the document |
+| `shipping_address` | `object \| null` | No | Structured shipping address. Omit to leave unchanged (update) or unset (create). Pass null to clear it. The address fields (name, address_line_1, city, ...) are only used with type=manual; with billing, hidden or contact they are ignored. Use type=contact with contact_address_id to point to an address saved on the contact. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | title | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  service_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  field?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  type: billing | hidden | manual | contact,
+  name?: string | null,
+  family_name?: string | null,
+  organization?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  contact_address_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCreditNotePayment
+
+`creditNotes.createCreditNotePayment`
+
+Required permission: `sales:invoices.write` Records a payment against the credit note. The payment amount is deducted from the pending balance. You can record partial payments by specifying an amount less than the total outstanding. The response carries the credit note's status once the payment is applied: `completed` when nothing is left pending, `partial` while part is.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.creditNotes.createCreditNotePayment({ creditNoteId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+| `amount` | `string \| null` | No | Payment amount, with a dot as decimal separator, in the currency given in `currency` (the account base currency if omitted). If omitted, the document total is recorded. |
+| `currency` | `string \| null` | No | ISO 4217 code of the currency `amount` is in: the document's own currency (the one the API returns its amounts in), converted with the document's `currency_change`, or the account base currency, recorded as is. Any other currency is rejected. If omitted, `amount` is in the account base currency. Without `amount` the currency is still checked. |
+| `date` | `string` | No | Payment date in ISO 8601 format |
+| `treasury_id` | `string \| null` | No | Identifier of the treasury account. If omitted, the account default treasury is used. |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`creditNotes.delete`
+
+Required permission: `sales:invoices.write` Permanently deletes a credit note. This action cannot be undone. The document number will not be reused by the numbering series.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.creditNotes.delete({ creditNoteId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`creditNotes.get`
+
+Required permission: `sales:invoices.read` Retrieves the full details of a single credit note by its unique identifier. The response includes line items, payment status and breakdown, custom fields, and the source document if the credit note was created from an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.creditNotes.get({ creditNoteId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  document_number?: string | null | null,
+  contact_id?: string | null | null,
+  contact_name?: string | null | null,
+  description?: string | null | null,
+  date?: string | null | null,
+  due_date?: string | null | null,
+  subtotal?: string | null,
+  discount?: string | null,
+  total?: string | null,
+  tax?: string | null,
+  currency?: string | null,
+  currency_change?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  pipeline_id?: string | null | null,
+  lines?: {
+    line_id?: string | null | null,
+    name?: string | null,
+    description?: string | null,
+    price?: string | null,
+    units?: string | null,
+    discount?: string | null,
+    tax?: string | null,
+    taxes?: string[] | null,
+    tags?: string[] | null,
+    product_id?: string | null | null,
+    variant_id?: string | null | null,
+    service_id?: string | null | null,
+    sku?: string | null | null,
+    weight?: string | null,
+    cost_price?: string | null | null,
+    account?: string | null | null,
+    project_id?: string | null | null,
+    retention?: string | null,
+    unit_type?: string | null | null,
+    supplied?: boolean | null
+  }[] | null,
+  notes?: string | null | null,
+  language?: string | null | null,
+  accounting_date?: string | null | null,
+  approved_at?: string | null | null,
+  draft?: boolean | null | null,
+  custom_fields?: {
+    field?: string | null,
+    value?: string | null
+  }[] | null,
+  projects_summary?: {
+    project_id?: string | null,
+    amount?: string | null
+  }[] | null,
+  warehouse_id?: string | null | null,
+  shipping?: string | null | null,
+  shipping_data?: string | null | null,
+  shipping_address?: {
+    type?: string | null,
+    name?: string | null | null,
+    family_name?: string | null | null,
+    organization?: string | null | null,
+    address_line_1?: string | null | null,
+    address_line_2?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    province?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    mobile?: string | null | null,
+    contact_address_id?: string | null | null,
+    full_address?: string | null | null
+  } | null | null,
+  payment_method_id?: string | null | null,
+  payments_total?: string | null,
+  payments_pending?: string | null,
+  payments_refunds?: string | null,
+  payments_detail?: {
+    id?: string | null,
+    amount?: string | null,
+    date?: string | null | null,
+    bank_id?: string | null
+  }[] | null,
+  body?: string | null | null,
+  multiple_due_dates?: {
+    date?: string | null,
+    amount?: string | null
+  }[] | null | null,
+  forecast_date?: string | null | null,
+  from?: {
+    id?: string | null,
+    doc_type?: string | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCreditNoteAttachment
+
+`creditNotes.getCreditNoteAttachment`
+
+Required permission: `sales:invoices.read` Downloads a specific attachment from a credit note. The response contains the raw binary content of the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.creditNotes.getCreditNoteAttachment({ creditNoteId: '507f1f77bcf86cd799439011', attachmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+| `attachmentId` | `string` | Yes | Attachment identifier (filename) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getCreditNotePdf
+
+`creditNotes.getCreditNotePdf`
+
+Required permission: `sales:invoices.read` Downloads the credit note as a PDF file. The response Content-Type is `application/pdf`. The PDF is generated using the template configured in your account settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.creditNotes.getCreditNotePdf({ creditNoteId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`creditNotes.list`
+
+Required permission: `sales:invoices.read` Returns a paginated list of credit notes in your account. Results are cursor-paginated: the response includes a `cursor` value and a `has_more` boolean. Pass the `cursor` to the next request to fetch the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.creditNotes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of credit notes to return per page. Defaults to 50, maximum 200. |
+| `cursor` | `string` | No | Pagination cursor returned by the previous response. Omit to start from the first page. |
+| `contact_id` | `string` | No | Filter credit notes by contact identifier |
+| `status` | `pending \| completed \| partial \| cancelled \| failed \| overdue \| outstanding` | No | Filter credit notes by payment status. "pending" matches credit notes with no payment recorded and "partial" those paid in part; both still owe a balance. "outstanding" returns the two together, and "overdue" narrows that set to a due date already past. |
+| `start_date` | `string` | No | Return only credit notes issued on or after this date. Accepts ISO 8601 datetime (e.g. 2026-01-01T00:00:00+00:00) or date only (e.g. 2026-01-01) |
+| `end_date` | `string` | No | Return only credit notes issued on or before this date. Accepts ISO 8601 datetime (e.g. 2026-12-31T23:59:59+00:00) or date only (e.g. 2026-12-31). A date without a time (YYYY-MM-DD) includes that whole day; a value with a time is applied exactly as sent. |
+| `sort` | `date \| -date \| dueDate \| -dueDate \| total \| -total` | No | Sort order for results. Prefix with - for descending. |
+| `approval_status` | `draft \| approved` | No | Filter by approval status. Use "draft" for unapproved credit notes, "approved" for approved ones. |
+| `convert_to_account_currency` | `boolean` | No | Internal. `true` answers every amount as stored, in the account base currency, instead of in each document's own currency (aggregates then return ONE bucket under the account currency). Default `false`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    document_number?: string | null | null,
+    contact_id?: string | null | null,
+    contact_name?: string | null | null,
+    description?: string | null | null,
+    date?: string | null | null,
+    due_date?: string | null | null,
+    subtotal?: string | null,
+    discount?: string | null,
+    total?: string | null,
+    tax?: string | null,
+    currency?: string | null,
+    currency_change?: string | null,
+    status?: string | null,
+    tags?: string[] | null,
+    pipeline_id?: string | null | null,
+    lines?: {
+      line_id?: string | null | null,
+      name?: string | null,
+      description?: string | null,
+      price?: string | null,
+      units?: string | null,
+      discount?: string | null,
+      tax?: string | null,
+      taxes?: string[] | null,
+      tags?: string[] | null,
+      product_id?: string | null | null,
+      variant_id?: string | null | null,
+      service_id?: string | null | null,
+      sku?: string | null | null,
+      weight?: string | null,
+      cost_price?: string | null | null,
+      account?: string | null | null,
+      project_id?: string | null | null,
+      retention?: string | null,
+      unit_type?: string | null | null,
+      supplied?: boolean | null
+    }[] | null,
+    payment_method_id?: string | null | null,
+    payments_total?: string | null,
+    payments_pending?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCreditNoteAttachments
+
+`creditNotes.listCreditNoteAttachments`
+
+Required permission: `sales:invoices.read` Returns the list of files attached to a credit note. Each attachment includes its identifier, file name, and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.creditNotes.listCreditNoteAttachments({ creditNoteId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+  }[] | null,
+  cursor?: string | null | null,
+  has_more?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`creditNotes.send`
+
+Required permission: `sales:invoices.write` Sends the credit note by email to the contact, with an optional custom subject and message; without them, the template configured in your account settings is used. Leave `emails` out to send it to the addresses on the document's contact, as the app's send dialog fills them in; if the contact has none, the request is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.creditNotes.send({ creditNoteId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+| `emails` | `string[] \| null` | No | List of recipient email addresses. Leave it out to send to the email addresses on the document's contact; an empty list is refused. |
+| `subject` | `string \| null` | No | Custom email subject line |
+| `message` | `string \| null` | No | Custom email body message |
+| `mail_template_id` | `string \| null` | No | Identifier of the email template to use |
+| `cc` | `string[] \| null` | No | List of CC email addresses |
+| `bcc` | `string[] \| null` | No | List of BCC email addresses |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setCreditNotePipeline
+
+`creditNotes.setCreditNotePipeline`
+
+Required permission: `sales:invoices.write` Moves the credit note to a specific pipeline stage. You must provide the `pipeline_id` of the target stage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.creditNotes.setCreditNotePipeline({ creditNoteId: '507f1f77bcf86cd799439011', pipeline_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+| `pipeline_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`creditNotes.update`
+
+Required permission: `sales:invoices.write` Replaces all mutable fields of an existing credit note. This is a full replacement — any field you omit will be reset to its default value. To avoid accidentally clearing data, first fetch the credit note with GET, modify the fields you need, and send back the full object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.creditNotes.update({ creditNoteId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditNoteId` | `string` | Yes | Credit Note ID (24-char hex ObjectId) |
+| `date` | `string` | No | Issue date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `due_date` | `string \| null` | No | Payment due date in ISO 8601 format. Accepts date (YYYY-MM-DD) or datetime (e.g. 2026-01-15T00:00:00+00:00) |
+| `items` | `object[]` | No | Line items to include |
+| `design_id` | `string \| null` | No | Identifier of the design template to apply to the document |
+| `shipping_address` | `object \| null` | No | Structured shipping address. Omit to leave unchanged (update) or unset (create). Pass null to clear it. The address fields (name, address_line_1, city, ...) are only used with type=manual; with billing, hidden or contact they are ignored. Use type=contact with contact_address_id to point to an address saved on the contact. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string,
+  type?: product | shipping | title | rounding | refund | ecotax | wrapping | service | null,
+  description?: string | null,
+  product_id?: string | null,
+  variant_id?: string | null,
+  units?: number | null,
+  price?: number | string | null,
+  discount?: number | null,
+  taxes?: string[] | null,
+  sku?: string | null,
+  account?: string | null,
+  project_id?: string | null,
+  unit_type?: string | null,
+  supplied?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  type: billing | hidden | manual | contact,
+  name?: string | null,
+  family_name?: string | null,
+  organization?: string | null,
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  province?: string | null,
+  country?: string | null,
+  country_code?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  mobile?: string | null,
+  contact_address_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

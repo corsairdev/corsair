@@ -1,0 +1,591 @@
+---
+title: "BigCommerce API: Storefront Tokens"
+sidebarTitle: "Storefront Tokens"
+description: "BigCommerce API reference for Storefront Tokens: 13 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`storefrontTokens.create`
+
+Create a token. BigCommerce POST /v3/storefront/api-token.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.create({ expires_at: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_cors_origins` | `string[]` | No | List of allowed domains for Cross-Origin Request Sharing. Currently accepts a maximum of two domains per created token. |
+| `expires_at` | `number` | Yes | Unix timestamp (UTC time) defining when the token should expire. Supports seconds, but does not support milliseconds, microseconds, or nanoseconds. |
+| `name` | `string` | No | Optional label for the token. Surfaced by the list endpoints to help you identify tokens. Trimmed server-side and never included in the JWT. Must not contain 4-byte characters such as emoji. |
+| `channel_ids` | `number[]` | No | A list of channel IDs that are valid for the requested token. Use this field for one or more channel IDs. One of `channel_id` or `channel_ids` is required; including neither returns an error, and including both results in unexpected behavior. |
+| `channel_id` | `number` | No | Channel ID that is valid for the requested token. Use this field to enter a single channel ID. We support this field for backwards compatibility, but `channel_ids` is preferred. One of `channel_id` or `channel_ids` is required; including neither returns an error, and including both results in unexpected behavior. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomerImpersonation
+
+`storefrontTokens.createCustomerImpersonation`
+
+Create a token. BigCommerce POST /v3/storefront/api-token-customer-impersonation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.createCustomerImpersonation({ expires_at: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expires_at` | `number` | Yes | Unix timestamp (UTC time) defining when the token should expire. Supports seconds, but does not support milliseconds, microseconds, or nanoseconds. |
+| `name` | `string` | No | Optional label for the token. Surfaced by the list endpoints to help you identify tokens. Trimmed server-side and never included in the JWT. Must not contain 4-byte characters such as emoji. |
+| `channel_ids` | `number[]` | No | A list of channel IDs that are valid for the requested token. Use this field for one or more channel IDs. One of `channel_id` or `channel_ids` is required; including neither returns an error, and including both results in unexpected behavior. |
+| `channel_id` | `number` | No | Channel ID that is valid for the requested token. Use this field to enter a single channel ID. We support this field for backwards compatibility, but `channel_ids` is preferred. One of `channel_id` or `channel_ids` is required; including neither returns an error, and including both results in unexpected behavior. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPrivate
+
+`storefrontTokens.createPrivate`
+
+Create a private API token. BigCommerce POST /v3/storefront/api-token-private.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.createPrivate({
+	expires_at: 1,
+	scopes: ['Unauthenticated'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expires_at` | `number` | Yes | Unix timestamp (UTC time) defining when the token should expire. Supports seconds, but does not support milliseconds, microseconds, or nanoseconds. |
+| `name` | `string` | No | Optional label for the token. Surfaced by the list endpoints to help you identify tokens. Trimmed server-side and never included in the JWT. Must not contain 4-byte characters such as emoji. |
+| `channel_ids` | `number[]` | No | A list of channel IDs that are valid for the requested token. Use this field for one or more channel IDs. One of `channel_id` or `channel_ids` is required; including neither returns an error, and including both results in unexpected behavior. |
+| `channel_id` | `number` | No | Channel ID that is valid for the requested token. Use this field to enter a single channel ID. We support this field for backwards compatibility, but `channel_ids` is preferred. One of `channel_id` or `channel_ids` is required; including neither returns an error, and including both results in unexpected behavior. |
+| `scopes` | `(Unauthenticated \| Customer \| B2B)[]` | Yes | Access scope identifiers. Required for private tokens. Include all scopes required by the GraphQL fields you need. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`storefrontTokens.list`
+
+List tokens. BigCommerce GET /v3/storefront/api-token.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of results to return. |
+| `limit` | `number` | No | The number of results to return per page. Values above 250 are capped at 250. |
+| `sort` | `issued_at \| expires_at` | No | The field to sort the results by. |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jti?: string | null,
+  type?: string | null,
+  name?: string | null,
+  channel_ids?: number[] | null,
+  allowed_cors_origins?: string[] | null,
+  scopes?: string[] | null,
+  is_revoked?: boolean | null,
+  is_expired?: boolean | null,
+  principal?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  issued_at?: number | null,
+  expires_at?: number | null,
+  revoked_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomerImpersonation
+
+`storefrontTokens.listCustomerImpersonation`
+
+List customer impersonation tokens. BigCommerce GET /v3/storefront/api-token-customer-impersonation.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.listCustomerImpersonation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of results to return. |
+| `limit` | `number` | No | The number of results to return per page. Values above 250 are capped at 250. |
+| `sort` | `issued_at \| expires_at` | No | The field to sort the results by. |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jti?: string | null,
+  type?: string | null,
+  name?: string | null,
+  channel_ids?: number[] | null,
+  allowed_cors_origins?: string[] | null,
+  scopes?: string[] | null,
+  is_revoked?: boolean | null,
+  is_expired?: boolean | null,
+  principal?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  issued_at?: number | null,
+  expires_at?: number | null,
+  revoked_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrivate
+
+`storefrontTokens.listPrivate`
+
+List private tokens. BigCommerce GET /v3/storefront/api-token-private.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.listPrivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of results to return. |
+| `limit` | `number` | No | The number of results to return per page. Values above 250 are capped at 250. |
+| `sort` | `issued_at \| expires_at` | No | The field to sort the results by. |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jti?: string | null,
+  type?: string | null,
+  name?: string | null,
+  channel_ids?: number[] | null,
+  allowed_cors_origins?: string[] | null,
+  scopes?: string[] | null,
+  is_revoked?: boolean | null,
+  is_expired?: boolean | null,
+  principal?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  issued_at?: number | null,
+  expires_at?: number | null,
+  revoked_at?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`storefrontTokens.revoke`
+
+Revoke a token. BigCommerce DELETE /v3/storefront/api-token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.revoke({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storefrontApiToken` | `string` | No | An existing JWT token that you want to revoke. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## revokeAll
+
+`storefrontTokens.revokeAll`
+
+Revoke all tokens. BigCommerce POST /v3/storefront/api-token/revoke-all.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.revokeAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## revokeAllCustomerImpersonation
+
+`storefrontTokens.revokeAllCustomerImpersonation`
+
+Revoke all customer impersonation tokens. BigCommerce POST /v3/storefront/api-token-customer-impersonation/revoke-all.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.revokeAllCustomerImpersonation({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## revokeAllPrivate
+
+`storefrontTokens.revokeAllPrivate`
+
+Revoke all private tokens. BigCommerce POST /v3/storefront/api-token-private/revoke-all.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.revokeAllPrivate({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## revokeByJti
+
+`storefrontTokens.revokeByJti`
+
+Revoke a token by ID. BigCommerce DELETE /v3/storefront/api-token/&#123;jti&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.revokeByJti({ jti: '670faf25-0a9c-5768-b8f3-fadae5475ba1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jti` | `string` | Yes | Unique identifier (the JWT `jti` claim) of the token to revoke. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## revokeCustomerImpersonationByJti
+
+`storefrontTokens.revokeCustomerImpersonationByJti`
+
+Revoke a customer impersonation token by ID. BigCommerce DELETE /v3/storefront/api-token-customer-impersonation/&#123;jti&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.revokeCustomerImpersonationByJti({ jti: '670faf25-0a9c-5768-b8f3-fadae5475ba1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jti` | `string` | Yes | Unique identifier (the JWT `jti` claim) of the token to revoke. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## revokePrivateByJti
+
+`storefrontTokens.revokePrivateByJti`
+
+Revoke a private token by ID. BigCommerce DELETE /v3/storefront/api-token-private/&#123;jti&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.storefrontTokens.revokePrivateByJti({ jti: '670faf25-0a9c-5768-b8f3-fadae5475ba1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jti` | `string` | Yes | Unique identifier (the JWT `jti` claim) of the token to revoke. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+

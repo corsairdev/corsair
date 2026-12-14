@@ -1,0 +1,61 @@
+---
+title: "Lark API: Feed Cards"
+sidebarTitle: "Feed Cards"
+description: "Lark API reference for Feed Cards: 1 `lark.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## update
+
+`feedCards.update`
+
+Instant reminder. It pins or unpins the chat in the users' message list. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:datasync.feed_card.time_sensitive:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.feedCards.update({
+	user_id_type: 'open_id',
+	feed_card_id: 'oc_679eaeb583654bff73fefcc6e6371370',
+	time_sensitive: true,
+	user_ids: ['ou_9d2beb613c85a2412862a49a924558c5'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | Yes | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `feed_card_id` | `string` | Yes | Group id, currently only group chat is supported. |
+| `time_sensitive` | `boolean` | Yes | Instant reminder state, true-open, false-close |
+| `user_ids` | `string[]` | Yes | List of user IDs, support OpenID, UnionID, UserID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed_user_reasons` | `object[] \| null` | No | Reason for failure |
+
+<AccordionGroup>
+<Accordion title="failed_user_reasons full type">
+
+```text
+{
+  error_code?: number | null,
+  error_message?: string | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

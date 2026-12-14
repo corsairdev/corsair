@@ -1,0 +1,2008 @@
+---
+title: "Baserow API: Admin"
+sidebarTitle: "Admin"
+description: "Baserow API reference for Admin: 39 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUserToLicense
+
+`admin.addUserToLicense`
+
+Adds the user related to the provided parameter and to the license related to the parameter. This only happens if there are enough seats left on the license and if the user is not already on the license.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.addUserToLicense({ id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The internal identifier of the license, this is `id` and not `license_id`. |
+| `user_id` | `number \| string` | Yes | The ID of the user that must be added to the license. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `email` | `string \| string \| null` | No | — |
+
+
+
+---
+
+## approveUserTemplate
+
+`admin.approveUserTemplate`
+
+Approves a user template in review or rejected, if the requesting user is staff: the revision they reviewed is listed for everybody on this instance in place of the one listed until then. It must still be the revision under review, not reviewed since, have content, and not be edited since it was….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.approveUserTemplate({
+	template_id: 1,
+	listed: true,
+	reviewed_on: 'example',
+	revision_id: 1,
+	state: 'private',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string` | Yes | The id of the template. |
+| `revision_id` | `number` | Yes | The id of the revision the admin reviewed, which must still be the row of the template. |
+| `state` | `private \| in_review \| rejected \| blocked \| public` | Yes | The state of the template the admin reviewed, which must still be its state. * `private` - Private * `in_review` - In review * `rejected` - Rejected * `blocked` - Blocked * `public` - Public |
+| `listed` | `boolean` | Yes | Whether the template the admin reviewed was listed, which must still be so. |
+| `reviewed_on` | `string \| null` | Yes | The `reviewed_on` of the revision the admin reviewed, which must still be its value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `revision_id` | `number \| null` | No | The id of the serialized revision. Sent with an install, so that the template isn't installed if it was updated since. |
+| `slug` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Whether it's an official or a user template. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | The description of this revision. |
+| `icon` | `string \| null` | No | The icon class name that can be used for displaying purposes. |
+| `workspace_id` | `number \| null \| null` | No | The group containing the applications related to the template. The read endpoints related to that group are publicly accessible for preview purposes. Revisions of the same template that only differ in their details share it. |
+| `open_application` | `number \| null \| null` | No | The application ID that must be opened when the template is previewed. If null, then the first will automatically be chosen. |
+| `categories` | `object[] \| null` | No | — |
+| `author` | `object \| null` | No | The author of the template. Null if they were deleted. |
+| `state` | `string \| null` | No | The tab of the admin page the template is on. * `private` - Private * `in_review` - In review * `rejected` - Rejected * `blocked` - Blocked * `public` - Public |
+| `reason` | `any \| null \| null` | No | Why an admin rejected or blocked the template, for a rejected or blocked one. |
+| `listed` | `boolean \| null` | No | Whether a revision of the template is listed for everybody, also while a later one is in review or rejected. |
+| `private_link` | `boolean \| null` | No | Whether the private link of the template is on. The link itself is never shown. |
+| `can_approve` | `boolean \| null` | No | Whether an admin can approve the revision: in review or rejected, with content, and not edited since it was submitted. |
+| `edited_since_submitted` | `boolean \| null` | No | Whether the template was edited since the revision was submitted, which is why an admin can't approve it. |
+| `updated_since_blocked` | `boolean \| null` | No | Whether the latest revision was made after the template was blocked; false outside the blocked tab. |
+| `can_reject` | `boolean \| null` | No | Whether an admin can reject the template: in review, or listed. |
+| `reject_unlists` | `boolean \| null` | No | Whether rejecting the template takes it out of the listing: when it's listed, unless only its edit is in review. |
+| `updated_on` | `string \| null` | No | When the revision was made. |
+| `reviewed_on` | `string \| null \| null` | No | When an admin, or a submit without review, last reviewed the revision. Null if never. |
+| `install_count` | `number \| null` | No | How many times the template was installed. |
+| `submitted_on` | `string \| null \| null` | No | When the revision was submitted for review, if it was. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  user_selectable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  email?: string | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blockUserTemplate
+
+`admin.blockUserTemplate`
+
+Blocks a user template in any state, if the requesting user is staff. Only its author and instance admins can open it, only instance admins can install or download it, its private link stops working, and its author sees the reason and can't change its visibility or private link. Nothing else….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.blockUserTemplate({ template_id: 1, reason: 'example', revision_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string` | Yes | The id of the template. |
+| `revision_id` | `number` | Yes | The id of the revision the admin saw. For a blocked template it must still be its latest revision. |
+| `reason` | `string` | Yes | Why the template is blocked, shown to its author. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `revision_id` | `number \| null` | No | The id of the serialized revision. Sent with an install, so that the template isn't installed if it was updated since. |
+| `slug` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Whether it's an official or a user template. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | The description of this revision. |
+| `icon` | `string \| null` | No | The icon class name that can be used for displaying purposes. |
+| `workspace_id` | `number \| null \| null` | No | The group containing the applications related to the template. The read endpoints related to that group are publicly accessible for preview purposes. Revisions of the same template that only differ in their details share it. |
+| `open_application` | `number \| null \| null` | No | The application ID that must be opened when the template is previewed. If null, then the first will automatically be chosen. |
+| `categories` | `object[] \| null` | No | — |
+| `author` | `object \| null` | No | The author of the template. Null if they were deleted. |
+| `state` | `string \| null` | No | The tab of the admin page the template is on. * `private` - Private * `in_review` - In review * `rejected` - Rejected * `blocked` - Blocked * `public` - Public |
+| `reason` | `any \| null \| null` | No | Why an admin rejected or blocked the template, for a rejected or blocked one. |
+| `listed` | `boolean \| null` | No | Whether a revision of the template is listed for everybody, also while a later one is in review or rejected. |
+| `private_link` | `boolean \| null` | No | Whether the private link of the template is on. The link itself is never shown. |
+| `can_approve` | `boolean \| null` | No | Whether an admin can approve the revision: in review or rejected, with content, and not edited since it was submitted. |
+| `edited_since_submitted` | `boolean \| null` | No | Whether the template was edited since the revision was submitted, which is why an admin can't approve it. |
+| `updated_since_blocked` | `boolean \| null` | No | Whether the latest revision was made after the template was blocked; false outside the blocked tab. |
+| `can_reject` | `boolean \| null` | No | Whether an admin can reject the template: in review, or listed. |
+| `reject_unlists` | `boolean \| null` | No | Whether rejecting the template takes it out of the listing: when it's listed, unless only its edit is in review. |
+| `updated_on` | `string \| null` | No | When the revision was made. |
+| `reviewed_on` | `string \| null \| null` | No | When an admin, or a submit without review, last reviewed the revision. Null if never. |
+| `install_count` | `number \| null` | No | How many times the template was installed. |
+| `submitted_on` | `string \| null \| null` | No | When the revision was submitted for review, if it was. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  user_selectable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  email?: string | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkLicense
+
+`admin.checkLicense`
+
+This endpoint checks with the authority if the license needs to be updated. It also checks if the license is operating within its limits and might take action on that. It could also happen that the license has been deleted because there is an instance id mismatch or because it's invalid. In that….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.checkLicense({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The internal identifier of the license, this is `id` and not `license_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `license_id` | `string \| null` | No | Unique identifier of the license. |
+| `is_active` | `boolean \| null` | No | Indicates if the backend deems the license valid. |
+| `last_check` | `string \| null \| null` | No | — |
+| `valid_from` | `string \| null` | No | From which timestamp the license becomes active. |
+| `valid_through` | `string \| null` | No | Until which timestamp the license is active. |
+| `free_users_count` | `number \| null` | No | The amount of free users that are currently using the license. |
+| `seats_taken` | `number \| null` | No | The amount of users that are currently using the license. |
+| `seats` | `number \| null` | No | The maximum amount of users that can use the license. |
+| `application_users_taken` | `number \| null` | No | The amount of application builder users used so far in this license. |
+| `application_users` | `number \| null` | No | The amount of application builder users permitted in this license. |
+| `product_code` | `string \| null` | No | The product code that indicates what the license unlocks. |
+| `issued_on` | `string \| null` | No | The date when the license was issued. It could be that a new license is issued with the same `license_id` because it was updated. In that case, the one that has been issued last should be used. |
+| `issued_to_email` | `string \| null` | No | Indicates to which email address the license has been issued. |
+| `issued_to_name` | `string \| null` | No | Indicates to whom the license has been issued. |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  email?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countUserTemplates
+
+`admin.countUserTemplates`
+
+Returns how many user templates are in review, public, rejected, blocked and private, if the requesting user is staff.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.countUserTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `in_review` | `number \| null` | No | The templates in review. |
+| `public` | `number \| null` | No | The listed templates without an edit in review or rejected. |
+| `rejected` | `number \| null` | No | The rejected templates. |
+| `blocked` | `number \| null` | No | The blocked templates. |
+| `private` | `number \| null` | No | The private templates. |
+
+
+
+---
+
+## createUser
+
+`admin.createUser`
+
+Creates and returns a new user if the requesting user is staff. This works even if new signups are disabled.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.createUser({ name: 'example', password: 'example-password', username: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `is_active` | `boolean` | No | Designates whether this user should be treated as active. Set this to false instead of deleting accounts. |
+| `is_staff` | `boolean` | No | Designates whether this user is an admin and has access to all workspaces and Baserow's admin areas. |
+| `password` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `workspaces` | `object[] \| null` | No | — |
+| `last_login` | `string \| null \| null` | No | — |
+| `date_joined` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | Designates whether this user should be treated as active. Set this to false instead of deleting accounts. |
+| `is_staff` | `boolean \| null` | No | Designates whether this user is an admin and has access to all workspaces and Baserow's admin areas. |
+| `two_factor_auth` | `object \| null` | No | The user's two factor auth provider state, or null when no provider is configured. |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  permissions?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="two_factor_auth full type">
+
+```text
+{
+  type?: string | null,
+  is_enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dataScanner.createScan
+
+`admin.dataScanner.createScan`
+
+Creates a new data scan. A data scan searches the Baserow instance for sensitive data matching a pattern (e.g. credit card numbers), a list of uploaded values, or values sourced from another Baserow table. Enterprise feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.dataScanner.createScan({ name: 'example', scan_type: 'pattern' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `scan_type` | `pattern \| list_of_values \| list_table` | Yes | * `pattern` - Pattern * `list_of_values` - List of values * `list_table` - List Table |
+| `pattern` | `string` | No | — |
+| `frequency` | `manual \| hourly \| daily \| weekly` | No | * `manual` - Manual * `hourly` - Hourly * `daily` - Daily * `weekly` - Weekly |
+| `scan_all_workspaces` | `boolean` | No | — |
+| `workspace_ids` | `number[]` | No | — |
+| `list_items` | `string[]` | No | — |
+| `source_table_id` | `number \| null` | No | — |
+| `source_field_id` | `number \| null` | No | — |
+| `whole_words` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `scan_type` | `string \| null` | No | * `pattern` - Pattern * `list_of_values` - List of values * `list_table` - List Table |
+| `pattern` | `string \| null \| null` | No | — |
+| `frequency` | `string \| null` | No | * `manual` - Manual * `hourly` - Hourly * `daily` - Daily * `weekly` - Weekly |
+| `scan_all_workspaces` | `boolean \| null` | No | — |
+| `workspace_ids` | `any \| null` | No | — |
+| `is_running` | `boolean \| null` | No | — |
+| `last_run_started_at` | `string \| null \| null` | No | — |
+| `last_run_finished_at` | `string \| null \| null` | No | — |
+| `last_error` | `string \| null \| null` | No | — |
+| `list_items` | `any \| null` | No | — |
+| `results_count` | `any \| null` | No | — |
+| `source_table_id` | `any \| null` | No | — |
+| `source_field_id` | `any \| null` | No | — |
+| `whole_words` | `boolean \| null` | No | — |
+| `source_workspace_id` | `any \| null` | No | — |
+| `source_database_id` | `any \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+
+
+
+---
+
+## dataScanner.deleteResult
+
+`admin.dataScanner.deleteResult`
+
+Deletes (resolves) a single data scan result, marking it as reviewed. Enterprise feature.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.admin.dataScanner.deleteResult({ result_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## dataScanner.deleteScan
+
+`admin.dataScanner.deleteScan`
+
+Deletes a data scan and all of its results. Enterprise feature.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.admin.dataScanner.deleteScan({ scan_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scan_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## dataScanner.exportResults
+
+`admin.dataScanner.exportResults`
+
+Creates a job to export data scan results to CSV. The exported file includes scan name, workspace, database, table, field, row ID, matched value, and timestamps for each result. Enterprise feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.dataScanner.exportResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export_charset` | `utf-8 \| iso-8859-6 \| windows-1256 \| iso-8859-4 \| windows-1257 \| iso-8859-14 \| iso-8859-2 \| windows-1250 \| gbk \| gb18030 \| big5 \| koi8-r \| koi8-u \| iso-8859-5 \| windows-1251 \| x-mac-cyrillic \| iso-8859-7 \| windows-1253 \| iso-8859-8 \| windows-1255 \| euc-jp \| iso-2022-jp \| shift-jis \| euc-kr \| macintosh \| iso-8859-10 \| iso-8859-16 \| windows-874 \| windows-1254 \| windows-1258 \| iso-8859-1 \| windows-1252 \| iso-8859-3` | No | The character set to use when creating the export file. * `utf-8` - utf-8 * `iso-8859-6` - iso-8859-6 * `windows-1256` - windows-1256 * `iso-8859-4` - iso-8859-4 * `windows-1257` - windows-1257 * `iso-8859-14` - iso-8859-14 * `iso-8859-2` - iso-8859-2 * `windows-1250` - windows-1250 * `gbk` - gbk * `gb18030` - gb18030 * `big5` - big5 * `koi8-r` - koi8-r * `koi8-u` - koi8-u * `iso-8859-5` - iso-8859-5 * `windows-1251` - windows-1251 * `x-mac-cyrillic` - mac-cyrillic * `iso-8859-7` - iso-8859-7 * `windows-1253` - windows-1253 * `iso-8859-8` - iso-8859-8 * `windows-1255` - windows-1255 * `euc-jp` - euc-jp * `iso-2022-jp` - iso-2022-jp * `shift-jis` - shift-jis * `euc-kr` - euc-kr * `macintosh` - macintosh * `iso-8859-10` - iso-8859-10 * `iso-8859-16` - iso-8859-16 * `windows-874` - cp874 * `windows-1254` - windows-1254 * `windows-1258` - windows-1258 * `iso-8859-1` - iso-8859-1 * `windows-1252` - windows-1252 * `iso-8859-3` - iso-8859-3 |
+| `csv_column_separator` | `, \| ; \| \| \| tab \| record_separator \| unit_separator` | No | The value used to separate columns in the resulting csv file. * `,` - , * `;` - ; * `\|` - \| * `tab` - * `record_separator` - * `unit_separator` - |
+| `csv_first_row_header` | `boolean` | No | Whether or not to generate a header row at the top of the csv file. |
+| `filter_scan_id` | `number` | No | Optional: Filter results by scan ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The URL to download the exported file. |
+| `export_charset` | `string \| null` | No | The character set to use when creating the export file. * `utf-8` - utf-8 * `iso-8859-6` - iso-8859-6 * `windows-1256` - windows-1256 * `iso-8859-4` - iso-8859-4 * `windows-1257` - windows-1257 * `iso-8859-14` - iso-8859-14 * `iso-8859-2` - iso-8859-2 * `windows-1250` - windows-1250 * `gbk` - gbk * `gb18030` - gb18030 * `big5` - big5 * `koi8-r` - koi8-r * `koi8-u` - koi8-u * `iso-8859-5` - iso-8859-5 * `windows-1251` - windows-1251 * `x-mac-cyrillic` - mac-cyrillic * `iso-8859-7` - iso-8859-7 * `windows-1253` - windows-1253 * `iso-8859-8` - iso-8859-8 * `windows-1255` - windows-1255 * `euc-jp` - euc-jp * `iso-2022-jp` - iso-2022-jp * `shift-jis` - shift-jis * `euc-kr` - euc-kr * `macintosh` - macintosh * `iso-8859-10` - iso-8859-10 * `iso-8859-16` - iso-8859-16 * `windows-874` - cp874 * `windows-1254` - windows-1254 * `windows-1258` - windows-1258 * `iso-8859-1` - iso-8859-1 * `windows-1252` - windows-1252 * `iso-8859-3` - iso-8859-3 |
+| `csv_column_separator` | `string \| null` | No | The value used to separate columns in the resulting csv file. * `,` - , * `;` - ; * `\|` - \| * `tab` - * `record_separator` - * `unit_separator` - |
+| `csv_first_row_header` | `boolean \| null` | No | Whether or not to generate a header row at the top of the csv file. |
+| `filter_scan_id` | `number \| null` | No | Optional: Filter results by scan ID. |
+| `created_on` | `string \| null` | No | The date and time when the export job was created. |
+| `exported_file_name` | `any \| null` | No | The name of the file that was created by the export job. |
+
+
+
+---
+
+## dataScanner.getScan
+
+`admin.dataScanner.getScan`
+
+Returns a single data scan configuration. Enterprise feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.dataScanner.getScan({ scan_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scan_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `scan_type` | `string \| null` | No | * `pattern` - Pattern * `list_of_values` - List of values * `list_table` - List Table |
+| `pattern` | `string \| null \| null` | No | — |
+| `frequency` | `string \| null` | No | * `manual` - Manual * `hourly` - Hourly * `daily` - Daily * `weekly` - Weekly |
+| `scan_all_workspaces` | `boolean \| null` | No | — |
+| `workspace_ids` | `any \| null` | No | — |
+| `is_running` | `boolean \| null` | No | — |
+| `last_run_started_at` | `string \| null \| null` | No | — |
+| `last_run_finished_at` | `string \| null \| null` | No | — |
+| `last_error` | `string \| null \| null` | No | — |
+| `list_items` | `any \| null` | No | — |
+| `results_count` | `any \| null` | No | — |
+| `source_table_id` | `any \| null` | No | — |
+| `source_field_id` | `any \| null` | No | — |
+| `whole_words` | `boolean \| null` | No | — |
+| `source_workspace_id` | `any \| null` | No | — |
+| `source_database_id` | `any \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+
+
+
+---
+
+## dataScanner.getWorkspaceStructure
+
+`admin.dataScanner.getWorkspaceStructure`
+
+Returns the database/table/field structure of a workspace for use in data scan configuration. Only text-compatible fields are included. Enterprise feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.dataScanner.getWorkspaceStructure({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  tables?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dataScanner.listResults
+
+`admin.dataScanner.listResults`
+
+Lists all data scan results across all scans. Results represent individual matches found in database fields during scan execution. Can be filtered by scan_id and searched by matched value. Enterprise feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.dataScanner.listResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | A comma-separated list of data scan results IDs to filter by. When provided, only data scan results with those IDs are returned. |
+| `page` | `number` | No | Defines which page should be returned. |
+| `search` | `string` | No | If provided only data scan results with matched_value that match the query will be returned. |
+| `size` | `number` | No | Defines how many data scan results should be returned per page. |
+| `sorts` | `string` | No | A comma separated string of attributes to sort by, each attribute must be prefixed with `+` for a descending sort or a `-` for an ascending sort. The accepted attribute names are: `first_identified_on, last_identified_on`. For example `sorts=-first_identified_on,-last_identified_on` will sort the data scan results first by descending first_identified_on and then ascending last_identified_on. A sortparameter with multiple instances of the same sort attribute will respond with the ERROR_INVALID_SORT_ATTRIBUTE error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  scan_id?: number | null,
+  scan_name?: any | null,
+  workspace_name?: any | null,
+  database_id?: any | null,
+  database_name?: any | null,
+  table_id?: number | null,
+  table_name?: any | null,
+  field_name?: any | null,
+  row_id?: number | null,
+  matched_value?: string | null,
+  first_identified_on?: string | null,
+  last_identified_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dataScanner.listScans
+
+`admin.dataScanner.listScans`
+
+Lists all data scans configured for this Baserow instance. Data scans allow administrators to search the entire instance for sensitive data matching a pattern, a list of uploaded values, or values from another Baserow table. Enterprise feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.dataScanner.listScans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | A comma-separated list of data scans IDs to filter by. When provided, only data scans with those IDs are returned. |
+| `page` | `number` | No | Defines which page should be returned. |
+| `search` | `string` | No | If provided only data scans with name that match the query will be returned. |
+| `size` | `number` | No | Defines how many data scans should be returned per page. |
+| `sorts` | `string` | No | A comma separated string of attributes to sort by, each attribute must be prefixed with `+` for a descending sort or a `-` for an ascending sort. The accepted attribute names are: `name, scan_type, frequency, created_on`. For example `sorts=-name,-scan_type` will sort the data scans first by descending name and then ascending scan_type. A sortparameter with multiple instances of the same sort attribute will respond with the ERROR_INVALID_SORT_ATTRIBUTE error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  scan_type?: string | null,
+  pattern?: string | null | null,
+  frequency?: string | null,
+  scan_all_workspaces?: boolean | null,
+  workspace_ids?: any | null,
+  is_running?: boolean | null,
+  last_run_started_at?: string | null | null,
+  last_run_finished_at?: string | null | null,
+  last_error?: string | null | null,
+  list_items?: any | null,
+  results_count?: any | null,
+  source_table_id?: any | null,
+  source_field_id?: any | null,
+  whole_words?: boolean | null,
+  source_workspace_id?: any | null,
+  source_database_id?: any | null,
+  created_on?: string | null,
+  updated_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dataScanner.triggerScan
+
+`admin.dataScanner.triggerScan`
+
+Triggers an immediate run of the given data scan. The scan executes asynchronously and searches the configured workspaces for matches. Enterprise feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.dataScanner.triggerScan({ scan_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scan_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `scan_type` | `string \| null` | No | * `pattern` - Pattern * `list_of_values` - List of values * `list_table` - List Table |
+| `pattern` | `string \| null \| null` | No | — |
+| `frequency` | `string \| null` | No | * `manual` - Manual * `hourly` - Hourly * `daily` - Daily * `weekly` - Weekly |
+| `scan_all_workspaces` | `boolean \| null` | No | — |
+| `workspace_ids` | `any \| null` | No | — |
+| `is_running` | `boolean \| null` | No | — |
+| `last_run_started_at` | `string \| null \| null` | No | — |
+| `last_run_finished_at` | `string \| null \| null` | No | — |
+| `last_error` | `string \| null \| null` | No | — |
+| `list_items` | `any \| null` | No | — |
+| `results_count` | `any \| null` | No | — |
+| `source_table_id` | `any \| null` | No | — |
+| `source_field_id` | `any \| null` | No | — |
+| `whole_words` | `boolean \| null` | No | — |
+| `source_workspace_id` | `any \| null` | No | — |
+| `source_database_id` | `any \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+
+
+
+---
+
+## dataScanner.updateScan
+
+`admin.dataScanner.updateScan`
+
+Updates a data scan configuration. When the scan type, pattern, or list items change, stale results are automatically cleaned up. Enterprise feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.dataScanner.updateScan({ scan_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scan_id` | `number \| string` | Yes | — |
+| `name` | `string` | No | — |
+| `scan_type` | `pattern \| list_of_values \| list_table` | No | * `pattern` - Pattern * `list_of_values` - List of values * `list_table` - List Table |
+| `pattern` | `string \| null` | No | — |
+| `frequency` | `manual \| hourly \| daily \| weekly` | No | * `manual` - Manual * `hourly` - Hourly * `daily` - Daily * `weekly` - Weekly |
+| `scan_all_workspaces` | `boolean` | No | — |
+| `workspace_ids` | `number[]` | No | — |
+| `list_items` | `string[]` | No | — |
+| `source_table_id` | `number \| null` | No | — |
+| `source_field_id` | `number \| null` | No | — |
+| `whole_words` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `scan_type` | `string \| null` | No | * `pattern` - Pattern * `list_of_values` - List of values * `list_table` - List Table |
+| `pattern` | `string \| null \| null` | No | — |
+| `frequency` | `string \| null` | No | * `manual` - Manual * `hourly` - Hourly * `daily` - Daily * `weekly` - Weekly |
+| `scan_all_workspaces` | `boolean \| null` | No | — |
+| `workspace_ids` | `any \| null` | No | — |
+| `is_running` | `boolean \| null` | No | — |
+| `last_run_started_at` | `string \| null \| null` | No | — |
+| `last_run_finished_at` | `string \| null \| null` | No | — |
+| `last_error` | `string \| null \| null` | No | — |
+| `list_items` | `any \| null` | No | — |
+| `results_count` | `any \| null` | No | — |
+| `source_table_id` | `any \| null` | No | — |
+| `source_field_id` | `any \| null` | No | — |
+| `whole_words` | `boolean \| null` | No | — |
+| `source_workspace_id` | `any \| null` | No | — |
+| `source_database_id` | `any \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteAllUsersFromLicense
+
+`admin.deleteAllUsersFromLicense`
+
+Removes all the users that are on the license. This will empty all the seats.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.admin.deleteAllUsersFromLicense({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The internal identifier of the license, this is `id` and not `license_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteLicense
+
+`admin.deleteLicense`
+
+Removes the existing license related to the provided parameter. If the license is active, then all the users that are using the license will lose access to the features granted by that license.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.admin.deleteLicense({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The internal identifier of the license, this is `id` and not `license_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteUser
+
+`admin.deleteUser`
+
+Deletes the specified user, if the requesting user has admin permissions. You cannot delete yourself.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.admin.deleteUser({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | The id of the user to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteUserFromLicense
+
+`admin.deleteUserFromLicense`
+
+Removes the user related to the provided parameter and to the license related to the parameter. This only happens if the user is on the license, otherwise nothing will happen.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.admin.deleteUserFromLicense({ id: 1, user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The internal identifier of the license, this is `id` and not `license_id`. |
+| `user_id` | `number \| string` | Yes | The ID of the user that must be removed from the license. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteWorkspace
+
+`admin.deleteWorkspace`
+
+Deletes the specified workspace and the applications inside that workspace, if the requesting user is staff.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.admin.deleteWorkspace({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The id of the workspace to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## disableUserTwoFactorAuth
+
+`admin.disableUserTwoFactorAuth`
+
+Removes the configured two-factor authentication of the specified user, if the requesting user is staff. This can be used to restore access for users that lost their two-factor device and backup codes. The user will be able to log in with just their password and can configure two-factor….
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.admin.disableUserTwoFactorAuth({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | The id of the user whose two-factor authentication must be removed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## fillLicenseSeats
+
+`admin.fillLicenseSeats`
+
+Fills the remaining empty seats of the license with the first users that are found.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.fillLicenseSeats({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The internal identifier of the license, this is `id` and not `license_id`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  email?: string | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDashboard
+
+`admin.getDashboard`
+
+Returns the new and active users for the last 24 hours, 7 days and 30 days. The previous_ values are the values of the period before, so for example previous_new_users_last_24_hours are the new users that signed up from 48 to 24 hours ago. It can be used to calculate an increase or decrease in….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.getDashboard({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_users` | `number \| null` | No | — |
+| `total_workspaces` | `number \| null` | No | — |
+| `total_applications` | `number \| null` | No | — |
+| `new_users_last_24_hours` | `number \| null` | No | — |
+| `new_users_last_7_days` | `number \| null` | No | — |
+| `new_users_last_30_days` | `number \| null` | No | — |
+| `previous_new_users_last_24_hours` | `number \| null` | No | — |
+| `previous_new_users_last_7_days` | `number \| null` | No | — |
+| `previous_new_users_last_30_days` | `number \| null` | No | — |
+| `active_users_last_24_hours` | `number \| null` | No | — |
+| `active_users_last_7_days` | `number \| null` | No | — |
+| `active_users_last_30_days` | `number \| null` | No | — |
+| `previous_active_users_last_24_hours` | `number \| null` | No | — |
+| `previous_active_users_last_7_days` | `number \| null` | No | — |
+| `previous_active_users_last_30_days` | `number \| null` | No | — |
+| `new_users_per_day` | `object[] \| null` | No | — |
+| `active_users_per_day` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="new_users_per_day full type">
+
+```text
+{
+  date?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="active_users_per_day full type">
+
+```text
+{
+  date?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLicense
+
+`admin.getLicense`
+
+Responds with detailed information about the license related to the provided parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.getLicense({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The internal identifier of the license. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `license_id` | `string \| null` | No | Unique identifier of the license. |
+| `is_active` | `boolean \| null` | No | Indicates if the backend deems the license valid. |
+| `last_check` | `string \| null \| null` | No | — |
+| `valid_from` | `string \| null` | No | From which timestamp the license becomes active. |
+| `valid_through` | `string \| null` | No | Until which timestamp the license is active. |
+| `free_users_count` | `number \| null` | No | The amount of free users that are currently using the license. |
+| `seats_taken` | `number \| null` | No | The amount of users that are currently using the license. |
+| `seats` | `number \| null` | No | The maximum amount of users that can use the license. |
+| `application_users_taken` | `number \| null` | No | The amount of application builder users used so far in this license. |
+| `application_users` | `number \| null` | No | The amount of application builder users permitted in this license. |
+| `product_code` | `string \| null` | No | The product code that indicates what the license unlocks. |
+| `issued_on` | `string \| null` | No | The date when the license was issued. It could be that a new license is issued with the same `license_id` because it was updated. In that case, the one that has been issued last should be used. |
+| `issued_to_email` | `string \| null` | No | Indicates to which email address the license has been issued. |
+| `issued_to_name` | `string \| null` | No | Indicates to whom the license has been issued. |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  email?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## impersonateUser
+
+`admin.impersonateUser`
+
+This endpoint allows staff to impersonate another user by requesting a JWT token and user object. The requesting user must have staff access in order to do this. It's not possible to impersonate a superuser, staff or deactivated user. Returns a token that acts as another user (self-hosted admins).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.admin.impersonateUser({ user: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | An object containing information related to the user. |
+| `token` | `string \| null` | No | Deprecated. Use the `access_token` instead. |
+| `access_token` | `string \| null` | No | 'access_token' can be used to authorize for other endpoints that require authorization. This token will be valid for 10 minutes. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  first_name?: string | null,
+  username?: string | null,
+  language?: string | null,
+  preferences?: {
+    all_workspaces_sort_by?: string | null,
+    all_workspaces_view_mode?: string | null,
+    recently_viewed_view_mode?: string | null,
+    workspace_recently_viewed_view_mode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLicenses
+
+`admin.listLicenses`
+
+Lists all the valid licenses that are registered to this instance. A premium license can be used to unlock the premium features for a fixed amount of users. An enterprise license can similarly be used to unlock enterprise features. More information about self hosted licenses can be found on our….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.listLicenses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  license_id?: string | null,
+  is_active?: boolean | null,
+  last_check?: string | null | null,
+  valid_from?: string | null,
+  valid_through?: string | null,
+  free_users_count?: number | null,
+  seats_taken?: number | null,
+  seats?: number | null,
+  application_users_taken?: number | null,
+  application_users?: number | null,
+  product_code?: string | null,
+  issued_on?: string | null,
+  issued_to_email?: string | null,
+  issued_to_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsers
+
+`admin.listUsers`
+
+Returns all users with detailed information on each user, if the requesting user is staff.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.listUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | A comma-separated list of users IDs to filter by. When provided, only users with those IDs are returned. |
+| `page` | `number` | No | Defines which page should be returned. |
+| `search` | `string` | No | If provided only users with id or username or first_name that match the query will be returned. |
+| `size` | `number` | No | Defines how many users should be returned per page. |
+| `sorts` | `string` | No | A comma separated string of attributes to sort by, each attribute must be prefixed with `+` for a descending sort or a `-` for an ascending sort. The accepted attribute names are: `id, is_active, name, username, date_joined, last_login`. For example `sorts=-id,-is_active` will sort the users first by descending id and then ascending is_active. A sortparameter with multiple instances of the same sort attribute will respond with the ERROR_INVALID_SORT_ATTRIBUTE error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  username?: string | null,
+  name?: string | null,
+  workspaces?: {
+    id?: number | null,
+    name?: string | null,
+    permissions?: string | null
+  }[] | null,
+  last_login?: string | null | null,
+  date_joined?: string | null,
+  is_active?: boolean | null,
+  is_staff?: boolean | null,
+  two_factor_auth?: {
+    type?: string | null,
+    is_enabled?: boolean | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserTemplates
+
+`admin.listUserTemplates`
+
+Returns the user templates in review, public, rejected, blocked or private, if the requesting user is staff: the revision under review of a template in review or rejected, the public revision of a public one, otherwise its latest revision. The templates can be searched by name and by the name or….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.listUserTemplates({ state: 'blocked' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | A comma-separated list of templates IDs to filter by. When provided, only templates with those IDs are returned. |
+| `page` | `number` | No | Defines which page should be returned. |
+| `search` | `string` | No | If provided only templates with name or author_name or author__email or root__author__email that match the query will be returned. |
+| `size` | `number` | No | Defines how many templates should be returned per page. |
+| `sorts` | `string` | No | A comma separated string of attributes to sort by, each attribute must be prefixed with `+` for a descending sort or a `-` for an ascending sort. The accepted attribute names are: `name, author, updated_on, used, private_link, submitted`. For example `sorts=-name,-author` will sort the templates first by descending name and then ascending author. A sortparameter with multiple instances of the same sort attribute will respond with the ERROR_INVALID_SORT_ATTRIBUTE error. |
+| `state` | `blocked \| in_review \| private \| public \| rejected` | Yes | The state of the templates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  revision_id?: number | null,
+  slug?: string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  icon?: string | null,
+  workspace_id?: number | null | null,
+  open_application?: number | null | null,
+  categories?: {
+    id?: number | null,
+    name?: string | null,
+    user_selectable?: boolean | null
+  }[] | null,
+  author?: {
+    id?: number | null,
+    first_name?: string | null,
+    email?: string | string | null
+  } | null | null,
+  state?: string | null,
+  reason?: any | null | null,
+  listed?: boolean | null,
+  private_link?: boolean | null,
+  can_approve?: boolean | null,
+  edited_since_submitted?: boolean | null,
+  updated_since_blocked?: boolean | null,
+  can_reject?: boolean | null,
+  reject_unlists?: boolean | null,
+  updated_on?: string | null,
+  reviewed_on?: string | null | null,
+  install_count?: number | null,
+  submitted_on?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listViews
+
+`admin.listViews`
+
+Returns all database views in the instance with information about the table, database and workspace they belong to, if the requesting user is staff. This can for example be used to find and intervene with publicly shared views that are being abused.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.listViews({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | A comma-separated list of views IDs to filter by. When provided, only views with those IDs are returned. |
+| `only_public` | `boolean` | No | If set to `true`, only publicly shared views are returned. |
+| `page` | `number` | No | Defines which page should be returned. |
+| `search` | `string` | No | If provided, only views matching it exactly by slug, by the email address of their owner, or by the id of the view, its table, its database, its workspace or its owner are returned. Names are not searched. |
+| `size` | `number` | No | Defines how many views should be returned per page. |
+| `sorts` | `string` | No | A comma separated string of attributes to sort by, each attribute must be prefixed with `+` for a descending sort or a `-` for an ascending sort. The accepted attribute names are: `id, name, type, database_name, workspace_name, public, owned_by_username, created_on`. For example `sorts=-id,-name` will sort the views first by descending id and then ascending name. A sortparameter with multiple instances of the same sort attribute will respond with the ERROR_INVALID_SORT_ATTRIBUTE error. |
+| `workspace_id` | `number \| string` | No | If provided, only views in the workspace with this id are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  slug?: string | null,
+  type?: any | null,
+  table_id?: number | null,
+  table_name?: any | null,
+  database_id?: number | null,
+  database_name?: any | null,
+  workspace_id?: number | null,
+  workspace_name?: any | null,
+  public?: boolean | null,
+  public_view_has_password?: boolean | null,
+  owned_by_id?: number | null,
+  owned_by_username?: any | null,
+  ownership_type?: string | null,
+  created_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkspaces
+
+`admin.listWorkspaces`
+
+Returns all workspaces with detailed information on each workspace, if the requesting user is staff.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.listWorkspaces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | A comma-separated list of workspaces IDs to filter by. When provided, only workspaces with those IDs are returned. |
+| `page` | `number` | No | Defines which page should be returned. |
+| `search` | `string` | No | If provided only workspaces with id or name that match the query will be returned. |
+| `size` | `number` | No | Defines how many workspaces should be returned per page. |
+| `sorts` | `string` | No | A comma separated string of attributes to sort by, each attribute must be prefixed with `+` for a descending sort or a `-` for an ascending sort. The accepted attribute names are: `id, name, application_count, created_on, row_count, storage_usage`. For example `sorts=-id,-name` will sort the workspaces first by descending id and then ascending name. A sortparameter with multiple instances of the same sort attribute will respond with the ERROR_INVALID_SORT_ATTRIBUTE error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  users?: {
+    id?: number | null,
+    email?: string | null,
+    permissions?: string | null
+  }[] | null,
+  application_count?: number | null,
+  row_count?: number | null,
+  storage_usage?: number | null | null,
+  seats_taken?: number | null,
+  free_users?: number | null,
+  created_on?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkspacesAsOptions
+
+`admin.listWorkspacesAsOptions`
+
+Lists all workspaces. This endpoint is intended for admin-level features that need a workspace dropdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.listWorkspacesAsOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | A comma-separated list of workspaces IDs to filter by. When provided, only workspaces with those IDs are returned. |
+| `page` | `number` | No | Defines which page should be returned. |
+| `search` | `string` | No | If provided only workspaces with id or name that match the query will be returned. |
+| `size` | `number` | No | Defines how many workspaces should be returned per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookupLicenseUsers
+
+`admin.lookupLicenseUsers`
+
+This endpoint can be used to lookup users that can be added to a license. Users that are already in the license are not returned here. Optionally a search query parameter can be provided to filter the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.admin.lookupLicenseUsers({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The internal identifier of the license, this is `id` and not `license_id`. |
+| `page` | `number` | No | Defines which page of users should be returned. |
+| `search` | `string` | No | If provided, only users where the name or email contains the value are returned. |
+| `size` | `number` | No | Defines how many users should be returned per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerLicense
+
+`admin.registerLicense`
+
+Registers a new license. After registering you can assign users to the license that will be able to use the license's features while the license is active. If an existing license with the same license_id already exists and the provided license has been issued later than that one, the existing….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.registerLicense({ license: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license` | `string` | Yes | The license that you want to register. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `license_id` | `string \| null` | No | Unique identifier of the license. |
+| `is_active` | `boolean \| null` | No | Indicates if the backend deems the license valid. |
+| `last_check` | `string \| null \| null` | No | — |
+| `valid_from` | `string \| null` | No | From which timestamp the license becomes active. |
+| `valid_through` | `string \| null` | No | Until which timestamp the license is active. |
+| `free_users_count` | `number \| null` | No | The amount of free users that are currently using the license. |
+| `seats_taken` | `number \| null` | No | The amount of users that are currently using the license. |
+| `seats` | `number \| null` | No | The maximum amount of users that can use the license. |
+| `application_users_taken` | `number \| null` | No | The amount of application builder users used so far in this license. |
+| `application_users` | `number \| null` | No | The amount of application builder users permitted in this license. |
+| `product_code` | `string \| null` | No | The product code that indicates what the license unlocks. |
+| `issued_on` | `string \| null` | No | The date when the license was issued. It could be that a new license is issued with the same `license_id` because it was updated. In that case, the one that has been issued last should be used. |
+| `issued_to_email` | `string \| null` | No | Indicates to which email address the license has been issued. |
+| `issued_to_name` | `string \| null` | No | Indicates to whom the license has been issued. |
+
+
+
+---
+
+## rejectUserTemplate
+
+`admin.rejectUserTemplate`
+
+Rejects a user template in review, or a listed one, if the requesting user is staff. A listed template is taken out of the listing, unless only its edit is in review: then only the edit is rejected. The revision they reviewed must still be the template's row, not reviewed since, and the state….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.rejectUserTemplate({
+	template_id: 1,
+	listed: true,
+	reason: 'example',
+	reviewed_on: 'example',
+	revision_id: 1,
+	state: 'private',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string` | Yes | The id of the template. |
+| `revision_id` | `number` | Yes | The id of the revision the admin reviewed, which must still be the row of the template. |
+| `state` | `private \| in_review \| rejected \| blocked \| public` | Yes | The state of the template the admin reviewed, which must still be its state. * `private` - Private * `in_review` - In review * `rejected` - Rejected * `blocked` - Blocked * `public` - Public |
+| `listed` | `boolean` | Yes | Whether the template the admin reviewed was listed, which must still be so. |
+| `reviewed_on` | `string \| null` | Yes | The `reviewed_on` of the revision the admin reviewed, which must still be its value. |
+| `reason` | `string` | Yes | Why the template is rejected, shown to its author. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `revision_id` | `number \| null` | No | The id of the serialized revision. Sent with an install, so that the template isn't installed if it was updated since. |
+| `slug` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Whether it's an official or a user template. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | The description of this revision. |
+| `icon` | `string \| null` | No | The icon class name that can be used for displaying purposes. |
+| `workspace_id` | `number \| null \| null` | No | The group containing the applications related to the template. The read endpoints related to that group are publicly accessible for preview purposes. Revisions of the same template that only differ in their details share it. |
+| `open_application` | `number \| null \| null` | No | The application ID that must be opened when the template is previewed. If null, then the first will automatically be chosen. |
+| `categories` | `object[] \| null` | No | — |
+| `author` | `object \| null` | No | The author of the template. Null if they were deleted. |
+| `state` | `string \| null` | No | The tab of the admin page the template is on. * `private` - Private * `in_review` - In review * `rejected` - Rejected * `blocked` - Blocked * `public` - Public |
+| `reason` | `any \| null \| null` | No | Why an admin rejected or blocked the template, for a rejected or blocked one. |
+| `listed` | `boolean \| null` | No | Whether a revision of the template is listed for everybody, also while a later one is in review or rejected. |
+| `private_link` | `boolean \| null` | No | Whether the private link of the template is on. The link itself is never shown. |
+| `can_approve` | `boolean \| null` | No | Whether an admin can approve the revision: in review or rejected, with content, and not edited since it was submitted. |
+| `edited_since_submitted` | `boolean \| null` | No | Whether the template was edited since the revision was submitted, which is why an admin can't approve it. |
+| `updated_since_blocked` | `boolean \| null` | No | Whether the latest revision was made after the template was blocked; false outside the blocked tab. |
+| `can_reject` | `boolean \| null` | No | Whether an admin can reject the template: in review, or listed. |
+| `reject_unlists` | `boolean \| null` | No | Whether rejecting the template takes it out of the listing: when it's listed, unless only its edit is in review. |
+| `updated_on` | `string \| null` | No | When the revision was made. |
+| `reviewed_on` | `string \| null \| null` | No | When an admin, or a submit without review, last reviewed the revision. Null if never. |
+| `install_count` | `number \| null` | No | How many times the template was installed. |
+| `submitted_on` | `string \| null \| null` | No | When the revision was submitted for review, if it was. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  user_selectable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  email?: string | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateViewSlug
+
+`admin.rotateViewSlug`
+
+Rotates the slug of the specified view, permanently invalidating the current public URL, if the requesting user is staff. This works even if the requesting user is not a member of the workspace the view belongs to.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.admin.rotateViewSlug({ view_id: 2001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `number \| string` | Yes | The id of the view whose slug must be rotated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | The unique slug where the view can be accessed publicly on. |
+| `type` | `any \| null` | No | — |
+| `table_id` | `number \| null` | No | — |
+| `table_name` | `any \| null` | No | — |
+| `database_id` | `number \| null` | No | — |
+| `database_name` | `any \| null` | No | — |
+| `workspace_id` | `number \| null` | No | — |
+| `workspace_name` | `any \| null` | No | — |
+| `public` | `boolean \| null` | No | Indicates whether the view is publicly accessible to visitors. |
+| `public_view_has_password` | `boolean \| null` | No | — |
+| `owned_by_id` | `number \| null` | No | — |
+| `owned_by_username` | `any \| null` | No | — |
+| `ownership_type` | `string \| null` | No | Indicates how the access to the view is determined. By default, views are collaborative and shared for all users that have access to the table. |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## unblockUserTemplate
+
+`admin.unblockUserTemplate`
+
+Lifts the block of a user template, if the requesting user is staff, which restores the state it had before the block, its private link included. When it was listed, its latest revision is listed, approved by the admin, unless an admin rejected it. When approval isn't required, a pending….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.unblockUserTemplate({ template_id: 1, revision_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string` | Yes | The id of the template. |
+| `revision_id` | `number` | Yes | The id of the revision the admin saw. For a blocked template it must still be its latest revision. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `revision_id` | `number \| null` | No | The id of the serialized revision. Sent with an install, so that the template isn't installed if it was updated since. |
+| `slug` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Whether it's an official or a user template. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | The description of this revision. |
+| `icon` | `string \| null` | No | The icon class name that can be used for displaying purposes. |
+| `workspace_id` | `number \| null \| null` | No | The group containing the applications related to the template. The read endpoints related to that group are publicly accessible for preview purposes. Revisions of the same template that only differ in their details share it. |
+| `open_application` | `number \| null \| null` | No | The application ID that must be opened when the template is previewed. If null, then the first will automatically be chosen. |
+| `categories` | `object[] \| null` | No | — |
+| `author` | `object \| null` | No | The author of the template. Null if they were deleted. |
+| `state` | `string \| null` | No | The tab of the admin page the template is on. * `private` - Private * `in_review` - In review * `rejected` - Rejected * `blocked` - Blocked * `public` - Public |
+| `reason` | `any \| null \| null` | No | Why an admin rejected or blocked the template, for a rejected or blocked one. |
+| `listed` | `boolean \| null` | No | Whether a revision of the template is listed for everybody, also while a later one is in review or rejected. |
+| `private_link` | `boolean \| null` | No | Whether the private link of the template is on. The link itself is never shown. |
+| `can_approve` | `boolean \| null` | No | Whether an admin can approve the revision: in review or rejected, with content, and not edited since it was submitted. |
+| `edited_since_submitted` | `boolean \| null` | No | Whether the template was edited since the revision was submitted, which is why an admin can't approve it. |
+| `updated_since_blocked` | `boolean \| null` | No | Whether the latest revision was made after the template was blocked; false outside the blocked tab. |
+| `can_reject` | `boolean \| null` | No | Whether an admin can reject the template: in review, or listed. |
+| `reject_unlists` | `boolean \| null` | No | Whether rejecting the template takes it out of the listing: when it's listed, unless only its edit is in review. |
+| `updated_on` | `string \| null` | No | When the revision was made. |
+| `reviewed_on` | `string \| null \| null` | No | When an admin, or a submit without review, last reviewed the revision. Null if never. |
+| `install_count` | `number \| null` | No | How many times the template was installed. |
+| `submitted_on` | `string \| null \| null` | No | When the revision was submitted for review, if it was. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  user_selectable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  email?: string | string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUser
+
+`admin.updateUser`
+
+Updates specified user attributes and returns the updated user if the requesting user is staff. You cannot update yourself to no longer be an admin or active.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.updateUser({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | The id of the user to edit |
+| `username` | `string` | No | — |
+| `name` | `string` | No | — |
+| `is_active` | `boolean` | No | Designates whether this user should be treated as active. Set this to false instead of deleting accounts. |
+| `is_staff` | `boolean` | No | Designates whether this user is an admin and has access to all workspaces and Baserow's admin areas. |
+| `password` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `workspaces` | `object[] \| null` | No | — |
+| `last_login` | `string \| null \| null` | No | — |
+| `date_joined` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | Designates whether this user should be treated as active. Set this to false instead of deleting accounts. |
+| `is_staff` | `boolean \| null` | No | Designates whether this user is an admin and has access to all workspaces and Baserow's admin areas. |
+| `two_factor_auth` | `object \| null` | No | The user's two factor auth provider state, or null when no provider is configured. |
+
+<AccordionGroup>
+<Accordion title="workspaces full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  permissions?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="two_factor_auth full type">
+
+```text
+{
+  type?: string | null,
+  is_enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateView
+
+`admin.updateView`
+
+Updates whether the specified view is publicly shared, if the requesting user is staff. This works even if the requesting user is not a member of the workspace the view belongs to, and can for example be used to unshare a publicly shared view that's being abused.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.admin.updateView({ view_id: 2001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `number \| string` | Yes | The id of the view to update. |
+| `public` | `boolean` | No | Indicates whether the view must be publicly shared. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | The unique slug where the view can be accessed publicly on. |
+| `type` | `any \| null` | No | — |
+| `table_id` | `number \| null` | No | — |
+| `table_name` | `any \| null` | No | — |
+| `database_id` | `number \| null` | No | — |
+| `database_name` | `any \| null` | No | — |
+| `workspace_id` | `number \| null` | No | — |
+| `workspace_name` | `any \| null` | No | — |
+| `public` | `boolean \| null` | No | Indicates whether the view is publicly accessible to visitors. |
+| `public_view_has_password` | `boolean \| null` | No | — |
+| `owned_by_id` | `number \| null` | No | — |
+| `owned_by_username` | `any \| null` | No | — |
+| `ownership_type` | `string \| null` | No | Indicates how the access to the view is determined. By default, views are collaborative and shared for all users that have access to the table. |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+

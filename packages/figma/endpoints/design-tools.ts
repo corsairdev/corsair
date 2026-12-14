@@ -1,7 +1,16 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeFigmaRequest } from '../client';
+import { FigmaAPIError, makeFigmaRequest } from '../client';
 import type { FigmaEndpoints } from '../index';
 import type { FigmaEndpointOutputs } from './types';
+
+// The steps below are best effort, except for a refused token: a 401 goes
+// up so core can refresh an OAuth or managed token and call again, instead
+// of the endpoint answering with empty results.
+function rethrowIfUnauthorized(error: unknown): void {
+	if (error instanceof FigmaAPIError && error.status === 401) {
+		throw error;
+	}
+}
 
 export const discoverResources: FigmaEndpoints['designToolsDiscoverResources'] =
 	async (ctx, input) => {
@@ -20,9 +29,11 @@ export const discoverResources: FigmaEndpoints['designToolsDiscoverResources'] =
 				}>(`v1/files/${input.file_key}`, ctx.key, {
 					method: 'GET',
 					query: { depth: input.max_depth },
+					authType: ctx.options.authType,
 				});
 				files.push({ key: input.file_key, ...fileResult });
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn('Failed to fetch file during discoverResources:', error);
 			}
 		}
@@ -33,12 +44,16 @@ export const discoverResources: FigmaEndpoints['designToolsDiscoverResources'] =
 					name?: string;
 					// unknown: project file list items have dynamic structure per Figma API response
 					files?: unknown[];
-				}>(`v1/projects/${input.project_id}/files`, ctx.key, { method: 'GET' });
+				}>(`v1/projects/${input.project_id}/files`, ctx.key, {
+					method: 'GET',
+					authType: ctx.options.authType,
+				});
 				projects.push({ id: input.project_id, ...projectResult });
 				if (projectResult.files) {
 					files.push(...projectResult.files);
 				}
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn(
 					'Failed to fetch project during discoverResources:',
 					error,
@@ -52,12 +67,16 @@ export const discoverResources: FigmaEndpoints['designToolsDiscoverResources'] =
 					name?: string;
 					// unknown: team project list items have dynamic structure per Figma API response
 					projects?: unknown[];
-				}>(`v1/teams/${input.team_id}/projects`, ctx.key, { method: 'GET' });
+				}>(`v1/teams/${input.team_id}/projects`, ctx.key, {
+					method: 'GET',
+					authType: ctx.options.authType,
+				});
 				teams.push({ id: input.team_id, ...teamResult });
 				if (teamResult.projects) {
 					projects.push(...teamResult.projects);
 				}
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn('Failed to fetch team during discoverResources:', error);
 			}
 		}
@@ -91,6 +110,7 @@ export const extractDesignTokens: FigmaEndpoints['designToolsExtractDesignTokens
 					};
 				}>(`v1/files/${input.file_key}/variables/local`, ctx.key, {
 					method: 'GET',
+					authType: ctx.options.authType,
 				});
 				if (variablesResult.meta?.variables) {
 					tokens['variables'] = variablesResult.meta.variables;
@@ -100,6 +120,7 @@ export const extractDesignTokens: FigmaEndpoints['designToolsExtractDesignTokens
 						variablesResult.meta.variableCollections;
 				}
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn(
 					'Failed to fetch variables during extractDesignTokens:',
 					error,
@@ -112,11 +133,15 @@ export const extractDesignTokens: FigmaEndpoints['designToolsExtractDesignTokens
 				const stylesResult = await makeFigmaRequest<{
 					// unknown: style items within meta have dynamic properties not fully typed by Figma API
 					meta?: { styles?: unknown[] };
-				}>(`v1/files/${input.file_key}/styles`, ctx.key, { method: 'GET' });
+				}>(`v1/files/${input.file_key}/styles`, ctx.key, {
+					method: 'GET',
+					authType: ctx.options.authType,
+				});
 				if (stylesResult.meta?.styles) {
 					tokens['styles'] = stylesResult.meta.styles;
 				}
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn(
 					'Failed to fetch styles during extractDesignTokens:',
 					error,
@@ -131,11 +156,13 @@ export const extractDesignTokens: FigmaEndpoints['designToolsExtractDesignTokens
 				}>(`v1/files/${input.file_key}/nodes`, ctx.key, {
 					method: 'GET',
 					query: { ids: input.extract_from_nodes },
+					authType: ctx.options.authType,
 				});
 				if (nodesResult.nodes) {
 					tokens['nodes'] = nodesResult.nodes;
 				}
 			} catch (error) {
+				rethrowIfUnauthorized(error);
 				console.warn(
 					'Failed to fetch nodes during extractDesignTokens:',
 					error,
@@ -176,6 +203,7 @@ export const extractPrototypeInteractions: FigmaEndpoints['designToolsExtractPro
 				query: {
 					geometry: 'paths',
 				},
+				authType: ctx.options.authType,
 			});
 
 			if (fileResult.flows) {
@@ -190,6 +218,7 @@ export const extractPrototypeInteractions: FigmaEndpoints['designToolsExtractPro
 				});
 			}
 		} catch (error) {
+			rethrowIfUnauthorized(error);
 			console.warn(
 				'Failed to fetch file document during extractPrototypeInteractions:',
 				error,
@@ -226,6 +255,7 @@ export const downloadImages: FigmaEndpoints['designToolsDownloadImages'] =
 				svg_outline_text: input.svg_outline_text,
 				svg_simplify_stroke: input.svg_simplify_stroke,
 			},
+			authType: ctx.options.authType,
 		});
 
 		const result: FigmaEndpointOutputs['designToolsDownloadImages'] = {

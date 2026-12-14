@@ -1,0 +1,270 @@
+---
+title: "Spendesk API: Payable Snapshots"
+sidebarTitle: "Payable Snapshots"
+description: "Spendesk API reference for Payable Snapshots: 2 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payableSnapshots.create`
+
+Allowed Scopes: `payable:read` Request an extract (snapshot) of expenses to be created. A request to create a snapshot of expenses according to the filters provided will be queued, where a key (of format UUID) will be returned immediately, it being a reference to your request. This key can be used to check for the status of this request using the GET Snapshot Payable API call. Once its status is "COMPLETE", the list of payables is returned under the "result.data" element of the response. Requesting snapshots should be done sequentially and cannot be done simultaneously (in parallel). Requesting a new snapshot with exactly the same parameters, as the same user, will return the same key as long as the snapshot exists. Snapshots are typically cached for 10 hours; a completed snapshot that is about to expire is rebuilt under the same key instead of being returned. These two APIs (POST and GET) are implemented based on the asynchronous request-response pattern (https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply), decoupling long-running backend jobs from the synchronous nature of REST APIs. For more information about payables, see this guide.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.payableSnapshots.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `bookkeepingStatus` | `(created \| prepared \| exported \| exportedManually \| unprepared \| failedExport)[]` | No | A list of statuses to filter payables by. |
+| `createdFrom` | `string` | No | Period start date for the creation date. |
+| `createdTo` | `string` | No | Period end date for the creation date, that will be defaulted to the end of day (so T23:59:59). |
+| `exportedAfter` | `string` | No | String containing a UTC datetime expressed in ISO 8601 format like `2023-05-12T14:06:40Z` (source `https://en.wikipedia.org/wiki/ISO_8601`). Returns payables exported after the given date. |
+| `fromDueDate` | `string` | No | Returns payables with a due date on or after the given date. |
+| `fromPayableDate` | `string` | No | Period start date. |
+| `hasSettlement` | `boolean` | No | When true, returns only payables with a settlement. When false, returns only payables without a settlement. |
+| `ids` | `string[]` | No | A list of payable IDs to filter by. |
+| `isOverdue` | `boolean` | No | When true, returns only overdue payables. When false, returns only non-overdue payables. |
+| `sortBy` | `payableDate` | No | Determines by which field payables are sorted. |
+| `sortOrder` | `asc \| desc` | No | Determines in which order payables are sorted by. |
+| `supplierIds` | `string[]` | No | A list of supplier IDs to filter by. |
+| `toDueDate` | `string` | No | Returns payables with a due date on or before the given date. |
+| `toPayableDate` | `string` | No | Period end date, no more than 31 days from `fromPayableDate` |
+| `type` | `(expenseClaim \| invoicePurchase \| creditNote \| singlePurchaseCard \| multiUseCard \| subscriptionCard \| physicalCard \| mileageAllowance \| perDiemAllowance \| reverseBill)[]` | No | A list of payable types to filter by. |
+| `updatedFrom` | `string` | No | Returns payables modified after a given date. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  expireInSeconds?: number | null,
+  key?: string | null,
+  query?: {
+    bookkeepingStatus?: string[] | null,
+    createdFrom?: string | null,
+    createdTo?: string | null,
+    exportedAfter?: string | null,
+    fromDueDate?: string | null,
+    fromPayableDate?: string | null,
+    hasSettlement?: boolean | null,
+    ids?: string[] | null,
+    isOverdue?: boolean | null,
+    sortBy?: string | null,
+    sortOrder?: string | null,
+    supplierIds?: string[] | null,
+    toDueDate?: string | null,
+    toPayableDate?: string | null,
+    type?: string[] | null,
+    updatedFrom?: string | null
+  } | null | null,
+  remainingSeconds?: number | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`payableSnapshots.get`
+
+Allowed Scopes: `payable:read` Returns an extract (snapshot) of payables requested via the POST API. Requires the returned key as a parameter. Due to its asynchronous nature, we recommend to poll this endpoint ideally after 1 hour, or alternatively every 5 minutes until status is "COMPLETE" or "ERROR". The list of expenses is returned under "result.data" when its status is "COMPLETE". The response is paginated (30 payables per page), where the current page number is returned under "result.meta.pagination". Snapshots are typically cached for 10 hours. These two APIs (POST and GET) are implemented based on the asynchronous request-response pattern (https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply), decoupling long-running backend jobs from the synchronous nature of REST APIs. For more information about payables, see this guide.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.payableSnapshots.get({ key: 'AP-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `key` | `string` | Yes | Key received from the response of [Create a Snapshot of Payables](/reference/v1-create-snapshot-payables). |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  associated?: {
+    companyId?: string | null,
+    correlationId?: string | null,
+    userId?: string | null
+  } | null,
+  query?: {
+    bookkeepingStatus?: string[] | null,
+    createdFrom?: string | null,
+    createdTo?: string | null,
+    exportedAfter?: string | null,
+    fromDueDate?: string | null,
+    fromPayableDate?: string | null,
+    hasSettlement?: boolean | null,
+    ids?: string[] | null,
+    isOverdue?: boolean | null,
+    sortBy?: string | null,
+    sortOrder?: string | null,
+    supplierIds?: string[] | null,
+    toDueDate?: string | null,
+    toPayableDate?: string | null,
+    type?: string[] | null,
+    updatedFrom?: string | null
+  } | null | null,
+  remainingSeconds?: number | null,
+  result?: {
+    data?: {
+      accountingDate?: string | null | null,
+      allocations?: (
+        {
+          allocatedAmount?: number | null,
+          settlementId?: string | null,
+          type?: string | null
+        } | {
+          allocatedAmount?: number | null,
+          payableId?: string | null,
+          type?: string | null
+        } | {
+          allocatedAmount?: number | null,
+          payableId?: string | null,
+          type?: string | null
+        }
+      )[] | null,
+      amortisation?: {
+        date?: {
+          from?: string | null,
+          to?: string | null
+        } | null
+      } | null | null,
+      amount?: number | null,
+      analyticalProperties?: {
+        fieldId?: string | null,
+        fieldName?: string | null,
+        valueId?: string | null | null,
+        valueName?: string | null | null
+      }[] | null,
+      appUrl?: string | null,
+      bookkeepingStatus?: string | null,
+      commitmentCounterparty?: {
+        name?: string | null,
+        type?: string | null
+      } | null | null,
+      companyId?: string | null,
+      costCenterId?: string | null | null,
+      costCenterName?: string | null | null,
+      counterparty?: {
+        accountPayable?: {
+          auxiliaryAccountCode?: string | null | null,
+          generalAccountCode?: string | null,
+          id?: string | null
+        } | null | null,
+        id?: string | null,
+        name?: string | null | null,
+        type?: string | null
+      } | null,
+      createdAt?: string | null,
+      creditNoteNumber?: string | null | null,
+      currency?: string | null,
+      description?: string | null | null,
+      exportedAt?: string | null | null,
+      externalIds?: {
+        externalId?: string | null,
+        provider?: string | null | null,
+        source?: string | null | null,
+        timestamp?: string | null
+      }[] | null,
+      functionalAmount?: number | null,
+      functionalCurrency?: string | null,
+      functionalExchangeRate?: number | null,
+      id?: string | null,
+      invoiceDueDate?: string | null | null,
+      invoiceNumber?: string | null | null,
+      lineItems?: {
+        analyticalProperties?: {
+          fieldId?: string | null,
+          fieldName?: string | null,
+          valueId?: string | null | null,
+          valueName?: string | null | null
+        }[] | null,
+        costCenterId?: string | null | null,
+        costCenterName?: string | null | null,
+        expenseAccount?: {
+          code?: string | null,
+          description?: string | null,
+          id?: string | null
+        } | null | null,
+        financial?: {
+          grossAmount?: number | null,
+          netAmount?: number | null,
+          vatAdjustmentAmount?: number | null,
+          vatAmount?: number | null
+        } | null | null,
+        reverseChargeAccount?: {
+          creditCode?: string | null,
+          debitCode?: string | null,
+          description?: string | null | null,
+          id?: string | null
+        } | null | null,
+        vatAccount?: {
+          code?: string | null,
+          description?: string | null | null,
+          id?: string | null,
+          rate?: number | null
+        } | null | null
+      }[] | null,
+      outstandingAmount?: number | null,
+      outstandingFunctionalAmount?: number | null,
+      payableDate?: string | null,
+      purchaseOrderNumber?: string | null | null,
+      referenceInvoiceNumber?: string | null | null,
+      teamId?: string | null | null,
+      teamName?: string | null | null,
+      type?: string | null,
+      userId?: string | null,
+      version?: number | null
+    }[] | null,
+    meta?: {
+      pagination?: {
+        page?: number | null,
+        pageSize?: number | null,
+        total?: number | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

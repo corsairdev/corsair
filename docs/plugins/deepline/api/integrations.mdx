@@ -1,0 +1,155 @@
+---
+title: "Deepline API: Integrations"
+sidebarTitle: "Integrations"
+description: "Deepline API reference for Integrations: 4 `deepline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deepline API reference](/plugins/deepline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## balance
+
+`integrations.balance`
+
+Read the live balance of the workspace's own provider credential (LeadMagic)
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.integrations.balance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | Provider whose own workspace credential to read the balance of. Only leadmagic is supported today. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | — |
+| `credentialScope` | `string` | Yes | — |
+| `unit` | `string` | Yes | — |
+| `observedAt` | `string` | Yes | — |
+| `balance` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="balance full type">
+
+```text
+{
+  value: number,
+  status: string,
+  source: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectLink
+
+`integrations.connectLink`
+
+Get the dashboard link where a workspace admin connects a provider
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.integrations.connectLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | Provider id from tools.providers, for example hubspot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | — |
+| `connect_url` | `string` | Yes | — |
+
+
+
+---
+
+## setCredentials
+
+`integrations.setCredentials`
+
+Save provider credential fields for the workspace (replaces the stored credential; values never returned)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.integrations.setCredentials({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | Provider id from tools.providers, for example leadmagic. |
+| `credentials` | `Record<string, string>` | Yes | Provider-owned credential fields, for example &#123; "api_key": "..." &#125;. Values are stored by Deepline and never returned. |
+| `expectedConnectionId` | `string` | No | Replace only this existing connection; the save is refused if the current connection differs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `credential_saved` | `boolean` | No | — |
+
+
+
+---
+
+## startOAuth
+
+`integrations.startOAuth`
+
+Start provider OAuth and return the URL a person opens to grant access
+
+**Risk:** `write`
+
+```ts
+await corsair.deepline.api.integrations.startOAuth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | Provider id from tools.providers that connects through OAuth. |
+| `preset` | `string` | No | Named scope preset defined by the provider integration. |
+| `scopes` | `string[]` | No | Explicit OAuth scopes to request. Omit to use the defaults. |
+| `optionalScopes` | `string[]` | No | Scopes to request when the user is allowed to grant them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `redirect_url` | `string` | Yes | — |
+
+
+
+---
+

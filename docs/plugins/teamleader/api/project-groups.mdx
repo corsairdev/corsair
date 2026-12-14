@@ -1,0 +1,604 @@
+---
+title: "Teamleader Focus API: Project Groups"
+sidebarTitle: "Project Groups"
+description: "Teamleader Focus API reference for Project Groups: 8 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`projectGroups.assign`
+
+Assign a user or a team to a group. Needs `id`, `assignee`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.projectGroups.assign({
+	id: '0184f276-811b-716d-8b79-17628c9573c6',
+	assignee: { type: 'user', id: '66abace2-62af-0836-a927-fe3f44b9b47b' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `assignee` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assignee full type">
+
+```text
+{
+  type: string & (team | user),
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`projectGroups.create`
+
+Create a group. All properties except for `title` and `project_id` are optional. Needs `project_id`, `title`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.projectGroups.create({
+	project_id: '49b403be-a32e-0901-9b1c-25214f9027c6',
+	title: 'My project group',
+	description: 'Some long-winded description',
+	color: '#00B2B2',
+	fixed_price: { amount: 123.3, currency: 'EUR' },
+	external_budget: { amount: 123.3, currency: 'EUR' },
+	internal_budget: { amount: 123.3, currency: 'EUR' },
+	start_date: '2023-01-18',
+	end_date: '2023-03-22',
+	assignees: [{ type: 'user', id: '66abace2-62af-0836-a927-fe3f44b9b47b' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `color` | `(#00B2B2 \| #008A8C \| #992600 \| #ED9E00 \| #D157D3 \| #A400B2 \| #0071F2 \| #004DA6 \| #64788F \| #C0C0C4 \| #82828C \| #1A1C20) & any` | No | — |
+| `billing_method` | `time_and_materials \| fixed_price \| parent_fixed_price \| non_billable` | No | — |
+| `fixed_price` | `object \| null` | No | Only allowed if the billing_method is fixed_price, or the group is already fixed_price. |
+| `external_budget` | `object \| null` | No | Also known as "budget". Value set by user to compare with price. Only allowed if the billing_method is time_and_materials, or the group is already time_and_materials. |
+| `internal_budget` | `object \| null` | No | Also known as "cost budget". Value set by user to compare with cost. |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `assignees` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="fixed_price full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+} | null
+```
+</Accordion>
+
+<Accordion title="external_budget full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+} | null
+```
+</Accordion>
+
+<Accordion title="internal_budget full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  type: string & (team | user),
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`projectGroups.delete`
+
+Delete a group. Needs `id`, `delete_strategy`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.projectGroups.delete({ id: '01866e6f-f264-7fe5-8b7c-a3f739fa292c', delete_strategy: 'ungroup_tasks_and_materials' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `delete_strategy` | `ungroup_tasks_and_materials \| delete_tasks_and_materials \| delete_tasks_materials_and_unbilled_timetrackings` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## duplicate
+
+`projectGroups.duplicate`
+
+Duplicate a group and its entities, without any time trackings. Needs `origin_id`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.projectGroups.duplicate({ origin_id: '0186a6b5-2fdc-749a-983a-c4a1303546d7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin_id` | `string` | Yes | The id of the group that is being duplicated |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`projectGroups.get`
+
+Returns all the information for one group. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.projectGroups.get({ id: 'cfe2666c-b0f4-4e85-8d6f-9e1284706d0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    project?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    title?: string | null,
+    description?: string | null | null,
+    color?: string & any | null,
+    billing_method?: string | null,
+    billing_status?: string & any | null,
+    amount_billed?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    fixed_amount_billed?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    external_budget?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    external_budget_spent?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    internal_budget?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    fixed_price?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    calculated_price?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    cost?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    margin?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    margin_percentage?: number | null | null,
+    assignees?: {
+      assignee?: {
+        type?: string & string | null,
+        id?: string | null
+      } | null,
+      assign_type?: string | null
+    }[] | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    time_estimated?: {
+      value?: number | null,
+      unit?: string & string | null
+    } | null | null,
+    time_tracked?: {
+      value?: number | null,
+      unit?: string & string | null
+    } | null | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projectGroups.list`
+
+Lists all the groups that match the optional filters provided. Takes `filter`, `page`. Filters: `ids`, `project_id`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.projectGroups.list({
+	filter: {
+		ids: ['0185a0af-97a6-7f44-8aec-254d8daf72f3', '0185a0c3-b791-7629-8361-d60f3c0d7ce2'],
+		project_id: '01859b27-1525-7372-bd40-26a6363c8bfe',
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  project_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    project?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    title?: string | null,
+    color?: string & any | null,
+    billing_method?: string | null,
+    billing_status?: string & any | null,
+    amount_billed?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    fixed_amount_billed?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    external_budget?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    external_budget_spent?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    internal_budget?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    fixed_price?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    calculated_price?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    cost?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    margin?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    margin_percentage?: number | null | null,
+    assignees?: {
+      assignee?: {
+        type?: string & string | null,
+        id?: string | null
+      } | null,
+      assign_type?: string | null
+    }[] | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    time_estimated?: {
+      value?: number | null,
+      unit?: string & string | null
+    } | null | null,
+    time_tracked?: {
+      value?: number | null,
+      unit?: string & string | null
+    } | null | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unassign
+
+`projectGroups.unassign`
+
+Unassign a user or a team from a group. Needs `id`, `assignee`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.projectGroups.unassign({
+	id: '0184f276-811b-716d-8b79-17628c9573c6',
+	assignee: { type: 'user', id: '66abace2-62af-0836-a927-fe3f44b9b47b' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `assignee` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assignee full type">
+
+```text
+{
+  type: string & (team | user),
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`projectGroups.update`
+
+Update a group. All attributes except for `id` are optional. Providing `null` will clear that value from the project (for properties that are nullable). Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.projectGroups.update({
+	id: 'e8478f2c-05a1-4e69-b3c4-e08507640f01',
+	title: 'My updated group',
+	description: 'I updated this group because I felt like it',
+	color: '#00B2B2',
+	billing_method: { value: 'time_and_materials', update_strategy: 'none' },
+	fixed_price: { amount: 123.3, currency: 'EUR' },
+	external_budget: { amount: 123.3, currency: 'EUR' },
+	internal_budget: { amount: 123.3, currency: 'EUR' },
+	start_date: '2023-01-18',
+	end_date: '2023-03-22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string \| null` | No | If `null`, the description is cleared. |
+| `color` | `(#00B2B2 \| #008A8C \| #992600 \| #ED9E00 \| #D157D3 \| #A400B2 \| #0071F2 \| #004DA6 \| #64788F \| #C0C0C4 \| #82828C \| #1A1C20) & any` | No | — |
+| `billing_method` | `object` | No | — |
+| `fixed_price` | `object \| null` | No | Only allowed if the billing_method is fixed_price, or the group is already fixed_price. |
+| `external_budget` | `object \| null` | No | Also known as "budget". Value set by user to compare with price. Only allowed if the billing_method is time_and_materials, or the group is already time_and_materials. |
+| `internal_budget` | `object \| null` | No | "cost budget". Value set by user to compare with cost. |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing_method full type">
+
+```text
+{
+  value: string & (time_and_materials | fixed_price | parent_fixed_price | non_billable),
+  update_strategy: none | cascade
+}
+```
+</Accordion>
+
+<Accordion title="fixed_price full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+} | null
+```
+</Accordion>
+
+<Accordion title="external_budget full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+} | null
+```
+</Accordion>
+
+<Accordion title="internal_budget full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

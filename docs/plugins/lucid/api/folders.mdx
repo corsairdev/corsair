@@ -1,0 +1,801 @@
+---
+title: "Lucid API: Folders"
+sidebarTitle: "Folders"
+description: "Lucid API reference for Folders: 19 `lucid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lucid API reference](/plugins/lucid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## contents.list
+
+`folders.contents.list`
+
+List Folder Contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.folders.contents.list({ id: 'root' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| root` | Yes | ID of the folder or `root` to retrieve contents of the authenticated user's root directory ("My Documents"). |
+| `filter` | `type=folder` | No | Restricts the listing to one kind of entry. The only supported filter is "type=folder", which returns only folders. If no filter is provided, both folders and documents are returned. The filter is kept in the next page link. |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  name?: string | null,
+  isShortcut?: boolean | null,
+  accountId?: number | null | null,
+  product?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`folders.create`
+
+Create Folder (POST /folders).
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.folders.create({ name: 'Quarterly planning', type: 'folder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the folder being created. |
+| `type` | `folder \| team` | Yes | * folder - Folders can live in other folders, team folders, or the root of a user’s folder manager ("My Documents"). A folder in "My Documents" will have a null parent field. * team - Team folders can never live in another folder and are always located in the "Team Folders" section of a user's folder manager. Team folders will not have a parent field. Learn more |
+| `parent` | `number \| null \| string` | No | Destination folder, repository, or Team to create the new folder in. For repositories, use the repository ID prefixed with `repo_` (e.g., `repo_12345`). For Teams, use the Team ID prefixed with `team_` (e.g., `team_99`), which creates the folder in the root of that Team. For folders, use the numeric folder ID. If it is not provided, the folder will be created in the root of the user's folder manager ("My Documents"). Ignored when `appFolder` is set to `true`. With only app-folder scope, an explicit parent must be inside the authenticated user's app project. |
+| `team` | `string` | No | Deprecated. Team whose root should contain the new folder, as an ID prefixed with `team_`; the legacy numeric team ID is also accepted. Use `parent` with a `team_`-prefixed Team ID instead. Cannot be provided together with a Team `parent`. |
+| `appFolder` | `boolean` | No | When set to `true`, the folder is created inside the OAuth2 client's app project folder, overriding the `parent` field. With only a `document.app.folder` scope, omit this field or set it to `false` and supply a parent inside the app project to create a nested folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique ID of the folder |
+| `type` | `string \| null` | No | * folder - Folders can live in other folders, team folders, or the root of a user’s folder manager ("My Documents"). A folder in "My Documents" will have a null parent field. * team - Team folders can never live in another folder and are always located in the "Team Folders" section of a user's folder manager. Team folders will not have a parent field. Learn more |
+| `name` | `string \| null` | No | Name of the folder |
+| `parent` | `number \| null \| string \| null` | No | Where the folder lives: the numeric ID of the parent folder, or the `team_`-prefixed ID of the Team whose root contains it. Null for a folder at the root of the user's folder manager ("My Documents"). |
+| `created` | `string \| null` | No | Date and time of when the folder was created |
+| `trashed` | `string \| null \| null` | No | Date and time of when the folder was trashed. Null when the folder is not trashed. |
+| `attributes` | `object[] \| null` | No | An array of attributes assigned to the folder. Can be null or empty. |
+| `repository` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name?: string | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  repositoryId?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`folders.get`
+
+Get Folder (GET /folders/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.folders.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique ID of the folder |
+| `type` | `string \| null` | No | * folder - Folders can live in other folders, team folders, or the root of a user’s folder manager ("My Documents"). A folder in "My Documents" will have a null parent field. * team - Team folders can never live in another folder and are always located in the "Team Folders" section of a user's folder manager. Team folders will not have a parent field. Learn more |
+| `name` | `string \| null` | No | Name of the folder |
+| `parent` | `number \| null \| string \| null` | No | Where the folder lives: the numeric ID of the parent folder, or the `team_`-prefixed ID of the Team whose root contains it. Null for a folder at the root of the user's folder manager ("My Documents"). |
+| `created` | `string \| null` | No | Date and time of when the folder was created |
+| `trashed` | `string \| null \| null` | No | Date and time of when the folder was trashed. Null when the folder is not trashed. |
+| `attributes` | `object[] \| null` | No | An array of attributes assigned to the folder. Can be null or empty. |
+| `repository` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name?: string | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  repositoryId?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`folders.restore`
+
+Restore Folder (POST /folders/&#123;id&#125;/restore).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.folders.restore({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder to be restored from the trash. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## rootContents.list
+
+`folders.rootContents.list`
+
+List Root Folder Contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.folders.rootContents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `type=folder` | No | Restricts the listing to one kind of entry. The only supported filter is "type=folder", which returns only folders. If no filter is provided, both folders and documents are returned. The filter is kept in the next page link. |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  name?: string | null,
+  isShortcut?: boolean | null,
+  accountId?: number | null | null,
+  product?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`folders.search`
+
+Search Folders (POST /folders/search).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.folders.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestAs` | `string` | No | If the requesting user is an account owner or folder admin with the required permissions and they make the request with the value of “admin” as this header and include an admin scope, the request will be made using their admin permissions. Account owners and document admins can access the admin version of folder search. |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `type` | `folder \| team` | No | * folder - Folders can live in other folders, team folders, or the root of a user’s folder manager ("My Documents"). A folder in "My Documents" will have a null parent field. * team - Team folders can never live in another folder and are always located in the "Team Folders" section of a user's folder manager. Team folders will not have a parent field. Learn more |
+| `userIds` | `number[]` | No | If provided, limit the search to folders that at least one specified user can access. Without a list, the system searches the entire account (admin-level) or only folders the authenticated user can access (user-level). |
+| `ownedByUsers` | `boolean` | No | When true, search results will only include folders owned by users specified by userIds. Ignored if no userIds are provided. |
+| `keywords` | `string` | No | Keywords to search against folder content and titles. This field is truncated to 400 characters. When provided, results will be sorted by relevance to keyword search. |
+| `appFolder` | `boolean` | No | When set to `true`, restricts search results to folders within the OAuth2 client's app project folder. Required when using a `document.app.folder` scope without a `folder:readonly` scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null,
+  parent?: number | null | null,
+  created?: string | null,
+  trashed?: string | null | null,
+  attributes?: {
+    name?: string | null,
+    value?: any | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sharesGroups.delete
+
+`folders.sharesGroups.delete`
+
+Delete Folder Group Collaborator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lucid.api.folders.sharesGroups.delete({ id: 1, groupId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Folder ID. |
+| `groupId` | `number` | Yes | Group ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## sharesGroups.get
+
+`folders.sharesGroups.get`
+
+Get Folder Group Collaborator.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.folders.sharesGroups.get({ id: 1, groupId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Folder ID. |
+| `groupId` | `number` | Yes | Group ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| null` | No | Folder ID |
+| `groupId` | `number \| null` | No | Group ID |
+| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
+| `created` | `string \| null` | No | Date and time when the collaboration was created |
+
+
+
+---
+
+## sharesGroups.list
+
+`folders.sharesGroups.list`
+
+List Folder Group Collaborators.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.folders.sharesGroups.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Folder ID. |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  folderId?: number | null,
+  groupId?: number | null,
+  role?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sharesGroups.replace
+
+`folders.sharesGroups.replace`
+
+Create/Update Folder Group Collaborator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.folders.sharesGroups.replace({ id: 1, groupId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Folder ID. |
+| `groupId` | `number` | Yes | Group ID. |
+| `role` | `editandshare \| edit \| comment \| view` | No | The Collaborator Role to assign to the group for this folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| null` | No | Folder ID |
+| `groupId` | `number \| null` | No | Group ID |
+| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
+| `created` | `string \| null` | No | Date and time when the collaboration was created |
+
+
+
+---
+
+## sharesTeams.delete
+
+`folders.sharesTeams.delete`
+
+Delete Folder Team Collaborator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lucid.api.folders.sharesTeams.delete({ id: 1, teamId: 'team_99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder. |
+| `teamId` | `string` | Yes | ID of the team to delete collaborator settings for, prefixed with `team_`. The legacy numeric team ID is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## sharesTeams.get
+
+`folders.sharesTeams.get`
+
+Get Folder Team Collaborator.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.folders.sharesTeams.get({ id: 1, teamId: 'team_99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder. |
+| `teamId` | `string` | Yes | ID of the team to retrieve collaborator settings for, prefixed with `team_`. The legacy numeric team ID is also accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| null` | No | Folder ID |
+| `teamId` | `string \| null` | No | Team ID prefixed with `team_`. |
+| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
+| `created` | `string \| null` | No | Date and time when the collaboration was created |
+
+
+
+---
+
+## sharesTeams.replace
+
+`folders.sharesTeams.replace`
+
+Create/Update Folder Team Collaborator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.folders.sharesTeams.replace({ id: 1, teamId: 'team_99' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder. |
+| `teamId` | `string` | Yes | ID of the team whose role is to be created or modified, prefixed with `team_`. The legacy numeric team ID is also accepted. |
+| `role` | `editandshare \| edit \| comment \| view` | No | The Collaborator Role to assign to the team for this folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| null` | No | Folder ID |
+| `teamId` | `string \| null` | No | Team ID prefixed with `team_`. |
+| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
+| `created` | `string \| null` | No | Date and time when the collaboration was created |
+
+
+
+---
+
+## sharesUsers.delete
+
+`folders.sharesUsers.delete`
+
+Delete Folder User Collaborator.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lucid.api.folders.sharesUsers.delete({ id: 1, userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder. |
+| `userId` | `number` | Yes | ID of the user to delete collaborator settings for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## sharesUsers.get
+
+`folders.sharesUsers.get`
+
+Get Folder User Collaborator.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.folders.sharesUsers.get({ id: 1, userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder. |
+| `userId` | `number` | Yes | ID of the user to retrieve collaborator settings for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| null` | No | Folder ID |
+| `userId` | `number \| null` | No | User ID |
+| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
+| `created` | `string \| null` | No | Date and time when the collaboration was created |
+
+
+
+---
+
+## sharesUsers.list
+
+`folders.sharesUsers.list`
+
+List Folder User Collaborators.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.folders.sharesUsers.list({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder. |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  folderId?: number | null,
+  userId?: number | null,
+  role?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sharesUsers.replace
+
+`folders.sharesUsers.replace`
+
+Create/Update Folder User Collaborator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.folders.sharesUsers.replace({ id: 1, userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder. |
+| `userId` | `number` | Yes | ID of the user whose role to create or modify. |
+| `role` | `editandshare \| edit \| comment \| view` | No | The Collaborator Role to assign to the user for this folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number \| null` | No | Folder ID |
+| `userId` | `number \| null` | No | User ID |
+| `role` | `string \| null` | No | The Collaborator Role on the document or folder |
+| `created` | `string \| null` | No | Date and time when the collaboration was created |
+
+
+
+---
+
+## trash
+
+`folders.trash`
+
+Trash Folder (POST /folders/&#123;id&#125;/trash).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.folders.trash({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder to be moved to the trash. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`folders.update`
+
+Update Folder (PATCH /folders/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.folders.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the folder to be updated. |
+| `name` | `string` | No | New name for the folder being updated. |
+| `parent` | `number \| null \| string` | No | New parent for the folder being updated. Causes the folder to be moved into another folder if a numeric folder ID is provided, into the root of a Team if a `team_`-prefixed Team ID is provided, or into the user's root folder ("My Documents") if `null` is provided. If the parent field is not included in the request, the folder will not be moved. Cannot be provided for Team Folders. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique ID of the folder |
+| `type` | `string \| null` | No | * folder - Folders can live in other folders, team folders, or the root of a user’s folder manager ("My Documents"). A folder in "My Documents" will have a null parent field. * team - Team folders can never live in another folder and are always located in the "Team Folders" section of a user's folder manager. Team folders will not have a parent field. Learn more |
+| `name` | `string \| null` | No | Name of the folder |
+| `parent` | `number \| null \| string \| null` | No | Where the folder lives: the numeric ID of the parent folder, or the `team_`-prefixed ID of the Team whose root contains it. Null for a folder at the root of the user's folder manager ("My Documents"). |
+| `created` | `string \| null` | No | Date and time of when the folder was created |
+| `trashed` | `string \| null \| null` | No | Date and time of when the folder was trashed. Null when the folder is not trashed. |
+| `attributes` | `object[] \| null` | No | An array of attributes assigned to the folder. Can be null or empty. |
+| `repository` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name?: string | null,
+  value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  repositoryId?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

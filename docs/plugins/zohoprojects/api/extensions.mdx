@@ -1,0 +1,340 @@
+---
+title: "Zoho Projects API: Extensions"
+sidebarTitle: "Extensions"
+description: "Zoho Projects API reference for Extensions: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`extensions.get`
+
+Retrieve the details of a specific extension by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.extensions.get({ portal_id: '123456789', extension_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `extension_id` | `string` | Yes | Identifier of an extension. Obtained from the [Get Extension Details API](extensions#extensions-get_extension_details) - the "id" field in the response corresponds to extension_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `is_private` | `boolean \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `app_uuid` | `string \| null` | No | — |
+| `connections_available` | `boolean \| null` | No | — |
+| `params_available` | `boolean \| null` | No | — |
+| `triggers` | `object \| null` | No | — |
+| `functions` | `object \| null` | No | — |
+| `widgets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="functions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  original_name?: string | null,
+  location_name?: string | null,
+  location_display_name?: string | null,
+  is_enabled?: boolean | null,
+  all_projects?: boolean | null,
+  all_modules?: boolean | null,
+  all_profiles?: boolean | null,
+  all_users?: boolean | null,
+  projects?: string[] | null,
+  modules?: string[] | null,
+  profiles?: string[] | null,
+  users?: string[] | null,
+  allowed_modules?: string[] | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## installExtension
+
+`extensions.installExtension`
+
+Install an extension in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.extensions.installExtension({
+	portal_id: '123456789',
+	version: 'Zylker Orders',
+	app_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	widgets: [{ name: 'Zylker Inventory', is_enabled: true, location_name: 'Zylker Orders' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `version` | `string` | Yes | The version of the extension to install. |
+| `app_uuid` | `string` | Yes | The UUID of the extension. |
+| `widgets` | `object[]` | Yes | Array of widget configuration objects for the extension. |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  name: string,
+  is_enabled: boolean,
+  location_name: string,
+  modules?: string[],
+  projects?: string[],
+  users?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `is_private` | `boolean \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `app_uuid` | `string \| null` | No | — |
+| `connections_available` | `boolean \| null` | No | — |
+| `params_available` | `boolean \| null` | No | — |
+| `widgets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  location_name?: string | null,
+  is_enabled?: boolean | null,
+  all_projects?: boolean | null,
+  all_modules?: boolean | null,
+  all_profiles?: boolean | null,
+  all_users?: boolean | null,
+  modules?: string[] | null,
+  projects?: string[] | null,
+  users?: string[] | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uninstallExtension
+
+`extensions.uninstallExtension`
+
+Uninstall an extension from the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.extensions.uninstallExtension({ portal_id: '123456789', extension_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `extension_id` | `string` | Yes | Identifier of an extension. Obtained from the [Get Extension Details API](extensions#extensions-get_extension_details) - the "id" field in the response corresponds to extension_id. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`extensions.update`
+
+Update the details of an extension widget such as name, visibility, modules, projects, profiles, and users.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.extensions.update({ portal_id: '123456789', widget_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `widget_id` | `string` | Yes | Identifier of a widget. Obtained from the [Get Extension Details API](extensions#extensions-get_extension_details) - the "id" field in the widgets array corresponds to widget_id. |
+| `name` | `string` | No | The display name of the widget. |
+| `is_enabled` | `boolean` | No | Enable or disable the widget. |
+| `all_projects` | `boolean` | No | Set to true to make the widget visible in all projects. |
+| `projects` | `string[]` | No | Array of project IDs to restrict visibility. |
+| `all_modules` | `boolean` | No | Set to true to make the widget visible in all modules. |
+| `modules` | `string[]` | No | Array of module IDs to restrict visibility.&lt;/br&gt;Use the GET /extensions/&#123;id&#125; API to get the &lt;code&gt;allowed_modules&lt;/code&gt; for valid module values. |
+| `all_profiles` | `boolean` | No | Set to true to enable the widget for all profiles. |
+| `profiles` | `string[]` | No | Array of profile IDs to restrict access. |
+| `all_users` | `boolean` | No | Set to true to enable the widget for all users. |
+| `users` | `string[]` | No | Array of user IDs (zpuid) to restrict access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `is_private` | `boolean \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `app_uuid` | `string \| null` | No | — |
+| `widgets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  location_name?: string | null,
+  is_enabled?: boolean | null,
+  all_projects?: boolean | null,
+  all_modules?: boolean | null,
+  all_profiles?: boolean | null,
+  all_users?: boolean | null,
+  projects?: string[] | null,
+  modules?: string[] | null,
+  profiles?: string[] | null,
+  users?: string[] | null,
+  project_name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVersion
+
+`extensions.updateVersion`
+
+Update the extension to the latest available version.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.extensions.updateVersion({ portal_id: '123456789', extension_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `extension_id` | `string` | Yes | Identifier of an extension. Obtained from the [Get Extension Details API](extensions#extensions-get_extension_details) - the "id" field in the response corresponds to extension_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `app_uuid` | `string \| null` | No | — |
+| `widgets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  location_name?: string | null,
+  is_enabled?: boolean | null,
+  all_projects?: boolean | null,
+  all_modules?: boolean | null,
+  all_profiles?: boolean | null,
+  all_users?: boolean | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

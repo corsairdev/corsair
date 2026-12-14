@@ -1,0 +1,751 @@
+---
+title: "WorkOS API: Vault"
+sidebarTitle: "Vault"
+description: "WorkOS API reference for Vault: 16 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## keys.delete
+
+`vault.keys.delete`
+
+Delete a key (DELETE /vault/v1/keys/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.vault.keys.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_deletion` | `string \| null` | No | Timestamp after which the key material is destroyed. This can be more than 7 days away. |
+| `success` | `boolean \| null` | No | Whether the deletion was scheduled. |
+
+
+
+---
+
+## keys.get
+
+`vault.keys.get`
+
+Get a key (GET /vault/v1/keys/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.keys.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, string> \| null` | No | The key context the key was created for. |
+| `created_at` | `string \| null` | No | Timestamp when the key was created. |
+| `description` | `string \| null \| null` | No | Description of the key, or `null` if it has none. |
+| `id` | `string \| null` | No | Unique identifier of the key. |
+| `key_rotation` | `object \| null` | No | Automatic rotation settings of a key. |
+| `provider` | `string \| null` | No | Where the key is held. `wos_vault` is a key managed by WorkOS Vault; `aws_kms` is an externally managed (BYOK) key in AWS KMS. |
+| `ready` | `boolean \| null` | No | Whether the key can currently be used to encrypt and decrypt data keys. |
+| `rotations` | `string[] \| null \| null` | No | Timestamps of the key's past rotations. |
+| `scheduled_deletion` | `string \| null \| null` | No | Timestamp after which the key material is destroyed, when the key is scheduled for deletion. |
+| `state` | `string \| null` | No | Current state of the key, such as `enabled`, `disabled`, `pending_deletion` or `pending_replica_deletion`. A key scheduled for deletion is in `pending_deletion` or `pending_replica_deletion`. |
+| `type` | `string \| null \| null` | No | Encryption algorithm of the key. |
+
+<AccordionGroup>
+<Accordion title="key_rotation full type">
+
+```text
+{
+  enabled?: boolean | null,
+  next_rotation?: string | null | null,
+  rotation_period?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## keys.list
+
+`vault.keys.list`
+
+List keys (GET /vault/v1/keys).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.keys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Upper limit on the number of keys to return. |
+| `before` | `string` | No | Cursor for the previous page of results. |
+| `after` | `string` | No | Cursor for the next page of results. |
+| `search` | `string` | No | JSON array of key context filters. Each filter has a `key` of `context_key`, `context_value` or `search` (either one) and a `value` to match, case-insensitively and in part. Values can contain only letters, numbers, `/`, `_` and `-`. Filters with different keys must all match; filters with the same key match if any of them does. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of key summaries. |
+| `list_metadata` | `object \| null` | No | Cursor-based pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  context?: Record<string, string> | null,
+  created_at?: string | null,
+  id?: string | null,
+  provider?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  after?: string | null | null,
+  before?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## keys.rekey
+
+`vault.keys.rekey`
+
+Re-encrypt a data key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.vault.keys.rekey({
+	context: {},
+	encrypted_keys: 'V09TLkVLTS52MQBiZjUxY2NlYy03OGI0LTUyMDAtYjM4My0zNTczMGU3MWVmNjEBATEBJGJmNjVlMzI2LTQzYTAtNGIyMC04OGM0LTA3ZmYzZGU1NDM0YwF0YmY2NWUzMjYtNDNhMC00YjIwLTg4YzQtMDdmZjNkZTU0MzRj',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, string>` | Yes | Map of values used to determine the new encryption key. |
+| `encrypted_keys` | `string` | Yes | Base64-encoded encrypted data key blob to re-encrypt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, string> \| null` | No | Map of values used to determine the encryption key. |
+| `data_key` | `string \| null` | No | Base64-encoded data encryption key. |
+| `encrypted_keys` | `string \| null` | No | Base64-encoded encrypted data key blob. |
+| `id` | `string \| null` | No | Unique identifier for the generated data key. |
+
+
+
+---
+
+## keys.replace
+
+`vault.keys.replace`
+
+Update a key's rotation period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.vault.keys.replace({ id: 'doc_8f2k1x9q', rotation_period: 90 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the key. |
+| `rotation_period` | `number` | Yes | Number of days between automatic rotations, from 90 to 2560. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the rotation period was updated. |
+
+
+
+---
+
+## keysDataKey.create
+
+`vault.keysDataKey.create`
+
+Create a data key (POST /vault/v1/keys/data-key).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.vault.keysDataKey.create({
+	context: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, string>` | Yes | Map of values used to determine the encryption key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, string> \| null` | No | Map of values used to determine the encryption key. |
+| `data_key` | `string \| null` | No | Base64-encoded data encryption key. |
+| `encrypted_keys` | `string \| null` | No | Base64-encoded encrypted data key blob. |
+| `id` | `string \| null` | No | Unique identifier for the generated data key. |
+
+
+
+---
+
+## keysDecrypt.create
+
+`vault.keysDecrypt.create`
+
+Decrypt a data key (POST /vault/v1/keys/decrypt).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.keysDecrypt.create({ keys: 'V09TLkVLTS52MQBiZjUxY2NlYy03OGI0LTUyMDAtYjM4My0zNTczMGU3MWVmNjEBATEBJGJmNjVlMzI2LTQzYTAtNGIyMC04OGM0LTA3ZmYzZGU1NDM0YwF0YmY2NWUzMjYtNDNhMC00YjIwLTg4YzQtMDdmZjNkZTU0MzRj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `string` | Yes | Base64-encoded encrypted data key to decrypt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_key` | `string \| null` | No | Base64-encoded decrypted data key. |
+| `id` | `string \| null` | No | Unique identifier of the decrypted data key. |
+
+
+
+---
+
+## keysMetadata.replace
+
+`vault.keysMetadata.replace`
+
+Get keys by context (PUT /vault/v1/keys/metadata).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.keysMetadata.replace({
+	key_context: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_context` | `Record<string, string>` | Yes | The key context to look up, with at most 10 key-value pairs. Each pair is looked up on its own. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  context?: Record<string, string> | null,
+  created_at?: string | null,
+  description?: string | null | null,
+  id?: string | null,
+  key_rotation?: {
+    enabled?: boolean | null,
+    next_rotation?: string | null | null,
+    rotation_period?: number | null | null
+  } | null | null,
+  provider?: string | null,
+  ready?: boolean | null,
+  rotations?: string[] | null | null,
+  scheduled_deletion?: string | null | null,
+  state?: string | null,
+  type?: string | null | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## kv.create
+
+`vault.kv.create`
+
+Create an object (POST /vault/v1/kv).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.vault.kv.create({
+	key_context: {},
+	name: 'Foo Corporation',
+	value: 's3cr3t-v4lu3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_context` | `Record<string, string>` | Yes | Map of values used to determine the encryption key. |
+| `name` | `string` | Yes | Unique name for the object. |
+| `value` | `string` | Yes | Plaintext data to encrypt and store. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `Record<string, string> \| null` | No | Map of values used to determine the encryption key. |
+| `environment_id` | `string \| null` | No | Environment the object belongs to. |
+| `id` | `string \| null` | No | Unique identifier of the object. |
+| `key_id` | `string \| null` | No | Encryption key identifier. |
+| `updated_at` | `string \| null` | No | Timestamp of the last update. |
+| `updated_by` | `object \| null` | No | The user or API key that performed an action. |
+| `version_id` | `string \| null \| null` | No | Current version identifier of the object. |
+
+<AccordionGroup>
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kv.delete
+
+`vault.kv.delete`
+
+Delete an object (DELETE /vault/v1/kv/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.vault.kv.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the object. |
+| `version_check` | `string` | No | Expected current version for optimistic locking. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the deleted object. |
+| `success` | `boolean \| null` | No | Whether the deletion succeeded. |
+
+
+
+---
+
+## kv.get
+
+`vault.kv.get`
+
+Read an object by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.kv.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the object. |
+| `metadata` | `object \| null` | No | Metadata for a stored encrypted object. |
+| `name` | `string \| null` | No | Unique name of the object. |
+| `value` | `string \| null` | No | Decrypted plaintext value. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  context?: Record<string, string> | null,
+  environment_id?: string | null,
+  id?: string | null,
+  key_id?: string | null,
+  updated_at?: string | null,
+  updated_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  version_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kv.list
+
+`vault.kv.list`
+
+List objects (GET /vault/v1/kv).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.kv.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Upper limit on the number of objects to return. |
+| `before` | `string` | No | Cursor for the previous page of results. |
+| `after` | `string` | No | Cursor for the next page of results. |
+| `order` | `asc \| desc` | No | Sort direction for results. |
+| `search` | `string` | No | Filter results by name or structured search JSON. |
+| `updatedAfter` | `string` | No | ISO 8601 timestamp to filter by last modified time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of object summaries. |
+| `list_metadata` | `object \| null` | No | Cursor-based pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  after?: string | null | null,
+  before?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kv.replace
+
+`vault.kv.replace`
+
+Update an object (PUT /vault/v1/kv/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.vault.kv.replace({ id: 'doc_8f2k1x9q', value: 'upd4t3d-v4lu3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the object. |
+| `value` | `string` | Yes | New plaintext value. |
+| `version_check` | `string \| null` | No | ID of the expected current version for optimistic locking. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the object. |
+| `metadata` | `object \| null` | No | Metadata for a stored encrypted object. |
+| `name` | `string \| null` | No | Unique name of the object. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  context?: Record<string, string> | null,
+  environment_id?: string | null,
+  id?: string | null,
+  key_id?: string | null,
+  updated_at?: string | null,
+  updated_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  version_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kvMetadata.get
+
+`vault.kvMetadata.get`
+
+Describe an object (GET /vault/v1/kv/&#123;id&#125;/metadata).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.kvMetadata.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the object. |
+| `metadata` | `object \| null` | No | Metadata for a stored encrypted object. |
+| `name` | `string \| null` | No | Unique name of the object. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  context?: Record<string, string> | null,
+  environment_id?: string | null,
+  id?: string | null,
+  key_id?: string | null,
+  updated_at?: string | null,
+  updated_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  version_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kvName.get
+
+`vault.kvName.get`
+
+Read an object by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.kvName.get({ name: 'Foo Corporation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique name of the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the object. |
+| `metadata` | `object \| null` | No | Metadata for a stored encrypted object. |
+| `name` | `string \| null` | No | Unique name of the object. |
+| `value` | `string \| null` | No | Decrypted plaintext value. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  context?: Record<string, string> | null,
+  environment_id?: string | null,
+  id?: string | null,
+  key_id?: string | null,
+  updated_at?: string | null,
+  updated_by?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  version_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kvVersions.list
+
+`vault.kvVersions.list`
+
+List object versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.vault.kvVersions.list({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of object versions. |
+| `list_metadata` | `object \| null` | No | Cursor-based pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  current_version?: boolean | null,
+  etag?: string | null,
+  id?: string | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  after?: string | null | null,
+  before?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

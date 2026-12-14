@@ -1,0 +1,1289 @@
+---
+title: "Baserow API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Baserow API reference for Workspaces: 31 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+Creates a new workspace where only the authorized user has access to. No initial data like database applications are added, they have to be created via other endpoints.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Workspace id. |
+| `name` | `any \| null` | No | Workspace name. |
+| `users` | `object[] \| null` | No | List of all workspace users. |
+| `identities` | `any \| null` | No | The identities that can be assigned or mentioned in the workspace. |
+| `identities_count` | `any \| null` | No | The number of identities in the workspace. |
+| `order` | `number \| null` | No | The requesting user's order within the workspace users. |
+| `permissions` | `any \| null` | No | The requesting user's permissions for the workspace. |
+| `unread_notifications_count` | `number \| null` | No | The number of unread notifications for the requesting user. |
+| `generative_ai_models_enabled` | `any \| null` | No | Generative AI models available in this workspace. |
+| `ai_features` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  name?: any | null,
+  email?: any | null,
+  workspace?: number | null,
+  permissions?: string | null,
+  role_uid?: any | null,
+  created_on?: string | null,
+  user_id?: number | null,
+  to_be_deleted?: boolean | null,
+  two_factor_auth?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInitial
+
+`workspaces.createInitial`
+
+Creates an initial workspace. This is typically called after the user signs up and skips the onboarding in the frontend. It contains some example data.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.createInitial({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Workspace id. |
+| `name` | `any \| null` | No | Workspace name. |
+| `users` | `object[] \| null` | No | List of all workspace users. |
+| `identities` | `any \| null` | No | The identities that can be assigned or mentioned in the workspace. |
+| `identities_count` | `any \| null` | No | The number of identities in the workspace. |
+| `order` | `number \| null` | No | The requesting user's order within the workspace users. |
+| `permissions` | `any \| null` | No | The requesting user's permissions for the workspace. |
+| `unread_notifications_count` | `number \| null` | No | The number of unread notifications for the requesting user. |
+| `generative_ai_models_enabled` | `any \| null` | No | Generative AI models available in this workspace. |
+| `ai_features` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  name?: any | null,
+  email?: any | null,
+  workspace?: number | null,
+  permissions?: string | null,
+  role_uid?: any | null,
+  created_on?: string | null,
+  user_id?: number | null,
+  to_be_deleted?: boolean | null,
+  two_factor_auth?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Deletes an existing workspace if the authorized user belongs to the workspace. All the applications, databases, tables etc that were in the workspace are going to be deleted also.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.workspaces.delete({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `workspace_id` | `number \| string` | Yes | Deletes the workspace related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteUser
+
+`workspaces.deleteUser`
+
+Deletes a workspace user if the authorized user has admin rights to the related workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.workspaces.deleteUser({ workspace_user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_user_id` | `number \| string` | Yes | Deletes the workspace user related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportApplicationsAsync
+
+`workspaces.exportApplicationsAsync`
+
+Export workspace or set of applications application if the authorized user is in the application's workspace. All the related children are also going to be exported. For example in case of a database application all the underlying tables, fields, views and rows are going to be exported.Roles are….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.exportApplicationsAsync({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `workspace_id` | `number \| string` | Yes | The id of the workspace that must be exported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the job. |
+| `progress_percentage` | `number \| null` | No | A percentage indicating how far along the job is. 100 means that it's finished. |
+| `state` | `string \| null` | No | Indicates the state of the import job. |
+| `human_readable_error` | `string \| null` | No | A human readable error message indicating what went wrong. |
+| `error_code` | `string \| null` | No | A machine readable error code indicating why the job failed. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `exported_file_name` | `any \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `workspace_id` | `number \| null \| null` | No | The workspace that the applications are going to be exported from. |
+
+
+
+---
+
+## getPermissions
+
+`workspaces.getPermissions`
+
+Returns a the permission data necessary to determine the permissions of a specific user over a specific workspace. See core.handler.CoreHandler.get_permissions() for more details.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.workspaces.getPermissions({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The workspace id we want the permission object for. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  permissions?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## importApplicationsAsync
+
+`workspaces.importApplicationsAsync`
+
+Import a set of applications included in a given resource if the authorized user is in the specified workspace. This endpoint requires a valid resource_id of the uploaded file.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.importApplicationsAsync({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `workspace_id` | `number \| string` | Yes | The id of the workspace where the application will be imported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `any \| null` | No | The type of the job. |
+| `progress_percentage` | `number \| null` | No | A percentage indicating how far along the job is. 100 means that it's finished. |
+| `state` | `string \| null` | No | Indicates the state of the import job. |
+| `human_readable_error` | `string \| null` | No | A human readable error message indicating what went wrong. |
+| `error_code` | `string \| null` | No | A machine readable error code indicating why the job failed. |
+| `created_on` | `string \| null` | No | — |
+| `updated_on` | `string \| null` | No | — |
+| `installed_applications` | `any \| null` | No | — |
+| `workspace_id` | `number \| null` | No | — |
+| `resource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  id?: number | null,
+  name?: any | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importExportResource
+
+`workspaces.importExportResource`
+
+Delete a resource. This endpoint mark as ready for deletion the specified resource. This operation is not undoable. The user must be the owner of the resource to perform this action.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.workspaces.importExportResource({ resource_id: 1, workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `number \| string` | Yes | — |
+| `workspace_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## importResourceUploadFile
+
+`workspaces.importResourceUploadFile`
+
+Uploads an exported workspace or a set of applications if the authorized user is in the workspace. The uploaded file must be a valid ZIP file containing the applications' data for future import.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.importResourceUploadFile({
+	workspace_id: 101,
+	file: { base64: 'UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==', filename: 'baserow-export.zip', contentType: 'application/zip' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `workspace_id` | `number \| string` | Yes | The id of the workspace for which file is uploaded. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `size` | `number \| null` | No | The size of the resource in bytes. |
+
+
+
+---
+
+## invitationLinks.create
+
+`workspaces.invitationLinks.create`
+
+Creates a new permanent invitation link if the authorized user has admin rights to the related workspace. Anyone with the link can join the workspace with the permissions of the link until the link is deleted. Links can't be created while both new signups and signups via workspace invitations….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.invitationLinks.create({ workspace_id: 101, permissions: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Creates an invitation link to the workspace related to the provided value. |
+| `name` | `string` | No | A name that reminds the admins what the link is for. |
+| `permissions` | `string` | Yes | The permissions that people get within the workspace when they join through the link, or on the scope of the link if it has one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `workspace` | `number \| null` | No | The workspace that people join through the link. |
+| `name` | `string \| null` | No | A name that reminds the admins what the link is for. |
+| `slug` | `string \| null` | No | The unique slug of the public link URL. |
+| `permissions` | `any \| null` | No | — |
+| `has_password` | `boolean \| null` | No | Whether people must enter a password before they can use the link. |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## invitationLinks.delete
+
+`workspaces.invitationLinks.delete`
+
+Deletes an invitation link if the authorized user has admin rights to the related workspace. The link can't be used anymore afterwards.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.workspaces.invitationLinks.delete({ invitation_link_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_link_id` | `number \| string` | Yes | Deletes the invitation link related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## invitationLinks.getPublic
+
+`workspaces.invitationLinks.getPublic`
+
+Responds with the workspace and the inviter of the invitation link with the provided slug, so that someone who opens the link knows what they join. For a member whose role the link would raise, it also responds with their current role and the role of the link. A password protected link requires….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.workspaces.invitationLinks.getPublic({ slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Returns the invitation link related to the provided slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | The unique slug of the public link URL. |
+| `invited_by` | `any \| null` | No | — |
+| `workspace` | `any \| null` | No | — |
+| `workspace_id` | `number \| null` | No | — |
+| `scope_type` | `any \| null` | No | The type of the object of the workspace the link gives a role on, or null if the link is for the workspace itself. |
+| `scope_id` | `number \| null` | No | The id of the object the link gives a role on. |
+| `scope_name` | `any \| null` | No | The name of the object the link gives a role on. |
+| `role_upgrade` | `object \| null` | No | Set when the user who opens the link is a member of the workspace and joining through the link would raise their role, on the object of the link if it has one. |
+| `adds_member` | `boolean \| null` | No | Set when the user who opens the link is a member of the workspace and joining through the link would add them to the object of the link, like a team. |
+
+<AccordionGroup>
+<Accordion title="role_upgrade full type">
+
+```text
+{
+  current_permissions?: string | null,
+  permissions?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitationLinks.join
+
+`workspaces.invitationLinks.join`
+
+Adds the authorized user to the workspace of the invitation link with the permissions of the link. Someone who is already a member gets the permissions of the link when they are higher than their own, and otherwise keeps their current permissions. A link that adds members to an object, like a….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.invitationLinks.join({ slug: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Joins the workspace of the invitation link related to the provided slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Workspace id. |
+| `name` | `any \| null` | No | Workspace name. |
+| `users` | `object[] \| null` | No | List of all workspace users. |
+| `identities` | `any \| null` | No | The identities that can be assigned or mentioned in the workspace. |
+| `identities_count` | `any \| null` | No | The number of identities in the workspace. |
+| `order` | `number \| null` | No | The requesting user's order within the workspace users. |
+| `permissions` | `any \| null` | No | The requesting user's permissions for the workspace. |
+| `unread_notifications_count` | `number \| null` | No | The number of unread notifications for the requesting user. |
+| `generative_ai_models_enabled` | `any \| null` | No | Generative AI models available in this workspace. |
+| `ai_features` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  name?: any | null,
+  email?: any | null,
+  workspace?: number | null,
+  permissions?: string | null,
+  role_uid?: any | null,
+  created_on?: string | null,
+  user_id?: number | null,
+  to_be_deleted?: boolean | null,
+  two_factor_auth?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitationLinks.list
+
+`workspaces.invitationLinks.list`
+
+Lists all the invitation links of the workspace related to the provided workspace_id parameter if the authorized user has admin rights to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.workspaces.invitationLinks.list({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Returns only the invitation links of the workspace related to the provided value. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  workspace?: number | null,
+  name?: string | null,
+  slug?: string | null,
+  permissions?: any | null,
+  has_password?: boolean | null,
+  created_on?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## invitationLinks.tokenAuth
+
+`workspaces.invitationLinks.tokenAuth`
+
+Returns a never-expiring token for the password protected invitation link if the password matches the one set by the admins. The token must be sent in the Baserow-Invitation-Link-Authorization header, as JWT &lt;token&gt;, to see or join the link, and as workspace_invitation_link_token to sign up….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.invitationLinks.tokenAuth({ slug: 'example', password: 'example-password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | The slug of the password protected invitation link. |
+| `password` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string \| null` | No | The token to send in the `Baserow-Invitation-Link-Authorization` header, as `JWT <token>`, and as `workspace_invitation_link_token` when signing up through the link. |
+
+
+
+---
+
+## invitationLinks.update
+
+`workspaces.invitationLinks.update`
+
+Updates the name of the invitation link, the permissions people get when joining through it or its password if the authorized user has admin rights to the related workspace. People who already joined keep their permissions. Changing the password invalidates the access tokens handed out for the….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.invitationLinks.update({ invitation_link_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_link_id` | `number \| string` | Yes | Updates the invitation link related to the provided value. |
+| `name` | `string` | No | A name that reminds the admins what the link is for. |
+| `permissions` | `string` | No | The permissions that people get within the workspace when they join through the link, or on the scope of the link if it has one. |
+| `password` | `string \| string` | No | The password people must enter before they can use the link, or an empty string to remove it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `workspace` | `number \| null` | No | The workspace that people join through the link. |
+| `name` | `string \| null` | No | A name that reminds the admins what the link is for. |
+| `slug` | `string \| null` | No | The unique slug of the public link URL. |
+| `permissions` | `any \| null` | No | — |
+| `has_password` | `boolean \| null` | No | Whether people must enter a password before they can use the link. |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## invitations.accept
+
+`workspaces.invitations.accept`
+
+Accepts a workspace invitation with the given id if the email address of the user matches that of the invitation. The token from the invitation email must be provided unless the email address of the user is verified.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.invitations.accept({ workspace_invitation_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_invitation_id` | `number \| string` | Yes | Accepts the workspace invitation related to the provided value. |
+| `token` | `string` | No | The token from the invitation email. Required when the email address of the user is not verified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Workspace id. |
+| `name` | `any \| null` | No | Workspace name. |
+| `users` | `object[] \| null` | No | List of all workspace users. |
+| `identities` | `any \| null` | No | The identities that can be assigned or mentioned in the workspace. |
+| `identities_count` | `any \| null` | No | The number of identities in the workspace. |
+| `order` | `number \| null` | No | The requesting user's order within the workspace users. |
+| `permissions` | `any \| null` | No | The requesting user's permissions for the workspace. |
+| `unread_notifications_count` | `number \| null` | No | The number of unread notifications for the requesting user. |
+| `generative_ai_models_enabled` | `any \| null` | No | Generative AI models available in this workspace. |
+| `ai_features` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  name?: any | null,
+  email?: any | null,
+  workspace?: number | null,
+  permissions?: string | null,
+  role_uid?: any | null,
+  created_on?: string | null,
+  user_id?: number | null,
+  to_be_deleted?: boolean | null,
+  two_factor_auth?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitations.create
+
+`workspaces.invitations.create`
+
+Creates a new workspace invitations for an email address if the authorized user has admin rights to the related workspace. An email containing a sign up link will be send to the user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baserow.api.workspaces.invitations.create({ workspace_id: 101, email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Creates a workspace invitation to the workspace related to the provided value. |
+| `email` | `string` | Yes | The email address of the user that the invitation is meant for. Only a user with that email address can accept it. |
+| `permissions` | `string` | No | The permissions that the user is going to get within the workspace after accepting the invitation. |
+| `captcha_token` | `string` | No | The captcha response token, required when captcha is enabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `workspace` | `number \| null` | No | The workspace that the user will get access to once the invitation is accepted. |
+| `email` | `string \| null` | No | The email address of the user that the invitation is meant for. Only a user with that email address can accept it. |
+| `permissions` | `string \| null` | No | The permissions that the user is going to get within the workspace after accepting the invitation. |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## invitations.delete
+
+`workspaces.invitations.delete`
+
+Deletes a workspace invitation if the authorized user has admin rights to the related workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.workspaces.invitations.delete({ workspace_invitation_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_invitation_id` | `number \| string` | Yes | Deletes the workspace invitation related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## invitations.get
+
+`workspaces.invitations.get`
+
+Returns the requested workspace invitation if the authorized user has admin right to the related workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.workspaces.invitations.get({ workspace_invitation_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_invitation_id` | `number \| string` | Yes | Returns the workspace invitation related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `workspace` | `number \| null` | No | The workspace that the user will get access to once the invitation is accepted. |
+| `email` | `string \| null` | No | The email address of the user that the invitation is meant for. Only a user with that email address can accept it. |
+| `permissions` | `string \| null` | No | The permissions that the user is going to get within the workspace after accepting the invitation. |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## invitations.getToken
+
+`workspaces.invitations.getToken`
+
+Responds with the serialized workspace invitation if an invitation with the provided token is found.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.workspaces.invitations.getToken({ token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Returns the workspace invitation related to the provided token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `invited_by` | `any \| null` | No | — |
+| `workspace` | `any \| null` | No | — |
+| `workspace_id` | `number \| null` | No | — |
+| `email` | `string \| null` | No | The email address of the user that the invitation is meant for. Only a user with that email address can accept it. |
+| `created_on` | `string \| null` | No | — |
+| `email_exists` | `boolean \| null` | No | — |
+
+
+
+---
+
+## invitations.list
+
+`workspaces.invitations.list`
+
+Lists all the workspace invitations of the workspace related to the provided workspace_id parameter if the authorized user has admin rights to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.workspaces.invitations.list({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Returns only invitations that are in the workspace related to the provided value. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  workspace?: number | null,
+  email?: string | null,
+  permissions?: string | null,
+  created_on?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## invitations.reject
+
+`workspaces.invitations.reject`
+
+Rejects a workspace invitation with the given id if the email address of the user matches that of the invitation.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.invitations.reject({ workspace_invitation_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_invitation_id` | `number \| string` | Yes | Rejects the workspace invitation related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## invitations.update
+
+`workspaces.invitations.update`
+
+Updates the existing workspace invitation related to the provided workspace_invitation_id param if the authorized user has admin rights to the related workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.invitations.update({ workspace_invitation_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_invitation_id` | `number \| string` | Yes | Updates the workspace invitation related to the provided value. |
+| `permissions` | `string` | No | The permissions that the user is going to get within the workspace after accepting the invitation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `workspace` | `number \| null` | No | The workspace that the user will get access to once the invitation is accepted. |
+| `email` | `string \| null` | No | The email address of the user that the invitation is meant for. Only a user with that email address can accept it. |
+| `permissions` | `string \| null` | No | The permissions that the user is going to get within the workspace after accepting the invitation. |
+| `created_on` | `string \| null` | No | — |
+
+
+
+---
+
+## leave
+
+`workspaces.leave`
+
+Makes the authenticated user leave the workspace related to the provided workspace_id if the user is in that workspace. If the user is the last admin in the workspace, they will not be able to leave it. There must always be one admin in the workspace, otherwise it will be left without control.….
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.workspaces.leave({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Leaves the workspace related to the value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+Lists all the workspaces of the authorized user. A workspace can contain multiple applications like a database. Multiple users can have access to a workspace. For example each company could have their own workspace containing databases related to that company. The order of the workspaces are….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.workspaces.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: any | null,
+  users?: {
+    id?: number | null,
+    name?: any | null,
+    email?: any | null,
+    workspace?: number | null,
+    permissions?: string | null,
+    role_uid?: any | null,
+    created_on?: string | null,
+    user_id?: number | null,
+    to_be_deleted?: boolean | null,
+    two_factor_auth?: any | null
+  }[] | null,
+  identities?: any | null,
+  identities_count?: any | null,
+  order?: number | null,
+  permissions?: any | null,
+  unread_notifications_count?: number | null,
+  generative_ai_models_enabled?: any | null,
+  ai_features?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listExports
+
+`workspaces.listExports`
+
+Lists exports that were created for given workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.workspaces.listExports({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `workspace_id` | `number \| string` | Yes | The id of the workspace that is being exported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  type?: any | null,
+  progress_percentage?: number | null,
+  state?: string | null,
+  human_readable_error?: string | null,
+  error_code?: string | null,
+  created_on?: string | null,
+  updated_on?: string | null,
+  exported_file_name?: any | null,
+  url?: string | null,
+  workspace_id?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`workspaces.listUsers`
+
+Lists all the users that are in a workspace if the authorized user has admin permissions to the related workspace. To add a user to a workspace an invitation must be sent first.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.workspaces.listUsers({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search for workspace users by username, or email. |
+| `sorts` | `string` | No | Sort workspace users by name, email or role. |
+| `workspace_id` | `number \| string` | Yes | Lists workspace users related to the provided workspace value. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: any | null,
+  email?: any | null,
+  workspace?: number | null,
+  permissions?: string | null,
+  role_uid?: string | null | null,
+  created_on?: string | null,
+  user_id?: number | null,
+  to_be_deleted?: boolean | null,
+  two_factor_auth?: any | null,
+  teams?: {
+    id?: number | null,
+    name?: any | null
+  }[] | null,
+  highest_role_uid?: string | null | null,
+  role_assignment_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## order
+
+`workspaces.order`
+
+Changes the order of the provided workspace ids to the matching position that the id has in the list. If the authorized user does not belong to the workspace it will be ignored. The order will be custom for each user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.order({
+	workspaces: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `workspaces` | `number[]` | Yes | Workspace ids in the desired order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Updates the existing workspace related to the provided workspace_id parameter if the authorized user belongs to the workspace. It is not yet possible to add additional users to a workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.update({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `clientUndoRedoActionGroupId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular action group.Then calling the undo/redo endpoint with the same ClientSessionId header, all the actions belonging to the same action group can be undone/redone together in a single API call. |
+| `workspace_id` | `number \| string` | Yes | Updates the workspace related to the provided value. |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `generative_ai_models_enabled` | `any \| null` | No | — |
+
+
+
+---
+
+## updateUser
+
+`workspaces.updateUser`
+
+Updates the existing workspace user related to the provided workspace_user_id param if the authorized user has admin rights to the related workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.workspaces.updateUser({ workspace_user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_user_id` | `number \| string` | Yes | Updates the workspace user related to the provided value. |
+| `permissions` | `string` | No | The permissions that the user has within the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `any \| null` | No | User defined name. |
+| `email` | `any \| null` | No | User email. |
+| `workspace` | `number \| null` | No | The workspace that the user has access to. |
+| `permissions` | `string \| null` | No | The permissions that the user has within the workspace. |
+| `role_uid` | `any \| null` | No | The resolved workspace role UID; permissions retains its stored value. |
+| `created_on` | `string \| null` | No | — |
+| `user_id` | `number \| null` | No | The user that has access to the workspace. |
+| `to_be_deleted` | `boolean \| null` | No | True if user account is pending deletion. |
+| `two_factor_auth` | `any \| null` | No | — |
+
+
+
+---
+

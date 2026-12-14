@@ -1,0 +1,297 @@
+---
+title: "Clio API: Conversation Messages"
+sidebarTitle: "Conversation Messages"
+description: "Clio API reference for Conversation Messages: 3 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conversationMessages.create`
+
+Create a new ConversationMessage. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, date, body, created_at, updated_at, sender, document, conversation, receivers. Needs approval: it can email or notify people (receivers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.conversationMessages.create({
+	data: {
+		body: 'Conversation message body',
+		subject: 'Conversation message subject',
+		receivers: [{ id: 1, type: 'Contact' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachment?: {
+    document_id?: number,
+    document_version_id?: number
+  },
+  body: string,
+  conversation?: {
+    id?: number
+  },
+  matter?: {
+    id?: number
+  },
+  receivers: {
+    id: number,
+    type: Contact | User
+  }[],
+  subject: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  date?: string | number | null,
+  body?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  sender?: {
+  } | null,
+  document?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    received_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    content_type?: string | number | null
+  } | null,
+  conversation?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    archived?: boolean | null,
+    read_only?: boolean | null,
+    current_user_is_member?: boolean | null,
+    subject?: string | number | null,
+    message_count?: number | string | null,
+    time_entries_count?: number | string | null,
+    read?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  receivers?: {
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversationMessages.get`
+
+Return the data for a single ConversationMessage. Clio returns only `id` and `etag` unless `fields` names more: id, etag, date, body, created_at, updated_at, sender, document, conversation, receivers.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.conversationMessages.get({ id: 398273, fields: 'id,date,body,created_at' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the ConversationMessage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  date?: string | number | null,
+  body?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  sender?: {
+  } | null,
+  document?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    received_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    content_type?: string | number | null
+  } | null,
+  conversation?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    archived?: boolean | null,
+    read_only?: boolean | null,
+    current_user_is_member?: boolean | null,
+    subject?: string | number | null,
+    message_count?: number | string | null,
+    time_entries_count?: number | string | null,
+    read?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  receivers?: {
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversationMessages.list`
+
+Return the data for all ConversationMessages. Clio returns only `id` and `etag` unless `fields` names more: id, etag, date, body, created_at, updated_at, sender, document, conversation, receivers.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.conversationMessages.list({ conversation_id: 147154, fields: 'id,date,body,created_at' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number` | Yes | The unique identifier for a single Conversation. Use the keyword `null` to match those without a ConversationMessage. The list will be filtered to include only the ConversationMessage records with the matching property. |
+| `created_since` | `string` | No | Filter ConversationMessage records to those having the `created_at` field on the related Conversation after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter ConversationMessage records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of ConversationMessage records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `order` | `id(asc) \| id(desc)` | No | Orders the ConversationMessage records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `query` | `string` | No | Wildcard search for `body` matching a given string. |
+| `updated_since` | `string` | No | Filter ConversationMessage records to those having the `updated_at` field on the related Conversation after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | ConversationMessage List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  date?: string | number | null,
+  body?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  sender?: {
+  } | null,
+  document?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    received_at?: string | number | null,
+    filename?: string | number | null,
+    size?: number | string | null,
+    content_type?: string | number | null
+  } | null,
+  conversation?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    archived?: boolean | null,
+    read_only?: boolean | null,
+    current_user_is_member?: boolean | null,
+    subject?: string | number | null,
+    message_count?: number | string | null,
+    time_entries_count?: number | string | null,
+    read?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  receivers?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

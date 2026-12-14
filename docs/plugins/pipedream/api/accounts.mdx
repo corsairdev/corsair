@@ -1,0 +1,436 @@
+---
+title: "Pipedream API: Accounts"
+sidebarTitle: "Accounts"
+description: "Pipedream API reference for Accounts: 6 `pipedream.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pipedream API reference](/plugins/pipedream/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accounts.create`
+
+Connect a new account for an external user in the project. Needs approval: Stores an app account's credentials (cfmap_json) for the external user, so the project can act on that account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedream.api.accounts.create({
+	project_id: 'proj_BgsRyvp',
+	app_slug: 'google_sheets',
+	cfmap_json: '{"api_key":"sk-sheets-test","base_url":"https://sheets.acme.com"}',
+	connect_token: 'ctok_b83d9e7f2c4a1d6e5f8a0b3c9d2e7f1a',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `external_user_id` | `string` | No | — |
+| `oauth_app_id` | `string` | No | The OAuth app ID to filter by, if applicable |
+| `app_slug` | `string` | Yes | The app slug for the account |
+| `cfmap_json` | `string` | Yes | JSON string containing the custom fields mapping |
+| `connect_token` | `string` | Yes | The connect token for authentication |
+| `name` | `string` | No | Optional name for the account |
+| `account_id` | `string` | No | An existing account ID to reconnect. When provided, the account's credentials are updated instead of creating a new account. Must belong to the same external user and project environment as the connect token, and match the app identified by app_slug. |
+| `app_override_id` | `string` | No | An app override ID. The account is linked to the override and the override's pre-defined custom field values are merged over cfmap_json; with account_id, the account is re-linked to this override. Must belong to the app identified by app_slug, and must not select an OAuth client — overrides that do can only connect through the OAuth flow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the account. |
+| `name` | `string \| null` | No | The custom name of the account if set. |
+| `external_id` | `string \| null` | No | The external ID associated with the account. |
+| `healthy` | `boolean \| null` | No | Indicates if the account is healthy. Pipedream will periodically retry token refresh and test requests for unhealthy accounts |
+| `dead` | `boolean \| null` | No | Indicates if the account is no longer active |
+| `app` | `object \| null` | No | Response object for a Pipedream app's metadata |
+| `created_at` | `string \| null` | No | The date and time the account was created, an ISO 8601 formatted string |
+| `updated_at` | `string \| null` | No | The date and time the account was last updated, an ISO 8601 formatted string |
+| `authorized_scopes` | `string[] \| null` | No | The OAuth scopes effectively granted to this account. Empty for non-OAuth apps. |
+| `credentials` | `object \| null` | No | The credentials associated with the account, if the `include_credentials` parameter was set to true in the request (only applicable for BYOA apps). In addition to the well-known OAuth fields listed below, this object may contain app-specific custom fields (e.g. `base_url`). |
+| `expires_at` | `string \| null` | No | The date and time the account's credentials expiration, an ISO 8601 formatted string |
+| `error` | `string \| null` | No | The error message if the account is unhealthy or dead, null otherwise |
+| `last_refreshed_at` | `string \| null` | No | The date and time the account was last refreshed, an ISO 8601 formatted string |
+| `next_refresh_at` | `string \| null` | No | The date and time the account will next be refreshed, an ISO 8601 formatted string |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | null,
+  name_slug?: string | null,
+  name?: string | null,
+  auth_type?: string | null,
+  description?: string | null,
+  img_src?: string | null,
+  custom_fields_json?: string | null,
+  categories?: string[] | null,
+  featured_weight?: number | null,
+  scope_profiles?: {
+    name?: string | null,
+    scopes?: string[] | null
+  }[] | null,
+  oauth_app_id?: string | null,
+  scopes?: string[] | null,
+  additional_scopes?: string[] | null,
+  scope_labels?: {
+    scopes?: string | null,
+    additional_scopes?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials full type">
+
+```text
+{
+  oauth_client_id?: string | null,
+  oauth_access_token?: string | null,
+  oauth_refresh_token?: string | null,
+  oauth_uid?: string | null,
+  oauth_signer_uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Remove a connected account and its associated credentials. Needs approval: Deletes the connected account and its stored credentials; the user must connect it again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipedream.api.accounts.delete({ project_id: 'proj_BgsRyvp', account_id: 'apn_kVh9AoD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pipedream accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteByApp
+
+`accounts.deleteByApp`
+
+Remove all connected accounts for a specific app. Needs approval: Deletes every connected account for the app in the project; each user must connect again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipedream.api.accounts.deleteByApp({ project_id: 'proj_BgsRyvp', app_id: 'google_sheets' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pipedream accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+Retrieve all connected accounts for the project with optional filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.accounts.list({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `external_user_id` | `string` | No | — |
+| `oauth_app_id` | `string` | No | The OAuth app ID to filter by, if applicable |
+| `after` | `string` | No | The cursor to start from for pagination |
+| `before` | `string` | No | The cursor to end before for pagination |
+| `limit` | `number` | No | The maximum number of results to return |
+| `app` | `string` | No | The app slug or ID to filter accounts by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_id?: string | null,
+  healthy?: boolean | null,
+  dead?: boolean | null,
+  app?: {
+    id?: string | null,
+    name_slug?: string | null,
+    name?: string | null,
+    auth_type?: string | null,
+    description?: string | null,
+    img_src?: string | null,
+    custom_fields_json?: string | null,
+    categories?: string[] | null,
+    featured_weight?: number | null,
+    scope_profiles?: {
+      name?: string | null,
+      scopes?: string[] | null
+    }[] | null,
+    oauth_app_id?: string | null,
+    scopes?: string[] | null,
+    additional_scopes?: string[] | null,
+    scope_labels?: {
+      scopes?: string | null,
+      additional_scopes?: string | null
+    } | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  authorized_scopes?: string[] | null,
+  credentials?: {
+    oauth_client_id?: string | null,
+    oauth_access_token?: string | null,
+    oauth_refresh_token?: string | null,
+    oauth_uid?: string | null,
+    oauth_signer_uri?: string | null
+  } | null,
+  expires_at?: string | null,
+  error?: string | null,
+  last_refreshed_at?: string | null,
+  next_refresh_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  count?: number | null,
+  total_count?: number | null,
+  start_cursor?: string | null,
+  end_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByExternalUser
+
+`accounts.listByExternalUser`
+
+List all connected accounts for a specific external user, unpaginated and newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.accounts.listByExternalUser({ project_id: 'proj_BgsRyvp', external_user_id: 'user-abc-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `external_user_id` | `string` | Yes | — |
+| `app` | `string` | No | Only return accounts connected to this app, identified by its `name_slug` |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  external_id?: string | null,
+  healthy?: boolean | null,
+  dead?: boolean | null,
+  app?: {
+    id?: string | null,
+    name_slug?: string | null,
+    name?: string | null,
+    auth_type?: string | null,
+    description?: string | null,
+    img_src?: string | null,
+    custom_fields_json?: string | null,
+    categories?: string[] | null,
+    featured_weight?: number | null,
+    scope_profiles?: {
+      name?: string | null,
+      scopes?: string[] | null
+    }[] | null,
+    oauth_app_id?: string | null,
+    scopes?: string[] | null,
+    additional_scopes?: string[] | null,
+    scope_labels?: {
+      scopes?: string | null,
+      additional_scopes?: string | null
+    } | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  authorized_scopes?: string[] | null,
+  credentials?: {
+    oauth_client_id?: string | null,
+    oauth_access_token?: string | null,
+    oauth_refresh_token?: string | null,
+    oauth_uid?: string | null,
+    oauth_signer_uri?: string | null
+  } | null,
+  expires_at?: string | null,
+  error?: string | null,
+  last_refreshed_at?: string | null,
+  next_refresh_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retrieve
+
+`accounts.retrieve`
+
+Get the details for a specific connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.accounts.retrieve({ project_id: 'proj_BgsRyvp', account_id: 'apn_kVh9AoD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the account. |
+| `name` | `string \| null` | No | The custom name of the account if set. |
+| `external_id` | `string \| null` | No | The external ID associated with the account. |
+| `healthy` | `boolean \| null` | No | Indicates if the account is healthy. Pipedream will periodically retry token refresh and test requests for unhealthy accounts |
+| `dead` | `boolean \| null` | No | Indicates if the account is no longer active |
+| `app` | `object \| null` | No | Response object for a Pipedream app's metadata |
+| `created_at` | `string \| null` | No | The date and time the account was created, an ISO 8601 formatted string |
+| `updated_at` | `string \| null` | No | The date and time the account was last updated, an ISO 8601 formatted string |
+| `authorized_scopes` | `string[] \| null` | No | The OAuth scopes effectively granted to this account. Empty for non-OAuth apps. |
+| `credentials` | `object \| null` | No | The credentials associated with the account, if the `include_credentials` parameter was set to true in the request (only applicable for BYOA apps). In addition to the well-known OAuth fields listed below, this object may contain app-specific custom fields (e.g. `base_url`). |
+| `expires_at` | `string \| null` | No | The date and time the account's credentials expiration, an ISO 8601 formatted string |
+| `error` | `string \| null` | No | The error message if the account is unhealthy or dead, null otherwise |
+| `last_refreshed_at` | `string \| null` | No | The date and time the account was last refreshed, an ISO 8601 formatted string |
+| `next_refresh_at` | `string \| null` | No | The date and time the account will next be refreshed, an ISO 8601 formatted string |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | null,
+  name_slug?: string | null,
+  name?: string | null,
+  auth_type?: string | null,
+  description?: string | null,
+  img_src?: string | null,
+  custom_fields_json?: string | null,
+  categories?: string[] | null,
+  featured_weight?: number | null,
+  scope_profiles?: {
+    name?: string | null,
+    scopes?: string[] | null
+  }[] | null,
+  oauth_app_id?: string | null,
+  scopes?: string[] | null,
+  additional_scopes?: string[] | null,
+  scope_labels?: {
+    scopes?: string | null,
+    additional_scopes?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credentials full type">
+
+```text
+{
+  oauth_client_id?: string | null,
+  oauth_access_token?: string | null,
+  oauth_refresh_token?: string | null,
+  oauth_uid?: string | null,
+  oauth_signer_uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,332 @@
+---
+title: "Linear API: Jira Projects"
+sidebarTitle: "Jira Projects"
+description: "Linear API reference for Jira Projects: 3 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchMigrate
+
+`jiraProjects.batchMigrate`
+
+Imports or syncs up to 50 projects from one connected Jira site. When both are requested, sync starts after import. Projects are checked independently; retry failed projects only. Repeating an unchanged, running migration returns its existing records. Imports into one team run sequentially.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.jiraProjects.batchMigrate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The Jira projects to migrate. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  integrationId: string,
+  projects: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `projects` | `object[] \| null` | No | One result per project, in input order. |
+| `success` | `boolean \| null` | No | Whether every project is migrating. False when a project failed its checks; the projects that passed still started. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  externalId?: string | null,
+  index?: number | null,
+  issueCount?: number | null,
+  key?: string | null,
+  name?: string | null,
+  success?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`jiraProjects.get`
+
+Retrieves an accessible Jira project record by its Linear UUID, including an archived record. This ID is distinct from the project's Jira externalId or key. Read importStatus, syncStatus, and latestImport to track migration progress; a successful migration request can return before this work finishes.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.jiraProjects.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the Jira project to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `configurationError` | `string \| null` | No | The last reported error reading the project’s issue types and fields from Jira. Null when no error is recorded. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The user who linked the project or first imported it. For a link made by a background job, the user who connected the Jira site. Null if the user has been deleted. |
+| `externalId` | `string \| null` | No | The Jira project ID, such as 10016. Unique only within one Jira site. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `importStatus` | `string \| null` | No | Progress of the project’s latest import. |
+| `importedIssueCount` | `number \| null` | No | The number of issues the project's latest import created. Null until that import completes. |
+| `integration` | `object \| null` | No | The Jira integration of the site that hosts the project. |
+| `isDefault` | `boolean \| null` | No | Whether issues created in the team go to this Jira project. A team has at most one default project, and only a two-way sync can be it. |
+| `key` | `string \| null` | No | The Jira project key, such as ENG. Jira admins can change it, and Linear then updates it. |
+| `latestImport` | `object \| null` | No | The project's newest import that the user can see, with its status, progress, and error. Null when the project has none. |
+| `linearTeam` | `object \| null` | No | The synced team, or the destination of the latest import if not syncing. Null if the team has not been created yet or the caller cannot access it. |
+| `name` | `string \| null` | No | The Jira project name. |
+| `syncDirection` | `string \| null` | No | The direction in which the project syncs with its team. Null when the project does not sync. |
+| `syncEnabledAt` | `string \| null` | No | The time at which sync last turned on for the project. Null if the project never synced. |
+| `syncStatus` | `string \| null` | No | Current sync state. afterImport means syncing will start after the running import completes. |
+| `team` | `object \| null` | No | The Linear team the project syncs with. Null when the project does not sync with a team. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integration full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestImport full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linearTeam full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jiraProjects.list`
+
+Jira projects synced with teams the caller can administer, plus projects whose imports the caller can access. Supports filters and cursor-based pagination. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.jiraProjects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned Jira projects. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  integrationId?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  key?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  team?: Record<string, any> | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  configurationError?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  externalId?: string | null,
+  id?: string | null,
+  importStatus?: string | null,
+  importedIssueCount?: number | null,
+  integration?: {
+    id?: string | null
+  } | null,
+  isDefault?: boolean | null,
+  key?: string | null,
+  latestImport?: {
+    id?: string | null
+  } | null,
+  linearTeam?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  syncDirection?: string | null,
+  syncEnabledAt?: string | null,
+  syncStatus?: string | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

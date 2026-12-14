@@ -1,0 +1,483 @@
+---
+title: "PingOne API: Custom Roles"
+sidebarTitle: "Custom Roles"
+description: "PingOne API reference for Custom Roles: 5 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customRoles.create`
+
+Creates a new custom role with the permissions specified in the request body. This request requires at least one permission ID in the `permissions` property list. To see the permission IDs associated with all PingOne predefined and custom roles in the specified environment, you can run the Read all custom admin roles endpoint. The response identifies the roles and their permissions, providing permission descriptions and the permission IDs. You can also check the PingOne Role permissions table to see the PingOne predefined roles and their permissions. Refer to PingOne Permissions by identifier for all permissions and their descriptions. Needs the PingOne permission `permissions:create:roles`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.customRoles.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Custom_Role_D',
+	description: 'Custom Role for something',
+	applicableTo: ['ENVIRONMENT'],
+	canBeAssignedBy: [{ id: '8a66e4b1-7fee-5f7d-90a7-56c431df56f9' }],
+	permissions: [{ id: 'permissions:read:userRoleAssignments' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicableTo` | `(ORGANIZATION \| ENVIRONMENT \| POPULATION \| APPLICATION \| GROUP)[]` | No | The scope types to which the role can be applied. |
+| `canBeAssignedBy` | `object[]` | Yes | A relationship that determines whether a user assigned to one of this set of roles for a jurisdiction can assign the current custom role to another user for the same jurisdiction or sub-jurisdiction. |
+| `description` | `string` | No | The description of the role. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | The role name. |
+| `permissions` | `object[]` | Yes | The set of permissions assigned to the role. |
+| `type` | `PLATFORM \| CUSTOM` | No | A value that indicates whether the role is a built-in role or a custom role. Options are PLATFORM and CUSTOM. |
+
+<AccordionGroup>
+<Accordion title="canBeAssignedBy full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `applicableTo` | `string[] \| null` | No | The scope types to which the role can be applied. |
+| `canAssign` | `object[] \| null` | No | A relationship that specifies if an actor is assigned the current custom role for a jurisdiction, then the actor can assign any of this set of roles to another actor for the same jurisdiction or sub-jurisdiction. This capability is dreived from the canBeAssignedBy property. |
+| `canBeAssignedBy` | `object[] \| null` | No | A relationship that determines whether a user assigned to one of this set of roles for a jurisdiction can assign the current custom role to another user for the same jurisdiction or sub-jurisdiction. |
+| `description` | `string \| null` | No | The description of the role. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | The role name. |
+| `permissions` | `object[] \| null` | No | The set of permissions assigned to the role. |
+| `type` | `string \| null` | No | A value that indicates whether the role is a built-in role or a custom role. Options are PLATFORM and CUSTOM. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="canAssign full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canBeAssignedBy full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customRoles.delete`
+
+Deletes the custom role specified by its ID in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `permissions:delete:roles`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.customRoles.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', customRoleID: 'e62cc321-6959-53eb-a088-eaf9f3d938c7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `customRoleID` | `string` | Yes | The ID of the custom role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customRoles.get`
+
+If you want to get information on just one specific custom role, this call returns the role name, description, ID, and the list of permissions associated with the role ID you submitted in the request URL. Needs the PingOne permission `permissions:read:roles`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.customRoles.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', customRoleID: 'e62cc321-6959-53eb-a088-eaf9f3d938c7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `customRoleID` | `string` | Yes | The ID of the custom role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `applicableTo` | `string[] \| null` | No | The scope types to which the role can be applied. |
+| `canAssign` | `object[] \| null` | No | A relationship that specifies if an actor is assigned the current custom role for a jurisdiction, then the actor can assign any of this set of roles to another actor for the same jurisdiction or sub-jurisdiction. This capability is dreived from the canBeAssignedBy property. |
+| `canBeAssignedBy` | `object[] \| null` | No | A relationship that determines whether a user assigned to one of this set of roles for a jurisdiction can assign the current custom role to another user for the same jurisdiction or sub-jurisdiction. |
+| `description` | `string \| null` | No | The description of the role. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | The role name. |
+| `permissions` | `object[] \| null` | No | The set of permissions assigned to the role. |
+| `type` | `string \| null` | No | A value that indicates whether the role is a built-in role or a custom role. Options are PLATFORM and CUSTOM. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="canAssign full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canBeAssignedBy full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customRoles.list`
+
+Returns all custom roles for the environment, and the list of permissions associated with the role. Optionally, you can specify: The request without the SCIM filter criteria to return all custom roles and all built-in roles with their associated permissions.; The SCIM filter criteria to return only the built-in roles with their associated permissions by calling `customRoles.list?filter=%28type+eq+%22PLATFORM%22%29`. Needs the PingOne permission `permissions:read:roles`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.customRoles.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', filter: '(type eq "CUSTOM")' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  roles?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      applicableTo?: string[] | null,
+      description?: string | null,
+      id?: string | null,
+      name?: string | null,
+      permissions?: {
+        classifier?: string | null,
+        description?: string | null,
+        id?: string | null
+      }[] | null
+    } | {
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      description?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      applicableTo?: string[] | null,
+      canAssign?: {
+        id?: string | null
+      }[] | null,
+      canBeAssignedBy?: {
+        id?: string | null
+      }[] | null,
+      description?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      permissions?: {
+        id?: string | null
+      }[] | null,
+      type?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customRoles.update`
+
+Updates the custom admin role associated with the role ID in the request URL. To get permission IDs that can use to update a custom role, refer to PingOne Permissions by identifier for all permissions and their descriptions. Needs the PingOne permission `permissions:update:roles`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.customRoles.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	customRoleID: 'e62cc321-6959-53eb-a088-eaf9f3d938c7',
+	name: 'Custom_Role_D',
+	description: 'Custom Role for something ',
+	applicableTo: ['ENVIRONMENT'],
+	canBeAssignedBy: [{ id: '8a66e4b1-7fee-5f7d-90a7-56c431df56f9' }],
+	permissions: [{ id: 'permissions:read:userRoleAssignments' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `customRoleID` | `string` | Yes | The ID of the custom role. |
+| `applicableTo` | `(ORGANIZATION \| ENVIRONMENT \| POPULATION \| APPLICATION \| GROUP)[]` | No | The scope types to which the role can be applied. |
+| `canBeAssignedBy` | `object[]` | Yes | A relationship that determines whether a user assigned to one of this set of roles for a jurisdiction can assign the current custom role to another user for the same jurisdiction or sub-jurisdiction. |
+| `description` | `string` | No | The description of the role. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | The role name. |
+| `permissions` | `object[]` | Yes | The set of permissions assigned to the role. |
+| `type` | `PLATFORM \| CUSTOM` | No | A value that indicates whether the role is a built-in role or a custom role. Options are PLATFORM and CUSTOM. |
+
+<AccordionGroup>
+<Accordion title="canBeAssignedBy full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `applicableTo` | `string[] \| null` | No | The scope types to which the role can be applied. |
+| `canAssign` | `object[] \| null` | No | A relationship that specifies if an actor is assigned the current custom role for a jurisdiction, then the actor can assign any of this set of roles to another actor for the same jurisdiction or sub-jurisdiction. This capability is dreived from the canBeAssignedBy property. |
+| `canBeAssignedBy` | `object[] \| null` | No | A relationship that determines whether a user assigned to one of this set of roles for a jurisdiction can assign the current custom role to another user for the same jurisdiction or sub-jurisdiction. |
+| `description` | `string \| null` | No | The description of the role. |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | The role name. |
+| `permissions` | `object[] \| null` | No | The set of permissions assigned to the role. |
+| `type` | `string \| null` | No | A value that indicates whether the role is a built-in role or a custom role. Options are PLATFORM and CUSTOM. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="canAssign full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canBeAssignedBy full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

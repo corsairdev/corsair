@@ -1,0 +1,194 @@
+---
+title: "HeyReach API: Lists"
+sidebarTitle: "Lists"
+description: "HeyReach API reference for Lists: 4 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lists.create`
+
+Create an empty lead or company list. You pass the list name and the list type (**USER_LIST** or **COMPANY_LIST**). If the type value is left empty, a Lead list will be created by default.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.lists.create({ name: 'Conference follow-up', type: 'COMPANY_LIST' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `COMPANY_LIST \| USER_LIST` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `listType` | `string \| null` | No | — |
+| `creationTime` | `string \| null` | No | — |
+| `isDeleted` | `boolean \| null` | No | — |
+| `campaigns` | `any \| null \| null` | No | Any type |
+| `search` | `any \| null \| null` | No | Any type |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Get a lead or company list by Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.lists.get({ listId: 23 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | (Required) The Id of the list to be retrieved |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `totalItemsCount` | `string \| null` | No | — |
+| `listType` | `any \| null \| null` | No | Any type |
+| `creationTime` | `string \| null` | No | — |
+| `campaignIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`lists.list`
+
+Get a paginated collection of all company and lead lists. Get up to 100 lists per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.lists.list({
+	offset: 0,
+	keyword: '',
+	listType: 'USER_LIST',
+	campaignIds: [123],
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `keyword` | `string` | Yes | — |
+| `listType` | `string` | Yes | — |
+| `campaignIds` | `number[]` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  totalItemsCount?: string | null,
+  listType?: any | null | null,
+  creationTime?: string | null,
+  campaignIds?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForLead
+
+`lists.listForLead`
+
+Gets Lists for a Lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.lists.listForLead({
+	email: 'jane.doe@northwind.test',
+	linkedinId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	profileUrl: 'https://www.linkedin.com/in/jane-doe',
+	offset: 0,
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `linkedinId` | `string` | Yes | — |
+| `profileUrl` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  listId?: number | null,
+  listName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

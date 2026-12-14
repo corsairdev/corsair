@@ -1,0 +1,162 @@
+---
+title: "Autobound API: Emails"
+sidebarTitle: "Emails"
+description: "Autobound API reference for Emails: 2 `autobound.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Autobound API reference](/plugins/autobound/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## verify
+
+`emails.verify`
+
+Checks if one address can receive mail. Returns a `result` (`deliverable`, `undeliverable`, `risky` or `unknown`), a `reason` code, a `confidence` from 0 to 1, and a `risk_level`. Credit cost: 1 credit per verified email. An `unknown` result (the mail server did not answer, or timed out) is free. Errors are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.emails.verify({ email: 'jane@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `email` | `string` | Yes | — |
+| `ip_address` | `string` | No | Optional IPv4 or IPv6 address of the person who gave you the email |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    email?: string | null,
+    result?: string | null,
+    confidence?: number | null,
+    reason?: string | null,
+    risk_level?: string | null,
+    details?: {
+      is_free_provider?: boolean | null,
+      is_disposable?: boolean | null,
+      is_role_account?: boolean | null,
+      is_catch_all?: boolean | null,
+      has_mx_record?: boolean | null,
+      email_provider?: string | null,
+      domain_age_days?: number | null | null,
+      suggested_correction?: string | null | null
+    } | null,
+    validated_at?: string | null
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## verifyMany
+
+`emails.verifyMany`
+
+Verifies 1 to 1,000 addresses in one call. Each entry is an address string or `{email, ip_address}`. Duplicates (case-insensitive) are checked and charged once. The response has one entry in `verifications` for each address that was checked, and one entry in `errors` for each address that could not be checked. Every entry must be a well-formed address. One malformed entry fails the whole batch with `400`, and nothing is checked or charged. If the verification service fails for every batch, the call fails with `502` (or `503`) and nothing is charged. If it fails for only some batches, the call returns `200` and lists those addresses in `errors`. Credit cost: 1 credit per verified email. `unknown` results and `errors` entries are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.emails.verifyMany({
+	emails: ['jane@example.com', { email: 'sam@example.com', ip_address: '203.0.113.7' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+| `emails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+(string | {
+  email: string,
+  ip_address?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  verifications?: {
+    email?: string | null,
+    result?: string | null,
+    confidence?: number | null,
+    reason?: string | null,
+    risk_level?: string | null,
+    details?: {
+      is_free_provider?: boolean | null,
+      is_disposable?: boolean | null,
+      is_role_account?: boolean | null,
+      is_catch_all?: boolean | null,
+      has_mx_record?: boolean | null,
+      email_provider?: string | null,
+      domain_age_days?: number | null | null,
+      suggested_correction?: string | null | null
+    } | null,
+    validated_at?: string | null
+  }[] | null,
+  summary?: {
+    total?: number | null,
+    deliverable?: number | null,
+    undeliverable?: number | null,
+    risky?: number | null,
+    unknown?: number | null
+  } | null,
+  errors?: {
+    email?: string | null,
+    error?: string | null
+  }[] | null,
+  validated_at?: string | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

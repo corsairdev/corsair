@@ -1,0 +1,485 @@
+---
+title: "MongoDB Atlas API: Database Users"
+sidebarTitle: "Database Users"
+description: "MongoDB Atlas API reference for Database Users: 5 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDatabaseUser
+
+`databaseUsers.createDatabaseUser`
+
+Create One Database User in One Project: creates one database user in the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.databaseUsers.createDatabaseUser({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	databaseName: 'admin',
+	username: 'app-user',
+	password: 'correct-horse-battery-staple',
+	roles: [{ databaseName: 'sample_mflix', roleName: 'readWrite' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `awsIAMType` | `NONE \| USER \| ROLE` | No | Human-readable label that indicates whether the new database user authenticates with the Amazon Web Services (AWS) Identity and Access Management (IAM) credentials associated with the user or the user's role. |
+| `databaseName` | `admin \| $external` | Yes | The database against which the database user authenticates. Database users must provide both a username and authentication database to log into MongoDB. If the user authenticates with AWS IAM, x.509, LDAP, or OIDC Workload this value should be `$external`. If the user authenticates with SCRAM-SHA or OIDC Workforce, this value should be `admin`. |
+| `deleteAfterDate` | `string` | No | Date and time when MongoDB Cloud deletes the user. This parameter expresses its value in the ISO 8601 timestamp format in UTC and can include the time zone designation. You must specify a future date that falls within one week of making the Application Programming Interface (API) request. |
+| `description` | `string` | No | Description of this database user. |
+| `labels` | `object[]` | No | List that contains the key-value pairs for tagging and categorizing the MongoDB database user. The labels that you define do not appear in the console. |
+| `ldapAuthType` | `NONE \| GROUP \| USER` | No | Part of the Lightweight Directory Access Protocol (LDAP) record that the database uses to authenticate this database user on the LDAP host. |
+| `oidcAuthType` | `NONE \| IDP_GROUP \| USER` | No | Human-readable label that indicates whether the new database user or group authenticates with OIDC federated authentication. To create a federated authentication user, specify the value of USER in this field. To create a federated authentication group, specify the value of `IDP_GROUP` in this field. |
+| `password` | `string` | No | Alphanumeric string that authenticates this database user against the database specified in `databaseName`. To authenticate with SCRAM-SHA, you must specify this parameter. This parameter doesn't appear in this response. |
+| `roles` | `object[]` | Yes | List that provides the pairings of one role with one applicable database. |
+| `scopes` | `object[]` | No | List that contains clusters, MongoDB Atlas Data Lakes, and MongoDB Atlas Streams Workspaces that this database user can access. If omitted, MongoDB Cloud grants the database user access to all the clusters, MongoDB Atlas Data Lakes, and MongoDB Atlas Streams Workspaces in the project. |
+| `username` | `string` | Yes | Human-readable label that represents the user that authenticates to MongoDB. The format of this label depends on the method of authentication: \| Authentication Method \| Parameter Needed \| Parameter Value \| username Format \| \|---\|---\|---\|---\| \| AWS IAM \| `awsIAMType` \| `ROLE` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| AWS IAM \| `awsIAMType` \| `USER` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| x.509 \| `x509Type` \| `CUSTOMER` \| [RFC 2253](https://tools.ietf.org/html/2253) Distingui |
+| `x509Type` | `NONE \| CUSTOMER \| MANAGED` | No | X.509 method that MongoDB Cloud uses to authenticate the database user. - For application-managed X.509, specify `MANAGED`. - For self-managed X.509, specify `CUSTOMER`. Users created with the `CUSTOMER` method require a Common Name (CN) in the **username** parameter. You must create externally authenticated users on the `$external` database. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  collectionName?: string,
+  databaseName: string,
+  roleName: atlasAdmin | backup | clusterMonitor | dbAdmin | dbAdminAnyDatabase | enableSharding | read | readAnyDatabase | readWrite | readWriteAnyDatabase | <a custom role name>
+}[]
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  name: string,
+  type: CLUSTER | DATA_LAKE | STREAM
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `awsIAMType` | `string \| null` | No | Human-readable label that indicates whether the new database user authenticates with the Amazon Web Services (AWS) Identity and Access Management (IAM) credentials associated with the user or the user's role. |
+| `databaseName` | `string \| null` | No | The database against which the database user authenticates. Database users must provide both a username and authentication database to log into MongoDB. If the user authenticates with AWS IAM, x.509, LDAP, or OIDC Workload this value should be `$external`. If the user authenticates with SCRAM-SHA or OIDC Workforce, this value should be `admin`. |
+| `deleteAfterDate` | `string \| null` | No | Date and time when MongoDB Cloud deletes the user. This parameter expresses its value in the ISO 8601 timestamp format in UTC and can include the time zone designation. You must specify a future date that falls within one week of making the Application Programming Interface (API) request. |
+| `description` | `string \| null` | No | Description of this database user. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. |
+| `labels` | `object[] \| null` | No | List that contains the key-value pairs for tagging and categorizing the MongoDB database user. The labels that you define do not appear in the console. |
+| `ldapAuthType` | `string \| null` | No | Part of the Lightweight Directory Access Protocol (LDAP) record that the database uses to authenticate this database user on the LDAP host. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `oidcAuthType` | `string \| null` | No | Human-readable label that indicates whether the new database user or group authenticates with OIDC federated authentication. To create a federated authentication user, specify the value of USER in this field. To create a federated authentication group, specify the value of `IDP_GROUP` in this field. |
+| `password` | `string \| null` | No | Alphanumeric string that authenticates this database user against the database specified in `databaseName`. To authenticate with SCRAM-SHA, you must specify this parameter. This parameter doesn't appear in this response. |
+| `roles` | `object[] \| null` | No | List that provides the pairings of one role with one applicable database. |
+| `scopes` | `object[] \| null` | No | List that contains clusters, MongoDB Atlas Data Lakes, and MongoDB Atlas Streams Workspaces that this database user can access. If omitted, MongoDB Cloud grants the database user access to all the clusters, MongoDB Atlas Data Lakes, and MongoDB Atlas Streams Workspaces in the project. |
+| `username` | `string \| null` | No | Human-readable label that represents the user that authenticates to MongoDB. The format of this label depends on the method of authentication: \| Authentication Method \| Parameter Needed \| Parameter Value \| username Format \| \|---\|---\|---\|---\| \| AWS IAM \| `awsIAMType` \| `ROLE` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| AWS IAM \| `awsIAMType` \| `USER` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| x.509 \| `x509Type` \| `CUSTOMER` \| [RFC 2253](https://tools.ietf.org/html/2253) Distingui |
+| `x509Type` | `string \| null` | No | X.509 method that MongoDB Cloud uses to authenticate the database user. - For application-managed X.509, specify `MANAGED`. - For self-managed X.509, specify `CUSTOMER`. Users created with the `CUSTOMER` method require a Common Name (CN) in the **username** parameter. You must create externally authenticated users on the `$external` database. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  collectionName?: string | null,
+  databaseName?: string | null,
+  roleName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDatabaseUser
+
+`databaseUsers.deleteDatabaseUser`
+
+Remove One Database User from One Project: removes one database user from the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.databaseUsers.deleteDatabaseUser({ groupId: '5f43e7f0a1b2c3d4e5f60718', databaseName: 'sample_mflix', username: 'app-user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `databaseName` | `string` | Yes | The database against which the database user authenticates. Database users must provide both a username and authentication database to log into MongoDB. If the user authenticates with AWS IAM, x.509, LDAP, or OIDC Workload this value should be `$external`. If the user authenticates with SCRAM-SHA or OIDC Workforce, this value should be `admin`. |
+| `username` | `string` | Yes | Human-readable label that represents the user that authenticates to MongoDB. The format of this label depends on the method of authentication: \| Authentication Method \| Parameter Needed \| Parameter Value \| username Format \| \|---\|---\|---\|---\| \| AWS IAM \| `awsIAMType` \| `ROLE` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| AWS IAM \| `awsIAMType` \| `USER` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| x.509 \| `x509Type` \| `CUSTOMER` \| [RFC 2253](https://tools.ietf.org/html/2253) Distingui |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getDatabaseUser
+
+`databaseUsers.getDatabaseUser`
+
+Return One Database User from One Project: returns one database user that belong to the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.databaseUsers.getDatabaseUser({ groupId: '5f43e7f0a1b2c3d4e5f60718', databaseName: 'sample_mflix', username: 'app-user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `databaseName` | `string` | Yes | The database against which the database user authenticates. Database users must provide both a username and authentication database to log into MongoDB. If the user authenticates with AWS IAM, x.509, LDAP, or OIDC Workload this value should be `$external`. If the user authenticates with SCRAM-SHA or OIDC Workforce, this value should be `admin`. |
+| `username` | `string` | Yes | Human-readable label that represents the user that authenticates to MongoDB. The format of this label depends on the method of authentication: \| Authentication Method \| Parameter Needed \| Parameter Value \| username Format \| \|---\|---\|---\|---\| \| AWS IAM \| `awsIAMType` \| `ROLE` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| AWS IAM \| `awsIAMType` \| `USER` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| x.509 \| `x509Type` \| `CUSTOMER` \| [RFC 2253](https://tools.ietf.org/html/2253) Distingui |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `awsIAMType` | `string \| null` | No | Human-readable label that indicates whether the new database user authenticates with the Amazon Web Services (AWS) Identity and Access Management (IAM) credentials associated with the user or the user's role. |
+| `databaseName` | `string \| null` | No | The database against which the database user authenticates. Database users must provide both a username and authentication database to log into MongoDB. If the user authenticates with AWS IAM, x.509, LDAP, or OIDC Workload this value should be `$external`. If the user authenticates with SCRAM-SHA or OIDC Workforce, this value should be `admin`. |
+| `deleteAfterDate` | `string \| null` | No | Date and time when MongoDB Cloud deletes the user. This parameter expresses its value in the ISO 8601 timestamp format in UTC and can include the time zone designation. You must specify a future date that falls within one week of making the Application Programming Interface (API) request. |
+| `description` | `string \| null` | No | Description of this database user. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. |
+| `labels` | `object[] \| null` | No | List that contains the key-value pairs for tagging and categorizing the MongoDB database user. The labels that you define do not appear in the console. |
+| `ldapAuthType` | `string \| null` | No | Part of the Lightweight Directory Access Protocol (LDAP) record that the database uses to authenticate this database user on the LDAP host. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `oidcAuthType` | `string \| null` | No | Human-readable label that indicates whether the new database user or group authenticates with OIDC federated authentication. To create a federated authentication user, specify the value of USER in this field. To create a federated authentication group, specify the value of `IDP_GROUP` in this field. |
+| `password` | `string \| null` | No | Alphanumeric string that authenticates this database user against the database specified in `databaseName`. To authenticate with SCRAM-SHA, you must specify this parameter. This parameter doesn't appear in this response. |
+| `roles` | `object[] \| null` | No | List that provides the pairings of one role with one applicable database. |
+| `scopes` | `object[] \| null` | No | List that contains clusters, MongoDB Atlas Data Lakes, and MongoDB Atlas Streams Workspaces that this database user can access. If omitted, MongoDB Cloud grants the database user access to all the clusters, MongoDB Atlas Data Lakes, and MongoDB Atlas Streams Workspaces in the project. |
+| `username` | `string \| null` | No | Human-readable label that represents the user that authenticates to MongoDB. The format of this label depends on the method of authentication: \| Authentication Method \| Parameter Needed \| Parameter Value \| username Format \| \|---\|---\|---\|---\| \| AWS IAM \| `awsIAMType` \| `ROLE` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| AWS IAM \| `awsIAMType` \| `USER` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| x.509 \| `x509Type` \| `CUSTOMER` \| [RFC 2253](https://tools.ietf.org/html/2253) Distingui |
+| `x509Type` | `string \| null` | No | X.509 method that MongoDB Cloud uses to authenticate the database user. - For application-managed X.509, specify `MANAGED`. - For self-managed X.509, specify `CUSTOMER`. Users created with the `CUSTOMER` method require a Common Name (CN) in the **username** parameter. You must create externally authenticated users on the `$external` database. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  collectionName?: string | null,
+  databaseName?: string | null,
+  roleName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDatabaseUsers
+
+`databaseUsers.listDatabaseUsers`
+
+Return All Database Users in One Project: returns all database users that belong to the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.databaseUsers.listDatabaseUsers({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  awsIAMType?: string | null,
+  databaseName?: string | null,
+  deleteAfterDate?: string | null,
+  description?: string | null,
+  groupId?: string | null,
+  labels?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  ldapAuthType?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  oidcAuthType?: string | null,
+  password?: string | null,
+  roles?: {
+    collectionName?: string | null,
+    databaseName?: string | null,
+    roleName?: string | null
+  }[] | null,
+  scopes?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  username?: string | null,
+  x509Type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDatabaseUser
+
+`databaseUsers.updateDatabaseUser`
+
+Update One Database User in One Project: updates one database user that belongs to the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.databaseUsers.updateDatabaseUser({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	databaseName: 'sample_mflix',
+	username: 'app-user',
+	roles: [{ databaseName: 'sample_mflix', roleName: 'readAnyDatabase' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `databaseName` | `string` | Yes | The database against which the database user authenticates. Database users must provide both a username and authentication database to log into MongoDB. If the user authenticates with AWS IAM, x.509, LDAP, or OIDC Workload this value should be `$external`. If the user authenticates with SCRAM-SHA or OIDC Workforce, this value should be `admin`. |
+| `username` | `string` | Yes | Human-readable label that represents the user that authenticates to MongoDB. The format of this label depends on the method of authentication: \| Authentication Method \| Parameter Needed \| Parameter Value \| username Format \| \|---\|---\|---\|---\| \| AWS IAM \| `awsIAMType` \| `ROLE` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| AWS IAM \| `awsIAMType` \| `USER` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| x.509 \| `x509Type` \| `CUSTOMER` \| [RFC 2253](https://tools.ietf.org/html/2253) Distingui |
+| `awsIAMType` | `NONE \| USER \| ROLE` | No | Human-readable label that indicates whether the new database user authenticates with the Amazon Web Services (AWS) Identity and Access Management (IAM) credentials associated with the user or the user's role. |
+| `deleteAfterDate` | `string` | No | Date and time when MongoDB Cloud deletes the user. This parameter expresses its value in the ISO 8601 timestamp format in UTC and can include the time zone designation. You must specify a future date that falls within one week of making the Application Programming Interface (API) request. |
+| `description` | `string` | No | Description of this database user. |
+| `labels` | `object[]` | No | List that contains the key-value pairs for tagging and categorizing the MongoDB database user. The labels that you define do not appear in the console. |
+| `ldapAuthType` | `NONE \| GROUP \| USER` | No | Part of the Lightweight Directory Access Protocol (LDAP) record that the database uses to authenticate this database user on the LDAP host. |
+| `oidcAuthType` | `NONE \| IDP_GROUP \| USER` | No | Human-readable label that indicates whether the new database user or group authenticates with OIDC federated authentication. To create a federated authentication user, specify the value of USER in this field. To create a federated authentication group, specify the value of `IDP_GROUP` in this field. |
+| `password` | `string` | No | Alphanumeric string that authenticates this database user against the database specified in `databaseName`. To authenticate with SCRAM-SHA, you must specify this parameter. This parameter doesn't appear in this response. |
+| `roles` | `object[]` | Yes | List that provides the pairings of one role with one applicable database. |
+| `scopes` | `object[]` | No | List that contains clusters, MongoDB Atlas Data Lakes, and MongoDB Atlas Streams Workspaces that this database user can access. If omitted, MongoDB Cloud grants the database user access to all the clusters, MongoDB Atlas Data Lakes, and MongoDB Atlas Streams Workspaces in the project. |
+| `x509Type` | `NONE \| CUSTOMER \| MANAGED` | No | X.509 method that MongoDB Cloud uses to authenticate the database user. - For application-managed X.509, specify `MANAGED`. - For self-managed X.509, specify `CUSTOMER`. Users created with the `CUSTOMER` method require a Common Name (CN) in the **username** parameter. You must create externally authenticated users on the `$external` database. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  collectionName?: string,
+  databaseName: string,
+  roleName: atlasAdmin | backup | clusterMonitor | dbAdmin | dbAdminAnyDatabase | enableSharding | read | readAnyDatabase | readWrite | readWriteAnyDatabase | <a custom role name>
+}[]
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  name: string,
+  type: CLUSTER | DATA_LAKE | STREAM
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `awsIAMType` | `string \| null` | No | Human-readable label that indicates whether the new database user authenticates with the Amazon Web Services (AWS) Identity and Access Management (IAM) credentials associated with the user or the user's role. |
+| `databaseName` | `string \| null` | No | The database against which the database user authenticates. Database users must provide both a username and authentication database to log into MongoDB. If the user authenticates with AWS IAM, x.509, LDAP, or OIDC Workload this value should be `$external`. If the user authenticates with SCRAM-SHA or OIDC Workforce, this value should be `admin`. |
+| `deleteAfterDate` | `string \| null` | No | Date and time when MongoDB Cloud deletes the user. This parameter expresses its value in the ISO 8601 timestamp format in UTC and can include the time zone designation. You must specify a future date that falls within one week of making the Application Programming Interface (API) request. |
+| `description` | `string \| null` | No | Description of this database user. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. |
+| `labels` | `object[] \| null` | No | List that contains the key-value pairs for tagging and categorizing the MongoDB database user. The labels that you define do not appear in the console. |
+| `ldapAuthType` | `string \| null` | No | Part of the Lightweight Directory Access Protocol (LDAP) record that the database uses to authenticate this database user on the LDAP host. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `oidcAuthType` | `string \| null` | No | Human-readable label that indicates whether the new database user or group authenticates with OIDC federated authentication. To create a federated authentication user, specify the value of USER in this field. To create a federated authentication group, specify the value of `IDP_GROUP` in this field. |
+| `password` | `string \| null` | No | Alphanumeric string that authenticates this database user against the database specified in `databaseName`. To authenticate with SCRAM-SHA, you must specify this parameter. This parameter doesn't appear in this response. |
+| `roles` | `object[] \| null` | No | List that provides the pairings of one role with one applicable database. |
+| `scopes` | `object[] \| null` | No | List that contains clusters, MongoDB Atlas Data Lakes, and MongoDB Atlas Streams Workspaces that this database user can access. If omitted, MongoDB Cloud grants the database user access to all the clusters, MongoDB Atlas Data Lakes, and MongoDB Atlas Streams Workspaces in the project. |
+| `username` | `string \| null` | No | Human-readable label that represents the user that authenticates to MongoDB. The format of this label depends on the method of authentication: \| Authentication Method \| Parameter Needed \| Parameter Value \| username Format \| \|---\|---\|---\|---\| \| AWS IAM \| `awsIAMType` \| `ROLE` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| AWS IAM \| `awsIAMType` \| `USER` \| &lt;abbr title="Amazon Resource Name"&gt;ARN&lt;/abbr&gt; \| \| x.509 \| `x509Type` \| `CUSTOMER` \| [RFC 2253](https://tools.ietf.org/html/2253) Distingui |
+| `x509Type` | `string \| null` | No | X.509 method that MongoDB Cloud uses to authenticate the database user. - For application-managed X.509, specify `MANAGED`. - For self-managed X.509, specify `CUSTOMER`. Users created with the `CUSTOMER` method require a Common Name (CN) in the **username** parameter. You must create externally authenticated users on the `$external` database. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  collectionName?: string | null,
+  databaseName?: string | null,
+  roleName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

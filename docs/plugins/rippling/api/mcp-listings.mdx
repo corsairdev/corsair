@@ -1,0 +1,353 @@
+---
+title: "Rippling API: Mcp Listings"
+sidebarTitle: "Mcp Listings"
+description: "Rippling API reference for Mcp Listings: 4 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createLogoUpload
+
+`mcpListings.createLogoUpload`
+
+The signing request validates the filename and MIME type. For the separate storage POST, use one PNG, JPEG, or SVG up to 10 MiB. If storage rejects the size or media type, correct the file and request a new upload URL. Send the returned URLs and revision with PATCH to attach the logo. Repeating this action issues another signed upload without changing the draft. The answer holds a presigned upload form: anyone holding it can upload the logo, so the call is rated destructive. Rippling scope: listings.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.mcpListings.createLogoUpload({ id: 'a6f456b9bbf23b85744b3c5e', attachment_name: 'listing-logo.png', content_type: 'image/png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the resource. |
+| `content_type` | `image/png \| image/jpeg \| image/svg+xml` | Yes | The MIME type of the logo file to upload. |
+| `attachment_name` | `string` | Yes | The basename of the logo file, up to 255 characters. The extension must match the MIME type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_url` | `string \| null` | No | Storage URL for the multipart POST. |
+| `upload_fields` | `Record<string, string> \| null` | No | Signed form fields to send before the file part. |
+| `url_data` | `object \| null` | No | URLs to include when attaching the uploaded logo to the draft. |
+
+<AccordionGroup>
+<Accordion title="url_data full type">
+
+```text
+{
+  s3_url?: string | null,
+  preview_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDraft
+
+`mcpListings.deleteDraft`
+
+Removes the draft version and its configuration. Removing the only version removes the listing. This action cannot be undone. A repeat request returns 404 if the listing is gone, or 409 if the listing remains without a draft. Rippling scope: listings.read-write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rippling.api.mcpListings.deleteDraft({ id: 'a6f456b9bbf23b85744b3c5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Rippling accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateConfiguration
+
+`mcpListings.updateConfiguration`
+
+Read the revision and configuration from listing detail before saving. The response includes the new revision and the published version's catalog status. It sets the listing's server and OAuth settings, so the call is rated destructive. Rippling scope: listings.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.mcpListings.updateConfiguration({
+	id: 'a6f456b9bbf23b85744b3c5e',
+	revision: 3,
+	mcp_configuration: {
+		listing: { description: 'Look up Acme orders and refunds from Rippling.' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the resource. |
+| `revision` | `number` | Yes | The `mcp_configuration.revision` value returned by `GET /listing/{id}/`. |
+| `mcp_configuration` | `object` | Yes | The MCP configuration fields to change. Omitted fields keep their current values. |
+
+<AccordionGroup>
+<Accordion title="mcp_configuration full type">
+
+```text
+{
+  listing?: {
+    display_name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    category?: ai | business_operations | dev_tools | finance | hr | productivity | sales_marketing | other | unknown | null,
+    logo?: {
+      name?: string | null,
+      type?: image/png | image/jpeg | image/svg+xml | null,
+      url?: string | null,
+      preview_url?: string | null
+    } | null,
+    publicly_available?: boolean | null,
+    other_marketplace_urls?: string[]
+  } | null,
+  publisher?: {
+    company_name?: string | null,
+    publisher_website_url?: string | null,
+    documentation_url?: string | null,
+    support_contact?: string | null,
+    privacy_policy_url?: string | null,
+    terms_of_service_url?: string | null,
+    privacy_policy_coverage?: {
+      data_collected?: boolean | null,
+      purpose?: string | null,
+      recipients?: string | null,
+      retention?: string | null,
+      user_controls?: string | null
+    } | null,
+    primary_contact?: {
+      name?: string | null,
+      email?: string | null
+    } | null
+  } | null,
+  server?: {
+    remote_server_url?: string | null,
+    read_write_capabilities?: read_only | write_only | read_write | null,
+    supports_streamable_http?: boolean | null,
+    auth?: {
+      mode?: oauth_2_1 | api_key_pat | null,
+      authorization_url?: string | null,
+      token_url?: string | null,
+      supports_dcr?: boolean | null,
+      client_registration_methods?: (pre_registered | dcr | cimd)[] | null,
+      dcr_registration_url?: string | null,
+      resource_metadata_url?: string | null,
+      access_token_lifetime_minutes?: number | null,
+      refresh_token_lifetime_days?: number | null,
+      rotates_refresh_tokens?: boolean | null
+    } | null
+  } | null,
+  verification?: {
+    rippling_gateway_url?: string | null,
+    owns_underlying_apis?: boolean | null,
+    accepts_change_management?: boolean | null,
+    authorizes_security_testing?: boolean | null,
+    test_setup_instructions?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `string \| null \| null` | No | The listing ID. |
+| `name` | `string \| null \| null` | No | The listing name or display name. |
+| `status` | `string \| null \| null` | No | The listing lifecycle status. |
+| `type` | `string \| null \| null` | No | The listing app type. |
+| `owner_company_id` | `string \| null \| null` | No | The publisher company ID that owns this listing. |
+| `icon` | `string \| null \| null` | No | The listing icon URL. |
+| `published_status` | `string \| null \| null` | No | The current published slot status. |
+| `published_version_id` | `string \| null \| null` | No | The current published or delisted version ID. |
+| `draft_status` | `string \| null \| null` | No | The current draft-cycle slot status. |
+| `draft_version_id` | `string \| null \| null` | No | The current draft-cycle version ID. |
+| `draft_version` | `object \| null` | No | The current editable or review listing version. |
+| `published_or_delisted_version` | `object \| null` | No | The current published or delisted listing version. |
+| `mcp_configuration` | `object \| null` | No | Read-only MCP configuration. Omitted for package listings and null until configuration is saved. |
+| `catalog_status` | `string \| null \| null` | No | Catalog setup for a published MCP listing. PENDING means there is no confirmed outcome yet. PROVISIONED means the owned catalog entry exists. FAILED means the worker reported a terminal failure. Omitted for other listings and before publication. Clients must handle unknown values. |
+| `created_at` | `string \| null \| null` | No | Creation timestamp. |
+| `updated_at` | `string \| null \| null` | No | Last update timestamp. |
+
+<AccordionGroup>
+<Accordion title="draft_version full type">
+
+```text
+{
+  id?: string | null | null,
+  display_name?: string | null | null,
+  status?: string | null | null,
+  version_name?: string | null | null,
+  catalog_binding_id?: string | null | null,
+  catalog_binding_version_id?: string | null | null,
+  latest_submission_notes?: string | null | null,
+  metadata?: {
+  } | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  published_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="published_or_delisted_version full type">
+
+```text
+{
+  id?: string | null | null,
+  display_name?: string | null | null,
+  status?: string | null | null,
+  version_name?: string | null | null,
+  catalog_binding_id?: string | null | null,
+  catalog_binding_version_id?: string | null | null,
+  latest_submission_notes?: string | null | null,
+  metadata?: {
+  } | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  published_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mcp_configuration full type">
+
+```text
+{
+  revision?: number | null,
+  version_id?: string | null,
+  payload?: {
+    listing?: {
+      display_name?: string | null | null,
+      slug?: string | null | null,
+      description?: string | null | null,
+      category?: string | null | null,
+      logo?: {
+        name?: string | null | null,
+        type?: string | null | null,
+        url?: string | null | null
+      } | null | null,
+      publicly_available?: boolean | null | null,
+      other_marketplace_urls?: string[] | null | null
+    } | null | null,
+    publisher?: {
+      company_name?: string | null | null,
+      publisher_website_url?: string | null | null,
+      documentation_url?: string | null | null,
+      support_contact?: string | null | null,
+      privacy_policy_url?: string | null | null,
+      terms_of_service_url?: string | null | null,
+      privacy_policy_coverage?: {
+        data_collected?: boolean | null | null,
+        purpose?: string | null | null,
+        recipients?: string | null | null,
+        retention?: string | null | null,
+        user_controls?: string | null | null
+      } | null | null
+    } | null | null,
+    server?: {
+      remote_server_url?: string | null | null,
+      read_write_capabilities?: string | null | null,
+      supports_streamable_http?: boolean | null | null,
+      auth?: {
+        mode?: string | null | null,
+        authorization_url?: string | null | null,
+        token_url?: string | null | null,
+        supports_dcr?: boolean | null | null,
+        client_registration_methods?: string[] | null | null,
+        dcr_registration_url?: string | null | null,
+        resource_metadata_url?: string | null | null,
+        access_token_lifetime_minutes?: number | null | null,
+        refresh_token_lifetime_days?: number | null | null,
+        rotates_refresh_tokens?: boolean | null | null
+      } | null | null
+    } | null | null,
+    verification?: {
+      rippling_gateway_url?: string | null | null,
+      owns_underlying_apis?: boolean | null | null,
+      accepts_change_management?: boolean | null | null,
+      authorizes_security_testing?: boolean | null | null
+    } | null | null
+  } | null,
+  domain_verification?: {
+    status?: string | null,
+    hostname?: string | null | null,
+    record?: {
+      type?: string | null,
+      name?: string | null,
+      ttl?: string | null,
+      value?: string | null
+    } | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyDomain
+
+`mcpListings.verifyDomain`
+
+Add the TXT record shown in listing detail before calling this action. Repeating the request reuses verification already in progress. Changing the remote server URL clears the stored verification. Rippling scope: listings.read-write.
+
+**Risk:** `write`
+
+```ts
+await corsair.rippling.api.mcpListings.verifyDomain({ id: 'a6f456b9bbf23b85744b3c5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verified` | `boolean \| null` | No | Whether the current hostname is verified. |
+| `in_progress` | `boolean \| null` | No | Whether DNS verification retries are pending. |
+| `hostname` | `string \| null` | No | The hostname checked for the listing-specific TXT record. |
+
+
+
+---
+

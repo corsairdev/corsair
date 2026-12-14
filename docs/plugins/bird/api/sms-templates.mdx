@@ -1,0 +1,369 @@
+---
+title: "Bird API: Sms Templates"
+sidebarTitle: "Sms Templates"
+description: "Bird API reference for Sms Templates: 6 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`smsTemplates.get`
+
+Get an SMS template using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsTemplates.get({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's ID (`smt_…`) or slug. Built-in templates use a `bird_` slug. Write operations accept workspace templates because built-in templates are read-only. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null \| null` | No | The workspace that owns the template. Null for a built-in `system` template. |
+| `slug` | `string \| null` | No | The immutable handle used to address and send the template. A built-in template's slug starts with `bird_`. |
+| `name` | `string \| null` | No | The template's display name. It defaults to the slug and can be changed on workspace templates. |
+| `description` | `string \| null \| null` | No | What the template is for. Null if it has no description. |
+| `scope` | `string \| null` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `status` | `string \| null` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `category` | `string \| null` | No | Why messages use this template. Use `authentication` for one-time codes, `marketing` for promotions, and `transactional` for service messages. |
+| `draft_version_id` | `string \| null \| null` | No | The permanent editable draft version. Null for a built-in template. |
+| `live_version_id` | `string \| null \| null` | No | The version sends resolve to, or null before a workspace template is first published. A built-in template points to a synthetic published version that projects its current catalogue content. |
+| `published_version_id` | `string \| null \| null` | No | Deprecated. Use `live_version_id`, which carries the same value. |
+| `revision` | `number \| null \| null` | No | The draft revision to use for concurrent-edit checks. Null for a built-in template. |
+| `languages` | `object \| null` | No | Each language the template has, keyed by canonical BCP-47 tag, with its live state and whether the draft contains unpublished changes. Content is available from version reads. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `available_languages` | `string[] \| null` | No | Languages the live version can currently send. Empty before first publication. |
+| `on_missing_language` | `string \| null` | No | How a send handles a requested language that the live version does not have. |
+| `language_source_required` | `boolean \| null` | No | Whether each send must name a language instead of using the live version's default. |
+| `last_submitted_at` | `string \| null \| null` | No | When the template was last published. Null before first publication and for built-in templates. |
+| `created_at` | `string \| null \| null` | No | When the template was created. Null for built-in templates. |
+| `updated_at` | `string \| null \| null` | No | When the template was last modified. Null for built-in templates. |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  status?: string | null,
+  draft?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`smsTemplates.getVersion`
+
+Get an SMS template version.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsTemplates.getVersion({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'smv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's ID (`smt_…`) or slug. |
+| `version_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `version_number` | `number \| null \| null` | No | Sequential publication number. Null for the draft; a built-in template reports 1. |
+| `status` | `string \| null` | No | Whether the version is the editable draft or published. Published workspace versions are immutable and remain `published` after a later version goes live. A built-in template's synthetic published version projects the current catalogue entry. |
+| `revision` | `number \| null` | No | The version revision. A draft revision advances with each metadata or content change. Published workspace versions are frozen; a built-in template's synthetic version reports 0. |
+| `variables` | `object[] \| null` | No | Variables inferred from the version's text. Every language in a publishable SMS version uses the same set. Built-in templates may apply additional typed constraints described by each variable. |
+| `languages` | `object \| null` | No | Full content for each language, keyed by canonical BCP-47 tag. |
+| `default_language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `created_at` | `string \| null \| null` | No | When the version was created. Null for a built-in template's synthetic version. |
+| `published_at` | `string \| null \| null` | No | When the version was published. Null for the draft and for a built-in template's synthetic version. |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  constraint?: string | null,
+  sensitive?: boolean | null,
+  system?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+Record<string, {
+  text?: string | null,
+  revision?: number | null,
+  content_hash?: string | null,
+  updated_at?: string | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersionLanguage
+
+`smsTemplates.getVersionLanguage`
+
+Get an SMS template version's language.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsTemplates.getVersionLanguage({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'smv_01krdgeqcxet5s7t44vh8rt9mg', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's ID (`smt_…`) or slug. |
+| `version_id` | `string` | Yes | — |
+| `language` | `string` | Yes | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string \| null` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `text` | `string \| null` | No | SMS template text, limited to 16 KiB of UTF-8 source. Blank text can be saved in a draft but cannot be published. Workspace templates support scalar variables, conditional text, and bounded filters. Loops, assignments, captures, partials, collections, and string-expanding filters are rejected. |
+| `revision` | `number \| null` | No | This language's revision counter, used for concurrent-edit checks on draft writes. |
+| `content_hash` | `string \| null` | No | A fingerprint of SMS template text, prefixed with its algorithm. Compare it within this API version to identify the exact source without transferring it. |
+| `updated_at` | `string \| null \| null` | No | When this language was last saved. Null for a built-in template. |
+
+
+
+---
+
+## list
+
+`smsTemplates.list`
+
+List SMS templates using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `system \| workspace` | No | Whether the template is one of our built-in templates (`system`) or one your workspace created (`workspace`). |
+| `category` | `transactional \| marketing \| authentication` | No | Why messages use this template. Use `authentication` for one-time codes, `marketing` for promotions, and `transactional` for service messages. |
+| `status` | `draft \| pending \| active \| rejected \| inactive` | No | Where the template stands as a whole. The same five states on every channel. - `draft`: nothing has ever gone live. - `pending`: nothing is live and at least one language is in review. - `active`: at least one language is live, so something can be sent. - `rejected`: it was reviewed and every language was refused. - `inactive`: nothing is live and nothing is in review, so content was withdrawn or was blocked before anything went live. A template with one language live is `active` even while another is still drafted or refused. Read `languages` for the state of each language and its reason. Which values a channel reports follows its review model. A channel whose content a third party reviews uses all five. On email and SMS, where content goes live on publish, a template is `draft`, `active` or `inactive`, and `pending` and `rejected` are reserved for the review stage coming to both, so a template reaching either is not a breaking change. |
+| `language` | `string` | No | A language tag in BCP-47 form, for example `en` or `pt-BR`. |
+| `q` | `string` | No | A case-insensitive substring search across slug, name, and description. |
+| `sort` | `created_at` | No | Field to sort SMS templates and their versions by. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One page of SMS templates. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: string | null | null,
+  slug?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  scope?: string | null,
+  status?: string | null,
+  category?: string | null,
+  draft_version_id?: string | null | null,
+  live_version_id?: string | null | null,
+  published_version_id?: string | null | null,
+  languages?: Record<string, {
+    status?: string | null,
+    draft?: boolean | null
+  }> | null,
+  default_language?: string | null,
+  available_languages?: string[] | null,
+  last_submitted_at?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersionLanguages
+
+`smsTemplates.listVersionLanguages`
+
+List an SMS template version's languages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsTemplates.listVersionLanguages({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', version_id: 'smv_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's ID (`smt_…`) or slug. |
+| `version_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The version's languages ordered by canonical tag, without text. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  language?: string | null,
+  revision?: number | null,
+  content_hash?: string | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`smsTemplates.listVersions`
+
+List an SMS template's versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.smsTemplates.listVersions({ template_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_ref` | `string` | Yes | The template's ID (`smt_…`) or slug. |
+| `sort` | `created_at` | No | Field to sort SMS templates and their versions by. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One page of the template's versions, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  template_id?: string | null,
+  version_number?: number | null | null,
+  status?: string | null,
+  revision?: number | null,
+  variables?: {
+    key?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    constraint?: string | null,
+    sensitive?: boolean | null,
+    system?: boolean | null
+  }[] | null,
+  default_language?: string | null,
+  available_languages?: string[] | null,
+  created_at?: string | null | null,
+  published_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

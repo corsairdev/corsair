@@ -1,0 +1,3611 @@
+---
+title: "Fish Audio API: Agents"
+sidebarTitle: "Agents"
+description: "Fish Audio API reference for Agents: 24 `fishaudio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`agents.clone`
+
+Clone Agent on the Fish Audio account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.agents.clone({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `name` | `string` | No | Name of the copy. Omitted, the copy is named `<source name> copy`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publication_state` | `string \| null` | No | `live` once at least one version is published; `draft` agents cannot take sessions yet. |
+| `public_enabled` | `boolean \| null` | No | — |
+| `allowed_origins` | `string[] \| null` | No | — |
+| `restrict_origins` | `boolean \| null` | No | Whether public access is limited to `allowed_origins`. When false, any origin can start a public session. |
+| `overrides_allowed` | `string[] \| null` | No | — |
+| `avatar` | `object \| null` | No | Custom avatar for the agent: either a two-color gradient orb or an HTTPS image URL. Null when using the built-in default avatar. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  type?: string | null,
+  color_1?: string | null,
+  color_2?: string | null
+} | {
+  type?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`agents.create`
+
+Create Agent on the Fish Audio account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.agents.create({ name: 'Support agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `config` | `object \| null` | No | Optional initial draft configuration, applied atop the platform defaults; one call provisions a fully configured agent. |
+| `avatar` | `object \| null` | No | Optional custom avatar for the agent: either a two-color gradient orb or an HTTPS image URL. Omit or send null for the default avatar. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  prompt?: {
+    system_prompt?: string | null,
+    first_message_mode?: off | fixed | prompt | null,
+    first_message?: string | null,
+    first_message_prompt?: string | null,
+    first_message_start?: agent_first | wait_for_caller | null,
+    first_message_max_wait_ms?: number | null,
+    first_message_interruptible?: boolean | null
+  } | null,
+  voice?: {
+    voice_id?: string | null,
+    speaking_language?: en | ja | zh | ko | es | fr | de | pt | it | nl | ar | hi | id | tr | ru | bg | sr | hr | cs | sk | pl | uk | ro | hu | el | sv | da | no | fi | et | lv | lt | ca | he | fa | ur | kk | ka | hy | bn | ta | te | kn | mr | gu | pa | ne | th | vi | ms | tl | af | null,
+    expressive?: boolean | null,
+    speed?: number | null,
+    tts_model?: s2.1-pro | drama-3 | s3-pro | null,
+    engine?: fish_tts | live3 | null,
+    live3_prompt?: string | null,
+    effect?: none | phone | intercom | null,
+    pronunciation_dictionary_ids?: string[] | null,
+    background_sound?: {
+      preset?: off | office | call_center | restaurant | cafe | city_street | phone_line | phone_line_digital | custom,
+      volume?: number,
+      custom_asset_id?: string | null
+    } | null
+  } | null,
+  asr?: {
+    model?: deepgram:nova-3 | elevenlabs:scribe_v2_realtime | elevenlabs:scribe_v2_medical | fish_audio:transcribe-stream-1 | fish_audio:transcribe-stream-2 | fish_audio:transcribe-stream-1-dev | null,
+    multilingual?: boolean | null,
+    strict_language?: boolean | null,
+    keyterms?: string[] | null
+  } | null,
+  conversation?: {
+    max_duration_seconds?: number | null,
+    response_wait_ms?: number | null,
+    eagerness?: relaxed | balanced | eager | null,
+    response_max_wait_ms?: number | null,
+    interruptible?: boolean | null,
+    interruption_sensitivity?: low | balanced | high | immediate | null,
+    interruption_ignore_phrases?: string[] | null,
+    backchannel?: {
+      enabled?: boolean | null,
+      strength?: number | null
+    } | null,
+    speculative_response?: boolean | null,
+    reengage?: {
+      enabled?: boolean | null,
+      steps?: {
+        after_seconds: number,
+        message?: string
+      }[] | null,
+      exhausted_action?: wait | hangup | null,
+      exhausted_after_seconds?: number | null,
+      schedule?: {
+        first_seconds: number,
+        interval_seconds: number,
+        count: number,
+        messages?: string[] | null
+      } | null
+    } | null,
+    hangup_after_seconds?: number | null,
+    hangup_farewell_mode?: generated | fixed | off | null,
+    hangup_farewell_message?: string | null,
+    record_audio?: boolean | null,
+    timezone?: string | null,
+    transfer_destinations?: {
+      type?: phone | sip,
+      label?: string,
+      phone_number?: string | null,
+      sip_uri?: string | null,
+      headers?: Record<string, string>,
+      description?: string,
+      mode?: cold | warm,
+      warm_connect?: confirm | briefing | direct,
+      warm_briefing_instructions?: string,
+      warm_briefing_speed?: number | null,
+      warm_ring_timeout_seconds?: number,
+      warm_confirm_timeout_seconds?: number,
+      warm_human_detection?: boolean,
+      warm_press_keys?: {
+        enabled?: boolean,
+        instructions?: string
+      },
+      warm_consult_uses_agent_settings?: boolean,
+      on_failure?: {
+        action?: return_to_agent | end_call,
+        message?: string
+      },
+      announcement_mode?: generated | fixed | off,
+      announcement_message?: string,
+      auth_username?: string | null,
+      auth_password?: string | null
+    }[] | null,
+    transfer_refuse_questions?: boolean | null,
+    outbound?: {
+      amd_enabled?: boolean,
+      voicemail?: {
+        action?: hangup | leave_message | leave_prompt_message,
+        message?: string
+      } | null,
+      voicemail_detection?: {
+        enabled?: boolean | null,
+        action?: hang_up | leave_message | null,
+        message_mode?: generated | fixed | null,
+        message?: string | null
+      } | null
+    } | null,
+    keypad_menu?: {
+      enabled?: boolean,
+      prompt?: string,
+      options?: {
+        key: string,
+        value: string
+      }[],
+      accept_speech?: boolean,
+      variable?: string,
+      no_input_timeout_seconds?: number,
+      max_attempts?: number,
+      retry_message?: string,
+      fallback_value?: string
+    } | null,
+    keypad_input?: {
+      enabled?: boolean,
+      terminator?: # | * | none,
+      inter_digit_timeout_seconds?: number
+    } | null,
+    echo_guard?: {
+      web_voice?: boolean | null,
+      phone_inbound?: boolean | null,
+      phone_outbound?: boolean | null
+    } | null,
+    turn_detector?: {
+      model?: fish | legacy | null
+    } | null
+  } | null,
+  tools?: {
+    enabled?: boolean | null,
+    tool_ids?: string[] | null,
+    system_tools?: {
+      hang_up_call?: boolean | null,
+      hang_up_call_farewell_mode?: generated | fixed | off | null,
+      hang_up_call_farewell_message?: string | null,
+      hang_up_call_refuse_questions?: boolean | null,
+      press_keys?: {
+        enabled?: boolean | null
+      } | null
+    } | null
+  } | null,
+  webhooks?: {
+    conversation_init?: {
+      url: string,
+      secret?: string | null,
+      keep_previous_secret_for_seconds?: number | null,
+      timeout_seconds?: number
+    } | null,
+    post_call?: {
+      url: string,
+      secret?: string | null,
+      keep_previous_secret_for_seconds?: number | null
+    }[] | null
+  } | null,
+  knowledge_base?: {
+    enabled?: boolean | null,
+    knowledge_source_ids?: string[] | null
+  } | null,
+  analysis?: {
+    summary?: {
+      enabled?: boolean,
+      prompt?: string | null,
+      language?: en | ja | zh | ko | es | fr | de | pt | it | nl | ar | hi | id | tr | ru | bg | sr | hr | cs | sk | pl | uk | ro | hu | el | sv | da | no | fi | et | lv | lt | ca | he | fa | ur | kk | ka | hy | bn | ta | te | kn | mr | gu | pa | ne | th | vi | ms | tl | af
+    } | null,
+    data_fields?: {
+      name: string,
+      type?: boolean | text | number | enum,
+      description?: string,
+      enum_options?: string[] | null
+    }[] | null,
+    criteria?: {
+      name: string,
+      description?: string
+    }[] | null
+  } | null,
+  guardrails?: {
+    focus?: boolean | null,
+    manipulation?: boolean | null,
+    pre_tool_speech?: boolean | null
+  } | null,
+  context?: {
+    current_time?: boolean | null
+  } | null,
+  llm?: {
+    model?: google/gemini-3.5-flash-lite | google/gemini-3.6-flash | google/gemini-3.8-flash | google/gemini-3.6-flash-priority | google/gemini-3.8-flash-priority | google/gemini-3.5-flash-lite-priority | google/gemini-4-hydrogen | google/gemini-4-neon | google/gemini-4-hydrogen-priority | google/gemini-4-neon-priority | google/gemini-2.5-flash | google/gemma-4-26b-a4b-it | anthropic/claude-haiku-4.5 | anthropic/claude-sonnet-4.6 | anthropic/claude-sonnet-5.5 | anthropic/claude-opus-5.5 | anthropic/claude-fable-5.1 | anthropic/claude-fable-5.2 | openai/gpt-5.6-luna | openai/gpt-6-luna | openai/gpt-5 | openai/gpt-6.1-sol | openai/gpt-6.1-terra | openai/gpt-6-astra | openai/gpt-6.2-sol | openai/gpt-4o | openai/gpt-4.1 | openai/gpt-5.6-luna-fast | openai/gpt-6-luna-fast | openai/gpt-6.1-terra-fast | openai/gpt-6.1-sol-fast | openai/gpt-6-astra-fast | openai/gpt-6.2-sol-fast | openai/gpt-4o-fast | openai/gpt-4.1-fast | null,
+    custom?: {
+      base_url: string,
+      model: string,
+      api_key?: string | null,
+      headers?: Record<string, string> | null
+    } | null,
+    fallback?: {
+      mode: platform | manual | off,
+      models?: {
+        model?: google/gemini-3.5-flash-lite | google/gemini-3.6-flash | google/gemini-3.8-flash | google/gemini-3.6-flash-priority | google/gemini-3.8-flash-priority | google/gemini-3.5-flash-lite-priority | google/gemini-4-hydrogen | google/gemini-4-neon | google/gemini-4-hydrogen-priority | google/gemini-4-neon-priority | google/gemini-2.5-flash | google/gemma-4-26b-a4b-it | anthropic/claude-haiku-4.5 | anthropic/claude-sonnet-4.6 | anthropic/claude-sonnet-5.5 | anthropic/claude-opus-5.5 | anthropic/claude-fable-5.1 | anthropic/claude-fable-5.2 | openai/gpt-5.6-luna | openai/gpt-6-luna | openai/gpt-5 | openai/gpt-6.1-sol | openai/gpt-6.1-terra | openai/gpt-6-astra | openai/gpt-6.2-sol | openai/gpt-4o | openai/gpt-4.1 | openai/gpt-5.6-luna-fast | openai/gpt-6-luna-fast | openai/gpt-6.1-terra-fast | openai/gpt-6.1-sol-fast | openai/gpt-6-astra-fast | openai/gpt-6.2-sol-fast | openai/gpt-4o-fast | openai/gpt-4.1-fast | null,
+        custom?: {
+          base_url: string,
+          model: string,
+          api_key?: string | null,
+          headers?: Record<string, string> | null
+        } | null,
+        ttft_timeout_ms?: number | null,
+        total_timeout_ms?: number | null,
+        parallel?: {
+          kick_in_ms?: number
+        } | null
+      }[] | null,
+      primary?: {
+        ttft_timeout_ms?: number | null,
+        total_timeout_ms?: number | null
+      } | null
+    } | null
+  } | null,
+  variables?: {
+    defaults?: Record<string, string | number | number | boolean> | null,
+    on_missing?: keep | empty | reject | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  type: orb,
+  color_1: string,
+  color_2: string
+} | {
+  type: image,
+  url: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publication_state` | `string \| null` | No | `live` once at least one version is published; `draft` agents cannot take sessions yet. |
+| `public_enabled` | `boolean \| null` | No | — |
+| `allowed_origins` | `string[] \| null` | No | — |
+| `restrict_origins` | `boolean \| null` | No | Whether public access is limited to `allowed_origins`. When false, any origin can start a public session. |
+| `overrides_allowed` | `string[] \| null` | No | — |
+| `avatar` | `object \| null` | No | Custom avatar for the agent: either a two-color gradient orb or an HTTPS image URL. Null when using the built-in default avatar. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  type?: string | null,
+  color_1?: string | null,
+  color_2?: string | null
+} | {
+  type?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Delete Agent on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.agents.delete({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## deployments.list
+
+`agents.deployments.list`
+
+List Deployments on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.agents.deployments.list({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `page` | `number \| null` | No | 1-based page number; mutually exclusive with cursor. |
+| `include_total` | `boolean` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `total` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```text
+{
+  deployment_id?: string | null,
+  action?: string | null,
+  version_number?: number | null,
+  previous_version_number?: number | null | null,
+  source?: string | null,
+  reason?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agents.get`
+
+Get Agent on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.agents.get({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publication_state` | `string \| null` | No | `live` once at least one version is published; `draft` agents cannot take sessions yet. |
+| `public_enabled` | `boolean \| null` | No | — |
+| `allowed_origins` | `string[] \| null` | No | — |
+| `restrict_origins` | `boolean \| null` | No | Whether public access is limited to `allowed_origins`. When false, any origin can start a public session. |
+| `overrides_allowed` | `string[] \| null` | No | — |
+| `avatar` | `object \| null` | No | Custom avatar for the agent: either a two-color gradient orb or an HTTPS image URL. Null when using the built-in default avatar. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  type?: string | null,
+  color_1?: string | null,
+  color_2?: string | null
+} | {
+  type?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfig
+
+`agents.getConfig`
+
+Get Draft Config on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.agents.getConfig({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | — |
+| `config_hash` | `string \| null` | No | Opaque content hash of this configuration as stored. On a draft it is the config_hash the next publish gives the version, so it equals the live version's config_hash when nothing is unpublished. Pass it to Publish Agent as expected_config_hash. |
+| `prompt` | `object \| null` | No | The prompt section as a read returns it: the opener's interruption choice is always `true` or `false`. Nothing is stored for it (a stored `null` and a row from before the field both read `true`), so a write and the config hash are untouched. |
+| `voice` | `object \| null` | No | The voice section as the public API reads it: without the console-only sentence buffering switch, live-3 playout and live-3 self-ASR model. |
+| `asr` | `object \| null` | No | The asr section as the public API reads it: without the console-only noise cancellation and speaker label switches. |
+| `conversation` | `object \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `webhooks` | `object \| null` | No | — |
+| `knowledge_base` | `object \| null` | No | — |
+| `analysis` | `object \| null` | No | — |
+| `guardrails` | `object \| null` | No | — |
+| `context` | `object \| null` | No | Facts the platform tells the agent on its own, one switch per fact. The same mechanism as a guardrail with the opposite sign: a guardrail is a prompt addition that constrains, a context switch is one that informs. |
+| `llm` | `object \| null` | No | — |
+| `variables` | `object \| null` | No | Defaults for `{{name}}` placeholders and what a placeholder without a value does. |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prompt full type">
+
+```text
+{
+  system_prompt?: string | null,
+  first_message_mode?: string | null,
+  first_message?: string | null,
+  first_message_prompt?: string | null,
+  first_message_start?: string | null,
+  first_message_max_wait_ms?: number | null,
+  first_message_interruptible?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  voice_id?: string | null,
+  speaking_language?: string | null,
+  expressive?: boolean | null,
+  speed?: number | null,
+  tts_model?: string | null,
+  engine?: string | null,
+  live3_prompt?: string | null | null,
+  effect?: string | null,
+  pronunciation_dictionary_ids?: string[] | null,
+  background_sound?: {
+    preset?: string | null,
+    volume?: number | null,
+    custom_asset_id?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="asr full type">
+
+```text
+{
+  model?: string | null,
+  multilingual?: boolean | null,
+  strict_language?: boolean | null,
+  keyterms?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  max_duration_seconds?: number | null,
+  response_wait_ms?: number | null,
+  eagerness?: string | null,
+  response_max_wait_ms?: number | null | null,
+  interruptible?: boolean | null,
+  interruption_sensitivity?: string | null,
+  interruption_ignore_phrases?: string[] | null,
+  backchannel?: {
+    enabled?: boolean | null,
+    strength?: number | null | null
+  } | null,
+  speculative_response?: boolean | null,
+  reengage?: {
+    enabled?: boolean | null,
+    steps?: {
+      after_seconds?: number | null,
+      message?: string | null
+    }[] | null,
+    exhausted_action?: string | null,
+    exhausted_after_seconds?: number | null
+  } | null,
+  hangup_after_seconds?: number | null,
+  hangup_farewell_mode?: string | null,
+  hangup_farewell_message?: string | null,
+  record_audio?: boolean | null,
+  timezone?: string | null,
+  transfer_destinations?: {
+    type?: string | null,
+    label?: string | null,
+    phone_number?: string | null | null,
+    sip_uri?: string | null | null,
+    headers?: Record<string, string> | null,
+    description?: string | null,
+    mode?: string | null,
+    warm_connect?: string | null,
+    warm_briefing_instructions?: string | null,
+    warm_briefing_speed?: number | null | null,
+    warm_ring_timeout_seconds?: number | null,
+    warm_confirm_timeout_seconds?: number | null,
+    warm_human_detection?: boolean | null,
+    warm_press_keys?: {
+      enabled?: boolean | null,
+      instructions?: string | null
+    } | null,
+    warm_consult_uses_agent_settings?: boolean | null,
+    on_failure?: {
+      action?: string | null,
+      message?: string | null
+    } | null,
+    announcement_mode?: string | null,
+    announcement_message?: string | null,
+    auth_username?: string | null | null
+  }[] | null,
+  transfer_refuse_questions?: boolean | null,
+  outbound?: {
+    amd_enabled?: boolean | null,
+    voicemail?: {
+      action?: string | null,
+      message?: string | null
+    } | null | null,
+    voicemail_detection?: {
+      enabled?: boolean | null,
+      action?: string | null,
+      message_mode?: string | null,
+      message?: string | null
+    } | null
+  } | null | null,
+  keypad_menu?: {
+    enabled?: boolean | null,
+    prompt?: string | null,
+    options?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    accept_speech?: boolean | null,
+    variable?: string | null,
+    no_input_timeout_seconds?: number | null,
+    max_attempts?: number | null,
+    retry_message?: string | null,
+    fallback_value?: string | null
+  } | null,
+  keypad_input?: {
+    enabled?: boolean | null,
+    terminator?: string | null,
+    inter_digit_timeout_seconds?: number | null
+  } | null,
+  echo_guard?: {
+    web_voice?: boolean | null | null,
+    phone_inbound?: boolean | null | null,
+    phone_outbound?: boolean | null | null
+  } | null | null,
+  turn_detector?: {
+    model?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  enabled?: boolean | null,
+  tool_ids?: string[] | null,
+  system_tools?: {
+    hang_up_call?: boolean | null,
+    hang_up_call_farewell_mode?: string | null,
+    hang_up_call_farewell_message?: string | null,
+    hang_up_call_refuse_questions?: boolean | null,
+    press_keys?: {
+      enabled?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhooks full type">
+
+```text
+{
+  conversation_init?: {
+    url?: string | null,
+    has_secret?: boolean | null,
+    previous_secret_expires_at?: string | null | null,
+    timeout_seconds?: number | null
+  } | null | null,
+  post_call?: {
+    url?: string | null,
+    has_secret?: boolean | null,
+    previous_secret_expires_at?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="knowledge_base full type">
+
+```text
+{
+  enabled?: boolean | null,
+  knowledge_source_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analysis full type">
+
+```text
+{
+  summary?: {
+    enabled?: boolean | null,
+    prompt?: string | null | null,
+    language?: string | null
+  } | null,
+  data_fields?: {
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    enum_options?: string[] | null | null
+  }[] | null,
+  criteria?: {
+    name?: string | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guardrails full type">
+
+```text
+{
+  focus?: boolean | null,
+  manipulation?: boolean | null,
+  pre_tool_speech?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  current_time?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="llm full type">
+
+```text
+{
+  model?: string | null,
+  custom?: {
+    base_url?: string | null,
+    model?: string | null,
+    api_key?: null | null,
+    headers?: Record<string, string> | null | null
+  } | null | null,
+  fallback?: {
+    mode?: string | null,
+    models?: {
+      model?: string | null | null,
+      custom?: {
+        base_url?: string | null,
+        model?: string | null,
+        api_key?: null | null,
+        headers?: Record<string, string> | null | null
+      } | null | null,
+      ttft_timeout_ms?: number | null | null,
+      total_timeout_ms?: number | null | null,
+      parallel?: {
+        kick_in_ms?: number | null
+      } | null | null
+    }[] | null | null,
+    primary?: {
+      ttft_timeout_ms?: number | null | null,
+      total_timeout_ms?: number | null | null
+    } | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  defaults?: Record<string, string | number | number | boolean> | null,
+  on_missing?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWidget
+
+`agents.getWidget`
+
+Get Widget Config on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.agents.getWidget({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `origin` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_name` | `string \| null` | No | — |
+| `avatar` | `object \| null` | No | Custom avatar for the widget: either a two-color gradient orb or an HTTPS image URL. Null when the widget uses its built-in default orb. |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  type?: string | null,
+  color_1?: string | null,
+  color_2?: string | null
+} | {
+  type?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List Agents on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string \| null` | No | Case-insensitive match on name and description. |
+| `include_archived` | `boolean` | No | — |
+| `publication_state` | `all \| live \| draft` | No | `live` = has a published version; `draft` = never published. |
+| `cursor` | `string \| null` | No | — |
+| `page` | `number \| null` | No | 1-based page number (offset pagination). Returns total; mutually exclusive with cursor. |
+| `include_total` | `boolean` | No | Also count the filtered set on the cursor path. |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `total` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agent_id?: string | null,
+  workspace_id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  publication_state?: string | null,
+  public_enabled?: boolean | null,
+  allowed_origins?: string[] | null,
+  restrict_origins?: boolean | null,
+  overrides_allowed?: string[] | null,
+  avatar?: {
+    type?: string | null,
+    color_1?: string | null,
+    color_2?: string | null
+  } | {
+    type?: string | null,
+    url?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`agents.publish`
+
+Publish Agent on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.agents.publish({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `version_title` | `string` | No | Optional label shown in the version history. |
+| `version_description` | `string` | No | Optional longer note for audit and rollback context. |
+| `expected_config_hash` | `string` | No | Publish only while the draft has this config_hash. Otherwise 409 with reason `draft_changed` and nothing is written. |
+| `config` | `object` | No | Draft changes to apply before publishing, same shape as Update Draft Config. The write and the publish succeed or fail together. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  prompt?: {
+    system_prompt?: string | null,
+    first_message_mode?: off | fixed | prompt | null,
+    first_message?: string | null,
+    first_message_prompt?: string | null,
+    first_message_start?: agent_first | wait_for_caller | null,
+    first_message_max_wait_ms?: number | null,
+    first_message_interruptible?: boolean | null
+  } | null,
+  voice?: {
+    voice_id?: string | null,
+    speaking_language?: en | ja | zh | ko | es | fr | de | pt | it | nl | ar | hi | id | tr | ru | bg | sr | hr | cs | sk | pl | uk | ro | hu | el | sv | da | no | fi | et | lv | lt | ca | he | fa | ur | kk | ka | hy | bn | ta | te | kn | mr | gu | pa | ne | th | vi | ms | tl | af | null,
+    expressive?: boolean | null,
+    speed?: number | null,
+    tts_model?: s2.1-pro | drama-3 | s3-pro | null,
+    engine?: fish_tts | live3 | null,
+    live3_prompt?: string | null,
+    effect?: none | phone | intercom | null,
+    pronunciation_dictionary_ids?: string[] | null,
+    background_sound?: {
+      preset?: off | office | call_center | restaurant | cafe | city_street | phone_line | phone_line_digital | custom,
+      volume?: number,
+      custom_asset_id?: string | null
+    } | null
+  } | null,
+  asr?: {
+    model?: deepgram:nova-3 | elevenlabs:scribe_v2_realtime | elevenlabs:scribe_v2_medical | fish_audio:transcribe-stream-1 | fish_audio:transcribe-stream-2 | fish_audio:transcribe-stream-1-dev | null,
+    multilingual?: boolean | null,
+    strict_language?: boolean | null,
+    keyterms?: string[] | null
+  } | null,
+  conversation?: {
+    max_duration_seconds?: number | null,
+    response_wait_ms?: number | null,
+    eagerness?: relaxed | balanced | eager | null,
+    response_max_wait_ms?: number | null,
+    interruptible?: boolean | null,
+    interruption_sensitivity?: low | balanced | high | immediate | null,
+    interruption_ignore_phrases?: string[] | null,
+    backchannel?: {
+      enabled?: boolean | null,
+      strength?: number | null
+    } | null,
+    speculative_response?: boolean | null,
+    reengage?: {
+      enabled?: boolean | null,
+      steps?: {
+        after_seconds: number,
+        message?: string
+      }[] | null,
+      exhausted_action?: wait | hangup | null,
+      exhausted_after_seconds?: number | null,
+      schedule?: {
+        first_seconds: number,
+        interval_seconds: number,
+        count: number,
+        messages?: string[] | null
+      } | null
+    } | null,
+    hangup_after_seconds?: number | null,
+    hangup_farewell_mode?: generated | fixed | off | null,
+    hangup_farewell_message?: string | null,
+    record_audio?: boolean | null,
+    timezone?: string | null,
+    transfer_destinations?: {
+      type?: phone | sip,
+      label?: string,
+      phone_number?: string | null,
+      sip_uri?: string | null,
+      headers?: Record<string, string>,
+      description?: string,
+      mode?: cold | warm,
+      warm_connect?: confirm | briefing | direct,
+      warm_briefing_instructions?: string,
+      warm_briefing_speed?: number | null,
+      warm_ring_timeout_seconds?: number,
+      warm_confirm_timeout_seconds?: number,
+      warm_human_detection?: boolean,
+      warm_press_keys?: {
+        enabled?: boolean,
+        instructions?: string
+      },
+      warm_consult_uses_agent_settings?: boolean,
+      on_failure?: {
+        action?: return_to_agent | end_call,
+        message?: string
+      },
+      announcement_mode?: generated | fixed | off,
+      announcement_message?: string,
+      auth_username?: string | null,
+      auth_password?: string | null
+    }[] | null,
+    transfer_refuse_questions?: boolean | null,
+    outbound?: {
+      amd_enabled?: boolean,
+      voicemail?: {
+        action?: hangup | leave_message | leave_prompt_message,
+        message?: string
+      } | null,
+      voicemail_detection?: {
+        enabled?: boolean | null,
+        action?: hang_up | leave_message | null,
+        message_mode?: generated | fixed | null,
+        message?: string | null
+      } | null
+    } | null,
+    keypad_menu?: {
+      enabled?: boolean,
+      prompt?: string,
+      options?: {
+        key: string,
+        value: string
+      }[],
+      accept_speech?: boolean,
+      variable?: string,
+      no_input_timeout_seconds?: number,
+      max_attempts?: number,
+      retry_message?: string,
+      fallback_value?: string
+    } | null,
+    keypad_input?: {
+      enabled?: boolean,
+      terminator?: # | * | none,
+      inter_digit_timeout_seconds?: number
+    } | null,
+    echo_guard?: {
+      web_voice?: boolean | null,
+      phone_inbound?: boolean | null,
+      phone_outbound?: boolean | null
+    } | null,
+    turn_detector?: {
+      model?: fish | legacy | null
+    } | null
+  } | null,
+  tools?: {
+    enabled?: boolean | null,
+    tool_ids?: string[] | null,
+    system_tools?: {
+      hang_up_call?: boolean | null,
+      hang_up_call_farewell_mode?: generated | fixed | off | null,
+      hang_up_call_farewell_message?: string | null,
+      hang_up_call_refuse_questions?: boolean | null,
+      press_keys?: {
+        enabled?: boolean | null
+      } | null
+    } | null
+  } | null,
+  webhooks?: {
+    conversation_init?: {
+      url: string,
+      secret?: string | null,
+      keep_previous_secret_for_seconds?: number | null,
+      timeout_seconds?: number
+    } | null,
+    post_call?: {
+      url: string,
+      secret?: string | null,
+      keep_previous_secret_for_seconds?: number | null
+    }[] | null
+  } | null,
+  knowledge_base?: {
+    enabled?: boolean | null,
+    knowledge_source_ids?: string[] | null
+  } | null,
+  analysis?: {
+    summary?: {
+      enabled?: boolean,
+      prompt?: string | null,
+      language?: en | ja | zh | ko | es | fr | de | pt | it | nl | ar | hi | id | tr | ru | bg | sr | hr | cs | sk | pl | uk | ro | hu | el | sv | da | no | fi | et | lv | lt | ca | he | fa | ur | kk | ka | hy | bn | ta | te | kn | mr | gu | pa | ne | th | vi | ms | tl | af
+    } | null,
+    data_fields?: {
+      name: string,
+      type?: boolean | text | number | enum,
+      description?: string,
+      enum_options?: string[] | null
+    }[] | null,
+    criteria?: {
+      name: string,
+      description?: string
+    }[] | null
+  } | null,
+  guardrails?: {
+    focus?: boolean | null,
+    manipulation?: boolean | null,
+    pre_tool_speech?: boolean | null
+  } | null,
+  context?: {
+    current_time?: boolean | null
+  } | null,
+  llm?: {
+    model?: google/gemini-3.5-flash-lite | google/gemini-3.6-flash | google/gemini-3.8-flash | google/gemini-3.6-flash-priority | google/gemini-3.8-flash-priority | google/gemini-3.5-flash-lite-priority | google/gemini-4-hydrogen | google/gemini-4-neon | google/gemini-4-hydrogen-priority | google/gemini-4-neon-priority | google/gemini-2.5-flash | google/gemma-4-26b-a4b-it | anthropic/claude-haiku-4.5 | anthropic/claude-sonnet-4.6 | anthropic/claude-sonnet-5.5 | anthropic/claude-opus-5.5 | anthropic/claude-fable-5.1 | anthropic/claude-fable-5.2 | openai/gpt-5.6-luna | openai/gpt-6-luna | openai/gpt-5 | openai/gpt-6.1-sol | openai/gpt-6.1-terra | openai/gpt-6-astra | openai/gpt-6.2-sol | openai/gpt-4o | openai/gpt-4.1 | openai/gpt-5.6-luna-fast | openai/gpt-6-luna-fast | openai/gpt-6.1-terra-fast | openai/gpt-6.1-sol-fast | openai/gpt-6-astra-fast | openai/gpt-6.2-sol-fast | openai/gpt-4o-fast | openai/gpt-4.1-fast | null,
+    custom?: {
+      base_url: string,
+      model: string,
+      api_key?: string | null,
+      headers?: Record<string, string> | null
+    } | null,
+    fallback?: {
+      mode: platform | manual | off,
+      models?: {
+        model?: google/gemini-3.5-flash-lite | google/gemini-3.6-flash | google/gemini-3.8-flash | google/gemini-3.6-flash-priority | google/gemini-3.8-flash-priority | google/gemini-3.5-flash-lite-priority | google/gemini-4-hydrogen | google/gemini-4-neon | google/gemini-4-hydrogen-priority | google/gemini-4-neon-priority | google/gemini-2.5-flash | google/gemma-4-26b-a4b-it | anthropic/claude-haiku-4.5 | anthropic/claude-sonnet-4.6 | anthropic/claude-sonnet-5.5 | anthropic/claude-opus-5.5 | anthropic/claude-fable-5.1 | anthropic/claude-fable-5.2 | openai/gpt-5.6-luna | openai/gpt-6-luna | openai/gpt-5 | openai/gpt-6.1-sol | openai/gpt-6.1-terra | openai/gpt-6-astra | openai/gpt-6.2-sol | openai/gpt-4o | openai/gpt-4.1 | openai/gpt-5.6-luna-fast | openai/gpt-6-luna-fast | openai/gpt-6.1-terra-fast | openai/gpt-6.1-sol-fast | openai/gpt-6-astra-fast | openai/gpt-6.2-sol-fast | openai/gpt-4o-fast | openai/gpt-4.1-fast | null,
+        custom?: {
+          base_url: string,
+          model: string,
+          api_key?: string | null,
+          headers?: Record<string, string> | null
+        } | null,
+        ttft_timeout_ms?: number | null,
+        total_timeout_ms?: number | null,
+        parallel?: {
+          kick_in_ms?: number
+        } | null
+      }[] | null,
+      primary?: {
+        ttft_timeout_ms?: number | null,
+        total_timeout_ms?: number | null
+      } | null
+    } | null
+  } | null,
+  variables?: {
+    defaults?: Record<string, string | number | number | boolean> | null,
+    on_missing?: keep | empty | reject | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_number` | `number \| null` | No | — |
+| `version_title` | `string \| null \| null` | No | — |
+| `version_description` | `string \| null \| null` | No | — |
+| `config_hash` | `string \| null` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `is_live` | `boolean \| null` | No | Whether this is the version new sessions run. Exactly one version of an agent is live, and after a rollback it is not necessarily the highest version_number. |
+| `config` | `object \| null` | No | — |
+| `created` | `boolean \| null` | No | Whether this call created a new version. False when the draft already matched the live version, which is returned unchanged. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  agent_id?: string | null,
+  config_hash?: string | null,
+  prompt?: {
+    system_prompt?: string | null,
+    first_message_mode?: string | null,
+    first_message?: string | null,
+    first_message_prompt?: string | null,
+    first_message_start?: string | null,
+    first_message_max_wait_ms?: number | null,
+    first_message_interruptible?: boolean | null
+  } | null,
+  voice?: {
+    voice_id?: string | null,
+    speaking_language?: string | null,
+    expressive?: boolean | null,
+    speed?: number | null,
+    tts_model?: string | null,
+    engine?: string | null,
+    live3_prompt?: string | null | null,
+    effect?: string | null,
+    pronunciation_dictionary_ids?: string[] | null,
+    background_sound?: {
+      preset?: string | null,
+      volume?: number | null,
+      custom_asset_id?: string | null | null
+    } | null
+  } | null,
+  asr?: {
+    model?: string | null,
+    multilingual?: boolean | null,
+    strict_language?: boolean | null,
+    keyterms?: string[] | null
+  } | null,
+  conversation?: {
+    max_duration_seconds?: number | null,
+    response_wait_ms?: number | null,
+    eagerness?: string | null,
+    response_max_wait_ms?: number | null | null,
+    interruptible?: boolean | null,
+    interruption_sensitivity?: string | null,
+    interruption_ignore_phrases?: string[] | null,
+    backchannel?: {
+      enabled?: boolean | null,
+      strength?: number | null | null
+    } | null,
+    speculative_response?: boolean | null,
+    reengage?: {
+      enabled?: boolean | null,
+      steps?: {
+        after_seconds?: number | null,
+        message?: string | null
+      }[] | null,
+      exhausted_action?: string | null,
+      exhausted_after_seconds?: number | null
+    } | null,
+    hangup_after_seconds?: number | null,
+    hangup_farewell_mode?: string | null,
+    hangup_farewell_message?: string | null,
+    record_audio?: boolean | null,
+    timezone?: string | null,
+    transfer_destinations?: {
+      type?: string | null,
+      label?: string | null,
+      phone_number?: string | null | null,
+      sip_uri?: string | null | null,
+      headers?: Record<string, string> | null,
+      description?: string | null,
+      mode?: string | null,
+      warm_connect?: string | null,
+      warm_briefing_instructions?: string | null,
+      warm_briefing_speed?: number | null | null,
+      warm_ring_timeout_seconds?: number | null,
+      warm_confirm_timeout_seconds?: number | null,
+      warm_human_detection?: boolean | null,
+      warm_press_keys?: {
+        enabled?: boolean | null,
+        instructions?: string | null
+      } | null,
+      warm_consult_uses_agent_settings?: boolean | null,
+      on_failure?: {
+        action?: string | null,
+        message?: string | null
+      } | null,
+      announcement_mode?: string | null,
+      announcement_message?: string | null,
+      auth_username?: string | null | null
+    }[] | null,
+    transfer_refuse_questions?: boolean | null,
+    outbound?: {
+      amd_enabled?: boolean | null,
+      voicemail?: {
+        action?: string | null,
+        message?: string | null
+      } | null | null,
+      voicemail_detection?: {
+        enabled?: boolean | null,
+        action?: string | null,
+        message_mode?: string | null,
+        message?: string | null
+      } | null
+    } | null | null,
+    keypad_menu?: {
+      enabled?: boolean | null,
+      prompt?: string | null,
+      options?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null,
+      accept_speech?: boolean | null,
+      variable?: string | null,
+      no_input_timeout_seconds?: number | null,
+      max_attempts?: number | null,
+      retry_message?: string | null,
+      fallback_value?: string | null
+    } | null,
+    keypad_input?: {
+      enabled?: boolean | null,
+      terminator?: string | null,
+      inter_digit_timeout_seconds?: number | null
+    } | null,
+    echo_guard?: {
+      web_voice?: boolean | null | null,
+      phone_inbound?: boolean | null | null,
+      phone_outbound?: boolean | null | null
+    } | null | null,
+    turn_detector?: {
+      model?: string | null | null
+    } | null | null
+  } | null,
+  tools?: {
+    enabled?: boolean | null,
+    tool_ids?: string[] | null,
+    system_tools?: {
+      hang_up_call?: boolean | null,
+      hang_up_call_farewell_mode?: string | null,
+      hang_up_call_farewell_message?: string | null,
+      hang_up_call_refuse_questions?: boolean | null,
+      press_keys?: {
+        enabled?: boolean | null
+      } | null
+    } | null
+  } | null,
+  webhooks?: {
+    conversation_init?: {
+      url?: string | null,
+      has_secret?: boolean | null,
+      previous_secret_expires_at?: string | null | null,
+      timeout_seconds?: number | null
+    } | null | null,
+    post_call?: {
+      url?: string | null,
+      has_secret?: boolean | null,
+      previous_secret_expires_at?: string | null | null
+    }[] | null
+  } | null,
+  knowledge_base?: {
+    enabled?: boolean | null,
+    knowledge_source_ids?: string[] | null
+  } | null,
+  analysis?: {
+    summary?: {
+      enabled?: boolean | null,
+      prompt?: string | null | null,
+      language?: string | null
+    } | null,
+    data_fields?: {
+      name?: string | null,
+      type?: string | null,
+      description?: string | null,
+      enum_options?: string[] | null | null
+    }[] | null,
+    criteria?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  guardrails?: {
+    focus?: boolean | null,
+    manipulation?: boolean | null,
+    pre_tool_speech?: boolean | null
+  } | null,
+  context?: {
+    current_time?: boolean | null
+  } | null,
+  llm?: {
+    model?: string | null,
+    custom?: {
+      base_url?: string | null,
+      model?: string | null,
+      api_key?: null | null,
+      headers?: Record<string, string> | null | null
+    } | null | null,
+    fallback?: {
+      mode?: string | null,
+      models?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null,
+          api_key?: null | null,
+          headers?: Record<string, string> | null | null
+        } | null | null,
+        ttft_timeout_ms?: number | null | null,
+        total_timeout_ms?: number | null | null,
+        parallel?: {
+          kick_in_ms?: number | null
+        } | null | null
+      }[] | null | null,
+      primary?: {
+        ttft_timeout_ms?: number | null | null,
+        total_timeout_ms?: number | null | null
+      } | null | null
+    } | null
+  } | null,
+  variables?: {
+    defaults?: Record<string, string | number | number | boolean> | null,
+    on_missing?: string | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testBatches.cancel
+
+`agents.testBatches.cancel`
+
+Cancel Test Batch on the Fish Audio account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.agents.testBatches.cancel({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', batch_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `batch_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | The name of the batch, null when it has none. |
+| `status` | `string \| null` | No | running until every run has finished. |
+| `completed` | `boolean \| null` | No | — |
+| `run_count` | `number \| null` | No | Every run of the batch, one per test and repeat. It is `queued` + `running` + `passed` + `failed` + `errors` + `cancelled`. |
+| `queued` | `number \| null` | No | Runs that have not started. |
+| `running` | `number \| null` | No | Runs in progress. |
+| `passed` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `errors` | `number \| null` | No | Runs in status `error`, which finished without a verdict. |
+| `cancelled` | `number \| null` | No | Runs in status `cancelled`. They are not counted in `errors`. |
+| `pass_rate` | `number \| null \| null` | No | passed / (passed + failed), null until a run passed or failed. Runs without a verdict (`error`, `cancelled`) never judged the agent and are left out. |
+| `cancelled_at` | `string \| null \| null` | No | When the batch was first cancelled, null if it never was. |
+| `trigger_source` | `string \| null` | No | Where the batch was started: the console or the API. |
+| `created_at` | `string \| null` | No | When the first run was created. |
+| `finished_at` | `string \| null \| null` | No | When the last run finished, null until the batch completed. |
+| `runs` | `object[] \| null` | No | The runs of the batch. The list is empty where the runs are left out, with `include_runs=false` and in the answers to a cancel and to an update. |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  run_id?: string | null,
+  test_id?: string | null,
+  agent_id?: string | null,
+  batch_id?: string | null | null,
+  test_type?: string | null,
+  repeat_index?: number | null,
+  status?: string | null,
+  needs_review?: boolean | null,
+  error?: string | null,
+  judge?: {
+    model?: string | null,
+    reasoning_level?: string | null | null
+  } | null | null,
+  usage?: {
+    agent_replies?: number | null,
+    cost_usd?: string | null | null,
+    platform_fee?: {
+      rate_usd?: string | null,
+      amount_usd?: string | null
+    } | null | null,
+    llm?: {
+      participant?: string | null,
+      model?: string | null,
+      amount_usd?: string | null,
+      input?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_read?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_write_5m?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_write_1h?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      output?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  agent_reply?: string | null,
+  judge_reasoning?: string | null,
+  config_hash?: string | null,
+  latency_ms?: number | null,
+  simulation_result?: {
+    transcript?: {
+      role?: string | null,
+      text?: string | null,
+      turn_id?: number | null | null,
+      node_id?: string | null | null,
+      created_at?: string | null | null,
+      seq?: number | null | null,
+      answered_by_model?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null | null
+    }[] | null,
+    tool_calls?: {
+      id?: string | null,
+      tool_name?: string | null,
+      tool_source?: string | null,
+      input?: Record<string, any> | null,
+      status?: string | null,
+      output?: string | null | null,
+      error?: string | null | null,
+      mocked?: boolean | null,
+      mock_source?: string | null | null,
+      node_id?: string | null,
+      turn_id?: number | null | null,
+      created_at?: string | null | null,
+      seq?: number | null | null
+    }[] | null,
+    assertions?: {
+      kind?: string | null,
+      target?: string | null,
+      tool_id?: string | null | null,
+      tool_type?: string | null | null,
+      passed?: boolean | null,
+      detail?: string | null
+    }[] | null,
+    conditions?: {
+      name?: string | null,
+      result?: string | null,
+      rationale?: string | null
+    }[] | null,
+    summary?: string | null,
+    passed?: boolean | null,
+    llm_endpoint_errors?: {
+      occurred_at?: string | null | null,
+      turn_id?: number | null | null,
+      type?: string | null,
+      reason?: string | null | null,
+      status_code?: number | null | null,
+      response_body?: string | null | null,
+      duration_ms?: number | null | null,
+      consecutive_failures?: number | null
+    }[] | null,
+    llm_fallbacks?: {
+      occurred_at?: string | null | null,
+      turn_id?: number | null | null,
+      from?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null,
+      to?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null,
+      reason?: string | null
+    }[] | null
+  } | null | null,
+  channel?: string | null | null,
+  turns_used?: number | null,
+  ended_by?: string | null | null,
+  mock_gaps?: {
+    tool_name?: string | null,
+    tool_id?: string | null | null,
+    tool_type?: string | null | null,
+    source?: string | null,
+    calls?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testBatches.get
+
+`agents.testBatches.get`
+
+Get Test Batch on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.agents.testBatches.get({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', batch_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `batch_id` | `string` | Yes | — |
+| `include_runs` | `boolean` | No | false leaves the runs out. `runs` is then an empty list and the answer is the counts alone, which is all a poll needs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | The name of the batch, null when it has none. |
+| `status` | `string \| null` | No | running until every run has finished. |
+| `completed` | `boolean \| null` | No | — |
+| `run_count` | `number \| null` | No | Every run of the batch, one per test and repeat. It is `queued` + `running` + `passed` + `failed` + `errors` + `cancelled`. |
+| `queued` | `number \| null` | No | Runs that have not started. |
+| `running` | `number \| null` | No | Runs in progress. |
+| `passed` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `errors` | `number \| null` | No | Runs in status `error`, which finished without a verdict. |
+| `cancelled` | `number \| null` | No | Runs in status `cancelled`. They are not counted in `errors`. |
+| `pass_rate` | `number \| null \| null` | No | passed / (passed + failed), null until a run passed or failed. Runs without a verdict (`error`, `cancelled`) never judged the agent and are left out. |
+| `cancelled_at` | `string \| null \| null` | No | When the batch was first cancelled, null if it never was. |
+| `trigger_source` | `string \| null` | No | Where the batch was started: the console or the API. |
+| `created_at` | `string \| null` | No | When the first run was created. |
+| `finished_at` | `string \| null \| null` | No | When the last run finished, null until the batch completed. |
+| `runs` | `object[] \| null` | No | The runs of the batch. The list is empty where the runs are left out, with `include_runs=false` and in the answers to a cancel and to an update. |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  run_id?: string | null,
+  test_id?: string | null,
+  agent_id?: string | null,
+  batch_id?: string | null | null,
+  test_type?: string | null,
+  repeat_index?: number | null,
+  status?: string | null,
+  needs_review?: boolean | null,
+  error?: string | null,
+  judge?: {
+    model?: string | null,
+    reasoning_level?: string | null | null
+  } | null | null,
+  usage?: {
+    agent_replies?: number | null,
+    cost_usd?: string | null | null,
+    platform_fee?: {
+      rate_usd?: string | null,
+      amount_usd?: string | null
+    } | null | null,
+    llm?: {
+      participant?: string | null,
+      model?: string | null,
+      amount_usd?: string | null,
+      input?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_read?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_write_5m?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_write_1h?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      output?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  agent_reply?: string | null,
+  judge_reasoning?: string | null,
+  config_hash?: string | null,
+  latency_ms?: number | null,
+  simulation_result?: {
+    transcript?: {
+      role?: string | null,
+      text?: string | null,
+      turn_id?: number | null | null,
+      node_id?: string | null | null,
+      created_at?: string | null | null,
+      seq?: number | null | null,
+      answered_by_model?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null | null
+    }[] | null,
+    tool_calls?: {
+      id?: string | null,
+      tool_name?: string | null,
+      tool_source?: string | null,
+      input?: Record<string, any> | null,
+      status?: string | null,
+      output?: string | null | null,
+      error?: string | null | null,
+      mocked?: boolean | null,
+      mock_source?: string | null | null,
+      node_id?: string | null,
+      turn_id?: number | null | null,
+      created_at?: string | null | null,
+      seq?: number | null | null
+    }[] | null,
+    assertions?: {
+      kind?: string | null,
+      target?: string | null,
+      tool_id?: string | null | null,
+      tool_type?: string | null | null,
+      passed?: boolean | null,
+      detail?: string | null
+    }[] | null,
+    conditions?: {
+      name?: string | null,
+      result?: string | null,
+      rationale?: string | null
+    }[] | null,
+    summary?: string | null,
+    passed?: boolean | null,
+    llm_endpoint_errors?: {
+      occurred_at?: string | null | null,
+      turn_id?: number | null | null,
+      type?: string | null,
+      reason?: string | null | null,
+      status_code?: number | null | null,
+      response_body?: string | null | null,
+      duration_ms?: number | null | null,
+      consecutive_failures?: number | null
+    }[] | null,
+    llm_fallbacks?: {
+      occurred_at?: string | null | null,
+      turn_id?: number | null | null,
+      from?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null,
+      to?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null,
+      reason?: string | null
+    }[] | null
+  } | null | null,
+  channel?: string | null | null,
+  turns_used?: number | null,
+  ended_by?: string | null | null,
+  mock_gaps?: {
+    tool_name?: string | null,
+    tool_id?: string | null | null,
+    tool_type?: string | null | null,
+    source?: string | null,
+    calls?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testBatches.list
+
+`agents.testBatches.list`
+
+List Test Batches on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.agents.testBatches.list({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batches` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="batches full type">
+
+```text
+{
+  batch_id?: string | null,
+  agent_id?: string | null,
+  name?: string | null | null,
+  status?: string | null,
+  completed?: boolean | null,
+  run_count?: number | null,
+  queued?: number | null,
+  running?: number | null,
+  passed?: number | null,
+  failed?: number | null,
+  errors?: number | null,
+  cancelled?: number | null,
+  pass_rate?: number | null | null,
+  cancelled_at?: string | null | null,
+  trigger_source?: string | null,
+  created_at?: string | null,
+  finished_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testBatches.update
+
+`agents.testBatches.update`
+
+Update Test Batch on the Fish Audio account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.agents.testBatches.update({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', batch_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', name: 'Support agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `batch_id` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | The new name. 1 to 120 characters after leading and trailing whitespace is removed, and a blank name is rejected. null removes the name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | The name of the batch, null when it has none. |
+| `status` | `string \| null` | No | running until every run has finished. |
+| `completed` | `boolean \| null` | No | — |
+| `run_count` | `number \| null` | No | Every run of the batch, one per test and repeat. It is `queued` + `running` + `passed` + `failed` + `errors` + `cancelled`. |
+| `queued` | `number \| null` | No | Runs that have not started. |
+| `running` | `number \| null` | No | Runs in progress. |
+| `passed` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `errors` | `number \| null` | No | Runs in status `error`, which finished without a verdict. |
+| `cancelled` | `number \| null` | No | Runs in status `cancelled`. They are not counted in `errors`. |
+| `pass_rate` | `number \| null \| null` | No | passed / (passed + failed), null until a run passed or failed. Runs without a verdict (`error`, `cancelled`) never judged the agent and are left out. |
+| `cancelled_at` | `string \| null \| null` | No | When the batch was first cancelled, null if it never was. |
+| `trigger_source` | `string \| null` | No | Where the batch was started: the console or the API. |
+| `created_at` | `string \| null` | No | When the first run was created. |
+| `finished_at` | `string \| null \| null` | No | When the last run finished, null until the batch completed. |
+| `runs` | `object[] \| null` | No | The runs of the batch. The list is empty where the runs are left out, with `include_runs=false` and in the answers to a cancel and to an update. |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  run_id?: string | null,
+  test_id?: string | null,
+  agent_id?: string | null,
+  batch_id?: string | null | null,
+  test_type?: string | null,
+  repeat_index?: number | null,
+  status?: string | null,
+  needs_review?: boolean | null,
+  error?: string | null,
+  judge?: {
+    model?: string | null,
+    reasoning_level?: string | null | null
+  } | null | null,
+  usage?: {
+    agent_replies?: number | null,
+    cost_usd?: string | null | null,
+    platform_fee?: {
+      rate_usd?: string | null,
+      amount_usd?: string | null
+    } | null | null,
+    llm?: {
+      participant?: string | null,
+      model?: string | null,
+      amount_usd?: string | null,
+      input?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_read?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_write_5m?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_write_1h?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      output?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  agent_reply?: string | null,
+  judge_reasoning?: string | null,
+  config_hash?: string | null,
+  latency_ms?: number | null,
+  simulation_result?: {
+    transcript?: {
+      role?: string | null,
+      text?: string | null,
+      turn_id?: number | null | null,
+      node_id?: string | null | null,
+      created_at?: string | null | null,
+      seq?: number | null | null,
+      answered_by_model?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null | null
+    }[] | null,
+    tool_calls?: {
+      id?: string | null,
+      tool_name?: string | null,
+      tool_source?: string | null,
+      input?: Record<string, any> | null,
+      status?: string | null,
+      output?: string | null | null,
+      error?: string | null | null,
+      mocked?: boolean | null,
+      mock_source?: string | null | null,
+      node_id?: string | null,
+      turn_id?: number | null | null,
+      created_at?: string | null | null,
+      seq?: number | null | null
+    }[] | null,
+    assertions?: {
+      kind?: string | null,
+      target?: string | null,
+      tool_id?: string | null | null,
+      tool_type?: string | null | null,
+      passed?: boolean | null,
+      detail?: string | null
+    }[] | null,
+    conditions?: {
+      name?: string | null,
+      result?: string | null,
+      rationale?: string | null
+    }[] | null,
+    summary?: string | null,
+    passed?: boolean | null,
+    llm_endpoint_errors?: {
+      occurred_at?: string | null | null,
+      turn_id?: number | null | null,
+      type?: string | null,
+      reason?: string | null | null,
+      status_code?: number | null | null,
+      response_body?: string | null | null,
+      duration_ms?: number | null | null,
+      consecutive_failures?: number | null
+    }[] | null,
+    llm_fallbacks?: {
+      occurred_at?: string | null | null,
+      turn_id?: number | null | null,
+      from?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null,
+      to?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null,
+      reason?: string | null
+    }[] | null
+  } | null | null,
+  channel?: string | null | null,
+  turns_used?: number | null,
+  ended_by?: string | null | null,
+  mock_gaps?: {
+    tool_name?: string | null,
+    tool_id?: string | null | null,
+    tool_type?: string | null | null,
+    source?: string | null,
+    calls?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testLlm
+
+`agents.testLlm`
+
+Test Custom LLM Endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.agents.testLlm({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_code` | `number \| null \| null` | No | HTTP status your endpoint returned; null when it was never reached. |
+| `streams_content` | `boolean \| null` | No | True when your endpoint streamed at least one chunk with text or a tool call. |
+| `tools_sent` | `number \| null` | No | Number of the agent's tools included in the request, in OpenAI function format. |
+| `tool_calls_returned` | `number \| null` | No | Number of distinct tool calls your endpoint streamed back. |
+| `ttft_ms` | `number \| null \| null` | No | Milliseconds from sending the request to the first chunk with text or a tool call; null when none arrived. |
+| `latency_ms` | `number \| null` | No | Total test time in milliseconds. |
+| `error` | `string \| null \| null` | No | Readable explanation when the test failed; null on success. It is written for people and may change, so branch on `type` and `reason` instead. |
+| `type` | `string \| null \| null` | No | Kind of failure, with the same values as `type` in a session's `llm_endpoint_errors`: `http_error` (your endpoint answered with a non-2xx status), `timeout`, `connection_error` (no answer) or `invalid_response` (a 2xx reply that was not usable). Null when the test succeeded. |
+| `reason` | `string \| null \| null` | No | Detail for `connection_error` and `invalid_response`, with the same values as `reason` in `llm_endpoint_errors`. For `connection_error`: `dns_failed`, `connection_refused`, `connection_reset`, `tls_failed`, `address_not_allowed` (an address Fish does not call) or `unknown`. For `invalid_response`: `not_event_stream` (the reply was not a stream), `empty_reply` (no text and no tool call) or `unknown` (the stream carried an error). Null otherwise. |
+
+
+
+---
+
+## tests.delete
+
+`agents.tests.delete`
+
+Detach Test on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.agents.tests.delete({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', test_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `test_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## tests.replace
+
+`agents.tests.replace`
+
+Attach Test on the Fish Audio account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.agents.tests.replace({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', test_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `test_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Fishaudio accepted the call; it answered with no body. |
+
+
+
+---
+
+## tests.run
+
+`agents.tests.run`
+
+Run Tests on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.agents.tests.run({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `all` | `true` | No | Set to `true` to run every test attached to the agent. `false` is not accepted. Cannot be combined with `test_ids` or `folder_id`. |
+| `test_ids` | `string[]` | No | Run only these tests, which must be attached to the agent. Cannot be combined with `all` or `folder_id`. |
+| `folder_id` | `string` | No | Run only the tests of this test folder that are attached to the agent. Cannot be combined with `all` or `test_ids`. |
+| `repeat_count` | `number` | No | Run every selected test this many times in this batch, in place of each test's own repeat count. |
+| `name` | `string \| null` | No | A name for the batch, shown in the run history. 1 to 120 characters after leading and trailing whitespace is removed. Left out or null, the batch has no name. It does not select tests and goes with any of `all`, `test_ids` and `folder_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | The name of the batch, null when it has none. |
+| `status` | `string \| null` | No | running until every run has finished. |
+| `completed` | `boolean \| null` | No | — |
+| `run_count` | `number \| null` | No | Every run of the batch, one per test and repeat. It is `queued` + `running` + `passed` + `failed` + `errors` + `cancelled`. |
+| `queued` | `number \| null` | No | Runs that have not started. |
+| `running` | `number \| null` | No | Runs in progress. |
+| `passed` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `errors` | `number \| null` | No | Runs in status `error`, which finished without a verdict. |
+| `cancelled` | `number \| null` | No | Runs in status `cancelled`. They are not counted in `errors`. |
+| `pass_rate` | `number \| null \| null` | No | passed / (passed + failed), null until a run passed or failed. Runs without a verdict (`error`, `cancelled`) never judged the agent and are left out. |
+| `cancelled_at` | `string \| null \| null` | No | When the batch was first cancelled, null if it never was. |
+| `trigger_source` | `string \| null` | No | Where the batch was started: the console or the API. |
+| `created_at` | `string \| null` | No | When the first run was created. |
+| `finished_at` | `string \| null \| null` | No | When the last run finished, null until the batch completed. |
+| `runs` | `object[] \| null` | No | The runs of the batch. The list is empty where the runs are left out, with `include_runs=false` and in the answers to a cancel and to an update. |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  run_id?: string | null,
+  test_id?: string | null,
+  agent_id?: string | null,
+  batch_id?: string | null | null,
+  test_type?: string | null,
+  repeat_index?: number | null,
+  status?: string | null,
+  needs_review?: boolean | null,
+  error?: string | null,
+  judge?: {
+    model?: string | null,
+    reasoning_level?: string | null | null
+  } | null | null,
+  usage?: {
+    agent_replies?: number | null,
+    cost_usd?: string | null | null,
+    platform_fee?: {
+      rate_usd?: string | null,
+      amount_usd?: string | null
+    } | null | null,
+    llm?: {
+      participant?: string | null,
+      model?: string | null,
+      amount_usd?: string | null,
+      input?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_read?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_write_5m?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      cache_write_1h?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null,
+      output?: {
+        tokens?: number | null,
+        amount_usd?: string | null
+      } | null | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  agent_reply?: string | null,
+  judge_reasoning?: string | null,
+  config_hash?: string | null,
+  latency_ms?: number | null,
+  simulation_result?: {
+    transcript?: {
+      role?: string | null,
+      text?: string | null,
+      turn_id?: number | null | null,
+      node_id?: string | null | null,
+      created_at?: string | null | null,
+      seq?: number | null | null,
+      answered_by_model?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null | null
+    }[] | null,
+    tool_calls?: {
+      id?: string | null,
+      tool_name?: string | null,
+      tool_source?: string | null,
+      input?: Record<string, any> | null,
+      status?: string | null,
+      output?: string | null | null,
+      error?: string | null | null,
+      mocked?: boolean | null,
+      mock_source?: string | null | null,
+      node_id?: string | null,
+      turn_id?: number | null | null,
+      created_at?: string | null | null,
+      seq?: number | null | null
+    }[] | null,
+    assertions?: {
+      kind?: string | null,
+      target?: string | null,
+      tool_id?: string | null | null,
+      tool_type?: string | null | null,
+      passed?: boolean | null,
+      detail?: string | null
+    }[] | null,
+    conditions?: {
+      name?: string | null,
+      result?: string | null,
+      rationale?: string | null
+    }[] | null,
+    summary?: string | null,
+    passed?: boolean | null,
+    llm_endpoint_errors?: {
+      occurred_at?: string | null | null,
+      turn_id?: number | null | null,
+      type?: string | null,
+      reason?: string | null | null,
+      status_code?: number | null | null,
+      response_body?: string | null | null,
+      duration_ms?: number | null | null,
+      consecutive_failures?: number | null
+    }[] | null,
+    llm_fallbacks?: {
+      occurred_at?: string | null | null,
+      turn_id?: number | null | null,
+      from?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null,
+      to?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null
+        } | null | null
+      } | null,
+      reason?: string | null
+    }[] | null
+  } | null | null,
+  channel?: string | null | null,
+  turns_used?: number | null,
+  ended_by?: string | null | null,
+  mock_gaps?: {
+    tool_name?: string | null,
+    tool_id?: string | null | null,
+    tool_type?: string | null | null,
+    source?: string | null,
+    calls?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tools.list
+
+`agents.tools.list`
+
+List Test Tools on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.agents.tools.list({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  description?: string | null,
+  provider_key?: string | null | null,
+  writes?: boolean | null,
+  has_own_mock?: boolean | null,
+  expects_response?: boolean | null,
+  available_on_phone?: boolean | null,
+  channels?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agents.update`
+
+Update Agent on the Fish Audio account.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.agents.update({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `active \| archived \| null` | No | — |
+| `public_enabled` | `boolean \| null` | No | Allow keyless session creation from the browser SDK. Any origin can start a session unless restrict_origins is true. |
+| `allowed_origins` | `string[] \| null` | No | Origins that may start public sessions while restrict_origins is true. Setting this without restrict_origins on an agent that never chose it turns the restriction on. |
+| `restrict_origins` | `boolean \| null` | No | Limit public access to allowed_origins. With an empty list, every public request is rejected. |
+| `overrides_allowed` | `(first_message \| system_prompt \| voice_id \| language \| asr.model \| llm.fallback)[] \| null` | No | Which session-creation overrides callers may use. An empty list rejects all overrides. |
+| `avatar` | `object \| null` | No | Custom avatar for the agent: either a two-color gradient orb or an HTTPS image URL. Omit to keep the current value; send null to reset to the default avatar. |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  type: orb,
+  color_1: string,
+  color_2: string
+} | {
+  type: image,
+  url: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `publication_state` | `string \| null` | No | `live` once at least one version is published; `draft` agents cannot take sessions yet. |
+| `public_enabled` | `boolean \| null` | No | — |
+| `allowed_origins` | `string[] \| null` | No | — |
+| `restrict_origins` | `boolean \| null` | No | Whether public access is limited to `allowed_origins`. When false, any origin can start a public session. |
+| `overrides_allowed` | `string[] \| null` | No | — |
+| `avatar` | `object \| null` | No | Custom avatar for the agent: either a two-color gradient orb or an HTTPS image URL. Null when using the built-in default avatar. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  type?: string | null,
+  color_1?: string | null,
+  color_2?: string | null
+} | {
+  type?: string | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConfig
+
+`agents.updateConfig`
+
+Update Draft Config on the Fish Audio account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.agents.updateConfig({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `prompt` | `object \| null` | No | — |
+| `voice` | `object \| null` | No | — |
+| `asr` | `object \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `webhooks` | `object \| null` | No | — |
+| `knowledge_base` | `object \| null` | No | — |
+| `analysis` | `object \| null` | No | — |
+| `guardrails` | `object \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `llm` | `object \| null` | No | — |
+| `variables` | `object \| null` | No | Default values for the &#123;&#123;placeholders&#125;&#125; in the configured text, used when the session supplies none (the map replaces as a whole), and on_missing for a placeholder with neither: keep leaves it as written (default), empty renders it as empty text, reject refuses the session. |
+
+<AccordionGroup>
+<Accordion title="prompt full type">
+
+```text
+{
+  system_prompt?: string | null,
+  first_message_mode?: off | fixed | prompt | null,
+  first_message?: string | null,
+  first_message_prompt?: string | null,
+  first_message_start?: agent_first | wait_for_caller | null,
+  first_message_max_wait_ms?: number | null,
+  first_message_interruptible?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  voice_id?: string | null,
+  speaking_language?: en | ja | zh | ko | es | fr | de | pt | it | nl | ar | hi | id | tr | ru | bg | sr | hr | cs | sk | pl | uk | ro | hu | el | sv | da | no | fi | et | lv | lt | ca | he | fa | ur | kk | ka | hy | bn | ta | te | kn | mr | gu | pa | ne | th | vi | ms | tl | af | null,
+  expressive?: boolean | null,
+  speed?: number | null,
+  tts_model?: s2.1-pro | drama-3 | s3-pro | null,
+  engine?: fish_tts | live3 | null,
+  live3_prompt?: string | null,
+  effect?: none | phone | intercom | null,
+  pronunciation_dictionary_ids?: string[] | null,
+  background_sound?: {
+    preset?: off | office | call_center | restaurant | cafe | city_street | phone_line | phone_line_digital | custom,
+    volume?: number,
+    custom_asset_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="asr full type">
+
+```text
+{
+  model?: deepgram:nova-3 | elevenlabs:scribe_v2_realtime | elevenlabs:scribe_v2_medical | fish_audio:transcribe-stream-1 | fish_audio:transcribe-stream-2 | fish_audio:transcribe-stream-1-dev | null,
+  multilingual?: boolean | null,
+  strict_language?: boolean | null,
+  keyterms?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  max_duration_seconds?: number | null,
+  response_wait_ms?: number | null,
+  eagerness?: relaxed | balanced | eager | null,
+  response_max_wait_ms?: number | null,
+  interruptible?: boolean | null,
+  interruption_sensitivity?: low | balanced | high | immediate | null,
+  interruption_ignore_phrases?: string[] | null,
+  backchannel?: {
+    enabled?: boolean | null,
+    strength?: number | null
+  } | null,
+  speculative_response?: boolean | null,
+  reengage?: {
+    enabled?: boolean | null,
+    steps?: {
+      after_seconds: number,
+      message?: string
+    }[] | null,
+    exhausted_action?: wait | hangup | null,
+    exhausted_after_seconds?: number | null,
+    schedule?: {
+      first_seconds: number,
+      interval_seconds: number,
+      count: number,
+      messages?: string[] | null
+    } | null
+  } | null,
+  hangup_after_seconds?: number | null,
+  hangup_farewell_mode?: generated | fixed | off | null,
+  hangup_farewell_message?: string | null,
+  record_audio?: boolean | null,
+  timezone?: string | null,
+  transfer_destinations?: {
+    type?: phone | sip,
+    label?: string,
+    phone_number?: string | null,
+    sip_uri?: string | null,
+    headers?: Record<string, string>,
+    description?: string,
+    mode?: cold | warm,
+    warm_connect?: confirm | briefing | direct,
+    warm_briefing_instructions?: string,
+    warm_briefing_speed?: number | null,
+    warm_ring_timeout_seconds?: number,
+    warm_confirm_timeout_seconds?: number,
+    warm_human_detection?: boolean,
+    warm_press_keys?: {
+      enabled?: boolean,
+      instructions?: string
+    },
+    warm_consult_uses_agent_settings?: boolean,
+    on_failure?: {
+      action?: return_to_agent | end_call,
+      message?: string
+    },
+    announcement_mode?: generated | fixed | off,
+    announcement_message?: string,
+    auth_username?: string | null,
+    auth_password?: string | null
+  }[] | null,
+  transfer_refuse_questions?: boolean | null,
+  outbound?: {
+    amd_enabled?: boolean,
+    voicemail?: {
+      action?: hangup | leave_message | leave_prompt_message,
+      message?: string
+    } | null,
+    voicemail_detection?: {
+      enabled?: boolean | null,
+      action?: hang_up | leave_message | null,
+      message_mode?: generated | fixed | null,
+      message?: string | null
+    } | null
+  } | null,
+  keypad_menu?: {
+    enabled?: boolean,
+    prompt?: string,
+    options?: {
+      key: string,
+      value: string
+    }[],
+    accept_speech?: boolean,
+    variable?: string,
+    no_input_timeout_seconds?: number,
+    max_attempts?: number,
+    retry_message?: string,
+    fallback_value?: string
+  } | null,
+  keypad_input?: {
+    enabled?: boolean,
+    terminator?: # | * | none,
+    inter_digit_timeout_seconds?: number
+  } | null,
+  echo_guard?: {
+    web_voice?: boolean | null,
+    phone_inbound?: boolean | null,
+    phone_outbound?: boolean | null
+  } | null,
+  turn_detector?: {
+    model?: fish | legacy | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  enabled?: boolean | null,
+  tool_ids?: string[] | null,
+  system_tools?: {
+    hang_up_call?: boolean | null,
+    hang_up_call_farewell_mode?: generated | fixed | off | null,
+    hang_up_call_farewell_message?: string | null,
+    hang_up_call_refuse_questions?: boolean | null,
+    press_keys?: {
+      enabled?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhooks full type">
+
+```text
+{
+  conversation_init?: {
+    url: string,
+    secret?: string | null,
+    keep_previous_secret_for_seconds?: number | null,
+    timeout_seconds?: number
+  } | null,
+  post_call?: {
+    url: string,
+    secret?: string | null,
+    keep_previous_secret_for_seconds?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="knowledge_base full type">
+
+```text
+{
+  enabled?: boolean | null,
+  knowledge_source_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analysis full type">
+
+```text
+{
+  summary?: {
+    enabled?: boolean,
+    prompt?: string | null,
+    language?: en | ja | zh | ko | es | fr | de | pt | it | nl | ar | hi | id | tr | ru | bg | sr | hr | cs | sk | pl | uk | ro | hu | el | sv | da | no | fi | et | lv | lt | ca | he | fa | ur | kk | ka | hy | bn | ta | te | kn | mr | gu | pa | ne | th | vi | ms | tl | af
+  } | null,
+  data_fields?: {
+    name: string,
+    type?: boolean | text | number | enum,
+    description?: string,
+    enum_options?: string[] | null
+  }[] | null,
+  criteria?: {
+    name: string,
+    description?: string
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guardrails full type">
+
+```text
+{
+  focus?: boolean | null,
+  manipulation?: boolean | null,
+  pre_tool_speech?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  current_time?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="llm full type">
+
+```text
+{
+  model?: google/gemini-3.5-flash-lite | google/gemini-3.6-flash | google/gemini-3.8-flash | google/gemini-3.6-flash-priority | google/gemini-3.8-flash-priority | google/gemini-3.5-flash-lite-priority | google/gemini-4-hydrogen | google/gemini-4-neon | google/gemini-4-hydrogen-priority | google/gemini-4-neon-priority | google/gemini-2.5-flash | google/gemma-4-26b-a4b-it | anthropic/claude-haiku-4.5 | anthropic/claude-sonnet-4.6 | anthropic/claude-sonnet-5.5 | anthropic/claude-opus-5.5 | anthropic/claude-fable-5.1 | anthropic/claude-fable-5.2 | openai/gpt-5.6-luna | openai/gpt-6-luna | openai/gpt-5 | openai/gpt-6.1-sol | openai/gpt-6.1-terra | openai/gpt-6-astra | openai/gpt-6.2-sol | openai/gpt-4o | openai/gpt-4.1 | openai/gpt-5.6-luna-fast | openai/gpt-6-luna-fast | openai/gpt-6.1-terra-fast | openai/gpt-6.1-sol-fast | openai/gpt-6-astra-fast | openai/gpt-6.2-sol-fast | openai/gpt-4o-fast | openai/gpt-4.1-fast | null,
+  custom?: {
+    base_url: string,
+    model: string,
+    api_key?: string | null,
+    headers?: Record<string, string> | null
+  } | null,
+  fallback?: {
+    mode: platform | manual | off,
+    models?: {
+      model?: google/gemini-3.5-flash-lite | google/gemini-3.6-flash | google/gemini-3.8-flash | google/gemini-3.6-flash-priority | google/gemini-3.8-flash-priority | google/gemini-3.5-flash-lite-priority | google/gemini-4-hydrogen | google/gemini-4-neon | google/gemini-4-hydrogen-priority | google/gemini-4-neon-priority | google/gemini-2.5-flash | google/gemma-4-26b-a4b-it | anthropic/claude-haiku-4.5 | anthropic/claude-sonnet-4.6 | anthropic/claude-sonnet-5.5 | anthropic/claude-opus-5.5 | anthropic/claude-fable-5.1 | anthropic/claude-fable-5.2 | openai/gpt-5.6-luna | openai/gpt-6-luna | openai/gpt-5 | openai/gpt-6.1-sol | openai/gpt-6.1-terra | openai/gpt-6-astra | openai/gpt-6.2-sol | openai/gpt-4o | openai/gpt-4.1 | openai/gpt-5.6-luna-fast | openai/gpt-6-luna-fast | openai/gpt-6.1-terra-fast | openai/gpt-6.1-sol-fast | openai/gpt-6-astra-fast | openai/gpt-6.2-sol-fast | openai/gpt-4o-fast | openai/gpt-4.1-fast | null,
+      custom?: {
+        base_url: string,
+        model: string,
+        api_key?: string | null,
+        headers?: Record<string, string> | null
+      } | null,
+      ttft_timeout_ms?: number | null,
+      total_timeout_ms?: number | null,
+      parallel?: {
+        kick_in_ms?: number
+      } | null
+    }[] | null,
+    primary?: {
+      ttft_timeout_ms?: number | null,
+      total_timeout_ms?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  defaults?: Record<string, string | number | number | boolean> | null,
+  on_missing?: keep | empty | reject | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | — |
+| `config_hash` | `string \| null` | No | Opaque content hash of this configuration as stored. On a draft it is the config_hash the next publish gives the version, so it equals the live version's config_hash when nothing is unpublished. Pass it to Publish Agent as expected_config_hash. |
+| `prompt` | `object \| null` | No | The prompt section as a read returns it: the opener's interruption choice is always `true` or `false`. Nothing is stored for it (a stored `null` and a row from before the field both read `true`), so a write and the config hash are untouched. |
+| `voice` | `object \| null` | No | The voice section as the public API reads it: without the console-only sentence buffering switch, live-3 playout and live-3 self-ASR model. |
+| `asr` | `object \| null` | No | The asr section as the public API reads it: without the console-only noise cancellation and speaker label switches. |
+| `conversation` | `object \| null` | No | — |
+| `tools` | `object \| null` | No | — |
+| `webhooks` | `object \| null` | No | — |
+| `knowledge_base` | `object \| null` | No | — |
+| `analysis` | `object \| null` | No | — |
+| `guardrails` | `object \| null` | No | — |
+| `context` | `object \| null` | No | Facts the platform tells the agent on its own, one switch per fact. The same mechanism as a guardrail with the opposite sign: a guardrail is a prompt addition that constrains, a context switch is one that informs. |
+| `llm` | `object \| null` | No | — |
+| `variables` | `object \| null` | No | Defaults for `{{name}}` placeholders and what a placeholder without a value does. |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="prompt full type">
+
+```text
+{
+  system_prompt?: string | null,
+  first_message_mode?: string | null,
+  first_message?: string | null,
+  first_message_prompt?: string | null,
+  first_message_start?: string | null,
+  first_message_max_wait_ms?: number | null,
+  first_message_interruptible?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  voice_id?: string | null,
+  speaking_language?: string | null,
+  expressive?: boolean | null,
+  speed?: number | null,
+  tts_model?: string | null,
+  engine?: string | null,
+  live3_prompt?: string | null | null,
+  effect?: string | null,
+  pronunciation_dictionary_ids?: string[] | null,
+  background_sound?: {
+    preset?: string | null,
+    volume?: number | null,
+    custom_asset_id?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="asr full type">
+
+```text
+{
+  model?: string | null,
+  multilingual?: boolean | null,
+  strict_language?: boolean | null,
+  keyterms?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  max_duration_seconds?: number | null,
+  response_wait_ms?: number | null,
+  eagerness?: string | null,
+  response_max_wait_ms?: number | null | null,
+  interruptible?: boolean | null,
+  interruption_sensitivity?: string | null,
+  interruption_ignore_phrases?: string[] | null,
+  backchannel?: {
+    enabled?: boolean | null,
+    strength?: number | null | null
+  } | null,
+  speculative_response?: boolean | null,
+  reengage?: {
+    enabled?: boolean | null,
+    steps?: {
+      after_seconds?: number | null,
+      message?: string | null
+    }[] | null,
+    exhausted_action?: string | null,
+    exhausted_after_seconds?: number | null
+  } | null,
+  hangup_after_seconds?: number | null,
+  hangup_farewell_mode?: string | null,
+  hangup_farewell_message?: string | null,
+  record_audio?: boolean | null,
+  timezone?: string | null,
+  transfer_destinations?: {
+    type?: string | null,
+    label?: string | null,
+    phone_number?: string | null | null,
+    sip_uri?: string | null | null,
+    headers?: Record<string, string> | null,
+    description?: string | null,
+    mode?: string | null,
+    warm_connect?: string | null,
+    warm_briefing_instructions?: string | null,
+    warm_briefing_speed?: number | null | null,
+    warm_ring_timeout_seconds?: number | null,
+    warm_confirm_timeout_seconds?: number | null,
+    warm_human_detection?: boolean | null,
+    warm_press_keys?: {
+      enabled?: boolean | null,
+      instructions?: string | null
+    } | null,
+    warm_consult_uses_agent_settings?: boolean | null,
+    on_failure?: {
+      action?: string | null,
+      message?: string | null
+    } | null,
+    announcement_mode?: string | null,
+    announcement_message?: string | null,
+    auth_username?: string | null | null
+  }[] | null,
+  transfer_refuse_questions?: boolean | null,
+  outbound?: {
+    amd_enabled?: boolean | null,
+    voicemail?: {
+      action?: string | null,
+      message?: string | null
+    } | null | null,
+    voicemail_detection?: {
+      enabled?: boolean | null,
+      action?: string | null,
+      message_mode?: string | null,
+      message?: string | null
+    } | null
+  } | null | null,
+  keypad_menu?: {
+    enabled?: boolean | null,
+    prompt?: string | null,
+    options?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    accept_speech?: boolean | null,
+    variable?: string | null,
+    no_input_timeout_seconds?: number | null,
+    max_attempts?: number | null,
+    retry_message?: string | null,
+    fallback_value?: string | null
+  } | null,
+  keypad_input?: {
+    enabled?: boolean | null,
+    terminator?: string | null,
+    inter_digit_timeout_seconds?: number | null
+  } | null,
+  echo_guard?: {
+    web_voice?: boolean | null | null,
+    phone_inbound?: boolean | null | null,
+    phone_outbound?: boolean | null | null
+  } | null | null,
+  turn_detector?: {
+    model?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  enabled?: boolean | null,
+  tool_ids?: string[] | null,
+  system_tools?: {
+    hang_up_call?: boolean | null,
+    hang_up_call_farewell_mode?: string | null,
+    hang_up_call_farewell_message?: string | null,
+    hang_up_call_refuse_questions?: boolean | null,
+    press_keys?: {
+      enabled?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhooks full type">
+
+```text
+{
+  conversation_init?: {
+    url?: string | null,
+    has_secret?: boolean | null,
+    previous_secret_expires_at?: string | null | null,
+    timeout_seconds?: number | null
+  } | null | null,
+  post_call?: {
+    url?: string | null,
+    has_secret?: boolean | null,
+    previous_secret_expires_at?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="knowledge_base full type">
+
+```text
+{
+  enabled?: boolean | null,
+  knowledge_source_ids?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analysis full type">
+
+```text
+{
+  summary?: {
+    enabled?: boolean | null,
+    prompt?: string | null | null,
+    language?: string | null
+  } | null,
+  data_fields?: {
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    enum_options?: string[] | null | null
+  }[] | null,
+  criteria?: {
+    name?: string | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="guardrails full type">
+
+```text
+{
+  focus?: boolean | null,
+  manipulation?: boolean | null,
+  pre_tool_speech?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  current_time?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="llm full type">
+
+```text
+{
+  model?: string | null,
+  custom?: {
+    base_url?: string | null,
+    model?: string | null,
+    api_key?: null | null,
+    headers?: Record<string, string> | null | null
+  } | null | null,
+  fallback?: {
+    mode?: string | null,
+    models?: {
+      model?: string | null | null,
+      custom?: {
+        base_url?: string | null,
+        model?: string | null,
+        api_key?: null | null,
+        headers?: Record<string, string> | null | null
+      } | null | null,
+      ttft_timeout_ms?: number | null | null,
+      total_timeout_ms?: number | null | null,
+      parallel?: {
+        kick_in_ms?: number | null
+      } | null | null
+    }[] | null | null,
+    primary?: {
+      ttft_timeout_ms?: number | null | null,
+      total_timeout_ms?: number | null | null
+    } | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  defaults?: Record<string, string | number | number | boolean> | null,
+  on_missing?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.get
+
+`agents.versions.get`
+
+Get Agent Version on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.agents.versions.get({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', version_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `version_number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_number` | `number \| null` | No | — |
+| `version_title` | `string \| null \| null` | No | — |
+| `version_description` | `string \| null \| null` | No | — |
+| `config_hash` | `string \| null` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `is_live` | `boolean \| null` | No | Whether this is the version new sessions run. Exactly one version of an agent is live, and after a rollback it is not necessarily the highest version_number. |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  agent_id?: string | null,
+  config_hash?: string | null,
+  prompt?: {
+    system_prompt?: string | null,
+    first_message_mode?: string | null,
+    first_message?: string | null,
+    first_message_prompt?: string | null,
+    first_message_start?: string | null,
+    first_message_max_wait_ms?: number | null,
+    first_message_interruptible?: boolean | null
+  } | null,
+  voice?: {
+    voice_id?: string | null,
+    speaking_language?: string | null,
+    expressive?: boolean | null,
+    speed?: number | null,
+    tts_model?: string | null,
+    engine?: string | null,
+    live3_prompt?: string | null | null,
+    effect?: string | null,
+    pronunciation_dictionary_ids?: string[] | null,
+    background_sound?: {
+      preset?: string | null,
+      volume?: number | null,
+      custom_asset_id?: string | null | null
+    } | null
+  } | null,
+  asr?: {
+    model?: string | null,
+    multilingual?: boolean | null,
+    strict_language?: boolean | null,
+    keyterms?: string[] | null
+  } | null,
+  conversation?: {
+    max_duration_seconds?: number | null,
+    response_wait_ms?: number | null,
+    eagerness?: string | null,
+    response_max_wait_ms?: number | null | null,
+    interruptible?: boolean | null,
+    interruption_sensitivity?: string | null,
+    interruption_ignore_phrases?: string[] | null,
+    backchannel?: {
+      enabled?: boolean | null,
+      strength?: number | null | null
+    } | null,
+    speculative_response?: boolean | null,
+    reengage?: {
+      enabled?: boolean | null,
+      steps?: {
+        after_seconds?: number | null,
+        message?: string | null
+      }[] | null,
+      exhausted_action?: string | null,
+      exhausted_after_seconds?: number | null
+    } | null,
+    hangup_after_seconds?: number | null,
+    hangup_farewell_mode?: string | null,
+    hangup_farewell_message?: string | null,
+    record_audio?: boolean | null,
+    timezone?: string | null,
+    transfer_destinations?: {
+      type?: string | null,
+      label?: string | null,
+      phone_number?: string | null | null,
+      sip_uri?: string | null | null,
+      headers?: Record<string, string> | null,
+      description?: string | null,
+      mode?: string | null,
+      warm_connect?: string | null,
+      warm_briefing_instructions?: string | null,
+      warm_briefing_speed?: number | null | null,
+      warm_ring_timeout_seconds?: number | null,
+      warm_confirm_timeout_seconds?: number | null,
+      warm_human_detection?: boolean | null,
+      warm_press_keys?: {
+        enabled?: boolean | null,
+        instructions?: string | null
+      } | null,
+      warm_consult_uses_agent_settings?: boolean | null,
+      on_failure?: {
+        action?: string | null,
+        message?: string | null
+      } | null,
+      announcement_mode?: string | null,
+      announcement_message?: string | null,
+      auth_username?: string | null | null
+    }[] | null,
+    transfer_refuse_questions?: boolean | null,
+    outbound?: {
+      amd_enabled?: boolean | null,
+      voicemail?: {
+        action?: string | null,
+        message?: string | null
+      } | null | null,
+      voicemail_detection?: {
+        enabled?: boolean | null,
+        action?: string | null,
+        message_mode?: string | null,
+        message?: string | null
+      } | null
+    } | null | null,
+    keypad_menu?: {
+      enabled?: boolean | null,
+      prompt?: string | null,
+      options?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null,
+      accept_speech?: boolean | null,
+      variable?: string | null,
+      no_input_timeout_seconds?: number | null,
+      max_attempts?: number | null,
+      retry_message?: string | null,
+      fallback_value?: string | null
+    } | null,
+    keypad_input?: {
+      enabled?: boolean | null,
+      terminator?: string | null,
+      inter_digit_timeout_seconds?: number | null
+    } | null,
+    echo_guard?: {
+      web_voice?: boolean | null | null,
+      phone_inbound?: boolean | null | null,
+      phone_outbound?: boolean | null | null
+    } | null | null,
+    turn_detector?: {
+      model?: string | null | null
+    } | null | null
+  } | null,
+  tools?: {
+    enabled?: boolean | null,
+    tool_ids?: string[] | null,
+    system_tools?: {
+      hang_up_call?: boolean | null,
+      hang_up_call_farewell_mode?: string | null,
+      hang_up_call_farewell_message?: string | null,
+      hang_up_call_refuse_questions?: boolean | null,
+      press_keys?: {
+        enabled?: boolean | null
+      } | null
+    } | null
+  } | null,
+  webhooks?: {
+    conversation_init?: {
+      url?: string | null,
+      has_secret?: boolean | null,
+      previous_secret_expires_at?: string | null | null,
+      timeout_seconds?: number | null
+    } | null | null,
+    post_call?: {
+      url?: string | null,
+      has_secret?: boolean | null,
+      previous_secret_expires_at?: string | null | null
+    }[] | null
+  } | null,
+  knowledge_base?: {
+    enabled?: boolean | null,
+    knowledge_source_ids?: string[] | null
+  } | null,
+  analysis?: {
+    summary?: {
+      enabled?: boolean | null,
+      prompt?: string | null | null,
+      language?: string | null
+    } | null,
+    data_fields?: {
+      name?: string | null,
+      type?: string | null,
+      description?: string | null,
+      enum_options?: string[] | null | null
+    }[] | null,
+    criteria?: {
+      name?: string | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  guardrails?: {
+    focus?: boolean | null,
+    manipulation?: boolean | null,
+    pre_tool_speech?: boolean | null
+  } | null,
+  context?: {
+    current_time?: boolean | null
+  } | null,
+  llm?: {
+    model?: string | null,
+    custom?: {
+      base_url?: string | null,
+      model?: string | null,
+      api_key?: null | null,
+      headers?: Record<string, string> | null | null
+    } | null | null,
+    fallback?: {
+      mode?: string | null,
+      models?: {
+        model?: string | null | null,
+        custom?: {
+          base_url?: string | null,
+          model?: string | null,
+          api_key?: null | null,
+          headers?: Record<string, string> | null | null
+        } | null | null,
+        ttft_timeout_ms?: number | null | null,
+        total_timeout_ms?: number | null | null,
+        parallel?: {
+          kick_in_ms?: number | null
+        } | null | null
+      }[] | null | null,
+      primary?: {
+        ttft_timeout_ms?: number | null | null,
+        total_timeout_ms?: number | null | null
+      } | null | null
+    } | null
+  } | null,
+  variables?: {
+    defaults?: Record<string, string | number | number | boolean> | null,
+    on_missing?: string | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`agents.versions.list`
+
+List Agent Versions on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.agents.versions.list({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `page` | `number \| null` | No | 1-based page number; mutually exclusive with cursor. |
+| `include_total` | `boolean` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `total` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  version_number?: number | null,
+  version_title?: string | null | null,
+  version_description?: string | null | null,
+  config_hash?: string | null,
+  published_at?: string | null,
+  is_live?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.rollback
+
+`agents.versions.rollback`
+
+Roll Back To Version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fishaudio.api.agents.versions.rollback({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', version_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `version_number` | `number` | Yes | — |
+| `expected_live_version` | `number` | No | Switch only while this is the live version number. Otherwise 409 with reason `live_changed` and nothing is written. |
+| `reason` | `string` | No | Why the live version is moving. Kept on the deployment record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `object \| null` | No | — |
+| `previous_version_number` | `number \| null` | No | The version that was live before the call. |
+| `changed` | `boolean \| null` | No | Whether the live version moved. False when the target was already live; nothing is written then. |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  version_number?: number | null,
+  version_title?: string | null | null,
+  version_description?: string | null | null,
+  config_hash?: string | null,
+  published_at?: string | null,
+  is_live?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.update
+
+`agents.versions.update`
+
+Update Version Labels.
+
+**Risk:** `write`
+
+```ts
+await corsair.fishaudio.api.agents.versions.update({ agent_id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', version_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | — |
+| `version_number` | `number` | Yes | — |
+| `version_title` | `string \| null` | No | — |
+| `version_description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_number` | `number \| null` | No | — |
+| `version_title` | `string \| null \| null` | No | — |
+| `version_description` | `string \| null \| null` | No | — |
+| `config_hash` | `string \| null` | No | — |
+| `published_at` | `string \| null` | No | — |
+| `is_live` | `boolean \| null` | No | Whether this is the version new sessions run. Exactly one version of an agent is live, and after a rollback it is not necessarily the highest version_number. |
+
+
+
+---
+

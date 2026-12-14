@@ -1,0 +1,402 @@
+---
+title: "Wistia API: Account"
+sidebarTitle: "Account"
+description: "Wistia API reference for Account: 6 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Retrieves a summary of the Wistia account including account name, description, URL and counts of records.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Numeric id of the account |
+| `name` | `string \| null` | No | Account name |
+| `url` | `string \| null` | No | Account’s main Wistia URL (e.g. http://brendan.wistia.com) |
+| `media_count` | `number \| null` | No | The total number of medias in this account |
+| `video_limit` | `number \| null \| null` | No | The account's video limit |
+| `folder_count` | `number \| null` | No | The total number of folders in this account |
+| `channel_count` | `number \| null` | No | The total number of channels in this account |
+
+
+
+---
+
+## getCreditBalance
+
+`account.getCreditBalance`
+
+Retrieves the current account's available credit balance and expected next recurring credit grant time.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.account.getCreditBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `string \| null` | No | Available Credits as an exact, nonnegative decimal string. |
+| `next_grant_at` | `string \| null \| null` | No | Expected next recurring Credits grant boundary from the account's billing schedule, as an ISO 8601 timestamp. Null when no scheduled grant can be determined. Processing may occur later, and other grants may arrive sooner. |
+
+
+
+---
+
+## getTokenDetails
+
+`account.getTokenDetails`
+
+Retrieves a summary of the token used to make the API request.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.account.getTokenDetails({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The type of token used. |
+| `application` | `object \| null` | No | The application used by the token. Will be null if the token isn't an oauth token. |
+| `scopes` | `string[] \| null` | No | The scopes of the token. |
+| `name` | `string \| null \| null` | No | The name of the token. This only applies to permanent tokens. |
+| `expires_at` | `string \| null \| null` | No | When the token expires. A null token means it never expires. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  name?: string | null,
+  scopes?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`account.getUsage`
+
+Retrieves plan, usage, and limit information for the current account.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.account.getUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | The account's current plan information |
+| `can_upload` | `boolean \| null` | No | Whether the next upload will succeed. False when an inflexible media or storage limit has been reached. |
+| `upload_blocked_reason` | `string \| null \| null` | No | The reason uploads are blocked, or null if uploads are allowed. Known values: `reached_media_limit`, `reached_storage_limit`. |
+| `limits` | `object \| null` | No | Usage and limit data. Null when the authenticated contact does not have billing visibility (i.e. is not an account owner or manager). |
+| `rates` | `object \| null` | No | What the account pays for captions, a dub and a text translation, before tax. Each rate is in Credits when the account pays for that action with Credits, otherwise in US dollars. Null when the authenticated contact is a viewer. |
+| `links` | `object \| null` | No | URLs for plan, usage, and billing pages |
+| `role` | `string \| null \| null` | No | The authenticated contact's role on the account. One of `owner`, `manager`, `standard_user`, `limited_user`, `viewer`. Null when the token isn't associated with a specific contact. |
+| `verified_domain` | `boolean \| null` | No | Whether the account has at least one verified business domain (i.e. an owner whose email domain is verified and business-classified). Independent of plan tier. |
+| `can_invite_teammates` | `boolean \| null` | No | Whether the authenticated contact can invite additional teammates via the modern contacts endpoint. True when the contact is an owner or manager and the account has a verified business domain. |
+| `desktop_flags` | `Record<string, boolean> \| null` | No | Feature flags the Wistia desktop app may read, evaluated for this account and keyed by flag name. A flag missing from the map is off. Omitted when the flags could not be evaluated; servers that predate the field omit it too. Only the flags the desktop app is registered to read are included, never every flag. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  tier?: string | null,
+  name?: string | null,
+  is_standard?: boolean | null,
+  is_trial?: boolean | null,
+  trial_expires_at?: string | null | null,
+  trial_plan?: {
+    tier?: string | null,
+    name?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  primary_resource?: string | null,
+  media?: {
+    count?: number | null,
+    flexible_limit?: number | null | null,
+    inflexible_limit?: number | null | null
+  } | null,
+  storage?: {
+    used_bytes?: number | null,
+    flexible_limit_bytes?: number | null | null,
+    inflexible_limit_bytes?: number | null | null
+  } | null,
+  users?: {
+    billable_count?: number | null,
+    account_billable_count?: number | null,
+    viewers_count?: number | null,
+    flexible_limit?: number | null | null,
+    inflexible_limit?: number | null | null
+  } | null,
+  bandwidth?: {
+    used_bytes?: number | null,
+    limit_bytes?: number | null | null,
+    period?: string | null,
+    resets_at?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rates full type">
+
+```text
+{
+  automated_captions?: {
+    price?: string | null,
+    unit?: string | null,
+    per?: string | null
+  } | null,
+  human_captions?: {
+    price?: string | null,
+    unit?: string | null,
+    per?: string | null
+  } | null,
+  rush_human_captions?: {
+    price?: string | null,
+    unit?: string | null,
+    per?: string | null
+  } | null,
+  dub?: {
+    price?: string | null,
+    unit?: string | null,
+    per?: string | null
+  } | null,
+  text_translation?: {
+    price?: string | null,
+    unit?: string | null,
+    per?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  plans_url?: string | null,
+  usage_url?: string | null | null,
+  billing_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTranscriptSettings
+
+`account.listTranscriptSettings`
+
+Get Transcript Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.account.listTranscriptSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether transcripts are generated automatically for every new video and podcast upload. |
+| `automated` | `boolean \| null` | No | True for computer-generated transcripts, false for professional transcripts. |
+| `rush` | `boolean \| null` | No | Whether professional transcripts use the rushed turnaround. Only meaningful when `automated` is false. |
+| `automatically_enable` | `boolean \| null` | No | Whether captions are published to viewers as soon as a transcript is ready, without manual review. |
+| `captions_on_by_default` | `boolean \| null` | No | Whether captions are shown automatically when a video plays. Viewers can still turn them off. |
+| `auto_generate_chapters` | `boolean \| null` | No | Whether chapters are generated after transcription. Only applies on computer-generated transcripts. |
+| `identify_speakers` | `boolean \| null` | No | Whether speakers are identified automatically in every transcript. Can still be disabled per video. |
+| `keywords` | `string[] \| null` | No | The keyword glossary: names, acronyms, and jargon that bias speech recognition toward the correct spelling. Used for computer-generated and professional transcription. It does not change existing transcripts or translations. |
+| `keyword_limits` | `object \| null` | No | The glossary limits and how much room is left. |
+| `pricing` | `object \| null` | No | Current per-minute rates for ordinary transcript requests, before tax. Complimentary automatic transcripts are not reflected in these rates. Professional transcripts use Credits when enabled for the account, otherwise USD. Automated transcripts use USD, including zero when included in the plan. Subscription allowances and overage rates are not included. Requests metered in USD round duration to the nearest minute, with a one-minute minimum. Requests metered in Credits round duration up to whole minutes, with a one-minute minimum. |
+| `plan_constraints` | `object \| null` | No | Which transcript settings the account's plan allows changing. |
+
+<AccordionGroup>
+<Accordion title="keyword_limits full type">
+
+```text
+{
+  max_terms?: number | null,
+  max_characters?: number | null,
+  terms_remaining?: number | null,
+  characters_remaining?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  automated?: {
+    price_per_minute?: string | null,
+    unit?: string | null
+  } | null,
+  standard?: {
+    price_per_minute?: string | null,
+    unit?: string | null
+  } | null,
+  rush?: {
+    price_per_minute?: string | null,
+    unit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan_constraints full type">
+
+```text
+{
+  can_disable_active?: boolean | null,
+  can_auto_generate_chapters?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTranscriptSettings
+
+`account.updateTranscriptSettings`
+
+Update Transcript Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.account.updateTranscriptSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string[] \| null` | No | Replaces the entire glossary. To clear it, send `keywords: []`. To edit individual terms, omit `keywords` or set it to `null` and provide terms in `add_keywords`, `remove_keywords`, or both. |
+| `add_keywords` | `string[] \| null` | No | Terms to add while keeping existing entries. Terms already present are unchanged. Omitted, null, and empty all mean no action. |
+| `remove_keywords` | `string[] \| null` | No | Terms to remove while keeping other entries. Absent terms are unchanged. Omitted, null, and empty all mean no action. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | Whether transcripts are generated automatically for every new video and podcast upload. |
+| `automated` | `boolean \| null` | No | True for computer-generated transcripts, false for professional transcripts. |
+| `rush` | `boolean \| null` | No | Whether professional transcripts use the rushed turnaround. Only meaningful when `automated` is false. |
+| `automatically_enable` | `boolean \| null` | No | Whether captions are published to viewers as soon as a transcript is ready, without manual review. |
+| `captions_on_by_default` | `boolean \| null` | No | Whether captions are shown automatically when a video plays. Viewers can still turn them off. |
+| `auto_generate_chapters` | `boolean \| null` | No | Whether chapters are generated after transcription. Only applies on computer-generated transcripts. |
+| `identify_speakers` | `boolean \| null` | No | Whether speakers are identified automatically in every transcript. Can still be disabled per video. |
+| `keywords` | `string[] \| null` | No | The keyword glossary: names, acronyms, and jargon that bias speech recognition toward the correct spelling. Used for computer-generated and professional transcription. It does not change existing transcripts or translations. |
+| `keyword_limits` | `object \| null` | No | The glossary limits and how much room is left. |
+| `pricing` | `object \| null` | No | Current per-minute rates for ordinary transcript requests, before tax. Complimentary automatic transcripts are not reflected in these rates. Professional transcripts use Credits when enabled for the account, otherwise USD. Automated transcripts use USD, including zero when included in the plan. Subscription allowances and overage rates are not included. Requests metered in USD round duration to the nearest minute, with a one-minute minimum. Requests metered in Credits round duration up to whole minutes, with a one-minute minimum. |
+| `plan_constraints` | `object \| null` | No | Which transcript settings the account's plan allows changing. |
+
+<AccordionGroup>
+<Accordion title="keyword_limits full type">
+
+```text
+{
+  max_terms?: number | null,
+  max_characters?: number | null,
+  terms_remaining?: number | null,
+  characters_remaining?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  automated?: {
+    price_per_minute?: string | null,
+    unit?: string | null
+  } | null,
+  standard?: {
+    price_per_minute?: string | null,
+    unit?: string | null
+  } | null,
+  rush?: {
+    price_per_minute?: string | null,
+    unit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan_constraints full type">
+
+```text
+{
+  can_disable_active?: boolean | null,
+  can_auto_generate_chapters?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

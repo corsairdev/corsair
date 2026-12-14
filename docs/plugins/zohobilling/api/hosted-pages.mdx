@@ -1,0 +1,1053 @@
+---
+title: "Zoho Billing API: Hosted Pages"
+sidebarTitle: "Hosted Pages"
+description: "Zoho Billing API reference for Hosted Pages: 9 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInvoicePayment
+
+`hostedPages.createInvoicePayment`
+
+Create a hosted checkout page for an invoice payment.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.hostedPages.createInvoicePayment({ invoice_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `invoice_id` | `string` | Yes | Unique ID generated for an invoice. |
+| `redirect_url` | `string` | No | It specifies the url to which the customer will be redirected after successful transaction. |
+| `hostedpage_settings_id` | `string` | No | Hostedpage Template ID for the Subscriptions |
+| `payment_gateways` | `object[]` | No | List of payment gateways configured for the customer. |
+
+<AccordionGroup>
+<Accordion title="payment_gateways full type">
+
+```text
+{
+  payment_gateway?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `hostedpage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hostedpage full type">
+
+```text
+{
+  hostedpage_id?: string | null,
+  status?: string | null,
+  url?: string | null,
+  action?: any | null,
+  expiring_time?: string | null,
+  created_time?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    label?: string | null,
+    data_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubscription
+
+`hostedPages.createSubscription`
+
+Create a hosted checkout page to start a subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.hostedPages.createSubscription({
+	customer_id: '460000000026049',
+	customer: { display_name: 'Zylker', email: 'billing@example.test' },
+	plan: { plan_code: 'monthly' },
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | Customer ID of the customer for whom a subscription needs to be created. |
+| `pricebook_id` | `string` | No | A Pricebook that has currency same as that of the customer |
+| `customer` | `object` | Yes | Customer object of the customer for whom you want to create a subscription. Each object contains &lt;code&gt;display_name&lt;/code&gt;, &lt;code&gt;company_name&lt;/code&gt;, &lt;code&gt;first_name&lt;/code&gt;, &lt;code&gt;last_name&lt;/code&gt;, &lt;code&gt;email&lt;/code&gt;, &lt;code&gt;fax&lt;/code&gt;, &lt;code&gt;currency_code&lt;/code&gt; and &lt;code&gt;billing_address&lt;/code&gt;. |
+| `contactpersons` | `object[]` | No | List of contact person objects. Each object contains &lt;code&gt;contactperson_id&lt;/code&gt; and &lt;code&gt;email&lt;/code&gt;. |
+| `plan` | `object` | Yes | Plan object for which the subscription is to be created/updated. This contains &lt;code&gt;plan_code&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt;, &lt;code&gt;exclude_setup_fee&lt;/code&gt;, &lt;code&gt;quantity&lt;/code&gt;, &lt;code&gt;exclude_setup_fee&lt;/code&gt;, &lt;code&gt;exclude_trial&lt;/code&gt;, &lt;code&gt;billing_cycles&lt;/code&gt; and &lt;code&gt;trial_days&lt;/code&gt;. |
+| `addons` | `object[]` | No | List of addon objects which are to be included in the subscription. Each object contains &lt;code&gt;addon_code&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt; and &lt;code&gt;quantity&lt;/code&gt;. |
+| `reference_id` | `string` | No | A string of your choice is required to easily identify and keep track of your subscriptions. |
+| `starts_at` | `string` | No | Generally the subscription will start on the day it is created. But, the date can also be a future or past date depending upon your usecase. For future dates, the subscription status would be Future till the starts_at date. And for past dates, the subscription status can be Trial, Live or Expired depending on the subscription interval that you have selected. |
+| `custom_fields` | `object[]` | No | Additional fields for the Hosted pages. |
+| `coupon_code` | `string` | No | The coupon code of the coupon which is to be applied to the subscription. |
+| `redirect_url` | `string` | No | It specifies the url to which the customer will be redirected after successful transaction. |
+| `salesperson_name` | `string` | No | Name of tha sales person assigned for the subscription. |
+| `template_id` | `string` | No | Unique Id used to denote the invoice template. |
+| `can_charge_setup_fee_immediately` | `boolean` | No | If set to "true", a separate invoice will be raised for the setup fee as soon as the subscription's trial period starts. Set the value as "false", or remove this optional argument if you want the setup fee to be billed at the end of the trial period, along with the other subscription related charges. |
+| `exchange_rate` | `number` | No | This will be the exchange rate provided for the organization's currency and the customer's currency. The subscription fee would be the multiplicative product of the original price and the exchange rate. |
+| `place_of_supply` | `string` | No | Place of Supply for the customer's subscription. |
+| `gst_treatment` | `string` | No | GST Treatment for the customer.&lt;br&gt;Allowed values for &lt;strong&gt;&lt;code&gt;gst_treatment&lt;/code&gt;&lt;/strong&gt; : &lt;br&gt;&lt;code&gt;business_gst&lt;/code&gt;, &lt;code&gt;business_none&lt;/code&gt;, &lt;code&gt;consumer&lt;/code&gt;, &lt;code&gt;overseas&lt;/code&gt;&lt;br&gt; &lt;code&gt;business_gst&lt;/code&gt; - For a GST Registered business owner. &lt;br&gt;&lt;code&gt;business_none&lt;/code&gt; - For a GST unregistered business owner. &lt;br&gt;&lt;code&gt;consumer&lt;/code&gt; - For a consumer. &lt;br&gt;&lt;code&gt;overseas&lt;/code&gt; - Customer for whom you export your goods/services. |
+| `gst_no` | `string` | No | GSTIN Number for the customer. |
+| `cfdi_usage` | `string` | No | Choose CFDI Usage. Allowed values:&lt;/br&gt;&lt;code&gt;acquisition_of_merchandise&lt;/code&gt;, &lt;code&gt;return_discount_bonus&lt;/code&gt;, &lt;code&gt;general_expense&lt;/code&gt;, &lt;code&gt;buildings&lt;/code&gt;, &lt;code&gt;furniture_office_equipment&lt;/code&gt;, &lt;code&gt;transport_equipment&lt;/code&gt;, &lt;code&gt;computer_equipmentdye_molds_tools&lt;/code&gt;, &lt;code&gt;telephone_communication&lt;/code&gt;, &lt;code&gt;satellite_communication&lt;/code&gt;, &lt;code&gt;other_machinery_equipment&lt;/code&gt;, &lt;code&gt;hospital_expense&lt;/code&gt;, &lt;code&gt;medical_expense_disability&lt;/code&gt;, &lt;code&gt;funeral_expense&lt;/code&gt;, &lt;code&gt;donation&lt;/code&gt;, &lt;code&gt;interest_mortage_loans&lt;/code&gt;, &lt;code&gt;contribution_sar&lt;/code&gt;, &lt;code&gt;medical_expense_insurance_pormium&lt;/code&gt;, &lt;code&gt;school_transportation_expense&lt;/code&gt;, &lt;code&gt;deposit_saving_account&lt;/code&gt;, &lt;code&gt;payment_educational_service&lt;/code&gt;, &lt;code&gt;no_tax_effect&lt;/code&gt;, &lt;code&gt;payment&lt;/code&gt;, &lt;code&gt;payroll&lt;/code&gt;. |
+| `payment_gateways` | `object[]` | No | List of payment gateways configured for the customer. |
+| `billing_address_id` | `string` | No | ID of the respective billing address |
+| `shipping_address_id` | `string` | No | ID of the respective Shipping address |
+| `branch_id` | `string` | No | branch under which this transaction will fall under |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  display_name: string,
+  salutation?: string,
+  first_name?: string,
+  last_name?: string,
+  email: string,
+  company_name?: string,
+  billing_address?: {
+    attention?: string,
+    street?: string,
+    city?: string,
+    state?: string,
+    country?: string,
+    zip?: string,
+    fax?: string
+  },
+  shipping_address?: {
+    attention?: string,
+    street?: string,
+    city?: string,
+    state?: string,
+    country?: string,
+    zip?: string,
+    fax?: string
+  },
+  pricebook_id?: string,
+  payment_terms?: number,
+  payment_terms_label?: string,
+  exchange_rate?: number,
+  currency_code?: string,
+  vat_treatment?: string,
+  vat_reg_no?: string,
+  country_code?: string,
+  is_taxable?: string,
+  tax_id?: string,
+  tax_authority_id?: string,
+  tax_authority_name?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string,
+  default_templates?: {
+    invoice_template_id?: string,
+    creditnote_template_id?: string
+  },
+  place_of_contact?: string,
+  gst_no?: string,
+  gst_treatment?: string
+}
+```
+</Accordion>
+
+<Accordion title="contactpersons full type">
+
+```text
+{
+  contactperson_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  plan_code: string,
+  plan_description?: string,
+  price?: number,
+  setup_fee?: number,
+  setup_fee_tax_id?: string,
+  quantity?: number,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string,
+  setup_fee_tax_exemption_id?: string,
+  setup_fee_tax_exemption_code?: string,
+  exclude_trial?: boolean,
+  exclude_setup_fee?: boolean,
+  billing_cycles?: number,
+  trial_days?: number
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  addon_code: string,
+  addon_description?: string,
+  price?: number,
+  quantity?: number,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_gateways full type">
+
+```text
+{
+  payment_gateway?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `hostedpage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hostedpage full type">
+
+```text
+{
+  hostedpage_id?: string | null,
+  status?: string | null,
+  url?: string | null,
+  action?: string | null,
+  expiring_time?: string | null,
+  created_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createToAddPaymentMethod
+
+`hostedPages.createToAddPaymentMethod`
+
+Create a hosted page to add a customer payment method.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.hostedPages.createToAddPaymentMethod({ customer_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | Customer ID of the customer for whom a subscription needs to be created |
+| `redirect_url` | `string` | No | It specifies the url to which the customer will be redirected after successful transaction. |
+| `payment_gateways` | `object[]` | No | List of payment gateways configured for the customer. |
+
+<AccordionGroup>
+<Accordion title="payment_gateways full type">
+
+```text
+{
+  payment_gateway?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `hostedpage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hostedpage full type">
+
+```text
+{
+  hostedpage_id?: string | null,
+  status?: string | null,
+  url?: string | null,
+  action?: any | null,
+  expiring_time?: string | null,
+  created_time?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    label?: string | null,
+    data_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createToBuyOneTimeAddon
+
+`hostedPages.createToBuyOneTimeAddon`
+
+Create a hosted checkout page to buy a one-time subscription add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.hostedPages.createToBuyOneTimeAddon({
+	subscription_id: '460000000026049',
+	addons: [{ addon_code: 'support' }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `subscription_id` | `string` | Yes | Unique ID generated for a subscription. |
+| `addons` | `object[]` | Yes | List of addon objects which are to be included in the subscription. Each object contains &lt;code&gt;addon_code&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt; and &lt;code&gt;quantity&lt;/code&gt;. |
+| `redirect_url` | `string` | No | It specifies the url to which the customer will be redirected after successful transaction. |
+| `coupon_code` | `string` | No | The coupon code of the coupon which is to be applied to the one-time addon. |
+| `cfdi_usage` | `string` | No | Choose CFDI Usage. Allowed values:&lt;/br&gt;&lt;code&gt;acquisition_of_merchandise&lt;/code&gt;, &lt;code&gt;return_discount_bonus&lt;/code&gt;, &lt;code&gt;general_expense&lt;/code&gt;, &lt;code&gt;buildings&lt;/code&gt;, &lt;code&gt;furniture_office_equipment&lt;/code&gt;, &lt;code&gt;transport_equipment&lt;/code&gt;, &lt;code&gt;computer_equipmentdye_molds_tools&lt;/code&gt;, &lt;code&gt;telephone_communication&lt;/code&gt;, &lt;code&gt;satellite_communication&lt;/code&gt;, &lt;code&gt;other_machinery_equipment&lt;/code&gt;, &lt;code&gt;hospital_expense&lt;/code&gt;, &lt;code&gt;medical_expense_disability&lt;/code&gt;, &lt;code&gt;funeral_expense&lt;/code&gt;, &lt;code&gt;donation&lt;/code&gt;, &lt;code&gt;interest_mortage_loans&lt;/code&gt;, &lt;code&gt;contribution_sar&lt;/code&gt;, &lt;code&gt;medical_expense_insurance_pormium&lt;/code&gt;, &lt;code&gt;school_transportation_expense&lt;/code&gt;, &lt;code&gt;deposit_saving_account&lt;/code&gt;, &lt;code&gt;payment_educational_service&lt;/code&gt;, &lt;code&gt;no_tax_effect&lt;/code&gt;, &lt;code&gt;payment&lt;/code&gt;, &lt;code&gt;payroll&lt;/code&gt;. |
+| `exchange_rate` | `number` | No | This will be the exchange rate provided for the organization's currency and the customer's currency. The subscription fee would be the multiplicative product of the original price and the exchange rate. |
+| `payment_gateways` | `object[]` | No | List of payment gateways configured for the customer. |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  addon_code: string,
+  quantity?: number,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  price?: number,
+  tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string,
+  product_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_gateways full type">
+
+```text
+{
+  payment_gateway?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `hostedpage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hostedpage full type">
+
+```text
+{
+  hostedpage_id?: string | null,
+  status?: string | null,
+  url?: string | null,
+  action?: any | null,
+  expiring_time?: string | null,
+  created_time?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    label?: string | null,
+    data_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createToUpdateCard
+
+`hostedPages.createToUpdateCard`
+
+Create a hosted page to update a subscription card.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.hostedPages.createToUpdateCard({ subscription_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `subscription_id` | `string` | Yes | Unique ID generated for a subscription. |
+| `redirect_url` | `string` | No | It specifies the url to which the customer will be redirected after successful transaction. |
+| `payment_gateways` | `object[]` | No | List of payment gateways configured for the customer. |
+
+<AccordionGroup>
+<Accordion title="payment_gateways full type">
+
+```text
+{
+  payment_gateway?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `hostedpage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hostedpage full type">
+
+```text
+{
+  hostedpage_id?: string | null,
+  status?: string | null,
+  url?: string | null,
+  action?: any | null,
+  expiring_time?: string | null,
+  created_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createToUpdatePaymentMethod
+
+`hostedPages.createToUpdatePaymentMethod`
+
+Create a hosted page to update customer payment details.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.hostedPages.createToUpdatePaymentMethod({
+	card_id: '460000000026049',
+	account_id: '3888833000000114027',
+	paypal_id: '3888833000000114027',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `card_id` | `string` | Yes | Card number associated to the customer. |
+| `account_id` | `string` | Yes | Bank account number associated to the customer for ACH payments. |
+| `paypal_id` | `string` | Yes | PayPal account number associated to the customer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `hostedpage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hostedpage full type">
+
+```text
+{
+  hostedpage_id?: string | null,
+  status?: string | null,
+  url?: string | null,
+  action?: any | null,
+  expiring_time?: string | null,
+  created_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createToUpdateSubscription
+
+`hostedPages.createToUpdateSubscription`
+
+Create a hosted page to update a subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohobilling.api.hostedPages.createToUpdateSubscription({
+	subscription_id: '460000000026049',
+	plan: { plan_code: 'monthly' },
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `subscription_id` | `string` | Yes | Unique ID generated for a subscription. |
+| `plan` | `object` | Yes | Plan object for which the subscription is to be created/updated. This contains &lt;code&gt;plan_code&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt;, &lt;code&gt;exclude_setup_fee&lt;/code&gt;, &lt;code&gt;quantity&lt;/code&gt;, &lt;code&gt;exclude_setup_fee&lt;/code&gt;, &lt;code&gt;exclude_trial&lt;/code&gt;, &lt;code&gt;billing_cycles&lt;/code&gt; and &lt;code&gt;trial_days&lt;/code&gt;. |
+| `addons` | `object[]` | No | List of addon objects which are to be included in the subscription. Each object contains &lt;code&gt;addon_code&lt;/code&gt;, &lt;code&gt;name&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt; and &lt;code&gt;quantity&lt;/code&gt;. |
+| `reference_id` | `string` | No | A string of your choice is required to easily identify and keep track of your subscriptions. |
+| `custom_fields` | `object[]` | No | Additional fields for the Hosted pages. |
+| `coupon_code` | `string` | No | The coupon code of the coupon which is to be applied to the subscription. |
+| `salesperson_name` | `string` | No | Name of tha sales person assigned for the subscription. |
+| `can_charge_setup_fee_immediately` | `boolean` | No | If set to "true", a separate invoice will be raised for the setup fee as soon as the subscription's trial period starts. Set the value as "false", or remove this optional argument if you want the setup fee to be billed at the end of the trial period, along with the other subscription related charges. |
+| `gst_treatment` | `string` | No | GST Treatment for the customer.&lt;br&gt;Allowed values for &lt;strong&gt;&lt;code&gt;gst_treatment&lt;/code&gt;&lt;/strong&gt; : &lt;br&gt;&lt;code&gt;business_gst&lt;/code&gt;, &lt;code&gt;business_none&lt;/code&gt;, &lt;code&gt;consumer&lt;/code&gt;, &lt;code&gt;overseas&lt;/code&gt;&lt;br&gt; &lt;code&gt;business_gst&lt;/code&gt; - For a GST Registered business owner. &lt;br&gt;&lt;code&gt;business_none&lt;/code&gt; - For a GST unregistered business owner. &lt;br&gt;&lt;code&gt;consumer&lt;/code&gt; - For a consumer. &lt;br&gt;&lt;code&gt;overseas&lt;/code&gt; - Customer for whom you export your goods/services. |
+| `gst_no` | `string` | No | GSTIN Number for the customer. |
+| `cfdi_usage` | `string` | No | Choose CFDI Usage. Allowed values:&lt;/br&gt;&lt;code&gt;acquisition_of_merchandise&lt;/code&gt;, &lt;code&gt;return_discount_bonus&lt;/code&gt;, &lt;code&gt;general_expense&lt;/code&gt;, &lt;code&gt;buildings&lt;/code&gt;, &lt;code&gt;furniture_office_equipment&lt;/code&gt;, &lt;code&gt;transport_equipment&lt;/code&gt;, &lt;code&gt;computer_equipmentdye_molds_tools&lt;/code&gt;, &lt;code&gt;telephone_communication&lt;/code&gt;, &lt;code&gt;satellite_communication&lt;/code&gt;, &lt;code&gt;other_machinery_equipment&lt;/code&gt;, &lt;code&gt;hospital_expense&lt;/code&gt;, &lt;code&gt;medical_expense_disability&lt;/code&gt;, &lt;code&gt;funeral_expense&lt;/code&gt;, &lt;code&gt;donation&lt;/code&gt;, &lt;code&gt;interest_mortage_loans&lt;/code&gt;, &lt;code&gt;contribution_sar&lt;/code&gt;, &lt;code&gt;medical_expense_insurance_pormium&lt;/code&gt;, &lt;code&gt;school_transportation_expense&lt;/code&gt;, &lt;code&gt;deposit_saving_account&lt;/code&gt;, &lt;code&gt;payment_educational_service&lt;/code&gt;, &lt;code&gt;no_tax_effect&lt;/code&gt;, &lt;code&gt;payment&lt;/code&gt;, &lt;code&gt;payroll&lt;/code&gt;. |
+| `payment_gateways` | `object[]` | No | List of payment gateways configured for the customer. |
+| `exchange_rate` | `number` | No | This will be the exchange rate provided for the organization's currency and the customer's currency. The subscription fee would be the multiplicative product of the original price and the exchange rate. |
+| `place_of_supply` | `string` | No | Place of Supply for the customer's subscription. |
+| `billing_address_id` | `string` | No | ID of the respective billing address |
+| `shipping_address_id` | `string` | No | ID of the respective Shipping address |
+| `branch_id` | `string` | No | branch under which this transaction will fall under |
+| `template_id` | `string` | No | Unique Id used to denote the invoice template. |
+| `redirect_url` | `string` | No | It specifies the url to which the customer will be redirected after successful transaction. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  plan_code: string,
+  plan_description?: string,
+  price?: number,
+  setup_fee?: number,
+  quantity?: number,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string,
+  setup_fee_tax_exemption_id?: string,
+  setup_fee_tax_exemption_code?: string,
+  exclude_trial?: boolean,
+  exclude_setup_fee?: boolean,
+  billing_cycles?: number,
+  trial_days?: number
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  addon_code: string,
+  addon_description?: string,
+  price?: number,
+  quantity?: number,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_gateways full type">
+
+```text
+{
+  payment_gateway?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `hostedpage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hostedpage full type">
+
+```text
+{
+  hostedpage_id?: string | null,
+  status?: string | null,
+  url?: string | null,
+  action?: any | null,
+  expiring_time?: string | null,
+  created_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`hostedPages.get`
+
+Retrieve a hosted page.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.hostedPages.get({ hostedpage_id: '3888833000000114027', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostedpage_id` | `string` | Yes | Unique identifier of the hosted page. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `hostedpage_id` | `string \| null` | No | Unique ID generated by the server. This is used to identify the generated hosted page. |
+| `status` | `string \| null` | No | Status of the hosted page generated. This can be &lt;code&gt;fresh&lt;/code&gt;, &lt;code&gt;read&lt;/code&gt;, &lt;code&gt;success&lt;/code&gt;, &lt;code&gt;failed&lt;/code&gt;, &lt;code&gt;cancelled&lt;/code&gt; or &lt;code&gt;force_cancelled&lt;/code&gt;. |
+| `url` | `string \| null` | No | The URL of the hosted page generated. |
+| `action` | `string \| null` | No | Action that needs to be performed using the hosted page. This can be &lt;code&gt;new_subscription&lt;/code&gt;, &lt;code&gt;update_subscription&lt;/code&gt;, &lt;code&gt;update_card&lt;/code&gt; or &lt;code&gt;one_time_addon&lt;/code&gt;. |
+| `expiring_time` | `string \| null` | No | The time at which the hosted page will expire. |
+| `created_time` | `string \| null` | No | The time at which the hosted page was created. |
+| `custom_fields` | `object[] \| null` | No | Additional fields for the Hosted pages. |
+| `data` | `object \| null` | No | data |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  index?: number | null,
+  label?: string | null,
+  value?: string | null,
+  data_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  subscription?: {
+    subscription_id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    amount?: number | null,
+    created_at?: string | null,
+    current_term_starts_at?: string | null,
+    current_term_ends_at?: string | null,
+    next_billing_at?: string | null,
+    expires_at?: string | null,
+    interval?: string | null,
+    interval_unit?: string | null,
+    created_time?: string | null,
+    updated_time?: string | null,
+    reference_id?: string | null,
+    salesperson_id?: string | null,
+    salesperson_name?: string | null,
+    child_invoice_id?: string | null,
+    pricebook_id?: string | null,
+    currency_code?: string | null,
+    currency_symbol?: string | null,
+    end_of_term?: boolean | null,
+    product_id?: string | null,
+    product_name?: string | null,
+    plan?: {
+      plan_code?: string | null,
+      name?: string | null,
+      quantity?: number | null,
+      price?: number | null,
+      tags?: {
+        tag_id?: string | null,
+        tag_option_id?: string | null
+      }[] | null,
+      item_custom_fields?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      discount?: number | null,
+      total?: number | null,
+      setup_fee?: number | null,
+      description?: string | null,
+      tax_id?: string | null
+    } | null,
+    addons?: {
+      addon_code?: string | null,
+      name?: any | null,
+      description?: string | null,
+      quantity?: number | null,
+      tags?: {
+        tag_id?: string | null,
+        tag_option_id?: string | null
+      }[] | null,
+      item_custom_fields?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      price?: number | null,
+      discount?: any | null,
+      total?: any | null,
+      tax_id?: any | null
+    }[] | null,
+    taxes?: string[] | null,
+    coupon?: {
+      coupon_code?: string | null,
+      discount_amount?: number | null
+    } | null,
+    card?: {
+      card_id?: any | null,
+      last_four_digits?: number | null,
+      payment_gateway?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null
+    } | null,
+    payment_terms?: number | null,
+    payment_terms_label?: string | null,
+    can_add_bank_account?: boolean | null,
+    customer?: {
+      customer_id?: any | null,
+      display_name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company_name?: string | null,
+      billing_address?: {
+        street?: string | null,
+        city?: string | null,
+        state?: string | null,
+        country?: string | null,
+        zip?: string | null,
+        fax?: string | null
+      } | null,
+      shipping_address?: {
+        attention?: string | null,
+        street?: string | null,
+        city?: string | null,
+        state?: string | null,
+        country?: string | null,
+        zip?: string | null,
+        fax?: string | null
+      } | null,
+      is_taxable?: string | null,
+      tax_authority_name?: string | null,
+      tax_exemption_id?: string | null,
+      payment_terms?: number | null,
+      payment_terms_label?: string | null
+    } | null,
+    custom_fields?: {
+      index?: number | null,
+      label?: string | null,
+      value?: string | null,
+      data_type?: string | null
+    }[] | null,
+    contactpersons?: {
+      contactperson_id?: string | null
+    }[] | null,
+    notes?: {
+      note_id?: string | null,
+      description?: string | null,
+      commented_by?: string | null,
+      commented_time?: string | null
+    }[] | null,
+    payment_gateways?: {
+      payment_gateway?: string | null
+    }[] | null
+  } | null,
+  invoice?: {
+    invoice_id?: string | null,
+    number?: string | null,
+    status?: string | null,
+    invoice_date?: string | null,
+    due_date?: string | null,
+    payment_expected_date?: string | null,
+    ach_payment_initiated?: boolean | null,
+    transaction_type?: string | null,
+    customer_id?: string | null,
+    customer_name?: string | null,
+    email?: string | null,
+    invoice_items?: {
+      item_id?: string | null,
+      name?: string | null,
+      description?: any | null,
+      code?: string | null,
+      price?: number | null,
+      quantity?: number | null,
+      discount_amount?: number | null,
+      item_total?: number | null,
+      tax_id?: string | null,
+      tax_exemption_id?: string | null,
+      tax_exemption_code?: string | null
+    }[] | null,
+    coupon?: {
+      coupon_code?: string | null,
+      coupon_name?: string | null,
+      discount_amount?: number | null
+    }[] | null,
+    credits?: {
+      creditnote_id?: string | null,
+      creditnotes_number?: string | null,
+      credited_date?: string | null,
+      credited_amount?: string | null
+    }[] | null,
+    total?: number | null,
+    payment_made?: number | null,
+    balance?: number | null,
+    credits_applied?: number | null,
+    write_off_amount?: number | null,
+    payments?: {
+      payment_id?: string | null,
+      payment_mode?: string | null,
+      invoice_payment_id?: string | null,
+      gateway_transaction_id?: string | null,
+      description?: string | null,
+      date?: string | null,
+      reference_number?: string | null,
+      amount?: number | null,
+      exchange_rate?: number | null
+    }[] | null,
+    currency_code?: string | null,
+    currency_symbol?: string | null,
+    created_time?: string | null,
+    updated_time?: string | null,
+    salesperson_id?: string | null,
+    salesperson_name?: string | null,
+    invoice_url?: string | null,
+    billing_address?: {
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      fax?: string | null
+    } | null,
+    shipping_address?: {
+      attention?: string | null,
+      street?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      fax?: string | null
+    } | null,
+    comments?: {
+      comment_id?: string | null,
+      description?: any | null,
+      commented_by_id?: string | null,
+      commented_by?: string | null,
+      comment_type?: string | null,
+      date?: any | null,
+      time?: string | null,
+      operation_type?: string | null,
+      transaction_id?: string | null,
+      transaction_type?: any | null
+    }[] | null,
+    custom_fields?: {
+      index?: number | null,
+      label?: string | null,
+      value?: string | null,
+      data_type?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`hostedPages.list`
+
+List of HostedPages.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.hostedPages.list({ organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `page` | `number` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `hosted_pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hosted_pages full type">
+
+```text
+{
+  hostedpage_id?: string | null,
+  status?: string | null,
+  url?: string | null,
+  action?: string | null,
+  expiring_time?: string | null,
+  created_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,313 @@
+---
+title: "Pleo API: Tax Codes"
+sidebarTitle: "Tax Codes"
+description: "Pleo API reference for Tax Codes: 5 `pleo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pleo API reference](/plugins/pleo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxCodes.create`
+
+Create a new tax code. The response describes the matching Pleo tax codes resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.taxCodes.create({
+	archived: true,
+	companyId: '123e4567-e89b-12d3-a456-426614174006',
+	name: 'IVA 20',
+	rate: 1,
+	type: 'inclusive',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | Yes | Boolean flag used to archive or unarchive a category (when set to true, account is not visible or usable on the platform) |
+| `code` | `string \| null` | No | The accounting system's internal identifier of the tax code |
+| `companyId` | `string` | Yes | Company ID the tax code is being created/updated for |
+| `ingoingTaxAccount` | `string \| null` | No | Ingoing tax account usually used to account for reverse VAT |
+| `name` | `string` | Yes | Name of the tax code |
+| `outgoingTaxAccount` | `string \| null` | No | Outgoing tax account usually used to account for reverse VAT |
+| `rate` | `number` | Yes | Percentage rate applied for this tax code (This is represented in decimals and not the percentage. e.g. 20% tax rate would be 0.20) |
+| `type` | `inclusive \| exclusive \| reverse` | Yes | Classification of this tax code. Exclusive tax codes are not currently supported. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingIntegrationSystem?: string | null | null,
+    archived?: boolean | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    id?: string | null,
+    ingoingTaxAccount?: string | null | null,
+    name?: string | null,
+    outgoingTaxAccount?: string | null | null,
+    rate?: number | null,
+    type?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`taxCodes.delete`
+
+Delete an tax code. The response describes the matching Pleo tax codes resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.taxCodes.delete({ taxCodeId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxCodeId` | `string` | Yes | Tax code ID to delete |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`taxCodes.get`
+
+Returns a given tax code. The response describes the matching Pleo tax codes resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.taxCodes.get({ taxCodeId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxCodeId` | `string` | Yes | Tax code ID to fetch |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingIntegrationSystem?: string | null | null,
+    archived?: boolean | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    id?: string | null,
+    ingoingTaxAccount?: string | null | null,
+    name?: string | null,
+    outgoingTaxAccount?: string | null | null,
+    rate?: number | null,
+    type?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`taxCodes.search`
+
+Returns a list of tax codes. The response describes the matching Pleo tax codes resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.pleo.api.taxCodes.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | Fetch a list of tax codes for a given company |
+| `before` | `string` | No | Lower bound of the page of data to return (cannot be used together with [after] or [offset]). |
+| `after` | `string` | No | Upper bound of the page of data to return (cannot be used together with [before] or [offset]). |
+| `offset` | `number` | No | Offset of the page of data to return (cannot be used together with [before] or [after]). |
+| `limit` | `number` | No | The maximum amount of items to return. |
+| `sorting_keys` | `string[]` | No | The keys to sort the results by. |
+| `sorting_order` | `(ASC \| ASC_NULLS_FIRST \| ASC_NULLS_LAST \| DESC \| DESC_NULLS_FIRST \| DESC_NULLS_LAST)[]` | No | The order to sort the results by. Must be the same length as [sortingKeys]; one order per key. |
+| `archived` | `boolean` | No | If set to true will only return tax codes that have been archived, if set to false will only return tax codes that have not been archived. By default,both archived and non-archived tax codes will be returned. |
+| `code` | `string` | No | Filter by code. |
+| `taxCodeIds` | `string[]` | No | Useful for fetching a list of tax codes given a specific list of IDs. |
+| `type` | `inclusive \| exclusive \| reverse` | No | Classification of this tax code. Exclusive tax codes are not currently supported. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingIntegrationSystem?: string | null | null,
+    archived?: boolean | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    id?: string | null,
+    ingoingTaxAccount?: string | null | null,
+    name?: string | null,
+    outgoingTaxAccount?: string | null | null,
+    rate?: number | null,
+    type?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  pagination?: {
+    currentRequestPagination?: {
+      after?: string | null,
+      before?: string | null,
+      limit?: number | null,
+      offset?: number | null,
+      parameters?: Record<string, string[]> | null,
+      sortingKeys?: string[] | null,
+      sortingOrder?: string[] | null
+    } | null,
+    endCursor?: string | null,
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    total?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`taxCodes.update`
+
+Update an tax code. The response describes the matching Pleo tax codes resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pleo.api.taxCodes.update({
+	taxCodeId: '123e4567-e89b-12d3-a456-426614174000',
+	archived: true,
+	companyId: '123e4567-e89b-12d3-a456-426614174006',
+	name: 'IVA 20',
+	rate: 1,
+	type: 'inclusive',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxCodeId` | `string` | Yes | Tax code ID to update |
+| `archived` | `boolean` | Yes | Boolean flag used to archive or unarchive a category (when set to true, account is not visible or usable on the platform) |
+| `code` | `string \| null` | No | The accounting system's internal identifier of the tax code |
+| `companyId` | `string` | Yes | Company ID the tax code is being created/updated for |
+| `ingoingTaxAccount` | `string \| null` | No | Ingoing tax account usually used to account for reverse VAT |
+| `name` | `string` | Yes | Name of the tax code |
+| `outgoingTaxAccount` | `string \| null` | No | Outgoing tax account usually used to account for reverse VAT |
+| `rate` | `number` | Yes | Percentage rate applied for this tax code (This is represented in decimals and not the percentage. e.g. 20% tax rate would be 0.20) |
+| `type` | `inclusive \| exclusive \| reverse` | Yes | Classification of this tax code. Exclusive tax codes are not currently supported. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    accountingIntegrationSystem?: string | null | null,
+    archived?: boolean | null,
+    code?: string | null | null,
+    companyId?: string | null,
+    createdAt?: string | null,
+    id?: string | null,
+    ingoingTaxAccount?: string | null | null,
+    name?: string | null,
+    outgoingTaxAccount?: string | null | null,
+    rate?: number | null,
+    type?: string | null,
+    updatedAt?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

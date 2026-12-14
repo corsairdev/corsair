@@ -1,0 +1,398 @@
+---
+title: "GMI Cloud API: Sandboxes"
+sidebarTitle: "Sandboxes"
+description: "GMI Cloud API reference for Sandboxes: 7 `gmicloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GMI Cloud API reference](/plugins/gmicloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`sandboxes.connect`
+
+Connect to a running sandbox and return its data-plane domain and access token; a timeout extends its lifetime
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.sandboxes.connect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique sandbox resource ID (UUID; the 'id' field of the create response). |
+| `timeout` | `number` | No | When greater than 0, extends the lifetime of a running sandbox (extend-only, never shortens). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request tracing ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  sandbox_key: string,
+  template_id: string,
+  domain: string,
+  sandbox_access_token: string,
+  traffic_access_token: string,
+  end_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`sandboxes.create`
+
+Create a sandbox from a template; returns the data-plane host and access token used by sandboxExec and sandboxFiles
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.sandboxes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Optional caller-generated idempotency key (a UUID is recommended). |
+| `template_id` | `string` | Yes | Template identifier or name. |
+| `idc_name` | `string` | No | Target data center name, e.g. |
+| `timeout` | `number` | No | Time-to-live in seconds. |
+| `env_vars` | `Record<string, string>` | No | — |
+| `metadata` | `Record<string, string>` | No | Customer-defined key/value pairs; the platform does not interpret them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request tracing ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  sandbox_key?: string,
+  template_id?: string,
+  domain?: string,
+  sandbox_access_token?: string,
+  traffic_access_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sandboxes.delete`
+
+Kill a sandbox; it moves to deleting and then deleted once resources are released
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gmicloud.api.sandboxes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique sandbox resource ID (UUID; the 'id' field of the create response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  state?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sandboxes.get`
+
+Get sandbox details, including state, resources, and failure reason
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.sandboxes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique sandbox resource ID (UUID; the 'id' field of the create response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request tracing ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  sandbox_key?: string,
+  template_id?: string,
+  idc_name?: string,
+  state?: provisioning | running | checkpointing | updating | failed,
+  product?: string,
+  product_name?: string,
+  resources?: {
+    vcpu?: number,
+    memory_mb?: number,
+    disk_mb?: number
+  },
+  metadata?: Record<string, string>,
+  latest_operation?: {
+    type: create | delete | set_timeout,
+    status: pending | succeeded | failed,
+    error_code?: string,
+    message?: string,
+    completed_at?: string
+  },
+  failure?: {
+    code?: string,
+    message?: string,
+    occurred_at?: string
+  },
+  created_at?: string,
+  running_at?: string,
+  started_at?: string,
+  end_at?: string,
+  domain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sandboxes.list`
+
+List active sandboxes (provisioning, running, updating, checkpointing, failed) with pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.sandboxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting from 1; default 1 |
+| `page_size` | `number` | No | Items per page; default 20, maximum 100 |
+| `idc_name` | `string` | No | Filter by data center name, e.g. |
+| `state` | `(provisioning \| running \| failed)[]` | No | Filter by external state. |
+| `metadata` | `Record<string, string>` | No | Filter by customer metadata key/value, e.g. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request tracing ID |
+| `total` | `number` | Yes | Total number of active sandboxes |
+| `page` | `number` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string,
+  sandbox_key?: string,
+  template_id?: string,
+  idc_name?: string,
+  state?: provisioning | running | checkpointing | updating | failed,
+  metadata?: Record<string, string>,
+  created_at?: string,
+  running_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTimeout
+
+`sandboxes.setTimeout`
+
+Reset a running sandbox's time-to-live relative to now (300 seconds when omitted)
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.sandboxes.setTimeout({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique sandbox resource ID (UUID; the 'id' field of the create response). |
+| `timeout` | `number` | No | Time-to-live in seconds, measured from the current time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request tracing ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  old_end_at: string,
+  new_end_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetadata
+
+`sandboxes.updateMetadata`
+
+Replace a sandbox's metadata as a whole (an empty object clears it)
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.sandboxes.updateMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique sandbox resource ID (UUID; the 'id' field of the create response). |
+| `metadata` | `Record<string, string>` | Yes | Customer metadata, replaced as a whole. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Request tracing ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  sandbox_key?: string,
+  template_id?: string,
+  idc_name?: string,
+  state?: provisioning | running | checkpointing | updating | failed,
+  product?: string,
+  product_name?: string,
+  resources?: {
+    vcpu?: number,
+    memory_mb?: number,
+    disk_mb?: number
+  },
+  metadata?: Record<string, string>,
+  latest_operation?: {
+    type: create | delete | set_timeout,
+    status: pending | succeeded | failed,
+    error_code?: string,
+    message?: string,
+    completed_at?: string
+  },
+  failure?: {
+    code?: string,
+    message?: string,
+    occurred_at?: string
+  },
+  created_at?: string,
+  running_at?: string,
+  started_at?: string,
+  end_at?: string,
+  domain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

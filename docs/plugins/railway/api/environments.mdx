@@ -1,0 +1,1348 @@
+---
+title: "Railway API: Environments"
+sidebarTitle: "Environments"
+description: "Railway API reference for Environments: 21 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyChangeSet
+
+`environments.applyChangeSet`
+
+Experimental: applies an intent-level RailwayChangeSet and returns operation results
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.environments.applyChangeSet({
+	environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseConfigEtag` | `string` | No | Snapshot token from Environment.configEtag the plan was computed against. When set, the apply is rejected if the environment has changed since. |
+| `commitMessage` | `string` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `input` | `object \| any[] \| string \| number \| boolean` | Yes | — |
+| `waitForCompletion` | `boolean` | No | Defaults to true for compatibility. Async-capable clients set false and poll environmentChangeSetApply. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+} | any[] | string | number | boolean
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `object[] \| null` | No | — |
+| `deploymentId` | `string \| null` | No | — |
+| `diagnostics` | `any \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `stagedPatchId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  kind?: string | null,
+  outputs?: any | null,
+  path?: string | null,
+  status?: string | null,
+  summary?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeSetApplyStatus
+
+`environments.changeSetApplyStatus`
+
+Returns the status or completed result of an asynchronous RailwayChangeSet apply
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environments.changeSetApplyStatus({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `object[] \| null` | No | — |
+| `deploymentId` | `string \| null` | No | — |
+| `diagnostics` | `any \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `operationId` | `string \| null` | No | — |
+| `stagedPatchId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  kind?: string | null,
+  outputs?: any | null,
+  path?: string | null,
+  status?: string | null,
+  summary?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`environments.create`
+
+Creates a new environment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.environments.create({
+	input: { name: 'api', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  applyChangesInBackground?: boolean,
+  ephemeral?: boolean,
+  name: string,
+  projectId: string,
+  skipInitialDeploys?: boolean,
+  sourceEnvironmentId?: string,
+  stageInitialChanges?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canAccess` | `boolean \| null` | No | — |
+| `canvasGroupRefs` | `any \| null` | No | — |
+| `clearanceCachingTurnedOff` | `string[] \| null` | No | Services whose edge caching was turned off when the Railway Authentication default last turned on. |
+| `clearanceDefault` | `boolean \| null` | No | Whether Railway Authentication protects this environment's services that have no setting of their own. |
+| `clearanceDefaultUpdatedAt` | `string \| null` | No | — |
+| `clearancePropagatedAt` | `string \| null` | No | When the current Railway Authentication default last finished reaching every service that inherits it. |
+| `clearancePropagationError` | `string \| null` | No | — |
+| `clearanceServiceCounts` | `object \| null` | No | — |
+| `config` | `any \| null` | No | — |
+| `configEtag` | `string \| null` | No | Opaque snapshot token of the environment's IaC-relevant config. Echo it back as baseConfigEtag on environmentApplyChangeSet for optimistic concurrency. |
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `iacPartials` | `any \| null` | No | IaC resource address → partial name for this environment. '*' is the whole-project owner. Used so omit=delete only applies to resources this file already owns. |
+| `id` | `string \| null` | No | — |
+| `isEphemeral` | `boolean \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `sourceEnvironment` | `object \| null` | No | — |
+| `sourceEnvironmentName` | `string \| null` | No | Name of the environment this one was copied from. A project token can read this on its own environment. It does not grant access to the source environment. |
+| `unmergedChangesCount` | `number \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clearanceServiceCounts full type">
+
+```text
+{
+  inheriting?: number | null,
+  off?: number | null,
+  on?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  baseBranch?: string | null,
+  branch?: string | null,
+  latestSuccessfulGitHubDeploymentId?: number | null,
+  prCommentId?: number | null,
+  prNumber?: number | null,
+  prRepo?: string | null,
+  prTitle?: string | null,
+  skippedResourceIds?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceEnvironment full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Deletes an environment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.environments.delete({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`environments.get`
+
+Find a single environment
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environments.get({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canAccess` | `boolean \| null` | No | — |
+| `canvasGroupRefs` | `any \| null` | No | — |
+| `clearanceCachingTurnedOff` | `string[] \| null` | No | Services whose edge caching was turned off when the Railway Authentication default last turned on. |
+| `clearanceDefault` | `boolean \| null` | No | Whether Railway Authentication protects this environment's services that have no setting of their own. |
+| `clearanceDefaultUpdatedAt` | `string \| null` | No | — |
+| `clearancePropagatedAt` | `string \| null` | No | When the current Railway Authentication default last finished reaching every service that inherits it. |
+| `clearancePropagationError` | `string \| null` | No | — |
+| `clearanceServiceCounts` | `object \| null` | No | — |
+| `config` | `any \| null` | No | — |
+| `configEtag` | `string \| null` | No | Opaque snapshot token of the environment's IaC-relevant config. Echo it back as baseConfigEtag on environmentApplyChangeSet for optimistic concurrency. |
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `iacPartials` | `any \| null` | No | IaC resource address → partial name for this environment. '*' is the whole-project owner. Used so omit=delete only applies to resources this file already owns. |
+| `id` | `string \| null` | No | — |
+| `isEphemeral` | `boolean \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `sourceEnvironment` | `object \| null` | No | — |
+| `sourceEnvironmentName` | `string \| null` | No | Name of the environment this one was copied from. A project token can read this on its own environment. It does not grant access to the source environment. |
+| `unmergedChangesCount` | `number \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clearanceServiceCounts full type">
+
+```text
+{
+  inheriting?: number | null,
+  off?: number | null,
+  on?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  baseBranch?: string | null,
+  branch?: string | null,
+  latestSuccessfulGitHubDeploymentId?: number | null,
+  prCommentId?: number | null,
+  prNumber?: number | null,
+  prRepo?: string | null,
+  prTitle?: string | null,
+  skippedResourceIds?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceEnvironment full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hasLegacyStaticEgress
+
+`environments.hasLegacyStaticEgress`
+
+Whether any service in the environment is on legacy static egress (not HA). Used to surface the HA migration banner
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environments.hasLegacyStaticEgress({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## history
+
+`environments.history`
+
+Settled history for an environment (system events + terminal operations), newest first. Cursor-paginated, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environments.history({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `environmentId` | `string` | Yes | — |
+| `filter` | `object` | No | — |
+| `first` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  actions?: string[],
+  mode?: ACTIVITY_FEED,
+  objects?: string[],
+  outcomes?: string[],
+  serviceIds?: string[],
+  since?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  action?: string | null,
+  activityPayload?: any | null,
+  actor?: {
+    onBehalfOf?: string | null,
+    principal?: string | null,
+    surface?: string | null
+  } | null,
+  changes?: any | null,
+  createdAt?: string | null,
+  id?: string | null,
+  object?: string | null,
+  operationKind?: string | null,
+  outcome?: string | null,
+  parentRef?: string | null,
+  payload?: any | null,
+  serviceIds?: string[] | null,
+  severity?: string | null,
+  source?: string | null,
+  workflowId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## iacPartialRelease
+
+`environments.iacPartialRelease`
+
+Release resources from a named IaC partial without deleting, redeploying, or changing them. Omit resources to release the entire partial. Whole-project management is possible once no named partials remain. A later named-partial apply can claim released resources again
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.environments.iacPartialRelease({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', partial: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseConfigEtag` | `string` | No | Snapshot token from Environment.configEtag the ownership preview was computed against. When set, the release is rejected if the environment has changed since. |
+| `environmentId` | `string` | Yes | — |
+| `partial` | `string` | Yes | — |
+| `resources` | `string[]` | No | Resource addresses to release (for example service.api). Every address must belong to the named partial. Omit to release all of its resources; an empty list is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affectedResources` | `string[] \| null` | No | Resource addresses whose ownership changed. |
+| `iacPartials` | `any \| null` | No | The environment's complete ownership map after the change. |
+
+
+
+---
+
+## iacPartialTransfer
+
+`environments.iacPartialTransfer`
+
+Transfer resources between named IaC partials without deleting, redeploying, or changing them. Omit resources to transfer the entire source partial. The destination may be a new or existing partial
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.environments.iacPartialTransfer({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', fromPartial: 'example', toPartial: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseConfigEtag` | `string` | No | Snapshot token from Environment.configEtag the ownership preview was computed against. When set, the transfer is rejected if the environment has changed since. |
+| `environmentId` | `string` | Yes | — |
+| `fromPartial` | `string` | Yes | — |
+| `resources` | `string[]` | No | Resource addresses to transfer (for example service.api). Every address must belong to fromPartial. Omit to transfer all of its resources; an empty list is rejected. |
+| `toPartial` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affectedResources` | `string[] \| null` | No | Resource addresses whose ownership changed. |
+| `iacPartials` | `any \| null` | No | The environment's complete ownership map after the change. |
+
+
+
+---
+
+## list
+
+`environments.list`
+
+Gets all environments for a project, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environments.list({ projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `first` | `number` | No | — |
+| `isEphemeral` | `boolean` | No | — |
+| `last` | `number` | No | — |
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  clearanceServiceCounts?: {
+    inheriting?: number | null,
+    off?: number | null,
+    on?: number | null
+  } | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  meta?: {
+    baseBranch?: string | null,
+    branch?: string | null,
+    latestSuccessfulGitHubDeploymentId?: number | null,
+    prCommentId?: number | null,
+    prNumber?: number | null,
+    prRepo?: string | null,
+    prTitle?: string | null,
+    skippedResourceIds?: any | null
+  } | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironment?: {
+    canAccess?: boolean | null,
+    canvasGroupRefs?: any | null,
+    clearanceCachingTurnedOff?: string[] | null,
+    clearanceDefault?: boolean | null,
+    clearanceDefaultUpdatedAt?: string | null,
+    clearancePropagatedAt?: string | null,
+    clearancePropagationError?: string | null,
+    config?: any | null,
+    configEtag?: string | null,
+    createdAt?: string | null,
+    deletedAt?: string | null,
+    iacPartials?: any | null,
+    id?: string | null,
+    isEphemeral?: boolean | null,
+    name?: string | null,
+    projectId?: string | null,
+    sourceEnvironmentName?: string | null,
+    unmergedChangesCount?: number | null,
+    updatedAt?: string | null
+  } | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logs
+
+`environments.logs`
+
+Fetch logs for a project environment. Build logs are excluded unless a snapshot ID is explicitly provided in the filter
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environments.logs({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `afterDate` | `string` | No | Latest date to look for logs after the anchor |
+| `afterLimit` | `number` | No | Limit the number of logs returned after the anchor |
+| `anchorDate` | `string` | No | Target date time to look for logs |
+| `beforeDate` | `string` | No | Oldest date to look for logs before the anchor |
+| `beforeLimit` | `number` | No | Limit the number of logs returned before the anchor |
+| `environmentId` | `string` | Yes | — |
+| `filter` | `string` | No | Filter logs using a query syntax |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attributes?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  message?: string | null,
+  severity?: string | null,
+  tags?: {
+    deploymentId?: string | null,
+    deploymentInstanceId?: string | null,
+    environmentId?: string | null,
+    projectId?: string | null,
+    serviceId?: string | null,
+    snapshotId?: string | null
+  } | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## overrideBase
+
+`environments.overrideBase`
+
+Sets the base environment override for a deployment trigger
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.environments.overrideBase({
+	id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  baseEnvironmentOverrideId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## pendingWork
+
+`environments.pendingWork`
+
+Pending project-mutating work for an environment. Unions registered OperationSources (patches, standalone deploys) and returns parent rows only — not a stored inbox
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environments.pendingWork({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  actor?: {
+    onBehalfOf?: string | null,
+    principal?: string | null,
+    surface?: string | null
+  } | null,
+  changes?: any | null,
+  children?: {
+    changes?: any | null,
+    environmentId?: string | null,
+    finishedAt?: string | null,
+    id?: string | null,
+    kind?: string | null,
+    parentRef?: string | null,
+    startedAt?: string | null,
+    status?: string | null,
+    workflowId?: string | null
+  }[] | null,
+  environmentId?: string | null,
+  finishedAt?: string | null,
+  id?: string | null,
+  kind?: string | null,
+  parentRef?: string | null,
+  startedAt?: string | null,
+  status?: string | null,
+  workflowId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewChangeSet
+
+`environments.previewChangeSet`
+
+Experimental: previews an intent-level RailwayChangeSet without side effects
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environments.previewChangeSet({
+	environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `input` | `object \| any[] \| string \| number \| boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+} | any[] | string | number | boolean
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeSet` | `any \| null` | No | — |
+| `diagnostics` | `any \| null` | No | — |
+| `effects` | `any \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`environments.rename`
+
+Renames an environment
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.environments.rename({
+	id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: { name: 'api' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canAccess` | `boolean \| null` | No | — |
+| `canvasGroupRefs` | `any \| null` | No | — |
+| `clearanceCachingTurnedOff` | `string[] \| null` | No | Services whose edge caching was turned off when the Railway Authentication default last turned on. |
+| `clearanceDefault` | `boolean \| null` | No | Whether Railway Authentication protects this environment's services that have no setting of their own. |
+| `clearanceDefaultUpdatedAt` | `string \| null` | No | — |
+| `clearancePropagatedAt` | `string \| null` | No | When the current Railway Authentication default last finished reaching every service that inherits it. |
+| `clearancePropagationError` | `string \| null` | No | — |
+| `clearanceServiceCounts` | `object \| null` | No | — |
+| `config` | `any \| null` | No | — |
+| `configEtag` | `string \| null` | No | Opaque snapshot token of the environment's IaC-relevant config. Echo it back as baseConfigEtag on environmentApplyChangeSet for optimistic concurrency. |
+| `createdAt` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `iacPartials` | `any \| null` | No | IaC resource address → partial name for this environment. '*' is the whole-project owner. Used so omit=delete only applies to resources this file already owns. |
+| `id` | `string \| null` | No | — |
+| `isEphemeral` | `boolean \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `projectId` | `string \| null` | No | — |
+| `sourceEnvironment` | `object \| null` | No | — |
+| `sourceEnvironmentName` | `string \| null` | No | Name of the environment this one was copied from. A project token can read this on its own environment. It does not grant access to the source environment. |
+| `unmergedChangesCount` | `number \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clearanceServiceCounts full type">
+
+```text
+{
+  inheriting?: number | null,
+  off?: number | null,
+  on?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  baseBranch?: string | null,
+  branch?: string | null,
+  latestSuccessfulGitHubDeploymentId?: number | null,
+  prCommentId?: number | null,
+  prNumber?: number | null,
+  prRepo?: string | null,
+  prTitle?: string | null,
+  skippedResourceIds?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceEnvironment full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stageChanges
+
+`environments.stageChanges`
+
+Sets the staged patch for a single environment
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.environments.stageChanges({
+	environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `input` | `object \| any[] \| string \| number \| boolean` | Yes | — |
+| `merge` | `boolean` | No | Merge the input patch into the existing staged patch. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+} | any[] | string | number | boolean
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appliedAt` | `string \| null` | No | — |
+| `appliedBy` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `lastAppliedError` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `patch` | `any \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variablesRedacted` | `boolean \| null` | No | True when this patch is served from the long-term archive: variable names are kept, values are not. |
+
+<AccordionGroup>
+<Accordion title="appliedBy full type">
+
+```text
+{
+  avatar?: string | null,
+  email?: string | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stagedChanges
+
+`environments.stagedChanges`
+
+Get the latest staged commit for a single environment
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.environments.stagedChanges({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appliedAt` | `string \| null` | No | — |
+| `appliedBy` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `lastAppliedError` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `patch` | `any \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `variablesRedacted` | `boolean \| null` | No | True when this patch is served from the long-term archive: variable names are kept, values are not. |
+
+<AccordionGroup>
+<Accordion title="appliedBy full type">
+
+```text
+{
+  avatar?: string | null,
+  email?: string | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  canAccess?: boolean | null,
+  canvasGroupRefs?: any | null,
+  clearanceCachingTurnedOff?: string[] | null,
+  clearanceDefault?: boolean | null,
+  clearanceDefaultUpdatedAt?: string | null,
+  clearancePropagatedAt?: string | null,
+  clearancePropagationError?: string | null,
+  config?: any | null,
+  configEtag?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  iacPartials?: any | null,
+  id?: string | null,
+  isEphemeral?: boolean | null,
+  name?: string | null,
+  projectId?: string | null,
+  sourceEnvironmentName?: string | null,
+  unmergedChangesCount?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggerDeploys
+
+`environments.triggerDeploys`
+
+Deploys all connected triggers for an environment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.environments.triggerDeploys({
+	input: { environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  projectId: string,
+  serviceId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## unskipService
+
+`environments.unskipService`
+
+Deploy a service that was skipped when its environment was created, along with its skipped transitive dependencies
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.environments.unskipService({ environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', serviceId: '00000004-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## updateClearanceDefault
+
+`environments.updateClearanceDefault`
+
+Sets whether Railway Authentication protects an environment's services that have no setting of their own, and pushes it to them. Requires a workspace admin; turning it on also requires the workspace's Railway Authentication entitlement. Services with edge caching on that it protects have their caching turned off
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.environments.updateClearanceDefault({
+	input: { enabled: true, environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  enabled: boolean,
+  environmentId: string,
+  projectId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## upsertConfigPlanComment
+
+`environments.upsertConfigPlanComment`
+
+Posts or updates a `railway config plan` comment on a GitHub pull request under the Railway app identity. The caller proves it runs in the target repo with a GitHub Actions OIDC token; the comment body is composed server-side from the structured plan
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.environments.upsertConfigPlanComment({
+	input: {
+		environmentId: '00000003-5c1e-4d8a-9f43-2b6e1c0a9d17',
+		githubOidcToken: 'example',
+		plan: 'example',
+		prNumber: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId: string,
+  githubOidcToken: string,
+  plan: any,
+  prNumber: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+

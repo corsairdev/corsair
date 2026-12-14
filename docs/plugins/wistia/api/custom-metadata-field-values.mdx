@@ -1,0 +1,218 @@
+---
+title: "Wistia API: Custom Metadata Field Values"
+sidebarTitle: "Custom Metadata Field Values"
+description: "Wistia API reference for Custom Metadata Field Values: 4 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clear
+
+`customMetadataFieldValues.clear`
+
+Clear Custom Metadata Field Value.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.customMetadataFieldValues.clear({ mediaHashedId: '4d23503f70', key: 'material' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media whose custom metadata field value is to be cleared. |
+| `key` | `string` | Yes | The field definition's immutable key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Wistia accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customMetadataFieldValues.get`
+
+Show Custom Metadata Field Value.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.customMetadataFieldValues.get({ mediaHashedId: '4d23503f70', key: 'material' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media whose custom metadata field value is to be retrieved. |
+| `key` | `string` | Yes | The field definition's immutable key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | The field definition's immutable identifier. Use this (not the label) to address the field this value belongs to. |
+| `field_type` | `string \| null` | No | The field definition's data type, which determines the shape of `value`. |
+| `value` | `string \| number \| boolean \| object[] \| object \| null` | No | The resolved, typed value for this field on this media. The type follows `field_type`: a string for text-like types (text, short_text, url, email, money, time, datetime), a number for `number`, an ISO 8601 date string for `date`, a boolean for `boolean`, the selected option's key (a string) for `single_select`, an array of the selected options' keys for `multi_select`, a contact reference object `{"type": "contact" \| "contact_group", "id": "<hashed_id>"}` for `contact_ref`, and an array of contact reference objects for `contact_multi_ref`. References to deleted contacts or contact groups are omitted. Null when unset. |
+| `updated_at` | `string \| null` | No | The date that this value was last updated. |
+| `last_write` | `object \| null` | No | The most recent recorded write to this value on this media, with who made it and through which surface. Null when no write has been recorded; system-initiated writes (e.g. default-value backfills) are not recorded. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+string | number | boolean | (string | {
+  type?: string | null,
+  id?: string | null
+})[] | {
+  type?: string | null,
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_write full type">
+
+```text
+{
+  at?: string | null,
+  source?: string | null,
+  actor?: {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customMetadataFieldValues.list`
+
+List Custom Metadata Field Values.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.customMetadataFieldValues.list({ mediaHashedId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media whose custom metadata field values are to be retrieved. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  field_type?: string | null,
+  value?: string | number | boolean | (string | {
+    type?: string | null,
+    id?: string | null
+  })[] | {
+    type?: string | null,
+    id?: string | null
+  } | null | null,
+  updated_at?: string | null,
+  last_write?: {
+    at?: string | null,
+    source?: string | null,
+    actor?: {
+      type?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## set
+
+`customMetadataFieldValues.set`
+
+Set Custom Metadata Field Value.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.customMetadataFieldValues.set({ mediaHashedId: '4d23503f70', key: 'material' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaHashedId` | `string` | Yes | The hashed ID of the media whose custom metadata field value is to be set. |
+| `key` | `string` | Yes | The field definition's immutable key. |
+| `value` | `string \| number \| boolean \| string[] \| null` | No | The new value for this field, typed to match the definition's `field_type`: a string for text-like types (text, short_text, time, datetime), a number for `number`, an ISO 8601 date string like "2026-07-10" for `date`, a boolean for `boolean`, the chosen option's key (a string) for `single_select`, and an array of the chosen options' keys for `multi_select`. Null (or omitting the property) clears the field; for `multi_select`, an empty array also clears it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  field_type?: string | null,
+  value?: string | number | boolean | (string | {
+    type?: string | null,
+    id?: string | null
+  })[] | {
+    type?: string | null,
+    id?: string | null
+  } | null | null,
+  updated_at?: string | null,
+  last_write?: {
+    at?: string | null,
+    source?: string | null,
+    actor?: {
+      type?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null | null
+  } | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

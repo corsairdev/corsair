@@ -1,0 +1,298 @@
+---
+title: "InfluxDB API: Replications"
+sidebarTitle: "Replications"
+description: "InfluxDB API reference for Replications: 6 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`replications.create`
+
+Register a new replication. Available on InfluxDB OSS v2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.replications.create({
+	name: 'get-started',
+	orgID: '1a2b3c4d5e6f7a8b',
+	remoteID: '09cfb87051cbe000',
+	localBucketID: '09cfb87051cbe000',
+	maxQueueSizeBytes: 33554430,
+	maxAgeSeconds: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `validate` | `boolean` | No | If true, validate the replication, but don't save it. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `orgID` | `string` | Yes | — |
+| `remoteID` | `string` | Yes | — |
+| `localBucketID` | `string` | Yes | — |
+| `remoteBucketID` | `string` | No | — |
+| `remoteBucketName` | `string` | No | — |
+| `maxQueueSizeBytes` | `number` | Yes | — |
+| `dropNonRetryableData` | `boolean` | No | — |
+| `maxAgeSeconds` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  orgID?: string | null,
+  remoteID?: string | null,
+  localBucketID?: string | null,
+  remoteBucketID?: string | null,
+  remoteBucketName?: string | null,
+  maxQueueSizeBytes?: number | null,
+  currentQueueSizeBytes?: number | null,
+  remainingBytesToBeSynced?: number | null,
+  latestResponseCode?: number | null,
+  latestErrorMessage?: string | null,
+  dropNonRetryableData?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`replications.delete`
+
+Delete a replication. Available on InfluxDB OSS v2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.replications.delete({ replicationID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replicationID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`replications.get`
+
+Retrieve a replication. Available on InfluxDB OSS v2.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.replications.get({ replicationID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replicationID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | — |
+| `remoteID` | `string \| null` | No | — |
+| `localBucketID` | `string \| null` | No | — |
+| `remoteBucketID` | `string \| null` | No | — |
+| `remoteBucketName` | `string \| null` | No | — |
+| `maxQueueSizeBytes` | `number \| null` | No | — |
+| `currentQueueSizeBytes` | `number \| null` | No | — |
+| `remainingBytesToBeSynced` | `number \| null` | No | — |
+| `latestResponseCode` | `number \| null` | No | — |
+| `latestErrorMessage` | `string \| null` | No | — |
+| `dropNonRetryableData` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`replications.list`
+
+List all replications. Available on InfluxDB OSS v2.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.replications.list({ orgID: '1a2b3c4d5e6f7a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The organization ID. |
+| `name` | `string` | No | — |
+| `remoteID` | `string` | No | — |
+| `localBucketID` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replications` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="replications full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  orgID?: string | null,
+  remoteID?: string | null,
+  localBucketID?: string | null,
+  remoteBucketID?: string | null,
+  remoteBucketName?: string | null,
+  maxQueueSizeBytes?: number | null,
+  currentQueueSizeBytes?: number | null,
+  remainingBytesToBeSynced?: number | null,
+  latestResponseCode?: number | null,
+  latestErrorMessage?: string | null,
+  dropNonRetryableData?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`replications.update`
+
+Update a replication. Available on InfluxDB OSS v2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.replications.update({ replicationID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replicationID` | `string` | Yes | — |
+| `validate` | `boolean` | No | If true, validate the updated information, but don't save it. |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `remoteID` | `string` | No | — |
+| `remoteBucketID` | `string` | No | — |
+| `remoteBucketName` | `string` | No | — |
+| `maxQueueSizeBytes` | `number` | No | — |
+| `dropNonRetryableData` | `boolean` | No | — |
+| `maxAgeSeconds` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  orgID?: string | null,
+  remoteID?: string | null,
+  localBucketID?: string | null,
+  remoteBucketID?: string | null,
+  remoteBucketName?: string | null,
+  maxQueueSizeBytes?: number | null,
+  currentQueueSizeBytes?: number | null,
+  remainingBytesToBeSynced?: number | null,
+  latestResponseCode?: number | null,
+  latestErrorMessage?: string | null,
+  dropNonRetryableData?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validate
+
+`replications.validate`
+
+Validate a replication. Available on InfluxDB OSS v2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.replications.validate({ replicationID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replicationID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+

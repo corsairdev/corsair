@@ -1,0 +1,134 @@
+---
+title: "Zernio API: Media"
+sidebarTitle: "Media"
+description: "Zernio API reference for Media: 3 `zernio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zernio API reference](/plugins/zernio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## prepare
+
+`media.prepare`
+
+Turn any image or video into a version the target platform accepts, using the same per-platform processing Zernio runs before publishing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zernio.api.media.prepare({ url: publicImageUrl, target: 'instagram' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Public http(s) URL of the image or video. |
+| `target` | `instagram \| instagram_story \| facebook \| facebook_reel \| facebook_story \| threads \| tiktok \| linkedin \| twitter \| bluesky \| pinterest \| reddit \| snapchat \| telegram \| googlebusiness \| youtube_thumbnail` | Yes | Where the media will be published. `twitter`, `googlebusiness` and `youtube_thumbnail` take images only; `facebook_reel` takes videos only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL to publish: the prepared file, or the input URL when nothing needed to change. |
+| `changed` | `boolean \| null` | No | Whether the media was processed. |
+| `mediaType` | `string \| null` | No | — |
+| `originalSize` | `number \| null \| null` | No | Input size in bytes, null when the host does not report it. |
+| `outputSize` | `number \| null \| null` | No | Size of the returned file in bytes. |
+
+
+
+---
+
+## presign
+
+`media.presign`
+
+Get a presigned URL to upload files directly to cloud storage (up to 5GB).
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.media.presign({ filename: 'example', contentType: 'image/jpeg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | Name of the file to upload |
+| `contentType` | `image/jpeg \| image/jpg \| image/png \| image/webp \| image/gif \| video/mp4 \| video/mpeg \| video/quicktime \| video/avi \| video/x-msvideo \| video/webm \| video/x-m4v \| application/pdf \| audio/mpeg \| audio/mp4 \| audio/aac \| audio/ogg \| audio/wav \| audio/webm \| audio/x-m4a \| application/x-subrip \| text/vtt` | Yes | MIME type of the file to upload. Rejected with a 400 (INVALID_FIELD_VALUE on contentType) when it is not one of these values, so generic types such as application/octet-stream are not accepted here. |
+| `size` | `number` | No | Optional file size in bytes for pre-validation (max 5GB) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadUrl` | `string \| null` | No | Presigned URL to PUT your file to (expires in 1 hour) |
+| `publicUrl` | `string \| null` | No | Public URL where the file will be accessible after upload |
+| `key` | `string \| null` | No | Storage key/path of the file |
+| `expiresIn` | `number \| null` | No | Seconds until the presigned uploadUrl expires (always 3600) |
+
+
+
+---
+
+## upload
+
+`media.upload`
+
+Upload a media file using API key authentication and get back a publicly accessible URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.zernio.api.media.upload({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file to upload (about 4.5 MB at most in practice; use POST /v1/media/presign for larger files) |
+| `contentType` | `string` | No | Override MIME type (e.g. "image/jpeg"). Auto-detected from file if not provided. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Publicly accessible URL for the uploaded file |
+| `filename` | `string \| null` | No | Generated unique filename |
+| `contentType` | `string \| null` | No | MIME type of the file |
+| `size` | `number \| null` | No | File size in bytes |
+
+
+
+---
+

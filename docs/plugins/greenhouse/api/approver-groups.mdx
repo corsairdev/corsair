@@ -1,0 +1,123 @@
+---
+title: "Greenhouse API: Approver Groups"
+sidebarTitle: "Approver Groups"
+description: "Greenhouse API reference for Approver Groups: 2 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`approverGroups.list`
+
+Lists approver groups, the ordered steps of an approval flow, with how many approvals each step needs. Read the approvers in each group from `GET /v3/approvers`. The call returns an empty list when approvals are turned off for the organization. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:approver_groups:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.approverGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `approval_flow_ids` | `number[]` | No | Return only the approver groups belonging to these approval flow IDs. Each approver group is a single step in its parent flow's approver chain. Use `sort_order` to order the steps within a flow. |
+| `fields` | `(approval_flow_id \| approvals_required \| created_at \| id \| required_for_exception \| resolved_at \| sort_order \| updated_at)[]` | No | Comma separated list of fields to return |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  approval_flow_id?: number | null,
+  approvals_required?: number | null,
+  sort_order?: number | null,
+  required_for_exception?: boolean | null,
+  resolved_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceApprover
+
+`approverGroups.replaceApprover`
+
+Replaces one approver in an approver group with another user, leaving the rest of the flow unchanged. When the group's approvers have already been asked, the new approver is emailed an approval request too. To replace every group on a flow, use `PUT /v3/approval_flows/{id}/replace_approver_groups`. A group that is already approved or rejected cannot be changed, and the call returns 422. A group on an `open_job` flow cannot be changed while the job is open, and the call returns 422. The call fails with a forbidden error when approvals are turned off for the organization. Requires harvest:approver_groups:replace_approver.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.approverGroups.replaceApprover({ id: 42, remove_user_id: 1, add_user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `remove_user_id` | `number` | Yes | Id of the user to replace in this approver group. Any approval or rejection they already gave is discarded. The call returns 422 when the user is in this group only through a job custom field. From `GET /v3/users`. |
+| `add_user_id` | `number` | Yes | Id of the user who should take the removed approver's place in this group, from `GET /v3/users`. The user must differ from `remove_user_id` and must not already be an approver in the same flow. The user must also be able to read the underlying job or offer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Greenhouse accepted the call; it answered with no body. |
+
+
+
+---
+

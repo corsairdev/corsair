@@ -1,0 +1,109 @@
+---
+title: "Lark API: Import Tasks"
+sidebarTitle: "Import Tasks"
+description: "Lark API reference for Import Tasks: 2 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`importTasks.create`
+
+Create import tasks. Supports importing Upgraded Docs, Sheets, Bitable and Docs. This API is asynchronous, you need to get the import result by Query the import task result . Detailed operation steps can be found in the Import Usage Guide. Scopes (any one): `drive:drive`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.importTasks.create({
+	file_extension: 'xlsx',
+	file_token: 'boxcnxe5OxxxxxxxSNdsJviENsk',
+	type: 'sheet',
+	file_name: 'test',
+	point: { mount_type: 1, mount_key: 'fldxxxxxxxx' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_extension` | `string` | Yes | Format extension of the file to import |
+| `file_token` | `string` | Yes | FileToken of the file to import in the Drive |
+| `type` | `string` | Yes | Format of the destination document to import in Docs |
+| `file_name` | `string` | No | Name of the destination document to import in Docs. If this field is empty, the file name in the Drive is used. |
+| `point` | `object` | Yes | Mount point |
+
+<AccordionGroup>
+<Accordion title="point full type">
+
+```text
+{
+  mount_type: 1,
+  mount_key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `string \| null` | No | ID of the import task |
+
+
+
+---
+
+## get
+
+`importTasks.get`
+
+Query import task result. Polling the import results based on the `ticket` returned from the creation of the import task. Detailed operation steps can be found in the Import Usage Guide. Scopes (any one): `drive:drive`, `drive:drive:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.importTasks.get({ ticket: '6933093124755423251' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `string` | Yes | ID of the import task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | The result of an import task |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  ticket?: string | null,
+  type?: string | null,
+  job_status?: number | null,
+  job_error_msg?: string | null,
+  token?: string | null,
+  url?: string | null,
+  extra?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

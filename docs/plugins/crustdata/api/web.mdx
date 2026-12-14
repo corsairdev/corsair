@@ -1,0 +1,173 @@
+---
+title: "Crustdata API: Web"
+sidebarTitle: "Web"
+description: "Crustdata API reference for Web: 2 `crustdata.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## fetch
+
+`web.fetch`
+
+Web Fetch through the Crustdata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.web.fetch({
+	urls: ['https://retool.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | List of URLs to fetch web content for. Each URL must include the protocol prefix (http:// or `https://`). The request isn't rejected: a URL without the prefix comes back as its own failed entry, with error BLOCKED_URL, message "scheme not allowed: (none)" and retryable false, and isn't charged. Maximum of 10 URLs per request. |
+| `human_mode` | `boolean` | No | Whether to use a browser-like retrieval path when standard access is blocked. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  url?: string | null,
+  timestamp?: number | null | null,
+  title?: string | null | null,
+  content?: string | null | null,
+  http_status?: number | null,
+  error?: string | null,
+  message?: string | null,
+  status_code?: number | null | null,
+  source?: string | null | null,
+  retryable?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`web.search`
+
+Web Search through the Crustdata API.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.web.search({ query: 'data infrastructure' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search query text. Keep queries concise and specific for better results. Supports standard search operators (e.g., site:, filetype:). |
+| `location` | `string \| null` | No | ISO 3166-1 alpha-2 country code for location targeting. Use this to get region-specific search results. Valid values include US, CA, MX, BR, AR, CL, CO, PE, VE, GB, DE, FR, IT, ES, PT, NL, BE, CH, AT, PL, SE, NO, DK, FI, IE, RU, UA, CZ, GR, TR, RO, HU, JP, CN, KR, IN, ID, TH, VN, MY, SG, PH, TW, HK, SA, AE, IL, EG, AU, NZ, ZA, NG, KE. |
+| `sources` | `(news \| web \| scholar-articles \| scholar-articles-enriched \| scholar-author \| ai \| social)[] \| null` | No | List of search sources to query. If omitted, all sources are searched. Use specific sources to narrow results. |
+| `site` | `string \| null` | No | Restrict search results to a specific site domain. For example, use "linkedin.com/company" to find company professional network pages, or "site:github.com" for developer profiles. |
+| `start_date` | `number \| null` | No | Unix timestamp (seconds since epoch) for the start date filter. Must be less than end_date if both are provided. |
+| `end_date` | `number \| null` | No | Unix timestamp (seconds since epoch) for the end date filter. Must be greater than start_date if both are provided. |
+| `human_mode` | `boolean` | No | Accepted and validated as a boolean, with no effect on search. Use human_mode on Web Fetch to get past bot protection. |
+| `page` | `number` | No | Number of search result pages to aggregate into a single response. Values above 15 are rejected with a 400. When greater than 1, `sources` must contain exactly one source. Billing counts the results returned across all sources, not the pages: 1 credit per started 10 results. Each source returns up to about 10 results a page (`ai` returns one), so one source with `page: N` costs at most about N credits, and several sources on page 1 cost at most about 1 credit each. A search with no results is free. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the search was executed successfully. |
+| `query` | `string \| null` | No | The original search query that was submitted. |
+| `timestamp` | `number \| null` | No | Unix timestamp in milliseconds when the search was performed. |
+| `results` | `object[] \| null` | No | Array of search result entries. |
+| `metadata` | `object \| null` | No | Metadata about the search results. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  source?: string | null,
+  title?: string | null,
+  url?: string | null,
+  snippet?: string | null,
+  position?: number | null,
+  metadata?: string | null | null,
+  pdf_url?: string | null | null,
+  authors?: {
+    name?: string | null,
+    profile_url?: string | null | null,
+    profile_id?: string | null | null
+  }[] | null | null,
+  citations?: number | {
+    all?: number | null,
+    since_2020?: number | null
+  } | null | null,
+  name?: string | null,
+  affiliation?: string | null,
+  website?: string | null | null,
+  interests?: {
+    title?: string | null,
+    link?: string | null
+  }[] | null | null,
+  thumbnail?: string | null | null,
+  h_index?: {
+    all?: number | null,
+    since_2020?: number | null
+  } | null | null,
+  i10_index?: {
+    all?: number | null,
+    since_2020?: number | null
+  } | null | null,
+  articles?: {
+    title?: string | null,
+    url?: string | null,
+    year?: string | null,
+    citations?: string | null,
+    authors?: string | null,
+    publication?: string | null
+  }[] | null | null,
+  content?: string | null | null,
+  references?: {
+    title?: string | null,
+    url?: string | null,
+    snippet?: string | null
+  }[] | null | null,
+  images?: {
+    url?: string | null,
+    alt?: string | null,
+    width?: number | null,
+    height?: number | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  total_results?: number | null,
+  failed_pages?: number[] | null,
+  empty_pages?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

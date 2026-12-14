@@ -1,0 +1,495 @@
+---
+title: "Kalshi API: Fcm"
+sidebarTitle: "Fcm"
+description: "Kalshi API reference for Fcm: 11 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## fills
+
+`fcm.fills`
+
+Get FCM Fills
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.fcm.fills({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `min_ts` | `number` | No | Filter items after this Unix timestamp |
+| `max_ts` | `number` | No | Filter items before this Unix timestamp |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fills` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fills full type">
+
+```text
+{
+  fill_id?: string | null,
+  exchange_index?: number | null,
+  ticker?: string | null,
+  taker_outcome_side?: string | null,
+  count_fp?: string | null,
+  yes_price_dollars?: string | null,
+  created_time?: string | null,
+  maker_order_id?: string | null,
+  maker_subtrader_id?: string | null,
+  maker_fee_cost?: string | null,
+  taker_order_id?: string | null,
+  taker_subtrader_id?: string | null,
+  taker_fee_cost?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orders
+
+`fcm.orders`
+
+Get FCM Orders
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.fcm.orders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtrader_id` | `string` | No | Restricts the response to orders for a specific subtrader (FCM members only). Required unless client_order_ids is supplied. For an API key bound to a subtrader, defaults to the bound subtrader when omitted and must equal it when supplied. |
+| `client_order_ids` | `string` | No | Client order IDs to filter by, as a comma-separated list (maximum 100). Only orders created within the last 24 hours are searched, and a min_ts earlier than that is raised to 24 hours ago. Client order IDs are only unique within a subtrader among live and recent orders, so a single ID can match orders across subtraders or across time. Required unless subtrader_id is supplied. |
+| `cursor` | `string` | No | Pagination cursor. Use the cursor value returned from the previous response to get the next page of results. Leave empty for the first page. |
+| `event_ticker` | `string` | No | Event ticker to filter by. Only a single event ticker is supported. |
+| `ticker` | `string` | No | Filter by market ticker |
+| `min_ts` | `number` | No | Restricts the response to orders after a timestamp, formatted as a Unix Timestamp |
+| `max_ts` | `number` | No | Restricts the response to orders before a timestamp, formatted as a Unix Timestamp |
+| `status` | `resting \| canceled \| executed` | No | Restricts the response to orders that have a certain status |
+| `limit` | `number` | No | Parameter to specify the number of results per page. Defaults to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  order_id?: string | null,
+  user_id?: string | null,
+  client_order_id?: string | null,
+  ticker?: string | null,
+  side?: string | null,
+  action?: string | null,
+  outcome_side?: string | null,
+  book_side?: string | null,
+  type?: string | null,
+  status?: string | null,
+  yes_price_dollars?: string | null,
+  no_price_dollars?: string | null,
+  fill_count_fp?: string | null,
+  remaining_count_fp?: string | null,
+  initial_count_fp?: string | null,
+  taker_fill_cost_dollars?: string | null,
+  maker_fill_cost_dollars?: string | null,
+  taker_fees_dollars?: string | null,
+  maker_fees_dollars?: string | null,
+  expiration_time?: string | null | null,
+  created_time?: string | null | null,
+  last_update_time?: string | null | null,
+  self_trade_prevention_type?: string | null | null,
+  order_group_id?: string | null | null,
+  cancel_order_on_pause?: boolean | null,
+  subaccount_number?: number | null | null,
+  exchange_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## positions.list
+
+`fcm.positions.list`
+
+Get FCM Positions
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.fcm.positions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtrader_id` | `string` | No | Restricts the response to positions for a specific subtrader (FCM members only). Required unless the API key is bound to a subtrader, in which case it defaults to the bound subtrader when omitted and must equal it when supplied. |
+| `ticker` | `string` | No | Ticker of desired positions |
+| `event_ticker` | `string` | No | Event ticker of desired positions |
+| `count_filter` | `string` | No | Restricts the positions to those with any of following fields with non-zero values, as a comma separated list |
+| `settlement_status` | `all \| unsettled \| settled` | No | Settlement status of the markets to return. Defaults to unsettled |
+| `limit` | `number` | No | Parameter to specify the number of results per page. Defaults to 100 |
+| `cursor` | `string` | No | The Cursor represents a pointer to the next page of records in the pagination |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | The Cursor represents a pointer to the next page of records in the pagination. Use the value returned here in the cursor query parameter for this end-point to get the next page containing limit records. An empty value of this field indicates there is no next page. |
+| `market_positions` | `object[] \| null` | No | List of market positions |
+| `event_positions` | `object[] \| null` | No | List of event positions |
+
+<AccordionGroup>
+<Accordion title="market_positions full type">
+
+```text
+{
+  ticker?: string | null,
+  exchange_index?: number | null,
+  total_traded_dollars?: string | null,
+  position_fp?: string | null,
+  market_exposure_dollars?: string | null,
+  realized_pnl_dollars?: string | null,
+  fees_paid_dollars?: string | null,
+  last_updated_ts?: string | null,
+  netting_enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="event_positions full type">
+
+```text
+{
+  event_ticker?: string | null,
+  total_cost_dollars?: string | null,
+  total_cost_shares_fp?: string | null,
+  event_exposure_dollars?: string | null,
+  realized_pnl_dollars?: string | null,
+  fees_paid_dollars?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## positions.transfer
+
+`fcm.positions.transfer`
+
+Create FCM Position Transfer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.fcm.positions.transfer({
+	source_subtrader_id: 'example',
+	target_subtrader_id: 'example',
+	market_ticker: 'KXNBAGAME-26DEC06LACMIN-MIN',
+	position_centicount: 1,
+	price_centicents: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_subtrader_id` | `string` | Yes | Full id of the FCM subtrader giving up the position, as returned by `GET /fcm/subtraders`. |
+| `target_subtrader_id` | `string` | Yes | Subtrader under your error account that receives the position, `{error_account_id}_{suffix}` with a 1-16 character alphanumeric suffix. Created if it does not exist. |
+| `market_ticker` | `string` | Yes | Ticker of the market whose position is moved. |
+| `position_centicount` | `number` | Yes | Contracts to move, in centicounts (contracts x 100). Positive moves YES, negative moves NO. Must be a non-zero whole number of contracts, e.g. 1000 for 10 YES or -500 for 5 NO. |
+| `price_centicents` | `number` | Yes | YES price per contract in centicents (cents x 100), in whole cents, even when moving NO. For example, 4500 is 45 cents. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `position_transfer_id` | `string \| null` | No | Id of the executed transfer. Store it; no Trade API endpoint lists past transfers. |
+
+
+
+---
+
+## subtraders.blockedCategories.get
+
+`fcm.subtraders.blockedCategories.get`
+
+Get FCM Subtrader Blocked Categories
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.fcm.subtraders.blockedCategories.get({ subtrader_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtrader_id` | `string` | Yes | The subtrader whose blocked categories should be returned. Must belong to the requesting FCM. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string[] \| null` | No | The event categories blocked for the subtrader, sorted ascending. Empty when no categories are blocked. |
+
+
+
+---
+
+## subtraders.blockedCategories.update
+
+`fcm.subtraders.blockedCategories.update`
+
+Update FCM Subtrader Blocked Categories
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.fcm.subtraders.blockedCategories.update({ subtrader_id: 'example', category: 'example', blocked: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtrader_id` | `string` | Yes | The subtrader whose blocked categories should be updated. Must belong to the requesting FCM. |
+| `category` | `string` | Yes | A single event category to add to or remove from the blocked set, 1-100 characters (e.g. "Politics"). |
+| `blocked` | `boolean` | Yes | True adds the category to the blocked set; false removes it. Removing a category that is not blocked is a no-op. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string[] \| null` | No | The subtrader's full resulting blocked set, sorted ascending. |
+
+
+
+---
+
+## subtraders.create
+
+`fcm.subtraders.create`
+
+Create FCM Subtrader
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.fcm.subtraders.create({ subtrader_suffix: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtrader_suffix` | `string` | Yes | Suffix for the new subtrader, 1-16 case-sensitive ASCII alphanumeric characters ([A-Za-z0-9]). The full subtrader id becomes &#123;your_account_id&#125;_&#123;suffix&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtrader_id` | `string \| null` | No | The full id of the created subtrader. |
+
+
+
+---
+
+## subtraders.dailyCap.delete
+
+`fcm.subtraders.dailyCap.delete`
+
+Delete FCM Subtrader Event Contract Daily Cap
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.fcm.subtraders.dailyCap.delete({ subtrader_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtrader_id` | `string` | Yes | The subtrader whose daily cap should be removed. Must belong to the requesting FCM. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## subtraders.dailyCap.get
+
+`fcm.subtraders.dailyCap.get`
+
+Get FCM Subtrader Event Contract Daily Cap
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.fcm.subtraders.dailyCap.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtrader_id` | `string` | No | The subtrader whose daily cap should be returned. Must belong to the requesting FCM. Required unless the API key is bound to a subtrader, in which case it defaults to the bound subtrader when omitted and must equal it when supplied. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtrader_id` | `string \| null` | No | — |
+| `limit` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `executed_utilization` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `resting_order_utilization` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `pending_order_utilization` | `string \| null` | No | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+| `cap_date` | `string \| null` | No | The New York calendar date the executed utilization applies to. Executed utilization resets at midnight New York time; resting and pending reservations persist while their orders remain open. |
+
+
+
+---
+
+## subtraders.dailyCap.update
+
+`fcm.subtraders.dailyCap.update`
+
+Update FCM Subtrader Event Contract Daily Cap
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.fcm.subtraders.dailyCap.update({ subtrader_id: 'example', limit: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtrader_id` | `string` | Yes | The subtrader whose daily cap should be set. Must belong to the requesting FCM. |
+| `limit` | `string` | Yes | Fixed-point US dollar string. Most request fields accept 2-4 decimal places (e.g., "0.56", "0.5600"); responses emit up to 6. Valid quote intervals for a given market are constrained by that market's price level structure. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## subtraders.list
+
+`fcm.subtraders.list`
+
+List FCM Subtraders
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.fcm.subtraders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtraders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subtraders full type">
+
+```text
+{
+  subtrader_id?: string | null,
+  exchange_indices?: number[] | null,
+  trading_blocked?: boolean | null,
+  fcm_trading_blocked?: boolean | null,
+  propagation_pending?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

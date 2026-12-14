@@ -1,0 +1,150 @@
+---
+title: "Kalshi API: Exchange"
+sidebarTitle: "Exchange"
+description: "Kalshi API reference for Exchange: 3 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## schedule
+
+`exchange.schedule`
+
+Get the exchange trading schedule and maintenance windows
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.exchange.schedule({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  standard_hours?: {
+    start_time?: string | null,
+    end_time?: string | null,
+    monday?: {
+      open_time?: string | null,
+      close_time?: string | null
+    }[] | null,
+    tuesday?: {
+      open_time?: string | null,
+      close_time?: string | null
+    }[] | null,
+    wednesday?: {
+      open_time?: string | null,
+      close_time?: string | null
+    }[] | null,
+    thursday?: {
+      open_time?: string | null,
+      close_time?: string | null
+    }[] | null,
+    friday?: {
+      open_time?: string | null,
+      close_time?: string | null
+    }[] | null,
+    saturday?: {
+      open_time?: string | null,
+      close_time?: string | null
+    }[] | null,
+    sunday?: {
+      open_time?: string | null,
+      close_time?: string | null
+    }[] | null
+  }[] | null,
+  maintenance_windows?: {
+    start_datetime?: string | null,
+    end_datetime?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status
+
+`exchange.status`
+
+Get whether the exchange and trading are active, per exchange shard
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.exchange.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange_active` | `boolean \| null` | No | False if the core Kalshi exchange is no longer taking any state changes at all. This includes but is not limited to trading, new users, and transfers. True unless we are under maintenance. |
+| `trading_active` | `boolean \| null` | No | True if we are currently permitting trading on the exchange. This is true during trading hours and false outside exchange hours. Kalshi reserves the right to pause at any time in case issues are detected. |
+| `intra_exchange_transfers_active` | `boolean \| null` | No | True if intra-exchange transfers are currently permitted. False when transfers are temporarily blocked. |
+| `exchange_estimated_resume_time` | `string \| null \| null` | No | Estimated downtime for the current exchange maintenance window. However, this is not guaranteed and can be extended. |
+| `exchange_index_statuses` | `object[] \| null` | No | Status of each exchange index. The top-level fields above reflect the default exchange index (0). Absent when the per-index breakdown is unavailable. |
+
+<AccordionGroup>
+<Accordion title="exchange_index_statuses full type">
+
+```text
+{
+  exchange_index?: number | null,
+  description?: string | null,
+  exchange_active?: boolean | null,
+  trading_active?: boolean | null,
+  intra_exchange_transfers_active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## userDataTimestamp
+
+`exchange.userDataTimestamp`
+
+Get User Data Timestamp
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.exchange.userDataTimestamp({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `as_of_time` | `string \| null` | No | Timestamp when user data was last updated. |
+
+
+
+---
+

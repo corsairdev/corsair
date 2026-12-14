@@ -1,0 +1,1690 @@
+---
+title: "X (Twitter) API: Activity"
+sidebarTitle: "Activity"
+description: "X (Twitter) API reference for Activity: 5 `twitter.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [X (Twitter) API reference](/plugins/twitter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## subscriptions.create
+
+`activity.subscriptions.create`
+
+Creates a subscription for an X activity event. OAuth2 user-context tokens must hold the scope matching the requested event_type: dm.read for chat.* and dm.* events, like.read for like.* events, mute.read for mute.* events, block.read for block.* events, follows.read for subscriptions.* events, and tweet.read for all other event types.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitter.api.activity.subscriptions.create({
+	event_type: 'profile.update.bio',
+	filter: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `profile.update.bio \| profile.update.profile_picture \| profile.update.banner_picture \| profile.update.screenname \| profile.update.geo \| profile.update.url \| profile.update.verified_badge \| profile.update.affiliate_badge \| profile.update.handle \| trends.new \| news.new \| follow.follow \| follow.unfollow \| subscriptions.subscribe \| subscriptions.unsubscribe \| spaces.start \| spaces.end \| broadcast.start \| broadcast.end \| broadcast.chat \| broadcast.chat.remove \| chat.received \| chat.sent \| chat.conversation.join \| chat.conversation_join \| chat.conversation.member_added \| chat.conversation.member_removed \| chat.conversation.admin_added \| chat.conversation.admin_removed \| chat.update.group_name \| chat.update.restrictions \| dm.sent \| dm.received \| dm.indicate_typing \| dm.read \| post.create \| post.delete \| post.mention.create \| post.reply.create \| post.quote.create \| post.repost.create \| like.create \| mute.mute \| mute.unmute \| block.block \| block.unblock` | Yes | Activity event type in dot notation. `chat.conversation_join` is a deprecated alias of `chat.conversation.join`; responses always use the canonical name. |
+| `expires_at` | `string` | No | Optional RFC 3339 expiration time. Re-creating the same subscription refreshes this value; omitting it makes the subscription permanent. |
+| `filter` | `object` | Yes | — |
+| `tag` | `string` | No | Optional caller-defined tag. |
+| `webhook_id` | `string` | No | Webhook to deliver the subscription events to. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  direction?: inbound | outbound,
+  keyword?: string,
+  qualifiers?: {
+  },
+  user_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscription?: {
+    created_at?: string | null,
+    event_type?: string | null,
+    expires_at?: string | null,
+    filter?: {
+      direction?: string | null,
+      keyword?: string | null,
+      qualifiers?: {
+      } | null,
+      user_id?: string | null
+    } | null,
+    subscription_id?: string | null,
+    tag?: string | null,
+    updated_at?: string | null,
+    webhook_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.delete
+
+`activity.subscriptions.delete`
+
+Deletes a subscription for an X activity event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitter.api.activity.subscriptions.delete({ subscription_id: '1460323737035677698' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.deleteMany
+
+`activity.subscriptions.deleteMany`
+
+Deletes multiple subscriptions for X activity events by their IDs. Needs app-only auth: X accepts only the app's Bearer token here (connect with authType 'api_key').
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitter.api.activity.subscriptions.deleteMany({
+	ids: ['1460323737035677698'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | Per-id failures; deletion continues for the remaining ids. |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null,
+  subscription_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  message?: string | null,
+  reason?: string | null,
+  subscription_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_subscriptions?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.list
+
+`activity.subscriptions.list`
+
+Get a list of active subscriptions for XAA. Optional user_id narrows the list to subscriptions whose filter.user_id matches; with a user-context token it must identify the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitter.api.activity.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_results` | `number` | No | — |
+| `pagination_token` | `string` | No | A base32hex-encoded pagination token that decodes to 9 bytes. |
+| `user_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  event_type?: string | null,
+  expires_at?: string | null,
+  filter?: {
+    direction?: string | null,
+    keyword?: string | null,
+    qualifiers?: {
+    } | null,
+    user_id?: string | null
+  } | null,
+  subscription_id?: string | null,
+  tag?: string | null,
+  updated_at?: string | null,
+  webhook_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.update
+
+`activity.subscriptions.update`
+
+Updates a subscription for an X activity event.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitter.api.activity.subscriptions.update({ subscription_id: '1460323737035677698' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `tag` | `string` | No | Optional caller-defined tag. |
+| `webhook_id` | `string` | No | Webhook to deliver the subscription events to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscription?: {
+    created_at?: string | null,
+    event_type?: string | null,
+    expires_at?: string | null,
+    filter?: {
+      direction?: string | null,
+      keyword?: string | null,
+      qualifiers?: {
+      } | null,
+      user_id?: string | null
+    } | null,
+    subscription_id?: string | null,
+    tag?: string | null,
+    updated_at?: string | null,
+    webhook_id?: string | null
+  } | null,
+  total_subscriptions?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

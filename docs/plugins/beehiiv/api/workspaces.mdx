@@ -1,0 +1,163 @@
+---
+title: "beehiiv API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "beehiiv API reference for Workspaces: 3 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPermissions
+
+`workspaces.getPermissions`
+
+Get workspace permissions &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: identify:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.workspaces.getPermissions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, string[]> \| null` | No | A map of OAuth resources to the permission actions granted for each. Keys are resource names (e.g. `posts`, `segments`) and values are arrays of granted actions (`read` and/or `write`). API keys receive all granular OAuth scopes. OAuth tokens receive only the scopes they were authorized for. `posts` write access is only included when the Send API feature is enabled for the workspace; if the token has `posts:write` but Send API is disabled, `posts` is returned as `["read"]`. |
+
+
+
+---
+
+## identify
+
+`workspaces.identify`
+
+Identify workspace &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: identify:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.workspaces.identify({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  owner_email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublicationsBySubscriptionEmail
+
+`workspaces.listPublicationsBySubscriptionEmail`
+
+Get publications by subscription email &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: publications:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.workspaces.listPublicationsBySubscriptionEmail({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address to search for subscriptions |
+| `expand` | `((subscription \| publication \| subscription_custom_fields)[] \| null)[]` | No | Optionally expand the results by adding additional information. &lt;br&gt;`subscription` - Returns the full Subscription object for the email address in each publication. &lt;br&gt;`publication` - Returns the full Publication object instead of just ID and name. &lt;br&gt;`subscription_custom_fields` - Returns custom field values nested within the subscription object. (Returns the subscription object regardless of whether `subscription` is requested.) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  publication_id?: string | null,
+  publication_name?: string | null,
+  subscription_id?: string | null,
+  status?: string | null,
+  publication?: {
+    id?: string | null,
+    name?: string | null,
+    organization_name?: string | null,
+    referral_program_enabled?: boolean | null,
+    created?: number | null,
+    stats?: {
+      active_subscriptions?: number | boolean | null | null,
+      active_premium_subscriptions?: number | boolean | null | null,
+      active_free_subscriptions?: number | boolean | null | null,
+      average_open_rate?: number | boolean | null | null,
+      average_click_rate?: number | boolean | null | null,
+      total_sent?: number | boolean | null | null,
+      total_unique_opened?: number | boolean | null | null,
+      total_clicked?: number | boolean | null | null
+    } | null | null
+  } | null | null,
+  subscription?: {
+    id?: string | null,
+    email?: string | null,
+    status?: string | null,
+    created?: number | null,
+    subscription_tier?: string | null,
+    subscription_premium_tier_names?: string[] | null,
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_channel?: string | null,
+    utm_campaign?: string | null,
+    utm_term?: string | null,
+    utm_content?: string | null,
+    referring_site?: string | null,
+    referral_code?: string | null,
+    subscription_premium_tiers?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null
+    }[] | null | null,
+    custom_fields?: {
+      name?: string | null | null,
+      kind?: string | null | null,
+      value?: string | number | boolean | string[] | null | null
+    }[] | null | null,
+    tags?: string[] | null | null,
+    stats?: {
+      emails_received?: number | null | null,
+      open_rate?: number | null | null,
+      click_through_rate?: number | null | null
+    } | null | null,
+    newsletter_list_ids?: string[] | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

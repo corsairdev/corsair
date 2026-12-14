@@ -1,0 +1,801 @@
+---
+title: "Orshot API: Approval Items"
+sidebarTitle: "Approval Items"
+description: "Orshot API reference for Approval Items: 8 `orshot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Orshot API reference](/plugins/orshot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`approvalItems.add`
+
+Puts a template into an approval flow at its entry stage (or the stage you name).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalItems.add({
+	flow: 'brand-and-legal',
+	body: { templateId: 101 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  templateId: number,
+  stage?: string,
+  comment?: string,
+  reviewedVersion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: {
+    id?: number | null,
+    flow?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null
+    } | null,
+    stage?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      category?: string | null,
+      color?: any | null
+    } | null,
+    template?: {
+      id?: number | null,
+      name?: string | null,
+      thumbnailUrl?: string | null,
+      currentVersion?: string | null,
+      folderId?: any | null,
+      tags?: any[] | null
+    } | null,
+    reviewRound?: number | null,
+    revision?: number | null,
+    approvals?: any | null,
+    changesRequested?: any | null,
+    commentCount?: number | null,
+    canRender?: {
+      image?: boolean | null,
+      pdf?: boolean | null,
+      video?: boolean | null
+    } | null,
+    heldBack?: any | null,
+    dueAt?: any | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkAdd
+
+`approvalItems.bulkAdd`
+
+Adds up to 200 templates to an approval flow in one call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalItems.bulkAdd({
+	flow: 'brand-and-legal',
+	body: {
+		templateIds: [102, 103],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  templateIds: number[],
+  stage?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: number | null,
+    flow?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null
+    } | null,
+    stage?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      category?: string | null,
+      color?: any | null
+    } | null,
+    template?: {
+      id?: number | null,
+      name?: string | null,
+      thumbnailUrl?: string | null,
+      currentVersion?: string | null,
+      folderId?: any | null,
+      tags?: any[] | null
+    } | null,
+    reviewRound?: number | null,
+    revision?: number | null,
+    approvals?: any | null,
+    changesRequested?: any | null,
+    commentCount?: number | null,
+    canRender?: {
+      image?: boolean | null,
+      pdf?: boolean | null,
+      video?: boolean | null
+    } | null,
+    heldBack?: any | null,
+    dueAt?: any | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  skipped?: any[] | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkMove
+
+`approvalItems.bulkMove`
+
+Moves up to 200 templates to one stage, with the same comment rules as a single move.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalItems.bulkMove({
+	flow: 'brand-and-legal',
+	body: {
+		items: [{ item: 2, revision: 1 }, { item: 3, revision: 1 }],
+		toStage: 'brand-review',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    item?: number,
+    revision?: number
+  }[],
+  toStage: string,
+  comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: number | null,
+    flow?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null
+    } | null,
+    stage?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      category?: string | null,
+      color?: any | null
+    } | null,
+    template?: {
+      id?: number | null,
+      name?: string | null,
+      thumbnailUrl?: string | null,
+      currentVersion?: string | null,
+      folderId?: any | null,
+      tags?: any[] | null
+    } | null,
+    reviewRound?: number | null,
+    revision?: number | null,
+    approvals?: {
+      mode?: string | null,
+      required?: number | null,
+      approvedBy?: any[] | null,
+      changesRequestedBy?: any[] | null,
+      submitter?: {
+        id?: any | null
+      } | null
+    } | null,
+    changesRequested?: any | null,
+    commentCount?: number | null,
+    canRender?: {
+      image?: boolean | null,
+      pdf?: boolean | null,
+      video?: boolean | null
+    } | null,
+    heldBack?: any | null,
+    dueAt?: any | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  failed?: any[] | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## finishEdit
+
+`approvalItems.finishEdit`
+
+Ends an edit started with start editing an approved template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalItems.finishEdit({
+	flow: 'brand-and-legal',
+	item: 1,
+	body: { action: 'approve', reviewedVersion: '5b8e2f7a-3c1d-4e9b-a6f0-7d2c8e1b4a93' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `item` | `number` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: string,
+  reviewedVersion?: string,
+  revision?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: {
+    id?: number | null,
+    flow?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null
+    } | null,
+    stage?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      category?: string | null,
+      color?: any | null
+    } | null,
+    template?: {
+      id?: number | null,
+      name?: string | null,
+      thumbnailUrl?: string | null,
+      currentVersion?: string | null,
+      folderId?: any | null,
+      tags?: any[] | null
+    } | null,
+    reviewRound?: number | null,
+    revision?: number | null,
+    approvals?: any | null,
+    changesRequested?: any | null,
+    commentCount?: number | null,
+    canRender?: {
+      image?: boolean | null,
+      pdf?: boolean | null,
+      video?: boolean | null
+    } | null,
+    heldBack?: any | null,
+    dueAt?: any | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`approvalItems.list`
+
+Lists templates in an approval flow, one board column at a time when stage is given (50 per page, follow nextCursor).
+
+**Risk:** `read`
+
+```ts
+await corsair.orshot.api.approvalItems.list({ flow: 'brand-and-legal', stage: 'draft', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `stage` | `string` | No | — |
+| `q` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    id?: number | null,
+    flow?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null
+    } | null,
+    stage?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      category?: string | null,
+      color?: any | null
+    } | null,
+    template?: {
+      id?: number | null,
+      name?: string | null,
+      thumbnailUrl?: string | null,
+      currentVersion?: string | null,
+      folderId?: any | null,
+      tags?: any[] | null
+    } | null,
+    reviewRound?: number | null,
+    revision?: number | null,
+    approvals?: any | null,
+    changesRequested?: any | null,
+    commentCount?: number | null,
+    canRender?: {
+      image?: boolean | null,
+      pdf?: boolean | null,
+      video?: boolean | null
+    } | null,
+    heldBack?: any | null,
+    dueAt?: any | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  nextCursor?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## move
+
+`approvalItems.move`
+
+Moves a template to another stage, for example "Submit for review" into a review stage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalItems.move({
+	flow: 'brand-and-legal',
+	item: 1,
+	body: { toStage: 'brand-review', revision: 1, comment: 'Ready for brand review' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `item` | `number` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  toStage: string,
+  revision: number,
+  comment?: string,
+  after?: number,
+  reviewedVersion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: {
+    id?: number | null,
+    flow?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null
+    } | null,
+    stage?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      category?: string | null,
+      color?: any | null
+    } | null,
+    template?: {
+      id?: number | null,
+      name?: string | null,
+      thumbnailUrl?: string | null,
+      currentVersion?: string | null,
+      folderId?: any | null,
+      tags?: any[] | null
+    } | null,
+    reviewRound?: number | null,
+    revision?: number | null,
+    approvals?: {
+      mode?: string | null,
+      required?: number | null,
+      approvedBy?: any[] | null,
+      changesRequestedBy?: any[] | null,
+      submitter?: {
+        id?: string | null
+      } | null
+    } | null,
+    changesRequested?: any | null,
+    commentCount?: number | null,
+    canRender?: {
+      image?: boolean | null,
+      pdf?: boolean | null,
+      video?: boolean | null
+    } | null,
+    heldBack?: any | null,
+    dueAt?: any | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`approvalItems.remove`
+
+Takes a template out of an approval flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalItems.remove({
+	flow: 'brand-and-legal',
+	item: 2,
+	body: { reason: 'Replaced by a new design', confirm: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `item` | `number` | Yes | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: string,
+  confirm: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  removed?: boolean | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startEdit
+
+`approvalItems.startEdit`
+
+Starts editing a template that is ready for automation, once the person picks what happens after the edit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orshot.api.approvalItems.startEdit({
+	flow: 'brand-and-legal',
+	item: 1,
+	body: { mode: 'keep' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow` | `string` | Yes | — |
+| `item` | `number` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `X-Orshot-User-Id` | `string` | No | — |
+| `X-Session-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode: string,
+  revision?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item?: {
+    id?: number | null,
+    flow?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null
+    } | null,
+    stage?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      category?: string | null,
+      color?: any | null
+    } | null,
+    template?: {
+      id?: number | null,
+      name?: string | null,
+      thumbnailUrl?: string | null,
+      currentVersion?: string | null,
+      folderId?: any | null,
+      tags?: any[] | null
+    } | null,
+    reviewRound?: number | null,
+    revision?: number | null,
+    approvals?: any | null,
+    changesRequested?: any | null,
+    commentCount?: number | null,
+    canRender?: {
+      image?: boolean | null,
+      pdf?: boolean | null,
+      video?: boolean | null
+    } | null,
+    heldBack?: any | null,
+    editSession?: {
+      mode?: string | null,
+      startedAt?: string | null,
+      by?: {
+        id?: string | null,
+        name?: string | null,
+        role?: string | null
+      } | null
+    } | null,
+    dueAt?: any | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  warnings?: any[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

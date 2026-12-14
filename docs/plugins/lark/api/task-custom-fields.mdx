@@ -1,0 +1,687 @@
+---
+title: "Lark API: Task Custom Fields"
+sidebarTitle: "Task Custom Fields"
+description: "Lark API reference for Task Custom Fields: 8 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToResource
+
+`taskCustomFields.addToResource`
+
+Add Custom Field To Resource. Scopes (any one): `task:custom_field:write`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.taskCustomFields.addToResource({ custom_field_guid: '0110a4bd-f24b-4a93-8c1a-1732b94f9593', resource_type: 'tasklist', resource_id: '0110a4bd-f24b-4a93-8c1a-1732b94f9593' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_guid` | `string` | Yes | custom field GUID, which can be created byCreate Custom Field, or queried byList Custom Field. |
+| `resource_type` | `string` | Yes | The resource type to add custom fields to a resource. Currently only tasklist is supported |
+| `resource_id` | `string` | Yes | The resource id to add a custom field to, currently only tasklist_guid |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`taskCustomFields.create`
+
+Create Custom Field. Scopes (any one): `task:custom_field:write`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.taskCustomFields.create({
+	resource_type: 'Tasklist',
+	resource_id: 'ec5ed63d-a4a9-44de-a935-7ba243471c0a',
+	name: 'priority',
+	type: 'number',
+	number_setting: {
+		format: 'normal',
+		custom_symbol: 'custom symbol',
+		custom_symbol_position: 'left',
+		separator: 'thousand',
+		decimal_count: 2,
+	},
+	member_setting: { multi: true },
+	datetime_setting: { format: 'yyyy/mm/dd' },
+	single_select_setting: {
+		options: [{ name: 'high', color_index: 1, is_hidden: false }],
+	},
+	multi_select_setting: {
+		options: [{ name: 'high', color_index: 1, is_hidden: false }],
+	},
+	text_setting: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `resource_type` | `string` | Yes | Customize the resource type to which the field belongs, support "tasklist" |
+| `resource_id` | `string` | Yes | The resource ID to which the custom field belongs, the GUID of the list must be filled in when the resource_type is "tasklist". |
+| `name` | `string` | Yes | Field name, up to 50 characters. |
+| `type` | `number \| datetime \| member \| single_select \| multi_select \| text` | Yes | custom field type Values: `number`: number; `datetime`: datetime; `member`: member; `single_select`: single select; `multi_select`: multiple select; `text`: text |
+| `number_setting` | `object` | No | number field setting |
+| `member_setting` | `object` | No | member field setting |
+| `datetime_setting` | `object` | No | datetime setting |
+| `single_select_setting` | `object` | No | single select setting |
+| `multi_select_setting` | `object` | No | multiple select setting |
+| `text_setting` | `object` | No | text field setting |
+
+<AccordionGroup>
+<Accordion title="number_setting full type">
+
+```text
+{
+  format?: normal | percentage | cny | usd | custom,
+  custom_symbol?: string,
+  custom_symbol_position?: left | right,
+  separator?: none | thousand,
+  decimal_count?: number
+}
+```
+</Accordion>
+
+<Accordion title="member_setting full type">
+
+```text
+{
+  multi?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="datetime_setting full type">
+
+```text
+{
+  format?: string
+}
+```
+</Accordion>
+
+<Accordion title="single_select_setting full type">
+
+```text
+{
+  options?: {
+    name: string,
+    color_index?: number,
+    is_hidden?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="multi_select_setting full type">
+
+```text
+{
+  options?: {
+    name: string,
+    color_index?: number,
+    is_hidden?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="text_setting full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field` | `object \| null` | No | Created custom fields |
+
+<AccordionGroup>
+<Accordion title="custom_field full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  number_setting?: {
+    format?: string | null,
+    custom_symbol?: string | null,
+    custom_symbol_position?: string | null,
+    separator?: string | null,
+    decimal_count?: number | null
+  } | null,
+  member_setting?: {
+    multi?: boolean | null
+  } | null,
+  datetime_setting?: {
+    format?: string | null
+  } | null,
+  single_select_setting?: {
+    options?: {
+      guid?: string | null,
+      name?: string | null,
+      color_index?: number | null,
+      is_hidden?: boolean | null
+    }[] | null
+  } | null,
+  multi_select_setting?: {
+    options?: {
+      guid?: string | null,
+      name?: string | null,
+      color_index?: number | null,
+      is_hidden?: boolean | null
+    }[] | null
+  } | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  text_setting?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOption
+
+`taskCustomFields.createOption`
+
+Create Custom Field Option. Scopes (any one): `task:tasklist:read`, `task:tasklist:write`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.taskCustomFields.createOption({
+	custom_field_guid: 'b13adf3c-cad6-4e02-8929-550c112b5633',
+	name: 'high',
+	color_index: 10,
+	insert_before: '2bd905f8-ef38-408b-aa1f-2b2ad33b2913',
+	insert_after: 'b13adf3c-cad6-4e02-8929-550c112b5633',
+	is_hidden: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_guid` | `string` | Yes | custom field GUID to create option |
+| `name` | `string` | Yes | option name, up to 50 characters. |
+| `color_index` | `number` | No | Color index value, supports a number from 0 to 54. If not filled in, one will be randomly selected. |
+| `insert_before` | `string` | No | option_guid to put before an option |
+| `insert_after` | `string` | No | option_guid to put after an option |
+| `is_hidden` | `boolean` | No | Whether to hide |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `option` | `object \| null` | No | created options |
+
+<AccordionGroup>
+<Accordion title="option full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  color_index?: number | null,
+  is_hidden?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`taskCustomFields.get`
+
+Get Custom Field. Scopes (any one): `task:custom_field:read`, `task:custom_field:write`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.taskCustomFields.get({ custom_field_guid: '5ffbe0ca-6600-41e0-a634-2b38cbcf13b8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `custom_field_guid` | `string` | Yes | custom field GUID, which can be created byCreate Custom Field, or queried byList Custom Field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field` | `object \| null` | No | Get custom field data |
+
+<AccordionGroup>
+<Accordion title="custom_field full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  number_setting?: {
+    format?: string | null,
+    custom_symbol?: string | null,
+    custom_symbol_position?: string | null,
+    separator?: string | null,
+    decimal_count?: number | null
+  } | null,
+  member_setting?: {
+    multi?: boolean | null
+  } | null,
+  datetime_setting?: {
+    format?: string | null
+  } | null,
+  single_select_setting?: {
+    options?: {
+      guid?: string | null,
+      name?: string | null,
+      color_index?: number | null,
+      is_hidden?: boolean | null
+    }[] | null
+  } | null,
+  multi_select_setting?: {
+    options?: {
+      guid?: string | null,
+      name?: string | null,
+      color_index?: number | null,
+      is_hidden?: boolean | null
+    }[] | null
+  } | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  text_setting?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskCustomFields.list`
+
+List Custom Field. Scopes (any one): `task:custom_field:read`, `task:custom_field:write`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.taskCustomFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | paging size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `resource_type` | `string` | No | Resource types, such as provide custom fields that indicate that only specific resources are queried. Currently only "tasklist" is supported. |
+| `resource_id` | `string` | No | To query the attribution resource_id of a custom field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of custom fields returned |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  number_setting?: {
+    format?: string | null,
+    custom_symbol?: string | null,
+    custom_symbol_position?: string | null,
+    separator?: string | null,
+    decimal_count?: number | null
+  } | null,
+  member_setting?: {
+    multi?: boolean | null
+  } | null,
+  datetime_setting?: {
+    format?: string | null
+  } | null,
+  single_select_setting?: {
+    options?: {
+      guid?: string | null,
+      name?: string | null,
+      color_index?: number | null,
+      is_hidden?: boolean | null
+    }[] | null
+  } | null,
+  multi_select_setting?: {
+    options?: {
+      guid?: string | null,
+      name?: string | null,
+      color_index?: number | null,
+      is_hidden?: boolean | null
+    }[] | null
+  } | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  text_setting?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromResource
+
+`taskCustomFields.removeFromResource`
+
+Remove Custom Field From Resource. Scopes (any one): `task:custom_field:write`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.taskCustomFields.removeFromResource({ custom_field_guid: '0110a4bd-f24b-4a93-8c1a-1732b94f9593', resource_type: 'tasklist', resource_id: '0110a4bd-f24b-4a93-8c1a-1732b94f9593' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_guid` | `string` | Yes | custom field GUID, which can be created byCreate Custom Field, or queried byList Custom Field. |
+| `resource_type` | `string` | Yes | The resource type to remove a custom field from a resource, currently only 'tasklist' is supported. |
+| `resource_id` | `string` | Yes | To remove the resource id of a custom field from a resource, when "tasklist" is resource_type, fill in the tasklist GUID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`taskCustomFields.update`
+
+Patch Custom Field. Scopes (any one): `task:custom_field:write`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.taskCustomFields.update({
+	custom_field_guid: '5ffbe0ca-6600-41e0-a634-2b38cbcf13b8',
+	custom_field: {
+		name: 'priority',
+		number_setting: {
+			format: 'normal',
+			custom_symbol: '€',
+			custom_symbol_position: 'left',
+			separator: 'thousand',
+			decimal_count: 2,
+		},
+		member_setting: { multi: true },
+		datetime_setting: { format: 'yyyy/mm/dd' },
+		single_select_setting: {
+			options: [{ guid: '4216f79b-3fda-4dc6-a0c4-a16022e47152', name: 'high', color_index: 1 }],
+		},
+		multi_select_setting: {
+			options: [{ guid: '4216f79b-3fda-4dc6-a0c4-a16022e47152', name: 'high', color_index: 1 }],
+		},
+		text_setting: {},
+	},
+	update_fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `custom_field_guid` | `string` | Yes | custom field GUID, which can be created byCreate Custom Field, or queried byList Custom Field. |
+| `custom_field` | `object` | No | custom field data to update |
+| `update_fields` | `string[]` | No | The custom field type to modify supports: * `name`: custom field name. * `number_setting`: number setting (if and only if the custom field type to update is numeric) * `member_setting`: people type setting (if and only if the custom field type to update is member) * `datetime_setting`: Date type setting (if and only if the custom field type to update is date) * `single_select_setting`: single select setting (if and only if the custom field type to update is single_select) * `multi_select_setting`: multi select type setting (if and only if the custom field type to be updated is multi_select) * `text_setting`: text type setting (currently nothing can be set) |
+
+<AccordionGroup>
+<Accordion title="custom_field full type">
+
+```text
+{
+  name?: string,
+  number_setting?: {
+    format?: normal | percentage | cny | usd | custom,
+    custom_symbol?: string,
+    custom_symbol_position?: left | right,
+    separator?: none | thousand,
+    decimal_count?: number
+  },
+  member_setting?: {
+    multi?: boolean
+  },
+  datetime_setting?: {
+    format?: string
+  },
+  single_select_setting?: {
+    options?: {
+      guid?: string,
+      name?: string,
+      color_index?: number
+    }[]
+  },
+  multi_select_setting?: {
+    options?: {
+      guid?: string,
+      name?: string,
+      color_index?: number
+    }[]
+  },
+  text_setting?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field` | `object \| null` | No | updated custom field settings |
+
+<AccordionGroup>
+<Accordion title="custom_field full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  type?: string | null,
+  number_setting?: {
+    format?: string | null,
+    custom_symbol?: string | null,
+    custom_symbol_position?: string | null,
+    separator?: string | null,
+    decimal_count?: number | null
+  } | null,
+  member_setting?: {
+    multi?: boolean | null
+  } | null,
+  datetime_setting?: {
+    format?: string | null
+  } | null,
+  single_select_setting?: {
+    options?: {
+      guid?: string | null,
+      name?: string | null,
+      color_index?: number | null,
+      is_hidden?: boolean | null
+    }[] | null
+  } | null,
+  multi_select_setting?: {
+    options?: {
+      guid?: string | null,
+      name?: string | null,
+      color_index?: number | null,
+      is_hidden?: boolean | null
+    }[] | null
+  } | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  text_setting?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOption
+
+`taskCustomFields.updateOption`
+
+Patch Custom Field Option. Scopes (any one): `task:tasklist:write`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.taskCustomFields.updateOption({
+	custom_field_guid: 'b13adf3c-cad6-4e02-8929-550c112b5633',
+	option_guid: 'b13adf3c-cad6-4e02-8929-550c112b5633',
+	option: {
+		name: 'high',
+		color_index: 10,
+		insert_before: '2bd905f8-ef38-408b-aa1f-2b2ad33b2913',
+		insert_after: 'b13adf3c-cad6-4e02-8929-550c112b5633',
+		is_hidden: false,
+	},
+	update_fields: ['name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_guid` | `string` | Yes | custom field GUID whose option is to update |
+| `option_guid` | `string` | Yes | option GUID to be udpate |
+| `option` | `object` | No | The option data to update |
+| `update_fields` | `string[]` | No | Field name to update, support * 'name': option name * 'color_index': color index value of option * 'is_hidden': whether to hide from the interface * 'insert_before': put the current option before an option in the same field. * 'insert_after': put the current option after an option in the same field. |
+
+<AccordionGroup>
+<Accordion title="option full type">
+
+```text
+{
+  name?: string,
+  color_index?: number,
+  insert_before?: string,
+  insert_after?: string,
+  is_hidden?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `option` | `object \| null` | No | Updated option data |
+
+<AccordionGroup>
+<Accordion title="option full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  color_index?: number | null,
+  is_hidden?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

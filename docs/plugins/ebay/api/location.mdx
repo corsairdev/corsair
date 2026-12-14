@@ -1,0 +1,576 @@
+---
+title: "eBay API: Location"
+sidebarTitle: "Location"
+description: "eBay API reference for Location: 7 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`location.create`
+
+location.create. eBay POST /sell/inventory/v1/location/&#123;merchantLocationKey&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.location.create({ merchantLocationKey: 'northwind-merchantlocationkey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantLocationKey` | `string` | Yes | This path parameter specifies the unique, seller-defined key (ID) for an inventory location.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 36 |
+| `location` | `object` | No | This type is used by the &lt;b&gt;createInventoryLocation&lt;/b&gt; call to provide an full or partial address of an inventory location. |
+| `locationAdditionalInformation` | `string` | No | This text field is used by the merchant to provide additional information about an inventory location. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 256 |
+| `locationInstructions` | `string` | No | This text field is generally used by the merchant to provide special pickup instructions for a store inventory location. Although this field is optional, it is recommended that merchants provide this field to create a pleasant and easy pickup experience for In-Store Pickup and Click and Collect orders. If this field is not included in the call request payload, eBay will use the default pickup instructions contained in the merchant's profile (if available). |
+| `locationTypes` | `string[]` | No | This container is used to define the function of the inventory location. Typically, an inventory location will serve as a store, warehouse, or fulfillment center, but in some cases, an inventory location may be more than one type.&lt;br&gt;&lt;br&gt;For In-Store Pickup inventory, set &lt;b&gt;StoreTypeEnum&lt;/b&gt; to &lt;code&gt;STORE&lt;/code&gt;.&lt;br&gt;&lt;br&gt;To utilize the Multi-warehouse program, set &lt;b&gt;StoreTypeEnum&lt;/b&gt; to &lt;code&gt;FULFILLMENT_CENTER&lt;/code&gt;.&lt;br&gt;&lt;br&gt;If this container is omitted, the location type of the inventory location will default to &lt;code&gt;WAREHOUSE&lt;/code&gt;. See &lt;a href="/api-docs/sell/inventory/types/api:StoreTypeEnum"&gt;StoreTypeEnum&lt;/a&gt; for the supported values.&lt;br&gt;&lt;br&gt;&lt;b&gt;Default&lt;/b&gt;: &lt;code&gt;WAREHOUSE&lt;/code&gt; |
+| `locationWebUrl` | `string` | No | This text field is used by the merchant to provide the Website address (URL) associated with the inventory location. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 512 |
+| `merchantLocationStatus` | `string` | No | This field is used to indicate whether the inventory location will be enabled (inventory can be loaded to location) or disabled (inventory can not be loaded to location). If this field is omitted, a successful &lt;strong&gt;createInventoryLocation&lt;/strong&gt; call will automatically enable the location. A merchant may want to create a new location but leave it as disabled if the location is not yet ready for active inventory. Once the location is ready, the merchant can use the &lt;strong&gt;enableInventoryLocation&lt;/strong&gt; call to enable a location that is in a disabled state.&lt;br&gt;&lt;br&gt;See &lt;a href="/api-docs/sell/inventory/types/api:StatusEnum"&gt;StatusEnum&lt;/a&gt; for the supported values. &lt;br&gt;&lt;br&gt;&lt;b&gt;Default&lt;/b&gt;: ENABLED For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/inventory/types/api:StatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string` | No | The seller-defined name of the inventory location. This name should be a human-friendly name as it will be displayed in In-Store Pickup and Click and Collect listings. A name is not required for warehouse locations. For store locations, this field is not immediately required, but will be required before an offer enabled with the In-Store Pickup or Click and Collect capability can be published. So, if the seller omits this field in a &lt;strong&gt;createInventoryLocation&lt;/strong&gt; call, it becomes required for an &lt;strong&gt;updateInventoryLocation&lt;/strong&gt; call.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 1000 |
+| `operatingHours` | `object[]` | No | This container is used to express the regular operating hours for a store location during each day of the week. A &lt;strong&gt;dayOfWeekEnum&lt;/strong&gt; field and an &lt;strong&gt;intervals&lt;/strong&gt; container will be needed for each day of the week that the store location is open.&lt;br&gt;&lt;br&gt;Although not technically required, this container is highly recommended to be used to specify operating hours for a store location. |
+| `phone` | `string` | No | This field is used to specify the phone number for an inventory location.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 36 |
+| `specialHours` | `object[]` | No | This container is used to express the special operating hours for a store inventory location on a specific date, such as a holiday. The special hours specified for the specific date will override the normal operating hours for that particular day of the week. |
+| `timeZoneId` | `string` | No | This field specifies the time zone of the inventory location being created. This value should be in Olson format (for example &lt;code&gt;America/Vancouver&lt;/code&gt;). For supported values, see &lt;a href="https://howtodoinjava.com/java/date-time/supported-zone-ids-offsets/#3-java-supported-zone-ids-and-offsets" target="_blank"&gt;Java Supported Zone Ids and Offsets&lt;/a&gt;.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If specified, this time zone will be used for all hour related fields. If this field is not specified for a fulfillment center location, the time zone will be calculated from the provided address fields.&lt;/span&gt; |
+| `fulfillmentCenterSpecifications` | `object` | No | This type is used to provide shipping specification details, such as the weekly cut-off schedule for order handling and cut-off override(s), for a fulfillment center location. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  address?: {
+    addressLine1?: string,
+    addressLine2?: string,
+    city?: string,
+    country?: string,
+    county?: string,
+    postalCode?: string,
+    stateOrProvince?: string
+  },
+  geoCoordinates?: {
+    latitude?: number,
+    longitude?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="operatingHours full type">
+
+```text
+{
+  dayOfWeekEnum?: string,
+  intervals?: {
+    close?: string,
+    open?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="specialHours full type">
+
+```text
+{
+  date?: string,
+  intervals?: {
+    close?: string,
+    open?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="fulfillmentCenterSpecifications full type">
+
+```text
+{
+  sameDayShippingCutOffTimes?: {
+    overrides?: {
+      cutOffTime?: string,
+      endDate?: string,
+      startDate?: string
+    }[],
+    weeklySchedule?: {
+      cutOffTime?: string,
+      dayOfWeekEnum?: string[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`location.delete`
+
+location.delete. eBay DELETE /sell/inventory/v1/location/&#123;merchantLocationKey&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.location.delete({ merchantLocationKey: 'northwind-merchantlocationkey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantLocationKey` | `string` | Yes | This path parameter specifies the unique merchant-defined key (ID) for the inventory location that is to be deleted.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/location/methods/getInventoryLocations"&gt;getInventoryLocations&lt;/a&gt; method to retrieve merchant location keys.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 36 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disableInventoryLocation
+
+`location.disableInventoryLocation`
+
+location.disableInventoryLocation. eBay POST /sell/inventory/v1/location/&#123;merchantLocationKey&#125;/disable.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.location.disableInventoryLocation({ merchantLocationKey: 'northwind-merchantlocationkey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantLocationKey` | `string` | Yes | This path parameter specifies the unique merchant-defined key (ID) for an inventory location that is to be disabled. &lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/location/methods/getInventoryLocations"&gt;getInventoryLocations&lt;/a&gt; method to retrieve merchant location keys.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 36 |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## enableInventoryLocation
+
+`location.enableInventoryLocation`
+
+location.enableInventoryLocation. eBay POST /sell/inventory/v1/location/&#123;merchantLocationKey&#125;/enable.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.location.enableInventoryLocation({ merchantLocationKey: 'northwind-merchantlocationkey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantLocationKey` | `string` | Yes | This path parameter specifies unique merchant-defined key (ID) for a &lt;code&gt;disabled&lt;/code&gt; inventory location that is to be enabled.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/location/methods/getInventoryLocations"&gt;getInventoryLocations&lt;/a&gt; method to retrieve merchant location keys.&lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 36 |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`location.get`
+
+location.get. eBay GET /sell/inventory/v1/location/&#123;merchantLocationKey&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.location.get({ merchantLocationKey: 'northwind-merchantlocationkey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantLocationKey` | `string` | Yes | This path parameter specifies the unique merchant-defined key (ID) for an inventory location that is being retrieved. &lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/location/methods/getInventoryLocations"&gt;getInventoryLocations&lt;/a&gt; method to retrieve merchant location keys. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 36 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object \| null` | No | A complex type that is used to provide the physical address of a location, and it geo-coordinates. |
+| `locationAdditionalInformation` | `string \| null` | No | This text field provides additional information about an inventory location. This field is returned if it is set for the location. |
+| `locationInstructions` | `string \| null` | No | This text field is used by the merchant to provide special pickup instructions for the store location. This field can help create a pleasant and easy pickup experience for In-Store Pickup and Click and Collect orders. If this field was not set up through a &lt;strong&gt;createInventoryLocation&lt;/strong&gt; or a &lt;strong&gt;updateInventoryLocation&lt;/strong&gt; call, eBay will use the default pickup instructions contained in the merchant's profile. |
+| `locationTypes` | `string[] \| null` | No | This container defines the function of the inventory location. Typically, a location will serve as a store, warehouse, or fulfillment center, but in some cases, an inventory location may be more than one type. |
+| `locationWebUrl` | `string \| null` | No | This text field shows the Website address (URL) associated with the inventory location. This field is returned if defined for the location. |
+| `merchantLocationKey` | `string \| null` | No | The unique identifier of the inventory location. This identifier is set up by the merchant when the location is first created with the &lt;strong&gt;createInventoryLocation&lt;/strong&gt; call. |
+| `merchantLocationStatus` | `string \| null` | No | This field indicates whether the inventory location is enabled (inventory can be loaded to location) or disabled (inventory can not be loaded to location). The merchant can use the &lt;strong&gt;enableInventoryLocation&lt;/strong&gt; call to enable a location in disabled status, or the &lt;strong&gt;disableInventoryLocation&lt;/strong&gt; call to disable a location in enabled status. For implementation help, refer to &lt;a href='https://developer.ebay.com/api-docs/sell/inventory/types/api:StatusEnum'&gt;eBay API documentation&lt;/a&gt; |
+| `name` | `string \| null` | No | The name of the inventory location. This name should be a human-friendly name as it will be displayed in In-Store Pickup and Click and Collect listings. For store inventory locations, this field is not required for the &lt;strong&gt;createInventoryLocation&lt;/strong&gt; call, but a store inventory location must have a defined &lt;strong&gt;name&lt;/strong&gt; value before an In-Store Pickup and Click and Collect enabled offer is published. So, if the seller omits this field in the &lt;strong&gt;createInventoryLocation&lt;/strong&gt; call, it will have to be added later through a &lt;strong&gt;updateInventoryLocation&lt;/strong&gt; call. |
+| `operatingHours` | `object[] \| null` | No | This container shows the regular operating hours for a store location during the days of the week. A &lt;strong&gt;dayOfWeekEnum&lt;/strong&gt; field and an &lt;strong&gt;intervals&lt;/strong&gt; container is shown for each day of the week that the location is open. |
+| `phone` | `string \| null` | No | The phone number for an inventory location. This field will typically only be returned for store locations. |
+| `specialHours` | `object[] \| null` | No | This container shows the special operating hours for a store or fulfillment center location on a specific date or dates. |
+| `timeZoneId` | `string \| null` | No | This field specifies the time zone of the inventory location being created. This value should be in Olson format (for example &lt;code&gt;America/Vancouver&lt;/code&gt;). For supported values, see &lt;a href="https://howtodoinjava.com/java/date-time/supported-zone-ids-offsets/#3-java-supported-zone-ids-and-offsets" target="_blank"&gt;Java Supported Zone Ids and Offsets&lt;/a&gt;. |
+| `fulfillmentCenterSpecifications` | `object \| null` | No | This type is used to provide shipping specification details, such as the weekly cut-off schedule for order handling and cut-off override(s), for a fulfillment center location. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    country?: string | null,
+    county?: string | null,
+    postalCode?: string | null,
+    stateOrProvince?: string | null
+  } | null,
+  geoCoordinates?: {
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  locationId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operatingHours full type">
+
+```text
+{
+  dayOfWeekEnum?: string | null,
+  intervals?: {
+    close?: string | null,
+    open?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="specialHours full type">
+
+```text
+{
+  date?: string | null,
+  intervals?: {
+    close?: string | null,
+    open?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fulfillmentCenterSpecifications full type">
+
+```text
+{
+  sameDayShippingCutOffTimes?: {
+    overrides?: {
+      cutOffTime?: string | null,
+      endDate?: string | null,
+      startDate?: string | null
+    }[] | null,
+    weeklySchedule?: {
+      cutOffTime?: string | null,
+      dayOfWeekEnum?: string[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`location.list`
+
+location.list. eBay GET /sell/inventory/v1/location.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.location.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | The value passed in this query parameter sets the maximum number of records to return per page of data. Although this field is a string, the value passed in this field should be a positive integer value. If this query parameter is not set, up to 100 records will be returned on each page of results. &lt;br&gt;&lt;br&gt; &lt;strong&gt;Min&lt;/strong&gt;: 1 |
+| `offset` | `string` | No | Specifies the number of locations to skip in the result set before returning the first location in the paginated response. &lt;p&gt;Combine &lt;b&gt;offset&lt;/b&gt; with the &lt;b&gt;limit&lt;/b&gt; query parameter to control the items returned in the response. For example, if you supply an &lt;b&gt;offset&lt;/b&gt; of &lt;code&gt;0&lt;/code&gt; and a &lt;b&gt;limit&lt;/b&gt; of &lt;code&gt;10&lt;/code&gt;, the first page of the response contains the first 10 items from the complete list of items retrieved by the call. If &lt;b&gt;offset&lt;/b&gt; is &lt;code&gt;10&lt;/code&gt; and &lt;b&gt;limit&lt;/b&gt; is &lt;code&gt;20&lt;/code&gt;, the first page of the response contains items 11-30 from the complete result set.&lt;/p&gt; &lt;p&gt;&lt;b&gt;Default:&lt;/b&gt; 0&lt;/p&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | The URI of the current page of results from the result set. |
+| `limit` | `number \| null` | No | The number of items returned on a single page from the result set. |
+| `next` | `string \| null` | No | The URI for the following page of results. This value is returned only if there is an additional page of results to display from the result set. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 2048 |
+| `offset` | `number \| null` | No | The number of results skipped in the result set before listing the first returned result. This value is set in the request with the &lt;b&gt;offset&lt;/b&gt; query parameter. &lt;p class="tablenote"&gt;&lt;strong&gt;Note: &lt;/strong&gt;The items in a paginated result set use a zero-based list where the first item in the list has an offset of &lt;code&gt;0&lt;/code&gt;.&lt;/p&gt; |
+| `prev` | `string \| null` | No | The URI for the preceding page of results. This value is returned only if there is a previous page of results to display from the result set. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 2048 |
+| `total` | `number \| null` | No | The total number of items retrieved in the result set.&lt;br&gt;&lt;br&gt;If no items are found, this field is returned with a value of &lt;code&gt;0&lt;/code&gt;. |
+| `locations` | `object[] \| null` | No | An array of one or more of the merchant's inventory locations. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  location?: {
+    address?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      country?: string | null,
+      county?: string | null,
+      postalCode?: string | null,
+      stateOrProvince?: string | null
+    } | null,
+    geoCoordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null,
+    locationId?: string | null
+  } | null,
+  locationAdditionalInformation?: string | null,
+  locationInstructions?: string | null,
+  locationTypes?: string[] | null,
+  locationWebUrl?: string | null,
+  merchantLocationKey?: string | null,
+  merchantLocationStatus?: string | null,
+  name?: string | null,
+  operatingHours?: {
+    dayOfWeekEnum?: string | null,
+    intervals?: {
+      close?: string | null,
+      open?: string | null
+    }[] | null
+  }[] | null,
+  phone?: string | null,
+  specialHours?: {
+    date?: string | null,
+    intervals?: {
+      close?: string | null,
+      open?: string | null
+    }[] | null
+  }[] | null,
+  timeZoneId?: string | null,
+  fulfillmentCenterSpecifications?: {
+    sameDayShippingCutOffTimes?: {
+      overrides?: {
+        cutOffTime?: string | null,
+        endDate?: string | null,
+        startDate?: string | null
+      }[] | null,
+      weeklySchedule?: {
+        cutOffTime?: string | null,
+        dayOfWeekEnum?: string[] | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInventoryLocation
+
+`location.updateInventoryLocation`
+
+location.updateInventoryLocation. eBay POST /sell/inventory/v1/location/&#123;merchantLocationKey&#125;/update_location_details.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.location.updateInventoryLocation({ merchantLocationKey: 'northwind-merchantlocationkey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantLocationKey` | `string` | Yes | This path parameter specifies the unique merchant-defined key (ID) for an inventory location that is to be updated. &lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/location/methods/getInventoryLocations"&gt;getInventoryLocations&lt;/a&gt; method to retrieve merchant location keys. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 36 |
+| `location` | `object` | No | This type is used by the &lt;b&gt;createInventoryLocation&lt;/b&gt; call to provide an full or partial address of an inventory location. |
+| `locationAdditionalInformation` | `string` | No | This text field is used by the merchant to provide/update additional information about an inventory location. Whatever text is passed in this field will replace the current text string defined for this field. If the text will not change, the same text should be passed in once again. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 256 |
+| `locationInstructions` | `string` | No | This text field is generally used by the merchant to provide/update special pickup instructions for a store inventory location. Although this field is optional, it is recommended that merchants provide this field to create a pleasant and easy pickup experience for In-Store Pickup and Click and Collect orders. If this field is not included in the call request payload, eBay will use the default pickup instructions contained in the merchant's profile (if available). Whatever text is passed in this field will replace the current text string defined for this field. If the text will not change, the same text should be passed in once again. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 1000 |
+| `locationTypes` | `string[]` | No | This container is used to update the location type(s) associated with an inventory location. |
+| `locationWebUrl` | `string` | No | This text field is used by the merchant to provide/update the Website address (URL) associated with the inventory location. The URL that is passed in this field will replace any other URL that may be defined for this field. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 512 |
+| `name` | `string` | No | This text field is used by the merchant to update the name of the inventory location. This name should be a human-friendly name as it will be in In-Store Pickup and Click and Collect listings. A name is not required for warehouse locations. For store locations, this field is not immediately required, but will be required before an offer enabled with the In-Store Pickup or Click and Collect capability can be published. So, if the seller omitted this field in the &lt;strong&gt;createInventoryLocation&lt;/strong&gt; call, it is required for an &lt;strong&gt;updateInventoryLocation&lt;/strong&gt; call. The name that is passed in this field will replace any other name that may be defined for this field. |
+| `operatingHours` | `object[]` | No | This container is used to provide/update the regular operating hours for a store location during the days of the week. A &lt;strong&gt;dayOfWeekEnum&lt;/strong&gt; field and an &lt;strong&gt;intervals&lt;/strong&gt; container will be needed for each day of the week that the location is open. Note that if operating hours are already set for a location for a specific day of the week, whatever is set through an &lt;strong&gt;updateInventoryLocation&lt;/strong&gt; call will override those existing hours. |
+| `phone` | `string` | No | This text field is used by the merchant to provide/update the phone number for the inventory location. The phone number that is passed in this field will replace any other phone number that may be defined for this field. &lt;br&gt;&lt;br&gt;&lt;b&gt;Max length&lt;/b&gt;: 36 |
+| `specialHours` | `object[]` | No | This container is used to provide/update the special operating hours for a store location on a specific date, such as a holiday. The special hours specified for the specific date will override the normal operating hours for that particular day of the week. If special hours have already been set up for an inventory location, specifying special hours through an &lt;strong&gt;updateInventoryLocation&lt;/strong&gt; call will only add to the list, unless the date(s) used are the same special date(s) already set up, in which case, the special hours set up through the &lt;strong&gt;updateInventoryLocation&lt;/strong&gt; call will override the existing special hours. |
+| `timeZoneId` | `string` | No | This field is used to provide/update the time zone of the inventory location being created. This value should be in Olson format (for example &lt;code&gt;America/Vancouver&lt;/code&gt;). For supported values, see &lt;a href="https://howtodoinjava.com/java/date-time/supported-zone-ids-offsets/#3-java-supported-zone-ids-and-offsets" target="_blank"&gt;Java Supported Zone Ids and Offsets&lt;/a&gt;.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; If specified, this time zone will be used for all hour related fields. If this field is not specified, the time zone will be calculated from the provided address fields.&lt;/span&gt; |
+| `fulfillmentCenterSpecifications` | `object` | No | This type is used to provide shipping specification details, such as the weekly cut-off schedule for order handling and cut-off override(s), for a fulfillment center location. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  address?: {
+    addressLine1?: string,
+    addressLine2?: string,
+    city?: string,
+    country?: string,
+    county?: string,
+    postalCode?: string,
+    stateOrProvince?: string
+  },
+  geoCoordinates?: {
+    latitude?: number,
+    longitude?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="operatingHours full type">
+
+```text
+{
+  dayOfWeekEnum?: string,
+  intervals?: {
+    close?: string,
+    open?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="specialHours full type">
+
+```text
+{
+  date?: string,
+  intervals?: {
+    close?: string,
+    open?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="fulfillmentCenterSpecifications full type">
+
+```text
+{
+  sameDayShippingCutOffTimes?: {
+    overrides?: {
+      cutOffTime?: string,
+      endDate?: string,
+      startDate?: string
+    }[],
+    weeklySchedule?: {
+      cutOffTime?: string,
+      dayOfWeekEnum?: string[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

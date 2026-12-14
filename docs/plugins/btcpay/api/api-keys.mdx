@@ -1,0 +1,206 @@
+---
+title: "BTCPay Server API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "BTCPay Server API reference for Api Keys: 6 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create a new API Key. Body: label, permissions. Permission: unrestricted. The answer holds the new API key (its apiKey value), which acts with the permissions given for whoever has it; revoke it with apiKeys.revoke.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.apiKeys.create({
+	label: 'Ridgeline order sync',
+	permissions: ['btcpay.store.canviewinvoices:9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string \| null` | No | The label of the new API Key |
+| `permissions` | `string[] \| null` | No | The permissions granted to this API Key (See API Key Authentication) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the API Key, used to revoke it without sending the secret |
+| `apiKey` | `string \| null` | No | The API Key to use for API Key Authentication |
+| `label` | `string \| null` | No | The label given by the user to this API Key |
+| `created` | `number \| null \| null` | No | Timestamp when the API Key was created. (null if created before 2.4.4) |
+| `permissions` | `string[] \| null` | No | The permissions associated to this API Key (can be scoped to a specific store) |
+
+
+
+---
+
+## createForUser
+
+`apiKeys.createForUser`
+
+Create a new API Key for a user. Body: label, permissions. Permission: btcpay.server.canmanageusers. Creates an API key that acts as another user with the permissions given; the answer holds the key (its apiKey value) for whoever has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.apiKeys.createForUser({
+	idOrEmail: 'maya@ridgelinecoffee.com',
+	label: 'Counter tablet',
+	permissions: ['btcpay.store.cancreateinvoice:9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrEmail` | `string` | Yes | The user's id or email |
+| `label` | `string \| null` | No | The label of the new API Key |
+| `permissions` | `string[] \| null` | No | The permissions granted to this API Key (See API Key Authentication) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the API Key, used to revoke it without sending the secret |
+| `apiKey` | `string \| null` | No | The API Key to use for API Key Authentication |
+| `label` | `string \| null` | No | The label given by the user to this API Key |
+| `created` | `number \| null \| null` | No | Timestamp when the API Key was created. (null if created before 2.4.4) |
+| `permissions` | `string[] \| null` | No | The permissions associated to this API Key (can be scoped to a specific store) |
+
+
+
+---
+
+## getCurrent
+
+`apiKeys.getCurrent`
+
+Returns the API key this account uses: its id, label and permissions (the key value itself is left out). Permission: btcpay.server.canmanageusers.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.apiKeys.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the API Key, used to revoke it without sending the secret |
+| `label` | `string \| null` | No | The label given by the user to this API Key |
+| `created` | `number \| null \| null` | No | Timestamp when the API Key was created. (null if created before 2.4.4) |
+| `permissions` | `string[] \| null` | No | The permissions associated to this API Key (can be scoped to a specific store) |
+
+
+
+---
+
+## revoke
+
+`apiKeys.revoke`
+
+Revoke the current API key so that it cannot be used anymore. Permission: unrestricted. Apps and scripts that use the key stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.apiKeys.revoke({ apiKeyId: 'a1f7c3e9d2b84f6a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKeyId` | `string` | Yes | The ID of the API Key to revoke |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## revokeCurrent
+
+`apiKeys.revokeCurrent`
+
+Revoke the current API key so that it cannot be used anymore. Revokes the API key this account uses: every later call through this connection fails until a new key is stored.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.btcpay.api.apiKeys.revokeCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the API Key, used to revoke it without sending the secret |
+| `apiKey` | `string \| null` | No | The API Key to use for API Key Authentication |
+| `label` | `string \| null` | No | The label given by the user to this API Key |
+| `created` | `number \| null \| null` | No | Timestamp when the API Key was created. (null if created before 2.4.4) |
+| `permissions` | `string[] \| null` | No | The permissions associated to this API Key (can be scoped to a specific store) |
+
+
+
+---
+
+## revokeForUser
+
+`apiKeys.revokeForUser`
+
+Revoke the API key of a target user so that it cannot be used anymore. Permission: unrestricted. Apps and scripts that use the user's key stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.btcpay.api.apiKeys.revokeForUser({ idOrEmail: 'maya@ridgelinecoffee.com', apiKeyId: 'a1f7c3e9d2b84f6a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrEmail` | `string` | Yes | The user's id or email |
+| `apiKeyId` | `string` | Yes | The ID of the API Key to revoke |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+

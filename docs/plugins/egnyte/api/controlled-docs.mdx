@@ -1,0 +1,97 @@
+---
+title: "Egnyte API: Controlled Docs"
+sidebarTitle: "Controlled Docs"
+description: "Egnyte API reference for Controlled Docs: 2 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignments.import
+
+`controlledDocs.assignments.import`
+
+Import Training Assignments.
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.controlledDocs.assignments.import({
+	assigneeId: 1,
+	docId: 'SOP-1',
+	version: '1.0',
+	dueDate: '2023-02-22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigneeId` | `number` | Yes | ID of the user assigned the training |
+| `docId` | `string` | Yes | Document ID for which training is assigned |
+| `version` | `string` | Yes | Document version for which training is assigned |
+| `assignedDate` | `string` | No | Date the training assignment was created (ISO-8601). Defaults to current date if not provided. |
+| `dueDate` | `string` | Yes | Due date of the training assignment (YYYY-MM-DD) |
+| `completedDate` | `string` | No | Training assignment completion date (ISO-8601). Set only for completed assignments. |
+| `canceledDate` | `string` | No | Date the training assignment was canceled (ISO-8601). Set only for canceled assignments. |
+| `assignedById` | `number` | No | ID of the user who assigned the training. Defaults to the requesting user if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier for the created resource |
+
+
+
+---
+
+## documents.import
+
+`controlledDocs.documents.import`
+
+Import a Document (POST /pubapi/v1/controlled-docs/documents/import).
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.controlledDocs.documents.import({
+	docId: 'SOP-1',
+	name: 'Quality procedures',
+	version: '1.0',
+	entryId: 'f450227d-044c-45b5-9dbb-c1120a856b81',
+	effectiveFromDate: '2026-01-02',
+	approvedOn: '2026-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | Document identifier used within Controlled Document Management (e.g. SOP-1) |
+| `name` | `string` | Yes | Name of the document |
+| `isDraft` | `boolean` | No | Whether the document is a draft. Default is false. If true, version must be less than 1.0 and effectiveFromDate/effectiveToDate/approvedOn must not be provided. |
+| `version` | `string` | Yes | Document version (e.g. 1.0, 1.1). Must be less than 1.0 if isDraft is true. |
+| `entryId` | `string` | Yes | Unique ID of the file version to import |
+| `responsibleDepartment` | `string` | No | Department or personnel responsible for maintaining the document |
+| `effectiveFromDate` | `string` | No | Date the document becomes effective (YYYY-MM-DD). Required when isDraft is false. Must not be provided when isDraft is true. |
+| `effectiveToDate` | `string` | No | Date the document's effective period ends (YYYY-MM-DD). Must not be provided when isDraft is true. |
+| `approvedOn` | `string` | No | Date the document was approved (YYYY-MM-DD). Required when isDraft is false. Must not be provided when isDraft is true. Cannot be in the future or after effectiveFromDate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier for the created resource |
+
+
+
+---
+

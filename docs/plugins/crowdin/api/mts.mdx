@@ -1,0 +1,175 @@
+---
+title: "Crowdin API: Mts"
+sidebarTitle: "Mts"
+description: "Crowdin API reference for Mts: 3 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`mts.get`
+
+Get MT (GET /mts/&#123;mtId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.mts.get({ mtId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mtId` | `number` | Yes | Machine Translation engine identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  credentials?: {
+    crowdin_nmt?: number | null,
+    crowdin_nmt_multi_translations?: number | null
+  } | null,
+  supportedLanguageIds?: string[] | null,
+  supportedLanguagePairs?: Record<string, string[]> | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`mts.list`
+
+List MTs (GET /mts).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.mts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    credentials?: {
+      crowdin_nmt?: number | null,
+      crowdin_nmt_multi_translations?: number | null
+    } | null,
+    supportedLanguageIds?: string[] | null,
+    supportedLanguagePairs?: Record<string, string[]> | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translations.create
+
+`mts.translations.create`
+
+Translate via MT (POST /mts/&#123;mtId&#125;/translations).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.mts.translations.create({
+	mtId: 1,
+	targetLanguageId: 'de',
+	strings: ['{"strings":[{"id":5515318,"text":"About...","key":"about","context":"about","maxLength":null},{"id":5515319,"text":"About Me","key":"about_me","context":"about_me","maxLength":null},{"id":5515320,"text":"Current Password","key":"current_password","context":"current_password","maxLength":null}]}'],
+	sourceLanguageId: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mtId` | `number` | Yes | Machine Translation engine identifier |
+| `languageRecognitionProvider` | `crowdin \| engine` | No | Select a provider for language recognition __Note:__ Is required if the source language is not selected |
+| `sourceLanguageId` | `string` | No | Source Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `targetLanguageId` | `string` | Yes | Target Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `strings` | `string[]` | Yes | Strings that should be translated __Note:__ You can translate up to 100 strings at a time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sourceLanguageId?: string | null,
+  targetLanguageId?: string | null,
+  strings?: string[] | null,
+  translations?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

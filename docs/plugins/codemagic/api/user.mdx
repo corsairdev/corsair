@@ -1,0 +1,287 @@
+---
+title: "Codemagic API: User"
+sidebarTitle: "User"
+description: "Codemagic API reference for User: 7 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`user.get`
+
+Returns the user the API token belongs to: id, email, name and avatar URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.user.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null | null,
+  avatar_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPreferences
+
+`user.getPreferences`
+
+Returns your Codemagic UI preferences: theme, selected team, whether navigation is expanded, onboarding flow and pinned apps per team.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.user.getPreferences({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  theme?: string | null,
+  selected_team?: string | null,
+  expanded_nav?: boolean | null | null,
+  eligible_for_onboarding_flow?: boolean | null,
+  pinned_apps?: {
+    team_id?: string | null,
+    app_ids?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTeamPermissions
+
+`user.getTeamPermissions`
+
+With an OAuth access token, the permissions the token may use. A team the token wasn't granted returns 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.user.getTeamPermissions({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_id?: string | null,
+  user_id?: string | null,
+  team?: string[] | null,
+  default_app_permissions?: string[] | null,
+  apps?: Record<string, string[]> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNotifications
+
+`user.listNotifications`
+
+Lists your Codemagic notifications: category, text and the link each points to; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.user.listNotifications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  category?: string | null,
+  body_text?: string | null,
+  cta_text?: string | null,
+  cta_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeApiKey
+
+`user.revokeApiKey`
+
+Revokes your Codemagic API token: the token this plugin uses stops working at once. A new one is shown under Account settings &gt; API token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.user.revokeApiKey({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## updatePreferences
+
+`user.updatePreferences`
+
+Changes your Codemagic UI preferences (theme, selected team, expanded navigation, onboarding flow, pinned apps); fields left out keep their value.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.user.updatePreferences({ theme: 'dark', expanded_nav: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selected_team` | `string` | No | — |
+| `theme` | `light \| dark \| system` | No | The web app's color theme. `system` follows the operating system. |
+| `expanded_nav` | `boolean` | No | — |
+| `eligible_for_onboarding_flow` | `boolean` | No | Whether the onboarding flow is shown to the user. |
+| `pinned_apps` | `object[]` | No | Each listed team's pinned apps are replaced. Apps that are missing or not accessible to the user are ignored. |
+
+<AccordionGroup>
+<Accordion title="pinned_apps full type">
+
+```text
+{
+  team_id: string,
+  app_ids: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateProfile
+
+`user.updateProfile`
+
+Updates your Codemagic profile (name and other profile fields).
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.user.updateProfile({ name: 'app-store-connect' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The user's full name, without leading or trailing whitespace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

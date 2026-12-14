@@ -1,0 +1,566 @@
+---
+title: "Shortcut API: Search"
+sidebarTitle: "Search"
+description: "Shortcut API reference for Search: 1 `shortcut.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Shortcut API reference](/plugins/shortcut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`search.get`
+
+Search
+
+**Risk:** `read`
+
+```ts
+await corsair.shortcut.api.search.get({"query":{"query":"login bug"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+Continuation pagination uses the documented `next` query value and `page_size`.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  query: string,
+  page_size?: number,
+  detail?: full | slim,
+  next?: string,
+  entity_types?: (story | milestone | epic | iteration | objective)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `epics` | `object` | No | — |
+| `stories` | `object` | No | — |
+| `iterations` | `object` | No | — |
+| `milestones` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="epics full type">
+
+```text
+{
+  total: number,
+  data: {
+    app_url: string,
+    description?: string,
+    archived: boolean,
+    started: boolean,
+    entity_type: string,
+    labels: {
+      app_url: string,
+      description: string | null,
+      archived: boolean,
+      entity_type: string,
+      color: string | null,
+      name: string,
+      global_id: string,
+      updated_at: string | null,
+      external_id: string | null,
+      id: number,
+      created_at: string | null
+    }[],
+    mention_ids: string[],
+    member_mention_ids: string[],
+    associated_groups: {
+      group_id: string,
+      associated_stories_count?: number
+    }[] | null,
+    project_ids: number[],
+    stories_without_projects: number,
+    completed_at_override: string | null,
+    productboard_plugin_id: string | null,
+    started_at: string | null,
+    completed_at: string | null,
+    objective_ids: number[],
+    name: string,
+    global_id: string,
+    completed: boolean,
+    comments?: {
+      app_url: string,
+      entity_type: string,
+      deleted: boolean,
+      mention_ids: string[],
+      author_id: string,
+      member_mention_ids: string[],
+      comments: (recursive)[],
+      updated_at: string,
+      group_mention_ids: string[],
+      external_id: string | null,
+      id: number,
+      created_at: string,
+      text: string
+    }[],
+    productboard_url: string | null,
+    planned_start_date: string | null,
+    state: string,
+    milestone_id: number | null,
+    requested_by_id: string,
+    size: string | null,
+    epic_state_id: number,
+    label_ids: number[],
+    started_at_override: string | null,
+    group_id: string | null,
+    updated_at: string | null,
+    group_mention_ids: string[],
+    productboard_id: string | null,
+    follower_ids: string[],
+    group_ids: string[],
+    owner_ids: string[],
+    external_id: string | null,
+    id: number,
+    health?: {
+      entity_type: string,
+      author_id?: string,
+      epic_id?: number,
+      objective_id?: number,
+      updated_at?: string,
+      status: At Risk | On Track | Off Track | No Health | string,
+      id: string | null,
+      created_at?: string,
+      text?: string
+    },
+    position: number,
+    productboard_name: string | null,
+    deadline: string | null,
+    stats: {
+      num_points_done: number,
+      num_related_documents: number,
+      num_stories_unstarted: number,
+      num_stories_total: number,
+      last_story_update: string | null,
+      num_points_started: number,
+      num_points_unstarted: number,
+      num_stories_started: number,
+      num_stories_unestimated: number,
+      num_stories_backlog: number,
+      num_points_backlog: number,
+      num_points: number,
+      num_stories_done: number
+    },
+    created_at: string | null
+  }[],
+  next: string | null
+}
+```
+</Accordion>
+
+<Accordion title="stories full type">
+
+```text
+{
+  total: number,
+  data: {
+    app_url: string,
+    description?: string,
+    archived: boolean,
+    started: boolean,
+    story_links: {
+      entity_type: string,
+      object_id: number,
+      verb: string,
+      type: string,
+      updated_at: string,
+      id: number,
+      subject_id: number,
+      subject_workflow_state_id: number,
+      created_at: string
+    }[],
+    entity_type: string,
+    labels: {
+      app_url: string,
+      description: string | null,
+      archived: boolean,
+      entity_type: string,
+      color: string | null,
+      name: string,
+      global_id: string,
+      updated_at: string | null,
+      external_id: string | null,
+      id: number,
+      created_at: string | null
+    }[],
+    task_ids?: number[],
+    mention_ids: string[],
+    synced_item?: {
+      external_id: string,
+      url: string
+    },
+    member_mention_ids: string[],
+    story_type: string,
+    custom_fields?: {
+      field_id: string,
+      value_id: string,
+      value: string
+    }[],
+    linked_files?: {
+      description: string | null,
+      entity_type: string,
+      story_ids: number[],
+      mention_ids: string[],
+      member_mention_ids: string[],
+      name: string,
+      thumbnail_url: string | null,
+      type: string,
+      size: number | null,
+      uploader_id: string,
+      content_type: string | null,
+      updated_at: string,
+      group_mention_ids: string[],
+      id: number,
+      url: string,
+      created_at: string
+    }[],
+    file_ids?: number[],
+    num_tasks_completed?: number,
+    workflow_id: number,
+    completed_at_override: string | null,
+    started_at: string | null,
+    completed_at: string | null,
+    name: string,
+    global_id: string,
+    completed: boolean,
+    comments?: {
+      app_url: string,
+      entity_type: string,
+      deleted: boolean,
+      story_id: number,
+      mention_ids: string[],
+      author_id: string | null,
+      member_mention_ids: string[],
+      blocker?: boolean,
+      linked_to_slack: boolean,
+      updated_at: string | null,
+      group_mention_ids: string[],
+      external_id: string | null,
+      parent_id?: number | null,
+      id: number,
+      position: number,
+      unblocks_parent?: boolean,
+      reactions: {
+        emoji: string,
+        permission_ids: string[]
+      }[],
+      created_at: string,
+      text: string | null
+    }[],
+    blocker: boolean,
+    branches?: {
+      entity_type: string,
+      deleted: boolean,
+      name: string,
+      persistent: boolean,
+      updated_at: string | null,
+      pull_requests: {
+        entity_type: string,
+        closed: boolean,
+        merged: boolean,
+        num_added: number,
+        branch_id: number,
+        overlapping_stories?: number[],
+        number: number,
+        branch_name: string,
+        target_branch_name: string,
+        num_commits: number | null,
+        title: string,
+        updated_at: string,
+        has_overlapping_stories: boolean,
+        draft: boolean,
+        id: number,
+        vcs_labels?: {
+          entity_type: string,
+          id: number,
+          color: string,
+          description?: string | null,
+          name: string
+        }[] | null,
+        url: string,
+        num_removed: number,
+        review_status?: string,
+        num_modified: number | null,
+        build_status?: string,
+        target_branch_id: number,
+        repository_id: number,
+        created_at: string
+      }[],
+      merged_branch_ids: number[],
+      id: number | null,
+      url: string,
+      repository_id: number,
+      created_at: string | null
+    }[],
+    epic_id: number | null,
+    story_template_id: string | null,
+    external_links: string[],
+    previous_iteration_ids: number[],
+    requested_by_id: string,
+    iteration_id: number | null,
+    sub_task_story_ids?: number[],
+    tasks?: {
+      description: string,
+      entity_type: string,
+      story_id: number,
+      mention_ids: string[],
+      member_mention_ids: string[],
+      completed_at: string | null,
+      global_id: string,
+      updated_at: string | null,
+      group_mention_ids: string[],
+      owner_ids: string[],
+      external_id: string | null,
+      id: number,
+      position: number,
+      complete: boolean,
+      created_at: string
+    }[],
+    formatted_vcs_branch_name?: string | null,
+    label_ids: number[],
+    started_at_override: string | null,
+    group_id: string | null,
+    workflow_state_id: number,
+    updated_at: string | null,
+    pull_requests?: {
+      entity_type: string,
+      closed: boolean,
+      merged: boolean,
+      num_added: number,
+      branch_id: number,
+      overlapping_stories?: number[],
+      number: number,
+      branch_name: string,
+      target_branch_name: string,
+      num_commits: number | null,
+      title: string,
+      updated_at: string,
+      has_overlapping_stories: boolean,
+      draft: boolean,
+      id: number,
+      vcs_labels?: {
+        entity_type: string,
+        id: number,
+        color: string,
+        description?: string | null,
+        name: string
+      }[] | null,
+      url: string,
+      num_removed: number,
+      review_status?: string,
+      num_modified: number | null,
+      build_status?: string,
+      target_branch_id: number,
+      repository_id: number,
+      created_at: string
+    }[],
+    group_mention_ids: string[],
+    follower_ids: string[],
+    owner_ids: string[],
+    external_id: string | null,
+    id: number,
+    lead_time?: number,
+    parent_story_id?: number | null,
+    estimate: number | null,
+    commits?: {
+      entity_type: string,
+      author_id: string | null,
+      hash: string,
+      updated_at: string | null,
+      id: number | null,
+      url: string,
+      author_email: string,
+      timestamp: string,
+      author_identity: {
+        entity_type: string,
+        name: string | null,
+        type: slack | github | gitlab | bitbucket | string | null
+      },
+      repository_id: number | null,
+      created_at: string,
+      message: string
+    }[],
+    files?: {
+      description: string | null,
+      entity_type: string,
+      story_ids: number[],
+      mention_ids: string[],
+      member_mention_ids: string[],
+      name: string,
+      thumbnail_url: string | null,
+      size: number,
+      uploader_id: string,
+      content_type: string,
+      updated_at: string | null,
+      filename: string,
+      group_mention_ids: string[],
+      external_id: string | null,
+      id: number,
+      url: string | null,
+      created_at: string
+    }[],
+    position: number,
+    blocked: boolean,
+    project_id: number | null,
+    linked_file_ids?: number[],
+    deadline: string | null,
+    stats: {
+      num_related_documents: number
+    },
+    comment_ids?: number[],
+    cycle_time?: number,
+    created_at: string,
+    moved_at: string | null
+  }[],
+  next: string | null
+}
+```
+</Accordion>
+
+<Accordion title="iterations full type">
+
+```text
+{
+  total: number,
+  data: {
+    app_url: string,
+    entity_type: string,
+    labels: {
+      app_url: string,
+      description: string | null,
+      archived: boolean,
+      entity_type: string,
+      color: string | null,
+      name: string,
+      global_id: string,
+      updated_at: string | null,
+      external_id: string | null,
+      id: number,
+      stats?: {
+        num_related_documents: number,
+        num_epics: number,
+        num_stories_unstarted: number,
+        num_stories_total: number,
+        num_epics_unstarted: number,
+        num_epics_in_progress: number,
+        num_points_unstarted: number,
+        num_stories_unestimated: number,
+        num_points_in_progress: number,
+        num_epics_total: number,
+        num_stories_completed: number,
+        num_points_completed: number,
+        num_stories_backlog: number,
+        num_points_total: number,
+        num_stories_in_progress: number,
+        num_points_backlog: number,
+        num_epics_completed: number
+      },
+      created_at: string | null
+    }[],
+    mention_ids: string[],
+    member_mention_ids: string[],
+    associated_groups: {
+      group_id: string,
+      associated_stories_count?: number
+    }[] | null,
+    name: string,
+    global_id: string,
+    label_ids: number[],
+    updated_at: string,
+    group_mention_ids: string[],
+    end_date: string,
+    follower_ids: string[],
+    group_ids: string[],
+    start_date: string,
+    status: string,
+    id: number,
+    stats: {
+      num_points_done: number,
+      num_related_documents: number,
+      average_cycle_time?: number,
+      num_stories_unstarted: number,
+      num_points_started: number,
+      num_points_unstarted: number,
+      num_stories_started: number,
+      num_stories_unestimated: number,
+      num_stories_backlog: number,
+      average_lead_time?: number,
+      num_points_backlog: number,
+      num_points: number,
+      num_stories_done: number
+    },
+    created_at: string
+  }[],
+  next: string | null
+}
+```
+</Accordion>
+
+<Accordion title="milestones full type">
+
+```text
+{
+  total: number,
+  data: {
+    app_url: string,
+    description?: string,
+    archived: boolean,
+    started: boolean,
+    entity_type: string,
+    completed_at_override: string | null,
+    started_at: string | null,
+    completed_at: string | null,
+    name: string,
+    global_id: string,
+    completed: boolean,
+    state: string,
+    started_at_override: string | null,
+    updated_at: string,
+    categories: {
+      archived: boolean,
+      entity_type: string,
+      color: string | null,
+      name: string,
+      global_id: string,
+      type: string,
+      updated_at: string,
+      external_id: string | null,
+      id: number,
+      created_at: string
+    }[],
+    id: number,
+    key_result_ids: string[],
+    position: number,
+    stats: {
+      average_cycle_time?: number,
+      average_lead_time?: number,
+      num_related_documents: number
+    },
+    created_at: string
+  }[],
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

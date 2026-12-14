@@ -1,0 +1,447 @@
+---
+title: "Pendo API: Segments"
+sidebarTitle: "Segments"
+description: "Pendo API reference for Segments: 7 `pendo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pendo API reference](/plugins/pendo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccountSegment
+
+`segments.createAccountSegment`
+
+Create a segment from a list of accounts. This action supports up to 10 million account IDs. Segments are created instantly but adding accounts to the segment is done via an asynchronous job. Segments process one at a time (per subscription).
+
+**Risk:** `write`
+
+```ts
+await corsair.pendo.api.segments.createAccountSegment({
+	name: 'Trial users',
+	accounts: ['mock-accounts'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `accounts` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  segmentId?: string | null,
+  statusUrl?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createVisitorSegment
+
+`segments.createVisitorSegment`
+
+Create a segment from a list of visitors. This action supports up to 10 million visitor IDs. Segments are created instantly but adding visitors to the segment is done via an asynchronous job. Segments process one at a time (per subscription).
+
+**Risk:** `write`
+
+```ts
+await corsair.pendo.api.segments.createVisitorSegment({
+	name: 'Trial users',
+	visitors: ['mock-visitors'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `visitors` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  segmentId?: string | null,
+  statusUrl?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete an existing segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.segments.delete({ segmentId: 'mock-segmentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pendo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+You may also retrieve a single segment's details by including its segmentId. This can be found at the end of the URL when viewing details for a specific segment within the Pendo UI.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.segments.get({ id: 'mock-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdByUser?: {
+    username?: string | null,
+    hasLoggedIn?: boolean | null,
+    id?: string | null,
+    first?: string | null,
+    last?: string | null,
+    lastLogin?: number | null,
+    role?: number | null,
+    userType?: string | null,
+    visitorIds?: string[] | null
+  } | null,
+  createdAt?: number | null,
+  lastUpdatedByUser?: {
+    username?: string | null,
+    hasLoggedIn?: boolean | null,
+    id?: string | null,
+    first?: string | null,
+    last?: string | null,
+    role?: number | null,
+    userType?: string | null,
+    visitorIds?: string[] | null
+  } | null,
+  lastUpdatedAt?: number | null,
+  kind?: string | null,
+  rootVersionId?: string | null,
+  stableVersionId?: string | null,
+  id?: string | null,
+  name?: string | null,
+  isTraining?: boolean | null,
+  targetAccount?: string | null,
+  flagName?: string | null,
+  shared?: boolean | null,
+  createdByApi?: boolean | null,
+  definition?: {
+    filters?: {
+      key?: string | null,
+      group?: string | null,
+      kind?: string | null,
+      field?: string | null,
+      id?: string | null,
+      type?: string | null,
+      name?: string | null,
+      schema?: string | null,
+      elementType?: string | null,
+      value?: boolean | string | null,
+      operator?: string | null
+    }[] | null,
+    advancedOptions?: {
+      selectedVisitorType?: string | null,
+      showGuidesToAnon?: any | null | null
+    } | null
+  } | null,
+  pipeline?: {
+    source?: {
+      visitors?: any | null | null
+    } | null,
+    eval?: {
+      accountId?: string | null
+    } | null,
+    unwind?: {
+      field?: string | null,
+      keepEmpty?: boolean | null
+    } | null,
+    bulkExpand?: {
+      account?: {
+      } | null
+    } | null,
+    filter?: string | null,
+    select?: {
+      visitorId?: string | null,
+      accountId?: string | null
+    } | null,
+    identified?: string | null
+  }[] | null,
+  dependentMetadata?: string[] | null,
+  isFocusGroup?: boolean | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStatus
+
+`segments.getStatus`
+
+Get the status of a segment. The segment status will be available for up to 4 hours after processing completes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.segments.getStatus({ segmentId: 'mock-segmentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  checkFound?: number | null,
+  checkTotal?: number | null,
+  command?: string | null,
+  entityTagId?: string | null,
+  entityTagName?: string | null,
+  lastUpdatedAt?: number | null,
+  requestId?: string | null,
+  status?: number | null,
+  totalTagged?: number | null,
+  updatePending?: boolean | null,
+  warnings?: {
+    type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`segments.list`
+
+Details Method GET URI /api/v1/segment Optional Parameters ?createdByApi=true to return only segments created via the API Status Codes 200: Response is sent as body.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdByApi` | `boolean` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdByUser?: {
+    username?: string | null,
+    hasLoggedIn?: boolean | null,
+    id?: string | null,
+    first?: string | null,
+    last?: string | null,
+    lastLogin?: number | null,
+    role?: number | null,
+    userType?: string | null,
+    visitorIds?: string[] | null
+  } | null,
+  createdAt?: number | null,
+  lastUpdatedByUser?: {
+    username?: string | null,
+    hasLoggedIn?: boolean | null,
+    id?: string | null,
+    first?: string | null,
+    last?: string | null,
+    role?: number | null,
+    userType?: string | null,
+    visitorIds?: string[] | null,
+    lastLogin?: number | null
+  } | null,
+  lastUpdatedAt?: number | null,
+  kind?: string | null,
+  rootVersionId?: string | null,
+  stableVersionId?: string | null,
+  id?: string | null,
+  name?: string | null,
+  isTraining?: boolean | null,
+  targetAccount?: string | null,
+  flagName?: string | null,
+  shared?: boolean | null,
+  createdByApi?: boolean | null,
+  definition?: {
+    filters?: {
+    }[] | null,
+    advancedOptions?: {
+      selectedVisitorType?: string | any | null | null,
+      showGuidesToAnon?: any | null | null
+    } | null
+  } | null,
+  pipeline?: {
+    source?: {
+    } | null,
+    eval?: {
+    } | null,
+    unwind?: {
+    } | null,
+    bulkExpand?: {
+    } | null,
+    filter?: string | null,
+    select?: {
+    } | null,
+    identified?: string | null,
+    spawn?: any[] | null,
+    join?: {
+    } | null
+  }[] | null,
+  dependentMetadata?: (string | any)[] | null,
+  isFocusGroup?: boolean | null,
+  compound?: string | null,
+  pipelines?: {
+    inline1?: {
+    }[] | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`segments.update`
+
+Update the name or visitor list for an existing segment. This can only be done for segments created via the API. At least one value is required. Any value provided will overwrite the previous value. Segments are created instantly but adding visitors to the segment is done via an asynchronous job. Segments process one at a time (per subscription). A supplied visitor list replaces the current membership.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pendo.api.segments.update({ segmentId: 'mock-segmentId', name: 'Trial users' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `visitors` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  segmentId?: string | null,
+  statusUrl?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

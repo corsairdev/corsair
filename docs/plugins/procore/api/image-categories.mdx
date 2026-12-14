@@ -1,0 +1,287 @@
+---
+title: "Procore API: Image Categories"
+sidebarTitle: "Image Categories"
+description: "Procore API reference for Image Categories: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`imageCategories.create`
+
+Create image category. Create a new Photo Album (Category) for Images. Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.imageCategories.create({
+	project_id: 6778,
+	image_category: { name: '1/1/17 album' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `image_category` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image_category full type">
+
+```text
+{
+  name: string,
+  private?: boolean,
+  album_cover_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null \| null` | No | — |
+| `album_cover_id` | `number \| string \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`imageCategories.delete`
+
+Delete image category. Delete a Photo Album (Image Category) from a specified Project. Photos the requesting user can delete and view are moved to the Recycle Bin and reassigned to the Unclassified album. All other photos, including private photos the user cannot view, are moved to the Unclassified album.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.imageCategories.delete({ id: 743496, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the image category |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`imageCategories.get`
+
+Show image category. Return detail information about the specified Photo Album (Image Category).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.imageCategories.get({ id: 743496, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the image category |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null \| null` | No | — |
+| `album_cover_id` | `number \| string \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`imageCategories.list`
+
+List image categories. Return a list of all Photo Albums (Image Categories) in a specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.imageCategories.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  count?: number | string | null,
+  cover_photo?: string | number | null | null,
+  created_at?: string | number | null,
+  links?: {
+    show?: string | number | null,
+    delete?: string | number | null,
+    update?: string | number | null
+  } | null,
+  name?: string | number | null,
+  private?: boolean | null,
+  updated_at?: string | number | null,
+  position?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIdsContain
+
+`imageCategories.listIdsContain`
+
+List Image Category IDs That Contain Images. Return an array of Image Category IDs for a specified Project that contain Images See Filtering on List Actions (https://developers.procore.com/documentation/filtering-on-list-actions) for information on using the filtering capabilities provided by this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.imageCategories.listIdsContain({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `(number \| string)[]`
+
+
+---
+
+## update
+
+`imageCategories.update`
+
+Update image category. Update a Photo Album (Image Category) in a specified Project. Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.imageCategories.update({
+	id: 743496,
+	project_id: 6778,
+	image_category: { name: '1/1/17 album' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID of the image category |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `image_category` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image_category full type">
+
+```text
+{
+  name: string,
+  private?: boolean,
+  album_cover_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null \| null` | No | — |
+| `album_cover_id` | `number \| string \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+

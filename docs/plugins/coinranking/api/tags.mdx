@@ -1,0 +1,153 @@
+---
+title: "Coinranking API: Tags"
+sidebarTitle: "Tags"
+description: "Coinranking API reference for Tags: 2 `coinranking.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coinranking API reference](/plugins/coinranking/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tags.get`
+
+Get Tag Details from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.tags.get({ slug: 'defi', referenceCurrencyUuid: '5k-_VTxqtCEI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), the price of the reference currency is used in all the values that represent a price, e.g. 24hVolume and marketCap. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y` | No | Time period where the change and sparkline are based on The maximum timePeriod is 1y for Free and 5y for all paid plans. This endpoint supports up to five years of data. These limits apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tag?: {
+    slug?: string | null,
+    shortname?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    iconUrl?: string | null,
+    hasContent?: boolean | null,
+    numberOfCoins?: number | null,
+    24hVolume?: string | null,
+    volumeShare?: string | null,
+    marketCap?: string | null,
+    marketCapChange?: string | null,
+    marketCapShare?: string | null,
+    topCurrencySymbol?: string | null,
+    topCurrencyMarketCap?: string | null,
+    topCurrencyDominance?: string | null,
+    coinrankingUrl?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Get Tags from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.tags.list({ referenceCurrencyUuid: '5k-_VTxqtCEI', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), the price of the reference currency is used in all the values that represent a price, e.g. 24hVolume and marketCap. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+| `timePeriod` | `1h \| 3h \| 12h \| 24h \| 7d \| 30d \| 3m \| 1y \| 3y \| 5y` | No | Time period where the change and sparkline are based on The maximum timePeriod is 1y for Free and 5y for all paid plans. This endpoint supports up to five years of data. These limits apply to both preview and production requests. Default value: 24h Allowed values: 1h 3h 12h 24h 7d 30d 3m 1y 3y 5y |
+| `type` | `category \| ecosystem` | No | Filter tags by type. Use this to get only categories or only ecosystems. Allowed values: category ecosystem |
+| `limit` | `number` | No | Limit. Used for pagination. The maximum amount of results you can fetch in one request is 100 for Free and 5000 for all paid plans, including previews where available. Default value: 50 |
+| `cursor` | `string` | No | Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stats?: {
+    total?: number | null
+  } | null,
+  tags?: {
+    slug?: string | null,
+    shortname?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    iconUrl?: string | null,
+    hasContent?: boolean | null,
+    numberOfCoins?: number | null,
+    24hVolume?: string | null,
+    volumeShare?: string | null,
+    marketCap?: string | null,
+    marketCapChange?: string | null,
+    marketCapShare?: string | null,
+    topCurrencySymbol?: string | null,
+    topCurrencyMarketCap?: string | null,
+    topCurrencyDominance?: string | null,
+    coinrankingUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  nextCursor?: string | null,
+  previousCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

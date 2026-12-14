@@ -1,0 +1,349 @@
+---
+title: "Deputy API: Metrics"
+sidebarTitle: "Metrics"
+description: "Deputy API reference for Metrics: 6 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`metrics.delete`
+
+Delete metric values (sales or other forecast data) that match the body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.metrics.delete({
+	start: '2026-12-08',
+	end: '2026-12-14',
+	areas: [3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `areas` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## download
+
+`metrics.download`
+
+Download metric values (sales and other forecast data) for a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.metrics.download({ startYMD: '20260406', endYMD: '20260412' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `areas` | `string` | No | comma separate area ids, e.g. "1,2". |
+| `types` | `string` | No | comma separate types, e.g. "Sales,CustomType". |
+| `startYMD` | `string` | Yes | start date, format: YYYYMMDD. Required: without it Deputy answers 400 "start and end YMD string is required.". |
+| `endYMD` | `string` | Yes | end date, format: YYYYMMDD. Required: without it Deputy answers 400 "start and end YMD string is required.". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `resources` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getBudgetStatus
+
+`metrics.getBudgetStatus`
+
+check budget status.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.metrics.getBudgetStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `areas` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  budget?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRaw
+
+`metrics.getRaw`
+
+Get raw metric values (sales and other forecast data) for a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.metrics.getRaw({ types: 'Sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | Start timestamp. |
+| `end` | `string` | No | End timestamp. |
+| `areas` | `string` | No | comma separate string, e.g. "1,2". |
+| `types` | `string` | Yes | comma separate types, e.g. "Sales,CustomType". Required: without it Deputy answers 400 "types are required". |
+| `references` | `string` | No | comma separate string, e.g. "ref1,ref2". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timestamp?: string | null,
+  employee?: number | null,
+  area?: number | null,
+  type?: string | null,
+  reference?: string | null,
+  value?: number | null,
+  state?: string | null,
+  location?: number | null,
+  id?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  payload?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`metrics.upsert`
+
+Create or update metric values (sales or other forecast data) by location, type and time.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.metrics.upsert({
+	data: [{
+		employee: 7,
+		area: 3,
+		state: 'ACTUAL',
+		location: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timestamp?: string,
+  employee?: number,
+  area?: number,
+  type?: string,
+  reference?: string,
+  value?: number,
+  state?: ACTUAL | PLAN | FORECAST | BUDGET,
+  location?: number,
+  id?: string,
+  created?: string,
+  modified?: string,
+  payload?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timestamp?: string | null,
+  employee?: number | null,
+  area?: number | null,
+  type?: string | null,
+  reference?: string | null,
+  value?: number | null,
+  state?: string | null,
+  location?: number | null,
+  id?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  payload?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertMany
+
+`metrics.upsertMany`
+
+Upsert metrics asynchronously.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.metrics.upsertMany({
+	data: [{
+		employee: 7,
+		area: 3,
+		state: 'ACTUAL',
+		location: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timestamp?: string,
+  employee?: number,
+  area?: number,
+  type?: string,
+  reference?: string,
+  value?: number,
+  state?: ACTUAL | PLAN | FORECAST | BUDGET,
+  location?: number,
+  id?: string,
+  created?: string,
+  modified?: string,
+  payload?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timestamp?: string | null,
+  employee?: number | null,
+  area?: number | null,
+  type?: string | null,
+  reference?: string | null,
+  value?: number | null,
+  state?: string | null,
+  location?: number | null,
+  id?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  payload?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,603 @@
+---
+title: "Braintree API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Braintree API reference for Subscriptions: 5 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancels a recurring billing subscription. Returns the subscription with Canceled status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.subscriptions.cancel({
+	input: { subscriptionId: 'c3Vic2NyaXB0aW9uXzc4MTIzNA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for canceling a subscription. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  subscriptionId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `subscription` | `object \| null` | No | Represents a user's subscription record, containing billing status, pricing details, and lifecycle timing within a specific merchant account. |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  payPalDescription?: string | null,
+  status?: string | null,
+  price?: string | null,
+  balance?: string | null,
+  billingDayOfMonth?: number | null,
+  currentBillingCycle?: number | null,
+  numberOfBillingCycles?: number | null,
+  failureCount?: number | null,
+  daysPastDue?: number | null,
+  nextBillingPeriodAmount?: string | null,
+  planId?: string | null,
+  paymentMethodId?: string | null,
+  merchantAccountId?: string | null,
+  transactionIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## charge
+
+`subscriptions.charge`
+
+Manually retry charging a past due subscription. Creates a new transaction for the subscription's current balance or a specified amount. See [managing subscriptions](https://developer.paypal.com/braintree/docs/guides/recurring-billing/manage) for details.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braintree.api.subscriptions.charge({
+	input: { subscriptionId: 'c3Vic2NyaXB0aW9uXzc4MTIzNA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for charging a past due subscription. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  subscriptionId: string,
+  amount?: string,
+  submitForSettlement?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `transaction` | `object \| null` | No | A charge on a payment method. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  merchantId?: string | null,
+  merchantAccountId?: string | null,
+  merchantName?: string | null,
+  orderId?: string | null,
+  purchaseOrderNumber?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  source?: string | null,
+  scaExemptionRequested?: string | null,
+  discountAmount?: string | null,
+  surchargeAmount?: string | null,
+  retried?: boolean | null,
+  upcomingRetryDate?: string | null,
+  paymentInitiatedAt?: any | null,
+  processingMode?: string | null,
+  partiallyAuthorized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Creates a new recurring billing subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.subscriptions.create({
+	input: { planId: 'monthly-retainer', paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for creating a subscription. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  planId: string,
+  paymentMethodId: string,
+  merchantAccountId?: string,
+  descriptor?: {
+    companyName?: string,
+    phoneNumber?: string,
+    url?: any
+  },
+  price?: string,
+  numberOfBillingCycles?: number,
+  options?: {
+    startImmediately?: boolean,
+    startDate?: {
+      firstBillingDate?: string,
+      billingDayOfMonth?: number,
+      trial?: {
+        duration: number,
+        durationUnit: DAY | MONTH
+      }
+    }
+  },
+  payPalDescription?: string,
+  modifications?: {
+    retainExisting?: {
+      addOns?: {
+        add?: {
+          addOnId: string,
+          quantity?: number,
+          amount?: string,
+          numberOfBillingCycles?: number
+        }[],
+        edit?: {
+          addOnId: string,
+          quantity?: number,
+          amount?: string,
+          numberOfBillingCycles?: number
+        }[],
+        remove?: string[]
+      },
+      discounts?: {
+        add?: {
+          discountId: string,
+          quantity?: number,
+          amount?: string,
+          numberOfBillingCycles?: number
+        }[],
+        edit?: {
+          discountId: string,
+          quantity?: number,
+          amount?: string,
+          numberOfBillingCycles?: number
+        }[],
+        remove?: string[]
+      }
+    },
+    replaceExisting?: {
+      addOns?: {
+        addOnId: string,
+        quantity?: number,
+        amount?: string,
+        numberOfBillingCycles?: number
+      }[],
+      discounts?: {
+        discountId: string,
+        quantity?: number,
+        amount?: string,
+        numberOfBillingCycles?: number
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `subscription` | `object \| null` | No | Represents a user's subscription record, containing billing status, pricing details, and lifecycle timing within a specific merchant account. |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  payPalDescription?: string | null,
+  status?: string | null,
+  price?: string | null,
+  balance?: string | null,
+  billingDayOfMonth?: number | null,
+  currentBillingCycle?: number | null,
+  numberOfBillingCycles?: number | null,
+  failureCount?: number | null,
+  daysPastDue?: number | null,
+  nextBillingPeriodAmount?: string | null,
+  planId?: string | null,
+  paymentMethodId?: string | null,
+  merchantAccountId?: string | null,
+  transactionIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+A paginated list of recurring billing subscriptions that match the RecurringBillingSubscriptionSearchInput.
+
+**Risk:** `read`
+
+```ts
+await corsair.braintree.api.subscriptions.list({
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for searching for recurring billing subscriptions. |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    in?: string[]
+  },
+  planId?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string,
+    in?: string[]
+  },
+  status?: (ACTIVE | CANCELED | EXPIRED | PAST_DUE | PENDING)[],
+  merchantAccountId?: {
+    is?: string,
+    in?: string[]
+  },
+  inTrialPeriod?: boolean,
+  transactionId?: {
+    is?: string,
+    isNot?: string,
+    startsWith?: string,
+    endsWith?: string,
+    contains?: string
+  },
+  createdAt?: {
+    greaterThanOrEqualTo?: any,
+    lessThanOrEqualTo?: any
+  },
+  price?: {
+    is?: string,
+    greaterThanOrEqualTo?: string,
+    lessThanOrEqualTo?: string
+  },
+  daysPastDue?: {
+    is?: string,
+    greaterThanOrEqualTo?: string,
+    lessThanOrEqualTo?: string
+  },
+  billingCyclesRemaining?: {
+    is?: string,
+    greaterThanOrEqualTo?: string,
+    lessThanOrEqualTo?: string
+  },
+  nextBillingDate?: {
+    greaterThanOrEqualTo?: string,
+    lessThanOrEqualTo?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  payPalDescription?: string | null,
+  status?: string | null,
+  price?: string | null,
+  balance?: string | null,
+  billingDayOfMonth?: number | null,
+  currentBillingCycle?: number | null,
+  numberOfBillingCycles?: number | null,
+  failureCount?: number | null,
+  daysPastDue?: number | null,
+  timeline?: {
+    firstBillingDate?: string | null,
+    nextBillingDate?: string | null,
+    billingPeriodStartDate?: string | null,
+    billingPeriodEndDate?: string | null,
+    paidThroughDate?: string | null,
+    createdAt?: any | null,
+    updatedAt?: any | null
+  } | null,
+  nextBillingPeriodAmount?: string | null,
+  trial?: {
+    duration?: number | null,
+    durationUnit?: string | null
+  } | null,
+  descriptor?: {
+    companyName?: string | null,
+    phoneNumber?: string | null,
+    url?: any | null
+  } | null,
+  planId?: string | null,
+  paymentMethodId?: string | null,
+  merchantAccountId?: string | null,
+  addOns?: {
+    amount?: string | null,
+    quantity?: number | null,
+    currentBillingCycle?: number | null,
+    numberOfBillingCycles?: number | null,
+    addOnId?: string | null
+  }[] | null,
+  discounts?: {
+    amount?: string | null,
+    quantity?: number | null,
+    currentBillingCycle?: number | null,
+    numberOfBillingCycles?: number | null,
+    discountId?: string | null
+  }[] | null,
+  transactionIds?: string[] | null,
+  statusHistory?: {
+    status?: string | null,
+    balance?: string | null,
+    price?: string | null,
+    subscriptionSource?: string | null,
+    timestamp?: any | null,
+    planId?: string | null,
+    currencyIsoCode?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Updates an existing recurring billing subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.subscriptions.update({
+	input: { subscriptionId: 'c3Vic2NyaXB0aW9uXzc4MTIzNA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for updating a subscription. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  subscriptionId: string,
+  planId?: string,
+  merchantAccountId?: string,
+  price?: string,
+  numberOfBillingCycles?: number,
+  paymentMethodId?: string,
+  payPalDescription?: string,
+  modifications?: {
+    retainExisting?: {
+      addOns?: {
+        add?: {
+          addOnId: string,
+          quantity?: number,
+          amount?: string,
+          numberOfBillingCycles?: number
+        }[],
+        edit?: {
+          addOnId: string,
+          quantity?: number,
+          amount?: string,
+          numberOfBillingCycles?: number
+        }[],
+        remove?: string[]
+      },
+      discounts?: {
+        add?: {
+          discountId: string,
+          quantity?: number,
+          amount?: string,
+          numberOfBillingCycles?: number
+        }[],
+        edit?: {
+          discountId: string,
+          quantity?: number,
+          amount?: string,
+          numberOfBillingCycles?: number
+        }[],
+        remove?: string[]
+      }
+    },
+    replaceExisting?: {
+      addOns?: {
+        addOnId: string,
+        quantity?: number,
+        amount?: string,
+        numberOfBillingCycles?: number
+      }[],
+      discounts?: {
+        discountId: string,
+        quantity?: number,
+        amount?: string,
+        numberOfBillingCycles?: number
+      }[]
+    }
+  },
+  overrides?: {
+    prorateCharges?: boolean,
+    revertSubscriptionOnProrationFailure?: boolean
+  },
+  descriptor?: {
+    companyName?: string,
+    phoneNumber?: string,
+    url?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `subscription` | `object \| null` | No | Represents a user's subscription record, containing billing status, pricing details, and lifecycle timing within a specific merchant account. |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  payPalDescription?: string | null,
+  status?: string | null,
+  price?: string | null,
+  balance?: string | null,
+  billingDayOfMonth?: number | null,
+  currentBillingCycle?: number | null,
+  numberOfBillingCycles?: number | null,
+  failureCount?: number | null,
+  daysPastDue?: number | null,
+  nextBillingPeriodAmount?: string | null,
+  planId?: string | null,
+  paymentMethodId?: string | null,
+  merchantAccountId?: string | null,
+  transactionIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

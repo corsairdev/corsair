@@ -1,0 +1,127 @@
+---
+title: "WeatherAPI plugin"
+sidebarTitle: "Overview"
+description: "Look up local conditions, forecasts, historical weather, alerts, tides and astronomy with WeatherAPI.com."
+---
+
+Use **WeatherAPI** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use one WeatherAPI.com subscription per application or service. Follow the [plan terms](https://www.weatherapi.com/terms) when displaying or sharing data. Coverage, history depth and add-ons depend on the subscription. Pass a city, postal code, decimal latitude and longitude pair, or id: followed by a search result ID as q. Avoid sending personal locations without permission. Each request returns a single result set.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+Sign up for WeatherAPI.com Pro+ or higher. In Dashboard → Webhooks, add the public HTTPS receiver and select the location and trigger. Use the numeric webhook ID and signing secret. The event omits locations, names, trigger text and measurements. [Provider setup](https://www.weatherapi.com/docs/webhooks/). Store one subscription per Corsair account with `keys.set_webhook_id` (string) and `keys.set_webhook_secret`. Pass the original UTF-8 body to processWebhook with an explicit tenant and account. Reject duplicate signature headers before SDK normalization. Use after hooks for weather.alert, weather.condition, weather.condition.cleared, ping. Never log the SDK’s raw body.
+
+**What you get:**
+
+- 9 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/weatherapi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/weatherapi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/weatherapi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/weatherapi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { weatherapi } from '@corsair-dev/weatherapi';
+
+export const corsair = createCorsair({
+	plugins: [
+		weatherapi(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `weatherapi({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'weatherapi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read current conditions and optional air quality or pollen data**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.weatherapi.api.current.get({ q: 'London', aqi: 'no' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/weatherapi/api) reference._
+
+
+See the full list on the [API](/plugins/weatherapi/api) page.
+
+## Webhooks
+
+This plugin registers **4** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/weatherapi/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/weatherapi/api">
+    Every `weatherapi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/weatherapi/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

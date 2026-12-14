@@ -1,0 +1,639 @@
+---
+title: "Google Play API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Google Play API reference for Subscriptions: 6 `googleplay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Play API reference](/plugins/googleplay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## basePlans.activate
+
+`subscriptions.basePlans.activate`
+
+Activates a base plan. Once activated, base plans will be available to new subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.subscriptions.basePlans.activate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `basePlanId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT,
+  productId: string,
+  basePlanId: string,
+  packageName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listings` | `object[] \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `taxAndComplianceSettings` | `object \| null` | No | — |
+| `packageName` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `basePlans` | `object[] \| null` | No | — |
+| `restrictedPaymentCountries` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="listings full type">
+
+```text
+(
+  {
+    title?: string | null,
+    benefits?: (string | null)[] | null,
+    languageCode?: string | null,
+    description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="taxAndComplianceSettings full type">
+
+```text
+{
+  eeaWithdrawalRightType?: string | null,
+  productTaxCategoryCode?: string | null,
+  regionalProductAgeRatingInfos?: (
+    {
+      regionCode?: string | null,
+      productAgeRatingTier?: string | null
+    } | null
+  )[] | null,
+  taxRateInfoByRegionCode?: {
+  } | null,
+  isTokenizedDigitalAsset?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="basePlans full type">
+
+```text
+(
+  {
+    autoRenewingBasePlanType?: {
+      legacyCompatibleSubscriptionOfferId?: string | null,
+      legacyCompatible?: boolean | null,
+      prorationMode?: string | null,
+      resubscribeState?: string | null,
+      billingPeriodDuration?: string | null,
+      gracePeriodDuration?: string | null,
+      accountHoldDuration?: string | null
+    } | null,
+    basePlanId?: string | null,
+    otherRegionsConfig?: {
+      usdPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      eurPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      newSubscriberAvailability?: boolean | null
+    } | null,
+    state?: string | null,
+    regionalConfigs?: (
+      {
+        price?: {
+          units?: string | null,
+          currencyCode?: string | null,
+          nanos?: number | null
+        } | null,
+        regionCode?: string | null,
+        newSubscriberAvailability?: boolean | null
+      } | null
+    )[] | null,
+    transitionTargetConfig?: {
+      basePlanId?: string | null,
+      productId?: string | null
+    } | null,
+    prepaidBasePlanType?: {
+      timeExtension?: string | null,
+      billingPeriodDuration?: string | null
+    } | null,
+    offerTags?: (
+      {
+        tag?: string | null
+      } | null
+    )[] | null,
+    installmentsBasePlanType?: {
+      prorationMode?: string | null,
+      billingPeriodDuration?: string | null,
+      renewalType?: string | null,
+      gracePeriodDuration?: string | null,
+      accountHoldDuration?: string | null,
+      committedPaymentsCount?: number | null,
+      resubscribeState?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="restrictedPaymentCountries full type">
+
+```text
+{
+  regionCodes?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## basePlans.batchMigratePrices
+
+`subscriptions.basePlans.batchMigratePrices`
+
+Batch variant of the MigrateBasePlanPrices endpoint. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.subscriptions.basePlans.batchMigratePrices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requests: {
+    basePlanId: string,
+    productId: string,
+    latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT,
+    regionalPriceMigrations: {
+      priceIncreaseType?: PRICE_INCREASE_TYPE_UNSPECIFIED | PRICE_INCREASE_TYPE_OPT_IN | PRICE_INCREASE_TYPE_OPT_OUT,
+      regionCode: string,
+      oldestAllowedPriceVersionTime: string
+    }[],
+    packageName: string,
+    regionsVersion: {
+      version: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## basePlans.batchUpdateStates
+
+`subscriptions.basePlans.batchUpdateStates`
+
+Activates or deactivates base plans across one or multiple subscriptions. Set the latencyTolerance field on nested requests to PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT to achieve maximum update throughput.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.subscriptions.basePlans.batchUpdateStates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requests: {
+    deactivateBasePlanRequest?: {
+      productId: string,
+      latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT,
+      packageName: string,
+      basePlanId: string
+    },
+    activateBasePlanRequest?: {
+      latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT,
+      productId: string,
+      basePlanId: string,
+      packageName: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+(
+  {
+    listings?: (
+      {
+        title?: string | null,
+        benefits?: (string | null)[] | null,
+        languageCode?: string | null,
+        description?: string | null
+      } | null
+    )[] | null,
+    archived?: boolean | null,
+    taxAndComplianceSettings?: {
+      eeaWithdrawalRightType?: string | null,
+      productTaxCategoryCode?: string | null,
+      regionalProductAgeRatingInfos?: (
+        {
+          regionCode?: string | null,
+          productAgeRatingTier?: string | null
+        } | null
+      )[] | null,
+      taxRateInfoByRegionCode?: {
+      } | null,
+      isTokenizedDigitalAsset?: boolean | null
+    } | null,
+    packageName?: string | null,
+    productId?: string | null,
+    basePlans?: (
+      {
+        autoRenewingBasePlanType?: {
+          legacyCompatibleSubscriptionOfferId?: string | null,
+          legacyCompatible?: boolean | null,
+          prorationMode?: string | null,
+          resubscribeState?: string | null,
+          billingPeriodDuration?: string | null,
+          gracePeriodDuration?: string | null,
+          accountHoldDuration?: string | null
+        } | null,
+        basePlanId?: string | null,
+        otherRegionsConfig?: {
+          usdPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          eurPrice?: {
+            units?: string | null,
+            currencyCode?: string | null,
+            nanos?: number | null
+          } | null,
+          newSubscriberAvailability?: boolean | null
+        } | null,
+        state?: string | null,
+        regionalConfigs?: (
+          {
+            price?: {
+              units?: string | null,
+              currencyCode?: string | null,
+              nanos?: number | null
+            } | null,
+            regionCode?: string | null,
+            newSubscriberAvailability?: boolean | null
+          } | null
+        )[] | null,
+        transitionTargetConfig?: {
+          basePlanId?: string | null,
+          productId?: string | null
+        } | null,
+        prepaidBasePlanType?: {
+          timeExtension?: string | null,
+          billingPeriodDuration?: string | null
+        } | null,
+        offerTags?: (
+          {
+            tag?: string | null
+          } | null
+        )[] | null,
+        installmentsBasePlanType?: {
+          prorationMode?: string | null,
+          billingPeriodDuration?: string | null,
+          renewalType?: string | null,
+          gracePeriodDuration?: string | null,
+          accountHoldDuration?: string | null,
+          committedPaymentsCount?: number | null,
+          resubscribeState?: string | null
+        } | null
+      } | null
+    )[] | null,
+    restrictedPaymentCountries?: {
+      regionCodes?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## basePlans.deactivate
+
+`subscriptions.basePlans.deactivate`
+
+Deactivates a base plan. Once deactivated, the base plan will become unavailable to new subscribers, but existing subscribers will maintain their subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.subscriptions.basePlans.deactivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `basePlanId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  productId: string,
+  latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT,
+  packageName: string,
+  basePlanId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listings` | `object[] \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `taxAndComplianceSettings` | `object \| null` | No | — |
+| `packageName` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `basePlans` | `object[] \| null` | No | — |
+| `restrictedPaymentCountries` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="listings full type">
+
+```text
+(
+  {
+    title?: string | null,
+    benefits?: (string | null)[] | null,
+    languageCode?: string | null,
+    description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="taxAndComplianceSettings full type">
+
+```text
+{
+  eeaWithdrawalRightType?: string | null,
+  productTaxCategoryCode?: string | null,
+  regionalProductAgeRatingInfos?: (
+    {
+      regionCode?: string | null,
+      productAgeRatingTier?: string | null
+    } | null
+  )[] | null,
+  taxRateInfoByRegionCode?: {
+  } | null,
+  isTokenizedDigitalAsset?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="basePlans full type">
+
+```text
+(
+  {
+    autoRenewingBasePlanType?: {
+      legacyCompatibleSubscriptionOfferId?: string | null,
+      legacyCompatible?: boolean | null,
+      prorationMode?: string | null,
+      resubscribeState?: string | null,
+      billingPeriodDuration?: string | null,
+      gracePeriodDuration?: string | null,
+      accountHoldDuration?: string | null
+    } | null,
+    basePlanId?: string | null,
+    otherRegionsConfig?: {
+      usdPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      eurPrice?: {
+        units?: string | null,
+        currencyCode?: string | null,
+        nanos?: number | null
+      } | null,
+      newSubscriberAvailability?: boolean | null
+    } | null,
+    state?: string | null,
+    regionalConfigs?: (
+      {
+        price?: {
+          units?: string | null,
+          currencyCode?: string | null,
+          nanos?: number | null
+        } | null,
+        regionCode?: string | null,
+        newSubscriberAvailability?: boolean | null
+      } | null
+    )[] | null,
+    transitionTargetConfig?: {
+      basePlanId?: string | null,
+      productId?: string | null
+    } | null,
+    prepaidBasePlanType?: {
+      timeExtension?: string | null,
+      billingPeriodDuration?: string | null
+    } | null,
+    offerTags?: (
+      {
+        tag?: string | null
+      } | null
+    )[] | null,
+    installmentsBasePlanType?: {
+      prorationMode?: string | null,
+      billingPeriodDuration?: string | null,
+      renewalType?: string | null,
+      gracePeriodDuration?: string | null,
+      accountHoldDuration?: string | null,
+      committedPaymentsCount?: number | null,
+      resubscribeState?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="restrictedPaymentCountries full type">
+
+```text
+{
+  regionCodes?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## basePlans.delete
+
+`subscriptions.basePlans.delete`
+
+Deletes a base plan. Can only be done for draft base plans. This action is irreversible.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.subscriptions.basePlans.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `basePlanId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `productId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## basePlans.migratePrices
+
+`subscriptions.basePlans.migratePrices`
+
+Migrates subscribers from one or more legacy price cohorts to the current price. Requests result in Google Play notifying affected subscribers. Only up to 250 simultaneous legacy price cohorts are supported.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.subscriptions.basePlans.migratePrices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `basePlanId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  basePlanId: string,
+  productId: string,
+  latencyTolerance?: PRODUCT_UPDATE_LATENCY_TOLERANCE_UNSPECIFIED | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_SENSITIVE | PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT,
+  regionalPriceMigrations: {
+    priceIncreaseType?: PRICE_INCREASE_TYPE_UNSPECIFIED | PRICE_INCREASE_TYPE_OPT_IN | PRICE_INCREASE_TYPE_OPT_OUT,
+    regionCode: string,
+    oldestAllowedPriceVersionTime: string
+  }[],
+  packageName: string,
+  regionsVersion: {
+    version: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

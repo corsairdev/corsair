@@ -1,0 +1,120 @@
+---
+title: "Holded API: Tags"
+sidebarTitle: "Tags"
+description: "Holded API reference for Tags: 3 `holded.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Holded API reference](/plugins/holded/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Required permission: `account:tags.write` Creates a new tag in your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.holded.api.tags.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `color` | `string \| null` | No | Hex color of the tag, 7 characters long (for example #2A92ED). Only stored in accounts with the tags catalog, and only when the tag is new or was deleted: an existing tag keeps its appearance. |
+| `icon` | `string \| null` | No | FontAwesome icon key of the tag, one of: fa-tag, fa-star, fa-heart, fa-flag, fa-bookmark, fa-bell, fa-user, fa-users, fa-briefcase, fa-shopping-cart, fa-truck, fa-handshake, fa-chart-line, fa-lightbulb, fa-comments, fa-envelope, fa-globe, fa-folder, fa-cog, fa-flask, fa-bullseye, fa-map-marker-alt, fa-paper-plane, fa-circle. Only stored in accounts with the tags catalog, and only when the tag is new or was deleted: an existing tag keeps its appearance. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Required permission: `account:tags.write` Deletes a tag from your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.holded.api.tags.delete({ tag: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | Tag name (URL-encoded) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Holded accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Required permission: `account:tags.read` Returns the complete list of tags configured in your account. Tags without a stored display name keep their normalized form as name.
+
+**Risk:** `read`
+
+```ts
+await corsair.holded.api.tags.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: {
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

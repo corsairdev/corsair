@@ -12,8 +12,10 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	Balance,
 	Charges,
@@ -24,6 +26,11 @@ import {
 	Sources,
 	Tokens,
 } from './endpoints';
+import {
+	stripeGeneratedEndpointMeta,
+	stripeGeneratedEndpointSchemas,
+	stripeGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import type {
 	StripeEndpointInputs,
 	StripeEndpointOutputs,
@@ -72,7 +79,7 @@ import {
 } from './webhooks/types';
 
 export type StripePluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalStripePlugin['hooks'];
@@ -151,7 +158,8 @@ export type StripeWebhooks = {
 
 export type StripeBoundWebhooks = BindWebhooks<StripeWebhooks>;
 
-const stripeEndpointsNested = {
+// The plugin's first 22 operations, hand-written.
+const stripeLegacyEndpointsNested = {
 	balance: { get: Balance.get },
 	charges: {
 		create: Charges.create,
@@ -177,6 +185,23 @@ const stripeEndpointsNested = {
 	tokens: { create: Tokens.create },
 } as const;
 
+// Every other route of Stripe's API, generated from its OpenAPI spec
+// (endpoints/generated). A route the hand-written operations cover is not
+// generated again.
+const generated = stripeGeneratedEndpointsNested;
+const legacy = stripeLegacyEndpointsNested;
+const stripeEndpointsNested = {
+	...generated,
+	...legacy,
+	charges: { ...generated.charges, ...legacy.charges },
+	coupons: { ...generated.coupons, ...legacy.coupons },
+	customers: { ...generated.customers, ...legacy.customers },
+	paymentIntents: { ...generated.paymentIntents, ...legacy.paymentIntents },
+	prices: { ...generated.prices, ...legacy.prices },
+	sources: { ...generated.sources, ...legacy.sources },
+	tokens: { ...generated.tokens, ...legacy.tokens },
+} as const;
+
 const stripeWebhooksNested = {
 	charge: {
 		succeeded: ChargeWebhooks.succeeded,
@@ -196,7 +221,7 @@ const stripeWebhooksNested = {
 	ping: { ping: PingWebhooks.ping },
 } as const;
 
-export const stripeEndpointSchemas = {
+const stripeLegacyEndpointSchemas = {
 	'balance.get': {
 		input: StripeEndpointInputSchemas.balanceGet,
 		output: StripeEndpointOutputSchemas.balanceGet,
@@ -279,9 +304,14 @@ export const stripeEndpointSchemas = {
 	},
 } as const;
 
+export const stripeEndpointSchemas = {
+	...stripeGeneratedEndpointSchemas,
+	...stripeLegacyEndpointSchemas,
+} satisfies RequiredPluginEndpointSchemas<typeof stripeEndpointsNested>;
+
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
-const stripeEndpointMeta = {
+const stripeLegacyEndpointMeta = {
 	'balance.get': {
 		riskLevel: 'read',
 		description: 'Retrieve the current account balance',
@@ -362,6 +392,11 @@ const stripeEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Create a Stripe token',
 	},
+} as const;
+
+const stripeEndpointMeta = {
+	...stripeGeneratedEndpointMeta,
+	...stripeLegacyEndpointMeta,
 } satisfies RequiredPluginEndpointMeta<typeof stripeEndpointsNested>;
 
 const stripeWebhookSchemas = {
@@ -429,6 +464,9 @@ export const stripeAuthConfig = {
 	oauth_2: {
 		account: ['account_id'] as const,
 	},
+	managed: {
+		account: ['account_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type BaseStripePlugin<T extends StripePluginOptions> = CorsairPlugin<
@@ -493,8 +531,13 @@ export function stripe<const T extends StripePluginOptions>(
 				const res = await ctx.keys.get_webhook_signature();
 
 				if (!res) {
+					// Managed connections get their events through Hub, which checks
+					// the signature with the Stripe App's secret, so core never asks
+					// for a key. Only an endpoint the user set up needs one here.
 					throw new Error(
-						'[auth-missing:stripe:webhook_signature]: Stripe webhook signature is missing',
+						ctx.authType === 'managed'
+							? '[auth-missing:stripe:webhook_signature]: Stripe webhook signature is missing. Managed Stripe events arrive through Corsair Hub, which checks the signature; store a signing secret only for a webhook endpoint you created yourself.'
+							: '[auth-missing:stripe:webhook_signature]: Stripe webhook signature is missing',
 					);
 				}
 
@@ -523,6 +566,13 @@ export function stripe<const T extends StripePluginOptions>(
 					tokenUrl: 'https://api.stripe.com/v1/oauth/token',
 					tokenAuthMethod: 'basic_secret_only',
 				});
+			}
+
+			// Managed: a Stripe Apps OAuth token from Corsair's own Stripe App,
+			// sent as a Bearer token like the oauth_2 one. Hub mints and refreshes
+			// it (access tokens last an hour, refresh tokens rotate).
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'stripe');
 			}
 
 			throw new AuthMissingError('stripe', 'oauth_2');

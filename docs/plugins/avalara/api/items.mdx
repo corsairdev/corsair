@@ -1,0 +1,4734 @@
+---
+title: "Avalara API: Items"
+sidebarTitle: "Items"
+description: "Avalara API reference for Items: 62 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aiSearch
+
+`items.aiSearch`
+
+Parse natural language queries into structured API filters. This endpoint forwards the query to NLQ (Natural Language Query) service for interpretation and returns only the intent and structured filters. Example queries: - "give me items created in last 1 week which are having status complete" - "show me all items with item code CERMUG" - "find items containing 'mug' in description" Response format: &#123; "intent": "GET", "filters": &#123; "createdDate": &#123; "value": "from: 2025-09-12 to: 2025-09-19" &#125;, "itemStatus": &#123; "value": ["Complete"] &#125; &#125; &#125; Raw NLQ responses are logged for debugging purposes.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.aiSearch({ companyId: 1, query: 'give me items created in last 1 week which are having status complete' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns these items |
+| `query` | `string` | Yes | Natural language query to search for items |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intent` | `string \| null` | No | Intent of the search query (e.g., "GET" for read operations, "WRITE" for write operations) |
+| `filters` | `object \| null` | No | Structured filters extracted from the natural language query |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+Record<string, {
+  value?: string | any[] | {
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchDeleteClassifications
+
+`items.batchDeleteClassifications`
+
+Delete all the classifications for a given item. A classification is the code for a product in a particular tax system. Classifications enable an item to be used in multiple tax systems which may have different tax rates for a product. When an item is used in a transaction, the applicable classification will be used to determine the appropriate tax rate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.batchDeleteClassifications({ companyId: 1, itemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item. |
+| `itemId` | `number` | Yes | The ID of the item you wish to delete the classifications. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## batchDeleteCustomParameters
+
+`items.batchDeleteCustomParameters`
+
+Delete all the custom parameters for a given item. Custom parameters provide extra information about an item that can be used for various business purposes. These parameters are stored as key-value pairs where the parameter name is the key and the value is the corresponding data. Custom parameters can be used to store custom attributes, metadata, or any other supplementary information that doesn't fit into the standard item fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.batchDeleteCustomParameters({ companyId: 1, itemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item. |
+| `itemId` | `number` | Yes | The ID of the item you wish to delete the custom parameters. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## batchDeleteParameters
+
+`items.batchDeleteParameters`
+
+Delete all the parameters for a given item. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.batchDeleteParameters({ companyId: 1, itemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item. |
+| `itemId` | `number` | Yes | The ID of the item you wish to delete the parameters. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkUpload
+
+`items.bulkUpload`
+
+Create/Update one or more item objects attached to this company. Recommended number of items to create/update in a single call is upto 100. Currently, the maximum number of items that can be created/updated in a single call is 500 (This limit is subject to change). Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.bulkUpload({
+	companyId: 1,
+	items: [{
+		id: 0,
+		itemCode: 'CHIP1041',
+		taxCode: 'PF051578',
+		description: 'Potato Chips',
+		itemGroup: 'Packaged Food',
+		classifications: [{
+			id: 12212,
+			productCode: '9011900000',
+			systemCode: 'TARIC',
+			country: 'DE',
+			isPremium: false,
+		}],
+		parameters: [{ name: 'ScreenSize', value: '24', unit: 'inch' }],
+		customParameters: [{ name: 'Material Used', value: 'Nylon' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this items. |
+| `batchId` | `string` | No | Optional. The `X-Avalara-Batch-Id` header (for example: `batchv2-98421`). Ties chunks of one source file together; consumed by downstream services. |
+| `isLastChunk` | `string` | No | Optional. The `X-Avalara-Is-Last-Chunk` header. Accepts the string values `true` or `false`. Marks the final chunk of a file; consumed by downstream services. |
+| `taxMode` | `string` | No | Optional. The `X-Avalara-Tax-Mode` header (for example: `HIGH`). Governs downstream ICP tax code classification; consumed by downstream services. |
+| `items` | `object[]` | No | List of items |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  itemCode: string,
+  taxCodeId?: number,
+  taxCode?: string,
+  description: string,
+  itemGroup?: string,
+  category?: string,
+  source?: string,
+  sourceEntityId?: string,
+  itemType?: string,
+  upc?: string,
+  summary?: string,
+  classifications?: {
+    id?: number,
+    productCode: string,
+    systemCode?: string,
+    country?: string,
+    isPremium?: boolean
+  }[],
+  parameters?: {
+    name: string,
+    value: string,
+    unit?: string,
+    itemId?: number
+  }[],
+  customParameters?: {
+    name: string,
+    value: string
+  }[],
+  tags?: {
+    tagName: string,
+    itemId?: number,
+    companyId?: number
+  }[],
+  properties?: Record<string, string>,
+  itemStatus?: {
+    status?: string,
+    modifiedDate?: string
+  }[],
+  taxCodeRecommendationStatus?: {
+    status?: string,
+    message?: string
+  },
+  taxCodeRecommendations?: {
+    taxCode?: string,
+    level?: string,
+    dqLabel?: string,
+    dqIssues?: {
+      code?: string,
+      description?: string
+    }[],
+    modifiedDate?: string
+  }[],
+  taxCodeDetails?: {
+    taxCode?: string,
+    description?: string,
+    isActive?: boolean
+  },
+  hsCodeClassificationStatus?: {
+    country?: string,
+    status: string,
+    details?: string
+  }[],
+  image?: {
+    itemImageId?: string,
+    itemImageDetailId?: number,
+    companyId?: number,
+    itemId?: number,
+    createdAt?: string,
+    createdUserId?: number,
+    modifiedAt?: string,
+    modifiedUserId?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Count of processed objects |
+| `failed` | `object[] \| null` | No | Dictionary of object and respective list of errors |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  rowIndex?: number | null,
+  itemCode?: string | null,
+  errors?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`items.create`
+
+Creates one or more new item objects attached to this company. Recommended number of items to create in a single call is upto 50. Currently, the maximum number of items that can be created in a single call is 500 (This limit is subject to change). Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.create({
+	companyId: 1,
+	items: [{
+		id: 0,
+		itemCode: 'CERMUG',
+		taxCode: 'P0000000',
+		description: 'Ceramic Mug',
+		itemGroup: 'Mugs',
+		category: 'Home > Kitchen > Mugs',
+		source: 'MTCC',
+		classifications: [{
+			id: 12212,
+			productCode: '9011900000',
+			systemCode: 'TARIC',
+			country: 'DE',
+			isPremium: false,
+		}],
+		parameters: [{ name: 'ScreenSize', value: '24', unit: 'inch' }, { name: 'UPC', value: '123456789012' }, { name: 'Summary', value: 'Ceramic mugs are popular vessels for enjoying hot beverages like coffee, tea, or hot chocolate. They\'re made from clay that\'s fired at high temperatures, which gives them durability and heat retention properties' }],
+		customParameters: [{ name: 'Material Used', value: 'Nylon' }],
+		properties: { color: 'white' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item. |
+| `processRecommendationsSynchronously` | `boolean` | No | If true then Indix api will be called synchronously to get tax code recommendations. |
+| `taxMode` | `string` | No | Optional. The `X-Avalara-Tax-Mode` header (for example: `HIGH`). Governs downstream ICP tax code classification; consumed by downstream services. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  itemCode: string,
+  taxCodeId?: number,
+  taxCode?: string,
+  description: string,
+  itemGroup?: string,
+  category?: string,
+  source?: string,
+  sourceEntityId?: string,
+  itemType?: string,
+  upc?: string,
+  summary?: string,
+  classifications?: {
+    id?: number,
+    productCode: string,
+    systemCode?: string,
+    country?: string,
+    isPremium?: boolean
+  }[],
+  parameters?: {
+    name: string,
+    value: string,
+    unit?: string,
+    itemId?: number
+  }[],
+  customParameters?: {
+    name: string,
+    value: string
+  }[],
+  tags?: {
+    tagName: string,
+    itemId?: number,
+    companyId?: number
+  }[],
+  properties?: Record<string, string>,
+  itemStatus?: {
+    status?: string,
+    modifiedDate?: string
+  }[],
+  taxCodeRecommendationStatus?: {
+    status?: string,
+    message?: string
+  },
+  taxCodeRecommendations?: {
+    taxCode?: string,
+    level?: string,
+    dqLabel?: string,
+    dqIssues?: {
+      code?: string,
+      description?: string
+    }[],
+    modifiedDate?: string
+  }[],
+  taxCodeDetails?: {
+    taxCode?: string,
+    description?: string,
+    isActive?: boolean
+  },
+  hsCodeClassificationStatus?: {
+    country?: string,
+    status: string,
+    details?: string
+  }[],
+  image?: {
+    itemImageId?: string,
+    itemImageDetailId?: number,
+    companyId?: number,
+    itemId?: number,
+    createdAt?: string,
+    createdUserId?: number,
+    modifiedAt?: string,
+    modifiedUserId?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  itemCode?: string | null,
+  taxCodeId?: number | null,
+  taxCode?: string | null,
+  description?: string | null,
+  itemGroup?: string | null,
+  category?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  source?: string | null,
+  sourceEntityId?: string | null,
+  itemType?: string | null,
+  upc?: string | null,
+  summary?: string | null,
+  classifications?: {
+    id?: number | null,
+    productCode?: string | null,
+    systemCode?: string | null,
+    country?: string | null,
+    isPremium?: boolean | null
+  }[] | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    itemId?: number | null,
+    isNeededForCalculation?: boolean | null,
+    isNeededForReturns?: boolean | null,
+    isNeededForClassification?: boolean | null
+  }[] | null,
+  customParameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  tags?: {
+    tagName?: string | null,
+    itemId?: number | null,
+    companyId?: number | null
+  }[] | null,
+  properties?: Record<string, string> | null,
+  itemStatus?: {
+    status?: string | null,
+    modifiedDate?: string | null
+  }[] | null,
+  taxCodeRecommendationStatus?: {
+    status?: string | null,
+    message?: string | null
+  } | null,
+  taxCodeRecommendations?: {
+    taxCode?: string | null,
+    level?: string | null,
+    dqLabel?: string | null,
+    dqIssues?: {
+      code?: string | null,
+      description?: string | null
+    }[] | null,
+    modifiedDate?: string | null
+  }[] | null,
+  taxCodeDetails?: {
+    taxCode?: string | null,
+    description?: string | null,
+    isActive?: boolean | null
+  } | null,
+  hsCodeClassificationStatus?: {
+    id?: string | null,
+    companyId?: number | null,
+    itemId?: number | null,
+    country?: string | null,
+    status?: string | null,
+    details?: string | null,
+    createdAt?: string | null,
+    createdUserId?: number | null,
+    modifiedAt?: string | null,
+    modifiedUserId?: number | null,
+    completedAt?: string | null
+  }[] | null,
+  image?: {
+    itemImageId?: string | null,
+    itemImageDetailId?: number | null,
+    companyId?: number | null,
+    itemId?: number | null,
+    createdAt?: string | null,
+    createdUserId?: number | null,
+    modifiedAt?: string | null,
+    modifiedUserId?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createClassifications
+
+`items.createClassifications`
+
+Add classifications to an item. A classification is the code for a product in a particular tax system. Classifications enable an item to be used in multiple tax systems which may have different tax rates for a product. When an item is used in a transaction, the applicable classification will be used to determine the appropriate tax rate. An item may only have one classification per tax system.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.createClassifications({
+	companyId: 1,
+	itemId: 1,
+	items: [{ productCode: '9011900000', systemCode: 'TARIC', country: 'DE' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id. |
+| `itemId` | `number` | Yes | The item id. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  productCode: string,
+  systemCode?: string,
+  country?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  itemId?: number | null,
+  systemId?: number | null,
+  productCode?: string | null,
+  systemCode?: string | null,
+  country?: string | null,
+  isPremium?: boolean | null,
+  classificationEvent?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCustomParameters
+
+`items.createCustomParameters`
+
+Add custom parameters to an item. Custom parameters provide extra information about an item that can be used for various business purposes. These parameters are stored as key-value pairs where the parameter name is the key and the value is the corresponding data. Custom parameters can be used to store custom attributes, metadata, or any other supplementary information that doesn't fit into the standard item fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.createCustomParameters({
+	companyId: 1,
+	itemId: 1,
+	items: [{ name: 'Material Used', value: 'Nylon' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item custom parameter. |
+| `itemId` | `number` | Yes | The item id. |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createHsDutyDetail
+
+`items.createHsDutyDetail`
+
+Save the HS Duty Detail for an item into the database.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.createHsDutyDetail({
+	companyId: 1,
+	itemId: 1,
+	items: [{
+		countryOfImport: 'DE',
+		countryOfExport: 'FR',
+		countryOfOrigin: 'GB',
+		payload: {
+			id: '3123123',
+			countryOfExport: 'CN',
+			countryOfImport: 'US',
+			countryOfManufacture: 'CN',
+			hscode: '8471.30.0100',
+			manufacturerName: 'Shenzhen Tech Manufacturing Co., Ltd.',
+			productName: 'Portable Laptop Computer',
+			duty: {
+				calculationBasis: 'CIF',
+				mfn: {
+					rate: '0',
+					effectiveRate: '0',
+					uom: '%',
+					currency: 'USD',
+					formula: 'Value * 0%',
+				},
+				hasPunitiveRate: true,
+				punitiveRates: [{
+					rate: {
+						rate: '25',
+						effectiveRate: '25',
+						uom: '%',
+						currency: 'USD',
+						formula: 'Value * 25%',
+					},
+					appliesUnderDeminimis: false,
+					hsCode99: '9903.88.03',
+					rateLabel: 'Section 301 List 3',
+					description: 'Additional duty under Section 301 for goods originating from China',
+					applicability: 'China origin goods',
+					calculationMethod: 'Ad Valorem',
+					stackable: true,
+					taxOnTax: false,
+				}],
+				hasFTARate: false,
+				ftaRates: [],
+			},
+			hasCVD: true,
+			cvds: [{
+				productName: 'Portable Laptop Computer',
+				manufacturerName: 'Shenzhen Tech Manufacturing Co., Ltd.',
+				rate: {
+					rate: '10.5',
+					effectiveRate: '10.5',
+					uom: '%',
+					currency: 'USD',
+					formula: 'Value * 10.5%',
+				},
+				notes: 'Countervailing duty applies per DOC case C-570-001',
+			}],
+			hasADD: true,
+			adds: [{
+				productName: 'Portable Laptop Computer',
+				manufacturerName: 'Shenzhen Tech Manufacturing Co., Ltd.',
+				rate: {
+					rate: '15.2',
+					effectiveRate: '15.2',
+					uom: '%',
+					currency: 'USD',
+					formula: 'Value * 15.2%',
+				},
+				notes: 'Antidumping duty applies per DOC case A-570-002',
+			}],
+			hasRestrictions: true,
+			hasPGA: true,
+			restrictions: [{
+				type: 'PGA',
+				regulation: 'FCC Import Regulations',
+				complianceMessage: 'Product requires FCC certification prior to import',
+				condition: 'FCC ID must be declared at entry',
+				hsCode: '8471.30.0100',
+				governmentAgency: 'Federal Communications Commission',
+				pgaCode: 'FCC',
+				programCode: 'FCC2',
+				agencyCode: 'FCC',
+				flagNote: 'Electronic device subject to FCC rules',
+				ruleTitle: 'FCC Declaration Requirement',
+				ruleSummary: 'Radio frequency devices must comply with FCC Part 15 rules',
+				searchKeyword: 'laptop, radio frequency device',
+				legislationTitle: '47 CFR Part 15',
+				legislationSummary: 'Rules governing radio frequency devices',
+				textLink: 'https://www.ecfr.gov/current/title-47/part-15',
+				webLink: 'https://www.fcc.gov/importation',
+				topic: 'Telecommunications Compliance',
+			}],
+			effectiveDate: '2026-01-01',
+			effectiveRate: 50.7,
+			effectiveRateFormula: 'MFN(0%) + Section301(25%) + CVD(10.5%) + ADD(15.2%)',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company for which you want to create these duty quotes. |
+| `itemId` | `number` | Yes | The ID of the item for which you want to create duty quotes. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  countryOfImport: string,
+  countryOfExport: string,
+  countryOfOrigin: string,
+  payload: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  itemId?: number | null,
+  companyId?: number | null,
+  countryOfImport?: string | null,
+  countryOfExport?: string | null,
+  countryOfOrigin?: string | null,
+  createdDate?: string | null,
+  payload?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createParameters
+
+`items.createParameters`
+
+Add parameters to an item. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.createParameters({
+	companyId: 1,
+	itemId: 1,
+	items: [{ name: 'ScreenSize', value: '24', unit: 'inch' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item parameter. |
+| `itemId` | `number` | Yes | The item id. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  value: string,
+  unit?: string,
+  itemId?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  unit?: string | null,
+  itemId?: number | null,
+  isNeededForCalculation?: boolean | null,
+  isNeededForReturns?: boolean | null,
+  isNeededForClassification?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTags
+
+`items.createTags`
+
+Creates one or more new `Tag` objects attached to this Item. Item tags puts multiple labels for an item. So that item can be easily grouped by these tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.createTags({
+	companyId: 1,
+	itemId: 1,
+	items: [{ tagName: 'Import_Restricted', itemId: 151284220, companyId: 8010687 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that defined these items |
+| `itemId` | `number` | Yes | The ID of the item as defined by the company that owns this tag. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  tagName: string,
+  itemId?: number,
+  companyId?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tagName?: string | null,
+  itemId?: number | null,
+  companyId?: number | null,
+  itemTagDetailId?: number | null,
+  tagId?: number | null,
+  createdDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTaxCodeBatch
+
+`items.createTaxCodeBatch`
+
+Creates a new batch for asynchronous tax code recommendations processing. The batch is processed asynchronously; check its status with the `items.getBatchTaxCodeRecommendations` endpoint. Recommendations (and data quality) are returned from that endpoint, not from this response. The `thinkingMode` query parameter applies to the whole batch and is fixed at batch-creation time. A batch created with `thinkingMode=high` can contain only one item. The `X-Avalara-Client` header is required for this API; a missing header returns 400 Bad Request. The maximum number of items that can be created in a single call is 2,000 (This limit is subject to change). Batches are automatically deleted after 1 day. Needs approval: it starts Avalara Item Classification work, which Avalara bills as a separate service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.createTaxCodeBatch({
+	companyId: 1,
+	items: [{
+		itemId: 445566,
+		description: 'Ceramic Mug',
+		category: 'Home > Kitchen > Mugs',
+		itemType: 'Physical',
+		upc: '123456789012',
+		summary: 'A beautiful ceramic mug for hot beverages',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to get tax code recommendations for. |
+| `thinkingMode` | `string` | No | Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  itemId?: number,
+  description: string,
+  category?: string,
+  itemType?: string,
+  upc?: string,
+  summary?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companyId?: number | null,
+  batchId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createTaxCodeClassificationRequest
+
+`items.createTaxCodeClassificationRequest`
+
+Creates a new tax code classification request. Avalara AvaTax system tax codes represent various goods and services classified by industry or consumer categories and major physical similarities. Taxability rules are associated with tax codes. Customers can map their Items to tax codes allowing them to take advantage of thousands of tax rules in the AvaTax engine resulting in accurate taxability determinations. Needs approval: it starts Avalara Item Classification work, which Avalara bills as a separate service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.createTaxCodeClassificationRequest({
+	companyId: 1,
+	itemIds: [987654, 876543, 765432],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that creates this request. |
+| `itemIds` | `number[]` | No | Item ids for which classification has to be initiated |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `number \| null` | No | The unique Request Id of classification request |
+| `companyId` | `number \| null` | No | The unique ID number of the company that has created classification request. |
+| `request` | `string \| null` | No | The classification request |
+| `status` | `string \| null` | No | The status of classification request |
+| `requestType` | `string \| null` | No | The request type of classification request |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this classification request. |
+| `createdDate` | `string \| null` | No | The date/time when this request was created. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+
+
+
+---
+
+## delete
+
+`items.delete`
+
+Deletes the item object at this URL. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item. |
+| `id` | `number` | Yes | The ID of the item you wish to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteBatchTaxCodeRecommendations
+
+`items.deleteBatchTaxCodeRecommendations`
+
+Deletes the specified tax code recommendation batch. Returns '404 Not Found' if the batch is already deleted, does not exist, or belongs to a different company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.deleteBatchTaxCodeRecommendations({ companyId: 1, batchId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID of the company. |
+| `batchId` | `number` | Yes | The unique ID of the batch to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCatalogue
+
+`items.deleteCatalogue`
+
+Deletes the item object at this URL. Items are a way of separating your tax calculation process from your tax configuration details. Use this endpoint to delete an existing item with item code. Deleting an item will also delete the parameters, classifications, and product categories associated with that item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.deleteCatalogue({ companyId: 1, itemCode: 'SKU-COLDBREW-12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item. |
+| `itemCode` | `string` | Yes | The code of the item you want to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteClassification
+
+`items.deleteClassification`
+
+Delete a single item classification. A classification is the code for a product in a particular tax system. Classifications enable an item to be used in multiple tax systems which may have different tax rates for a product. When an item is used in a transaction, the applicable classification will be used to determine the appropriate tax rate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.deleteClassification({ companyId: 1, itemId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id. |
+| `itemId` | `number` | Yes | The item id. |
+| `id` | `number` | Yes | The item classification id. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCustomParameter
+
+`items.deleteCustomParameter`
+
+Delete a single item custom parameter. Custom parameters provide extra information about an item that can be used for various business purposes. These parameters are stored as key-value pairs where the parameter name is the key and the value is the corresponding data. Custom parameters can be used to store custom attributes, metadata, or any other supplementary information that doesn't fit into the standard item fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.deleteCustomParameter({ companyId: 1, itemId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `itemId` | `number` | Yes | The item id |
+| `id` | `number` | Yes | The custom parameter id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteHsCodeClassificationStatus
+
+`items.deleteHsCodeClassificationStatus`
+
+Deletes HS Code classification status for the item by status id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.deleteHsCodeClassificationStatus({ companyId: 1, itemId: 1, id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to which this item belongs |
+| `itemId` | `number` | Yes | The ID of the item |
+| `id` | `string` | Yes | The HS Code classification status id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Avalara accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteHsDutyDetail
+
+`items.deleteHsDutyDetail`
+
+Delete HS Duty Detail for the CompanyId, ItemId and CountryOfImport.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.deleteHsDutyDetail({ companyId: 1, itemId: 1, countryOfImport: 'CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company. |
+| `itemId` | `number` | Yes | The ID of the item. |
+| `countryOfImport` | `string` | Yes | The country of import (required). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteImage
+
+`items.deleteImage`
+
+Delete the image associated with an item. Permanently deletes both the image and its association with the specified item. This endpoint allows users to manage product visual representations by removing outdated or incorrect images, and cleaning up unused resources in the system. Once deleted, the image association cannot be recovered. To use the image again, it must be re-uploaded and re-linked with the item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.deleteImage({ companyId: 1, itemId: 1, imageId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID of the company. |
+| `itemId` | `number` | Yes | The unique ID of the item. |
+| `imageId` | `string` | Yes | The unique ID of the image to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteParameter
+
+`items.deleteParameter`
+
+Delete a single item parameter. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.deleteParameter({ companyId: 1, itemId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `itemId` | `number` | Yes | The item id |
+| `id` | `number` | Yes | The parameter id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTag
+
+`items.deleteTag`
+
+Deletes the `Tag` object of an Item at this URL. Item tags puts multiple labels for an item. So that item can be easily grouped by these tags.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.deleteTag({ companyId: 1, itemId: 1, itemTagDetailId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that defined these items |
+| `itemId` | `number` | Yes | The ID of the item as defined by the company that owns this tag. |
+| `itemTagDetailId` | `number` | Yes | The ID of the item tag detail you wish to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteTags
+
+`items.deleteTags`
+
+Deletes all `Tags` objects of an Item at this URL. Item tags puts multiple labels for an item. So that item can be easily grouped by these tags.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.deleteTags({ companyId: 1, itemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that defined these items. |
+| `itemId` | `number` | Yes | The ID of the item as defined by the company that owns this tag. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dismissHsCodeClassificationStatus
+
+`items.dismissHsCodeClassificationStatus`
+
+Dismiss the existing `Status` and `Details` of the ItemHSCodeClassificationStatus object at this URL with an updated object.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.dismissHsCodeClassificationStatus({ companyId: 1, itemId: 1, country: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to which this item belongs. |
+| `itemId` | `number` | Yes | The ID of the item whose classification status you want to update. |
+| `country` | `string` | Yes | The country of the HS code classification request status record that is to be updated. |
+| `isExport` | `boolean` | No | If true, operate against the Schedule B / HTSB (export) code set instead of the default HTS (import) code set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of this HS code classification. |
+| `companyId` | `number \| null` | No | The unique ID of the company that owns this HS code classification. |
+| `itemId` | `number \| null` | No | A unique code representing the item |
+| `country` | `string \| null` | No | The country for which the item is getting classified. |
+| `status` | `string \| null` | No | The status of the HS code classification |
+| `details` | `string \| null` | No | The description for the HS code classification being created/updated. |
+| `createdAt` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The ID of the user who created this record. |
+| `modifiedAt` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The ID of the user who last modified this record. |
+| `completedAt` | `string \| null` | No | The date/time when the request for this record was completed. |
+
+
+
+---
+
+## fetchHsDutyDetail
+
+`items.fetchHsDutyDetail`
+
+This endpoint does not save data. Use the `items.createHsDutyDetail` endpoint to save it.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.fetchHsDutyDetail({
+	companyId: 1,
+	itemId: 1,
+	items: [{
+		countryOfImport: 'IN',
+		countryOfExport: 'DE',
+		countryOfOrigin: 'GB',
+		manufacturerName: 'ABC Manufacturing',
+		hscode: '9011900000',
+		startDate: '2026-01-01T00:00:00',
+		endDate: '2026-01-01T00:00:00',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company for which you want to get additional HS Duty Details. |
+| `itemId` | `number` | Yes | The unique ID of the item for which you want to get additional HS Duty Details. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  countryOfImport: string,
+  countryOfExport: string,
+  countryOfOrigin: string,
+  manufacturerName?: string,
+  hscode: string,
+  startDate?: string,
+  endDate?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  itemId?: number | null,
+  companyId?: number | null,
+  countryOfImport?: string | null,
+  countryOfExport?: string | null,
+  countryOfOrigin?: string | null,
+  createdDate?: string | null,
+  payload?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`items.get`
+
+Get the `Item` object identified by this URL. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item object |
+| `id` | `number` | Yes | The primary key of this item |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this item. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that owns this item. |
+| `itemCode` | `string \| null` | No | A unique code representing this item. |
+| `taxCodeId` | `number \| null` | No | The unique ID number of the tax code that is applied when selling this item. When creating or updating an item, you can either specify the Tax Code ID number or the Tax Code string; you do not need to specify both values. |
+| `taxCode` | `string \| null` | No | The unique code string of the Tax Code that is applied when selling this item. When creating or updating an item, you can either specify the Tax Code ID number or the Tax Code string; you do not need to specify both values. Supports $filter (e.g. taxCode eq 'P0000000') for Avalara system tax codes. For company-specific custom tax codes, filter by taxCodeId instead. |
+| `description` | `string \| null` | No | A friendly description of this item in your product catalog. |
+| `itemGroup` | `string \| null` | No | A way to group similar items. |
+| `category` | `string \| null` | No | A category of product |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `source` | `string \| null` | No | Source of creation of this. |
+| `sourceEntityId` | `string \| null` | No | The unique identifier of this item at the source |
+| `itemType` | `string \| null` | No | Type of item |
+| `upc` | `string \| null` | No | Universal unique code for item Deprecated - As of 6/25/2024, this field is deprecated. Instead of using this field, you can pass this value as a parameter. `The parameter name is UPC`. |
+| `summary` | `string \| null` | No | Long Summary for Item Deprecated - As of 6/25/2024, this field is deprecated. Instead of using this field, you can pass this value as a parameter. `The parameter name is Summary`. |
+| `classifications` | `object[] \| null` | No | List of classifications that belong to this item. A single classification consists of a productCode and a systemCode for a particular item. Please note: `taxCode` (ProductCode for SystemCode `AVATAXCODE`) is being removed from `classifications`. You can still find it in the `taxCode` field. |
+| `parameters` | `object[] \| null` | No | List of item parameters. |
+| `customParameters` | `object[] \| null` | No | List of item custom parameters |
+| `tags` | `object[] \| null` | No | List of item tags. |
+| `properties` | `Record<string, string> \| null` | No | Additional key-description of the product. |
+| `itemStatus` | `object[] \| null` | No | List of item status |
+| `taxCodeRecommendationStatus` | `object \| null` | No | Output model for item tax code recommendation status |
+| `taxCodeRecommendations` | `object[] \| null` | No | Item tax code recommendations |
+| `taxCodeDetails` | `object \| null` | No | ItemTaxCodeDetailsOutputModel |
+| `hsCodeClassificationStatus` | `object[] \| null` | No | List of item parameters |
+| `image` | `object \| null` | No | Item image details model |
+
+<AccordionGroup>
+<Accordion title="classifications full type">
+
+```text
+{
+  id?: number | null,
+  productCode?: string | null,
+  systemCode?: string | null,
+  country?: string | null,
+  isPremium?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  unit?: string | null,
+  itemId?: number | null,
+  isNeededForCalculation?: boolean | null,
+  isNeededForReturns?: boolean | null,
+  isNeededForClassification?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customParameters full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tagName?: string | null,
+  itemId?: number | null,
+  companyId?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="itemStatus full type">
+
+```text
+{
+  status?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxCodeRecommendationStatus full type">
+
+```text
+{
+  status?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxCodeRecommendations full type">
+
+```text
+{
+  taxCode?: string | null,
+  level?: string | null,
+  dqLabel?: string | null,
+  dqIssues?: {
+    code?: string | null,
+    description?: string | null
+  }[] | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxCodeDetails full type">
+
+```text
+{
+  taxCode?: string | null,
+  description?: string | null,
+  isActive?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hsCodeClassificationStatus full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: number | null,
+  itemId?: number | null,
+  country?: string | null,
+  status?: string | null,
+  details?: string | null,
+  createdAt?: string | null,
+  createdUserId?: number | null,
+  modifiedAt?: string | null,
+  modifiedUserId?: number | null,
+  completedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  itemImageId?: string | null,
+  itemImageDetailId?: number | null,
+  companyId?: number | null,
+  itemId?: number | null,
+  createdAt?: string | null,
+  createdUserId?: number | null,
+  modifiedAt?: string | null,
+  modifiedUserId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatchTaxCodeRecommendations
+
+`items.getBatchTaxCodeRecommendations`
+
+Retrieves the status of a tax code recommendation batch created with `items.createTaxCodeBatch`. When the batch status is `Completed`, the response also includes the tax code recommendations, and the data quality (`dqLabel` / `dqIssues`) of each item, for all items in the batch. For any other status only the status information is returned. Returns '404 Not Found' if the company or the batch does not exist, or the batch has been deleted. Batches are automatically deleted after 1 day.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.getBatchTaxCodeRecommendations({ companyId: 1, batchId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns the batch. |
+| `batchId` | `number` | Yes | The ID of the batch, as returned by CreateTaxcodeBatch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `number \| null` | No | The unique ID of the batch. |
+| `batchStatus` | `string \| null` | No | The current processing status of the batch. Possible values: "Pending", "InProgress", "Completed", "Failed". New values may be added, so clients must handle values they do not recognize. |
+| `value` | `object[] \| null` | No | The list of items with their tax code recommendations. This property is populated only when the batch status is "Completed". |
+| `message` | `string \| null` | No | An optional message providing additional information about the batch. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  itemId?: number | null,
+  description?: string | null,
+  category?: string | null,
+  itemType?: string | null,
+  upc?: string | null,
+  summary?: string | null,
+  dqLabel?: string | null,
+  dqIssues?: {
+    code?: string | null,
+    description?: string | null
+  }[] | null,
+  modifiedDate?: string | null,
+  taxCodeRecommendations?: {
+    taxCode?: string | null,
+    level?: string | null,
+    taxCodeDescription?: string | null,
+    dqLabel?: string | null,
+    dqIssues?: {
+      code?: string | null,
+      description?: string | null
+    }[] | null,
+    modifiedDate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClassification
+
+`items.getClassification`
+
+Retrieve a single item classification. A classification is the code for a product in a particular tax system. Classifications enable an item to be used in multiple tax systems which may have different tax rates for a product. When an item is used in a transaction, the applicable classification will be used to determine the appropriate tax rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.getClassification({ companyId: 1, itemId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id. |
+| `itemId` | `number` | Yes | The item id. |
+| `id` | `number` | Yes | The item classification id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this product. |
+| `itemId` | `number \| null` | No | The unique ID number of the item this product belongs to. |
+| `systemId` | `number \| null` | No | The system id which the product belongs. |
+| `productCode` | `string \| null` | No | A unique code representing this item. |
+| `systemCode` | `string \| null` | No | A unique code representing this item. |
+| `country` | `string \| null` | No | A unique code representing this item. |
+| `isPremium` | `boolean \| null` | No | If there is an premium classification justification present for this classification |
+| `classificationEvent` | `string \| null` | No | This represents the type of classification event. |
+
+
+
+---
+
+## getCustomParameter
+
+`items.getCustomParameter`
+
+Retrieve a single item custom parameter. Custom parameters provide extra information about an item that can be used for various business purposes. These parameters are stored as key-value pairs where the parameter name is the key and the value is the corresponding data. Custom parameters can be used to store custom attributes, metadata, or any other supplementary information that doesn't fit into the standard item fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.getCustomParameter({ companyId: 1, itemId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `itemId` | `number` | Yes | The item id |
+| `id` | `number` | Yes | The custom parameter id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this item custom parameter |
+| `name` | `string \| null` | No | A unique code representing this item custom parameter. |
+| `value` | `string \| null` | No | The value of the custom parameter for this item. When creating or updating an item, you can specify custom parameter values to store additional metadata or business-specific information. |
+
+
+
+---
+
+## getHsCodeClassificationSla
+
+`items.getHsCodeClassificationSla`
+
+This endpoint returns the SLA details for HS code classification for the specified company. The response includes information about processing times, service commitments, and other relevant SLA terms.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.getHsCodeClassificationSla({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company for which to retrieve the SLA details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slaInHours` | `number \| null` | No | The SLA time in hours |
+
+
+
+---
+
+## getHsDutyDetail
+
+`items.getHsDutyDetail`
+
+Fetches the HS Duty Detail for the given CompanyId, ItemId and CountryOfImport.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.getHsDutyDetail({ companyId: 1, itemId: 1, countryOfImport: 'CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company. |
+| `itemId` | `number` | Yes | The ID of the item. |
+| `countryOfImport` | `string` | Yes | The country of import (required). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `number \| null` | No | The unique ID of the item. Sourced from the URL path, not the request body — callers should not (and per the generated spec, cannot) set this here. |
+| `companyId` | `number \| null` | No | The unique ID of the company. Sourced from the URL path, not the request body — callers should not (and per the generated spec, cannot) set this here. |
+| `countryOfImport` | `string \| null` | No | The country of import (ISO 3166-1 alpha-2). |
+| `countryOfExport` | `string \| null` | No | The country of export (ISO 3166-1 alpha-2). |
+| `countryOfOrigin` | `string \| null` | No | The country of origin (ISO 3166-1 alpha-2). |
+| `createdDate` | `string \| null` | No | The date this row was first created. |
+| `payload` | `object \| null` | No | The raw quoting/MTCC duty quote response, carried verbatim. Its internal fields are owned by quoting/MTCC, not IMCS, and are not validated or typed by this service. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParameter
+
+`items.getParameter`
+
+Retrieve a single item parameter. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.getParameter({ companyId: 1, itemId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `itemId` | `number` | Yes | The item id |
+| `id` | `number` | Yes | The parameter id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The id of the parameter. |
+| `name` | `string \| null` | No | The parameter's name. |
+| `value` | `string \| null` | No | The value for the parameter. |
+| `unit` | `string \| null` | No | The unit of measurement code for the parameter. |
+| `itemId` | `number \| null` | No | The item id |
+| `isNeededForCalculation` | `boolean \| null` | No | This field identifies if parameter is needed for calculation |
+| `isNeededForReturns` | `boolean \| null` | No | This field identifies if parameter is needed for returns |
+| `isNeededForClassification` | `boolean \| null` | No | This field identifies if parameter is needed for classification |
+
+
+
+---
+
+## getPremiumClassification
+
+`items.getPremiumClassification`
+
+Retrieves the premium classification for an ItemCode and SystemCode.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.getPremiumClassification({ companyId: 1, itemCode: 'SKU-COLDBREW-12', systemCode: 'HTS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item object |
+| `itemCode` | `string` | Yes | The ItemCode of the item for which you want to retrieve premium classification |
+| `systemCode` | `string` | Yes | The SystemCode for which you want to retrieve premium classification |
+| `country` | `string` | No | Optional: Provide the country for which you want to retrieve the premium classification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ItemPremiumClassificationDetailId |
+| `itemCode` | `string \| null` | No | Item associated with this premium classification. |
+| `companyId` | `number \| null` | No | CompanyId with which the Item is associated. |
+| `hsCode` | `string \| null` | No | The HS code associated with this item's premium classification. |
+| `systemCode` | `string \| null` | No | SystemCode associated with this premium classificaitons. |
+| `justification` | `string \| null` | No | Justification why this HsCode is attached to this item. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The user who created the record. |
+| `country` | `string \| null` | No | The country code associated with this premium classification. |
+
+
+
+---
+
+## getProductImage
+
+`items.getProductImage`
+
+Get the image file for the specified image ID linked to the item. This endpoint allows users to retrieve and display product images in user interfaces or to verify the current image associated with a specific item. The answer's `imageUrl` is the image file's link, which may carry its own access signature, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.getProductImage({ companyId: 1, itemId: 1, imageId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID of the company. |
+| `itemId` | `number` | Yes | The unique ID of the item. |
+| `imageId` | `string` | Yes | The unique ID of the image to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageUrl` | `string \| null` | No | The image url |
+| `itemImageId` | `string \| null` | No | Guid Primary key for ItemImage |
+| `itemImageDetailId` | `number \| null` | No | Numeric primary key for ItemImage |
+| `companyId` | `number \| null` | No | Gets or sets the company ID associated with the item image. |
+| `itemId` | `number \| null` | No | Gets or sets the item ID. |
+| `createdAt` | `string \| null` | No | Gets or sets the creation timestamp of the item image. |
+| `createdUserId` | `number \| null` | No | Gets or sets the ID of the user who created the item image. |
+| `modifiedAt` | `string \| null` | No | Gets or sets the last modification timestamp of the item image. |
+| `modifiedUserId` | `number \| null` | No | Gets or sets the ID of the user who last modified the item image. |
+
+
+
+---
+
+## getSyncTaxCodeRecommendations
+
+`items.getSyncTaxCodeRecommendations`
+
+Generates real-time tax code recommendations for provided item details. For callers that identify themselves via X-Avalara-Client: AVATAXUI, each item in the request must include itemId (the primary key of an existing item within this company); the recommendation is persisted against that item. For every other caller, itemId is optional and ignored — no data is stored and behavior is unchanged from before. The maximum number of items that can be processed in a single call is 50 (This limit is subject to change). The recommendation depth is controlled by the `thinkingMode` query parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.getSyncTaxCodeRecommendations({
+	companyId: 1,
+	items: [{
+		itemId: 445566,
+		description: 'Ceramic Mug',
+		category: 'Home > Kitchen > Mugs',
+		itemType: 'Physical',
+		upc: '123456789012',
+		summary: 'A beautiful ceramic mug for hot beverages',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company to get tax code recommendations for. |
+| `thinkingMode` | `string` | No | Controls how thorough the tax code recommendation is. `low` is the fastest. `medium` is slower and more thorough. `high` is the slowest and most thorough, can take up to 36 seconds, and accepts only one item per request (more than one returns 400 Bad Request). An unrecognized value returns 400 Bad Request. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  itemId?: number,
+  description: string,
+  category?: string,
+  itemType?: string,
+  upc?: string,
+  summary?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  itemId?: number | null,
+  description?: string | null,
+  category?: string | null,
+  itemType?: string | null,
+  upc?: string | null,
+  summary?: string | null,
+  dqLabel?: string | null,
+  dqIssues?: {
+    code?: string | null,
+    description?: string | null
+  }[] | null,
+  modifiedDate?: string | null,
+  taxCodeRecommendations?: {
+    taxCode?: string | null,
+    level?: string | null,
+    taxCodeDescription?: string | null,
+    dqLabel?: string | null,
+    dqIssues?: {
+      code?: string | null,
+      description?: string | null
+    }[] | null,
+    modifiedDate?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTags
+
+`items.getTags`
+
+Get the `Tag` objects of an Item identified by this URL. Item tags puts multiple labels for an item. So that item can be easily grouped by these tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.getTags({ companyId: 1, itemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that defined these items |
+| `itemId` | `number` | Yes | The ID of the item as defined by the company that owns this tag. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* tagName |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  tagName?: string | null,
+  itemId?: number | null,
+  companyId?: number | null,
+  itemTagDetailId?: number | null,
+  tagId?: number | null,
+  createdDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaxCodeRecommendations
+
+`items.getTaxCodeRecommendations`
+
+Provides at least three tax-code recommendations for the given company ID and item ID
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.getTaxCodeRecommendations({ companyId: 1, itemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `itemId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  taxCode?: string | null,
+  level?: string | null,
+  dqLabel?: string | null,
+  dqIssues?: {
+    code?: string | null,
+    description?: string | null
+  }[] | null,
+  modifiedDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## initiateHsCodeClassification
+
+`items.initiateHsCodeClassification`
+
+Create an HS code classification request. Needs approval: it starts Avalara Item Classification work, which Avalara bills as a separate service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.initiateHsCodeClassification({
+	companyId: 1,
+	items: [{
+		itemId: 12345677890,
+		countryOfDestinations: ['US', 'CA', 'BR'],
+		isPremiumClassification: false,
+		isReclassification: false,
+		isDisputed: false,
+		isPriority: false,
+		isExport: false,
+		isExportControl: false,
+		isCompliance: false,
+		instructions: 'Sample instructions.',
+		language: 'en-us',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company for which you want to create this HS code classification request. |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  itemId: number,
+  countryOfDestinations: string[],
+  isPremiumClassification?: boolean,
+  isReclassification?: boolean,
+  isDisputed?: boolean,
+  isPriority?: boolean,
+  isExport?: boolean,
+  isExportControl?: boolean,
+  isCompliance: boolean,
+  instructions?: string,
+  language?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: number | null,
+  failed?: {
+    itemId?: number | null,
+    errors?: {
+      code?: string | null,
+      message?: string | null,
+      target?: string | null,
+      faultCode?: string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`items.list`
+
+List all items defined for the current company. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that defined these items |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* source, sourceEntityId, itemType, upc, summary, classifications, parameters, customParameters, tags, properties, itemStatus, taxCodeRecommendationStatus, taxCodeRecommendations, taxCodeDetails, hsCodeClassificationStatus, image |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+| `tagName` | `string` | No | Tag Name on the basis of which you want to filter Items |
+| `itemStatus` | `string` | No | A comma separated list of item status on the basis of which you want to filter Items |
+| `taxCodeRecommendationStatus` | `string` | No | Tax code recommendation status on the basis of which you want to filter Items |
+| `hsCodeClassificationStatus` | `string` | No | HS code classification status on the basis of which you want to filter items. |
+| `hsCodeExistsInCountries` | `string` | No | A comma-separated list of countries for which the HS code is assigned and based on which you want to filter the items. |
+| `hsCodeDoesNotExistsInCountries` | `string` | No | A comma-separated list of countries for which the HS code is not assigned and based on which you want to filter the items. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  itemCode?: string | null,
+  taxCodeId?: number | null,
+  taxCode?: string | null,
+  description?: string | null,
+  itemGroup?: string | null,
+  category?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  source?: string | null,
+  sourceEntityId?: string | null,
+  itemType?: string | null,
+  upc?: string | null,
+  summary?: string | null,
+  classifications?: {
+    id?: number | null,
+    productCode?: string | null,
+    systemCode?: string | null,
+    country?: string | null,
+    isPremium?: boolean | null
+  }[] | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    itemId?: number | null,
+    isNeededForCalculation?: boolean | null,
+    isNeededForReturns?: boolean | null,
+    isNeededForClassification?: boolean | null
+  }[] | null,
+  customParameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  tags?: {
+    tagName?: string | null,
+    itemId?: number | null,
+    companyId?: number | null
+  }[] | null,
+  properties?: Record<string, string> | null,
+  itemStatus?: {
+    status?: string | null,
+    modifiedDate?: string | null
+  }[] | null,
+  taxCodeRecommendationStatus?: {
+    status?: string | null,
+    message?: string | null
+  } | null,
+  taxCodeRecommendations?: {
+    taxCode?: string | null,
+    level?: string | null,
+    dqLabel?: string | null,
+    dqIssues?: {
+      code?: string | null,
+      description?: string | null
+    }[] | null,
+    modifiedDate?: string | null
+  }[] | null,
+  taxCodeDetails?: {
+    taxCode?: string | null,
+    description?: string | null,
+    isActive?: boolean | null
+  } | null,
+  hsCodeClassificationStatus?: {
+    id?: string | null,
+    companyId?: number | null,
+    itemId?: number | null,
+    country?: string | null,
+    status?: string | null,
+    details?: string | null,
+    createdAt?: string | null,
+    createdUserId?: number | null,
+    modifiedAt?: string | null,
+    modifiedUserId?: number | null,
+    completedAt?: string | null
+  }[] | null,
+  image?: {
+    itemImageId?: string | null,
+    itemImageDetailId?: number | null,
+    companyId?: number | null,
+    itemId?: number | null,
+    createdAt?: string | null,
+    createdUserId?: number | null,
+    modifiedAt?: string | null,
+    modifiedUserId?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`items.listAll`
+
+Get multiple item objects across all companies. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* source, sourceEntityId, itemType, upc, summary, classifications, parameters, customParameters, tags, properties, itemStatus, taxCodeRecommendationStatus, taxCodeRecommendations, taxCodeDetails, hsCodeClassificationStatus, image |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  itemCode?: string | null,
+  taxCodeId?: number | null,
+  taxCode?: string | null,
+  description?: string | null,
+  itemGroup?: string | null,
+  category?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  source?: string | null,
+  sourceEntityId?: string | null,
+  itemType?: string | null,
+  upc?: string | null,
+  summary?: string | null,
+  classifications?: {
+    id?: number | null,
+    productCode?: string | null,
+    systemCode?: string | null,
+    country?: string | null,
+    isPremium?: boolean | null
+  }[] | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    itemId?: number | null,
+    isNeededForCalculation?: boolean | null,
+    isNeededForReturns?: boolean | null,
+    isNeededForClassification?: boolean | null
+  }[] | null,
+  customParameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  tags?: {
+    tagName?: string | null,
+    itemId?: number | null,
+    companyId?: number | null
+  }[] | null,
+  properties?: Record<string, string> | null,
+  itemStatus?: {
+    status?: string | null,
+    modifiedDate?: string | null
+  }[] | null,
+  taxCodeRecommendationStatus?: {
+    status?: string | null,
+    message?: string | null
+  } | null,
+  taxCodeRecommendations?: {
+    taxCode?: string | null,
+    level?: string | null,
+    dqLabel?: string | null,
+    dqIssues?: {
+      code?: string | null,
+      description?: string | null
+    }[] | null,
+    modifiedDate?: string | null
+  }[] | null,
+  taxCodeDetails?: {
+    taxCode?: string | null,
+    description?: string | null,
+    isActive?: boolean | null
+  } | null,
+  hsCodeClassificationStatus?: {
+    id?: string | null,
+    companyId?: number | null,
+    itemId?: number | null,
+    country?: string | null,
+    status?: string | null,
+    details?: string | null,
+    createdAt?: string | null,
+    createdUserId?: number | null,
+    modifiedAt?: string | null,
+    modifiedUserId?: number | null,
+    completedAt?: string | null
+  }[] | null,
+  image?: {
+    itemImageId?: string | null,
+    itemImageDetailId?: number | null,
+    companyId?: number | null,
+    itemId?: number | null,
+    createdAt?: string | null,
+    createdUserId?: number | null,
+    modifiedAt?: string | null,
+    modifiedUserId?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBySystemCode
+
+`items.listBySystemCode`
+
+Retrieve items based on System Code Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.listBySystemCode({ companyId: 1, systemCode: 'HTS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that defined these items |
+| `systemCode` | `string` | Yes | System code on the basis of which you want to filter Items |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+| `filter` | `string` | No | Filter |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  itemCode?: string | null,
+  taxCodeId?: number | null,
+  taxCode?: string | null,
+  description?: string | null,
+  itemGroup?: string | null,
+  category?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  source?: string | null,
+  sourceEntityId?: string | null,
+  itemType?: string | null,
+  upc?: string | null,
+  summary?: string | null,
+  classifications?: {
+    id?: number | null,
+    productCode?: string | null,
+    systemCode?: string | null,
+    country?: string | null,
+    isPremium?: boolean | null
+  }[] | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    itemId?: number | null,
+    isNeededForCalculation?: boolean | null,
+    isNeededForReturns?: boolean | null,
+    isNeededForClassification?: boolean | null
+  }[] | null,
+  customParameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  tags?: {
+    tagName?: string | null,
+    itemId?: number | null,
+    companyId?: number | null
+  }[] | null,
+  properties?: Record<string, string> | null,
+  itemStatus?: {
+    status?: string | null,
+    modifiedDate?: string | null
+  }[] | null,
+  taxCodeRecommendationStatus?: {
+    status?: string | null,
+    message?: string | null
+  } | null,
+  taxCodeRecommendations?: {
+    taxCode?: string | null,
+    level?: string | null,
+    dqLabel?: string | null,
+    dqIssues?: {
+      code?: string | null,
+      description?: string | null
+    }[] | null,
+    modifiedDate?: string | null
+  }[] | null,
+  taxCodeDetails?: {
+    taxCode?: string | null,
+    description?: string | null,
+    isActive?: boolean | null
+  } | null,
+  hsCodeClassificationStatus?: {
+    id?: string | null,
+    companyId?: number | null,
+    itemId?: number | null,
+    country?: string | null,
+    status?: string | null,
+    details?: string | null,
+    createdAt?: string | null,
+    createdUserId?: number | null,
+    modifiedAt?: string | null,
+    modifiedUserId?: number | null,
+    completedAt?: string | null
+  }[] | null,
+  image?: {
+    itemImageId?: string | null,
+    itemImageDetailId?: number | null,
+    companyId?: number | null,
+    itemId?: number | null,
+    createdAt?: string | null,
+    createdUserId?: number | null,
+    modifiedAt?: string | null,
+    modifiedUserId?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTag
+
+`items.listByTag`
+
+Get multiple item objects associated with given tag. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.listByTag({ companyId: 1, tag: 'beverages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that defined these items. |
+| `tag` | `string` | Yes | The master tag to be associated with item. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* source, sourceEntityId, itemType, upc, summary, classifications, parameters, customParameters, tags, properties, itemStatus, taxCodeRecommendationStatus, taxCodeRecommendations, taxCodeDetails, hsCodeClassificationStatus, image |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  itemCode?: string | null,
+  taxCodeId?: number | null,
+  taxCode?: string | null,
+  description?: string | null,
+  itemGroup?: string | null,
+  category?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  source?: string | null,
+  sourceEntityId?: string | null,
+  itemType?: string | null,
+  upc?: string | null,
+  summary?: string | null,
+  classifications?: {
+    id?: number | null,
+    productCode?: string | null,
+    systemCode?: string | null,
+    country?: string | null,
+    isPremium?: boolean | null
+  }[] | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null,
+    unit?: string | null,
+    itemId?: number | null,
+    isNeededForCalculation?: boolean | null,
+    isNeededForReturns?: boolean | null,
+    isNeededForClassification?: boolean | null
+  }[] | null,
+  customParameters?: {
+    id?: number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  tags?: {
+    tagName?: string | null,
+    itemId?: number | null,
+    companyId?: number | null
+  }[] | null,
+  properties?: Record<string, string> | null,
+  itemStatus?: {
+    status?: string | null,
+    modifiedDate?: string | null
+  }[] | null,
+  taxCodeRecommendationStatus?: {
+    status?: string | null,
+    message?: string | null
+  } | null,
+  taxCodeRecommendations?: {
+    taxCode?: string | null,
+    level?: string | null,
+    dqLabel?: string | null,
+    dqIssues?: {
+      code?: string | null,
+      description?: string | null
+    }[] | null,
+    modifiedDate?: string | null
+  }[] | null,
+  taxCodeDetails?: {
+    taxCode?: string | null,
+    description?: string | null,
+    isActive?: boolean | null
+  } | null,
+  hsCodeClassificationStatus?: {
+    id?: string | null,
+    companyId?: number | null,
+    itemId?: number | null,
+    country?: string | null,
+    status?: string | null,
+    details?: string | null,
+    createdAt?: string | null,
+    createdUserId?: number | null,
+    modifiedAt?: string | null,
+    modifiedUserId?: number | null,
+    completedAt?: string | null
+  }[] | null,
+  image?: {
+    itemImageId?: string | null,
+    itemImageDetailId?: number | null,
+    companyId?: number | null,
+    itemId?: number | null,
+    createdAt?: string | null,
+    createdUserId?: number | null,
+    modifiedAt?: string | null,
+    modifiedUserId?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClassifications
+
+`items.listClassifications`
+
+List classifications for an item. A classification is the code for a product in a particular tax system. Classifications enable an item to be used in multiple tax systems which may have different tax rates for a product. When an item is used in a transaction, the applicable classification will be used to determine the appropriate tax rate. Search for specific objects using the criteria in the `filter` classification; full documentation is available on Filtering in REST . Paginate your results using the `top`, `skip`, and `orderBy` classifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.listClassifications({ companyId: 1, itemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id. |
+| `itemId` | `number` | Yes | The item id. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* productCode, systemCode, country, IsPremium, ClassificationEvent |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  itemId?: number | null,
+  systemId?: number | null,
+  productCode?: string | null,
+  systemCode?: string | null,
+  country?: string | null,
+  isPremium?: boolean | null,
+  classificationEvent?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomParameters
+
+`items.listCustomParameters`
+
+List custom parameters for an item. Custom parameters provide extra information about an item that can be used for various business purposes. These parameters are stored as key-value pairs where the parameter name is the key and the value is the corresponding data. Custom parameters can be used to store custom attributes, metadata, or any other supplementary information that doesn't fit into the standard item fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.listCustomParameters({ companyId: 1, itemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `itemId` | `number` | Yes | The item id |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* id, name, value |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImportRestrictions
+
+`items.listImportRestrictions`
+
+Retrieve Restrictions for Item by CountryOfImport. This API will only return import restriction for the countryOfImport.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.listImportRestrictions({ companyId: 1, itemCode: 'SKU-COLDBREW-12', countryOfImport: 'CA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item object |
+| `itemCode` | `string` | Yes | ItemCode for the item |
+| `countryOfImport` | `string` | Yes | Country for which you want the restrictions for the Item. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  countryOfImport?: string | null,
+  countryOfExport?: string | null,
+  countryOfManufacture?: string | null,
+  hsCode?: string | null,
+  itemCode?: string | null,
+  companyId?: number | null,
+  restrictionType?: string | null,
+  regulation?: string | null,
+  governmentAgency?: string | null,
+  complianceMessage?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParameters
+
+`items.listParameters`
+
+List parameters for an item. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.listParameters({ companyId: 1, itemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `itemId` | `number` | Yes | The item id |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* name, unit, isNeededForCalculation, isNeededForReturns, isNeededForClassification |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  unit?: string | null,
+  itemId?: number | null,
+  isNeededForCalculation?: boolean | null,
+  isNeededForReturns?: boolean | null,
+  isNeededForClassification?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPremiumClassifications
+
+`items.listPremiumClassifications`
+
+Retrieve the premium classification for an Item based on its `itemCode` and `companyId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.listPremiumClassifications({ companyId: 1, itemCode: 'SKU-COLDBREW-12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item object. |
+| `itemCode` | `string` | Yes | The item code of the item for which you want to retrieve premium classification. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* HsCode, justification, createdDate, createdUserId |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  itemCode?: string | null,
+  companyId?: number | null,
+  hsCode?: string | null,
+  systemCode?: string | null,
+  justification?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecommendedParameters
+
+`items.listRecommendedParameters`
+
+Returns the list of parameters based on the company's service types and the item code. Ignores nexus if a service type is configured in the 'IgnoreNexusForServiceTypes' configuration section. Ignores nexus for the AvaAlcohol service type.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.listRecommendedParameters({ companyId: 1, itemId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | Company Identifier. |
+| `itemId` | `number` | Yes | Item Identifier. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* serviceTypes, regularExpression, attributeSubType, values |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  category?: string | null,
+  name?: string | null,
+  dataType?: string | null,
+  helpText?: string | null,
+  serviceTypes?: string[] | null,
+  prompt?: string | null,
+  regularExpression?: string | null,
+  label?: string | null,
+  helpUrl?: string | null,
+  attributeType?: string | null,
+  attributeSubType?: string | null,
+  values?: string[] | null,
+  measurementType?: string | null,
+  isNeededForCalculation?: boolean | null,
+  isNeededForReturns?: boolean | null,
+  isNeededForClassification?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patch
+
+`items.patch`
+
+Update the existing item object at this URL with the specified patch changes. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.patch({
+	companyId: 12345,
+	id: 56789,
+	operations: [{ op: 'replace', path: '/description', value: 'Cold brew coffee, 12 oz can' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that this item belongs to. |
+| `id` | `number` | Yes | The ID of the item you want to update. |
+| `operations` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  op: add | remove | replace | move | copy | test,
+  path: string,
+  value?: any,
+  from?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this item. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that owns this item. |
+| `itemCode` | `string \| null` | No | A unique code representing this item. |
+| `taxCodeId` | `number \| null` | No | The unique ID number of the tax code that is applied when selling this item. When creating or updating an item, you can either specify the Tax Code ID number or the Tax Code string; you do not need to specify both values. |
+| `taxCode` | `string \| null` | No | The unique code string of the Tax Code that is applied when selling this item. When creating or updating an item, you can either specify the Tax Code ID number or the Tax Code string; you do not need to specify both values. Supports $filter (e.g. taxCode eq 'P0000000') for Avalara system tax codes. For company-specific custom tax codes, filter by taxCodeId instead. |
+| `description` | `string \| null` | No | A friendly description of this item in your product catalog. |
+| `itemGroup` | `string \| null` | No | A way to group similar items. |
+| `category` | `string \| null` | No | A category of product |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `source` | `string \| null` | No | Source of creation of this. |
+| `sourceEntityId` | `string \| null` | No | The unique identifier of this item at the source |
+| `itemType` | `string \| null` | No | Type of item |
+| `upc` | `string \| null` | No | Universal unique code for item Deprecated - As of 6/25/2024, this field is deprecated. Instead of using this field, you can pass this value as a parameter. `The parameter name is UPC`. |
+| `summary` | `string \| null` | No | Long Summary for Item Deprecated - As of 6/25/2024, this field is deprecated. Instead of using this field, you can pass this value as a parameter. `The parameter name is Summary`. |
+| `classifications` | `object[] \| null` | No | List of classifications that belong to this item. A single classification consists of a productCode and a systemCode for a particular item. Please note: `taxCode` (ProductCode for SystemCode `AVATAXCODE`) is being removed from `classifications`. You can still find it in the `taxCode` field. |
+| `parameters` | `object[] \| null` | No | List of item parameters. |
+| `customParameters` | `object[] \| null` | No | List of item custom parameters |
+| `tags` | `object[] \| null` | No | List of item tags. |
+| `properties` | `Record<string, string> \| null` | No | Additional key-description of the product. |
+| `itemStatus` | `object[] \| null` | No | List of item status |
+| `taxCodeRecommendationStatus` | `object \| null` | No | Output model for item tax code recommendation status |
+| `taxCodeRecommendations` | `object[] \| null` | No | Item tax code recommendations |
+| `taxCodeDetails` | `object \| null` | No | ItemTaxCodeDetailsOutputModel |
+| `hsCodeClassificationStatus` | `object[] \| null` | No | List of item parameters |
+| `image` | `object \| null` | No | Item image details model |
+
+<AccordionGroup>
+<Accordion title="classifications full type">
+
+```text
+{
+  id?: number | null,
+  productCode?: string | null,
+  systemCode?: string | null,
+  country?: string | null,
+  isPremium?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  unit?: string | null,
+  itemId?: number | null,
+  isNeededForCalculation?: boolean | null,
+  isNeededForReturns?: boolean | null,
+  isNeededForClassification?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customParameters full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tagName?: string | null,
+  itemId?: number | null,
+  companyId?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="itemStatus full type">
+
+```text
+{
+  status?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxCodeRecommendationStatus full type">
+
+```text
+{
+  status?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxCodeRecommendations full type">
+
+```text
+{
+  taxCode?: string | null,
+  level?: string | null,
+  dqLabel?: string | null,
+  dqIssues?: {
+    code?: string | null,
+    description?: string | null
+  }[] | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxCodeDetails full type">
+
+```text
+{
+  taxCode?: string | null,
+  description?: string | null,
+  isActive?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hsCodeClassificationStatus full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: number | null,
+  itemId?: number | null,
+  country?: string | null,
+  status?: string | null,
+  details?: string | null,
+  createdAt?: string | null,
+  createdUserId?: number | null,
+  modifiedAt?: string | null,
+  modifiedUserId?: number | null,
+  completedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  itemImageId?: string | null,
+  itemImageDetailId?: number | null,
+  companyId?: number | null,
+  itemId?: number | null,
+  createdAt?: string | null,
+  createdUserId?: number | null,
+  modifiedAt?: string | null,
+  modifiedUserId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncCatalogue
+
+`items.syncCatalogue`
+
+Creates/updates one or more item objects with additional properties and the AvaTax category attached to this company. Recommended number of items to create/update in a single call is upto 100. Currently, the maximum number of items that can be created/updated in a single call is 1000 (This limit is subject to change). Items are a way of separating your tax calculation process from your tax configuration details. Use this endpoint to create a new or update an existing item. This can be used to sync the items with Avalara. For example, an accounting software system can use this to sync all their items from an ERP with Avalara. Parameters and Classifications can be added with the Item.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.syncCatalogue({
+	companyId: 1,
+	items: [{
+		itemId: 0,
+		itemCode: 'Item 1',
+		description: 'Concord Grape Alpha',
+		taxCode: 'P0000000',
+		itemGroup: 'Drinks',
+		category: 'beverages - vinegar - drink',
+		source: 'QBO',
+		sourceEntityId: 'QBO_1234',
+		properties: { color: 'white' },
+		classifications: [{
+			id: 0,
+			productCode: '9011900000',
+			systemCode: 'TARIC',
+			country: 'DE',
+			isPremium: false,
+		}],
+		parameters: [{ name: 'ScreenSize', value: '24', unit: 'Inch' }, { name: 'UPC', value: '123456789012' }, { name: 'Summary', value: 'Ceramic mugs are popular vessels for enjoying hot beverages like coffee, tea, or hot chocolate. They\'re made from clay that\'s fired at high temperatures, which gives them durability and heat retention properties' }],
+		customParameters: [{ name: 'Material Used', value: 'Nylon' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this item. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  itemId?: number,
+  itemCode: string,
+  description: string,
+  taxCode?: string,
+  itemType?: string,
+  upc?: string,
+  summary?: string,
+  itemGroup?: string,
+  category?: string,
+  source: string,
+  sourceEntityId?: string,
+  properties?: Record<string, string>,
+  classifications?: {
+    id?: number,
+    productCode: string,
+    systemCode?: string,
+    country?: string,
+    isPremium?: boolean
+  }[],
+  parameters?: {
+    name: string,
+    value: string,
+    unit?: string,
+    itemId?: number
+  }[],
+  customParameters?: {
+    name: string,
+    value: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Total number of items processed. |
+| `result` | `object[] \| null` | No | List of the items that is created, updated, deleted or failed (error) |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  itemId?: number | null,
+  itemCode?: string | null,
+  sourceEntityId?: string | null,
+  itemEvent?: string | null,
+  errors?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`items.update`
+
+Replace the existing `Item` object at this URL with an updated object. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate`, `createdUserId`, `modifiedDate` and `modifiedUserId`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.items.update({
+	companyId: 1,
+	id: 1,
+	itemCode: 'CERMUG',
+	taxCode: 'P0000000',
+	description: 'Ceramic Mug',
+	itemGroup: 'Mugs',
+	category: 'Home > Kitchen > Mugs',
+	source: 'MTCC',
+	classifications: [{
+		id: 12212,
+		productCode: '9011900000',
+		systemCode: 'TARIC',
+		country: 'DE',
+		isPremium: false,
+	}],
+	parameters: [{ name: 'ScreenSize', value: '24', unit: 'inch' }, { name: 'UPC', value: '123456789012' }, { name: 'Summary', value: 'Ceramic mugs are popular vessels for enjoying hot beverages like coffee, tea, or hot chocolate. They\'re made from clay that\'s fired at high temperatures, which gives them durability and heat retention properties' }],
+	customParameters: [{ name: 'Material Used', value: 'Nylon' }],
+	properties: { color: 'white' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that this item belongs to. |
+| `id` | `number` | Yes | The ID of the item you wish to update |
+| `isRecommendationSelected` | `boolean` | No | If true then Set recommendation status to RecommendationSelected |
+| `isRecommendationRejected` | `boolean` | No | If true then Set recommendation status to RecommendationRejected, When the taxCode recommendation status is RecommendationAvailable. Else will be thrown as error |
+| `itemCode` | `string` | Yes | A unique code representing this item. |
+| `taxCodeId` | `number` | No | The unique ID number of the tax code that is applied when selling this item. When creating or updating an item, you can either specify the Tax Code ID number or the Tax Code string; you do not need to specify both values. |
+| `taxCode` | `string` | No | The unique code string of the Tax Code that is applied when selling this item. When creating or updating an item, you can either specify the Tax Code ID number or the Tax Code string; you do not need to specify both values. Supports $filter (e.g. taxCode eq 'P0000000') for Avalara system tax codes. For company-specific custom tax codes, filter by taxCodeId instead. |
+| `description` | `string` | Yes | A friendly description of this item in your product catalog. |
+| `itemGroup` | `string` | No | A way to group similar items. |
+| `category` | `string` | No | A category of product |
+| `source` | `string` | No | Source of creation of this. |
+| `sourceEntityId` | `string` | No | The unique identifier of this item at the source |
+| `itemType` | `string` | No | Type of item |
+| `upc` | `string` | No | Universal unique code for item Deprecated - As of 6/25/2024, this field is deprecated. Instead of using this field, you can pass this value as a parameter. `The parameter name is UPC`. |
+| `summary` | `string` | No | Long Summary for Item Deprecated - As of 6/25/2024, this field is deprecated. Instead of using this field, you can pass this value as a parameter. `The parameter name is Summary`. |
+| `classifications` | `object[]` | No | List of classifications that belong to this item. A single classification consists of a productCode and a systemCode for a particular item. Please note: `taxCode` (ProductCode for SystemCode `AVATAXCODE`) is being removed from `classifications`. You can still find it in the `taxCode` field. |
+| `parameters` | `object[]` | No | List of item parameters. |
+| `customParameters` | `object[]` | No | List of item custom parameters |
+| `tags` | `object[]` | No | List of item tags. |
+| `properties` | `Record<string, string>` | No | Additional key-description of the product. |
+| `itemStatus` | `object[]` | No | List of item status |
+| `taxCodeRecommendationStatus` | `object` | No | Output model for item tax code recommendation status |
+| `taxCodeRecommendations` | `object[]` | No | Item tax code recommendations |
+| `taxCodeDetails` | `object` | No | ItemTaxCodeDetailsOutputModel |
+| `hsCodeClassificationStatus` | `object[]` | No | List of item parameters |
+| `image` | `object` | No | Item image details model |
+
+<AccordionGroup>
+<Accordion title="classifications full type">
+
+```text
+{
+  id?: number,
+  productCode: string,
+  systemCode?: string,
+  country?: string,
+  isPremium?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  name: string,
+  value: string,
+  unit?: string,
+  itemId?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="customParameters full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tagName: string,
+  itemId?: number,
+  companyId?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="itemStatus full type">
+
+```text
+{
+  status?: string,
+  modifiedDate?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="taxCodeRecommendationStatus full type">
+
+```text
+{
+  status?: string,
+  message?: string
+}
+```
+</Accordion>
+
+<Accordion title="taxCodeRecommendations full type">
+
+```text
+{
+  taxCode?: string,
+  level?: string,
+  dqLabel?: string,
+  dqIssues?: {
+    code?: string,
+    description?: string
+  }[],
+  modifiedDate?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="taxCodeDetails full type">
+
+```text
+{
+  taxCode?: string,
+  description?: string,
+  isActive?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="hsCodeClassificationStatus full type">
+
+```text
+{
+  country?: string,
+  status: string,
+  details?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  itemImageId?: string,
+  itemImageDetailId?: number,
+  companyId?: number,
+  itemId?: number,
+  createdAt?: string,
+  createdUserId?: number,
+  modifiedAt?: string,
+  modifiedUserId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this item. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that owns this item. |
+| `itemCode` | `string \| null` | No | A unique code representing this item. |
+| `taxCodeId` | `number \| null` | No | The unique ID number of the tax code that is applied when selling this item. When creating or updating an item, you can either specify the Tax Code ID number or the Tax Code string; you do not need to specify both values. |
+| `taxCode` | `string \| null` | No | The unique code string of the Tax Code that is applied when selling this item. When creating or updating an item, you can either specify the Tax Code ID number or the Tax Code string; you do not need to specify both values. Supports $filter (e.g. taxCode eq 'P0000000') for Avalara system tax codes. For company-specific custom tax codes, filter by taxCodeId instead. |
+| `description` | `string \| null` | No | A friendly description of this item in your product catalog. |
+| `itemGroup` | `string \| null` | No | A way to group similar items. |
+| `category` | `string \| null` | No | A category of product |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `source` | `string \| null` | No | Source of creation of this. |
+| `sourceEntityId` | `string \| null` | No | The unique identifier of this item at the source |
+| `itemType` | `string \| null` | No | Type of item |
+| `upc` | `string \| null` | No | Universal unique code for item Deprecated - As of 6/25/2024, this field is deprecated. Instead of using this field, you can pass this value as a parameter. `The parameter name is UPC`. |
+| `summary` | `string \| null` | No | Long Summary for Item Deprecated - As of 6/25/2024, this field is deprecated. Instead of using this field, you can pass this value as a parameter. `The parameter name is Summary`. |
+| `classifications` | `object[] \| null` | No | List of classifications that belong to this item. A single classification consists of a productCode and a systemCode for a particular item. Please note: `taxCode` (ProductCode for SystemCode `AVATAXCODE`) is being removed from `classifications`. You can still find it in the `taxCode` field. |
+| `parameters` | `object[] \| null` | No | List of item parameters. |
+| `customParameters` | `object[] \| null` | No | List of item custom parameters |
+| `tags` | `object[] \| null` | No | List of item tags. |
+| `properties` | `Record<string, string> \| null` | No | Additional key-description of the product. |
+| `itemStatus` | `object[] \| null` | No | List of item status |
+| `taxCodeRecommendationStatus` | `object \| null` | No | Output model for item tax code recommendation status |
+| `taxCodeRecommendations` | `object[] \| null` | No | Item tax code recommendations |
+| `taxCodeDetails` | `object \| null` | No | ItemTaxCodeDetailsOutputModel |
+| `hsCodeClassificationStatus` | `object[] \| null` | No | List of item parameters |
+| `image` | `object \| null` | No | Item image details model |
+
+<AccordionGroup>
+<Accordion title="classifications full type">
+
+```text
+{
+  id?: number | null,
+  productCode?: string | null,
+  systemCode?: string | null,
+  country?: string | null,
+  isPremium?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  unit?: string | null,
+  itemId?: number | null,
+  isNeededForCalculation?: boolean | null,
+  isNeededForReturns?: boolean | null,
+  isNeededForClassification?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customParameters full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  tagName?: string | null,
+  itemId?: number | null,
+  companyId?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="itemStatus full type">
+
+```text
+{
+  status?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxCodeRecommendationStatus full type">
+
+```text
+{
+  status?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxCodeRecommendations full type">
+
+```text
+{
+  taxCode?: string | null,
+  level?: string | null,
+  dqLabel?: string | null,
+  dqIssues?: {
+    code?: string | null,
+    description?: string | null
+  }[] | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxCodeDetails full type">
+
+```text
+{
+  taxCode?: string | null,
+  description?: string | null,
+  isActive?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hsCodeClassificationStatus full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: number | null,
+  itemId?: number | null,
+  country?: string | null,
+  status?: string | null,
+  details?: string | null,
+  createdAt?: string | null,
+  createdUserId?: number | null,
+  modifiedAt?: string | null,
+  modifiedUserId?: number | null,
+  completedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  itemImageId?: string | null,
+  itemImageDetailId?: number | null,
+  companyId?: number | null,
+  itemId?: number | null,
+  createdAt?: string | null,
+  createdUserId?: number | null,
+  modifiedAt?: string | null,
+  modifiedUserId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateClassification
+
+`items.updateClassification`
+
+Update an item classification. A classification is the code for a product in a particular tax system. Classifications enable an item to be used in multiple tax systems which may have different tax rates for a product. When an item is used in a transaction, the applicable classification will be used to determine the appropriate tax rate. An item may only have one classification per tax system.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.updateClassification({
+	companyId: 1,
+	itemId: 1,
+	id: 1,
+	productCode: '9011900000',
+	systemCode: 'TARIC',
+	country: 'DE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id. |
+| `itemId` | `number` | Yes | The item id. |
+| `id` | `number` | Yes | The item classification id. |
+| `productCode` | `string` | Yes | The product code of an item in a given system. |
+| `systemCode` | `string` | No | The system code in which the product belongs. |
+| `country` | `string` | No | The country associated with the product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this product. |
+| `itemId` | `number \| null` | No | The unique ID number of the item this product belongs to. |
+| `systemId` | `number \| null` | No | The system id which the product belongs. |
+| `productCode` | `string \| null` | No | A unique code representing this item. |
+| `systemCode` | `string \| null` | No | A unique code representing this item. |
+| `country` | `string \| null` | No | A unique code representing this item. |
+| `isPremium` | `boolean \| null` | No | If there is an premium classification justification present for this classification |
+| `classificationEvent` | `string \| null` | No | This represents the type of classification event. |
+
+
+
+---
+
+## updateCustomParameter
+
+`items.updateCustomParameter`
+
+Update an item custom parameter. Custom parameters provide extra information about an item that can be used for various business purposes. These parameters are stored as key-value pairs where the parameter name is the key and the value is the corresponding data. Custom parameters can be used to store custom attributes, metadata, or any other supplementary information that doesn't fit into the standard item fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.updateCustomParameter({
+	companyId: 1,
+	itemId: 1,
+	id: 1,
+	name: 'Material Used',
+	value: 'Nylon',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id. |
+| `itemId` | `number` | Yes | The item id |
+| `id` | `number` | Yes | The item custom parameter id |
+| `name` | `string` | Yes | A unique code representing this item custom parameter. |
+| `value` | `string` | Yes | The value of the custom parameter for this item. When creating or updating an item, you can specify custom parameter values to store additional metadata or business-specific information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this item custom parameter |
+| `name` | `string \| null` | No | A unique code representing this item custom parameter. |
+| `value` | `string \| null` | No | The value of the custom parameter for this item. When creating or updating an item, you can specify custom parameter values to store additional metadata or business-specific information. |
+
+
+
+---
+
+## updateHsDutyDetail
+
+`items.updateHsDutyDetail`
+
+Update the HS Duty detail already saved in the database.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.updateHsDutyDetail({
+	companyId: 1,
+	itemId: 1,
+	items: [{
+		countryOfImport: 'DE',
+		countryOfExport: 'FR',
+		countryOfOrigin: 'GB',
+		payload: {
+			id: '3123123',
+			countryOfExport: 'CN',
+			countryOfImport: 'US',
+			countryOfManufacture: 'CN',
+			hscode: '8471.30.0100',
+			manufacturerName: 'Shenzhen Tech Manufacturing Co., Ltd.',
+			productName: 'Portable Laptop Computer',
+			duty: {
+				calculationBasis: 'CIF',
+				mfn: {
+					rate: '0',
+					effectiveRate: '0',
+					uom: '%',
+					currency: 'USD',
+					formula: 'Value * 0%',
+				},
+				hasPunitiveRate: true,
+				punitiveRates: [{
+					rate: {
+						rate: '25',
+						effectiveRate: '25',
+						uom: '%',
+						currency: 'USD',
+						formula: 'Value * 25%',
+					},
+					appliesUnderDeminimis: false,
+					hsCode99: '9903.88.03',
+					rateLabel: 'Section 301 List 3',
+					description: 'Additional duty under Section 301 for goods originating from China',
+					applicability: 'China origin goods',
+					calculationMethod: 'Ad Valorem',
+					stackable: true,
+					taxOnTax: false,
+				}],
+				hasFTARate: false,
+				ftaRates: [],
+			},
+			hasCVD: true,
+			cvds: [{
+				productName: 'Portable Laptop Computer',
+				manufacturerName: 'Shenzhen Tech Manufacturing Co., Ltd.',
+				rate: {
+					rate: '10.5',
+					effectiveRate: '10.5',
+					uom: '%',
+					currency: 'USD',
+					formula: 'Value * 10.5%',
+				},
+				notes: 'Countervailing duty applies per DOC case C-570-001',
+			}],
+			hasADD: true,
+			adds: [{
+				productName: 'Portable Laptop Computer',
+				manufacturerName: 'Shenzhen Tech Manufacturing Co., Ltd.',
+				rate: {
+					rate: '15.2',
+					effectiveRate: '15.2',
+					uom: '%',
+					currency: 'USD',
+					formula: 'Value * 15.2%',
+				},
+				notes: 'Antidumping duty applies per DOC case A-570-002',
+			}],
+			hasRestrictions: true,
+			hasPGA: true,
+			restrictions: [{
+				type: 'PGA',
+				regulation: 'FCC Import Regulations',
+				complianceMessage: 'Product requires FCC certification prior to import',
+				condition: 'FCC ID must be declared at entry',
+				hsCode: '8471.30.0100',
+				governmentAgency: 'Federal Communications Commission',
+				pgaCode: 'FCC',
+				programCode: 'FCC2',
+				agencyCode: 'FCC',
+				flagNote: 'Electronic device subject to FCC rules',
+				ruleTitle: 'FCC Declaration Requirement',
+				ruleSummary: 'Radio frequency devices must comply with FCC Part 15 rules',
+				searchKeyword: 'laptop, radio frequency device',
+				legislationTitle: '47 CFR Part 15',
+				legislationSummary: 'Rules governing radio frequency devices',
+				textLink: 'https://www.ecfr.gov/current/title-47/part-15',
+				webLink: 'https://www.fcc.gov/importation',
+				topic: 'Telecommunications Compliance',
+			}],
+			effectiveDate: '2026-01-01',
+			effectiveRate: 50.7,
+			effectiveRateFormula: 'MFN(0%) + Section301(25%) + CVD(10.5%) + ADD(15.2%)',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company for which you want to update these duty quotes. |
+| `itemId` | `number` | Yes | The ID of the item for which you want to update duty quotes. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  countryOfImport: string,
+  countryOfExport: string,
+  countryOfOrigin: string,
+  payload: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  itemId?: number | null,
+  companyId?: number | null,
+  countryOfImport?: string | null,
+  countryOfExport?: string | null,
+  countryOfOrigin?: string | null,
+  createdDate?: string | null,
+  payload?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateImage
+
+`items.updateImage`
+
+This endpoint allows users to update the existing image associated with a specific item by uploading a new image file. The updated image serves as the item's visual representation and will be used for tax code recommendation purposes. Restrictions: - Supported formats: JPEG, GIF, PNG - Maximum file size: 10MB - Maximum file name length allowed: 200 characters
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.updateImage({
+	companyId: 1,
+	itemId: 1,
+	imageId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	imageFile: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'cold-brew-12oz.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID of the company. |
+| `itemId` | `number` | Yes | The unique ID of the item. |
+| `imageId` | `string` | Yes | The unique ID of the image to update. |
+| `imageFile` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="imageFile full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemImageId` | `string \| null` | No | Guid Primary key for ItemImage |
+| `itemImageDetailId` | `number \| null` | No | Numeric primary key for ItemImage |
+| `companyId` | `number \| null` | No | Gets or sets the company ID associated with the item image. |
+| `itemId` | `number \| null` | No | Gets or sets the item ID. |
+| `createdAt` | `string \| null` | No | Gets or sets the creation timestamp of the item image. |
+| `createdUserId` | `number \| null` | No | Gets or sets the ID of the user who created the item image. |
+| `modifiedAt` | `string \| null` | No | Gets or sets the last modification timestamp of the item image. |
+| `modifiedUserId` | `number \| null` | No | Gets or sets the ID of the user who last modified the item image. |
+
+
+
+---
+
+## updateParameter
+
+`items.updateParameter`
+
+Update an item parameter. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name. Please provide all the countries parameter values as a valid two letter ISO-3166 country code. Refer to '`definitions.listCountries`' api to get valid country code for any country if needed.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.updateParameter({
+	companyId: 1,
+	itemId: 1,
+	id: 1,
+	name: 'ScreenSize',
+	value: '24',
+	unit: 'inch',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id. |
+| `itemId` | `number` | Yes | The item id |
+| `id` | `number` | Yes | The item parameter id |
+| `name` | `string` | Yes | The parameter's name. |
+| `value` | `string` | Yes | The value for the parameter. |
+| `unit` | `string` | No | The unit of measurement code for the parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The id of the parameter. |
+| `name` | `string \| null` | No | The parameter's name. |
+| `value` | `string \| null` | No | The value for the parameter. |
+| `unit` | `string \| null` | No | The unit of measurement code for the parameter. |
+| `itemId` | `number \| null` | No | The item id |
+| `isNeededForCalculation` | `boolean \| null` | No | This field identifies if parameter is needed for calculation |
+| `isNeededForReturns` | `boolean \| null` | No | This field identifies if parameter is needed for returns |
+| `isNeededForClassification` | `boolean \| null` | No | This field identifies if parameter is needed for classification |
+
+
+
+---
+
+## uploadImage
+
+`items.uploadImage`
+
+This endpoint allows users to upload an image file for a specific item. The uploaded image serves as the item's visual representation and will be used for tax code recommendation purposes. Restrictions: - Supported formats: JPEG, GIF, PNG - Maximum file size: 10MB - Maximum file name length allowed: 200 characters
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.uploadImage({
+	companyId: 1,
+	itemId: 1,
+	imageFile: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'cold-brew-12oz.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID of the company. |
+| `itemId` | `number` | Yes | The unique ID of the item. |
+| `imageFile` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="imageFile full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemImageId` | `string \| null` | No | Guid Primary key for ItemImage |
+| `itemImageDetailId` | `number \| null` | No | Numeric primary key for ItemImage |
+| `companyId` | `number \| null` | No | Gets or sets the company ID associated with the item image. |
+| `itemId` | `number \| null` | No | Gets or sets the item ID. |
+| `createdAt` | `string \| null` | No | Gets or sets the creation timestamp of the item image. |
+| `createdUserId` | `number \| null` | No | Gets or sets the ID of the user who created the item image. |
+| `modifiedAt` | `string \| null` | No | Gets or sets the last modification timestamp of the item image. |
+| `modifiedUserId` | `number \| null` | No | Gets or sets the ID of the user who last modified the item image. |
+
+
+
+---
+
+## upsertClassifications
+
+`items.upsertClassifications`
+
+Add/update classifications to an item. A classification is the code for a product in a particular tax system. Classifications enable an item to be used in multiple tax systems that may have different tax rates for a product. When an item is used in a transaction, the applicable classification will be used to determine the appropriate tax rate. An item may only have one classification per tax system per country.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.upsertClassifications({
+	companyId: 1,
+	itemId: 1,
+	items: [{ productCode: '9011900000', systemCode: 'TARIC', country: 'DE' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company ID. |
+| `itemId` | `number` | Yes | The item ID. |
+| `isExport` | `boolean` | No | If true, classify against the Schedule B / HTSB (export) code set instead of the default HTS (import) code set. |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  productCode: string,
+  systemCode?: string,
+  country?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  itemId?: number | null,
+  systemId?: number | null,
+  productCode?: string | null,
+  systemCode?: string | null,
+  country?: string | null,
+  isPremium?: boolean | null,
+  classificationEvent?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsertCustomParameter
+
+`items.upsertCustomParameter`
+
+Add/update an item custom parameter. Custom parameters provide extra information about an item that can be used for various business purposes. These parameters are stored as key-value pairs where the parameter name is the key and the value is the corresponding data. Custom parameters can be used to store custom attributes, metadata, or any other supplementary information that doesn't fit into the standard item fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.upsertCustomParameter({
+	companyId: 1,
+	itemId: 1,
+	items: [{ name: 'Material Used', value: 'Nylon' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id. |
+| `itemId` | `number` | Yes | The item id |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsertParameter
+
+`items.upsertParameter`
+
+Add/update an item parameter. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name. Please provide all the countries parameter values as a valid two letter ISO-3166 country code. Refer to '`definitions.listCountries`' api to get valid country code for any country if needed.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.items.upsertParameter({
+	companyId: 1,
+	itemId: 1,
+	items: [{ name: 'ScreenSize', value: '24', unit: 'inch' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that this item belongs to. |
+| `itemId` | `number` | Yes | The ID of the item you want to update. |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  value: string,
+  unit?: string,
+  itemId?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  value?: string | null,
+  unit?: string | null,
+  itemId?: number | null,
+  isNeededForCalculation?: boolean | null,
+  isNeededForReturns?: boolean | null,
+  isNeededForClassification?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## verifyHsCode
+
+`items.verifyHsCode`
+
+Verify the HSCode to be valid/invalid.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.items.verifyHsCode({
+	companyId: 1,
+	items: [{
+		itemId: 10021213,
+		country: 'DE',
+		hsCode: '9011900000',
+		isExport: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID of the company |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  itemId: number,
+  country: string,
+  hsCode: string,
+  isExport?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Number of rows in the request (same as request array length). |
+| `failed` | `object[] \| null` | No | Rows that failed validation; empty when the full batch was accepted. |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  rowIndex?: number | null,
+  itemId?: string | null,
+  errors?: string[] | null,
+  errorCode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

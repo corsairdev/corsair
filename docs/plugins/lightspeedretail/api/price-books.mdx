@@ -1,0 +1,791 @@
+---
+title: "Lightspeed Retail API: Price Books"
+sidebarTitle: "Price Books"
+description: "Lightspeed Retail API reference for Price Books: 9 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`priceBooks.create`
+
+Create a single price book. Lightspeed Retail POST /api/2026-10/price_books.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.priceBooks.create({ name: 'choco' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_group_ids` | `string[]` | No | Required for outlet-only price books or channels that support customer groups. Otherwise, omit this field or use All Customers. |
+| `name` | `string` | Yes | Price Book name. |
+| `online_channel_ids` | `string[] \| string[]` | No | — |
+| `outlet_ids` | `string[] \| string[]` | No | — |
+| `promotion_name` | `string \| null` | No | Use a nonblank name for `PROMOTION`. Omit otherwise. |
+| `purpose` | `STANDARD \| PROMOTION \| null` | No | Purpose of the price book. |
+| `restrict_to_platform` | `0 \| 1 \| 2 \| null` | No | `0` keeps both outlets and online channels. `1` (the default, also used for `null`) keeps only outlets. `2` keeps only online channels. If you provide only `online_channel_ids`, set this to `0` or `2`. |
+| `valid_from` | `string \| null` | No | The date when the Price Book becomes valid (active). |
+| `valid_to` | `string \| null` | No | The date when the Price Book becomes invalid (inactive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  customer_groups?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    group_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    retailer_id?: string | null,
+    updated_at?: string | null,
+    version?: number | null
+  }[] | null | null,
+  deleted_at?: string | null | null,
+  id?: string | null,
+  name?: string | null,
+  online_channels?: {
+    channel_type?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    register_id?: string | null,
+    retailer_id?: string | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  }[] | null | null,
+  outlets?: {
+    attributes?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    currency?: string | null,
+    currency_symbol?: string | null,
+    default_tax_id?: string | null,
+    deleted_at?: string | null | null,
+    display_prices?: string | null,
+    email?: string | null | null,
+    id?: string | null,
+    latitude?: string | null | null,
+    longitude?: string | null | null,
+    name?: string | null,
+    phone?: string | null | null,
+    physical_address_1?: string | null | null,
+    physical_address_2?: string | null | null,
+    physical_city?: string | null | null,
+    physical_country_id?: string | null | null,
+    physical_postcode?: string | null | null,
+    physical_state?: string | null | null,
+    physical_suburb?: string | null | null,
+    time_zone?: string | null | null,
+    version?: number | null
+  }[] | null | null,
+  promotion_name?: string | null | null,
+  purpose?: string | null,
+  restrict_to_platform_key?: string | null,
+  restrict_to_platform_label?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  valid_from?: string | null | null,
+  valid_to?: string | null | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createProducts
+
+`priceBooks.createProducts`
+
+Add the products to a price book. Lightspeed Retail POST /api/2026-10/price_books/&#123;id&#125;/products.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.priceBooks.createProducts({
+	id: 'doc_8f2k1x9q',
+	data: [{ price: 1, product_id: 'e058ea02-c565-405f-be27-cefaeeca1f92', tax_id: '158b6779-39e2-5832-b1f8-6d56356427f0' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The price book id |
+| `data` | `object[]` | Yes | An array of Price Book objects wrapped in a top level `data` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adjustment?: number | null,
+  adjustment_type?: string,
+  created_at?: string | null,
+  default_display_price?: number,
+  deleted_at?: string | null,
+  discount?: number | null,
+  id?: string,
+  loyalty_value?: number | null,
+  max_units?: number | null,
+  min_units?: number | null,
+  price: number,
+  price_book_id?: string,
+  product_id: string,
+  retail_tax?: number,
+  rounding?: string,
+  tax_id: string,
+  updated_at?: string | null,
+  version?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyProducts
+
+`priceBooks.deleteManyProducts`
+
+Delete some entries for a price book. Lightspeed Retail DELETE /api/2026-10/price_books/&#123;id&#125;/products.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.priceBooks.deleteManyProducts({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The price book id |
+| `data` | `object` | No | An array of Price Book ids |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  price_book_product_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`priceBooks.get`
+
+Get a single price book. Lightspeed Retail GET /api/2026-10/price_books/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.priceBooks.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The price book id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  customer_group_ids?: string[] | null | null,
+  customer_groups?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    group_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    retailer_id?: string | null,
+    updated_at?: string | null,
+    version?: number | null
+  }[] | null | null,
+  deleted_at?: string | null | null,
+  id?: string | null,
+  name?: string | null,
+  online_channels?: {
+    channel_type?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    register_id?: string | null,
+    retailer_id?: string | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  }[] | null | null,
+  outlets?: {
+    attributes?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    currency?: string | null,
+    currency_symbol?: string | null,
+    default_tax_id?: string | null,
+    deleted_at?: string | null | null,
+    display_prices?: string | null,
+    email?: string | null | null,
+    id?: string | null,
+    latitude?: string | null | null,
+    longitude?: string | null | null,
+    name?: string | null,
+    phone?: string | null | null,
+    physical_address_1?: string | null | null,
+    physical_address_2?: string | null | null,
+    physical_city?: string | null | null,
+    physical_country_id?: string | null | null,
+    physical_postcode?: string | null | null,
+    physical_state?: string | null | null,
+    physical_suburb?: string | null | null,
+    time_zone?: string | null | null,
+    version?: number | null
+  }[] | null | null,
+  promotion_name?: string | null | null,
+  purpose?: string | null | null,
+  restrict_to_platform_key?: string | null | null,
+  restrict_to_platform_label?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null,
+  valid_from?: string | null | null,
+  valid_to?: string | null | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`priceBooks.list`
+
+List price books. Lightspeed Retail GET /api/2026-10/price_books.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.priceBooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `number` | No | The lower limit for the version numbers to be included in the response. |
+| `before` | `number` | No | The upper limit for the version numbers to be included in the response. |
+| `page_size` | `number` | No | The maximum number of items to be returned in the response. |
+| `order` | `string` | No | Field used to sort the results. |
+| `direction` | `string` | No | Sort results direction. ASC or DESC. |
+| `deleted` | `boolean` | No | Include (true) or exclude (false) deleted price books. Default value is false. |
+| `customer_group_id` | `string` | No | Filter the list and show only price books linked to the specified Customer Group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Price Book objects wrapped in a top level `data` object. |
+| `version` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  customer_group_ids?: string[] | null | null,
+  customer_groups?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    group_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    retailer_id?: string | null,
+    updated_at?: string | null,
+    version?: number | null
+  }[] | null | null,
+  deleted_at?: string | null | null,
+  id?: string | null,
+  name?: string | null,
+  online_channels?: {
+    channel_type?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    register_id?: string | null,
+    retailer_id?: string | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  }[] | null | null,
+  outlets?: {
+    attributes?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    currency?: string | null,
+    currency_symbol?: string | null,
+    default_tax_id?: string | null,
+    deleted_at?: string | null | null,
+    display_prices?: string | null,
+    email?: string | null | null,
+    id?: string | null,
+    latitude?: string | null | null,
+    longitude?: string | null | null,
+    name?: string | null,
+    phone?: string | null | null,
+    physical_address_1?: string | null | null,
+    physical_address_2?: string | null | null,
+    physical_city?: string | null | null,
+    physical_country_id?: string | null | null,
+    physical_postcode?: string | null | null,
+    physical_state?: string | null | null,
+    physical_suburb?: string | null | null,
+    time_zone?: string | null | null,
+    version?: number | null
+  }[] | null | null,
+  promotion_name?: string | null | null,
+  purpose?: string | null | null,
+  restrict_to_platform_key?: string | null | null,
+  restrict_to_platform_label?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null,
+  valid_from?: string | null | null,
+  valid_to?: string | null | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  max?: number | null | null,
+  min?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`priceBooks.listProducts`
+
+List price book products per price book. Lightspeed Retail GET /api/2026-10/price_books/&#123;id&#125;/products.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.priceBooks.listProducts({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The price book id |
+| `product_ids` | `string` | No | Comma-separated list of product IDs to filter by. |
+| `page_size` | `number` | No | The maximum number of items to be returned in the response. |
+| `offset` | `number` | No | Pagination offset. Ignored without `page_size`. |
+| `order` | `name \| retail_price \| min_units \| max_units` | No | Sort field. Set `direction` as well to sort the results. |
+| `direction` | `ASC \| DESC` | No | Sort direction. |
+| `include_deleted` | `boolean` | No | Include (true) or exclude (false) deleted price book products. Default value is false. |
+| `include_system` | `boolean` | No | Include (true) or exclude (false) system price book products. Default value is true. |
+| `product_search` | `string` | No | Product search term. After query validation, it takes precedence over other filters, sorting, and pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Price Book objects wrapped in a top level `data` object. |
+| `version` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adjustment?: number | null | null,
+  adjustment_type?: string | null,
+  created_at?: string | null | null,
+  default_display_price?: number | null,
+  deleted_at?: string | null | null,
+  discount?: number | null | null,
+  id?: string | null,
+  loyalty_value?: number | null | null,
+  max_units?: number | null | null,
+  min_units?: number | null | null,
+  price?: number | null,
+  price_book_id?: string | null,
+  product_id?: string | null,
+  retail_tax?: number | null,
+  rounding?: string | null,
+  tax_id?: string | null,
+  updated_at?: string | null | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  max?: number | null | null,
+  min?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceProducts
+
+`priceBooks.replaceProducts`
+
+Update the products in a price book. Lightspeed Retail PUT /api/2026-10/price_books/&#123;id&#125;/products.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.priceBooks.replaceProducts({
+	id: 'doc_8f2k1x9q',
+	data: [{ price: 1, product_id: 'e058ea02-c565-405f-be27-cefaeeca1f92', tax_id: '158b6779-39e2-5832-b1f8-6d56356427f0' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The price book id |
+| `data` | `object[]` | Yes | An array of Price Book objects wrapped in a top level `data` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adjustment?: number | null,
+  adjustment_type?: string,
+  created_at?: string | null,
+  default_display_price?: number,
+  deleted_at?: string | null,
+  discount?: number | null,
+  id?: string,
+  loyalty_value?: number | null,
+  max_units?: number | null,
+  min_units?: number | null,
+  price: number,
+  price_book_id?: string,
+  product_id: string,
+  retail_tax?: number,
+  rounding?: string,
+  tax_id: string,
+  updated_at?: string | null,
+  version?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`priceBooks.update`
+
+Update a single price book. Lightspeed Retail PUT /api/2026-10/price_books/&#123;id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.priceBooks.update({ id: 'doc_8f2k1x9q', name: 'choco', restrict_to_platform: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The price book id |
+| `customer_group_ids` | `string[]` | No | Required for outlet-only price books or channels that support customer groups. Otherwise, omit this field or use All Customers. |
+| `name` | `string` | Yes | Price Book name. |
+| `online_channel_ids` | `string[] \| string[]` | No | — |
+| `outlet_ids` | `string[] \| string[]` | No | — |
+| `promotion_name` | `string \| null` | No | Use a nonblank name for `PROMOTION`. Omit otherwise. |
+| `purpose` | `STANDARD \| PROMOTION \| null` | No | Purpose of the price book. |
+| `restrict_to_platform` | `0 \| 1 \| 2` | Yes | `0` keeps both outlets and online channels. `1` keeps only outlets. `2` keeps only online channels. If you provide only `online_channel_ids`, set this to `0` or `2`. |
+| `valid_from` | `string \| null` | No | The date when the Price Book becomes valid (active). |
+| `valid_to` | `string \| null` | No | The date when the Price Book becomes invalid (inactive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer_groups?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    group_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    retailer_id?: string | null,
+    updated_at?: string | null,
+    version?: number | null
+  }[] | null | null,
+  id?: string | null,
+  name?: string | null,
+  online_channels?: {
+    channel_type?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    id?: string | null,
+    name?: string | null,
+    register_id?: string | null,
+    retailer_id?: string | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  }[] | null | null,
+  outlets?: {
+    attributes?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    currency?: string | null,
+    currency_symbol?: string | null,
+    default_tax_id?: string | null,
+    deleted_at?: string | null | null,
+    display_prices?: string | null,
+    email?: string | null | null,
+    id?: string | null,
+    latitude?: string | null | null,
+    longitude?: string | null | null,
+    name?: string | null,
+    phone?: string | null | null,
+    physical_address_1?: string | null | null,
+    physical_address_2?: string | null | null,
+    physical_city?: string | null | null,
+    physical_country_id?: string | null | null,
+    physical_postcode?: string | null | null,
+    physical_state?: string | null | null,
+    physical_suburb?: string | null | null,
+    time_zone?: string | null | null,
+    version?: number | null
+  }[] | null | null,
+  promotion_name?: string | null,
+  purpose?: string | null,
+  restrict_to_platform?: string | null,
+  retailer_id?: string | null,
+  type?: string | null,
+  valid_from?: string | null | null,
+  valid_to?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProducts
+
+`priceBooks.updateProducts`
+
+Update the products in a price book. Lightspeed Retail PATCH /api/2026-10/price_books/&#123;id&#125;/products.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.priceBooks.updateProducts({
+	id: 'doc_8f2k1x9q',
+	data: [{ price: 1, product_id: 'e058ea02-c565-405f-be27-cefaeeca1f92', tax_id: '158b6779-39e2-5832-b1f8-6d56356427f0' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The price book id |
+| `data` | `object[]` | Yes | An array of Price Book objects wrapped in a top level `data` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adjustment?: number | null,
+  adjustment_type?: string,
+  created_at?: string | null,
+  default_display_price?: number,
+  deleted_at?: string | null,
+  discount?: number | null,
+  id?: string,
+  loyalty_value?: number | null,
+  max_units?: number | null,
+  min_units?: number | null,
+  price: number,
+  price_book_id?: string,
+  product_id: string,
+  retail_tax?: number,
+  rounding?: string,
+  tax_id: string,
+  updated_at?: string | null,
+  version?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

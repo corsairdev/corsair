@@ -1,0 +1,486 @@
+---
+title: "GMI Cloud API: Containers"
+sidebarTitle: "Containers"
+description: "GMI Cloud API reference for Containers: 9 `gmicloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GMI Cloud API reference](/plugins/gmicloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`containers.create`
+
+Launch GPU container workloads from a template (billed while they run)
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.containers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `idc` | `string` | Yes | — |
+| `product` | `string` | Yes | — |
+| `args` | `string[]` | No | Optional container command arguments |
+| `command` | `string` | No | Optional container start command |
+| `envs` | `object[]` | No | — |
+| `name` | `string` | Yes | — |
+| `ports` | `object[]` | No | — |
+| `sshKeyIdList` | `string[]` | No | The list of SSH key IDs to use in the container |
+| `templateId` | `string` | Yes | template id |
+
+<AccordionGroup>
+<Accordion title="envs full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ports full type">
+
+```text
+{
+  containerPort: number,
+  port?: number,
+  protocol: TCP | UDP
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createShell
+
+`containers.createShell`
+
+Generate a web shell URL path for a running container
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.containers.createShell({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urlPath` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`containers.delete`
+
+Delete a container workload; its local data is lost
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gmicloud.api.containers.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`containers.get`
+
+Get a container workload by ID, including status and IP addresses
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.containers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string` | No | — |
+| `eipAddress` | `string` | No | — |
+| `eipId` | `string` | No | — |
+| `firewalls` | `string[]` | No | — |
+| `id` | `string` | No | — |
+| `inboundIP` | `object` | No | — |
+| `modifiedAt` | `string` | No | — |
+| `orgId` | `string` | No | — |
+| `outboundIP` | `object` | No | — |
+| `publicIP` | `object` | No | — |
+| `reason` | `string` | Yes | reason of container status |
+| `status` | `unknown \| creating \| running \| terminating \| stopped \| error \| zombie` | Yes | — |
+| `storages` | `object[]` | Yes | — |
+| `idc` | `string` | Yes | — |
+| `product` | `string` | Yes | — |
+| `args` | `string[]` | No | Optional container command arguments |
+| `command` | `string` | No | Optional container start command |
+| `envs` | `object[]` | No | — |
+| `name` | `string` | Yes | — |
+| `ports` | `object[]` | No | — |
+| `sshKeyIdList` | `string[]` | No | The list of SSH key IDs to use in the container |
+| `templateId` | `string` | Yes | template id |
+
+<AccordionGroup>
+<Accordion title="inboundIP full type">
+
+```text
+{
+  ipAddress: string,
+  status: ready | pending | error | not_applicable
+}
+```
+</Accordion>
+
+<Accordion title="outboundIP full type">
+
+```text
+{
+  ipAddress: string,
+  status: ready | pending | error | not_applicable
+}
+```
+</Accordion>
+
+<Accordion title="publicIP full type">
+
+```text
+{
+  ipAddress: string,
+  status: ready | pending | error | not_applicable
+}
+```
+</Accordion>
+
+<Accordion title="storages full type">
+
+```text
+{
+  containerPath: string,
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="envs full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ports full type">
+
+```text
+{
+  containerPort: number,
+  port?: number,
+  protocol: TCP | UDP
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`containers.getLogs`
+
+Download the logs of a container workload as text
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.containers.getLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`containers.list`
+
+List container workloads in the organization
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.containers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string,
+  eipAddress?: string,
+  eipId?: string,
+  firewalls?: string[],
+  id?: string,
+  inboundIP?: {
+    ipAddress: string,
+    status: ready | pending | error | not_applicable
+  },
+  modifiedAt?: string,
+  orgId?: string,
+  outboundIP?: {
+    ipAddress: string,
+    status: ready | pending | error | not_applicable
+  },
+  publicIP?: {
+    ipAddress: string,
+    status: ready | pending | error | not_applicable
+  },
+  reason: string,
+  status: unknown | creating | running | terminating | stopped | error | zombie,
+  storages: {
+    containerPath: string,
+    id: string
+  }[],
+  idc: string,
+  product: string,
+  args?: string[],
+  command?: string,
+  envs?: {
+    name: string,
+    value: string
+  }[],
+  name: string,
+  ports?: {
+    containerPort: number,
+    port?: number,
+    protocol: TCP | UDP
+  }[],
+  sshKeyIdList?: string[],
+  templateId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProducts
+
+`containers.listProducts`
+
+List container products (GPU types and specs) in a data center
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.containers.listProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idc` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  gpuModel?: string,
+  idc: string,
+  name: string,
+  price: number,
+  productLine?: string,
+  spec: Record<string, any>,
+  type: Container | BareMetal | Storage | EIP,
+  valid: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restart
+
+`containers.restart`
+
+Restart a container workload
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.containers.restart({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`containers.update`
+
+Update a container's name, template, command, arguments, environment, ports, or SSH keys
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.containers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `args` | `string[]` | No | Optional container command arguments |
+| `command` | `string` | No | Optional container start command |
+| `envs` | `object[]` | No | — |
+| `name` | `string` | Yes | — |
+| `ports` | `object[]` | No | — |
+| `sshKeyIdList` | `string[]` | No | The list of SSH key IDs to use in the container |
+| `templateId` | `string` | Yes | template id |
+
+<AccordionGroup>
+<Accordion title="envs full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ports full type">
+
+```text
+{
+  containerPort: number,
+  port?: number,
+  protocol: TCP | UDP
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+
+
+
+---
+

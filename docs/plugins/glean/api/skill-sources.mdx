@@ -1,0 +1,74 @@
+---
+title: "Glean API: Skill Sources"
+sidebarTitle: "Skill Sources"
+description: "Glean API reference for Skill Sources: 1 `glean.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Glean API reference](/plugins/glean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## preview
+
+`skillSources.preview`
+
+Inspect a GitHub URL without persisting a source or any discovered skills. Set stream to true to receive repository scan progress as server-sent events; otherwise the response contains the completed preview.
+
+**Risk:** `write`
+
+```ts
+await corsair.glean.api.skillSources.preview({ source_url: 'https://github.com/anthropics/skills', stream: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_url` | `string` | Yes | GitHub URL for a skill directory, SKILL.md file, or repository to inspect. |
+| `stream` | `false` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skills` | `object[] \| null` | No | Valid skills discovered at the source URL. |
+| `failures` | `object[] \| null` | No | Discovered entries that could not be included in the preview. |
+| `request_id` | `string \| null` | No | Platform-generated request ID for support correlation. |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+{
+  display_name?: string | null,
+  description?: string | null,
+  source_url?: string | null,
+  commit_sha?: string | null,
+  main_content?: string | null,
+  files?: {
+    path?: string | null,
+    content?: string | null
+  }[] | null,
+  file_tree?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  source_url?: string | null,
+  code?: string | null,
+  detail?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

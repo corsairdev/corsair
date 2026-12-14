@@ -1,0 +1,981 @@
+---
+title: "MongoDB Atlas API: Monitoring And Logs"
+sidebarTitle: "Monitoring And Logs"
+description: "MongoDB Atlas API reference for Monitoring And Logs: 14 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadClusterLog
+
+`monitoringAndLogs.downloadClusterLog`
+
+Download Logs for One Cluster Host in One Project: returns a compressed (.gz) log file that contains a range of log messages for the specified host for the specified project (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.downloadClusterLog({ groupId: '5f43e7f0a1b2c3d4e5f60718', hostName: 'cluster0-shard-00-00.abcde.mongodb.net', logName: 'mongodb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `hostName` | `string` | Yes | Human-readable label that identifies the host that stores the log files that you want to download. |
+| `logName` | `mongodb \| mongos \| mongodb-audit-log \| mongos-audit-log` | Yes | Human-readable label that identifies the log file that you want to return. To return audit logs, enable *Database Auditing* for the specified project. |
+| `endDate` | `number` | No | Specifies the date and time for the ending point of the range of log messages to retrieve, in the number of seconds that have elapsed since the UNIX epoch. This value will default to 24 hours after the start date. If the start date is also unspecified, the value will default to the time of the request. |
+| `startDate` | `number` | No | Specifies the date and time for the starting point of the range of log messages to retrieve, in the number of seconds that have elapsed since the UNIX epoch. This value will default to 24 hours prior to the end date. If the end date is also unspecified, the value will default to 24 hours prior to the time of the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getDatabase
+
+`monitoringAndLogs.getDatabase`
+
+Return One Database for One MongoDB Process: returns one database running on the specified host for the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.getDatabase({ groupId: '5f43e7f0a1b2c3d4e5f60718', databaseName: 'sample_mflix', processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `databaseName` | `string` | Yes | Human-readable label that identifies the database that the specified MongoDB process serves. |
+| `processId` | `string` | Yes | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseName` | `string \| null` | No | Human-readable label that identifies the database that the specified MongoDB process serves. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDatabaseMeasurements
+
+`monitoringAndLogs.getDatabaseMeasurements`
+
+Return Measurements for One Database in One MongoDB Process: returns the measurements of one database for the specified host for the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.getDatabaseMeasurements({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	databaseName: 'sample_mflix',
+	processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017',
+	granularity: 'PT1M',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `databaseName` | `string` | Yes | Human-readable label that identifies the database that the specified MongoDB process serves. |
+| `m` | `(DATABASE_AVERAGE_OBJECT_SIZE \| DATABASE_COLLECTION_COUNT \| DATABASE_DATA_SIZE \| DATABASE_STORAGE_SIZE \| DATABASE_INDEX_SIZE \| DATABASE_INDEX_COUNT \| DATABASE_EXTENT_COUNT \| DATABASE_OBJECT_COUNT \| DATABASE_VIEW_COUNT)[]` | No | One or more types of measurement to request for this MongoDB process. If omitted, the resource returns all measurements. To specify multiple values for `m`, repeat the `m` parameter for each value. Specify measurements that apply to the specified host. MongoDB Cloud returns an error if you specified any invalid measurements. |
+| `processId` | `string` | Yes | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `granularity` | `string` | Yes | Duration that specifies the interval at which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseName` | `string \| null` | No | Human-readable label that identifies the database that the specified MongoDB process serves. |
+| `end` | `string \| null` | No | Date and time that specifies when to stop retrieving measurements. If you set **end**, you must set **start**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `granularity` | `string \| null` | No | Duration that specifies the interval between measurement data points. The parameter expresses its value in ISO 8601 timestamp format in UTC. If you set this parameter, you must set either **period** or **start** and **end**. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. The project contains MongoDB processes that you want to return. The MongoDB process can be either the `mongod` or `mongos`. |
+| `hostId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `measurements` | `object[] \| null` | No | List that contains measurements and their data points. |
+| `message` | `string \| null` | No | Explanation of measurement availability limitations on the current tier. |
+| `partitionName` | `string \| null` | No | Human-readable label of the disk or partition to which the measurements apply. |
+| `processId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `scale` | `object \| null` | No | Information on scaling the cluster to a tier that supports the requested feature. Present only when the feature is unavailable on the cluster's current tier. |
+| `start` | `string \| null` | No | Date and time that specifies when to start retrieving measurements. If you set **start**, you must set **end**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `warningMessage` | `string \| null` | No | Explanation of why the response contains no measurement data points, when applicable. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="measurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null
+  }[] | null,
+  name?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scale full type">
+
+```text
+{
+  docsUrl?: string | null | null,
+  minimumTier?: string | null,
+  scaleUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroupProcess
+
+`monitoringAndLogs.getGroupProcess`
+
+Return One MongoDB Process by ID: returns the processes for the specified host for the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.getGroupProcess({ groupId: '5f43e7f0a1b2c3d4e5f60718', processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `processId` | `string` | Yes | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Date and time when MongoDB Cloud created this MongoDB process. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. The project contains MongoDB processes that you want to return. The MongoDB process can be either the `mongod` or `mongos`. |
+| `hostname` | `string \| null` | No | Hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). |
+| `id` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `lastPing` | `string \| null` | No | Date and time when MongoDB Cloud received the last ping for this MongoDB process. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `port` | `number \| null` | No | Internet Assigned Numbers Authority (IANA) port on which the MongoDB process listens for requests. |
+| `replicaSetName` | `string \| null` | No | Human-readable label that identifies the replica set that contains this process. This resource returns this parameter if this process belongs to a replica set. |
+| `shardName` | `string \| null` | No | Human-readable label that identifies the shard that contains this process. This resource returns this value only if this process belongs to a sharded cluster. |
+| `typeName` | `string \| null` | No | Type of MongoDB process that MongoDB Cloud tracks. MongoDB Cloud returns new processes as `NO_DATA` until MongoDB Cloud completes deploying the process. |
+| `userAlias` | `string \| null` | No | Human-readable label that identifies the cluster node. MongoDB Cloud sets this hostname usually to the standard hostname for the cluster node. It appears in the connection string for a cluster instead of the value of the hostname parameter. |
+| `version` | `string \| null` | No | Version of MongoDB that this process runs. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIndexMeasurements
+
+`monitoringAndLogs.getIndexMeasurements`
+
+Return Atlas Search Metrics for One Index in One Namespace: returns the Atlas Search metrics data series within the provided time range for one namespace and index name on the specified process
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.getIndexMeasurements({
+	processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017',
+	indexName: 'example',
+	databaseName: 'sample_mflix',
+	collectionName: 'movies',
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	granularity: 'PT1M',
+	metrics: ['INDEX_SIZE_ON_DISK'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string` | Yes | Combination of hostname and IANA port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (mongod or mongos). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `indexName` | `string` | Yes | Human-readable label that identifies the index. |
+| `databaseName` | `string` | Yes | Human-readable label that identifies the database. |
+| `collectionName` | `string` | Yes | Human-readable label that identifies the collection. |
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `granularity` | `string` | Yes | Duration that specifies the interval at which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `metrics` | `(INDEX_SIZE_ON_DISK \| NUMBER_OF_DELETES \| NUMBER_OF_ERROR_QUERIES \| NUMBER_OF_GETMORE_COMMANDS \| NUMBER_OF_INDEX_FIELDS \| NUMBER_OF_INSERTS \| NUMBER_OF_SUCCESS_QUERIES \| NUMBER_OF_UPDATES \| REPLICATION_LAG \| TOTAL_NUMBER_OF_QUERIES)[]` | Yes | List that contains the measurements that MongoDB Atlas reports for the associated data series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| null` | No | Human-readable label that identifies the collection. |
+| `databaseName` | `string \| null` | No | Human-readable label that identifies the database that the specified MongoDB process serves. |
+| `end` | `string \| null` | No | Date and time that specifies when to stop retrieving measurements. If you set **end**, you must set **start**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `granularity` | `string \| null` | No | Duration that specifies the interval between measurement data points. The parameter expresses its value in ISO 8601 timestamp format in UTC. If you set this parameter, you must set either **period** or **start** and **end**. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. The project contains MongoDB processes that you want to return. The MongoDB process can be either the `mongod` or `mongos`. |
+| `indexIds` | `(string \| null)[] \| null` | No | List that contains the Atlas Search index identifiers. |
+| `indexStatsMeasurements` | `object[] \| null` | No | List that contains the Atlas Search index stats measurements. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `processId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `start` | `string \| null` | No | Date and time that specifies when to start retrieving measurements. If you set **start**, you must set **end**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+
+<AccordionGroup>
+<Accordion title="indexStatsMeasurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null
+  }[] | null,
+  name?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProcessDisk
+
+`monitoringAndLogs.getProcessDisk`
+
+Return Measurements for One Disk: returns measurement details for one disk or partition for the specified host for the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.getProcessDisk({ partitionName: 'example', groupId: '5f43e7f0a1b2c3d4e5f60718', processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partitionName` | `string` | Yes | Human-readable label of the disk or partition to which the measurements apply. |
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `processId` | `string` | Yes | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `partitionName` | `string \| null` | No | Human-readable label of the disk or partition to which the measurements apply. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProcessDiskMeasurements
+
+`monitoringAndLogs.getProcessDiskMeasurements`
+
+Return Measurements of One Disk for One MongoDB Process: returns the measurements of one disk or partition for the specified host for the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.getProcessDiskMeasurements({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	partitionName: 'example',
+	processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017',
+	granularity: 'PT1M',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `m` | `(DISK_PARTITION_IOPS_READ \| MAX_DISK_PARTITION_IOPS_READ \| DISK_PARTITION_IOPS_WRITE \| MAX_DISK_PARTITION_IOPS_WRITE \| DISK_PARTITION_IOPS_TOTAL \| MAX_DISK_PARTITION_IOPS_TOTAL \| DISK_PARTITION_LATENCY_READ \| MAX_DISK_PARTITION_LATENCY_READ \| DISK_PARTITION_LATENCY_WRITE \| MAX_DISK_PARTITION_LATENCY_WRITE \| DISK_PARTITION_SPACE_FREE \| MAX_DISK_PARTITION_SPACE_FREE \| DISK_PARTITION_SPACE_USED \| MAX_DISK_PARTITION_SPACE_USED \| DISK_PARTITION_SPACE_PERCENT_FREE \| MAX_DISK_PARTITION_SPACE_PERCENT_FREE \| DISK_PARTITION_SPACE_PERCENT_USED \| MAX_DISK_PARTITION_SPACE_PERCENT_USED \| DISK_PARTITION_THROUGHPUT_READ \| DISK_PARTITION_THROUGHPUT_WRITE \| DISK_QUEUE_DEPTH)[]` | No | One or more types of measurement to request for this MongoDB process. If omitted, the resource returns all measurements. To specify multiple values for `m`, repeat the `m` parameter for each value. Specify measurements that apply to the specified host. MongoDB Cloud returns an error if you specified any invalid measurements. |
+| `partitionName` | `string` | Yes | Human-readable label of the disk or partition to which the measurements apply. |
+| `processId` | `string` | Yes | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `granularity` | `string` | Yes | Duration that specifies the interval at which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseName` | `string \| null` | No | Human-readable label that identifies the database that the specified MongoDB process serves. |
+| `end` | `string \| null` | No | Date and time that specifies when to stop retrieving measurements. If you set **end**, you must set **start**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `granularity` | `string \| null` | No | Duration that specifies the interval between measurement data points. The parameter expresses its value in ISO 8601 timestamp format in UTC. If you set this parameter, you must set either **period** or **start** and **end**. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. The project contains MongoDB processes that you want to return. The MongoDB process can be either the `mongod` or `mongos`. |
+| `hostId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `measurements` | `object[] \| null` | No | List that contains measurements and their data points. |
+| `message` | `string \| null` | No | Explanation of measurement availability limitations on the current tier. |
+| `partitionName` | `string \| null` | No | Human-readable label of the disk or partition to which the measurements apply. |
+| `processId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `scale` | `object \| null` | No | Information on scaling the cluster to a tier that supports the requested feature. Present only when the feature is unavailable on the cluster's current tier. |
+| `start` | `string \| null` | No | Date and time that specifies when to start retrieving measurements. If you set **start**, you must set **end**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `warningMessage` | `string \| null` | No | Explanation of why the response contains no measurement data points, when applicable. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="measurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null
+  }[] | null,
+  name?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scale full type">
+
+```text
+{
+  docsUrl?: string | null | null,
+  minimumTier?: string | null,
+  scaleUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProcessMeasurements
+
+`monitoringAndLogs.getProcessMeasurements`
+
+Return Measurements for One MongoDB Process: returns disk, partition, or host measurements per process for the specified host for the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.getProcessMeasurements({ groupId: '5f43e7f0a1b2c3d4e5f60718', processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017', granularity: 'PT1M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `m` | `(ASSERT_MSG \| ASSERT_REGULAR \| ASSERT_USER \| ASSERT_WARNING \| BACKGROUND_FLUSH_AVG \| CACHE_BYTES_READ_INTO \| CACHE_BYTES_WRITTEN_FROM \| CACHE_DIRTY_BYTES \| CACHE_USED_BYTES \| CACHE_FILL_RATIO \| DIRTY_FILL_RATIO \| COMPUTED_MEMORY \| CONNECTIONS \| CURSORS_TOTAL_OPEN \| CURSORS_TOTAL_TIMED_OUT \| DB_DATA_SIZE_TOTAL \| DB_STORAGE_TOTAL \| DOCUMENT_METRICS_DELETED \| DOCUMENT_METRICS_INSERTED \| DOCUMENT_METRICS_RETURNED \| DOCUMENT_METRICS_UPDATED \| EXTRA_INFO_PAGE_FAULTS \| FTS_DISK_UTILIZATION \| FTS_MEMORY_MAPPED \| FTS_MEMORY_RESIDENT \| FTS_MEMORY_VIRTUAL \| FTS_PROCESS_CPU_KERNEL \| FTS_PROCESS_CPU_USER \| FTS_PROCESS_NORMALIZED_CPU_KERNEL \| FTS_PROCESS_NORMALIZED_CPU_USER \| GLOBAL_ACCESSES_NOT_IN_MEMORY \| GLOBAL_LOCK_CURRENT_QUEUE_READERS \| GLOBAL_LOCK_CURRENT_QUEUE_TOTAL \| GLOBAL_LOCK_CURRENT_QUEUE_WRITERS \| GLOBAL_PAGE_FAULT_EXCEPTIONS_THROWN \| INDEX_COUNTERS_BTREE_ACCESSES \| INDEX_COUNTERS_BTREE_HITS \| INDEX_COUNTERS_BTREE_MISS_RATIO \| INDEX_COUNTERS_BTREE_MISSES \| JOURNALING_COMMITS_IN_WRITE_LOCK \| JOURNALING_MB \| JOURNALING_WRITE_DATA_FILES_MB \| MAX_PROCESS_CPU_CHILDREN_KERNEL \| MAX_PROCESS_CPU_CHILDREN_USER \| MAX_PROCESS_CPU_KERNEL \| MAX_PROCESS_CPU_USER \| MAX_PROCESS_NORMALIZED_CPU_CHILDREN_KERNEL \| MAX_PROCESS_NORMALIZED_CPU_CHILDREN_USER \| MAX_PROCESS_NORMALIZED_CPU_KERNEL \| MAX_PROCESS_NORMALIZED_CPU_USER \| MAX_SWAP_USAGE_FREE \| MAX_SWAP_USAGE_USED \| MAX_SYSTEM_CPU_GUEST \| MAX_SYSTEM_CPU_IOWAIT \| MAX_SYSTEM_CPU_IRQ \| MAX_SYSTEM_CPU_KERNEL \| MAX_SYSTEM_CPU_SOFTIRQ \| MAX_SYSTEM_CPU_STEAL \| MAX_SYSTEM_CPU_USER \| MAX_SYSTEM_MEMORY_AVAILABLE \| MAX_SYSTEM_MEMORY_FREE \| MAX_SYSTEM_MEMORY_USED \| MAX_SYSTEM_NETWORK_IN \| MAX_SYSTEM_NETWORK_OUT \| MAX_SYSTEM_NORMALIZED_CPU_GUEST \| MAX_SYSTEM_NORMALIZED_CPU_IOWAIT \| MAX_SYSTEM_NORMALIZED_CPU_IRQ \| MAX_SYSTEM_NORMALIZED_CPU_KERNEL \| MAX_SYSTEM_NORMALIZED_CPU_NICE \| MAX_SYSTEM_NORMALIZED_CPU_SOFTIRQ \| MAX_SYSTEM_NORMALIZED_CPU_STEAL \| MAX_SYSTEM_NORMALIZED_CPU_USER \| MEMORY_MAPPED \| MEMORY_RESIDENT \| MEMORY_VIRTUAL \| NETWORK_BYTES_IN \| NETWORK_BYTES_OUT \| NETWORK_NUM_REQUESTS \| OP_EXECUTION_TIME_COMMANDS \| OP_EXECUTION_TIME_READS \| OP_EXECUTION_TIME_WRITES \| OPCOUNTER_CMD \| OPCOUNTER_DELETE \| OPCOUNTER_TTL_DELETED \| OPCOUNTER_GETMORE \| OPCOUNTER_INSERT \| OPCOUNTER_QUERY \| OPCOUNTER_REPL_CMD \| OPCOUNTER_REPL_DELETE \| OPCOUNTER_REPL_INSERT \| OPCOUNTER_REPL_UPDATE \| OPCOUNTER_UPDATE \| OPERATIONS_SCAN_AND_ORDER \| OPERATIONS_QUERIES_KILLED \| OPLOG_MASTER_LAG_TIME_DIFF \| OPLOG_MASTER_TIME \| OPLOG_RATE_GB_PER_HOUR \| OPLOG_SLAVE_LAG_MASTER_TIME \| OPLOG_REPLICATION_LAG_TIME \| PROCESS_CPU_CHILDREN_KERNEL \| PROCESS_CPU_CHILDREN_USER \| PROCESS_CPU_KERNEL \| PROCESS_CPU_USER \| PROCESS_NORMALIZED_CPU_CHILDREN_KERNEL \| PROCESS_NORMALIZED_CPU_CHILDREN_USER \| PROCESS_NORMALIZED_CPU_KERNEL \| PROCESS_NORMALIZED_CPU_USER \| QUERY_EXECUTOR_SCANNED \| QUERY_EXECUTOR_SCANNED_OBJECTS \| QUERY_TARGETING_SCANNED_OBJECTS_PER_RETURNED \| QUERY_TARGETING_SCANNED_PER_RETURNED \| RESTARTS_IN_LAST_HOUR \| SWAP_USAGE_FREE \| SWAP_USAGE_USED \| SYSTEM_CPU_GUEST \| SYSTEM_CPU_IOWAIT \| SYSTEM_CPU_IRQ \| SYSTEM_CPU_KERNEL \| SYSTEM_CPU_NICE \| SYSTEM_CPU_SOFTIRQ \| SYSTEM_CPU_STEAL \| SYSTEM_CPU_USER \| SYSTEM_MEMORY_AVAILABLE \| SYSTEM_MEMORY_FREE \| SYSTEM_MEMORY_USED \| SYSTEM_NETWORK_IN \| SYSTEM_NETWORK_OUT \| SYSTEM_NORMALIZED_CPU_GUEST \| SYSTEM_NORMALIZED_CPU_IOWAIT \| SYSTEM_NORMALIZED_CPU_IRQ \| SYSTEM_NORMALIZED_CPU_KERNEL \| SYSTEM_NORMALIZED_CPU_NICE \| SYSTEM_NORMALIZED_CPU_SOFTIRQ \| SYSTEM_NORMALIZED_CPU_STEAL \| SYSTEM_NORMALIZED_CPU_USER \| TICKETS_AVAILABLE_READS \| TICKETS_AVAILABLE_WRITE \| OPERATION_THROTTLING_REJECTED_OPERATIONS \| QUERY_SPILL_TO_DISK_DURING_SORT \| STORAGE_READ_IOPS \| STORAGE_WRITE_IOPS \| STORAGE_READ_LATENCY \| STORAGE_WRITE_LATENCY \| STORAGE_BYTES_READ \| STORAGE_BYTES_WRITTEN \| STORAGE_THROUGHPUT_UTILIZATION \| STORAGE_SPACE_USED \| STORAGE_SPACE_FREE \| STORAGE_SPACE_PERCENT_FREE \| STORAGE_SPACE_PERCENT_USED \| CATALOG_ACTIVE_COLLECTIONS_AND_INDEXES \| QUERY_SPILL_FILE_SPILLED_SIZE \| AVG_MAJORITY_WRITE_CONCERN_WRITE_TIME \| TRANSACTIONS_CURRENT_ACTIVE \| TRANSACTIONS_CURRENT_INACTIVE \| TRANSACTIONS_CURRENT_OPEN \| TRANSACTIONS_ABORTED \| TRANSACTIONS_COMMITTED \| TRANSACTIONS_STARTED \| CACHE_PRESSURE_PERCENTAGE \| INGRESS_QUEUE_WAIT_TIME \| CONNECTION_RATE_LIMITING_OFFERED_CONNECTIONS \| CONNECTION_RATE_LIMITING_SUCCESSFUL_CONNECTIONS \| CONNECTION_RATE_LIMITING_REJECTED_CONNECTIONS \| CONNECTION_RATE_LIMITING_INTERRUPTED_IN_QUEUE \| CONNECTION_RATE_LIMITING_AVERAGE_TIME_QUEUED \| OPERATION_RATE_LIMITING_OFFERED_OPERATIONS \| OPERATION_RATE_LIMITING_SUCCESSFUL_OPERATIONS \| OPERATION_RATE_LIMITING_REJECTED_OPERATIONS \| OPERATION_RATE_LIMITING_QUEUED_OPERATIONS \| OPERATION_RATE_LIMITING_CURRENT_QUEUE_DEPTH \| OPERATION_RATE_LIMITING_QUEUE_TIME_AVG)[]` | No | One or more types of measurement to request for this MongoDB process. If omitted, the resource returns all measurements. To specify multiple values for `m`, repeat the `m` parameter for each value. Specify measurements that apply to the specified host. MongoDB Cloud returns an error if you specified any invalid measurements. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+| `processId` | `string` | Yes | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `granularity` | `string` | Yes | Duration that specifies the interval at which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databaseName` | `string \| null` | No | Human-readable label that identifies the database that the specified MongoDB process serves. |
+| `end` | `string \| null` | No | Date and time that specifies when to stop retrieving measurements. If you set **end**, you must set **start**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `granularity` | `string \| null` | No | Duration that specifies the interval between measurement data points. The parameter expresses its value in ISO 8601 timestamp format in UTC. If you set this parameter, you must set either **period** or **start** and **end**. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. The project contains MongoDB processes that you want to return. The MongoDB process can be either the `mongod` or `mongos`. |
+| `hostId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `measurements` | `object[] \| null` | No | List that contains measurements and their data points. |
+| `message` | `string \| null` | No | Explanation of measurement availability limitations on the current tier. |
+| `partitionName` | `string \| null` | No | Human-readable label of the disk or partition to which the measurements apply. |
+| `processId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `scale` | `object \| null` | No | Information on scaling the cluster to a tier that supports the requested feature. Present only when the feature is unavailable on the cluster's current tier. |
+| `start` | `string \| null` | No | Date and time that specifies when to start retrieving measurements. If you set **start**, you must set **end**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `warningMessage` | `string \| null` | No | Explanation of why the response contains no measurement data points, when applicable. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="measurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null
+  }[] | null,
+  name?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scale full type">
+
+```text
+{
+  docsUrl?: string | null | null,
+  minimumTier?: string | null,
+  scaleUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDatabases
+
+`monitoringAndLogs.listDatabases`
+
+Return Available Databases for One MongoDB Process: returns the list of databases running on the specified host for the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.listDatabases({ groupId: '5f43e7f0a1b2c3d4e5f60718', processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `processId` | `string` | Yes | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod`). The port must be the IANA port on which the MongoDB process listens for requests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  databaseName?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupProcesses
+
+`monitoringAndLogs.listGroupProcesses`
+
+Return All MongoDB Processes in One Project: returns details of all processes for the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.listGroupProcesses({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  created?: string | null,
+  groupId?: string | null,
+  hostname?: string | null,
+  id?: string | null,
+  lastPing?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  port?: number | null,
+  replicaSetName?: string | null,
+  shardName?: string | null,
+  typeName?: string | null,
+  userAlias?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHostFtsMetrics
+
+`monitoringAndLogs.listHostFtsMetrics`
+
+Return All Atlas Search Metric Types for One Process: returns all Atlas Search metric types available for one process in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.listHostFtsMetrics({ processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017', groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string` | Yes | Combination of hostname and IANA port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (mongod or mongos). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. |
+| `hardwareMetrics` | `object[] \| null` | No | List that contains all host compute, memory, and storage utilization dedicated to Atlas Search when MongoDB Atlas received this request. |
+| `indexMetrics` | `object[] \| null` | No | List that contains all performance and utilization measurements that Atlas Search index performed by the time MongoDB Atlas received this request. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `processId` | `string \| null` | No | Hostname and port that identifies the process. |
+| `statusMetrics` | `object[] \| null` | No | List that contains all available Atlas Search status metrics when MongoDB Atlas received this request. |
+
+<AccordionGroup>
+<Accordion title="hardwareMetrics full type">
+
+```text
+{
+  metricName?: string | null | null,
+  units?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="indexMetrics full type">
+
+```text
+{
+  metricName?: string | null | null,
+  units?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statusMetrics full type">
+
+```text
+{
+  metricName?: string | null | null,
+  units?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIndexMeasurements
+
+`monitoringAndLogs.listIndexMeasurements`
+
+Return All Atlas Search Index Metrics for One Namespace: returns the Atlas Search index metrics within the specified time range for one namespace in the specified process
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.listIndexMeasurements({
+	processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017',
+	databaseName: 'sample_mflix',
+	collectionName: 'movies',
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	granularity: 'PT1M',
+	metrics: ['INDEX_SIZE_ON_DISK'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string` | Yes | Combination of hostname and IANA port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (mongod or mongos). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `databaseName` | `string` | Yes | Human-readable label that identifies the database. |
+| `collectionName` | `string` | Yes | Human-readable label that identifies the collection. |
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `granularity` | `string` | Yes | Duration that specifies the interval at which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `metrics` | `(INDEX_SIZE_ON_DISK \| NUMBER_OF_DELETES \| NUMBER_OF_ERROR_QUERIES \| NUMBER_OF_GETMORE_COMMANDS \| NUMBER_OF_INDEX_FIELDS \| NUMBER_OF_INSERTS \| NUMBER_OF_SUCCESS_QUERIES \| NUMBER_OF_UPDATES \| REPLICATION_LAG \| TOTAL_NUMBER_OF_QUERIES)[]` | Yes | List that contains the measurements that MongoDB Atlas reports for the associated data series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| null` | No | Human-readable label that identifies the collection. |
+| `databaseName` | `string \| null` | No | Human-readable label that identifies the database that the specified MongoDB process serves. |
+| `end` | `string \| null` | No | Date and time that specifies when to stop retrieving measurements. If you set **end**, you must set **start**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `granularity` | `string \| null` | No | Duration that specifies the interval between measurement data points. The parameter expresses its value in ISO 8601 timestamp format in UTC. If you set this parameter, you must set either **period** or **start** and **end**. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. The project contains MongoDB processes that you want to return. The MongoDB process can be either the `mongod` or `mongos`. |
+| `indexIds` | `(string \| null)[] \| null` | No | List that contains the Atlas Search index identifiers. |
+| `indexStatsMeasurements` | `object[] \| null` | No | List that contains the Atlas Search index stats measurements. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `processId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `start` | `string \| null` | No | Date and time that specifies when to start retrieving measurements. If you set **start**, you must set **end**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+
+<AccordionGroup>
+<Accordion title="indexStatsMeasurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null
+  }[] | null,
+  name?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMeasurements
+
+`monitoringAndLogs.listMeasurements`
+
+Return Atlas Search Hardware and Status Metrics: returns the Atlas Search hardware and status data series within the provided time range for one process in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.listMeasurements({
+	processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017',
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	granularity: 'PT1M',
+	metrics: ['FTS_DISK_USAGE'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `string` | Yes | Combination of hostname and IANA port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (mongod or mongos). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `granularity` | `string` | Yes | Duration that specifies the interval at which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. |
+| `period` | `string` | No | Duration over which Atlas reports the metrics. This parameter expresses its value in the ISO 8601 duration format in UTC. Include this parameter when you do not set **start** and **end**. |
+| `start` | `string` | No | Date and time when MongoDB Cloud begins reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `end` | `string` | No | Date and time when MongoDB Cloud stops reporting the metrics. This parameter expresses its value in the ISO 8601 timestamp format in UTC. Include this parameter when you do not set **period**. |
+| `metrics` | `(FTS_DISK_USAGE \| FTS_PROCESS_CPU_KERNEL \| FTS_PROCESS_CPU_USER \| FTS_PROCESS_NORMALIZED_CPU_KERNEL \| FTS_PROCESS_NORMALIZED_CPU_USER \| FTS_PROCESS_RESIDENT_MEMORY \| FTS_PROCESS_SHARED_MEMORY \| FTS_PROCESS_VIRTUAL_MEMORY \| JVM_CURRENT_MEMORY \| JVM_MAX_MEMORY \| PAGE_FAULTS)[]` | Yes | List that contains the metrics that you want MongoDB Atlas to report for the associated data series. If you don't set this parameter, this resource returns all hardware and status metrics for the associated data series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end` | `string \| null` | No | Date and time that specifies when to stop retrieving measurements. If you set **end**, you must set **start**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `granularity` | `string \| null` | No | Duration that specifies the interval between measurement data points. The parameter expresses its value in ISO 8601 timestamp format in UTC. If you set this parameter, you must set either **period** or **start** and **end**. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project. The project contains MongoDB processes that you want to return. The MongoDB process can be either the `mongod` or `mongos`. |
+| `hardwareMeasurements` | `object[] \| null` | No | List that contains the Atlas Search hardware measurements. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `processId` | `string \| null` | No | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+| `start` | `string \| null` | No | Date and time that specifies when to start retrieving measurements. If you set **start**, you must set **end**. You can't set this parameter and **period** in the same request. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `statusMeasurements` | `object[] \| null` | No | List that contains the Atlas Search status measurements. |
+
+<AccordionGroup>
+<Accordion title="hardwareMeasurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null
+  }[] | null,
+  name?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statusMeasurements full type">
+
+```text
+{
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null
+  }[] | null,
+  name?: string | null,
+  units?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProcessDisks
+
+`monitoringAndLogs.listProcessDisks`
+
+Return Available Disks for One MongoDB Process: returns the list of disks or partitions for the specified host for the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.monitoringAndLogs.listProcessDisks({ groupId: '5f43e7f0a1b2c3d4e5f60718', processId: 'cluster0-shard-00-00.abcde.mongodb.net:27017' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `processId` | `string` | Yes | Combination of hostname and Internet Assigned Numbers Authority (IANA) port that serves the MongoDB process. The host must be the hostname, fully qualified domain name (FQDN), or Internet Protocol address (IPv4 or IPv6) of the host that runs the MongoDB process (`mongod` or `mongos`). The port must be the IANA port on which the MongoDB process listens for requests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  partitionName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

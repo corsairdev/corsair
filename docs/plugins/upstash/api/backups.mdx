@@ -1,0 +1,247 @@
+---
+title: "Upstash API: Backups"
+sidebarTitle: "Backups"
+description: "Upstash API reference for Backups: 8 `upstash.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Upstash API reference](/plugins/upstash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyze
+
+`backups.analyze`
+
+Start the offline analysis of a completed Redis backup
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.backups.analyze({ id: 'resource-123', backupid: 'backup-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `backupid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `analysis_state` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`backups.create`
+
+Create a named backup of a Redis database
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.backups.create({ id: 'resource-123', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## delete
+
+`backups.delete`
+
+Delete a Redis backup
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.upstash.api.backups.delete({ id: 'resource-123', backup_id: 'backup-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `backup_id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## disableDaily
+
+`backups.disableDaily`
+
+Stop daily backups for a Redis database
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.backups.disableDaily({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## enableDaily
+
+`backups.enableDaily`
+
+Enable daily backups for a Redis database
+
+**Risk:** `destructive`
+
+```ts
+await corsair.upstash.api.backups.enableDaily({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getAnalysis
+
+`backups.getAnalysis`
+
+Get the status and report of a Redis backup analysis
+
+**Risk:** `read`
+
+```ts
+await corsair.upstash.api.backups.getAnalysis({ id: 'resource-123', backupid: 'backup-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `backupid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `analysis_state` | `string \| null` | No | — |
+| `report` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`backups.list`
+
+List backups for a Redis database
+
+**Risk:** `read`
+
+```ts
+await corsair.upstash.api.backups.list({ id: 'resource-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  database_id?: string | null,
+  customer_id?: string | null,
+  name?: string | null,
+  backup_id: string,
+  creation_time?: number | null,
+  state?: string | null,
+  backup_size?: number | null,
+  analysis_state?: string | null,
+  daily_backup?: boolean | true | false | null,
+  hourly_backup?: boolean | true | false | null,
+  internal_backup_tag?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`backups.restore`
+
+Restore data from a Redis backup into a database
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.upstash.api.backups.restore({ id: 'resource-123', backup_id: 'backup-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `backup_id` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+

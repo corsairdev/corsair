@@ -1,0 +1,110 @@
+---
+title: "Nmbrs API: Private Info"
+sidebarTitle: "Private Info"
+description: "Nmbrs API reference for Private Info: 2 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listByCompany
+
+`privateInfo.listByCompany`
+
+Get private information, like BSN, from all employees of a company. For each employee, this call returns the mutation history.
+
+**Risk:** `read`
+
+```ts
+await corsair.nmbrs.api.privateInfo.listByCompany({ companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c', pageNumber: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `pageNumber` | `number` | No | Number of the page to be retrieved |
+| `pageSize` | `number` | No | Size of the page. Max 100. |
+| `createdFrom` | `string` | No | Filter for results starting from this createdAt date |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  pagination?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    firstPage?: string | null,
+    lastPage?: string | null,
+    totalPages?: number | null,
+    totalRecords?: number | null,
+    nextPage?: string | null | null,
+    previousPage?: string | null | null
+  } | null,
+  data?: {
+    employeeId?: string | null,
+    privateInfos?: {
+      BSN?: string | null,
+      createdAt?: string | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSocialSecurityNumber
+
+`privateInfo.updateSocialSecurityNumber`
+
+Update an employee's social security number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.privateInfo.updateSocialSecurityNumber({ employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2', socialSecurityNumber: '123456782' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `socialSecurityNumber` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  personalnfoId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

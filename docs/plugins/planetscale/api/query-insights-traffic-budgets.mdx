@@ -1,0 +1,103 @@
+---
+title: "PlanetScale API: Query Insights Traffic Budgets"
+sidebarTitle: "Query Insights Traffic Budgets"
+description: "PlanetScale API reference for Query Insights Traffic Budgets: 1 `planetscale.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`queryInsightsTrafficBudgets.list`
+
+List traffic budgets affecting a query fingerprint.
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.queryInsightsTrafficBudgets.list({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	fingerprint: 'be46d82c65198fef',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `fingerprint` | `string` | Yes | The query fingerprint |
+| `page` | `number` | No | If provided, specifies the page offset of returned results |
+| `per_page` | `number` | No | If provided, specifies the number of returned results |
+| `keyspace` | `string` | No | Optional keyspace filter |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null` | No | The current page number |
+| `per_page` | `number \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  mode?: string | null,
+  capacity?: number | null | null,
+  rate?: number | null | null,
+  burst?: number | null | null,
+  concurrency?: number | null | null,
+  warning_threshold?: number | null | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null,
+  rules?: {
+    id?: string | null,
+    kind?: string | null,
+    tags?: {
+      key_id?: string | null,
+      key?: string | null,
+      value?: string | null,
+      source?: string | null
+    }[] | null,
+    fingerprint?: string | null | null,
+    keyspace?: string | null | null,
+    actor?: {
+      id?: string | null,
+      display_name?: string | null,
+      avatar_url?: string | null
+    } | null,
+    syntax_highlighted_sql?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

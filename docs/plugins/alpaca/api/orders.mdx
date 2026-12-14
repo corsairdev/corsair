@@ -1,0 +1,767 @@
+---
+title: "Alpaca API: Orders"
+sidebarTitle: "Orders"
+description: "Alpaca API reference for Orders: 7 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`orders.cancel`
+
+Attempts to cancel an Open Order. If the order is no longer cancelable, the request will be rejected with status 422; otherwise accepted with return status 204. Cancels one open order; a fill that already happened stays. On a live account this moves real money; the plugin uses the paper host unless the account is set to `live`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.alpaca.api.orders.cancel({ order_id: '257bf308-a6b7-4777-8cf6-00dc441dc4d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | order id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Alpaca accepted the call; it answered with no body. |
+
+
+
+---
+
+## cancelAll
+
+`orders.cancelAll`
+
+Attempts to cancel all open orders. A response will be provided for each order that is attempted to be cancelled. If an order is no longer cancelable, the server will respond with status 500 and reject the request. Cancels every open order of the account and answers one result per order (HTTP 207). On a live account this moves real money; the plugin uses the paper host unless the account is set to `live`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.alpaca.api.orders.cancelAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`orders.create`
+
+Places a new order for the given account. An order request may be rejected if the account is not authorized for trading, or if the tradable balance is insufficient to fill the order. Places an order to buy or sell a stock, option, crypto pair or event contract. On a live account this moves real money; the plugin uses the paper host unless the account is set to `live`, so the call needs approval. Quantities and prices are decimal strings (`qty: "2"`, `limit_price: "150"`); `notional` buys a dollar amount instead of a quantity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.alpaca.api.orders.create({
+	limit_price: '2100',
+	qty: '0.02',
+	side: 'buy',
+	symbol: 'ETH/USD',
+	time_in_force: 'gtc',
+	type: 'limit',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advanced_instructions` | `object` | No | Advanced instructions for Elite Smart Router: https://docs.alpaca.markets/docs/alpaca-elite-smart-router |
+| `client_order_id` | `string` | No | A unique identifier for the order. Automatically generated if not sent. (&lt;= 128 characters) |
+| `event_outcome` | `yes \| no` | No | Which side of an event contract this order or position is for. Required when placing an event contract order and rejected for other asset classes. Omitted from orders and positions for other asset classes. Use it with `side`: `buy` and `yes` buys Yes. `buy` and `no` buys No. `sell` and `yes` sells Yes contracts you hold. `sell` and `no` sells No contracts you hold. Yes and No holdings are both returned as `long` positions. `event_outcome` is what tells them apart. You cannot hold Yes and No on the same contract at the same time: an order to buy one outcome is rejected while you hold the other or have an opening order for it, and an order to sell one outcome is rejected while you hold the other. |
+| `expires_at` | `string` | No | Required when `time_in_force` is `gtd`. Must be in the future. Rejected for every other time in force. |
+| `extended_hours` | `boolean` | No | (default) false. If true, order will be eligible for execution in the pre-market, after-hours, and overnight sessions. Only works with type `limit` and time_in_force set to either `day` or `gtc`. Event contracts do not support extended hours. |
+| `legs` | `object[]` | No | list of order legs (&lt;= 4) |
+| `limit_price` | `string` | No | Required if type is `limit` or `stop_limit`. In case of `mleg`, the limit_price parameter is expressed with the following notation: A positive value indicates a debit, representing a cost or payment to be made. A negative value signifies a credit, reflecting an amount to be received. Event contract limit prices must be from 0.01 to 0.99. |
+| `notional` | `string` | No | dollar amount to trade. Cannot work with `qty`. Can only work for market order types and day for time in force. Event contract orders do not accept `notional`. |
+| `order_class` | `simple \| bracket \| oco \| oto \| mleg \| ""` | No | The order classes supported by Alpaca vary based on the order's security type. The following provides a comprehensive breakdown of the supported order classes for each category: Equity trading: simple (or ""), oco, oto, bracket. Options trading: simple (or ""); mleg (required for multi-leg complex option strategies). Crypto trading: simple (or ""). Event contract trading: simple (or ""). |
+| `position_intent` | `buy_to_open \| buy_to_close \| sell_to_open \| sell_to_close` | No | Represents the desired position strategy. |
+| `qty` | `string` | No | number of shares to trade. Can be fractionable for only market and day order types. Required for `mleg` order class, represents the number of units to trade of this strategy. Event contract orders require a whole number of contracts. |
+| `side` | `buy \| sell` | No | Represents which side this order was on: buy; sell. Required for all order classes except for mleg. |
+| `stop_loss` | `object` | No | Takes in string/number values for stop_price and limit_price |
+| `stop_price` | `string` | No | required if type is `stop` or `stop_limit` |
+| `symbol` | `string` | No | symbol, asset ID, or currency pair to identify the asset to trade, required for all order classes except for `mleg`. |
+| `take_profit` | `object` | No | Takes in a string/number value for limit_price |
+| `time_in_force` | `day \| gtc \| opg \| cls \| ioc \| fok \| gtd` | Yes | The Time-In-Force values supported by Alpaca vary based on the order's security type. Here is a breakdown of the supported TIFs for each specific security type: Equity trading: day, gtc, opg, cls, ioc, fok. Options trading: day, gtc. Crypto trading: gtc, ioc. Event contract trading: day, gtc, ioc, fok, gtd. An event contract `day` order stays open until 12:05 a.m. ET the next day, including weekends and holidays. Below are the descriptions of each TIF: day: A day order is eligible for execution only on the day it is live. By default, the order is only valid during Regular Trading Hours (9:30am - 4:00pm ET). If unfilled after the closing auction, it is automatically canceled. If submitted after the close, it is queued and submitted the following trading day. However, if marked as eligible for extended hours, the order can also execute during supported extended hours. gtc: The order is good until canceled. Non-marketable GTC limit orders are subject to price adjustments to offset corporate actions affecting the issue. We do not currently support Do Not Reduce (DNR) orders to opt out of such price adjustments. opg: Use this TIF with a market/limit order type to submit "market on open" (MOO) and "limit on open" (LOO) orders. This order is eligible to execute only in the market opening auction. Any unfilled orders after the open will be cancelled. OPG orders submitted after 9:28am but before 7:00pm ET will be rejected. OPG orders submitted after 7:00pm will be queued and routed to the following day's opening auction. On open/on close orders are routed to the primary exchange. Such orders do not necessarily execute exactly at 9:30am / 4:00pm ET but execute per the exchange's auction rules. cls: Use this TIF with a market/limit order type to submit "market on close" (MOC) and "limit on close" (LOC) orders. This order is eligible to execute only in the market closing auction. Any unfilled orders after the close will be cancelled. CLS orders submitted after 3:50pm but before 7:00pm ET will be rejected. CLS orders submitted after 7:00pm will be queued and routed to the following day's closing auction. Only available with API v2. ioc: An Immediate Or Cancel (IOC) order requires all or part of the order to be executed immediately. Any unfilled portion of the order is canceled. Only available with API v2. Most market makers who receive IOC orders will attempt to fill the order on a principal basis only, and cancel any unfilled balance. On occasion, this can result in the entire order being cancelled if the market maker does not have any existing inventory of the security in question. fok: A Fill or Kill (FOK) order is only executed if the entire order quantity can be filled, otherwise the order is canceled. Only available with API v2. gtd: A Good Till Date (GTD) order stays live until `expires_at`, then it is canceled. `expires_at` is required and must be in the future. Only available for event contracts, and only when placing the order. A replacement cannot set `gtd` or change `expires_at`. Cancel the order and submit a new one to use `gtd` or change its expiry. |
+| `trail_percent` | `string` | No | this or `trail_price` is required if type is `trailing_stop` |
+| `trail_price` | `string` | No | this or `trail_percent` is required if type is `trailing_stop` |
+| `type` | `market \| limit \| stop \| stop_limit \| trailing_stop` | Yes | The order types supported by Alpaca vary based on the order's security type. The following provides a comprehensive breakdown of the supported order types for each category: Equity trading: market, limit, stop, stop_limit, trailing_stop. Options trading: market, limit, stop, stop_limit. Multileg Options trading: market, limit. Crypto trading: market, limit, stop_limit. Event contract trading: limit. |
+
+<AccordionGroup>
+<Accordion title="advanced_instructions full type">
+
+```text
+{
+  algorithm?: DMA | TWAP | VWAP,
+  destination?: NYSE | NASDAQ | ARCA | IEX | MEMX,
+  display_qty?: string,
+  end_time?: string,
+  max_percentage?: string,
+  start_time?: string
+}
+```
+</Accordion>
+
+<Accordion title="legs full type">
+
+```text
+{
+  position_intent?: buy_to_open | buy_to_close | sell_to_open | sell_to_close,
+  ratio_qty: string,
+  side?: buy | sell,
+  symbol: string
+}[]
+```
+</Accordion>
+
+<Accordion title="stop_loss full type">
+
+```text
+{
+  limit_price?: string,
+  stop_price?: string
+}
+```
+</Accordion>
+
+<Accordion title="take_profit full type">
+
+```text
+{
+  limit_price?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_class` | `string \| null` | No | This represents the category to which the asset belongs to. It serves to identify the nature of the financial instrument, with options including "us_equity" for U.S. equities, "us_option" for U.S. options, "crypto" for cryptocurrencies, "event_contract" for prediction-market event contracts (currently available for paper trading only), and "ipo" for IPO indications of interest/orders. This `asset_class: ipo` value is distinct from the assets API `attributes: ["ipo"]` flag. |
+| `asset_id` | `string \| null` | No | Asset ID (For options this represents the option contract ID) |
+| `broker_reason` | `string \| null \| null` | No | Why Alpaca initiated the order. Set only when `origin` is `broker`; otherwise `null`. |
+| `canceled_at` | `string \| null \| null` | No | — |
+| `client_order_id` | `string \| null` | No | Client unique order ID |
+| `created_at` | `string \| null` | No | — |
+| `event_outcome` | `string \| null` | No | Which side of an event contract this order or position is for. Required when placing an event contract order and rejected for other asset classes. Omitted from orders and positions for other asset classes. Use it with `side`: `buy` and `yes` buys Yes. `buy` and `no` buys No. `sell` and `yes` sells Yes contracts you hold. `sell` and `no` sells No contracts you hold. Yes and No holdings are both returned as `long` positions. `event_outcome` is what tells them apart. You cannot hold Yes and No on the same contract at the same time: an order to buy one outcome is rejected while you hold the other or have an opening order for it, and an order to sell one outcome is rejected while you hold the other. |
+| `expired_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null` | No | When the order expires. Set on every order. For `gtd`, this is the `expires_at` from the request. For other time in force values, Alpaca sets it from the time in force and the asset's trading session. |
+| `extended_hours` | `boolean \| null` | No | If true, eligible for execution outside regular trading hours. |
+| `failed_at` | `string \| null \| null` | No | — |
+| `filled_at` | `string \| null \| null` | No | — |
+| `filled_avg_price` | `string \| null \| null` | No | Filled average price |
+| `filled_qty` | `string \| null` | No | Filled quantity |
+| `group_id` | `string \| null` | No | Opaque identifier shared by every order in the same `bracket`, `oto`, or `oco` order, including its legs and any replacement orders. Use it to associate related orders received from the `trade_updates` stream, where `legs` is not populated. Omitted for other orders. |
+| `group_role` | `string \| null` | No | The role of this order within its `bracket`, `oto`, or `oco` order, identified by `group_id`. `entry`: The entry order of a `bracket` or `oto` order. `take_profit`: The take-profit limit order. For an `oco` order, this is the top-level order. `stop_loss`: The stop-loss stop or stop-limit order. Omitted whenever `group_id` is omitted. |
+| `hwm` | `string \| null \| null` | No | The highest (lowest) market price seen since the trailing stop order was submitted. |
+| `id` | `string \| null` | No | Order ID |
+| `legs` | `object[] \| null` | No | When querying non-simple order_class orders in a nested style, an array of Order entities associated with this order. Otherwise, null. Required if order class is `mleg`. |
+| `limit_price` | `string \| null \| null` | No | Limit price |
+| `notional` | `string \| null \| null` | No | Ordered notional amount. If entered, qty will be null. Can take up to 9 decimal points. |
+| `order_class` | `string \| null` | No | The order classes supported by Alpaca vary based on the order's security type. The following provides a comprehensive breakdown of the supported order classes for each category: Equity trading: simple (or ""), oco, oto, bracket. Options trading: simple (or ""); mleg (required for multi-leg complex option strategies). Crypto trading: simple (or ""). Event contract trading: simple (or ""). |
+| `order_type` | `string \| null` | No | Deprecated in favour of the field "type". |
+| `origin` | `string \| null \| null` | No | Who initiated the order. `null` for orders created before this field was introduced. |
+| `position_intent` | `string \| null` | No | Represents the desired position strategy. |
+| `qty` | `string \| null \| null` | No | Ordered quantity. If entered, notional will be null. Can take up to 9 decimal points. Required if order class is `mleg`. |
+| `ratio_qty` | `string \| null \| null` | No | The proportional quantity of this leg in relation to the overall multi-leg order quantity. |
+| `replaced_at` | `string \| null \| null` | No | — |
+| `replaced_by` | `string \| null \| null` | No | The order ID that this order was replaced by |
+| `replaces` | `string \| null \| null` | No | The order ID that this order replaces |
+| `side` | `string \| null` | No | Represents which side this order was on: buy; sell. Required for all order classes except for mleg. |
+| `status` | `string \| null` | No | An order executed through Alpaca can experience several status changes during its lifecycle. The most common statuses are described in detail below: new. The order has been received by Alpaca, and routed to exchanges for execution. This is the usual initial state of an order. partially_filled. The order has been partially filled. filled. The order has been filled, and no further updates will occur for the order. done_for_day. The order is done executing for the day, and will not receive further updates until the next trading day. canceled. The order has been canceled, and no further updates will occur for the order. This can be either due to a cancel request by the user, or the order has been canceled by the exchanges due to its time-in-force. expired. The order has expired, and no further updates will occur for the order. replaced. The order was replaced by another order, or was updated due to a market event such as corporate action. pending_cancel. The order is waiting to be canceled. pending_replace. The order is waiting to be replaced by another order. The order will reject cancel request while in this state. Less common states are described below. Note that these states only occur on very rare occasions, and most users will likely never see their orders reach these states: accepted. The order has been received by Alpaca, but hasn't yet been routed to the execution venue. This could be seen often out side of trading session hours. pending_new. The order has been received by Alpaca, and routed to the exchanges, but has not yet been accepted for execution. This state only occurs on rare occasions. accepted_for_bidding. The order has been received by exchanges, and is evaluated for pricing. This state only occurs on rare occasions. pending_review. The order is waiting for review. Once approved, it can move to accepted, new, or a fill state. This state only occurs on rare occasions. stopped. The order has been stopped, and a trade is guaranteed for the order, usually at a stated price or better, but has not yet occurred. This state only occurs on rare occasions. rejected. The order has been rejected, and no further updates will occur for the order. This state occurs on rare occasions and may occur based on various conditions decided by the exchanges. suspended. The order has been suspended, and is not eligible for trading. This state only occurs on rare occasions. calculated. The order has been completed for the day (either filled or done for day), but remaining settlement calculations are still pending. This state only occurs on rare occasions. An order may be canceled through the API up until the point it reaches a state of either filled, canceled, or expired. |
+| `stop_price` | `string \| null \| null` | No | Stop price |
+| `submitted_at` | `string \| null` | No | — |
+| `symbol` | `string \| null` | No | Asset symbol, required for all order classes except for `mleg` |
+| `time_in_force` | `string \| null` | No | The Time-In-Force values supported by Alpaca vary based on the order's security type. Here is a breakdown of the supported TIFs for each specific security type: Equity trading: day, gtc, opg, cls, ioc, fok. Options trading: day, gtc. Crypto trading: gtc, ioc. Event contract trading: day, gtc, ioc, fok, gtd. An event contract `day` order stays open until 12:05 a.m. ET the next day, including weekends and holidays. Below are the descriptions of each TIF: day: A day order is eligible for execution only on the day it is live. By default, the order is only valid during Regular Trading Hours (9:30am - 4:00pm ET). If unfilled after the closing auction, it is automatically canceled. If submitted after the close, it is queued and submitted the following trading day. However, if marked as eligible for extended hours, the order can also execute during supported extended hours. gtc: The order is good until canceled. Non-marketable GTC limit orders are subject to price adjustments to offset corporate actions affecting the issue. We do not currently support Do Not Reduce (DNR) orders to opt out of such price adjustments. opg: Use this TIF with a market/limit order type to submit "market on open" (MOO) and "limit on open" (LOO) orders. This order is eligible to execute only in the market opening auction. Any unfilled orders after the open will be cancelled. OPG orders submitted after 9:28am but before 7:00pm ET will be rejected. OPG orders submitted after 7:00pm will be queued and routed to the following day's opening auction. On open/on close orders are routed to the primary exchange. Such orders do not necessarily execute exactly at 9:30am / 4:00pm ET but execute per the exchange's auction rules. cls: Use this TIF with a market/limit order type to submit "market on close" (MOC) and "limit on close" (LOC) orders. This order is eligible to execute only in the market closing auction. Any unfilled orders after the close will be cancelled. CLS orders submitted after 3:50pm but before 7:00pm ET will be rejected. CLS orders submitted after 7:00pm will be queued and routed to the following day's closing auction. Only available with API v2. ioc: An Immediate Or Cancel (IOC) order requires all or part of the order to be executed immediately. Any unfilled portion of the order is canceled. Only available with API v2. Most market makers who receive IOC orders will attempt to fill the order on a principal basis only, and cancel any unfilled balance. On occasion, this can result in the entire order being cancelled if the market maker does not have any existing inventory of the security in question. fok: A Fill or Kill (FOK) order is only executed if the entire order quantity can be filled, otherwise the order is canceled. Only available with API v2. gtd: A Good Till Date (GTD) order stays live until `expires_at`, then it is canceled. `expires_at` is required and must be in the future. Only available for event contracts, and only when placing the order. A replacement cannot set `gtd` or change `expires_at`. Cancel the order and submit a new one to use `gtd` or change its expiry. |
+| `trail_percent` | `string \| null \| null` | No | The percent value away from the high water mark for trailing stop orders. |
+| `trail_price` | `string \| null \| null` | No | The dollar value away from the high water mark for trailing stop orders. |
+| `type` | `string \| null` | No | The order types supported by Alpaca vary based on the order's security type. The following provides a comprehensive breakdown of the supported order types for each category: Equity trading: market, limit, stop, stop_limit, trailing_stop. Options trading: market, limit, stop, stop_limit. Multileg Options trading: market, limit. Crypto trading: market, limit, stop_limit. Event contract trading: limit. |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+{
+  asset_class?: string | null,
+  asset_id?: string | null,
+  broker_reason?: string | null | null,
+  canceled_at?: string | null | null,
+  client_order_id?: string | null,
+  created_at?: string | null,
+  expired_at?: string | null | null,
+  extended_hours?: boolean | null,
+  failed_at?: string | null | null,
+  filled_at?: string | null | null,
+  filled_avg_price?: string | null | null,
+  filled_qty?: string | null,
+  group_id?: string | null,
+  group_role?: string | null,
+  hwm?: string | null | null,
+  id?: string | null,
+  legs?: {
+  }[] | null | null,
+  limit_price?: string | null | null,
+  notional?: string | null | null,
+  order_class?: string | null,
+  order_type?: string | null,
+  origin?: string | null | null,
+  position_intent?: string | null,
+  qty?: string | null | null,
+  replaced_at?: string | null | null,
+  replaced_by?: string | null | null,
+  replaces?: string | null | null,
+  side?: string | null,
+  status?: string | null,
+  stop_price?: string | null | null,
+  submitted_at?: string | null,
+  symbol?: string | null,
+  time_in_force?: string | null,
+  trail_percent?: string | null | null,
+  trail_price?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Retrieves a single order for the given order_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.orders.get({ order_id: '257bf308-a6b7-4777-8cf6-00dc441dc4d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | order id |
+| `nested` | `boolean` | No | If true, the result will roll up multi-leg orders under the legs field of primary order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_class` | `string \| null` | No | This represents the category to which the asset belongs to. It serves to identify the nature of the financial instrument, with options including "us_equity" for U.S. equities, "us_option" for U.S. options, "crypto" for cryptocurrencies, "event_contract" for prediction-market event contracts (currently available for paper trading only), and "ipo" for IPO indications of interest/orders. This `asset_class: ipo` value is distinct from the assets API `attributes: ["ipo"]` flag. |
+| `asset_id` | `string \| null` | No | Asset ID (For options this represents the option contract ID) |
+| `broker_reason` | `string \| null \| null` | No | Why Alpaca initiated the order. Set only when `origin` is `broker`; otherwise `null`. |
+| `canceled_at` | `string \| null \| null` | No | — |
+| `client_order_id` | `string \| null` | No | Client unique order ID |
+| `created_at` | `string \| null` | No | — |
+| `event_outcome` | `string \| null` | No | Which side of an event contract this order or position is for. Required when placing an event contract order and rejected for other asset classes. Omitted from orders and positions for other asset classes. Use it with `side`: `buy` and `yes` buys Yes. `buy` and `no` buys No. `sell` and `yes` sells Yes contracts you hold. `sell` and `no` sells No contracts you hold. Yes and No holdings are both returned as `long` positions. `event_outcome` is what tells them apart. You cannot hold Yes and No on the same contract at the same time: an order to buy one outcome is rejected while you hold the other or have an opening order for it, and an order to sell one outcome is rejected while you hold the other. |
+| `expired_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null` | No | When the order expires. Set on every order. For `gtd`, this is the `expires_at` from the request. For other time in force values, Alpaca sets it from the time in force and the asset's trading session. |
+| `extended_hours` | `boolean \| null` | No | If true, eligible for execution outside regular trading hours. |
+| `failed_at` | `string \| null \| null` | No | — |
+| `filled_at` | `string \| null \| null` | No | — |
+| `filled_avg_price` | `string \| null \| null` | No | Filled average price |
+| `filled_qty` | `string \| null` | No | Filled quantity |
+| `group_id` | `string \| null` | No | Opaque identifier shared by every order in the same `bracket`, `oto`, or `oco` order, including its legs and any replacement orders. Use it to associate related orders received from the `trade_updates` stream, where `legs` is not populated. Omitted for other orders. |
+| `group_role` | `string \| null` | No | The role of this order within its `bracket`, `oto`, or `oco` order, identified by `group_id`. `entry`: The entry order of a `bracket` or `oto` order. `take_profit`: The take-profit limit order. For an `oco` order, this is the top-level order. `stop_loss`: The stop-loss stop or stop-limit order. Omitted whenever `group_id` is omitted. |
+| `hwm` | `string \| null \| null` | No | The highest (lowest) market price seen since the trailing stop order was submitted. |
+| `id` | `string \| null` | No | Order ID |
+| `legs` | `object[] \| null` | No | When querying non-simple order_class orders in a nested style, an array of Order entities associated with this order. Otherwise, null. Required if order class is `mleg`. |
+| `limit_price` | `string \| null \| null` | No | Limit price |
+| `notional` | `string \| null \| null` | No | Ordered notional amount. If entered, qty will be null. Can take up to 9 decimal points. |
+| `order_class` | `string \| null` | No | The order classes supported by Alpaca vary based on the order's security type. The following provides a comprehensive breakdown of the supported order classes for each category: Equity trading: simple (or ""), oco, oto, bracket. Options trading: simple (or ""); mleg (required for multi-leg complex option strategies). Crypto trading: simple (or ""). Event contract trading: simple (or ""). |
+| `order_type` | `string \| null` | No | Deprecated in favour of the field "type". |
+| `origin` | `string \| null \| null` | No | Who initiated the order. `null` for orders created before this field was introduced. |
+| `position_intent` | `string \| null` | No | Represents the desired position strategy. |
+| `qty` | `string \| null \| null` | No | Ordered quantity. If entered, notional will be null. Can take up to 9 decimal points. Required if order class is `mleg`. |
+| `ratio_qty` | `string \| null \| null` | No | The proportional quantity of this leg in relation to the overall multi-leg order quantity. |
+| `replaced_at` | `string \| null \| null` | No | — |
+| `replaced_by` | `string \| null \| null` | No | The order ID that this order was replaced by |
+| `replaces` | `string \| null \| null` | No | The order ID that this order replaces |
+| `side` | `string \| null` | No | Represents which side this order was on: buy; sell. Required for all order classes except for mleg. |
+| `status` | `string \| null` | No | An order executed through Alpaca can experience several status changes during its lifecycle. The most common statuses are described in detail below: new. The order has been received by Alpaca, and routed to exchanges for execution. This is the usual initial state of an order. partially_filled. The order has been partially filled. filled. The order has been filled, and no further updates will occur for the order. done_for_day. The order is done executing for the day, and will not receive further updates until the next trading day. canceled. The order has been canceled, and no further updates will occur for the order. This can be either due to a cancel request by the user, or the order has been canceled by the exchanges due to its time-in-force. expired. The order has expired, and no further updates will occur for the order. replaced. The order was replaced by another order, or was updated due to a market event such as corporate action. pending_cancel. The order is waiting to be canceled. pending_replace. The order is waiting to be replaced by another order. The order will reject cancel request while in this state. Less common states are described below. Note that these states only occur on very rare occasions, and most users will likely never see their orders reach these states: accepted. The order has been received by Alpaca, but hasn't yet been routed to the execution venue. This could be seen often out side of trading session hours. pending_new. The order has been received by Alpaca, and routed to the exchanges, but has not yet been accepted for execution. This state only occurs on rare occasions. accepted_for_bidding. The order has been received by exchanges, and is evaluated for pricing. This state only occurs on rare occasions. pending_review. The order is waiting for review. Once approved, it can move to accepted, new, or a fill state. This state only occurs on rare occasions. stopped. The order has been stopped, and a trade is guaranteed for the order, usually at a stated price or better, but has not yet occurred. This state only occurs on rare occasions. rejected. The order has been rejected, and no further updates will occur for the order. This state occurs on rare occasions and may occur based on various conditions decided by the exchanges. suspended. The order has been suspended, and is not eligible for trading. This state only occurs on rare occasions. calculated. The order has been completed for the day (either filled or done for day), but remaining settlement calculations are still pending. This state only occurs on rare occasions. An order may be canceled through the API up until the point it reaches a state of either filled, canceled, or expired. |
+| `stop_price` | `string \| null \| null` | No | Stop price |
+| `submitted_at` | `string \| null` | No | — |
+| `symbol` | `string \| null` | No | Asset symbol, required for all order classes except for `mleg` |
+| `time_in_force` | `string \| null` | No | The Time-In-Force values supported by Alpaca vary based on the order's security type. Here is a breakdown of the supported TIFs for each specific security type: Equity trading: day, gtc, opg, cls, ioc, fok. Options trading: day, gtc. Crypto trading: gtc, ioc. Event contract trading: day, gtc, ioc, fok, gtd. An event contract `day` order stays open until 12:05 a.m. ET the next day, including weekends and holidays. Below are the descriptions of each TIF: day: A day order is eligible for execution only on the day it is live. By default, the order is only valid during Regular Trading Hours (9:30am - 4:00pm ET). If unfilled after the closing auction, it is automatically canceled. If submitted after the close, it is queued and submitted the following trading day. However, if marked as eligible for extended hours, the order can also execute during supported extended hours. gtc: The order is good until canceled. Non-marketable GTC limit orders are subject to price adjustments to offset corporate actions affecting the issue. We do not currently support Do Not Reduce (DNR) orders to opt out of such price adjustments. opg: Use this TIF with a market/limit order type to submit "market on open" (MOO) and "limit on open" (LOO) orders. This order is eligible to execute only in the market opening auction. Any unfilled orders after the open will be cancelled. OPG orders submitted after 9:28am but before 7:00pm ET will be rejected. OPG orders submitted after 7:00pm will be queued and routed to the following day's opening auction. On open/on close orders are routed to the primary exchange. Such orders do not necessarily execute exactly at 9:30am / 4:00pm ET but execute per the exchange's auction rules. cls: Use this TIF with a market/limit order type to submit "market on close" (MOC) and "limit on close" (LOC) orders. This order is eligible to execute only in the market closing auction. Any unfilled orders after the close will be cancelled. CLS orders submitted after 3:50pm but before 7:00pm ET will be rejected. CLS orders submitted after 7:00pm will be queued and routed to the following day's closing auction. Only available with API v2. ioc: An Immediate Or Cancel (IOC) order requires all or part of the order to be executed immediately. Any unfilled portion of the order is canceled. Only available with API v2. Most market makers who receive IOC orders will attempt to fill the order on a principal basis only, and cancel any unfilled balance. On occasion, this can result in the entire order being cancelled if the market maker does not have any existing inventory of the security in question. fok: A Fill or Kill (FOK) order is only executed if the entire order quantity can be filled, otherwise the order is canceled. Only available with API v2. gtd: A Good Till Date (GTD) order stays live until `expires_at`, then it is canceled. `expires_at` is required and must be in the future. Only available for event contracts, and only when placing the order. A replacement cannot set `gtd` or change `expires_at`. Cancel the order and submit a new one to use `gtd` or change its expiry. |
+| `trail_percent` | `string \| null \| null` | No | The percent value away from the high water mark for trailing stop orders. |
+| `trail_price` | `string \| null \| null` | No | The dollar value away from the high water mark for trailing stop orders. |
+| `type` | `string \| null` | No | The order types supported by Alpaca vary based on the order's security type. The following provides a comprehensive breakdown of the supported order types for each category: Equity trading: market, limit, stop, stop_limit, trailing_stop. Options trading: market, limit, stop, stop_limit. Multileg Options trading: market, limit. Crypto trading: market, limit, stop_limit. Event contract trading: limit. |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+{
+  asset_class?: string | null,
+  asset_id?: string | null,
+  broker_reason?: string | null | null,
+  canceled_at?: string | null | null,
+  client_order_id?: string | null,
+  created_at?: string | null,
+  expired_at?: string | null | null,
+  extended_hours?: boolean | null,
+  failed_at?: string | null | null,
+  filled_at?: string | null | null,
+  filled_avg_price?: string | null | null,
+  filled_qty?: string | null,
+  group_id?: string | null,
+  group_role?: string | null,
+  hwm?: string | null | null,
+  id?: string | null,
+  legs?: {
+  }[] | null | null,
+  limit_price?: string | null | null,
+  notional?: string | null | null,
+  order_class?: string | null,
+  order_type?: string | null,
+  origin?: string | null | null,
+  position_intent?: string | null,
+  qty?: string | null | null,
+  replaced_at?: string | null | null,
+  replaced_by?: string | null | null,
+  replaces?: string | null | null,
+  side?: string | null,
+  status?: string | null,
+  stop_price?: string | null | null,
+  submitted_at?: string | null,
+  symbol?: string | null,
+  time_in_force?: string | null,
+  trail_percent?: string | null | null,
+  trail_price?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByClientOrderId
+
+`orders.getByClientOrderId`
+
+Retrieves a single order specified by the client order ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.orders.getByClientOrderId({ client_order_id: 'my-order-2026-12-10-001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_order_id` | `string` | Yes | The client-assigned order ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_class` | `string \| null` | No | This represents the category to which the asset belongs to. It serves to identify the nature of the financial instrument, with options including "us_equity" for U.S. equities, "us_option" for U.S. options, "crypto" for cryptocurrencies, "event_contract" for prediction-market event contracts (currently available for paper trading only), and "ipo" for IPO indications of interest/orders. This `asset_class: ipo` value is distinct from the assets API `attributes: ["ipo"]` flag. |
+| `asset_id` | `string \| null` | No | Asset ID (For options this represents the option contract ID) |
+| `broker_reason` | `string \| null \| null` | No | Why Alpaca initiated the order. Set only when `origin` is `broker`; otherwise `null`. |
+| `canceled_at` | `string \| null \| null` | No | — |
+| `client_order_id` | `string \| null` | No | Client unique order ID |
+| `created_at` | `string \| null` | No | — |
+| `event_outcome` | `string \| null` | No | Which side of an event contract this order or position is for. Required when placing an event contract order and rejected for other asset classes. Omitted from orders and positions for other asset classes. Use it with `side`: `buy` and `yes` buys Yes. `buy` and `no` buys No. `sell` and `yes` sells Yes contracts you hold. `sell` and `no` sells No contracts you hold. Yes and No holdings are both returned as `long` positions. `event_outcome` is what tells them apart. You cannot hold Yes and No on the same contract at the same time: an order to buy one outcome is rejected while you hold the other or have an opening order for it, and an order to sell one outcome is rejected while you hold the other. |
+| `expired_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null` | No | When the order expires. Set on every order. For `gtd`, this is the `expires_at` from the request. For other time in force values, Alpaca sets it from the time in force and the asset's trading session. |
+| `extended_hours` | `boolean \| null` | No | If true, eligible for execution outside regular trading hours. |
+| `failed_at` | `string \| null \| null` | No | — |
+| `filled_at` | `string \| null \| null` | No | — |
+| `filled_avg_price` | `string \| null \| null` | No | Filled average price |
+| `filled_qty` | `string \| null` | No | Filled quantity |
+| `group_id` | `string \| null` | No | Opaque identifier shared by every order in the same `bracket`, `oto`, or `oco` order, including its legs and any replacement orders. Use it to associate related orders received from the `trade_updates` stream, where `legs` is not populated. Omitted for other orders. |
+| `group_role` | `string \| null` | No | The role of this order within its `bracket`, `oto`, or `oco` order, identified by `group_id`. `entry`: The entry order of a `bracket` or `oto` order. `take_profit`: The take-profit limit order. For an `oco` order, this is the top-level order. `stop_loss`: The stop-loss stop or stop-limit order. Omitted whenever `group_id` is omitted. |
+| `hwm` | `string \| null \| null` | No | The highest (lowest) market price seen since the trailing stop order was submitted. |
+| `id` | `string \| null` | No | Order ID |
+| `legs` | `object[] \| null` | No | When querying non-simple order_class orders in a nested style, an array of Order entities associated with this order. Otherwise, null. Required if order class is `mleg`. |
+| `limit_price` | `string \| null \| null` | No | Limit price |
+| `notional` | `string \| null \| null` | No | Ordered notional amount. If entered, qty will be null. Can take up to 9 decimal points. |
+| `order_class` | `string \| null` | No | The order classes supported by Alpaca vary based on the order's security type. The following provides a comprehensive breakdown of the supported order classes for each category: Equity trading: simple (or ""), oco, oto, bracket. Options trading: simple (or ""); mleg (required for multi-leg complex option strategies). Crypto trading: simple (or ""). Event contract trading: simple (or ""). |
+| `order_type` | `string \| null` | No | Deprecated in favour of the field "type". |
+| `origin` | `string \| null \| null` | No | Who initiated the order. `null` for orders created before this field was introduced. |
+| `position_intent` | `string \| null` | No | Represents the desired position strategy. |
+| `qty` | `string \| null \| null` | No | Ordered quantity. If entered, notional will be null. Can take up to 9 decimal points. Required if order class is `mleg`. |
+| `ratio_qty` | `string \| null \| null` | No | The proportional quantity of this leg in relation to the overall multi-leg order quantity. |
+| `replaced_at` | `string \| null \| null` | No | — |
+| `replaced_by` | `string \| null \| null` | No | The order ID that this order was replaced by |
+| `replaces` | `string \| null \| null` | No | The order ID that this order replaces |
+| `side` | `string \| null` | No | Represents which side this order was on: buy; sell. Required for all order classes except for mleg. |
+| `status` | `string \| null` | No | An order executed through Alpaca can experience several status changes during its lifecycle. The most common statuses are described in detail below: new. The order has been received by Alpaca, and routed to exchanges for execution. This is the usual initial state of an order. partially_filled. The order has been partially filled. filled. The order has been filled, and no further updates will occur for the order. done_for_day. The order is done executing for the day, and will not receive further updates until the next trading day. canceled. The order has been canceled, and no further updates will occur for the order. This can be either due to a cancel request by the user, or the order has been canceled by the exchanges due to its time-in-force. expired. The order has expired, and no further updates will occur for the order. replaced. The order was replaced by another order, or was updated due to a market event such as corporate action. pending_cancel. The order is waiting to be canceled. pending_replace. The order is waiting to be replaced by another order. The order will reject cancel request while in this state. Less common states are described below. Note that these states only occur on very rare occasions, and most users will likely never see their orders reach these states: accepted. The order has been received by Alpaca, but hasn't yet been routed to the execution venue. This could be seen often out side of trading session hours. pending_new. The order has been received by Alpaca, and routed to the exchanges, but has not yet been accepted for execution. This state only occurs on rare occasions. accepted_for_bidding. The order has been received by exchanges, and is evaluated for pricing. This state only occurs on rare occasions. pending_review. The order is waiting for review. Once approved, it can move to accepted, new, or a fill state. This state only occurs on rare occasions. stopped. The order has been stopped, and a trade is guaranteed for the order, usually at a stated price or better, but has not yet occurred. This state only occurs on rare occasions. rejected. The order has been rejected, and no further updates will occur for the order. This state occurs on rare occasions and may occur based on various conditions decided by the exchanges. suspended. The order has been suspended, and is not eligible for trading. This state only occurs on rare occasions. calculated. The order has been completed for the day (either filled or done for day), but remaining settlement calculations are still pending. This state only occurs on rare occasions. An order may be canceled through the API up until the point it reaches a state of either filled, canceled, or expired. |
+| `stop_price` | `string \| null \| null` | No | Stop price |
+| `submitted_at` | `string \| null` | No | — |
+| `symbol` | `string \| null` | No | Asset symbol, required for all order classes except for `mleg` |
+| `time_in_force` | `string \| null` | No | The Time-In-Force values supported by Alpaca vary based on the order's security type. Here is a breakdown of the supported TIFs for each specific security type: Equity trading: day, gtc, opg, cls, ioc, fok. Options trading: day, gtc. Crypto trading: gtc, ioc. Event contract trading: day, gtc, ioc, fok, gtd. An event contract `day` order stays open until 12:05 a.m. ET the next day, including weekends and holidays. Below are the descriptions of each TIF: day: A day order is eligible for execution only on the day it is live. By default, the order is only valid during Regular Trading Hours (9:30am - 4:00pm ET). If unfilled after the closing auction, it is automatically canceled. If submitted after the close, it is queued and submitted the following trading day. However, if marked as eligible for extended hours, the order can also execute during supported extended hours. gtc: The order is good until canceled. Non-marketable GTC limit orders are subject to price adjustments to offset corporate actions affecting the issue. We do not currently support Do Not Reduce (DNR) orders to opt out of such price adjustments. opg: Use this TIF with a market/limit order type to submit "market on open" (MOO) and "limit on open" (LOO) orders. This order is eligible to execute only in the market opening auction. Any unfilled orders after the open will be cancelled. OPG orders submitted after 9:28am but before 7:00pm ET will be rejected. OPG orders submitted after 7:00pm will be queued and routed to the following day's opening auction. On open/on close orders are routed to the primary exchange. Such orders do not necessarily execute exactly at 9:30am / 4:00pm ET but execute per the exchange's auction rules. cls: Use this TIF with a market/limit order type to submit "market on close" (MOC) and "limit on close" (LOC) orders. This order is eligible to execute only in the market closing auction. Any unfilled orders after the close will be cancelled. CLS orders submitted after 3:50pm but before 7:00pm ET will be rejected. CLS orders submitted after 7:00pm will be queued and routed to the following day's closing auction. Only available with API v2. ioc: An Immediate Or Cancel (IOC) order requires all or part of the order to be executed immediately. Any unfilled portion of the order is canceled. Only available with API v2. Most market makers who receive IOC orders will attempt to fill the order on a principal basis only, and cancel any unfilled balance. On occasion, this can result in the entire order being cancelled if the market maker does not have any existing inventory of the security in question. fok: A Fill or Kill (FOK) order is only executed if the entire order quantity can be filled, otherwise the order is canceled. Only available with API v2. gtd: A Good Till Date (GTD) order stays live until `expires_at`, then it is canceled. `expires_at` is required and must be in the future. Only available for event contracts, and only when placing the order. A replacement cannot set `gtd` or change `expires_at`. Cancel the order and submit a new one to use `gtd` or change its expiry. |
+| `trail_percent` | `string \| null \| null` | No | The percent value away from the high water mark for trailing stop orders. |
+| `trail_price` | `string \| null \| null` | No | The dollar value away from the high water mark for trailing stop orders. |
+| `type` | `string \| null` | No | The order types supported by Alpaca vary based on the order's security type. The following provides a comprehensive breakdown of the supported order types for each category: Equity trading: market, limit, stop, stop_limit, trailing_stop. Options trading: market, limit, stop, stop_limit. Multileg Options trading: market, limit. Crypto trading: market, limit, stop_limit. Event contract trading: limit. |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+{
+  asset_class?: string | null,
+  asset_id?: string | null,
+  broker_reason?: string | null | null,
+  canceled_at?: string | null | null,
+  client_order_id?: string | null,
+  created_at?: string | null,
+  expired_at?: string | null | null,
+  extended_hours?: boolean | null,
+  failed_at?: string | null | null,
+  filled_at?: string | null | null,
+  filled_avg_price?: string | null | null,
+  filled_qty?: string | null,
+  group_id?: string | null,
+  group_role?: string | null,
+  hwm?: string | null | null,
+  id?: string | null,
+  legs?: {
+  }[] | null | null,
+  limit_price?: string | null | null,
+  notional?: string | null | null,
+  order_class?: string | null,
+  order_type?: string | null,
+  origin?: string | null | null,
+  position_intent?: string | null,
+  qty?: string | null | null,
+  replaced_at?: string | null | null,
+  replaced_by?: string | null | null,
+  replaces?: string | null | null,
+  side?: string | null,
+  status?: string | null,
+  stop_price?: string | null | null,
+  submitted_at?: string | null,
+  symbol?: string | null,
+  time_in_force?: string | null,
+  trail_percent?: string | null | null,
+  trail_price?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+Retrieves a list of orders for the account, filtered by the supplied query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `open \| closed \| all` | No | Order status to be queried. open, closed or all. Defaults to open. |
+| `limit` | `number` | No | The maximum number of orders in response. Defaults to 50 and max is 500. |
+| `after` | `string` | No | The response will include only ones submitted after this timestamp (exclusive.) |
+| `until` | `string` | No | The response will include only ones submitted until this timestamp (exclusive.) |
+| `direction` | `asc \| desc` | No | The chronological order of response based on the submission time. asc or desc. Defaults to desc. |
+| `nested` | `boolean` | No | If true, the result will roll up multi-leg orders under the legs field of primary order. |
+| `symbols` | `string` | No | A comma-separated list of symbols to filter by (ex. "AAPL,TSLA,MSFT"). A currency pair is required for crypto orders (ex. "BTCUSD,BCHUSD,LTCUSD,ETCUSD"). |
+| `side` | `string` | No | Filters down to orders that have a matching side field set. |
+| `asset_class` | `(us_equity \| us_option \| crypto \| crypto_perp \| treasury \| event_contract \| corporate \| global_equity \| us_index \| us_equity_chain \| ipo \| all)[]` | No | A comma-separated list of asset classes, the response will include only orders in the specified asset classes. By specifying `us_option` as the class, you can query option orders by underlying symbol using the symbols parameter. |
+| `before_order_id` | `string` | No | Return orders submitted before the order with this ID (exclusive). Mutually exclusive with `after_order_id`. Do not combine with `after`/`until`. |
+| `after_order_id` | `string` | No | Return orders submitted after the order with this ID (exclusive). Mutually exclusive with `before_order_id`. Do not combine with `after`/`until`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asset_class?: string | null,
+  asset_id?: string | null,
+  broker_reason?: string | null | null,
+  canceled_at?: string | null | null,
+  client_order_id?: string | null,
+  created_at?: string | null,
+  event_outcome?: string | null,
+  expired_at?: string | null | null,
+  expires_at?: string | null,
+  extended_hours?: boolean | null,
+  failed_at?: string | null | null,
+  filled_at?: string | null | null,
+  filled_avg_price?: string | null | null,
+  filled_qty?: string | null,
+  group_id?: string | null,
+  group_role?: string | null,
+  hwm?: string | null | null,
+  id?: string | null,
+  legs?: {
+    asset_class?: string | null,
+    asset_id?: string | null,
+    broker_reason?: string | null | null,
+    canceled_at?: string | null | null,
+    client_order_id?: string | null,
+    created_at?: string | null,
+    expired_at?: string | null | null,
+    extended_hours?: boolean | null,
+    failed_at?: string | null | null,
+    filled_at?: string | null | null,
+    filled_avg_price?: string | null | null,
+    filled_qty?: string | null,
+    group_id?: string | null,
+    group_role?: string | null,
+    hwm?: string | null | null,
+    id?: string | null,
+    legs?: {
+    }[] | null | null,
+    limit_price?: string | null | null,
+    notional?: string | null | null,
+    order_class?: string | null,
+    order_type?: string | null,
+    origin?: string | null | null,
+    position_intent?: string | null,
+    qty?: string | null | null,
+    replaced_at?: string | null | null,
+    replaced_by?: string | null | null,
+    replaces?: string | null | null,
+    side?: string | null,
+    status?: string | null,
+    stop_price?: string | null | null,
+    submitted_at?: string | null,
+    symbol?: string | null,
+    time_in_force?: string | null,
+    trail_percent?: string | null | null,
+    trail_price?: string | null | null,
+    type?: string | null,
+    updated_at?: string | null
+  }[] | null | null,
+  limit_price?: string | null | null,
+  notional?: string | null | null,
+  order_class?: string | null,
+  order_type?: string | null,
+  origin?: string | null | null,
+  position_intent?: string | null,
+  qty?: string | null | null,
+  ratio_qty?: string | null | null,
+  replaced_at?: string | null | null,
+  replaced_by?: string | null | null,
+  replaces?: string | null | null,
+  side?: string | null,
+  status?: string | null,
+  stop_price?: string | null | null,
+  submitted_at?: string | null,
+  symbol?: string | null,
+  time_in_force?: string | null,
+  trail_percent?: string | null | null,
+  trail_price?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`orders.replace`
+
+Replaces a single order with updated parameters. Each parameter overrides the corresponding attribute of the existing order. The other attributes remain the same as the existing order. A success return code from a replaced order does NOT guarantee the existing open order has been replaced. If the existing open order is filled before the replacing (new) order reaches the execution venue, the replacing (new) order is rejected, and these events are sent in the trade_updates stream channel. While an order is being replaced, buying power is reduced by the larger of the two orders that have been placed (the old order being replaced, and the newly placed order to replace it). If you are replacing a buy entry order with a higher limit price than the original order, the buying power is calculated based on the newly placed order. If you are replacing it with a lower limit price, the buying power is calculated based on the old order. Note: Order cannot be replaced when the status is `accepted`, `pending_new`, `pending_cancel` or `pending_replace`. Note: Notional orders for non-IPO asset classes cannot be replaced. Any attempt to modify a non-IPO notional order via this endpoint will be rejected; cancel it and submit a new one instead. Note: IPO indications of interest (`asset_class: "ipo"`) are notional and can be replaced via this endpoint by providing a new `notional` value. `qty` and `notional` are mutually exclusive on a single replace request. Changes the quantity, limit or stop price, trail or time in force of an open order. On a live account this moves real money; the plugin uses the paper host unless the account is set to `live`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.alpaca.api.orders.replace({
+	order_id: '257bf308-a6b7-4777-8cf6-00dc441dc4d3',
+	limit_price: '155',
+	qty: '4',
+	time_in_force: 'gtc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | order id |
+| `advanced_instructions` | `object` | No | Advanced instructions for Elite Smart Router: https://docs.alpaca.markets/docs/alpaca-elite-smart-router |
+| `client_order_id` | `string` | No | A unique identifier for the new order. Automatically generated if not sent. (&lt;= 128 characters) |
+| `limit_price` | `string` | No | Required if original order's `type` field was `limit` or `stop_limit`. In case of `mleg`, the limit_price parameter is expressed with the following notation: A positive value indicates a debit, representing a cost or payment to be made. A negative value signifies a credit, reflecting an amount to be received. |
+| `notional` | `string` | No | New notional (dollar amount) for the order. Only valid for IPO indications of interest (`asset_class: "ipo"`); will be rejected for any other asset class. Mutually exclusive with `qty` on the same replace request. |
+| `qty` | `string` | No | number of shares to trade. You can only patch full shares for now. Qty of equity fractional orders are not allowed to change. Non-IPO notional orders cannot be replaced at all - no fields (qty, limit_price, stop_price, etc.) can be modified; cancel and resubmit instead. |
+| `stop_price` | `string` | No | required if original order type is limit or stop_limit |
+| `time_in_force` | `day \| gtc \| opg \| cls \| ioc \| fok \| gtd` | No | The Time-In-Force values supported by Alpaca vary based on the order's security type. Here is a breakdown of the supported TIFs for each specific security type: Equity trading: day, gtc, opg, cls, ioc, fok. Options trading: day, gtc. Crypto trading: gtc, ioc. Event contract trading: day, gtc, ioc, fok, gtd. An event contract `day` order stays open until 12:05 a.m. ET the next day, including weekends and holidays. Below are the descriptions of each TIF: day: A day order is eligible for execution only on the day it is live. By default, the order is only valid during Regular Trading Hours (9:30am - 4:00pm ET). If unfilled after the closing auction, it is automatically canceled. If submitted after the close, it is queued and submitted the following trading day. However, if marked as eligible for extended hours, the order can also execute during supported extended hours. gtc: The order is good until canceled. Non-marketable GTC limit orders are subject to price adjustments to offset corporate actions affecting the issue. We do not currently support Do Not Reduce (DNR) orders to opt out of such price adjustments. opg: Use this TIF with a market/limit order type to submit "market on open" (MOO) and "limit on open" (LOO) orders. This order is eligible to execute only in the market opening auction. Any unfilled orders after the open will be cancelled. OPG orders submitted after 9:28am but before 7:00pm ET will be rejected. OPG orders submitted after 7:00pm will be queued and routed to the following day's opening auction. On open/on close orders are routed to the primary exchange. Such orders do not necessarily execute exactly at 9:30am / 4:00pm ET but execute per the exchange's auction rules. cls: Use this TIF with a market/limit order type to submit "market on close" (MOC) and "limit on close" (LOC) orders. This order is eligible to execute only in the market closing auction. Any unfilled orders after the close will be cancelled. CLS orders submitted after 3:50pm but before 7:00pm ET will be rejected. CLS orders submitted after 7:00pm will be queued and routed to the following day's closing auction. Only available with API v2. ioc: An Immediate Or Cancel (IOC) order requires all or part of the order to be executed immediately. Any unfilled portion of the order is canceled. Only available with API v2. Most market makers who receive IOC orders will attempt to fill the order on a principal basis only, and cancel any unfilled balance. On occasion, this can result in the entire order being cancelled if the market maker does not have any existing inventory of the security in question. fok: A Fill or Kill (FOK) order is only executed if the entire order quantity can be filled, otherwise the order is canceled. Only available with API v2. gtd: A Good Till Date (GTD) order stays live until `expires_at`, then it is canceled. `expires_at` is required and must be in the future. Only available for event contracts, and only when placing the order. A replacement cannot set `gtd` or change `expires_at`. Cancel the order and submit a new one to use `gtd` or change its expiry. |
+| `trail` | `string` | No | the new value of the trail_price or trail_percent value (works only for type="trailing_stop") |
+
+<AccordionGroup>
+<Accordion title="advanced_instructions full type">
+
+```text
+{
+  algorithm?: DMA | TWAP | VWAP,
+  destination?: NYSE | NASDAQ | ARCA | IEX | MEMX,
+  display_qty?: string,
+  end_time?: string,
+  max_percentage?: string,
+  start_time?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_class` | `string \| null` | No | This represents the category to which the asset belongs to. It serves to identify the nature of the financial instrument, with options including "us_equity" for U.S. equities, "us_option" for U.S. options, "crypto" for cryptocurrencies, "event_contract" for prediction-market event contracts (currently available for paper trading only), and "ipo" for IPO indications of interest/orders. This `asset_class: ipo` value is distinct from the assets API `attributes: ["ipo"]` flag. |
+| `asset_id` | `string \| null` | No | Asset ID (For options this represents the option contract ID) |
+| `broker_reason` | `string \| null \| null` | No | Why Alpaca initiated the order. Set only when `origin` is `broker`; otherwise `null`. |
+| `canceled_at` | `string \| null \| null` | No | — |
+| `client_order_id` | `string \| null` | No | Client unique order ID |
+| `created_at` | `string \| null` | No | — |
+| `event_outcome` | `string \| null` | No | Which side of an event contract this order or position is for. Required when placing an event contract order and rejected for other asset classes. Omitted from orders and positions for other asset classes. Use it with `side`: `buy` and `yes` buys Yes. `buy` and `no` buys No. `sell` and `yes` sells Yes contracts you hold. `sell` and `no` sells No contracts you hold. Yes and No holdings are both returned as `long` positions. `event_outcome` is what tells them apart. You cannot hold Yes and No on the same contract at the same time: an order to buy one outcome is rejected while you hold the other or have an opening order for it, and an order to sell one outcome is rejected while you hold the other. |
+| `expired_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null` | No | When the order expires. Set on every order. For `gtd`, this is the `expires_at` from the request. For other time in force values, Alpaca sets it from the time in force and the asset's trading session. |
+| `extended_hours` | `boolean \| null` | No | If true, eligible for execution outside regular trading hours. |
+| `failed_at` | `string \| null \| null` | No | — |
+| `filled_at` | `string \| null \| null` | No | — |
+| `filled_avg_price` | `string \| null \| null` | No | Filled average price |
+| `filled_qty` | `string \| null` | No | Filled quantity |
+| `group_id` | `string \| null` | No | Opaque identifier shared by every order in the same `bracket`, `oto`, or `oco` order, including its legs and any replacement orders. Use it to associate related orders received from the `trade_updates` stream, where `legs` is not populated. Omitted for other orders. |
+| `group_role` | `string \| null` | No | The role of this order within its `bracket`, `oto`, or `oco` order, identified by `group_id`. `entry`: The entry order of a `bracket` or `oto` order. `take_profit`: The take-profit limit order. For an `oco` order, this is the top-level order. `stop_loss`: The stop-loss stop or stop-limit order. Omitted whenever `group_id` is omitted. |
+| `hwm` | `string \| null \| null` | No | The highest (lowest) market price seen since the trailing stop order was submitted. |
+| `id` | `string \| null` | No | Order ID |
+| `legs` | `object[] \| null` | No | When querying non-simple order_class orders in a nested style, an array of Order entities associated with this order. Otherwise, null. Required if order class is `mleg`. |
+| `limit_price` | `string \| null \| null` | No | Limit price |
+| `notional` | `string \| null \| null` | No | Ordered notional amount. If entered, qty will be null. Can take up to 9 decimal points. |
+| `order_class` | `string \| null` | No | The order classes supported by Alpaca vary based on the order's security type. The following provides a comprehensive breakdown of the supported order classes for each category: Equity trading: simple (or ""), oco, oto, bracket. Options trading: simple (or ""); mleg (required for multi-leg complex option strategies). Crypto trading: simple (or ""). Event contract trading: simple (or ""). |
+| `order_type` | `string \| null` | No | Deprecated in favour of the field "type". |
+| `origin` | `string \| null \| null` | No | Who initiated the order. `null` for orders created before this field was introduced. |
+| `position_intent` | `string \| null` | No | Represents the desired position strategy. |
+| `qty` | `string \| null \| null` | No | Ordered quantity. If entered, notional will be null. Can take up to 9 decimal points. Required if order class is `mleg`. |
+| `ratio_qty` | `string \| null \| null` | No | The proportional quantity of this leg in relation to the overall multi-leg order quantity. |
+| `replaced_at` | `string \| null \| null` | No | — |
+| `replaced_by` | `string \| null \| null` | No | The order ID that this order was replaced by |
+| `replaces` | `string \| null \| null` | No | The order ID that this order replaces |
+| `side` | `string \| null` | No | Represents which side this order was on: buy; sell. Required for all order classes except for mleg. |
+| `status` | `string \| null` | No | An order executed through Alpaca can experience several status changes during its lifecycle. The most common statuses are described in detail below: new. The order has been received by Alpaca, and routed to exchanges for execution. This is the usual initial state of an order. partially_filled. The order has been partially filled. filled. The order has been filled, and no further updates will occur for the order. done_for_day. The order is done executing for the day, and will not receive further updates until the next trading day. canceled. The order has been canceled, and no further updates will occur for the order. This can be either due to a cancel request by the user, or the order has been canceled by the exchanges due to its time-in-force. expired. The order has expired, and no further updates will occur for the order. replaced. The order was replaced by another order, or was updated due to a market event such as corporate action. pending_cancel. The order is waiting to be canceled. pending_replace. The order is waiting to be replaced by another order. The order will reject cancel request while in this state. Less common states are described below. Note that these states only occur on very rare occasions, and most users will likely never see their orders reach these states: accepted. The order has been received by Alpaca, but hasn't yet been routed to the execution venue. This could be seen often out side of trading session hours. pending_new. The order has been received by Alpaca, and routed to the exchanges, but has not yet been accepted for execution. This state only occurs on rare occasions. accepted_for_bidding. The order has been received by exchanges, and is evaluated for pricing. This state only occurs on rare occasions. pending_review. The order is waiting for review. Once approved, it can move to accepted, new, or a fill state. This state only occurs on rare occasions. stopped. The order has been stopped, and a trade is guaranteed for the order, usually at a stated price or better, but has not yet occurred. This state only occurs on rare occasions. rejected. The order has been rejected, and no further updates will occur for the order. This state occurs on rare occasions and may occur based on various conditions decided by the exchanges. suspended. The order has been suspended, and is not eligible for trading. This state only occurs on rare occasions. calculated. The order has been completed for the day (either filled or done for day), but remaining settlement calculations are still pending. This state only occurs on rare occasions. An order may be canceled through the API up until the point it reaches a state of either filled, canceled, or expired. |
+| `stop_price` | `string \| null \| null` | No | Stop price |
+| `submitted_at` | `string \| null` | No | — |
+| `symbol` | `string \| null` | No | Asset symbol, required for all order classes except for `mleg` |
+| `time_in_force` | `string \| null` | No | The Time-In-Force values supported by Alpaca vary based on the order's security type. Here is a breakdown of the supported TIFs for each specific security type: Equity trading: day, gtc, opg, cls, ioc, fok. Options trading: day, gtc. Crypto trading: gtc, ioc. Event contract trading: day, gtc, ioc, fok, gtd. An event contract `day` order stays open until 12:05 a.m. ET the next day, including weekends and holidays. Below are the descriptions of each TIF: day: A day order is eligible for execution only on the day it is live. By default, the order is only valid during Regular Trading Hours (9:30am - 4:00pm ET). If unfilled after the closing auction, it is automatically canceled. If submitted after the close, it is queued and submitted the following trading day. However, if marked as eligible for extended hours, the order can also execute during supported extended hours. gtc: The order is good until canceled. Non-marketable GTC limit orders are subject to price adjustments to offset corporate actions affecting the issue. We do not currently support Do Not Reduce (DNR) orders to opt out of such price adjustments. opg: Use this TIF with a market/limit order type to submit "market on open" (MOO) and "limit on open" (LOO) orders. This order is eligible to execute only in the market opening auction. Any unfilled orders after the open will be cancelled. OPG orders submitted after 9:28am but before 7:00pm ET will be rejected. OPG orders submitted after 7:00pm will be queued and routed to the following day's opening auction. On open/on close orders are routed to the primary exchange. Such orders do not necessarily execute exactly at 9:30am / 4:00pm ET but execute per the exchange's auction rules. cls: Use this TIF with a market/limit order type to submit "market on close" (MOC) and "limit on close" (LOC) orders. This order is eligible to execute only in the market closing auction. Any unfilled orders after the close will be cancelled. CLS orders submitted after 3:50pm but before 7:00pm ET will be rejected. CLS orders submitted after 7:00pm will be queued and routed to the following day's closing auction. Only available with API v2. ioc: An Immediate Or Cancel (IOC) order requires all or part of the order to be executed immediately. Any unfilled portion of the order is canceled. Only available with API v2. Most market makers who receive IOC orders will attempt to fill the order on a principal basis only, and cancel any unfilled balance. On occasion, this can result in the entire order being cancelled if the market maker does not have any existing inventory of the security in question. fok: A Fill or Kill (FOK) order is only executed if the entire order quantity can be filled, otherwise the order is canceled. Only available with API v2. gtd: A Good Till Date (GTD) order stays live until `expires_at`, then it is canceled. `expires_at` is required and must be in the future. Only available for event contracts, and only when placing the order. A replacement cannot set `gtd` or change `expires_at`. Cancel the order and submit a new one to use `gtd` or change its expiry. |
+| `trail_percent` | `string \| null \| null` | No | The percent value away from the high water mark for trailing stop orders. |
+| `trail_price` | `string \| null \| null` | No | The dollar value away from the high water mark for trailing stop orders. |
+| `type` | `string \| null` | No | The order types supported by Alpaca vary based on the order's security type. The following provides a comprehensive breakdown of the supported order types for each category: Equity trading: market, limit, stop, stop_limit, trailing_stop. Options trading: market, limit, stop, stop_limit. Multileg Options trading: market, limit. Crypto trading: market, limit, stop_limit. Event contract trading: limit. |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="legs full type">
+
+```text
+{
+  asset_class?: string | null,
+  asset_id?: string | null,
+  broker_reason?: string | null | null,
+  canceled_at?: string | null | null,
+  client_order_id?: string | null,
+  created_at?: string | null,
+  expired_at?: string | null | null,
+  extended_hours?: boolean | null,
+  failed_at?: string | null | null,
+  filled_at?: string | null | null,
+  filled_avg_price?: string | null | null,
+  filled_qty?: string | null,
+  group_id?: string | null,
+  group_role?: string | null,
+  hwm?: string | null | null,
+  id?: string | null,
+  legs?: {
+  }[] | null | null,
+  limit_price?: string | null | null,
+  notional?: string | null | null,
+  order_class?: string | null,
+  order_type?: string | null,
+  origin?: string | null | null,
+  position_intent?: string | null,
+  qty?: string | null | null,
+  replaced_at?: string | null | null,
+  replaced_by?: string | null | null,
+  replaces?: string | null | null,
+  side?: string | null,
+  status?: string | null,
+  stop_price?: string | null | null,
+  submitted_at?: string | null,
+  symbol?: string | null,
+  time_in_force?: string | null,
+  trail_percent?: string | null | null,
+  trail_price?: string | null | null,
+  type?: string | null,
+  updated_at?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

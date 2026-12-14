@@ -1,0 +1,1965 @@
+---
+title: "Meshy API: Tasks"
+sidebarTitle: "Tasks"
+description: "Meshy API reference for Tasks: 3 `meshy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`tasks.delete`
+
+Deletes a task. This can't be undone, and the task then returns `404` on every route. Deleting a `PENDING` task refunds its credits. An `IN_PROGRESS` task can't be deleted (`409`): wait for a final status, then delete it. Creative Lab tasks can't be deleted here and return `404`. Returns `200` with an empty body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.tasks.delete({ id: '018a210d-8ba4-705c-b111-1f1776f7f578' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task ID from the create response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Meshy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Returns one task of any type, including tasks created on v1. Read every v2 task here: there are no per-endpoint read routes on v2. While the task is `PENDING` or `IN_PROGRESS`, read it again after about 5 seconds: Meshy sends the wait in a `Retry-After` header, which this operation does not return, and its docs use 5 seconds when the header is missing. A webhook avoids polling. Creative Lab tasks, and tasks that were not created through the API, return `404`.
+
+**Risk:** `read`
+
+```ts
+await corsair.meshy.api.tasks.get({ id: '018a210d-8ba4-705c-b111-1f1776f7f578' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task ID from the create response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      thumbnail_url?: string | null | null,
+      alpha_thumbnail_url?: string | null | null,
+      texture_urls?: {
+        base_color?: string | null | null,
+        metallic?: string | null | null,
+        roughness?: string | null | null,
+        normal?: string | null | null,
+        metallic_roughness?: string | null | null,
+        emission?: string | null | null
+      }[] | null,
+      low_poly?: {
+        id?: string | null | null,
+        status?: string | null,
+        model_urls?: Record<string, string> | null | null,
+        thumbnail_url?: string | null | null,
+        task_error?: {
+          type?: string | null,
+          code?: string | null | null,
+          message?: string | null,
+          doc_url?: string | null | null
+        } | null | null
+      } | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      thumbnail_url?: string | null | null,
+      thumbnail_urls?: {
+        front?: string | null,
+        right?: string | null,
+        back?: string | null,
+        left?: string | null
+      } | null | null,
+      texture_urls?: {
+        base_color?: string | null | null,
+        metallic?: string | null | null,
+        roughness?: string | null | null,
+        normal?: string | null | null,
+        metallic_roughness?: string | null | null,
+        emission?: string | null | null
+      }[] | null,
+      target_polycount?: number | null,
+      low_poly?: {
+        id?: string | null | null,
+        status?: string | null,
+        model_urls?: Record<string, string> | null | null,
+        thumbnail_url?: string | null | null,
+        task_error?: {
+          type?: string | null,
+          code?: string | null | null,
+          message?: string | null,
+          doc_url?: string | null | null
+        } | null | null
+      } | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      thumbnail_url?: string | null | null,
+      thumbnail_urls?: {
+        front?: string | null,
+        right?: string | null,
+        back?: string | null,
+        left?: string | null
+      } | null | null,
+      texture_urls?: {
+        base_color?: string | null | null,
+        metallic?: string | null | null,
+        roughness?: string | null | null,
+        normal?: string | null | null,
+        metallic_roughness?: string | null | null,
+        emission?: string | null | null
+      }[] | null,
+      target_polycount?: number | null,
+      low_poly?: {
+        id?: string | null | null,
+        status?: string | null,
+        model_urls?: Record<string, string> | null | null,
+        thumbnail_url?: string | null | null,
+        task_error?: {
+          type?: string | null,
+          code?: string | null | null,
+          message?: string | null,
+          doc_url?: string | null | null
+        } | null | null
+      } | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      thumbnail_url?: string | null | null,
+      texture_urls?: {
+        base_color?: string | null | null,
+        metallic?: string | null | null,
+        roughness?: string | null | null,
+        normal?: string | null | null,
+        metallic_roughness?: string | null | null,
+        emission?: string | null | null
+      }[] | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      thumbnail_url?: string | null | null,
+      texture_urls?: {
+        base_color?: string | null | null,
+        metallic?: string | null | null,
+        roughness?: string | null | null,
+        normal?: string | null | null,
+        metallic_roughness?: string | null | null,
+        emission?: string | null | null
+      }[] | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      texture_urls?: {
+        base_color?: string | null | null,
+        metallic?: string | null | null,
+        roughness?: string | null | null,
+        normal?: string | null | null,
+        metallic_roughness?: string | null | null,
+        emission?: string | null | null
+      }[] | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      texture_urls?: {
+        base_color?: string | null | null,
+        metallic?: string | null | null,
+        roughness?: string | null | null,
+        normal?: string | null | null,
+        metallic_roughness?: string | null | null,
+        emission?: string | null | null
+      }[] | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      thumbnail_url?: string | null | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      thumbnail_url?: string | null | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      rigged_character_glb_url?: string | null | null,
+      rigged_character_fbx_url?: string | null | null,
+      basic_animations?: {
+        walking_glb_url?: string | null | null,
+        walking_fbx_url?: string | null | null,
+        walking_armature_glb_url?: string | null | null,
+        running_glb_url?: string | null | null,
+        running_fbx_url?: string | null | null,
+        running_armature_glb_url?: string | null | null
+      } | null | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      animation_glb_url?: string | null | null,
+      animation_fbx_url?: string | null | null,
+      processed_usdz_url?: string | null | null,
+      processed_armature_fbx_url?: string | null | null,
+      processed_animation_fps_fbx_url?: string | null | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      motion_url?: string | null | null,
+      motion_format?: string | null,
+      duration_ms?: number | null,
+      mode?: string | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      motion_url?: string | null | null,
+      motion_format?: string | null,
+      duration_ms?: number | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      image_urls?: string[] | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      image_urls?: string[] | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      thumbnail_url?: string | null | null,
+      print_repair_report?: {
+        route?: string | null,
+        applied?: boolean | null,
+        faces_before?: number | null,
+        faces_after?: number | null,
+        thin_area_ratio_before?: number | null,
+        thin_area_ratio_after?: number | null
+      } | null | null
+    } | null
+  ) | null,
+  intended_print?: {
+    printer_type?: string | null,
+    height_mm?: number | null | null,
+    longest_side_mm?: number | null | null,
+    wall_thickness_mm?: number | null,
+    dimensions_mm?: number[] | null | null
+  } | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      printability?: {
+        status?: string | null,
+        issue_count?: number | null,
+        error_count?: number | null,
+        warning_count?: number | null,
+        metrics?: {
+          is_watertight?: boolean | null,
+          volume?: number | null,
+          non_manifold_edges?: number | null,
+          degenerate_faces?: number | null,
+          holes?: number | null
+        } | null | null,
+        intended_print?: {
+          printer_type?: string | null,
+          height_mm?: number | null | null,
+          longest_side_mm?: number | null | null,
+          wall_thickness_mm?: number | null,
+          dimensions_mm?: number[] | null | null
+        } | null,
+        thin_walls?: {
+          thin_area_ratio?: number | null | null,
+          has_thin_walls?: boolean | null | null,
+          status?: string | null
+        } | null,
+        evaluated_at?: number | null | null
+      } | null | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      thumbnail_url?: string | null | null,
+      texture_urls?: {
+        base_color?: string | null | null,
+        metallic?: string | null | null,
+        roughness?: string | null | null,
+        normal?: string | null | null,
+        metallic_roughness?: string | null | null,
+        emission?: string | null | null
+      }[] | null,
+      part_count?: number | null | null
+    } | null
+  ) | null,
+  prompt_ignored?: boolean | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      riggable?: boolean | null,
+      animation_type?: string | null,
+      animatable?: boolean | null,
+      reasons?: {
+        code?: string | null,
+        message?: string | null
+      }[] | null
+    } | null
+  ) | null
+} | {
+  id?: string | null,
+  type?: string & string | null,
+  status?: string | null,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null | null,
+  finished_at?: number | null | null,
+  expires_at?: number | null | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null | null,
+    message?: string | null,
+    doc_url?: string | null | null
+  } | null | null,
+  input?: {
+  } | null | null,
+  output?: (
+    {
+    } | null
+  )& (
+    {
+      model_urls?: {
+        glb?: string | null,
+        fbx?: string | null,
+        gltf?: string | null,
+        usdz?: string | null,
+        obj?: string | null,
+        mtl?: string | null,
+        vox?: string | null,
+        blend?: string | null,
+        stl?: string | null,
+        3mf?: string | null,
+        pre_remeshed_glb?: string | null
+      } | null,
+      depth_map_url?: string | null | null,
+      thumbnail_url?: string | null | null,
+      texture_urls?: {
+        base_color?: string | null | null,
+        metallic?: string | null | null,
+        roughness?: string | null | null,
+        normal?: string | null | null,
+        metallic_roughness?: string | null | null,
+        emission?: string | null | null
+      }[] | null
+    } | null
+  ) | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tasks.list`
+
+Returns one page of your API tasks of every type, newest first by default, as `{"data": [...], "has_more": ...}`. Each item is a full task object, the same one tasks.get returns, except that `preceding_tasks` is always `0`. Tasks created on v1 are included. Creative Lab tasks are not, and neither are tasks whose files a team content check already withheld. There is no total count: request the next page while `has_more` is `true`.
+
+**Risk:** `read`
+
+```ts
+await corsair.meshy.api.tasks.list({ type: 'image-to-3d', page_size: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `text-to-3d-preview \| text-to-3d-refine \| text-to-3d \| image-to-3d \| multi-image-to-3d \| remesh \| convert \| resize \| uv-unwrap \| model-edit \| rig \| rig-check \| animate \| text-to-motion \| video-to-motion \| retexture \| text-to-image \| image-to-image \| print-multi-color \| print-analyze \| print-repair \| print-split \| relief` | No | The kind of task, set by the endpoint that created it. Text to 3D has three: `text-to-3d-preview`, `text-to-3d-refine`, and `text-to-3d` for a one-call task. The `type` filter of tasks.list and the `endpoints` filter of usage.listTasks take the same values. |
+| `page_num` | `number` | No | The page to return, from 1 to 255. `0` means the first page. |
+| `page_size` | `number` | No | Items per page, up to 100. A larger value, up to 255, returns 100 items, and `0` means the default. |
+| `sort_by` | `-created_at \| +created_at` | No | `-created_at` (newest first) or `+created_at` (oldest first). In a URL, encode `+` as `%2B`; otherwise it is read as a space and returns `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The tasks on this page. Empty, never `null`, when there are none. |
+| `has_more` | `boolean \| null` | No | `true` if there's another page. Request it with `page_num` plus one. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        thumbnail_url?: string | null | null,
+        alpha_thumbnail_url?: string | null | null,
+        texture_urls?: {
+          base_color?: string | null | null,
+          metallic?: string | null | null,
+          roughness?: string | null | null,
+          normal?: string | null | null,
+          metallic_roughness?: string | null | null,
+          emission?: string | null | null
+        }[] | null,
+        low_poly?: {
+          id?: string | null | null,
+          status?: string | null,
+          model_urls?: Record<string, string> | null | null,
+          thumbnail_url?: string | null | null,
+          task_error?: {
+            type?: string | null,
+            code?: string | null | null,
+            message?: string | null,
+            doc_url?: string | null | null
+          } | null | null
+        } | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        thumbnail_url?: string | null | null,
+        thumbnail_urls?: {
+          front?: string | null,
+          right?: string | null,
+          back?: string | null,
+          left?: string | null
+        } | null | null,
+        texture_urls?: {
+          base_color?: string | null | null,
+          metallic?: string | null | null,
+          roughness?: string | null | null,
+          normal?: string | null | null,
+          metallic_roughness?: string | null | null,
+          emission?: string | null | null
+        }[] | null,
+        target_polycount?: number | null,
+        low_poly?: {
+          id?: string | null | null,
+          status?: string | null,
+          model_urls?: Record<string, string> | null | null,
+          thumbnail_url?: string | null | null,
+          task_error?: {
+            type?: string | null,
+            code?: string | null | null,
+            message?: string | null,
+            doc_url?: string | null | null
+          } | null | null
+        } | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        thumbnail_url?: string | null | null,
+        thumbnail_urls?: {
+          front?: string | null,
+          right?: string | null,
+          back?: string | null,
+          left?: string | null
+        } | null | null,
+        texture_urls?: {
+          base_color?: string | null | null,
+          metallic?: string | null | null,
+          roughness?: string | null | null,
+          normal?: string | null | null,
+          metallic_roughness?: string | null | null,
+          emission?: string | null | null
+        }[] | null,
+        target_polycount?: number | null,
+        low_poly?: {
+          id?: string | null | null,
+          status?: string | null,
+          model_urls?: Record<string, string> | null | null,
+          thumbnail_url?: string | null | null,
+          task_error?: {
+            type?: string | null,
+            code?: string | null | null,
+            message?: string | null,
+            doc_url?: string | null | null
+          } | null | null
+        } | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        thumbnail_url?: string | null | null,
+        texture_urls?: {
+          base_color?: string | null | null,
+          metallic?: string | null | null,
+          roughness?: string | null | null,
+          normal?: string | null | null,
+          metallic_roughness?: string | null | null,
+          emission?: string | null | null
+        }[] | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        thumbnail_url?: string | null | null,
+        texture_urls?: {
+          base_color?: string | null | null,
+          metallic?: string | null | null,
+          roughness?: string | null | null,
+          normal?: string | null | null,
+          metallic_roughness?: string | null | null,
+          emission?: string | null | null
+        }[] | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        texture_urls?: {
+          base_color?: string | null | null,
+          metallic?: string | null | null,
+          roughness?: string | null | null,
+          normal?: string | null | null,
+          metallic_roughness?: string | null | null,
+          emission?: string | null | null
+        }[] | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        texture_urls?: {
+          base_color?: string | null | null,
+          metallic?: string | null | null,
+          roughness?: string | null | null,
+          normal?: string | null | null,
+          metallic_roughness?: string | null | null,
+          emission?: string | null | null
+        }[] | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        thumbnail_url?: string | null | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        thumbnail_url?: string | null | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        rigged_character_glb_url?: string | null | null,
+        rigged_character_fbx_url?: string | null | null,
+        basic_animations?: {
+          walking_glb_url?: string | null | null,
+          walking_fbx_url?: string | null | null,
+          walking_armature_glb_url?: string | null | null,
+          running_glb_url?: string | null | null,
+          running_fbx_url?: string | null | null,
+          running_armature_glb_url?: string | null | null
+        } | null | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        animation_glb_url?: string | null | null,
+        animation_fbx_url?: string | null | null,
+        processed_usdz_url?: string | null | null,
+        processed_armature_fbx_url?: string | null | null,
+        processed_animation_fps_fbx_url?: string | null | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        motion_url?: string | null | null,
+        motion_format?: string | null,
+        duration_ms?: number | null,
+        mode?: string | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        motion_url?: string | null | null,
+        motion_format?: string | null,
+        duration_ms?: number | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        image_urls?: string[] | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        image_urls?: string[] | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        thumbnail_url?: string | null | null,
+        print_repair_report?: {
+          route?: string | null,
+          applied?: boolean | null,
+          faces_before?: number | null,
+          faces_after?: number | null,
+          thin_area_ratio_before?: number | null,
+          thin_area_ratio_after?: number | null
+        } | null | null
+      } | null
+    ) | null,
+    intended_print?: {
+      printer_type?: string | null,
+      height_mm?: number | null | null,
+      longest_side_mm?: number | null | null,
+      wall_thickness_mm?: number | null,
+      dimensions_mm?: number[] | null | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        printability?: {
+          status?: string | null,
+          issue_count?: number | null,
+          error_count?: number | null,
+          warning_count?: number | null,
+          metrics?: {
+            is_watertight?: boolean | null,
+            volume?: number | null,
+            non_manifold_edges?: number | null,
+            degenerate_faces?: number | null,
+            holes?: number | null
+          } | null | null,
+          intended_print?: {
+            printer_type?: string | null,
+            height_mm?: number | null | null,
+            longest_side_mm?: number | null | null,
+            wall_thickness_mm?: number | null,
+            dimensions_mm?: number[] | null | null
+          } | null,
+          thin_walls?: {
+            thin_area_ratio?: number | null | null,
+            has_thin_walls?: boolean | null | null,
+            status?: string | null
+          } | null,
+          evaluated_at?: number | null | null
+        } | null | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        thumbnail_url?: string | null | null,
+        texture_urls?: {
+          base_color?: string | null | null,
+          metallic?: string | null | null,
+          roughness?: string | null | null,
+          normal?: string | null | null,
+          metallic_roughness?: string | null | null,
+          emission?: string | null | null
+        }[] | null,
+        part_count?: number | null | null
+      } | null
+    ) | null,
+    prompt_ignored?: boolean | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        riggable?: boolean | null,
+        animation_type?: string | null,
+        animatable?: boolean | null,
+        reasons?: {
+          code?: string | null,
+          message?: string | null
+        }[] | null
+      } | null
+    ) | null
+  } | {
+    id?: string | null,
+    type?: string & string | null,
+    status?: string | null,
+    progress?: number | null,
+    created_at?: number | null,
+    started_at?: number | null | null,
+    finished_at?: number | null | null,
+    expires_at?: number | null | null,
+    preceding_tasks?: number | null,
+    consumed_credits?: number | null | null,
+    task_error?: {
+      type?: string | null,
+      code?: string | null | null,
+      message?: string | null,
+      doc_url?: string | null | null
+    } | null | null,
+    input?: {
+    } | null | null,
+    output?: (
+      {
+      } | null
+    )& (
+      {
+        model_urls?: {
+          glb?: string | null,
+          fbx?: string | null,
+          gltf?: string | null,
+          usdz?: string | null,
+          obj?: string | null,
+          mtl?: string | null,
+          vox?: string | null,
+          blend?: string | null,
+          stl?: string | null,
+          3mf?: string | null,
+          pre_remeshed_glb?: string | null
+        } | null,
+        depth_map_url?: string | null | null,
+        thumbnail_url?: string | null | null,
+        texture_urls?: {
+          base_color?: string | null | null,
+          metallic?: string | null | null,
+          roughness?: string | null | null,
+          normal?: string | null | null,
+          metallic_roughness?: string | null | null,
+          emission?: string | null | null
+        }[] | null
+      } | null
+    ) | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

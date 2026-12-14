@@ -1,0 +1,243 @@
+---
+title: "Spendesk API: Webhook Instances"
+sidebarTitle: "Webhook Instances"
+description: "Spendesk API reference for Webhook Instances: 5 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookInstances.create`
+
+Allowed Scopes: `experimental:webhooks:write` Creates one or multiple webhook instances. Each instance will be linked to a company and a specific event. Maximum of 50 instances can be configured per company. Be prepared to handle the same event multiple times. Clients should perform de-duplication on their side to avoid processing the same event multiple times. Spendesk will retry sending the event until it receives a 2xx response from the webhook endpoint. Upon failure the webhook instance will be retried immediately. If this retry fails second level retries will begin, followed by third level retries if necessary. Finally if webhook instance is still failing the instance will be disabled. - 1st level retry - ASAP. - 2nd level retry - every 10 minutes for 1 hour. - 3rd level retry - every 2 hours for 3 days. Spendesk will follow this retry policy on a best-effort basis but exact execution timestamps are not guaranteed. The payload will include a unique `event.id` that can be used to deduplicate events. The `event.timestamp` will be the time the event published and can also be used to determine if an event has been processed before or is out of order. Events have lightweight payloads carrying the id of the resource in question. Events should be consumed in real-time by performing a corresponding GET on the resource in question, ensuring the most up-to-date data is used. Events will be published to the URL specified in the payload. If you need to allow-list incoming http requests from Spendesk, you can find the list of IP addresses in "Using webhooks" guide. Events contain a signature in the header `x-spendesk-webhook-signature`. It is a HMAC SHA256 hash of the payload using the secret provided when creating the webhook instance. This can be used to verify the authenticity of the event. When creating a webhook instance, the secret can be provided or a random one will be generated for you (it will be returned in the response only once). If this secret needs to be changed, the webhook instance will need to be recreated to use the new secret. We suggest using a secret of at least 32 characters long and recommend Spendesk generate this for you.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.webhookInstances.create({
+	url: 'https://example.com/spendesk-webhooks',
+	events: {
+		payables: ['created', 'prepared'],
+		settlements: ['created'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `events` | `object` | Yes | — |
+| `url` | `string` | Yes | The URL of the webhook endpoint |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  payables?: (created | prepared)[],
+  settlements?: created[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ids?: string[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhookInstances.delete`
+
+Allowed Scopes: `experimental:webhooks:write` Delete a webhook instance for the company in question. If the webhook instance is no longer needed or the max number of instances has been exceeded delete one or more instances by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.webhookInstances.delete({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the webhook instance |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Spendesk accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`webhookInstances.get`
+
+Allowed Scopes: `experimental:webhooks:read` Get a single webhook instance for the company in question. Webhook instances are disabled either manually by API requests or by Spendesk if third level retries are exhausted. If the instance is re-enabled it will resume handling webhooks from the point it was re-enabled. Any events in between this window should be fetched from the resource in question directly. `liveMode` indicates if the event came from the production environment. This can be useful if the same endpoints are used to handle both non-prod and prod webhooks. In the case of this being `false` the event can be considered as a test event if integrations wish to do so.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.webhookInstances.get({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the webhook instance |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companyId?: string | null,
+  createdAt?: string | null,
+  deletedAt?: string | null | null,
+  enabled?: boolean | null,
+  entity?: string | null,
+  eventType?: string | null,
+  id?: string | null,
+  liveMode?: boolean | null,
+  updatedAt?: string | null,
+  url?: string | null,
+  version?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhookInstances.list`
+
+Allowed Scopes: `experimental:webhooks:read` Returns zero or more configured webhook instances for the company in question. Webhook instances are disabled either manually by API requests or by Spendesk if third level retries are exhausted. If the instance is re-enabled, it will resume handling events from the point it was re-enabled. Any changes that happened inside this window can only be fetched from the resource in question directly. `liveMode` indicates if the event came from the production environment. This can be useful if the same endpoints are used to handle both non-prod and prod webhooks. In the case of this being `false` the event can be considered as a test event if integrations wish to do so. Max of 50 webhook instances can be configured per company.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.webhookInstances.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | Filter by enabled status |
+| `isDeleted` | `boolean` | No | Filter by deleted status |
+| `liveMode` | `boolean` | No | Filter by live mode |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    companyId?: string | null,
+    createdAt?: string | null,
+    deletedAt?: string | null | null,
+    enabled?: boolean | null,
+    entity?: string | null,
+    eventType?: string | null,
+    id?: string | null,
+    liveMode?: boolean | null,
+    updatedAt?: string | null,
+    url?: string | null,
+    version?: number | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhookInstances.update`
+
+Allowed Scopes: `experimental:webhooks:write` Update a webhook instance for the company in question. Use this resource to re-enable a webhook if this has been disabled due to failing the retry policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.webhookInstances.update({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the webhook instance |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `enabled` | `boolean` | No | Whether the webhook is enabled or not |
+| `url` | `string` | No | The URL of the webhook endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Spendesk accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

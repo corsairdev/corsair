@@ -1,0 +1,308 @@
+---
+title: "Clio API: Tax Rate Configurations"
+sidebarTitle: "Tax Rate Configurations"
+description: "Clio API reference for Tax Rate Configurations: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxRateConfigurations.create`
+
+Create a new TaxRateConfiguration. The `tax_authority` field is only accepted on this endpoint for accounts whose country has tax authorities defined and the `tax_authority` feature enabled. When available, `tax_authority` is required — omitting it returns 422 with the message "tax_authority is required for accounts with tax authority support enabled." When not available, supplying `tax_authority` returns 422 with the message "tax_authority is only available for accounts with tax authority support enabled." When available but the value isn't one of the account's country's own authorities, the request returns 422 with the message "tax_authority is not a supported value for this account's country." `tax_authority` is a create-only field and is ignored on PATCH. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, rate, rate_as_percentage, formatted_rate_as_percentage, country, region, is_system, active, created_at, updated_at. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.taxRateConfigurations.create({
+	data: { name: 'Tax rate configuration A', rate: 1, country: 'Tax rate configuration country' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country: string,
+  name: string,
+  rate: number,
+  region?: string,
+  tax_authority?: canada_revenue_agency_cra | revenu_quebec | british_columbia_ministry_of_finance | manitoba_department_of_finance | saskatchewan_ministry_of_finance | none | other
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  rate?: number | string | null,
+  rate_as_percentage?: number | string | null,
+  formatted_rate_as_percentage?: string | number | null,
+  country?: string | number | null,
+  region?: string | number | null,
+  is_system?: boolean | null,
+  active?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taxRateConfigurations.delete`
+
+Delete a single TaxRateConfiguration. A TaxRateConfiguration can not be deleted if it is a system tax rate, has already been deleted, or is in use — set as an invoice default, used on one or more expenses, used on one or more expense categories, or used in one or more unpaid invoices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.taxRateConfigurations.delete({ id: 391252 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the TaxRateConfiguration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`taxRateConfigurations.get`
+
+Return the data for a single TaxRateConfiguration. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, rate, rate_as_percentage, formatted_rate_as_percentage, country, region, is_system, active, created_at, updated_at.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.taxRateConfigurations.get({ id: 391252, fields: 'id,name,rate,rate_as_percentage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the TaxRateConfiguration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  rate?: number | string | null,
+  rate_as_percentage?: number | string | null,
+  formatted_rate_as_percentage?: string | number | null,
+  country?: string | number | null,
+  region?: string | number | null,
+  is_system?: boolean | null,
+  active?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxRateConfigurations.list`
+
+Return the data for all TaxRateConfigurations. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, rate, rate_as_percentage, formatted_rate_as_percentage, country, region, is_system, active, created_at, updated_at.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.taxRateConfigurations.list({ fields: 'id,name,rate,rate_as_percentage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_since` | `string` | No | Filter TaxRateConfiguration records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter TaxRateConfiguration records to those having the specified unique identifiers. |
+| `include_system` | `boolean` | No | When true (default), system tax rates ("Do not apply tax", "Tax exempt") are included in the response. Pass include_system=false to exclude them. |
+| `limit` | `number` | No | A limit on the number of TaxRateConfiguration records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `order` | `id(asc) \| id(desc) \| name(asc) \| name(desc) \| rate(asc) \| rate(desc)` | No | Orders the TaxRateConfiguration records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `updated_since` | `string` | No | Filter TaxRateConfiguration records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | TaxRateConfiguration List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  rate?: number | string | null,
+  rate_as_percentage?: number | string | null,
+  formatted_rate_as_percentage?: string | number | null,
+  country?: string | number | null,
+  region?: string | number | null,
+  is_system?: boolean | null,
+  active?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxRateConfigurations.update`
+
+Update a single TaxRateConfiguration. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, rate, rate_as_percentage, formatted_rate_as_percentage, country, region, is_system, active, created_at, updated_at. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.taxRateConfigurations.update({
+	id: 391252,
+	data: { country: 'Tax rate configuration country' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the TaxRateConfiguration. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  country?: string,
+  name?: string,
+  rate?: number,
+  region?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  rate?: number | string | null,
+  rate_as_percentage?: number | string | null,
+  formatted_rate_as_percentage?: string | number | null,
+  country?: string | number | null,
+  region?: string | number | null,
+  is_system?: boolean | null,
+  active?: boolean | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

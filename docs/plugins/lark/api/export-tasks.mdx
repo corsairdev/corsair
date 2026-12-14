@@ -1,0 +1,132 @@
+---
+title: "Lark API: Export Tasks"
+sidebarTitle: "Export Tasks"
+description: "Lark API reference for Export Tasks: 3 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`exportTasks.create`
+
+Create an export task and export the Docs to a local file in the specified format. Currently, the Upgraded Docs, Sheets, Bitable and Docs are supported. This API is asynchronous. The task is created and returned immediately. It will not block and wait until the task is executed successfully. Therefore, it is necessary to combine the Query Export Task Results to obtain the export results. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.exportTasks.create({
+	file_extension: 'csv',
+	token: 'shtcnxe5OxxxxxxxSNdsJviENsk',
+	type: 'sheet',
+	sub_id: 'tblKz5D60T4JlfcT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_extension` | `docx \| pdf \| xlsx \| csv` | Yes | Export file extension Values: `docx`: Microsoft Word (DOCX) format; `pdf`: PDF format; `xlsx`: Microsoft Excel (XLSX) format; `csv`: CSV format |
+| `token` | `string` | Yes | Export document token get document token |
+| `type` | `doc \| sheet \| bitable \| docx` | Yes | Export document type document type description Values: `doc`: Legacy Lark cloud document type, supports export to docx, pdf format; `sheet`: Lark spreadsheet type, support export to xlsx, csv format; `bitable`: Bitable type, support export to xlsx, csv format; `docx`: The new version of Lark cloud document type supports exporting to docx, pdf formats |
+| `sub_id` | `string` | No | Export subtable ID, only used when exporting spreadsheet/Bitable to csv |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `string \| null` | No | Export task ID |
+
+
+
+---
+
+## download
+
+`exportTasks.download`
+
+download export file. According to the export product token returned by the Query export task results, download the export product file to the local. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.exportTasks.download({ file_token: 'boxcnNAlfwHxxxxxxxxxxSaLSec' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string` | Yes | Export document token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`exportTasks.get`
+
+get export task result. According to the result of the ticket polling export task returned by the Create an export task, after obtaining the file token of the export product through this API, the Download export file API can be invoked to download the export product to the local. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.exportTasks.get({ token: 'doccnZVxxxxxxxxxxxxGiyBgYqe', ticket: '6933093124755423251' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Token to export document How to get the documentation token |
+| `ticket` | `string` | Yes | Export task ID, ticket field in the Create export task response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | Export task results |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  file_extension?: string | null,
+  type?: string | null,
+  file_name?: string | null,
+  file_token?: string | null,
+  file_size?: number | null,
+  job_error_msg?: string | null,
+  job_status?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

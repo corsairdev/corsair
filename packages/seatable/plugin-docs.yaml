@@ -1,0 +1,26 @@
+displayName: SeaTable
+description: "Inspect SeaTable Cloud tables and views, read paginated rows and receive signed base updates."
+category: databases
+domain: seatable.com
+recommendedAuth: api_key
+overviewNote: |
+  Use a read-only base API token for cloud.seatable.io. Each operation exchanges it for a short-lived token. Advance start by the number of rows returned and set limit up to 1000. Configure a [webhook](https://seatable.com/help/webhook-data-structure/) on the same base and store the lowercase base UUID without hyphens using set_webhook_id. Save a unique signing secret using set_webhook_secret and preserve the raw body. Reject duplicate signature headers at ingress. A batch may identify only one row. Reconcile changes by reading the table and handle duplicate deliveries.
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: base.get
+    title: Identify the connected base without returning the temporary token
+    args: {}
+apiExamples:
+  base.get:
+    args: {}
+  base.getMetadata:
+    args: {}
+  views.list:
+    args: {"table_name": "Orders"}
+  columns.list:
+    args: {"table_name": "Orders", "view_name": "Open"}
+  rows.list:
+    args: {"table_name": "Open orders", "start": 10, "limit": 10, "convert_keys": true}
+  rows.get:
+    args: {"table_name": "Orders", "row_id": "Bko1e60YT-egit2SljWSZA", "convert_keys": true}

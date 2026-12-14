@@ -1,0 +1,84 @@
+---
+title: "PostHog API: Logs"
+sidebarTitle: "Logs"
+description: "PostHog API reference for Logs: 1 `posthog.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [PostHog API reference](/plugins/posthog/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`logs.query`
+
+Search logs by service, severity, text or attributes
+
+**Risk:** `read`
+
+```ts
+await corsair.posthog.api.logs.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `service_names` | `string[]` | No | — |
+| `severity_levels` | `(trace \| debug \| info \| warn \| error \| fatal)[]` | No | — |
+| `search` | `string` | No | — |
+| `filters` | `object[]` | No | — |
+| `order_by` | `latest \| earliest` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `exclude_attributes` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  key: string,
+  type: log | log_attribute | log_resource_attribute,
+  operator: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `columns` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid?: string,
+  timestamp?: string | null,
+  body?: string | null,
+  severity_text?: string | null,
+  service_name?: string | null,
+  attributes?: Record<string, any>,
+  resource_attributes?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,120 @@
+---
+title: "Lark webhooks"
+sidebarTitle: "Webhooks"
+description: "Lark incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Lark plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/lark/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `approvals`
+  - [`definitionUpdated`](/plugins/lark/webhooks/approvals#definition-updated) (`approvals.definitionUpdated`)
+- `bot`
+  - [`menuClicked`](/plugins/lark/webhooks/bot#menu-clicked) (`bot.menuClicked`)
+- `calendars`
+  - [`aclCreated`](/plugins/lark/webhooks/calendars#acl-created) (`calendars.aclCreated`)
+  - [`aclDeleted`](/plugins/lark/webhooks/calendars#acl-deleted) (`calendars.aclDeleted`)
+  - [`changed`](/plugins/lark/webhooks/calendars#changed) (`calendars.changed`)
+  - [`eventChanged`](/plugins/lark/webhooks/calendars#event-changed) (`calendars.eventChanged`)
+- `chats`
+  - [`botAdded`](/plugins/lark/webhooks/chats#bot-added) (`chats.botAdded`)
+  - [`botRemoved`](/plugins/lark/webhooks/chats#bot-removed) (`chats.botRemoved`)
+  - [`disbanded`](/plugins/lark/webhooks/chats#disbanded) (`chats.disbanded`)
+  - [`invitationsWithdrawn`](/plugins/lark/webhooks/chats#invitations-withdrawn) (`chats.invitationsWithdrawn`)
+  - [`membersAdded`](/plugins/lark/webhooks/chats#members-added) (`chats.membersAdded`)
+  - [`membersRemoved`](/plugins/lark/webhooks/chats#members-removed) (`chats.membersRemoved`)
+  - [`updated`](/plugins/lark/webhooks/chats#updated) (`chats.updated`)
+- `contacts`
+  - [`customAttributesUpdated`](/plugins/lark/webhooks/contacts#custom-attributes-updated) (`contacts.customAttributesUpdated`)
+  - [`scopeUpdated`](/plugins/lark/webhooks/contacts#scope-updated) (`contacts.scopeUpdated`)
+- `departments`
+  - [`created`](/plugins/lark/webhooks/departments#created) (`departments.created`)
+  - [`deleted`](/plugins/lark/webhooks/departments#deleted) (`departments.deleted`)
+  - [`updated`](/plugins/lark/webhooks/departments#updated) (`departments.updated`)
+- `employeeTypes`
+  - [`activated`](/plugins/lark/webhooks/employee-types#activated) (`employeeTypes.activated`)
+  - [`created`](/plugins/lark/webhooks/employee-types#created) (`employeeTypes.created`)
+  - [`deactivated`](/plugins/lark/webhooks/employee-types#deactivated) (`employeeTypes.deactivated`)
+  - [`deleted`](/plugins/lark/webhooks/employee-types#deleted) (`employeeTypes.deleted`)
+  - [`updated`](/plugins/lark/webhooks/employee-types#updated) (`employeeTypes.updated`)
+- `events`
+  - [`challenge`](/plugins/lark/webhooks/events#challenge) (`events.challenge`)
+  - [`encrypted`](/plugins/lark/webhooks/events#encrypted) (`events.encrypted`)
+  - [`other`](/plugins/lark/webhooks/events#other) (`events.other`)
+- `files`
+  - [`baseFieldChanged`](/plugins/lark/webhooks/files#base-field-changed) (`files.baseFieldChanged`)
+  - [`baseRecordChanged`](/plugins/lark/webhooks/files#base-record-changed) (`files.baseRecordChanged`)
+  - [`commentAdded`](/plugins/lark/webhooks/files#comment-added) (`files.commentAdded`)
+  - [`createdInFolder`](/plugins/lark/webhooks/files#created-in-folder) (`files.createdInFolder`)
+  - [`deleted`](/plugins/lark/webhooks/files#deleted) (`files.deleted`)
+  - [`edited`](/plugins/lark/webhooks/files#edited) (`files.edited`)
+  - [`permissionMemberAdded`](/plugins/lark/webhooks/files#permission-member-added) (`files.permissionMemberAdded`)
+  - [`permissionMemberRemoved`](/plugins/lark/webhooks/files#permission-member-removed) (`files.permissionMemberRemoved`)
+  - [`permissionRequested`](/plugins/lark/webhooks/files#permission-requested) (`files.permissionRequested`)
+  - [`read`](/plugins/lark/webhooks/files#read) (`files.read`)
+  - [`titleUpdated`](/plugins/lark/webhooks/files#title-updated) (`files.titleUpdated`)
+  - [`trashed`](/plugins/lark/webhooks/files#trashed) (`files.trashed`)
+- `messages`
+  - [`reactionAdded`](/plugins/lark/webhooks/messages#reaction-added) (`messages.reactionAdded`)
+  - [`reactionRemoved`](/plugins/lark/webhooks/messages#reaction-removed) (`messages.reactionRemoved`)
+  - [`read`](/plugins/lark/webhooks/messages#read) (`messages.read`)
+  - [`recalled`](/plugins/lark/webhooks/messages#recalled) (`messages.recalled`)
+  - [`received`](/plugins/lark/webhooks/messages#received) (`messages.received`)
+- `tasks`
+  - [`userAccessUpdated`](/plugins/lark/webhooks/tasks#user-access-updated) (`tasks.userAccessUpdated`)
+- `users`
+  - [`created`](/plugins/lark/webhooks/users#created) (`users.created`)
+  - [`deleted`](/plugins/lark/webhooks/users#deleted) (`users.deleted`)
+  - [`updated`](/plugins/lark/webhooks/users#updated) (`users.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Lark has 47 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Approvals | 1 | [Approvals](/plugins/lark/webhooks/approvals) |
+| Bot | 1 | [Bot](/plugins/lark/webhooks/bot) |
+| Calendars | 4 | [Calendars](/plugins/lark/webhooks/calendars) |
+| Chats | 7 | [Chats](/plugins/lark/webhooks/chats) |
+| Contacts | 2 | [Contacts](/plugins/lark/webhooks/contacts) |
+| Departments | 3 | [Departments](/plugins/lark/webhooks/departments) |
+| Employee Types | 5 | [Employee Types](/plugins/lark/webhooks/employee-types) |
+| Events | 3 | [Events](/plugins/lark/webhooks/events) |
+| Files | 12 | [Files](/plugins/lark/webhooks/files) |
+| Messages | 5 | [Messages](/plugins/lark/webhooks/messages) |
+| Tasks | 1 | [Tasks](/plugins/lark/webhooks/tasks) |
+| Users | 3 | [Users](/plugins/lark/webhooks/users) |

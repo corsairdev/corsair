@@ -1,0 +1,1225 @@
+---
+title: "Elasticsearch API: Watches"
+sidebarTitle: "Watches"
+description: "Elasticsearch API reference for Watches: 3 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`watches.delete`
+
+Delete a watch (DELETE /_watcher/watch/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.watches.delete({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `_version` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`watches.get`
+
+Get a watch (GET /_watcher/watch/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.watches.get({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `watch` | `object \| null` | No | — |
+| `_primary_term` | `number \| null` | No | — |
+| `_seq_no` | `number \| null` | No | — |
+| `_version` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  actions?: Record<string, {
+    ack?: {
+      state?: string | null,
+      timestamp?: string | number | null
+    } | null,
+    last_execution?: {
+      successful?: boolean | null,
+      timestamp?: string | number | null,
+      reason?: string | null
+    } | null,
+    last_successful_execution?: {
+      successful?: boolean | null,
+      timestamp?: string | number | null,
+      reason?: string | null
+    } | null,
+    last_throttle?: {
+      reason?: string | null,
+      timestamp?: string | number | null
+    } | null
+  }> | null,
+  last_checked?: string | number | null,
+  last_met_condition?: string | number | null,
+  state?: {
+    active?: boolean | null,
+    timestamp?: string | number | null
+  } | null,
+  version?: number | null,
+  execution_state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="watch full type">
+
+```text
+{
+  actions?: Record<string, {
+    action_type?: string | null,
+    condition?: {
+      always?: {
+      } | null,
+      array_compare?: Record<string, {
+        path?: string | null
+      }> | null,
+      compare?: Record<string, Record<string, number | number | string | boolean | string | null>> | null,
+      never?: {
+      } | null,
+      script?: {
+        lang?: string | string | null,
+        params?: Record<string, {
+        }> | null,
+        source?: any | null,
+        id?: string | null
+      } | null
+    } | null,
+    foreach?: string | null,
+    max_iterations?: number | null,
+    name?: string | null,
+    throttle_period?: string | string | string | null,
+    throttle_period_in_millis?: number | null,
+    transform?: {
+      chain?: (recursive)[] | null,
+      script?: {
+        lang?: string | null,
+        params?: Record<string, {
+        }> | null,
+        source?: any | null,
+        id?: string | null
+      } | null,
+      search?: {
+        request?: {
+          body?: any | null,
+          indices?: string | string[] | null,
+          indices_options?: {
+            allow_no_indices?: boolean | null,
+            expand_wildcards?: string | string[] | null,
+            ignore_unavailable?: boolean | null,
+            ignore_throttled?: boolean | null
+          } | null,
+          search_type?: string | null,
+          template?: {
+            explain?: boolean | null,
+            id?: string | null,
+            lang?: string | string | null,
+            params?: Record<string, {
+            }> | null,
+            profile?: boolean | null,
+            source?: string | null
+          } | null,
+          rest_total_hits_as_int?: boolean | null
+        } | null,
+        timeout?: string | string | string | null
+      } | null
+    } | null,
+    index?: {
+      index?: string | null,
+      doc_id?: string | null,
+      refresh?: string | null,
+      op_type?: string | null,
+      timeout?: string | string | string | null,
+      execution_time_field?: string | null
+    } | null,
+    logging?: {
+      level?: string | null,
+      text?: string | null,
+      category?: string | null
+    } | null,
+    email?: {
+      id?: string | null,
+      bcc?: string | string[] | null,
+      body?: {
+        html?: string | null,
+        text?: string | null
+      } | null,
+      cc?: string | string[] | null,
+      from?: string | null,
+      priority?: string | null,
+      reply_to?: string | string[] | null,
+      sent_date?: string | number | null,
+      subject?: string | null,
+      to?: string | string[] | null,
+      attachments?: Record<string, {
+        http?: {
+          content_type?: string | null,
+          inline?: boolean | null,
+          request?: {
+            auth?: {
+              basic?: {
+                password?: string | null,
+                username?: string | null
+              } | null
+            } | null,
+            body?: string | null,
+            connection_timeout?: string | string | string | null,
+            headers?: Record<string, string> | null,
+            host?: string | null,
+            method?: string | null,
+            params?: Record<string, string> | null,
+            path?: string | null,
+            port?: number | null,
+            proxy?: {
+              host?: string | null,
+              port?: number | null
+            } | null,
+            read_timeout?: string | string | string | null,
+            scheme?: string | null,
+            url?: string | null
+          } | null
+        } | null,
+        reporting?: {
+          url?: string | null,
+          inline?: boolean | null,
+          retries?: number | null,
+          interval?: string | string | string | null,
+          request?: {
+            auth?: {
+              basic?: {
+                password?: string | null,
+                username?: string | null
+              } | null
+            } | null,
+            body?: string | null,
+            connection_timeout?: string | string | string | null,
+            headers?: Record<string, string> | null,
+            host?: string | null,
+            method?: string | null,
+            params?: Record<string, string> | null,
+            path?: string | null,
+            port?: number | null,
+            proxy?: {
+              host?: string | null,
+              port?: number | null
+            } | null,
+            read_timeout?: string | string | string | null,
+            scheme?: string | null,
+            url?: string | null
+          } | null
+        } | null,
+        data?: {
+          format?: string | null
+        } | null
+      }> | null
+    }& {
+    } | null,
+    pagerduty?: {
+      account?: string | null,
+      attach_payload?: boolean | null,
+      client?: string | null,
+      client_url?: string | null,
+      contexts?: {
+        href?: string | null,
+        src?: string | null,
+        type?: string | null
+      }[] | null,
+      description?: string | null,
+      event_type?: string | null,
+      incident_key?: string | null,
+      proxy?: {
+        host?: string | null,
+        port?: number | null
+      } | null
+    }& {
+    } | null,
+    slack?: {
+      account?: string | null,
+      message?: {
+        attachments?: {
+          author_icon?: string | null,
+          author_link?: string | null,
+          author_name?: string | null,
+          color?: string | null,
+          fallback?: string | null,
+          fields?: {
+            short?: boolean | null,
+            title?: string | null,
+            value?: string | null
+          }[] | null,
+          footer?: string | null,
+          footer_icon?: string | null,
+          image_url?: string | null,
+          pretext?: string | null,
+          text?: string | null,
+          thumb_url?: string | null,
+          title?: string | null,
+          title_link?: string | null,
+          ts?: number | null
+        }[] | null,
+        dynamic_attachments?: {
+          attachment_template?: {
+            author_icon?: string | null,
+            author_link?: string | null,
+            author_name?: string | null,
+            color?: string | null,
+            fallback?: string | null,
+            fields?: {
+              short?: boolean | null,
+              title?: string | null,
+              value?: string | null
+            }[] | null,
+            footer?: string | null,
+            footer_icon?: string | null,
+            image_url?: string | null,
+            pretext?: string | null,
+            text?: string | null,
+            thumb_url?: string | null,
+            title?: string | null,
+            title_link?: string | null,
+            ts?: number | null
+          } | null,
+          list_path?: string | null
+        } | null,
+        from?: string | null,
+        icon?: string | null,
+        text?: string | null,
+        to?: string[] | null
+      } | null
+    } | null,
+    webhook?: {
+      auth?: {
+        basic?: {
+          password?: string | null,
+          username?: string | null
+        } | null
+      } | null,
+      body?: string | null,
+      connection_timeout?: string | string | string | null,
+      headers?: Record<string, string> | null,
+      host?: string | null,
+      method?: string | null,
+      params?: Record<string, string> | null,
+      path?: string | null,
+      port?: number | null,
+      proxy?: {
+        host?: string | null,
+        port?: number | null
+      } | null,
+      read_timeout?: string | string | string | null,
+      scheme?: string | null,
+      url?: string | null
+    }& {
+    } | null
+  }> | null,
+  condition?: {
+    always?: {
+    } | null,
+    array_compare?: Record<string, {
+      path?: string | null
+    }> | null,
+    compare?: Record<string, Record<string, number | number | string | boolean | string | null>> | null,
+    never?: {
+    } | null,
+    script?: {
+      lang?: string | string | null,
+      params?: Record<string, {
+      }> | null,
+      source?: any | null,
+      id?: string | null
+    } | null
+  } | null,
+  input?: {
+    chain?: {
+      inputs?: Record<string, (recursive)>[] | null
+    } | null,
+    http?: {
+      extract?: string[] | null,
+      request?: {
+        auth?: {
+          basic?: {
+            password?: string | null,
+            username?: string | null
+          } | null
+        } | null,
+        body?: string | null,
+        connection_timeout?: string | string | string | null,
+        headers?: Record<string, string> | null,
+        host?: string | null,
+        method?: string | null,
+        params?: Record<string, string> | null,
+        path?: string | null,
+        port?: number | null,
+        proxy?: {
+          host?: string | null,
+          port?: number | null
+        } | null,
+        read_timeout?: string | string | string | null,
+        scheme?: string | null,
+        url?: string | null
+      } | null,
+      response_content_type?: string | null
+    } | null,
+    search?: {
+      extract?: string[] | null,
+      request?: {
+        body?: any | null,
+        indices?: string | string[] | null,
+        indices_options?: {
+          allow_no_indices?: boolean | null,
+          expand_wildcards?: string | string[] | null,
+          ignore_unavailable?: boolean | null,
+          ignore_throttled?: boolean | null
+        } | null,
+        search_type?: string | null,
+        template?: {
+          explain?: boolean | null,
+          id?: string | null,
+          lang?: string | string | null,
+          params?: Record<string, {
+          }> | null,
+          profile?: boolean | null,
+          source?: string | null
+        } | null,
+        rest_total_hits_as_int?: boolean | null
+      } | null,
+      timeout?: string | string | string | null
+    } | null,
+    simple?: Record<string, {
+    }> | null,
+    transform?: {
+      chain?: (recursive)[] | null,
+      script?: {
+        lang?: string | null,
+        params?: Record<string, {
+        }> | null,
+        source?: any | null,
+        id?: string | null
+      } | null,
+      search?: {
+        request?: {
+          body?: any | null,
+          indices?: string | string[] | null,
+          indices_options?: {
+            allow_no_indices?: boolean | null,
+            expand_wildcards?: string | string[] | null,
+            ignore_unavailable?: boolean | null,
+            ignore_throttled?: boolean | null
+          } | null,
+          search_type?: string | null,
+          template?: {
+            explain?: boolean | null,
+            id?: string | null,
+            lang?: string | string | null,
+            params?: Record<string, {
+            }> | null,
+            profile?: boolean | null,
+            source?: string | null
+          } | null,
+          rest_total_hits_as_int?: boolean | null
+        } | null,
+        timeout?: string | string | string | null
+      } | null
+    } | null
+  } | null,
+  metadata?: Record<string, {
+  }> | null,
+  status?: {
+    actions?: Record<string, {
+      ack?: {
+        state?: string | null,
+        timestamp?: string | number | null
+      } | null,
+      last_execution?: {
+        successful?: boolean | null,
+        timestamp?: string | number | null,
+        reason?: string | null
+      } | null,
+      last_successful_execution?: {
+        successful?: boolean | null,
+        timestamp?: string | number | null,
+        reason?: string | null
+      } | null,
+      last_throttle?: {
+        reason?: string | null,
+        timestamp?: string | number | null
+      } | null
+    }> | null,
+    last_checked?: string | number | null,
+    last_met_condition?: string | number | null,
+    state?: {
+      active?: boolean | null,
+      timestamp?: string | number | null
+    } | null,
+    version?: number | null,
+    execution_state?: string | null
+  } | null,
+  throttle_period?: string | string | string | null,
+  throttle_period_in_millis?: number | null,
+  transform?: {
+    chain?: (recursive)[] | null,
+    script?: {
+      lang?: string | null,
+      params?: Record<string, {
+      }> | null,
+      source?: any | null,
+      id?: string | null
+    } | null,
+    search?: {
+      request?: {
+        body?: any | null,
+        indices?: string | string[] | null,
+        indices_options?: {
+          allow_no_indices?: boolean | null,
+          expand_wildcards?: string | string[] | null,
+          ignore_unavailable?: boolean | null,
+          ignore_throttled?: boolean | null
+        } | null,
+        search_type?: string | null,
+        template?: {
+          explain?: boolean | null,
+          id?: string | null,
+          lang?: string | string | null,
+          params?: Record<string, {
+          }> | null,
+          profile?: boolean | null,
+          source?: string | null
+        } | null,
+        rest_total_hits_as_int?: boolean | null
+      } | null,
+      timeout?: string | string | string | null
+    } | null
+  } | null,
+  trigger?: {
+    schedule?: {
+      timezone?: string | null,
+      cron?: string | null,
+      daily?: {
+        at?: (string | {
+          hour?: number[] | null,
+          minute?: number[] | null
+        })[] | null
+      } | null,
+      hourly?: {
+        minute?: number[] | null
+      } | null,
+      interval?: string | string | string | null,
+      monthly?: {
+        at?: string[] | null,
+        on?: number[] | null
+      } | {
+        at?: string[] | null,
+        on?: number[] | null
+      }[] | null,
+      weekly?: {
+        at?: string[] | null,
+        on?: string[] | null
+      } | {
+        at?: string[] | null,
+        on?: string[] | null
+      }[] | null,
+      yearly?: {
+        at?: string[] | null,
+        int?: string[] | null,
+        on?: number[] | null
+      } | {
+        at?: string[] | null,
+        int?: string[] | null,
+        on?: number[] | null
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`watches.replace`
+
+Create or update a watch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.watches.replace({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `active` | `boolean` | No | The initial state of the watch. The default value is `true`, which means the watch is active by default. |
+| `if_primary_term` | `number` | No | Only update the watch if the last operation that has changed the watch has the specified primary term |
+| `if_seq_no` | `number` | No | — |
+| `version` | `number` | No | — |
+| `actions` | `object` | No | The list of actions that will be run if the condition matches. |
+| `condition` | `object` | No | The condition that defines if the actions should be run. |
+| `input` | `object` | No | The input that defines the input that loads the data for the watch. |
+| `metadata` | `object` | No | Metadata JSON that will be copied into the history entries. |
+| `throttle_period` | `string \| -1 \| 0` | No | The minimum time between actions being run. The default is 5 seconds. This default can be changed in the config file with the setting `xpack.watcher.throttle.period.default_period`. If both this value and the `throttle_period_in_millis` parameter are specified, Watcher uses the last parameter included in the request. |
+| `throttle_period_in_millis` | `number` | No | Minimum time in milliseconds between actions being run. Defaults to 5000. If both this value and the throttle_period parameter are specified, Watcher uses the last parameter included in the request. |
+| `transform` | `object` | No | The transform that processes the watch payload to prepare it for the watch actions. |
+| `trigger` | `object` | No | The trigger that defines when the watch should run. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+Record<string, {
+  action_type?: email | webhook | index | logging | slack | pagerduty,
+  condition?: {
+    always?: {
+    },
+    array_compare?: Record<string, {
+      path: string
+    }>,
+    compare?: Record<string, Record<string, number | number | string | boolean | string | null>>,
+    never?: {
+    },
+    script?: {
+      lang?: painless | expression | mustache | java | string,
+      params?: Record<string, {
+      }>,
+      source?: any,
+      id?: string
+    }
+  },
+  foreach?: string,
+  max_iterations?: number,
+  name?: string,
+  throttle_period?: string | -1 | 0,
+  throttle_period_in_millis?: number,
+  transform?: {
+    chain?: (recursive)[],
+    script?: {
+      lang?: string,
+      params?: Record<string, {
+      }>,
+      source?: any,
+      id?: string
+    },
+    search?: {
+      request: {
+        body?: any,
+        indices?: string | string[],
+        indices_options?: {
+          allow_no_indices?: boolean,
+          expand_wildcards?: all | open | closed | hidden | none | (all | open | closed | hidden | none)[],
+          ignore_unavailable?: boolean,
+          ignore_throttled?: boolean
+        },
+        search_type?: query_then_fetch | dfs_query_then_fetch,
+        template?: {
+          explain?: boolean,
+          id?: string,
+          lang?: painless | expression | mustache | java | string,
+          params?: Record<string, {
+          }>,
+          profile?: boolean,
+          source?: string
+        },
+        rest_total_hits_as_int?: boolean
+      },
+      timeout?: string | -1 | 0
+    }
+  },
+  index?: {
+    index?: string,
+    doc_id?: string,
+    refresh?: true | false | wait_for,
+    op_type?: index | create,
+    timeout?: string | -1 | 0,
+    execution_time_field?: string
+  },
+  logging?: {
+    level?: string,
+    text: string,
+    category?: string
+  },
+  email?: {
+    id?: string,
+    bcc?: string | string[],
+    body?: {
+      html?: string,
+      text?: string
+    },
+    cc?: string | string[],
+    from?: string,
+    priority?: lowest | low | normal | high | highest,
+    reply_to?: string | string[],
+    sent_date?: string | number,
+    subject: string,
+    to: string | string[],
+    attachments?: Record<string, {
+      http?: {
+        content_type?: string,
+        inline?: boolean,
+        request?: {
+          auth?: {
+            basic: {
+              password: string,
+              username: string
+            }
+          },
+          body?: string,
+          connection_timeout?: string | -1 | 0,
+          headers?: Record<string, string>,
+          host?: string,
+          method?: head | get | post | put | delete,
+          params?: Record<string, string>,
+          path?: string,
+          port?: number,
+          proxy?: {
+            host: string,
+            port: number
+          },
+          read_timeout?: string | -1 | 0,
+          scheme?: http | https,
+          url?: string
+        }
+      },
+      reporting?: {
+        url: string,
+        inline?: boolean,
+        retries?: number,
+        interval?: string | -1 | 0,
+        request?: {
+          auth?: {
+            basic: {
+              password: string,
+              username: string
+            }
+          },
+          body?: string,
+          connection_timeout?: string | -1 | 0,
+          headers?: Record<string, string>,
+          host?: string,
+          method?: head | get | post | put | delete,
+          params?: Record<string, string>,
+          path?: string,
+          port?: number,
+          proxy?: {
+            host: string,
+            port: number
+          },
+          read_timeout?: string | -1 | 0,
+          scheme?: http | https,
+          url?: string
+        }
+      },
+      data?: {
+        format?: json | yaml
+      }
+    }>
+  }& {
+  },
+  pagerduty?: {
+    account?: string,
+    attach_payload: boolean,
+    client?: string,
+    client_url?: string,
+    contexts?: {
+      href?: string,
+      src?: string,
+      type: link | image
+    }[],
+    description: string,
+    event_type?: trigger | resolve | acknowledge,
+    incident_key: string,
+    proxy?: {
+      host?: string,
+      port?: number
+    }
+  }& {
+  },
+  slack?: {
+    account?: string,
+    message: {
+      attachments: {
+        author_icon?: string,
+        author_link?: string,
+        author_name: string,
+        color?: string,
+        fallback?: string,
+        fields?: {
+          short: boolean,
+          title: string,
+          value: string
+        }[],
+        footer?: string,
+        footer_icon?: string,
+        image_url?: string,
+        pretext?: string,
+        text?: string,
+        thumb_url?: string,
+        title: string,
+        title_link?: string,
+        ts?: number
+      }[],
+      dynamic_attachments?: {
+        attachment_template: {
+          author_icon?: string,
+          author_link?: string,
+          author_name: string,
+          color?: string,
+          fallback?: string,
+          fields?: {
+            short: boolean,
+            title: string,
+            value: string
+          }[],
+          footer?: string,
+          footer_icon?: string,
+          image_url?: string,
+          pretext?: string,
+          text?: string,
+          thumb_url?: string,
+          title: string,
+          title_link?: string,
+          ts?: number
+        },
+        list_path: string
+      },
+      from: string,
+      icon?: string,
+      text: string,
+      to: string[]
+    }
+  },
+  webhook?: {
+    auth?: {
+      basic: {
+        password: string,
+        username: string
+      }
+    },
+    body?: string,
+    connection_timeout?: string | -1 | 0,
+    headers?: Record<string, string>,
+    host?: string,
+    method?: head | get | post | put | delete,
+    params?: Record<string, string>,
+    path?: string,
+    port?: number,
+    proxy?: {
+      host: string,
+      port: number
+    },
+    read_timeout?: string | -1 | 0,
+    scheme?: http | https,
+    url?: string
+  }& {
+  }
+}>
+```
+</Accordion>
+
+<Accordion title="condition full type">
+
+```text
+{
+  always?: {
+  },
+  array_compare?: Record<string, {
+    path: string
+  }>,
+  compare?: Record<string, Record<string, number | number | string | boolean | string | null>>,
+  never?: {
+  },
+  script?: {
+    lang?: painless | expression | mustache | java | string,
+    params?: Record<string, {
+    }>,
+    source?: any,
+    id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+  chain?: {
+    inputs: Record<string, {
+      chain?: (recursive),
+      http?: {
+        extract?: string[],
+        request?: {
+          auth?: {
+            basic: {
+              password: string,
+              username: string
+            }
+          },
+          body?: string,
+          connection_timeout?: string | -1 | 0,
+          headers?: Record<string, string>,
+          host?: string,
+          method?: head | get | post | put | delete,
+          params?: Record<string, string>,
+          path?: string,
+          port?: number,
+          proxy?: {
+            host: string,
+            port: number
+          },
+          read_timeout?: string | -1 | 0,
+          scheme?: http | https,
+          url?: string
+        },
+        response_content_type?: json | yaml | text
+      },
+      search?: {
+        extract?: string[],
+        request: {
+          body?: any,
+          indices?: string | string[],
+          indices_options?: {
+            allow_no_indices?: boolean,
+            expand_wildcards?: all | open | closed | hidden | none | (all | open | closed | hidden | none)[],
+            ignore_unavailable?: boolean,
+            ignore_throttled?: boolean
+          },
+          search_type?: query_then_fetch | dfs_query_then_fetch,
+          template?: {
+            explain?: boolean,
+            id?: string,
+            lang?: painless | expression | mustache | java | string,
+            params?: Record<string, {
+            }>,
+            profile?: boolean,
+            source?: string
+          },
+          rest_total_hits_as_int?: boolean
+        },
+        timeout?: string | -1 | 0
+      },
+      simple?: Record<string, {
+      }>,
+      transform?: {
+        chain?: (recursive)[],
+        script?: {
+          lang?: string,
+          params?: Record<string, {
+          }>,
+          source?: any,
+          id?: string
+        },
+        search?: {
+          request: {
+            body?: any,
+            indices?: string | string[],
+            indices_options?: {
+              allow_no_indices?: boolean,
+              expand_wildcards?: all | open | closed | hidden | none | (all | open | closed | hidden | none)[],
+              ignore_unavailable?: boolean,
+              ignore_throttled?: boolean
+            },
+            search_type?: query_then_fetch | dfs_query_then_fetch,
+            template?: {
+              explain?: boolean,
+              id?: string,
+              lang?: painless | expression | mustache | java | string,
+              params?: Record<string, {
+              }>,
+              profile?: boolean,
+              source?: string
+            },
+            rest_total_hits_as_int?: boolean
+          },
+          timeout?: string | -1 | 0
+        }
+      }
+    }>[]
+  },
+  http?: {
+    extract?: string[],
+    request?: {
+      auth?: {
+        basic: {
+          password: string,
+          username: string
+        }
+      },
+      body?: string,
+      connection_timeout?: string | -1 | 0,
+      headers?: Record<string, string>,
+      host?: string,
+      method?: head | get | post | put | delete,
+      params?: Record<string, string>,
+      path?: string,
+      port?: number,
+      proxy?: {
+        host: string,
+        port: number
+      },
+      read_timeout?: string | -1 | 0,
+      scheme?: http | https,
+      url?: string
+    },
+    response_content_type?: json | yaml | text
+  },
+  search?: {
+    extract?: string[],
+    request: {
+      body?: any,
+      indices?: string | string[],
+      indices_options?: {
+        allow_no_indices?: boolean,
+        expand_wildcards?: all | open | closed | hidden | none | (all | open | closed | hidden | none)[],
+        ignore_unavailable?: boolean,
+        ignore_throttled?: boolean
+      },
+      search_type?: query_then_fetch | dfs_query_then_fetch,
+      template?: {
+        explain?: boolean,
+        id?: string,
+        lang?: painless | expression | mustache | java | string,
+        params?: Record<string, {
+        }>,
+        profile?: boolean,
+        source?: string
+      },
+      rest_total_hits_as_int?: boolean
+    },
+    timeout?: string | -1 | 0
+  },
+  simple?: Record<string, {
+  }>,
+  transform?: {
+    chain?: (recursive)[],
+    script?: {
+      lang?: string,
+      params?: Record<string, {
+      }>,
+      source?: any,
+      id?: string
+    },
+    search?: {
+      request: {
+        body?: any,
+        indices?: string | string[],
+        indices_options?: {
+          allow_no_indices?: boolean,
+          expand_wildcards?: all | open | closed | hidden | none | (all | open | closed | hidden | none)[],
+          ignore_unavailable?: boolean,
+          ignore_throttled?: boolean
+        },
+        search_type?: query_then_fetch | dfs_query_then_fetch,
+        template?: {
+          explain?: boolean,
+          id?: string,
+          lang?: painless | expression | mustache | java | string,
+          params?: Record<string, {
+          }>,
+          profile?: boolean,
+          source?: string
+        },
+        rest_total_hits_as_int?: boolean
+      },
+      timeout?: string | -1 | 0
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="transform full type">
+
+```text
+{
+  chain?: {
+    chain?: (recursive)[],
+    script?: {
+      lang?: string,
+      params?: Record<string, {
+      }>,
+      source?: any,
+      id?: string
+    },
+    search?: {
+      request: {
+        body?: any,
+        indices?: string | string[],
+        indices_options?: {
+          allow_no_indices?: boolean,
+          expand_wildcards?: all | open | closed | hidden | none | (all | open | closed | hidden | none)[],
+          ignore_unavailable?: boolean,
+          ignore_throttled?: boolean
+        },
+        search_type?: query_then_fetch | dfs_query_then_fetch,
+        template?: {
+          explain?: boolean,
+          id?: string,
+          lang?: painless | expression | mustache | java | string,
+          params?: Record<string, {
+          }>,
+          profile?: boolean,
+          source?: string
+        },
+        rest_total_hits_as_int?: boolean
+      },
+      timeout?: string | -1 | 0
+    }
+  }[],
+  script?: {
+    lang?: string,
+    params?: Record<string, {
+    }>,
+    source?: any,
+    id?: string
+  },
+  search?: {
+    request: {
+      body?: any,
+      indices?: string | string[],
+      indices_options?: {
+        allow_no_indices?: boolean,
+        expand_wildcards?: all | open | closed | hidden | none | (all | open | closed | hidden | none)[],
+        ignore_unavailable?: boolean,
+        ignore_throttled?: boolean
+      },
+      search_type?: query_then_fetch | dfs_query_then_fetch,
+      template?: {
+        explain?: boolean,
+        id?: string,
+        lang?: painless | expression | mustache | java | string,
+        params?: Record<string, {
+        }>,
+        profile?: boolean,
+        source?: string
+      },
+      rest_total_hits_as_int?: boolean
+    },
+    timeout?: string | -1 | 0
+  }
+}
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  schedule?: {
+    timezone?: string,
+    cron?: string,
+    daily?: {
+      at: (string | {
+        hour: number[],
+        minute: number[]
+      })[]
+    },
+    hourly?: {
+      minute: number[]
+    },
+    interval?: string | -1 | 0,
+    monthly?: {
+      at: string[],
+      on: number[]
+    } | {
+      at: string[],
+      on: number[]
+    }[],
+    weekly?: {
+      at: string[],
+      on: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[]
+    } | {
+      at: string[],
+      on: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[]
+    }[],
+    yearly?: {
+      at: string[],
+      int: (january | february | march | april | may | june | july | august | september | october | november | december)[],
+      on: number[]
+    } | {
+      at: string[],
+      int: (january | february | march | april | may | june | july | august | september | october | november | december)[],
+      on: number[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `boolean \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `_primary_term` | `number \| null` | No | — |
+| `_seq_no` | `number \| null` | No | — |
+| `_version` | `number \| null` | No | — |
+
+
+
+---
+

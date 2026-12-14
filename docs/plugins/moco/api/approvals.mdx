@@ -1,0 +1,574 @@
+---
+title: "Moco API: Approvals"
+sidebarTitle: "Approvals"
+description: "Moco API reference for Approvals: 6 `moco.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moco API reference](/plugins/moco/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`approvals.approve`
+
+Approve approval: approves a pending approval
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.approvals.approve({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Approval ID. |
+| `status` | `string \| null` | No | Current approval status. |
+| `target_type` | `string \| null` | No | The type of the approval target. |
+| `created_at` | `string \| null` | No | Creation timestamp in UTC. |
+| `updated_at` | `string \| null` | No | Last update timestamp in UTC. |
+| `decided_at` | `string \| null \| null` | No | Timestamp when the approval decision was made. |
+| `note` | `string \| null \| null` | No | Note attached to the approval request. |
+| `deny_note` | `string \| null \| null` | No | Note attached when denying the approval. |
+| `creator` | `object \| null` | No | Creator of this approval request. |
+| `approver` | `object \| null` | No | First assigned user for approval. |
+| `approver2` | `object \| null` | No | Second assigned user for approval (optional). |
+| `processed_by` | `object \| null` | No | User who approved or denied the approval request. |
+| `target` | `object \| null` | No | The invoice or purchase this approval belongs to. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver2 full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="processed_by full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  date?: string | null,
+  net_total?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`approvals.create`
+
+Create approval
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.approvals.create({ target_type: 'invoice', target_id: 1, approver_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_type` | `invoice \| purchase` | Yes | The type of the approval target. |
+| `target_id` | `number` | Yes | ID of the invoice or purchase to approve. |
+| `approver_id` | `number` | Yes | ID of the first user assigned to approve. |
+| `approver2_id` | `number \| null` | No | ID of an optional second approver. |
+| `note` | `string \| null` | No | Optional note attached to the approval request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Approval ID. |
+| `status` | `string \| null` | No | Current approval status. |
+| `target_type` | `string \| null` | No | The type of the approval target. |
+| `created_at` | `string \| null` | No | Creation timestamp in UTC. |
+| `updated_at` | `string \| null` | No | Last update timestamp in UTC. |
+| `decided_at` | `string \| null \| null` | No | Timestamp when the approval decision was made. |
+| `note` | `string \| null \| null` | No | Note attached to the approval request. |
+| `deny_note` | `string \| null \| null` | No | Note attached when denying the approval. |
+| `creator` | `object \| null` | No | Creator of this approval request. |
+| `approver` | `object \| null` | No | First assigned user for approval. |
+| `approver2` | `object \| null` | No | Second assigned user for approval (optional). |
+| `processed_by` | `object \| null` | No | User who approved or denied the approval request. |
+| `target` | `object \| null` | No | The invoice or purchase this approval belongs to. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver2 full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="processed_by full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  date?: string | null,
+  net_total?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`approvals.delete`
+
+Delete approval
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moco.api.approvals.delete({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  target_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  decided_at?: string | null | null,
+  note?: string | null | null,
+  deny_note?: string | null | null,
+  creator?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null,
+  approver?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null,
+  approver2?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  processed_by?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  target?: {
+    id?: number | null,
+    title?: string | null,
+    date?: string | null,
+    net_total?: number | null,
+    currency?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deny
+
+`approvals.deny`
+
+Deny approval: denies a pending approval
+
+**Risk:** `write`
+
+```ts
+await corsair.moco.api.approvals.deny({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+| `note` | `string` | No | Reason for denial. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Approval ID. |
+| `status` | `string \| null` | No | Current approval status. |
+| `target_type` | `string \| null` | No | The type of the approval target. |
+| `created_at` | `string \| null` | No | Creation timestamp in UTC. |
+| `updated_at` | `string \| null` | No | Last update timestamp in UTC. |
+| `decided_at` | `string \| null \| null` | No | Timestamp when the approval decision was made. |
+| `note` | `string \| null \| null` | No | Note attached to the approval request. |
+| `deny_note` | `string \| null \| null` | No | Note attached when denying the approval. |
+| `creator` | `object \| null` | No | Creator of this approval request. |
+| `approver` | `object \| null` | No | First assigned user for approval. |
+| `approver2` | `object \| null` | No | Second assigned user for approval (optional). |
+| `processed_by` | `object \| null` | No | User who approved or denied the approval request. |
+| `target` | `object \| null` | No | The invoice or purchase this approval belongs to. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver2 full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="processed_by full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  date?: string | null,
+  net_total?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`approvals.get`
+
+Get approval
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.approvals.get({ id: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Resource ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Approval ID. |
+| `status` | `string \| null` | No | Current approval status. |
+| `target_type` | `string \| null` | No | The type of the approval target. |
+| `created_at` | `string \| null` | No | Creation timestamp in UTC. |
+| `updated_at` | `string \| null` | No | Last update timestamp in UTC. |
+| `decided_at` | `string \| null \| null` | No | Timestamp when the approval decision was made. |
+| `note` | `string \| null \| null` | No | Note attached to the approval request. |
+| `deny_note` | `string \| null \| null` | No | Note attached when denying the approval. |
+| `creator` | `object \| null` | No | Creator of this approval request. |
+| `approver` | `object \| null` | No | First assigned user for approval. |
+| `approver2` | `object \| null` | No | Second assigned user for approval (optional). |
+| `processed_by` | `object \| null` | No | User who approved or denied the approval request. |
+| `target` | `object \| null` | No | The invoice or purchase this approval belongs to. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver2 full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="processed_by full type">
+
+```text
+{
+  id?: number | null,
+  firstname?: string | null,
+  lastname?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  date?: string | null,
+  net_total?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`approvals.list`
+
+List approvals, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.moco.api.approvals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, starting at 1. |
+| `per_page` | `number` | No | Page size. |
+| `ids` | `number \| string` | No | Comma-separated IDs. |
+| `updated_after` | `string` | No | ISO 8601 UTC timestamp (e.g. `2026-01-31T14:30:00Z`). Returns entities created or updated after this timestamp and is intended for incremental synchronization. Combine with delete webhooks for full synchronization. |
+| `type` | `invoice \| purchase` | No | Filter by approval target type. |
+| `approver_user_id` | `number` | No | Filter by approver user ID. |
+| `creator_user_id` | `number` | No | Filter by creator user ID. |
+| `approval_status` | `pending \| approved \| denied` | No | Filter by approval status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page, default 100), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  target_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  decided_at?: string | null | null,
+  note?: string | null | null,
+  deny_note?: string | null | null,
+  creator?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null,
+  approver?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null,
+  approver2?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  processed_by?: {
+    id?: number | null,
+    firstname?: string | null,
+    lastname?: string | null
+  } | null | null,
+  target?: {
+    id?: number | null,
+    title?: string | null,
+    date?: string | null,
+    net_total?: number | null,
+    currency?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

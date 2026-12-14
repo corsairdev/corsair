@@ -1,0 +1,246 @@
+---
+title: "Rippling API: Departments"
+sidebarTitle: "Departments"
+description: "Rippling API reference for Departments: 4 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`departments.create`
+
+Create a new department. Rippling scope: departments.read-write.
+
+**Risk:** `write`
+
+```ts
+await corsair.rippling.api.departments.create({ name: 'Platform Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the department. |
+| `parent_id` | `string \| null` | No | The parent department. |
+| `reference_code` | `string \| null` | No | Reference code of the department. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `name` | `string \| null \| null` | No | The name of the department. |
+| `parent_id` | `string \| null \| null` | No | The parent department. |
+| `parent` | `any \| null \| null` | No | The parent department. Expandable field |
+| `reference_code` | `string \| null \| null` | No | Reference code of the department. |
+| `department_hierarchy_id` | `string[] \| null \| null` | No | The identifier of departments in the department hierarchy ordered from parent department to child department. |
+| `department_hierarchy` | `any[] \| null \| null` | No | List of departments in the department hierarchy. Refer department_hierarchy_ids for department hierarchy order. Expandable field |
+| `has_pending_change` | `boolean \| null \| null` | No | If true, updates are temporarily blocked by a pending update or archive for this department or by a company-wide department operation, even if this department has no pending change of its own. Retrieve the department again to check whether the lock has cleared before retrying. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`departments.get`
+
+Retrieve a specific department. Rippling scope: departments.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.departments.get({ id: '65266c629e926d05539388ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+| `expand` | `(parent \| parent.parent \| parent.department_hierarchy \| department_hierarchy \| department_hierarchy.parent \| department_hierarchy.department_hierarchy)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `name` | `string \| null \| null` | No | The name of the department. |
+| `parent_id` | `string \| null \| null` | No | The parent department. |
+| `parent` | `any \| null \| null` | No | The parent department. Expandable field |
+| `reference_code` | `string \| null \| null` | No | Reference code of the department. |
+| `department_hierarchy_id` | `string[] \| null \| null` | No | The identifier of departments in the department hierarchy ordered from parent department to child department. |
+| `department_hierarchy` | `any[] \| null \| null` | No | List of departments in the department hierarchy. Refer department_hierarchy_ids for department hierarchy order. Expandable field |
+| `has_pending_change` | `boolean \| null \| null` | No | If true, updates are temporarily blocked by a pending update or archive for this department or by a company-wide department operation, even if this department has no pending change of its own. Retrieve the department again to check whether the lock has cleared before retrying. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`departments.list`
+
+A list of departments. Rippling scope: departments.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.departments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `(parent \| parent.parent \| parent.department_hierarchy \| department_hierarchy \| department_hierarchy.parent \| department_hierarchy.department_hierarchy)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  parent_id?: string | null | null,
+  parent?: any | null | null,
+  reference_code?: string | null | null,
+  department_hierarchy_id?: string[] | null | null,
+  department_hierarchy?: any[] | null | null,
+  has_pending_change?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`departments.update`
+
+Update a specific department. Updates are rejected while that department has a prior update or archive pending approval, being applied, or blocked, or when a company-wide department operation temporarily locks edits. Retrieve the department and check that has_pending_change is false before retrying. Rippling scope: departments.read-write.
+
+**Risk:** `write`
+
+```ts
+await corsair.rippling.api.departments.update({ id: '65266c629e926d05539388ab', name: 'Platform Engineering' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to patch |
+| `name` | `string` | No | The name of the department. |
+| `parent_id` | `string \| null` | No | The parent department. |
+| `reference_code` | `string \| null` | No | Reference code of the department. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `name` | `string \| null \| null` | No | The name of the department. |
+| `parent_id` | `string \| null \| null` | No | The parent department. |
+| `parent` | `any \| null \| null` | No | The parent department. Expandable field |
+| `reference_code` | `string \| null \| null` | No | Reference code of the department. |
+| `department_hierarchy_id` | `string[] \| null \| null` | No | The identifier of departments in the department hierarchy ordered from parent department to child department. |
+| `department_hierarchy` | `any[] \| null \| null` | No | List of departments in the department hierarchy. Refer department_hierarchy_ids for department hierarchy order. Expandable field |
+| `has_pending_change` | `boolean \| null \| null` | No | If true, updates are temporarily blocked by a pending update or archive for this department or by a company-wide department operation, even if this department has no pending change of its own. Retrieve the department again to check whether the lock has cleared before retrying. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

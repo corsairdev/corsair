@@ -1,0 +1,274 @@
+---
+title: "HeyReach API: Conversations"
+sidebarTitle: "Conversations"
+description: "HeyReach API reference for Conversations: 3 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`conversations.get`
+
+Get a LinkedIn conversation with its messages by Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.conversations.get({ accountId: 123, conversationId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | (Required) |
+| `conversationId` | `string \| number` | Yes | (Required) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `read` | `string \| null` | No | — |
+| `groupChat` | `string \| null` | No | — |
+| `blockedByMe` | `string \| null` | No | — |
+| `blockedByParticipant` | `string \| null` | No | — |
+| `lastMessageAt` | `string \| null` | No | — |
+| `lastMessageText` | `string \| null` | No | — |
+| `lastMessageSender` | `any \| null \| null` | No | Any type |
+| `totalMessages` | `string \| null` | No | — |
+| `linkedInAccountId` | `string \| null` | No | — |
+| `correspondentProfile` | `object \| null` | No | — |
+| `linkedInAccount` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="correspondentProfile full type">
+
+```text
+{
+  profileUrl?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  headline?: string | null,
+  imageUrl?: string | null,
+  location?: string | null,
+  companyName?: string | null,
+  companyUrl?: string | null,
+  position?: string | null,
+  about?: string | null,
+  connections?: string | null,
+  followers?: string | null,
+  tags?: string[] | null,
+  emailAddress?: string | null,
+  customFields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linkedInAccount full type">
+
+```text
+{
+  id?: string | null,
+  emailAddress?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  authIsValid?: string | null,
+  isValidNavigator?: string | null,
+  isValidRecruiter?: string | null,
+  profileUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  createdAt?: string | null,
+  body?: string | null,
+  subject?: string | null,
+  postLink?: string | null,
+  isInMail?: string | null,
+  sender?: any | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+Get a cursor-paginated collection of LinkedIn conversations. Up to 100 items per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.conversations.list({
+	limit: 25,
+	from: 'agent@northwind.test',
+	to: 'jane.doe@northwind.test',
+	filters: {
+		linkedInAccountIds: [123],
+		campaignIds: [123],
+		searchString: 'Northwind',
+		tags: ['Customer kickoff'],
+		latestAutoTagNames: ['Customer kickoff'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | — |
+| `cursor` | `any \| null` | No | Any type |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `filters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  linkedInAccountIds: any[],
+  campaignIds: any[],
+  searchString: string,
+  leadLinkedInId?: any | null,
+  leadProfileUrl?: any | null,
+  tags: any[],
+  latestAutoTagNames: any[],
+  seen?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `hasNextPage` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  read?: boolean | null,
+  groupChat?: boolean | null,
+  blockedByMe?: boolean | null,
+  blockedByParticipant?: boolean | null,
+  lastMessageAt?: string | null,
+  lastMessageText?: string | null,
+  lastMessageType?: string | null,
+  lastMessageSender?: string | null,
+  totalMessages?: number | null,
+  campaignId?: number | null,
+  linkedInAccountId?: number | null,
+  correspondentProfile?: {
+    id?: string | null,
+    linkedin_id?: string | null,
+    profileUrl?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    headline?: string | null,
+    imageUrl?: string | null,
+    location?: string | null,
+    companyName?: string | null,
+    companyUrl?: string | null,
+    position?: string | null,
+    about?: string | null,
+    connections?: number | null,
+    followers?: number | null,
+    tags?: string[] | null,
+    autoTags?: {
+      name?: string | null,
+      campaignId?: number | null,
+      campaignName?: string | null,
+      linkedInAccountId?: string | null,
+      linkedInAccountFullName?: string | null,
+      creationTime?: string | null
+    }[] | null
+  } | null,
+  linkedInAccount?: {
+    id?: number | null,
+    emailAddress?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    authIsValid?: boolean | null,
+    isValidNavigator?: boolean | null,
+    isValidRecruiter?: boolean | null,
+    profileUrl?: string | null
+  } | null,
+  messages?: {
+    createdAt?: string | null,
+    body?: string | null,
+    subject?: string | null,
+    postLink?: string | null,
+    isInMail?: boolean | null,
+    sender?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSeen
+
+`conversations.setSeen`
+
+Mark a given conversation as seen or unseen based on the seen parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.conversations.setSeen({ conversationId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', linkedInAccountId: 1, seen: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `linkedInAccountId` | `number` | Yes | — |
+| `seen` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+

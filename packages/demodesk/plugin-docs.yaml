@@ -1,0 +1,103 @@
+displayName: "Demodesk"
+description: "Read Demodesk recordings and manage meeting and coaching settings."
+category: calendar
+docsUrl: https://demodesk.com/api/docs/index.html
+recommendedAuth: api_key
+overviewNote: |
+  Generate an API key in Settings > Integrations > Connections. The API key inherits the creator's permissions. Enterprise plans include REST API access.
+
+  For a self-hosted webhook, configure Demodesk to send an `X-Demodesk-Webhook-Token` custom header. Store its value as `webhook_token`. Set a distinct `routing_id` in the callback query, store it as `webhook_routing_id`, and link it to the tenant. For the default tenant, you can also set `webhookToken` and `routingId`. Hub delivery needs a Demodesk verifier.
+
+  Successful `after` hooks receive the verified event name, resource identifiers, and timing metadata. For recording events, use `data.attributes.token` as the recording identifier for authenticated API lookups such as `recordings.get`. The verified data omits temporary download URLs and customer content. The `before` hook receives the raw request before the plugin verifies and filters it.
+
+  Get recording and clip metadata before downloading. The download operations fetch temporary media server-side and return files.
+examples:
+  read:
+    path: recordings.list
+    title: List recordings
+    args: {"filter": {"status_eq": "ready", "postprocessing_status_eq": "done", "created_at_gteq": "2026-03-04T00:00:00Z"}, "limit": 20}
+  write:
+    path: groups.create
+    title: Create a group
+    args: {"body": {"name": "Sales DACH", "visibility": "restricted"}}
+exampleWebhook:
+  path: events.meetingStarted
+apiExamples:
+  users.me:
+    args: {}
+  users.list:
+    args: {"limit": 20}
+  seats.getMine:
+    args: {}
+  seats.getForUser:
+    args: {"userId": "12345"}
+  users.lookup:
+    args: {"email": "max@example.com"}
+  userSettings.getMine:
+    args: {}
+  userSettings.updateMine:
+    args: {"body": {"locale": "en"}}
+  userSettings.get:
+    args: {"userId": "12345"}
+  userSettings.update:
+    args: {"userId": "12345", "body": {"recordExternalMeetings": true}}
+  companySettings.get:
+    args: {}
+  companySettings.update:
+    args: {"body": {"customVocabulary": ["Demodesk"]}}
+  groups.list:
+    args: {"limit": 20}
+  groups.create:
+    args: {"body": {"name": "Sales DACH", "visibility": "restricted"}}
+  groups.get:
+    args: {"groupId": "456"}
+  groups.update:
+    args: {"groupId": "456", "body": {"name": "Sales DACH"}}
+  groups.delete:
+    args: {"groupId": "456"}
+  groups.addMember:
+    args: {"groupId": "456", "userId": "12345"}
+  groups.removeMember:
+    args: {"groupId": "456", "userId": "12345"}
+  groups.updateRecordingSettings:
+    args: {"groupId": "456", "body": {"recordExternalMeetings": true, "dryRun": true}}
+  feedback.create:
+    args: {"body": {"kind": "problem", "body": "The recording is missing from the list."}}
+  meetings.list:
+    args: {"filter": {"start_date_gteq": "2026-10-01T00:00:00Z", "start_date_lt": "2026-11-01T00:00:00Z"}, "limit": 20}
+  recordings.list:
+    args: {"filter": {"status_eq": "ready", "postprocessing_status_eq": "done", "created_at_gteq": "2026-03-04T00:00:00Z"}, "limit": 20}
+  recordings.get:
+    args: {"token": "d0584dc4e31be4a0"}
+  recordings.delete:
+    args: {"token": "d0584dc4e31be4a0"}
+  transcripts.get:
+    args: {"token": "d0584dc4e31be4a0"}
+  transcripts.getMany:
+    args: {"body": {"recordingTokens": ["d0584dc4e31be4a0"], "format": "json"}}
+  summaries.list:
+    args: {"token": "d0584dc4e31be4a0"}
+  scorecards.list:
+    args: {"token": "d0584dc4e31be4a0"}
+  clips.list:
+    args: {"token": "d0584dc4e31be4a0"}
+  clips.create:
+    args: {"token": "d0584dc4e31be4a0", "body": {"startSeconds": 12.0, "endSeconds": 35.0, "title": "Opening questions"}}
+  clips.get:
+    args: {"clipId": "789"}
+  clips.update:
+    args: {"clipId": "789", "body": {"title": "Opening questions"}}
+  clips.delete:
+    args: {"clipId": "789"}
+  clips.render:
+    args: {"clipId": "789"}
+  clips.share:
+    args: {"clipId": "789"}
+  clips.stopSharing:
+    args: {"clipId": "789"}
+  recordings.download:
+    args: {"token": "d0584dc4e31be4a0"}
+  clips.download:
+    args: {"clipId": "101"}
+  clips.getShareLink:
+    args: {"clipId": "123"}

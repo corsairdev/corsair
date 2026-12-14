@@ -1,0 +1,586 @@
+---
+title: "Fullstory API: Users"
+sidebarTitle: "Users"
+description: "Fullstory API reference for Users: 11 `fullstory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fullstory API reference](/plugins/fullstory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBatchUserImportJob
+
+`users.createBatchUserImportJob`
+
+Create Batch Import (POST /v2/users/batch).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.users.createBatchUserImportJob({
+	requests: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional header for making the request idempotent |
+| `requests` | `object[]` | Yes | The list of users and their information that should be imported in this batch request |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  id?: string,
+  uid?: string,
+  display_name?: string,
+  email?: string,
+  properties?: {
+  },
+  schema?: {
+    properties?: {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | Information about the job that was initiated to import the list of users submitted |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created?: string | null,
+  finished?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUserStream
+
+`users.createUserStream`
+
+Create Stream Import.
+
+**Risk:** `write`
+
+```ts
+await corsair.fullstory.api.users.createUserStream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional header for making the request idempotent |
+| `uid` | `string` | No | The application-specific ID you've given to the user |
+| `display_name` | `string` | No | The nice-looking name for this user |
+| `email` | `string` | No | The email address associated with this user |
+| `properties` | `object` | No | Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores ("_"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected. |
+| `schema` | `object` | No | Optional schema declaration, to define the structure of the data and override Fullstory's default type inference. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  properties?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for this asynchronous operation that can be used to query for status of this operation. |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete User (DELETE /v2/users/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fullstory.api.users.delete({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fullstory-generated id for the user - not required if `uid` is passed as a query parameter (the Fullstory-generated id differs from the customer-provided uid). |
+| `uid` | `string` | No | The customer-provided id for a user - required if the `id` parameter isn't included in the URL path |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`users.get`
+
+Get User (GET /v2/users/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.users.get({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fullstory assigned user ID |
+| `include_schema` | `boolean` | No | Whether to include the schema in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Fullstory assigned user ID |
+| `uid` | `string \| null` | No | The application-specific ID you've given to the user |
+| `display_name` | `string \| null` | No | The nice-looking name for this user |
+| `email` | `string \| null` | No | The email address associated with this user |
+| `is_being_deleted` | `boolean \| null` | No | Indicates whether or not this user is in the process of being removed |
+| `properties` | `object \| null` | No | Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores ("_"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected. |
+| `schema` | `object \| null` | No | A mapping from fields to their types, whether inferred automatically or declared in the request. |
+| `type_conflicts` | `object \| null` | No | Any fields that are associated with multiple types. |
+| `app_url` | `string \| null` | No | A link to the Fullstory app segments page, focused on this user. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  properties?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type_conflicts full type">
+
+```text
+{
+  properties?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatchUserImportErrors
+
+`users.getBatchUserImportErrors`
+
+Get Batch Import Errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.users.getBatchUserImportErrors({ job_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | ID that can be used to check the status and retrieve results for the batch import |
+| `page_token` | `string` | No | The token that can be used in a request to fetch the next page of results |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    message?: string | null,
+    code?: string | null,
+    user?: {
+      id?: string | null,
+      uid?: string | null,
+      display_name?: string | null,
+      email?: string | null,
+      properties?: {
+      } | null,
+      schema?: {
+        properties?: {
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  total_records?: string | null,
+  next_page_token?: string | null
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBatchUserImports
+
+`users.getBatchUserImports`
+
+Get Batch Imported Users.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.users.getBatchUserImports({ job_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | ID that can be used to check the status and retrieve results for the batch import |
+| `page_token` | `string` | No | The token that can be used in a request to fetch the next page of results |
+| `include_schema` | `boolean` | No | Whether to include schemas in the response. |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    uid?: string | null,
+    display_name?: string | null,
+    email?: string | null,
+    properties?: {
+    } | null,
+    schema?: {
+      properties?: {
+      } | null
+    } | null,
+    type_conflicts?: {
+      properties?: {
+      } | null
+    } | null
+  }[] | null,
+  total_records?: string | null,
+  next_page_token?: string | null
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBatchUserImportStatus
+
+`users.getBatchUserImportStatus`
+
+Get Batch Import Job Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.users.getBatchUserImportStatus({ job_id: '82d52367-770d-4101-bbb7-e168d216704e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | ID that can be used to check the status and retrieve results for the batch import |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imports` | `number \| null` | No | The stats on the number of items imported successfully |
+| `errors` | `number \| null` | No | Only included for failed imports. The stats on the number of items that failed to be imported |
+| `job` | `object \| null` | No | Information about the current state of the job |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created?: string | null,
+  finished?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCreateUserStreamStatus
+
+`users.getCreateUserStreamStatus`
+
+Get Stream Import Request Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.users.getCreateUserStreamStatus({ request_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | The request ID for this asynchronous operation that can be used to query for status of this operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Fullstory assigned user ID |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List Users (GET /v2/users).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | No | The application-specific ID you've given to a user |
+| `email` | `string` | No | The email address associated with a user |
+| `display_name` | `string` | No | The nice-looking name for a user |
+| `is_identified` | `boolean` | No | Whether or not a user is anonymous or identified |
+| `page_token` | `string` | No | The token indicating the page of users to fetch. The same filter criteria should be supplied. This value should not be specified when requesting the first page of users. |
+| `include_schema` | `boolean` | No | Whether to include schemas in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The list of users that match the input filter criteria |
+| `total_records` | `string \| null` | No | The total number of users that matched the filter criteria |
+| `next_page_token` | `string \| null` | No | The token that can be used in a subsequent request with the same filter criteria to fetch the next page of users |
+| `app_url` | `string \| null` | No | A link to an anonymous segment in the Fullstory app containing these users. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  uid?: string | null,
+  display_name?: string | null,
+  email?: string | null,
+  is_being_deleted?: boolean | null,
+  properties?: {
+  } | null,
+  schema?: {
+    properties?: {
+    } | null
+  } | null,
+  type_conflicts?: {
+    properties?: {
+    } | null
+  } | null,
+  app_url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update User (POST /v2/users/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.fullstory.api.users.update({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Fullstory assigned user ID |
+| `uid` | `string` | No | The application-specific ID you've given to the user |
+| `display_name` | `string` | No | The nice-looking name for this user |
+| `email` | `string` | No | The email address associated with this user |
+| `properties` | `object` | No | Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores ("_"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected. |
+| `schema` | `object` | No | Optional schema declaration, to define the structure of the data and override Fullstory's default type inference. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  properties?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Fullstory assigned user ID |
+
+
+
+---
+
+## upsert
+
+`users.upsert`
+
+Create User (POST /v2/users).
+
+**Risk:** `write`
+
+```ts
+await corsair.fullstory.api.users.upsert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional header for making the request idempotent |
+| `uid` | `string` | No | The application-specific ID you've given to the user |
+| `display_name` | `string` | No | The nice-looking name for this user |
+| `email` | `string` | No | The email address associated with this user |
+| `properties` | `object` | No | Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores ("_"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected. |
+| `schema` | `object` | No | Optional schema declaration, to define the structure of the data and override Fullstory's default type inference. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  properties?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Fullstory assigned user ID |
+
+
+
+---
+

@@ -1,0 +1,269 @@
+---
+title: "IPdata.co API reference"
+sidebarTitle: "API"
+description: "API reference for the IPdata.co plugin in Corsair: every `ipdataco.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Asn
+
+### lookup
+
+`asn.lookup`
+
+Look up documented advanced network data for an autonomous system
+
+**Risk:** `read`
+
+```ts
+await corsair.ipdataco.api.asn.lookup({ asn: 'AS15169' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asn` | `string` | Yes | — |
+| `region` | `global \| eu` | No | — |
+
+Requires an uppercase `AS` prefix followed by digits. It returns the advanced ASN fields documented by IPdata.co and supports the same global/EU region selection.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | — |
+| `usage` | `string` | No | — |
+| `name` | `string` | No | — |
+| `ipv4_prefixes` | `string[]` | No | — |
+| `ipv6_prefixes` | `string[]` | No | — |
+| `num_ips` | `string \| number` | No | — |
+| `registry` | `string` | No | — |
+| `country` | `string` | No | — |
+| `date` | `string` | No | — |
+| `status` | `string` | No | — |
+| `upstream` | `number[]` | No | — |
+| `downstream` | `number[]` | No | — |
+| `peers` | `number[]` | No | — |
+
+
+
+---
+
+## Free
+
+### lookup
+
+`free.lookup`
+
+Look up IP location and network data on IPdata.co’s keyless free tier
+
+**Risk:** `read`
+
+```ts
+await corsair.ipdataco.api.free.lookup({ ip: '8.8.8.8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | No | — |
+
+Accepts an optional IP address; omitting it asks IPdata.co to look up the caller's address. It has no authentication and uses the separate `ipdata.free` response contract.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `country` | `string` | Yes | — |
+| `asn` | `string` | Yes | — |
+| `org` | `string` | Yes | — |
+| `city` | `string` | No | — |
+| `region` | `string` | No | — |
+| `latitude` | `number` | No | — |
+| `longitude` | `number` | No | — |
+| `postal` | `string` | No | — |
+| `timezone` | `string` | No | — |
+
+
+
+---
+
+## Ip
+
+### lookup
+
+`ip.lookup`
+
+Look up documented geolocation and network data for an IP address
+
+**Risk:** `read`
+
+```ts
+await corsair.ipdataco.api.ip.lookup({ ip: '8.8.8.8', fields: 'ip,city,country_code,asn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+| `region` | `global \| eu` | No | — |
+
+Requires an IP address. `fields` is an optional comma-separated list from IPdata.co's documented response field names; the response is an object containing the selected subset. Choose `region: 'eu'` to route through the documented EU endpoint.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | No | — |
+| `is_eu` | `boolean` | No | — |
+| `is_anycast` | `boolean` | No | — |
+| `is_satellite` | `boolean` | No | — |
+| `is_leased` | `boolean` | No | — |
+| `count` | `number \| string` | No | — |
+| `city` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `region_code` | `string \| null` | No | — |
+| `region_type` | `string` | No | — |
+| `country_name` | `string` | No | — |
+| `country_code` | `string` | No | — |
+| `continent_name` | `string` | No | — |
+| `continent_code` | `string` | No | — |
+| `latitude` | `number` | No | — |
+| `longitude` | `number` | No | — |
+| `postal` | `string \| null` | No | — |
+| `calling_code` | `string` | No | — |
+| `flag` | `string` | No | — |
+| `emoji_flag` | `string` | No | — |
+| `emoji_unicode` | `string` | No | — |
+| `asn` | `object` | No | — |
+| `company` | `object` | No | — |
+| `carrier` | `object \| null` | No | — |
+| `languages` | `object[]` | No | — |
+| `currency` | `object` | No | — |
+| `time_zone` | `object` | No | — |
+| `threat` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="asn full type">
+
+```text
+{
+  asn: string,
+  name: string,
+  domain: string,
+  route: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name: string,
+  domain: string,
+  network: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="carrier full type">
+
+```text
+{
+  name: string,
+  mcc: string,
+  mnc: string
+} | null
+```
+</Accordion>
+
+<Accordion title="languages full type">
+
+```text
+{
+  name: string,
+  native: string,
+  code?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  name: string,
+  code: string,
+  symbol: string,
+  native: string,
+  plural: string
+}
+```
+</Accordion>
+
+<Accordion title="time_zone full type">
+
+```text
+{
+  name: string,
+  abbr: string,
+  offset: string,
+  is_dst: boolean,
+  current_time: string
+}
+```
+</Accordion>
+
+<Accordion title="threat full type">
+
+```text
+{
+  is_tor?: boolean,
+  is_vpn?: boolean,
+  is_icloud_relay?: boolean,
+  is_proxy?: boolean,
+  is_datacenter?: boolean,
+  is_anonymous?: boolean,
+  is_known_attacker?: boolean,
+  is_known_abuser?: boolean,
+  is_threat?: boolean,
+  is_bogon?: boolean,
+  blocklists?: {
+    name: string,
+    site: string,
+    type: string,
+    first_seen?: string,
+    last_seen?: string,
+    days_seen?: number
+  }[],
+  scores?: {
+    vpn_score?: number,
+    proxy_score?: number,
+    threat_score?: number,
+    trust_score?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

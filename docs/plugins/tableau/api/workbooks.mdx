@@ -1,0 +1,684 @@
+---
+title: "Tableau API: Workbooks"
+sidebarTitle: "Workbooks"
+description: "Tableau API reference for Workbooks: 12 `tableau.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tableau API reference](/plugins/tableau/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connections.list
+
+`workbooks.connections.list`
+
+List workbook data connections.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.workbooks.connections.list({ workbookId: '1a1b1c1d-2e2f-2a2b-3c3d-3e3f4a4b4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  connection?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workbooks.delete`
+
+Delete a workbook and its associated views.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.workbooks.delete({ workbookId: '1a1b1c1d-2e2f-2a2b-3c3d-3e3f4a4b4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tableau accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`workbooks.download`
+
+Download a workbook and optionally its extracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.workbooks.download({ workbookId: '1a1b1c1d-2e2f-2a2b-3c3d-3e3f4a4b4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | — |
+| `includeExtract` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadPdf
+
+`workbooks.downloadPdf`
+
+Download the workbook as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.workbooks.downloadPdf({ workbookId: '1a1b1c1d-2e2f-2a2b-3c3d-3e3f4a4b4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `orientation` | `string` | No | — |
+| `maxAge` | `number` | No | — |
+| `viewFilters` | `Record<string, string>` | No | View field names and values to send as vf_ query parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadPowerPoint
+
+`workbooks.downloadPowerPoint`
+
+Download the workbook as a PowerPoint presentation.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.workbooks.downloadPowerPoint({ workbookId: '1a1b1c1d-2e2f-2a2b-3c3d-3e3f4a4b4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | — |
+| `maxAge` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`workbooks.get`
+
+Get information about a workbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.workbooks.get({ workbookId: '1a1b1c1d-2e2f-2a2b-3c3d-3e3f4a4b4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workbook full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workbooks.list`
+
+List workbooks on the signed-in site.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.workbooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbooks` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workbooks full type">
+
+```text
+{
+  workbook?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNumber?: number | string | null,
+  pageSize?: number | string | null,
+  totalAvailable?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForUser
+
+`workbooks.listForUser`
+
+List workbooks available to a site user.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.workbooks.listForUser({ userId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbooks` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workbooks full type">
+
+```text
+{
+  workbook?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNumber?: number | string | null,
+  pageSize?: number | string | null,
+  totalAvailable?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`workbooks.publish`
+
+Publish a workbook file to a site project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.workbooks.publish({
+	workbook: {
+		name: 'Superstore',
+		project: { id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' },
+	},
+	file: { base64: 'VGFibGVhdSB0ZXN0', filename: 'Superstore.twbx', contentType: 'application/octet-stream' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overwrite` | `boolean` | No | — |
+| `asJob` | `boolean` | No | — |
+| `skipConnectionCheck` | `boolean` | No | — |
+| `workbook` | `object` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="workbook full type">
+
+```text
+{
+  name: string,
+  project: {
+    id: string
+  },
+  showTabs?: boolean,
+  description?: string,
+  revisionNotes?: string
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbook` | `object \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workbook full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`workbooks.refresh`
+
+Queue a workbook extract refresh.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.workbooks.refresh({ workbookId: '1a1b1c1d-2e2f-2a2b-3c3d-3e3f4a4b4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revisions.list
+
+`workbooks.revisions.list`
+
+List saved workbook revisions.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.workbooks.revisions.list({ workbookId: '1a1b1c1d-2e2f-2a2b-3c3d-3e3f4a4b4c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revisions` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="revisions full type">
+
+```text
+{
+  revision?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNumber?: number | string | null,
+  pageSize?: number | string | null,
+  totalAvailable?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workbooks.update`
+
+Update workbook metadata, owner or project.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.workbooks.update({
+	workbookId: '1a1b1c1d-2e2f-2a2b-3c3d-3e3f4a4b4c4d',
+	workbook: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbookId` | `string` | Yes | — |
+| `workbook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="workbook full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  showTabs?: boolean,
+  project?: {
+    id: string
+  },
+  owner?: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workbook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workbook full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

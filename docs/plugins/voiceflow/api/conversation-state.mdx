@@ -1,0 +1,221 @@
+---
+title: "Voiceflow API: Conversation State"
+sidebarTitle: "Conversation State"
+description: "Voiceflow API reference for Conversation State: 4 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`conversationState.delete`
+
+Discards the stored state for one conversation, so the next turn on that `userID` begins from the start. The response carries only a confirmation message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.conversationState.delete({
+	userID: 'customer-4821',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	version: 'draft',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | The ID identifying this conversation. Any stable string you choose; the same value addresses the same conversation on every call. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `version` | `draft \| published` | Yes | Which version of the environment to read: the editable draft or the published one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`conversationState.get`
+
+Returns the stored state for one conversation - where it stands and what its variables hold - addressed by the same `userID` used to run it.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.conversationState.get({
+	userID: 'customer-4821',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	version: 'draft',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | The ID identifying this conversation. Any stable string you choose; the same value addresses the same conversation on every call. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `version` | `draft \| published` | Yes | Which version of the environment to read: the editable draft or the published one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  stack?: {
+    nodeID?: string | null | null,
+    diagramID?: string | null,
+    name?: string | null | null,
+    storage?: Record<string, any> | null,
+    variables?: Record<string, any> | null,
+    commands?: {
+      type?: string | null
+    }[] | null,
+    dynamicCommands?: Record<string, {
+      type?: string | null
+    }> | null
+  }[] | null,
+  storage?: Record<string, any> | null,
+  variables?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conversationState.update`
+
+Changes the stored state of a live conversation, which is how a caller seeds or corrects variables between turns without replaying the conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.conversationState.update({
+	userID: 'customer-4821',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	version: 'draft',
+	stack: [{
+		diagramID: '6745c1a9e3b0f2a1d4c8e902',
+		name: 'Order status',
+		storage: {},
+		variables: {},
+	}],
+	storage: {},
+	variables: { customer_tier: 'gold', order_id: '4821' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | The ID identifying this conversation. Any stable string you choose; the same value addresses the same conversation on every call. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `version` | `draft \| published` | Yes | Which version of the environment to read: the editable draft or the published one. |
+| `stack` | `object[]` | Yes | The execution stack for the conversation, from root to innermost frame. |
+| `storage` | `Record<string, any>` | Yes | Internal runtime storage persisted across turns of the session. |
+| `variables` | `Record<string, any>` | Yes | The current values of the agent variables for this session. |
+
+<AccordionGroup>
+<Accordion title="stack full type">
+
+```text
+{
+  nodeID?: string | null,
+  diagramID: string,
+  name: string | null,
+  storage: Record<string, any>,
+  variables: Record<string, any>,
+  commands?: {
+    type: string
+  }[],
+  dynamicCommands?: Record<string, {
+    type: string
+  }>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+
+## updateVariables
+
+`conversationState.updateVariables`
+
+Updates variables in the conversation state by merging with the properties in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.conversationState.updateVariables({
+	userID: 'customer-4821',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	version: 'draft',
+	variables: { customer_tier: 'gold', order_id: '4821' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | The ID identifying this conversation. Any stable string you choose; the same value addresses the same conversation on every call. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `version` | `draft \| published` | Yes | Which version of the environment to read: the editable draft or the published one. |
+| `variables` | `Record<string, any>` | Yes | Variable values to set on the conversation session, keyed by variable name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

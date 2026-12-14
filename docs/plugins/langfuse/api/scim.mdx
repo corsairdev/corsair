@@ -1,0 +1,1053 @@
+---
+title: "Langfuse API: Scim"
+sidebarTitle: "Scim"
+description: "Langfuse API reference for Scim: 15 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## groups.create
+
+`scim.groups.create`
+
+Create a group in the organization (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.scim.groups.create({ displayName: 'Checkout assistant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `displayName` | `string` | Yes | — |
+| `externalId` | `string \| null` | No | Identifier of the group in the identity provider. Unique within the organization. |
+| `members` | `object[] \| null` | No | Users to add to the group. Each user must be a member of the organization. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `members` | `object[] \| null` | No | Omitted when `excludedAttributes=members` is set |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  value?: string | null,
+  display?: string | null | null,
+  $ref?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  created?: string | null,
+  lastModified?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.delete
+
+`scim.groups.delete`
+
+Delete a group from the organization (requires organization-scoped API key).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.scim.groups.delete({ groupId: 'checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## groups.get
+
+`scim.groups.get`
+
+Get a specific group by ID (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.scim.groups.get({ groupId: 'checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `excludedAttributes` | `string \| null` | No | Comma-separated attributes to leave out of the response. Pass `members` to omit group members. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `members` | `object[] \| null` | No | Omitted when `excludedAttributes=members` is set |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  value?: string | null,
+  display?: string | null | null,
+  $ref?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  created?: string | null,
+  lastModified?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.list
+
+`scim.groups.list`
+
+List groups in the organization (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.scim.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Filter expression. Supported are `displayName eq "value"` and `externalId eq "value"`. |
+| `startIndex` | `number \| null` | No | 1-based index of the first result to return (default 1) |
+| `count` | `number \| null` | No | Maximum number of results to return (default and maximum 100) |
+| `excludedAttributes` | `string \| null` | No | Comma-separated attributes to leave out of the response. Pass `members` to omit group members. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `startIndex` | `number \| null` | No | — |
+| `itemsPerPage` | `number \| null` | No | — |
+| `Resources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  schemas?: string[] | null,
+  id?: string | null,
+  displayName?: string | null,
+  externalId?: string | null | null,
+  members?: {
+    value?: string | null,
+    display?: string | null | null,
+    $ref?: string | null,
+    type?: string | null
+  }[] | null | null,
+  meta?: {
+    resourceType?: string | null,
+    created?: string | null,
+    lastModified?: string | null,
+    location?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.replace
+
+`scim.groups.replace`
+
+Replace a group's display name, external ID and members (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.scim.groups.replace({ groupId: 'checkout', displayName: 'Checkout assistant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `excludedAttributes` | `string \| null` | No | Comma-separated attributes to leave out of the response. Pass `members` to omit group members. |
+| `schemas` | `string[] \| null` | No | — |
+| `displayName` | `string` | Yes | — |
+| `externalId` | `string \| null` | No | Identifier of the group in the identity provider. Unique within the organization. |
+| `members` | `object[] \| null` | No | Users to add to the group. Each user must be a member of the organization. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `members` | `object[] \| null` | No | Omitted when `excludedAttributes=members` is set |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  value?: string | null,
+  display?: string | null | null,
+  $ref?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  created?: string | null,
+  lastModified?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.update
+
+`scim.groups.update`
+
+Update a group with a SCIM PatchOp (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.scim.groups.update({
+	groupId: 'checkout',
+	schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'],
+	Operations: [{ op: 'replace', path: 'displayName', value: 'Checkout engineering' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+| `excludedAttributes` | `string \| null` | No | Comma-separated attributes to leave out of the response. Pass `members` to omit group members. |
+| `schemas` | `string[]` | Yes | Must include `urn:ietf:params:scim:api:messages:2.0:PatchOp` |
+| `Operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Operations full type">
+
+```text
+{
+  op: string,
+  path?: string | null,
+  value?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `externalId` | `string \| null \| null` | No | — |
+| `members` | `object[] \| null` | No | Omitted when `excludedAttributes=members` is set |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  value?: string | null,
+  display?: string | null | null,
+  $ref?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  created?: string | null,
+  lastModified?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resourceTypes.get
+
+`scim.resourceTypes.get`
+
+Get SCIM Resource Types (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.scim.resourceTypes.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `Resources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  schemas?: string[] | null | null,
+  id?: string | null,
+  name?: string | null,
+  endpoint?: string | null,
+  description?: string | null,
+  schema?: string | null,
+  schemaExtensions?: {
+    schema?: string | null,
+    required?: boolean | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schemas.get
+
+`scim.schemas.get`
+
+Get SCIM Schemas (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.scim.schemas.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `Resources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  attributes?: any[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serviceProviderConfig.get
+
+`scim.serviceProviderConfig.get`
+
+Get SCIM Service Provider Configuration (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.scim.serviceProviderConfig.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `documentationUri` | `string \| null` | No | — |
+| `patch` | `object \| null` | No | — |
+| `bulk` | `object \| null` | No | — |
+| `filter` | `object \| null` | No | — |
+| `changePassword` | `object \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `etag` | `object \| null` | No | — |
+| `authenticationSchemes` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+{
+  supported?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bulk full type">
+
+```text
+{
+  supported?: boolean | null,
+  maxOperations?: number | null,
+  maxPayloadSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  supported?: boolean | null,
+  maxResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changePassword full type">
+
+```text
+{
+  supported?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  supported?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="etag full type">
+
+```text
+{
+  supported?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authenticationSchemes full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  specUri?: string | null,
+  type?: string | null,
+  primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.create
+
+`scim.users.create`
+
+Create a new user in the organization (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.scim.users.create({
+	userName: 'analyst@checkout.test',
+	name: { formatted: 'Checkout Analyst' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userName` | `string` | Yes | User's email address (required) |
+| `name` | `object` | Yes | — |
+| `emails` | `object[] \| null` | No | User's email addresses |
+| `active` | `boolean \| null` | No | Whether the user is active |
+| `password` | `string \| null` | No | Ignored. Accepted only for compatibility with identity providers that always send a password on user creation (Okta sends a placeholder value even when password sync is disabled). No credential is created for the user; provisioned users authenticate via SSO or set a password themselves through the password reset flow. |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  formatted?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  primary: boolean,
+  value: string,
+  type: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `userName` | `string \| null` | No | — |
+| `displayName` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Always true for a returned organization member, false only in the response to a request that deactivated the user |
+| `name` | `object \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  formatted?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  primary?: boolean | null,
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  created?: string | null | null,
+  lastModified?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.delete
+
+`scim.users.delete`
+
+Remove a user from the organization (requires organization-scoped API key).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.scim.users.delete({ userId: 'checkout-user-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## users.get
+
+`scim.users.get`
+
+Get a specific user by ID (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.scim.users.get({ userId: 'checkout-user-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `userName` | `string \| null` | No | — |
+| `displayName` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Always true for a returned organization member, false only in the response to a request that deactivated the user |
+| `name` | `object \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  formatted?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  primary?: boolean | null,
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  created?: string | null | null,
+  lastModified?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.list
+
+`scim.users.list`
+
+List users in the organization (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.scim.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string \| null` | No | Filter expression (e.g. userName eq "value") |
+| `startIndex` | `number \| null` | No | 1-based index of the first result to return (default 1) |
+| `count` | `number \| null` | No | Maximum number of results to return (default 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `startIndex` | `number \| null` | No | — |
+| `itemsPerPage` | `number \| null` | No | — |
+| `Resources` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  schemas?: string[] | null,
+  id?: string | null,
+  userName?: string | null,
+  displayName?: string | null | null,
+  active?: boolean | null,
+  name?: {
+    formatted?: string | null | null
+  } | null,
+  emails?: {
+    primary?: boolean | null,
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    created?: string | null | null,
+    lastModified?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.replace
+
+`scim.users.replace`
+
+Replace a user's organization membership (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.scim.users.replace({
+	userId: 'checkout-user-42',
+	schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+	active: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `schemas` | `string[]` | Yes | Must include `urn:ietf:params:scim:schemas:core:2.0:User` |
+| `active` | `boolean \| null` | No | Whether the user should be a member of the organization |
+| `roles` | `string[] \| null` | No | Organization role to apply. Only the first entry is used. One of OWNER, ADMIN, MEMBER, VIEWER, NONE, AI_GATEWAY. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `userName` | `string \| null` | No | — |
+| `displayName` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Always true for a returned organization member, false only in the response to a request that deactivated the user |
+| `name` | `object \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  formatted?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  primary?: boolean | null,
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  created?: string | null | null,
+  lastModified?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.update
+
+`scim.users.update`
+
+Update a user's organization membership with a SCIM PatchOp (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.scim.users.update({
+	userId: 'checkout-user-42',
+	schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'],
+	Operations: [{ op: 'replace', path: 'active', value: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `schemas` | `string[]` | Yes | Must include `urn:ietf:params:scim:api:messages:2.0:PatchOp` |
+| `Operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Operations full type">
+
+```text
+{
+  op: string,
+  path?: string | null,
+  value?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `userName` | `string \| null` | No | — |
+| `displayName` | `string \| null \| null` | No | — |
+| `active` | `boolean \| null` | No | Always true for a returned organization member, false only in the response to a request that deactivated the user |
+| `name` | `object \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  formatted?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  primary?: boolean | null,
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  resourceType?: string | null,
+  created?: string | null | null,
+  lastModified?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

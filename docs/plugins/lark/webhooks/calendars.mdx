@@ -1,0 +1,297 @@
+---
+title: "Lark webhooks: Calendars"
+sidebarTitle: "Calendars"
+description: "Lark webhooks for Calendars: 4 events with payload and response types."
+---
+
+<Info>
+Part of the [Lark webhooks reference](/plugins/lark/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Acl Created
+
+`calendars.aclCreated`
+
+Create an ACL (`calendar.calendar.acl.created_v4`). This event will be triggered when access control is created on the subscribed calendar. Needs one of these scopes: `calendar:calendar`, `calendar:calendar.acl:read`, `calendar:calendar:readonly`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  acl_id?: string | null,
+  role?: string | null,
+  scope?: {
+    type?: string | null,
+    user_id?: {
+      union_id?: string | null,
+      user_id?: string | null,
+      open_id?: string | null
+    } | null
+  } | null,
+  user_id_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        calendars: {
+            aclCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Acl Deleted
+
+`calendars.aclDeleted`
+
+Remove an ACL (`calendar.calendar.acl.deleted_v4`). This event will be triggered when access control is removed from the subscribed calendar. Needs one of these scopes: `calendar:calendar`, `calendar:calendar.acl:read`, `calendar:calendar:readonly`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  acl_id?: string | null,
+  role?: string | null,
+  scope?: {
+    type?: string | null,
+    user_id?: {
+      union_id?: string | null,
+      user_id?: string | null,
+      open_id?: string | null
+    } | null
+  } | null,
+  user_id_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        calendars: {
+            aclDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Changed
+
+`calendars.changed`
+
+Calendar is changed (`calendar.calendar.changed_v4`). After the user subscribes to the calendar change event, if there is a calendar change in the user's calendar list, this event will be triggered. Needs one of these scopes: `calendar:calendar`, `calendar:calendar:read`, `calendar:calendar:readonly`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  user_id_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        calendars: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Event Changed
+
+`calendars.eventChanged`
+
+Schedule is changed (`calendar.calendar.event.changed_v4`). After the user subscribes to the event change event, this event will be triggered when the event under the subscribed calendar changes. Needs one of these scopes: `calendar:calendar`, `calendar:calendar.event:read`, `calendar:calendar:readonly`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  calendar_id?: string | null,
+  user_id_list?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  }[] | null,
+  calendar_event_id?: string | null,
+  change_type?: string | null,
+  rsvp_infos?: {
+    from_user_id?: {
+      union_id?: string | null,
+      user_id?: string | null,
+      open_id?: string | null
+    } | null,
+    rsvp_status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        calendars: {
+            eventChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

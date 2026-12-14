@@ -1,0 +1,284 @@
+---
+title: "Unipile webhooks: Emails"
+sidebarTitle: "Emails"
+description: "Unipile webhooks for Emails: 3 events with payload and response types."
+---
+
+<Info>
+Part of the [Unipile webhooks reference](/plugins/unipile/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Bounce
+
+`emails.bounce`
+
+A bounce notice arrived for an email the account sent (sent instead of email.new)
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID (evt_…); deliveries can repeat it |
+| `type` | `email.new.bounce` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Account the event happened on (acc_…) |
+| `account_provider` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `application_production` | `boolean \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  reason?: string | null,
+  date?: string | null,
+  addresses?: string | null,
+  type?: string | null,
+  code?: string | null,
+  email?: {
+    id: string,
+    thread_id?: string | null,
+    subject?: string | null,
+    snippet?: string | null,
+    date?: string | null,
+    is_unread?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: email.new.bounce,
+  created_at: string,
+  account_id: string,
+  account_provider?: string | null,
+  account_name?: string | null,
+  account_scope_id?: string | null,
+  application_id?: string | null,
+  application_production?: boolean | null,
+  payload: {
+    reason?: string | null,
+    date?: string | null,
+    addresses?: string | null,
+    type?: string | null,
+    code?: string | null,
+    email?: {
+      id: string,
+      thread_id?: string | null,
+      subject?: string | null,
+      snippet?: string | null,
+      date?: string | null,
+      is_unread?: boolean | null
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+unipile({
+    webhookHooks: {
+        emails: {
+            bounce: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Delete
+
+`emails.delete`
+
+An email left a folder: deleted, trashed or moved elsewhere
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID (evt_…); deliveries can repeat it |
+| `type` | `email.delete` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Account the event happened on (acc_…) |
+| `account_provider` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `application_production` | `boolean \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  folder_id: string,
+  email: {
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: email.delete,
+  created_at: string,
+  account_id: string,
+  account_provider?: string | null,
+  account_name?: string | null,
+  account_scope_id?: string | null,
+  application_id?: string | null,
+  application_production?: boolean | null,
+  payload: {
+    folder_id: string,
+    email: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+unipile({
+    webhookHooks: {
+        emails: {
+            delete: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## New
+
+`emails.new`
+
+An email was added to a folder: received, sent, or moved in (check folder_id). Gmail, Outlook and IMAP can report it up to 10 seconds late
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Event ID (evt_…); deliveries can repeat it |
+| `type` | `email.new` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Account the event happened on (acc_…) |
+| `account_provider` | `string \| null` | No | — |
+| `account_name` | `string \| null` | No | — |
+| `account_scope_id` | `string \| null` | No | — |
+| `application_id` | `string \| null` | No | — |
+| `application_production` | `boolean \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  folder_id: string,
+  email: {
+    id: string,
+    thread_id?: string | null,
+    subject?: string | null,
+    snippet?: string | null,
+    date?: string | null,
+    is_unread?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: email.new,
+  created_at: string,
+  account_id: string,
+  account_provider?: string | null,
+  account_name?: string | null,
+  account_scope_id?: string | null,
+  application_id?: string | null,
+  application_production?: boolean | null,
+  payload: {
+    folder_id: string,
+    email: {
+      id: string,
+      thread_id?: string | null,
+      subject?: string | null,
+      snippet?: string | null,
+      date?: string | null,
+      is_unread?: boolean | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+unipile({
+    webhookHooks: {
+        emails: {
+            new: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,484 @@
+---
+title: "Avalara API: Cost Centers"
+sidebarTitle: "Cost Centers"
+description: "Avalara API reference for Cost Centers: 7 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpload
+
+`costCenters.bulkUpload`
+
+Allows bulk upload of cost centers for the specified company. Use the companyId path parameter to identify the company for which the cost centers should be uploaded.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.costCenters.bulkUpload({
+	companyid: 1,
+	costCenters: [{
+		entityUseCode: 'A',
+		effectiveDate: '1900-01-01',
+		endDate: '9998-12-31',
+		defaultItem: { identifier: 0, displayName: 'CHIP1041' },
+		costCenterCode: 'CC_1',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns this cost center object |
+| `costCenters` | `object[]` | No | List of costCenters |
+
+<AccordionGroup>
+<Accordion title="costCenters full type">
+
+```text
+{
+  entityUseCode?: string,
+  effectiveDate?: string,
+  endDate?: string,
+  defaultItem?: {
+    identifier?: number,
+    displayName?: string,
+    location?: string
+  },
+  costCenterCode: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Count of processed objects |
+| `failed` | `object[] \| null` | No | Dictionary of object and respective list of errors |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  rowIndex?: number | null,
+  costCenterCode?: string | null,
+  errors?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`costCenters.create`
+
+Creates one or more new item objects attached to this company. Costcenter is defined as function or department within a company which is not directly going to generate revenues and profits to the company but is still incurring expenses to the company for its operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.costCenters.create({
+	companyid: 1,
+	entityUseCode: 'G',
+	effectiveDate: '2026-12-10',
+	endDate: '2026-12-10',
+	defaultItem: { identifier: 0 },
+	costCenterCode: 'CostCenter1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns this cost center object |
+| `entityUseCode` | `string` | No | The Entity Use Code |
+| `effectiveDate` | `string` | No | Effective from Date |
+| `endDate` | `string` | No | End Date |
+| `defaultItem` | `object` | No | TaxProfile Service Object Reference Model |
+| `costCenterCode` | `string` | Yes | The Cost center Name |
+
+<AccordionGroup>
+<Accordion title="defaultItem full type">
+
+```text
+{
+  identifier?: number,
+  displayName?: string,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `costCenterId` | `number \| null` | No | The Cost center Id |
+| `companyId` | `number \| null` | No | CompanyId to which the cost center belongs |
+| `meta` | `object \| null` | No | Tax Profile Service Meta data information |
+| `entityUseCode` | `string \| null` | No | The Entity Use Code |
+| `effectiveDate` | `string \| null` | No | Effective from Date |
+| `endDate` | `string \| null` | No | End Date |
+| `defaultItem` | `object \| null` | No | TaxProfile Service Object Reference Model |
+| `costCenterCode` | `string \| null` | No | The Cost center Name |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  createdUser?: string | null,
+  createdDate?: string | null,
+  modifiedUser?: string | null,
+  modifiedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="defaultItem full type">
+
+```text
+{
+  identifier?: number | null,
+  displayName?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`costCenters.delete`
+
+Deletes a cost center with the specified costcenterId that belongs to the company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.costCenters.delete({ companyid: 1, costcenterid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns this cost center object |
+| `costcenterid` | `number` | Yes | The primary key of this cost center |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | Title |
+| `status` | `string \| null` | No | Status |
+| `detail` | `string \| null` | No | Detail |
+
+
+
+---
+
+## get
+
+`costCenters.get`
+
+Retrieves details of a single cost center identified by costcenterId, which is owned by the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.costCenters.get({ companyid: 1, costcenterid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns this cost center object |
+| `costcenterid` | `number` | Yes | The primary key of this cost center |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `costCenterId` | `number \| null` | No | The Cost center Id |
+| `companyId` | `number \| null` | No | CompanyId to which the cost center belongs |
+| `meta` | `object \| null` | No | Tax Profile Service Meta data information |
+| `entityUseCode` | `string \| null` | No | The Entity Use Code |
+| `effectiveDate` | `string \| null` | No | Effective from Date |
+| `endDate` | `string \| null` | No | End Date |
+| `defaultItem` | `object \| null` | No | TaxProfile Service Object Reference Model |
+| `costCenterCode` | `string \| null` | No | The Cost center Name |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  createdUser?: string | null,
+  createdDate?: string | null,
+  modifiedUser?: string | null,
+  modifiedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="defaultItem full type">
+
+```text
+{
+  identifier?: number | null,
+  displayName?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`costCenters.list`
+
+Retrieves a list of cost centers attached to this company. You can apply filters to retrieve specific records.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.costCenters.list({ companyid: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that defined these cost centers |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* companyId, meta, defaultItem |
+| `include` | `string` | No | A comma separated list of objects to fetch underneath this company. Any object with a URL path underneath this company can be fetched by specifying its name. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  costCenterId?: number | null,
+  companyId?: number | null,
+  meta?: {
+    createdUser?: string | null,
+    createdDate?: string | null,
+    modifiedUser?: string | null,
+    modifiedDate?: string | null
+  } | null,
+  entityUseCode?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  defaultItem?: {
+    identifier?: number | null,
+    displayName?: string | null,
+    location?: string | null
+  } | null,
+  costCenterCode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`costCenters.listAll`
+
+Retrieves all cost centers available. You can apply filters to retrieve specific records.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.costCenters.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* companyId, meta, defaultItem |
+| `include` | `string` | No | A comma separated list of objects to fetch underneath this company. Any object with a URL path underneath this company can be fetched by specifying its name. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  costCenterId?: number | null,
+  companyId?: number | null,
+  meta?: {
+    createdUser?: string | null,
+    createdDate?: string | null,
+    modifiedUser?: string | null,
+    modifiedDate?: string | null
+  } | null,
+  entityUseCode?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  defaultItem?: {
+    identifier?: number | null,
+    displayName?: string | null,
+    location?: string | null
+  } | null,
+  costCenterCode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`costCenters.update`
+
+Updates a single cost center owned by the company. Use the costcenterId path parameter to identify the cost center to update.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.costCenters.update({
+	companyid: 1,
+	costcenterid: 1,
+	entityUseCode: 'G',
+	effectiveDate: '2026-12-10',
+	endDate: '2026-12-10',
+	defaultItem: { identifier: 0 },
+	costCenterCode: 'CostCenter1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyid` | `number` | Yes | The ID of the company that owns this cost center object |
+| `costcenterid` | `number` | Yes | The primary key of this cost center |
+| `entityUseCode` | `string` | No | The Entity Use Code |
+| `effectiveDate` | `string` | No | Effective from Date |
+| `endDate` | `string` | No | End Date |
+| `defaultItem` | `object` | No | TaxProfile Service Object Reference Model |
+| `costCenterCode` | `string` | Yes | The Cost center Name |
+
+<AccordionGroup>
+<Accordion title="defaultItem full type">
+
+```text
+{
+  identifier?: number,
+  displayName?: string,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `costCenterId` | `number \| null` | No | The Cost center Id |
+| `companyId` | `number \| null` | No | CompanyId to which the cost center belongs |
+| `meta` | `object \| null` | No | Tax Profile Service Meta data information |
+| `entityUseCode` | `string \| null` | No | The Entity Use Code |
+| `effectiveDate` | `string \| null` | No | Effective from Date |
+| `endDate` | `string \| null` | No | End Date |
+| `defaultItem` | `object \| null` | No | TaxProfile Service Object Reference Model |
+| `costCenterCode` | `string \| null` | No | The Cost center Name |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  createdUser?: string | null,
+  createdDate?: string | null,
+  modifiedUser?: string | null,
+  modifiedDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="defaultItem full type">
+
+```text
+{
+  identifier?: number | null,
+  displayName?: string | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

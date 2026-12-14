@@ -1,0 +1,123 @@
+---
+title: "Eden AI API: Management Keys"
+sidebarTitle: "Management Keys"
+description: "Eden AI API reference for Management Keys: 3 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`managementKeys.create`
+
+Creates a management key with the `manage:read` and/or `manage:write` scopes, so an automated system can manage the organization without a person in the loop. The `manage:mint` scope cannot be granted here; keys with that scope are created from the dashboard. The response includes the key's `secret` exactly once. Returns 409 if the name is already used by an active management key and 403 if the organization's management-key limit is reached. Requires the `manage:mint` scope. Needs an issuer management key (`manage:mint`); a worker key gets 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.managementKeys.create({
+	name: 'billing-dashboard',
+	scopes: ['manage:read'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `scopes` | `(manage:read \| manage:write \| manage:mint)[]` | Yes | — |
+| `expire_time` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `scopes` | `string[] \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+| `masked` | `string \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`managementKeys.list`
+
+Lists the organization's management keys, newest first, including revoked ones. Secrets are never returned. Requires the `manage:mint` scope. Needs an issuer management key (`manage:mint`, created in the dashboard under Management Keys); a worker key (`manage:read`/`manage:write`) gets 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.managementKeys.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key_id?: string | null,
+  name?: string | null,
+  scopes?: string[] | null,
+  masked?: string | null,
+  expire_time?: string | null | null,
+  revoked_at?: string | null | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revoke
+
+`managementKeys.revoke`
+
+Permanently revokes a `manage:read`/`manage:write` management key of the organization. Keys with the `manage:mint` scope cannot be revoked here and return 403; revoke them from the dashboard. Revoking an already revoked key is a no-op. Returns the revoked key. Requires the `manage:mint` scope. Needs an issuer management key (`manage:mint`); a worker key gets 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.managementKeys.revoke({ key_id: 'f183f175-92ee-4666-80ce-c3b6fc662272' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `scopes` | `string[] \| null` | No | — |
+| `masked` | `string \| null` | No | — |
+| `expire_time` | `string \| null \| null` | No | — |
+| `revoked_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+

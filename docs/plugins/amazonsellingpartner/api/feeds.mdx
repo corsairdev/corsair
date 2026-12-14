@@ -1,0 +1,267 @@
+---
+title: "Amazon Selling Partner API: Feeds"
+sidebarTitle: "Feeds"
+description: "Amazon Selling Partner API reference for Feeds: 7 `amazonsellingpartner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelFeed
+
+`feeds.cancelFeed`
+
+Cancels the feed that you specify. Only feeds with `processingStatus=IN_QUEUE` can be cancelled. Cancelled feeds are returned in subsequent calls to the `getFeed` and `getFeeds` operations. Only feeds still IN_QUEUE can be cancelled. Amazon allows cancelFeed 2 calls a second (burst 15).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.feeds.cancelFeed({ feedId: 'ID1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string` | Yes | The identifier for the feed. This identifier is unique only in combination with a seller ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Amazon SP-API accepted the call; it answered with no body. |
+
+
+
+---
+
+## createFeed
+
+`feeds.createFeed`
+
+Creates a feed. Upload the contents of the feed document before calling this operation. Body: feedType (required), marketplaceIds (required), inputFeedDocumentId (required), feedOptions. Amazon applies the uploaded feed: feeds change listings, prices, inventory and order fulfillment in bulk. Amazon allows createFeed 29.9 calls an hour (burst 15).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.feeds.createFeed({
+	feedType: 'POST_PRODUCT_DATA',
+	marketplaceIds: ['ATVPDKIKX0DER', 'A1F83G8C2ARO7P'],
+	inputFeedDocumentId: '3d4e42b5-1d6e-44e8-a89c-2abfca0625bb',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedType` | `string` | Yes | The feed type. |
+| `marketplaceIds` | `string[]` | Yes | A list of identifiers for marketplaces that you want the feed to be applied to. |
+| `inputFeedDocumentId` | `string` | Yes | The document identifier returned by the createFeedDocument operation. Upload the feed document contents before calling the createFeed operation. |
+| `feedOptions` | `Record<string, string>` | No | Additional options to control the feed. These vary by feed type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string \| null` | No | The identifier for the feed. This identifier is unique only in combination with a seller ID. |
+
+
+
+---
+
+## createFeedDocument
+
+`feeds.createFeedDocument`
+
+Creates a feed document for the feed type that you specify. This operation returns a presigned URL for uploading the feed document contents. It also returns a `feedDocumentId` value that you can pass in with a subsequent call to the `createFeed` operation. Body: contentType (required). Upload the feed with an HTTP PUT of its content to the returned url, with the same Content-Type as contentType, within 5 minutes; then call feeds.createFeed with the feedDocumentId. The answer holds a presigned upload URL that writes the feed document for whoever has it; upload the feed there, then call feeds.createFeed. Amazon allows createFeedDocument 30 calls a minute (burst 15).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.feeds.createFeedDocument({ contentType: 'text/tab-separated-values; charset=UTF-8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | The content type of the feed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedDocumentId` | `string \| null` | No | The identifier of the feed document. |
+| `url` | `string \| null` | No | The presigned URL for uploading the feed contents. This URL expires after 5 minutes. |
+
+
+
+---
+
+## downloadFeedDocument
+
+`feeds.downloadFeedDocument`
+
+Reads a feed document, usually a feed's processing report (resultFeedDocumentId from feeds.getFeed), and downloads it through its link (which expires in 5 minutes and is never returned), decompressing a GZIP document, and returns it as text, or base64-encoded when it is not text. Documents over 25 MB are refused. Amazon allows downloadFeedDocument 1.3 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.feeds.downloadFeedDocument({ feedDocumentId: '0356cf79-b8b0-4226-b4b9-0ee058ea5760' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedDocumentId` | `string` | Yes | The identifier of the feed document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string \| null` | No | The document's media type, from the download's Content-Type. |
+| `size` | `number \| null` | No | The document size in bytes, after decompression. |
+| `compressed` | `boolean \| null` | No | True when Amazon stored the document GZIP-compressed (it is returned decompressed). |
+| `content` | `string \| null` | No | The document as text (tab-separated, CSV, XML, JSON or JSON Lines), when it is text. |
+| `contentBase64` | `string \| null` | No | The document's bytes, base64-encoded, when it is not text (a PDF or spreadsheet). |
+
+
+
+---
+
+## getFeed
+
+`feeds.getFeed`
+
+Returns feed details (including the `feedDocumentId`, if available) for the feed that you specify. Amazon allows getFeed 2 calls a second (burst 15).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.feeds.getFeed({ feedId: 'feedId1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string` | Yes | The identifier for the feed. This identifier is unique only in combination with a seller ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedId` | `string \| null` | No | The identifier for the feed. This identifier is unique only in combination with a seller ID. |
+| `feedType` | `string \| null` | No | The feed type. |
+| `marketplaceIds` | `string[] \| null` | No | A list of identifiers for the marketplaces that the feed is applied to. |
+| `createdTime` | `string \| null` | No | The date and time when the feed was created, in ISO 8601 date time format. |
+| `processingStatus` | `string \| null` | No | The processing status of the feed. |
+| `processingStartTime` | `string \| null` | No | The date and time when feed processing started, in ISO 8601 date time format. |
+| `processingEndTime` | `string \| null` | No | The date and time when feed processing completed, in ISO 8601 date time format. |
+| `resultFeedDocumentId` | `string \| null` | No | The identifier for the feed document. This identifier is unique only in combination with a seller ID. |
+
+
+
+---
+
+## getFeedDocument
+
+`feeds.getFeedDocument`
+
+Returns the information required for retrieving a feed document's contents. Query: enableContentEncodingUrlHeader. The link expires in 5 minutes; when compressionAlgorithm is GZIP the file must be gunzipped. feeds.downloadFeedDocument downloads it server side and returns the content. The answer holds a presigned link to the document that works for whoever has it until it expires. Amazon allows getFeedDocument 1.3 calls a minute (burst 10).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.amazonsellingpartner.api.feeds.getFeedDocument({ feedDocumentId: '0356cf79-b8b0-4226-b4b9-0ee058ea5760' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedDocumentId` | `string` | Yes | The identifier of the feed document. |
+| `enableContentEncodingUrlHeader` | `boolean` | No | When `true`, the Content-Encoding header on the returned URL is set to `gzip` instead of the default `identity` when `compressionAlgorithm` is `GZIP`. This allows automatic decompression by HTTP clients. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedDocumentId` | `string \| null` | No | The identifier for the feed document. This identifier is unique only in combination with a seller ID. |
+| `url` | `string \| null` | No | A presigned URL for the feed document. If `compressionAlgorithm` is not returned, you can download the feed directly from this URL. This URL expires after 5 minutes. |
+| `compressionAlgorithm` | `string \| null` | No | If the feed document contents have been compressed, the compression algorithm used is returned in this property and you must decompress the feed when you download. Otherwise, you can download the feed directly. Refer to Step 7. Download the feed processing report in the use case guide, where sample code is provided. |
+
+
+
+---
+
+## getFeeds
+
+`feeds.getFeeds`
+
+Returns feed details for the feeds that match the filters that you specify. Query: feedTypes, marketplaceIds, pageSize, processingStatuses, createdSince, createdUntil, nextToken. Amazon allows getFeeds 1.3 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.feeds.getFeeds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedTypes` | `string[]` | No | A list of feed types used to filter feeds. When feedTypes is provided, the other filter parameters (processingStatuses, marketplaceIds, createdSince, createdUntil) and pageSize may also be provided. Either feedTypes or nextToken is required. |
+| `marketplaceIds` | `string[]` | No | A list of marketplace identifiers used to filter feeds. The feeds returned will match at least one of the marketplaces that you specify. |
+| `pageSize` | `number` | No | The maximum number of feeds to return in a single call. |
+| `processingStatuses` | `(CANCELLED \| DONE \| FATAL \| IN_PROGRESS \| IN_QUEUE)[]` | No | A list of processing statuses used to filter feeds. |
+| `createdSince` | `string` | No | The earliest feed creation date and time for feeds included in the response, in ISO 8601 format. The default is 90 days ago. Feeds are retained for a maximum of 90 days. |
+| `createdUntil` | `string` | No | The latest feed creation date and time for feeds included in the response, in ISO 8601 format. The default is now. |
+| `nextToken` | `string` | No | A string token returned in the response to your previous request. nextToken is returned when the number of results exceeds the specified pageSize value. To get the next page of results, call the getFeeds operation and include this token as the only parameter. Specifying nextToken with any other parameters will cause the request to fail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feeds` | `object[] \| null` | No | The feeds. |
+| `nextToken` | `string \| null` | No | Returned when the number of results exceeds pageSize. To get the next page of results, call the getFeeds operation with this token as the only parameter. |
+
+<AccordionGroup>
+<Accordion title="feeds full type">
+
+```text
+{
+  feedId?: string | null,
+  feedType?: string | null,
+  marketplaceIds?: string[] | null,
+  createdTime?: string | null,
+  processingStatus?: string | null,
+  processingStartTime?: string | null,
+  processingEndTime?: string | null,
+  resultFeedDocumentId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

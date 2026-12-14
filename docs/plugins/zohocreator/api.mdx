@@ -1,0 +1,1695 @@
+---
+title: "Zoho Creator API reference"
+sidebarTitle: "API"
+description: "API reference for the Zoho Creator plugin in Corsair: every `zohocreator.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Applications
+
+### list
+
+`applications.list`
+
+Get Applications.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.applications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `applications` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  application_name?: string | null,
+  date_format?: string | null,
+  creation_date?: string | null,
+  link_name?: string | null,
+  category?: number | null,
+  time_zone?: string | null,
+  created_by?: string | null,
+  workspace_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listByWorkspace
+
+`applications.listByWorkspace`
+
+Get Applications by Workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.applications.listByWorkspace({ accountOwnerName: 'jason18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `applications` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  application_name?: string | null,
+  date_format?: string | null,
+  creation_date?: string | null,
+  link_name?: string | null,
+  category?: number | null,
+  time_zone?: string | null,
+  created_by?: string | null,
+  workspace_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Bulk Insert
+
+### create
+
+`bulkInsert.create`
+
+Create Bulk Insert Job.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocreator.api.bulkInsert.create({ accountOwnerName: 'jason18', appLinkName: 'Inventory', formLinkName: 'Items' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `formLinkName` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  created_time?: string | null,
+  job_id?: string | null,
+  operation?: string | null,
+  created_by?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### download
+
+`bulkInsert.download`
+
+Download Bulk Insert Result.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.bulkInsert.download({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	formLinkName: 'Items',
+	jobId: '12347',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `formLinkName` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+| `filter` | `string` | No | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`bulkInsert.get`
+
+Get the Status of the Bulk Insert Job.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.bulkInsert.get({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	formLinkName: 'Items',
+	jobId: '12347',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `formLinkName` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `record_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  api_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="record_details full type">
+
+```text
+{
+  total_records?: number | null,
+  failed_records?: number | null,
+  unprocessed_records?: number | null,
+  success_records?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setAction
+
+`bulkInsert.setAction`
+
+Start or abort a bulk insert job after uploading its input file.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocreator.api.bulkInsert.setAction({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	formLinkName: 'Items',
+	jobId: '12347',
+	action: 'start',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `formLinkName` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `action` | `start \| abort` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### upload
+
+`bulkInsert.upload`
+
+Upload a CSV or a ZIP containing one CSV. Use the job ID returned by bulkInsert.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocreator.api.bulkInsert.upload({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	formLinkName: 'Items',
+	jobId: '12347',
+	file: { base64: 'SXRlbV9OYW1lCkRlc2sK', filename: 'items.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `formLinkName` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## Bulk Read
+
+### create
+
+`bulkRead.create`
+
+Create Bulk Read job.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocreator.api.bulkRead.create({ accountOwnerName: 'jason18', appLinkName: 'Inventory', reportLinkName: 'All_Items' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  criteria?: string,
+  max_records?: number | string,
+  fields?: string[],
+  record_cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  created_time?: string | null,
+  id?: string | null,
+  operation?: string | null,
+  created_by?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### download
+
+`bulkRead.download`
+
+Download Bulk Read Result.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.bulkRead.download({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	jobId: '12347',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`bulkRead.get`
+
+Get the Status of the Bulk Read Job.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.bulkRead.get({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	jobId: '12347',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  result?: {
+    count?: number | null,
+    download_url?: string | null,
+    record_cursor?: string | null
+  } | null,
+  created_time?: string | null,
+  id?: string | null,
+  operation?: string | null,
+  created_by?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Fields
+
+### list
+
+`fields.list`
+
+Get Fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.fields.list({ accountOwnerName: 'jason18', appLinkName: 'Inventory', formLinkName: 'Items' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `formLinkName` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  unique?: boolean | null,
+  max_char?: number | null,
+  display_name?: string | null,
+  link_name?: string | null,
+  type?: number | null,
+  mandatory?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### download
+
+`files.download`
+
+Download File.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.files.download({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	recordId: '12345',
+	fieldLinkName: 'Attachment',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+| `fieldLinkName` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+| `filepath` | `string` | No | Exact file path from a record when selecting one of multiple attachments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### downloadFromSubform
+
+`files.downloadFromSubform`
+
+Download File from Subform.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.files.downloadFromSubform({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	recordId: '12345',
+	subformLinkName: 'Line_Items',
+	fieldLinkName: 'Attachment',
+	subformRecordId: '12346',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+| `subformLinkName` | `string` | Yes | — |
+| `fieldLinkName` | `string` | Yes | — |
+| `subformRecordId` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload File.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocreator.api.files.upload({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	recordId: '12345',
+	fieldLinkName: 'Attachment',
+	file: { base64: 'SXRlbV9OYW1lCkRlc2sK', filename: 'items.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+| `fieldLinkName` | `string` | Yes | — |
+| `skip_workflow` | `(form_workflow \| schedules \| all)[]` | No | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `filepath` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  filename?: string | null,
+  filepath?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Forms
+
+### list
+
+`forms.list`
+
+Get Forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.forms.list({ accountOwnerName: 'jason18', appLinkName: 'Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `forms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```text
+{
+  display_name?: string | null,
+  link_name?: string | null,
+  type?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pages
+
+### list
+
+`pages.list`
+
+Get Pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.pages.list({ accountOwnerName: 'jason18', appLinkName: 'Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  display_name?: string | null,
+  link_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Published Records
+
+### create
+
+`publishedRecords.create`
+
+Publish API Add Records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocreator.api.publishedRecords.create({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	formLinkName: 'Items',
+	privateLink: '1223456789poiuyytrewq',
+	data: { Item_Name: 'Desk' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `formLinkName` | `string` | Yes | — |
+| `privateLink` | `string` | Yes | — |
+| `result` | `object` | No | — |
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  fields?: string[],
+  message?: boolean,
+  tasks?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[] \| null` | No | — |
+| `code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  code?: number | null,
+  data?: {
+    ID?: string | null
+  } | null,
+  message?: string | null,
+  tasks?: {
+    openurl?: {
+      type?: string | null,
+      url?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`publishedRecords.get`
+
+Publish API Get Record Detail View.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.publishedRecords.get({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	recordId: '12345',
+	privateLink: '1223456789poiuyytrewq',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+| `privateLink` | `string` | Yes | — |
+| `field_config` | `quick_view \| detail_view \| custom \| all` | No | — |
+| `fields` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`publishedRecords.list`
+
+Supply the published report private link. Pass nextCursor as recordCursor to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.publishedRecords.list({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	privateLink: '1223456789poiuyytrewq',
+	recordCursor: '78S2Z3W4X5p56',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `privateLink` | `string` | Yes | — |
+| `criteria` | `string` | No | — |
+| `field_config` | `quick_view \| detail_view \| custom \| all` | No | — |
+| `fields` | `string[]` | No | — |
+| `max_records` | `200 \| 500 \| 1000` | No | — |
+| `recordCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as recordCursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  code?: number | null,
+  data?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Records
+
+### create
+
+`records.create`
+
+Add Records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocreator.api.records.create({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	formLinkName: 'Items',
+	data: [{ Item_Name: 'Desk' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `formLinkName` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+| `result` | `object` | No | — |
+| `data` | `object \| object[]` | Yes | — |
+| `skip_workflow` | `(form_workflow \| schedules \| all)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  fields?: string[],
+  message?: boolean,
+  tasks?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[] \| null` | No | — |
+| `code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  code?: number | null,
+  data?: {
+    ID?: string | null
+  } | null,
+  message?: string | null,
+  tasks?: {
+    openurl?: {
+      type?: string | null,
+      url?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`records.delete`
+
+Delete Record by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocreator.api.records.delete({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	recordId: '12345',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+| `result` | `object` | No | — |
+| `skip_workflow` | `(form_workflow \| schedules \| all)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message?: boolean,
+  tasks?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteMany
+
+`records.deleteMany`
+
+Delete records matching criteria. When process_until_limit is true, check more_records and repeat as needed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocreator.api.records.deleteMany({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	criteria: '(Status == "Ready")',
+	process_until_limit: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `process_until_limit` | `boolean` | No | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+| `result` | `object` | No | — |
+| `skip_workflow` | `(form_workflow \| schedules \| all)[]` | No | — |
+| `criteria` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  message?: boolean,
+  tasks?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[] \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `more_records` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  code?: number | null,
+  data?: {
+    ID?: string | number | null
+  } | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`records.get`
+
+Get Record Detail View.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.records.get({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	recordId: '12345',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+| `field_config` | `quick_view \| detail_view \| custom \| all` | No | — |
+| `fields` | `string[]` | No | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`records.list`
+
+Pass the response nextCursor back as recordCursor to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.records.list({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	recordCursor: '78S2Z3W4X5p56',
+	max_records: 200,
+	field_config: 'custom',
+	fields: ['Item_Name'],
+	environment: 'development',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `criteria` | `string` | No | — |
+| `field_config` | `quick_view \| detail_view \| custom \| all` | No | — |
+| `fields` | `string[]` | No | — |
+| `max_records` | `200 \| 500 \| 1000` | No | — |
+| `recordCursor` | `string` | No | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as recordCursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  code?: number | null,
+  data?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`records.update`
+
+Update Record by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocreator.api.records.update({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	recordId: '12345',
+	data: { Status: 'Ready' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `recordId` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+| `result` | `object` | No | — |
+| `data` | `object` | Yes | — |
+| `skip_workflow` | `(form_workflow \| schedules \| all)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  fields?: string[],
+  message?: boolean,
+  tasks?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `tasks` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  openurl?: {
+    type?: string | null,
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMany
+
+`records.updateMany`
+
+Update records matching criteria. When process_until_limit is true, check more_records and repeat as needed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohocreator.api.records.updateMany({
+	accountOwnerName: 'jason18',
+	appLinkName: 'Inventory',
+	reportLinkName: 'All_Items',
+	criteria: '(Status == "Ready")',
+	data: { Status: 'Ready' },
+	process_until_limit: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `reportLinkName` | `string` | Yes | — |
+| `process_until_limit` | `boolean` | No | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+| `demoUserName` | `string` | No | Comma-separated demo users for a development or stage call. |
+| `result` | `object` | No | — |
+| `data` | `object` | Yes | — |
+| `skip_workflow` | `(form_workflow \| schedules \| all)[]` | No | — |
+| `criteria` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  fields?: string[],
+  message?: boolean,
+  tasks?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[] \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `more_records` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  code?: number | null,
+  data?: {
+    ID?: string | number | null
+  } | null,
+  message?: string | null,
+  tasks?: {
+    openurl?: {
+      type?: string | null,
+      url?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reports
+
+### list
+
+`reports.list`
+
+Get Reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.reports.list({ accountOwnerName: 'jason18', appLinkName: 'Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[] \| null` | No | — |
+| `code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  display_name?: string | null,
+  link_name?: string | null,
+  type?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sections
+
+### list
+
+`sections.list`
+
+Get Sections.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocreator.api.sections.list({ accountOwnerName: 'jason18', appLinkName: 'Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountOwnerName` | `string` | Yes | — |
+| `appLinkName` | `string` | Yes | — |
+| `environment` | `development \| stage` | No | Supply a development or stage environment. The default is production. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `sections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+{
+  components?: {
+    page_type?: number | null,
+    type?: number | null,
+    link_name?: string | null,
+    display_name?: string | null
+  }[] | null,
+  display_name?: string | null,
+  link_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

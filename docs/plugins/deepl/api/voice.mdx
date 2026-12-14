@@ -1,0 +1,86 @@
+---
+title: "DeepL API: Voice"
+sidebarTitle: "Voice"
+description: "DeepL API reference for Voice: 2 `deepl.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DeepL API reference](/plugins/deepl/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRealtimeSession
+
+`voice.createRealtimeSession`
+
+Create a real-time voice session and return the WebSocket URL and ephemeral token used to stream audio.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepl.api.voice.createRealtimeSession({ source_media_content_type: 'audio/auto' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-DeepL-Reporting-Tag` | `string` | No | An optional custom reporting tag used to attribute this request's usage to a team, project, customer, or other category of your choosing. Values are limited to 100 characters. See [How to use custom reporting tags](/docs/learning-how-tos/examples-and-guides/how-to-use-custom-reporting-tags) for validation rules, naming guidance, and how to retrieve usage by tag. |
+| `message_format` | `json \| msgpack` | No | Message encoding format for WebSocket communication. Determines how messages are serialized and transmitted. Using `json`, messages are JSON-encoded and sent as TEXT WebSocket frames. All binary fields (such as audio data) are base64-encoded strings. Using `msgpack`, messages are MessagePack-encoded and sent as BINARY WebSocket frames. All binary fields (such as audio data) contain raw binary data. For more details, see [Message Encoding](/docs/voice/message-encoding). |
+| `source_media_content_type` | `audio/auto \| audio/flac \| audio/mpeg \| audio/ogg \| audio/webm \| audio/x-matroska \| audio/ogg;codecs=flac \| audio/ogg;codecs=opus \| audio/pcm;encoding=alaw;rate=8000 \| audio/pcm;encoding=ulaw;rate=8000 \| audio/pcm;encoding=s16le;rate=8000 \| audio/pcm;encoding=s16le;rate=16000 \| audio/pcm;encoding=s16le;rate=44100 \| audio/pcm;encoding=s16le;rate=48000 \| audio/webm;codecs=opus \| audio/x-matroska;codecs=aac \| audio/x-matroska;codecs=flac \| audio/x-matroska;codecs=mp3 \| audio/x-matroska;codecs=opus` | Yes | The audio format for streaming, which specifies container, codec, and encoding parameters. See the table below for supported formats. If `audio/auto` is specified, the server will auto-detect the container and codec for all supported combinations, except PCM. That requires explicit encoding parameters. All formats need to be single channel audio. \| Content Type \| Container \| Codec \| \| :------------------------------------ \| :------------------------------------------------ \| :---------------------------------------- \| \| `audio/auto` \| Auto-detect: FLAC / Matroska / MPEG / Ogg / WebM \| Auto-detect AAC / FLAC / MP3 / OPUS \| \| `audio/flac` \| FLAC (flac) \| FLAC \| \| `audio/mpeg` \| MPEG (mp3/m4a) \| MP3 \| \| `audio/ogg` \| Ogg (ogg/oga) \| Auto-detect FLAC / OPUS \| \| `audio/webm` \| WebM (webm) \| OPUS \| \| `audio/x-matroska` \| Matroska (mkv/mka) \| Auto-detect: AAC / FLAC / MP3 / OPUS \| \| `audio/ogg;codecs=flac` \| Ogg (ogg/oga) \| FLAC \| \| `audio/ogg;codecs=opus` \| Ogg (ogg/oga) \| OPUS \| \| `audio/pcm;encoding=alaw;rate=8000` \| - \| PCM A-Law 8000 Hz (G.711) \| \| `audio/pcm;encoding=ulaw;rate=8000` \| - \| PCM µ-Law 8000 Hz (G.711) \| \| `audio/pcm;encoding=s16le;rate=8000` \| - \| PCM signed 16-bit little-endian 8000 Hz \| \| `audio/pcm;encoding=s16le;rate=16000` \| - \| PCM signed 16-bit little-endian 16000 Hz \| \| `audio/pcm;encoding=s16le;rate=44100` \| - \| PCM signed 16-bit little-endian 44100 Hz \| \| `audio/pcm;encoding=s16le;rate=48000` \| - \| PCM signed 16-bit little-endian 48000 Hz \| \| `audio/webm;codecs=opus` \| WebM (webm) \| OPUS \| \| `audio/x-matroska;codecs=aac` \| Matroska (mkv/mka) \| AAC \| \| `audio/x-matroska;codecs=flac` \| Matroska (mkv/mka) \| FLAC \| \| `audio/x-matroska;codecs=mp3` \| Matroska (mkv/mka) \| MP3 \| \| `audio/x-matroska;codecs=opus` \| Matroska (mkv/mka) \| OPUS \| We recommend the following bitrates as good tradeoff between quality and bandwidth: - AAC: 96 kbps - FLAC: 256 kbps (16000 Hz) - MP3: 128 kbps - OPUS: 32 kbps (recommendation for low bandwidth scenarios) - PCM: 256 kbps (16000 Hz, default recommendation) |
+| `source_language` | `ar \| bg \| bn \| ca \| cs \| da \| de \| el \| en \| es \| et \| fi \| fr \| ga \| gl \| he \| hi \| hr \| hu \| id \| it \| ja \| ko \| lt \| lv \| ms \| mt \| nb \| nl \| pl \| pt \| ro \| ru \| sk \| sl \| sv \| ta \| th \| tl \| tr \| uk \| vi \| zh` | No | The source language of the audio stream. Must be one of the supported Voice API source languages and comply with IETF BCP 47 language tags. It can be left empty only when `source_language_mode` is `auto`. Note: Some source transcription languages are provided through external service partners. See the [supported languages table](/docs/voice/supported-voice-languages) for details. |
+| `source_language_mode` | `auto \| fixed` | No | Controls how the source_language value is used. - `auto`: Treats source language as a hint; server can override - `fixed`: Treats source language as mandatory; server must use this language. Requires `source_language`. The Aure v2 speech-to-speech model requires `fixed`. See [Aure v2 requirements](/docs/voice/voice-api-requirements#aure-v2-requirements). |
+| `target_languages` | `(ar \| bg \| bn \| ca \| cs \| da \| de \| el \| en \| en-GB \| en-US \| es \| es-419 \| et \| fi \| fr \| fr-CA \| fr-FR \| ga \| gl \| he \| hi \| hr \| hu \| id \| it \| ja \| ko \| lt \| lv \| ms \| mt \| nb \| nl \| pl \| pt \| pt-BR \| pt-PT \| ro \| ru \| sk \| sl \| sv \| ta \| th \| tl \| tr \| uk \| vi \| zh \| zh-HANS \| zh-HANT)[]` | No | List of target languages for translation. The stream will emit translations for each language. Language identifiers must comply with IETF BCP 47. See the [supported languages table](/docs/voice/supported-voice-languages) for details. |
+| `target_media_languages` | `(ar \| bg \| ca \| cs \| da \| de \| el \| en \| en-GB \| en-US \| es \| es-419 \| fi \| fr \| fr-CA \| fr-FR \| gl \| he \| hi \| hr \| hu \| id \| it \| ja \| ko \| ms \| nb \| nl \| pl \| pt \| pt-BR \| pt-PT \| ro \| ru \| sk \| sl \| sv \| ta \| th \| tl \| tr \| uk \| vi \| zh \| zh-HANS \| zh-HANT)[]` | No | List of target languages for which to generate synthesized audio. Languages specified here will automatically be added to target_languages if not already present, ensuring you receive both text translation and audio synthesis for these languages. If omitted, only text transcription and translation will be provided (no audio synthesis). Language identifiers must comply with IETF BCP 47. Note: Some translated audio languages are provided through external service partners. See the [supported languages table](/docs/voice/supported-voice-languages) for details. |
+| `target_media_content_type` | `audio/flac \| video/mp2t;codecs=aac \| video/mp2t;codecs=opus \| audio/ogg \| audio/ogg;codecs=flac \| audio/ogg;codecs=opus \| audio/opus \| audio/pcm;encoding=alaw;rate=8000 \| audio/pcm;encoding=ulaw;rate=8000 \| audio/pcm;encoding=s16le;rate=16000 \| audio/pcm;encoding=s16le;rate=24000 \| audio/webm \| audio/webm;codecs=opus \| audio/x-matroska;codecs=aac \| audio/x-matroska;codecs=flac \| audio/x-matroska;codecs=opus` | No | The audio format for synthesized target media streaming. Specifies container, codec, and encoding parameters for the audio returned in target_media_chunk messages. If not specified, defaults to audio/webm;codecs=opus. Only applies when target_media_languages is specified. \| Content Type \| Container \| Codec \| \| :--- \| :--- \| :--- \| \| `audio/flac` \| FLAC (flac) \| FLAC 24000 Hz \| \| `video/mp2t;codecs=aac` \| MPEG Transport Stream (Audio only) \| AAC 70 kbit/s \| \| `video/mp2t;codecs=opus` \| MPEG Transport Stream (Audio only) \| OPUS 32 kbit/s \| \| `audio/ogg` \| Ogg (ogg/oga) \| OPUS 32 kbit/s \| \| `audio/ogg;codecs=flac` \| Ogg (ogg/oga) \| FLAC 24000 Hz \| \| `audio/ogg;codecs=opus` \| Ogg (ogg/oga) \| OPUS 32 kbit/s \| \| `audio/opus` \| - \| OPUS 32 kbit/s \| \| `audio/pcm;encoding=alaw;rate=8000` \| - \| PCM A-Law 8000 Hz (G.711) \| \| `audio/pcm;encoding=ulaw;rate=8000` \| - \| PCM µ-Law 8000 Hz (G.711) \| \| `audio/pcm;encoding=s16le;rate=16000` \| - \| PCM signed 16-bit little-endian 16000 Hz \| \| `audio/pcm;encoding=s16le;rate=24000` \| - \| PCM signed 16-bit little-endian 24000 Hz \| \| `audio/webm` \| WebM (webm) \| OPUS 32 kbit/s \| \| `audio/webm;codecs=opus` \| WebM (webm) \| OPUS 32 kbit/s \| \| `audio/x-matroska;codecs=aac` \| Matroska (mkv/mka) \| AAC 70 kbit/s \| \| `audio/x-matroska;codecs=flac` \| Matroska (mkv/mka) \| FLAC 24000 Hz \| \| `audio/x-matroska;codecs=opus` \| Matroska (mkv/mka) \| OPUS 32 kbit/s \| We recommend the following formats as good tradeoffs between quality and bandwidth: - OPUS (WebM): 32 kbps, recommended for low bandwidth scenarios (default) - PCM 24kHz: 384 kbps, high quality |
+| `target_media_voice` | `male \| female \| match` | No | Target audio voice selection for synthesized speech. The default voice is language dependent. Use `match` for speaker match, which produces translated speech with a voice close to the speaker's voice. Speaker match is only available for target languages whose translated speech is provided by DeepL, not for languages provided through external service partners. See the [supported languages table](/docs/voice/supported-voice-languages) for details. Requesting `match` for a target language that does not support it is not an error: the session is created and that language's translated speech uses a preset voice instead. `match` is also required for the Aure v2 speech-to-speech model. See [Aure v2 requirements](/docs/voice/voice-api-requirements#aure-v2-requirements). |
+| `spoken_terms_id` | `string` | No | (beta) The ID of a Spoken Terms collection used to inform transcription. |
+| `glossary_id` | `string` | No | Specify the glossary to use for the target transcripts (translations). For new integrations we recommend the more general `glossary_ids`. Cannot be used together with `glossary_ids`. |
+| `glossary_ids` | `string[]` | No | Specify the glossaries to use for the target transcripts (translations), as an array of glossary IDs ordered by priority (highest first). Each glossary's matching terms are applied to the translation; where entries conflict, the higher-priority glossary wins. Unknown glossary IDs are ignored. In realtime Voice, glossary terms are matched against the streaming source transcription, which affects how and when terms are applied. See [Glossaries in realtime Voice](/docs/voice/overview#glossaries-in-realtime-voice). Cannot be used together with `glossary_id`. Requests that exceed the [session limit](/docs/voice/voice-api-requirements#session-limits), contain duplicates, or combine `glossary_ids` with `glossary_id` are rejected with a `400 Bad Request` before a session is created. |
+| `formality` | `default \| formal \| more \| informal \| less` | No | Sets whether the translated text should lean towards formal or informal language. Possible options are: * `default` - use the default formality for the target language * `formal`/`more` - for a more formal language * `informal`/`less` - for a more informal language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `streaming_url` | `string \| null` | No | The WebSocket URL to use for establishing [the stream connection](/api-reference/voice/websocket-streaming). |
+| `token` | `string \| null` | No | A unique ephemeral token for authentication with the streaming endpoint. Pass this as a query parameter when connecting to [the streaming URL](/api-reference/voice/websocket-streaming). This token is ephemeral and valid for a short time and one-time use only. |
+| `session_id` | `string \| null` | No | Internal use only. A unique identifier for the requested stream. |
+
+
+
+---
+
+## reconnect
+
+`voice.reconnect`
+
+Request Reconnection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepl.api.voice.reconnect({ token: 'VGhpcyBpcyBhIGZha2UgdG9rZW4K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | The latest ephemeral token obtained for the stream. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `streaming_url` | `string \| null` | No | The WebSocket URL to use for establishing [the stream connection](/api-reference/voice/websocket-streaming). |
+| `token` | `string \| null` | No | A unique ephemeral token for authentication with the streaming endpoint. Pass this as a query parameter when connecting to [the streaming URL](/api-reference/voice/websocket-streaming). This token is ephemeral and valid for a short time and one-time use only. |
+| `session_id` | `string \| null` | No | Internal use only. A unique identifier for the requested stream. |
+
+
+
+---
+

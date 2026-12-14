@@ -1,0 +1,331 @@
+---
+title: "Hubstaff API: Member Limits"
+sidebarTitle: "Member Limits"
+description: "Hubstaff API reference for Member Limits: 5 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`memberLimits.create`
+
+Creates a member budget limit group for the given project. All `member_ids` must already be project members. Users assigned to another group are moved to the new group. `alerts` are optional and update project-level notification settings shared by every group on the project. Example request body: ```json { "type": "cost", "cost": 250.25, "recurrence": "weekly", "recurrence_start": 0, "alerts": {"near_limit": 75, "notify_members": true}, "member_ids": [101, 102] } ``` Returns the created member limit group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.memberLimits.create({
+	project_id: 841201,
+	type: 'cost',
+	member_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `type` | `cost \| hours` | Yes | Member limit type (`cost` or `hours`) |
+| `rate` | `bill_rate \| pay_rate` | No | When type is cost, specifies which rate to use (`bill_rate` or `pay_rate`) |
+| `cost` | `number` | No | Cost limit (required when type is cost) |
+| `hours` | `number` | No | Hours limit (required when type is hours) |
+| `start_date` | `string` | No | Start date for fixed budgets (mutually exclusive with recurrence) |
+| `recurrence` | `weekly \| monthly` | No | Makes the limit reset periodically. Omit for fixed budgets |
+| `recurrence_start` | `number` | No | Weekly: 0=Sunday..6=Saturday. Monthly: day of month (1-31) |
+| `alerts` | `object` | No | Project-level alert settings shared across all groups on the project |
+| `member_ids` | `number[]` | Yes | Project member user IDs assigned to the group |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  near_limit?: number,
+  notify_members?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  member_limit?: {
+    id?: number | null,
+    type?: string | null,
+    rate?: string | null,
+    cost?: number | null,
+    hours?: number | null,
+    start_date?: string | null,
+    recurrence?: string | null,
+    recurrence_start?: number | null,
+    alerts?: {
+    } | null,
+    member_ids?: number[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`memberLimits.delete`
+
+Deletes a member budget limit group for the given project. Assigned members are removed from the group. Project-level `alerts` settings are not changed. Returns `204 No Content` on success.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hubstaff.api.memberLimits.delete({ project_id: 841201, member_limit_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `member_limit_id` | `number` | Yes | Member Limit ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  member_limit?: {
+    id?: number | null,
+    type?: string | null,
+    rate?: string | null,
+    cost?: number | null,
+    hours?: number | null,
+    start_date?: string | null,
+    recurrence?: string | null,
+    recurrence_start?: number | null,
+    alerts?: {
+    } | null,
+    member_ids?: number[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`memberLimits.get`
+
+Returns the member budget limit group with the given ID. Requires organization owner or organization manager for the project's organization. `alerts` reflect the project's shared notification settings, not a per-group value.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.memberLimits.get({ project_id: 841201, member_limit_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `member_limit_id` | `number` | Yes | Member Limit ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  member_limit?: {
+    id?: number | null,
+    type?: string | null,
+    rate?: string | null,
+    cost?: number | null,
+    hours?: number | null,
+    start_date?: string | null,
+    recurrence?: string | null,
+    recurrence_start?: number | null,
+    alerts?: {
+    } | null,
+    member_ids?: number[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`memberLimits.list`
+
+Returns paginated member budget limit groups for the given project. Requires organization owner or organization manager for the project's organization. Each group includes project-level `alerts` settings shared across all groups on the project . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.memberLimits.list({ project_id: 841201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  member_limits?: {
+    id?: number | null,
+    type?: string | null,
+    rate?: string | null,
+    cost?: number | null,
+    hours?: number | null,
+    start_date?: string | null,
+    recurrence?: string | null,
+    recurrence_start?: number | null,
+    alerts?: {
+    } | null,
+    member_ids?: number[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`memberLimits.update`
+
+Updates a member budget limit group for the given project. At least one of `member_ids`, `alerts`, or a complete budget configuration must be provided. - `member_ids` — when provided, fully replaces the group's members. Omit to leave members unchanged. - `alerts` — when provided, updates project-level settings shared by all groups. Omit to preserve alerts. - Budget fields — provide the full set (`type` plus `cost` or `hours`, and optional `rate`, `recurrence`, `recurrence_start`, `start_date`) or omit them entirely. Mixed budget payloads are rejected. Users moved from another group are reassigned automatically. Returns the updated member limit group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.memberLimits.update({ project_id: 841201, member_limit_id: 1, type: 'cost' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | — |
+| `member_limit_id` | `number` | Yes | Member Limit ID |
+| `type` | `cost \| hours` | No | Member limit type (`cost` or `hours`) |
+| `rate` | `bill_rate \| pay_rate` | No | When type is cost, specifies which rate to use (`bill_rate` or `pay_rate`) |
+| `cost` | `number` | No | Cost limit (required when type is cost) |
+| `hours` | `number` | No | Hours limit (required when type is hours) |
+| `start_date` | `string` | No | Start date for fixed budgets (mutually exclusive with recurrence) |
+| `recurrence` | `weekly \| monthly` | No | Makes the limit reset periodically. Omit to preserve existing recurrence |
+| `recurrence_start` | `number` | No | Weekly: 0=Sunday..6=Saturday. Monthly: day of month (1-31) |
+| `alerts` | `object` | No | Project-level alert settings shared across all groups on the project |
+| `member_ids` | `number[]` | No | Replaces the group member list when provided |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  near_limit?: number,
+  notify_members?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  member_limit?: {
+    id?: number | null,
+    type?: string | null,
+    rate?: string | null,
+    cost?: number | null,
+    hours?: number | null,
+    start_date?: string | null,
+    recurrence?: string | null,
+    recurrence_start?: number | null,
+    alerts?: {
+    } | null,
+    member_ids?: number[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

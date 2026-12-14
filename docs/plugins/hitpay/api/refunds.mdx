@@ -1,0 +1,116 @@
+---
+title: "HitPay API: Refunds"
+sidebarTitle: "Refunds"
+description: "HitPay API reference for Refunds: 2 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`refunds.create`
+
+The API to refund the charge.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.refunds.create({ amount: 10, payment_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Unique key, up to 255 bytes, that makes a retry safe. A repeat of the same request with the same key within 24 hours returns the first response instead of refunding again. |
+| `amount` | `number` | Yes | The remaining amount to be refunded. |
+| `payment_id` | `string` | Yes | Payment ID for the successful payment request |
+| `webhook` | `string` | No | The webhook URL |
+| `send_email` | `true \| false` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  refunded_by?: string | null,
+  payment_id?: string | null,
+  amount_refunded?: number | null,
+  total_amount?: number | null,
+  currency?: string | null,
+  status?: string | null,
+  payment_method?: string | null,
+  provider_fee?: number | null,
+  provider_fee_currency?: string | null,
+  refunded_at?: string | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`refunds.get`
+
+Get the refund detail. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.refunds.get({ refund_id: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string` | Yes | The refund id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  refunded_by?: string | null | null,
+  payment_id?: string | null,
+  amount_refunded?: number | null,
+  total_amount?: number | null,
+  currency?: string | null,
+  status?: string | null,
+  payment_method?: string | null,
+  provider_fee?: number | null | null,
+  provider_fee_currency?: string | null | null,
+  refunded_at?: string | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

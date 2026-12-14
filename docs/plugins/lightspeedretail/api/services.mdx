@@ -1,0 +1,522 @@
+---
+title: "Lightspeed Retail API: Services"
+sidebarTitle: "Services"
+description: "Lightspeed Retail API reference for Services: 3 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`services.create`
+
+Create a service order. Lightspeed Retail POST /api/2026-10/services.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.services.create({ customer_id: '7e871e77-1982-5cb8-b14f-113595c4bf78', outlet_id: 'e058ea02-c565-405f-be27-cefaeeca1f92', register_id: '848eb47c-68e6-5383-be34-57000e2aa46e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigned_user_id` | `string` | No | The user assigned to work on the service order |
+| `customer_id` | `string` | Yes | The customer associated with the service |
+| `extra_fields` | `object` | No | Deprecated. Additional custom fields for the service order |
+| `item` | `object` | No | Service item and its details |
+| `job_status_id` | `string \| null` | No | The ID of a custom service status to assign to this order. When provided, overrides the `status` field. |
+| `location` | `string` | No | Location where the service will be performed |
+| `notes` | `object[]` | No | Notes associated with the service order |
+| `outlet_id` | `string` | Yes | The outlet of the service order |
+| `register_id` | `string` | Yes | The register of the service order |
+| `status` | `string` | No | The status of the service order |
+
+<AccordionGroup>
+<Accordion title="extra_fields full type">
+
+```text
+{
+  location?: string,
+  note?: string
+}
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  description?: string,
+  initial_condition?: string,
+  item_id?: string,
+  item_name?: string,
+  serial_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  body?: string,
+  created_at?: string,
+  is_visible_to_customer?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[] \| null` | No | An array of service notes, or null if no notes exist. |
+| `service` | `object \| null` | No | — |
+| `serviceItems` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  body?: string | null,
+  createdAt?: string | null,
+  id?: string | null,
+  is_visible_to_customer?: boolean | null,
+  location?: string | null,
+  serviceId?: string | null,
+  serviceStatus?: number | null,
+  user?: {
+    account_type?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    display_name?: string | null | null,
+    email?: string | null | null,
+    email_verified_at?: string | null | null,
+    enabled?: boolean | null,
+    enabled_mfa?: {
+      created_at?: string | null,
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    id?: string | null,
+    image_source?: string | null,
+    images?: {
+      original?: string | null,
+      sl?: string | null,
+      sm?: string | null,
+      ss?: string | null,
+      st?: string | null,
+      standard?: string | null,
+      thumb?: string | null
+    } | null | null,
+    is_primary_user?: boolean | null,
+    permissions?: string[] | null | null,
+    require_password_change?: boolean | null,
+    restricted_outlet_id?: string | null | null,
+    restricted_outlet_ids?: string[] | null,
+    roles?: {
+      id?: string | null,
+      name?: string | null,
+      system_role_id?: string | null
+    }[] | null,
+    rules?: {
+    } | null,
+    seen_at?: string | null,
+    switch_id?: string | null,
+    target_daily?: number | null | null,
+    target_monthly?: number | null | null,
+    target_weekly?: number | null | null,
+    time_until_deletion?: string | null | null,
+    updated_at?: string | null,
+    username?: string | null,
+    version?: number | null
+  } | null,
+  userId?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  agenda?: {
+    date?: string | null,
+    minutes_scheduled?: number | null
+  } | null | null,
+  assigned_user_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  line_items?: {
+    fulfillment_type?: string | null,
+    gift_card?: {
+    } | null | null,
+    id?: string | null,
+    is_picklist_pickable?: boolean | null,
+    note?: string | null,
+    price_set?: boolean | null,
+    product_id?: string | null,
+    promotions?: {
+      description?: string | null,
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    quantity?: string | null,
+    register_id?: string | null,
+    register_sequence_id?: string | null,
+    sales_person_id?: string | null,
+    sequence?: number | null,
+    sku?: string | null,
+    state?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: number | null
+    }[] | null,
+    unit_discount?: string | null,
+    unit_loyalty?: string | null,
+    unit_price?: string | null
+  }[] | null,
+  location?: string | null,
+  retailer_id?: string | null,
+  sale_id?: string | null,
+  status?: string | null,
+  status_details?: {
+    created_at?: string | null,
+    display_name?: string | null,
+    display_order?: number | null | null,
+    id?: string | null,
+    retailer_id?: string | null,
+    status_key?: string | null,
+    system_default?: boolean | null,
+    updated_at?: string | null
+  } | null | null,
+  totals?: {
+    is_sale_level_discount_percentage?: boolean | null,
+    sale_level_discount_value?: string | null,
+    sub_total?: string | null,
+    total_amount?: string | null,
+    total_promotion?: string | null,
+    total_tax?: string | null
+  } | null,
+  updated_at?: string | null | null,
+  updated_by?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="serviceItems full type">
+
+```text
+{
+  item_details?: {
+    description?: string | null,
+    initial_condition?: string | null,
+    item_id?: string | null,
+    item_name?: string | null,
+    serial_number?: string | null
+  } | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`services.get`
+
+Get service. Lightspeed Retail GET /api/2026-10/services/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.services.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the service to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[] \| null` | No | An array of service notes, or null if no notes exist. |
+| `service` | `object \| null` | No | — |
+| `serviceItems` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  body?: string | null,
+  createdAt?: string | null,
+  id?: string | null,
+  is_visible_to_customer?: boolean | null,
+  location?: string | null,
+  serviceId?: string | null,
+  serviceStatus?: number | null,
+  user?: {
+    account_type?: string | null,
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    display_name?: string | null | null,
+    email?: string | null | null,
+    email_verified_at?: string | null | null,
+    enabled?: boolean | null,
+    enabled_mfa?: {
+      created_at?: string | null,
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    id?: string | null,
+    image_source?: string | null,
+    images?: {
+      original?: string | null,
+      sl?: string | null,
+      sm?: string | null,
+      ss?: string | null,
+      st?: string | null,
+      standard?: string | null,
+      thumb?: string | null
+    } | null | null,
+    is_primary_user?: boolean | null,
+    permissions?: string[] | null | null,
+    require_password_change?: boolean | null,
+    restricted_outlet_id?: string | null | null,
+    restricted_outlet_ids?: string[] | null,
+    roles?: {
+      id?: string | null,
+      name?: string | null,
+      system_role_id?: string | null
+    }[] | null,
+    rules?: {
+    } | null,
+    seen_at?: string | null,
+    switch_id?: string | null,
+    target_daily?: number | null | null,
+    target_monthly?: number | null | null,
+    target_weekly?: number | null | null,
+    time_until_deletion?: string | null | null,
+    updated_at?: string | null,
+    username?: string | null,
+    version?: number | null
+  } | null,
+  userId?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="service full type">
+
+```text
+{
+  agenda?: {
+    date?: string | null,
+    minutes_scheduled?: number | null
+  } | null | null,
+  assigned_user_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  line_items?: {
+    fulfillment_type?: string | null,
+    gift_card?: {
+    } | null | null,
+    id?: string | null,
+    is_picklist_pickable?: boolean | null,
+    note?: string | null,
+    price_set?: boolean | null,
+    product_id?: string | null,
+    promotions?: {
+      description?: string | null,
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    quantity?: string | null,
+    register_id?: string | null,
+    register_sequence_id?: string | null,
+    sales_person_id?: string | null,
+    sequence?: number | null,
+    sku?: string | null,
+    state?: string | null,
+    tax_components?: {
+      rate_id?: string | null,
+      total_tax?: number | null
+    }[] | null,
+    unit_discount?: string | null,
+    unit_loyalty?: string | null,
+    unit_price?: string | null
+  }[] | null,
+  location?: string | null,
+  retailer_id?: string | null,
+  sale_id?: string | null,
+  status?: string | null,
+  status_details?: {
+    created_at?: string | null,
+    display_name?: string | null,
+    display_order?: number | null | null,
+    id?: string | null,
+    retailer_id?: string | null,
+    status_key?: string | null,
+    system_default?: boolean | null,
+    updated_at?: string | null
+  } | null | null,
+  totals?: {
+    is_sale_level_discount_percentage?: boolean | null,
+    sale_level_discount_value?: string | null,
+    sub_total?: string | null,
+    total_amount?: string | null,
+    total_promotion?: string | null,
+    total_tax?: string | null
+  } | null,
+  updated_at?: string | null | null,
+  updated_by?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="serviceItems full type">
+
+```text
+{
+  item_details?: {
+    description?: string | null,
+    initial_condition?: string | null,
+    item_id?: string | null,
+    item_name?: string | null,
+    serial_number?: string | null
+  } | null,
+  location?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`services.list`
+
+List services. Lightspeed Retail GET /api/2026-10/services.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.services.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `number` | No | The lower limit for the service id to be included in the response. For proper pagination, it needs to be the service id of the last item in the response from your previous request. |
+| `limit` | `number` | No | The maximum number of items to be returned in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_next` | `boolean \| null` | No | Whether or not there are more pages available |
+| `jobs` | `object[] \| null` | No | — |
+| `total_jobs` | `number \| null` | No | Total number of jobs |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  service?: {
+    agenda?: {
+      date?: string | null,
+      minutes_scheduled?: number | null
+    } | null | null,
+    assigned_user_id?: string | null,
+    created_at?: string | null,
+    id?: string | null,
+    line_items?: {
+      fulfillment_type?: string | null,
+      gift_card?: {
+      } | null | null,
+      id?: string | null,
+      is_picklist_pickable?: boolean | null,
+      note?: string | null,
+      price_set?: boolean | null,
+      product_id?: string | null,
+      promotions?: {
+        description?: string | null,
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      quantity?: string | null,
+      register_id?: string | null,
+      register_sequence_id?: string | null,
+      sales_person_id?: string | null,
+      sequence?: number | null,
+      sku?: string | null,
+      state?: string | null,
+      tax_components?: {
+        rate_id?: string | null,
+        total_tax?: number | null
+      }[] | null,
+      unit_discount?: string | null,
+      unit_loyalty?: string | null,
+      unit_price?: string | null
+    }[] | null,
+    location?: string | null,
+    retailer_id?: string | null,
+    sale_id?: string | null,
+    status?: string | null,
+    status_details?: {
+      created_at?: string | null,
+      display_name?: string | null,
+      display_order?: number | null | null,
+      id?: string | null,
+      retailer_id?: string | null,
+      status_key?: string | null,
+      system_default?: boolean | null,
+      updated_at?: string | null
+    } | null | null,
+    totals?: {
+      is_sale_level_discount_percentage?: boolean | null,
+      sale_level_discount_value?: string | null,
+      sub_total?: string | null,
+      total_amount?: string | null,
+      total_promotion?: string | null,
+      total_tax?: string | null
+    } | null,
+    updated_at?: string | null | null,
+    updated_by?: string | null
+  } | null | null,
+  service_item?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

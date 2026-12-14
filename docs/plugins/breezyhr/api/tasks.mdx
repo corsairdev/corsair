@@ -1,0 +1,93 @@
+---
+title: "Breezy HR API: Tasks"
+sidebarTitle: "Tasks"
+description: "Breezy HR API reference for Tasks: 1 `breezyhr.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Breezy HR API reference](/plugins/breezyhr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`tasks.list`
+
+Lists tasks, open ones by default. Team tasks come only from positions where the authenticated user has task access; for a single `position_id` without it, the response is `403`. `assigned_to=me` lists the user's own tasks on any position. A scorecard request is a task of type `taskCandidateScorecard`, one per requested user and candidate, completed when that user submits the scorecard. So `?type=taskCandidateScorecard` lists who still owes scorecards across the company, and `?position_id={id}&type=taskCandidateScorecard&include_completed=true` shows one job's requests with who has and hasn't submitted. Requests scheduled by a stage action with a delay appear once they are due to send. At most 1,000 tasks are read per call, newest first; `truncated` is `true` when that limit was reached.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.tasks.list({ companyId: 'example-company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `position_id` | `string` | No | The team's tasks on one position. Required unless `type` is sent or `assigned_to` is `me`. |
+| `candidate_id` | `string` | No | Only tasks about this candidate. Needs `position_id`. |
+| `type` | `string` | No | Only this type of task, for example `taskCandidateScorecard` (scorecard requests) or `taskGeneral`. Without `position_id`, lists this type of open task across the company. |
+| `assigned_to` | `string` | No | `me` for the authenticated user's own tasks, or a user id for the team tasks assigned to that user. |
+| `include_completed` | `true \| false` | No | `true` to include completed tasks. Needs `position_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | — |
+| `truncated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  _id?: string | null,
+  type?: string | null,
+  title?: string | null,
+  description?: string | null,
+  users?: string[] | null,
+  attachments?: {
+  }[] | null,
+  due_date?: string | null,
+  completed?: boolean | null,
+  completed_date?: string | null,
+  completed_by?: {
+    _id?: string | null,
+    email_address?: string | null,
+    name?: string | null,
+    username?: string | null,
+    initial?: string | null
+  } | null,
+  acting_user?: {
+    _id?: string | null,
+    email_address?: string | null,
+    name?: string | null,
+    username?: string | null,
+    initial?: string | null
+  } | null,
+  position_id?: string | null,
+  candidate_id?: string | null,
+  candidate?: {
+    _id?: string | null,
+    name?: string | null
+  } | null,
+  scorecard_id?: string | null,
+  scorecard?: {
+    _id?: string | null,
+    name?: string | null
+  } | null,
+  creation_date?: string | null,
+  updated_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

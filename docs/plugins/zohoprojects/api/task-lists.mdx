@@ -1,0 +1,847 @@
+---
+title: "Zoho Projects API: Task Lists"
+sidebarTitle: "Task Lists"
+description: "Zoho Projects API reference for Task Lists: 9 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cloneTaskList
+
+`taskLists.cloneTaskList`
+
+Create a task list in the specified project by cloning an existing task list from a project, project template, or task template.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.taskLists.cloneTaskList({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `source_tasklist` | `object` | No | Specify the task list that should be copied. |
+| `milestone` | `object` | No | Specify the destination phase. |
+| `flag` | `internal \| external` | No | Specify the task list flag. |
+| `shift_date` | `string` | No | Enter the date shift configuration in ISO 8601 format to adjust task dates when copying the task list. |
+| `include_dependent_tasklists` | `boolean` | No | Specify whether dependent task lists should also be copied along with the source task list. Accepted values: true or false. |
+| `status_mapping` | `object[]` | No | Specify the mapping between source task list statuses and destination project statuses when the source statuses are not available in the destination project layout.&lt;br&gt; &lt;br&gt; If mapping to the existing status: Enter the ID in both old_status and new_status. &lt;br&gt; &lt;br&gt; If creating and mapping new status: Enter the ID in old_status, and specify name, color, and type in new_status. |
+| `tags` | `object[]` | No | Specify tags to add or remove during task list creation. |
+
+<AccordionGroup>
+<Accordion title="source_tasklist full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="milestone full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="status_mapping full type">
+
+```text
+{
+  old_status?: {
+    id?: string
+  },
+  new_status?: {
+    id?: string,
+    name?: string,
+    color?: string,
+    type?: open | closed
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `milestone` | `object \| null` | No | — |
+| `flag` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_via` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `last_updated_time` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `meta_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="milestone full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  zuid?: number | null,
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  milestone_sequence?: number | null,
+  project_sequence?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color_class?: string | null,
+  color_hexcode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta_info full type">
+
+```text
+{
+  is_completed?: boolean | null,
+  is_rolled?: boolean | null,
+  is_general?: boolean | null,
+  has_comments?: boolean | null,
+  is_none_milestone_tasklist?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## closeTaskList
+
+`taskLists.closeTaskList`
+
+Modify status of the task list as closed in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.taskLists.closeTaskList({ portal_id: '123456789', project_id: '123456789', tasklist_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `tasklist_id` | `string` | Yes | Identifier of a tasklist. Obtained from the [Get Tasklists API](task_lists/task_list_templates#task_lists-task_list_templates-get_task_lists_from_a_template) - the "id" field in the response corresponds to tasklist_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`taskLists.create`
+
+Add a Task list to the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.taskLists.create({ portal_id: '123456789', project_id: '123456789', name: 'Zylker Inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `name` | `string` | Yes | Enter the name of the task list |
+| `milestone` | `object` | No | Enter the associated milestone ID. |
+| `flag` | `internal \| external` | No | Set the task list flag. Accepted values: &lt;code&gt;internal&lt;/code&gt;,&lt;code&gt;external&lt;/code&gt; . |
+| `status` | `active \| completed` | No | Specify the status of the task list. Accepted values: &lt;code&gt;active&lt;/code&gt; or &lt;code&gt;completed&lt;/code&gt;. |
+| `tags` | `object[]` | No | Specify the tags to associate with this task list. Use &lt;code&gt;add&lt;/code&gt; to attach new tags or &lt;code&gt;remove&lt;/code&gt; to detach existing ones. |
+
+<AccordionGroup>
+<Accordion title="milestone full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_time` | `string \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+| `flag` | `string \| null` | No | — |
+| `milestone` | `object \| null` | No | — |
+| `last_updated_time` | `string \| null` | No | — |
+| `created_via` | `string \| null` | No | — |
+| `meta_info` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `color` | `string \| null` | No | Color code of the task list, in hexadecimal. |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  project_sequence?: number | null,
+  milestone_sequence?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="milestone full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta_info full type">
+
+```text
+{
+  is_rolled?: boolean | null,
+  has_comments?: boolean | null,
+  is_general?: boolean | null,
+  is_completed?: boolean | null,
+  is_none_milestone_tasklist?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  email?: string | null,
+  zuid?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDefaultTasklist
+
+`taskLists.createDefaultTasklist`
+
+Create Default tasklist for a Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.taskLists.createDefaultTasklist({ portal_id: '123456789', project_id: '123456789', flag: 'internal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `flag` | `internal \| external` | Yes | Set the task list flag. Accepted values: &lt;code&gt;internal&lt;/code&gt;,&lt;code&gt;external&lt;/code&gt; . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequence` | `number \| null` | No | — |
+| `flag` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `is_default` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`taskLists.delete`
+
+Remove a task list from the project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.taskLists.delete({ portal_id: '123456789', project_id: '123456789', tasklist_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `tasklist_id` | `string` | Yes | Identifier of a tasklist. Obtained from the [Get Tasklists API](task_lists/task_list_templates#task_lists-task_list_templates-get_task_lists_from_a_template) - the "id" field in the response corresponds to tasklist_id. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`taskLists.get`
+
+Retrieve the details of a specific task list.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.taskLists.get({ portal_id: '123456789', project_id: '123456789', tasklist_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `tasklist_id` | `string` | Yes | Identifier of a tasklist. Obtained from the [Get Tasklists API](task_lists/task_list_templates#task_lists-task_list_templates-get_task_lists_from_a_template) - the "id" field in the response corresponds to tasklist_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `milestone` | `object \| null` | No | — |
+| `flag` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `color` | `string \| null` | No | Color code of the task list, in hexadecimal. |
+| `created_via` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `last_updated_time` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `meta_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="milestone full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  zuid?: number | null,
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  milestone_sequence?: number | null,
+  project_sequence?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta_info full type">
+
+```text
+{
+  is_completed?: boolean | null,
+  is_rolled?: boolean | null,
+  is_general?: boolean | null,
+  has_comments?: boolean | null,
+  is_none_milestone_tasklist?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByPortal
+
+`taskLists.getByPortal`
+
+Retrieve task lists from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.taskLists.getByPortal({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `filter` | `object` | No | Enter filter criteria. |
+| `page` | `number` | No | Enter the page number to retrieve. Default: 1. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `sort_by` | `string` | No | Enter the sort criteria. Accepted values: ASC(field_name) or DESC(field_name) |
+| `view_id` | `string` | No | Enter the custom view ID. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    module_name?: tasklist | milestone | projects | task | phase
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `tasklists` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  page_count?: number | null,
+  has_next_page?: boolean | null,
+  sort_by?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasklists full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  milestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  flag?: string | null,
+  status?: string | null,
+  color?: string | null,
+  created_time?: string | null,
+  last_updated_time?: string | null,
+  created_by?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  sequence?: {
+    milestone_sequence?: number | null,
+    project_sequence?: number | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  meta_info?: {
+    is_completed?: boolean | null,
+    is_rolled?: boolean | null,
+    is_general?: boolean | null,
+    has_comments?: boolean | null,
+    is_none_milestone_tasklist?: boolean | null,
+    count_info?: {
+      filtered_task_count?: number | null,
+      open_task_count?: number | null,
+      closed_task_count?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskLists.list`
+
+Retrieve task lists associated with a specific project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.taskLists.list({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `filter` | `object` | No | Enter the filter criteria. |
+| `page` | `number` | No | Enter the page number to retrieve. Default: 1. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `sort_by` | `string` | No | Enter the sort criteria. Accepted values: ASC(field_name) or DESC(field_name) |
+| `view_id` | `string` | No | Enter the custom view ID. You can obtain it from the [Get Task Custom Views API](tasks/task_custom_view#tasks-task_custom_view-get_task_custom_views_in_project) (the "id" field in the response). |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    module_name?: tasklist | milestone | projects | task | phase
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `object \| null` | No | — |
+| `tasklists` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="page_info full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  page_count?: number | null,
+  has_next_page?: boolean | null,
+  sort_by?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasklists full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  milestone?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  flag?: string | null,
+  status?: string | null,
+  color?: string | null,
+  created_time?: string | null,
+  last_updated_time?: string | null,
+  created_by?: {
+    zuid?: number | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  sequence?: {
+    milestone_sequence?: number | null,
+    project_sequence?: number | null
+  } | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  meta_info?: {
+    is_completed?: boolean | null,
+    is_rolled?: boolean | null,
+    is_general?: boolean | null,
+    has_comments?: boolean | null,
+    is_none_milestone_tasklist?: boolean | null,
+    count_info?: {
+      filtered_task_count?: number | null,
+      open_task_count?: number | null,
+      closed_task_count?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taskLists.update`
+
+Modify details of the task list in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.taskLists.update({ portal_id: '123456789', project_id: '123456789', tasklist_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `tasklist_id` | `string` | Yes | Identifier of a tasklist. Obtained from the [Get Tasklists API](task_lists/task_list_templates#task_lists-task_list_templates-get_task_lists_from_a_template) - the "id" field in the response corresponds to tasklist_id. |
+| `name` | `string` | No | Enter the task list name. |
+| `milestone` | `object` | No | Specify the milestone to associate with this task list. Enter the milestone ID. |
+| `flag` | `internal \| external` | No | Specify the visibility of the task list. Accepted values: &lt;code&gt;internal&lt;/code&gt; (hidden from client users) or &lt;code&gt;external&lt;/code&gt; (visible to client users). |
+| `status` | `active \| completed` | No | Specify the status of the task list. Accepted values: &lt;code&gt;active&lt;/code&gt; or &lt;code&gt;completed&lt;/code&gt;. |
+| `tags` | `object[]` | No | Update the tags associated with this task list. Use &lt;code&gt;add&lt;/code&gt; to attach new tags or &lt;code&gt;remove&lt;/code&gt; to detach existing ones. |
+| `color` | `string` | No | Enter the color of the tasklist. |
+
+<AccordionGroup>
+<Accordion title="milestone full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_time` | `string \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+| `flag` | `string \| null` | No | — |
+| `milestone` | `object \| null` | No | — |
+| `last_updated_time` | `string \| null` | No | — |
+| `created_via` | `string \| null` | No | — |
+| `meta_info` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `color` | `string \| null` | No | Color code of the task list, in hexadecimal. |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  project_sequence?: number | null,
+  milestone_sequence?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="milestone full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta_info full type">
+
+```text
+{
+  is_rolled?: boolean | null,
+  has_comments?: boolean | null,
+  is_general?: boolean | null,
+  is_completed?: boolean | null,
+  is_none_milestone_tasklist?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  zpuid?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  email?: string | null,
+  zuid?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

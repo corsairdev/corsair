@@ -1,0 +1,269 @@
+---
+title: "Braintree API: Paypal Billing Agreements"
+sidebarTitle: "Paypal Billing Agreements"
+description: "Braintree API reference for Paypal Billing Agreements: 3 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paypalBillingAgreements.create`
+
+Set up a PayPal Billing Agreement Token for approval by a PayPal user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paypalBillingAgreements.create({
+	input: { returnUrl: 'https://example.com/callback', cancelUrl: 'https://example.com/callback' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input field for creating a PayPal Billing Agreement Token. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  merchantAccountId?: string,
+  returnUrl: any,
+  cancelUrl: any,
+  description?: string,
+  email?: any,
+  offerPayPalCredit?: boolean,
+  recurringBillingPlan?: {
+    planType: INSTALLMENT | RECURRING | SUBSCRIPTION | UNSCHEDULED,
+    planMetadata?: {
+      name?: string,
+      product?: {
+        description?: string,
+        quantity?: number,
+        price?: string
+      },
+      billingCycles: {
+        trial?: boolean,
+        pricingScheme?: {
+          pricingModel?: AUTO_RELOAD | FIXED | VARIABLE,
+          price?: string,
+          reloadThresholdAmount?: string
+        },
+        frequencyInterval?: {
+          billingFrequencyUnit?: DAY | MONTH | WEEK | YEAR,
+          billingFrequency?: number
+        },
+        billingCycleSequence: number,
+        startDate?: string,
+        numberOfExecutions?: number
+      }[],
+      oneTimeCharges?: {
+        oneTimeFeeAmount?: string,
+        shippingAmount?: string
+      },
+      totalAmount: string,
+      taxAmount?: string,
+      currencyCode: any
+    }
+  },
+  paypalRiskCorrelationId?: string,
+  paypalExperienceProfile?: {
+    brandName?: string,
+    landingPageType?: BILLING | DEFAULT | LOGIN,
+    locale?: any,
+    userAction?: CONTINUE | SETUP_NOW,
+    shippingPreference?: BUYER_SELECTS_ADDRESS | MERCHANT_PROVIDED_ADDRESS_LOCKED | NO_SHIPPING_ADDRESS
+  },
+  shippingAddress?: {
+    company?: string,
+    streetAddress?: string,
+    addressLine1?: string,
+    extendedAddress?: string,
+    addressLine2?: string,
+    firstName?: string,
+    lastName?: string,
+    locality?: string,
+    adminArea2?: string,
+    region?: string,
+    adminArea1?: string,
+    postalCode?: string,
+    countryCode?: string,
+    phone?: {
+      countryPhoneCode: string,
+      phoneNumber: string,
+      extensionNumber?: string
+    }
+  },
+  paypalProductAttributes?: {
+    paypalBillingAgreementChargePattern?: DEFERRED | IMMEDIATE | RECURRING_POSTPAID | RECURRING_PREPAID | THRESHOLD_POSTPAID | THRESHOLD_PREPAID
+  },
+  customerSessionId?: string,
+  appSwitchContext?: {
+    nativeApp?: {
+      osType?: ANDROID | IOS | OTHER,
+      osVersion?: string,
+      returnAppUrl?: any,
+      cancelAppUrl?: any,
+      fallbackUrlScheme?: string
+    },
+    mobileWeb?: {
+      buyerUserAgent?: string,
+      returnFlow?: AUTO | MANUAL
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `billingAgreementToken` | `string \| null` | No | The Billing Agreement token. |
+| `approvalUrl` | `any \| null` | No | The URL for getting user approval of the PayPal Billing Agreement. |
+| `launchPayPalApp` | `boolean \| null` | No | Indicates app switch eligibility. |
+
+
+
+---
+
+## tokenize
+
+`paypalBillingAgreements.tokenize`
+
+Tokenize PayPal account and return a payload that includes a single-use payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paypalBillingAgreements.tokenize({
+	input: {
+		billingAgreement: { billingAgreementToken: '<PayPal billing agreement token>' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for tokenizing a PayPal account. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  merchantAccountId?: string,
+  billingAgreement: {
+    billingAgreementToken: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+| `returnUrl` | `any \| null` | No | The URL to which the merchant should redirect the user after tokenizing the PayPal Billing Agreement. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## vault
+
+`paypalBillingAgreements.vault`
+
+Vault an existing PayPal Billing Agreement that was not created through Braintree. Only use this mutation if you need to import PayPal Billing Agreements from an existing PayPal integration into your Braintree account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paypalBillingAgreements.vault({
+	input: { billingAgreementId: 'B-781234982734' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for importing and vaulting a PayPal Billing Agreement. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  billingAgreementId: string,
+  customerId?: string,
+  merchantAccountId?: string,
+  indirectPayee?: {
+    payerId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

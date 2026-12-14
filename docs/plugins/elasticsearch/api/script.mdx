@@ -1,0 +1,220 @@
+---
+title: "Elasticsearch API: Script"
+sidebarTitle: "Script"
+description: "Elasticsearch API reference for Script: 5 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## script.delete
+
+`script.script.delete`
+
+Delete a script or search template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.script.script.delete({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## script.get
+
+`script.script.get`
+
+Get a script or search template.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.script.script.get({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for the master node. If the master node is not available before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `found` | `boolean \| null` | No | — |
+| `script` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="script full type">
+
+```text
+{
+  lang?: string | string | null,
+  options?: Record<string, string> | null,
+  source?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## script.replace
+
+`script.script.replace`
+
+Create or update a script or search template.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.script.script.replace({
+	id: 'checkout-17',
+	script: { lang: 'painless', source: 'checkout-events' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `context` | `string` | No | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. It can also be set to `-1` to indicate that the request should never timeout. |
+| `script` | `object` | Yes | The script or search template, its parameters, and its language. |
+
+<AccordionGroup>
+<Accordion title="script full type">
+
+```text
+{
+  lang: painless | expression | mustache | java | string,
+  options?: Record<string, string>,
+  source: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## scriptContext.get
+
+`script.scriptContext.get`
+
+Get script contexts (GET /_script_context).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.script.scriptContext.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contexts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contexts full type">
+
+```text
+{
+  methods?: {
+    name?: string | null,
+    return_type?: string | null,
+    params?: {
+      name?: string | null,
+      type?: string | null
+    }[] | null
+  }[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scriptLanguages.get
+
+`script.scriptLanguages.get`
+
+Get script languages.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.script.scriptLanguages.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language_contexts` | `object[] \| null` | No | — |
+| `types_allowed` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="language_contexts full type">
+
+```text
+{
+  contexts?: string[] | null,
+  language?: string | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

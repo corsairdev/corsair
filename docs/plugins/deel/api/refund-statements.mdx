@@ -1,0 +1,115 @@
+---
+title: "Deel API: Refund Statements"
+sidebarTitle: "Refund Statements"
+description: "Deel API reference for Refund Statements: 2 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBreakdown
+
+`refundStatements.getBreakdown`
+
+Use this endpoint to retrieve a detailed breakdown of credit notes associated with a specific refund statement. It provides comprehensive details for financial tracking and reconciliation. Deel scope: accounting:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.refundStatements.getBreakdown({ refund_statement_id: '0ab2be56-f0d8-5784-b549-f762044b88d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_statement_id` | `string` | Yes | Public id (`invoice_id`) of the refund statement root invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Credit note / credit statement lines linked to this refund statement. |
+| `has_more` | `boolean \| null` | No | Reserved for pagination; currently always false (full breakdown returned in `data`). |
+| `next_cursor` | `string \| null \| null` | No | Reserved for cursor pagination; currently always null for this endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  amount?: string | null,
+  currency?: string | null,
+  contract_id?: string | null | null,
+  original_invoice_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`refundStatements.list`
+
+Use this endpoint to retrieve a list of refund statements. This allows review of past transactions and reconciliation of accounts. Deel scope: accounting:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.refundStatements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `string` | No | Filters results to include payments created on or after this date (in ISO 8601 format). |
+| `date_to` | `string` | No | Filters results to include payments created before this date (in ISO 8601 format). |
+| `cursor` | `string` | No | A cursor for pagination. Use the value returned in the 'next_cursor' field to get the next page of results. |
+| `currencies` | `string[]` | No | Filters payments by their currency codes. Can be a single currency code or an array of codes. |
+| `entities` | `(individual \| company)[]` | No | Filters payments by legal entity type (e.g., 'individual' or 'company'). Can be a single entity type or an array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rows?: {
+    id?: string | null,
+    label?: string | null,
+    amount?: string | null,
+    status?: string | null,
+    paid_at?: string | null | null,
+    currency?: string | null,
+    created_at?: string | null,
+    payment_method?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: string | null | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

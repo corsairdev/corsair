@@ -1,0 +1,213 @@
+---
+title: "Pinterest API: Local Inventory"
+sidebarTitle: "Local Inventory"
+description: "Pinterest API reference for Local Inventory: 2 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`localInventory.query`
+
+Get local inventory items for a catalog owned by the "operation user_account". - Must provide an array of &#123;item_id, store_code&#125; pairs in item filters to identify local inventory items. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.localInventory.query({
+	catalog_id: '4836859046874',
+	item_filters: [{ item_id: '111111111', store_code: 'store_1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `item_filters` | `object[]` | Yes | Array of local inventory item identifiers. Each item requires an item_id and store_code pair. Up to 1000 items. |
+
+<AccordionGroup>
+<Accordion title="item_filters full type">
+
+```text
+{
+  item_id: string,
+  store_code: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of local inventory items |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_link?: string | null,
+  availability?: string | null,
+  created_at?: number | null,
+  item_id?: string | null,
+  last_updated_time?: number | null,
+  price?: string | null,
+  sale_price?: string | null,
+  store_metadata?: {
+    geohash?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    store_code?: string | null,
+    store_id?: string | null,
+    store_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runBatch
+
+`localInventory.runBatch`
+
+Managing local inventory information in batches supporting CREATE, UPDATE, UPSERT, DELETE operations. Up to 1000 items per request to match catalogs/items. - Must provide both item_id and store_code to identify a local inventory item. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.localInventory.runBatch({
+	catalog_id: '4836859046874',
+	operations: [{
+		operation: 'CREATE',
+		item_id: '111111111',
+		store_code: 'store_1',
+		attributes: { price: '24.99 USD', availability: 'in stock' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `operations` | `object[]` | Yes | Array of inventory operations. Up to 1000 items per request. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    attributes: {
+      ad_link?: string,
+      availability: in stock | out of stock | preorder,
+      price: string,
+      sale_price?: string
+    },
+    item_id: string,
+    operation: CREATE,
+    store_code: string
+  } | {
+    attributes: {
+      ad_link?: string,
+      availability?: in stock | out of stock | preorder,
+      price?: string,
+      sale_price?: string
+    },
+    item_id: string,
+    operation: UPDATE,
+    store_code: string
+  } | {
+    attributes: {
+      ad_link?: string,
+      availability: in stock | out of stock | preorder,
+      price: string,
+      sale_price?: string
+    },
+    item_id: string,
+    operation: UPSERT,
+    store_code: string
+  } | {
+    item_id: string,
+    operation: DELETE,
+    store_code: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  batch_id?: string | null,
+  completed_time?: string | null,
+  created_time?: string | null,
+  operation_results?: {
+    errors?: {
+      attribute?: string | null,
+      code?: number | null,
+      message?: string | null
+    }[] | null,
+    item_id?: string | null,
+    status?: string | null,
+    store_code?: string | null,
+    supplemental_type?: string | null,
+    warnings?: {
+      attribute?: string | null,
+      code?: number | null,
+      message?: string | null
+    }[] | null
+  }[] | null,
+  status?: string | null
+} | {
+  batch_id?: string | null,
+  completed_time?: string | null,
+  created_time?: string | null,
+  operation_results?: {
+    errors?: {
+      attribute?: string | null,
+      code?: number | null,
+      message?: string | null
+    }[] | null,
+    item_id?: string | null,
+    status?: string | null,
+    store_code?: string | null,
+    supplemental_type?: string | null,
+    warnings?: {
+      attribute?: string | null,
+      code?: number | null,
+      message?: string | null
+    }[] | null
+  }[] | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

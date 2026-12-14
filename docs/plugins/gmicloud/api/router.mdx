@@ -1,0 +1,101 @@
+---
+title: "GMI Cloud API: Router"
+sidebarTitle: "Router"
+description: "GMI Cloud API reference for Router: 1 `gmicloud.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [GMI Cloud API reference](/plugins/gmicloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autoroute
+
+`router.autoroute`
+
+Let the GMI Router pick the best model for a conversation by cost, balance, or quality and return its completion
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.router.autoroute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | — |
+| `mode` | `cost \| balanced \| quality` | No | What the router optimizes for; balanced by default |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: system | developer | user | assistant | tool,
+  content?: string | {
+    type: string,
+    text?: string,
+    image_url?: {
+      url: string,
+      detail?: string
+    },
+    input_audio?: {
+      data: string,
+      format: string
+    }
+  }[] | null,
+  name?: string,
+  tool_calls?: {
+    id: string,
+    type: function,
+    function: {
+      name: string,
+      arguments: string
+    }
+  }[],
+  tool_call_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | — |
+| `message` | `object` | Yes | — |
+| `routing_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  role: string,
+  content: string | null
+}
+```
+</Accordion>
+
+<Accordion title="routing_metadata full type">
+
+```text
+{
+  selected_model: string,
+  task_type?: string | null,
+  selected_mode?: string | null,
+  fallback_models?: string[] | null,
+  recommendation_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

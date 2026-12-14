@@ -1,0 +1,398 @@
+---
+title: "Chargebee API: Business Entities"
+sidebarTitle: "Business Entities"
+description: "Chargebee API reference for Business Entities: 6 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`businessEntities.create`
+
+Create a business entity. Creates a business_entity resource for the site. Use this endpoint to set up an additional business unit or brand under your organization, each with its own configuration and data. Note This endpoint is available only when multiple business entities are enabled for your site.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.businessEntities.create({ name: 'example', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `name` | `string` | Yes | A human-friendly name for the business entity. |
+| `status` | `active \| inactive` | Yes | The status to set for the business entity. * active - The business entity is active and can be used. * inactive - The business entity is inactive and cannot be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_entity` | `object \| null` | No | The `business_entity` resource represents a business unit or brand under your organization. Key resources in Chargebee Billing (such as [customer](/docs/api/customers), [subscriptions](/docs/api/subscriptions), [invoices](/docs/api/invoices), and [transactions](/docs/api/transactions)) along with the associated site configurations, fall under a [business entity](https://www.chargebee.com/docs/2.0/mbe.html). Each Chargebee Billing [site](https://www.chargebee.com/docs/2.0/sites-intro.html) has one business entity by default. You may create multiple business entities in the following scenarios: * **Multiple Business Units**: You may be running your business under different regional units with different "invoice-from" addresses. This is usually done to manage taxation and bookkeeping. In such a case, you may create a business entity for each business unit. * **Multiple Brands**: You may have multiple brands within your business, such as those acquired via mergers and acquisitions. You may create a business entity for each brand. Creating multiple business entities lets you separate configuration and data for your business units or brands so that you can manage their billing and revenue operations independently. **See also** [More information](https://www.chargebee.com/docs/2.0/mbe.html) on business entities and the configuration options available. Specifying business entity in API operations All API operations in Chargebee have site [context](/docs/api/business_entities). Context restrictions cannot be assigned to [API keys](https://www.chargebee.com/docs/2.0/api_keys.html). However, if your site has multiple business entities, you can specify the business entity [context](/docs/api/business_entities) for an API call by passing a [custom HTTP request header](/docs/api/advanced-features). API behavior based on business entity specified The table below explains how Chargebee responds to various API calls depending on whether the business entity ID is specified as part of the API call. **Note** Some of the words used here are defined in the [Terminology section](/docs/api/business_entities). \| **Operation/Type of operation** \| **Behavior** \| **Examples** \| \|--------------------------------------------------\|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| Any operation that creates a `customer` resource \| * If `business_entity_id` **is provided** , the `customer` resource is created and linked to it. * If `business_entity_id` **is not provided** , the `customer` resource is created under the [default business entity](/docs/api/business_entities) of the site. \| * [Create a customer](/docs/api/customers/create-a-customer) * When [Create a checkout for charge items and quick charge](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges)s or [Create checkout for a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) is called, providing a value for `customer[id]` that is not already present in the site. This creates a new `customer` resource. \| \| Create a resource other than `customer` \| * If `business_entity_id` **is provided** , and it is the same as that [linked](/docs/api/business_entities) to the [target resource](/docs/api/business_entities): the resource is created and linked to the business entity provided. * If `business_entity_id` **is provided** , and it is not the same as that linked to the target resource, a `404 Not Found` response is sent because the resource cannot be found in the [context](/docs/api/business_entities) of the business entity specified. * If `business_entity_id` **is not provided**, the resource is created and linked to the business entity of the target resource. \| * [Create a subscription](/docs/api/subscriptions/create-subscription-for-items): the target resource is a `customer`. * [Create a comment](/docs/api/comments/create-a-comment): the target resource is specified in the value provided for `entity_type`. * [Create an invoice for items and one-time charges](/docs/api/invoices/create-invoice-for-items-and-one-time-charges): depending on the ID specified, the target resource is either a `customer` or a `subscription`. \| \| Update/delete a resource \| * If `business_entity_id` **is provided** , and it is the same as that [linked](/docs/api/business_entities) to the resource, the operation proceeds successfully. * If `business_entity_id` **is provided** , and it is not the same as that [linked](/docs/api/business_entities) to the resource, a `404 Not Found` response is sent because the resource cannot be found in the [context](/docs/api/business_entities) of the business entity specified. * If `business_entity_id` **is not provided**, the operation proceeds successfully. \| * [Update a customer](/docs/api/customers/update-a-customer) * [Update a subscription](/docs/api/subscriptions/update-subscription-for-items) * [Update a card payment source](/docs/api/payment_sources/update-a-card-payment-source) \| \| List resources \| * If `business_entity_id` **is provided,** then only those resources linked to the business entity are returned since the [context](/docs/api/business_entities) of the operation is now restricted to the business entity specified. * If `business_entity_id` **is not provided**, then all resources in the site are returned. \| * [List customers](/docs/api/customers/list-customers) * [List payment sources](/docs/api/payment_sources/list-payment-sources) \| \| Retreive a resource \| * If `business_entity_id` **is provided** , and it is the same as that [linked](/docs/api/business_entities) to the resource, the resource is retrieved successfully. * If `business_entity_id` **is provided** , and it is not the same as that [linked](/docs/api/business_entities) to the resource, a `404 Not Found` response is sent because the resource cannot be found in the [context](/docs/api/business_entities) of the business entity specified. * If `business_entity_id` **is not provided**, the resource is retrieved successfully. \| * [Retrieve a customer](/docs/api/customers/retrieve-a-customer) * [Retrieve a comment](/docs/api/comments/retrieve-a-comment) \| Terminology This section defines some useful terms for describing how business entities work. #### Linked business entity &#123;#mbe-terms-content&#125; Any resource is always associated with precisely one and only one business entity. We call it the linked business entity of the resource, or simply, the business entity of the resource. #### Default business entity When `customer` resource is created and no business entity is specified, it is linked to the business entity designated as the default business entity of the site. A site always has a default business entity. Please choose the first business entity details carefully, as it can't be changed later, and this will be your default entity when no business entity is specified. #### Context of an operation Any site has data in it. This includes all the various resources such as customers, subscriptions, invoices, comments, and so on. The "context" of an API operation is the subset of site data it has access to. An API operation can only read or write data within its context. By default, an API operation has "site context", which means it has access to the entire site's data. However, when a business entity is [specified](/docs/api/business_entities) in an API operation, it has "business entity context", which means that the operation only has access to the data linked to the business entity. **Example** Consider the [List customers API](/docs/api/customers/list-customers). When you call the API without specifying a business entity, its context is that of the site and therefore returns customer resources for the entire site. However, when you specify a business entity, the context is only that of the business entity, and therefore the customer resources of only the selected business entity are returned. Let's look at the [Create checkout for a new subscription API](/docs/api/hosted_pages/create-checkout-for-a-new-subscription). Say you're calling this API and providing the `customer[id]` parameter. When no business entity is specified, the operation has *site context* and therefore looks up the ID among all the customer resources in the site. However, when a business entity is provided, the operation has *business entity context* and looks up the ID only among the customers linked to that business entity. #### Target resource While creating an API resource other than a `customer`, you specify a target resource under which it should be created. For example: * While [creating an `invoice` resource for a one-time charge](/docs/api/invoices/create-invoice-for-items-and-one-time-charges), you must specify either the `customer` or the `subscription` resource to which it belongs. The `customer` or `subscription` resource, in this case, is the target resource of the `invoice`. * While [creating a `subscription`](/docs/api/subscriptions/create-subscription-for-items), the target resource of a `subscription` resource is always a `customer` resource. * While [creating a `quote` resource of `type` `change_subscription`](/docs/api/quotes/create-a-quote-for-update-subscription-items), the target resource is a `subscription` resource. |
+
+<AccordionGroup>
+<Accordion title="business_entity full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  deleted?: boolean | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`businessEntities.get`
+
+Retrieve a business entity. Retrieves the business_entity resource identified by the specified unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.businessEntities.get({ businessEntityId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `businessEntityId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_entity` | `object \| null` | No | The `business_entity` resource represents a business unit or brand under your organization. Key resources in Chargebee Billing (such as [customer](/docs/api/customers), [subscriptions](/docs/api/subscriptions), [invoices](/docs/api/invoices), and [transactions](/docs/api/transactions)) along with the associated site configurations, fall under a [business entity](https://www.chargebee.com/docs/2.0/mbe.html). Each Chargebee Billing [site](https://www.chargebee.com/docs/2.0/sites-intro.html) has one business entity by default. You may create multiple business entities in the following scenarios: * **Multiple Business Units**: You may be running your business under different regional units with different "invoice-from" addresses. This is usually done to manage taxation and bookkeeping. In such a case, you may create a business entity for each business unit. * **Multiple Brands**: You may have multiple brands within your business, such as those acquired via mergers and acquisitions. You may create a business entity for each brand. Creating multiple business entities lets you separate configuration and data for your business units or brands so that you can manage their billing and revenue operations independently. **See also** [More information](https://www.chargebee.com/docs/2.0/mbe.html) on business entities and the configuration options available. Specifying business entity in API operations All API operations in Chargebee have site [context](/docs/api/business_entities). Context restrictions cannot be assigned to [API keys](https://www.chargebee.com/docs/2.0/api_keys.html). However, if your site has multiple business entities, you can specify the business entity [context](/docs/api/business_entities) for an API call by passing a [custom HTTP request header](/docs/api/advanced-features). API behavior based on business entity specified The table below explains how Chargebee responds to various API calls depending on whether the business entity ID is specified as part of the API call. **Note** Some of the words used here are defined in the [Terminology section](/docs/api/business_entities). \| **Operation/Type of operation** \| **Behavior** \| **Examples** \| \|--------------------------------------------------\|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| Any operation that creates a `customer` resource \| * If `business_entity_id` **is provided** , the `customer` resource is created and linked to it. * If `business_entity_id` **is not provided** , the `customer` resource is created under the [default business entity](/docs/api/business_entities) of the site. \| * [Create a customer](/docs/api/customers/create-a-customer) * When [Create a checkout for charge items and quick charge](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges)s or [Create checkout for a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) is called, providing a value for `customer[id]` that is not already present in the site. This creates a new `customer` resource. \| \| Create a resource other than `customer` \| * If `business_entity_id` **is provided** , and it is the same as that [linked](/docs/api/business_entities) to the [target resource](/docs/api/business_entities): the resource is created and linked to the business entity provided. * If `business_entity_id` **is provided** , and it is not the same as that linked to the target resource, a `404 Not Found` response is sent because the resource cannot be found in the [context](/docs/api/business_entities) of the business entity specified. * If `business_entity_id` **is not provided**, the resource is created and linked to the business entity of the target resource. \| * [Create a subscription](/docs/api/subscriptions/create-subscription-for-items): the target resource is a `customer`. * [Create a comment](/docs/api/comments/create-a-comment): the target resource is specified in the value provided for `entity_type`. * [Create an invoice for items and one-time charges](/docs/api/invoices/create-invoice-for-items-and-one-time-charges): depending on the ID specified, the target resource is either a `customer` or a `subscription`. \| \| Update/delete a resource \| * If `business_entity_id` **is provided** , and it is the same as that [linked](/docs/api/business_entities) to the resource, the operation proceeds successfully. * If `business_entity_id` **is provided** , and it is not the same as that [linked](/docs/api/business_entities) to the resource, a `404 Not Found` response is sent because the resource cannot be found in the [context](/docs/api/business_entities) of the business entity specified. * If `business_entity_id` **is not provided**, the operation proceeds successfully. \| * [Update a customer](/docs/api/customers/update-a-customer) * [Update a subscription](/docs/api/subscriptions/update-subscription-for-items) * [Update a card payment source](/docs/api/payment_sources/update-a-card-payment-source) \| \| List resources \| * If `business_entity_id` **is provided,** then only those resources linked to the business entity are returned since the [context](/docs/api/business_entities) of the operation is now restricted to the business entity specified. * If `business_entity_id` **is not provided**, then all resources in the site are returned. \| * [List customers](/docs/api/customers/list-customers) * [List payment sources](/docs/api/payment_sources/list-payment-sources) \| \| Retreive a resource \| * If `business_entity_id` **is provided** , and it is the same as that [linked](/docs/api/business_entities) to the resource, the resource is retrieved successfully. * If `business_entity_id` **is provided** , and it is not the same as that [linked](/docs/api/business_entities) to the resource, a `404 Not Found` response is sent because the resource cannot be found in the [context](/docs/api/business_entities) of the business entity specified. * If `business_entity_id` **is not provided**, the resource is retrieved successfully. \| * [Retrieve a customer](/docs/api/customers/retrieve-a-customer) * [Retrieve a comment](/docs/api/comments/retrieve-a-comment) \| Terminology This section defines some useful terms for describing how business entities work. #### Linked business entity &#123;#mbe-terms-content&#125; Any resource is always associated with precisely one and only one business entity. We call it the linked business entity of the resource, or simply, the business entity of the resource. #### Default business entity When `customer` resource is created and no business entity is specified, it is linked to the business entity designated as the default business entity of the site. A site always has a default business entity. Please choose the first business entity details carefully, as it can't be changed later, and this will be your default entity when no business entity is specified. #### Context of an operation Any site has data in it. This includes all the various resources such as customers, subscriptions, invoices, comments, and so on. The "context" of an API operation is the subset of site data it has access to. An API operation can only read or write data within its context. By default, an API operation has "site context", which means it has access to the entire site's data. However, when a business entity is [specified](/docs/api/business_entities) in an API operation, it has "business entity context", which means that the operation only has access to the data linked to the business entity. **Example** Consider the [List customers API](/docs/api/customers/list-customers). When you call the API without specifying a business entity, its context is that of the site and therefore returns customer resources for the entire site. However, when you specify a business entity, the context is only that of the business entity, and therefore the customer resources of only the selected business entity are returned. Let's look at the [Create checkout for a new subscription API](/docs/api/hosted_pages/create-checkout-for-a-new-subscription). Say you're calling this API and providing the `customer[id]` parameter. When no business entity is specified, the operation has *site context* and therefore looks up the ID among all the customer resources in the site. However, when a business entity is provided, the operation has *business entity context* and looks up the ID only among the customers linked to that business entity. #### Target resource While creating an API resource other than a `customer`, you specify a target resource under which it should be created. For example: * While [creating an `invoice` resource for a one-time charge](/docs/api/invoices/create-invoice-for-items-and-one-time-charges), you must specify either the `customer` or the `subscription` resource to which it belongs. The `customer` or `subscription` resource, in this case, is the target resource of the `invoice`. * While [creating a `subscription`](/docs/api/subscriptions/create-subscription-for-items), the target resource of a `subscription` resource is always a `customer` resource. * While [creating a `quote` resource of `type` `change_subscription`](/docs/api/quotes/create-a-quote-for-update-subscription-items), the target resource is a `subscription` resource. |
+
+<AccordionGroup>
+<Accordion title="business_entity full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  deleted?: boolean | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`businessEntities.list`
+
+List business entities. Returns a list of business_entity resources configured for the site, meeting all the conditions specified in the filter parameters below. By default, this list is sorted by id in ascending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.businessEntities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `include_deleted` | `boolean` | No | If set to `true`, the list of business entities returned includes those that have been deleted. |
+| `name` | `object` | No | optional, string filter Filter business entities based on their `name`. **Supported operators :** is, is_not, starts_with, in, not_in, is_present **Example →** *name\\[is\\] = "Acme Inc"* |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  business_entity?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null,
+    deleted?: boolean | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransfers
+
+`businessEntities.listTransfers`
+
+List business entity transfers. Returns a list of business_entity_transfer resources meeting all the conditions specified in the filter parameters below. By default, this list is sorted by created_at in descending order (latest first).
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.businessEntities.listTransfers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `resource_type` | `object` | No | Filter [business_entity_transfer](/docs/api/business_entity_transfers) resources based on [resource_type](/docs/api/business_entity_transfers/business_entity_transfer-object#resource_type). **Tip** Use this filter along with [active_resource_id[is]](/docs/api/business_entities/list-the-business-entity-transfers) to retrieve the history of all the business entity transfers for a resource. |
+| `resource_id` | `object` | No | Filter [business_entity_transfer](/docs/api/business_entity_transfers) resources based on [resource_id](/docs/api/business_entity_transfers/business_entity_transfer-object#resource_id) . |
+| `active_resource_id` | `object` | No | Filter [business_entity_transfer](/docs/api/business_entity_transfers) resources based on [active_resource_id](/docs/api/business_entity_transfers/business_entity_transfer-object#active_resource_id). **Tip** Use this filter along with [resource_type[]](/docs/api/business_entities/list-the-business-entity-transfers) to retrieve the history of all the business entity transfers for a resource. |
+| `created_at` | `object` | No | optional, timestamp(UTC) in seconds filter To filter based on Created At. **Supported operators :** after, before, on, between **Example →** *created_at\\[on\\] = "1702022464"* |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** created_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[asc\\] = "created_at"* This will sort the result based on the 'created_at' attribute in ascending(earliest first) order. |
+
+<AccordionGroup>
+<Accordion title="resource_type full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="resource_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="active_resource_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: created_at,
+  desc?: created_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  business_entity_transfer?: {
+    id?: string | null,
+    resource_type?: string | null,
+    resource_id?: string | null,
+    active_resource_id?: string | null,
+    destination_business_entity_id?: string | null,
+    source_business_entity_id?: string | null,
+    reason_code?: string | null,
+    created_at?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transfer
+
+`businessEntities.transfer`
+
+Transfer a customer to another business entity. Important This API will not work if you have specified a business entity in the custom HTTP header. Transfers one or more customer resources from one business entity to another. The transfer is executed by creating a copy of the customer resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.businessEntities.transfer({
+	active_resource_ids: ['example'],
+	destination_business_entity_ids: ['example'],
+	reason_codes: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `active_resource_ids` | `string[]` | Yes | The list of unique identifiers of the `customer` resources to be transferred. Each `id` must belong to an active `customer` resource. **Note** If a `customer` resource was deprecated because it was moved previously, you cannot move it again. Instead, move the active version of the resource. Do this by passing the `active_id` of the deprecated resource. |
+| `destination_business_entity_ids` | `string[]` | Yes | The list of unique identifiers of the `business_entity` resources to which the corresponding `customer` resource must be transferred. |
+| `reason_codes` | `string[]` | Yes | The list of [reasons](/docs/api/business_entity_transfers/business_entity_transfer-object#reason_code) for changing the business entity of the corresponding `customer` resources. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_entity_transfer` | `object \| null` | No | `business_entity_transfer` encapsulates the details of the movement of a resource (such as [customer](/docs/api/customers) and [subscription](/docs/api/subscriptions) ) from one [business_entity](/docs/api/business_entities) to another. **Related Endpoints** * [Transfer resource to another business entity](/docs/api/business_entities/transfer-resources-to-another-business-entity) * [List business entity transfers](/docs/api/business_entities/list-the-business-entity-transfers) |
+
+<AccordionGroup>
+<Accordion title="business_entity_transfer full type">
+
+```text
+{
+  id?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  active_resource_id?: string | null,
+  destination_business_entity_id?: string | null,
+  source_business_entity_id?: string | null,
+  reason_code?: string | null,
+  created_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`businessEntities.update`
+
+Update business entity. Updates the business_entity resource identified by the specified unique identifier. You can change the name and the status of the business entity.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.businessEntities.update({ businessEntityId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `businessEntityId` | `string` | Yes | — |
+| `name` | `string` | No | A human-friendly name for the business entity. |
+| `status` | `active \| inactive` | No | The status to set for the business entity. * active - The business entity is active and can be used. * inactive - The business entity is inactive and cannot be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_entity` | `object \| null` | No | The `business_entity` resource represents a business unit or brand under your organization. Key resources in Chargebee Billing (such as [customer](/docs/api/customers), [subscriptions](/docs/api/subscriptions), [invoices](/docs/api/invoices), and [transactions](/docs/api/transactions)) along with the associated site configurations, fall under a [business entity](https://www.chargebee.com/docs/2.0/mbe.html). Each Chargebee Billing [site](https://www.chargebee.com/docs/2.0/sites-intro.html) has one business entity by default. You may create multiple business entities in the following scenarios: * **Multiple Business Units**: You may be running your business under different regional units with different "invoice-from" addresses. This is usually done to manage taxation and bookkeeping. In such a case, you may create a business entity for each business unit. * **Multiple Brands**: You may have multiple brands within your business, such as those acquired via mergers and acquisitions. You may create a business entity for each brand. Creating multiple business entities lets you separate configuration and data for your business units or brands so that you can manage their billing and revenue operations independently. **See also** [More information](https://www.chargebee.com/docs/2.0/mbe.html) on business entities and the configuration options available. Specifying business entity in API operations All API operations in Chargebee have site [context](/docs/api/business_entities). Context restrictions cannot be assigned to [API keys](https://www.chargebee.com/docs/2.0/api_keys.html). However, if your site has multiple business entities, you can specify the business entity [context](/docs/api/business_entities) for an API call by passing a [custom HTTP request header](/docs/api/advanced-features). API behavior based on business entity specified The table below explains how Chargebee responds to various API calls depending on whether the business entity ID is specified as part of the API call. **Note** Some of the words used here are defined in the [Terminology section](/docs/api/business_entities). \| **Operation/Type of operation** \| **Behavior** \| **Examples** \| \|--------------------------------------------------\|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| Any operation that creates a `customer` resource \| * If `business_entity_id` **is provided** , the `customer` resource is created and linked to it. * If `business_entity_id` **is not provided** , the `customer` resource is created under the [default business entity](/docs/api/business_entities) of the site. \| * [Create a customer](/docs/api/customers/create-a-customer) * When [Create a checkout for charge items and quick charge](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges)s or [Create checkout for a new subscription](/docs/api/hosted_pages/create-checkout-for-a-new-subscription) is called, providing a value for `customer[id]` that is not already present in the site. This creates a new `customer` resource. \| \| Create a resource other than `customer` \| * If `business_entity_id` **is provided** , and it is the same as that [linked](/docs/api/business_entities) to the [target resource](/docs/api/business_entities): the resource is created and linked to the business entity provided. * If `business_entity_id` **is provided** , and it is not the same as that linked to the target resource, a `404 Not Found` response is sent because the resource cannot be found in the [context](/docs/api/business_entities) of the business entity specified. * If `business_entity_id` **is not provided**, the resource is created and linked to the business entity of the target resource. \| * [Create a subscription](/docs/api/subscriptions/create-subscription-for-items): the target resource is a `customer`. * [Create a comment](/docs/api/comments/create-a-comment): the target resource is specified in the value provided for `entity_type`. * [Create an invoice for items and one-time charges](/docs/api/invoices/create-invoice-for-items-and-one-time-charges): depending on the ID specified, the target resource is either a `customer` or a `subscription`. \| \| Update/delete a resource \| * If `business_entity_id` **is provided** , and it is the same as that [linked](/docs/api/business_entities) to the resource, the operation proceeds successfully. * If `business_entity_id` **is provided** , and it is not the same as that [linked](/docs/api/business_entities) to the resource, a `404 Not Found` response is sent because the resource cannot be found in the [context](/docs/api/business_entities) of the business entity specified. * If `business_entity_id` **is not provided**, the operation proceeds successfully. \| * [Update a customer](/docs/api/customers/update-a-customer) * [Update a subscription](/docs/api/subscriptions/update-subscription-for-items) * [Update a card payment source](/docs/api/payment_sources/update-a-card-payment-source) \| \| List resources \| * If `business_entity_id` **is provided,** then only those resources linked to the business entity are returned since the [context](/docs/api/business_entities) of the operation is now restricted to the business entity specified. * If `business_entity_id` **is not provided**, then all resources in the site are returned. \| * [List customers](/docs/api/customers/list-customers) * [List payment sources](/docs/api/payment_sources/list-payment-sources) \| \| Retreive a resource \| * If `business_entity_id` **is provided** , and it is the same as that [linked](/docs/api/business_entities) to the resource, the resource is retrieved successfully. * If `business_entity_id` **is provided** , and it is not the same as that [linked](/docs/api/business_entities) to the resource, a `404 Not Found` response is sent because the resource cannot be found in the [context](/docs/api/business_entities) of the business entity specified. * If `business_entity_id` **is not provided**, the resource is retrieved successfully. \| * [Retrieve a customer](/docs/api/customers/retrieve-a-customer) * [Retrieve a comment](/docs/api/comments/retrieve-a-comment) \| Terminology This section defines some useful terms for describing how business entities work. #### Linked business entity &#123;#mbe-terms-content&#125; Any resource is always associated with precisely one and only one business entity. We call it the linked business entity of the resource, or simply, the business entity of the resource. #### Default business entity When `customer` resource is created and no business entity is specified, it is linked to the business entity designated as the default business entity of the site. A site always has a default business entity. Please choose the first business entity details carefully, as it can't be changed later, and this will be your default entity when no business entity is specified. #### Context of an operation Any site has data in it. This includes all the various resources such as customers, subscriptions, invoices, comments, and so on. The "context" of an API operation is the subset of site data it has access to. An API operation can only read or write data within its context. By default, an API operation has "site context", which means it has access to the entire site's data. However, when a business entity is [specified](/docs/api/business_entities) in an API operation, it has "business entity context", which means that the operation only has access to the data linked to the business entity. **Example** Consider the [List customers API](/docs/api/customers/list-customers). When you call the API without specifying a business entity, its context is that of the site and therefore returns customer resources for the entire site. However, when you specify a business entity, the context is only that of the business entity, and therefore the customer resources of only the selected business entity are returned. Let's look at the [Create checkout for a new subscription API](/docs/api/hosted_pages/create-checkout-for-a-new-subscription). Say you're calling this API and providing the `customer[id]` parameter. When no business entity is specified, the operation has *site context* and therefore looks up the ID among all the customer resources in the site. However, when a business entity is provided, the operation has *business entity context* and looks up the ID only among the customers linked to that business entity. #### Target resource While creating an API resource other than a `customer`, you specify a target resource under which it should be created. For example: * While [creating an `invoice` resource for a one-time charge](/docs/api/invoices/create-invoice-for-items-and-one-time-charges), you must specify either the `customer` or the `subscription` resource to which it belongs. The `customer` or `subscription` resource, in this case, is the target resource of the `invoice`. * While [creating a `subscription`](/docs/api/subscriptions/create-subscription-for-items), the target resource of a `subscription` resource is always a `customer` resource. * While [creating a `quote` resource of `type` `change_subscription`](/docs/api/quotes/create-a-quote-for-update-subscription-items), the target resource is a `subscription` resource. |
+
+<AccordionGroup>
+<Accordion title="business_entity full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  deleted?: boolean | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,71 @@
+---
+title: "WordPress API: Rest"
+sidebarTitle: "Rest"
+description: "WordPress API reference for Rest: 2 `wordpress.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WordPress API reference](/plugins/wordpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`rest.get`
+
+GET any route on the site's REST API, such as a custom post type (`wp/v2/book`) or another plugin's namespace (`yoast/v1/...`, `acf/v3/...`); returns the JSON as is
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.rest.get({
+	route: 'wp/v2/book',
+	query: { per_page: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `route` | `string` | Yes | The route under /wp-json, without a leading slash: `wp/v2/product`, `wp/v2/book/12`, `yoast/v1/get_head`, `acf/v3/options`. |
+| `query` | `Record<string, any>` | No | Query string parameters, sent as given (lists as `key[]`, objects as `key[sub]`). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## send
+
+`rest.send`
+
+POST, PUT, PATCH or DELETE any route on the site's REST API (a custom post type, another plugin's route); returns the JSON as is
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.rest.send({
+	route: 'wp/v2/book',
+	method: 'POST',
+	body: { title: 'Dune', status: 'draft' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `route` | `string` | Yes | The route under /wp-json, without a leading slash: `wp/v2/product`, `wp/v2/book/12`, `yoast/v1/get_head`, `acf/v3/options`. |
+| `method` | `POST \| PUT \| PATCH \| DELETE` | No | The HTTP method. Default POST. |
+| `query` | `Record<string, any>` | No | Query string parameters, sent as given (lists as `key[]`, objects as `key[sub]`). |
+| `body` | `Record<string, any>` | No | The JSON body. |
+
+
+
+**Output:** `any`
+
+
+---
+

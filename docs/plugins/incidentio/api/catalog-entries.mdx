@@ -1,0 +1,585 @@
+---
+title: "incident.io API: Catalog Entries"
+sidebarTitle: "Catalog Entries"
+description: "incident.io API reference for Catalog Entries: 7 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkArchive
+
+`catalogEntries.bulkArchive`
+
+BulkArchiveEntries Catalog V3.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.catalogEntries.bulkArchive({
+	catalog_type_id: '01GW2G3V0S59R238FAHPDS1R66',
+	entry_ids: ['01FCNDV6P870EA6S7TK1DSYDG0'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_type_id` | `string` | Yes | The ID of the catalog type that the entries belong to |
+| `entry_ids` | `string[]` | Yes | The IDs of the entries to archive. Maximum 250 entries per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## bulkUpdate
+
+`catalogEntries.bulkUpdate`
+
+BulkUpdateEntries Catalog V3.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.catalogEntries.bulkUpdate({
+	catalog_type_id: '01GW2G3V0S59R238FAHPDS1R66',
+	entries: [{
+		entry_id: 'abc123',
+		attribute_values: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_type_id` | `string` | Yes | The unique identifier of the catalog type containing the entries |
+| `entries` | `object[]` | Yes | A list of entries to update with their new values. Maximum 250 entries per request. |
+| `update_attributes` | `string[]` | No | Optional list of specific attribute IDs to update across all entries. When provided, only these attributes in attribute_values will be updated and all other attributes will be preserved. This parameter only affects attribute_values - it does not affect core entry fields like name, rank, aliases, or external_id, which follow their individual omission rules. |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  aliases?: string[],
+  attribute_values: Record<string, {
+    array_value?: {
+      literal?: string
+    }[],
+    value?: {
+      literal?: string
+    }
+  }>,
+  custom_aliases?: string[],
+  entry_id: string,
+  external_id?: string,
+  name?: string,
+  rank?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`catalogEntries.create`
+
+CreateEntry Catalog V3.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.catalogEntries.create({
+	attribute_values: {},
+	catalog_type_id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	name: 'Checkout API',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aliases` | `string[]` | No | Optional aliases that can be used to reference this entry |
+| `attribute_values` | `object` | Yes | Values of this entry |
+| `catalog_type_id` | `string` | Yes | ID of this catalog type |
+| `external_id` | `string` | No | An optional alternative ID for this entry, which is ensured to be unique for the type |
+| `name` | `string` | Yes | Name is the human readable name of this entry |
+| `rank` | `number` | No | When catalog type is ranked, this is used to help order things |
+
+<AccordionGroup>
+<Accordion title="attribute_values full type">
+
+```text
+Record<string, {
+  array_value?: {
+    literal?: string
+  }[],
+  value?: {
+    literal?: string
+  }
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_entry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="catalog_entry full type">
+
+```text
+{
+  aliases?: string[] | null,
+  archived_at?: string | null,
+  attribute_values?: Record<string, {
+    array_value?: {
+      label?: string | null,
+      literal?: string | null
+    }[] | null,
+    value?: {
+      label?: string | null,
+      literal?: string | null
+    } | null
+  }> | null,
+  catalog_type_id?: string | null,
+  created_at?: string | null,
+  custom_aliases?: string[] | null,
+  external_id?: string | null,
+  id?: string | null,
+  name?: string | null,
+  rank?: number | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`catalogEntries.delete`
+
+DestroyEntry Catalog V3.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.catalogEntries.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of this catalog entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`catalogEntries.get`
+
+ShowEntry Catalog V3.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.catalogEntries.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `boolean` | No | Whether to include details of all attribute links (forwards and backwards) within the response. Default behaviour (no query param) is to include only forward links. When expand is false, we only show attributes of the catalog entry itself.When expand is true, we show forward and backward links |
+| `id` | `string` | Yes | ID of this catalog entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_entry` | `object \| null` | No | — |
+| `catalog_type` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="catalog_entry full type">
+
+```text
+{
+  aliases?: string[] | null,
+  archived_at?: string | null,
+  attribute_values?: Record<string, {
+    array_value?: {
+      label?: string | null,
+      literal?: string | null
+    }[] | null,
+    value?: {
+      label?: string | null,
+      literal?: string | null
+    } | null
+  }> | null,
+  catalog_type_id?: string | null,
+  created_at?: string | null,
+  custom_aliases?: string[] | null,
+  external_id?: string | null,
+  id?: string | null,
+  name?: string | null,
+  rank?: number | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="catalog_type full type">
+
+```text
+{
+  annotations?: Record<string, string> | null,
+  categories?: string[] | null,
+  color?: string | null,
+  created_at?: string | null,
+  description?: string | null,
+  dynamic_resource_parameter?: string | null,
+  engine_resource_type?: string | null,
+  estimated_count?: number | null,
+  icon?: string | null,
+  id?: string | null,
+  is_editable?: boolean | null,
+  is_team_type?: boolean | null,
+  last_synced_at?: string | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  ranked?: boolean | null,
+  registry_type?: string | null,
+  required_integrations?: string[] | null,
+  schema?: {
+    attributes?: {
+      array?: boolean | null,
+      backlink_attribute?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      name?: string | null,
+      path?: {
+        attribute_id?: string | null,
+        attribute_name?: string | null
+      }[] | null,
+      type?: string | null
+    }[] | null,
+    version?: number | null
+  } | null,
+  source_repo_url?: string | null,
+  supports_custom_aliases?: boolean | null,
+  type_name?: string | null,
+  updated_at?: string | null,
+  use_name_as_identifier?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`catalogEntries.list`
+
+ListEntries Catalog V3.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.catalogEntries.list({ catalog_type_id: '01FCNDV6P870EA6S7TK1DSYDG0', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_type_id` | `string` | Yes | ID of this catalog type |
+| `page_size` | `number` | Yes | The integer number of records to return |
+| `after` | `string` | No | An record's ID. This endpoint will return a list of records after this ID in relation to the API response order. |
+| `identifier` | `string` | No | If specified, only entries with this identifier will be returned. This will search by ID, external ID, and aliases. If 'use name as identifier' is enabled for the catalog type, this will also match on name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_entries` | `object[] \| null` | No | — |
+| `catalog_type` | `object \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="catalog_entries full type">
+
+```text
+{
+  aliases?: string[] | null,
+  archived_at?: string | null,
+  attribute_values?: Record<string, {
+    array_value?: {
+      label?: string | null,
+      literal?: string | null
+    }[] | null,
+    value?: {
+      label?: string | null,
+      literal?: string | null
+    } | null
+  }> | null,
+  catalog_type_id?: string | null,
+  created_at?: string | null,
+  custom_aliases?: string[] | null,
+  external_id?: string | null,
+  id?: string | null,
+  name?: string | null,
+  rank?: number | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="catalog_type full type">
+
+```text
+{
+  annotations?: Record<string, string> | null,
+  categories?: string[] | null,
+  color?: string | null,
+  created_at?: string | null,
+  description?: string | null,
+  dynamic_resource_parameter?: string | null,
+  engine_resource_type?: string | null,
+  estimated_count?: number | null,
+  icon?: string | null,
+  id?: string | null,
+  is_editable?: boolean | null,
+  is_team_type?: boolean | null,
+  last_synced_at?: string | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  ranked?: boolean | null,
+  registry_type?: string | null,
+  required_integrations?: string[] | null,
+  schema?: {
+    attributes?: {
+      array?: boolean | null,
+      backlink_attribute?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      name?: string | null,
+      path?: {
+        attribute_id?: string | null,
+        attribute_name?: string | null
+      }[] | null,
+      type?: string | null
+    }[] | null,
+    version?: number | null
+  } | null,
+  source_repo_url?: string | null,
+  supports_custom_aliases?: boolean | null,
+  type_name?: string | null,
+  updated_at?: string | null,
+  use_name_as_identifier?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null,
+  total_record_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`catalogEntries.replace`
+
+UpdateEntry Catalog V3.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.catalogEntries.replace({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	attribute_values: {},
+	name: 'Checkout API',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of this catalog entry |
+| `aliases` | `string[]` | No | Optional aliases that can be used to reference this entry |
+| `attribute_values` | `object` | Yes | Values of this entry |
+| `custom_aliases` | `string[] \| null` | No | Aliases your organisation has added to an entry of a catalog type that incident.io syncs, such as a schedule or escalation path, which you can't change aliases on directly. Syncs keep them, and they are also listed in aliases. When you update an entry, omit this or send null to keep its current custom aliases, send an empty list to clear them, or send a list to replace them. |
+| `external_id` | `string` | No | An optional alternative ID for this entry, which is ensured to be unique for the type |
+| `name` | `string` | Yes | Name is the human readable name of this entry |
+| `rank` | `number` | No | When catalog type is ranked, this is used to help order things |
+| `update_attributes` | `string[]` | No | If provided, only update these attribute_values keys. If not provided, update all attribute values. If you specify an attribute key that's not in your payload, the associated attribute value will be cleared. |
+
+<AccordionGroup>
+<Accordion title="attribute_values full type">
+
+```text
+Record<string, {
+  array_value?: {
+    literal?: string
+  }[],
+  value?: {
+    literal?: string
+  }
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_entry` | `object \| null` | No | — |
+| `catalog_type` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="catalog_entry full type">
+
+```text
+{
+  aliases?: string[] | null,
+  archived_at?: string | null,
+  attribute_values?: Record<string, {
+    array_value?: {
+      label?: string | null,
+      literal?: string | null
+    }[] | null,
+    value?: {
+      label?: string | null,
+      literal?: string | null
+    } | null
+  }> | null,
+  catalog_type_id?: string | null,
+  created_at?: string | null,
+  custom_aliases?: string[] | null,
+  external_id?: string | null,
+  id?: string | null,
+  name?: string | null,
+  rank?: number | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="catalog_type full type">
+
+```text
+{
+  annotations?: Record<string, string> | null,
+  categories?: string[] | null,
+  color?: string | null,
+  created_at?: string | null,
+  description?: string | null,
+  dynamic_resource_parameter?: string | null,
+  engine_resource_type?: string | null,
+  estimated_count?: number | null,
+  icon?: string | null,
+  id?: string | null,
+  is_editable?: boolean | null,
+  is_team_type?: boolean | null,
+  last_synced_at?: string | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  ranked?: boolean | null,
+  registry_type?: string | null,
+  required_integrations?: string[] | null,
+  schema?: {
+    attributes?: {
+      array?: boolean | null,
+      backlink_attribute?: string | null,
+      id?: string | null,
+      mode?: string | null,
+      name?: string | null,
+      path?: {
+        attribute_id?: string | null,
+        attribute_name?: string | null
+      }[] | null,
+      type?: string | null
+    }[] | null,
+    version?: number | null
+  } | null,
+  source_repo_url?: string | null,
+  supports_custom_aliases?: boolean | null,
+  type_name?: string | null,
+  updated_at?: string | null,
+  use_name_as_identifier?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

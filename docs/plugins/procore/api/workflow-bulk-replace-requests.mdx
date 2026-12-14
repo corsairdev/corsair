@@ -1,0 +1,431 @@
+---
+title: "Procore API: Workflow Bulk Replace Requests"
+sidebarTitle: "Workflow Bulk Replace Requests"
+description: "Procore API reference for Workflow Bulk Replace Requests: 6 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflowBulkReplaceRequests.create`
+
+Create Workflow Bulk Replace Request. Creates a new workflows bulk replace request to replace assignees across workflow instances.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.workflowBulkReplaceRequests.create({
+	company_id: '8',
+	replacement_type: 'temporary',
+	old_assignee_id: '142254',
+	new_assignee_ids: ['278933'],
+	modify_project_roles: true,
+	reason: 'Workflow bulk replace request: checked on site 2026-04-09',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `replacement_type` | `temporary \| permanent` | Yes | Whether the replacement is permanent or time-boxed. |
+| `old_assignee_id` | `string` | Yes | ID of the assignee being replaced. |
+| `new_assignee_ids` | `string[]` | Yes | IDs of the assignees that take over the old assignee's workflow assignments. |
+| `new_workflow_manager_id` | `string` | No | ID of the assignee that takes over workflow manager roles held by the old assignee. Cannot be the old assignee. |
+| `start_date` | `string` | No | Date the replacement takes effect. Required when `replacement_type` is `temporary`. |
+| `end_date` | `string` | No | Date the replacement ends. Required when `replacement_type` is `temporary`, and must be today or later and on or after `start_date`. |
+| `modify_project_roles` | `boolean` | Yes | Whether project role assignments are replaced in addition to workflow assignments. |
+| `reason` | `string` | Yes | Reason recorded for the replacement. |
+| `project_ids` | `string[]` | No | IDs of the projects the replacement is limited to. Empty applies the replacement to every project the old assignee can access. |
+| `tools` | `object[]` | No | Tools the replacement is limited to. Empty applies the replacement to all enabled tools. |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  type?: string,
+  sub_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bulk_replace_request_id?: string | number | null,
+  operation_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadErrorsCsv
+
+`workflowBulkReplaceRequests.downloadErrorsCsv`
+
+Download Bulk Replace Request Errors CSV. Downloads a CSV of the errors recorded for a bulk replace request, with one row per project or company, tool, error type, and error message. Requests with no recorded errors return a JSON message instead of a CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.workflowBulkReplaceRequests.downloadErrorsCsv({ company_id: '8', id: '373502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique identifier for the workflow bulk replace request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`workflowBulkReplaceRequests.get`
+
+Show Workflow Bulk Replace Request. Returns a workflows bulk replace request.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.workflowBulkReplaceRequests.get({ company_id: '8', id: '373502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique identifier for the workflow bulk replace request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  replacement_type?: string | null,
+  old_assignee?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    login?: string | number | null
+  } | null | null,
+  new_assignees?: (
+    {
+      id?: string | number | null,
+      name?: string | number | null,
+      login?: string | number | null
+    } | null
+  )[] | null,
+  new_workflow_manager?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    login?: string | number | null
+  } | null | null,
+  start_date?: string | number | null | null,
+  end_date?: string | number | null | null,
+  modify_project_roles?: boolean | null,
+  reason?: string | number | null,
+  project_ids?: (string | number)[] | null,
+  tools?: {
+    type?: string | number | null,
+    sub_type?: string | number | null | null
+  }[] | null,
+  stopped_at?: string | number | null | null,
+  created_at?: string | number | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    login?: string | number | null
+  } | null | null,
+  updated_at?: string | number | null,
+  updated_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    login?: string | number | null
+  } | null | null,
+  errors?: {
+    tools?: {
+      type?: string | number | null,
+      subtype?: string | number | null | null
+    }[] | null,
+    provider_name?: string | number | null,
+    project_id?: string | number | null | null,
+    user_ids?: (string | number)[] | null,
+    error_type?: string | number | null,
+    error_message?: string | number | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflowBulkReplaceRequests.list`
+
+List Workflow Bulk Replace Requests. Returns a list of workflows bulk replace requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.workflowBulkReplaceRequests.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `sort` | `string` | No | Sort the results by specified fields. Supported fields: updated_by, status, old_assignee, updated_at, start_date, end_date, type |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: (active | completed | expired | failed | processing | stopped | upcoming)[],
+  old_assignee_ids?: number[],
+  new_assignee_ids?: number[],
+  updated_by_id?: number[],
+  type?: (temporary | permanent)[],
+  replacement_type?: temporary | permanent,
+  start_date?: string,
+  end_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    status?: string | null,
+    replacement_type?: string | null,
+    old_assignee?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      login?: string | number | null
+    } | null | null,
+    new_assignees?: (
+      {
+        id?: string | number | null,
+        name?: string | number | null,
+        login?: string | number | null
+      } | null
+    )[] | null,
+    new_workflow_manager?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      login?: string | number | null
+    } | null | null,
+    start_date?: string | number | null | null,
+    end_date?: string | number | null | null,
+    modify_project_roles?: boolean | null,
+    reason?: string | number | null,
+    project_ids?: (string | number)[] | null,
+    tools?: {
+      type?: string | number | null,
+      sub_type?: string | number | null | null
+    }[] | null,
+    stopped_at?: string | number | null | null,
+    created_at?: string | number | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      login?: string | number | null
+    } | null | null,
+    updated_at?: string | number | null,
+    updated_by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      login?: string | number | null
+    } | null | null,
+    has_errors?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopTemporary
+
+`workflowBulkReplaceRequests.stopTemporary`
+
+Stop Temporary Workflow Bulk Replace Request. Stops an existing temporary bulk replace request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.workflowBulkReplaceRequests.stopTemporary({ company_id: '8', id: '373502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique identifier for the workflow bulk replace request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  operation_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workflowBulkReplaceRequests.update`
+
+Update Workflow Bulk Replace Request. Updates an existing workflows bulk replace request and queues it for reprocessing. Only temporary requests accept attribute changes, and `replacement_type` and `old_assignee_id` can never be changed. Submitting an unchanged request retries a replacement that previously reported errors.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.workflowBulkReplaceRequests.update({
+	company_id: '8',
+	id: '373502',
+	new_assignee_ids: ['278933'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique identifier for the workflow bulk replace request. |
+| `new_assignee_ids` | `string[]` | No | IDs of the assignees that take over the old assignee's workflow assignments. |
+| `new_workflow_manager_id` | `string` | No | ID of the assignee that takes over workflow manager roles held by the old assignee. Cannot be the old assignee. |
+| `start_date` | `string` | No | Date the replacement takes effect. Required when `replacement_type` is `temporary`. |
+| `end_date` | `string` | No | Date the replacement ends. Required when `replacement_type` is `temporary`, and must be today or later and on or after `start_date`. |
+| `modify_project_roles` | `boolean` | No | Whether project role assignments are replaced in addition to workflow assignments. |
+| `reason` | `string` | No | Reason recorded for the replacement. |
+| `project_ids` | `string[]` | No | IDs of the projects the replacement is limited to. Empty applies the replacement to every project the old assignee can access. |
+| `tools` | `object[]` | No | Tools the replacement is limited to. Empty applies the replacement to all enabled tools. |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+  type?: string,
+  sub_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bulk_replace_request_id?: string | number | null,
+  operation_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,529 @@
+---
+title: "Paycor API: Perk Deductions"
+sidebarTitle: "Perk Deductions"
+description: "Paycor API reference for Perk Deductions: 8 `paycor.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPerkdeduction
+
+`perkDeductions.createPerkdeduction`
+
+Creates a new Perk deduction for the specified legal entity. Data Access: Create Perk Deduction By Legal Entity ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.perkDeductions.createPerkdeduction({
+	legalEntityId: 501123,
+	code: 'HomeIns',
+	description: 'Home Insurance',
+	amount: 45202.99,
+	frequency: 'EveryPayPeriod',
+	isOnW2: true,
+	onHold: false,
+	effectiveStartDate: '2019-11-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the legal entity. |
+| `code` | `string \| null` | No | Unique deduction code set at the legal entity or tenant level. |
+| `description` | `string \| null` | No | Description of the deduction code. |
+| `amount` | `number` | No | Fixed, recurring deduction dollar amount. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod` | No | Enumeration of valid Pay Frequency values. |
+| `isOnW2` | `boolean` | No | Whether legal entity deduction shows up on a W-2 tax form. |
+| `onHold` | `boolean` | No | Whether the Perks legal entity deduction is currently on hold. |
+| `effectiveStartDate` | `string` | No | Date the Perks legal entity deduction takes effect. Format: YYYY-MM-DDTHH:MM:SSZ (ISO-8601 standard) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  code?: string | null | null,
+  description?: string | null | null,
+  amount?: number | null,
+  frequency?: string | null,
+  isOnW2?: boolean | null,
+  onHold?: boolean | null,
+  effectiveStartDate?: string | null,
+  legalEntity?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createPerkdeductionForEmployee
+
+`perkDeductions.createPerkdeductionForEmployee`
+
+Creates a new Perk deduction for the specified employee. Data Access: Create Perk Deduction By Employee ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.perkDeductions.createPerkdeductionForEmployee({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	code: 'HomeIns',
+	frequency: 'FirstPayPeriodOfMonth',
+	calculateStart: '2021-11-01T00:00:00Z',
+	calculateUntil: '2021-11-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee. |
+| `code` | `string` | Yes | Unique deduction code set at the legal entity or tenant level. |
+| `onHold` | `boolean` | No | Specifies whether the deduction should be deducted in a paycheck. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod` | No | Enumeration of valid Pay Frequency values. |
+| `calculateStart` | `string \| null` | No | The date when the employee deduction will start calculating. The deduction code will calculate for the entire pay period that contains this date. |
+| `calculateUntil` | `string \| null` | No | This deduction will not calculate if the date entered is prior to the period start date for the payrun or the Calculate property is not set to True. |
+| `amountData` | `object[] \| null` | No | Specifies the amount for the employee perks deduction. |
+
+<AccordionGroup>
+<Accordion title="amountData full type">
+
+```text
+{
+  amount?: number | null,
+  effectiveStartDate: string,
+  effectiveEndDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  code?: string | null | null,
+  frequency?: string | null,
+  isOnW2?: boolean | null,
+  onHold?: boolean | null,
+  effectiveStartDate?: string | null | null,
+  calculateUntil?: string | null | null,
+  amountData?: {
+    amount?: number | null | null,
+    effectiveStartDate?: string | null,
+    effectiveEndDate?: string | null | null
+  }[] | null | null,
+  employee?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  legalEntityDeduction?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPerkdeduction
+
+`perkDeductions.listPerkdeduction`
+
+Returns a list of Perk deductions associated with the specified legal entity. Data Access: View Perk Deductions By Legal Entity ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.perkDeductions.listPerkdeduction({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the legal entity. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  code?: string | null | null,
+  description?: string | null | null,
+  amount?: number | null,
+  frequency?: string | null,
+  isOnW2?: boolean | null,
+  onHold?: boolean | null,
+  effectiveStartDate?: string | null,
+  legalEntity?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPerkdeductionForEmployee
+
+`perkDeductions.listPerkdeductionForEmployee`
+
+Returns a list of Perk deductions associated with the specified employee. Data Access: View Perk Deductions By Employee ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.perkDeductions.listPerkdeductionForEmployee({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  code?: string | null | null,
+  frequency?: string | null,
+  isOnW2?: boolean | null,
+  onHold?: boolean | null,
+  effectiveStartDate?: string | null | null,
+  calculateUntil?: string | null | null,
+  amountData?: {
+    amount?: number | null | null,
+    effectiveStartDate?: string | null,
+    effectiveEndDate?: string | null | null
+  }[] | null | null,
+  employee?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  legalEntityDeduction?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPerksPaystubDeductionsByPartner
+
+`perkDeductions.listPerksPaystubDeductionsByPartner`
+
+Returns a list of perks paystub deductions by partner for the specified planner. The legal entity is resolved from the planner ID. Data Access: View Perks Paystub Deductions By Partner.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.perkDeductions.listPerksPaystubDeductionsByPartner({ plannerId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plannerId` | `string` | Yes | ID of the Planner to constrain results to a single planner. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  plannerId?: string | null,
+  employeeId?: string | null,
+  code?: string | null | null,
+  description?: string | null | null,
+  amount?: number | null,
+  checkDate?: string | null,
+  periodStartDate?: string | null,
+  periodEndDate?: string | null,
+  perksProvider?: string | null | null,
+  legalEntity?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPerksPaystubDeductionsByPartnerForLegalEntity
+
+`perkDeductions.listPerksPaystubDeductionsByPartnerForLegalEntity`
+
+Returns a list of perks paystub deductions by partner associated with the specified legal entity and planner. Note: This endpoint is planned for deprecation at a later time. Use GET /v1/planners/&#123;plannerId&#125;/perksPaystubDeductionsByPartner instead. Data Access: View Perks Paystub Deductions By Partner.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.perkDeductions.listPerksPaystubDeductionsByPartnerForLegalEntity({ legalEntityId: 501123, plannerId: '89610735-e570-0000-0000-000066000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the legal entity. |
+| `plannerId` | `string` | Yes | ID of the planner for which you want to get perks paystub deductions by partner. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  plannerId?: string | null,
+  employeeId?: string | null,
+  code?: string | null | null,
+  description?: string | null | null,
+  amount?: number | null,
+  checkDate?: string | null,
+  periodStartDate?: string | null,
+  periodEndDate?: string | null,
+  perksProvider?: string | null | null,
+  legalEntity?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePerkdeduction
+
+`perkDeductions.updatePerkdeduction`
+
+Updates an existing Perk deduction for the specified legal entity. Data Access: Update Perk Deduction By Legal Entity ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.perkDeductions.updatePerkdeduction({
+	legalEntityId: 501123,
+	id: '3bb813a8-0000-0000-0000-000066000000',
+	code: 'HomeIns',
+	description: 'Home Insurance',
+	amount: 45202.99,
+	frequency: 'EveryPayPeriod',
+	isOnW2: true,
+	onHold: false,
+	effectiveStartDate: '2019-11-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the legal entity. |
+| `id` | `string` | Yes | Unique identifier of the Perks LegalEntity deduction in Paycor's system. Generated by Paycor. |
+| `code` | `string \| null` | No | Unique deduction code set at the legal entity or tenant level. |
+| `description` | `string \| null` | No | Description of the deduction code. |
+| `amount` | `number` | No | Fixed, recurring deduction dollar amount. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod` | No | Enumeration of valid Pay Frequency values. |
+| `isOnW2` | `boolean` | No | Whether legal entity deduction shows up on a W-2 tax form. |
+| `onHold` | `boolean` | No | Whether the Perks legal entity deduction is currently on hold. |
+| `effectiveStartDate` | `string` | No | Date the Perks legal entity deduction takes effect. Format: YYYY-MM-DDTHH:MM:SSZ (ISO-8601 standard) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  code?: string | null | null,
+  description?: string | null | null,
+  amount?: number | null,
+  frequency?: string | null,
+  isOnW2?: boolean | null,
+  onHold?: boolean | null,
+  effectiveStartDate?: string | null,
+  legalEntity?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePerkdeductionForEmployee
+
+`perkDeductions.updatePerkdeductionForEmployee`
+
+Updates an existing Perk deduction for the specified employee. Data Access: Update Perk Deduction By Employee ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paycor.api.perkDeductions.updatePerkdeductionForEmployee({
+	employeeId: 'b706c508-b0a6-0000-0000-000050ea0300',
+	id: '89610735-e570-0000-0000-000066000000',
+	frequency: 'EveryPayPeriod',
+	calculateStart: '2021-11-01T00:00:00Z',
+	calculateUntil: '2021-11-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the employee. |
+| `id` | `string` | Yes | The unique identifier of this employee deduction generated in Paycor's system. Used as the Key for Update (PUT) endpoint. |
+| `frequency` | `EveryPayPeriod \| FirstPayPeriodOfMonth \| SecondPayPeriodOfMonth \| ThirdPayPeriodOfMonth \| FourthPayPeriodOfMonth \| EveryNotThirdNotFifth \| FirstAndThirdPayPeriod \| SecondAndFourthPayPeriod \| LastPayPeriod \| SpecialOccurrence \| FirstAndSecondPayPeriod \| null` | No | Enumeration of valid Pay Frequency values. |
+| `onHold` | `boolean \| null` | No | Specifies whether the deduction should be deducted in a paycheck. Required, defaults to false (meaning it should be deducted). |
+| `calculateStart` | `string \| null` | No | The date when the employee deduction will start calculating. The deduction code will calculate for the entire pay period that contains this date. |
+| `calculateUntil` | `string \| null` | No | This deduction will not calculate if the date entered is prior to the period start date for the payrun or the Calculate property is not set to True |
+| `amountData` | `object[] \| null` | No | Specifies the amount for the perks employee deduction. |
+
+<AccordionGroup>
+<Accordion title="amountData full type">
+
+```text
+{
+  amount?: number | null,
+  effectiveStartDate: string,
+  effectiveEndDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  code?: string | null | null,
+  frequency?: string | null,
+  isOnW2?: boolean | null,
+  onHold?: boolean | null,
+  effectiveStartDate?: string | null | null,
+  calculateUntil?: string | null | null,
+  amountData?: {
+    amount?: number | null | null,
+    effectiveStartDate?: string | null,
+    effectiveEndDate?: string | null | null
+  }[] | null | null,
+  employee?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  legalEntityDeduction?: {
+    id?: string | null | null,
+    url?: string | null | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

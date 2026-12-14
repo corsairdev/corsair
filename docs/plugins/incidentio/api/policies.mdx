@@ -1,0 +1,2197 @@
+---
+title: "incident.io API: Policies"
+sidebarTitle: "Policies"
+description: "incident.io API reference for Policies: 5 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`policies.create`
+
+Create Policies V2 (POST /v2/policies).
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.policies.create({
+	conditions: [{
+		conditions: [{
+			subject: 'incident.severity',
+			operation: 'one_of',
+			param_bindings: [{}],
+		}],
+	}],
+	description: 'All critical incidents must export follow-ups to an external issue tracker before 7 days has passed since closure.',
+	name: 'Checkout API',
+	policy_type: 'debrief',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignment_rules` | `object` | No | — |
+| `conditions` | `object[]` | Yes | Conditions which determine which resources are in scope for this policy |
+| `debrief` | `object` | No | Set when policy_type is debrief. |
+| `description` | `string` | Yes | Human readable description of the policy |
+| `expressions` | `object[]` | No | The expressions to use in this policy |
+| `follow_up` | `object` | No | Set when policy_type is follow_up. |
+| `name` | `string` | Yes | Human readable name of the policy |
+| `on_call_readiness` | `object` | No | Set when policy_type is on_call_readiness. The assignee is always the user the finding is about and cannot be configured. |
+| `policy_type` | `debrief \| follow_up \| on_call_readiness \| post_mortem \| schedule \| shift_conflict \| vacation_conflict` | Yes | Type of the policy, specifying what this applies to. Cannot be changed after the policy is created. |
+| `post_mortem` | `object` | No | Set when policy_type is post_mortem. |
+| `schedule` | `object` | No | Detects gaps in on-call coverage. Set when policy_type is schedule. |
+| `status` | `enabled \| disabled` | No | Defaults to enabled on create. Settable on update — there is no separate disable endpoint. |
+
+<AccordionGroup>
+<Accordion title="assignment_rules full type">
+
+```text
+{
+  bindings: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  }[],
+  reminder_cadence_after?: {
+    interval: daily | weekly
+  },
+  reminder_cadence_before?: {
+    interval: daily | weekly
+  },
+  reminder_detected_date_offset_hours?: number[],
+  reminder_due_date_offset_hours: number[]
+}
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  conditions: {
+    operation: string,
+    param_bindings: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }[],
+    subject: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="debrief full type">
+
+```text
+{
+  due_date_config?: {
+    applies_from?: string,
+    calculation_timezone?: string,
+    calculation_type: seven_days | weekdays,
+    days: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    },
+    incident_timestamp_id: string
+  },
+  requirements: {
+    conditions: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[]
+  }[],
+  run_on_private_incidents?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="expressions full type">
+
+```text
+{
+  else_branch?: {
+    result: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }
+  },
+  label: string,
+  operations: {
+    branches?: {
+      branches: {
+        condition_groups: {
+          conditions: {
+            operation: string,
+            param_bindings: {
+              array_value?: {
+                literal?: string,
+                reference?: string
+              }[],
+              value?: {
+                literal?: string,
+                reference?: string
+              }
+            }[],
+            subject: string
+          }[]
+        }[],
+        result: {
+          array_value?: {
+            literal?: string,
+            reference?: string
+          }[],
+          value?: {
+            literal?: string,
+            reference?: string
+          }
+        }
+      }[],
+      returns: {
+        array: boolean,
+        type: string
+      }
+    },
+    cast?: {
+      returns: {
+        array: boolean,
+        type: string
+      }
+    },
+    concatenate?: {
+      reference: string
+    },
+    filter?: {
+      condition_groups: {
+        conditions: {
+          operation: string,
+          param_bindings: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }[],
+          subject: string
+        }[]
+      }[]
+    },
+    navigate?: {
+      reference: string
+    },
+    operation_type: navigate | filter | concatenate | count | min | max | sum | random | first | parse | branches | cast,
+    parse?: {
+      returns: {
+        array: boolean,
+        type: string
+      },
+      source: string
+    }
+  }[],
+  reference: string,
+  root_reference: string
+}[]
+```
+</Accordion>
+
+<Accordion title="follow_up full type">
+
+```text
+{
+  due_date_config?: {
+    applies_from?: string,
+    calculation_timezone?: string,
+    calculation_type: seven_days | weekdays,
+    days: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    },
+    incident_timestamp_id: string
+  },
+  requirements: {
+    conditions: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[]
+  }[],
+  run_on_private_incidents?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="on_call_readiness full type">
+
+```text
+{
+  enforcement?: advisory | blocking,
+  high_interruption_level?: {
+    max_delay_seconds?: number,
+    method_types: (slack | email | app | sms | phone | live_call | slack_channel | microsoft_teams | microsoft_teams_channel | whatsapp_message)[]
+  }[],
+  high_urgency?: {
+    max_delay_seconds?: number,
+    method_types: (slack | email | app | sms | phone | live_call | slack_channel | microsoft_teams | microsoft_teams_channel | whatsapp_message)[]
+  }[],
+  low_interruption_level?: {
+    max_delay_seconds?: number,
+    method_types: (slack | email | app | sms | phone | live_call | slack_channel | microsoft_teams | microsoft_teams_channel | whatsapp_message)[]
+  }[],
+  low_urgency?: {
+    max_delay_seconds?: number,
+    method_types: (slack | email | app | sms | phone | live_call | slack_channel | microsoft_teams | microsoft_teams_channel | whatsapp_message)[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="post_mortem full type">
+
+```text
+{
+  due_date_config?: {
+    applies_from?: string,
+    calculation_timezone?: string,
+    calculation_type: seven_days | weekdays,
+    days: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    },
+    incident_timestamp_id: string
+  },
+  requirements: {
+    conditions: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[]
+  }[],
+  run_on_private_incidents?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  evaluation_level?: schedule | rotation,
+  requirement_type: contiguous
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  assignment_rules?: {
+    bindings?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null,
+    reminder_cadence_after?: {
+      interval?: string | null
+    } | null,
+    reminder_cadence_before?: {
+      interval?: string | null
+    } | null,
+    reminder_detected_date_offset_hours?: number[] | null,
+    reminder_due_date_offset_hours?: number[] | null
+  } | null,
+  conditions?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  debrief?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  description?: string | null,
+  expressions?: {
+    else_branch?: {
+      result?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    } | null,
+    label?: string | null,
+    operations?: {
+      branches?: {
+        branches?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null,
+          result?: {
+            array_value?: {
+              label?: string | null,
+              literal?: string | null,
+              reference?: string | null
+            }[] | null,
+            value?: {
+              label?: string | null,
+              literal?: string | null,
+              reference?: string | null
+            } | null
+          } | null
+        }[] | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      cast?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      concatenate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      filter?: {
+        condition_groups?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      navigate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      operation_type?: string | null,
+      parse?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null,
+        source?: string | null
+      } | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    reference?: string | null,
+    returns?: {
+      array?: boolean | null,
+      type?: string | null
+    } | null,
+    root_reference?: string | null
+  }[] | null,
+  follow_up?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  on_call_readiness?: {
+    enforcement?: string | null,
+    high_interruption_level?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    high_urgency?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    low_interruption_level?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    low_urgency?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null
+  } | null,
+  policy_type?: string | null,
+  post_mortem?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  schedule?: {
+    evaluation_level?: string | null,
+    requirement_type?: string | null
+  } | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`policies.delete`
+
+Delete Policies V2 (DELETE /v2/policies/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.policies.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the policy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`policies.get`
+
+Show Policies V2 (GET /v2/policies/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.policies.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the policy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  assignment_rules?: {
+    bindings?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null,
+    reminder_cadence_after?: {
+      interval?: string | null
+    } | null,
+    reminder_cadence_before?: {
+      interval?: string | null
+    } | null,
+    reminder_detected_date_offset_hours?: number[] | null,
+    reminder_due_date_offset_hours?: number[] | null
+  } | null,
+  conditions?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  debrief?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  description?: string | null,
+  expressions?: {
+    else_branch?: {
+      result?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    } | null,
+    label?: string | null,
+    operations?: {
+      branches?: {
+        branches?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null,
+          result?: {
+            array_value?: {
+              label?: string | null,
+              literal?: string | null,
+              reference?: string | null
+            }[] | null,
+            value?: {
+              label?: string | null,
+              literal?: string | null,
+              reference?: string | null
+            } | null
+          } | null
+        }[] | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      cast?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      concatenate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      filter?: {
+        condition_groups?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      navigate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      operation_type?: string | null,
+      parse?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null,
+        source?: string | null
+      } | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    reference?: string | null,
+    returns?: {
+      array?: boolean | null,
+      type?: string | null
+    } | null,
+    root_reference?: string | null
+  }[] | null,
+  follow_up?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  on_call_readiness?: {
+    enforcement?: string | null,
+    high_interruption_level?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    high_urgency?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    low_interruption_level?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    low_urgency?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null
+  } | null,
+  policy_type?: string | null,
+  post_mortem?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  schedule?: {
+    evaluation_level?: string | null,
+    requirement_type?: string | null
+  } | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`policies.list`
+
+List Policies V2 (GET /v2/policies).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.policies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of policies to return per page |
+| `after` | `string` | No | The ID of the last policy on the previous page |
+| `policy_type` | `debrief \| follow_up \| on_call_readiness \| post_mortem \| schedule \| shift_conflict \| vacation_conflict` | No | Filter to policies of this type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `policies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  assignment_rules?: {
+    bindings?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null,
+    reminder_cadence_after?: {
+      interval?: string | null
+    } | null,
+    reminder_cadence_before?: {
+      interval?: string | null
+    } | null,
+    reminder_detected_date_offset_hours?: number[] | null,
+    reminder_due_date_offset_hours?: number[] | null
+  } | null,
+  conditions?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  debrief?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  description?: string | null,
+  expressions?: {
+    else_branch?: {
+      result?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    } | null,
+    label?: string | null,
+    operations?: {
+      branches?: {
+        branches?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null,
+          result?: {
+            array_value?: {
+              label?: string | null,
+              literal?: string | null,
+              reference?: string | null
+            }[] | null,
+            value?: {
+              label?: string | null,
+              literal?: string | null,
+              reference?: string | null
+            } | null
+          } | null
+        }[] | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      cast?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      concatenate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      filter?: {
+        condition_groups?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      navigate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      operation_type?: string | null,
+      parse?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null,
+        source?: string | null
+      } | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    reference?: string | null,
+    returns?: {
+      array?: boolean | null,
+      type?: string | null
+    } | null,
+    root_reference?: string | null
+  }[] | null,
+  follow_up?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  on_call_readiness?: {
+    enforcement?: string | null,
+    high_interruption_level?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    high_urgency?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    low_interruption_level?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    low_urgency?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null
+  } | null,
+  policy_type?: string | null,
+  post_mortem?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  schedule?: {
+    evaluation_level?: string | null,
+    requirement_type?: string | null
+  } | null,
+  status?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`policies.replace`
+
+Update Policies V2 (PUT /v2/policies/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.policies.replace({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	conditions: [{
+		conditions: [{
+			subject: 'incident.severity',
+			operation: 'one_of',
+			param_bindings: [{}],
+		}],
+	}],
+	description: 'All critical incidents must export follow-ups to an external issue tracker before 7 days has passed since closure.',
+	name: 'Checkout API',
+	policy_type: 'debrief',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the policy |
+| `assignment_rules` | `object` | No | — |
+| `conditions` | `object[]` | Yes | Conditions which determine which resources are in scope for this policy |
+| `debrief` | `object` | No | Set when policy_type is debrief. |
+| `description` | `string` | Yes | Human readable description of the policy |
+| `expressions` | `object[]` | No | The expressions to use in this policy |
+| `follow_up` | `object` | No | Set when policy_type is follow_up. |
+| `name` | `string` | Yes | Human readable name of the policy |
+| `on_call_readiness` | `object` | No | Set when policy_type is on_call_readiness. The assignee is always the user the finding is about and cannot be configured. |
+| `policy_type` | `debrief \| follow_up \| on_call_readiness \| post_mortem \| schedule \| shift_conflict \| vacation_conflict` | Yes | Type of the policy, specifying what this applies to. Cannot be changed after the policy is created. |
+| `post_mortem` | `object` | No | Set when policy_type is post_mortem. |
+| `schedule` | `object` | No | Detects gaps in on-call coverage. Set when policy_type is schedule. |
+| `status` | `enabled \| disabled` | No | Defaults to enabled on create. Settable on update — there is no separate disable endpoint. |
+
+<AccordionGroup>
+<Accordion title="assignment_rules full type">
+
+```text
+{
+  bindings: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  }[],
+  reminder_cadence_after?: {
+    interval: daily | weekly
+  },
+  reminder_cadence_before?: {
+    interval: daily | weekly
+  },
+  reminder_detected_date_offset_hours?: number[],
+  reminder_due_date_offset_hours: number[]
+}
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  conditions: {
+    operation: string,
+    param_bindings: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }[],
+    subject: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="debrief full type">
+
+```text
+{
+  due_date_config?: {
+    applies_from?: string,
+    calculation_timezone?: string,
+    calculation_type: seven_days | weekdays,
+    days: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    },
+    incident_timestamp_id: string
+  },
+  requirements: {
+    conditions: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[]
+  }[],
+  run_on_private_incidents?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="expressions full type">
+
+```text
+{
+  else_branch?: {
+    result: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }
+  },
+  label: string,
+  operations: {
+    branches?: {
+      branches: {
+        condition_groups: {
+          conditions: {
+            operation: string,
+            param_bindings: {
+              array_value?: {
+                literal?: string,
+                reference?: string
+              }[],
+              value?: {
+                literal?: string,
+                reference?: string
+              }
+            }[],
+            subject: string
+          }[]
+        }[],
+        result: {
+          array_value?: {
+            literal?: string,
+            reference?: string
+          }[],
+          value?: {
+            literal?: string,
+            reference?: string
+          }
+        }
+      }[],
+      returns: {
+        array: boolean,
+        type: string
+      }
+    },
+    cast?: {
+      returns: {
+        array: boolean,
+        type: string
+      }
+    },
+    concatenate?: {
+      reference: string
+    },
+    filter?: {
+      condition_groups: {
+        conditions: {
+          operation: string,
+          param_bindings: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }[],
+          subject: string
+        }[]
+      }[]
+    },
+    navigate?: {
+      reference: string
+    },
+    operation_type: navigate | filter | concatenate | count | min | max | sum | random | first | parse | branches | cast,
+    parse?: {
+      returns: {
+        array: boolean,
+        type: string
+      },
+      source: string
+    }
+  }[],
+  reference: string,
+  root_reference: string
+}[]
+```
+</Accordion>
+
+<Accordion title="follow_up full type">
+
+```text
+{
+  due_date_config?: {
+    applies_from?: string,
+    calculation_timezone?: string,
+    calculation_type: seven_days | weekdays,
+    days: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    },
+    incident_timestamp_id: string
+  },
+  requirements: {
+    conditions: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[]
+  }[],
+  run_on_private_incidents?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="on_call_readiness full type">
+
+```text
+{
+  enforcement?: advisory | blocking,
+  high_interruption_level?: {
+    max_delay_seconds?: number,
+    method_types: (slack | email | app | sms | phone | live_call | slack_channel | microsoft_teams | microsoft_teams_channel | whatsapp_message)[]
+  }[],
+  high_urgency?: {
+    max_delay_seconds?: number,
+    method_types: (slack | email | app | sms | phone | live_call | slack_channel | microsoft_teams | microsoft_teams_channel | whatsapp_message)[]
+  }[],
+  low_interruption_level?: {
+    max_delay_seconds?: number,
+    method_types: (slack | email | app | sms | phone | live_call | slack_channel | microsoft_teams | microsoft_teams_channel | whatsapp_message)[]
+  }[],
+  low_urgency?: {
+    max_delay_seconds?: number,
+    method_types: (slack | email | app | sms | phone | live_call | slack_channel | microsoft_teams | microsoft_teams_channel | whatsapp_message)[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="post_mortem full type">
+
+```text
+{
+  due_date_config?: {
+    applies_from?: string,
+    calculation_timezone?: string,
+    calculation_type: seven_days | weekdays,
+    days: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    },
+    incident_timestamp_id: string
+  },
+  requirements: {
+    conditions: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[]
+  }[],
+  run_on_private_incidents?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  evaluation_level?: schedule | rotation,
+  requirement_type: contiguous
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  assignment_rules?: {
+    bindings?: {
+      array_value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        label?: string | null,
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null,
+    reminder_cadence_after?: {
+      interval?: string | null
+    } | null,
+    reminder_cadence_before?: {
+      interval?: string | null
+    } | null,
+    reminder_detected_date_offset_hours?: number[] | null,
+    reminder_due_date_offset_hours?: number[] | null
+  } | null,
+  conditions?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  debrief?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  description?: string | null,
+  expressions?: {
+    else_branch?: {
+      result?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    } | null,
+    label?: string | null,
+    operations?: {
+      branches?: {
+        branches?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  label?: string | null,
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null,
+          result?: {
+            array_value?: {
+              label?: string | null,
+              literal?: string | null,
+              reference?: string | null
+            }[] | null,
+            value?: {
+              label?: string | null,
+              literal?: string | null,
+              reference?: string | null
+            } | null
+          } | null
+        }[] | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      cast?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      concatenate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      filter?: {
+        condition_groups?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                label?: string | null,
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      navigate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      operation_type?: string | null,
+      parse?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null,
+        source?: string | null
+      } | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    reference?: string | null,
+    returns?: {
+      array?: boolean | null,
+      type?: string | null
+    } | null,
+    root_reference?: string | null
+  }[] | null,
+  follow_up?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  on_call_readiness?: {
+    enforcement?: string | null,
+    high_interruption_level?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    high_urgency?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    low_interruption_level?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null,
+    low_urgency?: {
+      max_delay_seconds?: number | null,
+      method_types?: string[] | null
+    }[] | null
+  } | null,
+  policy_type?: string | null,
+  post_mortem?: {
+    due_date_config?: {
+      applies_from?: string | null,
+      calculation_timezone?: string | null,
+      calculation_type?: string | null,
+      days?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      incident_timestamp_id?: string | null
+    } | null,
+    requirements?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            label?: string | null,
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    run_on_private_incidents?: boolean | null
+  } | null,
+  schedule?: {
+    evaluation_level?: string | null,
+    requirement_type?: string | null
+  } | null,
+  status?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

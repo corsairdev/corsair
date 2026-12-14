@@ -1,0 +1,444 @@
+---
+title: "Affinity API: Reminders"
+sidebarTitle: "Reminders"
+description: "Affinity API reference for Reminders: 5 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reminders.create`
+
+Creates a new Reminder. Exactly one of `company`, `person`, or `opportunity` must be provided. The `creator` of the new reminder is the user associated with the API key. Affinity notifies the owner (email and web app) when a reminder is assigned to them and at its due time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.affinity.api.reminders.create({
+	owner: { id: 1 },
+	entity: { type: 'company', id: 1 },
+	type: 'one-time',
+	dueDate: '2026-06-01T17:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `object` | Yes | — |
+| `content` | `string \| null` | No | Free-form text attached to the reminder. |
+| `entity` | `object` | Yes | The entity the reminder is attached to. Exactly one of `company`, `person`, or `opportunity` can be tagged on a reminder — the variant is selected by the `type` discriminator. |
+| `type` | `one-time \| recurring` | Yes | Discriminator. Always `one-time` for this variant. |
+| `dueDate` | `string \| string` | No | — |
+| `recurrence` | `object` | No | Recurrence configuration. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  type: company,
+  id: number
+} | {
+  type: person,
+  id: number
+} | {
+  type: opportunity,
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  resetTrigger: interaction | email | event,
+  periodDays: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null | null,
+  dueDate?: string | null,
+  creator?: {
+    id?: number | null
+  } | null,
+  owner?: {
+    id?: number | null
+  } | null,
+  completer?: {
+    id?: number | null
+  } | null | null,
+  company?: {
+    id?: number | null
+  } | null | null,
+  person?: {
+    id?: number | null
+  } | null | null,
+  opportunity?: {
+    id?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  status?: string | null,
+  completedAt?: string | null | null,
+  recurrence?: null | null
+} | {
+  id?: number | null,
+  content?: string | null | null,
+  dueDate?: string | null,
+  creator?: {
+    id?: number | null
+  } | null,
+  owner?: {
+    id?: number | null
+  } | null,
+  completer?: {
+    id?: number | null
+  } | null | null,
+  company?: {
+    id?: number | null
+  } | null | null,
+  person?: {
+    id?: number | null
+  } | null | null,
+  opportunity?: {
+    id?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  status?: string | null,
+  completedAt?: null | null,
+  recurrence?: {
+    resetTrigger?: string | null,
+    periodDays?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`reminders.delete`
+
+(Beta) Deletes a Reminder. Only the reminder's creator or owner may delete it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.affinity.api.reminders.delete({ reminderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminderId` | `number` | Yes | Reminder ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`reminders.get`
+
+(Beta) Returns a single Reminder. Responds with `404` when the reminder does not exist or is not visible to the caller.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.reminders.get({ reminderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminderId` | `number` | Yes | Reminder ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  content?: string | null | null,
+  dueDate?: string | null,
+  creator?: {
+    id?: number | null
+  } | null,
+  owner?: {
+    id?: number | null
+  } | null,
+  completer?: {
+    id?: number | null
+  } | null | null,
+  company?: {
+    id?: number | null
+  } | null | null,
+  person?: {
+    id?: number | null
+  } | null | null,
+  opportunity?: {
+    id?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  status?: string | null,
+  completedAt?: string | null | null,
+  recurrence?: null | null
+} | {
+  id?: number | null,
+  content?: string | null | null,
+  dueDate?: string | null,
+  creator?: {
+    id?: number | null
+  } | null,
+  owner?: {
+    id?: number | null
+  } | null,
+  completer?: {
+    id?: number | null
+  } | null | null,
+  company?: {
+    id?: number | null
+  } | null | null,
+  person?: {
+    id?: number | null
+  } | null | null,
+  opportunity?: {
+    id?: number | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  type?: string | null,
+  status?: string | null,
+  completedAt?: null | null,
+  recurrence?: {
+    resetTrigger?: string | null,
+    periodDays?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`reminders.list`
+
+Returns a page of Reminders visible to the caller. You can filter reminders using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.reminders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `boolean` | No | Include total count of the collection in the pagination response |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Reminder objects. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    content?: string | null | null,
+    dueDate?: string | null,
+    creator?: {
+      id?: number | null
+    } | null,
+    owner?: {
+      id?: number | null
+    } | null,
+    completer?: {
+      id?: number | null
+    } | null | null,
+    company?: {
+      id?: number | null
+    } | null | null,
+    person?: {
+      id?: number | null
+    } | null | null,
+    opportunity?: {
+      id?: number | null
+    } | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    status?: string | null,
+    completedAt?: string | null | null,
+    recurrence?: null | null
+  } | {
+    id?: number | null,
+    content?: string | null | null,
+    dueDate?: string | null,
+    creator?: {
+      id?: number | null
+    } | null,
+    owner?: {
+      id?: number | null
+    } | null,
+    completer?: {
+      id?: number | null
+    } | null | null,
+    company?: {
+      id?: number | null
+    } | null | null,
+    person?: {
+      id?: number | null
+    } | null | null,
+    opportunity?: {
+      id?: number | null
+    } | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    type?: string | null,
+    status?: string | null,
+    completedAt?: null | null,
+    recurrence?: {
+      resetTrigger?: string | null,
+      periodDays?: number | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`reminders.update`
+
+(Beta) Updates a Reminder. Only provided fields are changed; omitted fields keep their current value. Setting `completedAt` marks the reminder complete (for `recurring` reminders, this advances `dueDate` by `recurrence.periodDays` and `completedAt` remains `null` on the resource). Setting `completedAt` to `null` marks the reminder incomplete and is rejected for `recurring` reminders. Only the reminder's creator or owner may update it (including completing or uncompleting it). Affinity notifies the owner (email and web app) when a reminder is assigned to them and at its due time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.affinity.api.reminders.update({ reminderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reminderId` | `number` | Yes | Reminder ID |
+| `content` | `string \| null` | No | Free-form note attached to the reminder. Send `null` to clear. |
+| `dueDate` | `string` | No | New due date for the reminder. Must be on or after 2000-01-01 and before 9999-01-01. |
+| `owner` | `object` | No | The new owner of the reminder. Must reference an internal user. |
+| `completedAt` | `string \| null` | No | Set a value to mark the reminder complete. Send `null` to mark it incomplete (one-time reminders only). `completer` is populated from the API key's owning user. |
+| `recurrence` | `object` | No | Update recurrence configuration. Only valid when the reminder's existing `type` is `recurring`. Send only the fields you want to change. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  resetTrigger?: interaction | email | event,
+  periodDays?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+

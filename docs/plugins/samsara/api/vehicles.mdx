@@ -1,0 +1,552 @@
+---
+title: "Samsara API: Vehicles"
+sidebarTitle: "Vehicles"
+description: "Samsara API reference for Vehicles: 5 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`vehicles.get`
+
+Retrieve a vehicle. Get information about a specific vehicle. Token scope: Read Vehicles (Vehicles).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.vehicles.get({ id: '539874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the vehicle. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource, or automatically populated by fields on the vehicle. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `maintenanceId:250020`. Automatically populated external IDs are prefixed with `samsara.`. For example, `samsara.vin:1HGBH41JXMN109186`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The vehicle object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  auxInputType1?: string | number | null,
+  auxInputType10?: string | number | null,
+  auxInputType11?: string | number | null,
+  auxInputType12?: string | number | null,
+  auxInputType13?: string | number | null,
+  auxInputType2?: string | number | null,
+  auxInputType3?: string | number | null,
+  auxInputType4?: string | number | null,
+  auxInputType5?: string | number | null,
+  auxInputType6?: string | number | null,
+  auxInputType7?: string | number | null,
+  auxInputType8?: string | number | null,
+  auxInputType9?: string | number | null,
+  cameraSerial?: string | number | null,
+  esn?: string | number | null,
+  externalIds?: {
+  } | null,
+  gateway?: {
+    model?: string | number | null,
+    serial?: string | number | null
+  } | null,
+  grossVehicleWeight?: {
+    unit?: string | null,
+    weight?: number | string | null
+  } | null,
+  harshAccelerationSettingType?: string | null,
+  id?: string | number | null,
+  licensePlate?: string | number | null,
+  make?: string | number | null,
+  model?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  sensorConfiguration?: {
+    areas?: {
+      cargoSensors?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      }[] | null,
+      humiditySensors?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      }[] | null,
+      position?: string | null,
+      temperatureSensors?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      }[] | null
+    }[] | null,
+    doors?: {
+      position?: string | null,
+      sensor?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null
+  } | null,
+  serial?: string | number | null,
+  staticAssignedDriver?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  vehicleRegulationMode?: string | null,
+  vehicleType?: string | number | null,
+  vin?: string | number | null,
+  year?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vehicles.list`
+
+List all vehicles. Returns a list of all vehicles. Rate limit: 25 requests/sec. Token scope: Read Vehicles (Vehicles).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.vehicles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The limit for how many objects will be in the response. Default and max for this value is 512 objects. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `parentTagIds` | `string` | No | A filter on the data based on this comma-separated list of parent tag IDs, for use by orgs with tag hierarchies. Specifying a parent tag will implicitly include all descendent tags of the parent tag. Example: `parentTagIds=345,678` |
+| `tagIds` | `string` | No | A filter on the data based on this comma-separated list of tag IDs. Example: `tagIds=1234,5678` |
+| `attributeValueIds` | `string` | No | A filter on the data based on this comma-separated list of attribute value IDs. Only entities associated with ALL of the referenced values will be returned (i.e. the intersection of the sets of entities with each value). Example: `attributeValueIds=076efac2-83b5-47aa-ba36-18428436dcac,6707b3f0-23b9-4fe3-b7be-11be34aea544` |
+| `attributes` | `string[]` | No | A filter on the data to return entities having given attributes using either name-value pair, or range query (only for numeric and date attributes) separated by a comma. Only entities meeting all the conditions will be returned. Example: `attributes=ExampleAttributeName:some_value&attributes=SomeOtherAttr:123&attributes=Length:range(10,20)&attributes=Date:range(2025-01-01,2025-01-31)` |
+| `updatedAfterTime` | `string` | No | A filter on data to have an updated at time after or equal to this specified time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `createdAfterTime` | `string` | No | A filter on data to have a created at time after or equal to this specified time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Multiple vehicles. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  auxInputType1?: string | number | null,
+  auxInputType10?: string | number | null,
+  auxInputType11?: string | number | null,
+  auxInputType12?: string | number | null,
+  auxInputType13?: string | number | null,
+  auxInputType2?: string | number | null,
+  auxInputType3?: string | number | null,
+  auxInputType4?: string | number | null,
+  auxInputType5?: string | number | null,
+  auxInputType6?: string | number | null,
+  auxInputType7?: string | number | null,
+  auxInputType8?: string | number | null,
+  auxInputType9?: string | number | null,
+  cameraSerial?: string | number | null,
+  createdAtTime?: string | number | null,
+  esn?: string | number | null,
+  externalIds?: Record<string, string | number> | null,
+  gateway?: {
+    model?: string | null,
+    serial?: string | number | null
+  } | null,
+  harshAccelerationSettingType?: string | number | null,
+  id?: string | number | null,
+  isRemotePrivacyButtonEnabled?: boolean | null,
+  licensePlate?: string | number | null,
+  make?: string | number | null,
+  model?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  sensorConfiguration?: {
+    areas?: {
+      cargoSensors?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      }[] | null,
+      humiditySensors?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      }[] | null,
+      position?: string | null,
+      temperatureSensors?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      }[] | null
+    }[] | null,
+    doors?: {
+      position?: string | null,
+      sensor?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null
+  } | null,
+  serial?: string | number | null,
+  staticAssignedDriver?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  updatedAtTime?: string | number | null,
+  vehicleRegulationMode?: string | null,
+  vehicleType?: string | null,
+  vehicleWeight?: number | string | null,
+  vehicleWeightInKilograms?: number | string | null,
+  vehicleWeightInPounds?: number | string | null,
+  vin?: string | number | null,
+  year?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEngineImmobilizerStates
+
+`vehicles.listEngineImmobilizerStates`
+
+Get engine immobilizer states. Get the engine immobilizer states of the queried vehicles. If a vehicle has never had an engine immobilizer connected, there won't be any state returned for that vehicle. Rate limit: 5 requests/sec. Token scope: Read Vehicle Immobilization (Vehicles). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.vehicles.listEngineImmobilizerStates({ vehicleIds: 'Stream vehicleIds', startTime: 'Stream startTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicleIds` | `string` | Yes | A filter on the data based on this comma-separated list of vehicle IDs and externalIds. Example: `vehicleIds=1234,5678,samsara.vin:1HGBH41JXMN109186` |
+| `startTime` | `string` | Yes | A start time in RFC 3339 format. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Defaults to now if not provided. Millisecond precision and timezones are supported. (Examples: 2019-06-13T19:08:25Z, 2019-06-13T19:08:25.455Z, OR 2015-09-15T14:00:12-04:00). |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of engine immobilizer states in ascending order of happenedAtTime. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  happenedAtTime?: string | number | null,
+  isConnectedToVehicle?: boolean | null,
+  relayStates?: {
+    id?: string | null,
+    isOpen?: boolean | null
+  }[] | null,
+  vehicleId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`vehicles.update`
+
+Update a vehicle. Updates the given Vehicle object. Note: Vehicle objects are automatically created when Samsara Vehicle Gateways are installed. You cannot create a Vehicle object via API. You are able to *update* many of the fields of a Vehicle. Note: There are no required fields in the request body, and you only need to provide the fields you wish to update. Token scope: Write Vehicles (Vehicles). Needs approval: it changes who can see or do what (tagIds).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.vehicles.update({ id: '539874', auxInputType1: 'boom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the vehicle. This can either be the Samsara-specified ID, or an external ID. External IDs are customer specified key-value pairs created in the POST or PATCH requests of this resource, or automatically populated by fields on the vehicle. To specify an external ID as part of a path parameter, use the following format: `key:value`. For example, `maintenanceId:250020`. Automatically populated external IDs are prefixed with `samsara.`. For example, `samsara.vin:1HGBH41JXMN109186`. |
+| `attributes` | `object[]` | No | — |
+| `auxInputType1` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType10` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType11` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType12` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType13` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType2` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType3` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType4` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType5` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType6` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType7` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType8` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `auxInputType9` | `none \| emergencyLights \| emergencyAlarm \| stopPaddle \| powerTakeOff \| plow \| sweeper \| salter \| reefer \| door \| boom \| auxiliaryEngine \| generator \| eightWayLights \| panicButton \| privacyButton \| frontAxleDrive \| weightSensor \| other \| secondaryFuelSource \| ecuPowerTakeOff` | No | The type of &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043040512-Auxiliary-Inputs" target="_blank"&gt;auxiliary input&lt;/a&gt; configured for this Vehicle. Once configured, these inputs will generate dynamic, time-series data that will be available to view in the Samsara Dashboard. **By default**: empty. This can be set or updated through the Samsara Dashboard or the API at any time. Inputs 3-13 are only available on gateways with an attached aux expander. Valid values: `None`, `Emergency Lights`, `Emergency Alarm`, `Stop Paddle`, `Power Take-Off`, `Plow`, `Sweeper`, `Salter`, `Reefer`, `Door`, `Boom`, `Auxiliary Engine`, `Generator`, `Eight-Way Lights`, `Panic Button`, `Privacy Button`, `Front Axle Drive`, `Weight Sensor`, `Other`, `Secondary Fuel Source`, `(ECU) Power Take-Off`. |
+| `engineHours` | `number` | No | A manual override for the vehicle's engine hours. You may only override a vehicle's engine hours if it cannot be read from on-board diagnostics. When you provide a manual engine hours override, Samsara will begin updating a vehicle's engine hours based on when the Samsara Vehicle Gateway is recieving power or not. Setting the value to 0 will unset the manual engine hours. |
+| `externalIds` | `Record<string, string>` | No | The &lt;a href="/docs/external-ids" target="_blank"&gt;external IDs&lt;/a&gt; for the given object. |
+| `gatewaySerial` | `string` | No | The serial number of the gateway. **By default**: empty. This can be set to a different gateway's serial number to pair this vehicle with a different gateway. |
+| `grossVehicleWeight` | `object` | No | The gross weight of the vehicle in either pounds (lb) or kilograms (kg). Only returned for customers with commercial speed limits (CSL) enabled. |
+| `harshAccelerationSettingType` | `passengerCar \| lightTruck \| heavyDuty \| off \| automatic` | No | The harsh acceleration setting type. This setting influences the acceleration sensitivity from which a &lt;a href="https://kb.samsara.com/hc/en-us/articles/360043051792-Safety-Event-Overview" target="_blank"&gt;harsh event&lt;/a&gt; is triggered. **By default**, this setting is inferred by the Samsara Vehicle Gateway from the engine computer, but it may be set or updated through the Samsara Dashboard or the API at any time. If set to `off`, then no acceleration based harsh events are triggered for the vehicle. Valid values: `passengerCar`, `lightTruck`, `heavyDuty`, `off`, `automatic`. |
+| `licensePlate` | `string` | No | The license plate of the Vehicle. **By default**: empty. Can be set or updated through the Samsara Dashboard or the API at any time. |
+| `name` | `string` | No | The human-readable name of the Vehicle. This is set by a fleet administrator and will appear in both Samsara’s cloud dashboard as well as the Samsara Driver mobile app. **By default**, this name is the serial number of the Samsara Vehicle Gateway. It can be set or updated through the Samsara Dashboard or through the API at any time. |
+| `notes` | `string` | No | These are generic notes about the Vehicle. Empty by default. Can be set or updated through the Samsara Dashboard or the API at any time. |
+| `odometerMeters` | `number` | No | A manual override for the vehicle's odometer. You may only override a vehicle's odometer if it cannot be read from on-board diagnostics. When you provide a manual odometer override, Samsara will begin updating a vehicle's odometer using GPS distance traveled since this override was set. See &lt;a href="https://kb.samsara.com/hc/en-us/articles/115005273667" target="_blank"&gt;here&lt;/a&gt; for more details. |
+| `staticAssignedDriverId` | `string` | No | ID for the static assigned driver of the vehicle. Setting the value to 0 will unassign the current driver. |
+| `tagIds` | `string[]` | No | An array of IDs of tags to associate with this vehicle. If your access to the API is scoped by one or more tags, this field is required to pass in. |
+| `vehicleRegulationMode` | `regulated \| unregulated \| mixed` | No | Whether or not the vehicle is regulated, unregulated (non-CMV), or a mixed use unregulated vehicle. Valid values: `regulated`, `unregulated`, `mixed`. |
+| `vehicleType` | `string` | No | The type of the vehicle. Only returned for customers with commercial speed limits (CSL) enabled. |
+| `vin` | `string` | No | The VIN of the Vehicle. Most of the time, this will be automatically read from the engine computer by the Samsara Vehicle Gateway. It will be empty if it cannot be read. It can be set or updated through the Samsara Dashboard or the API at any time. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dateValues?: string[],
+  id?: string,
+  name?: string,
+  numberValues?: number[],
+  stringValues?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="grossVehicleWeight full type">
+
+```text
+{
+  unit?: lb | kg,
+  weight?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The vehicle object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    dateValues?: (string | number)[] | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    numberValues?: (number | string)[] | null,
+    stringValues?: (string | number)[] | null
+  }[] | null,
+  auxInputType1?: string | number | null,
+  auxInputType10?: string | number | null,
+  auxInputType11?: string | number | null,
+  auxInputType12?: string | number | null,
+  auxInputType13?: string | number | null,
+  auxInputType2?: string | number | null,
+  auxInputType3?: string | number | null,
+  auxInputType4?: string | number | null,
+  auxInputType5?: string | number | null,
+  auxInputType6?: string | number | null,
+  auxInputType7?: string | number | null,
+  auxInputType8?: string | number | null,
+  auxInputType9?: string | number | null,
+  cameraSerial?: string | number | null,
+  esn?: string | number | null,
+  externalIds?: {
+  } | null,
+  gateway?: {
+    model?: string | number | null,
+    serial?: string | number | null
+  } | null,
+  grossVehicleWeight?: {
+    unit?: string | null,
+    weight?: number | string | null
+  } | null,
+  harshAccelerationSettingType?: string | null,
+  id?: string | number | null,
+  licensePlate?: string | number | null,
+  make?: string | number | null,
+  model?: string | number | null,
+  name?: string | number | null,
+  notes?: string | number | null,
+  sensorConfiguration?: {
+    areas?: {
+      cargoSensors?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      }[] | null,
+      humiditySensors?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      }[] | null,
+      position?: string | null,
+      temperatureSensors?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      }[] | null
+    }[] | null,
+    doors?: {
+      position?: string | null,
+      sensor?: {
+        id?: string | number | null,
+        mac?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null
+  } | null,
+  serial?: string | number | null,
+  staticAssignedDriver?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    parentTagId?: string | number | null
+  }[] | null,
+  vehicleRegulationMode?: string | null,
+  vehicleType?: string | number | null,
+  vin?: string | number | null,
+  year?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEngineImmobilizerState
+
+`vehicles.updateEngineImmobilizerState`
+
+Update engine immobilizer state of a vehicle. Update the engine immobilizer state of a vehicle. This requires an engine immobilizer to be installed on the vehicle gateway. Rate limit: 100 requests/min. Token scope: Write Vehicle Immobilization (Vehicles). Samsara marks this endpoint beta. Needs approval: its action (immobilizer) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.vehicles.updateEngineImmobilizerState({
+	id: 539874,
+	relayStates: [{ id: 'relay1', isOpen: false }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Vehicle ID |
+| `relayStates` | `object[]` | Yes | A list of relay states. If a relay is omitted, its state won't be updated. If the list is empty, a 400 bad request status code will be returned. If there are multiple states for the same relay, a 400 bad request status code will be returned. |
+
+<AccordionGroup>
+<Accordion title="relayStates full type">
+
+```text
+{
+  id: relay1 | relay2,
+  isOpen: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+

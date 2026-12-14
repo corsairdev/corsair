@@ -1,0 +1,252 @@
+---
+title: "Kernel API: Extensions"
+sidebarTitle: "Extensions"
+description: "Kernel API reference for Extensions: 6 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`extensions.delete`
+
+Delete an uploaded extension. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.extensions.delete({ id_or_name: 'my-extension' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Extension ID or extension name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## download
+
+`extensions.download`
+
+Download an uploaded extension's zip. Returns a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.extensions.download({ id_or_name: 'my-extension' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Extension ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadFromChromeStore
+
+`extensions.downloadFromChromeStore`
+
+Download an extension from the Chrome Web Store as an unpacked zip, ready for extensions.upload. Returns a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.extensions.downloadFromChromeStore({ url: 'https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Chrome Web Store URL for the extension. |
+| `os` | `win \| mac \| linux` | No | Target operating system for the extension package. Defaults to linux. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`extensions.get`
+
+Get an uploaded extension's metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.extensions.get({ id_or_name: 'my-extension' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Extension ID or name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checksum` | `string \| null \| null` | No | SHA-256 checksum, encoded as lowercase hexadecimal, of the exact uploaded extension archive bytes. This is not a normalized checksum of the extension contents; archive metadata, file ordering, and compression can change the checksum for otherwise identical contents. Omitted for legacy rows and server-repackaged Chrome Web Store extensions. |
+| `created_at` | `string \| null` | No | Timestamp when the extension was created |
+| `id` | `string \| null` | No | Unique identifier for the extension |
+| `last_used_at` | `string \| null \| null` | No | Timestamp when the extension was last used |
+| `name` | `string \| null \| null` | No | Optional, easier-to-reference name for the extension. Must be unique within the project. |
+| `size_bytes` | `number \| null` | No | Size of the extension archive in bytes |
+
+
+
+---
+
+## list
+
+`extensions.list`
+
+List uploaded Chrome extensions.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.extensions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of extensions to return. |
+| `offset` | `number` | No | Offset the number of extensions to return. |
+| `query` | `string` | No | Case-insensitive substring match against extension name. IDs match by exact value. |
+| `name` | `string` | No | Exact-match filter on extension name using the database collation. In production, matching is case- and accent-insensitive. During the default-project migration, unscoped requests prefer a concrete default-project extension over a legacy unscoped extension with the same name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  checksum?: string | null | null,
+  created_at?: string | null,
+  id?: string | null,
+  last_used_at?: string | null | null,
+  name?: string | null | null,
+  size_bytes?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`extensions.upload`
+
+Upload a Chrome extension (a zip of the unpacked extension, as a URL or base64) to use in browsers by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.extensions.upload({ file: 'https://example.com/archive.zip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | ZIP file containing the browser extension. |
+| `name` | `string` | No | Optional unique name within the project to reference this extension. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checksum` | `string \| null \| null` | No | SHA-256 checksum, encoded as lowercase hexadecimal, of the exact uploaded extension archive bytes. This is not a normalized checksum of the extension contents; archive metadata, file ordering, and compression can change the checksum for otherwise identical contents. Omitted for legacy rows and server-repackaged Chrome Web Store extensions. |
+| `created_at` | `string \| null` | No | Timestamp when the extension was created |
+| `id` | `string \| null` | No | Unique identifier for the extension |
+| `last_used_at` | `string \| null \| null` | No | Timestamp when the extension was last used |
+| `name` | `string \| null \| null` | No | Optional, easier-to-reference name for the extension. Must be unique within the project. |
+| `size_bytes` | `number \| null` | No | Size of the extension archive in bytes |
+
+
+
+---
+

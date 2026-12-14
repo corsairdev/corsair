@@ -1,0 +1,497 @@
+---
+title: "La Growth Machine API: Inbox"
+sidebarTitle: "Inbox"
+description: "La Growth Machine API reference for Inbox: 7 `lagrowthmachine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [La Growth Machine API reference](/plugins/lagrowthmachine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`inbox.archive`
+
+Archives a conversation, removing it from the active inbox. Reversible with *Unarchive conversation*. Provide `conversationId`, or identify the lead with `leadId`, `email` or `linkedinUrl`. When the lead has several conversations (one per identity), narrow it down with `identityId`, `campaignId` or `campaignName`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.inbox.archive({ conversationId: '6650a1b2c3d4e5f6a7b8c940' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | No | ID of the conversation (from *Search conversations*). |
+| `leadId` | `string` | No | ID of the lead, alternative to `conversationId`. |
+| `email` | `string` | No | Email of the lead, alternative to `conversationId`. |
+| `linkedinUrl` | `string` | No | LinkedIn profile URL of the lead (must contain `linkedin.com`), alternative to `conversationId`. |
+| `identityId` | `string` | No | When the lead is identified without `conversationId`, picks the conversation with this identity. |
+| `campaignId` | `string` | No | When the lead is identified without `conversationId`, picks the conversation with this campaign's identity. |
+| `campaignName` | `string` | No | Same as `campaignId`, by campaign name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    conversationId?: string | null,
+    leadId?: string | null,
+    archived?: boolean | null,
+    timestamp?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendEmail
+
+`inbox.sendEmail`
+
+Sends an email to a lead from one of your connected email identities, as a reply in an existing email thread. ### Important rules * You must provide at least one of `leadId` or `leadEmail`. * You must provide `replyInLastThread: true` or a `replyToMessageId`: * `replyInLastThread: true` replies in the most recent email thread of the conversation. The subject is set to `Re: <subject of that thread>`, whatever `subject` you send. * `replyToMessageId` replies to a specific message (an `id` from *Get conversation messages*). * Sending a brand new email (only a `subject`, no thread to reply to) is not supported through the API: the request fails with `email or replyMessageId parameter needed`. ### Notes * `identityId` must match a connected email identity in your account. * The lead is looked up by `leadId`, or by `leadEmail` among your existing leads. * A conversation between this lead and this identity must already exist. With `replyInLastThread`, it must also already contain an email. * The email is sent on behalf of the oldest admin of your workspace (with `x-lgm-workspace` on another of your workspaces: your own member there). `memberId` is not accepted on this endpoint. * Your plan must include the Inbox, otherwise the request fails with `403`. &gt; ⚠️ Warning: Be Responsible with Your API Usage &gt; &gt; Please ensure that your scripts are properly controlled and not unintentionally looping over this endpoint. &gt; Uncontrolled or excessive calls may affect your experience and platform stability. &gt; La Growth Machine is not responsible for accidental or abusive usage caused by misconfigured automations or scripts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.inbox.sendEmail({
+	message: { html: '<p>Hi John,</p><p>Just following up on my last email.</p>', text: 'Hi John, just following up on my last email.' },
+	identityId: '6650a1b2c3d4e5f6a7b8c901',
+	leadEmail: 'john.doe@acme.com',
+	replyInLastThread: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object` | Yes | — |
+| `identityId` | `string` | Yes | ID of the email identity that sends the message. |
+| `leadId` | `string` | No | ID of the target lead. Required if `leadEmail` is not provided. |
+| `leadEmail` | `string` | No | Email address of an existing lead. Required if `leadId` is not provided. |
+| `replyInLastThread` | `boolean` | No | Reply in the most recent email thread of the conversation. |
+| `replyToMessageId` | `string` | No | ID of the message to reply to. |
+| `subject` | `string` | No | Email subject. Ignored when `replyInLastThread` finds a thread (the subject becomes `Re:` + the thread subject). |
+| `cc` | `string` | No | Comma-separated list of CC recipients. |
+| `bcc` | `string` | No | Comma-separated list of BCC recipients. |
+| `source` | `api \| make \| n8n \| zapier` | No | Optional source identifier, used to tag the call in your API logs. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  html: string,
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  statusCode?: number | null,
+  lead?: {
+    id?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    gender?: string | null,
+    shortBio?: string | null,
+    jobTitle?: string | null,
+    companyName?: string | null,
+    companyUrl?: string | null,
+    industry?: string | null,
+    location?: string | null,
+    linkedinUrl?: string | null,
+    salesNavUrl?: string | null,
+    proEmail?: string | null,
+    persoEmail?: string | null,
+    twitter?: string | null | null,
+    phone?: string | null | null,
+    companyPhone?: string | null | null,
+    note?: string | null | null,
+    userId?: string | null,
+    audiences?: string[] | null,
+    involvedCampaigns?: {
+      _id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      launchedAt?: number | null,
+      tag?: string | null
+    }[] | null,
+    tags?: {
+      campaignId?: string | null,
+      tag?: string | null,
+      status?: string | null
+    }[] | null,
+    reply?: {
+      repliedAt?: number | null,
+      content?: string | null,
+      identityId?: string | null,
+      channel?: string | null
+    } | null,
+    lastMessageSentAt?: number | null,
+    createdAt?: number | null,
+    modifiedAt?: number | null,
+    customAttribute1?: string | null | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendLinkedIn
+
+`inbox.sendLinkedIn`
+
+Sends a LinkedIn text or voice message to a lead from one of your connected LinkedIn identities. You must provide either a `leadId` or a `linkedinUrl`, along with the `identityId` and the `memberId` performing the action. ### Important rules * You must provide at least one of: `leadId` or `linkedinUrl`. * You must provide at least one of: `message` or `audioUrl`. When `audioUrl` is set, a voice message is sent. * `identityId` and `memberId` are always required. ### Notes * `memberId` must be retrieved with *List members*. It must belong to your workspace. When `x-lgm-workspace` targets another of your workspaces, it is ignored: the message is sent as your own member there. * `identityId` must match a connected LinkedIn identity in your account (see *List identities*). * Your plan must include the Inbox, otherwise the request fails with `403`. * `attachments` are downloaded before sending. If one of them cannot be attached, the request fails with `400` and nothing is sent. * The lead is looked up by `leadId`, or by `linkedinUrl` among your existing leads. The lead is not created if it does not exist. * A conversation between this lead and this identity must already exist, otherwise the request fails with `Conversation not found`. * A `200` means the message has been queued for sending, not that LinkedIn has delivered it. If delivery fails, the message shows up with status `SEND_FAILED` in *Get conversation messages*. * Identities running through the browser extension (not LinkedIn cloud) need the extension to be connected, otherwise the request fails with `Widget running identity ... need to be connected`. &gt; ⚠️ Warning: Be Responsible with Your API Usage &gt; &gt; Please ensure that your scripts are properly controlled and not unintentionally looping over this endpoint. &gt; Uncontrolled or excessive calls may affect your experience and platform stability. &gt; La Growth Machine is not responsible for accidental or abusive usage caused by misconfigured automations or scripts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lagrowthmachine.api.inbox.sendLinkedIn({
+	identityId: '6650a1b2c3d4e5f6a7b8c901',
+	memberId: '6650a1b2c3d4e5f6a7b8c902',
+	leadId: '6650a1b2c3d4e5f6a7b8c903',
+	message: 'Hi John, are you available to chat this week?',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identityId` | `string` | Yes | ID of the LinkedIn identity that sends the message. |
+| `memberId` | `string` | Yes | ID of the member performing the action, used for attribution. Ignored when `x-lgm-workspace` targets another of your workspaces. |
+| `leadId` | `string` | No | ID of the lead to message. Required if `linkedinUrl` is not provided. |
+| `linkedinUrl` | `string` | No | LinkedIn profile URL of an existing lead. Required if `leadId` is not provided. |
+| `message` | `string` | No | Text message to send. Required if `audioUrl` is not provided. |
+| `audioUrl` | `string` | No | Public URL of a hosted voice message (MP3). Required if `message` is not provided. When set, a voice message is sent. |
+| `attachments` | `string[]` | No | Public URLs of files to attach (direct download links, `http` or `https`). Each file is downloaded before sending: 10 MB max per file, 25 MB max in total, 15 seconds max per download. A link to an HTML page (sharing page, login page) is refused: provide a direct download link. If a file cannot be attached, the request fails with `400` and nothing is sent. |
+| `source` | `api \| make \| n8n \| zapier` | No | Optional source identifier, used to tag the call in your API logs. Any other value is rejected. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  statusCode?: number | null,
+  lead?: {
+    id?: string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    gender?: string | null,
+    shortBio?: string | null,
+    jobTitle?: string | null,
+    companyName?: string | null,
+    companyUrl?: string | null,
+    industry?: string | null,
+    location?: string | null,
+    linkedinUrl?: string | null,
+    salesNavUrl?: string | null,
+    proEmail?: string | null,
+    persoEmail?: string | null,
+    twitter?: string | null | null,
+    phone?: string | null | null,
+    companyPhone?: string | null | null,
+    note?: string | null | null,
+    userId?: string | null,
+    audiences?: string[] | null,
+    involvedCampaigns?: {
+      _id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      launchedAt?: number | null,
+      tag?: string | null
+    }[] | null,
+    tags?: {
+      campaignId?: string | null,
+      tag?: string | null,
+      status?: string | null
+    }[] | null,
+    reply?: {
+      repliedAt?: number | null,
+      content?: string | null,
+      identityId?: string | null,
+      channel?: string | null
+    } | null,
+    lastMessageSentAt?: number | null,
+    createdAt?: number | null,
+    modifiedAt?: number | null,
+    customAttribute1?: string | null | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## snooze
+
+`inbox.snooze`
+
+Snoozes a conversation until `snoozeUntil`: it leaves the active inbox and comes back at that date. Reversible with *Unsnooze conversation*. Provide `conversationId`, or identify the lead with `leadId`, `email` or `linkedinUrl`. When the lead has several conversations (one per identity), narrow it down with `identityId`, `campaignId` or `campaignName`. A conversation that is already snoozed cannot be snoozed again: unsnooze it first.
+
+**Risk:** `write`
+
+```ts
+await corsair.lagrowthmachine.api.inbox.snooze({ conversationId: '6650a1b2c3d4e5f6a7b8c940', snoozeUntil: '2030-06-12T09:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | No | ID of the conversation (from *Search conversations*). |
+| `leadId` | `string` | No | ID of the lead, alternative to `conversationId`. |
+| `email` | `string` | No | Email of the lead, alternative to `conversationId`. |
+| `linkedinUrl` | `string` | No | LinkedIn profile URL of the lead (must contain `linkedin.com`), alternative to `conversationId`. |
+| `identityId` | `string` | No | When the lead is identified without `conversationId`, picks the conversation with this identity. |
+| `campaignId` | `string` | No | When the lead is identified without `conversationId`, picks the conversation with this campaign's identity. |
+| `campaignName` | `string` | No | Same as `campaignId`, by campaign name. |
+| `snoozeUntil` | `string` | Yes | ISO 8601 date, in the future, until which the conversation stays snoozed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    conversationId?: string | null,
+    leadId?: string | null,
+    snoozed?: boolean | null,
+    snoozeUntil?: string | null | null,
+    timestamp?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unarchive
+
+`inbox.unarchive`
+
+Moves an archived conversation back to the active inbox. Provide `conversationId`, or identify the lead with `leadId`, `email` or `linkedinUrl`. When the lead has several conversations (one per identity), narrow it down with `identityId`, `campaignId` or `campaignName`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lagrowthmachine.api.inbox.unarchive({ conversationId: '6650a1b2c3d4e5f6a7b8c940' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | No | ID of the conversation (from *Search conversations*). |
+| `leadId` | `string` | No | ID of the lead, alternative to `conversationId`. |
+| `email` | `string` | No | Email of the lead, alternative to `conversationId`. |
+| `linkedinUrl` | `string` | No | LinkedIn profile URL of the lead (must contain `linkedin.com`), alternative to `conversationId`. |
+| `identityId` | `string` | No | When the lead is identified without `conversationId`, picks the conversation with this identity. |
+| `campaignId` | `string` | No | When the lead is identified without `conversationId`, picks the conversation with this campaign's identity. |
+| `campaignName` | `string` | No | Same as `campaignId`, by campaign name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    conversationId?: string | null,
+    leadId?: string | null,
+    archived?: boolean | null,
+    timestamp?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unsnooze
+
+`inbox.unsnooze`
+
+Brings a snoozed conversation back to the active inbox right away. Provide `conversationId`, or identify the lead with `leadId`, `email` or `linkedinUrl`. When the lead has several conversations (one per identity), narrow it down with `identityId`, `campaignId` or `campaignName`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lagrowthmachine.api.inbox.unsnooze({ conversationId: '6650a1b2c3d4e5f6a7b8c940' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | No | ID of the conversation (from *Search conversations*). |
+| `leadId` | `string` | No | ID of the lead, alternative to `conversationId`. |
+| `email` | `string` | No | Email of the lead, alternative to `conversationId`. |
+| `linkedinUrl` | `string` | No | LinkedIn profile URL of the lead (must contain `linkedin.com`), alternative to `conversationId`. |
+| `identityId` | `string` | No | When the lead is identified without `conversationId`, picks the conversation with this identity. |
+| `campaignId` | `string` | No | When the lead is identified without `conversationId`, picks the conversation with this campaign's identity. |
+| `campaignName` | `string` | No | Same as `campaignId`, by campaign name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    conversationId?: string | null,
+    leadId?: string | null,
+    snoozed?: boolean | null,
+    snoozeUntil?: string | null | null,
+    timestamp?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateNote
+
+`inbox.updateNote`
+
+Writes the note (post-it) attached to an inbox conversation. ### Finding the conversation Provide `conversationId`, or identify the lead with `leadId`, `email` or `linkedinUrl`. When you identify the lead and it has several conversations (one per identity), narrow it down with `identityId`, `campaignId` or `campaignName` (the campaign's identity is used), otherwise the request fails with `Multiple conversations found ... Be more specific.` ### Modes * `replace` (default): the note becomes `note`. An empty string clears the note. * `append`: `note` is added after the existing note, separated by a line `-- YYYY-MM-DD HH:mm --` (UTC). A note is limited to 1,500 characters. In `append` mode, when the result is longer, the oldest characters are dropped and `truncated` is `true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lagrowthmachine.api.inbox.updateNote({ conversationId: '6650a1b2c3d4e5f6a7b8c940', note: 'Call ASAP', mode: 'append' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | No | ID of the conversation (from *Search conversations*). |
+| `leadId` | `string` | No | ID of the lead, alternative to `conversationId`. |
+| `email` | `string` | No | Email of the lead, alternative to `conversationId`. |
+| `linkedinUrl` | `string` | No | LinkedIn profile URL of the lead (must contain `linkedin.com`), alternative to `conversationId`. |
+| `identityId` | `string` | No | When the lead is identified without `conversationId`, picks the conversation with this identity. |
+| `campaignId` | `string` | No | When the lead is identified without `conversationId`, picks the conversation with this campaign's identity. |
+| `campaignName` | `string` | No | Same as `campaignId`, by campaign name. |
+| `note` | `string` | Yes | Note content. An empty string clears the note in `replace` mode. |
+| `mode` | `replace \| append` | No | Replace the existing note or append to it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  data?: {
+    conversationId?: string | null,
+    leadId?: string | null,
+    note?: string | null,
+    mode?: string | null,
+    truncated?: boolean | null,
+    noteLength?: number | null,
+    timestamp?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

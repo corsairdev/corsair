@@ -1,0 +1,63 @@
+---
+title: "Adyen API: Card Details"
+sidebarTitle: "Card Details"
+description: "Adyen API reference for Card Details: 1 `adyen.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Adyen API reference](/plugins/adyen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cardDetails.create`
+
+Get the brands and other details of a card.
+
+**Risk:** `read`
+
+```ts
+await corsair.adyen.api.cardDetails.create({ merchantAccount: 'YOUR_MERCHANT_ACCOUNT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | A unique identifier for the message with a maximum of 64 characters (we recommend a UUID). |
+| `cardNumber` | `string` | No | A minimum of the first six digits of the card number. The full card number gives the best result. You must be [fully PCI compliant](https://docs.adyen.com/development-resources/pci-dss-compliance-guide) to collect raw card data. Alternatively, you can use the `encryptedCardNumber` field. |
+| `countryCode` | `string` | No | The shopper country code. Format: [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) Example: NL or DE |
+| `encryptedCardNumber` | `string` | No | The encrypted card number. |
+| `merchantAccount` | `string` | Yes | The merchant account identifier, with which you want to process the transaction. |
+| `shopperReference` | `string` | No | Your reference to uniquely identify the shopper that owns the `storedPaymentMethodId`. Required when `storedPaymentMethodId` is provided. |
+| `storedPaymentMethodId` | `string` | No | The unique identifier of the stored payment method to look up, as returned by [`/storedPaymentMethods`](https://docs.adyen.com/api-explorer/#/CheckoutService/latest/get/storedPaymentMethods). Use this to get the details of a stored card that is not present at charge time. When provided, `shopperReference` is required and you must not include `cardNumber` or `encryptedCardNumber`. |
+| `supportedBrands` | `string[]` | No | The card brands you support. This is the [`brands`](https://docs.adyen.com/api-explorer/Checkout/latest/post/paymentMethods#responses-200-paymentMethods-brands) array from your [`/paymentMethods`](https://docs.adyen.com/api-explorer/#/CheckoutService/latest/post/paymentMethods) response. If not included, our API uses the ones configured for your merchant account and, if provided, the country code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brands` | `object[] \| null` | No | The list of brands identified for the card. |
+| `fundingSource` | `string \| null` | No | The funding source of the card, for example **DEBIT**, **CREDIT**, or **PREPAID**. |
+| `isCardCommercial` | `boolean \| null` | No | Indicates if this is a commercial card or a consumer card. If **true**, it is a commercial card. If **false**, it is a consumer card. |
+| `issuingCountryCode` | `string \| null` | No | The two-letter country code of the country where the card was issued. |
+
+<AccordionGroup>
+<Accordion title="brands full type">
+
+```text
+{
+  healthcare?: boolean | null,
+  supported?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

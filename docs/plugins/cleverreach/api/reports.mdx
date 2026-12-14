@@ -1,0 +1,156 @@
+---
+title: "CleverReach API: Reports"
+sidebarTitle: "Reports"
+description: "CleverReach API reference for Reports: 5 `cleverreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CleverReach API reference](/plugins/cleverreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`reports.delete`
+
+Deletes a mailing report with its statistics. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.reports.delete({ id: '9481523' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Report ID/Mailing ID |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`reports.get`
+
+Returns one mailing report. A split test's report holds its versions as complete reports in `versions`; calling a version directly gives 403 with the parent's ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.reports.get({ id: '9481523' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Report ID/Mailing ID |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getStats
+
+`reports.getStats`
+
+Returns a report's statistics in one `mode`: full, clients, mediaclients, countries, quality, firsthours, traffic, daily (with `start` and `end`), links, conversion or custom.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.reports.getStats({ id: '9481523', mode: 'full' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of Report/Mailing |
+| `mode` | `full \| clients \| mediaclients \| countries \| quality \| firsthours \| traffic \| daily \| links \| conversion \| custom` | Yes | Mode of statistics |
+| `start` | `string` | No | Startdate unixtimestamp (only for mode daily) |
+| `end` | `string` | No | Enddate unixtimestamp (only for mode daily) |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`reports.list`
+
+Lists the reports of sent mailings; `channel_id`, `group_id`, `start` and `end` filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagesize` | `number` | No | max items |
+| `page` | `number` | No | page (max 10000) |
+| `channel_id` | `string` | No | optional: if specified, it will only return matching results |
+| `start` | `number` | No | start date (unix timestamp), requires end date |
+| `end` | `number` | No | end date (unix timestamp), requires start date |
+| `group_id` | `string` | No | get only reports for this group ID |
+| `mode` | `string` | No | response size [full, basic] |
+
+
+
+**Output:** `any[]`
+
+
+---
+
+## listReceivers
+
+`reports.listReceivers`
+
+Lists a report's receivers in one `state`: sent, opened, clicked, notopened, notclicked, bounced or unsubscribed; `linkid` narrows clicks to one link, `from`/`to` the event time.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.reports.listReceivers({
+	id: '9481523',
+	state: 'opened',
+	pagesize: 100,
+	page: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Report ID/Mailing ID |
+| `state` | `sent \| opened \| clicked \| notopened \| notclicked \| bounced \| unsubscribed` | Yes | State to get |
+| `linkid` | `string` | No | ID of link that was clicked on |
+| `from` | `number` | No | Timestamp of earliest event of state |
+| `to` | `number` | No | Timestamp of latest event of state |
+| `detail` | `number` | No | Detail depth (bitwise combinable) (0: none, 1: events, 2: orders, 4: tags) |
+| `pagesize` | `number` | No | Max items |
+| `page` | `number` | No | Page |
+
+
+
+**Output:** `any`
+
+
+---
+

@@ -1,0 +1,532 @@
+---
+title: "RingCentral API: Ai"
+sidebarTitle: "Ai"
+description: "RingCentral API reference for Ai: 7 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyzeInteraction
+
+`ai.analyzeInteraction`
+
+Interaction Analytics. Returns multiple insights including summaries, emotion, key phrases, questions asked, and more in a single API call. RingCentral AI analyses the recording (billed per use). App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.ai.analyzeInteraction({
+	encoding: 'Wav',
+	languageCode: 'en-US',
+	source: 'RingCentral',
+	audioType: 'CallCenter',
+	separateSpeakerPerChannel: false,
+	speakerCount: 2,
+	speakerIds: ['speakerId1', 'speakerId2'],
+	speechContexts: [{
+		phrases: ['Mohit', 'Sushant', 'RingCentral'],
+	}],
+	webhook: 'https://hooks.acme-dental.com/ringcentral/ai',
+	contentUri: 'https://files.acme-dental.com/calls/2026-11-30-intake.wav',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string` | Yes | The webhook URI to which the job response will be returned |
+| `contentUri` | `string` | No | Publicly facing uri |
+| `encoding` | `Mpeg \| Mp4 \| Wav \| Webm \| Webp \| Aac \| Avi \| Ogg` | No | The encoding of the original audio |
+| `languageCode` | `string` | No | Language spoken in the audio file. |
+| `source` | `string` | No | Source of the audio file eg: Phone, RingCentral, GoogleMeet, Zoom etc |
+| `audioType` | `CallCenter \| Meeting \| EarningsCalls \| Interview \| PressConference \| Voicemail` | No | Type of the audio |
+| `separateSpeakerPerChannel` | `boolean` | No | Set to True if the input audio is multi-channel and each channel has a separate speaker. |
+| `speakerCount` | `number` | No | Number of speakers in the file, omit parameter if unknown |
+| `speakerIds` | `string[]` | No | Optional set of speakers to be identified from the call. |
+| `enableVoiceActivityDetection` | `boolean` | No | Apply voice activity detection. |
+| `insights` | `(All \| KeyPhrases \| Emotion \| AbstractiveSummaryLong \| AbstractiveSummaryShort \| ExtractiveSummary \| Topics \| TalkToListenRatio \| Energy \| Pace \| QuestionsAsked)[]` | No | — |
+| `speechContexts` | `object[]` | No | Indicates the words/phrases that will be used for boosting the transcript. This can help to boost accuracy for cases like Person Names, Company names etc. |
+
+<AccordionGroup>
+<Accordion title="speechContexts full type">
+
+```text
+{
+  phrases: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
+
+## diarize
+
+`ai.diarize`
+
+Speaker Diarization. Identifies who said what. Speaker diarization will identify the speaker for each segment so you can tell who spoke the sentence, paragraph, or phrase. RingCentral AI analyses the speakers in the recording (billed per use). App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.ai.diarize({
+	encoding: 'Wav',
+	languageCode: 'en-US',
+	source: 'RingCentral',
+	audioType: 'CallCenter',
+	separateSpeakerPerChannel: false,
+	speakerCount: 2,
+	speakerIds: ['speakerId1', 'speakerId2'],
+	webhook: 'https://hooks.acme-dental.com/ringcentral/ai',
+	contentUri: 'https://files.acme-dental.com/calls/2026-11-30-intake.wav',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string` | Yes | The webhook URI to which the job response will be returned |
+| `contentUri` | `string` | No | Publicly facing uri |
+| `encoding` | `Mpeg \| Mp4 \| Wav \| Webm \| Webp \| Aac \| Avi \| Ogg` | No | The encoding of the original audio |
+| `languageCode` | `string` | No | Language spoken in the audio file. |
+| `source` | `string` | No | Source of the audio file eg: Phone, RingCentral, GoogleMeet, Zoom etc |
+| `audioType` | `CallCenter \| Meeting \| EarningsCalls \| Interview \| PressConference \| Voicemail` | No | Type of the audio |
+| `separateSpeakerPerChannel` | `boolean` | No | Set to True if the input audio is multi-channel and each channel has a separate speaker. |
+| `speakerCount` | `number` | No | Number of speakers in the file, omit parameter if unknown |
+| `speakerIds` | `string[]` | No | Optional set of speakers to be identified from the call. |
+| `enableVoiceActivityDetection` | `boolean` | No | Apply voice activity detection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
+
+## getJob
+
+`ai.getJob`
+
+Get Async Task Status. Returns async task status by Job ID. App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.ai.getJob({ jobId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | The job id to which status will be fetched |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  creationTime?: string | null,
+  completionTime?: string | null,
+  expirationTime?: string | null
+}& (
+  {
+    status?: string | null,
+    response?: {
+      summaries?: {
+        name?: string | null,
+        values?: {
+          confidence?: number | null,
+          value?: string | null,
+          start?: number | null,
+          end?: number | null
+        }[] | null
+      }[] | null
+    } | {
+      errors?: {
+        errorCode?: string | null,
+        message?: string | null,
+        parameterName?: string | null
+      }[] | null
+    } | null
+  } | {
+    status?: string | null,
+    response?: {
+      texts?: string[] | null
+    } | {
+      errors?: {
+        errorCode?: string | null,
+        message?: string | null,
+        parameterName?: string | null
+      }[] | null
+    } | null
+  } | {
+    status?: string | null,
+    response?: {
+      speakerCount?: number | null,
+      utterances?: {
+        speakerId?: string | null,
+        start?: number | null,
+        end?: number | null,
+        confidence?: number | null
+      }[] | null
+    } | {
+      errors?: {
+        errorCode?: string | null,
+        message?: string | null,
+        parameterName?: string | null
+      }[] | null
+    } | null
+  } | {
+    status?: string | null,
+    response?: {
+      utterances?: {
+        speakerId?: string | null,
+        start?: number | null,
+        end?: number | null,
+        confidence?: number | null
+      }[] | null
+    } | {
+      errors?: {
+        errorCode?: string | null,
+        message?: string | null,
+        parameterName?: string | null
+      }[] | null
+    } | null
+  } | {
+    status?: string | null,
+    response?: {
+      speakerCount?: number | null,
+      utterances?: {
+        start?: number | null,
+        end?: number | null,
+        text?: string | null,
+        confidence?: number | null,
+        speakerId?: string | null,
+        wordTimings?: {
+          start?: number | null,
+          end?: number | null,
+          word?: string | null
+        }[] | null
+      }[] | null,
+      words?: {
+        speakerId?: string | null,
+        start?: number | null,
+        end?: number | null,
+        confidence?: number | null,
+        word?: string | null
+      }[] | null,
+      confidence?: number | null,
+      transcript?: string | null
+    } | {
+      errors?: {
+        errorCode?: string | null,
+        message?: string | null,
+        parameterName?: string | null
+      }[] | null
+    } | null
+  } | {
+    status?: string | null,
+    response?: {
+      start?: number | null,
+      end?: number | null,
+      emotion?: string | null,
+      confidence?: number | null
+    }[] | {
+      errors?: {
+        errorCode?: string | null,
+        message?: string | null,
+        parameterName?: string | null
+      }[] | null
+    } | null
+  } | {
+    status?: string | null,
+    response?: {
+      utteranceInsights?: {
+        start?: number | null,
+        end?: number | null,
+        text?: string | null,
+        confidence?: number | null,
+        speakerId?: string | null,
+        wordTimings?: {
+          start?: number | null,
+          end?: number | null,
+          word?: string | null
+        }[] | null,
+        insights?: {
+          name?: string | null,
+          value?: string | null,
+          confidence?: number | null
+        }[] | null
+      }[] | null,
+      speakerInsights?: {
+        speakerCount?: number | null,
+        insights?: {
+          name?: string | null,
+          values?: {
+            speakerId?: string | null,
+            value?: string | null
+          }[] | null
+        }[] | null
+      } | null,
+      conversationalInsights?: {
+        name?: string | null,
+        values?: {
+          confidence?: number | null,
+          value?: string | null,
+          start?: number | null,
+          end?: number | null,
+          groupId?: string | null,
+          speakerId?: string | null,
+          assignee?: string | null,
+          category?: string | null,
+          text?: string | null,
+          question?: string | null,
+          answer?: string | null
+        }[] | null
+      }[] | null
+    } | {
+      errors?: {
+        errorCode?: string | null,
+        message?: string | null,
+        parameterName?: string | null
+      }[] | null
+    } | null
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## identifySpeakers
+
+`ai.identifySpeakers`
+
+Speaker Identification. Returns Speaker Identification to the provided webhook URI. RingCentral AI matches voices against enrolled speakers (billed per use). App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.ai.identifySpeakers({
+	encoding: 'Wav',
+	languageCode: 'en-US',
+	source: 'RingCentral',
+	audioType: 'CallCenter',
+	speakerIds: ['speakerId1', 'speakerId2'],
+	webhook: 'https://hooks.acme-dental.com/ringcentral/ai',
+	contentUri: 'https://files.acme-dental.com/calls/2026-11-30-intake.wav',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string` | Yes | The webhook URI to which the job response will be returned |
+| `contentUri` | `string` | No | Publicly facing uri |
+| `encoding` | `Mpeg \| Mp4 \| Wav \| Webm \| Webp \| Aac \| Avi \| Ogg` | No | The encoding of the original audio |
+| `languageCode` | `string` | No | Language spoken in the audio file. |
+| `source` | `string` | No | Source of the audio file eg: Phone, RingCentral, GoogleMeet, Zoom etc |
+| `audioType` | `CallCenter \| Meeting \| EarningsCalls \| Interview \| PressConference \| Voicemail` | No | Type of the audio |
+| `speakerIds` | `string[]` | No | Set of enrolled speakers to be identified from the media. |
+| `enableVoiceActivityDetection` | `boolean` | No | Apply voice activity detection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
+
+## punctuate
+
+`ai.punctuate`
+
+Smart Punctuation. Returns Smart Punctuation to the provided webhook URI. RingCentral AI punctuates the text (billed per use). App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.ai.punctuate({
+	webhook: 'https://hooks.acme-dental.com/ringcentral/ai',
+	texts: ['so the appointment is at three is that ok', 'yes thats fine see you then'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string` | Yes | The webhook URI to which the job response will be returned |
+| `texts` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
+
+## summarize
+
+`ai.summarize`
+
+Conversational Summarization. Returns Conversational Summarization to the webhook URI for segmented transcript of audios with start, end, speakerId, text(alphanumeric and punctuations). RingCentral AI summarises the text (billed per use). App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.ai.summarize({
+	summaryType: 'AbstractiveShort',
+	utterances: [{
+		speakerId: 'speakerId1',
+		text: 'I need to move my cleaning to next week.',
+		start: 0.4,
+		end: 3.1,
+	}, {
+		speakerId: 'speakerId2',
+		text: 'Sure, Tuesday at ten works.',
+		start: 3.5,
+		end: 5.2,
+	}],
+	webhook: 'https://hooks.acme-dental.com/ringcentral/ai',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string` | Yes | The webhook URI to which the job response will be returned |
+| `summaryType` | `Extractive \| AbstractiveShort \| AbstractiveLong \| AbstractiveAll \| All` | Yes | Type of summary to be computed |
+| `utterances` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="utterances full type">
+
+```text
+{
+  speakerId: string,
+  text: string,
+  start: number,
+  end: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
+
+## transcribe
+
+`ai.transcribe`
+
+Speech to Text Conversion. Returns Speech to Text Conversion to the provided webhook URI. RingCentral AI transcribes the recording (billed per use). App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.ai.transcribe({
+	encoding: 'Wav',
+	languageCode: 'en-US',
+	source: 'RingCentral',
+	audioType: 'CallCenter',
+	separateSpeakerPerChannel: false,
+	speakerCount: 2,
+	speakerIds: ['speakerId1', 'speakerId2'],
+	speechContexts: [{
+		phrases: ['Mohit', 'Sushant', 'RingCentral'],
+	}],
+	webhook: 'https://hooks.acme-dental.com/ringcentral/ai',
+	contentUri: 'https://files.acme-dental.com/calls/2026-11-30-intake.wav',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string` | Yes | The webhook URI to which the job response will be returned |
+| `contentUri` | `string` | No | Publicly facing uri |
+| `encoding` | `Mpeg \| Mp4 \| Wav \| Webm \| Webp \| Aac \| Avi \| Ogg` | No | The encoding of the original audio |
+| `languageCode` | `string` | No | Language spoken in the audio file. |
+| `source` | `string` | No | Source of the audio file eg: Phone, RingCentral, GoogleMeet, Zoom etc |
+| `audioType` | `CallCenter \| Meeting \| EarningsCalls \| Interview \| PressConference \| Voicemail` | No | Type of the audio |
+| `separateSpeakerPerChannel` | `boolean` | No | Indicates that the input audio is multi-channel and each channel has a separate speaker. |
+| `speakerCount` | `number` | No | Number of speakers in the file, omit parameter if unknown |
+| `speakerIds` | `string[]` | No | Optional set of speakers to be identified from the call. |
+| `enableVoiceActivityDetection` | `boolean` | No | Apply voice activity detection. |
+| `enablePunctuation` | `boolean` | No | Enables Smart Punctuation API. |
+| `enableSpeakerDiarization` | `boolean` | No | Tags each word corresponding to the speaker. |
+| `speechContexts` | `object[]` | No | Indicates the words/phrases that will be used for boosting the transcript. This can help to boost accuracy for cases like Person Names, Company names etc. |
+
+<AccordionGroup>
+<Accordion title="speechContexts full type">
+
+```text
+{
+  phrases: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
+

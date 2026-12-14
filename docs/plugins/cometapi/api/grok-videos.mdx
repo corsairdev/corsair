@@ -1,0 +1,204 @@
+---
+title: "CometAPI API: Grok Videos"
+sidebarTitle: "Grok Videos"
+description: "CometAPI API reference for Grok Videos: 3 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## edit
+
+`grokVideos.edit`
+
+Start a Grok video editing job from a source MP4 and a natural-language edit instruction. Poll the same query endpoint used by video generation. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.grokVideos.edit({
+	prompt: 'Add snow to the scene.',
+	video: { url: 'https://example.com/source.mp4' },
+	model: 'grok-imagine-video',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | Edit instruction describing the change you want. |
+| `model` | `string` | No | xAI video model id. |
+| `video` | `object` | Yes | Source video to edit. xAI documents an input limit of about 8.7 seconds. |
+| `output` | `object` | No | Optional output delivery configuration. |
+| `user` | `string` | No | Optional end-user identifier. |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | Deferred request id used for polling. |
+
+
+
+---
+
+## generate
+
+`grokVideos.generate`
+
+Start a Grok Imagine Video 1.5 job. Save the returned `request_id`, then poll the result endpoint until the top-level status reaches a terminal state. The selected model charges per generation or second. Check usage.get for the balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.grokVideos.generate({
+	model: 'grok-imagine-video-1.5',
+	prompt: 'A paper boat glides across a quiet pond at sunrise.',
+	duration: 1,
+	aspect_ratio: '16:9',
+	resolution: '480p',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `grok-imagine-video-1.5` | Yes | The Grok video model ID. Send this field explicitly so the request uses Grok Imagine Video 1.5. |
+| `prompt` | `string` | Yes | A description of the scene, motion, and audio. Reference-to-video prompts can identify inputs with tags such as `<IMAGE_0>` and `<AUDIO_0>`. |
+| `duration` | `number` | No | The output duration in seconds. Use an integer from 1 through 15. |
+| `aspect_ratio` | `1:1 \| 16:9 \| 9:16 \| 4:3 \| 3:4 \| 3:2 \| 2:3` | No | The output aspect ratio. Text-to-video uses `16:9` when omitted. Image-to-video uses the source image's aspect ratio when omitted. |
+| `resolution` | `480p \| 720p \| 1080p` | No | The output resolution. Reference-to-video requests support `480p` and `720p`; text-to-video and image-to-video also support `1080p`. |
+| `image` | `object` | No | The source image for image-to-video. Do not combine this field with `reference_images` or `reference_audios`. |
+| `reference_images` | `object[]` | No | Visual references for reference-to-video. Each item accepts a public image URL or image data URI. Do not combine this field with `image`. |
+| `reference_audios` | `object[]` | No | Preset voice references for reference-to-video. Do not combine this field with `image`. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="reference_images full type">
+
+```text
+{
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reference_audios full type">
+
+```text
+{
+  voice_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The deferred request ID used to poll `GET /grok/v1/videos/{request_id}`. |
+
+
+
+---
+
+## get
+
+`grokVideos.get`
+
+Get the status of any Grok video generation or edit and return its temporary video URL when complete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.grokVideos.get({ request_id: 'req_01jpx7vwk8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | The deferred request ID returned by the create or edit endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | Returned when the request is accepted but result metadata is not ready yet. |
+| `model` | `string \| null` | No | The Grok video model ID. |
+| `video` | `object \| null` | No | Generated video metadata. Present when the job has completed. |
+| `status` | `string \| null` | No | The job state. `done` means the video metadata is ready. |
+| `progress` | `number \| null` | No | Completion percentage when returned. |
+| `usage` | `object \| null` | No | Additional usage metadata returned when the job is complete. Its contents can vary by model. |
+| `error` | `string \| object \| null` | No | Error details when the job fails. |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  url?: string | null,
+  duration?: number | null,
+  respect_moderation?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+string | {
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

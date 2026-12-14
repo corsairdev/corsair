@@ -1,0 +1,1584 @@
+---
+title: "Zoho SalesIQ API: Plugs"
+sidebarTitle: "Plugs"
+description: "Zoho SalesIQ API reference for Plugs: 7 `zohosalesiq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho SalesIQ API reference](/plugins/zohosalesiq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`plugs.create`
+
+Create Plug (Scripts or Webhook).
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.plugs.create({ screenname: '4876876000000333001', name: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `name` | `string` | Yes | Name of the plug - letters, digits, and underscores only. |
+| `description` | `string` | No | Description of the plug. |
+| `connector` | `scripts \| webhook \| ziaplatform \| dialogflow \| watson \| msbotframework \| flow \| aibot` | No | The plug's connector. Use `scripts` for a Deluge plug or `webhook` for an external webhook plug. |
+| `published` | `boolean` | No | Whether to publish the configuration immediately. |
+| `executors` | `object` | No | Handler configuration payload, used standalone by `POST /plugs/{plug_id}/executors` and nested as `executors` in the create / update bodies. The handler matching the plug's connector is applied - `execution` for Scripts plugs, `webhook` for Webhook plugs. |
+| `entities` | `(conversation \| contact \| company \| lead)[]` | No | Entities on which the plug can be used. |
+
+<AccordionGroup>
+<Accordion title="executors full type">
+
+```text
+{
+  published?: boolean,
+  handlers?: {
+    execution?: {
+      script?: string,
+      published?: boolean,
+      url?: string,
+      headers?: {
+        key: string,
+        value: string
+      }[],
+      secured?: boolean,
+      version?: string,
+      input_objects?: {
+        session?: Record<string, {
+          type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+        }>
+      },
+      output_object?: Record<string, {
+        type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+      }>
+    },
+    webhook?: {
+      script?: string,
+      published?: boolean,
+      url?: string,
+      headers?: {
+        key: string,
+        value: string
+      }[],
+      secured?: boolean,
+      version?: string,
+      input_objects?: {
+        session?: Record<string, {
+          type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+        }>
+      },
+      output_object?: Record<string, {
+        type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+      }>
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | A SalesIQ plug configuration. |
+| `sync_time` | `string \| null` | No | Server time of the response in epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  source?: string | null,
+  connector?: string | null,
+  published?: boolean | null,
+  image_key?: string | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  last_execution_time?: string | null,
+  creator?: {
+    id?: string | null,
+    display_name?: string | null,
+    type?: string | null,
+    image_url?: string | null,
+    email?: string | null
+  } | null,
+  modifier?: {
+    id?: string | null,
+    display_name?: string | null,
+    type?: string | null,
+    image_url?: string | null,
+    email?: string | null
+  } | null,
+  versions?: {
+    last_published?: string | null,
+    last_drafted?: string | null
+  } | null,
+  entities?: string[] | null,
+  executors?: {
+    handlers?: {
+      execution?: {
+        draft?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null,
+        published?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null
+      } | null,
+      webhook?: {
+        draft?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null,
+        published?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    drafted_handlers?: string[] | null,
+    versions?: {
+      last_published?: string | null,
+      last_drafted?: string | null
+    } | null,
+    secured?: boolean | null,
+    public_keys?: {
+      id?: string | null,
+      created_time?: string | null,
+      creator?: {
+        id?: string | null,
+        display_name?: string | null,
+        type?: string | null,
+        image_url?: string | null,
+        email?: string | null
+      } | null,
+      public_key?: string | null
+    }[] | null,
+    error?: Record<string, {
+      code?: string | null,
+      message?: string | null,
+      log?: string | null
+    }> | null
+  } | null,
+  error?: Record<string, {
+    code?: string | null,
+    message?: string | null,
+    log?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateExecutionKey
+
+`plugs.generateExecutionKey`
+
+Generate Execution Key.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.plugs.generateExecutionKey({ screenname: '4876876000000333001', plug_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `plug_id` | `string` | Yes | Numeric ID of the plug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | The generated execution key. |
+| `sync_time` | `string \| null` | No | Server time of the response in epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  execution_key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateWebhookKey
+
+`plugs.generateWebhookKey`
+
+Generate Webhook Signing Key.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.plugs.generateWebhookKey({ screenname: '4876876000000333001', plug_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `plug_id` | `string` | Yes | Numeric ID of the plug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type - `plug` on `GET /executors`, `executors` on `POST /executors` and `POST /keys`. |
+| `data` | `object \| null` | No | Handler configuration of the plug's selected connector, with draft and published versions. |
+| `sync_time` | `string \| null` | No | Server time of the response in epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  handlers?: {
+    execution?: {
+      draft?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null,
+      published?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null
+    } | null,
+    webhook?: {
+      draft?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null,
+      published?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  drafted_handlers?: string[] | null,
+  versions?: {
+    last_published?: string | null,
+    last_drafted?: string | null
+  } | null,
+  secured?: boolean | null,
+  public_keys?: {
+    id?: string | null,
+    created_time?: string | null,
+    creator?: {
+      id?: string | null,
+      display_name?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      email?: string | null
+    } | null,
+    public_key?: string | null
+  }[] | null,
+  error?: Record<string, {
+    code?: string | null,
+    message?: string | null,
+    log?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`plugs.get`
+
+Get Plug.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.plugs.get({ screenname: '4876876000000333001', plug_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `plug_id` | `string` | Yes | Numeric ID of the plug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | A SalesIQ plug configuration. |
+| `sync_time` | `string \| null` | No | Server time of the response in epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  source?: string | null,
+  connector?: string | null,
+  published?: boolean | null,
+  image_key?: string | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  last_execution_time?: string | null,
+  creator?: {
+    id?: string | null,
+    display_name?: string | null,
+    type?: string | null,
+    image_url?: string | null,
+    email?: string | null
+  } | null,
+  modifier?: {
+    id?: string | null,
+    display_name?: string | null,
+    type?: string | null,
+    image_url?: string | null,
+    email?: string | null
+  } | null,
+  versions?: {
+    last_published?: string | null,
+    last_drafted?: string | null
+  } | null,
+  entities?: string[] | null,
+  executors?: {
+    handlers?: {
+      execution?: {
+        draft?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null,
+        published?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null
+      } | null,
+      webhook?: {
+        draft?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null,
+        published?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    drafted_handlers?: string[] | null,
+    versions?: {
+      last_published?: string | null,
+      last_drafted?: string | null
+    } | null,
+    secured?: boolean | null,
+    public_keys?: {
+      id?: string | null,
+      created_time?: string | null,
+      creator?: {
+        id?: string | null,
+        display_name?: string | null,
+        type?: string | null,
+        image_url?: string | null,
+        email?: string | null
+      } | null,
+      public_key?: string | null
+    }[] | null,
+    error?: Record<string, {
+      code?: string | null,
+      message?: string | null,
+      log?: string | null
+    }> | null
+  } | null,
+  error?: Record<string, {
+    code?: string | null,
+    message?: string | null,
+    log?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExecutors
+
+`plugs.getExecutors`
+
+Get Plug Executors.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.plugs.getExecutors({ screenname: '4876876000000333001', plug_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `plug_id` | `string` | Yes | Numeric ID of the plug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type - `plug` on `GET /executors`, `executors` on `POST /executors` and `POST /keys`. |
+| `data` | `object \| null` | No | Handler configuration of the plug's selected connector, with draft and published versions. |
+| `sync_time` | `string \| null` | No | Server time of the response in epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  handlers?: {
+    execution?: {
+      draft?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null,
+      published?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null
+    } | null,
+    webhook?: {
+      draft?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null,
+      published?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  drafted_handlers?: string[] | null,
+  versions?: {
+    last_published?: string | null,
+    last_drafted?: string | null
+  } | null,
+  secured?: boolean | null,
+  public_keys?: {
+    id?: string | null,
+    created_time?: string | null,
+    creator?: {
+      id?: string | null,
+      display_name?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      email?: string | null
+    } | null,
+    public_key?: string | null
+  }[] | null,
+  error?: Record<string, {
+    code?: string | null,
+    message?: string | null,
+    log?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`plugs.update`
+
+Update Plug.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.plugs.update({ screenname: '4876876000000333001', plug_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `plug_id` | `string` | Yes | Numeric ID of the plug. |
+| `name` | `string` | No | Name of the plug - letters, digits, and underscores only. |
+| `description` | `string` | No | Description of the plug. |
+| `status` | `enabled \| disabled` | No | Enabled state of the plug. |
+| `connector` | `scripts \| webhook \| ziaplatform \| dialogflow \| watson \| msbotframework \| flow \| aibot` | No | The plug's connector. |
+| `published` | `boolean` | No | Whether to publish the configuration. |
+| `executors` | `object` | No | Handler configuration payload, used standalone by `POST /plugs/{plug_id}/executors` and nested as `executors` in the create / update bodies. The handler matching the plug's connector is applied - `execution` for Scripts plugs, `webhook` for Webhook plugs. |
+| `entities` | `(conversation \| contact \| company \| lead)[]` | No | Entities on which the plug can be used. |
+
+<AccordionGroup>
+<Accordion title="executors full type">
+
+```text
+{
+  published?: boolean,
+  handlers?: {
+    execution?: {
+      script?: string,
+      published?: boolean,
+      url?: string,
+      headers?: {
+        key: string,
+        value: string
+      }[],
+      secured?: boolean,
+      version?: string,
+      input_objects?: {
+        session?: Record<string, {
+          type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+        }>
+      },
+      output_object?: Record<string, {
+        type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+      }>
+    },
+    webhook?: {
+      script?: string,
+      published?: boolean,
+      url?: string,
+      headers?: {
+        key: string,
+        value: string
+      }[],
+      secured?: boolean,
+      version?: string,
+      input_objects?: {
+        session?: Record<string, {
+          type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+        }>
+      },
+      output_object?: Record<string, {
+        type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+      }>
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type. |
+| `data` | `object \| null` | No | A SalesIQ plug configuration. |
+| `sync_time` | `string \| null` | No | Server time of the response in epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  source?: string | null,
+  connector?: string | null,
+  published?: boolean | null,
+  image_key?: string | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  last_execution_time?: string | null,
+  creator?: {
+    id?: string | null,
+    display_name?: string | null,
+    type?: string | null,
+    image_url?: string | null,
+    email?: string | null
+  } | null,
+  modifier?: {
+    id?: string | null,
+    display_name?: string | null,
+    type?: string | null,
+    image_url?: string | null,
+    email?: string | null
+  } | null,
+  versions?: {
+    last_published?: string | null,
+    last_drafted?: string | null
+  } | null,
+  entities?: string[] | null,
+  executors?: {
+    handlers?: {
+      execution?: {
+        draft?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null,
+        published?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null
+      } | null,
+      webhook?: {
+        draft?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null,
+        published?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          script?: string | null,
+          url?: string | null,
+          version?: string | null,
+          headers?: Record<string, string> | null,
+          objects?: {
+            modified_time?: string | null,
+            modifier?: {
+              id?: string | null,
+              display_name?: string | null,
+              type?: string | null,
+              image_url?: string | null,
+              email?: string | null
+            } | null,
+            input_objects?: {
+              session?: Record<string, {
+                type?: string | null
+              }> | null
+            } | null,
+            output_object?: Record<string, {
+              type?: string | null
+            }> | null,
+            dynamic_input_fields?: number | null,
+            dynamic_output_fields?: number | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    drafted_handlers?: string[] | null,
+    versions?: {
+      last_published?: string | null,
+      last_drafted?: string | null
+    } | null,
+    secured?: boolean | null,
+    public_keys?: {
+      id?: string | null,
+      created_time?: string | null,
+      creator?: {
+        id?: string | null,
+        display_name?: string | null,
+        type?: string | null,
+        image_url?: string | null,
+        email?: string | null
+      } | null,
+      public_key?: string | null
+    }[] | null,
+    error?: Record<string, {
+      code?: string | null,
+      message?: string | null,
+      log?: string | null
+    }> | null
+  } | null,
+  error?: Record<string, {
+    code?: string | null,
+    message?: string | null,
+    log?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateExecutors
+
+`plugs.updateExecutors`
+
+Update Plug Executors.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.plugs.updateExecutors({ screenname: '4876876000000333001', plug_id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | The unique screen name identifier of the SalesIQ portal. |
+| `plug_id` | `string` | Yes | Numeric ID of the plug. |
+| `published` | `boolean` | No | Whether to publish the submitted handler configuration (and the plug) immediately; otherwise it is saved as a draft. |
+| `handlers` | `object` | No | Handler configurations keyed by handler name. |
+
+<AccordionGroup>
+<Accordion title="handlers full type">
+
+```text
+{
+  execution?: {
+    script?: string,
+    published?: boolean,
+    url?: string,
+    headers?: {
+      key: string,
+      value: string
+    }[],
+    secured?: boolean,
+    version?: string,
+    input_objects?: {
+      session?: Record<string, {
+        type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+      }>
+    },
+    output_object?: Record<string, {
+      type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+    }>
+  },
+  webhook?: {
+    script?: string,
+    published?: boolean,
+    url?: string,
+    headers?: {
+      key: string,
+      value: string
+    }[],
+    secured?: boolean,
+    version?: string,
+    input_objects?: {
+      session?: Record<string, {
+        type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+      }>
+    },
+    output_object?: Record<string, {
+      type: string | email | number | phone | date | location | decimal | datetime | daterange | url | ip | stringlist | numberlist | files | attachments | optionlist | product | productlist | linklist | crm_user
+    }>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint path that produced this response. |
+| `object` | `string \| null` | No | Top-level response object type - `plug` on `GET /executors`, `executors` on `POST /executors` and `POST /keys`. |
+| `data` | `object \| null` | No | Handler configuration of the plug's selected connector, with draft and published versions. |
+| `sync_time` | `string \| null` | No | Server time of the response in epoch milliseconds. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  handlers?: {
+    execution?: {
+      draft?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null,
+      published?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null
+    } | null,
+    webhook?: {
+      draft?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null,
+      published?: {
+        modified_time?: string | null,
+        modifier?: {
+          id?: string | null,
+          display_name?: string | null,
+          type?: string | null,
+          image_url?: string | null,
+          email?: string | null
+        } | null,
+        script?: string | null,
+        url?: string | null,
+        version?: string | null,
+        headers?: Record<string, string> | null,
+        objects?: {
+          modified_time?: string | null,
+          modifier?: {
+            id?: string | null,
+            display_name?: string | null,
+            type?: string | null,
+            image_url?: string | null,
+            email?: string | null
+          } | null,
+          input_objects?: {
+            session?: Record<string, {
+              type?: string | null
+            }> | null
+          } | null,
+          output_object?: Record<string, {
+            type?: string | null
+          }> | null,
+          dynamic_input_fields?: number | null,
+          dynamic_output_fields?: number | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  drafted_handlers?: string[] | null,
+  versions?: {
+    last_published?: string | null,
+    last_drafted?: string | null
+  } | null,
+  secured?: boolean | null,
+  public_keys?: {
+    id?: string | null,
+    created_time?: string | null,
+    creator?: {
+      id?: string | null,
+      display_name?: string | null,
+      type?: string | null,
+      image_url?: string | null,
+      email?: string | null
+    } | null,
+    public_key?: string | null
+  }[] | null,
+  error?: Record<string, {
+    code?: string | null,
+    message?: string | null,
+    log?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

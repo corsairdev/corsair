@@ -1,0 +1,1144 @@
+---
+title: "Smartsheet API: Events"
+sidebarTitle: "Events"
+description: "Smartsheet API reference for Events: 2 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`events.list`
+
+List events. Fetches events for System Admin users. This includes actions such as creating, updating, loading, deleting, and more of items such as sheets, reports, dashboards, attachments, and users in your Smartsheet organization account.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | The earliest time from which events are included in the response. Events before this time are excluded. This parameter is required if `streamPosition` is not used. The date-time value is resolved to the nearest hour. The value is interpreted as ISO-8601 format (for example, `YYYY-MM-DDThh:mm:ssZ`), unless `numericDates` is specified (see details about `numericDates` below). **Important:** To keep event responses manageable and prevent timeouts, also specify the `to` query parameter. **Important:** This parameter is intended for use when backfilling data at client startup or recovery--don't use it for fine-grained, date-based queries. |
+| `to` | `string` | No | The latest time up to which events are included in the response. Events after this time are excluded. This parameter requires using the `since` parameter. The date-time value is resolved to the nearest hour. The value is interpreted as ISO-8601 format (for example, `YYYY-MM-DDThh:mm:ssZ`), unless `numericDates` is specified (see details about `numericDates` below). Logic: - If `to` is a future time, the current time is used. - If `to` equals the `since` time, an empty data value is returned. - If `to` is before the `since` time, a validation error is returned. **Important:** This parameter is intended for use when backfilling data at client startup or recovery--don't use it for fine-grained, date-based queries. |
+| `streamPosition` | `string` | No | Indicates next set of events to return. Use value of `nextStreamPosition` returned from the previous call. This parameter is required if `since` is not used. |
+| `maxCount` | `number` | No | Maximum number of events to return as response to this call. Must be between 1 through 10,000 (inclusive). Defaults to 1,000 if not specified. |
+| `numericDates` | `boolean` | No | Set to `true` to use Unix timestamps--milliseconds since the Epoch (January 1, 1970, UTC)--for all date/time fields. Default is `false`, which means ISO-8601 format (for example, `YYYY-MM-DDThh:mm:ssZ`). |
+| `managedPlanId` | `number` | No | The target managed plan for which to list events. Authorized if the caller is a system administrator on either the target managed plan or the main plan in EPM hierarchy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextStreamPosition` | `string \| null` | No | This string should be passed back to the next GET events call to obtain subsequent events. |
+| `moreAvailable` | `boolean \| null` | No | True if more results are available. This is typically due to event counts exceeding the maxCount parameter passed in. |
+| `data` | `object[] \| null` | No | List of Events |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      tokenName?: string | null,
+      tokenDisplayValue?: string | null,
+      tokenExpirationTimestamp?: string | null,
+      accessScopes?: string | null,
+      appClientId?: string | null,
+      appName?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      tokenDisplayValue?: string | null,
+      tokenExpirationTimestamp?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      tokenDisplayValue?: string | null,
+      tokenUserId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      newName?: string | null,
+      oldName?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      newContactUserId?: string | null,
+      oldContactUserId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectId?: any | null,
+    objectIdStr?: any | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      featureName?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectId?: any | null,
+    objectIdStr?: any | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      featureName?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetId?: string | null,
+      workspaceId?: string | null,
+      attachmentName?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetId?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetId?: string | null,
+      workspaceId?: string | null,
+      multiFileDownloadName?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      recipientEmail?: string | null,
+      recipientGroupId?: string | null,
+      sheetId?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetId?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null,
+      mfaEnabled?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null,
+      mfaEnabled?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null,
+      mfaEnabled?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      isOkta?: string | null,
+      displayName?: string | null,
+      urlBased?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null,
+      mfaEnabled?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null,
+      mfaEnabled?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      domains?: string | null,
+      mfaEnabled?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      displayName?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      loginResult?: string | null,
+      loginMethod?: string | null,
+      reason?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      logoutMethod?: string | null,
+      logoutResult?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      isOkta?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      accessibleBy?: string | null,
+      publishType?: string | null,
+      publishFormat?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      accessLevel?: string | null,
+      userId?: string | null,
+      groupId?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      accessLevel?: string | null,
+      userId?: string | null,
+      groupId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      accessLevel?: string | null,
+      userId?: string | null,
+      groupId?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      dashboardName?: string | null,
+      sourceGlobalTemplateId?: string | null,
+      sourceObjectId?: string | null,
+      sourceType?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      newParentContainerId?: string | null,
+      parentContainerId?: string | null,
+      folderName?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      userId?: string | null,
+      groupId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      userId?: string | null,
+      groupId?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      userId?: string | null,
+      groupId?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      newName?: string | null,
+      oldName?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      oldUserId?: string | null,
+      oldAccessLevel?: string | null,
+      newUserId?: string | null,
+      newAccessLevel?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetRowId?: string | null,
+      sheetId?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetRowId?: string | null,
+      sheetId?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      recipientEmail?: string | null,
+      recipientGroupId?: string | null,
+      sheetRowId?: string | null,
+      sheetId?: string | null,
+      workspaceId?: string | null,
+      includeAttachments?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      recipientEmail?: string | null,
+      recipientGroupId?: string | null,
+      sheetRowId?: string | null,
+      commentId?: string | null,
+      sheetId?: string | null,
+      workspaceId?: string | null,
+      includeAttachments?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetRowId?: string | null,
+      sheetId?: string | null,
+      workspaceId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      folderName?: string | null,
+      sourceFolderId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      formatType?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      oldName?: string | null,
+      newName?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      includeAttachments?: string | null,
+      sendCompletionEmail?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      formName?: string | null,
+      sheetId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      sheetId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      memberUserId?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      groupName?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null
+    } | null
+  } | {
+    eventId?: string | null,
+    eventTimestamp?: string | null,
+    requestUserId?: number | null,
+    accessTokenName?: string | null,
+    source?: string | null,
+    objectType?: string | null,
+    action?: string | null,
+    additionalDetails?: {
+      sourceIpAddress?: string | null,
+      emailAddress?: string | null,
+      memberUserId?: string | null
+… 1,676 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiltered
+
+`events.listFiltered`
+
+List filtered events. Fetches events related to given sheets and workspaces for non-admin users. See Event types for the complete event listing, details, and example objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.events.listFiltered({
+	sheetIds: ['4583173393803140'],
+	since: '2026-11-01T00:00:00Z',
+	maxCount: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetIds` | `string[]` | No | Array of sheet Ids used to filter events. Only events related to the specified sheet Ids are returned. |
+| `workspaceIds` | `string[]` | No | Array of workspace Ids used to filter events. Only events related to the specified workspace Ids are returned. |
+| `since` | `string` | No | The earliest time from which events are included in the response. Events before this time are excluded. This field is intended for use when backfilling data at client startup or recovery--don't use it for fine-grained date-based queries. Therefore, resolution is limited to the nearest hour. The value is interpreted as ISO-8601 format (for example, `YYYY-MM-DDThh:mm:ssZ`), unless `numericDates` is specified (see details about `numericDates` below). You must pass in a value for either `since` or `streamPosition` and never both. |
+| `to` | `string` | No | The latest time up to which events are included in the response. Events after this time are excluded. The `to` field requires using the `since` body field (above). This field is intended for use when backfilling data at client startup or recovery--don't use it for fine-grained date-based queries. Therefore, resolution is limited to the nearest hour. The value is interpreted as ISO-8601 format (for example, `YYYY-MM-DDThh:mm:ssZ`), unless `numericDates` is specified (see details about `numericDates` below). If `to` is a future time, the current time is used. If `to` equals the `since` time, an empty data value is returned. If `to` is before the `since` time, an error is returned. |
+| `streamPosition` | `string` | No | Indicates next set of events to return. Use value of `nextStreamPosition` returned from the previous call. You must pass in a value for either `since` or `streamPosition` and never both. |
+| `maxCount` | `number` | No | Maximum number of events to return as response to this call. Must be between 1 through 10,000 (inclusive). Defaults to 1,000 if not specified. |
+| `numericDates` | `boolean` | No | If set to `true`, Unix timestamps--milliseconds since the Epoch (January 1, 1970, UTC)--are used for all date/time fields. Default is false, which means ISO-8601 format (for example, `YYYY-MM-DDThh:mm:ssZ`). |
+| `managedPlanId` | `number` | No | The target managed plan for which to list events. Authorized if the caller is a licensed user on either the target managed plan or the main plan in EPM hierarchy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextStreamPosition` | `string \| null` | No | This string should be passed back to the next GET events call to obtain subsequent events. |
+| `moreAvailable` | `boolean \| null` | No | True if more results are available. This is typically due to event counts exceeding the maxCount parameter passed in. |
+| `data` | `object[] \| null` | No | List of Events |
+| `unavailableSheetIds` | `string[] \| null` | No | List of sheet Ids specified in the request that the user does not have access to. |
+| `unavailableWorkspaceIds` | `string[] \| null` | No | List of workspace Ids specified in the request that the user does not have access to. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  eventId?: string | null,
+  objectType?: string | null,
+  action?: string | null,
+  objectId?: number | null,
+  objectIdStr?: string | null,
+  eventTimestamp?: string | null,
+  userId?: number | null,
+  requestUserId?: number | null,
+  accessTokenName?: string | null,
+  source?: string | null,
+  additionalDetails?: {
+    emailAddress?: string | null,
+    sourceIpAddress?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

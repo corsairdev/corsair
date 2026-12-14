@@ -1,0 +1,312 @@
+---
+title: "Sentry API: Data Forwarders"
+sidebarTitle: "Data Forwarders"
+description: "Sentry API reference for Data Forwarders: 4 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataForwarders.create`
+
+Create a Data Forwarder for an Organization. Creates a new data forwarder for an organization. Only one data forwarder can be created per provider for a given organization. Project-specific overrides can only be created after creating the data forwarder. Token scopes (any one): org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.dataForwarders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `organization_id` | `number` | Yes | The ID of the organization related to the data forwarder. |
+| `provider` | `segment \| sqs \| splunk` | Yes | The provider of the data forwarder. One of "segment", "sqs", or "splunk". * `segment` - Segment * `sqs` - Amazon SQS * `splunk` - Splunk |
+| `is_enabled` | `boolean` | No | Whether the data forwarder is enabled. |
+| `enroll_new_projects` | `boolean` | No | Whether to enroll new projects automatically, after they're created. |
+| `config` | `object` | No | The configuration for the data forwarder, specific to the provider type. For a 'sqs' provider, the required keys are queue_url, region, access_key, secret_key. If using a FIFO queue, you must also provide a message_group_id, though s3_bucket is optional. For a 'segment' provider, the required keys are write_key. For a 'splunk' provider, the required keys are instance_url, index, source, token. |
+| `project_ids` | `number[]` | No | The IDs of the projects connected to the data forwarder. Missing project IDs will be unenrolled if previously enrolled. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the data forwarder |
+| `organizationId` | `string \| null` | No | ID of the organization |
+| `isEnabled` | `boolean \| null` | No | Whether the data forwarder is on |
+| `enrollNewProjects` | `boolean \| null` | No | Whether new projects are enrolled in the forwarder automatically |
+| `enrolledProjects` | `object[] \| null` | No | Projects enrolled in the forwarder |
+| `provider` | `string \| null` | No | Service the data is forwarded to: segment, sqs or splunk |
+| `config` | `object \| null` | No | Provider settings of the forwarder. Null without org:write access |
+| `projectConfigs` | `object[] \| null` | No | Configuration of each enrolled project |
+| `dateAdded` | `string \| null` | No | When the data forwarder was created (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the data forwarder was last updated (ISO 8601) |
+
+<AccordionGroup>
+<Accordion title="enrolledProjects full type">
+
+```text
+(
+  {
+    id?: string | null,
+    slug?: string | null,
+    platform?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="projectConfigs full type">
+
+```text
+(
+  {
+    id?: string | null,
+    isEnabled?: boolean | null,
+    dataForwarderId?: string | null,
+    project?: {
+      id?: string | null,
+      slug?: string | null,
+      platform?: string | null | null
+    } | null,
+    overrides?: {
+    } | null,
+    effectiveConfig?: {
+    } | null,
+    dateAdded?: string | null,
+    dateUpdated?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dataForwarders.delete`
+
+Delete a Data Forwarder for an Organization. Deletes a data forwarder for an organization. All project-specific overrides will be deleted as well. Token scopes (any one): org:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.dataForwarders.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `data_forwarder_id` | `number \| string` | Yes | The ID of the data forwarder you'd like to query. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## list
+
+`dataForwarders.list`
+
+Retrieve Data Forwarders for an Organization. Returns a list of data forwarders for an organization. Token scopes (any one): org:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.dataForwarders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    organizationId?: string | null,
+    isEnabled?: boolean | null,
+    enrollNewProjects?: boolean | null,
+    enrolledProjects?: (
+      {
+        id?: string | null,
+        slug?: string | null,
+        platform?: string | null | null
+      } | null
+    )[] | null,
+    provider?: string | null,
+    config?: {
+    } | null | null,
+    projectConfigs?: (
+      {
+        id?: string | null,
+        isEnabled?: boolean | null,
+        dataForwarderId?: string | null,
+        project?: {
+          id?: string | null,
+          slug?: string | null,
+          platform?: string | null | null
+        } | null,
+        overrides?: {
+        } | null,
+        effectiveConfig?: {
+        } | null,
+        dateAdded?: string | null,
+        dateUpdated?: string | null
+      } | null
+    )[] | null,
+    dateAdded?: string | null,
+    dateUpdated?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`dataForwarders.update`
+
+Update a Data Forwarder for an Organization. Updates a data forwarder for an organization or update a project-specific override. Updates to the data forwarder's configuration require `org:write` permissions, and the entire configuration to be provided, including the `project_ids` field. Token scopes (any one): org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.dataForwarders.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `data_forwarder_id` | `number \| string` | Yes | The ID of the data forwarder you'd like to query. |
+| `organization_id` | `number` | Yes | The ID of the organization related to the data forwarder. |
+| `provider` | `segment \| sqs \| splunk` | Yes | The provider of the data forwarder. One of "segment", "sqs", or "splunk". * `segment` - Segment * `sqs` - Amazon SQS * `splunk` - Splunk |
+| `is_enabled` | `boolean` | No | Whether the data forwarder is enabled. |
+| `enroll_new_projects` | `boolean` | No | Whether to enroll new projects automatically, after they're created. |
+| `config` | `object` | No | The configuration for the data forwarder, specific to the provider type. For a 'sqs' provider, the required keys are queue_url, region, access_key, secret_key. If using a FIFO queue, you must also provide a message_group_id, though s3_bucket is optional. For a 'segment' provider, the required keys are write_key. For a 'splunk' provider, the required keys are instance_url, index, source, token. |
+| `project_ids` | `number[]` | No | The IDs of the projects connected to the data forwarder. Missing project IDs will be unenrolled if previously enrolled. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the data forwarder |
+| `organizationId` | `string \| null` | No | ID of the organization |
+| `isEnabled` | `boolean \| null` | No | Whether the data forwarder is on |
+| `enrollNewProjects` | `boolean \| null` | No | Whether new projects are enrolled in the forwarder automatically |
+| `enrolledProjects` | `object[] \| null` | No | Projects enrolled in the forwarder |
+| `provider` | `string \| null` | No | Service the data is forwarded to: segment, sqs or splunk |
+| `config` | `object \| null` | No | Provider settings of the forwarder. Null without org:write access |
+| `projectConfigs` | `object[] \| null` | No | Configuration of each enrolled project |
+| `dateAdded` | `string \| null` | No | When the data forwarder was created (ISO 8601) |
+| `dateUpdated` | `string \| null` | No | When the data forwarder was last updated (ISO 8601) |
+
+<AccordionGroup>
+<Accordion title="enrolledProjects full type">
+
+```text
+(
+  {
+    id?: string | null,
+    slug?: string | null,
+    platform?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="projectConfigs full type">
+
+```text
+(
+  {
+    id?: string | null,
+    isEnabled?: boolean | null,
+    dataForwarderId?: string | null,
+    project?: {
+      id?: string | null,
+      slug?: string | null,
+      platform?: string | null | null
+    } | null,
+    overrides?: {
+    } | null,
+    effectiveConfig?: {
+    } | null,
+    dateAdded?: string | null,
+    dateUpdated?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

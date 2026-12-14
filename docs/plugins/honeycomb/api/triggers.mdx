@@ -1,0 +1,969 @@
+---
+title: "Honeycomb API: Triggers"
+sidebarTitle: "Triggers"
+description: "Honeycomb API reference for Triggers: 5 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`triggers.create`
+
+Create a Trigger (POST /1/triggers/&#123;datasetSlug&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.triggers.create({ datasetSlug: 'backend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `name` | `string` | No | A short, human-readable name for this Trigger, which will be displayed in the UI and when the trigger fires. |
+| `description` | `string` | No | A longer description, displayed on the Trigger's detail page. |
+| `tags` | `object[]` | No | A list of key-value pairs to help identify the Trigger. |
+| `threshold` | `object \| >= \| < \| <=, value: number, exceeded_limit?: number }` | No | The threshold over which the trigger will fire, specified as both an operator and a value. |
+| `frequency` | `number` | No | The interval in seconds in which to check the results of the query’s calculation against the threshold. Cannot be more than 4 times the query's duration (i.e. `duration <= frequency*4`). See [A Caveat on Time](https://docs.honeycomb.io/investigate/collaborate/share-query/define-query-json/#how-to-specify-an-absolute-time-range) for more information on specifying a query's duration. minimum: 60 maximum: 86400 multipleOf: 60 default: 900 |
+| `alert_type` | `on_change \| on_true \| on_group_change` | No | How often to fire an alert when a trigger threshold is crossed. - `on_change` sends a trigger notification when the result of the specified calculation crosses the threshold. The trigger resolves only when the result of the query no longer satisfies the threshold condition. - `on_true` keeps sending a trigger notification at current frequency when and while the threshold is met. (This reflects the same behavior as the "Send an alert every time a threshold is met" checkbox in the Honeycomb UI.) - `on_group_change` sends notifications when individual groups cross or resolve the threshold. |
+| `disabled` | `boolean` | No | If true, the trigger will not be evaluated and alerts will not be sent. |
+| `recipients` | `object[]` | No | A list of [Recipients](/api/recipients/) to notify when the Trigger fires. Using `type`+`target` is deprecated. First, create the Recipient via the Recipients API, and then specify the ID. A Recipient can appear only once; define at most one routing rule per Recipient. |
+| `evaluation_schedule_type` | `frequency \| window` | No | The schedule type used by the trigger. The default is frequency, where the trigger runs at the specified frequency. The window type means that the trigger will run at the specified frequency, but only in the time window specified in the evaluation_schedule field. |
+| `evaluation_schedule` | `object` | No | A schedule that determines when the trigger is run. When the time is within the scheduled window, the trigger will be run at the specified frequency. Outside of the window, the trigger will not be run. |
+| `baseline_details` | `object \| any` | No | — |
+| `query` | `object` | No | An inline query specification that is a strict subset of the standard Query Specification. It does not support `orders`, `limit`, `start_time`, `end_time` or `usage_mode`. Trigger queries order results based on the threshold operator, evaluate every matching result group, and always use a relative time range. In Metrics datasets, groups whose aggregate value is null are not evaluated. Metrics triggers require a non-legacy environment. Learn more about [Triggers](https://docs.honeycomb.io/notify/alert/triggers/). |
+| `query_id` | `string` | No | The ID of an existing saved Query that meets the trigger query requirements. The referenced query must satisfy the same restrictions as inline trigger queries: - Must have at least one aggregate calculation (not HEATMAP or CONCURRENCY) - Cannot have `orders`, `limit`, `start_time`, `end_time`, or `usage_mode` fields set - Must have appropriate `time_range` relative to trigger frequency - Must respect calculation restrictions (max 1 non-having aggregate without formulas, or max 1 formula with up to 100 aggregates) - Maximum 1 having clause allowed - Named aggregates cannot be combined with global filters - For metrics datasets: may include `granularity` field (within calculated bounds) - For standard datasets: must not include `granularity` field The API will validate the referenced query meets these criteria when creating or updating the trigger. See the inline `query` field documentation above for complete trigger query requirements and learn more about [Triggers](https://docs.honeycomb.io/notify/alert/triggers/). |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="threshold full type">
+
+```text
+{
+  op:
+> |
+>= | < | <=, value: number, exceeded_limit?: number}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string,
+  type?: pagerduty | email | slack | webhook | msteams | msteams_workflow,
+  target?: string,
+  details?: {
+    pagerduty_severity?: critical | error | warning | info,
+    variables?: {
+      name: string,
+      value?: string
+    }[],
+    muted?: boolean
+  },
+  group_filter?: Record<string, string[]> | null,
+  pagerduty_per_group_incidents?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="evaluation_schedule full type">
+
+```text
+{
+  window: {
+    days_of_week: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+    start_time: string,
+    end_time: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="baseline_details full type">
+
+```text
+{
+  offset_minutes: 60 | 1440 | 10080 | 40320,
+  type: percentage | value
+} | any
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  breakdowns?: string[],
+  calculations: {
+    op: (COUNT | CONCURRENCY | SUM | AVG | COUNT_DISTINCT | HEATMAP | MAX | MIN | P001 | P01 | P05 | P10 | P20 | P25 | P50 | P75 | P80 | P90 | P95 | P99 | P999 | RATE_AVG | RATE_SUM | RATE_MAX | COUNT_DATAPOINTS | HISTOGRAM_COUNT)& any,
+    column?: string | null,
+    name?: string | null,
+    filters?: (
+      {
+        op: = | != |
+      > |
+    >= | < | <= | starts-with | does-not-start-with | ends-with | does-not-end-with | exists | does-not-exist | contains | does-not-contain | in | not-in, column: string | null, value?: number | number | string | boolean | any[] | null})[],
+    filter_combination?: AND | OR
+  }[],
+  filters?: (
+    {
+      op: = | != |
+    > |
+  >= | < | <= | starts-with | does-not-start-with | ends-with | does-not-end-with | exists | does-not-exist | contains | does-not-contain | in | not-in, column: string | null, value?: number | number | string | boolean | any[] | null})[],
+  filter_combination?: AND | OR,
+  formulas?: {
+    name: string,
+    expression: string
+  }[],
+  granularity?: number,
+  havings?: (
+    {
+      calculate_op?: COUNT | CONCURRENCY | SUM | AVG | COUNT_DISTINCT | MAX | MIN | P001 | P01 | P05 | P10 | P20 | P25 | P50 | P75 | P80 | P90 | P95 | P99 | P999 | RATE_AVG | RATE_SUM | RATE_MAX | COUNT_DATAPOINTS | HISTOGRAM_COUNT,
+      column?: string | null,
+      op?: = | != |
+    > |
+  >= | < | <=, value?: number})[],
+  calculated_fields?: {
+    name: string,
+    expression: string
+  }[],
+  time_range?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string & string \| null` | No | — |
+| `dataset_slug` | `string & string \| null` | No | — |
+| `name` | `string & string \| null` | No | — |
+| `description` | `string & string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `threshold` | `object \| null` | No | — |
+| `frequency` | `number & number \| null` | No | — |
+| `alert_type` | `string & string \| null` | No | — |
+| `disabled` | `boolean & boolean \| null` | No | — |
+| `triggered` | `boolean & boolean \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `evaluation_schedule_type` | `string & string \| null` | No | — |
+| `evaluation_schedule` | `object \| null` | No | — |
+| `created_at` | `string & string \| null` | No | — |
+| `updated_at` | `string & string \| null` | No | — |
+| `baseline_details` | `object \| null` | No | — |
+| `query` | `object \| null` | No | An inline query specification that is a strict subset of the standard Query Specification. It does not support `orders`, `limit`, `start_time`, `end_time` or `usage_mode`. Trigger queries order results based on the threshold operator, evaluate every matching result group, and always use a relative time range. In Metrics datasets, groups whose aggregate value is null are not evaluated. Metrics triggers require a non-legacy environment. Learn more about [Triggers](https://docs.honeycomb.io/notify/alert/triggers/). |
+| `query_id` | `string \| null` | No | The ID of an existing saved Query that meets the trigger query requirements. The referenced query must satisfy the same restrictions as inline trigger queries: - Must have at least one aggregate calculation (not HEATMAP or CONCURRENCY) - Cannot have `orders`, `limit`, `start_time`, `end_time`, or `usage_mode` fields set - Must have appropriate `time_range` relative to trigger frequency - Must respect calculation restrictions (max 1 non-having aggregate without formulas, or max 1 formula with up to 100 aggregates) - Maximum 1 having clause allowed - Named aggregates cannot be combined with global filters - For metrics datasets: may include `granularity` field (within calculated bounds) - For standard datasets: must not include `granularity` field The API will validate the referenced query meets these criteria when creating or updating the trigger. See the inline `query` field documentation above for complete trigger query requirements and learn more about [Triggers](https://docs.honeycomb.io/notify/alert/triggers/). |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]& {
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="threshold full type">
+
+```text
+{
+  op?: string & string | null,
+  value?: number & number | null,
+  exceeded_limit?: number & number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  target?: string | null,
+  details?: {
+    pagerduty_severity?: string | null,
+    variables?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    muted?: boolean | null
+  } | null,
+  group_filter?: Record<string, string[]> | null | null,
+  pagerduty_per_group_incidents?: boolean | null | null
+}[]& {
+  id?: string | null,
+  type?: string | null,
+  target?: string | null,
+  details?: {
+    pagerduty_severity?: string | null,
+    variables?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    muted?: boolean | null
+  } | null,
+  group_filter?: Record<string, string[]> | null | null,
+  pagerduty_per_group_incidents?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evaluation_schedule full type">
+
+```text
+{
+  window?: {
+    days_of_week?: string[]& string[] | null,
+    start_time?: string & string | null,
+    end_time?: string & string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="baseline_details full type">
+
+```text
+(
+  {
+    offset_minutes?: number | null,
+    type?: string | null
+  } | any
+)& (
+  {
+    offset_minutes?: number | null,
+    type?: string | null
+  } | any
+) | null
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  breakdowns?: string[] | null,
+  calculations?: {
+    op?: string & any | null,
+    column?: string | null | null,
+    name?: string | null | null,
+    filters?: {
+      op?: string | null,
+      column?: string | null | null,
+      value?: number | number | string | boolean | any[] | null | null
+    }[] | null,
+    filter_combination?: string | null
+  }[] | null,
+  filters?: {
+    op?: string | null,
+    column?: string | null | null,
+    value?: number | number | string | boolean | any[] | null | null
+  }[] | null,
+  filter_combination?: string | null,
+  formulas?: {
+    name?: string | null,
+    expression?: string | null
+  }[] | null,
+  granularity?: number | null,
+  havings?: {
+    calculate_op?: string | null,
+    column?: string | null | null,
+    op?: string | null,
+    value?: number | null
+  }[] | null,
+  calculated_fields?: {
+    name?: string | null,
+    expression?: string | null
+  }[] | null,
+  time_range?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`triggers.delete`
+
+Delete a Trigger (DELETE /1/triggers/&#123;datasetSlug&#125;/&#123;triggerId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeycomb.api.triggers.delete({ datasetSlug: 'backend', triggerId: 'tgTDR3YCrx7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `triggerId` | `string` | Yes | The unique identifier (ID) of a Trigger. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Honeycomb accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`triggers.get`
+
+Get a Trigger (GET /1/triggers/&#123;datasetSlug&#125;/&#123;triggerId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.triggers.get({ datasetSlug: 'backend', triggerId: 'tgTDR3YCrx7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `triggerId` | `string` | Yes | The unique identifier (ID) of a Trigger. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string & string \| null` | No | — |
+| `dataset_slug` | `string & string \| null` | No | — |
+| `name` | `string & string \| null` | No | — |
+| `description` | `string & string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `threshold` | `object \| null` | No | — |
+| `frequency` | `number & number \| null` | No | — |
+| `alert_type` | `string & string \| null` | No | — |
+| `disabled` | `boolean & boolean \| null` | No | — |
+| `triggered` | `boolean & boolean \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `evaluation_schedule_type` | `string & string \| null` | No | — |
+| `evaluation_schedule` | `object \| null` | No | — |
+| `created_at` | `string & string \| null` | No | — |
+| `updated_at` | `string & string \| null` | No | — |
+| `baseline_details` | `object \| null` | No | — |
+| `query` | `object \| null` | No | An inline query specification that is a strict subset of the standard Query Specification. It does not support `orders`, `limit`, `start_time`, `end_time` or `usage_mode`. Trigger queries order results based on the threshold operator, evaluate every matching result group, and always use a relative time range. In Metrics datasets, groups whose aggregate value is null are not evaluated. Metrics triggers require a non-legacy environment. Learn more about [Triggers](https://docs.honeycomb.io/notify/alert/triggers/). |
+| `query_id` | `string \| null` | No | The ID of an existing saved Query that meets the trigger query requirements. The referenced query must satisfy the same restrictions as inline trigger queries: - Must have at least one aggregate calculation (not HEATMAP or CONCURRENCY) - Cannot have `orders`, `limit`, `start_time`, `end_time`, or `usage_mode` fields set - Must have appropriate `time_range` relative to trigger frequency - Must respect calculation restrictions (max 1 non-having aggregate without formulas, or max 1 formula with up to 100 aggregates) - Maximum 1 having clause allowed - Named aggregates cannot be combined with global filters - For metrics datasets: may include `granularity` field (within calculated bounds) - For standard datasets: must not include `granularity` field The API will validate the referenced query meets these criteria when creating or updating the trigger. See the inline `query` field documentation above for complete trigger query requirements and learn more about [Triggers](https://docs.honeycomb.io/notify/alert/triggers/). |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]& {
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="threshold full type">
+
+```text
+{
+  op?: string & string | null,
+  value?: number & number | null,
+  exceeded_limit?: number & number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  target?: string | null,
+  details?: {
+    pagerduty_severity?: string | null,
+    variables?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    muted?: boolean | null
+  } | null,
+  group_filter?: Record<string, string[]> | null | null,
+  pagerduty_per_group_incidents?: boolean | null | null
+}[]& {
+  id?: string | null,
+  type?: string | null,
+  target?: string | null,
+  details?: {
+    pagerduty_severity?: string | null,
+    variables?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    muted?: boolean | null
+  } | null,
+  group_filter?: Record<string, string[]> | null | null,
+  pagerduty_per_group_incidents?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evaluation_schedule full type">
+
+```text
+{
+  window?: {
+    days_of_week?: string[]& string[] | null,
+    start_time?: string & string | null,
+    end_time?: string & string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="baseline_details full type">
+
+```text
+(
+  {
+    offset_minutes?: number | null,
+    type?: string | null
+  } | any
+)& (
+  {
+    offset_minutes?: number | null,
+    type?: string | null
+  } | any
+) | null
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  breakdowns?: string[] | null,
+  calculations?: {
+    op?: string & any | null,
+    column?: string | null | null,
+    name?: string | null | null,
+    filters?: {
+      op?: string | null,
+      column?: string | null | null,
+      value?: number | number | string | boolean | any[] | null | null
+    }[] | null,
+    filter_combination?: string | null
+  }[] | null,
+  filters?: {
+    op?: string | null,
+    column?: string | null | null,
+    value?: number | number | string | boolean | any[] | null | null
+  }[] | null,
+  filter_combination?: string | null,
+  formulas?: {
+    name?: string | null,
+    expression?: string | null
+  }[] | null,
+  granularity?: number | null,
+  havings?: {
+    calculate_op?: string | null,
+    column?: string | null | null,
+    op?: string | null,
+    value?: number | null
+  }[] | null,
+  calculated_fields?: {
+    name?: string | null,
+    expression?: string | null
+  }[] | null,
+  time_range?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`triggers.list`
+
+List All Triggers (GET /1/triggers/&#123;datasetSlug&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.triggers.list({ datasetSlug: 'backend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string & string | null,
+  dataset_slug?: string & string | null,
+  name?: string & string | null,
+  description?: string & string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[]& {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  threshold?: {
+    op?: string & string | null,
+    value?: number & number | null,
+    exceeded_limit?: number & number | null
+  } | null,
+  frequency?: number & number | null,
+  alert_type?: string & string | null,
+  disabled?: boolean & boolean | null,
+  triggered?: boolean & boolean | null,
+  recipients?: {
+    id?: string | null,
+    type?: string | null,
+    target?: string | null,
+    details?: {
+      pagerduty_severity?: string | null,
+      variables?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      muted?: boolean | null
+    } | null,
+    group_filter?: Record<string, string[]> | null | null,
+    pagerduty_per_group_incidents?: boolean | null | null
+  }[]& {
+    id?: string | null,
+    type?: string | null,
+    target?: string | null,
+    details?: {
+      pagerduty_severity?: string | null,
+      variables?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      muted?: boolean | null
+    } | null,
+    group_filter?: Record<string, string[]> | null | null,
+    pagerduty_per_group_incidents?: boolean | null | null
+  }[] | null,
+  evaluation_schedule_type?: string & string | null,
+  evaluation_schedule?: {
+    window?: {
+      days_of_week?: string[]& string[] | null,
+      start_time?: string & string | null,
+      end_time?: string & string | null
+    } | null
+  } | null,
+  created_at?: string & string | null,
+  updated_at?: string & string | null,
+  baseline_details?: (
+    {
+      offset_minutes?: number | null,
+      type?: string | null
+    } | any
+  )& (
+    {
+      offset_minutes?: number | null,
+      type?: string | null
+    } | any
+  ) | null,
+  query?: {
+    breakdowns?: string[] | null,
+    calculations?: {
+      op?: string & any | null,
+      column?: string | null | null,
+      name?: string | null | null,
+      filters?: {
+        op?: string | null,
+        column?: string | null | null,
+        value?: number | number | string | boolean | any[] | null | null
+      }[] | null,
+      filter_combination?: string | null
+    }[] | null,
+    filters?: {
+      op?: string | null,
+      column?: string | null | null,
+      value?: number | number | string | boolean | any[] | null | null
+    }[] | null,
+    filter_combination?: string | null,
+    formulas?: {
+      name?: string | null,
+      expression?: string | null
+    }[] | null,
+    granularity?: number | null,
+    havings?: {
+      calculate_op?: string | null,
+      column?: string | null | null,
+      op?: string | null,
+      value?: number | null
+    }[] | null,
+    calculated_fields?: {
+      name?: string | null,
+      expression?: string | null
+    }[] | null,
+    time_range?: number | null
+  } | null,
+  query_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`triggers.replace`
+
+Update a Trigger (PUT /1/triggers/&#123;datasetSlug&#125;/&#123;triggerId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.triggers.replace({ datasetSlug: 'backend', triggerId: 'tgTDR3YCrx7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `triggerId` | `string` | Yes | The unique identifier (ID) of a Trigger. |
+| `name` | `string` | No | A short, human-readable name for this Trigger, which will be displayed in the UI and when the trigger fires. |
+| `description` | `string` | No | A longer description, displayed on the Trigger's detail page. |
+| `tags` | `object[]` | No | A list of key-value pairs to help identify the Trigger. |
+| `threshold` | `object \| >= \| < \| <=, value: number, exceeded_limit?: number }` | No | The threshold over which the trigger will fire, specified as both an operator and a value. |
+| `frequency` | `number` | No | The interval in seconds in which to check the results of the query’s calculation against the threshold. Cannot be more than 4 times the query's duration (i.e. `duration <= frequency*4`). See [A Caveat on Time](https://docs.honeycomb.io/investigate/collaborate/share-query/define-query-json/#how-to-specify-an-absolute-time-range) for more information on specifying a query's duration. minimum: 60 maximum: 86400 multipleOf: 60 default: 900 |
+| `alert_type` | `on_change \| on_true \| on_group_change` | No | How often to fire an alert when a trigger threshold is crossed. - `on_change` sends a trigger notification when the result of the specified calculation crosses the threshold. The trigger resolves only when the result of the query no longer satisfies the threshold condition. - `on_true` keeps sending a trigger notification at current frequency when and while the threshold is met. (This reflects the same behavior as the "Send an alert every time a threshold is met" checkbox in the Honeycomb UI.) - `on_group_change` sends notifications when individual groups cross or resolve the threshold. |
+| `disabled` | `boolean` | No | If true, the trigger will not be evaluated and alerts will not be sent. |
+| `recipients` | `object[]` | No | A list of [Recipients](/api/recipients/) to notify when the Trigger fires. Using `type`+`target` is deprecated. First, create the Recipient via the Recipients API, and then specify the ID. A Recipient can appear only once; define at most one routing rule per Recipient. |
+| `evaluation_schedule_type` | `frequency \| window` | No | The schedule type used by the trigger. The default is frequency, where the trigger runs at the specified frequency. The window type means that the trigger will run at the specified frequency, but only in the time window specified in the evaluation_schedule field. |
+| `evaluation_schedule` | `object` | No | A schedule that determines when the trigger is run. When the time is within the scheduled window, the trigger will be run at the specified frequency. Outside of the window, the trigger will not be run. |
+| `baseline_details` | `object \| any` | No | — |
+| `query` | `object` | No | An inline query specification that is a strict subset of the standard Query Specification. It does not support `orders`, `limit`, `start_time`, `end_time` or `usage_mode`. Trigger queries order results based on the threshold operator, evaluate every matching result group, and always use a relative time range. In Metrics datasets, groups whose aggregate value is null are not evaluated. Metrics triggers require a non-legacy environment. Learn more about [Triggers](https://docs.honeycomb.io/notify/alert/triggers/). |
+| `query_id` | `string` | No | The ID of an existing saved Query that meets the trigger query requirements. The referenced query must satisfy the same restrictions as inline trigger queries: - Must have at least one aggregate calculation (not HEATMAP or CONCURRENCY) - Cannot have `orders`, `limit`, `start_time`, `end_time`, or `usage_mode` fields set - Must have appropriate `time_range` relative to trigger frequency - Must respect calculation restrictions (max 1 non-having aggregate without formulas, or max 1 formula with up to 100 aggregates) - Maximum 1 having clause allowed - Named aggregates cannot be combined with global filters - For metrics datasets: may include `granularity` field (within calculated bounds) - For standard datasets: must not include `granularity` field The API will validate the referenced query meets these criteria when creating or updating the trigger. See the inline `query` field documentation above for complete trigger query requirements and learn more about [Triggers](https://docs.honeycomb.io/notify/alert/triggers/). |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="threshold full type">
+
+```text
+{
+  op:
+> |
+>= | < | <=, value: number, exceeded_limit?: number}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string,
+  type?: pagerduty | email | slack | webhook | msteams | msteams_workflow,
+  target?: string,
+  details?: {
+    pagerduty_severity?: critical | error | warning | info,
+    variables?: {
+      name: string,
+      value?: string
+    }[],
+    muted?: boolean
+  },
+  group_filter?: Record<string, string[]> | null,
+  pagerduty_per_group_incidents?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="evaluation_schedule full type">
+
+```text
+{
+  window: {
+    days_of_week: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+    start_time: string,
+    end_time: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="baseline_details full type">
+
+```text
+{
+  offset_minutes: 60 | 1440 | 10080 | 40320,
+  type: percentage | value
+} | any
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  breakdowns?: string[],
+  calculations: {
+    op: (COUNT | CONCURRENCY | SUM | AVG | COUNT_DISTINCT | HEATMAP | MAX | MIN | P001 | P01 | P05 | P10 | P20 | P25 | P50 | P75 | P80 | P90 | P95 | P99 | P999 | RATE_AVG | RATE_SUM | RATE_MAX | COUNT_DATAPOINTS | HISTOGRAM_COUNT)& any,
+    column?: string | null,
+    name?: string | null,
+    filters?: (
+      {
+        op: = | != |
+      > |
+    >= | < | <= | starts-with | does-not-start-with | ends-with | does-not-end-with | exists | does-not-exist | contains | does-not-contain | in | not-in, column: string | null, value?: number | number | string | boolean | any[] | null})[],
+    filter_combination?: AND | OR
+  }[],
+  filters?: (
+    {
+      op: = | != |
+    > |
+  >= | < | <= | starts-with | does-not-start-with | ends-with | does-not-end-with | exists | does-not-exist | contains | does-not-contain | in | not-in, column: string | null, value?: number | number | string | boolean | any[] | null})[],
+  filter_combination?: AND | OR,
+  formulas?: {
+    name: string,
+    expression: string
+  }[],
+  granularity?: number,
+  havings?: (
+    {
+      calculate_op?: COUNT | CONCURRENCY | SUM | AVG | COUNT_DISTINCT | MAX | MIN | P001 | P01 | P05 | P10 | P20 | P25 | P50 | P75 | P80 | P90 | P95 | P99 | P999 | RATE_AVG | RATE_SUM | RATE_MAX | COUNT_DATAPOINTS | HISTOGRAM_COUNT,
+      column?: string | null,
+      op?: = | != |
+    > |
+  >= | < | <=, value?: number})[],
+  calculated_fields?: {
+    name: string,
+    expression: string
+  }[],
+  time_range?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string & string \| null` | No | — |
+| `dataset_slug` | `string & string \| null` | No | — |
+| `name` | `string & string \| null` | No | — |
+| `description` | `string & string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `threshold` | `object \| null` | No | — |
+| `frequency` | `number & number \| null` | No | — |
+| `alert_type` | `string & string \| null` | No | — |
+| `disabled` | `boolean & boolean \| null` | No | — |
+| `triggered` | `boolean & boolean \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `evaluation_schedule_type` | `string & string \| null` | No | — |
+| `evaluation_schedule` | `object \| null` | No | — |
+| `created_at` | `string & string \| null` | No | — |
+| `updated_at` | `string & string \| null` | No | — |
+| `baseline_details` | `object \| null` | No | — |
+| `query` | `object \| null` | No | An inline query specification that is a strict subset of the standard Query Specification. It does not support `orders`, `limit`, `start_time`, `end_time` or `usage_mode`. Trigger queries order results based on the threshold operator, evaluate every matching result group, and always use a relative time range. In Metrics datasets, groups whose aggregate value is null are not evaluated. Metrics triggers require a non-legacy environment. Learn more about [Triggers](https://docs.honeycomb.io/notify/alert/triggers/). |
+| `query_id` | `string \| null` | No | The ID of an existing saved Query that meets the trigger query requirements. The referenced query must satisfy the same restrictions as inline trigger queries: - Must have at least one aggregate calculation (not HEATMAP or CONCURRENCY) - Cannot have `orders`, `limit`, `start_time`, `end_time`, or `usage_mode` fields set - Must have appropriate `time_range` relative to trigger frequency - Must respect calculation restrictions (max 1 non-having aggregate without formulas, or max 1 formula with up to 100 aggregates) - Maximum 1 having clause allowed - Named aggregates cannot be combined with global filters - For metrics datasets: may include `granularity` field (within calculated bounds) - For standard datasets: must not include `granularity` field The API will validate the referenced query meets these criteria when creating or updating the trigger. See the inline `query` field documentation above for complete trigger query requirements and learn more about [Triggers](https://docs.honeycomb.io/notify/alert/triggers/). |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[]& {
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="threshold full type">
+
+```text
+{
+  op?: string & string | null,
+  value?: number & number | null,
+  exceeded_limit?: number & number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  target?: string | null,
+  details?: {
+    pagerduty_severity?: string | null,
+    variables?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    muted?: boolean | null
+  } | null,
+  group_filter?: Record<string, string[]> | null | null,
+  pagerduty_per_group_incidents?: boolean | null | null
+}[]& {
+  id?: string | null,
+  type?: string | null,
+  target?: string | null,
+  details?: {
+    pagerduty_severity?: string | null,
+    variables?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    muted?: boolean | null
+  } | null,
+  group_filter?: Record<string, string[]> | null | null,
+  pagerduty_per_group_incidents?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evaluation_schedule full type">
+
+```text
+{
+  window?: {
+    days_of_week?: string[]& string[] | null,
+    start_time?: string & string | null,
+    end_time?: string & string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="baseline_details full type">
+
+```text
+(
+  {
+    offset_minutes?: number | null,
+    type?: string | null
+  } | any
+)& (
+  {
+    offset_minutes?: number | null,
+    type?: string | null
+  } | any
+) | null
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  breakdowns?: string[] | null,
+  calculations?: {
+    op?: string & any | null,
+    column?: string | null | null,
+    name?: string | null | null,
+    filters?: {
+      op?: string | null,
+      column?: string | null | null,
+      value?: number | number | string | boolean | any[] | null | null
+    }[] | null,
+    filter_combination?: string | null
+  }[] | null,
+  filters?: {
+    op?: string | null,
+    column?: string | null | null,
+    value?: number | number | string | boolean | any[] | null | null
+  }[] | null,
+  filter_combination?: string | null,
+  formulas?: {
+    name?: string | null,
+    expression?: string | null
+  }[] | null,
+  granularity?: number | null,
+  havings?: {
+    calculate_op?: string | null,
+    column?: string | null | null,
+    op?: string | null,
+    value?: number | null
+  }[] | null,
+  calculated_fields?: {
+    name?: string | null,
+    expression?: string | null
+  }[] | null,
+  time_range?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

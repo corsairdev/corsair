@@ -1,0 +1,1604 @@
+---
+title: "Elasticsearch API: Snapshot"
+sidebarTitle: "Snapshot"
+description: "Elasticsearch API reference for Snapshot: 12 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cleanupRepository
+
+`snapshot.cleanupRepository`
+
+Clean up the snapshot repository.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.snapshot.cleanupRepository({ repository: 'checkout-snapshots' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If the master node is not available before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1` |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response from all relevant nodes in the cluster after updating the cluster metadata. If no response is received before the timeout expires, the cluster metadata update still applies but the response will indicate that it was not completely acknowledged. To indicate that the request should never timeout, set it to `-1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object \| null` | No | Statistics for cleanup operations. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  deleted_blobs?: number | null,
+  deleted_bytes?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clone
+
+`snapshot.clone`
+
+Clone a snapshot (PUT /_snapshot/&#123;repository&#125;/&#123;snapshot&#125;/_clone/&#123;target_snapshot&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.snapshot.clone({
+	repository: 'checkout-snapshots',
+	snapshot: 'checkout-2026-12-08',
+	target_snapshot: 'checkout-2026-12-08-copy',
+	indices: 'checkout-events',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | — |
+| `snapshot` | `string` | Yes | — |
+| `target_snapshot` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for the master node. If the master node is not available before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `indices` | `string` | Yes | A comma-separated list of indices to include in the snapshot. Multi-target syntax is supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## create
+
+`snapshot.create`
+
+Create a snapshot (PUT /_snapshot/&#123;repository&#125;/&#123;snapshot&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.snapshot.create({ repository: 'checkout-snapshots', snapshot: 'checkout-2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | — |
+| `snapshot` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `wait_for_completion` | `boolean` | No | If `true`, the request returns a response when the snapshot is complete. If `false`, the request returns a response when the snapshot initializes. |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Determines how wildcard patterns in the `indices` parameter match data streams and indices. It supports comma-separated values such as `open,hidden`. |
+| `feature_states` | `string[]` | No | The feature states to include in the snapshot. Each feature state includes one or more system indices containing related data. You can view a list of eligible features using the get features API. If `include_global_state` is `true`, all current feature states are included by default. If `include_global_state` is `false`, no feature states are included by default. Note that specifying an empty array will result in the default behavior. To exclude all feature states, regardless of the `include_global_state` value, specify an array with only the value `none` (`["none"]`). |
+| `ignore_unavailable` | `boolean` | No | If `true`, the request ignores data streams and indices in `indices` that are missing or closed. If `false`, the request returns an error for any data stream or index that is missing or closed. |
+| `include_global_state` | `boolean` | No | If `true`, the current cluster state is included in the snapshot. The cluster state includes persistent cluster settings, composable index templates, legacy index templates, ingest pipelines, and ILM policies. It also includes data stored in system indices, such as Watches and task records (configurable via `feature_states`). |
+| `indices` | `string \| string[]` | No | A comma-separated list of data streams and indices to include in the snapshot. It supports a multi-target syntax. The default is an empty array (`[]`), which includes all regular data streams and regular indices. To exclude all data streams and indices, use `-*`. You can't use this parameter to include or exclude system indices or system data streams from a snapshot. Use `feature_states` instead. |
+| `metadata` | `object` | No | Arbitrary metadata to the snapshot, such as a record of who took the snapshot, why it was taken, or any other useful data. It can have any contents but it must be less than 1024 bytes. This information is not automatically generated by Elasticsearch. |
+| `partial` | `boolean` | No | If `true`, it enables you to restore a partial snapshot of indices with unavailable shards. Only shards that were successfully included in the snapshot will be restored. All missing shards will be recreated as empty. If `false`, the entire restore operation will fail if one or more indices included in the snapshot do not have all primary shards available. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `boolean \| null` | No | Equals `true` if the snapshot was accepted. Present when the request had `wait_for_completion` set to `false` |
+| `snapshot` | `object \| null` | No | Snapshot information. Present when the request had `wait_for_completion` set to `true` |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  data_streams?: string[] | null,
+  duration?: string | string | string | null,
+  duration_in_millis?: number | null,
+  end_time?: string | number | null,
+  end_time_in_millis?: number | null,
+  failures?: {
+    index?: string | null,
+    node_id?: string | null,
+    reason?: string | null,
+    shard_id?: number | null,
+    index_uuid?: string | null,
+    status?: string | null
+  }[] | null,
+  include_global_state?: boolean | null,
+  indices?: string[] | null,
+  index_details?: Record<string, {
+    shard_count?: number | null,
+    size?: number | string | null,
+    size_in_bytes?: number | null,
+    max_segments_per_shard?: number | null
+  }> | null,
+  metadata?: Record<string, {
+  }> | null,
+  reason?: string | null,
+  repository?: string | null,
+  snapshot?: string | null,
+  shards?: {
+    failed?: number | null,
+    successful?: number | null,
+    total?: number | null,
+    failures?: {
+      index?: string | null,
+      node?: string | null,
+      reason?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: (recursive) | null,
+        root_cause?: (recursive)[] | null,
+        suppressed?: (recursive)[] | null
+      } | null,
+      shard?: number | null,
+      status?: string | null,
+      primary?: boolean | null
+    }[] | null,
+    skipped?: number | null
+  } | null,
+  start_time?: string | number | null,
+  start_time_in_millis?: number | null,
+  state?: string | null,
+  uuid?: string | null,
+  version?: string | null,
+  version_id?: number | null,
+  feature_states?: {
+    feature_name?: string | null,
+    indices?: string | string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`snapshot.delete`
+
+Delete snapshots (DELETE /_snapshot/&#123;repository&#125;/&#123;snapshot&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.snapshot.delete({ repository: 'checkout-snapshots', snapshot: 'checkout-2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | — |
+| `snapshot` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for the master node. If the master node is not available before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `wait_for_completion` | `boolean` | No | If `true`, the request returns a response when the matching snapshots are all deleted. If `false`, the request returns a response as soon as the deletes are scheduled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## get
+
+`snapshot.get`
+
+Get snapshot information.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.snapshot.get({ repository: 'checkout-snapshots', snapshot: 'checkout-2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | — |
+| `snapshot` | `string \| string[]` | Yes | — |
+| `after` | `string` | No | An offset identifier to start pagination from as returned by the next field in the response body. |
+| `from_sort_value` | `string` | No | The value of the current sort column at which to start retrieval. It can be a string `snapshot-` or a repository name when sorting by snapshot or repository name. It can be a millisecond time value or a number when sorting by `index-` or shard count. |
+| `ignore_unavailable` | `boolean` | No | If `false`, the request returns an error for any snapshots that are unavailable. |
+| `index_details` | `boolean` | No | If `true`, the response includes additional information about each index in the snapshot comprising the number of shards in the index, the total size of the index in bytes, and the maximum number of segments per shard in the index. The default is `false`, meaning that this information is omitted. |
+| `index_names` | `boolean` | No | If `true`, the response includes the name of each index in each snapshot. |
+| `include_repository` | `boolean` | No | If `true`, the response includes the repository name in each snapshot. |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `order` | `asc \| desc` | No | The sort order. Valid values are `asc` for ascending and `desc` for descending order. The default behavior is ascending order. |
+| `offset` | `number` | No | Numeric offset to start pagination from based on the snapshots matching this request. Using a non-zero value for this parameter is mutually exclusive with using the after parameter. Defaults to 0. |
+| `size` | `number` | No | The maximum number of snapshots to return. The default is -1, which means to return all that match the request without limit. |
+| `slm_policy_filter` | `string` | No | — |
+| `sort` | `start_time \| duration \| name \| index_count \| repository \| shard_count \| failed_shard_count` | No | The sort order for the result. The default behavior is sorting by snapshot start time stamp. |
+| `state` | `IN_PROGRESS \| SUCCESS \| FAILED \| PARTIAL \| INCOMPATIBLE \| (IN_PROGRESS \| SUCCESS \| FAILED \| PARTIAL \| INCOMPATIBLE)[]` | No | Only return snapshots with a state found in the given comma-separated list of snapshot states. The default is all snapshot states. |
+| `verbose` | `boolean` | No | If `true`, returns additional information about each snapshot such as the version of Elasticsearch which took the snapshot, the start and end times of the snapshot, and the number of shards snapshotted. NOTE: The parameters `size`, `order`, `after`, `from_sort_value`, `offset`, `slm_policy_filter`, and `sort` are not supported when you set `verbose=false` and the sort order for requests with `verbose=false` is undefined. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remaining` | `number \| null` | No | The number of remaining snapshots that were not returned due to size limits and that can be fetched by additional requests using the `next` field value. |
+| `total` | `number \| null` | No | The total number of snapshots that match the request when ignoring the size limit or `after` query parameter. |
+| `next` | `string \| null` | No | If the request contained a size limit and there might be more results, a `next` field will be added to the response. It can be used as the `after` query parameter to fetch additional results. |
+| `responses` | `object[] \| null` | No | — |
+| `snapshots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  repository?: string | null,
+  snapshots?: {
+    data_streams?: string[] | null,
+    duration?: string | string | string | null,
+    duration_in_millis?: number | null,
+    end_time?: string | number | null,
+    end_time_in_millis?: number | null,
+    failures?: {
+      index?: string | null,
+      node_id?: string | null,
+      reason?: string | null,
+      shard_id?: number | null,
+      index_uuid?: string | null,
+      status?: string | null
+    }[] | null,
+    include_global_state?: boolean | null,
+    indices?: string[] | null,
+    index_details?: Record<string, {
+      shard_count?: number | null,
+      size?: number | string | null,
+      size_in_bytes?: number | null,
+      max_segments_per_shard?: number | null
+    }> | null,
+    metadata?: Record<string, {
+    }> | null,
+    reason?: string | null,
+    repository?: string | null,
+    snapshot?: string | null,
+    shards?: {
+      failed?: number | null,
+      successful?: number | null,
+      total?: number | null,
+      failures?: {
+        index?: string | null,
+        node?: string | null,
+        reason?: {
+          type?: string | null,
+          reason?: string | string | null | null,
+          stack_trace?: string | null,
+          caused_by?: (recursive) | null,
+          root_cause?: (recursive)[] | null,
+          suppressed?: (recursive)[] | null
+        } | null,
+        shard?: number | null,
+        status?: string | null,
+        primary?: boolean | null
+      }[] | null,
+      skipped?: number | null
+    } | null,
+    start_time?: string | number | null,
+    start_time_in_millis?: number | null,
+    state?: string | null,
+    uuid?: string | null,
+    version?: string | null,
+    version_id?: number | null,
+    feature_states?: {
+      feature_name?: string | null,
+      indices?: string | string[] | null
+    }[] | null
+  }[] | null,
+  error?: {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="snapshots full type">
+
+```text
+{
+  data_streams?: string[] | null,
+  duration?: string | string | string | null,
+  duration_in_millis?: number | null,
+  end_time?: string | number | null,
+  end_time_in_millis?: number | null,
+  failures?: {
+    index?: string | null,
+    node_id?: string | null,
+    reason?: string | null,
+    shard_id?: number | null,
+    index_uuid?: string | null,
+    status?: string | null
+  }[] | null,
+  include_global_state?: boolean | null,
+  indices?: string[] | null,
+  index_details?: Record<string, {
+    shard_count?: number | null,
+    size?: number | string | null,
+    size_in_bytes?: number | null,
+    max_segments_per_shard?: number | null
+  }> | null,
+  metadata?: Record<string, {
+  }> | null,
+  reason?: string | null,
+  repository?: string | null,
+  snapshot?: string | null,
+  shards?: {
+    failed?: number | null,
+    successful?: number | null,
+    total?: number | null,
+    failures?: {
+      index?: string | null,
+      node?: string | null,
+      reason?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: (recursive) | null,
+        root_cause?: (recursive)[] | null,
+        suppressed?: (recursive)[] | null
+      } | null,
+      shard?: number | null,
+      status?: string | null,
+      primary?: boolean | null
+    }[] | null,
+    skipped?: number | null
+  } | null,
+  start_time?: string | number | null,
+  start_time_in_millis?: number | null,
+  state?: string | null,
+  uuid?: string | null,
+  version?: string | null,
+  version_id?: number | null,
+  feature_states?: {
+    feature_name?: string | null,
+    indices?: string | string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## repository.create
+
+`snapshot.repository.create`
+
+Create or update a snapshot repository.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.snapshot.repository.create({ repository: 'checkout-snapshots', type: 'azure' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for the master node. If the master node is not available before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response from all relevant nodes in the cluster after updating the cluster metadata. If no response is received before the timeout expires, the cluster metadata update still applies but the response will indicate that it was not completely acknowledged. To indicate that the request should never timeout, set it to `-1`. |
+| `verify` | `boolean` | No | If `true`, the request verifies the repository is functional on all master and data nodes in the cluster. If `false`, this verification is skipped. You can also perform this verification with the verify snapshot repository API. |
+| `uuid` | `string` | No | — |
+| `type` | `azure \| gcs \| s3 \| fs \| url \| source` | Yes | The Azure repository type. |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  chunk_size?: number | string,
+  compress?: boolean,
+  max_restore_bytes_per_sec?: number | string,
+  max_snapshot_bytes_per_sec?: number | string
+}& {
+  base_path?: string,
+  client?: string,
+  container?: string,
+  data_access_tier?: string,
+  delete_objects_max_size?: number,
+  location_mode?: string,
+  max_concurrent_batch_deletes?: number,
+  metadata_access_tier?: string,
+  readonly?: boolean
+} | {
+  chunk_size?: number | string,
+  compress?: boolean,
+  max_restore_bytes_per_sec?: number | string,
+  max_snapshot_bytes_per_sec?: number | string
+}& {
+  bucket: string,
+  application_name?: string,
+  base_path?: string,
+  client?: string,
+  readonly?: boolean
+} | {
+  chunk_size?: number | string,
+  compress?: boolean,
+  max_restore_bytes_per_sec?: number | string,
+  max_snapshot_bytes_per_sec?: number | string
+}& {
+  bucket: string,
+  base_path?: string,
+  buffer_size?: number | string,
+  canned_acl?: string,
+  client?: string,
+  delete_objects_max_size?: number,
+  get_register_retry_delay?: string | -1 | 0,
+  max_multipart_parts?: number,
+  max_multipart_upload_cleanup_size?: number,
+  readonly?: boolean,
+  server_side_encryption?: boolean,
+  storage_class?: string,
+  throttled_delete_retry.delay_increment?: string | -1 | 0,
+  throttled_delete_retry.maximum_delay?: string | -1 | 0,
+  throttled_delete_retry.maximum_number_of_retries?: number
+} | {
+  chunk_size?: number | string,
+  compress?: boolean,
+  max_restore_bytes_per_sec?: number | string,
+  max_snapshot_bytes_per_sec?: number | string
+}& {
+  location: string,
+  max_number_of_snapshots?: number,
+  readonly?: boolean
+} | {
+  chunk_size?: number | string,
+  compress?: boolean,
+  max_restore_bytes_per_sec?: number | string,
+  max_snapshot_bytes_per_sec?: number | string
+}& {
+  http_max_retries?: number,
+  http_socket_timeout?: string | -1 | 0,
+  max_number_of_snapshots?: number,
+  url: string
+} | {
+  delegate_type: fs,
+  location: string,
+  max_number_of_snapshots?: number,
+  readonly?: boolean
+} | {
+  delegate_type: url,
+  http_max_retries?: number,
+  http_socket_timeout?: string | -1 | 0,
+  max_number_of_snapshots?: number,
+  url: string
+} | {
+  delegate_type: azure,
+  base_path?: string,
+  client?: string,
+  container?: string,
+  data_access_tier?: string,
+  delete_objects_max_size?: number,
+  location_mode?: string,
+  max_concurrent_batch_deletes?: number,
+  metadata_access_tier?: string,
+  readonly?: boolean
+} | {
+  delegate_type: gcs,
+  bucket: string,
+  application_name?: string,
+  base_path?: string,
+  client?: string,
+  readonly?: boolean
+} | {
+  delegate_type: s3,
+  bucket: string,
+  base_path?: string,
+  buffer_size?: number | string,
+  canned_acl?: string,
+  client?: string,
+  delete_objects_max_size?: number,
+  get_register_retry_delay?: string | -1 | 0,
+  max_multipart_parts?: number,
+  max_multipart_upload_cleanup_size?: number,
+  readonly?: boolean,
+  server_side_encryption?: boolean,
+  storage_class?: string,
+  throttled_delete_retry.delay_increment?: string | -1 | 0,
+  throttled_delete_retry.maximum_delay?: string | -1 | 0,
+  throttled_delete_retry.maximum_number_of_retries?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## repository.delete
+
+`snapshot.repository.delete`
+
+Delete snapshot repositories.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.snapshot.repository.delete({ repository: 'checkout-snapshots' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for the master node. If the master node is not available before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response from all relevant nodes in the cluster after updating the cluster metadata. If no response is received before the timeout expires, the cluster metadata update still applies but the response will indicate that it was not completely acknowledged. To indicate that the request should never timeout, set it to `-1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## repository.get
+
+`snapshot.repository.get`
+
+Get snapshot repository information.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.snapshot.repository.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `local` | `boolean` | No | If `true`, the request gets information from the local node only. If `false`, the request gets information from the master node. |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for the master node. If the master node is not available before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  uuid?: string | null
+}& {
+  type?: string | null,
+  settings?: {
+    chunk_size?: number | string | null,
+    compress?: boolean | null,
+    max_restore_bytes_per_sec?: number | string | null,
+    max_snapshot_bytes_per_sec?: number | string | null
+  }& {
+    base_path?: string | null,
+    client?: string | null,
+    container?: string | null,
+    data_access_tier?: string | null,
+    delete_objects_max_size?: number | null,
+    location_mode?: string | null,
+    max_concurrent_batch_deletes?: number | null,
+    metadata_access_tier?: string | null,
+    readonly?: boolean | null
+  } | null
+} | {
+  uuid?: string | null
+}& {
+  type?: string | null,
+  settings?: {
+    chunk_size?: number | string | null,
+    compress?: boolean | null,
+    max_restore_bytes_per_sec?: number | string | null,
+    max_snapshot_bytes_per_sec?: number | string | null
+  }& {
+    bucket?: string | null,
+    application_name?: string | null,
+    base_path?: string | null,
+    client?: string | null,
+    readonly?: boolean | null
+  } | null
+} | {
+  uuid?: string | null
+}& {
+  type?: string | null,
+  settings?: {
+    chunk_size?: number | string | null,
+    compress?: boolean | null,
+    max_restore_bytes_per_sec?: number | string | null,
+    max_snapshot_bytes_per_sec?: number | string | null
+  }& {
+    bucket?: string | null,
+    base_path?: string | null,
+    buffer_size?: number | string | null,
+    canned_acl?: string | null,
+    client?: string | null,
+    delete_objects_max_size?: number | null,
+    get_register_retry_delay?: string | string | string | null,
+    max_multipart_parts?: number | null,
+    max_multipart_upload_cleanup_size?: number | null,
+    readonly?: boolean | null,
+    server_side_encryption?: boolean | null,
+    storage_class?: string | null,
+    throttled_delete_retry.delay_increment?: string | string | string | null,
+    throttled_delete_retry.maximum_delay?: string | string | string | null,
+    throttled_delete_retry.maximum_number_of_retries?: number | null
+  } | null
+} | {
+  uuid?: string | null
+}& {
+  type?: string | null,
+  settings?: {
+    chunk_size?: number | string | null,
+    compress?: boolean | null,
+    max_restore_bytes_per_sec?: number | string | null,
+    max_snapshot_bytes_per_sec?: number | string | null
+  }& {
+    location?: string | null,
+    max_number_of_snapshots?: number | null,
+    readonly?: boolean | null
+  } | null
+} | {
+  uuid?: string | null
+}& {
+  type?: string | null,
+  settings?: {
+    chunk_size?: number | string | null,
+    compress?: boolean | null,
+    max_restore_bytes_per_sec?: number | string | null,
+    max_snapshot_bytes_per_sec?: number | string | null
+  }& {
+    http_max_retries?: number | null,
+    http_socket_timeout?: string | string | string | null,
+    max_number_of_snapshots?: number | null,
+    url?: string | null
+  } | null
+} | {
+  uuid?: string | null
+}& {
+  type?: string | null,
+  settings?: {
+    delegate_type?: string | null,
+    location?: string | null,
+    max_number_of_snapshots?: number | null,
+    readonly?: boolean | null
+  } | {
+    delegate_type?: string | null,
+    http_max_retries?: number | null,
+    http_socket_timeout?: string | string | string | null,
+    max_number_of_snapshots?: number | null,
+    url?: string | null
+  } | {
+    delegate_type?: string | null,
+    base_path?: string | null,
+    client?: string | null,
+    container?: string | null,
+    data_access_tier?: string | null,
+    delete_objects_max_size?: number | null,
+    location_mode?: string | null,
+    max_concurrent_batch_deletes?: number | null,
+    metadata_access_tier?: string | null,
+    readonly?: boolean | null
+  } | {
+    delegate_type?: string | null,
+    bucket?: string | null,
+    application_name?: string | null,
+    base_path?: string | null,
+    client?: string | null,
+    readonly?: boolean | null
+  } | {
+    delegate_type?: string | null,
+    bucket?: string | null,
+    base_path?: string | null,
+    buffer_size?: number | string | null,
+    canned_acl?: string | null,
+    client?: string | null,
+    delete_objects_max_size?: number | null,
+    get_register_retry_delay?: string | string | string | null,
+    max_multipart_parts?: number | null,
+    max_multipart_upload_cleanup_size?: number | null,
+    readonly?: boolean | null,
+    server_side_encryption?: boolean | null,
+    storage_class?: string | null,
+    throttled_delete_retry.delay_increment?: string | string | string | null,
+    throttled_delete_retry.maximum_delay?: string | string | string | null,
+    throttled_delete_retry.maximum_number_of_retries?: number | null
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## repositoryAnalyze
+
+`snapshot.repositoryAnalyze`
+
+Analyze a snapshot repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.snapshot.repositoryAnalyze({ repository: 'checkout-snapshots' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | — |
+| `blob_count` | `number` | No | The total number of blobs to write to the repository during the test. For realistic experiments, set this parameter to at least `2000`. |
+| `check_overwrite_protection` | `boolean` | No | Whether to run the overwrite protection check. For realistic experiments, leave this parameter unset. |
+| `concurrency` | `number` | No | The number of operations to run concurrently during the test. For realistic experiments, leave this parameter unset. |
+| `detailed` | `boolean` | No | Indicates whether to return detailed results, including timing information for every operation performed during the analysis. If false, it returns only a summary of the analysis. |
+| `early_read_node_count` | `number` | No | The number of nodes on which to perform an early read operation while writing each blob. Early read operations are only rarely performed. For realistic experiments, leave this parameter unset. |
+| `max_blob_size` | `number \| string` | No | The maximum size of a blob to be written during the test. For realistic experiments, set this parameter to at least `2gb`. |
+| `max_total_data_size` | `number \| string` | No | An upper limit on the total size of all the blobs written during the test. For realistic experiments, set this parameter to at least `1tb`. |
+| `rare_action_probability` | `number` | No | The probability of performing a rare action such as an early read, an overwrite, or an aborted write on each blob. For realistic experiments, leave this parameter unset. |
+| `rarely_abort_writes` | `boolean` | No | Indicates whether to rarely cancel writes before they complete. For realistic experiments, leave this parameter unset. |
+| `read_node_count` | `number` | No | The number of nodes on which to read a blob after writing. For realistic experiments, leave this parameter unset. |
+| `register_operation_count` | `number` | No | The minimum number of linearizable register operations to perform in total. For realistic experiments, set this parameter to at least `100`. |
+| `seed` | `number` | No | The seed for the pseudo-random number generator used to generate the list of operations performed during the test. To repeat the same set of operations in multiple experiments, use the same seed in each experiment. Note that the operations are performed concurrently so might not always happen in the same order on each run. For realistic experiments, leave this parameter unset. |
+| `timeout` | `string \| -1 \| 0` | No | The period of time to wait for the test to complete. If no response is received before the timeout expires, the test is cancelled and returns an error. For realistic experiments, set this parameter sufficiently long to allow the test to complete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blob_count` | `number \| null` | No | The number of blobs written to the repository during the test. |
+| `blob_path` | `string \| null` | No | The path in the repository under which all the blobs were written during the test. |
+| `concurrency` | `number \| null` | No | The number of write operations performed concurrently during the test. |
+| `coordinating_node` | `object \| null` | No | The node that coordinated the analysis and performed the final cleanup. |
+| `delete_elapsed` | `string \| string \| string \| null` | No | The time it took to delete all the blobs in the container. |
+| `delete_elapsed_nanos` | `number \| null` | No | The time it took to delete all the blobs in the container, in nanoseconds. |
+| `details` | `object \| null` | No | A description of every read and write operation performed during the test. |
+| `early_read_node_count` | `number \| null` | No | The limit on the number of nodes on which early read operations were performed after writing each blob. |
+| `issues_detected` | `string[] \| null` | No | A list of correctness issues detected, which is empty if the API succeeded. It is included to emphasize that a successful response does not guarantee correct behaviour in future. |
+| `listing_elapsed` | `string \| string \| string \| null` | No | The time it took to retrieve a list of all the blobs in the container. |
+| `listing_elapsed_nanos` | `number \| null` | No | The time it took to retrieve a list of all the blobs in the container, in nanoseconds. |
+| `max_blob_size` | `number \| string \| null` | No | The limit on the size of a blob written during the test. |
+| `max_blob_size_bytes` | `number \| null` | No | The limit, in bytes, on the size of a blob written during the test. |
+| `max_total_data_size` | `number \| string \| null` | No | The limit on the total size of all blob written during the test. |
+| `max_total_data_size_bytes` | `number \| null` | No | The limit, in bytes, on the total size of all blob written during the test. |
+| `rare_action_probability` | `number \| null` | No | The probability of performing rare actions during the test. |
+| `read_node_count` | `number \| null` | No | The limit on the number of nodes on which read operations were performed after writing each blob. |
+| `repository` | `string \| null` | No | The name of the repository that was the subject of the analysis. |
+| `seed` | `number \| null` | No | The seed for the pseudo-random number generator used to generate the operations used during the test. |
+| `summary` | `object \| null` | No | A collection of statistics that summarize the results of the test. |
+
+<AccordionGroup>
+<Accordion title="coordinating_node full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  blob?: {
+    name?: string | null,
+    overwritten?: boolean | null,
+    read_early?: boolean | null,
+    read_end?: number | null,
+    read_start?: number | null,
+    reads?: {
+      before_write_complete?: boolean | null,
+      elapsed?: string | string | string | null,
+      elapsed_nanos?: number | null,
+      first_byte_time?: string | string | string | null,
+      first_byte_time_nanos?: number | null,
+      found?: boolean | null,
+      node?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      throttled?: string | string | string | null,
+      throttled_nanos?: number | null
+    } | null,
+    size?: number | string | null,
+    size_bytes?: number | null
+  } | null,
+  overwrite_elapsed?: string | string | string | null,
+  overwrite_elapsed_nanos?: number | null,
+  write_elapsed?: string | string | string | null,
+  write_elapsed_nanos?: number | null,
+  write_throttled?: string | string | string | null,
+  write_throttled_nanos?: number | null,
+  writer_node?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  read?: {
+    count?: number | null,
+    max_wait?: string | string | string | null,
+    max_wait_nanos?: number | null,
+    total_elapsed?: string | string | string | null,
+    total_elapsed_nanos?: number | null,
+    total_size?: number | string | null,
+    total_size_bytes?: number | null,
+    total_throttled?: string | string | string | null,
+    total_throttled_nanos?: number | null,
+    total_wait?: string | string | string | null,
+    total_wait_nanos?: number | null
+  } | null,
+  write?: {
+    count?: number | null,
+    total_elapsed?: string | string | string | null,
+    total_elapsed_nanos?: number | null,
+    total_size?: number | string | null,
+    total_size_bytes?: number | null,
+    total_throttled?: string | string | string | null,
+    total_throttled_nanos?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`snapshot.restore`
+
+Restore a snapshot (POST /_snapshot/&#123;repository&#125;/&#123;snapshot&#125;/_restore).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.snapshot.restore({ repository: 'checkout-snapshots', snapshot: 'checkout-2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | — |
+| `snapshot` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for the master node. If the master node is not available before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `wait_for_completion` | `boolean` | No | If `true`, the request returns a response when the restore operation completes. The operation is complete when it finishes all attempts to recover primary shards for restored indices. This applies even if one or more of the recovery attempts fail. If `false`, the request returns a response when the restore operation initializes. |
+| `feature_states` | `string[]` | No | The feature states to restore. If `include_global_state` is `true`, the request restores all feature states in the snapshot by default. If `include_global_state` is `false`, the request restores no feature states by default. Note that specifying an empty array will result in the default behavior. To restore no feature states, regardless of the `include_global_state` value, specify an array containing only the value `none` (`["none"]`). |
+| `ignore_index_settings` | `string[]` | No | The index settings to not restore from the snapshot. You can't use this option to ignore `index.number_of_shards`. For data streams, this option applies only to restored backing indices. New backing indices are configured using the data stream's matching index template. |
+| `ignore_unavailable` | `boolean` | No | If `true`, the request ignores any index or data stream in indices that's missing from the snapshot. If `false`, the request returns an error for any missing index or data stream. |
+| `include_aliases` | `boolean` | No | If `true`, the request restores aliases for any restored data streams and indices. If `false`, the request doesn’t restore aliases. |
+| `include_global_state` | `boolean` | No | If `true`, restore the cluster state. The cluster state includes: * Persistent cluster settings * Index templates * Legacy index templates * Ingest pipelines * Index lifecycle management (ILM) policies * Stored scripts * For snapshots taken after 7.12.0, feature states If `include_global_state` is `true`, the restore operation merges the legacy index templates in your cluster with the templates contained in the snapshot, replacing any existing ones whose name matches one in the snapshot. It completely removes all persistent settings, non-legacy index templates, ingest pipelines, and ILM lifecycle policies that exist in your cluster and replaces them with the corresponding items from the snapshot. Use the `feature_states` parameter to configure how feature states are restored. If `include_global_state` is `true` and a snapshot was created without a global state then the restore request will fail. |
+| `index_settings` | `object` | No | Index settings to add or change in restored indices, including backing indices. You can't use this option to change `index.number_of_shards`. For data streams, this option applies only to restored backing indices. New backing indices are configured using the data stream's matching index template. |
+| `indices` | `string \| string[]` | No | A comma-separated list of indices and data streams to restore. It supports a multi-target syntax. The default behavior is all regular indices and regular data streams in the snapshot. You can't use this parameter to restore system indices or system data streams. Use `feature_states` instead. |
+| `partial` | `boolean` | No | If `false`, the entire restore operation will fail if one or more indices included in the snapshot do not have all primary shards available. If true, it allows restoring a partial snapshot of indices with unavailable shards. Only shards that were successfully included in the snapshot will be restored. All missing shards will be recreated as empty. |
+| `rename_pattern` | `string` | No | A rename pattern to apply to restored data streams and indices. Data streams and indices matching the rename pattern will be renamed according to `rename_replacement`. The rename pattern is applied as defined by the regular expression that supports referencing the original text, according to the `appendReplacement` logic. |
+| `rename_replacement` | `string` | No | The rename replacement string that is used with the `rename_pattern`. |
+
+<AccordionGroup>
+<Accordion title="index_settings full type">
+
+```text
+{
+  index?: {
+    index?: (recursive),
+    mode?: string,
+    routing_path?: string | string[],
+    soft_deletes?: {
+      enabled?: boolean,
+      retention_lease?: {
+        period: string | -1 | 0
+      }
+    },
+    sort?: {
+      field?: string | string[],
+      order?: asc | ASC | desc | DESC | (asc | ASC | desc | DESC)[],
+      mode?: min | MIN | max | MAX | (min | MIN | max | MAX)[],
+      missing?: _last | _first | (_last | _first)[]
+    },
+    number_of_shards?: number | string,
+    number_of_replicas?: number | string,
+    number_of_routing_shards?: number,
+    check_on_startup?: true | false | checksum,
+    codec?: string,
+    routing_partition_size?: number | string,
+    load_fixed_bitset_filters_eagerly?: boolean,
+    hidden?: boolean | string,
+    auto_expand_replicas?: string | string | null,
+    merge?: {
+      scheduler?: {
+        max_thread_count?: number | string,
+        max_merge_count?: number | string
+      }
+    },
+    search?: {
+      idle?: {
+        after?: string | -1 | 0
+      },
+      slowlog?: {
+        level?: string,
+        source?: number,
+        reformat?: boolean,
+        threshold?: {
+          query?: {
+            warn?: string | -1 | 0,
+            info?: string | -1 | 0,
+            debug?: string | -1 | 0,
+            trace?: string | -1 | 0
+          },
+          fetch?: {
+            warn?: string | -1 | 0,
+            info?: string | -1 | 0,
+            debug?: string | -1 | 0,
+            trace?: string | -1 | 0
+          }
+        }
+      }
+    },
+    refresh_interval?: string | -1 | 0,
+    max_result_window?: number | string,
+    max_inner_result_window?: number,
+    max_rescore_window?: number,
+    max_docvalue_fields_search?: number,
+    max_script_fields?: number,
+    max_ngram_diff?: number,
+    max_shingle_diff?: number,
+    blocks?: {
+      read_only?: boolean | string,
+      read_only_allow_delete?: boolean | string,
+      read?: boolean | string,
+      write?: boolean | string,
+      metadata?: boolean | string
+    },
+    max_refresh_listeners?: number,
+    analyze?: {
+      max_token_count?: number | string
+    },
+    highlight?: {
+      max_analyzed_offset?: number
+    },
+    max_terms_count?: number,
+    max_regex_length?: number,
+    routing?: {
+      allocation?: {
+        enable?: all | primaries | new_primaries | none,
+        include?: {
+          _tier_preference?: string,
+          _id?: string
+        },
+        require?: Record<string, string | string[]>,
+        initial_recovery?: {
+          _id?: string
+        },
+        disk?: {
+          threshold_enabled?: boolean | string
+        }
+      },
+      rebalance?: {
+        enable: all | primaries | replicas | none
+      }
+    },
+    unassigned?: {
+      node_left?: {
+        delayed_timeout?: string | -1 | 0
+      }
+    },
+    gc_deletes?: string | -1 | 0,
+    default_pipeline?: string,
+    final_pipeline?: string,
+    lifecycle?: {
+      name?: string,
+      indexing_complete?: boolean | string,
+      origination_date?: number,
+      parse_origination_date?: boolean,
+      step?: {
+        wait_time_threshold?: string | -1 | 0
+      },
+      rollover_alias?: string,
+      prefer_ilm?: boolean | string
+    },
+    provided_name?: string,
+    creation_date?: number | string,
+    creation_date_string?: string | number,
+    uuid?: string,
+    version?: {
+      created?: string,
+      created_string?: string
+    },
+    verified_before_close?: boolean | string,
+    format?: string | number,
+    max_slices_per_scroll?: number,
+    translog?: {
+      sync_interval?: string | -1 | 0,
+      durability?: request | REQUEST | async | ASYNC,
+      flush_threshold_size?: number | string,
+      retention?: {
+        size?: number | string,
+        age?: string | -1 | 0
+      }
+    },
+    query_string?: {
+      lenient: boolean | string
+    },
+    priority?: number | string,
+    top_metrics_max_size?: number,
+    analysis?: {
+      analyzer?: Record<string, {
+        type: custom,
+        char_filter?: string | string[],
+        filter?: string | string[],
+        position_increment_gap?: number,
+        position_offset_gap?: number,
+        tokenizer: string
+      } | {
+        type: fingerprint,
+        version?: string,
+        max_output_size?: number,
+        separator?: string,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: keyword,
+        version?: string
+      } | {
+        type: nori,
+        version?: string,
+        decompound_mode?: discard | none | mixed,
+        stoptags?: string[],
+        user_dictionary?: string
+      } | {
+        type: pattern,
+        version?: string,
+        flags?: string,
+        lowercase?: boolean,
+        pattern?: string,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: simple,
+        version?: string
+      } | {
+        type: standard,
+        max_token_length?: number,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: stop,
+        version?: string,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: whitespace,
+        version?: string
+      } | {
+        type: icu_analyzer,
+        method: nfc | nfkc | nfkc_cf,
+        mode: decompose | compose
+      } | {
+        type: polish
+      } | {
+        type: kuromoji,
+        user_dictionary_rules?: string[],
+        lenient?: boolean,
+        mode?: normal | search | extended,
+        user_dictionary?: string,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: smartcn
+      } | {
+        type: snowball,
+        version?: string,
+        language: Arabic | Armenian | Basque | Catalan | Danish | Dutch | English | Estonian | Finnish | French | German | German2 | Hungarian | Italian | Irish | Kp | Lithuanian | Lovins | Norwegian | Porter | Portuguese | Romanian | Russian | Serbian | Spanish | Swedish | Turkish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_case?: boolean
+      } | {
+        type: arabic,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: armenian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: basque,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: bengali,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: brazilian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: bulgarian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: catalan,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: chinese,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string
+      } | {
+        type: cjk,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: czech,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: danish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: dutch,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: english,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: estonian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: finnish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: french,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: galician,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: german,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: greek,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: hindi,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: hungarian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: indonesian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: irish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: italian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: latvian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: lithuanian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: norwegian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: persian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean
+      } | {
+        type: portuguese,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: romanian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: russian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: serbian,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: sorani,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: spanish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: swedish,
+        stopwords?: _arabic_ | _armenian_ | _basque_ | _bengali_ | _brazilian_ | _bulgarian_ | _catalan_ | _czech_ | _danish_ | _dutch_ | _english_ | _estonian_ | _finnish_ | _french_ | _galician_ | _german_ | _greek_ | _hindi_ | _hungarian_ | _indonesian_ | _irish_ | _italian_ | _latvian_ | _lithuanian_ | _norwegian_ | _persian_ | _portuguese_ | _romanian_ | _russian_ | _serbian_ | _sorani_ | _spanish_ | _swedish_ | _thai_ | _turkish_ | _none_ | string | string[],
+        stopwords_path?: string,
+        stopwords_case?: boolean,
+        stem_exclusion?: string[]
+      } | {
+        type: turkish,
+… 3,140 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `boolean \| null` | No | — |
+| `snapshot` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  indices?: string[] | null,
+  snapshot?: string | null,
+  shards?: {
+    failed?: number | null,
+    successful?: number | null,
+    total?: number | null,
+    failures?: {
+      index?: string | null,
+      node?: string | null,
+      reason?: {
+        type?: string | null,
+        reason?: string | string | null | null,
+        stack_trace?: string | null,
+        caused_by?: (recursive) | null,
+        root_cause?: (recursive)[] | null,
+        suppressed?: (recursive)[] | null
+      } | null,
+      shard?: number | null,
+      status?: string | null,
+      primary?: boolean | null
+    }[] | null,
+    skipped?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status
+
+`snapshot.status`
+
+Get the snapshot status.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.snapshot.status({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ignore_unavailable` | `boolean` | No | If `false`, the request returns an error for any snapshots that are unavailable. If `true`, the request ignores snapshots that are unavailable, such as those that are corrupted or temporarily cannot be returned. |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for the master node. If the master node is not available before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  include_global_state?: boolean | null,
+  indices?: Record<string, {
+    shards?: Record<string, {
+      stage?: string | null,
+      stats?: {
+        incremental?: {
+          file_count?: number | null,
+          size_in_bytes?: number | null
+        } | null,
+        total?: {
+          file_count?: number | null,
+          size_in_bytes?: number | null
+        } | null,
+        start_time_in_millis?: number | null,
+        time?: string | string | string | null,
+        time_in_millis?: number | null
+      } | null
+    }> | null,
+    shards_stats?: {
+      done?: number | null,
+      failed?: number | null,
+      finalizing?: number | null,
+      initializing?: number | null,
+      started?: number | null,
+      total?: number | null
+    } | null,
+    stats?: {
+      incremental?: {
+        file_count?: number | null,
+        size_in_bytes?: number | null
+      } | null,
+      start_time_in_millis?: number | null,
+      time?: string | string | string | null,
+      time_in_millis?: number | null,
+      total?: {
+        file_count?: number | null,
+        size_in_bytes?: number | null
+      } | null
+    } | null
+  }> | null,
+  repository?: string | null,
+  shards_stats?: {
+    done?: number | null,
+    failed?: number | null,
+    finalizing?: number | null,
+    initializing?: number | null,
+    started?: number | null,
+    total?: number | null
+  } | null,
+  snapshot?: string | null,
+  state?: string | null,
+  stats?: {
+    incremental?: {
+      file_count?: number | null,
+      size_in_bytes?: number | null
+    } | null,
+    start_time_in_millis?: number | null,
+    time?: string | string | string | null,
+    time_in_millis?: number | null,
+    total?: {
+      file_count?: number | null,
+      size_in_bytes?: number | null
+    } | null
+  } | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyRepository
+
+`snapshot.verifyRepository`
+
+Verify a snapshot repository.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.snapshot.verifyRepository({ repository: 'checkout-snapshots' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for the master node. If the master node is not available before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response from all relevant nodes in the cluster after updating the cluster metadata. If no response is received before the timeout expires, the cluster metadata update still applies but the response will indicate that it was not completely acknowledged. To indicate that the request should never timeout, set it to `-1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object \| null` | No | Information about the nodes connected to the snapshot repository. The key is the ID of the node. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+Record<string, {
+  name?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

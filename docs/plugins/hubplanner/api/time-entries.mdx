@@ -1,0 +1,337 @@
+---
+title: "Hub Planner API: Time Entries"
+sidebarTitle: "Time Entries"
+description: "Hub Planner API reference for Time Entries: 7 `hubplanner.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hub Planner API reference](/plugins/hubplanner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeEntries.create`
+
+Log new time entry on a project for a resource
+
+**Risk:** `write`
+
+```ts
+await corsair.hubplanner.api.timeEntries.create({
+	resource: '5ba09b645ff58f149a2c2222',
+	project: '5ba09b645ff58f149a2cf521',
+	date: '2026-11-20',
+	minutes: 480,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `date` | `string` | Yes | — |
+| `minutes` | `number` | Yes | — |
+| `note` | `string` | No | — |
+
+Requires `resource`, `project`, `date` (YYYY-MM-DD), and `minutes`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `projectName` | `string \| null` | No | — |
+| `projectType` | `string \| null` | No | — |
+| `projectStatus` | `string \| null` | No | — |
+| `date` | `string` | Yes | — |
+| `minutes` | `number` | Yes | — |
+| `note` | `string \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `updatedDate` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `locked` | `boolean \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `categoryTemplateId` | `string \| null` | No | — |
+| `categoryName` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`timeEntries.delete`
+
+Delete a timesheet entry by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubplanner.api.timeEntries.delete({ timeEntryId: '5ae1d7a2d61e560c4916aaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeEntryId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deleteBulk
+
+`timeEntries.deleteBulk`
+
+Delete multiple timesheet entries by their IDs
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubplanner.api.timeEntries.deleteBulk({
+	ids: ['5ae1d7a2d61e560c4916aaaa'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`timeEntries.get`
+
+Get timesheet entry details by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.hubplanner.api.timeEntries.get({ timeEntryId: '5ae1d7a2d61e560c4916aaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeEntryId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `projectName` | `string \| null` | No | — |
+| `projectType` | `string \| null` | No | — |
+| `projectStatus` | `string \| null` | No | — |
+| `date` | `string` | Yes | — |
+| `minutes` | `number` | Yes | — |
+| `note` | `string \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `updatedDate` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `locked` | `boolean \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `categoryTemplateId` | `string \| null` | No | — |
+| `categoryName` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`timeEntries.list`
+
+List recorded timesheet entries with pagination and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.hubplanner.api.timeEntries.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `project` | `string` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  resource: string,
+  project: string,
+  projectName?: string | null,
+  projectType?: string | null,
+  projectStatus?: string | null,
+  date: string,
+  minutes: number,
+  note?: string | null,
+  createdDate?: string | null,
+  updatedDate?: string | null,
+  metadata?: string | null,
+  status?: string | null,
+  locked?: boolean | null,
+  creator?: string | null,
+  categoryTemplateId?: string | null,
+  categoryName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`timeEntries.search`
+
+Search time entries matching date ranges and resource/project filters
+
+**Risk:** `read`
+
+```ts
+await corsair.hubplanner.api.timeEntries.search({
+	query: { resource: '5ba09b645ff58f149a2c2222' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `Record<string, any>` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id: string,
+  resource: string,
+  project: string,
+  projectName?: string | null,
+  projectType?: string | null,
+  projectStatus?: string | null,
+  date: string,
+  minutes: number,
+  note?: string | null,
+  createdDate?: string | null,
+  updatedDate?: string | null,
+  metadata?: string | null,
+  status?: string | null,
+  locked?: boolean | null,
+  creator?: string | null,
+  categoryTemplateId?: string | null,
+  categoryName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timeEntries.update`
+
+Update an existing timesheet entry
+
+**Risk:** `write`
+
+```ts
+await corsair.hubplanner.api.timeEntries.update({
+	timeEntryId: '5ae1d7a2d61e560c4916aaaa',
+	resource: '5ba09b645ff58f149a2c2222',
+	project: '5ba09b645ff58f149a2cf521',
+	date: '2026-11-20',
+	minutes: 360,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeEntryId` | `string` | Yes | — |
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `date` | `string` | Yes | — |
+| `minutes` | `number` | Yes | — |
+| `note` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `resource` | `string` | Yes | — |
+| `project` | `string` | Yes | — |
+| `projectName` | `string \| null` | No | — |
+| `projectType` | `string \| null` | No | — |
+| `projectStatus` | `string \| null` | No | — |
+| `date` | `string` | Yes | — |
+| `minutes` | `number` | Yes | — |
+| `note` | `string \| null` | No | — |
+| `createdDate` | `string \| null` | No | — |
+| `updatedDate` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `locked` | `boolean \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `categoryTemplateId` | `string \| null` | No | — |
+| `categoryName` | `string \| null` | No | — |
+
+
+
+---
+

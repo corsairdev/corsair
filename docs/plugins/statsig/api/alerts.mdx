@@ -1,0 +1,800 @@
+---
+title: "Statsig API: Alerts"
+sidebarTitle: "Alerts"
+description: "Statsig API reference for Alerts: 9 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alerts.create`
+
+Create Topline Alert.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.alerts.create({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the alert (4-100 characters) |
+| `message` | `string` | No | Alert message shown when the alert fires |
+| `teamID` | `string` | No | ID of the team that owns this alert |
+| `formula` | `string` | No | Formula expression combining the alert metrics |
+| `definitionMetricsJson` | `string[]` | No | JSON-encoded metric definitions evaluated by the alert. Each entry is a stringified ToplineAlertMExDefinitionOrUnresolved. |
+| `groupBys` | `object[]` | No | Properties to group the alert metrics by |
+| `tags` | `object[]` | No | Tags to attach to the alert on creation |
+
+<AccordionGroup>
+<Accordion title="groupBys full type">
+
+```text
+{
+  column: string,
+  key: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alertType?: string | null,
+  metrics?: {
+  } | null,
+  metricGroupBys?: {
+  } | null,
+  formula?: string | null,
+  message?: string | null,
+  creatorID?: string | null,
+  companyID?: string | null,
+  priority?: string | null,
+  alertThreshold?: number | null,
+  warningThreshold?: number | null,
+  windowMs?: number | null,
+  evaluationDelayMs?: number | null | null,
+  condition?: string | null,
+  renotificationConditions?: string[] | null,
+  renotificationWindowMs?: number | null,
+  renotificationMessage?: string | null,
+  team?: string | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  tags?: string[] | null,
+  subscribers?: {
+    type?: string | null,
+    id?: string | null
+  }[] | null,
+  status?: string | null | null,
+  lastTriggeredTime?: number | null | null,
+  activeMuteSchedules?: {
+    start?: number | null,
+    end?: number | null,
+    groupBys?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`alerts.delete`
+
+Delete Topline Alert.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.alerts.delete({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## events.get
+
+`alerts.events.get`
+
+Read Topline Alert Event.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.alerts.events.get({ id: 'checkout_redesign', eventId: 'checkout_completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `eventId` | `string` | Yes | alert event id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  eventType?: string | null,
+  title?: string | null,
+  message?: string | null,
+  reason?: string | null,
+  createdTime?: number | null,
+  evaluationWindowStartTimestamp?: number | null,
+  evaluationWindowEndTimestamp?: number | null,
+  multiAlertGroupBys?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events.list
+
+`alerts.events.list`
+
+List Topline Alert Events.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.alerts.events.list({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  eventType?: string | null,
+  title?: string | null,
+  message?: string | null,
+  reason?: string | null,
+  createdTime?: number | null,
+  evaluationWindowStartTimestamp?: number | null,
+  evaluationWindowEndTimestamp?: number | null,
+  multiAlertGroupBys?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`alerts.get`
+
+Read Topline Alert (GET /console/v1/alerts/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.alerts.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alertType?: string | null,
+  metrics?: {
+  } | null,
+  metricGroupBys?: {
+  } | null,
+  formula?: string | null,
+  message?: string | null,
+  creatorID?: string | null,
+  companyID?: string | null,
+  priority?: string | null,
+  alertThreshold?: number | null,
+  warningThreshold?: number | null,
+  windowMs?: number | null,
+  evaluationDelayMs?: number | null | null,
+  condition?: string | null,
+  renotificationConditions?: string[] | null,
+  renotificationWindowMs?: number | null,
+  renotificationMessage?: string | null,
+  team?: string | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  tags?: string[] | null,
+  subscribers?: {
+    type?: string | null,
+    id?: string | null
+  }[] | null,
+  status?: string | null | null,
+  lastTriggeredTime?: number | null | null,
+  activeMuteSchedules?: {
+    start?: number | null,
+    end?: number | null,
+    groupBys?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alerts.list`
+
+List Topline Alerts (GET /console/v1/alerts).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.alerts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alertType?: string | null,
+  metrics?: {
+  } | null,
+  metricGroupBys?: {
+  } | null,
+  formula?: string | null,
+  message?: string | null,
+  creatorID?: string | null,
+  companyID?: string | null,
+  priority?: string | null,
+  alertThreshold?: number | null,
+  warningThreshold?: number | null,
+  windowMs?: number | null,
+  evaluationDelayMs?: number | null | null,
+  condition?: string | null,
+  renotificationConditions?: string[] | null,
+  renotificationWindowMs?: number | null,
+  renotificationMessage?: string | null,
+  team?: string | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  tags?: string[] | null,
+  subscribers?: {
+    type?: string | null,
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mute.create
+
+`alerts.mute.create`
+
+Mute Topline Alert (POST /console/v1/alerts/&#123;id&#125;/mute).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.alerts.mute.create({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `indefinite` | `boolean` | No | Mute the alert indefinitely until manually unmuted |
+| `durationSeconds` | `number` | No | Mute duration in whole seconds |
+| `groupBys` | `object[]` | No | Mute only alert evaluations matching these group-by values. Omit to mute the entire alert. |
+| `currentSchedule` | `object \| null` | No | Existing mute schedule to replace. Omit to update a mute that matches groupBys; use GET /alerts/:id activeMuteSchedules to discover values. |
+
+<AccordionGroup>
+<Accordion title="groupBys full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="currentSchedule full type">
+
+```text
+{
+  start: number,
+  end: number,
+  groupBys: {
+    key: string,
+    value: string
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alertType?: string | null,
+  metrics?: {
+  } | null,
+  metricGroupBys?: {
+  } | null,
+  formula?: string | null,
+  message?: string | null,
+  creatorID?: string | null,
+  companyID?: string | null,
+  priority?: string | null,
+  alertThreshold?: number | null,
+  warningThreshold?: number | null,
+  windowMs?: number | null,
+  evaluationDelayMs?: number | null | null,
+  condition?: string | null,
+  renotificationConditions?: string[] | null,
+  renotificationWindowMs?: number | null,
+  renotificationMessage?: string | null,
+  team?: string | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  tags?: string[] | null,
+  subscribers?: {
+    type?: string | null,
+    id?: string | null
+  }[] | null,
+  status?: string | null | null,
+  lastTriggeredTime?: number | null | null,
+  activeMuteSchedules?: {
+    start?: number | null,
+    end?: number | null,
+    groupBys?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unmute.create
+
+`alerts.unmute.create`
+
+Unmute Topline Alert.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.alerts.unmute.create({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `groupBys` | `object[]` | No | Unmute only alert evaluations matching these group-by values. Omit to unmute the entire alert. |
+| `currentSchedule` | `object \| null` | No | Existing mute schedule to clear. Omit to clear a mute that matches groupBys; use GET /alerts/:id activeMuteSchedules to discover values. |
+
+<AccordionGroup>
+<Accordion title="groupBys full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="currentSchedule full type">
+
+```text
+{
+  start: number,
+  end: number,
+  groupBys: {
+    key: string,
+    value: string
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alertType?: string | null,
+  metrics?: {
+  } | null,
+  metricGroupBys?: {
+  } | null,
+  formula?: string | null,
+  message?: string | null,
+  creatorID?: string | null,
+  companyID?: string | null,
+  priority?: string | null,
+  alertThreshold?: number | null,
+  warningThreshold?: number | null,
+  windowMs?: number | null,
+  evaluationDelayMs?: number | null | null,
+  condition?: string | null,
+  renotificationConditions?: string[] | null,
+  renotificationWindowMs?: number | null,
+  renotificationMessage?: string | null,
+  team?: string | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  tags?: string[] | null,
+  subscribers?: {
+    type?: string | null,
+    id?: string | null
+  }[] | null,
+  status?: string | null | null,
+  lastTriggeredTime?: number | null | null,
+  activeMuteSchedules?: {
+    start?: number | null,
+    end?: number | null,
+    groupBys?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`alerts.update`
+
+Update Topline Alert.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.alerts.update({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `name` | `string` | No | Name of the alert (4-100 characters) |
+| `message` | `string` | No | Alert message shown when the alert fires |
+| `alertThreshold` | `number` | No | Threshold value that triggers the alert |
+| `warningThreshold` | `number \| null` | No | Optional warning threshold value. Pass null to clear. |
+| `formula` | `string \| null` | No | Formula expression. Pass null to clear. |
+| `windowMs` | `number` | No | How far back and how frequently a metric should be checked, in milliseconds. Must be between 60_000 and 30 days. |
+| `condition` | `greater \| greater_or_equal \| less \| less_or_equal \| equal \| not_equal` | No | Condition under which a metric change triggers an alert |
+| `priority` | `P1 \| P2 \| P3 \| P4` | No | Alert priority |
+| `renotificationConditions` | `(raise \| warn \| no-data)[] \| null` | No | Conditions under which a re-notification is sent. Pass null to clear. |
+| `renotificationWindowMs` | `number` | No | How long to wait before re-notifying, in ms |
+| `evaluationDelayMs` | `number` | No | Delay before evaluating metrics, in milliseconds. Pass 0 to clear. |
+| `renotificationMessage` | `string` | No | Re-notification message |
+| `teamID` | `string \| null` | No | ID of the team that owns this alert. Pass null to clear. |
+| `owner` | `object \| null` | No | Schema for owner data including ID, type, name. |
+| `definitionMetricsJson` | `string[]` | No | JSON-encoded metric definitions evaluated by the alert. Each entry is a stringified ToplineAlertMExDefinitionOrUnresolved. When omitted, existing definitions are preserved. Pass an empty array to clear all metrics. |
+| `groupBys` | `object[]` | No | Properties to group the alert metrics by. When omitted, existing group-bys are preserved. Pass an empty array to clear all group-bys. |
+| `tags` | `string[]` | No | Tags to attach to the alert. When omitted, existing tags are preserved. Pass an empty array to clear all tags. |
+| `subscribers` | `object[]` | No | Replace typed subscribersV2 targets (Slack/PagerDuty). When omitted, existing typed subscribers are preserved. Pass an empty array to clear. Does not modify the legacy member-subscriber edge. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  ownerID?: string,
+  ownerType?: string,
+  ownerName?: string,
+  ownerEmail?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="groupBys full type">
+
+```text
+{
+  column: string,
+  key: string
+}[]
+```
+</Accordion>
+
+<Accordion title="subscribers full type">
+
+```text
+{
+  type: user | slackChannel | pagerDutyOncall | pagerDutyService,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alertType?: string | null,
+  metrics?: {
+  } | null,
+  metricGroupBys?: {
+  } | null,
+  formula?: string | null,
+  message?: string | null,
+  creatorID?: string | null,
+  companyID?: string | null,
+  priority?: string | null,
+  alertThreshold?: number | null,
+  warningThreshold?: number | null,
+  windowMs?: number | null,
+  evaluationDelayMs?: number | null | null,
+  condition?: string | null,
+  renotificationConditions?: string[] | null,
+  renotificationWindowMs?: number | null,
+  renotificationMessage?: string | null,
+  team?: string | null | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  tags?: string[] | null,
+  subscribers?: {
+    type?: string | null,
+    id?: string | null
+  }[] | null,
+  status?: string | null | null,
+  lastTriggeredTime?: number | null | null,
+  activeMuteSchedules?: {
+    start?: number | null,
+    end?: number | null,
+    groupBys?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

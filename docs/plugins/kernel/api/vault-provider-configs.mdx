@@ -1,0 +1,335 @@
+---
+title: "Kernel API: Vault Provider Configs"
+sidebarTitle: "Vault Provider Configs"
+description: "Kernel API reference for Vault Provider Configs: 5 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vaultProviderConfigs.create`
+
+Register a vault provider configuration (card or payment provider settings shared by the org's projects).
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.vaultProviderConfigs.create({
+	name: 'my-name',
+	provider: 'link',
+	credentials: { client_id: 'example', client_secret: 'example' },
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+}& (
+  {
+    credentials: {
+      client_id: string,
+      client_secret: string,
+      publishable_key?: string
+    },
+    name: string,
+    provider: link
+  } | {
+    credentials: {
+      client_id: string,
+      client_secret: string
+    },
+    name: string,
+    provider: agentcard
+  } | {
+    credentials: {
+      client_id: string,
+      client_secret: string,
+      environment: sandbox | live,
+      vault_id: string
+    },
+    name: string,
+    provider: vgs
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  client_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  publishable_key?: string | null,
+  updated_at?: string | null
+} | {
+  client_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  test_mode?: boolean | null,
+  updated_at?: string | null
+} | {
+  client_id?: string | null,
+  created_at?: string | null,
+  environment?: string | null,
+  id?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  updated_at?: string | null,
+  vault_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`vaultProviderConfigs.delete`
+
+Delete an unused vault provider configuration. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kernel.api.vaultProviderConfigs.delete({ id_or_name: 'my-provider-config' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Provider configuration ID or name in the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Kernel accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`vaultProviderConfigs.get`
+
+Get a vault provider configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.vaultProviderConfigs.get({ id_or_name: 'my-provider-config' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Provider configuration ID or name in the organization. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  client_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  publishable_key?: string | null,
+  updated_at?: string | null
+} | {
+  client_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  test_mode?: boolean | null,
+  updated_at?: string | null
+} | {
+  client_id?: string | null,
+  created_at?: string | null,
+  environment?: string | null,
+  id?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  updated_at?: string | null,
+  vault_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`vaultProviderConfigs.list`
+
+List vault provider configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.vaultProviderConfigs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    client_id?: string | null,
+    created_at?: string | null,
+    id?: string | null,
+    name?: string | null,
+    provider?: string | null,
+    publishable_key?: string | null,
+    updated_at?: string | null
+  } | {
+    client_id?: string | null,
+    created_at?: string | null,
+    id?: string | null,
+    name?: string | null,
+    provider?: string | null,
+    test_mode?: boolean | null,
+    updated_at?: string | null
+  } | {
+    client_id?: string | null,
+    created_at?: string | null,
+    environment?: string | null,
+    id?: string | null,
+    name?: string | null,
+    provider?: string | null,
+    updated_at?: string | null,
+    vault_id?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`vaultProviderConfigs.update`
+
+Update a vault provider configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.vaultProviderConfigs.update({ id_or_name: 'my-provider-config' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_name` | `string` | Yes | Provider configuration ID or name in the organization. |
+| `credentials` | `object` | No | Fields to update. Omitted credentials are left unchanged. A rejected update leaves existing credentials unchanged. |
+| `name` | `string` | No | Unique within the organization. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  client_secret?: string,
+  publishable_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  client_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  publishable_key?: string | null,
+  updated_at?: string | null
+} | {
+  client_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  test_mode?: boolean | null,
+  updated_at?: string | null
+} | {
+  client_id?: string | null,
+  created_at?: string | null,
+  environment?: string | null,
+  id?: string | null,
+  name?: string | null,
+  provider?: string | null,
+  updated_at?: string | null,
+  vault_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

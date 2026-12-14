@@ -1,0 +1,250 @@
+---
+title: "Gusto API: Benefits"
+sidebarTitle: "Benefits"
+description: "Gusto API reference for Benefits: 3 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`benefits.get`
+
+Returns a benefit supported by Gusto. The benefit object in Gusto contains high level information about a particular benefit type and its tax considerations. When companies choose to offer a benefit, they are creating a Company Benefit object associated with a particular benefit. Gusto scope: benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.benefits.get({ benefit_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `benefit_id` | `string` | Yes | The benefit type in Gusto. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `benefit_type` | `number \| null` | No | The benefit type in Gusto. |
+| `name` | `string \| null` | No | The name of the benefit. |
+| `description` | `string \| null` | No | The description of the benefit. |
+| `pretax` | `boolean \| null` | No | Whether the benefit is deducted before tax calculations, thus reducing one’s taxable income |
+| `posttax` | `boolean \| null` | No | Whether the benefit is deducted after tax calculations. |
+| `imputed` | `boolean \| null` | No | Whether the benefit is considered imputed income. |
+| `healthcare` | `boolean \| null` | No | Whether the benefit is healthcare related. |
+| `retirement` | `boolean \| null` | No | Whether the benefit is associated with retirement planning. |
+| `yearly_limit` | `boolean \| null` | No | Whether the benefit has a government mandated yearly limit. If the benefit has a government mandated yearly limit, employees cannot be added to more than one benefit of this type. |
+| `category` | `string \| null` | No | Category where the benefit belongs to. |
+| `writable_by_application` | `boolean \| null` | No | Whether this benefit can be written (created, updated, or destroyed). Returns true if the benefit type is permitted for the application, false otherwise. |
+
+
+
+---
+
+## getRequirements
+
+`benefits.getRequirements`
+
+Returns the field requirements for a given benefit type. Gusto scope: benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.benefits.getRequirements({ benefit_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `benefit_id` | `string` | Yes | The benefit type in Gusto. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_deduction` | `object \| null` | No | The amount to be deducted, per pay period, from the employee's pay. |
+| `contribution` | `object \| null` | No | An object representing the type and value of the company contribution. |
+| `deduct_as_percentage` | `object \| null` | No | Whether the employee deduction amount should be treated as a percentage to be deducted from each payroll. |
+| `catch_up` | `object \| null` | No | Whether the employee should use a benefit’s 'catch up' rate. Only Roth 401k and 401k benefits use this value for employees over 50. |
+| `limit_option` | `object \| null` | No | Some benefits require additional information to determine their limit. For example, for an HSA benefit, the limit option should be either 'Family' or 'Individual'. For a Dependent Care FSA benefit, the limit option should be either 'Joint Filing or Single' or 'Married and Filing Separately'. |
+| `company_contribution_annual_maximum` | `object \| null` | No | The maximum company contribution amount per year. A null value signifies no limit. |
+| `coverage_salary_multiplier` | `object \| null` | No | The coverage amount as a multiple of the employee's salary. Only applicable for Group Term Life benefits. Note: cannot be set if coverage amount is also set. |
+| `coverage_amount` | `object \| null` | No | The amount that the employee is insured for. Note: company contribution cannot be present if coverage amount is set. |
+
+<AccordionGroup>
+<Accordion title="employee_deduction full type">
+
+```text
+{
+  required?: boolean | null,
+  editable?: boolean | null,
+  default_value?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null,
+  choices?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contribution full type">
+
+```text
+{
+  required?: boolean | null,
+  editable?: boolean | null,
+  default_value?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null,
+  choices?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deduct_as_percentage full type">
+
+```text
+{
+  required?: boolean | null,
+  editable?: boolean | null,
+  default_value?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null,
+  choices?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="catch_up full type">
+
+```text
+{
+  required?: boolean | null,
+  editable?: boolean | null,
+  default_value?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null,
+  choices?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limit_option full type">
+
+```text
+{
+  required?: boolean | null,
+  editable?: boolean | null,
+  default_value?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null,
+  choices?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company_contribution_annual_maximum full type">
+
+```text
+{
+  required?: boolean | null,
+  editable?: boolean | null,
+  default_value?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null,
+  choices?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coverage_salary_multiplier full type">
+
+```text
+{
+  required?: boolean | null,
+  editable?: boolean | null,
+  default_value?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null,
+  choices?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coverage_amount full type">
+
+```text
+{
+  required?: boolean | null,
+  editable?: boolean | null,
+  default_value?: {
+    value?: string | null,
+    type?: string | null
+  } | null | null,
+  choices?: string[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`benefits.list`
+
+Returns all benefits supported by Gusto. The benefit object in Gusto contains high level information about a particular benefit type and its tax considerations. When companies choose to offer a benefit, they are creating a Company Benefit object associated with a particular benefit. Gusto scope: benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.benefits.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  benefit_type?: number | null,
+  name?: string | null,
+  description?: string | null,
+  pretax?: boolean | null,
+  posttax?: boolean | null,
+  imputed?: boolean | null,
+  healthcare?: boolean | null,
+  retirement?: boolean | null,
+  yearly_limit?: boolean | null,
+  category?: string | null,
+  writable_by_application?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

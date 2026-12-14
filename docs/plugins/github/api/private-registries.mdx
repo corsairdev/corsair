@@ -1,0 +1,318 @@
+---
+title: "GitHub API: Private Registries"
+sidebarTitle: "Private Registries"
+description: "GitHub API reference for Private Registries: 6 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrgPrivateRegistry
+
+`privateRegistries.createOrgPrivateRegistry`
+
+Create a private registry for an organization. Creates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." GitHub App permission: organization_private_registries (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.privateRegistries.createOrgPrivateRegistry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `registry_type` | `maven_repository \| nuget_feed \| goproxy_server \| npm_registry \| rubygems_server \| cargo_registry \| composer_repository \| docker_registry \| git_source \| helm_registry \| hex_organization \| hex_repository \| pub_repository \| python_index \| terraform_registry` | Yes | The registry type. |
+| `url` | `string` | Yes | The URL of the private registry. |
+| `username` | `string \| null` | No | The username to use when authenticating with the private registry. This field should be omitted if the private registry does not require a username for authentication. |
+| `replaces_base` | `boolean` | No | Whether this private registry should replace the base registry (e.g., npmjs.org for npm, rubygems.org for rubygems). When set to `true`, Dependabot will only use this registry and will not fall back to the public registry. When set to `false` (default), Dependabot will use this registry for scoped packages but may fall back to the public registry for other packages. |
+| `encrypted_value` | `string` | No | The value for your secret, encrypted with [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages) using the public key retrieved from the [Get private registries public key for an organization](https://docs.github.com/rest/private-registries/organization-configurations#get-private-registries-public-key-for-an-organization) endpoint. Required when `auth_type` is `token` or `username_password`. Should be omitted for OIDC auth types. |
+| `key_id` | `string` | No | The ID of the key you used to encrypt the secret. Required when `auth_type` is `token` or `username_password`. Should be omitted for OIDC auth types. |
+| `visibility` | `all \| private \| selected` | Yes | Which type of organization repositories have access to the private registry. `selected` means only the repositories specified by `selected_repository_ids` can access the private registry. |
+| `selected_repository_ids` | `number[]` | No | An array of repository IDs that can access the organization private registry. You can only provide a list of repository IDs when `visibility` is set to `selected`. You can manage the list of selected repositories using the [Update a private registry for an organization](https://docs.github.com/rest/private-registries/organization-configurations#update-a-private-registry-for-an-organization) endpoint. This field should be omitted if `visibility` is set to `all` or `private`. |
+| `auth_type` | `token \| username_password \| oidc_azure \| oidc_aws \| oidc_jfrog \| oidc_cloudsmith \| oidc_gcp \| anonymous` | No | The authentication type for the private registry. Defaults to `token` if not specified. Use `oidc_azure`, `oidc_aws`, `oidc_jfrog`, `oidc_cloudsmith`, or `oidc_gcp` for OIDC authentication. Use `anonymous` for registries that do not require authentication; `username`, `encrypted_value`, and `key_id` must be omitted. |
+| `tenant_id` | `string` | No | The tenant ID of the Azure AD application. Required when `auth_type` is `oidc_azure`. |
+| `client_id` | `string` | No | The client ID of the Azure AD application. Required when `auth_type` is `oidc_azure`. |
+| `aws_region` | `string` | No | The AWS region. Required when `auth_type` is `oidc_aws`. |
+| `account_id` | `string` | No | The AWS account ID. Required when `auth_type` is `oidc_aws`. |
+| `role_name` | `string` | No | The AWS IAM role name. Required when `auth_type` is `oidc_aws`. |
+| `domain` | `string` | No | The CodeArtifact domain. Required when `auth_type` is `oidc_aws`. |
+| `domain_owner` | `string` | No | The CodeArtifact domain owner (AWS account ID). Required when `auth_type` is `oidc_aws`. |
+| `jfrog_oidc_provider_name` | `string` | No | The JFrog OIDC provider name. Required when `auth_type` is `oidc_jfrog`. |
+| `audience` | `string` | No | The OIDC audience. Optional for `oidc_aws`, `oidc_jfrog`, and `oidc_gcp`, and required for `oidc_cloudsmith` auth types. |
+| `identity_mapping_name` | `string` | No | The JFrog identity mapping name. Optional for `oidc_jfrog` auth type. |
+| `namespace` | `string` | No | The Cloudsmith organization namespace. Required when `auth_type` is `oidc_cloudsmith`. |
+| `service_slug` | `string` | No | The Cloudsmith service account slug. Required when `auth_type` is `oidc_cloudsmith`. |
+| `api_host` | `string` | No | The Cloudsmith API host. Optional for `oidc_cloudsmith` auth type. If omitted, `api.cloudsmith.io` is used by default. |
+| `workload_identity_provider` | `string` | No | The full resource name of the GCP Workload Identity Provider (e.g. `projects//locations/global/workloadIdentityPools//providers/`). Required when `auth_type` is `oidc_gcp`. |
+| `service_account` | `string` | No | The GCP service account email to impersonate. Optional for `oidc_gcp` auth type. If omitted, the federated token is used directly (direct WIF). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the private registry configuration. |
+| `registry_type` | `maven_repository \| nuget_feed \| goproxy_server \| npm_registry \| rubygems_server \| cargo_registry \| composer_repository \| docker_registry \| git_source \| helm_registry \| hex_organization \| hex_repository \| pub_repository \| python_index \| terraform_registry \| string \| null` | No | The registry type. |
+| `auth_type` | `token \| username_password \| oidc_azure \| oidc_aws \| oidc_jfrog \| oidc_cloudsmith \| oidc_gcp \| anonymous \| string \| null` | No | The authentication type for the private registry. |
+| `url` | `string \| null` | No | The URL of the private registry. |
+| `username` | `string \| null` | No | The username to use when authenticating with the private registry. |
+| `replaces_base` | `boolean \| null` | No | Whether this private registry replaces the base registry (e.g., npmjs.org for npm, rubygems.org for rubygems). When `true`, Dependabot will only use this registry and will not fall back to the public registry. When `false` (default), Dependabot will use this registry for scoped packages but may fall back to the public registry for other packages. |
+| `visibility` | `all \| private \| selected \| string \| null` | No | Which type of organization repositories have access to the private registry. `selected` means only the repositories specified by `selected_repository_ids` can access the private registry. |
+| `selected_repository_ids` | `(number \| null)[] \| null` | No | An array of repository IDs that can access the organization private registry when `visibility` is set to `selected`. |
+| `tenant_id` | `string \| null` | No | The tenant ID of the Azure AD application. |
+| `client_id` | `string \| null` | No | The client ID of the Azure AD application. |
+| `aws_region` | `string \| null` | No | The AWS region. |
+| `account_id` | `string \| null` | No | The AWS account ID. |
+| `role_name` | `string \| null` | No | The AWS IAM role name. |
+| `domain` | `string \| null` | No | The CodeArtifact domain. |
+| `domain_owner` | `string \| null` | No | The CodeArtifact domain owner. |
+| `jfrog_oidc_provider_name` | `string \| null` | No | The JFrog OIDC provider name. |
+| `audience` | `string \| null` | No | The OIDC audience. |
+| `identity_mapping_name` | `string \| null` | No | The JFrog identity mapping name. |
+| `namespace` | `string \| null` | No | The Cloudsmith organization namespace. |
+| `service_slug` | `string \| null` | No | The Cloudsmith service account slug. |
+| `api_host` | `string \| null` | No | The Cloudsmith API host. |
+| `workload_identity_provider` | `string \| null` | No | The full resource name of the GCP Workload Identity Provider (e.g. `projects//locations/global/workloadIdentityPools//providers/`). |
+| `service_account` | `string \| null` | No | The GCP service account email to impersonate. If omitted, the federated token is used directly (direct WIF). |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteOrgPrivateRegistry
+
+`privateRegistries.deleteOrgPrivateRegistry`
+
+Delete a private registry for an organization. Delete a private registry configuration at the organization-level. GitHub App permission: organization_private_registries (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.privateRegistries.deleteOrgPrivateRegistry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getOrgPrivateRegistry
+
+`privateRegistries.getOrgPrivateRegistry`
+
+Get a private registry for an organization. Get the configuration of a single private registry defined for an organization, omitting its encrypted value. GitHub App permission: organization_private_registries (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.privateRegistries.getOrgPrivateRegistry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the private registry configuration. |
+| `registry_type` | `maven_repository \| nuget_feed \| goproxy_server \| npm_registry \| rubygems_server \| cargo_registry \| composer_repository \| docker_registry \| git_source \| helm_registry \| hex_organization \| hex_repository \| pub_repository \| python_index \| terraform_registry \| string \| null` | No | The registry type. |
+| `auth_type` | `token \| username_password \| oidc_azure \| oidc_aws \| oidc_jfrog \| oidc_cloudsmith \| oidc_gcp \| anonymous \| string \| null` | No | The authentication type for the private registry. |
+| `url` | `string \| null` | No | The URL of the private registry. |
+| `username` | `string \| null \| null` | No | The username to use when authenticating with the private registry. |
+| `replaces_base` | `boolean \| null` | No | Whether this private registry replaces the base registry (e.g., npmjs.org for npm, rubygems.org for rubygems). When `true`, Dependabot will only use this registry and will not fall back to the public registry. When `false` (default), Dependabot will use this registry for scoped packages but may fall back to the public registry for other packages. |
+| `visibility` | `all \| private \| selected \| string \| null` | No | Which type of organization repositories have access to the private registry. |
+| `tenant_id` | `string \| null` | No | The tenant ID of the Azure AD application. |
+| `client_id` | `string \| null` | No | The client ID of the Azure AD application. |
+| `aws_region` | `string \| null` | No | The AWS region. |
+| `account_id` | `string \| null` | No | The AWS account ID. |
+| `role_name` | `string \| null` | No | The AWS IAM role name. |
+| `domain` | `string \| null` | No | The CodeArtifact domain. |
+| `domain_owner` | `string \| null` | No | The CodeArtifact domain owner. |
+| `jfrog_oidc_provider_name` | `string \| null` | No | The JFrog OIDC provider name. |
+| `audience` | `string \| null` | No | The OIDC audience. |
+| `identity_mapping_name` | `string \| null` | No | The JFrog identity mapping name. |
+| `namespace` | `string \| null` | No | The Cloudsmith organization namespace. |
+| `service_slug` | `string \| null` | No | The Cloudsmith service account slug. |
+| `api_host` | `string \| null` | No | The Cloudsmith API host. |
+| `workload_identity_provider` | `string \| null` | No | The full resource name of the GCP Workload Identity Provider (e.g. `projects//locations/global/workloadIdentityPools//providers/`). |
+| `service_account` | `string \| null` | No | The GCP service account email to impersonate. If omitted, the federated token is used directly (direct WIF). |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getOrgPublicKey
+
+`privateRegistries.getOrgPublicKey`
+
+Get private registries public key for an organization. Gets the org public key, which is needed to encrypt private registry secrets. You need to encrypt a secret before you can create or update secrets. GitHub App permission: organization_private_registries (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.privateRegistries.getOrgPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| null` | No | The identifier for the key. |
+| `key` | `string \| null` | No | The Base64 encoded public key. |
+
+
+
+---
+
+## listOrgPrivateRegistries
+
+`privateRegistries.listOrgPrivateRegistries`
+
+List private registries for an organization. Lists all private registry configurations available at the organization-level without revealing their encrypted values. GitHub App permission: organization_private_registries (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.privateRegistries.listOrgPrivateRegistries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `configurations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configurations full type">
+
+```text
+(
+  {
+    name?: string | null,
+    registry_type?: maven_repository | nuget_feed | goproxy_server | npm_registry | rubygems_server | cargo_registry | composer_repository | docker_registry | git_source | helm_registry | hex_organization | hex_repository | pub_repository | python_index | terraform_registry | string | null,
+    auth_type?: token | username_password | oidc_azure | oidc_aws | oidc_jfrog | oidc_cloudsmith | oidc_gcp | anonymous | string | null,
+    url?: string | null,
+    username?: string | null | null,
+    replaces_base?: boolean | null,
+    visibility?: all | private | selected | string | null,
+    tenant_id?: string | null,
+    client_id?: string | null,
+    aws_region?: string | null,
+    account_id?: string | null,
+    role_name?: string | null,
+    domain?: string | null,
+    domain_owner?: string | null,
+    jfrog_oidc_provider_name?: string | null,
+    audience?: string | null,
+    identity_mapping_name?: string | null,
+    namespace?: string | null,
+    service_slug?: string | null,
+    api_host?: string | null,
+    workload_identity_provider?: string | null,
+    service_account?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrgPrivateRegistry
+
+`privateRegistries.updateOrgPrivateRegistry`
+
+Update a private registry for an organization. Updates a private registry configuration with an encrypted value for an organization. Encrypt your secret using [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages). For more information, see "[Encrypting secrets for the REST API](https://docs.github.com/rest/guides/encrypting-secrets-for-the-rest-api)." GitHub App permission: organization_private_registries (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.privateRegistries.updateOrgPrivateRegistry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `registry_type` | `maven_repository \| nuget_feed \| goproxy_server \| npm_registry \| rubygems_server \| cargo_registry \| composer_repository \| docker_registry \| git_source \| helm_registry \| hex_organization \| hex_repository \| pub_repository \| python_index \| terraform_registry` | No | The registry type. |
+| `url` | `string` | No | The URL of the private registry. |
+| `username` | `string \| null` | No | The username to use when authenticating with the private registry. This field should be omitted if the private registry does not require a username for authentication. |
+| `replaces_base` | `boolean` | No | Whether this private registry should replace the base registry (e.g., npmjs.org for npm, rubygems.org for rubygems). When set to `true`, Dependabot will only use this registry and will not fall back to the public registry. When set to `false` (default), Dependabot will use this registry for scoped packages but may fall back to the public registry for other packages. |
+| `encrypted_value` | `string` | No | The value for your secret, encrypted with [LibSodium](https://libsodium.gitbook.io/doc/bindings_for_other_languages) using the public key retrieved from the [Get private registries public key for an organization](https://docs.github.com/rest/private-registries/organization-configurations#get-private-registries-public-key-for-an-organization) endpoint. |
+| `key_id` | `string` | No | The ID of the key you used to encrypt the secret. |
+| `visibility` | `all \| private \| selected` | No | Which type of organization repositories have access to the private registry. `selected` means only the repositories specified by `selected_repository_ids` can access the private registry. |
+| `selected_repository_ids` | `number[]` | No | An array of repository IDs that can access the organization private registry. You can only provide a list of repository IDs when `visibility` is set to `selected`. This field should be omitted if `visibility` is set to `all` or `private`. |
+| `auth_type` | `token \| username_password \| oidc_azure \| oidc_aws \| oidc_jfrog \| oidc_cloudsmith \| oidc_gcp \| anonymous` | No | The authentication type for the private registry. This field cannot be changed after creation. If provided, it must match the existing `auth_type` of the configuration. To change the authentication type, delete and recreate the configuration. |
+| `tenant_id` | `string` | No | The tenant ID of the Azure AD application. Required when `auth_type` is `oidc_azure`. |
+| `client_id` | `string` | No | The client ID of the Azure AD application. Required when `auth_type` is `oidc_azure`. |
+| `aws_region` | `string` | No | The AWS region. Required when `auth_type` is `oidc_aws`. |
+| `account_id` | `string` | No | The AWS account ID. Required when `auth_type` is `oidc_aws`. |
+| `role_name` | `string` | No | The AWS IAM role name. Required when `auth_type` is `oidc_aws`. |
+| `domain` | `string` | No | The CodeArtifact domain. Required when `auth_type` is `oidc_aws`. |
+| `domain_owner` | `string` | No | The CodeArtifact domain owner (AWS account ID). Required when `auth_type` is `oidc_aws`. |
+| `jfrog_oidc_provider_name` | `string` | No | The JFrog OIDC provider name. Required when `auth_type` is `oidc_jfrog`. |
+| `audience` | `string` | No | The OIDC audience. Optional for `oidc_aws`, `oidc_jfrog`, and `oidc_gcp`, and required for `oidc_cloudsmith` auth types. |
+| `identity_mapping_name` | `string` | No | The JFrog identity mapping name. Optional for `oidc_jfrog` auth type. |
+| `namespace` | `string` | No | The Cloudsmith organization namespace. Required when `auth_type` is `oidc_cloudsmith`. |
+| `service_slug` | `string` | No | The Cloudsmith service account slug. Required when `auth_type` is `oidc_cloudsmith`. |
+| `api_host` | `string` | No | The Cloudsmith API host. Optional for `oidc_cloudsmith` auth type. If omitted, `api.cloudsmith.io` is used by default. |
+| `workload_identity_provider` | `string` | No | The full resource name of the GCP Workload Identity Provider (e.g. `projects//locations/global/workloadIdentityPools//providers/`). Required when `auth_type` is `oidc_gcp`. |
+| `service_account` | `string` | No | The GCP service account email to impersonate. Optional for `oidc_gcp` auth type. If omitted, the federated token is used directly (direct WIF). |
+
+
+
+**Output:** `undefined`
+
+
+---
+

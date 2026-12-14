@@ -1,0 +1,81 @@
+---
+title: "Trigger.dev API: Webhook Waiters"
+sidebarTitle: "Webhook Waiters"
+description: "Trigger.dev API reference for Webhook Waiters: 2 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`webhookWaiters.cancel`
+
+Cancel a webhook waiter.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.webhookWaiters.cancel({ waiterId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `waiterId` | `string` | Yes | The waiter's id, which is also its waitpoint id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cancelled` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | Present when `cancelled` is `false`. A delivery already claimed the waiter. |
+| `deliveryId` | `string \| null` | No | With `too_late`, the delivery that resumed the run. |
+
+
+
+---
+
+## create
+
+`webhookWaiters.create`
+
+Create a webhook waiter.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.webhookWaiters.create({ endpointId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | The endpoint's declared id (the `id` passed to `webhooks.endpoint.define`) or its `wh_` id. A value starting with `wh_` is always a generated id, since declared ids can't start with `wh_`. A declared id names the endpoint's declared instance in the key's environment. |
+| `match` | `Record<string, string \| number \| boolean>` | No | Up to five paths, each mapped to the value it must equal. `event.*` reads the event body, `header.*` a request header (case-insensitive) and `webhook.*` the endpoint (`id`, `source`, `externalRef`, `tenantId` or `deliveryId`). Omit it to create a waiter with its own `url`. |
+| `filter` | `string` | No | A [filter](/webhooks/filters) the event must also pass, checked after `match`. |
+| `timeout` | `string` | No | A duration such as `30m` or `1h`, or an ISO 8601 date. Defaults to 24 hours, up to 90 days. |
+| `tags` | `string \| string[]` | No | Up to 10 tags, added to the `webhook:<endpoint id>` tag every waiter gets. |
+| `idempotencyKey` | `string` | No | A create with a key already used in the environment returns the original waiter with `isCached: true`, even if it has completed. |
+| `idempotencyKeyTTL` | `string` | No | How long the idempotency key lasts, such as `1h` or `30d`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The waiter's id, which is also its waitpoint id. Wait on it with `webhooks.waiter.wait()` or `wait.forToken()`. |
+| `url` | `string \| null` | No | Only for a waiter created without `match`: the URL to give the provider as its per-request webhook. A delivery to it is verified with the endpoint's source and resumes only this waiter. |
+| `expiresAt` | `string \| null` | No | When the waiter times out. |
+| `isCached` | `boolean \| null` | No | `true` if an existing waiter was returned for the same `idempotencyKey`. |
+
+
+
+---
+

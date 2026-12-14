@@ -1,0 +1,232 @@
+---
+title: "Browserbase API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Browserbase API reference for Webhooks: 6 `browserbase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Browserbase API reference](/plugins/browserbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a Webhook. Register an HTTPS endpoint to receive events for this project. The response includes the signing secret, which is shown only here and when the secret is rotated. Store it before discarding the response. An endpoint may only be registered once per project. The response holds the signing secret; it is shown only here and on rotate.
+
+**Risk:** `write`
+
+```ts
+await corsair.browserbase.api.webhooks.create({
+	endpoint: 'https://example.com/webhooks/browserbase',
+	eventTypes: ['functions.builds.running'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `string` | Yes | HTTPS URL that event deliveries are POSTed to. Must be publicly reachable. |
+| `eventTypes` | `(functions.builds.running \| functions.builds.completed \| functions.builds.failed \| functions.invocations.pending \| functions.invocations.running \| functions.invocations.completed \| functions.invocations.failed)[]` | Yes | Event types this webhook subscribes to. Unknown types are rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the webhook. |
+| `projectId` | `string \| null` | No | The project the webhook belongs to. |
+| `endpoint` | `string \| null` | No | HTTPS URL that event deliveries are POSTed to. Must be publicly reachable. |
+| `eventTypes` | `string[] \| null` | No | Event types this webhook subscribes to. Unknown types are rejected. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | HMAC-SHA256 signing secret, prefixed `whsec_`. Shown once here; store it now. Use it to verify the signature on every delivery. |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a Webhook. Delete a webhook. Deliveries stop immediately and the signing secret is retired. Events that occurred before the delete are not replayed if the endpoint is registered again. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browserbase.api.webhooks.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Browserbase accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a Webhook. Retrieve a single webhook by ID. The signing secret is not included; it is only ever returned on create and rotate.
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.webhooks.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the webhook. |
+| `projectId` | `string \| null` | No | The project the webhook belongs to. |
+| `endpoint` | `string \| null` | No | HTTPS URL that event deliveries are POSTed to. Must be publicly reachable. |
+| `eventTypes` | `string[] \| null` | No | Event types this webhook subscribes to. Unknown types are rejected. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List Webhooks. List the project's webhooks, newest first. Signing secrets are not included. Page by passing the previous response's nextCursor as cursor; a null nextCursor means there are no further pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.browserbase.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. |
+| `cursor` | `string` | No | Cursor from a previous response's `nextCursor`. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page of webhooks, newest first. |
+| `limit` | `number \| null` | No | The maximum number of results returned in this page. |
+| `nextCursor` | `string \| null \| null` | No | Cursor for the next page. Pass it back as `cursor` to continue paging. null when there are no more results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  projectId?: string | null,
+  endpoint?: string | null,
+  eventTypes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSecret
+
+`webhooks.rotateSecret`
+
+Rotate a Webhook signing secret. Issue a new signing secret for a webhook. By default the previous secret keeps verifying for 24 hours so a receiver can be updated without dropping deliveries; pass revokeImmediately to end that window at once. The new secret is returned only here.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.browserbase.api.webhooks.rotateSecret({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook ID. |
+| `revokeImmediately` | `boolean` | No | Expire the old secret at once instead of honouring it for 24 hours. Use when responding to a leak; deliveries signed with the old secret stop verifying immediately. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string \| null` | No | The new signing secret, prefixed `whsec_`. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a Webhook. Update a webhook's endpoint URL, its subscribed event types, or both. Omitted fields are left unchanged. eventTypes replaces the existing subscription rather than adding to it. The signing secret is unaffected.
+
+**Risk:** `write`
+
+```ts
+await corsair.browserbase.api.webhooks.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook ID. |
+| `endpoint` | `string` | No | HTTPS URL that event deliveries are POSTed to. Must be publicly reachable. |
+| `eventTypes` | `(functions.builds.running \| functions.builds.completed \| functions.builds.failed \| functions.invocations.pending \| functions.invocations.running \| functions.invocations.completed \| functions.invocations.failed)[]` | No | Event types this webhook subscribes to. Unknown types are rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the webhook. |
+| `projectId` | `string \| null` | No | The project the webhook belongs to. |
+| `endpoint` | `string \| null` | No | HTTPS URL that event deliveries are POSTed to. Must be publicly reachable. |
+| `eventTypes` | `string[] \| null` | No | Event types this webhook subscribes to. Unknown types are rejected. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

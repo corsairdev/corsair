@@ -1,0 +1,424 @@
+---
+title: "HiBob API: Goals"
+sidebarTitle: "Goals"
+description: "HiBob API reference for Goals: 6 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`goals.create`
+
+Creates multiple goals in a single request using the `items` array. &lt;br&gt; Each goal will be created with the specified owner and properties. &lt;br&gt;&lt;br&gt; **OAuth scope (app-user):** `goals:write`. **Limitations:** &lt;br&gt; - You can create up to 25 goals per request. &lt;br&gt; - If the request includes more than 25 goals, the operation will fail and return an error. &lt;br&gt;&lt;br&gt; The response includes an array of the created Goal IDs. &lt;br&gt; If any key result fails to be created, a structured error response will be returned with details for each failed item. &lt;br&gt;&lt;br&gt; **Testing notes:** &lt;br&gt; - Use the testing widget's **Try It!** option to test this endpoint.&lt;br&gt; - Use the **Examples &gt; Request Example** option to see how to initiate body parameters.&lt;br&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.goals.create({
+	items: [{
+		objectType: 'goal',
+		fields: {
+			title: { value: 'Engineering' },
+			startDate: { value: 'Engineering' },
+			dueDate: { value: 'Engineering' },
+			typeId: { value: 1 },
+			owner: { value: 'Engineering' },
+			isPrivate: { value: true },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | List of goals to create |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType: goal,
+  fields: {
+    title: {
+      value: string
+    },
+    description?: {
+      value?: string
+    },
+    startDate: {
+      value: string
+    },
+    dueDate: {
+      value: string
+    },
+    typeId: {
+      value: number
+    },
+    typeListItem?: {
+      value?: string
+    },
+    owner: {
+      value: string
+    },
+    isPrivate: {
+      value: boolean
+    },
+    alignedGoal?: {
+      value?: number
+    },
+    cycleId?: {
+      value?: number
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goalIds` | `number[] \| null` | No | Array of created goal IDs |
+
+
+
+---
+
+## delete
+
+`goals.delete`
+
+Delete an existing goal. This will permanently remove the goal. This action is irreversible. **OAuth scope (app-user):** `goals:write`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.goals.delete({ goalId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goalId` | `number` | Yes | The unique identifier of the goal to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## listMetadata
+
+`goals.listMetadata`
+
+Returns the Goal fields. **OAuth scope (app-user):** `company.metadata:read`.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.goals.listMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  fields?: {
+    id?: string | null,
+    type?: {
+      dataType?: string | null
+    }& any | null,
+    propertiesValues?: {
+      isRequired?: {
+        value?: string | boolean | number | number | null
+      }& any | null,
+      displayName?: {
+        value?: string | boolean | number | number | null
+      }& any | null,
+      description?: {
+        value?: string | boolean | number | number | null
+      }& any | null
+    }& any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`goals.search`
+
+Search for Goals using filters and pagination parameters. &lt;br&gt; &lt;br&gt;**Pagination parameters** are currently accepted but not enforced. &lt;br&gt;**Multiple filters** can be combined in a single request. All filters use AND logic (goals must match ALL specified filters). &lt;br&gt;&lt;br&gt; **OAuth scope (app-user):** `goals:read` or `goals:write`. **Testing notes:** &lt;br&gt; - Use the testing widget's **Try It!** option to test this endpoint.&lt;br&gt; - Use the **Examples &gt; Request Example** option to see how to initiate body parameters.&lt;br&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.goals.search({
+	fields: ['root.firstName'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | Yes | List of fields IDs to include in the response. Use the metadata endpoints to fetch the available fields. |
+| `filters` | `object[]` | No | List of filters to apply to the search. Multiple filters use AND logic. &lt;br&gt;&lt;br&gt; Leave the filters empty to fetch all results. &lt;br&gt;&lt;br&gt; **Goal filters**:&lt;br&gt;&lt;br&gt; `status` - Filter goals by current status. Supports multiple values.&lt;br&gt; - **Values:** `onTrack`, `offTrack`, `completed`, `incomplete`, `other`&lt;br&gt; - **Example:** `["onTrack", "completed"]`&lt;br&gt;&lt;br&gt; `isPrivate` - Filter goals by privacy setting (public vs private goals).&lt;br&gt; - **Values:** `"true"` (private), `"false"` (public)&lt;br&gt; - **Example:** `["false"]` for public goals only&lt;br&gt;&lt;br&gt; `typeId` - Filter goals by goal type ID to show only goals of specific types.&lt;br&gt; - **Values:** Goal type ID as string (e.g., `"1"`, `"5"`, `"42"`)&lt;br&gt; - **Example:** `["5"]` for goals of type ID 5 |
+| `limit` | `number` | No | Maximum number of results to return (Note: pagination parameters are currently accepted but not enforced). |
+| `cursor` | `string` | No | Cursor for pagination (Note: pagination parameters are currently accepted but not enforced). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId?: string,
+  operator?: equals,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of items with enhanced structure |
+| `responseMetadata` | `object \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Cursor for next page (null if no more pages) |
+| `errors` | `object \| null` | No | Error information if any |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType?: string | null,
+  fields?: {
+    id?: {
+      value?: number | null
+    } | null,
+    title?: {
+      value?: string | null
+    } | null,
+    description?: {
+      value?: string | null
+    } | null,
+    startDate?: {
+      value?: string | null
+    } | null,
+    dueDate?: {
+      value?: string | null
+    } | null,
+    typeId?: {
+      value?: number | null
+    } | null,
+    category?: {
+      value?: string | null
+    } | null,
+    status?: {
+      value?: string | null
+    } | null,
+    progress?: {
+      value?: number | null
+    } | null,
+    owner?: {
+      value?: string | null
+    } | null,
+    isPrivate?: {
+      value?: boolean | null
+    } | null,
+    alignedGoal?: {
+      value?: number | null
+    } | null,
+    hasKeyResults?: {
+      value?: boolean | null
+    } | null,
+    isActive?: {
+      value?: boolean | null
+    } | null,
+    cycleId?: {
+      value?: number | null
+    } | null,
+    weight?: {
+      value?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="responseMetadata full type">
+
+```text
+{
+  totalCount?: number | null,
+  pageSize?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`goals.update`
+
+Update an existing goal details. Supports partial updates where only the fields that are provided in the request body will be updated. &lt;br&gt;&lt;br&gt;**Cycle Management**: You can assign a goal to a cycle, move it between cycles, or unassign it from a cycle using the `cycleId` field: - To assign to a cycle: provide a valid cycle ID - To move between cycles: provide a different cycle ID - To unassign from a cycle: provide `null` as the value - To keep the current cycle: omit the field entirely **OAuth scope (app-user):** `goals:write`. &lt;br&gt;**Note**: Goal status updates are not supported via this endpoint. Use the Update Goal Status endpoint instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.goals.update({
+	goalId: 1,
+	items: [{
+		objectType: 'goal',
+		fields: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goalId` | `number` | Yes | The unique identifier of the goal to update |
+| `items` | `object[]` | Yes | Single goal update item |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType: goal,
+  fields: {
+    title?: {
+      value?: string
+    },
+    description?: {
+      value?: string
+    },
+    startDate?: {
+      value?: string
+    },
+    dueDate?: {
+      value?: string
+    },
+    typeId?: {
+      value?: number
+    },
+    typeListItem?: {
+      value?: string
+    },
+    owner?: {
+      value?: string
+    },
+    isPrivate?: {
+      value?: boolean
+    },
+    alignedGoal?: {
+      value?: number
+    },
+    cycleId?: {
+      value?: number | null
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `goalId` | `number \| null` | No | — |
+
+
+
+---
+
+## updateStatus
+
+`goals.updateStatus`
+
+Updates the status of an existing goal, optionally including a comment. &lt;br&gt;This endpoint is used to update the status independently from other goal fields such as title, description, or due date. &lt;br&gt;&lt;br&gt;**Note**: In Bob, status changes are performed through a dedicated workflow (e.g., goal check-ins), which is why this action is exposed via a separate endpoint. **OAuth scope (app-user):** `goals:write`.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.goals.updateStatus({ goalId: 1, status: 'onTrack' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goalId` | `number` | Yes | The unique identifier of the goal to update |
+| `status` | `onTrack \| offTrack \| completed \| incomplete \| other` | Yes | The new status for the goal |
+| `comment` | `string` | No | Optional comment for the status update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `goalId` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

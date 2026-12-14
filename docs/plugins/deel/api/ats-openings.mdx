@@ -1,0 +1,112 @@
+---
+title: "Deel API: Ats Openings"
+sidebarTitle: "Ats Openings"
+description: "Deel API reference for Ats Openings: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`atsOpenings.list`
+
+Lists the headcount openings (requisitions), that is the positions that jobs are hiring for. Use it to review that headcount and to see which hire filled each opening. Callers with restricted access see only the openings they may view. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsOpenings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Pagination cursor returned by a previous response. |
+| `limit` | `number` | No | Maximum number of openings to return per page. |
+| `status` | `(DRAFT \| OPEN \| FILLED \| PAUSED \| CLOSED \| WAITING_FOR_APPROVAL \| APPROVED \| NOT_APPROVED \| ARCHIVED)[]` | No | Filter openings by one or more statuses. |
+| `team_ids` | `string[]` | No | Filter openings by team IDs. Matches only openings filed directly under these teams unless include_sub_teams is true. |
+| `include_sub_teams` | `string` | No | If true, team_ids also matches openings filed under any team below the given teams, so a parent team such as "R&D" covers every team beneath it, archived sub-teams included. The walk stops at a deleted team. Defaults to false. |
+| `location_ids` | `string[]` | No | Filter openings by location IDs. |
+| `job_ids` | `string[]` | No | Filter openings by linked job IDs. |
+| `tag_ids` | `string[]` | No | Filter openings by tag IDs. |
+| `tag_ids_operator` | `ANY \| ALL` | No | — |
+| `recruiter_hris_organization_user_ids` | `string[]` | No | Return only openings whose recruiter is one of these HRIS organization users (up to 100). |
+| `created_by_hris_organization_user_ids` | `string[]` | No | Return only openings created by one of these HRIS organization users (up to 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of openings. |
+| `has_more` | `boolean \| null` | No | Whether more pages are available beyond the current page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to fetch the next page; null when there are no more pages. |
+| `total_count` | `number \| null` | No | Total number of openings matching the filters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  team?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  title?: string | null,
+  status?: string | null,
+  job_ids?: string[] | null,
+  team_id?: string | null | null,
+  location?: {
+    id?: string | null,
+    name?: string | null,
+    country?: string | null | null
+  } | null | null,
+  filled_at?: string | null | null,
+  opened_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  location_id?: string | null | null,
+  opening_prefix?: string | null,
+  employment_type?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  filled_by_offer?: {
+    start_date?: string | null,
+    offer_status_enum?: string | null
+  } | null | null,
+  is_confidential?: boolean | null,
+  target_hire_date?: string | null | null,
+  opening_type_slug?: string | null,
+  target_start_date?: string | null | null,
+  employment_type_id?: string | null | null,
+  opening_numeric_id?: number | null,
+  compensation_period?: string | null | null,
+  filled_by_application?: {
+    id?: string | null,
+    candidate?: {
+      last_name?: string | null,
+      first_name?: string | null
+    } | null | null
+  } | null | null,
+  max_compensation_amount?: string | null | null,
+  min_compensation_amount?: string | null | null,
+  filled_by_application_id?: string | null | null,
+  compensation_currency_iso_code?: string | null | null,
+  recruiter_hris_organization_user_id?: string | null | null,
+  created_by_hris_organization_user_id?: string | null | null,
+  updated_by_hris_organization_user_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

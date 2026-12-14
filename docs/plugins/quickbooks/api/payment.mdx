@@ -1,0 +1,855 @@
+---
+title: "QuickBooks API: Payment"
+sidebarTitle: "Payment"
+description: "QuickBooks API reference for Payment: 8 `quickbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks API reference](/plugins/quickbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payment.create`
+
+QuickBooks Create a payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickbooks.api.payment.create({"realmId":"12345678","body":{"TotalAmt":100,"CustomerRef":{"value":"1"},"Line":[{"Amount":100,"LinkedTxn":[{"TxnId":"130","TxnType":"Invoice"}]}]}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TotalAmt: number,
+  ProjectRef?: {
+    name?: string,
+    value: string
+  },
+  CustomerRef: {
+    name?: string,
+    value: string
+  },
+  CurrencyRef?: {
+    name?: string,
+    value: string
+  },
+  Line?: {
+    Amount: number,
+    LinkedTxn: {
+      TxnLineId?: string,
+      TxnId: string,
+      TxnType: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Payment` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Payment full type">
+
+```text
+{
+  SyncToken?: string,
+  PrivateNote?: string,
+  PaymentMethodRef?: {
+    name?: string,
+    value: string
+  },
+  UnappliedAmt?: number,
+  DepositToAccountRef?: {
+    name?: string,
+    value: string
+  },
+  CurrencyRef?: {
+    name?: string,
+    value: string
+  },
+  TotalAmt?: number,
+  ExchangeRate?: number,
+  Line?: {
+    Amount: number,
+    LinkedTxn: {
+      TxnLineId?: string,
+      TxnId: string,
+      TxnType: string
+    }[]
+  }[],
+  ProjectRef?: {
+    name?: string,
+    value: string
+  },
+  TxnSource?: string,
+  PaymentRefNum?: string,
+  TxnDate?: string,
+  CreditCardPayment?: {
+    CreditChargeResponse?: {
+      Status?: Completed | Voided | Unknown,
+      AuthCode?: string,
+      TxnAuthorizationTime?: string,
+      CCTransId?: string
+    },
+    CreditChargeInfo?: {
+      CcExpiryMonth?: number,
+      ProcessPayment?: boolean,
+      PostalCode?: string,
+      Amount?: number,
+      NameOnAcct?: string,
+      CcExpiryYear?: number,
+      Type?: string,
+      BillAddrStreet?: string
+    }
+  },
+  TaxExemptionRef?: {
+    name?: string,
+    value: string
+  },
+  CustomerRef: {
+    name?: string,
+    value: string
+  },
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payment.delete`
+
+QuickBooks Delete a payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickbooks.api.payment.delete({"realmId":"12345678","body":{"Id":"35","SyncToken":"0"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Id: string,
+  SyncToken: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Payment` | `object` | Yes | — |
+| `time` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="Payment full type">
+
+```text
+{
+  status: Deleted,
+  Id: string,
+  domain?: QBO
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payment.get`
+
+QuickBooks Read a payment
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.payment.get({"realmId":"12345678","paymentId":"35"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Payment` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Payment full type">
+
+```text
+{
+  SyncToken?: string,
+  PrivateNote?: string,
+  PaymentMethodRef?: {
+    name?: string,
+    value: string
+  },
+  UnappliedAmt?: number,
+  DepositToAccountRef?: {
+    name?: string,
+    value: string
+  },
+  CurrencyRef?: {
+    name?: string,
+    value: string
+  },
+  TotalAmt?: number,
+  ExchangeRate?: number,
+  Line?: {
+    Amount: number,
+    LinkedTxn: {
+      TxnLineId?: string,
+      TxnId: string,
+      TxnType: string
+    }[]
+  }[],
+  ProjectRef?: {
+    name?: string,
+    value: string
+  },
+  TxnSource?: string,
+  PaymentRefNum?: string,
+  TxnDate?: string,
+  CreditCardPayment?: {
+    CreditChargeResponse?: {
+      Status?: Completed | Voided | Unknown,
+      AuthCode?: string,
+      TxnAuthorizationTime?: string,
+      CCTransId?: string
+    },
+    CreditChargeInfo?: {
+      CcExpiryMonth?: number,
+      ProcessPayment?: boolean,
+      PostalCode?: string,
+      Amount?: number,
+      NameOnAcct?: string,
+      CcExpiryYear?: number,
+      Type?: string,
+      BillAddrStreet?: string
+    }
+  },
+  TaxExemptionRef?: {
+    name?: string,
+    value: string
+  },
+  CustomerRef: {
+    name?: string,
+    value: string
+  },
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPdf
+
+`payment.getPdf`
+
+QuickBooks Get a payment as PDF
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.payment.getPdf({"realmId":"12345678","paymentId":"35"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `binary` | Yes | — |
+| `contentType` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+| `sizeBytes` | `number` | Yes | — |
+
+
+
+---
+
+## list
+
+`payment.list`
+
+QuickBooks Query a payment
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.payment.list({"realmId":"12345678"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `startPosition` | `number` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueryResponse` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="QueryResponse full type">
+
+```text
+{
+  startPosition?: number,
+  maxResults?: number,
+  totalCount?: number,
+  Payment?: {
+    SyncToken?: string,
+    PrivateNote?: string,
+    PaymentMethodRef?: {
+      name?: string,
+      value: string
+    },
+    UnappliedAmt?: number,
+    DepositToAccountRef?: {
+      name?: string,
+      value: string
+    },
+    CurrencyRef?: {
+      name?: string,
+      value: string
+    },
+    TotalAmt?: number,
+    ExchangeRate?: number,
+    Line?: {
+      Amount: number,
+      LinkedTxn: {
+        TxnLineId?: string,
+        TxnId: string,
+        TxnType: string
+      }[]
+    }[],
+    ProjectRef?: {
+      name?: string,
+      value: string
+    },
+    TxnSource?: string,
+    PaymentRefNum?: string,
+    TxnDate?: string,
+    CreditCardPayment?: {
+      CreditChargeResponse?: {
+        Status?: Completed | Voided | Unknown,
+        AuthCode?: string,
+        TxnAuthorizationTime?: string,
+        CCTransId?: string
+      },
+      CreditChargeInfo?: {
+        CcExpiryMonth?: number,
+        ProcessPayment?: boolean,
+        PostalCode?: string,
+        Amount?: number,
+        NameOnAcct?: string,
+        CcExpiryYear?: number,
+        Type?: string,
+        BillAddrStreet?: string
+      }
+    },
+    TaxExemptionRef?: {
+      name?: string,
+      value: string
+    },
+    CustomerRef: {
+      name?: string,
+      value: string
+    },
+    Id: string,
+    MetaData?: {
+      CreateTime?: string,
+      LastUpdatedTime?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`payment.send`
+
+QuickBooks Send a payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickbooks.api.payment.send({"realmId":"12345678","paymentId":"35","sendTo":"billing@example.test"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `paymentId` | `string` | Yes | — |
+| `sendTo` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Payment` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Payment full type">
+
+```text
+{
+  SyncToken?: string,
+  PrivateNote?: string,
+  PaymentMethodRef?: {
+    name?: string,
+    value: string
+  },
+  UnappliedAmt?: number,
+  DepositToAccountRef?: {
+    name?: string,
+    value: string
+  },
+  CurrencyRef?: {
+    name?: string,
+    value: string
+  },
+  TotalAmt?: number,
+  ExchangeRate?: number,
+  Line?: {
+    Amount: number,
+    LinkedTxn: {
+      TxnLineId?: string,
+      TxnId: string,
+      TxnType: string
+    }[]
+  }[],
+  ProjectRef?: {
+    name?: string,
+    value: string
+  },
+  TxnSource?: string,
+  PaymentRefNum?: string,
+  TxnDate?: string,
+  CreditCardPayment?: {
+    CreditChargeResponse?: {
+      Status?: Completed | Voided | Unknown,
+      AuthCode?: string,
+      TxnAuthorizationTime?: string,
+      CCTransId?: string
+    },
+    CreditChargeInfo?: {
+      CcExpiryMonth?: number,
+      ProcessPayment?: boolean,
+      PostalCode?: string,
+      Amount?: number,
+      NameOnAcct?: string,
+      CcExpiryYear?: number,
+      Type?: string,
+      BillAddrStreet?: string
+    }
+  },
+  TaxExemptionRef?: {
+    name?: string,
+    value: string
+  },
+  CustomerRef: {
+    name?: string,
+    value: string
+  },
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payment.update`
+
+QuickBooks Full update a payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickbooks.api.payment.update({"realmId":"12345678","body":{"TotalAmt":100,"CustomerRef":{"value":"1"},"Line":[{"Amount":100,"LinkedTxn":[{"TxnId":"130","TxnType":"Invoice"}]}],"Id":"35","SyncToken":"0"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SyncToken: string,
+  PrivateNote?: string,
+  PaymentMethodRef?: {
+    name?: string,
+    value: string
+  },
+  UnappliedAmt?: number,
+  DepositToAccountRef?: {
+    name?: string,
+    value: string
+  },
+  CurrencyRef?: {
+    name?: string,
+    value: string
+  },
+  TotalAmt?: number,
+  ExchangeRate?: number,
+  Line?: {
+    Amount: number,
+    LinkedTxn: {
+      TxnLineId?: string,
+      TxnId: string,
+      TxnType: string
+    }[]
+  }[],
+  ProjectRef?: {
+    name?: string,
+    value: string
+  },
+  TxnSource?: string,
+  PaymentRefNum?: string,
+  TxnDate?: string,
+  CreditCardPayment?: {
+    CreditChargeResponse?: {
+      Status?: Completed | Voided | Unknown,
+      AuthCode?: string,
+      TxnAuthorizationTime?: string,
+      CCTransId?: string
+    },
+    CreditChargeInfo?: {
+      CcExpiryMonth?: number,
+      ProcessPayment?: boolean,
+      PostalCode?: string,
+      Amount?: number,
+      NameOnAcct?: string,
+      CcExpiryYear?: number,
+      Type?: string,
+      BillAddrStreet?: string
+    }
+  },
+  TaxExemptionRef?: {
+    name?: string,
+    value: string
+  },
+  CustomerRef?: {
+    name?: string,
+    value: string
+  },
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Payment` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Payment full type">
+
+```text
+{
+  SyncToken?: string,
+  PrivateNote?: string,
+  PaymentMethodRef?: {
+    name?: string,
+    value: string
+  },
+  UnappliedAmt?: number,
+  DepositToAccountRef?: {
+    name?: string,
+    value: string
+  },
+  CurrencyRef?: {
+    name?: string,
+    value: string
+  },
+  TotalAmt?: number,
+  ExchangeRate?: number,
+  Line?: {
+    Amount: number,
+    LinkedTxn: {
+      TxnLineId?: string,
+      TxnId: string,
+      TxnType: string
+    }[]
+  }[],
+  ProjectRef?: {
+    name?: string,
+    value: string
+  },
+  TxnSource?: string,
+  PaymentRefNum?: string,
+  TxnDate?: string,
+  CreditCardPayment?: {
+    CreditChargeResponse?: {
+      Status?: Completed | Voided | Unknown,
+      AuthCode?: string,
+      TxnAuthorizationTime?: string,
+      CCTransId?: string
+    },
+    CreditChargeInfo?: {
+      CcExpiryMonth?: number,
+      ProcessPayment?: boolean,
+      PostalCode?: string,
+      Amount?: number,
+      NameOnAcct?: string,
+      CcExpiryYear?: number,
+      Type?: string,
+      BillAddrStreet?: string
+    }
+  },
+  TaxExemptionRef?: {
+    name?: string,
+    value: string
+  },
+  CustomerRef: {
+    name?: string,
+    value: string
+  },
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`payment.void`
+
+QuickBooks Void a payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quickbooks.api.payment.void({"realmId":"12345678","body":{"Id":"35","SyncToken":"0","sparse":true}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Id: string,
+  SyncToken: string,
+  sparse?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Payment` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Payment full type">
+
+```text
+{
+  SyncToken?: string,
+  PrivateNote?: string,
+  PaymentMethodRef?: {
+    name?: string,
+    value: string
+  },
+  UnappliedAmt?: number,
+  DepositToAccountRef?: {
+    name?: string,
+    value: string
+  },
+  CurrencyRef?: {
+    name?: string,
+    value: string
+  },
+  TotalAmt?: number,
+  ExchangeRate?: number,
+  Line?: {
+    Amount: number,
+    LinkedTxn: {
+      TxnLineId?: string,
+      TxnId: string,
+      TxnType: string
+    }[]
+  }[],
+  ProjectRef?: {
+    name?: string,
+    value: string
+  },
+  TxnSource?: string,
+  PaymentRefNum?: string,
+  TxnDate?: string,
+  CreditCardPayment?: {
+    CreditChargeResponse?: {
+      Status?: Completed | Voided | Unknown,
+      AuthCode?: string,
+      TxnAuthorizationTime?: string,
+      CCTransId?: string
+    },
+    CreditChargeInfo?: {
+      CcExpiryMonth?: number,
+      ProcessPayment?: boolean,
+      PostalCode?: string,
+      Amount?: number,
+      NameOnAcct?: string,
+      CcExpiryYear?: number,
+      Type?: string,
+      BillAddrStreet?: string
+    }
+  },
+  TaxExemptionRef?: {
+    name?: string,
+    value: string
+  },
+  CustomerRef: {
+    name?: string,
+    value: string
+  },
+  Id: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

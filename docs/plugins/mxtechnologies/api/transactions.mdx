@@ -1,0 +1,2424 @@
+---
+title: "MX Technologies API: Transactions"
+sidebarTitle: "Transactions"
+description: "MX Technologies API reference for Transactions: 18 `mxtechnologies.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MX Technologies API reference](/plugins/mxtechnologies/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createManualTransaction
+
+`transactions.createManualTransaction`
+
+Create manual transaction: POST /users/&#123;user_identifier&#125;/accounts/&#123;account_guid&#125;/transactions
+
+**Risk:** `write`
+
+```ts
+await corsair.mxtechnologies.api.transactions.createManualTransaction({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001",account_guid:"ACT-00000000-0000-0000-0000-000000000001"},body:{transaction:{amount:61.11,date:"2016-10-06",description:"Whole foods",type:"DEBIT",category_guid:"CAT-b6d61a19-30a7-e852-2703-bdfb4072289e",currency_code:"USD",has_been_viewed:false,is_hidden:false,is_international:false,memo:"This is a memo",metadata:"{\"source\":\"corsair-test\"}",skip_webhook:true}}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `headers` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+POST /users/&#123;user_identifier&#125;/accounts/&#123;account_guid&#125;/transactions. Create manual transaction.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/create-manual-transaction.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string,
+  account_guid: string
+}
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  MX-Skip-Webhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  transaction: {
+    amount: number | null,
+    date: string,
+    description: string,
+    type: CREDIT | DEBIT,
+    category_guid?: string | null,
+    currency_code?: string | null,
+    has_been_viewed?: boolean,
+    is_hidden?: boolean,
+    is_international?: boolean,
+    memo?: string,
+    metadata?: string,
+    skip_webhook?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSplitTransactions
+
+`transactions.createSplitTransactions`
+
+Create split transactions: POST /users/&#123;user_guid&#125;/transactions/&#123;transaction_guid&#125;/split
+
+**Risk:** `write`
+
+```ts
+await corsair.mxtechnologies.api.transactions.createSplitTransactions({path:{transaction_guid:"ID-00000000-0000-0000-0000-000000000001",user_guid:"USR-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+POST /users/&#123;user_guid&#125;/transactions/&#123;transaction_guid&#125;/split. Create split transactions.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/create-split-transactions.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  transaction_guid: string,
+  user_guid: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  transactions: {
+    amount: number,
+    description?: string,
+    category_guid?: string | null,
+    memo?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSplitTransactionsbyAccount
+
+`transactions.createSplitTransactionsbyAccount`
+
+Create split transactions by account: POST /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/accounts/&#123;account_identifier&#125;/transactions/&#123;transaction_identifier&#125;/split
+
+**Risk:** `write`
+
+```ts
+await corsair.mxtechnologies.api.transactions.createSplitTransactionsbyAccount({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001",member_identifier:"MBR-00000000-0000-0000-0000-000000000001",account_identifier:"ACT-00000000-0000-0000-0000-000000000001",transaction_identifier:"ID-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+POST /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/accounts/&#123;account_identifier&#125;/transactions/&#123;transaction_identifier&#125;/split. Create split transactions by account.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/create-split-transactions-by-account.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string,
+  member_identifier: string,
+  account_identifier: string,
+  transaction_identifier: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  transactions: {
+    amount: number,
+    description?: string,
+    category_guid?: string | null,
+    memo?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManualTransactions
+
+`transactions.deleteManualTransactions`
+
+Delete manual transactions: DELETE /users/&#123;user_guid&#125;/transactions/&#123;transaction_guid&#125;
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mxtechnologies.api.transactions.deleteManualTransactions({path:{user_guid:"USR-00000000-0000-0000-0000-000000000001",transaction_guid:"ID-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+DELETE /users/&#123;user_guid&#125;/transactions/&#123;transaction_guid&#125;. Delete manual transactions.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/delete-manual-transactions.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_guid: string,
+  transaction_guid: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteSplitTransactions
+
+`transactions.deleteSplitTransactions`
+
+Delete split transactions: DELETE /users/&#123;user_guid&#125;/transactions/&#123;transaction_guid&#125;/split
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mxtechnologies.api.transactions.deleteSplitTransactions({path:{transaction_guid:"ID-00000000-0000-0000-0000-000000000001",user_guid:"USR-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+DELETE /users/&#123;user_guid&#125;/transactions/&#123;transaction_guid&#125;/split. Delete split transactions.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/delete-split-transactions.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  transaction_guid: string,
+  user_guid: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteSplitTransactionsbyAccount
+
+`transactions.deleteSplitTransactionsbyAccount`
+
+Delete split transactions by account: DELETE /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/accounts/&#123;account_identifier&#125;/transactions/&#123;transaction_identifier&#125;/split
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mxtechnologies.api.transactions.deleteSplitTransactionsbyAccount({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001",member_identifier:"MBR-00000000-0000-0000-0000-000000000001",account_identifier:"ACT-00000000-0000-0000-0000-000000000001",transaction_identifier:"ID-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+DELETE /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/accounts/&#123;account_identifier&#125;/transactions/&#123;transaction_identifier&#125;/split. Delete split transactions by account.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/delete-split-transactions-by-account.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string,
+  member_identifier: string,
+  account_identifier: string,
+  transaction_identifier: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## enhanceTransactions
+
+`transactions.enhanceTransactions`
+
+Enhance transactions: POST /transactions/enhance
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtechnologies.api.transactions.enhanceTransactions({body:{transactions:[{amount:61.11,description:"ubr* pending.uber.com",extended_transaction_type:"partner_transaction_type",id:"ID-123",memo:"Additional-information*on_transaction",merchant_category_code:4121,type:"DEBIT"}]}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+POST /transactions/enhance. Enhance transactions.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/enhance-transactions.md
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transactions: {
+    amount?: number | null,
+    description: string,
+    extended_transaction_type?: string,
+    id: string,
+    memo?: string,
+    merchant_category_code?: number,
+    type?: CREDIT | DEBIT
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount: number | null,
+  business_category?: string | null,
+  business_category_guid?: string | null,
+  categorized_by: number | null,
+  category: string | null,
+  category_guid: string | null,
+  described_by: number | null,
+  description: string | null,
+  extended_transaction_type: string | null,
+  id: string | null,
+  is_bill_pay: boolean | null,
+  is_direct_deposit: boolean | null,
+  is_expense: boolean | null,
+  is_fee: boolean | null,
+  is_income: boolean | null,
+  is_international: boolean | null,
+  is_overdraft_fee: boolean | null,
+  is_payroll_advance: boolean | null,
+  is_subscription: boolean | null,
+  memo: string | null,
+  merchant_category_code: number | null,
+  merchant_guid: string | null,
+  merchant_location_guid: string | null,
+  original_description: string | null,
+  top_level_category_guid: string | null,
+  type: CREDIT | DEBIT | null,
+  user_guid: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`transactions.listTransactions`
+
+List transactions: GET /users/&#123;user_identifier&#125;/transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtechnologies.api.transactions.listTransactions({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+GET /users/&#123;user_identifier&#125;/transactions. List transactions.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/list-transactions.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  records_per_page?: number,
+  from_date?: string,
+  to_date?: string,
+  from_created_at?: string,
+  to_created_at?: string,
+  from_updated_at?: string,
+  to_updated_at?: string,
+  category_guid?: string,
+  category_guid[]?: string[],
+  top_level_category_guid?: string,
+  top_level_category_guid[]?: string[],
+  use_case?: string,
+  includes?: (category | counterparties | feed | merchant | repeating_transaction | set_by)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  },
+  feed?: {
+    amount: number | null,
+    check_number: string | null,
+    currency_code: string | null,
+    description: string | null,
+    is_international: boolean | null,
+    latitude: number | null,
+    longitude: number | null,
+    memo: string | null,
+    posted_at: string | null,
+    status: POSTED | PENDING | null,
+    transacted_at: string | null,
+    type: CREDIT | DEBIT | null
+  },
+  set_by?: {
+    amount: FEED | USER | SYSTEM | null,
+    category: FEED | USER | SYSTEM | null,
+    currency_code: FEED | USER | SYSTEM | null,
+    date: FEED | USER | SYSTEM | null,
+    description: FEED | USER | SYSTEM | null,
+    is_international: FEED | USER | SYSTEM | null,
+    latitude: FEED | USER | SYSTEM | null,
+    longitude: FEED | USER | SYSTEM | null,
+    memo: FEED | USER | SYSTEM | null,
+    posted_at: FEED | USER | SYSTEM | null,
+    status: FEED | USER | SYSTEM | null,
+    transacted_at: FEED | USER | SYSTEM | null,
+    type: FEED | USER | SYSTEM | null
+  },
+  category?: {
+    guid: string,
+    name: string,
+    top_level_category: string | null,
+    self: string | null
+  } | null,
+  counterparties?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string | null
+  }[] | null,
+  merchant?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string
+  } | null,
+  repeating_transaction?: {
+    frequency: EVERY_WEEK | EVERY_OTHER_WEEK | TWICE_A_MONTH | EVERY_MONTH | EVERY_OTHER_MONTH | EVERY_QUARTER | EVERY_OTHER_QUARTER | EVERY_YEAR | UNKNOWN,
+    guid: string,
+    self: string | null,
+    type: BILL | SUBSCRIPTION | INCOME | UNKNOWN
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page: number,
+  per_page: number,
+  total_entries: number,
+  total_pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactionsByAccount
+
+`transactions.listTransactionsByAccount`
+
+List transactions by account: GET /users/&#123;user_identifier&#125;/accounts/&#123;account_guid&#125;/transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtechnologies.api.transactions.listTransactionsByAccount({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001",account_guid:"ACT-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+GET /users/&#123;user_identifier&#125;/accounts/&#123;account_guid&#125;/transactions. List transactions by account.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/list-transactions-by-account.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string,
+  account_guid: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  records_per_page?: number,
+  from_date?: string,
+  to_date?: string,
+  from_created_at?: string,
+  to_created_at?: string,
+  from_updated_at?: string,
+  to_updated_at?: string,
+  category_guid?: string,
+  category_guid[]?: string[],
+  top_level_category_guid?: string,
+  top_level_category_guid[]?: string[],
+  includes?: (category | counterparties | feed | merchant | repeating_transaction | set_by)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  },
+  feed?: {
+    amount: number | null,
+    check_number: string | null,
+    currency_code: string | null,
+    description: string | null,
+    is_international: boolean | null,
+    latitude: number | null,
+    longitude: number | null,
+    memo: string | null,
+    posted_at: string | null,
+    status: POSTED | PENDING | null,
+    transacted_at: string | null,
+    type: CREDIT | DEBIT | null
+  },
+  set_by?: {
+    amount: FEED | USER | SYSTEM | null,
+    category: FEED | USER | SYSTEM | null,
+    currency_code: FEED | USER | SYSTEM | null,
+    date: FEED | USER | SYSTEM | null,
+    description: FEED | USER | SYSTEM | null,
+    is_international: FEED | USER | SYSTEM | null,
+    latitude: FEED | USER | SYSTEM | null,
+    longitude: FEED | USER | SYSTEM | null,
+    memo: FEED | USER | SYSTEM | null,
+    posted_at: FEED | USER | SYSTEM | null,
+    status: FEED | USER | SYSTEM | null,
+    transacted_at: FEED | USER | SYSTEM | null,
+    type: FEED | USER | SYSTEM | null
+  },
+  category?: {
+    guid: string,
+    name: string,
+    top_level_category: string | null,
+    self: string | null
+  } | null,
+  counterparties?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string | null
+  }[] | null,
+  merchant?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string
+  } | null,
+  repeating_transaction?: {
+    frequency: EVERY_WEEK | EVERY_OTHER_WEEK | TWICE_A_MONTH | EVERY_MONTH | EVERY_OTHER_MONTH | EVERY_QUARTER | EVERY_OTHER_QUARTER | EVERY_YEAR | UNKNOWN,
+    guid: string,
+    self: string | null,
+    type: BILL | SUBSCRIPTION | INCOME | UNKNOWN
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page: number,
+  per_page: number,
+  total_entries: number,
+  total_pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactionsByAccountPerMember
+
+`transactions.listTransactionsByAccountPerMember`
+
+List transactions by account per member: GET /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/accounts/&#123;account_identifier&#125;/transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtechnologies.api.transactions.listTransactionsByAccountPerMember({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001",account_identifier:"ACT-00000000-0000-0000-0000-000000000001",member_identifier:"MBR-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+GET /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/accounts/&#123;account_identifier&#125;/transactions. List transactions by account per member.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/list-transactions-by-account-per-member.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string,
+  account_identifier: string,
+  member_identifier: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  records_per_page?: number,
+  from_date?: string,
+  to_date?: string,
+  from_created_at?: string,
+  to_created_at?: string,
+  from_updated_at?: string,
+  to_updated_at?: string,
+  category_guid?: string,
+  category_guid[]?: string[],
+  top_level_category_guid?: string,
+  top_level_category_guid[]?: string[],
+  includes?: (category | counterparties | feed | merchant | repeating_transaction | set_by)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  },
+  feed?: {
+    amount: number | null,
+    check_number: string | null,
+    currency_code: string | null,
+    description: string | null,
+    is_international: boolean | null,
+    latitude: number | null,
+    longitude: number | null,
+    memo: string | null,
+    posted_at: string | null,
+    status: POSTED | PENDING | null,
+    transacted_at: string | null,
+    type: CREDIT | DEBIT | null
+  },
+  set_by?: {
+    amount: FEED | USER | SYSTEM | null,
+    category: FEED | USER | SYSTEM | null,
+    currency_code: FEED | USER | SYSTEM | null,
+    date: FEED | USER | SYSTEM | null,
+    description: FEED | USER | SYSTEM | null,
+    is_international: FEED | USER | SYSTEM | null,
+    latitude: FEED | USER | SYSTEM | null,
+    longitude: FEED | USER | SYSTEM | null,
+    memo: FEED | USER | SYSTEM | null,
+    posted_at: FEED | USER | SYSTEM | null,
+    status: FEED | USER | SYSTEM | null,
+    transacted_at: FEED | USER | SYSTEM | null,
+    type: FEED | USER | SYSTEM | null
+  },
+  category?: {
+    guid: string,
+    name: string,
+    top_level_category: string | null,
+    self: string | null
+  } | null,
+  counterparties?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string | null
+  }[] | null,
+  merchant?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string
+  } | null,
+  repeating_transaction?: {
+    frequency: EVERY_WEEK | EVERY_OTHER_WEEK | TWICE_A_MONTH | EVERY_MONTH | EVERY_OTHER_MONTH | EVERY_QUARTER | EVERY_OTHER_QUARTER | EVERY_YEAR | UNKNOWN,
+    guid: string,
+    self: string | null,
+    type: BILL | SUBSCRIPTION | INCOME | UNKNOWN
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page: number,
+  per_page: number,
+  total_entries: number,
+  total_pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactionsByMember
+
+`transactions.listTransactionsByMember`
+
+List transactions by member: GET /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtechnologies.api.transactions.listTransactionsByMember({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001",member_identifier:"MBR-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+GET /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/transactions. List transactions by member.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/list-transactions-by-member.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string,
+  member_identifier: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  records_per_page?: number,
+  from_date?: string,
+  to_date?: string,
+  from_created_at?: string,
+  to_created_at?: string,
+  from_updated_at?: string,
+  to_updated_at?: string,
+  category_guid?: string,
+  category_guid[]?: string[],
+  top_level_category_guid?: string,
+  top_level_category_guid[]?: string[],
+  includes?: (category | counterparties | feed | merchant | repeating_transaction | set_by)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  },
+  feed?: {
+    amount: number | null,
+    check_number: string | null,
+    currency_code: string | null,
+    description: string | null,
+    is_international: boolean | null,
+    latitude: number | null,
+    longitude: number | null,
+    memo: string | null,
+    posted_at: string | null,
+    status: POSTED | PENDING | null,
+    transacted_at: string | null,
+    type: CREDIT | DEBIT | null
+  },
+  set_by?: {
+    amount: FEED | USER | SYSTEM | null,
+    category: FEED | USER | SYSTEM | null,
+    currency_code: FEED | USER | SYSTEM | null,
+    date: FEED | USER | SYSTEM | null,
+    description: FEED | USER | SYSTEM | null,
+    is_international: FEED | USER | SYSTEM | null,
+    latitude: FEED | USER | SYSTEM | null,
+    longitude: FEED | USER | SYSTEM | null,
+    memo: FEED | USER | SYSTEM | null,
+    posted_at: FEED | USER | SYSTEM | null,
+    status: FEED | USER | SYSTEM | null,
+    transacted_at: FEED | USER | SYSTEM | null,
+    type: FEED | USER | SYSTEM | null
+  },
+  category?: {
+    guid: string,
+    name: string,
+    top_level_category: string | null,
+    self: string | null
+  } | null,
+  counterparties?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string | null
+  }[] | null,
+  merchant?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string
+  } | null,
+  repeating_transaction?: {
+    frequency: EVERY_WEEK | EVERY_OTHER_WEEK | TWICE_A_MONTH | EVERY_MONTH | EVERY_OTHER_MONTH | EVERY_QUARTER | EVERY_OTHER_QUARTER | EVERY_YEAR | UNKNOWN,
+    guid: string,
+    self: string | null,
+    type: BILL | SUBSCRIPTION | INCOME | UNKNOWN
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page: number,
+  per_page: number,
+  total_entries: number,
+  total_pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactionsByTag
+
+`transactions.listTransactionsByTag`
+
+List transactions by tag: GET /users/&#123;user_identifier&#125;/tags/&#123;tag_guid&#125;/transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtechnologies.api.transactions.listTransactionsByTag({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001",tag_guid:"ID-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+GET /users/&#123;user_identifier&#125;/tags/&#123;tag_guid&#125;/transactions. List transactions by tag.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/list-transactions-by-tag.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string,
+  tag_guid: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  records_per_page?: number,
+  from_date?: string,
+  to_date?: string,
+  from_created_at?: string,
+  to_created_at?: string,
+  from_updated_at?: string,
+  to_updated_at?: string,
+  category_guid?: string,
+  category_guid[]?: string[],
+  top_level_category_guid?: string,
+  top_level_category_guid[]?: string[],
+  use_case?: string,
+  includes?: (category | counterparties | feed | merchant | repeating_transaction | set_by)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  },
+  feed?: {
+    amount: number | null,
+    check_number: string | null,
+    currency_code: string | null,
+    description: string | null,
+    is_international: boolean | null,
+    latitude: number | null,
+    longitude: number | null,
+    memo: string | null,
+    posted_at: string | null,
+    status: POSTED | PENDING | null,
+    transacted_at: string | null,
+    type: CREDIT | DEBIT | null
+  },
+  set_by?: {
+    amount: FEED | USER | SYSTEM | null,
+    category: FEED | USER | SYSTEM | null,
+    currency_code: FEED | USER | SYSTEM | null,
+    date: FEED | USER | SYSTEM | null,
+    description: FEED | USER | SYSTEM | null,
+    is_international: FEED | USER | SYSTEM | null,
+    latitude: FEED | USER | SYSTEM | null,
+    longitude: FEED | USER | SYSTEM | null,
+    memo: FEED | USER | SYSTEM | null,
+    posted_at: FEED | USER | SYSTEM | null,
+    status: FEED | USER | SYSTEM | null,
+    transacted_at: FEED | USER | SYSTEM | null,
+    type: FEED | USER | SYSTEM | null
+  },
+  category?: {
+    guid: string,
+    name: string,
+    top_level_category: string | null,
+    self: string | null
+  } | null,
+  counterparties?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string | null
+  }[] | null,
+  merchant?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string
+  } | null,
+  repeating_transaction?: {
+    frequency: EVERY_WEEK | EVERY_OTHER_WEEK | TWICE_A_MONTH | EVERY_MONTH | EVERY_OTHER_MONTH | EVERY_QUARTER | EVERY_OTHER_QUARTER | EVERY_YEAR | UNKNOWN,
+    guid: string,
+    self: string | null,
+    type: BILL | SUBSCRIPTION | INCOME | UNKNOWN
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page: number,
+  per_page: number,
+  total_entries: number,
+  total_pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## readRepeatingTransaction
+
+`transactions.readRepeatingTransaction`
+
+Read Repeating Transaction: GET /users/&#123;user_guid&#125;/repeating_transactions/&#123;repeating_transaction_guid&#125;
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtechnologies.api.transactions.readRepeatingTransaction({path:{user_guid:"USR-00000000-0000-0000-0000-000000000001",repeating_transaction_guid:"ID-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+GET /users/&#123;user_guid&#125;/repeating_transactions/&#123;repeating_transaction_guid&#125;. Read Repeating Transaction.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/read-repeating-transaction.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_guid: string,
+  repeating_transaction_guid: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repeating_transaction` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="repeating_transaction full type">
+
+```text
+{
+  account_guid: string,
+  amount: number | null,
+  description: string,
+  guid: string,
+  member_guid: string,
+  merchant_guid: string,
+  last_posted_date: string,
+  predicted_occurs_on: string,
+  recurrence_type: EVERY_WEEK | EVERY_OTHER_WEEK | TWICE_A_MONTH | EVERY_MONTH | EVERY_OTHER_MONTH | EVERY_QUARTER | EVERY_OTHER_QUARTER | EVERY_YEAR | UNKNOWN,
+  user_guid: string,
+  repeating_transaction_type: BILL | SUBSCRIPTION | INCOME | UNKNOWN,
+  transaction_type: DEBIT | CREDIT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## readTransaction
+
+`transactions.readTransaction`
+
+Read transaction: GET /users/&#123;user_guid&#125;/transactions/&#123;transaction_guid&#125;
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtechnologies.api.transactions.readTransaction({path:{user_guid:"USR-00000000-0000-0000-0000-000000000001",transaction_guid:"ID-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+GET /users/&#123;user_guid&#125;/transactions/&#123;transaction_guid&#125;. Read transaction.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/read-transaction.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_guid: string,
+  transaction_guid: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  includes?: (category | counterparties | feed | merchant | repeating_transaction | set_by)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  },
+  feed?: {
+    amount: number | null,
+    check_number: string | null,
+    currency_code: string | null,
+    description: string | null,
+    is_international: boolean | null,
+    latitude: number | null,
+    longitude: number | null,
+    memo: string | null,
+    posted_at: string | null,
+    status: POSTED | PENDING | null,
+    transacted_at: string | null,
+    type: CREDIT | DEBIT | null
+  },
+  set_by?: {
+    amount: FEED | USER | SYSTEM | null,
+    category: FEED | USER | SYSTEM | null,
+    currency_code: FEED | USER | SYSTEM | null,
+    date: FEED | USER | SYSTEM | null,
+    description: FEED | USER | SYSTEM | null,
+    is_international: FEED | USER | SYSTEM | null,
+    latitude: FEED | USER | SYSTEM | null,
+    longitude: FEED | USER | SYSTEM | null,
+    memo: FEED | USER | SYSTEM | null,
+    posted_at: FEED | USER | SYSTEM | null,
+    status: FEED | USER | SYSTEM | null,
+    transacted_at: FEED | USER | SYSTEM | null,
+    type: FEED | USER | SYSTEM | null
+  },
+  category?: {
+    guid: string,
+    name: string,
+    top_level_category: string | null,
+    self: string | null
+  } | null,
+  counterparties?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string | null
+  }[] | null,
+  merchant?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string
+  } | null,
+  repeating_transaction?: {
+    frequency: EVERY_WEEK | EVERY_OTHER_WEEK | TWICE_A_MONTH | EVERY_MONTH | EVERY_OTHER_MONTH | EVERY_QUARTER | EVERY_OTHER_QUARTER | EVERY_YEAR | UNKNOWN,
+    guid: string,
+    self: string | null,
+    type: BILL | SUBSCRIPTION | INCOME | UNKNOWN
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## readTransactionByAccount
+
+`transactions.readTransactionByAccount`
+
+Read transaction by account: GET /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/accounts/&#123;account_identifier&#125;/transactions/&#123;transaction_identifier&#125;
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtechnologies.api.transactions.readTransactionByAccount({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001",member_identifier:"MBR-00000000-0000-0000-0000-000000000001",account_identifier:"ACT-00000000-0000-0000-0000-000000000001",transaction_identifier:"ID-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+GET /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/accounts/&#123;account_identifier&#125;/transactions/&#123;transaction_identifier&#125;. Read transaction by account.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/read-transaction-by-account.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string,
+  member_identifier: string,
+  account_identifier: string,
+  transaction_identifier: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  includes?: (category | counterparties | feed | merchant | repeating_transaction | set_by)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  },
+  feed?: {
+    amount: number | null,
+    check_number: string | null,
+    currency_code: string | null,
+    description: string | null,
+    is_international: boolean | null,
+    latitude: number | null,
+    longitude: number | null,
+    memo: string | null,
+    posted_at: string | null,
+    status: POSTED | PENDING | null,
+    transacted_at: string | null,
+    type: CREDIT | DEBIT | null
+  },
+  set_by?: {
+    amount: FEED | USER | SYSTEM | null,
+    category: FEED | USER | SYSTEM | null,
+    currency_code: FEED | USER | SYSTEM | null,
+    date: FEED | USER | SYSTEM | null,
+    description: FEED | USER | SYSTEM | null,
+    is_international: FEED | USER | SYSTEM | null,
+    latitude: FEED | USER | SYSTEM | null,
+    longitude: FEED | USER | SYSTEM | null,
+    memo: FEED | USER | SYSTEM | null,
+    posted_at: FEED | USER | SYSTEM | null,
+    status: FEED | USER | SYSTEM | null,
+    transacted_at: FEED | USER | SYSTEM | null,
+    type: FEED | USER | SYSTEM | null
+  },
+  category?: {
+    guid: string,
+    name: string,
+    top_level_category: string | null,
+    self: string | null
+  } | null,
+  counterparties?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string | null
+  }[] | null,
+  merchant?: {
+    confidence_level: string | null,
+    guid: string | null,
+    logo_url: string | null,
+    name: string,
+    self: string | null,
+    website_url: string
+  } | null,
+  repeating_transaction?: {
+    frequency: EVERY_WEEK | EVERY_OTHER_WEEK | TWICE_A_MONTH | EVERY_MONTH | EVERY_OTHER_MONTH | EVERY_QUARTER | EVERY_OTHER_QUARTER | EVERY_YEAR | UNKNOWN,
+    guid: string,
+    self: string | null,
+    type: BILL | SUBSCRIPTION | INCOME | UNKNOWN
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## repeatingTransactions
+
+`transactions.repeatingTransactions`
+
+List Repeating Transactions: GET /users/&#123;user_guid&#125;/repeating_transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.mxtechnologies.api.transactions.repeatingTransactions({path:{user_guid:"USR-00000000-0000-0000-0000-000000000001"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+GET /users/&#123;user_guid&#125;/repeating_transactions. List Repeating Transactions.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/list-repeating-transactions.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_guid: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repeating_transactions` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="repeating_transactions full type">
+
+```text
+{
+  account_guid: string,
+  amount: number | null,
+  description: string,
+  guid: string,
+  member_guid: string,
+  merchant_guid: string,
+  last_posted_date: string,
+  predicted_occurs_on: string,
+  recurrence_type: EVERY_WEEK | EVERY_OTHER_WEEK | TWICE_A_MONTH | EVERY_MONTH | EVERY_OTHER_MONTH | EVERY_QUARTER | EVERY_OTHER_QUARTER | EVERY_YEAR | UNKNOWN,
+  user_guid: string,
+  repeating_transaction_type: BILL | SUBSCRIPTION | INCOME | UNKNOWN,
+  transaction_type: DEBIT | CREDIT
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page: number,
+  per_page: number,
+  total_entries: number,
+  total_pages: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTransaction
+
+`transactions.updateTransaction`
+
+Update transaction: PUT /users/&#123;user_guid&#125;/transactions/&#123;transaction_guid&#125;
+
+**Risk:** `write`
+
+```ts
+await corsair.mxtechnologies.api.transactions.updateTransaction({path:{user_guid:"USR-00000000-0000-0000-0000-000000000001",transaction_guid:"ID-00000000-0000-0000-0000-000000000001"},body:{transaction:{category_guid:"CAT-b6d61a19-30a7-e852-2703-bdfb4072289e",date:"2016-10-06",description:"new description",memo:"This is a memo"}}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+PUT /users/&#123;user_guid&#125;/transactions/&#123;transaction_guid&#125;. Update transaction.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/update-transaction.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_guid: string,
+  transaction_guid: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  transaction: {
+    date?: string,
+    memo?: string,
+    category_guid?: string,
+    description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTransactionByAccount
+
+`transactions.updateTransactionByAccount`
+
+Update transaction by account: PUT /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/accounts/&#123;account_identifier&#125;/transactions/&#123;transaction_identifier&#125;
+
+**Risk:** `write`
+
+```ts
+await corsair.mxtechnologies.api.transactions.updateTransactionByAccount({path:{user_identifier:"USR-00000000-0000-0000-0000-000000000001",member_identifier:"MBR-00000000-0000-0000-0000-000000000001",account_identifier:"ACT-00000000-0000-0000-0000-000000000001",transaction_identifier:"ID-00000000-0000-0000-0000-000000000001"},body:{transaction:{category_guid:"CAT-b6d61a19-30a7-e852-2703-bdfb4072289e",date:"2016-10-06",description:"new description",memo:"This is a memo"}}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+PUT /users/&#123;user_identifier&#125;/members/&#123;member_identifier&#125;/accounts/&#123;account_identifier&#125;/transactions/&#123;transaction_identifier&#125;. Update transaction by account.  Source: https://docs.mx.com/api-reference/platform-api/v20260929/reference/transactions/update-transaction-by-account.md
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  user_identifier: string,
+  member_identifier: string,
+  account_identifier: string,
+  transaction_identifier: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  transaction: {
+    date?: string,
+    memo?: string,
+    category_guid?: string,
+    description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  amount: number,
+  currency_code: string | null,
+  date: string | null,
+  description: string | null,
+  guid: string | null,
+  id: string | null,
+  self: string,
+  status: POSTED | PENDING | null,
+  type: CREDIT | DEBIT | null,
+  details: {
+    check_number: string | null,
+    extended_transaction_type: string | null,
+    has_been_split: boolean,
+    has_been_viewed: boolean | null,
+    is_direct_deposit: boolean,
+    is_expense: boolean,
+    is_fee: boolean,
+    is_flagged: boolean | null,
+    is_hidden: boolean | null,
+    is_income: boolean | null,
+    is_international: boolean | null,
+    is_managed_by_user: boolean | null,
+    is_manual: boolean | null,
+    is_recurring: boolean | null,
+    is_subscription: boolean,
+    localized_description: string | null,
+    localized_memo: string | null,
+    memo: string | null,
+    posted_at: string | null,
+    transacted_at: string | null
+  },
+  account?: {
+    account_number_display: string | null,
+    current_balance: number | null,
+    subtype: string | null,
+    type: ANY | CASH | CHECKING | CHECKING_LINE_OF_CREDIT | CREDIT_CARD | DIGITAL_WALLET | LOAN | LINE_OF_CREDIT | SAVINGS | INVESTMENT | MORTGAGE | INSURANCE | PREPAID | PROPERTY | null,
+    guid: string | null,
+    id: string | null,
+    name: string | null,
+    nickname: string | null,
+    self: string,
+    metadata: string | null
+  },
+  member?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    name: string | null,
+    self: string
+  },
+  user?: {
+    guid: string,
+    id: string | null,
+    metadata: string | null,
+    self: string
+  },
+  mx_record?: {
+    created_at: string | null,
+    updated_at: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

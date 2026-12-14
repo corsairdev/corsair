@@ -1,0 +1,133 @@
+---
+title: "Files.com API: Event Delivery Attempts"
+sidebarTitle: "Event Delivery Attempts"
+description: "Files.com API reference for Event Delivery Attempts: 2 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`eventDeliveryAttempts.get`
+
+Show Event Delivery Attempt.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.eventDeliveryAttempts.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Event Delivery Attempt ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Event Delivery Attempt ID |
+| `event_record_id` | `number \| null` | No | Event Record ID |
+| `event_subscription_id` | `number \| null` | No | Event Subscription ID |
+| `event_target_id` | `number \| null` | No | Event Target ID |
+| `activity_notification_batch_id` | `number \| null` | No | Shared summary ID when this event is delivered in a Slack or Teams subfolder summary. All events in a summary share its delivery outcome. |
+| `workspace_id` | `number \| null` | No | Workspace ID. 0 means the default workspace or site-wide. |
+| `status` | `string \| null` | No | Delivery status. |
+| `attempt_number` | `number \| null` | No | Number of delivery attempts made. |
+| `response_code` | `number \| null` | No | HTTP response code, if applicable. |
+| `error_message` | `string \| null` | No | Delivery error message, if applicable. |
+| `response_body` | `string \| null` | No | Delivery response body, if applicable. |
+| `latency_ms` | `number \| null` | No | Delivery latency in milliseconds. |
+| `delivered_at` | `string \| null` | No | Successful delivery date/time. |
+| `last_attempted_at` | `string \| null` | No | Most recent attempt date/time. |
+| `next_attempt_at` | `string \| null` | No | Next scheduled attempt date/time. |
+| `created_at` | `string \| null` | No | Delivery Attempt create date/time. |
+
+
+
+---
+
+## list
+
+`eventDeliveryAttempts.list`
+
+List Event Delivery Attempts.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.eventDeliveryAttempts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `created_at`, `status`, `event_record_id`, `event_target_id` or `workspace_id`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `status`, `workspace_id`, `event_record_id` or `event_target_id`. Valid field combinations are `[ workspace_id, status ]`, `[ workspace_id, event_record_id ]` or `[ workspace_id, event_target_id ]`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  event_record_id?: number | null,
+  event_subscription_id?: number | null,
+  event_target_id?: number | null,
+  activity_notification_batch_id?: number | null,
+  workspace_id?: number | null,
+  status?: string | null,
+  attempt_number?: number | null,
+  response_code?: number | null,
+  error_message?: string | null,
+  response_body?: string | null,
+  latency_ms?: number | null,
+  delivered_at?: string | null,
+  last_attempted_at?: string | null,
+  next_attempt_at?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,317 @@
+---
+title: "OpenAI API: Batches"
+sidebarTitle: "Batches"
+description: "OpenAI API reference for Batches: 4 `openai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenAI API reference](/plugins/openai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`batches.cancel`
+
+Cancel an in-progress batch job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openai.api.batches.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `batch` | Yes | — |
+| `endpoint` | `string` | Yes | — |
+| `input_file_id` | `string` | Yes | — |
+| `completion_window` | `string` | Yes | — |
+| `status` | `validating \| failed \| in_progress \| finalizing \| completed \| expired \| cancelling \| cancelled` | Yes | — |
+| `output_file_id` | `string` | No | — |
+| `error_file_id` | `string` | No | — |
+| `created_at` | `number` | Yes | — |
+| `in_progress_at` | `number` | No | — |
+| `expires_at` | `number` | No | — |
+| `finalizing_at` | `number` | No | — |
+| `completed_at` | `number` | No | — |
+| `failed_at` | `number` | No | — |
+| `expired_at` | `number` | No | — |
+| `cancelling_at` | `number` | No | — |
+| `cancelled_at` | `number` | No | — |
+| `request_counts` | `object` | No | — |
+| `errors` | `object` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_counts full type">
+
+```text
+{
+  total: number,
+  completed: number,
+  failed: number
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  data?: {
+    code: string,
+    message: string,
+    param?: string | null,
+    line?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`batches.create`
+
+Create a batch job
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.batches.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inputFileId` | `string` | Yes | — |
+| `endpoint` | `/v1/chat/completions \| /v1/completions \| /v1/embeddings \| /v1/responses` | Yes | — |
+| `completionWindow` | `24h` | Yes | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `batch` | Yes | — |
+| `endpoint` | `string` | Yes | — |
+| `input_file_id` | `string` | Yes | — |
+| `completion_window` | `string` | Yes | — |
+| `status` | `validating \| failed \| in_progress \| finalizing \| completed \| expired \| cancelling \| cancelled` | Yes | — |
+| `output_file_id` | `string` | No | — |
+| `error_file_id` | `string` | No | — |
+| `created_at` | `number` | Yes | — |
+| `in_progress_at` | `number` | No | — |
+| `expires_at` | `number` | No | — |
+| `finalizing_at` | `number` | No | — |
+| `completed_at` | `number` | No | — |
+| `failed_at` | `number` | No | — |
+| `expired_at` | `number` | No | — |
+| `cancelling_at` | `number` | No | — |
+| `cancelled_at` | `number` | No | — |
+| `request_counts` | `object` | No | — |
+| `errors` | `object` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_counts full type">
+
+```text
+{
+  total: number,
+  completed: number,
+  failed: number
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  data?: {
+    code: string,
+    message: string,
+    param?: string | null,
+    line?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batches.list`
+
+List batch jobs
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.batches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `first_id` | `string` | No | — |
+| `last_id` | `string` | No | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: batch,
+  endpoint: string,
+  input_file_id: string,
+  completion_window: string,
+  status: validating | failed | in_progress | finalizing | completed | expired | cancelling | cancelled,
+  output_file_id?: string,
+  error_file_id?: string,
+  created_at: number,
+  in_progress_at?: number,
+  expires_at?: number,
+  finalizing_at?: number,
+  completed_at?: number,
+  failed_at?: number,
+  expired_at?: number,
+  cancelling_at?: number,
+  cancelled_at?: number,
+  request_counts?: {
+    total: number,
+    completed: number,
+    failed: number
+  },
+  errors?: {
+    data?: {
+      code: string,
+      message: string,
+      param?: string | null,
+      line?: number | null
+    }[]
+  },
+  metadata?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`batches.retrieve`
+
+Retrieve a batch job
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.batches.retrieve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `batch` | Yes | — |
+| `endpoint` | `string` | Yes | — |
+| `input_file_id` | `string` | Yes | — |
+| `completion_window` | `string` | Yes | — |
+| `status` | `validating \| failed \| in_progress \| finalizing \| completed \| expired \| cancelling \| cancelled` | Yes | — |
+| `output_file_id` | `string` | No | — |
+| `error_file_id` | `string` | No | — |
+| `created_at` | `number` | Yes | — |
+| `in_progress_at` | `number` | No | — |
+| `expires_at` | `number` | No | — |
+| `finalizing_at` | `number` | No | — |
+| `completed_at` | `number` | No | — |
+| `failed_at` | `number` | No | — |
+| `expired_at` | `number` | No | — |
+| `cancelling_at` | `number` | No | — |
+| `cancelled_at` | `number` | No | — |
+| `request_counts` | `object` | No | — |
+| `errors` | `object` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request_counts full type">
+
+```text
+{
+  total: number,
+  completed: number,
+  failed: number
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  data?: {
+    code: string,
+    message: string,
+    param?: string | null,
+    line?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

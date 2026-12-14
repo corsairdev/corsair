@@ -1,0 +1,1898 @@
+---
+title: "Polar webhooks: Order"
+sidebarTitle: "Order"
+description: "Polar webhooks for Order: 4 events with payload and response types."
+---
+
+<Info>
+Part of the [Polar webhooks reference](/plugins/polar/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Created
+
+`order.created`
+
+Sent when a new order is created. A new order is created when: * A customer purchases a one-time product. In this case, `billing_reason` is set to `purchase`. * A customer starts a subscription. In this case, `billing_reason` is set to `subscription_create`. * A subscription is renewed. In this case, `billing_reason` is set to `subscription_cycle`. * A subscription is upgraded or downgraded with an immediate proration invoice. In this case, `billing_reason` is set to `subscription_update`. &gt; [!WARNING] &gt; The order might not be paid yet, so the `status` field might be `pending`. Polar event `order.created`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  status?: string | null,
+  paid?: boolean | null,
+  subtotal_amount?: number | null,
+  discount_amount?: number | null,
+  net_amount?: number | null,
+  tax_amount?: number | null,
+  total_amount?: number | null,
+  applied_balance_amount?: number | null,
+  due_amount?: number | null,
+  refunded_amount?: number | null,
+  refunded_tax_amount?: number | null,
+  currency?: string | null,
+  billing_reason?: string | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  invoice_number?: string | null | null,
+  is_invoice_generated?: boolean | null,
+  receipt_number?: string | null | null,
+  seats?: number | null | null,
+  units?: number | null | null,
+  customer_id?: string | null,
+  product_id?: string | null | null,
+  discount_id?: string | null | null,
+  subscription_id?: string | null | null,
+  checkout_id?: string | null | null,
+  next_payment_attempt_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+  platform_fee_amount?: number | null,
+  platform_fee_currency?: string | null | null,
+  customer?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  } | null,
+  product?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  } | null | null,
+  discount?: {
+    duration?: string | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    type?: string | null,
+    basis_points?: number | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    basis_points?: number | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | null | null,
+  subscription?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    recurring_interval?: string | null,
+    recurring_interval_count?: number | null,
+    status?: string | null,
+    current_period_start?: string | null,
+    current_period_end?: string | null,
+    current_meter_period_start?: string | null | null,
+    current_meter_period_end?: string | null | null,
+    trial_start?: string | null | null,
+    trial_end?: string | null | null,
+    cancel_at_period_end?: boolean | null,
+    canceled_at?: string | null | null,
+    started_at?: string | null | null,
+    ends_at?: string | null | null,
+    ended_at?: string | null | null,
+    past_due_at?: string | null | null,
+    pause_at_period_end?: boolean | null,
+    paused_at?: string | null | null,
+    resumes_at?: string | null | null,
+    customer_id?: string | null,
+    product_id?: string | null,
+    discount_id?: string | null | null,
+    checkout_id?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    customer_cancellation_reason?: string | null | null,
+    customer_cancellation_comment?: string | null | null
+  } | null | null,
+  items?: {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    label?: string | null,
+    amount?: number | null,
+    tax_amount?: number | null,
+    proration?: boolean | null,
+    product_price_id?: string | null | null,
+    start_timestamp?: string | null | null,
+    end_timestamp?: string | null | null
+  }[] | null,
+  description?: string | null,
+  refundable_amount?: number | null,
+  refundable_tax_amount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: string | null,
+  timestamp?: string | null,
+  api_version?: string | null,
+  data?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    status?: string | null,
+    paid?: boolean | null,
+    subtotal_amount?: number | null,
+    discount_amount?: number | null,
+    net_amount?: number | null,
+    tax_amount?: number | null,
+    total_amount?: number | null,
+    applied_balance_amount?: number | null,
+    due_amount?: number | null,
+    refunded_amount?: number | null,
+    refunded_tax_amount?: number | null,
+    currency?: string | null,
+    billing_reason?: string | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    invoice_number?: string | null | null,
+    is_invoice_generated?: boolean | null,
+    receipt_number?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    customer_id?: string | null,
+    product_id?: string | null | null,
+    discount_id?: string | null | null,
+    subscription_id?: string | null | null,
+    checkout_id?: string | null | null,
+    next_payment_attempt_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+    platform_fee_amount?: number | null,
+    platform_fee_currency?: string | null | null,
+    customer?: {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      external_id?: string | null | null,
+      email?: string | null | null,
+      email_verified?: boolean | null,
+      type?: string | null,
+      name?: string | null | null,
+      billing_name?: string | null | null,
+      billing_address?: {
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        country?: string | null
+      } | null | null,
+      tax_id?: any[] | null | null,
+      locale?: string | null | null,
+      organization_id?: string | null,
+      default_payment_method_id?: string | null | null,
+      deleted_at?: string | null | null,
+      first_user_event_at?: string | null | null,
+      avatar_url?: string | null | null
+    } | null,
+    product?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      trial_interval?: string | null | null,
+      trial_interval_count?: number | null | null,
+      name?: string | null,
+      description?: string | null | null,
+      visibility?: string | null,
+      recurring_interval?: string | null | null,
+      recurring_interval_count?: number | null | null,
+      meter_interval?: string | null | null,
+      meter_interval_count?: number | null | null,
+      is_recurring?: boolean | null,
+      is_archived?: boolean | null,
+      organization_id?: string | null
+    } | null | null,
+    discount?: {
+      duration?: string | null,
+      type?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      amounts?: Record<string, number> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      duration_in_months?: number | null,
+      type?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      amounts?: Record<string, number> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      type?: string | null,
+      basis_points?: number | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      duration_in_months?: number | null,
+      type?: string | null,
+      basis_points?: number | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | null | null,
+    subscription?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      recurring_interval?: string | null,
+      recurring_interval_count?: number | null,
+      status?: string | null,
+      current_period_start?: string | null,
+      current_period_end?: string | null,
+      current_meter_period_start?: string | null | null,
+      current_meter_period_end?: string | null | null,
+      trial_start?: string | null | null,
+      trial_end?: string | null | null,
+      cancel_at_period_end?: boolean | null,
+      canceled_at?: string | null | null,
+      started_at?: string | null | null,
+      ends_at?: string | null | null,
+      ended_at?: string | null | null,
+      past_due_at?: string | null | null,
+      pause_at_period_end?: boolean | null,
+      paused_at?: string | null | null,
+      resumes_at?: string | null | null,
+      customer_id?: string | null,
+      product_id?: string | null,
+      discount_id?: string | null | null,
+      checkout_id?: string | null | null,
+      seats?: number | null | null,
+      units?: number | null | null,
+      customer_cancellation_reason?: string | null | null,
+      customer_cancellation_comment?: string | null | null
+    } | null | null,
+    items?: {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      label?: string | null,
+      amount?: number | null,
+      tax_amount?: number | null,
+      proration?: boolean | null,
+      product_price_id?: string | null | null,
+      start_timestamp?: string | null | null,
+      end_timestamp?: string | null | null
+    }[] | null,
+    description?: string | null,
+    refundable_amount?: number | null,
+    refundable_tax_amount?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+polar({
+    webhookHooks: {
+        order: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Paid
+
+`order.paid`
+
+Sent when an order is paid. When you receive this event, the order is fully processed and payment has been received. Polar event `order.paid`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  status?: string | null,
+  paid?: boolean | null,
+  subtotal_amount?: number | null,
+  discount_amount?: number | null,
+  net_amount?: number | null,
+  tax_amount?: number | null,
+  total_amount?: number | null,
+  applied_balance_amount?: number | null,
+  due_amount?: number | null,
+  refunded_amount?: number | null,
+  refunded_tax_amount?: number | null,
+  currency?: string | null,
+  billing_reason?: string | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  invoice_number?: string | null | null,
+  is_invoice_generated?: boolean | null,
+  receipt_number?: string | null | null,
+  seats?: number | null | null,
+  units?: number | null | null,
+  customer_id?: string | null,
+  product_id?: string | null | null,
+  discount_id?: string | null | null,
+  subscription_id?: string | null | null,
+  checkout_id?: string | null | null,
+  next_payment_attempt_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+  platform_fee_amount?: number | null,
+  platform_fee_currency?: string | null | null,
+  customer?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  } | null,
+  product?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  } | null | null,
+  discount?: {
+    duration?: string | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    type?: string | null,
+    basis_points?: number | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    basis_points?: number | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | null | null,
+  subscription?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    recurring_interval?: string | null,
+    recurring_interval_count?: number | null,
+    status?: string | null,
+    current_period_start?: string | null,
+    current_period_end?: string | null,
+    current_meter_period_start?: string | null | null,
+    current_meter_period_end?: string | null | null,
+    trial_start?: string | null | null,
+    trial_end?: string | null | null,
+    cancel_at_period_end?: boolean | null,
+    canceled_at?: string | null | null,
+    started_at?: string | null | null,
+    ends_at?: string | null | null,
+    ended_at?: string | null | null,
+    past_due_at?: string | null | null,
+    pause_at_period_end?: boolean | null,
+    paused_at?: string | null | null,
+    resumes_at?: string | null | null,
+    customer_id?: string | null,
+    product_id?: string | null,
+    discount_id?: string | null | null,
+    checkout_id?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    customer_cancellation_reason?: string | null | null,
+    customer_cancellation_comment?: string | null | null
+  } | null | null,
+  items?: {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    label?: string | null,
+    amount?: number | null,
+    tax_amount?: number | null,
+    proration?: boolean | null,
+    product_price_id?: string | null | null,
+    start_timestamp?: string | null | null,
+    end_timestamp?: string | null | null
+  }[] | null,
+  description?: string | null,
+  refundable_amount?: number | null,
+  refundable_tax_amount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: string | null,
+  timestamp?: string | null,
+  api_version?: string | null,
+  data?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    status?: string | null,
+    paid?: boolean | null,
+    subtotal_amount?: number | null,
+    discount_amount?: number | null,
+    net_amount?: number | null,
+    tax_amount?: number | null,
+    total_amount?: number | null,
+    applied_balance_amount?: number | null,
+    due_amount?: number | null,
+    refunded_amount?: number | null,
+    refunded_tax_amount?: number | null,
+    currency?: string | null,
+    billing_reason?: string | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    invoice_number?: string | null | null,
+    is_invoice_generated?: boolean | null,
+    receipt_number?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    customer_id?: string | null,
+    product_id?: string | null | null,
+    discount_id?: string | null | null,
+    subscription_id?: string | null | null,
+    checkout_id?: string | null | null,
+    next_payment_attempt_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+    platform_fee_amount?: number | null,
+    platform_fee_currency?: string | null | null,
+    customer?: {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      external_id?: string | null | null,
+      email?: string | null | null,
+      email_verified?: boolean | null,
+      type?: string | null,
+      name?: string | null | null,
+      billing_name?: string | null | null,
+      billing_address?: {
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        country?: string | null
+      } | null | null,
+      tax_id?: any[] | null | null,
+      locale?: string | null | null,
+      organization_id?: string | null,
+      default_payment_method_id?: string | null | null,
+      deleted_at?: string | null | null,
+      first_user_event_at?: string | null | null,
+      avatar_url?: string | null | null
+    } | null,
+    product?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      trial_interval?: string | null | null,
+      trial_interval_count?: number | null | null,
+      name?: string | null,
+      description?: string | null | null,
+      visibility?: string | null,
+      recurring_interval?: string | null | null,
+      recurring_interval_count?: number | null | null,
+      meter_interval?: string | null | null,
+      meter_interval_count?: number | null | null,
+      is_recurring?: boolean | null,
+      is_archived?: boolean | null,
+      organization_id?: string | null
+    } | null | null,
+    discount?: {
+      duration?: string | null,
+      type?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      amounts?: Record<string, number> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      duration_in_months?: number | null,
+      type?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      amounts?: Record<string, number> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      type?: string | null,
+      basis_points?: number | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      duration_in_months?: number | null,
+      type?: string | null,
+      basis_points?: number | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | null | null,
+    subscription?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      recurring_interval?: string | null,
+      recurring_interval_count?: number | null,
+      status?: string | null,
+      current_period_start?: string | null,
+      current_period_end?: string | null,
+      current_meter_period_start?: string | null | null,
+      current_meter_period_end?: string | null | null,
+      trial_start?: string | null | null,
+      trial_end?: string | null | null,
+      cancel_at_period_end?: boolean | null,
+      canceled_at?: string | null | null,
+      started_at?: string | null | null,
+      ends_at?: string | null | null,
+      ended_at?: string | null | null,
+      past_due_at?: string | null | null,
+      pause_at_period_end?: boolean | null,
+      paused_at?: string | null | null,
+      resumes_at?: string | null | null,
+      customer_id?: string | null,
+      product_id?: string | null,
+      discount_id?: string | null | null,
+      checkout_id?: string | null | null,
+      seats?: number | null | null,
+      units?: number | null | null,
+      customer_cancellation_reason?: string | null | null,
+      customer_cancellation_comment?: string | null | null
+    } | null | null,
+    items?: {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      label?: string | null,
+      amount?: number | null,
+      tax_amount?: number | null,
+      proration?: boolean | null,
+      product_price_id?: string | null | null,
+      start_timestamp?: string | null | null,
+      end_timestamp?: string | null | null
+    }[] | null,
+    description?: string | null,
+    refundable_amount?: number | null,
+    refundable_tax_amount?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+polar({
+    webhookHooks: {
+        order: {
+            paid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Refunded
+
+`order.refunded`
+
+Sent when an order is fully or partially refunded. Polar event `order.refunded`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  status?: string | null,
+  paid?: boolean | null,
+  subtotal_amount?: number | null,
+  discount_amount?: number | null,
+  net_amount?: number | null,
+  tax_amount?: number | null,
+  total_amount?: number | null,
+  applied_balance_amount?: number | null,
+  due_amount?: number | null,
+  refunded_amount?: number | null,
+  refunded_tax_amount?: number | null,
+  currency?: string | null,
+  billing_reason?: string | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  invoice_number?: string | null | null,
+  is_invoice_generated?: boolean | null,
+  receipt_number?: string | null | null,
+  seats?: number | null | null,
+  units?: number | null | null,
+  customer_id?: string | null,
+  product_id?: string | null | null,
+  discount_id?: string | null | null,
+  subscription_id?: string | null | null,
+  checkout_id?: string | null | null,
+  next_payment_attempt_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+  platform_fee_amount?: number | null,
+  platform_fee_currency?: string | null | null,
+  customer?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  } | null,
+  product?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  } | null | null,
+  discount?: {
+    duration?: string | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    type?: string | null,
+    basis_points?: number | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    basis_points?: number | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | null | null,
+  subscription?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    recurring_interval?: string | null,
+    recurring_interval_count?: number | null,
+    status?: string | null,
+    current_period_start?: string | null,
+    current_period_end?: string | null,
+    current_meter_period_start?: string | null | null,
+    current_meter_period_end?: string | null | null,
+    trial_start?: string | null | null,
+    trial_end?: string | null | null,
+    cancel_at_period_end?: boolean | null,
+    canceled_at?: string | null | null,
+    started_at?: string | null | null,
+    ends_at?: string | null | null,
+    ended_at?: string | null | null,
+    past_due_at?: string | null | null,
+    pause_at_period_end?: boolean | null,
+    paused_at?: string | null | null,
+    resumes_at?: string | null | null,
+    customer_id?: string | null,
+    product_id?: string | null,
+    discount_id?: string | null | null,
+    checkout_id?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    customer_cancellation_reason?: string | null | null,
+    customer_cancellation_comment?: string | null | null
+  } | null | null,
+  items?: {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    label?: string | null,
+    amount?: number | null,
+    tax_amount?: number | null,
+    proration?: boolean | null,
+    product_price_id?: string | null | null,
+    start_timestamp?: string | null | null,
+    end_timestamp?: string | null | null
+  }[] | null,
+  description?: string | null,
+  refundable_amount?: number | null,
+  refundable_tax_amount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: string | null,
+  timestamp?: string | null,
+  api_version?: string | null,
+  data?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    status?: string | null,
+    paid?: boolean | null,
+    subtotal_amount?: number | null,
+    discount_amount?: number | null,
+    net_amount?: number | null,
+    tax_amount?: number | null,
+    total_amount?: number | null,
+    applied_balance_amount?: number | null,
+    due_amount?: number | null,
+    refunded_amount?: number | null,
+    refunded_tax_amount?: number | null,
+    currency?: string | null,
+    billing_reason?: string | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    invoice_number?: string | null | null,
+    is_invoice_generated?: boolean | null,
+    receipt_number?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    customer_id?: string | null,
+    product_id?: string | null | null,
+    discount_id?: string | null | null,
+    subscription_id?: string | null | null,
+    checkout_id?: string | null | null,
+    next_payment_attempt_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+    platform_fee_amount?: number | null,
+    platform_fee_currency?: string | null | null,
+    customer?: {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      external_id?: string | null | null,
+      email?: string | null | null,
+      email_verified?: boolean | null,
+      type?: string | null,
+      name?: string | null | null,
+      billing_name?: string | null | null,
+      billing_address?: {
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        country?: string | null
+      } | null | null,
+      tax_id?: any[] | null | null,
+      locale?: string | null | null,
+      organization_id?: string | null,
+      default_payment_method_id?: string | null | null,
+      deleted_at?: string | null | null,
+      first_user_event_at?: string | null | null,
+      avatar_url?: string | null | null
+    } | null,
+    product?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      trial_interval?: string | null | null,
+      trial_interval_count?: number | null | null,
+      name?: string | null,
+      description?: string | null | null,
+      visibility?: string | null,
+      recurring_interval?: string | null | null,
+      recurring_interval_count?: number | null | null,
+      meter_interval?: string | null | null,
+      meter_interval_count?: number | null | null,
+      is_recurring?: boolean | null,
+      is_archived?: boolean | null,
+      organization_id?: string | null
+    } | null | null,
+    discount?: {
+      duration?: string | null,
+      type?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      amounts?: Record<string, number> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      duration_in_months?: number | null,
+      type?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      amounts?: Record<string, number> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      type?: string | null,
+      basis_points?: number | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      duration_in_months?: number | null,
+      type?: string | null,
+      basis_points?: number | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | null | null,
+    subscription?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      recurring_interval?: string | null,
+      recurring_interval_count?: number | null,
+      status?: string | null,
+      current_period_start?: string | null,
+      current_period_end?: string | null,
+      current_meter_period_start?: string | null | null,
+      current_meter_period_end?: string | null | null,
+      trial_start?: string | null | null,
+      trial_end?: string | null | null,
+      cancel_at_period_end?: boolean | null,
+      canceled_at?: string | null | null,
+      started_at?: string | null | null,
+      ends_at?: string | null | null,
+      ended_at?: string | null | null,
+      past_due_at?: string | null | null,
+      pause_at_period_end?: boolean | null,
+      paused_at?: string | null | null,
+      resumes_at?: string | null | null,
+      customer_id?: string | null,
+      product_id?: string | null,
+      discount_id?: string | null | null,
+      checkout_id?: string | null | null,
+      seats?: number | null | null,
+      units?: number | null | null,
+      customer_cancellation_reason?: string | null | null,
+      customer_cancellation_comment?: string | null | null
+    } | null | null,
+    items?: {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      label?: string | null,
+      amount?: number | null,
+      tax_amount?: number | null,
+      proration?: boolean | null,
+      product_price_id?: string | null | null,
+      start_timestamp?: string | null | null,
+      end_timestamp?: string | null | null
+    }[] | null,
+    description?: string | null,
+    refundable_amount?: number | null,
+    refundable_tax_amount?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+polar({
+    webhookHooks: {
+        order: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Updated
+
+`order.updated`
+
+Sent when an order is updated. An order is updated when: * Its status changes, e.g. from `pending` to `paid`. * It's refunded, partially or fully. Polar event `order.updated`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  status?: string | null,
+  paid?: boolean | null,
+  subtotal_amount?: number | null,
+  discount_amount?: number | null,
+  net_amount?: number | null,
+  tax_amount?: number | null,
+  total_amount?: number | null,
+  applied_balance_amount?: number | null,
+  due_amount?: number | null,
+  refunded_amount?: number | null,
+  refunded_tax_amount?: number | null,
+  currency?: string | null,
+  billing_reason?: string | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  invoice_number?: string | null | null,
+  is_invoice_generated?: boolean | null,
+  receipt_number?: string | null | null,
+  seats?: number | null | null,
+  units?: number | null | null,
+  customer_id?: string | null,
+  product_id?: string | null | null,
+  discount_id?: string | null | null,
+  subscription_id?: string | null | null,
+  checkout_id?: string | null | null,
+  next_payment_attempt_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+  platform_fee_amount?: number | null,
+  platform_fee_currency?: string | null | null,
+  customer?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  } | null,
+  product?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  } | null | null,
+  discount?: {
+    duration?: string | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    type?: string | null,
+    basis_points?: number | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    basis_points?: number | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null
+  } | null | null,
+  subscription?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    recurring_interval?: string | null,
+    recurring_interval_count?: number | null,
+    status?: string | null,
+    current_period_start?: string | null,
+    current_period_end?: string | null,
+    current_meter_period_start?: string | null | null,
+    current_meter_period_end?: string | null | null,
+    trial_start?: string | null | null,
+    trial_end?: string | null | null,
+    cancel_at_period_end?: boolean | null,
+    canceled_at?: string | null | null,
+    started_at?: string | null | null,
+    ends_at?: string | null | null,
+    ended_at?: string | null | null,
+    past_due_at?: string | null | null,
+    pause_at_period_end?: boolean | null,
+    paused_at?: string | null | null,
+    resumes_at?: string | null | null,
+    customer_id?: string | null,
+    product_id?: string | null,
+    discount_id?: string | null | null,
+    checkout_id?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    customer_cancellation_reason?: string | null | null,
+    customer_cancellation_comment?: string | null | null
+  } | null | null,
+  items?: {
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    label?: string | null,
+    amount?: number | null,
+    tax_amount?: number | null,
+    proration?: boolean | null,
+    product_price_id?: string | null | null,
+    start_timestamp?: string | null | null,
+    end_timestamp?: string | null | null
+  }[] | null,
+  description?: string | null,
+  refundable_amount?: number | null,
+  refundable_tax_amount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type?: string | null,
+  timestamp?: string | null,
+  api_version?: string | null,
+  data?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    status?: string | null,
+    paid?: boolean | null,
+    subtotal_amount?: number | null,
+    discount_amount?: number | null,
+    net_amount?: number | null,
+    tax_amount?: number | null,
+    total_amount?: number | null,
+    applied_balance_amount?: number | null,
+    due_amount?: number | null,
+    refunded_amount?: number | null,
+    refunded_tax_amount?: number | null,
+    currency?: string | null,
+    billing_reason?: string | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    invoice_number?: string | null | null,
+    is_invoice_generated?: boolean | null,
+    receipt_number?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    customer_id?: string | null,
+    product_id?: string | null | null,
+    discount_id?: string | null | null,
+    subscription_id?: string | null | null,
+    checkout_id?: string | null | null,
+    next_payment_attempt_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+    platform_fee_amount?: number | null,
+    platform_fee_currency?: string | null | null,
+    customer?: {
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      external_id?: string | null | null,
+      email?: string | null | null,
+      email_verified?: boolean | null,
+      type?: string | null,
+      name?: string | null | null,
+      billing_name?: string | null | null,
+      billing_address?: {
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        country?: string | null
+      } | null | null,
+      tax_id?: any[] | null | null,
+      locale?: string | null | null,
+      organization_id?: string | null,
+      default_payment_method_id?: string | null | null,
+      deleted_at?: string | null | null,
+      first_user_event_at?: string | null | null,
+      avatar_url?: string | null | null
+    } | null,
+    product?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      trial_interval?: string | null | null,
+      trial_interval_count?: number | null | null,
+      name?: string | null,
+      description?: string | null | null,
+      visibility?: string | null,
+      recurring_interval?: string | null | null,
+      recurring_interval_count?: number | null | null,
+      meter_interval?: string | null | null,
+      meter_interval_count?: number | null | null,
+      is_recurring?: boolean | null,
+      is_archived?: boolean | null,
+      organization_id?: string | null
+    } | null | null,
+    discount?: {
+      duration?: string | null,
+      type?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      amounts?: Record<string, number> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      duration_in_months?: number | null,
+      type?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      amounts?: Record<string, number> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      type?: string | null,
+      basis_points?: number | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | {
+      duration?: string | null,
+      duration_in_months?: number | null,
+      type?: string | null,
+      basis_points?: number | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      metadata?: Record<string, string | number | number | boolean> | null,
+      name?: string | null,
+      code?: string | null | null,
+      starts_at?: string | null | null,
+      ends_at?: string | null | null,
+      max_redemptions?: number | null | null,
+      max_redemptions_per_customer?: number | null | null,
+      redemptions_count?: number | null,
+      organization_id?: string | null
+    } | null | null,
+    subscription?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      amount?: number | null,
+      currency?: string | null,
+      recurring_interval?: string | null,
+      recurring_interval_count?: number | null,
+      status?: string | null,
+      current_period_start?: string | null,
+      current_period_end?: string | null,
+      current_meter_period_start?: string | null | null,
+      current_meter_period_end?: string | null | null,
+      trial_start?: string | null | null,
+      trial_end?: string | null | null,
+      cancel_at_period_end?: boolean | null,
+      canceled_at?: string | null | null,
+      started_at?: string | null | null,
+      ends_at?: string | null | null,
+      ended_at?: string | null | null,
+      past_due_at?: string | null | null,
+      pause_at_period_end?: boolean | null,
+      paused_at?: string | null | null,
+      resumes_at?: string | null | null,
+      customer_id?: string | null,
+      product_id?: string | null,
+      discount_id?: string | null | null,
+      checkout_id?: string | null | null,
+      seats?: number | null | null,
+      units?: number | null | null,
+      customer_cancellation_reason?: string | null | null,
+      customer_cancellation_comment?: string | null | null
+    } | null | null,
+    items?: {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      label?: string | null,
+      amount?: number | null,
+      tax_amount?: number | null,
+      proration?: boolean | null,
+      product_price_id?: string | null | null,
+      start_timestamp?: string | null | null,
+      end_timestamp?: string | null | null
+    }[] | null,
+    description?: string | null,
+    refundable_amount?: number | null,
+    refundable_tax_amount?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+polar({
+    webhookHooks: {
+        order: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,82 @@
+---
+title: "Zoho CRM API: Inventory"
+sidebarTitle: "Inventory"
+description: "Zoho CRM API reference for Inventory: 1 `zohocrm.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convert
+
+`inventory.convert`
+
+Convert Inventory Record. To convert an inventory record in your Zoho CRM organization from one module to another. Supported conversion paths are: Quotes to Sales Orders or Invoices, and Sales Orders to Invoices.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.inventory.convert({ moduleApiName: 'Quotes', id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `Quotes \| Sales_Orders` | Yes | Specify the API name of the source inventory module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module's API name. |
+| `id` | `string` | Yes | Specify the unique ID of the source inventory record to convert. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module's ID. **Possible values:** Quotes, Sales_Orders. |
+| `data` | `object[]` | No | Specify the inventory record conversion details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  convert_to: {
+    module: {
+      api_name: string,
+      id: string
+    },
+    carry_over_tags?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the list of conversion results returned by the operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    Sales_Orders?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    Invoices?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

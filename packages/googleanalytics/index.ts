@@ -12,6 +12,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	AccountsEndpoints,
 	AudienceExportsEndpoints,
@@ -47,6 +48,7 @@ import { createGoogleAnalyticsWebhookMatcher } from './webhooks/types';
 
 export const googleAnalyticsAuthConfig = {
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type GoogleAnalyticsContext = CorsairPluginContext<
@@ -809,7 +811,7 @@ const googleAnalyticsEndpointMeta = {
 >;
 
 export type GoogleAnalyticsPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalGoogleAnalyticsPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -854,7 +856,13 @@ export function googleanalytics<const T extends GoogleAnalyticsPluginOptions>(
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
 			scopes: [
-				'https://www.googleapis.com/auth/analytics',
+				// Data API reports, audience exports/lists and report tasks, and the
+				// Admin API reads. Every Data API method accepts it; the broader
+				// `analytics` scope adds nothing this plugin calls.
+				'https://www.googleapis.com/auth/analytics.readonly',
+				// Admin API writes: custom dimensions/metrics, expanded data sets,
+				// property updates, rollup properties and account tickets. The Data
+				// API does not accept it, so it can't replace the scope above.
 				'https://www.googleapis.com/auth/analytics.edit',
 			],
 			authParams: { access_type: 'offline', prompt: 'consent' },
@@ -878,6 +886,10 @@ export function googleanalytics<const T extends GoogleAnalyticsPluginOptions>(
 					plugin: 'googleanalytics',
 					tokenUrl: 'https://oauth2.googleapis.com/token',
 				});
+			}
+
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'googleanalytics');
 			}
 
 			throw new AuthMissingError('googleanalytics', 'oauth_2');

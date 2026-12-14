@@ -1,0 +1,3434 @@
+---
+title: "Lark API: Tasks"
+sidebarTitle: "Tasks"
+description: "Lark API reference for Tasks: 20 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDependencies
+
+`tasks.addDependencies`
+
+Add Dependency. Scopes (any one): `task:task:write`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.tasks.addDependencies({
+	task_guid: '93b7bd05-35e6-4371-b3c9-6b7cbd7100c0',
+	dependencies: [{ type: 'next', task_guid: '93b7bd05-35e6-4371-b3c9-6b7cbd7100c0' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_guid` | `string` | Yes | Task GUID |
+| `dependencies` | `object[]` | No | Dependencies to add |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  type: prev | next,
+  task_guid: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dependencies` | `object[] \| null` | No | All dependencies of the task after being added |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  type?: string | null,
+  task_guid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addMembers
+
+`tasks.addMembers`
+
+Add members to task. The people are added to the task and notified. Scopes (any one): `task:task:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.tasks.addMembers({
+	task_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb',
+	members: [{ id: 'ou_2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'user', role: 'assignee' }],
+	client_token: '6d99f59c-4d7d-4452-98d6-3d0556393cf6',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `task_guid` | `string` | Yes | GUID of task to add members |
+| `members` | `object[]` | Yes | Members to add. Supports up to 50 members per request after de-duplication. For the format of member, please refer to the " How to represent members of tasks and tasklists?" section in Feature Overview . |
+| `client_token` | `string` | No | Idempotent token. If provided, api supports idempotent invocation. Please refer to the "Idempotent Invocation" section in Function Overview for details. |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  role: assignee | follower
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Task after members are added. |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addReminders
+
+`tasks.addReminders`
+
+Add reminders to task. Scopes (any one): `task:task:write`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.tasks.addReminders({
+	task_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb',
+	reminders: [{ relative_fire_minute: 30 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `task_guid` | `string` | Yes | GUID of task to add reminder |
+| `reminders` | `object[]` | Yes | Task reminder list. Currently only 1 reminder is supported per task. |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  relative_fire_minute: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Update the completed task entity |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTasklist
+
+`tasks.addTasklist`
+
+Add task to tasklist. Scopes (any one): `task:task:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.tasks.addTasklist({ task_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb', tasklist_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb', section_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `task_guid` | `string` | Yes | GUID of task to add to tasklist |
+| `tasklist_guid` | `string` | Yes | Tasklist GUID to be added into |
+| `section_guid` | `string` | No | The section GUID of tasklist to add, if not filled in, default section GUID will be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Added task details |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Create Task. Assignees and followers are notified. Scopes (any one): `task:task:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.tasks.create({
+	summary: 'One review for full-year sales',
+	description: 'You need to read the review summary document in advance.',
+	due: { timestamp: '1675454764000', is_all_day: true },
+	origin: {
+		platform_i18n_name: {
+			en_us: 'Workbench',
+			zh_cn: 'Workbench',
+			zh_hk: 'Work',
+			zh_tw: 'Work',
+			ja_jp: 'Workbench',
+			fr_fr: 'Table de travail',
+			it_it: 'Banco di lavoro',
+			de_de: 'Werkbank',
+			ru_ru: 'верстак',
+			th_th: 'โต๊ะทำงาน',
+			es_es: 'banco de trabajo',
+			ko_kr: '작업대',
+		},
+		href: { url: 'https://www.acme.com', title: 'feedback, need assistance' },
+	},
+	extra: 'dGVzdA==',
+	completed_at: '1675742789470',
+	members: [{ id: 'ou_2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'user', role: 'assignee' }],
+	repeat_rule: 'FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR',
+	custom_complete: {
+		pc: {
+			href: 'https://www.acme.com',
+			tip: {
+				en_us: 'Workbench',
+				zh_cn: 'Workbench',
+				zh_hk: 'Work',
+				zh_tw: 'Work',
+				ja_jp: 'Workbench',
+				fr_fr: 'Table de travail',
+				it_it: 'Banco di lavoro',
+				de_de: 'Werkbank',
+				ru_ru: 'верстак',
+				th_th: 'โต๊ะทำงาน',
+				es_es: 'banco de trabajo',
+				ko_kr: '작업대',
+			},
+		},
+		ios: {
+			href: 'https://www.acme.com',
+			tip: {
+				en_us: 'Workbench',
+				zh_cn: 'Workbench',
+				zh_hk: 'Work',
+				zh_tw: 'Work',
+				ja_jp: 'Workbench',
+				fr_fr: 'Table de travail',
+				it_it: 'Banco di lavoro',
+				de_de: 'Werkbank',
+				ru_ru: 'верстак',
+				th_th: 'โต๊ะทำงาน',
+				es_es: 'banco de trabajo',
+				ko_kr: '작업대',
+			},
+		},
+		android: {
+			href: 'https://www.acme.com',
+			tip: {
+				en_us: 'Workbench',
+				zh_cn: 'Workbench',
+				zh_hk: 'Work',
+				zh_tw: 'Work',
+				ja_jp: 'Workbench',
+				fr_fr: 'Table de travail',
+				it_it: 'Banco di lavoro',
+				de_de: 'Werkbank',
+				ru_ru: 'верстак',
+				th_th: 'โต๊ะทำงาน',
+				es_es: 'banco de trabajo',
+				ko_kr: '작업대',
+			},
+		},
+	},
+	tasklists: [{ tasklist_guid: 'cc371766-6584-cf50-a222-c22cd9055004', section_guid: 'e6e37dcc-f75a-5936-f589-12fb4b5c80c2' }],
+	client_token: 'daa2237f-8310-4707-a83b-52c8a81e0fb7',
+	start: { timestamp: '1675454764000', is_all_day: true },
+	reminders: [{ relative_fire_minute: 30 }],
+	mode: 2,
+	is_milestone: false,
+	custom_fields: [{
+		guid: '73b21903-0041-4796-a11e-f8be919a7063',
+		number_value: '10.23',
+		member_value: [{ id: 'ou_2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'user' }],
+		datetime_value: '1698192000000',
+		single_select_value: '73b21903-0041-4796-a11e-f8be919a7063',
+		multi_select_value: ['73b21903-0041-4796-a11e-f8be919a7063'],
+		text_value: 'Here are something texts you want to save.',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `summary` | `string` | Yes | Task summary. Empty is not allowed; supports up to 3000 utf8 characters. |
+| `description` | `string` | No | Task description. Supports up to 3000 utf8 characters. |
+| `due` | `object` | No | Task due time |
+| `origin` | `object` | No | The third-party platform source information associated with the task is used to display the source information in the App Task UI. Origin can only be set when task is created and not changable. Please refer to the "How to use origin?" section in Feature Overview . |
+| `extra` | `string` | No | Any data that the caller can pass in attached to the task. It will be returned as it is when getting the task details. If it is binary data, it can be encoded with Base64. |
+| `completed_at` | `string` | No | The completion time timestamp (ms) of the task. Fill in or set to 0 to create an unfinished task; fill in a specific timestamp to create a completed task. |
+| `members` | `object[]` | No | A list of task members, including assignees and followers. If not filled in, the task has no members. Support up to 50 members per request after de-duplication. Please refer to the " How to represent members of tasks and tasklists?" section in Feature Overview . |
+| `repeat_rule` | `string` | No | Task repeat rule. If set, the task is "recurring task". Please refer to the "How to Use Recurring Tasks? " section in Task Feature Overview . |
+| `custom_complete` | `object` | No | Task custom complete configuration. Please refer to the "How to use custom completion?" section in Task Feature Overview . |
+| `tasklists` | `object[]` | No | Information on the list of tasks |
+| `client_token` | `string` | No | Idempotent token. If provided triggers the dempotent behavior. Please refer to the "Idempotent Invocation" section in Feature Overview . |
+| `start` | `object` | No | Task start time (ms). Please refer to the "How to use start and due time?" section in Feature Overview . |
+| `reminders` | `object[]` | No | Task reminders. To set reminders, you must also set the deadline for the task. A task can only set a maximum of 1 reminder. |
+| `mode` | `number` | No | Task completion mode, 1: countersign tasks; 2: or-sign tasks |
+| `is_milestone` | `boolean` | No | Is it a milestone task |
+| `custom_fields` | `object[]` | No | Custom field values. One or multiple custom field values can be set at the same time as the task is created. The custom field to set the value must be associated with the tasklist to which the task is added (which is specified by `tasklist`), otherwise it cannot be set. The value needs to be set to the corresponding field according to the field type. * When `type` is "number", the `number_value` field should be used to represent the value of number custom field; * When "type" is "member", the `member_value` field should be used to represent the value of member custom field; * When `type` is "datetime", `datetime_value` field should be used to represent the value of the datetime custom field. * When `type` is "single_select", the `single_select_value` field should be used to represent the value of single_select custom field. * When `type` is "multi_select", the `multi_select_value` field should be used to represent the value of multi_select custom field. |
+
+<AccordionGroup>
+<Accordion title="due full type">
+
+```text
+{
+  timestamp?: string,
+  is_all_day?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  platform_i18n_name?: {
+    en_us?: string,
+    zh_cn?: string,
+    zh_hk?: string,
+    zh_tw?: string,
+    ja_jp?: string,
+    fr_fr?: string,
+    it_it?: string,
+    de_de?: string,
+    ru_ru?: string,
+    th_th?: string,
+    es_es?: string,
+    ko_kr?: string
+  },
+  href?: {
+    url?: string,
+    title?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id: string,
+  type?: user | app,
+  role: assignee | follower
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_complete full type">
+
+```text
+{
+  pc?: {
+    href?: string,
+    tip?: {
+      en_us?: string,
+      zh_cn?: string,
+      zh_hk?: string,
+      zh_tw?: string,
+      ja_jp?: string,
+      fr_fr?: string,
+      it_it?: string,
+      de_de?: string,
+      ru_ru?: string,
+      th_th?: string,
+      es_es?: string,
+      ko_kr?: string
+    }
+  },
+  ios?: {
+    href?: string,
+    tip?: {
+      en_us?: string,
+      zh_cn?: string,
+      zh_hk?: string,
+      zh_tw?: string,
+      ja_jp?: string,
+      fr_fr?: string,
+      it_it?: string,
+      de_de?: string,
+      ru_ru?: string,
+      th_th?: string,
+      es_es?: string,
+      ko_kr?: string
+    }
+  },
+  android?: {
+    href?: string,
+    tip?: {
+      en_us?: string,
+      zh_cn?: string,
+      zh_hk?: string,
+      zh_tw?: string,
+      ja_jp?: string,
+      fr_fr?: string,
+      it_it?: string,
+      de_de?: string,
+      ru_ru?: string,
+      th_th?: string,
+      es_es?: string,
+      ko_kr?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tasklists full type">
+
+```text
+{
+  tasklist_guid?: string,
+  section_guid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  timestamp?: string,
+  is_all_day?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  relative_fire_minute: number
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  guid: string,
+  number_value?: string,
+  member_value?: {
+    id?: string,
+    type?: string
+  }[],
+  datetime_value?: string,
+  single_select_value?: string,
+  multi_select_value?: string[],
+  text_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Generated tasks |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null,
+  is_milestone?: boolean | null,
+  custom_fields?: {
+    guid?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    datetime_value?: string | null,
+    member_value?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    }[] | null,
+    single_select_value?: string | null,
+    multi_select_value?: string[] | null,
+    name?: string | null,
+    text_value?: string | null
+  }[] | null,
+  dependencies?: {
+    type?: string | null,
+    task_guid?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubtask
+
+`tasks.createSubtask`
+
+Create Subtask. Assignees and followers are notified. Scopes (any one): `task:task:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.tasks.createSubtask({
+	task_guid: 'e297ddff-06ca-4166-b917-4ce57cd3a7a0',
+	summary: 'One review for full-year sales',
+	description: 'You need to read the review summary document in advance.',
+	due: { timestamp: '1675454764000', is_all_day: true },
+	origin: {
+		platform_i18n_name: {
+			en_us: 'Workbench',
+			zh_cn: 'Workbench',
+			zh_hk: 'Work',
+			zh_tw: 'Work',
+			ja_jp: 'Workbench',
+			fr_fr: 'Table de travail',
+			it_it: 'Banco di lavoro',
+			de_de: 'Werkbank',
+			ru_ru: 'верстак',
+			th_th: 'โต๊ะทำงาน',
+			es_es: 'banco de trabajo',
+			ko_kr: '작업대',
+		},
+		href: { url: 'https://www.acme.com', title: '反馈一个问题，需要协助排查' },
+	},
+	extra: 'dGVzdA==',
+	completed_at: '1675742789470',
+	members: [{ id: 'ou_2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'user', role: 'editor' }],
+	repeat_rule: 'FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR',
+	custom_complete: {
+		pc: {
+			href: 'https://www.acme.com',
+			tip: {
+				en_us: 'Workbench',
+				zh_cn: 'Workbench',
+				zh_hk: 'Work',
+				zh_tw: 'Work',
+				ja_jp: 'Workbench',
+				fr_fr: 'Table de travail',
+				it_it: 'Banco di lavoro',
+				de_de: 'Werkbank',
+				ru_ru: 'верстак',
+				th_th: 'โต๊ะทำงาน',
+				es_es: 'banco de trabajo',
+				ko_kr: '작업대',
+			},
+		},
+		ios: {
+			href: 'https://www.acme.com',
+			tip: {
+				en_us: 'Workbench',
+				zh_cn: 'Workbench',
+				zh_hk: 'Work',
+				zh_tw: 'Work',
+				ja_jp: 'Workbench',
+				fr_fr: 'Table de travail',
+				it_it: 'Banco di lavoro',
+				de_de: 'Werkbank',
+				ru_ru: 'верстак',
+				th_th: 'โต๊ะทำงาน',
+				es_es: 'banco de trabajo',
+				ko_kr: '작업대',
+			},
+		},
+		android: {
+			href: 'https://www.acme.com',
+			tip: {
+				en_us: 'Workbench',
+				zh_cn: 'Workbench',
+				zh_hk: 'Work',
+				zh_tw: 'Work',
+				ja_jp: 'Workbench',
+				fr_fr: 'Table de travail',
+				it_it: 'Banco di lavoro',
+				de_de: 'Werkbank',
+				ru_ru: 'верстак',
+				th_th: 'โต๊ะทำงาน',
+				es_es: 'banco de trabajo',
+				ko_kr: '작업대',
+			},
+		},
+	},
+	tasklists: [{ tasklist_guid: 'cc371766-6584-cf50-a222-c22cd9055004', section_guid: 'e6e37dcc-f75a-5936-f589-12fb4b5c80c2' }],
+	client_token: 'daa2237f-8310-4707-a83b-52c8a81e0fb7',
+	start: { timestamp: '1675454764000', is_all_day: true },
+	reminders: [{ relative_fire_minute: 30 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `task_guid` | `string` | Yes | Parent task GUID |
+| `summary` | `string` | Yes | Task summary |
+| `description` | `string` | No | Task description |
+| `due` | `object` | No | Task due |
+| `origin` | `object` | No | Task-associated third-party platform source information. See How to use Origin? |
+| `extra` | `string` | No | Any data that the caller can pass in attached to the task. It will be returned as is when the task details are obtained. |
+| `completed_at` | `string` | No | The completion time of the task timestamp (ms) |
+| `members` | `object[]` | No | Task member list |
+| `repeat_rule` | `string` | No | Task repeat_rule. Please refer to the "How to use recurring task?" section in Feature Overview . |
+| `custom_complete` | `object` | No | Task custom complete configuration. Please refer to the "How to use custom completion?" section in Feature Overview . |
+| `tasklists` | `object[]` | No | Information about the tasklist where the task is added. If set, it means that the created task will be added directly to the specified tasklist. |
+| `client_token` | `string` | No | Idempotent token. If provided triggers the idempotent behavior.Please refer to the "Idempotent Invocation" section in Feature Overview . |
+| `start` | `object` | No | Task start time (ms) |
+| `reminders` | `object[]` | No | Task reminder |
+
+<AccordionGroup>
+<Accordion title="due full type">
+
+```text
+{
+  timestamp?: string,
+  is_all_day?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  platform_i18n_name?: {
+    en_us?: string,
+    zh_cn?: string,
+    zh_hk?: string,
+    zh_tw?: string,
+    ja_jp?: string,
+    fr_fr?: string,
+    it_it?: string,
+    de_de?: string,
+    ru_ru?: string,
+    th_th?: string,
+    es_es?: string,
+    ko_kr?: string
+  },
+  href?: {
+    url?: string,
+    title?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  type?: string,
+  role?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_complete full type">
+
+```text
+{
+  pc?: {
+    href?: string,
+    tip?: {
+      en_us?: string,
+      zh_cn?: string,
+      zh_hk?: string,
+      zh_tw?: string,
+      ja_jp?: string,
+      fr_fr?: string,
+      it_it?: string,
+      de_de?: string,
+      ru_ru?: string,
+      th_th?: string,
+      es_es?: string,
+      ko_kr?: string
+    }
+  },
+  ios?: {
+    href?: string,
+    tip?: {
+      en_us?: string,
+      zh_cn?: string,
+      zh_hk?: string,
+      zh_tw?: string,
+      ja_jp?: string,
+      fr_fr?: string,
+      it_it?: string,
+      de_de?: string,
+      ru_ru?: string,
+      th_th?: string,
+      es_es?: string,
+      ko_kr?: string
+    }
+  },
+  android?: {
+    href?: string,
+    tip?: {
+      en_us?: string,
+      zh_cn?: string,
+      zh_hk?: string,
+      zh_tw?: string,
+      ja_jp?: string,
+      fr_fr?: string,
+      it_it?: string,
+      de_de?: string,
+      ru_ru?: string,
+      th_th?: string,
+      es_es?: string,
+      ko_kr?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tasklists full type">
+
+```text
+{
+  tasklist_guid?: string,
+  section_guid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  timestamp?: string,
+  is_all_day?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  relative_fire_minute: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subtask` | `object \| null` | No | Created task |
+
+<AccordionGroup>
+<Accordion title="subtask full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete Task. Scopes (any one): `task:task:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.tasks.delete({ task_guid: 'e297ddff-06ca-4166-b917-4ce57cd3a7a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_guid` | `string` | Yes | GUID of task to delete |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get Task Details. Scopes (any one): `task:task:read`, `task:task:write`. Rate limit: 10 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasks.get({ task_guid: 'e297ddff-06ca-4166-b917-4ce57cd3a7a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `task_guid` | `string` | Yes | GUID of task to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Task details |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null,
+  is_milestone?: boolean | null,
+  custom_fields?: {
+    guid?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    datetime_value?: string | null,
+    member_value?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    }[] | null,
+    single_select_value?: string | null,
+    multi_select_value?: string[] | null,
+    name?: string | null,
+    text_value?: string | null
+  }[] | null,
+  dependencies?: {
+    type?: string | null,
+    task_guid?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `task:task:read`, `task:task:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of tasks per page |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `completed` | `boolean` | No | Whether or not to filter by task completion. Filling in true means only completed tasks are listed; filling in false means only uncompleted tasks are listed. Fill in means no filtering. |
+| `type` | `string` | No | The type of column task currently only supports "my_tasks", that is, "Owned" tasks. |
+| `user_id_type` | `string` | No | User ID categories |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of tasks returned |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null,
+  is_milestone?: boolean | null,
+  custom_fields?: {
+    guid?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    datetime_value?: string | null,
+    member_value?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    }[] | null,
+    single_select_value?: string | null,
+    multi_select_value?: string[] | null,
+    name?: string | null
+  }[] | null,
+  dependencies?: {
+    type?: string | null,
+    task_guid?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelated
+
+`tasks.listRelated`
+
+List My Related Tasks. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `task:task:read`, `task:task:write`. Rate limit: 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasks.listRelated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The default value is 50 when not set, the minimum value is 1, and the maximum value is 100. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `completed` | `boolean` | No | Whether to filter by task completion. Leaving this field blank indicates no filtering. `true` returns completed tasks, `false` returns incomplete tasks. |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of tasks returned |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null,
+    name?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null,
+    name?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null,
+      name?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null,
+  is_milestone?: boolean | null,
+  custom_fields?: {
+    guid?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    datetime_value?: string | null,
+    member_value?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null,
+      name?: string | null
+    }[] | null,
+    single_select_value?: string | null,
+    multi_select_value?: string[] | null,
+    name?: string | null,
+    text_value?: string | null
+  }[] | null,
+  dependencies?: {
+    type?: string | null,
+    task_guid?: string | null
+  }[] | null,
+  assignee_related?: {
+    id?: string | null,
+    completed_at?: string | null
+  }[] | null,
+  positive_reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  agent_task_status?: number | null,
+  agent_task_progress?: string | null,
+  text_deliveries?: string[] | null,
+  attachment_deliveries?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null,
+      name?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  next_task_guid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubtasks
+
+`tasks.listSubtasks`
+
+List Subtask. Scopes (any one): `task:task:read`, `task:task:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasks.listSubtasks({ task_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | paging size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `string` | No | User ID categories |
+| `task_guid` | `string` | Yes | GUID of parent task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | subtask list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasklists
+
+`tasks.listTasklists`
+
+List tasklists of task. Scopes (any one): `task:task:read`, `task:task:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasks.listTasklists({ task_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_guid` | `string` | Yes | GUID of task to list tasklists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklists` | `object[] \| null` | No | Summary information of tasklists |
+
+<AccordionGroup>
+<Accordion title="tasklists full type">
+
+```text
+{
+  tasklist_guid?: string | null,
+  section_guid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDependencies
+
+`tasks.removeDependencies`
+
+Remove Dependency. Scopes (any one): `task:task:write`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.tasks.removeDependencies({
+	task_guid: '93b7bd05-35e6-4371-b3c9-6b7cbd7100c0',
+	dependencies: [{ task_guid: '93b7bd05-35e6-4371-b3c9-6b7cbd7100c0' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_guid` | `string` | Yes | GUID of task to remove the dependencies |
+| `dependencies` | `object[]` | Yes | Dependencies to remove |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  task_guid: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dependencies` | `object[] \| null` | No | Task GUID after removal |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  type?: string | null,
+  task_guid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMembers
+
+`tasks.removeMembers`
+
+Remove members from task. The people are removed from the task. Scopes (any one): `task:task:write`. Rate limit: 100 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.tasks.removeMembers({
+	task_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb',
+	members: [{ id: 'ou_2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'user', role: 'assignee' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `task_guid` | `string` | Yes | GUID of task from where members are removed |
+| `members` | `object[]` | Yes | List of members to remove |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  role: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Task data after removing members |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeReminders
+
+`tasks.removeReminders`
+
+Remove task reminders. Scopes (any one): `task:task:write`. Rate limit: 100 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.tasks.removeReminders({
+	task_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb',
+	reminder_ids: ['7202449098622894100'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `task_guid` | `string` | Yes | GUID of task from which reminder is removed. |
+| `reminder_ids` | `string[]` | Yes | IDs of reminders to be removed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Reminder list for removed tasks |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTasklist
+
+`tasks.removeTasklist`
+
+Remove task from tasklist. Scopes (any one): `task:task:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.tasks.removeTasklist({ task_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb', tasklist_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `task_guid` | `string` | Yes | GUID of task to remove from tasklist |
+| `tasklist_guid` | `string` | Yes | Tasklist guid to remove from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Updated task details |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`tasks.search`
+
+Search Task. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `task:task:read`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasks.search({
+	query: '测试任务',
+	filter: {
+		creator_ids: ['ou_7890123456abcdef'],
+		assignee_ids: ['ou_7890123456abcdef'],
+		is_completed: false,
+		due_time: { start_time: '2026-03-21T16:15:30+08:00', end_time: '2026-03-21T16:15:30+08:00' },
+		follower_ids: ['ou_7890123456abcdef'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `query` | `string` | No | Query |
+| `filter` | `object` | No | Filter |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  creator_ids?: string[],
+  assignee_ids?: string[],
+  is_completed?: boolean,
+  due_time?: {
+    start_time?: string,
+    end_time?: string
+  },
+  follower_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items |
+| `total` | `number \| null` | No | Total |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  display_info?: string | null,
+  meta_data?: {
+    app_link?: string | null,
+    avatar?: string | null,
+    description?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setParent
+
+`tasks.setParent`
+
+Set Parent Task. Scopes (any one): `task:task:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.tasks.setParent({ task_guid: 'e297ddff-06ca-4166-b917-4ce57cd3a7a0', ancestor_guid: 'e297ddff-06ca-4166-b917-4ce57cd3a7a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_guid` | `string` | Yes | The task's GUID can be obtained from the task details field. |
+| `ancestor_guid` | `string` | No | The parent task's GUID can be obtained from the task details field. If not set, it will be converted into an independent task. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## subscribeEvents
+
+`tasks.subscribeEvents`
+
+Subscription Task Change Events. Lark sends the user's task changes to the app's callback address. Scopes (any one): `task:task:read`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.tasks.subscribeEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | status codes |
+| `msg` | `string \| null` | No | Response Information |
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Patch Task. Scopes (any one): `task:task:write`. Rate limit: 10 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.tasks.update({
+	task_guid: 'e297ddff-06ca-4166-b917-4ce57cd3a7a0',
+	task: {
+		summary: 'One review for full-year sales',
+		description: 'You need to read the review summary document in advance.',
+		due: { timestamp: '1675454764000', is_all_day: true },
+		extra: 'dGVzdA==',
+		completed_at: '1675742789470',
+		repeat_rule: 'FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,TH,FR',
+		custom_complete: {
+			pc: {
+				href: 'https://www.acme.com',
+				tip: {
+					en_us: 'Workbench',
+					zh_cn: 'Workbench',
+					zh_hk: '工作臺',
+					zh_tw: '工作臺',
+					ja_jp: '作業台',
+					fr_fr: 'Table de travail',
+					it_it: 'banco di lavoro',
+					de_de: 'Werkbank',
+					ru_ru: 'верстак',
+					th_th: 'โต๊ะทำงาน',
+					es_es: 'banco de trabajo',
+					ko_kr: '작업대',
+				},
+			},
+			ios: {
+				href: 'https://www.acme.com',
+				tip: {
+					en_us: 'Workbench',
+					zh_cn: 'Workbench',
+					zh_hk: '工作臺',
+					zh_tw: '工作臺',
+					ja_jp: '作業台',
+					fr_fr: 'Table de travail',
+					it_it: 'banco di lavoro',
+					de_de: 'Werkbank',
+					ru_ru: 'верстак',
+					th_th: 'โต๊ะทำงาน',
+					es_es: 'banco de trabajo',
+					ko_kr: '작업대',
+				},
+			},
+			android: {
+				href: 'https://www.acme.com',
+				tip: {
+					en_us: 'Workbench',
+					zh_cn: 'Workbench',
+					zh_hk: '工作臺',
+					zh_tw: '工作臺',
+					ja_jp: '作業台',
+					fr_fr: 'Table de travail',
+					it_it: 'banco di lavoro',
+					de_de: 'Werkbank',
+					ru_ru: 'верстак',
+					th_th: 'โต๊ะทำงาน',
+					es_es: 'banco de trabajo',
+					ko_kr: '작업대',
+				},
+			},
+		},
+		start: { timestamp: '1675454764000', is_all_day: true },
+		mode: 2,
+		is_milestone: false,
+		custom_fields: [{
+			guid: '73b21903-0041-4796-a11e-f8be919a7063',
+			number_value: '10.23',
+			member_value: [{ id: 'ou_2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'user' }],
+			datetime_value: '1698192000000',
+			single_select_value: '73b21903-0041-4796-a11e-f8be919a7063',
+			multi_select_value: ['73b21903-0041-4796-a11e-f8be919a7063'],
+			text_value: '文本类型字段值。可以输入一段文本。空字符串表示清空。',
+		}],
+	},
+	update_fields: ['summary'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `task_guid` | `string` | Yes | GUID of task to update |
+| `task` | `object` | No | To update the task data, just set the field that appears in the `update_fields`. If update_fields sets a field name to be changed, but no new value is set in the task, the field will be cleared. |
+| `update_fields` | `string[]` | Yes | Set the fields that need to be modified - summary: Task summary - description: Task description - start: Task start time - due: Task due time Task completion time - extra: Task attached custom data - custom_complete: Task custom completion config - repeat_rule: Task repeat rule |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  summary?: string,
+  description?: string,
+  due?: {
+    timestamp?: string,
+    is_all_day?: boolean
+  },
+  extra?: string,
+  completed_at?: string,
+  repeat_rule?: string,
+  custom_complete?: {
+    pc?: {
+      href?: string,
+      tip?: {
+        en_us?: string,
+        zh_cn?: string,
+        zh_hk?: string,
+        zh_tw?: string,
+        ja_jp?: string,
+        fr_fr?: string,
+        it_it?: string,
+        de_de?: string,
+        ru_ru?: string,
+        th_th?: string,
+        es_es?: string,
+        ko_kr?: string
+      }
+    },
+    ios?: {
+      href?: string,
+      tip?: {
+        en_us?: string,
+        zh_cn?: string,
+        zh_hk?: string,
+        zh_tw?: string,
+        ja_jp?: string,
+        fr_fr?: string,
+        it_it?: string,
+        de_de?: string,
+        ru_ru?: string,
+        th_th?: string,
+        es_es?: string,
+        ko_kr?: string
+      }
+    },
+    android?: {
+      href?: string,
+      tip?: {
+        en_us?: string,
+        zh_cn?: string,
+        zh_hk?: string,
+        zh_tw?: string,
+        ja_jp?: string,
+        fr_fr?: string,
+        it_it?: string,
+        de_de?: string,
+        ru_ru?: string,
+        th_th?: string,
+        es_es?: string,
+        ko_kr?: string
+      }
+    }
+  },
+  start?: {
+    timestamp?: string,
+    is_all_day?: boolean
+  },
+  mode?: number,
+  is_milestone?: boolean,
+  custom_fields?: {
+    guid: string,
+    number_value?: string,
+    member_value?: {
+      id?: string,
+      type?: string
+    }[],
+    datetime_value?: string,
+    single_select_value?: string,
+    multi_select_value?: string[],
+    text_value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Updated task |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    relative_fire_minute?: number | null
+  }[] | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  completed_at?: string | null,
+  attachments?: {
+    guid?: string | null,
+    file_token?: string | null,
+    name?: string | null,
+    size?: number | null,
+    resource?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    uploader?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    } | null,
+    is_cover?: boolean | null,
+    uploaded_at?: string | null
+  }[] | null,
+  origin?: {
+    platform_i18n_name?: {
+      en_us?: string | null,
+      zh_cn?: string | null,
+      zh_hk?: string | null,
+      zh_tw?: string | null,
+      ja_jp?: string | null,
+      fr_fr?: string | null,
+      it_it?: string | null,
+      de_de?: string | null,
+      ru_ru?: string | null,
+      th_th?: string | null,
+      es_es?: string | null,
+      ko_kr?: string | null
+    } | null,
+    href?: {
+      url?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  extra?: string | null,
+  tasklists?: {
+    tasklist_guid?: string | null,
+    section_guid?: string | null
+  }[] | null,
+  repeat_rule?: string | null,
+  parent_task_guid?: string | null,
+  mode?: number | null,
+  source?: number | null,
+  custom_complete?: {
+    pc?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    ios?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null,
+    android?: {
+      href?: string | null,
+      tip?: {
+        en_us?: string | null,
+        zh_cn?: string | null,
+        zh_hk?: string | null,
+        zh_tw?: string | null,
+        ja_jp?: string | null,
+        fr_fr?: string | null,
+        it_it?: string | null,
+        de_de?: string | null,
+        ru_ru?: string | null,
+        th_th?: string | null,
+        es_es?: string | null,
+        ko_kr?: string | null
+      } | null
+    } | null
+  } | null,
+  task_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  url?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  subtask_count?: number | null,
+  is_milestone?: boolean | null,
+  custom_fields?: {
+    guid?: string | null,
+    type?: string | null,
+    number_value?: string | null,
+    datetime_value?: string | null,
+    member_value?: {
+      id?: string | null,
+      type?: string | null,
+      role?: string | null
+    }[] | null,
+    single_select_value?: string | null,
+    multi_select_value?: string[] | null,
+    name?: string | null,
+    text_value?: string | null
+  }[] | null,
+  dependencies?: {
+    type?: string | null,
+    task_guid?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

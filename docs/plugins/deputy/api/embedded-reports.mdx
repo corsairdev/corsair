@@ -1,0 +1,663 @@
+---
+title: "Deputy API: Embedded Reports"
+sidebarTitle: "Embedded Reports"
+description: "Deputy API reference for Embedded Reports: 13 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyWorkbook
+
+`embeddedReports.copyWorkbook`
+
+Copy an existing workbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.embeddedReports.copyWorkbook({
+	data: { workbookId: '3f1c9a7e-5b2d-4e8f-9a61-0c7d2e4b8f13', name: 'Weekly labour cost (copy)' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workbookId?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workbookId?: string | null,
+  workbookUrlId?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWorkbook
+
+`embeddedReports.createWorkbook`
+
+Create a new workbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.embeddedReports.createWorkbook({
+	data: { name: 'Weekly labour cost', description: 'Wages against sales by area.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workbookId?: string | null,
+  name?: string | null,
+  workbookUrlId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteWorkbook
+
+`embeddedReports.deleteWorkbook`
+
+Delete a report workbook by id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.embeddedReports.deleteWorkbook({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## generateEmbedUrl
+
+`embeddedReports.generateEmbedUrl`
+
+Generate embed URL for a given workbook. It returns a signed URL that opens the report workbook without signing in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.embeddedReports.generateEmbedUrl({
+	data: { workbookId: '3f1c9a7e-5b2d-4e8f-9a61-0c7d2e4b8f13', workbookUrlId: 'WeeklyLabourCost' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workbookId?: string,
+  workbookUrlId?: string,
+  action?: string,
+  isCustomWorkbook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `embedUrl` | `string \| null` | No | — |
+| `isUserMigrated` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`embeddedReports.list`
+
+List available Embedded reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.embeddedReports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string[]` | No | — |
+| `op` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  workspaces?: {
+    name?: string | null,
+    workspaceId?: string | null,
+    workbooks?: {
+      workbookId?: string | null,
+      name?: string | null,
+      workbookUrlId?: string | null,
+      path?: string | null,
+      ownerId?: string | null,
+      isArchived?: boolean | null,
+      permission?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClassicReports
+
+`embeddedReports.listClassicReports`
+
+List classic reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.embeddedReports.listClassicReports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string[]` | No | — |
+| `op` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  reports?: {
+    id?: number | null,
+    deputecId?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHomeFolderWorkbooks
+
+`embeddedReports.listHomeFolderWorkbooks`
+
+List available workbooks under embed user home folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.embeddedReports.listHomeFolderWorkbooks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string[]` | No | — |
+| `op` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workbooks?: {
+    workbookId?: string | null,
+    name?: string | null,
+    workbookUrlId?: string | null,
+    path?: string | null,
+    ownerId?: string | null,
+    isArchived?: boolean | null,
+    permission?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSharedWith
+
+`embeddedReports.listSharedWith`
+
+List shared status of team and users.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.embeddedReports.listSharedWith({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Workbook ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workbookOwner?: {
+    userUuid?: string | null,
+    displayName?: string | null
+  } | null,
+  teamWorkbookPermission?: string | null,
+  users?: {
+    userUuid?: string | null,
+    displayName?: string | null,
+    workbookPermission?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSharedWithMe
+
+`embeddedReports.listSharedWithMe`
+
+List all workbooks that have been shared with me.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.embeddedReports.listSharedWithMe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string[]` | No | — |
+| `op` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workbooks?: {
+    workbookId?: string | null,
+    name?: string | null,
+    workbookUrlId?: string | null,
+    path?: string | null,
+    ownerId?: string | null,
+    isArchived?: boolean | null,
+    permission?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsersByPermission
+
+`embeddedReports.listUsersByPermission`
+
+Get the list of users who has the given permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.embeddedReports.listUsersByPermission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  userUuid?: string | null,
+  displayName?: string | null,
+  canManage?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSharedAccess
+
+`embeddedReports.removeSharedAccess`
+
+Remove shared access to the workbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.embeddedReports.removeSharedAccess({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Workbook ID |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  userUuid?: string,
+  removeTeamAccess?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## renameWorkbook
+
+`embeddedReports.renameWorkbook`
+
+Rename home folder workbook.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.embeddedReports.renameWorkbook({
+	data: { workbookId: '3f1c9a7e-5b2d-4e8f-9a61-0c7d2e4b8f13', name: 'Labour cost by week' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workbookId?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## shareWorkbook
+
+`embeddedReports.shareWorkbook`
+
+Create or update grants to the workbook. It shares the report workbook with the users, who can then open it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.embeddedReports.shareWorkbook({
+	data: {
+		workbookId: '3f1c9a7e-5b2d-4e8f-9a61-0c7d2e4b8f13',
+		userGrantRequestData: [{ userUuid: 'b7e4c2a1-6d3f-4a8e-9c15-2f0e7d9a4b61', workbookPermission: 'view' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workbookId?: string,
+  userGrantRequestData?: {
+    userUuid?: string,
+    workbookPermission?: string
+  }[],
+  teamWorkbookPermission?: string,
+  isCustomWorkbook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+

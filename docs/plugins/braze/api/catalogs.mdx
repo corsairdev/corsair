@@ -1,0 +1,323 @@
+---
+title: "Braze API: Catalogs"
+sidebarTitle: "Catalogs"
+description: "Braze API reference for Catalogs: 7 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`catalogs.create`
+
+Create catalog in Braze.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.catalogs.create({
+	catalogs: [{
+		name: 'loyalty_members',
+		description: 'Product updates for loyalty members',
+		fields: [{ name: 'loyalty_members', type: 'string' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalogs` | `object[]` | Yes | An array that contains catalog objects. Only one catalog object is allowed for this request. |
+
+<AccordionGroup>
+<Accordion title="catalogs full type">
+
+```text
+{
+  name: string,
+  description: string,
+  fields: {
+    name: string,
+    type: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalogs` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="catalogs full type">
+
+```text
+{
+  description?: string | null,
+  fields?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  name?: string | null,
+  num_items?: number | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFields
+
+`catalogs.createFields`
+
+Create catalog fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.catalogs.createFields({
+	catalog_name: 'inventory',
+	fields: [{ name: 'loyalty_members', type: 'string' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `fields` | `object[]` | Yes | An array that contains field objects. The fields objects should contain the name and type of the new fields. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  type: string | number | boolean | time | geo | object | array
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createSelections
+
+`catalogs.createSelections`
+
+Create catalog selection.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.catalogs.createSelections({
+	catalog_name: 'inventory',
+	selection: {
+		name: 'loyalty_members',
+		filters: [{ field: 'status', operator: 'equals', value: 'in_stock' }],
+		results_limit: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `selection` | `object` | Yes | An object that contains selection criteria. See [catalog selection object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/catalog_selection_object/) for a full breakdown of the object and its fields. **Note:** The `sort_field` and `sort_order` parameters must be used together. If you omit both parameters, the selection results are returned in a randomized order. If you provide one without the other, the request fails with an `invalid-sorting` error. |
+
+<AccordionGroup>
+<Accordion title="selection full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  external_id?: string,
+  source?: Shopify | Braze,
+  filters: {
+    field: string,
+    operator: string,
+    value: any
+  }[],
+  results_limit: number,
+  sort_field?: string,
+  sort_order?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`catalogs.delete`
+
+Delete catalog in Braze.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.catalogs.delete({ catalog_name: 'inventory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteField
+
+`catalogs.deleteField`
+
+Delete catalog field.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.catalogs.deleteField({ catalog_name: 'inventory', field_name: 'sku' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `field_name` | `string` | Yes | Name of the catalog field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteSelection
+
+`catalogs.deleteSelection`
+
+Delete catalog selection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.catalogs.deleteSelection({ catalog_name: 'inventory', selection_name: 'in_stock_items' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_name` | `string` | Yes | Name of the catalog. |
+| `selection_name` | `string` | Yes | Name of the catalog selection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`catalogs.list`
+
+List catalogs in Braze.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.catalogs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalogs` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="catalogs full type">
+
+```text
+{
+  description?: string | null,
+  fields?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  name?: string | null,
+  num_items?: number | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

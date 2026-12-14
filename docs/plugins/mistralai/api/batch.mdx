@@ -1,0 +1,316 @@
+---
+title: "Mistral AI API: Batch"
+sidebarTitle: "Batch"
+description: "Mistral AI API reference for Batch: 5 `mistralai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mistral AI API reference](/plugins/mistralai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`batch.cancel`
+
+Ask Mistral to cancel a batch job: status goes to CANCELLATION_REQUESTED, then CANCELLED; there is no way to resume it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mistralai.api.batch.cancel({ job_id: '<batch job id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Batch job id (uuid), from batch.create or batch.list. |
+
+Cancellation is a request; `batch.get` shows CANCELLATION_REQUESTED until the job reaches CANCELLED. There is no operation to resume a cancelled job.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `input_files` | `string[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `endpoint` | `string` | Yes | — |
+| `model` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `output_file` | `string \| null` | No | File id of the results; read it with files.getSignedUrl. |
+| `error_file` | `string \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+| `outputs` | `Record<string, any>[] \| null` | No | — |
+| `status` | `QUEUED \| RUNNING \| SUCCESS \| FAILED \| TIMEOUT_EXCEEDED \| CANCELLATION_REQUESTED \| CANCELLED \| string` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `total_requests` | `number` | Yes | — |
+| `completed_requests` | `number` | Yes | — |
+| `succeeded_requests` | `number` | Yes | — |
+| `failed_requests` | `number` | Yes | — |
+| `started_at` | `number \| null` | No | — |
+| `completed_at` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  message: string,
+  count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`batch.create`
+
+Start a batch job that runs many requests to one endpoint, from uploaded .jsonl files or inline; spends Mistral credits and needs a Mistral plan with billing enabled (402 otherwise). Follow it with batch.get until status is SUCCESS, FAILED, TIMEOUT_EXCEEDED or CANCELLED
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mistralai.api.batch.create({ endpoint: '/v1/chat/completions', model: 'mistral-small-latest', input_files: ['<file id>'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `/v1/chat/completions \| /v1/embeddings \| /v1/fim/completions \| /v1/moderations \| /v1/chat/moderations \| /v1/ocr \| /v1/classifications \| /v1/chat/classifications \| /v1/conversations \| /v1/audio/transcriptions` | Yes | The API every request in the batch calls. |
+| `input_files` | `string[]` | No | Ids of .jsonl files uploaded with purpose batch, one request per line. |
+| `requests` | `object[]` | No | Requests inline, instead of input_files. |
+| `model` | `string` | No | — |
+| `agent_id` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `timeout_hours` | `number` | No | — |
+
+Pass exactly one of `input_files` (ids of `.jsonl` files uploaded with purpose `batch`, one request per line) or `requests` inline. Every request goes to `endpoint`. Batch jobs need a Mistral plan with billing enabled; without it Mistral returns 402.
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  custom_id?: string,
+  body: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `input_files` | `string[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `endpoint` | `string` | Yes | — |
+| `model` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `output_file` | `string \| null` | No | File id of the results; read it with files.getSignedUrl. |
+| `error_file` | `string \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+| `outputs` | `Record<string, any>[] \| null` | No | — |
+| `status` | `QUEUED \| RUNNING \| SUCCESS \| FAILED \| TIMEOUT_EXCEEDED \| CANCELLATION_REQUESTED \| CANCELLED \| string` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `total_requests` | `number` | Yes | — |
+| `completed_requests` | `number` | Yes | — |
+| `succeeded_requests` | `number` | Yes | — |
+| `failed_requests` | `number` | Yes | — |
+| `started_at` | `number \| null` | No | — |
+| `completed_at` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  message: string,
+  count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`batch.delete`
+
+Ask Mistral to delete a batch job; cannot be undone
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mistralai.api.batch.delete({ job_id: '<batch job id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Batch job id (uuid), from batch.create or batch.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`batch.get`
+
+Where a batch job stands: status, request counts, and output_file once it's done
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.batch.get({ job_id: '<batch job id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Batch job id (uuid), from batch.create or batch.list. |
+| `inline` | `boolean` | No | Include the results in outputs (small batches only). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `input_files` | `string[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `endpoint` | `string` | Yes | — |
+| `model` | `string \| null` | No | — |
+| `agent_id` | `string \| null` | No | — |
+| `output_file` | `string \| null` | No | File id of the results; read it with files.getSignedUrl. |
+| `error_file` | `string \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+| `outputs` | `Record<string, any>[] \| null` | No | — |
+| `status` | `QUEUED \| RUNNING \| SUCCESS \| FAILED \| TIMEOUT_EXCEEDED \| CANCELLATION_REQUESTED \| CANCELLED \| string` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `total_requests` | `number` | Yes | — |
+| `completed_requests` | `number` | Yes | — |
+| `succeeded_requests` | `number` | Yes | — |
+| `failed_requests` | `number` | Yes | — |
+| `started_at` | `number \| null` | No | — |
+| `completed_at` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  message: string,
+  count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batch.list`
+
+List batch jobs, filtered by status, model or date; page with page and page_size
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.batch.list({ status: ['RUNNING', 'QUEUED'], page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `model` | `string` | No | — |
+| `agent_id` | `string` | No | — |
+| `created_after` | `string` | No | ISO 8601 date-time, for example 2026-11-01T00:00:00Z. |
+| `created_by_me` | `boolean` | No | — |
+| `status` | `(QUEUED \| RUNNING \| SUCCESS \| FAILED \| TIMEOUT_EXCEEDED \| CANCELLATION_REQUESTED \| CANCELLED)[]` | No | — |
+| `order_by` | `created \| -created` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  input_files: string[],
+  metadata?: Record<string, any> | null,
+  endpoint: string,
+  model?: string | null,
+  agent_id?: string | null,
+  output_file?: string | null,
+  error_file?: string | null,
+  errors: {
+    message: string,
+    count?: number | null
+  }[],
+  outputs?: Record<string, any>[] | null,
+  status: QUEUED | RUNNING | SUCCESS | FAILED | TIMEOUT_EXCEEDED | CANCELLATION_REQUESTED | CANCELLED | string,
+  created_at: number,
+  total_requests: number,
+  completed_requests: number,
+  succeeded_requests: number,
+  failed_requests: number,
+  started_at?: number | null,
+  completed_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

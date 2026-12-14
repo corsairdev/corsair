@@ -1,0 +1,86 @@
+---
+title: "Procore API: Daily Log Clones"
+sidebarTitle: "Daily Log Clones"
+description: "Procore API reference for Daily Log Clones: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cloneFromDateToAnotherDate
+
+`dailyLogClones.cloneFromDateToAnotherDate`
+
+Clones Daily Logs from one Date to another Date. Clones Daily Logs of the given log_types from the from_date to the to_date.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.dailyLogClones.cloneFromDateToAnotherDate({
+	project_id: 6778,
+	from_date: '2020-11-12',
+	to_date: '2020-11-12',
+	log_types: ['notes_log'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `idempotency_token` | `string` | No | Client-generated UUID v4 identifying a create operation. Retrying with the same token returns the original result instead of creating a duplicate. |
+| `from_date` | `string` | Yes | Date to copy logs from in YYYY-MM-DD format |
+| `to_date` | `string` | Yes | Date to copy logs to in YYYY-MM-DD format |
+| `log_types` | `(accident_log \| call_log \| delay_log \| delivery_log \| dumpster_log \| equipment_log \| inspection_log \| manpower_log \| daily_construction_report_log \| notes_log \| plan_revision_log \| productivity_log \| quantity_log \| safety_violation_log \| timecard_entry \| visitor_log \| waste_log \| work_log)[]` | Yes | Log types to copy. More than one log type can be provided. |
+| `daily_log_segment_id` | `number \| null` | No | Optional. The ID of the daily log area to filter logs by. Only logs belonging to the specified area will be copied. If the area has associated log types, only those log types will be allowed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  notes_log?: {
+    id?: number | string | null,
+    comment?: string | number | null,
+    created_at?: string | number | null,
+    created_by_collaborator?: boolean | null,
+    custom_fields?: {
+    } | null,
+    date?: string | number | null,
+    datetime?: string | number | null,
+    daily_log_header_id?: number | string | null,
+    deleted_at?: string | number | null | null,
+    is_issue_day?: string | number | null | null,
+    permissions?: {
+      can_update?: boolean | null | null,
+      can_delete?: boolean | null | null
+    } | null,
+    position?: number | string | null,
+    updated_at?: string | number | null,
+    status?: string | number | null,
+    attachments?: {
+    }[] | null,
+    created_by?: {
+      id?: number | string | null,
+      login?: string | number | null,
+      name?: string | number | null | null
+    } | null,
+    location?: string | number | null | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

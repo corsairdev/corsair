@@ -1,0 +1,252 @@
+---
+title: "Dynatrace API: Entities"
+sidebarTitle: "Entities"
+description: "Dynatrace API reference for Entities: 3 `dynatrace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dynatrace API reference](/plugins/dynatrace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustom
+
+`entities.createCustom`
+
+A custom device (POST /api/v2/entities/custom).
+
+**Risk:** `write`
+
+```ts
+await corsair.dynatrace.api.entities.createCustom({ customDeviceId: 'checkout-proxy', displayName: 'Checkout proxy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uiBased` | `boolean` | No | If true, it will be handled as if it was created via UI. It will be refreshed automatically and won't age out. |
+| `configUrl` | `string` | No | The URL of a configuration web page for the custom device, such as a login page for a firewall or router. |
+| `customDeviceId` | `string` | Yes | The internal ID of the custom device. If you use the ID of an existing device, the respective parameters will be updated. |
+| `displayName` | `string` | Yes | The name of the custom device to be displayed in the user interface. |
+| `dnsNames` | `string[]` | No | The list of DNS names related to the custom device. These names are used to automatically discover the horizontal communication relationship between this component and all other observed components within Smartscape. Once a connection is discovered, it is automatically mapped and shown within Smartscape. Non-public DNS addresses can also be mapped internally. This is applicable only if the domain name consists of at least two parts, for example hostname.xyz. If you send a value, the existing values will be overwritten. If you send null or an empty value; or omit this field, the existing values will be kept. |
+| `faviconUrl` | `string` | No | The icon to be displayed for your custom component within Smartscape. Provide the full URL of the icon file. |
+| `group` | `string` | No | User defined group ID of entity. The group ID helps to keep a consistent picture of device-group relations. One of many cases where a proper group is important is service detection: you can define which custom devices should lead to the same service by defining the same group ID for them. If you set a group ID, it will be hashed into the Dynatrace entity ID of the custom device. In that case the custom device can only be part of one custom device group. If you don't set the group ID, Dynatrace will create it based on the ID or type of the custom device. Also, the group will not be hashed into the device ID which means the device may switch groups. |
+| `ipAddresses` | `string[]` | No | The list of IP addresses that belong to the custom device. These addresses are used to automatically discover the horizontal communication relationship between this component and all other observed components within Smartscape. Once a connection is discovered, it is automatically mapped and shown within Smartscape. If you send a value (including an empty value), the existing values will be overwritten. If you send null or omit this field, the existing values will be kept. |
+| `listenPorts` | `number[]` | No | The list of ports the custom devices listens to. These ports are used to discover the horizontal communication relationship between this component and all other observed components within Smartscape. Once a connection is discovered, it is automatically mapped and shown within Smartscape. If ports are specified, you should also add at least one IP address or a DNS name for the custom device. If you send a value, the existing values will be overwritten. If you send null, or an empty value, or omit this field, the existing values will be kept. |
+| `properties` | `object` | No | The list of key-value pair properties that will be shown beneath the infographics of your custom device. |
+| `type` | `string` | No | The technology type definition of the custom device. It must be the same technology type of the metric you're reporting. If you send a value, the existing value will be overwritten. If you send null, empty or omit this field, the existing value will be kept. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entityId?: string | null,
+  groupId?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`entities.get`
+
+An entity (GET /api/v2/entities/&#123;entityId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.entities.get({ entityId: 'HOST-06F288EE2A930951' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | Yes | The ID of the required entity. |
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of three days is used (now-3d). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+| `fields` | `string` | No | Defines the list of entity properties included in the response. The ID and the name of an entity are always included to the response. To add properties, list them with leading plus +. You can specify several properties, separated by a comma (for example fields=+lastSeenTms,+properties.BITNESS). Use the GET entity type﻿ request to fetch the list of properties available for your entity type. Fields from the properties object must be specified in the properties.FIELD format (for example, properties.BITNESS). When requesting large amounts of relationship fields, throttling can apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | The name of the entity, displayed in the UI. |
+| `entityId` | `string \| null` | No | The ID of the entity. |
+| `firstSeenTms` | `number \| null` | No | The timestamp at which the entity was first seen, in UTC milliseconds. |
+| `fromRelationships` | `object \| null` | No | A list of relationships where the entity occupies the FROM position. |
+| `icon` | `object \| null` | No | — |
+| `lastSeenTms` | `number \| null` | No | The timestamp at which the entity was last seen, in UTC milliseconds. |
+| `managementZones` | `object[] \| null` | No | A set of management zones to which the entity belongs. |
+| `properties` | `object \| null` | No | A list of additional properties of the entity. |
+| `tags` | `object[] \| null` | No | A set of tags assigned to the entity. |
+| `toRelationships` | `object \| null` | No | A list of relationships where the entity occupies the TO position. |
+| `type` | `string \| null` | No | The type of the entity. |
+
+<AccordionGroup>
+<Accordion title="fromRelationships full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  customIconPath?: string | null,
+  primaryIconType?: string | null,
+  secondaryIconType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managementZones full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  sourceSetting?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  context?: string | null,
+  key?: string | null,
+  source?: string | null,
+  sourceSetting?: string | null,
+  stringRepresentation?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="toRelationships full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`entities.list`
+
+Entities list (GET /api/v2/entities).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.entities.list({ entitySelector: 'type(HOST)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageKey` | `string` | No | Cursor from the previous response. Omit all other query parameters, including pageSize, when setting nextPageKey. |
+| `pageSize` | `number` | No | The amount of entities. If not set, 50 is used. |
+| `entitySelector` | `string` | No | Defines the scope of the query. Only entities matching the specified criteria are included into response. You must set one of these criteria: Entity type: type("TYPE")Dynatrace entity ID: entityId("id"). You can specify several IDs, separated by a comma (entityId("id-1","id-2")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag("value"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName("value")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals("value")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState("HEALTHY")First seen timestamp: firstSeenTms.&lt;operator&gt;(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: &lt;attribute&gt;("value1","value2") and &lt;attribute&gt;.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.&lt;relationshipName&gt;() and toRelationships.&lt;relationshipName&gt;(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(&lt;criterion&gt;). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type("HOST"),healthState("HEALTHY"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. The field is required when you're querying the first page of results. |
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of three days is used (now-3d). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+| `fields` | `string` | No | Defines the list of entity properties included in the response. The ID and the name of an entity are always included to the response. To add properties, list them with leading plus +. You can specify several properties, separated by a comma (for example fields=+lastSeenTms,+properties.BITNESS). Use the GET entity type﻿ request to fetch the list of properties available for your entity type. Fields from the properties object must be specified in the properties.FIELD format (for example, properties.BITNESS). When requesting large amounts of relationship fields, throttling can apply. |
+| `sort` | `string` | No | Defines the ordering of the entities returned. This field is optional, each field has a sign prefix (+/-), which corresponds to sorting order ( + for ascending and - for descending). If no sign prefix is set, then default ascending sorting order will be applied. Currently ordering is only available for the display name (for example sort=name or sort =+name for ascending, sort=-name for descending) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `object[] \| null` | No | A list of monitored entities. |
+| `nextPageKey` | `string \| null` | No | The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result. |
+| `pageSize` | `number \| null` | No | The number of entries per page. |
+| `totalCount` | `number \| null` | No | The total number of entries in the result. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  displayName?: string | null,
+  entityId?: string | null,
+  firstSeenTms?: number | null,
+  fromRelationships?: {
+  } | null,
+  icon?: {
+    customIconPath?: string | null,
+    primaryIconType?: string | null,
+    secondaryIconType?: string | null
+  } | null,
+  lastSeenTms?: number | null,
+  managementZones?: {
+    id?: string | null,
+    name?: string | null,
+    sourceSetting?: string | null
+  }[] | null,
+  properties?: {
+  } | null,
+  tags?: {
+    context?: string | null,
+    key?: string | null,
+    source?: string | null,
+    sourceSetting?: string | null,
+    stringRepresentation?: string | null,
+    value?: string | null
+  }[] | null,
+  toRelationships?: {
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

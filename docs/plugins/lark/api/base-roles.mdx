@@ -1,0 +1,361 @@
+---
+title: "Lark API: Base Roles"
+sidebarTitle: "Base Roles"
+description: "Lark API reference for Base Roles: 4 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`baseRoles.create`
+
+Create role. Create a role. Roles grant access to the base's tables to their members. Scopes (any one): `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.baseRoles.create({
+	app_token: 'appbcbWCzen6D8dezhoCH2RpMAh',
+	role_name: 'role1',
+	table_roles: [{
+		table_name: 'table1',
+		table_id: 'tblKz5D60T4JlfcT',
+		table_perm: 0,
+		rec_rule: {
+			conditions: [{
+				field_name: 'Single option',
+				operator: 'is',
+				value: ['optbdVHf4q'],
+			}],
+			conjunction: 'and',
+			other_perm: 0,
+		},
+		field_perm: {},
+		allow_add_record: true,
+		allow_delete_record: true,
+	}],
+	block_roles: [{ block_id: 'blknkqrP3RqUkcAW', block_perm: 0 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `role_name` | `string` | Yes | Role name |
+| `table_roles` | `object[]` | Yes | Table role |
+| `block_roles` | `object[]` | No | Block role |
+
+<AccordionGroup>
+<Accordion title="table_roles full type">
+
+```text
+{
+  table_name?: string,
+  table_id?: string,
+  table_perm: 0 | 1 | 2 | 4,
+  rec_rule?: {
+    conditions: {
+      field_name: string,
+      operator?: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty,
+      value?: string[]
+    }[],
+    conjunction?: and | or,
+    other_perm?: 0 | 1
+  },
+  field_perm?: {
+  },
+  allow_add_record?: boolean,
+  allow_delete_record?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="block_roles full type">
+
+```text
+{
+  block_id: string,
+  block_perm: 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object \| null` | No | Role information |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  role_name?: string | null,
+  role_id?: string | null,
+  table_roles?: {
+    table_name?: string | null,
+    table_id?: string | null,
+    table_perm?: number | null,
+    rec_rule?: {
+      conditions?: {
+        field_name?: string | null,
+        operator?: string | null,
+        value?: string[] | null,
+        field_type?: number | null
+      }[] | null,
+      conjunction?: string | null,
+      other_perm?: number | null
+    } | null,
+    field_perm?: {
+    } | null,
+    allow_add_record?: boolean | null,
+    allow_delete_record?: boolean | null
+  }[] | null,
+  block_roles?: {
+    block_id?: string | null,
+    block_type?: string | null,
+    block_perm?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`baseRoles.delete`
+
+Delete role. Delete a role. Scopes (any one): `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.baseRoles.delete({ app_token: 'appbcbWCzen6D8dezhoCH2RpMAh', role_id: 'roljRpwIUt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `role_id` | `string` | Yes | Role id |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`baseRoles.list`
+
+List roles. Get all roles according to app_token. Scopes (any one): `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseRoles.list({ app_token: 'appbcbWCzen6D8dezhoCH2RpMAh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Role information |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `total` | `number \| null` | No | Total of this Base roles. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  role_name?: string | null,
+  role_id?: string | null,
+  table_roles?: {
+    table_name?: string | null,
+    table_id?: string | null,
+    table_perm?: number | null,
+    rec_rule?: {
+      conditions?: {
+        field_name?: string | null,
+        operator?: string | null,
+        value?: string[] | null,
+        field_type?: number | null
+      }[] | null,
+      conjunction?: string | null,
+      other_perm?: number | null
+    } | null,
+    field_perm?: {
+    } | null,
+    allow_add_record?: boolean | null,
+    allow_delete_record?: boolean | null
+  }[] | null,
+  block_roles?: {
+    block_id?: string | null,
+    block_type?: string | null,
+    block_perm?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`baseRoles.update`
+
+Update role. Update a role. It changes what every member of the role can see and edit. Scopes (any one): `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.baseRoles.update({
+	app_token: 'appbcbWCzen6D8dezhoCH2RpMAh',
+	role_id: 'roljRpwIUt',
+	role_name: 'role1',
+	table_roles: [{
+		table_name: 'table1',
+		table_id: 'tblKz5D60T4JlfcT',
+		table_perm: 0,
+		rec_rule: {
+			conditions: [{
+				field_name: 'Single option',
+				operator: 'is',
+				value: ['optbdVHf4q'],
+			}],
+			conjunction: 'and',
+			other_perm: 0,
+		},
+		field_perm: {},
+		allow_add_record: true,
+		allow_delete_record: true,
+	}],
+	block_roles: [{ block_id: 'blknkqrP3RqUkcAW', block_perm: 0 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Base unique device identifier app_token description |
+| `role_id` | `string` | Yes | Role id |
+| `role_name` | `string` | Yes | Role name |
+| `table_roles` | `object[]` | Yes | Table role |
+| `block_roles` | `object[]` | No | Block role |
+
+<AccordionGroup>
+<Accordion title="table_roles full type">
+
+```text
+{
+  table_name?: string,
+  table_id?: string,
+  table_perm: 0 | 1 | 2 | 4,
+  rec_rule?: {
+    conditions: {
+      field_name: string,
+      operator?: is | isNot | contains | doesNotContain | isEmpty | isNotEmpty,
+      value?: string[]
+    }[],
+    conjunction?: and | or,
+    other_perm?: 0 | 1
+  },
+  field_perm?: {
+  },
+  allow_add_record?: boolean,
+  allow_delete_record?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="block_roles full type">
+
+```text
+{
+  block_id: string,
+  block_perm: 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object \| null` | No | Role information |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  role_name?: string | null,
+  role_id?: string | null,
+  table_roles?: {
+    table_name?: string | null,
+    table_id?: string | null,
+    table_perm?: number | null,
+    rec_rule?: {
+      conditions?: {
+        field_name?: string | null,
+        operator?: string | null,
+        value?: string[] | null,
+        field_type?: number | null
+      }[] | null,
+      conjunction?: string | null,
+      other_perm?: number | null
+    } | null,
+    field_perm?: {
+    } | null,
+    allow_add_record?: boolean | null,
+    allow_delete_record?: boolean | null
+  }[] | null,
+  block_roles?: {
+    block_id?: string | null,
+    block_type?: string | null,
+    block_perm?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,102 @@
+---
+title: "Frame.io API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Frame.io API reference for Audit Logs: 1 `frameio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLogs.list`
+
+List audit logs with filtering capabilities via query params. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.auditLogs.list({ account_id: '9dfba0bd-7228-4f86-9791-d3658cc46e33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `include` | `user` | No | Include query parameter for audit logs |
+| `filters` | `object` | No | Audit logs search filter parameters |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  event_type?: access_request_approved | access_request_denied | access_request_submitted | account_delinquent | account_field_created | account_field_deleted | account_field_updated | account_locked | account_mfa_enforced | account_ownership_transferred | account_permissions_granted_to_user | account_unlocked | account_updated | account_user_deleted | account_user_group_created | account_user_group_deleted | account_user_group_members_added | account_user_group_members_removed | account_user_group_updated | account_user_updated | action_created | action_deleted | action_updated | allowed_domain_created | allowed_domain_deleted | asset_assignee_changed | asset_copied | asset_created | asset_deleted | asset_metadata_created | asset_moved | asset_restored | asset_status_changed | asset_updated | asset_versioned | assets_unversioned | bulk_assets_deleted | bulk_assets_restored | bulk_assets_retranscoded | bulk_projects_activated | bulk_projects_deactivated | bulk_projects_mounted_storage_status_updated | bulk_users_removed | collection_updated | comment_completed | comment_created | comment_deleted | comment_liked | comment_uncompleted | comment_updated | file_uploaded | labs_experiment_enrolled | labs_experiment_unenrolled | labs_terms_accepted | media_created | media_deleted | metadata_value_updated | project_activated | project_created | project_deactivated | project_deleted | project_field_created | project_field_deleted | project_field_updated | project_moved | project_permissions_granted_to_account_user_group | project_permissions_granted_to_user | project_restored | project_updated | resource_control_policies_updated | resource_invite_sent | sbwm_template_created | sbwm_template_deleted | sbwm_template_updated | share_branding_preset_updated | share_created | share_deleted | share_invites_sent | share_list_created | share_list_deleted | share_list_updated | share_reviewers_added | share_reviewers_removed | share_updated | share_viewed | subscription_cancelled | subscription_created | subscription_line_item_created | subscription_line_item_deleted | subscription_restored | subscription_updated | team_created | team_deleted | team_updated | transcript_completed_self | transfer_batch_completed | webhook_created | webhook_deleted | webhook_updated | workspace_permissions_granted_to_account_user_group | workspace_permissions_granted_to_user,
+  from_date?: string,
+  ip_address?: string,
+  project_id?: string,
+  resource_id?: string,
+  resource_type?: account | account_field_definition | account_user_group | action | asset | asset_metadata | collection | comment | folder | labs_experiment | media | project | project_field_definition | sbwm_template | share | share_list | subscription | subscription_line_item | team | transfer_batch | webhook,
+  to_date?: string,
+  user_id?: string,
+  workspace_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Audit logs |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  event_type?: string | null,
+  inserted_at?: string | null,
+  ip_address?: string | null | null,
+  project_id?: string | null | null,
+  resource_id?: string | null,
+  resource_type?: string | null,
+  user?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null | null,
+  user_id?: string | null | null,
+  workspace_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

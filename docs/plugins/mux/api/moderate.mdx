@@ -1,0 +1,291 @@
+---
+title: "Mux API: Moderate"
+sidebarTitle: "Moderate"
+description: "Mux API reference for Moderate: 2 `mux.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mux API reference](/plugins/mux/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createJob
+
+`moderate.createJob`
+
+Create a 'moderate' job.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.moderate.createJob({
+	parameters: { asset_id: 'c6fbcac4-9005-58d8-b809-4a8c5f1e89ab' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `passthrough` | `string` | No | Arbitrary string stored with the job and returned in responses. Useful for correlating jobs with your own systems. |
+| `parameters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  asset_id: string,
+  language_code?: string,
+  thresholds?: {
+    sexual?: number,
+    violence?: number
+  },
+  sampling_interval?: number,
+  max_samples?: number,
+  output_steering?: {
+    scope?: {
+      start_time?: number,
+      end_time?: number
+    }& any
+  },
+  on_flagged?: {
+    action: delete_playback_ids
+  },
+  include_transcript?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  passthrough?: string | null,
+  units_consumed?: number | null,
+  directive?: {
+    id?: string | null,
+    run_id?: string | null
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  workflow?: string | null,
+  parameters?: {
+    asset_id?: string | null,
+    language_code?: string | null,
+    thresholds?: {
+      sexual?: number | null,
+      violence?: number | null
+    } | null,
+    sampling_interval?: number | null,
+    max_samples?: number | null,
+    output_steering?: {
+      scope?: {
+        start_time?: number | null,
+        end_time?: number | null
+      }& any | null
+    } | null,
+    on_flagged?: {
+      action?: string | null
+    } | null,
+    include_transcript?: boolean | null
+  } | null,
+  status?: string | null,
+  errors?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  }[] | null,
+  resources?: {
+    assets?: {
+      id?: string | null,
+      meta?: {
+        title?: string | null,
+        creator_id?: string | null,
+        external_id?: string | null
+      } | null,
+      passthrough?: string | null,
+      _links?: {
+        self?: {
+          href?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  outputs?: {
+    thumbnail_scores?: {
+      time?: number | null,
+      sexual?: number | null,
+      violence?: number | null
+    }[] | null,
+    max_scores?: {
+      sexual?: number | null,
+      violence?: number | null
+    } | null,
+    exceeds_threshold?: boolean | null,
+    flagged_action?: {
+      action?: string | null,
+      deleted_playback_ids?: string[] | null
+    } | null,
+    transcript_scores?: {
+      start_time?: number | null,
+      end_time?: number | null,
+      sexual?: number | null,
+      violence?: number | null
+    }[] | null,
+    thumbnail_moderation?: {
+      status?: string | null,
+      skip_reason?: string | null,
+      skip_message?: string | null
+    } | null,
+    transcript_moderation?: {
+      status?: string | null,
+      skip_reason?: string | null,
+      skip_message?: string | null
+    } | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`moderate.getJob`
+
+Get a 'moderate' job.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.moderate.getJob({ JOB_ID: '3f3c8689-d6a4-58aa-8d50-33d6ef7583cb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JOB_ID` | `string` | Yes | Robots job ID returned by job creation or listing (rjob_...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  passthrough?: string | null,
+  units_consumed?: number | null,
+  directive?: {
+    id?: string | null,
+    run_id?: string | null
+  } | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  workflow?: string | null,
+  parameters?: {
+    asset_id?: string | null,
+    language_code?: string | null,
+    thresholds?: {
+      sexual?: number | null,
+      violence?: number | null
+    } | null,
+    sampling_interval?: number | null,
+    max_samples?: number | null,
+    output_steering?: {
+      scope?: {
+        start_time?: number | null,
+        end_time?: number | null
+      }& any | null
+    } | null,
+    on_flagged?: {
+      action?: string | null
+    } | null,
+    include_transcript?: boolean | null
+  } | null,
+  status?: string | null,
+  errors?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null
+  }[] | null,
+  resources?: {
+    assets?: {
+      id?: string | null,
+      meta?: {
+        title?: string | null,
+        creator_id?: string | null,
+        external_id?: string | null
+      } | null,
+      passthrough?: string | null,
+      _links?: {
+        self?: {
+          href?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  outputs?: {
+    thumbnail_scores?: {
+      time?: number | null,
+      sexual?: number | null,
+      violence?: number | null
+    }[] | null,
+    max_scores?: {
+      sexual?: number | null,
+      violence?: number | null
+    } | null,
+    exceeds_threshold?: boolean | null,
+    flagged_action?: {
+      action?: string | null,
+      deleted_playback_ids?: string[] | null
+    } | null,
+    transcript_scores?: {
+      start_time?: number | null,
+      end_time?: number | null,
+      sexual?: number | null,
+      violence?: number | null
+    }[] | null,
+    thumbnail_moderation?: {
+      status?: string | null,
+      skip_reason?: string | null,
+      skip_message?: string | null
+    } | null,
+    transcript_moderation?: {
+      status?: string | null,
+      skip_reason?: string | null,
+      skip_message?: string | null
+    } | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

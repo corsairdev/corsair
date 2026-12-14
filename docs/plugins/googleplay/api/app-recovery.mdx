@@ -1,0 +1,318 @@
+---
+title: "Google Play API: App Recovery"
+sidebarTitle: "App Recovery"
+description: "Google Play API reference for App Recovery: 5 `googleplay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Play API reference](/plugins/googleplay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTargeting
+
+`appRecovery.addTargeting`
+
+Incrementally update targeting for a recovery action. Note that only the criteria selected during the creation of recovery action can be expanded.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleplay.api.appRecovery.addTargeting({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `appRecoveryId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  targetingUpdate?: {
+    androidSdks?: {
+      sdkLevels?: string[]
+    },
+    regions?: {
+      regionCode?: string[]
+    },
+    allUsers?: {
+      isAllUsersRequested: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## cancel
+
+`appRecovery.cancel`
+
+Cancel an already executing app recovery action. Note that this action changes status of the recovery action to CANCELED.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.appRecovery.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appRecoveryId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`appRecovery.create`
+
+Create an app recovery action with recovery status as DRAFT. Note that this action does not execute the recovery action.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleplay.api.appRecovery.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  remoteInAppUpdate?: {
+    isRemoteInAppUpdateRequested: boolean
+  },
+  targeting?: {
+    allUsers?: {
+      isAllUsersRequested: boolean
+    },
+    regions?: {
+      regionCode?: string[]
+    },
+    androidSdks?: {
+      sdkLevels?: string[]
+    },
+    versionRange?: {
+      versionCodeEnd?: string,
+      versionCodeStart?: string
+    },
+    versionList?: {
+      versionCodes?: string[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appRecoveryId` | `string \| null` | No | — |
+| `deployTime` | `string \| null` | No | — |
+| `targeting` | `object \| null` | No | — |
+| `cancelTime` | `string \| null` | No | — |
+| `lastUpdateTime` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `remoteInAppUpdateData` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="targeting full type">
+
+```text
+{
+  allUsers?: {
+    isAllUsersRequested?: boolean | null
+  } | null,
+  regions?: {
+    regionCode?: (string | null)[] | null
+  } | null,
+  androidSdks?: {
+    sdkLevels?: (string | null)[] | null
+  } | null,
+  versionRange?: {
+    versionCodeEnd?: string | null,
+    versionCodeStart?: string | null
+  } | null,
+  versionList?: {
+    versionCodes?: (string | null)[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="remoteInAppUpdateData full type">
+
+```text
+{
+  remoteAppUpdateDataPerBundle?: (
+    {
+      versionCode?: string | null,
+      totalDeviceCount?: string | null,
+      recoveredDeviceCount?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deploy
+
+`appRecovery.deploy`
+
+Deploy an already created app recovery action with recovery status DRAFT. Note that this action activates the recovery action for all targeted users and changes its status to ACTIVE.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleplay.api.appRecovery.deploy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appRecoveryId` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`appRecovery.list`
+
+List all app recovery action resources associated with a particular package name and app version.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleplay.api.appRecovery.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string` | Yes | — |
+| `versionCode` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recoveryActions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recoveryActions full type">
+
+```text
+(
+  {
+    appRecoveryId?: string | null,
+    deployTime?: string | null,
+    targeting?: {
+      allUsers?: {
+        isAllUsersRequested?: boolean | null
+      } | null,
+      regions?: {
+        regionCode?: (string | null)[] | null
+      } | null,
+      androidSdks?: {
+        sdkLevels?: (string | null)[] | null
+      } | null,
+      versionRange?: {
+        versionCodeEnd?: string | null,
+        versionCodeStart?: string | null
+      } | null,
+      versionList?: {
+        versionCodes?: (string | null)[] | null
+      } | null
+    } | null,
+    cancelTime?: string | null,
+    lastUpdateTime?: string | null,
+    createTime?: string | null,
+    remoteInAppUpdateData?: {
+      remoteAppUpdateDataPerBundle?: (
+        {
+          versionCode?: string | null,
+          totalDeviceCount?: string | null,
+          recoveredDeviceCount?: string | null
+        } | null
+      )[] | null
+    } | null,
+    status?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

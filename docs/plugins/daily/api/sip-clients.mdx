@@ -1,0 +1,192 @@
+---
+title: "Daily API: Sip Clients"
+sidebarTitle: "Sip Clients"
+description: "Daily API reference for Sip Clients: 5 `daily.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daily API reference](/plugins/daily/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sipClients.create`
+
+/sip-clients through the Daily API.
+
+**Risk:** `write`
+
+```ts
+await corsair.daily.api.sipClients.create({ username: 'myroom.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | SIP username: letters, digits, '-' and '_' (a room name), optionally followed by .&lt;number&gt; (e.g. myroom.0). Up to 64 chars. Must be unique within your domain. |
+| `password` | `string` | No | Optional. 12-64 chars with at least one letter and one digit. If omitted, a password is generated and returned once in the response. |
+| `expires_in_seconds` | `number` | No | Optional TTL in seconds (60-2592000). The client is removed automatically after it elapses. Omit for a long-lived client. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `sip_uri` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`sipClients.delete`
+
+/sip-clients/&#123;username&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daily.api.sipClients.delete({ username: 'myroom.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`sipClients.get`
+
+/sip-clients/&#123;username&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.sipClients.get({ username: 'myroom.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `sip_uri` | `string \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`sipClients.list`
+
+/sip-clients through the Daily API.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.sipClients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Max results (1-100, default 50). |
+| `offset` | `number` | No | Number of results to skip (default 0). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sip_clients` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sip_clients full type">
+
+```text
+{
+  username?: string | null,
+  domain?: string | null,
+  sip_uri?: string | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotate
+
+`sipClients.rotate`
+
+/sip-clients/&#123;username&#125;/rotate.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daily.api.sipClients.rotate({ username: 'myroom.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `password` | `string` | No | Optional. 12-64 chars with at least one letter and one digit. If omitted, a new password is generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `sip_uri` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `expires_at` | `string \| null \| null` | No | — |
+
+
+
+---
+

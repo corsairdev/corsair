@@ -1,0 +1,235 @@
+---
+title: "Bird API: Access Restrictions"
+sidebarTitle: "Access Restrictions"
+description: "Bird API reference for Access Restrictions: 6 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWorkspaceMtlsCertificateAuthority
+
+`accessRestrictions.createWorkspaceMtlsCertificateAuthority`
+
+Add an mTLS certificate authority.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.accessRestrictions.createWorkspaceMtlsCertificateAuthority({ certificate: 'your-certificate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `certificate` | `string` | Yes | One PEM-encoded X.509 certificate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | The distinguished name of the certificate authority. |
+| `fingerprint_sha256` | `string \| null` | No | The SHA-256 fingerprint of the certificate, in lowercase hexadecimal. |
+| `not_before` | `string \| null` | No | Start of the validity period of the certificate authority. |
+| `not_after` | `string \| null` | No | End of the validity period of the certificate authority. |
+| `created_at` | `string \| null` | No | When you added the certificate authority. |
+
+
+
+---
+
+## deleteWorkspaceMtlsCertificateAuthority
+
+`accessRestrictions.deleteWorkspaceMtlsCertificateAuthority`
+
+Remove an mTLS certificate authority.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.accessRestrictions.deleteWorkspaceMtlsCertificateAuthority({ certificate_authority_id: 'mtlsca_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_authority_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## getWorkspaceMtlsCertificateAuthority
+
+`accessRestrictions.getWorkspaceMtlsCertificateAuthority`
+
+Get an mTLS certificate authority.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.accessRestrictions.getWorkspaceMtlsCertificateAuthority({ certificate_authority_id: 'mtlsca_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_authority_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | The distinguished name of the certificate authority. |
+| `fingerprint_sha256` | `string \| null` | No | The SHA-256 fingerprint of the certificate, in lowercase hexadecimal. |
+| `not_before` | `string \| null` | No | Start of the validity period of the certificate authority. |
+| `not_after` | `string \| null` | No | End of the validity period of the certificate authority. |
+| `created_at` | `string \| null` | No | When you added the certificate authority. |
+
+
+
+---
+
+## getWorkspaceMtlsSettings
+
+`accessRestrictions.getWorkspaceMtlsSettings`
+
+Get the mTLS settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.accessRestrictions.getWorkspaceMtlsSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Whether client certificates are off (`disabled`), checked while the previous behavior stays available (`evaluating`), or required (`enforced`). |
+| `expected_san` | `string \| null \| null` | No | A subject alternative name that every client certificate must contain, as a DNS name or a URI. `null` when any subject alternative name is accepted. |
+| `crl_check` | `string \| null` | No | How a certificate chain is checked against the certificate revocation list (CRL) that each certificate names. With `full_chain`, the leaf certificate and each intermediate certificate below the trusted root are checked. A certificate that names no CRL is not checked. |
+
+
+
+---
+
+## listWorkspaceMtlsCertificateAuthorities
+
+`accessRestrictions.listWorkspaceMtlsCertificateAuthorities`
+
+List mTLS certificate authorities.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.accessRestrictions.listWorkspaceMtlsCertificateAuthorities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  subject?: string | null,
+  fingerprint_sha256?: string | null,
+  not_before?: string | null,
+  not_after?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWorkspaceMtlsSettings
+
+`accessRestrictions.updateWorkspaceMtlsSettings`
+
+Update the mTLS settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.accessRestrictions.updateWorkspaceMtlsSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `state` | `disabled \| evaluating \| enforced` | No | Whether client certificates are off (`disabled`), checked while the previous behavior stays available (`evaluating`), or required (`enforced`). |
+| `expected_san` | `string \| null` | No | A subject alternative name that every client certificate must contain, as a DNS name or a URI. `null` accepts any subject alternative name. |
+| `crl_check` | `disabled \| full_chain` | No | How a certificate chain is checked against the certificate revocation list (CRL) that each certificate names. With `full_chain`, the leaf certificate and each intermediate certificate below the trusted root are checked. A certificate that names no CRL is not checked. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Whether client certificates are off (`disabled`), checked while the previous behavior stays available (`evaluating`), or required (`enforced`). |
+| `expected_san` | `string \| null \| null` | No | A subject alternative name that every client certificate must contain, as a DNS name or a URI. `null` when any subject alternative name is accepted. |
+| `crl_check` | `string \| null` | No | How a certificate chain is checked against the certificate revocation list (CRL) that each certificate names. With `full_chain`, the leaf certificate and each intermediate certificate below the trusted root are checked. A certificate that names no CRL is not checked. |
+
+
+
+---
+

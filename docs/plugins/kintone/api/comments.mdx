@@ -1,0 +1,153 @@
+---
+title: "Kintone API: Comments"
+sidebarTitle: "Comments"
+description: "Kintone API reference for Comments: 3 `kintone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kintone API reference](/plugins/kintone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Add a comment to a record in an App. Other users with access to the record see the comment; mentions notify the people named. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.comments.create({
+	app: 12,
+	record: 105,
+	comment: { text: 'Contract sent for signature.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `app` | `number` | Yes | The App ID. |
+| `record` | `number` | Yes | The Record ID. |
+| `comment` | `object` | Yes | An object including comment details. |
+
+<AccordionGroup>
+<Accordion title="comment full type">
+
+```text
+{
+  mentions?: {
+    code: string,
+    type: USER | ORGANIZATION | GROUP
+  }[],
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete a comment in a record in an app. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kintone.api.comments.delete({ app: 12, record: 105, comment: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `app` | `number` | Yes | The App ID. |
+| `record` | `number` | Yes | The Record ID. |
+| `comment` | `number` | Yes | The Comment ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`comments.list`
+
+Retrieves multiple comments from a record in an app. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.comments.list({
+	app: 12,
+	record: 105,
+	order: 'desc',
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `offset` | `number` | No | This skips the retrieval of the first number of comments. "offset": 30 skips the first 30 comments, and retrieves from the 31st comment. There is no maximum for this value. |
+| `record` | `number` | Yes | The Record ID. |
+| `limit` | `number` | No | The number of records to retrieve. "limit": 5 will retrieve the first 5 comments. The default and maximum is 10 comments. |
+| `order` | `asc \| desc` | No | The sort order of the Comment ID. Specifying "asc" will sort the comments in ascending order, and "desc" will sort the comments in descending order. If ignored, "desc" will be set. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `newer` | `boolean \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `older` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  createdAt?: string | null,
+  creator?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  mentions?: {
+    code?: string | null,
+    type?: string | null
+  }[] | null,
+  id?: number | string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

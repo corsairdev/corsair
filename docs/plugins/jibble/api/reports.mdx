@@ -1,0 +1,77 @@
+---
+title: "Jibble API: Reports"
+sidebarTitle: "Reports"
+description: "Jibble API reference for Reports: 1 `jibble.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Jibble API reference](/plugins/jibble/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTrackedTime
+
+`reports.getTrackedTime`
+
+&lt;p&gt;This is generic endpoint for getting time tracking reports.&lt;/p&gt; &lt;p&gt;Use &lt;code&gt;groupBy&lt;/code&gt; and &lt;code&gt;subGroupBy&lt;/code&gt; parameters to group the data. &lt;code&gt;subGroup&lt;/code&gt; can be &lt;code&gt;None&lt;/code&gt; which will return the data with only one level of grouping (e.g. group by Members only).&lt;/p&gt; &lt;p&gt;Use OData &lt;code&gt;&amp;$expand=Subject,Items($expand=Subject)&lt;/code&gt; parameter to expand properties by which data was grouped. &lt;code&gt;Subject&lt;/code&gt; would be &lt;code&gt;groupBy&lt;/code&gt; entity and &lt;code&gt;Items.Subject&lt;/code&gt; would be &lt;code&gt;subGroupBy&lt;/code&gt; entity.&lt;/p&gt; &lt;p&gt;Data could be also filtered by PersonIds, ActivityIds, ProcjectIds, ClientIds, GroupIds, LocationIds and ScheduleIds. Note that you could use multiple parameters with smae name to filter by more that one entity, e.g. &lt;code&gt;&amp;activityIds=xxx&amp;activityIds=yyy...&lt;/code&gt;&lt;/p&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.jibble.api.reports.getTrackedTime({
+	from: '2021-12-20',
+	to: '2021-12-27',
+	groupBy: 'Member',
+	personids: ['a1f371e4-e257-4e44-bece-f2706b51d09c'],
+	personIds: ['d98eb989-d177-45c6-a3d6-02eae71fd00d'],
+	projectids: ['f6738421-c50e-4bee-9459-33908ee4887f'],
+	activityIds: ['6c53b92d-72c2-4e1a-aa23-de18f47becb8'],
+	clientIds: ['56493f42-741a-4eda-bf68-c973286545b2'],
+	groupIds: ['b3081368-94f3-4ed7-84b1-a1541848aa43'],
+	locationIds: ['893ba357-bc49-4fa1-8d8d-e8b66edba4ce'],
+	scheduleIds: ['14065475-81e3-48ed-af88-67e64568c6d3'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `groupBy` | `string` | No | — |
+| `subGroupBy` | `string` | No | — |
+| `expand` | `string` | No | — |
+| `personids` | `string[]` | No | — |
+| `personIds` | `string[]` | No | — |
+| `projectids` | `string[]` | No | — |
+| `activityIds` | `string[]` | No | — |
+| `clientIds` | `string[]` | No | — |
+| `groupIds` | `string[]` | No | — |
+| `locationIds` | `string[]` | No | — |
+| `scheduleIds` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  value?: {
+  }[] | null,
+  @odata.count?: number | null,
+  @odata.nextLink?: string | null,
+  @odata.context?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

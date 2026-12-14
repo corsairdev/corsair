@@ -1,0 +1,5566 @@
+---
+title: "AWS API: Logs"
+sidebarTitle: "Logs"
+description: "AWS API reference for Logs: 113 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associateKmsKey
+
+`logs.associateKmsKey`
+
+Associates the specified KMS key with either one log group in the account, or with all stored CloudWatch Logs query insights results in the account. When you use AssociateKmsKey, you specify either the logGroupName parameter or the resourceIdentifier parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.associateKmsKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | No | The name of the log group. In your AssociateKmsKey operation, you must specify either the resourceIdentifier parameter or the logGroup parameter, but… |
+| `kmsKeyId` | `string` | Yes | The Amazon Resource Name (ARN) of the KMS key to use when encrypting log data. This must be a symmetric KMS key. |
+| `resourceIdentifier` | `string` | No | Specifies the target for this operation. You must specify one of the following: Specify the following ARN to have future GetQueryResults operations in… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## associateSourceToS3TableIntegration
+
+`logs.associateSourceToS3TableIntegration`
+
+Associates a data source with an S3 Table Integration for query access in the 'logs' namespace. This enables querying log data using analytics engines that support Iceberg such as Amazon Athena, Amazon Redshift, and Apache Spark.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.associateSourceToS3TableIntegration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationArn` | `string` | Yes | The Amazon Resource Name (ARN) of the S3 Table Integration to associate the data source with. |
+| `dataSource` | `object` | Yes | The data source to associate with the S3 Table Integration. Contains the name and type of the data source. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="dataSource full type">
+
+```text
+{
+  name: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| null` | No | The unique identifier for the association between the data source and S3 Table Integration. |
+
+
+
+---
+
+## cancelExportTask
+
+`logs.cancelExportTask`
+
+Cancels the specified export task. The task must be in the PENDING or RUNNING state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.logs.cancelExportTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | The ID of the export task. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## cancelImportTask
+
+`logs.cancelImportTask`
+
+Cancels an active import task and stops importing data from the CloudTrail Lake Event Data Store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.logs.cancelImportTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string` | Yes | The ID of the import task to cancel. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| null` | No | The ID of the cancelled import task. |
+| `importStatistics` | `object \| null` | No | Statistics about the import progress at the time of cancellation. |
+| `importStatus` | `string \| null` | No | The final status of the import task. This will be set to CANCELLED. One of: IN_PROGRESS, CANCELLED, COMPLETED, FAILED. |
+| `creationTime` | `number \| null` | No | The timestamp when the import task was created, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+| `lastUpdatedTime` | `number \| null` | No | The timestamp when the import task was cancelled, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+
+<AccordionGroup>
+<Accordion title="importStatistics full type">
+
+```text
+{
+  bytesImported?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDelivery
+
+`logs.createDelivery`
+
+Creates a delivery . A delivery is a connection between a logical delivery source and a logical delivery destination that you have already created. Only some Amazon Web Services services support being configured as a delivery source using this operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.createDelivery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliverySourceName` | `string` | Yes | The name of the delivery source to use for this delivery. |
+| `deliveryDestinationArn` | `string` | Yes | The ARN of the delivery destination to use for this delivery. |
+| `recordFields` | `string[]` | No | The list of record fields to be delivered to the destination, in order. |
+| `fieldDelimiter` | `string` | No | The field delimiter to use between record fields when the final output format of a delivery is in Plain, W3C, or Raw format. |
+| `s3DeliveryConfiguration` | `object` | No | This structure contains parameters that are valid only when the delivery's delivery destination is an S3 bucket. |
+| `tags` | `Record<string, string>` | No | An optional list of key-value pairs to associate with the resource. For more information about tagging, see Tagging Amazon Web Services resources |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="s3DeliveryConfiguration full type">
+
+```text
+{
+  suffixPath?: string,
+  enableHiveCompatiblePath?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery` | `object \| null` | No | A structure that contains information about the delivery that you just created. |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  id?: string | null,
+  arn?: string | null,
+  deliverySourceName?: string | null,
+  deliveryDestinationArn?: string | null,
+  deliveryDestinationType?: string | null,
+  recordFields?: (string | null)[] | null,
+  fieldDelimiter?: string | null,
+  s3DeliveryConfiguration?: {
+    suffixPath?: string | null,
+    enableHiveCompatiblePath?: boolean | null
+  } | null,
+  tags?: Record<string, string | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createExportTask
+
+`logs.createExportTask`
+
+Creates an export task so that you can efficiently export data from a log group to an Amazon S3 bucket. When you perform a CreateExportTask operation, you must use credentials that have permission to write to the S3 bucket that you specify as the destination.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.createExportTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskName` | `string` | No | The name of the export task. |
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `logStreamNamePrefix` | `string` | No | Export only log streams that match the provided prefix. If you don't specify a value, no prefix filter is applied. |
+| `from` | `number` | Yes | The start time of the range for the request, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+| `to` | `number` | Yes | The end time of the range for the request, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+| `destination` | `string` | Yes | The name of S3 bucket for the exported log data. The bucket must be in the same Amazon Web Services Region. |
+| `destinationPrefix` | `string` | No | The prefix used as the start of the key for every object exported. If you don't specify a value, the default is exportedlogs. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| null` | No | The ID of the export task. |
+
+
+
+---
+
+## createImportTask
+
+`logs.createImportTask`
+
+Starts an import from a data source to CloudWatch Log and creates a managed log group as the destination for the imported data. Currently, CloudTrail Event Data Store is the only supported data source.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.createImportTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importSourceArn` | `string` | Yes | The ARN of the source to import from. |
+| `importRoleArn` | `string` | Yes | The ARN of the IAM role that grants CloudWatch Logs permission to import from the CloudTrail Lake Event Data Store. |
+| `importFilter` | `object` | No | Optional filters to constrain the import by CloudTrail event time. Times are specified in Unix timestamp milliseconds. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="importFilter full type">
+
+```text
+{
+  startEventTime?: number,
+  endEventTime?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| null` | No | A unique identifier for the import task. |
+| `importDestinationArn` | `string \| null` | No | The ARN of the CloudWatch Logs log group created as the destination for the imported events. |
+| `creationTime` | `number \| null` | No | The timestamp when the import task was created, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+
+
+
+---
+
+## createLogAnomalyDetector
+
+`logs.createLogAnomalyDetector`
+
+Creates an anomaly detector that regularly scans one or more log groups and look for patterns and anomalies in the logs. An anomaly detector can help surface issues by automatically discovering anomalies in your log event traffic.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.createLogAnomalyDetector({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupArnList` | `string[]` | Yes | An array containing the ARN of the log group that this anomaly detector will watch. You can specify only one log group ARN. |
+| `detectorName` | `string` | No | A name for this anomaly detector. |
+| `evaluationFrequency` | `string` | No | Specifies how often the anomaly detector is to run and look for anomalies. One of: ONE_MIN, FIVE_MIN, TEN_MIN, FIFTEEN_MIN, THIRTY_MIN, ONE_HOUR. |
+| `filterPattern` | `string` | No | You can use this parameter to limit the anomaly detection model to examine only log events that match the pattern you specify here. |
+| `kmsKeyId` | `string` | No | Optionally assigns a KMS key to secure this anomaly detector and its findings. |
+| `anomalyVisibilityTime` | `number` | No | The number of days to have visibility on an anomaly. After this time period has elapsed for an anomaly, it will be automatically baselined and the ano… |
+| `tags` | `Record<string, string>` | No | An optional list of key-value pairs to associate with the resource. For more information about tagging, see Tagging Amazon Web Services resources |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anomalyDetectorArn` | `string \| null` | No | The ARN of the log anomaly detector that you just created. |
+
+
+
+---
+
+## createLogGroup
+
+`logs.createLogGroup`
+
+Creates a log group with the specified name. You can create up to 1,000,000 log groups per Region per account. You must use the following guidelines when naming a log group: Log group names must be unique within a Region for an Amazon Web Services account.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.createLogGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | A name for the log group. |
+| `kmsKeyId` | `string` | No | The Amazon Resource Name (ARN) of the KMS key to use when encrypting log data. For more information, see Amazon Resource Names. |
+| `tags` | `Record<string, string>` | No | The key-value pairs to use for the tags. You can grant users access to certain log groups while preventing them from accessing other log groups. |
+| `logGroupClass` | `string` | No | Use this parameter to specify the log group class for this log group. One of: STANDARD, INFREQUENT_ACCESS, DELIVERY, ESSENTIALS. |
+| `deletionProtectionEnabled` | `boolean` | No | Use this parameter to enable deletion protection for the new log group. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createLogStream
+
+`logs.createLogStream`
+
+Creates a log stream for the specified log group. A log stream is a sequence of log events that originate from a single source, such as an application instance or a resource that is being monitored. There is no limit on the number of log streams that you can create for a log group.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.createLogStream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `logStreamName` | `string` | Yes | The name of the log stream. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createLookupTable
+
+`logs.createLookupTable`
+
+Creates a lookup table by uploading CSV data or from CloudWatch Logs query results. You can use lookup tables to enrich log data in CloudWatch Logs queries with reference data such as user details, application names, or error descriptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.createLookupTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookupTableName` | `string` | Yes | The name of the lookup table. The name must be unique within your account and Region. |
+| `description` | `string` | No | A description of the lookup table. The description can be up to 1024 characters long. |
+| `tableBody` | `string` | No | The CSV content of the lookup table. The first row must be a header row with column names. The content must use UTF-8 encoding and not exceed 10 MB. |
+| `queryId` | `string` | No | The ID of a completed or cancelled CloudWatch Logs query whose results populate the lookup table. |
+| `kmsKeyId` | `string` | No | The ARN of the KMS key to use to encrypt the lookup table data. |
+| `tags` | `Record<string, string>` | No | A list of key-value pairs to associate with the lookup table. You can associate as many as 50 tags with a lookup table. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookupTableArn` | `string \| null` | No | The ARN of the lookup table that was created. |
+| `createdAt` | `number \| null` | No | The time when the lookup table was created, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+
+
+
+---
+
+## createScheduledQuery
+
+`logs.createScheduledQuery`
+
+Creates a scheduled query that runs CloudWatch Logs Insights queries at regular intervals. Scheduled queries enable proactive monitoring by automatically executing queries to detect patterns and anomalies in your log data.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.createScheduledQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the scheduled query. The name must be unique within your account and region. Length must be between 1 and 300 characters. |
+| `description` | `string` | No | An optional description for the scheduled query to help identify its purpose and functionality. |
+| `queryLanguage` | `string` | Yes | The query language to use for the scheduled query. Valid values are CWLI, PPL, and SQL. One of: CWLI, SQL, PPL. |
+| `queryString` | `string` | Yes | The query string to execute. This is the same query syntax used in CloudWatch Logs Insights. Maximum length is 10,000 characters. |
+| `logGroupIdentifiers` | `string[]` | No | An array of log group names or ARNs to query. You can specify between 1 and 50 log groups. Log groups can be identified by name or full ARN. |
+| `scheduleExpression` | `string` | Yes | A cron expression that defines when the scheduled query runs. The expression uses standard cron syntax and supports minute-level precision. |
+| `timezone` | `string` | No | The timezone for evaluating the schedule expression. This determines when the scheduled query executes relative to the specified timezone. |
+| `startTimeOffset` | `number` | No | The time offset in seconds that defines the lookback period for the query. |
+| `endTimeOffset` | `number` | No | The time offset in seconds that defines the end of the lookback period for the query. |
+| `destinationConfiguration` | `object` | No | Configuration for where to deliver query results. Supports Amazon S3 destinations for storing query output and lookup table destinations for automatic… |
+| `scheduleStartTime` | `number` | No | The start time for the scheduled query in Unix epoch format. The query will not execute before this time. |
+| `scheduleEndTime` | `number` | No | The end time for the scheduled query in Unix epoch format. The query will stop executing after this time. |
+| `executionRoleArn` | `string` | Yes | The ARN of the IAM role that grants permissions to execute the query and deliver results to the specified destination. |
+| `state` | `string` | No | The initial state of the scheduled query. Valid values are ENABLED and DISABLED. Default is ENABLED. One of: ENABLED, DISABLED. |
+| `tags` | `Record<string, string>` | No | Key-value pairs to associate with the scheduled query for resource management and cost allocation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="destinationConfiguration full type">
+
+```text
+{
+  s3Configuration?: {
+    destinationIdentifier: string,
+    roleArn: string,
+    ownerAccountId?: string,
+    kmsKeyId?: string
+  },
+  lookupTableConfiguration?: {
+    tableName: string,
+    roleArn: string,
+    description?: string,
+    kmsKeyId?: string,
+    tags?: Record<string, string>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledQueryArn` | `string \| null` | No | The ARN of the created scheduled query. |
+| `state` | `string \| null` | No | The current state of the scheduled query. One of: ENABLED, DISABLED. |
+
+
+
+---
+
+## deleteAccountPolicy
+
+`logs.deleteAccountPolicy`
+
+Deletes a CloudWatch Logs account policy. This stops the account-wide policy from applying to log groups or data sources in the account. If you delete a data protection policy or subscription filter policy, any log-group level policies of those types remain in effect.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteAccountPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyName` | `string` | Yes | The name of the policy to delete. |
+| `policyType` | `string` | Yes | The type of policy to delete. One of: DATA_PROTECTION_POLICY, SUBSCRIPTION_FILTER_POLICY, FIELD_INDEX_POLICY, TRANSFORMER_POLICY, METRIC_EXTRACTION_POLICY, RETENTION_POLICY. |
+| `dryRun` | `boolean` | No | Specifies whether to preview the impact of deleting the policy without deleting it. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dryRunResult` | `object \| null` | No | The estimated impact of deleting the policy. This field is returned only when the request specifies dryRun as true. |
+
+<AccordionGroup>
+<Accordion title="dryRunResult full type">
+
+```text
+{
+  totalMatchedLogGroups?: number | null,
+  increasedRetentionLogGroupCount?: number | null,
+  decreasedRetentionLogGroupCount?: number | null,
+  unchangedRetentionLogGroupCount?: number | null,
+  failedAnalysisCount?: number | null,
+  topLogGroupsImpacted?: (
+    {
+      logGroupName?: string | null,
+      currentRetention?: string | null,
+      proposedRetention?: string | null,
+      storedBytes?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDataProtectionPolicy
+
+`logs.deleteDataProtectionPolicy`
+
+Deletes the data protection policy from the specified log group. For more information about data protection policies, see PutDataProtectionPolicy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteDataProtectionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | The name or ARN of the log group that you want to delete the data protection policy for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteDelivery
+
+`logs.deleteDelivery`
+
+Deletes a delivery . A delivery is a connection between a logical delivery source and a logical delivery destination . Deleting a delivery only deletes the connection between the delivery source and delivery destination. It does not delete the delivery destination or the delivery source.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteDelivery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the delivery to delete. You can find the ID of a delivery with the DescribeDeliveries operation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteDeliveryDestination
+
+`logs.deleteDeliveryDestination`
+
+Deletes a delivery destination . A delivery is a connection between a logical delivery source and a logical delivery destination . You can't delete a delivery destination if any current deliveries are associated with it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteDeliveryDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the delivery destination that you want to delete. You can find a list of delivery destination names by using the DescribeDeliveryDestinati… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteDeliveryDestinationPolicy
+
+`logs.deleteDeliveryDestinationPolicy`
+
+Deletes a delivery destination policy. For more information about these policies, see PutDeliveryDestinationPolicy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteDeliveryDestinationPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryDestinationName` | `string` | Yes | The name of the delivery destination that you want to delete the policy for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteDeliverySource
+
+`logs.deleteDeliverySource`
+
+Deletes a delivery source . A delivery is a connection between a logical delivery source and a logical delivery destination . You can't delete a delivery source if any current deliveries are associated with it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteDeliverySource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the delivery source that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteDestination
+
+`logs.deleteDestination`
+
+Deletes the specified destination, and eventually disables all the subscription filters that publish to it. This operation does not delete the physical resource encapsulated by the destination.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationName` | `string` | Yes | The name of the destination. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteIndexPolicy
+
+`logs.deleteIndexPolicy`
+
+Deletes a log-group level field index policy that was applied to a single log group. The indexing of the log events that happened before you delete the policy will still be used for as many as 30 days to improve CloudWatch Logs Insights queries.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteIndexPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | The log group to delete the index policy for. You can specify either the name or the ARN of the log group. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteIntegration
+
+`logs.deleteIntegration`
+
+Deletes the integration between CloudWatch Logs and OpenSearch Service. If your integration has active vended logs dashboards, you must specify true for the force parameter, otherwise the operation will fail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteIntegration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationName` | `string` | Yes | The name of the integration to delete. To find the name of your integration, use ListIntegrations. |
+| `force` | `boolean` | No | Specify true to force the deletion of the integration even if vended logs dashboards currently exist. The default is false. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteLogAnomalyDetector
+
+`logs.deleteLogAnomalyDetector`
+
+Deletes the specified CloudWatch Logs anomaly detector.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteLogAnomalyDetector({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anomalyDetectorArn` | `string` | Yes | The ARN of the anomaly detector to delete. You can find the ARNs of log anomaly detectors in your account by using the ListLogAnomalyDetectors operati… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteLogGroup
+
+`logs.deleteLogGroup`
+
+Deletes the specified log group and permanently deletes all the archived log events associated with the log group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteLogGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteLogStream
+
+`logs.deleteLogStream`
+
+Deletes the specified log stream and permanently deletes all the archived log events associated with the log stream.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteLogStream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `logStreamName` | `string` | Yes | The name of the log stream. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteLookupTable
+
+`logs.deleteLookupTable`
+
+Deletes a lookup table permanently. This operation cannot be undone. Queries that reference a deleted table will return an error. Before deleting a lookup table, review any saved queries or dashboards that may reference it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteLookupTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookupTableArn` | `string` | Yes | The ARN of the lookup table to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMetricFilter
+
+`logs.deleteMetricFilter`
+
+Deletes the specified metric filter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteMetricFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `filterName` | `string` | Yes | The name of the metric filter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteQueryDefinition
+
+`logs.deleteQueryDefinition`
+
+Deletes a saved CloudWatch Logs Insights query definition. A query definition contains details about a saved CloudWatch Logs Insights query. Each DeleteQueryDefinition operation can delete one query definition.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteQueryDefinition({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryDefinitionId` | `string` | Yes | The ID of the query definition that you want to delete. You can use DescribeQueryDefinitions to retrieve the IDs of your saved query definitions. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | A value of TRUE indicates that the operation succeeded. FALSE indicates that the operation failed. |
+
+
+
+---
+
+## deleteResourcePolicy
+
+`logs.deleteResourcePolicy`
+
+Deletes a resource policy from this account. This revokes the access of the identities in that policy to put log events to this account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyName` | `string` | No | The name of the policy to be revoked. This parameter is required. |
+| `resourceArn` | `string` | No | The ARN of the CloudWatch Logs resource for which the resource policy needs to be deleted |
+| `expectedRevisionId` | `string` | No | The expected revision ID of the resource policy. Required when deleting a resource-scoped policy to prevent concurrent modifications. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteRetentionPolicy
+
+`logs.deleteRetentionPolicy`
+
+Deletes the specified retention policy. Log events do not expire if they belong to log groups without a retention policy. If an account-level retention policy applies to this log group, the log group uses the retention period from that policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteRetentionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteScheduledQuery
+
+`logs.deleteScheduledQuery`
+
+Deletes a scheduled query and stops all future executions. This operation also removes any configured actions and associated resources.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteScheduledQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The ARN or name of the scheduled query to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteSubscriptionFilter
+
+`logs.deleteSubscriptionFilter`
+
+Deletes the specified subscription filter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteSubscriptionFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `filterName` | `string` | Yes | The name of the subscription filter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteSyslogConfiguration
+
+`logs.deleteSyslogConfiguration`
+
+Deletes a syslog configuration for a log group. After deletion, syslog data is no longer ingested through the specified VPC endpoint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteSyslogConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | The name or ARN of the log group to remove the syslog configuration from. |
+| `vpcEndpointId` | `string` | No | The ID of the VPC endpoint associated with the syslog configuration to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteTransformer
+
+`logs.deleteTransformer`
+
+Deletes the log transformer for the specified log group. As soon as you do this, the transformation of incoming log events according to that transformer stops.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.logs.deleteTransformer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | Specify either the name or ARN of the log group to delete the transformer for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## describeAccountPolicies
+
+`logs.describeAccountPolicies`
+
+Returns a list of all CloudWatch Logs account policies in the account. To use this operation, you must be signed on with the correct permissions depending on the type of policy that you are retrieving information for.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeAccountPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `string` | Yes | Use this parameter to limit the returned policies to only the policies that match the policy type that you specify. One of: DATA_PROTECTION_POLICY, SUBSCRIPTION_FILTER_POLICY, FIELD_INDEX_POLICY, TRANSFORMER_POLICY, METRIC_EXTRACTION_POLICY, RETENTION_POLICY. |
+| `policyName` | `string` | No | Use this parameter to limit the returned policies to only the policy with the name that you specify. |
+| `accountIdentifiers` | `string[]` | No | If you are using an account that is set up as a monitoring account for CloudWatch unified cross-account observability, you can use this to specify the… |
+| `nextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountPolicies` | `object[] \| null` | No | An array of structures that contain information about the CloudWatch Logs account policies that match the specified filters. |
+| `nextToken` | `string \| null` | No | The token to use when requesting the next set of items. The token expires after 24 hours. |
+
+<AccordionGroup>
+<Accordion title="accountPolicies full type">
+
+```text
+(
+  {
+    policyName?: string | null,
+    policyDocument?: string | null,
+    lastUpdatedTime?: number | null,
+    policyType?: string | null,
+    scope?: string | null,
+    selectionCriteria?: string | null,
+    accountId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeConfigurationTemplates
+
+`logs.describeConfigurationTemplates`
+
+Use this operation to return the valid and default values that are used when creating delivery sources, delivery destinations, and deliveries. For more information about deliveries, see CreateDelivery.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeConfigurationTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `string` | No | Use this parameter to filter the response to include only the configuration templates that apply to the Amazon Web Services service that you specify h… |
+| `logTypes` | `string[]` | No | Use this parameter to filter the response to include only the configuration templates that apply to the log types that you specify here. |
+| `resourceTypes` | `string[]` | No | Use this parameter to filter the response to include only the configuration templates that apply to the resource types that you specify here. |
+| `deliveryDestinationTypes` | `string[]` | No | Use this parameter to filter the response to include only the configuration templates that apply to the delivery destination types that you specify he… |
+| `nextToken` | `string` | No | — |
+| `limit` | `number` | No | Use this parameter to limit the number of configuration templates that are returned in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configurationTemplates` | `object[] \| null` | No | An array of objects, where each object describes one configuration template that matches the filters that you specified in the request. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configurationTemplates full type">
+
+```text
+(
+  {
+    service?: string | null,
+    logType?: string | null,
+    resourceType?: string | null,
+    deliveryDestinationType?: string | null,
+    defaultDeliveryConfigValues?: {
+      recordFields?: (string | null)[] | null,
+      fieldDelimiter?: string | null,
+      s3DeliveryConfiguration?: {
+        suffixPath?: string | null,
+        enableHiveCompatiblePath?: boolean | null
+      } | null
+    } | null,
+    allowedFields?: (
+      {
+        name?: string | null,
+        mandatory?: boolean | null
+      } | null
+    )[] | null,
+    allowedOutputFormats?: (string | null)[] | null,
+    allowedActionForAllowVendedLogsDeliveryForResource?: string | null,
+    allowedFieldDelimiters?: (string | null)[] | null,
+    allowedSuffixPathFields?: (string | null)[] | null,
+    deliverySourceConfiguration?: (
+      {
+        keyName?: string | null,
+        valueType?: string | null,
+        defaultValue?: string | null,
+        supportedValues?: (string | null)[] | null,
+        minValue?: number | null,
+        maxValue?: number | null
+      } | null
+    )[] | null,
+    s3TablesIntegration?: {
+      datasourceName?: string | null,
+      datasourceType?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDeliveries
+
+`logs.describeDeliveries`
+
+Retrieves a list of the deliveries that have been created in the account. A delivery is a connection between a delivery source and a delivery destination . A delivery source represents an Amazon Web Services resource that sends logs to an logs delivery destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeDeliveries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string` | No | — |
+| `limit` | `number` | No | Optionally specify the maximum number of deliveries to return in the response. |
+| `deliverySourceNames` | `string[]` | No | An array of delivery source names that filters the results to deliveries associated with any specified delivery source. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveries` | `object[] \| null` | No | An array of structures. Each structure contains information about one delivery in the account. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deliveries full type">
+
+```text
+(
+  {
+    id?: string | null,
+    arn?: string | null,
+    deliverySourceName?: string | null,
+    deliveryDestinationArn?: string | null,
+    deliveryDestinationType?: string | null,
+    recordFields?: (string | null)[] | null,
+    fieldDelimiter?: string | null,
+    s3DeliveryConfiguration?: {
+      suffixPath?: string | null,
+      enableHiveCompatiblePath?: boolean | null
+    } | null,
+    tags?: Record<string, string | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDeliveryDestinations
+
+`logs.describeDeliveryDestinations`
+
+Retrieves a list of the delivery destinations that have been created in the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeDeliveryDestinations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string` | No | — |
+| `limit` | `number` | No | Optionally specify the maximum number of delivery destinations to return in the response. |
+| `names` | `string[]` | No | An array of delivery destination names that filters the results to delivery destinations with any specified name. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryDestinations` | `object[] \| null` | No | An array of structures. Each structure contains information about one delivery destination in the account. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deliveryDestinations full type">
+
+```text
+(
+  {
+    name?: string | null,
+    arn?: string | null,
+    deliveryDestinationType?: string | null,
+    outputFormat?: string | null,
+    deliveryDestinationConfiguration?: {
+      destinationResourceArn?: string | null
+    } | null,
+    roleArn?: string | null,
+    tags?: Record<string, string | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDeliverySources
+
+`logs.describeDeliverySources`
+
+Retrieves a list of the delivery sources that have been created in the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeDeliverySources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string` | No | — |
+| `limit` | `number` | No | Optionally specify the maximum number of delivery sources to return in the response. |
+| `resourceArns` | `string[]` | No | An array of Amazon Resource Names (ARNs) that filters the results to delivery sources associated with any specified ARN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliverySources` | `object[] \| null` | No | An array of structures. Each structure contains information about one delivery source in the account. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deliverySources full type">
+
+```text
+(
+  {
+    name?: string | null,
+    arn?: string | null,
+    resourceArns?: (string | null)[] | null,
+    service?: string | null,
+    logType?: string | null,
+    tags?: Record<string, string | null> | null,
+    deliverySourceConfiguration?: Record<string, string | null> | null,
+    status?: string | null,
+    statusReason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDestinations
+
+`logs.describeDestinations`
+
+Lists all your destinations. The results are ASCII-sorted by destination name.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeDestinations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DestinationNamePrefix` | `string` | No | The prefix to match. If you don't specify a value, no prefix filter is applied. |
+| `nextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `limit` | `number` | No | The maximum number of items returned. If you don't specify a value, the default maximum value of 50 items is used. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinations` | `object[] \| null` | No | The destinations. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="destinations full type">
+
+```text
+(
+  {
+    destinationName?: string | null,
+    targetArn?: string | null,
+    roleArn?: string | null,
+    accessPolicy?: string | null,
+    arn?: string | null,
+    creationTime?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeExportTasks
+
+`logs.describeExportTasks`
+
+Lists the specified export tasks. You can list all your export tasks or filter the results based on task ID or task status.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeExportTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | No | The ID of the export task. Specifying a task ID filters the results to one or zero export tasks. |
+| `statusCode` | `string` | No | The status code of the export task. Specifying a status code filters the results to zero or more export tasks. One of: CANCELLED, COMPLETED, FAILED, PENDING, PENDING_CANCEL, RUNNING. |
+| `nextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `limit` | `number` | No | The maximum number of items returned. If you don't specify a value, the default is up to 50 items. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportTasks` | `object[] \| null` | No | The export tasks. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exportTasks full type">
+
+```text
+(
+  {
+    taskId?: string | null,
+    taskName?: string | null,
+    logGroupName?: string | null,
+    from?: number | null,
+    to?: number | null,
+    destination?: string | null,
+    destinationPrefix?: string | null,
+    status?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    executionInfo?: {
+      creationTime?: number | null,
+      completionTime?: number | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeFieldIndexes
+
+`logs.describeFieldIndexes`
+
+Returns a list of field indexes discovered in log data. By default, the response includes the DEFAULT, CUSTOM, and INACTIVE index categories. To return indexes from other categories, use the indexCategories parameter. For more information about field index policies, see PutIndexPolicy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeFieldIndexes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifiers` | `string[]` | Yes | An array containing the names or ARNs of the log groups that you want to retrieve field indexes for. |
+| `indexCategories` | `string[]` | No | The index categories to return. The following values are supported: DEFAULT: Fields that CloudWatch Logs indexes by default. |
+| `nextToken` | `string` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldIndexes` | `object[] \| null` | No | An array containing the field index information. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fieldIndexes full type">
+
+```text
+(
+  {
+    logGroupIdentifier?: string | null,
+    fieldIndexName?: string | null,
+    lastScanTime?: number | null,
+    firstEventTime?: number | null,
+    lastEventTime?: number | null,
+    type?: string | null,
+    indexCategory?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeImportTaskBatches
+
+`logs.describeImportTaskBatches`
+
+Gets detailed information about the individual batches within an import task, including their status and any error messages. For CloudTrail Event Data Store sources, a batch refers to a subset of stored events grouped by their eventTime.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeImportTaskBatches({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string` | Yes | The ID of the import task to get batch information for. |
+| `batchImportStatus` | `string[]` | No | Optional filter to list import batches by their status. Accepts multiple status values: IN_PROGRESS, CANCELLED, COMPLETED and FAILED. |
+| `limit` | `number` | No | The maximum number of import batches to return in the response. Default: 10 |
+| `nextToken` | `string` | No | The pagination token for the next set of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importSourceArn` | `string \| null` | No | The ARN of the source being imported from. |
+| `importId` | `string \| null` | No | The ID of the import task. |
+| `importBatches` | `object[] \| null` | No | The list of import batches that match the request filters. |
+| `nextToken` | `string \| null` | No | The token to use when requesting the next set of results. Not present if there are no additional results to retrieve. |
+
+<AccordionGroup>
+<Accordion title="importBatches full type">
+
+```text
+(
+  {
+    batchId?: string | null,
+    status?: string | null,
+    errorMessage?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeImportTasks
+
+`logs.describeImportTasks`
+
+Lists and describes import tasks, with optional filtering by import status and source ARN.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeImportTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string` | No | Optional filter to describe a specific import task by its ID. |
+| `importStatus` | `string` | No | Optional filter to list imports by their status. Valid values are IN_PROGRESS, CANCELLED, COMPLETED and FAILED. One of: IN_PROGRESS, CANCELLED, COMPLETED, FAILED. |
+| `importSourceArn` | `string` | No | Optional filter to list imports from a specific source |
+| `limit` | `number` | No | The maximum number of import tasks to return in the response. Default: 50 |
+| `nextToken` | `string` | No | The pagination token for the next set of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imports` | `object[] \| null` | No | The list of import tasks that match the request filters. |
+| `nextToken` | `string \| null` | No | The token to use when requesting the next set of results. Not present if there are no additional results to retrieve. |
+
+<AccordionGroup>
+<Accordion title="imports full type">
+
+```text
+(
+  {
+    importId?: string | null,
+    importSourceArn?: string | null,
+    importStatus?: string | null,
+    importDestinationArn?: string | null,
+    importStatistics?: {
+      bytesImported?: number | null
+    } | null,
+    importFilter?: {
+      startEventTime?: number | null,
+      endEventTime?: number | null
+    } | null,
+    creationTime?: number | null,
+    lastUpdatedTime?: number | null,
+    errorMessage?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeIndexPolicies
+
+`logs.describeIndexPolicies`
+
+Returns the field index policies of the specified log group. For more information about field index policies, see PutIndexPolicy. If a specified log group has a log-group level index policy, that policy is returned by this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeIndexPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifiers` | `string[]` | Yes | An array containing the name or ARN of the log group that you want to retrieve field index policies for. |
+| `nextToken` | `string` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `indexPolicies` | `object[] \| null` | No | An array containing the field index policies. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="indexPolicies full type">
+
+```text
+(
+  {
+    logGroupIdentifier?: string | null,
+    lastUpdateTime?: number | null,
+    policyDocument?: string | null,
+    policyName?: string | null,
+    source?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLogGroups
+
+`logs.describeLogGroups`
+
+Returns information about log groups, including data sources that ingest into each log group. You can return all your log groups or filter the results by prefix. The results are ASCII-sorted by log group name.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeLogGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountIdentifiers` | `string[]` | No | When includeLinkedAccounts is set to true, use this parameter to specify the list of accounts to search. |
+| `logGroupNamePrefix` | `string` | No | The prefix to match. logGroupNamePrefix and logGroupNamePattern are mutually exclusive. Only one of these parameters can be passed. |
+| `logGroupNamePattern` | `string` | No | If you specify a string for this parameter, the operation returns only log groups that have names that match the string based on a case-sensitive subs… |
+| `nextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `limit` | `number` | No | The maximum number of items returned. If you don't specify a value, the default is up to 50 items. |
+| `includeLinkedAccounts` | `boolean` | No | If you are using a monitoring account, set this to true to have the operation return log groups in the accounts listed in accountIdentifiers. |
+| `logGroupClass` | `string` | No | Use this parameter to limit the results to only those log groups in the specified log group class. One of: STANDARD, INFREQUENT_ACCESS, DELIVERY, ESSENTIALS. |
+| `logGroupIdentifiers` | `string[]` | No | Use this array to filter the list of log groups returned. If you specify this parameter, the only other filter that you can choose to specify is inclu… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroups` | `object[] \| null` | No | An array of structures, where each structure contains the information about one log group. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logGroups full type">
+
+```text
+(
+  {
+    logGroupName?: string | null,
+    creationTime?: number | null,
+    retentionInDays?: number | null,
+    metricFilterCount?: number | null,
+    arn?: string | null,
+    storedBytes?: number | null,
+    kmsKeyId?: string | null,
+    dataProtectionStatus?: string | null,
+    inheritedProperties?: (string | null)[] | null,
+    logGroupClass?: string | null,
+    logGroupArn?: string | null,
+    deletionProtectionEnabled?: boolean | null,
+    bearerTokenAuthenticationEnabled?: boolean | null,
+    retentionPolicyName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLogStreams
+
+`logs.describeLogStreams`
+
+Lists the log streams for the specified log group. You can list all the log streams or filter the results by prefix. You can also control how the results are ordered. You can specify the log group to search by using either logGroupIdentifier or logGroupName.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeLogStreams({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | No | The name of the log group. You must include either logGroupIdentifier or logGroupName, but not both. |
+| `logGroupIdentifier` | `string` | No | Specify either the name or ARN of the log group to view. If the log group is in a source account and you are using a monitoring account, you must use… |
+| `logStreamNamePrefix` | `string` | No | The prefix to match. If orderBy is LastEventTime, you cannot specify this parameter. |
+| `orderBy` | `string` | No | If the value is LogStreamName, the results are ordered by log stream name. If the value is LastEventTime, the results are ordered by the event time. One of: LogStreamName, LastEventTime. |
+| `descending` | `boolean` | No | If the value is true, results are returned in descending order. If the value is to false, results are returned in ascending order. |
+| `nextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `limit` | `number` | No | The maximum number of items returned. If you don't specify a value, the default is up to 50 items. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logStreams` | `object[] \| null` | No | The log streams. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logStreams full type">
+
+```text
+(
+  {
+    logStreamName?: string | null,
+    creationTime?: number | null,
+    firstEventTimestamp?: number | null,
+    lastEventTimestamp?: number | null,
+    lastIngestionTime?: number | null,
+    uploadSequenceToken?: string | null,
+    arn?: string | null,
+    storedBytes?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLookupTables
+
+`logs.describeLookupTables`
+
+Retrieves metadata about lookup tables in your account. You can optionally filter the results by table name prefix. Results are sorted by table name in ascending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeLookupTables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookupTableNamePrefix` | `string` | No | A prefix to filter lookup tables by name. Only tables whose names start with this prefix are returned. |
+| `maxResults` | `number` | No | The maximum number of lookup tables to return in the response. The default value is 50 and the maximum value is 100. |
+| `nextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookupTables` | `object[] \| null` | No | An array of structures, where each structure contains metadata about one lookup table. |
+| `nextToken` | `string \| null` | No | The token to use when requesting the next set of items. |
+
+<AccordionGroup>
+<Accordion title="lookupTables full type">
+
+```text
+(
+  {
+    lookupTableArn?: string | null,
+    lookupTableName?: string | null,
+    description?: string | null,
+    tableFields?: (string | null)[] | null,
+    recordsCount?: number | null,
+    sizeBytes?: number | null,
+    lastUpdatedTime?: number | null,
+    kmsKeyId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMetricFilters
+
+`logs.describeMetricFilters`
+
+Lists the specified metric filters. You can list all of the metric filters or filter the results by log name, prefix, metric name, or metric namespace. The results are ASCII-sorted by filter name.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeMetricFilters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | No | The name of the log group. |
+| `filterNamePrefix` | `string` | No | The prefix to match. CloudWatch Logs uses the value that you set here only if you also include the logGroupName parameter in your request. |
+| `nextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `limit` | `number` | No | The maximum number of items returned. If you don't specify a value, the default is up to 50 items. |
+| `metricName` | `string` | No | Filters results to include only those with the specified metric name. |
+| `metricNamespace` | `string` | No | Filters results to include only those in the specified namespace. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricFilters` | `object[] \| null` | No | The metric filters. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metricFilters full type">
+
+```text
+(
+  {
+    filterName?: string | null,
+    filterPattern?: string | null,
+    metricTransformations?: (
+      {
+        metricName?: string | null,
+        metricNamespace?: string | null,
+        metricValue?: string | null,
+        defaultValue?: number | null,
+        dimensions?: Record<string, string | null> | null,
+        unit?: string | null
+      } | null
+    )[] | null,
+    creationTime?: number | null,
+    logGroupName?: string | null,
+    applyOnTransformedLogs?: boolean | null,
+    fieldSelectionCriteria?: string | null,
+    emitSystemFieldDimensions?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeQueries
+
+`logs.describeQueries`
+
+Returns a list of CloudWatch Logs Insights queries that are scheduled, running, or have been run recently in this account. You can request all queries or limit it to queries of a specific log group or queries with a certain status.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeQueries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | No | Limits the returned queries to only those for the specified log group. |
+| `status` | `string` | No | Limits the returned queries to only those that have the specified status. Valid values are Cancelled, Complete, Failed, Running, and Scheduled. One of: Scheduled, Running, Complete, Failed, Cancelled, Timeout, Unknown. |
+| `maxResults` | `number` | No | Limits the number of returned queries to the specified number. |
+| `nextToken` | `string` | No | — |
+| `queryLanguage` | `string` | No | Limits the returned queries to only the queries that use the specified query language. One of: CWLI, SQL, PPL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queries` | `object[] \| null` | No | The list of queries that match the request. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+(
+  {
+    queryLanguage?: string | null,
+    queryId?: string | null,
+    queryString?: string | null,
+    status?: string | null,
+    createTime?: number | null,
+    logGroupName?: string | null,
+    queryDuration?: number | null,
+    bytesScanned?: number | null,
+    userIdentity?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeQueryDefinitions
+
+`logs.describeQueryDefinitions`
+
+This operation returns a paginated list of your saved CloudWatch Logs Insights query definitions. You can retrieve query definitions from the current account or from a source account that is linked to the current account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeQueryDefinitions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryLanguage` | `string` | No | The query language used for this query. For more information about the query languages that CloudWatch Logs supports, see Supported query languages. One of: CWLI, SQL, PPL. |
+| `queryDefinitionNamePrefix` | `string` | No | Use this parameter to filter your results to only the query definitions that have names that start with the prefix you specify. |
+| `maxResults` | `number` | No | Limits the number of returned query definitions to the specified number. |
+| `nextToken` | `string` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryDefinitions` | `object[] \| null` | No | The list of query definitions that match your request. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="queryDefinitions full type">
+
+```text
+(
+  {
+    queryLanguage?: string | null,
+    queryDefinitionId?: string | null,
+    name?: string | null,
+    queryString?: string | null,
+    lastModified?: number | null,
+    logGroupNames?: (string | null)[] | null,
+    parameters?: (
+      {
+        name?: string | null,
+        defaultValue?: string | null,
+        description?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeResourcePolicies
+
+`logs.describeResourcePolicies`
+
+Lists the resource policies in this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeResourcePolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string` | No | — |
+| `limit` | `number` | No | The maximum number of resource policies to be displayed with one call of this API. |
+| `resourceArn` | `string` | No | The ARN of the CloudWatch Logs resource for which to query the resource policy. |
+| `policyScope` | `string` | No | Specifies the scope of the resource policy. Valid values are ACCOUNT or RESOURCE. When not specified, defaults to ACCOUNT. One of: ACCOUNT, RESOURCE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourcePolicies` | `object[] \| null` | No | The resource policies that exist in this account. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resourcePolicies full type">
+
+```text
+(
+  {
+    policyName?: string | null,
+    policyDocument?: string | null,
+    lastUpdatedTime?: number | null,
+    policyScope?: string | null,
+    resourceArn?: string | null,
+    revisionId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSubscriptionFilters
+
+`logs.describeSubscriptionFilters`
+
+Lists the subscription filters for the specified log group. You can list all the subscription filters or filter the results by prefix. The results are ASCII-sorted by filter name.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.describeSubscriptionFilters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `filterNamePrefix` | `string` | No | The prefix to match. If you don't specify a value, no prefix filter is applied. |
+| `nextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `limit` | `number` | No | The maximum number of items returned. If you don't specify a value, the default is up to 50 items. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionFilters` | `object[] \| null` | No | The subscription filters. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptionFilters full type">
+
+```text
+(
+  {
+    filterName?: string | null,
+    logGroupName?: string | null,
+    filterPattern?: string | null,
+    destinationArn?: string | null,
+    roleArn?: string | null,
+    distribution?: string | null,
+    applyOnTransformedLogs?: boolean | null,
+    creationTime?: number | null,
+    fieldSelectionCriteria?: string | null,
+    emitSystemFields?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disassociateKmsKey
+
+`logs.disassociateKmsKey`
+
+Disassociates the specified KMS key from the specified log group or from all CloudWatch Logs Insights query results in the account. When you use DisassociateKmsKey, you specify either the logGroupName parameter or the resourceIdentifier parameter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.logs.disassociateKmsKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | No | The name of the log group. In your DisassociateKmsKey operation, you must specify either the resourceIdentifier parameter or the logGroup parameter, b… |
+| `resourceIdentifier` | `string` | No | Specifies the target for this operation. You must specify one of the following: Specify the ARN of a log group to stop having CloudWatch Logs use the… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disassociateSourceFromS3TableIntegration
+
+`logs.disassociateSourceFromS3TableIntegration`
+
+Disassociates a data source from an S3 Table Integration, removing query access and deleting all associated data from the integration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.logs.disassociateSourceFromS3TableIntegration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The unique identifier of the association to remove between the data source and S3 Table Integration. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| null` | No | The unique identifier of the association that was removed. |
+
+
+
+---
+
+## filterLogEvents
+
+`logs.filterLogEvents`
+
+Lists log events from the specified log group. You can list all the log events or filter the results using one or more of the following: A filter pattern A time range The log stream name, or a log stream name prefix that matches multiple log streams You must have the logs:FilterLogEvents permission…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.filterLogEvents({ logGroupName: '/aws/lambda/my-function', filterPattern: 'ERROR', startTime: 1767225600000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | No | The name of the log group to search. You must include either logGroupIdentifier or logGroupName, but not both. |
+| `logGroupIdentifier` | `string` | No | Specify either the name or ARN of the log group to view log events from. |
+| `logStreamNames` | `string[]` | No | Filters the results to only logs from the log streams in this list. |
+| `logStreamNamePrefix` | `string` | No | Filters the results to include only events from log streams that have names starting with this prefix. |
+| `startTime` | `number` | No | The start of the time range, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+| `endTime` | `number` | No | The end of the time range, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+| `filterPattern` | `string` | No | The filter pattern to use. For more information, see Filter and Pattern Syntax. If not provided, all the events are matched. |
+| `nextToken` | `string` | No | The token for the next set of events to return. (You received this token from a previous call.) |
+| `limit` | `number` | No | The maximum number of events to return. The default is 10,000 events. |
+| `startFromHead` | `boolean` | No | If the value is true, the earliest log events are returned first. If the value is false, the latest log events are returned first. |
+| `interleaved` | `boolean` | No | If the value is true, the operation attempts to provide responses that contain events from multiple log streams within the log group, interleaved in a… |
+| `unmask` | `boolean` | No | Specify true to display the log event fields with all sensitive data unmasked and visible. The default is false. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | The matched events. |
+| `searchedLogStreams` | `object[] \| null` | No | Important As of May 15, 2020, this parameter is no longer supported. This parameter returns an empty list. |
+| `nextToken` | `string \| null` | No | The token for the next set of items in the sorting direction specified by the startFromHead parameter in the first request. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    logStreamName?: string | null,
+    timestamp?: number | null,
+    message?: string | null,
+    ingestionTime?: number | null,
+    eventId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="searchedLogStreams full type">
+
+```text
+(
+  {
+    logStreamName?: string | null,
+    searchedCompletely?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDataProtectionPolicy
+
+`logs.getDataProtectionPolicy`
+
+Returns information about a log group data protection policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getDataProtectionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | The name or ARN of the log group that contains the data protection policy that you want to see. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string \| null` | No | The log group name or ARN that you specified in your request. |
+| `policyDocument` | `string \| null` | No | The data protection policy document for this log group. |
+| `lastUpdatedTime` | `number \| null` | No | The date and time that this policy was most recently updated. |
+
+
+
+---
+
+## getDelivery
+
+`logs.getDelivery`
+
+Returns complete information about one logical delivery . A delivery is a connection between a delivery source and a delivery destination . A delivery source represents an Amazon Web Services resource that sends logs to an logs delivery destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getDelivery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the delivery that you want to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery` | `object \| null` | No | A structure that contains information about the delivery. |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  id?: string | null,
+  arn?: string | null,
+  deliverySourceName?: string | null,
+  deliveryDestinationArn?: string | null,
+  deliveryDestinationType?: string | null,
+  recordFields?: (string | null)[] | null,
+  fieldDelimiter?: string | null,
+  s3DeliveryConfiguration?: {
+    suffixPath?: string | null,
+    enableHiveCompatiblePath?: boolean | null
+  } | null,
+  tags?: Record<string, string | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeliveryDestination
+
+`logs.getDeliveryDestination`
+
+Retrieves complete information about one delivery destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getDeliveryDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the delivery destination that you want to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryDestination` | `object \| null` | No | A structure containing information about the delivery destination. |
+
+<AccordionGroup>
+<Accordion title="deliveryDestination full type">
+
+```text
+{
+  name?: string | null,
+  arn?: string | null,
+  deliveryDestinationType?: string | null,
+  outputFormat?: string | null,
+  deliveryDestinationConfiguration?: {
+    destinationResourceArn?: string | null
+  } | null,
+  roleArn?: string | null,
+  tags?: Record<string, string | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeliveryDestinationPolicy
+
+`logs.getDeliveryDestinationPolicy`
+
+Retrieves the delivery destination policy assigned to the delivery destination that you specify. For more information about delivery destinations and their policies, see PutDeliveryDestinationPolicy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getDeliveryDestinationPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryDestinationName` | `string` | Yes | The name of the delivery destination that you want to retrieve the policy of. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `object \| null` | No | The IAM policy for this delivery destination. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  deliveryDestinationPolicy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeliverySource
+
+`logs.getDeliverySource`
+
+Retrieves complete information about one delivery source.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getDeliverySource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the delivery source that you want to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliverySource` | `object \| null` | No | A structure containing information about the delivery source. |
+
+<AccordionGroup>
+<Accordion title="deliverySource full type">
+
+```text
+{
+  name?: string | null,
+  arn?: string | null,
+  resourceArns?: (string | null)[] | null,
+  service?: string | null,
+  logType?: string | null,
+  tags?: Record<string, string | null> | null,
+  deliverySourceConfiguration?: Record<string, string | null> | null,
+  status?: string | null,
+  statusReason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIntegration
+
+`logs.getIntegration`
+
+Returns information about one integration between CloudWatch Logs and OpenSearch Service.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getIntegration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationName` | `string` | Yes | The name of the integration that you want to find information about. To find the name of your integration, use ListIntegrations |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationName` | `string \| null` | No | The name of the integration. |
+| `integrationType` | `string \| null` | No | The type of integration. Integrations with OpenSearch Service have the type OPENSEARCH. One of: OPENSEARCH. |
+| `integrationStatus` | `string \| null` | No | The current status of this integration. One of: PROVISIONING, ACTIVE, FAILED. |
+| `integrationDetails` | `object \| null` | No | A structure that contains information about the integration configuration. |
+
+<AccordionGroup>
+<Accordion title="integrationDetails full type">
+
+```text
+{
+  openSearchIntegrationDetails?: {
+    dataSource?: {
+      dataSourceName?: string | null,
+      status?: {
+        status?: string | null,
+        statusMessage?: string | null
+      } | null
+    } | null,
+    application?: {
+      applicationEndpoint?: string | null,
+      applicationArn?: string | null,
+      applicationId?: string | null,
+      status?: {
+        status?: string | null,
+        statusMessage?: string | null
+      } | null
+    } | null,
+    collection?: {
+      collectionEndpoint?: string | null,
+      collectionArn?: string | null,
+      status?: {
+        status?: string | null,
+        statusMessage?: string | null
+      } | null
+    } | null,
+    workspace?: {
+      workspaceId?: string | null,
+      status?: {
+        status?: string | null,
+        statusMessage?: string | null
+      } | null
+    } | null,
+    encryptionPolicy?: {
+      policyName?: string | null,
+      status?: {
+        status?: string | null,
+        statusMessage?: string | null
+      } | null
+    } | null,
+    networkPolicy?: {
+      policyName?: string | null,
+      status?: {
+        status?: string | null,
+        statusMessage?: string | null
+      } | null
+    } | null,
+    accessPolicy?: {
+      policyName?: string | null,
+      status?: {
+        status?: string | null,
+        statusMessage?: string | null
+      } | null
+    } | null,
+    lifecyclePolicy?: {
+      policyName?: string | null,
+      status?: {
+        status?: string | null,
+        statusMessage?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogAnomalyDetector
+
+`logs.getLogAnomalyDetector`
+
+Retrieves information about the log anomaly detector that you specify. The KMS key ARN detected is valid.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getLogAnomalyDetector({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anomalyDetectorArn` | `string` | Yes | The ARN of the anomaly detector to retrieve information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `detectorName` | `string \| null` | No | The name of the log anomaly detector |
+| `logGroupArnList` | `(string \| null)[] \| null` | No | An array of structures, where each structure contains the ARN of a log group associated with this anomaly detector. |
+| `evaluationFrequency` | `string \| null` | No | Specifies how often the anomaly detector runs and look for anomalies. Set this value according to the frequency that the log group receives new logs. One of: ONE_MIN, FIVE_MIN, TEN_MIN, FIFTEEN_MIN, THIRTY_MIN, ONE_HOUR. |
+| `filterPattern` | `string \| null` | No | — |
+| `anomalyDetectorStatus` | `string \| null` | No | Specifies whether the anomaly detector is currently active. To change its status, use the enabled parameter in the UpdateLogAnomalyDetector operation. One of: INITIALIZING, TRAINING, ANALYZING, FAILED, DELETED, PAUSED. |
+| `kmsKeyId` | `string \| null` | No | The ARN of the KMS key assigned to this anomaly detector, if any. |
+| `creationTimeStamp` | `number \| null` | No | The date and time when this anomaly detector was created. |
+| `lastModifiedTimeStamp` | `number \| null` | No | The date and time when this anomaly detector was most recently modified. |
+| `anomalyVisibilityTime` | `number \| null` | No | The number of days used as the life cycle of anomalies. After this time, anomalies are automatically baselined and the anomaly detector model will tre… |
+
+
+
+---
+
+## getLogEvents
+
+`logs.getLogEvents`
+
+Lists log events from the specified log stream. You can list all of the log events or filter using a time range. GetLogEvents is a paginated operation. Each page returned can contain up to 1 MB of log events or up to 10,000 log events. A returned page might only be partially full, or even empty.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getLogEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | No | The name of the log group. You must include either logGroupIdentifier or logGroupName, but not both. |
+| `logGroupIdentifier` | `string` | No | Specify either the name or ARN of the log group to view events from. |
+| `logStreamName` | `string` | Yes | The name of the log stream. |
+| `startTime` | `number` | No | The start of the time range, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+| `endTime` | `number` | No | The end of the time range, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+| `nextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `limit` | `number` | No | The maximum number of log events returned. If you don't specify a limit, the default is as many log events as can fit in a response size of 1 MB (up t… |
+| `startFromHead` | `boolean` | No | If the value is true, the earliest log events are returned first. If the value is false, the latest log events are returned first. |
+| `unmask` | `boolean` | No | Specify true to display the log event fields with all sensitive data unmasked and visible. The default is false. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | The events. |
+| `nextForwardToken` | `string \| null` | No | The token for the next set of items in the forward direction. The token expires after 24 hours. |
+| `nextBackwardToken` | `string \| null` | No | The token for the next set of items in the backward direction. The token expires after 24 hours. This token is not null. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    timestamp?: number | null,
+    message?: string | null,
+    ingestionTime?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogFields
+
+`logs.getLogFields`
+
+Discovers available fields for a specific data source and type. The response includes any field modifications introduced through pipelines, such as new fields or changed field types.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getLogFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceName` | `string` | Yes | The name of the data source to retrieve log fields for. |
+| `dataSourceType` | `string` | Yes | The type of the data source to retrieve log fields for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logFields` | `object[] \| null` | No | The list of log fields for the specified data source, including field names and their data types. |
+
+<AccordionGroup>
+<Accordion title="logFields full type">
+
+```text
+(
+  {
+    logFieldName?: string | null,
+    logFieldType?: {
+      type?: string | null,
+      element?: {
+        type?: string | null,
+        element?: (recursive) | null,
+        fields?: (
+          {
+            logFieldName?: string | null,
+            logFieldType?: {
+              type?: string | null,
+              element?: (recursive) | null,
+              fields?: (recursive) | null
+            } | null
+          } | null
+        )[] | null
+      } | null,
+      fields?: (
+        {
+          logFieldName?: string | null,
+          logFieldType?: {
+            type?: string | null,
+            element?: {
+              type?: string | null,
+              element?: (recursive) | null,
+              fields?: (recursive) | null
+            } | null,
+            fields?: (recursive) | null
+          } | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogGroupFields
+
+`logs.getLogGroupFields`
+
+Returns a list of the fields that are included in log events in the specified log group. Includes the percentage of log events that contain each field. The search is limited to a time period that you specify. This operation is used for discovering fields within log group events.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getLogGroupFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | No | The name of the log group to search. You must include either logGroupIdentifier or logGroupName, but not both. |
+| `time` | `number` | No | The time to set as the center of the query. If you specify time, the 8 minutes before and 8 minutes after this time are searched. |
+| `logGroupIdentifier` | `string` | No | Specify either the name or ARN of the log group to view. If the log group is in a source account and you are using a monitoring account, you must spec… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupFields` | `object[] \| null` | No | The array of fields found in the query. Each object in the array contains the name of the field, along with the percentage of time it appeared in the… |
+
+<AccordionGroup>
+<Accordion title="logGroupFields full type">
+
+```text
+(
+  {
+    name?: string | null,
+    percent?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogRecord
+
+`logs.getLogRecord`
+
+Retrieves all of the fields and values of a single log event. All fields are retrieved, even if the original query that produced the logRecordPointer retrieved only a subset of fields. Fields are returned as field name/field value pairs. The full unparsed log event is returned within @message.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getLogRecord({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logRecordPointer` | `string` | Yes | The pointer corresponding to the log event record you want to retrieve. You get this from the response of a GetQueryResults operation. |
+| `unmask` | `boolean` | No | Specify true to display the log event fields with all sensitive data unmasked and visible. The default is false. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logRecord` | `Record<string, string \| null> \| null` | No | The requested log event, as a JSON string. |
+
+
+
+---
+
+## getLookupTable
+
+`logs.getLookupTable`
+
+Retrieves the full content of a lookup table, including the CSV data.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getLookupTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookupTableArn` | `string` | Yes | The ARN of the lookup table to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookupTableArn` | `string \| null` | No | The ARN of the lookup table. |
+| `lookupTableName` | `string \| null` | No | The name of the lookup table. |
+| `description` | `string \| null` | No | The description of the lookup table. |
+| `tableBody` | `string \| null` | No | The full CSV content of the lookup table. |
+| `sizeBytes` | `number \| null` | No | The size of the lookup table in bytes. |
+| `lastUpdatedTime` | `number \| null` | No | The time when the lookup table was last updated, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+| `kmsKeyId` | `string \| null` | No | The ARN of the KMS key used to encrypt the lookup table data, if applicable. |
+
+
+
+---
+
+## getQueryResults
+
+`logs.getQueryResults`
+
+Returns the results from the specified query. Only the fields requested in the query are returned, along with a @ptr field, which is the identifier for the log record. You can use the value of @ptr in a GetLogRecord operation to get the full log record.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getQueryResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string` | Yes | The ID number of the query. |
+| `nextToken` | `string` | No | The token for the next set of items to return. The token expires after 1 hour. |
+| `maxItems` | `number` | No | The maximum number of log events to return in the response. The maximum is 10,000 log events per request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryLanguage` | `string \| null` | No | The query language used for this query. For more information about the query languages that CloudWatch Logs supports, see Supported query languages. One of: CWLI, SQL, PPL. |
+| `results` | `object[] \| null` | No | The log events that matched the query criteria during the most recent time it ran. The results value is an array of arrays. |
+| `statistics` | `object \| null` | No | Includes the number of log events scanned by the query, the number of log events that matched the query criteria, and the total number of bytes in the… |
+| `status` | `string \| null` | No | The status of the most recent running of the query. Possible values are Cancelled, Complete, Failed, Running, Scheduled, Timeout, and Unknown. One of: Scheduled, Running, Complete, Failed, Cancelled, Timeout, Unknown. |
+| `encryptionKey` | `string \| null` | No | If you associated an KMS key with the CloudWatch Logs Insights query results in this account, this field displays the ARN of the key that's used to en… |
+| `nextToken` | `string \| null` | No | If there are more log events remaining in the results, the response includes a nextToken. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+((
+  {
+    field?: string | null,
+    value?: string | null
+  } | null
+)[] | null)[] | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  recordsMatched?: number | null,
+  recordsScanned?: number | null,
+  estimatedRecordsSkipped?: number | null,
+  bytesScanned?: number | null,
+  estimatedBytesSkipped?: number | null,
+  logGroupsScanned?: number | null,
+  resultCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScheduledQuery
+
+`logs.getScheduledQuery`
+
+Retrieves details about a specific scheduled query, including its configuration, execution status, and metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getScheduledQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The ARN or name of the scheduled query to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledQueryArn` | `string \| null` | No | The ARN of the scheduled query. |
+| `name` | `string \| null` | No | The name of the scheduled query. |
+| `description` | `string \| null` | No | The description of the scheduled query. |
+| `queryLanguage` | `string \| null` | No | The query language used by the scheduled query. One of: CWLI, SQL, PPL. |
+| `queryString` | `string \| null` | No | The query string executed by the scheduled query. |
+| `logGroupIdentifiers` | `(string \| null)[] \| null` | No | The log groups queried by the scheduled query. |
+| `scheduleExpression` | `string \| null` | No | The cron expression that defines when the scheduled query runs. |
+| `timezone` | `string \| null` | No | The timezone used for evaluating the schedule expression. |
+| `startTimeOffset` | `number \| null` | No | The time offset in seconds that defines the lookback period for the query. |
+| `endTimeOffset` | `number \| null` | No | The time offset in seconds that defines the end of the lookback period for the query. |
+| `destinationConfiguration` | `object \| null` | No | Configuration for where query results are delivered. |
+| `state` | `string \| null` | No | The current state of the scheduled query. One of: ENABLED, DISABLED. |
+| `scheduleType` | `string \| null` | No | The schedule type of the scheduled query. Valid values are CUSTOMER_MANAGED and AWS_MANAGED. One of: CUSTOMER_MANAGED, AWS_MANAGED. |
+| `lastTriggeredTime` | `number \| null` | No | The timestamp when the scheduled query was last executed. |
+| `lastExecutionStatus` | `string \| null` | No | The status of the most recent execution of the scheduled query. One of: Running, InvalidQuery, Complete, Failed, Timeout. |
+| `scheduleStartTime` | `number \| null` | No | The start time for the scheduled query in Unix epoch format. |
+| `scheduleEndTime` | `number \| null` | No | The end time for the scheduled query in Unix epoch format. |
+| `executionRoleArn` | `string \| null` | No | The ARN of the IAM role used to execute the query and deliver results. |
+| `creationTime` | `number \| null` | No | The timestamp when the scheduled query was created. |
+| `lastUpdatedTime` | `number \| null` | No | The timestamp when the scheduled query was last updated. |
+
+<AccordionGroup>
+<Accordion title="destinationConfiguration full type">
+
+```text
+{
+  s3Configuration?: {
+    destinationIdentifier?: string | null,
+    roleArn?: string | null,
+    ownerAccountId?: string | null,
+    kmsKeyId?: string | null
+  } | null,
+  lookupTableConfiguration?: {
+    tableName?: string | null,
+    roleArn?: string | null,
+    description?: string | null,
+    kmsKeyId?: string | null,
+    tags?: Record<string, string | null> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScheduledQueryHistory
+
+`logs.getScheduledQueryHistory`
+
+Retrieves the execution history of a scheduled query within a specified time range, including query results and destination processing status.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getScheduledQueryHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The ARN or name of the scheduled query to retrieve history for. |
+| `startTime` | `number` | Yes | The start time for the history query in Unix epoch format. |
+| `endTime` | `number` | Yes | The end time for the history query in Unix epoch format. |
+| `executionStatuses` | `string[]` | No | An array of execution statuses to filter the history results. Only executions with the specified statuses are returned. |
+| `maxResults` | `number` | No | The maximum number of history records to return. Valid range is 1 to 1000. |
+| `nextToken` | `string` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the scheduled query. |
+| `scheduledQueryArn` | `string \| null` | No | The ARN of the scheduled query. |
+| `triggerHistory` | `object[] \| null` | No | An array of execution history records for the scheduled query. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggerHistory full type">
+
+```text
+(
+  {
+    queryId?: string | null,
+    executionStatus?: string | null,
+    triggeredTimestamp?: number | null,
+    errorMessage?: string | null,
+    destinations?: (
+      {
+        destinationType?: string | null,
+        destinationIdentifier?: string | null,
+        status?: string | null,
+        processedIdentifier?: string | null,
+        errorMessage?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStorageTierPolicy
+
+`logs.getStorageTierPolicy`
+
+Returns the storage tier policy for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getStorageTierPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storageTier` | `string \| null` | No | The current storage tier for the account. One of: STANDARD, INTELLIGENT_TIERING. |
+| `lastUpdatedTime` | `number \| null` | No | The time when the storage tier policy was last updated, expressed as the number of milliseconds after January 1, 1970 00:00:00 UTC. |
+
+
+
+---
+
+## getTransformer
+
+`logs.getTransformer`
+
+Returns the information about the log transformer associated with this log group. This operation returns data only for transformers created at the log group level. To get information for an account-level transformer, use DescribeAccountPolicies.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.getTransformer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | Specify either the name or ARN of the log group to return transformer information for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string \| null` | No | The ARN of the log group that you specified in your request. |
+| `creationTime` | `number \| null` | No | The creation time of the transformer, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+| `lastModifiedTime` | `number \| null` | No | The date and time when this transformer was most recently modified, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+| `transformerConfig` | `object[] \| null` | No | This sructure contains the configuration of the requested transformer. |
+
+<AccordionGroup>
+<Accordion title="transformerConfig full type">
+
+```text
+(
+  {
+    addKeys?: {
+      entries?: (
+        {
+          key?: string | null,
+          value?: string | null,
+          overwriteIfExists?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    copyValue?: {
+      entries?: (
+        {
+          source?: string | null,
+          target?: string | null,
+          overwriteIfExists?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    csv?: {
+      quoteCharacter?: string | null,
+      delimiter?: string | null,
+      columns?: (string | null)[] | null,
+      source?: string | null,
+      destination?: string | null
+    } | null,
+    dateTimeConverter?: {
+      source?: string | null,
+      target?: string | null,
+      targetFormat?: string | null,
+      matchPatterns?: (string | null)[] | null,
+      sourceTimezone?: string | null,
+      targetTimezone?: string | null,
+      locale?: string | null
+    } | null,
+    deleteKeys?: {
+      withKeys?: (string | null)[] | null
+    } | null,
+    grok?: {
+      source?: string | null,
+      match?: string | null
+    } | null,
+    listToMap?: {
+      source?: string | null,
+      key?: string | null,
+      valueKey?: string | null,
+      target?: string | null,
+      flatten?: boolean | null,
+      flattenedElement?: string | null
+    } | null,
+    lowerCaseString?: {
+      withKeys?: (string | null)[] | null
+    } | null,
+    moveKeys?: {
+      entries?: (
+        {
+          source?: string | null,
+          target?: string | null,
+          overwriteIfExists?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    parseCloudfront?: {
+      source?: string | null
+    } | null,
+    parseJSON?: {
+      source?: string | null,
+      destination?: string | null
+    } | null,
+    parseKeyValue?: {
+      source?: string | null,
+      destination?: string | null,
+      fieldDelimiter?: string | null,
+      keyValueDelimiter?: string | null,
+      keyPrefix?: string | null,
+      nonMatchValue?: string | null,
+      overwriteIfExists?: boolean | null
+    } | null,
+    parseRoute53?: {
+      source?: string | null
+    } | null,
+    parseToOCSF?: {
+      source?: string | null,
+      eventSource?: string | null,
+      ocsfVersion?: string | null,
+      mappingVersion?: string | null
+    } | null,
+    parsePostgres?: {
+      source?: string | null
+    } | null,
+    parseVPC?: {
+      source?: string | null
+    } | null,
+    parseWAF?: {
+      source?: string | null
+    } | null,
+    renameKeys?: {
+      entries?: (
+        {
+          key?: string | null,
+          renameTo?: string | null,
+          overwriteIfExists?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    splitString?: {
+      entries?: (
+        {
+          source?: string | null,
+          delimiter?: string | null
+        } | null
+      )[] | null
+    } | null,
+    substituteString?: {
+      entries?: (
+        {
+          source?: string | null,
+          from?: string | null,
+          to?: string | null
+        } | null
+      )[] | null
+    } | null,
+    trimString?: {
+      withKeys?: (string | null)[] | null
+    } | null,
+    typeConverter?: {
+      entries?: (
+        {
+          key?: string | null,
+          type?: string | null
+        } | null
+      )[] | null
+    } | null,
+    upperCaseString?: {
+      withKeys?: (string | null)[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAggregateLogGroupSummaries
+
+`logs.listAggregateLogGroupSummaries`
+
+Returns an aggregate summary of all log groups in the Region grouped by specified data source characteristics. Supports optional filtering by log group class, name patterns, and data sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.listAggregateLogGroupSummaries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountIdentifiers` | `string[]` | No | When includeLinkedAccounts is set to true, use this parameter to specify the list of accounts to search. |
+| `includeLinkedAccounts` | `boolean` | No | If you are using a monitoring account, set this to true to have the operation return log groups in the accounts listed in accountIdentifiers. |
+| `logGroupClass` | `string` | No | Filters the results by log group class to include only log groups of the specified class. One of: STANDARD, INFREQUENT_ACCESS, DELIVERY, ESSENTIALS. |
+| `logGroupNamePattern` | `string` | No | Use this parameter to limit the returned log groups to only those with names that match the pattern that you specify. |
+| `dataSources` | `object[]` | No | Filters the results by data source characteristics to include only log groups associated with the specified data sources. |
+| `groupBy` | `string` | Yes | Specifies how to group the log groups in the summary. One of: DATA_SOURCE_NAME_TYPE_AND_FORMAT, DATA_SOURCE_NAME_AND_TYPE. |
+| `nextToken` | `string` | No | — |
+| `limit` | `number` | No | The maximum number of aggregated summaries to return. If you omit this parameter, the default is up to 50 aggregated summaries. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="dataSources full type">
+
+```text
+{
+  name: string,
+  type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregateLogGroupSummaries` | `object[] \| null` | No | The list of aggregate log group summaries grouped by the specified data source characteristics. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aggregateLogGroupSummaries full type">
+
+```text
+(
+  {
+    logGroupCount?: number | null,
+    groupingIdentifiers?: (
+      {
+        key?: string | null,
+        value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAnomalies
+
+`logs.listAnomalies`
+
+Returns a list of anomalies that log anomaly detectors have found. For details about the structure format of each anomaly object that is returned, see the example in this section.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.listAnomalies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anomalyDetectorArn` | `string` | No | Use this to optionally limit the results to only the anomalies found by a certain anomaly detector. |
+| `suppressionState` | `string` | No | You can specify this parameter if you want to the operation to return only anomalies that are currently either suppressed or unsuppressed. One of: SUPPRESSED, UNSUPPRESSED. |
+| `limit` | `number` | No | The maximum number of items to return. If you don't specify a value, the default maximum value of 50 items is used. |
+| `nextToken` | `string` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anomalies` | `object[] \| null` | No | An array of structures, where each structure contains information about one anomaly that a log anomaly detector has found. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="anomalies full type">
+
+```text
+(
+  {
+    anomalyId?: string | null,
+    patternId?: string | null,
+    anomalyDetectorArn?: string | null,
+    patternString?: string | null,
+    patternRegex?: string | null,
+    priority?: string | null,
+    firstSeen?: number | null,
+    lastSeen?: number | null,
+    description?: string | null,
+    active?: boolean | null,
+    state?: string | null,
+    histogram?: Record<string, number | null> | null,
+    logSamples?: (
+      {
+        timestamp?: number | null,
+        message?: string | null
+      } | null
+    )[] | null,
+    patternTokens?: (
+      {
+        dynamicTokenPosition?: number | null,
+        isDynamic?: boolean | null,
+        tokenString?: string | null,
+        enumerations?: Record<string, number | null> | null,
+        inferredTokenName?: string | null
+      } | null
+    )[] | null,
+    logGroupArnList?: (string | null)[] | null,
+    suppressed?: boolean | null,
+    suppressedDate?: number | null,
+    suppressedUntil?: number | null,
+    isPatternLevelSuppression?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIntegrations
+
+`logs.listIntegrations`
+
+Returns a list of integrations between CloudWatch Logs and other services in this account. Currently, only one integration can be created in an account, and this integration must be with OpenSearch Service.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.listIntegrations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationNamePrefix` | `string` | No | To limit the results to integrations that start with a certain name prefix, specify that name prefix here. |
+| `integrationType` | `string` | No | To limit the results to integrations of a certain type, specify that type here. One of: OPENSEARCH. |
+| `integrationStatus` | `string` | No | To limit the results to integrations with a certain status, specify that status here. One of: PROVISIONING, ACTIVE, FAILED. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationSummaries` | `object[] \| null` | No | An array, where each object in the array contains information about one CloudWatch Logs integration in this account. |
+
+<AccordionGroup>
+<Accordion title="integrationSummaries full type">
+
+```text
+(
+  {
+    integrationName?: string | null,
+    integrationType?: string | null,
+    integrationStatus?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogAnomalyDetectors
+
+`logs.listLogAnomalyDetectors`
+
+Retrieves a list of the log anomaly detectors in the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.listLogAnomalyDetectors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterLogGroupArn` | `string` | No | Use this to optionally filter the results to only include anomaly detectors that are associated with the specified log group. |
+| `limit` | `number` | No | The maximum number of items to return. If you don't specify a value, the default maximum value of 50 items is used. |
+| `nextToken` | `string` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anomalyDetectors` | `object[] \| null` | No | An array of structures, where each structure in the array contains information about one anomaly detector. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="anomalyDetectors full type">
+
+```text
+(
+  {
+    anomalyDetectorArn?: string | null,
+    detectorName?: string | null,
+    logGroupArnList?: (string | null)[] | null,
+    evaluationFrequency?: string | null,
+    filterPattern?: string | null,
+    anomalyDetectorStatus?: string | null,
+    kmsKeyId?: string | null,
+    creationTimeStamp?: number | null,
+    lastModifiedTimeStamp?: number | null,
+    anomalyVisibilityTime?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogGroups
+
+`logs.listLogGroups`
+
+Returns a list of log groups in the Region in your account. If you are performing this action in a monitoring account, you can choose to also return log groups from source accounts that are linked to the monitoring account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.listLogGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupNamePattern` | `string` | No | Use this parameter to limit the returned log groups to only those with names that match the pattern that you specify. |
+| `logGroupClass` | `string` | No | Use this parameter to limit the results to only those log groups in the specified log group class. One of: STANDARD, INFREQUENT_ACCESS, DELIVERY, ESSENTIALS. |
+| `includeLinkedAccounts` | `boolean` | No | If you are using a monitoring account, set this to true to have the operation return log groups in the accounts listed in accountIdentifiers. |
+| `accountIdentifiers` | `string[]` | No | When includeLinkedAccounts is set to true, use this parameter to specify the list of accounts to search. |
+| `nextToken` | `string` | No | — |
+| `limit` | `number` | No | The maximum number of log groups to return. If you omit this parameter, the default is up to 50 log groups. |
+| `dataSources` | `object[]` | No | An array of data source filters to filter log groups by their associated data sources. You can filter by data source name, type, or both. |
+| `fieldIndexNames` | `string[]` | No | An array of field index names to filter log groups that have specific field indexes. |
+| `logGroupTags` | `object[]` | No | An array of tag filters to return only log groups that have specific tags. Multiple filters are combined with AND logic. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="dataSources full type">
+
+```text
+{
+  name: string,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="logGroupTags full type">
+
+```text
+{
+  key: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroups` | `object[] \| null` | No | An array of structures, where each structure contains the information about one log group. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logGroups full type">
+
+```text
+(
+  {
+    logGroupName?: string | null,
+    logGroupArn?: string | null,
+    logGroupClass?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogGroupsForQuery
+
+`logs.listLogGroupsForQuery`
+
+Returns a list of the log groups that were analyzed during a single CloudWatch Logs Insights query. This can be useful for queries that use log group name prefixes or the filterIndex command, because the log groups are dynamically selected in these cases.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.listLogGroupsForQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string` | Yes | The ID of the query to use. This query ID is from the response to your StartQuery operation. |
+| `nextToken` | `string` | No | — |
+| `maxResults` | `number` | No | Limits the number of returned log groups to the specified number. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifiers` | `(string \| null)[] \| null` | No | An array of the names and ARNs of the log groups that were processed in the query. |
+| `nextToken` | `string \| null` | No | — |
+
+
+
+---
+
+## listScheduledQueries
+
+`logs.listScheduledQueries`
+
+Lists all scheduled queries in your account and region. You can filter results by state to show only enabled or disabled queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.listScheduledQueries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxResults` | `number` | No | The maximum number of scheduled queries to return. Valid range is 1 to 1000. |
+| `nextToken` | `string` | No | — |
+| `state` | `string` | No | Filter scheduled queries by state. Valid values are ENABLED and DISABLED. If not specified, all scheduled queries are returned. One of: ENABLED, DISABLED. |
+| `scheduleType` | `string` | No | Filter scheduled queries by schedule type. Valid values are CUSTOMER_MANAGED and AWS_MANAGED. One of: CUSTOMER_MANAGED, AWS_MANAGED. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string \| null` | No | — |
+| `scheduledQueries` | `object[] \| null` | No | An array of scheduled query summary information. |
+
+<AccordionGroup>
+<Accordion title="scheduledQueries full type">
+
+```text
+(
+  {
+    scheduledQueryArn?: string | null,
+    name?: string | null,
+    state?: string | null,
+    scheduleType?: string | null,
+    lastTriggeredTime?: number | null,
+    lastExecutionStatus?: string | null,
+    scheduleExpression?: string | null,
+    timezone?: string | null,
+    destinationConfiguration?: {
+      s3Configuration?: {
+        destinationIdentifier?: string | null,
+        roleArn?: string | null,
+        ownerAccountId?: string | null,
+        kmsKeyId?: string | null
+      } | null,
+      lookupTableConfiguration?: {
+        tableName?: string | null,
+        roleArn?: string | null,
+        description?: string | null,
+        kmsKeyId?: string | null,
+        tags?: Record<string, string | null> | null
+      } | null
+    } | null,
+    creationTime?: number | null,
+    lastUpdatedTime?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSourcesForS3TableIntegration
+
+`logs.listSourcesForS3TableIntegration`
+
+Returns a list of data source associations for a specified S3 Table Integration, showing which data sources are currently associated for query access.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.listSourcesForS3TableIntegration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationArn` | `string` | Yes | The Amazon Resource Name (ARN) of the S3 Table Integration to list associations for. |
+| `maxResults` | `number` | No | The maximum number of associations to return in a single call. Valid range is 1 to 100. |
+| `nextToken` | `string` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `object[] \| null` | No | The list of data source associations for the specified S3 Table Integration. |
+| `nextToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+(
+  {
+    identifier?: string | null,
+    dataSource?: {
+      name?: string | null,
+      type?: string | null
+    } | null,
+    status?: string | null,
+    statusReason?: string | null,
+    createdTimeStamp?: number | null,
+    parentSourceIdentifier?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSyslogConfigurations
+
+`logs.listSyslogConfigurations`
+
+Returns a list of syslog configurations. You can optionally filter the results by log group or VPC endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.listSyslogConfigurations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | No | The name or ARN of the log group to filter syslog configurations for. |
+| `vpcEndpointId` | `string` | No | The ID of the VPC endpoint to filter syslog configurations for. |
+| `nextToken` | `string` | No | The token for the next set of items to return. You received this token from a previous call. |
+| `maxResults` | `number` | No | The maximum number of syslog configurations to return in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `syslogConfigurations` | `object[] \| null` | No | The list of syslog configurations. |
+| `nextToken` | `string \| null` | No | The token for the next set of items to return. The token expires after 24 hours. |
+
+<AccordionGroup>
+<Accordion title="syslogConfigurations full type">
+
+```text
+(
+  {
+    logGroupArn?: string | null,
+    sourceType?: string | null,
+    vpcEndpointId?: string | null,
+    createdAt?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagsForResource
+
+`logs.listTagsForResource`
+
+Displays the tags associated with a CloudWatch Logs resource. Currently, log groups and destinations support tagging.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.listTagsForResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceArn` | `string` | Yes | The ARN of the resource that you want to view tags for. The ARN format of a log group is arn:aws:logs: Region : account-id :log-group: log-group-name… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `Record<string, string \| null> \| null` | No | The list of tags associated with the requested resource.&gt; |
+
+
+
+---
+
+## putAccountPolicy
+
+`logs.putAccountPolicy`
+
+Creates an account-level data protection policy, subscription filter policy, field index policy, transformer policy, metric extraction policy, or retention policy that applies to all log groups, a subset of log groups, or a data source name and type combination in the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.logs.putAccountPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyName` | `string` | Yes | A name for the policy. This must be unique within the account and cannot start with aws/. |
+| `policyDocument` | `string` | Yes | Specify the policy, in JSON. Data protection policy A data protection policy must include two JSON blocks: The first block must include both a DataIde… |
+| `policyType` | `string` | Yes | The type of policy that you're creating or updating. One of: DATA_PROTECTION_POLICY, SUBSCRIPTION_FILTER_POLICY, FIELD_INDEX_POLICY, TRANSFORMER_POLICY, METRIC_EXTRACTION_POLICY, RETENTION_POLICY. |
+| `scope` | `string` | No | Currently the only valid value for this parameter is ALL, which specifies that the data protection policy applies to all log groups in the account. One of: ALL. |
+| `selectionCriteria` | `string` | No | Use this parameter to apply the new policy to a subset of log groups in the account or a data source name and type combination. |
+| `dryRun` | `boolean` | No | Specifies whether to preview the impact of the policy without creating or updating it. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountPolicy` | `object \| null` | No | The account policy that you created. |
+| `dryRunResult` | `object \| null` | No | The estimated impact of the policy on log groups in the account. This field is returned only when the request specifies dryRun as true. |
+
+<AccordionGroup>
+<Accordion title="accountPolicy full type">
+
+```text
+{
+  policyName?: string | null,
+  policyDocument?: string | null,
+  lastUpdatedTime?: number | null,
+  policyType?: string | null,
+  scope?: string | null,
+  selectionCriteria?: string | null,
+  accountId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dryRunResult full type">
+
+```text
+{
+  totalMatchedLogGroups?: number | null,
+  increasedRetentionLogGroupCount?: number | null,
+  decreasedRetentionLogGroupCount?: number | null,
+  unchangedRetentionLogGroupCount?: number | null,
+  failedAnalysisCount?: number | null,
+  topLogGroupsImpacted?: (
+    {
+      logGroupName?: string | null,
+      currentRetention?: string | null,
+      proposedRetention?: string | null,
+      storedBytes?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putBearerTokenAuthentication
+
+`logs.putBearerTokenAuthentication`
+
+Enables or disables bearer token authentication for the specified log group. When enabled on a log group, bearer token authentication is enabled on operations until it is explicitly disabled. For information about the parameters that are common to all actions, see Common Parameters.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putBearerTokenAuthentication({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | The name or ARN of the log group. Type: String Length Constraints: Minimum length of 1. Maximum length of 512. |
+| `bearerTokenAuthenticationEnabled` | `boolean` | Yes | Whether to enable bearer token authentication. Type: Boolean Required: Yes |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putDataProtectionPolicy
+
+`logs.putDataProtectionPolicy`
+
+Creates a data protection policy for the specified log group. A data protection policy can help safeguard sensitive data that's ingested by the log group by auditing and masking the sensitive log data. Sensitive data is detected and masked when it is ingested into the log group.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putDataProtectionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | Specify either the log group name or log group ARN. |
+| `policyDocument` | `string` | Yes | Specify the data protection policy, in JSON. This policy must include two JSON blocks: The first block must include both a DataIdentifer array and an… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string \| null` | No | The log group name or ARN that you specified in your request. |
+| `policyDocument` | `string \| null` | No | The data protection policy used for this log group. |
+| `lastUpdatedTime` | `number \| null` | No | The date and time that this policy was most recently updated. |
+
+
+
+---
+
+## putDeliveryDestination
+
+`logs.putDeliveryDestination`
+
+Creates or updates a logical delivery destination . A delivery destination is an Amazon Web Services resource that represents an Amazon Web Services service that logs can be sent to.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putDeliveryDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name for this delivery destination. This name must be unique for all delivery destinations in your account. |
+| `outputFormat` | `string` | No | The format for the logs that this delivery destination will receive. One of: json, plain, w3c, raw, parquet. |
+| `deliveryDestinationConfiguration` | `object` | No | A structure that contains the ARN of the Amazon Web Services resource that will receive the logs. |
+| `deliveryDestinationType` | `string` | No | The type of delivery destination. This parameter specifies the target service where log data will be delivered. One of: S3, CWL, FH, XRAY. |
+| `roleArn` | `string` | No | The ARN of an IAM role in your account that CloudWatch Logs assumes to deliver to this delivery destination. |
+| `tags` | `Record<string, string>` | No | An optional list of key-value pairs to associate with the resource. For more information about tagging, see Tagging Amazon Web Services resources |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="deliveryDestinationConfiguration full type">
+
+```text
+{
+  destinationResourceArn: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryDestination` | `object \| null` | No | A structure containing information about the delivery destination that you just created or updated. |
+
+<AccordionGroup>
+<Accordion title="deliveryDestination full type">
+
+```text
+{
+  name?: string | null,
+  arn?: string | null,
+  deliveryDestinationType?: string | null,
+  outputFormat?: string | null,
+  deliveryDestinationConfiguration?: {
+    destinationResourceArn?: string | null
+  } | null,
+  roleArn?: string | null,
+  tags?: Record<string, string | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putDeliveryDestinationPolicy
+
+`logs.putDeliveryDestinationPolicy`
+
+Creates and assigns an IAM policy that grants permissions to CloudWatch Logs to deliver logs cross-account to a specified destination in this account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.logs.putDeliveryDestinationPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryDestinationName` | `string` | Yes | The name of the delivery destination to assign this policy to. |
+| `deliveryDestinationPolicy` | `string` | Yes | The contents of the policy. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `object \| null` | No | The contents of the policy that you just created. |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  deliveryDestinationPolicy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putDeliverySource
+
+`logs.putDeliverySource`
+
+Creates or updates a logical delivery source . A delivery source represents an Amazon Web Services resource that sends logs to an logs delivery destination. The destination can be CloudWatch Logs, Amazon S3, Firehose or X-Ray for sending traces.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putDeliverySource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name for this delivery source. This name must be unique for all delivery sources in your account. |
+| `resourceArn` | `string` | Yes | The ARN of the Amazon Web Services resource that is generating and sending logs. |
+| `logType` | `string` | Yes | Defines the type of log that the source is sending. For Amazon Web Services Amplify, the valid values are ACCESS_LOGS and WAF_LOGS. |
+| `tags` | `Record<string, string>` | No | An optional list of key-value pairs to associate with the resource. For more information about tagging, see Tagging Amazon Web Services resources |
+| `deliverySourceConfiguration` | `Record<string, string>` | No | A map of key-value pairs to configure the delivery source. Both keys and values must be between 1 and 255 characters in length. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliverySource` | `object \| null` | No | A structure containing information about the delivery source that was just created or updated. |
+
+<AccordionGroup>
+<Accordion title="deliverySource full type">
+
+```text
+{
+  name?: string | null,
+  arn?: string | null,
+  resourceArns?: (string | null)[] | null,
+  service?: string | null,
+  logType?: string | null,
+  tags?: Record<string, string | null> | null,
+  deliverySourceConfiguration?: Record<string, string | null> | null,
+  status?: string | null,
+  statusReason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putDestination
+
+`logs.putDestination`
+
+Creates or updates a destination. This operation is used only to create destinations for cross-account subscriptions. A destination encapsulates a physical resource (such as an Amazon Kinesis stream).
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationName` | `string` | Yes | A name for the destination. |
+| `targetArn` | `string` | Yes | The ARN of an Amazon Kinesis stream to which to deliver matching log events. |
+| `roleArn` | `string` | Yes | The ARN of an IAM role that grants CloudWatch Logs permissions to call the Amazon Kinesis PutRecord operation on the destination stream. |
+| `tags` | `Record<string, string>` | No | An optional list of key-value pairs to associate with the resource. For more information about tagging, see Tagging Amazon Web Services resources |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destination` | `object \| null` | No | The destination. |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+{
+  destinationName?: string | null,
+  targetArn?: string | null,
+  roleArn?: string | null,
+  accessPolicy?: string | null,
+  arn?: string | null,
+  creationTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putDestinationPolicy
+
+`logs.putDestinationPolicy`
+
+Creates or updates an access policy associated with an existing destination. An access policy is an IAM policy document that is used to authorize claims to register a subscription filter against a given destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.logs.putDestinationPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationName` | `string` | Yes | A name for an existing destination. |
+| `accessPolicy` | `string` | Yes | An IAM policy document that authorizes cross-account users to deliver their log events to the associated destination. This can be up to 5120 bytes. |
+| `forceUpdate` | `boolean` | No | Specify true if you are updating an existing destination policy to grant permission to an organization ID instead of granting permission to individual… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putIndexPolicy
+
+`logs.putIndexPolicy`
+
+Creates or updates a field index policy for the specified log group. Only log groups in the Standard log class support field index policies. For more information about log classes, see Log classes.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putIndexPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | Specify either the log group name or log group ARN to apply this field index policy to. |
+| `policyDocument` | `string` | Yes | The index policy document, in JSON format. The following is an example of an index policy document that creates indexes with different types. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `indexPolicy` | `object \| null` | No | The index policy that you just created or updated. |
+
+<AccordionGroup>
+<Accordion title="indexPolicy full type">
+
+```text
+{
+  logGroupIdentifier?: string | null,
+  lastUpdateTime?: number | null,
+  policyDocument?: string | null,
+  policyName?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putIntegration
+
+`logs.putIntegration`
+
+Creates an integration between CloudWatch Logs and another service in this account. Currently, only integrations with OpenSearch Service are supported, and currently you can have only one integration in your account.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putIntegration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationName` | `string` | Yes | A name for the integration. |
+| `resourceConfig` | `object` | Yes | A structure that contains configuration information for the integration that you are creating. Exactly one of: openSearchResourceConfig. |
+| `integrationType` | `string` | Yes | The type of integration. Currently, the only supported type is OPENSEARCH. One of: OPENSEARCH. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="resourceConfig full type">
+
+```text
+{
+  openSearchResourceConfig?: {
+    kmsKeyArn?: string,
+    dataSourceRoleArn: string,
+    dashboardViewerPrincipals: string[],
+    applicationArn?: string,
+    retentionDays: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationName` | `string \| null` | No | The name of the integration that you just created. |
+| `integrationStatus` | `string \| null` | No | The status of the integration that you just created. After you create an integration, it takes a few minutes to complete. One of: PROVISIONING, ACTIVE, FAILED. |
+
+
+
+---
+
+## putLogEvents
+
+`logs.putLogEvents`
+
+Uploads a batch of log events to the specified log stream. The sequence token is now ignored in PutLogEvents actions. PutLogEvents actions are always accepted and never return InvalidSequenceTokenException or DataAlreadyAcceptedException even if the sequence token is not valid.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putLogEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `logStreamName` | `string` | Yes | The name of the log stream. |
+| `logEvents` | `object[]` | Yes | The log events. |
+| `sequenceToken` | `string` | No | The sequence token obtained from the response of the previous PutLogEvents call. The sequenceToken parameter is now ignored in PutLogEvents actions. |
+| `entity` | `object` | No | The entity associated with the log events. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="logEvents full type">
+
+```text
+{
+  timestamp: number,
+  message: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  keyAttributes?: Record<string, string>,
+  attributes?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextSequenceToken` | `string \| null` | No | The next sequence token. This field has been deprecated. The sequence token is now ignored in PutLogEvents actions. |
+| `rejectedLogEventsInfo` | `object \| null` | No | The rejected events. |
+| `rejectedEntityInfo` | `object \| null` | No | Information about why the entity is rejected when calling PutLogEvents. Only returned when the entity is rejected. |
+
+<AccordionGroup>
+<Accordion title="rejectedLogEventsInfo full type">
+
+```text
+{
+  tooNewLogEventStartIndex?: number | null,
+  tooOldLogEventEndIndex?: number | null,
+  expiredLogEventEndIndex?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rejectedEntityInfo full type">
+
+```text
+{
+  errorType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putLogGroupDeletionProtection
+
+`logs.putLogGroupDeletionProtection`
+
+Enables or disables deletion protection for the specified log group. When enabled on a log group, deletion protection blocks all deletion operations until it is explicitly disabled. For information about the parameters that are common to all actions, see Common Parameters.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putLogGroupDeletionProtection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | The name or ARN of the log group. Type: String Length Constraints: Minimum length of 1. Maximum length of 512. |
+| `deletionProtectionEnabled` | `boolean` | Yes | Whether to enable deletion protection. Type: Boolean Required: Yes |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putMetricFilter
+
+`logs.putMetricFilter`
+
+Creates or updates a metric filter and associates it with the specified log group. With metric filters, you can configure rules to extract metric data from log events ingested through PutLogEvents. The maximum number of metric filters that can be associated with a log group is 100.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putMetricFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `filterName` | `string` | Yes | A name for the metric filter. |
+| `filterPattern` | `string` | Yes | A filter pattern for extracting metric data out of ingested log events. |
+| `metricTransformations` | `object[]` | Yes | A collection of information that defines how metric data gets emitted. |
+| `applyOnTransformedLogs` | `boolean` | No | This parameter is valid only for log groups that have an active log transformer. For more information about log transformers, see PutTransformer. |
+| `fieldSelectionCriteria` | `string` | No | A filter expression that specifies which log events should be processed by this metric filter based on system fields such as source account and source… |
+| `emitSystemFieldDimensions` | `string[]` | No | A list of system fields to emit as additional dimensions in the generated metrics. Valid values are @aws.account and @aws.region. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="metricTransformations full type">
+
+```text
+{
+  metricName: string,
+  metricNamespace: string,
+  metricValue: string,
+  defaultValue?: number,
+  dimensions?: Record<string, string>,
+  unit?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putQueryDefinition
+
+`logs.putQueryDefinition`
+
+Creates or updates a query definition for CloudWatch Logs Insights. For more information, see Analyzing Log Data with CloudWatch Logs Insights. To update a query definition, specify its queryDefinitionId in your request.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putQueryDefinition({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryLanguage` | `string` | No | Specify the query language to use for this query. The options are Logs Insights QL, OpenSearch PPL, and OpenSearch SQL. One of: CWLI, SQL, PPL. |
+| `name` | `string` | Yes | A name for the query definition. If you are saving numerous query definitions, we recommend that you name them. |
+| `queryDefinitionId` | `string` | No | If you are updating a query definition, use this parameter to specify the ID of the query definition that you want to update. |
+| `logGroupNames` | `string[]` | No | Use this parameter to include specific log groups as part of your query definition. |
+| `queryString` | `string` | Yes | The query string to use for this definition. For more information, see CloudWatch Logs Insights Query Syntax. |
+| `clientToken` | `string` | No | Used as an idempotency token, to avoid returning an exception if the service receives the same request twice because of a network error. |
+| `parameters` | `object[]` | No | Use this parameter to include specific query parameters as part of your query definition. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  name: string,
+  defaultValue?: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryDefinitionId` | `string \| null` | No | The ID of the query definition. |
+
+
+
+---
+
+## putResourcePolicy
+
+`logs.putResourcePolicy`
+
+Creates or updates a resource policy allowing other Amazon Web Services services to put log events to this account, such as Amazon Route 53.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.logs.putResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyName` | `string` | No | Name of the new policy. This parameter is required. |
+| `policyDocument` | `string` | No | Details of the new policy, including the identity of the principal that is enabled to put logs to this account. This is formatted as a JSON string. |
+| `resourceArn` | `string` | No | The ARN of the CloudWatch Logs resource to which the resource policy needs to be added or attached. Currently only supports LogGroup ARN. |
+| `expectedRevisionId` | `string` | No | The expected revision ID of the resource policy. Required when resourceArn is provided to prevent concurrent modifications. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourcePolicy` | `object \| null` | No | The new policy. |
+| `revisionId` | `string \| null` | No | The revision ID of the created or updated resource policy. Only returned for resource-scoped policies. |
+
+<AccordionGroup>
+<Accordion title="resourcePolicy full type">
+
+```text
+{
+  policyName?: string | null,
+  policyDocument?: string | null,
+  lastUpdatedTime?: number | null,
+  policyScope?: string | null,
+  resourceArn?: string | null,
+  revisionId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putRetentionPolicy
+
+`logs.putRetentionPolicy`
+
+Sets the retention of the specified log group. With a retention policy, you can configure the number of days for which to retain log events in the specified log group. Account-level retention policies created with PutAccountPolicy override the retention that you set with PutRetentionPolicy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.logs.putRetentionPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `retentionInDays` | `number` | Yes | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putStorageTierPolicy
+
+`logs.putStorageTierPolicy`
+
+Sets the storage tier policy for the account. When you set the storage tier to INTELLIGENT_TIERING, the service automatically moves log data to the most cost-effective storage tier based on access frequency.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putStorageTierPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storageTier` | `string` | Yes | The storage tier to set for the account. Use INTELLIGENT_TIERING to automatically optimize storage costs by moving log data to the appropriate tier ba… One of: STANDARD, INTELLIGENT_TIERING. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storageTier` | `string \| null` | No | The storage tier for the account. One of: STANDARD, INTELLIGENT_TIERING. |
+| `lastUpdatedTime` | `number \| null` | No | The time when the storage tier policy was last updated, expressed as the number of milliseconds after January 1, 1970 00:00:00 UTC. |
+
+
+
+---
+
+## putSubscriptionFilter
+
+`logs.putSubscriptionFilter`
+
+Creates or updates a subscription filter and associates it with the specified log group. With subscription filters, you can subscribe to a real-time stream of log events ingested through PutLogEvents and have them delivered to a specific destination.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putSubscriptionFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupName` | `string` | Yes | The name of the log group. |
+| `filterName` | `string` | Yes | A name for the subscription filter. If you are updating an existing filter, you must specify the correct name in filterName. |
+| `filterPattern` | `string` | Yes | A filter pattern for subscribing to a filtered stream of log events. |
+| `destinationArn` | `string` | Yes | The ARN of the destination to deliver matching log events to. Currently, the supported destinations are: An Amazon Kinesis stream belonging to the sam… |
+| `roleArn` | `string` | No | The ARN of an IAM role that grants CloudWatch Logs permissions to deliver ingested log events to the destination stream. |
+| `distribution` | `string` | No | The method used to distribute log data to the destination. By default, log data is grouped by log stream, but the grouping can be set to random for a… One of: Random, ByLogStream. |
+| `applyOnTransformedLogs` | `boolean` | No | This parameter is valid only for log groups that have an active log transformer. For more information about log transformers, see PutTransformer. |
+| `fieldSelectionCriteria` | `string` | No | A filter expression that specifies which log events should be processed by this subscription filter based on system fields such as source account and… |
+| `emitSystemFields` | `string[]` | No | A list of system fields to include in the log events sent to the subscription destination. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putSyslogConfiguration
+
+`logs.putSyslogConfiguration`
+
+Creates or updates a syslog configuration for a log group. This enables ingestion of syslog data through the specified VPC endpoint into the log group.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putSyslogConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | The name or ARN of the log group to associate with the syslog configuration. |
+| `vpcEndpointId` | `string` | No | The ID of the VPC endpoint to use for syslog ingestion. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putTransformer
+
+`logs.putTransformer`
+
+Creates or updates a log transformer for a single log group. You use log transformers to transform log events into a different format, making them easier for you to process and analyze.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.putTransformer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logGroupIdentifier` | `string` | Yes | Specify either the name or ARN of the log group to create the transformer for. |
+| `transformerConfig` | `object[]` | Yes | This structure contains the configuration of this log transformer. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="transformerConfig full type">
+
+```text
+{
+  addKeys?: {
+    entries: {
+      key: string,
+      value: string,
+      overwriteIfExists?: boolean
+    }[]
+  },
+  copyValue?: {
+    entries: {
+      source: string,
+      target: string,
+      overwriteIfExists?: boolean
+    }[]
+  },
+  csv?: {
+    quoteCharacter?: string,
+    delimiter?: string,
+    columns?: string[],
+    source?: string,
+    destination?: string
+  },
+  dateTimeConverter?: {
+    source: string,
+    target: string,
+    targetFormat?: string,
+    matchPatterns: string[],
+    sourceTimezone?: string,
+    targetTimezone?: string,
+    locale?: string
+  },
+  deleteKeys?: {
+    withKeys: string[]
+  },
+  grok?: {
+    source?: string,
+    match: string
+  },
+  listToMap?: {
+    source: string,
+    key: string,
+    valueKey?: string,
+    target?: string,
+    flatten?: boolean,
+    flattenedElement?: string
+  },
+  lowerCaseString?: {
+    withKeys: string[]
+  },
+  moveKeys?: {
+    entries: {
+      source: string,
+      target: string,
+      overwriteIfExists?: boolean
+    }[]
+  },
+  parseCloudfront?: {
+    source?: string
+  },
+  parseJSON?: {
+    source?: string,
+    destination?: string
+  },
+  parseKeyValue?: {
+    source?: string,
+    destination?: string,
+    fieldDelimiter?: string,
+    keyValueDelimiter?: string,
+    keyPrefix?: string,
+    nonMatchValue?: string,
+    overwriteIfExists?: boolean
+  },
+  parseRoute53?: {
+    source?: string
+  },
+  parseToOCSF?: {
+    source?: string,
+    eventSource: string,
+    ocsfVersion: string,
+    mappingVersion?: string
+  },
+  parsePostgres?: {
+    source?: string
+  },
+  parseVPC?: {
+    source?: string
+  },
+  parseWAF?: {
+    source?: string
+  },
+  renameKeys?: {
+    entries: {
+      key: string,
+      renameTo: string,
+      overwriteIfExists?: boolean
+    }[]
+  },
+  splitString?: {
+    entries: {
+      source: string,
+      delimiter: string
+    }[]
+  },
+  substituteString?: {
+    entries: {
+      source: string,
+      from: string,
+      to: string
+    }[]
+  },
+  trimString?: {
+    withKeys: string[]
+  },
+  typeConverter?: {
+    entries: {
+      key: string,
+      type: string
+    }[]
+  },
+  upperCaseString?: {
+    withKeys: string[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## startQuery
+
+`logs.startQuery`
+
+Starts a query of one or more log groups or data sources using CloudWatch Logs Insights. You specify the log groups or data sources and time range to query and the query string to use. You can query up to 10 data sources in a single query.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.startQuery({
+	logGroupName: '/aws/lambda/my-function',
+	startTime: 1767225600,
+	endTime: 1767312000,
+	queryString: 'fields @timestamp, @message | filter @message like /ERROR/ | limit 20',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryLanguage` | `string` | No | Specify the query language to use for this query. The options are Logs Insights QL, OpenSearch PPL, and OpenSearch SQL. One of: CWLI, SQL, PPL. |
+| `logGroupName` | `string` | No | The log group on which to perform the query. A StartQuery operation must include exactly one of the following parameters: logGroupName, logGroupNames,… |
+| `logGroupNames` | `string[]` | No | The list of log groups to be queried. You can include up to 50 log groups. |
+| `logGroupIdentifiers` | `string[]` | No | The list of log groups to query. You can include up to 50 log groups. You can specify them by the log group name or ARN. |
+| `startTime` | `number` | Yes | The beginning of the time range to query. The range is inclusive, so the specified start time is included in the query. |
+| `endTime` | `number` | Yes | The end of the time range to query. The range is inclusive, so the specified end time is included in the query. |
+| `queryString` | `string` | Yes | The query string to use. For more information, see CloudWatch Logs Insights Query Syntax. |
+| `limit` | `number` | No | The maximum number of log events to return from the query. The maximum limit is 100,000. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| null` | No | The unique ID of the query. |
+
+
+
+---
+
+## stopQuery
+
+`logs.stopQuery`
+
+Stops a CloudWatch Logs Insights query that is in progress. If the query has already ended, the operation returns an error indicating that the specified query is not running. This operation can be used to cancel both interactive queries and individual scheduled query executions.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.stopQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string` | Yes | The ID number of the query to stop. To find this ID number, use DescribeQueries. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | This is true if the query was stopped by the StopQuery operation. |
+
+
+
+---
+
+## tagResource
+
+`logs.tagResource`
+
+Assigns one or more tags (key-value pairs) to the specified CloudWatch Logs resource. Currently, the only CloudWatch Logs resources that can be tagged are log groups and destinations. Tags can help you organize and categorize your resources.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.tagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceArn` | `string` | Yes | The ARN of the resource that you're adding tags to. The ARN format of a log group is arn:aws:logs: Region : account-id :log-group: log-group-name The… |
+| `tags` | `Record<string, string>` | Yes | The list of key-value pairs to associate with the resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## testMetricFilter
+
+`logs.testMetricFilter`
+
+Tests the filter pattern of a metric filter against a sample of log event messages. You can use this operation to validate the correctness of a metric filter pattern.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.testMetricFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterPattern` | `string` | Yes | — |
+| `logEventMessages` | `string[]` | Yes | The log event messages to test. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[] \| null` | No | The matched events. |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+(
+  {
+    eventNumber?: number | null,
+    eventMessage?: string | null,
+    extractedValues?: Record<string, string | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testTransformer
+
+`logs.testTransformer`
+
+Use this operation to test a log transformer. You enter the transformer configuration and a set of log events to test with. The operation responds with an array that includes the original log events and the transformed versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.logs.testTransformer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transformerConfig` | `object[]` | Yes | This structure contains the configuration of this log transformer that you want to test. |
+| `logEventMessages` | `string[]` | Yes | An array of the raw log events that you want to use to test this transformer. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="transformerConfig full type">
+
+```text
+{
+  addKeys?: {
+    entries: {
+      key: string,
+      value: string,
+      overwriteIfExists?: boolean
+    }[]
+  },
+  copyValue?: {
+    entries: {
+      source: string,
+      target: string,
+      overwriteIfExists?: boolean
+    }[]
+  },
+  csv?: {
+    quoteCharacter?: string,
+    delimiter?: string,
+    columns?: string[],
+    source?: string,
+    destination?: string
+  },
+  dateTimeConverter?: {
+    source: string,
+    target: string,
+    targetFormat?: string,
+    matchPatterns: string[],
+    sourceTimezone?: string,
+    targetTimezone?: string,
+    locale?: string
+  },
+  deleteKeys?: {
+    withKeys: string[]
+  },
+  grok?: {
+    source?: string,
+    match: string
+  },
+  listToMap?: {
+    source: string,
+    key: string,
+    valueKey?: string,
+    target?: string,
+    flatten?: boolean,
+    flattenedElement?: string
+  },
+  lowerCaseString?: {
+    withKeys: string[]
+  },
+  moveKeys?: {
+    entries: {
+      source: string,
+      target: string,
+      overwriteIfExists?: boolean
+    }[]
+  },
+  parseCloudfront?: {
+    source?: string
+  },
+  parseJSON?: {
+    source?: string,
+    destination?: string
+  },
+  parseKeyValue?: {
+    source?: string,
+    destination?: string,
+    fieldDelimiter?: string,
+    keyValueDelimiter?: string,
+    keyPrefix?: string,
+    nonMatchValue?: string,
+    overwriteIfExists?: boolean
+  },
+  parseRoute53?: {
+    source?: string
+  },
+  parseToOCSF?: {
+    source?: string,
+    eventSource: string,
+    ocsfVersion: string,
+    mappingVersion?: string
+  },
+  parsePostgres?: {
+    source?: string
+  },
+  parseVPC?: {
+    source?: string
+  },
+  parseWAF?: {
+    source?: string
+  },
+  renameKeys?: {
+    entries: {
+      key: string,
+      renameTo: string,
+      overwriteIfExists?: boolean
+    }[]
+  },
+  splitString?: {
+    entries: {
+      source: string,
+      delimiter: string
+    }[]
+  },
+  substituteString?: {
+    entries: {
+      source: string,
+      from: string,
+      to: string
+    }[]
+  },
+  trimString?: {
+    withKeys: string[]
+  },
+  typeConverter?: {
+    entries: {
+      key: string,
+      type: string
+    }[]
+  },
+  upperCaseString?: {
+    withKeys: string[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transformedLogs` | `object[] \| null` | No | An array where each member of the array includes both the original version and the transformed version of one of the log events that you input. |
+
+<AccordionGroup>
+<Accordion title="transformedLogs full type">
+
+```text
+(
+  {
+    eventNumber?: number | null,
+    eventMessage?: string | null,
+    transformedEventMessage?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## untagResource
+
+`logs.untagResource`
+
+Removes one or more tags from the specified resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.untagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceArn` | `string` | Yes | The ARN of the CloudWatch Logs resource that you're removing tags from. |
+| `tagKeys` | `string[]` | Yes | The list of tag keys to remove from the resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateAnomaly
+
+`logs.updateAnomaly`
+
+Use this operation to suppress anomaly detection for a specified anomaly or pattern. If you suppress an anomaly, CloudWatch Logs won't report new occurrences of that anomaly and won't update that anomaly with new data.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.updateAnomaly({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anomalyId` | `string` | No | If you are suppressing or unsuppressing an anomaly, specify its unique ID here. You can find anomaly IDs by using the ListAnomalies operation. |
+| `patternId` | `string` | No | If you are suppressing or unsuppressing an pattern, specify its unique ID here. You can find pattern IDs by using the ListAnomalies operation. |
+| `anomalyDetectorArn` | `string` | Yes | The ARN of the anomaly detector that this operation is to act on. |
+| `suppressionType` | `string` | No | Use this to specify whether the suppression to be temporary or infinite. If you specify LIMITED, you must also specify a suppressionPeriod. One of: LIMITED, INFINITE. |
+| `suppressionPeriod` | `object` | No | If you are temporarily suppressing an anomaly or pattern, use this structure to specify how long the suppression is to last. |
+| `baseline` | `boolean` | No | Set this to true to prevent CloudWatch Logs from displaying this behavior as an anomaly in the future. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="suppressionPeriod full type">
+
+```text
+{
+  value?: number,
+  suppressionUnit?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateDeliveryConfiguration
+
+`logs.updateDeliveryConfiguration`
+
+Use this operation to update the configuration of a delivery to change either the S3 path pattern or the format of the delivered logs. You can't use this operation to change the source or destination of the delivery.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.updateDeliveryConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the delivery to be updated by this request. |
+| `recordFields` | `string[]` | No | The list of record fields to be delivered to the destination, in order. |
+| `fieldDelimiter` | `string` | No | The field delimiter to use between record fields when the final output format of a delivery is in Plain, W3C, or Raw format. |
+| `s3DeliveryConfiguration` | `object` | No | This structure contains parameters that are valid only when the delivery's delivery destination is an S3 bucket. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="s3DeliveryConfiguration full type">
+
+```text
+{
+  suffixPath?: string,
+  enableHiveCompatiblePath?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateLogAnomalyDetector
+
+`logs.updateLogAnomalyDetector`
+
+Updates an existing log anomaly detector.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.updateLogAnomalyDetector({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anomalyDetectorArn` | `string` | Yes | The ARN of the anomaly detector that you want to update. |
+| `evaluationFrequency` | `string` | No | Specifies how often the anomaly detector runs and look for anomalies. Set this value according to the frequency that the log group receives new logs. One of: ONE_MIN, FIVE_MIN, TEN_MIN, FIFTEEN_MIN, THIRTY_MIN, ONE_HOUR. |
+| `filterPattern` | `string` | No | — |
+| `anomalyVisibilityTime` | `number` | No | The number of days to use as the life cycle of anomalies. After this time, anomalies are automatically baselined and the anomaly detector model will t… |
+| `enabled` | `boolean` | Yes | Use this parameter to pause or restart the anomaly detector. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateLookupTable
+
+`logs.updateLookupTable`
+
+Updates an existing lookup table by replacing all of its content with new CSV data or CloudWatch Logs query results. After the update completes, queries that use this table use the new data. This is a full replacement operation. All existing content is replaced.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.updateLookupTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookupTableArn` | `string` | Yes | The ARN of the lookup table to update. |
+| `description` | `string` | No | An updated description of the lookup table. |
+| `tableBody` | `string` | No | The new CSV content to replace the existing data. The first row must be a header row with column names. |
+| `queryId` | `string` | No | The ID of a completed or cancelled CloudWatch Logs query whose results replace the lookup table content. |
+| `kmsKeyId` | `string` | No | The ARN of the KMS key to use to encrypt the lookup table data. You can use this parameter to add, update, or remove the KMS key. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookupTableArn` | `string \| null` | No | The ARN of the lookup table that was updated. |
+| `lastUpdatedTime` | `number \| null` | No | The time when the lookup table was last updated, expressed as the number of milliseconds after Jan 1, 1970 00:00:00 UTC. |
+
+
+
+---
+
+## updateScheduledQuery
+
+`logs.updateScheduledQuery`
+
+Updates an existing scheduled query with new configuration. This operation uses PUT semantics, allowing modification of query parameters, schedule, and destinations.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.logs.updateScheduledQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The ARN or name of the scheduled query to update. |
+| `description` | `string` | No | An updated description for the scheduled query. |
+| `queryLanguage` | `string` | Yes | The updated query language for the scheduled query. One of: CWLI, SQL, PPL. |
+| `queryString` | `string` | Yes | The updated query string to execute. |
+| `logGroupIdentifiers` | `string[]` | No | The updated array of log group names or ARNs to query. |
+| `scheduleExpression` | `string` | Yes | The updated cron expression that defines when the scheduled query runs. |
+| `timezone` | `string` | No | The updated timezone for evaluating the schedule expression. |
+| `startTimeOffset` | `number` | No | The updated time offset in seconds that defines the lookback period for the query. |
+| `endTimeOffset` | `number` | No | The updated time offset in seconds that defines the end of the lookback period for the query. |
+| `destinationConfiguration` | `object` | No | The updated configuration for where to deliver query results. |
+| `scheduleStartTime` | `number` | No | The updated start time for the scheduled query in Unix epoch format. |
+| `scheduleEndTime` | `number` | No | The updated end time for the scheduled query in Unix epoch format. |
+| `executionRoleArn` | `string` | Yes | The updated ARN of the IAM role that grants permissions to execute the query and deliver results. |
+| `state` | `string` | No | The updated state of the scheduled query. One of: ENABLED, DISABLED. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="destinationConfiguration full type">
+
+```text
+{
+  s3Configuration?: {
+    destinationIdentifier: string,
+    roleArn: string,
+    ownerAccountId?: string,
+    kmsKeyId?: string
+  },
+  lookupTableConfiguration?: {
+    tableName: string,
+    roleArn: string,
+    description?: string,
+    kmsKeyId?: string,
+    tags?: Record<string, string>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledQueryArn` | `string \| null` | No | The ARN of the updated scheduled query. |
+| `name` | `string \| null` | No | The name of the updated scheduled query. |
+| `description` | `string \| null` | No | The description of the updated scheduled query. |
+| `queryLanguage` | `string \| null` | No | The query language of the updated scheduled query. One of: CWLI, SQL, PPL. |
+| `queryString` | `string \| null` | No | The query string of the updated scheduled query. |
+| `logGroupIdentifiers` | `(string \| null)[] \| null` | No | The log groups queried by the updated scheduled query. |
+| `scheduleExpression` | `string \| null` | No | The cron expression of the updated scheduled query. |
+| `timezone` | `string \| null` | No | The timezone of the updated scheduled query. |
+| `startTimeOffset` | `number \| null` | No | The time offset of the updated scheduled query. |
+| `endTimeOffset` | `number \| null` | No | The end time offset in seconds of the updated scheduled query. |
+| `destinationConfiguration` | `object \| null` | No | The destination configuration of the updated scheduled query. |
+| `state` | `string \| null` | No | The state of the updated scheduled query. One of: ENABLED, DISABLED. |
+| `scheduleType` | `string \| null` | No | The schedule type of the updated scheduled query. One of: CUSTOMER_MANAGED, AWS_MANAGED. |
+| `lastTriggeredTime` | `number \| null` | No | The timestamp when the updated scheduled query was last executed. |
+| `lastExecutionStatus` | `string \| null` | No | The status of the most recent execution of the updated scheduled query. One of: Running, InvalidQuery, Complete, Failed, Timeout. |
+| `scheduleStartTime` | `number \| null` | No | The start time of the updated scheduled query. |
+| `scheduleEndTime` | `number \| null` | No | The end time of the updated scheduled query. |
+| `executionRoleArn` | `string \| null` | No | The execution role ARN of the updated scheduled query. |
+| `creationTime` | `number \| null` | No | The timestamp when the scheduled query was originally created. |
+| `lastUpdatedTime` | `number \| null` | No | The timestamp when the scheduled query was last updated. |
+
+<AccordionGroup>
+<Accordion title="destinationConfiguration full type">
+
+```text
+{
+  s3Configuration?: {
+    destinationIdentifier?: string | null,
+    roleArn?: string | null,
+    ownerAccountId?: string | null,
+    kmsKeyId?: string | null
+  } | null,
+  lookupTableConfiguration?: {
+    tableName?: string | null,
+    roleArn?: string | null,
+    description?: string | null,
+    kmsKeyId?: string | null,
+    tags?: Record<string, string | null> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

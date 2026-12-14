@@ -1,0 +1,266 @@
+---
+title: "CoinGecko API: Derivatives"
+sidebarTitle: "Derivatives"
+description: "CoinGecko API reference for Derivatives: 5 `coingecko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CoinGecko API reference](/plugins/coingecko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exchangeIds
+
+`derivatives.exchangeIds`
+
+Query all the supported derivatives exchanges with ID and name on CoinGecko.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.derivatives.exchangeIds({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exchanges
+
+`derivatives.exchanges`
+
+Query all the derivatives exchanges with related data (ID, name, open interest, ...) on CoinGecko.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.derivatives.exchanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `name_asc \| name_desc \| open_interest_btc_asc \| open_interest_btc_desc \| trade_volume_24h_btc_asc \| trade_volume_24h_btc_desc` | No | Sort order of responses. Default: `open_interest_btc_desc` |
+| `per_page` | `number` | No | Total results per page. |
+| `page` | `number` | No | Page through results. Default value: 1 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  open_interest_btc?: number | null,
+  trade_volume_24h_btc?: string | null,
+  number_of_perpetual_pairs?: number | null,
+  number_of_futures_pairs?: number | null,
+  image?: string | null,
+  year_established?: number | null | null,
+  country?: string | null | null,
+  description?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getExchange
+
+`derivatives.getExchange`
+
+Query the derivatives exchange's related data (name, open interest, trade volume, ...) based on the exchange's ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.derivatives.getExchange({ id: 'binance_futures' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Derivative exchange ID. *refers to [`/derivatives/exchanges/list`](/reference/derivatives-exchanges-list). |
+| `include_tickers` | `all \| unexpired` | No | Include tickers data. Default: tickers data is not included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Derivatives exchange name |
+| `open_interest_btc` | `number \| null \| null` | No | Derivatives exchange open interest in BTC |
+| `trade_volume_24h_btc` | `string \| null` | No | Derivatives exchange trade volume in BTC in 24 hours |
+| `number_of_perpetual_pairs` | `number \| null` | No | Number of perpetual pairs in the derivatives exchange |
+| `number_of_futures_pairs` | `number \| null` | No | Number of futures pairs in the derivatives exchange |
+| `image` | `string \| null` | No | Derivatives exchange image URL |
+| `year_established` | `number \| null \| null` | No | Derivatives exchange established year |
+| `country` | `string \| null \| null` | No | Derivatives exchange incorporated country |
+| `description` | `string \| null` | No | Derivatives exchange description |
+| `url` | `string \| null` | No | Derivatives exchange website URL |
+| `tickers` | `object[] \| null` | No | Derivative tickers data, available when include_tickers is specified |
+
+<AccordionGroup>
+<Accordion title="tickers full type">
+
+```text
+{
+  symbol?: string | null,
+  base?: string | null,
+  target?: string | null,
+  coin_id?: string | null | null,
+  target_coin_id?: string | null,
+  rwa_id?: string | null | null,
+  trade_url?: string | null,
+  contract_type?: string | null,
+  last?: number | null,
+  h24_percentage_change?: number | null,
+  index?: number | null,
+  index_basis_percentage?: number | null,
+  bid_ask_spread?: number | null,
+  funding_rate?: number | null,
+  open_interest_usd?: number | null,
+  h24_volume?: number | null,
+  converted_volume?: {
+    btc?: string | null,
+    eth?: string | null,
+    usd?: string | null
+  } | null,
+  converted_last?: {
+    btc?: string | null,
+    eth?: string | null,
+    usd?: string | null
+  } | null,
+  last_traded?: number | null,
+  expired_at?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tickers
+
+`derivatives.tickers`
+
+Query all the tickers from derivatives exchanges on CoinGecko.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.derivatives.tickers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coin_ids` | `string` | No | Coins' IDs, comma-separated if querying more than 1 coin. *refers to [`/coins/list`](/reference/coins-list) |
+| `rwa_ids` | `string` | No | RWAs' IDs, comma-separated if querying more than 1 RWA. *refers to [`/rwas/list`](/reference/rwas-list) |
+| `exchange_ids` | `string` | No | Derivatives exchanges' IDs, comma-separated if querying more than 1 exchange. *refers to [`/derivatives/exchanges/list`](/reference/derivatives-exchanges-list) |
+| `contract_type` | `perpetual \| futures` | No | Filter by contract type. |
+| `page` | `number` | No | Page through results. Default: 1 |
+| `per_page` | `number` | No | Total results per page. Default: 100 Valid values: 1...250 |
+| `order` | `open_interest_desc \| open_interest_asc \| volume_desc \| volume_asc` | No | Sort result by field. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  market?: string | null,
+  symbol?: string | null,
+  index_id?: string | null,
+  coin_id?: string | null | null,
+  rwa_id?: string | null | null,
+  exchange_id?: string | null,
+  price?: string | null,
+  price_percentage_change_24h?: number | null,
+  contract_type?: string | null,
+  index?: number | null,
+  basis?: number | null,
+  spread?: number | null,
+  funding_rate?: number | null,
+  open_interest?: number | null,
+  volume_24h?: number | null,
+  last_traded_at?: number | null,
+  expired_at?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## underlyings
+
+`derivatives.underlyings`
+
+Query all the supported derivatives underlying assets with ID, name, symbol and underlying type.
+
+**Risk:** `read`
+
+```ts
+await corsair.coingecko.api.derivatives.underlyings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `underlying_type` | `coin \| rwa` | No | Filter by underlying type. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  symbol?: string | null,
+  name?: string | null,
+  underlying_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

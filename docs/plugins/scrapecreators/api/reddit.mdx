@@ -1,0 +1,323 @@
+---
+title: "ScrapeCreators API: Reddit"
+sidebarTitle: "Reddit"
+description: "ScrapeCreators API reference for Reddit: 7 `scrapecreators.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ScrapeCreators API reference](/plugins/scrapecreators/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## post
+
+`reddit.post`
+
+Retrieves public Reddit post details by URL without fetching or returning comments
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.reddit.post({ url: 'https://www.reddit.com/r/nasa/comments/1y63y08/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Reddit post URL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `author` | `string \| number \| null` | No | — |
+| `author_fullname` | `string \| number \| null` | No | — |
+| `subreddit` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `selftext` | `string \| number \| null` | No | — |
+| `downs` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `upvote_ratio` | `string \| number \| null` | No | — |
+| `ups` | `string \| number \| null` | No | — |
+| `total_awards_received` | `string \| number \| null` | No | — |
+| `score` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `created_utc` | `string \| number \| null` | No | — |
+| `created_at_iso` | `string \| number \| null` | No | — |
+| `num_comments` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `permalink` | `string \| number \| null` | No | — |
+| `subreddit_subscribers` | `any` | No | — |
+| `is_video` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `locked` | `boolean \| null` | No | — |
+| `over_18` | `boolean \| null` | No | — |
+| `spoiler` | `boolean \| null` | No | — |
+
+
+
+---
+
+## postComments
+
+`reddit.postComments`
+
+Retrieves comments and post details from a Reddit post by URL
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.reddit.postComments({ url: 'https://www.reddit.com/r/nasa/comments/1y63y08/', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Reddit post URL |
+| `sort` | `confidence \| top \| new \| old \| controversial \| qa` | No | Comment sort for the first page: confidence (Best), top, new, old, controversial, or qa (Q&A). Use confidence, not best, for Best. Best is the recommended starting point for collecting more comments; browser checks found substantially more top-level comments with Best and Top than with the default, New, or Old on the tested post. This is not a guarantee for every post. Reddit can return different subsets for each sort. For broader coverage, start separate confidence, new, and old runs and deduplicate by comment ID. Follow each run's returned cursors unchanged; a cursor retains its sort, so changing sort does not change an existing cursor chain. Paginate nested replies separately. No sort guarantees every comment or the displayed total. If omitted, the post URL's supported sort is used when present; otherwise Reddit chooses its default. Supported by both GET query parameters and POST JSON-body parameters. |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response |
+| `cursor` | `string \| number` | No | One opaque cursor returned by the previous response to get more comments or replies. Do not combine multiple cursors. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `comments` | `any[] \| null` | No | — |
+| `post` | `Record<string, any> \| null` | No | — |
+| `more` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## postTranscript
+
+`reddit.postTranscript`
+
+Gets the transcript from a Reddit video post or direct v.redd.it URL when Reddit exposes a VTT caption file
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.reddit.postTranscript({ url: 'https://www.reddit.com/r/nasa/comments/1y63y08/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Reddit post URL or direct v.redd.it video URL |
+| `language` | `string` | No | 2 letter language code. Defaults to en. |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `post_id` | `string \| number \| null` | No | — |
+| `video_id` | `string \| number \| null` | No | — |
+| `caption_url` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `raw_vtt` | `string \| number \| null` | No | — |
+| `transcript` | `string \| number \| null` | No | — |
+| `transcriptNotAvailable` | `boolean \| null` | No | — |
+
+
+
+---
+
+## search
+
+`reddit.search`
+
+Searches across all of Reddit for posts or comments matching a query
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.reddit.search({ query: 'artemis ii', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query |
+| `filter` | `posts \| comments` | No | Search posts or comments |
+| `sort` | `relevance \| new \| top \| comment_count` | No | Sort by. Comment search supports relevance, new, and top; comment_count is for post search only. |
+| `timeframe` | `all \| day \| week \| month \| year` | No | Post search timeframe |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response |
+| `after` | `string \| number` | No | Used to paginate to next page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `posts` | `any[] \| null` | No | — |
+| `after` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## subreddit
+
+`reddit.subreddit`
+
+Fetches posts from a subreddit with sorting and filtering options
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.reddit.subreddit({ subreddit: 'nasa', trim: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subreddit` | `string` | Yes | Subreddit name |
+| `timeframe` | `all \| day \| week \| month \| year` | No | Timeframe to get posts from |
+| `sort` | `best \| hot \| new \| top \| rising` | No | Sort order |
+| `trim` | `boolean` | No | Set to true for a trimmed down version of the response |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+| `after` | `string \| number` | No | After to get more posts. Get 'after' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `posts` | `any[] \| null` | No | — |
+| `after` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## subredditDetails
+
+`reddit.subredditDetails`
+
+Retrieves metadata about a subreddit by name or URL
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.reddit.subredditDetails({ subreddit: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subreddit` | `string` | No | Subreddit name. MUST be case sensitive. So 'AskReddit' not 'askreddit'. |
+| `url` | `string` | No | Subreddit URL |
+| `cache_max_age` | `1d \| 3d \| 7d \| 14d \| 30d` | No | If we have a response in the cache that is this many days old or newer, return the cached response (0 credits, with "cached": true and a "cached_at" timestamp). Otherwise, scrape a live result (1 credit). [See the Caching page for details.](https://docs.scrapecreators.com/caching) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `subreddit_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| number \| null` | No | — |
+| `weekly_active_users` | `string \| number \| null` | No | — |
+| `weekly_contributions` | `string \| number \| null` | No | — |
+| `rules` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `header_img` | `any` | No | — |
+| `icon_img` | `string \| number \| null` | No | — |
+| `advertiser_category` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `submit_text` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## subredditSearch
+
+`reddit.subredditSearch`
+
+Searches within a specific subreddit for posts, comments, and media matching a query
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.reddit.subredditSearch({ subreddit: 'nasa', query: 'artemis' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subreddit` | `string` | Yes | Subreddit name (e.g. 'Fitness', not 'r/Fitness' or a full URL) |
+| `query` | `string` | No | Search query to find matching content |
+| `sort` | `relevance \| hot \| top \| new \| comments` | No | Sort order. For posts/media: relevance, hot, top, new, comments. For comments: relevance, top, new |
+| `timeframe` | `all \| year \| month \| week \| day \| hour` | No | Timeframe to filter results |
+| `cursor` | `string \| number` | No | Cursor to get more results. Get 'cursor' from previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `posts` | `any[] \| null` | No | — |
+| `comments` | `any[] \| null` | No | — |
+| `media` | `any[] \| null` | No | — |
+| `cursor` | `string \| number \| null` | No | — |
+
+
+
+---
+

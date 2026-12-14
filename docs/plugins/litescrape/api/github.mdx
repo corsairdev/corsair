@@ -1,0 +1,417 @@
+---
+title: "LiteScrape API: Github"
+sidebarTitle: "Github"
+description: "LiteScrape API reference for Github: 5 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## issues
+
+`github.issues`
+
+List repository issues and pull requests with their authors and labels
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.github.issues({ owner: 'python', repo: 'cpython', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | Repository owner or organization. |
+| `repo` | `string` | Yes | Repository name. |
+| `page` | `number` | No | One-based results page. |
+| `limit` | `number` | No | Maximum results per page, from 1 to 100. |
+| `state` | `open \| closed \| all` | No | Issue state. Results also include pull requests, identified by is_pull_request. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `issues` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  owner?: string | null,
+  repo?: string | null,
+  page?: number | null,
+  limit?: number | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  id?: number | null,
+  number?: number | null,
+  title?: string | null,
+  html_url?: string | null,
+  state?: string | null,
+  body?: string | null | null,
+  comments?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  closed_at?: string | null | null,
+  labels?: string[] | null,
+  is_pull_request?: boolean | null,
+  author?: {
+    login?: string | null,
+    id?: number | null,
+    html_url?: string | null,
+    avatar_url?: string | null | null,
+    name?: string | null | null,
+    company?: string | null | null,
+    blog?: string | null | null,
+    location?: string | null | null,
+    bio?: string | null | null,
+    public_repos?: number | null | null,
+    followers?: number | null | null,
+    following?: number | null | null,
+    created_at?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  next_page?: number | null | null,
+  next_page_token?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releases
+
+`github.releases`
+
+List repository releases and downloadable assets
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.github.releases({ owner: 'pallets', repo: 'flask', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | Repository owner or organization. |
+| `repo` | `string` | Yes | Repository name. |
+| `page` | `number` | No | One-based results page. |
+| `limit` | `number` | No | Maximum results per page, from 1 to 100. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `releases` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  owner?: string | null,
+  repo?: string | null,
+  page?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="releases full type">
+
+```text
+{
+  id?: number | null,
+  tag_name?: string | null,
+  name?: string | null | null,
+  html_url?: string | null,
+  body?: string | null | null,
+  draft?: boolean | null,
+  prerelease?: boolean | null,
+  published_at?: string | null | null,
+  assets?: {
+    name?: string | null,
+    browser_download_url?: string | null,
+    content_type?: string | null,
+    size?: number | null,
+    download_count?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  next_page?: number | null | null,
+  next_page_token?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## repository
+
+`github.repository`
+
+Get repository details, stars, forks, topics, and activity dates
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.github.repository({ owner: 'python', repo: 'cpython' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | Repository owner or organization. |
+| `repo` | `string` | Yes | Repository name. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `repository` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  owner?: string | null,
+  repo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  homepage?: string | null | null,
+  language?: string | null | null,
+  stargazers_count?: number | null,
+  forks_count?: number | null,
+  open_issues_count?: number | null,
+  archived?: boolean | null,
+  topics?: string[] | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  pushed_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`github.search`
+
+Search public GitHub repositories by keywords and qualifiers
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.github.search({ q: 'python', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Repository search terms and GitHub qualifiers, up to 256 characters; for example, language:python. |
+| `sort` | `best_match \| stars \| forks \| updated` | No | Repository ranking: best_match, stars, forks, or updated. |
+| `order` | `desc \| asc` | No | Sort direction. |
+| `page` | `number` | No | One-based results page. Search exposes at most the first 1,000 results. |
+| `limit` | `number` | No | Maximum results per page, from 1 to 100. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `repositories` | `object[] \| null` | No | — |
+| `total_results` | `number \| null` | No | — |
+| `incomplete_results` | `boolean \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  q?: string | null,
+  sort?: string | null,
+  order?: string | null,
+  page?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="repositories full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  homepage?: string | null | null,
+  language?: string | null | null,
+  stargazers_count?: number | null,
+  forks_count?: number | null,
+  open_issues_count?: number | null,
+  archived?: boolean | null,
+  topics?: string[] | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  pushed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  next_page?: number | null | null,
+  next_page_token?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## user
+
+`github.user`
+
+Get a public GitHub user or organization profile
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.github.user({ username: 'python' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | GitHub username or organization name. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  html_url?: string | null,
+  avatar_url?: string | null | null,
+  name?: string | null | null,
+  company?: string | null | null,
+  blog?: string | null | null,
+  location?: string | null | null,
+  bio?: string | null | null,
+  public_repos?: number | null | null,
+  followers?: number | null | null,
+  following?: number | null | null,
+  created_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

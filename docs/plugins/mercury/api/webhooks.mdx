@@ -1,0 +1,251 @@
+---
+title: "Mercury API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Mercury API reference for Webhooks: 6 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a new webhook endpoint. Mercury POST /api/v1/webhooks.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.webhooks.create({ url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventTypes` | `(transaction.created \| transaction.updated \| checkingAccount.balance.updated \| savingsAccount.balance.updated \| treasuryAccount.balance.updated \| investmentAccount.balance.updated \| creditAccount.balance.updated \| approvalRequest.created \| approvalRequest.updated)[] \| null` | No | Optional array of event types to subscribe to. Nothing means subscribe to all event types. |
+| `filterPaths` | `(transaction.amount \| transaction.bankDescription \| transaction.categoryData \| transaction.customCategory \| transaction.customCategory.id \| transaction.customCategory.name \| transaction.mercuryCategory \| transaction.estimatedDeliveryDate \| transaction.externalMemo \| transaction.failedAt \| transaction.note \| transaction.postedAt \| transaction.reasonForFailure \| transaction.status \| checkingAccount.availableBalance \| checkingAccount.currentBalance \| checkingAccount.inFlightBalance \| savingsAccount.availableBalance \| savingsAccount.currentBalance \| savingsAccount.inFlightBalance \| treasuryAccount.availableBalance \| treasuryAccount.currentBalance \| treasuryAccount.inFlightBalance \| investmentAccount.availableBalance \| investmentAccount.currentBalance \| investmentAccount.inFlightBalance \| creditAccount.availableBalance \| creditAccount.currentBalance \| creditAccount.inFlightBalance)[] \| null` | No | Optional array of resource field paths to filter events by. When specified, webhook events will only be sent when one of these fields changes. Nothing means no filtering (all events are sent). |
+| `url` | `string` | Yes | The URL to which webhook events will be delivered |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `eventTypes` | `string[] \| null \| null` | No | Optional array of event types this webhook is subscribed to. Nothing means all events. |
+| `filterPaths` | `string[] \| null \| null` | No | Optional array of resource field paths to filter events by. Nothing means no filtering. |
+| `id` | `string \| null` | No | ID for the webhook |
+| `secret` | `string \| null \| null` | No | Webhook signing secret. Only returned on creation (POST), not on GET or UPDATE operations. |
+| `status` | `string \| null` | No | The status of the webhook endpoint. 'active': delivering events normally. 'paused': paused by the user. 'disabled': automatically disabled by the system due to consecutive delivery failures. A disabled webhook can be reactivated by updating its status to 'active'. |
+| `updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | The URL that will receive webhook POST requests |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook endpoint. Mercury DELETE /api/v1/webhooks/&#123;webhookEndpointId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.webhooks.delete({ webhookEndpointId: '1e4fd707-4a9b-5d02-9392-fc59399ec14f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookEndpointId` | `string` | Yes | ID for the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get webhook endpoint by ID. Mercury GET /api/v1/webhooks/&#123;webhookEndpointId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.webhooks.get({ webhookEndpointId: '1e4fd707-4a9b-5d02-9392-fc59399ec14f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookEndpointId` | `string` | Yes | ID for the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `eventTypes` | `string[] \| null \| null` | No | Optional array of event types this webhook is subscribed to. Nothing means all events. |
+| `filterPaths` | `string[] \| null \| null` | No | Optional array of resource field paths to filter events by. Nothing means no filtering. |
+| `id` | `string \| null` | No | ID for the webhook |
+| `secret` | `string \| null \| null` | No | Webhook signing secret. Only returned on creation (POST), not on GET or UPDATE operations. |
+| `status` | `string \| null` | No | The status of the webhook endpoint. 'active': delivering events normally. 'paused': paused by the user. 'disabled': automatically disabled by the system due to consecutive delivery failures. A disabled webhook can be reactivated by updating its status to 'active'. |
+| `updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | The URL that will receive webhook POST requests |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Get webhook endpoints. Mercury GET /api/v1/webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(active \| paused \| disabled \| deleted)[]` | No | — |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the webhook to start the page after (exclusive). When provided, results will begin with the webhook immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the webhook to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | Pagination information including cursors for navigating to next/previous pages |
+| `webhooks` | `object[] \| null` | No | List of webhooks in the current page |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhooks full type">
+
+```text
+{
+  createdAt?: string | null,
+  eventTypes?: string[] | null | null,
+  filterPaths?: string[] | null | null,
+  id?: string | null,
+  secret?: string | null | null,
+  status?: string | null,
+  updatedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update an existing webhook endpoint. Mercury POST /api/v1/webhooks/&#123;webhookEndpointId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.webhooks.update({ webhookEndpointId: '1e4fd707-4a9b-5d02-9392-fc59399ec14f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookEndpointId` | `string` | Yes | ID for the webhook |
+| `eventTypes` | `(transaction.created \| transaction.updated \| checkingAccount.balance.updated \| savingsAccount.balance.updated \| treasuryAccount.balance.updated \| investmentAccount.balance.updated \| creditAccount.balance.updated \| approvalRequest.created \| approvalRequest.updated)[] \| null` | No | Event types to subscribe to. Send null to subscribe to all event types. Send an array to subscribe to specific types. Omit to leave unchanged. |
+| `filterPaths` | `(transaction.amount \| transaction.bankDescription \| transaction.categoryData \| transaction.customCategory \| transaction.customCategory.id \| transaction.customCategory.name \| transaction.mercuryCategory \| transaction.estimatedDeliveryDate \| transaction.externalMemo \| transaction.failedAt \| transaction.note \| transaction.postedAt \| transaction.reasonForFailure \| transaction.status \| checkingAccount.availableBalance \| checkingAccount.currentBalance \| checkingAccount.inFlightBalance \| savingsAccount.availableBalance \| savingsAccount.currentBalance \| savingsAccount.inFlightBalance \| treasuryAccount.availableBalance \| treasuryAccount.currentBalance \| treasuryAccount.inFlightBalance \| investmentAccount.availableBalance \| investmentAccount.currentBalance \| investmentAccount.inFlightBalance \| creditAccount.availableBalance \| creditAccount.currentBalance \| creditAccount.inFlightBalance)[] \| null` | No | Resource field paths to filter events by. When specified, webhook events will only be sent when one of these fields changes. Send null for no filtering. Send an array to filter by specific fields. Omit to leave unchanged. |
+| `status` | `active \| paused \| null` | No | — |
+| `url` | `string \| null` | No | The URL to which webhook events will be delivered. Omit to leave unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `eventTypes` | `string[] \| null \| null` | No | Optional array of event types this webhook is subscribed to. Nothing means all events. |
+| `filterPaths` | `string[] \| null \| null` | No | Optional array of resource field paths to filter events by. Nothing means no filtering. |
+| `id` | `string \| null` | No | ID for the webhook |
+| `secret` | `string \| null \| null` | No | Webhook signing secret. Only returned on creation (POST), not on GET or UPDATE operations. |
+| `status` | `string \| null` | No | The status of the webhook endpoint. 'active': delivering events normally. 'paused': paused by the user. 'disabled': automatically disabled by the system due to consecutive delivery failures. A disabled webhook can be reactivated by updating its status to 'active'. |
+| `updatedAt` | `string \| null` | No | — |
+| `url` | `string \| null` | No | The URL that will receive webhook POST requests |
+
+
+
+---
+
+## verify
+
+`webhooks.verify`
+
+Verify a webhook endpoint. Mercury POST /api/v1/webhooks/&#123;webhookEndpointId&#125;/verify.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.webhooks.verify({ webhookEndpointId: '1e4fd707-4a9b-5d02-9392-fc59399ec14f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookEndpointId` | `string` | Yes | ID for the webhook |
+| `eventType` | `transaction.created \| transaction.updated \| checkingAccount.balance.updated \| savingsAccount.balance.updated \| treasuryAccount.balance.updated \| investmentAccount.balance.updated \| creditAccount.balance.updated \| approvalRequest.created \| approvalRequest.updated \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+

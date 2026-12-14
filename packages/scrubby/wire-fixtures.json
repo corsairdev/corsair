@@ -1,0 +1,197 @@
+[
+  {
+    "id": "emails.validate",
+    "path": "/validate_email",
+    "args": {
+      "email": "john.doe@company.com"
+    },
+    "responses": [
+      {
+        "email": "john.doe@company.com",
+        "status": "OK",
+        "result": "Valid",
+        "quick_status": "OK",
+        "credits_used": 1,
+        "remaining_credits": 99
+      }
+    ],
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "batches.submit",
+    "path": "/validate_bulk_emails",
+    "args": {
+      "email": ["john.doe@company.com", "jane.smith@agency.com"]
+    },
+    "responses": [
+      {
+        "status": "processing",
+        "identifier": "batch_sample_a1b2c3d4",
+        "fetch_result_endpoint": "/fetch_bulk_results",
+        "total": 2,
+        "credits_used": 2,
+        "remaining_credits": 98,
+        "retry_after_seconds": 30
+      }
+    ],
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "batches.getResults",
+    "path": "/fetch_bulk_results",
+    "args": {
+      "identifier": "batch_sample_a1b2c3d4"
+    },
+    "responses": [
+      {
+        "status": "completed",
+        "identifier": "batch_sample_a1b2c3d4",
+        "results": {
+          "john.doe@company.com": {
+            "result": "Valid",
+            "status": "OK",
+            "quick_status": "OK"
+          },
+          "jane.smith@agency.com": {
+            "result": "Invalid",
+            "status": "HARD_BOUNCE",
+            "quick_status": "HARD_BOUNCE"
+          }
+        }
+      },
+      {
+        "status": "processing",
+        "identifier": "batch_sample_a1b2c3d4",
+        "results": {
+          "john.doe@company.com": {
+            "result": "pending",
+            "status": "PROCESSING",
+            "quick_status": "PROCESSING"
+          },
+          "jane.smith@agency.com": {
+            "result": "pending",
+            "status": "PROCESSING",
+            "quick_status": "PROCESSING"
+          }
+        }
+      }
+    ],
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "deepBatches.submit",
+    "path": "/validate_bulk_emails/deep/",
+    "args": {
+      "email": ["janedoe@company.com", "john.doe@company.com"]
+    },
+    "responses": [
+      {
+        "status": "processing",
+        "identifier": "2fbf182d25594091a2ab66a37bbe9f4d",
+        "fetch_result_endpoint": "/fetch_bulk_results/deep",
+        "total": 2,
+        "credits_used": 6,
+        "remaining_credits": 9910353,
+        "retry_after_seconds": 86400,
+        "verification_type": "Deep"
+      }
+    ],
+    "status": 202,
+    "risk": "destructive"
+  },
+  {
+    "id": "deepBatches.getResults",
+    "path": "/fetch_bulk_results/deep",
+    "args": {
+      "identifier": "2fbf182d25594091a2ab66a37bbe9f4d"
+    },
+    "responses": [
+      {
+        "status": "processing",
+        "identifier": "84f957c1ade8487fa0bb6d6be42c038a",
+        "retry_after_seconds": 1199,
+        "results_24": {
+          "john.doe@company.com": {
+            "result": "pending",
+            "status": "pending",
+            "quick_status": "pending"
+          },
+          "jane.doe@agency.com": {
+            "result": "pending",
+            "status": "pending",
+            "quick_status": "pending"
+          }
+        },
+        "results_48": {
+          "john.doe@company.com": {
+            "result": "pending",
+            "status": "pending",
+            "quick_status": "pending"
+          },
+          "jane.doe@agency.com": {
+            "result": "pending",
+            "status": "pending",
+            "quick_status": "pending"
+          }
+        },
+        "results_72": {
+          "john.doe@company.com": {
+            "result": "pending",
+            "status": "pending",
+            "quick_status": "pending"
+          },
+          "jane.doe@agency.com": {
+            "result": "pending",
+            "status": "pending",
+            "quick_status": "pending"
+          }
+        }
+      },
+      {
+        "status": "completed",
+        "identifier": "84f957c1ade8487fa0bb6d6be42c038a",
+        "results_24": {
+          "john.doe@company.com": {
+            "result": "Valid",
+            "status": "OK",
+            "quick_status": "OK"
+          },
+          "jane.doe@agency.com": {
+            "result": "Invalid",
+            "status": "HARD_BOUNCE",
+            "quick_status": "HARD_BOUNCE"
+          }
+        },
+        "results_48": {
+          "john.doe@company.com": {
+            "result": "Valid",
+            "status": "OK",
+            "quick_status": "OK"
+          },
+          "jane.doe@agency.com": {
+            "result": "Invalid",
+            "status": "HARD_BOUNCE",
+            "quick_status": "HARD_BOUNCE"
+          }
+        },
+        "results_72": {
+          "john.doe@company.com": {
+            "result": "Valid",
+            "status": "OK",
+            "quick_status": "OK"
+          },
+          "jane.doe@agency.com": {
+            "result": "Invalid",
+            "status": "HARD_BOUNCE",
+            "quick_status": "HARD_BOUNCE"
+          }
+        }
+      }
+    ],
+    "status": 200,
+    "risk": "read"
+  }
+]

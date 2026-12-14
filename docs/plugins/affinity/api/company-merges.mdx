@@ -1,0 +1,246 @@
+---
+title: "Affinity API: Company Merges"
+sidebarTitle: "Company Merges"
+description: "Affinity API reference for Company Merges: 5 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companyMerges.create`
+
+Initiate a company merge to combine a duplicate company profile into a primary company profile. This is an asynchronous process that will merge all data from the duplicate company into the primary company. Once the merge is initiated, you can track its progress using the returned task URL. Requires the "Manage duplicates" permission and organization admin role.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.affinity.api.companyMerges.create({ primaryCompanyId: 12345, duplicateCompanyId: 67890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `primaryCompanyId` | `number` | Yes | The ID of the company profile that will be kept after the merge. All data from the duplicate company will be merged into this company. |
+| `duplicateCompanyId` | `number` | Yes | The ID of the company profile that will be merged and then deleted. All data from this company will be transferred to the primary company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskUrl` | `string \| null` | No | URL to check the status of the merge task |
+
+
+
+---
+
+## get
+
+`companyMerges.get`
+
+Retrieve the status and details of a specific company merge. Returns information about the company merge including its current status, the companies involved, timestamps, and any error information if the merge failed. The `mergeId` can be obtained from the response of the Get All Company Merges endpoint, or by filtering company merges by task ID using `/v2/company-merges?filter=taskId={taskId}` after initiating a merge. Requires the "Manage duplicates" permission and organization admin role.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.companyMerges.get({ mergeId: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mergeId` | `number` | Yes | Company merge ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the merge |
+| `status` | `string \| null` | No | Current status of the merge |
+| `taskId` | `string \| null` | No | Identifier for the task this merge belongs to |
+| `startedAt` | `string \| null` | No | Timestamp when the merge started |
+| `primaryCompanyId` | `number \| null` | No | ID of the primary company that other profiles were merged into |
+| `duplicateCompanyId` | `number \| null` | No | ID of the duplicate company that was merged into the primary company |
+| `completedAt` | `string \| null \| null` | No | Timestamp when the merge completed (success or failure) |
+| `errorMessage` | `string \| null \| null` | No | Error message if the merge failed |
+
+
+
+---
+
+## getTask
+
+`companyMerges.getTask`
+
+Retrieve the status and details of a specific task for company merges. Returns information about the company merges for a specific task including its overall status, number of merges in-progress, completed, and failed. Detailed information about individual merges for this task can be found by querying: `/v2/company-merges?filter=taskId={taskId}` See Company Merges for more details. Task statuses: - `in-progress`: The merge task is currently being processed. - `success`: The merge task completed successfully. - `failed`: The merge task failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.companyMerges.getTask({ taskId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Company merge task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this merge task |
+| `status` | `string \| null` | No | The current status of the batch operation |
+| `resultsSummary` | `object \| null` | No | Summary of merges in this batch task |
+
+<AccordionGroup>
+<Accordion title="resultsSummary full type">
+
+```text
+{
+  total?: number | null,
+  inProgress?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companyMerges.list`
+
+Retrieve paginated company merges for the organization. Returns all company merges initiated by users in your organization, including their current status, the companies involved, and merge details. You can filter company merges using the `filter` query parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.companyMerges.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter company merges using Affinity Filtering Language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of company merge states |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  taskId?: string | null,
+  startedAt?: string | null,
+  primaryCompanyId?: number | null,
+  duplicateCompanyId?: number | null,
+  completedAt?: string | null | null,
+  errorMessage?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`companyMerges.listTasks`
+
+Retrieve paginated company merge tasks for the organization. Returns all merge tasks initiated by users in your organization, including their current status, the companies involved, and task details. You can filter tasks using the `filter` query parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.companyMerges.listTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter tasks using Affinity Filtering Language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of company merge tasks |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  resultsSummary?: {
+    total?: number | null,
+    inProgress?: number | null,
+    success?: number | null,
+    failed?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

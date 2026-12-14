@@ -1,0 +1,353 @@
+---
+title: "Salesmsg API: Saved Replies"
+sidebarTitle: "Saved Replies"
+description: "Salesmsg API reference for Saved Replies: 7 `salesmsg.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesmsg API reference](/plugins/salesmsg/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`savedReplies.create`
+
+REQUIRED SCOPES ['saved-replies:write'] You can use this API endpoint to create a saved reply. The properties that you need to put into your request include: Contact id with which the new saved reply should be mapped The content URL for media for the saved reply if needed. Set public key to either true or false (if the key is set to false, the saved reply is private and only visible to the user who created it. If the key is set to true, the saved reply will be visible to all users across the system) Title string for the saved reply.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesmsg.api.savedReplies.create({ title: 'example', public: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title |
+| `message` | `string` | No | Message |
+| `public` | `boolean` | Yes | Public |
+| `integration_id` | `number` | No | Interation id |
+| `media_url` | `string` | No | Url for media |
+| `contact_id` | `number` | No | Contact id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `owner_id` | `number \| null` | No | — |
+| `organization_id` | `number \| null` | No | — |
+| `integration_id` | `number \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `shortcut` | `string \| null` | No | — |
+| `media_url` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media_url full type">
+
+```text
+{
+  url?: string | null,
+  content_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`savedReplies.delete`
+
+REQUIRED SCOPES ['saved-replies:write'] You can use this API endpoint to delete a saved reply by its id. As a result, through the request, any identified saved reply with its corresponding properties will automatically be removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesmsg.api.savedReplies.delete({ cannedMessage: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedMessage` | `string` | Yes | Canned message id |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## get
+
+`savedReplies.get`
+
+REQUIRED SCOPES ['saved-replies:read'] You can use this API endpoint to get a single saved reply by the saved reply id. As a result of this API request, a saved reply is obtained from the list of all available saved replies.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.savedReplies.get({ cannedMessage: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedMessage` | `string` | Yes | Canned message id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `owner_id` | `number \| null` | No | — |
+| `organization_id` | `number \| null` | No | — |
+| `integration_id` | `number \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `shortcut` | `string \| null` | No | — |
+| `media_url` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media_url full type">
+
+```text
+{
+  url?: string | null,
+  content_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`savedReplies.list`
+
+REQUIRED SCOPES ['saved-replies:read'] You can use this API endpoint to get the list of the available saved replies. The request returnes a JSON array of saved replies. In addition, it is allowed to: Specify the number of saved replies to fetch per page Specify the page number Set the limit of saved replies to be fetched per page (if the limit is not set, the default limit will be considered) Filter by title and text of saved replies.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.savedReplies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `string` | No | Integration id |
+| `search` | `string` | No | Filter by title, message |
+| `length` | `string` | No | Results per page |
+| `page` | `string` | No | Page |
+| `contact_id` | `string` | No | Contact id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  owner_id?: number | null,
+  organization_id?: number | null,
+  integration_id?: number | null,
+  public?: boolean | null,
+  title?: string | null,
+  message?: string | null,
+  shortcut?: string | null,
+  media_url?: {
+    url?: string | null,
+    content_type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patchByCannedMessageFavorite
+
+`savedReplies.patchByCannedMessageFavorite`
+
+REQUIRED SCOPES ['saved-replies:write'] You can use this API endpoint to toggle favorite for reply.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesmsg.api.savedReplies.patchByCannedMessageFavorite({ cannedMessage: 1, favorite: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedMessage` | `number` | Yes | Canned Message ID |
+| `favorite` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `owner_id` | `number \| null` | No | — |
+| `organization_id` | `number \| null` | No | — |
+| `integration_id` | `number \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `shortcut` | `string \| null` | No | — |
+| `media_url` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media_url full type">
+
+```text
+{
+  url?: string | null,
+  content_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSearch
+
+`savedReplies.searchSearch`
+
+REQUIRED SCOPES ['saved-replies:read'] This API endpoint enables you to search for saved replies matching a query. The search is based on the сontact id. In order to easily find the saved reply you need, it is allowed to specify the number of results per page and filter saved replies by title. The request returns a list of saved replies containing a specific search term.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesmsg.api.savedReplies.searchSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_id` | `string` | No | Integration id |
+| `search` | `string` | No | Filter by title, message |
+| `length` | `string` | No | Results per page |
+| `page` | `string` | No | Page |
+| `contact_id` | `string` | No | Contact id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class CannedMessageResource |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  owner_id?: number | null,
+  organization_id?: number | null,
+  integration_id?: number | null,
+  public?: boolean | null,
+  title?: string | null,
+  message?: string | null,
+  shortcut?: string | null,
+  media_url?: {
+    url?: string | null,
+    content_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`savedReplies.update`
+
+REQUIRED SCOPES ['saved-replies:write'] Through this API request you are allowed to update a saved reply. The endpoint updates the specified saved reply by setting the values of the properties. Properties that can be modified for saved replies include: Contact id with which the saved reply is mapped Content URLs for media Public key switcher (to choose whether to make the saved reply private or visible to all the users) Any parameters not provided will be left unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesmsg.api.savedReplies.update({ cannedMessage: 'example', title: 'example', public: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cannedMessage` | `string` | Yes | Canned message id |
+| `title` | `string` | Yes | Title |
+| `message` | `string` | No | Message |
+| `public` | `boolean` | Yes | Public |
+| `integration_id` | `number` | No | Integration id |
+| `media_url` | `string` | No | Media url |
+| `contact_id` | `number` | No | Contact id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `owner_id` | `number \| null` | No | — |
+| `organization_id` | `number \| null` | No | — |
+| `integration_id` | `number \| null` | No | — |
+| `public` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `shortcut` | `string \| null` | No | — |
+| `media_url` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media_url full type">
+
+```text
+{
+  url?: string | null,
+  content_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

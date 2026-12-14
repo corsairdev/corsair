@@ -1,0 +1,1060 @@
+---
+title: "InfluxDB API: Buckets"
+sidebarTitle: "Buckets"
+description: "InfluxDB API reference for Buckets: 18 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`buckets.create`
+
+Create a bucket in the connected InfluxDB instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.buckets.create({ orgID: '1a2b3c4d5e6f7a8b', name: 'get-started' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgID` | `string` | Yes | The organization ID. Specifies the organization that owns the bucket. |
+| `name` | `string` | Yes | The bucket name. |
+| `description` | `string` | No | A description of the bucket. |
+| `rp` | `string` | No | The retention policy for the bucket. For InfluxDB 1.x, specifies the duration of time that each data point in the retention policy persists. If you need compatibility with InfluxDB 1.x, specify a value for the `rp` property; otherwise, see the `retentionRules` property. [Retention policy](https://docs.influxdata.com/influxdb/v1.8/concepts/glossary/#retention-policy-rp) is an InfluxDB 1.x concept. The InfluxDB 2.x and Cloud equivalent is [retention period](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#retention-period). The InfluxDB `/api/v2` API uses `RetentionRules` to configure the retention period. |
+| `retentionRules` | `object[]` | No | Retention rules to expire or retain data. The InfluxDB `/api/v2` API uses `RetentionRules` to configure the [retention period](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#retention-period). #### InfluxDB Cloud - `retentionRules` is required. #### InfluxDB OSS - `retentionRules` isn't required. |
+| `schemaType` | `implicit \| explicit` | No | — |
+
+<AccordionGroup>
+<Accordion title="retentionRules full type">
+
+```text
+{
+  type?: expire,
+  everySeconds: number,
+  shardGroupDurationSeconds?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | — |
+| `rp` | `string \| null` | No | — |
+| `schemaType` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `retentionRules` | `object[] \| null` | No | Retention rules to expire or retain data. The InfluxDB `/api/v2` API uses `RetentionRules` to configure the [retention period](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#retention-period). #### InfluxDB Cloud - `retentionRules` is required. #### InfluxDB OSS - `retentionRules` isn't required. |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  labels?: string | null,
+  members?: string | null,
+  org?: string | null,
+  owners?: string | null,
+  self?: string | null,
+  write?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retentionRules full type">
+
+```text
+{
+  type?: string | null,
+  everySeconds?: number | null,
+  shardGroupDurationSeconds?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`buckets.delete`
+
+Delete a bucket in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.buckets.delete({ bucketID: 'ea58d6b0cbd4a3ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketID` | `string` | Yes | Bucket ID. The ID of the bucket to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`buckets.get`
+
+Retrieve a bucket in the connected InfluxDB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.buckets.get({ bucketID: 'ea58d6b0cbd4a3ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketID` | `string` | Yes | The ID of the bucket to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | — |
+| `rp` | `string \| null` | No | — |
+| `schemaType` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `retentionRules` | `object[] \| null` | No | Retention rules to expire or retain data. The InfluxDB `/api/v2` API uses `RetentionRules` to configure the [retention period](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#retention-period). #### InfluxDB Cloud - `retentionRules` is required. #### InfluxDB OSS - `retentionRules` isn't required. |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  labels?: string | null,
+  members?: string | null,
+  org?: string | null,
+  owners?: string | null,
+  self?: string | null,
+  write?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retentionRules full type">
+
+```text
+{
+  type?: string | null,
+  everySeconds?: number | null,
+  shardGroupDurationSeconds?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## labels.add
+
+`buckets.labels.add`
+
+Add a label to a bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.buckets.labels.add({ bucketID: 'ea58d6b0cbd4a3ad', labelID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketID` | `string` | Yes | Bucket ID. The ID of the bucket to label. |
+| `labelID` | `string` | Yes | A label ID. Specifies the label to attach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `object \| null` | No | — |
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+
+<AccordionGroup>
+<Accordion title="label full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## labels.delete
+
+`buckets.labels.delete`
+
+Delete a label from a bucket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.buckets.labels.delete({ bucketID: 'ea58d6b0cbd4a3ad', labelID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketID` | `string` | Yes | The bucket ID. |
+| `labelID` | `string` | Yes | The ID of the label to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## labels.list
+
+`buckets.labels.list`
+
+List all labels for a bucket.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.buckets.labels.list({ bucketID: 'ea58d6b0cbd4a3ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketID` | `string` | Yes | The ID of the bucket to retrieve labels for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labels` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`buckets.list`
+
+List buckets in the connected InfluxDB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.buckets.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | The offset for pagination. The number of records to skip. For more information about pagination parameters, see [Pagination](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/api/#tag/Pagination). |
+| `limit` | `number` | No | Limits the number of records returned. Default is `20`. |
+| `after` | `string` | No | A resource ID to seek from. Returns records created after the specified record; results don't include the specified record. Use `after` instead of the `offset` parameter. For more information about pagination parameters, see [Pagination](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/api/#tag/Pagination). |
+| `org` | `string` | No | An organization name. #### InfluxDB Cloud - Doesn't use the `org` parameter or `orgID` parameter. - Lists buckets for the organization associated with the authorization (API token). #### InfluxDB OSS - Lists buckets for the specified organization. |
+| `orgID` | `string` | No | An organization ID. #### InfluxDB Cloud - Doesn't use the `org` parameter or `orgID` parameter. - Lists buckets for the organization associated with the authorization (API token). #### InfluxDB OSS - Requires either the `org` parameter or `orgID` parameter. - Lists buckets for the specified organization. |
+| `name` | `string` | No | A bucket name. Only returns buckets with the specified name. |
+| `id` | `string` | No | A bucket ID. Only returns the bucket with the specified ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | URI pointers for additional paged results. |
+| `buckets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  self?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  links?: {
+    labels?: string | null,
+    members?: string | null,
+    org?: string | null,
+    owners?: string | null,
+    self?: string | null,
+    write?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: string | null,
+  orgID?: string | null,
+  rp?: string | null,
+  schemaType?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  retentionRules?: {
+    type?: string | null,
+    everySeconds?: number | null,
+    shardGroupDurationSeconds?: number | null
+  }[] | null,
+  labels?: {
+    id?: string | null,
+    orgID?: string | null,
+    name?: string | null,
+    properties?: Record<string, string> | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## measurements.create
+
+`buckets.measurements.create`
+
+Create a measurement schema for a bucket. Available on legacy InfluxDB Cloud (TSM).
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.buckets.measurements.create({
+	bucketID: 'ea58d6b0cbd4a3ad',
+	name: 'get-started',
+	columns: [{ name: 'get-started', type: 'timestamp' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | An organization name. Specifies the organization that owns the schema. |
+| `orgID` | `string` | No | An organization ID. Specifies the organization that owns the schema. |
+| `bucketID` | `string` | Yes | A bucket ID. Adds a schema for the specified bucket. |
+| `name` | `string` | Yes | The [measurement](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#measurement) name. |
+| `columns` | `object[]` | Yes | Ordered collection of column definitions. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  type: timestamp | tag | field,
+  dataType?: integer | float | boolean | string | unsigned
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | The ID of the organization. |
+| `bucketID` | `string \| null` | No | The ID of the bucket that the measurement schema is associated with. |
+| `name` | `string \| null` | No | — |
+| `columns` | `object[] \| null` | No | Ordered collection of column definitions. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  dataType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## measurements.get
+
+`buckets.measurements.get`
+
+Retrieve a measurement schema. Available on legacy InfluxDB Cloud (TSM).
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.buckets.measurements.get({ bucketID: 'ea58d6b0cbd4a3ad', measurementID: '09cfb87051cbe000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | Organization name. Specifies the organization that owns the schema. |
+| `orgID` | `string` | No | Organization ID. Specifies the organization that owns the schema. |
+| `bucketID` | `string` | Yes | A bucket ID. Retrieves schemas for the specified bucket. |
+| `measurementID` | `string` | Yes | The measurement schema ID. Specifies the measurement schema to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | The ID of the organization. |
+| `bucketID` | `string \| null` | No | The ID of the bucket that the measurement schema is associated with. |
+| `name` | `string \| null` | No | — |
+| `columns` | `object[] \| null` | No | Ordered collection of column definitions. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  dataType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## measurements.list
+
+`buckets.measurements.list`
+
+List measurement schemas of a bucket. Available on legacy InfluxDB Cloud (TSM).
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.buckets.measurements.list({ bucketID: 'ea58d6b0cbd4a3ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | An organization name. Specifies the organization that owns the schema. |
+| `orgID` | `string` | No | An organization ID. Specifies the organization that owns the schema. |
+| `name` | `string` | No | A measurement name. Only returns measurement schemas with the specified name. |
+| `bucketID` | `string` | Yes | A bucket ID. Lists measurement schemas for the specified bucket. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `measurementSchemas` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="measurementSchemas full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  bucketID?: string | null,
+  name?: string | null,
+  columns?: {
+    name?: string | null,
+    type?: string | null,
+    dataType?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## measurements.update
+
+`buckets.measurements.update`
+
+Update a measurement schema. Available on legacy InfluxDB Cloud (TSM).
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.buckets.measurements.update({
+	bucketID: 'ea58d6b0cbd4a3ad',
+	measurementID: '09cfb87051cbe000',
+	columns: [{ name: 'get-started', type: 'timestamp' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | An organization name. Specifies the organization that owns the schema. |
+| `orgID` | `string` | No | An organization ID. Specifies the organization that owns the schema. |
+| `bucketID` | `string` | Yes | A bucket ID. Specifies the bucket to retrieve schemas for. |
+| `measurementID` | `string` | Yes | A measurement schema ID. Retrieves the specified measurement schema. |
+| `columns` | `object[]` | Yes | An ordered collection of column definitions |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  type: timestamp | tag | field,
+  dataType?: integer | float | boolean | string | unsigned
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | The ID of the organization. |
+| `bucketID` | `string \| null` | No | The ID of the bucket that the measurement schema is associated with. |
+| `name` | `string \| null` | No | — |
+| `columns` | `object[] \| null` | No | Ordered collection of column definitions. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  dataType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.add
+
+`buckets.members.add`
+
+Add a member to a bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.buckets.members.add({ bucketID: 'ea58d6b0cbd4a3ad', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketID` | `string` | Yes | The ID of the bucket to retrieve users for. |
+| `id` | `string` | Yes | The ID of the user to add to the resource. |
+| `name` | `string` | No | The name of the user to add to the resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The user ID. |
+| `name` | `string \| null` | No | The user name. |
+| `status` | `string \| null` | No | The status of a user. An inactive user can't read or write resources. |
+| `links` | `object \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members.delete
+
+`buckets.members.delete`
+
+Remove a member from a bucket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.buckets.members.delete({ userID: '09cfb87051cbe000', bucketID: 'ea58d6b0cbd4a3ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | The ID of the user to remove. |
+| `bucketID` | `string` | Yes | The ID of the bucket to remove a user from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## members.list
+
+`buckets.members.list`
+
+List all users with member privileges for a bucket.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.buckets.members.list({ bucketID: 'ea58d6b0cbd4a3ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketID` | `string` | Yes | The ID of the bucket to retrieve users for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## owners.add
+
+`buckets.owners.add`
+
+Add an owner to a bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.buckets.owners.add({ bucketID: 'ea58d6b0cbd4a3ad', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketID` | `string` | Yes | The ID of the bucket to add an owner for. |
+| `id` | `string` | Yes | The ID of the user to add to the resource. |
+| `name` | `string` | No | The name of the user to add to the resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The user ID. |
+| `name` | `string \| null` | No | The user name. |
+| `status` | `string \| null` | No | The status of a user. An inactive user can't read or write resources. |
+| `links` | `object \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## owners.delete
+
+`buckets.owners.delete`
+
+Remove an owner from a bucket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.buckets.owners.delete({ userID: '09cfb87051cbe000', bucketID: 'ea58d6b0cbd4a3ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string` | Yes | The ID of the owner to remove. |
+| `bucketID` | `string` | Yes | The ID of the bucket to remove an owner from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## owners.list
+
+`buckets.owners.list`
+
+List all owners of a bucket.
+
+**Risk:** `read`
+
+```ts
+await corsair.influxdb.api.buckets.owners.list({ bucketID: 'ea58d6b0cbd4a3ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketID` | `string` | Yes | The ID of the bucket to retrieve owners for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`buckets.update`
+
+Update a bucket in the connected InfluxDB instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.buckets.update({ bucketID: 'ea58d6b0cbd4a3ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketID` | `string` | Yes | The bucket ID. |
+| `name` | `string` | No | The name of the bucket. |
+| `description` | `string` | No | A description of the bucket. |
+| `retentionRules` | `object[]` | No | Updates to rules to expire or retain data. No rules means no updates. |
+
+<AccordionGroup>
+<Accordion title="retentionRules full type">
+
+```text
+{
+  type?: expire,
+  everySeconds: number,
+  shardGroupDurationSeconds?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `orgID` | `string \| null` | No | — |
+| `rp` | `string \| null` | No | — |
+| `schemaType` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `retentionRules` | `object[] \| null` | No | Retention rules to expire or retain data. The InfluxDB `/api/v2` API uses `RetentionRules` to configure the [retention period](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#retention-period). #### InfluxDB Cloud - `retentionRules` is required. #### InfluxDB OSS - `retentionRules` isn't required. |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  labels?: string | null,
+  members?: string | null,
+  org?: string | null,
+  owners?: string | null,
+  self?: string | null,
+  write?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retentionRules full type">
+
+```text
+{
+  type?: string | null,
+  everySeconds?: number | null,
+  shardGroupDurationSeconds?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | null,
+  orgID?: string | null,
+  name?: string | null,
+  properties?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,631 @@
+---
+title: "Honeycomb API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Honeycomb API reference for Api Keys: 5 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create an API Key (POST /2/teams/&#123;teamSlug&#125;/api-keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.honeycomb.api.apiKeys.create({
+	teamSlug: 'platform-team',
+	data: {
+		type: 'api-keys',
+		attributes: { key_type: 'ingest', name: 'Backend Observability' },
+		relationships: {
+			environment: {
+				data: { id: 'hcxik_01jbr4k2m7n8p9q0r1s2t3v4wx', type: 'environments' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: api-keys,
+  attributes: {
+    key_type: ingest & ingest,
+    name: string,
+    description?: string,
+    disabled?: boolean,
+    permissions?: {
+      create_datasets?: boolean
+    }
+  } | {
+    key_type: configuration,
+    name: string,
+    description?: string,
+    disabled?: boolean,
+    permissions?: {
+      create_datasets?: boolean,
+      send_events?: boolean,
+      manage_markers?: boolean,
+      manage_triggers?: boolean,
+      manage_boards?: boolean,
+      run_queries?: boolean,
+      manage_columns?: boolean,
+      manage_slos?: boolean,
+      manage_recipients?: boolean,
+      manage_signals?: boolean,
+      manage_privateBoards?: boolean,
+      read_service_maps?: boolean,
+      visible_team_members?: boolean
+    }
+  } | {
+    key_type: management,
+    name: string,
+    description?: string,
+    disabled?: boolean,
+    scopes: string[]
+  },
+  relationships: {
+    environment: {
+      data: {
+        id: string,
+        type: environments
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: (
+    {
+      key_type?: string & string | null,
+      name?: string | null,
+      description?: string | null,
+      disabled?: boolean | null,
+      permissions?: {
+        create_datasets?: boolean | null
+      } | null,
+      timestamps?: {
+        created?: string | null,
+        updated?: string | null
+      } | null
+    } | {
+      key_type?: string | null,
+      name?: string | null,
+      description?: string | null,
+      disabled?: boolean | null,
+      permissions?: {
+        create_datasets?: boolean | null,
+        send_events?: boolean | null,
+        manage_markers?: boolean | null,
+        manage_triggers?: boolean | null,
+        manage_boards?: boolean | null,
+        run_queries?: boolean | null,
+        manage_columns?: boolean | null,
+        manage_slos?: boolean | null,
+        manage_recipients?: boolean | null,
+        manage_signals?: boolean | null,
+        manage_privateBoards?: boolean | null,
+        read_service_maps?: boolean | null,
+        visible_team_members?: boolean | null
+      } | null,
+      timestamps?: {
+        created?: string | null,
+        updated?: string | null
+      } | null
+    } | {
+      key_type?: string | null,
+      name?: string | null,
+      description?: string | null,
+      disabled?: boolean | null,
+      scopes?: string[] | null,
+      timestamps?: {
+        created?: string | null,
+        updated?: string | null
+      } | null
+    }
+  )& {
+    secret?: string | null
+  } | null,
+  relationships?: {
+    environment?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    creator?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null | null,
+    editor?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Delete an API Key (DELETE /2/teams/&#123;teamSlug&#125;/api-keys/&#123;ID&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeycomb.api.apiKeys.delete({ teamSlug: 'platform-team', ID: 'w8ZGxP6Dhw4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `ID` | `string` | Yes | A unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Honeycomb accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`apiKeys.get`
+
+Get an API Key (GET /2/teams/&#123;teamSlug&#125;/api-keys/&#123;ID&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.apiKeys.get({ teamSlug: 'platform-team', ID: 'hcalk_01jbr4k2m7n8p9q0r1s2t3v4wx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `ID` | `string` | Yes | A unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    key_type?: string & string | null,
+    name?: string | null,
+    description?: string | null,
+    disabled?: boolean | null,
+    permissions?: {
+      create_datasets?: boolean | null
+    } | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | {
+    key_type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    disabled?: boolean | null,
+    permissions?: {
+      create_datasets?: boolean | null,
+      send_events?: boolean | null,
+      manage_markers?: boolean | null,
+      manage_triggers?: boolean | null,
+      manage_boards?: boolean | null,
+      run_queries?: boolean | null,
+      manage_columns?: boolean | null,
+      manage_slos?: boolean | null,
+      manage_recipients?: boolean | null,
+      manage_signals?: boolean | null,
+      manage_privateBoards?: boolean | null,
+      read_service_maps?: boolean | null,
+      visible_team_members?: boolean | null
+    } | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | {
+    key_type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    disabled?: boolean | null,
+    scopes?: string[] | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    environment?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    creator?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null | null,
+    editor?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List all API Keys (GET /2/teams/&#123;teamSlug&#125;/api-keys).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.apiKeys.list({ teamSlug: 'platform-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `pageAfter` | `string` | No | The string value of the `next` attribute from a previous result page. The cursor value must be empty or omitted for the first request of a cursor-paginated query. |
+| `pageSize` | `number` | No | The number of entries to include per response. Maximum value is 100. |
+| `filter[type]` | `configuration \| ingest \| management` | No | Specifies the type of API key to return. This parameter accepts the following values: - `ingest`: Returns only ingest API keys. - `configuration`: Returns only configuration API keys. - `management`: Returns only Management API keys. The endpoint will default to fetching all API keys regardless of type if this filter is omitted. Environment-scoped Management API keys are only returned for teams that have them enabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Links to iterate through the pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    key_type?: string & string | null,
+    name?: string | null,
+    description?: string | null,
+    disabled?: boolean | null,
+    permissions?: {
+      create_datasets?: boolean | null
+    } | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | {
+    key_type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    disabled?: boolean | null,
+    permissions?: {
+      create_datasets?: boolean | null,
+      send_events?: boolean | null,
+      manage_markers?: boolean | null,
+      manage_triggers?: boolean | null,
+      manage_boards?: boolean | null,
+      run_queries?: boolean | null,
+      manage_columns?: boolean | null,
+      manage_slos?: boolean | null,
+      manage_recipients?: boolean | null,
+      manage_signals?: boolean | null,
+      manage_privateBoards?: boolean | null,
+      read_service_maps?: boolean | null,
+      visible_team_members?: boolean | null
+    } | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | {
+    key_type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    disabled?: boolean | null,
+    scopes?: string[] | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    environment?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    creator?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null | null,
+    editor?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apiKeys.update`
+
+Update an API Key (PATCH /2/teams/&#123;teamSlug&#125;/api-keys/&#123;ID&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.honeycomb.api.apiKeys.update({
+	teamSlug: 'platform-team',
+	ID: 'w8ZGxP6Dhw4',
+	data: {
+		id: 'hcxik_01jbr4k2m7n8p9q0r1s2t3v4wx',
+		type: 'api-keys',
+		attributes: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamSlug` | `string` | Yes | The slug of the Team |
+| `ID` | `string` | Yes | A unique identifier |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  type: api-keys,
+  attributes: {
+    name?: string,
+    description?: string,
+    disabled?: boolean
+  }
+} | {
+  id: string,
+  type: api-keys,
+  attributes: {
+    name?: string,
+    description?: string,
+    disabled?: boolean,
+    permissions?: {
+      create_datasets?: boolean,
+      send_events?: boolean,
+      manage_markers?: boolean,
+      manage_triggers?: boolean,
+      manage_boards?: boolean,
+      run_queries?: boolean,
+      manage_columns?: boolean,
+      manage_slos?: boolean,
+      manage_recipients?: boolean,
+      manage_privateBoards?: boolean,
+      read_service_maps?: boolean,
+      visible_team_members?: boolean
+    }
+  }
+} | {
+  id: string,
+  type: api-keys,
+  attributes: {
+    name?: string,
+    description?: string,
+    disabled?: boolean,
+    scopes?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    key_type?: string & string | null,
+    name?: string | null,
+    description?: string | null,
+    disabled?: boolean | null,
+    permissions?: {
+      create_datasets?: boolean | null
+    } | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | {
+    key_type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    disabled?: boolean | null,
+    permissions?: {
+      create_datasets?: boolean | null,
+      send_events?: boolean | null,
+      manage_markers?: boolean | null,
+      manage_triggers?: boolean | null,
+      manage_boards?: boolean | null,
+      run_queries?: boolean | null,
+      manage_columns?: boolean | null,
+      manage_slos?: boolean | null,
+      manage_recipients?: boolean | null,
+      manage_signals?: boolean | null,
+      manage_privateBoards?: boolean | null,
+      read_service_maps?: boolean | null,
+      visible_team_members?: boolean | null
+    } | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | {
+    key_type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    disabled?: boolean | null,
+    scopes?: string[] | null,
+    timestamps?: {
+      created?: string | null,
+      updated?: string | null
+    } | null
+  } | null,
+  relationships?: {
+    environment?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    creator?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null | null,
+    editor?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

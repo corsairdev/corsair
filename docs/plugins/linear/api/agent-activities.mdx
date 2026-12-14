@@ -1,0 +1,415 @@
+---
+title: "Linear API: Agent Activities"
+sidebarTitle: "Agent Activities"
+description: "Linear API reference for Agent Activities: 3 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agentActivities.create`
+
+Publishes an activity to your agent’s session and updates its lifecycle. Thoughts and actions report ongoing work; a response completes the turn unless it has the continue signal, an elicitation waits for user input, and an error records a failed turn.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.agentActivities.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The agent activity object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  agentSessionId: string,
+  content: {
+  } | any[] | string | number | boolean,
+  contextualMetadata?: any | null,
+  ephemeral?: boolean | null,
+  id?: string | null,
+  signal?: auth | continue | select | stop | null,
+  signalMetadata?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentActivity` | `object \| null` | No | The agent activity that was created or updated. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="agentActivity full type">
+
+```text
+{
+  agentSession?: {
+    id?: string | null
+  } | null,
+  archivedAt?: string | null,
+  content?: {
+    action?: string | null,
+    parameter?: string | null,
+    result?: string | null,
+    type?: string | null
+  } | {
+    body?: string | null,
+    type?: string | null
+  } | {
+    body?: string | null,
+    reasonCode?: string | null,
+    type?: string | null
+  } | {
+    body?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    body?: string | null,
+    type?: string | null
+  } | {
+    body?: string | null,
+    type?: string | null
+  } | null,
+  createdAt?: string | null,
+  ephemeral?: boolean | null,
+  id?: string | null,
+  promptAuthor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  signal?: string | null,
+  signalMetadata?: any | null,
+  sourceComment?: {
+    id?: string | null
+  } | null,
+  sourceMetadata?: any | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agentActivities.get`
+
+Retrieves an unarchived agent activity by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.agentActivities.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the agent activity to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentSession` | `object \| null` | No | The agent session this activity belongs to. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `content` | `object \| null` | No | The message or action recorded by this activity. This is a GraphQL union: request __typename and use inline fragments to select the fields for each content type. Thought, response, prompt, error, and elicitation content have a body; action content describes the action, its parameter, and any reported result. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `ephemeral` | `boolean \| null` | No | Whether this progress activity should stop being displayed after the next agent activity arrives. Use this for temporary thoughts or actions, such as a current search step. It does not mean the activity is deleted from the API. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `promptAuthor` | `object \| null` | No | The user who sent this prompt, including stop requests. Null for other activity types or if the user is not accessible. |
+| `signal` | `string \| null` | No | How Linear or the agent should handle this activity beyond its content type. continue keeps a response from ending the turn; auth and select turn an elicitation into an authentication or selection request; stop appears on user prompts that request cancellation. Null means normal handling for the content type. |
+| `signalMetadata` | `any \| null` | No | JSON-encoded details for the activity’s signal. auth metadata contains the authentication URL and may identify a provider and user. select metadata contains the available options; Linear may add display labels for recognized URLs. Null means no signal metadata was recorded. |
+| `sourceComment` | `object \| null` | No | The source comment this activity is linked to. Null if the activity was not triggered by a comment. |
+| `sourceMetadata` | `any \| null` | No | JSON object attributing the activity to the integration, application, or automation that created it. Available properties depend on the source type. Null means no external source was recorded; user identifies the activity's author separately. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `user` | `object \| null` | No | The author: the app user for agent output, or the person who sent a prompt. |
+
+<AccordionGroup>
+<Accordion title="agentSession full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  action?: string | null,
+  parameter?: string | null,
+  result?: string | null,
+  type?: string | null
+} | {
+  body?: string | null,
+  type?: string | null
+} | {
+  body?: string | null,
+  reasonCode?: string | null,
+  type?: string | null
+} | {
+  body?: string | null,
+  title?: string | null,
+  type?: string | null
+} | {
+  body?: string | null,
+  type?: string | null
+} | {
+  body?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promptAuthor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceComment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentActivities.list`
+
+Accessible agent activities, with filters and cursor-based pagination. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.agentActivities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned agent activities. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  agentSessionId?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  sourceComment?: Record<string, any> | null,
+  type?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  agentSession?: {
+    id?: string | null
+  } | null,
+  archivedAt?: string | null,
+  content?: {
+    action?: string | null,
+    parameter?: string | null,
+    result?: string | null,
+    type?: string | null
+  } | {
+    body?: string | null,
+    type?: string | null
+  } | {
+    body?: string | null,
+    reasonCode?: string | null,
+    type?: string | null
+  } | {
+    body?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    body?: string | null,
+    type?: string | null
+  } | {
+    body?: string | null,
+    type?: string | null
+  } | null,
+  createdAt?: string | null,
+  ephemeral?: boolean | null,
+  id?: string | null,
+  promptAuthor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  signal?: string | null,
+  signalMetadata?: any | null,
+  sourceComment?: {
+    id?: string | null
+  } | null,
+  sourceMetadata?: any | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

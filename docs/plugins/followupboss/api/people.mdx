@@ -1,0 +1,844 @@
+---
+title: "Follow Up Boss API: People"
+sidebarTitle: "People"
+description: "Follow Up Boss API reference for People: 9 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkDuplicate
+
+`people.checkDuplicate`
+
+Check whether a person with this email address or phone number already exists, and who they are assigned to, before creating a new lead
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.people.checkDuplicate({ email: 'jordan@acme-logistics.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean` | Yes | — |
+| `matchedBy` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+
+
+
+---
+
+## claim
+
+`people.claim`
+
+Claim an unclaimed lead so it becomes the user's contact
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.people.claim({ personId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `number` | Yes | The unclaimed person to claim. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `stage` | `string \| null` | No | — |
+| `stageUpdated` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `lastActivity` | `string \| null` | No | — |
+| `lastCommunication` | `string \| null` | No | — |
+| `contacted` | `boolean \| number \| null` | No | — |
+| `price` | `number \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `timeframeId` | `number \| null` | No | — |
+| `background` | `string \| null` | No | — |
+| `picture` | `string \| object \| null` | No | — |
+| `assignedUserId` | `number \| null` | No | — |
+| `assignedPondId` | `number \| null` | No | — |
+| `assignedLenderId` | `number \| null` | No | — |
+| `assignedPartnerId` | `number \| null` | No | — |
+| `assignedToList` | `string[] \| null` | No | — |
+| `customFields` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  type?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="picture full type">
+
+```text
+string | {
+  small?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`people.create`
+
+Create a person, optionally merging into an existing duplicate instead of creating a new lead
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.people.create({ firstName: 'Jordan', lastName: 'Rivera', emails: [{ value: 'jordan@acme-logistics.com', type: 'home' }], tags: ['Zillow'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `stage` | `string` | No | — |
+| `source` | `string` | No | — |
+| `sourceUrl` | `string` | No | — |
+| `contacted` | `boolean` | No | — |
+| `price` | `number` | No | — |
+| `assignedTo` | `string` | No | — |
+| `assignedUserId` | `number` | No | — |
+| `assignedPondId` | `number` | No | — |
+| `assignedLenderName` | `string` | No | — |
+| `assignedLenderId` | `number` | No | — |
+| `background` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `timeframeId` | `number` | No | Buying timeframe ID from timeframes.list. |
+| `collaborators` | `number[]` | No | User IDs to set as collaborators on the person. |
+| `createdAt` | `string` | No | Backdates the creation time, for importing historical leads. |
+| `customFields` | `Record<string, any>` | No | — |
+| `emails` | `object[]` | No | — |
+| `phones` | `object[]` | No | — |
+| `addresses` | `object[]` | No | — |
+| `deduplicate` | `boolean` | No | When true, the lead is merged into an existing duplicate instead of creating a new person. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  type?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `stage` | `string \| null` | No | — |
+| `stageUpdated` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `lastActivity` | `string \| null` | No | — |
+| `lastCommunication` | `string \| null` | No | — |
+| `contacted` | `boolean \| number \| null` | No | — |
+| `price` | `number \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `timeframeId` | `number \| null` | No | — |
+| `background` | `string \| null` | No | — |
+| `picture` | `string \| object \| null` | No | — |
+| `assignedUserId` | `number \| null` | No | — |
+| `assignedPondId` | `number \| null` | No | — |
+| `assignedLenderId` | `number \| null` | No | — |
+| `assignedPartnerId` | `number \| null` | No | — |
+| `assignedToList` | `string[] \| null` | No | — |
+| `customFields` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  type?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="picture full type">
+
+```text
+string | {
+  small?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`people.delete`
+
+Permanently delete a person from the account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.people.delete({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The person ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`people.get`
+
+Get one person by ID with their contact details, stage, source, tags and timeframes
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.people.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The person ID. |
+| `fields` | `string` | No | Comma-separated fields to return, or `allFields`; custom fields are only returned when requested here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `stage` | `string \| null` | No | — |
+| `stageUpdated` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `lastActivity` | `string \| null` | No | — |
+| `lastCommunication` | `string \| null` | No | — |
+| `contacted` | `boolean \| number \| null` | No | — |
+| `price` | `number \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `timeframeId` | `number \| null` | No | — |
+| `background` | `string \| null` | No | — |
+| `picture` | `string \| object \| null` | No | — |
+| `assignedUserId` | `number \| null` | No | — |
+| `assignedPondId` | `number \| null` | No | — |
+| `assignedLenderId` | `number \| null` | No | — |
+| `assignedPartnerId` | `number \| null` | No | — |
+| `assignedToList` | `string[] \| null` | No | — |
+| `customFields` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  type?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="picture full type">
+
+```text
+string | {
+  small?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ignoreUnclaimed
+
+`people.ignoreUnclaimed`
+
+Ignore an unclaimed lead so it is no longer offered to the user; the lead answers 204 and is not deleted
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.people.ignoreUnclaimed({ personId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `number` | Yes | The unclaimed person to ignore. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `personId` | `number` | Yes | — |
+
+
+
+---
+
+## list
+
+`people.list`
+
+List people with filters such as name, email, phone, stage, source, tags or assignment, sorted and paged
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.people.list({ limit: 10, stage: 'Lead' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `id` | `number[]` | No | Only these people; sent as the comma-separated `id` filter. |
+| `sort` | `string` | No | Sort order, e.g. `id`, `created`, `updated`, `name`, `stage` or `lastActivity`, optionally prefixed with `-` for descending. |
+| `fields` | `string` | No | Comma separated list of fields to return, or `allFields`. |
+| `lastActivityAfter` | `string \| null` | No | — |
+| `lastActivityBefore` | `string \| null` | No | — |
+| `name` | `string` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `stage` | `string` | No | Stage name to filter by, e.g. `Lead` or `Trash`. |
+| `source` | `string` | No | — |
+| `assignedTo` | `string` | No | — |
+| `assignedUserId` | `number` | No | — |
+| `assignedPondId` | `number` | No | — |
+| `assignedLenderName` | `string` | No | — |
+| `assignedLenderId` | `number` | No | — |
+| `contacted` | `boolean` | No | — |
+| `priceAbove` | `number` | No | — |
+| `priceBelow` | `number` | No | — |
+| `smartListId` | `number` | No | — |
+| `includeTrash` | `boolean` | No | — |
+| `includeUnclaimed` | `boolean` | No | — |
+| `tags` | `string[]` | No | Tags to match; sent as the comma-separated `tags` filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  id?: number | null,
+  created?: string | null,
+  updated?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  stage?: string | null,
+  stageUpdated?: string | null,
+  source?: string | null,
+  sourceUrl?: string | null,
+  lastActivity?: string | null,
+  lastCommunication?: string | null,
+  contacted?: boolean | number | null,
+  price?: number | null,
+  emails?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  phones?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  addresses?: {
+    type?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  timeframeId?: number | null,
+  background?: string | null,
+  picture?: string | {
+    small?: string | null
+  } | null,
+  assignedUserId?: number | null,
+  assignedPondId?: number | null,
+  assignedLenderId?: number | null,
+  assignedPartnerId?: number | null,
+  assignedToList?: string[] | null,
+  customFields?: Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unclaimed
+
+`people.unclaimed`
+
+List the unclaimed leads currently offered to the user
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.people.unclaimed({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  id?: number | null,
+  created?: string | null,
+  updated?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  stage?: string | null,
+  stageUpdated?: string | null,
+  source?: string | null,
+  sourceUrl?: string | null,
+  lastActivity?: string | null,
+  lastCommunication?: string | null,
+  contacted?: boolean | number | null,
+  price?: number | null,
+  emails?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  phones?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  addresses?: {
+    type?: string | null,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  timeframeId?: number | null,
+  background?: string | null,
+  picture?: string | {
+    small?: string | null
+  } | null,
+  assignedUserId?: number | null,
+  assignedPondId?: number | null,
+  assignedLenderId?: number | null,
+  assignedPartnerId?: number | null,
+  assignedToList?: string[] | null,
+  customFields?: Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`people.update`
+
+Update one person's contact details, stage, price, assignment, tags, timeframes or custom fields
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.people.update({ id: 123, stage: 'Working', mergeTags: true, tags: ['Hot'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The person ID. |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `stage` | `string` | No | — |
+| `source` | `string` | No | — |
+| `contacted` | `boolean` | No | — |
+| `price` | `number` | No | — |
+| `assignedTo` | `string` | No | — |
+| `assignedUserId` | `number` | No | — |
+| `assignedPondId` | `number` | No | — |
+| `assignedLenderName` | `string` | No | — |
+| `assignedLenderId` | `number` | No | — |
+| `background` | `string` | No | — |
+| `emails` | `object[]` | No | — |
+| `phones` | `object[]` | No | Replaces all existing phone numbers, including relationship numbers. Include every number to keep. |
+| `addresses` | `object[]` | No | — |
+| `tags` | `string[]` | No | Replaces the existing tags unless mergeTags is true. |
+| `timeframeId` | `number` | No | Buying timeframe ID from timeframes.list. |
+| `customFields` | `Record<string, any>` | No | — |
+| `mergeTags` | `boolean` | No | When true, sent tags are merged into the existing tags instead of replacing them. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  type?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `stage` | `string \| null` | No | — |
+| `stageUpdated` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `lastActivity` | `string \| null` | No | — |
+| `lastCommunication` | `string \| null` | No | — |
+| `contacted` | `boolean \| number \| null` | No | — |
+| `price` | `number \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phones` | `object[] \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `timeframeId` | `number \| null` | No | — |
+| `background` | `string \| null` | No | — |
+| `picture` | `string \| object \| null` | No | — |
+| `assignedUserId` | `number \| null` | No | — |
+| `assignedPondId` | `number \| null` | No | — |
+| `assignedLenderId` | `number \| null` | No | — |
+| `assignedPartnerId` | `number \| null` | No | — |
+| `assignedToList` | `string[] \| null` | No | — |
+| `customFields` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  value?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="addresses full type">
+
+```text
+{
+  type?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="picture full type">
+
+```text
+string | {
+  small?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

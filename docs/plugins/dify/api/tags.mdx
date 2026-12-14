@@ -1,0 +1,250 @@
+---
+title: "Dify API: Tags"
+sidebarTitle: "Tags"
+description: "Dify API reference for Tags: 7 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bind
+
+`tags.bind`
+
+Bind one or more tags to a knowledge base. A knowledge base can have multiple tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.tags.bind({
+	tag_ids: ['e5f6a7b8-c9d0-4e1f-a2b3-c4d5e6f7a8b9'],
+	target_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_ids` | `string[]` | Yes | IDs of the tags to bind. See [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). Unknown tag IDs are silently ignored. |
+| `target_id` | `string` | Yes | Knowledge base to bind the tags to. See [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dify accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`tags.create`
+
+Create a tag for organizing knowledge bases.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.tags.create({ name: 'Customer support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Tag name. Must be unique within the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `binding_count` | `string \| null \| null` | No | Number of knowledge bases bound to this tag. |
+| `id` | `string \| null` | No | Tag identifier. |
+| `name` | `string \| null` | No | Tag display name. |
+| `type` | `string \| null` | No | Tag type. Always `knowledge` for knowledge base tags. |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Permanently delete a knowledge base tag. Does not delete the knowledge bases that were tagged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.tags.delete({ tag_id: 'e5f6a7b8-c9d0-4e1f-a2b3-c4d5e6f7a8b9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | ID of the tag to delete. See [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dify accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+Returns all knowledge base tags in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.tags.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  binding_count?: string | null | null,
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForKnowledgeBase
+
+`tags.listForKnowledgeBase`
+
+Returns the tags bound to a knowledge base.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.tags.listForKnowledgeBase({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of tags bound to this knowledge base. |
+| `total` | `number \| null` | No | Total number of tags bound to this knowledge base. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unbind
+
+`tags.unbind`
+
+Remove one or more tags from a knowledge base.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.tags.unbind({ tag_id: 'e5f6a7b8-c9d0-4e1f-a2b3-c4d5e6f7a8b9', target_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | No | Legacy single-tag form. Normalized into `tag_ids` server-side. Use `tag_ids` for new integrations. |
+| `tag_ids` | `string[]` | No | Tag IDs to unbind. Required unless the legacy `tag_id` is provided. See [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). |
+| `target_id` | `string` | Yes | Knowledge base to unbind the tags from. See [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dify accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Rename a knowledge base tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.tags.update({ tag_id: 'e5f6a7b8-c9d0-4e1f-a2b3-c4d5e6f7a8b9', name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | New name for the tag. Must be unique within the workspace. |
+| `tag_id` | `string` | Yes | ID of the tag to rename. See [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `binding_count` | `string \| null \| null` | No | Number of knowledge bases bound to this tag. |
+| `id` | `string \| null` | No | Tag identifier. |
+| `name` | `string \| null` | No | Tag display name. |
+| `type` | `string \| null` | No | Tag type. Always `knowledge` for knowledge base tags. |
+
+
+
+---
+

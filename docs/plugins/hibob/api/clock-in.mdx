@@ -1,0 +1,46 @@
+---
+title: "HiBob API: Clock In"
+sidebarTitle: "Clock In"
+description: "HiBob API reference for Clock In: 1 `hibob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clockIn.create`
+
+Create a new attendance entry by clocking in the employee identified by the path. Returns the created entry ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.clockIn.create({ employeeId: '1001', clockInTime: '2025-01-06T09:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | The employee ID to clock in (e.g. from kiosk or badge identification) |
+| `clockInTime` | `string` | Yes | Clock-in as a **timestamp** (date + time) in date-time format (e.g. ISO 8601). The **date part** of the timestamp must be the current date; past or future dates cause the request to fail. |
+| `entryType` | `work \| break` | No | Entry type; defaults to work |
+| `projectId` | `number` | No | Optional project ID for project tracking. Use the &lt;a href="#operation/post_attendance-projects-search"&gt;Search projects&lt;/a&gt; endpoint to get available project IDs. |
+| `taskId` | `number` | No | Optional task ID for task tracking. Use the &lt;a href="#operation/post_attendance-project-tasks-search"&gt;Search tasks&lt;/a&gt; endpoint to get available task IDs. |
+| `comment` | `string` | No | Optional free-text comment for the entry (max 300 characters) |
+| `reasonCode` | `string` | No | Optional reason code for the entry. Must be a valid string ID from the company's "Time Log Entry Reason" list (timeLogEntryReason). Use the &lt;a href="https://apidocs.hibob.com/reference/get_company-named-lists-listname" target="_blank"&gt;company lists metadata endpoint&lt;/a&gt; with list name timeLogEntryReason to retrieve valid reason IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The attendance entry ID (created or updated) |
+
+
+
+---
+

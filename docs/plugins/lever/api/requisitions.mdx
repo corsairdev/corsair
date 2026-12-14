@@ -1,0 +1,418 @@
+---
+title: "Lever API: Requisitions"
+sidebarTitle: "Requisitions"
+description: "Lever API reference for Requisitions: 5 `lever.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lever API reference](/plugins/lever/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`requisitions.create`
+
+Create a requisition
+
+**Risk:** `write`
+
+```ts
+await corsair.lever.api.requisitions.create({ requisitionCode: 'ENG-9', name: 'Junior Software Engineer, Platform', headcountTotal: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requisitionCode` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `headcountTotal` | `number \| unlimited` | Yes | — |
+| `backfill` | `boolean` | No | — |
+| `compensationBand` | `object` | No | — |
+| `createdAt` | `number` | No | — |
+| `customFields` | `object` | No | — |
+| `employmentStatus` | `string` | No | — |
+| `hiringManager` | `string` | No | — |
+| `internalNotes` | `string` | No | — |
+| `location` | `string` | No | — |
+| `owner` | `string` | No | — |
+| `status` | `draft \| open \| closed \| onHold` | No | — |
+| `team` | `string` | No | — |
+| `department` | `string` | No | — |
+| `postingIds` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="compensationBand full type">
+
+```text
+{
+  currency?: string,
+  interval?: string,
+  min?: number,
+  max?: number
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  requisitionCode?: string | null,
+  name?: string | null,
+  backfill?: boolean | null,
+  confidentiality?: string | null,
+  createdAt?: number | string | null,
+  creator?: string | {
+  } | null,
+  headcountHired?: number | null,
+  headcountTotal?: number | string | null,
+  status?: string | null,
+  hiringManager?: string | {
+  } | null,
+  owner?: string | {
+  } | null,
+  compensationBand?: {
+  } | null,
+  employmentStatus?: string | null,
+  location?: string | null,
+  internalNotes?: string | null,
+  postings?: (string | {
+  })[] | null,
+  department?: string | null,
+  team?: string | null,
+  offerIds?: string[] | null,
+  approval?: {
+  } | null,
+  customFields?: {
+  } | null,
+  timeToFillStartAt?: number | string | null,
+  timeToFillEndAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`requisitions.delete`
+
+Delete a requisition
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lever.api.requisitions.delete({ requisitionId: '52881d44-4f95-4fcb-bf28-2b344ea58889' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requisitionId` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`requisitions.list`
+
+List requisitions
+
+**Risk:** `read`
+
+```ts
+await corsair.lever.api.requisitions.list({ status: 'open' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `string` | No | The `next` token returned by the previous page |
+| `created_at_start` | `number` | No | — |
+| `created_at_end` | `number` | No | — |
+| `requisition_code` | `string` | No | — |
+| `status` | `string` | No | — |
+| `confidentiality` | `confidential \| non-confidential \| all` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `hasNext` | `boolean` | No | — |
+| `next` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  requisitionCode?: string | null,
+  name?: string | null,
+  backfill?: boolean | null,
+  confidentiality?: string | null,
+  createdAt?: number | string | null,
+  creator?: string | {
+  } | null,
+  headcountHired?: number | null,
+  headcountTotal?: number | string | null,
+  status?: string | null,
+  hiringManager?: string | {
+  } | null,
+  owner?: string | {
+  } | null,
+  compensationBand?: {
+  } | null,
+  employmentStatus?: string | null,
+  location?: string | null,
+  internalNotes?: string | null,
+  postings?: (string | {
+  })[] | null,
+  department?: string | null,
+  team?: string | null,
+  offerIds?: string[] | null,
+  approval?: {
+  } | null,
+  customFields?: {
+  } | null,
+  timeToFillStartAt?: number | string | null,
+  timeToFillEndAt?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`requisitions.retrieve`
+
+Retrieve a single requisition by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.lever.api.requisitions.retrieve({ requisitionId: '52881d44-4f95-4fcb-bf28-2b344ea58889' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requisitionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  requisitionCode?: string | null,
+  name?: string | null,
+  backfill?: boolean | null,
+  confidentiality?: string | null,
+  createdAt?: number | string | null,
+  creator?: string | {
+  } | null,
+  headcountHired?: number | null,
+  headcountTotal?: number | string | null,
+  status?: string | null,
+  hiringManager?: string | {
+  } | null,
+  owner?: string | {
+  } | null,
+  compensationBand?: {
+  } | null,
+  employmentStatus?: string | null,
+  location?: string | null,
+  internalNotes?: string | null,
+  postings?: (string | {
+  })[] | null,
+  department?: string | null,
+  team?: string | null,
+  offerIds?: string[] | null,
+  approval?: {
+  } | null,
+  customFields?: {
+  } | null,
+  timeToFillStartAt?: number | string | null,
+  timeToFillEndAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`requisitions.update`
+
+Update a requisition
+
+**Risk:** `write`
+
+```ts
+await corsair.lever.api.requisitions.update({
+	requisitionId: '52881d44-4f95-4fcb-bf28-2b344ea58889',
+	requisitionCode: 'ENG-9',
+	name: 'Junior Software Engineer, Platform',
+	headcountTotal: 10,
+	internalNotes: 'Filled in Q3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requisitionCode` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `headcountTotal` | `number \| unlimited` | Yes | — |
+| `backfill` | `boolean` | No | — |
+| `compensationBand` | `object` | No | — |
+| `createdAt` | `number` | No | — |
+| `customFields` | `object` | No | — |
+| `employmentStatus` | `string` | No | — |
+| `hiringManager` | `string` | No | — |
+| `internalNotes` | `string` | No | — |
+| `location` | `string` | No | — |
+| `owner` | `string` | No | — |
+| `status` | `draft \| open \| closed \| onHold` | No | — |
+| `team` | `string` | No | — |
+| `department` | `string` | No | — |
+| `postingIds` | `string[]` | No | — |
+| `requisitionId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="compensationBand full type">
+
+```text
+{
+  currency?: string,
+  interval?: string,
+  min?: number,
+  max?: number
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  requisitionCode?: string | null,
+  name?: string | null,
+  backfill?: boolean | null,
+  confidentiality?: string | null,
+  createdAt?: number | string | null,
+  creator?: string | {
+  } | null,
+  headcountHired?: number | null,
+  headcountTotal?: number | string | null,
+  status?: string | null,
+  hiringManager?: string | {
+  } | null,
+  owner?: string | {
+  } | null,
+  compensationBand?: {
+  } | null,
+  employmentStatus?: string | null,
+  location?: string | null,
+  internalNotes?: string | null,
+  postings?: (string | {
+  })[] | null,
+  department?: string | null,
+  team?: string | null,
+  offerIds?: string[] | null,
+  approval?: {
+  } | null,
+  customFields?: {
+  } | null,
+  timeToFillStartAt?: number | string | null,
+  timeToFillEndAt?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

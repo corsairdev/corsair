@@ -1,0 +1,1138 @@
+---
+title: "Neo4j API: Organizations"
+sidebarTitle: "Organizations"
+description: "Neo4j API reference for Organizations: 19 `neo4j.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Neo4j API reference](/plugins/neo4j/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## billing.getLedger
+
+`organizations.billing.getLedger`
+
+Returns credit ledger rows for a given organization and time range. The `start` and `end` parameters are required and must be RFC3339 timestamps (e.g., `2024-01-02T00:00:00Z`). Rate limit: 10 requests per organization per 24 hours. Data freshness: Ledger data is refreshed once daily and may lag up to 48 hours behind real-time changes. Neo4j allows 10 calls a day per organization to the billing routes, so a 429 here is not retried. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.billing.getLedger({ start: '2026-11-01', end: '2026-11-30', organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `page_token` | `string` | No | — |
+| `page_limit` | `string` | No | — |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance_date?: string | null,
+  billing_account_id?: string | null,
+  initial_credit_quantity?: number | null,
+  organization_id?: string | null,
+  remaining_credit_quantity?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## billing.getUsage
+
+`organizations.billing.getUsage`
+
+Returns usage rows for a given organization and time range. The `start` and `end` parameters are required and must be RFC3339 timestamps (e.g., `2024-01-02T00:00:00Z`). Rate limit: 10 requests per organization per 24 hours. Data freshness: Usage data is refreshed once daily and may lag up to 48 hours behind real-time changes. Neo4j allows 10 calls a day per organization to the billing routes, so a 429 here is not retried. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.billing.getUsage({ start: '2026-11-01', end: '2026-11-30', organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `page_token` | `string` | No | — |
+| `page_limit` | `string` | No | — |
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  base_sku?: string | null,
+  billable_size?: number | null,
+  billable_size_unit?: string | null,
+  billing_account_id?: string | null,
+  billing_account_type?: string | null,
+  charge_period_end?: string | null,
+  charge_period_start?: string | null,
+  cloud_service_provider?: string | null,
+  consumed_quantity?: number | null,
+  consumed_unit?: string | null,
+  invoice_issuer_name?: string | null,
+  list_cost?: number | null,
+  list_unit_price?: number | null,
+  organization_id?: string | null,
+  payment_method?: string | null,
+  pricing_currency?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  region_id?: string | null,
+  resource_id?: string | null,
+  resource_name?: string | null,
+  resource_type?: string | null,
+  service_name?: string | null,
+  tier?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`organizations.get`
+
+Get an organization by its ID. Returns information about an Aura Organization. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Holds details about an Aura Organization |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## graphAnalyticsSessions.list
+
+`organizations.graphAnalyticsSessions.list`
+
+Lists sessions visible to either an organization owner or admin, optionally filtered by instance, database, owner, and creation date, with pagination. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.graphAnalyticsSessions.list({
+	list_only_owned: 'true',
+	include_deleted: 'false',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+	page: '1',
+	page_size: '50',
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_only_owned` | `string` | Yes | — |
+| `include_deleted` | `string` | Yes | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `page` | `string` | Yes | — |
+| `page_size` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cloud_provider?: string | null | null,
+  created_at?: string | null,
+  created_by?: {
+    console_user_id?: string | null,
+    database_username?: string | null,
+    database_uuid?: string | null,
+    type?: string | null
+  } | null,
+  database_id?: string | null | null,
+  expiry_date?: string | null,
+  host?: string | null,
+  id?: string | null,
+  instance_id?: string | null,
+  memory?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  region?: string | null | null,
+  status?: string | null,
+  ttl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invites.create
+
+`organizations.invites.create`
+
+Creates an Aura Organization invite. Requires the caller to be an organization admin. (v2beta1) Needs approval: Emails an invitation that gives a person a role in the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.organizations.invites.create({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	email: 'morpheus@nebuchadnezzar.net',
+	roles: ['organization-member'],
+	project_invites: [{
+		project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
+		project_roles: ['namespace-viewer'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `email` | `string` | Yes | The e-mail the invite will be sent to |
+| `project_invites` | `object[]` | Yes | Project roles to be assigned to the invitee |
+| `roles` | `(organization-owner \| organization-admin \| organization-member)[]` | Yes | The organization roles the invitee wil be assigned |
+
+<AccordionGroup>
+<Accordion title="project_invites full type">
+
+```text
+{
+  project_id: string,
+  project_roles: (namespace-viewer | namespace-member | namespace-admin | namespace-metrics-integration-reader)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Holds details about an invite to an Aura Organization |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  invited_by?: string | null,
+  organization_id?: string | null,
+  organization_roles?: string[] | null,
+  project_invites?: {
+    project_id?: string | null,
+    project_roles?: string[] | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invites.delete
+
+`organizations.invites.delete`
+
+Deletes an Aura Organization invite. Requires the caller to be an organization admin. (v2beta1) Needs approval: Withdraws the invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.organizations.invites.delete({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', invite_id: '3f2a8c1e-6b4d-4e9a-9c7f-1d2e3b4a5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `invite_id` | `string` | Yes | The ID of the Organization Invite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## invites.list
+
+`organizations.invites.list`
+
+Returns a list of pending and historical invites for an Aura Organization. Requires the caller to be an organization admin. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.invites.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  expires_at?: string | null,
+  id?: string | null,
+  invited_by?: string | null,
+  organization_id?: string | null,
+  organization_roles?: string[] | null,
+  project_invites?: {
+    project_id?: string | null,
+    project_roles?: string[] | null
+  }[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ipFilters.create
+
+`organizations.ipFilters.create`
+
+Creates a new IP filter for the organization. Create a new IP filter. (v2beta1) Needs approval: Changes which IP addresses can reach the organization's instances.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.organizations.ipFilters.create({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	name: 'Office network',
+	allow_list: [{ address: '192.168.1.0', prefix_len: 24, description: 'Office network' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `name` | `string` | Yes | The name of the IP filter. |
+| `description` | `string` | No | A description of the IP filter. |
+| `allow_list` | `object[]` | Yes | A list of CIDR that are allowed by the filter |
+| `filtered_entities` | `object` | No | The instances and projects the filter applies to. |
+| `filtering_disabled` | `boolean` | No | Turns the filter off without deleting it. |
+
+<AccordionGroup>
+<Accordion title="allow_list full type">
+
+```text
+{
+  address: string,
+  description?: string,
+  prefix_len: number
+}[]
+```
+</Accordion>
+
+<Accordion title="filtered_entities full type">
+
+```text
+{
+  instances?: string[],
+  projects?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_list` | `object[] \| null` | No | A list of CIDR that are allowed by the filter |
+| `description` | `string \| null` | No | The name of the project |
+| `filtered_entities` | `object \| null` | No | The entities that are currently filtered by this IP filter rule |
+| `filtering_disabled` | `boolean \| null` | No | Indicates if the IP filter is disabled |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the IP filter |
+| `organization_id` | `string \| null` | No | The id of the organization that owns the IP filter |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allow_list full type">
+
+```text
+{
+  address?: string | null,
+  description?: string | null,
+  prefix_len?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filtered_entities full type">
+
+```text
+{
+  instances?: string[] | null,
+  organizations?: string[] | null,
+  projects?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ipFilters.delete
+
+`organizations.ipFilters.delete`
+
+Deletes an existing IP filter. (v2beta1) Needs approval: Removes the IP filter: instances it covered accept connections from more addresses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.organizations.ipFilters.delete({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', ip_filter_id: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `ip_filter_id` | `string` | Yes | The ID of the IP Filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## ipFilters.get
+
+`organizations.ipFilters.get`
+
+Returns a specific IP filter by its ID. For an IP filter's status on individual instances see the `/organizations/{organizationId}/projects/{projectId}/instances/{instanceId}ip-filters` endpoint. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.ipFilters.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', ip_filter_id: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `ip_filter_id` | `string` | Yes | The ID of the IP Filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_list` | `object[] \| null` | No | A list of CIDR that are allowed by the filter |
+| `description` | `string \| null` | No | The name of the project |
+| `filtered_entities` | `object \| null` | No | The entities that are currently filtered by this IP filter rule |
+| `filtering_disabled` | `boolean \| null` | No | Indicates if the IP filter is disabled |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the IP filter |
+| `organization_id` | `string \| null` | No | The id of the organization that owns the IP filter |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allow_list full type">
+
+```text
+{
+  address?: string | null,
+  description?: string | null,
+  prefix_len?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filtered_entities full type">
+
+```text
+{
+  instances?: string[] | null,
+  organizations?: string[] | null,
+  projects?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ipFilters.list
+
+`organizations.ipFilters.list`
+
+Returns a list of IP filters of the organization. For an IP filter's status on individual databases please see the `/organizations/{organizationId}/projects/{projectId}/instances/{instanceId}ip-filters` endpoint. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.ipFilters.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  allow_list?: {
+    address?: string | null,
+    description?: string | null,
+    prefix_len?: number | null
+  }[] | null,
+  description?: string | null,
+  filtered_entities?: {
+    instances?: string[] | null,
+    organizations?: string[] | null,
+    projects?: string[] | null
+  } | null,
+  filtering_disabled?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  organization_id?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## ipFilters.update
+
+`organizations.ipFilters.update`
+
+Updates an existing IP filter. (v2beta1) Needs approval: Changes which IP addresses can reach the organization's instances.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.organizations.ipFilters.update({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', ip_filter_id: '12345678', name: 'Office and VPN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `ip_filter_id` | `string` | Yes | The ID of the IP Filter. |
+| `name` | `string` | No | The name of the IP filter. |
+| `description` | `string` | No | A description of the IP filter. |
+| `allow_list` | `object[]` | No | A list of CIDR that are allowed by the filter |
+| `filtered_entities` | `object` | No | The instances and projects the filter applies to. |
+| `filtering_disabled` | `boolean` | No | Turns the filter off without deleting it. |
+
+<AccordionGroup>
+<Accordion title="allow_list full type">
+
+```text
+{
+  address: string,
+  description?: string,
+  prefix_len: number
+}[]
+```
+</Accordion>
+
+<Accordion title="filtered_entities full type">
+
+```text
+{
+  instances?: string[],
+  projects?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_list` | `object[] \| null` | No | A list of CIDR that are allowed by the filter |
+| `description` | `string \| null` | No | The name of the project |
+| `filtered_entities` | `object \| null` | No | The entities that are currently filtered by this IP filter rule |
+| `filtering_disabled` | `boolean \| null` | No | Indicates if the IP filter is disabled |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the IP filter |
+| `organization_id` | `string \| null` | No | The id of the organization that owns the IP filter |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="allow_list full type">
+
+```text
+{
+  address?: string | null,
+  description?: string | null,
+  prefix_len?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filtered_entities full type">
+
+```text
+{
+  instances?: string[] | null,
+  organizations?: string[] | null,
+  projects?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`organizations.list`
+
+Get a list of organizations. Returns a list of Aura Organizations. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivity
+
+`organizations.listActivity`
+
+Get activity feed for the given organization. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.listActivity({ start: '2026-11-01', end: '2026-11-30', organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `page_limit` | `string` | No | — |
+| `page_token` | `string` | No | — |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action_id?: string | null,
+  action_name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  id?: string | null,
+  ip_address?: string | null,
+  logged_at?: string | null,
+  org_id?: string | null,
+  payload?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  status?: string | null,
+  timestamp?: number | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserActivities
+
+`organizations.listUserActivities`
+
+List user activities for the given organization. The list is always sorted by stored_at, newest first, and sort_by and sort_order are not supported. It returns 100 entries per page by default. (v2beta2)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.listUserActivities({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stored_at_from` | `string` | No | Only return activities stored at or after this ISO 8601 UTC date time. Defaults to 30 days before now, and cannot be earlier than 30 days before now. |
+| `stored_at_to` | `string` | No | Only return activities stored at or before this ISO 8601 UTC date time. Defaults to now. |
+| `page_limit` | `number` | No | The number of records per page. Defaults to 100 with a maximum value of 1000. |
+| `page_token` | `string` | No | The opaque cursor for the page to return. Omit it for the first page, then take it from links.next. |
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Pagination links. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action_id?: string | null,
+  action_name?: string | null,
+  description?: string | null,
+  email?: string | null,
+  id?: string | null,
+  ip_address?: string | null,
+  logged_at?: string | null,
+  organization_id?: string | null,
+  payload?: {
+  } | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  status?: string | null,
+  stored_at?: string | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.get
+
+`organizations.users.get`
+
+Returns detailed information about a user in an Aura Organization, including their organization roles, project memberships, and MFA status. Requires the caller to be an organization admin. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.users.get({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', user_id: '89fcc404-a509-488e-a3a4-53d3e80b99b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `user_id` | `string` | Yes | The ID of the User. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed information about a user in an Aura Organization, including project-level access |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  exempt_from_automatic_removal?: boolean | null,
+  last_activity_at?: string | null | null,
+  mfa_enrolled_methods?: {
+    enrolled_at?: string | null,
+    id?: string | null
+  }[] | null,
+  mfa_enrollment_status?: string | null,
+  organization_roles?: string[] | null,
+  user_id?: string | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null,
+    project_roles?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.list
+
+`organizations.users.list`
+
+Returns a list of all users in an Aura Organization. Requires the caller to be an organization admin. (v2beta1)
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.organizations.users.list({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  exempt_from_automatic_removal?: boolean | null,
+  last_activity_at?: string | null | null,
+  mfa_enrolled_methods?: {
+    enrolled_at?: string | null,
+    id?: string | null
+  }[] | null,
+  mfa_enrollment_status?: string | null,
+  organization_roles?: string[] | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.remove
+
+`organizations.users.remove`
+
+Remove a user from an organization. Remove an Aura User from an Aura Organization. (v2beta1) Needs approval: Removes the user from the organization and its projects.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.organizations.users.remove({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', user_id: '89fcc404-a509-488e-a3a4-53d3e80b99b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `user_id` | `string` | Yes | The ID of the User. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Neo4j accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.update
+
+`organizations.users.update`
+
+Updates a user's role in an organization. (v2beta1) Needs approval: Changes a user's role in the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neo4j.api.organizations.users.update({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	user_id: '89fcc404-a509-488e-a3a4-53d3e80b99b7',
+	organization_roles: ['organization-member'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | The ID of the Organization. |
+| `user_id` | `string` | Yes | The ID of the User. |
+| `organization_roles` | `(organization-owner \| organization-admin \| organization-member)[]` | Yes | The organization role to assign to the user. Exactly one role must be provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed information about a user in an Aura Organization, including project-level access |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  exempt_from_automatic_removal?: boolean | null,
+  last_activity_at?: string | null | null,
+  mfa_enrolled_methods?: {
+    enrolled_at?: string | null,
+    id?: string | null
+  }[] | null,
+  mfa_enrollment_status?: string | null,
+  organization_roles?: string[] | null,
+  user_id?: string | null,
+  projects?: {
+    id?: string | null,
+    name?: string | null,
+    project_roles?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

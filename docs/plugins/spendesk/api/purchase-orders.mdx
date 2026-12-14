@@ -1,0 +1,515 @@
+---
+title: "Spendesk API: Purchase Orders"
+sidebarTitle: "Purchase Orders"
+description: "Spendesk API reference for Purchase Orders: 6 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`purchaseOrders.cancel`
+
+Allowed Scopes: `experimental:purchase-order:write` Cancel an existing purchase order by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.purchaseOrders.cancel({ purchaseOrderId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withItems` | `boolean` | No | Ignored. The response only reports the outcome, not the purchase order or its line items. |
+| `purchaseOrderId` | `string` | Yes | The ID of the purchase order to cancel |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    outcome?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## close
+
+`purchaseOrders.close`
+
+Allowed Scopes: `experimental:purchase-order:write` Close an existing purchase order by ID. Closing a purchase order prevents further modifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.purchaseOrders.close({ purchaseOrderId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withItems` | `boolean` | No | Ignored. The response only reports the outcome, not the purchase order or its line items. |
+| `purchaseOrderId` | `string` | Yes | The ID of the purchase order to close |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    outcome?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`purchaseOrders.create`
+
+Allowed Scopes: `experimental:purchase-order:write` Create a purchase order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.purchaseOrders.create({
+	userId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf',
+	amount: { amount: 1, currency: 'EUR', precision: 1 },
+	netAmount: { amount: 1, currency: 'EUR', precision: 1 },
+	costCenterId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf',
+	startDate: 'AP-1042',
+	endDate: 'AP-1042',
+	customFieldAssociations: [{ customFieldId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `amount` | `object` | Yes | — |
+| `analyticalSplits` | `object[]` | No | — |
+| `costCenterId` | `string` | Yes | — |
+| `customFieldAssociations` | `object[]` | Yes | — |
+| `deliveryNotesExpected` | `boolean` | No | — |
+| `description` | `string` | No | — |
+| `endDate` | `string` | Yes | — |
+| `externalPONumber` | `string` | No | — |
+| `items` | `object[]` | No | — |
+| `netAmount` | `object` | Yes | — |
+| `startDate` | `string` | Yes | — |
+| `teamId` | `string` | No | — |
+| `userId` | `string` | Yes | — |
+| `supplierId` | `string` | No | — |
+| `supplierName` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  precision: number
+}
+```
+</Accordion>
+
+<Accordion title="analyticalSplits full type">
+
+```text
+{
+  amount: {
+    amount: number,
+    currency: string,
+    precision: number
+  },
+  costCenterId?: string | null,
+  customFields?: {
+    customFieldId: string,
+    customFieldValueId?: string | null,
+    value?: string | boolean | null
+  }[],
+  percentage: number
+}[]
+```
+</Accordion>
+
+<Accordion title="customFieldAssociations full type">
+
+```text
+{
+  customFieldId: string,
+  customFieldValueId?: string | null,
+  value?: string | boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  quantity: number,
+  unitPrice: {
+    amount: number,
+    currency: string,
+    precision: number
+  },
+  vatRate?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="netAmount full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  precision: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## downloadDocument
+
+`purchaseOrders.downloadDocument`
+
+Allowed Scopes: `experimental:purchase-order:read` Returns the document for a given purchase order as a short lived URL. Download and save the file in your long term storage. Purchase order document data is cached for up to 55 minutes. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 55 minutes to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.purchaseOrders.downloadDocument({ purchaseOrderId: 'examplex' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | — |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`purchaseOrders.get`
+
+Allowed Scopes: `experimental:purchase-order:read` Returns a purchase order by ID. Purchase order data is cached for up to 24 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.purchaseOrders.get({ purchaseOrderId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withItems` | `boolean` | No | Whether to include line items in the response |
+| `purchaseOrderId` | `string` | Yes | The ID of the purchase order to retrieve |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amount?: {
+      amount?: number | null,
+      currency?: string | null,
+      precision?: number | null
+    } | null,
+    billedAmount?: {
+      amount?: number | null,
+      currency?: string | null,
+      precision?: number | null
+    } | null,
+    billing?: string | null,
+    billingOverDeliveryStatus?: string | null,
+    billingStatus?: string | null,
+    companyId?: string | null,
+    costCenterId?: string | null,
+    customFields?: {
+      field?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      value?: {
+        id?: string | null,
+        value?: string | null
+      } | null
+    }[] | null,
+    deliveredAmount?: {
+      amount?: number | null,
+      currency?: string | null,
+      precision?: number | null
+    } | null,
+    deliveryStatus?: string | null,
+    description?: string | null,
+    endDate?: string | null,
+    id?: string | null,
+    invoices?: {
+      amount?: {
+        amount?: number | null,
+        currency?: string | null,
+        precision?: number | null
+      } | null,
+      invoiceNumber?: string | null,
+      invoiceRequestId?: string | null,
+      latestPaymentId?: string | null,
+      paymentToScheduleId?: string | null,
+      requestId?: string | null,
+      status?: string | null
+    }[] | null,
+    items?: {
+      currency?: string | null,
+      name?: string | null,
+      quantity?: number | null,
+      unitPrice?: number | null,
+      vatRate?: number | null | null
+    }[] | null,
+    netAmount?: {
+      amount?: number | null,
+      currency?: string | null,
+      precision?: number | null
+    } | null,
+    purchaseOrderNumber?: number | null,
+    requestId?: string | null,
+    requesterId?: string | null,
+    spendingCommitmentId?: string | null,
+    startDate?: string | null,
+    status?: string | null,
+    supplierId?: string | null,
+    teamId?: string | null | null,
+    version?: number | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`purchaseOrders.list`
+
+Allowed Scopes: `experimental:purchase-order:read` Returns purchase orders. Purchase order data is cached for up to 2 hours. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 2 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.purchaseOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `withItems` | `boolean` | No | Whether to include line items in the response |
+| `supplierIds` | `string \| string[]` | No | Filter by supplier IDs |
+| `status` | `open \| closed \| cancelled \| (open \| closed \| cancelled)[]` | No | Filter by purchase order status |
+| `companyIds` | `string \| string[]` | No | Not a filter: results only ever cover the one company the request is served for (the company of a company-level token, or the company in the `X-Company-Id` header for an organisation-level token); send one request per company. IDs outside your authorized companies are rejected with 403. |
+| `createdFrom` | `string` | No | Filter purchase orders whose request details were created on or after this date (YYYY-MM-DD, from 00:00 UTC). |
+| `createdTo` | `string` | No | Filter purchase orders whose request details were created up to and including 00:00 UTC of this date (YYYY-MM-DD), so the rest of that day is excluded; to include a full day, pass the next day, which also includes requests created exactly at its 00:00 UTC. |
+| `startDateFrom` | `string` | No | Filter purchase orders with start date from this date (YYYY-MM-DD) |
+| `startDateTo` | `string` | No | Filter purchase orders with start date until this date (YYYY-MM-DD) |
+| `endDateFrom` | `string` | No | Filter purchase orders with end date from this date (YYYY-MM-DD) |
+| `endDateTo` | `string` | No | Filter purchase orders with end date until this date (YYYY-MM-DD) |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amount?: {
+      amount?: number | null,
+      currency?: string | null,
+      precision?: number | null
+    } | null,
+    billedAmount?: {
+      amount?: number | null,
+      currency?: string | null,
+      precision?: number | null
+    } | null,
+    billing?: string | null,
+    billingOverDeliveryStatus?: string | null,
+    billingStatus?: string | null,
+    companyId?: string | null,
+    costCenterId?: string | null,
+    customFields?: {
+      field?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      value?: {
+        id?: string | null,
+        value?: string | null
+      } | null
+    }[] | null,
+    deliveredAmount?: {
+      amount?: number | null,
+      currency?: string | null,
+      precision?: number | null
+    } | null,
+    deliveryStatus?: string | null,
+    description?: string | null,
+    endDate?: string | null,
+    id?: string | null,
+    invoices?: {
+      amount?: {
+        amount?: number | null,
+        currency?: string | null,
+        precision?: number | null
+      } | null,
+      invoiceNumber?: string | null,
+      invoiceRequestId?: string | null,
+      latestPaymentId?: string | null,
+      paymentToScheduleId?: string | null,
+      requestId?: string | null,
+      status?: string | null
+    }[] | null,
+    items?: {
+      currency?: string | null,
+      name?: string | null,
+      quantity?: number | null,
+      unitPrice?: number | null,
+      vatRate?: number | null | null
+    }[] | null,
+    netAmount?: {
+      amount?: number | null,
+      currency?: string | null,
+      precision?: number | null
+    } | null,
+    purchaseOrderNumber?: number | null,
+    requestId?: string | null,
+    requesterId?: string | null,
+    spendingCommitmentId?: string | null,
+    startDate?: string | null,
+    status?: string | null,
+    supplierId?: string | null,
+    teamId?: string | null | null,
+    version?: number | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

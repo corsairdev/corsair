@@ -1,0 +1,626 @@
+---
+title: "Tableau API: Collections"
+sidebarTitle: "Collections"
+description: "Tableau API reference for Collections: 10 `tableau.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tableau API reference](/plugins/tableau/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`collections.create`
+
+Creates a new collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.collections.create({ name: 'Superstore' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | (Optional) Description for the new collection. |
+| `name` | `string` | Yes | Name for the new collections. If this name already exists for the user, a number will be appended. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdTime` | `string \| null` | No | The creation date time of the collection. |
+| `description` | `string \| null` | No | The description of the collection. |
+| `favorite` | `boolean \| null` | No | 'true' if a collection is favorited by the user. |
+| `id` | `number \| null` | No | The ID value of the collection. |
+| `luid` | `string \| null` | No | The LUID of the collection. |
+| `name` | `string \| null` | No | The name of the collection. |
+| `ownerAlias` | `string \| null` | No | The alias of the owner of the collection. |
+| `ownerDomain` | `string \| null` | No | The Active Directory domain of the owner of the collection. If none, the value is `local` |
+| `ownerName` | `string \| null` | No | The name of the owner of the collection. |
+| `permissionedItemCount` | `number \| null` | No | The total number of items in the collection that the user has access to. |
+| `siteId` | `string \| null` | No | The LUID of the site containing the collection. |
+| `totalItemCount` | `number \| null` | No | The total number of items in the collection, regardless of whether the user has access to the items. |
+| `updatedTime` | `string \| null` | No | The date time When the collection was last updated. |
+| `userId` | `string \| null` | No | The LUID of the owner of the collection. |
+| `visibility` | `string \| null` | No | The visibility of the collection. |
+
+
+
+---
+
+## delete
+
+`collections.delete`
+
+Deletes collections.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.collections.delete({ luid: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `luid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Errors while deleting collections. |
+| `response` | `string[] \| null` | No | A list of the LUIDs of the successfully deleted collections. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  errorCode?: number | null,
+  errorMessage?: string | null,
+  erroredItem?: {
+    contentLuid?: string | null,
+    contentType?: string | null
+  } | null,
+  luid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`collections.deleteMany`
+
+Deletes collections.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.collections.deleteMany({
+	luids: ['1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `luids` | `string[]` | Yes | Use `luids` query param to supply a list of the LUIDs of collections to be deleted (for example: collections?luids=40a06f8b-a3d7-4fd6-b943-bff3ff75ffd5,4d951950-b3f1-4b3d-90cb-6cfb17d5065f). Alternately, use a single luid path param to delete a single collection (for example: collections/40a06f8b-a3d7-4fd6-b943-bff3ff75ffd). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Errors while deleting collections. |
+| `response` | `string[] \| null` | No | A list of the LUIDs of the successfully deleted collections. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  errorCode?: number | null,
+  errorMessage?: string | null,
+  erroredItem?: {
+    contentLuid?: string | null,
+    contentType?: string | null
+  } | null,
+  luid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`collections.get`
+
+Gets the details of a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.collections.get({ luid: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `luid` | `string` | Yes | The LUID of the collection to return details for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | The errors. |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  createdTime?: string | null,
+  description?: string | null,
+  favorite?: boolean | null,
+  id?: number | null,
+  luid?: string | null,
+  name?: string | null,
+  ownerAlias?: string | null,
+  ownerDomain?: string | null,
+  ownerName?: string | null,
+  permissionedItemCount?: number | null,
+  siteId?: string | null,
+  totalItemCount?: number | null,
+  updatedTime?: string | null,
+  userId?: string | null,
+  visibility?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  errorCode?: number | null,
+  errorMessage?: string | null,
+  erroredItem?: {
+    contentLuid?: string | null,
+    contentType?: string | null
+  } | null,
+  luid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items.addMany
+
+`collections.items.addMany`
+
+Adds items to a collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.collections.items.addMany({ luid: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `luid` | `string` | Yes | The LUID of the collection that items are being added to. |
+| `items` | `object[]` | No | A list of the items to add to or remove from a collection. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  contentLuid?: string,
+  contentName?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | The errors returned from the request to modify a collection. |
+| `response` | `number \| null` | No | The number of items or collections impacted by the request. |
+| `typeToMatchJSON` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  errorCode?: number | null,
+  errorMessage?: string | null,
+  erroredItem?: {
+    contentLuid?: string | null,
+    contentType?: string | null
+  } | null,
+  luid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items.list
+
+`collections.items.list`
+
+Lists items in a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.collections.items.list({ luid: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | (Optional) The field(s) that will be used to filter results.&lt;p&gt;Valid options include: `ownerLuid`; `title`; `createdTime`; `modifiedTime`; `luid`; `type`; `favorite`. &lt;/p&gt;&lt;p&gt;For more information, see [Filtering and Sorting](https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_filtering_and_sorting.htm).&lt;/p&gt; |
+| `luid` | `string` | Yes | The LUID of the collection whose items are being listed. |
+| `pageNumber` | `number` | No | (Optional) The page number of returnable items to provide in response. The default value is 1. |
+| `pageSize` | `number` | No | (Optional) The number of items to return per response page. The default value is 100. |
+| `sort` | `string` | No | (Optional) The name of the field used to sort results. Valid options include: `position`; `createdTime`; `modifiedTime`; `ownerName`; `title`; `type`.&lt;p&gt;Sort direction can be `asc` or `desc`, default is `asc` if no direction is provided.&lt;/p&gt;&lt;p&gt;For more information, see [Filtering and Sorting](https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_filtering_and_sorting.htm).&lt;/p&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Errors. |
+| `items` | `object[] \| null` | No | Collections in the page. |
+| `moreItems` | `boolean \| null` | No | Whether there are more items past this page. |
+| `pagination` | `object \| null` | No | Pagination attributes. |
+| `totalCount` | `number \| null` | No | The total count of items across all pages. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  errorCode?: number | null,
+  errorMessage?: string | null,
+  erroredItem?: {
+    contentLuid?: string | null,
+    contentType?: string | null
+  } | null,
+  luid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  addedDate?: string | null,
+  collectionLuid?: string | null,
+  content?: {
+    contentType?: string | null,
+    id?: number | null,
+    siteId?: number | null,
+    syncToken?: string | null,
+    title?: string | null
+  } | null,
+  extraData?: Record<string, number> | null,
+  position?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  totalAvailable?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items.removeMany
+
+`collections.items.removeMany`
+
+Removes items from a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.collections.items.removeMany({ luid: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `luid` | `string` | Yes | The LUID of the collection that items are being removed from. |
+| `items` | `object[]` | No | A list of the items to add to or remove from a collection. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  contentLuid?: string,
+  contentName?: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | The errors returned from the request to modify a collection. |
+| `response` | `number \| null` | No | The number of items or collections impacted by the request. |
+| `typeToMatchJSON` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  errorCode?: number | null,
+  errorMessage?: string | null,
+  erroredItem?: {
+    contentLuid?: string | null,
+    contentType?: string | null
+  } | null,
+  luid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items.reorder
+
+`collections.items.reorder`
+
+Reorders items in a collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.collections.items.reorder({ luid: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `luid` | `string` | Yes | — |
+| `itemOrderings` | `object[]` | No | A list of item orderings to reorder collection items |
+
+<AccordionGroup>
+<Accordion title="itemOrderings full type">
+
+```text
+{
+  itemId?: string,
+  itemIdToMoveAfter?: string,
+  itemType?: string,
+  itemTypeToMoveAfter?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## list
+
+`collections.list`
+
+Lists collections in Tableau.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.collections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | (Optional) The field(s) that will be used to filter results.&lt;p&gt;Valid options include: `ownerLuid`; `visibility`; `createdTime`; `updatedTime`; `luid`; `siteId`; `favorite`. &lt;/p&gt;&lt;p&gt;For more information, see [Filtering and Sorting](https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_filtering_and_sorting.htm).&lt;/p&gt; |
+| `pageNumber` | `number` | No | (Optional) The page number of returnable items to provide in response. The default value is 1. |
+| `pageSize` | `number` | No | (Optional) The number of items to return per response page. The default value is 100. |
+| `sort` | `string` | No | (Optional) The name of the field used to sort results. Valid options include: `visibility`; `createdTime`; `updatedTime`; `ownerName`; `name`; `modifiedTime`.&lt;p&gt;Sort direction can be `asc` or `desc`, default is `asc` if no direction is provided.&lt;/p&gt;&lt;p&gt;For more information, see [Filtering and Sorting](https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_filtering_and_sorting.htm).&lt;/p&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Errors. |
+| `items` | `object[] \| null` | No | Collections in the page. |
+| `moreItems` | `boolean \| null` | No | Whether there are more items past this page. |
+| `pagination` | `object \| null` | No | Pagination attributes. |
+| `totalCount` | `number \| null` | No | The total count of items across all pages. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  errorCode?: number | null,
+  errorMessage?: string | null,
+  erroredItem?: {
+    contentLuid?: string | null,
+    contentType?: string | null
+  } | null,
+  luid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  createdTime?: string | null,
+  description?: string | null,
+  favorite?: boolean | null,
+  id?: number | null,
+  luid?: string | null,
+  name?: string | null,
+  ownerAlias?: string | null,
+  ownerDomain?: string | null,
+  ownerName?: string | null,
+  permissionedItemCount?: number | null,
+  siteId?: string | null,
+  totalItemCount?: number | null,
+  updatedTime?: string | null,
+  userId?: string | null,
+  visibility?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNumber?: number | null,
+  pageSize?: number | null,
+  totalAvailable?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`collections.updateMany`
+
+Batch updates collections.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.collections.updateMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  description?: string,
+  luid: string,
+  name?: string,
+  ownerLuid?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | The errors returned from the request to modify a collection. |
+| `response` | `string[] \| null` | No | The number of items or collections impacted by the request. |
+| `typeToMatchJSON` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  errorCode?: number | null,
+  errorMessage?: string | null,
+  erroredItem?: {
+    contentLuid?: string | null,
+    contentType?: string | null
+  } | null,
+  luid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

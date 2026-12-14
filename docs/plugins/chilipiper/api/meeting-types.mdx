@@ -1,0 +1,1946 @@
+---
+title: "Chili Piper API: Meeting Types"
+sidebarTitle: "Meeting Types"
+description: "Chili Piper API reference for Meeting Types: 7 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachReminders
+
+`meetingTypes.attachReminders`
+
+[operation: meeting-type-attach-reminder] MUTATING — IDEMPOTENT, has external side effects Attach an existing reminder to a team meeting type. Links an existing reminder to a team meeting type so it starts sending it, and returns the updated meeting type. The reminder must live in the same workspace (create one with meeting-type-reminder-create). Idempotent: re-attaching an already-attached reminder is a no-op. → &#123;id, workspaceId, name, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, sharedWith?: &#123;type: "Workspace"&#125;|&#123;type: "Teams", teamIds&#125;, reminders: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;], availability?: &#123;minimumNotice, bookingWindow, slotIncrement: &#123;type: "Dynamic"&#125;|&#123;type: "Fixed", every&#125;&#125;, schedule?: &#123;type: "HostWorkingHours"&#125;|&#123;type: "Fixed", workingHours: &#123;monday..sunday: [&#123;start, end&#125;]&#125;, timezone?, forceGuestTimezone, activeFrom?, activeTo?&#125;, assigneesMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", numberOfMeetings, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125; ⚠ takes effect immediately see: meeting-type-reminder-create (make a reminder first), meeting-type-get (confirm the association), meeting-type-detach-reminder (remove it).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetingTypes.attachReminders({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000', reminderId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingTypeId` | `string` | Yes | — |
+| `reminderId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  sharedWith?: {
+    teamIds?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null,
+  availability?: {
+    minimumNotice?: string | null,
+    bookingWindow?: string | null,
+    slotIncrement?: {
+      type?: string | null
+    } | {
+      every?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  schedule?: {
+    workingHours?: {
+      monday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      tuesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      wednesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      thursday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      friday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      saturday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      sunday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null
+    } | null,
+    timezone?: string | null,
+    forceGuestTimezone?: boolean | null,
+    activeFrom?: string | null,
+    activeTo?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  assigneesMeetingLimit?: {
+    type?: string | null
+  } | {
+    numberOfMeetings?: number | null,
+    reset?: {
+      every?: number | null,
+      startsOn?: string | null,
+      resetLocalTime?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDay?: number | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDayOfWeek?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`meetingTypes.create`
+
+[operation: meeting-type-create] MUTATING Create a reusable team meeting type with product defaults filled in. Creates a reusable team meeting type; the backend fills in product defaults for anything you omit. Only name, duration ("30 minutes") and the default location are set by the create call itself — description, inviteTitle, inviteDescription, location alternatives, availability, schedule, assigneesMeetingLimit, and the admin scheduling link that carries sharedWith are applied by FURTHER calls immediately after. `description` is internal (never shown to guests); to set the guest-facing calendar invite use inviteTitle/inviteDescription, both of which accept &#123;!CP.Object.Field&#125; merge tags (e.g. &#123;!CP.DataField.FirstName&#125;). `sharedWith` is &#123;type: "Workspace"&#125; or &#123;type: "Teams", teamIds&#125;; supplying it provisions the admin (one-on-one) scheduling link that carries the scope — omit it and sharing can only be set later by managing that link directly. Note: if a follow-up call fails, the new meeting type is deleted (rolled back) and the original error is returned, so you can retry safely. If the rollback also fails, or the meeting type came from an earlier call with the same idempotencyKey (never deleted), the error is edge.meeting-type-create-incomplete: it names the meeting type id and the failed step — delete it with meeting-type-delete, fix it with meeting-type-update, or retry with the same idempotencyKey. - location (opt): &#123;default: , others: [ ]&#125;; omit to keep the workspace default. Each is one of: &#123;type: "ZoomOneTimeLink"|"TeamsMeetingLink"|"GongLink"|"GoToMeetingLink"|"RingCentralLink"|"WebexLink"|"HostsDefaultConferenceDetails"|"HostsDefaultPhysicalLocation", index, host: "Host"|"AssigneeIfExists"|"BookerIfExists"&#125; &#123;type: "CalendarPlatformConference", index&#125; &#123;type: "AskTheGuest", index&#125; &#123;type: "DefinedInMeetingType", index, value?&#125; - availability (opt): &#123;minimumNotice?, bookingWindow?, slotIncrement?: &#123;type: "Dynamic"&#125;|&#123;type: "Fixed", every&#125;&#125;; durations like "24 hours" or "PT72H"; omitted sub-fields keep the product default. - schedule (opt): &#123;type: "HostWorkingHours"&#125; (each host's own working hours, the default) or &#123;type: "Fixed", workingHours: &#123;monday: [&#123;start: "09:00", end: "17:00"&#125;], ...&#125;, timezone?, forceGuestTimezone?, activeFrom?, activeTo?&#125;; a weekday left empty is not bookable; end "00:00" means midnight; timezone null means each host's timezone. - assigneesMeetingLimit (opt): caps meetings of this type per assignee — &#123;type: "NoMeetingLimit"&#125; or &#123;type: "SetMeetingLimit", numberOfMeetings, reset&#125;; reset is one of: &#123;type: "Daily", every, startsOn, resetLocalTime: "00:00", timezone&#125; &#123;type: "Weekly", every, startsOn, resetDayOfWeek: "MONDAY".."SUNDAY", timezone&#125; &#123;type: "Monthly", every, startsOn, resetDay: 1..28, timezone&#125; Note: every is the period length (1 = every day/week/month); startsOn (a date) anchors multi-period cycles. - idempotencyKey (opt): a UUID (a MeetingTypeId) the caller generates per logical create — a retry with the same value returns the already-created meeting type instead of duplicating it; reusing the same value with a DIFFERENT name, duration or default location fails with 409; the other fields (and sharedWith) are re-applied to the existing meeting type. → &#123;id, workspaceId, name, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, sharedWith?: &#123;type: "Workspace"&#125;|&#123;type: "Teams", teamIds&#125;, reminders: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;], availability?: &#123;minimumNotice, bookingWindow, slotIncrement: &#123;type: "Dynamic"&#125;|&#123;type: "Fixed", every&#125;&#125;, schedule?: &#123;type: "HostWorkingHours"&#125;|&#123;type: "Fixed", workingHours: &#123;monday..sunday: [&#123;start, end&#125;]&#125;, timezone?, forceGuestTimezone, activeFrom?, activeTo?&#125;, assigneesMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", numberOfMeetings, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125; see: meeting-type-list (find a workspaceId), meeting-type-update (edit afterwards).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetingTypes.create({ workspaceId: '123e4567-e89b-12d3-a456-426614174000', name: 'Inbound routing', duration: '7 days' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | Internal meeting-type name. |
+| `duration` | `string` | Yes | Meeting length. |
+| `description` | `string` | No | Internal description; left empty when omitted. |
+| `inviteTitle` | `string` | No | Calendar-invite subject; defaults to the product template 'Meeting with &lt;first name&gt;' (not the name) when omitted. |
+| `inviteDescription` | `string` | No | Calendar-invite body; supports &#123;!CP.Object.Field&#125; merge tags. |
+| `location` | `object` | No | — |
+| `sharedWith` | `object` | No | — |
+| `idempotencyKey` | `string` | No | Caller-generated UUID that makes create idempotent: a retry with the same key returns the already-created meeting type instead of duplicating it; reusing it with a different payload fails with 409. |
+| `availability` | `object` | No | — |
+| `schedule` | `object` | No | — |
+| `assigneesMeetingLimit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  default: {
+    index: number,
+    type: AskTheGuest
+  } | {
+    index: number,
+    type: CalendarPlatformConference
+  } | {
+    index: number,
+    value?: string,
+    type: DefinedInMeetingType
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: GoToMeetingLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: GongLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: HostsDefaultConferenceDetails
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: HostsDefaultPhysicalLocation
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: RingCentralLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: TeamsMeetingLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: WebexLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: ZoomOneTimeLink
+  },
+  others?: (
+    {
+      index: number,
+      type: AskTheGuest
+    } | {
+      index: number,
+      type: CalendarPlatformConference
+    } | {
+      index: number,
+      value?: string,
+      type: DefinedInMeetingType
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: GoToMeetingLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: GongLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: HostsDefaultConferenceDetails
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: HostsDefaultPhysicalLocation
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: RingCentralLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: TeamsMeetingLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: WebexLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: ZoomOneTimeLink
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="sharedWith full type">
+
+```text
+{
+  teamIds?: string[],
+  type: Teams
+} | {
+  type: Workspace
+}
+```
+</Accordion>
+
+<Accordion title="availability full type">
+
+```text
+{
+  minimumNotice?: string,
+  bookingWindow?: string,
+  slotIncrement?: {
+    type: Dynamic
+  } | {
+    every: string,
+    type: Fixed
+  }
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  workingHours: {
+    monday?: {
+      start: string,
+      end: string
+    }[],
+    tuesday?: {
+      start: string,
+      end: string
+    }[],
+    wednesday?: {
+      start: string,
+      end: string
+    }[],
+    thursday?: {
+      start: string,
+      end: string
+    }[],
+    friday?: {
+      start: string,
+      end: string
+    }[],
+    saturday?: {
+      start: string,
+      end: string
+    }[],
+    sunday?: {
+      start: string,
+      end: string
+    }[]
+  },
+  timezone?: string,
+  forceGuestTimezone?: boolean,
+  activeFrom?: string,
+  activeTo?: string,
+  type: Fixed
+} | {
+  type: HostWorkingHours
+}
+```
+</Accordion>
+
+<Accordion title="assigneesMeetingLimit full type">
+
+```text
+{
+  type: NoMeetingLimit
+} | {
+  numberOfMeetings: number,
+  reset: {
+    every: number,
+    startsOn: string,
+    resetLocalTime: string,
+    timezone: string,
+    type: Daily
+  } | {
+    every: number,
+    startsOn: string,
+    resetDay: number,
+    timezone: string,
+    type: Monthly
+  } | {
+    every: number,
+    startsOn: string,
+    resetDayOfWeek: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+    timezone: string,
+    type: Weekly
+  },
+  type: SetMeetingLimit
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  sharedWith?: {
+    teamIds?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null,
+  availability?: {
+    minimumNotice?: string | null,
+    bookingWindow?: string | null,
+    slotIncrement?: {
+      type?: string | null
+    } | {
+      every?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  schedule?: {
+    workingHours?: {
+      monday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      tuesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      wednesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      thursday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      friday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      saturday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      sunday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null
+    } | null,
+    timezone?: string | null,
+    forceGuestTimezone?: boolean | null,
+    activeFrom?: string | null,
+    activeTo?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  assigneesMeetingLimit?: {
+    type?: string | null
+  } | {
+    numberOfMeetings?: number | null,
+    reset?: {
+      every?: number | null,
+      startsOn?: string | null,
+      resetLocalTime?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDay?: number | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDayOfWeek?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`meetingTypes.delete`
+
+[operation: meeting-type-delete] MUTATING — DESTRUCTIVE Delete a team meeting type by id. Deletes a team meeting type by id. ⚠ irreversible via API; any scheduling links or routers referencing this meeting type stop working see: meeting-type-list or meeting-type-get (confirm the id before deleting).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetingTypes.delete({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingTypeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChiliPiper accepted the call; it answered with no body. |
+
+
+
+---
+
+## detachReminders
+
+`meetingTypes.detachReminders`
+
+[operation: meeting-type-detach-reminder] MUTATING — DESTRUCTIVE, IDEMPOTENT Detach a reminder from a team meeting type. Unlinks a reminder from a team meeting type (it stops sending it), and returns the updated meeting type. The reminder itself is NOT deleted — it stays available to re-attach or to use elsewhere; delete it entirely with meeting-type-reminder-delete. Idempotent: detaching a reminder that is not attached is a no-op. → &#123;id, workspaceId, name, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, sharedWith?: &#123;type: "Workspace"&#125;|&#123;type: "Teams", teamIds&#125;, reminders: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;], availability?: &#123;minimumNotice, bookingWindow, slotIncrement: &#123;type: "Dynamic"&#125;|&#123;type: "Fixed", every&#125;&#125;, schedule?: &#123;type: "HostWorkingHours"&#125;|&#123;type: "Fixed", workingHours: &#123;monday..sunday: [&#123;start, end&#125;]&#125;, timezone?, forceGuestTimezone, activeFrom?, activeTo?&#125;, assigneesMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", numberOfMeetings, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125; ⚠ takes effect immediately see: meeting-type-get (confirm), meeting-type-attach-reminder (re-attach), meeting-type-reminder-delete (delete the reminder entirely).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetingTypes.detachReminders({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000', reminderId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingTypeId` | `string` | Yes | — |
+| `reminderId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  sharedWith?: {
+    teamIds?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null,
+  availability?: {
+    minimumNotice?: string | null,
+    bookingWindow?: string | null,
+    slotIncrement?: {
+      type?: string | null
+    } | {
+      every?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  schedule?: {
+    workingHours?: {
+      monday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      tuesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      wednesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      thursday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      friday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      saturday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      sunday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null
+    } | null,
+    timezone?: string | null,
+    forceGuestTimezone?: boolean | null,
+    activeFrom?: string | null,
+    activeTo?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  assigneesMeetingLimit?: {
+    type?: string | null
+  } | {
+    numberOfMeetings?: number | null,
+    reset?: {
+      every?: number | null,
+      startsOn?: string | null,
+      resetLocalTime?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDay?: number | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDayOfWeek?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`meetingTypes.get`
+
+[operation: meeting-type-get] READ-ONLY Fetch one team meeting type by id, including its attached reminders. Fetches one team meeting type by id, including its attached reminders (unlike meeting-type-list, which leaves reminders null). Use it before editing to read current state, or once you already know the id instead of browsing the list. → &#123;id, workspaceId, name, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, sharedWith?: &#123;type: "Workspace"&#125;|&#123;type: "Teams", teamIds&#125;, reminders: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;], availability?: &#123;minimumNotice, bookingWindow, slotIncrement: &#123;type: "Dynamic"&#125;|&#123;type: "Fixed", every&#125;&#125;, schedule?: &#123;type: "HostWorkingHours"&#125;|&#123;type: "Fixed", workingHours: &#123;monday..sunday: [&#123;start, end&#125;]&#125;, timezone?, forceGuestTimezone, activeFrom?, activeTo?&#125;, assigneesMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", numberOfMeetings, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125; Note: meetingLimit.timeframe is approximate — the backend's reset schedule (e.g. every-2-weeks) is summarised to the nearest timeframe; finer reset details (every-N, anchor day) are not surfaced. Note: sharedWith (the sharing scope: whole workspace vs specific teams) is read from the meeting type's admin (one-on-one) scheduling link; it is null when no such link, or more than one, is found — null means "indeterminate", not "workspace". ⚠ personal meeting types are not manageable here and return an error see: meeting-type-list (browse to find an id), meeting-type-update (edit), meeting-type-delete (remove).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetingTypes.get({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingTypeId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  sharedWith?: {
+    teamIds?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null,
+  availability?: {
+    minimumNotice?: string | null,
+    bookingWindow?: string | null,
+    slotIncrement?: {
+      type?: string | null
+    } | {
+      every?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  schedule?: {
+    workingHours?: {
+      monday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      tuesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      wednesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      thursday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      friday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      saturday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      sunday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null
+    } | null,
+    timezone?: string | null,
+    forceGuestTimezone?: boolean | null,
+    activeFrom?: string | null,
+    activeTo?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  assigneesMeetingLimit?: {
+    type?: string | null
+  } | {
+    numberOfMeetings?: number | null,
+    reset?: {
+      every?: number | null,
+      startsOn?: string | null,
+      resetLocalTime?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDay?: number | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDayOfWeek?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`meetingTypes.list`
+
+[operation: meeting-type-list] READ-ONLY Browse the tenant's reusable team meeting types. Browses the tenant's reusable team meeting types — the templates that scheduling links and routers reference. Personal meeting types are excluded. Omit workspaceId to fan out across every workspace; pass it to scope to one. → [&#123;id, workspaceId, name, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, sharedWith?: &#123;type: "Workspace"&#125;|&#123;type: "Teams", teamIds&#125;, reminders?: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;], availability?: &#123;minimumNotice, bookingWindow, slotIncrement: &#123;type: "Dynamic"&#125;|&#123;type: "Fixed", every&#125;&#125;, schedule?: &#123;type: "HostWorkingHours"&#125;|&#123;type: "Fixed", workingHours: &#123;monday..sunday: [&#123;start, end&#125;]&#125;, timezone?, forceGuestTimezone, activeFrom?, activeTo?&#125;, assigneesMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", numberOfMeetings, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125;] Note: reminders are not fetched on list (the field is null) — use meeting-type-get to read a meeting type's reminders; null means "not fetched", never "no reminders". Note: meetingLimit.timeframe is approximate — the backend's reset schedule (e.g. every-2-weeks) is summarised to the nearest timeframe; finer reset details (every-N, anchor day) are not surfaced. Note: sharedWith (the sharing scope: whole workspace vs specific teams) is read from the meeting type's admin (one-on-one) scheduling link; it is null when no such link, or more than one, is found — null means "indeterminate", not "workspace". see: meeting-type-get (fetch a single meeting type), meeting-type-create (add one), meeting-type-update (edit one).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.meetingTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Filter meeting types by workspace ID. Omit to list across all of the tenant's workspaces. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  sharedWith?: {
+    teamIds?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null,
+  availability?: {
+    minimumNotice?: string | null,
+    bookingWindow?: string | null,
+    slotIncrement?: {
+      type?: string | null
+    } | {
+      every?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  schedule?: {
+    workingHours?: {
+      monday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      tuesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      wednesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      thursday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      friday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      saturday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      sunday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null
+    } | null,
+    timezone?: string | null,
+    forceGuestTimezone?: boolean | null,
+    activeFrom?: string | null,
+    activeTo?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  assigneesMeetingLimit?: {
+    type?: string | null
+  } | {
+    numberOfMeetings?: number | null,
+    reset?: {
+      every?: number | null,
+      startsOn?: string | null,
+      resetLocalTime?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDay?: number | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDayOfWeek?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null
+  } | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`meetingTypes.update`
+
+[operation: meeting-type-update] MUTATING — DESTRUCTIVE, IDEMPOTENT Edit a team meeting type. Edits a team meeting type. Every field is optional — send only what you want to change; omitted fields keep their current value. `description` is internal; change the guest-facing invite via inviteTitle/inviteDescription (&#123;!CP.Object.Field&#125; merge tags, e.g. &#123;!CP.DataField.FirstName&#125;). `location` is a full replacement of the conferencing config, not a merge. `meetingLimit` caps bookings per guest (limitBy) per timeframe; `assigneesMeetingLimit` caps meetings per assignee. Prefer reading current state with meeting-type-get first. - status (opt): "Active" or "Inactive" - location (opt): replaces the full config — &#123;default: , others: [ ]&#125;; omit to leave unchanged. Each is one of: &#123;type: "ZoomOneTimeLink"|"TeamsMeetingLink"|"GongLink"|"GoToMeetingLink"|"RingCentralLink"|"WebexLink"|"HostsDefaultConferenceDetails"|"HostsDefaultPhysicalLocation", index, host: "Host"|"AssigneeIfExists"|"BookerIfExists"&#125; &#123;type: "CalendarPlatformConference", index&#125; &#123;type: "AskTheGuest", index&#125; &#123;type: "DefinedInMeetingType", index, value?&#125; - meetingLimit (opt): &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125; - availability (opt): &#123;minimumNotice?, bookingWindow?, slotIncrement?: &#123;type: "Dynamic"&#125;|&#123;type: "Fixed", every&#125;&#125;; durations like "24 hours" or "PT72H"; omitted sub-fields keep their current value. Note: minimumNotice is a plain duration from now — it does not skip weekends or holidays. - schedule (opt): full replacement — &#123;type: "HostWorkingHours"&#125; (each host's own working hours) or &#123;type: "Fixed", workingHours: &#123;monday: [&#123;start: "09:00", end: "17:00"&#125;], ...&#125;, timezone?, forceGuestTimezone?, activeFrom?, activeTo?&#125;; a weekday left empty is not bookable; end "00:00" means midnight; timezone null means each host's timezone. - assigneesMeetingLimit (opt): caps meetings of this type per assignee — &#123;type: "NoMeetingLimit"&#125; or &#123;type: "SetMeetingLimit", numberOfMeetings, reset&#125;; reset is one of: &#123;type: "Daily", every, startsOn, resetLocalTime: "00:00", timezone&#125; &#123;type: "Weekly", every, startsOn, resetDayOfWeek: "MONDAY".."SUNDAY", timezone&#125; &#123;type: "Monthly", every, startsOn, resetDay: 1..28, timezone&#125; Note: every is the period length (1 = every day/week/month); startsOn (a date) anchors multi-period cycles. - sharedWith (opt): new scope — &#123;type: "Workspace"&#125; or &#123;type: "Teams", teamIds&#125;; applied to the admin (one-on-one) scheduling link, which must exist as exactly one (409 if none — set sharedWith at create time first — or more than one). Note: sharedWith is applied AFTER the other changes commit — a 409 here means those are already persisted (re-run without sharedWith, then fix the admin link directly). → &#123;id, workspaceId, name, description?, inviteTitle, inviteDescription, status, isActive, duration, location: &#123;default: &#123;type, index, host?, value?&#125;, others: [&#123;type, index, host?, value?&#125;]&#125;, buffers: &#123;before?, after?&#125;, meetingLimit?: &#123;limitBy: "Email"|"Domain", timeframe: "Hourly"|"Daily"|"Weekly"|"Monthly"|"Yearly", count&#125;, sharedWith?: &#123;type: "Workspace"&#125;|&#123;type: "Teams", teamIds&#125;, reminders: [&#123;id, workspaceId, channel, trigger: &#123;kind, offset&#125;, name, title?, body, sendTo?, sendFrom?, smsSendFrom?&#125;], availability?: &#123;minimumNotice, bookingWindow, slotIncrement: &#123;type: "Dynamic"&#125;|&#123;type: "Fixed", every&#125;&#125;, schedule?: &#123;type: "HostWorkingHours"&#125;|&#123;type: "Fixed", workingHours: &#123;monday..sunday: [&#123;start, end&#125;]&#125;, timezone?, forceGuestTimezone, activeFrom?, activeTo?&#125;, assigneesMeetingLimit?: &#123;type: "NoMeetingLimit"&#125;|&#123;type: "SetMeetingLimit", numberOfMeetings, reset: &#123;type: "Daily"|"Weekly"|"Monthly", every, startsOn, timezone, resetLocalTime?, resetDayOfWeek?, resetDay?&#125;&#125;&#125; ⚠ takes effect immediately ⚠ this publishes directly — it does not edit a draft; the web app's separate draft/publish flow is bypassed, so any unpublished draft edits for this meeting type in the web app are discarded (the meeting type's live state becomes exactly what you set here) see: meeting-type-get (fetch current state before editing).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.meetingTypes.update({ meetingTypeId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingTypeId` | `string` | Yes | — |
+| `name` | `string` | No | New internal name; omit to keep the current value. |
+| `description` | `string` | No | New internal description; omit to keep the current value. |
+| `inviteTitle` | `string` | No | New calendar-invite subject; omit to keep the current value. |
+| `inviteDescription` | `string` | No | New calendar-invite body; omit to keep the current value. |
+| `duration` | `string` | No | New meeting length; omit to keep the current value. |
+| `status` | `Active \| Inactive` | No | — |
+| `location` | `object` | No | — |
+| `buffers` | `object` | No | — |
+| `meetingLimit` | `object` | No | — |
+| `sharedWith` | `object` | No | — |
+| `availability` | `object` | No | — |
+| `schedule` | `object` | No | — |
+| `assigneesMeetingLimit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  default: {
+    index: number,
+    type: AskTheGuest
+  } | {
+    index: number,
+    type: CalendarPlatformConference
+  } | {
+    index: number,
+    value?: string,
+    type: DefinedInMeetingType
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: GoToMeetingLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: GongLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: HostsDefaultConferenceDetails
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: HostsDefaultPhysicalLocation
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: RingCentralLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: TeamsMeetingLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: WebexLink
+  } | {
+    index: number,
+    host: Host | AssigneeIfExists | BookerIfExists,
+    type: ZoomOneTimeLink
+  },
+  others?: (
+    {
+      index: number,
+      type: AskTheGuest
+    } | {
+      index: number,
+      type: CalendarPlatformConference
+    } | {
+      index: number,
+      value?: string,
+      type: DefinedInMeetingType
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: GoToMeetingLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: GongLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: HostsDefaultConferenceDetails
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: HostsDefaultPhysicalLocation
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: RingCentralLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: TeamsMeetingLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: WebexLink
+    } | {
+      index: number,
+      host: Host | AssigneeIfExists | BookerIfExists,
+      type: ZoomOneTimeLink
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="buffers full type">
+
+```text
+{
+  before?: string,
+  after?: string
+}
+```
+</Accordion>
+
+<Accordion title="meetingLimit full type">
+
+```text
+{
+  limitBy: Email | Domain,
+  timeframe: Hourly | Daily | Weekly | Monthly | Yearly,
+  count: number
+}
+```
+</Accordion>
+
+<Accordion title="sharedWith full type">
+
+```text
+{
+  teamIds?: string[],
+  type: Teams
+} | {
+  type: Workspace
+}
+```
+</Accordion>
+
+<Accordion title="availability full type">
+
+```text
+{
+  minimumNotice?: string,
+  bookingWindow?: string,
+  slotIncrement?: {
+    type: Dynamic
+  } | {
+    every: string,
+    type: Fixed
+  }
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  workingHours: {
+    monday?: {
+      start: string,
+      end: string
+    }[],
+    tuesday?: {
+      start: string,
+      end: string
+    }[],
+    wednesday?: {
+      start: string,
+      end: string
+    }[],
+    thursday?: {
+      start: string,
+      end: string
+    }[],
+    friday?: {
+      start: string,
+      end: string
+    }[],
+    saturday?: {
+      start: string,
+      end: string
+    }[],
+    sunday?: {
+      start: string,
+      end: string
+    }[]
+  },
+  timezone?: string,
+  forceGuestTimezone?: boolean,
+  activeFrom?: string,
+  activeTo?: string,
+  type: Fixed
+} | {
+  type: HostWorkingHours
+}
+```
+</Accordion>
+
+<Accordion title="assigneesMeetingLimit full type">
+
+```text
+{
+  type: NoMeetingLimit
+} | {
+  numberOfMeetings: number,
+  reset: {
+    every: number,
+    startsOn: string,
+    resetLocalTime: string,
+    timezone: string,
+    type: Daily
+  } | {
+    every: number,
+    startsOn: string,
+    resetDay: number,
+    timezone: string,
+    type: Monthly
+  } | {
+    every: number,
+    startsOn: string,
+    resetDayOfWeek: MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY | SUNDAY,
+    timezone: string,
+    type: Weekly
+  },
+  type: SetMeetingLimit
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  inviteTitle?: string | null,
+  inviteDescription?: string | null,
+  status?: string | null,
+  isActive?: boolean | null,
+  duration?: string | null,
+  location?: {
+    default?: {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      value?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | {
+      index?: number | null,
+      host?: string | null,
+      type?: string | null
+    } | null,
+    others?: (
+      {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        value?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      } | {
+        index?: number | null,
+        host?: string | null,
+        type?: string | null
+      }
+    )[] | null
+  } | null,
+  buffers?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  meetingLimit?: {
+    limitBy?: string | null,
+    timeframe?: string | null,
+    count?: number | null
+  } | null,
+  sharedWith?: {
+    teamIds?: string[] | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  reminders?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    channel?: string | null,
+    trigger?: {
+      kind?: string | null,
+      offset?: string | null
+    } | null,
+    name?: string | null,
+    title?: string | null,
+    body?: string | null,
+    sendTo?: string | null,
+    sendFrom?: string | null,
+    smsSendFrom?: string | null
+  }[] | null,
+  availability?: {
+    minimumNotice?: string | null,
+    bookingWindow?: string | null,
+    slotIncrement?: {
+      type?: string | null
+    } | {
+      every?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  schedule?: {
+    workingHours?: {
+      monday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      tuesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      wednesday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      thursday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      friday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      saturday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null,
+      sunday?: {
+        start?: string | null,
+        end?: string | null
+      }[] | null
+    } | null,
+    timezone?: string | null,
+    forceGuestTimezone?: boolean | null,
+    activeFrom?: string | null,
+    activeTo?: string | null,
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  assigneesMeetingLimit?: {
+    type?: string | null
+  } | {
+    numberOfMeetings?: number | null,
+    reset?: {
+      every?: number | null,
+      startsOn?: string | null,
+      resetLocalTime?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDay?: number | null,
+      timezone?: string | null,
+      type?: string | null
+    } | {
+      every?: number | null,
+      startsOn?: string | null,
+      resetDayOfWeek?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null,
+    type?: string | null
+  } | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,728 @@
+---
+title: "LiteScrape API: Youtube"
+sidebarTitle: "Youtube"
+description: "LiteScrape API reference for Youtube: 4 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## channel
+
+`youtube.channel`
+
+Get a YouTube channel's profile, videos, Shorts, playlists and posts
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.youtube.channel({ channel_id: 'veritasium', tab: 'videos' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string \| null` | No | Channel handle (with or without @) or a UC channel ID. Required on the first page; omit with next_page_token. Required on the first page. Use a handle such as @veritasium or a UC channel ID; full URLs are not accepted. |
+| `tab` | `videos \| shorts \| streams \| podcasts \| playlists \| posts \| null` | No | Channel content tab. Defaults to videos. Omit when using search_query or next_page_token. Not every channel offers every tab. A channel without the requested tab returns an empty content group with search_information.tab_available set to false. |
+| `sort` | `latest \| popular \| oldest \| dd \| lad \| null` | No | videos, shorts and streams accept latest, popular or oldest; playlists accept dd (newest playlist) or lad (last video added). Omit with podcasts, posts, search_query or next_page_token. Videos, Shorts and streams default to latest. Playlists default to dd. Sorting uses the choices offered by YouTube. |
+| `search_query` | `string \| null` | No | Search within this channel for matching videos and playlists. Cannot be combined with tab or sort. Omit with next_page_token. Omit tab and sort when searching. Matching videos and playlists appear in search_results. |
+| `hl` | `string \| null` | No | Interface language, such as en or pt-BR. Defaults to en. Omit with next_page_token. |
+| `gl` | `string \| null` | No | Two-letter country code. Defaults to US. Omit with next_page_token. |
+| `about` | `boolean \| null` | No | Include additional public channel details, such as country, join date, total views and links. Defaults to false. Omit with next_page_token. Channel profile data is returned on the first page. about=true includes additional public details. Continuation pages return content only. |
+| `next_page_token` | `string \| null` | No | Opaque pagination.next_page_token from this endpoint. Send it alone to continue the channel feed with its original settings. Tokens expire after one hour. Send next_page_token alone. The token preserves the channel, selected tab or search, sorting and locale. Use POST for long tokens. Stop when pagination.next_page_token is absent. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null` | No | — |
+| `search_information` | `object \| null` | No | — |
+| `channel_results` | `object \| null` | No | — |
+| `videos_results` | `object[] \| null` | No | — |
+| `shorts_results` | `object[] \| null` | No | — |
+| `streams_results` | `object[] \| null` | No | — |
+| `podcasts_results` | `object[] \| null` | No | — |
+| `playlists_results` | `object[] \| null` | No | — |
+| `posts_results` | `object[] \| null` | No | — |
+| `search_results` | `object[] \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  youtube_channel_url?: string | null,
+  total_time_taken?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  results_count?: number | null,
+  page?: number | null,
+  tab?: string | null,
+  tab_available?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channel_results full type">
+
+```text
+{
+  title?: string | null,
+  channel_id?: string | null,
+  link?: string | null,
+  handle?: string | null | null,
+  rss_link?: string | null | null,
+  description?: string | null | null,
+  keywords?: string | null | null,
+  thumbnail?: string | null | null,
+  thumbnails?: {
+    url?: string | null,
+    width?: number | null | null,
+    height?: number | null | null
+  }[] | null | null,
+  banner?: string | null | null,
+  verified?: boolean | null | null,
+  subscribers_text?: string | null | null,
+  subscribers?: number | null | null,
+  videos_text?: string | null | null,
+  video_count?: number | null | null,
+  country?: string | null | null,
+  joined_date?: string | null | null,
+  total_views_text?: string | null | null,
+  total_views?: number | null | null,
+  links?: {
+    title?: string | null | null,
+    link?: string | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="videos_results full type">
+
+```text
+{
+  position?: number | null | null,
+  video_id?: string | null,
+  title?: string | null,
+  link?: string | null,
+  thumbnail?: string | null | null,
+  channel?: {
+    name?: string | null,
+    channel_id?: string | null | null,
+    link?: string | null | null,
+    verified?: boolean | null | null
+  } | null | null,
+  description?: string | null | null,
+  published_date?: string | null | null,
+  length?: string | null | null,
+  views?: string | null | null,
+  badges?: string[] | null | null,
+  is_live?: boolean | null | null,
+  metadata?: string[] | null | null,
+  thumbnails?: {
+    url?: string | null,
+    width?: number | null | null,
+    height?: number | null | null
+  }[] | null | null,
+  extracted_views?: number | null | null,
+  type?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="shorts_results full type">
+
+```text
+{
+  position?: number | null | null,
+  video_id?: string | null,
+  title?: string | null,
+  link?: string | null,
+  thumbnail?: string | null | null,
+  channel?: {
+    name?: string | null,
+    channel_id?: string | null | null,
+    link?: string | null | null,
+    verified?: boolean | null | null
+  } | null | null,
+  description?: string | null | null,
+  published_date?: string | null | null,
+  length?: string | null | null,
+  views?: string | null | null,
+  badges?: string[] | null | null,
+  is_live?: boolean | null | null,
+  metadata?: string[] | null | null,
+  thumbnails?: {
+    url?: string | null,
+    width?: number | null | null,
+    height?: number | null | null
+  }[] | null | null,
+  extracted_views?: number | null | null,
+  type?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="streams_results full type">
+
+```text
+{
+  position?: number | null | null,
+  video_id?: string | null,
+  title?: string | null,
+  link?: string | null,
+  thumbnail?: string | null | null,
+  channel?: {
+    name?: string | null,
+    channel_id?: string | null | null,
+    link?: string | null | null,
+    verified?: boolean | null | null
+  } | null | null,
+  description?: string | null | null,
+  published_date?: string | null | null,
+  length?: string | null | null,
+  views?: string | null | null,
+  badges?: string[] | null | null,
+  is_live?: boolean | null | null,
+  metadata?: string[] | null | null,
+  thumbnails?: {
+    url?: string | null,
+    width?: number | null | null,
+    height?: number | null | null
+  }[] | null | null,
+  extracted_views?: number | null | null,
+  type?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="podcasts_results full type">
+
+```text
+{
+  position?: number | null,
+  playlist_id?: string | null,
+  title?: string | null,
+  link?: string | null,
+  thumbnail?: string | null | null,
+  video_count?: string | null | null,
+  channel?: {
+    name?: string | null,
+    channel_id?: string | null | null,
+    link?: string | null | null,
+    verified?: boolean | null | null
+  } | null | null,
+  thumbnails?: {
+    url?: string | null,
+    width?: number | null | null,
+    height?: number | null | null
+  }[] | null | null,
+  type?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="playlists_results full type">
+
+```text
+{
+  position?: number | null,
+  playlist_id?: string | null,
+  title?: string | null,
+  link?: string | null,
+  thumbnail?: string | null | null,
+  video_count?: string | null | null,
+  channel?: {
+    name?: string | null,
+    channel_id?: string | null | null,
+    link?: string | null | null,
+    verified?: boolean | null | null
+  } | null | null,
+  thumbnails?: {
+    url?: string | null,
+    width?: number | null | null,
+    height?: number | null | null
+  }[] | null | null,
+  type?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="posts_results full type">
+
+```text
+{
+  position?: number | null,
+  post_id?: string | null,
+  link?: string | null,
+  author?: {
+    name?: string | null,
+    channel_id?: string | null | null,
+    link?: string | null | null,
+    verified?: boolean | null | null
+  } | null | null,
+  content?: string | null | null,
+  published_date?: string | null | null,
+  likes?: string | null | null,
+  comments?: string | null | null,
+  images?: {
+    url?: string | null,
+    width?: number | null | null,
+    height?: number | null | null
+  }[] | null | null,
+  video?: {
+    position?: number | null | null,
+    video_id?: string | null,
+    title?: string | null,
+    link?: string | null,
+    thumbnail?: string | null | null,
+    channel?: {
+      name?: string | null,
+      channel_id?: string | null | null,
+      link?: string | null | null,
+      verified?: boolean | null | null
+    } | null | null,
+    description?: string | null | null,
+    published_date?: string | null | null,
+    length?: string | null | null,
+    views?: string | null | null,
+    badges?: string[] | null | null,
+    is_live?: boolean | null | null,
+    metadata?: string[] | null | null,
+    thumbnails?: {
+      url?: string | null,
+      width?: number | null | null,
+      height?: number | null | null
+    }[] | null | null,
+    extracted_views?: number | null | null,
+    type?: string | null | null
+  } | null | null,
+  poll?: {
+    total_votes?: string | null | null,
+    choices?: {
+      text?: string | null | null,
+      image?: string | null | null
+    }[] | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="search_results full type">
+
+```text
+(
+  {
+    position?: number | null | null,
+    video_id?: string | null,
+    title?: string | null,
+    link?: string | null,
+    thumbnail?: string | null | null,
+    channel?: {
+      name?: string | null,
+      channel_id?: string | null | null,
+      link?: string | null | null,
+      verified?: boolean | null | null
+    } | null | null,
+    description?: string | null | null,
+    published_date?: string | null | null,
+    length?: string | null | null,
+    views?: string | null | null,
+    badges?: string[] | null | null,
+    is_live?: boolean | null | null,
+    metadata?: string[] | null | null,
+    thumbnails?: {
+      url?: string | null,
+      width?: number | null | null,
+      height?: number | null | null
+    }[] | null | null,
+    extracted_views?: number | null | null,
+    type?: string | null | null
+  } | {
+    position?: number | null,
+    playlist_id?: string | null,
+    title?: string | null,
+    link?: string | null,
+    thumbnail?: string | null | null,
+    video_count?: string | null | null,
+    channel?: {
+      name?: string | null,
+      channel_id?: string | null | null,
+      link?: string | null | null,
+      verified?: boolean | null | null
+    } | null | null,
+    thumbnails?: {
+      url?: string | null,
+      width?: number | null | null,
+      height?: number | null | null
+    }[] | null | null,
+    type?: string | null | null
+  }
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  value?: string | null,
+  title?: string | null,
+  selected?: boolean | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## comments
+
+`youtube.comments`
+
+Read public YouTube video comments with pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.youtube.comments({ video_id: 'jNQXAC9IVRw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | YouTube video ID, such as jNQXAC9IVRw. |
+| `hl` | `string` | No | Response language code. |
+| `next_page_token` | `string \| null` | No | Token from the previous comments response. Keep video_id and hl unchanged. Tokens expire after one hour. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  video_id?: string | null,
+  hl?: string | null,
+  next_page_token?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  comment_id?: string | null,
+  text?: string | null,
+  author?: string | null | null,
+  channel_id?: string | null | null,
+  published?: string | null | null,
+  likes?: string | null | null,
+  replies?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  next_page?: number | null | null,
+  next_page_token?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`youtube.search`
+
+Search YouTube videos, channels, playlists and Shorts
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.youtube.search({ q: 'python tutorial', type: 'video' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `video \| shorts \| channel \| playlist \| movie \| null` | No | Result type. Omit for mixed results. Movies appear in video_results. Channels and playlists cannot use upload_date, duration or features. Shorts cannot use duration. Movies cannot use live, subtitles, creative_commons or 3d features. |
+| `upload_date` | `today \| this_week \| this_month \| this_year \| null` | No | Limit results by upload date. |
+| `duration` | `under_3_min \| between_3_and_20_min \| over_20_min \| null` | No | Video duration: under 3 minutes, 3–20 minutes, or over 20 minutes. |
+| `features` | `string \| null` | No | Comma-separated features: live, 4k, hd, subtitles, creative_commons, 360, vr180, 3d, hdr, location. Combined features must all match. |
+| `sort_by` | `relevance \| popularity \| null` | No | YouTube ranking: relevance (default) or popularity. Popularity is not a strict numerical view-count sort. Uses YouTube's current ranking choices. The removed upload-date/rating sorts and last-hour upload filter are not supported named values. |
+| `q` | `string \| null` | No | Search query. Required for the first page; omit with page_token. Required on the first page. |
+| `hl` | `string \| null` | No | YouTube interface language, such as en or pt-BR. Defaults to en. Omit with page_token. |
+| `gl` | `string \| null` | No | Two-letter country code. Defaults to US. Omit with page_token. |
+| `sp` | `string \| null` | No | Advanced YouTube filter token from a results URL. Use either sp or named filters, never both. Omit with page_token. Use either sp or named filters, never both. Raw or once-URL-encoded values from a YouTube results URL are accepted. |
+| `page_token` | `string \| null` | No | Opaque next_page_token from the preceding response. Send it alone to continue the same search; tokens expire after one hour. Send page_token alone, without query, locale or filter parameters. It preserves all filters. Use POST for long tokens. Pagination ends when pagination.next_page_token is absent. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null` | No | — |
+| `search_information` | `object \| null` | No | — |
+| `video_results` | `object[] \| null` | No | — |
+| `channel_results` | `object[] \| null` | No | — |
+| `playlist_results` | `object[] \| null` | No | — |
+| `shorts_results` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  youtube_url?: string | null,
+  total_time_taken?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  results_count?: number | null,
+  total_results?: number | null | null,
+  page?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="video_results full type">
+
+```text
+{
+  position?: number | null,
+  video_id?: string | null,
+  title?: string | null,
+  link?: string | null,
+  thumbnail?: string | null | null,
+  channel?: {
+    name?: string | null,
+    channel_id?: string | null | null,
+    link?: string | null | null,
+    verified?: boolean | null | null
+  } | null | null,
+  description?: string | null | null,
+  published_date?: string | null | null,
+  length?: string | null | null,
+  views?: string | null | null,
+  badges?: string[] | null | null,
+  is_live?: boolean | null | null,
+  metadata?: string[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="channel_results full type">
+
+```text
+{
+  position?: number | null,
+  channel_id?: string | null,
+  title?: string | null,
+  link?: string | null,
+  thumbnail?: string | null | null,
+  handle?: string | null | null,
+  subscribers?: string | null | null,
+  video_count?: string | null | null,
+  description?: string | null | null,
+  verified?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="playlist_results full type">
+
+```text
+{
+  position?: number | null,
+  playlist_id?: string | null,
+  title?: string | null,
+  link?: string | null,
+  thumbnail?: string | null | null,
+  video_count?: string | null | null,
+  channel?: {
+    name?: string | null,
+    channel_id?: string | null | null,
+    link?: string | null | null,
+    verified?: boolean | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shorts_results full type">
+
+```text
+{
+  position?: number | null,
+  video_id?: string | null,
+  title?: string | null,
+  link?: string | null,
+  thumbnail?: string | null | null,
+  channel?: {
+    name?: string | null,
+    channel_id?: string | null | null,
+    link?: string | null | null,
+    verified?: boolean | null | null
+  } | null | null,
+  description?: string | null | null,
+  published_date?: string | null | null,
+  length?: string | null | null,
+  views?: string | null | null,
+  badges?: string[] | null | null,
+  is_live?: boolean | null | null,
+  metadata?: string[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## video
+
+`youtube.video`
+
+Get a public YouTube video title, description, channel, and view count
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.youtube.video({ video_id: 'jNQXAC9IVRw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string` | Yes | YouTube video ID, such as jNQXAC9IVRw. |
+| `hl` | `string` | No | Response language code. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `video` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  video_id?: string | null,
+  hl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="video full type">
+
+```text
+{
+  video_id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  channel_id?: string | null,
+  channel_name?: string | null,
+  duration_seconds?: number | null | null,
+  view_count?: number | null | null,
+  is_live?: boolean | null | null,
+  keywords?: string[] | null | null,
+  thumbnails?: {
+    url?: string | null,
+    width?: number | null | null,
+    height?: number | null | null
+  }[] | null | null,
+  published_at?: string | null | null,
+  category?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

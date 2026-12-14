@@ -1,0 +1,1103 @@
+---
+title: "Microsoft Entra ID API: Conditional Access Policies"
+sidebarTitle: "Conditional Access Policies"
+description: "Microsoft Entra ID API reference for Conditional Access Policies: 5 `microsoftentraid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Entra ID API reference](/plugins/microsoftentraid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conditionalAccessPolicies.create`
+
+Create conditionalAccessPolicy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.conditionalAccessPolicies.create({
+	conditions: {},
+	displayName: 'Operations',
+	state: 'enabled',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditions` | `object` | Yes | — |
+| `displayName` | `string` | Yes | Specifies a display name for the conditionalAccessPolicy object. |
+| `grantControls` | `object \| null` | No | Specifies the grant controls that must be fulfilled to pass the policy. |
+| `sessionControls` | `object \| null` | No | Specifies the session controls that are enforced after sign-in. |
+| `state` | `enabled \| disabled \| enabledForReportingButNotEnforced` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  applications?: {
+    applicationFilter?: {
+      mode?: include | exclude,
+      rule?: string,
+      @odata.type?: string
+    } | null,
+    excludeApplications?: string[],
+    includeApplications?: string[],
+    includeAuthenticationContextClassReferences?: string[],
+    includeUserActions?: string[],
+    @odata.type?: string
+  } | null,
+  authenticationFlows?: {
+    transferMethods?: none | deviceCodeFlow | authenticationTransfer | unknownFutureValue,
+    @odata.type?: string
+  } | null,
+  clientApplications?: {
+    excludeServicePrincipals?: string[],
+    includeServicePrincipals?: string[],
+    servicePrincipalFilter?: {
+      mode?: include | exclude,
+      rule?: string,
+      @odata.type?: string
+    } | null,
+    @odata.type?: string
+  } | null,
+  clientAppTypes?: (all | browser | mobileAppsAndDesktopClients | exchangeActiveSync | easSupported | other | unknownFutureValue)[],
+  devices?: {
+    deviceFilter?: {
+      mode?: include | exclude,
+      rule?: string,
+      @odata.type?: string
+    } | null,
+    @odata.type?: string
+  } | null,
+  insiderRiskLevels?: minor | moderate | elevated | unknownFutureValue | null,
+  locations?: {
+    excludeLocations?: string[],
+    includeLocations?: string[],
+    @odata.type?: string
+  } | null,
+  platforms?: {
+    excludePlatforms?: (android | iOS | windows | windowsPhone | macOS | all | unknownFutureValue | linux)[],
+    includePlatforms?: (android | iOS | windows | windowsPhone | macOS | all | unknownFutureValue | linux)[],
+    @odata.type?: string
+  } | null,
+  servicePrincipalRiskLevels?: (low | medium | high | hidden | none | unknownFutureValue)[],
+  signInRiskLevels?: (low | medium | high | hidden | none | unknownFutureValue)[],
+  userRiskLevels?: (low | medium | high | hidden | none | unknownFutureValue)[],
+  users?: {
+    excludeGroups?: string[],
+    excludeGuestsOrExternalUsers?: {
+      externalTenants?: {
+        membershipKind?: all | enumerated | unknownFutureValue | null,
+        @odata.type?: string
+      } | null,
+      guestOrExternalUserTypes?: none | internalGuest | b2bCollaborationGuest | b2bCollaborationMember | b2bDirectConnectUser | otherExternalUser | serviceProvider | unknownFutureValue,
+      @odata.type?: string
+    } | null,
+    excludeRoles?: string[],
+    excludeUsers?: string[],
+    includeGroups?: string[],
+    includeGuestsOrExternalUsers?: {
+      externalTenants?: {
+        membershipKind?: all | enumerated | unknownFutureValue | null,
+        @odata.type?: string
+      } | null,
+      guestOrExternalUserTypes?: none | internalGuest | b2bCollaborationGuest | b2bCollaborationMember | b2bDirectConnectUser | otherExternalUser | serviceProvider | unknownFutureValue,
+      @odata.type?: string
+    } | null,
+    includeRoles?: string[],
+    includeUsers?: string[],
+    @odata.type?: string
+  } | null,
+  @odata.type?: string
+}
+```
+</Accordion>
+
+<Accordion title="grantControls full type">
+
+```text
+{
+  builtInControls?: (block | mfa | compliantDevice | domainJoinedDevice | approvedApplication | compliantApplication | passwordChange | unknownFutureValue | riskRemediation)[],
+  customAuthenticationFactors?: string[],
+  operator?: string | null,
+  termsOfUse?: string[],
+  authenticationStrength?: {
+    id?: string,
+    @odata.type?: string & string,
+    allowedCombinations?: (password | voice | hardwareOath | softwareOath | sms | fido2 | windowsHelloForBusiness | microsoftAuthenticatorPush | deviceBasedPush | temporaryAccessPassOneTime | temporaryAccessPassMultiUse | email | x509CertificateSingleFactor | x509CertificateMultiFactor | federatedSingleFactor | federatedMultiFactor | unknownFutureValue | qrCodePin)[],
+    createdDateTime?: string,
+    description?: string | null,
+    displayName?: string,
+    modifiedDateTime?: string,
+    policyType?: builtIn | custom | unknownFutureValue,
+    requirementsSatisfied?: none | mfa | unknownFutureValue,
+    combinationConfigurations?: {
+      id?: string,
+      @odata.type?: string & string,
+      appliesToCombinations?: (password | voice | hardwareOath | softwareOath | sms | fido2 | windowsHelloForBusiness | microsoftAuthenticatorPush | deviceBasedPush | temporaryAccessPassOneTime | temporaryAccessPassMultiUse | email | x509CertificateSingleFactor | x509CertificateMultiFactor | federatedSingleFactor | federatedMultiFactor | unknownFutureValue | qrCodePin)[]
+    }[]
+  } | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="sessionControls full type">
+
+```text
+{
+  applicationEnforcedRestrictions?: {
+    isEnabled?: boolean | null,
+    @odata.type?: string & string
+  } | null,
+  cloudAppSecurity?: {
+    isEnabled?: boolean | null,
+    @odata.type?: string & string,
+    cloudAppSecurityType?: mcasConfigured | monitorOnly | blockDownloads | unknownFutureValue | null
+  } | null,
+  disableResilienceDefaults?: boolean | null,
+  persistentBrowser?: {
+    isEnabled?: boolean | null,
+    @odata.type?: string & string,
+    mode?: always | never | null
+  } | null,
+  secureSignInSession?: {
+    isEnabled?: boolean | null,
+    @odata.type?: string & string
+  } | null,
+  signInFrequency?: {
+    isEnabled?: boolean | null,
+    @odata.type?: string & string,
+    authenticationType?: primaryAndSecondaryAuthentication | secondaryAuthentication | unknownFutureValue | null,
+    frequencyInterval?: timeBased | everyTime | unknownFutureValue | null,
+    type?: days | hours | null,
+    value?: number | null
+  } | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedDateTime` | `string \| null \| null` | No | — |
+| `@odata.type` | `string & string \| null` | No | — |
+| `conditions` | `object \| null` | No | — |
+| `createdDateTime` | `string \| null \| null` | No | The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. |
+| `description` | `string \| null \| null` | No | — |
+| `displayName` | `string \| null` | No | Specifies a display name for the conditionalAccessPolicy object. |
+| `grantControls` | `object \| null` | No | Specifies the grant controls that must be fulfilled to pass the policy. |
+| `id` | `string \| null` | No | Specifies the identifier of a conditionalAccessPolicy object. Read-only. |
+| `modifiedDateTime` | `string \| null \| null` | No | The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. |
+| `sessionControls` | `object \| null` | No | Specifies the session controls that are enforced after sign-in. |
+| `state` | `string \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | Specifies the unique identifier of a Conditional Access template. Inherited from entity. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  applications?: {
+    applicationFilter?: {
+      mode?: string | null,
+      rule?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    excludeApplications?: string[] | null,
+    includeApplications?: string[] | null,
+    includeAuthenticationContextClassReferences?: string[] | null,
+    includeUserActions?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  authenticationFlows?: {
+    transferMethods?: string | null,
+    @odata.type?: string | null
+  } | null | null,
+  clientApplications?: {
+    excludeServicePrincipals?: string[] | null,
+    includeServicePrincipals?: string[] | null,
+    servicePrincipalFilter?: {
+      mode?: string | null,
+      rule?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  clientAppTypes?: string[] | null,
+  devices?: {
+    deviceFilter?: {
+      mode?: string | null,
+      rule?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  insiderRiskLevels?: string | null | null,
+  locations?: {
+    excludeLocations?: string[] | null,
+    includeLocations?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  platforms?: {
+    excludePlatforms?: string[] | null,
+    includePlatforms?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  servicePrincipalRiskLevels?: string[] | null,
+  signInRiskLevels?: string[] | null,
+  userRiskLevels?: string[] | null,
+  users?: {
+    excludeGroups?: string[] | null,
+    excludeGuestsOrExternalUsers?: {
+      externalTenants?: {
+        membershipKind?: string | null | null,
+        @odata.type?: string | null
+      } | null | null,
+      guestOrExternalUserTypes?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    excludeRoles?: string[] | null,
+    excludeUsers?: string[] | null,
+    includeGroups?: string[] | null,
+    includeGuestsOrExternalUsers?: {
+      externalTenants?: {
+        membershipKind?: string | null | null,
+        @odata.type?: string | null
+      } | null | null,
+      guestOrExternalUserTypes?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    includeRoles?: string[] | null,
+    includeUsers?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  @odata.type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grantControls full type">
+
+```text
+{
+  builtInControls?: string[] | null,
+  customAuthenticationFactors?: string[] | null,
+  operator?: string | null | null,
+  termsOfUse?: string[] | null,
+  authenticationStrength?: {
+    id?: string | null,
+    @odata.type?: string & string | null,
+    allowedCombinations?: string[] | null,
+    createdDateTime?: string | null,
+    description?: string | null | null,
+    displayName?: string | null,
+    modifiedDateTime?: string | null,
+    policyType?: string | null,
+    requirementsSatisfied?: string | null,
+    combinationConfigurations?: {
+      id?: string | null,
+      @odata.type?: string & string | null,
+      appliesToCombinations?: string[] | null
+    }[] | null
+  } | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sessionControls full type">
+
+```text
+{
+  applicationEnforcedRestrictions?: {
+    isEnabled?: boolean | null | null,
+    @odata.type?: string & string | null
+  } | null | null,
+  cloudAppSecurity?: {
+    isEnabled?: boolean | null | null,
+    @odata.type?: string & string | null,
+    cloudAppSecurityType?: string | null | null
+  } | null | null,
+  disableResilienceDefaults?: boolean | null | null,
+  persistentBrowser?: {
+    isEnabled?: boolean | null | null,
+    @odata.type?: string & string | null,
+    mode?: string | null | null
+  } | null | null,
+  secureSignInSession?: {
+    isEnabled?: boolean | null | null,
+    @odata.type?: string & string | null
+  } | null | null,
+  signInFrequency?: {
+    isEnabled?: boolean | null | null,
+    @odata.type?: string & string | null,
+    authenticationType?: string | null | null,
+    frequencyInterval?: string | null | null,
+    type?: string | null | null,
+    value?: number | null | null
+  } | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`conditionalAccessPolicies.delete`
+
+Delete conditionalAccessPolicy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.conditionalAccessPolicies.delete({ conditionalAccessPolicyId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionalAccessPolicyId` | `string` | Yes | The unique identifier of conditionalAccessPolicy |
+| `ifMatch` | `string` | No | ETag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftEntraId accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`conditionalAccessPolicies.get`
+
+Get conditionalAccessPolicy.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.conditionalAccessPolicies.get({ conditionalAccessPolicyId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionalAccessPolicyId` | `string` | Yes | The unique identifier of conditionalAccessPolicy |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedDateTime` | `string \| null \| null` | No | — |
+| `@odata.type` | `string & string \| null` | No | — |
+| `conditions` | `object \| null` | No | — |
+| `createdDateTime` | `string \| null \| null` | No | The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. |
+| `description` | `string \| null \| null` | No | — |
+| `displayName` | `string \| null` | No | Specifies a display name for the conditionalAccessPolicy object. |
+| `grantControls` | `object \| null` | No | Specifies the grant controls that must be fulfilled to pass the policy. |
+| `id` | `string \| null` | No | Specifies the identifier of a conditionalAccessPolicy object. Read-only. |
+| `modifiedDateTime` | `string \| null \| null` | No | The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Read-only. |
+| `sessionControls` | `object \| null` | No | Specifies the session controls that are enforced after sign-in. |
+| `state` | `string \| null` | No | — |
+| `templateId` | `string \| null \| null` | No | Specifies the unique identifier of a Conditional Access template. Inherited from entity. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  applications?: {
+    applicationFilter?: {
+      mode?: string | null,
+      rule?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    excludeApplications?: string[] | null,
+    includeApplications?: string[] | null,
+    includeAuthenticationContextClassReferences?: string[] | null,
+    includeUserActions?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  authenticationFlows?: {
+    transferMethods?: string | null,
+    @odata.type?: string | null
+  } | null | null,
+  clientApplications?: {
+    excludeServicePrincipals?: string[] | null,
+    includeServicePrincipals?: string[] | null,
+    servicePrincipalFilter?: {
+      mode?: string | null,
+      rule?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  clientAppTypes?: string[] | null,
+  devices?: {
+    deviceFilter?: {
+      mode?: string | null,
+      rule?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  insiderRiskLevels?: string | null | null,
+  locations?: {
+    excludeLocations?: string[] | null,
+    includeLocations?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  platforms?: {
+    excludePlatforms?: string[] | null,
+    includePlatforms?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  servicePrincipalRiskLevels?: string[] | null,
+  signInRiskLevels?: string[] | null,
+  userRiskLevels?: string[] | null,
+  users?: {
+    excludeGroups?: string[] | null,
+    excludeGuestsOrExternalUsers?: {
+      externalTenants?: {
+        membershipKind?: string | null | null,
+        @odata.type?: string | null
+      } | null | null,
+      guestOrExternalUserTypes?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    excludeRoles?: string[] | null,
+    excludeUsers?: string[] | null,
+    includeGroups?: string[] | null,
+    includeGuestsOrExternalUsers?: {
+      externalTenants?: {
+        membershipKind?: string | null | null,
+        @odata.type?: string | null
+      } | null | null,
+      guestOrExternalUserTypes?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    includeRoles?: string[] | null,
+    includeUsers?: string[] | null,
+    @odata.type?: string | null
+  } | null | null,
+  @odata.type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grantControls full type">
+
+```text
+{
+  builtInControls?: string[] | null,
+  customAuthenticationFactors?: string[] | null,
+  operator?: string | null | null,
+  termsOfUse?: string[] | null,
+  authenticationStrength?: {
+    id?: string | null,
+    @odata.type?: string & string | null,
+    allowedCombinations?: string[] | null,
+    createdDateTime?: string | null,
+    description?: string | null | null,
+    displayName?: string | null,
+    modifiedDateTime?: string | null,
+    policyType?: string | null,
+    requirementsSatisfied?: string | null,
+    combinationConfigurations?: {
+      id?: string | null,
+      @odata.type?: string & string | null,
+      appliesToCombinations?: string[] | null
+    }[] | null
+  } | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sessionControls full type">
+
+```text
+{
+  applicationEnforcedRestrictions?: {
+    isEnabled?: boolean | null | null,
+    @odata.type?: string & string | null
+  } | null | null,
+  cloudAppSecurity?: {
+    isEnabled?: boolean | null | null,
+    @odata.type?: string & string | null,
+    cloudAppSecurityType?: string | null | null
+  } | null | null,
+  disableResilienceDefaults?: boolean | null | null,
+  persistentBrowser?: {
+    isEnabled?: boolean | null | null,
+    @odata.type?: string & string | null,
+    mode?: string | null | null
+  } | null | null,
+  secureSignInSession?: {
+    isEnabled?: boolean | null | null,
+    @odata.type?: string & string | null
+  } | null | null,
+  signInFrequency?: {
+    isEnabled?: boolean | null | null,
+    @odata.type?: string & string | null,
+    authenticationType?: string | null | null,
+    frequencyInterval?: string | null | null,
+    type?: string | null | null,
+    value?: number | null | null
+  } | null | null,
+  @odata.type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conditionalAccessPolicies.list`
+
+List policies in Microsoft Entra ID using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.conditionalAccessPolicies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  deletedDateTime?: string | null | null,
+  @odata.type?: string & string | null,
+  conditions?: {
+    applications?: {
+      applicationFilter?: {
+        mode?: string | null,
+        rule?: string | null,
+        @odata.type?: string | null
+      } | null | null,
+      excludeApplications?: string[] | null,
+      includeApplications?: string[] | null,
+      includeAuthenticationContextClassReferences?: string[] | null,
+      includeUserActions?: string[] | null,
+      @odata.type?: string | null
+    } | null | null,
+    authenticationFlows?: {
+      transferMethods?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    clientApplications?: {
+      excludeServicePrincipals?: string[] | null,
+      includeServicePrincipals?: string[] | null,
+      servicePrincipalFilter?: {
+        mode?: string | null,
+        rule?: string | null,
+        @odata.type?: string | null
+      } | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    clientAppTypes?: string[] | null,
+    devices?: {
+      deviceFilter?: {
+        mode?: string | null,
+        rule?: string | null,
+        @odata.type?: string | null
+      } | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    insiderRiskLevels?: string | null | null,
+    locations?: {
+      excludeLocations?: string[] | null,
+      includeLocations?: string[] | null,
+      @odata.type?: string | null
+    } | null | null,
+    platforms?: {
+      excludePlatforms?: string[] | null,
+      includePlatforms?: string[] | null,
+      @odata.type?: string | null
+    } | null | null,
+    servicePrincipalRiskLevels?: string[] | null,
+    signInRiskLevels?: string[] | null,
+    userRiskLevels?: string[] | null,
+    users?: {
+      excludeGroups?: string[] | null,
+      excludeGuestsOrExternalUsers?: {
+        externalTenants?: {
+          membershipKind?: string | null | null,
+          @odata.type?: string | null
+        } | null | null,
+        guestOrExternalUserTypes?: string | null,
+        @odata.type?: string | null
+      } | null | null,
+      excludeRoles?: string[] | null,
+      excludeUsers?: string[] | null,
+      includeGroups?: string[] | null,
+      includeGuestsOrExternalUsers?: {
+        externalTenants?: {
+          membershipKind?: string | null | null,
+          @odata.type?: string | null
+        } | null | null,
+        guestOrExternalUserTypes?: string | null,
+        @odata.type?: string | null
+      } | null | null,
+      includeRoles?: string[] | null,
+      includeUsers?: string[] | null,
+      @odata.type?: string | null
+    } | null | null,
+    @odata.type?: string | null
+  } | null,
+  createdDateTime?: string | null | null,
+  description?: string | null | null,
+  displayName?: string | null,
+  grantControls?: {
+    builtInControls?: string[] | null,
+    customAuthenticationFactors?: string[] | null,
+    operator?: string | null | null,
+    termsOfUse?: string[] | null,
+    authenticationStrength?: {
+      id?: string | null,
+      @odata.type?: string & string | null,
+      allowedCombinations?: string[] | null,
+      createdDateTime?: string | null,
+      description?: string | null | null,
+      displayName?: string | null,
+      modifiedDateTime?: string | null,
+      policyType?: string | null,
+      requirementsSatisfied?: string | null,
+      combinationConfigurations?: {
+        id?: string | null,
+        @odata.type?: string & string | null,
+        appliesToCombinations?: string[] | null
+      }[] | null
+    } | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  id?: string | null,
+  modifiedDateTime?: string | null | null,
+  sessionControls?: {
+    applicationEnforcedRestrictions?: {
+      isEnabled?: boolean | null | null,
+      @odata.type?: string & string | null
+    } | null | null,
+    cloudAppSecurity?: {
+      isEnabled?: boolean | null | null,
+      @odata.type?: string & string | null,
+      cloudAppSecurityType?: string | null | null
+    } | null | null,
+    disableResilienceDefaults?: boolean | null | null,
+    persistentBrowser?: {
+      isEnabled?: boolean | null | null,
+      @odata.type?: string & string | null,
+      mode?: string | null | null
+    } | null | null,
+    secureSignInSession?: {
+      isEnabled?: boolean | null | null,
+      @odata.type?: string & string | null
+    } | null | null,
+    signInFrequency?: {
+      isEnabled?: boolean | null | null,
+      @odata.type?: string & string | null,
+      authenticationType?: string | null | null,
+      frequencyInterval?: string | null | null,
+      type?: string | null | null,
+      value?: number | null | null
+    } | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  state?: string | null,
+  templateId?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conditionalAccessPolicies.update`
+
+Update conditionalaccesspolicy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.conditionalAccessPolicies.update({ conditionalAccessPolicyId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionalAccessPolicyId` | `string` | Yes | The unique identifier of conditionalAccessPolicy |
+| `conditions` | `object` | No | — |
+| `displayName` | `string` | No | Specifies a display name for the conditionalAccessPolicy object. |
+| `grantControls` | `object \| null` | No | Specifies the grant controls that must be fulfilled to pass the policy. |
+| `sessionControls` | `object \| null` | No | Specifies the session controls that are enforced after sign-in. |
+| `state` | `enabled \| disabled \| enabledForReportingButNotEnforced` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  applications?: {
+    applicationFilter?: {
+      mode?: include | exclude,
+      rule?: string,
+      @odata.type?: string
+    } | null,
+    excludeApplications?: string[],
+    includeApplications?: string[],
+    includeAuthenticationContextClassReferences?: string[],
+    includeUserActions?: string[],
+    @odata.type?: string
+  } | null,
+  authenticationFlows?: {
+    transferMethods?: none | deviceCodeFlow | authenticationTransfer | unknownFutureValue,
+    @odata.type?: string
+  } | null,
+  clientApplications?: {
+    excludeServicePrincipals?: string[],
+    includeServicePrincipals?: string[],
+    servicePrincipalFilter?: {
+      mode?: include | exclude,
+      rule?: string,
+      @odata.type?: string
+    } | null,
+    @odata.type?: string
+  } | null,
+  clientAppTypes?: (all | browser | mobileAppsAndDesktopClients | exchangeActiveSync | easSupported | other | unknownFutureValue)[],
+  devices?: {
+    deviceFilter?: {
+      mode?: include | exclude,
+      rule?: string,
+      @odata.type?: string
+    } | null,
+    @odata.type?: string
+  } | null,
+  insiderRiskLevels?: minor | moderate | elevated | unknownFutureValue | null,
+  locations?: {
+    excludeLocations?: string[],
+    includeLocations?: string[],
+    @odata.type?: string
+  } | null,
+  platforms?: {
+    excludePlatforms?: (android | iOS | windows | windowsPhone | macOS | all | unknownFutureValue | linux)[],
+    includePlatforms?: (android | iOS | windows | windowsPhone | macOS | all | unknownFutureValue | linux)[],
+    @odata.type?: string
+  } | null,
+  servicePrincipalRiskLevels?: (low | medium | high | hidden | none | unknownFutureValue)[],
+  signInRiskLevels?: (low | medium | high | hidden | none | unknownFutureValue)[],
+  userRiskLevels?: (low | medium | high | hidden | none | unknownFutureValue)[],
+  users?: {
+    excludeGroups?: string[],
+    excludeGuestsOrExternalUsers?: {
+      externalTenants?: {
+        membershipKind?: all | enumerated | unknownFutureValue | null,
+        @odata.type?: string
+      } | null,
+      guestOrExternalUserTypes?: none | internalGuest | b2bCollaborationGuest | b2bCollaborationMember | b2bDirectConnectUser | otherExternalUser | serviceProvider | unknownFutureValue,
+      @odata.type?: string
+    } | null,
+    excludeRoles?: string[],
+    excludeUsers?: string[],
+    includeGroups?: string[],
+    includeGuestsOrExternalUsers?: {
+      externalTenants?: {
+        membershipKind?: all | enumerated | unknownFutureValue | null,
+        @odata.type?: string
+      } | null,
+      guestOrExternalUserTypes?: none | internalGuest | b2bCollaborationGuest | b2bCollaborationMember | b2bDirectConnectUser | otherExternalUser | serviceProvider | unknownFutureValue,
+      @odata.type?: string
+    } | null,
+    includeRoles?: string[],
+    includeUsers?: string[],
+    @odata.type?: string
+  } | null,
+  @odata.type?: string
+}
+```
+</Accordion>
+
+<Accordion title="grantControls full type">
+
+```text
+{
+  builtInControls?: (block | mfa | compliantDevice | domainJoinedDevice | approvedApplication | compliantApplication | passwordChange | unknownFutureValue | riskRemediation)[],
+  customAuthenticationFactors?: string[],
+  operator?: string | null,
+  termsOfUse?: string[],
+  authenticationStrength?: {
+    id?: string,
+    @odata.type?: string & string,
+    allowedCombinations?: (password | voice | hardwareOath | softwareOath | sms | fido2 | windowsHelloForBusiness | microsoftAuthenticatorPush | deviceBasedPush | temporaryAccessPassOneTime | temporaryAccessPassMultiUse | email | x509CertificateSingleFactor | x509CertificateMultiFactor | federatedSingleFactor | federatedMultiFactor | unknownFutureValue | qrCodePin)[],
+    createdDateTime?: string,
+    description?: string | null,
+    displayName?: string,
+    modifiedDateTime?: string,
+    policyType?: builtIn | custom | unknownFutureValue,
+    requirementsSatisfied?: none | mfa | unknownFutureValue,
+    combinationConfigurations?: {
+      id?: string,
+      @odata.type?: string & string,
+      appliesToCombinations?: (password | voice | hardwareOath | softwareOath | sms | fido2 | windowsHelloForBusiness | microsoftAuthenticatorPush | deviceBasedPush | temporaryAccessPassOneTime | temporaryAccessPassMultiUse | email | x509CertificateSingleFactor | x509CertificateMultiFactor | federatedSingleFactor | federatedMultiFactor | unknownFutureValue | qrCodePin)[]
+    }[]
+  } | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="sessionControls full type">
+
+```text
+{
+  applicationEnforcedRestrictions?: {
+    isEnabled?: boolean | null,
+    @odata.type?: string & string
+  } | null,
+  cloudAppSecurity?: {
+    isEnabled?: boolean | null,
+    @odata.type?: string & string,
+    cloudAppSecurityType?: mcasConfigured | monitorOnly | blockDownloads | unknownFutureValue | null
+  } | null,
+  disableResilienceDefaults?: boolean | null,
+  persistentBrowser?: {
+    isEnabled?: boolean | null,
+    @odata.type?: string & string,
+    mode?: always | never | null
+  } | null,
+  secureSignInSession?: {
+    isEnabled?: boolean | null,
+    @odata.type?: string & string
+  } | null,
+  signInFrequency?: {
+    isEnabled?: boolean | null,
+    @odata.type?: string & string,
+    authenticationType?: primaryAndSecondaryAuthentication | secondaryAuthentication | unknownFutureValue | null,
+    frequencyInterval?: timeBased | everyTime | unknownFutureValue | null,
+    type?: days | hours | null,
+    value?: number | null
+  } | null,
+  @odata.type?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deletedDateTime?: string | null | null,
+  @odata.type?: string & string | null,
+  conditions?: {
+    applications?: {
+      applicationFilter?: {
+        mode?: string | null,
+        rule?: string | null,
+        @odata.type?: string | null
+      } | null | null,
+      excludeApplications?: string[] | null,
+      includeApplications?: string[] | null,
+      includeAuthenticationContextClassReferences?: string[] | null,
+      includeUserActions?: string[] | null,
+      @odata.type?: string | null
+    } | null | null,
+    authenticationFlows?: {
+      transferMethods?: string | null,
+      @odata.type?: string | null
+    } | null | null,
+    clientApplications?: {
+      excludeServicePrincipals?: string[] | null,
+      includeServicePrincipals?: string[] | null,
+      servicePrincipalFilter?: {
+        mode?: string | null,
+        rule?: string | null,
+        @odata.type?: string | null
+      } | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    clientAppTypes?: string[] | null,
+    devices?: {
+      deviceFilter?: {
+        mode?: string | null,
+        rule?: string | null,
+        @odata.type?: string | null
+      } | null | null,
+      @odata.type?: string | null
+    } | null | null,
+    insiderRiskLevels?: string | null | null,
+    locations?: {
+      excludeLocations?: string[] | null,
+      includeLocations?: string[] | null,
+      @odata.type?: string | null
+    } | null | null,
+    platforms?: {
+      excludePlatforms?: string[] | null,
+      includePlatforms?: string[] | null,
+      @odata.type?: string | null
+    } | null | null,
+    servicePrincipalRiskLevels?: string[] | null,
+    signInRiskLevels?: string[] | null,
+    userRiskLevels?: string[] | null,
+    users?: {
+      excludeGroups?: string[] | null,
+      excludeGuestsOrExternalUsers?: {
+        externalTenants?: {
+          membershipKind?: string | null | null,
+          @odata.type?: string | null
+        } | null | null,
+        guestOrExternalUserTypes?: string | null,
+        @odata.type?: string | null
+      } | null | null,
+      excludeRoles?: string[] | null,
+      excludeUsers?: string[] | null,
+      includeGroups?: string[] | null,
+      includeGuestsOrExternalUsers?: {
+        externalTenants?: {
+          membershipKind?: string | null | null,
+          @odata.type?: string | null
+        } | null | null,
+        guestOrExternalUserTypes?: string | null,
+        @odata.type?: string | null
+      } | null | null,
+      includeRoles?: string[] | null,
+      includeUsers?: string[] | null,
+      @odata.type?: string | null
+    } | null | null,
+    @odata.type?: string | null
+  } | null,
+  createdDateTime?: string | null | null,
+  description?: string | null | null,
+  displayName?: string | null,
+  grantControls?: {
+    builtInControls?: string[] | null,
+    customAuthenticationFactors?: string[] | null,
+    operator?: string | null | null,
+    termsOfUse?: string[] | null,
+    authenticationStrength?: {
+      id?: string | null,
+      @odata.type?: string & string | null,
+      allowedCombinations?: string[] | null,
+      createdDateTime?: string | null,
+      description?: string | null | null,
+      displayName?: string | null,
+      modifiedDateTime?: string | null,
+      policyType?: string | null,
+      requirementsSatisfied?: string | null,
+      combinationConfigurations?: {
+        id?: string | null,
+        @odata.type?: string & string | null,
+        appliesToCombinations?: string[] | null
+      }[] | null
+    } | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  id?: string | null,
+  modifiedDateTime?: string | null | null,
+  sessionControls?: {
+    applicationEnforcedRestrictions?: {
+      isEnabled?: boolean | null | null,
+      @odata.type?: string & string | null
+    } | null | null,
+    cloudAppSecurity?: {
+      isEnabled?: boolean | null | null,
+      @odata.type?: string & string | null,
+      cloudAppSecurityType?: string | null | null
+    } | null | null,
+    disableResilienceDefaults?: boolean | null | null,
+    persistentBrowser?: {
+      isEnabled?: boolean | null | null,
+      @odata.type?: string & string | null,
+      mode?: string | null | null
+    } | null | null,
+    secureSignInSession?: {
+      isEnabled?: boolean | null | null,
+      @odata.type?: string & string | null
+    } | null | null,
+    signInFrequency?: {
+      isEnabled?: boolean | null | null,
+      @odata.type?: string & string | null,
+      authenticationType?: string | null | null,
+      frequencyInterval?: string | null | null,
+      type?: string | null | null,
+      value?: number | null | null
+    } | null | null,
+    @odata.type?: string | null
+  } | null | null,
+  state?: string | null,
+  templateId?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,217 @@
+---
+title: "Publora API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Publora API reference for Webhooks: 5 `publora.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Publora API reference](/plugins/publora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Subscribe an HTTPS URL to post.scheduled, post.published, post.failed and post.demoted events (up to 10 per account; needs a paid plan). The reply is the only time the signing secret is shown.
+
+**Risk:** `write`
+
+```ts
+await corsair.publora.api.webhooks.create({ name: 'Production', url: 'https://example.com/publora-events', events: ['post.published', 'post.failed'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name to recognise the subscription by |
+| `url` | `string` | Yes | Public HTTPS URL that receives the events |
+| `events` | `(post.scheduled \| post.published \| post.failed \| post.demoted \| token.expiring)[]` | Yes | post.scheduled, post.published, post.failed, post.demoted (token.expiring is accepted but not sent yet) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  _id: string,
+  name?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  isActive?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  secret?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook subscription.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.publora.api.webhooks.delete({ id: 'WEBHOOK_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook id (_id) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhook subscriptions (signing secrets are not returned).
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  _id: string,
+  name?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  isActive?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## regenerateSecret
+
+`webhooks.regenerateSecret`
+
+Issue a new signing secret for a webhook subscription. The old secret stops working at once, so deliveries fail verification until the receiver has the new one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.publora.api.webhooks.regenerateSecret({ id: 'WEBHOOK_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook id (_id) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `secret` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a subscription's name, URL or events, or pause and resume it.
+
+**Risk:** `write`
+
+```ts
+await corsair.publora.api.webhooks.update({ id: 'WEBHOOK_ID', isActive: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Webhook id (_id) |
+| `name` | `string` | No | — |
+| `url` | `string` | No | — |
+| `events` | `(post.scheduled \| post.published \| post.failed \| post.demoted \| token.expiring)[]` | No | — |
+| `isActive` | `boolean` | No | Pause or resume deliveries |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `webhook` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  _id: string,
+  name?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  isActive?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

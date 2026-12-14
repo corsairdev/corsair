@@ -1,0 +1,402 @@
+---
+title: "Databuddy API: Organizations"
+sidebarTitle: "Organizations"
+description: "Databuddy API reference for Organizations: 7 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearExpiredInvitations
+
+`organizations.clearExpiredInvitations`
+
+Deletes expired and accepted invitations for an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.organizations.clearExpiredInvitations({ organizationId: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number` | No | — |
+
+
+
+---
+
+## getBillingContext
+
+`organizations.getBillingContext`
+
+Returns billing context for the requested website or active organization, with a free-tier fallback.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.organizations.getBillingContext({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planId` | `string \| null` | No | — |
+| `isOrganization` | `boolean` | No | — |
+| `canUserUpgrade` | `boolean` | No | — |
+| `hasActiveSubscription` | `boolean` | No | — |
+| `_debug` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_debug full type">
+
+```text
+{
+  userId?: string | null,
+  activeOrganizationId?: string | null,
+  customerId?: string | null,
+  websiteId?: string | null,
+  sessionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailNotificationSettings
+
+`organizations.getEmailNotificationSettings`
+
+Returns email notification settings for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.organizations.getEmailNotificationSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aiAgents` | `object` | No | — |
+| `billing` | `object` | No | — |
+| `trackingHealth` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="aiAgents full type">
+
+```text
+{
+  weeklyDigest?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  usageWarnings?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="trackingHealth full type">
+
+```text
+{
+  cooldownMinutes?: number,
+  ignoredOrigins?: (any | null)[],
+  ignoredReasons?: string[],
+  mode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPendingInvitations
+
+`organizations.getPendingInvitations`
+
+Returns pending invitations for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.organizations.getPendingInvitations({ organizationId: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `includeExpired` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  email?: string,
+  role?: string | null,
+  status?: string,
+  effectiveStatus?: string,
+  expiresAt?: string,
+  inviterId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPlanUsage
+
+`organizations.getPlanUsage`
+
+Returns the organization's usage against its plan limits: counted resources and projected monthly uptime checks. Null when billing is off.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.organizations.getPlanUsage({ organizationId: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resources` | `object` | No | — |
+| `uptimeChecks` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  status_pages?: {
+    used?: number,
+    limit?: number | null,
+    nextPlan?: string | null
+  },
+  api_keys?: {
+    used?: number,
+    limit?: number | null,
+    nextPlan?: string | null
+  },
+  alarms?: {
+    used?: number,
+    limit?: number | null,
+    nextPlan?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="uptimeChecks full type">
+
+```text
+{
+  projected?: number,
+  included?: number,
+  overageAllowed?: boolean,
+  overageUsd?: number,
+  nextPlan?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAvatarSeed
+
+`organizations.updateAvatarSeed`
+
+Updates organization avatar seed. Requires org update permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.organizations.updateAvatarSeed({ organizationId: 'org_123', seed: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `seed` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  slug?: string | null,
+  logo?: string | null,
+  createdAt?: string,
+  metadata?: string | null,
+  emailNotifications?: string | number | boolean | null | Record<string, any> | (any | null)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmailNotificationSettings
+
+`organizations.updateEmailNotificationSettings`
+
+Updates email notification settings for an organization. Requires org update permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.organizations.updateEmailNotificationSettings({
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | — |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  aiAgents?: {
+    weeklyDigest?: boolean
+  },
+  billing?: {
+    usageWarnings?: boolean
+  },
+  trackingHealth?: {
+    cooldownMinutes?: number,
+    ignoredOrigins?: string[],
+    ignoredReasons?: (origin_not_authorized | origin_missing | ip_not_authorized)[],
+    mode?: off | critical_only | warnings_and_critical
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aiAgents` | `object` | No | — |
+| `billing` | `object` | No | — |
+| `trackingHealth` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="aiAgents full type">
+
+```text
+{
+  weeklyDigest?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  usageWarnings?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="trackingHealth full type">
+
+```text
+{
+  cooldownMinutes?: number,
+  ignoredOrigins?: (any | null)[],
+  ignoredReasons?: string[],
+  mode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

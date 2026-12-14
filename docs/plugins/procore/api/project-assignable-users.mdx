@@ -1,0 +1,81 @@
+---
+title: "Procore API: Project Assignable Users"
+sidebarTitle: "Project Assignable Users"
+description: "Procore API reference for Project Assignable Users: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`projectAssignableUsers.list`
+
+List Assignable Users. Return a list of assignable users for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectAssignableUsers.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | number | null | null,
+  last_name?: string | number | null,
+  name?: string | number | null,
+  job_title?: string | number | null | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    doing_business_as?: string | number | null | null
+  } | null | null,
+  project_permission_template_id?: number | string | null | null,
+  project_role_ids?: (number | string)[] | null,
+  assigned_to_project?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

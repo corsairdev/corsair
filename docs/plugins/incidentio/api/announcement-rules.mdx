@@ -1,0 +1,448 @@
+---
+title: "incident.io API: Announcement Rules"
+sidebarTitle: "Announcement Rules"
+description: "incident.io API reference for Announcement Rules: 5 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`announcementRules.create`
+
+Create Announcement Rules V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.announcementRules.create({
+	condition_groups: [{
+		conditions: [{
+			subject: 'incident.severity',
+			operation: 'one_of',
+			param_bindings: [{}],
+		}],
+	}],
+	mode: 'live_and_closed',
+	name: 'Checkout API',
+	update_sharing_mode: 'none',
+	slack_channel_ids: ['C04PYM40K4A'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `condition_groups` | `object[]` | Yes | Incidents are announced when they match any of these condition groups |
+| `conditions_no_longer_apply_behaviour` | `leave_in_place \| remove` | No | Whether to remove announcement posts when the incident no longer matches this rule's conditions. Defaults to leaving them in place. |
+| `microsoft_teams_channel_ids` | `string[]` | No | Microsoft Teams channels to post announcements into, as team_id/channel_id. Required when the organisation uses Microsoft Teams. |
+| `mode` | `live_and_closed \| include_triage \| include_triage_and_merged \| include_declined_and_merged \| include_all` | Yes | Which incidents are announced: live incidents only, or triage incidents too |
+| `name` | `string` | Yes | Human readable name for the rule |
+| `owning_team_ids` | `string[]` | No | IDs of the teams that own this rule |
+| `private_incident_scope` | `all \| owning_teams \| none` | No | Which private incidents this rule announces: every private incident (all), those an owning team can see (owning_teams), or none. Defaults to none on create, and is left unchanged on update when omitted. |
+| `slack_channel_ids` | `string[]` | No | IDs of the Slack channels to post announcements into. Required when the organisation uses Slack. |
+| `template_id` | `string` | No | ID of the announcement template used to render this rule's posts. Defaults to the organisation's default template when omitted. |
+| `update_sharing_mode` | `none \| thread \| thread_and_channel` | Yes | Where incident updates are shared once the incident is announced |
+
+<AccordionGroup>
+<Accordion title="condition_groups full type">
+
+```text
+{
+  conditions: {
+    operation: string,
+    param_bindings: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }[],
+    subject: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announcement_rule` | `object \| null` | No | An announcement rule posts an announcement of matching incidents into one or more channels. |
+
+<AccordionGroup>
+<Accordion title="announcement_rule full type">
+
+```text
+{
+  condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  conditions_no_longer_apply_behaviour?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  microsoft_teams_channel_ids?: string[] | null,
+  mode?: string | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  private_incident_scope?: string | null,
+  slack_channel_ids?: string[] | null,
+  template_id?: string | null,
+  update_sharing_mode?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`announcementRules.delete`
+
+Destroy Announcement Rules V2.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.announcementRules.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this announcement rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`announcementRules.get`
+
+Show Announcement Rules V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.announcementRules.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this announcement rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announcement_rule` | `object \| null` | No | An announcement rule posts an announcement of matching incidents into one or more channels. |
+
+<AccordionGroup>
+<Accordion title="announcement_rule full type">
+
+```text
+{
+  condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  conditions_no_longer_apply_behaviour?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  microsoft_teams_channel_ids?: string[] | null,
+  mode?: string | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  private_incident_scope?: string | null,
+  slack_channel_ids?: string[] | null,
+  template_id?: string | null,
+  update_sharing_mode?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`announcementRules.list`
+
+List Announcement Rules V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.announcementRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An announcement rule's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announcement_rules` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="announcement_rules full type">
+
+```text
+{
+  condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  conditions_no_longer_apply_behaviour?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  microsoft_teams_channel_ids?: string[] | null,
+  mode?: string | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  private_incident_scope?: string | null,
+  slack_channel_ids?: string[] | null,
+  template_id?: string | null,
+  update_sharing_mode?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`announcementRules.replace`
+
+Update Announcement Rules V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.announcementRules.replace({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	condition_groups: [{
+		conditions: [{
+			subject: 'incident.severity',
+			operation: 'one_of',
+			param_bindings: [{}],
+		}],
+	}],
+	mode: 'live_and_closed',
+	name: 'Checkout API',
+	update_sharing_mode: 'none',
+	slack_channel_ids: ['C04PYM40K4A'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this announcement rule |
+| `condition_groups` | `object[]` | Yes | Incidents are announced when they match any of these condition groups |
+| `conditions_no_longer_apply_behaviour` | `leave_in_place \| remove` | No | Whether to remove announcement posts when the incident no longer matches this rule's conditions. Defaults to leaving them in place. |
+| `microsoft_teams_channel_ids` | `string[]` | No | Microsoft Teams channels to post announcements into, as team_id/channel_id. Required when the organisation uses Microsoft Teams. |
+| `mode` | `live_and_closed \| include_triage \| include_triage_and_merged \| include_declined_and_merged \| include_all` | Yes | Which incidents are announced: live incidents only, or triage incidents too |
+| `name` | `string` | Yes | Human readable name for the rule |
+| `owning_team_ids` | `string[]` | No | IDs of the teams that own this rule. The existing owning teams are kept when omitted. |
+| `private_incident_scope` | `all \| owning_teams \| none` | No | Which private incidents this rule announces: every private incident (all), those an owning team can see (owning_teams), or none. Defaults to none on create, and is left unchanged on update when omitted. |
+| `slack_channel_ids` | `string[]` | No | IDs of the Slack channels to post announcements into. Required when the organisation uses Slack. |
+| `template_id` | `string` | No | ID of the announcement template used to render this rule's posts. The existing template is kept when omitted. |
+| `update_sharing_mode` | `none \| thread \| thread_and_channel` | Yes | Where incident updates are shared once the incident is announced |
+
+<AccordionGroup>
+<Accordion title="condition_groups full type">
+
+```text
+{
+  conditions: {
+    operation: string,
+    param_bindings: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }[],
+    subject: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announcement_rule` | `object \| null` | No | An announcement rule posts an announcement of matching incidents into one or more channels. |
+
+<AccordionGroup>
+<Accordion title="announcement_rule full type">
+
+```text
+{
+  condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          label?: string | null,
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  conditions_no_longer_apply_behaviour?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  microsoft_teams_channel_ids?: string[] | null,
+  mode?: string | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  private_incident_scope?: string | null,
+  slack_channel_ids?: string[] | null,
+  template_id?: string | null,
+  update_sharing_mode?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

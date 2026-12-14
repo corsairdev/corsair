@@ -1,0 +1,148 @@
+---
+title: "Agile CRM API: Tracks"
+sidebarTitle: "Tracks"
+description: "Agile CRM API reference for Tracks: 4 `agilecrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Agile CRM API reference](/plugins/agilecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tracks.create`
+
+Creates a deal track and returns it. Name must not be "Default"; milestones is one comma-separated string, each milestone starting with a capital letter. Needs a paid plan: on the Free plan Agile CRM answers 403 "Sorry, Your current plan does not have this option."
+
+**Risk:** `write`
+
+```ts
+await corsair.agilecrm.api.tracks.create({ name: 'Test', milestones: 'Open,New,Prospect,Proposal,Won,Lost' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Track name; not "Default". |
+| `milestones` | `string` | Yes | Comma-separated milestones, each starting with a capital letter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `name` | `string \| null` | No | — |
+| `milestones` | `string \| null` | No | Milestones as one comma-separated string. |
+| `won_milestone` | `string \| null` | No | — |
+| `lost_milestone` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tracks.delete`
+
+Deletes the deal track with this id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.agilecrm.api.tracks.delete({ id: '5149503652888576' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Track id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | AgileCRM accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`tracks.list`
+
+Lists the deal tracks and their milestones.
+
+**Risk:** `read`
+
+```ts
+await corsair.agilecrm.api.tracks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  milestones?: string | null,
+  won_milestone?: string | null,
+  lost_milestone?: string | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tracks.update`
+
+Updates the deal track with this id and returns it. id is required; use tracks.create for a new track. Needs a paid plan: on the Free plan Agile CRM answers 403 "Sorry, Your current plan does not have this option."
+
+**Risk:** `write`
+
+```ts
+await corsair.agilecrm.api.tracks.update({ id: '5146448186310656', name: 'Test', milestones: 'Open,New,Prospect,Proposal,Won,Lost' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | An Agile CRM id (a long; some routes send it as a string). |
+| `name` | `string` | Yes | Track name; not "Default". |
+| `milestones` | `string` | Yes | Comma-separated milestones, each starting with a capital letter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | An Agile CRM id (a long; some routes send it as a string). |
+| `name` | `string \| null` | No | — |
+| `milestones` | `string \| null` | No | Milestones as one comma-separated string. |
+| `won_milestone` | `string \| null` | No | — |
+| `lost_milestone` | `string \| null` | No | — |
+
+
+
+---
+

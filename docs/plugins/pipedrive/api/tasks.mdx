@@ -1,0 +1,359 @@
+---
+title: "Pipedrive API: Tasks"
+sidebarTitle: "Tasks"
+description: "Pipedrive API reference for Tasks: 5 `pipedrive.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pipedrive API reference](/plugins/pipedrive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a task in a project
+
+**Risk:** `write`
+
+```ts
+await corsair.pipedrive.api.tasks.create({ title: 'Review proposal', project_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `project_id` | `number` | Yes | — |
+| `parent_task_id` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `done` | `0 \| 1` | No | — |
+| `milestone` | `0 \| 1` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `assignee_id` | `number \| null` | No | — |
+| `assignee_ids` | `number[]` | No | — |
+| `priority` | `number \| null` | No | — |
+
+OAuth requires projects:full. The Tasks endpoints are marked beta by Pipedrive. title and project_id are required; done and milestone use 0/1 integers, and assignee_ids accepts up to 10 IDs. The documented API token cost is 5 tokens.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  creator_id?: number | null,
+  description?: string | null,
+  project_id?: number | null,
+  is_done?: boolean | null,
+  is_milestone?: boolean | null,
+  due_date?: string | null,
+  start_date?: string | null,
+  parent_task_id?: number | null,
+  assignee_ids?: number[] | null,
+  priority?: number | null,
+  add_time?: string | null,
+  update_time?: string | null,
+  marked_as_done_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a project task and its subtasks
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedrive.api.tasks.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+OAuth requires projects:full. The Tasks endpoints are marked beta by Pipedrive. Deleting a task also deletes its subtasks. The documented API token cost is 3 tokens.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get a task by its numeric ID
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.tasks.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+OAuth requires projects:read or projects:full. The Tasks endpoints are marked beta by Pipedrive. The response includes additional_data: null. The documented API token cost is 1 token.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  creator_id?: number | null,
+  description?: string | null,
+  project_id?: number | null,
+  is_done?: boolean | null,
+  is_milestone?: boolean | null,
+  due_date?: string | null,
+  start_date?: string | null,
+  parent_task_id?: number | null,
+  assignee_ids?: number[] | null,
+  priority?: number | null,
+  add_time?: string | null,
+  update_time?: string | null,
+  marked_as_done_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List project tasks with cursor pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `is_done` | `boolean` | No | — |
+| `is_milestone` | `boolean` | No | — |
+| `assignee_id` | `number` | No | — |
+| `project_id` | `number` | No | — |
+| `parent_task_id` | `string \| number \| null` | No | — |
+
+OAuth requires projects:read or projects:full. The Tasks endpoints are marked beta by Pipedrive. The limit is 1–500; pass additional_data.next_cursor as cursor. parent_task_id accepts a parent ID or null to filter root tasks. The documented API token cost is 10 tokens.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  creator_id?: number | null,
+  description?: string | null,
+  project_id?: number | null,
+  is_done?: boolean | null,
+  is_milestone?: boolean | null,
+  due_date?: string | null,
+  start_date?: string | null,
+  parent_task_id?: number | null,
+  assignee_ids?: number[] | null,
+  priority?: number | null,
+  add_time?: string | null,
+  update_time?: string | null,
+  marked_as_done_time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update a project task
+
+**Risk:** `write`
+
+```ts
+await corsair.pipedrive.api.tasks.update({ id: 1, done: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | No | — |
+| `project_id` | `number` | No | — |
+| `parent_task_id` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `done` | `0 \| 1` | No | — |
+| `milestone` | `0 \| 1` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `assignee_id` | `number \| null` | No | — |
+| `assignee_ids` | `number[]` | No | — |
+| `priority` | `number \| null` | No | — |
+
+OAuth requires projects:full. The Tasks endpoints are marked beta by Pipedrive. The path ID is supplied as input id and omitted from the JSON body; done and milestone use 0/1 integers. The documented API token cost is 5 tokens.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  creator_id?: number | null,
+  description?: string | null,
+  project_id?: number | null,
+  is_done?: boolean | null,
+  is_milestone?: boolean | null,
+  due_date?: string | null,
+  start_date?: string | null,
+  parent_task_id?: number | null,
+  assignee_ids?: number[] | null,
+  priority?: number | null,
+  add_time?: string | null,
+  update_time?: string | null,
+  marked_as_done_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

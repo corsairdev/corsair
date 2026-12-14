@@ -1,0 +1,585 @@
+---
+title: "Snyk API: Container Import Policies"
+sidebarTitle: "Container Import Policies"
+description: "Snyk API reference for Container Import Policies: 6 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`containerImportPolicies.create`
+
+Create a container registry import policy. Needs approval: With `delete_images`, deletes imported images that no longer match the policy, again on every scheduled run. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.get).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.containerImportPolicies.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	integration_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c',
+	data: {
+		type: 'container_registry_import_policy',
+		attributes: {
+			policy: {
+				name: 'Production images',
+				import_policy: {
+					name: 'Release tags',
+					type: 'tag_regex',
+					policy: { pattern: '^v[0-9]+' },
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `integration_id` | `string` | Yes | Container Registry Integration ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    policy: {
+      delete_images?: boolean,
+      import_policy: {
+        name: string,
+        policy?: Record<string, any>,
+        sub_policies?: Record<string, any>[],
+        type: string
+      },
+      name: string,
+      schedule_frequency_hours?: number
+    }
+  },
+  type: container_registry_import_policy
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | container registry import policy resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    policy?: {
+      delete_images?: boolean | null,
+      import_policy?: {
+        name?: string | null,
+        policy?: {
+        } | null,
+        sub_policies?: {
+        }[] | null,
+        type?: string | null
+      } | null,
+      name?: string | null,
+      schedule_frequency_hours?: number | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`containerImportPolicies.delete`
+
+Delete a container registry import policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.containerImportPolicies.delete({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', integration_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `integration_id` | `string` | Yes | Container Registry Integration ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## dryRun
+
+`containerImportPolicies.dryRun`
+
+Create a dry run job for a container registry import policy. Creates an asynchronous dry run job to test a container registry import policy. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.get). The answer's `data.id` is the job id: poll it with containerImportPolicies.getDryRun.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.containerImportPolicies.dryRun({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	integration_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c',
+	data: {
+		type: 'container_registry_import_policy',
+		attributes: {
+			policy: {
+				name: 'Production images',
+				import_policy: {
+					name: 'Release tags',
+					type: 'tag_regex',
+					policy: { pattern: '^v[0-9]+' },
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `integration_id` | `string` | Yes | Container Registry Integration ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    policy: {
+      delete_images?: boolean,
+      import_policy: {
+        name: string,
+        policy?: Record<string, any>,
+        sub_policies?: Record<string, any>[],
+        type: string
+      },
+      name: string,
+      schedule_frequency_hours?: number
+    }
+  },
+  type: container_registry_import_policy
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | dry run job resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    status?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`containerImportPolicies.get`
+
+Get a container registry import policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.containerImportPolicies.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', integration_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `integration_id` | `string` | Yes | Container Registry Integration ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    policy?: {
+      delete_images?: boolean | null,
+      import_policy?: {
+        name?: string | null,
+        policy?: {
+        } | null,
+        sub_policies?: {
+        }[] | null,
+        type?: string | null
+      } | null,
+      name?: string | null,
+      schedule_frequency_hours?: number | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDryRun
+
+`containerImportPolicies.getDryRun`
+
+Get a dry run job. Retrieves the status and results of a dry run job.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.containerImportPolicies.getDryRun({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', integration_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c', job_id: '9f258322-7391-5f70-a2f0-483d02231642' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `integration_id` | `string` | Yes | Container Registry Integration ID |
+| `job_id` | `string` | Yes | Dry run job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | dry run job resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    completed_at?: string | null,
+    error_message?: string | null,
+    policy?: {
+      delete_images?: boolean | null,
+      import_policy?: {
+        name?: string | null,
+        policy?: {
+        } | null,
+        sub_policies?: {
+        }[] | null,
+        type?: string | null
+      } | null,
+      name?: string | null,
+      schedule_frequency_hours?: number | null
+    } | null,
+    result?: {
+      images_to_delete?: {
+        repository?: string | null,
+        tags?: {
+          observed_at?: string | null,
+          tag?: string | null
+        }[] | null
+      }[] | null,
+      images_to_import?: {
+        repository?: string | null,
+        tags?: {
+          observed_at?: string | null,
+          tag?: string | null
+        }[] | null
+      }[] | null,
+      total_images_processed?: number | null
+    } | null,
+    started_at?: string | null,
+    status?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`containerImportPolicies.update`
+
+Update a container registry import policy. Needs approval: Can turn on `delete_images`, which deletes imported images that no longer match the policy on every scheduled run. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.get).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.containerImportPolicies.update({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	integration_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c',
+	data: {
+		type: 'container_registry_import_policy',
+		attributes: {
+			policy: {
+				name: 'Production images',
+				import_policy: {
+					name: 'Release tags',
+					type: 'tag_regex',
+					policy: { pattern: '^v[0-9]+' },
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `integration_id` | `string` | Yes | Container Registry Integration ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    policy: {
+      delete_images?: boolean,
+      import_policy: {
+        name: string,
+        policy?: Record<string, any>,
+        sub_policies?: Record<string, any>[],
+        type: string
+      },
+      name: string,
+      schedule_frequency_hours?: number
+    }
+  },
+  id?: string,
+  type: container_registry_import_policy
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    policy?: {
+      delete_images?: boolean | null,
+      import_policy?: {
+        name?: string | null,
+        policy?: {
+        } | null,
+        sub_policies?: {
+        }[] | null,
+        type?: string | null
+      } | null,
+      name?: string | null,
+      schedule_frequency_hours?: number | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

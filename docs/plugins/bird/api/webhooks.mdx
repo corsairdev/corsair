@@ -1,0 +1,1903 @@
+---
+title: "Bird API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Bird API reference for Webhooks: 16 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.webhooks.create({
+	events: ['email.delivered'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `url` | `string` | No | HTTPS URL to deliver events to, at most 2048 characters. The host must be publicly reachable: URLs on private, loopback, or link-local addresses are rejected with a `422`. Required unless `destination` is a connector, whose URL comes from the connector and its `config`; a URL given with one must equal it. |
+| `filter` | `object` | No | Exact match on `mailbox_id`, for `email_mailbox.*` events only; the mailbox must belong to this workspace. Cannot be combined with Realtime app scope. Omit on create for all resources; on update omit to keep, send `null` to clear. |
+| `events` | `string[]` | Yes | Event types to subscribe to; the endpoint receives only matching events. Types outside the event catalog return a `422`, and an endpoint holds at most 100 entries. |
+| `description` | `string` | No | Human-readable label for this endpoint, up to 256 characters. |
+| `destination` | `object` | No | How each delivery is built. Omit to post the signed event to `url` unchanged, the same as `{"type": "webhook"}`. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  mailbox_id: string
+}
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type: webhook
+} | {
+  type: connector,
+  connector: {
+    connector_id: string,
+    action?: string,
+    credentials: Record<string, string>,
+    config?: Record<string, string>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | HTTPS URL where the API delivers events for this endpoint. |
+| `description` | `string \| null` | No | Human-readable label for the endpoint. |
+| `filter` | `object \| null` | No | Mailbox scope configured through filter, or null. |
+| `events` | `string[] \| null` | No | Event types this endpoint is subscribed to; only matching events are delivered. Change the set with [Update a webhook endpoint](/docs/api/reference/update-webhook). |
+| `status` | `string \| null` | No | Delivery state of the endpoint. - `active`: The initial state; events are being delivered normally. - `degraded`: Recent deliveries are failing. We keep delivering and retrying, and the endpoint returns to `active` automatically once deliveries succeed again. - `paused`: All delivery is stopped, either because an update set `status` to `paused` or automatically after sustained delivery failures. A paused endpoint never resumes on its own: re-enable it with [Update a webhook endpoint](/docs/api/reference/update-webhook), then [Replay failed deliveries](/docs/api/reference/create-webhook-replay) to recover the deliveries that failed before the pause. Events that arrived while it was paused were never attempted, so a replay does not reach them. |
+| `destination` | `object \| null` | No | How each delivery to the endpoint is built. |
+| `next` | `object[] \| null` | No | What to do next with this endpoint. The responses that create or update a connector endpoint suggest testing it, which checks its fields with the connected platform. Other responses that return one endpoint return an empty list, and lists omit it. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | Signing secret for this endpoint (`whsec_` prefix), used to verify every delivery signature. Present in this response only: store it immediately, it cannot be retrieved again. If you lose it, mint a new one with [Rotate webhook signing secret](/docs/api/reference/rotate-webhook-secret). |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  mailbox_id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  connector?: {
+    connector_id?: string | null,
+    action?: string | null,
+    connection_name?: string | null,
+    config?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCallbackReplay
+
+`webhooks.createCallbackReplay`
+
+Replay failed callback deliveries.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.webhooks.createCallbackReplay({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `since` | `string` | No | Replay events whose delivery attempt failed at or after this timestamp. The bound is inclusive and applies to attempt time, not to when the event occurred, so a retry that trailed its event by a day falls in the window by the hour it was attempted. Defaults to 24 hours before the request when omitted. Attempts are retained for three days, so that is the oldest history a replay reaches: an earlier `since` widens the window without recovering anything older. |
+| `until` | `string` | No | Replay events whose delivery attempt failed at or before this timestamp, on the same attempt-time bound as `since`. Omitted, it resolves to the time of the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## createWorkspaceWebhookClientCertificateSigningRequest
+
+`webhooks.createWorkspaceWebhookClientCertificateSigningRequest`
+
+Create a webhook client certificate signing request.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.webhooks.createWorkspaceWebhookClientCertificateSigningRequest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Whether client certificates are off (`disabled`), checked while the previous behavior stays available (`evaluating`), or required (`enforced`). |
+| `crl_check` | `string \| null` | No | How a certificate chain is checked against the certificate revocation list (CRL) that each certificate names. With `full_chain`, the leaf certificate and each intermediate certificate below the trusted root are checked. A certificate that names no CRL is not checked. |
+| `certificate` | `object \| null` | No | The certificate in use. `null` until you upload one. |
+| `signing_request` | `object \| null` | No | The signing request that waits for a signed certificate. `null` when none waits. |
+| `updated_at` | `string \| null \| null` | No | When the certificate or its state last changed. `null` until the first change. |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  subject?: string | null,
+  issuer?: string | null,
+  serial_number?: string | null,
+  fingerprint_sha256?: string | null,
+  not_before?: string | null,
+  not_after?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="signing_request full type">
+
+```text
+{
+  csr?: string | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook endpoint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.webhooks.delete({ webhook_id: 'whk_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get a webhook endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.webhooks.get({ webhook_id: 'whk_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | HTTPS URL where the API delivers events for this endpoint. |
+| `description` | `string \| null` | No | Human-readable label for the endpoint. |
+| `filter` | `object \| null` | No | Mailbox scope configured through filter, or null. |
+| `events` | `string[] \| null` | No | Event types this endpoint is subscribed to; only matching events are delivered. Change the set with [Update a webhook endpoint](/docs/api/reference/update-webhook). |
+| `status` | `string \| null` | No | Delivery state of the endpoint. - `active`: The initial state; events are being delivered normally. - `degraded`: Recent deliveries are failing. We keep delivering and retrying, and the endpoint returns to `active` automatically once deliveries succeed again. - `paused`: All delivery is stopped, either because an update set `status` to `paused` or automatically after sustained delivery failures. A paused endpoint never resumes on its own: re-enable it with [Update a webhook endpoint](/docs/api/reference/update-webhook), then [Replay failed deliveries](/docs/api/reference/create-webhook-replay) to recover the deliveries that failed before the pause. Events that arrived while it was paused were never attempted, so a replay does not reach them. |
+| `destination` | `object \| null` | No | How each delivery to the endpoint is built. |
+| `next` | `object[] \| null` | No | What to do next with this endpoint. The responses that create or update a connector endpoint suggest testing it, which checks its fields with the connected platform. Other responses that return one endpoint return an empty list, and lists omit it. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  mailbox_id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  connector?: {
+    connector_id?: string | null,
+    action?: string | null,
+    connection_name?: string | null,
+    config?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkspaceWebhookClientCertificate
+
+`webhooks.getWorkspaceWebhookClientCertificate`
+
+Get the webhook client certificate.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.webhooks.getWorkspaceWebhookClientCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Whether client certificates are off (`disabled`), checked while the previous behavior stays available (`evaluating`), or required (`enforced`). |
+| `crl_check` | `string \| null` | No | How a certificate chain is checked against the certificate revocation list (CRL) that each certificate names. With `full_chain`, the leaf certificate and each intermediate certificate below the trusted root are checked. A certificate that names no CRL is not checked. |
+| `certificate` | `object \| null` | No | The certificate in use. `null` until you upload one. |
+| `signing_request` | `object \| null` | No | The signing request that waits for a signed certificate. `null` when none waits. |
+| `updated_at` | `string \| null \| null` | No | When the certificate or its state last changed. `null` until the first change. |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  subject?: string | null,
+  issuer?: string | null,
+  serial_number?: string | null,
+  fingerprint_sha256?: string | null,
+  not_before?: string | null,
+  not_after?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="signing_request full type">
+
+```text
+{
+  csr?: string | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhook endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at \| url` | No | Field to sort webhook endpoints by: `created_at` (the default; newest first with the default `order`) or `url`. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `url` | `string` | No | Only endpoints delivering to exactly this URL. Several endpoints can share a URL, so this finds matches for a setup to reuse; it does not prevent a duplicate. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  description?: string | null,
+  filter?: {
+    mailbox_id?: string | null
+  } | null | null,
+  events?: string[] | null,
+  status?: string | null,
+  destination?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    connector?: {
+      connector_id?: string | null,
+      action?: string | null,
+      connection_name?: string | null,
+      config?: {
+      } | null
+    } | null
+  } | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttempts
+
+`webhooks.listAttempts`
+
+List delivery attempts.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.webhooks.listAttempts({ webhook_id: 'whk_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of attempts to return. Defaults to 50, capped at 100. |
+| `before` | `string` | No | Only return attempts strictly before this timestamp. |
+| `after` | `string` | No | Only return attempts strictly after this timestamp. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Delivery attempts, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  event_id?: string | null | null,
+  event_type?: string | null,
+  status?: string | null,
+  url?: string | null,
+  failure_reason?: string | null,
+  response_status_code?: number | null | null,
+  response_body?: string | null,
+  response_duration_ms?: number | null,
+  attempted_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCallbackAttempts
+
+`webhooks.listCallbackAttempts`
+
+List callback delivery attempts.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.webhooks.listCallbackAttempts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of attempts to return. Defaults to 50, capped at 100. |
+| `before` | `string` | No | Only return attempts strictly before this timestamp. |
+| `after` | `string` | No | Only return attempts strictly after this timestamp. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Delivery attempts, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  event_id?: string | null | null,
+  event_type?: string | null,
+  status?: string | null,
+  url?: string | null,
+  failure_reason?: string | null,
+  response_status_code?: number | null | null,
+  response_body?: string | null,
+  response_duration_ms?: number | null,
+  attempted_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replay
+
+`webhooks.replay`
+
+Replay failed deliveries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.webhooks.replay({ webhook_id: 'whk_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `since` | `string` | No | Replay events whose delivery attempt failed at or after this timestamp. The bound is inclusive and applies to attempt time, not to when the event occurred, so a retry that trailed its event by a day falls in the window by the hour it was attempted. Defaults to 24 hours before the request when omitted. Attempts are retained for three days, so that is the oldest history a replay reaches: an earlier `since` widens the window without recovering anything older. |
+| `until` | `string` | No | Replay events whose delivery attempt failed at or before this timestamp, on the same attempt-time bound as `since`. Omitted, it resolves to the time of the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## rotateCallbackSigningSecret
+
+`webhooks.rotateCallbackSigningSecret`
+
+Rotate callback signing secret.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.webhooks.rotateCallbackSigningSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string \| null` | No | The new signing secret (`whsec_` prefix). Shown only in this response: store it immediately, it cannot be retrieved again. Deliveries are signed with both this and the previous secret for 24 hours after rotation, then the previous secret stops signing. |
+
+
+
+---
+
+## rotateSecret
+
+`webhooks.rotateSecret`
+
+Rotate webhook signing secret.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.webhooks.rotateSecret({ webhook_id: 'whk_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string \| null` | No | The new signing secret (`whsec_` prefix). Shown only in this response: store it immediately, it cannot be retrieved again. Deliveries are signed with both this and the previous secret for 24 hours after rotation, then the previous secret stops signing. |
+
+
+
+---
+
+## submitWorkspaceWebhookClientCertificate
+
+`webhooks.submitWorkspaceWebhookClientCertificate`
+
+Upload the webhook client certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.webhooks.submitWorkspaceWebhookClientCertificate({ certificate_chain: 'your-certificate-chain' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `certificate_chain` | `string` | Yes | PEM-encoded certificates, the signed certificate first, then any intermediate certificates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Whether client certificates are off (`disabled`), checked while the previous behavior stays available (`evaluating`), or required (`enforced`). |
+| `crl_check` | `string \| null` | No | How a certificate chain is checked against the certificate revocation list (CRL) that each certificate names. With `full_chain`, the leaf certificate and each intermediate certificate below the trusted root are checked. A certificate that names no CRL is not checked. |
+| `certificate` | `object \| null` | No | The certificate in use. `null` until you upload one. |
+| `signing_request` | `object \| null` | No | The signing request that waits for a signed certificate. `null` when none waits. |
+| `updated_at` | `string \| null \| null` | No | When the certificate or its state last changed. `null` until the first change. |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  subject?: string | null,
+  issuer?: string | null,
+  serial_number?: string | null,
+  fingerprint_sha256?: string | null,
+  not_before?: string | null,
+  not_after?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="signing_request full type">
+
+```text
+{
+  csr?: string | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Test a webhook with a sample event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.webhooks.test({ webhook_id: 'whk_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `event_type` | `string` | No | Event type to simulate. Any type from the event catalog is accepted, whether or not the endpoint subscribes to it; an unknown type returns a `422`. When omitted, the endpoint's first subscribed event type that is still in the catalog is used. An endpoint with no subscribed event types returns a `412`; one whose subscribed types have all left the catalog returns a `422`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | What the test did. `delivery` sent the test event to the endpoint. `probe` read the connected platform instead, which checks a connector endpoint's fields, sends no event and starts nothing; the status, HTTP details and latency are then the platform's answer to that read. Absent when the test stopped before sending anything, with `error` saying why. |
+| `status` | `string \| null` | No | Whether the test succeeded. For a `delivery`, `delivered` means your endpoint returned a `2xx` status to the test event. For a `probe`, `delivered` means the platform accepted the endpoint's fields, though no event was sent. `failed` means a non-`2xx` status or no answer at all (see `error` for the latter). |
+| `response_status_code` | `number \| null \| null` | No | HTTP status returned by your endpoint. Null when no response was received (timeout, connection error, DNS failure). |
+| `response_body` | `string \| null` | No | Response body returned by your endpoint, truncated to the first 1024 bytes. Omitted when your endpoint returned no body or could not be reached. |
+| `response_duration_ms` | `number \| null` | No | Round-trip latency of the request the test sent, in milliseconds; `0` when it sent none. |
+| `event_payload` | `object \| null` | No | Webhook delivery body. `type` identifies the event variant, `timestamp` is when the event occurred, and `data` contains the event-specific payload. See the [webhooks guide](/docs/guides/webhooks) for signature verification. |
+| `error` | `string \| null` | No | A short explanation of a failed test that got no HTTP answer: the endpoint or platform could not be reached, or the test stopped before sending anything, such as for a connector endpoint whose connection no longer exists (then `kind` is absent). |
+| `field` | `string \| null` | No | For a connector endpoint, the request field that the platform's answer shows is wrong, such as `destination.connector.credentials.api_key`. Correct it with [Update a webhook endpoint](/docs/api/reference/update-webhook). Present only when `status` is `failed` and the connector maps that answer to a field. |
+| `client_certificate` | `string \| null` | No | What your endpoint did with the client certificate that we present for your workspace. Omitted when your workspace presents no client certificate, or when the test failed before your endpoint answered. - `presented`: your endpoint asked for the certificate and accepted it. - `not_requested`: your endpoint did not ask for a certificate. - `rejected`: your endpoint rejected the certificate. If your workspace allows deliveries without the certificate, we sent the test again without it, and the other fields show the result of that second request. |
+
+<AccordionGroup>
+<Accordion title="event_payload full type">
+
+```text
+{
+  type?: string | null,
+  timestamp?: string | null,
+  data?: {
+    workspace_id?: string | null,
+    message?: {
+      id?: string | null,
+      conversation_id?: string | null,
+      business_account_id?: string | null,
+      from?: string | null,
+      to?: string | null,
+      direction?: string | null,
+      status?: string | null,
+      kind?: string | null,
+      source?: string | null,
+      text?: any | {
+        attachments?: any | null
+      } | null,
+      rich_link?: {
+        rich_link_data?: {
+          url?: string | null,
+          title?: string | null,
+          assets?: {
+            image?: {
+              source_url?: string | null,
+              mime_type?: string | null,
+              layout?: string | null
+            } | null,
+            video?: {
+              url?: string | null,
+              mime_type?: string | null
+            } | null
+          } | null
+        } | null,
+        rich_link_construct?: {
+          url?: string | null,
+          store_region?: string | null
+        } | null
+      } | null,
+      interactive?: {
+        received_message?: {
+          title?: string | null,
+          subtitle?: string | null,
+          style?: string | null,
+          image_identifier?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null,
+          secondary_subtitle?: string | null,
+          tertiary_subtitle?: string | null
+        } | null,
+        reply_message?: {
+          title?: string | null,
+          subtitle?: string | null,
+          style?: string | null,
+          image_identifier?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null,
+          secondary_subtitle?: string | null,
+          tertiary_subtitle?: string | null
+        } | null,
+        session_identifier?: string | null,
+        request_identifier?: string | null,
+        images?: {
+          identifier?: string | null,
+          source_url?: string | null,
+          description?: string | null
+        }[] | null,
+        quick_reply?: {
+          summary_text?: string | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null
+          }[] | null
+        } | null,
+        list_picker?: {
+          sections?: {
+            title?: string | null,
+            order?: number | null | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              subtitle?: string | null | null,
+              image_identifier?: string | null | null,
+              order?: number | null
+            }[] | null,
+            multiple_selection?: boolean | null
+          }[] | null
+        } | null,
+        event?: {
+          identifier?: string | null,
+          location?: {
+            title?: string | null,
+            latitude?: number | null,
+            longitude?: number | null,
+            coordinates?: string | null,
+            radius?: number | null
+          } | null,
+          timezone_offset?: number | null,
+          timezone?: string | null,
+          timeslots?: {
+            identifier?: string | null,
+            start_at?: string | null,
+            duration_seconds?: number | null
+          }[] | null,
+          image_identifier?: string | null,
+          title?: string | null
+        } | null,
+        dynamic?: {
+          data?: {
+            start_page_identifier?: string | null,
+            private?: boolean | null,
+            show_summary?: boolean | null,
+            splash?: {
+              header?: string | null,
+              splash_text?: string | null,
+              button_title?: string | null,
+              image_identifier?: string | null
+            } | null,
+            pages?: (
+              {
+                page_identifier?: string | null,
+                type?: string & string | null,
+                title?: string | null,
+                subtitle?: string | null,
+                next_page_identifier?: string | null,
+                submit_form?: boolean | null,
+                multiple_selection?: boolean | null,
+                items?: {
+                  identifier?: string | null,
+                  title?: string | null,
+                  value?: string | null,
+                  image_identifier?: string | null,
+                  next_page_identifier?: string | null
+                }[] | null
+              } | {
+                page_identifier?: string | null,
+                type?: string & string | null,
+                title?: string | null,
+                subtitle?: string | null,
+                next_page_identifier?: string | null,
+                submit_form?: boolean | null,
+                picker_title?: string | null,
+                selected_item_index?: number | null,
+                items?: {
+                  identifier?: string | null,
+                  title?: string | null,
+                  value?: string | null
+                }[] | null
+              } | {
+                page_identifier?: string | null,
+                type?: string & string | null,
+                title?: string | null,
+                subtitle?: string | null,
+                next_page_identifier?: string | null,
+                submit_form?: boolean | null,
+                hint_text?: string | null,
+                options?: {
+                  date_format?: string | null,
+                  start_date?: string | null,
+                  maximum_date?: string | null,
+                  minimum_date?: string | null,
+                  label_text?: string | null
+                } | null
+              } | {
+                page_identifier?: string | null,
+                type?: string & string | null,
+                title?: string | null,
+                subtitle?: string | null,
+                next_page_identifier?: string | null,
+                submit_form?: boolean | null,
+                hint_text?: string | null,
+                options?: {
+                  regex?: string | null,
+                  placeholder?: string | null,
+                  required?: boolean | null,
+                  input_type?: string | null,
+                  label_text?: string | null,
+                  prefix_text?: string | null,
+                  maximum_character_count?: number | null,
+                  keyboard_type?: string | null,
+                  text_content_type?: string | null
+                } | null
+              }
+            )[] | null
+          } | null
+        } | null,
+        imessage_app?: {
+          app_id?: string | null,
+          app_name?: string | null,
+          bid?: string | null,
+          url?: string | null,
+          app_icon_source_url?: string | null,
+          use_live_layout?: boolean | null
+        } | null,
+        payment?: {
+          payment_id?: string | null
+        } | null,
+        authenticate?: {
+          authentication_id?: string | null
+        } | null
+      } | null,
+      interactive_reply?: {
+        received_message?: {
+          title?: string | null,
+          subtitle?: string | null,
+          style?: string | null,
+          image_identifier?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null,
+          secondary_subtitle?: string | null,
+          tertiary_subtitle?: string | null
+        } | null,
+        reply_message?: {
+          title?: string | null,
+          subtitle?: string | null,
+          style?: string | null,
+          image_identifier?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null,
+          secondary_subtitle?: string | null,
+          tertiary_subtitle?: string | null
+        } | null,
+        session_identifier?: string | null,
+        request_identifier?: string | null,
+        images?: {
+          identifier?: string | null,
+          description?: string | null,
+          download_url?: string | null
+        }[] | null,
+        quick_reply?: {
+          selected_identifier?: string | null,
+          selected_index?: number | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null
+          }[] | null
+        } | null,
+        list_picker?: {
+          sections?: {
+            title?: string | null,
+            order?: number | null | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              subtitle?: string | null | null,
+              image_identifier?: string | null | null,
+              order?: number | null
+            }[] | null,
+            multiple_selection?: boolean | null
+          }[] | null
+        } | null,
+        event?: {
+          identifier?: string | null,
+          location?: {
+            title?: string | null,
+            latitude?: number | null,
+            longitude?: number | null,
+            coordinates?: string | null,
+            radius?: number | null
+          } | null,
+          timezone_offset?: number | null,
+          timeslots?: {
+            identifier?: string | null,
+            start_at?: string | null,
+            duration_seconds?: number | null
+          }[] | null,
+          image_identifier?: string | null,
+          title?: string | null
+        } | null,
+        dynamic?: {
+          data?: {
+            private?: boolean | null,
+            selections?: {
+              page_identifier?: string | null,
+              title?: string | null,
+              subtitle?: string | null,
+              items?: {
+                identifier?: string | null,
+                type?: string | null,
+                title?: string | null,
+                value?: string | null
+              }[] | null
+            }[] | null
+          } | null
+        } | null,
+        payment?: {
+          state?: string | null
+        } | null,
+        authenticate?: {
+          status?: string | null
+        } | null,
+        imessage_app?: {
+          app_id?: string | null,
+          app_name?: string | null,
+          bid?: string | null,
+          url?: string | null,
+          use_live_layout?: boolean | null,
+          app_icon_url?: string | null
+        } | null
+      } | null,
+      parts?: {
+        kind?: string | null,
+        body?: string | null,
+        subject?: string | null,
+        attachments?: number[] | null,
+        url?: string | null,
+        title?: string | null,
+        image_url?: string | null,
+        layout?: string | null,
+        sent?: boolean | null
+      }[] | null,
+      in_reply_to_message_id?: string | null,
+      reply_message_id?: string | null,
+      replied_at?: string | null,
+      locale?: string | null | null,
+      category?: string | null,
+      metadata?: {
+      } | null,
+      tags?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      reference?: string | null,
+      cost?: {
+        amount?: string | null,
+        currency_code?: string | null,
+        transaction_amount?: string | null | null,
+        passthrough_amount?: string | null | null
+      } | null | null,
+      last_error?: {
+        code?: string | null,
+        description?: string | null,
+        occurred_at?: string | null
+      } | null | null,
+      created_at?: string | null,
+      sent_at?: string | null | null,
+      group?: string | null,
+      intent?: string | null,
+      requested_language?: string | null | null,
+      resolved_language?: string | null | null,
+      template_id?: string | null | null,
+      template_version_id?: string | null | null,
+      template_content_hash?: string | null | null
+    } | null
+  } | null
+} | {
+  type?: string | null,
+  timestamp?: string | null,
+  data?: {
+    workspace_id?: string | null,
+    business_account_id?: string | null,
+    authentication?: {
+      id?: string | null,
+      conversation_id?: string | null,
+      provider_id?: string | null,
+      provider_revision?: number | null,
+      message_id?: string | null | null,
+      status?: string | null,
+      created_at?: string | null,
+      expires_at?: string | null,
+      completed_at?: string | null,
+      failure_code?: string | null,
+      identity?: {
+        issuer?: string | null,
+        subject?: string | null,
+        name?: string | null,
+        email?: string | null,
+        email_verified?: boolean | null,
+        authenticated_at?: string | null,
+        verified_at?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  type?: string | null,
+  timestamp?: string | null,
+  data?: {
+    workspace_id?: string | null,
+    business_account_id?: string | null,
+    conversation_id?: string | null,
+    open_count?: number | null,
+    origin?: string | null,
+    group_id?: string | null,
+    intent_id?: string | null,
+    queue?: string | null
+  } | null
+} | {
+  type?: string | null,
+  timestamp?: string | null,
+  data?: {
+    workspace_id?: string | null,
+    business_account_id?: string | null,
+    conversation_id?: string | null,
+    open_count?: number | null,
+    origin?: string | null,
+    group_id?: string | null,
+    intent_id?: string | null,
+    queue?: string | null
+  } | null
+} | {
+  type?: string | null,
+  timestamp?: string | null,
+  data?: {
+    workspace_id?: string | null,
+    business_account_id?: string | null,
+    conversation_id?: string | null,
+    open_count?: number | null,
+    origin?: string | null,
+    group_id?: string | null,
+    intent_id?: string | null,
+    queue?: string | null
+  } | null
+} | {
+  type?: string | null,
+  timestamp?: string | null,
+  data?: {
+    workspace_id?: string | null,
+    message?: {
+      id?: string | null,
+      conversation_id?: string | null,
+      business_account_id?: string | null,
+      from?: string | null,
+      to?: string | null,
+      direction?: string | null,
+      status?: string | null,
+      kind?: string | null,
+      source?: string | null,
+      text?: any | {
+        attachments?: any | null
+      } | null,
+      rich_link?: {
+        rich_link_data?: {
+          url?: string | null,
+          title?: string | null,
+          assets?: {
+            image?: {
+              source_url?: string | null,
+              mime_type?: string | null,
+              layout?: string | null
+            } | null,
+            video?: {
+              url?: string | null,
+              mime_type?: string | null
+            } | null
+          } | null
+        } | null,
+        rich_link_construct?: {
+          url?: string | null,
+          store_region?: string | null
+        } | null
+      } | null,
+      interactive?: {
+        received_message?: {
+          title?: string | null,
+          subtitle?: string | null,
+          style?: string | null,
+          image_identifier?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null,
+          secondary_subtitle?: string | null,
+          tertiary_subtitle?: string | null
+        } | null,
+        reply_message?: {
+          title?: string | null,
+          subtitle?: string | null,
+          style?: string | null,
+          image_identifier?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null,
+          secondary_subtitle?: string | null,
+          tertiary_subtitle?: string | null
+        } | null,
+        session_identifier?: string | null,
+        request_identifier?: string | null,
+        images?: {
+          identifier?: string | null,
+          source_url?: string | null,
+          description?: string | null
+        }[] | null,
+        quick_reply?: {
+          summary_text?: string | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null
+          }[] | null
+        } | null,
+        list_picker?: {
+          sections?: {
+            title?: string | null,
+            order?: number | null | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              subtitle?: string | null | null,
+              image_identifier?: string | null | null,
+              order?: number | null
+            }[] | null,
+            multiple_selection?: boolean | null
+          }[] | null
+        } | null,
+        event?: {
+          identifier?: string | null,
+          location?: {
+            title?: string | null,
+            latitude?: number | null,
+            longitude?: number | null,
+            coordinates?: string | null,
+            radius?: number | null
+          } | null,
+          timezone_offset?: number | null,
+          timezone?: string | null,
+          timeslots?: {
+            identifier?: string | null,
+            start_at?: string | null,
+            duration_seconds?: number | null
+          }[] | null,
+          image_identifier?: string | null,
+          title?: string | null
+        } | null,
+        dynamic?: {
+          data?: {
+            start_page_identifier?: string | null,
+            private?: boolean | null,
+            show_summary?: boolean | null,
+            splash?: {
+              header?: string | null,
+              splash_text?: string | null,
+              button_title?: string | null,
+              image_identifier?: string | null
+            } | null,
+            pages?: (
+              {
+                page_identifier?: string | null,
+                type?: string & string | null,
+                title?: string | null,
+                subtitle?: string | null,
+                next_page_identifier?: string | null,
+                submit_form?: boolean | null,
+                multiple_selection?: boolean | null,
+                items?: {
+                  identifier?: string | null,
+                  title?: string | null,
+                  value?: string | null,
+                  image_identifier?: string | null,
+                  next_page_identifier?: string | null
+                }[] | null
+              } | {
+                page_identifier?: string | null,
+                type?: string & string | null,
+                title?: string | null,
+                subtitle?: string | null,
+                next_page_identifier?: string | null,
+                submit_form?: boolean | null,
+                picker_title?: string | null,
+                selected_item_index?: number | null,
+                items?: {
+                  identifier?: string | null,
+                  title?: string | null,
+                  value?: string | null
+                }[] | null
+              } | {
+                page_identifier?: string | null,
+                type?: string & string | null,
+                title?: string | null,
+                subtitle?: string | null,
+                next_page_identifier?: string | null,
+                submit_form?: boolean | null,
+                hint_text?: string | null,
+                options?: {
+                  date_format?: string | null,
+                  start_date?: string | null,
+                  maximum_date?: string | null,
+                  minimum_date?: string | null,
+                  label_text?: string | null
+                } | null
+              } | {
+                page_identifier?: string | null,
+                type?: string & string | null,
+                title?: string | null,
+                subtitle?: string | null,
+                next_page_identifier?: string | null,
+                submit_form?: boolean | null,
+                hint_text?: string | null,
+                options?: {
+                  regex?: string | null,
+                  placeholder?: string | null,
+                  required?: boolean | null,
+                  input_type?: string | null,
+                  label_text?: string | null,
+                  prefix_text?: string | null,
+                  maximum_character_count?: number | null,
+                  keyboard_type?: string | null,
+                  text_content_type?: string | null
+                } | null
+              }
+            )[] | null
+          } | null
+        } | null,
+        imessage_app?: {
+          app_id?: string | null,
+          app_name?: string | null,
+          bid?: string | null,
+          url?: string | null,
+          app_icon_source_url?: string | null,
+          use_live_layout?: boolean | null
+        } | null,
+        payment?: {
+          payment_id?: string | null
+        } | null,
+        authenticate?: {
+          authentication_id?: string | null
+        } | null
+      } | null,
+      interactive_reply?: {
+        received_message?: {
+          title?: string | null,
+          subtitle?: string | null,
+          style?: string | null,
+          image_identifier?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null,
+          secondary_subtitle?: string | null,
+          tertiary_subtitle?: string | null
+        } | null,
+        reply_message?: {
+          title?: string | null,
+          subtitle?: string | null,
+          style?: string | null,
+          image_identifier?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null,
+          secondary_subtitle?: string | null,
+          tertiary_subtitle?: string | null
+        } | null,
+        session_identifier?: string | null,
+        request_identifier?: string | null,
+        images?: {
+          identifier?: string | null,
+          description?: string | null,
+          download_url?: string | null
+        }[] | null,
+        quick_reply?: {
+          selected_identifier?: string | null,
+          selected_index?: number | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null
+          }[] | null
+        } | null,
+        list_picker?: {
+          sections?: {
+            title?: string | null,
+            order?: number | null | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              subtitle?: string | null | null,
+              image_identifier?: string | null | null,
+              order?: number | null
+            }[] | null,
+            multiple_selection?: boolean | null
+          }[] | null
+        } | null,
+        event?: {
+          identifier?: string | null,
+          location?: {
+            title?: string | null,
+            latitude?: number | null,
+            longitude?: number | null,
+            coordinates?: string | null,
+            radius?: number | null
+          } | null,
+          timezone_offset?: number | null,
+          timeslots?: {
+            identifier?: string | null,
+            start_at?: string | null,
+            duration_seconds?: number | null
+          }[] | null,
+          image_identifier?: string | null,
+          title?: string | null
+        } | null,
+        dynamic?: {
+          data?: {
+            private?: boolean | null,
+            selections?: {
+              page_identifier?: string | null,
+              title?: string | null,
+              subtitle?: string | null,
+              items?: {
+                identifier?: string | null,
+                type?: string | null,
+                title?: string | null,
+                value?: string | null
+              }[] | null
+            }[] | null
+          } | null
+        } | null,
+        payment?: {
+          state?: string | null
+        } | null,
+        authenticate?: {
+          status?: string | null
+        } | null,
+        imessage_app?: {
+          app_id?: string | null,
+          app_name?: string | null,
+          bid?: string | null,
+          url?: string | null,
+          use_live_layout?: boolean | null,
+          app_icon_url?: string | null
+        } | null
+      } | null,
+      parts?: {
+        kind?: string | null,
+        body?: string | null,
+        subject?: string | null,
+        attachments?: number[] | null,
+        url?: string | null,
+        title?: string | null,
+        image_url?: string | null,
+        layout?: string | null,
+        sent?: boolean | null
+      }[] | null,
+      in_reply_to_message_id?: string | null,
+      reply_message_id?: string | null,
+      replied_at?: string | null,
+      locale?: string | null | null,
+      category?: string | null,
+      metadata?: {
+      } | null,
+      tags?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      reference?: string | null,
+      cost?: {
+        amount?: string | null,
+        currency_code?: string | null,
+        transaction_amount?: string | null | null,
+        passthrough_amount?: string | null | null
+      } | null | null,
+      last_error?: {
+        code?: string | null,
+        description?: string | null,
+        occurred_at?: string | null
+      } | null | null,
+      created_at?: string | null,
+      sent_at?: string | null | null,
+      group?: string | null,
+      intent?: string | null,
+      requested_language?: string | null | null,
+      resolved_language?: string | null | null,
+      template_id?: string | null | null,
+      template_version_id?: string | null | null,
+      template_content_hash?: string | null | null
+    } | null
+  } | null
+} | {
+  type?: string | null,
+  timestamp?: string | null,
+  data?: {
+    workspace_id?: string | null,
+    message?: {
+      id?: string | null,
+      conversation_id?: string | null,
+      business_account_id?: string | null,
+      from?: string | null,
+      to?: string | null,
+      direction?: string | null,
+      status?: string | null,
+      kind?: string | null,
+      source?: string | null,
+      text?: any | {
+        attachments?: any | null
+      } | null,
+      rich_link?: {
+        rich_link_data?: {
+          url?: string | null,
+          title?: string | null,
+          assets?: {
+            image?: {
+              source_url?: string | null,
+              mime_type?: string | null,
+              layout?: string | null
+            } | null,
+            video?: {
+              url?: string | null,
+              mime_type?: string | null
+            } | null
+          } | null
+        } | null,
+        rich_link_construct?: {
+          url?: string | null,
+          store_region?: string | null
+        } | null
+      } | null,
+      interactive?: {
+        received_message?: {
+          title?: string | null,
+          subtitle?: string | null,
+          style?: string | null,
+          image_identifier?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null,
+          secondary_subtitle?: string | null,
+          tertiary_subtitle?: string | null
+        } | null,
+        reply_message?: {
+          title?: string | null,
+          subtitle?: string | null,
+          style?: string | null,
+          image_identifier?: string | null,
+          image_title?: string | null,
+          image_subtitle?: string | null,
+          secondary_subtitle?: string | null,
+          tertiary_subtitle?: string | null
+        } | null,
+        session_identifier?: string | null,
+        request_identifier?: string | null,
+        images?: {
+          identifier?: string | null,
+          source_url?: string | null,
+          description?: string | null
+        }[] | null,
+        quick_reply?: {
+          summary_text?: string | null,
+          items?: {
+            identifier?: string | null,
+            title?: string | null
+          }[] | null
+        } | null,
+        list_picker?: {
+          sections?: {
+            title?: string | null,
+            order?: number | null | null,
+            items?: {
+              identifier?: string | null,
+              title?: string | null,
+              subtitle?: string | null | null,
+              image_identifier?: string | null | null,
+              order?: number | null
+            }[] | null,
+            multiple_selection?: boolean | null
+          }[] | null
+        } | null,
+        event?: {
+          identifier?: string | null,
+          location?: {
+            title?: string | null,
+            latitude?: number | null,
+            longitude?: number | null,
+            coordinates?: string | null,
+            radius?: number | null
+          } | null,
+          timezone_offset?: number | null,
+          timezone?: string | null,
+          timeslots?: {
+            identifier?: string | null,
+            start_at?: string | null,
+            duration_seconds?: number | null
+          }[] | null,
+          image_identifier?: string | null,
+          title?: string | null
+        } | null,
+        dynamic?: {
+          data?: {
+            start_page_identifier?: string | null,
+            private?: boolean | null,
+            show_summary?: boolean | null,
+            splash?: {
+              header?: string | null,
+              splash_text?: string | null,
+              button_title?: string | null,
+              image_identifier?: string | null
+            } | null,
+            pages?: (
+              {
+                page_identifier?: string | null,
+                type?: string & string | null,
+                title?: string | null,
+                subtitle?: string | null,
+                next_page_identifier?: string | null,
+                submit_form?: boolean | null,
+                multiple_selection?: boolean | null,
+                items?: {
+                  identifier?: string | null,
+                  title?: string | null,
+                  value?: string | null,
+                  image_identifier?: string | null,
+                  next_page_identifier?: string | null
+                }[] | null
+              } | {
+                page_identifier?: string | null,
+                type?: string & string | null,
+                title?: string | null,
+                subtitle?: string | null,
+                next_page_identifier?: string | null,
+                submit_form?: boolean | null,
+                picker_title?: string | null,
+                selected_item_index?: number | null,
+                items?: {
+                  identifier?: string | null,
+                  title?: string | null,
+                  value?: string | null
+                }[] | null
+              } | {
+… 2,210 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update a webhook endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.webhooks.update({ webhook_id: 'whk_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `url` | `string` | No | Replacement delivery URL. Same rules as at creation: HTTPS, at most 2048 characters, and the host must be publicly reachable (private, loopback, and link-local addresses return a `422`). Omit to keep the current URL. A connector endpoint's URL comes from its connector and cannot be replaced: any value returns a `422`. |
+| `description` | `string` | No | Human-readable label for this endpoint, up to 256 characters. |
+| `filter` | `object \| null` | No | Replace the mailbox scope. Omit to keep it, or send null to include all resources. Scoped endpoints accept only email_mailbox events. |
+| `events` | `string[]` | No | Replaces all event subscriptions with this list. Omit to keep the current set. Types outside the event catalog return a `422`, except a type the endpoint already subscribes to that has since left the catalog: it can stay in the list. |
+| `destination` | `object` | No | Changes to how deliveries are built, shaped as at creation. Only a `connector` destination takes `connector`; on any other endpoint it returns a `422`. Omit to keep the destination. |
+| `status` | `active \| paused` | No | `paused` stops all deliveries; `active` re-enables a paused endpoint. Omit to leave the status unchanged. Events that fire while paused are not delivered and a replay cannot recover them, because they were never attempted; after re-enabling, [Replay failed deliveries](/docs/api/reference/create-webhook-replay) reaches only the deliveries that failed before the pause. A `degraded` endpoint cannot be reset through this field: it returns to `active` automatically once deliveries succeed again. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  mailbox_id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type?: webhook | connector,
+  connector?: {
+    connector_id?: string,
+    action?: string,
+    credentials?: {
+    },
+    config?: Record<string, string | null>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | HTTPS URL where the API delivers events for this endpoint. |
+| `description` | `string \| null` | No | Human-readable label for the endpoint. |
+| `filter` | `object \| null` | No | Mailbox scope configured through filter, or null. |
+| `events` | `string[] \| null` | No | Event types this endpoint is subscribed to; only matching events are delivered. Change the set with [Update a webhook endpoint](/docs/api/reference/update-webhook). |
+| `status` | `string \| null` | No | Delivery state of the endpoint. - `active`: The initial state; events are being delivered normally. - `degraded`: Recent deliveries are failing. We keep delivering and retrying, and the endpoint returns to `active` automatically once deliveries succeed again. - `paused`: All delivery is stopped, either because an update set `status` to `paused` or automatically after sustained delivery failures. A paused endpoint never resumes on its own: re-enable it with [Update a webhook endpoint](/docs/api/reference/update-webhook), then [Replay failed deliveries](/docs/api/reference/create-webhook-replay) to recover the deliveries that failed before the pause. Events that arrived while it was paused were never attempted, so a replay does not reach them. |
+| `destination` | `object \| null` | No | How each delivery to the endpoint is built. |
+| `next` | `object[] \| null` | No | What to do next with this endpoint. The responses that create or update a connector endpoint suggest testing it, which checks its fields with the connected platform. Other responses that return one endpoint return an empty list, and lists omit it. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  mailbox_id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  type?: string | null
+} | {
+  type?: string | null,
+  connector?: {
+    connector_id?: string | null,
+    action?: string | null,
+    connection_name?: string | null,
+    config?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWorkspaceWebhookClientCertificate
+
+`webhooks.updateWorkspaceWebhookClientCertificate`
+
+Update the webhook client certificate settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.webhooks.updateWorkspaceWebhookClientCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `state` | `disabled \| evaluating \| enforced` | No | Whether client certificates are off (`disabled`), checked while the previous behavior stays available (`evaluating`), or required (`enforced`). |
+| `crl_check` | `disabled \| full_chain` | No | How a certificate chain is checked against the certificate revocation list (CRL) that each certificate names. With `full_chain`, the leaf certificate and each intermediate certificate below the trusted root are checked. A certificate that names no CRL is not checked. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Whether client certificates are off (`disabled`), checked while the previous behavior stays available (`evaluating`), or required (`enforced`). |
+| `crl_check` | `string \| null` | No | How a certificate chain is checked against the certificate revocation list (CRL) that each certificate names. With `full_chain`, the leaf certificate and each intermediate certificate below the trusted root are checked. A certificate that names no CRL is not checked. |
+| `certificate` | `object \| null` | No | The certificate in use. `null` until you upload one. |
+| `signing_request` | `object \| null` | No | The signing request that waits for a signed certificate. `null` when none waits. |
+| `updated_at` | `string \| null \| null` | No | When the certificate or its state last changed. `null` until the first change. |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  subject?: string | null,
+  issuer?: string | null,
+  serial_number?: string | null,
+  fingerprint_sha256?: string | null,
+  not_before?: string | null,
+  not_after?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="signing_request full type">
+
+```text
+{
+  csr?: string | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

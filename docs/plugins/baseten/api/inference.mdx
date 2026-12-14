@@ -1,0 +1,1025 @@
+---
+title: "Baseten API: Inference"
+sidebarTitle: "Inference"
+description: "Baseten API reference for Inference: 11 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## asyncPredict
+
+`inference.asyncPredict`
+
+Queues an async predict on a deployed model and returns its request_id; the result goes to webhookEndpoint. Runs on the model's GPUs, which bill. Pick the target with environment (default production), deploymentId, development or regionalEnvironment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.asyncPredict({
+	modelId: 'abcd1234',
+	environment: 'staging',
+	input: { prompt: 'Hello' },
+	webhookEndpoint: 'https://example.com/hooks/baseten',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `environment` | `string` | No | Environment to call, such as `production` (the default) or `staging`. |
+| `deploymentId` | `string` | No | Call this deployment by ID instead of an environment. |
+| `development` | `true` | No | Call the development deployment instead of an environment. |
+| `regionalEnvironment` | `string` | No | A regional environment (such as `prod-us`): sent to its own host, model-&lt;id&gt;-&lt;env&gt;.api.baseten.co. |
+| `input` | `Record<string, JsonValue>` | Yes | The model's input, as its predict function expects it. |
+| `webhookEndpoint` | `string` | No | HTTPS URL that receives the result. Without it the model must save its outputs itself. |
+| `priority` | `number` | No | 0 (default) is the highest priority, 2 the lowest. |
+| `maxTimeInQueueSeconds` | `number` | No | How long the request may wait in the queue (default 600 s). |
+| `inferenceRetryConfig` | `object` | No | Retry backoff for the predict call. |
+
+<AccordionGroup>
+<Accordion title="inferenceRetryConfig full type">
+
+```text
+{
+  max_attempts?: number,
+  initial_delay_ms?: number,
+  max_delay_ms?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+## asyncRunRemote
+
+`inference.asyncRunRemote`
+
+Queues an async run_remote on a deployed chain and returns its request_id. Runs the chain's chainlets, which bill. Pick the target with environment (default production), deploymentId, development or regionalEnvironment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.asyncRunRemote({
+	chainId: 'chn12345',
+	input: {
+		names: ['Ada', 'Grace'],
+	},
+	priority: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chainId` | `string` | Yes | — |
+| `environment` | `string` | No | Environment to call, such as `production` (the default) or `staging`. |
+| `deploymentId` | `string` | No | Call this deployment by ID instead of an environment. |
+| `development` | `true` | No | Call the development deployment instead of an environment. |
+| `regionalEnvironment` | `string` | No | A regional environment (such as `prod-us`): sent to its own host, model-&lt;id&gt;-&lt;env&gt;.api.baseten.co. |
+| `input` | `Record<string, JsonValue>` | Yes | The chain's input, matching its run_remote signature. |
+| `webhookEndpoint` | `string` | No | HTTPS URL that receives the result. Without it the model must save its outputs itself. |
+| `priority` | `number` | No | 0 (default) is the highest priority, 2 the lowest. |
+| `maxTimeInQueueSeconds` | `number` | No | How long the request may wait in the queue (default 600 s). |
+| `inferenceRetryConfig` | `object` | No | Retry backoff for the predict call. |
+
+<AccordionGroup>
+<Accordion title="inferenceRetryConfig full type">
+
+```text
+{
+  max_attempts?: number,
+  initial_delay_ms?: number,
+  max_delay_ms?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+---
+
+## cancelAsyncRequest
+
+`inference.cancelAsyncRequest`
+
+Cancels a queued async request (only QUEUED requests can be canceled). Pass modelId or chainId. Cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.cancelAsyncRequest({ modelId: 'abcd1234', requestId: 'req1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | No | — |
+| `chainId` | `string` | No | — |
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `canceled` | `boolean` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## chatCompletions
+
+`inference.chatCompletions`
+
+Create a chat completion. Creates a chat completion for the provided conversation. This endpoint is fully compatible with the OpenAI Chat Completions API, allowing you to use standard OpenAI SDKs by changing only the base URL and API key. Runs a Model APIs model (OpenAI-compatible); billed per token. Returns one JSON reply (no streaming).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.chatCompletions({
+	model: 'deepseek-ai/DeepSeek-V4.1-Flash',
+	messages: [{ role: 'user', content: 'Say hello in five words.' }],
+	max_tokens: 32,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | A list of messages representing the conversation history. Supports roles: `system`, `user`, `assistant`, and `tool`. |
+| `model` | `string` | Yes | The model slug to use for completion, such as `deepseek-ai/DeepSeek-V4.1-Flash-1017`. Find available models at [Model APIs](https://app.baseten.co/model-apis/create). |
+| `frequency_penalty` | `number` | No | Penalizes tokens based on how frequently they appear in the text so far. Positive values decrease repetition. Support varies by model. |
+| `logit_bias` | `Record<string, number>` | No | A map of token IDs to bias values (-100 to 100). Use this to increase or decrease the likelihood of specific tokens appearing in the output. |
+| `logprobs` | `boolean` | No | If `true`, returns log probabilities of the output tokens. Log probability support varies by model. |
+| `top_logprobs` | `number` | No | Number of most likely tokens to return at each position (0-20). Requires `logprobs: true`. Log probability support varies by model. |
+| `max_tokens` | `number` | No | Maximum number of tokens to generate. If your request input plus `max_tokens` exceeds the model's context length, `max_tokens` is truncated. If your request exceeds the context length by more than 16k tokens or if `max_tokens` signals no preference, context reservation is throttled to 49512 tokens. Higher `max_tokens` values slightly deprioritize request scheduling. |
+| `n` | `number` | No | Number of completions to generate. Only `1` is supported. |
+| `presence_penalty` | `number` | No | Penalizes tokens based on whether they have appeared in the text so far. Positive values encourage the model to discuss new topics. Support varies by model. |
+| `response_format` | `object` | No | Specifies the output format. Use `{"type": "json_object"}` for JSON mode, or `{"type": "json_schema", "json_schema": {...}}` for structured outputs with a specific schema. |
+| `seed` | `number` | No | Random seed for deterministic generation. Determinism is not guaranteed across different hardware or model versions. |
+| `stop` | `string \| string[]` | No | Up to 32 sequences where the API stops generating further tokens. Can be a string or array of strings. |
+| `temperature` | `number` | No | Controls randomness in the output. Lower values like 0.2 produce more focused and deterministic responses. Higher values like 1.5 produce more creative and varied output. |
+| `top_p` | `number` | No | Nucleus sampling: only consider tokens with cumulative probability up to this value. Lower values like 0.1 produce more focused output. |
+| `tools` | `object[]` | No | A list of tools (functions) the model may call. Each tool should have a `type: "function"` and a `function` object with `name`, `description`, and `parameters`. |
+| `tool_choice` | `none \| required \| auto \| object` | No | Controls which tool (if any) the model calls. - `none`: Never call a tool. - `auto`: Model decides whether to call a tool. - `required`: Model must call at least one tool. - `{"type": "function", "function": {"name": "..."}}`: Call a specific function. |
+| `parallel_tool_calls` | `boolean` | No | If `true`, the model can call multiple tools in a single response. |
+| `user` | `string` | No | A unique identifier for the end-user, useful for tracking and abuse detection. |
+| `best_of` | `number` | No | Number of candidate sequences to generate and return the best from. Only a value of 1 is supported. |
+| `top_k` | `number` | No | Limits token selection to the top K most probable tokens at each step. Lower values like 10 produce more focused output. Set to -1 to disable. |
+| `top_p_min` | `number` | No | Minimum value for dynamic `top_p`. When set, `top_p` dynamically adjusts but does not go below this value. |
+| `min_p` | `number` | No | Minimum probability threshold for token selection. Filters out tokens with probability below `min_p * max_probability`. |
+| `reasoning` | `object \| null` | No | Per-request reasoning controls. `max_tokens` caps reasoning tokens independently of the top-level `max_tokens` and overrides the model's default reasoning cap. Enforced on DeepSeek V4 Flash 0731, where reasoning is otherwise capped at 4096 tokens per request; other models ignore it. Applies when reasoning is enabled. |
+| `reasoning_effort` | `none \| minimal \| low \| medium \| high \| xhigh \| max \| null` | No | How much reasoning a reasoning-capable model performs before answering. The gateway accepts `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`; models without reasoning support ignore the parameter. See the Model APIs reasoning page for per-model values. |
+| `repetition_penalty` | `number` | No | Multiplicative penalty for repeated tokens. Values greater than 1.0 discourage repetition, values less than 1.0 encourage it. |
+| `length_penalty` | `number` | No | Exponential penalty applied to sequence length during beam search. Values greater than 1.0 favor longer sequences. |
+| `early_stopping` | `boolean` | No | If `true`, stops generation when at least `n` complete candidates are found. |
+| `bad` | `string \| string[]` | No | Words or phrases to avoid in the output. Support varies by model. |
+| `bad_token_ids` | `number[]` | No | Token IDs to avoid in the output. Support varies by model. |
+| `stop_token_ids` | `number[]` | No | List of token IDs that cause generation to stop when encountered. |
+| `include_stop_str_in_output` | `boolean` | No | If `true`, includes the matched stop string in the output. |
+| `ignore_eos` | `boolean` | No | If `true`, continues generating past the end-of-sequence token. |
+| `min_tokens` | `number` | No | Minimum number of tokens to generate before stopping. Useful for ensuring responses are not too short. |
+| `skip_special_tokens` | `boolean` | No | If `true`, removes special tokens from the generated output. |
+| `spaces_between_special_tokens` | `boolean` | No | If `true`, adds spaces between special tokens in the output. |
+| `truncate_prompt_tokens` | `number` | No | If set, truncates the prompt to this many tokens. Useful for handling inputs that may exceed context limits. |
+| `echo` | `boolean` | No | If `true` and the last message role matches the generation role, prepends that message to the output. |
+| `add_generation_prompt` | `boolean` | No | If `true`, adds the generation prompt from the chat template, such as `<\|assistant\|>`. Set to `false` for completion-style generation. |
+| `add_special_tokens` | `boolean` | No | If `true`, adds special tokens like BOS to the prompt beyond what the chat template adds. For most models, the chat template handles special tokens, so this should be `false`. |
+| `documents` | `Record<string, string>[]` | No | A list of documents for RAG (retrieval-augmented generation). Each document is a dict with string keys and values that the model can reference. |
+| `chat_template` | `string` | No | A custom Jinja template for formatting the conversation. If not provided, uses the model's default template. |
+| `chat_template_args` | `object` | No | Additional arguments to pass to the chat template renderer. |
+| `disaggregated_params` | `object` | No | Advanced parameters for disaggregated serving. Used internally. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: system | user | assistant | tool,
+  content?: string | (
+    {
+      type: text,
+      text: string
+    } | {
+      type: image_url,
+      image_url: {
+        url: string,
+        detail?: auto | low | high
+      }
+    } | {
+      type: input_audio,
+      input_audio: {
+        data: string,
+        format: wav | mp3
+      }
+    }
+  )[] | null,
+  name?: string,
+  tool_calls?: {
+    id: string,
+    index?: number,
+    function: {
+      arguments: string | {
+      },
+      name: string
+    },
+    type: function
+  }[],
+  tool_call_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+  type: text
+} | {
+  type: json_schema,
+  json_schema: {
+    name: string,
+    description?: string,
+    schema: {
+    },
+    strict?: true
+  }
+} | {
+  type: json_object
+} | {
+  type: grammar,
+  grammar: string
+} | {
+  type: structural_tag,
+  structural_tag: string
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  type?: function,
+  function: {
+    name: string,
+    description?: string,
+    parameters?: {
+    },
+    strict?: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+none | required | auto | {
+  function: {
+    name: string
+  },
+  type?: function
+}
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  max_tokens?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chat_template_args full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="disaggregated_params full type">
+
+```text
+{
+  request_type: string,
+  first_gen_tokens?: number[],
+  ctx_request_id?: number,
+  opaque_state?: string,
+  draft_tokens?: number[],
+  multimodal_embedding_handles?: {
+  }[],
+  multimodal_hashes?: number[][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique identifier for the chat completion. |
+| `object` | `string \| null` | No | The object type, always `chat.completion` or `chat.completion.chunk` for streaming. |
+| `created` | `number \| null` | No | The Unix timestamp (in seconds) of when the completion was created. |
+| `model` | `string \| null` | No | The model used for the completion. |
+| `choices` | `object[] \| null` | No | A list of chat completion choices. |
+| `usage` | `object \| null` | No | Token usage statistics for the request. |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  index?: number | null,
+  message?: {
+    role?: string | null,
+    content?: string | null | null,
+    reasoning_content?: string | null | null,
+    tool_calls?: {
+      index?: number | null,
+      id?: string | null,
+      type?: string | null,
+      function?: {
+        name?: string | null,
+        arguments?: string | null
+      } | null
+    }[] | null
+  } | null,
+  finish_reason?: string | null | null,
+  stop_reason?: string | number | null | null,
+  logprobs?: {
+    content?: {
+      token?: string | null,
+      logprob?: number | null,
+      bytes?: number[] | null,
+      top_logprobs?: {
+        token?: string | null,
+        logprob?: number | null,
+        bytes?: number[] | null
+      }[] | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  completion_tokens?: number | null,
+  prompt_tokens?: number | null,
+  total_tokens?: number | null,
+  completion_tokens_details?: {
+    accepted_prediction_tokens?: number | null,
+    audio_tokens?: number | null,
+    reasoning_tokens?: number | null,
+    rejected_prediction_tokens?: number | null
+  } | null,
+  prompt_tokens_details?: {
+    audio_tokens?: number | null,
+    cached_tokens?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAsyncQueueStatus
+
+`inference.getAsyncQueueStatus`
+
+Gets how many async requests are queued and in progress for a deployed model. Pick the target with environment (default production), deploymentId, development or regionalEnvironment.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.inference.getAsyncQueueStatus({ modelId: 'abcd1234', deploymentId: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `environment` | `string` | No | Environment to call, such as `production` (the default) or `staging`. |
+| `deploymentId` | `string` | No | Call this deployment by ID instead of an environment. |
+| `development` | `true` | No | Call the development deployment instead of an environment. |
+| `regionalEnvironment` | `string` | No | A regional environment (such as `prod-us`): sent to its own host, model-&lt;id&gt;-&lt;env&gt;.api.baseten.co. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+| `num_queued_requests` | `number` | Yes | — |
+| `num_in_progress_requests` | `number` | Yes | — |
+
+
+
+---
+
+## getAsyncRequest
+
+`inference.getAsyncRequest`
+
+Gets the status of an async model or chain request (QUEUED, IN_PROGRESS, SUCCEEDED, FAILED, EXPIRED, CANCELED, WEBHOOK_FAILED) and its errors. Pass modelId or chainId.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.inference.getAsyncRequest({ modelId: 'abcd1234', requestId: 'req1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | No | — |
+| `chainId` | `string` | No | — |
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `model_id` | `string` | No | — |
+| `chain_id` | `string` | No | — |
+| `deployment_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `webhook_status` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `status_at` | `string` | Yes | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code: string,
+  message: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages
+
+`inference.messages`
+
+Create a message. Creates a response message for the provided conversation. Compatible with the Anthropic Messages API, so the Anthropic SDK works against this endpoint by changing base_url and overriding the default x-api-key header with Authorization. Runs a Model APIs model through the Anthropic-compatible Messages API; billed per token. Returns one JSON reply (no streaming).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.messages({
+	model: 'deepseek-ai/DeepSeek-V4.1-Flash',
+	max_tokens: 32,
+	messages: [{ role: 'user', content: 'Say hello in five words.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The model slug to use. Find available models at [Model APIs](https://app.baseten.co/model-apis/create). |
+| `messages` | `object[]` | Yes | The conversation history as an ordered list of input messages. Alternating `user` and `assistant` roles are expected; the final message must be from the `user`. |
+| `max_tokens` | `number` | Yes | The maximum number of tokens to generate in the response. Required by the Messages API. The response may be shorter if it finishes naturally or hits a stop sequence. |
+| `system` | `string \| object[]` | No | A system prompt that sets the model's behavior. Pass either a single string or an array of text content blocks. |
+| `temperature` | `number` | No | Controls randomness. Lower values are more deterministic. Range: 0 to 1. |
+| `top_p` | `number` | No | Nucleus sampling: only consider tokens with cumulative probability up to this value. |
+| `top_k` | `number` | No | Limits token selection to the top K most probable tokens at each step. |
+| `stop_sequences` | `string[]` | No | Custom text sequences that will stop generation. When a stop sequence is hit, `stop_reason` is `stop_sequence` and `stop_sequence` contains the matched string. |
+| `tools` | `object[]` | No | A list of tools the model may call. Each tool has a `name`, `description`, and `input_schema` (a JSON Schema object). |
+| `tool_choice` | `object` | No | Controls which tool (if any) the model calls. |
+| `metadata` | `object` | No | An object describing metadata about the request. Supports `user_id` for abuse detection. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: user | assistant,
+  content: string | (
+    {
+      type: text,
+      text: string
+    } | {
+      type: tool_use,
+      id: string,
+      name: string,
+      input: {
+      }
+    } | {
+      type: tool_result,
+      tool_use_id: string,
+      content: string | {
+        type: text,
+        text: string
+      }[],
+      is_error?: boolean
+    }
+  )[]
+}[]
+```
+</Accordion>
+
+<Accordion title="system full type">
+
+```text
+string | {
+  type: text,
+  text: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  input_schema: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+{
+  type: auto,
+  disable_parallel_tool_use?: boolean
+} | {
+  type: any
+} | {
+  type: tool,
+  name: string
+} | {
+  type: none
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  user_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique identifier for this message, such as `msg_abc123`. |
+| `type` | `string \| null` | No | The object type, always `message`. |
+| `role` | `string \| null` | No | The role of the generated message, always `assistant`. |
+| `content` | `object[] \| null` | No | An array of content blocks generated by the model. Text responses contain a single `text` block; responses that invoke tools contain `tool_use` blocks. |
+| `model` | `string \| null` | No | The model slug that produced the response. |
+| `stop_reason` | `string \| null` | No | Why the model stopped generating: `end_turn` (natural stop), `max_tokens` (hit the `max_tokens` limit), `stop_sequence` (matched a `stop_sequences` entry), or `tool_use` (model invoked a tool). |
+| `stop_sequence` | `string \| null \| null` | No | The stop sequence that was matched, if `stop_reason` is `stop_sequence`. Otherwise `null`. |
+| `usage` | `object \| null` | No | Token usage statistics. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+(
+  {
+    type?: string | null,
+    text?: string | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    name?: string | null,
+    input?: {
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  cache_read_input_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## predict
+
+`inference.predict`
+
+Calls a deployed model's predict endpoint and returns its JSON output. Runs on the model's GPUs, which bill, and can wake a scaled-to-zero deployment. Pick the target with environment (default production), deploymentId, development or regionalEnvironment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.predict({
+	modelId: 'abcd1234',
+	input: { prompt: 'Hello' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `environment` | `string` | No | Environment to call, such as `production` (the default) or `staging`. |
+| `deploymentId` | `string` | No | Call this deployment by ID instead of an environment. |
+| `development` | `true` | No | Call the development deployment instead of an environment. |
+| `regionalEnvironment` | `string` | No | A regional environment (such as `prod-us`): sent to its own host, model-&lt;id&gt;-&lt;env&gt;.api.baseten.co. |
+| `input` | `string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>` | Yes | The model's input, as its predict function expects it. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## responses
+
+`inference.responses`
+
+Create a response. Creates a model response from an input string or a list of input items. Requests are stateless: Baseten stores no response, so send prior turns back as input rather than referring to an earlier response. Runs a Model APIs model through the Responses API; billed per token. Returns one JSON reply (no streaming).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.responses({ model: 'deepseek-ai/DeepSeek-V4.1-Flash', input: 'Say hello in five words.', max_output_tokens: 32 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Model slug, such as `zai-org/GLM-5.3`. |
+| `input` | `string \| object[]` | Yes | A prompt string, or the full conversation as input items. Include prior user messages, all response output items, and a function_call_output for each application function call. |
+| `instructions` | `string` | No | System-level instructions for the request. |
+| `max_output_tokens` | `number` | No | Upper bound on generated tokens, including reasoning tokens. |
+| `temperature` | `number` | No | Sampling temperature, from 0 to 2. |
+| `top_p` | `number` | No | Nucleus sampling threshold, from 0 to 1. |
+| `tools` | `object[]` | No | Function tools the model can call. |
+| `tool_choice` | `auto \| required \| none \| object` | No | Whether the model calls a tool. `auto` lets the model decide, `required` forces a call, `none` forbids one. |
+| `parallel_tool_calls` | `boolean` | No | Lets the model emit more than one function call in a response. |
+| `text` | `object` | No | Output format for the message text. |
+| `reasoning` | `object` | No | Reasoning settings for models that expose them. |
+| `metadata` | `Record<string, string>` | No | Up to 16 key-value pairs, echoed back on the response. |
+| `truncation` | `auto \| disabled` | No | `auto` or `disabled`. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | (
+  {
+    role: user | assistant | system | developer,
+    content: string | {
+      type: input_text | output_text,
+      text: string
+    }[],
+    type?: message
+  } | {
+    type: reasoning,
+    id: string,
+    summary?: {
+    }[],
+    content?: {
+      type: reasoning_text,
+      text: string
+    }[]
+  } | {
+    type: function_call,
+    id?: string,
+    call_id: string,
+    name: string,
+    arguments: string
+  } | {
+    type: function_call_output,
+    call_id: string,
+    output: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  type: function,
+  name: string,
+  description?: string,
+  parameters: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+auto | required | none | {
+  type: function,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  format?: {
+    type: text
+  } | {
+    type: json_schema,
+    name: string,
+    schema: {
+    },
+    strict?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: minimal | low | medium | high
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Response identifier, prefixed `resp_`. |
+| `object` | `string \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `completed_at` | `number \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `output` | `object[] \| null` | No | Output items in the order the model produced them. |
+| `usage` | `object \| null` | No | — |
+| `incomplete_details` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `instructions` | `string \| null \| null` | No | — |
+| `max_output_tokens` | `number \| null \| null` | No | — |
+| `parallel_tool_calls` | `boolean \| null` | No | — |
+| `temperature` | `number \| null` | No | — |
+| `top_p` | `number \| null` | No | — |
+| `tool_choice` | `string \| null` | No | — |
+| `tools` | `object[] \| null` | No | — |
+| `truncation` | `string \| null` | No | — |
+| `service_tier` | `string \| null` | No | — |
+| `text` | `object \| null` | No | — |
+| `reasoning` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+(
+  {
+    type?: string | null,
+    id?: string | null,
+    status?: string | null,
+    role?: string | null,
+    content?: {
+      type?: string | null,
+      text?: string | null,
+      annotations?: {
+      }[] | null
+    }[] | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    summary?: {
+    }[] | null,
+    content?: {
+      type?: string | null,
+      text?: string | null
+    }[] | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    call_id?: string | null,
+    name?: string | null,
+    arguments?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  input_tokens_details?: {
+    cached_tokens?: number | null,
+    cache_write_tokens?: number | null
+  } | null,
+  output_tokens?: number | null,
+  output_tokens_details?: {
+    reasoning_tokens?: number | null
+  } | null,
+  total_tokens?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+  reason?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runRemote
+
+`inference.runRemote`
+
+Calls a deployed chain's run_remote entrypoint and returns its JSON output. Runs the chain's chainlets, which bill. Pick the target with environment (default production), deploymentId, development or regionalEnvironment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.runRemote({
+	chainId: 'chn12345',
+	input: {
+		names: ['Ada', 'Grace'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chainId` | `string` | Yes | — |
+| `environment` | `string` | No | Environment to call, such as `production` (the default) or `staging`. |
+| `deploymentId` | `string` | No | Call this deployment by ID instead of an environment. |
+| `development` | `true` | No | Call the development deployment instead of an environment. |
+| `regionalEnvironment` | `string` | No | A regional environment (such as `prod-us`): sent to its own host, model-&lt;id&gt;-&lt;env&gt;.api.baseten.co. |
+| `input` | `Record<string, JsonValue>` | Yes | The chain's input, matching its run_remote signature. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## wake
+
+`inference.wake`
+
+Wakes a scaled-to-zero model deployment: starts replicas, which bill while they run. Answers once the wake is accepted. Pick the target with environment (default production), deploymentId, development or regionalEnvironment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.inference.wake({ modelId: 'abcd1234', development: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelId` | `string` | Yes | — |
+| `environment` | `string` | No | Environment to call, such as `production` (the default) or `staging`. |
+| `deploymentId` | `string` | No | Call this deployment by ID instead of an environment. |
+| `development` | `true` | No | Call the development deployment instead of an environment. |
+| `regionalEnvironment` | `string` | No | A regional environment (such as `prod-us`): sent to its own host, model-&lt;id&gt;-&lt;env&gt;.api.baseten.co. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `true` | Yes | — |
+
+
+
+---
+

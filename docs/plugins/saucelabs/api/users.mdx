@@ -1,0 +1,883 @@
+---
+title: "Sauce Labs API: Users"
+sidebarTitle: "Users"
+description: "Sauce Labs API reference for Users: 16 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`users.activate`
+
+Activates a user that was deactivated, giving back their access to Sauce Labs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.activate({ user_id: '3d60780314724ab8ac688b50aadd9ff9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. You can look up a user's ID using the Lookup Users endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `teams` | `any[] \| null` | No | — |
+| `roles` | `any[] \| null` | No | — |
+| `is_staff` | `boolean \| null` | No | — |
+| `is_superuser` | `boolean \| null` | No | — |
+| `user_type` | `string \| null` | No | — |
+| `groups` | `any[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `is_organization_admin` | `boolean \| null` | No | — |
+| `is_team_admin` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`users.create`
+
+Creates a user in your organization: first_name, last_name, email, username, password, role (1 organization admin, 4 team admin, 3 member, the default) and team. Sauce Labs emails the new user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.create({
+	first_name: 'John',
+	last_name: 'Smith',
+	email: 'ada@saucelabs.com',
+	username: 'jsmith',
+	password: '$m1th*RULES',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | The new user's first name. |
+| `last_name` | `string` | Yes | The new user's last name. |
+| `email` | `string` | Yes | The user's contact email address. |
+| `username` | `string` | Yes | A login username for the new user. |
+| `password` | `string` | Yes | A login password for the new user. The password requirements are: - 1 lowercase letter - 1 uppercase letter - 1 digit - 1 special character - 8 characters minimum - No blank spaces |
+| `role` | `number` | No | New user's permission role. Valid values are: - 1 - Organization Admin - 4 - Team Admin - 3 - Member (default) |
+| `team` | `string` | No | ID of the team to assign the new user to. Must be the UUID of a team that exists in your organization. You can look up team IDs using the Lookup Teams endpoint. - If omitted: the user is created in the default team - Example: b3de7078b79841b59d2e54127269afe3 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+| `is_staff` | `boolean \| null` | No | — |
+| `is_superuser` | `boolean \| null` | No | — |
+| `user_type` | `string \| null` | No | — |
+| `groups` | `any[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `is_organization_admin` | `boolean \| null` | No | — |
+| `is_team_admin` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  settings?: {
+    virtual_machines?: number | null,
+    real_devices?: number | null,
+    live_only?: boolean | null
+  } | null,
+  group?: {
+  } | null,
+  is_default?: boolean | null,
+  org_uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  name?: string | null,
+  role?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`users.deactivate`
+
+Deactivates a user: they can no longer sign in, call the API or run tests until activated again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.deactivate({ user_id: '3d60780314724ab8ac688b50aadd9ff9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. You can look up a user's ID using the Lookup Users endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `teams` | `any[] \| null` | No | — |
+| `roles` | `any[] \| null` | No | — |
+| `is_staff` | `boolean \| null` | No | — |
+| `is_superuser` | `boolean \| null` | No | — |
+| `user_type` | `string \| null` | No | — |
+| `groups` | `any[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `is_organization_admin` | `boolean \| null` | No | — |
+| `is_team_admin` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Returns the full profile of the specified user. The `ID` of the user is the only valid unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.users.get({ user_id: '3d60780314724ab8ac688b50aadd9ff9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The user's unique identifier. You can look up the IDs of users in your organization using the Lookup Users endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `teams` | `any[] \| null` | No | — |
+| `roles` | `any[] \| null` | No | — |
+| `is_staff` | `boolean \| null` | No | — |
+| `is_superuser` | `boolean \| null` | No | — |
+| `user_type` | `string \| null` | No | — |
+| `groups` | `any[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `is_organization_admin` | `boolean \| null` | No | — |
+| `is_team_admin` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccessKey
+
+`users.getAccessKey`
+
+Returns a user's access key. The key signs in to the API and runs tests as that user, so this read is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.getAccessKey({ user_id: '3d60780314724ab8ac688b50aadd9ff9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. You can look up a user's ID using the Lookup Users endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `access_key` | `string \| null` | No | — |
+
+
+
+---
+
+## getActiveTeam
+
+`users.getActiveTeam`
+
+Returns the team your account currently works in (a user in several teams switches between them): team id, name, settings and whether it is the organization's default team.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.users.getActiveTeam({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## getConcurrency
+
+`users.getConcurrency`
+
+Returns details about the current in-use virtual machines and real devices along with the maximum allowed values. Real Devices At this time, the current usage for real devices is not accurately returned in the response. As a workaround, use the following endpoint:
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.users.getConcurrency({ username: 'jsmith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The username of the user whose concurrency you are looking up. You can look up a user's name using a variety of filtering parameters with the Lookup Users endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `concurrency` | `object \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="concurrency full type">
+
+```text
+{
+  organization?: {
+    allowed?: {
+      mac_vms?: number | null,
+      rds?: number | null,
+      vms?: number | null
+    } | null,
+    current?: {
+      mac_vms?: number | null,
+      rds?: number | null,
+      vms?: number | null
+    } | null,
+    id?: string | null
+  } | null,
+  team?: {
+    allowed?: {
+      mac_vms?: number | null,
+      rds?: number | null,
+      vms?: number | null
+    } | null,
+    current?: {
+      mac_vms?: number | null,
+      rds?: number | null,
+      vms?: number | null
+    } | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Queries the organization of the requesting account and returns the number of users matching the query and a basic profile of each user, including the `ID` value, which may be a required parameter of other API calls related to a specific user. You can narrow the results of your query using any of the following filtering parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Comma-separated user IDs. Allows to receive details of multiple user at once. For example, id=3d60780314724ab8ac688b50aadd9ff9,f9acc7c5b1da4fd0902b184c4f0b6324 would return details of users with IDs included in the provided list. |
+| `username` | `string` | No | Limits the results to usernames that begin with the specified value. For example, username=an would return all users in the organization with usernames beginning with "an". |
+| `teams` | `string` | No | Limit results to users who belong to the specified team_ids. Specify multiple teams as comma-separated values. |
+| `roles` | `number` | No | Limit results to users who are assigned certain roles. Valid values are: - 1 - Organization Admin - 4 - Team Admin - 3 - MemberSpecify multiple roles as comma-separated values. |
+| `phrase` | `string` | No | Limit results to users whose first name, last name, or email address begins with the specified value. |
+| `status` | `string` | No | Limit results to users of the specifid status. Valid values are: - active - pending - inactive |
+| `limit` | `number` | No | Limit results to a maximum number per page. Default value is 20. |
+| `offset` | `number` | No | The starting record number from which to return results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  settings?: {
+  } | null,
+  group?: {
+  } | null,
+  is_default?: boolean | null,
+  org_uuid?: string | null,
+  user_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTeams
+
+`users.listTeams`
+
+Returns the number of teams a user belongs to and provides information about each team, including whether it is the default and its concurrency settings. At this time, users may only belong to a maximum of one team.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.users.listTeams({ user_id: '3d60780314724ab8ac688b50aadd9ff9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. You can look up a user's ID using the Lookup Users endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  settings?: {
+    virtual_machines?: number | null,
+    real_devices?: number | null,
+    live_only?: boolean | null
+  } | null,
+  group?: {
+  } | null,
+  is_default?: boolean | null,
+  org_uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`users.replace`
+
+Replaces a user's first name, last name and password (password with verify_password). A new password signs the user in from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.replace({
+	user_id: '3d60780314724ab8ac688b50aadd9ff9',
+	first_name: 'Hannibal',
+	last_name: 'Smith',
+	password: '$m1th*RULEStheworld',
+	verify_password: '$m1th*RULEStheworld',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. You can look up a user's ID using the Lookup Users endpoint. |
+| `first_name` | `string` | Yes | The user's first name. |
+| `last_name` | `string` | Yes | The user's last name. |
+| `password` | `string` | Yes | A login password for the new user. The password requirements are: - 1 lowercase letter - 1 uppercase letter - 1 digit - 1 special character - 8 characters minimum - No blank spaces |
+| `verify_password` | `string` | Yes | A confirmation of the password. This value must match the password value in the request. |
+| `email` | `string` | No | The user's email address. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resetAccessKey
+
+`users.resetAccessKey`
+
+Creates a new access key for a user and returns it. The old key stops working at once, so tests and tools that use it fail until they get the new one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.resetAccessKey({ user_id: '3d60780314724ab8ac688b50aadd9ff9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. You can look up a user's ID using the Lookup Users endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `access_key` | `string \| null` | No | — |
+
+
+
+---
+
+## setMember
+
+`users.setMember`
+
+Assigns the `member` role to the user. If the user is currently assigned any Admin rights, this call removes those rights.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.setMember({ user_id: '3d60780314724ab8ac688b50aadd9ff9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. You can look up a user's ID using the Lookup Users endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `teams` | `any[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+| `is_staff` | `boolean \| null` | No | — |
+| `is_superuser` | `boolean \| null` | No | — |
+| `user_type` | `string \| null` | No | — |
+| `groups` | `any[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `is_organization_admin` | `boolean \| null` | No | — |
+| `is_team_admin` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  name?: string | null,
+  role?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setOrgAdmin
+
+`users.setOrgAdmin`
+
+Assigns administrator rights to the user within their organization. Organization Admins automatically have Team Admin rights in all the teams in the Organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.setOrgAdmin({ user_id: '3d60780314724ab8ac688b50aadd9ff9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. You can look up a user's ID using the Lookup Users endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `teams` | `any[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+| `is_staff` | `boolean \| null` | No | — |
+| `is_superuser` | `boolean \| null` | No | — |
+| `user_type` | `string \| null` | No | — |
+| `groups` | `any[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `is_organization_admin` | `boolean \| null` | No | — |
+| `is_team_admin` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  name?: string | null,
+  role?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTeamAdmin
+
+`users.setTeamAdmin`
+
+Assigns administrator rights to the user within their current team. If the user is currently assigned an Org Admin role, this call would reduce the rights to only those of a Team Admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.setTeamAdmin({ user_id: '3d60780314724ab8ac688b50aadd9ff9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. You can look up a user's ID using the Lookup Users endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `teams` | `any[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+| `is_staff` | `boolean \| null` | No | — |
+| `is_superuser` | `boolean \| null` | No | — |
+| `user_type` | `string \| null` | No | — |
+| `groups` | `any[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `is_organization_admin` | `boolean \| null` | No | — |
+| `is_team_admin` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  name?: string | null,
+  role?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTeams
+
+`users.setTeams`
+
+Assign user to one or multiple teams. New team assignments will replace the existing ones. User assigned to multiple teams will be able to switch between them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.setTeams({
+	user_id: '3d60780314724ab8ac688b50aadd9ff9',
+	teams: ['9d3460738c28491a81d7ea16704a9edd'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the Sauce Labs user. You can look up the ID of a user in your organization using the Lookup Users endpoint. |
+| `teams` | `string[]` | Yes | List of unique team identifiers. You can look up the ID of teams in your organization using the Lookup Teams endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sauce Labs accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Changes one or more of a user's first name, last name and password (password with verify_password); fields left out keep their value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saucelabs.api.users.update({ user_id: '3d60780314724ab8ac688b50aadd9ff9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user to update. You can look up a user's ID using the Lookup Users endpoint. |
+| `first_name` | `string` | No | The user's first name. |
+| `last_name` | `string` | No | The user's last name. |
+| `password` | `string` | No | A login password for the new user. The password requirements are: - 1 lowercase letter - 1 uppercase letter - 1 digit - 1 special character - 8 characters minimum - No blank spaces |
+| `verify_password` | `string` | No | A confirmation of the password. If the password parameter is included in the call, this parameter is required and the values for both must match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `teams` | `any[] \| null` | No | — |
+| `roles` | `any[] \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `is_organization_admin` | `boolean \| null` | No | — |
+| `is_team_admin` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

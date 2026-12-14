@@ -1,0 +1,307 @@
+---
+title: "Factorial API: Feedbacks"
+sidebarTitle: "Feedbacks"
+description: "Factorial API reference for Feedbacks: 5 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`feedbacks.create`
+
+This endpoint allows to create new feedback entries for candidates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.factorial.api.feedbacks.create({
+	ats_candidate_id: '1',
+	rating: 4,
+	ats_application_id: '1',
+	ats_application_phase_id: '1',
+	description: 'The candidate has a great attitude and is a good fit for the team.',
+	mention_ids: ['REG'],
+	ats_evaluation_forms_id: '[1, 2, 3]',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ats_candidate_id` | `string` | Yes | the ID of the candidate to whom the new feedback will be associated. |
+| `rating` | `number` | No | the overall rating from 1 to 5 to be given to the candidate's application. |
+| `ats_application_id` | `string` | No | the ID of the application related to the feedback. |
+| `ats_application_phase_id` | `string` | No | the ID of the phase within the application related to the feedback. |
+| `description` | `string` | No | a string describing the feedback provided. |
+| `mention_ids` | `string[]` | No | the IDs of the accesses for sending notifications if they have it enabled. They must have permissions to see the assosiated application. |
+| `ats_evaluation_forms_id` | `string` | No | IDs of the form to which the feedback belongs if the evaluation forms feature is active. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  rating?: number | null,
+  description?: string | null,
+  ats_application_id?: string | null,
+  ats_application_phase_id?: string | null,
+  created_at?: string | null,
+  ats_candidate_id?: string | null,
+  ats_evaluation_forms_id?: string | null,
+  evaluation_form_answers?: {
+    question_id?: string | null,
+    score?: number | null,
+    note?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`feedbacks.delete`
+
+This endpoint allows to delete a specific feedback entry associated with a candidate's application.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.factorial.api.feedbacks.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  rating?: number | null,
+  description?: string | null,
+  ats_application_id?: string | null,
+  ats_application_phase_id?: string | null,
+  created_at?: string | null,
+  ats_candidate_id?: string | null,
+  ats_evaluation_forms_id?: string | null,
+  evaluation_form_answers?: {
+    question_id?: string | null,
+    score?: number | null,
+    note?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`feedbacks.get`
+
+This endpoint retrieves all feedbacks associated with a candidate's applications.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.feedbacks.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | retrieve only the feedbacks that match the IDs passed in the request. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  rating?: number | null,
+  description?: string | null,
+  ats_application_id?: string | null,
+  ats_application_phase_id?: string | null,
+  created_at?: string | null,
+  ats_candidate_id?: string | null,
+  ats_evaluation_forms_id?: string | null,
+  evaluation_form_answers?: {
+    question_id?: string | null,
+    score?: number | null,
+    note?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`feedbacks.list`
+
+This endpoint retrieves all feedbacks associated with a candidate's applications. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.feedbacks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | retrieve only the feedbacks that match the IDs passed in the request. |
+| `ats_application_ids` | `string[]` | No | filter feedbacks based on multiple application IDs. |
+| `ats_candidate_id` | `string` | No | fetch feedbacks related to a specific candidate. |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    rating?: number | null,
+    description?: string | null,
+    ats_application_id?: string | null,
+    ats_application_phase_id?: string | null,
+    created_at?: string | null,
+    ats_candidate_id?: string | null,
+    ats_evaluation_forms_id?: string | null,
+    evaluation_form_answers?: {
+      question_id?: string | null,
+      score?: number | null,
+      note?: string | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`feedbacks.update`
+
+This endpoint allows to update existing feedback entries associated with candidates' applications.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.feedbacks.update({
+	id: '1',
+	rating: 5,
+	description: 'The candidate has a great attitude and is a good fit for the team.',
+	ats_application_phase_id: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | the ID of the feedback entry to be updated. |
+| `rating` | `number` | No | the overall rating from 1 to 5 for the candidate's application. |
+| `description` | `string` | No | the description of the feedback provided. |
+| `ats_application_phase_id` | `string` | No | the ID of the phase within the application related to the feedback. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  rating?: number | null,
+  description?: string | null,
+  ats_application_id?: string | null,
+  ats_application_phase_id?: string | null,
+  created_at?: string | null,
+  ats_candidate_id?: string | null,
+  ats_evaluation_forms_id?: string | null,
+  evaluation_form_answers?: {
+    question_id?: string | null,
+    score?: number | null,
+    note?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

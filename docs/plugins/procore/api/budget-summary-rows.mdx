@@ -1,0 +1,186 @@
+---
+title: "Procore API: Budget Summary Rows"
+sidebarTitle: "Budget Summary Rows"
+description: "Procore API reference for Budget Summary Rows: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listForProjectS
+
+`budgetSummaryRows.listForProjectS`
+
+Get summary rows for a project's budget view. Rows are grouped and aggregated according to `group_by`, unlike Detail Rows, which returns one row per budget line item. To restrict or reorder which columns are returned, pass `column_ids` with the desired column `id` values, in the desired order. A column's `id` (used for `column_ids`) is different from its `attribute` (the key used for that column's value in each row below) — see Get a Budget View (https://developers.procore.com/reference/rest/budget-view?version=latest) for the `columns` array, which has both plus display metadata (`label`, `type`, `format`, `display_rules`).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetSummaryRows.listForProjectS({ company_id: '8', project_id: '6778', budget_view_id: '750754' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `budget_view_id` | `string` | Yes | Unique identifier for the Budget View (also known as Budget Template). |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object[]` | No | Structure to filter budget rows |
+| `group_by` | `object[]` | No | Array of group objects to create hierarchical groupings. Rows will be grouped by the first criterion, then by the second within each first-level group, and so on. Supported group object types: - WBS segment group Structure: - id: &lt;segment_id&gt; - tier: &lt;segment_tier&gt; - type: 'segment' - values: &lt;array of segment item ids&gt; Example: `{"id": "23", tier: <segment_tier>, "type": "segment", "values": [2, 3]}` - WBS attribute group Structure: - id: &lt;attribute_id&gt; - type: 'attribute' - values: &lt;array of attribute item ids&gt; Example: `{"id": "23", "type": "attribute", "values": [2, 3]}` **Hierarchical grouping examples**: Multiple groups (array format): ```json [ {"id": "12", "tier": 1, "type": "segment"}, {"id": "23", "type": "attribute"} ] ``` Query string example: `group_by[0][id]=12&group_by[0][tier]=1&group_by[0][type]=segment&group_by[1][id]=23&group_by[1][type]=attribute` This would group rows first by segment ID 12, then by attribute ID 23 within each segment group. |
+| `comparison` | `object` | No | Specifies what snapshot and budget view columns to compare against, as well as what comparison columns to include in the response. Supported object - Structure: - snapshot_id: number - column_ids: array of numbers - modes: array of string enums - comparison - variance Example: `{"snapshot_id": "23", "column_ids": ["1", "2"], "modes": ["variance"]}` Query string example: `comparison[snapshot_id]=1&comparison[column_ids][]=23&comparison[column_ids][]=45&comparison[modes][]=variance` |
+| `column_ids` | `string[]` | No | Array of Column IDs ordered by desired position. |
+| `source_snapshot_id` | `string` | No | Unique identifier for a budget snapshot. If provided, the response reflects that snapshot instead of the live budget. If omitted, the response reflects the live budget. This single query parameter is shared across the Budget View, Detail Rows, and Summary Rows v2.0 endpoints. |
+| `filter_groups` | `object[]` | No | Alternative to `filters` for expressing OR logic. An array of filter groups: groups are OR'd together, while the filters within each group are AND'd. Each inner element has the same shape as a `filters` entry. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string,
+  tier?: number,
+  type: attribute | budget_row_note_status | date_range_for_actuals | forecast_start_date | segment,
+  values: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="group_by full type">
+
+```text
+{
+  id?: string,
+  tier?: number,
+  type: segment | attribute
+}[]
+```
+</Accordion>
+
+<Accordion title="comparison full type">
+
+```text
+{
+  snapshot_id: string,
+  column_ids?: string[],
+  modes?: (comparison | variance)[]
+}
+```
+</Accordion>
+
+<Accordion title="filter_groups full type">
+
+```text
+{
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    currency_configuration?: {
+      currency_iso_code?: string | number | null | null
+    } | null,
+    summary_rows?: {
+      groups?: {
+        label?: string | number | null,
+        value?: (number | string | string | number)[] | null
+      }[] | null,
+      budget_forecast?: string | number | null,
+      advanced_forecasting?: {
+        forecast_remainder?: {
+          reference?: string | number | null
+        } | null,
+        start_date?: {
+          reference?: string | number | null | null
+        } | null,
+        end_date?: {
+          reference?: string | number | null | null
+        } | null,
+        curve?: {
+          reference?: string | number | null | null
+        } | null,
+        spread_{
+          month
+        }_{
+          year
+        }?: {
+          reference?: string | number | null
+        } | null
+      } | null,
+      __attribute_key_from_columns_api__?: {
+        reference?: string | number | number | string | boolean | null | null,
+        comparison?: string | number | number | string | boolean | null | null,
+        variance?: string | number | number | string | null | null,
+        comparison_uom?: string | number | null | null,
+        variance_uom?: string | number | null | null
+      } | null
+    }[] | null
+  } | {
+    currency_configuration?: {
+      currency_iso_code?: string | number | null | null
+    } | null,
+    summary_rows?: {
+      groups?: {
+        label?: string | number | null,
+        value?: (number | string | string | number)[] | null
+      }[] | null,
+      budget_forecast?: string | number | null,
+      advanced_forecasting?: {
+        forecast_remainder?: {
+          reference?: string | number | null
+        } | null,
+        start_date?: {
+          reference?: string | number | null | null
+        } | null,
+        end_date?: {
+          reference?: string | number | null | null
+        } | null,
+        curve?: {
+          reference?: string | number | null | null
+        } | null,
+        spread_{
+          month
+        }_{
+          year
+        }?: {
+          reference?: string | number | null
+        } | null
+      } | null,
+      __attribute_key_from_columns_api__?: {
+        reference?: string | number | number | string | boolean | null | null,
+        comparison?: string | number | number | string | boolean | null | null,
+        variance?: string | number | number | string | null | null,
+        comparison_uom?: string | number | null | null,
+        variance_uom?: string | number | null | null
+      } | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

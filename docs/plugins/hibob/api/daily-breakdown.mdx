@@ -1,0 +1,140 @@
+---
+title: "HiBob API: Daily Breakdown"
+sidebarTitle: "Daily Breakdown"
+description: "HiBob API reference for Daily Breakdown: 1 `hibob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`dailyBreakdown.search`
+
+This endpoint allows you to retrieve daily attendance breakdown data for employees. Each item in the response represents one day's attendance data for an employee, including hours worked, breaks, overtime, and other daily metrics. Please note that this endpoint requires body parameters, which is why it utilizes a POST request for a read operation. &lt;p&gt;&lt;b&gt;Before using this endpoint:&lt;/b&gt;&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Explore the &lt;a href="/docs/explore-attendance-api" target="_blank"&gt;Attendance API&lt;/a&gt; for more details on usage, rate limits, permissions, and more.&lt;/li&gt; &lt;li&gt;You must provide both `date` and `employeeId` filters in the request.&lt;/li&gt; &lt;li&gt;Only fields mentioned in the `fields` parameter are returned in the response.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Pagination:&lt;/b&gt; Use `limit` and `cursor` parameters to paginate through results. The `cursor` value for the next page is returned in `response_metadata.next_cursor`. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target="_blank"&gt;Pagination in Bob's
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.dailyBreakdown.search({
+	fields: {},
+	filters: [{
+		fieldId: '/dailyBreakdown/date',
+		operator: 'from',
+		values: ['Engineering'],
+	}, {
+		fieldId: '/dailyBreakdown/date',
+		operator: 'from',
+		values: ['Engineering'],
+	}, {
+		fieldId: '/dailyBreakdown/date',
+		operator: 'from',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `any & any` | Yes | List of field IDs to include in the response. Standard fields are listed above. Custom fields following the pattern `/dailyBreakdown/field_<number>` are also supported. **Required**: The array must include both `/dailyBreakdown/employeeId` and `/dailyBreakdown/date`. |
+| `filters` | `object[]` | Yes | List of filters to apply. You must provide exactly three filters: 1. One `date` filter (fieldId: `/dailyBreakdown/date`, operator: `from`) with exactly 1 start date 2. One `date` filter (fieldId: `/dailyBreakdown/date`, operator: `to`) with exactly 1 end date 3. One `employeeId` filter (fieldId: `/dailyBreakdown/employeeId`, operator: `equals`) with one or more employee IDs |
+| `limit` | `number` | No | Maximum number of items to return per page. Defaults to 100. |
+| `cursor` | `string` | No | Opaque cursor for pagination. Use the value from `response_metadata.next_cursor` in the previous response to get the next page. Do not provide in the first request. |
+| `includeHumanReadable` | `boolean` | No | This property is not currently supported for this endpoint. Whether to include human-readable formatted values alongside raw values in the response. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: /dailyBreakdown/date | /dailyBreakdown/employeeId,
+  operator: from | to | equals,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of daily breakdown objects matching the search criteria |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType?: string | null,
+  fields?: {
+    /dailyBreakdown/employeeId?: {
+      value?: string | null
+    } | null,
+    /dailyBreakdown/date?: {
+      value?: string | null
+    } | null,
+    /dailyBreakdown/hoursWorked?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/potentialHours?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/payableHours?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/regularHours?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/overtimeHours?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/doubleOvertimeHours?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/unpaidBreaks?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/premiumPayEligibleHours?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/specialRateEligibleHours?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/totalOvertimeHours?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/workedRegularHours?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/penaltyHours?: {
+      value?: number | null
+    } | null,
+    /dailyBreakdown/isApproved?: {
+      value?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

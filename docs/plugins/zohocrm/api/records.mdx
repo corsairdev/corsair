@@ -1,0 +1,2884 @@
+---
+title: "Zoho CRM API: Records"
+sidebarTitle: "Records"
+description: "Zoho CRM API reference for Records: 22 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeOwner
+
+`records.changeOwner`
+
+Change Owner. To change the owner of a specific record in the specified CRM module in your Zoho CRM organization. Note: The module name Deals is accepted and internally resolved to Potentials. Meetings is internally resolved to Events.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.records.changeOwner({
+	module: 'Leads',
+	record: '4876876000000333001',
+	owner: { id: '4876876000000333001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. |
+| `record` | `string` | Yes | Specify the ID of the record for which you want to change the owner. |
+| `owner_id` | `string` | No | Deprecated — use the `owner.id` field in the request body instead. |
+| `owner` | `object` | Yes | Specify the details of the new owner for the record. |
+| `notify` | `boolean \| null` | No | Specify whether to notify the new owner via email when the record is assigned.\\nPossible values:\\n**true** - The new owner is notified via email.\\n**false** - The new owner is not notified via email. |
+| `related_modules` | `object[]` | No | Specify the related modules for which you want to transfer record ownership along with the main record. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="related_modules full type">
+
+```text
+{
+  api_name?: Tasks | Events | Calls | Contacts | Deals,
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Data containing the result of the owner change operation |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeOwnerMany
+
+`records.changeOwnerMany`
+
+Change Owner. Updates the owner of multiple records in the module. Note: The module name Deals is accepted and internally resolved to Potentials. Meetings is internally resolved to Events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.records.changeOwnerMany({
+	module: 'Leads',
+	ids: ['4876876000000333001'],
+	owner: { id: '4876876000000333001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. |
+| `owner_id` | `string` | No | Deprecated — use the `owner.id` field in the request body instead. |
+| `ids` | `string[]` | Yes | Specify the IDs of the records for which you want to change the owner. |
+| `owner` | `object` | Yes | Specify the details of the new owner for the records. |
+| `notify` | `boolean \| null` | No | Specify whether to notify the new owner via email when the records are assigned.\\nPossible values:\\n**true** - The new owner is notified via email.\\n**false** - The new owner is not notified via email. |
+| `related_modules` | `object[]` | No | Specify the related modules for which you want to transfer record ownership along with the main record. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="related_modules full type">
+
+```text
+{
+  api_name?: Tasks | Events | Calls | Contacts | Deals,
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: {
+    code?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: {
+    code?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clone
+
+`records.clone`
+
+Record Clone. Clones a record in the specified module. Use the Get Modules API to retrieve the module ID and API name. Use the Get Fields Metadata API to retrieve the field IDs and API names. By default, the field values of the parent record are copied to the cloned record.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.records.clone({
+	module: 'Leads',
+	recordId: '4876876000000333001',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module ID and API name. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+| `data` | `object[]` | Yes | Represents the data value. |
+| `apply_feature_execution` | `object[]` | No | Use the "apply_feature_execution" array to trigger supported CRM features when creating or updating a record through the API. Specify "layout_rules" to apply layout rules or "criteria_validation_rule" to trigger validation rules. For "layout_rules", ensure the request includes all fields required by the layout rule criteria; otherwise, the API returns an error. For "criteria_validation_rule", all applicable validation rules are evaluated, and the API returns "MULTIPLE_OR_MULTI_ERRORS" if multiple rules fail. |
+| `skip_feature_execution` | `object[]` | No | Use the "skip_feature_execution" array to skip Cadences execution when creating a record through the API. Specify "cadences" as the value of the "name" key and include this key alongside "data" in the request. |
+| `trigger` | `(approval \| workflow \| blueprint \| pathfinder \| orchestration)[]` | No | Specifies the CRM features to execute for the API request. Supported values are "workflow", "approval", and "blueprint". If the "trigger" parameter is not specified, workflows, approvals, and blueprints related to the API are executed. Specify an empty array [] to prevent these features from executing. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Layout?: {
+    id: string
+  },
+  Wizard?: {
+    id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="apply_feature_execution full type">
+
+```text
+{
+  name: layout_rules | range_validation | assignment_rules | function_validation_rule | criteria_validation_rule | global_map_dependency | territory_subordinates
+}[]
+```
+</Accordion>
+
+<Accordion title="skip_feature_execution full type">
+
+```text
+{
+  name: assignment_rules | cadences | connected_workflows
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the data value. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null,
+    Modified_Time?: string | null,
+    Created_Time?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    $approval_state?: string | null,
+    $state?: string | null,
+    $wizard_connection_path?: string | null | null,
+    $process_flow?: boolean | null,
+    $locked_for_me?: boolean | null,
+    $approved?: boolean | null,
+    $status?: string | null,
+    $layout_id?: {
+      id?: string | null,
+      name?: string | null,
+      display_label?: string | null
+    } | null,
+    $has_more?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`records.count`
+
+Module Record Count. To retrieve the total number of records in a specified Zoho CRM module, optionally filtered by a Custom View or search criteria. The count can be filtered using cvid (Custom View ID) or search parameters (criteria, email, phone, or word).
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.records.count({ moduleApiName: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the module for which you want to retrieve the record count. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `email` | `string` | No | Specify an email address to filter the count to records that contain this value in any email field of the specified module. Encode special characters before submitting (for example, use `p%2Bboyle@abc.com` for `p+boyle@abc.com`). |
+| `phone` | `string` | No | Specify a phone number to filter the count to records that contain this value in any phone field of the specified module. |
+| `word` | `string` | No | Specify a search term to filter the count to records that contain this word in any searchable field within the specified module. |
+| `cvid` | `string` | No | Specify the ID of the Custom View from which to retrieve the record count. Refer to the [Get Custom Views](custom_views.yaml#$.paths./settings/custom_views.get) resource for valid values. |
+| `criteria` | `string` | No | Performs search by following the shown criteria: `(({api_name}:{operator}:{value}) and/or ({api_name}:{operator}:{value}))` Performs a search based on the following format: `(({field_API_name}:{operator}:{value}) and/or ({field_API_name}:{operator}:{value}))` Replace `{field_API_name}`, `{operator}`, and `{value}` with the appropriate field API name, condition, and value. **Key Points:** - You can search for a maximum of **10 criteria** (with same or different columns) - The only operator that is supported for **encrypted fields** is `equals` - When using the `equals` operator in the Search API, it behaves like `contains`, retrieving records that include the specified value **Single Condition:** If the condition is `(Company:equals:ABC)`, the response will include records with "ABC" as well as "ABC Inc" in the Company field. **Multiple Conditions:** `equals` still behaves like `contains`. For example, `((Company:equals:ABC) and (First_Name:starts_with:M))`, it retrieves records where the "First Name" starts with "M" and the "Company" contains "ABC" (e.g., "ABC" or "ABC Inc."). **Note:** The above behaviour does not apply to the **picklist field type**. **IN Operator:** The `in` operator checks if a field's value matches any value in a given list. For example, `(Full_Name:in:Patricia,Boyle,Kate)`, it retrieves records where the Full Name is Patricia, Boyle, or Kate. **Special Character Handling:** When a single-line field value contains characters such as `{`, `}`, `[`, `]`, `^`, `:`, `-`, `/`, `!`, `?`, `*`, `_`, `@`, space, the Search API returns records with similar-looking values, even if the characters are not an exact match. For example, if Record A has the field value `sales-team@zoho.com` and Record B has `sales_team@zoho.com`, a search using `equals:sales-team@zoho.com` may return both records. **Escaping Special Characters:** When using parentheses `()`, commas `,`, or a backslash `\\` as the last character in a search value, follow these steps: 1. Escape special characters using a backslash `\\` 2. Encode the value before making the API request. Select the value of the criteria, right-click the value, and choose the EncodeURIComponent option. **Example 1: Escaping Parentheses and Commas** - Search term: `((Last_Name:equals:Burns,B) and (First_Name:starts_with:M))` - Escape the comma `\\,`: `((Last_Name:equals:Burns\\,B) and (First_Name:starts_with:M))` - Encode the value: `((Last_Name:equals:Burns%5C%2CB) and (First_Name:starts_with:M))` **Example 2: Escaping a Backslash at the End** - Search term: `(Last_Name:equals:K\\)` - Escape the backslash `\\\\`: `(Last_Name:equals:K\\\\)` - Encode the value: `(Last_Name:equals:K%5C%5C)` **Supported Data Types:** `picklist`, `owner_lookup`, `user_lookup`, `lookup`, `phone`, `email`, `date`, `datetime`, `text`, `textarea`, `integer`, `currency`, `decimal`, `multiselectpicklist`, `bigint`, `percent`, `formula`, `website`, `boolean`, `double` **Supported Operators:** `equals`, `starts_with`, `in`, `not_equal`, `greater_equal`, `greater_than`, `less_equal`, `less_than`, `between` **Operator Compatibility by Data Type:** \| Data Type \| equals \| starts_with \| in \| not_equal \| greater_equal \| greater_than \| less_equal \| less_than \| between \| \|---\|:---:\|:---:\|:---:\|:---:\|:---:\|:---:\|:---:\|:---:\|:---:\| \| **text** \| ✓ \| ✓ \| ✓ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **textarea** \| ✓ \| ✓ \| ✓ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **email** \| ✓ \| ✓ \| ✓ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **phone** \| ✓ \| ✓ \| ✓ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **website** \| ✓ \| ✓ \| ✓ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **picklist** \| ✓ \| ✗ \| ✓ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **multiselectpicklist** \| ✓ \| ✗ \| ✓ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **lookup** \| ✓ \| ✓ \| ✓ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **owner_lookup** \| ✓ \| ✓ \| ✓ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **user_lookup** \| ✓ \| ✓ \| ✓ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **boolean** \| ✓ \| ✗ \| ✗ \| ✓ \| ✗ \| ✗ \| ✗ \| ✗ \| ✗ \| \| **integer** \| ✓ \| ✗ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| \| **bigint** \| ✓ \| ✗ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| \| **currency** \| ✓ \| ✗ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| \| **decimal** \| ✓ \| ✗ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| \| **double** \| ✓ \| ✗ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| \| **percent** \| ✓ \| ✗ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| \| **date** \| ✓ \| ✗ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| \| **datetime** \| ✓ \| ✗ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| \| **formula** \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| ✓ \| **Legend:** ✓ = Supported, ✗ = Not Supported **Note:** Refer to the Zoho CRM API documentation for the most up-to-date operator compatibility information. |
+| `filters` | `object` | No | Represents the top-level filter criterion for data selection, supporting both simple field-based filters and complex grouped filters with logical operators. |
+| `include_filters` | `string` | No | To include inner details of criteria and cross filters |
+| `cross_filters` | `string` | No | Cross filter criteria for related module records |
+| `converted` | `true \| false \| both` | No | Specify the conversion status to filter the count to lead records. This parameter is supported only for the **Leads** module. Possible values: **true** - Count only converted leads. **false** - Count only unconverted leads. **both** - Count leads regardless of conversion status. |
+| `approved` | `true \| false \| both` | No | Specify the approval status to filter the count to lead records. This parameter is supported only for the **Leads** module. Possible values: **true** - Count only approved leads. **false** - Count only unapproved leads. **both** - Count leads regardless of approval status. |
+| `page` | `number \| string` | No | Specify the page number to retrieve when paginating through results. |
+| `per_page` | `number \| string` | No | Specify the number of records to include per page. |
+| `type` | `AllUsers \| ActiveUsers \| DeactiveUsers \| ConfirmedUsers \| ConfirmedReportingUsers \| NotConfirmedUsers \| DeletedUsers \| ActiveConfirmedUsers \| AdminUsers \| ActiveConfirmedAdmins \| CurrentUser` | No | Specify the type of user records to count. This parameter is supported only for the **Users** module. Possible values: **AllUsers** - All users. **ActiveUsers** - Active users. **DeactiveUsers** - Deactivated users. **ConfirmedUsers** - Confirmed users. **ConfirmedReportingUsers** - Confirmed users with reporting access. **NotConfirmedUsers** - Unconfirmed users. **DeletedUsers** - Deleted users. **ActiveConfirmedUsers** - Active and confirmed users. **AdminUsers** - Users with administrator privileges. **ActiveConfirmedAdmins** - Active, confirmed users with administrator privileges. **CurrentUser** - The currently authenticated user. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: string,
+  value: (string | number | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  })[] | string | number | boolean | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  } | ${
+    EMPTY
+  } | ${
+    NOTEMPTY
+  } | ${
+    TODAY
+  } | ${
+    TOMORROW
+  } | ${
+    TOMORROWPLUS
+  } | ${
+    YESTERDAY
+  } | ${
+    YESTERDAYMINUS
+  } | ${
+    LASTMONTH
+  } | ${
+    THISMONTH
+  } | ${
+    NEXTMONTH
+  } | ${
+    LASTWEEK
+  } | ${
+    THISWEEK
+  } | ${
+    NEXTWEEK
+  } | ${
+    THISYEAR
+  } | ${
+    THISFY
+  } | ${
+    THISFQ
+  } | ${
+    LASTYEAR
+  } | ${
+    PREVFY
+  } | ${
+    PREVFQ
+  } | ${
+    NEXTYEAR
+  } | ${
+    NEXTFY
+  } | ${
+    NEXTFQ
+  } | ${
+    EMPTY
+  } | ${
+    NOTEMPTY
+  } | string | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: string,
+  value: (string | number | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  })[] | string | number | boolean | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  } | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+  value: string[] | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: less_than | less_equal | greater_than | greater_equal,
+  value: string | number | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: between | not_between,
+  value: (string | number)[],
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: in | not_in,
+  value: (string | number)[],
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: include_all | include_any | exclude_all | exclude_any,
+  value: {
+    id: string & any,
+    name?: string
+  }[],
+  type?: merge_field | pre_defined | value | field
+} | {
+  group: (
+    {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | ${
+        TODAY
+      } | ${
+        TOMORROW
+      } | ${
+        TOMORROWPLUS
+      } | ${
+        YESTERDAY
+      } | ${
+        YESTERDAYMINUS
+      } | ${
+        LASTMONTH
+      } | ${
+        THISMONTH
+      } | ${
+        NEXTMONTH
+      } | ${
+        LASTWEEK
+      } | ${
+        THISWEEK
+      } | ${
+        NEXTWEEK
+      } | ${
+        THISYEAR
+      } | ${
+        THISFY
+      } | ${
+        THISFQ
+      } | ${
+        LASTYEAR
+      } | ${
+        PREVFY
+      } | ${
+        PREVFQ
+      } | ${
+        NEXTYEAR
+      } | ${
+        NEXTFY
+      } | ${
+        NEXTFQ
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | string | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+      value: string[] | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: less_than | less_equal | greater_than | greater_equal,
+      value: string | number | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: between | not_between,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: in | not_in,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: include_all | include_any | exclude_all | exclude_any,
+      value: {
+        id: string & any,
+        name?: string
+      }[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      group: (
+        {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | ${
+            TODAY
+          } | ${
+            TOMORROW
+          } | ${
+            TOMORROWPLUS
+          } | ${
+            YESTERDAY
+          } | ${
+            YESTERDAYMINUS
+          } | ${
+            LASTMONTH
+          } | ${
+            THISMONTH
+          } | ${
+            NEXTMONTH
+          } | ${
+            LASTWEEK
+          } | ${
+            THISWEEK
+          } | ${
+            NEXTWEEK
+          } | ${
+            THISYEAR
+          } | ${
+            THISFY
+          } | ${
+            THISFQ
+          } | ${
+            LASTYEAR
+          } | ${
+            PREVFY
+          } | ${
+            PREVFQ
+          } | ${
+            NEXTYEAR
+          } | ${
+            NEXTFY
+          } | ${
+            NEXTFQ
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | string | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+          value: string[] | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: less_than | less_equal | greater_than | greater_equal,
+          value: string | number | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: between | not_between,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: in | not_in,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: include_all | include_any | exclude_all | exclude_any,
+          value: {
+            id: string & any,
+            name?: string
+          }[],
+          type?: merge_field | pre_defined | value | field
+        } | (recursive)
+      )[],
+      group_operator: AND | OR | and | or
+    }
+  )[],
+  group_operator: AND | OR | and | or
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  count?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`records.create`
+
+Create records in a specified module. Creates one or more records in the specified module in your Zoho CRM organization. Use the Get Modules API to retrieve the module API name. Use the Get Fields Metadata API to retrieve the available field API names and data types. You can create up to 100 records in a single API call.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.records.create({
+	module: 'Leads',
+	data: [{ Last_Name: 'Rivera', Company: 'Northpeak' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module ID and API name. |
+| `data` | `object[]` | Yes | Represents the data value. |
+| `apply_feature_execution` | `object[]` | No | Use the "apply_feature_execution" array to trigger supported CRM features when creating or updating a record through the API. Specify "layout_rules" to apply layout rules or "criteria_validation_rule" to trigger validation rules. For "layout_rules", ensure the request includes all fields required by the layout rule criteria; otherwise, the API returns an error. For "criteria_validation_rule", all applicable validation rules are evaluated, and the API returns "MULTIPLE_OR_MULTI_ERRORS" if multiple rules fail. |
+| `skip_feature_execution` | `object[]` | No | Use the "skip_feature_execution" array to skip Cadences execution when creating a record through the API. Specify "cadences" as the value of the "name" key and include this key alongside "data" in the request. |
+| `trigger` | `(approval \| workflow \| blueprint \| pathfinder \| orchestration)[]` | No | Specifies the CRM features to execute for the API request. Supported values are "workflow", "approval", and "blueprint". If the "trigger" parameter is not specified, workflows, approvals, and blueprints related to the API are executed. Specify an empty array [] to prevent these features from executing. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Layout?: {
+    id: string
+  },
+  Wizard?: {
+    id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="apply_feature_execution full type">
+
+```text
+{
+  name: layout_rules | range_validation | assignment_rules | function_validation_rule | criteria_validation_rule | global_map_dependency | territory_subordinates
+}[]
+```
+</Accordion>
+
+<Accordion title="skip_feature_execution full type">
+
+```text
+{
+  name: assignment_rules | cadences | connected_workflows
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null,
+      Modified_Time?: string | null,
+      Created_Time?: string | null,
+      Created_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Modified_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      $approval_state?: string | null,
+      $state?: string | null,
+      $wizard_connection_path?: string | null | null,
+      $process_flow?: boolean | null,
+      $locked_for_me?: boolean | null,
+      $approved?: boolean | null,
+      $status?: string | null,
+      $layout_id?: {
+        id?: string | null,
+        name?: string | null,
+        display_label?: string | null
+      } | null,
+      $has_more?: {
+      } | null
+    } | null
+  }[] | null
+} | {
+  data?: any & any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`records.delete`
+
+Delete a specific record by ID. To permanently delete a specific record by its unique ID from the specified module in your Zoho CRM organization. Use the Get Records API to retrieve the record IDs. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.records.delete({ module: 'Leads', recordId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module ID and API name. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the data value. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`records.deleteMany`
+
+Delete records from a specified module. To permanently delete more records from the specified module in your Zoho CRM organization, use the Get Records API to retrieve the record IDs. A maximum of 100 records can be deleted per API call. By default, all workflows related to this API are executed. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.records.deleteMany({ module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module ID and API name. |
+| `ids` | `string[]` | No | Specify a comma-separated list of record IDs. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  data?: any & any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePhoto
+
+`records.deletePhoto`
+
+Delete a record photo. To delete the photo associated with a specific record in your Zoho CRM organization. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.records.deletePhoto({ module: 'Leads', record: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module for which you want to manage the record photo. Refer to the [Get Modules Metadata API](modules.yaml#$.paths./settings/modules.get) to retrieve the module's API name. |
+| `record` | `string` | Yes | Specify the unique identifier of the record for which you want to manage the photo. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+| `restrict_triggers` | `string` | No | (Optional) Comma-separated list of automation triggers to suppress during the operation. Accepted values are `workflow`, `approval`, `blueprint`, `pathfinder`, and `orchestration`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Represents the success code for the photo delete operation. Possible values: **SUCCESS**. Example: "SUCCESS". |
+| `message` | `string \| null` | No | Represents the success message describing the result of the delete operation. |
+| `status` | `string \| null` | No | Represents the status of the response. Possible values: **success**. Example: "success". |
+| `details` | `object \| null` | No | Represents additional details about the delete operation. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`records.get`
+
+Get a record by ID from a specified module. To retrieve the details of a specific record by its unique ID from the specified module in your Zoho CRM organization. Use the Get Modules API to retrieve the module ID and API name. Use the Get Records API to retrieve the record IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.records.get({ recordId: '4876876000000333001', module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordId` | `string` | Yes | Specify the unique ID of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module ID and API name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    Owner?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Created_Time?: string | null,
+    Modified_Time?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Wizard?: {
+      id?: string | null
+    } | null,
+    $state?: string | null,
+    $wizard_connection_path?: string | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFullData
+
+`records.getFullData`
+
+Rich text field content for a specific record. Retrieves the full content of rich text multi-line fields for a specific record identified by its record ID in the path. The 'fields' query parameter is optional for this endpoint - if omitted, all rich text fields of the record are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.records.getFullData({ moduleApiName: 'Leads', id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | The API name of the CRM module containing the record(s) whose rich text fields you want to retrieve (e.g., Leads, Contacts, Deals, Accounts). This is a mandatory path parameter. |
+| `fields` | `string` | No | A comma-separated list of rich text field API names whose values you want to retrieve. Mandatory when retrieving rich text fields for multiple records (maximum 8 field API names). Optional when retrieving rich text fields for a specific record - if omitted, all rich text fields of the record are returned. |
+| `id` | `string` | Yes | The unique identifier of the record whose rich text field content you want to retrieve. Must be a valid numeric record ID. If the ID is invalid, an INVALID_DATA error (HTTP 400) is returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFullDataMany
+
+`records.getFullDataMany`
+
+Rich text field content for multiple records. Retrieves the full content of rich text multi-line fields for multiple records in a single request. Both the 'ids' and 'fields' query parameters are mandatory. You can specify up to 200 record IDs in the 'ids' parameter and up to 8 rich text field API names in the 'fields' parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.records.getFullDataMany({ moduleApiName: 'Leads', ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | The API name of the CRM module containing the record(s) whose rich text fields you want to retrieve (e.g., Leads, Contacts, Deals, Accounts). This is a mandatory path parameter. |
+| `fields` | `string` | No | A comma-separated list of rich text field API names whose values you want to retrieve. Mandatory when retrieving rich text fields for multiple records (maximum 8 field API names). Optional when retrieving rich text fields for a specific record - if omitted, all rich text fields of the record are returned. |
+| `ids` | `string` | Yes | Mandatory when retrieving rich text fields for multiple records. A comma-separated list of unique record IDs whose rich text field values you want to retrieve. You can specify up to 200 record IDs. Exceeding this limit results in an INVALID_REQUEST error. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMergeStatus
+
+`records.getMergeStatus`
+
+Get Merge Job Status. To retrieve the status of a scheduled merge job in your Zoho CRM organization. Use the optional job_id query parameter to filter results to a specific job.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.records.getMergeStatus({ masterRecordId: '4876876000000333001', module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | The ID represents the unique identifier of your scheduled merge job, which you get from the response of the [Merge Records API](find_and_merge.yaml#$.paths./&#123;module&#125;/&#123;masterRecordId&#125;/actions/merge.get). |
+| `masterRecordId` | `string` | Yes | Specify the unique identifier of the master record to be retained after the merge operation. |
+| `module` | `Accounts \| Contacts \| Leads \| Deals \| Cases \| Campaigns` | Yes | Specify the CRM module name containing the records to be merged. Possible values: **Accounts** - Accounts module. **Contacts** - Contacts module. **Leads** - Leads module. **Deals** - Deals module. **Vendors** - Cases module. Additionally, **custom modules** are also supported in this API. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  merge?: {
+    job_id?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPhoto
+
+`records.getPhoto`
+
+Get a record photo. To retrieve the photo associated with a specific record in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.records.getPhoto({ module: 'Leads', record: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module for which you want to manage the record photo. Refer to the [Get Modules Metadata API](modules.yaml#$.paths./settings/modules.get) to retrieve the module's API name. |
+| `record` | `string` | Yes | Specify the unique identifier of the record for which you want to manage the photo. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`records.list`
+
+Get records from a specified module. Retrieves records from the specified module in your Zoho CRM organization. Use the Get Modules API to retrieve the module ID and API name. Use "sort_by" and "sort_order" to control the sorting of records. To fetch up to 2000 records, use "page" (1-10) and "per_page" (maximum 200). Pass fields (comma-separated API names, at most 50): Zoho requires it. Up to 200 records a page; page 1-10, then page_token from info.next_page_token for later pages. An empty module answers 204: &#123; success: true &#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.records.list({ module: 'Leads', fields: 'Last_Name,Email,Company', per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module ID and API name. |
+| `fields` | `string` | Yes | Specify a comma-separated list of field API names to include in the response. Use the [Get Fields Metadata API](fields.yaml#$.paths./settings/fields.get) to retrieve the field IDs and API names. |
+| `territory_id` | `string` | No | Specify the unique ID of the territory. Use the [Get Territories API](territories.yaml#$.paths./settings/territories.get) to retrieve the territory ID. |
+| `ids` | `string[]` | No | Specify a comma-separated list of record IDs. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+| `cvid` | `string` | No | Specify the unique ID of the Custom View. Use the [Get Custom Views Metadata API](custom_views.yaml#$.paths./settings/custom_views.get) to retrieve the Custom View IDs. |
+| `filters` | `object` | No | Represents the top-level filter criterion for data selection, supporting both simple field-based filters and complex grouped filters with logical operators. |
+| `cross_filters` | `object[]` | No | Represents a list of cross-filter objects that filter Custom View records based on related module records' criteria. |
+| `filterId` | `string` | No | The filter identifier |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. Maximum is 200. |
+| `page` | `number \| string` | No | Specify the page number to retrieve. Starts at 1. |
+| `page_token` | `string` | No | Specify the page token to retrieve records beyond the first 2,000 results. Use the **next_page_token** value from a previous response to access the next page of results. |
+| `sort_order` | `desc \| asc` | No | Specify the sort order for the records.&lt;br/&gt; &lt;b&gt;Possible values:&lt;/b&gt; &lt;br/&gt;desc - Returns records in descending order.&lt;br/&gt; asc - Returns records in ascending order. |
+| `sort_by` | `id \| Created_Time \| Modified_Time` | No | Specify the field to sort records by. Possible values:**id** - Sorts by record ID. **Created_Time** - Sorts by creation timestamp. **Modified_Time** - Sorts by last modification timestamp. |
+| `converted` | `false \| true \| both` | No | Specify whether to retrieve converted, unconverted, or both types of records. Possible values:**false** - Returns only unconverted records. **true** - Returns only converted records. **both** - Returns both converted and unconverted records. |
+| `include_child` | `boolean` | No | Specify whether to include records assigned to child territories of the specified territory. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: string,
+  value: (string | number | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  })[] | string | number | boolean | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  } | ${
+    EMPTY
+  } | ${
+    NOTEMPTY
+  } | ${
+    TODAY
+  } | ${
+    TOMORROW
+  } | ${
+    TOMORROWPLUS
+  } | ${
+    YESTERDAY
+  } | ${
+    YESTERDAYMINUS
+  } | ${
+    LASTMONTH
+  } | ${
+    THISMONTH
+  } | ${
+    NEXTMONTH
+  } | ${
+    LASTWEEK
+  } | ${
+    THISWEEK
+  } | ${
+    NEXTWEEK
+  } | ${
+    THISYEAR
+  } | ${
+    THISFY
+  } | ${
+    THISFQ
+  } | ${
+    LASTYEAR
+  } | ${
+    PREVFY
+  } | ${
+    PREVFQ
+  } | ${
+    NEXTYEAR
+  } | ${
+    NEXTFY
+  } | ${
+    NEXTFQ
+  } | ${
+    EMPTY
+  } | ${
+    NOTEMPTY
+  } | string | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: string,
+  value: (string | number | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  })[] | string | number | boolean | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  } | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+  value: string[] | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: less_than | less_equal | greater_than | greater_equal,
+  value: string | number | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: between | not_between,
+  value: (string | number)[],
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: in | not_in,
+  value: (string | number)[],
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: include_all | include_any | exclude_all | exclude_any,
+  value: {
+    id: string & any,
+    name?: string
+  }[],
+  type?: merge_field | pre_defined | value | field
+} | {
+  group: (
+    {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | ${
+        TODAY
+      } | ${
+        TOMORROW
+      } | ${
+        TOMORROWPLUS
+      } | ${
+        YESTERDAY
+      } | ${
+        YESTERDAYMINUS
+      } | ${
+        LASTMONTH
+      } | ${
+        THISMONTH
+      } | ${
+        NEXTMONTH
+      } | ${
+        LASTWEEK
+      } | ${
+        THISWEEK
+      } | ${
+        NEXTWEEK
+      } | ${
+        THISYEAR
+      } | ${
+        THISFY
+      } | ${
+        THISFQ
+      } | ${
+        LASTYEAR
+      } | ${
+        PREVFY
+      } | ${
+        PREVFQ
+      } | ${
+        NEXTYEAR
+      } | ${
+        NEXTFY
+      } | ${
+        NEXTFQ
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | string | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+      value: string[] | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: less_than | less_equal | greater_than | greater_equal,
+      value: string | number | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: between | not_between,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: in | not_in,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: include_all | include_any | exclude_all | exclude_any,
+      value: {
+        id: string & any,
+        name?: string
+      }[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      group: (
+        {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | ${
+            TODAY
+          } | ${
+            TOMORROW
+          } | ${
+            TOMORROWPLUS
+          } | ${
+            YESTERDAY
+          } | ${
+            YESTERDAYMINUS
+          } | ${
+            LASTMONTH
+          } | ${
+            THISMONTH
+          } | ${
+            NEXTMONTH
+          } | ${
+            LASTWEEK
+          } | ${
+            THISWEEK
+          } | ${
+            NEXTWEEK
+          } | ${
+            THISYEAR
+          } | ${
+            THISFY
+          } | ${
+            THISFQ
+          } | ${
+            LASTYEAR
+          } | ${
+            PREVFY
+          } | ${
+            PREVFQ
+          } | ${
+            NEXTYEAR
+          } | ${
+            NEXTFY
+          } | ${
+            NEXTFQ
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | string | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+          value: string[] | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: less_than | less_equal | greater_than | greater_equal,
+          value: string | number | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: between | not_between,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: in | not_in,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: include_all | include_any | exclude_all | exclude_any,
+          value: {
+            id: string & any,
+            name?: string
+          }[],
+          type?: merge_field | pre_defined | value | field
+        } | (recursive)
+      )[],
+      group_operator: AND | OR | and | or
+    }
+  )[],
+  group_operator: AND | OR | and | or
+}
+```
+</Accordion>
+
+<Accordion title="cross_filters full type">
+
+```text
+{
+  include_objects: boolean,
+  relation: {
+    api_name: string,
+    id?: string,
+    $disrupted?: boolean
+  },
+  criteria: {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: string,
+    value: (string | number | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    })[] | string | number | boolean | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    } | ${
+      EMPTY
+    } | ${
+      NOTEMPTY
+    } | ${
+      TODAY
+    } | ${
+      TOMORROW
+    } | ${
+      TOMORROWPLUS
+    } | ${
+      YESTERDAY
+    } | ${
+      YESTERDAYMINUS
+    } | ${
+      LASTMONTH
+    } | ${
+      THISMONTH
+    } | ${
+      NEXTMONTH
+    } | ${
+      LASTWEEK
+    } | ${
+      THISWEEK
+    } | ${
+      NEXTWEEK
+    } | ${
+      THISYEAR
+    } | ${
+      THISFY
+    } | ${
+      THISFQ
+    } | ${
+      LASTYEAR
+    } | ${
+      PREVFY
+    } | ${
+      PREVFQ
+    } | ${
+      NEXTYEAR
+    } | ${
+      NEXTFY
+    } | ${
+      NEXTFQ
+    } | ${
+      EMPTY
+    } | ${
+      NOTEMPTY
+    } | string | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: string,
+    value: (string | number | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    })[] | string | number | boolean | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    } | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+    value: string[] | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: less_than | less_equal | greater_than | greater_equal,
+    value: string | number | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: between | not_between,
+    value: (string | number)[],
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: in | not_in,
+    value: (string | number)[],
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: include_all | include_any | exclude_all | exclude_any,
+    value: {
+      id: string & any,
+      name?: string
+    }[],
+    type?: merge_field | pre_defined | value | field
+  } | {
+    group: (
+      {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: string,
+        value: (string | number | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        })[] | string | number | boolean | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        } | ${
+          EMPTY
+        } | ${
+          NOTEMPTY
+        } | ${
+          TODAY
+        } | ${
+          TOMORROW
+        } | ${
+          TOMORROWPLUS
+        } | ${
+          YESTERDAY
+        } | ${
+          YESTERDAYMINUS
+        } | ${
+          LASTMONTH
+        } | ${
+          THISMONTH
+        } | ${
+          NEXTMONTH
+        } | ${
+          LASTWEEK
+        } | ${
+          THISWEEK
+        } | ${
+          NEXTWEEK
+        } | ${
+          THISYEAR
+        } | ${
+          THISFY
+        } | ${
+          THISFQ
+        } | ${
+          LASTYEAR
+        } | ${
+          PREVFY
+        } | ${
+          PREVFQ
+        } | ${
+          NEXTYEAR
+        } | ${
+          NEXTFY
+        } | ${
+          NEXTFQ
+        } | ${
+          EMPTY
+        } | ${
+          NOTEMPTY
+        } | string | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: string,
+        value: (string | number | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        })[] | string | number | boolean | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        } | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+        value: string[] | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: less_than | less_equal | greater_than | greater_equal,
+        value: string | number | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: between | not_between,
+        value: (string | number)[],
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: in | not_in,
+        value: (string | number)[],
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: include_all | include_any | exclude_all | exclude_any,
+        value: {
+          id: string & any,
+          name?: string
+        }[],
+        type?: merge_field | pre_defined | value | field
+      } | {
+        group: (
+          {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: string,
+            value: (string | number | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            })[] | string | number | boolean | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            } | ${
+              EMPTY
+            } | ${
+              NOTEMPTY
+            } | ${
+              TODAY
+            } | ${
+              TOMORROW
+            } | ${
+              TOMORROWPLUS
+            } | ${
+              YESTERDAY
+            } | ${
+              YESTERDAYMINUS
+            } | ${
+              LASTMONTH
+            } | ${
+              THISMONTH
+            } | ${
+              NEXTMONTH
+            } | ${
+              LASTWEEK
+            } | ${
+              THISWEEK
+            } | ${
+              NEXTWEEK
+            } | ${
+              THISYEAR
+            } | ${
+              THISFY
+            } | ${
+              THISFQ
+            } | ${
+              LASTYEAR
+            } | ${
+              PREVFY
+            } | ${
+              PREVFQ
+            } | ${
+              NEXTYEAR
+            } | ${
+              NEXTFY
+            } | ${
+              NEXTFQ
+            } | ${
+              EMPTY
+            } | ${
+              NOTEMPTY
+            } | string | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: string,
+            value: (string | number | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            })[] | string | number | boolean | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            } | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+            value: string[] | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: less_than | less_equal | greater_than | greater_equal,
+            value: string | number | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: between | not_between,
+            value: (string | number)[],
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: in | not_in,
+            value: (string | number)[],
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: include_all | include_any | exclude_all | exclude_any,
+            value: {
+              id: string & any,
+              name?: string
+            }[],
+            type?: merge_field | pre_defined | value | field
+          } | (recursive)
+        )[],
+        group_operator: AND | OR | and | or
+      }
+    )[],
+    group_operator: AND | OR | and | or
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    Owner?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Created_Time?: string | null,
+    Modified_Time?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Wizard?: {
+      id?: string | null
+    } | null,
+    $state?: string | null,
+    $wizard_connection_path?: string | null | null
+  }[] | null,
+  info?: {
+    page?: number | null,
+    call?: boolean | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null,
+    email?: boolean | null,
+    sort_by?: string | null,
+    sort_order?: string | null,
+    next_page_token?: string | null | null,
+    previous_page_token?: string | null | null,
+    page_token_expiry?: string | null | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeleted
+
+`records.listDeleted`
+
+Get deleted records from a specified module. To retrieve the list of deleted records from the specified module in your Zoho CRM organization, including records in the recycle bin and permanently deleted records. Use the Get Modules API to retrieve the module ID and API name.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.records.listDeleted({ module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module ID and API name. |
+| `type` | `all \| recycle \| permanent` | No | Specify the category of deleted records to retrieve. Possible values: **all** - Returns both recycled and permanently deleted records. **recycle** - Returns only records in the Recycle Bin. **permanent** - Returns only permanently deleted records. |
+| `page` | `number \| string` | No | Specify the page number to retrieve. Starts at 1. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. Maximum is 200. |
+| `ifModifiedSince` | `string` | No | Use this header to get the list of records modified after the specified timestamp. The timestamp must be in ISO 8601 format. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    display_name?: string | null | null,
+    type?: string | null,
+    deleted_time?: string | null,
+    deleted_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`records.merge`
+
+Merge Records. To merge duplicate records in your Zoho CRM organization into a single master record. Supports field-level value selection from child records and file attachment management. The other records are merged into the master and deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.records.merge({
+	masterRecordId: '4876876000000333001',
+	module: 'Leads',
+	merge: [{
+		data: [{ id: '4876876000000333001' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `masterRecordId` | `string` | Yes | Specify the unique identifier of the master record to be retained after the merge operation. |
+| `module` | `Accounts \| Contacts \| Leads \| Deals \| Cases \| Campaigns` | Yes | Specify the CRM module name containing the records to be merged. Possible values: **Accounts** - Accounts module. **Contacts** - Contacts module. **Leads** - Leads module. **Deals** - Deals module. **Vendors** - Cases module. Additionally, **custom modules** are also supported in this API. |
+| `feature` | `string` | No | Triggers the web record approval flow instead of the standard merge flow. |
+| `merge` | `object[]` | Yes | Specify the configurations for the merge. The array must contain exactly one object. |
+
+<AccordionGroup>
+<Accordion title="merge full type">
+
+```text
+{
+  data: {
+    id: string,
+    _fields?: {
+      api_name: string,
+      _data?: {
+        id: string
+      }[] | null
+    }[]
+  }[],
+  master_record_fields?: {
+    api_name: string,
+    _data?: {
+      id: string
+    }[] | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merge` | `object[] \| null` | No | Contains the list of merge operation results indicating whether the merge completed or was scheduled. |
+
+<AccordionGroup>
+<Accordion title="merge full type">
+
+```text
+(
+  {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  } | {
+    code?: string | null,
+    details?: {
+      job_id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`records.search`
+
+Search Records by Criteria, Word, Email, or Phone. To search for records within a specified module in your Zoho CRM organization using criteria-based conditions, full-text word search, or lookup by email or phone number. Give one of criteria, email, phone or word. No match answers 204: &#123; success: true &#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.records.search({ module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module to search within. Refer to [Get Modules](https://www.zoho.com/crm/developer/docs/api/v8/modules-api.html) to retrieve a list of available modules. |
+| `approval_state` | `approval_process_pending \| webform_invalid \| review_process_pending \| webform_invalid_approval \| zia_vision_validation \| review_process_rejected \| webform_unapproved \| email_parser_waiting \| approved \| merge_pending \| email_parser_rejected \| zia_vision_rejected \| zia_vision_pending \| approval_process_rejected \| webform_double_optin` | No | Specify the approval state to filter records by. The search returns only records in the specified approval state. Possible values: **approval_process_pending**, **webform_invalid**, **review_process_pending**, **webform_invalid_approval**, **zia_vision_validation**, **review_process_rejected**, **webform_unapproved**, **email_parser_waiting**, **approved**, **merge_pending**, **email_parser_rejected**, **zia_vision_rejected**, **zia_vision_pending**, **approval_process_rejected**, **webform_double_optin**. |
+| `criteria` | `string` | No | Specify a criteria string to filter records using field-specific conditions and operators. Performs a search using the following format: `(({field_API_name}:{operator}:{value}) and/or ({field_API_name}:{operator}:{value}))` Replace `{field_API_name}`, `{operator}`, and `{value}` with the appropriate field API name, condition, and value. - You can search using a maximum of 10 criteria, with the same or different fields. - The only operator supported for encrypted fields is `equals`. When using the `equals` operator in the Search API, it behaves like `contains`, retrieving records that include the specified value. For a single condition, if the condition is: `(Company:equals:ABC)` the response includes records with `ABC` as well as `ABC Inc.` in the `Company` field. For multiple conditions, `equals` continues to behave like `contains`. **For example:** `((Company:equals:ABC) and (First_Name:starts_with:M))` This retrieves records where: - `First_Name` starts with `M` - `Company` contains `ABC` (for example, `ABC` or `ABC Inc.`) ** Note**: This behavior does not apply to picklist fields. The `in` operator checks whether a field value matches any value in a given list. **For example:** `(Full_Name:in:Patricia,Boyle,Kate)` This retrieves records where the `Full_Name` is `Patricia`, `Boyle`, or `Kate`. When a single-line field value contains characters such as: `{ } [ ] ^ : - / ! ? * _ @` or spaces, the Search API may return records with similar-looking values, even when the characters are not an exact match. For example: - Record A: `sales-team@zoho.com` - Record B: `sales_team@zoho.com` A search using: `equals:sales-team@zoho.com` may return both records. **Escaping Special Characters** When using parentheses `(` `)`, commas `,`, or a backslash `\\` as the last character in a search value: 1. Escape special characters using a backslash (`\\`). 2. Encode the value before making the API request. 3. Select the value of the criteria, right-click the value, and choose the `EncodeURIComponent` option. **Example 1: Escaping Parentheses and Commas** Search term: `((Last_Name:equals:Burns,B) and (First_Name:starts_with:M))` Escape the comma: `((Last_Name:equals:Burns\\,B) and (First_Name:starts_with:M))` Encode the value: `((Last_Name:equals:Burns%5C%2CB) and (First_Name:starts_with:M))` **Example 2: Escaping a Backslash at the End** Search term: `(Last_Name:equals:K\\)` Escape the backslash: `(Last_Name:equals:K\\\\)` Encode the value: `(Last_Name:equals:K%5C%5C)` **Supported Data Types** - `picklist` - `owner_lookup` - `user_lookup` - `lookup` - `phone` - `email` - `date` - `datetime` - `text` - `textarea` - `integer` - `currency` - `decimal` - `multiselectpicklist` - `bigint` - `percent` - `formula` - `website` - `boolean` - `double` **Supported Operators** - `equals` - `starts_with` - `in` - `not_equal` - `greater_equal` - `greater_than` - `less_equal` - `less_than` - `between` Refer to the following note for operator support by field type. * **Date, DateTime:** `equals`, `not_equal`, `greater_equal`, `greater_than`, `less_equal`, `less_than`, `between`, `in` * **Integer, Currency, Decimal:** `equals`, `not_equal`, `greater_equal`, `greater_than`, `less_equal`, `less_than`, `between`, `in` * **Boolean:** `equals`, `not_equal` * **textarea:** `equals`, `not_equal`, `starts_with` * **Lookup (user/owner):** `equals`, `not_equal`, `in` * **Picklist, Autonumber:** `equals`, `not_equal`, `in` * **Text, Email, Phone, Website:** `equals`, `not_equal`, `starts_with`, `in` * **multiselectpicklist:** `equals`, `not_equal`, `in`, `starts_with` * **bigint:** `equals`, `not_equal`, `greater_than`, `greater_equal`, `less_than`, `less_equal`, `between`, `in` * **percent:** `equals`, `not_equal`, `greater_than`, `greater_equal`, `less_than`, `less_equal`, `between`, `in` * **formula:** Operators depend on the formula return type. Check the corresponding data type's supported operators. |
+| `converted` | `true \| false \| both` | No | Specify whether to filter records by their conversion status. Applicable only for the Leads module. Possible values: **true** - Returns only converted leads. **false** - Returns only unconverted leads. **both** - Returns all leads regardless of conversion status. Defaults to **false**. |
+| `word` | `string` | No | Specify the word or phrase to search for across all searchable text fields in the module. The value must be at least two characters long. Performs a global search with minimum 2 characters required. This is the broadest search method but may be slower than specific field searches. *Mandatory if criteria, email, and phone are not present.* |
+| `email` | `string` | No | Specify the email address to search for across all email-type fields in the module. Partial matches are supported and searches multiple email fields simultaneously. *Mandatory if criteria, phone, and word are not present.* |
+| `phone` | `string` | No | Specify the phone number to search for across all phone-type fields in the module. The value must be at least three characters long and may include digits, spaces, hyphens, parentheses, and the plus sign. Supports various phone number formats including international, national, and partial numbers. *Mandatory if criteria, email, and word are not present.* |
+| `fields` | `string` | No | Specify a comma-separated list of field API names to include in the response. If omitted, the response includes all fields accessible to the current user. |
+| `page` | `number \| string` | No | Specify the page number to retrieve for paginated results. The minimum value is 1. Defaults to 1. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. The minimum value is 1, the maximum is 200, and the default is 200. |
+| `sort_by` | `string` | No | Specify the API name of the field to sort the search results by. |
+| `sort_order` | `asc \| desc` | No | Specify the direction in which to sort the results. Defaults to **desc**. Possible values: **asc** - Ascending order (A-Z, 1-9). **desc** - Descending order (Z-A, 9-1). |
+| `type` | `ActiveAndDeactive \| CurrentUser \| DeletedUsers \| ParentRoleUsers \| ChildRoleUsers \| DeactiveUsers \| NotConfirmedUsers \| ConfirmedUsers \| ActiveUsers \| AdminUsers \| ActiveConfirmedAdmins \| ActiveConfirmedUsers \| DeveloperUsers \| SubordinateRoleUsers \| AllUsers \| AllActiveUsers` | No | Specify the user type to filter the search results by. Possible values: **ActiveAndDeactive**, **CurrentUser**, **DeletedUsers**, **ParentRoleUsers**, **ChildRoleUsers**, **DeactiveUsers**, **NotConfirmedUsers**, **ConfirmedUsers**, **ActiveUsers**, **AdminUsers**, **ActiveConfirmedAdmins**, **ActiveConfirmedUsers**, **DeveloperUsers**, **SubordinateRoleUsers**, **AllUsers**, **AllActiveUsers**. **Note** - Only one of the mandatory parameters (`criteria`, `email`, `phone`, or `word`) can be used in a single request. - If multiple parameters are provided, the API processes them in the following priority order: 1. `criteria` 2. `email` 3. `phone` 4. `word` - Only the highest-priority parameter in the request is processed. - The `page` and `per_page` parameters help retrieve records based on their position in Zoho CRM. - A single API call can fetch a maximum of 200 records. - To retrieve more records, adjust the `page` and `per_page` values. Example: To fetch 400 records: - First API call: `page=1&per_page=200` -&gt; Fetches records 1-200 - Second API call: `page=2&per_page=200` -&gt; Fetches records 201-400 By making two API calls, all 400 records can be retrieved. - The Search API allows you to search for and retrieve a maximum of 2,000 records. If the search exceeds 2,000 records, the API returns a `LIMIT_REACHED` error. - Values of fields containing sensitive health data are retrieved only when the **Restrict Data Access through API** option in the compliance settings is disabled. If the option is enabled, the field value is returned as `null`. Refer to [HIPAA compliance documentation](https://www.zoho.com/crm/developer/docs/api/v8/hipaa-compliance.html) for more details. - When you create or edit a record and search for it immediately, you may receive a `204 NO CONTENT` response due to indexing delays. To fetch records without delay, use the [Query API](https://www.zoho.com/crm/developer/docs/api/v8/Get-Records-through-COQL-Query.html). - The `in` operator supports up to 100 values. - The `full_name` field contains the concatenated values of the `First Name` and `Last Name` fields. - `full_name` is a read-only field available only in the `Leads`, `Contacts`, and `Users` modules. To retrieve subform records that match your search criteria, use the API name of the corresponding subform module. To retrieve multi-select lookup (MxN) records that match your search criteria, use the API name of the corresponding linking module. |
+| `include_lite_users` | `boolean` | No | Indicates whether lite users should be included in the search results. |
+| `role_id` | `string` | No | Filter users by role ID. This parameter is supported only for the Users module. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    Owner?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Created_Time?: string | null,
+    Modified_Time?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null,
+    sort_by?: string | null,
+    sort_order?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchMany
+
+`records.searchMany`
+
+Bulk Search Records by Criteria, Word, Email, or Phone. Searches for records in the specified module that match the given search criteria. This API accepts the same search parameters as the GET /&#123;module&#125;/search API, but they are provided in the request body instead of query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.records.searchMany({ module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module to search within. Refer to [Get Modules](https://www.zoho.com/crm/developer/docs/api/v8/modules-api.html) to retrieve a list of available modules. |
+| `approval_state` | `approval_process_pending \| webform_invalid \| review_process_pending \| webform_invalid_approval \| zia_vision_validation \| review_process_rejected \| webform_unapproved \| email_parser_waiting \| approved \| merge_pending \| email_parser_rejected \| zia_vision_rejected \| zia_vision_pending \| approval_process_rejected \| webform_double_optin` | No | Specify the approval state to filter records by. The search returns only records in the specified approval state. Possible values: **approval_process_pending**, **webform_invalid**, **review_process_pending**, **webform_invalid_approval**, **zia_vision_validation**, **review_process_rejected**, **webform_unapproved**, **email_parser_waiting**, **approved**, **merge_pending**, **email_parser_rejected**, **zia_vision_rejected**, **zia_vision_pending**, **approval_process_rejected**, **webform_double_optin**. |
+| `criteria` | `string` | No | Specify a criteria string to filter records using field-specific conditions and operators. Performs a search using the following format: `(({field_API_name}:{operator}:{value}) and/or ({field_API_name}:{operator}:{value}))` Replace `{field_API_name}`, `{operator}`, and `{value}` with the appropriate field API name, condition, and value. - You can search using a maximum of 10 criteria, with the same or different fields. - The only operator supported for encrypted fields is `equals`. When using the `equals` operator in the Search API, it behaves like `contains`, retrieving records that include the specified value. For a single condition, if the condition is: `(Company:equals:ABC)` the response includes records with `ABC` as well as `ABC Inc.` in the `Company` field. For multiple conditions, `equals` continues to behave like `contains`. **For example:** `((Company:equals:ABC) and (First_Name:starts_with:M))` This retrieves records where: - `First_Name` starts with `M` - `Company` contains `ABC` (for example, `ABC` or `ABC Inc.`) ** Note**: This behavior does not apply to picklist fields. The `in` operator checks whether a field value matches any value in a given list. **For example:** `(Full_Name:in:Patricia,Boyle,Kate)` This retrieves records where the `Full_Name` is `Patricia`, `Boyle`, or `Kate`. When a single-line field value contains characters such as: `{ } [ ] ^ : - / ! ? * _ @` or spaces, the Search API may return records with similar-looking values, even when the characters are not an exact match. For example: - Record A: `sales-team@zoho.com` - Record B: `sales_team@zoho.com` A search using: `equals:sales-team@zoho.com` may return both records. **Escaping Special Characters** When using parentheses `(` `)`, commas `,`, or a backslash `\\` as the last character in a search value: 1. Escape special characters using a backslash (`\\`). 2. Encode the value before making the API request. 3. Select the value of the criteria, right-click the value, and choose the `EncodeURIComponent` option. **Example 1: Escaping Parentheses and Commas** Search term: `((Last_Name:equals:Burns,B) and (First_Name:starts_with:M))` Escape the comma: `((Last_Name:equals:Burns\\,B) and (First_Name:starts_with:M))` Encode the value: `((Last_Name:equals:Burns%5C%2CB) and (First_Name:starts_with:M))` **Example 2: Escaping a Backslash at the End** Search term: `(Last_Name:equals:K\\)` Escape the backslash: `(Last_Name:equals:K\\\\)` Encode the value: `(Last_Name:equals:K%5C%5C)` **Supported Data Types** - `picklist` - `owner_lookup` - `user_lookup` - `lookup` - `phone` - `email` - `date` - `datetime` - `text` - `textarea` - `integer` - `currency` - `decimal` - `multiselectpicklist` - `bigint` - `percent` - `formula` - `website` - `boolean` - `double` **Supported Operators** - `equals` - `starts_with` - `in` - `not_equal` - `greater_equal` - `greater_than` - `less_equal` - `less_than` - `between` Refer to the following note for operator support by field type. * **Date, DateTime:** `equals`, `not_equal`, `greater_equal`, `greater_than`, `less_equal`, `less_than`, `between`, `in` * **Integer, Currency, Decimal:** `equals`, `not_equal`, `greater_equal`, `greater_than`, `less_equal`, `less_than`, `between`, `in` * **Boolean:** `equals`, `not_equal` * **textarea:** `equals`, `not_equal`, `starts_with` * **Lookup (user/owner):** `equals`, `not_equal`, `in` * **Picklist, Autonumber:** `equals`, `not_equal`, `in` * **Text, Email, Phone, Website:** `equals`, `not_equal`, `starts_with`, `in` * **multiselectpicklist:** `equals`, `not_equal`, `in`, `starts_with` * **bigint:** `equals`, `not_equal`, `greater_than`, `greater_equal`, `less_than`, `less_equal`, `between`, `in` * **percent:** `equals`, `not_equal`, `greater_than`, `greater_equal`, `less_than`, `less_equal`, `between`, `in` * **formula:** Operators depend on the formula return type. Check the corresponding data type's supported operators. |
+| `converted` | `true \| false \| both` | No | Specify whether to filter records by their conversion status. Applicable only for the Leads module. Possible values: **true** - Returns only converted leads. **false** - Returns only unconverted leads. **both** - Returns all leads regardless of conversion status. Defaults to **false**. |
+| `word` | `string` | No | Specify the word or phrase to search for across all searchable text fields in the module. The value must be at least two characters long. Performs a global search with minimum 2 characters required. This is the broadest search method but may be slower than specific field searches. *Mandatory if criteria, email, and phone are not present.* |
+| `email` | `string` | No | Specify the email address to search for across all email-type fields in the module. Partial matches are supported and searches multiple email fields simultaneously. *Mandatory if criteria, phone, and word are not present.* |
+| `phone` | `string` | No | Specify the phone number to search for across all phone-type fields in the module. The value must be at least three characters long and may include digits, spaces, hyphens, parentheses, and the plus sign. Supports various phone number formats including international, national, and partial numbers. *Mandatory if criteria, email, and word are not present.* |
+| `fields` | `string` | No | Specify a comma-separated list of field API names to include in the response. If omitted, the response includes all fields accessible to the current user. |
+| `page` | `number \| string` | No | Specify the page number to retrieve for paginated results. The minimum value is 1. Defaults to 1. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. The minimum value is 1, the maximum is 200, and the default is 200. |
+| `sort_by` | `string` | No | Specify the API name of the field to sort the search results by. |
+| `sort_order` | `asc \| desc` | No | Specify the direction in which to sort the results. Defaults to **desc**. Possible values: **asc** - Ascending order (A-Z, 1-9). **desc** - Descending order (Z-A, 9-1). |
+| `type` | `ActiveAndDeactive \| CurrentUser \| DeletedUsers \| ParentRoleUsers \| ChildRoleUsers \| DeactiveUsers \| NotConfirmedUsers \| ConfirmedUsers \| ActiveUsers \| AdminUsers \| ActiveConfirmedAdmins \| ActiveConfirmedUsers \| DeveloperUsers \| SubordinateRoleUsers \| AllUsers \| AllActiveUsers` | No | Specify the user type to filter the search results by. Possible values: **ActiveAndDeactive**, **CurrentUser**, **DeletedUsers**, **ParentRoleUsers**, **ChildRoleUsers**, **DeactiveUsers**, **NotConfirmedUsers**, **ConfirmedUsers**, **ActiveUsers**, **AdminUsers**, **ActiveConfirmedAdmins**, **ActiveConfirmedUsers**, **DeveloperUsers**, **SubordinateRoleUsers**, **AllUsers**, **AllActiveUsers**. **Note** - Only one of the mandatory parameters (`criteria`, `email`, `phone`, or `word`) can be used in a single request. - If multiple parameters are provided, the API processes them in the following priority order: 1. `criteria` 2. `email` 3. `phone` 4. `word` - Only the highest-priority parameter in the request is processed. - The `page` and `per_page` parameters help retrieve records based on their position in Zoho CRM. - A single API call can fetch a maximum of 200 records. - To retrieve more records, adjust the `page` and `per_page` values. Example: To fetch 400 records: - First API call: `page=1&per_page=200` -&gt; Fetches records 1-200 - Second API call: `page=2&per_page=200` -&gt; Fetches records 201-400 By making two API calls, all 400 records can be retrieved. - The Search API allows you to search for and retrieve a maximum of 2,000 records. If the search exceeds 2,000 records, the API returns a `LIMIT_REACHED` error. - Values of fields containing sensitive health data are retrieved only when the **Restrict Data Access through API** option in the compliance settings is disabled. If the option is enabled, the field value is returned as `null`. Refer to [HIPAA compliance documentation](https://www.zoho.com/crm/developer/docs/api/v8/hipaa-compliance.html) for more details. - When you create or edit a record and search for it immediately, you may receive a `204 NO CONTENT` response due to indexing delays. To fetch records without delay, use the [Query API](https://www.zoho.com/crm/developer/docs/api/v8/Get-Records-through-COQL-Query.html). - The `in` operator supports up to 100 values. - The `full_name` field contains the concatenated values of the `First Name` and `Last Name` fields. - `full_name` is a read-only field available only in the `Leads`, `Contacts`, and `Users` modules. To retrieve subform records that match your search criteria, use the API name of the corresponding subform module. To retrieve multi-select lookup (MxN) records that match your search criteria, use the API name of the corresponding linking module. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    Owner?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Created_Time?: string | null,
+    Modified_Time?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null,
+      email?: string | null
+    } | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null,
+    sort_by?: string | null,
+    sort_order?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`records.update`
+
+Update a specific record by ID. To update the field values of a specific record in the specified module in your Zoho CRM organization. Use the Get Modules API to retrieve the module ID and API name. Use the Get Fields Metadata API to retrieve the field IDs and API names.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.records.update({
+	module: 'Leads',
+	recordId: '4876876000000333001',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module ID and API name. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+| `data` | `object[]` | Yes | Represents the data value. |
+| `apply_feature_execution` | `object[]` | No | Use the "apply_feature_execution" array to trigger supported CRM features when creating or updating a record through the API. Specify "layout_rules" to apply layout rules or "criteria_validation_rule" to trigger validation rules. For "layout_rules", ensure the request includes all fields required by the layout rule criteria; otherwise, the API returns an error. For "criteria_validation_rule", all applicable validation rules are evaluated, and the API returns "MULTIPLE_OR_MULTI_ERRORS" if multiple rules fail. |
+| `skip_feature_execution` | `object[]` | No | Represents the skip feature execution value. |
+| `trigger` | `(approval \| workflow \| blueprint \| pathfinder \| orchestration)[]` | No | Represents the trigger value. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  $append_values?: string,
+  Layout?: {
+    id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="apply_feature_execution full type">
+
+```text
+{
+  name: layout_rules | range_validation | assignment_rules | function_validation_rule | criteria_validation_rule | global_map_dependency | territory_subordinates
+}[]
+```
+</Accordion>
+
+<Accordion title="skip_feature_execution full type">
+
+```text
+{
+  name: assignment_rules | cadences | connected_workflows
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Represents the data value. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  status?: string | null,
+  details?: {
+    id?: string | null,
+    Modified_Time?: string | null,
+    Created_Time?: string | null,
+    Created_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    Modified_By?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    $approval_state?: string | null,
+    $state?: string | null,
+    $wizard_connection_path?: string | null | null,
+    $process_flow?: boolean | null,
+    $locked_for_me?: boolean | null,
+    $approved?: boolean | null,
+    $status?: string | null,
+    $layout_id?: {
+      id?: string | null,
+      name?: string | null,
+      display_label?: string | null
+    } | null,
+    $has_more?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`records.updateMany`
+
+Update records in a specified module. Updates one or more existing records in the specified module in your Zoho CRM organization. Use the Get Modules API to retrieve the module API name and the Get Fields Metadata API to retrieve the field API names. A maximum of 100 records can be updated per API call.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.records.updateMany({
+	module: 'Leads',
+	data: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module ID and API name. |
+| `data` | `object[]` | Yes | Represents the data value. |
+| `apply_feature_execution` | `object[]` | No | Represents the apply feature execution value. |
+| `skip_feature_execution` | `object[]` | No | Represents the skip feature execution value. |
+| `trigger` | `(approval \| workflow \| blueprint \| pathfinder \| orchestration)[]` | No | Represents the trigger value. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  $append_values?: string,
+  Layout?: {
+    id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="apply_feature_execution full type">
+
+```text
+{
+  name: layout_rules | range_validation | assignment_rules | function_validation_rule | criteria_validation_rule | global_map_dependency | territory_subordinates
+}[]
+```
+</Accordion>
+
+<Accordion title="skip_feature_execution full type">
+
+```text
+{
+  name: assignment_rules | cadences | connected_workflows
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null,
+      Modified_Time?: string | null,
+      Created_Time?: string | null,
+      Created_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Modified_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      $approval_state?: string | null,
+      $state?: string | null,
+      $wizard_connection_path?: string | null | null,
+      $process_flow?: boolean | null,
+      $locked_for_me?: boolean | null,
+      $approved?: boolean | null,
+      $status?: string | null,
+      $layout_id?: {
+        id?: string | null,
+        name?: string | null,
+        display_label?: string | null
+      } | null,
+      $has_more?: {
+      } | null
+    } | null
+  }[] | null
+} | {
+  data?: any & any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadPhoto
+
+`records.uploadPhoto`
+
+Upload a record photo. To upload a photo for a specific record in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.records.uploadPhoto({
+	module: 'Leads',
+	record: '4876876000000333001',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module for which you want to manage the record photo. Refer to the [Get Modules Metadata API](modules.yaml#$.paths./settings/modules.get) to retrieve the module's API name. |
+| `record` | `string` | Yes | Specify the unique identifier of the record for which you want to manage the photo. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record IDs. |
+| `restrict_triggers` | `string` | No | (Optional) Comma-separated list of automation triggers to suppress during the operation. Accepted values are `workflow`, `approval`, `blueprint`, `pathfinder`, and `orchestration`. |
+| `file` | `string \| object \| custom` | Yes | Specify the photo file to upload for the record. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Represents the success code for the photo upload operation. Possible values: **SUCCESS**. Example: "SUCCESS". |
+| `message` | `string \| null` | No | Represents the success message describing the result of the upload operation. |
+| `status` | `string \| null` | No | Represents the status of the response. Possible values: **success**. Example: "success". |
+| `details` | `object \| null` | No | Represents additional details about the upload operation. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`records.upsert`
+
+Create or update records in a specified module. The Upsert API inserts a new record or updates an existing record based on duplicate check field values. If a matching record is found, it is updated; otherwise, a new record is inserted. When using the Upsert API, the system checks for duplicate records based on the duplicate check fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.records.upsert({
+	module: 'Leads',
+	data: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module ID and API name. |
+| `data` | `object[]` | Yes | List of records to be created or updated using the upsert operation. |
+| `trigger` | `(approval \| workflow \| blueprint \| pathfinder \| orchestration)[]` | No | Specifies the CRM features to execute for the API request. Supported values are "workflow", "approval", and "blueprint". If the "trigger" parameter is not specified, workflows, approvals, and blueprints related to the API are executed. Specify an empty array [] to prevent these features from executing. |
+| `duplicate_check_fields` | `string[]` | No | Specifies the fields used to check for duplicate records during an Upsert operation. Duplicate check fields can be system-defined unique fields or user-defined unique fields. The following are the system-defined duplicate check fields for the respective modules: Leads - "Email"; Accounts - "Account_Name"; Contacts - "Email"; Deals - "Deal_Name"; Campaigns - "Campaign_Name"; Cases - "Subject"; Solutions - "Solution_Title"; Products - "Product_Name"; Vendors - "Vendor_Name"; PriceBooks - "Price_Book_Name"; Quotes - "Subject"; SalesOrders - "Subject"; PurchaseOrders - "Subject"; Invoices - "Subject"; Custom Modules - "Name". If a matching record is found based on these fields, the record is updated; otherwise, a new record is inserted. |
+| `wf_trigger` | `string \| null` | No | Workflow trigger identifier to be executed as part of the upsert operation. |
+| `lar_id` | `string` | No | The unique ID of the assignment rule to trigger while inserting a record. Use the Get Assignment Rules API to retrieve valid values. This key must be provided parallel to the data key. Supported for all modules where assignment rules are applicable, such as Leads, Contacts, Deals, Accounts, Tasks, Cases, and Custom. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  $append_values?: string,
+  Layout?: {
+    id: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    code?: string | null,
+    duplicate_field?: string | null | null,
+    action?: string | null,
+    message?: string | null,
+    status?: string | null,
+    details?: {
+      id?: string | null,
+      Modified_Time?: string | null,
+      Created_Time?: string | null,
+      Created_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Modified_By?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      $approval_state?: string | null
+    } | null
+  }[] | null
+} | {
+  data?: any & any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

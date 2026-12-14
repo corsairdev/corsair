@@ -1,0 +1,308 @@
+---
+title: "Procore API: Capital Planning Programs"
+sidebarTitle: "Capital Planning Programs"
+description: "Procore API reference for Capital Planning Programs: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`capitalPlanningPrograms.list`
+
+List programs. Returns all program group rows for the Capital Planning table, including aggregated rollup, variance, and metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.capitalPlanningPrograms.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `snapshot_id` | `string` | No | When set, returns the stored data from the given completed snapshot instead of the live plan. The response shape is identical to the live plan. |
+| `cursor` | `string` | No | Pagination cursor from Link header |
+| `per_page` | `number` | No | Page size (default 50, max 100) |
+| `search` | `string` | No | Case-insensitive substring match on project name or number |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  planned_end_date?: {
+    max?: string,
+    min?: string
+  },
+  planned_start_date?: {
+    max?: string,
+    min?: string
+  },
+  estimated_budget?: {
+    max?: string,
+    min?: string
+  },
+  forecast_to_complete?: {
+    max?: string,
+    min?: string
+  },
+  job_to_date_costs?: {
+    max?: string,
+    min?: string
+  },
+  revised_budget?: {
+    max?: string,
+    min?: string
+  },
+  original_budget?: {
+    max?: string,
+    min?: string
+  },
+  planned_amount?: {
+    max?: string,
+    min?: string
+  },
+  forecasted_fy?: string[],
+  in_plan?: (true | false)[],
+  portfolio_program_tree?: string[],
+  portfolio_program_tree_exclude?: string[],
+  portfolio_program_tree_direct?: string[],
+  portfolio_program_tree_direct_exclude?: string[],
+  portfolio_program_tree_all?: boolean,
+  portfolio_program?: string[],
+  program?: string[],
+  departments?: string[],
+  role_procore_role_id?: string[],
+  flag?: string[],
+  city?: string[],
+  state_code?: string[],
+  country_code?: string[],
+  county?: string[],
+  time_zone?: string[],
+  office?: string[],
+  bid_type?: string[],
+  owner_type?: string[],
+  delivery_method?: string[],
+  created_by_name?: string[],
+  project_type?: string[],
+  region?: string[],
+  priority?: string[],
+  stage?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    procore_program_id?: string | number | null | null,
+    name?: string | number | null,
+    planned_amount?: {
+      value?: string | number | null | null,
+      rollup?: string | number | null,
+      variance?: string | number | null | null
+    } | null,
+    monthly_forecasts?: {
+      value?: Record<string, string | number> | null,
+      rollup?: Record<string, string | number> | null,
+      variance?: Record<string, string | number> | null | null
+    } | null,
+    remaining?: {
+      value?: string | number | null | null,
+      rollup?: string | number | null | null,
+      variance?: string | number | null | null
+    } | null,
+    original_budget?: string | number | null | null,
+    revised_budget?: string | number | null | null,
+    job_to_date_costs?: string | number | null | null,
+    forecast_to_complete?: string | number | null | null,
+    estimated_cost_at_completion?: string | number | null | null,
+    estimated_budget?: string | number | null | null,
+    child_count?: number | string | null,
+    currency_code?: string | number | null
+  }[] | null,
+  metadata?: {
+    stages?: (string | number)[] | null,
+    priorities?: (string | number)[] | null,
+    regions?: (string | number)[] | null,
+    project_types?: (string | number)[] | null,
+    departments?: (string | number)[] | null,
+    flags?: (string | number)[] | null,
+    cities?: (string | number)[] | null,
+    state_codes?: (string | number)[] | null,
+    country_codes?: (string | number)[] | null,
+    counties?: (string | number)[] | null,
+    time_zones?: (string | number)[] | null,
+    offices?: (string | number)[] | null,
+    bid_types?: (string | number)[] | null,
+    owner_types?: (string | number)[] | null,
+    delivery_methods?: (string | number)[] | null,
+    created_by_names?: (string | number)[] | null,
+    forecast_range?: {
+      start?: string | number | null | null,
+      end?: string | number | null | null
+    } | null,
+    total_project_count?: number | string | null,
+    currency_code?: string | number | null,
+    currency_display?: string | number | null | null,
+    fiscal_year_start?: string | null,
+    plan_window_years?: number | string | null,
+    permission_level?: string | null,
+    budget_columns?: {
+      original_budget?: {
+        mapped?: boolean | null,
+        column_name?: string | number | null | null
+      } | null,
+      revised_budget?: {
+        mapped?: boolean | null,
+        column_name?: string | number | null | null
+      } | null,
+      job_to_date_costs?: {
+        mapped?: boolean | null,
+        column_name?: string | number | null | null
+      } | null,
+      forecast_to_complete?: {
+        mapped?: boolean | null,
+        column_name?: string | number | null | null
+      } | null,
+      estimated_cost_at_completion?: {
+        mapped?: boolean | null,
+        column_name?: string | number | null | null
+      } | null
+    } | null | null,
+    filter_ranges?: {
+      planned_amount?: {
+        min?: string | number | null | null,
+        max?: string | number | null | null
+      } | null,
+      original_budget?: {
+        min?: string | number | null | null,
+        max?: string | number | null | null
+      } | null,
+      revised_budget?: {
+        min?: string | number | null | null,
+        max?: string | number | null | null
+      } | null,
+      job_to_date_costs?: {
+        min?: string | number | null | null,
+        max?: string | number | null | null
+      } | null,
+      forecast_to_complete?: {
+        min?: string | number | null | null,
+        max?: string | number | null | null
+      } | null,
+      estimated_budget?: {
+        min?: string | number | null | null,
+        max?: string | number | null | null
+      } | null
+    } | null
+  } | null,
+  grand_total?: {
+    planned_amount?: string | number | null | null,
+    original_budget?: string | number | null | null,
+    revised_budget?: string | number | null | null,
+    job_to_date_costs?: string | number | null | null,
+    forecast_to_complete?: string | number | null | null,
+    estimated_cost_at_completion?: string | number | null | null,
+    estimated_budget?: string | number | null | null,
+    remaining?: string | number | null | null,
+    monthly_forecasts?: Record<string, string | number> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`capitalPlanningPrograms.update`
+
+Update a program. Upserts capital planning data (planned_amount, monthly_forecasts) for the given program.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.capitalPlanningPrograms.update({ company_id: '8', procore_program_id: '356622', planned_amount: '2500000.00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Procore company identifier |
+| `procore_program_id` | `string` | Yes | — |
+| `planned_amount` | `string \| null` | No | At most 13 digits before the decimal point. |
+| `monthly_forecasts` | `Record<string, string \| null>` | No | Manual forecast values keyed by month (`YYYY-MM`); a null clears that month. Each value has at most 13 digits before the decimal point. At most 240 months in one request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  procore_program_id?: string | number | null | null,
+  name?: string | number | null,
+  planned_amount?: {
+    value?: string | number | null | null,
+    rollup?: string | number | null,
+    variance?: string | number | null | null
+  } | null,
+  monthly_forecasts?: {
+    value?: Record<string, string | number> | null,
+    rollup?: Record<string, string | number> | null,
+    variance?: Record<string, string | number> | null | null
+  } | null,
+  remaining?: {
+    value?: string | number | null | null,
+    rollup?: string | number | null | null,
+    variance?: string | number | null | null
+  } | null,
+  original_budget?: string | number | null | null,
+  revised_budget?: string | number | null | null,
+  job_to_date_costs?: string | number | null | null,
+  forecast_to_complete?: string | number | null | null,
+  estimated_cost_at_completion?: string | number | null | null,
+  estimated_budget?: string | number | null | null,
+  child_count?: number | string | null,
+  currency_code?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

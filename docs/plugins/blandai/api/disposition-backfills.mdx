@@ -1,0 +1,374 @@
+---
+title: "Bland AI API: Disposition Backfills"
+sidebarTitle: "Disposition Backfills"
+description: "Bland AI API reference for Disposition Backfills: 4 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`dispositionBackfills.cancel`
+
+Stop a queued or running backfill.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.dispositionBackfills.cancel({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b', job_id: 'c0f2f420-e403-46c8-8d8f-c289ed59610b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. |
+| `job_id` | `string` | Yes | The backfill's `id`. Must be a UUID; otherwise returns `400` with the message `jobId must be a valid UUID`. Returns `404 Backfill not found` if it does not belong to this disposition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The backfill. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dispositionId?: string | null,
+  versionId?: string | null,
+  status?: string | null,
+  window?: {
+    start?: string | null,
+    end?: string | null
+  } | null,
+  sampling?: number | null,
+  requestedSize?: number | null,
+  resolvedSize?: number | null,
+  completedSize?: number | null,
+  failedSize?: number | null,
+  excluded?: {
+    malformed?: number | null,
+    fenced?: number | null,
+    sensitive?: number | null,
+    already_scored?: number | null,
+    in_flight?: number | null
+  } | null,
+  progress?: {
+    next_ord?: number | null,
+    counts?: {
+      members?: number | null,
+      excluded?: {
+        malformed?: number | null,
+        fenced?: number | null,
+        sensitive?: number | null,
+        already_scored?: number | null,
+        in_flight?: number | null
+      } | null,
+      started?: number | null,
+      skipped?: number | null
+    } | null,
+    inflight_call_ids?: any[] | null
+  } | null,
+  estimatedCostUsd?: string | null | null,
+  actualCostUsd?: string | null | null,
+  deadlineAt?: string | null | null,
+  errorCode?: string | null | null,
+  errorMessage?: string | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  cohortId?: string | null,
+  rollupDays?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`dispositionBackfills.create`
+
+Run a published disposition on an agent's past calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dispositionBackfills.create({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `versionId` | `string` | No | The version to run. Defaults to the published version, and returns `409 CONFLICT` if the disposition has never been published. Older published versions work; a draft returns `400`. Returns `404 Disposition version not found` if it does not belong to this disposition. |
+| `window` | `object` | No | The date range to cover, as `{ "start", "end" }`. Both are ISO 8601 timestamps with a time zone, such as `2026-08-01T00:00:00Z`. `start` is included and `end` is not. The range can span at most 92 days and start at most 400 days ago. Completed calls of this agent with a non-zero duration are eligible. Simulations are not. Returns `400` if no calls are eligible, or if more than 500,000 are. |
+| `sampling` | `number` | No | Fraction of the eligible calls in `window` to run, from `0.0001` to `1`, with at most five decimals. The same calls are picked each time. |
+| `callIds` | `any[]` | No | 1 to 500 unique call UUIDs. Every call must belong to this agent and be a completed production call with non-zero duration, otherwise `400` with the message `One or more selected calls are not eligible completed production calls for this agent`. Calls excluded for compliance reasons return `400` listing the offending IDs. The `window` date limits apply here too. |
+
+<AccordionGroup>
+<Accordion title="window full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The new backfill. |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dispositionId?: string | null,
+  versionId?: string | null,
+  status?: string | null,
+  window?: {
+    start?: string | null,
+    end?: string | null
+  } | null,
+  sampling?: number | null,
+  requestedSize?: number | null,
+  resolvedSize?: number | null,
+  completedSize?: number | null,
+  failedSize?: number | null,
+  excluded?: {
+  } | null,
+  progress?: {
+  } | null,
+  estimatedCostUsd?: string | null | null,
+  actualCostUsd?: string | null | null,
+  deadlineAt?: string | null | null,
+  errorCode?: string | null | null,
+  errorMessage?: string | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  cohortId?: string | null,
+  rollupDays?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dispositionBackfills.get`
+
+Check a backfill's status, progress, and cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositionBackfills.get({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b', job_id: 'c0f2f420-e403-46c8-8d8f-c289ed59610b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `job_id` | `string` | Yes | The backfill's `id`. Must be a UUID; otherwise returns `400` with the message `jobId must be a valid UUID`. Returns `404 Backfill not found` if it does not belong to this disposition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The backfill. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dispositionId?: string | null,
+  versionId?: string | null,
+  status?: string | null,
+  window?: {
+    start?: string | null,
+    end?: string | null
+  } | null,
+  sampling?: number | null,
+  requestedSize?: number | null,
+  resolvedSize?: number | null,
+  completedSize?: number | null,
+  failedSize?: number | null,
+  excluded?: {
+    malformed?: number | null,
+    fenced?: number | null,
+    sensitive?: number | null,
+    already_scored?: number | null,
+    in_flight?: number | null
+  } | null,
+  progress?: {
+    next_ord?: number | null,
+    counts?: {
+      members?: number | null,
+      excluded?: {
+        malformed?: number | null,
+        fenced?: number | null,
+        sensitive?: number | null,
+        already_scored?: number | null,
+        in_flight?: number | null
+      } | null,
+      started?: number | null,
+      skipped?: number | null
+    } | null,
+    inflight_call_ids?: any[] | null
+  } | null,
+  estimatedCostUsd?: string | null | null,
+  actualCostUsd?: string | null | null,
+  deadlineAt?: string | null | null,
+  errorCode?: string | null | null,
+  errorMessage?: string | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  cohortId?: string | null,
+  rollupDays?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActive
+
+`dispositionBackfills.getActive`
+
+Find the newest backfill of a disposition version without its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositionBackfills.getActive({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `versionId` | `string` | No | The version to check. Defaults to the published version, so pass this to find a backfill of an older one. Must be a UUID; otherwise returns `400` with the message `versionId must be a valid UUID`. A draft returns `400` with the message `Only a published or archived version can have a backfill`. Returns `404 Disposition version not found` if it does not belong to this disposition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The backfill, or `null` if there is none. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dispositionId?: string | null,
+  versionId?: string | null,
+  status?: string | null,
+  window?: {
+    start?: string | null,
+    end?: string | null
+  } | null,
+  sampling?: number | null,
+  requestedSize?: number | null,
+  resolvedSize?: number | null,
+  completedSize?: number | null,
+  failedSize?: number | null,
+  excluded?: {
+    malformed?: number | null,
+    fenced?: number | null,
+    sensitive?: number | null,
+    already_scored?: number | null,
+    in_flight?: number | null
+  } | null,
+  progress?: {
+    next_ord?: number | null,
+    counts?: {
+      members?: number | null,
+      excluded?: {
+        malformed?: number | null,
+        fenced?: number | null,
+        sensitive?: number | null,
+        already_scored?: number | null,
+        in_flight?: number | null
+      } | null,
+      started?: number | null,
+      skipped?: number | null
+    } | null,
+    inflight_call_ids?: any[] | null
+  } | null,
+  estimatedCostUsd?: string | null | null,
+  actualCostUsd?: string | null | null,
+  deadlineAt?: string | null | null,
+  errorCode?: string | null | null,
+  errorMessage?: string | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null,
+  cohortId?: string | null,
+  rollupDays?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

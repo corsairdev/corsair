@@ -1,0 +1,1064 @@
+---
+title: "Alpaca API: Stocks"
+sidebarTitle: "Stocks"
+description: "Alpaca API reference for Stocks: 18 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## auctions
+
+`stocks.auctions`
+
+The historical auctions endpoint provides auction prices for a list of stock symbols between the specified dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.auctions({ symbols: 'AAPL,TSLA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of stock symbols. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `asof` | `string` | No | The as-of date of the queried stock symbol(s). Format: YYYY-MM-DD. Default: current day. This date is used to identify the underlying entity of the provided symbol(s), so that name changes for this entity can be found. Data for past symbol(s) is returned if the query date range spans the name change. The special value of "-" means symbol mapping is skipped. Data is returned based on the symbol alone without looking up previous names. The same happens if the queried symbol is not found on the given `asof` date. Example: FB was renamed to META in 2022-06-09. Querying META with an `asof` date after 2022-06-09 will also yield FB data. The data for the FB ticker will be labeled as META because they are considered the same underlying entity as of 2022-06-09. Querying FB with an `asof` date after 2022-06-09 will only return data with the FB ticker, not with META. But with an `asof` date before 2022-06-09, META will also be returned (as FB). |
+| `feed` | `string` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auctions` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+
+<AccordionGroup>
+<Accordion title="auctions full type">
+
+```text
+Record<string, {
+  c?: {
+    c?: string | null,
+    p?: number | null,
+    s?: number | null,
+    t?: string | null,
+    x?: string | null
+  }[] | null,
+  d?: string | null,
+  o?: {
+    c?: string | null,
+    p?: number | null,
+    s?: number | null,
+    t?: string | null,
+    x?: string | null
+  }[] | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bars
+
+`stocks.bars`
+
+The historical stock bars API provides aggregates for a list of stock symbols between the specified dates. The returned results are sorted by symbol first, then by bar timestamp. This means that you are likely to see only one symbol in your first response if there are enough bars for that symbol to hit the limit you requested. In these situations, if you keep requesting again with the `next_page_token` from the previous response, you will eventually reach the other symbols if any bars were found for them.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.bars({ symbols: 'AAPL,TSLA', timeframe: '1Min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of stock symbols. |
+| `timeframe` | `string` | Yes | The timeframe represented by each bar in aggregation. You can use any of the following values: `[1-59]Min` or `[1-59]T`, e.g. `5Min` or `5T` creates 5-minute aggregations; `[1-23]Hour` or `[1-23]H`, e.g. `12Hour` or `12H` creates 12-hour aggregations; `1Day` or `1D` creates 1-day aggregations; `1Week` or `1W` creates 1-week aggregations; `[1,2,3,4,6,12]Month` or `[1,2,3,4,6,12]M`, e.g. `3Month` or `3M` creates 3-month aggregations. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `adjustment` | `(raw \| split \| dividend \| spin-off \| all)[]` | No | Specifies the adjustments for the bars. Passed as a comma-separated list, e.g. `split,spin-off`. `raw`: no adjustments; `split`: adjust price and volume for forward and reverse stock splits; `dividend`: adjust price for cash dividends; `spin-off`: adjust price for spin-offs; `all`: apply split, dividend, and spin-off adjustments. Default: `raw`. The following are rejected with a `400`: Unknown values. Empty values. Repeated keys like `?adjustment=split&adjustment=all`. |
+| `asof` | `string` | No | The as-of date of the queried stock symbol(s). Format: YYYY-MM-DD. Default: current day. This date is used to identify the underlying entity of the provided symbol(s), so that name changes for this entity can be found. Data for past symbol(s) is returned if the query date range spans the name change. The special value of "-" means symbol mapping is skipped. Data is returned based on the symbol alone without looking up previous names. The same happens if the queried symbol is not found on the given `asof` date. Example: FB was renamed to META in 2022-06-09. Querying META with an `asof` date after 2022-06-09 will also yield FB data. The data for the FB ticker will be labeled as META because they are considered the same underlying entity as of 2022-06-09. Querying FB with an `asof` date after 2022-06-09 will only return data with the FB ticker, not with META. But with an `asof` date before 2022-06-09, META will also be returned (as FB). |
+| `feed` | `iex \| otc \| sip \| boats` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bars` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+
+<AccordionGroup>
+<Accordion title="bars full type">
+
+```text
+Record<string, {
+  c?: number | null,
+  h?: number | null,
+  l?: number | null,
+  n?: number | null,
+  o?: number | null,
+  t?: string | null,
+  v?: number | null,
+  vw?: number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conditions
+
+`stocks.conditions`
+
+Returns the mapping between the condition codes and names.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.conditions({ ticktype: 'trade', tape: 'A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticktype` | `trade \| quote` | Yes | The type of ticks. |
+| `tape` | `A \| B \| C` | Yes | The one character name of the tape. |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## exchanges
+
+`stocks.exchanges`
+
+Returns the mapping between the stock exchange codes and the corresponding exchange names.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.exchanges({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## latestBars
+
+`stocks.latestBars`
+
+The latest bars endpoint provides the latest minute bar for the given ticker symbols.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.latestBars({ symbols: 'AAPL,TSLA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of stock symbols. |
+| `feed` | `delayed_sip \| iex \| otc \| sip \| boats \| overnight` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bars` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bars full type">
+
+```text
+Record<string, {
+  c?: number | null,
+  h?: number | null,
+  l?: number | null,
+  n?: number | null,
+  o?: number | null,
+  t?: string | null,
+  v?: number | null,
+  vw?: number | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestQuotes
+
+`stocks.latestQuotes`
+
+The latest quotes endpoint provides the latest best bid and ask prices for the given ticker symbols.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.latestQuotes({ symbols: 'AAPL,TSLA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of stock symbols. |
+| `feed` | `delayed_sip \| iex \| otc \| sip \| boats \| overnight` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `quotes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, {
+  ap?: number | null,
+  as?: number | null,
+  ax?: string | null,
+  bp?: number | null,
+  bs?: number | null,
+  bx?: string | null,
+  c?: string[] | null,
+  t?: string | null,
+  z?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestTrades
+
+`stocks.latestTrades`
+
+The latest trades endpoint provides the latest trades for the given ticker symbols. Trades with any conditions that causes them to not update the bar price are excluded. For example a trade with condition `I` (odd lot) will never appear on this endpoint. You can find the complete list of excluded conditions in [this FAQ](https://docs.alpaca.markets/docs/market-data-faq#how-are-bars-aggregated).
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.latestTrades({ symbols: 'AAPL,TSLA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of stock symbols. |
+| `feed` | `delayed_sip \| iex \| otc \| sip \| boats \| overnight` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `trades` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+Record<string, {
+  c?: string[] | null,
+  i?: number | null,
+  p?: number | null,
+  s?: number | null,
+  t?: string | null,
+  u?: string | null,
+  x?: string | null,
+  z?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quotes
+
+`stocks.quotes`
+
+The historical stock quotes API provides quote data for a list of stock symbols between the specified dates. The returned results are sorted by symbol first, then by the quote timestamp. This means that you are likely to see only one symbol in your first response if there are enough quotes for that symbol to hit the limit you requested. In these situations, if you keep requesting again with the `next_page_token` from the previous response, you will eventually reach the other symbols if any quotes were found for them.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.quotes({ symbols: 'AAPL,TSLA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of stock symbols. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `asof` | `string` | No | The as-of date of the queried stock symbol(s). Format: YYYY-MM-DD. Default: current day. This date is used to identify the underlying entity of the provided symbol(s), so that name changes for this entity can be found. Data for past symbol(s) is returned if the query date range spans the name change. The special value of "-" means symbol mapping is skipped. Data is returned based on the symbol alone without looking up previous names. The same happens if the queried symbol is not found on the given `asof` date. Example: FB was renamed to META in 2022-06-09. Querying META with an `asof` date after 2022-06-09 will also yield FB data. The data for the FB ticker will be labeled as META because they are considered the same underlying entity as of 2022-06-09. Querying FB with an `asof` date after 2022-06-09 will only return data with the FB ticker, not with META. But with an `asof` date before 2022-06-09, META will also be returned (as FB). |
+| `feed` | `iex \| otc \| sip \| boats` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `quotes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, {
+  ap?: number | null,
+  as?: number | null,
+  ax?: string | null,
+  bp?: number | null,
+  bs?: number | null,
+  bx?: string | null,
+  c?: string[] | null,
+  t?: string | null,
+  z?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshots
+
+`stocks.snapshots`
+
+The snapshot endpoint for multiple tickers provides the latest trade, latest quote, minute bar, daily bar, and previous daily bar data for each given ticker symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.snapshots({ symbols: 'AAPL,TSLA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of stock symbols. |
+| `feed` | `delayed_sip \| iex \| otc \| sip \| boats \| overnight` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  dailyBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null,
+  latestQuote?: {
+    ap?: number | null,
+    as?: number | null,
+    ax?: string | null,
+    bp?: number | null,
+    bs?: number | null,
+    bx?: string | null,
+    c?: string[] | null,
+    t?: string | null,
+    z?: string | null
+  } | null,
+  latestTrade?: {
+    c?: string[] | null,
+    i?: number | null,
+    p?: number | null,
+    s?: number | null,
+    t?: string | null,
+    u?: string | null,
+    x?: string | null,
+    z?: string | null
+  } | null,
+  minuteBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null,
+  prevDailyBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## symbolAuctions
+
+`stocks.symbolAuctions`
+
+The historical auctions endpoint provides auction prices for the given stock symbol between the specified dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.symbolAuctions({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | The symbol to query. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `asof` | `string` | No | The as-of date of the queried stock symbol(s). Format: YYYY-MM-DD. Default: current day. This date is used to identify the underlying entity of the provided symbol(s), so that name changes for this entity can be found. Data for past symbol(s) is returned if the query date range spans the name change. The special value of "-" means symbol mapping is skipped. Data is returned based on the symbol alone without looking up previous names. The same happens if the queried symbol is not found on the given `asof` date. Example: FB was renamed to META in 2022-06-09. Querying META with an `asof` date after 2022-06-09 will also yield FB data. The data for the FB ticker will be labeled as META because they are considered the same underlying entity as of 2022-06-09. Querying FB with an `asof` date after 2022-06-09 will only return data with the FB ticker, not with META. But with an `asof` date before 2022-06-09, META will also be returned (as FB). |
+| `feed` | `string` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auctions` | `object[] \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `symbol` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auctions full type">
+
+```text
+{
+  c?: {
+    c?: string | null,
+    p?: number | null,
+    s?: number | null,
+    t?: string | null,
+    x?: string | null
+  }[] | null,
+  d?: string | null,
+  o?: {
+    c?: string | null,
+    p?: number | null,
+    s?: number | null,
+    t?: string | null,
+    x?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## symbolBars
+
+`stocks.symbolBars`
+
+The historical stock bars API provides aggregates for the stock symbol between the specified dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.symbolBars({ symbol: 'AAPL', timeframe: '1Min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | The symbol to query. |
+| `timeframe` | `string` | Yes | The timeframe represented by each bar in aggregation. You can use any of the following values: `[1-59]Min` or `[1-59]T`, e.g. `5Min` or `5T` creates 5-minute aggregations; `[1-23]Hour` or `[1-23]H`, e.g. `12Hour` or `12H` creates 12-hour aggregations; `1Day` or `1D` creates 1-day aggregations; `1Week` or `1W` creates 1-week aggregations; `[1,2,3,4,6,12]Month` or `[1,2,3,4,6,12]M`, e.g. `3Month` or `3M` creates 3-month aggregations. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `adjustment` | `(raw \| split \| dividend \| spin-off \| all)[]` | No | Specifies the adjustments for the bars. Passed as a comma-separated list, e.g. `split,spin-off`. `raw`: no adjustments; `split`: adjust price and volume for forward and reverse stock splits; `dividend`: adjust price for cash dividends; `spin-off`: adjust price for spin-offs; `all`: apply split, dividend, and spin-off adjustments. Default: `raw`. The following are rejected with a `400`: Unknown values. Empty values. Repeated keys like `?adjustment=split&adjustment=all`. |
+| `asof` | `string` | No | The as-of date of the queried stock symbol(s). Format: YYYY-MM-DD. Default: current day. This date is used to identify the underlying entity of the provided symbol(s), so that name changes for this entity can be found. Data for past symbol(s) is returned if the query date range spans the name change. The special value of "-" means symbol mapping is skipped. Data is returned based on the symbol alone without looking up previous names. The same happens if the queried symbol is not found on the given `asof` date. Example: FB was renamed to META in 2022-06-09. Querying META with an `asof` date after 2022-06-09 will also yield FB data. The data for the FB ticker will be labeled as META because they are considered the same underlying entity as of 2022-06-09. Querying FB with an `asof` date after 2022-06-09 will only return data with the FB ticker, not with META. But with an `asof` date before 2022-06-09, META will also be returned (as FB). |
+| `feed` | `iex \| otc \| sip \| boats` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bars` | `object[] \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `symbol` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bars full type">
+
+```text
+{
+  c?: number | null,
+  h?: number | null,
+  l?: number | null,
+  n?: number | null,
+  o?: number | null,
+  t?: string | null,
+  v?: number | null,
+  vw?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## symbolLatestBar
+
+`stocks.symbolLatestBar`
+
+The latest bar endpoint returns the latest minute bar for the given ticker symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.symbolLatestBar({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | The symbol to query. |
+| `feed` | `delayed_sip \| iex \| otc \| sip \| boats \| overnight` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bar` | `object \| null` | No | OHLC aggregate of all the trades in a given interval. |
+| `currency` | `string \| null` | No | — |
+| `symbol` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bar full type">
+
+```text
+{
+  c?: number | null,
+  h?: number | null,
+  l?: number | null,
+  n?: number | null,
+  o?: number | null,
+  t?: string | null,
+  v?: number | null,
+  vw?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## symbolLatestQuote
+
+`stocks.symbolLatestQuote`
+
+The latest quote endpoint provides the latest best bid and ask prices for a given ticker symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.symbolLatestQuote({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | The symbol to query. |
+| `feed` | `delayed_sip \| iex \| otc \| sip \| boats \| overnight` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `quote` | `object \| null` | No | The best bid and ask information for a given security. |
+| `symbol` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quote full type">
+
+```text
+{
+  ap?: number | null,
+  as?: number | null,
+  ax?: string | null,
+  bp?: number | null,
+  bs?: number | null,
+  bx?: string | null,
+  c?: string[] | null,
+  t?: string | null,
+  z?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## symbolLatestTrade
+
+`stocks.symbolLatestTrade`
+
+The latest trade endpoint provides the latest trade for the given ticker symbol. Trades with any conditions that causes them to not update the bar price are excluded. For example a trade with condition `I` (odd lot) will never appear on this endpoint. You can find the complete list of excluded conditions in [this FAQ](https://docs.alpaca.markets/docs/market-data-faq#how-are-bars-aggregated).
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.symbolLatestTrade({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | The symbol to query. |
+| `feed` | `delayed_sip \| iex \| otc \| sip \| boats \| overnight` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `symbol` | `string \| null` | No | — |
+| `trade` | `object \| null` | No | A stock trade. |
+
+<AccordionGroup>
+<Accordion title="trade full type">
+
+```text
+{
+  c?: string[] | null,
+  i?: number | null,
+  p?: number | null,
+  s?: number | null,
+  t?: string | null,
+  u?: string | null,
+  x?: string | null,
+  z?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## symbolQuotes
+
+`stocks.symbolQuotes`
+
+The historical stock quotes API provides quote data for a stock symbol between the specified dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.symbolQuotes({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | The symbol to query. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `asof` | `string` | No | The as-of date of the queried stock symbol(s). Format: YYYY-MM-DD. Default: current day. This date is used to identify the underlying entity of the provided symbol(s), so that name changes for this entity can be found. Data for past symbol(s) is returned if the query date range spans the name change. The special value of "-" means symbol mapping is skipped. Data is returned based on the symbol alone without looking up previous names. The same happens if the queried symbol is not found on the given `asof` date. Example: FB was renamed to META in 2022-06-09. Querying META with an `asof` date after 2022-06-09 will also yield FB data. The data for the FB ticker will be labeled as META because they are considered the same underlying entity as of 2022-06-09. Querying FB with an `asof` date after 2022-06-09 will only return data with the FB ticker, not with META. But with an `asof` date before 2022-06-09, META will also be returned (as FB). |
+| `feed` | `iex \| otc \| sip \| boats` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `quotes` | `object[] \| null` | No | — |
+| `symbol` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+{
+  ap?: number | null,
+  as?: number | null,
+  ax?: string | null,
+  bp?: number | null,
+  bs?: number | null,
+  bx?: string | null,
+  c?: string[] | null,
+  t?: string | null,
+  z?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## symbolSnapshot
+
+`stocks.symbolSnapshot`
+
+The snapshot endpoint provides the latest trade, latest quote, minute bar, daily bar, and previous daily bar data for a given ticker symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.symbolSnapshot({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | The symbol to query. |
+| `feed` | `delayed_sip \| iex \| otc \| sip \| boats \| overnight` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dailyBar` | `object \| null` | No | OHLC aggregate of all the trades in a given interval. |
+| `latestQuote` | `object \| null` | No | The best bid and ask information for a given security. |
+| `latestTrade` | `object \| null` | No | A stock trade. |
+| `minuteBar` | `object \| null` | No | OHLC aggregate of all the trades in a given interval. |
+| `prevDailyBar` | `object \| null` | No | OHLC aggregate of all the trades in a given interval. |
+| `currency` | `string \| null` | No | — |
+| `symbol` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dailyBar full type">
+
+```text
+{
+  c?: number | null,
+  h?: number | null,
+  l?: number | null,
+  n?: number | null,
+  o?: number | null,
+  t?: string | null,
+  v?: number | null,
+  vw?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestQuote full type">
+
+```text
+{
+  ap?: number | null,
+  as?: number | null,
+  ax?: string | null,
+  bp?: number | null,
+  bs?: number | null,
+  bx?: string | null,
+  c?: string[] | null,
+  t?: string | null,
+  z?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestTrade full type">
+
+```text
+{
+  c?: string[] | null,
+  i?: number | null,
+  p?: number | null,
+  s?: number | null,
+  t?: string | null,
+  u?: string | null,
+  x?: string | null,
+  z?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="minuteBar full type">
+
+```text
+{
+  c?: number | null,
+  h?: number | null,
+  l?: number | null,
+  n?: number | null,
+  o?: number | null,
+  t?: string | null,
+  v?: number | null,
+  vw?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="prevDailyBar full type">
+
+```text
+{
+  c?: number | null,
+  h?: number | null,
+  l?: number | null,
+  n?: number | null,
+  o?: number | null,
+  t?: string | null,
+  v?: number | null,
+  vw?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## symbolTrades
+
+`stocks.symbolTrades`
+
+The historical stock trades API provides trade data for a stock symbol between the specified dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.symbolTrades({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | The symbol to query. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `asof` | `string` | No | The as-of date of the queried stock symbol(s). Format: YYYY-MM-DD. Default: current day. This date is used to identify the underlying entity of the provided symbol(s), so that name changes for this entity can be found. Data for past symbol(s) is returned if the query date range spans the name change. The special value of "-" means symbol mapping is skipped. Data is returned based on the symbol alone without looking up previous names. The same happens if the queried symbol is not found on the given `asof` date. Example: FB was renamed to META in 2022-06-09. Querying META with an `asof` date after 2022-06-09 will also yield FB data. The data for the FB ticker will be labeled as META because they are considered the same underlying entity as of 2022-06-09. Querying FB with an `asof` date after 2022-06-09 will only return data with the FB ticker, not with META. But with an `asof` date before 2022-06-09, META will also be returned (as FB). |
+| `feed` | `iex \| otc \| sip \| boats` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `symbol` | `string \| null` | No | — |
+| `trades` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+{
+  c?: string[] | null,
+  i?: number | null,
+  p?: number | null,
+  s?: number | null,
+  t?: string | null,
+  u?: string | null,
+  x?: string | null,
+  z?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades
+
+`stocks.trades`
+
+The historical stock trades API provides trade data for a list of stock symbols between the specified dates. The returned results are sorted by symbol first then by trade timestamp. This means that you are likely to see only one symbol in your first response if there are enough trades for that symbol to hit the limit you requested. In these situations, if you keep requesting again with the `next_page_token` from the previous response, you will eventually reach the other symbols if any trades were found for them.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.stocks.trades({ symbols: 'AAPL,TSLA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of stock symbols. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `asof` | `string` | No | The as-of date of the queried stock symbol(s). Format: YYYY-MM-DD. Default: current day. This date is used to identify the underlying entity of the provided symbol(s), so that name changes for this entity can be found. Data for past symbol(s) is returned if the query date range spans the name change. The special value of "-" means symbol mapping is skipped. Data is returned based on the symbol alone without looking up previous names. The same happens if the queried symbol is not found on the given `asof` date. Example: FB was renamed to META in 2022-06-09. Querying META with an `asof` date after 2022-06-09 will also yield FB data. The data for the FB ticker will be labeled as META because they are considered the same underlying entity as of 2022-06-09. Querying FB with an `asof` date after 2022-06-09 will only return data with the FB ticker, not with META. But with an `asof` date before 2022-06-09, META will also be returned (as FB). |
+| `feed` | `iex \| otc \| sip \| boats` | No | — |
+| `currency` | `string` | No | The currency of all prices in ISO 4217 format. Default: USD. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `trades` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+Record<string, {
+  c?: string[] | null,
+  i?: number | null,
+  p?: number | null,
+  s?: number | null,
+  t?: string | null,
+  u?: string | null,
+  x?: string | null,
+  z?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

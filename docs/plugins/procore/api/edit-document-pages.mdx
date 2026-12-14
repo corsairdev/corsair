@@ -1,0 +1,100 @@
+---
+title: "Procore API: Edit Document Pages"
+sidebarTitle: "Edit Document Pages"
+description: "Procore API reference for Edit Document Pages: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyBatchInPlaceOperationsTo
+
+`editDocumentPages.applyBatchInPlaceOperationsTo`
+
+Apply a batch of in-place page operations to a document (project scope, v2). Mutates the served LINEARIZED PDF (delete/insert/reorder/rotate), uploads a standalone candidate, activates it as the working LINEARIZED (pruning the prior copy), and remaps markups via MMS apply_page_map. PDM is not supported until FAS can stage a LINEARIZED candidate without deleting the currently served file. Response uses the v2 data envelope.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.editDocumentPages.applyBatchInPlaceOperationsTo({
+	company_id: '8',
+	project_id: '6778',
+	item_type: '509422',
+	item_id: '706429',
+	expected_version: 1,
+	operations: [{ type: 'DELETE' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `item_type` | `string` | Yes | Item type discriminator (e.g. FileVersion, drawing_revision) |
+| `item_id` | `string` | Yes | Unique identifier of the item to edit |
+| `attachment_id` | `string` | No | Optional Prostore attachment identifier |
+| `operation_id` | `string` | No | — |
+| `expected_version` | `number` | Yes | — |
+| `originator_client_id` | `string` | No | — |
+| `operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  type: DELETE | INSERT | REORDER | ROTATE,
+  pages?: number[],
+  insert_at?: number,
+  count?: number,
+  page_kind?: BLANK | TEMPLATE,
+  page_size?: string,
+  template_id?: string,
+  moves?: {
+    pages: number[],
+    before: number
+  }[],
+  order?: number[],
+  rotation?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  operation_id?: string | number | null,
+  linearized_fas_id?: string | number | null,
+  total_page_count?: number | string | null,
+  already_applied?: boolean | null,
+  markups_shifted?: number | string | null,
+  markups_orphaned?: number | string | null,
+  pins_shifted?: number | string | null,
+  pins_orphaned?: number | string | null,
+  version?: number | string | null,
+  status?: string | number | null,
+  has_blank_cover_page?: boolean | null,
+  has_markup_in_blank_cover_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

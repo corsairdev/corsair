@@ -1,0 +1,322 @@
+---
+title: "Autobound API: Signals"
+sidebarTitle: "Signals"
+description: "Autobound API reference for Signals: 5 `autobound.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Autobound API reference](/plugins/autobound/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`signals.get`
+
+Retrieve one signal by its canonical `signal_id`. Signal IDs are returned in enrich and search responses — use this endpoint to re-fetch a specific signal later. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.signals.get({ signal_id: 'sig_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signal_id` | `string` | Yes | — |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  signal_id?: string | null,
+  signal_type?: string | null,
+  signal_subtype?: string | null,
+  signal_name?: string | null,
+  detected_at?: string | null,
+  association?: string | null,
+  company?: {
+    name?: string | null,
+    domain?: string | null,
+    linkedin_url?: string | null,
+    industries?: string[] | null,
+    employee_count_low?: number | null,
+    employee_count_high?: number | null,
+    description?: string | null | null
+  } | null | null,
+  contact?: {
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    full_name?: string | null | null,
+    email?: string | null | null,
+    job_title?: string | null | null,
+    linkedin_url?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    name?: string | null | null,
+    title?: string | null | null
+  } | null | null,
+  data?: {
+  } | null,
+  source?: string | null,
+  source_account?: {
+    platform?: string | null,
+    account_id?: string | null,
+    url?: string | null | null,
+    handle?: string | null
+  } | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTypeHistory
+
+`signals.getTypeHistory`
+
+Returns detection-date histograms for a single signal type. Useful for freshness dashboards and "is this type live?" checks. `{type}` accepts any canonical slug or registered alias — e.g. both `sec-8k` (canonical) and `8k` (legacy alias) work. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.signals.getTypeHistory({ type: 'hiring-velocity' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact \| 10k \| 10q \| 8k \| 6k \| 20f` | Yes | Canonical signal type slug. Legacy SEC slugs (`10k`, `10q`, `8k`, `6k`, `20f`) and other registered aliases are also accepted and are resolved server-side to the canonical value. |
+| `months` | `number` | No | — |
+| `interval` | `monthly \| weekly` | No | — |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  interval?: string | null,
+  history?: {
+    period?: string | null,
+    count?: number | null
+  }[] | null,
+  total?: number | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFields
+
+`signals.listFields`
+
+The fields of each signal type that `signal_filters` (on `POST /v1/companies/search` and `POST /v1/contacts/search`) can filter on, the operators of each field kind, and when the field list was built. `filters_enabled` says if `signal_filters` is on for the caller's workspace (it is rolling out by workspace; where it is off, a search with `signal_filters` gets a 400). A field with `subtypes` exists only for those subtypes: a filter on it needs `signal_subtypes` with values from that list only. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.signals.listFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fields?: Record<string, {
+    key?: string | null,
+    label?: string | null,
+    kind?: string | null,
+    operators?: string[] | null,
+    unit?: string | null,
+    values?: string[] | null,
+    fill?: number | null,
+    subtypes?: string[] | null
+  }[]> | null,
+  operators?: Record<string, string[]> | null,
+  generated_at?: string | null | null,
+  filters_enabled?: boolean | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFieldValues
+
+`signals.listFieldValues`
+
+Autocomplete for a `tags` or `enum` field of `GET /v1/signals/fields`: up to 20 known values that start with `q` (first) or contain it, most frequent first. The values come from a fixed list built from recent signals, so a value that is not listed can still match. No `q` = the most frequent values. Other field kinds (number, text, date, boolean) have no value list and return 400. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.signals.listFieldValues({ signal_type: 'conference-speaker', field: 'session_type', q: 'Key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signal_type` | `news \| hiring-trends \| hiring-velocity \| glassdoor-company \| linkedin-post-company \| linkedin-post-contact \| linkedin-comments-contact \| linkedin-reactions-contact \| twitter-company-posts \| twitter-contact-posts \| github \| product-reviews \| seo-traffic \| youtube-company \| youtube-contact \| work-milestones \| earnings-transcripts \| sec-10k \| sec-10q \| sec-8k \| sec-6k \| sec-20f \| employee-growth \| patents-company \| patents-contact \| reddit-company \| financials \| producthunt-launch \| website-intelligence \| sec-form-d-funding \| hackernews \| federal-contract-award \| new-business-formation \| conference-speaker \| podcast-company \| podcast-contact \| 10k \| 10q \| 8k \| 6k \| 20f` | Yes | Canonical signal type slug. Legacy SEC slugs (`10k`, `10q`, `8k`, `6k`, `20f`) and other registered aliases are also accepted and are resolved server-side to the canonical value. |
+| `field` | `string` | Yes | A field `key` of the type (from `GET /v1/signals/fields`). |
+| `q` | `string` | No | The text typed so far (case-insensitive). |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  signal_type?: string | null,
+  field?: string | null,
+  q?: string | null,
+  values?: string[] | null,
+  responseHeaders?: {
+    requestId?: string | null,
+    creditsRemaining?: number | null,
+    creditsActionCost?: number | null,
+    creditsCharged?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTypes
+
+`signals.listTypes`
+
+Canonical list of signal types served by the API. This endpoint is the single source of truth for what types are accepted by other endpoints' `signal_types` filter parameters. The default response also carries: - a `types` metadata array — per-type `label`, `association` (company/contact), `description`, and `content_filterable` (present and `true` on the social + podcast types that accept the search endpoints' `content_filters` param; any other type returns 400 with it); - a `defaults` object — server-side defaults applied when a filter is omitted (currently `detected_after_days`: searches without a `detected_after` only scan this many trailing days); - a static `subtypes` map — the known signal_subtype vocabulary per type, the valid values for the search and enrich endpoints' `signal_subtypes` filter. No `include_counts` needed for any of the above: it is registry data and costs nothing to serve. With `include_counts=true`, each type object carries the same `subtypes` list inline alongside live row counts. Credit cost: free.
+
+**Risk:** `read`
+
+```ts
+await corsair.autobound.api.signals.listTypes({ include_counts: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_counts` | `0 \| 1 \| true \| false` | No | When `true`, returns per-type row counts and association metadata alongside the type list. |
+| `include_freshness` | `0 \| 1 \| true \| false` | No | When `true`, every type entry (in `types`, and in `signal_types` when `include_counts` is also set) carries `newest_detected_at`: the ISO-8601 timestamp of the newest signal of that type, or `null` when none exist. One indexed query; answers "how fresh is each type" in a single call. The response also gets `freshness_as_of`. |
+| `association` | `company \| contact` | No | Filter returned types by association (`company` or `contact`). |
+| `since` | `string` | No | ISO-8601 date; when counts are requested, only count rows on or after this date. |
+| `requestId` | `string` | No | Optional trace ID returned in the response X-Request-ID header. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  signal_types?: string[] | null,
+  types?: {
+    type?: string | null,
+    label?: string | null,
+    association?: string | null,
+    description?: string | null,
+    content_filterable?: boolean | null,
+    newest_detected_at?: string | null | null
+  }[] | null,
+  freshness_as_of?: string | null,
+  defaults?: {
+    detected_after_days?: number | null
+  } | null,
+  subtypes?: Record<string, string[]> | null
+} | {
+  signal_types?: {
+    type?: string | null,
+    association?: string | null,
+    description?: string | null,
+    count?: number | null,
+    refresh_cadence?: string | null,
+    refresh_hours?: number | null,
+    subtypes?: string[] | null,
+    newest_detected_at?: string | null | null
+  }[] | null,
+  total_signals?: number | null,
+  counted_at?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,424 @@
+---
+title: "beehiiv API: Segments"
+sidebarTitle: "Segments"
+description: "beehiiv API reference for Segments: 7 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Create a new segment.&lt;br&gt;&lt;br&gt; **Manual segments** — Use `subscriptions` or `emails` input to create a segment from an explicit list of subscription IDs or email addresses.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.segments.create({
+	publicationId: 'pub_00000000-0000-0000-0000-000000000000',
+	name: 'Weekly Digest',
+	input: {
+		subscriptions: ['sub_00000000-0000-0000-0000-000000000000'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `name` | `string` | Yes | A unique name for the segment that does not already exist in the publication. |
+| `input` | `object` | Yes | Input for segment creation. Use `subscriptions` or `emails` to create a manual segment from explicit lists, or `custom_fields` to create a dynamic segment filtered by custom field values. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  type?: subscriptions,
+  subscriptions: string[]
+} | {
+  type?: emails,
+  emails: string[]
+} | {
+  type?: custom_fields,
+  operator?: and | or | null,
+  custom_fields: {
+    name: string,
+    operator: string,
+    value?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The segment object. To expand results, see the results endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  last_calculated?: number | null | null,
+  total_results?: number | null,
+  status?: string | null,
+  active?: boolean | null,
+  metrics_pending?: boolean | null,
+  stats?: {
+    open_rate?: number | null,
+    total_sent?: number | null,
+    percentage_premium_subscribers?: number | null,
+    percentage_subscribers_with_referrals?: number | null,
+    unique_emails_clicked?: number | null,
+    total_delivered?: number | null,
+    total_referrals?: number | null,
+    unsubscribed_rate?: number | null,
+    total_subscribers?: number | null,
+    clickthrough_rate?: number | null,
+    unsubscribed_count?: number | null,
+    unique_emails_opened?: number | null,
+    premium_subscribers?: number | null,
+    average_referrals_per_subscriber?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete segment &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: segments:write&lt;/Badge&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.beehiiv.api.segments.delete({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', segmentId: 'seg_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `segmentId` | `string` | Yes | The prefixed ID of the segment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Beehiiv accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Get segment &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: segments:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.segments.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', segmentId: 'seg_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `segmentId` | `string` | Yes | The prefixed ID of the segment. |
+| `expand[]` | `stats[] \| null` | No | Optionally expand the response to include additional data. &lt;br&gt; `stats` - Requests the most recently calculated statistics for a segment. &lt;br&gt; Segment stats are recalculated once daily around 7 a.m. UTC for dynamic segments, but can be manually recalculated at any time in the dashboard. Manual and static segments only calculate once upon upload or creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The segment object. To expand results, see the results endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  last_calculated?: number | null | null,
+  total_results?: number | null,
+  status?: string | null,
+  active?: boolean | null,
+  metrics_pending?: boolean | null,
+  stats?: {
+    open_rate?: number | null,
+    total_sent?: number | null,
+    percentage_premium_subscribers?: number | null,
+    percentage_subscribers_with_referrals?: number | null,
+    unique_emails_clicked?: number | null,
+    total_delivered?: number | null,
+    total_referrals?: number | null,
+    unsubscribed_rate?: number | null,
+    total_subscribers?: number | null,
+    clickthrough_rate?: number | null,
+    unsubscribed_count?: number | null,
+    unique_emails_opened?: number | null,
+    premium_subscribers?: number | null,
+    average_referrals_per_subscriber?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExpandedResults
+
+`segments.getExpandedResults`
+
+List segment subscriber IDs &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: segments:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.segments.getExpandedResults({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', segmentId: 'seg_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `segmentId` | `string` | Yes | The prefixed ID of the segment. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `page` | `number \| null` | No | Pagination returns the results in pages. Each page contains the number of results specified by the `limit` (default: 10).&lt;br&gt;If not specified, results 1-10 from page 1 will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[] \| null` | No | An array of subscription ids |
+| `limit` | `number \| null` | No | The limit placed on the results. If no limit was specified in the request,this defaults to 10. |
+| `page` | `number \| null` | No | The page number the results are from. If no page was specified in the request, this defaults to page 1. |
+| `total_results` | `number \| null` | No | The total number of results from all pages. |
+| `total_pages` | `number \| null` | No | The total number of pages. |
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List segments &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: segments:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.segments.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `type` | `dynamic \| static \| manual \| all \| null` | No | The type of segment.&lt;br&gt;`dynamic` - The segment is recalculated at set intervals.&lt;br&gt;`static` - The segment is calculated once at creation.&lt;br&gt;`manual` - The segment is not calculated at all. The results are created via CSV. |
+| `status` | `pending \| processing \| completed \| failed \| all \| null` | No | — |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `page` | `number \| null` | No | Pagination returns the results in pages. Each page contains the number of results specified by the `limit` (default: 10).&lt;br&gt;If not specified, results 1-10 from page 1 will be returned. |
+| `order_by` | `created \| last_calculated \| null` | No | — |
+| `direction` | `asc \| desc \| null` | No | The direction of the request. Defaults to `asc`. |
+| `expand[]` | `stats[] \| null` | No | Optionally expand the response to include additional data. &lt;br&gt; `stats` - Requests the most recently calculated statistics for a segment. &lt;br&gt; Segment stats are recalculated once daily around 7 a.m. UTC for dynamic segments, but can be manually recalculated at any time in the dashboard. Manual and static segments only calculate once upon upload or creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of all segments. |
+| `limit` | `number \| null` | No | The limit placed on the results. If no limit was specified in the request,this defaults to 10. |
+| `page` | `number \| null` | No | The page number the results are from. If no page was specified in the request, this defaults to page 1. |
+| `total_results` | `number \| null` | No | The total number of results from all pages. |
+| `total_pages` | `number \| null` | No | The total number of pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  last_calculated?: number | null | null,
+  total_results?: number | null,
+  status?: string | null,
+  active?: boolean | null,
+  metrics_pending?: boolean | null,
+  stats?: {
+    open_rate?: number | null,
+    total_sent?: number | null,
+    percentage_premium_subscribers?: number | null,
+    percentage_subscribers_with_referrals?: number | null,
+    unique_emails_clicked?: number | null,
+    total_delivered?: number | null,
+    total_referrals?: number | null,
+    unsubscribed_rate?: number | null,
+    total_subscribers?: number | null,
+    clickthrough_rate?: number | null,
+    unsubscribed_count?: number | null,
+    unique_emails_opened?: number | null,
+    premium_subscribers?: number | null,
+    average_referrals_per_subscriber?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`segments.listMembers`
+
+List segment subscribers &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: segments:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.segments.listMembers({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', segmentId: 'seg_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `segmentId` | `string` | Yes | The prefixed ID of the segment. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `page` | `number \| null` | No | Pagination returns the results in pages. Each page contains the number of results specified by the `limit` (default: 10).&lt;br&gt;If not specified, results 1-10 from page 1 will be returned. |
+| `expand[]` | `(stats \| custom_fields \| referrals \| tags \| subscription_premium_tiers)[] \| null` | No | Optionally expand the response to include additional data. &lt;br&gt; `stats` - Returns statistics about the subscription(s). &lt;br&gt; `custom_fields` - Returns custom field values set on the subscription. &lt;br&gt; `referrals` - Returns referrals made by the subscription. &lt;br&gt; `tags` - Returns tags associated with the subscription. &lt;br&gt; `subscription_premium_tiers` - Returns premium tier(s) the subscription is subscribed to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | The limit placed on the results. If no limit was specified in the request,this defaults to 10. |
+| `page` | `number \| null` | No | The page number the results are from. If no page was specified in the request, this defaults to page 1. |
+| `total_results` | `number \| null` | No | The total number of results from all pages. |
+| `total_pages` | `number \| null` | No | The total number of pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  status?: string | null,
+  created?: number | null,
+  subscription_tier?: string | null,
+  subscription_premium_tier_names?: string[] | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_channel?: string | null,
+  utm_campaign?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  referring_site?: string | null,
+  referral_code?: string | null,
+  subscription_premium_tiers?: {
+    id?: string | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null | null,
+  custom_fields?: {
+    name?: string | null | null,
+    kind?: string | null | null,
+    value?: string | number | boolean | string[] | null | null
+  }[] | null | null,
+  tags?: string[] | null | null,
+  stats?: {
+    emails_received?: number | null | null,
+    open_rate?: number | null | null,
+    click_through_rate?: number | null | null
+  } | null | null,
+  newsletter_list_ids?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recalculate
+
+`segments.recalculate`
+
+Recalculate segment &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: segments:write&lt;/Badge&gt;.
+
+**Risk:** `write`
+
+```ts
+await corsair.beehiiv.api.segments.recalculate({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', segmentId: 'seg_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `segmentId` | `string` | Yes | The prefixed ID of the segment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null \| null` | No | — |
+
+
+
+---
+

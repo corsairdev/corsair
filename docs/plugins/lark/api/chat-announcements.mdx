@@ -1,0 +1,79 @@
+---
+title: "Lark API: Chat Announcements"
+sidebarTitle: "Chat Announcements"
+description: "Lark API reference for Chat Announcements: 2 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`chatAnnouncements.get`
+
+Obtain group announcement information. Obtains the group announcement in a chat, with the same format as Docs. Scopes (any one): `im:chat`, `im:chat.announcement:read`, `im:chat:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.chatAnnouncements.get({ chat_id: 'oc_5ad11d72b830411d72b836c20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `chat_id` | `string` | Yes | The ID of the group with its announcement to be obtained. For details, refer to Group ID description. Note: P2P chat is not supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | Docs serialization info |
+| `revision` | `string \| null` | No | Current Docs version number (in pure digits) |
+| `create_time` | `string \| null` | No | Timestamp of Docs creation (in seconds) |
+| `update_time` | `string \| null` | No | Timestamp of Docs update (in seconds) |
+| `owner_id_type` | `string \| null` | No | Docs owner ID type - If the owner is a user, the value is identical to the user_id_type value in the query parameter, which can be `open_id`, `user_id`, or `union_id`. For information about different IDs, see User-related ID. - If the owner is a bot, the value is the `app_id` of the bot. For details, refer to Obtain the token to access as an app. Values: `user_id`: Identifies users by user_id; `union_id`: Identifies users by union_id; `open_id`: Identifies users by open_id; `app_id`: Identifies bots by app_id |
+| `owner_id` | `string \| null` | No | Docs owner ID. The ID value corresponds to the ID type of the owner_id_type. |
+| `modifier_id_type` | `string \| null` | No | ID Type of the last Docs modifier - If the modifier is a user, the value is identical to the user_id_type value in the query parameter, which can be `open_id`, `user_id`, or `union_id`. For information about different IDs, see User-related ID. - If the modifier is a bot, the value is the `app_id` of the bot. For details, refer to Obtain the token to access as an app. Values: `user_id`: Identifies users by user_id; `union_id`: Identifies users by union_id; `open_id`: Identifies users by open_id; `app_id`: Identifies apps by app_id |
+| `modifier_id` | `string \| null` | No | Last Docs modifier ID. The ID value corresponds to the ID type of modifier_id_type. |
+
+
+
+---
+
+## update
+
+`chatAnnouncements.update`
+
+Update group announcement info. Updates the group announcement information in a chat, with the same format as Docs. The group announcement is shown to every member. Scopes (any one): `im:chat`, `im:chat.announcement:write_only`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.chatAnnouncements.update({
+	chat_id: 'oc_5ad11d72b830411d72b836c20',
+	revision: '12',
+	requests: ['{"requestType":"InsertBlocksRequestType","insertBlocksRequest":{"payload":"{\\"blocks\\":[{\\"type\\":\\"paragraph\\",\\"paragraph\\":{\\"elements\\":[{\\"type\\":\\"textRun\\",\\"textRun\\":{\\"text\\":\\"Docs API Sample Content\\",\\"style\\":{}}}],\\"style\\":{}}}]}","location":{"zoneId":"0","index":0, "endOfZone": true}}}'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the group with its announcement to be modified. For details, refer to Group ID description Note: P2P chat is not supported. |
+| `revision` | `string` | Yes | int64 type of the current document version number, which is returned by calling the "get" API. Note：The difference between the incoming version number and the latest version number cannot exceed 100. |
+| `requests` | `string[]` | No | Serialization field of the document modification request Updates the group announcement information in a chat, with the same format as Docs |
+
+
+
+**Output:** _empty object_
+
+
+---
+

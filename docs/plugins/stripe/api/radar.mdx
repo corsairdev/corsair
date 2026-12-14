@@ -1,0 +1,971 @@
+---
+title: "Stripe API: Radar"
+sidebarTitle: "Radar"
+description: "Stripe API reference for Radar: 12 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## earlyFraudWarnings.get
+
+`radar.earlyFraudWarnings.get`
+
+Retrieve an early fraud warning. Retrieves the details of an early fraud warning that has previously been created.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.radar.earlyFraudWarnings.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `early_fraud_warning` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionable` | `boolean \| null` | No | An EFW is actionable if it has not received a dispute and has not been fully refunded. You may wish to proactively refund a charge that receives an EFW, in order to avoid receiving a dispute later. |
+| `charge` | `string \| object \| null` | No | ID of the charge this early fraud warning is for, optionally expanded. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `fraud_type` | `string \| null` | No | The type of fraud labelled by the issuer. One of `card_never_received`, `fraudulent_card_application`, `made_with_counterfeit_card`, `made_with_lost_card`, `made_with_stolen_card`, `misc`, `unauthorized_use_of_card`. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `radar.early_fraud_warning \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `payment_intent` | `string \| object \| null` | No | ID of the Payment Intent this early fraud warning is for, optionally expanded. |
+
+<AccordionGroup>
+<Accordion title="charge full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_intent full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## earlyFraudWarnings.list
+
+`radar.earlyFraudWarnings.list`
+
+List all early fraud warnings. Returns a list of early fraud warnings.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.radar.earlyFraudWarnings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `charge` | `string` | No | Only return early fraud warnings for the charge specified by this charge ID. |
+| `created` | `object \| number` | No | Only return early fraud warnings that were created during the given date interval. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `payment_intent` | `string` | No | Only return early fraud warnings for charges that were created by the PaymentIntent specified by this PaymentIntent ID. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    actionable?: boolean | null,
+    charge?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    created?: number | null,
+    fraud_type?: string | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    object?: radar.early_fraud_warning | string | null,
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentEvaluations.create
+
+`radar.paymentEvaluations.create`
+
+Create a Payment Evaluation. Request a Radar API fraud risk score from Stripe for a payment before sending it for external processor authorization.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.radar.paymentEvaluations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_device_metadata_details` | `object` | No | Details about the Client Device Metadata to associate with the payment evaluation. |
+| `customer_details` | `object` | Yes | Details about the customer associated with the payment evaluation. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `payment_details` | `object` | Yes | Details about the payment. |
+
+<AccordionGroup>
+<Accordion title="client_device_metadata_details full type">
+
+```text
+{
+  radar_session: string
+}
+```
+</Accordion>
+
+<Accordion title="customer_details full type">
+
+```text
+{
+  customer?: string,
+  customer_account?: string,
+  email?: string,
+  name?: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="payment_details full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  description?: string,
+  money_movement_details?: {
+    card?: {
+      customer_presence?: off_session | on_session,
+      payment_type?: one_off | recurring | setup_one_off | setup_recurring
+    },
+    money_movement_type: card
+  },
+  payment_method_details: {
+    billing_details?: {
+      address?: {
+        city?: string,
+        country?: string,
+        line1?: string,
+        line2?: string,
+        postal_code?: string,
+        state?: string
+      },
+      email?: string,
+      name?: string,
+      phone?: string
+    },
+    payment_method: string
+  },
+  shipping_details?: {
+    address?: {
+      city?: string,
+      country?: string,
+      line1?: string,
+      line2?: string,
+      postal_code?: string,
+      state?: string
+    },
+    name?: string,
+    phone?: string
+  },
+  statement_descriptor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_device_metadata_details` | `object \| null` | No | Client device metadata attached to this payment evaluation. |
+| `created_at` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `customer_details` | `object \| null` | No | Customer details attached to this payment evaluation. |
+| `events` | `object[] \| null` | No | Event information associated with the payment evaluation, such as refunds, dispute, early fraud warnings, or user interventions. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `radar.payment_evaluation \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `outcome` | `object \| null` | No | Indicates the final outcome for the payment evaluation. |
+| `payment_details` | `object \| null` | No | Payment details attached to this payment evaluation. |
+| `recommended_action` | `block \| continue \| string \| null` | No | Recommended action for this payment based on its evaluated signals and rules. |
+| `signals` | `object \| null` | No | Collection of signals for this payment evaluation. |
+
+<AccordionGroup>
+<Accordion title="client_device_metadata_details full type">
+
+```text
+{
+  radar_session?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_details full type">
+
+```text
+{
+  customer?: string | null | null,
+  customer_account?: string | null | null,
+  email?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+(
+  {
+    dispute_opened?: {
+      amount?: number | null,
+      currency?: string | null,
+      reason?: account_not_available | credit_not_processed | customer_initiated | duplicate | fraudulent | general | noncompliant | product_not_received | product_unacceptable | subscription_canceled | unrecognized | string | null
+    } | null,
+    early_fraud_warning_received?: {
+      fraud_type?: made_with_lost_card | made_with_stolen_card | other | unauthorized_use_of_card | string | null
+    } | null,
+    occurred_at?: number | null,
+    refunded?: {
+      amount?: number | null,
+      currency?: string | null,
+      reason?: duplicate | fraudulent | other | requested_by_customer | string | null
+    } | null,
+    type?: dispute_opened | early_fraud_warning_received | refunded | user_intervention_raised | user_intervention_resolved | string | null,
+    user_intervention_raised?: {
+      custom?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      key?: string | null,
+      type?: 3ds | captcha | custom | string | null
+    } | null,
+    user_intervention_resolved?: {
+      key?: string | null,
+      outcome?: abandoned | failed | passed | string | null | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="outcome full type">
+
+```text
+{
+  merchant_blocked?: {
+    reason?: authentication_required | blocked_for_fraud | invalid_payment | other | string | null
+  } | null,
+  payment_intent_id?: string | null,
+  rejected?: {
+    card?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  succeeded?: {
+    card?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  type?: failed | merchant_blocked | rejected | rerouted | succeeded | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_details full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null,
+  description?: string | null | null,
+  money_movement_details?: {
+    card?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    money_movement_type?: card | string | null
+  } | null | null,
+  payment_method_details?: {
+    billing_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null | null,
+  shipping_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    name?: string | null | null,
+    phone?: string | null | null
+  } | null | null,
+  statement_descriptor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signals full type">
+
+```text
+{
+  early_fraud_warning?: {
+    evaluated_at?: number | null,
+    risk_level?: elevated | highest | low | normal | not_assessed | unknown | string | null,
+    score?: number | null | null
+  } | null | null,
+  fraudulent_dispute?: {
+    evaluated_at?: number | null,
+    risk_level?: elevated | highest | low | normal | not_assessed | unknown | string | null,
+    score?: number | null | null
+  } | null | null,
+  fraudulent_payment?: {
+    evaluated_at?: number | null,
+    risk_level?: elevated | highest | low | normal | not_assessed | unknown | string | null,
+    score?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## valueListItems.create
+
+`radar.valueListItems.create`
+
+Create a value list item. Creates a new ValueListItem object, which is added to the specified parent value list.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.radar.valueListItems.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `value` | `string` | Yes | The value of the item (whose type must match the type of the parent value list). |
+| `value_list` | `string` | Yes | The identifier of the value list which the created item will be added to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `created_by` | `string \| null` | No | The name or email address of the user who added this item to the value list. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `radar.value_list_item \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `value` | `string \| null` | No | The value of the item. |
+| `value_list` | `string \| null` | No | The identifier of the value list this item belongs to. |
+
+
+
+---
+
+## valueListItems.delete
+
+`radar.valueListItems.delete`
+
+Delete a value list item. Deletes a ValueListItem object, removing it from its parent value list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.radar.valueListItems.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true \| null` | No | Always true for a deleted object |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `object` | `radar.value_list_item \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+
+
+
+---
+
+## valueListItems.get
+
+`radar.valueListItems.get`
+
+Retrieve a value list item. Retrieves a ValueListItem object.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.radar.valueListItems.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `item` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `created_by` | `string \| null` | No | The name or email address of the user who added this item to the value list. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `object` | `radar.value_list_item \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `value` | `string \| null` | No | The value of the item. |
+| `value_list` | `string \| null` | No | The identifier of the value list this item belongs to. |
+
+
+
+---
+
+## valueListItems.list
+
+`radar.valueListItems.list`
+
+List all value list items. Returns a list of ValueListItem objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.radar.valueListItems.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `object \| number` | No | Only return items that were created during the given date interval. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `value` | `string` | No | Return items belonging to the parent list whose value matches the specified value (using an "is like" match). |
+| `value_list` | `string` | Yes | Identifier for the parent value list this item belongs to. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    created?: number | null,
+    created_by?: string | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    object?: radar.value_list_item | string | null,
+    value?: string | null,
+    value_list?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## valueLists.create
+
+`radar.valueLists.create`
+
+Create a value list. Creates a new ValueList object, which can then be referenced in rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.radar.valueLists.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | Yes | The name of the value list for use in rules. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `item_type` | `account \| card_bin \| card_fingerprint \| case_sensitive_string \| country \| crypto_fingerprint \| customer_id \| email \| ip_address \| sepa_debit_fingerprint \| string \| us_bank_account_fingerprint` | No | Type of the items in the value list. One of `card_fingerprint`, `card_bin`, `crypto_fingerprint`, `email`, `ip_address`, `country`, `string`, `case_sensitive_string`, `customer_id`, `account`, `sepa_debit_fingerprint`, or `us_bank_account_fingerprint`. Use `string` if the item type is unknown or mixed. |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `name` | `string` | Yes | The human-readable name of the value list. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string \| null` | No | The name of the value list for use in rules. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `created_by` | `string \| null` | No | The name or email address of the user who created this value list. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `item_type` | `account \| card_bin \| card_fingerprint \| case_sensitive_string \| country \| crypto_fingerprint \| customer_id \| email \| ip_address \| sepa_debit_fingerprint \| string \| us_bank_account_fingerprint \| string \| null` | No | The type of items in the value list. One of `card_fingerprint`, `card_bin`, `crypto_fingerprint`, `email`, `ip_address`, `country`, `string`, `case_sensitive_string`, `customer_id`, `account`, `sepa_debit_fingerprint`, or `us_bank_account_fingerprint`. |
+| `list_items` | `object \| null` | No | List of items contained within this value list. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `name` | `string \| null` | No | The name of the value list. |
+| `object` | `radar.value_list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+
+<AccordionGroup>
+<Accordion title="list_items full type">
+
+```text
+{
+  data?: (
+    {
+      created?: number | null,
+      created_by?: string | null,
+      id?: string | null,
+      livemode?: boolean | null,
+      object?: radar.value_list_item | string | null,
+      value?: string | null,
+      value_list?: string | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## valueLists.delete
+
+`radar.valueLists.delete`
+
+Delete a value list. Deletes a ValueList object, also deleting any items contained within the value list. To be deleted, a value list must not be referenced in any rules.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.radar.valueLists.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value_list` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true \| null` | No | Always true for a deleted object |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `object` | `radar.value_list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+
+
+
+---
+
+## valueLists.get
+
+`radar.valueLists.get`
+
+Retrieve a value list. Retrieves a ValueList object.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.radar.valueLists.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `value_list` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string \| null` | No | The name of the value list for use in rules. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `created_by` | `string \| null` | No | The name or email address of the user who created this value list. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `item_type` | `account \| card_bin \| card_fingerprint \| case_sensitive_string \| country \| crypto_fingerprint \| customer_id \| email \| ip_address \| sepa_debit_fingerprint \| string \| us_bank_account_fingerprint \| string \| null` | No | The type of items in the value list. One of `card_fingerprint`, `card_bin`, `crypto_fingerprint`, `email`, `ip_address`, `country`, `string`, `case_sensitive_string`, `customer_id`, `account`, `sepa_debit_fingerprint`, or `us_bank_account_fingerprint`. |
+| `list_items` | `object \| null` | No | List of items contained within this value list. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `name` | `string \| null` | No | The name of the value list. |
+| `object` | `radar.value_list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+
+<AccordionGroup>
+<Accordion title="list_items full type">
+
+```text
+{
+  data?: (
+    {
+      created?: number | null,
+      created_by?: string | null,
+      id?: string | null,
+      livemode?: boolean | null,
+      object?: radar.value_list_item | string | null,
+      value?: string | null,
+      value_list?: string | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## valueLists.list
+
+`radar.valueLists.list`
+
+List all value lists. Returns a list of ValueList objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.radar.valueLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | No | The alias used to reference the value list when writing rules. |
+| `contains` | `string` | No | A value contained within a value list - returns all value lists containing this value. |
+| `created` | `object \| number` | No | Only return value lists that were created during the given date interval. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    alias?: string | null,
+    created?: number | null,
+    created_by?: string | null,
+    id?: string | null,
+    item_type?: account | card_bin | card_fingerprint | case_sensitive_string | country | crypto_fingerprint | customer_id | email | ip_address | sepa_debit_fingerprint | string | us_bank_account_fingerprint | string | null,
+    list_items?: {
+      data?: (
+        {
+          created?: number | null,
+          created_by?: string | null,
+          id?: string | null,
+          livemode?: boolean | null,
+          object?: radar.value_list_item | string | null,
+          value?: string | null,
+          value_list?: string | null
+        } | null
+      )[] | null,
+      has_more?: boolean | null,
+      object?: list | string | null,
+      url?: string | null
+    } | null,
+    livemode?: boolean | null,
+    metadata?: {
+    } | null,
+    name?: string | null,
+    object?: radar.value_list | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## valueLists.update
+
+`radar.valueLists.update`
+
+Update a value list. Updates a ValueList object by setting the values of the parameters passed. Any parameters not provided will be left unchanged. Note that item_type is immutable.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.radar.valueLists.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value_list` | `string` | Yes | Unique identifier for the object. |
+| `alias` | `string` | No | The name of the value list for use in rules. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `name` | `string` | No | The human-readable name of the value list. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string \| null` | No | The name of the value list for use in rules. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `created_by` | `string \| null` | No | The name or email address of the user who created this value list. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `item_type` | `account \| card_bin \| card_fingerprint \| case_sensitive_string \| country \| crypto_fingerprint \| customer_id \| email \| ip_address \| sepa_debit_fingerprint \| string \| us_bank_account_fingerprint \| string \| null` | No | The type of items in the value list. One of `card_fingerprint`, `card_bin`, `crypto_fingerprint`, `email`, `ip_address`, `country`, `string`, `case_sensitive_string`, `customer_id`, `account`, `sepa_debit_fingerprint`, or `us_bank_account_fingerprint`. |
+| `list_items` | `object \| null` | No | List of items contained within this value list. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `name` | `string \| null` | No | The name of the value list. |
+| `object` | `radar.value_list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+
+<AccordionGroup>
+<Accordion title="list_items full type">
+
+```text
+{
+  data?: (
+    {
+      created?: number | null,
+      created_by?: string | null,
+      id?: string | null,
+      livemode?: boolean | null,
+      object?: radar.value_list_item | string | null,
+      value?: string | null,
+      value_list?: string | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

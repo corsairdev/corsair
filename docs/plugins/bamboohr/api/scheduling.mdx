@@ -1,0 +1,1378 @@
+---
+title: "BambooHR API: Scheduling"
+sidebarTitle: "Scheduling"
+description: "BambooHR API reference for Scheduling: 20 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveShiftClaim
+
+`scheduling.approveShiftClaim`
+
+A manager approves a pending claim, assigning the claimant to the shift at once, with no publish. The shift may already have started, and a pending claim can be approved at any time after that. The assignment is checked again against current schedules, since they may have changed since the claim was made. A success body is the approved claim only, with no evaluation data. When approval fills the last open spot, the other pending claims on the shift may now be `declined` with `shift_filled`; they are not in this response, and `GET /shift-claims` shows them. A claim the caller cannot see answers `404` exactly as a claim that does not exist, and a caller who can see it but may not edit the shift gets `403`. `shift_not_claimable` means the claim's shift is no longer published. Approving fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.scheduling.approveShiftClaim({ claimId: '825' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claimId` | `string` | Yes | The ID of the claim to approve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of this claim. |
+| `shiftId` | `string \| null` | No | The ID of the shift being claimed. |
+| `employeeId` | `number \| null` | No | The ID of the employee who claimed the shift. |
+| `status` | `string \| null` | No | Where the claim stands. Only a pending claim can be withdrawn. A first-come-first-served claim is never pending because it is approved when it is created. |
+| `resolutionReason` | `string \| null \| null` | No | Why the claim was declined. Kept separate from status so that being denied and the shift filling are distinguishable. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the claim was received. This is the single source of truth for queue order. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the claim was last updated. |
+| `shift` | `object \| null` | No | The minimum display summary of the shift a claim is on, for callers who cannot read the shift itself. |
+
+<AccordionGroup>
+<Accordion title="shift full type">
+
+```text
+{
+  scheduleId?: string | null,
+  name?: string | null | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSchedule
+
+`scheduling.createSchedule`
+
+Creates a new schedule for the company. Rejects duplicate schedule data for the same location and configuration. OAuth Scopes: scheduling:schedules.write, time_tracking.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.scheduling.createSchedule({
+	name: 'Engineering',
+	locationId: 1,
+	startOfWeek: '2025-01-06',
+	managerUserIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the schedule |
+| `locationId` | `number` | Yes | The ID of the location the schedule belongs to |
+| `timezone` | `string \| null` | No | The timezone of the schedule. Required for remote locations. For non-remote locations, the location timezone is used. |
+| `startOfWeek` | `string` | Yes | The starting day of the week for the schedule |
+| `earlyClockInThreshold` | `number` | No | The threshold (in minutes) that an employee is allowed to clock in early to a shift on this schedule |
+| `lateClockInThreshold` | `number \| null` | No | The threshold (in minutes) after a shift starts before an employee is considered late clocking in |
+| `earlyClockOutThreshold` | `number \| null` | No | The threshold (in minutes) before a shift ends within which an employee is considered to have clocked out early |
+| `lateClockOutThreshold` | `number \| null` | No | The threshold (in minutes) after a shift ends before an employee is considered to have clocked out late |
+| `managerUserIds` | `number[]` | Yes | User IDs of managers for this schedule. At least one manager is required to create a schedule. |
+| `employeeIds` | `number[]` | No | Employee IDs assigned to this schedule |
+| `claimsRequireApprovalDefault` | `boolean \| null` | No | Whether a claim on a shift created under this schedule requires manager approval by default. Only applies at shift creation time. Defaults to true. |
+| `autoPublishLeadTimeUnit` | `weeks \| days \| null` | No | Auto-publish lead time unit. Optional. If provided, autoPublishLeadTimeQuantity must also be provided as non-null in the same request — providing only one of the pair is invalid. Omit both to leave auto-publish disabled. |
+| `autoPublishLeadTimeQuantity` | `number \| null` | No | Auto-publish lead time quantity. Optional. If provided, autoPublishLeadTimeUnit must also be provided as non-null in the same request — providing only one of the pair is invalid. Omit both to leave auto-publish disabled. Must not exceed 8 when autoPublishLeadTimeUnit is 'weeks', or 56 when it is 'days'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The UUID of the schedule |
+| `name` | `string \| null` | No | The name of the schedule |
+| `locationId` | `number \| null` | No | The ID of the location the schedule belongs to |
+| `timezone` | `string \| null` | No | The timezone of the schedule, provide if location is missing timezone |
+| `startOfWeek` | `string \| null` | No | The starting day of the week for the schedule |
+| `earlyClockInThreshold` | `number \| null` | No | The threshold (in minutes) that an employee is allowed to clock in early to a shift on this schedule |
+| `lateClockInThreshold` | `number \| null` | No | The threshold (in minutes) after a shift starts before an employee is considered late clocking in |
+| `earlyClockOutThreshold` | `number \| null` | No | The threshold (in minutes) before a shift ends within which an employee is considered to have clocked out early |
+| `lateClockOutThreshold` | `number \| null` | No | The threshold (in minutes) after a shift ends before an employee is considered to have clocked out late |
+| `claimsRequireApprovalDefault` | `boolean \| null` | No | Whether a claim on a shift created under this schedule requires manager approval by default. Only applies at shift creation time; changing this value never affects existing shifts. |
+| `managerUserIds` | `number[] \| null` | No | What users manage this schedule |
+| `employeeIds` | `number[] \| null` | No | What employees are assigned to this schedule |
+| `createdAt` | `string \| null` | No | UTC timestamp when the schedule was created |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the schedule was last updated |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the schedule was deleted |
+| `autoPublishLeadTimeUnit` | `string \| null \| null` | No | The unit of the auto-publish lead time. Null when auto-publish is not enabled for this schedule. |
+| `autoPublishLeadTimeQuantity` | `number \| null \| null` | No | The quantity of the auto-publish lead time. Null when auto-publish is not enabled for this schedule. |
+| `nextAutoPublishAt` | `string \| null \| null` | No | UTC timestamp of the next scheduled auto-publish run. Null when auto-publish is not enabled for this schedule. |
+| `lastAutoPublishAt` | `string \| null \| null` | No | UTC timestamp of the most recent successful auto-publish run. May be set even when auto-publish is not currently enabled. |
+
+
+
+---
+
+## createShift
+
+`scheduling.createShift`
+
+Creates a new shift in the specified schedule. While Open Shifts is enabled, a shift created as published must have at least one employee assigned or allow claiming. OAuth Scopes: scheduling:shifts.write, time_tracking.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.scheduling.createShift({
+	scheduleId: '120',
+	status: 'planned',
+	color: 'exampl',
+	timezone: 'America/Denver',
+	start: '09:00',
+	end: '17:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | The ID of the schedule the shift belongs to. |
+| `name` | `string \| null` | No | The name of the shift. |
+| `status` | `planned \| published` | Yes | The status of the shift. |
+| `color` | `string` | Yes | 6 character color hex code. |
+| `timezone` | `any` | Yes | The timezone for the shift. Defaults to schedule timezone. |
+| `capacity` | `number \| null` | No | The expected headcount for the shift. If null, has no restrictions. |
+| `claimable` | `boolean` | No | Whether employees can claim this shift. A claimable shift must have a capacity: a request that would leave the shift claimable with a null capacity is rejected with a 422. Not gated by any release toggle. |
+| `claimsRequireApproval` | `boolean \| null` | No | Whether a claim on this shift requires manager approval. Defaults to the schedule's claimsRequireApprovalDefault when omitted. |
+| `employeeIds` | `number[]` | No | What employees are assigned to this shift? |
+| `start` | `string` | Yes | UTC timestamp of the start of the shift. |
+| `end` | `string` | Yes | UTC timestamp of the end of the shift. |
+| `recurrenceRule` | `string \| null` | No | The recurrence rule. Follows the iCalendar RFC 5545 RRULE syntax. |
+| `recurrenceDtstart` | `string \| null` | No | The UTC start time for a recurring shift (anchor point for the recurrence rule). |
+| `recurrenceDtend` | `string \| null` | No | The UTC end time for a recurring shift. |
+| `recurrenceUntil` | `string \| null` | No | The UTC datetime when the recurrence series stops generating new occurrences (UNTIL in RRULE). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the shift. This can be the UUIDv7 of the shift instance, or a composite ID (&lt;recurringShiftDefinitionId&gt;_&lt;recurrenceId&gt;) for uninstantiated recurring shifts. |
+| `scheduleId` | `string \| null` | No | The ID of the schedule the shift belongs to. |
+| `name` | `string \| null \| null` | No | The name of the shift. |
+| `status` | `string \| null` | No | The status of the shift. |
+| `color` | `string \| null` | No | 6 character color hex code. |
+| `capacity` | `number \| null \| null` | No | The expected headcount for the shift. Null when capacity is not tracked for this shift. |
+| `claimable` | `boolean \| null` | No | Whether employees can claim this shift. |
+| `claimsRequireApproval` | `boolean \| null` | No | Whether a claim on this shift requires manager approval before it takes effect. |
+| `start` | `string \| null \| null` | No | UTC timestamp of the start of the shift. |
+| `end` | `string \| null \| null` | No | UTC timestamp of the end of the shift. |
+| `timezone` | `string \| null` | No | The timezone for the shift. |
+| `recurrenceRule` | `string \| null \| null` | No | The recurrence rule. Follows the iCalendar RFC 5545 RRULE syntax. |
+| `recurrenceId` | `string \| null \| null` | No | The stable identifier for a recurrence, which is the original start of shift according to recurrence rules. Null for non-recurring shifts. |
+| `recurrenceDtstart` | `string \| null \| null` | No | The UTC start time for a recurring shift and the anchor point for the recurrence rule. Null for non-recurring shifts. |
+| `recurrenceDtend` | `string \| null \| null` | No | The UTC end time for a recurring shift. Null for non-recurring shifts. |
+| `recurrenceUntil` | `string \| null \| null` | No | The UTC datetime when the recurrence series stops generating new occurrences (UNTIL in RRULE). Null for non-recurring shifts. |
+| `employeeIds` | `number[] \| null` | No | The list of employee IDs currently assigned. |
+| `unpublishedChanges` | `object \| null` | No | The pending changes that have not been published. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the shift was created |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the shift was last updated |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the shift was deleted |
+
+<AccordionGroup>
+<Accordion title="unpublishedChanges full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShiftClaim
+
+`scheduling.createShiftClaim`
+
+Claims a shift for the authenticated employee. There is no employee parameter: the claimant is always the caller, and a caller with no employee record gets `claimant_not_an_employee`. When the shift requires approval the claim is created `pending` and the employee is not assigned. Otherwise the claim is `approved` and the employee is assigned in the same request. A recurring occurrence is identified by a composite ID, `<definitionUuid>_<Ymd\THis>`, and can be claimed once it has a row; an occurrence that has no row yet is not claimable and returns `shift_not_claimable`. A success body carries the claim only, with no evaluation data. Claiming fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.scheduling.createShiftClaim({ shiftId: '285' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string` | Yes | The ID of the shift to claim. A recurring occurrence has a composite ID, &lt;definitionUuid&gt;_&lt;Ymd\\THis&gt;, which resolves to the occurrence once it has a row. A projected occurrence that has no row yet is not claimable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of this claim. |
+| `shiftId` | `string \| null` | No | The ID of the shift being claimed. |
+| `employeeId` | `number \| null` | No | The ID of the employee who claimed the shift. |
+| `status` | `string \| null` | No | Where the claim stands. Only a pending claim can be withdrawn. A first-come-first-served claim is never pending because it is approved when it is created. |
+| `resolutionReason` | `string \| null \| null` | No | Why the claim was declined. Kept separate from status so that being denied and the shift filling are distinguishable. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the claim was received. This is the single source of truth for queue order. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the claim was last updated. |
+| `shift` | `object \| null` | No | The minimum display summary of the shift a claim is on, for callers who cannot read the shift itself. |
+
+<AccordionGroup>
+<Accordion title="shift full type">
+
+```text
+{
+  scheduleId?: string | null,
+  name?: string | null | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## declineShiftClaim
+
+`scheduling.declineShiftClaim`
+
+A manager declines a pending claim. The claim stays listed as `declined` with the resolution reason `manager_denied`, and that employee cannot claim the shift again. Declining runs no evaluation and needs no open spot, so it works on a shift that is full, started, or no longer published. A claim the caller cannot see answers `404` exactly as a claim that does not exist, and a caller who can see it but may not edit the shift gets `403`. Declining fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.scheduling.declineShiftClaim({ claimId: '825' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claimId` | `string` | Yes | The ID of the claim to decline. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of this claim. |
+| `shiftId` | `string \| null` | No | The ID of the shift being claimed. |
+| `employeeId` | `number \| null` | No | The ID of the employee who claimed the shift. |
+| `status` | `string \| null` | No | Where the claim stands. Only a pending claim can be withdrawn. A first-come-first-served claim is never pending because it is approved when it is created. |
+| `resolutionReason` | `string \| null \| null` | No | Why the claim was declined. Kept separate from status so that being denied and the shift filling are distinguishable. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the claim was received. This is the single source of truth for queue order. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the claim was last updated. |
+| `shift` | `object \| null` | No | The minimum display summary of the shift a claim is on, for callers who cannot read the shift itself. |
+
+<AccordionGroup>
+<Accordion title="shift full type">
+
+```text
+{
+  scheduleId?: string | null,
+  name?: string | null | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSchedule
+
+`scheduling.deleteSchedule`
+
+Deletes a schedule by its UUID. Unworked shifts will be deleted as a result. OAuth Scopes: scheduling:schedules.write, time_tracking.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.scheduling.deleteSchedule({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteShift
+
+`scheduling.deleteShift`
+
+Deletes a shift by its UUID or composite recurrence ID. Use `recurrenceEditOption` to control the scope to delete one or many consecutive recurring shifts OAuth Scopes: scheduling:shifts.write, time_tracking.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.scheduling.deleteShift({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The shift UUID, or the projected shift composite ID. |
+| `recurrenceEditOption` | `instance \| future \| all` | No | How should the shift be deleted? Choose 'instance' for deleting a single target shift, 'future' for deleting the target shift and all following shifts that are in the same recurrence, 'all' for deleting all shifts starting from now that are in the same recurrence as the target shift. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BambooHR accepted the call; it answered with no body. |
+
+
+
+---
+
+## evaluateShiftClaims
+
+`scheduling.evaluateShiftClaims`
+
+Asks what the scheduling rules say about a claim, without writing anything. A proposal item gives an `employeeId` and a `shiftId` and asks what happens if the employee took the shift, and a reference item gives a `shiftClaimId` and asks whether that pending claim could be approved. Each item names the `actions` to decide, and gets one evaluation per action, evaluated with the shift's published times and the employee's published commitments. A reference is evaluated for its claimant and shift as they are now. The operation writes nothing and reserves nothing. A result never authorizes a write: claiming and approving evaluate again when they commit. An employee is evaluated for the shifts `GET /api/v1/scheduling/open-shifts` would list for them, so a shift that is not open to the employee, or a projected occurrence that has no row yet, fails its item with `invalid_shift_id`. The one exception is a shift starting on a day the employee has no active employment status: the list leaves it ou
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.scheduling.evaluateShiftClaims({
+	items: [{
+		ref: 'shift-285',
+		actions: ['CLAIM_SHIFT'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | The items to evaluate. At most 100, the same cap as the page size of the open-shifts and shift-claims lists. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ref: string,
+  shiftClaimId?: string | null,
+  employeeId?: number | null,
+  shiftId?: string | null,
+  actions: (CLAIM_SHIFT | APPROVE_SHIFT_CLAIM)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The items that were evaluated. |
+| `errors` | `object[] \| null` | No | The items that could not be evaluated. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  ref?: string | null,
+  evaluations?: {
+    context?: {
+      question?: string | null,
+      subjects?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      state?: string | null,
+      scheduleView?: string | null,
+      window?: {
+        start?: string | null,
+        end?: string | null,
+        timezone?: string | null | null
+      } | null
+    } | null,
+    evaluatedAt?: string | null,
+    findings?: {
+      ref?: string | null,
+      coverageRef?: string | null,
+      type?: string | null,
+      code?: string | null,
+      subjects?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      period?: {
+        start?: string | null,
+        end?: string | null,
+        timezone?: string | null | null
+      } | null | null,
+      treatment?: string | null,
+      details?: {
+      } | null
+    }[] | null,
+    coverage?: {
+      ref?: string | null,
+      capability?: string | null,
+      subjects?: {
+        type?: string | null,
+        id?: string | null
+      }[] | null,
+      period?: {
+        start?: string | null,
+        end?: string | null,
+        timezone?: string | null | null
+      } | null,
+      status?: string | null,
+      reason?: {
+        code?: string | null
+      } | null | null
+    }[] | null,
+    decision?: {
+      action?: string | null,
+      outcome?: string | null,
+      reasons?: {
+        code?: string | null,
+        findingRefs?: string[] | null,
+        coverageRefs?: string[] | null
+      }[] | null
+    } | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  ref?: string | null,
+  status?: number | null,
+  code?: string | null,
+  title?: string | null,
+  detail?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchedule
+
+`scheduling.getSchedule`
+
+Retrieves a specific schedule by its UUID. Schedules organize shifts for employees. OAuth Scopes: scheduling:schedules, time_tracking
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.scheduling.getSchedule({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the schedule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The UUID of the schedule |
+| `name` | `string \| null` | No | The name of the schedule |
+| `locationId` | `number \| null` | No | The ID of the location the schedule belongs to |
+| `timezone` | `string \| null` | No | The timezone of the schedule, provide if location is missing timezone |
+| `startOfWeek` | `string \| null` | No | The starting day of the week for the schedule |
+| `earlyClockInThreshold` | `number \| null` | No | The threshold (in minutes) that an employee is allowed to clock in early to a shift on this schedule |
+| `lateClockInThreshold` | `number \| null` | No | The threshold (in minutes) after a shift starts before an employee is considered late clocking in |
+| `earlyClockOutThreshold` | `number \| null` | No | The threshold (in minutes) before a shift ends within which an employee is considered to have clocked out early |
+| `lateClockOutThreshold` | `number \| null` | No | The threshold (in minutes) after a shift ends before an employee is considered to have clocked out late |
+| `claimsRequireApprovalDefault` | `boolean \| null` | No | Whether a claim on a shift created under this schedule requires manager approval by default. Only applies at shift creation time; changing this value never affects existing shifts. |
+| `managerUserIds` | `number[] \| null` | No | What users manage this schedule |
+| `employeeIds` | `number[] \| null` | No | What employees are assigned to this schedule |
+| `createdAt` | `string \| null` | No | UTC timestamp when the schedule was created |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the schedule was last updated |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the schedule was deleted |
+| `autoPublishLeadTimeUnit` | `string \| null \| null` | No | The unit of the auto-publish lead time. Null when auto-publish is not enabled for this schedule. |
+| `autoPublishLeadTimeQuantity` | `number \| null \| null` | No | The quantity of the auto-publish lead time. Null when auto-publish is not enabled for this schedule. |
+| `nextAutoPublishAt` | `string \| null \| null` | No | UTC timestamp of the next scheduled auto-publish run. Null when auto-publish is not enabled for this schedule. |
+| `lastAutoPublishAt` | `string \| null \| null` | No | UTC timestamp of the most recent successful auto-publish run. May be set even when auto-publish is not currently enabled. |
+
+
+
+---
+
+## getShift
+
+`scheduling.getShift`
+
+Retrieves a single shift by its UUID. Returns the full shift object including recurrence settings, assigned employee IDs, and status. Returns 404 if the shift does not exist or has been deleted. OAuth Scopes: scheduling:shifts, time_tracking
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.scheduling.getShift({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The shift uuid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the shift. This can be the UUIDv7 of the shift instance, or a composite ID (&lt;recurringShiftDefinitionId&gt;_&lt;recurrenceId&gt;) for uninstantiated recurring shifts. |
+| `scheduleId` | `string \| null` | No | The ID of the schedule the shift belongs to. |
+| `name` | `string \| null \| null` | No | The name of the shift. |
+| `status` | `string \| null` | No | The status of the shift. |
+| `color` | `string \| null` | No | 6 character color hex code. |
+| `capacity` | `number \| null \| null` | No | The expected headcount for the shift. Null when capacity is not tracked for this shift. |
+| `claimable` | `boolean \| null` | No | Whether employees can claim this shift. |
+| `claimsRequireApproval` | `boolean \| null` | No | Whether a claim on this shift requires manager approval before it takes effect. |
+| `start` | `string \| null \| null` | No | UTC timestamp of the start of the shift. |
+| `end` | `string \| null \| null` | No | UTC timestamp of the end of the shift. |
+| `timezone` | `string \| null` | No | The timezone for the shift. |
+| `recurrenceRule` | `string \| null \| null` | No | The recurrence rule. Follows the iCalendar RFC 5545 RRULE syntax. |
+| `recurrenceId` | `string \| null \| null` | No | The stable identifier for a recurrence, which is the original start of shift according to recurrence rules. Null for non-recurring shifts. |
+| `recurrenceDtstart` | `string \| null \| null` | No | The UTC start time for a recurring shift and the anchor point for the recurrence rule. Null for non-recurring shifts. |
+| `recurrenceDtend` | `string \| null \| null` | No | The UTC end time for a recurring shift. Null for non-recurring shifts. |
+| `recurrenceUntil` | `string \| null \| null` | No | The UTC datetime when the recurrence series stops generating new occurrences (UNTIL in RRULE). Null for non-recurring shifts. |
+| `employeeIds` | `number[] \| null` | No | The list of employee IDs currently assigned. |
+| `unpublishedChanges` | `object \| null` | No | The pending changes that have not been published. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the shift was created |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the shift was last updated |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the shift was deleted |
+
+<AccordionGroup>
+<Accordion title="unpublishedChanges full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOpenShifts
+
+`scheduling.listOpenShifts`
+
+Lists the open shifts the authenticated employee could claim: published, claimable shifts on the employee's schedules that have not started, have a spot left, are not already assigned to them, and start on a day the employee has an active employment status. A shift the employee was previously declined for stays listed. Rows carry no evaluation; evaluate them with POST /api/v1/scheduling/shift-claims/evaluate. There is no employee parameter, and a caller without an employee record gets an empty list, as does every caller while Open Shifts is off. The filter must bound start or end from below and above, within 31 days. OAuth Scopes: scheduling:shifts
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.scheduling.listOpenShifts({ filter: 'jobTitle' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | Yes | OData v4 filter expression. Required: a date window on start or end, bounded below (ge, gt, eq) and above (le, lt, eq), at most 31 days wide. Allowed fields: id, scheduleId, name, start, end, claimsRequireApproval. |
+| `sort` | `string` | No | Sort expression on any filterable field (e.g. start desc). Defaults to start ascending. |
+| `page` | `number` | No | The starting page for pagination. |
+| `pageSize` | `number` | No | The number of items to be returned. Maximum 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of open shifts |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  scheduleId?: string | null,
+  name?: string | null | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null,
+  claimsRequireApproval?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null | null
+  } | null,
+  next?: {
+    href?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSchedules
+
+`scheduling.listSchedules`
+
+Retrieves a paginated list of all schedules for the company. Supports optional OData-style filtering and sorting. OAuth Scopes: scheduling:schedules, time_tracking
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.scheduling.listSchedules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData filter expression applied to schedules. Supported operators: `eq` (equals, use `eq null` to match NULL), `ne` (not equals, use `ne null` to match NOT NULL), `lt` (less than), `le` (less than or equal), `gt` (greater than), `ge` (greater than or equal), `in` (value in list), `and` (combine clauses). Not supported: `or`, `not`, parenthesized grouping. Filterable fields: `id`, `name`, `locationId`, `timezone`, `startOfWeek`, `earlyClockInThreshold`, `lateClockInThreshold`, `earlyClockOutThreshold`, `lateClockOutThreshold`, `createdAt`, `updatedAt`, `deletedAt`. Examples: `name eq 'Default Schedule'`, `deletedAt eq null`, `name eq 'Default Schedule' and locationId in (1, 2)`. |
+| `sort` | `string` | No | Sorting options. Supported sorts are: name, locationId, timezone, startOfWeek, earlyClockInThreshold, lateClockInThreshold, earlyClockOutThreshold, lateClockOutThreshold, createdAt, updatedAt, deletedAt |
+| `page` | `number` | No | The starting page for pagination |
+| `pageSize` | `number` | No | The number of items to be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of schedule resource objects |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locationId?: number | null,
+  timezone?: string | null,
+  startOfWeek?: string | null,
+  earlyClockInThreshold?: number | null,
+  lateClockInThreshold?: number | null,
+  earlyClockOutThreshold?: number | null,
+  lateClockOutThreshold?: number | null,
+  claimsRequireApprovalDefault?: boolean | null,
+  managerUserIds?: number[] | null,
+  employeeIds?: number[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null,
+  autoPublishLeadTimeUnit?: string | null | null,
+  autoPublishLeadTimeQuantity?: number | null | null,
+  nextAutoPublishAt?: string | null | null,
+  lastAutoPublishAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShiftAssessments
+
+`scheduling.listShiftAssessments`
+
+Lists shift assessments matching the given filters. A filter is required and must include at least one of: employeeId, shiftId, or a date filter (eq/gt/ge/lt/le on date). Results are scoped to the assessments the authenticated user may view. OAuth Scopes: scheduling:shifts
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.scheduling.listShiftAssessments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData v4 filter expression. Must include at least one of: employeeId eq &#123;int&#125;, shiftId eq &#123;uuid&#125;, or a date filter (eq/ge/gt/le/lt on date). Allowed fields: employeeId, shiftId, date. |
+| `sort` | `string` | No | Sort expression (e.g. date desc). |
+| `page` | `number` | No | The starting page for pagination. |
+| `pageSize` | `number` | No | The number of items to be returned. Maximum 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of shift assessments |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  shiftId?: string | null | null,
+  employeeId?: number | null,
+  date?: string | null,
+  result?: string | null,
+  violations?: {
+    assessmentId?: string | null,
+    type?: string | null,
+    amount?: number | null | null,
+    employeeTimesheetClockEntryId?: number | null | null
+  }[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null | null
+  } | null,
+  next?: {
+    href?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShiftClaims
+
+`scheduling.listShiftClaims`
+
+Lists shift claims. Employees see their own claims; managers also see claims on the schedules they manage; scheduling administrators see every claim. Filters are optional, and the same visibility applies whatever filter is passed. Rows carry no evaluation data. Withdrawn and declined claims stay listed. An employee's own pending claims are always listed, whatever the date of the claimed shift, and their closed claims stay listed until that date has passed in the shift's timezone and are absent after; claims on schedules a manager manages are not bounded by date. Results are oldest first unless sorted, and the list is empty while Open Shifts is off. OAuth Scopes: scheduling:shifts
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.scheduling.listShiftClaims({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData v4 filter expression. Allowed fields: id, shiftId, employeeId, status, resolutionReason, createdAt, updatedAt, shiftStart, shiftEnd. shiftStart and shiftEnd are the claimed shift's start and end. They take ISO 8601 date-times, compared in UTC. A date alone is read as midnight UTC; a value with a time must carry an offset (Z or ±HH:MM). They only narrow the results. |
+| `sort` | `string` | No | Sort expression on any filterable field (e.g. createdAt desc). Defaults to createdAt ascending. |
+| `page` | `number` | No | The starting page for pagination. |
+| `pageSize` | `number` | No | The number of items to be returned. Maximum 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of shift claims |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  shiftId?: string | null,
+  employeeId?: number | null,
+  status?: string | null,
+  resolutionReason?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  shift?: {
+    scheduleId?: string | null,
+    name?: string | null | null,
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null | null
+  } | null,
+  next?: {
+    href?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShifts
+
+`scheduling.listShifts`
+
+Lists shifts matching the given filters. Either provide `ids` (ignores all other filters) or provide `start`, `end`, and at least one of `employeeIds` or `scheduleIds`. The time window must be no longer than 1 month. Defaults to returning planned and published shifts. OAuth Scopes: scheduling:shifts, time_tracking
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.scheduling.listShifts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter by shift IDs, as either a comma-separated string (e.g. id1,id2) or an array. If provided, other filters are ignored. |
+| `start` | `string` | No | Start datetime for the shift window (ISO-8601 datetime string). Required if ids not provided. |
+| `end` | `string` | No | End datetime for the shift window (ISO-8601 datetime string). Required if ids not provided. |
+| `employeeIds` | `string[]` | No | Filter by employee IDs, as either a comma-separated string (e.g. 10,20) or an array. Use the string "null" as a value to include unassigned shifts (e.g. employeeIds=10,null). |
+| `scheduleIds` | `string[]` | No | Filter by schedule IDs, as either a comma-separated string (e.g. id1,id2) or an array. |
+| `statuses` | `(planned \| published \| cancelled \| deleted)[]` | No | Filter by shift statuses, as either a comma-separated string (e.g. planned,published) or an array. |
+| `page` | `number` | No | The starting page for pagination. |
+| `pageSize` | `number` | No | The number of items to be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of shifts |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  scheduleId?: string | null,
+  name?: string | null | null,
+  status?: string | null,
+  color?: string | null,
+  capacity?: number | null | null,
+  claimable?: boolean | null,
+  claimsRequireApproval?: boolean | null,
+  start?: string | null | null,
+  end?: string | null | null,
+  timezone?: string | null,
+  recurrenceRule?: string | null | null,
+  recurrenceId?: string | null | null,
+  recurrenceDtstart?: string | null | null,
+  recurrenceDtend?: string | null | null,
+  recurrenceUntil?: string | null | null,
+  employeeIds?: number[] | null,
+  unpublishedChanges?: {
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null | null
+  } | null,
+  next?: {
+    href?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimezones
+
+`scheduling.listTimezones`
+
+Returns a paginated list of timezones available for use when creating or editing schedules. Supports OData-style filtering on the `name` field. OAuth Scopes: scheduling:schedules, time_tracking
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.scheduling.listTimezones({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | OData filter expression applied to the `name` field. Supported operators: `eq` (exact match), `ne` (exclude), `and` (combine clauses). Supported string functions: `contains`, `startswith`, `endswith` (all case-insensitive). Not supported: `or`, `not`, parenthesized grouping. Examples: `name eq 'America/Denver'`, `name ne 'UTC'`, `contains(name, 'America')`, `startswith(name, 'US/')`, `endswith(name, 'York')`. |
+| `sort` | `string` | No | Sorting options. Supported sort fields: `name` (alphabetical), `offset` (numeric UTC offset). Example: `name asc` or `offset desc` |
+| `page` | `number` | No | The starting page for pagination. Defaults to 1. |
+| `pageSize` | `number` | No | The number of items to be returned. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  offset?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalItems?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+  } | null | null,
+  next?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishShifts
+
+`scheduling.publishShifts`
+
+Publishes one or more planned shifts, making them visible to employees. A shift that cannot be published, such as one with a scheduling conflict or one with no one assigned and claiming off, is skipped and reported as a failure with a reason. Returns 200 if all shifts succeed, 207 if some shifts failed, or 409 if all shifts failed. OAuth Scopes: scheduling:shifts.write, time_tracking.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.scheduling.publishShifts({
+	shiftIds: ['285'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftIds` | `string[]` | Yes | Shift IDs to publish. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published` | `object[] \| null` | No | The shifts that were successfully published. |
+| `failed` | `object[] \| null` | No | The shifts that failed to publish, each with a reason. |
+
+<AccordionGroup>
+<Accordion title="published full type">
+
+```text
+{
+  id?: string | null,
+  scheduleId?: string | null,
+  name?: string | null | null,
+  status?: string | null,
+  color?: string | null,
+  capacity?: number | null | null,
+  claimable?: boolean | null,
+  claimsRequireApproval?: boolean | null,
+  start?: string | null | null,
+  end?: string | null | null,
+  timezone?: string | null,
+  recurrenceRule?: string | null | null,
+  recurrenceId?: string | null | null,
+  recurrenceDtstart?: string | null | null,
+  recurrenceDtend?: string | null | null,
+  recurrenceUntil?: string | null | null,
+  employeeIds?: number[] | null,
+  unpublishedChanges?: {
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  deletedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  shiftId?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchedule
+
+`scheduling.updateSchedule`
+
+Partially updates an existing schedule by its UUID. Fields not provided retain their existing values. OAuth Scopes: scheduling:schedules.write, time_tracking.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.scheduling.updateSchedule({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule UUID |
+| `name` | `string` | No | The name of the schedule |
+| `locationId` | `number` | No | The ID of the location the schedule belongs to |
+| `timezone` | `string` | No | The timezone of the schedule. Required if location does not have a timezone. Error if location already has a timezone. |
+| `startOfWeek` | `string` | No | The starting day of the week for the schedule |
+| `earlyClockInThreshold` | `number` | No | The threshold (in minutes) that an employee is allowed to clock in early to a shift on this schedule |
+| `lateClockInThreshold` | `number` | No | The threshold (in minutes) after a shift starts before an employee is considered late clocking in |
+| `earlyClockOutThreshold` | `number` | No | The threshold (in minutes) before a shift ends within which an employee is considered to have clocked out early |
+| `lateClockOutThreshold` | `number` | No | The threshold (in minutes) after a shift ends before an employee is considered to have clocked out late |
+| `managerUserIds` | `number[]` | No | User IDs of managers for this schedule |
+| `employeeIds` | `number[]` | No | Employee IDs assigned to this schedule |
+| `claimsRequireApprovalDefault` | `boolean` | No | Whether a claim on a shift created under this schedule requires manager approval by default. Only applies at shift creation time; changing this value never affects existing shifts. |
+| `autoPublishLeadTimeUnit` | `weeks \| days \| null` | No | Auto-publish lead time unit. Optional — omit to leave the existing value unchanged. After merging with the schedule's existing values, the resolved unit and autoPublishLeadTimeQuantity must both be null or both be non-null; a request that would leave the resolved pair partially set is invalid. |
+| `autoPublishLeadTimeQuantity` | `number \| null` | No | Auto-publish lead time quantity. Optional — omit to leave the existing value unchanged. After merging with the schedule's existing values, the resolved quantity and autoPublishLeadTimeUnit must both be null or both be non-null; a request that would leave the resolved pair partially set is invalid. Must not exceed 8 when the resolved autoPublishLeadTimeUnit is 'weeks', or 56 when it is 'days'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The UUID of the schedule |
+| `name` | `string \| null` | No | The name of the schedule |
+| `locationId` | `number \| null` | No | The ID of the location the schedule belongs to |
+| `timezone` | `string \| null` | No | The timezone of the schedule, provide if location is missing timezone |
+| `startOfWeek` | `string \| null` | No | The starting day of the week for the schedule |
+| `earlyClockInThreshold` | `number \| null` | No | The threshold (in minutes) that an employee is allowed to clock in early to a shift on this schedule |
+| `lateClockInThreshold` | `number \| null` | No | The threshold (in minutes) after a shift starts before an employee is considered late clocking in |
+| `earlyClockOutThreshold` | `number \| null` | No | The threshold (in minutes) before a shift ends within which an employee is considered to have clocked out early |
+| `lateClockOutThreshold` | `number \| null` | No | The threshold (in minutes) after a shift ends before an employee is considered to have clocked out late |
+| `claimsRequireApprovalDefault` | `boolean \| null` | No | Whether a claim on a shift created under this schedule requires manager approval by default. Only applies at shift creation time; changing this value never affects existing shifts. |
+| `managerUserIds` | `number[] \| null` | No | What users manage this schedule |
+| `employeeIds` | `number[] \| null` | No | What employees are assigned to this schedule |
+| `createdAt` | `string \| null` | No | UTC timestamp when the schedule was created |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the schedule was last updated |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the schedule was deleted |
+| `autoPublishLeadTimeUnit` | `string \| null \| null` | No | The unit of the auto-publish lead time. Null when auto-publish is not enabled for this schedule. |
+| `autoPublishLeadTimeQuantity` | `number \| null \| null` | No | The quantity of the auto-publish lead time. Null when auto-publish is not enabled for this schedule. |
+| `nextAutoPublishAt` | `string \| null \| null` | No | UTC timestamp of the next scheduled auto-publish run. Null when auto-publish is not enabled for this schedule. |
+| `lastAutoPublishAt` | `string \| null \| null` | No | UTC timestamp of the most recent successful auto-publish run. May be set even when auto-publish is not currently enabled. |
+
+
+
+---
+
+## updateShift
+
+`scheduling.updateShift`
+
+Updates a shift by its UUID. Fields not provided will retain their existing values. For published shifts, changes are not applied directly — they are stored as pending (`unpublishedChanges`) and take effect when the shift is published. `recurrenceEditOption` is required when the shift already has recurrence settings; ALL and FUTURE edits propagate to published sibling occurrences the same way, staging changes rather than applying them immediately. Sibling shifts may be permanently removed if they no longer conform to changed recurrence fields. If `updatedAt` is provided and no longer matches the stored value, the update is rejected with 409. OAuth Scopes: scheduling:shifts.write, time_tracking.write
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.scheduling.updateShift({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The shift uuid |
+| `name` | `string \| null` | No | The name of the shift |
+| `color` | `string` | No | 6 character color hex code. |
+| `capacity` | `number \| null` | No | The expected headcount for the shift. If null, has no restrictions. |
+| `claimable` | `boolean` | No | Whether employees can claim this shift. A claimable shift must have a capacity: a request that would leave the shift claimable with a null capacity is rejected with a 422. Not gated by any release toggle. |
+| `claimsRequireApproval` | `boolean` | No | Whether a claim on this shift requires manager approval. |
+| `start` | `string` | No | UTC timestamp of the start of the shift. |
+| `end` | `string` | No | UTC timestamp of the end of the shift. |
+| `timezone` | `string` | No | The timezone for the shift. |
+| `recurrenceRule` | `string \| null` | No | The recurrence rule. Follows the iCalendar RFC 5545 RRULE syntax. |
+| `recurrenceEditOption` | `instance \| future \| all` | No | How should recurrence edits be effective? Edits will not affect any realized shifts regardless of option. |
+| `recurrenceDtstart` | `string \| null` | No | The UTC start time for a recurring shift and the anchor point for the recurrence rule. |
+| `recurrenceDtend` | `string \| null` | No | The UTC end time for a recurring shift. |
+| `recurrenceUntil` | `string \| null` | No | The UTC datetime when the recurrence series stops generating new occurrences (UNTIL in RRULE). |
+| `employeeIds` | `number[]` | No | What employees are assigned to this shift? |
+| `unpublishedChanges` | `null \| null` | No | The pending changes that have not been published. Only accepts null to clear unpublished changes. |
+| `updatedAt` | `string` | No | The `updatedAt` value last read for this shift. When provided, the update is rejected with a 409 if the shift has since changed. Omit to skip this check. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the shift. This can be the UUIDv7 of the shift instance, or a composite ID (&lt;recurringShiftDefinitionId&gt;_&lt;recurrenceId&gt;) for uninstantiated recurring shifts. |
+| `scheduleId` | `string \| null` | No | The ID of the schedule the shift belongs to. |
+| `name` | `string \| null \| null` | No | The name of the shift. |
+| `status` | `string \| null` | No | The status of the shift. |
+| `color` | `string \| null` | No | 6 character color hex code. |
+| `capacity` | `number \| null \| null` | No | The expected headcount for the shift. Null when capacity is not tracked for this shift. |
+| `claimable` | `boolean \| null` | No | Whether employees can claim this shift. |
+| `claimsRequireApproval` | `boolean \| null` | No | Whether a claim on this shift requires manager approval before it takes effect. |
+| `start` | `string \| null \| null` | No | UTC timestamp of the start of the shift. |
+| `end` | `string \| null \| null` | No | UTC timestamp of the end of the shift. |
+| `timezone` | `string \| null` | No | The timezone for the shift. |
+| `recurrenceRule` | `string \| null \| null` | No | The recurrence rule. Follows the iCalendar RFC 5545 RRULE syntax. |
+| `recurrenceId` | `string \| null \| null` | No | The stable identifier for a recurrence, which is the original start of shift according to recurrence rules. Null for non-recurring shifts. |
+| `recurrenceDtstart` | `string \| null \| null` | No | The UTC start time for a recurring shift and the anchor point for the recurrence rule. Null for non-recurring shifts. |
+| `recurrenceDtend` | `string \| null \| null` | No | The UTC end time for a recurring shift. Null for non-recurring shifts. |
+| `recurrenceUntil` | `string \| null \| null` | No | The UTC datetime when the recurrence series stops generating new occurrences (UNTIL in RRULE). Null for non-recurring shifts. |
+| `employeeIds` | `number[] \| null` | No | The list of employee IDs currently assigned. |
+| `unpublishedChanges` | `object \| null` | No | The pending changes that have not been published. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the shift was created |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the shift was last updated |
+| `deletedAt` | `string \| null \| null` | No | UTC timestamp when the shift was deleted |
+
+<AccordionGroup>
+<Accordion title="unpublishedChanges full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## withdrawShiftClaim
+
+`scheduling.withdrawShiftClaim`
+
+The claiming employee withdraws their own pending claim. The claim stays listed as `withdrawn`, and claiming the shift again creates a new claim. A claim the caller cannot see answers `404` exactly as a claim that does not exist. A manager who can see a claim they do not own gets `403`. Withdrawing works on a shift that has already started. Withdrawing fails with `open_shifts_disabled` while Open Shifts is off. OAuth Scopes: scheduling:shifts.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.scheduling.withdrawShiftClaim({ claimId: '825' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claimId` | `string` | Yes | The ID of the claim to withdraw. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of this claim. |
+| `shiftId` | `string \| null` | No | The ID of the shift being claimed. |
+| `employeeId` | `number \| null` | No | The ID of the employee who claimed the shift. |
+| `status` | `string \| null` | No | Where the claim stands. Only a pending claim can be withdrawn. A first-come-first-served claim is never pending because it is approved when it is created. |
+| `resolutionReason` | `string \| null \| null` | No | Why the claim was declined. Kept separate from status so that being denied and the shift filling are distinguishable. |
+| `createdAt` | `string \| null` | No | UTC timestamp when the claim was received. This is the single source of truth for queue order. |
+| `updatedAt` | `string \| null \| null` | No | UTC timestamp when the claim was last updated. |
+| `shift` | `object \| null` | No | The minimum display summary of the shift a claim is on, for callers who cannot read the shift itself. |
+
+<AccordionGroup>
+<Accordion title="shift full type">
+
+```text
+{
+  scheduleId?: string | null,
+  name?: string | null | null,
+  start?: string | null,
+  end?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

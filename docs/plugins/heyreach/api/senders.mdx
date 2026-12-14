@@ -1,0 +1,583 @@
+---
+title: "HeyReach API: Senders"
+sidebarTitle: "Senders"
+description: "HeyReach API reference for Senders: 14 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`senders.connect`
+
+Connect a LinkedIn account using username and password. Returns immediately; poll GetAccountStatus to track progress. Provide either proxyCountryCode or customProxy, not both. Requires the Account Login API feature.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.senders.connect({
+	username: 'sales@northwind.test',
+	password: 'your-linkedin-password',
+	twoFactorAuthKey: '',
+	inboxScrapeMode: 'AllTime',
+	proxyCountryCode: 'US',
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  username: string,
+  password: string,
+  twoFactorAuthKey: string,
+  inboxScrapeMode: AllTime | HeyReachOnly,
+  customProxy: {
+    host: string,
+    port: number,
+    username: string,
+    password: string
+  }
+} | {
+  username: string,
+  password: string,
+  twoFactorAuthKey: string,
+  inboxScrapeMode: AllTime | HeyReachOnly,
+  proxyCountryCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedInAccountId` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`senders.delete`
+
+Remove a LinkedIn account. With force=true the account is first removed from all active campaigns before deletion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heyreach.api.senders.delete({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | LinkedIn account id |
+| `force` | `boolean` | No | If true, remove the account from all active campaigns before deleting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`senders.get`
+
+Get a LinkedIn account by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.senders.get({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | (Required) Id of the account to be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `emailAddress` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `isActive` | `string \| null` | No | — |
+| `activeCampaigns` | `string \| null` | No | — |
+| `authIsValid` | `string \| null` | No | — |
+| `isValidNavigator` | `string \| null` | No | — |
+| `isValidRecruiter` | `string \| null` | No | — |
+| `profileUrl` | `string \| null` | No | — |
+| `searchCooldown` | `string \| null` | No | — |
+| `connectionRequestCooldown` | `string \| null` | No | — |
+| `connectionNoteCooldown` | `string \| null` | No | — |
+| `inMailCooldown` | `string \| null` | No | — |
+| `accountLimits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accountLimits full type">
+
+```text
+{
+  followLimit?: string | null,
+  followLimitMax?: string | null,
+  messageLimit?: string | null,
+  messageLimitMax?: string | null,
+  inMailLimit?: string | null,
+  inMailLimitMax?: string | null,
+  profileViewLimit?: string | null,
+  profileViewLimitMax?: string | null,
+  postLikeLimit?: string | null,
+  postLikeLimitMax?: string | null,
+  connectioRequestLimit?: string | null,
+  connectioRequestMax?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProxy
+
+`senders.getProxy`
+
+Get the proxy assigned to a LinkedIn account. Returns only the country code for platform-managed proxies, or full connection details for custom proxies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heyreach.api.senders.getProxy({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | LinkedIn account id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isCustomProxy` | `boolean \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+| `host` | `string \| null` | No | — |
+| `port` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+
+
+
+---
+
+## getProxyCountries
+
+`senders.getProxyCountries`
+
+Get all supported proxy country codes usable when connecting an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.senders.getProxyCountries({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## getStatus
+
+`senders.getStatus`
+
+Get the current connection status of a LinkedIn account. Cached for 10 seconds. Poll after Connect, ConnectWithCookies, Reconnect, or Resync.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.senders.getStatus({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `failureReason` | `string \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `salesNavigator` | `object \| null` | No | — |
+| `recruiter` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  fullName?: string | null,
+  email?: string | null,
+  profileUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="salesNavigator full type">
+
+```text
+{
+  authenticated?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recruiter full type">
+
+```text
+{
+  authenticated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`senders.list`
+
+Get a paginated collection of all LinkedIn accounts. Get up to 100 accounts per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.senders.list({ offset: 0, keyword: '', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | Yes | — |
+| `keyword` | `string` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  emailAddress?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  isActive?: string | null,
+  activeCampaigns?: string | null,
+  authIsValid?: string | null,
+  isValidNavigator?: string | null,
+  isValidRecruiter?: string | null,
+  profileUrl?: string | null,
+  searchCooldown?: string | null,
+  connectionRequestCooldown?: string | null,
+  connectionNoteCooldown?: string | null,
+  inMailCooldown?: string | null,
+  accountLimits?: {
+    followLimit?: string | null,
+    followLimitMax?: string | null,
+    messageLimit?: string | null,
+    messageLimitMax?: string | null,
+    inMailLimit?: string | null,
+    inMailLimitMax?: string | null,
+    profileViewLimit?: string | null,
+    profileViewLimitMax?: string | null,
+    postLikeLimit?: string | null,
+    postLikeLimitMax?: string | null,
+    connectioRequestLimit?: string | null,
+    connectioRequestMax?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reconnect
+
+`senders.reconnect`
+
+Reconnect an existing LinkedIn account using its stored credentials. Returns immediately; poll GetAccountStatus.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.senders.reconnect({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## reloginRecruiter
+
+`senders.reloginRecruiter`
+
+Re-authenticate the Recruiter session. Account must be connected and have an active LinkedIn Recruiter subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.senders.reloginRecruiter({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## reloginSalesNavigator
+
+`senders.reloginSalesNavigator`
+
+Re-authenticate the Sales Navigator session. Account must be connected and have an active Sales Navigator subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.senders.reloginSalesNavigator({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## resync
+
+`senders.resync`
+
+Resync the profile of a LinkedIn account. Returns immediately; poll GetAccountStatus.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.senders.resync({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## submitPin
+
+`senders.submitPin`
+
+Submit a PIN for an account awaiting PIN verification. 409 if the account is not awaiting a PIN.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.senders.submitPin({ accountId: 123, pin: 'your-pin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | — |
+| `pin` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateInboxConfiguration
+
+`senders.updateInboxConfiguration`
+
+Set the inbox scrape mode to AllTime or HeyReachOnly.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.senders.updateInboxConfiguration({ accountId: 123, inboxScrapeMode: 'AllTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | — |
+| `inboxScrapeMode` | `AllTime \| HeyReachOnly` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateProxy
+
+`senders.updateProxy`
+
+Update the proxy assigned to a LinkedIn account. Provide either proxyCountryCode (platform-managed) or customProxy (your own). Providing both or neither returns 400.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.senders.updateProxy({ accountId: 123, proxyCountryCode: 'US' });
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  accountId: number,
+  customProxy: {
+    host: string,
+    port: number,
+    username: string,
+    password: string
+  }
+} | {
+  accountId: number,
+  proxyCountryCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+

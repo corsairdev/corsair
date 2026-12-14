@@ -1,0 +1,1724 @@
+---
+title: "Discord API: Threads"
+sidebarTitle: "Threads"
+description: "Discord API reference for Threads: 12 `discord.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Discord API reference](/plugins/discord/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`threads.addMember`
+
+Add a member to a thread. The thread must not be archived. Needs SEND_MESSAGES_IN_THREADS in the thread
+
+**Risk:** `write`
+
+```ts
+await corsair.discord.api.threads.addMember({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The thread |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`threads.create`
+
+Create a thread without a starter message (type 11 public, 12 private; Discord defaults to private). Needs CREATE_PUBLIC_THREADS or CREATE_PRIVATE_THREADS
+
+**Risk:** `write`
+
+```ts
+await corsair.discord.api.threads.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `auto_archive_duration` | `60 \| 1440 \| 4320 \| 10080` | No | — |
+| `type` | `number` | No | — |
+| `invitable` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `number` | Yes | — |
+| `guild_id` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `topic` | `string \| null` | No | — |
+| `position` | `number` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `last_message_id` | `string \| null` | No | — |
+| `owner_id` | `string` | No | — |
+| `nsfw` | `boolean` | No | — |
+| `rate_limit_per_user` | `number` | No | — |
+| `permission_overwrites` | `object[]` | No | — |
+| `flags` | `number` | No | — |
+| `last_pin_timestamp` | `string \| null` | No | — |
+| `default_auto_archive_duration` | `number` | No | — |
+| `available_tags` | `object[]` | No | — |
+| `applied_tags` | `string[]` | No | — |
+| `message_count` | `number` | No | — |
+| `member_count` | `number` | No | — |
+| `total_message_sent` | `number` | No | — |
+| `member` | `object` | No | — |
+| `thread_metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="permission_overwrites full type">
+
+```text
+{
+  id: string,
+  type: 0 | 1,
+  allow?: string | null,
+  deny?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="available_tags full type">
+
+```text
+{
+  id: string,
+  name: string,
+  moderated: boolean,
+  emoji_id: string | null,
+  emoji_name: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: string,
+  user_id?: string,
+  join_timestamp: string,
+  flags: number,
+  member?: {
+    user?: {
+      id: string,
+      username: string,
+      discriminator: string,
+      global_name: string | null,
+      avatar: string | null,
+      bot?: boolean,
+      system?: boolean,
+      email?: string | null,
+      verified?: boolean,
+      locale?: string,
+      premium_type?: number,
+      public_flags?: number,
+      flags?: number
+    },
+    nick?: string | null,
+    avatar?: string | null,
+    banner?: string | null,
+    roles: string[],
+    joined_at: string | null,
+    premium_since?: string | null,
+    deaf: boolean,
+    mute: boolean,
+    flags: number,
+    pending?: boolean,
+    communication_disabled_until?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="thread_metadata full type">
+
+```text
+{
+  archived: boolean,
+  auto_archive_duration: number,
+  archive_timestamp: string,
+  locked: boolean,
+  invitable?: boolean,
+  create_timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForumPost
+
+`threads.createForumPost`
+
+Create a post in a forum or media channel: a thread with its first message and tags. Needs SEND_MESSAGES
+
+**Risk:** `destructive`
+
+```ts
+await corsair.discord.api.threads.createForumPost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The forum or media channel |
+| `name` | `string` | Yes | — |
+| `message` | `object` | Yes | The first message of the post |
+| `applied_tags` | `string[]` | No | Tag ids from the channel available_tags (channels.get) |
+| `auto_archive_duration` | `60 \| 1440 \| 4320 \| 10080` | No | — |
+| `rate_limit_per_user` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  content?: string,
+  embeds?: {
+    title?: string,
+    description?: string,
+    url?: string,
+    color?: number,
+    fields?: {
+      name: string,
+      value: string,
+      inline?: boolean
+    }[],
+    footer?: {
+      text: string,
+      icon_url?: string
+    },
+    image?: {
+      url: string
+    },
+    thumbnail?: {
+      url: string
+    },
+    author?: {
+      name: string,
+      url?: string,
+      icon_url?: string
+    },
+    timestamp?: string
+  }[],
+  components?: {
+    type: 1,
+    components: (
+      {
+        type: 2,
+        style: number,
+        label?: string,
+        emoji?: {
+          id?: string,
+          name?: string,
+          animated?: boolean
+        },
+        custom_id?: string,
+        url?: string,
+        sku_id?: string,
+        disabled?: boolean
+      } | {
+        type: 3,
+        custom_id: string,
+        options: {
+          label: string,
+          value: string,
+          description?: string,
+          emoji?: {
+            id?: string,
+            name?: string,
+            animated?: boolean
+          },
+          default?: boolean
+        }[],
+        placeholder?: string,
+        min_values?: number,
+        max_values?: number,
+        disabled?: boolean
+      } | {
+        type: 5 | 6 | 7 | 8,
+        custom_id: string,
+        placeholder?: string,
+        min_values?: number,
+        max_values?: number,
+        channel_types?: number[],
+        disabled?: boolean
+      }
+    )[]
+  }[],
+  allowed_mentions?: {
+    parse?: (roles | users | everyone)[],
+    roles?: string[],
+    users?: string[],
+    replied_user?: boolean
+  },
+  sticker_ids?: string[],
+  flags?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `number` | Yes | — |
+| `guild_id` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `topic` | `string \| null` | No | — |
+| `position` | `number` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `last_message_id` | `string \| null` | No | — |
+| `owner_id` | `string` | No | — |
+| `nsfw` | `boolean` | No | — |
+| `rate_limit_per_user` | `number` | No | — |
+| `permission_overwrites` | `object[]` | No | — |
+| `flags` | `number` | No | — |
+| `last_pin_timestamp` | `string \| null` | No | — |
+| `default_auto_archive_duration` | `number` | No | — |
+| `available_tags` | `object[]` | No | — |
+| `applied_tags` | `string[]` | No | — |
+| `message_count` | `number` | No | — |
+| `member_count` | `number` | No | — |
+| `total_message_sent` | `number` | No | — |
+| `member` | `object` | No | — |
+| `thread_metadata` | `object` | No | — |
+| `message` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="permission_overwrites full type">
+
+```text
+{
+  id: string,
+  type: 0 | 1,
+  allow?: string | null,
+  deny?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="available_tags full type">
+
+```text
+{
+  id: string,
+  name: string,
+  moderated: boolean,
+  emoji_id: string | null,
+  emoji_name: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: string,
+  user_id?: string,
+  join_timestamp: string,
+  flags: number,
+  member?: {
+    user?: {
+      id: string,
+      username: string,
+      discriminator: string,
+      global_name: string | null,
+      avatar: string | null,
+      bot?: boolean,
+      system?: boolean,
+      email?: string | null,
+      verified?: boolean,
+      locale?: string,
+      premium_type?: number,
+      public_flags?: number,
+      flags?: number
+    },
+    nick?: string | null,
+    avatar?: string | null,
+    banner?: string | null,
+    roles: string[],
+    joined_at: string | null,
+    premium_since?: string | null,
+    deaf: boolean,
+    mute: boolean,
+    flags: number,
+    pending?: boolean,
+    communication_disabled_until?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="thread_metadata full type">
+
+```text
+{
+  archived: boolean,
+  auto_archive_duration: number,
+  archive_timestamp: string,
+  locked: boolean,
+  invitable?: boolean,
+  create_timestamp?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id: string,
+  channel_id: string,
+  author: {
+    id: string,
+    username: string,
+    discriminator: string,
+    global_name: string | null,
+    avatar: string | null,
+    bot?: boolean,
+    system?: boolean,
+    email?: string | null,
+    verified?: boolean,
+    locale?: string,
+    premium_type?: number,
+    public_flags?: number,
+    flags?: number
+  },
+  content: string,
+  timestamp: string,
+  edited_timestamp: string | null,
+  tts: boolean,
+  mention_everyone: boolean,
+  mentions: {
+    id: string,
+    username: string,
+    discriminator: string,
+    global_name: string | null,
+    avatar: string | null,
+    bot?: boolean,
+    system?: boolean,
+    email?: string | null,
+    verified?: boolean,
+    locale?: string,
+    premium_type?: number,
+    public_flags?: number,
+    flags?: number
+  }[],
+  mention_roles: string[],
+  attachments: {
+    id: string,
+    filename: string,
+    description?: string,
+    content_type?: string,
+    size: number,
+    url: string,
+    proxy_url: string,
+    height?: number | null,
+    width?: number | null
+  }[],
+  embeds: {
+    title?: string,
+    description?: string,
+    url?: string,
+    color?: number,
+    fields?: {
+      name: string,
+      value: string,
+      inline?: boolean
+    }[],
+    footer?: {
+      text: string,
+      icon_url?: string
+    },
+    image?: {
+      url: string
+    },
+    thumbnail?: {
+      url: string
+    },
+    author?: {
+      name: string,
+      url?: string,
+      icon_url?: string
+    },
+    timestamp?: string
+  }[],
+  reactions?: {
+    count: number,
+    me: boolean,
+    emoji: {
+      id: string | null,
+      name: string
+    }
+  }[],
+  pinned: boolean,
+  type: number,
+  flags?: number,
+  components?: {
+    type: number
+  }[],
+  message_reference?: {
+    message_id?: string,
+    channel_id?: string,
+    guild_id?: string
+  },
+  thread?: {
+    id: string,
+    type: number,
+    guild_id?: string,
+    name?: string | null,
+    topic?: string | null,
+    position?: number,
+    parent_id?: string | null,
+    last_message_id?: string | null,
+    owner_id?: string,
+    nsfw?: boolean,
+    rate_limit_per_user?: number,
+    permission_overwrites?: {
+      id: string,
+      type: 0 | 1,
+      allow?: string | null,
+      deny?: string | null
+    }[],
+    flags?: number,
+    last_pin_timestamp?: string | null,
+    default_auto_archive_duration?: number,
+    available_tags?: {
+      id: string,
+      name: string,
+      moderated: boolean,
+      emoji_id: string | null,
+      emoji_name: string | null
+    }[],
+    applied_tags?: string[],
+    message_count?: number,
+    member_count?: number,
+    total_message_sent?: number,
+    member?: {
+      id?: string,
+      user_id?: string,
+      join_timestamp: string,
+      flags: number,
+      member?: {
+        user?: {
+          id: string,
+          username: string,
+          discriminator: string,
+          global_name: string | null,
+          avatar: string | null,
+          bot?: boolean,
+          system?: boolean,
+          email?: string | null,
+          verified?: boolean,
+          locale?: string,
+          premium_type?: number,
+          public_flags?: number,
+          flags?: number
+        },
+        nick?: string | null,
+        avatar?: string | null,
+        banner?: string | null,
+        roles: string[],
+        joined_at: string | null,
+        premium_since?: string | null,
+        deaf: boolean,
+        mute: boolean,
+        flags: number,
+        pending?: boolean,
+        communication_disabled_until?: string | null
+      }
+    },
+    thread_metadata?: {
+      archived: boolean,
+      auto_archive_duration: number,
+      archive_timestamp: string,
+      locked: boolean,
+      invitable?: boolean,
+      create_timestamp?: string | null
+    }
+  },
+  poll?: {
+    question: {
+      text?: string,
+      emoji?: {
+        id?: string | null,
+        name?: string | null
+      }
+    },
+    answers: {
+      answer_id: number,
+      poll_media: {
+        text?: string,
+        emoji?: {
+          id?: string | null,
+          name?: string | null
+        }
+      }
+    }[],
+    expiry: string | null,
+    allow_multiselect: boolean,
+    layout_type: number,
+    results?: {
+      is_finalized: boolean,
+      answer_counts: {
+        id: number,
+        count: number,
+        me_voted: boolean
+      }[]
+    }
+  },
+  nonce?: string | number,
+  referenced_message: {
+    id: string,
+    channel_id: string,
+    author: {
+      id: string,
+      username: string,
+      discriminator: string,
+      global_name: string | null,
+      avatar: string | null,
+      bot?: boolean,
+      system?: boolean,
+      email?: string | null,
+      verified?: boolean,
+      locale?: string,
+      premium_type?: number,
+      public_flags?: number,
+      flags?: number
+    },
+    content: string,
+    timestamp: string,
+    edited_timestamp: string | null,
+    tts: boolean,
+    mention_everyone: boolean,
+    mentions: {
+      id: string,
+      username: string,
+      discriminator: string,
+      global_name: string | null,
+      avatar: string | null,
+      bot?: boolean,
+      system?: boolean,
+      email?: string | null,
+      verified?: boolean,
+      locale?: string,
+      premium_type?: number,
+      public_flags?: number,
+      flags?: number
+    }[],
+    mention_roles: string[],
+    attachments: {
+      id: string,
+      filename: string,
+      description?: string,
+      content_type?: string,
+      size: number,
+      url: string,
+      proxy_url: string,
+      height?: number | null,
+      width?: number | null
+    }[],
+    embeds: {
+      title?: string,
+      description?: string,
+      url?: string,
+      color?: number,
+      fields?: {
+        name: string,
+        value: string,
+        inline?: boolean
+      }[],
+      footer?: {
+        text: string,
+        icon_url?: string
+      },
+      image?: {
+        url: string
+      },
+      thumbnail?: {
+        url: string
+      },
+      author?: {
+        name: string,
+        url?: string,
+        icon_url?: string
+      },
+      timestamp?: string
+    }[],
+    reactions?: {
+      count: number,
+      me: boolean,
+      emoji: {
+        id: string | null,
+        name: string
+      }
+    }[],
+    pinned: boolean,
+    type: number,
+    flags?: number,
+    components?: {
+      type: number
+    }[],
+    message_reference?: {
+      message_id?: string,
+      channel_id?: string,
+      guild_id?: string
+    },
+    thread?: {
+      id: string,
+      type: number,
+      guild_id?: string,
+      name?: string | null,
+      topic?: string | null,
+      position?: number,
+      parent_id?: string | null,
+      last_message_id?: string | null,
+      owner_id?: string,
+      nsfw?: boolean,
+      rate_limit_per_user?: number,
+      permission_overwrites?: {
+        id: string,
+        type: 0 | 1,
+        allow?: string | null,
+        deny?: string | null
+      }[],
+      flags?: number,
+      last_pin_timestamp?: string | null,
+      default_auto_archive_duration?: number,
+      available_tags?: {
+        id: string,
+        name: string,
+        moderated: boolean,
+        emoji_id: string | null,
+        emoji_name: string | null
+      }[],
+      applied_tags?: string[],
+      message_count?: number,
+      member_count?: number,
+      total_message_sent?: number,
+      member?: {
+        id?: string,
+        user_id?: string,
+        join_timestamp: string,
+        flags: number,
+        member?: {
+          user?: {
+            id: string,
+            username: string,
+            discriminator: string,
+            global_name: string | null,
+            avatar: string | null,
+            bot?: boolean,
+            system?: boolean,
+            email?: string | null,
+            verified?: boolean,
+            locale?: string,
+            premium_type?: number,
+            public_flags?: number,
+            flags?: number
+          },
+          nick?: string | null,
+          avatar?: string | null,
+          banner?: string | null,
+          roles: string[],
+          joined_at: string | null,
+          premium_since?: string | null,
+          deaf: boolean,
+          mute: boolean,
+          flags: number,
+          pending?: boolean,
+          communication_disabled_until?: string | null
+        }
+      },
+      thread_metadata?: {
+        archived: boolean,
+        auto_archive_duration: number,
+        archive_timestamp: string,
+        locked: boolean,
+        invitable?: boolean,
+        create_timestamp?: string | null
+      }
+    },
+    poll?: {
+      question: {
+        text?: string,
+        emoji?: {
+          id?: string | null,
+          name?: string | null
+        }
+      },
+      answers: {
+        answer_id: number,
+        poll_media: {
+          text?: string,
+          emoji?: {
+            id?: string | null,
+            name?: string | null
+          }
+        }
+      }[],
+      expiry: string | null,
+      allow_multiselect: boolean,
+      layout_type: number,
+      results?: {
+        is_finalized: boolean,
+        answer_counts: {
+          id: number,
+          count: number,
+          me_voted: boolean
+        }[]
+      }
+    },
+    nonce?: string | number,
+    referenced_message: (recursive)
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromMessage
+
+`threads.createFromMessage`
+
+Start a thread from an existing message. Needs CREATE_PUBLIC_THREADS
+
+**Risk:** `write`
+
+```ts
+await corsair.discord.api.threads.createFromMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `auto_archive_duration` | `60 \| 1440 \| 4320 \| 10080` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `number` | Yes | — |
+| `guild_id` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `topic` | `string \| null` | No | — |
+| `position` | `number` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `last_message_id` | `string \| null` | No | — |
+| `owner_id` | `string` | No | — |
+| `nsfw` | `boolean` | No | — |
+| `rate_limit_per_user` | `number` | No | — |
+| `permission_overwrites` | `object[]` | No | — |
+| `flags` | `number` | No | — |
+| `last_pin_timestamp` | `string \| null` | No | — |
+| `default_auto_archive_duration` | `number` | No | — |
+| `available_tags` | `object[]` | No | — |
+| `applied_tags` | `string[]` | No | — |
+| `message_count` | `number` | No | — |
+| `member_count` | `number` | No | — |
+| `total_message_sent` | `number` | No | — |
+| `member` | `object` | No | — |
+| `thread_metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="permission_overwrites full type">
+
+```text
+{
+  id: string,
+  type: 0 | 1,
+  allow?: string | null,
+  deny?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="available_tags full type">
+
+```text
+{
+  id: string,
+  name: string,
+  moderated: boolean,
+  emoji_id: string | null,
+  emoji_name: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: string,
+  user_id?: string,
+  join_timestamp: string,
+  flags: number,
+  member?: {
+    user?: {
+      id: string,
+      username: string,
+      discriminator: string,
+      global_name: string | null,
+      avatar: string | null,
+      bot?: boolean,
+      system?: boolean,
+      email?: string | null,
+      verified?: boolean,
+      locale?: string,
+      premium_type?: number,
+      public_flags?: number,
+      flags?: number
+    },
+    nick?: string | null,
+    avatar?: string | null,
+    banner?: string | null,
+    roles: string[],
+    joined_at: string | null,
+    premium_since?: string | null,
+    deaf: boolean,
+    mute: boolean,
+    flags: number,
+    pending?: boolean,
+    communication_disabled_until?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="thread_metadata full type">
+
+```text
+{
+  archived: boolean,
+  auto_archive_duration: number,
+  archive_timestamp: string,
+  locked: boolean,
+  invitable?: boolean,
+  create_timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## join
+
+`threads.join`
+
+Add the bot to a thread. The thread must not be archived
+
+**Risk:** `write`
+
+```ts
+await corsair.discord.api.threads.join({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## leave
+
+`threads.leave`
+
+Remove the bot from a thread. The thread must not be archived
+
+**Risk:** `write`
+
+```ts
+await corsair.discord.api.threads.leave({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## listActive
+
+`threads.listActive`
+
+List the active threads in a server that the bot can see
+
+**Risk:** `read`
+
+```ts
+await corsair.discord.api.threads.listActive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guild_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[]` | Yes | — |
+| `members` | `object[]` | Yes | — |
+| `has_more` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  id: string,
+  type: number,
+  guild_id?: string,
+  name?: string | null,
+  topic?: string | null,
+  position?: number,
+  parent_id?: string | null,
+  last_message_id?: string | null,
+  owner_id?: string,
+  nsfw?: boolean,
+  rate_limit_per_user?: number,
+  permission_overwrites?: {
+    id: string,
+    type: 0 | 1,
+    allow?: string | null,
+    deny?: string | null
+  }[],
+  flags?: number,
+  last_pin_timestamp?: string | null,
+  default_auto_archive_duration?: number,
+  available_tags?: {
+    id: string,
+    name: string,
+    moderated: boolean,
+    emoji_id: string | null,
+    emoji_name: string | null
+  }[],
+  applied_tags?: string[],
+  message_count?: number,
+  member_count?: number,
+  total_message_sent?: number,
+  member?: {
+    id?: string,
+    user_id?: string,
+    join_timestamp: string,
+    flags: number,
+    member?: {
+      user?: {
+        id: string,
+        username: string,
+        discriminator: string,
+        global_name: string | null,
+        avatar: string | null,
+        bot?: boolean,
+        system?: boolean,
+        email?: string | null,
+        verified?: boolean,
+        locale?: string,
+        premium_type?: number,
+        public_flags?: number,
+        flags?: number
+      },
+      nick?: string | null,
+      avatar?: string | null,
+      banner?: string | null,
+      roles: string[],
+      joined_at: string | null,
+      premium_since?: string | null,
+      deaf: boolean,
+      mute: boolean,
+      flags: number,
+      pending?: boolean,
+      communication_disabled_until?: string | null
+    }
+  },
+  thread_metadata?: {
+    archived: boolean,
+    auto_archive_duration: number,
+    archive_timestamp: string,
+    locked: boolean,
+    invitable?: boolean,
+    create_timestamp?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  user_id?: string,
+  join_timestamp: string,
+  flags: number,
+  member?: {
+    user?: {
+      id: string,
+      username: string,
+      discriminator: string,
+      global_name: string | null,
+      avatar: string | null,
+      bot?: boolean,
+      system?: boolean,
+      email?: string | null,
+      verified?: boolean,
+      locale?: string,
+      premium_type?: number,
+      public_flags?: number,
+      flags?: number
+    },
+    nick?: string | null,
+    avatar?: string | null,
+    banner?: string | null,
+    roles: string[],
+    joined_at: string | null,
+    premium_since?: string | null,
+    deaf: boolean,
+    mute: boolean,
+    flags: number,
+    pending?: boolean,
+    communication_disabled_until?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`threads.listMembers`
+
+List a thread's members (with_member adds member details and paging with after/limit). Needs the GUILD_MEMBERS privileged intent
+
+**Risk:** `read`
+
+```ts
+await corsair.discord.api.threads.listMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | — |
+| `with_member` | `boolean` | No | Include each guild member; also turns on paging with after/limit |
+| `after` | `string` | No | User id: members after this one |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  user_id?: string,
+  join_timestamp: string,
+  flags: number,
+  member?: {
+    user?: {
+      id: string,
+      username: string,
+      discriminator: string,
+      global_name: string | null,
+      avatar: string | null,
+      bot?: boolean,
+      system?: boolean,
+      email?: string | null,
+      verified?: boolean,
+      locale?: string,
+      premium_type?: number,
+      public_flags?: number,
+      flags?: number
+    },
+    nick?: string | null,
+    avatar?: string | null,
+    banner?: string | null,
+    roles: string[],
+    joined_at: string | null,
+    premium_since?: string | null,
+    deaf: boolean,
+    mute: boolean,
+    flags: number,
+    pending?: boolean,
+    communication_disabled_until?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPrivateArchived
+
+`threads.listPrivateArchived`
+
+List archived private threads in a channel, newest first (next page: before = last archive_timestamp). Needs READ_MESSAGE_HISTORY and MANAGE_THREADS
+
+**Risk:** `read`
+
+```ts
+await corsair.discord.api.threads.listPrivateArchived({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The parent channel |
+| `before` | `string` | No | ISO8601 timestamp: threads archived before it. For the next page pass the last thread thread_metadata.archive_timestamp. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[]` | Yes | — |
+| `members` | `object[]` | Yes | — |
+| `has_more` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  id: string,
+  type: number,
+  guild_id?: string,
+  name?: string | null,
+  topic?: string | null,
+  position?: number,
+  parent_id?: string | null,
+  last_message_id?: string | null,
+  owner_id?: string,
+  nsfw?: boolean,
+  rate_limit_per_user?: number,
+  permission_overwrites?: {
+    id: string,
+    type: 0 | 1,
+    allow?: string | null,
+    deny?: string | null
+  }[],
+  flags?: number,
+  last_pin_timestamp?: string | null,
+  default_auto_archive_duration?: number,
+  available_tags?: {
+    id: string,
+    name: string,
+    moderated: boolean,
+    emoji_id: string | null,
+    emoji_name: string | null
+  }[],
+  applied_tags?: string[],
+  message_count?: number,
+  member_count?: number,
+  total_message_sent?: number,
+  member?: {
+    id?: string,
+    user_id?: string,
+    join_timestamp: string,
+    flags: number,
+    member?: {
+      user?: {
+        id: string,
+        username: string,
+        discriminator: string,
+        global_name: string | null,
+        avatar: string | null,
+        bot?: boolean,
+        system?: boolean,
+        email?: string | null,
+        verified?: boolean,
+        locale?: string,
+        premium_type?: number,
+        public_flags?: number,
+        flags?: number
+      },
+      nick?: string | null,
+      avatar?: string | null,
+      banner?: string | null,
+      roles: string[],
+      joined_at: string | null,
+      premium_since?: string | null,
+      deaf: boolean,
+      mute: boolean,
+      flags: number,
+      pending?: boolean,
+      communication_disabled_until?: string | null
+    }
+  },
+  thread_metadata?: {
+    archived: boolean,
+    auto_archive_duration: number,
+    archive_timestamp: string,
+    locked: boolean,
+    invitable?: boolean,
+    create_timestamp?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  user_id?: string,
+  join_timestamp: string,
+  flags: number,
+  member?: {
+    user?: {
+      id: string,
+      username: string,
+      discriminator: string,
+      global_name: string | null,
+      avatar: string | null,
+      bot?: boolean,
+      system?: boolean,
+      email?: string | null,
+      verified?: boolean,
+      locale?: string,
+      premium_type?: number,
+      public_flags?: number,
+      flags?: number
+    },
+    nick?: string | null,
+    avatar?: string | null,
+    banner?: string | null,
+    roles: string[],
+    joined_at: string | null,
+    premium_since?: string | null,
+    deaf: boolean,
+    mute: boolean,
+    flags: number,
+    pending?: boolean,
+    communication_disabled_until?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublicArchived
+
+`threads.listPublicArchived`
+
+List archived public threads in a channel, newest first (next page: before = last archive_timestamp). Needs READ_MESSAGE_HISTORY
+
+**Risk:** `read`
+
+```ts
+await corsair.discord.api.threads.listPublicArchived({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The parent channel |
+| `before` | `string` | No | ISO8601 timestamp: threads archived before it. For the next page pass the last thread thread_metadata.archive_timestamp. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[]` | Yes | — |
+| `members` | `object[]` | Yes | — |
+| `has_more` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  id: string,
+  type: number,
+  guild_id?: string,
+  name?: string | null,
+  topic?: string | null,
+  position?: number,
+  parent_id?: string | null,
+  last_message_id?: string | null,
+  owner_id?: string,
+  nsfw?: boolean,
+  rate_limit_per_user?: number,
+  permission_overwrites?: {
+    id: string,
+    type: 0 | 1,
+    allow?: string | null,
+    deny?: string | null
+  }[],
+  flags?: number,
+  last_pin_timestamp?: string | null,
+  default_auto_archive_duration?: number,
+  available_tags?: {
+    id: string,
+    name: string,
+    moderated: boolean,
+    emoji_id: string | null,
+    emoji_name: string | null
+  }[],
+  applied_tags?: string[],
+  message_count?: number,
+  member_count?: number,
+  total_message_sent?: number,
+  member?: {
+    id?: string,
+    user_id?: string,
+    join_timestamp: string,
+    flags: number,
+    member?: {
+      user?: {
+        id: string,
+        username: string,
+        discriminator: string,
+        global_name: string | null,
+        avatar: string | null,
+        bot?: boolean,
+        system?: boolean,
+        email?: string | null,
+        verified?: boolean,
+        locale?: string,
+        premium_type?: number,
+        public_flags?: number,
+        flags?: number
+      },
+      nick?: string | null,
+      avatar?: string | null,
+      banner?: string | null,
+      roles: string[],
+      joined_at: string | null,
+      premium_since?: string | null,
+      deaf: boolean,
+      mute: boolean,
+      flags: number,
+      pending?: boolean,
+      communication_disabled_until?: string | null
+    }
+  },
+  thread_metadata?: {
+    archived: boolean,
+    auto_archive_duration: number,
+    archive_timestamp: string,
+    locked: boolean,
+    invitable?: boolean,
+    create_timestamp?: string | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  user_id?: string,
+  join_timestamp: string,
+  flags: number,
+  member?: {
+    user?: {
+      id: string,
+      username: string,
+      discriminator: string,
+      global_name: string | null,
+      avatar: string | null,
+      bot?: boolean,
+      system?: boolean,
+      email?: string | null,
+      verified?: boolean,
+      locale?: string,
+      premium_type?: number,
+      public_flags?: number,
+      flags?: number
+    },
+    nick?: string | null,
+    avatar?: string | null,
+    banner?: string | null,
+    roles: string[],
+    joined_at: string | null,
+    premium_since?: string | null,
+    deaf: boolean,
+    mute: boolean,
+    flags: number,
+    pending?: boolean,
+    communication_disabled_until?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modify
+
+`threads.modify`
+
+Rename, archive, lock, retag or set slowmode on a thread. Archiving or locking needs MANAGE_THREADS; unarchiving an unlocked thread needs SEND_MESSAGES
+
+**Risk:** `write`
+
+```ts
+await corsair.discord.api.threads.modify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The thread |
+| `name` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+| `locked` | `boolean` | No | — |
+| `auto_archive_duration` | `60 \| 1440 \| 4320 \| 10080` | No | — |
+| `invitable` | `boolean` | No | — |
+| `rate_limit_per_user` | `number \| null` | No | — |
+| `applied_tags` | `string[]` | No | — |
+| `flags` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `number` | Yes | — |
+| `guild_id` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `topic` | `string \| null` | No | — |
+| `position` | `number` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `last_message_id` | `string \| null` | No | — |
+| `owner_id` | `string` | No | — |
+| `nsfw` | `boolean` | No | — |
+| `rate_limit_per_user` | `number` | No | — |
+| `permission_overwrites` | `object[]` | No | — |
+| `flags` | `number` | No | — |
+| `last_pin_timestamp` | `string \| null` | No | — |
+| `default_auto_archive_duration` | `number` | No | — |
+| `available_tags` | `object[]` | No | — |
+| `applied_tags` | `string[]` | No | — |
+| `message_count` | `number` | No | — |
+| `member_count` | `number` | No | — |
+| `total_message_sent` | `number` | No | — |
+| `member` | `object` | No | — |
+| `thread_metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="permission_overwrites full type">
+
+```text
+{
+  id: string,
+  type: 0 | 1,
+  allow?: string | null,
+  deny?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="available_tags full type">
+
+```text
+{
+  id: string,
+  name: string,
+  moderated: boolean,
+  emoji_id: string | null,
+  emoji_name: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="member full type">
+
+```text
+{
+  id?: string,
+  user_id?: string,
+  join_timestamp: string,
+  flags: number,
+  member?: {
+    user?: {
+      id: string,
+      username: string,
+      discriminator: string,
+      global_name: string | null,
+      avatar: string | null,
+      bot?: boolean,
+      system?: boolean,
+      email?: string | null,
+      verified?: boolean,
+      locale?: string,
+      premium_type?: number,
+      public_flags?: number,
+      flags?: number
+    },
+    nick?: string | null,
+    avatar?: string | null,
+    banner?: string | null,
+    roles: string[],
+    joined_at: string | null,
+    premium_since?: string | null,
+    deaf: boolean,
+    mute: boolean,
+    flags: number,
+    pending?: boolean,
+    communication_disabled_until?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="thread_metadata full type">
+
+```text
+{
+  archived: boolean,
+  auto_archive_duration: number,
+  archive_timestamp: string,
+  locked: boolean,
+  invitable?: boolean,
+  create_timestamp?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`threads.removeMember`
+
+Remove a member from a thread. The thread must not be archived. Needs MANAGE_THREADS, or being the creator of a private thread
+
+**Risk:** `write`
+
+```ts
+await corsair.discord.api.threads.removeMember({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | The thread |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

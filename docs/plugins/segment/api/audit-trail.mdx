@@ -1,0 +1,82 @@
+---
+title: "Segment API: Audit Trail"
+sidebarTitle: "Audit Trail"
+description: "Segment API reference for Audit Trail: 1 `segment.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditTrail.list`
+
+List Audit Events. Returns a list of Audit Trail events.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.auditTrail.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | No | Filter response to events that happened after this time. This parameter exists in v1. |
+| `endTime` | `string` | No | Filter response to events that happened before this time. Defaults to the current time, or the end time from the pagination cursor. This parameter exists in v1. |
+| `resourceId` | `string` | No | Filter response to events that affect a specific resource, for example, a single Source. This parameter exists in v1. |
+| `resourceType` | `string` | No | Filter response to events that affect a specific type, for example, Sources, Warehouses, and Tracking Plans. This parameter exists in v1. |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Returns a list of Audit Trail events for the current Workspace. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  events?: {
+    id?: string | null,
+    timestamp?: string | null,
+    type?: string | null,
+    actor?: string | null,
+    actorEmail?: string | null,
+    resourceId?: string | null,
+    resourceType?: string | null,
+    resourceName?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

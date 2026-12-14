@@ -1,0 +1,438 @@
+---
+title: "Samsara API: Safety"
+sidebarTitle: "Safety"
+description: "Samsara API reference for Safety: 4 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDriverScore
+
+`safety.getDriverScore`
+
+Fetch driver safety score. Fetch the safety score for the driver. Rate limit: 5 requests/sec. Token scope: Read Safety Events & Scores (Safety & Cameras).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.safety.getDriverScore({ driverId: 511393, startMs: 1, endMs: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverId` | `number` | Yes | ID of the driver. Must contain only digits 0-9. |
+| `startMs` | `number` | Yes | Timestamp in milliseconds representing the start of the period to fetch, inclusive. Used in combination with endMs. Total duration (endMs - startMs) must be greater than or equal to 1 hour. |
+| `endMs` | `number` | Yes | Timestamp in milliseconds representing the end of the period to fetch, inclusive. Used in combination with startMs. Total duration (endMs - startMs) must be greater than or equal to 1 hour. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crashCount` | `number \| string \| null` | No | Crash event count |
+| `driverId` | `number \| string \| null` | No | Driver ID |
+| `harshAccelCount` | `number \| string \| null` | No | Harsh acceleration event count |
+| `harshBrakingCount` | `number \| string \| null` | No | Harsh braking event count |
+| `harshEvents` | `object[] \| null` | No | — |
+| `harshTurningCount` | `number \| string \| null` | No | Harsh turning event count |
+| `safetyScore` | `number \| string \| null` | No | The driver’s Safety Score for the requested period. Note that if the driver has zero drive time in this period, the Safety Score will be returned as 100. |
+| `safetyScoreRank` | `string \| number \| null` | No | Safety Score Rank |
+| `timeOverSpeedLimitMs` | `number \| string \| null` | No | Amount of time driven over the speed limit in milliseconds |
+| `totalDistanceDrivenMeters` | `number \| string \| null` | No | Total distance driven in meters |
+| `totalHarshEventCount` | `number \| string \| null` | No | Total harsh event count |
+| `totalTimeDrivenMs` | `number \| string \| null` | No | Amount of time driven in milliseconds |
+
+<AccordionGroup>
+<Accordion title="harshEvents full type">
+
+```text
+{
+  harshEventType?: string | number | null,
+  timestampMs?: number | string | null,
+  vehicleId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEventsV2
+
+`safety.getEventsV2`
+
+Get Safety Events. This endpoint will return details for the specified safety events based on the parameters passed in. Results are paginated. Rate limit: 5 requests/sec. Token scope: Read Safety Events & Scores (Safety & Cameras).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.safety.getEventsV2({
+	safetyEventIds: ['Safety safetyEventId'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `safetyEventIds` | `string[]` | Yes | Required string of comma separated Safety Event IDs. Unique Samsara IDs (uuid) of the safety event. |
+| `includeAsset` | `boolean` | No | Indicates whether or not to return expanded “asset” data |
+| `includeDriver` | `boolean` | No | Indicates whether or not to return expanded “driver” data |
+| `includeVgOnlyEvents` | `boolean` | No | Indicates whether or not to return events that are captured by devices with only a Vehicle Gateway (VG) installed. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of safety event objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    attributes?: {
+      dateValues?: (string | number)[] | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      numberValues?: (number | string)[] | null,
+      stringValues?: (string | number)[] | null
+    }[] | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    }[] | null,
+    type?: string | null,
+    vin?: string | number | null
+  } | null,
+  assignedCoach?: string | number | null,
+  behaviorLabels?: {
+    label?: string | null,
+    source?: string | null
+  }[] | null,
+  contextLabels?: {
+    authorId?: string | number | null,
+    createdAtTime?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  detectedStreams?: {
+    auxcamSerial?: string | number | null,
+    cameraRole?: string | null,
+    input?: string | null,
+    url?: string | number | null
+  }[] | null,
+  dismissalReason?: {
+    code?: string | null,
+    comment?: string | number | null
+  } | null,
+  driver?: {
+    attributes?: {
+      dateValues?: (string | number)[] | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      numberValues?: (number | string)[] | null,
+      stringValues?: (string | number)[] | null
+    }[] | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    }[] | null
+  } | null,
+  endMs?: string | number | null,
+  eventState?: string | null,
+  id?: string | number | null,
+  inboxEventUrl?: string | number | null,
+  incidentReportUrl?: string | number | null,
+  location?: {
+    accuracyMeters?: number | string | null,
+    address?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      neighborhood?: string | number | null,
+      pointOfInterest?: string | number | null,
+      postalCode?: string | number | null,
+      state?: string | number | null,
+      street?: string | number | null,
+      streetNumber?: string | number | null
+    } | null,
+    geofence?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null
+    } | null,
+    headingDegrees?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  maxAccelerationGForce?: number | string | null,
+  media?: {
+    auxcamSerial?: string | number | null,
+    cameraRole?: string | null,
+    input?: string | null,
+    url?: string | number | null
+  }[] | null,
+  speedingMetadata?: {
+    maxSpeedKilometersPerHour?: number | string | null,
+    postedSpeedLimitKilometersPerHour?: number | string | null
+  } | null,
+  startMs?: string | number | null,
+  tripEndTime?: string | number | null,
+  tripStartTime?: string | number | null,
+  updatedAtTime?: string | number | null,
+  updatedByUserId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEventsV2Stream
+
+`safety.getEventsV2Stream`
+
+Get Safety Events Stream. This endpoint will return all safety events associated with your organization based on the parameters passed in. To get core endpoint data, select Read Safety Events & Scores under the Safety & Cameras category when creating or editing an API token. Read Camera Media permissions required to get Safety Event video media via this endpoint. If you include an endTime, the endpoint will return data up until that point. If you do not include an endTime, you can continue to poll the API real-time with the pagination cursor that gets returned on every call. Results are paginated. Rate limit: 5 requests/sec. Token scope: Read Safety Events & Scores (Safety & Cameras).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.safety.getEventsV2Stream({ startTime: 'Safety startTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | RFC 3339 timestamp that indicates when to begin receiving data. Value is compared against `updatedAtTime` or the event detection time (`startMs`) depending on the `queryByTimeField` parameter. |
+| `endTime` | `string` | No | RFC 3339 timestamp. If not provided and filtering by `updatedAtTime` then the endpoint behaves as an unending feed of changes. If endTime is set the same as startTime, the most recent data point before that time will be returned per asset. Value is compared against `updatedAtTime` or the event detection time (`startMs`) depending on the `queryByTimeField` parameter. |
+| `queryByTimeField` | `updatedAtTime \| createdAtTime` | No | Optional string that decides which timestamp to compare against the provided time range. `updatedAtTime` filters by when the Safety Event was last updated in Samsara. `createdAtTime` filters by when the Safety Event was detected (`startMs` in the response). Valid values: `updatedAtTime`, `createdAtTime` |
+| `assetIds` | `string[]` | No | Optional string of comma separated asset IDs. If asset ID is present, events for the specified asset(s) will be returned. Limit of 2000 asset IDs. |
+| `driverIds` | `string[]` | No | Optional string of comma separated driver IDs. If driver ID is present, events for the specified driver(s) will be returned. Limit of 2000 driver IDs. |
+| `tagIds` | `string[]` | No | Optional string of comma separated tag IDs. If tag ID is present, events for the specified tag(s) will be returned. Limit of 2000 tag IDs. |
+| `assignedCoaches` | `string[]` | No | Optional string of comma separated coach IDs to filter events assigned to a particular coach. Limit of 2000 coach IDs. |
+| `behaviorLabels` | `string[]` | No | Optional string of comma separated values to filter behavior labels. Valid values: `Acceleration`, `AggressiveDriving`, `BluetoothHeadset`, `Braking`, `ContextConstructionOrWorkZone`, `ContextSnowyOrIcy`, `ContextVulnerableRoadUser`, `ContextWet`, `Crash`, `DefensiveDriving`, `DidNotYield`, `Drinking`, `Drowsy`, `Eating`, `EatingDrinking`, `EdgeDistractedDriving`, `EdgeRailroadCrossingViolation`, `FollowingDistance`, `FollowingDistanceModerate`, `FollowingDistanceSevere`, `ForwardCollisionWarning`, `GenericDistraction`, `GenericTailgating`, `HarshImpact`, `HarshTurn`, `HeavySpeeding`, `HosViolation`, `Idling`, `Invalid`, `LaneDeparture`, `LateResponse`, `LeftTurn`, `LightSpeeding`, `MaxSpeed`, `MobileUsage`, `ModerateSpeeding`, `NearCollison`, `NearPedestrianCollision`, `NoSeatbelt`, `ObstructedCamera`, `OtherViolation`, `Passenger`, `PolicyViolationMask`, `ProtectiveEquipment`, `RanRedLight`, `Reversing`, `RollingStop`, `RolloverProtection`, `SevereSpeeding`, `Smoking`, `Speeding`, `UTurn`, `UnsafeManeuver`, `UnsafeParking`, `VulnerableRoadUserCollisionWarning`, `YawControl` |
+| `eventStates` | `string[]` | No | Optional string of comma separated values to filter event states. Valid values: `needsReview`, `reviewed`, `needsCoaching`, `coached`, `dismissed`, `needsRecognition`, `recognized` |
+| `includeAsset` | `boolean` | No | Indicates whether or not to return expanded “asset” data |
+| `includeDriver` | `boolean` | No | Indicates whether or not to return expanded “driver” data |
+| `includeVgOnlyEvents` | `boolean` | No | Indicates whether or not to return events that are captured by devices with only a Vehicle Gateway (VG) installed. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of safety event objects. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: {
+    attributes?: {
+      dateValues?: (string | number)[] | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      numberValues?: (number | string)[] | null,
+      stringValues?: (string | number)[] | null
+    }[] | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    }[] | null,
+    type?: string | null,
+    vin?: string | number | null
+  } | null,
+  assignedCoach?: string | number | null,
+  behaviorLabels?: {
+    label?: string | null,
+    source?: string | null
+  }[] | null,
+  contextLabels?: {
+    authorId?: string | number | null,
+    createdAtTime?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  createdAtTime?: string | number | null,
+  detectedStreams?: {
+    auxcamSerial?: string | number | null,
+    cameraRole?: string | null,
+    input?: string | null,
+    url?: string | number | null
+  }[] | null,
+  dismissalReason?: {
+    code?: string | null,
+    comment?: string | number | null
+  } | null,
+  driver?: {
+    attributes?: {
+      dateValues?: (string | number)[] | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      numberValues?: (number | string)[] | null,
+      stringValues?: (string | number)[] | null
+    }[] | null,
+    externalIds?: Record<string, string | number> | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      parentTagId?: string | number | null
+    }[] | null
+  } | null,
+  endMs?: string | number | null,
+  eventState?: string | null,
+  id?: string | number | null,
+  inboxEventUrl?: string | number | null,
+  incidentReportUrl?: string | number | null,
+  location?: {
+    accuracyMeters?: number | string | null,
+    address?: {
+      city?: string | number | null,
+      country?: string | number | null,
+      neighborhood?: string | number | null,
+      pointOfInterest?: string | number | null,
+      postalCode?: string | number | null,
+      state?: string | number | null,
+      street?: string | number | null,
+      streetNumber?: string | number | null
+    } | null,
+    geofence?: {
+      externalIds?: Record<string, string | number> | null,
+      id?: string | number | null
+    } | null,
+    headingDegrees?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  maxAccelerationGForce?: number | string | null,
+  media?: {
+    auxcamSerial?: string | number | null,
+    cameraRole?: string | null,
+    input?: string | null,
+    url?: string | number | null
+  }[] | null,
+  speedingMetadata?: {
+    maxSpeedKilometersPerHour?: number | string | null,
+    postedSpeedLimitKilometersPerHour?: number | string | null
+  } | null,
+  startMs?: string | number | null,
+  tripEndTime?: string | number | null,
+  tripStartTime?: string | number | null,
+  updatedAtTime?: string | number | null,
+  updatedByUserId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVehicleScore
+
+`safety.getVehicleScore`
+
+Fetch vehicle safety scores. Fetch the safety score for the vehicle. Rate limit: 5 requests/sec. Token scope: Read Safety Events & Scores (Safety & Cameras).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.safety.getVehicleScore({ vehicleId: 461756, startMs: 1, endMs: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vehicleId` | `number` | Yes | ID of the vehicle. Must contain only digits 0-9. |
+| `startMs` | `number` | Yes | Timestamp in milliseconds representing the start of the period to fetch, inclusive. Used in combination with endMs. Total duration (endMs - startMs) must be greater than or equal to 1 hour. |
+| `endMs` | `number` | Yes | Timestamp in milliseconds representing the end of the period to fetch, inclusive. Used in combination with startMs. Total duration (endMs - startMs) must be greater than or equal to 1 hour. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crashCount` | `number \| string \| null` | No | Crash event count |
+| `harshAccelCount` | `number \| string \| null` | No | Harsh acceleration event count |
+| `harshBrakingCount` | `number \| string \| null` | No | Harsh braking event count |
+| `harshEvents` | `object[] \| null` | No | — |
+| `harshTurningCount` | `number \| string \| null` | No | Harsh turning event count |
+| `safetyScore` | `number \| string \| null` | No | The vehicle’s Safety Score for the requested period. Note that if the vehicle has zero drive time in this period, the Safety Score will be returned as 100. |
+| `safetyScoreRank` | `string \| number \| null` | No | Safety Score Rank |
+| `timeOverSpeedLimitMs` | `number \| string \| null` | No | Amount of time driven over the speed limit in milliseconds |
+| `totalDistanceDrivenMeters` | `number \| string \| null` | No | Total distance driven in meters |
+| `totalHarshEventCount` | `number \| string \| null` | No | Total harsh event count |
+| `totalTimeDrivenMs` | `number \| string \| null` | No | Amount of time driven in milliseconds |
+| `vehicleId` | `number \| string \| null` | No | Vehicle ID |
+
+<AccordionGroup>
+<Accordion title="harshEvents full type">
+
+```text
+{
+  harshEventType?: string | number | null,
+  timestampMs?: number | string | null,
+  vehicleId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,511 @@
+---
+title: "Fiber AI API: Reddit"
+sidebarTitle: "Reddit"
+description: "Fiber AI API reference for Reddit: 4 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## redditPostComments
+
+`reddit.redditPostComments`
+
+Fetch comments for a Reddit post by URL or `t3_<id>` identifier. Returns the parent post (when available) and a paginated, depth-first flat list of comments that includes nested replies. Each entry's `parentCommentId` is null for top-level comments or points at the parent comment for replies; group on `parentCommentId` to rebuild the thread tree. Use the `nextPageToken` field from the response to retrieve subsequent pages of top-level comments (their nested replies come along automatically). 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.reddit.redditPostComments({ postUrlOrId: 'https://www.reddit.com/r/AskReddit/comments/1abc123/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postUrlOrId` | `string` | Yes | Full Reddit post URL/permalink or post ID (e.g. 't3_ablzuq'). |
+| `nextPageToken` | `string \| null` | No | Pagination token from a previous response to retrieve the next page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  post?: {
+    id?: string | null,
+    title?: string | null | null,
+    author?: string | null | null,
+    subreddit?: string | null | null,
+    bodyText?: string | null | null,
+    url?: string | null | null,
+    permalink?: string | null | null,
+    score?: number | null | null,
+    upvoteRatio?: number | null | null,
+    commentCount?: number | null | null,
+    thumbnailUrl?: string | null | null,
+    publishedAt?: string | null | null,
+    isVideo?: boolean | null | null,
+    isOver18?: boolean | null | null,
+    isSpoiler?: boolean | null | null
+  } | null | null,
+  comments?: {
+    id?: string | null,
+    parentCommentId?: string | null | null,
+    author?: string | null | null,
+    bodyText?: string | null | null,
+    score?: number | null | null,
+    publishedAt?: string | null | null,
+    replyCount?: number | null | null,
+    permalink?: string | null | null
+  }[] | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redditSearch
+
+`reddit.redditSearch`
+
+Search Reddit posts across all subreddits by query, optionally filtered by sort order and timeframe. Returns a paginated list of posts. Use the `nextPageToken` field from the response to retrieve subsequent pages. A query with no matching posts returns an empty list and is still charged. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.reddit.redditSearch({ query: 'home coffee roasters' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query. |
+| `sort` | `relevance \| new \| top \| comment_count` | No | Sort order for global Reddit post search. Use `relevance` for research queries and `new` for monitoring a topic. `new` can include off-topic posts and posts outside `timeframe`, so check `publishedAt`. Defaults to "relevance". |
+| `timeframe` | `all \| day \| week \| month \| year` | No | Time window for global search filtering. Defaults to "all". |
+| `nextPageToken` | `string \| null` | No | Pagination token from a previous response to retrieve the next page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  posts?: {
+    id?: string | null,
+    title?: string | null | null,
+    author?: string | null | null,
+    subreddit?: string | null | null,
+    bodyText?: string | null | null,
+    url?: string | null | null,
+    permalink?: string | null | null,
+    score?: number | null | null,
+    upvoteRatio?: number | null | null,
+    commentCount?: number | null | null,
+    thumbnailUrl?: string | null | null,
+    publishedAt?: string | null | null,
+    isVideo?: boolean | null | null,
+    isOver18?: boolean | null | null,
+    isSpoiler?: boolean | null | null
+  }[] | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redditSubredditPosts
+
+`reddit.redditSubredditPosts`
+
+List posts from a subreddit, optionally filtered by sort order and timeframe. Returns a paginated list of posts. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.reddit.redditSubredditPosts({ subreddit: 'AskReddit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subreddit` | `string` | Yes | Subreddit name (e.g. 'AskReddit'), r/ prefix form (e.g. 'r/AskReddit'), or full subreddit URL. |
+| `sort` | `best \| hot \| new \| top \| rising` | No | Sort order for subreddit posts. Defaults to "hot". |
+| `timeframe` | `all \| day \| week \| month \| year` | No | Time window for filtering. Only applies when `sort` is 'top'; ignored for other sort modes (which are inherently time-ordered). Defaults to "all". |
+| `nextPageToken` | `string \| null` | No | Pagination token from a previous response to retrieve the next page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  posts?: {
+    id?: string | null,
+    title?: string | null | null,
+    author?: string | null | null,
+    subreddit?: string | null | null,
+    bodyText?: string | null | null,
+    url?: string | null | null,
+    permalink?: string | null | null,
+    score?: number | null | null,
+    upvoteRatio?: number | null | null,
+    commentCount?: number | null | null,
+    thumbnailUrl?: string | null | null,
+    publishedAt?: string | null | null,
+    isVideo?: boolean | null | null,
+    isOver18?: boolean | null | null,
+    isSpoiler?: boolean | null | null
+  }[] | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redditSubredditSearch
+
+`reddit.redditSubredditSearch`
+
+Search posts within a subreddit by query, optionally filtered by sort order and timeframe. Returns a paginated list of posts. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.reddit.redditSubredditSearch({ subreddit: 'AskReddit', query: 'favorite books' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subreddit` | `string` | Yes | Subreddit name (e.g. 'AskReddit'), r/ prefix form (e.g. 'r/AskReddit'), or full subreddit URL. |
+| `query` | `string` | Yes | Search query. |
+| `sort` | `relevance \| hot \| top \| new \| comment_count` | No | Sort order for subreddit search results. Defaults to "relevance". |
+| `timeframe` | `all \| day \| week \| month \| year` | No | Time window for subreddit search filtering. Defaults to "all". |
+| `nextPageToken` | `string \| null` | No | Pagination token from a previous response to retrieve the next page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  posts?: {
+    id?: string | null,
+    title?: string | null | null,
+    author?: string | null | null,
+    subreddit?: string | null | null,
+    bodyText?: string | null | null,
+    url?: string | null | null,
+    permalink?: string | null | null,
+    score?: number | null | null,
+    upvoteRatio?: number | null | null,
+    commentCount?: number | null | null,
+    thumbnailUrl?: string | null | null,
+    publishedAt?: string | null | null,
+    isVideo?: boolean | null | null,
+    isOver18?: boolean | null | null,
+    isSpoiler?: boolean | null | null
+  }[] | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

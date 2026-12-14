@@ -1,0 +1,572 @@
+---
+title: "QuickNode API: Streams"
+sidebarTitle: "Streams"
+description: "QuickNode API reference for Streams: 10 `quicknode.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickNode API reference](/plugins/quicknode/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`streams.activate`
+
+Resumes a paused Stream: it delivers again from where it stopped, using API credits per block.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.streams.activate({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier (UUID) of the stream to activate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | HTTP status code (200 for success) |
+| `msg` | `string \| null` | No | Confirmation message |
+| `data` | `any \| null` | No | No additional data returned |
+
+
+
+---
+
+## create
+
+`streams.create`
+
+Creates a Stream: blockchain data (network, dataset, optional filter_function, block range) delivered to a destination (webhook, s3, azure or postgres). A webhook destination is signed with the account's stored webhook secret, which the plugin adds as its security_token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.streams.create({
+	name: 'corsair-plugin-test',
+	network: 'ethereum-mainnet',
+	dataset: 'block',
+	region: 'usa_east',
+	dataset_batch_size: 1,
+	elastic_batch_enabled: true,
+	destination: 'webhook',
+	destination_attributes: {
+		url: 'https://hooks.acme.dev/quicknode',
+		compression: 'none',
+		max_retry: 3,
+		retry_interval_sec: 1,
+		post_timeout_sec: 10,
+	},
+	status: 'paused',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name for your stream |
+| `network` | `string` | Yes | Blockchain network (see Supported Chains (https://www.quicknode.com/docs/streams/supported-chains)) |
+| `dataset` | `string` | Yes | Dataset type (see Data Sources) |
+| `region` | `string` | Yes | The region the stream runs in, e.g. usa_east. |
+| `dataset_batch_size` | `number` | Yes | Number of blocks to batch per delivery (epochs for validator_activity). Tip Streams on networks with sub-second block times require at least 5, see Batch Size and Elastic Batch (https://www.quicknode.com/docs/streams/rest-api#batch-size-and-elastic-batch) |
+| `elastic_batch_enabled` | `boolean` | Yes | Deliver whatever blocks are available at the chain tip without waiting for the batch to fill |
+| `destination` | `webhook \| s3 \| azure \| postgres` | Yes | Where deliveries go: webhook, s3, azure or postgres. |
+| `destination_attributes` | `object` | Yes | Settings for the destination. webhook: url, compression (none or gzip), max_retry, retry_interval_sec, post_timeout_sec, optional headers, mtls and ssl_ca_pem; the plugin adds security_token itself (the account's stored webhook secret, which signs every delivery). s3: endpoint, bucket, access_key, secret_key, object_prefix, file_compression_type, file_type (.json), max_retry, retry_interval_sec, use_ssl. azure: storage_account, container, sas_token, blob_prefix, file_compression_type, file_type, max_retry, retry_interval_sec. postgres: host, port, username, password, table_name, sslmode (require or disable), max_retry, retry_interval_sec. |
+| `status` | `active \| paused` | Yes | active or paused |
+| `filter_function` | `string` | No | Base64-encoded JavaScript filter function |
+| `start_range` | `number` | No | Starting block number, or epoch for validator_activity; omit for latest |
+| `end_range` | `number` | No | Ending block number, or epoch for validator_activity; omit for continuous |
+| `fix_block_reorgs` | `number` | No | 1 to enable reorg detection and re-streaming |
+| `keep_distance_from_tip` | `number` | No | Blocks to stay behind chain tip |
+| `notification_email` | `string` | No | Email for stream termination alerts |
+| `extra_destinations` | `object[]` | No | More destinations that get the same data, each &#123;destination, destination_attributes&#125; like the main one; webhook destinations are signed with the stored webhook secret too. |
+| `external_id` | `string` | No | Your own identifier for the stream, unique within your account. 1–255 printable ASCII characters, no spaces. See Safe retries with external_id |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="extra_destinations full type">
+
+```text
+{
+  destination: webhook | s3 | azure | postgres,
+  destination_attributes: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique stream identifier (UUID) |
+| `name` | `string \| null` | No | Stream name |
+| `network` | `string \| null` | No | Blockchain network |
+| `dataset` | `string \| null` | No | Dataset type |
+| `region` | `string \| null` | No | Deployment region |
+| `filter_function` | `string \| null` | No | Base64-encoded filter function (if configured) |
+| `start_range` | `number \| null` | No | Starting block number (epoch for validator_activity) |
+| `end_range` | `number \| null` | No | Ending block number, or epoch for validator_activity (null for continuous) |
+| `dataset_batch_size` | `number \| null` | No | Number of blocks per batch (epochs for validator_activity) |
+| `elastic_batch_enabled` | `boolean \| null` | No | Whether elastic batching is enabled |
+| `fix_block_reorgs` | `number \| null` | No | Reorg detection setting (1 = enabled) |
+| `keep_distance_from_tip` | `number \| null` | No | Blocks to stay behind chain tip |
+| `destination` | `string \| null` | No | Destination type (webhook, s3, azure, postgres) |
+| `destination_attributes` | `object \| null` | No | Destination configuration (varies by type) |
+| `status` | `string \| null` | No | Stream status (active or paused) |
+| `sequence` | `number \| null` | No | Last delivered block from the data range (epoch for validator_activity) |
+| `current_hash` | `string \| null` | No | Hash of the current block being processed |
+| `notification_email` | `string \| null` | No | Email for stream termination alerts |
+| `extra_destinations` | `any[] \| null` | No | Additional destinations (if configured) |
+| `external_id` | `string \| null` | No | Your own identifier for the stream, or null if you have not set one |
+| `created_at` | `string \| null` | No | Stream creation timestamp (ISO 8601) |
+| `updated_at` | `string \| null` | No | Last update timestamp (ISO 8601) |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+  url?: string | null,
+  compression?: string | null,
+  headers?: {
+    Authorization?: string | null
+  } | null,
+  max_retry?: number | null,
+  retry_interval_sec?: number | null,
+  post_timeout_sec?: number | null,
+  mtls?: boolean | null,
+  security_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`streams.delete`
+
+Deletes a Stream; its deliveries stop.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.streams.delete({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier (UUID) of the stream to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | QuickNode accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAll
+
+`streams.deleteAll`
+
+Deletes every Stream of the account; all their deliveries stop.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quicknode.api.streams.deleteAll({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | QuickNode accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`streams.get`
+
+Returns a Stream: network, dataset, filter function, block range, destination and its settings, reorg handling and current position. Destination settings carry the signing token (and any S3, Azure or Postgres credentials), so this read is rated destructive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.streams.get({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier (UUID) of the stream to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique stream identifier (UUID) |
+| `name` | `string \| null` | No | Stream name |
+| `network` | `string \| null` | No | Blockchain network |
+| `dataset` | `string \| null` | No | Dataset type |
+| `region` | `string \| null` | No | Deployment region |
+| `filter_function` | `string \| null` | No | Base64-encoded filter function (if configured) |
+| `start_range` | `number \| null` | No | Starting block number (epoch for validator_activity) |
+| `end_range` | `number \| null` | No | Ending block number, or epoch for validator_activity (null for continuous) |
+| `dataset_batch_size` | `number \| null` | No | Number of blocks per batch (epochs for validator_activity) |
+| `elastic_batch_enabled` | `boolean \| null` | No | Whether elastic batching is enabled |
+| `fix_block_reorgs` | `number \| null` | No | Reorg detection setting (1 = enabled) |
+| `keep_distance_from_tip` | `number \| null` | No | Blocks to stay behind chain tip |
+| `destination` | `string \| null` | No | Destination type (webhook, s3, azure, postgres) |
+| `destination_attributes` | `object \| null` | No | Destination configuration (varies by type) |
+| `status` | `string \| null` | No | Stream status (active or paused) |
+| `sequence` | `number \| null` | No | Last delivered block from the data range (epoch for validator_activity) |
+| `current_hash` | `string \| null` | No | Hash of the current block being processed |
+| `notification_email` | `string \| null` | No | Email for stream termination alerts |
+| `extra_destinations` | `any[] \| null` | No | Additional destinations (if configured) |
+| `created_at` | `string \| null` | No | Stream creation timestamp (ISO 8601) |
+| `updated_at` | `string \| null` | No | Last update timestamp (ISO 8601) |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+  url?: string | null,
+  compression?: string | null,
+  headers?: {
+    Authorization?: string | null
+  } | null,
+  max_retry?: number | null,
+  retry_interval_sec?: number | null,
+  post_timeout_sec?: number | null,
+  mtls?: boolean | null,
+  security_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnabledCount
+
+`streams.getEnabledCount`
+
+Returns how many of the account's Streams are active.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.streams.getEnabledCount({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Total count of enabled (active) streams in your account |
+
+
+
+---
+
+## list
+
+`streams.list`
+
+Lists the account's Streams: name, network, dataset, status, destination and its settings, block range and current position. Destination settings carry the signing token (and any S3, Azure or Postgres credentials), so this read is rated destructive. Pages with limit and offset; external_id finds one stream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.streams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of streams to return. Default: 20 |
+| `offset` | `number` | No | Number of streams to skip before returning results. Default: 0 |
+| `external_id` | `string` | No | Only return the stream with this external_id (exact, case-sensitive match) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of stream objects |
+| `pageInfo` | `object \| null` | No | Pagination information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  network?: string | null,
+  dataset?: string | null,
+  region?: string | null,
+  filter_function?: string | null,
+  start_range?: number | null,
+  end_range?: number | null,
+  dataset_batch_size?: number | null,
+  elastic_batch_enabled?: boolean | null,
+  fix_block_reorgs?: number | null,
+  keep_distance_from_tip?: number | null,
+  destination?: string | null,
+  destination_attributes?: {
+    url?: string | null,
+    compression?: string | null,
+    max_retry?: number | null,
+    retry_interval_sec?: number | null,
+    post_timeout_sec?: number | null,
+    mtls?: boolean | null,
+    security_token?: string | null
+  } | null,
+  status?: string | null,
+  sequence?: number | null,
+  current_hash?: string | null,
+  notification_email?: string | null,
+  extra_destinations?: any[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`streams.pause`
+
+Pauses a Stream; it keeps its settings and position, and activate resumes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.quicknode.api.streams.pause({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier (UUID) of the stream to pause |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | HTTP status code (200 for success) |
+| `msg` | `string \| null` | No | Confirmation message |
+| `data` | `any \| null` | No | No additional data returned |
+
+
+
+---
+
+## testFilter
+
+`streams.testFilter`
+
+Runs a filter function (base64 JavaScript) on one block of a network and dataset and returns its output, without touching any Stream.
+
+**Risk:** `read`
+
+```ts
+await corsair.quicknode.api.streams.testFilter({
+	network: 'ethereum-mainnet',
+	dataset: 'block',
+	filter_function: 'ZnVuY3Rpb24gbWFpbihzdHJlYW0pIHsKICByZXR1cm4gc3RyZWFtLmRhdGE7Cn0K',
+	block: '21000000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network` | `string` | Yes | Blockchain network (see Supported Chains (https://www.quicknode.com/docs/streams/supported-chains)) |
+| `dataset` | `string` | Yes | Dataset type (see Data Sources) |
+| `filter_function` | `string` | Yes | Base64-encoded JavaScript filter function |
+| `block` | `string` | Yes | Block number to test against. For validator_activity on ethereum-mainnet, supply an epoch number as a string, such as 487151. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `any[] \| null` | No | Any console logs output by your filter function |
+| `result` | `any \| null` | No | What the filter function returned for that block (any JSON; null when it returned nothing). |
+
+
+
+---
+
+## update
+
+`streams.update`
+
+Changes a Stream's name, filter, destination and its settings, extra destinations, batch size, reorg handling, distance from the tip or notification email. Webhook destinations are signed with the account's stored webhook secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quicknode.api.streams.update({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier (UUID) of the stream to update |
+| `name` | `string` | No | A new name for your stream |
+| `filter_function` | `string` | No | Base64-encoded JavaScript filter function |
+| `start_range` | `number` | No | Starting block number (epoch for validator_activity) |
+| `end_range` | `number` | No | Ending block number (epoch for validator_activity) |
+| `dataset_batch_size` | `number` | No | Number of blocks to batch per delivery (epochs for validator_activity). Tip Streams on networks with sub-second block times require at least 5, see Batch Size and Elastic Batch (https://www.quicknode.com/docs/streams/rest-api#batch-size-and-elastic-batch) |
+| `status` | `active \| paused` | No | active or paused |
+| `elastic_batch_enabled` | `boolean` | No | Deliver whatever blocks are available at the chain tip without waiting for the batch to fill |
+| `fix_block_reorgs` | `number` | No | 1 to enable reorg detection |
+| `keep_distance_from_tip` | `number` | No | Blocks to stay behind chain tip |
+| `notification_email` | `string` | No | Email for stream termination alerts |
+| `destination` | `webhook \| s3 \| azure \| postgres` | No | Where deliveries go: webhook, s3, azure or postgres. |
+| `destination_attributes` | `object` | No | Settings for the destination. webhook: url, compression (none or gzip), max_retry, retry_interval_sec, post_timeout_sec, optional headers, mtls and ssl_ca_pem; the plugin adds security_token itself (the account's stored webhook secret, which signs every delivery). s3: endpoint, bucket, access_key, secret_key, object_prefix, file_compression_type, file_type (.json), max_retry, retry_interval_sec, use_ssl. azure: storage_account, container, sas_token, blob_prefix, file_compression_type, file_type, max_retry, retry_interval_sec. postgres: host, port, username, password, table_name, sslmode (require or disable), max_retry, retry_interval_sec. |
+| `extra_destinations` | `object[]` | No | More destinations that get the same data, each &#123;destination, destination_attributes&#125; like the main one; webhook destinations are signed with the stored webhook secret too. |
+| `external_id` | `string \| null` | No | Set or change your own identifier for the stream (unique within your account), or send null to remove it. QuickNode answers 409 Conflict if another stream already uses the value. |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="extra_destinations full type">
+
+```text
+{
+  destination: webhook | s3 | azure | postgres,
+  destination_attributes: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique stream identifier (UUID) |
+| `name` | `string \| null` | No | Stream name |
+| `network` | `string \| null` | No | Blockchain network |
+| `dataset` | `string \| null` | No | Dataset type |
+| `region` | `string \| null` | No | Deployment region |
+| `filter_function` | `string \| null` | No | Base64-encoded filter function (if configured) |
+| `start_range` | `number \| null` | No | Starting block number (epoch for validator_activity) |
+| `end_range` | `number \| null` | No | Ending block number, or epoch for validator_activity (null for continuous) |
+| `dataset_batch_size` | `number \| null` | No | Number of blocks per batch (epochs for validator_activity) |
+| `elastic_batch_enabled` | `boolean \| null` | No | Whether elastic batching is enabled |
+| `fix_block_reorgs` | `number \| null` | No | Reorg detection setting (1 = enabled) |
+| `keep_distance_from_tip` | `number \| null` | No | Blocks to stay behind chain tip |
+| `destination` | `string \| null` | No | Destination type (webhook, s3, azure, postgres) |
+| `destination_attributes` | `object \| null` | No | Destination configuration (varies by type) |
+| `status` | `string \| null` | No | Stream status (active or paused) |
+| `sequence` | `number \| null` | No | Last delivered block from the data range (epoch for validator_activity) |
+| `current_hash` | `string \| null` | No | Hash of the current block being processed |
+| `notification_email` | `string \| null` | No | Email for stream termination alerts |
+| `extra_destinations` | `any[] \| null` | No | Additional destinations (if configured) |
+| `created_at` | `string \| null` | No | Stream creation timestamp (ISO 8601) |
+| `updated_at` | `string \| null` | No | Last update timestamp (ISO 8601) |
+
+<AccordionGroup>
+<Accordion title="destination_attributes full type">
+
+```text
+{
+  url?: string | null,
+  compression?: string | null,
+  max_retry?: number | null,
+  retry_interval_sec?: number | null,
+  post_timeout_sec?: number | null,
+  mtls?: boolean | null,
+  security_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

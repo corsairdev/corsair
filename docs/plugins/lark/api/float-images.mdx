@@ -1,0 +1,264 @@
+---
+title: "Lark API: Float Images"
+sidebarTitle: "Float Images"
+description: "Lark API reference for Float Images: 5 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`floatImages.create`
+
+Create Floating Image. note For information about the settings of a floating image, see Floating image guide. This API is used to create a floating image based on the parameters passed in. Float_image_token (obtained after uploading an image to a spreadsheet) and range (only one cell) are required parameters. Float_image_id is optional, and a default ID is generated if this field is not specified. IDs are 10 characters long and composed of numbers (0-9) and upper and lowercase English letters. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.floatImages.create({
+	spreadsheet_token: 'shtcnmBA*****yGehy8',
+	sheet_id: '0b**12',
+	float_image_id: 'ye06SS14ph',
+	float_image_token: 'boxbcbQsaSqIXsxxxxx1HCPJFbh',
+	range: '0b**12!A1:A1',
+	width: 100,
+	height: 100,
+	offset_x: 0,
+	offset_y: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet_token` | `string` | Yes | Spreadsheet token |
+| `sheet_id` | `string` | Yes | Sheet ID |
+| `float_image_id` | `string` | No | Floating image ID |
+| `float_image_token` | `string` | No | Floating image token. This field is required for image creation, but not for updates. The token is obtained when you upload an image to a spreadsheet. |
+| `range` | `string` | No | The position of the cell where the top-left corner of the floating image is located. You can only specify a single cell. |
+| `width` | `number` | No | Floating image width, which is greater than or equal to 20 px |
+| `height` | `number` | No | Floating image height, which is greater than or equal to 20 px |
+| `offset_x` | `number` | No | The horizontal offset of the top-left corner of a floating image from the top-left corner of the cell where it is located, which must be greater than or equal to 0 and less than the height of the cell. |
+| `offset_y` | `number` | No | The vertical offset of the top-left corner of a floating image from the top-left corner of the cell where it is located, which must be greater than or equal to 0 and less than the height of the cell. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `float_image` | `object \| null` | No | Return value of a floating image |
+
+<AccordionGroup>
+<Accordion title="float_image full type">
+
+```text
+{
+  float_image_id?: string | null,
+  float_image_token?: string | null,
+  range?: string | null,
+  width?: number | null,
+  height?: number | null,
+  offset_x?: number | null,
+  offset_y?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`floatImages.delete`
+
+Delete Floating Image. This API is used to delete the floating image with the specified float_image_id. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.floatImages.delete({ spreadsheet_token: 'shtcnmBA*****yGehy8', sheet_id: '0b**12', float_image_id: 'ye06SS14ph' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet_token` | `string` | Yes | Spreadsheet token |
+| `sheet_id` | `string` | Yes | Sheet ID |
+| `float_image_id` | `string` | Yes | Floating image ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`floatImages.get`
+
+Obtain Floating Image. note For information about floating images, see Floating image guide This API is used to obtain floating image information based on a float_image_id. Scopes (any one): `drive:drive`, `drive:drive:readonly`, `sheets:spreadsheet`, `sheets:spreadsheet:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.floatImages.get({ spreadsheet_token: 'shtcnmBA*****yGehy8', sheet_id: '0b**12', float_image_id: 'ye06SS14ph' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet_token` | `string` | Yes | Spreadsheet token |
+| `sheet_id` | `string` | Yes | Sheet ID |
+| `float_image_id` | `string` | Yes | Floating image ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `float_image` | `object \| null` | No | Floating image information |
+
+<AccordionGroup>
+<Accordion title="float_image full type">
+
+```text
+{
+  float_image_id?: string | null,
+  float_image_token?: string | null,
+  range?: string | null,
+  width?: number | null,
+  height?: number | null,
+  offset_x?: number | null,
+  offset_y?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`floatImages.query`
+
+Query Floating Image. note For information about floating images, see Floating image guide This API returns information on all floating images in a sheet. Scopes (any one): `drive:drive`, `drive:drive:readonly`, `sheets:spreadsheet`, `sheets:spreadsheet:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.floatImages.query({ spreadsheet_token: 'shtcnmBA*****yGehy8', sheet_id: '0b**12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet_token` | `string` | Yes | Spreadsheet token |
+| `sheet_id` | `string` | Yes | Sheet ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Information on all floating images in the sheet |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  float_image_id?: string | null,
+  float_image_token?: string | null,
+  range?: string | null,
+  width?: number | null,
+  height?: number | null,
+  offset_x?: number | null,
+  offset_y?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`floatImages.update`
+
+Update Floating Image. note For information about how to update a floating image, see Floating image guide. This API is used to update the position and size parameters of an existing floating image, including range, width, height, offset_x, and offset_y. This operation cannot update float_image_id or float_image_token. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.floatImages.update({
+	spreadsheet_token: 'shtcnmBA*****yGehy8',
+	sheet_id: '0b**12',
+	float_image_id: 'ye06SS14ph',
+	float_image_token: 'boxbcbQsaSqIXsxxxxx1HCPJFbh',
+	range: '0b**12!A1:A1',
+	width: 100,
+	height: 100,
+	offset_x: 0,
+	offset_y: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet_token` | `string` | Yes | Spreadsheet token |
+| `sheet_id` | `string` | Yes | Sheet ID |
+| `float_image_id` | `string` | Yes | Floating image ID |
+| `float_image_token` | `string` | No | Floating image token. This field is required for image creation, but not for updates. The token is obtained when you upload an image to a spreadsheet. |
+| `range` | `string` | No | The position of the cell where the top-left corner of the floating image is located. You can only specify a single cell. |
+| `width` | `number` | No | Floating image width, which is greater than or equal to 20 px |
+| `height` | `number` | No | Floating image height, which is greater than or equal to 20 px |
+| `offset_x` | `number` | No | The horizontal offset of the top-left corner of a floating image from the top-left corner of the cell where it is located, which must be greater than or equal to 0 and less than the height of the cell. |
+| `offset_y` | `number` | No | The vertical offset of the top-left corner of a floating image from the top-left corner of the cell where it is located, which must be greater than or equal to 0 and less than the height of the cell. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `float_image` | `object \| null` | No | Floating image information |
+
+<AccordionGroup>
+<Accordion title="float_image full type">
+
+```text
+{
+  float_image_id?: string | null,
+  float_image_token?: string | null,
+  range?: string | null,
+  width?: number | null,
+  height?: number | null,
+  offset_x?: number | null,
+  offset_y?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

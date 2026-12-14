@@ -1,0 +1,217 @@
+---
+title: "Mollie API: Organizations"
+sidebarTitle: "Organizations"
+description: "Mollie API reference for Organizations: 3 `mollie.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mollie API reference](/plugins/mollie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organizations.get`
+
+Retrieve a single organization by its ID. You can normally only retrieve the currently authenticated organization with this endpoint. This is primarily useful for OAuth apps. See also Get current organization. If you have a *partner account*', you can retrieve organization details of connected organizations. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.organizations.get({ organizationId: 'org_12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | Provide the ID of the related organization. |
+| `testmode` | `boolean` | No | You can enable test mode by setting the `testmode` query parameter to `true`. Test entities cannot be retrieved when the endpoint is set to live mode, and vice versa. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains an organization object. Will always contain the string `organization` for this resource type. |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the organization. |
+| `email` | `string \| null` | No | The email address associated with the organization. If the domain contains non-ASCII characters, encode it as Punycode per [RFC 3492](https://www.rfc-editor.org/rfc/rfc3492). |
+| `locale` | `string \| null \| null` | No | The preferred locale of the merchant, as set in their Mollie dashboard. |
+| `address` | `object \| null` | No | The address of the organization. |
+| `registrationNumber` | `string \| null \| null` | No | The registration number of the organization at their local chamber of commerce. |
+| `vatNumber` | `string \| null \| null` | No | The VAT number of the organization, if based in the European Union or in The United Kingdom. VAT numbers are verified against the international registry *VIES*. The field is not present for merchants residing in other countries. |
+| `vatRegulation` | `string \| null \| null` | No | Mollie applies Dutch VAT for merchants based in The Netherlands, British VAT for merchants based in The United Kingdom, and shifted VAT for merchants in the European Union. The field is not present for merchants residing in other countries. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  streetAndNumber?: string | null,
+  postalCode?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  dashboard?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrent
+
+`organizations.getCurrent`
+
+Retrieve the currently authenticated organization. A convenient alias of the Get organization endpoint. For a complete reference of the organization object, refer to the Get organization endpoint documentation. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.organizations.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains an organization object. Will always contain the string `organization` for this resource type. |
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The name of the organization. |
+| `email` | `string \| null` | No | The email address associated with the organization. If the domain contains non-ASCII characters, encode it as Punycode per [RFC 3492](https://www.rfc-editor.org/rfc/rfc3492). |
+| `locale` | `string \| null \| null` | No | The preferred locale of the merchant, as set in their Mollie dashboard. |
+| `address` | `object \| null` | No | The address of the organization. |
+| `registrationNumber` | `string \| null \| null` | No | The registration number of the organization at their local chamber of commerce. |
+| `vatNumber` | `string \| null \| null` | No | The VAT number of the organization, if based in the European Union or in The United Kingdom. VAT numbers are verified against the international registry *VIES*. The field is not present for merchants residing in other countries. |
+| `vatRegulation` | `string \| null \| null` | No | Mollie applies Dutch VAT for merchants based in The Netherlands, British VAT for merchants based in The United Kingdom, and shifted VAT for merchants in the European Union. The field is not present for merchants residing in other countries. |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  streetAndNumber?: string | null,
+  postalCode?: string | null,
+  city?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  dashboard?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPartnerStatus
+
+`organizations.getPartnerStatus`
+
+Retrieve partnership details about the currently authenticated organization. Only relevant for so-called *partner accounts*. Needs an organization access token (`access_...`); an API key is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.mollie.api.organizations.getPartnerStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| null` | No | Indicates the response contains a partner status object. Will always contain the string `partner` for this endpoint. |
+| `partnerType` | `string \| null \| null` | No | Indicates the type of partner. Will be `null` if the currently authenticated organization is not enrolled as a partner. |
+| `isCommissionPartner` | `boolean \| null` | No | Whether the current organization is receiving commissions. |
+| `userAgentTokens` | `object[] \| null` | No | Array of User-Agent token objects. Present if the organization is a partner of type `useragent`, or if they were in the past. |
+| `partnerContractSignedAt` | `string \| null \| null` | No | The date the partner contract was signed, in ISO 8601 format. Omitted if no contract has been signed (yet). |
+| `partnerContractUpdateAvailable` | `boolean \| null` | No | Whether an update to the partner contract is available and requiring the organization's agreement. |
+| `partnerContractExpiresAt` | `string \| null` | No | The expiration date of the signed partner contract, in ISO 8601 format. Omitted if contract has no expiration date (yet). |
+| `_links` | `object \| null` | No | An object with several relevant URLs. Every URL object will contain an `href` and a `type` field. |
+
+<AccordionGroup>
+<Accordion title="userAgentTokens full type">
+
+```text
+{
+  token?: string | null,
+  startsAt?: string | null,
+  endsAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  signuplink?: {
+    href?: string | null,
+    type?: string | null
+  } | null,
+  documentation?: {
+    href?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

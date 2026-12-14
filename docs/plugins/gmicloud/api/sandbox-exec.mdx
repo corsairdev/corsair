@@ -1,0 +1,180 @@
+---
+title: "GMI Cloud API: Sandbox Exec"
+sidebarTitle: "Sandbox Exec"
+description: "GMI Cloud API reference for Sandbox Exec: 3 `gmicloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GMI Cloud API reference](/plugins/gmicloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`sandboxExec.cancel`
+
+Cancel a running sandbox command
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.sandboxExec.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_key` | `string` | Yes | sandbox_key returned by sandboxes.create or sandboxes.connect |
+| `domain` | `string` | Yes | domain returned by sandboxes.create or sandboxes.connect |
+| `access_token` | `string` | Yes | sandbox_access_token returned by sandboxes.create or sandboxes.connect |
+| `execution_id` | `string` | Yes | Public execution identifier returned by the create operation. |
+| `request_id` | `string` | No | Optional request correlation identifier echoed in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  request_id?: string,
+  execution_id: string,
+  sandbox_id: string,
+  status: pending | running | canceling | succeeded | failed | canceled,
+  exit_code: number | null,
+  stdout: string | null,
+  stderr: string | null,
+  stdout_truncated: boolean | null,
+  stderr_truncated: boolean | null,
+  started_at: string | null,
+  completed_at: string | null
+} | {
+  request_id?: string,
+  execution_id: string,
+  sandbox_id: string,
+  status: pending | running | canceling | succeeded | failed | canceled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`sandboxExec.get`
+
+Get the status, exit code, and output of a sandbox command
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.sandboxExec.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_key` | `string` | Yes | sandbox_key returned by sandboxes.create or sandboxes.connect |
+| `domain` | `string` | Yes | domain returned by sandboxes.create or sandboxes.connect |
+| `access_token` | `string` | Yes | sandbox_access_token returned by sandboxes.create or sandboxes.connect |
+| `execution_id` | `string` | Yes | Public execution identifier returned by the create operation. |
+| `request_id` | `string` | No | Optional request correlation identifier echoed in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | Echo of X-Request-ID when supplied. |
+| `execution_id` | `string` | Yes | — |
+| `sandbox_id` | `string` | Yes | Echo of the data-plane addressing key (i.e. |
+| `status` | `pending \| running \| canceling \| succeeded \| failed \| canceled` | Yes | — |
+| `exit_code` | `number \| null` | Yes | Process exit code; null while non-terminal or when canceled. |
+| `stdout` | `string \| null` | Yes | Captured standard output, or null while not yet available. |
+| `stderr` | `string \| null` | Yes | Captured standard error, or null while not yet available. |
+| `stdout_truncated` | `boolean \| null` | Yes | — |
+| `stderr_truncated` | `boolean \| null` | Yes | — |
+| `started_at` | `string \| null` | Yes | — |
+| `completed_at` | `string \| null` | Yes | — |
+
+
+
+---
+
+## run
+
+`sandboxExec.run`
+
+Run a shell command inside a sandbox; with wait it returns the result, otherwise poll sandboxExec.get
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.sandboxExec.run({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandbox_key` | `string` | Yes | sandbox_key returned by sandboxes.create or sandboxes.connect |
+| `domain` | `string` | Yes | domain returned by sandboxes.create or sandboxes.connect |
+| `access_token` | `string` | Yes | sandbox_access_token returned by sandboxes.create or sandboxes.connect |
+| `request_id` | `string` | No | Optional request correlation identifier echoed in the response. |
+| `wait` | `boolean` | No | Wait for a terminal result before responding. |
+| `wait_timeout_seconds` | `number` | No | Maximum time to wait when 'wait=true', in seconds. |
+| `action` | `exec` | No | Defaults to "exec". |
+| `parameters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  command: string,
+  envs?: Record<string, string>,
+  cwd?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  request_id?: string,
+  execution_id: string,
+  sandbox_id: string,
+  status: pending | running | canceling | succeeded | failed | canceled,
+  exit_code: number | null,
+  stdout: string | null,
+  stderr: string | null,
+  stdout_truncated: boolean | null,
+  stderr_truncated: boolean | null,
+  started_at: string | null,
+  completed_at: string | null
+} | {
+  request_id?: string,
+  execution_id: string,
+  sandbox_id: string,
+  status: pending | running | canceling | succeeded | failed | canceled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

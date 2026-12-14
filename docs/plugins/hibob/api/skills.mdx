@@ -1,0 +1,301 @@
+---
+title: "HiBob API: Skills"
+sidebarTitle: "Skills"
+description: "HiBob API reference for Skills: 4 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`skills.archive`
+
+Bulk-archive (soft-delete) API-origin skills. Always a bulk operation: send an `items` array (1–100 items). Each item is resolved by its `/skill/source` + `/skill/externalId` locator. Archiving applies only to skills created via this public API; a locator that points to a non-API-origin skill is reported as not found. Per-item results are returned in `results`; the request returns **200** even when some items fail. **Rate limit:** 10 requests/min per tenant. **OAuth scope (app-user):** `job_catalog.skills:write`. **IAM permission:** `Job catalog / Skills / Manage` (company-scoped).
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.skills.archive({
+	items: [{ '/skill/source': 'LinkedIn', '/skill/externalId': 'skill-172' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Skills to archive (1–100 items). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  /skill/source: string,
+  /skill/externalId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Per-item outcomes, in request order. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index?: number | null,
+  status?: string | null,
+  httpStatus?: number | null,
+  resource?: {
+    /skill/id?: number | null | null,
+    /skill/status?: string | null | null
+  } | null | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`skills.create`
+
+Bulk-create API-origin skills. Always a bulk operation: send an `items` array (1–100 items). Each item is validated independently and reported per-item in `results`; the request returns **200** even when some items fail. Required fields per item: `/skill/name`, `/skill/source`, `/skill/externalId`. The `/skill/source` + `/skill/externalId` pair must be unique per company, and `/skill/name` must be unique per company (both within the request and against existing skills). Unknown proficiency level IDs, duplicate locators, duplicate skill names, and invalid status values are reported as per-item failures. **Rate limit:** 10 requests/min per tenant. **OAuth scope (app-user):** `job_catalog.skills:write`. **IAM permission:** `Job catalog / Skills / Manage` (company-scoped).
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.skills.create({
+	items: [{ '/skill/name': 'Data analysis', '/skill/source': 'LinkedIn', '/skill/externalId': 'skill-172' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Skills to create (1–100 items). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  /skill/name: string,
+  /skill/source: string,
+  /skill/externalId: string,
+  /skill/description?: string | null,
+  /skill/categoryName?: string | null,
+  /skill/status?: draft | active | inactive | null,
+  /skill/proficiencyLevels?: {
+    proficiencyLevelId: number,
+    description?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Per-item outcomes, in request order. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index?: number | null,
+  status?: string | null,
+  httpStatus?: number | null,
+  resource?: {
+    /skill/id?: number | null | null,
+    /skill/source?: string | null | null,
+    /skill/externalId?: string | null | null
+  } | null | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`skills.search`
+
+Search API-origin skills using field projection, filters, and cursor pagination. Search always returns only API-origin skills (those with a `/skill/source` and `/skill/externalId`). Use it to verify sync outcomes and reconcile an external framework against Bob. **Filters:** optional. Only the `equals` operator is supported, on the fields listed in `SkillFilterFieldId`. Requesting an unsupported field or operator returns **400 Bad Request**. **Pagination:** cursor-based. Pass `limit` (1–200, default 50) and the `response_metadata.next_cursor` from the previous page as `cursor`. The last page returns `next_cursor: null`. **Rate limit:** 60 requests/min per tenant. **OAuth scope (app-user):** `job_catalog.skills:read`. **IAM permission:** `Job catalog / Skills / View` or `Manage` (company-scoped).
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.skills.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(/skill/id \| /skill/name \| /skill/description \| /skill/status \| /skill/categoryName \| /skill/source \| /skill/externalId \| /skill/proficiencyLevels \| /skill/createdAt)[] \| null` | No | Field IDs to include in each result item (see `SkillFieldId`). When omitted or empty, a default field set is returned. |
+| `filters` | `object[] \| null` | No | Filters to apply. Empty or omitted returns all API-origin skills. At most 10 filters; only the `equals` operator is supported. |
+| `limit` | `number \| null` | No | Maximum number of results per page. Allowed range 1–200; defaults to 50. |
+| `cursor` | `string \| null` | No | Opaque cursor from a previous response's `response_metadata.next_cursor`. Omit on the first request. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: /skill/id | /skill/name | /skill/categoryName | /skill/status | /skill/source | /skill/externalId,
+  operator: string,
+  values: string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Page of matching skills. Each item is keyed by field ID; only requested fields are populated. Empty when there are no matches. |
+| `response_metadata` | `object \| null` | No | Pagination metadata returned alongside a page of results. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  /skill/id?: number | null | null,
+  /skill/name?: string | null | null,
+  /skill/description?: string | null | null,
+  /skill/status?: string | null | null,
+  /skill/categoryName?: string | null | null,
+  /skill/source?: string | null | null,
+  /skill/externalId?: string | null | null,
+  /skill/proficiencyLevels?: {
+    proficiencyLevelId?: number | null,
+    description?: string | null | null
+  }[] | null | null,
+  /skill/createdAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`skills.update`
+
+Bulk-update API-origin skills. Always a bulk operation: send an `items` array (1–100 items). Each item is resolved by its `/skill/source` + `/skill/externalId` locator and must include at least one writable field. Updates apply only to skills created via this public API; a locator that points to a non-API-origin skill is reported as not found. `/skill/proficiencyLevels` is a full replacement when supplied. Per-item results are returned in `results`; the request returns **200** even when some items fail. **Rate limit:** 10 requests/min per tenant. **OAuth scope (app-user):** `job_catalog.skills:write`. **IAM permission:** `Job catalog / Skills / Manage` (company-scoped).
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.skills.update({
+	items: [{ '/skill/source': 'LinkedIn', '/skill/externalId': 'skill-172' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Skills to update (1–100 items). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  /skill/source: string,
+  /skill/externalId: string,
+  /skill/name?: string | null,
+  /skill/description?: string | null,
+  /skill/categoryName?: string | null,
+  /skill/status?: draft | active | inactive | null,
+  /skill/proficiencyLevels?: {
+    proficiencyLevelId: number,
+    description?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Per-item outcomes, in request order. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index?: number | null,
+  status?: string | null,
+  httpStatus?: number | null,
+  resource?: {
+    /skill/id?: number | null | null,
+    /skill/source?: string | null | null,
+    /skill/externalId?: string | null | null
+  } | null | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

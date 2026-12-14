@@ -1,0 +1,757 @@
+---
+title: "Baserow API: User"
+sidebarTitle: "User"
+description: "Baserow API reference for User: 18 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeEmail
+
+`user.changeEmail`
+
+Changes the email address of a user if the confirmation token is valid. The send_change_email_confirmation endpoint sends an email to the new address containing the token. That token can be used to change the email address here. Public: no sign-in.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.user.changeEmail({ token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | The confirmation token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## changePassword
+
+`user.changePassword`
+
+Changes the password of an authenticated user, but only if the old password matches.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.user.changePassword({ new_password: 'example', old_password: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `old_password` | `string` | Yes | — |
+| `new_password` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## getDashboard
+
+`user.getDashboard`
+
+Lists all the relevant user information that for example could be shown on a dashboard. It will contain all the pending workspace invitations for that user.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.user.getDashboard({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_invitations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace_invitations full type">
+
+```text
+{
+  id?: number | null,
+  invited_by?: any | null,
+  workspace?: any | null,
+  workspace_id?: number | null,
+  email?: string | null,
+  created_on?: string | null,
+  email_exists?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redo
+
+`user.redo`
+
+Redoes the latest redoable action performed by the user making the request. a ClientSessionId header must be provided and only actions which were performed the same user with the same ClientSessionId value set on the api request that performed the action will be redone.Additionally the….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.user.redo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | The particular client session to redo actions for. The actions must have been performed with this same header set with the same value for them to be redoable by this endpoint. |
+| `scopes` | `object` | No | A JSON object with keys and values representing the various action scopes to include when undoing or redoing. Every action in Baserow will be associated with a action scope, when undoing/redoing only actions which match any of the provided scope key:value pairs will included when this endpoint picks the next action to undo/redo. If no scopes are provided then all actions performed in the client session will be included when undoing/redoing. |
+
+<AccordionGroup>
+<Accordion title="scopes full type">
+
+```text
+{
+  root?: boolean | null,
+  workspace?: number | null,
+  all_workspaces?: boolean | null,
+  application?: number | null,
+  table?: number | null,
+  view?: number | null,
+  page?: number | null,
+  shared_page?: number | null,
+  workflow?: number | null,
+  teams_in_workspace?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[] \| null` | No | — |
+| `result_code` | `string \| null` | No | Indicates the result of the undo/redo operation. Will be 'SUCCESS' on success, 'NOTHING_TO_DO' when there is no action to undo/redo and 'SKIPPED_DUE_TO_ERROR' when the undo/redo failed due to a conflict or error and was skipped over. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  action_type?: string | null | null,
+  action_scope?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetPassword
+
+`user.resetPassword`
+
+Changes the password of a user if the reset token is valid. The send_password_reset_email endpoint sends an email to the user containing the token. That token can be used to change the password here without providing the old password. Public: no sign-in.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.user.resetPassword({ password: 'example-password', token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `password` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## scheduleAccountDeletion
+
+`user.scheduleAccountDeletion`
+
+Schedules the account deletion of the authenticated user. The user will be permanently deleted after the grace delay defined by the instance administrator. Deletes the signed-in Baserow account after the grace period.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.user.scheduleAccountDeletion({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendChangeEmailConfirmation
+
+`user.sendChangeEmailConfirmation`
+
+Sends an email to the new email address containing a confirmation link. The user must provide their current password to initiate this request. The link is going to be valid for 12 hours.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baserow.api.user.sendChangeEmailConfirmation({ new_email: 'ada@example.com', password: 'example-password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_email` | `string` | Yes | The new email address to change to. |
+| `password` | `string` | Yes | The current password of the user for verification. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendPasswordResetEmail
+
+`user.sendPasswordResetEmail`
+
+Sends an email containing the password reset link to the email address of the user. This will only be done if a user is found with the given email address. The endpoint will not fail if the email address is not found. The link is going to the valid for 2 hours. Public: no sign-in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baserow.api.user.sendPasswordResetEmail({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address of the user that has requested a password reset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendVerifyEmail
+
+`user.sendVerifyEmail`
+
+Sends an email to the user with an email verification link if the user's email is not verified yet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baserow.api.user.sendVerifyEmail({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## signUp
+
+`user.signUp`
+
+Creates a new user based on the provided values. If desired an authentication JWT can be generated right away. After creating an account the initial workspace containing a database is created. Public: no sign-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.user.signUp({ email: 'ada@example.com', name: 'example', password: 'example-password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `email` | `string` | Yes | The email address is also going to be the username. |
+| `password` | `string` | Yes | — |
+| `language` | `string` | No | An ISO 639 language code (with optional variant) selected by the user. Ex: en-GB. |
+| `authenticate` | `boolean` | No | Indicates whether an authentication JWT should be generated and be included in the response. |
+| `workspace_invitation_token` | `string` | No | If provided and valid, the user accepts the workspace invitation and will have access to the workspace after signing up. |
+| `workspace_invitation_link_slug` | `string` | No | If provided and valid, the user joins the workspace of the invitation link after signing up. Can't be combined with `workspace_invitation_token`. |
+| `workspace_invitation_link_token` | `string` | No | The access token of a password protected invitation link, handed out by its auth endpoint. Required with `workspace_invitation_link_slug` when the link has a password. |
+| `template_id` | `number` | No | The id of the template that must be installed after creating the account. This only works if the `workspace_invitation_token` and `workspace_invitation_link_slug` params are not provided. |
+| `captcha_token` | `string` | No | The captcha response token, required when captcha is enabled. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    first_name?: string | null,
+    username?: string | null,
+    language?: string | null,
+    preferences?: {
+      all_workspaces_sort_by?: string | null,
+      all_workspaces_view_mode?: string | null,
+      recently_viewed_view_mode?: string | null,
+      workspace_recently_viewed_view_mode?: string | null
+    } | null
+  } | null,
+  token?: string | null,
+  access_token?: string | null,
+  refresh_token?: string | null
+} | {
+  two_factor_auth?: string | null,
+  token?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tokenAuth
+
+`user.tokenAuth`
+
+Authenticates an existing user based on their email and their password. If successful, an access token and a refresh token will be returned. If the account is protected with two-factor authentication, temporary token is returned to finish the verification. Public: no sign-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.user.tokenAuth({ password: 'example-password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `username` | `string` | No | Deprecated. Use `email` instead. |
+| `password` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    first_name?: string | null,
+    username?: string | null,
+    language?: string | null,
+    preferences?: {
+      all_workspaces_sort_by?: string | null,
+      all_workspaces_view_mode?: string | null,
+      recently_viewed_view_mode?: string | null,
+      workspace_recently_viewed_view_mode?: string | null
+    } | null
+  } | null,
+  token?: string | null,
+  access_token?: string | null,
+  refresh_token?: string | null
+} | {
+  two_factor_auth?: string | null,
+  token?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tokenBlacklist
+
+`user.tokenBlacklist`
+
+Blacklists the provided token. This can be used the sign the user off. Public: no sign-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.user.tokenBlacklist({ refresh: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refresh` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## tokenRefresh
+
+`user.tokenRefresh`
+
+Generate a new access_token that can be used to continue operating on Baserow starting from a valid refresh token. Unless refresh token rotation is disabled, the response also contains a new refresh_token that must be used for the next refresh. The provided refresh token stops working after 30…. Public: no sign-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.user.tokenRefresh({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refresh_token` | `string` | No | — |
+| `token` | `string` | No | Deprecated. Use `refresh_token` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | An object containing information related to the user. |
+| `token` | `string \| null` | No | Deprecated. Use the `access_token` instead. |
+| `access_token` | `string \| null` | No | 'access_token' can be used to authorize for other endpoints that require authorization. This token will be valid for 10 minutes. |
+| `refresh_token` | `string \| null` | No | 'refresh_token' can be used to get a new valid 'access_token'. This token will be valid for 168 hours. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  first_name?: string | null,
+  username?: string | null,
+  language?: string | null,
+  preferences?: {
+    all_workspaces_sort_by?: string | null,
+    all_workspaces_view_mode?: string | null,
+    recently_viewed_view_mode?: string | null,
+    workspace_recently_viewed_view_mode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokenVerify
+
+`user.tokenVerify`
+
+Verifies if the refresh token is valid and can be used to generate a new access_token. Public: no sign-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.user.tokenVerify({ refresh_token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | No | Deprecated. Use `refresh_token` instead. |
+| `refresh_token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | An object containing information related to the user. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  first_name?: string | null,
+  username?: string | null,
+  language?: string | null,
+  preferences?: {
+    all_workspaces_sort_by?: string | null,
+    all_workspaces_view_mode?: string | null,
+    recently_viewed_view_mode?: string | null,
+    workspace_recently_viewed_view_mode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undo
+
+`user.undo`
+
+undoes the latest undoable action performed by the user making the request. a ClientSessionId header must be provided and only actions which were performed the same user with the same ClientSessionId value set on the api request that performed the action will be undone.Additionally the….
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.user.undo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | The particular client session to undo actions for. The actions must have been performed with this same header set with the same value for them to be undoable by this endpoint. |
+| `scopes` | `object` | No | A JSON object with keys and values representing the various action scopes to include when undoing or redoing. Every action in Baserow will be associated with a action scope, when undoing/redoing only actions which match any of the provided scope key:value pairs will included when this endpoint picks the next action to undo/redo. If no scopes are provided then all actions performed in the client session will be included when undoing/redoing. |
+
+<AccordionGroup>
+<Accordion title="scopes full type">
+
+```text
+{
+  root?: boolean | null,
+  workspace?: number | null,
+  all_workspaces?: boolean | null,
+  application?: number | null,
+  table?: number | null,
+  view?: number | null,
+  page?: number | null,
+  shared_page?: number | null,
+  workflow?: number | null,
+  teams_in_workspace?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[] \| null` | No | — |
+| `result_code` | `string \| null` | No | Indicates the result of the undo/redo operation. Will be 'SUCCESS' on success, 'NOTHING_TO_DO' when there is no action to undo/redo and 'SKIPPED_DUE_TO_ERROR' when the undo/redo failed due to a conflict or error and was skipped over. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  action_type?: string | null | null,
+  action_scope?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAccount
+
+`user.updateAccount`
+
+Updates the account information of the authenticated user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.user.updateAccount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | No | — |
+| `language` | `string` | No | An ISO 639 language code (with optional variant) selected by the user. Ex: en-GB. |
+| `email_notification_frequency` | `instant \| daily \| weekly \| never` | No | The maximum frequency at which the user wants to receive email notifications. * `instant` - instant * `daily` - daily * `weekly` - weekly * `never` - never |
+| `completed_onboarding` | `boolean` | No | Indicates whether the user has completed the onboarding. |
+| `completed_guided_tours` | `string[]` | No | Indicates which guided tour types have been completed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string \| null` | No | — |
+| `language` | `string \| null` | No | An ISO 639 language code (with optional variant) selected by the user. Ex: en-GB. |
+| `email_notification_frequency` | `string \| null` | No | The maximum frequency at which the user wants to receive email notifications. * `instant` - instant * `daily` - daily * `weekly` - weekly * `never` - never |
+| `completed_onboarding` | `boolean \| null` | No | Indicates whether the user has completed the onboarding. |
+| `completed_guided_tours` | `string[] \| null` | No | Indicates which guided tour types have been completed. |
+
+
+
+---
+
+## updatePreferences
+
+`user.updatePreferences`
+
+Changes one or more preferences of the authenticated user, such as the default sort order of a listing page. Preferences that are not provided keep their value. Responds with all preferences.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.user.updatePreferences({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `all_workspaces_sort_by` | `created \| last_viewed \| name_asc \| name_desc` | No | * `created` - created * `last_viewed` - last_viewed * `name_asc` - name_asc * `name_desc` - name_desc |
+| `all_workspaces_view_mode` | `expanded \| compact` | No | * `expanded` - expanded * `compact` - compact |
+| `recently_viewed_view_mode` | `table \| cards` | No | * `table` - table * `cards` - cards |
+| `workspace_recently_viewed_view_mode` | `table \| cards` | No | * `table` - table * `cards` - cards |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `all_workspaces_sort_by` | `string \| null` | No | * `created` - created * `last_viewed` - last_viewed * `name_asc` - name_asc * `name_desc` - name_desc |
+| `all_workspaces_view_mode` | `string \| null` | No | * `expanded` - expanded * `compact` - compact |
+| `recently_viewed_view_mode` | `string \| null` | No | * `table` - table * `cards` - cards |
+| `workspace_recently_viewed_view_mode` | `string \| null` | No | * `table` - table * `cards` - cards |
+
+
+
+---
+
+## verifyEmail
+
+`user.verifyEmail`
+
+Passing the correct verification token will confirm that the user's email address belongs to the user. This endpoint also optionally returns user information, access token and the refresh token for automatically signing user in the system if the request is performed by unauthenticated user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.user.verifyEmail({ token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  user?: {
+    first_name?: string | null,
+    username?: string | null,
+    language?: string | null,
+    preferences?: {
+      all_workspaces_sort_by?: string | null,
+      all_workspaces_view_mode?: string | null,
+      recently_viewed_view_mode?: string | null,
+      workspace_recently_viewed_view_mode?: string | null
+    } | null
+  } | null,
+  token?: string | null,
+  access_token?: string | null,
+  refresh_token?: string | null
+} | {
+  two_factor_auth?: string | null,
+  token?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,91 @@
+---
+title: "Google Merchant Center API: Loyalty Customers"
+sidebarTitle: "Loyalty Customers"
+description: "Google Merchant Center API reference for Loyalty Customers: 1 `googlemerchantcenter.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Google Merchant Center API reference](/plugins/googlemerchantcenter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## manage
+
+`loyaltyCustomers.manage`
+
+Manages (inserts, updates, or removes) a customer's loyalty tier information. This method serves as a single interface for all changes to a customer's loyalty status. The specific action (insert, update, or remove) is determined by the current state of the merchant-to-customer association and the `loyalty_tier` value provided in the request. For more information on how to use this method, see [Overview of the loyalty customer match service](https://developers.google.com/merchant/api/guides/loyalty/customer-match-service). **Operation Logic:** * **Upsert (Insert/Update):** Providing any valid tier other than `NON_MEMBER` will associate the customer with that tier. If an association already exists, it will be updated; otherwise, a new one will be created. * **Removal:** Setting `loyalty_tier` to `NON_MEMBER` will remove any existing loyalty association for the customer. **Privacy Note:** To protect user privacy, this method consistently returns a `200 OK` status with a default `LoyaltyCustomer` response if the customer's identifier cannot be matched to a Google account or if the user has not opted into loyalty personalization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlemerchantcenter.api.loyaltyCustomers.manage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  loyaltyCustomer: {
+    userIdentifier: {
+      emailAddress?: string,
+      address?: {
+        familyName?: string,
+        city?: string,
+        regionCode?: string,
+        state?: string,
+        givenName?: string,
+        postalCode?: string
+      },
+      phoneNumber?: string
+    },
+    loyaltyTier: LOYALTY_TIER_UNSPECIFIED | TIER1 | TIER2 | TIER3 | TIER4 | TIER5 | TIER6 | TIER7 | NON_MEMBER,
+    pointBalance?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loyaltyCustomer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="loyaltyCustomer full type">
+
+```text
+{
+  userIdentifier?: {
+    emailAddress?: string | null,
+    address?: {
+      familyName?: string | null,
+      city?: string | null,
+      regionCode?: string | null,
+      state?: string | null,
+      givenName?: string | null,
+      postalCode?: string | null
+    } | null,
+    phoneNumber?: string | null
+  } | null,
+  loyaltyTier?: string | null,
+  pointBalance?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

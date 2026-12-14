@@ -1,6 +1,7 @@
 import type { CorsairDatabase } from '../../db/kysely/database';
 import type { HubConfig } from '../../hub';
 import type { ManagedPricingFailedWhen } from '../../hub/contracts/managed-pricing-api';
+import { noteManagedCharge } from '../../hub/managed-charges';
 import type { ManagedPricingCall } from '../../hub/managed-pricing-auth';
 import {
 	answeredFailed,
@@ -24,6 +25,7 @@ import { throwAuthMissingEndpointError } from '../auth/auth-missing-message';
 import { AuthMissingError } from '../auth/errors/auth-missing';
 import { CorsairKekMissingError } from '../auth/errors/kek-missing';
 import { ReconnectRequiredError } from '../auth/errors/reconnect-required';
+import { withCallAccounts } from '../call-accounts';
 import type { EndpointManualConfig } from '../config/manual-connect';
 import { recordConnectRequestBestEffort } from '../connect-request/store';
 import type { CorsairErrorHandler } from '../errors';
@@ -177,7 +179,7 @@ export function bindEndpointsRecursively({
 
 			const operationPath = [...currentPath, key].join('.');
 
-			const boundFn = async (args: unknown = {}) => {
+			const runCall = async (args: unknown = {}) => {
 				const endpointMetaEntry = endpointMeta?.[operationPath];
 
 				// Who the call is for, looked up only when some mode is set per account.
@@ -607,6 +609,16 @@ export function bindEndpointsRecursively({
 						}
 						key = resolved.apiKey;
 						meteredCall = resolved.call;
+						// Charged now: Corsair Cloud's runtime keeps the key, so a call its
+						// script's time limit cuts off can be given back exactly. A job's
+						// status read and a call scoped to a job take no charge of their own
+						// (the job's start holds it), so there is none to tell of.
+						if (
+							managedJob?.role !== 'status' &&
+							managedJob?.role !== 'scoped'
+						) {
+							noteManagedCharge(resolved.call);
+						}
 						usagePath = resolved.usagePath;
 						failedWhen = resolved.failedWhen;
 					} else if (keyBuilder) {
@@ -756,6 +768,12 @@ export function bindEndpointsRecursively({
 				}
 				return res;
 			};
+			// One call, one account: its key and its stored data resolve together.
+			// Only a call that changes something may go to a default account.
+			const useDefault =
+				(endpointMeta?.[operationPath]?.riskLevel ?? 'write') !== 'read';
+			const boundFn = (args: unknown = {}) =>
+				withCallAccounts(() => runCall(args), { useDefault });
 
 			tree[key] = boundFn;
 		} else if (value && typeof value === 'object') {

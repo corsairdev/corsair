@@ -1,0 +1,102 @@
+---
+title: "Greenhouse API: Approvers"
+sidebarTitle: "Approvers"
+description: "Greenhouse API reference for Approvers: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`approvers.list`
+
+Lists approvers, the users assigned to approve in each approver group, with each one's status. The call returns an empty list when approvals are turned off for the organization. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:approvers:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.approvers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `approver_group_ids` | `number[]` | No | Comma separated list |
+| `user_ids` | `number[]` | No | Return only approver records assigned to these Greenhouse user ids (the users acting as approvers on the parent approver group). |
+| `fields` | `(added_by_custom_field_id \| approver_group_id \| auto_reminders_sent \| created_at \| id \| reminder_sent_at \| reminder_sent_by_id \| reminders_sent \| request_sent_at \| resolved_at \| resolved_by_id \| send_auto_reminder_at \| sort_order \| status \| updated_at \| user_id \| version_sent)[]` | No | Comma separated list of fields to return |
+| `status` | `waiting \| due \| approved \| rejected` | No | Filter by the approver's current state. `waiting` and `due` return pending approvers (commonly used to find approvals still owed); `approved` and `rejected` return resolved approvers. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sort_order?: number | null | null,
+  user_id?: number | null,
+  status?: string | null,
+  resolved_by_id?: number | null | null,
+  resolved_at?: string | null | null,
+  request_sent_at?: string | null | null,
+  version_sent?: number | null | null,
+  reminder_sent_at?: string | null | null,
+  reminder_sent_by_id?: number | null | null,
+  reminders_sent?: number | null | null,
+  approver_group_id?: number | null | null,
+  added_by_custom_field_id?: number | null | null,
+  send_auto_reminder_at?: string | null | null,
+  auto_reminders_sent?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

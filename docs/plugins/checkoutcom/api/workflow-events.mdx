@@ -1,0 +1,369 @@
+---
+title: "Checkout.com API: Workflow Events"
+sidebarTitle: "Workflow Events"
+description: "Checkout.com API reference for Workflow Events: 8 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`workflowEvents.get`
+
+Get the details of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.workflowEvents.get({ eventId: 'evt_x5zm2po6kimubhlfitgt2mfwgi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | The event identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique event identifier |
+| `source` | `string \| null` | No | The source of the event |
+| `type` | `string \| null` | No | The event type |
+| `timestamp` | `string \| null` | No | The date/time the event occurred |
+| `version` | `string \| null` | No | The version of the event |
+| `data` | `object \| null` | No | The event data |
+| `action_invocations` | `object[] \| null` | No | The list of the actions that trigger this event. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="action_invocations full type">
+
+```text
+{
+  workflow_id?: string | null,
+  workflow_action_id?: string | null,
+  status?: string | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActionInvocations
+
+`workflowEvents.listActionInvocations`
+
+Get the details of a workflow action executed for the specified event.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.workflowEvents.listActionInvocations({ eventId: 'evt_x5zm2po6kimubhlfitgt2mfwgi', workflowActionId: 'wfa_uzkxpffkvpiu5fe3h5ira7sqpa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | The event identifier |
+| `workflowActionId` | `string` | Yes | The workflow action identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string \| null` | No | The workflow identifier |
+| `event_id` | `string \| null` | No | The unique event identifier. |
+| `workflow_action_id` | `string \| null` | No | The worklow action identifier. |
+| `action_type` | `string \| null` | No | The workflow action type. |
+| `status` | `string \| null` | No | The status of the workflow action. It aggregates the past invocations outcome. |
+| `action_invocations` | `object[] \| null` | No | The list of the actions that trigger this event. |
+| `_links` | `object \| null` | No | Links related to the workflow action |
+
+<AccordionGroup>
+<Accordion title="action_invocations full type">
+
+```text
+{
+  invocation_id?: string | null,
+  timestamp?: string | null,
+  retry?: boolean | null,
+  succeeded?: boolean | null,
+  final?: boolean | null,
+  result_details?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForSubject
+
+`workflowEvents.listForSubject`
+
+Get all events that relate to a specific subject.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.workflowEvents.listForSubject({ subjectId: 'pay_wlu3wxc26jounofs5iez75qaqa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | The event identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  timestamp?: string | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reflow
+
+`workflowEvents.reflow`
+
+Reflow past events attached to multiple event IDs and workflow IDs, or to multiple subject IDs and workflow IDs. If you don't specify any workflow IDs, all matching workflows will be retriggered.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.workflowEvents.reflow({
+	reflow: {
+		events: ['evt_lzmo6p0i3612judj754w1ngtil'],
+		workflows: ['wf_c7svxlvo2bbuva4f6s3xu4f7wm'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reflow` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reflow full type">
+
+```text
+{
+  events: string[],
+  workflows?: string[]
+} | {
+  subjects: string[],
+  workflows?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## reflowEvent
+
+`workflowEvents.reflowEvent`
+
+Reflows a past event denoted by the event ID and triggers the actions of any workflows with matching conditions.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.workflowEvents.reflowEvent({ eventId: 'evt_x5zm2po6kimubhlfitgt2mfwgi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | The unique identifier for the event to be reflowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## reflowEventForWorkflow
+
+`workflowEvents.reflowEventForWorkflow`
+
+Reflows a past event by event ID and workflow ID. Triggers all the actions of a specific event and workflow combination if the event denoted by the event ID matches the workflow conditions.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.workflowEvents.reflowEventForWorkflow({ eventId: 'evt_x5zm2po6kimubhlfitgt2mfwgi', workflowId: 'wf_c8zm2po6kimubhlfitgt2mferf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | The unique identifier for the event to be reflowed. |
+| `workflowId` | `string` | Yes | The identifier of the workflow whose actions you want to trigger. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## reflowSubject
+
+`workflowEvents.reflowSubject`
+
+Reflows the events associated with a subject ID (for example, a payment ID or a dispute ID) and triggers the actions of any workflows with matching conditions.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.workflowEvents.reflowSubject({ subjectId: 'pay_x5zm2po6kimubhlfitgt2mfwgi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | The subject identifier (for example, a payment ID or a dispute ID). The events associated with these subjects will be reflowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## reflowSubjectForWorkflow
+
+`workflowEvents.reflowSubjectForWorkflow`
+
+Reflows the events associated with a subject ID (for example, a payment ID or a dispute ID) and triggers the actions of the specified workflow if the conditions match.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.workflowEvents.reflowSubjectForWorkflow({ subjectId: 'pay_x5zm2po6kimubhlfitgt2mfwgi', workflowId: 'wf_c8zm2po6kimubhlfitgt2mferf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subjectId` | `string` | Yes | The subject identifier (for example, a payment ID or a dispute ID). The events associated with these subjects will be reflowed. |
+| `workflowId` | `string` | Yes | The identifier of the workflow whose actions you want to trigger. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+

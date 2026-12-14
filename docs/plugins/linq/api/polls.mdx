@@ -1,0 +1,444 @@
+---
+title: "Linq API: Polls"
+sidebarTitle: "Polls"
+description: "Linq API reference for Polls: 4 `linq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linq API reference](/plugins/linq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPollOptions
+
+`polls.addPollOptions`
+
+Add options to a poll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.polls.addPollOptions({
+	messageId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		options: [{ text: 'Tomorrow' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  options: {
+    text: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `reactions` | `object[]` | Yes | — |
+| `poll` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reactions full type">
+
+```text
+{
+  id?: string | null,
+  is_me: boolean,
+  handle: {
+    id: string,
+    handle: string,
+    service: iMessage | SMS | RCS,
+    status?: active | left | removed | null,
+    joined_at: string,
+    left_at?: string | null,
+    is_me?: boolean | null,
+    line_type?: iMessage | RCS | null
+  },
+  type: love | like | dislike | laugh | emphasize | question | custom | sticker,
+  custom_emoji?: string | null,
+  sticker?: {
+    url?: string | null,
+    mime_type?: string | null,
+    width?: number | null,
+    height?: number | null,
+    file_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  options: {
+    option_id: string,
+    text: string,
+    can_be_edited: boolean,
+    creator_handle: {
+      id: string,
+      handle: string,
+      service: iMessage | SMS | RCS,
+      status?: active | left | removed | null,
+      joined_at: string,
+      left_at?: string | null,
+      is_me?: boolean | null,
+      line_type?: iMessage | RCS | null
+    },
+    voters: {
+      handle: string,
+      voted_at: string
+    }[]
+  }[],
+  total_voters: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## castPollVote
+
+`polls.castPollVote`
+
+Toggle a vote on a poll option.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.polls.castPollVote({
+	messageId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { option_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa', operation: 'add' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  option_id: string,
+  operation: add | remove
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `reactions` | `object[]` | Yes | — |
+| `poll` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reactions full type">
+
+```text
+{
+  id?: string | null,
+  is_me: boolean,
+  handle: {
+    id: string,
+    handle: string,
+    service: iMessage | SMS | RCS,
+    status?: active | left | removed | null,
+    joined_at: string,
+    left_at?: string | null,
+    is_me?: boolean | null,
+    line_type?: iMessage | RCS | null
+  },
+  type: love | like | dislike | laugh | emphasize | question | custom | sticker,
+  custom_emoji?: string | null,
+  sticker?: {
+    url?: string | null,
+    mime_type?: string | null,
+    width?: number | null,
+    height?: number | null,
+    file_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  options: {
+    option_id: string,
+    text: string,
+    can_be_edited: boolean,
+    creator_handle: {
+      id: string,
+      handle: string,
+      service: iMessage | SMS | RCS,
+      status?: active | left | removed | null,
+      joined_at: string,
+      left_at?: string | null,
+      is_me?: boolean | null,
+      line_type?: iMessage | RCS | null
+    },
+    voters: {
+      handle: string,
+      voted_at: string
+    }[]
+  }[],
+  total_voters: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`polls.create`
+
+Create and send a poll in a chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.polls.create({
+	chatId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		poll: {
+			options: [{ text: 'Tomorrow' }, { text: 'Tomorrow' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  poll: {
+    options: {
+      text: string
+    }[],
+    idempotency_key?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `reactions` | `object[]` | Yes | — |
+| `poll` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reactions full type">
+
+```text
+{
+  id?: string | null,
+  is_me: boolean,
+  handle: {
+    id: string,
+    handle: string,
+    service: iMessage | SMS | RCS,
+    status?: active | left | removed | null,
+    joined_at: string,
+    left_at?: string | null,
+    is_me?: boolean | null,
+    line_type?: iMessage | RCS | null
+  },
+  type: love | like | dislike | laugh | emphasize | question | custom | sticker,
+  custom_emoji?: string | null,
+  sticker?: {
+    url?: string | null,
+    mime_type?: string | null,
+    width?: number | null,
+    height?: number | null,
+    file_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  options: {
+    option_id: string,
+    text: string,
+    can_be_edited: boolean,
+    creator_handle: {
+      id: string,
+      handle: string,
+      service: iMessage | SMS | RCS,
+      status?: active | left | removed | null,
+      joined_at: string,
+      left_at?: string | null,
+      is_me?: boolean | null,
+      line_type?: iMessage | RCS | null
+    },
+    voters: {
+      handle: string,
+      voted_at: string
+    }[]
+  }[],
+  total_voters: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`polls.get`
+
+Get a poll's current tally.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.polls.get({ messageId: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `reactions` | `object[]` | Yes | — |
+| `poll` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reactions full type">
+
+```text
+{
+  id?: string | null,
+  is_me: boolean,
+  handle: {
+    id: string,
+    handle: string,
+    service: iMessage | SMS | RCS,
+    status?: active | left | removed | null,
+    joined_at: string,
+    left_at?: string | null,
+    is_me?: boolean | null,
+    line_type?: iMessage | RCS | null
+  },
+  type: love | like | dislike | laugh | emphasize | question | custom | sticker,
+  custom_emoji?: string | null,
+  sticker?: {
+    url?: string | null,
+    mime_type?: string | null,
+    width?: number | null,
+    height?: number | null,
+    file_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  options: {
+    option_id: string,
+    text: string,
+    can_be_edited: boolean,
+    creator_handle: {
+      id: string,
+      handle: string,
+      service: iMessage | SMS | RCS,
+      status?: active | left | removed | null,
+      joined_at: string,
+      left_at?: string | null,
+      is_me?: boolean | null,
+      line_type?: iMessage | RCS | null
+    },
+    voters: {
+      handle: string,
+      voted_at: string
+    }[]
+  }[],
+  total_voters: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

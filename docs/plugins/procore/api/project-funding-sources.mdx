@@ -1,0 +1,195 @@
+---
+title: "Procore API: Project Funding Sources"
+sidebarTitle: "Project Funding Sources"
+description: "Procore API reference for Project Funding Sources: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`projectFundingSources.list`
+
+List Project Funding Sources. Returns funding sources entitled to the specified project. Use `include=project_entitlement` to include the project entitlement summary. Use `include=balances` to include balance details. Requires the `view_funding_sources_for_project` granular permission on the Prime Contract tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectFundingSources.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `include` | `(project_entitlement \| balances)[]` | No | Comma-separated list of related resources to embed. Use `project_entitlement` to include entitlement summary or `balances` to include balance details. |
+| `sort` | `number \| name \| description \| balance \| created_at \| updated_at \| -number \| -name \| -description \| -balance \| -created_at \| -updated_at` | No | Field to sort by. Prefix with '-' for descending. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: ((ACTIVE | INACTIVE)[] | ACTIVE | INACTIVE)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    number?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null | null,
+    currency_configuration?: {
+      currency_iso_code?: string | number | null | null
+    } | null,
+    status?: string | null,
+    version?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    project_entitlement?: {
+      allocation_balance?: string | number | null,
+      currency_iso_code?: string | number | null
+    } | null | null,
+    balances?: {
+      currency_iso_code?: string | number | null,
+      allocated?: string | number | null,
+      appropriated?: string | number | null,
+      available_to_appropriate?: string | number | null,
+      committed?: string | number | null,
+      uncommitted?: string | number | null,
+      uncommitted_appropriation?: string | number | null,
+      available_to_commit?: string | number | null,
+      spent?: string | number | null,
+      spent_via_commitment?: string | number | null,
+      spent_via_direct_cost?: string | number | null,
+      available_to_spend?: string | number | null,
+      unspent_commitment?: string | number | null,
+      drawn?: string | number | null,
+      available_to_draw?: string | number | null,
+      undrawn_appropriation?: string | number | null,
+      minimum_allocation_balance?: string | number | null,
+      as_of?: string | number | null | null
+    } | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTotals
+
+`projectFundingSources.listTotals`
+
+Get Project Funding Sources Totals. Returns a single project-level aggregate balance across all funding sources entitled to the specified project that match the requested status. Defaults to active funding sources when the status filter is omitted. Requires the `view_funding_sources_for_project` granular permission on the Prime Contract tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.projectFundingSources.listTotals({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  status?: ((ACTIVE | INACTIVE)[] | ACTIVE | INACTIVE)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currency_iso_code?: string | number | null,
+  allocated?: string | number | null,
+  appropriated?: string | number | null,
+  available_to_appropriate?: string | number | null,
+  committed?: string | number | null,
+  uncommitted?: string | number | null,
+  uncommitted_appropriation?: string | number | null,
+  available_to_commit?: string | number | null,
+  spent?: string | number | null,
+  spent_via_commitment?: string | number | null,
+  spent_via_direct_cost?: string | number | null,
+  available_to_spend?: string | number | null,
+  unspent_commitment?: string | number | null,
+  drawn?: string | number | null,
+  available_to_draw?: string | number | null,
+  undrawn_appropriation?: string | number | null,
+  as_of?: string | number | null | null
+} | {
+  currency_iso_code?: string | number | null,
+  allocated?: string | number | null,
+  appropriated?: string | number | null,
+  available_to_appropriate?: string | number | null,
+  committed?: string | number | null,
+  uncommitted?: string | number | null,
+  uncommitted_appropriation?: string | number | null,
+  available_to_commit?: string | number | null,
+  spent?: string | number | null,
+  spent_via_commitment?: string | number | null,
+  spent_via_direct_cost?: string | number | null,
+  available_to_spend?: string | number | null,
+  unspent_commitment?: string | number | null,
+  drawn?: string | number | null,
+  available_to_draw?: string | number | null,
+  undrawn_appropriation?: string | number | null,
+  as_of?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

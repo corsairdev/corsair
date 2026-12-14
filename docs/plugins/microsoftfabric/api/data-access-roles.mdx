@@ -1,0 +1,525 @@
+---
+title: "Microsoft Fabric API: Data Access Roles"
+sidebarTitle: "Data Access Roles"
+description: "Microsoft Fabric API reference for Data Access Roles: 6 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`dataAccessRoles.createOrUpdate`
+
+Creates or updates data access roles in OneLake.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAccessRoles.createOrUpdate({
+	itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb',
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+	value: [{
+		name: 'default_role_1',
+		decisionRules: [{
+			effect: 'Permit',
+			permission: [{
+				attributeName: 'Path',
+				attributeValueIncludedIn: ['*'],
+			}, {
+				attributeName: 'Action',
+				attributeValueIncludedIn: ['Read'],
+			}],
+		}],
+		members: {
+			fabricItemMembers: [{
+				itemAccess: ['ReadAll'],
+				sourcePath: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222/25bac802-080d-4f73-8a42-1b406eb1fceb',
+			}],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The ID of the Fabric item to put the roles. |
+| `dryRun` | `boolean` | No | Used to trigger a dry run of the API call. True - The API call will trigger a dry run and no roles will be changed. False - Will not trigger a dry run and roles will be updated. |
+| `If-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag. |
+| `If-None-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag doesn't match the provided ETag. |
+| `value` | `object[]` | No | A list of roles that are used to manage data access security and ensure that only authorized users can view certain data. A role represents a set of permissions and permission scopes that define what actions its members are allowed to perform for the data in scope. Members are users or groups who have been granted the role, and they can read the data based on the permissions assigned to the role. For example, a member can be a Microsoft Entra ID group and permission scope can be a Read Action applied on the given Path to File, Folder(s) or Table(s) in OneLake. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  name: string,
+  kind?: Policy,
+  decisionRules: {
+    effect?: Permit,
+    permission: {
+      attributeName: Path | Action,
+      attributeValueIncludedIn: string[]
+    }[],
+    constraints?: {
+      columns?: {
+        tablePath: string,
+        columnNames: string[],
+        columnEffect: Permit,
+        columnAction: Read[]
+      }[],
+      rows?: {
+        tablePath: string,
+        value: string
+      }[]
+    }
+  }[],
+  members?: {
+    fabricItemMembers?: {
+      itemAccess: (Read | Write | Reshare | Explore | Execute | ReadAll)[],
+      sourcePath: string
+    }[],
+    microsoftEntraMembers?: {
+      tenantId: string,
+      objectId: string
+    }[]
+  },
+  id?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOrUpdateSingle
+
+`dataAccessRoles.createOrUpdateSingle`
+
+Creates or updates (upserts) a single data access role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAccessRoles.createOrUpdateSingle({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+	itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb',
+	dataAccessRoleConflictPolicy: 'Overwrite',
+	name: 'DefaultReader',
+	kind: 'Policy',
+	decisionRules: [{
+		effect: 'Permit',
+		permission: [{
+			attributeName: 'Path',
+			attributeValueIncludedIn: ['*'],
+		}, {
+			attributeName: 'Action',
+			attributeValueIncludedIn: ['Read'],
+		}],
+	}],
+	members: {
+		fabricItemMembers: [{
+			itemAccess: ['ReadAll'],
+			sourcePath: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222/25bac802-080d-4f73-8a42-1b406eb1fceb',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The ID of the Fabric item to create or update the role on. |
+| `dataAccessRoleConflictPolicy` | `Overwrite \| Abort` | No | Determines the behavior when there are conflicting data access role assignments. Overwrite means new assignments replace existing ones. Abort means the operation fails if there are conflicts. Additional dataAccessRoleConflictPolicy types may be added over time. Overwrite: Create a new role or overwrite existing role with the provided definition; Abort: Abort the operation when there is a conflict with an existing role. |
+| `If-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag. |
+| `If-None-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag doesn't match the provided ETag. |
+| `name` | `string` | Yes | The name of the Data access role. |
+| `kind` | `Policy` | No | The kind of the Data access role. Currently, the only supported kind is `Policy`. Additional kind types may be added over time. Policy: Policy-based data access role. |
+| `decisionRules` | `object[]` | Yes | The array of permissions that make up the Data access role. |
+| `members` | `object` | No | The members object which contains the members of the role as arrays of different member types. |
+
+<AccordionGroup>
+<Accordion title="decisionRules full type">
+
+```text
+{
+  effect?: Permit,
+  permission: {
+    attributeName: Path | Action,
+    attributeValueIncludedIn: string[]
+  }[],
+  constraints?: {
+    columns?: {
+      tablePath: string,
+      columnNames: string[],
+      columnEffect: Permit,
+      columnAction: Read[]
+    }[],
+    rows?: {
+      tablePath: string,
+      value: string
+    }[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  fabricItemMembers?: {
+    itemAccess: (Read | Write | Reshare | Explore | Execute | ReadAll)[],
+    sourcePath: string
+  }[],
+  microsoftEntraMembers?: {
+    tenantId: string,
+    objectId: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`dataAccessRoles.delete`
+
+Deletes a single data access role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.dataAccessRoles.delete({ itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb', workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222', roleName: 'DefaultReader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The ID of the Fabric item to delete the role from. |
+| `roleName` | `string` | Yes | The name of the role to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`dataAccessRoles.get`
+
+Returns data access role details for the given role name.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAccessRoles.get({ itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb', workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222', roleName: 'DefaultReader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The ID of the Fabric item to get the role from. |
+| `roleName` | `string` | Yes | The name of the role to retrieve. |
+| `If-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag. |
+| `If-None-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag doesn't match the provided ETag. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  decisionRules?: {
+    effect?: string | null,
+    permission?: {
+      attributeName?: string | null,
+      attributeValueIncludedIn?: string[] | null
+    }[] | null,
+    constraints?: {
+      columns?: {
+        tablePath?: string | null,
+        columnNames?: string[] | null,
+        columnEffect?: string | null,
+        columnAction?: string[] | null
+      }[] | null,
+      rows?: {
+        tablePath?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  members?: {
+    fabricItemMembers?: {
+      itemAccess?: string[] | null,
+      sourcePath?: string | null
+    }[] | null,
+    microsoftEntraMembers?: {
+      tenantId?: string | null,
+      objectId?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`dataAccessRoles.list`
+
+Returns a list of OneLake roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAccessRoles.list({ itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb', workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The ID of the Fabric item to put the roles. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    name?: string | null,
+    kind?: string | null,
+    decisionRules?: {
+      effect?: string | null,
+      permission?: {
+        attributeName?: string | null,
+        attributeValueIncludedIn?: string[] | null
+      }[] | null,
+      constraints?: {
+        columns?: {
+          tablePath?: string | null,
+          columnNames?: string[] | null,
+          columnEffect?: string | null,
+          columnAction?: string[] | null
+        }[] | null,
+        rows?: {
+          tablePath?: string | null,
+          value?: string | null
+        }[] | null
+      } | null
+    }[] | null,
+    members?: {
+      fabricItemMembers?: {
+        itemAccess?: string[] | null,
+        sourcePath?: string | null
+      }[] | null,
+      microsoftEntraMembers?: {
+        tenantId?: string | null,
+        objectId?: string | null
+      }[] | null
+    } | null,
+    id?: string | null,
+    eTag?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPrincipalAccess
+
+`dataAccessRoles.listPrincipalAccess`
+
+Gets the principal access records for a principal on an item (preview). Returns the consolidated effective access of the specified principal on a given item: the permitted and denied paths, the level of access, and the column-level (CLS) and row-level (RLS) security constraints, computed at query time across all applicable roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAccessRoles.listPrincipalAccess({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+	itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb',
+	principalId: '8eabf2c9-1f3d-4a10-9d2e-0b6d1c2f4e77',
+	rootPath: 'Tables',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The ID of the Fabric item to evaluate access on. |
+| `principalId` | `string` | No | The object ID of the principal whose effective access is evaluated. A workspace viewer or contributor may only specify their own object ID. If omitted, default value is the caller's id |
+| `rootPath` | `string` | No | Scopes results to entries under a known customer-facing root path (Right now, only `Tables` or `Files` are accepted). When omitted, results cover the entire item. Wildcards aren't supported, and unrecognized paths are rejected. |
+| `expandTables` | `boolean` | No | When `true`, resolves high-level table grants into individual expanded table entries. Only valid when `rootPath` scopes to tables. |
+| `pageSize` | `number` | No | The requested number of entries to return per page. The default is 500 and the server-enforced maximum is 1000. Larger values are clamped to the maximum. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+| `If-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag. |
+| `If-None-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag doesn't match the provided ETag. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: (
+    {
+      type?: string & string | null,
+      path?: string | null,
+      access?: string[] | null,
+      effect?: string | null
+    } | {
+      type?: string & string | null,
+      path?: string | null,
+      access?: string[] | null,
+      effect?: string | null,
+      rows?: {
+        tablePath?: string | null,
+        rowsConstraint?: string | null
+      }[] | null,
+      columns?: {
+        tablePath?: string | null,
+        columnConstraints?: {
+          name?: string | null,
+          columnEffect?: string | null,
+          columnAction?: string[] | null
+        }[] | null
+      }[] | null
+    } | {
+      type?: string & string | null,
+      path?: string | null,
+      access?: string[] | null,
+      effect?: string | null,
+      rowsConstraint?: string | null,
+      columnConstraints?: {
+        name?: string | null,
+        columnEffect?: string | null,
+        columnAction?: string[] | null
+      }[] | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

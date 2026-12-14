@@ -1,0 +1,1173 @@
+---
+title: "Teamwork API: Tasklists"
+sidebarTitle: "Tasklists"
+description: "Teamwork API reference for Tasklists: 9 `teamwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamwork API reference](/plugins/teamwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`tasklists.copy`
+
+Copy a task list, within its project or to another.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.tasklists.copy({
+	path: { id: '4073104' },
+	body: { projectId: 1470498, includeCompletedTasks: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  projectId?: number,
+  includeCompletedTasks?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`tasklists.create`
+
+Create a task list in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.tasklists.create({
+	path: { id: '1470497' },
+	body: {
+		'todo-list': { name: 'Launch', description: 'Everything for launch day' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  applyDefaultsToExistingTasks?: boolean,
+  todo-list?: {
+    new-task-defaults?: {
+      start-date-offset?: string,
+      due-date-offset?: string,
+      responsible-party-id?: string,
+      priority?: number,
+      priorityText?: string,
+      estimated-minutes?: number,
+      tags?: {
+        id?: number,
+        color?: string,
+        name?: string,
+        projectId?: number
+      }[],
+      column-id?: number,
+      reminders?: {
+        user-id?: number,
+        type?: string,
+        note?: string,
+        people-assigned?: boolean,
+        isRelative?: boolean,
+        relative-number-days?: number,
+        usingOffSetDueDate?: boolean,
+        time?: string
+      }[],
+      removeAllReminders?: boolean,
+      comment-follower-ids?: string,
+      change-follower-ids?: string,
+      grant-access-to?: string,
+      private?: boolean,
+      customFields?: {
+        customFieldId?: number,
+        value?: string
+      }[],
+      pendingFileAttachments?: {
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TASKLISTID` | `string \| number \| boolean \| null` | No | — |
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tasklists.delete`
+
+Delete a task list and its tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamwork.api.tasklists.delete({
+	path: { id: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tasklists.get`
+
+Get one task list.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.tasklists.get({
+	path: { tasklistId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  tasklistId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updatedAfter?: string,
+  searchTerm?: string,
+  projectType?: string,
+  orderMode?: asc | desc,
+  orderBy?: displayorder | name | status | createdat | updatedat | project | id,
+  projectBudgetId?: number,
+  pageSize?: number,
+  page?: number,
+  useFormulaFields?: boolean,
+  sortDefaultListFirst?: boolean,
+  sortActiveListsFirst?: boolean,
+  skipCounts?: boolean,
+  showPrivate?: boolean,
+  showDeleted?: boolean,
+  showCompleted?: boolean,
+  isReportDownload?: boolean,
+  includeTentativeProjects?: boolean,
+  includeArchivedProjects?: boolean,
+  getEmptyLists?: boolean,
+  completedOnly?: boolean,
+  calculateDates?: boolean,
+  projectIds?: number[],
+  projectCompanyIds?: number[],
+  include?: (defaultTasks | defaultTasks.users | defaultTasks.teams | defaultTasks.reminders | defaultTasks.customfields | defaultTasks.companies | defaultTasks.jobRoles | defaultTasks.tags | defaultTasks.changeFollowers | defaultTasks.commentFollowers | defaultTasks.completeFollowers | defaultTasks.lockdowns | defaultTasks.lockdowns.users | defaultTasks.lockdowns.companies | defaultTasks.lockdowns.teams | createdBy | updatedBy | companies | projects | projects.permissions | projects.integrations | milestones | defaultCustomfields | defaultCustomfieldTasks | defaultColumns | defaultWorkflowStages | defaultWorkflows | lockdowns | lockdowns.users | lockdowns.companies | lockdowns.teams | lockdowns.users.companies | lockdowns.companies.users | lockdowns.teams.users | tasklisttaskstats | tasklistBudgets | tasklistBudgets.notifications | tasklistBudgets.notifications.users | tasklistBudgets.notifications.teams | tasklistBudgets.notifications.companies)[],
+  ids?: number[],
+  fields[
+    users
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects | updatedAt | teams)[],
+  fields[
+    teams
+  ]?: (id | name | teamLogo | teamLogoIcon | teamLogoColor)[],
+  fields[
+    tasks
+  ]?: (id | name | dateUpdated | parentTaskId | isPrivate | status | tasklistId | startDate | dueDate | estimateMinutes | accumulatedEstimatedMinutes | updatedAt | tasklist)[],
+  fields[
+    tasklists
+  ]?: (id | name | projectId | milestoneId | project | updatedAt)[],
+  fields[
+    tags
+  ]?: (id | name | color | count)[],
+  fields[
+    projects
+  ]?: (id | name | type | status | company | companyId | categoryId | startPage | logoIcon | logoColor | updatedAt | isStarred | allowNotifyAnyone | notifyTaskAssignee | isBillable | timelogRequiresTask | activePages | projectNumber | projectNumberCounter)[],
+  fields[
+    projectIntegrations
+  ]?: (userId | projectId | canAccessBox | canAccessDropbox | canAccessGoogleDocs | canAccessOneDrive | canAccessOneDriveBusiness | canAccessSharePoint)[],
+  fields[
+    milestones
+  ]?: (id | name | description | deadline | completed | projectId | createdOn | lastChangedOn | creatorUserId | reminder | private | lockdownId | status | completedOn | completerId | percentageComplete | project)[],
+  fields[
+    lockdowns
+  ]?: (id | userID | updatedAt | itemType | itemID | grantAccessTo)[],
+  fields[
+    companies
+  ]?: (id | name | logoUrl)[],
+  fields[
+    ProjectPermissions
+  ]?: (viewMessagesAndFiles | viewTasksAndMilestones | viewTime | viewNotebooks | viewRiskRegister | viewEstimatedTime | viewInvoices | addTasks | addRisks | manageCustomFields | addExpenses | editAllTasks | addMilestones | addTaskLists | addMessages | addFiles | addTime | addNotebooks | viewLinks | addLinks | canViewForms | addForms | viewAllTimeLogs | setPrivacy | projectAdministrator | viewProjectUpdate | addProjectUpdate | canViewProjectMembers | canViewProjectBudget | canManageProjectBudget | canViewRates | canManageRates | canViewSchedule | canManageSchedule | receiveEmailNotifications | isObserving | isArchived | active | canAccess | inOwnerCompany | canManagePeople | canViewProjectTemplates | canManageProjectTemplates)[],
+  excludeIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `object \| null` | No | — |
+| `tasklist` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="included full type">
+
+```text
+{
+  ProjectPermissions?: {
+  } | null,
+  companies?: {
+  } | null,
+  customfieldTasks?: {
+  } | null,
+  customfields?: {
+  } | null,
+  defaultTaskReminders?: {
+  } | null,
+  jobRoles?: {
+  } | null,
+  lockdowns?: {
+  } | null,
+  milestones?: {
+  } | null,
+  notifications?: {
+  } | null,
+  projectIntegrations?: {
+  } | null,
+  projects?: {
+  } | null,
+  tags?: {
+  } | null,
+  tasklistBudgets?: {
+  } | null,
+  tasklistTaskStats?: {
+  } | null,
+  tasks?: {
+  } | null,
+  teams?: {
+  } | null,
+  users?: {
+  } | null,
+  workflowStages?: {
+  } | null,
+  workflows?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasklist full type">
+
+```text
+{
+  calculatedDueDate?: string | null,
+  calculatedStartDate?: string | null,
+  createdAt?: string | null,
+  defaultTask?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  defaultTaskId?: number | null,
+  displayOrder?: number | null,
+  icon?: string | null,
+  id?: number | null,
+  isBillable?: boolean | null,
+  isPinned?: boolean | null,
+  isPrivate?: boolean | null,
+  lockdown?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  lockdownId?: number | null,
+  milestone?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  milestoneId?: number | null,
+  name?: string | null,
+  project?: {
+    id?: number | null,
+    meta?: {
+      companyId?: number | null,
+      companyName?: string | null,
+      name?: string | null,
+      projectNumber?: string | null
+    } | null,
+    type?: string | null
+  } | null,
+  projectId?: number | null,
+  status?: string | null,
+  tasklistBudget?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasklists.list`
+
+List task lists. Filter with projectIds.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.tasklists.list({
+	query: {
+		projectIds: [1470497],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updatedAfter?: string,
+  searchTerm?: string,
+  projectType?: string,
+  orderMode?: asc | desc,
+  orderBy?: displayorder | name | status | createdat | updatedat | project | id,
+  projectBudgetId?: number,
+  pageSize?: number,
+  page?: number,
+  useFormulaFields?: boolean,
+  sortDefaultListFirst?: boolean,
+  sortActiveListsFirst?: boolean,
+  skipCounts?: boolean,
+  showPrivate?: boolean,
+  showDeleted?: boolean,
+  showCompleted?: boolean,
+  isReportDownload?: boolean,
+  includeTentativeProjects?: boolean,
+  includeArchivedProjects?: boolean,
+  getEmptyLists?: boolean,
+  completedOnly?: boolean,
+  calculateDates?: boolean,
+  projectIds?: number[],
+  projectCompanyIds?: number[],
+  include?: (defaultTasks | defaultTasks.users | defaultTasks.teams | defaultTasks.reminders | defaultTasks.customfields | defaultTasks.companies | defaultTasks.jobRoles | defaultTasks.tags | defaultTasks.changeFollowers | defaultTasks.commentFollowers | defaultTasks.completeFollowers | defaultTasks.lockdowns | defaultTasks.lockdowns.users | defaultTasks.lockdowns.companies | defaultTasks.lockdowns.teams | createdBy | updatedBy | companies | projects | projects.permissions | projects.integrations | milestones | defaultCustomfields | defaultCustomfieldTasks | defaultColumns | defaultWorkflowStages | defaultWorkflows | lockdowns | lockdowns.users | lockdowns.companies | lockdowns.teams | lockdowns.users.companies | lockdowns.companies.users | lockdowns.teams.users | tasklisttaskstats | tasklistBudgets | tasklistBudgets.notifications | tasklistBudgets.notifications.users | tasklistBudgets.notifications.teams | tasklistBudgets.notifications.companies)[],
+  ids?: number[],
+  fields[
+    users
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects | updatedAt | teams)[],
+  fields[
+    teams
+  ]?: (id | name | teamLogo | teamLogoIcon | teamLogoColor)[],
+  fields[
+    tasks
+  ]?: (id | name | dateUpdated | parentTaskId | isPrivate | status | tasklistId | startDate | dueDate | estimateMinutes | accumulatedEstimatedMinutes | updatedAt | tasklist)[],
+  fields[
+    tasklists
+  ]?: (id | name | projectId | milestoneId | project | updatedAt)[],
+  fields[
+    tags
+  ]?: (id | name | color | count)[],
+  fields[
+    projects
+  ]?: (id | name | type | status | company | companyId | categoryId | startPage | logoIcon | logoColor | updatedAt | isStarred | allowNotifyAnyone | notifyTaskAssignee | isBillable | timelogRequiresTask | activePages | projectNumber | projectNumberCounter)[],
+  fields[
+    projectIntegrations
+  ]?: (userId | projectId | canAccessBox | canAccessDropbox | canAccessGoogleDocs | canAccessOneDrive | canAccessOneDriveBusiness | canAccessSharePoint)[],
+  fields[
+    milestones
+  ]?: (id | name | description | deadline | completed | projectId | createdOn | lastChangedOn | creatorUserId | reminder | private | lockdownId | status | completedOn | completerId | percentageComplete | project)[],
+  fields[
+    lockdowns
+  ]?: (id | userID | updatedAt | itemType | itemID | grantAccessTo)[],
+  fields[
+    companies
+  ]?: (id | name | logoUrl)[],
+  fields[
+    ProjectPermissions
+  ]?: (viewMessagesAndFiles | viewTasksAndMilestones | viewTime | viewNotebooks | viewRiskRegister | viewEstimatedTime | viewInvoices | addTasks | addRisks | manageCustomFields | addExpenses | editAllTasks | addMilestones | addTaskLists | addMessages | addFiles | addTime | addNotebooks | viewLinks | addLinks | canViewForms | addForms | viewAllTimeLogs | setPrivacy | projectAdministrator | viewProjectUpdate | addProjectUpdate | canViewProjectMembers | canViewProjectBudget | canManageProjectBudget | canViewRates | canManageRates | canViewSchedule | canManageSchedule | receiveEmailNotifications | isObserving | isArchived | active | canAccess | inOwnerCompany | canManagePeople | canViewProjectTemplates | canManageProjectTemplates)[],
+  excludeIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `tasklists` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="included full type">
+
+```text
+{
+  ProjectPermissions?: {
+  } | null,
+  companies?: {
+  } | null,
+  customfieldTasks?: {
+  } | null,
+  customfields?: {
+  } | null,
+  defaultTaskReminders?: {
+  } | null,
+  jobRoles?: {
+  } | null,
+  lockdowns?: {
+  } | null,
+  milestones?: {
+  } | null,
+  notifications?: {
+  } | null,
+  projectIntegrations?: {
+  } | null,
+  projects?: {
+  } | null,
+  tags?: {
+  } | null,
+  tasklistBudgets?: {
+  } | null,
+  tasklistTaskStats?: {
+  } | null,
+  tasks?: {
+  } | null,
+  teams?: {
+  } | null,
+  users?: {
+  } | null,
+  workflowStages?: {
+  } | null,
+  workflows?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  averageSpend?: number | null,
+  data?: {
+  } | null,
+  financialAverageSpend?: number | null,
+  limit?: number | null,
+  nextCursor?: string | null,
+  page?: {
+    count?: number | null,
+    hasMore?: boolean | null,
+    pageOffset?: number | null,
+    pageSize?: number | null
+  } | null,
+  prevCursor?: string | null,
+  timeAverageSpend?: number | null,
+  totalCapacity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasklists full type">
+
+```text
+(
+  {
+    calculatedDueDate?: string | null,
+    calculatedStartDate?: string | null,
+    createdAt?: string | null,
+    defaultTask?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    defaultTaskId?: number | null,
+    displayOrder?: number | null,
+    icon?: string | null,
+    id?: number | null,
+    isBillable?: boolean | null,
+    isPinned?: boolean | null,
+    isPrivate?: boolean | null,
+    lockdown?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    lockdownId?: number | null,
+    milestone?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    milestoneId?: number | null,
+    name?: string | null,
+    project?: {
+      id?: number | null,
+      meta?: {
+        companyId?: number | null,
+        companyName?: string | null,
+        name?: string | null,
+        projectNumber?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    projectId?: number | null,
+    status?: string | null,
+    tasklistBudget?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    updatedAt?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`tasklists.listTemplates`
+
+List task list templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.tasklists.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | No | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updatedAfter?: string,
+  searchTerm?: string,
+  projectType?: string,
+  orderMode?: asc | desc,
+  orderBy?: displayorder | name | status | createdat | updatedat | project | id,
+  projectBudgetId?: number,
+  pageSize?: number,
+  page?: number,
+  useFormulaFields?: boolean,
+  sortDefaultListFirst?: boolean,
+  sortActiveListsFirst?: boolean,
+  skipCounts?: boolean,
+  showPrivate?: boolean,
+  showDeleted?: boolean,
+  showCompleted?: boolean,
+  isReportDownload?: boolean,
+  includeTentativeProjects?: boolean,
+  includeArchivedProjects?: boolean,
+  getEmptyLists?: boolean,
+  completedOnly?: boolean,
+  calculateDates?: boolean,
+  projectIds?: number[],
+  projectCompanyIds?: number[],
+  include?: (defaultTasks | defaultTasks.users | defaultTasks.teams | defaultTasks.reminders | defaultTasks.customfields | defaultTasks.companies | defaultTasks.jobRoles | defaultTasks.tags | defaultTasks.changeFollowers | defaultTasks.commentFollowers | defaultTasks.completeFollowers | defaultTasks.lockdowns | defaultTasks.lockdowns.users | defaultTasks.lockdowns.companies | defaultTasks.lockdowns.teams | createdBy | updatedBy | companies | projects | projects.permissions | projects.integrations | milestones | defaultCustomfields | defaultCustomfieldTasks | defaultColumns | defaultWorkflowStages | defaultWorkflows | lockdowns | lockdowns.users | lockdowns.companies | lockdowns.teams | lockdowns.users.companies | lockdowns.companies.users | lockdowns.teams.users | tasklisttaskstats | tasklistBudgets | tasklistBudgets.notifications | tasklistBudgets.notifications.users | tasklistBudgets.notifications.teams | tasklistBudgets.notifications.companies)[],
+  ids?: number[],
+  fields[
+    users
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects | updatedAt | teams)[],
+  fields[
+    teams
+  ]?: (id | name | teamLogo | teamLogoIcon | teamLogoColor)[],
+  fields[
+    tasks
+  ]?: (id | name | dateUpdated | parentTaskId | isPrivate | status | tasklistId | startDate | dueDate | estimateMinutes | accumulatedEstimatedMinutes | updatedAt | tasklist)[],
+  fields[
+    tasklists
+  ]?: (id | name | projectId | milestoneId | project | updatedAt)[],
+  fields[
+    tags
+  ]?: (id | name | color | count)[],
+  fields[
+    projects
+  ]?: (id | name | type | status | company | companyId | categoryId | startPage | logoIcon | logoColor | updatedAt | isStarred | allowNotifyAnyone | notifyTaskAssignee | isBillable | timelogRequiresTask | activePages | projectNumber | projectNumberCounter)[],
+  fields[
+    projectIntegrations
+  ]?: (userId | projectId | canAccessBox | canAccessDropbox | canAccessGoogleDocs | canAccessOneDrive | canAccessOneDriveBusiness | canAccessSharePoint)[],
+  fields[
+    milestones
+  ]?: (id | name | description | deadline | completed | projectId | createdOn | lastChangedOn | creatorUserId | reminder | private | lockdownId | status | completedOn | completerId | percentageComplete | project)[],
+  fields[
+    lockdowns
+  ]?: (id | userID | updatedAt | itemType | itemID | grantAccessTo)[],
+  fields[
+    companies
+  ]?: (id | name | logoUrl)[],
+  fields[
+    ProjectPermissions
+  ]?: (viewMessagesAndFiles | viewTasksAndMilestones | viewTime | viewNotebooks | viewRiskRegister | viewEstimatedTime | viewInvoices | addTasks | addRisks | manageCustomFields | addExpenses | editAllTasks | addMilestones | addTaskLists | addMessages | addFiles | addTime | addNotebooks | viewLinks | addLinks | canViewForms | addForms | viewAllTimeLogs | setPrivacy | projectAdministrator | viewProjectUpdate | addProjectUpdate | canViewProjectMembers | canViewProjectBudget | canManageProjectBudget | canViewRates | canManageRates | canViewSchedule | canManageSchedule | receiveEmailNotifications | isObserving | isArchived | active | canAccess | inOwnerCompany | canManagePeople | canViewProjectTemplates | canManageProjectTemplates)[],
+  excludeIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `tasklists` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="included full type">
+
+```text
+{
+  ProjectPermissions?: {
+  } | null,
+  companies?: {
+  } | null,
+  customfieldTasks?: {
+  } | null,
+  customfields?: {
+  } | null,
+  defaultTaskReminders?: {
+  } | null,
+  jobRoles?: {
+  } | null,
+  lockdowns?: {
+  } | null,
+  milestones?: {
+  } | null,
+  notifications?: {
+  } | null,
+  projectIntegrations?: {
+  } | null,
+  projects?: {
+  } | null,
+  tags?: {
+  } | null,
+  tasklistBudgets?: {
+  } | null,
+  tasklistTaskStats?: {
+  } | null,
+  tasks?: {
+  } | null,
+  teams?: {
+  } | null,
+  users?: {
+  } | null,
+  workflowStages?: {
+  } | null,
+  workflows?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  averageSpend?: number | null,
+  data?: {
+  } | null,
+  financialAverageSpend?: number | null,
+  limit?: number | null,
+  nextCursor?: string | null,
+  page?: {
+    count?: number | null,
+    hasMore?: boolean | null,
+    pageOffset?: number | null,
+    pageSize?: number | null
+  } | null,
+  prevCursor?: string | null,
+  timeAverageSpend?: number | null,
+  totalCapacity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasklists full type">
+
+```text
+(
+  {
+    calculatedDueDate?: string | null,
+    calculatedStartDate?: string | null,
+    createdAt?: string | null,
+    defaultTask?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    defaultTaskId?: number | null,
+    displayOrder?: number | null,
+    icon?: string | null,
+    id?: number | null,
+    isBillable?: boolean | null,
+    isPinned?: boolean | null,
+    isPrivate?: boolean | null,
+    lockdown?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    lockdownId?: number | null,
+    milestone?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    milestoneId?: number | null,
+    name?: string | null,
+    project?: {
+      id?: number | null,
+      meta?: {
+        companyId?: number | null,
+        companyName?: string | null,
+        name?: string | null,
+        projectNumber?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    projectId?: number | null,
+    status?: string | null,
+    tasklistBudget?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    updatedAt?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`tasklists.move`
+
+Move a task list to another project.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.tasklists.move({
+	path: { id: '4073104' },
+	body: { projectId: '1470498' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  projectId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## reorder
+
+`tasklists.reorder`
+
+Reorder the task lists in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.tasklists.reorder({
+	path: { id: '1470497' },
+	body: {
+		'todo-lists': [{
+			'todo-list': { id: '4073104' },
+		}, {
+			'todo-list': { id: '4073105' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  todo-lists?: {
+    todo-list?: {
+      id?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`tasklists.update`
+
+Update a task list.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.tasklists.update({
+	path: { id: '4073104' },
+	body: {
+		'todo-list': { name: 'Launch week', description: 'Everything for launch day' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  applyDefaultsToExistingTasks?: boolean,
+  todo-list?: {
+    new-task-defaults?: {
+      start-date-offset?: string,
+      due-date-offset?: string,
+      responsible-party-id?: string,
+      priority?: number,
+      priorityText?: string,
+      estimated-minutes?: number,
+      tags?: {
+        id?: number,
+        color?: string,
+        name?: string,
+        projectId?: number
+      }[],
+      column-id?: number,
+      reminders?: {
+        user-id?: number,
+        type?: string,
+        note?: string,
+        people-assigned?: boolean,
+        isRelative?: boolean,
+        relative-number-days?: number,
+        usingOffSetDueDate?: boolean,
+        time?: string
+      }[],
+      removeAllReminders?: boolean,
+      comment-follower-ids?: string,
+      change-follower-ids?: string,
+      grant-access-to?: string,
+      private?: boolean,
+      customFields?: {
+        customFieldId?: number,
+        value?: string
+      }[],
+      pendingFileAttachments?: {
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+

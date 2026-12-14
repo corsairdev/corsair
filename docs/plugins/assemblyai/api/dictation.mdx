@@ -1,0 +1,138 @@
+---
+title: "AssemblyAI API: Dictation"
+sidebarTitle: "Dictation"
+description: "AssemblyAI API reference for Dictation: 2 `assemblyai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AssemblyAI API reference](/plugins/assemblyai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## transcribeRecording
+
+`dictation.transcribeRecording`
+
+Transcribe a finished recording.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.assemblyai.api.dictation.transcribeRecording({
+	audio: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object` | No | Transcription and rewrite configuration. Optional; when omitted, the audio is transcribed with defaults, including the default rewrite. Only the fields below are accepted. An unknown field is rejected with a `400`. |
+| `audio` | `string \| object \| custom` | Yes | Audio bytes, between 80 ms and 20 minutes and at most 256 MB. Set the part's Content-Type to the format: `audio/wav`, `audio/pcm` (raw 16-bit PCM), `audio/aac`, `audio/mpeg` (MP3), `audio/mp4` (M4A), `audio/ogg` (Ogg/Opus), `audio/flac`, or `audio/webm`. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  sample_rate?: number,
+  channels?: number,
+  language_codes?: (en | es | de | fr | it | pt | tr | nl | sv | no | da | fi | hi | vi | ar | he | ja | ur | zh | ko | ca | gl | ru | ro | et | fa | yue | af | mr | zu | xh | nn)[],
+  stt_prompt?: string,
+  keyterms_prompt?: string[],
+  llm_instruction?: string | null,
+  rewrite_mode?: fast | smart,
+  llm?: {
+    model?: qwen3.5-4b-32k-fast | gemma-4-31b | gemini-3.5-flash-lite,
+    messages?: {
+    }[],
+    prompt?: string,
+    temperature?: number,
+    top_p?: number,
+    top_k?: number,
+    max_tokens?: number,
+    max_completion_tokens?: number,
+    response_format?: {
+    },
+    reasoning_effort?: string,
+    zero_data_retention?: boolean,
+    aai_prompt?: string,
+    prompt_replacements?: Record<string, string>
+  }
+}
+```
+</Accordion>
+
+<Accordion title="audio full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | The verbatim transcript. Never altered by the LLM. |
+| `words` | `object[] \| null` | No | Per-word transcript objects. |
+| `confidence` | `number \| null` | No | Overall transcription confidence (0–1). |
+| `llm_response` | `string \| null \| null` | No | The rewritten text, or `null` when the rewrite failed. Fall back to `text` when it is `null`. |
+| `llm_error` | `string \| null \| null` | No | Set when the rewrite failed, and `null` on success. The transcription is still returned in `text`. `timeout`: the rewrite ran past its deadline. `error`: the model returned nothing usable, or an unexpected failure. `truncated`: the output hit `max_tokens` before finishing. `prompt_not_found`: your account has no saved prompt with the name in `llm.aai_prompt`. `context_exceeded`: the input is too long for the model's context window. `unsupported_param`: the model doesn't support a parameter that was sent. `rate_limited`: LLM Gateway returned `429`. `invalid_request`: LLM Gateway rejected the request with any other `4xx`. `upstream_error`: LLM Gateway returned a `5xx` or another non-`2xx` error. |
+| `audio_duration_ms` | `number \| null` | No | Duration of the submitted audio in milliseconds. |
+| `session_id` | `string \| null` | No | Server-generated request identifier. Include it when reporting problems. |
+| `request_time_ms` | `number \| null` | No | Total server-side processing time in milliseconds. |
+| `auth_time_ms` | `number \| null` | No | Time in milliseconds spent authenticating the request, included in `request_time_ms`. |
+| `sync_time_ms` | `number \| null` | No | The transcription portion of `request_time_ms`, in milliseconds. |
+
+<AccordionGroup>
+<Accordion title="words full type">
+
+```text
+{
+  text?: string | null,
+  confidence?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## warm
+
+`dictation.warm`
+
+Pre-warm a connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.assemblyai.api.dictation.warm({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warm` | `string \| null` | No | — |
+
+
+
+---
+

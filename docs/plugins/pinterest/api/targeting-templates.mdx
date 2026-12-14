@@ -1,0 +1,335 @@
+---
+title: "Pinterest API: Targeting Templates"
+sidebarTitle: "Targeting Templates"
+description: "Pinterest API reference for Targeting Templates: 3 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`targetingTemplates.create`
+
+Targeting templates allow advertisers to save a set of targeting details including audience lists, keywords & interest, demographics, and placements to use more than once during the campaign creation process. Templates can be used to build out basic targeting criteria that you plan to use across campaigns and to reuse performance targeting from prior campaigns for new campaigns.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.targetingTemplates.create({
+	ad_account_id: '549755885175',
+	name: 'Summer collection',
+	targeting_attributes: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `auto_targeting_enabled` | `boolean` | No | Enable auto-targeting for ad group. Also known as ["expanded targeting"](https://help.pinterest.com/en/business/article/expanded-targeting). |
+| `keywords` | `object[]` | No | — |
+| `name` | `string` | Yes | targeting template name |
+| `placement_group` | `ALL \| SEARCH \| BROWSE \| OTHER` | No | Campaign placement group type |
+| `targeting_attributes` | `object` | Yes | targeting profile attributes |
+| `tracking_urls` | `object \| null` | No | Third-party tracking URLs. Up to three tracking URLs - with a max length of 2,000 - are supported for each event type. Tracking URLs set at the ad group or ad level can override those set at the campaign level. For more information, see [Third-party and dynamic tracking](https://help.pinterest.com/en/business/article/third-party-and-dynamic-tracking). |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  match_type?: BROAD | PHRASE | EXACT | EXACT_NEGATIVE | PHRASE_NEGATIVE | BROAD_NEGATIVE,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="targeting_attributes full type">
+
+```text
+{
+  AGE_BUCKET?: (18-24 | 19+ | 20+ | 21+ | 25-34 | 35-44 | 45-49 | 50-54 | 55-64 | 65+)[] | null,
+  APPTYPE?: (android_mobile | android_tablet | ipad | iphone | web | web_mobile)[] | null,
+  AUDIENCE_EXCLUDE?: string[] | null,
+  AUDIENCE_INCLUDE?: string[] | null,
+  GENDER?: (unknown | male | female)[] | null,
+  GEO?: string[] | null,
+  GEO_EXCLUDE?: string[],
+  INTEREST?: string[],
+  LOCALE?: string[] | null,
+  LOCATION?: string[] | null,
+  LOCATION_EXCLUDE?: string[],
+  MAXIMUM_AGE?: string,
+  MINIMUM_AGE?: string,
+  SHOPPING_RETARGETING?: {
+    exclusion_window?: number,
+    lookback_window?: number,
+    tag_types?: number[]
+  }[] | null,
+  TARGETING_STRATEGY?: (CHOOSE_YOUR_OWN | FIND_NEW_CUSTOMERS | RECONNECT_WITH_USERS)[] | null
+}
+```
+</Accordion>
+
+<Accordion title="tracking_urls full type">
+
+```text
+{
+  audience_verification?: string[],
+  buyable_button?: string[],
+  click?: string[],
+  engagement?: string[],
+  impression?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | The ID of the advertiser that this targeting template belongs to. |
+| `auto_targeting_enabled` | `boolean \| null` | No | Enable auto-targeting for ad group. Also known as ["expanded targeting"](https://help.pinterest.com/en/business/article/expanded-targeting). |
+| `created_time` | `number \| null` | No | Targeting template created time. Unix timestamp in seconds. |
+| `id` | `string \| null` | No | Targeting template ID. |
+| `keywords` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | targeting template name |
+| `placement_group` | `string \| null` | No | Campaign placement group type |
+| `sizing` | `object \| null` | No | — |
+| `status` | `string \| null` | No | Indicate targeting template is active or Deleted |
+| `targeting_attributes` | `object \| null` | No | targeting profile attributes |
+| `tracking_urls` | `object \| null` | No | Third-party tracking URLs. Up to three tracking URLs - with a max length of 2,000 - are supported for each event type. Tracking URLs set at the ad group or ad level can override those set at the campaign level. For more information, see [Third-party and dynamic tracking](https://help.pinterest.com/en/business/article/third-party-and-dynamic-tracking). |
+| `updated_time` | `number \| null` | No | Targeting template updated time.Unix timestamp in seconds. |
+| `valid` | `boolean \| null \| null` | No | Inform if the targeting template is valid (ex. would be false if has revoked audience) |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  match_type?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sizing full type">
+
+```text
+{
+  reach_estimate?: {
+    estimate?: number | null,
+    lower_bound?: number | null,
+    upper_bound?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targeting_attributes full type">
+
+```text
+{
+  AGE_BUCKET?: string[] | null | null,
+  APPTYPE?: string[] | null | null,
+  AUDIENCE_EXCLUDE?: string[] | null | null,
+  AUDIENCE_INCLUDE?: string[] | null | null,
+  GENDER?: string[] | null | null,
+  GEO?: string[] | null | null,
+  GEO_EXCLUDE?: string[] | null,
+  INTEREST?: string[] | null,
+  LOCALE?: string[] | null | null,
+  LOCATION?: string[] | null | null,
+  LOCATION_EXCLUDE?: string[] | null,
+  MAXIMUM_AGE?: string | null,
+  MINIMUM_AGE?: string | null,
+  SHOPPING_RETARGETING?: {
+    exclusion_window?: number | null,
+    lookback_window?: number | null,
+    tag_types?: number[] | null
+  }[] | null | null,
+  TARGETING_STRATEGY?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_urls full type">
+
+```text
+{
+  audience_verification?: string[] | null,
+  buyable_button?: string[] | null,
+  click?: string[] | null,
+  engagement?: string[] | null,
+  impression?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`targetingTemplates.list`
+
+Get a list of the targeting templates in the specified `ad_account_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.targetingTemplates.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+| `order` | `ASCENDING \| DESCENDING` | No | — |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `include_sizing` | `boolean` | No | Include audience sizing in result or not |
+| `search_query` | `string` | No | Search query. Can contain pin description keywords or comma-separated pin IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  auto_targeting_enabled?: boolean | null,
+  created_time?: number | null,
+  id?: string | null,
+  keywords?: {
+    match_type?: string | null,
+    value?: string | null
+  }[] | null,
+  name?: string | null,
+  placement_group?: string | null,
+  sizing?: {
+    reach_estimate?: {
+      estimate?: number | null,
+      lower_bound?: number | null,
+      upper_bound?: number | null
+    } | null
+  } | null,
+  status?: string | null,
+  targeting_attributes?: {
+    AGE_BUCKET?: string[] | null | null,
+    APPTYPE?: string[] | null | null,
+    AUDIENCE_EXCLUDE?: string[] | null | null,
+    AUDIENCE_INCLUDE?: string[] | null | null,
+    GENDER?: string[] | null | null,
+    GEO?: string[] | null | null,
+    GEO_EXCLUDE?: string[] | null,
+    INTEREST?: string[] | null,
+    LOCALE?: string[] | null | null,
+    LOCATION?: string[] | null | null,
+    LOCATION_EXCLUDE?: string[] | null,
+    MAXIMUM_AGE?: string | null,
+    MINIMUM_AGE?: string | null,
+    SHOPPING_RETARGETING?: {
+      exclusion_window?: number | null,
+      lookback_window?: number | null,
+      tag_types?: number[] | null
+    }[] | null | null,
+    TARGETING_STRATEGY?: string[] | null | null
+  } | null,
+  tracking_urls?: {
+    audience_verification?: string[] | null,
+    buyable_button?: string[] | null,
+    click?: string[] | null,
+    engagement?: string[] | null,
+    impression?: string[] | null
+  } | null | null,
+  updated_time?: number | null,
+  valid?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`targetingTemplates.update`
+
+Update the targeting template given advertiser ID and targeting template ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.targetingTemplates.update({ ad_account_id: '549755885175', id: '1106385754497', operation_type: 'UPDATE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `id` | `string` | Yes | Targeting template ID |
+| `operation_type` | `UPDATE \| REMOVE` | Yes | Audience operation type (update or remove). |
+| `targeting_attributes` | `object` | No | targeting profile attributes |
+
+<AccordionGroup>
+<Accordion title="targeting_attributes full type">
+
+```text
+{
+  AGE_BUCKET?: (18-24 | 19+ | 20+ | 21+ | 25-34 | 35-44 | 45-49 | 50-54 | 55-64 | 65+)[] | null,
+  APPTYPE?: (android_mobile | android_tablet | ipad | iphone | web | web_mobile)[] | null,
+  AUDIENCE_EXCLUDE?: string[] | null,
+  AUDIENCE_INCLUDE?: string[] | null,
+  GENDER?: (unknown | male | female)[] | null,
+  GEO?: string[] | null,
+  GEO_EXCLUDE?: string[],
+  INTEREST?: string[],
+  LOCALE?: string[] | null,
+  LOCATION?: string[] | null,
+  LOCATION_EXCLUDE?: string[],
+  MAXIMUM_AGE?: string,
+  MINIMUM_AGE?: string,
+  SHOPPING_RETARGETING?: {
+    exclusion_window?: number,
+    lookback_window?: number,
+    tag_types?: number[]
+  }[] | null,
+  TARGETING_STRATEGY?: (CHOOSE_YOUR_OWN | FIND_NEW_CUSTOMERS | RECONNECT_WITH_USERS)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pinterest accepted the call; it answered with no body. |
+
+
+
+---
+

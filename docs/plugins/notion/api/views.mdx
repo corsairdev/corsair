@@ -1,0 +1,3541 @@
+---
+title: "Notion API: Views"
+sidebarTitle: "Views"
+description: "Notion API reference for Views: 8 `notion.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Notion API reference](/plugins/notion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`views.create`
+
+Create a view (table, board, list, calendar, timeline, gallery, form, chart, map, dashboard) on a data source, with optional filter, sorts and configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.views.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `string` | Yes | The ID of the data source this view should be scoped to. |
+| `name` | `string` | Yes | The name of the view. |
+| `type` | `table \| board \| list \| calendar \| timeline \| gallery \| form \| chart \| map \| dashboard` | Yes | The type of view to create. |
+| `database_id` | `string` | No | The ID of the database to create a view in. Mutually exclusive with view_id and create_database. |
+| `view_id` | `string` | No | The ID of a dashboard view to add this view to as a widget. Mutually exclusive with database_id and create_database. |
+| `filter` | `object` | No | Filter to apply to the view. Uses the same format as the data source query filter. Simple property filters appear in the view's filter bar. For example, a status filter can exclude several values with does_not_equal. |
+| `sorts` | `object[]` | No | Property sorts to save on the view. Timestamp sorts are accepted but are not saved. |
+| `quick_filters` | `object` | No | Quick filters to pin in the view's filter bar. Keys are property names or IDs. Values are filter conditions (same shape as a property filter but without the property field). Each quick filter appears as a clickable pill above the view, independent of the advanced filter. |
+| `create_database` | `object` | No | Create a new linked database block on a page and add the view to it. Mutually exclusive with database_id and view_id. |
+| `configuration` | `object` | No | View presentation configuration. The type field must match the view type. |
+| `position` | `object` | No | Where to place the new view in the database's view tab bar. Only applicable when database_id is provided. Defaults to "end" (append). |
+| `placement` | `object` | No | Where to place the new widget in a dashboard view. Only applicable when view_id is provided. Defaults to creating a new row at the end. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  or: (
+    {
+      title: any,
+      property: string,
+      type?: title
+    } | {
+      rich_text: any,
+      property: string,
+      type?: rich_text
+    } | {
+      number: any,
+      property: string,
+      type?: number
+    } | {
+      checkbox: any,
+      property: string,
+      type?: checkbox
+    } | {
+      select: any,
+      property: string,
+      type?: select
+    } | {
+      multi_select: any,
+      property: string,
+      type?: multi_select
+    } | {
+      status: any,
+      property: string,
+      type?: status
+    } | {
+      date: any,
+      property: string,
+      type?: date
+    } | {
+      people: any,
+      property: string,
+      type?: people
+    } | {
+      files: any,
+      property: string,
+      type?: files
+    } | {
+      url: any,
+      property: string,
+      type?: url
+    } | {
+      email: any,
+      property: string,
+      type?: email
+    } | {
+      phone_number: any,
+      property: string,
+      type?: phone_number
+    } | {
+      relation: any,
+      property: string,
+      type?: relation
+    } | {
+      created_by: any,
+      property: string,
+      type?: created_by
+    } | {
+      created_time: any,
+      property: string,
+      type?: created_time
+    } | {
+      last_edited_by: any,
+      property: string,
+      type?: last_edited_by
+    } | {
+      last_edited_time: any,
+      property: string,
+      type?: last_edited_time
+    } | {
+      formula: any,
+      property: string,
+      type?: formula
+    } | {
+      unique_id: any,
+      property: string,
+      type?: unique_id
+    } | {
+      rollup: any,
+      property: string,
+      type?: rollup
+    } | {
+      verification: any | any,
+      property: string,
+      type?: verification
+    } | any | any | {
+      or: (any | any)[]
+    } | {
+      and: (any | any)[]
+    }
+  )[]
+} | {
+  and: (
+    {
+      title: any,
+      property: string,
+      type?: title
+    } | {
+      rich_text: any,
+      property: string,
+      type?: rich_text
+    } | {
+      number: any,
+      property: string,
+      type?: number
+    } | {
+      checkbox: any,
+      property: string,
+      type?: checkbox
+    } | {
+      select: any,
+      property: string,
+      type?: select
+    } | {
+      multi_select: any,
+      property: string,
+      type?: multi_select
+    } | {
+      status: any,
+      property: string,
+      type?: status
+    } | {
+      date: any,
+      property: string,
+      type?: date
+    } | {
+      people: any,
+      property: string,
+      type?: people
+    } | {
+      files: any,
+      property: string,
+      type?: files
+    } | {
+      url: any,
+      property: string,
+      type?: url
+    } | {
+      email: any,
+      property: string,
+      type?: email
+    } | {
+      phone_number: any,
+      property: string,
+      type?: phone_number
+    } | {
+      relation: any,
+      property: string,
+      type?: relation
+    } | {
+      created_by: any,
+      property: string,
+      type?: created_by
+    } | {
+      created_time: any,
+      property: string,
+      type?: created_time
+    } | {
+      last_edited_by: any,
+      property: string,
+      type?: last_edited_by
+    } | {
+      last_edited_time: any,
+      property: string,
+      type?: last_edited_time
+    } | {
+      formula: any,
+      property: string,
+      type?: formula
+    } | {
+      unique_id: any,
+      property: string,
+      type?: unique_id
+    } | {
+      rollup: any,
+      property: string,
+      type?: rollup
+    } | {
+      verification: any | any,
+      property: string,
+      type?: verification
+    } | any | any | {
+      or: (any | any)[]
+    } | {
+      and: (any | any)[]
+    }
+  )[]
+} | {
+  title: {
+    equals: string
+  } | {
+    does_not_equal: string
+  } | {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    starts_with: string
+  } | {
+    ends_with: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: title
+} | {
+  rich_text: {
+    equals: string
+  } | {
+    does_not_equal: string
+  } | {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    starts_with: string
+  } | {
+    ends_with: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: rich_text
+} | {
+  number: {
+    equals: number
+  } | {
+    does_not_equal: number
+  } | {
+    greater_than: number
+  } | {
+    less_than: number
+  } | {
+    greater_than_or_equal_to: number
+  } | {
+    less_than_or_equal_to: number
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: number
+} | {
+  checkbox: {
+    equals: boolean
+  } | {
+    does_not_equal: boolean
+  },
+  property: string,
+  type?: checkbox
+} | {
+  select: {
+    equals: string | string[]
+  } | {
+    does_not_equal: string | string[]
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: select
+} | {
+  multi_select: {
+    contains: string | string[]
+  } | {
+    does_not_contain: string | string[]
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: multi_select
+} | {
+  status: {
+    equals: any
+  } | {
+    does_not_equal: any
+  } | {
+    group_equals: any
+  } | {
+    group_does_not_equal: any
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: status
+} | {
+  date: {
+    equals: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    this_week: {
+    }
+  } | {
+    past_week: {
+    }
+  } | {
+    past_month: {
+    }
+  } | {
+    past_year: {
+    }
+  } | {
+    next_week: {
+    }
+  } | {
+    next_month: {
+    }
+  } | {
+    next_year: {
+    }
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: date
+} | {
+  people: {
+    contains: string | me
+  } | {
+    does_not_contain: string | me
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: people
+} | {
+  files: {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: files
+} | {
+  url: {
+    equals: string
+  } | {
+    does_not_equal: string
+  } | {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    starts_with: string
+  } | {
+    ends_with: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: url
+} | {
+  email: {
+    equals: string
+  } | {
+    does_not_equal: string
+  } | {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    starts_with: string
+  } | {
+    ends_with: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: email
+} | {
+  phone_number: {
+    equals: string
+  } | {
+    does_not_equal: string
+  } | {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    starts_with: string
+  } | {
+    ends_with: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: phone_number
+} | {
+  relation: {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: relation
+} | {
+  created_by: {
+    contains: string | me
+  } | {
+    does_not_contain: string | me
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: created_by
+} | {
+  created_time: {
+    equals: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    this_week: {
+    }
+  } | {
+    past_week: {
+    }
+  } | {
+    past_month: {
+    }
+  } | {
+    past_year: {
+    }
+  } | {
+    next_week: {
+    }
+  } | {
+    next_month: {
+    }
+  } | {
+    next_year: {
+    }
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: created_time
+} | {
+  last_edited_by: {
+    contains: string | me
+  } | {
+    does_not_contain: string | me
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: last_edited_by
+} | {
+  last_edited_time: {
+    equals: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    this_week: {
+    }
+  } | {
+    past_week: {
+    }
+  } | {
+    past_month: {
+    }
+  } | {
+    past_year: {
+    }
+  } | {
+    next_week: {
+    }
+  } | {
+    next_month: {
+    }
+  } | {
+    next_year: {
+    }
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: last_edited_time
+} | {
+  formula: {
+    string: {
+      equals: string
+    } | {
+      does_not_equal: string
+    } | {
+      contains: string
+    } | {
+      does_not_contain: string
+    } | {
+      starts_with: string
+    } | {
+      ends_with: string
+    } | any
+  } | {
+    checkbox: {
+      equals: boolean
+    } | {
+      does_not_equal: boolean
+    }
+  } | {
+    number: {
+      equals: number
+    } | {
+      does_not_equal: number
+    } | {
+      greater_than: number
+    } | {
+      less_than: number
+    } | {
+      greater_than_or_equal_to: number
+    } | {
+      less_than_or_equal_to: number
+    } | any
+  } | {
+    date: {
+      equals: any
+    } | {
+      before: any
+    } | {
+      after: any
+    } | {
+      on_or_before: any
+    } | {
+      on_or_after: any
+    } | {
+      this_week: any
+    } | {
+      past_week: any
+    } | {
+      past_month: any
+    } | {
+      past_year: any
+    } | {
+      next_week: any
+    } | {
+      next_month: any
+    } | {
+      next_year: any
+    } | any
+  },
+  property: string,
+  type?: formula
+} | {
+  unique_id: {
+    equals: number
+  } | {
+    does_not_equal: number
+  } | {
+    greater_than: number
+  } | {
+    less_than: number
+  } | {
+    greater_than_or_equal_to: number
+  } | {
+    less_than_or_equal_to: number
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: unique_id
+} | {
+  rollup: {
+    any: {
+      rich_text: any
+    } | {
+      number: any
+    } | {
+      checkbox: any
+    } | {
+      select: any
+    } | {
+      multi_select: any
+    } | {
+      relation: any
+    } | {
+      date: any
+    } | {
+      people: any
+    } | {
+      files: any
+    } | {
+      status: any
+    }
+  } | {
+    none: {
+      rich_text: any
+    } | {
+      number: any
+    } | {
+      checkbox: any
+    } | {
+      select: any
+    } | {
+      multi_select: any
+    } | {
+      relation: any
+    } | {
+      date: any
+    } | {
+      people: any
+    } | {
+      files: any
+    } | {
+      status: any
+    }
+  } | {
+    every: {
+      rich_text: any
+    } | {
+      number: any
+    } | {
+      checkbox: any
+    } | {
+      select: any
+    } | {
+      multi_select: any
+    } | {
+      relation: any
+    } | {
+      date: any
+    } | {
+      people: any
+    } | {
+      files: any
+    } | {
+      status: any
+    }
+  } | {
+    date: {
+      equals: any
+    } | {
+      before: any
+    } | {
+      after: any
+    } | {
+      on_or_before: any
+    } | {
+      on_or_after: any
+    } | {
+      this_week: any
+    } | {
+      past_week: any
+    } | {
+      past_month: any
+    } | {
+      past_year: any
+    } | {
+      next_week: any
+    } | {
+      next_month: any
+    } | {
+      next_year: any
+    } | any
+  } | {
+    number: {
+      equals: number
+    } | {
+      does_not_equal: number
+    } | {
+      greater_than: number
+    } | {
+      less_than: number
+    } | {
+      greater_than_or_equal_to: number
+    } | {
+      less_than_or_equal_to: number
+    } | any
+  },
+  property: string,
+  type?: rollup
+} | {
+  verification: {
+    status: verified | expired | none
+  } | {
+    does_not_equal: verified | expired | none
+  },
+  property: string,
+  type?: verification
+} | {
+  created_time: {
+    equals: any
+  } | {
+    before: any
+  } | {
+    after: any
+  } | {
+    on_or_before: any
+  } | {
+    on_or_after: any
+  } | {
+    this_week: any
+  } | {
+    past_week: any
+  } | {
+    past_month: any
+  } | {
+    past_year: any
+  } | {
+    next_week: any
+  } | {
+    next_month: any
+  } | {
+    next_year: any
+  } | any,
+  timestamp: created_time,
+  type?: created_time
+} | {
+  last_edited_time: {
+    equals: any
+  } | {
+    before: any
+  } | {
+    after: any
+  } | {
+    on_or_before: any
+  } | {
+    on_or_after: any
+  } | {
+    this_week: any
+  } | {
+    past_week: any
+  } | {
+    past_month: any
+  } | {
+    past_year: any
+  } | {
+    next_week: any
+  } | {
+    next_month: any
+  } | {
+    next_year: any
+  } | any,
+  timestamp: last_edited_time,
+  type?: last_edited_time
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+(
+  {
+    property: string,
+    direction: ascending | descending
+  } | {
+    timestamp: created_time | last_edited_time,
+    direction: ascending | descending
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="quick_filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="create_database full type">
+
+```text
+{
+  parent: {
+    type: page_id,
+    page_id: string
+  },
+  position?: {
+    type: after_block,
+    block_id: string
+  },
+  show_data_source_title?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  type: table,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  group_by?: {
+    type: select | multi_select,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: status,
+    property_id: string,
+    group_by: group | option,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: person | created_by | last_edited_by,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: relation,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: date | created_time | last_edited_time,
+    property_id: string,
+    group_by: relative | day | week | month | year,
+    sort: any,
+    hide_empty_groups?: boolean,
+    start_day_of_week?: 0 | 1
+  } | {
+    type: text | title | url | email | phone_number,
+    property_id: string,
+    group_by: exact | alphabet_prefix,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: number,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean,
+    range_start?: number,
+    range_end?: number,
+    range_size?: number
+  } | {
+    type: checkbox,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: formula,
+    property_id: string,
+    group_by: any | any | any | any,
+    hide_empty_groups?: boolean
+  } | null,
+  subtasks?: {
+    property_id?: string,
+    display_mode?: show | hidden | flattened | disabled,
+    filter_scope?: parents | parents_and_subitems | subitems,
+    toggle_column_id?: string
+  } | null,
+  wrap_cells?: boolean,
+  frozen_column_index?: number,
+  show_vertical_lines?: boolean
+} | {
+  type: board,
+  group_by: {
+    type: select | multi_select,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: status,
+    property_id: string,
+    group_by: group | option,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: person | created_by | last_edited_by,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: relation,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: date | created_time | last_edited_time,
+    property_id: string,
+    group_by: relative | day | week | month | year,
+    sort: any,
+    hide_empty_groups?: boolean,
+    start_day_of_week?: 0 | 1
+  } | {
+    type: text | title | url | email | phone_number,
+    property_id: string,
+    group_by: exact | alphabet_prefix,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: number,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean,
+    range_start?: number,
+    range_end?: number,
+    range_size?: number
+  } | {
+    type: checkbox,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: formula,
+    property_id: string,
+    group_by: any | any | any | any,
+    hide_empty_groups?: boolean
+  },
+  sub_group_by?: {
+    type: select | multi_select,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: status,
+    property_id: string,
+    group_by: group | option,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: person | created_by | last_edited_by,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: relation,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: date | created_time | last_edited_time,
+    property_id: string,
+    group_by: relative | day | week | month | year,
+    sort: any,
+    hide_empty_groups?: boolean,
+    start_day_of_week?: 0 | 1
+  } | {
+    type: text | title | url | email | phone_number,
+    property_id: string,
+    group_by: exact | alphabet_prefix,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: number,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean,
+    range_start?: number,
+    range_end?: number,
+    range_size?: number
+  } | {
+    type: checkbox,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: formula,
+    property_id: string,
+    group_by: any | any | any | any,
+    hide_empty_groups?: boolean
+  } | null,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  cover?: {
+    type: page_cover | page_content | property,
+    property_id?: string
+  } | null,
+  cover_size?: small | medium | large | null,
+  cover_aspect?: contain | cover | null,
+  card_layout?: list | compact | null
+} | {
+  type: calendar,
+  date_property_id: string,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  view_range?: week | month | null,
+  show_weekends?: boolean | null
+} | {
+  type: timeline,
+  date_property_id: string,
+  end_date_property_id?: string | null,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  show_table?: boolean | null,
+  table_properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  preference?: {
+    zoom_level: hours | day | week | bi_week | month | quarter | year | 5_years,
+    center_timestamp?: number
+  } | null,
+  arrows_by?: {
+    property_id?: string | null
+  } | null,
+  color_by?: boolean | null
+} | {
+  type: gallery,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  cover?: {
+    type: page_cover | page_content | property,
+    property_id?: string
+  } | null,
+  cover_size?: small | medium | large | null,
+  cover_aspect?: contain | cover | null,
+  card_layout?: list | compact | null
+} | {
+  type: list,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null
+} | {
+  type: map,
+  height?: small | medium | large | extra_large | null,
+  map_by?: string | null,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null
+} | {
+  type: form,
+  is_form_closed?: boolean | null,
+  anonymous_submissions?: boolean | null,
+  submission_permissions?: none | comment_only | reader | read_and_write | editor | null
+} | {
+  type: chart,
+  chart_type: column | bar | line | donut | number,
+  x_axis?: {
+    type: select | multi_select,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: status,
+    property_id: string,
+    group_by: group | option,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: person | created_by | last_edited_by,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: relation,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: date | created_time | last_edited_time,
+    property_id: string,
+    group_by: relative | day | week | month | year,
+    sort: any,
+    hide_empty_groups?: boolean,
+    start_day_of_week?: 0 | 1
+  } | {
+    type: text | title | url | email | phone_number,
+    property_id: string,
+    group_by: exact | alphabet_prefix,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: number,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean,
+    range_start?: number,
+    range_end?: number,
+    range_size?: number
+  } | {
+    type: checkbox,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: formula,
+    property_id: string,
+    group_by: any | any | any | any,
+    hide_empty_groups?: boolean
+  } | null,
+  y_axis?: {
+    aggregator: count | count_values | sum | average | median | min | max | range | unique | empty | not_empty | percent_empty | percent_not_empty | checked | unchecked | percent_checked | percent_unchecked | earliest_date | latest_date | date_range,
+    property_id?: string
+  } | null,
+  x_axis_property_id?: string | null,
+  y_axis_property_id?: string | null,
+  value?: {
+    aggregator: count | count_values | sum | average | median | min | max | range | unique | empty | not_empty | percent_empty | percent_not_empty | checked | unchecked | percent_checked | percent_unchecked | earliest_date | latest_date | date_range,
+    property_id?: string
+  } | null,
+  sort?: manual | x_ascending | x_descending | y_ascending | y_descending | null,
+  color_theme?: gray | blue | yellow | green | purple | teal | orange | pink | red | auto | colorful | null,
+  height?: small | medium | large | extra_large | null,
+  hide_empty_groups?: boolean | null,
+  legend_position?: off | bottom | side | null,
+  show_data_labels?: boolean | null,
+  axis_labels?: none | x_axis | y_axis | both | null,
+  grid_lines?: none | horizontal | vertical | both | null,
+  cumulative?: boolean | null,
+  smooth_line?: boolean | null,
+  hide_line_fill_area?: boolean | null,
+  group_style?: normal | percent | side_by_side | null,
+  y_axis_min?: number | null,
+  y_axis_max?: number | null,
+  donut_labels?: none | value | name | name_and_value | null,
+  hide_title?: boolean | null,
+  stack_by?: {
+    type: select | multi_select,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: status,
+    property_id: string,
+    group_by: group | option,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: person | created_by | last_edited_by,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: relation,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: date | created_time | last_edited_time,
+    property_id: string,
+    group_by: relative | day | week | month | year,
+    sort: any,
+    hide_empty_groups?: boolean,
+    start_day_of_week?: 0 | 1
+  } | {
+    type: text | title | url | email | phone_number,
+    property_id: string,
+    group_by: exact | alphabet_prefix,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: number,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean,
+    range_start?: number,
+    range_end?: number,
+    range_size?: number
+  } | {
+    type: checkbox,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: formula,
+    property_id: string,
+    group_by: any | any | any | any,
+    hide_empty_groups?: boolean
+  } | null,
+  reference_lines?: {
+    value: number,
+    label: string,
+    color: gray | lightgray | brown | yellow | orange | green | blue | purple | pink | red,
+    dash_style: solid | dash,
+    id?: string
+  }[] | null,
+  caption?: string | null,
+  color_by_value?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="position full type">
+
+```text
+{
+  type: start
+} | {
+  type: end
+} | {
+  type: after_view,
+  view_id: string
+}
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  type: new_row,
+  row_index?: number
+} | {
+  type: existing_row,
+  row_index: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: view | null,
+  id?: string | null,
+  parent?: {
+    type?: database_id | null,
+    database_id?: string | null
+  } | null,
+  type?: table | board | list | calendar | timeline | gallery | form | chart | map | dashboard | string | null
+} | {
+  object?: view | null,
+  id?: string | null,
+  parent?: {
+    type?: database_id | null,
+    database_id?: string | null
+  } | null,
+  name?: string | null,
+  type?: table | board | list | calendar | timeline | gallery | form | chart | map | dashboard | string | null,
+  created_time?: string | null,
+  last_edited_time?: string | null,
+  url?: string | null,
+  data_source_id?: string | null | null,
+  created_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null | null,
+  last_edited_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null | null,
+  filter?: {
+    property?: string | null
+  } | {
+    timestamp?: created_time | last_edited_time | string | null
+  } | {
+    or?: (
+      {
+        property?: string | null
+      } | {
+        timestamp?: created_time | last_edited_time | string | null
+      } | {
+        or?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null,
+        and?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    and?: (
+      {
+        property?: string | null
+      } | {
+        timestamp?: created_time | last_edited_time | string | null
+      } | {
+        or?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null,
+        and?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | null | null,
+  sorts?: (
+    {
+      property?: string | null,
+      direction?: ascending | descending | string | null
+    } | {
+      timestamp?: created_time | last_edited_time | string | null,
+      direction?: ascending | descending | string | null
+    } | null
+  )[] | null | null,
+  quick_filters?: {
+  } | null | null,
+  configuration?: {
+    type?: table | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null,
+    subtasks?: any | null,
+    wrap_cells?: boolean | null,
+    frozen_column_index?: number | null,
+    show_vertical_lines?: boolean | null
+  } | {
+    type?: board | null,
+    group_by?: any | null,
+    sub_group_by?: any | null,
+    properties?: (any | null)[] | null,
+    cover?: any | null,
+    cover_size?: small | medium | large | string | null,
+    cover_aspect?: contain | cover | string | null,
+    card_layout?: list | compact | string | null
+  } | {
+    type?: calendar | null,
+    date_property_id?: string | null,
+    date_property_name?: string | null,
+    properties?: (any | null)[] | null,
+    view_range?: week | month | string | null,
+    show_weekends?: boolean | null
+  } | {
+    type?: timeline | null,
+    date_property_id?: string | null,
+    date_property_name?: string | null,
+    end_date_property_id?: string | null,
+    end_date_property_name?: string | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null,
+    show_table?: boolean | null,
+    table_properties?: (any | null)[] | null,
+    preference?: any | null,
+    arrows_by?: any | null,
+    color_by?: boolean | null
+  } | {
+    type?: gallery | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null,
+    cover?: any | null,
+    cover_size?: small | medium | large | string | null,
+    cover_aspect?: contain | cover | string | null,
+    card_layout?: list | compact | string | null
+  } | {
+    type?: list | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null
+  } | {
+    type?: map | null,
+    height?: small | medium | large | extra_large | string | null,
+    map_by?: string | null,
+    map_by_property_name?: string | null,
+    properties?: (any | null)[] | null
+  } | {
+    type?: form | null,
+    is_form_closed?: boolean | null,
+    anonymous_submissions?: boolean | null,
+    submission_permissions?: none | comment_only | reader | read_and_write | editor | string | null
+  } | {
+    type?: chart | null,
+    chart_type?: column | bar | line | donut | number | string | null,
+    x_axis?: any | null | null,
+    y_axis?: any | null | null,
+    x_axis_property_id?: string | null,
+    y_axis_property_id?: string | null,
+    value?: any | null,
+    sort?: manual | x_ascending | x_descending | y_ascending | y_descending | string | null,
+    color_theme?: gray | blue | yellow | green | purple | teal | orange | pink | red | auto | colorful | string | null,
+    height?: small | medium | large | extra_large | string | null,
+    hide_empty_groups?: boolean | null,
+    legend_position?: off | bottom | side | string | null,
+    show_data_labels?: boolean | null,
+    axis_labels?: none | x_axis | y_axis | both | string | null,
+    grid_lines?: none | horizontal | vertical | both | string | null,
+    cumulative?: boolean | null,
+    smooth_line?: boolean | null,
+    hide_line_fill_area?: boolean | null,
+    group_style?: normal | percent | side_by_side | string | null,
+    y_axis_min?: number | null | null,
+    y_axis_max?: number | null | null,
+    donut_labels?: none | value | name | name_and_value | string | null,
+    hide_title?: boolean | null,
+    stack_by?: any | null | null,
+    reference_lines?: (any | null)[] | null | null,
+    caption?: string | null | null,
+    color_by_value?: boolean | null
+  } | {
+    type?: dashboard | null,
+    rows?: (any | null)[] | null
+  } | null | null,
+  dashboard_view_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createQuery
+
+`views.createQuery`
+
+Run a view's filter and sorts and return the first page of rows (partial pages: ids only) plus a query id. Read later pages with views.getQueryResults; results are cached for 15 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.views.createQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | Yes | The ID of the view. |
+| `page_size` | `number` | No | The number of results to return per page. Maximum: 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `view_query \| null` | No | The object type. |
+| `id` | `string \| null` | No | The query ID. |
+| `view_id` | `string \| null` | No | The view this query was executed against. |
+| `expires_at` | `string \| null` | No | When the cached query results expire. |
+| `total_count` | `number \| null` | No | Total number of results in the query. |
+| `results` | `object[] \| null` | No | The page results for this page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page of results. |
+| `has_more` | `boolean \| null` | No | Whether there are more results. |
+| `request_status` | `object \| null` | No | Set to `{ type: 'incomplete', incomplete_reason: 'query_result_limit_reached' }` when the view's underlying data source has more rows matching this query than the server-side pagination depth limit allows. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    object?: string | null,
+    id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="request_status full type">
+
+```text
+{
+  type?: complete | incomplete | string | null,
+  incomplete_reason?: query_result_limit_reached | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`views.delete`
+
+Delete a view from its database.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.notion.api.views.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | Yes | The ID of the view to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `view \| null` | No | The object type name. |
+| `id` | `string \| null` | No | The ID of the view. |
+| `parent` | `object \| null` | No | The parent database of the view. |
+| `type` | `table \| board \| list \| calendar \| timeline \| gallery \| form \| chart \| map \| dashboard \| string \| null` | No | The view type. |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type?: database_id | null,
+  database_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteQuery
+
+`views.deleteQuery`
+
+Drop a cached view query before it expires.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.views.deleteQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | Yes | The ID of the view. |
+| `query_id` | `string` | Yes | The ID of the query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `view_query \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the deleted view query. |
+| `deleted` | `boolean \| null` | No | Whether the view query was deleted. |
+
+
+
+---
+
+## get
+
+`views.get`
+
+One view with its filter, sorts and configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.views.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | Yes | ID of a Notion view. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: view | null,
+  id?: string | null,
+  parent?: {
+    type?: database_id | null,
+    database_id?: string | null
+  } | null,
+  type?: table | board | list | calendar | timeline | gallery | form | chart | map | dashboard | string | null
+} | {
+  object?: view | null,
+  id?: string | null,
+  parent?: {
+    type?: database_id | null,
+    database_id?: string | null
+  } | null,
+  name?: string | null,
+  type?: table | board | list | calendar | timeline | gallery | form | chart | map | dashboard | string | null,
+  created_time?: string | null,
+  last_edited_time?: string | null,
+  url?: string | null,
+  data_source_id?: string | null | null,
+  created_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null | null,
+  last_edited_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null | null,
+  filter?: {
+    property?: string | null
+  } | {
+    timestamp?: created_time | last_edited_time | string | null
+  } | {
+    or?: (
+      {
+        property?: string | null
+      } | {
+        timestamp?: created_time | last_edited_time | string | null
+      } | {
+        or?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null,
+        and?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    and?: (
+      {
+        property?: string | null
+      } | {
+        timestamp?: created_time | last_edited_time | string | null
+      } | {
+        or?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null,
+        and?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | null | null,
+  sorts?: (
+    {
+      property?: string | null,
+      direction?: ascending | descending | string | null
+    } | {
+      timestamp?: created_time | last_edited_time | string | null,
+      direction?: ascending | descending | string | null
+    } | null
+  )[] | null | null,
+  quick_filters?: {
+  } | null | null,
+  configuration?: {
+    type?: table | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null,
+    subtasks?: any | null,
+    wrap_cells?: boolean | null,
+    frozen_column_index?: number | null,
+    show_vertical_lines?: boolean | null
+  } | {
+    type?: board | null,
+    group_by?: any | null,
+    sub_group_by?: any | null,
+    properties?: (any | null)[] | null,
+    cover?: any | null,
+    cover_size?: small | medium | large | string | null,
+    cover_aspect?: contain | cover | string | null,
+    card_layout?: list | compact | string | null
+  } | {
+    type?: calendar | null,
+    date_property_id?: string | null,
+    date_property_name?: string | null,
+    properties?: (any | null)[] | null,
+    view_range?: week | month | string | null,
+    show_weekends?: boolean | null
+  } | {
+    type?: timeline | null,
+    date_property_id?: string | null,
+    date_property_name?: string | null,
+    end_date_property_id?: string | null,
+    end_date_property_name?: string | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null,
+    show_table?: boolean | null,
+    table_properties?: (any | null)[] | null,
+    preference?: any | null,
+    arrows_by?: any | null,
+    color_by?: boolean | null
+  } | {
+    type?: gallery | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null,
+    cover?: any | null,
+    cover_size?: small | medium | large | string | null,
+    cover_aspect?: contain | cover | string | null,
+    card_layout?: list | compact | string | null
+  } | {
+    type?: list | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null
+  } | {
+    type?: map | null,
+    height?: small | medium | large | extra_large | string | null,
+    map_by?: string | null,
+    map_by_property_name?: string | null,
+    properties?: (any | null)[] | null
+  } | {
+    type?: form | null,
+    is_form_closed?: boolean | null,
+    anonymous_submissions?: boolean | null,
+    submission_permissions?: none | comment_only | reader | read_and_write | editor | string | null
+  } | {
+    type?: chart | null,
+    chart_type?: column | bar | line | donut | number | string | null,
+    x_axis?: any | null | null,
+    y_axis?: any | null | null,
+    x_axis_property_id?: string | null,
+    y_axis_property_id?: string | null,
+    value?: any | null,
+    sort?: manual | x_ascending | x_descending | y_ascending | y_descending | string | null,
+    color_theme?: gray | blue | yellow | green | purple | teal | orange | pink | red | auto | colorful | string | null,
+    height?: small | medium | large | extra_large | string | null,
+    hide_empty_groups?: boolean | null,
+    legend_position?: off | bottom | side | string | null,
+    show_data_labels?: boolean | null,
+    axis_labels?: none | x_axis | y_axis | both | string | null,
+    grid_lines?: none | horizontal | vertical | both | string | null,
+    cumulative?: boolean | null,
+    smooth_line?: boolean | null,
+    hide_line_fill_area?: boolean | null,
+    group_style?: normal | percent | side_by_side | string | null,
+    y_axis_min?: number | null | null,
+    y_axis_max?: number | null | null,
+    donut_labels?: none | value | name | name_and_value | string | null,
+    hide_title?: boolean | null,
+    stack_by?: any | null | null,
+    reference_lines?: (any | null)[] | null | null,
+    caption?: string | null | null,
+    color_by_value?: boolean | null
+  } | {
+    type?: dashboard | null,
+    rows?: (any | null)[] | null
+  } | null | null,
+  dashboard_view_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getQueryResults
+
+`views.getQueryResults`
+
+Another page of results of a view query from views.createQuery.
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.views.getQueryResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | Yes | The ID of the view. |
+| `query_id` | `string` | Yes | The ID of the query. |
+| `start_cursor` | `string` | No | If supplied, this endpoint will return a page of results starting after the cursor provided. |
+| `page_size` | `number` | No | The number of results to return per page. Maximum: 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list \| null` | No | Always `list` |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `type` | `page \| null` | No | Always `page` |
+| `page` | `object \| null` | No | — |
+| `request_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    object?: page | null,
+    id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="request_status full type">
+
+```text
+{
+  type?: complete | incomplete | string | null,
+  incomplete_reason?: query_result_limit_reached | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`views.list`
+
+Views of a database (database_id) or data source (data_source_id).
+
+**Risk:** `read`
+
+```ts
+await corsair.notion.api.views.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database_id` | `string` | No | ID of a Notion database (collection view block) to list views for. At least one of database_id or data_source_id is required. |
+| `data_source_id` | `string` | No | ID of a data source (collection) to list all views for, including linked views across the workspace. At least one of database_id or data_source_id is required. |
+| `start_cursor` | `string` | No | If supplied, this endpoint will return a page of results starting after the cursor provided. If not supplied, this endpoint will return the first page of results. |
+| `page_size` | `number` | No | The number of items from the full list desired in the response. Maximum: 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list \| null` | No | Always `list` |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `type` | `view \| null` | No | Always `view` |
+| `view` | `object \| null` | No | — |
+| `request_status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    object?: view | null,
+    id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="view full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="request_status full type">
+
+```text
+{
+  type?: complete | incomplete | string | null,
+  incomplete_reason?: query_result_limit_reached | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`views.update`
+
+Change a view's name, filter, sorts, quick filters or configuration. Send null to clear filter or sorts.
+
+**Risk:** `write`
+
+```ts
+await corsair.notion.api.views.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view_id` | `string` | Yes | ID of a Notion view. |
+| `name` | `string` | No | New name for the view. |
+| `filter` | `object \| null` | No | Filter to apply to the view. Uses the same format as the data source query filter. Pass null to clear the filter. |
+| `sorts` | `object[] \| null` | No | Property sorts to apply to the view. Only property-based sorts are supported. Pass null to clear the sorts. |
+| `quick_filters` | `object \| null` | No | Quick filters for the view's filter bar. Keys are property names or IDs. Set a key to a filter condition to add/update that quick filter. Set a key to null to remove it. Pass null for the entire field to clear all quick filters. Unmentioned quick filters are preserved. |
+| `configuration` | `object` | No | View presentation configuration. The type field must match the view type. Individual nullable fields within the configuration can be set to null to clear them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  or: (
+    {
+      title: any,
+      property: string,
+      type?: title
+    } | {
+      rich_text: any,
+      property: string,
+      type?: rich_text
+    } | {
+      number: any,
+      property: string,
+      type?: number
+    } | {
+      checkbox: any,
+      property: string,
+      type?: checkbox
+    } | {
+      select: any,
+      property: string,
+      type?: select
+    } | {
+      multi_select: any,
+      property: string,
+      type?: multi_select
+    } | {
+      status: any,
+      property: string,
+      type?: status
+    } | {
+      date: any,
+      property: string,
+      type?: date
+    } | {
+      people: any,
+      property: string,
+      type?: people
+    } | {
+      files: any,
+      property: string,
+      type?: files
+    } | {
+      url: any,
+      property: string,
+      type?: url
+    } | {
+      email: any,
+      property: string,
+      type?: email
+    } | {
+      phone_number: any,
+      property: string,
+      type?: phone_number
+    } | {
+      relation: any,
+      property: string,
+      type?: relation
+    } | {
+      created_by: any,
+      property: string,
+      type?: created_by
+    } | {
+      created_time: any,
+      property: string,
+      type?: created_time
+    } | {
+      last_edited_by: any,
+      property: string,
+      type?: last_edited_by
+    } | {
+      last_edited_time: any,
+      property: string,
+      type?: last_edited_time
+    } | {
+      formula: any,
+      property: string,
+      type?: formula
+    } | {
+      unique_id: any,
+      property: string,
+      type?: unique_id
+    } | {
+      rollup: any,
+      property: string,
+      type?: rollup
+    } | {
+      verification: any | any,
+      property: string,
+      type?: verification
+    } | any | any | {
+      or: (any | any)[]
+    } | {
+      and: (any | any)[]
+    }
+  )[]
+} | {
+  and: (
+    {
+      title: any,
+      property: string,
+      type?: title
+    } | {
+      rich_text: any,
+      property: string,
+      type?: rich_text
+    } | {
+      number: any,
+      property: string,
+      type?: number
+    } | {
+      checkbox: any,
+      property: string,
+      type?: checkbox
+    } | {
+      select: any,
+      property: string,
+      type?: select
+    } | {
+      multi_select: any,
+      property: string,
+      type?: multi_select
+    } | {
+      status: any,
+      property: string,
+      type?: status
+    } | {
+      date: any,
+      property: string,
+      type?: date
+    } | {
+      people: any,
+      property: string,
+      type?: people
+    } | {
+      files: any,
+      property: string,
+      type?: files
+    } | {
+      url: any,
+      property: string,
+      type?: url
+    } | {
+      email: any,
+      property: string,
+      type?: email
+    } | {
+      phone_number: any,
+      property: string,
+      type?: phone_number
+    } | {
+      relation: any,
+      property: string,
+      type?: relation
+    } | {
+      created_by: any,
+      property: string,
+      type?: created_by
+    } | {
+      created_time: any,
+      property: string,
+      type?: created_time
+    } | {
+      last_edited_by: any,
+      property: string,
+      type?: last_edited_by
+    } | {
+      last_edited_time: any,
+      property: string,
+      type?: last_edited_time
+    } | {
+      formula: any,
+      property: string,
+      type?: formula
+    } | {
+      unique_id: any,
+      property: string,
+      type?: unique_id
+    } | {
+      rollup: any,
+      property: string,
+      type?: rollup
+    } | {
+      verification: any | any,
+      property: string,
+      type?: verification
+    } | any | any | {
+      or: (any | any)[]
+    } | {
+      and: (any | any)[]
+    }
+  )[]
+} | {
+  title: {
+    equals: string
+  } | {
+    does_not_equal: string
+  } | {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    starts_with: string
+  } | {
+    ends_with: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: title
+} | {
+  rich_text: {
+    equals: string
+  } | {
+    does_not_equal: string
+  } | {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    starts_with: string
+  } | {
+    ends_with: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: rich_text
+} | {
+  number: {
+    equals: number
+  } | {
+    does_not_equal: number
+  } | {
+    greater_than: number
+  } | {
+    less_than: number
+  } | {
+    greater_than_or_equal_to: number
+  } | {
+    less_than_or_equal_to: number
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: number
+} | {
+  checkbox: {
+    equals: boolean
+  } | {
+    does_not_equal: boolean
+  },
+  property: string,
+  type?: checkbox
+} | {
+  select: {
+    equals: string | string[]
+  } | {
+    does_not_equal: string | string[]
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: select
+} | {
+  multi_select: {
+    contains: string | string[]
+  } | {
+    does_not_contain: string | string[]
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: multi_select
+} | {
+  status: {
+    equals: any
+  } | {
+    does_not_equal: any
+  } | {
+    group_equals: any
+  } | {
+    group_does_not_equal: any
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: status
+} | {
+  date: {
+    equals: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    this_week: {
+    }
+  } | {
+    past_week: {
+    }
+  } | {
+    past_month: {
+    }
+  } | {
+    past_year: {
+    }
+  } | {
+    next_week: {
+    }
+  } | {
+    next_month: {
+    }
+  } | {
+    next_year: {
+    }
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: date
+} | {
+  people: {
+    contains: string | me
+  } | {
+    does_not_contain: string | me
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: people
+} | {
+  files: {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: files
+} | {
+  url: {
+    equals: string
+  } | {
+    does_not_equal: string
+  } | {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    starts_with: string
+  } | {
+    ends_with: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: url
+} | {
+  email: {
+    equals: string
+  } | {
+    does_not_equal: string
+  } | {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    starts_with: string
+  } | {
+    ends_with: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: email
+} | {
+  phone_number: {
+    equals: string
+  } | {
+    does_not_equal: string
+  } | {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    starts_with: string
+  } | {
+    ends_with: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: phone_number
+} | {
+  relation: {
+    contains: string
+  } | {
+    does_not_contain: string
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: relation
+} | {
+  created_by: {
+    contains: string | me
+  } | {
+    does_not_contain: string | me
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: created_by
+} | {
+  created_time: {
+    equals: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    this_week: {
+    }
+  } | {
+    past_week: {
+    }
+  } | {
+    past_month: {
+    }
+  } | {
+    past_year: {
+    }
+  } | {
+    next_week: {
+    }
+  } | {
+    next_month: {
+    }
+  } | {
+    next_year: {
+    }
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: created_time
+} | {
+  last_edited_by: {
+    contains: string | me
+  } | {
+    does_not_contain: string | me
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: last_edited_by
+} | {
+  last_edited_time: {
+    equals: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_before: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    on_or_after: string | today | tomorrow | yesterday | one_week_ago | one_week_from_now | one_month_ago | one_month_from_now
+  } | {
+    this_week: {
+    }
+  } | {
+    past_week: {
+    }
+  } | {
+    past_month: {
+    }
+  } | {
+    past_year: {
+    }
+  } | {
+    next_week: {
+    }
+  } | {
+    next_month: {
+    }
+  } | {
+    next_year: {
+    }
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: last_edited_time
+} | {
+  formula: {
+    string: {
+      equals: string
+    } | {
+      does_not_equal: string
+    } | {
+      contains: string
+    } | {
+      does_not_contain: string
+    } | {
+      starts_with: string
+    } | {
+      ends_with: string
+    } | any
+  } | {
+    checkbox: {
+      equals: boolean
+    } | {
+      does_not_equal: boolean
+    }
+  } | {
+    number: {
+      equals: number
+    } | {
+      does_not_equal: number
+    } | {
+      greater_than: number
+    } | {
+      less_than: number
+    } | {
+      greater_than_or_equal_to: number
+    } | {
+      less_than_or_equal_to: number
+    } | any
+  } | {
+    date: {
+      equals: any
+    } | {
+      before: any
+    } | {
+      after: any
+    } | {
+      on_or_before: any
+    } | {
+      on_or_after: any
+    } | {
+      this_week: any
+    } | {
+      past_week: any
+    } | {
+      past_month: any
+    } | {
+      past_year: any
+    } | {
+      next_week: any
+    } | {
+      next_month: any
+    } | {
+      next_year: any
+    } | any
+  },
+  property: string,
+  type?: formula
+} | {
+  unique_id: {
+    equals: number
+  } | {
+    does_not_equal: number
+  } | {
+    greater_than: number
+  } | {
+    less_than: number
+  } | {
+    greater_than_or_equal_to: number
+  } | {
+    less_than_or_equal_to: number
+  } | {
+    is_empty: true
+  } | {
+    is_not_empty: true
+  },
+  property: string,
+  type?: unique_id
+} | {
+  rollup: {
+    any: {
+      rich_text: any
+    } | {
+      number: any
+    } | {
+      checkbox: any
+    } | {
+      select: any
+    } | {
+      multi_select: any
+    } | {
+      relation: any
+    } | {
+      date: any
+    } | {
+      people: any
+    } | {
+      files: any
+    } | {
+      status: any
+    }
+  } | {
+    none: {
+      rich_text: any
+    } | {
+      number: any
+    } | {
+      checkbox: any
+    } | {
+      select: any
+    } | {
+      multi_select: any
+    } | {
+      relation: any
+    } | {
+      date: any
+    } | {
+      people: any
+    } | {
+      files: any
+    } | {
+      status: any
+    }
+  } | {
+    every: {
+      rich_text: any
+    } | {
+      number: any
+    } | {
+      checkbox: any
+    } | {
+      select: any
+    } | {
+      multi_select: any
+    } | {
+      relation: any
+    } | {
+      date: any
+    } | {
+      people: any
+    } | {
+      files: any
+    } | {
+      status: any
+    }
+  } | {
+    date: {
+      equals: any
+    } | {
+      before: any
+    } | {
+      after: any
+    } | {
+      on_or_before: any
+    } | {
+      on_or_after: any
+    } | {
+      this_week: any
+    } | {
+      past_week: any
+    } | {
+      past_month: any
+    } | {
+      past_year: any
+    } | {
+      next_week: any
+    } | {
+      next_month: any
+    } | {
+      next_year: any
+    } | any
+  } | {
+    number: {
+      equals: number
+    } | {
+      does_not_equal: number
+    } | {
+      greater_than: number
+    } | {
+      less_than: number
+    } | {
+      greater_than_or_equal_to: number
+    } | {
+      less_than_or_equal_to: number
+    } | any
+  },
+  property: string,
+  type?: rollup
+} | {
+  verification: {
+    status: verified | expired | none
+  } | {
+    does_not_equal: verified | expired | none
+  },
+  property: string,
+  type?: verification
+} | {
+  created_time: {
+    equals: any
+  } | {
+    before: any
+  } | {
+    after: any
+  } | {
+    on_or_before: any
+  } | {
+    on_or_after: any
+  } | {
+    this_week: any
+  } | {
+    past_week: any
+  } | {
+    past_month: any
+  } | {
+    past_year: any
+  } | {
+    next_week: any
+  } | {
+    next_month: any
+  } | {
+    next_year: any
+  } | any,
+  timestamp: created_time,
+  type?: created_time
+} | {
+  last_edited_time: {
+    equals: any
+  } | {
+    before: any
+  } | {
+    after: any
+  } | {
+    on_or_before: any
+  } | {
+    on_or_after: any
+  } | {
+    this_week: any
+  } | {
+    past_week: any
+  } | {
+    past_month: any
+  } | {
+    past_year: any
+  } | {
+    next_week: any
+  } | {
+    next_month: any
+  } | {
+    next_year: any
+  } | any,
+  timestamp: last_edited_time,
+  type?: last_edited_time
+} | null
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  property: string,
+  direction: ascending | descending
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quick_filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  type: table,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  group_by?: {
+    type: select | multi_select,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: status,
+    property_id: string,
+    group_by: group | option,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: person | created_by | last_edited_by,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: relation,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: date | created_time | last_edited_time,
+    property_id: string,
+    group_by: relative | day | week | month | year,
+    sort: any,
+    hide_empty_groups?: boolean,
+    start_day_of_week?: 0 | 1
+  } | {
+    type: text | title | url | email | phone_number,
+    property_id: string,
+    group_by: exact | alphabet_prefix,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: number,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean,
+    range_start?: number,
+    range_end?: number,
+    range_size?: number
+  } | {
+    type: checkbox,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: formula,
+    property_id: string,
+    group_by: any | any | any | any,
+    hide_empty_groups?: boolean
+  } | null,
+  subtasks?: {
+    property_id?: string,
+    display_mode?: show | hidden | flattened | disabled,
+    filter_scope?: parents | parents_and_subitems | subitems,
+    toggle_column_id?: string
+  } | null,
+  wrap_cells?: boolean,
+  frozen_column_index?: number,
+  show_vertical_lines?: boolean
+} | {
+  type: board,
+  group_by: {
+    type: select | multi_select,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: status,
+    property_id: string,
+    group_by: group | option,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: person | created_by | last_edited_by,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: relation,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: date | created_time | last_edited_time,
+    property_id: string,
+    group_by: relative | day | week | month | year,
+    sort: any,
+    hide_empty_groups?: boolean,
+    start_day_of_week?: 0 | 1
+  } | {
+    type: text | title | url | email | phone_number,
+    property_id: string,
+    group_by: exact | alphabet_prefix,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: number,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean,
+    range_start?: number,
+    range_end?: number,
+    range_size?: number
+  } | {
+    type: checkbox,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: formula,
+    property_id: string,
+    group_by: any | any | any | any,
+    hide_empty_groups?: boolean
+  },
+  sub_group_by?: {
+    type: select | multi_select,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: status,
+    property_id: string,
+    group_by: group | option,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: person | created_by | last_edited_by,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: relation,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: date | created_time | last_edited_time,
+    property_id: string,
+    group_by: relative | day | week | month | year,
+    sort: any,
+    hide_empty_groups?: boolean,
+    start_day_of_week?: 0 | 1
+  } | {
+    type: text | title | url | email | phone_number,
+    property_id: string,
+    group_by: exact | alphabet_prefix,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: number,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean,
+    range_start?: number,
+    range_end?: number,
+    range_size?: number
+  } | {
+    type: checkbox,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: formula,
+    property_id: string,
+    group_by: any | any | any | any,
+    hide_empty_groups?: boolean
+  } | null,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  cover?: {
+    type: page_cover | page_content | property,
+    property_id?: string
+  } | null,
+  cover_size?: small | medium | large | null,
+  cover_aspect?: contain | cover | null,
+  card_layout?: list | compact | null
+} | {
+  type: calendar,
+  date_property_id: string,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  view_range?: week | month | null,
+  show_weekends?: boolean | null
+} | {
+  type: timeline,
+  date_property_id: string,
+  end_date_property_id?: string | null,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  show_table?: boolean | null,
+  table_properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  preference?: {
+    zoom_level: hours | day | week | bi_week | month | quarter | year | 5_years,
+    center_timestamp?: number
+  } | null,
+  arrows_by?: {
+    property_id?: string | null
+  } | null,
+  color_by?: boolean | null
+} | {
+  type: gallery,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null,
+  cover?: {
+    type: page_cover | page_content | property,
+    property_id?: string
+  } | null,
+  cover_size?: small | medium | large | null,
+  cover_aspect?: contain | cover | null,
+  card_layout?: list | compact | null
+} | {
+  type: list,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null
+} | {
+  type: map,
+  height?: small | medium | large | extra_large | null,
+  map_by?: string | null,
+  properties?: {
+    property_id: string,
+    visible?: boolean,
+    width?: number,
+    wrap?: boolean,
+    status_show_as?: select | checkbox,
+    card_property_width_mode?: full_line | inline,
+    date_format?: full | short | month_day_year | day_month_year | year_month_day | relative,
+    time_format?: 12_hour | 24_hour | hidden
+  }[] | null
+} | {
+  type: form,
+  is_form_closed?: boolean | null,
+  anonymous_submissions?: boolean | null,
+  submission_permissions?: none | comment_only | reader | read_and_write | editor | null
+} | {
+  type: chart,
+  chart_type: column | bar | line | donut | number,
+  x_axis?: {
+    type: select | multi_select,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: status,
+    property_id: string,
+    group_by: group | option,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: person | created_by | last_edited_by,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: relation,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: date | created_time | last_edited_time,
+    property_id: string,
+    group_by: relative | day | week | month | year,
+    sort: any,
+    hide_empty_groups?: boolean,
+    start_day_of_week?: 0 | 1
+  } | {
+    type: text | title | url | email | phone_number,
+    property_id: string,
+    group_by: exact | alphabet_prefix,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: number,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean,
+    range_start?: number,
+    range_end?: number,
+    range_size?: number
+  } | {
+    type: checkbox,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: formula,
+    property_id: string,
+    group_by: any | any | any | any,
+    hide_empty_groups?: boolean
+  } | null,
+  y_axis?: {
+    aggregator: count | count_values | sum | average | median | min | max | range | unique | empty | not_empty | percent_empty | percent_not_empty | checked | unchecked | percent_checked | percent_unchecked | earliest_date | latest_date | date_range,
+    property_id?: string
+  } | null,
+  x_axis_property_id?: string | null,
+  y_axis_property_id?: string | null,
+  value?: {
+    aggregator: count | count_values | sum | average | median | min | max | range | unique | empty | not_empty | percent_empty | percent_not_empty | checked | unchecked | percent_checked | percent_unchecked | earliest_date | latest_date | date_range,
+    property_id?: string
+  } | null,
+  sort?: manual | x_ascending | x_descending | y_ascending | y_descending | null,
+  color_theme?: gray | blue | yellow | green | purple | teal | orange | pink | red | auto | colorful | null,
+  height?: small | medium | large | extra_large | null,
+  hide_empty_groups?: boolean | null,
+  legend_position?: off | bottom | side | null,
+  show_data_labels?: boolean | null,
+  axis_labels?: none | x_axis | y_axis | both | null,
+  grid_lines?: none | horizontal | vertical | both | null,
+  cumulative?: boolean | null,
+  smooth_line?: boolean | null,
+  hide_line_fill_area?: boolean | null,
+  group_style?: normal | percent | side_by_side | null,
+  y_axis_min?: number | null,
+  y_axis_max?: number | null,
+  donut_labels?: none | value | name | name_and_value | null,
+  hide_title?: boolean | null,
+  stack_by?: {
+    type: select | multi_select,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: status,
+    property_id: string,
+    group_by: group | option,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: person | created_by | last_edited_by,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: relation,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: date | created_time | last_edited_time,
+    property_id: string,
+    group_by: relative | day | week | month | year,
+    sort: any,
+    hide_empty_groups?: boolean,
+    start_day_of_week?: 0 | 1
+  } | {
+    type: text | title | url | email | phone_number,
+    property_id: string,
+    group_by: exact | alphabet_prefix,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: number,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean,
+    range_start?: number,
+    range_end?: number,
+    range_size?: number
+  } | {
+    type: checkbox,
+    property_id: string,
+    sort: any,
+    hide_empty_groups?: boolean
+  } | {
+    type: formula,
+    property_id: string,
+    group_by: any | any | any | any,
+    hide_empty_groups?: boolean
+  } | null,
+  reference_lines?: {
+    value: number,
+    label: string,
+    color: gray | lightgray | brown | yellow | orange | green | blue | purple | pink | red,
+    dash_style: solid | dash,
+    id?: string
+  }[] | null,
+  caption?: string | null,
+  color_by_value?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  object?: view | null,
+  id?: string | null,
+  parent?: {
+    type?: database_id | null,
+    database_id?: string | null
+  } | null,
+  type?: table | board | list | calendar | timeline | gallery | form | chart | map | dashboard | string | null
+} | {
+  object?: view | null,
+  id?: string | null,
+  parent?: {
+    type?: database_id | null,
+    database_id?: string | null
+  } | null,
+  name?: string | null,
+  type?: table | board | list | calendar | timeline | gallery | form | chart | map | dashboard | string | null,
+  created_time?: string | null,
+  last_edited_time?: string | null,
+  url?: string | null,
+  data_source_id?: string | null | null,
+  created_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null | null,
+  last_edited_by?: {
+    id?: string | null,
+    object?: user | null
+  } | null | null,
+  filter?: {
+    property?: string | null
+  } | {
+    timestamp?: created_time | last_edited_time | string | null
+  } | {
+    or?: (
+      {
+        property?: string | null
+      } | {
+        timestamp?: created_time | last_edited_time | string | null
+      } | {
+        or?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null,
+        and?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    and?: (
+      {
+        property?: string | null
+      } | {
+        timestamp?: created_time | last_edited_time | string | null
+      } | {
+        or?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null,
+        and?: (
+          {
+            property?: string | null
+          } | {
+            timestamp?: created_time | last_edited_time | string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | null | null,
+  sorts?: (
+    {
+      property?: string | null,
+      direction?: ascending | descending | string | null
+    } | {
+      timestamp?: created_time | last_edited_time | string | null,
+      direction?: ascending | descending | string | null
+    } | null
+  )[] | null | null,
+  quick_filters?: {
+  } | null | null,
+  configuration?: {
+    type?: table | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null,
+    subtasks?: any | null,
+    wrap_cells?: boolean | null,
+    frozen_column_index?: number | null,
+    show_vertical_lines?: boolean | null
+  } | {
+    type?: board | null,
+    group_by?: any | null,
+    sub_group_by?: any | null,
+    properties?: (any | null)[] | null,
+    cover?: any | null,
+    cover_size?: small | medium | large | string | null,
+    cover_aspect?: contain | cover | string | null,
+    card_layout?: list | compact | string | null
+  } | {
+    type?: calendar | null,
+    date_property_id?: string | null,
+    date_property_name?: string | null,
+    properties?: (any | null)[] | null,
+    view_range?: week | month | string | null,
+    show_weekends?: boolean | null
+  } | {
+    type?: timeline | null,
+    date_property_id?: string | null,
+    date_property_name?: string | null,
+    end_date_property_id?: string | null,
+    end_date_property_name?: string | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null,
+    show_table?: boolean | null,
+    table_properties?: (any | null)[] | null,
+    preference?: any | null,
+    arrows_by?: any | null,
+    color_by?: boolean | null
+  } | {
+    type?: gallery | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null,
+    cover?: any | null,
+    cover_size?: small | medium | large | string | null,
+    cover_aspect?: contain | cover | string | null,
+    card_layout?: list | compact | string | null
+  } | {
+    type?: list | null,
+    properties?: (any | null)[] | null,
+    group_by?: any | null
+  } | {
+    type?: map | null,
+    height?: small | medium | large | extra_large | string | null,
+    map_by?: string | null,
+    map_by_property_name?: string | null,
+    properties?: (any | null)[] | null
+  } | {
+    type?: form | null,
+    is_form_closed?: boolean | null,
+    anonymous_submissions?: boolean | null,
+    submission_permissions?: none | comment_only | reader | read_and_write | editor | string | null
+  } | {
+    type?: chart | null,
+    chart_type?: column | bar | line | donut | number | string | null,
+    x_axis?: any | null | null,
+    y_axis?: any | null | null,
+    x_axis_property_id?: string | null,
+    y_axis_property_id?: string | null,
+    value?: any | null,
+    sort?: manual | x_ascending | x_descending | y_ascending | y_descending | string | null,
+    color_theme?: gray | blue | yellow | green | purple | teal | orange | pink | red | auto | colorful | string | null,
+    height?: small | medium | large | extra_large | string | null,
+    hide_empty_groups?: boolean | null,
+    legend_position?: off | bottom | side | string | null,
+    show_data_labels?: boolean | null,
+    axis_labels?: none | x_axis | y_axis | both | string | null,
+    grid_lines?: none | horizontal | vertical | both | string | null,
+    cumulative?: boolean | null,
+    smooth_line?: boolean | null,
+    hide_line_fill_area?: boolean | null,
+    group_style?: normal | percent | side_by_side | string | null,
+    y_axis_min?: number | null | null,
+    y_axis_max?: number | null | null,
+    donut_labels?: none | value | name | name_and_value | string | null,
+    hide_title?: boolean | null,
+    stack_by?: any | null | null,
+    reference_lines?: (any | null)[] | null | null,
+    caption?: string | null | null,
+    color_by_value?: boolean | null
+  } | {
+    type?: dashboard | null,
+    rows?: (any | null)[] | null
+  } | null | null,
+  dashboard_view_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

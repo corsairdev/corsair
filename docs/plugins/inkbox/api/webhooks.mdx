@@ -1,0 +1,580 @@
+---
+title: "Inkbox API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Inkbox API reference for Webhooks: 8 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deliveries.list
+
+`webhooks.deliveries.list`
+
+Lists logged webhook delivery attempts, newest first, filterable by identity, subscription, phone number, `event_type` and `success`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.webhooks.deliveries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `subscription_id` | `string \| null` | No | — |
+| `phone_number_id` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deliveries full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  replayable?: boolean | null,
+  replay_unavailable_reason?: string | null | null,
+  webhook_subscription_id?: string | null | null,
+  phone_number_id?: string | null | null,
+  event_id?: string | null,
+  event_type?: string | null,
+  url?: string | null,
+  request_payload?: string | null,
+  response_status?: number | null | null,
+  response_body?: string | null | null,
+  error_detail?: string | null | null,
+  duration_ms?: number | null | null,
+  is_replay?: boolean | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliveries.replay
+
+`webhooks.deliveries.replay`
+
+Re-sends a logged webhook event to its subscription's current URL and auth token, recording a new delivery.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.webhooks.deliveries.replay({ delivery_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `replayable` | `boolean \| null` | No | — |
+| `replay_unavailable_reason` | `string \| null \| null` | No | — |
+| `webhook_subscription_id` | `string \| null \| null` | No | Subscription this delivery targeted; null for incoming-call deliveries. |
+| `phone_number_id` | `string \| null \| null` | No | Phone number for incoming-call deliveries (which have no subscription). |
+| `event_id` | `string \| null` | No | Envelope event id (evt_...), or the call id for incoming-call rows. |
+| `event_type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `request_payload` | `string \| null` | No | Delivered request body; contact enrichment is omitted from identity-scoped history. |
+| `response_status` | `number \| null \| null` | No | HTTP status returned by the endpoint; null on transport failure. |
+| `response_body` | `string \| null \| null` | No | Truncated response snippet; omitted when contact enrichment is removed from scoped history. |
+| `error_detail` | `string \| null \| null` | No | Transport error summary, if any. |
+| `duration_ms` | `number \| null \| null` | No | — |
+| `is_replay` | `boolean \| null` | No | True if this row was produced by a manual replay. |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getCatalog
+
+`webhooks.getCatalog`
+
+Lists the webhook event types you can subscribe to, with example signature headers.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.webhooks.getCatalog({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supports_identity_subscriptions` | `boolean \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `example_signature_headers` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event_type?: string | null,
+  resource_type?: string | null,
+  delivery_path?: string | null,
+  payload_schema?: string | null,
+  summary?: string | null,
+  description?: string | null,
+  trigger_text?: string | null,
+  delivery_text?: string | null,
+  response_text?: string | null,
+  response_required?: boolean | null,
+  example_payload?: string | null,
+  example_response?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.create
+
+`webhooks.subscriptions.create`
+
+Subscribes a `url` to webhook `event_types` (mail, SMS, calls, iMessage and more) for an identity, mailbox or phone number. Returns the identity's signing key once if new.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.webhooks.subscriptions.create({
+	agent_identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	url: 'https://example.com/inkbox/webhooks',
+	event_types: ['message.received', 'text.received'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string \| null` | No | — |
+| `phone_number_id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `url` | `string` | Yes | — |
+| `event_types` | `(message.received \| message.sent \| message.forwarded \| message.delivered \| message.bounced \| message.failed \| text.received \| text.sent \| text.delivered \| text.delivery_failed \| text.delivery_unconfirmed \| call.ended \| imessage.received \| imessage.reaction_received \| imessage.sent \| imessage.delivered \| imessage.delivery_failed \| message.transcription_finished \| whatsapp.reaction_received \| whatsapp.received \| whatsapp.sent \| whatsapp.delivered \| whatsapp.delivery_failed \| whatsapp.delivery_unconfirmed \| a2a.task.created \| a2a.task.message \| a2a.task.canceled \| a2a.sent_task.updated \| slack.dm_received \| slack.group_dm_received \| slack.channel_message_received \| slack.mention_received \| slack.thread_reply_received \| slack.message_updated \| slack.message_deleted \| slack.reaction_added \| slack.reaction_removed \| slack.member_joined \| slack.member_left \| slack.channel_updated \| slack.file_shared \| slack.file_changed \| slack.file_deleted \| slack.pin_added \| slack.pin_removed \| slack.connection_changed \| slack.message_sent \| slack.message_send_failed \| slack.message_send_unknown \| slack.interaction \| slack.session_stopped)[]` | Yes | — |
+| `context_config` | `object \| null` | No | Optional per-class conversation context (email/texts/calls) included in received-event payloads. Omit or null for none. |
+| `auth_token` | `string \| null` | No | Optional bearer token for endpoints that require it; sent as 'Authorization: Bearer &lt;token&gt;' on every delivery and returned on subscription reads. |
+
+<AccordionGroup>
+<Accordion title="context_config full type">
+
+```text
+{
+  email?: {
+    mode: count,
+    count: number
+  } | {
+    mode: window,
+    hours: number
+  } | null,
+  texts?: {
+    mode: count,
+    count: number
+  } | {
+    mode: window,
+    hours: number
+  } | null,
+  calls?: {
+    mode: count,
+    count: number
+  } | {
+    mode: window,
+    hours: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null \| null` | No | — |
+| `phone_number_id` | `string \| null \| null` | No | — |
+| `agent_identity_id` | `string \| null \| null` | No | — |
+| `owner_identity_id` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event_types` | `(string \| string \| string \| string \| string \| string \| string \| string)[] \| null` | No | — |
+| `context_config` | `object \| null` | No | — |
+| `auth_token` | `string \| null \| null` | No | — |
+| `has_auth_token` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `signing_key` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="context_config full type">
+
+```text
+{
+  email?: {
+    mode?: string | null,
+    count?: number | null
+  } | {
+    mode?: string | null,
+    hours?: number | null
+  } | null | null,
+  texts?: {
+    mode?: string | null,
+    count?: number | null
+  } | {
+    mode?: string | null,
+    hours?: number | null
+  } | null | null,
+  calls?: {
+    mode?: string | null,
+    count?: number | null
+  } | {
+    mode?: string | null,
+    hours?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.delete
+
+`webhooks.subscriptions.delete`
+
+Deletes a webhook subscription, stopping all its event notifications.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.webhooks.subscriptions.delete({ sub_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+| `scope` | `identity \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## subscriptions.get
+
+`webhooks.subscriptions.get`
+
+Returns one webhook subscription with its URL, event types and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.webhooks.subscriptions.get({ sub_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null \| null` | No | — |
+| `phone_number_id` | `string \| null \| null` | No | — |
+| `agent_identity_id` | `string \| null \| null` | No | — |
+| `owner_identity_id` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event_types` | `(string \| string \| string \| string \| string \| string \| string \| string)[] \| null` | No | — |
+| `context_config` | `object \| null` | No | — |
+| `auth_token` | `string \| null \| null` | No | — |
+| `has_auth_token` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="context_config full type">
+
+```text
+{
+  email?: {
+    mode?: string | null,
+    count?: number | null
+  } | {
+    mode?: string | null,
+    hours?: number | null
+  } | null | null,
+  texts?: {
+    mode?: string | null,
+    count?: number | null
+  } | {
+    mode?: string | null,
+    hours?: number | null
+  } | null | null,
+  calls?: {
+    mode?: string | null,
+    count?: number | null
+  } | {
+    mode?: string | null,
+    hours?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.list
+
+`webhooks.subscriptions.list`
+
+Lists active webhook subscriptions, newest first, filterable by identity, mailbox, phone number, `url` or `event_type`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.webhooks.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mailbox_id` | `string \| null` | No | — |
+| `phone_number_id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event_type` | `message.received \| message.sent \| message.forwarded \| message.delivered \| message.bounced \| message.failed \| text.received \| text.sent \| text.delivered \| text.delivery_failed \| text.delivery_unconfirmed \| call.ended \| imessage.received \| imessage.reaction_received \| imessage.sent \| imessage.delivered \| imessage.delivery_failed \| message.transcription_finished \| whatsapp.reaction_received \| whatsapp.received \| whatsapp.sent \| whatsapp.delivered \| whatsapp.delivery_failed \| whatsapp.delivery_unconfirmed \| a2a.task.created \| a2a.task.message \| a2a.task.canceled \| a2a.sent_task.updated \| slack.dm_received \| slack.group_dm_received \| slack.channel_message_received \| slack.mention_received \| slack.thread_reply_received \| slack.message_updated \| slack.message_deleted \| slack.reaction_added \| slack.reaction_removed \| slack.member_joined \| slack.member_left \| slack.channel_updated \| slack.file_shared \| slack.file_changed \| slack.file_deleted \| slack.pin_added \| slack.pin_removed \| slack.connection_changed \| slack.message_sent \| slack.message_send_failed \| slack.message_send_unknown \| slack.interaction \| slack.session_stopped \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number` | No | — |
+| `scope` | `identity \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  mailbox_id?: string | null | null,
+  phone_number_id?: string | null | null,
+  agent_identity_id?: string | null | null,
+  owner_identity_id?: string | null | null,
+  url?: string | null,
+  event_types?: (string | string | string | string | string | string | string | string)[] | null,
+  context_config?: {
+    email?: {
+      mode?: string | null,
+      count?: number | null
+    } | {
+      mode?: string | null,
+      hours?: number | null
+    } | null | null,
+    texts?: {
+      mode?: string | null,
+      count?: number | null
+    } | {
+      mode?: string | null,
+      hours?: number | null
+    } | null | null,
+    calls?: {
+      mode?: string | null,
+      count?: number | null
+    } | {
+      mode?: string | null,
+      hours?: number | null
+    } | null | null
+  } | null | null,
+  auth_token?: string | null | null,
+  has_auth_token?: boolean | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.update
+
+`webhooks.subscriptions.update`
+
+Updates a webhook subscription's `url`, `event_types` (replaces the whole selection), `context_config` or `auth_token`.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.webhooks.subscriptions.update({ sub_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub_id` | `string` | Yes | — |
+| `scope` | `identity \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event_types` | `(message.received \| message.sent \| message.forwarded \| message.delivered \| message.bounced \| message.failed \| text.received \| text.sent \| text.delivered \| text.delivery_failed \| text.delivery_unconfirmed \| call.ended \| imessage.received \| imessage.reaction_received \| imessage.sent \| imessage.delivered \| imessage.delivery_failed \| message.transcription_finished \| whatsapp.reaction_received \| whatsapp.received \| whatsapp.sent \| whatsapp.delivered \| whatsapp.delivery_failed \| whatsapp.delivery_unconfirmed \| a2a.task.created \| a2a.task.message \| a2a.task.canceled \| a2a.sent_task.updated \| slack.dm_received \| slack.group_dm_received \| slack.channel_message_received \| slack.mention_received \| slack.thread_reply_received \| slack.message_updated \| slack.message_deleted \| slack.reaction_added \| slack.reaction_removed \| slack.member_joined \| slack.member_left \| slack.channel_updated \| slack.file_shared \| slack.file_changed \| slack.file_deleted \| slack.pin_added \| slack.pin_removed \| slack.connection_changed \| slack.message_sent \| slack.message_send_failed \| slack.message_send_unknown \| slack.interaction \| slack.session_stopped)[] \| null` | No | — |
+| `context_config` | `object \| null` | No | — |
+| `auth_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="context_config full type">
+
+```text
+{
+  email?: {
+    mode: count,
+    count: number
+  } | {
+    mode: window,
+    hours: number
+  } | null,
+  texts?: {
+    mode: count,
+    count: number
+  } | {
+    mode: window,
+    hours: number
+  } | null,
+  calls?: {
+    mode: count,
+    count: number
+  } | {
+    mode: window,
+    hours: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `mailbox_id` | `string \| null \| null` | No | — |
+| `phone_number_id` | `string \| null \| null` | No | — |
+| `agent_identity_id` | `string \| null \| null` | No | — |
+| `owner_identity_id` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event_types` | `(string \| string \| string \| string \| string \| string \| string \| string)[] \| null` | No | — |
+| `context_config` | `object \| null` | No | — |
+| `auth_token` | `string \| null \| null` | No | — |
+| `has_auth_token` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="context_config full type">
+
+```text
+{
+  email?: {
+    mode?: string | null,
+    count?: number | null
+  } | {
+    mode?: string | null,
+    hours?: number | null
+  } | null | null,
+  texts?: {
+    mode?: string | null,
+    count?: number | null
+  } | {
+    mode?: string | null,
+    hours?: number | null
+  } | null | null,
+  calls?: {
+    mode?: string | null,
+    count?: number | null
+  } | {
+    mode?: string | null,
+    hours?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,915 @@
+---
+title: "MaintainX API: Vendors"
+sidebarTitle: "Vendors"
+description: "MaintainX API reference for Vendors: 13 `maintainx.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MaintainX API reference](/plugins/maintainx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vendors.create`
+
+Create new vendor
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.vendors.create({
+	body: { name: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  extraFields?: Record<string, string>,
+  emails?: string[],
+  phoneNumbers?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Global ID of the vendor |
+
+
+
+---
+
+## createContact
+
+`vendors.createContact`
+
+Create new contact
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.vendors.createContact({
+	path: { id: 1 },
+	body: { name: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  role?: string | null,
+  email?: string | null,
+  phoneNumber?: string | null,
+  extension?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Global ID of the contact |
+| `name` | `string` | Yes | — |
+| `role` | `string \| null` | Yes | Role/Label of the contact. |
+| `email` | `string \| null` | Yes | Email address of contact. |
+| `phoneNumber` | `string \| null` | Yes | Phone number of contact |
+| `extension` | `string \| null` | Yes | Phone number extension |
+| `vendorId` | `number` | Yes | ID of vendor that contact will be associated to |
+
+
+
+---
+
+## delete
+
+`vendors.delete`
+
+Delete vendor
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.vendors.delete({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteContact
+
+`vendors.deleteContact`
+
+Delete contact
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.vendors.deleteContact({
+	path: { id: 1, contactId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  contactId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`vendors.get`
+
+Get vendor
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.vendors.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="vendor full type">
+
+```text
+{
+  id: number,
+  name: string,
+  emails?: string[],
+  phoneNumbers?: string[],
+  description?: string | null,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  contactIds?: number[],
+  deletedAt?: string | null,
+  extraFields?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContact
+
+`vendors.getContact`
+
+Get contact
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.vendors.getContact({
+	path: { id: 1, contactId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  contactId: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorContact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="vendorContact full type">
+
+```text
+{
+  id: number,
+  name: string,
+  role: string | null,
+  email: string | null,
+  phoneNumber: string | null,
+  extension: string | null,
+  vendorId: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vendors.list`
+
+List vendors
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.vendors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+| `organizationIds` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  customFields?: Record<string, (string | number)[]>,
+  expand?: extra_fields[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendors` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Vendors. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Vendors. |
+
+<AccordionGroup>
+<Accordion title="vendors full type">
+
+```text
+{
+  id: number,
+  name: string,
+  extraFields?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`vendors.listContacts`
+
+List contacts
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.vendors.listContacts({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Contacts. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Contacts. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id: number,
+  name: string,
+  role: string | null,
+  email: string | null,
+  phoneNumber: string | null,
+  extension: string | null,
+  vendorId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAttachment
+
+`vendors.removeAttachment`
+
+Remove vendor attachment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.vendors.removeAttachment({
+	path: { id: 1, filename: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`vendors.update`
+
+Update vendor
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.vendors.update({
+	path: { id: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  extraFields?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="vendor full type">
+
+```text
+{
+  id: number,
+  name: string,
+  emails?: string[],
+  phoneNumbers?: string[],
+  description?: string | null,
+  thumbnail?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  attachments?: {
+    id: number,
+    mimeType: string,
+    fileName: string,
+    url: string,
+    createdAt: string,
+    width?: number | null,
+    height?: number | null
+  }[],
+  contactIds?: number[],
+  deletedAt?: string | null,
+  extraFields?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAttachment
+
+`vendors.updateAttachment`
+
+Update vendor attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.vendors.updateAttachment({
+	path: { id: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+
+## updateContact
+
+`vendors.updateContact`
+
+Update contact
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.vendors.updateContact({
+	path: { id: 1, contactId: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  contactId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  role?: string | null,
+  email?: string | null,
+  phoneNumber?: string | null,
+  extension?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: number,
+  name: string,
+  role: string | null,
+  email: string | null,
+  phoneNumber: string | null,
+  extension: string | null,
+  vendorId: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateThumbnail
+
+`vendors.updateThumbnail`
+
+Update vendor's thumbnail
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.vendors.updateThumbnail({
+	path: { id: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+

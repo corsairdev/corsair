@@ -1,0 +1,634 @@
+---
+title: "Frame.io API: Comments"
+sidebarTitle: "Comments"
+description: "Frame.io API reference for Comments: 6 `frameio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Create a comment on a file. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.comments.create({
+	data: {
+		anchor: { x: 0.5, y: 0.5 },
+		annotation: '[{"tool":"rect","color":"#F22237","size":8,"x":0.277726001863933,"y":0.12909555568499534,"w":0.3153168321877913,"h":0.5308131407269339,"ix":0.277726001863933,"iy":0.12909555568499534,"radius":8}]',
+		attachments: [{ file_size: 1024000, media_type: 'image/png', name: 'screenshot.png' }],
+		completed: false,
+		duration: 10,
+		links: [{ end_index: 13, start_index: 5, url: 'https://www.example.com' }],
+		page: 4,
+		text: 'This is great!',
+		text_review_annotation: {
+			bounds: [{
+				height: 42,
+				width: 130,
+				x: 12.5,
+				y: 24,
+			}],
+			selection_text: 'existing copy',
+			suggested_text: 'updated copy',
+			text_review_annotation_type: 'replace',
+		},
+		timestamp: '00:00:02:12',
+	},
+	account_id: '2d24a8ef-1b0e-4dec-82f7-f3d56d8d326c',
+	file_id: 'f70e8ae5-e314-401d-86af-68810cfc954f',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `file_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `timestamp_as_timecode` | `boolean` | No | Enables display of timestamp as timecode (HH:MM:SS:FF) when true |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  anchor?: {
+    x: number,
+    y: number
+  } | null,
+  annotation?: string | null,
+  attachments?: {
+    file_size: number,
+    media_type: string,
+    name: string
+  }[],
+  completed?: boolean | null,
+  duration?: number | null,
+  links?: {
+    end_index: number,
+    start_index: number,
+    url: string
+  }[],
+  page?: number | null,
+  text: string,
+  text_review_annotation?: {
+    bounds: {
+      height: number,
+      width: number,
+      x: number,
+      y: number
+    }[],
+    selection_text: string | null,
+    suggested_text: string | null,
+    text_review_annotation_type: highlight | insert | remove | replace
+  },
+  timestamp?: string | null | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  anchor?: {
+    x?: number | null,
+    y?: number | null
+  } | null | null,
+  annotation?: string | null | null,
+  attachments?: {
+    created_at?: string | null,
+    file_size?: number | null,
+    id?: string | null,
+    media_type?: string | null | null,
+    name?: string | null,
+    upload_urls?: string[] | null | null
+  }[] | null | null,
+  completed_at?: string | null | null,
+  completer_id?: string | null | null,
+  created_at?: string | null,
+  duration?: number | null | null,
+  file_id?: string | null,
+  id?: string | null,
+  links?: {
+    end_index?: number | null,
+    start_index?: number | null,
+    text?: string | null,
+    url?: string | null
+  }[] | null,
+  mentions?: {
+    end_index?: number | null,
+    start_index?: number | null,
+    text?: string | null,
+    user_id?: string | null
+  }[] | null,
+  page?: number | null | null,
+  text?: string | null,
+  text_edited_at?: string | null | null,
+  text_review_annotation?: {
+    bounds?: {
+      height?: number | null,
+      width?: number | null,
+      x?: number | null,
+      y?: number | null
+    }[] | null,
+    selection_text?: string | null | null,
+    suggested_text?: string | null | null,
+    text_review_annotation_type?: string | null
+  } | null | null,
+  timestamp?: string | null | number | null | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete comment from an asset. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.comments.delete({ account_id: '6de74b56-1d86-48d4-bb1d-a15e830f32d4', comment_id: 'c7c047e4-4bf4-433d-9298-a2cf0315c60e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `comment_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAttachment
+
+`comments.deleteAttachment`
+
+Delete an attachment from a comment. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.comments.deleteAttachment({ account_id: '3b15798c-2154-418b-9f45-d83a5f12f194', comment_id: 'f605ab0d-ff30-449a-bf87-4103050bd7e7', attachment_id: '276fa9b0-b512-4795-8e8a-5a0598d66293' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `comment_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `attachment_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Show a single comment on a file. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.comments.get({ account_id: '23440fc5-0ae8-45ed-92fa-eac9c0aa4445', comment_id: '9e310831-6a11-42c9-9b2c-61ed069fce43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `comment_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `timestamp_as_timecode` | `boolean` | No | Enables display of timestamp as timecode (HH:MM:SS:FF) when true |
+| `include` | `owner \| replies` | No | Include query parameter for comments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  anchor?: {
+    x?: number | null,
+    y?: number | null
+  } | null | null,
+  annotation?: string | null | null,
+  attachments?: {
+    created_at?: string | null,
+    file_size?: number | null,
+    id?: string | null,
+    media_type?: string | null | null,
+    name?: string | null,
+    upload_urls?: string[] | null | null
+  }[] | null | null,
+  completed_at?: string | null | null,
+  completer_id?: string | null | null,
+  created_at?: string | null,
+  duration?: number | null | null,
+  file_id?: string | null,
+  id?: string | null,
+  links?: {
+    end_index?: number | null,
+    start_index?: number | null,
+    text?: string | null,
+    url?: string | null
+  }[] | null,
+  mentions?: {
+    end_index?: number | null,
+    start_index?: number | null,
+    text?: string | null,
+    user_id?: string | null
+  }[] | null,
+  page?: number | null | null,
+  text?: string | null,
+  text_edited_at?: string | null | null,
+  text_review_annotation?: {
+    bounds?: {
+      height?: number | null,
+      width?: number | null,
+      x?: number | null,
+      y?: number | null
+    }[] | null,
+    selection_text?: string | null | null,
+    suggested_text?: string | null | null,
+    text_review_annotation_type?: string | null
+  } | null | null,
+  timestamp?: string | null | number | null | null,
+  updated_at?: string | null,
+  owner?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  replies?: {
+    anchor?: {
+      x?: number | null,
+      y?: number | null
+    } | null | null,
+    annotation?: string | null | null,
+    attachments?: any[] | null | null,
+    completed_at?: string | null | null,
+    completer_id?: string | null | null,
+    created_at?: string | null,
+    duration?: number | null | null,
+    file_id?: string | null,
+    id?: string | null,
+    links?: any[] | null,
+    mentions?: any[] | null,
+    page?: number | null | null,
+    text?: string | null,
+    text_edited_at?: string | null | null,
+    text_review_annotation?: {
+      bounds?: any[] | null,
+      selection_text?: string | null | null,
+      suggested_text?: string | null | null,
+      text_review_annotation_type?: string | null
+    } | null | null,
+    timestamp?: any | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+List comments on a given asset. Rate Limits: 100 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frameio.api.comments.list({ account_id: '112531f5-ed82-4a33-a712-6d2511f90296', file_id: 'ab41bd56-5cdd-4cff-a9ba-dd0078f15cc7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `file_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `timestamp_as_timecode` | `boolean` | No | Enables display of timestamp as timecode (HH:MM:SS:FF) when true |
+| `include` | `owner \| replies` | No | Include query parameter for comments |
+| `sort` | `owner_asc \| owner_desc \| completed_at_asc \| completed_at_desc \| created_at_asc \| created_at_desc` | No | Sort comments by query params |
+| `after` | `string \| null` | No | Opaque Cursor query param for requests returning paginated results. &lt;br/&gt; NOTE: this value is auto-generated and included as part of links from a previous response. It is not intended to be human readable. |
+| `page_size` | `number` | No | Page size query param for requests |
+| `include_total_count` | `boolean` | No | Page query param to include the count of all entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Comments |
+| `links` | `object \| null` | No | Links to paginated data |
+| `total_count` | `number \| null \| null` | No | Total count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  anchor?: {
+    x?: number | null,
+    y?: number | null
+  } | null | null,
+  annotation?: string | null | null,
+  attachments?: {
+    created_at?: string | null,
+    file_size?: number | null,
+    id?: string | null,
+    media_type?: string | null | null,
+    name?: string | null,
+    upload_urls?: string[] | null | null
+  }[] | null | null,
+  completed_at?: string | null | null,
+  completer_id?: string | null | null,
+  created_at?: string | null,
+  duration?: number | null | null,
+  file_id?: string | null,
+  id?: string | null,
+  links?: {
+    end_index?: number | null,
+    start_index?: number | null,
+    text?: string | null,
+    url?: string | null
+  }[] | null,
+  mentions?: {
+    end_index?: number | null,
+    start_index?: number | null,
+    text?: string | null,
+    user_id?: string | null
+  }[] | null,
+  page?: number | null | null,
+  text?: string | null,
+  text_edited_at?: string | null | null,
+  text_review_annotation?: {
+    bounds?: {
+      height?: number | null,
+      width?: number | null,
+      x?: number | null,
+      y?: number | null
+    }[] | null,
+    selection_text?: string | null | null,
+    suggested_text?: string | null | null,
+    text_review_annotation_type?: string | null
+  } | null | null,
+  timestamp?: string | null | number | null | null,
+  updated_at?: string | null,
+  owner?: {
+    active?: boolean | null | null,
+    adobe_user_id?: string | null | null,
+    avatar_url?: string | null | null,
+    email?: string | null,
+    id?: string | null | null,
+    name?: string | null | null
+  } | null,
+  replies?: {
+    anchor?: {
+      x?: number | null,
+      y?: number | null
+    } | null | null,
+    annotation?: string | null | null,
+    attachments?: any[] | null | null,
+    completed_at?: string | null | null,
+    completer_id?: string | null | null,
+    created_at?: string | null,
+    duration?: number | null | null,
+    file_id?: string | null,
+    id?: string | null,
+    links?: any[] | null,
+    mentions?: any[] | null,
+    page?: number | null | null,
+    text?: string | null,
+    text_edited_at?: string | null | null,
+    text_review_annotation?: {
+      bounds?: any[] | null,
+      selection_text?: string | null | null,
+      suggested_text?: string | null | null,
+      text_review_annotation_type?: string | null
+    } | null | null,
+    timestamp?: any | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Update comment on given asset. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `write`
+
+```ts
+await corsair.frameio.api.comments.update({
+	data: {
+		anchor: { x: 0.5, y: 0.5 },
+		annotation: '[{"tool":"rect","color":"#F22237","size":8,"x":0.277726001863933,"y":0.12909555568499534,"w":0.3153168321877913,"h":0.5308131407269339,"ix":0.277726001863933,"iy":0.12909555568499534,"radius":8}]',
+		completed: false,
+		duration: 10,
+		links: [{ end_index: 13, start_index: 5, url: 'https://www.example.com' }],
+		page: 4,
+		text: 'This is great!',
+		text_review_annotation: { selection_text: 'existing copy', suggested_text: 'updated copy' },
+		timestamp: 100,
+	},
+	account_id: '067f7b47-581f-4d93-beea-ad4b679c94dc',
+	comment_id: 'c9a2e302-2186-40ac-b621-070cb2947f7b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `comment_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `timestamp_as_timecode` | `boolean` | No | Enables display of timestamp as timecode (HH:MM:SS:FF) when true |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  anchor?: {
+    x: number,
+    y: number
+  } | null,
+  annotation?: string | null,
+  completed?: boolean | null,
+  duration?: number | null,
+  links?: {
+    end_index: number,
+    start_index: number,
+    url: string
+  }[],
+  page?: number | null,
+  text?: string,
+  text_review_annotation?: {
+    bounds?: {
+      height: number,
+      width: number,
+      x: number,
+      y: number
+    }[],
+    selection_text?: string | null,
+    suggested_text?: string | null,
+    text_review_annotation_type?: highlight | insert | remove | replace
+  },
+  timestamp?: string | null | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  anchor?: {
+    x?: number | null,
+    y?: number | null
+  } | null | null,
+  annotation?: string | null | null,
+  attachments?: {
+    created_at?: string | null,
+    file_size?: number | null,
+    id?: string | null,
+    media_type?: string | null | null,
+    name?: string | null,
+    upload_urls?: string[] | null | null
+  }[] | null | null,
+  completed_at?: string | null | null,
+  completer_id?: string | null | null,
+  created_at?: string | null,
+  duration?: number | null | null,
+  file_id?: string | null,
+  id?: string | null,
+  links?: {
+    end_index?: number | null,
+    start_index?: number | null,
+    text?: string | null,
+    url?: string | null
+  }[] | null,
+  mentions?: {
+    end_index?: number | null,
+    start_index?: number | null,
+    text?: string | null,
+    user_id?: string | null
+  }[] | null,
+  page?: number | null | null,
+  text?: string | null,
+  text_edited_at?: string | null | null,
+  text_review_annotation?: {
+    bounds?: {
+      height?: number | null,
+      width?: number | null,
+      x?: number | null,
+      y?: number | null
+    }[] | null,
+    selection_text?: string | null | null,
+    suggested_text?: string | null | null,
+    text_review_annotation_type?: string | null
+  } | null | null,
+  timestamp?: string | null | number | null | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

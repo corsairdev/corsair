@@ -1,0 +1,1313 @@
+---
+title: "Moz API: Keywords"
+sidebarTitle: "Keywords"
+description: "Moz API reference for Keywords: 11 `moz.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Moz API reference](/plugins/moz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## difficulty
+
+`keywords.difficulty`
+
+Retrieve the most recent difficulty metric for any keyword that exists in our database. Costs 1 row per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.keywords.difficulty({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object` | Yes | The SERP query object describes a keyword or search phrase in combination with several options to specify how the query is run (i.e. how a SERP should be retrieved for this keyword if necessary). |
+| `options` | `object` | No | Options to further refine the keyword metrics that are returned. `include_intent` defaults to `false` if not provided. |
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop | mobile_android | mobile_ios,
+  engine: google | bing | yahoo,
+  vicinity?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean,
+  max_age?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword_metrics` | `object \| null` | No | — |
+| `serp_query` | `object \| null` | No | — |
+| `options` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keyword_metrics full type">
+
+```text
+{
+  metadata?: {
+    collected_at?: string | null
+  } | null,
+  volume?: any,
+  difficulty?: number | null,
+  organic_ctr?: any,
+  priority?: any,
+  intent?: any
+} | null
+```
+</Accordion>
+
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword?: string | null,
+  locale?: string | null,
+  device?: string | null,
+  engine?: string | null,
+  vicinity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean | number | null,
+  max_age?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateMetrics
+
+`keywords.generateMetrics`
+
+Trigger on-demand collection of a SERP and return the refreshed metrics once collection is complete. Asynchronous: answers with an async_call to poll with jobs.lookup. Quota cost varies by request. Runs a fresh on-demand SERP collection, billed per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moz.api.keywords.generateMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object` | Yes | The SERP query object describes a keyword or search phrase in combination with several options to specify how the query is run (i.e. how a SERP should be retrieved for this keyword if necessary). |
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop | mobile_android | mobile_ios,
+  engine: google | bing | yahoo,
+  vicinity?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_call` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="async_call full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  status?: string | null,
+  ttl?: number | null,
+  result?: {
+    keyword_metrics?: {
+      volume?: number | null,
+      difficulty?: number | null,
+      organic_ctr?: number | null,
+      priority?: number | null,
+      intent?: {
+        primary_intents?: (string | null)[] | null,
+        all_intents?: (
+          {
+            label?: string | null,
+            score?: number | null
+          } | null
+        )[] | null
+      } | null
+    } | null,
+    serp_query?: {
+      keyword?: string | null,
+      locale?: string | null,
+      device?: string | null,
+      engine?: string | null,
+      vicinity?: string | null
+    } | null
+  } | null,
+  error?: {
+    message?: string | null,
+    code?: number | null,
+    status?: number | null,
+    data?: {
+      explanation?: string | null,
+      issue?: string | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateSerp
+
+`keywords.generateSerp`
+
+Trigger on-demand collection of a SERP, returning it upon completion. Asynchronous: answers with an async_call to poll with jobs.lookup. Quota cost varies by request. Runs a fresh on-demand SERP collection, billed per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moz.api.keywords.generateSerp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object` | Yes | The SERP query object describes a keyword or search phrase in combination with several options to specify how the query is run (i.e. how a SERP should be retrieved for this keyword if necessary). |
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop | mobile_android | mobile_ios,
+  engine: google | bing | yahoo,
+  vicinity?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_call` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="async_call full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  status?: string | null,
+  ttl?: number | null,
+  result?: {
+    serp_query?: {
+      keyword?: string | null,
+      locale?: string | null,
+      device?: string | null,
+      engine?: string | null,
+      vicinity?: string | null
+    } | null,
+    serp?: {
+      metadata?: {
+        collected_at?: string | null
+      } | null,
+      metrics?: {
+        volume?: number | null,
+        difficulty?: number | null,
+        organic_ctr?: number | null,
+        priority?: number | null,
+        intent?: {
+          primary_intents?: (string | null)[] | null,
+          all_intents?: (
+            {
+              label?: string | null,
+              score?: number | null
+            } | null
+          )[] | null
+        } | null
+      } | null,
+      results?: (
+        {
+          type?: string | null,
+          description?: string | null,
+          position?: string | null,
+          title?: string | null,
+          traits?: (string | null)[] | null,
+          url?: string | null,
+          price?: string | null,
+          rating?: string | null,
+          reviews?: string | null,
+          question?: string | null,
+          displayed_path?: string | null,
+          job_title?: string | null,
+          job_employer?: string | null,
+          job_location?: string | null,
+          job_source?: string | null,
+          job_posted_on?: string | null,
+          job_travel_time?: string | null,
+          job_details?: string | null,
+          business_name?: string | null,
+          related_searches?: (string | null)[] | null,
+          results?: (Record<string, any> | null)[] | null,
+          sitelinks?: (Record<string, any> | null)[] | null,
+          one_line_sitelinks?: (Record<string, any> | null)[] | null,
+          position_index?: number | null,
+          rank?: number | null,
+          brand_authority?: number | null,
+          url_metrics?: {
+            page?: string | null,
+            subdomain?: string | null,
+            root_domain?: string | null,
+            title?: string | null,
+            last_crawled?: string | null,
+            http_code?: number | null,
+            pages_to_page?: number | null,
+            nofollow_pages_to_page?: number | null,
+            redirect_pages_to_page?: number | null,
+            external_pages_to_page?: number | null,
+            external_nofollow_pages_to_page?: number | null,
+            external_redirect_pages_to_page?: number | null,
+            deleted_pages_to_page?: number | null,
+            root_domains_to_page?: number | null,
+            indirect_root_domains_to_page?: number | null,
+            deleted_root_domains_to_page?: number | null,
+            nofollow_root_domains_to_page?: number | null,
+            pages_to_subdomain?: number | null,
+            nofollow_pages_to_subdomain?: number | null,
+            redirect_pages_to_subdomain?: number | null,
+            external_pages_to_subdomain?: number | null,
+            external_nofollow_pages_to_subdomain?: number | null,
+            external_redirect_pages_to_subdomain?: number | null,
+            deleted_pages_to_subdomain?: number | null,
+            root_domains_to_subdomain?: number | null,
+            deleted_root_domains_to_subdomain?: number | null,
+            nofollow_root_domains_to_subdomain?: number | null,
+            pages_to_root_domain?: number | null,
+            nofollow_pages_to_root_domain?: number | null,
+            redirect_pages_to_root_domain?: number | null,
+            external_pages_to_root_domain?: number | null,
+            external_indirect_pages_to_root_domain?: number | null,
+            external_nofollow_pages_to_root_domain?: number | null,
+            external_redirect_pages_to_root_domain?: number | null,
+            deleted_pages_to_root_domain?: number | null,
+            root_domains_to_root_domain?: number | null,
+            indirect_root_domains_to_root_domain?: number | null,
+            deleted_root_domains_to_root_domain?: number | null,
+            nofollow_root_domains_to_root_domain?: number | null,
+            page_authority?: number | null,
+            domain_authority?: number | null,
+            link_propensity?: number | null,
+            spam_score?: number | null,
+            root_domains_from_page?: number | null,
+            nofollow_root_domains_from_page?: number | null,
+            pages_from_page?: number | null,
+            nofollow_pages_from_page?: number | null,
+            root_domains_from_root_domain?: number | null,
+            nofollow_root_domains_from_root_domain?: number | null,
+            pages_from_root_domain?: number | null,
+            nofollow_pages_from_root_domain?: number | null,
+            pages_crawled_from_root_domain?: number | null
+          } | null
+        } | null
+      )[] | null
+    } | null
+  } | null,
+  error?: {
+    message?: string | null,
+    code?: number | null,
+    status?: number | null,
+    data?: {
+      explanation?: string | null,
+      issue?: string | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## intent
+
+`keywords.intent`
+
+Retrieve the most recent search intent scores (navigational, informational, commercial, and transactional) for any keyword that exists in our database. Costs 1 row per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.keywords.intent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object` | Yes | The SERP query object describes a keyword or search phrase in combination with several options to specify how the query is run (i.e. how a SERP should be retrieved for this keyword if necessary). |
+| `options` | `object` | No | Options to further refine the keyword metrics that are returned. `include_intent` defaults to `false` if not provided. |
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop | mobile_android | mobile_ios,
+  engine: google | bing | yahoo,
+  vicinity?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean,
+  max_age?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword_metrics` | `object \| null` | No | — |
+| `serp_query` | `object \| null` | No | — |
+| `options` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keyword_metrics full type">
+
+```text
+{
+  metadata?: {
+    collected_at?: string | null
+  } | null,
+  volume?: any,
+  difficulty?: any,
+  organic_ctr?: any,
+  priority?: any,
+  intent?: {
+    primary_intents?: (string | null)[] | null,
+    all_intents?: (
+      {
+        label?: string | null,
+        score?: number | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword?: string | null,
+  locale?: string | null,
+  device?: string | null,
+  engine?: string | null,
+  vicinity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean | number | null,
+  max_age?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics
+
+`keywords.metrics`
+
+Retrieve the most recent difficulty, volume, organic CTR, priority, and/or search intent metrics for any keyword that exists in our database. Costs one row per returned metric value: 4, plus 1 for search intent, which is opt-in with options.include_intent until 2026-12-01 and returned by default from then.
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.keywords.metrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object` | Yes | The SERP query object describes a keyword or search phrase in combination with several options to specify how the query is run (i.e. how a SERP should be retrieved for this keyword if necessary). |
+| `options` | `object` | No | Options to further refine the keyword metrics that are returned. `include_intent` defaults to `false` if not provided, until December 1, 2026; from that date intent is returned by default. |
+
+`data.keyword.metrics.fetch` returns difficulty, volume, organic CTR and
+priority for one `serp_query` (four rows). Search intent is opt-in with
+`options.include_intent` until December 1, 2026 and on by default from
+that date; it adds one row when Moz has intent for the SERP.
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop | mobile_android | mobile_ios,
+  engine: google | bing | yahoo,
+  vicinity?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean,
+  max_age?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword_metrics` | `object \| null` | No | — |
+| `serp_query` | `object \| null` | No | — |
+| `options` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keyword_metrics full type">
+
+```text
+{
+  volume?: number | null,
+  difficulty?: number | null,
+  organic_ctr?: number | null,
+  priority?: number | null,
+  intent?: {
+    primary_intents?: (string | null)[] | null,
+    all_intents?: (
+      {
+        label?: string | null,
+        score?: number | null
+      } | null
+    )[] | null
+  } | null,
+  metadata?: {
+    collected_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword?: string | null,
+  locale?: string | null,
+  device?: string | null,
+  engine?: string | null,
+  vicinity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean | number | null,
+  max_age?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metricsMultiple
+
+`keywords.metricsMultiple`
+
+Retrieve difficulty, volume, organic CTR, priority, and search intent metrics for up to 50 keywords in a single request. Costs one row per returned metric value, up to 5 per keyword; null metrics and keywords in errors_by_serp_query cost nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.keywords.metricsMultiple({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_queries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="serp_queries full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop | mobile_android | mobile_ios,
+  engine: google | bing | yahoo,
+  vicinity?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results_by_serp_query` | `object[] \| null` | No | — |
+| `errors_by_serp_query` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results_by_serp_query full type">
+
+```text
+(
+  {
+    serp_query?: {
+      keyword?: string | null,
+      locale?: string | null,
+      device?: string | null,
+      engine?: string | null,
+      vicinity?: string | null
+    } | null,
+    keyword_metrics?: {
+      volume?: number | null,
+      difficulty?: number | null,
+      organic_ctr?: number | null,
+      priority?: number | null,
+      intent?: {
+        primary_intents?: (string | null)[] | null,
+        all_intents?: (
+          {
+            label?: string | null,
+            score?: number | null
+          } | null
+        )[] | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="errors_by_serp_query full type">
+
+```text
+(
+  {
+    serp_query?: {
+      keyword?: string | null,
+      locale?: string | null,
+      device?: string | null,
+      engine?: string | null,
+      vicinity?: string | null
+    } | null,
+    error?: {
+      message?: string | null,
+      name?: string | null,
+      data?: {
+        key?: string | null,
+        value?: string | null
+      } | null,
+      httpStatus?: number | null,
+      jsonrpcCode?: number | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## opportunity
+
+`keywords.opportunity`
+
+Retrieve the most recent organic CTR (opportunity) metric for any keyword that exists in our database. Costs 1 row per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.keywords.opportunity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object` | Yes | The SERP query object describes a keyword or search phrase in combination with several options to specify how the query is run (i.e. how a SERP should be retrieved for this keyword if necessary). |
+| `options` | `object` | No | Options to further refine the keyword metrics that are returned. `include_intent` defaults to `false` if not provided. |
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop | mobile_android | mobile_ios,
+  engine: google | bing | yahoo,
+  vicinity?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean,
+  max_age?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword_metrics` | `object \| null` | No | — |
+| `serp_query` | `object \| null` | No | — |
+| `options` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keyword_metrics full type">
+
+```text
+{
+  metadata?: {
+    collected_at?: string | null
+  } | null,
+  volume?: any,
+  difficulty?: any,
+  organic_ctr?: number | null,
+  priority?: any,
+  intent?: any
+} | null
+```
+</Accordion>
+
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword?: string | null,
+  locale?: string | null,
+  device?: string | null,
+  engine?: string | null,
+  vicinity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean | number | null,
+  max_age?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## priority
+
+`keywords.priority`
+
+Retrieve the most recent priority metric for any keyword that exists in our database. Costs 1 row per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.keywords.priority({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object` | Yes | The SERP query object describes a keyword or search phrase in combination with several options to specify how the query is run (i.e. how a SERP should be retrieved for this keyword if necessary). |
+| `options` | `object` | No | Options to further refine the keyword metrics that are returned. `include_intent` defaults to `false` if not provided. |
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop | mobile_android | mobile_ios,
+  engine: google | bing | yahoo,
+  vicinity?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean,
+  max_age?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword_metrics` | `object \| null` | No | — |
+| `serp_query` | `object \| null` | No | — |
+| `options` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keyword_metrics full type">
+
+```text
+{
+  metadata?: {
+    collected_at?: string | null
+  } | null,
+  volume?: any,
+  difficulty?: any,
+  organic_ctr?: any,
+  priority?: number | null,
+  intent?: any
+} | null
+```
+</Accordion>
+
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword?: string | null,
+  locale?: string | null,
+  device?: string | null,
+  engine?: string | null,
+  vicinity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean | number | null,
+  max_age?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serp
+
+`keywords.serp`
+
+Retrieve the most recently collected SERP for a given query. Quota cost varies by request.
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.keywords.serp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object` | Yes | The SERP query object describes a keyword or search phrase in combination with several options to specify how the query is run (i.e. how a SERP should be retrieved for this keyword if necessary). |
+| `options` | `object` | No | Options to further refine the cached SERP that is returned. |
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop | mobile_android | mobile_ios,
+  engine: google | bing | yahoo,
+  vicinity?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  max_age?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object \| null` | No | — |
+| `options` | `object \| null` | No | — |
+| `serp` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword?: string | null,
+  locale?: string | null,
+  device?: string | null,
+  engine?: string | null,
+  vicinity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  max_age?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serp full type">
+
+```text
+{
+  metadata?: {
+    collected_at?: string | null
+  } | null,
+  metrics?: {
+    volume?: number | null,
+    difficulty?: number | null,
+    organic_ctr?: number | null,
+    priority?: number | null,
+    intent?: {
+      primary_intents?: (string | null)[] | null,
+      all_intents?: (
+        {
+          label?: string | null,
+          score?: number | null
+        } | null
+      )[] | null
+    } | null
+  } | null,
+  results?: (
+    {
+      type?: string | null,
+      description?: string | null,
+      position?: string | null,
+      title?: string | null,
+      traits?: (string | null)[] | null,
+      url?: string | null,
+      price?: string | null,
+      rating?: string | null,
+      reviews?: string | null,
+      question?: string | null,
+      displayed_path?: string | null,
+      job_title?: string | null,
+      job_employer?: string | null,
+      job_location?: string | null,
+      job_source?: string | null,
+      job_posted_on?: string | null,
+      job_travel_time?: string | null,
+      job_details?: string | null,
+      business_name?: string | null,
+      related_searches?: (string | null)[] | null,
+      results?: (Record<string, any> | null)[] | null,
+      sitelinks?: (Record<string, any> | null)[] | null,
+      one_line_sitelinks?: (Record<string, any> | null)[] | null,
+      position_index?: number | null,
+      rank?: number | null,
+      brand_authority?: number | null,
+      url_metrics?: {
+        page?: string | null,
+        subdomain?: string | null,
+        root_domain?: string | null,
+        title?: string | null,
+        last_crawled?: string | null,
+        http_code?: number | null,
+        pages_to_page?: number | null,
+        nofollow_pages_to_page?: number | null,
+        redirect_pages_to_page?: number | null,
+        external_pages_to_page?: number | null,
+        external_nofollow_pages_to_page?: number | null,
+        external_redirect_pages_to_page?: number | null,
+        deleted_pages_to_page?: number | null,
+        root_domains_to_page?: number | null,
+        indirect_root_domains_to_page?: number | null,
+        deleted_root_domains_to_page?: number | null,
+        nofollow_root_domains_to_page?: number | null,
+        pages_to_subdomain?: number | null,
+        nofollow_pages_to_subdomain?: number | null,
+        redirect_pages_to_subdomain?: number | null,
+        external_pages_to_subdomain?: number | null,
+        external_nofollow_pages_to_subdomain?: number | null,
+        external_redirect_pages_to_subdomain?: number | null,
+        deleted_pages_to_subdomain?: number | null,
+        root_domains_to_subdomain?: number | null,
+        deleted_root_domains_to_subdomain?: number | null,
+        nofollow_root_domains_to_subdomain?: number | null,
+        pages_to_root_domain?: number | null,
+        nofollow_pages_to_root_domain?: number | null,
+        redirect_pages_to_root_domain?: number | null,
+        external_pages_to_root_domain?: number | null,
+        external_indirect_pages_to_root_domain?: number | null,
+        external_nofollow_pages_to_root_domain?: number | null,
+        external_redirect_pages_to_root_domain?: number | null,
+        deleted_pages_to_root_domain?: number | null,
+        root_domains_to_root_domain?: number | null,
+        indirect_root_domains_to_root_domain?: number | null,
+        deleted_root_domains_to_root_domain?: number | null,
+        nofollow_root_domains_to_root_domain?: number | null,
+        page_authority?: number | null,
+        domain_authority?: number | null,
+        link_propensity?: number | null,
+        spam_score?: number | null,
+        root_domains_from_page?: number | null,
+        nofollow_root_domains_from_page?: number | null,
+        pages_from_page?: number | null,
+        nofollow_pages_from_page?: number | null,
+        root_domains_from_root_domain?: number | null,
+        nofollow_root_domains_from_root_domain?: number | null,
+        pages_from_root_domain?: number | null,
+        nofollow_pages_from_root_domain?: number | null,
+        pages_crawled_from_root_domain?: number | null
+      } | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestions
+
+`keywords.suggestions`
+
+Retrieve a list of related keyword suggestions for a given input keyword. Asynchronous: answers with an async_call to poll with jobs.lookup. Costs rows per result returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.keywords.suggestions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object` | Yes | The SERP query object describes a keyword or search phrase in combination with several options to specify how the query is run (i.e. how a SERP should be retrieved for this keyword if necessary). |
+| `options` | `object` | No | Options to further filter or refine which keyword suggestions are returned. Strategy will default to `default` if not provided. |
+| `page` | `object` | No | Control how much data is returned by providing a specific page number (n) and limit to the number of results in a given page. |
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop,
+  engine: google,
+  vicinity?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  strategy?: default | related_synonyms | related_topics
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  n?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_call` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="async_call full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  status?: string | null,
+  ttl?: number | null,
+  result?: {
+    suggestions?: (
+      {
+        keyword?: string | null,
+        relevance?: number | null
+      } | null
+    )[] | null,
+    serp_query?: {
+      keyword?: string | null,
+      locale?: string | null,
+      device?: string | null,
+      engine?: string | null,
+      vicinity?: string | null
+    } | null,
+    options?: {
+      strategy?: string | null
+    } | null,
+    page?: {
+      n?: number | null,
+      limit?: number | null
+    } | null
+  } | null,
+  error?: {
+    message?: string | null,
+    code?: number | null,
+    status?: number | null,
+    data?: {
+      explanation?: string | null,
+      issue?: string | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## volume
+
+`keywords.volume`
+
+Retrieve the most recent volume metric for any keyword that exists in our database. Costs 1 row per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.keywords.volume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serp_query` | `object` | Yes | The SERP query object describes a keyword or search phrase in combination with several options to specify how the query is run (i.e. how a SERP should be retrieved for this keyword if necessary). |
+| `options` | `object` | No | Options to further refine the keyword metrics that are returned. `include_intent` defaults to `false` if not provided. |
+
+<AccordionGroup>
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword: string,
+  locale: string,
+  device: desktop | mobile_android | mobile_ios,
+  engine: google | bing | yahoo,
+  vicinity?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean,
+  max_age?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword_metrics` | `object \| null` | No | — |
+| `serp_query` | `object \| null` | No | — |
+| `options` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keyword_metrics full type">
+
+```text
+{
+  metadata?: {
+    collected_at?: string | null
+  } | null,
+  volume?: number | null,
+  difficulty?: any,
+  organic_ctr?: any,
+  priority?: any,
+  intent?: any
+} | null
+```
+</Accordion>
+
+<Accordion title="serp_query full type">
+
+```text
+{
+  keyword?: string | null,
+  locale?: string | null,
+  device?: string | null,
+  engine?: string | null,
+  vicinity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_intent?: boolean | number | null,
+  max_age?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

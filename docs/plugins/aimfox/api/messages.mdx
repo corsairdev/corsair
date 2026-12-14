@@ -1,0 +1,675 @@
+---
+title: "Aimfox API: Messages"
+sidebarTitle: "Messages"
+description: "Aimfox API reference for Messages: 12 `aimfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimfox API reference](/plugins/aimfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`messages.delete`
+
+This DELETE request deletes a specific message from a conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.messages.delete({ account_id: '964178669', conversation_urn: '2-MTYzYWZjNmMtNGU5MS00ODZkLWEwZDItNDIyMTEwZjVkYzQxXzEwMA==', message_id: '2-MTczMTgzNzQyMTM4OGI1NzMzNC0wMDMmNDU5NGMxYzgtZGIyMi00Yzc4LWFjNTYtOWIyNDdmMzI4MmQwXzAxMg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `conversation_urn` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## edit
+
+`messages.edit`
+
+This PATCH request edits a specific message in a conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.messages.edit({
+	account_id: '964178669',
+	conversation_urn: '2-MTYzYWZjNmMtNGU5MS00ODZkLWEwZDItNDIyMTEwZjVkYzQxXzEwMA==',
+	message_id: '2-MTczMTgzNzQyMTM4OGI1NzMzNC0wMDMmNDU5NGMxYzgtZGIyMi00Yzc4LWFjNTYtOWIyNDdmMzI4MmQwXzAxMg==',
+	message: 'Thanks Sarah, Thursday at 4pm works for me.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `conversation_urn` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `message` | `string` | Yes | The new text of the message. Only messages sent in the last hour can be edited. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConversation
+
+`messages.getConversation`
+
+This GET request retrieves the details of a specific conversation using the conversation URN.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.messages.getConversation({ account_id: '964178669', conversation_urn: '2-MTYzYWZjNmMtNGU5MS00ODZkLWEwZDItNDIyMTEwZjVkYzQxXzEwMA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `conversation_urn` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  messages?: {
+    urn?: string | null,
+    type?: string | null,
+    subject?: any | null | null,
+    body?: string | null,
+    sender?: {
+      id?: string | null,
+      full_name?: string | null
+    } | null,
+    created_at?: number | string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLeadConversation
+
+`messages.getLeadConversation`
+
+This GET request retrieves the conversation URN for a conversation with a specific lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.messages.getLeadConversation({ account_id: '964178669', lead_id: '1113575872' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `lead_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  conversation_urn?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listConversations
+
+`messages.listConversations`
+
+This POST request retrieves all conversations associated with your workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.messages.listConversations({
+	account_ids: ['1033744867'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_ids` | `string[]` | No | IDs of the LinkedIn accounts whose conversations to return. Each must belong to the workspace. Defaults to all of the workspace's accounts. |
+| `count` | `number` | No | Number of conversations to return. Default `15`. |
+| `before` | `number` | No | Unix timestamp in milliseconds. Returns conversations with activity before this time; use it to page. Defaults to now. Overrides the `before` query parameter. |
+| `keywords` | `string` | No | Full-text search over conversations and their messages. |
+| `unread` | `boolean` | No | When `true`, only unread conversations are returned. Default `false`. Overrides the `unread` query parameter. |
+| `last_message_direction` | `string` | No | Filter by who sent the last message. Allowed values: `incoming`, `outgoing`. |
+| `from` | `number` | No | Unix timestamp in milliseconds. Only conversations with activity at or after this time. |
+| `to` | `number` | No | Unix timestamp in milliseconds. Only conversations with activity at or before this time. |
+| `campaigns` | `string[]` | No | Campaign IDs. Only conversations with leads contacted by these campaigns. `NO_CAMPAIGN` matches leads never contacted from a campaign. Overrides the `campaigns` query parameter. |
+| `labels` | `string[]` | No | Label IDs. Only conversations whose lead has any of these labels. `NO_LABEL` matches leads with no labels. |
+| `favorite` | `boolean` | No | `true` returns only favorite leads, `false` only non-favorite ones. |
+| `replied` | `boolean` | No | `true` returns only leads who replied, `false` only leads who didn't. |
+| `source` | `string` | No | Allowed values: `INBOX` (LinkedIn inbox), `SALES_NAVIGATOR`. |
+| `inmail` | `boolean` | No | `true` returns only conversations that contain an InMail, `false` only ones that don't. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  conversations?: {
+    unread_count?: number | string | null,
+    connected?: boolean | null,
+    last_activity_at?: string | null,
+    conversation_urn?: string | null,
+    last_message?: {
+      urn?: string | null,
+      conversation_urn?: string | null,
+      created_at?: number | string | null,
+      subject?: any | null | null,
+      body?: string | null,
+      deleted?: boolean | null,
+      edited?: boolean | null,
+      declined?: boolean | null,
+      sender?: {
+        id?: string | null,
+        full_name?: string | null
+      } | null,
+      gif?: any | null | null,
+      links?: any[] | null,
+      updated_at?: string | null,
+      inmail?: boolean | null,
+      audio?: any | null | null
+    } | null,
+    participants?: {
+      id?: string | null,
+      urn?: string | null,
+      public_identifier?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      full_name?: string | null,
+      picture_url?: string | null,
+      location?: {
+        name?: string | null,
+        urn?: string | null
+      } | null,
+      occupation?: string | null,
+      is_lead?: boolean | null,
+      lead_of?: string[] | null,
+      labels?: any[] | null,
+      favorite?: boolean | null
+    }[] | null,
+    owner?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markRead
+
+`messages.markRead`
+
+This POST request marks a specific conversation as read, setting its status to `seen`.
+
+**Risk:** `write`
+
+```ts
+await corsair.aimfox.api.messages.markRead({ account_id: '964178669', conversation_urn: '2-MTYzYWZjNmMtNGU5MS00ODZkLWEwZDItNDIyMTEwZjVkYzQxXzEwMA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `conversation_urn` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## react
+
+`messages.react`
+
+This POST request adds a reaction to a specific message in a conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.messages.react({
+	account_id: '964178669',
+	conversation_urn: '2-MTYzYWZjNmMtNGU5MS00ODZkLWEwZDItNDIyMTEwZjVkYzQxXzEwMA==',
+	message_id: '2-MTczMTgzNzQyMTM4OGI1NzMzNC0wMDMmNDU5NGMxYzgtZGIyMi00Yzc4LWFjNTYtOWIyNDdmMzI4MmQwXzAxMg==',
+	emoji: '💀',
+	unreact: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `conversation_urn` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `emoji` | `string` | Yes | The emoji to react with, e.g. `👍`. |
+| `unreact` | `boolean` | No | When `true`, removes this reaction instead of adding it. Default `false`. A message can have at most 20 reactions. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`messages.send`
+
+This POST request sends a message to an existing conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.messages.send({ account_id: '964178669', conversation_urn: '2-MTYzYWZjNmMtNGU5MS00ODZkLWEwZDItNDIyMTEwZjVkYzQxXzEwMA==', message: 'Thanks Sarah, Thursday at 3pm works for me.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `conversation_urn` | `string` | Yes | — |
+| `message` | `string` | No | The text of the message. May be empty when `file_identifiers` is set. Required when `file_identifiers` is missing or empty. |
+| `file_identifiers` | `string[]` | No | File identifiers from **Upload File** to attach. Default `[]`. Required when `message` is not set. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  conversation_urn?: string | null,
+  created_at?: number | string | null,
+  message_urn?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendAudio
+
+`messages.sendAudio`
+
+This POST request sends a voice note to an existing conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.messages.sendAudio({
+	account_id: '964178669',
+	conversation_urn: '2-MTYzYWZjNmMtNGU5MS00ODZkLWEwZDItNDIyMTEwZjVkYzQxXzEwMA==',
+	file: { base64: 'YXVkaW8=', filename: 'greeting.m4a', contentType: 'audio/mp4' },
+	file_name: 'greeting.m4a',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `conversation_urn` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | The audio file. It is converted to M4A before sending. Maximum 10 MB. |
+| `file_name` | `string` | Yes | The file name including extension, e.g. `voice.mp4`. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  conversation_urn?: string | null,
+  created_at?: number | string | null,
+  message_urn?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startConversation
+
+`messages.startConversation`
+
+This POST request starts a conversation from the given account with one or more LinkedIn members and sends the first message. If a conversation with the specified recipient already exists, the message will be sent to that existing conversation instead. &gt; ⚠️ Disclaimer: Adding multiple recipients does not send individual messages to each recipient. Instead, a group conversation is created with all recipients and the message is sent to the group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.messages.startConversation({
+	account_id: '964178669',
+	message: 'Hi Sarah, thanks for connecting! I saw your talk on outbound hiring and would love to compare notes.',
+	recipients: ['1113575873'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `message` | `string` | No | The text of the message. May be empty when `file_identifiers` is set. Required when `file_identifiers` is missing or empty. |
+| `recipients` | `(number \| string)[]` | No | The recipients' LinkedIn profile IDs (a lead's `id`); numeric strings are accepted. Required when `recipient_urns` is not set. |
+| `recipient_urns` | `string[]` | No | The recipients' LinkedIn profile URNs (a lead's `urn`). Required when `recipients` is not set. |
+| `file_identifiers` | `string[]` | No | File identifiers from **Upload File** to attach. Default `[]`. Required when `message` is not set. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  conversation_urn?: string | null,
+  created_at?: number | string | null,
+  message_urn?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## startWithAudio
+
+`messages.startWithAudio`
+
+This POST request starts a new conversation and sends a voice note as the initial message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.messages.startWithAudio({
+	account_id: '964178669',
+	file: { base64: 'YXVkaW8=', filename: 'greeting.m4a', contentType: 'audio/mp4' },
+	recipients: [1113575873],
+	file_name: 'greeting.m4a',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | The audio file. It is converted to M4A before sending. Maximum 10 MB. |
+| `file_name` | `string` | Yes | The file name including extension, e.g. `voice.mp4`. |
+| `recipients` | `number[]` | No | The recipients' LinkedIn profile IDs (a lead's `id`); repeat the field for several recipients. Required when `recipient_urns` is not set. |
+| `recipient_urns` | `string[]` | No | The recipients' LinkedIn profile URNs (a lead's `urn`); repeat the field for several recipients. Required when `recipients` is not set. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  conversation_urn?: string | null,
+  created_at?: number | string | null,
+  message_urn?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadFile
+
+`messages.uploadFile`
+
+This POST request uploads a file and returns a `file_identifier` that can be included in a subsequent message request via `file_identifiers[]`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.messages.uploadFile({
+	account_id: '964178669',
+	file: { base64: 'UERG', filename: 'report.pdf', contentType: 'application/pdf' },
+	file_name: 'report.pdf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | The file to upload. Maximum 10 MB. Allowed types: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, CSV, TXT, JPEG, PNG, GIF, BMP, MP4; other types are rejected with `415`. |
+| `file_name` | `string` | Yes | The file name including extension, e.g. `report.pdf`. The recipient sees this name. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_identifier?: string | null,
+  file_input?: {
+    originalname?: string | null,
+    encoding?: string | null,
+    mimetype?: string | null,
+    size?: number | string | null
+  } | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,771 @@
+---
+title: "Greenhouse API: Applications"
+sidebarTitle: "Applications"
+description: "Greenhouse API reference for Applications: 11 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convertToCandidate
+
+`applications.convertToCandidate`
+
+Converts a prospect application into a candidate application on `job_id` and returns the candidate application. The prospect application stays, with its status set to `converted`. If the organization allows only one active application per job, the call returns an existing active application on `job_id` instead. In that case, the call ignores `to_job_interview_stage_id`. It copies the prospect's source and referrer onto the existing application when they are set. If the existing application was itself converted from a prospect, the call changes nothing. Requires harvest:applications:convert_to_candidate.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.applications.convertToCandidate({ id: 42, job_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `job_id` | `number` | Yes | Id of the job to apply the converted candidate to. From `GET /v3/jobs`. |
+| `to_job_interview_stage_id` | `number` | No | Job interview stage to start on, from `GET /v3/job_interview_stages`; defaults to the job's first stage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | Timestamp the application was last updated, in ISO 8601. Changes to candidate-level data (name, title, company, or last activity) also update it, so activity on one application usually moves this on all of the candidate's applications. |
+| `agency_note_id` | `number \| null \| null` | No | Id of the note created when the candidate was submitted by an agency, or `null` if the application did not come through an agency. |
+| `candidate_id` | `number \| null` | No | Id of the candidate (person) this application belongs to. |
+| `coordinator_id` | `number \| null \| null` | No | Id of the user assigned as coordinator on the application's job, or `null` when unassigned. |
+| `job_id` | `number \| null \| null` | No | Id of the job this application is on. `null` for jobless prospect applications. |
+| `job_post_id` | `number \| null \| null` | No | Id of the job post the candidate applied through, or `null` if the application was created internally rather than from a posted role. |
+| `recruiter_id` | `number \| null \| null` | No | Id of the user assigned as recruiter on the application's job, or `null` when unassigned. |
+| `referrer_id` | `number \| null \| null` | No | Id of the referrer who credited this application, or `null` if there was no referral. References a referrer, not a Greenhouse user. |
+| `rejection_reason_id` | `number \| null \| null` | No | Id of the rejection reason selected for the application. References a `/v3/rejection_reasons` row scoped to the organization. `null` when the application was rejected without a reason, or has not been rejected. |
+| `source_id` | `number \| null \| null` | No | Id of the source the application is attributed to (e.g. a job board, an event, an employee referral source). `null` if no source is set. |
+| `stage_id` | `number \| null \| null` | No | Id of the interview stage the candidate is currently in for this application. `null` for prospect applications and applications in a terminal state. |
+| `job_interview_stage_id` | `number \| null \| null` | No | Id of the job interview stage definition (see `GET /v3/job_interview_stages`) the candidate is currently in for this application. `null` for prospect applications and applications in a terminal state. |
+| `stage_name` | `string \| null \| null` | No | Display name of the candidate's current interview stage on this application. |
+| `status` | `string \| null` | No | Lifecycle status of the application. `in_process` for active candidates, `rejected` for rejected applications, `hired` once an offer is closed and the hire endpoint has fired, and `converted` for prospect applications that have been promoted to a candidate application via `convert_to_candidate`. |
+| `needs_decision` | `boolean \| null \| null` | No | `true` when the application is waiting on a hiring-team decision (scorecard completion, advance/reject, etc.) in its current stage. |
+| `prospect` | `boolean \| null` | No | `true` for prospect applications (sourced candidates not yet attached to a single job), `false` for candidate applications on a specific job. |
+| `rejected_at` | `string \| null \| null` | No | Timestamp the application was rejected, in ISO 8601. `null` for applications that have not been rejected. |
+| `last_activity_at` | `string \| null \| null` | No | Timestamp of recent activity for this application's candidate, in ISO 8601. Most activity (notes, emails, stage changes, etc.) on any of the candidate's applications updates this value on all of them, so it usually matches the candidate's `last_activity_at` rather than reflecting this application alone. |
+| `location_address` | `string \| null \| null` | No | Free-form location string captured on the application (typically from the job post's location question). |
+| `answers` | `object[] \| null` | No | Free-text answers the candidate provided on the job post application form. Each entry pairs the question text with the candidate's answer. |
+| `prospective_job_ids` | `number[] \| null` | No | For prospect applications, the ids of jobs the prospect is being considered for. Empty for non-prospect applications and for jobless prospects. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  question?: string | null,
+  answer?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`applications.create`
+
+Creates a candidate application on a job, or a prospect application, for an existing candidate and returns it. To create a candidate with their first application, use `POST /v3/candidates`. Requires harvest:applications:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.applications.create({ candidate_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `number` | No | Id of the source to credit the application to. From `GET /v3/sources`. |
+| `recruiter_id` | `number` | No | Id of the user to set as recruiter. From `GET /v3/users`. |
+| `coordinator_id` | `number` | No | Id of the user to set as coordinator. From `GET /v3/users`. |
+| `referrer_id` | `number \| null` | No | Id of the referrer credited with the application, not a user id. Leave it out or pass `null` for no referrer. From `GET /v3/referrers`. |
+| `created_at` | `string` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `candidate_id` | `number` | Yes | Id of the candidate the application is for. From `GET /v3/candidates`. |
+| `job_id` | `number` | No | Id of the job the candidate applies to. From `GET /v3/jobs`. |
+| `initial_stage_id` | `number` | No | Job interview stage to start on, from `GET /v3/job_interview_stages`; defaults to the job's first stage. |
+| `prospect` | `boolean` | No | — |
+| `job_ids` | `number[]` | No | Jobs the prospect is being considered for, from `GET /v3/jobs`. |
+| `prospect_pool_id` | `number` | No | Prospect pool to place the prospect in, from `GET /v3/prospect_pools`; defaults to the organization's default prospect pool. |
+| `prospect_pool_stage_id` | `number` | No | Stage to place the prospect on, from `GET /v3/prospect_pool_stages`. It must belong to `prospect_pool_id`. |
+| `prospect_owner_id` | `number` | No | User who owns the prospect, from `GET /v3/users`. |
+| `prospective_department_id` | `number` | No | Department the prospect is being considered for, from `GET /v3/departments`. |
+| `prospective_office_id` | `number` | No | Office the prospect is being considered for, from `GET /v3/offices`. You must also send `prospective_department_id`. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | Timestamp the application was last updated, in ISO 8601. Changes to candidate-level data (name, title, company, or last activity) also update it, so activity on one application usually moves this on all of the candidate's applications. |
+| `agency_note_id` | `number \| null \| null` | No | Id of the note created when the candidate was submitted by an agency, or `null` if the application did not come through an agency. |
+| `candidate_id` | `number \| null` | No | Id of the candidate (person) this application belongs to. |
+| `coordinator_id` | `number \| null \| null` | No | Id of the user assigned as coordinator on the application's job, or `null` when unassigned. |
+| `job_id` | `number \| null \| null` | No | Id of the job this application is on. `null` for jobless prospect applications. |
+| `job_post_id` | `number \| null \| null` | No | Id of the job post the candidate applied through, or `null` if the application was created internally rather than from a posted role. |
+| `recruiter_id` | `number \| null \| null` | No | Id of the user assigned as recruiter on the application's job, or `null` when unassigned. |
+| `referrer_id` | `number \| null \| null` | No | Id of the referrer who credited this application, or `null` if there was no referral. References a referrer, not a Greenhouse user. |
+| `rejection_reason_id` | `number \| null \| null` | No | Id of the rejection reason selected for the application. References a `/v3/rejection_reasons` row scoped to the organization. `null` when the application was rejected without a reason, or has not been rejected. |
+| `source_id` | `number \| null \| null` | No | Id of the source the application is attributed to (e.g. a job board, an event, an employee referral source). `null` if no source is set. |
+| `stage_id` | `number \| null \| null` | No | Id of the interview stage the candidate is currently in for this application. `null` for prospect applications and applications in a terminal state. |
+| `job_interview_stage_id` | `number \| null \| null` | No | Id of the job interview stage definition (see `GET /v3/job_interview_stages`) the candidate is currently in for this application. `null` for prospect applications and applications in a terminal state. |
+| `stage_name` | `string \| null \| null` | No | Display name of the candidate's current interview stage on this application. |
+| `status` | `string \| null` | No | Lifecycle status of the application. `in_process` for active candidates, `rejected` for rejected applications, `hired` once an offer is closed and the hire endpoint has fired, and `converted` for prospect applications that have been promoted to a candidate application via `convert_to_candidate`. |
+| `needs_decision` | `boolean \| null \| null` | No | `true` when the application is waiting on a hiring-team decision (scorecard completion, advance/reject, etc.) in its current stage. |
+| `prospect` | `boolean \| null` | No | `true` for prospect applications (sourced candidates not yet attached to a single job), `false` for candidate applications on a specific job. |
+| `rejected_at` | `string \| null \| null` | No | Timestamp the application was rejected, in ISO 8601. `null` for applications that have not been rejected. |
+| `last_activity_at` | `string \| null \| null` | No | Timestamp of recent activity for this application's candidate, in ISO 8601. Most activity (notes, emails, stage changes, etc.) on any of the candidate's applications updates this value on all of them, so it usually matches the candidate's `last_activity_at` rather than reflecting this application alone. |
+| `location_address` | `string \| null \| null` | No | Free-form location string captured on the application (typically from the job post's location question). |
+| `answers` | `object[] \| null` | No | Free-text answers the candidate provided on the job post application form. Each entry pairs the question text with the candidate's answer. |
+| `prospective_job_ids` | `number[] \| null` | No | For prospect applications, the ids of jobs the prospect is being considered for. Empty for non-prospect applications and for jobless prospects. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  question?: string | null,
+  answer?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`applications.delete`
+
+Deletes a candidate application with its interviews, scorecards, offers and rejection details. The candidate and their other applications remain. When it is the candidate's last application, a prospect application with the same source and referrer replaces it. Without the prospects feature, deleting a candidate's last application returns a 422 and deletes nothing. It cannot be undone. To record the outcome instead, use `POST /v3/applications/{id}/reject`. Requires harvest:applications:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.applications.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## hire
+
+`applications.hire`
+
+Hires a candidate application, a step the API cannot undo, and returns no body. It accepts the approved offer or creates one, and fills an opening on the job, adding an opening if needed. Filling the job's last open opening closes the job, unless it hires continuously and has not met its hiring goal. The call marks interviews awaiting feedback and sent take-home tests complete, and deletes the application's other unfinished interviews. It schedules the candidate survey email when the organization has an active survey. After the response, it sends hire notifications and webhooks, and publishes the hire to Greenhouse Onboarding for organizations using it. Requires harvest:applications:hire.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.applications.hire({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `start_date` | `string` | No | Start date to record on the offer. |
+| `opening_id` | `number` | No | Opening to fill, from `GET /v3/openings`; defaults to the job's first available opening. |
+| `close_reason_id` | `number \| null` | No | Close reason recorded on the filled opening, from `GET /v3/close_reasons`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Greenhouse accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`applications.list`
+
+Lists applications, the records that place a candidate on a job or in the prospect pipeline. To search by free text, hiring team, department or office, use `GET /v3/applications/search`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:applications:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.applications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `candidate_ids` | `number[]` | No | Comma separated list |
+| `job_ids` | `number[]` | No | Return only applications attached to these job (hiring plan) ids. This is the application's current job, not any prospective placement — use `prospective_job_ids` for that. |
+| `prospective_job_ids` | `number[]` | No | Return only applications that have a prospective placement on one of these job (hiring plan) ids. Prospective jobs are jobs a candidate is being considered for before being moved onto them; use `job_ids` to filter by the application's current job. |
+| `job_post_ids` | `number[]` | No | Comma separated list |
+| `source_ids` | `number[]` | No | Comma separated list |
+| `referrer_ids` | `number[]` | No | Return only applications attributed to these referrer ids. A referrer is the Greenhouse `Referrer` record (see `GET /v3/referrers`) — not a user id. Look up the referrer id for a user via that endpoint first. |
+| `stage_ids` | `number[]` | No | Return only applications whose current stage matches one of these stage IDs. These are application-stage IDs — the same value returned as `stage_id` on each application — not job interview stage definition IDs (IDs from `GET /v3/job_interview_stages` will not match). |
+| `job_interview_stage_ids` | `number[]` | No | Return only applications whose current job interview stage matches one of these stage IDs. These are job interview stage definition IDs (IDs from `GET /v3/job_interview_stages`). |
+| `fields` | `(agency_note_id \| answers \| candidate_id \| coordinator_id \| created_at \| custom_fields \| id \| job_id \| job_interview_stage_id \| job_post_id \| last_activity_at \| location_address \| needs_decision \| prospect \| prospective_job_ids \| recruiter_id \| referrer_id \| rejected_at \| rejection_reason_id \| source_id \| stage_id \| stage_name \| status \| updated_at)[]` | No | Comma separated list of fields to return |
+| `status` | `rejected \| hired \| converted \| in_process \| active` | No | Filter by the application's lifecycle status, using the same values as the `status` field on each application. `in_process` returns applications still in process; `rejected`, `hired`, and `converted` filter by terminal state. `active` is a deprecated alias for `in_process`. |
+| `stage_name` | `string` | No | Filter applications by current stage name (exact match, case sensitive). Useful when you want to slice by stage without first looking up its id. |
+| `custom_field_option_id` | `number` | No | Return only applications whose application custom field value matches this single-select or multi-select option id. |
+| `last_activity_at` | `object` | No | Filter by the application's `last_activity_at`, which usually reflects activity across all of the candidate's applications. Pass any combination of `gte`, `lte`, `gt`, `lt` as ISO-8601 date-times (e.g. `last_activity_at[gte]=2026-01-01T00:00:00Z&last_activity_at[lte]=2026-04-01T00:00:00Z`). |
+| `prospect` | `boolean` | No | When `true`, return only prospect applications; when `false`, only non-prospect (candidate) applications. Omit to include both. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="last_activity_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  agency_note_id?: number | null | null,
+  candidate_id?: number | null,
+  coordinator_id?: number | null | null,
+  job_id?: number | null | null,
+  job_post_id?: number | null | null,
+  recruiter_id?: number | null | null,
+  referrer_id?: number | null | null,
+  rejection_reason_id?: number | null | null,
+  source_id?: number | null | null,
+  stage_id?: number | null | null,
+  job_interview_stage_id?: number | null | null,
+  stage_name?: string | null | null,
+  status?: string | null,
+  needs_decision?: boolean | null | null,
+  prospect?: boolean | null,
+  rejected_at?: string | null | null,
+  last_activity_at?: string | null | null,
+  location_address?: string | null | null,
+  answers?: {
+    question?: string | null,
+    answer?: string | null
+  }[] | null | null,
+  prospective_job_ids?: number[] | null,
+  custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`applications.move`
+
+Moves an application to another stage on its job, or with `to_job_id` to another job, and returns no body. Without `to_stage_id` or `to_job_id`, it advances to the next stage. Moving to the stage it is already on does nothing. It runs the target stage's automation rules, which can email the candidate. Moving to another job deletes the application's take-home tests and interviews. Completed ones stay when their stage and step exist on the new job. Requires harvest:applications:move.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.applications.move({ id: 42, from_stage_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `from_stage_id` | `number` | Yes | Job interview stage the application is currently on, from `GET /v3/job_interview_stages`. The move fails if the application is on a different stage. |
+| `to_stage_id` | `number` | No | Job interview stage to move to, from `GET /v3/job_interview_stages`. It must be on the application's job or on `to_job_id`. |
+| `to_job_id` | `number` | No | Job to transfer the application to, from `GET /v3/jobs`. Without `to_stage_id`, the application starts on that job's first stage. |
+| `email_from_user_id` | `number` | No | User who sends the target stage's automated emails when the application moves within the same job. From `GET /v3/users`. Only integration service users can set this field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Greenhouse accepted the call; it answered with no body. |
+
+
+
+---
+
+## moveBulk
+
+`applications.moveBulk`
+
+Queues one `POST /v3/applications/{id}/move` per row of `data` and returns a `bulk_action_uuid` before any move runs. Each row succeeds or fails on its own. A row fails if its application changed after the request was created. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:applications:move.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.greenhouse.api.applications.moveBulk({
+	data: [{ from_stage_id: 1, id: 42 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource member action payloads to process. Each item must include the integer `id` of the record to act on and otherwise match the schema of the matching non-bulk member action endpoint; rows are validated and executed independently. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  from_stage_id: number,
+  to_stage_id?: number,
+  to_job_id?: number,
+  email_from_user_id?: number,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## reject
+
+`applications.reject`
+
+Rejects an in-process application with a rejection reason and returns no body. It also marks interviews awaiting feedback complete and deletes the application's other open interviews. It rejects the application's current offer and notifies the application's followers. It schedules the candidate survey email when the organization has an active survey. Requires harvest:applications:reject.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.applications.reject({ id: 42, rejection_reason_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `rejection_reason_id` | `number` | Yes | From `GET /v3/rejection_reasons`. |
+| `notes` | `string` | No | — |
+| `rejection_email` | `object` | No | Send this object to email the candidate a rejection. No email is sent when the candidate's `can_email` is false. |
+| `custom_fields` | `object[]` | No | Answers to the organization's rejection question custom fields. |
+
+<AccordionGroup>
+<Accordion title="rejection_email full type">
+
+```text
+{
+  send_email_at?: string,
+  email_template_id?: number,
+  email_from_user_id?: number
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string
+  } | {
+    min_amount: number,
+    max_amount: number,
+    currency_code: string
+  } | {
+    min_value: number,
+    max_value: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Greenhouse accepted the call; it answered with no body. |
+
+
+
+---
+
+## search
+
+`applications.search`
+
+Searches applications by free text and by job, hiring team, department, office, tag or stage outcome. To page through every application or fetch applications by id, use `GET /v3/applications`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:applications:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.applications.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `candidate_ids` | `number[]` | No | Return only applications belonging to these candidate (person) ids. |
+| `job_ids` | `number[]` | No | Return only applications on these job ids. |
+| `source_ids` | `number[]` | No | Return only applications attributed to these source ids. |
+| `referrer_ids` | `number[]` | No | Return only applications attributed to these referrer (user) ids. |
+| `stage_ids` | `number[]` | No | Return only applications currently in these interview stage ids. |
+| `job_post_ids` | `number[]` | No | Return only applications submitted through these job post ids. |
+| `fields` | `(agency_note_id \| answers \| candidate_id \| coordinator_id \| created_at \| custom_fields \| id \| job_id \| job_interview_stage_id \| job_post_id \| last_activity_at \| location_address \| needs_decision \| prospect \| prospective_job_ids \| recruiter_id \| referrer_id \| rejected_at \| rejection_reason_id \| source_id \| stage_id \| stage_name \| status \| updated_at)[]` | No | Comma separated list of fields to return |
+| `search` | `string` | No | Free-text search term. |
+| `prospect` | `boolean` | No | When `true`, return only prospect applications; when `false`, only non-prospect applications. Omit to include both. |
+| `job_status` | `all \| open \| closed \| draft` | No | Filter by the lifecycle status of the application's job. Defaults to `open` when omitted, so applications on closed or draft jobs are excluded unless you pass `all` (or that status). |
+| `department_id` | `number` | No | Return only applications on jobs in this department. |
+| `office_id` | `number` | No | Return only applications on jobs in this office. |
+| `recruiter_id` | `number` | No | Return only applications that have this user assigned as their recruiter. This is the per-application assignment, not the job's hiring team: use `user_id` with `user_role` to filter by the job's recruiter. |
+| `coordinator_id` | `number` | No | Return only applications that have this user assigned as their coordinator. This is the per-application assignment, not the job's hiring team: use `user_id` with `user_role` to filter by the job's coordinator. |
+| `hiring_manager_id` | `number` | No | Return only applications whose job has this hiring manager. |
+| `user_id` | `number` | No | Return only applications on jobs where this user is on the hiring team. Combine with `user_role` to scope by role; without `user_role`, any role matches. |
+| `user_role` | `any_role \| hiring_manager \| recruiter \| coordinator \| sourcer \| following` | No | Restrict the `user_id` filter to a specific role on the job's hiring team. Has no effect without `user_id`. |
+| `stage_status` | `rejected \| paused \| completed \| hired \| in_process` | No | Filter by the application's current stage outcome (e.g. still in process, hired, rejected). |
+| `candidate_tag_id` | `number` | No | Return only applications whose candidate has this tag id. |
+| `prospect_pool_id` | `number` | No | Return only prospect applications in this prospect pool. |
+| `stage_name` | `string[]` | No | Return only applications currently in one of these interview stage names (exact match, case sensitive). Use alongside `stage_ids` when you want name-based filtering without an extra id lookup. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  agency_note_id?: number | null | null,
+  candidate_id?: number | null,
+  coordinator_id?: number | null | null,
+  job_id?: number | null | null,
+  job_post_id?: number | null | null,
+  recruiter_id?: number | null | null,
+  referrer_id?: number | null | null,
+  rejection_reason_id?: number | null | null,
+  source_id?: number | null | null,
+  stage_id?: number | null | null,
+  job_interview_stage_id?: number | null | null,
+  stage_name?: string | null | null,
+  status?: string | null,
+  needs_decision?: boolean | null | null,
+  prospect?: boolean | null,
+  rejected_at?: string | null | null,
+  last_activity_at?: string | null | null,
+  location_address?: string | null | null,
+  answers?: {
+    question?: string | null,
+    answer?: string | null
+  }[] | null | null,
+  prospective_job_ids?: number[] | null,
+  custom_fields?: Record<string, {
+    name?: string | null,
+    type?: string | null,
+    value?: {
+    } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+  }> | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unreject
+
+`applications.unreject`
+
+Unrejects a rejected application, putting it back in process on the stage it was rejected from, and returns no body. It also clears the rejection reason and details, cancels a pending rejection email and reopens the rejected offer. It adds unscheduled interviews for steps on the current stage that have none. It does not restore interviews deleted at rejection. Requires harvest:applications:unreject.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.applications.unreject({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Greenhouse accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`applications.update`
+
+Updates an application's source, referrer, recruiter, coordinator, prospect pool, dates and custom fields, and returns it. To change its stage or status, use `POST /v3/applications/{id}/move`, `POST /v3/applications/{id}/reject`, `POST /v3/applications/{id}/unreject` or `POST /v3/applications/{id}/hire`. Requires harvest:applications:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.applications.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `source_id` | `number` | No | Id of the source to credit the application to. From `GET /v3/sources`. |
+| `referrer_id` | `number \| null` | No | Id of the referrer credited with the application, not a user id. Pass `null` to clear the referrer. From `GET /v3/referrers`. |
+| `recruiter_id` | `number` | No | Id of the user to set as recruiter. From `GET /v3/users`. |
+| `coordinator_id` | `number` | No | Id of the user to set as coordinator. From `GET /v3/users`. |
+| `prospect_pool_id` | `number` | No | Id of the prospect pool to move the prospect to, ignored for candidate applications. From `GET /v3/prospect_pools`. |
+| `prospect_stage_id` | `number` | No | Id of the stage to move the prospect to, within the given or current prospect pool. From `GET /v3/prospect_pool_stages`. |
+| `rejected_at` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name_key?: string,
+  custom_field_id?: number,
+  value?: string | string | string | string | boolean | number | number | string | any | any | number | {
+    amount: number,
+    currency_code: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | Timestamp the application was last updated, in ISO 8601. Changes to candidate-level data (name, title, company, or last activity) also update it, so activity on one application usually moves this on all of the candidate's applications. |
+| `agency_note_id` | `number \| null \| null` | No | Id of the note created when the candidate was submitted by an agency, or `null` if the application did not come through an agency. |
+| `candidate_id` | `number \| null` | No | Id of the candidate (person) this application belongs to. |
+| `coordinator_id` | `number \| null \| null` | No | Id of the user assigned as coordinator on the application's job, or `null` when unassigned. |
+| `job_id` | `number \| null \| null` | No | Id of the job this application is on. `null` for jobless prospect applications. |
+| `job_post_id` | `number \| null \| null` | No | Id of the job post the candidate applied through, or `null` if the application was created internally rather than from a posted role. |
+| `recruiter_id` | `number \| null \| null` | No | Id of the user assigned as recruiter on the application's job, or `null` when unassigned. |
+| `referrer_id` | `number \| null \| null` | No | Id of the referrer who credited this application, or `null` if there was no referral. References a referrer, not a Greenhouse user. |
+| `rejection_reason_id` | `number \| null \| null` | No | Id of the rejection reason selected for the application. References a `/v3/rejection_reasons` row scoped to the organization. `null` when the application was rejected without a reason, or has not been rejected. |
+| `source_id` | `number \| null \| null` | No | Id of the source the application is attributed to (e.g. a job board, an event, an employee referral source). `null` if no source is set. |
+| `stage_id` | `number \| null \| null` | No | Id of the interview stage the candidate is currently in for this application. `null` for prospect applications and applications in a terminal state. |
+| `job_interview_stage_id` | `number \| null \| null` | No | Id of the job interview stage definition (see `GET /v3/job_interview_stages`) the candidate is currently in for this application. `null` for prospect applications and applications in a terminal state. |
+| `stage_name` | `string \| null \| null` | No | Display name of the candidate's current interview stage on this application. |
+| `status` | `string \| null` | No | Lifecycle status of the application. `in_process` for active candidates, `rejected` for rejected applications, `hired` once an offer is closed and the hire endpoint has fired, and `converted` for prospect applications that have been promoted to a candidate application via `convert_to_candidate`. |
+| `needs_decision` | `boolean \| null \| null` | No | `true` when the application is waiting on a hiring-team decision (scorecard completion, advance/reject, etc.) in its current stage. |
+| `prospect` | `boolean \| null` | No | `true` for prospect applications (sourced candidates not yet attached to a single job), `false` for candidate applications on a specific job. |
+| `rejected_at` | `string \| null \| null` | No | Timestamp the application was rejected, in ISO 8601. `null` for applications that have not been rejected. |
+| `last_activity_at` | `string \| null \| null` | No | Timestamp of recent activity for this application's candidate, in ISO 8601. Most activity (notes, emails, stage changes, etc.) on any of the candidate's applications updates this value on all of them, so it usually matches the candidate's `last_activity_at` rather than reflecting this application alone. |
+| `location_address` | `string \| null \| null` | No | Free-form location string captured on the application (typically from the job post's location question). |
+| `answers` | `object[] \| null` | No | Free-text answers the candidate provided on the job post application form. Each entry pairs the question text with the candidate's answer. |
+| `prospective_job_ids` | `number[] \| null` | No | For prospect applications, the ids of jobs the prospect is being considered for. Empty for non-prospect applications and for jobless prospects. |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  question?: string | null,
+  answer?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  type?: string | null,
+  value?: {
+  } | null | string | null | number | null | number | null | any[] | null | boolean | null | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

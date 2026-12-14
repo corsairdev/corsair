@@ -1,0 +1,487 @@
+---
+title: "Bland AI API: Contacts"
+sidebarTitle: "Contacts"
+description: "Bland AI API reference for Contacts: 6 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## find
+
+`contacts.find`
+
+Find a contact by phone number, email, or external ID. Returns the contact with all identifiers, contact_memories (per persona/agent), and memory entities.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.contacts.find({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | No | Phone number to search for. At least one identifier is required. |
+| `email` | `string` | No | Email address to search for. At least one identifier is required. |
+| `external_id` | `string` | No | External ID to search for. At least one identifier is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The contact object with identifiers, memories, and entities. Null if no contact found. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  metadata?: {
+    source?: string | null
+  } | null,
+  identifiers?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identifier_type?: string | null,
+    identifier_value?: string | null,
+    is_primary?: boolean | null
+  }[] | null,
+  memories?: {
+    entities?: {
+      entity_type?: string | null,
+      entity_id?: string | null,
+      facts?: {
+        order_number?: string | null,
+        status?: string | null,
+        carrier?: string | null,
+        expected_delivery?: string | null
+      } | null,
+      status?: string | null,
+      last_discussed_at?: string | null,
+      notes?: any | null | null
+    }[] | null,
+    id?: string | null,
+    contact_id?: string | null,
+    persona_id?: string | null,
+    agent_number?: any | null | null,
+    summary?: string | null,
+    facts?: {
+      name?: string | null,
+      phone?: string | null,
+      preferred_contact?: string | null,
+      timezone?: string | null
+    } | null,
+    recent_messages?: {
+      role?: string | null,
+      content?: string | null,
+      channel?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    open_items?: {
+      type?: string | null,
+      description?: string | null,
+      created_at?: string | null,
+      priority?: string | null,
+      related_to?: {
+        entity_type?: string | null,
+        entity_id?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieve a contact by its unique ID, including all identifiers, contact_memories (per persona/agent), and memory entities.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.contacts.get({ contact_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The unique identifier of the contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The contact object with identifiers, memories, and entities. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  metadata?: {
+    source?: string | null
+  } | null,
+  identifiers?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identifier_type?: string | null,
+    identifier_value?: string | null,
+    is_primary?: boolean | null
+  }[] | null,
+  memories?: {
+    entities?: {
+      entity_type?: string | null,
+      entity_id?: string | null,
+      facts?: {
+        order_number?: string | null,
+        status?: string | null,
+        carrier?: string | null,
+        expected_delivery?: string | null
+      } | null,
+      status?: string | null,
+      last_discussed_at?: string | null,
+      notes?: any | null | null
+    }[] | null,
+    id?: string | null,
+    contact_id?: string | null,
+    persona_id?: string | null,
+    agent_number?: any | null | null,
+    summary?: string | null,
+    facts?: {
+      name?: string | null,
+      phone?: string | null,
+      preferred_contact?: string | null,
+      timezone?: string | null
+    } | null,
+    recent_messages?: {
+      role?: string | null,
+      content?: string | null,
+      channel?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    open_items?: {
+      type?: string | null,
+      description?: string | null,
+      created_at?: string | null,
+      priority?: string | null,
+      related_to?: {
+        entity_type?: string | null,
+        entity_id?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List all contacts for your organization. Each contact includes identifiers, contact_memories (per persona/agent), and memory entities. Paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of contacts to return. Default 50, max 200. |
+| `offset` | `number` | No | Number of contacts to skip (for pagination). Default 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of contact objects. Each includes identifiers, memories (with entities). |
+| `pagination` | `object \| null` | No | Pagination metadata (total, limit, offset, has_more). |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  metadata?: {
+    source?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  identifiers?: {
+    id?: string | null,
+    contact_id?: string | null,
+    identifier_type?: string | null,
+    identifier_value?: string | null,
+    is_primary?: boolean | null
+  }[] | null,
+  memories?: {
+    id?: string | null,
+    contact_id?: string | null,
+    persona_id?: string | null,
+    agent_number?: any | null | null,
+    summary?: string | null,
+    facts?: {
+      name?: string | null,
+      phone?: string | null,
+      preferred_contact?: string | null,
+      timezone?: string | null
+    } | null,
+    recent_messages?: {
+      role?: string | null,
+      content?: string | null,
+      channel?: string | null,
+      timestamp?: string | null
+    }[] | null,
+    open_items?: {
+      type?: string | null,
+      description?: string | null,
+      created_at?: string | null,
+      priority?: string | null,
+      related_to?: {
+        entity_type?: string | null,
+        entity_id?: string | null
+      } | null
+    }[] | null,
+    entities?: {
+      entity_type?: string | null,
+      entity_id?: string | null,
+      facts?: {
+        order_number?: string | null,
+        status?: string | null,
+        carrier?: string | null,
+        expected_delivery?: string | null
+      } | null,
+      status?: string | null,
+      last_discussed_at?: string | null,
+      notes?: any | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  has_more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`contacts.merge`
+
+Merge two contacts into one. All data from the duplicate contact is moved to the primary contact, and the duplicate is deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.contacts.merge({ primary_contact_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', duplicate_contact_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `primary_contact_id` | `string` | Yes | The ID of the contact that will remain after the merge. Data from the duplicate will be merged into this contact. |
+| `duplicate_contact_id` | `string` | Yes | The ID of the contact to merge and delete. All associated data (calls, conversations, memory) will be transferred to the primary contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The merged contact object. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  metadata?: {
+    source?: string | null,
+    phone_verified?: boolean | null,
+    email_verified?: boolean | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`contacts.resolve`
+
+Find an existing contact or create a new one.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.contacts.resolve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | No | Phone number for the contact. At least one identifier is required. |
+| `email` | `string` | No | Email address for the contact. At least one identifier is required. |
+| `external_id` | `string` | No | External ID for the contact. At least one identifier is required. |
+| `name` | `string` | No | Name of the contact. |
+| `persona_id` | `string` | No | Persona ID for memory scoping. Either `persona_id` or `agent_number` should be provided for memory creation. |
+| `agent_number` | `string` | No | Agent phone number for memory scoping. Either `persona_id` or `agent_number` should be provided for memory creation. |
+| `metadata` | `Record<string, any>` | No | Custom metadata to associate with the contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response containing the contact and creation status. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contact?: {
+    id?: string | null,
+    org_id?: string | null,
+    name?: string | null,
+    metadata?: {
+      source?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update an existing contact's information.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.contacts.update({ contact_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The unique identifier of the contact to update. |
+| `name` | `string` | No | Updated name for the contact. |
+| `email` | `string` | No | Email address to add or update for the contact. |
+| `external_id` | `string` | No | External ID to add or update for the contact. |
+| `metadata` | `Record<string, any>` | No | Custom metadata to merge with existing metadata. New keys are added, existing keys are updated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated contact object. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  name?: string | null,
+  metadata?: {
+    source?: string | null,
+    preferences?: {
+      language?: string | null
+    } | null,
+    verified?: boolean | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

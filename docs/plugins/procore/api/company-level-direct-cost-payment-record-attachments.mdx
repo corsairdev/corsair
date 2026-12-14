@@ -1,0 +1,169 @@
+---
+title: "Procore API: Company Level Direct Cost Payment Record Attachments"
+sidebarTitle: "Company Level Direct Cost Payment Record Attachments"
+description: "Procore API reference for Company Level Direct Cost Payment Record Attachments: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`companyLevelDirectCostPaymentRecordAttachments.bulkCreate`
+
+Bulk Create Payment Record Attachments. Creates one or more attachments for the specified Payment Record from upload IDs and/or Prostore file IDs. Attachments cannot be added to a Payment Record created by Procore Pay. Attachments created here are associated with the Payment Record only; they are distinct from the attachments on the parent Direct Cost. A Payment Record can have at most 10 attachments in total; a single request can contain up to 100 items. An upload_id is the uuid of an upload created with Create Company Upload by the same user, and a prostore_file_id is the ID of an existing Procore file that the user can read. Needs approval: its action (payment) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostPaymentRecordAttachments.bulkCreate({
+	company_id: '8',
+	direct_cost_id: '377247',
+	payment_record_id: '665293',
+	items: [{ upload_id: '01JQ4G4QZFF12FBQNFA8VEX4HK' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `direct_cost_id` | `string` | Yes | Unique identifier for the Direct Cost. |
+| `payment_record_id` | `string` | Yes | ID of the Payment Record. |
+| `items` | `object[]` | Yes | Each item must include exactly one of upload_id or prostore_file_id, but not both. A Payment Record can hold at most 10 attachments in total, so a request that would take it past that limit is rejected. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  upload_id?: string,
+  prostore_file_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  content_type?: string | number | null,
+  created_at?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  uuid?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`companyLevelDirectCostPaymentRecordAttachments.delete`
+
+Delete a Payment Record Attachment. Deletes an attachment for the specified Payment Record. Attachments cannot be deleted from a Payment Record created by Procore Pay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostPaymentRecordAttachments.delete({
+	company_id: '8',
+	direct_cost_id: '377247',
+	payment_record_id: '665293',
+	id: '706577',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `direct_cost_id` | `string` | Yes | Unique identifier for the Direct Cost. |
+| `payment_record_id` | `string` | Yes | ID of the Payment Record. |
+| `id` | `string` | Yes | ID of the attachment, which is the id of the underlying Prostore file as returned by the list endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`companyLevelDirectCostPaymentRecordAttachments.list`
+
+List Payment Record Attachments. Returns all attachments for the specified Payment Record.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostPaymentRecordAttachments.list({ company_id: '8', direct_cost_id: '377247', payment_record_id: '665293' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `direct_cost_id` | `string` | Yes | Unique identifier for the Direct Cost. |
+| `payment_record_id` | `string` | Yes | ID of the Payment Record. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    content_type?: string | number | null,
+    created_at?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    uuid?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

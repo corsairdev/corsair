@@ -1,0 +1,47 @@
+---
+title: "AgentPhone API: Feedback"
+sidebarTitle: "Feedback"
+description: "AgentPhone API reference for Feedback: 1 `agentphone.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## submit
+
+`feedback.submit`
+
+Report an API issue or documentation mismatch, including the request id of the call it is about when you have one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.feedback.submit({ category: 'bug', note: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `category` | `bug \| docs_mismatch \| friction \| feature_gap \| quality_degradation \| other` | Yes | Kind of issue: `bug`, `docs_mismatch`, `friction`, `feature_gap`, `quality_degradation` or `other`. |
+| `note` | `string` | Yes | What went wrong and what you expected instead. 1 to 4000 characters. |
+| `request_id` | `string \| null` | No | The `request_id` of the API call the feedback is about, from the `X-Request-Id` response header or the error body. Feedback is stored once per request id. |
+| `url` | `string \| null` | No | The page the feedback is about, such as a docs page. http(s) only, up to 2048 characters. |
+| `tags` | `string[] \| null` | No | Labels for filtering, up to 20, each 1 to 50 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `string \| null` | No | ID of the stored feedback. |
+| `already_submitted` | `boolean \| null` | No | True when feedback for this `request_id` was already recorded; the original `feedback_id` is returned. |
+| `request_id` | `string \| null \| null` | No | Unique ID of this request, also in the `X-Request-Id` header. Include it when contacting support. |
+
+
+
+---
+

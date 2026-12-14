@@ -1,0 +1,142 @@
+---
+title: "Unipile API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Unipile API reference for Api Keys: 3 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create a global or scoped Account API Key. Returns the key once, and only here: store it right away. Needs a Service API Key
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.apiKeys.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Internal name for the key |
+| `expires_at` | `string` | Yes | When the key stops working, ISO 8601 date-time |
+| `access` | `object` | Yes | global: every account in the application. scope: only accounts in one scope |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  type: global
+} | {
+  type: scope,
+  scope_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The type of the created object. |
+| `id` | `string` | Yes | The unique public ID of the created API Key. |
+| `api_key` | `string` | Yes | The secret API Key token. It is returned only once and must be stored securely. |
+
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Delete an API key; requests using it fail from then on. Needs a Service API Key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.unipile.api.apiKeys.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key_id` | `string` | Yes | The ID of the Account API Key to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List the application's API keys (names, prefixes, roles and expiry; never the keys themselves). Needs a Service API Key
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access` | `global \| scope` | No | — |
+| `account_scope_id` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The type of the returned collection. |
+| `data` | `object[]` | Yes | The Account API Keys in the current page. |
+| `has_more` | `boolean` | Yes | Whether more API Keys are available after the current page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  application_id: string,
+  prefix: string,
+  issued_at: string,
+  expires_at: string,
+  name: string,
+  role: string,
+  account_scope_id: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,169 @@
+---
+title: "Zoho Projects API: Bug Association"
+sidebarTitle: "Bug Association"
+description: "Zoho Projects API reference for Bug Association: 4 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLinks
+
+`bugAssociation.addLinks`
+
+Associate bugs to a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.bugAssociation.addLinks({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `bug_ids` | `string[]` | No | ID of the bugs to be associated You can obtain it from the [Get Bugs API](issues#issues-get_project_issues) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## associateIssues
+
+`bugAssociation.associateIssues`
+
+Associate bugs to a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.bugAssociation.associateIssues({
+	portal_id: '123456789',
+	project_id: '123456789',
+	task_id: '123456789',
+	bug_ids: ['123456789'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `bug_ids` | `string[]` | Yes | ID of the bugs to be associated You can obtain it from the [Get Bugs API](issues#issues-get_project_issues) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_task_bug_mapped` | `boolean \| null` | No | — |
+
+
+
+---
+
+## disassociateBug
+
+`bugAssociation.disassociateBug`
+
+Disassociate bug from a task.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.bugAssociation.disassociateBug({
+	portal_id: '123456789',
+	project_id: '123456789',
+	task_id: '123456789',
+	bug_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `bug_id` | `string` | Yes | Identifier of a bug. Obtained from the [Get Bugs API](issues#issues-get_issues_by_portal) - the "id" field in the response corresponds to bug_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## getAssociatedBugs
+
+`bugAssociation.getAssociatedBugs`
+
+Get Associated Bugs from a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.bugAssociation.getAssociatedBugs({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `associated_bugs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="associated_bugs full type">
+
+```text
+{
+  issue?: {
+    assignee_zpuid?: string | null,
+    status_id?: string | null,
+    status_name?: string | null,
+    name?: string | null,
+    id?: string | null,
+    assignee?: string | null,
+    key?: string | null
+  } | null,
+  prefix?: string | null,
+  project?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

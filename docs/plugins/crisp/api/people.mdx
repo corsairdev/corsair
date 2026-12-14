@@ -1,0 +1,1394 @@
+---
+title: "Crisp API: People"
+sidebarTitle: "People"
+description: "Crisp API reference for People: 22 `crisp.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crisp API reference](/plugins/crisp/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`people.check`
+
+Check If People Profile Exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.check({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crisp accepted the call; it answered with no body. |
+
+
+
+---
+
+## conversationsList.list
+
+`people.conversationsList.list`
+
+List People Conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.conversationsList.list({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3', page_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+| `page_number` | `number` | Yes | The page number (paging in conversation list) |
+| `filter_unread` | `string` | No | Whether to return only conversations with unread messages ( 1 or 0 , defaults to 0 ) |
+| `filter_resolved` | `string` | No | Whether to return only conversations that are resolved ( 1 or 0 , defaults to 0 ) |
+| `filter_not_resolved` | `string` | No | Whether to return only conversations that are not resolved ( 1 or 0 , defaults to 0 ) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `string[] \| null` | No | — |
+
+
+
+---
+
+## create
+
+`people.create`
+
+Add New People Profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.people.create({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	email: 'valerian@crisp.chat',
+	person: { nickname: 'Valerian Saliou' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `email` | `string` | Yes | Email for people profile |
+| `person` | `object` | Yes | Personal information |
+| `company` | `object` | No | Company information |
+| `segments` | `string[]` | No | Segments attributed to people profile |
+| `notepad` | `string` | No | Private notepad on people profile |
+| `active` | `number` | No | Timestamp at which the user was last active |
+| `created_at` | `number` | No | Timestamp at which the people profile was created (Unix epoch, in milliseconds, defaults to now) |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  nickname: string,
+  avatar?: string,
+  gender?: male | female,
+  phone?: string,
+  address?: string,
+  description?: string,
+  website?: string,
+  timezone?: number,
+  profiles?: {
+    type: string,
+    handle?: string,
+    url: string
+  }[],
+  employment?: {
+    name: string,
+    domain?: string,
+    title?: string,
+    role?: string,
+    seniority?: string
+  },
+  geolocation?: {
+    country?: string,
+    region?: string,
+    city?: string,
+    coordinates?: {
+      latitude: number,
+      longitude: number
+    }
+  },
+  locales?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name: string,
+  legal_name?: string,
+  domain?: string,
+  url?: string,
+  description?: string,
+  timezone?: number,
+  phones?: string[],
+  emails?: string[],
+  geolocation?: {
+    country?: string,
+    region?: string,
+    city?: string,
+    coordinates?: {
+      latitude: number,
+      longitude: number
+    }
+  },
+  metrics?: {
+    employees?: number,
+    market_cap?: number,
+    raised?: number,
+    arr?: number
+  },
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  people_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## data.get
+
+`people.data.get`
+
+Get People Data (GET /v1/website/&#123;website_id&#125;/people/data/&#123;people_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.data.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | People data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    signup?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## data.replace
+
+`people.data.replace`
+
+Save People Data (PUT /v1/website/&#123;website_id&#125;/people/data/&#123;people_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.people.data.replace({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3',
+	data: { type: 'customer', signup: 'finished' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+| `data` | `object` | No | People data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string,
+  signup?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## data.update
+
+`people.data.update`
+
+Update People Data (PATCH /v1/website/&#123;website_id&#125;/people/data/&#123;people_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.people.data.update({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3',
+	data: { signup: 'finished' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+| `data` | `object` | No | People data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  signup?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`people.delete`
+
+Remove People Profile.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crisp.api.people.delete({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events.create
+
+`people.events.create`
+
+Add A People Event (POST /v1/website/&#123;website_id&#125;/people/events/&#123;people_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.people.events.create({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3',
+	text: 'Added item to basket',
+	data: { price: 10.99, currency: 'USD' },
+	color: 'red',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+| `text` | `string` | Yes | Text for event |
+| `data` | `object` | No | Data for event (if any) |
+| `color` | `red \| orange \| yellow \| green \| blue \| purple \| pink \| brown \| grey \| black` | No | Color for event (if any) |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  price?: number,
+  currency?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## eventsList.list
+
+`people.eventsList.list`
+
+List People Events (GET /v1/website/&#123;website_id&#125;/people/events/&#123;people_id&#125;/list/&#123;page_number&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.eventsList.list({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3', page_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+| `page_number` | `number` | Yes | The page number (paging in event list) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Text for event |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  text?: string | null,
+  data?: {
+  } | null,
+  color?: string | null,
+  timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`people.get`
+
+Get People Profile (GET /v1/website/&#123;website_id&#125;/people/profile/&#123;people_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | People identifier |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  people_id?: string | null,
+  email?: string | null,
+  person?: {
+    nickname?: string | null,
+    avatar?: string | null,
+    gender?: string | null,
+    phone?: string | null,
+    address?: string | null,
+    description?: string | null,
+    website?: string | null,
+    timezone?: number | null,
+    profiles?: {
+      type?: string | null,
+      handle?: string | null,
+      url?: string | null
+    }[] | null,
+    employment?: {
+      name?: string | null,
+      domain?: string | null,
+      title?: string | null,
+      role?: string | null,
+      seniority?: string | null
+    } | null,
+    geolocation?: {
+      country?: string | null,
+      region?: string | null,
+      city?: string | null,
+      coordinates?: {
+        latitude?: number | null,
+        longitude?: number | null
+      } | null
+    } | null,
+    locales?: string[] | null
+  } | null,
+  company?: {
+    name?: string | null,
+    legal_name?: string | null,
+    domain?: string | null,
+    url?: string | null,
+    description?: string | null,
+    timezone?: number | null,
+    phones?: string[] | null,
+    emails?: string[] | null,
+    geolocation?: {
+      country?: string | null,
+      region?: string | null,
+      city?: string | null,
+      coordinates?: {
+        latitude?: number | null,
+        longitude?: number | null
+      } | null
+    } | null,
+    metrics?: {
+      employees?: number | null,
+      market_cap?: number | null,
+      raised?: number | null,
+      arr?: number | null
+    } | null,
+    tags?: string[] | null
+  } | null,
+  segments?: string[] | null,
+  notepad?: string | null,
+  active?: {
+    now?: boolean | null,
+    last?: number | null
+  } | null,
+  score?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`people.list`
+
+List People Profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.list({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', page_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `page_number` | `number` | Yes | Page number for people paging |
+| `per_page` | `number` | No | Page size for people paging (between 20 and 50 , defaults to 20 ) |
+| `sort_field` | `string` | No | Sort on field (based on available search field names, eg. nickname and more) |
+| `sort_order` | `string` | No | Sort order ( ascending or descending ) |
+| `search_operator` | `string` | No | Search operator ( or or and respectful to boolean algebra, defaults to and if not set) |
+| `search_filter` | `string` | No | Search filter (object filter mapped as string) |
+| `search_text` | `string` | No | Search text (text for a quick search) |
+| `filter_date_start` | `string` | No | When to start relative to profile creation date (date, ISO 8601) |
+| `filter_date_end` | `string` | No | When to end relative to profile creation date (date, ISO 8601) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | People identifier |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  people_id?: string | null,
+  email?: string | null,
+  person?: {
+    nickname?: string | null,
+    avatar?: string | null,
+    gender?: string | null,
+    phone?: string | null,
+    address?: string | null,
+    description?: string | null,
+    website?: string | null,
+    timezone?: number | null,
+    profiles?: {
+      type?: string | null,
+      handle?: string | null,
+      url?: string | null
+    }[] | null,
+    employment?: {
+      name?: string | null,
+      domain?: string | null,
+      title?: string | null,
+      role?: string | null,
+      seniority?: string | null
+    } | null,
+    geolocation?: {
+      country?: string | null,
+      region?: string | null,
+      city?: string | null,
+      coordinates?: {
+        latitude?: number | null,
+        longitude?: number | null
+      } | null
+    } | null,
+    locales?: string[] | null
+  } | null,
+  company?: {
+    name?: string | null,
+    legal_name?: string | null,
+    domain?: string | null,
+    url?: string | null,
+    description?: string | null,
+    timezone?: number | null,
+    phones?: string[] | null,
+    emails?: string[] | null,
+    geolocation?: {
+      country?: string | null,
+      region?: string | null,
+      city?: string | null,
+      coordinates?: {
+        latitude?: number | null,
+        longitude?: number | null
+      } | null
+    } | null,
+    metrics?: {
+      employees?: number | null,
+      market_cap?: number | null,
+      raised?: number | null,
+      arr?: number | null
+    } | null,
+    tags?: string[] | null
+  } | null,
+  segments?: string[] | null,
+  notepad?: string | null,
+  active?: {
+    now?: boolean | null,
+    last?: number | null
+  } | null,
+  score?: number | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`people.replace`
+
+Save People Profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.people.replace({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3',
+	email: 'valerian@crisp.chat',
+	person: { nickname: 'Valerian Saliou' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+| `email` | `string` | Yes | Email for people profile |
+| `person` | `object` | Yes | Personal information |
+| `company` | `object` | No | Company information |
+| `segments` | `string[]` | No | Segments attributed to people profile |
+| `notepad` | `string` | No | Private notepad on people profile |
+| `active` | `number` | No | Timestamp at which the user was last active |
+| `created_at` | `number` | No | Timestamp at which the people profile was created (Unix epoch, in milliseconds) |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  nickname: string,
+  avatar?: string,
+  gender?: male | female,
+  phone?: string,
+  address?: string,
+  description?: string,
+  website?: string,
+  timezone?: number,
+  profiles?: {
+    type: string,
+    handle?: string,
+    url: string
+  }[],
+  employment?: {
+    name: string,
+    domain?: string,
+    title?: string,
+    role?: string,
+    seniority?: string
+  },
+  geolocation?: {
+    country?: string,
+    region?: string,
+    city?: string,
+    coordinates?: {
+      latitude: number,
+      longitude: number
+    }
+  },
+  locales?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name: string,
+  legal_name?: string,
+  domain?: string,
+  url?: string,
+  description?: string,
+  timezone?: number,
+  phones?: string[],
+  emails?: string[],
+  geolocation?: {
+    country?: string,
+    region?: string,
+    city?: string,
+    coordinates?: {
+      latitude: number,
+      longitude: number
+    }
+  },
+  metrics?: {
+    employees?: number,
+    market_cap?: number,
+    raised?: number,
+    arr?: number
+  },
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stats.get
+
+`people.stats.get`
+
+Get People Statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.stats.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crisp accepted the call; it answered with no body. |
+
+
+
+---
+
+## subscription.get
+
+`people.subscription.get`
+
+Get People Subscription Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.subscription.get({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Whether people is subscribed to emails or not |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscription.update
+
+`people.subscription.update`
+
+Update People Subscription Status.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.people.subscription.update({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3', email: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+| `email` | `boolean` | Yes | Whether to subscribe to emails or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestData.delete
+
+`people.suggestData.delete`
+
+Delete Suggested People Data Key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crisp.api.people.suggestData.delete({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', key: 'price' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `key` | `string` | Yes | Data key to be deleted from suggestions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestData.list
+
+`people.suggestData.list`
+
+List Suggested People Data Keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.suggestData.list({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', page_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `page_number` | `number` | Yes | The page number (paging in data list) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Data key value |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestEvent.delete
+
+`people.suggestEvent.delete`
+
+Delete Suggested People Event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crisp.api.people.suggestEvent.delete({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', text: 'Removed item from basket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `text` | `string` | Yes | Event text to be deleted from suggestions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestEvents.list
+
+`people.suggestEvents.list`
+
+List Suggested People Events.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.suggestEvents.list({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', page_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `page_number` | `number` | Yes | The page number (paging in event list) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Event text |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  text?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestSegment.delete
+
+`people.suggestSegment.delete`
+
+Delete Suggested People Segment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crisp.api.people.suggestSegment.delete({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', segment: 'poweruser' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `segment` | `string` | Yes | Segment to be deleted from suggestions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestSegments.list
+
+`people.suggestSegments.list`
+
+List Suggested People Segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.crisp.api.people.suggestSegments.list({ website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc', page_number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `page_number` | `number` | Yes | The page number (paging in segment list) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | Segment value |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  segment?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`people.update`
+
+Update People Profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.crisp.api.people.update({
+	website_id: '8c842203-7ed8-4e29-a608-7cf78a7d2fcc',
+	people_id: 'people_c8195e5f-c176-4ce9-9dbf-15c1f22ee1a3',
+	email: 'valerian@crisp.chat',
+	person: { nickname: 'Valerian Saliou' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website_id` | `string` | Yes | The website identifier |
+| `people_id` | `string` | Yes | The people identifier (also allowed: people email) |
+| `email` | `string` | No | Email for people profile |
+| `person` | `object` | No | Personal information |
+| `company` | `object` | No | Company information |
+| `segments` | `string[]` | No | Segments attributed to people profile |
+| `notepad` | `string` | No | Private notepad on people profile |
+| `active` | `number` | No | Timestamp at which the user was last active |
+| `created_at` | `number` | No | Timestamp at which the people profile was created (Unix epoch, in milliseconds) |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  nickname?: string,
+  avatar?: string,
+  gender?: male | female,
+  phone?: string,
+  address?: string,
+  description?: string,
+  website?: string,
+  timezone?: number,
+  profiles?: {
+    type?: string,
+    handle?: string,
+    url?: string
+  }[],
+  employment?: {
+    name?: string,
+    domain?: string,
+    title?: string,
+    role?: string,
+    seniority?: string
+  },
+  geolocation?: {
+    country?: string,
+    region?: string,
+    city?: string,
+    coordinates?: {
+      latitude?: number,
+      longitude?: number
+    }
+  },
+  locales?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string,
+  legal_name?: string,
+  domain?: string,
+  url?: string,
+  description?: string,
+  timezone?: number,
+  phones?: string[],
+  emails?: string[],
+  geolocation?: {
+    country?: string,
+    region?: string,
+    city?: string,
+    coordinates?: {
+      latitude?: number,
+      longitude?: number
+    }
+  },
+  metrics?: {
+    employees?: number,
+    market_cap?: number,
+    raised?: number,
+    arr?: number
+  },
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

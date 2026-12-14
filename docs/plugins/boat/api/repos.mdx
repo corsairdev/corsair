@@ -1,0 +1,169 @@
+---
+title: "Boat API: Repos"
+sidebarTitle: "Repos"
+description: "Boat API reference for Repos: 2 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`repos.list`
+
+List GitHub repositories available to Boat. Returns GitHub repositories grouped by installation plus the current selected repositories for new Sandboxes. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.repos.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync` | `boolean` | No | When true, sync from GitHub before returning repository groups. |
+| `limit` | `number` | No | Maximum items to return. |
+| `cursor` | `string \| null` | No | Opaque pagination cursor returned as `pageInfo.nextCursor`. |
+| `sort` | `asc \| desc` | No | Sort direction for cursor pagination. |
+| `q` | `string` | No | Case-insensitive repository name/fullName filter. |
+| `selected` | `boolean` | No | Filter to selected or unselected repositories. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `installations` | `object[] \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `subenvironmentId` | `string \| null \| null` | No | Id of the default environment. `environmentId` is the id of its latest version. |
+| `selectedRepositories` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="installations full type">
+
+```text
+{
+  type?: string | null,
+  accountLogin?: string | null,
+  accountAvatarUrl?: string | null | null,
+  repositories?: {
+    id?: number | null,
+    databaseId?: string | null,
+    name?: string | null,
+    fullName?: string | null,
+    description?: string | null | null,
+    url?: string | null,
+    private?: boolean | null,
+    permissions?: string | null,
+    pushedAt?: string | null | null,
+    lastUserCommitAt?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="selectedRepositories full type">
+
+```text
+{
+  id?: number | null,
+  databaseId?: string | null,
+  name?: string | null,
+  fullName?: string | null,
+  description?: string | null | null,
+  url?: string | null,
+  private?: boolean | null,
+  permissions?: string | null,
+  pushedAt?: string | null | null,
+  lastUserCommitAt?: string | null | null,
+  baseBranch?: string | null,
+  setupRoutineId?: string | null | null,
+  setupScript?: string | null,
+  setupBlocking?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## select
+
+`repos.select`
+
+Select repository for sandboxes. Idempotently selects one repository for the sandbox environment. Use databaseId from GET /repos as repositoryId; selecting an already-selected repository updates its baseBranch. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.repos.select({ repositoryId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string` | Yes | Internal repository `databaseId` returned by `GET /repos`. |
+| `baseBranch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `success` | `boolean \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+| `subenvironmentId` | `string \| null \| null` | No | Id of the default environment. `environmentId` is the id of its new version. |
+| `selectedRepositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="selectedRepositories full type">
+
+```text
+{
+  id?: number | null,
+  databaseId?: string | null,
+  name?: string | null,
+  fullName?: string | null,
+  description?: string | null | null,
+  url?: string | null,
+  private?: boolean | null,
+  permissions?: string | null,
+  pushedAt?: string | null | null,
+  lastUserCommitAt?: string | null | null,
+  baseBranch?: string | null,
+  setupRoutineId?: string | null | null,
+  setupScript?: string | null,
+  setupBlocking?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

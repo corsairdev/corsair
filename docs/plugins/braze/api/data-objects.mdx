@@ -1,0 +1,1582 @@
+---
+title: "Braze API: Data Objects"
+sidebarTitle: "Data Objects"
+description: "Braze API reference for Data Objects: 26 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataObjects.create`
+
+Create data object in Braze.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.create({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	attributes: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Data object type machine name. |
+| `object_id` | `string` | Yes | Object identifier, unique within the type. Can only include letters, numbers, hyphens, and underscores, and must be 250 characters or fewer. |
+| `attributes` | `object` | Yes | Field-name keyed values validated against the type schema. Date fields must be RFC 3339 date-time strings that include a time and time zone, such as `2026-11-03T00:00:00Z`. Braze rejects date-only values such as `2026-11-03` with a `400` error. For details, see [Date field format](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/data_objects#date-field-format). |
+| `display_name` | `string` | No | Display label for the object. When the type has a display-name source field, the value of that field takes precedence. Defaults to `object_id`. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_object` | `object \| null` | No | Created data object record. |
+
+<AccordionGroup>
+<Accordion title="data_object full type">
+
+```text
+{
+  type_name?: string | null,
+  object_id?: string | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createObjectRelationships
+
+`dataObjects.createObjectRelationships`
+
+Create object relationship.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.createObjectRelationships({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	rel_kind: 'purchased',
+	related_type_name: 'manufacturer',
+	related_object_id: 'northwind',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | URL object type |
+| `object_id` | `string` | Yes | URL object identifier |
+| `rel_kind` | `string` | Yes | Relationship kind |
+| `related_type_name` | `string` | Yes | Related object type |
+| `related_object_id` | `string` | Yes | Related object identifier |
+| `attributes` | `object` | No | Relationship attributes. Date fields must be RFC 3339 date-time strings that include a time and time zone, such as `2026-11-03T00:00:00Z`. Braze rejects date-only values such as `2026-11-03` with a `400` error. For details, see [Date field format](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/data_objects#date-field-format). |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_relationship` | `object \| null` | No | Created relationship record |
+
+<AccordionGroup>
+<Accordion title="object_relationship full type">
+
+```text
+{
+  rel_kind?: string | null,
+  to_data_object?: {
+    type_name?: string | null,
+    object_id?: string | null,
+    attributes?: {
+    } | null
+  } | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dataObjects.delete`
+
+Delete data object in Braze.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.dataObjects.delete({ type_name: 'product', object_id: 'sku-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Data object type machine name. |
+| `object_id` | `string` | Yes | Object identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | Whether the object deletion succeeded. |
+
+
+
+---
+
+## deleteMany
+
+`dataObjects.deleteMany`
+
+Delete data objects in bulk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.dataObjects.deleteMany({
+	records: [{ type_name: 'product', object_id: 'sku-1042' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | 1 to 50 data object records, of any mix of types. Any other top-level field is rejected. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  type_name: string,
+  object_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_import_id` | `string \| null` | No | The ID Braze generated for this request. Every request is its own import. |
+| `status` | `string \| null` | No | Always `queued`: the batch was accepted and queued for processing. |
+| `record_count` | `number \| null` | No | The number of records accepted. |
+
+
+
+---
+
+## deleteObjectRelationships
+
+`dataObjects.deleteObjectRelationships`
+
+Delete object relationship.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.dataObjects.deleteObjectRelationships({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	rel_kind: 'purchased',
+	related_type_name: 'manufacturer',
+	related_object_id: 'northwind',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | URL object type |
+| `object_id` | `string` | Yes | URL object identifier |
+| `rel_kind` | `string` | Yes | Relationship kind |
+| `related_type_name` | `string` | Yes | Related object type |
+| `related_object_id` | `string` | Yes | Related object identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | Whether the relationship deletion succeeded |
+
+
+
+---
+
+## deleteObjectRelationshipsByType
+
+`dataObjects.deleteObjectRelationshipsByType`
+
+Delete object relationships in bulk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.dataObjects.deleteObjectRelationshipsByType({
+	records: [{
+		type_name: 'product',
+		object_id: 'sku-1042',
+		rel_kind: 'purchased',
+		related_type_name: 'manufacturer',
+		related_object_id: 'northwind',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | 1 to 50 object relationship records. Any other top-level field is rejected. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  type_name: string,
+  object_id: string,
+  rel_kind: string,
+  related_type_name: string,
+  related_object_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_import_id` | `string \| null` | No | The ID Braze generated for this request. Every request is its own import. |
+| `status` | `string \| null` | No | Always `queued`: the batch was accepted and queued for processing. |
+| `record_count` | `number \| null` | No | The number of records accepted. |
+
+
+
+---
+
+## deleteUserRelationshipsByType
+
+`dataObjects.deleteUserRelationshipsByType`
+
+Delete user relationships in bulk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.dataObjects.deleteUserRelationshipsByType({
+	records: [{
+		type_name: 'product',
+		object_id: 'sku-1042',
+		rel_kind: 'purchased',
+		user: { external_id: 'customer-123' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | 1 to 50 user relationship records. Any other top-level field is rejected. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  type_name: string,
+  object_id: string,
+  rel_kind: string,
+  user: {
+    external_id: string
+  } | {
+    braze_id: string
+  } | {
+    email: string
+  } | {
+    phone: string
+  } | {
+    alias: {
+      alias_name: string,
+      alias_label: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_import_id` | `string \| null` | No | The ID Braze generated for this request. Every request is its own import. |
+| `status` | `string \| null` | No | Always `queued`: the batch was accepted and queued for processing. |
+| `record_count` | `number \| null` | No | The number of records accepted. |
+
+
+
+---
+
+## get
+
+`dataObjects.get`
+
+Get data object in Braze.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.dataObjects.get({ type_name: 'product', object_id: 'sku-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Data object type machine name. |
+| `object_id` | `string` | Yes | Object identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_object` | `object \| null` | No | Returned data object record. |
+
+<AccordionGroup>
+<Accordion title="data_object full type">
+
+```text
+{
+  type_name?: string | null,
+  object_id?: string | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getType
+
+`dataObjects.getType`
+
+Get data object type.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.dataObjects.getType({ type_name: 'product' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Data object type machine name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_object_type` | `object \| null` | No | Returned data object type record |
+
+<AccordionGroup>
+<Accordion title="data_object_type full type">
+
+```text
+{
+  type_name?: string | null,
+  metadata?: {
+    display_name_source?: string | null
+  } | null,
+  schema_def?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkUsers
+
+`dataObjects.linkUsers`
+
+Create user relationship.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.linkUsers({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	user: { external_id: 'customer-123' },
+	rel_kind: 'purchased',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Object type |
+| `object_id` | `string` | Yes | Object identifier |
+| `user` | `object` | Yes | The user to relate to the object. Must contain exactly one of `external_id`, `braze_id`, `alias`, `email`, or `phone`. - Pass exactly one identifier in `user`. Zero or more than one non-null identifier returns `400`. Null identifier fields alongside one valid identifier are accepted. - If an email or phone number matches more than one user profile, Braze picks the identified user (one with an `external_id`). If there's still a tie, Braze picks the most recently updated profile. - Use `external_id` where available. |
+| `rel_kind` | `string` | Yes | Relationship kind |
+| `attributes` | `object` | No | Relationship attributes. Date fields must be RFC 3339 date-time strings that include a time and time zone, such as `2026-11-03T00:00:00Z`. Braze rejects date-only values such as `2026-11-03` with a `400` error. For details, see [Date field format](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/data_objects#date-field-format). |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  external_id: string
+} | {
+  braze_id: string
+} | {
+  alias: {
+    alias_name: string,
+    alias_label: string
+  }
+} | {
+  email: string
+} | {
+  phone: string
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_relationship` | `object \| null` | No | Created user relationship record |
+
+<AccordionGroup>
+<Accordion title="user_relationship full type">
+
+```text
+{
+  type_name?: string | null,
+  object_id?: string | null,
+  rel_kind?: string | null,
+  user?: {
+    external_id?: string | null,
+    braze_id?: string | null,
+    alias?: {
+      alias_name?: string | null,
+      alias_label?: string | null
+    } | null,
+    email?: string | null,
+    phone?: string | null
+  } | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dataObjects.list`
+
+List data objects in Braze.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.dataObjects.list({ type_name: 'product' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Data object type machine name. |
+| `search_term` | `string` | No | Substring filter on object identifier. |
+| `limit` | `number` | No | Page size. Default `100`. Values above `250` are treated as `250`. Values below `1` return a `400` error. |
+| `offset` | `number` | No | Offset. Default `0`. Negative values are floored to `0`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of data object records. |
+| `total_count` | `number \| null` | No | Total number of matching records. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_offset` | `number \| null \| null` | No | Offset for the next page when `has_more` is `true`. |
+| `offset` | `number \| null` | No | Current page offset. |
+| `limit` | `number \| null` | No | Page size used by the request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type_name?: string | null,
+  object_id?: string | null,
+  attributes?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listObjectRelationships
+
+`dataObjects.listObjectRelationships`
+
+List object relationships.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.dataObjects.listObjectRelationships({ type_name: 'product', object_id: 'sku-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Source object type |
+| `object_id` | `string` | Yes | Source object identifier |
+| `anchor` | `source \| target` | No | `source` (default) or `target` |
+| `rel_kind` | `string` | No | Filter by one relationship kind |
+| `limit` | `number` | No | Page size. Default `100`. Values above `250` are treated as `250`. Values below `1` return a `400` error. |
+| `offset` | `number` | No | Offset. Default `0`. Negative values are floored to `0` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of object relationship records |
+| `total_count` | `number \| null` | No | Total number of matching records |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available |
+| `next_offset` | `number \| null \| null` | No | Offset for the next page when `has_more` is `true` |
+| `offset` | `number \| null` | No | Current page offset |
+| `limit` | `number \| null` | No | Page size used by the request |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  rel_kind?: string | null,
+  to_data_object?: {
+    type_name?: string | null,
+    object_id?: string | null,
+    attributes?: {
+    } | null
+  } | null,
+  from_data_object?: {
+    type_name?: string | null,
+    object_id?: string | null,
+    attributes?: {
+    } | null
+  } | null,
+  attributes?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listObjectRelationshipTypes
+
+`dataObjects.listObjectRelationshipTypes`
+
+List object relationship types.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.dataObjects.listObjectRelationshipTypes({ type_name: 'product' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Data object type machine name |
+| `anchor` | `source \| target` | No | `source` (default) or `target` |
+| `limit` | `number` | No | Page size. Default `100`. Values above `250` are treated as `250`. Values below `1` return a `400` error. |
+| `offset` | `number` | No | Offset. Default `0`. Negative values are floored to `0` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of available object relationship types |
+| `total_count` | `number \| null` | No | Total number of matching records |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available |
+| `next_offset` | `number \| null \| null` | No | Offset for the next page when `has_more` is `true` |
+| `offset` | `number \| null` | No | Current page offset |
+| `limit` | `number \| null` | No | Page size used by the request |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  from_type_name?: string | null,
+  to_type_name?: string | null,
+  rel_kind?: string | null,
+  display_name?: string | null,
+  related_type_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`dataObjects.listTypes`
+
+List data object types.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.dataObjects.listTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_term` | `string` | No | Case-insensitive prefix filter on type name |
+| `limit` | `number` | No | Page size. Default `100`. Values above `250` are treated as `250`. Values below `1` return a `400` error. |
+| `offset` | `number` | No | Offset. Default `0`. Negative values are floored to `0` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of data object type records |
+| `total_count` | `number \| null` | No | Total number of matching records |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available |
+| `next_offset` | `number \| null \| null` | No | Offset for the next page when `has_more` is `true` |
+| `offset` | `number \| null` | No | Current page offset |
+| `limit` | `number \| null` | No | Page size used by the request |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type_name?: string | null,
+  metadata?: {
+    display_name_source?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserRelationships
+
+`dataObjects.listUserRelationships`
+
+List user relationships.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.dataObjects.listUserRelationships({ type_name: 'product', object_id: 'sku-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Object type |
+| `object_id` | `string` | Yes | Object identifier |
+| `rel_kind` | `string` | No | Filter by relationship kind |
+| `limit` | `number` | No | Page size. Default `100`. Values above `250` are treated as `250`. Values below `1` return a `400` error. |
+| `offset` | `number` | No | Offset. Default `0`. Negative values are floored to `0` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of user relationship records |
+| `total_count` | `number \| null` | No | Total number of matching records |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available |
+| `next_offset` | `number \| null \| null` | No | Offset for the next page when `has_more` is `true` |
+| `offset` | `number \| null` | No | Current page offset |
+| `limit` | `number \| null` | No | Page size used by the request |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type_name?: string | null,
+  object_id?: string | null,
+  rel_kind?: string | null,
+  user?: {
+    braze_id?: string | null,
+    external_id?: string | null | null,
+    email?: string | null | null
+  } | null,
+  attributes?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserRelationshipTypes
+
+`dataObjects.listUserRelationshipTypes`
+
+List user relationship types.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.dataObjects.listUserRelationshipTypes({ type_name: 'product' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Data object type machine name |
+| `limit` | `number` | No | Page size. Default `100`. Values above `250` are treated as `250`. Values below `1` return a `400` error. |
+| `offset` | `number` | No | Offset. Default `0`. Negative values are floored to `0` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of available user relationship types |
+| `total_count` | `number \| null` | No | Total number of matching records |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available |
+| `next_offset` | `number \| null \| null` | No | Offset for the next page when `has_more` is `true` |
+| `offset` | `number \| null` | No | Current page offset |
+| `limit` | `number \| null` | No | Page size used by the request |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  rel_kind?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`dataObjects.replace`
+
+Replace data object in Braze.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.replace({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	attributes: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Data object type machine name. |
+| `object_id` | `string` | Yes | Object identifier. |
+| `attributes` | `object` | Yes | Full object attributes. Omitted fields are cleared. Date fields must be RFC 3339 date-time strings that include a time and time zone, such as `2026-11-03T00:00:00Z`. Braze rejects date-only values such as `2026-11-03` with a `400` error. For details, see [Date field format](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/data_objects#date-field-format). |
+| `display_name` | `string` | No | Display label for the object. When the type has a display-name source field, the value of that field takes precedence. Defaults to `object_id`. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_object` | `object \| null` | No | Created or replaced data object record. |
+
+<AccordionGroup>
+<Accordion title="data_object full type">
+
+```text
+{
+  type_name?: string | null,
+  object_id?: string | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceMany
+
+`dataObjects.replaceMany`
+
+Create or replace data objects in bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.replaceMany({
+	records: [{
+		type_name: 'product',
+		object_id: 'sku-1042',
+		attributes: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | 1 to 50 data object records, of any mix of types. Any other top-level field is rejected. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  type_name: string,
+  object_id: string,
+  attributes: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_import_id` | `string \| null` | No | The ID Braze generated for this request. Every request is its own import. |
+| `status` | `string \| null` | No | Always `queued`: the batch was accepted and queued for processing. |
+| `record_count` | `number \| null` | No | The number of records accepted. |
+
+
+
+---
+
+## replaceObjectRelationships
+
+`dataObjects.replaceObjectRelationships`
+
+Replace object relationship.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.replaceObjectRelationships({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	rel_kind: 'purchased',
+	related_type_name: 'manufacturer',
+	related_object_id: 'northwind',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | URL object type |
+| `object_id` | `string` | Yes | URL object identifier |
+| `rel_kind` | `string` | Yes | Relationship kind |
+| `related_type_name` | `string` | Yes | Related object type |
+| `related_object_id` | `string` | Yes | Related object identifier |
+| `attributes` | `object` | No | Relationship attributes. Date fields must be RFC 3339 date-time strings that include a time and time zone, such as `2026-11-03T00:00:00Z`. Braze rejects date-only values such as `2026-11-03` with a `400` error. For details, see [Date field format](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/data_objects#date-field-format). |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_relationship` | `object \| null` | No | Created or replaced relationship record |
+
+<AccordionGroup>
+<Accordion title="object_relationship full type">
+
+```text
+{
+  rel_kind?: string | null,
+  to_data_object?: {
+    type_name?: string | null,
+    object_id?: string | null,
+    attributes?: {
+    } | null
+  } | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceObjectRelationshipsByType
+
+`dataObjects.replaceObjectRelationshipsByType`
+
+Create or replace object relationships in bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.replaceObjectRelationshipsByType({
+	records: [{
+		type_name: 'product',
+		object_id: 'sku-1042',
+		rel_kind: 'purchased',
+		related_type_name: 'manufacturer',
+		related_object_id: 'northwind',
+		attributes: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | 1 to 50 object relationship records. Any other top-level field is rejected. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  type_name: string,
+  object_id: string,
+  rel_kind: string,
+  related_type_name: string,
+  related_object_id: string,
+  attributes: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_import_id` | `string \| null` | No | The ID Braze generated for this request. Every request is its own import. |
+| `status` | `string \| null` | No | Always `queued`: the batch was accepted and queued for processing. |
+| `record_count` | `number \| null` | No | The number of records accepted. |
+
+
+
+---
+
+## replaceUserRelationshipsByType
+
+`dataObjects.replaceUserRelationshipsByType`
+
+Create or replace user relationships in bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.replaceUserRelationshipsByType({
+	records: [{
+		type_name: 'product',
+		object_id: 'sku-1042',
+		rel_kind: 'purchased',
+		user: { external_id: 'customer-123' },
+		attributes: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | 1 to 50 user relationship records. Any other top-level field is rejected. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  type_name: string,
+  object_id: string,
+  rel_kind: string,
+  user: {
+    external_id: string
+  } | {
+    braze_id: string
+  } | {
+    email: string
+  } | {
+    phone: string
+  } | {
+    alias: {
+      alias_name: string,
+      alias_label: string
+    }
+  },
+  attributes: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_import_id` | `string \| null` | No | The ID Braze generated for this request. Every request is its own import. |
+| `status` | `string \| null` | No | Always `queued`: the batch was accepted and queued for processing. |
+| `record_count` | `number \| null` | No | The number of records accepted. |
+
+
+
+---
+
+## replaceUsers
+
+`dataObjects.replaceUsers`
+
+Replace user relationship.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.replaceUsers({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	user: { external_id: 'customer-123' },
+	rel_kind: 'purchased',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Object type |
+| `object_id` | `string` | Yes | Object identifier |
+| `user` | `object` | Yes | The user to relate to the object. Must contain exactly one of `external_id`, `braze_id`, `alias`, `email`, or `phone`. - Pass exactly one identifier in `user`. Zero or more than one non-null identifier returns `400`. Null identifier fields alongside one valid identifier are accepted. - If an email or phone number matches more than one user profile, Braze picks the identified user (one with an `external_id`). If there's still a tie, Braze picks the most recently updated profile. - Use `external_id` where available. |
+| `rel_kind` | `string` | Yes | Relationship kind |
+| `attributes` | `object` | No | Relationship attributes. Date fields must be RFC 3339 date-time strings that include a time and time zone, such as `2026-11-03T00:00:00Z`. Braze rejects date-only values such as `2026-11-03` with a `400` error. For details, see [Date field format](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/data_objects#date-field-format). |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  external_id: string
+} | {
+  braze_id: string
+} | {
+  alias: {
+    alias_name: string,
+    alias_label: string
+  }
+} | {
+  email: string
+} | {
+  phone: string
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_relationship` | `object \| null` | No | Created or replaced user relationship record |
+
+<AccordionGroup>
+<Accordion title="user_relationship full type">
+
+```text
+{
+  type_name?: string | null,
+  object_id?: string | null,
+  rel_kind?: string | null,
+  user?: {
+    external_id?: string | null,
+    braze_id?: string | null,
+    alias?: {
+      alias_name?: string | null,
+      alias_label?: string | null
+    } | null,
+    email?: string | null,
+    phone?: string | null
+  } | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlinkUsers
+
+`dataObjects.unlinkUsers`
+
+Delete user relationship.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.dataObjects.unlinkUsers({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	user: { external_id: 'customer-123' },
+	rel_kind: 'purchased',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Object type |
+| `object_id` | `string` | Yes | Object identifier |
+| `user` | `object` | Yes | The user to relate to the object. Must contain exactly one of `external_id`, `braze_id`, `alias`, `email`, or `phone`. - Pass exactly one identifier in `user`. Zero or more than one non-null identifier returns `400`. Null identifier fields alongside one valid identifier are accepted. - If an email or phone number matches more than one user profile, Braze picks the identified user (one with an `external_id`). If there's still a tie, Braze picks the most recently updated profile. - Use `external_id` where available. |
+| `rel_kind` | `string` | Yes | Relationship kind |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  external_id: string
+} | {
+  braze_id: string
+} | {
+  alias: {
+    alias_name: string,
+    alias_label: string
+  }
+} | {
+  email: string
+} | {
+  phone: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | Whether the relationship deletion succeeded |
+
+
+
+---
+
+## update
+
+`dataObjects.update`
+
+Update data object in Braze.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.update({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	attributes: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Data object type machine name. |
+| `object_id` | `string` | Yes | Object identifier. |
+| `attributes` | `object` | Yes | Top-level fields to merge. Date fields must be RFC 3339 date-time strings that include a time and time zone, such as `2026-11-03T00:00:00Z`. Braze rejects date-only values such as `2026-11-03` with a `400` error. For details, see [Date field format](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/data_objects#date-field-format). |
+| `display_name` | `string` | No | Display label for the object. When the type has a display-name source field, the value of that field takes precedence. When omitted, the existing display name is preserved. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_object` | `object \| null` | No | Updated data object record. |
+
+<AccordionGroup>
+<Accordion title="data_object full type">
+
+```text
+{
+  type_name?: string | null,
+  object_id?: string | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateObjectRelationships
+
+`dataObjects.updateObjectRelationships`
+
+Update object relationship.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.updateObjectRelationships({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	rel_kind: 'purchased',
+	related_type_name: 'manufacturer',
+	related_object_id: 'northwind',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | URL object type |
+| `object_id` | `string` | Yes | URL object identifier |
+| `rel_kind` | `string` | Yes | Relationship kind |
+| `related_type_name` | `string` | Yes | Related object type |
+| `related_object_id` | `string` | Yes | Related object identifier |
+| `attributes` | `object` | No | Relationship attributes to merge. Date fields must be RFC 3339 date-time strings that include a time and time zone, such as `2026-11-03T00:00:00Z`. Braze rejects date-only values such as `2026-11-03` with a `400` error. For details, see [Date field format](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/data_objects#date-field-format). |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_relationship` | `object \| null` | No | Updated relationship record |
+
+<AccordionGroup>
+<Accordion title="object_relationship full type">
+
+```text
+{
+  rel_kind?: string | null,
+  to_data_object?: {
+    type_name?: string | null,
+    object_id?: string | null,
+    attributes?: {
+    } | null
+  } | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUsers
+
+`dataObjects.updateUsers`
+
+Update user relationship.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.dataObjects.updateUsers({
+	type_name: 'product',
+	object_id: 'sku-1042',
+	user: { external_id: 'customer-123' },
+	rel_kind: 'purchased',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_name` | `string` | Yes | Object type |
+| `object_id` | `string` | Yes | Object identifier |
+| `user` | `object` | Yes | The user to relate to the object. Must contain exactly one of `external_id`, `braze_id`, `alias`, `email`, or `phone`. - Pass exactly one identifier in `user`. Zero or more than one non-null identifier returns `400`. Null identifier fields alongside one valid identifier are accepted. - If an email or phone number matches more than one user profile, Braze picks the identified user (one with an `external_id`). If there's still a tie, Braze picks the most recently updated profile. - Use `external_id` where available. |
+| `rel_kind` | `string` | Yes | Relationship kind |
+| `attributes` | `object` | No | Relationship attributes to merge. Date fields must be RFC 3339 date-time strings that include a time and time zone, such as `2026-11-03T00:00:00Z`. Braze rejects date-only values such as `2026-11-03` with a `400` error. For details, see [Date field format](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/data_objects#date-field-format). |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  external_id: string
+} | {
+  braze_id: string
+} | {
+  alias: {
+    alias_name: string,
+    alias_label: string
+  }
+} | {
+  email: string
+} | {
+  phone: string
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_relationship` | `object \| null` | No | Updated user relationship record |
+
+<AccordionGroup>
+<Accordion title="user_relationship full type">
+
+```text
+{
+  type_name?: string | null,
+  object_id?: string | null,
+  rel_kind?: string | null,
+  user?: {
+    external_id?: string | null,
+    braze_id?: string | null,
+    alias?: {
+      alias_name?: string | null,
+      alias_label?: string | null
+    } | null,
+    email?: string | null,
+    phone?: string | null
+  } | null,
+  attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

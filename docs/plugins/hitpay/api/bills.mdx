@@ -1,0 +1,464 @@
+---
+title: "HitPay API: Bills"
+sidebarTitle: "Bills"
+description: "HitPay API reference for Bills: 5 `hitpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HitPay API reference](/plugins/hitpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`bills.cancel`
+
+Cancel a bill nobody has acted on yet: status `pending`, not funded and with no transfer. Use it to undo a wrong bill, or when the invoice is voided in your system. The bill and its invoice file are kept, and the bills it was flagged as a duplicate of are checked again. A bill awaiting approval, approved, scheduled, in compliance screening or with a transfer returns 409; cancel it in the dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.bills.cancel({ bill: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bill` | `string` | Yes | The bill ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  funding_status?: string | null | null,
+  source?: string | null | null,
+  vendor_id?: string | null | null,
+  bank_account_id?: string | null | null,
+  amount?: number | null | null,
+  currency?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_date?: string | null | null,
+  due_date?: string | null | null,
+  category_id?: string | null | null,
+  description?: string | null | null,
+  transfer_purpose?: string | null | null,
+  transfer_purpose_note?: string | null | null,
+  scheduled_for?: string | null | null,
+  line_items?: {
+    description?: string | null | null,
+    quantity?: string | null | null,
+    unit_price?: number | null | null,
+    tax_amount?: number | null | null,
+    line_total?: number | null | null
+  }[] | null,
+  attachments?: string[] | null,
+  is_duplicated?: boolean | null,
+  duplicates?: {
+    bill_id?: string | null,
+    confidence_level?: number | null,
+    signals?: string[] | null
+  }[] | null,
+  dashboard_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`bills.create`
+
+Create a bill from its data, with its invoice file uploaded first through `POST /v1/files`. The data is used as sent; the file is not read. The bill is created `pending` with source `api`, and no approval rule runs. A person sends it for approval in the dashboard, at `dashboard_url`, and the approval rules apply to that person. Paying and scheduling also happen in the dashboard. The response flags a bill that matches another bill of the business, such as the same invoice sent twice, in `is_duplicated` and `duplicates`. Send an `Idempotency-Key` header to retry safely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.bills.create({
+	vendor_id: 'example',
+	bank_account_id: 'example',
+	amount: 10,
+	currency: 'SGD',
+	attachments: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Unique key, up to 255 bytes, that makes a retry safe. A repeat of the same request with the same key within 24 hours returns the first response instead of creating another one. |
+| `vendor_id` | `string` | Yes | — |
+| `bank_account_id` | `string` | Yes | ID of one of the vendor's payment methods. |
+| `amount` | `number` | Yes | Amount in the currency's major unit, up to 2 decimals. |
+| `currency` | `string` | Yes | Must match the currency of the payment method. |
+| `invoice_number` | `string \| null` | No | — |
+| `invoice_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `category_id` | `string \| null` | No | An active bill category of the business, or `null`. |
+| `description` | `string \| null` | No | — |
+| `transfer_purpose` | `string \| null` | No | Required by some payment corridors. |
+| `transfer_purpose_note` | `string \| null` | No | Required when `transfer_purpose` is `others`. |
+| `schedule_payment` | `boolean` | No | Store `scheduled_for` as the preferred payment date. The bill stays `pending`: it is scheduled only when a person pays or schedules it in the dashboard. |
+| `scheduled_for` | `string \| null` | No | Required when `schedule_payment` is true. |
+| `line_items` | `object[]` | No | Accepted only when the business has connected Xero. |
+| `attachments` | `string[]` | Yes | The `id` of an invoice file from `POST /v1/files`, uploaded in the last 24 hours and not attached to another bill. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  description?: string | null,
+  quantity?: number | null,
+  unit_price?: number | null,
+  line_total: number,
+  tax_amount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  funding_status?: string | null | null,
+  source?: string | null | null,
+  vendor_id?: string | null | null,
+  bank_account_id?: string | null | null,
+  amount?: number | null | null,
+  currency?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_date?: string | null | null,
+  due_date?: string | null | null,
+  category_id?: string | null | null,
+  description?: string | null | null,
+  transfer_purpose?: string | null | null,
+  transfer_purpose_note?: string | null | null,
+  scheduled_for?: string | null | null,
+  line_items?: {
+    description?: string | null | null,
+    quantity?: string | null | null,
+    unit_price?: number | null | null,
+    tax_amount?: number | null | null,
+    line_total?: number | null | null
+  }[] | null,
+  attachments?: string[] | null,
+  is_duplicated?: boolean | null,
+  duplicates?: {
+    bill_id?: string | null,
+    confidence_level?: number | null,
+    signals?: string[] | null
+  }[] | null,
+  dashboard_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`bills.get`
+
+Get a single bill. The operation is scoped to the business authenticated by the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.bills.get({ bill: '9a12fab4-d112-48af-9d6b-050d650b0a25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bill` | `string` | Yes | The bill ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  funding_status?: string | null | null,
+  source?: string | null | null,
+  vendor_id?: string | null | null,
+  bank_account_id?: string | null | null,
+  amount?: number | null | null,
+  currency?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_date?: string | null | null,
+  due_date?: string | null | null,
+  category_id?: string | null | null,
+  description?: string | null | null,
+  transfer_purpose?: string | null | null,
+  transfer_purpose_note?: string | null | null,
+  scheduled_for?: string | null | null,
+  line_items?: {
+    description?: string | null | null,
+    quantity?: string | null | null,
+    unit_price?: number | null | null,
+    tax_amount?: number | null | null,
+    line_total?: number | null | null
+  }[] | null,
+  attachments?: string[] | null,
+  is_duplicated?: boolean | null,
+  duplicates?: {
+    bill_id?: string | null,
+    confidence_level?: number | null,
+    signals?: string[] | null
+  }[] | null,
+  dashboard_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`bills.list`
+
+The business's bills, newest first. Without `statuses`, cancelled bills and bills still being read from a file are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.hitpay.api.bills.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statuses[]` | `string[]` | No | Return bills with any of these statuses, for example `need_approval`. |
+| `keywords` | `string` | No | — |
+| `amount_from` | `number` | No | — |
+| `amount_to` | `number` | No | — |
+| `per_page` | `5 \| 10 \| 20 \| 25 \| 50 \| 100` | No | Number of bills per page. Must be one of 5, 10, 20, 25, 50 or 100. |
+| `cursor` | `string \| null` | No | This endpoint uses cursor pagination, not page numbers (a `page` parameter is ignored). Leave `cursor` empty for the first page. For the next page, pass the `meta.next_cursor` value from the previous response (or follow `links.next`). Keep the same `per_page`, and stop when `meta.next_cursor` is `null`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    status?: string | null,
+    funding_status?: string | null | null,
+    source?: string | null | null,
+    vendor_id?: string | null | null,
+    bank_account_id?: string | null | null,
+    amount?: number | null | null,
+    currency?: string | null | null,
+    invoice_number?: string | null | null,
+    invoice_date?: string | null | null,
+    due_date?: string | null | null,
+    category_id?: string | null | null,
+    description?: string | null | null,
+    transfer_purpose?: string | null | null,
+    transfer_purpose_note?: string | null | null,
+    scheduled_for?: string | null | null,
+    line_items?: {
+      description?: string | null | null,
+      quantity?: string | null | null,
+      unit_price?: number | null | null,
+      tax_amount?: number | null | null,
+      line_total?: number | null | null
+    }[] | null,
+    attachments?: string[] | null,
+    is_duplicated?: boolean | null,
+    duplicates?: {
+      bill_id?: string | null,
+      confidence_level?: number | null,
+      signals?: string[] | null
+    }[] | null,
+    dashboard_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null | null
+  }[] | null,
+  links?: {
+    first?: any | null,
+    last?: any | null,
+    prev?: any | null,
+    next?: string | null | null
+  } | null,
+  meta?: {
+    path?: string | null,
+    per_page?: number | null,
+    next_cursor?: string | null | null,
+    prev_cursor?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`bills.update`
+
+Replace the data of a bill nobody has acted on yet: status `pending`, not funded and with no transfer. Any other bill returns 409; edit it in the dashboard. The invoice file cannot be changed. Send every field. `invoice_number`, `invoice_date`, `due_date`, `category_id` and `description` accept `null` to clear them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hitpay.api.bills.update({
+	bill: '9a12fab4-d112-48af-9d6b-050d650b0a25',
+	vendor_id: 'example',
+	bank_account_id: 'example',
+	amount: 10,
+	currency: 'SGD',
+	invoice_number: 'example',
+	invoice_date: 'example',
+	due_date: 'example',
+	category_id: 'example',
+	description: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bill` | `string` | Yes | The bill ID. |
+| `vendor_id` | `string` | Yes | — |
+| `bank_account_id` | `string` | Yes | ID of one of the vendor's payment methods. |
+| `amount` | `number` | Yes | Amount in the currency's major unit, up to 2 decimals. |
+| `currency` | `string` | Yes | Must match the currency of the payment method. |
+| `invoice_number` | `string \| null` | Yes | — |
+| `invoice_date` | `string \| null` | Yes | — |
+| `due_date` | `string \| null` | Yes | — |
+| `category_id` | `string \| null` | Yes | An active bill category of the business, or `null`. |
+| `description` | `string \| null` | Yes | — |
+| `transfer_purpose` | `string \| null` | No | Required by some payment corridors. |
+| `transfer_purpose_note` | `string \| null` | No | Required when `transfer_purpose` is `others`. |
+| `schedule_payment` | `boolean` | No | Store `scheduled_for` as the preferred payment date. The bill stays `pending`: it is scheduled only when a person pays or schedules it in the dashboard. |
+| `scheduled_for` | `string \| null` | No | Required when `schedule_payment` is true. |
+| `line_items` | `object[]` | No | Accepted only when the business has connected Xero. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  description?: string | null,
+  quantity?: number | null,
+  unit_price?: number | null,
+  line_total: number,
+  tax_amount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  funding_status?: string | null | null,
+  source?: string | null | null,
+  vendor_id?: string | null | null,
+  bank_account_id?: string | null | null,
+  amount?: number | null | null,
+  currency?: string | null | null,
+  invoice_number?: string | null | null,
+  invoice_date?: string | null | null,
+  due_date?: string | null | null,
+  category_id?: string | null | null,
+  description?: string | null | null,
+  transfer_purpose?: string | null | null,
+  transfer_purpose_note?: string | null | null,
+  scheduled_for?: string | null | null,
+  line_items?: {
+    description?: string | null | null,
+    quantity?: string | null | null,
+    unit_price?: number | null | null,
+    tax_amount?: number | null | null,
+    line_total?: number | null | null
+  }[] | null,
+  attachments?: string[] | null,
+  is_duplicated?: boolean | null,
+  duplicates?: {
+    bill_id?: string | null,
+    confidence_level?: number | null,
+    signals?: string[] | null
+  }[] | null,
+  dashboard_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

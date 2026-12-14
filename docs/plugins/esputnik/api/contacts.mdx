@@ -1,0 +1,906 @@
+---
+title: "eSputnik API: Contacts"
+sidebarTitle: "Contacts"
+description: "eSputnik API reference for Contacts: 28 `esputnik.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eSputnik API reference](/plugins/esputnik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`contacts.addContact`
+
+Create or update an eSputnik contact
+
+**Risk:** `write`
+
+```ts
+await corsair.esputnik.api.contacts.addContact({ firstName: 'Ada', channels: [{ type: 'email', value: 'ada@example.com' }], fields: [{ id: 79814, value: 'gold' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `channels` | `object[]` | Yes | — |
+| `address` | `object` | No | — |
+| `fields` | `object[]` | No | — |
+| `addressBookId` | `number` | No | — |
+| `externalCustomerId` | `string` | No | — |
+| `languageCode` | `string` | No | — |
+| `timeZone` | `string` | No | — |
+| `marketId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  type: string,
+  value: string,
+  device?: Record<string, JsonValue>,
+  webPushSubscription?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  region?: string,
+  town?: string,
+  address?: string,
+  postcode?: string,
+  countryCode?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  id: number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+## addToUnsubscribed
+
+`contacts.addToUnsubscribed`
+
+Add emails to the eSputnik unsubscribe list
+
+**Risk:** `write`
+
+```ts
+await corsair.esputnik.api.contacts.addToUnsubscribed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## attachContactsToGroup
+
+`contacts.attachContactsToGroup`
+
+Add contacts to an eSputnik static segment
+
+**Risk:** `write`
+
+```ts
+await corsair.esputnik.api.contacts.attachContactsToGroup({ id: 200400, contactIds: [12345] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `contactIds` | `number[]` | No | — |
+| `externalCustomerIds` | `string[]` | No | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## changeContactSubscriptionCategories
+
+`contacts.changeContactSubscriptionCategories`
+
+Replace an eSputnik contact's subscription categories
+
+**Risk:** `write`
+
+```ts
+await corsair.esputnik.api.contacts.changeContactSubscriptionCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `subscriptions` | `string[]` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## changeTokenActivated
+
+`contacts.changeTokenActivated`
+
+Activate or deactivate an eSputnik mobile push token
+
+**Risk:** `write`
+
+```ts
+await corsair.esputnik.api.contacts.changeTokenActivated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_uuid` | `string` | Yes | — |
+| `token_id` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | Yes | — |
+
+
+
+---
+
+## contactActivity
+
+`contacts.contactActivity`
+
+Get delivery, read and click activity for messages sent to eSputnik contacts
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.contactActivity({ dateFrom: '2026-10-01', dateTo: '2026-10-31T23:59:59', email: 'ada@example.com', activityStatus: 'CLICKED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateFrom` | `string` | Yes | — |
+| `dateTo` | `string` | Yes | — |
+| `email` | `string` | No | — |
+| `sms` | `string` | No | — |
+| `webPushToken` | `string` | No | — |
+| `mobPushToken` | `string` | No | — |
+| `telegramToken` | `string` | No | — |
+| `messageTag` | `string` | No | — |
+| `activityStatus` | `string` | No | — |
+| `offset` | `string` | No | — |
+| `maxrows` | `number` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## contactMessages
+
+`contacts.contactMessages`
+
+Get an eSputnik contact's message history
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.contactMessages({ email: 'ada@example.com', dateFrom: '2026-10-01', dateTo: '2026-11-01', maxrows: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateFrom` | `string` | Yes | — |
+| `dateTo` | `string` | Yes | — |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `contactId` | `number` | No | — |
+| `externalCustomerId` | `string` | No | — |
+| `channelTypes` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `maxrows` | `number` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## contactRecoms
+
+`contacts.contactRecoms`
+
+Get product recommendations for an eSputnik contact
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.contactRecoms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `number` | Yes | — |
+| `contactId` | `number` | No | — |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `externalCustomerId` | `string` | No | — |
+| `webId` | `string` | No | — |
+| `products` | `string` | No | — |
+| `category` | `string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## contactsBulkUpdate
+
+`contacts.contactsBulkUpdate`
+
+Bulk create or update eSputnik contacts
+
+**Risk:** `write`
+
+```ts
+await corsair.esputnik.api.contacts.contactsBulkUpdate({});
+```
+
+**Input:** `Record<string, any>`
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## deleteContactByExternalCustomerId
+
+`contacts.deleteContactByExternalCustomerId`
+
+Delete an eSputnik contact by external customer ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.esputnik.api.contacts.deleteContactByExternalCustomerId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalCustomerId` | `string` | Yes | — |
+| `erase` | `boolean` | No | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## deleteContactById
+
+`contacts.deleteContactById`
+
+Delete an eSputnik contact by ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.esputnik.api.contacts.deleteContactById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `erase` | `boolean` | No | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## deleteFromUnsubscribed
+
+`contacts.deleteFromUnsubscribed`
+
+Remove emails from the eSputnik unsubscribe list
+
+**Risk:** `destructive`
+
+```ts
+await corsair.esputnik.api.contacts.deleteFromUnsubscribed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## detachContactsFromGroup
+
+`contacts.detachContactsFromGroup`
+
+Remove contacts from an eSputnik static segment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.esputnik.api.contacts.detachContactsFromGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `contactIds` | `number[]` | No | — |
+| `externalCustomerIds` | `string[]` | No | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## fileContactsBulkUpdate
+
+`contacts.fileContactsBulkUpdate`
+
+Import eSputnik contacts from a file link
+
+**Risk:** `write`
+
+```ts
+await corsair.esputnik.api.contacts.fileContactsBulkUpdate({});
+```
+
+**Input:** `Record<string, any>`
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getAdditionalFields
+
+`contacts.getAdditionalFields`
+
+List eSputnik contact additional fields
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.getAdditionalFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getContact
+
+`contacts.getContact`
+
+Get an eSputnik contact by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.getContact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+
+
+
+---
+
+## getContactEmails
+
+`contacts.getContactEmails`
+
+Get email addresses for eSputnik contact IDs
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.getContactEmails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## getContactIdByToken
+
+`contacts.getContactIdByToken`
+
+Get an eSputnik contact ID by mobile push token
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.getContactIdByToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_uuid` | `string` | Yes | — |
+| `token_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+## getContactSubscriptionCategories
+
+`contacts.getContactSubscriptionCategories`
+
+Get an eSputnik contact's subscription categories
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.getContactSubscriptionCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getGroupContacts
+
+`contacts.getGroupContacts`
+
+Get contacts in an eSputnik segment
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.getGroupContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `startindex` | `number` | No | — |
+| `maxrows` | `number` | No | — |
+| `orderByTs` | `boolean` | No | — |
+| `asc` | `boolean` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getImportSessionStatus
+
+`contacts.getImportSessionStatus`
+
+Get eSputnik contact import status
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.getImportSessionStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getSubscriptionCategories
+
+`contacts.getSubscriptionCategories`
+
+List the organisation's eSputnik subscription categories
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.getSubscriptionCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## getTokenActivated
+
+`contacts.getTokenActivated`
+
+Get whether an eSputnik mobile push token is active
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.getTokenActivated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_uuid` | `string` | Yes | — |
+| `token_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | Yes | — |
+
+
+
+---
+
+## searchContacts
+
+`contacts.searchContacts`
+
+Search eSputnik contacts (up to 500 per page)
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.searchContacts({ email: 'ada@example.com', maxrows: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startindex` | `number` | No | — |
+| `maxrows` | `number` | No | — |
+| `externalCustomerId` | `string` | No | — |
+| `email` | `string` | No | — |
+| `sms` | `string` | No | — |
+| `firstname` | `string` | No | — |
+| `lastname` | `string` | No | — |
+| `sortBy` | `contactId` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchGroups
+
+`contacts.searchGroups`
+
+Search eSputnik segments
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.searchGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startindex` | `number` | No | — |
+| `maxrows` | `number` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## searchWorkflows
+
+`contacts.searchWorkflows`
+
+Search eSputnik workflows
+
+**Risk:** `read`
+
+```ts
+await corsair.esputnik.api.contacts.searchWorkflows({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startindex` | `number` | No | — |
+| `maxrows` | `number` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## subscribeContact
+
+`contacts.subscribeContact`
+
+Subscribe an eSputnik contact
+
+**Risk:** `write`
+
+```ts
+await corsair.esputnik.api.contacts.subscribeContact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+| `groups` | `string[]` | No | — |
+| `subscriptions` | `string[]` | No | — |
+| `formType` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: number,
+  firstName?: string,
+  lastName?: string,
+  channels: {
+    type: string,
+    value: string,
+    device?: Record<string, JsonValue>,
+    webPushSubscription?: Record<string, JsonValue>
+  }[],
+  address?: {
+    region?: string,
+    town?: string,
+    address?: string,
+    postcode?: string,
+    countryCode?: string | null
+  },
+  fields?: {
+    id: number,
+    value: string
+  }[],
+  addressBookId?: number,
+  externalCustomerId?: string,
+  languageCode?: string,
+  timeZone?: string,
+  marketId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `emailStatus` | `string` | No | — |
+| `isNew` | `boolean` | No | — |
+
+
+
+---
+
+## updateContact
+
+`contacts.updateContact`
+
+Update an eSputnik contact by ID
+
+**Risk:** `write`
+
+```ts
+await corsair.esputnik.api.contacts.updateContact({});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id: number
+}& {
+  id?: number,
+  firstName?: string,
+  lastName?: string,
+  channels: {
+    type: string,
+    value: string,
+    device?: Record<string, JsonValue>,
+    webPushSubscription?: Record<string, JsonValue>
+  }[],
+  address?: {
+    region?: string,
+    town?: string,
+    address?: string,
+    postcode?: string,
+    countryCode?: string | null
+  },
+  fields?: {
+    id: number,
+    value: string
+  }[],
+  addressBookId?: number,
+  externalCustomerId?: string,
+  languageCode?: string,
+  timeZone?: string,
+  marketId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `JsonValue`
+
+
+---
+

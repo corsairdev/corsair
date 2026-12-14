@@ -1,0 +1,428 @@
+---
+title: "Breezy HR webhooks"
+sidebarTitle: "Webhooks"
+description: "Breezy HR incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Breezy HR plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/breezyhr/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `candidateAdded` (`events.candidateAdded`)
+  - `candidateDeleted` (`events.candidateDeleted`)
+  - `candidateStatusUpdated` (`events.candidateStatusUpdated`)
+  - `noteDeleted` (`events.noteDeleted`)
+  - `notePosted` (`events.notePosted`)
+  - `noteUpdated` (`events.noteUpdated`)
+  - `positionAdded` (`events.positionAdded`)
+  - `positionDeleted` (`events.positionDeleted`)
+  - `positionStateUpdated` (`events.positionStateUpdated`)
+  - `positionUpdated` (`events.positionUpdated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Candidate Added
+
+`events.candidateAdded`
+
+BreezyHR webhook for candidateAdded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `candidateAdded` | Yes | — |
+| `_id` | `string \| null` | No | — |
+| `object` | `Record<string, any> \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+breezyhr({
+    webhookHooks: {
+        events: {
+            candidateAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Deleted
+
+`events.candidateDeleted`
+
+BreezyHR webhook for candidateDeleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `candidateDeleted` | Yes | — |
+| `_id` | `string \| null` | No | — |
+| `object` | `Record<string, any> \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+breezyhr({
+    webhookHooks: {
+        events: {
+            candidateDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Candidate Status Updated
+
+`events.candidateStatusUpdated`
+
+BreezyHR webhook for candidateStatusUpdated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `candidateStatusUpdated` | Yes | — |
+| `_id` | `string \| null` | No | — |
+| `object` | `Record<string, any> \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+breezyhr({
+    webhookHooks: {
+        events: {
+            candidateStatusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Note Deleted
+
+`events.noteDeleted`
+
+BreezyHR webhook for companyNoteDeleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `companyNoteDeleted` | Yes | — |
+| `_id` | `string \| null` | No | — |
+| `object` | `Record<string, any> \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+breezyhr({
+    webhookHooks: {
+        events: {
+            noteDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Note Posted
+
+`events.notePosted`
+
+BreezyHR webhook for companyNotePosted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `companyNotePosted` | Yes | — |
+| `_id` | `string \| null` | No | — |
+| `object` | `Record<string, any> \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+breezyhr({
+    webhookHooks: {
+        events: {
+            notePosted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Note Updated
+
+`events.noteUpdated`
+
+BreezyHR webhook for companyNoteUpdated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `companyNoteUpdated` | Yes | — |
+| `_id` | `string \| null` | No | — |
+| `object` | `Record<string, any> \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+breezyhr({
+    webhookHooks: {
+        events: {
+            noteUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Position Added
+
+`events.positionAdded`
+
+BreezyHR webhook for companyPositionAdded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `companyPositionAdded` | Yes | — |
+| `_id` | `string \| null` | No | — |
+| `object` | `Record<string, any> \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+breezyhr({
+    webhookHooks: {
+        events: {
+            positionAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Position Deleted
+
+`events.positionDeleted`
+
+BreezyHR webhook for companyPositionDeleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `companyPositionDeleted` | Yes | — |
+| `_id` | `string \| null` | No | — |
+| `object` | `Record<string, any> \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+breezyhr({
+    webhookHooks: {
+        events: {
+            positionDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Position State Updated
+
+`events.positionStateUpdated`
+
+BreezyHR webhook for companyPositionStateUpdated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `companyPositionStateUpdated` | Yes | — |
+| `_id` | `string \| null` | No | — |
+| `object` | `Record<string, any> \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+breezyhr({
+    webhookHooks: {
+        events: {
+            positionStateUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Position Updated
+
+`events.positionUpdated`
+
+BreezyHR webhook for companyPositionUpdated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `companyPositionUpdated` | Yes | — |
+| `_id` | `string \| null` | No | — |
+| `object` | `Record<string, any> \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+breezyhr({
+    webhookHooks: {
+        events: {
+            positionUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,385 @@
+---
+title: "RingCentral API: Webinar Sessions"
+sidebarTitle: "Webinar Sessions"
+description: "RingCentral API reference for Webinar Sessions: 6 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webinarSessions.create`
+
+Create Webinar Session. Creates a new Session for a given Webinar. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. A `status` of `Active` starts the session live for its invitees. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarSessions.create({
+	webinarId: '98989898',
+	scheduledStartTime: '2027-01-14T18:00:00Z',
+	scheduledDuration: 3600,
+	timeZone: 'America/Los_Angeles',
+	title: 'Product update, January',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `scheduledStartTime` | `string` | Yes | Session scheduled start time. |
+| `scheduledDuration` | `number` | Yes | The duration of the Session in seconds. |
+| `timeZone` | `string` | Yes | IANA-compatible time zone name (see https://www.iana.org/time-zones). |
+| `localizedTimeZoneDescription` | `string` | No | Localized time zone description. |
+| `panelJoinTimeOffset` | `number` | No | The time offset (positive, in seconds) indicating how much in advance (comparing to "scheduledStartTime") panel members should join for the pre-webinar team sync |
+| `title` | `string` | No | Session title. Can be left blank - then Webinar title should be used for presentation. |
+| `description` | `string` | No | User-friendly description of the Session. Can be left blank - then Webinar title should be used for presentation. |
+| `status` | `Scheduled \| Active \| Finished` | No | Session status (for the purposes of Configuration service) |
+| `localeCode` | `string` | No | Session locale code. Can't be blank or null |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  scheduledStartTime?: string | null,
+  scheduledDuration?: number | null,
+  timeZone?: string | null,
+  localizedTimeZoneDescription?: string | null,
+  panelJoinTimeOffset?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  localeCode?: string | null,
+  videoBridgeId?: string | null,
+  attendeeJoinUri?: string | null,
+  hasUnsentInvites?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webinarSessions.delete`
+
+Delete Webinar Session. Deletes a Webinar Session. All child objects (Invitees) will be also deleted. It is disallowed to delete a Session which is in 'Active' or 'Finished' state. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarSessions.delete({ webinarId: '98989898', sessionId: '353535353' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webinarSessions.get`
+
+Get Webinar Session. Returns a Webinar Session by ID. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarSessions.get({ webinarId: '98989898', sessionId: '353535353' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  scheduledStartTime?: string | null,
+  scheduledDuration?: number | null,
+  timeZone?: string | null,
+  localizedTimeZoneDescription?: string | null,
+  panelJoinTimeOffset?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  localeCode?: string | null,
+  videoBridgeId?: string | null,
+  attendeeJoinUri?: string | null,
+  hasUnsentInvites?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webinarSessions.list`
+
+List Sessions across Multiple Webinars. Returns the list of Webinar Sessions hosted by a current authorized user sorted by 'scheduledStartTime' or 'creationTime' (if 'scheduledStartTime' is not set) in the ascending order. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarSessions.list({ endTimeFrom: '2026-12-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nameFragment` | `string` | No | Filter to return only webinar sessions containing particular substring within their names |
+| `status` | `Scheduled \| Active \| Finished` | No | Session status (for the purposes of Configuration service) |
+| `endTimeFrom` | `string` | Yes | The beginning of the time window by 'endTime' (it is calculated as scheduledStartTime+scheduledDuration) |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  webinar?: {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null,
+    host?: {
+      linkedUser?: {
+        userId?: string | null,
+        accountId?: string | null,
+        domain?: string | null
+      } | null
+    } | null
+  } | null,
+  scheduledStartTime?: string | null,
+  scheduledDuration?: number | null,
+  timeZone?: string | null,
+  localizedTimeZoneDescription?: string | null,
+  panelJoinTimeOffset?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  localeCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompany
+
+`webinarSessions.listCompany`
+
+List Sessions across Multiple Webinars/Hosts. Returns the list of Webinar Sessions hosted by all company users or particular user(s) sorted by 'scheduledStartTime' or 'creationTime' (if 'scheduledStartTime' is not set) in the ascending ordered. The user must have "WebinarSettings" permission granted otherwise the API returns HTTP 403. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarSessions.listCompany({ endTimeFrom: '2026-12-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `Scheduled \| Active \| Finished` | No | Session status (for the purposes of Configuration service) |
+| `endTimeFrom` | `string` | Yes | The beginning of the time window by 'endTime' (it is calculated as scheduledStartTime+scheduledDuration) |
+| `hostUserId` | `string[]` | No | Identifier of the user who hosts a webinar (if omitted, webinars hosted by all company users will be returned) |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  webinar?: {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null,
+    host?: {
+      linkedUser?: {
+        userId?: string | null,
+        accountId?: string | null,
+        domain?: string | null
+      } | null
+    } | null
+  } | null,
+  scheduledStartTime?: string | null,
+  scheduledDuration?: number | null,
+  timeZone?: string | null,
+  localizedTimeZoneDescription?: string | null,
+  panelJoinTimeOffset?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  localeCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webinarSessions.update`
+
+Update Webinar Session. Updates a Webinar Session. The payload may contain certain attributes from the Session resource (it is a partial update). Changing the 'status' field usually invokes certain workflow actions. Updating a Session in 'Active' or 'Finished' status is prohibited. Some status transitions (for example, to 'Active" or 'Finished') may be prohibited. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. Setting `status` to `Active` or `Finished` starts or ends the live session for everyone in it. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarSessions.update({
+	webinarId: '98989898',
+	sessionId: '353535353',
+	scheduledStartTime: '2027-01-14T19:00:00Z',
+	scheduledDuration: 3600,
+	timeZone: 'America/Los_Angeles',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `scheduledStartTime` | `string` | Yes | Session scheduled start time. |
+| `scheduledDuration` | `number` | Yes | The duration of the Session in seconds. |
+| `timeZone` | `string` | Yes | IANA-compatible time zone name (see https://www.iana.org/time-zones). |
+| `localizedTimeZoneDescription` | `string` | No | Localized time zone description. |
+| `panelJoinTimeOffset` | `number` | No | The time offset (positive, in seconds) indicating how much in advance (comparing to "scheduledStartTime") panel members should join for the pre-webinar team sync |
+| `title` | `string` | No | Session title. Can be left blank - then Webinar title should be used for presentation. |
+| `description` | `string` | No | User-friendly description of the Session. Can be left blank - then Webinar title should be used for presentation. |
+| `status` | `Scheduled \| Active \| Finished` | No | Session status (for the purposes of Configuration service) |
+| `localeCode` | `string` | No | Session locale code. Can't be blank or null |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  scheduledStartTime?: string | null,
+  scheduledDuration?: number | null,
+  timeZone?: string | null,
+  localizedTimeZoneDescription?: string | null,
+  panelJoinTimeOffset?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  localeCode?: string | null,
+  videoBridgeId?: string | null,
+  attendeeJoinUri?: string | null,
+  hasUnsentInvites?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

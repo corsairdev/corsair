@@ -1,0 +1,120 @@
+---
+title: "Nmbrs API: Absence Registrations"
+sidebarTitle: "Absence Registrations"
+description: "Nmbrs API reference for Absence Registrations: 2 `nmbrs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nmbrs API reference](/plugins/nmbrs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`absenceRegistrations.create`
+
+Add a new absence registration to an existing open absence dossier (partial recovery). When the absence percentage changes (e.g. from 100% to 50%), a new registration is added within the dossier and the previously active registration is closed automatically. Only registration-level data (start date, registration date, percentage, remark) is set here; dossier-level data (file type, case manager, task, cause, mobility issues) is set once when the dossier is created via POST /api/companies/&#123;companyId&#125;/employees/&#123;employeeId&#125;/absences. The returned absenceId matches absenceId in the employeeAbsences array of GET /api/companies/&#123;companyId&#125;/employees/absences. Use a percentage greater than 0; for full recovery (0%) use the recovery endpoint instead. remark must not contain medical information.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.absenceRegistrations.create({
+	companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c',
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	absenceDossierId: 'c3d4e5f6-1111-1111-1111-111111111111',
+	percentage: 50,
+	startDate: '2026-05-19',
+	registrationStartDate: '2026-05-19',
+	endDate: null,
+	registrationEndDate: null,
+	remark: null,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `absenceDossierId` | `string` | Yes | Unique identifier of the absence dossier |
+| `startDate` | `string` | Yes | The date the absence takes effect. Must be on or after the start date of the currently active registration. Distinct from registrationStartDate, which is the date the registration was recorded. No time component. |
+| `registrationStartDate` | `string` | Yes | The date the registration was recorded. Must be on or after the start date of the currently active registration. No time component. |
+| `percentage` | `number` | Yes | New absence percentage. Must be greater than 0 (use the recovery endpoint for full recovery); 100 is valid. |
+| `endDate` | `string \| null` | No | — |
+| `registrationEndDate` | `string \| null` | No | — |
+| `remark` | `string \| null` | No | Optional remark; must not contain medical information. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  absenceId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`absenceRegistrations.update`
+
+Update an active absence registration within an open absence dossier. Two use cases, distinguished by whether endDate and registrationEndDate are filled: 1. In-place correction — update fields (e.g. percentage, remark, dates) on the currently active registration without closing it. Leave endDate and registrationEndDate null. 2. Full recovery — close the active registration and seal the absence case. Provide both endDate (last day of absence) and registrationEndDate (reporting date) together. The percentage is preserved; e.g. a 50% registration stays at 50% in the historical record. When closing, endDate and registrationEndDate must both be provided; providing only one returns 400 with invalid-params. endDate must be on or after startDate. percentage must be greater than 0. The absenceId path parameter matches absenceId in the employeeAbsences array of GET /api/companies/&#123;companyId&#125;/employees/absences.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nmbrs.api.absenceRegistrations.update({
+	companyId: 'ad3562fc-b050-4de7-9eb0-1751eefa680c',
+	employeeId: 'ecbf546b-5c94-4eec-8557-32f5b65d30e2',
+	absenceDossierId: 'c3d4e5f6-1111-1111-1111-111111111111',
+	absenceId: 'a1b2c3d4-2222-2222-2222-222222222222',
+	startDate: '2026-05-19',
+	registrationStartDate: '2026-05-19',
+	percentage: 50,
+	endDate: null,
+	registrationEndDate: null,
+	remark: null,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | Unique identifier of the company |
+| `employeeId` | `string` | Yes | Unique identifier of the employee |
+| `absenceDossierId` | `string` | Yes | Unique identifier of the absence dossier |
+| `absenceId` | `string` | Yes | Unique identifier of the absence registration within the dossier; matches absenceId in employeeAbsences of GET employee absences history |
+| `startDate` | `string` | Yes | The date the absence registration takes effect. No time component. |
+| `registrationStartDate` | `string` | Yes | The date the registration was recorded. No time component. |
+| `percentage` | `number` | Yes | The absence percentage. Must be greater than 0. Not reset on recovery; historical record keeps the value (e.g. 50%). |
+| `endDate` | `string \| null` | No | Last day of absence. Null to keep the registration open (correction only). When closing, must be provided together with registrationEndDate. |
+| `registrationEndDate` | `string \| null` | No | Reporting date for closing the registration. Null to keep the registration open (correction only). When closing, must be provided together with endDate. |
+| `remark` | `string \| null` | No | Optional remark; must not contain medical information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+

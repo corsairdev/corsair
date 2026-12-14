@@ -1,0 +1,71 @@
+---
+title: "Paycor API: Legal Entity Pay Rates"
+sidebarTitle: "Legal Entity Pay Rates"
+description: "Paycor API reference for Legal Entity Pay Rates: 1 `paycor.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`legalEntityPayRates.list`
+
+Returns pay rate information for each active employee in the Legal Entity. Data Access: View Legal Entity Payrates. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.legalEntityPayRates.list({ legalEntityId: 501123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legalEntityId` | `number` | Yes | ID of the Legal Entity (synonymous with Paycor's ClientID) |
+| `continuationToken` | `string \| null` | No | Token to get the next set of pay rates |
+| `includeCurrentOnly` | `boolean` | No | When false (default), all active pay rates are returned, which may include multiple per employee. When true, only the pay rate currently effective for each employee is returned. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    id?: string | null,
+    effectiveStartDate?: string | null | null,
+    effectiveEndDate?: string | null | null,
+    sequenceNumber?: number | null | null,
+    payRate?: number | null | null,
+    annualPayRate?: number | null | null,
+    description?: string | null | null,
+    annualHours?: number | null,
+    type?: string | null,
+    reason?: string | null | null,
+    notes?: string | null | null,
+    employee?: {
+      id?: string | null | null,
+      url?: string | null | null
+    } | null | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

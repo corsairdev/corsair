@@ -1,0 +1,80 @@
+---
+title: "Mindbody webhooks: Class"
+sidebarTitle: "Class"
+description: "Mindbody webhooks for Class: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [Mindbody webhooks reference](/plugins/mindbody/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Updated
+
+`class.updated`
+
+Mindbody sends this event when a business changes a single class. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `class.updated` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  locationId?: number | null,
+  classId?: number | null,
+  classScheduleId?: number | null,
+  isCancelled?: boolean | null,
+  isStaffASubstitute?: boolean | null,
+  isWaitlistAvailable?: boolean | null,
+  isIntendedForOnlineViewing?: boolean | null,
+  staffId?: number | null,
+  staffName?: string | null,
+  startDateTime?: string | null,
+  endDateTime?: string | null,
+  classDescriptionId?: number | null,
+  assistantOneId?: number | null,
+  assistantOneName?: string | null,
+  assistantTwoId: any,
+  assistantTwoName: any,
+  resources?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        class: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

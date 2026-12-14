@@ -1,0 +1,354 @@
+---
+title: "BigCommerce API: Pickup"
+sidebarTitle: "Pickup"
+description: "BigCommerce API reference for Pickup: 5 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMethods
+
+`pickup.createMethods`
+
+Create Pickup Methods. BigCommerce POST /v3/pickup/methods.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pickup.createMethods({
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  location_id?: number,
+  display_name?: string,
+  collection_instructions?: string,
+  collection_time_description?: string,
+  location_identity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  location_id?: number | null,
+  display_name?: string | null,
+  collection_instructions?: string | null,
+  collection_time_description?: string | null,
+  location_identity?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyMethods
+
+`pickup.deleteManyMethods`
+
+Delete Pickup Methods. BigCommerce DELETE /v3/pickup/methods.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.pickup.deleteManyMethods({ 'id:in': 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id:in` | `number` | Yes | Comma separated list of pickup method IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## listMethods
+
+`pickup.listMethods`
+
+List Pickup Methods. BigCommerce GET /v3/pickup/methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.pickup.listMethods({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id:in` | `number` | No | Comma separated list of pickup method IDs. |
+| `limit` | `number` | No | Maximum number of results per page. |
+| `page` | `number` | No | The number of the page to be fetched. |
+| `date_created` | `string` | No | Filter pickup methods by the date created. Return methods created on the provided date. For example, `date_created=2023-09-07T06:23:13Z`. |
+| `date_created:min` | `string` | No | Filter pickup methods by minimum date created. Return methods created after the provided date. For example, `date_created:min=2023-09-07T06:23:13Z`. |
+| `date_created:max` | `string` | No | Filter pickup methods by maximum date created. Return methods created before the provided date. For example, `date_created:max=2023-09-07T06:23:13Z`. |
+| `date_modified` | `string` | No | Filter pickup methods by date modified. Return methods modified on the provided date. For example, `date_modified=2023-09-07T06:23:13Z`. |
+| `date_modified:min` | `string` | No | Filter pickup methods by minimum date modified. Return methods modified after the provided date. For example, `date_modified:min=2023-09-07T06:23:13Z`. |
+| `date_modified:max` | `string` | No | Filter pickup methods by maximum date modified. Return methods modified before the provided date. For example, `date_modified:max=2023-09-07T06:23:13Z`. |
+| `sort` | `date_modified:asc \| date_modified:desc \| name:asc \| name:desc` | No | Sort pickup methods by date_modified:* or name:* ; for example, `sort=name:asc`. - `date_modified:asc` - sort by date modified in ascending order - `date_modified:desc` - sort by date modified in descending order - `name:asc` - sort by name in ascending order - `name:desc` - sort by name in descending order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  location_id?: number | null,
+  display_name?: string | null,
+  collection_instructions?: string | null,
+  collection_time_description?: string | null,
+  location_identity?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOptions
+
+`pickup.listOptions`
+
+Find Available Pickup Options. BigCommerce POST /v3/pickup/options.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pickup.listOptions({
+	search_area: {
+		radius: { value: 1, unit: 'KM' },
+	},
+	items: [{ variant_id: 1, quantity: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_area` | `object` | Yes | Area where you are searching for pickup options. |
+| `items` | `object[]` | Yes | Items you include in your search for pickup options. |
+
+<AccordionGroup>
+<Accordion title="search_area full type">
+
+```text
+{
+  coordinates?: {
+    latitude: number,
+    longitude: number
+  },
+  radius: {
+    value: number,
+    unit: KM | MI
+  }
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  variant_id: number,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  pickup_options?: {
+    pickup_method?: {
+      id?: number | null,
+      location_id?: number | null,
+      display_name?: string | null,
+      collection_instructions?: string | null,
+      collection_time_description?: string | null
+    } | null,
+    available_items?: {
+      variant_id?: number | null,
+      quantity?: number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMethods
+
+`pickup.updateMethods`
+
+Update Pickup Methods. BigCommerce PUT /v3/pickup/methods.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.pickup.updateMethods({
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number,
+  location_id?: number,
+  display_name?: string,
+  collection_instructions?: string,
+  collection_time_description?: string,
+  location_identity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  location_id?: number | null,
+  display_name?: string | null,
+  collection_instructions?: string | null,
+  collection_time_description?: string | null,
+  location_identity?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

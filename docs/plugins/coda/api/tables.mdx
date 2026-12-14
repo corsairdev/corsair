@@ -1,0 +1,190 @@
+---
+title: "Coda API: Tables"
+sidebarTitle: "Tables"
+description: "Coda API reference for Tables: 2 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tables.get`
+
+Get details about a table or view
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.tables.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `tableIdOrName` | `string` | Yes | ID or name of the table. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+| `useUpdatedTableLayouts` | `boolean` | No | Return "detail" and "form" for the `layout` field of detail and form layouts respectively (instead of "masterDetail" for both) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `table` | Yes | — |
+| `tableType` | `table \| view \| database` | Yes | — |
+| `href` | `string` | Yes | — |
+| `browserLink` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `parent` | `object` | Yes | — |
+| `parentTable` | `object` | No | — |
+| `displayColumn` | `object` | Yes | — |
+| `rowCount` | `number` | Yes | — |
+| `sorts` | `object[]` | Yes | — |
+| `layout` | `default \| areaChart \| barChart \| bubbleChart \| calendar \| card \| detail \| form \| ganttChart \| lineChart \| masterDetail \| pieChart \| scatterChart \| slide \| wordCloud` | Yes | — |
+| `filter` | `object` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  id: string,
+  type: page,
+  href: string,
+  browserLink: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="parentTable full type">
+
+```text
+{
+  id: string,
+  type: table,
+  tableType: table | view | database,
+  href: string,
+  browserLink: string,
+  name: string,
+  parent?: {
+    id: string,
+    type: page,
+    href: string,
+    browserLink: string,
+    name: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="displayColumn full type">
+
+```text
+{
+  id: string,
+  type: column,
+  href: string
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  column: {
+    id: string,
+    type: column,
+    href: string
+  },
+  direction: ascending | descending
+}[]
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  valid: boolean,
+  isVolatile?: boolean,
+  hasUserFormula?: boolean,
+  hasTodayFormula?: boolean,
+  hasNowFormula?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tables.list`
+
+List tables and views in a doc
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.tables.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `sortBy` | `name` | No | Determines how to sort the given objects. |
+| `tableTypes` | `(table \| view \| database)[]` | No | Comma-separated list of table types to include in results. If omitted, includes tables, views, and databases. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `href` | `string` | No | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type: table,
+  tableType: table | view | database,
+  href: string,
+  browserLink: string,
+  name: string,
+  parent?: {
+    id: string,
+    type: page,
+    href: string,
+    browserLink: string,
+    name: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

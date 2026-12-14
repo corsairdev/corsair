@@ -1,0 +1,181 @@
+---
+title: "Adobe PDF Services API: Extract Pdf"
+sidebarTitle: "Extract Pdf"
+description: "Adobe PDF Services API reference for Extract Pdf: 2 `adobepdfservices.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Adobe PDF Services API reference](/plugins/adobepdfservices/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`extractPdf.getStatus`
+
+Read the extract pdf job status and result.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobepdfservices.api.extractPdf.getStatus({ jobID: '00000000-0000-4000-8000-000000000034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID of the request |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  status?: string | null,
+  content?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null,
+  resource?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null,
+  resource?: {
+    metadata?: {
+      size?: number | null,
+      type?: string | null
+    } | null,
+    assetID?: string | null
+  } | null
+} | {
+  status?: string | null
+} | {
+  status?: string | null,
+  error?: {
+    status?: number | null,
+    code?: string | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## submit
+
+`extractPdf.submit`
+
+Extract content from PDF documents and output it in a structured JSON format, along with tables and figures. Submitting consumes Adobe Document Transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobepdfservices.api.extractPdf.submit({
+	job: {
+		assetID: 'urn:aaid:AS:UE1:00000000-0000-4000-8000-000000000021',
+		getCharBounds: false,
+		includeStyling: false,
+		elementsToExtract: ['text', 'tables'],
+		tableOutputFormat: 'xlsx',
+		renditionsToExtract: ['tables', 'figures'],
+		includeHeaderFooter: false,
+		tagEncapsulatedText: ['Figure'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  assetID: string,
+  getCharBounds?: boolean,
+  includeStyling?: boolean,
+  elementsToExtract?: (text | tables)[],
+  tableOutputFormat?: string,
+  renditionsToExtract?: (tables | figures)[],
+  includeHeaderFooter?: boolean,
+  tagEncapsulatedText?: Figure[],
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+} | {
+  input: {
+    uri: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  output?: {
+    uri?: string,
+    storage?: S3 | SHAREPOINT | DROPBOX | BLOB
+  },
+  params?: {
+    getCharBounds?: boolean,
+    includeStyling?: boolean,
+    elementsToExtract?: (text | tables)[],
+    tableOutputFormat?: string,
+    renditionsToExtract?: (tables | figures)[],
+    includeHeaderFooter?: boolean,
+    tagEncapsulatedText?: Figure[]
+  },
+  notifiers?: {
+    type: CALLBACK,
+    data: {
+      url: string,
+      headers?: Record<string, string>
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobID: string,
+  status: number
+} | {
+  status: number,
+  responseUnrecognized: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

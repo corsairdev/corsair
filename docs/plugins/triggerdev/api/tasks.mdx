@@ -1,0 +1,180 @@
+---
+title: "Trigger.dev API: Tasks"
+sidebarTitle: "Tasks"
+description: "Trigger.dev API reference for Tasks: 3 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## trigger
+
+`tasks.trigger`
+
+Trigger a task in Trigger.dev.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.tasks.trigger({ taskIdentifier: 'process-order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskIdentifier` | `string` | Yes | The id of a task. If the id contains characters that are reserved in a URL path, such as a slash (`/`), percent-encode it when building the request path (e.g. `types/zod` becomes `types%2Fzod`). |
+| `payload` | `any` | No | The payload can include any valid JSON |
+| `context` | `any` | No | The context can include any valid JSON |
+| `options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  queue?: {
+    name?: string,
+    concurrencyLimit?: number
+  },
+  concurrencyKey?: string,
+  idempotencyKey?: string,
+  ttl?: string | number,
+  delay?: string,
+  tags?: string | string[],
+  machine?: micro | small-1x | small-2x | medium-1x | medium-2x | large-1x | large-2x
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the run that was triggered. |
+
+
+
+---
+
+## triggerBatch
+
+`tasks.triggerBatch`
+
+Batch trigger tasks in Trigger.dev.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.tasks.triggerBatch({
+	items: [{ task: 'process-order' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | An array of payloads to trigger the task with |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  payload?: any,
+  context?: any,
+  options?: {
+    queue?: {
+      name?: string,
+      concurrencyLimit?: number
+    },
+    concurrencyKey?: string,
+    idempotencyKey?: string,
+    ttl?: string | number,
+    delay?: string,
+    tags?: string | string[],
+    machine?: micro | small-1x | small-2x | medium-1x | medium-2x | large-1x | large-2x
+  },
+  task: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string \| null` | No | The ID of the batch that was triggered |
+| `runs` | `string[] \| null` | No | An array of run IDs that were triggered |
+
+
+
+---
+
+## triggerBatchForTask
+
+`tasks.triggerBatchForTask`
+
+Batch trigger a specific task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.tasks.triggerBatchForTask({
+	taskIdentifier: 'process-order',
+	items: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskIdentifier` | `string` | Yes | The id of a task. If the id contains characters that are reserved in a URL path, such as a slash (`/`), percent-encode it when building the request path (e.g. `types/zod` becomes `types%2Fzod`). |
+| `items` | `object[]` | Yes | An array of payloads to trigger the task with (max 1,000 items). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  payload?: any,
+  context?: any,
+  options?: {
+    queue?: {
+      name?: string,
+      concurrencyLimit?: number
+    },
+    concurrencyKey?: string,
+    idempotencyKey?: string,
+    ttl?: string | number,
+    delay?: string,
+    tags?: string | string[],
+    machine?: micro | small-1x | small-2x | medium-1x | medium-2x | large-1x | large-2x
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string \| null` | No | The ID of the batch that was triggered |
+| `runs` | `string[] \| null` | No | An array of run IDs that were triggered |
+
+
+
+---
+

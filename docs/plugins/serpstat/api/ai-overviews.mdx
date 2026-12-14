@@ -1,0 +1,125 @@
+---
+title: "Serpstat API: Ai Overviews"
+sidebarTitle: "Ai Overviews"
+description: "Serpstat API reference for Ai Overviews: 2 `serpstat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Serpstat API reference](/plugins/serpstat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSummary
+
+`aiOverviews.getSummary`
+
+The `SerpstatDomainProcedure.getAIOSummary` method returns a summary of AI Overview (AIO) presence for a given brand and list of domains. For each query set it counts how many keywords have the brand mentioned in AIO together with a link to the domain, brand mentioned without a link, or the domain present in AIO without a brand mention. &gt; **Credits**: 5 credits per request. &gt; **Supported databases**: `g_us`, `g_ua` only.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.aiOverviews.getSummary({
+	search_engine: 'g_us',
+	brand: 'serpstat',
+	domains: ['serpstat.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_engine` | `g_us \| g_ua` | Yes | Search engine database. Allowed values: `g_us`, `g_ua` |
+| `brand` | `string` | Yes | Brand name to search for in AIO texts. Must be a non-empty string, max 100 characters. |
+| `domains` | `string[]` | Yes | List of domains to analyze. Min 1, max 100. Provide domain without protocol (e.g. `serpstat.com`, not `https://serpstat.com`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_with_domain` | `any \| null` | No | Number of keywords where the brand is mentioned in AIO with a link to the domain |
+| `brand_without_domain` | `any \| null` | No | Number of keywords where the brand is mentioned in AIO without a link to the domain |
+| `domain_without_brand` | `any \| null` | No | Number of keywords where the domain is present in AIO but the brand is not mentioned in the text |
+| `total` | `any \| null` | No | Sum of all three types (brand_with_domain + brand_without_domain + domain_without_brand) |
+| `spent_limits` | `any \| null` | No | Number of credits spent for this request |
+| `left_lines` | `any \| null` | No | Remaining credits on the account |
+
+
+
+---
+
+## listBrandOpportunities
+
+`aiOverviews.listBrandOpportunities`
+
+The `SerpstatDomainProcedure.getAIOBrandOpportunities` method returns a paginated list of keywords with AI Overview (AIO) data for a given brand and list of domains. For each keyword it shows the brand presence type in AIO, the domains cited in the AIO block, the AIO text and the snapshot date. &gt; **Credits**: 2 credits per row in response. &gt; **Supported databases**: `g_us`, `g_ua` only.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.aiOverviews.listBrandOpportunities({
+	search_engine: 'g_us',
+	brand: 'serpstat',
+	domains: ['serpstat.com'],
+	page: 1,
+	page_size: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_engine` | `g_us \| g_ua` | Yes | Search engine database. Allowed values: `g_us`, `g_ua` |
+| `brand` | `string` | Yes | Brand name to search for in AIO texts. Must be a non-empty string, max 100 characters. |
+| `domains` | `string[]` | Yes | List of domains to analyze. Min 1, max 100. Provide domain without protocol (e.g. `serpstat.com`, not `https://serpstat.com`). |
+| `page` | `number` | No | Page number |
+| `page_size` | `number` | No | Number of results per page |
+| `sort` | `keyword` | No | Sort field. Allowed value: `keyword` |
+| `order` | `asc \| desc` | No | Sort direction |
+| `type` | `brand_with_domain \| brand_without_domain \| domain_without_brand \| null` | No | Filter by presence type in AIO. Omit or pass `null` to get all types. |
+| `date_from` | `string \| null` | No | Filter by snapshot date from, format `YYYY-MM-DD`. If not set — no date filter applied. |
+| `date_to` | `string \| null` | No | Filter by snapshot date to, format `YYYY-MM-DD`. If not set — the latest snapshot is used. |
+| `filters` | `object` | No | Optional filters. Note: `type`, `date_from` and `date_to` are top-level params, not part of `filters`. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  keywords?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `any \| null` | No | Total number of matching keywords |
+| `data` | `object[] \| null` | No | Array of keyword AIO entries |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: any | null,
+  domains?: any[] | null,
+  subdomains?: any[] | null,
+  type?: any | null,
+  text?: any | null,
+  checked_at?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,301 @@
+---
+title: "incident.io API: Glossary Entries"
+sidebarTitle: "Glossary Entries"
+description: "incident.io API reference for Glossary Entries: 6 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`glossaryEntries.create`
+
+Create Glossary Entries V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.glossaryEntries.create({ description: 'Payment service provider that handles card authorisations', item: 'PSP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | ID of a live glossary entry. The new entry is inserted immediately after it. Omit to append the entry to the end. |
+| `description` | `string` | Yes | What the term means |
+| `item` | `string` | Yes | The term, for example an acronym or service name. Unique among live entries, ignoring case. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_entry` | `object \| null` | No | A glossary entry is one term an organisation has coined — an acronym, a service name, or a piece of internal jargon — and the description of what it means. AI features use the glossary, in rank order, so they understand those terms. Lower ranks come first. Deleting an entry archives it, which frees the term so it can be coined again as a new entry. |
+
+<AccordionGroup>
+<Accordion title="glossary_entry full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  id?: string | null,
+  item?: string | null,
+  rank?: number | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`glossaryEntries.delete`
+
+Destroy Glossary Entries V2.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.glossaryEntries.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this glossary entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`glossaryEntries.get`
+
+Show Glossary Entries V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.glossaryEntries.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this glossary entry |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_entry` | `object \| null` | No | A glossary entry is one term an organisation has coined — an acronym, a service name, or a piece of internal jargon — and the description of what it means. AI features use the glossary, in rank order, so they understand those terms. Lower ranks come first. Deleting an entry archives it, which frees the term so it can be coined again as a new entry. |
+
+<AccordionGroup>
+<Accordion title="glossary_entry full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  id?: string | null,
+  item?: string | null,
+  rank?: number | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`glossaryEntries.list`
+
+List Glossary Entries V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.glossaryEntries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of glossary entries to return per page |
+| `after` | `string` | No | A glossary entry's ID. This endpoint returns entries after this one. Without search, that is later in rank order. With search, it is the next hit after this entry. |
+| `search` | `string` | No | Filter to entries whose term or description contains this value (case-insensitive) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_entries` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="glossary_entries full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  id?: string | null,
+  item?: string | null,
+  rank?: number | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`glossaryEntries.replace`
+
+Update Glossary Entries V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.glossaryEntries.replace({ id: '01FCNDV6P870EA6S7TK1DSYDG0', description: 'Payment service provider that handles card authorisations', item: 'PSP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this glossary entry |
+| `description` | `string` | Yes | What the term means |
+| `item` | `string` | Yes | The term, e.g. an acronym or service name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_entry` | `object \| null` | No | A glossary entry is one term an organisation has coined — an acronym, a service name, or a piece of internal jargon — and the description of what it means. AI features use the glossary, in rank order, so they understand those terms. Lower ranks come first. Deleting an entry archives it, which frees the term so it can be coined again as a new entry. |
+
+<AccordionGroup>
+<Accordion title="glossary_entry full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  id?: string | null,
+  item?: string | null,
+  rank?: number | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRanks
+
+`glossaryEntries.updateRanks`
+
+UpdateRanks Glossary Entries V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.glossaryEntries.updateRanks({
+	rank_updates: [{ resource_id: '01FCNDV6P870EA6S7TK1DSYDG0', rank: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rank_updates` | `object[]` | Yes | The new rank of every live glossary entry |
+
+<AccordionGroup>
+<Accordion title="rank_updates full type">
+
+```text
+{
+  rank: number,
+  resource_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossary_entries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="glossary_entries full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  id?: string | null,
+  item?: string | null,
+  rank?: number | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

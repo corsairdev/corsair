@@ -1,0 +1,232 @@
+---
+title: "Etsy API: Listing Images"
+sidebarTitle: "Listing Images"
+description: "Etsy API reference for Listing Images: 4 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`listingImages.delete`
+
+Open API V3 endpoint to delete a listing image. A copy of the file remains on our servers, and so a deleted image may be re-associated with the listing without re-uploading the original image; see uploadListingImage.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.listingImages.delete({ shop_id: 12345678, listing_id: 192837465, listing_image_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `listing_image_id` | `number` | Yes | The numeric ID of the primary [listing image](/documentation/reference#tag/ShopListing-Image) for this transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`listingImages.get`
+
+Retrieves the references and metadata for a listing image with a specific image ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listingImages.get({ listing_id: 192837465, listing_image_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `listing_image_id` | `number` | Yes | The numeric ID of the primary [listing image](/documentation/reference#tag/ShopListing-Image) for this transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number \| null` | No | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `listing_image_id` | `number \| null` | No | The numeric ID of the primary [listing image](/documentation/reference#tag/ShopListing-Image) for this transaction. |
+| `hex_code` | `string \| null \| null` | No | The webhex string for the image's average color, in webhex notation. |
+| `red` | `number \| null \| null` | No | The numeric red value equal to the image's average red value, from 0-255 (RGB color). |
+| `green` | `number \| null \| null` | No | The numeric red value equal to the image's average red value, from 0-255 (RGB color). |
+| `blue` | `number \| null \| null` | No | The numeric red value equal to the image's average red value, from 0-255 (RGB color). |
+| `hue` | `number \| null \| null` | No | The numeric hue equal to the image's average hue, from 0-360 (HSV color). |
+| `saturation` | `number \| null \| null` | No | The numeric saturation equal to the image's average saturation, from 0-100 (HSV color). |
+| `brightness` | `number \| null \| null` | No | The numeric brightness equal to the image's average brightness, from 0-100 (HSV color). |
+| `is_black_and_white` | `boolean \| null \| null` | No | When true, the image is in black & white. |
+| `creation_tsz` | `number \| null` | No | The listing image's creation time, in epoch seconds. |
+| `created_timestamp` | `number \| null` | No | The listing image's creation time, in epoch seconds. |
+| `rank` | `number \| null` | No | The positive non-zero numeric position in the images displayed in a listing, with rank 1 images appearing in the left-most position in a listing. |
+| `url_75x75` | `string \| null` | No | The url string for a 75x75 pixel thumbnail of the image. |
+| `url_170x135` | `string \| null` | No | The url string for a 170x135 pixel thumbnail of the image. |
+| `url_570xN` | `string \| null` | No | The url string for a thumbnail of the image, no more than 570 pixels wide with variable height. |
+| `url_fullxfull` | `string \| null` | No | The url string for the full-size image, up to 3000 pixels in each dimension. |
+| `full_height` | `number \| null \| null` | No | The numeric height, measured in pixels, of the full-sized image referenced in url_fullxfull. |
+| `full_width` | `number \| null \| null` | No | The numeric width, measured in pixels, of the full-sized image referenced in url_fullxfull. |
+| `alt_text` | `string \| null \| null` | No | Alt text for the listing image. Max length 500 characters. |
+
+
+
+---
+
+## list
+
+`listingImages.list`
+
+Retrieves all listing image resources for a listing with a specific listing ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listingImages.list({ listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of results. |
+| `results` | `object[] \| null` | No | The list of requested resources. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  listing_id?: number | null,
+  listing_image_id?: number | null,
+  hex_code?: string | null | null,
+  red?: number | null | null,
+  green?: number | null | null,
+  blue?: number | null | null,
+  hue?: number | null | null,
+  saturation?: number | null | null,
+  brightness?: number | null | null,
+  is_black_and_white?: boolean | null | null,
+  creation_tsz?: number | null,
+  created_timestamp?: number | null,
+  rank?: number | null,
+  url_75x75?: string | null,
+  url_170x135?: string | null,
+  url_570xN?: string | null,
+  url_fullxfull?: string | null,
+  full_height?: number | null | null,
+  full_width?: number | null | null,
+  alt_text?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`listingImages.upload`
+
+Uploads or assigns an image to a listing identified by a shop ID with a listing ID. To upload a new image, set the image file as the value for the `image` parameter. You can assign a previously deleted image to a listing using the deleted image's image ID in the `listing_image_id` parameter. When a request contains both `image` and `listing_image_id` parameter values, the endpoint uploads the image in the `image` parameter only.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.listingImages.upload({
+	shop_id: 12345678,
+	listing_id: 192837465,
+	image: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', filename: 'leather-wallet-front.png', contentType: 'image/png' },
+	rank: 1,
+	alt_text: 'Brown leather bifold wallet, front',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `image` | `string \| object \| custom \| null` | No | The file name string of a file to upload |
+| `listing_image_id` | `number` | No | The numeric ID of the primary [listing image](/documentation/reference#tag/ShopListing-Image) for this transaction. |
+| `rank` | `number` | No | The positive non-zero numeric position in the images displayed in a listing, with rank 1 images appearing in the left-most position in a listing. |
+| `overwrite` | `boolean` | No | When true, this request replaces the existing image at a given rank. |
+| `is_watermarked` | `boolean` | No | When true, indicates that the uploaded image has a watermark. |
+| `alt_text` | `string` | No | Alt text for the listing image. Max length 500 characters. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listing_id` | `number \| null` | No | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `listing_image_id` | `number \| null` | No | The numeric ID of the primary [listing image](/documentation/reference#tag/ShopListing-Image) for this transaction. |
+| `hex_code` | `string \| null \| null` | No | The webhex string for the image's average color, in webhex notation. |
+| `red` | `number \| null \| null` | No | The numeric red value equal to the image's average red value, from 0-255 (RGB color). |
+| `green` | `number \| null \| null` | No | The numeric red value equal to the image's average red value, from 0-255 (RGB color). |
+| `blue` | `number \| null \| null` | No | The numeric red value equal to the image's average red value, from 0-255 (RGB color). |
+| `hue` | `number \| null \| null` | No | The numeric hue equal to the image's average hue, from 0-360 (HSV color). |
+| `saturation` | `number \| null \| null` | No | The numeric saturation equal to the image's average saturation, from 0-100 (HSV color). |
+| `brightness` | `number \| null \| null` | No | The numeric brightness equal to the image's average brightness, from 0-100 (HSV color). |
+| `is_black_and_white` | `boolean \| null \| null` | No | When true, the image is in black & white. |
+| `creation_tsz` | `number \| null` | No | The listing image's creation time, in epoch seconds. |
+| `created_timestamp` | `number \| null` | No | The listing image's creation time, in epoch seconds. |
+| `rank` | `number \| null` | No | The positive non-zero numeric position in the images displayed in a listing, with rank 1 images appearing in the left-most position in a listing. |
+| `url_75x75` | `string \| null` | No | The url string for a 75x75 pixel thumbnail of the image. |
+| `url_170x135` | `string \| null` | No | The url string for a 170x135 pixel thumbnail of the image. |
+| `url_570xN` | `string \| null` | No | The url string for a thumbnail of the image, no more than 570 pixels wide with variable height. |
+| `url_fullxfull` | `string \| null` | No | The url string for the full-size image, up to 3000 pixels in each dimension. |
+| `full_height` | `number \| null \| null` | No | The numeric height, measured in pixels, of the full-sized image referenced in url_fullxfull. |
+| `full_width` | `number \| null \| null` | No | The numeric width, measured in pixels, of the full-sized image referenced in url_fullxfull. |
+| `alt_text` | `string \| null \| null` | No | Alt text for the listing image. Max length 500 characters. |
+
+
+
+---
+

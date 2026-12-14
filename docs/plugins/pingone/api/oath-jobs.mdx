@@ -1,0 +1,331 @@
+---
+title: "PingOne API: Oath Jobs"
+sidebarTitle: "Oath Jobs"
+description: "PingOne API reference for Oath Jobs: 3 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTokens
+
+`oathJobs.createTokens`
+
+Submits a job that creates several OATH tokens. Each object of the `tokens` array takes the fields of oathTokens.create; HOTP and TOTP tokens can be mixed, and `hashAlgorithm` applies to TOTP tokens only (HOTP supports only `HmacSHA1`). oathJobs.get with the returned job ID reports its progress. Needs the PingOne permission `mfa:create:oathToken`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.oathJobs.createTokens({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	type: 'CREATE_OATH_TOKENS',
+	tokens: [{
+		serialNumber: '2308734700388',
+		secret: '6EBD59F71A634C48C4619CD33F6C385C9237C9BA',
+		type: 'HOTP',
+		hotp: { counter: 456789 },
+		otpLength: 8,
+	}, {
+		serialNumber: '2399934700388',
+		secret: '6EBD88F71A634C48C4619CD33F6C385C9237C9BA',
+		type: 'TOTP',
+		totp: { timeStep: 30 },
+		otpLength: 6,
+		hashAlgorithm: 'HmacSHA512',
+	}, {
+		serialNumber: '2308734700397',
+		secret: '6EBD59F71A634C48C4619CB44F6C385C9237C9BC',
+		type: 'HOTP',
+		otpLength: 8,
+	}, {
+		serialNumber: '2308734700412',
+		secret: '6EBD59F71A634C48C4619CB33F6C356C9237C9BD',
+		type: 'HOTP',
+		otpLength: 8,
+	}, {
+		serialNumber: '2308734700444',
+		secret: '6EBD59F71A634C48C4619CB33F6C385C9237C9CA',
+		type: 'HOTP',
+		hotp: { counter: 456789 },
+		otpLength: 8,
+	}, {
+		serialNumber: '2308734700567',
+		secret: '6EBD59F71A634C48C4619CB33F6C385C9237C9AB',
+		type: 'HOTP',
+		hotp: { counter: 456789 },
+		otpLength: 8,
+	}, {
+		serialNumber: '2300004700388',
+		secret: '6EBD88F98A634C48C4619CD33F6C385C9237C9BA',
+		type: 'TOTP',
+		totp: { timeStep: 30 },
+		otpLength: 6,
+		hashAlgorithm: 'HmacSHA512',
+	}, {
+		serialNumber: '2399934700300',
+		secret: '6EBD88F98A634C48C4619CD33F6C388C9237C9BA',
+		type: 'TOTP',
+		totp: { timeStep: 60 },
+		otpLength: 8,
+		hashAlgorithm: 'HmacSHA256',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `type` | `string` | Yes | — |
+| `tokens` | `object[]` | No | — |
+| `hashAlgorithm` | `string` | No | — |
+| `hotp` | `object` | No | — |
+| `otpLength` | `number` | No | — |
+| `secret` | `string` | No | — |
+| `serialNumber` | `string` | No | — |
+| `totp` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="tokens full type">
+
+```text
+{
+  serialNumber?: string,
+  secret?: string,
+  type?: string,
+  hotp?: {
+    counter?: number
+  },
+  otpLength?: number,
+  totp?: {
+    timeStep?: number
+  },
+  hashAlgorithm?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="hotp full type">
+
+```text
+{
+  counter?: number
+}
+```
+</Accordion>
+
+<Accordion title="totp full type">
+
+```text
+{
+  timeStep: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `async` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  created?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`oathJobs.get`
+
+Returns the status of an OATH token job: a create job (oathJobs.createTokens) or a revoke job (oathJobs.revokeTokens), identified by the job ID that call returned. Needs the PingOne permission `mfa:read:oathJob`. The reference documents these request shapes: Check status of OATH token creation job; Check status of OATH token revoke job.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.oathJobs.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', oathTokenRevokeJobID: '6516aec8-7883-5c86-9a13-c27bd764d148' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `oathTokenRevokeJobID` | `string` | Yes | The ID of the OATH token job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `async` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  revoked?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeTokens
+
+`oathJobs.revokeTokens`
+
+Submits a job that revokes several OATH tokens: `tokenIds` lists their IDs (the `id` returned when each token was created). oathJobs.get with the returned job ID reports its progress. Needs the PingOne permission `mfa:delete:oathToken`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.oathJobs.revokeTokens({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	type: 'REVOKE_OATH_TOKENS',
+	async: true,
+	forceUnpair: false,
+	tokenIds: ['05e84ab4-2a23-43ae-947e-e90fdbe1bbdf', '1063f990-a872-43dd-be4d-93ec45b10fcd', '135e68f2-aa20-4ad6-89f0-88d76ecf7c2b', '4acfec0a-2cbd-409e-ae54-6bffd9011a4e', '5b80ea97-2c7f-41d4-9069-504b9bfdec52'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `type` | `string` | Yes | — |
+| `async` | `boolean` | Yes | — |
+| `forceUnpair` | `boolean` | No | — |
+| `tokenIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `async` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  revoked?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

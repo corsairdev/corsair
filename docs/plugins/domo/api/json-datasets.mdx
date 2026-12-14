@@ -1,0 +1,125 @@
+---
+title: "Domo API: Json Datasets"
+sidebarTitle: "Json Datasets"
+description: "Domo API reference for Json Datasets: 2 `domo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Domo API reference](/plugins/domo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jsonDatasets.create`
+
+Creates a new DataSet in your Domo instance. Once the DataSet has been created, data can then be imported into the DataSet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.jsonDatasets.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The DataSet id |
+| `name` | `string \| null` | No | The DataSet name |
+| `description` | `string \| null` | No | The description of the DataSet |
+| `rows` | `number \| null` | No | — |
+| `columns` | `number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `pdpEnabled` | `boolean \| null` | No | Personalized Data Permissions enabled |
+| `policies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null,
+  filters?: {
+  }[] | null,
+  users?: {
+  }[] | null,
+  virtualUsers?: {
+  }[] | null,
+  groups?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importRows
+
+`jsonDatasets.importRows`
+
+Imports data into an already existing DataSet in your Domo instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.domo.api.jsonDatasets.importRows({
+	datasetId: '00000000-0000-4000-8000-000000000001',
+	rows: [{ product: 'Mug', units: 4 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string` | Yes | The ID of the DataSet to import the data into |
+| `updateMethod` | `REPLACE \| APPEND` | No | Specifies how the data import should update the DataSet. Defaults to `REPLACE` if not specified. If set to `APPEND`, the schema must match the existing schema. Case-sensitive; must be uppercase. Falls back to REPLACE if given an invalid value. |
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Domo accepted the call; it answered with no body. |
+
+
+
+---

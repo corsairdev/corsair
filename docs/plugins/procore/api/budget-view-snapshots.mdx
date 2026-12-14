@@ -1,0 +1,228 @@
+---
+title: "Procore API: Budget View Snapshots"
+sidebarTitle: "Budget View Snapshots"
+description: "Procore API reference for Budget View Snapshots: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`budgetViewSnapshots.create`
+
+Create a Budget View Snapshot. Create a project-level snapshot of a budget view, of type project status or ad hoc. Pass budget_view_id (or the deprecated budget_template_id) and name. A project can have one project status snapshot per budget view and financial period; set reassign_financial_period to move the period from an existing snapshot. Rate limited to one request per hour for each project and budget view, regardless of snapshot type (429). Needs approval: it can execute, approve, void or record payment on a financial record (approval_status).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.budgetViewSnapshots.create({ project_id: 10, name: 'New Year Budget' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | The project identifier |
+| `budget_template_id` | `number` | No | Deprecated ID of the budget view; use budget_view_id. One of budget_view_id or budget_template_id is required. |
+| `budget_view_id` | `number` | No | ID of the budget view to snapshot. One of budget_view_id or budget_template_id is required. |
+| `name` | `string` | Yes | Title of the budget view snapshot |
+| `description` | `string` | No | Description of the budget snapshot |
+| `snapshot_type` | `ad_hoc \| project_status_snapshot` | No | Snapshot Type. Only available when Project Status Snapshots feature is enabled. |
+| `approval_status` | `approved \| under_review` | No | Approval Status. |
+| `status_id` | `number` | No | The ID of a custom status. Only available when the Custom Statuses feature is enabled. When enabled, use this parameter instead of approval_status. The status_id must reference an available custom status configured for the company. |
+| `date_range_for_actuals` | `string[]` | No | Filters actuals data to a specific date range when generating the snapshot. Provide exactly two dates in ISO 8601 format representing the start and end of the range. |
+| `only_actuals_with_dates` | `boolean` | No | When true, only actuals records with a date within date_range_for_actuals are included. When false (default), actuals records with no date are also included alongside date-ranged results. |
+| `financial_period_id` | `number` | No | ID of the financial period for a project status snapshot. Required for project status snapshots when financial periods are on for the company; each period can be used by one project status snapshot per project and budget view. |
+| `reassign_financial_period` | `boolean` | No | Only applies when snapshot_type is project_status_snapshot and financial_period_id is provided. When true, if the requested financial_period_id is already assigned to another snapshot in the same project and budget view, that snapshot is converted to ad_hoc and its period released so this snapshot can take it. When false or omitted, the request is rejected if the period is already in use. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    created_at?: string | number | null,
+    created_by?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      login?: string | number | null
+    } | null,
+    budget_view?: {
+      id?: number | string | null
+    } | null,
+    snapshot_type?: string | null,
+    approval_status?: string | null,
+    status?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      mapped_to_status?: string | null,
+      available?: boolean | null,
+      initial?: boolean | null,
+      standard_type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    financial_period_id?: number | string | null | null,
+    date_range_for_actuals?: (string | number)[] | null | null,
+    include_actuals_without_dates?: boolean | null | null,
+    forecast_start_date?: string | number | null | null,
+    financial_period?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      group_name?: string | number | null,
+      status?: string | null,
+      start_date?: string | number | null,
+      end_date?: string | number | null
+    } | null | null,
+    links?: {
+      detail_rows?: string | number | null,
+      summary_rows?: string | number | null
+    } | null
+  } | null
+} | {
+  data?: {
+    snapshot_request_id?: number | string | null,
+    status?: string | null,
+    budget_template_id?: number | string | null,
+    project_id?: number | string | null,
+    company_id?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`budgetViewSnapshots.list`
+
+List Budget View Snapshots. Returns a list of project-level snapshots for both project status and ad hoc. You can filter by type.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetViewSnapshots.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `snapshot_type \| approval_status` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  budget_template_id?: number[],
+  budget_view_id?: number[],
+  snapshot_type?: ad_hoc | project_status_snapshot,
+  approval_status?: approved | under_review
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    created_at?: string | number | null,
+    created_by?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      login?: string | number | null
+    } | null,
+    budget_view?: {
+      id?: number | string | null
+    } | null,
+    links?: {
+      detail_rows?: string | number | null,
+      summary_rows?: string | number | null
+    } | null
+  } | {
+    id?: number | string | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    created_at?: string | number | null,
+    created_by?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      login?: string | number | null
+    } | null,
+    budget_view?: {
+      id?: number | string | null
+    } | null,
+    snapshot_type?: string | null,
+    approval_status?: string | null,
+    status?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      mapped_to_status?: string | null,
+      available?: boolean | null,
+      initial?: boolean | null,
+      standard_type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    financial_period_id?: number | string | null | null,
+    date_range_for_actuals?: (string | number)[] | null | null,
+    include_actuals_without_dates?: boolean | null | null,
+    forecast_start_date?: string | number | null | null,
+    financial_period?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      group_name?: string | number | null,
+      status?: string | null,
+      start_date?: string | number | null,
+      end_date?: string | number | null
+    } | null | null,
+    links?: {
+      detail_rows?: string | number | null,
+      summary_rows?: string | number | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

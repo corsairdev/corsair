@@ -1,0 +1,144 @@
+---
+title: "Digits API: Source Parties"
+sidebarTitle: "Source Parties"
+description: "Digits API reference for Source Parties: 2 `digits.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Digits API reference](/plugins/digits/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`sourceParties.list`
+
+List the parties provided by this source. Requires scope: `source:sync`.
+
+**Risk:** `read`
+
+```ts
+await corsair.digits.api.sourceParties.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalIds` | `string[]` | No | Optional filter by external IDs |
+| `limit` | `number` | No | The number of items to return per request |
+| `cursor` | `string` | No | Cursor for pagination |
+| `entityId` | `string` | No | Entity's Digits-assigned ID, obtained from entity discovery. Required unless external_id is supplied or the token already identifies the entity. |
+| `entityExternalId` | `string` | No | Entity's caller-assigned ID in the authorizing organization's namespace. Alternative to id for organization-level tokens; not a source or transaction ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parties` | `object[] \| null` | No | — |
+| `next` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parties full type">
+
+```text
+{
+  externalId?: string | null,
+  digitsId?: string | null,
+  name?: string | null,
+  email?: string | null,
+  description?: string | null,
+  kind?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`sourceParties.sync`
+
+Batch sync endpoint to create, update, and delete parties. Idempotence and deduplication is handled via the external_id field on each party. Requires scope: `source:sync`.
+
+**Risk:** `write`
+
+```ts
+await corsair.digits.api.sourceParties.sync({
+	parties: [{ externalId: 'example', name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parties` | `object[]` | Yes | Parties is a batch of parties to sync into the ledger. Parties are stored for this particular source and can be associated with Transactions via their external IDs using PartyRefs. Within the Ledger, parties may be merged across sources when Digits identifies that they match. |
+| `entity` | `object` | No | Entity whose connection scopes the request. Optional unless using an organization-level token. |
+
+<AccordionGroup>
+<Accordion title="parties full type">
+
+```text
+{
+  externalId: string,
+  name: string,
+  email?: string,
+  description?: string,
+  kind?: UnknownKind | Person | Business
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string,
+  externalId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parties` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parties full type">
+
+```text
+{
+  externalId?: string | null,
+  digitsId?: string | null,
+  name?: string | null,
+  email?: string | null,
+  description?: string | null,
+  kind?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

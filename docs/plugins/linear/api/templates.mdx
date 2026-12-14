@@ -1,0 +1,671 @@
+---
+title: "Linear API: Templates"
+sidebarTitle: "Templates"
+description: "Linear API reference for Templates: 7 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Create a template. Requires permission to manage templates in the workspace, team, or release pipeline that owns it.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.templates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The template object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  description?: string | null,
+  icon?: string | null,
+  id?: string | null,
+  name: string,
+  pipelineId?: string | null,
+  sortOrder?: number | null,
+  teamId?: string | null,
+  templateData: {
+  } | any[] | string | number | boolean,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `template` | `object \| null` | No | The template that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  hasFormFields?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  lastAppliedAt?: string | null,
+  lastUpdatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  templateData?: any | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Deletes a template and its inherited copies. Requires permission to manage templates in its scope; inherited copies must be deleted at their source. Resources already created from the template remain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.templates.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the template to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`templates.get`
+
+A template by UUID, including archived templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.templates.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the template to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `color` | `string \| null` | No | The hex color of the template icon. Null if no custom color has been set. |
+| `content` | `string \| null` | No | The body that the template applies, converted to Markdown. Form fields appear as placeholders so you can preview the template without interpreting its configuration. Null if the template has no body content. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `creator` | `object \| null` | No | The user who created the template. Null if the creator's account has been deleted. |
+| `description` | `string \| null` | No | A description of what the template is used for. |
+| `hasFormFields` | `boolean \| null` | No | Whether the template contains form fields. This does not indicate whether those fields have values. |
+| `icon` | `string \| null` | No | The icon of the template, either a decorative icon type or an emoji string. Null if no icon has been set. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `inheritedFrom` | `object \| null` | No | The parent team template this template was inherited from. Null for original (non-inherited) templates. |
+| `lastAppliedAt` | `string \| null` | No | The time the template was most recently applied to a resource. Null if it has never been applied; this is usage history, not the time its definition was last edited. |
+| `lastUpdatedBy` | `object \| null` | No | The user who last updated the template. Null if the user's account has been deleted. |
+| `name` | `string \| null` | No | The name of the template. |
+| `organization` | `object \| null` | No | The workspace that owns this template. |
+| `pipeline` | `object \| null` | No | The release pipeline this template is bound to. Required when the template type is 'releaseNote' and forbidden otherwise. The pipeline owns at most one release note template, which defines the format AI follows when generating release notes. |
+| `sortOrder` | `number \| null` | No | Position in the template list. Lower values appear first. |
+| `team` | `object \| null` | No | The team that owns the template. Null for workspace templates and release-note templates scoped to a pipeline. |
+| `templateData` | `any \| null` | No | The template’s configuration as a JSON-encoded string. Its structure depends on type and can contain field defaults, rich-text content, and nested issue definitions. Use content when you only need the body in Markdown rather than the full configuration. |
+| `type` | `string \| null` | No | The template type: issue, document, project, recurringIssue, releaseNote, or loop. The type determines the structure of templateData. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inheritedFrom full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastUpdatedBy full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+All accessible workspace and team templates, including archived templates. Use templateSearch for filters and a result limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.templates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  hasFormFields?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  lastAppliedAt?: string | null,
+  lastUpdatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  templateData?: any | null,
+  type?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForIntegration
+
+`templates.listForIntegration`
+
+Lists templates enabled for the specified integration service. The returned templateData also includes the body as Markdown for integrations that cannot read Linear’s rich-text format. Unsupported service types return an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.templates.listForIntegration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrationType` | `string` | Yes | The type of integration for which to return associated templates. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  hasFormFields?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  lastAppliedAt?: string | null,
+  lastUpdatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  templateData?: any | null,
+  type?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`templates.search`
+
+Finds templates matching a filter, ordered as they appear in Linear. Unlike templates, this excludes archived templates by default and supports a result limit. A null-team filter selects templates without a team, including pipeline-scoped release-note templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.templates.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object \| null` | No | Filter to apply to the template results. |
+| `first` | `number \| null` | No | Maximum results. Capped at 250. |
+| `includeArchived` | `boolean \| null` | No | Should archived resources be included (default: false). |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  inheritedFromId?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  name?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  team?: Record<string, any> | null,
+  type?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  hasFormFields?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  lastAppliedAt?: string | null,
+  lastUpdatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  templateData?: any | null,
+  type?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`templates.update`
+
+Changes a template’s metadata, saved defaults, or team scope. Update an inherited template at its source, and supply the full templateData when replacing its configuration. Changing a template does not rewrite resources already created from it.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.templates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the template. |
+| `input` | `object` | Yes | The properties of the template to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  description?: string | null,
+  icon?: string | null,
+  name?: string | null,
+  sortOrder?: number | null,
+  teamId?: string | null,
+  templateData?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `template` | `object \| null` | No | The template that was created or updated. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  content?: string | null,
+  createdAt?: string | null,
+  creator?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  description?: string | null,
+  hasFormFields?: boolean | null,
+  icon?: string | null,
+  id?: string | null,
+  inheritedFrom?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  lastAppliedAt?: string | null,
+  lastUpdatedBy?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  pipeline?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  team?: {
+    id?: string | null,
+    key?: string | null,
+    name?: string | null
+  } | null,
+  templateData?: any | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

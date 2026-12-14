@@ -1,0 +1,515 @@
+---
+title: "Deel API: Timesheet Presets"
+sidebarTitle: "Timesheet Presets"
+description: "Deel API reference for Timesheet Presets: 8 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timesheetPresets.create`
+
+Attaches one existing root preset to one work statement, creating a contract-level hourly report preset. Requires contracts.edit on the work statement, and each work statement and root preset pair can be attached only once. To create a root preset use `timesheetPresets.createRoot`, or to change an attached preset use `timesheetPresets.update`. Deel scope: timesheets:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.timesheetPresets.create({
+	data: { work_statement_id: '248732d5-a0ef-5fb3-a08b-a28fe29cddb5', hourly_report_root_preset_id: 'ce39d2ae-32f9-5a54-b047-89f7904316fb' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | Attributes required to create a new hourly report preset. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom | null,
+  rate?: number,
+  title?: string,
+  description?: string | null,
+  work_statement_id: string,
+  hourly_report_root_preset_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Container object with the identifier of the newly created hourly report preset. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRoot
+
+`timesheetPresets.createRoot`
+
+Creates a new hourly report root preset and initiates asynchronous processing; the response includes an async_task object that can be used to track completion. Deel scope: timesheets:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.timesheetPresets.createRoot({ title: 'Standard engineering week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom \| null` | No | Optional file attachment for the root preset |
+| `type` | `RATE \| TRACKING` | No | The type of preset, RATE – indicates a preset that overrides the default contract rate, TRACKING - used exclusively for tracking, applying the default contract rate |
+| `title` | `string` | Yes | The title of the hourly report root preset (maximum 255 characters) |
+| `description` | `string` | No | Detailed description of the root preset's purpose and usage (maximum 30000 characters) |
+| `hourly_report_presets` | `object[]` | No | Array of preset configurations to be created along with the root preset |
+| `hourly_report_presets_processing_type` | `ASYNC \| SYNC` | No | Determines whether presets should be processed synchronously or asynchronously |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | null
+```
+</Accordion>
+
+<Accordion title="hourly_report_presets full type">
+
+```text
+{
+  file?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom | null,
+  rate?: number,
+  title?: string,
+  action_type?: ADD,
+  contract_id: string,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Container object with the identifier of the newly created root preset. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  async_task?: {
+    id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timesheetPresets.delete`
+
+Permanently deletes an hourly report preset identified by id. Use this endpoint to disassociate a preset from a contract. Deel scope: timesheets:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.timesheetPresets.delete({ preset_id: 'dffb8841-5980-57b7-9dd3-ea9ece36fa8e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preset_id` | `string` | Yes | The unique identifier of the hourly report preset to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Container object confirming the outcome of the delete operation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`timesheetPresets.get`
+
+Retrieves one contract-level hourly report preset, with its root preset details, when you already hold its id. Only active presets are found, and contracts.view_sensitive is needed on the work statement of the preset. To browse the presets of a contract use `timesheetPresets.listForContract`, and for a root preset template use `timesheetPresets.getRoot`. Deel scope: timesheets:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timesheetPresets.get({ preset_id: 'dffb8841-5980-57b7-9dd3-ea9ece36fa8e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preset_id` | `string` | Yes | The unique identifier of the hourly report preset to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Hourly report preset details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null
+  } | null | null,
+  type?: string | null,
+  title?: string | null,
+  status?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRoot
+
+`timesheetPresets.getRoot`
+
+Retrieves a single hourly report root preset from your organization when you already know which one you need. Use it to inspect that root preset after choosing it from `timesheetPresets.listRoot`; it does not return presets already attached to a contract. Deel scope: timesheets:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timesheetPresets.getRoot({ root_preset_id: '09ac0e1d-6123-5497-8f1f-26ee84dcb70e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `root_preset_id` | `string` | Yes | The unique identifier of the hourly report root preset to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Hourly report root preset details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null
+  } | null | null,
+  type?: string | null,
+  title?: string | null,
+  status?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContract
+
+`timesheetPresets.listForContract`
+
+Lists the active contract-level hourly report presets of a contract, each with its root preset template details. Use it to find the presets of a contract when you do not already hold a preset id. Requires contracts.view_sensitive on the contract. Deel scope: timesheets:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timesheetPresets.listForContract({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | ID of the Deel contract |
+| `work_statement_id` | `string` | No | ID of the work statement (optional) |
+| `order_by` | `string` | No | Field to order results by (title or created_at) |
+| `order_direction` | `string` | No | Direction of ordering (ASC or DESC) |
+| `cursor` | `string` | No | Pagination cursor for fetching next set of results |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of hourly report presets matching the requested filters. |
+| `page` | `object \| null` | No | Pagination metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null
+  } | null | null,
+  rate?: number | null,
+  title?: string | null,
+  description?: string | null,
+  hourly_report_root_preset?: {
+    id?: string | null,
+    file?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null | null,
+    type?: string | null,
+    title?: string | null,
+    description?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoot
+
+`timesheetPresets.listRoot`
+
+Lists the active hourly report root presets in your organization, which are the templates that can be attached to contract work statements. Use it to find the root preset to attach. Use `timesheetPresets.getRoot` when you already know which one you need. Deel scope: timesheets:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timesheetPresets.listRoot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return per page (max: 100) |
+| `order_by` | `created_at` | No | — |
+| `order_direction` | `ASC \| DESC` | No | — |
+| `work_statement_statuses` | `string[]` | No | Filter results by work statement status |
+| `cursor` | `string` | No | Pagination cursor for fetching the next page of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of hourly report root presets matching the requested filters. |
+| `page` | `object \| null` | No | Pagination metadata for the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  file?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null
+  } | null | null,
+  type?: string | null,
+  title?: string | null,
+  description?: string | null,
+  contracts_count?: number | null,
+  hourly_report_presets_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timesheetPresets.update`
+
+Applies a partial update to an existing hourly report preset identified by id. Only fields included in the request body are modified. Deel scope: timesheets:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.timesheetPresets.update({
+	id: 'dffb8841-5980-57b7-9dd3-ea9ece36fa8e',
+	data: { rate: '65.00', title: 'Senior engineering rate' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the hourly report preset to update |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom | null,
+  rate?: string,
+  title?: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

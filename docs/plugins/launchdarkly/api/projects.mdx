@@ -1,0 +1,383 @@
+---
+title: "LaunchDarkly API: Projects"
+sidebarTitle: "Projects"
+description: "LaunchDarkly API reference for Projects: 5 `launchdarkly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LaunchDarkly API reference](/plugins/launchdarkly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a new project
+
+**Risk:** `write`
+
+```ts
+await corsair.launchdarkly.api.projects.create({
+	key: 'mobile-app',
+	name: 'Mobile App',
+	tags: ['mobile'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `includeInSnippetByDefault` | `boolean` | No | — |
+| `defaultClientSideAvailability` | `object` | No | — |
+| `tags` | `string[]` | No | — |
+| `environments` | `object[]` | No | — |
+| `namingConvention` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaultClientSideAvailability full type">
+
+```text
+{
+  usingMobileKey: boolean,
+  usingEnvironmentId: boolean
+}
+```
+</Accordion>
+
+<Accordion title="environments full type">
+
+```text
+{
+  key: string,
+  name: string,
+  color: string,
+  defaultTtl?: number,
+  secureMode?: boolean,
+  defaultTrackEvents?: boolean,
+  confirmChanges?: boolean,
+  requireComments?: boolean,
+  tags?: string[],
+  critical?: boolean,
+  source?: {
+    key?: string,
+    version?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="namingConvention full type">
+
+```text
+{
+  case?: camelCase | upperCamelCase | snakeCase | kebabCase | constantCase,
+  prefix?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `includeInSnippetByDefault` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `environments` | `object[]` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  _id?: string,
+  key: string,
+  name: string,
+  color?: string,
+  apiKey?: string,
+  mobileKey?: string,
+  critical?: boolean,
+  tags?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Permanently delete a project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.launchdarkly.api.projects.delete({ projectKey: 'old-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`projects.get`
+
+Get details of a specific project by project key
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.projects.get({ projectKey: 'default' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `includeInSnippetByDefault` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `environments` | `object[]` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  _id?: string,
+  key: string,
+  name: string,
+  color?: string,
+  apiKey?: string,
+  mobileKey?: string,
+  critical?: boolean,
+  tags?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List all projects in the account
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.projects.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  _id: string,
+  key: string,
+  name: string,
+  includeInSnippetByDefault?: boolean,
+  tags?: string[],
+  environments?: {
+    _id?: string,
+    key: string,
+    name: string,
+    color?: string,
+    apiKey?: string,
+    mobileKey?: string,
+    critical?: boolean,
+    tags?: string[]
+  }[],
+  _links?: Record<string, {
+    href?: string,
+    type?: string
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update project configuration via JSON Patch
+
+**Risk:** `write`
+
+```ts
+await corsair.launchdarkly.api.projects.update({
+	projectKey: 'default',
+	patch: [{ op: 'replace', path: '/name', value: 'Default Project' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `patch` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add | replace | test,
+    path: string,
+    value: any
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: move | copy,
+    from: string,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `includeInSnippetByDefault` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `environments` | `object[]` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  _id?: string,
+  key: string,
+  name: string,
+  color?: string,
+  apiKey?: string,
+  mobileKey?: string,
+  critical?: boolean,
+  tags?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,4100 @@
+---
+title: "PromptLayer API: Requests"
+sidebarTitle: "Requests"
+description: "PromptLayer API reference for Requests: 10 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyze
+
+`requests.analyze`
+
+Get aggregated analytics for request logs using the same filter syntax as Search Request Logs (https://docs.promptlayer.com/reference/search-request-logs.md). The response contains precomputed totals, time-series buckets, latency percentiles, and model, prompt, provider, tag, and metadata breakdowns.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.requests.analyze({
+	filter_group: {
+		logic: 'AND',
+		filters: [{ field: 'engine', operator: 'is', value: 'gpt-4o' }, {
+			field: 'request_start_time',
+			operator: 'between',
+			value: ['2025-03-08T00:00:00Z', '2025-03-15T00:00:00Z'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_group` | `object \| null` | No | A group of filters combined with AND or OR logic. Can be nested recursively. |
+| `q` | `string \| null` | No | Free-text search query. Searches across the prompt input and LLM output text using fuzzy prefix matching. |
+| `sort_by` | `request_start_time \| input_tokens \| output_tokens \| cost \| latency_ms \| status \| null` | No | Field to sort results by. Does not affect aggregated output for `/requests/analytics`. |
+| `sort_order` | `asc \| desc \| null` | No | Sort direction. Must be provided together with sort_by. |
+| `metadata_cost_breakdown_key` | `string \| null` | No | When provided, the analytics response includes a `metadataValueBreakdown` array with cost and request counts for each value of this metadata key. Omit or pass null to get an aggregate breakdown across the top metadata keys. |
+
+<AccordionGroup>
+<Accordion title="filter_group full type">
+
+```text
+{
+  logic?: AND | OR,
+  filters: (
+    {
+      field: pl_id | prompt_id | engine | provider_type | input_text | output_text | prompt_version_number | input_tokens | output_tokens | cost | latency_ms | request_start_time | request_end_time | status | is_json | is_tool_call | is_plain_text | tags | metadata_keys | metadata | tool_names | output | output_keys | input_variables | input_variable_keys | user_intent | agent_intent,
+      operator: is | is_not | in | not_in | contains | not_contains | starts_with | ends_with | eq | neq | gt | gte | lt | lte | between | before | after | is_true | is_false | is_empty | is_not_empty | is_null | is_not_null | key_equals | key_not_equals | key_contains,
+      value?: string | number | boolean | any[] | null,
+      nested_key?: string | null
+    } | {
+      logic?: AND | OR,
+      filters: (
+        {
+          field: pl_id | prompt_id | engine | provider_type | input_text | output_text | prompt_version_number | input_tokens | output_tokens | cost | latency_ms | request_start_time | request_end_time | status | is_json | is_tool_call | is_plain_text | tags | metadata_keys | metadata | tool_names | output | output_keys | input_variables | input_variable_keys | user_intent | agent_intent,
+          operator: is | is_not | in | not_in | contains | not_contains | starts_with | ends_with | eq | neq | gt | gte | lt | lte | between | before | after | is_true | is_false | is_empty | is_not_empty | is_null | is_not_null | key_equals | key_not_equals | key_contains,
+          value?: string | number | boolean | any[] | null,
+          nested_key?: string | null
+        } | (recursive)
+      )[]
+    }
+  )[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `chartInterval` | `object \| null` | No | Bucket-interval metadata describing how the time-series was bucketed. |
+| `averageLatency` | `number \| null` | No | Overall average latency across all matching requests, in seconds. |
+| `totalCost` | `number \| null` | No | — |
+| `totalTokens` | `number \| null` | No | — |
+| `totalRequests` | `number \| null` | No | — |
+| `totalCachedTokens` | `number \| null` | No | — |
+| `totalThinkingTokens` | `number \| null` | No | — |
+| `cacheTokenRatio` | `number \| null \| null` | No | `totalCachedTokens / total_input_tokens`, or null when there are no input tokens. |
+| `stats` | `object[] \| null` | No | Per-bucket time-series. |
+| `mostUsedModels` | `any[][] \| null` | No | List of `[modelName, requestCount]` pairs ordered by usage. |
+| `modelRequestsByDay` | `Record<string, any[][]> \| null` | No | Map of model name → list of `[date, requestCount]` pairs. |
+| `mostUsedPromptTemplates` | `object[] \| null` | No | — |
+| `promptTemplateRequestsByDay` | `Record<string, any[][]> \| null` | No | — |
+| `providerRequestsByDay` | `Record<string, any[][]> \| null` | No | — |
+| `latency` | `object \| null` | No | Per-bucket latency percentiles in seconds. Keys are bucket dates (e.g. `2025-03-15`); values are seconds. |
+| `latencyByModelByDay` | `object \| null` | No | — |
+| `latencyByPromptTemplateByDay` | `object \| null` | No | — |
+| `latencyByProviderByDay` | `object \| null` | No | — |
+| `errorTypes` | `object[] \| null` | No | — |
+| `providerBreakdown` | `object[] \| null` | No | — |
+| `promptBreakdown` | `object[] \| null` | No | — |
+| `tagsBreakdown` | `object[] \| null` | No | — |
+| `metadataKeysTop` | `object[] \| null` | No | — |
+| `outputKeysTop` | `object[] \| null` | No | — |
+| `toolsLatency` | `object[] \| null` | No | — |
+| `toolsUsageBars` | `object[] \| null` | No | — |
+| `metadataValueBreakdown` | `object[] \| null` | No | Cost and request count breakdown by metadata key-value pairs. When `metadata_cost_breakdown_key` is set in the request, all entries share that key and the `label` equals the value. Otherwise entries span the top key-value combinations and `label` is `key = value`. Ordered by cost descending; up to 50 entries. |
+
+<AccordionGroup>
+<Accordion title="chartInterval full type">
+
+```text
+{
+  interval?: string | null,
+  bucketSizeMs?: number | null,
+  bucketMinutes?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  date?: string | null,
+  dateLabel?: string | null,
+  requests?: number | null,
+  tokens?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null,
+  cost?: number | null,
+  latency?: number | null,
+  cachedTokens?: number | null,
+  thinkingTokens?: number | null,
+  traceShare?: number | null,
+  statusCounts?: Record<string, number> | null,
+  outputShapeCounts?: {
+    json?: number | null,
+    toolCall?: number | null,
+    plainText?: number | null
+  } | null,
+  avgTurnCount?: number | null,
+  avgToolCallCount?: number | null,
+  toolCallCountP95?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mostUsedPromptTemplates full type">
+
+```text
+{
+  promptId?: string | null,
+  requests?: number | null,
+  promptName?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latency full type">
+
+```text
+{
+  average_latency?: Record<string, number> | null,
+  p50_latency?: Record<string, number> | null,
+  p90_latency?: Record<string, number> | null,
+  p95_latency?: Record<string, number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latencyByModelByDay full type">
+
+```text
+Record<string, {
+  average_latency?: any[][] | null,
+  p50_latency?: any[][] | null,
+  p90_latency?: any[][] | null,
+  p95_latency?: any[][] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="latencyByPromptTemplateByDay full type">
+
+```text
+Record<string, {
+  average_latency?: any[][] | null,
+  p50_latency?: any[][] | null,
+  p90_latency?: any[][] | null,
+  p95_latency?: any[][] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="latencyByProviderByDay full type">
+
+```text
+Record<string, {
+  average_latency?: any[][] | null,
+  p50_latency?: any[][] | null,
+  p90_latency?: any[][] | null,
+  p95_latency?: any[][] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="errorTypes full type">
+
+```text
+{
+  errorType?: string | null,
+  requests?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="providerBreakdown full type">
+
+```text
+{
+  provider?: string | null,
+  promptId?: string | null,
+  tag?: string | null,
+  requests?: number | null,
+  cost?: number | null,
+  tokens?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="promptBreakdown full type">
+
+```text
+{
+  provider?: string | null,
+  promptId?: string | null,
+  tag?: string | null,
+  requests?: number | null,
+  cost?: number | null,
+  tokens?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tagsBreakdown full type">
+
+```text
+{
+  provider?: string | null,
+  promptId?: string | null,
+  tag?: string | null,
+  requests?: number | null,
+  cost?: number | null,
+  tokens?: number | null,
+  inputTokens?: number | null,
+  outputTokens?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadataKeysTop full type">
+
+```text
+{
+  key?: string | null,
+  requests?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="outputKeysTop full type">
+
+```text
+{
+  key?: string | null,
+  requests?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="toolsLatency full type">
+
+```text
+{
+  toolName?: string | null,
+  requests?: number | null,
+  avgLatencySeconds?: number | null | null,
+  minLatencySeconds?: number | null | null,
+  maxLatencySeconds?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="toolsUsageBars full type">
+
+```text
+{
+  name?: string | null,
+  requests?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadataValueBreakdown full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  label?: string | null,
+  requests?: number | null,
+  cost?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`requests.get`
+
+Retrieve the full payload of a logged request by ID. The response includes a prompt blueprint, token usage, timing data, pricing, and an associated `trace_id` when tracing data is available. MCP config headers and authorization are masked as ***. The url and server_url keep only the origin. Sending these values back overwrites stored configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.requests.get({ request_id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number` | Yes | The ID of the request to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `prompt_blueprint` | `object \| null` | No | Provider-agnostic prompt blueprint that can be replayed. |
+| `request_id` | `number \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `input_tokens` | `number \| null` | No | — |
+| `output_tokens` | `number \| null` | No | — |
+| `tokens` | `number \| null` | No | — |
+| `price` | `number \| null` | No | — |
+| `request_start_time` | `string \| null` | No | — |
+| `request_end_time` | `string \| null` | No | — |
+| `latency_ms` | `number \| null` | No | — |
+| `trace_id` | `string \| null \| null` | No | Associated trace ID, if available. |
+
+<AccordionGroup>
+<Accordion title="prompt_blueprint full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuggestions
+
+`requests.listSuggestions`
+
+Get autocomplete suggestions for request log fields. Use this endpoint to power search UIs, discover values in your logs, or scope suggestions with the same filters used by request-log search.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.requests.listSuggestions({ field: 'tags', prefix: 'prod' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `engine \| provider_type \| prompt_id \| prompt \| tags \| metadata_keys \| status \| tool_names \| output_keys \| input_variable_keys \| metadata_values \| output_values \| input_variable_values` | Yes | Request log field to get suggestions for. |
+| `prefix` | `string` | No | Case-insensitive prefix to filter suggestions. |
+| `metadata_key` | `string` | No | Required when field is metadata_values, output_values, or input_variable_values. Specifies which key to get values for. |
+| `prompt_id` | `number` | No | Filter suggestions to a specific prompt template (only used when field is prompt). |
+| `filter_group` | `string` | No | JSON-encoded filter group to scope suggestions to matching requests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `values` | `string[] \| null` | No | Suggested values for the requested field. |
+
+
+
+---
+
+## log
+
+`requests.log`
+
+Log a request made outside of PromptLayer's managed run APIs. Use this endpoint for custom providers, background jobs, or direct LLM client calls that you still want to inspect, search, score, and replay in PromptLayer. MCP config headers and authorization are masked as ***. The url and server_url keep only the origin. Sending these values back overwrites stored configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.promptlayer.api.requests.log({
+	provider: 'openai',
+	model: 'gpt-4o',
+	api_type: 'chat-completions',
+	input: {
+		type: 'chat',
+		messages: [{
+			role: 'user',
+			content: [{ type: 'text', text: 'Hello!' }],
+		}],
+	},
+	output: {
+		type: 'chat',
+		messages: [{
+			role: 'assistant',
+			content: [{ type: 'text', text: 'Hi there! How can I help you?' }],
+		}],
+	},
+	request_start_time: '2024-01-15T10:30:00Z',
+	request_end_time: '2024-01-15T10:30:05Z',
+	tags: ['production'],
+	metadata: { session_id: 'abc123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+| `output` | `object` | Yes | — |
+| `request_start_time` | `string` | Yes | — |
+| `request_end_time` | `string` | Yes | — |
+| `parameters` | `object` | No | Model parameters including temperature, max_tokens, etc. Can also include structured output configuration via response_format.json_schema. See documentation for structured output examples. |
+| `tags` | `string[]` | No | — |
+| `metadata` | `Record<string, string>` | No | Custom key-value pairs for tracking additional request information. Keys are limited to 1024 characters. |
+| `prompt_name` | `string \| null` | No | — |
+| `prompt_id` | `number \| null` | No | The ID of the prompt template used for this request. This is useful for tracking which prompt was used in the request. |
+| `prompt_version_number` | `number \| null` | No | — |
+| `prompt_input_variables` | `object` | No | — |
+| `input_tokens` | `number` | No | — |
+| `output_tokens` | `number` | No | — |
+| `price` | `number` | No | — |
+| `function_name` | `string` | No | — |
+| `score` | `number` | No | — |
+| `api_type` | `string \| null` | No | — |
+| `status` | `SUCCESS \| WARNING \| ERROR` | No | Request status. \| Value \| Description \| \|-------\|-------------\| \| `SUCCESS` \| Request completed successfully (default) \| \| `WARNING` \| Request succeeded but had issues (e.g., retries, degraded response) \| \| `ERROR` \| Request failed \| |
+| `error_type` | `PROVIDER_TIMEOUT \| PROVIDER_QUOTA_LIMIT \| PROVIDER_RATE_LIMIT \| PROVIDER_PARTIAL_RESPONSE \| PROVIDER_AUTH_ERROR \| PROVIDER_ERROR \| TEMPLATE_RENDER_ERROR \| VARIABLE_MISSING_OR_EMPTY \| UNKNOWN_ERROR \| null` | No | Categorized error type. \| Value \| Description \| Allowed Statuses \| \|-------\|-------------\|------------------\| \| `PROVIDER_RATE_LIMIT` \| Rate limit hit on provider API \| WARNING, ERROR \| \| `PROVIDER_QUOTA_LIMIT` \| Account quota or spending limit exceeded \| WARNING, ERROR \| \| `PROVIDER_PARTIAL_RESPONSE` \| Provider returned a successful response, but the saved output may be incomplete, filtered, blocked, malformed, or otherwise partial \| WARNING \| \| `VARIABLE_MISSING_OR_EMPTY` \| Required template variable was missing or empty \| WARNING \| \| `PROVIDER_TIMEOUT` \| Request timed out \| ERROR \| \| `PROVIDER_AUTH_ERROR` \| Authentication failed with provider \| ERROR \| \| `PROVIDER_ERROR` \| General provider-side error \| ERROR \| \| `TEMPLATE_RENDER_ERROR` \| Failed to render prompt template \| ERROR \| \| `UNKNOWN_ERROR` \| Uncategorized error \| WARNING, ERROR \| |
+| `error_message` | `string \| null` | No | Detailed error message describing what went wrong. Maximum 1024 characters. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  content: (
+    {
+      type?: text,
+      text: string,
+      id?: string | null,
+      annotations?: (
+        {
+          type: url_citation,
+          title: string,
+          url: string,
+          start_index: number,
+          end_index: number,
+          cited_text?: string | null,
+          encrypted_index?: string | null
+        } | {
+          type: file_citation,
+          index: number,
+          file_id: string,
+          filename: string
+        } | {
+          type: map_citation,
+          title: string,
+          url: string,
+          place_id?: string | null,
+          start_index: number,
+          end_index: number,
+          cited_text?: string | null
+        } | {
+          type: container_file_citation,
+          container_id: string,
+          start_index?: number | null,
+          end_index?: number | null,
+          filename?: string | null,
+          file_id?: string | null
+        }
+      )[] | null,
+      thought_signature?: string | null
+    } | {
+      signature?: string | null,
+      type?: thinking,
+      thinking: string,
+      id?: string | null
+    } | {
+      type?: code,
+      code: string,
+      id?: string | null,
+      container_id?: string | null
+    } | {
+      type?: image_url,
+      image_url: {
+        url: string,
+        detail?: string | null
+      },
+      image_variable?: string | null
+    } | {
+      type?: media,
+      media: {
+        title?: string,
+        type?: string | null,
+        url?: string | null,
+        format?: base64 | url | neither
+      }
+    } | {
+      type?: media_variable,
+      name: string
+    } | {
+      type?: output_media,
+      id?: string | null,
+      url: string,
+      mime_type?: string,
+      media_type?: image | video | audio,
+      provider_metadata?: {
+      } | null
+    } | {
+      type?: server_tool_use,
+      id: string,
+      name: string,
+      input?: {
+      }
+    } | {
+      type?: web_search_tool_result,
+      tool_use_id: string,
+      content?: {
+        type?: web_search_result,
+        url?: string,
+        title?: string,
+        encrypted_content?: string,
+        page_age?: string | null
+      }[]
+    } | {
+      type?: code_execution_result,
+      output: string,
+      outcome?: string
+    } | {
+      type?: mcp_list_tools,
+      id?: string | null,
+      server_label?: string,
+      tools?: {
+      }[],
+      error?: string | {
+      } | null
+    } | {
+      type?: mcp_call,
+      id?: string | null,
+      name?: string,
+      server_label?: string,
+      arguments?: string,
+      output?: string | null,
+      error?: string | {
+      } | null,
+      approval_request_id?: string | null
+    } | {
+      type?: mcp_approval_request,
+      id?: string | null,
+      name?: string,
+      arguments?: string,
+      server_label?: string
+    } | {
+      type?: mcp_approval_response,
+      approval_request_id: string,
+      approve: boolean
+    } | {
+      type?: bash_code_execution_tool_result,
+      tool_use_id: string,
+      content?: {
+      }
+    } | {
+      type?: text_editor_code_execution_tool_result,
+      tool_use_id: string,
+      content?: {
+      }
+    } | {
+      type?: shell_call,
+      id?: string | null,
+      call_id?: string | null,
+      action?: {
+      },
+      status?: string | null
+    } | {
+      type?: shell_call_output,
+      id?: string | null,
+      call_id?: string | null,
+      output?: {
+      }[],
+      status?: string | null
+    } | {
+      type?: apply_patch_call,
+      id?: string | null,
+      call_id?: string | null,
+      operation?: {
+      },
+      status?: string | null
+    } | {
+      type?: apply_patch_call_output,
+      id?: string | null,
+      call_id?: string | null,
+      output?: string | null,
+      status?: string | null
+    }
+  )[],
+  input_variables?: string[],
+  template_format?: f-string | jinja2,
+  type?: completion
+} | {
+  messages: (
+    {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+          type?: mcp_approval_request,
+          id?: string | null,
+          name?: string,
+          arguments?: string,
+          server_label?: string
+        } | {
+          type?: mcp_approval_response,
+          approval_request_id: string,
+          approve: boolean
+        } | {
+          type?: bash_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: text_editor_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: shell_call,
+          id?: string | null,
+          call_id?: string | null,
+          action?: {
+          },
+          status?: string | null
+        } | {
+          type?: shell_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: {
+          }[],
+          status?: string | null
+        } | {
+          type?: apply_patch_call,
+          id?: string | null,
+          call_id?: string | null,
+          operation?: {
+          },
+          status?: string | null
+        } | {
+          type?: apply_patch_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: string | null,
+          status?: string | null
+        }
+      )[],
+      role?: system,
+      name?: string | null
+    } | {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+          type?: mcp_approval_request,
+          id?: string | null,
+          name?: string,
+          arguments?: string,
+          server_label?: string
+        } | {
+          type?: mcp_approval_response,
+          approval_request_id: string,
+          approve: boolean
+        } | {
+          type?: bash_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: text_editor_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: shell_call,
+          id?: string | null,
+          call_id?: string | null,
+          action?: {
+          },
+          status?: string | null
+        } | {
+          type?: shell_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: {
+          }[],
+          status?: string | null
+        } | {
+          type?: apply_patch_call,
+          id?: string | null,
+          call_id?: string | null,
+          operation?: {
+          },
+          status?: string | null
+        } | {
+          type?: apply_patch_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: string | null,
+          status?: string | null
+        }
+      )[],
+      role?: user,
+      name?: string | null
+    } | {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content?: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+          type?: mcp_approval_request,
+          id?: string | null,
+          name?: string,
+          arguments?: string,
+          server_label?: string
+        } | {
+          type?: mcp_approval_response,
+          approval_request_id: string,
+          approve: boolean
+        } | {
+          type?: bash_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: text_editor_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: shell_call,
+          id?: string | null,
+          call_id?: string | null,
+          action?: {
+          },
+          status?: string | null
+        } | {
+          type?: shell_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: {
+          }[],
+          status?: string | null
+        } | {
+          type?: apply_patch_call,
+          id?: string | null,
+          call_id?: string | null,
+          operation?: {
+          },
+          status?: string | null
+        } | {
+          type?: apply_patch_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: string | null,
+          status?: string | null
+        }
+      )[] | null,
+      role?: assistant,
+      function_call?: {
+        name: string,
+        arguments: string
+      } | null,
+      name?: string | null,
+      tool_calls?: {
+        tool_id?: string | null,
+        id: string,
+        type?: function,
+        function: {
+          name: string,
+          arguments: string
+        }
+      }[] | null
+    } | {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content?: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+          type?: mcp_approval_request,
+          id?: string | null,
+          name?: string,
+          arguments?: string,
+          server_label?: string
+        } | {
+          type?: mcp_approval_response,
+          approval_request_id: string,
+          approve: boolean
+        } | {
+          type?: bash_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: text_editor_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: shell_call,
+          id?: string | null,
+          call_id?: string | null,
+          action?: {
+          },
+          status?: string | null
+        } | {
+          type?: shell_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: {
+          }[],
+          status?: string | null
+        } | {
+          type?: apply_patch_call,
+          id?: string | null,
+          call_id?: string | null,
+          operation?: {
+          },
+          status?: string | null
+        } | {
+          type?: apply_patch_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: string | null,
+          status?: string | null
+        }
+      )[] | null,
+      role?: function,
+      name: string
+    } | {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+          type?: mcp_approval_request,
+          id?: string | null,
+          name?: string,
+          arguments?: string,
+          server_label?: string
+        } | {
+          type?: mcp_approval_response,
+          approval_request_id: string,
+          approve: boolean
+        } | {
+          type?: bash_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: text_editor_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: shell_call,
+          id?: string | null,
+          call_id?: string | null,
+          action?: {
+          },
+          status?: string | null
+        } | {
+          type?: shell_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: {
+          }[],
+          status?: string | null
+        } | {
+          type?: apply_patch_call,
+          id?: string | null,
+          call_id?: string | null,
+          operation?: {
+          },
+          status?: string | null
+        } | {
+          type?: apply_patch_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: string | null,
+          status?: string | null
+        }
+      )[],
+      role?: tool,
+      tool_call_id: string,
+      name?: string | null
+    } | {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content?: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+… 257 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  content: (
+    {
+      type?: text,
+      text: string,
+      id?: string | null,
+      annotations?: (
+        {
+          type: url_citation,
+          title: string,
+          url: string,
+          start_index: number,
+          end_index: number,
+          cited_text?: string | null,
+          encrypted_index?: string | null
+        } | {
+          type: file_citation,
+          index: number,
+          file_id: string,
+          filename: string
+        } | {
+          type: map_citation,
+          title: string,
+          url: string,
+          place_id?: string | null,
+          start_index: number,
+          end_index: number,
+          cited_text?: string | null
+        } | {
+          type: container_file_citation,
+          container_id: string,
+          start_index?: number | null,
+          end_index?: number | null,
+          filename?: string | null,
+          file_id?: string | null
+        }
+      )[] | null,
+      thought_signature?: string | null
+    } | {
+      signature?: string | null,
+      type?: thinking,
+      thinking: string,
+      id?: string | null
+    } | {
+      type?: code,
+      code: string,
+      id?: string | null,
+      container_id?: string | null
+    } | {
+      type?: image_url,
+      image_url: {
+        url: string,
+        detail?: string | null
+      },
+      image_variable?: string | null
+    } | {
+      type?: media,
+      media: {
+        title?: string,
+        type?: string | null,
+        url?: string | null,
+        format?: base64 | url | neither
+      }
+    } | {
+      type?: media_variable,
+      name: string
+    } | {
+      type?: output_media,
+      id?: string | null,
+      url: string,
+      mime_type?: string,
+      media_type?: image | video | audio,
+      provider_metadata?: {
+      } | null
+    } | {
+      type?: server_tool_use,
+      id: string,
+      name: string,
+      input?: {
+      }
+    } | {
+      type?: web_search_tool_result,
+      tool_use_id: string,
+      content?: {
+        type?: web_search_result,
+        url?: string,
+        title?: string,
+        encrypted_content?: string,
+        page_age?: string | null
+      }[]
+    } | {
+      type?: code_execution_result,
+      output: string,
+      outcome?: string
+    } | {
+      type?: mcp_list_tools,
+      id?: string | null,
+      server_label?: string,
+      tools?: {
+      }[],
+      error?: string | {
+      } | null
+    } | {
+      type?: mcp_call,
+      id?: string | null,
+      name?: string,
+      server_label?: string,
+      arguments?: string,
+      output?: string | null,
+      error?: string | {
+      } | null,
+      approval_request_id?: string | null
+    } | {
+      type?: mcp_approval_request,
+      id?: string | null,
+      name?: string,
+      arguments?: string,
+      server_label?: string
+    } | {
+      type?: mcp_approval_response,
+      approval_request_id: string,
+      approve: boolean
+    } | {
+      type?: bash_code_execution_tool_result,
+      tool_use_id: string,
+      content?: {
+      }
+    } | {
+      type?: text_editor_code_execution_tool_result,
+      tool_use_id: string,
+      content?: {
+      }
+    } | {
+      type?: shell_call,
+      id?: string | null,
+      call_id?: string | null,
+      action?: {
+      },
+      status?: string | null
+    } | {
+      type?: shell_call_output,
+      id?: string | null,
+      call_id?: string | null,
+      output?: {
+      }[],
+      status?: string | null
+    } | {
+      type?: apply_patch_call,
+      id?: string | null,
+      call_id?: string | null,
+      operation?: {
+      },
+      status?: string | null
+    } | {
+      type?: apply_patch_call_output,
+      id?: string | null,
+      call_id?: string | null,
+      output?: string | null,
+      status?: string | null
+    }
+  )[],
+  input_variables?: string[],
+  template_format?: f-string | jinja2,
+  type?: completion
+} | {
+  messages: (
+    {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+          type?: mcp_approval_request,
+          id?: string | null,
+          name?: string,
+          arguments?: string,
+          server_label?: string
+        } | {
+          type?: mcp_approval_response,
+          approval_request_id: string,
+          approve: boolean
+        } | {
+          type?: bash_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: text_editor_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: shell_call,
+          id?: string | null,
+          call_id?: string | null,
+          action?: {
+          },
+          status?: string | null
+        } | {
+          type?: shell_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: {
+          }[],
+          status?: string | null
+        } | {
+          type?: apply_patch_call,
+          id?: string | null,
+          call_id?: string | null,
+          operation?: {
+          },
+          status?: string | null
+        } | {
+          type?: apply_patch_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: string | null,
+          status?: string | null
+        }
+      )[],
+      role?: system,
+      name?: string | null
+    } | {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+          type?: mcp_approval_request,
+          id?: string | null,
+          name?: string,
+          arguments?: string,
+          server_label?: string
+        } | {
+          type?: mcp_approval_response,
+          approval_request_id: string,
+          approve: boolean
+        } | {
+          type?: bash_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: text_editor_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: shell_call,
+          id?: string | null,
+          call_id?: string | null,
+          action?: {
+          },
+          status?: string | null
+        } | {
+          type?: shell_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: {
+          }[],
+          status?: string | null
+        } | {
+          type?: apply_patch_call,
+          id?: string | null,
+          call_id?: string | null,
+          operation?: {
+          },
+          status?: string | null
+        } | {
+          type?: apply_patch_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: string | null,
+          status?: string | null
+        }
+      )[],
+      role?: user,
+      name?: string | null
+    } | {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content?: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+          type?: mcp_approval_request,
+          id?: string | null,
+          name?: string,
+          arguments?: string,
+          server_label?: string
+        } | {
+          type?: mcp_approval_response,
+          approval_request_id: string,
+          approve: boolean
+        } | {
+          type?: bash_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: text_editor_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: shell_call,
+          id?: string | null,
+          call_id?: string | null,
+          action?: {
+          },
+          status?: string | null
+        } | {
+          type?: shell_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: {
+          }[],
+          status?: string | null
+        } | {
+          type?: apply_patch_call,
+          id?: string | null,
+          call_id?: string | null,
+          operation?: {
+          },
+          status?: string | null
+        } | {
+          type?: apply_patch_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: string | null,
+          status?: string | null
+        }
+      )[] | null,
+      role?: assistant,
+      function_call?: {
+        name: string,
+        arguments: string
+      } | null,
+      name?: string | null,
+      tool_calls?: {
+        tool_id?: string | null,
+        id: string,
+        type?: function,
+        function: {
+          name: string,
+          arguments: string
+        }
+      }[] | null
+    } | {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content?: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+          type?: mcp_approval_request,
+          id?: string | null,
+          name?: string,
+          arguments?: string,
+          server_label?: string
+        } | {
+          type?: mcp_approval_response,
+          approval_request_id: string,
+          approve: boolean
+        } | {
+          type?: bash_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: text_editor_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: shell_call,
+          id?: string | null,
+          call_id?: string | null,
+          action?: {
+          },
+          status?: string | null
+        } | {
+          type?: shell_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: {
+          }[],
+          status?: string | null
+        } | {
+          type?: apply_patch_call,
+          id?: string | null,
+          call_id?: string | null,
+          operation?: {
+          },
+          status?: string | null
+        } | {
+          type?: apply_patch_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: string | null,
+          status?: string | null
+        }
+      )[] | null,
+      role?: function,
+      name: string
+    } | {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+          type?: mcp_approval_request,
+          id?: string | null,
+          name?: string,
+          arguments?: string,
+          server_label?: string
+        } | {
+          type?: mcp_approval_response,
+          approval_request_id: string,
+          approve: boolean
+        } | {
+          type?: bash_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: text_editor_code_execution_tool_result,
+          tool_use_id: string,
+          content?: {
+          }
+        } | {
+          type?: shell_call,
+          id?: string | null,
+          call_id?: string | null,
+          action?: {
+          },
+          status?: string | null
+        } | {
+          type?: shell_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: {
+          }[],
+          status?: string | null
+        } | {
+          type?: apply_patch_call,
+          id?: string | null,
+          call_id?: string | null,
+          operation?: {
+          },
+          status?: string | null
+        } | {
+          type?: apply_patch_call_output,
+          id?: string | null,
+          call_id?: string | null,
+          output?: string | null,
+          status?: string | null
+        }
+      )[],
+      role?: tool,
+      tool_call_id: string,
+      name?: string | null
+    } | {
+      input_variables?: string[],
+      template_format?: f-string | jinja2,
+      content?: (
+        {
+          type?: text,
+          text: string,
+          id?: string | null,
+          annotations?: (
+            {
+              type: url_citation,
+              title: string,
+              url: string,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null,
+              encrypted_index?: string | null
+            } | {
+              type: file_citation,
+              index: number,
+              file_id: string,
+              filename: string
+            } | {
+              type: map_citation,
+              title: string,
+              url: string,
+              place_id?: string | null,
+              start_index: number,
+              end_index: number,
+              cited_text?: string | null
+            } | {
+              type: container_file_citation,
+              container_id: string,
+              start_index?: number | null,
+              end_index?: number | null,
+              filename?: string | null,
+              file_id?: string | null
+            }
+          )[] | null,
+          thought_signature?: string | null
+        } | {
+          signature?: string | null,
+          type?: thinking,
+          thinking: string,
+          id?: string | null
+        } | {
+          type?: code,
+          code: string,
+          id?: string | null,
+          container_id?: string | null
+        } | {
+          type?: image_url,
+          image_url: {
+            url: string,
+            detail?: string | null
+          },
+          image_variable?: string | null
+        } | {
+          type?: media,
+          media: {
+            title?: string,
+            type?: string | null,
+            url?: string | null,
+            format?: base64 | url | neither
+          }
+        } | {
+          type?: media_variable,
+          name: string
+        } | {
+          type?: output_media,
+          id?: string | null,
+          url: string,
+          mime_type?: string,
+          media_type?: image | video | audio,
+          provider_metadata?: {
+          } | null
+        } | {
+          type?: server_tool_use,
+          id: string,
+          name: string,
+          input?: {
+          }
+        } | {
+          type?: web_search_tool_result,
+          tool_use_id: string,
+          content?: {
+            type?: web_search_result,
+            url?: string,
+            title?: string,
+            encrypted_content?: string,
+            page_age?: string | null
+          }[]
+        } | {
+          type?: code_execution_result,
+          output: string,
+          outcome?: string
+        } | {
+          type?: mcp_list_tools,
+          id?: string | null,
+          server_label?: string,
+          tools?: {
+          }[],
+          error?: string | {
+          } | null
+        } | {
+          type?: mcp_call,
+          id?: string | null,
+          name?: string,
+          server_label?: string,
+          arguments?: string,
+          output?: string | null,
+          error?: string | {
+          } | null,
+          approval_request_id?: string | null
+        } | {
+… 257 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="prompt_input_variables full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `prompt_version` | `object \| null` | No | — |
+| `status` | `string \| null` | No | Request status indicating success, warning, or error. |
+| `error_type` | `string \| null \| null` | No | Categorized error type if status is WARNING or ERROR. |
+| `error_message` | `string \| null \| null` | No | Detailed error message if status is WARNING or ERROR. |
+
+<AccordionGroup>
+<Accordion title="prompt_version full type">
+
+```text
+{
+  prompt_template?: {
+    content?: (
+      {
+        type?: string | null,
+        text?: string | null,
+        id?: string | null | null,
+        annotations?: (
+          {
+            type?: string | null,
+            title?: string | null,
+            url?: string | null,
+            start_index?: number | null,
+            end_index?: number | null,
+            cited_text?: string | null | null,
+            encrypted_index?: string | null | null
+          } | {
+            type?: string | null,
+            index?: number | null,
+            file_id?: string | null,
+            filename?: string | null
+          } | {
+            type?: string | null,
+            title?: string | null,
+            url?: string | null,
+            place_id?: string | null | null,
+            start_index?: number | null,
+            end_index?: number | null,
+            cited_text?: string | null | null
+          } | {
+            type?: string | null,
+            container_id?: string | null,
+            start_index?: number | null | null,
+            end_index?: number | null | null,
+            filename?: string | null | null,
+            file_id?: string | null | null
+          }
+        )[] | null | null,
+        thought_signature?: string | null | null
+      } | {
+        signature?: string | null | null,
+        type?: string | null,
+        thinking?: string | null,
+        id?: string | null | null
+      } | {
+        type?: string | null,
+        code?: string | null,
+        id?: string | null | null,
+        container_id?: string | null | null
+      } | {
+        type?: string | null,
+        image_url?: {
+          url?: string | null,
+          detail?: string | null | null
+        } | null,
+        image_variable?: string | null | null
+      } | {
+        type?: string | null,
+        media?: {
+          title?: string | null,
+          type?: string | null | null,
+          url?: string | null | null,
+          format?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        name?: string | null
+      } | {
+        type?: string | null,
+        id?: string | null | null,
+        url?: string | null,
+        mime_type?: string | null,
+        media_type?: string | null,
+        provider_metadata?: {
+        } | null | null
+      } | {
+        type?: string | null,
+        id?: string | null,
+        name?: string | null,
+        input?: {
+        } | null
+      } | {
+        type?: string | null,
+        tool_use_id?: string | null,
+        content?: {
+          type?: string | null,
+          url?: string | null,
+          title?: string | null,
+          encrypted_content?: string | null,
+          page_age?: string | null | null
+        }[] | null
+      } | {
+        type?: string | null,
+        output?: string | null,
+        outcome?: string | null
+      } | {
+        type?: string | null,
+        id?: string | null | null,
+        server_label?: string | null,
+        tools?: {
+        }[] | null,
+        error?: string | {
+        } | null | null
+      } | {
+        type?: string | null,
+        id?: string | null | null,
+        name?: string | null,
+        server_label?: string | null,
+        arguments?: string | null,
+        output?: string | null | null,
+        error?: string | {
+        } | null | null,
+        approval_request_id?: string | null | null
+      } | {
+        type?: string | null,
+        id?: string | null | null,
+        name?: string | null,
+        arguments?: string | null,
+        server_label?: string | null
+      } | {
+        type?: string | null,
+        approval_request_id?: string | null,
+        approve?: boolean | null
+      } | {
+        type?: string | null,
+        tool_use_id?: string | null,
+        content?: {
+        } | null
+      } | {
+        type?: string | null,
+        tool_use_id?: string | null,
+        content?: {
+        } | null
+      } | {
+        type?: string | null,
+        id?: string | null | null,
+        call_id?: string | null | null,
+        action?: {
+        } | null,
+        status?: string | null | null
+      } | {
+        type?: string | null,
+        id?: string | null | null,
+        call_id?: string | null | null,
+        output?: {
+        }[] | null,
+        status?: string | null | null
+      } | {
+        type?: string | null,
+        id?: string | null | null,
+        call_id?: string | null | null,
+        operation?: {
+        } | null,
+        status?: string | null | null
+      } | {
+        type?: string | null,
+        id?: string | null | null,
+        call_id?: string | null | null,
+        output?: string | null | null,
+        status?: string | null | null
+      }
+    )[] | null,
+    input_variables?: string[] | null,
+    template_format?: string | null,
+    type?: string | null
+  } | {
+    messages?: (
+      {
+        input_variables?: string[] | null,
+        template_format?: string | null,
+        content?: (
+          {
+            type?: string | null,
+            text?: string | null,
+            id?: string | null | null,
+            annotations?: (
+              {
+                type?: string | null,
+                title?: string | null,
+                url?: string | null,
+                start_index?: number | null,
+                end_index?: number | null,
+                cited_text?: string | null | null,
+                encrypted_index?: string | null | null
+              } | {
+                type?: string | null,
+                index?: number | null,
+                file_id?: string | null,
+                filename?: string | null
+              } | {
+                type?: string | null,
+                title?: string | null,
+                url?: string | null,
+                place_id?: string | null | null,
+                start_index?: number | null,
+                end_index?: number | null,
+                cited_text?: string | null | null
+              } | {
+                type?: string | null,
+                container_id?: string | null,
+                start_index?: number | null | null,
+                end_index?: number | null | null,
+                filename?: string | null | null,
+                file_id?: string | null | null
+              }
+            )[] | null | null,
+            thought_signature?: string | null | null
+          } | {
+            signature?: string | null | null,
+            type?: string | null,
+            thinking?: string | null,
+            id?: string | null | null
+          } | {
+            type?: string | null,
+            code?: string | null,
+            id?: string | null | null,
+            container_id?: string | null | null
+          } | {
+            type?: string | null,
+            image_url?: {
+              url?: string | null,
+              detail?: string | null | null
+            } | null,
+            image_variable?: string | null | null
+          } | {
+            type?: string | null,
+            media?: {
+              title?: string | null,
+              type?: string | null | null,
+              url?: string | null | null,
+              format?: string | null
+            } | null
+          } | {
+            type?: string | null,
+            name?: string | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            url?: string | null,
+            mime_type?: string | null,
+            media_type?: string | null,
+            provider_metadata?: {
+            } | null | null
+          } | {
+            type?: string | null,
+            id?: string | null,
+            name?: string | null,
+            input?: {
+            } | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+              type?: string | null,
+              url?: string | null,
+              title?: string | null,
+              encrypted_content?: string | null,
+              page_age?: string | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            output?: string | null,
+            outcome?: string | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            server_label?: string | null,
+            tools?: {
+            }[] | null,
+            error?: string | {
+            } | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            name?: string | null,
+            server_label?: string | null,
+            arguments?: string | null,
+            output?: string | null | null,
+            error?: string | {
+            } | null | null,
+            approval_request_id?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            name?: string | null,
+            arguments?: string | null,
+            server_label?: string | null
+          } | {
+            type?: string | null,
+            approval_request_id?: string | null,
+            approve?: boolean | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+            } | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+            } | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            action?: {
+            } | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            output?: {
+            }[] | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            operation?: {
+            } | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            output?: string | null | null,
+            status?: string | null | null
+          }
+        )[] | null,
+        role?: string | null,
+        name?: string | null | null
+      } | {
+        input_variables?: string[] | null,
+        template_format?: string | null,
+        content?: (
+          {
+            type?: string | null,
+            text?: string | null,
+            id?: string | null | null,
+            annotations?: (
+              {
+                type?: string | null,
+                title?: string | null,
+                url?: string | null,
+                start_index?: number | null,
+                end_index?: number | null,
+                cited_text?: string | null | null,
+                encrypted_index?: string | null | null
+              } | {
+                type?: string | null,
+                index?: number | null,
+                file_id?: string | null,
+                filename?: string | null
+              } | {
+                type?: string | null,
+                title?: string | null,
+                url?: string | null,
+                place_id?: string | null | null,
+                start_index?: number | null,
+                end_index?: number | null,
+                cited_text?: string | null | null
+              } | {
+                type?: string | null,
+                container_id?: string | null,
+                start_index?: number | null | null,
+                end_index?: number | null | null,
+                filename?: string | null | null,
+                file_id?: string | null | null
+              }
+            )[] | null | null,
+            thought_signature?: string | null | null
+          } | {
+            signature?: string | null | null,
+            type?: string | null,
+            thinking?: string | null,
+            id?: string | null | null
+          } | {
+            type?: string | null,
+            code?: string | null,
+            id?: string | null | null,
+            container_id?: string | null | null
+          } | {
+            type?: string | null,
+            image_url?: {
+              url?: string | null,
+              detail?: string | null | null
+            } | null,
+            image_variable?: string | null | null
+          } | {
+            type?: string | null,
+            media?: {
+              title?: string | null,
+              type?: string | null | null,
+              url?: string | null | null,
+              format?: string | null
+            } | null
+          } | {
+            type?: string | null,
+            name?: string | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            url?: string | null,
+            mime_type?: string | null,
+            media_type?: string | null,
+            provider_metadata?: {
+            } | null | null
+          } | {
+            type?: string | null,
+            id?: string | null,
+            name?: string | null,
+            input?: {
+            } | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+              type?: string | null,
+              url?: string | null,
+              title?: string | null,
+              encrypted_content?: string | null,
+              page_age?: string | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            output?: string | null,
+            outcome?: string | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            server_label?: string | null,
+            tools?: {
+            }[] | null,
+            error?: string | {
+            } | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            name?: string | null,
+            server_label?: string | null,
+            arguments?: string | null,
+            output?: string | null | null,
+            error?: string | {
+            } | null | null,
+            approval_request_id?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            name?: string | null,
+            arguments?: string | null,
+            server_label?: string | null
+          } | {
+            type?: string | null,
+            approval_request_id?: string | null,
+            approve?: boolean | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+            } | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+            } | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            action?: {
+            } | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            output?: {
+            }[] | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            operation?: {
+            } | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            output?: string | null | null,
+            status?: string | null | null
+          }
+        )[] | null,
+        role?: string | null,
+        name?: string | null | null
+      } | {
+        input_variables?: string[] | null,
+        template_format?: string | null,
+        content?: (
+          {
+            type?: string | null,
+            text?: string | null,
+            id?: string | null | null,
+            annotations?: (
+              {
+                type?: string | null,
+                title?: string | null,
+                url?: string | null,
+                start_index?: number | null,
+                end_index?: number | null,
+                cited_text?: string | null | null,
+                encrypted_index?: string | null | null
+              } | {
+                type?: string | null,
+                index?: number | null,
+                file_id?: string | null,
+                filename?: string | null
+              } | {
+                type?: string | null,
+                title?: string | null,
+                url?: string | null,
+                place_id?: string | null | null,
+                start_index?: number | null,
+                end_index?: number | null,
+                cited_text?: string | null | null
+              } | {
+                type?: string | null,
+                container_id?: string | null,
+                start_index?: number | null | null,
+                end_index?: number | null | null,
+                filename?: string | null | null,
+                file_id?: string | null | null
+              }
+            )[] | null | null,
+            thought_signature?: string | null | null
+          } | {
+            signature?: string | null | null,
+            type?: string | null,
+            thinking?: string | null,
+            id?: string | null | null
+          } | {
+            type?: string | null,
+            code?: string | null,
+            id?: string | null | null,
+            container_id?: string | null | null
+          } | {
+            type?: string | null,
+            image_url?: {
+              url?: string | null,
+              detail?: string | null | null
+            } | null,
+            image_variable?: string | null | null
+          } | {
+            type?: string | null,
+            media?: {
+              title?: string | null,
+              type?: string | null | null,
+              url?: string | null | null,
+              format?: string | null
+            } | null
+          } | {
+            type?: string | null,
+            name?: string | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            url?: string | null,
+            mime_type?: string | null,
+            media_type?: string | null,
+            provider_metadata?: {
+            } | null | null
+          } | {
+            type?: string | null,
+            id?: string | null,
+            name?: string | null,
+            input?: {
+            } | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+              type?: string | null,
+              url?: string | null,
+              title?: string | null,
+              encrypted_content?: string | null,
+              page_age?: string | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            output?: string | null,
+            outcome?: string | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            server_label?: string | null,
+            tools?: {
+            }[] | null,
+            error?: string | {
+            } | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            name?: string | null,
+            server_label?: string | null,
+            arguments?: string | null,
+            output?: string | null | null,
+            error?: string | {
+            } | null | null,
+            approval_request_id?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            name?: string | null,
+            arguments?: string | null,
+            server_label?: string | null
+          } | {
+            type?: string | null,
+            approval_request_id?: string | null,
+            approve?: boolean | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+            } | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+            } | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            action?: {
+            } | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            output?: {
+            }[] | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            operation?: {
+            } | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            output?: string | null | null,
+            status?: string | null | null
+          }
+        )[] | null | null,
+        role?: string | null,
+        function_call?: {
+          name?: string | null,
+          arguments?: string | null
+        } | null | null,
+        name?: string | null | null,
+        tool_calls?: {
+          tool_id?: string | null | null,
+          id?: string | null,
+          type?: string | null,
+          function?: {
+            name?: string | null,
+            arguments?: string | null
+          } | null
+        }[] | null | null
+      } | {
+        input_variables?: string[] | null,
+        template_format?: string | null,
+        content?: (
+          {
+            type?: string | null,
+            text?: string | null,
+            id?: string | null | null,
+            annotations?: (
+              {
+                type?: string | null,
+                title?: string | null,
+                url?: string | null,
+                start_index?: number | null,
+                end_index?: number | null,
+                cited_text?: string | null | null,
+                encrypted_index?: string | null | null
+              } | {
+                type?: string | null,
+                index?: number | null,
+                file_id?: string | null,
+                filename?: string | null
+              } | {
+                type?: string | null,
+                title?: string | null,
+                url?: string | null,
+                place_id?: string | null | null,
+                start_index?: number | null,
+                end_index?: number | null,
+                cited_text?: string | null | null
+              } | {
+                type?: string | null,
+                container_id?: string | null,
+                start_index?: number | null | null,
+                end_index?: number | null | null,
+                filename?: string | null | null,
+                file_id?: string | null | null
+              }
+            )[] | null | null,
+            thought_signature?: string | null | null
+          } | {
+            signature?: string | null | null,
+            type?: string | null,
+            thinking?: string | null,
+            id?: string | null | null
+          } | {
+            type?: string | null,
+            code?: string | null,
+            id?: string | null | null,
+            container_id?: string | null | null
+          } | {
+            type?: string | null,
+            image_url?: {
+              url?: string | null,
+              detail?: string | null | null
+            } | null,
+            image_variable?: string | null | null
+          } | {
+            type?: string | null,
+            media?: {
+              title?: string | null,
+              type?: string | null | null,
+              url?: string | null | null,
+              format?: string | null
+            } | null
+          } | {
+            type?: string | null,
+            name?: string | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            url?: string | null,
+            mime_type?: string | null,
+            media_type?: string | null,
+            provider_metadata?: {
+            } | null | null
+          } | {
+            type?: string | null,
+            id?: string | null,
+            name?: string | null,
+            input?: {
+            } | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+              type?: string | null,
+              url?: string | null,
+              title?: string | null,
+              encrypted_content?: string | null,
+              page_age?: string | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            output?: string | null,
+            outcome?: string | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            server_label?: string | null,
+            tools?: {
+            }[] | null,
+            error?: string | {
+            } | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            name?: string | null,
+            server_label?: string | null,
+            arguments?: string | null,
+            output?: string | null | null,
+            error?: string | {
+            } | null | null,
+            approval_request_id?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            name?: string | null,
+            arguments?: string | null,
+            server_label?: string | null
+          } | {
+            type?: string | null,
+            approval_request_id?: string | null,
+            approve?: boolean | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+            } | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+            content?: {
+            } | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            action?: {
+            } | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            output?: {
+            }[] | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            operation?: {
+            } | null,
+            status?: string | null | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            call_id?: string | null | null,
+            output?: string | null | null,
+            status?: string | null | null
+          }
+        )[] | null | null,
+        role?: string | null,
+        name?: string | null
+      } | {
+        input_variables?: string[] | null,
+        template_format?: string | null,
+        content?: (
+          {
+            type?: string | null,
+            text?: string | null,
+            id?: string | null | null,
+            annotations?: (
+              {
+                type?: string | null,
+                title?: string | null,
+                url?: string | null,
+                start_index?: number | null,
+                end_index?: number | null,
+                cited_text?: string | null | null,
+                encrypted_index?: string | null | null
+              } | {
+                type?: string | null,
+                index?: number | null,
+                file_id?: string | null,
+                filename?: string | null
+              } | {
+                type?: string | null,
+                title?: string | null,
+                url?: string | null,
+                place_id?: string | null | null,
+                start_index?: number | null,
+                end_index?: number | null,
+                cited_text?: string | null | null
+              } | {
+                type?: string | null,
+                container_id?: string | null,
+                start_index?: number | null | null,
+                end_index?: number | null | null,
+                filename?: string | null | null,
+                file_id?: string | null | null
+              }
+            )[] | null | null,
+            thought_signature?: string | null | null
+          } | {
+            signature?: string | null | null,
+            type?: string | null,
+            thinking?: string | null,
+            id?: string | null | null
+          } | {
+            type?: string | null,
+            code?: string | null,
+            id?: string | null | null,
+            container_id?: string | null | null
+          } | {
+            type?: string | null,
+            image_url?: {
+              url?: string | null,
+              detail?: string | null | null
+            } | null,
+            image_variable?: string | null | null
+          } | {
+            type?: string | null,
+            media?: {
+              title?: string | null,
+              type?: string | null | null,
+              url?: string | null | null,
+              format?: string | null
+            } | null
+          } | {
+            type?: string | null,
+            name?: string | null
+          } | {
+            type?: string | null,
+            id?: string | null | null,
+            url?: string | null,
+            mime_type?: string | null,
+            media_type?: string | null,
+            provider_metadata?: {
+            } | null | null
+          } | {
+            type?: string | null,
+            id?: string | null,
+            name?: string | null,
+            input?: {
+            } | null
+          } | {
+            type?: string | null,
+            tool_use_id?: string | null,
+… 468 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryAnalytics
+
+`requests.queryAnalytics`
+
+Define custom charts that filter, group, and aggregate request logs.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.requests.queryAnalytics({
+	filter_group: {
+		logic: 'AND',
+		filters: [{
+			field: 'request_start_time',
+			operator: 'between',
+			value: ['2025-06-01T00:00:00Z', '2025-06-08T00:00:00Z'],
+		}],
+	},
+	customCharts: [{
+		id: 'cost_by_model',
+		title: 'Cost by Model',
+		chartType: 'bar',
+		metric: 'sum',
+		metricField: 'cost',
+		groupByField: 'engine',
+		limit: 10,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_group` | `object \| null` | No | A group of filters combined with AND or OR logic. Can be nested recursively. |
+| `q` | `string \| null` | No | Free-text search query. |
+| `sort_by` | `request_start_time \| input_tokens \| output_tokens \| cost \| latency_ms \| status \| null` | No | Accepted for compatibility; does not affect aggregated output. |
+| `sort_order` | `asc \| desc \| null` | No | — |
+| `customCharts` | `object[]` | Yes | One or more chart definitions to compute. Chart ids must be unique. |
+
+<AccordionGroup>
+<Accordion title="filter_group full type">
+
+```text
+{
+  logic?: AND | OR,
+  filters: (
+    {
+      field: pl_id | prompt_id | engine | provider_type | input_text | output_text | prompt_version_number | input_tokens | output_tokens | cost | latency_ms | request_start_time | request_end_time | status | is_json | is_tool_call | is_plain_text | tags | metadata_keys | metadata | tool_names | output | output_keys | input_variables | input_variable_keys | user_intent | agent_intent,
+      operator: is | is_not | in | not_in | contains | not_contains | starts_with | ends_with | eq | neq | gt | gte | lt | lte | between | before | after | is_true | is_false | is_empty | is_not_empty | is_null | is_not_null | key_equals | key_not_equals | key_contains,
+      value?: string | number | boolean | any[] | null,
+      nested_key?: string | null
+    } | {
+      logic?: AND | OR,
+      filters: (
+        {
+          field: pl_id | prompt_id | engine | provider_type | input_text | output_text | prompt_version_number | input_tokens | output_tokens | cost | latency_ms | request_start_time | request_end_time | status | is_json | is_tool_call | is_plain_text | tags | metadata_keys | metadata | tool_names | output | output_keys | input_variables | input_variable_keys | user_intent | agent_intent,
+          operator: is | is_not | in | not_in | contains | not_contains | starts_with | ends_with | eq | neq | gt | gte | lt | lte | between | before | after | is_true | is_false | is_empty | is_not_empty | is_null | is_not_null | key_equals | key_not_equals | key_contains,
+          value?: string | number | boolean | any[] | null,
+          nested_key?: string | null
+        } | (recursive)
+      )[]
+    }
+  )[]
+} | null
+```
+</Accordion>
+
+<Accordion title="customCharts full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  chartType: bar | line | area,
+  metric?: count | sum | avg | min | max | percentile | null,
+  metricField?: input_tokens | output_tokens | cost | latency_ms | prompt_version_number | turn_count | tool_call_count | cached_tokens | thinking_tokens | null,
+  percentile?: number | null,
+  series?: {
+    key: string,
+    label: string,
+    metric: sum | avg | min | max | percentile,
+    metricField: input_tokens | output_tokens | cost | latency_ms | prompt_version_number | turn_count | tool_call_count | cached_tokens | thinking_tokens,
+    percentile?: number | null
+  }[] | null,
+  derivedInsights?: {
+    type?: ratio,
+    label: string,
+    numeratorSeriesKey: string,
+    denominatorSeriesKey: string
+  }[] | null,
+  groupByField?: engine | provider_type | prompt_id | prompt_version_number | status | error_type | tags | metadata_keys | output_keys | input_variable_keys | tool_names | null,
+  groupByMetadataKey?: string | null,
+  timeSeries?: boolean,
+  limit?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `customCharts` | `object[] \| null` | No | Results in the same order as the input `customCharts` array. |
+
+<AccordionGroup>
+<Accordion title="customCharts full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  chartType?: string | null,
+  series?: {
+    key?: string | null,
+    label?: string | null,
+    unit?: string | null
+  }[] | null,
+  data?: {
+  }[] | null,
+  derivedInsights?: {
+    type?: string | null,
+    label?: string | null,
+    numeratorSeriesKey?: string | null,
+    denominatorSeriesKey?: string | null,
+    value?: number | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`requests.search`
+
+Search logged requests using structured filters, free-text search, sorting, and pagination. This endpoint is useful for analytics, debugging, data export, and custom dashboards.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.requests.search({
+	filter_group: {
+		logic: 'AND',
+		filters: [{ field: 'cost', operator: 'gte', value: 0.1 }, { field: 'request_start_time', operator: 'after', value: '2025-03-14T00:00:00Z' }],
+	},
+	sort_by: 'cost',
+	sort_order: 'desc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_group` | `object \| null` | No | A group of filters combined with AND or OR logic. Can be nested recursively. |
+| `q` | `string \| null` | No | Free-text search query. Searches across the prompt input and LLM output text using fuzzy prefix matching. |
+| `sort_by` | `request_start_time \| input_tokens \| output_tokens \| cost \| latency_ms \| status \| null` | No | Field to sort results by. Does not affect aggregated output for `/requests/analytics`. |
+| `sort_order` | `asc \| desc \| null` | No | Sort direction. Must be provided together with sort_by. |
+| `metadata_cost_breakdown_key` | `string \| null` | No | When provided, the analytics response includes a `metadataValueBreakdown` array with cost and request counts for each value of this metadata key. Omit or pass null to get an aggregate breakdown across the top metadata keys. |
+| `page` | `number \| null` | No | Page number for pagination. Defaults to 1. |
+| `per_page` | `number \| null` | No | Number of results per page. Defaults to 10, maximum 25. |
+| `include_prompt_name` | `boolean \| null` | No | When true, includes the prompt template name in each result item. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="filter_group full type">
+
+```text
+{
+  logic?: AND | OR,
+  filters: (
+    {
+      field: pl_id | prompt_id | engine | provider_type | input_text | output_text | prompt_version_number | input_tokens | output_tokens | cost | latency_ms | request_start_time | request_end_time | status | is_json | is_tool_call | is_plain_text | tags | metadata_keys | metadata | tool_names | output | output_keys | input_variables | input_variable_keys | user_intent | agent_intent,
+      operator: is | is_not | in | not_in | contains | not_contains | starts_with | ends_with | eq | neq | gt | gte | lt | lte | between | before | after | is_true | is_false | is_empty | is_not_empty | is_null | is_not_null | key_equals | key_not_equals | key_contains,
+      value?: string | number | boolean | any[] | null,
+      nested_key?: string | null
+    } | {
+      logic?: AND | OR,
+      filters: (
+        {
+          field: pl_id | prompt_id | engine | provider_type | input_text | output_text | prompt_version_number | input_tokens | output_tokens | cost | latency_ms | request_start_time | request_end_time | status | is_json | is_tool_call | is_plain_text | tags | metadata_keys | metadata | tool_names | output | output_keys | input_variables | input_variable_keys | user_intent | agent_intent,
+          operator: is | is_not | in | not_in | contains | not_contains | starts_with | ends_with | eq | neq | gt | gte | lt | lte | between | before | after | is_true | is_false | is_empty | is_not_empty | is_null | is_not_null | key_equals | key_not_equals | key_contains,
+          value?: string | number | boolean | any[] | null,
+          nested_key?: string | null
+        } | (recursive)
+      )[]
+    }
+  )[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates the request was successful. |
+| `items` | `object[] \| null` | No | List of matching request log summaries. |
+| `page` | `number \| null` | No | Current page number. |
+| `pages` | `number \| null` | No | Total number of pages. |
+| `per_page` | `number \| null` | No | Number of results per page. |
+| `total` | `number \| null` | No | Total number of matching results. |
+| `has_next` | `boolean \| null` | No | Whether there are more pages after the current one. |
+| `has_prev` | `boolean \| null` | No | Whether there are pages before the current one. |
+| `next_num` | `number \| null \| null` | No | Next page number, or null if on the last page. |
+| `prev_num` | `number \| null \| null` | No | Previous page number, or null if on the first page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  engine?: string | null,
+  provider_type?: string | null,
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  price?: number | null,
+  request_start_time?: string | null,
+  request_end_time?: string | null,
+  latency?: number | null,
+  tags_array?: string[] | null,
+  metadata?: {
+  }[] | null,
+  scores?: {
+  }[] | null,
+  prompt_name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackGroup
+
+`requests.trackGroup`
+
+Associate an existing request log with a PromptLayer group.
+
+**Risk:** `write`
+
+```ts
+await corsair.promptlayer.api.requests.trackGroup({ request_id: 123, group_id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number` | Yes | The unique identifier for the request. |
+| `group_id` | `number` | Yes | The unique identifier for the group to be associated with the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## trackMetadata
+
+`requests.trackMetadata`
+
+Associate metadata with an existing request log. Use this for values such as session IDs, user IDs, environment names, regions, or other searchable request context.
+
+**Risk:** `write`
+
+```ts
+await corsair.promptlayer.api.requests.trackMetadata({
+	request_id: 12345,
+	metadata: { session_id: 'abc123', user_id: 'user123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | Yes | PromptLayer request ID to update. |
+| `metadata` | `object` | Yes | Metadata dictionary to associate with the request. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## trackPrompt
+
+`requests.trackPrompt`
+
+Associate a prompt template with an existing request log. Use this after logging a request when you want PromptLayer to connect that request back to a prompt template version or release label.
+
+**Risk:** `write`
+
+```ts
+await corsair.promptlayer.api.requests.trackPrompt({
+	prompt_name: 'support-response',
+	prompt_input_variables: { user_message: 'Hello' },
+	request_id: 12345,
+	version: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt_name` | `string` | Yes | Prompt template name to associate with the request. |
+| `prompt_input_variables` | `object` | No | Variables used to render the prompt. |
+| `request_id` | `number \| string` | Yes | PromptLayer request ID to update. |
+| `version` | `number \| string \| null` | No | Prompt template version to associate. |
+| `label` | `string \| null` | No | Release label to resolve to a prompt template version. |
+
+<AccordionGroup>
+<Accordion title="prompt_input_variables full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## trackScore
+
+`requests.trackScore`
+
+Associate a score from 0 to 100 with a request log.
+
+**Risk:** `write`
+
+```ts
+await corsair.promptlayer.api.requests.trackScore({ request_id: 1, score: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number` | Yes | The `request_id` from tracking a request. |
+| `score` | `number` | Yes | The score you would like to give to this request (0 - 100). |
+| `name` | `string` | No | A name for this request score. If not provided, the score will be tracked as `default`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

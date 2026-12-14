@@ -1,0 +1,253 @@
+---
+title: "Langfuse API: Dataset Items"
+sidebarTitle: "Dataset Items"
+description: "Langfuse API reference for Dataset Items: 4 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`datasetItems.create`
+
+Create a dataset item.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.datasetItems.create({ datasetName: 'Checkout Regression' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetName` | `string` | Yes | — |
+| `input` | `any \| null` | No | — |
+| `expectedOutput` | `any \| null` | No | — |
+| `metadata` | `any \| null` | No | — |
+| `sourceTraceId` | `string \| null` | No | — |
+| `sourceObservationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | Dataset items are upserted on their id. Id needs to be unique (project-level), cannot be reused across datasets, and must be at most 255 characters. |
+| `status` | `ACTIVE \| ARCHIVED \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `input` | `any \| null` | No | Input data for the dataset item |
+| `expectedOutput` | `any \| null` | No | Expected output for the dataset item |
+| `metadata` | `any \| null` | No | Metadata associated with the dataset item |
+| `sourceTraceId` | `string \| null \| null` | No | The trace ID that sourced this dataset item |
+| `sourceObservationId` | `string \| null \| null` | No | The observation ID that sourced this dataset item |
+| `datasetId` | `string \| null` | No | — |
+| `datasetName` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | When this version of the dataset item became current. Listing dataset items with a `version` at or after this timestamp returns this item version, until the item is changed again. Self-hosted deployments that set `LANGFUSE_DATASET_SERVICE_WRITE_TO_VERSIONED_IMPLEMENTATION=false` update items in place, so there it stays at the item's first write. |
+| `mediaReferences` | `object[] \| null` | No | Resolved Langfuse media references found in input, expectedOutput, and metadata. |
+
+<AccordionGroup>
+<Accordion title="mediaReferences full type">
+
+```text
+{
+  field?: string | null,
+  referenceString?: string | null,
+  jsonPath?: string | null,
+  media?: {
+    mediaId?: string | null,
+    contentType?: string | null,
+    contentLength?: number | null,
+    url?: string | null,
+    urlExpiry?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`datasetItems.delete`
+
+Delete a dataset item and all its run items.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.datasetItems.delete({ id: 'cm0n19yj80000cnr7rpgmzv9p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Success message after deletion |
+
+
+
+---
+
+## get
+
+`datasetItems.get`
+
+Get a dataset item (GET /api/public/dataset-items/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.datasetItems.get({ id: 'cm0n19yj80000cnr7rpgmzv9p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `input` | `any \| null` | No | Input data for the dataset item |
+| `expectedOutput` | `any \| null` | No | Expected output for the dataset item |
+| `metadata` | `any \| null` | No | Metadata associated with the dataset item |
+| `sourceTraceId` | `string \| null \| null` | No | The trace ID that sourced this dataset item |
+| `sourceObservationId` | `string \| null \| null` | No | The observation ID that sourced this dataset item |
+| `datasetId` | `string \| null` | No | — |
+| `datasetName` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | When this version of the dataset item became current. Listing dataset items with a `version` at or after this timestamp returns this item version, until the item is changed again. Self-hosted deployments that set `LANGFUSE_DATASET_SERVICE_WRITE_TO_VERSIONED_IMPLEMENTATION=false` update items in place, so there it stays at the item's first write. |
+| `mediaReferences` | `object[] \| null` | No | Resolved Langfuse media references found in input, expectedOutput, and metadata. |
+
+<AccordionGroup>
+<Accordion title="mediaReferences full type">
+
+```text
+{
+  field?: string | null,
+  referenceString?: string | null,
+  jsonPath?: string | null,
+  media?: {
+    mediaId?: string | null,
+    contentType?: string | null,
+    contentLength?: number | null,
+    url?: string | null,
+    urlExpiry?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`datasetItems.list`
+
+Get dataset items (GET /api/public/dataset-items).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.datasetItems.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetName` | `string \| null` | No | — |
+| `sourceTraceId` | `string \| null` | No | — |
+| `sourceObservationId` | `string \| null` | No | — |
+| `version` | `string \| null` | No | ISO 8601 timestamp (RFC 3339, Section 5.6) in UTC (e.g., "2026-01-21T14:35:42Z"). If provided, returns state of dataset at this timestamp. If not provided, returns the latest version. Requires datasetName to be specified. |
+| `page` | `number \| null` | No | page number, starts at 1 |
+| `limit` | `number \| null` | No | limit of items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  input?: any | null,
+  expectedOutput?: any | null,
+  metadata?: any | null,
+  sourceTraceId?: string | null | null,
+  sourceObservationId?: string | null | null,
+  datasetId?: string | null,
+  datasetName?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  version?: string | null | null,
+  mediaReferences?: {
+    field?: string | null,
+    referenceString?: string | null,
+    jsonPath?: string | null,
+    media?: {
+      mediaId?: string | null,
+      contentType?: string | null,
+      contentLength?: number | null,
+      url?: string | null,
+      urlExpiry?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

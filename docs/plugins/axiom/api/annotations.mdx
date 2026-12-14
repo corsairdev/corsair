@@ -1,0 +1,221 @@
+---
+title: "Axiom API: Annotations"
+sidebarTitle: "Annotations"
+description: "Axiom API reference for Annotations: 5 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`annotations.create`
+
+Creates an annotation on one or more existing datasets.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.annotations.create({
+	datasets: ['http-logs'],
+	type: 'deploy',
+	title: 'Production deployment',
+	description: 'Deploy of release 2.4.0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasets` | `string[]` | Yes | array&lt;string&gt; of dataset names for which the annotation appears on charts |
+| `description` | `string` | No | Explanation of the event the annotation marks on the charts |
+| `endTime` | `string` | No | End time of the annotation |
+| `time` | `string` | No | Time the annotation marks on the charts. If you don't include this field, Axiom assigns the time of the API request to the annotation. |
+| `title` | `string` | No | Summary of the annotation that appears on the charts |
+| `type` | `string` | Yes | Type of the event marked by the annotation. Use only alphanumeric characters or hyphens. For example, "production-deployment". |
+| `url` | `string` | No | URL relevant for the event marked by the annotation. For example, link to GitHub pull request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasets` | `string[] \| null` | No | array&lt;string&gt; of dataset names for which the annotation appears on charts |
+| `description` | `string \| null` | No | Explanation of the event the annotation marks on the charts |
+| `endTime` | `string \| null \| null` | No | End time of the annotation |
+| `id` | `string \| null` | No | — |
+| `time` | `string \| null` | No | Time the annotation marks on the charts. If you don't include this field, Axiom assigns the time of the API request to the annotation. |
+| `title` | `string \| null` | No | Summary of the annotation that appears on the charts |
+| `type` | `string \| null` | No | Type of the event marked by the annotation. Use only alphanumeric characters or hyphens. For example, "production-deployment". |
+| `url` | `string \| null` | No | URL relevant for the event marked by the annotation. For example, link to GitHub pull request. |
+
+
+
+---
+
+## delete
+
+`annotations.delete`
+
+Deletes an annotation by its ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.annotations.delete({ id: 'ann_01JDQ8Y6E3V9KX2M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique ID of the annotation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Axiom accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`annotations.get`
+
+Retrieves an annotation by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.annotations.get({ id: 'ann_01JDQ8Y6E3V9KX2M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique ID of the annotation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasets` | `string[] \| null` | No | array&lt;string&gt; of dataset names for which the annotation appears on charts |
+| `description` | `string \| null` | No | Explanation of the event the annotation marks on the charts |
+| `endTime` | `string \| null \| null` | No | End time of the annotation |
+| `id` | `string \| null` | No | — |
+| `time` | `string \| null` | No | Time the annotation marks on the charts. If you don't include this field, Axiom assigns the time of the API request to the annotation. |
+| `title` | `string \| null` | No | Summary of the annotation that appears on the charts |
+| `type` | `string \| null` | No | Type of the event marked by the annotation. Use only alphanumeric characters or hyphens. For example, "production-deployment". |
+| `url` | `string \| null` | No | URL relevant for the event marked by the annotation. For example, link to GitHub pull request. |
+
+
+
+---
+
+## list
+
+`annotations.list`
+
+Lists annotations in the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.annotations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasets` | `string[]` | No | Optional: Filter for dataset names. |
+| `types` | `string[]` | No | Optional: Filter for annotation types. Omit or leave empty to include all types. |
+| `start` | `string` | No | Optional: Filter for events after this date. Use RFC3339 time format. |
+| `end` | `string` | No | Optional: Filter for events before this date. Use RFC3339 time format. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  datasets?: string[] | null,
+  description?: string | null,
+  endTime?: string | null | null,
+  id?: string | null,
+  time?: string | null,
+  title?: string | null,
+  type?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`annotations.update`
+
+Updates an annotation.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.annotations.update({
+	id: 'ann_01JDQ8Y6E3V9KX2M',
+	datasets: ['http-logs'],
+	type: 'deploy',
+	title: 'Production deployment',
+	description: 'Deploy of release 2.4.1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique ID of the annotation |
+| `datasets` | `string[]` | No | array&lt;string&gt; of dataset names for which the annotation appears on charts |
+| `description` | `string` | No | Explanation of the event the annotation marks on the charts |
+| `endTime` | `string` | No | End time of the annotation |
+| `time` | `string` | No | Time the annotation marks on the charts. If you don't include this field, Axiom assigns the time of the API request to the annotation. |
+| `title` | `string` | No | Summary of the annotation that appears on the charts |
+| `type` | `string` | No | Type of the event marked by the annotation. Use only alphanumeric characters or hyphens. For example, "production-deployment". |
+| `url` | `string` | No | URL relevant for the event marked by the annotation. For example, link to GitHub pull request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasets` | `string[] \| null` | No | array&lt;string&gt; of dataset names for which the annotation appears on charts |
+| `description` | `string \| null` | No | Explanation of the event the annotation marks on the charts |
+| `endTime` | `string \| null \| null` | No | End time of the annotation |
+| `id` | `string \| null` | No | — |
+| `time` | `string \| null` | No | Time the annotation marks on the charts. If you don't include this field, Axiom assigns the time of the API request to the annotation. |
+| `title` | `string \| null` | No | Summary of the annotation that appears on the charts |
+| `type` | `string \| null` | No | Type of the event marked by the annotation. Use only alphanumeric characters or hyphens. For example, "production-deployment". |
+| `url` | `string \| null` | No | URL relevant for the event marked by the annotation. For example, link to GitHub pull request. |
+
+
+
+---
+

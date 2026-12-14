@@ -1,0 +1,503 @@
+---
+title: "Eden AI API: Usage"
+sidebarTitle: "Usage"
+description: "Eden AI API reference for Usage: 9 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportRequests
+
+`usage.exportRequests`
+
+Returns the request list as a CSV file, newest first, with one column per tag key. The file holds at most 100,000 rows. Eden AI marks a cut file with the `X-EdenAI-Export-Truncated` header, which this plugin doesn't return (it returns the file's bytes and type only), so a file of 100,000 rows may be cut: export shorter `begin`/`end` windows to get the rest. Filter with `feature`, `subfeature`, `provider`, `api_key` (key ids; `0` for the members' personal keys), `user` (member ids), `team` (team ids: its members' calls and its keys'), `outcome`, `streaming`, and `search`. Eden AI's tag filters (`tag.<key>=value`, `exclude_tag.<key>`) use query names this plugin can't send: filter by tag in the Eden AI dashboard. A text filter takes several values separated by commas, except `session_id` and `trace_id`, which each take one exact id: the session the request declared, and the trace id of its `traceparent` header. `outcome` takes one value and `streaming` a boolean. `begin`/`end` are ISO timestamps; the window defaults to the last 7 days and may not exceed 366 days. Limited to 20 exports an hour per key. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.usage.exportRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `string` | No | — |
+| `api_version` | `string` | No | — |
+| `begin` | `string` | No | — |
+| `call_type` | `string` | No | — |
+| `end` | `string` | No | — |
+| `error_kind` | `string` | No | — |
+| `exclude_api_key` | `string` | No | — |
+| `exclude_api_version` | `string` | No | — |
+| `exclude_call_type` | `string` | No | — |
+| `exclude_error_kind` | `string` | No | — |
+| `exclude_feature` | `string` | No | — |
+| `exclude_provider` | `string` | No | — |
+| `exclude_status_code` | `string` | No | — |
+| `exclude_subfeature` | `string` | No | — |
+| `exclude_team` | `string` | No | — |
+| `exclude_user` | `string` | No | — |
+| `feature` | `string` | No | — |
+| `outcome` | `any \| success \| error \| provider_fault \| caller_fault \| rate_limit` | No | * `any` - any * `success` - success * `error` - error * `provider_fault` - provider_fault * `caller_fault` - caller_fault * `rate_limit` - rate_limit |
+| `provider` | `string` | No | — |
+| `search` | `string` | No | — |
+| `session_id` | `string` | No | Only the requests of this session, by the exact id the caller declared. |
+| `status_code` | `string` | No | — |
+| `streaming` | `boolean \| null` | No | — |
+| `subfeature` | `string` | No | — |
+| `team` | `string` | No | — |
+| `trace_id` | `string` | No | Only the requests of this trace: the 32 hexadecimal characters of the trace id the caller sent in its `traceparent` header. |
+| `user` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`usage.get`
+
+Returns the organization's aggregated consumption over a date window, as a time series per API key at the requested granularity. Narrow it by feature, provider, member or API key, or get one total per member with `group_by=user`. Without `begin`/`end` the last 7 days are returned. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.usage.get({ step: 1, begin: '2026-11-01', end: '2026-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `begin` | `string` | No | First day of the window (inclusive). Provide both `begin` and `end`, or neither to get the last 7 days. Usage before 2026-09-03 is not available here; contact support. |
+| `end` | `string` | No | Day after the last day of the window (exclusive). The window may not exceed 366 days. |
+| `feature` | `string` | No | Only count this feature. |
+| `group_by` | `user` | No | Break the totals down per member. * `user` - user |
+| `key_id` | `string` | No | Only count usage of this API key (404 if not in the organization). |
+| `phase` | `string` | No | Only count this phase. |
+| `provider` | `string` | No | Only count this provider. |
+| `step` | `number` | Yes | Granularity of the time series: 1 = day, 2 = week, 3 = month, 4 = year. |
+| `subfeature` | `string` | No | Only count this subfeature. |
+| `token` | `string` | No | Only count usage of the API keys with this name. Use `base_token` for usage not attributed to any key. Ignored when `key_id` is given. |
+| `user` | `string` | No | Only count usage of this member (404 if not in the organization). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  token?: string | null,
+  data?: Record<string, Record<string, {
+    total_cost?: number | null,
+    details?: number | null,
+    cost_per_provider?: Record<string, number> | null
+  }>> | null
+}[] | {
+  user?: string | null,
+  total_cost?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFacets
+
+`usage.getFacets`
+
+Returns the values each filter can take over a date window (features, providers, members, API keys, tag keys), named. With `tag_key`, only that tag's values. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.usage.getFacets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `begin` | `string` | No | — |
+| `billing` | `all \| eden \| own_keys` | No | * `all` - all * `eden` - eden * `own_keys` - own_keys |
+| `end` | `string` | No | — |
+| `tag_key` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getLlm
+
+`usage.getLlm`
+
+Returns the organization's LLM measures over a window and per hour or day: cache hit rate, first-token and provider latency percentiles, fallback and error rates, and the token mix. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.usage.getLlm({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `string` | No | — |
+| `begin` | `string` | No | — |
+| `billing` | `all \| eden \| own_keys` | No | * `all` - all * `eden` - eden * `own_keys` - own_keys |
+| `end` | `string` | No | — |
+| `exclude_api_key` | `string` | No | — |
+| `exclude_model` | `string` | No | — |
+| `exclude_provider` | `string` | No | — |
+| `exclude_subfeature` | `string` | No | — |
+| `exclude_team` | `string` | No | — |
+| `exclude_user` | `string` | No | — |
+| `interval` | `hour \| day` | No | * `hour` - hour * `day` - day |
+| `model` | `string` | No | — |
+| `provider` | `string` | No | — |
+| `subfeature` | `string` | No | — |
+| `team` | `string` | No | — |
+| `user` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getLlmModels
+
+`usage.getLlmModels`
+
+Returns the same LLM measures per provider and model, ranked by `sort`, the rest folded into `others`. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.usage.getLlmModels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `string` | No | — |
+| `begin` | `string` | No | — |
+| `billing` | `all \| eden \| own_keys` | No | * `all` - all * `eden` - eden * `own_keys` - own_keys |
+| `end` | `string` | No | — |
+| `exclude_api_key` | `string` | No | — |
+| `exclude_model` | `string` | No | — |
+| `exclude_provider` | `string` | No | — |
+| `exclude_subfeature` | `string` | No | — |
+| `exclude_team` | `string` | No | — |
+| `exclude_user` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `model` | `string` | No | — |
+| `order` | `desc \| asc` | No | * `desc` - desc * `asc` - asc |
+| `provider` | `string` | No | — |
+| `sort` | `attempts \| cost \| cache_hit_rate \| error_rate \| ttft_p50_ns \| latency_p95_ns` | No | * `attempts` - attempts * `cost` - cost * `cache_hit_rate` - cache_hit_rate * `error_rate` - error_rate * `ttft_p50_ns` - ttft_p50_ns * `latency_p95_ns` - latency_p95_ns |
+| `subfeature` | `string` | No | — |
+| `team` | `string` | No | — |
+| `user` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getRequest
+
+`usage.getRequest`
+
+Returns one request of the organization. Pass the `created_at` the list returned to make the lookup faster. A request of another organization returns 404. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.usage.getRequest({ request_id: '3c9e2b71-5d4a-4f6e-8b1c-7a2d9e0f4b56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | No | — |
+| `request_id` | `string` | Yes | The request's id, as the request list returns it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `org_id` | `number \| null` | No | The organization billed for the request. |
+| `user_id` | `string \| null \| null` | No | — |
+| `user_email` | `string \| null \| null` | No | — |
+| `user_former` | `boolean \| null` | No | Whether the member has left the organization since. |
+| `custom_token_id` | `number \| null` | No | The API key's id, or 0 for a member's personal key. |
+| `custom_token_name` | `string \| null \| null` | No | — |
+| `custom_token_masked` | `string \| null \| null` | No | The API key's masked value; null for a personal key. |
+| `custom_token_revoked` | `boolean \| null \| null` | No | — |
+| `custom_token_expired` | `boolean \| null \| null` | No | — |
+| `custom_token_team` | `string \| null \| null` | No | A team key's team; null for a member's key. |
+| `call_type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | The path the request was sent to. |
+| `method` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | — |
+| `feature` | `string \| null` | No | — |
+| `subfeature` | `string \| null` | No | — |
+| `job_id` | `string \| null \| null` | No | The job of an asynchronous request. |
+| `status_code` | `number \| null \| null` | No | — |
+| `error_kind` | `string \| null` | No | `none` when the request succeeded. |
+| `error_message` | `string \| null` | No | — |
+| `providers` | `string[] \| null` | No | — |
+| `attempt_count` | `number \| null` | No | — |
+| `is_streaming` | `boolean \| null` | No | — |
+| `is_cached` | `boolean \| null` | No | — |
+| `requested_model` | `string \| null` | No | — |
+| `routing_strategy` | `string \| null` | No | — |
+| `routing_mode` | `string \| null` | No | — |
+| `cost` | `number \| null` | No | What Eden AI charged for the request. |
+| `latency_ns` | `number \| null \| null` | No | — |
+| `routing_policy` | `string \| null` | No | The routing policy the request ran through; empty for none. |
+| `routing_policy_version` | `number \| null` | No | That policy's version when the request ran; 0 for none. |
+| `routing_policy_scope` | `string \| null` | No | Whose policy it is: `user` or `organization`; empty for none. |
+| `coding_agent` | `string \| null` | No | The coding agent the request came from, such as `claude-code` or `codex`, detected on a best-effort basis from the request's headers. Values may be added or refined over time; empty when none was recognised. |
+| `session_id` | `string \| null` | No | The session the request declared (`session_id` or `x-session-id`, or a coding agent's own session header); empty when it declared none. |
+| `trace_id` | `string \| null` | No | The trace id the caller sent in its `traceparent` header, 32 lowercase hexadecimal characters; empty when it sent none. |
+| `end_user` | `string \| null` | No | The end user the request named (`user`, or Anthropic's `metadata.user_id`), as sent; empty when it named none. |
+| `user_agent` | `string \| null` | No | The `User-Agent` header the client sent, up to 256 characters; empty when it sent none. |
+| `tags` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## getRequestVolume
+
+`usage.getRequestVolume`
+
+Returns how many requests the organization made per hour or per day (`interval`), with the request list's filters. Filter with `feature`, `subfeature`, `provider`, `api_key` (key ids; `0` for the members' personal keys), `user` (member ids), `team` (team ids: its members' calls and its keys'), `outcome`, `streaming`, and `search`. Eden AI's tag filters (`tag.<key>=value`, `exclude_tag.<key>`) use query names this plugin can't send: filter by tag in the Eden AI dashboard. A text filter takes several values separated by commas, except `session_id` and `trace_id`, which each take one exact id: the session the request declared, and the trace id of its `traceparent` header. `outcome` takes one value and `streaming` a boolean. `begin`/`end` are ISO timestamps; the window defaults to the last 7 days and may not exceed 366 days. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.usage.getRequestVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `string` | No | — |
+| `api_version` | `string` | No | — |
+| `begin` | `string` | No | — |
+| `call_type` | `string` | No | — |
+| `end` | `string` | No | — |
+| `error_kind` | `string` | No | — |
+| `exclude_api_key` | `string` | No | — |
+| `exclude_api_version` | `string` | No | — |
+| `exclude_call_type` | `string` | No | — |
+| `exclude_error_kind` | `string` | No | — |
+| `exclude_feature` | `string` | No | — |
+| `exclude_provider` | `string` | No | — |
+| `exclude_status_code` | `string` | No | — |
+| `exclude_subfeature` | `string` | No | — |
+| `exclude_team` | `string` | No | — |
+| `exclude_user` | `string` | No | — |
+| `feature` | `string` | No | — |
+| `interval` | `hour \| day` | No | * `hour` - hour * `day` - day |
+| `outcome` | `any \| success \| error \| provider_fault \| caller_fault \| rate_limit` | No | * `any` - any * `success` - success * `error` - error * `provider_fault` - provider_fault * `caller_fault` - caller_fault * `rate_limit` - rate_limit |
+| `provider` | `string` | No | — |
+| `search` | `string` | No | — |
+| `session_id` | `string` | No | Only the requests of this session, by the exact id the caller declared. |
+| `status_code` | `string` | No | — |
+| `streaming` | `boolean \| null` | No | — |
+| `subfeature` | `string` | No | — |
+| `team` | `string` | No | — |
+| `trace_id` | `string` | No | Only the requests of this trace: the 32 hexadecimal characters of the trace id the caller sent in its `traceparent` header. |
+| `user` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## listRequestAttempts
+
+`usage.listRequestAttempts`
+
+Returns each provider call a request made, in order, including the fallbacks: the provider and model, the outcome, the latency, and the tokens for an LLM call. A request of another organization returns 404. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.usage.listRequestAttempts({ request_id: '3c9e2b71-5d4a-4f6e-8b1c-7a2d9e0f4b56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | No | — |
+| `request_id` | `string` | Yes | The request's id, as the request list returns it. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## listRequests
+
+`usage.listRequests`
+
+Returns the organization's requests one by one, newest first by default: when, which member and API key, the feature, the providers tried, the outcome and what it cost. Filter with `feature`, `subfeature`, `provider`, `api_key` (key ids; `0` for the members' personal keys), `user` (member ids), `team` (team ids: its members' calls and its keys'), `outcome`, `streaming`, and `search`. Eden AI's tag filters (`tag.<key>=value`, `exclude_tag.<key>`) use query names this plugin can't send: filter by tag in the Eden AI dashboard. A text filter takes several values separated by commas, except `session_id` and `trace_id`, which each take one exact id: the session the request declared, and the trace id of its `traceparent` header. `outcome` takes one value and `streaming` a boolean. `begin`/`end` are ISO timestamps; the window defaults to the last 7 days and may not exceed 366 days. Page with `limit` (up to 200) and `offset` (up to 10,000; past it, narrow `begin`/`end`). Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.usage.listRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `string` | No | — |
+| `api_version` | `string` | No | — |
+| `begin` | `string` | No | — |
+| `call_type` | `string` | No | — |
+| `end` | `string` | No | — |
+| `error_kind` | `string` | No | — |
+| `exclude_api_key` | `string` | No | — |
+| `exclude_api_version` | `string` | No | — |
+| `exclude_call_type` | `string` | No | — |
+| `exclude_error_kind` | `string` | No | — |
+| `exclude_feature` | `string` | No | — |
+| `exclude_provider` | `string` | No | — |
+| `exclude_status_code` | `string` | No | — |
+| `exclude_subfeature` | `string` | No | — |
+| `exclude_team` | `string` | No | — |
+| `exclude_user` | `string` | No | — |
+| `feature` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order` | `newest \| oldest` | No | * `newest` - newest * `oldest` - oldest |
+| `outcome` | `any \| success \| error \| provider_fault \| caller_fault \| rate_limit` | No | * `any` - any * `success` - success * `error` - error * `provider_fault` - provider_fault * `caller_fault` - caller_fault * `rate_limit` - rate_limit |
+| `provider` | `string` | No | — |
+| `search` | `string` | No | — |
+| `session_id` | `string` | No | Only the requests of this session, by the exact id the caller declared. |
+| `status_code` | `string` | No | — |
+| `streaming` | `boolean \| null` | No | — |
+| `subfeature` | `string` | No | — |
+| `team` | `string` | No | — |
+| `trace_id` | `string` | No | Only the requests of this trace: the 32 hexadecimal characters of the trace id the caller sent in its `traceparent` header. |
+| `user` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  request_id?: string | null,
+  created_at?: string | null,
+  org_id?: number | null,
+  user_id?: string | null | null,
+  user_email?: string | null | null,
+  user_former?: boolean | null,
+  custom_token_id?: number | null,
+  custom_token_name?: string | null | null,
+  custom_token_masked?: string | null | null,
+  custom_token_revoked?: boolean | null | null,
+  custom_token_expired?: boolean | null | null,
+  custom_token_team?: string | null | null,
+  call_type?: string | null,
+  url?: string | null,
+  method?: string | null,
+  api_version?: string | null,
+  feature?: string | null,
+  subfeature?: string | null,
+  job_id?: string | null | null,
+  status_code?: number | null | null,
+  error_kind?: string | null,
+  error_message?: string | null,
+  providers?: string[] | null,
+  attempt_count?: number | null,
+  is_streaming?: boolean | null,
+  is_cached?: boolean | null,
+  requested_model?: string | null,
+  routing_strategy?: string | null,
+  routing_mode?: string | null,
+  cost?: number | null,
+  latency_ns?: number | null | null,
+  routing_policy?: string | null,
+  routing_policy_version?: number | null,
+  routing_policy_scope?: string | null,
+  coding_agent?: string | null,
+  session_id?: string | null,
+  trace_id?: string | null,
+  end_user?: string | null,
+  user_agent?: string | null,
+  tags?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,565 @@
+---
+title: "Postman API: Environments"
+sidebarTitle: "Environments"
+description: "Postman API reference for Environments: 9 `postman.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Postman API reference](/plugins/postman/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environments.create`
+
+Create an environment
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.environments.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | Yes | — |
+| `environment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  name: string,
+  values?: (
+    {
+      enabled?: boolean,
+      key?: string,
+      value?: string,
+      type?: secret | default,
+      description?: string
+    } | {
+      enabled?: boolean,
+      key?: string,
+      value?: string,
+      type?: secret | default,
+      secret?: boolean,
+      source?: {
+        postman?: Record<string, any>,
+        provider?: postman
+      },
+      description?: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fork
+
+`environments.fork`
+
+Create a fork
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.environments.fork({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `workspaceId` | `string` | Yes | — |
+| `forkName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  uid?: string,
+  name?: string,
+  forkName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Get an environment
+
+**Risk:** `read`
+
+```ts
+await corsair.postman.api.environments.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  owner?: string,
+  createdAt?: string,
+  updatedAt?: string,
+  values?: (
+    {
+      enabled?: boolean,
+      key?: string,
+      value?: string,
+      type?: secret | default,
+      description?: string
+    } | {
+      enabled?: boolean,
+      key?: string,
+      value?: string,
+      type?: secret | default,
+      secret?: boolean,
+      source?: Record<string, any>,
+      description?: string
+    }
+  )[],
+  isPublic?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForks
+
+`environments.getForks`
+
+Get an environment's forks
+
+**Risk:** `read`
+
+```ts
+await corsair.postman.api.environments.getForks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `direction` | `asc \| desc` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `createdAt` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  forkId?: string,
+  forkName?: string,
+  createdAt?: string,
+  createdBy?: string,
+  updatedAt?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number,
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+Get all environments
+
+**Risk:** `read`
+
+```ts
+await corsair.postman.api.environments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  createdAt?: string,
+  updatedAt?: string,
+  owner?: string,
+  uid?: string,
+  isPublic?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mergeFork
+
+`environments.mergeFork`
+
+Merge a fork
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.environments.mergeFork({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `deleteSource` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`environments.remove`
+
+Delete an environment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.postman.api.environments.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string,
+  uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`environments.replace`
+
+Replace an environment's data
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.environments.replace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `environment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  name?: string,
+  values?: (
+    {
+      enabled?: boolean,
+      key?: string,
+      value?: string,
+      type?: secret | default,
+      description?: string
+    } | {
+      enabled?: boolean,
+      key?: string,
+      value?: string,
+      type?: secret | default,
+      secret?: boolean,
+      source?: {
+        postman?: Record<string, any>,
+        provider?: postman
+      },
+      description?: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Update an environment
+
+**Risk:** `write`
+
+```ts
+await corsair.postman.api.environments.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | — |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: string,
+  path: string,
+  value: {
+    enabled?: boolean,
+    key?: string,
+    value?: string,
+    type?: secret | default,
+    description?: string
+  } | {
+    enabled?: boolean,
+    key?: string,
+    value?: string,
+    type?: secret | default,
+    secret?: boolean,
+    source?: {
+      postman?: Record<string, any>,
+      provider?: postman
+    },
+    description?: string
+  }
+}[] | {
+  op: string,
+  path: string,
+  value: string
+}[] | {
+  op: string,
+  path: string,
+  value: string
+}[] | {
+  op: string,
+  path: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  owner?: string,
+  createdAt?: string,
+  updatedAt?: string,
+  values?: (
+    {
+      enabled?: boolean,
+      key?: string,
+      value?: string,
+      type?: secret | default,
+      description?: string
+    } | {
+      enabled?: boolean,
+      key?: string,
+      value?: string,
+      type?: secret | default,
+      secret?: boolean,
+      source?: Record<string, any>,
+      description?: string
+    }
+  )[],
+  uid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,744 @@
+---
+title: "Smartsheet API: Users"
+sidebarTitle: "Users"
+description: "Smartsheet API reference for Users: 13 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`users.add`
+
+Add user. Adds a user to the organization account. &gt; **Who can use this operation?** &gt; &gt; **Permissions:** System Admin If successful, and user auto provisioning (UAP) is on, and user matches the auto provisioning rules, user is added to the org.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.users.add({
+	email: 'john.doe@smartsheet.com',
+	admin: false,
+	licensedSheetCreator: true,
+	firstName: 'John',
+	lastName: 'Doe',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendEmail` | `boolean` | No | Either true or false to indicate whether to notify the user by email. Default is false. If true, limit is 1000 emails. |
+| `admin` | `boolean` | No | Indicates whether the user is a system admin (can manage user accounts and organization account). |
+| `email` | `string` | No | User's primary email address. |
+| `firstName` | `string` | No | User's first name. |
+| `groupAdmin` | `boolean` | No | Indicates whether the user is a group admin (can create and edit groups). |
+| `lastName` | `string` | No | User's last name. |
+| `licensedSheetCreator` | `boolean` | No | Indicates whether the user is a licensed user (can create and own sheets). **Note:** On user model plans, the [`POST /users`](/api/smartsheet/openapi/users/add-user) operation sets `licensedSheetCreator` to `true`, regardless of the value provided in the request body. |
+| `profileImage` | `object` | No | — |
+| `resourceViewer` | `boolean` | No | Indicates whether the user is a resource viewer (can access resource views). |
+| `status` | `ACTIVE \| DECLINED \| PENDING \| DEACTIVATED` | No | User status, set to one of the listed enum values. |
+
+<AccordionGroup>
+<Accordion title="profileImage full type">
+
+```text
+{
+  imageId?: string,
+  height?: number,
+  width?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | User object. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  planId?: number | null,
+  admin?: boolean | null,
+  customWelcomeScreenViewed?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  groupAdmin?: boolean | null,
+  isInternal?: boolean | null,
+  lastLogin?: string | null,
+  lastName?: string | null,
+  licensedSheetCreator?: boolean | null,
+  name?: string | null,
+  profileImage?: {
+    imageId?: string | null,
+    height?: number | null,
+    width?: number | null
+  } | null,
+  provisionalExpirationDate?: string | null | null,
+  resourceViewer?: boolean | null,
+  seatType?: string | null,
+  seatTypeLastChangedAt?: string | null,
+  sheetCount?: number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`users.deactivate`
+
+Deactivate user. Deactivates the user associated with the current Smartsheet plan, blocking the user from using Smartsheet in any way. Deactivating a user does not affect their existing permissions on owned or shared items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.users.deactivate({ userId: 94094820842 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## downgrade
+
+`users.downgrade`
+
+Downgrade user. Downgrades the user associated with the specified Smartsheet plan. Downgrading a user does not affect their existing permissions on owned or shared items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.users.downgrade({ userId: 94094820842, planId: 1888207043356548, seatType: 'GUEST' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+| `planId` | `number \| string` | Yes | Plan ID. You can access your plan ID in the Admin Center UI by clicking on your profile icon in the top-right corner. See the &lt;a href="https://help.smartsheet.com/articles/2481889-admin-center-overview" target="_blank" rel="noopener noreferrer"&gt;Admin Center Overview&lt;/a&gt; for details. |
+| `seatType` | `GUEST \| CONTRIBUTOR` | Yes | User's seat type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get user. Gets the user specified in the URL. For **System Admins**, the following UserProfile attributes are included in the response): * `admin` * `customWelcomeScreenViewed` (only returned when an Enterprise user has viewed the Custom Welcome Screen) * `groupAdmin` * `lastLogin` (only returned if the user has logged in) * `licensedSheetCreator` * `resourceViewer` * `sheetCount` (**Sunset**) - The `sheetCount` attribute now holds the value `-1` and is included only if the retrieved user's `status` is `ACTIVE`.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.users.get({ userId: 94094820842 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Current user's ID. |
+| `account` | `object \| null` | No | — |
+| `admin` | `boolean \| null` | No | Indicates whether the user is a system admin (can manage user accounts and organization account). |
+| `alternateEmails` | `object[] \| null` | No | The user's additional email addresses. |
+| `company` | `string \| null` | No | User's company. |
+| `customWelcomeScreenViewed` | `string \| null` | No | Timestamp of viewing an Enterprise Custom Welcome Screen by the current user. |
+| `department` | `string \| null` | No | User's department. |
+| `email` | `string \| null` | No | Current user's primary email address. |
+| `firstName` | `string \| null` | No | Current user's first name. |
+| `groupAdmin` | `boolean \| null` | No | Indicates whether the user is a group admin (can create and edit groups). |
+| `jiraAdmin` | `boolean \| null` | No | Indicates whether the user is a JIRA admin. |
+| `lastLogin` | `string \| null` | No | Last login time of the current user. |
+| `lastName` | `string \| null` | No | Current user's last name. |
+| `licensedSheetCreator` | `boolean \| null` | No | Indicates whether the user is a licensed user (can create and own sheets). |
+| `locale` | `string \| null` | No | Current user's locale (see [ServerInfo](/api/smartsheet/openapi/serverinfo/serverinfo)). |
+| `mobilePhone` | `string \| null` | No | User's mobile phone number. |
+| `profileImage` | `object \| null` | No | — |
+| `resourceViewer` | `boolean \| null` | No | Indicates whether the user is a resource viewer (can access resource views). |
+| `role` | `string \| null` | No | User's role. |
+| `salesforceAdmin` | `boolean \| null` | No | Indicates whether the user is a Salesforce admin. |
+| `salesforceUser` | `boolean \| null` | No | Indicates whether the user is a registered Salesforce user. |
+| `sheetCount` | `number \| null` | No | **SUNSET** - The `sheetCount` attribute now holds the value `-1` and is included only if the retrieved user's `status` is `ACTIVE`. |
+| `timeZone` | `string \| null` | No | Current user's time zone ID. |
+| `title` | `string \| null` | No | User's title. |
+| `workPhone` | `string \| null` | No | User's work phone number. |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alternateEmails full type">
+
+```text
+{
+  id?: number | null,
+  confirmed?: boolean | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="profileImage full type">
+
+```text
+{
+  imageId?: string | null,
+  height?: number | null,
+  width?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMe
+
+`users.getMe`
+
+Get current user. Gets the current user. For **System Admins**, the following UserProfile attributes are included in the response: * `customWelcomeScreenViewed` (only included when an Enterprise user has viewed the Custom Welcome Screen) * `lastLogin` (only included if the user has logged in) * `sheetCount` (**Sunset**) - The `sheetCount` attribute now holds the value `-1` and is included only if the retrieved user's `status` is `ACTIVE`.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.users.getMe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `groups` | No | When specified with a value of 'groups', response includes an array of groups (groupId, name, and description only) that the user is a member of. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Current user's ID. |
+| `account` | `object \| null` | No | — |
+| `admin` | `boolean \| null` | No | Indicates whether the user is a system admin (can manage user accounts and organization account). |
+| `alternateEmails` | `object[] \| null` | No | The user's additional email addresses. |
+| `company` | `string \| null` | No | User's company. |
+| `customWelcomeScreenViewed` | `string \| null` | No | Timestamp of viewing an Enterprise Custom Welcome Screen by the current user. |
+| `department` | `string \| null` | No | User's department. |
+| `email` | `string \| null` | No | Current user's primary email address. |
+| `firstName` | `string \| null` | No | Current user's first name. |
+| `groupAdmin` | `boolean \| null` | No | Indicates whether the user is a group admin (can create and edit groups). |
+| `jiraAdmin` | `boolean \| null` | No | Indicates whether the user is a JIRA admin. |
+| `lastLogin` | `string \| null` | No | Last login time of the current user. |
+| `lastName` | `string \| null` | No | Current user's last name. |
+| `licensedSheetCreator` | `boolean \| null` | No | Indicates whether the user is a licensed user (can create and own sheets). |
+| `locale` | `string \| null` | No | Current user's locale (see [ServerInfo](/api/smartsheet/openapi/serverinfo/serverinfo)). |
+| `mobilePhone` | `string \| null` | No | User's mobile phone number. |
+| `profileImage` | `object \| null` | No | — |
+| `resourceViewer` | `boolean \| null` | No | Indicates whether the user is a resource viewer (can access resource views). |
+| `role` | `string \| null` | No | User's role. |
+| `salesforceAdmin` | `boolean \| null` | No | Indicates whether the user is a Salesforce admin. |
+| `salesforceUser` | `boolean \| null` | No | Indicates whether the user is a registered Salesforce user. |
+| `sheetCount` | `number \| null` | No | **SUNSET** - The `sheetCount` attribute now holds the value `-1` and is included only if the retrieved user's `status` is `ACTIVE`. |
+| `timeZone` | `string \| null` | No | Current user's time zone ID. |
+| `title` | `string \| null` | No | User's title. |
+| `workPhone` | `string \| null` | No | User's work phone number. |
+| `data` | `object[] \| null` | No | List of Groups |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alternateEmails full type">
+
+```text
+{
+  id?: number | null,
+  confirmed?: boolean | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="profileImage full type">
+
+```text
+{
+  imageId?: string | null,
+  height?: number | null,
+  width?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  owner?: string | null,
+  ownerId?: number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+List users. Gets a list of users in the organization account. To filter by email, use the optional email query string parameter to specify a list of users' email addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Comma-separated list of email addresses on which to filter the results. |
+| `include` | `lastLogin` | No | Set `include=lastLogin` to include the `lastLogin` property in the response, which contains the timestamp of each user's most recent login to Smartsheet. The `lastLogin` property appears in the response only when **all** of the following conditions are met: - The user has logged in to Smartsheet at least once - The caller has System Admin permissions - The response contains 100 or fewer users The property is **excluded from the response** if **any** of the following conditions apply: - The `includeAll=true` query parameter is present - The `planId` query parameter is present - The `seatType` query parameter is present - The `pageSize` query parameter is set to a value greater than 100 |
+| `includeAll` | `boolean` | No | If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). |
+| `numericDates` | `boolean` | No | Set to `true` to use Unix timestamps--milliseconds since the Epoch (January 1, 1970, UTC)--for all date/time fields. **Important:** If you're also specifying date criteria (such as a modified since date) using another input parameter, use the same date format you're specifying here. |
+| `planId` | `number` | No | Plan ID for which seat types are returned. Adding this query parameter returns users with their seat types associated to the selected planId. As a result the query can include users external to the organization. **_This query parameter is only available to system administrators_** |
+| `seatType` | `MEMBER \| PROVISIONAL_MEMBER \| GUEST \| CONTRIBUTOR` | No | Seat type based on which to filter the results. **_This query parameter is only available to system administrators_** |
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
+| `totalPages` | `number \| null` | No | The total number of pages in the full result set. |
+| `totalCount` | `number \| null` | No | The total number of items in the full result set. |
+| `data` | `object[] \| null` | No | List of User Objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  planId?: number | null,
+  admin?: boolean | null,
+  customWelcomeScreenViewed?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  groupAdmin?: boolean | null,
+  isInternal?: boolean | null,
+  lastLogin?: string | null,
+  lastName?: string | null,
+  licensedSheetCreator?: boolean | null,
+  name?: string | null,
+  profileImage?: {
+    imageId?: string | null,
+    height?: number | null,
+    width?: number | null
+  } | null,
+  provisionalExpirationDate?: string | null | null,
+  resourceViewer?: boolean | null,
+  seatType?: string | null,
+  seatTypeLastChangedAt?: string | null,
+  sheetCount?: number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPlans
+
+`users.listPlans`
+
+List user plans. List plans to which the user belongs. &gt; **Note:** For pagination guidance, refer to Token-based pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.users.listPlans({ userId: 94094820842 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+| `lastKey` | `string` | No | The lastKey token returned from the previous page of results. If not specified, the first page of results is returned. |
+| `maxItems` | `number` | No | Request query parameter used in endpoints that support token based pagination. The maximum amount of items to return in the response. The default and minimum are 100. |
+| `include` | `planName` | No | A comma-separated list of optional enrichments to include in the response: * **planName** — populates each plan's `planName` with the name of the organization that owns the plan. **Note:** An unrecognized value, or the same value more than once, returns a `400` error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastKey` | `string \| null` | No | The ID of the last item returned in the set. Use as `lastKey` (query parameter) in the request for the next page. |
+| `data` | `object[] \| null` | No | List of user' plan objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  planId?: number | null,
+  seatType?: string | null,
+  seatTypeLastChangedAt?: string | null,
+  isInternal?: boolean | null,
+  provisionalExpirationDate?: string | null | null,
+  planName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`users.reactivate`
+
+Reactivate user. Reactivates the user associated with the current Smartsheet plan, restoring the user's access to Smartsheet, owned items, and shared items. Optionally, with Enterprise Plan Manager (EPM) enabled, you can specify the ID of a user within your managed plan hierarchy.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.users.reactivate({ userId: 94094820842 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## remove
+
+`users.remove`
+
+Remove user from organization. Removes the user from your organization. &gt; **Who can use this operation?** &gt; &gt; **Permissions:** System Admin &gt; **Important:** To remove a user from your plan, refer to Remove user from plan.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.users.remove({ userId: 94094820842 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+| `removeFromSharing` | `boolean` | No | Set this to `true` to remove the user's access to all assets in your organization and plan. |
+| `transferSheets` | `boolean` | No | If you want to transfer ownership of all the removed user's assets and groups to a qualified user\\*, set this parameter to `true` and set the `transferTo` parameter to the ID of the qualified user. The transfer depends on setting the `transferTo` parameter. &gt; **Warning:** If your asset transfer size exceeds 38k, the transfer fails with a `400` error that prompts you to contact Support for guidance. \\* The receiving user must be a &lt;a href="https://help.smartsheet.com/articles/520100-user-types" target="_blank" rel="noopener noreferrer"&gt;Group Admin&lt;/a&gt; of the group(s) to be transferred. |
+| `transferTo` | `number` | No | Set this to the ID of a qualified user\\* to receive ownership of all groups the removed user owns. Also if you set the `transferSheets` parameter to `true`, the operation additionally transfers ownership of all the removed user's assets to the assigned user. \\* The receiving user must be a &lt;a href="https://help.smartsheet.com/articles/520100-user-types" target="_blank" rel="noopener noreferrer"&gt;Group Admin&lt;/a&gt; of the groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## removeFromPlan
+
+`users.removeFromPlan`
+
+Remove user from plan. Deactivates the user's membership to the plan. In the plan, the user maintains ownership of items but has read-only access to those items and shared items.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.users.removeFromPlan({ userId: 94094820842, planId: 1888207043356548 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+| `planId` | `number \| string` | Yes | Plan ID. You can access your plan ID in the Admin Center UI by clicking on your profile icon in the top-right corner. See the &lt;a href="https://help.smartsheet.com/articles/2481889-admin-center-overview" target="_blank" rel="noopener noreferrer"&gt;Admin Center Overview&lt;/a&gt; for details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update user. Can make a user a system admin or a licensed sheet creator (a paid seat). Updates attributes of the specified user. &gt; **Who can use this operation?** &gt; &gt; **Permissions:** System Admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.users.update({ userId: 94094820842 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+| `admin` | `boolean` | No | Indicates whether the user is a system admin (can manage user accounts and organization account). |
+| `licensedSheetCreator` | `boolean` | No | Indicates whether the user is a licensed user (can create and own sheets). |
+| `firstName` | `string` | No | User's first name. |
+| `lastName` | `string` | No | User's last name. |
+| `groupAdmin` | `boolean` | No | Indicates whether the user is a group admin (can create and edit groups). |
+| `resourceViewer` | `boolean` | No | Indicates whether the user is a resource viewer (can access resource views). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `data` | `object[] \| null` | No | Updated User Properties |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  profileImage?: {
+    imageId?: string | null,
+    height?: number | null,
+    width?: number | null
+  } | null,
+  id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProfileImage
+
+`users.updateProfileImage`
+
+Update user profile image. Sends the file itself as the request body (up to 30 MB); the file name goes in Content-Disposition. Link attachments (URLs, sent as JSON) are not covered.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.users.updateProfileImage({
+	userId: 94094820842,
+	file: { base64: 'TmFtZSxTdGF0dXMKQnVkZ2V0LERvbmUK', filename: 'q3-budget.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `data` | `object[] \| null` | No | Updated User Properties |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  profileImage?: {
+    imageId?: string | null,
+    height?: number | null,
+    width?: number | null
+  } | null,
+  id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upgrade
+
+`users.upgrade`
+
+Upgrade user. Upgrades the user associated with the specified Smartsheet plan. A user can be upgraded to the following seat types: * GUEST - only external users can be upgraded to this seat type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.users.upgrade({ userId: 94094820842, planId: 1888207043356548 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | ID of the user being accessed. |
+| `planId` | `number \| string` | Yes | Plan ID. You can access your plan ID in the Admin Center UI by clicking on your profile icon in the top-right corner. See the &lt;a href="https://help.smartsheet.com/articles/2481889-admin-center-overview" target="_blank" rel="noopener noreferrer"&gt;Admin Center Overview&lt;/a&gt; for details. |
+| `seatType` | `GUEST \| MEMBER` | No | User's seat type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+

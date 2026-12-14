@@ -1,0 +1,1018 @@
+---
+title: "Databuddy API: Websites"
+sidebarTitle: "Websites"
+description: "Databuddy API reference for Websites: 18 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## agentInstallProgress
+
+`websites.agentInstallProgress`
+
+Reads the latest install report a coding agent posted for a website, or for one setup session when setupSession is given. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.agentInstallProgress({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `setupSession` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `string` | No | — |
+| `status` | `string` | No | — |
+| `framework` | `string \| null` | No | — |
+| `installMethod` | `string \| null` | No | — |
+| `steps` | `string[]` | No | — |
+| `issues` | `object[]` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `reportedAt` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  code?: string,
+  message?: string,
+  resolved?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkAgentSetup
+
+`websites.checkAgentSetup`
+
+Requests the website's homepage and llms.txt as GPTBot and reports whether each request was recorded through @databuddy/sdk/agents or a Vercel log drain, the HTTP status each request got, and which bot protection blocked it. Also reports the homepage status for a regular browser, so a bot rule can be told apart from a site that is down. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.checkAgentSetup({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `homepage` | `boolean` | No | — |
+| `llmsTxt` | `boolean` | No | — |
+| `probes` | `object` | No | — |
+| `controlStatus` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="probes full type">
+
+```text
+{
+  homepage?: {
+    status?: number | null,
+    blockedBy?: string | null
+  },
+  llmsTxt?: {
+    status?: number | null,
+    blockedBy?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkAiRobots
+
+`websites.checkAiRobots`
+
+Reads the website's robots.txt and reports, for each AI crawler user agent, whether it is allowed, partly blocked, or blocked, and since when a blocked crawler has been blocked. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.checkAiRobots({
+	websiteId: 'web_123',
+	userAgents: ['userAgents_1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `userAgents` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasRobotsTxt` | `boolean` | No | — |
+| `access` | `string[]` | No | — |
+| `blockedSince` | `(string \| null)[]` | No | — |
+
+
+
+---
+
+## create
+
+`websites.create`
+
+Creates a website. Requires organization create permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.websites.create({ name: 'Launch', domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `subdomain` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `organizationId` | `string` | No | — |
+| `integrations` | `Record<string, any> \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`websites.delete`
+
+Deletes a website. Requires delete permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.websites.delete({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## exportDownload
+
+`websites.exportDownload`
+
+Downloads analytics export. Requires read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.exportDownload({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `format` | `csv \| json \| txt \| proto` | No | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `timezone` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | No | — |
+| `data` | `string` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+
+
+
+---
+
+## getById
+
+`websites.getById`
+
+Returns a website by id. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.getById({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `organizationId` | `string` | No | — |
+| `integrations` | `Record<string, any> \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPublicSummary
+
+`websites.getPublicSummary`
+
+Returns minimal public-overview metadata for a website (id, domain, name, status, reporting timezone). Public websites only.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.getPublicSummary({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  reportingTimezone?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## isTrackingSetup
+
+`websites.isTrackingSetup`
+
+Checks if tracking is set up for a website. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.isTrackingSetup({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | No | — |
+| `blocked_traffic_check` | `string` | No | — |
+| `tracking_setup` | `boolean` | No | — |
+| `integration_type` | `string \| null` | No | — |
+| `has_events` | `boolean` | No | — |
+| `recent_events` | `number` | No | — |
+| `status_message` | `string` | No | — |
+| `tracking_issue` | `object \| null` | No | — |
+| `local_install` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracking_issue full type">
+
+```text
+{
+  count?: number,
+  expectedDomain?: string | null,
+  fix?: string,
+  lastSeen?: string | null,
+  message?: string,
+  origin?: string | null,
+  originHost?: string | null,
+  severity?: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="local_install full type">
+
+```text
+{
+  host?: string,
+  seen_at?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`websites.list`
+
+Returns websites for the active organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  domain?: string,
+  name?: string | null,
+  status?: string,
+  isPublic?: boolean,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  organizationId?: string,
+  integrations?: Record<string, any> | null,
+  settings?: {
+    allowedIps?: string[],
+    allowedOrigins?: string[],
+    excludedIps?: string[],
+    excludedPaths?: string[],
+    ignoredTrackingOrigins?: string[],
+    reportingTimezone?: string,
+    sessionReplay?: boolean,
+    trackingIssueWarningsDisabled?: boolean
+  } | null,
+  memberRole?: string | null,
+  replayEnabled?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWithCharts
+
+`websites.listWithCharts`
+
+Returns websites with chart data and active users.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.listWithCharts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websites` | `object[]` | No | — |
+| `chartData` | `object` | No | — |
+| `activeUsers` | `Record<string, number>` | No | — |
+
+<AccordionGroup>
+<Accordion title="websites full type">
+
+```text
+{
+  id?: string,
+  domain?: string,
+  name?: string | null,
+  status?: string,
+  isPublic?: boolean,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  organizationId?: string,
+  integrations?: Record<string, any> | null,
+  settings?: {
+    allowedIps?: string[],
+    allowedOrigins?: string[],
+    excludedIps?: string[],
+    excludedPaths?: string[],
+    ignoredTrackingOrigins?: string[],
+    reportingTimezone?: string,
+    sessionReplay?: boolean,
+    trackingIssueWarningsDisabled?: boolean
+  } | null,
+  memberRole?: string | null,
+  replayEnabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="chartData full type">
+
+```text
+Record<string, {
+  data?: {
+    date?: string,
+    value?: number
+  }[],
+  totalViews?: number,
+  previousViews?: number,
+  hasAnyData?: boolean,
+  hasHistoricalData?: boolean,
+  trend?: {
+    type?: string,
+    value?: number
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setupStatus
+
+`websites.setupStatus`
+
+What a website sent for each feature over the last 30 days: page views and how many came from identified visitors, Web Vitals, errors, custom events from browsers and from servers, outgoing link clicks, AI crawler reads reported by its server, payments and how many carry a visitor, session recordings, and accounts sent with group(). Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.setupStatus({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | — |
+| `pageViews` | `number` | No | — |
+| `signedInPageViews` | `number` | No | — |
+| `webVitals` | `number` | No | — |
+| `errors` | `number` | No | — |
+| `browserEvents` | `number` | No | — |
+| `serverEvents` | `number` | No | — |
+| `outgoingLinks` | `number` | No | — |
+| `aiReads` | `number` | No | — |
+| `payments` | `object` | No | — |
+| `recordings` | `number` | No | — |
+| `accounts` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  total?: number,
+  linked?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## togglePublic
+
+`websites.togglePublic`
+
+Toggles website public/private. Requires update permission. Making a website public lets anyone read its overview analytics.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.websites.togglePublic({ id: 'id_123', isPublic: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `isPublic` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `organizationId` | `string` | No | — |
+| `integrations` | `Record<string, any> \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackingRequests
+
+`websites.trackingRequests`
+
+What a website sent over the last 7 days: events counted, and event requests turned away (one request can carry several events), grouped by why: bots, excluded by its own rules, from another domain, outside its IP allowlist, unreadable data with the most common field problem, or other. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.websites.trackingRequests({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `number` | No | — |
+| `days` | `number` | No | — |
+| `notCounted` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="notCounted full type">
+
+```text
+{
+  count?: number,
+  example?: string | null,
+  reason?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transfer
+
+`websites.transfer`
+
+Transfers a website to another organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.websites.transfer({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `organizationId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `organizationId` | `string` | No | — |
+| `integrations` | `Record<string, any> \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transferToOrganization
+
+`websites.transferToOrganization`
+
+Transfers website to target organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.websites.transferToOrganization({ websiteId: 'web_123', targetOrganizationId: 'org_456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `targetOrganizationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `organizationId` | `string` | No | — |
+| `integrations` | `Record<string, any> \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`websites.update`
+
+Updates a website. Requires update permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.websites.update({ id: 'id_123', name: 'Launch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `domain` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `organizationId` | `string` | No | — |
+| `integrations` | `Record<string, any> \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`websites.updateSettings`
+
+Updates website settings. Requires update permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.websites.updateSettings({
+	id: 'id_123',
+	settings: { reportingTimezone: 'Europe/Berlin' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allowedIps?: (string | string | string)[],
+  allowedOrigins?: string[],
+  excludedIps?: (string | string | string)[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string | "",
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `organizationId` | `string` | No | — |
+| `integrations` | `Record<string, any> \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `memberRole` | `string \| null` | No | — |
+| `replayEnabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  allowedIps?: string[],
+  allowedOrigins?: string[],
+  excludedIps?: string[],
+  excludedPaths?: string[],
+  ignoredTrackingOrigins?: string[],
+  reportingTimezone?: string,
+  sessionReplay?: boolean,
+  trackingIssueWarningsDisabled?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

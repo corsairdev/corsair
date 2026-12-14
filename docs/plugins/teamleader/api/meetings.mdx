@@ -1,0 +1,678 @@
+---
+title: "Teamleader Focus API: Meetings"
+sidebarTitle: "Meetings"
+description: "Teamleader Focus API reference for Meetings: 7 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`meetings.complete`
+
+Mark a meeting as complete. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.meetings.complete({ id: '46156648-87c6-478d-8aa7-1dc3a00dacab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## createReport
+
+`meetings.createReport`
+
+Creates a report for a meeting. Needs `id`, `attach_to`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.meetings.createReport({
+	id: '46156648-87c6-478d-8aa7-1dc3a00dacab',
+	attach_to: { type: 'contact', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+	summary: 'My meeting summary',
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `attach_to` | `object` | Yes | — |
+| `summary` | `string` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attach_to full type">
+
+```text
+{
+  type?: contact | company | deal,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`meetings.delete`
+
+Deletes a meeting. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.meetings.delete({ id: '46156648-87c6-478d-8aa7-1dc3a00dacab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`meetings.get`
+
+Get information about a meeting. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.meetings.get({ id: '70af3fdd-b037-0936-ad1a-6d784dd44cf4', includes: 'tracked_time' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includes` | `string` | No | when used, the response will include `tracked_time` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  created_at?: string | null,
+  created_by?: {
+    id?: string | null,
+    type?: string & string | null
+  } | null | null,
+  scheduled_at?: string | null,
+  duration?: {
+    unit?: string | null,
+    value?: number | null
+  } | null,
+  tracked_time?: {
+    total?: {
+      value?: number | null,
+      unit?: string | null
+    } | null
+  } | null,
+  estimated_time?: {
+    total?: {
+      value?: number | null,
+      unit?: string | null
+    } | null
+  } | null,
+  customer?: {
+    type?: string | null,
+    id?: string | null
+  } | null | null,
+  project?: {
+    id?: string | null,
+    type?: string & string | null
+  } | null | null,
+  milestone?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  group?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  deal?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  location?: {
+    type?: string | null
+  } | {
+    type?: string | null,
+    address?: {
+      line_1?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      country?: string | null,
+      area_level_two?: {
+        id?: string | null,
+        type?: string & string | null
+      } | null | null
+    } | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    address?: {
+      line_1?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      country?: string | null,
+      area_level_two?: {
+        id?: string | null,
+        type?: string & string | null
+      } | null | null
+    } | null
+  } | null,
+  customer_meeting_room?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  attendees?: {
+    type?: string | null,
+    id?: string | null
+  }[] | null,
+  custom_fields?: {
+    definition?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    value?: string | number | string[] | boolean | {
+      id?: string | null,
+      type?: string & string | null
+    } | null
+  }[] | null,
+  status?: string | null,
+  recurrence?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null,
+  workOrder?: {
+    id?: string | null,
+    type?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meetings.list`
+
+Get a list of meetings. Takes `filter`, `page`, `sort`, `includes`. Filters: `ids`, `employee_id`, `start_date`, `end_date`, `milestone_id`, `group_id`, `term`, `recurrence_id`. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `scheduled_at`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.meetings.list({
+	filter: {
+		ids: ['3453e3c8-7ef6-598e-8f19-28f155e705fd'],
+		employee_id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+		start_date: '2019-02-04',
+		end_date: '2019-02-04',
+		milestone_id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+		group_id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+		term: 'funny joke HR meeting',
+		recurrence_id: '1dfccc8e-68d0-0b83-8d1b-5cf1b0d99ab1',
+	},
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'scheduled_at', order: 'asc' }],
+	includes: 'tracked_time',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+| `includes` | `string` | No | when used, the response will include `tracked_time` |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  employee_id?: string,
+  start_date?: string,
+  end_date?: string,
+  milestone_id?: string,
+  group_id?: string,
+  term?: string,
+  recurrence_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & scheduled_at,
+  order?: (asc | desc)& string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    title?: string | null,
+    description?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null | null,
+    scheduled_at?: string | null,
+    duration?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    tracked_time?: {
+      total?: {
+        value?: number | null,
+        unit?: string | null
+      } | null
+    } | null,
+    estimated_time?: {
+      total?: {
+        value?: number | null,
+        unit?: string | null
+      } | null
+    } | null,
+    customer?: {
+      type?: string | null,
+      id?: string | null
+    } | null | null,
+    project?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null | null,
+    milestone?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    group?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    attendees?: {
+      type?: string | null,
+      id?: string | null
+    }[] | null,
+    status?: string | null,
+    recurrence?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## schedule
+
+`meetings.schedule`
+
+Schedule a meeting. Needs `title`, `starts_at`, `ends_at`, `attendees`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.meetings.schedule({
+	title: 'My meeting',
+	starts_at: '2023-10-01T09:00:00+01:00',
+	ends_at: '2023-10-01T10:00:00+01:00',
+	attendees: [{ type: 'user', id: '6ddd2666-65a0-497f-9f01-54c4343ec1a6' }],
+	description: 'My meeting description',
+	customer: { type: 'contact', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+	location: { type: 'virtual' },
+	project_id: '49b403be-a32e-0901-9b1c-25214f9027c6',
+	group_id: '0185968b-2c9e-73fd-9ce1-a12c0979783b',
+	milestone_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	deal_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	work_order_id: '531132ea-7c81-0843-9a11-5f43ff9c5491',
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `ends_at` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `attendees` | `object[]` | Yes | at least one user attendee must be present |
+| `customer` | `object` | No | — |
+| `location` | `object` | No | — |
+| `project_id` | `string` | No | Mutually exclusive with `milestone_id`. |
+| `group_id` | `string` | No | If omitted the meeting is not added to a group. Requires `project_id`. The group must belong to the specified project. |
+| `milestone_id` | `string` | No | Mutually exclusive with `project_id`. |
+| `deal_id` | `string` | No | — |
+| `work_order_id` | `string` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  type?: user | contact,
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  type: contact | company,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  type: string
+} | {
+  type: contact | company,
+  id: string,
+  address: {
+    line_1: string | null,
+    postal_code: string | null,
+    city: string | null,
+    country: string,
+    area_level_two_id?: string
+  }
+} | {
+  type: string,
+  address: {
+    line_1: string | null,
+    postal_code: string | null,
+    city: string | null,
+    country: string,
+    area_level_two_id?: string
+  }
+} | {
+  type: string,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`meetings.update`
+
+Update a meeting. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.meetings.update({
+	id: '00ed6266-a5bd-4aac-a292-2582017b6400',
+	title: 'My meeting',
+	starts_at: '2023-10-01T09:00:00+01:00',
+	ends_at: '2023-10-01T10:00:00+01:00',
+	description: 'My meeting description',
+	attendees: [{ type: 'user', id: '6ddd2666-65a0-497f-9f01-54c4343ec1a6' }],
+	customer: { type: 'contact', id: 'f29abf48-337d-44b4-aad4-585f5277a456' },
+	location: { type: 'virtual' },
+	project_id: '49b403be-a32e-0901-9b1c-25214f9027c6',
+	group_id: '0185968b-2c9e-73fd-9ce1-a12c0979783b',
+	milestone_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	deal_id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `starts_at` | `string` | No | — |
+| `ends_at` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `attendees` | `object[]` | No | when provided, at least one user attendee must be present |
+| `customer` | `object \| null` | No | — |
+| `location` | `object` | No | — |
+| `project_id` | `string \| null` | No | Mutually exclusive with `milestone_id`. Required when `group_id` is provided. |
+| `group_id` | `string \| null` | No | Requires `project_id`. The group must belong to the specified project. |
+| `milestone_id` | `string \| null` | No | Mutually exclusive with `project_id`. |
+| `deal_id` | `string \| null` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  type?: user | contact,
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  type: contact | company,
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  type: string
+} | {
+  type: contact | company,
+  id: string,
+  address: {
+    line_1: string | null,
+    postal_code: string | null,
+    city: string | null,
+    country: string,
+    area_level_two_id?: string
+  }
+} | {
+  type: string,
+  address: {
+    line_1: string | null,
+    postal_code: string | null,
+    city: string | null,
+    country: string,
+    area_level_two_id?: string
+  }
+} | {
+  type: string,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

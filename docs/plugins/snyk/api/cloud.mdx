@@ -1,0 +1,1015 @@
+---
+title: "Snyk API: Cloud"
+sidebarTitle: "Cloud"
+description: "Snyk API reference for Cloud: 9 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## environments.create
+
+`cloud.environments.create`
+
+Create New Environment (Early Access). Create a new environment and run a scan. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.cloud.environments.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'environment',
+		attributes: {
+			kind: 'aws',
+			options: { role_arn: 'arn:aws:iam::336447867772:role/SnykCloud1234' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Organization ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    kind: aws | google | azure | scm | tfc | cli,
+    name?: string,
+    options: {
+      role_arn: string
+    } | {
+      identity_provider: string,
+      project_id?: string,
+      service_account_email: string
+    } | {
+      application_id?: string,
+      subscription_id: string,
+      tenant_id: string
+    }
+  },
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Environment resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    kind?: string | null,
+    name?: string | null,
+    options?: {
+    } | null,
+    properties?: {
+    } | null,
+    revision?: number | null,
+    updated_at?: string | null | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.delete
+
+`cloud.environments.delete`
+
+Delete Environment (Early Access). Delete an environment. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.cloud.environments.delete({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', environment_id: '052781a7-17f6-494d-0000-25c8b509abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Organization ID |
+| `environment_id` | `string` | Yes | Unique identifier for an environment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## environments.list
+
+`cloud.environments.list`
+
+List Environments (Early Access). List environments for an organization. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.cloud.environments.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Organization ID |
+| `created_after` | `string` | No | Return environments created after this date |
+| `created_before` | `string` | No | Return environments created before this date |
+| `updated_after` | `string` | No | Return environments updated after this date |
+| `updated_before` | `string` | No | Return environments updated before this date |
+| `name` | `string` | No | Environment name |
+| `kind` | `aws \| google \| azure \| scm \| tfc \| cli` | No | Environment kind: aws |
+| `status` | `queued \| in_progress \| success \| error \| null` | No | Filter environments by latest scan status (multi-value, comma-separated) |
+| `id` | `string` | No | Filter environments by environment ID (multi-value, comma-separated) |
+| `project_id` | `string` | No | Filter environments by project ID |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    kind?: string | null,
+    name?: string | null,
+    options?: {
+    } | null,
+    properties?: {
+    } | null,
+    revision?: number | null,
+    updated_at?: string | null | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.update
+
+`cloud.environments.update`
+
+Update Environment (Early Access). Update an environment. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.cloud.environments.update({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	environment_id: '052781a7-17f6-494d-0000-25c8b509abcd',
+	data: {
+		id: '052781a7-17f6-494d-0000-25c8b509abcd',
+		type: 'environment',
+		attributes: {
+			options: { role_arn: 'arn:aws:iam::123456789012:role/SnykCloud1234' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Organization ID |
+| `environment_id` | `string` | Yes | Unique identifier for an environment |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    name?: string,
+    options: {
+      role_arn: string
+    } | {
+      identity_provider: string,
+      project_id?: string,
+      service_account_email: string
+    } | {
+      application_id?: string,
+      subscription_id: string,
+      tenant_id: string
+    }
+  },
+  id: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | environment resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    kind?: string | null,
+    name?: string | null,
+    options?: {
+    } | null,
+    properties?: {
+    } | null,
+    revision?: number | null,
+    updated_at?: string | null | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## permissions.generate
+
+`cloud.permissions.generate`
+
+Generate Cloud Provider Permissions (Early Access). Generate IAC template for Snyk to access your cloud resources. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.cloud.permissions.generate({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'permission',
+		attributes: { platform: 'aws', type: 'cf' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Organization ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    options?: {
+      subscription_id: string,
+      tenant_id: string
+    },
+    platform: aws | azure | google,
+    type: cf | tf | bash
+  },
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | permissions resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    data?: string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resources.list
+
+`cloud.resources.list`
+
+List Resources (Early Access). List resources for an organization. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.cloud.resources.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Organization ID |
+| `environment_id` | `string` | No | Filter resources by environment ID (multi-value, comma-separated) |
+| `resource_type` | `string` | No | Filter resources by resource type (multi-value, comma-separated) |
+| `resource_id` | `string` | No | Filter resources by resource ID (multi-value, comma-separated) |
+| `native_id` | `string` | No | Filter resources by native ID (multi-value, comma-separated) (AWS ARN) |
+| `id` | `string` | No | Filter resources by resource UUID (multi-value, comma-separated) |
+| `platform` | `string` | No | Filter resources by platform (multi-value, comma-separated): aws |
+| `name` | `string` | No | Filter resources by name (multi-value, comma-separated) |
+| `kind` | `string` | No | Kind of resource: cloud |
+| `location` | `string` | No | Filter resources by location (multi-value, comma-separated) (AWS region) |
+| `removed` | `boolean` | No | Filter resources by whether they have been removed or not. |
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    hash?: string | null,
+    is_managed?: boolean | null | null,
+    kind?: string | null,
+    location?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    native_id?: string | null,
+    platform?: string | null,
+    relationships?: {
+    } | null,
+    removed_at?: string | null | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    revision?: number | null,
+    schema_version?: string | null | null,
+    source_location?: {
+    }[] | null,
+    state?: {
+    } | null,
+    tags?: {
+    } | null,
+    updated_at?: string | null | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scans.create
+
+`cloud.scans.create`
+
+Create Scan (Early Access). Create and trigger a new scan for an environment. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.cloud.scans.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'scan',
+		relationships: {
+			environment: {
+				data: { id: '12000000-0000-0000-0000-000000000000', type: 'environment' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Organization ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+  },
+  relationships?: {
+    environment?: {
+      data?: {
+        id: string,
+        type: string
+      }
+    }
+  },
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Scan resource object |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    environment_id?: string | null,
+    error?: string | null | null,
+    finished_at?: string | null | null,
+    kind?: string | null | null,
+    options?: {
+    } | null | null,
+    organization_id?: string | null,
+    partial_errors?: string | null,
+    revision?: number | null,
+    status?: string | null | null,
+    updated_at?: string | null | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scans.get
+
+`cloud.scans.get`
+
+Get scan (Early Access). Get a single scan for an organization. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.cloud.scans.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', scan_id: '56465b1d-8764-458c-1234-0987abcd6543' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Organization ID |
+| `scan_id` | `string` | Yes | Scan ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    environment_id?: string | null,
+    error?: string | null | null,
+    finished_at?: string | null | null,
+    kind?: string | null | null,
+    options?: {
+    } | null | null,
+    organization_id?: string | null,
+    partial_errors?: string | null,
+    revision?: number | null,
+    status?: string | null | null,
+    updated_at?: string | null | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scans.list
+
+`cloud.scans.list`
+
+List Scans (Early Access). List scans for an organization. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.cloud.scans.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+| `org_id` | `string` | Yes | Organization ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    deleted_at?: string | null | null,
+    environment_id?: string | null,
+    error?: string | null | null,
+    finished_at?: string | null | null,
+    kind?: string | null | null,
+    options?: {
+    } | null | null,
+    organization_id?: string | null,
+    partial_errors?: string | null,
+    revision?: number | null,
+    status?: string | null | null,
+    updated_at?: string | null | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

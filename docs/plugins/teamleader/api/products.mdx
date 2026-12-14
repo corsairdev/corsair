@@ -1,0 +1,495 @@
+---
+title: "Teamleader Focus API: Products"
+sidebarTitle: "Products"
+description: "Teamleader Focus API reference for Products: 5 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Add a new product. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.products.create({
+	name: 'cookies',
+	code: 'COOK-DARKCHOC-42',
+	description: 'Monthly office supplies',
+	purchase_price: { amount: 123.3, currency: 'BAM' },
+	selling_price: { amount: 123.3, currency: 'BAM' },
+	unit_of_measure_id: 'f79d3e04-b8dc-0637-8f18-ca7c8fc63b71',
+	price_list_prices: [{
+		price_list_id: 'd905ff57-e866-0f59-9d1e-1fd4538bfae1',
+		price: { amount: 100, currency: 'EUR' },
+	}],
+	stock: { amount: 123 },
+	configuration: {
+		stock_threshold: { minimum: 4, action: 'notify' },
+	},
+	department_id: 'af48fe9e-d44c-0eac-8813-8be051b10921',
+	product_category_id: '624ca743-8998-4f8c-add1-c427bb022166',
+	tax_rate_id: '23097774-e51e-0371-9b42-98ef8ca8bbb6',
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `code` | `string` | No | — |
+| `description` | `string` | No | The description of the product in Markdown |
+| `purchase_price` | `object \| null` | No | — |
+| `selling_price` | `object \| null` | No | — |
+| `unit_of_measure_id` | `string \| null` | No | — |
+| `price_list_prices` | `object[]` | No | — |
+| `stock` | `object` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `department_id` | `string` | No | — |
+| `product_category_id` | `string` | No | These are ledger accounts |
+| `tax_rate_id` | `string` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="purchase_price full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+} | null
+```
+</Accordion>
+
+<Accordion title="selling_price full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+} | null
+```
+</Accordion>
+
+<Accordion title="price_list_prices full type">
+
+```text
+{
+  price_list_id: string,
+  price: {
+    amount: number,
+    currency: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="stock full type">
+
+```text
+{
+  amount?: number | null
+}& any
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  stock_threshold?: {
+    minimum: number,
+    action: notify
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.products.delete({ id: '71e91f91-b222-033f-8c7e-59bcc1521e3d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get details for a single product. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.products.get({ id: 'f8ae61ec-62f3-0538-b028-185c4a5f217f', includes: 'suppliers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includes` | `string` | No | Comma-separated list of optional includes |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    code?: string | null | null,
+    purchase_price?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    selling_price?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    unit?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    tax?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    suppliers?: {
+      supplier?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      purchase_price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      product_code?: string | null,
+      minimum_order_amount?: number | null,
+      classification?: string | null
+    }[] | null,
+    custom_fields?: {
+      definition?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      value?: string | number | string[] | boolean | {
+        id?: string | null,
+        type?: string & string | null
+      } | null
+    }[] | null,
+    price_list_prices?: any[][] | null,
+    product_category?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    stock?: {
+      amount?: number | null | null
+    }& any | null,
+    configuration?: {
+      stock_threshold?: {
+        minimum?: number | null,
+        action?: string | null
+      } | null | null
+    } | null | null,
+    added_at?: string | null,
+    updated_at?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`products.list`
+
+Get a list of products. Takes `filter`, `page`. Filters: `ids`, `term`, `updated_since`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.products.list({
+	filter: {
+		ids: ['bbbfe0da-e692-4ee3-9d3d-0716808d6523', '722e1eb9-53d5-4b8c-9d17-154dcc65c610'],
+		term: 'cookies',
+		updated_since: '2019-02-05T16:44:33+00:00',
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ids?: string[],
+  term?: string,
+  updated_since?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    code?: string | null | null,
+    unit?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    added_at?: string | null,
+    updated_at?: string | null,
+    stock?: {
+      amount?: number | null | null
+    }& any | null,
+    configuration?: {
+      stock_threshold?: {
+        minimum?: number | null,
+        action?: string | null
+      } | null | null
+    } | null | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`products.update`
+
+Update a product. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.products.update({
+	id: '71e91f91-b222-033f-8c7e-59bcc1521e3d',
+	name: 'Hosting',
+	code: 'c0d32',
+	purchase_price: { amount: 123.3, currency: 'EUR' },
+	description: 'Product used for hosting web solutions',
+	selling_price: { amount: 123.3, currency: 'EUR' },
+	unit_of_measure_id: 'f79d3e04-b8dc-0637-8f18-ca7c8fc63b71',
+	price_list_prices: [{
+		price_list_id: 'd905ff57-e866-0f59-9d1e-1fd4538bfae1',
+		price: { amount: 100, currency: 'EUR' },
+	}],
+	stock: { amount: 123 },
+	configuration: {
+		stock_threshold: { minimum: 4, action: 'notify' },
+	},
+	department_id: 'af48fe9e-d44c-0eac-8813-8be051b10921',
+	product_category_id: '624ca743-8998-4f8c-add1-c427bb022166',
+	tax_rate_id: '23097774-e51e-0371-9b42-98ef8ca8bbb6',
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `purchase_price` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `selling_price` | `object \| null` | No | — |
+| `unit_of_measure_id` | `string \| null` | No | — |
+| `price_list_prices` | `object[]` | No | — |
+| `stock` | `object` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `department_id` | `string` | No | — |
+| `product_category_id` | `string` | No | These are ledger accounts |
+| `tax_rate_id` | `string` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="purchase_price full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+} | null
+```
+</Accordion>
+
+<Accordion title="selling_price full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+} | null
+```
+</Accordion>
+
+<Accordion title="price_list_prices full type">
+
+```text
+{
+  price_list_id: string,
+  price: {
+    amount: number,
+    currency: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="stock full type">
+
+```text
+{
+  amount?: number | null
+}& any
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  stock_threshold?: {
+    minimum: number,
+    action: notify
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

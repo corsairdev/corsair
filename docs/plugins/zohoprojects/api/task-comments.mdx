@@ -1,0 +1,290 @@
+---
+title: "Zoho Projects API: Task Comments"
+sidebarTitle: "Task Comments"
+description: "Zoho Projects API reference for Task Comments: 4 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`taskComments.addComment`
+
+Add a new comment to a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.taskComments.addComment({
+	portal_id: '123456789',
+	project_id: '123456789',
+	task_id: '123456789',
+	comment: 'Ready for review.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `comment` | `string` | Yes | Enter the comment. |
+| `attachments` | `string[]` | No | Enter the attachment IDs. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. This identifier is owned by Zoho WorkDrive; obtain it from the Zoho WorkDrive API. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  comment?: string | null,
+  attachments?: any[] | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  added_via?: string | null,
+  created_by?: {
+    id?: string | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    is_client_user?: boolean | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null
+  } | null,
+  updated_by?: {
+    id?: string | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    is_client_user?: boolean | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null
+  } | null,
+  sprints_id?: string | null,
+  desk_id?: string | null,
+  crm_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`taskComments.delete`
+
+Remove a comment from a task.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.taskComments.delete({
+	portal_id: '123456789',
+	project_id: '123456789',
+	task_id: '123456789',
+	comment_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `comment_id` | `string` | Yes | Unique, immutable identifier of the comment within the specified task. You can obtain it from the [Get Comments API](tasks/task_comments#tasks-task_comments-get_comments) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## getComments
+
+`taskComments.getComments`
+
+Retrieve all comments from a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.taskComments.getComments({ portal_id: '123456789', project_id: '123456789', task_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `sort_by` | `string` | No | Enter the sort criteria. Accepted values: ASC(field_name) or DESC(field_name) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[] \| null` | No | Comments on the task. |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  comment?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  added_via?: string | null,
+  attachments?: {
+  }[] | null,
+  sprints_id?: string | null,
+  crm_id?: string | null,
+  desk_id?: string | null,
+  created_by?: {
+    zpuid?: string | null,
+    full_name?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    is_client_user?: boolean | null,
+    email?: string | null
+  } | null,
+  updated_by?: {
+    zpuid?: string | null,
+    full_name?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    id?: string | null,
+    is_client_user?: boolean | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null,
+  sort_by?: {
+    field_names?: string[] | null,
+    order_by?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taskComments.update`
+
+Modify a comment in a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.taskComments.update({
+	portal_id: '123456789',
+	project_id: '123456789',
+	task_id: '123456789',
+	comment_id: '123456789',
+	comment: 'Ready for review.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `task_id` | `string` | Yes | Unique, immutable identifier of the task within the specified project. You can obtain it from the [Get Tasks API](tasks#tasks-get_tasks_by_project) (the "id" field in the response). |
+| `comment_id` | `string` | Yes | Unique, immutable identifier of the comment within the specified task. You can obtain it from the [Get Comments API](tasks/task_comments#tasks-task_comments-get_comments) (the "id" field in the response). |
+| `comment` | `string` | Yes | Enter the comment. |
+| `attachments` | `string[]` | No | Enter the attachment IDs. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. This identifier is owned by Zoho WorkDrive; obtain it from the Zoho WorkDrive API. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  comment?: string | null,
+  attachments?: any[] | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  added_via?: string | null,
+  created_by?: {
+    id?: string | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    is_client_user?: boolean | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null
+  } | null,
+  updated_by?: {
+    id?: string | null,
+    zpuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    is_client_user?: boolean | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null
+  } | null,
+  sprints_id?: string | null,
+  desk_id?: string | null,
+  crm_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

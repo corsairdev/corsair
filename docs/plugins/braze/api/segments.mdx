@@ -1,0 +1,151 @@
+---
+title: "Braze API: Segments"
+sidebarTitle: "Segments"
+description: "Braze API reference for Segments: 3 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`segments.get`
+
+Export segment details.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.segments.get({ segment_id: '5c8633cd-5bc1-5b65-aa37-cb4dae39e610' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string` | Yes | See [Segment API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). The `segment_id` for a given segment can be found on the [API Keys](&#123;&#123;site.baseurl&#125;&#125;/user_guide/administer/global/workspace_settings/apis_and_identifiers/) page within your Braze account or you can use the [Export segment list endpoint](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/export/segments/get_segment/). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+| `created_at` | `string \| null` | No | The date created as ISO 8601 date. |
+| `updated_at` | `string \| null` | No | The date last updated as ISO 8601 date. |
+| `name` | `string \| null` | No | The segment name. |
+| `description` | `string \| null` | No | A human-readable description of filters. |
+| `text_description` | `string \| null` | No | The segment description. |
+| `tags` | `string[] \| null` | No | The tag names associated with the segment formatted as strings. |
+| `teams` | `string[] \| null` | No | The names of the Teams associated with the campaign. |
+| `estimated_size` | `number \| null \| null` | No | The latest estimated number of users in the segment, or `null` if Braze hasn't computed a size for the segment yet. For large workspaces, this value can be estimated from a sample of users. Braze computes this value asynchronously after a segment is created or its audience changes, and refreshes it once a day. After you create a segment or edit its audience, poll this endpoint until `estimated_size_updated_at` is later than the time of your change. |
+| `estimated_size_updated_at` | `string \| null \| null` | No | The time Braze last computed `estimated_size`, in ISO 8601 format, or `null` if Braze hasn't computed a size for the segment yet. |
+| `filters` | `object \| null` | No | The segment's filters, as a tree of `AND` and `OR` conditions that use connected audience filter keys. Returns `{}` when the segment has no filters. This object uses the same format as the [connected audience object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/connected_audience), so you can pass it back unchanged as an `audience` value. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+Export segment list in Braze.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of segments to return, defaults to 0 (returns the first set of up to 100). |
+| `sort_direction` | `asc \| desc` | No | - Sort creation time from newest to oldest: pass in the value `desc`. - Sort creation time from oldest to newest: pass in the value `asc`. If `sort_direction` is not included, the default order is oldest to newest. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+| `segments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  analytics_tracking_enabled?: boolean | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDataSeries
+
+`segments.listDataSeries`
+
+Export segment analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.segments.listDataSeries({ segment_id: '5c8633cd-5bc1-5b65-aa37-cb4dae39e610', length: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string` | Yes | See [Segment API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). The `segment_id` for a given segment can be found on the [API Keys](&#123;&#123;site.baseurl&#125;&#125;/user_guide/administer/global/workspace_settings/apis_and_identifiers/) page within your Braze account or you can use the [Export segment list endpoint](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/export/segments/get_segment/). |
+| `length` | `number` | Yes | Maximum number of days before `ending_at` to include in the returned series. Must be between 1 and 100 (inclusive). |
+| `ending_at` | `string` | No | Date on which the data series should end. Defaults to time of the request. Pass a datetime as an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  time?: string | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

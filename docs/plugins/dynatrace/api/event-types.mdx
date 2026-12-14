@@ -1,0 +1,91 @@
+---
+title: "Dynatrace API: Event Types"
+sidebarTitle: "Event Types"
+description: "Dynatrace API reference for Event Types: 2 `dynatrace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dynatrace API reference](/plugins/dynatrace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`eventTypes.get`
+
+An event type (GET /api/v2/eventTypes/&#123;eventType&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.eventTypes.get({ eventType: 'CUSTOM_INFO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `string` | Yes | The event type you're inquiring. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | A short description of the event type. |
+| `displayName` | `string \| null` | No | The display name of the event type. |
+| `severityLevel` | `string \| null` | No | The severity level associated with the event type.The element can hold these valuesAVAILABILITYCUSTOM_ALERTERRORINFOMONITORING_UNAVAILABLEPERFORMANCERESOURCE_CONTENTION |
+| `type` | `string \| null` | No | The event type. |
+
+
+
+---
+
+## list
+
+`eventTypes.list`
+
+All event types (GET /api/v2/eventTypes).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.eventTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters. |
+| `pageSize` | `number` | No | The amount of event types in a single response payload. The maximal allowed page size is 500. If not set, 100 is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventTypeInfos` | `object[] \| null` | No | A list of event types. |
+| `nextPageKey` | `string \| null` | No | The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result. |
+| `pageSize` | `number \| null` | No | The number of entries per page. |
+| `totalCount` | `number \| null` | No | The total number of entries in the result. |
+
+<AccordionGroup>
+<Accordion title="eventTypeInfos full type">
+
+```text
+{
+  description?: string | null,
+  displayName?: string | null,
+  severityLevel?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

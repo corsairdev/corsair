@@ -1,0 +1,121 @@
+---
+title: "Langfuse API: Observations"
+sidebarTitle: "Observations"
+description: "Langfuse API reference for Observations: 1 `langfuse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`observations.list`
+
+Get a list of observations with cursor-based pagination and flexible field selection.
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.observations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string \| null` | No | Comma-separated list of field groups to include in the response. Available groups: core, basic, time, io, metadata, model, usage, prompt, metrics, trace_context. If not specified, `core` and `basic` field groups are returned. Example: "basic,usage,model" |
+| `expandMetadata` | `string \| null` | No | Comma-separated list of metadata keys to return non-truncated. By default, metadata values over 200 characters are truncated. Use this parameter to retrieve full values for specific keys. Example: "key1,key2" |
+| `limit` | `number \| null` | No | Maximum number of items to return per page. A page may contain fewer items, including zero items, while meta.cursor is present. Maximum 1000, default 50. |
+| `cursor` | `string \| null` | No | Base64-encoded cursor for pagination. Use the cursor from the previous response to get the next page. |
+| `parseIoAsJson` | `boolean \| null` | No | **Deprecated.** Setting this to `true` will return a 400 error. Input/output fields are always returned as raw strings. Remove this parameter or set it to `false`. |
+| `name` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `sessionId` | `string \| null` | No | Filter by session ID. |
+| `type` | `string \| null` | No | Filter by observation type (e.g., "GENERATION", "SPAN", "EVENT", "AGENT", "TOOL", "CHAIN", "RETRIEVER", "EVALUATOR", "EMBEDDING", "GUARDRAIL") |
+| `traceId` | `string \| null` | No | — |
+| `level` | `DEBUG \| DEFAULT \| WARNING \| ERROR \| null` | No | — |
+| `parentObservationId` | `string \| null` | No | Filter by the physical parent observation ID. An empty value matches only observations without a physical parent. Use `isRootObservation` to include observations marked as app roots by the SDK, which may retain a non-null `parentObservationId`. |
+| `isRootObservation` | `boolean \| null` | No | Filter by whether an observation is a logical root. Root observations include observations without a physical parent and observations marked as app roots by the SDK. An app-root observation may have `isRootObservation=true` and a non-null `parentObservationId`. |
+| `environment` | `(string \| null)[]` | No | Optional filter for observations where the environment is one of the provided values. |
+| `fromStartTime` | `string \| null` | No | Retrieve only observations with a start_time on or after this datetime (ISO 8601). |
+| `toStartTime` | `string \| null` | No | Retrieve only observations with a start_time before this datetime (ISO 8601). |
+| `version` | `string \| null` | No | Optional filter to only include observations with a certain version. |
+| `filter` | `string \| null` | No | JSON string containing an array of filter conditions. A condition on the same field as a query parameter filter (userId, name, type, level, environment, fromStartTime, ...) replaces that parameter. Query parameters for other fields still apply. A `startTime` condition replaces both `fromStartTime` and `toStartTime`. ## Filter Structure Each filter condition has the following structure: ```json [ { "type": string, // Required. One of: "datetime", "string", "number", "stringOptions", "arrayOptions", "stringObject", "numberObject", "boolean", "null" "column": string, // Required. Column to filter on (see available columns below) "operator": string, // Required. Operator based on type: // - datetime: ">", "<", ">=", "<=" // - string: "=", "contains", "does not contain", "starts with", "ends with", "is not empty", "matches" (input/output only) // - stringOptions: "any of", "none of" (works on any string column except input/output) // - arrayOptions: "any of", "none of", "all of" // - number: "=", ">", "<", ">=", "<=" // - stringObject: "=", "contains", "does not contain", "starts with", "ends with", "matches", "is set", "is not set" // - numberObject: "=", ">", "<", ">=", "<=" (metadata only) // - boolean: "=", "<>" // - null: "is null", "is not null" "value": any, // Required. Type depends on filter type: ISO 8601 string for datetime, JSON number for number and numberObject (not a numeric string), array of strings for stringOptions/arrayOptions, boolean for boolean, and "" (empty string) for null "key": string // Required only for stringObject and numberObject (the metadata key to filter on) } ] ``` ## Available Columns ### Core Observation Fields - `id` (string) - Observation ID - `type` (string) - Observation type (SPAN, GENERATION, EVENT) - `name` (string) - Observation name - `traceId` (string) - Associated trace ID - `startTime` (datetime) - Observation start time - `endTime` (datetime) - Observation end time - `environment` (string) - Environment tag - `level` (string) - Log level (DEBUG, DEFAULT, WARNING, ERROR) - `statusMessage` (string) - Status message - `version` (string) - Version tag - `userId` (string) - User ID - `sessionId` (string) - Session ID - `isRootObservation` (boolean) - Whether the observation is a logical root. Observations marked as app roots by the SDK may retain a non-null parentObservationId. ### Trace-Related Fields - `traceName` (string) - Name of the parent trace - `traceTags` (arrayOptions) - Tags from the parent trace - `tags` (arrayOptions) - Alias for traceTags ### Performance Metrics - `latency` (number) - Latency in seconds (calculated: end_time - start_time) - `timeToFirstToken` (number) - Time to first token in seconds - `tokensPerSecond` (number) - Output tokens per second ### Token Usage - `inputTokens` (number) - Number of input tokens - `outputTokens` (number) - Number of output tokens - `totalTokens` (number) - Total tokens (alias: `tokens`) ### Cost Metrics - `inputCost` (number) - Input cost in USD - `outputCost` (number) - Output cost in USD - `totalCost` (number) - Total cost in USD ### Model Information - `model` (string) - Provided model name (alias: `providedModelName`) - `promptName` (string) - Associated prompt name - `promptVersion` (number) - Associated prompt version ### Structured Data - `input` (string) - Observation input. Supports accelerated indexed literal search with the `matches` operator. - `output` (string) - Observation output. Supports accelerated indexed literal search with the `matches` operator. - `metadata` (stringObject or numberObject) - Value at the metadata `key`, stored as a string. stringObject compares it as text, so numbers and booleans match by their string form (`"value": "42"`, `"value": "true"`). numberObject compares it as a number (`"operator": ">", "value": 20` matches `"20.5"` and `"21"`); non-numeric values never match. The `matches` operator is only supported for `input`, `output`, and stringObject `metadata` filters. It performs indexed literal search with token-boundary pruning using the events table text indexes. Case sensitivity differs by target: `input` and `output` matches are case-insensitive, while metadata value matches are case-sensitive. Unlike SQL `LIKE`, `%` and `_` are treated as literal characters. Use `contains` for legacy substring semantics where the API allows it. Any v2 `input` or `output` filter must be accompanied by at least one `=` or `matches` filter on `input` or `output`; standalone `contains`, `starts with`, `ends with`, and `does not contain` filters on these columns are rejected. ## Filter Examples ```json [ { "type": "string", "column": "type", "operator": "=", "value": "GENERATION" }, { "type": "number", "column": "latency", "operator": ">=", "value": 2.5 }, { "type": "stringObject", "column": "metadata", "key": "environment", "operator": "=", "value": "production" }, { "type": "string", "column": "output", "operator": "matches", "value": "needle" }, { "type": "boolean", "column": "isRootObservation", "operator": "=", "value": true } ] ``` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of observation objects. Fields included depend on the `fields` parameter in the request. |
+| `meta` | `object \| null` | No | Metadata for cursor-based pagination. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  traceId?: string | null | null,
+  startTime?: string | null,
+  endTime?: string | null | null,
+  projectId?: string | null,
+  parentObservationId?: string | null | null,
+  type?: string | null,
+  isRootObservation?: boolean | null | null,
+  name?: string | null | null,
+  level?: string | null | null,
+  statusMessage?: string | null | null,
+  version?: string | null | null,
+  environment?: string | null | null,
+  bookmarked?: boolean | null | null,
+  public?: boolean | null | null,
+  userId?: string | null | null,
+  sessionId?: string | null | null,
+  completionStartTime?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  input?: any | null | null,
+  output?: any | null | null,
+  metadata?: {
+  } | null | null,
+  model?: string | null | null,
+  internalModelId?: string | null | null,
+  modelParameters?: any | null | null,
+  usageDetails?: Record<string, number> | null | null,
+  costDetails?: Record<string, number> | null | null,
+  totalCost?: number | null | null,
+  usagePricingTierName?: string | null | null,
+  promptId?: string | null | null,
+  promptName?: string | null | null,
+  promptVersion?: number | null | null,
+  latency?: number | null | null,
+  timeToFirstToken?: number | null | null,
+  modelId?: string | null | null,
+  inputPrice?: string | null | null,
+  outputPrice?: string | null | null,
+  totalPrice?: string | null | null,
+  traceName?: string | null | null,
+  tags?: string[] | null | null,
+  release?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null | null,
+  comment?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1064 @@
+---
+title: "PingOne API: Agreements"
+sidebarTitle: "Agreements"
+description: "PingOne API reference for Agreements: 14 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`agreements.create`
+
+Creates a new agreement resource in the specified environment. The request body must include a unique `name` property value, and it can also include the `reconsentPeriodDays` property, which is an optional property to specify the number of days before the user must provide consent to the terms of service again. Needs the PingOne permission `agreements:create:agreement`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.agreements.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Agreement_2',
+	description: 'Terms of service agreement',
+	reconsentPeriodDays: 180,
+	enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `description` | `string` | No | A string that specifies the description of the agreement. |
+| `enabled` | `boolean` | Yes | A boolean that specifies the current enabled state of the agreement. This is a required property. The agreement must support the default language to be enabled. It cannot be disabled if it is referenced by a sign-on action. When an agreement is disabled, it is not used anywhere it is configured across PingOne. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the name of the agreement resource. This is a required property. |
+| `reconsentPeriodDays` | `number` | No | A number that represents the number of days until a consent to this agreement expires. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `consentsAggregatedAt` | `string \| null` | No | The time the consent count metric was last updated. This value is typically updated once every 24 hours. |
+| `description` | `string \| null` | No | A string that specifies the description of the agreement. |
+| `enabled` | `boolean \| null` | No | A boolean that specifies the current enabled state of the agreement. This is a required property. The agreement must support the default language to be enabled. It cannot be disabled if it is referenced by a sign-on action. When an agreement is disabled, it is not used anywhere it is configured across PingOne. |
+| `environment` | `object \| null` | No | — |
+| `totalExpiredConsents` | `number \| null` | No | An integer that identifies the number of users who have consented to the agreement, but their consent has expired. This value is last calculated at the consentCountsUpdatedAt time. |
+| `id` | `string \| null` | No | A string that specifies the agreement ID. |
+| `name` | `string \| null` | No | A string that specifies the name of the agreement resource. This is a required property. |
+| `reconsentPeriodDays` | `number \| null` | No | A number that represents the number of days until a consent to this agreement expires. |
+| `totalConsents` | `number \| null` | No | An integer that identifies the total number of users who have consented to the agreement. This value is last calculated at the consentCountsUpdatedAt time. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`agreements.delete`
+
+Turns off the visibility of the agreement in the Admin UI. The `DELETE` operation is successful only if there are no user consents associated with the agreement resource. Needs the PingOne permission `agreements:delete:agreement`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.agreements.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`agreements.get`
+
+To get information about a single terms of service agreement, use this call to return data only for the agreement resource with the specified ID. Needs the PingOne permission `agreements:read:agreement`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.agreements.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `consentsAggregatedAt` | `string \| null` | No | The time the consent count metric was last updated. This value is typically updated once every 24 hours. |
+| `description` | `string \| null` | No | A string that specifies the description of the agreement. |
+| `enabled` | `boolean \| null` | No | A boolean that specifies the current enabled state of the agreement. This is a required property. The agreement must support the default language to be enabled. It cannot be disabled if it is referenced by a sign-on action. When an agreement is disabled, it is not used anywhere it is configured across PingOne. |
+| `environment` | `object \| null` | No | — |
+| `totalExpiredConsents` | `number \| null` | No | An integer that identifies the number of users who have consented to the agreement, but their consent has expired. This value is last calculated at the consentCountsUpdatedAt time. |
+| `id` | `string \| null` | No | A string that specifies the agreement ID. |
+| `name` | `string \| null` | No | A string that specifies the name of the agreement resource. This is a required property. |
+| `reconsentPeriodDays` | `number \| null` | No | A number that represents the number of days until a consent to this agreement expires. |
+| `totalConsents` | `number \| null` | No | An integer that identifies the total number of users who have consented to the agreement. This value is last calculated at the consentCountsUpdatedAt time. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## languages.create
+
+`agreements.languages.create`
+
+Creates a new languages resource in the specified environment. The request body must include values for the `displayName`, `locale`, `agreement`, and `enabled` properties. Needs the PingOne permission `langmgt:create:language`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.agreements.languages.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8',
+	locale: 'en-US',
+	displayName: 'Language_1',
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+| `agreement` | `object` | No | — |
+| `currentRevision` | `object` | No | — |
+| `displayName` | `string` | Yes | A string that is used as the title of the agreement for the language presented to the user. This is a required property. |
+| `enabled` | `boolean` | Yes | A boolean that maps directly with a language being enabled or displayed for the environment within the platform. This is a required property. |
+| `locale` | `string` | Yes | A string that specifies the tag for identifying the language resource associated with this agreement consent (for example, en-US). This is a required property. For more information about language tags, see Tags for Identifying Languages. |
+| `userExperience` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreement full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="currentRevision full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="userExperience full type">
+
+```text
+{
+  acceptCheckboxText?: string,
+  continueButtonText?: string,
+  declineButtonText?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `agreement` | `object \| null` | No | — |
+| `currentRevision` | `object \| null` | No | — |
+| `displayName` | `string \| null` | No | A string that is used as the title of the agreement for the language presented to the user. This is a required property. |
+| `enabled` | `boolean \| null` | No | A boolean that maps directly with a language being enabled or displayed for the environment within the platform. This is a required property. |
+| `id` | `string \| null` | No | A string that specifies the language ID. |
+| `locale` | `string \| null` | No | A string that specifies the tag for identifying the language resource associated with this agreement consent (for example, en-US). This is a required property. For more information about language tags, see Tags for Identifying Languages. |
+| `userExperience` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="agreement full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentRevision full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userExperience full type">
+
+```text
+{
+  acceptCheckboxText?: string | null,
+  continueButtonText?: string | null,
+  declineButtonText?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## languages.delete
+
+`agreements.languages.delete`
+
+Deletes the language resource. The `DELETE` operation is successful only if there are no user consents associated with the language resource. Needs the PingOne permission `langmgt:delete:language`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.agreements.languages.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8', languageID: '8bedc287-d958-5241-a6c6-b96e23bf555f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+| `languageID` | `string` | Yes | The ID of the language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## languages.get
+
+`agreements.languages.get`
+
+To get information about a single agreement language, use this call to return data only for the agreement language resource with the specified ID. This request supports the `expand` parameter to show additional information in the `_embedded` resource list. Supported properties for resource expansion are `revision` and `currentRevision`. Needs the PingOne permission `langmgt:read:language`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.agreements.languages.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8', languageID: '8bedc287-d958-5241-a6c6-b96e23bf555f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+| `languageID` | `string` | Yes | The ID of the language. |
+| `expand` | `string` | No | Shows additional information in the `_embedded` resource list. Options are `revision` and `currentRevision`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `agreement` | `object \| null` | No | — |
+| `currentRevision` | `object \| null` | No | — |
+| `displayName` | `string \| null` | No | A string that is used as the title of the agreement for the language presented to the user. This is a required property. |
+| `enabled` | `boolean \| null` | No | A boolean that maps directly with a language being enabled or displayed for the environment within the platform. This is a required property. |
+| `id` | `string \| null` | No | A string that specifies the language ID. |
+| `locale` | `string \| null` | No | A string that specifies the tag for identifying the language resource associated with this agreement consent (for example, en-US). This is a required property. For more information about language tags, see Tags for Identifying Languages. |
+| `userExperience` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="agreement full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentRevision full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userExperience full type">
+
+```text
+{
+  acceptCheckboxText?: string | null,
+  continueButtonText?: string | null,
+  declineButtonText?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## languages.list
+
+`agreements.languages.list`
+
+Returns all languages resources associated with the agreement resource ID specified in the request URL. This request supports the `expand` parameter to show additional information in the `_embedded` resource list. Supported properties for resource expansion are `revision` and `currentRevision`. Note: Response data paging is not available at this time. Needs the PingOne permission `langmgt:read:language`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.agreements.languages.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+| `expand` | `string` | No | Shows additional information in the `_embedded` resource list. Options are `revision` and `currentRevision`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  languages?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      agreement?: {
+        id?: string | null
+      } | null,
+      currentRevision?: {
+        id?: string | null
+      } | null,
+      displayName?: string | null,
+      enabled?: boolean | null,
+      id?: string | null,
+      locale?: string | null,
+      userExperience?: {
+        acceptCheckboxText?: string | null,
+        continueButtonText?: string | null,
+        declineButtonText?: string | null
+      } | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      default?: boolean | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      locale?: string | null,
+      name?: string | null,
+      createdAt?: string | null,
+      customerAdded?: boolean | null,
+      updatedAt?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## languages.update
+
+`agreements.languages.update`
+
+Updates the property values for the language resource ID specified in the request URL. Needs the PingOne permission `langmgt:update:language`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.agreements.languages.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8',
+	languageID: '8bedc287-d958-5241-a6c6-b96e23bf555f',
+	locale: 'en-US',
+	displayName: 'Language_de0fb5e5-7e31-5cdb-8198-d122cd1b8f9c',
+	enabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+| `languageID` | `string` | Yes | The ID of the language. |
+| `agreement` | `object` | No | — |
+| `currentRevision` | `object` | No | — |
+| `displayName` | `string` | Yes | A string that is used as the title of the agreement for the language presented to the user. This is a required property. |
+| `enabled` | `boolean` | Yes | A boolean that maps directly with a language being enabled or displayed for the environment within the platform. This is a required property. |
+| `locale` | `string` | Yes | A string that specifies the tag for identifying the language resource associated with this agreement consent (for example, en-US). This is a required property. For more information about language tags, see Tags for Identifying Languages. |
+| `userExperience` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="agreement full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="currentRevision full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="userExperience full type">
+
+```text
+{
+  acceptCheckboxText?: string,
+  continueButtonText?: string,
+  declineButtonText?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `agreement` | `object \| null` | No | — |
+| `currentRevision` | `object \| null` | No | — |
+| `displayName` | `string \| null` | No | A string that is used as the title of the agreement for the language presented to the user. This is a required property. |
+| `enabled` | `boolean \| null` | No | A boolean that maps directly with a language being enabled or displayed for the environment within the platform. This is a required property. |
+| `id` | `string \| null` | No | A string that specifies the language ID. |
+| `locale` | `string \| null` | No | A string that specifies the tag for identifying the language resource associated with this agreement consent (for example, en-US). This is a required property. For more information about language tags, see Tags for Identifying Languages. |
+| `userExperience` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="agreement full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentRevision full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userExperience full type">
+
+```text
+{
+  acceptCheckboxText?: string | null,
+  continueButtonText?: string | null,
+  declineButtonText?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agreements.list`
+
+Returns a list of all agreement resources for the specified environment resource. Note: Response data paging is not available at this time. Needs the PingOne permission `agreements:read:agreement`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.agreements.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  agreements?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    consentsAggregatedAt?: string | null,
+    description?: string | null,
+    enabled?: boolean | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    totalExpiredConsents?: number | null,
+    id?: string | null,
+    name?: string | null,
+    reconsentPeriodDays?: number | null,
+    totalConsents?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revisions.create
+
+`agreements.revisions.create`
+
+Creates a new revision resource in the specified environment. The request body must include values for the `effectiveAt`, `requireReconsent`, and `text` properties. Note: When setting the agreement revision's `effectiveAt` property to a variable such as `{now}`, you need to calculate the now value and set it as an ISO timestamp (for example, `2022-04-27T21:40:58.467Z`). Also, verify that your computer's Set date and time automatically system property is enabled. If it is disabled, it could result in a discrepancy that causes an error when setting the effective date. The browser's javascript depends on the machine's running time to save the agreement revision date. The response does not include the `text` property. To access this value, use the `_links.text` URL. Needs the PingOne permission `agreements:create:agreement`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.agreements.revisions.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8',
+	languageID: '8bedc287-d958-5241-a6c6-b96e23bf555f',
+	effectiveAt: '2098-08-01T22:45:44.497Z',
+	requireReconsent: false,
+	text: 'Test, test, test',
+	contentType: 'text/plain',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+| `languageID` | `string` | Yes | The ID of the language. |
+| `agreement` | `object` | No | — |
+| `contentType` | `text/html \| text/plain` | Yes | An immutable string that specifies the content type of text. Options are text/html and text/plain, as defined by [rfc-6838](https://datatracker.ietf.org/doc/html/rfc6838#section-4.2.1) and [Media Types/text](https://www.iana.org/assignments/media-types/media-types.xhtml#text). This attribute is supported in POST requests only. |
+| `effectiveAt` | `string` | Yes | A date that specifies the start date that the revision is presented to users. This property value can be modified only if the current value is a date that has not already passed. The effective date must be unique for each language agreement, and the property value can be the present date or a future date only. |
+| `language` | `object` | No | — |
+| `requireReconsent` | `boolean` | Yes | A boolean that specifies whether the user is required to provide consent to the language revision after it becomes effective. |
+| `text` | `string` | Yes | An immutable string that specifies text or HTML for the revision. This attribute is supported in POST requests only. For more information, see contentType. |
+
+<AccordionGroup>
+<Accordion title="agreement full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="language full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `agreement` | `object \| null` | No | — |
+| `contentType` | `string \| null` | No | An immutable string that specifies the content type of text. Options are text/html and text/plain, as defined by [rfc-6838](https://datatracker.ietf.org/doc/html/rfc6838#section-4.2.1) and [Media Types/text](https://www.iana.org/assignments/media-types/media-types.xhtml#text). This attribute is supported in POST requests only. |
+| `effectiveAt` | `string \| null` | No | A date that specifies the start date that the revision is presented to users. This property value can be modified only if the current value is a date that has not already passed. The effective date must be unique for each language agreement, and the property value can be the present date or a future date only. |
+| `id` | `string \| null` | No | A read-only string that specifies the revision ID. |
+| `language` | `object \| null` | No | — |
+| `notValidAfter` | `string \| null` | No | A date that specifies whether the revision is still valid in the context of all revisions for a language. This property is calculated dynamically at read time, taking into consideration the agreement language, the language enabled property, and the agreement enabled property. When a new revision is added, the notValidAfter property values for all other previous revisions might be impacted. For example, if a new revision becomes effective and it forces reconsent, then all older revisions are no longer valid. |
+| `requireReconsent` | `boolean \| null` | No | A boolean that specifies whether the user is required to provide consent to the language revision after it becomes effective. |
+| `text` | `string \| null` | No | An immutable string that specifies text or HTML for the revision. This attribute is supported in POST requests only. For more information, see contentType. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="agreement full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="language full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revisions.delete
+
+`agreements.revisions.delete`
+
+Deletes the revision resource. The `DELETE` operation is successful only if there are no user consents associated with the revision resource. Needs the PingOne permission `agreements:delete:agreement`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.agreements.revisions.delete({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8',
+	languageID: '8bedc287-d958-5241-a6c6-b96e23bf555f',
+	revisionID: '3c12a624-bdb0-5c3c-bd27-d49509a23b28',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+| `languageID` | `string` | Yes | The ID of the language. |
+| `revisionID` | `string` | Yes | The ID of the revision. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## revisions.get
+
+`agreements.revisions.get`
+
+To get information about a single revision, use this call to return data only for the revision resource with the specified ID. The response does not include the `text` property. To access this value, use the `_links.text` URL. Needs the PingOne permission `agreements:read:agreement`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.agreements.revisions.get({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8',
+	languageID: '8bedc287-d958-5241-a6c6-b96e23bf555f',
+	revisionID: '3c12a624-bdb0-5c3c-bd27-d49509a23b28',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+| `languageID` | `string` | Yes | The ID of the language. |
+| `revisionID` | `string` | Yes | The ID of the revision. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `agreement` | `object \| null` | No | — |
+| `contentType` | `string \| null` | No | An immutable string that specifies the content type of text. Options are text/html and text/plain, as defined by [rfc-6838](https://datatracker.ietf.org/doc/html/rfc6838#section-4.2.1) and [Media Types/text](https://www.iana.org/assignments/media-types/media-types.xhtml#text). This attribute is supported in POST requests only. |
+| `effectiveAt` | `string \| null` | No | A date that specifies the start date that the revision is presented to users. This property value can be modified only if the current value is a date that has not already passed. The effective date must be unique for each language agreement, and the property value can be the present date or a future date only. |
+| `id` | `string \| null` | No | A read-only string that specifies the revision ID. |
+| `language` | `object \| null` | No | — |
+| `notValidAfter` | `string \| null` | No | A date that specifies whether the revision is still valid in the context of all revisions for a language. This property is calculated dynamically at read time, taking into consideration the agreement language, the language enabled property, and the agreement enabled property. When a new revision is added, the notValidAfter property values for all other previous revisions might be impacted. For example, if a new revision becomes effective and it forces reconsent, then all older revisions are no longer valid. |
+| `requireReconsent` | `boolean \| null` | No | A boolean that specifies whether the user is required to provide consent to the language revision after it becomes effective. |
+| `text` | `string \| null` | No | An immutable string that specifies text or HTML for the revision. This attribute is supported in POST requests only. For more information, see contentType. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="agreement full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="language full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revisions.list
+
+`agreements.revisions.list`
+
+Returns all revision resources associated with the agreement and language resource IDs specified in the request URL. The response does not include the `text` property. To access this value, use the `_links.text` URL. Note: Response data paging is not available at this time. Needs the PingOne permission `agreements:read:agreement`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.agreements.revisions.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8', languageID: '8bedc287-d958-5241-a6c6-b96e23bf555f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+| `languageID` | `string` | Yes | The ID of the language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  revisions?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    agreement?: {
+      id?: string | null
+    } | null,
+    contentType?: string | null,
+    effectiveAt?: string | null,
+    id?: string | null,
+    language?: {
+      id?: string | null
+    } | null,
+    notValidAfter?: string | null,
+    requireReconsent?: boolean | null,
+    text?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agreements.update`
+
+To update a property value associated with a selected agreement, use this call to update the agreement resource. Needs the PingOne permission `agreements:update:agreement`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.agreements.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	agreementID: '43198d6f-96aa-5c1b-ba95-262d541a39f8',
+	name: 'Agreement_1_UPDATED_de0fb5e5-7e31-5cdb-8198-d122cd1b8f9c',
+	reconsentPeriodDays: 360,
+	enabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `agreementID` | `string` | Yes | The ID of the agreement. |
+| `description` | `string` | No | A string that specifies the description of the agreement. |
+| `enabled` | `boolean` | Yes | A boolean that specifies the current enabled state of the agreement. This is a required property. The agreement must support the default language to be enabled. It cannot be disabled if it is referenced by a sign-on action. When an agreement is disabled, it is not used anywhere it is configured across PingOne. |
+| `environment` | `object` | No | — |
+| `name` | `string` | Yes | A string that specifies the name of the agreement resource. This is a required property. |
+| `reconsentPeriodDays` | `number` | No | A number that represents the number of days until a consent to this agreement expires. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `consentsAggregatedAt` | `string \| null` | No | The time the consent count metric was last updated. This value is typically updated once every 24 hours. |
+| `description` | `string \| null` | No | A string that specifies the description of the agreement. |
+| `enabled` | `boolean \| null` | No | A boolean that specifies the current enabled state of the agreement. This is a required property. The agreement must support the default language to be enabled. It cannot be disabled if it is referenced by a sign-on action. When an agreement is disabled, it is not used anywhere it is configured across PingOne. |
+| `environment` | `object \| null` | No | — |
+| `totalExpiredConsents` | `number \| null` | No | An integer that identifies the number of users who have consented to the agreement, but their consent has expired. This value is last calculated at the consentCountsUpdatedAt time. |
+| `id` | `string \| null` | No | A string that specifies the agreement ID. |
+| `name` | `string \| null` | No | A string that specifies the name of the agreement resource. This is a required property. |
+| `reconsentPeriodDays` | `number \| null` | No | A number that represents the number of days until a consent to this agreement expires. |
+| `totalConsents` | `number \| null` | No | An integer that identifies the total number of users who have consented to the agreement. This value is last calculated at the consentCountsUpdatedAt time. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

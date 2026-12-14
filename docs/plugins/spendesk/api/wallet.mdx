@@ -1,0 +1,128 @@
+---
+title: "Spendesk API: Wallet"
+sidebarTitle: "Wallet"
+description: "Spendesk API reference for Wallet: 2 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSummary
+
+`wallet.getSummary`
+
+Allowed Scopes: `wallet-summary:read` Return the details of the wallet (Spendesk entity), such as company name, remaining amounts, etc. Wallet summary data is cached for up to 20 minutes. Changes, including those made through the API, can take up to 20 minutes to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.wallet.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  allocatedOnCards?: {
+    physicalAmount?: number | null,
+    singlePurchaseAmount?: number | null,
+    subscriptionAmount?: number | null,
+    totalAllocatedAmount?: number | null
+  } | null,
+  currency?: string | null,
+  id?: string | null,
+  name?: string | null,
+  scheduledTransfersAmount?: {
+    scheduledExpenseClaimsAmount?: number | null,
+    scheduledInvoicesAmount?: number | null,
+    totalScheduledTransferAmount?: number | null
+  } | null,
+  status?: string | null,
+  totalAllocatedAmount?: number | null,
+  totalAmount?: number | null,
+  totalAvailableAmount?: number | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLoads
+
+`wallet.listLoads`
+
+Allowed Scopes: `wallet-load:read` Returns wallet loads of the Spendesk entity (company), either via wiretransfers to Spendesk or via card payments. On GBP wallets `page` is ignored: while `meta.pagination.hasNextPage` is true, follow `meta.pagination.nextUrl` (or send `meta.pagination.nextCursor` as `cursor` with the same `from` and `to`) to get the next page. There, `meta.pagination.total` counts only the rows on the current page, so stop on `hasNextPage`, not on `total`. Wallet loads data are cached for up to 24 hours. Changes, including those made through the API, can take up to 24 hours to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.wallet.listLoads({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `from` | `string` | No | Start date of the requested period, with timezone offset (`Z` for UTC). |
+| `to` | `string` | No | End date of the requested period, with timezone offset (`Z` for UTC). |
+| `cursor` | `string` | No | GBP wallets only: `meta.pagination.nextCursor` from the previous page. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    amount?: number | null,
+    bankName?: string | null,
+    createdAt?: string | null,
+    currency?: string | null,
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null,
+      hasNextPage?: boolean | null,
+      nextCursor?: string | null | null,
+      nextUrl?: string | null | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

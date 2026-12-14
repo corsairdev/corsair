@@ -1,0 +1,847 @@
+---
+title: "FreeAgent API: Bank Transaction Explanations"
+sidebarTitle: "Bank Transaction Explanations"
+description: "FreeAgent API reference for Bank Transaction Explanations: 9 `freeagent.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreeAgent API reference](/plugins/freeagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bankTransactionExplanations.create`
+
+Create a bank transaction explanation
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.bankTransactionExplanations.create({
+	explanation: {
+		bank_account: 'https://api.freeagent.com/v2/bank_accounts/1',
+		dated_on: '2026-10-01',
+		gross_value: '-5.0',
+		category: 'https://api.freeagent.com/v2/categories/285',
+		description: 'Train ticket',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `explanation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="explanation full type">
+
+```text
+{
+  capital_asset?: {
+    depreciation_profile: {
+      method: straight_line | reducing_balance | no_depreciation,
+      frequency?: monthly | annually,
+      asset_life_years?: number,
+      annual_depreciation_percentage?: number
+    }
+  },
+  bank_account?: string,
+  bank_transaction?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  dated_on: string,
+  gross_value: string | number,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  second_sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  description?: string,
+  category?: string,
+  cheque_number?: string,
+  project?: string,
+  rebill_type?: cost | markup | price,
+  rebill_factor?: string | number,
+  receipt_reference?: string,
+  paid_invoice?: string,
+  paid_bill?: string,
+  paid_user?: string,
+  transfer_bank_account?: string,
+  stock_item?: string,
+  stock_altering_quantity?: string | number,
+  asset_life_years?: string | number,
+  disposed_asset?: string,
+  property?: string,
+  direct_contact?: string,
+  tracking_group_labels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_transaction_explanation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bank_transaction_explanation full type">
+
+```text
+{
+  url?: string,
+  bank_account?: string,
+  bank_transaction?: string,
+  type?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  dated_on?: string,
+  gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  second_sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  description?: string,
+  category?: string,
+  cheque_number?: string,
+  attachments?: {
+    url: string
+  }[],
+  attachment?: {
+    url: string,
+    content_src?: string,
+    content_src_medium?: string,
+    content_src_small?: string,
+    expires_at?: string,
+    content_type?: string,
+    file_name?: string,
+    file_size?: number,
+    description?: string
+  },
+  marked_for_review?: boolean,
+  is_money_in?: boolean,
+  is_money_out?: boolean,
+  is_money_paid_to_user?: boolean,
+  is_locked?: boolean,
+  locked_attributes?: string[],
+  locked_reason?: string,
+  is_deletable?: boolean,
+  project?: string,
+  rebill_type?: cost | markup | price,
+  rebill_factor?: string | number,
+  receipt_reference?: string,
+  paid_invoice?: string,
+  paid_bill?: string,
+  paid_user?: string,
+  transfer_bank_account?: string,
+  stock_item?: string,
+  stock_altering_quantity?: string | number,
+  capital_asset?: string,
+  asset_life_years?: string | number,
+  disposed_asset?: string,
+  property?: string,
+  direct_contact?: string,
+  tracking_groups?: {
+    url: string,
+    name: string,
+    status: active | hidden,
+    labels: {
+      url: string,
+      name: string,
+      status: active | hidden
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAttachments
+
+`bankTransactionExplanations.createAttachments`
+
+Add up to ten explanation attachments in one call
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.bankTransactionExplanations.createAttachments({
+	id: '1',
+	attachments: [{ data: 'YQ==', file_name: 'note.txt', content_type: 'text/plain' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `attachments` | `object[]` | Yes | — |
+
+Sends base64 file data as JSON. FreeAgent allows up to ten attachments per request and up to fifty on an explanation.
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  data: string,
+  file_name: string,
+  content_type: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  url: string,
+  content_src?: string,
+  content_src_medium?: string,
+  content_src_small?: string,
+  expires_at?: string,
+  content_type?: string,
+  file_name?: string,
+  file_size?: number,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`bankTransactionExplanations.delete`
+
+Delete a bank transaction explanation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.bankTransactionExplanations.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAttachments
+
+`bankTransactionExplanations.deleteAttachments`
+
+Delete all attachments from an explanation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.bankTransactionExplanations.deleteAttachments({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  url: string,
+  content_src?: string,
+  content_src_medium?: string,
+  content_src_small?: string,
+  expires_at?: string,
+  content_type?: string,
+  file_name?: string,
+  file_size?: number,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bankTransactionExplanations.get`
+
+Get a bank transaction explanation
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.bankTransactionExplanations.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_transaction_explanation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bank_transaction_explanation full type">
+
+```text
+{
+  url?: string,
+  bank_account?: string,
+  bank_transaction?: string,
+  type?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  dated_on?: string,
+  gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  second_sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  description?: string,
+  category?: string,
+  cheque_number?: string,
+  attachments?: {
+    url: string
+  }[],
+  attachment?: {
+    url: string,
+    content_src?: string,
+    content_src_medium?: string,
+    content_src_small?: string,
+    expires_at?: string,
+    content_type?: string,
+    file_name?: string,
+    file_size?: number,
+    description?: string
+  },
+  marked_for_review?: boolean,
+  is_money_in?: boolean,
+  is_money_out?: boolean,
+  is_money_paid_to_user?: boolean,
+  is_locked?: boolean,
+  locked_attributes?: string[],
+  locked_reason?: string,
+  is_deletable?: boolean,
+  project?: string,
+  rebill_type?: cost | markup | price,
+  rebill_factor?: string | number,
+  receipt_reference?: string,
+  paid_invoice?: string,
+  paid_bill?: string,
+  paid_user?: string,
+  transfer_bank_account?: string,
+  stock_item?: string,
+  stock_altering_quantity?: string | number,
+  capital_asset?: string,
+  asset_life_years?: string | number,
+  disposed_asset?: string,
+  property?: string,
+  direct_contact?: string,
+  tracking_groups?: {
+    url: string,
+    name: string,
+    status: active | hidden,
+    labels: {
+      url: string,
+      name: string,
+      status: active | hidden
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bankTransactionExplanations.list`
+
+List bank transaction explanations with pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.bankTransactionExplanations.list({
+	query: { bank_account: 'https://api.freeagent.com/v2/bank_accounts/1', from_date: '2026-10-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  per_page?: number,
+  bank_account: string,
+  from_date?: string,
+  to_date?: string,
+  updated_since?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_transaction_explanations` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bank_transaction_explanations full type">
+
+```text
+{
+  url?: string,
+  bank_account?: string,
+  bank_transaction?: string,
+  type?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  dated_on?: string,
+  gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  second_sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  description?: string,
+  category?: string,
+  cheque_number?: string,
+  attachments?: {
+    url: string
+  }[],
+  attachment?: {
+    url: string,
+    content_src?: string,
+    content_src_medium?: string,
+    content_src_small?: string,
+    expires_at?: string,
+    content_type?: string,
+    file_name?: string,
+    file_size?: number,
+    description?: string
+  },
+  marked_for_review?: boolean,
+  is_money_in?: boolean,
+  is_money_out?: boolean,
+  is_money_paid_to_user?: boolean,
+  is_locked?: boolean,
+  locked_attributes?: string[],
+  locked_reason?: string,
+  is_deletable?: boolean,
+  project?: string,
+  rebill_type?: cost | markup | price,
+  rebill_factor?: string | number,
+  receipt_reference?: string,
+  paid_invoice?: string,
+  paid_bill?: string,
+  paid_user?: string,
+  transfer_bank_account?: string,
+  stock_item?: string,
+  stock_altering_quantity?: string | number,
+  capital_asset?: string,
+  asset_life_years?: string | number,
+  disposed_asset?: string,
+  property?: string,
+  direct_contact?: string,
+  tracking_groups?: {
+    url: string,
+    name: string,
+    status: active | hidden,
+    labels: {
+      url: string,
+      name: string,
+      status: active | hidden
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  link: string | null,
+  total_count: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`bankTransactionExplanations.listAttachments`
+
+List explanation attachments using API version 2026-09-01
+
+**Risk:** `read`
+
+```ts
+await corsair.freeagent.api.bankTransactionExplanations.listAttachments({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+Uses X-Api-Version 2026-09-01, the minimum version documented for the Bank Transaction Explanation Attachments API.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  url: string,
+  content_src?: string,
+  content_src_medium?: string,
+  content_src_small?: string,
+  expires_at?: string,
+  content_type?: string,
+  file_name?: string,
+  file_size?: number,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bankTransactionExplanations.update`
+
+Update a bank transaction explanation
+
+**Risk:** `write`
+
+```ts
+await corsair.freeagent.api.bankTransactionExplanations.update({
+	id: '1',
+	explanation: { description: 'Updated' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `explanation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="explanation full type">
+
+```text
+{
+  capital_asset?: {
+    depreciation_profile: {
+      method: straight_line | reducing_balance | no_depreciation,
+      frequency?: monthly | annually,
+      asset_life_years?: number,
+      annual_depreciation_percentage?: number
+    }
+  },
+  bank_account?: string,
+  bank_transaction?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  dated_on?: string,
+  gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  second_sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  description?: string,
+  category?: string,
+  cheque_number?: string,
+  project?: string,
+  rebill_type?: cost | markup | price,
+  rebill_factor?: string | number,
+  receipt_reference?: string,
+  paid_invoice?: string,
+  paid_bill?: string,
+  paid_user?: string,
+  transfer_bank_account?: string,
+  stock_item?: string,
+  stock_altering_quantity?: string | number,
+  asset_life_years?: string | number,
+  disposed_asset?: string,
+  property?: string,
+  direct_contact?: string,
+  tracking_group_labels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_transaction_explanation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bank_transaction_explanation full type">
+
+```text
+{
+  url?: string,
+  bank_account?: string,
+  bank_transaction?: string,
+  type?: string,
+  ec_status?: string,
+  place_of_supply?: string,
+  dated_on?: string,
+  gross_value?: string | number,
+  sales_tax_rate?: string | number,
+  second_sales_tax_rate?: string | number,
+  sales_tax_value?: string | number,
+  second_sales_tax_value?: string | number,
+  sales_tax_status?: string,
+  second_sales_tax_status?: string,
+  description?: string,
+  category?: string,
+  cheque_number?: string,
+  attachments?: {
+    url: string
+  }[],
+  attachment?: {
+    url: string,
+    content_src?: string,
+    content_src_medium?: string,
+    content_src_small?: string,
+    expires_at?: string,
+    content_type?: string,
+    file_name?: string,
+    file_size?: number,
+    description?: string
+  },
+  marked_for_review?: boolean,
+  is_money_in?: boolean,
+  is_money_out?: boolean,
+  is_money_paid_to_user?: boolean,
+  is_locked?: boolean,
+  locked_attributes?: string[],
+  locked_reason?: string,
+  is_deletable?: boolean,
+  project?: string,
+  rebill_type?: cost | markup | price,
+  rebill_factor?: string | number,
+  receipt_reference?: string,
+  paid_invoice?: string,
+  paid_bill?: string,
+  paid_user?: string,
+  transfer_bank_account?: string,
+  stock_item?: string,
+  stock_altering_quantity?: string | number,
+  capital_asset?: string,
+  asset_life_years?: string | number,
+  disposed_asset?: string,
+  property?: string,
+  direct_contact?: string,
+  tracking_groups?: {
+    url: string,
+    name: string,
+    status: active | hidden,
+    labels: {
+      url: string,
+      name: string,
+      status: active | hidden
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAttachments
+
+`bankTransactionExplanations.updateAttachments`
+
+Update, add, or remove explanation attachments
+
+**Risk:** `destructive`
+
+```ts
+await corsair.freeagent.api.bankTransactionExplanations.updateAttachments({
+	id: '1',
+	attachments: [{ url: 'https://api.freeagent.com/v2/attachments/2', _destroy: 'true' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `attachments` | `object[]` | Yes | — |
+
+A PUT can add, update, and remove attachments together; deletion uses the documented _destroy: "true" form.
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    data: string,
+    file_name: string,
+    content_type: string,
+    description?: string,
+    url: string
+  } | {
+    url: string,
+    _destroy: true
+  } | {
+    data: string,
+    file_name: string,
+    content_type: string,
+    description?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  url: string,
+  content_src?: string,
+  content_src_medium?: string,
+  content_src_small?: string,
+  expires_at?: string,
+  content_type?: string,
+  file_name?: string,
+  file_size?: number,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

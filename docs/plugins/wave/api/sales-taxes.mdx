@@ -1,0 +1,373 @@
+---
+title: "Wave API: Sales Taxes"
+sidebarTitle: "Sales Taxes"
+description: "Wave API reference for Sales Taxes: 5 `wave.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wave API reference](/plugins/wave/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`salesTaxes.archive`
+
+Archive a sales tax. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wave.api.salesTaxes.archive({
+	input: { id: 'SWQ6MTIzNDU=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesTax` | `object \| null` | No | Sales tax that was archived. |
+| `didSucceed` | `boolean \| null` | No | Indicates whether the sales tax was successfully deleted. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="salesTax full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  abbreviation?: string | null,
+  description?: string | null,
+  taxNumber?: string | null,
+  showTaxNumberOnInvoices?: boolean | null,
+  isCompound?: boolean | null,
+  isRecoverable?: boolean | null,
+  isArchived?: boolean | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`salesTaxes.create`
+
+Create a sales tax. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `write`
+
+```ts
+await corsair.wave.api.salesTaxes.create({
+	input: {
+		businessId: 'QnVzaW5lc3M6MTIzNDU=',
+		name: 'Sales Tax',
+		abbreviation: 'ST',
+		rate: '200.00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  businessId: string,
+  name: string,
+  abbreviation: string,
+  rate: string | number,
+  description?: string | null,
+  taxNumber?: string | null,
+  showTaxNumberOnInvoices?: boolean | null,
+  isCompound?: boolean | null,
+  isRecoverable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesTax` | `object \| null` | No | Sales tax that was created. |
+| `didSucceed` | `boolean \| null` | No | Indicates whether the sales tax was successfully created. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="salesTax full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  abbreviation?: string | null,
+  description?: string | null,
+  taxNumber?: string | null,
+  showTaxNumberOnInvoices?: boolean | null,
+  isCompound?: boolean | null,
+  isRecoverable?: boolean | null,
+  isArchived?: boolean | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`salesTaxes.get`
+
+Get a sales tax of the business. Runs the documented Wave GraphQL query.
+
+**Risk:** `read`
+
+```ts
+await corsair.wave.api.salesTaxes.get({ businessId: 'QnVzaW5lc3M6MTIzNDU=', id: 'SWQ6MTIzNDU=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | The business that owns this resource. |
+| `id` | `string` | Yes | ID of sales tax. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the sales tax. |
+| `name` | `string \| null` | No | Name of the tax. |
+| `abbreviation` | `string \| null` | No | A short form or code representing the sales tax. |
+| `description` | `string \| null` | No | User defined description for the sales tax. |
+| `taxNumber` | `string \| null` | No | The tax's issued identification number from a taxing authority. |
+| `showTaxNumberOnInvoices` | `boolean \| null` | No | Display tax number beside the tax name on an invoice. |
+| `isCompound` | `boolean \| null` | No | Is a compound tax, or stacked tax. This tax is calculated on top of the subtotal and other tax amounts. |
+| `isRecoverable` | `boolean \| null` | No | Is a recoverable tax. It is recoverable if you can deduct the tax that you as a business paid from the tax that you have collected. |
+| `isArchived` | `boolean \| null` | No | Is the sales tax hidden from view by default. |
+| `createdAt` | `string \| null` | No | When the sales tax was created. |
+| `modifiedAt` | `string \| null` | No | When the sales tax was last modified. |
+
+
+
+---
+
+## list
+
+`salesTaxes.list`
+
+List of sales taxes for the business. Runs the documented Wave GraphQL query.
+
+**Risk:** `read`
+
+```ts
+await corsair.wave.api.salesTaxes.list({ businessId: 'QnVzaW5lc3M6MTIzNDU=', page: 1, pageSize: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | The business that owns this resource. |
+| `isArchived` | `boolean \| null` | No | Find sales taxes matching isArchived. Use null to not filter. |
+| `modifiedAtAfter` | `string \| null` | No | Find sales taxes that were modified after this date. |
+| `modifiedAtBefore` | `string \| null` | No | Find sales taxes that were modified before this date. |
+| `page` | `number \| null` | No | 1-based page number to retrieve. |
+| `pageSize` | `number \| null` | No | Limit on how many items each page should return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | List of sales taxes. |
+| `pageInfo` | `object \| null` | No | Information about pagination. |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```text
+{
+  node?: {
+    id?: string | null,
+    name?: string | null,
+    abbreviation?: string | null,
+    description?: string | null,
+    taxNumber?: string | null,
+    showTaxNumberOnInvoices?: boolean | null,
+    isCompound?: boolean | null,
+    isRecoverable?: boolean | null,
+    isArchived?: boolean | null,
+    createdAt?: string | null,
+    modifiedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  currentPage?: number | null,
+  totalPages?: number | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`salesTaxes.update`
+
+Update a sales tax. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `write`
+
+```ts
+await corsair.wave.api.salesTaxes.update({
+	input: { id: 'SWQ6MTIzNDU=', name: 'Monthly bookkeeping' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  abbreviation?: string | null,
+  description?: string | null,
+  taxNumber?: string | null,
+  showTaxNumberOnInvoices?: boolean | null,
+  rates?: {
+    effective: string,
+    rate: string | number
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesTax` | `object \| null` | No | Sales tax that was patched. |
+| `didSucceed` | `boolean \| null` | No | Indicates whether the sales tax was successfully patched. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="salesTax full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  abbreviation?: string | null,
+  description?: string | null,
+  taxNumber?: string | null,
+  showTaxNumberOnInvoices?: boolean | null,
+  isCompound?: boolean | null,
+  isRecoverable?: boolean | null,
+  isArchived?: boolean | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

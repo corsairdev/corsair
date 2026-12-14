@@ -1,0 +1,149 @@
+---
+title: "Wistia API: Share Links"
+sidebarTitle: "Share Links"
+description: "Wistia API reference for Share Links: 4 `wistia.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wistia API reference](/plugins/wistia/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteForMedia
+
+`shareLinks.deleteForMedia`
+
+Deletes the share link for a media, revoking the URL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wistia.api.shareLinks.deleteForMedia({ mediaId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaId` | `string` | Yes | The hashed ID of the media. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Wistia accepted the call; it answered with no body. |
+
+
+
+---
+
+## getForMedia
+
+`shareLinks.getForMedia`
+
+Fetches the share link for a single media.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.shareLinks.getForMedia({ mediaId: '4d23503f70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaId` | `string` | Yes | The hashed ID of the media. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the share link. This appears in the link's URL. |
+| `media_id` | `string \| null` | No | The hashed ID of the media this share link points to. |
+| `url` | `string \| null` | No | The full URL viewers can use to view the media via this share link. |
+| `slug` | `string \| null \| null` | No | The share link's custom slug, if one is set. When present, the slug replaces the hashed ID in the link's URL. |
+| `visibility` | `string \| null` | No | Controls who can view the media via this share link. - `unlocked`: anyone with the link can view the media. - `account`: only signed-in members of the media's account can view. - `locked`: only contacts with access to the media's folder can view. - `domain_verified`: only viewers signed in with an email address at a domain verified on the media's account can view. Requires the account to be enrolled in the domain validation gate; otherwise setting this value returns 400. |
+| `created_at` | `string \| null` | No | When the share link was created. |
+| `updated_at` | `string \| null` | No | When the share link was last updated. |
+
+
+
+---
+
+## resolve
+
+`shareLinks.resolve`
+
+Resolves a share link URL segment — the part after `/s/` in a share link like `https://example.wistia.com/s/summer-sale` — to the share link and the media it points to, including the media's hashed ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.wistia.api.shareLinks.resolve({ identifier: 'northwind-identifier' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The share link's URL segment — its hashed ID or custom slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the share link. This appears in the link's URL. |
+| `media_id` | `string \| null` | No | The hashed ID of the media this share link points to. |
+| `url` | `string \| null` | No | The full URL viewers can use to view the media via this share link. |
+| `slug` | `string \| null \| null` | No | The share link's custom slug, if one is set. When present, the slug replaces the hashed ID in the link's URL. |
+| `visibility` | `string \| null` | No | Controls who can view the media via this share link. - `unlocked`: anyone with the link can view the media. - `account`: only signed-in members of the media's account can view. - `locked`: only contacts with access to the media's folder can view. - `domain_verified`: only viewers signed in with an email address at a domain verified on the media's account can view. Requires the account to be enrolled in the domain validation gate; otherwise setting this value returns 400. |
+| `created_at` | `string \| null` | No | When the share link was created. |
+| `updated_at` | `string \| null` | No | When the share link was last updated. |
+
+
+
+---
+
+## updateForMedia
+
+`shareLinks.updateForMedia`
+
+Updates the share link for a single media.
+
+**Risk:** `write`
+
+```ts
+await corsair.wistia.api.shareLinks.updateForMedia({ mediaId: '4d23503f70', visibility: 'unlocked' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaId` | `string` | Yes | The hashed ID of the media. |
+| `visibility` | `unlocked \| account \| locked \| domain_verified` | Yes | Controls who can view the media via this share link. - `unlocked`: anyone with the link can view the media. - `account`: only signed-in members of the media's account can view. - `locked`: only contacts with access to the media's folder can view. - `domain_verified`: only viewers signed in with an email address at a domain verified on the media's account can view. Requires the account to be enrolled in the domain validation gate; otherwise setting this value returns 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The hashed ID of the share link. This appears in the link's URL. |
+| `media_id` | `string \| null` | No | The hashed ID of the media this share link points to. |
+| `url` | `string \| null` | No | The full URL viewers can use to view the media via this share link. |
+| `slug` | `string \| null \| null` | No | The share link's custom slug, if one is set. When present, the slug replaces the hashed ID in the link's URL. |
+| `visibility` | `string \| null` | No | Controls who can view the media via this share link. - `unlocked`: anyone with the link can view the media. - `account`: only signed-in members of the media's account can view. - `locked`: only contacts with access to the media's folder can view. - `domain_verified`: only viewers signed in with an email address at a domain verified on the media's account can view. Requires the account to be enrolled in the domain validation gate; otherwise setting this value returns 400. |
+| `created_at` | `string \| null` | No | When the share link was created. |
+| `updated_at` | `string \| null` | No | When the share link was last updated. |
+
+
+
+---
+

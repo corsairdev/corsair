@@ -1,0 +1,184 @@
+---
+title: "Letta API: Access Tokens"
+sidebarTitle: "Access Tokens"
+description: "Letta API reference for Access Tokens: 3 `letta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Letta API reference](/plugins/letta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accessTokens.create`
+
+Create token (Cloud-only). Create a new client side access token with the specified configuration. Mints a client-side access token (it expires after 5 minutes unless expires_at says otherwise).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.accessTokens.create({
+	hostname: 'example',
+	policy: [{
+		id: 'doc_8f2k1x9q',
+		access: ['read_messages'],
+		type: 'agent',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hostname` | `string` | Yes | The hostname of the client side application. Please specify the full URL including the protocol (http or https). |
+| `policy` | `object[]` | Yes | — |
+| `expires_at` | `string` | No | The expiration date of the token. If not provided, the token will expire in 5 minutes |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  id: string,
+  access: (read_messages | write_messages | read_agent | write_agent)[],
+  type: agent
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `policy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    access?: string[] | null,
+    type?: string | null
+  }[] | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accessTokens.delete`
+
+Delete token (Cloud-only). Delete a client side access token. Letta Cloud refused every delete on 11-27 (400, its own body check fails even with no body); tokens expire on their own. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.letta.api.accessTokens.delete({ token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`accessTokens.list`
+
+List tokens (Cloud-only). List all client side access tokens for the current account. This is only available for cloud users.
+
+**Risk:** `read`
+
+```ts
+await corsair.letta.api.accessTokens.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | No | The agent ID to filter tokens by. If provided, only tokens for this agent will be returned. |
+| `limit` | `number` | No | The number of tokens to return per page. Defaults to 10. |
+| `offset` | `number` | No | The offset for pagination. Defaults to 0. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  tokens?: {
+    token?: string | null,
+    expiresAt?: string | null,
+    hostname?: string | null,
+    policy?: {
+      data?: {
+        id?: string | null,
+        access?: string[] | null,
+        type?: string | null
+      }[] | null,
+      version?: string | null
+    } | null
+  }[] | null
+}[] | {
+  hasNextPage?: boolean | null,
+  tokens?: {
+    token?: string | null,
+    expiresAt?: string | null,
+    hostname?: string | null,
+    policy?: {
+      data?: {
+        id?: string | null,
+        access?: string[] | null,
+        type?: string | null
+      }[] | null,
+      version?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

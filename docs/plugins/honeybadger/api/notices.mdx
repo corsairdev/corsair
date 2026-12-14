@@ -1,0 +1,210 @@
+---
+title: "Honeybadger API: Notices"
+sidebarTitle: "Notices"
+description: "Honeybadger API reference for Notices: 2 `honeybadger.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeybadger API reference](/plugins/honeybadger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`notices.get`
+
+Read one notice by its UUID, without naming its project or fault
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.notices.get({ uuid: '1e2ba1f0-4f3c-4b1a-9c7e-6f2f5c0f1a3b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The notice UUID, which addresses it without its project or fault. |
+| `unmapped` | `boolean` | No | Return the backtrace as the client reported it instead of source-mapped. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  fault_id: string,
+  project_id: string,
+  environment?: string | null,
+  message?: string | null,
+  created_at?: string | null,
+  request?: {
+    url?: string | null,
+    component?: string | null,
+    action?: string | null,
+    params?: Record<string, JsonValue> | null,
+    session?: Record<string, JsonValue> | null
+  } | null,
+  context?: Record<string, JsonValue> | null,
+  backtrace?: {
+    file?: string | null,
+    line?: number | null,
+    column?: number | null,
+    method?: string | null,
+    in_app?: boolean | null,
+    mapping?: string | null,
+    source?: {
+      first_line: number,
+      lines: string[]
+    }[] | null
+  }[] | null,
+  backtrace_mode?: string | null,
+  backtrace_total_frames?: number | null,
+  backtrace_truncated?: boolean | null,
+  request_fields_removed?: string[] | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notices.list`
+
+List a fault's notices newest first, with source-mapped backtraces unless `unmapped` is set
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.notices.list({ project_id: 'Xk9mZp', fault_id: '12345', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `limit` | `number` | No | Maximum items to return, 1 to 100. Defaults to 25. |
+| `before` | `string` | No | Cursor for older notices, taken from `links.older` or `pagination.oldest_cursor`. |
+| `after` | `string` | No | Cursor for newer notices, taken from `pagination.newest_cursor`. |
+| `unmapped` | `boolean` | No | Return the backtrace as the client reported it instead of source-mapped. Defaults to false. |
+
+The first page is the newest notices. Follow `links.older` for earlier ones; `links.newer` is always null here.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  fault_id: string,
+  project_id: string,
+  environment?: string | null,
+  message?: string | null,
+  created_at?: string | null,
+  request?: {
+    url?: string | null,
+    component?: string | null,
+    action?: string | null,
+    params?: Record<string, JsonValue> | null,
+    session?: Record<string, JsonValue> | null
+  } | null,
+  context?: Record<string, JsonValue> | null,
+  backtrace?: {
+    file?: string | null,
+    line?: number | null,
+    column?: number | null,
+    method?: string | null,
+    in_app?: boolean | null,
+    mapping?: string | null,
+    source?: {
+      first_line: number,
+      lines: string[]
+    }[] | null
+  }[] | null,
+  backtrace_mode?: string | null,
+  backtrace_total_frames?: number | null,
+  backtrace_truncated?: boolean | null,
+  request_fields_removed?: string[] | null,
+  links?: {
+    web: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  has_older?: boolean,
+  has_newer?: boolean,
+  oldest_cursor?: string | null,
+  newest_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  older?: string | null,
+  newer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

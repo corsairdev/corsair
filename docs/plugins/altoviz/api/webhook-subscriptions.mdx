@@ -1,0 +1,115 @@
+---
+title: "Altoviz API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Altoviz API reference for Webhook Subscriptions: 3 `altoviz.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Altoviz API reference](/plugins/altoviz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`webhookSubscriptions.list`
+
+List registered webhook subscriptions
+
+**Risk:** `read`
+
+```ts
+await corsair.altoviz.api.webhookSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  url?: string | null,
+  types?: string[] | null,
+  secretKey?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## register
+
+`webhookSubscriptions.register`
+
+Register a webhook subscription. The response id is 0 - list immediately after to get the real id.
+
+**Risk:** `write`
+
+```ts
+await corsair.altoviz.api.webhookSubscriptions.register({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `types` | `(CustomerCreated \| CustomerUpdated \| CustomerDeleted \| ContactCreated \| ContactUpdated \| ContactDeleted \| ProductCreated \| ProductUpdated \| ProductDeleted \| InvoiceCreated \| InvoiceUpdated \| InvoiceDeleted \| QuoteCreated \| QuoteUpdated \| QuoteDeleted)[]` | Yes | — |
+| `secretKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `types` | `string[] \| null` | No | — |
+| `secretKey` | `string \| null` | No | — |
+
+
+
+---
+
+## unregister
+
+`webhookSubscriptions.unregister`
+
+Unregister a webhook subscription by id or url. Exactly one of the two is required.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.altoviz.api.webhookSubscriptions.unregister({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `number` | No | — |
+| `url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `id` | `number` | No | — |
+| `url` | `string` | No | — |
+
+
+
+---
+

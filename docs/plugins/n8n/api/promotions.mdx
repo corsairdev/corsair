@@ -1,0 +1,5136 @@
+---
+title: "n8n API: Promotions"
+sidebarTitle: "Promotions"
+description: "n8n API reference for Promotions: 32 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## environments.addProject
+
+`promotions.environments.addProject`
+
+Beta: Link a project to a promotion environment. Beta — breaking changes may still occur without major version bump. Links a team project to a project-scoped environment. A project can have one environment for each direction. A direction without a project environment uses the instance environment. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.promotions.environments.addProject({ promotionEnvironmentId: 'example', projectId: 'VmwOO9HeTEj20kxM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+| `projectId` | `string` | Yes | The ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| null` | No | — |
+| `environmentId` | `string \| null` | No | — |
+
+
+
+---
+
+## environments.apply
+
+`promotions.environments.apply`
+
+Beta: Apply a package to the instance. Beta — breaking changes may still occur without major version bump. Checks the full package at the configured branch tip. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.promotions.environments.apply({ promotionEnvironmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+| `expectedSource` | `object` | No | — |
+| `expectedPreviewRevision` | `string` | No | The `revision` of the reviewed preview. The operation builds the preview again. When it differs, the operation returns status `preview-changed` and changes nothing. |
+
+<AccordionGroup>
+<Accordion title="expectedSource full type">
+
+```text
+{
+  environmentId: string,
+  branchName: string,
+  commitSha: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null,
+  counts?: {
+    projects?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      deleted?: number | null
+    } | null,
+    folders?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      moved?: number | null,
+      renamed?: number | null,
+      removed?: number | null
+    } | null,
+    workflows?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      moved?: number | null,
+      archived?: number | null,
+      deleted?: number | null,
+      publishing?: {
+        published?: number | null,
+        unpublished?: number | null,
+        unchanged?: number | null,
+        blocked?: number | null,
+        failed?: number | null
+      } | null
+    } | null,
+    credentials?: {
+      matched?: number | null,
+      stubbed?: number | null,
+      updated?: number | null
+    } | null,
+    dataTables?: {
+      matched?: number | null,
+      created?: number | null,
+      updated?: number | null
+    } | null,
+    variables?: {
+      matched?: number | null,
+      created?: number | null,
+      updated?: number | null,
+      stubbed?: number | null,
+      missing?: number | null
+    } | null,
+    tags?: {
+      matched?: number | null,
+      created?: number | null,
+      renamed?: number | null,
+      reconciled?: number | null,
+      skipped?: number | null
+    } | null
+  } | null,
+  warnings?: {
+    kind?: string | null,
+    code?: string | null,
+    name?: string | null,
+    scope?: {
+      kind?: string | null
+    } | null,
+    consumers?: {
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      workflows?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null,
+  check?: {
+    missingProjects?: {
+      id?: string | null,
+      name?: string | null,
+      icon?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null,
+      customTelemetryTags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    missingBindings?: (
+      {
+        kind?: string | null,
+        sourceId?: string | null,
+        name?: string | null,
+        credentialType?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        ownerProject?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        expressionData?: Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, string | boolean | (recursive)[] | Record<string, (recursive)>>)[] | Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, (recursive)>)[] | Record<string, (recursive)>>> | null
+      } | {
+        kind?: string | null,
+        name?: string | null,
+        variableType?: string | null,
+        scope?: {
+          kind?: string | null
+        } | {
+          kind?: string | null,
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null
+        } | null,
+        sourceValue?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      }
+    )[] | null,
+    accessRequirements?: {
+      kind?: string | null,
+      sourceId?: string | null,
+      name?: string | null,
+      credentialType?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    }[] | null,
+    conflicts?: (
+      {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null,
+        targetType?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null,
+        usageScope?: string | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        name?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        filePath?: string | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        changes?: (
+          {
+            kind?: string | null,
+            column?: string | null,
+            type?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            column?: string | null,
+            type?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            column?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          }
+        )[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        reason?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        projectExists?: boolean | null,
+        instanceProject?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        kind?: string | null,
+        code?: string | null
+      }
+    )[] | null,
+    warnings?: {
+      kind?: string | null,
+      code?: string | null,
+      name?: string | null,
+      scope?: {
+        kind?: string | null
+      } | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## environments.connect
+
+`promotions.environments.connect`
+
+Beta: Connect an environment. Beta — breaking changes may still occur without major version bump. Prepares the environment on the instance that handles the request. For a Git provider, this clones the configured branch into local storage. Safe to call repeatedly. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.promotions.environments.connect({ promotionEnvironmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `branchName` | `string \| null` | No | — |
+| `hasCheckout` | `boolean \| null` | No | — |
+
+
+
+---
+
+## environments.continueApply
+
+`promotions.environments.continueApply`
+
+Beta: Continue Apply after binding setup. Beta — breaking changes may still occur without major version bump. Rechecks the configured source and current target bindings. Send expectedSource with the environmentId, branchName, and full commitSha from the reviewed Apply result. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.promotions.environments.continueApply({
+	promotionEnvironmentId: 'example',
+	expectedSource: { environmentId: 'example', branchName: 'example', commitSha: '9fceb02d0ae598e95dc970b74767f19372d61af8' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+| `expectedSource` | `object` | Yes | — |
+| `expectedPreviewRevision` | `string` | No | The `revision` of the reviewed preview. The operation builds the preview again. When it differs, the operation returns status `preview-changed` and changes nothing. |
+| `confirmDestructiveChanges` | `boolean` | No | Also applies destructive data table changes, which a `destructive-change` conflict reports: removed or retyped columns. The values in those columns are removed. Rows and other columns are kept. On a full apply, also deletes the team projects that a `project-deletion` conflict reports, with everything in them. Without `expectedPreviewRevision`, the confirmation covers every such change and deletion when Continue runs, including those that are not in the reviewed result. |
+
+<AccordionGroup>
+<Accordion title="expectedSource full type">
+
+```text
+{
+  environmentId: string,
+  branchName: string,
+  commitSha: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null,
+  counts?: {
+    projects?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      deleted?: number | null
+    } | null,
+    folders?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      moved?: number | null,
+      renamed?: number | null,
+      removed?: number | null
+    } | null,
+    workflows?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      moved?: number | null,
+      archived?: number | null,
+      deleted?: number | null,
+      publishing?: {
+        published?: number | null,
+        unpublished?: number | null,
+        unchanged?: number | null,
+        blocked?: number | null,
+        failed?: number | null
+      } | null
+    } | null,
+    credentials?: {
+      matched?: number | null,
+      stubbed?: number | null,
+      updated?: number | null
+    } | null,
+    dataTables?: {
+      matched?: number | null,
+      created?: number | null,
+      updated?: number | null
+    } | null,
+    variables?: {
+      matched?: number | null,
+      created?: number | null,
+      updated?: number | null,
+      stubbed?: number | null,
+      missing?: number | null
+    } | null,
+    tags?: {
+      matched?: number | null,
+      created?: number | null,
+      renamed?: number | null,
+      reconciled?: number | null,
+      skipped?: number | null
+    } | null
+  } | null,
+  warnings?: {
+    kind?: string | null,
+    code?: string | null,
+    name?: string | null,
+    scope?: {
+      kind?: string | null
+    } | null,
+    consumers?: {
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      workflows?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null,
+  check?: {
+    missingProjects?: {
+      id?: string | null,
+      name?: string | null,
+      icon?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null,
+      customTelemetryTags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    missingBindings?: (
+      {
+        kind?: string | null,
+        sourceId?: string | null,
+        name?: string | null,
+        credentialType?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        ownerProject?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        expressionData?: Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, string | boolean | (recursive)[] | Record<string, (recursive)>>)[] | Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, (recursive)>)[] | Record<string, (recursive)>>> | null
+      } | {
+        kind?: string | null,
+        name?: string | null,
+        variableType?: string | null,
+        scope?: {
+          kind?: string | null
+        } | {
+          kind?: string | null,
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null
+        } | null,
+        sourceValue?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      }
+    )[] | null,
+    accessRequirements?: {
+      kind?: string | null,
+      sourceId?: string | null,
+      name?: string | null,
+      credentialType?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    }[] | null,
+    conflicts?: (
+      {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null,
+        targetType?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null,
+        usageScope?: string | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        name?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        filePath?: string | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        changes?: (
+          {
+            kind?: string | null,
+            column?: string | null,
+            type?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            column?: string | null,
+            type?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            column?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          }
+        )[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        reason?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        projectExists?: boolean | null,
+        instanceProject?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        kind?: string | null,
+        code?: string | null
+      }
+    )[] | null,
+    warnings?: {
+      kind?: string | null,
+      code?: string | null,
+      name?: string | null,
+      scope?: {
+        kind?: string | null
+      } | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## environments.create
+
+`promotions.environments.create`
+
+Beta: Create a promotion environment. Beta — breaking changes may still occur without major version bump. Creates an environment for one direction on an existing provider. The settings must match the direction. A GitLab remote URL must belong to the saved provider. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.promotions.environments.create({
+	name: 'example',
+	scope: 'instance',
+	providerId: 'example',
+	remote: { schemaVersion: 1, remoteUrl: 'https://example.com/callback' },
+	direction: 'apply',
+	settings: { schemaVersion: 1, branchName: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `name` | `string` | Yes | — |
+| `scope` | `instance \| projects` | Yes | — |
+| `providerId` | `string` | Yes | — |
+| `remote` | `object` | Yes | — |
+| `direction` | `apply \| promote` | Yes | — |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="remote full type">
+
+```text
+{
+  schemaVersion: 1,
+  remoteUrl: string
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  schemaVersion: 1,
+  branchName: string
+} | {
+  schemaVersion: 1,
+  baseBranchName: string,
+  createBranchOnPromotion: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  remote?: {
+    schemaVersion?: number | null,
+    remoteUrl?: string | null,
+    repositoryPath?: string | null
+  } | null,
+  provider?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    authType?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  direction?: string | null,
+  settings?: {
+    schemaVersion?: number | null,
+    branchName?: string | null
+  } | null,
+  checkout?: {
+    hasCheckout?: boolean | null,
+    matchesEnvironment?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  remote?: {
+    schemaVersion?: number | null,
+    remoteUrl?: string | null,
+    repositoryPath?: string | null
+  } | null,
+  provider?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    authType?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  direction?: string | null,
+  settings?: {
+    schemaVersion?: number | null,
+    baseBranchName?: string | null,
+    createBranchOnPromotion?: boolean | null
+  } | null,
+  checkout?: {
+    hasCheckout?: boolean | null,
+    matchesEnvironment?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## environments.delete
+
+`promotions.environments.delete`
+
+Beta: Delete a promotion environment. Beta — breaking changes may still occur without major version bump. Deletes the environment with its project links and local checkout. Its provider is kept. Nothing in the Git repository changes. The open promotion reviews of the environment close in n8n. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.promotions.environments.delete({ promotionEnvironmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## environments.disconnect
+
+`promotions.environments.disconnect`
+
+Beta: Remove an environment's local checkout. Beta — breaking changes may still occur without major version bump. Removes the local checkout on this instance, asks the other main instances to remove theirs, and keeps the environment, its credentials, and the trusted SSH host keys. Another operation on the same environment returns 423. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.promotions.environments.disconnect({ promotionEnvironmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `branchName` | `string \| null` | No | — |
+| `hasCheckout` | `boolean \| null` | No | — |
+
+
+
+---
+
+## environments.get
+
+`promotions.environments.get`
+
+Beta: Retrieve a promotion environment. Beta — breaking changes may still occur without major version bump. Returns the environment with its provider summary and the state of its local checkout. Requires the promotions:readEnvironments API key scope. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.environments.get({ promotionEnvironmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  remote?: {
+    schemaVersion?: number | null,
+    remoteUrl?: string | null,
+    repositoryPath?: string | null
+  } | null,
+  provider?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    authType?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  direction?: string | null,
+  settings?: {
+    schemaVersion?: number | null,
+    branchName?: string | null
+  } | null,
+  checkout?: {
+    hasCheckout?: boolean | null,
+    matchesEnvironment?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  remote?: {
+    schemaVersion?: number | null,
+    remoteUrl?: string | null,
+    repositoryPath?: string | null
+  } | null,
+  provider?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    authType?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  direction?: string | null,
+  settings?: {
+    schemaVersion?: number | null,
+    baseBranchName?: string | null,
+    createBranchOnPromotion?: boolean | null
+  } | null,
+  checkout?: {
+    hasCheckout?: boolean | null,
+    matchesEnvironment?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## environments.getChangeDetails
+
+`promotions.environments.getChangeDetails`
+
+Beta: Read the content of resources in the whole-instance Apply preview. Beta — breaking changes may still occur without major version bump. Returns the content before and after the change for up to 50 resources of the whole-instance Apply preview. Send the commitSha and the resource key values from the preview. The branch side is read at that commit. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.environments.getChangeDetails({
+	promotionEnvironmentId: 'example',
+	commitSha: '9fceb02d0ae598e95dc970b74767f19372d61af8',
+	keys: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+| `commitSha` | `string \| null` | Yes | The `commitSha` of the preview. `null` when the preview had none. |
+| `keys` | `string[]` | Yes | The `key` of each resource to read, from the preview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `object[] \| null` | No | — |
+| `missingKeys` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+(
+  {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      icon?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      customTelemetryTags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      icon?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      customTelemetryTags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null,
+      resourceType?: string | null,
+      parentFolderId?: string | null | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null,
+      resourceType?: string | null,
+      parentFolderId?: string | null | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      nodes?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        typeVersion?: number | null,
+        position?: number[] | null,
+        parameters?: Record<string, any> | null,
+        credentials?: Record<string, {
+          id?: string | null | null,
+          name?: string | null,
+          __aiGatewayManaged?: boolean | null
+        }> | null,
+        disabled?: boolean | null,
+        notes?: string | null,
+        notesInFlow?: boolean | null,
+        continueOnFail?: boolean | null,
+        retryOnFail?: boolean | null,
+        maxTries?: number | null,
+        waitBetweenTries?: number | null,
+        alwaysOutputData?: boolean | null,
+        executeOnce?: boolean | null,
+        onError?: string | null,
+        webhookId?: string | null
+      }[] | null,
+      connections?: Record<string, Record<string, (
+        {
+          node?: string | null,
+          type?: string | null,
+          index?: number | null
+        }[] | null
+      )[]>> | null,
+      nodeGroups?: {
+        id?: string | null,
+        name?: string | null,
+        nodeIds?: string[] | null,
+        description?: string | null
+      }[] | null,
+      settings?: Record<string, any> | null,
+      parentFolderId?: string | null | null,
+      isArchived?: boolean | null,
+      tagIds?: string[] | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      nodes?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        typeVersion?: number | null,
+        position?: number[] | null,
+        parameters?: Record<string, any> | null,
+        credentials?: Record<string, {
+          id?: string | null | null,
+          name?: string | null,
+          __aiGatewayManaged?: boolean | null
+        }> | null,
+        disabled?: boolean | null,
+        notes?: string | null,
+        notesInFlow?: boolean | null,
+        continueOnFail?: boolean | null,
+        retryOnFail?: boolean | null,
+        maxTries?: number | null,
+        waitBetweenTries?: number | null,
+        alwaysOutputData?: boolean | null,
+        executeOnce?: boolean | null,
+        onError?: string | null,
+        webhookId?: string | null
+      }[] | null,
+      connections?: Record<string, Record<string, (
+        {
+          node?: string | null,
+          type?: string | null,
+          index?: number | null
+        }[] | null
+      )[]>> | null,
+      nodeGroups?: {
+        id?: string | null,
+        name?: string | null,
+        nodeIds?: string[] | null,
+        description?: string | null
+      }[] | null,
+      settings?: Record<string, any> | null,
+      parentFolderId?: string | null | null,
+      isArchived?: boolean | null,
+      tagIds?: string[] | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      description?: string | null | null,
+      data?: Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, string | boolean | (recursive)[] | Record<string, (recursive)>>)[] | Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, (recursive)>)[] | Record<string, (recursive)>>> | null,
+      dataIsComplete?: boolean | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      description?: string | null | null,
+      data?: Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, string | boolean | (recursive)[] | Record<string, (recursive)>>)[] | Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, (recursive)>)[] | Record<string, (recursive)>>> | null,
+      dataIsComplete?: boolean | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null,
+      columns?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        index?: number | null
+      }[] | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null,
+      columns?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        index?: number | null
+      }[] | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null,
+    dataTableChanges?: (
+      {
+        kind?: string | null,
+        column?: string | null,
+        type?: string | null,
+        destructive?: boolean | null
+      } | {
+        kind?: string | null,
+        column?: string | null,
+        type?: string | null,
+        destructive?: boolean | null
+      } | {
+        kind?: string | null,
+        column?: string | null,
+        from?: string | null,
+        to?: string | null,
+        destructive?: boolean | null
+      } | {
+        kind?: string | null,
+        from?: string | null,
+        to?: string | null,
+        destructive?: boolean | null
+      } | {
+        kind?: string | null,
+        destructive?: boolean | null
+      } | {
+        kind?: string | null,
+        from?: string | null,
+        to?: string | null,
+        destructive?: boolean | null
+      }
+    )[] | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      name?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null | null,
+    after?: {
+      name?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null,
+    valueHidden?: boolean | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.list
+
+`promotions.environments.list`
+
+Beta: List promotion environments. Beta — breaking changes may still occur without major version bump. Returns a cursor-paginated list of environments. Filter by scope and direction for the instance environments, or by providerId to see which environments a provider edit affects. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.environments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `scope` | `instance \| projects` | No | — |
+| `direction` | `apply \| promote` | No | — |
+| `providerId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    scope?: string | null,
+    remote?: {
+      schemaVersion?: number | null,
+      remoteUrl?: string | null,
+      repositoryPath?: string | null
+    } | null,
+    provider?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      authType?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    direction?: string | null,
+    settings?: {
+      schemaVersion?: number | null,
+      branchName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    scope?: string | null,
+    remote?: {
+      schemaVersion?: number | null,
+      remoteUrl?: string | null,
+      repositoryPath?: string | null
+    } | null,
+    provider?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      authType?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    direction?: string | null,
+    settings?: {
+      schemaVersion?: number | null,
+      baseBranchName?: string | null,
+      createBranchOnPromotion?: boolean | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.listChanges
+
+`promotions.environments.listChanges`
+
+Beta: Preview the Apply of the whole instance. Beta — breaking changes may still occur without major version bump. Shows what applying the branch tip of an instance Apply environment changes on this instance, for every project of the package. resources and dependencies have the same shape as the project change preview. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.environments.listChanges({ promotionEnvironmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commitSha` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+| `dependencies` | `object[] \| null` | No | — |
+| `check` | `object \| null` | No | — |
+| `revision` | `string \| null` | No | Send it as `expectedPreviewRevision` to apply only when this instance still matches the preview. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  environmentId?: string | null,
+  branchName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  name?: string | null,
+  providerType?: string | null,
+  createBranchOnPromotion?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  id?: string | null,
+  name?: string | null,
+  previousName?: string | null,
+  previousId?: string | null,
+  parentKey?: string | null | null,
+  previousParentKey?: string | null | null,
+  change?: string | null,
+  selectable?: boolean | null,
+  movedToProject?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  movedFromProject?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  revision?: {
+    before?: string | null | null,
+    after?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  workflowKey?: string | null,
+  resourceKey?: string | null,
+  included?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="check full type">
+
+```text
+{
+  missingProjects?: {
+    id?: string | null,
+    name?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null
+    } | null,
+    description?: string | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  missingBindings?: (
+    {
+      kind?: string | null,
+      sourceId?: string | null,
+      name?: string | null,
+      credentialType?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      ownerProject?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      expressionData?: Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, string | boolean | (recursive)[] | Record<string, (recursive)>>)[] | Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, (recursive)>)[] | Record<string, (recursive)>>> | null
+    } | {
+      kind?: string | null,
+      name?: string | null,
+      variableType?: string | null,
+      scope?: {
+        kind?: string | null
+      } | {
+        kind?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null
+      } | null,
+      sourceValue?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    }
+  )[] | null,
+  accessRequirements?: {
+    kind?: string | null,
+    sourceId?: string | null,
+    name?: string | null,
+    credentialType?: string | null,
+    consumers?: {
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      workflows?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null,
+    code?: string | null
+  }[] | null,
+  conflicts?: (
+    {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    } | {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    } | {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    } | {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    } | {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null,
+      targetType?: string | null
+    } | {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null,
+      usageScope?: string | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      name?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      filePath?: string | null,
+      workflows?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      id?: string | null,
+      name?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      changes?: (
+        {
+          kind?: string | null,
+          column?: string | null,
+          type?: string | null,
+          destructive?: boolean | null
+        } | {
+          kind?: string | null,
+          column?: string | null,
+          type?: string | null,
+          destructive?: boolean | null
+        } | {
+          kind?: string | null,
+          column?: string | null,
+          from?: string | null,
+          to?: string | null,
+          destructive?: boolean | null
+        } | {
+          kind?: string | null,
+          from?: string | null,
+          to?: string | null,
+          destructive?: boolean | null
+        } | {
+          kind?: string | null,
+          destructive?: boolean | null
+        } | {
+          kind?: string | null,
+          from?: string | null,
+          to?: string | null,
+          destructive?: boolean | null
+        }
+      )[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      reason?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      id?: string | null,
+      name?: string | null,
+      reason?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      id?: string | null,
+      name?: string | null,
+      reason?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      reason?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      projectExists?: boolean | null,
+      instanceProject?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      kind?: string | null,
+      code?: string | null
+    }
+  )[] | null,
+  warnings?: {
+    kind?: string | null,
+    code?: string | null,
+    name?: string | null,
+    scope?: {
+      kind?: string | null
+    } | null,
+    consumers?: {
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      workflows?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  movedWorkflows?: {
+    id?: string | null,
+    name?: string | null,
+    project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    projectExists?: boolean | null,
+    instanceProject?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  movedFolders?: {
+    id?: string | null,
+    name?: string | null,
+    project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    projectExists?: boolean | null,
+    instanceProject?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.listMissingProjects
+
+`promotions.environments.listMissingProjects`
+
+Beta: List package projects that are missing on this instance. Beta — breaking changes may still occur without major version bump. Reads the package at the Apply branch tip and returns its team projects whose IDs do not exist on this instance. Projects are matched by ID, not by name. An ID that a personal project uses counts as existing. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.environments.listMissingProjects({ promotionEnvironmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| null` | No | — |
+| `git` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="git full type">
+
+```text
+{
+  commitSha?: string | null,
+  branchName?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  icon?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  description?: string | null,
+  customTelemetryTags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.listProjects
+
+`promotions.environments.listProjects`
+
+Beta: List projects linked to a promotion environment. Beta — breaking changes may still occur without major version bump. Requires the promotions:readEnvironments API key scope. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.environments.listProjects({ promotionEnvironmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectIds` | `string[] \| null` | No | — |
+
+
+
+---
+
+## environments.promote
+
+`promotions.environments.promote`
+
+Beta: Promote all team projects. Beta — breaking changes may still occur without major version bump. Exports every team project, commits it, and pushes to the configured base branch or a new timestamped branch. When the requireApproval setting is alwaysRequired, it always pushes a new branch, whatever the environment setting is. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.promotions.environments.promote({ promotionEnvironmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+| `commitMessage` | `string` | No | Message for the promotion commit. If you omit it, the commit uses a generated message. |
+| `force` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | — |
+| `git` | `object \| null` | No | — |
+| `review` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="counts full type">
+
+```text
+{
+  workflows?: number | null,
+  folders?: number | null,
+  credentials?: number | null,
+  dataTables?: number | null,
+  variables?: number | null,
+  tags?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="git full type">
+
+```text
+{
+  commitSha?: string | null,
+  branchName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="review full type">
+
+```text
+{
+  reviewId?: string | null,
+  number?: number | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  linkUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environments.removeProject
+
+`promotions.environments.removeProject`
+
+Beta: Unlink a project from a promotion environment. Beta — breaking changes may still occur without major version bump. Requires the promotions:manageEnvironments API key scope. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.promotions.environments.removeProject({ promotionEnvironmentId: 'example', projectId: 'VmwOO9HeTEj20kxM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+| `projectId` | `string` | Yes | The ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## environments.update
+
+`promotions.environments.update`
+
+Beta: Update a promotion environment. Beta — breaking changes may still occur without major version bump. Updates the name, provider, remote, or settings. A remote replaces the whole saved remote, and settings replace the whole saved settings. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.promotions.environments.update({ promotionEnvironmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionEnvironmentId` | `string` | Yes | The ID of the promotion environment. |
+| `name` | `string` | No | — |
+| `providerId` | `string` | No | — |
+| `remote` | `object` | No | — |
+| `settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="remote full type">
+
+```text
+{
+  schemaVersion: 1,
+  remoteUrl: string
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  schemaVersion: 1,
+  branchName: string
+} | {
+  schemaVersion: 1,
+  baseBranchName: string,
+  createBranchOnPromotion: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  remote?: {
+    schemaVersion?: number | null,
+    remoteUrl?: string | null,
+    repositoryPath?: string | null
+  } | null,
+  provider?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    authType?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  direction?: string | null,
+  settings?: {
+    schemaVersion?: number | null,
+    branchName?: string | null
+  } | null,
+  checkout?: {
+    hasCheckout?: boolean | null,
+    matchesEnvironment?: boolean | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  remote?: {
+    schemaVersion?: number | null,
+    remoteUrl?: string | null,
+    repositoryPath?: string | null
+  } | null,
+  provider?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    authType?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  direction?: string | null,
+  settings?: {
+    schemaVersion?: number | null,
+    baseBranchName?: string | null,
+    createBranchOnPromotion?: boolean | null
+  } | null,
+  checkout?: {
+    hasCheckout?: boolean | null,
+    matchesEnvironment?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## projects.apply
+
+`promotions.projects.apply`
+
+Beta: Apply a selection of a project's workflows and folders. Beta — breaking changes may still occur without major version bump. Applies selected changes from the project's Apply branch. The project's name, icon, description and telemetry tags always come from the branch, so a request without workflowIds and folderIds applies only the project. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.promotions.projects.apply({ projectId: 'VmwOO9HeTEj20kxM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `projectId` | `string` | Yes | The ID of the project. |
+| `workflowIds` | `string[]` | No | — |
+| `folderIds` | `string[]` | No | Folders of the project on the branch. Apply creates a selected folder, or moves and renames it to match the branch. |
+| `expectedSource` | `object` | No | — |
+| `expectedPreviewRevision` | `string` | No | The `revision` of the reviewed preview. The operation builds the preview again. When it differs, the operation returns status `preview-changed` and changes nothing. |
+
+<AccordionGroup>
+<Accordion title="expectedSource full type">
+
+```text
+{
+  environmentId: string,
+  branchName: string,
+  commitSha: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null,
+  counts?: {
+    projects?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      deleted?: number | null
+    } | null,
+    folders?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      moved?: number | null,
+      renamed?: number | null,
+      removed?: number | null
+    } | null,
+    workflows?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      moved?: number | null,
+      archived?: number | null,
+      deleted?: number | null,
+      publishing?: {
+        published?: number | null,
+        unpublished?: number | null,
+        unchanged?: number | null,
+        blocked?: number | null,
+        failed?: number | null
+      } | null
+    } | null,
+    credentials?: {
+      matched?: number | null,
+      stubbed?: number | null,
+      updated?: number | null
+    } | null,
+    dataTables?: {
+      matched?: number | null,
+      created?: number | null,
+      updated?: number | null
+    } | null,
+    variables?: {
+      matched?: number | null,
+      created?: number | null,
+      updated?: number | null,
+      stubbed?: number | null,
+      missing?: number | null
+    } | null,
+    tags?: {
+      matched?: number | null,
+      created?: number | null,
+      renamed?: number | null,
+      reconciled?: number | null,
+      skipped?: number | null
+    } | null
+  } | null,
+  warnings?: {
+    kind?: string | null,
+    code?: string | null,
+    name?: string | null,
+    scope?: {
+      kind?: string | null
+    } | null,
+    consumers?: {
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      workflows?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null,
+  check?: {
+    missingProjects?: {
+      id?: string | null,
+      name?: string | null,
+      icon?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null,
+      customTelemetryTags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    missingBindings?: (
+      {
+        kind?: string | null,
+        sourceId?: string | null,
+        name?: string | null,
+        credentialType?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        ownerProject?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        expressionData?: Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, string | boolean | (recursive)[] | Record<string, (recursive)>>)[] | Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, (recursive)>)[] | Record<string, (recursive)>>> | null
+      } | {
+        kind?: string | null,
+        name?: string | null,
+        variableType?: string | null,
+        scope?: {
+          kind?: string | null
+        } | {
+          kind?: string | null,
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null
+        } | null,
+        sourceValue?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      }
+    )[] | null,
+    accessRequirements?: {
+      kind?: string | null,
+      sourceId?: string | null,
+      name?: string | null,
+      credentialType?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    }[] | null,
+    conflicts?: (
+      {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null,
+        targetType?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null,
+        usageScope?: string | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        name?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        filePath?: string | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        changes?: (
+          {
+            kind?: string | null,
+            column?: string | null,
+            type?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            column?: string | null,
+            type?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            column?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          }
+        )[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        reason?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        projectExists?: boolean | null,
+        instanceProject?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        kind?: string | null,
+        code?: string | null
+      }
+    )[] | null,
+    warnings?: {
+      kind?: string | null,
+      code?: string | null,
+      name?: string | null,
+      scope?: {
+        kind?: string | null
+      } | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## projects.continueApply
+
+`promotions.projects.continueApply`
+
+Beta: Continue applying a selection after binding setup. Beta — breaking changes may still occur without major version bump. Rechecks the project's Apply source and the current bindings for the selection. Resend the full selection: workflowIds and folderIds. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.promotions.projects.continueApply({
+	projectId: 'VmwOO9HeTEj20kxM',
+	expectedSource: { environmentId: 'example', branchName: 'example', commitSha: '9fceb02d0ae598e95dc970b74767f19372d61af8' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `projectId` | `string` | Yes | The ID of the project. |
+| `workflowIds` | `string[]` | No | — |
+| `folderIds` | `string[]` | No | Folders of the project on the branch. Apply creates a selected folder, or moves and renames it to match the branch. |
+| `expectedSource` | `object` | Yes | — |
+| `expectedPreviewRevision` | `string` | No | The `revision` of the reviewed preview. The operation builds the preview again. When it differs, the operation returns status `preview-changed` and changes nothing. |
+| `confirmDestructiveChanges` | `boolean` | No | Also applies destructive data table changes, which a `destructive-change` conflict reports: removed or retyped columns. The values in those columns are removed. Rows and other columns are kept. On a full apply, also deletes the team projects that a `project-deletion` conflict reports, with everything in them. Without `expectedPreviewRevision`, the confirmation covers every such change and deletion when Continue runs, including those that are not in the reviewed result. |
+
+<AccordionGroup>
+<Accordion title="expectedSource full type">
+
+```text
+{
+  environmentId: string,
+  branchName: string,
+  commitSha: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null,
+  counts?: {
+    projects?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      deleted?: number | null
+    } | null,
+    folders?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      moved?: number | null,
+      renamed?: number | null,
+      removed?: number | null
+    } | null,
+    workflows?: {
+      created?: number | null,
+      updated?: number | null,
+      skipped?: number | null,
+      moved?: number | null,
+      archived?: number | null,
+      deleted?: number | null,
+      publishing?: {
+        published?: number | null,
+        unpublished?: number | null,
+        unchanged?: number | null,
+        blocked?: number | null,
+        failed?: number | null
+      } | null
+    } | null,
+    credentials?: {
+      matched?: number | null,
+      stubbed?: number | null,
+      updated?: number | null
+    } | null,
+    dataTables?: {
+      matched?: number | null,
+      created?: number | null,
+      updated?: number | null
+    } | null,
+    variables?: {
+      matched?: number | null,
+      created?: number | null,
+      updated?: number | null,
+      stubbed?: number | null,
+      missing?: number | null
+    } | null,
+    tags?: {
+      matched?: number | null,
+      created?: number | null,
+      renamed?: number | null,
+      reconciled?: number | null,
+      skipped?: number | null
+    } | null
+  } | null,
+  warnings?: {
+    kind?: string | null,
+    code?: string | null,
+    name?: string | null,
+    scope?: {
+      kind?: string | null
+    } | null,
+    consumers?: {
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      workflows?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null,
+  check?: {
+    missingProjects?: {
+      id?: string | null,
+      name?: string | null,
+      icon?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      description?: string | null,
+      customTelemetryTags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    missingBindings?: (
+      {
+        kind?: string | null,
+        sourceId?: string | null,
+        name?: string | null,
+        credentialType?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        ownerProject?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        expressionData?: Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, string | boolean | (recursive)[] | Record<string, (recursive)>>)[] | Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, (recursive)>)[] | Record<string, (recursive)>>> | null
+      } | {
+        kind?: string | null,
+        name?: string | null,
+        variableType?: string | null,
+        scope?: {
+          kind?: string | null
+        } | {
+          kind?: string | null,
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null
+        } | null,
+        sourceValue?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      }
+    )[] | null,
+    accessRequirements?: {
+      kind?: string | null,
+      sourceId?: string | null,
+      name?: string | null,
+      credentialType?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    }[] | null,
+    conflicts?: (
+      {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null,
+        targetType?: string | null
+      } | {
+        kind?: string | null,
+        sourceId?: string | null | null,
+        name?: string | null,
+        expectedTypes?: string[] | null,
+        filePath?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        code?: string | null,
+        usageScope?: string | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        name?: string | null,
+        referenceFiles?: string[] | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        filePath?: string | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null,
+        changes?: (
+          {
+            kind?: string | null,
+            column?: string | null,
+            type?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            column?: string | null,
+            type?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            column?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            destructive?: boolean | null
+          } | {
+            kind?: string | null,
+            from?: string | null,
+            to?: string | null,
+            destructive?: boolean | null
+          }
+        )[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null,
+        consumers?: {
+          project?: {
+            id?: string | null,
+            name?: string | null
+          } | null,
+          workflows?: {
+            id?: string | null,
+            name?: string | null
+          }[] | null
+        }[] | null
+      } | {
+        kind?: string | null,
+        code?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        reason?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        projectExists?: boolean | null,
+        instanceProject?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        kind?: string | null,
+        code?: string | null
+      }
+    )[] | null,
+    warnings?: {
+      kind?: string | null,
+      code?: string | null,
+      name?: string | null,
+      scope?: {
+        kind?: string | null
+      } | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null
+} | {
+  environmentId?: string | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## projects.getChangeDetails
+
+`promotions.projects.getChangeDetails`
+
+Beta: Read the content of changed resources. Beta — breaking changes may still occur without major version bump. Returns the content before and after the change for up to 50 resources of a change preview. Send the commitSha and the resource key values from the preview. The branch side is read at that commit. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.projects.getChangeDetails({
+	projectId: 'VmwOO9HeTEj20kxM',
+	direction: 'apply',
+	commitSha: '9fceb02d0ae598e95dc970b74767f19372d61af8',
+	keys: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `projectId` | `string` | Yes | The ID of the project. |
+| `direction` | `apply \| promote` | Yes | The direction of the promotion: apply or promote. |
+| `commitSha` | `string \| null` | Yes | The `commitSha` of the preview. `null` when the preview had none. |
+| `keys` | `string[]` | Yes | The `key` of each resource to read, from the preview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `object[] \| null` | No | — |
+| `missingKeys` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+(
+  {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      icon?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      customTelemetryTags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      icon?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      customTelemetryTags?: {
+        key?: string | null,
+        value?: string | null
+      }[] | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null,
+      resourceType?: string | null,
+      parentFolderId?: string | null | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null,
+      resourceType?: string | null,
+      parentFolderId?: string | null | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      nodes?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        typeVersion?: number | null,
+        position?: number[] | null,
+        parameters?: Record<string, any> | null,
+        credentials?: Record<string, {
+          id?: string | null | null,
+          name?: string | null,
+          __aiGatewayManaged?: boolean | null
+        }> | null,
+        disabled?: boolean | null,
+        notes?: string | null,
+        notesInFlow?: boolean | null,
+        continueOnFail?: boolean | null,
+        retryOnFail?: boolean | null,
+        maxTries?: number | null,
+        waitBetweenTries?: number | null,
+        alwaysOutputData?: boolean | null,
+        executeOnce?: boolean | null,
+        onError?: string | null,
+        webhookId?: string | null
+      }[] | null,
+      connections?: Record<string, Record<string, (
+        {
+          node?: string | null,
+          type?: string | null,
+          index?: number | null
+        }[] | null
+      )[]>> | null,
+      nodeGroups?: {
+        id?: string | null,
+        name?: string | null,
+        nodeIds?: string[] | null,
+        description?: string | null
+      }[] | null,
+      settings?: Record<string, any> | null,
+      parentFolderId?: string | null | null,
+      isArchived?: boolean | null,
+      tagIds?: string[] | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      nodes?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        typeVersion?: number | null,
+        position?: number[] | null,
+        parameters?: Record<string, any> | null,
+        credentials?: Record<string, {
+          id?: string | null | null,
+          name?: string | null,
+          __aiGatewayManaged?: boolean | null
+        }> | null,
+        disabled?: boolean | null,
+        notes?: string | null,
+        notesInFlow?: boolean | null,
+        continueOnFail?: boolean | null,
+        retryOnFail?: boolean | null,
+        maxTries?: number | null,
+        waitBetweenTries?: number | null,
+        alwaysOutputData?: boolean | null,
+        executeOnce?: boolean | null,
+        onError?: string | null,
+        webhookId?: string | null
+      }[] | null,
+      connections?: Record<string, Record<string, (
+        {
+          node?: string | null,
+          type?: string | null,
+          index?: number | null
+        }[] | null
+      )[]>> | null,
+      nodeGroups?: {
+        id?: string | null,
+        name?: string | null,
+        nodeIds?: string[] | null,
+        description?: string | null
+      }[] | null,
+      settings?: Record<string, any> | null,
+      parentFolderId?: string | null | null,
+      isArchived?: boolean | null,
+      tagIds?: string[] | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      description?: string | null | null,
+      data?: Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, string | boolean | (recursive)[] | Record<string, (recursive)>>)[] | Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, (recursive)>)[] | Record<string, (recursive)>>> | null,
+      dataIsComplete?: boolean | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      description?: string | null | null,
+      data?: Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, string | boolean | (recursive)[] | Record<string, (recursive)>>)[] | Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, (recursive)>)[] | Record<string, (recursive)>>> | null,
+      dataIsComplete?: boolean | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null,
+      columns?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        index?: number | null
+      }[] | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null,
+      columns?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        index?: number | null
+      }[] | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null,
+    dataTableChanges?: (
+      {
+        kind?: string | null,
+        column?: string | null,
+        type?: string | null,
+        destructive?: boolean | null
+      } | {
+        kind?: string | null,
+        column?: string | null,
+        type?: string | null,
+        destructive?: boolean | null
+      } | {
+        kind?: string | null,
+        column?: string | null,
+        from?: string | null,
+        to?: string | null,
+        destructive?: boolean | null
+      } | {
+        kind?: string | null,
+        from?: string | null,
+        to?: string | null,
+        destructive?: boolean | null
+      } | {
+        kind?: string | null,
+        destructive?: boolean | null
+      } | {
+        kind?: string | null,
+        from?: string | null,
+        to?: string | null,
+        destructive?: boolean | null
+      }
+    )[] | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      name?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null | null,
+    after?: {
+      name?: string | null,
+      type?: string | null,
+      value?: string | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null,
+    valueHidden?: boolean | null
+  } | {
+    key?: string | null,
+    type?: string | null,
+    before?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    after?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    revision?: {
+      before?: string | null | null,
+      after?: string | null | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.listChanges
+
+`promotions.projects.listChanges`
+
+Beta: Preview the changes of a project in one direction. Beta — breaking changes may still occur without major version bump. Compares a team project on this instance with the branch of its promotion environment for that direction. For promote the preview is what a promotion sends to the branch, and the key needs the promotions:promote scope. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.projects.listChanges({ projectId: 'VmwOO9HeTEj20kxM', direction: 'apply' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | The ID of the project. |
+| `direction` | `apply \| promote` | Yes | The direction of the promotion: apply or promote. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commitSha` | `string \| null \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+| `dependencies` | `object[] \| null` | No | — |
+| `blocker` | `object \| null` | No | Set when an open review already holds the changes of this project. The preview then lists no resources. Only a Promote that opens a review on a new branch sets it. |
+| `check` | `object \| null` | No | — |
+| `revision` | `string \| null` | No | A hash of what this preview shows. Send it as `expectedPreviewRevision` with Promote or Apply to run only when the preview did not change. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  environmentId?: string | null,
+  branchName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  name?: string | null,
+  providerType?: string | null,
+  createBranchOnPromotion?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  key?: string | null,
+  type?: string | null,
+  id?: string | null,
+  name?: string | null,
+  previousName?: string | null,
+  previousId?: string | null,
+  parentKey?: string | null | null,
+  previousParentKey?: string | null | null,
+  change?: string | null,
+  selectable?: boolean | null,
+  movedToProject?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  movedFromProject?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  revision?: {
+    before?: string | null | null,
+    after?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  workflowKey?: string | null,
+  resourceKey?: string | null,
+  included?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="blocker full type">
+
+```text
+{
+  code?: string | null,
+  reviewId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="check full type">
+
+```text
+{
+  missingProjects?: {
+    id?: string | null,
+    name?: string | null,
+    icon?: {
+      type?: string | null,
+      value?: string | null
+    } | null,
+    description?: string | null,
+    customTelemetryTags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  missingBindings?: (
+    {
+      kind?: string | null,
+      sourceId?: string | null,
+      name?: string | null,
+      credentialType?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      ownerProject?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      expressionData?: Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, string | boolean | (recursive)[] | Record<string, (recursive)>>)[] | Record<string, string | boolean | (string | boolean | (recursive)[] | Record<string, (recursive)>)[] | Record<string, (recursive)>>> | null
+    } | {
+      kind?: string | null,
+      name?: string | null,
+      variableType?: string | null,
+      scope?: {
+        kind?: string | null
+      } | {
+        kind?: string | null,
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null
+      } | null,
+      sourceValue?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    }
+  )[] | null,
+  accessRequirements?: {
+    kind?: string | null,
+    sourceId?: string | null,
+    name?: string | null,
+    credentialType?: string | null,
+    consumers?: {
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      workflows?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null,
+    code?: string | null
+  }[] | null,
+  conflicts?: (
+    {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    } | {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    } | {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    } | {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null
+    } | {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null,
+      targetType?: string | null
+    } | {
+      kind?: string | null,
+      sourceId?: string | null | null,
+      name?: string | null,
+      expectedTypes?: string[] | null,
+      filePath?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      code?: string | null,
+      usageScope?: string | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      name?: string | null,
+      referenceFiles?: string[] | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      filePath?: string | null,
+      workflows?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      id?: string | null,
+      name?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      changes?: (
+        {
+          kind?: string | null,
+          column?: string | null,
+          type?: string | null,
+          destructive?: boolean | null
+        } | {
+          kind?: string | null,
+          column?: string | null,
+          type?: string | null,
+          destructive?: boolean | null
+        } | {
+          kind?: string | null,
+          column?: string | null,
+          from?: string | null,
+          to?: string | null,
+          destructive?: boolean | null
+        } | {
+          kind?: string | null,
+          from?: string | null,
+          to?: string | null,
+          destructive?: boolean | null
+        } | {
+          kind?: string | null,
+          destructive?: boolean | null
+        } | {
+          kind?: string | null,
+          from?: string | null,
+          to?: string | null,
+          destructive?: boolean | null
+        }
+      )[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      reason?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      id?: string | null,
+      name?: string | null,
+      reason?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      id?: string | null,
+      name?: string | null,
+      reason?: string | null,
+      consumers?: {
+        project?: {
+          id?: string | null,
+          name?: string | null
+        } | null,
+        workflows?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null
+    } | {
+      kind?: string | null,
+      code?: string | null,
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      reason?: string | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      projectExists?: boolean | null,
+      instanceProject?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      kind?: string | null,
+      code?: string | null
+    }
+  )[] | null,
+  warnings?: {
+    kind?: string | null,
+    code?: string | null,
+    name?: string | null,
+    scope?: {
+      kind?: string | null
+    } | null,
+    consumers?: {
+      project?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      workflows?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  movedWorkflows?: {
+    id?: string | null,
+    name?: string | null,
+    project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    projectExists?: boolean | null,
+    instanceProject?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  movedFolders?: {
+    id?: string | null,
+    name?: string | null,
+    project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    projectExists?: boolean | null,
+    instanceProject?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.promote
+
+`promotions.projects.promote`
+
+Beta: Promote a selection of a project's workflows and folders. Beta — breaking changes may still occur without major version bump. Promotes a chosen set of a team project's workflows and folders to the branch of the project's Promote environment. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.promotions.projects.promote({ projectId: 'VmwOO9HeTEj20kxM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `projectId` | `string` | Yes | The ID of the project. |
+| `workflowIds` | `string[]` | No | — |
+| `folderIds` | `string[]` | No | Folders of the project to promote. Promote writes a selected folder with its current name and place, even when it is empty. |
+| `credentialIds` | `string[]` | No | Credentials that the project owns, to promote without a selected workflow that uses them. Promote writes a credential under the folder of its owner project. It never writes secret values. |
+| `commitMessage` | `string` | No | Message for the promotion commit. If you omit it, the commit uses a generated message. |
+| `expectedPreviewRevision` | `string` | No | The `revision` of the reviewed preview. The operation builds the preview again. When it differs, the operation returns status `preview-changed` and changes nothing. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  environmentId?: string | null,
+  counts?: {
+    workflows?: number | null,
+    folders?: number | null,
+    credentials?: number | null,
+    dataTables?: number | null,
+    variables?: number | null,
+    tags?: number | null
+  } | null,
+  git?: {
+    commitSha?: string | null,
+    branchName?: string | null
+  } | null,
+  review?: {
+    reviewId?: string | null,
+    number?: number | null,
+    webUrl?: string | null
+  } | null,
+  warnings?: {
+    message?: string | null,
+    linkUrl?: string | null
+  }[] | null,
+  status?: string | null
+} | {
+  status?: string | null,
+  environmentId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## providers.create
+
+`promotions.providers.create`
+
+Beta: Create a promotion provider. Beta — breaking changes may still occur without major version bump. Creates a provider and its authentication material. A Git host provider validates authenticated API access before it saves. For GitLab, the service uses n8n as the Git transport username. Its auth.username is optional. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.promotions.providers.create({
+	name: 'example',
+	type: 'git',
+	auth: { authType: 'ssh-key' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `name` | `string` | Yes | — |
+| `type` | `git \| gitlab` | Yes | — |
+| `auth` | `object` | Yes | — |
+| `config` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth full type">
+
+```text
+{
+  authType: ssh-key,
+  keyType?: ed25519 | rsa
+} | {
+  authType: token,
+  username?: string,
+  password: string
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  schemaVersion: 1,
+  baseUrl: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `object \| null` | No | — |
+| `publicKey` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  authType?: string | null,
+  config?: {
+    schemaVersion?: number | null,
+    publicKey?: string | null,
+    keyType?: string | null
+  } | {
+    schemaVersion?: number | null
+  } | {
+    schemaVersion?: number | null,
+    baseUrl?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## providers.delete
+
+`promotions.providers.delete`
+
+Beta: Delete a promotion provider. Beta — breaking changes may still occur without major version bump. A provider used by an environment cannot be deleted. Requires the promotions:manageProviders API key scope. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.promotions.providers.delete({ promotionProviderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionProviderId` | `string` | Yes | The ID of the promotion provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## providers.get
+
+`promotions.providers.get`
+
+Beta: Retrieve a promotion provider. Beta — breaking changes may still occur without major version bump. Returns the provider with its public configuration. Secrets are never returned. Requires the promotions:readProviders API key scope. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.providers.get({ promotionProviderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionProviderId` | `string` | Yes | The ID of the promotion provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `authType` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  schemaVersion?: number | null,
+  publicKey?: string | null,
+  keyType?: string | null
+} | {
+  schemaVersion?: number | null
+} | {
+  schemaVersion?: number | null,
+  baseUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## providers.list
+
+`promotions.providers.list`
+
+Beta: List promotion providers. Beta — breaking changes may still occur without major version bump. Returns a cursor-paginated list of providers, without their public configuration. Requires the promotions:readProviders API key scope. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.providers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  authType?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## providers.listBranches
+
+`promotions.providers.listBranches`
+
+Beta: List branches of a promotion repository. Beta — breaking changes may still occur without major version bump. Lists branches of the selected GitLab repository and identifies its default branch. Pass the URL-encoded fullPath from repository discovery, or the repositoryPath of a saved GitLab environment, as repositoryId. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.providers.listBranches({ promotionProviderId: 'example', repositoryId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `promotionProviderId` | `string` | Yes | The ID of the promotion provider. |
+| `repositoryId` | `string` | Yes | The URL-encoded fullPath of the repository. A GitLab project ID is also accepted. |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  isDefault?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## providers.listRepositories
+
+`promotions.providers.listRepositories`
+
+Beta: List repositories of a promotion provider. Beta — breaking changes may still occur without major version bump. Lists repositories where the GitLab token identity has at least the Developer role. The token also needs Git write scope for promotions. Protected branches can restrict pushes. Use remoteUrl as an environment remote. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.providers.listRepositories({ promotionProviderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `promotionProviderId` | `string` | Yes | The ID of the promotion provider. |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  fullPath?: string | null,
+  remoteUrl?: string | null,
+  defaultBranch?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## providers.update
+
+`promotions.providers.update`
+
+Beta: Update a promotion provider. Beta — breaking changes may still occur without major version bump. Renames the provider, and replaces its credentials when auth is sent. A Git host provider can also update its base URL. A different API destination requires auth in the same request. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.promotions.providers.update({ promotionProviderId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionProviderId` | `string` | Yes | The ID of the promotion provider. |
+| `name` | `string` | No | — |
+| `auth` | `object` | No | — |
+| `config` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth full type">
+
+```text
+{
+  authType: ssh-key,
+  keyType?: ed25519 | rsa
+} | {
+  authType: token,
+  username?: string,
+  password: string
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  schemaVersion: 1,
+  baseUrl: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `authType` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  schemaVersion?: number | null,
+  publicKey?: string | null,
+  keyType?: string | null
+} | {
+  schemaVersion?: number | null
+} | {
+  schemaVersion?: number | null,
+  baseUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.get
+
+`promotions.reviews.get`
+
+Beta: Retrieve a promotion review. Beta — breaking changes may still occur without major version bump. Returns one promotion review with the same fields as the list. Reads the merge request from the Git host now. Returns 404 when the Inbox of the key owner does not show the review. Requires the promotions:readReviews API key scope. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.reviews.get({ promotionReviewId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionReviewId` | `string` | Yes | The ID of the promotion review. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | The Inbox tab of the review. `closed` covers the merged and the closed reviews. |
+| `reviewState` | `string \| null` | No | The state of the review. `open` and `changes_requested` come from the Git host. `merged` and `closed` are final. |
+| `reviewType` | `string \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `webUrl` | `string \| null \| null` | No | — |
+| `branchName` | `string \| null \| null` | No | — |
+| `environmentName` | `string \| null \| null` | No | — |
+| `requester` | `object \| null` | No | — |
+| `approver` | `object \| null` | No | — |
+| `remoteError` | `string \| null \| null` | No | Why the Git host data is missing. Then `title`, `webUrl` and `headCommitSha` are NULL, and `hasConflicts` is false without a check. NULL when the Git host answered. |
+| `headCommitSha` | `string \| null \| null` | No | The head of the merge request on the Git host. It differs from `runCommitSha` after a push on the Git host. |
+| `runCommitSha` | `string \| null \| null` | No | The commit that n8n pushed in the newest promotion. |
+| `hasConflicts` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requester full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  email?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  email?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.list
+
+`promotions.reviews.list`
+
+Beta: List promotion reviews. Beta — breaking changes may still occur without major version bump. Returns the promotion reviews that the Inbox of the key owner shows. Instance owners and admins see all reviews. state selects the open or the closed reviews, as the Inbox tabs do. The list starts with the newest activity. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.reviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of items to return. |
+| `cursor` | `string` | No | Paginate by setting the cursor parameter to the nextCursor attribute returned by the previous request's response. Default value fetches the first "page" of the collection. See pagination for more detail. |
+| `state` | `open \| closed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  reviewState?: string | null,
+  reviewType?: string | null,
+  title?: string | null | null,
+  webUrl?: string | null | null,
+  branchName?: string | null | null,
+  environmentName?: string | null | null,
+  requester?: {
+    id?: string | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    email?: string | null | null
+  } | null | null,
+  approver?: {
+    id?: string | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    email?: string | null | null
+  } | null | null,
+  remoteError?: string | null | null,
+  headCommitSha?: string | null | null,
+  runCommitSha?: string | null | null,
+  hasConflicts?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.get
+
+`promotions.settings.get`
+
+Beta: Get the promotion settings. Beta — breaking changes may still occur without major version bump. Returns who can promote, approve, and apply in their own projects, and whether every promote needs a review. Instance owners and admins can always promote, approve, and apply. Requires the securitySettings:manage API key scope. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.promotions.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whoCanPromote` | `string \| null` | No | Who can promote a project and see its promotion reviews. `instanceAdmins`: only instance owners and admins. `projectAdmins`: also project admins, in their projects. `projectAdminsAndEditors`: also project admins and editors, in their projects. |
+| `whoCanApprove` | `string \| null` | No | Who can see and approve the promotion reviews of a project. `instanceAdmins`: only instance owners and admins. `projectAdmins`: also project admins, in their projects. `projectAdminsAndEditors`: also project admins and editors, in their projects. |
+| `whoCanApply` | `string \| null` | No | Who can apply changes into a project. `instanceAdmins`: only instance owners and admins. `projectAdmins`: also project admins, in their projects. `projectAdminsAndEditors`: also project admins and editors, in their projects. |
+| `requireApproval` | `string \| null` | No | Whether a promote needs a review. `whenConfigured`: each Promote environment uses its own review setting. `alwaysRequired`: every promote pushes a new branch. With a `gitlab` provider, it also opens a merge request. With a `git` provider, n8n cannot see the review and cannot stop direct pushes. |
+
+
+
+---
+
+## settings.update
+
+`promotions.settings.update`
+
+Beta: Update the promotion settings. Beta — breaking changes may still occur without major version bump. Changes who can promote, approve, and apply in their own projects, and whether every promote needs a review. Send only the settings to change. A setting that you leave out keeps its value. Needs a licence with feat:promotions (Business or Enterprise plans): without it n8n answers 403. Added in n8n 2.50; older instances answer 404.
+
+**Risk:** `write`
+
+```ts
+await corsair.n8n.api.promotions.settings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whoCanPromote` | `instanceAdmins \| projectAdmins \| projectAdminsAndEditors` | No | Who can promote a project and see its promotion reviews. `instanceAdmins`: only instance owners and admins. `projectAdmins`: also project admins, in their projects. `projectAdminsAndEditors`: also project admins and editors, in their projects. |
+| `whoCanApprove` | `instanceAdmins \| projectAdmins \| projectAdminsAndEditors` | No | Who can see and approve the promotion reviews of a project. `instanceAdmins`: only instance owners and admins. `projectAdmins`: also project admins, in their projects. `projectAdminsAndEditors`: also project admins and editors, in their projects. |
+| `whoCanApply` | `instanceAdmins \| projectAdmins \| projectAdminsAndEditors` | No | Who can apply changes into a project. `instanceAdmins`: only instance owners and admins. `projectAdmins`: also project admins, in their projects. `projectAdminsAndEditors`: also project admins and editors, in their projects. |
+| `requireApproval` | `whenConfigured \| alwaysRequired` | No | Whether a promote needs a review. `whenConfigured`: each Promote environment uses its own review setting. `alwaysRequired`: every promote pushes a new branch. With a `gitlab` provider, it also opens a merge request. With a `git` provider, n8n cannot see the review and cannot stop direct pushes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whoCanPromote` | `string \| null` | No | Who can promote a project and see its promotion reviews. `instanceAdmins`: only instance owners and admins. `projectAdmins`: also project admins, in their projects. `projectAdminsAndEditors`: also project admins and editors, in their projects. |
+| `whoCanApprove` | `string \| null` | No | Who can see and approve the promotion reviews of a project. `instanceAdmins`: only instance owners and admins. `projectAdmins`: also project admins, in their projects. `projectAdminsAndEditors`: also project admins and editors, in their projects. |
+| `whoCanApply` | `string \| null` | No | Who can apply changes into a project. `instanceAdmins`: only instance owners and admins. `projectAdmins`: also project admins, in their projects. `projectAdminsAndEditors`: also project admins and editors, in their projects. |
+| `requireApproval` | `string \| null` | No | Whether a promote needs a review. `whenConfigured`: each Promote environment uses its own review setting. `alwaysRequired`: every promote pushes a new branch. With a `gitlab` provider, it also opens a merge request. With a `git` provider, n8n cannot see the review and cannot stop direct pushes. |
+
+
+
+---
+

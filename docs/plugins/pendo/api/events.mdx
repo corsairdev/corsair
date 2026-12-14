@@ -1,0 +1,160 @@
+---
+title: "Pendo API: Events"
+sidebarTitle: "Events"
+description: "Pendo API reference for Events: 2 `pendo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pendo API reference](/plugins/pendo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## conversation
+
+`events.conversation`
+
+The Conversations API allows you to capture AI agent interactions beyond traditional web applications, including mobile apps, browser extensions, and other non-web environments. This uses the same Track Event Shared Secret to send event data as outlined in the Track folder above. Note: YourPendo_trackEventSecret_Keyis different from your x-pendo-integration-key or your Pendo Subscription API Key (which is embedded in your install snippet). To find your Pendo_trackEventSecret_Key, navigate to your Subscription Settings and choose your app. Under the "App Details," click on "Show" next to "Track Event Shared Secret." The event records the supplied conversation content and metadata. Requires the connected app’s separate Track Event Shared Secret.
+
+**Risk:** `write`
+
+```ts
+await corsair.pendo.api.events.conversation({
+	type: 'prompt',
+	visitorId: 'mock-visitor_id',
+	timestamp: 1789905600000,
+	props: {
+		agentId: 'mock-agentId',
+		conversationId: 'mock-conversationId',
+		messageId: 'mock-messageId',
+		content: 'Where can I export my data?',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `prompt \| agent_response \| user_reaction` | Yes | — |
+| `visitorId` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `timestamp` | `number` | Yes | — |
+| `props` | `object` | Yes | — |
+| `context` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="props full type">
+
+```text
+{
+  agentId: string,
+  conversationId: string,
+  messageId: string,
+  content: string,
+  suggestedPrompt?: boolean,
+  toolsUsed?: string[],
+  agentModelUsed?: string[],
+  modelUsed?: string,
+  agentFilesUploaded?: {
+    name: string,
+    type: string
+  }[],
+  agentUserReactionComments?: string[],
+  agentSubagentsUsed?: string[],
+  agentInputTokenCount?: number,
+  agentOutputTokenCount?: number
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  ip?: string,
+  userAgent?: string,
+  url?: string,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pendo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## track
+
+`events.track`
+
+The track endpoint allows you record any actions your users perform, along with any properties that describe the action. Each action is known as an event. Each event has a name and properties. Note: YourPendo_trackEventSecret_Keyis different from your x-pendo-integration-key or your Pendo Subscription API Key (which is embedded in your install snippet). To find your Pendo_trackEventSecret_Key, navigate to your Subscription Settings and choose your app. Under the "App Details," click on "Show" next to "Track Event Shared Secret." Requires the connected app’s separate Track Event Shared Secret.
+
+**Risk:** `write`
+
+```ts
+await corsair.pendo.api.events.track({
+	type: 'track',
+	event: 'Trial Started',
+	visitorId: 'mock-visitorId',
+	timestamp: 1789905600000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `track` | Yes | — |
+| `event` | `string` | Yes | — |
+| `visitorId` | `string` | Yes | — |
+| `accountId` | `string` | No | — |
+| `timestamp` | `number` | Yes | — |
+| `properties` | `object` | No | — |
+| `context` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  ip?: string,
+  userAgent?: string,
+  url?: string,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pendo accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+

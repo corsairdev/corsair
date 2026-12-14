@@ -1,0 +1,121 @@
+---
+title: "Discourse API: Invites"
+sidebarTitle: "Invites"
+description: "Discourse API reference for Invites: 2 `discourse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Discourse API reference](/plugins/discourse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invites.create`
+
+Create an invite. A 429 here usually means the daily invite allowance (max_invites_per_day) is used up: it is not retried.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.discourse.api.invites.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | required for email invites only |
+| `skip_email` | `boolean` | No | — |
+| `custom_message` | `string` | No | optional, for email invites |
+| `max_redemptions_allowed` | `number` | No | optional, for link invites |
+| `topic_id` | `number` | No | — |
+| `group_ids` | `string` | No | Optional, either this or `group_names`. Comma separated list for multiple ids. |
+| `group_names` | `string` | No | Optional, either this or `group_ids`. Comma separated list for multiple names. |
+| `expires_at` | `string` | No | optional, if not supplied, the invite_expiry_days site setting is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `invite_key` | `string \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `domain` | `string \| null \| null` | No | — |
+| `emailed` | `boolean \| null` | No | — |
+| `can_delete_invite` | `boolean \| null` | No | — |
+| `custom_message` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `expired` | `boolean \| null` | No | — |
+| `grants_admin` | `boolean \| null` | No | — |
+| `grants_moderator` | `boolean \| null` | No | — |
+| `topics` | `object[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="topics full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMultiple
+
+`invites.createMultiple`
+
+Create multiple invites. (POST /invites/create-multiple.json)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.discourse.api.invites.createMultiple({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string[]` | No | pass 1 email per invite to be generated. other properties will be shared by each invite. |
+| `skip_email` | `boolean` | No | — |
+| `custom_message` | `string` | No | optional, for email invites |
+| `max_redemptions_allowed` | `number` | No | optional, for link invites |
+| `topic_id` | `number` | No | — |
+| `group_ids` | `string` | No | Optional, either this or `group_names`. Comma separated list for multiple ids. |
+| `group_names` | `string` | No | Optional, either this or `group_ids`. Comma separated list for multiple names. |
+| `expires_at` | `string` | No | optional, if not supplied, the invite_expiry_days site setting is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `num_successfully_created_invitations` | `number \| null` | No | — |
+| `num_failed_invitations` | `number \| null` | No | — |
+| `failed_invitations` | `any[] \| null` | No | — |
+| `successful_invitations` | `any[] \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,661 @@
+---
+title: "Teamleader Focus API: Legacy Projects"
+sidebarTitle: "Legacy Projects"
+description: "Teamleader Focus API reference for Legacy Projects: 9 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addParticipant
+
+`legacyProjects.addParticipant`
+
+Add a participant to a project. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`, `participant`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.legacyProjects.addParticipant({
+	id: '8dbfa9db-c53f-410c-97d3-755b19685809',
+	participant: { type: 'user', id: 'a1388f3d-6116-4792-ac1c-04657697539e' },
+	role: 'member',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `participant` | `object` | Yes | — |
+| `role` | `decision_maker \| member` | No | — |
+
+<AccordionGroup>
+<Accordion title="participant full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## close
+
+`legacyProjects.close`
+
+Closes a project, all its phases, and all tasks within each phase (but not meetings). Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.legacyProjects.close({ id: '01548b10-4932-4a18-8a89-005ad09db2c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`legacyProjects.create`
+
+Create a new project. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `title`, `starts_on`, `milestones`, `participants`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.legacyProjects.create({
+	title: 'New company website',
+	starts_on: '2016-02-04',
+	milestones: [{
+		starts_on: '2017-01-01',
+		due_on: '2018-01-01',
+		name: 'Initial setup',
+		responsible_user_id: 'e1240972-6cfc-4549-b49c-edda7568cc48',
+	}],
+	participants: [{
+		participant: { type: 'user', id: 'e1240972-6cfc-4549-b49c-edda7568cc48' },
+		role: 'member',
+	}],
+	purchase_order_number: '000023',
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+	customer: { type: 'contact', id: 'ebafa4c5-fa8a-4409-92e5-1b192243372f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `starts_on` | `string` | Yes | — |
+| `milestones` | `object[]` | Yes | At least one milestone is required |
+| `participants` | `object[]` | Yes | At least one decision making participant is required |
+| `purchase_order_number` | `string` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `customer` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="milestones full type">
+
+```text
+{
+  starts_on?: string | null,
+  due_on: string,
+  name: string,
+  responsible_user_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  participant: {
+    id: string & string,
+    type: (string & user)& string
+  },
+  role?: decision_maker | member
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  type: contact | company,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`legacyProjects.delete`
+
+Delete a project. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.legacyProjects.delete({ id: '01548b10-4932-4a18-8a89-005ad09db2c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`legacyProjects.get`
+
+Get details for a single project. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.legacyProjects.get({ id: '8a04371b-2ffb-407b-9b24-d5b5452009c7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    reference?: string | null,
+    title?: string | null,
+    description?: string | null,
+    status?: string | null,
+    customer?: {
+      type?: string | null,
+      id?: string | null
+    } | null,
+    starts_on?: string | null,
+    due_on?: string | null,
+    source?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    milestones?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    participants?: {
+      participant?: {
+        id?: string | null,
+        type?: string & string | null
+      } | null,
+      role?: string | null
+    }[] | null,
+    purchase_order_number?: string | null | null,
+    custom_fields?: {
+      definition?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      value?: string | number | string[] | boolean | {
+        id?: string | null,
+        type?: string & string | null
+      } | null
+    }[] | null,
+    actuals?: {
+      billable_amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      costs?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      result?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      profit_percentage?: number | null
+    }& any | null,
+    budget?: {
+      provided?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      spent?: {
+        total?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        time?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        materials?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      } | null,
+      remaining?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      allocated?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      forecasted?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null
+    }& any | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`legacyProjects.list`
+
+Get a list of projects. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Takes `filter`, `page`, `sort`. Filters: `customer`, `status`, `participant_id`, `term`, `updated_since`. Paged with `page.size` (20 by default) and `page.number`. Sorts with `sort: [{ field, order }]`, field one of `due_on`, `title`, `created_at`, order `asc` or `desc`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.legacyProjects.list({
+	filter: {
+		customer: { type: 'company', id: 'ebafa4c5-fa8a-4409-92e5-1b192243372f' },
+		participant_id: 'ed544eac-02e4-037b-8a1a-c8dd662bf621',
+		term: 'coffee',
+		updated_since: '2020-06-04T16:44:33+00:00',
+	},
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'due_on' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+| `sort` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  customer?: {
+    type: contact | company,
+    id: string
+  },
+  status?: active | on_hold | done | cancelled,
+  participant_id?: string,
+  term?: string,
+  updated_since?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: string & (due_on | title | created_at),
+  order?: (asc | desc)& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    reference?: string | null,
+    title?: string | null,
+    description?: string | null,
+    status?: string | null,
+    customer?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    starts_on?: string | null,
+    due_on?: string | null,
+    created_at?: string | null,
+    source?: {
+      id?: string | null,
+      type?: string | null
+    } | null,
+    actuals?: {
+      billable_amount?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      costs?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      result?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      profit_percentage?: number | null
+    }& any | null,
+    budget?: {
+      provided?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      spent?: {
+        total?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        time?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null,
+        materials?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null
+      } | null,
+      remaining?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      allocated?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null,
+      forecasted?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null | null
+    }& any | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reopen
+
+`legacyProjects.reopen`
+
+Reopens a project, changing its status to "active". Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.legacyProjects.reopen({ id: '01548b10-4932-4a18-8a89-005ad09db2c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`legacyProjects.update`
+
+Update a project. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.legacyProjects.update({
+	id: 'dcc2e8ed-51be-4cb6-9c01-034aedac86fd',
+	title: 'New company website',
+	description: '',
+	status: 'active',
+	starts_on: '2016-02-04',
+	customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+	budget: { amount: 123.3, currency: 'EUR' },
+	purchase_order_number: '000023',
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `status` | `active \| on_hold \| done \| cancelled` | No | — |
+| `starts_on` | `string` | No | — |
+| `customer` | `object \| null` | No | Null will unlink the customer from the project |
+| `budget` | `object` | No | — |
+| `purchase_order_number` | `string \| null` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  type: contact | company,
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  amount: number,
+  currency: BAM | CAD | CHF | CLP | CNY | COP | CZK | DKK | EUR | GBP | INR | ISK | JPY | MAD | MXN | NOK | PEN | PLN | RON | SEK | TRY | USD | ZAR
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateParticipant
+
+`legacyProjects.updateParticipant`
+
+Update a participant's role for a project. Old projects module: on an account that uses the new one (accounts.getProjectsVersion), use projects.* instead. Needs `id`, `role`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.legacyProjects.updateParticipant({
+	id: '55fbe14f-7399-48e5-b4e0-64b7f5c50451',
+	role: 'decision_maker',
+	participant: { type: 'user', id: '5ccbc008-f65e-4192-836c-4d7e21f54052' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `participant` | `object` | No | — |
+| `role` | `decision_maker \| member` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="participant full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

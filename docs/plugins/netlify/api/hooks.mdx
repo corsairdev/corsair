@@ -1,0 +1,353 @@
+---
+title: "Netlify API: Hooks"
+sidebarTitle: "Hooks"
+description: "Netlify API reference for Hooks: 7 `netlify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Netlify API reference](/plugins/netlify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`hooks.create`
+
+Create an outgoing notification for a site: type `url` with `data.url` (and `data.signature_secret` to sign deliveries with a JWS the plugin's webhooks check), `slack` or `email`, for one event (deploy_created, deploy_failed, submission_created...)
+
+**Risk:** `write`
+
+```ts
+await corsair.netlify.api.hooks.create({
+	site_id: '5b2f8a51-7c1e-4d8a-9f43-2b6e1c0a9d17',
+	type: 'url',
+	event: 'deploy_failed',
+	data: { url: 'https://example.com/netlify/webhooks', signature_secret: 'a-long-random-secret' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `type` | `string` | No | — |
+| `event` | `string` | No | — |
+| `data` | `object` | No | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+| `disabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `site_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`hooks.delete`
+
+Delete an outgoing hook
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.netlify.api.hooks.delete({ hook_id: '6566a31ac0b7f6005d3a1f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Netlify accepted the call; it answered with no body. |
+
+
+
+---
+
+## enable
+
+`hooks.enable`
+
+Re-enable an outgoing hook: re-enables an outgoing hook that was disabled after repeated delivery errors
+
+**Risk:** `write`
+
+```ts
+await corsair.netlify.api.hooks.enable({ hook_id: '6566a31ac0b7f6005d3a1f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `site_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`hooks.get`
+
+Get an outgoing hook
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.hooks.get({ hook_id: '6566a31ac0b7f6005d3a1f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `site_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`hooks.list`
+
+List a site's outgoing hooks: returns the outgoing hooks for a site
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.hooks.list({ site_id: '5b2f8a51-7c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | Yes | — |
+| `form_id` | `string` | No | Only return hooks attached to this form. |
+| `event` | `string` | No | Only return hooks for this event name. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  site_id?: string | null,
+  type?: string | null,
+  event?: string | null,
+  data?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  disabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTypes
+
+`hooks.listTypes`
+
+List outgoing hook types: returns the available outgoing hook types
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.hooks.listTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `string` | No | Only return the hook types available to this site. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  events?: string[] | null,
+  fields?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`hooks.update`
+
+Update an outgoing hook
+
+**Risk:** `write`
+
+```ts
+await corsair.netlify.api.hooks.update({ hook_id: '6566a31ac0b7f6005d3a1f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `site_id` | `string` | No | — |
+| `type` | `string` | No | — |
+| `event` | `string` | No | — |
+| `data` | `object` | No | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+| `disabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `site_id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

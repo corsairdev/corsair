@@ -1,0 +1,885 @@
+---
+title: "Stripe API: Climate"
+sidebarTitle: "Climate"
+description: "Stripe API reference for Climate: 9 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## orders.cancel
+
+`climate.orders.cancel`
+
+Cancel an order. Cancels a Climate order. You can cancel an order within 24 hours of creation. Stripe refunds the reservation amount_subtotal, but not the amount_fees for user-triggered cancellations. Frontier might cancel reservations if suppliers fail to deliver. If Frontier cancels the reservation, Stripe provides 90 days advance notice and refunds the amount_total.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.climate.orders.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `string` | Yes | Unique identifier of the order. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_fees` | `number \| null` | No | Total amount of [Frontier](https://frontierclimate.com/)'s service fees in the currency's smallest unit. |
+| `amount_subtotal` | `number \| null` | No | Total amount of the carbon removal in the currency's smallest unit. |
+| `amount_total` | `number \| null` | No | Total amount of the order including fees in the currency's smallest unit. |
+| `beneficiary` | `object \| null` | No | — |
+| `canceled_at` | `number \| null \| null` | No | Time at which the order was canceled. Measured in seconds since the Unix epoch. |
+| `cancellation_reason` | `expired \| product_unavailable \| requested \| string \| null \| null` | No | Reason for the cancellation of this order. |
+| `certificate` | `string \| null \| null` | No | For delivered orders, a URL to a delivery certificate for the order. |
+| `confirmed_at` | `number \| null \| null` | No | Time at which the order was confirmed. Measured in seconds since the Unix epoch. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase, representing the currency for this order. |
+| `delayed_at` | `number \| null \| null` | No | Time at which the order's expected_delivery_year was delayed. Measured in seconds since the Unix epoch. |
+| `delivered_at` | `number \| null \| null` | No | Time at which the order was delivered. Measured in seconds since the Unix epoch. |
+| `delivery_details` | `object[] \| null` | No | Details about the delivery of carbon removal for this order. |
+| `expected_delivery_year` | `number \| null` | No | The year this order is expected to be delivered. If the year is in the past, the order is a spot purchase and will be delivered within 30 days of purchase. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `metric_tons` | `string \| null` | No | Quantity of carbon removal that is included in this order. |
+| `object` | `climate.order \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `product` | `string \| object \| null` | No | Unique ID for the Climate `Product` this order is purchasing. |
+| `product_substituted_at` | `number \| null \| null` | No | Time at which the order's product was substituted for a different product. Measured in seconds since the Unix epoch. |
+| `status` | `awaiting_funds \| canceled \| confirmed \| delivered \| open \| string \| null` | No | The current status of this order. |
+
+<AccordionGroup>
+<Accordion title="beneficiary full type">
+
+```text
+{
+  public_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_details full type">
+
+```text
+(
+  {
+    delivered_at?: number | null,
+    location?: {
+      city?: string | null | null,
+      country?: string | null,
+      latitude?: number | null | null,
+      longitude?: number | null | null,
+      region?: string | null | null
+    } | null | null,
+    metric_tons?: string | null,
+    registry_url?: string | null | null,
+    supplier?: {
+      id?: string | null,
+      info_url?: string | null,
+      livemode?: boolean | null,
+      locations?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null,
+      name?: string | null,
+      object?: climate.supplier | string | null,
+      removal_pathway?: biomass_carbon_removal_and_storage | direct_air_capture | enhanced_weathering | marine_carbon_removal | string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orders.create
+
+`climate.orders.create`
+
+Create an order. Creates a Climate order object for a given Climate product. The order will be processed immediately after creation and payment will be deducted your Stripe balance.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.climate.orders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | No | Requested amount of carbon removal units. Either this or `metric_tons` must be specified. |
+| `beneficiary` | `object` | No | Publicly sharable reference for the end beneficiary of carbon removal. Assumed to be the Stripe account if not set. |
+| `currency` | `string` | No | Request currency for the order as a three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a supported [settlement currency for your account](https://stripe.com/docs/currencies). If omitted, the account's default currency will be used. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `metric_tons` | `string` | No | Requested number of tons for the order. Either this or `amount` must be specified. |
+| `product` | `string` | Yes | Unique identifier of the Climate product. |
+
+<AccordionGroup>
+<Accordion title="beneficiary full type">
+
+```text
+{
+  public_name: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_fees` | `number \| null` | No | Total amount of [Frontier](https://frontierclimate.com/)'s service fees in the currency's smallest unit. |
+| `amount_subtotal` | `number \| null` | No | Total amount of the carbon removal in the currency's smallest unit. |
+| `amount_total` | `number \| null` | No | Total amount of the order including fees in the currency's smallest unit. |
+| `beneficiary` | `object \| null` | No | — |
+| `canceled_at` | `number \| null \| null` | No | Time at which the order was canceled. Measured in seconds since the Unix epoch. |
+| `cancellation_reason` | `expired \| product_unavailable \| requested \| string \| null \| null` | No | Reason for the cancellation of this order. |
+| `certificate` | `string \| null \| null` | No | For delivered orders, a URL to a delivery certificate for the order. |
+| `confirmed_at` | `number \| null \| null` | No | Time at which the order was confirmed. Measured in seconds since the Unix epoch. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase, representing the currency for this order. |
+| `delayed_at` | `number \| null \| null` | No | Time at which the order's expected_delivery_year was delayed. Measured in seconds since the Unix epoch. |
+| `delivered_at` | `number \| null \| null` | No | Time at which the order was delivered. Measured in seconds since the Unix epoch. |
+| `delivery_details` | `object[] \| null` | No | Details about the delivery of carbon removal for this order. |
+| `expected_delivery_year` | `number \| null` | No | The year this order is expected to be delivered. If the year is in the past, the order is a spot purchase and will be delivered within 30 days of purchase. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `metric_tons` | `string \| null` | No | Quantity of carbon removal that is included in this order. |
+| `object` | `climate.order \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `product` | `string \| object \| null` | No | Unique ID for the Climate `Product` this order is purchasing. |
+| `product_substituted_at` | `number \| null \| null` | No | Time at which the order's product was substituted for a different product. Measured in seconds since the Unix epoch. |
+| `status` | `awaiting_funds \| canceled \| confirmed \| delivered \| open \| string \| null` | No | The current status of this order. |
+
+<AccordionGroup>
+<Accordion title="beneficiary full type">
+
+```text
+{
+  public_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_details full type">
+
+```text
+(
+  {
+    delivered_at?: number | null,
+    location?: {
+      city?: string | null | null,
+      country?: string | null,
+      latitude?: number | null | null,
+      longitude?: number | null | null,
+      region?: string | null | null
+    } | null | null,
+    metric_tons?: string | null,
+    registry_url?: string | null | null,
+    supplier?: {
+      id?: string | null,
+      info_url?: string | null,
+      livemode?: boolean | null,
+      locations?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null,
+      name?: string | null,
+      object?: climate.supplier | string | null,
+      removal_pathway?: biomass_carbon_removal_and_storage | direct_air_capture | enhanced_weathering | marine_carbon_removal | string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orders.get
+
+`climate.orders.get`
+
+Retrieve an order. Retrieves the details of a Climate order object with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.climate.orders.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `order` | `string` | Yes | Unique identifier of the order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_fees` | `number \| null` | No | Total amount of [Frontier](https://frontierclimate.com/)'s service fees in the currency's smallest unit. |
+| `amount_subtotal` | `number \| null` | No | Total amount of the carbon removal in the currency's smallest unit. |
+| `amount_total` | `number \| null` | No | Total amount of the order including fees in the currency's smallest unit. |
+| `beneficiary` | `object \| null` | No | — |
+| `canceled_at` | `number \| null \| null` | No | Time at which the order was canceled. Measured in seconds since the Unix epoch. |
+| `cancellation_reason` | `expired \| product_unavailable \| requested \| string \| null \| null` | No | Reason for the cancellation of this order. |
+| `certificate` | `string \| null \| null` | No | For delivered orders, a URL to a delivery certificate for the order. |
+| `confirmed_at` | `number \| null \| null` | No | Time at which the order was confirmed. Measured in seconds since the Unix epoch. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase, representing the currency for this order. |
+| `delayed_at` | `number \| null \| null` | No | Time at which the order's expected_delivery_year was delayed. Measured in seconds since the Unix epoch. |
+| `delivered_at` | `number \| null \| null` | No | Time at which the order was delivered. Measured in seconds since the Unix epoch. |
+| `delivery_details` | `object[] \| null` | No | Details about the delivery of carbon removal for this order. |
+| `expected_delivery_year` | `number \| null` | No | The year this order is expected to be delivered. If the year is in the past, the order is a spot purchase and will be delivered within 30 days of purchase. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `metric_tons` | `string \| null` | No | Quantity of carbon removal that is included in this order. |
+| `object` | `climate.order \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `product` | `string \| object \| null` | No | Unique ID for the Climate `Product` this order is purchasing. |
+| `product_substituted_at` | `number \| null \| null` | No | Time at which the order's product was substituted for a different product. Measured in seconds since the Unix epoch. |
+| `status` | `awaiting_funds \| canceled \| confirmed \| delivered \| open \| string \| null` | No | The current status of this order. |
+
+<AccordionGroup>
+<Accordion title="beneficiary full type">
+
+```text
+{
+  public_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_details full type">
+
+```text
+(
+  {
+    delivered_at?: number | null,
+    location?: {
+      city?: string | null | null,
+      country?: string | null,
+      latitude?: number | null | null,
+      longitude?: number | null | null,
+      region?: string | null | null
+    } | null | null,
+    metric_tons?: string | null,
+    registry_url?: string | null | null,
+    supplier?: {
+      id?: string | null,
+      info_url?: string | null,
+      livemode?: boolean | null,
+      locations?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null,
+      name?: string | null,
+      object?: climate.supplier | string | null,
+      removal_pathway?: biomass_carbon_removal_and_storage | direct_air_capture | enhanced_weathering | marine_carbon_removal | string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orders.list
+
+`climate.orders.list`
+
+List orders. Lists all Climate order objects. The orders are returned sorted by creation date, with the most recently created orders appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.climate.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    amount_fees?: number | null,
+    amount_subtotal?: number | null,
+    amount_total?: number | null,
+    beneficiary?: {
+      public_name?: string | null
+    } | null,
+    canceled_at?: number | null | null,
+    cancellation_reason?: expired | product_unavailable | requested | string | null | null,
+    certificate?: string | null | null,
+    confirmed_at?: number | null | null,
+    created?: number | null,
+    currency?: string | null,
+    delayed_at?: number | null | null,
+    delivered_at?: number | null | null,
+    delivery_details?: (
+      {
+        delivered_at?: number | null,
+        location?: {
+          city?: string | null | null,
+          country?: string | null,
+          latitude?: number | null | null,
+          longitude?: number | null | null,
+          region?: string | null | null
+        } | null | null,
+        metric_tons?: string | null,
+        registry_url?: string | null | null,
+        supplier?: {
+          id?: string | null,
+          info_url?: string | null,
+          livemode?: boolean | null,
+          locations?: (
+            {
+              id?: string | null,
+              object?: string | null
+            } | null
+          )[] | null,
+          name?: string | null,
+          object?: climate.supplier | string | null,
+          removal_pathway?: biomass_carbon_removal_and_storage | direct_air_capture | enhanced_weathering | marine_carbon_removal | string | null
+        } | null
+      } | null
+    )[] | null,
+    expected_delivery_year?: number | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    metadata?: {
+    } | null,
+    metric_tons?: string | null,
+    object?: climate.order | string | null,
+    product?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    product_substituted_at?: number | null | null,
+    status?: awaiting_funds | canceled | confirmed | delivered | open | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orders.update
+
+`climate.orders.update`
+
+Update an order. Updates the specified order by setting the values of the parameters passed.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.climate.orders.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `string` | Yes | Unique identifier of the order. |
+| `beneficiary` | `object \| ""` | No | Publicly sharable reference for the end beneficiary of carbon removal. Assumed to be the Stripe account if not set. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+
+<AccordionGroup>
+<Accordion title="beneficiary full type">
+
+```text
+{
+  public_name: string | ""
+} | ""
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_fees` | `number \| null` | No | Total amount of [Frontier](https://frontierclimate.com/)'s service fees in the currency's smallest unit. |
+| `amount_subtotal` | `number \| null` | No | Total amount of the carbon removal in the currency's smallest unit. |
+| `amount_total` | `number \| null` | No | Total amount of the order including fees in the currency's smallest unit. |
+| `beneficiary` | `object \| null` | No | — |
+| `canceled_at` | `number \| null \| null` | No | Time at which the order was canceled. Measured in seconds since the Unix epoch. |
+| `cancellation_reason` | `expired \| product_unavailable \| requested \| string \| null \| null` | No | Reason for the cancellation of this order. |
+| `certificate` | `string \| null \| null` | No | For delivered orders, a URL to a delivery certificate for the order. |
+| `confirmed_at` | `number \| null \| null` | No | Time at which the order was confirmed. Measured in seconds since the Unix epoch. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase, representing the currency for this order. |
+| `delayed_at` | `number \| null \| null` | No | Time at which the order's expected_delivery_year was delayed. Measured in seconds since the Unix epoch. |
+| `delivered_at` | `number \| null \| null` | No | Time at which the order was delivered. Measured in seconds since the Unix epoch. |
+| `delivery_details` | `object[] \| null` | No | Details about the delivery of carbon removal for this order. |
+| `expected_delivery_year` | `number \| null` | No | The year this order is expected to be delivered. If the year is in the past, the order is a spot purchase and will be delivered within 30 days of purchase. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `metric_tons` | `string \| null` | No | Quantity of carbon removal that is included in this order. |
+| `object` | `climate.order \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `product` | `string \| object \| null` | No | Unique ID for the Climate `Product` this order is purchasing. |
+| `product_substituted_at` | `number \| null \| null` | No | Time at which the order's product was substituted for a different product. Measured in seconds since the Unix epoch. |
+| `status` | `awaiting_funds \| canceled \| confirmed \| delivered \| open \| string \| null` | No | The current status of this order. |
+
+<AccordionGroup>
+<Accordion title="beneficiary full type">
+
+```text
+{
+  public_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_details full type">
+
+```text
+(
+  {
+    delivered_at?: number | null,
+    location?: {
+      city?: string | null | null,
+      country?: string | null,
+      latitude?: number | null | null,
+      longitude?: number | null | null,
+      region?: string | null | null
+    } | null | null,
+    metric_tons?: string | null,
+    registry_url?: string | null | null,
+    supplier?: {
+      id?: string | null,
+      info_url?: string | null,
+      livemode?: boolean | null,
+      locations?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null,
+      name?: string | null,
+      object?: climate.supplier | string | null,
+      removal_pathway?: biomass_carbon_removal_and_storage | direct_air_capture | enhanced_weathering | marine_carbon_removal | string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## products.get
+
+`climate.products.get`
+
+Retrieve a product. Retrieves the details of a Climate product with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.climate.products.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `product` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `current_prices_per_metric_ton` | `object \| null` | No | Current prices for a metric ton of carbon removal in a currency's smallest unit. |
+| `delivery_year` | `number \| null \| null` | No | The year in which the carbon removal is expected to be delivered. If the year is in the past, this represents spot inventory with guaranteed delivery. |
+| `id` | `string \| null` | No | Unique identifier for the object. For convenience, Climate product IDs are human-readable strings that start with `climsku_`. See [carbon removal inventory](https://stripe.com/docs/climate/orders/carbon-removal-inventory) for a list of available carbon removal products. |
+| `livemode` | `boolean \| null` | No | Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode. |
+| `metric_tons_available` | `string \| null` | No | The quantity of metric tons available for reservation. |
+| `name` | `string \| null` | No | The Climate product's name. |
+| `object` | `climate.product \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `suppliers` | `object[] \| null` | No | The carbon removal suppliers that fulfill orders for this Climate product. |
+
+<AccordionGroup>
+<Accordion title="current_prices_per_metric_ton full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="suppliers full type">
+
+```text
+(
+  {
+    id?: string | null,
+    info_url?: string | null,
+    livemode?: boolean | null,
+    locations?: (
+      {
+        city?: string | null | null,
+        country?: string | null,
+        latitude?: number | null | null,
+        longitude?: number | null | null,
+        region?: string | null | null
+      } | null
+    )[] | null,
+    name?: string | null,
+    object?: climate.supplier | string | null,
+    removal_pathway?: biomass_carbon_removal_and_storage | direct_air_capture | enhanced_weathering | marine_carbon_removal | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## products.list
+
+`climate.products.list`
+
+List products. Lists all available Climate product objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.climate.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    created?: number | null,
+    current_prices_per_metric_ton?: {
+    } | null,
+    delivery_year?: number | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    metric_tons_available?: string | null,
+    name?: string | null,
+    object?: climate.product | string | null,
+    suppliers?: (
+      {
+        id?: string | null,
+        info_url?: string | null,
+        livemode?: boolean | null,
+        locations?: (
+          {
+            city?: string | null | null,
+            country?: string | null,
+            latitude?: number | null | null,
+            longitude?: number | null | null,
+            region?: string | null | null
+          } | null
+        )[] | null,
+        name?: string | null,
+        object?: climate.supplier | string | null,
+        removal_pathway?: biomass_carbon_removal_and_storage | direct_air_capture | enhanced_weathering | marine_carbon_removal | string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suppliers.get
+
+`climate.suppliers.get`
+
+Retrieve a supplier. Retrieves a Climate supplier object.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.climate.suppliers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `supplier` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `info_url` | `string \| null` | No | Link to a webpage to learn more about the supplier. |
+| `livemode` | `boolean \| null` | No | Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode. |
+| `locations` | `object[] \| null` | No | The locations in which this supplier operates. |
+| `name` | `string \| null` | No | Name of this carbon removal supplier. |
+| `object` | `climate.supplier \| string \| null` | No | String representing the object’s type. Objects of the same type share the same value. |
+| `removal_pathway` | `biomass_carbon_removal_and_storage \| direct_air_capture \| enhanced_weathering \| marine_carbon_removal \| string \| null` | No | The scientific pathway used for carbon removal. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+(
+  {
+    city?: string | null | null,
+    country?: string | null,
+    latitude?: number | null | null,
+    longitude?: number | null | null,
+    region?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suppliers.list
+
+`climate.suppliers.list`
+
+List suppliers. Lists all available Climate supplier objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.climate.suppliers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    info_url?: string | null,
+    livemode?: boolean | null,
+    locations?: (
+      {
+        city?: string | null | null,
+        country?: string | null,
+        latitude?: number | null | null,
+        longitude?: number | null | null,
+        region?: string | null | null
+      } | null
+    )[] | null,
+    name?: string | null,
+    object?: climate.supplier | string | null,
+    removal_pathway?: biomass_carbon_removal_and_storage | direct_air_capture | enhanced_weathering | marine_carbon_removal | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

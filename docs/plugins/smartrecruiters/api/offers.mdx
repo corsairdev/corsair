@@ -1,0 +1,353 @@
+---
+title: "SmartRecruiters API: Offers"
+sidebarTitle: "Offers"
+description: "SmartRecruiters API reference for Offers: 6 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`offers.get`
+
+Get candidate's offer.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.offers.get({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', jobId: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', offerId: '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | candidate identifier |
+| `jobId` | `string` | Yes | job identifier |
+| `offerId` | `string` | Yes | Identifier of a Offer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `updatedOn` | `string \| null` | No | — |
+| `properties` | `Record<string, string> \| null` | No | — |
+| `propertiesDetails` | `object[] \| null` | No | Additional details about the properties, including their origin and external code. |
+| `actions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="propertiesDetails full type">
+
+```text
+{
+  mergeFieldKey?: string | null,
+  key?: string | null,
+  id?: string | null | null,
+  origin?: string | null,
+  value?: {
+    id?: string | null | null,
+    label?: string | null | null,
+    externalCode?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  candidate?: {
+    url?: string | null,
+    method?: string | null
+  } | null,
+  job?: {
+    url?: string | null,
+    method?: string | null
+  } | null,
+  details?: {
+    url?: string | null,
+    method?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocument
+
+`offers.getDocument`
+
+Get a given document in a given sent offer.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.offers.getDocument({ offerId: '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e', documentId: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string` | Yes | Identifier of an offer. |
+| `documentId` | `string` | Yes | Identifier of a document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getLatestApproval
+
+`offers.getLatestApproval`
+
+Get latest approval request for candidate's offer.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.offers.getLatestApproval({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', jobId: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', offerId: '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | candidate identifier |
+| `jobId` | `string` | Yes | job identifier |
+| `offerId` | `string` | Yes | Identifier of a Offer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approvalRequestId` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`offers.list`
+
+Search offers. This endpoint can only be used with the credentials created for the user with the Extended or Admin system roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.offers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | number of elements to return. max value is 100 |
+| `offset` | `number` | No | number of elements to skip while processing result |
+| `createdAfter` | `string` | No | ISO8601-formatted time boundaries for the offer creation time, Format: yyyy-MM-ddTHH:mm:ss.SSSZZ |
+| `createdBefore` | `string` | No | ISO8601-formatted time boundaries for the offer creation time, Format: yyyy-MM-ddTHH:mm:ss.SSSZZ |
+| `age` | `string` | No | word-based offer age; when age is specified createdAfter and createdBefore are ignored, Examples: 10 days, 7 hours, 1 week, etc. |
+| `status` | `(CREATED \| PENDING_APPROVAL \| APPROVED \| NOT_APPROVED \| PENDING_ACCEPTANCE \| ACCEPTED \| NOT_ACCEPTED \| ABANDONED)[]` | No | offer states that need to be included in the results; by default all states are included |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `totalFound` | `number \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null,
+  properties?: Record<string, string> | null,
+  propertiesDetails?: {
+    mergeFieldKey?: string | null,
+    key?: string | null,
+    id?: string | null | null,
+    origin?: string | null,
+    value?: {
+      id?: string | null | null,
+      label?: string | null | null,
+      externalCode?: string | null | null
+    } | null
+  }[] | null,
+  actions?: {
+    candidate?: {
+      url?: string | null,
+      method?: string | null
+    } | null,
+    job?: {
+      url?: string | null,
+      method?: string | null
+    } | null,
+    details?: {
+      url?: string | null,
+      method?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocuments
+
+`offers.listDocuments`
+
+Get a list of documents related to sent offer.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.offers.listDocuments({ offerId: '1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string` | Yes | Identifier of an offer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | — |
+| `isCurrentlySyncing` | `boolean \| null` | No | Indicates if the documents are currently being synced with the provider. If true, the documents list may be subject to change. |
+| `provider` | `string \| null` | No | Name of the provider that the documents are synced with. Currently only DOCUSIGN is supported. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForApplication
+
+`offers.listForApplication`
+
+Get candidate's offers.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.offers.listForApplication({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', jobId: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | candidate identifier |
+| `jobId` | `string` | Yes | job identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `totalFound` | `number \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null,
+  properties?: Record<string, string> | null,
+  propertiesDetails?: {
+    mergeFieldKey?: string | null,
+    key?: string | null,
+    id?: string | null | null,
+    origin?: string | null,
+    value?: {
+      id?: string | null | null,
+      label?: string | null | null,
+      externalCode?: string | null | null
+    } | null
+  }[] | null,
+  actions?: {
+    candidate?: {
+      url?: string | null,
+      method?: string | null
+    } | null,
+    job?: {
+      url?: string | null,
+      method?: string | null
+    } | null,
+    details?: {
+      url?: string | null,
+      method?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

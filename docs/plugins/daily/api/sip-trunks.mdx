@@ -1,0 +1,312 @@
+---
+title: "Daily API: Sip Trunks"
+sidebarTitle: "Sip Trunks"
+description: "Daily API reference for Sip Trunks: 5 `daily.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daily API reference](/plugins/daily/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sipTrunks.create`
+
+/sip-trunk through the Daily API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daily.api.sipTrunks.create({
+	trunk_name: 'support',
+	room_template: {},
+	notification: { webhook_url: 'https://northwind.test/callback' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trunk_name` | `string` | Yes | Lowercase alphanumeric, 3-63 chars, no hyphens; the combined `<domain>-<trunk_name>` label must be &lt;= 63 chars. Immutable after create. |
+| `description` | `string` | No | Free text (max 2048). Echoed to your webhook as trunk.description. |
+| `room_template` | `object` | Yes | Room-creation properties, passed to room create. An optional `sip` block (applied at dial-in start) may set display name, codecs, video_settings, dialin_config, etc. Trunk rooms always use the Daily SIP provider, so `sip.provider`, if set, must be `"daily"`. Absolute `exp`/`nbf` are rejected - use trunk_config.exp_offset. |
+| `notification` | `object` | Yes | — |
+| `trunk_config` | `object` | No | — |
+| `enabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="room_template full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  webhook_url: string,
+  hmac?: string
+}
+```
+</Accordion>
+
+<Accordion title="trunk_config full type">
+
+```text
+{
+  allowed_ips?: string[],
+  credential?: {
+    username?: string,
+    password?: string
+  },
+  is_open?: boolean,
+  exp_offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `trunk_name` | `string \| null` | No | — |
+| `sip_uri` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sipTrunks.delete`
+
+/sip-trunk/&#123;id&#125; through the Daily API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daily.api.sipTrunks.delete({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daily accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`sipTrunks.get`
+
+/sip-trunk/&#123;id&#125; through the Daily API.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.sipTrunks.get({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `trunk_name` | `string \| null` | No | — |
+| `sip_uri` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sipTrunks.list`
+
+/sip-trunk through the Daily API.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.sipTrunks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Max results (1-100, default 20). |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `trunk_name` | `string` | No | Substring match. |
+| `description` | `string` | No | Substring match. |
+| `enabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  trunk_name?: string | null,
+  sip_uri?: string | null,
+  enabled?: boolean | null,
+  config?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sipTrunks.update`
+
+/sip-trunk/&#123;id&#125; through the Daily API.
+
+**Risk:** `write`
+
+```ts
+await corsair.daily.api.sipTrunks.update({ id: '0b4e4c7c-5eaf-46fe-990b-a3752f5684f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `room_template` | `object` | No | — |
+| `notification` | `object` | No | — |
+| `trunk_config` | `object` | No | — |
+| `enabled` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="room_template full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="notification full type">
+
+```text
+{
+  webhook_url?: string,
+  hmac?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="trunk_config full type">
+
+```text
+{
+  allowed_ips?: string[],
+  credential?: {
+    username?: string,
+    password?: string
+  } | null,
+  is_open?: boolean,
+  exp_offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `trunk_name` | `string \| null` | No | — |
+| `sip_uri` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

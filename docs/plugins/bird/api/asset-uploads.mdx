@@ -1,0 +1,678 @@
+---
+title: "Bird API: Asset Uploads"
+sidebarTitle: "Asset Uploads"
+description: "Bird API reference for Asset Uploads: 6 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelSession
+
+`assetUploads.cancelSession`
+
+Cancel a media-library upload.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.assetUploads.cancelSession({ upload_id: 'aus_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `upload_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | Upload progress. Pending accepts a transfer; finalizing is checking and publishing it. Completed has a saved result. Rejected, cancelled and expired allow no new upload instruction or publication. An already issued upload URL can remain usable until its expiry. |
+| `expires_at` | `string \| null` | No | Absolute session expiry. Completion must finish before this deadline; starting it or refreshing an upload instruction does not extend it. |
+| `name` | `string \| null` | No | Frozen display name for a newly published asset. |
+| `alt_text` | `string \| null \| null` | No | Frozen alternative text, or null when omitted. |
+| `folder_id` | `string \| null \| null` | No | Frozen destination folder, or null for the library root. |
+| `file` | `object \| null` | No | Exact properties of the active source file. Calculate size and SHA-256 from its bytes before creating a session or preparing a browser-selected source. Images allow up to 5,242,880 bytes; other supported media allow up to 25,000,000 bytes. |
+| `result` | `object \| null` | No | Saved publication receipt, or null until completed. |
+| `last_error` | `object \| null` | No | Last completion error, or null when no failure is recorded. |
+| `next` | `object[] \| null` | No | Available next steps for this session. |
+| `asset` | `object \| null` | No | Canonical asset when available, or null before completion or when unavailable. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  filename?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  sha256?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  asset_id?: string | null,
+  reused_existing?: boolean | null,
+  completed_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="asset full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  id?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null | null,
+  name?: string | null,
+  content_type?: string | null,
+  kind?: string | null,
+  size_bytes?: number | null,
+  width?: number | null | null,
+  height?: number | null | null,
+  alt_text?: string | null | null,
+  folder_id?: string | null | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBrowserHandoff
+
+`assetUploads.createBrowserHandoff`
+
+Open a browser fallback for a media upload.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.assetUploads.createBrowserHandoff({ upload_id: 'aus_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `upload_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session` | `object \| null` | No | The original upload session and any saved publication receipt. In this response, `session.next` is empty; follow the top-level `next` steps. |
+| `browser_url` | `string \| null \| null` | No | Bird page for a pending session, or null when it no longer accepts an upload. The link grants no access; the person must sign in and have asset write permission in the workspace. |
+| `next` | `object[] \| null` | No | Ordered steps to finish the fallback or read its outcome. |
+
+<AccordionGroup>
+<Accordion title="session full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  expires_at?: string | null,
+  name?: string | null,
+  alt_text?: string | null | null,
+  folder_id?: string | null | null,
+  file?: {
+    filename?: string | null,
+    content_type?: string | null,
+    size_bytes?: number | null,
+    sha256?: string | null
+  } | null,
+  result?: {
+    asset_id?: string | null,
+    reused_existing?: boolean | null,
+    completed_at?: string | null
+  } | null | null,
+  last_error?: {
+    code?: string | null
+  } | null | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null,
+  asset?: {
+    created_at?: string | null,
+    updated_at?: string | null,
+    id?: string | null,
+    url?: string | null,
+    thumbnail_url?: string | null | null,
+    name?: string | null,
+    content_type?: string | null,
+    kind?: string | null,
+    size_bytes?: number | null,
+    width?: number | null | null,
+    height?: number | null | null,
+    alt_text?: string | null | null,
+    folder_id?: string | null | null,
+    deleted_at?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInstruction
+
+`assetUploads.createInstruction`
+
+Refresh a media-library upload instruction.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.assetUploads.createInstruction({ upload_id: 'aus_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `upload_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string & string \| null` | No | — |
+| `expires_at` | `string \| null` | No | Absolute session expiry. Completion must finish before this deadline; starting it or refreshing an upload instruction does not extend it. |
+| `name` | `string \| null` | No | Frozen display name for a newly published asset. |
+| `alt_text` | `string \| null \| null` | No | Frozen alternative text, or null when omitted. |
+| `folder_id` | `string \| null \| null` | No | Frozen destination folder, or null for the library root. |
+| `file` | `object \| null` | No | Exact properties of the active source file. Calculate size and SHA-256 from its bytes before creating a session or preparing a browser-selected source. Images allow up to 5,242,880 bytes; other supported media allow up to 25,000,000 bytes. |
+| `result` | `object \| null` | No | Saved publication receipt, or null until completed. |
+| `last_error` | `object \| null` | No | Last completion error, or null when no failure is recorded. |
+| `next` | `object[] \| null` | No | Available next steps for this session. |
+| `upload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  filename?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  sha256?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  asset_id?: string | null,
+  reused_existing?: boolean | null,
+  completed_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="upload full type">
+
+```text
+{
+  method?: string | null,
+  url?: string | null,
+  required_headers?: Record<string, string> | null,
+  content_length?: number | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSession
+
+`assetUploads.createSession`
+
+Create a media-library upload session.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.assetUploads.createSession({
+	client_reference: 'Northwind-20250115-20250115-20250115',
+	file: {
+		filename: 'contacts.csv',
+		content_type: 'application/json',
+		size_bytes: 1,
+		sha256: '0000000000000000000000000000000000000000000000000000000000000000',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `client_reference` | `string` | Yes | Caller-generated UUID for this upload intent. Retries with identical input recover the same session while its receipt is retained. |
+| `file` | `object` | Yes | Exact properties of the active source file. Calculate size and SHA-256 from its bytes before creating a session or preparing a browser-selected source. Images allow up to 5,242,880 bytes; other supported media allow up to 25,000,000 bytes. |
+| `name` | `string` | No | Display name. Omitted or blank names default to the sanitized filename. |
+| `alt_text` | `string` | No | Default alternative text for the asset. |
+| `folder_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  filename: string,
+  content_type: string,
+  size_bytes: number,
+  sha256: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | Upload progress. Pending accepts a transfer; finalizing is checking and publishing it. Completed has a saved result. Rejected, cancelled and expired allow no new upload instruction or publication. An already issued upload URL can remain usable until its expiry. |
+| `expires_at` | `string \| null` | No | Absolute session expiry. Completion must finish before this deadline; starting it or refreshing an upload instruction does not extend it. |
+| `name` | `string \| null` | No | Frozen display name for a newly published asset. |
+| `alt_text` | `string \| null \| null` | No | Frozen alternative text, or null when omitted. |
+| `folder_id` | `string \| null \| null` | No | Frozen destination folder, or null for the library root. |
+| `file` | `object \| null` | No | Exact properties of the active source file. Calculate size and SHA-256 from its bytes before creating a session or preparing a browser-selected source. Images allow up to 5,242,880 bytes; other supported media allow up to 25,000,000 bytes. |
+| `result` | `object \| null` | No | Saved publication receipt, or null until completed. |
+| `last_error` | `object \| null` | No | Last completion error, or null when no failure is recorded. |
+| `next` | `object[] \| null` | No | Available next steps for this session. |
+| `upload` | `object \| null` | No | Send the active source bytes described by the session to this URL with the exact headers and content length. Send no Bird credentials or cookies. Keep the URL private and call complete after the PUT succeeds. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  filename?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  sha256?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  asset_id?: string | null,
+  reused_existing?: boolean | null,
+  completed_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="upload full type">
+
+```text
+{
+  method?: string | null,
+  url?: string | null,
+  required_headers?: Record<string, string> | null,
+  content_length?: number | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSession
+
+`assetUploads.getSession`
+
+Get a media-library upload session.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.assetUploads.getSession({ upload_id: 'aus_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | Upload progress. Pending accepts a transfer; finalizing is checking and publishing it. Completed has a saved result. Rejected, cancelled and expired allow no new upload instruction or publication. An already issued upload URL can remain usable until its expiry. |
+| `expires_at` | `string \| null` | No | Absolute session expiry. Completion must finish before this deadline; starting it or refreshing an upload instruction does not extend it. |
+| `name` | `string \| null` | No | Frozen display name for a newly published asset. |
+| `alt_text` | `string \| null \| null` | No | Frozen alternative text, or null when omitted. |
+| `folder_id` | `string \| null \| null` | No | Frozen destination folder, or null for the library root. |
+| `file` | `object \| null` | No | Exact properties of the active source file. Calculate size and SHA-256 from its bytes before creating a session or preparing a browser-selected source. Images allow up to 5,242,880 bytes; other supported media allow up to 25,000,000 bytes. |
+| `result` | `object \| null` | No | Saved publication receipt, or null until completed. |
+| `last_error` | `object \| null` | No | Last completion error, or null when no failure is recorded. |
+| `next` | `object[] \| null` | No | Available next steps for this session. |
+| `asset` | `object \| null` | No | Canonical asset when available, or null before completion or when unavailable. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  filename?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  sha256?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  asset_id?: string | null,
+  reused_existing?: boolean | null,
+  completed_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="asset full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  id?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null | null,
+  name?: string | null,
+  content_type?: string | null,
+  kind?: string | null,
+  size_bytes?: number | null,
+  width?: number | null | null,
+  height?: number | null | null,
+  alt_text?: string | null | null,
+  folder_id?: string | null | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishSession
+
+`assetUploads.publishSession`
+
+Complete a media-library upload.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.assetUploads.publishSession({ upload_id: 'aus_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `upload_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | Upload progress. Pending accepts a transfer; finalizing is checking and publishing it. Completed has a saved result. Rejected, cancelled and expired allow no new upload instruction or publication. An already issued upload URL can remain usable until its expiry. |
+| `expires_at` | `string \| null` | No | Absolute session expiry. Completion must finish before this deadline; starting it or refreshing an upload instruction does not extend it. |
+| `name` | `string \| null` | No | Frozen display name for a newly published asset. |
+| `alt_text` | `string \| null \| null` | No | Frozen alternative text, or null when omitted. |
+| `folder_id` | `string \| null \| null` | No | Frozen destination folder, or null for the library root. |
+| `file` | `object \| null` | No | Exact properties of the active source file. Calculate size and SHA-256 from its bytes before creating a session or preparing a browser-selected source. Images allow up to 5,242,880 bytes; other supported media allow up to 25,000,000 bytes. |
+| `result` | `object \| null` | No | Saved publication receipt, or null until completed. |
+| `last_error` | `object \| null` | No | Last completion error, or null when no failure is recorded. |
+| `next` | `object[] \| null` | No | Available next steps for this session. |
+| `asset` | `object \| null` | No | Canonical asset when available, or null before completion or when unavailable. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  filename?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  sha256?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  asset_id?: string | null,
+  reused_existing?: boolean | null,
+  completed_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_error full type">
+
+```text
+{
+  code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="asset full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  id?: string | null,
+  url?: string | null,
+  thumbnail_url?: string | null | null,
+  name?: string | null,
+  content_type?: string | null,
+  kind?: string | null,
+  size_bytes?: number | null,
+  width?: number | null | null,
+  height?: number | null | null,
+  alt_text?: string | null | null,
+  folder_id?: string | null | null,
+  deleted_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

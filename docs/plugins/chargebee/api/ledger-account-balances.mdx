@@ -1,0 +1,149 @@
+---
+title: "Chargebee API: Ledger Account Balances"
+sidebarTitle: "Ledger Account Balances"
+description: "Chargebee API reference for Ledger Account Balances: 2 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`ledgerAccountBalances.list`
+
+List ledger account balances. Returns a paginated list of real-time credit balance snapshots for a subscription. Each item in the list is a ledger_account_balance object, identified by a unique combination of subscription_id, unit_id, unit_type.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.ledgerAccountBalances.list({
+	subscription_id: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | Specifies the maximum number of resources to return per page. **Default and Hard Cap** * Optional parameter; if omitted, a server-defined default is applied. * Values exceeding the server's maximum limit are capped (clamped) to the allowed maximum. **Example →** *limit = "50"* |
+| `offset` | `string` | No | Opaque cursor indicating the current position in the result set for pagination. **Behavior** * To fetch the next page, pass the `next_offset` value returned in the previous response. * The value is opaque and must not be parsed, modified, or constructed manually. **Example →** *offset = "\\["1771176208000","96000000006"\\]"* |
+| `subscription_id` | `object` | Yes | required, string filter Filters results by subscription identifier. This is the subscription whose credit grant balances you are listing. **Supported operators :** is **Example →** *subscription_id\\[is\\] = "1mGETgZVF2umUZq"* |
+| `unit_id` | `object` | No | optional, string filter Filters results by unit identifier. For example, a credit unit id such as `ai_credits`. **Supported operators :** is **Example →** *unit_id\\[is\\] = "ai_credits"* |
+
+<AccordionGroup>
+<Accordion title="subscription_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="unit_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  ledger_account_balance?: {
+    subscription_id?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null,
+    created_at?: number | null,
+    modified_at?: number | null,
+    resource_version?: number | null,
+    provisioned_balance?: {
+      total_balance?: string | null,
+      usable_balance?: string | null,
+      hold_amount?: string | null
+    } | null,
+    overdraft_balance?: {
+      is_unlimited?: boolean | null,
+      limit?: string | null,
+      total_balance?: string | null,
+      usable_balance?: string | null,
+      used_amount?: string | null,
+      hold_amount?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOverdraftLimit
+
+`ledgerAccountBalances.updateOverdraftLimit`
+
+Update the overdraft limit. Updates the overdraft limit for a subscription and credit unit. By default, the overdraft limit for a credit unit is a single, site-wide value applied to every subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.ledgerAccountBalances.updateOverdraftLimit({ is_unlimited: true, subscription_id: 'example', unit_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `subscription_id` | `string` | Yes | A unique, immutable identifier for the [subscription](/docs/api/subscriptions/subscription-object#id) whose overdraft limit is being changed. |
+| `unit_id` | `string` | Yes | Identifier of the [credit unit](/docs/api/credit_units) linked to the subscription. For example, a credit unit id such as `ai_credits`. **Prerequisites** An [overdraft balance](/docs/api/ledger_account_balances#overdraft_balance) must already exist for this `(subscription_id, unit_id)` pair. |
+| `is_unlimited` | `boolean` | Yes | Whether the overdraft limit for this credit unit is unlimited. **Behavior** * When `true`, requests unlimited overdraft and [`limit`](#limit) must not be passed. * When `false`, requests a finite overdraft and [`limit`](#limit) is required. |
+| `limit` | `string` | No | The new maximum overdraft allowed for this credit unit. Pass this value as a decimal string. **Required if** [`is_unlimited`](#is_unlimited) is `false`. **Constraints** * Must not be passed when [`is_unlimited`](#is_unlimited) is `true`. * Must be zero or a positive value; negative values are not allowed. * Maximum supported value: `9999999999999999999999999.9999999999` (up to 25 digits before the decimal and up to 10 digits after). * Must be greater than or equal to the sum of `used_amount` and `hold_amount` on the active [overdraft balance](/docs/api/ledger_account_balances#overdraft_balance). Any limit that would drop below the already committed amount is rejected. |
+| `change_reason` | `string` | No | The reason for this overdraft limit change, for your reference. Recorded for audit purposes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| null` | No | A unique, immutable identifier for the [subscription](/docs/api/subscriptions/subscription-object#id) whose overdraft limit was changed. Echoes the value passed in the request. |
+| `unit_id` | `string \| null` | No | Identifier of the [credit unit](/docs/api/credit_units) linked to the subscription. Echoes the value passed in the request. |
+| `change_reason` | `string \| null` | No | The reason for this overdraft limit change. Echoes the value passed in the request. This field is omitted from the response when the request does not include it. |
+| `overdraft_balance` | `object \| null` | No | The resulting [`overdraft_balance`](/docs/api/ledger_account_balances#overdraft_balance) for the subscription and credit unit, reflecting the newly applied limit. |
+
+<AccordionGroup>
+<Accordion title="overdraft_balance full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

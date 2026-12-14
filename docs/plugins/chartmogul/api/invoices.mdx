@@ -1,0 +1,786 @@
+---
+title: "ChartMogul API: Invoices"
+sidebarTitle: "Invoices"
+description: "ChartMogul API reference for Invoices: 9 `chartmogul.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ChartMogul API reference](/plugins/chartmogul/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoices.create`
+
+Import Invoices. ChartMogul POST /v1/import/customers/&#123;customer_uuid&#125;/invoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.invoices.create({
+	customer_uuid: 'cus_f466e33d-ff2b-4a11-8f85-417eb02157a7',
+	invoices: [{
+		external_id: 'inv_0001',
+		date: '2025-11-10 00:00:00',
+		currency: 'USD',
+		customer_external_id: 'cus_0001',
+		data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430',
+		line_items: [{
+			type: 'one_time',
+			description: 'Setup Fees',
+			amount_in_cents: 2500,
+			quantity: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | — |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `invoices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  external_id: string,
+  date: string,
+  currency: string,
+  due_date?: string,
+  customer_external_id?: string,
+  data_source_uuid?: string,
+  line_items: {
+    type: string,
+    subscription_external_id?: string,
+    subscription_set_external_id?: string,
+    plan_uuid?: string,
+    service_period_start?: string,
+    service_period_end?: string,
+    amount_in_cents: number,
+    prorated?: boolean,
+    proration_type?: string,
+    quantity?: number,
+    discount_code?: string,
+    discount_amount_in_cents?: number,
+    tax_amount_in_cents?: number,
+    transaction_fees_in_cents?: number,
+    transaction_fees_currency?: string,
+    discount_description?: string,
+    event_order?: number,
+    account_code?: string,
+    usage_quantity?: number,
+    plan_external_id?: string,
+    cancelled_at?: string,
+    description?: string,
+    external_id?: string
+  }[],
+  transactions?: {
+    date: string,
+    type: string,
+    result: string,
+    external_id?: string,
+    amount_in_cents?: number,
+    transaction_fees_in_cents?: number,
+    transaction_fees_currency?: string
+  }[],
+  collection_method?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  uuid?: string | null,
+  external_id?: string | null,
+  date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  customer_external_id?: string | null,
+  collection_method?: any | null,
+  status?: string | null,
+  errors?: {
+  } | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null,
+  line_items?: {
+    uuid?: string | null,
+    external_id?: any | null,
+    type?: string | null,
+    amount_in_cents?: number | null,
+    quantity?: number | null,
+    discount_code?: string | null,
+    discount_amount_in_cents?: number | null,
+    tax_amount_in_cents?: number | null,
+    transaction_fees_in_cents?: number | null,
+    account_code?: any | null,
+    plan_uuid?: string | null,
+    plan_external_id?: string | null,
+    transaction_fees_currency?: string | null,
+    discount_description?: string | null,
+    event_order?: number | null,
+    balance_transfer?: any | null,
+    subscription_uuid?: string | null,
+    subscription_external_id?: string | null,
+    subscription_set_external_id?: string | null,
+    prorated?: boolean | null,
+    proration_type?: string | null,
+    service_period_start?: string | null,
+    service_period_end?: string | null,
+    disabled?: boolean | null,
+    disabled_at?: any | null,
+    disabled_by?: any | null,
+    user_created?: boolean | null
+  }[] | null,
+  transactions?: {
+    uuid?: string | null,
+    external_id?: any | null,
+    type?: string | null,
+    date?: string | null,
+    result?: string | null,
+    amount_in_cents?: any | null,
+    transaction_fees_in_cents?: any | null,
+    transaction_fees_currency?: any | null,
+    disabled?: boolean | null,
+    disabled_at?: any | null,
+    disabled_by?: any | null,
+    user_created?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createById
+
+`invoices.createById`
+
+Import Invoices by External ID. ChartMogul POST /v1/import/invoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.invoices.createById({
+	invoices: [{
+		external_id: 'inv_0001',
+		date: '2025-11-10 00:00:00',
+		currency: 'USD',
+		customer_external_id: 'cus_0001',
+		data_source_uuid: 'ds_fef05d54-47b4-431b-aed2-eb6b9e545430',
+		line_items: [{
+			type: 'one_time',
+			description: 'Setup Fees',
+			amount_in_cents: 2500,
+			quantity: 1,
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `invoices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  customer_external_id: string,
+  data_source_uuid: string,
+  external_id: string,
+  date: string,
+  currency: string,
+  due_date?: string,
+  line_items: {
+    type: string,
+    subscription_external_id?: string,
+    subscription_set_external_id?: string,
+    plan_uuid?: string,
+    service_period_start?: string,
+    service_period_end?: string,
+    amount_in_cents: number,
+    prorated?: boolean,
+    proration_type?: string,
+    quantity?: number,
+    discount_code?: string,
+    discount_amount_in_cents?: number,
+    tax_amount_in_cents?: number,
+    transaction_fees_in_cents?: number,
+    transaction_fees_currency?: string,
+    discount_description?: string,
+    event_order?: number,
+    account_code?: string,
+    usage_quantity?: number,
+    plan_external_id?: string,
+    cancelled_at?: string,
+    description?: string,
+    external_id?: string
+  }[],
+  transactions?: {
+    date: string,
+    type: string,
+    result: string,
+    external_id?: string,
+    amount_in_cents?: number,
+    transaction_fees_in_cents?: number,
+    transaction_fees_currency?: string
+  }[],
+  collection_method?: string,
+  billing_cycle_start?: string,
+  billing_cycle_end?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  uuid?: string | null,
+  external_id?: string | null,
+  date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  customer_external_id?: string | null,
+  collection_method?: any | null,
+  status?: string | null,
+  errors?: {
+  } | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null,
+  line_items?: {
+    uuid?: string | null,
+    external_id?: any | null,
+    type?: string | null,
+    amount_in_cents?: number | null,
+    quantity?: number | null,
+    discount_code?: string | null,
+    discount_amount_in_cents?: number | null,
+    tax_amount_in_cents?: number | null,
+    transaction_fees_in_cents?: number | null,
+    account_code?: any | null,
+    plan_uuid?: string | null,
+    plan_external_id?: string | null,
+    transaction_fees_currency?: string | null,
+    discount_description?: string | null,
+    event_order?: number | null,
+    balance_transfer?: any | null,
+    subscription_uuid?: string | null,
+    subscription_external_id?: string | null,
+    subscription_set_external_id?: string | null,
+    prorated?: boolean | null,
+    proration_type?: string | null,
+    service_period_start?: string | null,
+    service_period_end?: string | null,
+    disabled?: boolean | null,
+    disabled_at?: any | null,
+    disabled_by?: any | null,
+    user_created?: boolean | null
+  }[] | null,
+  transactions?: {
+    uuid?: string | null,
+    external_id?: any | null,
+    type?: string | null,
+    date?: string | null,
+    result?: string | null,
+    amount_in_cents?: any | null,
+    transaction_fees_in_cents?: any | null,
+    transaction_fees_currency?: any | null,
+    disabled?: boolean | null,
+    disabled_at?: any | null,
+    disabled_by?: any | null,
+    user_created?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Delete an Invoice. ChartMogul DELETE /v1/invoices/&#123;invoice_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.invoices.delete({ invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAll
+
+`invoices.deleteAll`
+
+Delete All Customer’s Invoices. ChartMogul DELETE /v1/data_sources/&#123;data_source_uuid&#125;/customers/&#123;customer_uuid&#125;/invoices.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.invoices.deleteAll({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | — |
+| `customer_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+## disable
+
+`invoices.disable`
+
+Disable an Invoice. ChartMogul PATCH /v1/invoices/&#123;invoice_uuid&#125;/disabled_state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chartmogul.api.invoices.disable({ invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', disabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `disabled` | `boolean` | Yes | Specifies whether an invoice should be disabled or enabled. Set this to true to disable an invoice. Set this to false to enable a previously disabled invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `collection_method` | `any \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errors` | `object \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `string \| null` | No | — |
+| `disabled_by` | `string \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+| `line_items` | `any[] \| null` | No | — |
+| `transactions` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Retrieve an Invoice. ChartMogul GET /v1/invoices/&#123;invoice_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.invoices.get({ invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_uuid` | `string` | Yes | — |
+| `validation_type` | `string` | No | The validation type of the invoices to be retrieved. Accepts the following values: valid , invalid , and all . Based on this value, returns valid, invalid or both valid and invalid invoices. The default value is valid . This parameter applies to read (GET) requests only. For update and delete operations, the value defaults to all , so records with validation errors can always be found and modified. |
+| `include_edit_histories` | `boolean` | No | Specifies whether the response should contain the edit_history_summary object with a summary of user edits for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ) |
+| `with_disabled` | `boolean` | No | Specifies whether the response should contain disabled invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `collection_method` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errors` | `object \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+| `edit_history_summary` | `object \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="edit_history_summary full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  uuid?: string | null,
+  external_id?: any | null,
+  type?: string | null,
+  amount_in_cents?: number | null,
+  quantity?: number | null,
+  discount_code?: string | null,
+  discount_amount_in_cents?: number | null,
+  tax_amount_in_cents?: number | null,
+  transaction_fees_in_cents?: number | null,
+  account_code?: any | null,
+  plan_uuid?: string | null,
+  plan_external_id?: string | null,
+  transaction_fees_currency?: string | null,
+  discount_description?: string | null,
+  event_order?: number | null,
+  balance_transfer?: boolean | null,
+  subscription_uuid?: string | null,
+  subscription_external_id?: string | null,
+  prorated?: boolean | null,
+  proration_type?: string | null,
+  service_period_start?: string | null,
+  service_period_end?: string | null,
+  subscription_set_external_id?: string | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null,
+  edit_history_summary?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  uuid?: string | null,
+  external_id?: any | null,
+  type?: string | null,
+  date?: string | null,
+  result?: string | null,
+  amount_in_cents?: any | null,
+  transaction_fees_in_cents?: number | null,
+  transaction_fees_currency?: string | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null,
+  edit_history_summary?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List Invoices. ChartMogul GET /v1/invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source with which you want to filter this invoice list. |
+| `customer_uuid` | `string` | No | The ChartMogul UUID of the customer whose invoices you want to retrieve. |
+| `external_id` | `string` | No | A unique external identifier of the invoice that you want to retrieve. |
+| `per_page` | `number` | No | A limit on number of invoices to return per page. The default and maximum value is 200 . |
+| `validation_type` | `string` | No | The validation type of the invoices to be retrieved. Accepts the following values: valid , invalid , and all . Based on this value, returns valid, invalid or both valid and invalid invoices. The default value is valid . This parameter applies to read (GET) requests only. For update and delete operations, the value defaults to all , so records with validation errors can always be found and modified. |
+| `include_edit_histories` | `boolean` | No | Specifies whether the response should contain the edit_history_summary object with a summary of user edits for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ). |
+| `with_disabled` | `boolean` | No | Specifies whether the response should contain disabled invoice. |
+| `cursor` | `string` | No | A value that fetches the next page of Invoices. To fetch the next page of Customer's Invoices, set cursor to the value received in the previous page response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Update an Invoice. ChartMogul PATCH /v1/invoices/&#123;invoice_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.invoices.update({ invoice_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_uuid` | `string` | No | — |
+| `external_id` | `string` | No | A unique external identifier of the invoice that you want to update. Required together with data_source_uuid if invoice_uuid is not provided. |
+| `data_source_uuid` | `string` | No | The ChartMogul UUID of the source the invoice belongs to. Required together with external_id if invoice_uuid is not provided. |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `date` | `string` | No | The date and time when this invoice was raised. Must be an ISO 8601 -formatted date and time. |
+| `due_date` | `string` | No | The date by which this invoice must be paid. Must be an ISO 8601 -formatted time. |
+| `currency` | `string` | No | The three-letter currency code of the currency in which this invoice is being billed, e.g. USD, EUR, GBP. Refer to the full list of supported currencies . |
+| `collection_method` | `string` | No | Specifies how the payment for the invoice is collected. automatic —Payments are processed within the billing system without manual intervention (e.g., credit cards, PayPal, direct debits). manual —Payments are handled outside the billing system and require customer or business action (e.g., checks, manual bank transfers). s |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `collection_method` | `any \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errors` | `object \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+| `disabled_by` | `any \| null` | No | — |
+| `user_created` | `boolean \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  uuid?: string | null,
+  external_id?: any | null,
+  type?: string | null,
+  amount_in_cents?: number | null,
+  quantity?: number | null,
+  discount_code?: string | null,
+  discount_amount_in_cents?: number | null,
+  tax_amount_in_cents?: number | null,
+  transaction_fees_in_cents?: number | null,
+  account_code?: any | null,
+  plan_uuid?: string | null,
+  plan_external_id?: string | null,
+  transaction_fees_currency?: string | null,
+  discount_description?: string | null,
+  event_order?: number | null,
+  balance_transfer?: boolean | null,
+  subscription_uuid?: string | null,
+  subscription_external_id?: string | null,
+  prorated?: boolean | null,
+  proration_type?: string | null,
+  service_period_start?: string | null,
+  service_period_end?: string | null,
+  subscription_set_external_id?: string | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  uuid?: string | null,
+  external_id?: any | null,
+  type?: string | null,
+  date?: string | null,
+  result?: string | null,
+  amount_in_cents?: any | null,
+  transaction_fees_in_cents?: number | null,
+  transaction_fees_currency?: string | null,
+  disabled?: boolean | null,
+  disabled_at?: any | null,
+  disabled_by?: any | null,
+  user_created?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`invoices.updateStatus`
+
+Update an Invoice Status. ChartMogul PUT /v1/data_sources/&#123;data_source_uuid&#125;/invoices/&#123;invoice_external_id&#125;/status.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.invoices.updateStatus({ data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', invoice_external_id: '2a64a35c-98ec-5726-b995-3f65d5e3b86e', status: 'voided' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_uuid` | `string` | Yes | — |
+| `invoice_external_id` | `string` | Yes | — |
+| `handle_as_user_edit` | `boolean` | No | Valid only for automatic sources (Stripe, Chargebee, Recurly, Braintree, Google Play, App Store Connect, and SaaSync integrations ); ignored for others. |
+| `status` | `string` | Yes | Updated invoice status. Possible invoice statuses are written_off or voided |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

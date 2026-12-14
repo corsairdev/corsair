@@ -1,0 +1,1015 @@
+---
+title: "Zoho CRM API: Related Records"
+sidebarTitle: "Related Records"
+description: "Zoho CRM API reference for Related Records: 8 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`relatedRecords.count`
+
+Get related records count. To retrieve the count of related records for a specified parent record in your Zoho CRM organization. Supports optional filtering by approval status, conversion status, category type, and field-level equality criteria. A single request can include up to 20 related list count specifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.relatedRecords.count({
+	moduleApiName: 'Leads',
+	recordId: '4876876000000333001',
+	get_related_records_count: [{
+		related_list: { api_name: 'example', id: '4876876000000333001' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the CRM module that contains the parent record. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve the module API name and its unique ID. |
+| `recordId` | `string` | Yes | Specify the unique ID of the parent record for which you want to count related records. Use the [Get Records API](record.yaml#$.paths./module.get) to retrieve the record ID. |
+| `get_related_records_count` | `object[]` | Yes | Represents the array of related list count request objects. Each object specifies a related list to query and optional filtering criteria to apply before counting. |
+
+<AccordionGroup>
+<Accordion title="get_related_records_count full type">
+
+```text
+{
+  related_list: {
+    api_name: string,
+    id: string
+  },
+  params?: {
+    approved?: boolean,
+    filters: {
+      comparator: string,
+      field: {
+        api_name: string
+      },
+      value: string
+    },
+    converted?: boolean,
+    category?: link | files,
+    approval_state?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  get_related_records_count?: {
+    count?: number | null,
+    related_list?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  get_related_records_count?: (
+    {
+      count?: number | null,
+      related_list?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null
+    } | {
+      status?: string | null,
+      code?: string | null,
+      message?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | {
+        expected_fields?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null
+      } | {
+        ambiguity_due_to?: {
+          api_name?: string | null,
+          json_path?: string | null
+        }[] | null
+      } | {
+        expected_data_type?: string | null,
+        api_name?: string | null,
+        json_path?: string | null
+      } | {
+      } | null
+    }
+  )[] | null
+} | {
+  get_related_records_count?: (
+    {
+      count?: number | null,
+      related_list?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null
+    } | {
+      status?: string | null,
+      code?: string | null,
+      message?: string | null,
+      details?: {
+        api_name?: string | null,
+        json_path?: string | null
+      } | null
+    }
+  )[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delink
+
+`relatedRecords.delink`
+
+Delink a related record. To delink a specific related record from a parent record in your Zoho CRM organization. This operation removes only the relationship link - the related record itself remains intact in its module. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.relatedRecords.delink({
+	parentRecordModule: 'Leads',
+	parentRecord: '4876876000000333001',
+	relatedList: 'example',
+	record: '4876876000000333001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the module the parent record belongs to. Refer to the [Get Modules](https://www.zoho.com/crm/developer/docs/api/v8/modules-api.html) resource for valid values. |
+| `parentRecord` | `string` | Yes | Specify the unique numeric identifier of the parent record. |
+| `relatedList` | `string` | Yes | Specify the API name of the related list containing the records to retrieve or modify. Refer to the [Get Related Lists](https://www.zoho.com/crm/developer/docs/api/v8/related-list-meta.html) resource for valid values. |
+| `record` | `string` | Yes | Specify the unique numeric identifier of the specific related record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of operation results per record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    api_name?: string | null,
+    json_path?: string | null,
+    param_name?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delinkMany
+
+`relatedRecords.delinkMany`
+
+Delink related records. To delink multiple records from a parent record's related list in your Zoho CRM organization. This operation removes only the relationship links - the related records themselves remain intact in their respective modules. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.relatedRecords.delinkMany({
+	parentRecordModule: 'Leads',
+	parentRecord: '4876876000000333001',
+	relatedList: 'example',
+	ids: '4876876000000333001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the module the parent record belongs to. Refer to the [Get Modules](https://www.zoho.com/crm/developer/docs/api/v8/modules-api.html) resource for valid values. |
+| `parentRecord` | `string` | Yes | Specify the unique numeric identifier of the parent record. |
+| `relatedList` | `string` | Yes | Specify the API name of the related list containing the records to retrieve or modify. Refer to the [Get Related Lists](https://www.zoho.com/crm/developer/docs/api/v8/related-list-meta.html) resource for valid values. |
+| `ids` | `string` | Yes | Specify the unique identifiers of the records to delink from the parent record as a comma-separated list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of operation results per record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    api_name?: string | null,
+    json_path?: string | null,
+    param_name?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`relatedRecords.get`
+
+Get a related record. To retrieve the details of a specific related record from a specified related list of a parent record in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.relatedRecords.get({
+	parentRecordModule: 'Leads',
+	parentRecord: '4876876000000333001',
+	relatedList: 'example',
+	record: '4876876000000333001',
+	fields: 'Last_Name,Email',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the module the parent record belongs to. Refer to the [Get Modules](https://www.zoho.com/crm/developer/docs/api/v8/modules-api.html) resource for valid values. |
+| `parentRecord` | `string` | Yes | Specify the unique numeric identifier of the parent record. |
+| `relatedList` | `string` | Yes | Specify the API name of the related list containing the records to retrieve or modify. Refer to the [Get Related Lists](https://www.zoho.com/crm/developer/docs/api/v8/related-list-meta.html) resource for valid values. |
+| `record` | `string` | Yes | Specify the unique numeric identifier of the specific related record. |
+| `fields` | `string` | Yes | Specify the API names of the fields to include in the response as a comma-separated list. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    Created_Time?: string | null,
+    Modified_Time?: string | null,
+    Moved_To__s?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`relatedRecords.list`
+
+Related Records. To retrieve the list of records associated with a parent record from a specified related list in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.relatedRecords.list({
+	parentRecordModule: 'Leads',
+	parentRecord: '4876876000000333001',
+	relatedList: 'example',
+	fields: 'Last_Name,Email',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the module the parent record belongs to. Refer to the [Get Modules](https://www.zoho.com/crm/developer/docs/api/v8/modules-api.html) resource for valid values. |
+| `parentRecord` | `string` | Yes | Specify the unique numeric identifier of the parent record. |
+| `relatedList` | `string` | Yes | Specify the API name of the related list containing the records to retrieve or modify. Refer to the [Get Related Lists](https://www.zoho.com/crm/developer/docs/api/v8/related-list-meta.html) resource for valid values. |
+| `fields` | `string` | Yes | Specify the API names of the fields to include in the response as a comma-separated list. |
+| `page` | `number \| string` | No | Specify the page number for paginating results. |
+| `perPage` | `number \| string` | No | Specify the number of records to return per page. The page and per_page parameter is used to fetch records according to their position in the CRM. Let us assume that the user has to fetch 400 records. The maximum number of records that one can get for an API call is 200. So, for records above the 200th position, they cannot be fetched. By using the page (1 and 2) and per_page (200) parameter, the user can fetch all 400 records using 2 API calls. If the requested related list is not present or hidden in a layout, the system will return an INVALID_DATA response. |
+| `ifModifiedSince` | `string` | No | Specify the date and time in RFC 2822 format. The response includes only records modified after this timestamp. |
+| `page_token` | `string` | No | Specify the token to retrieve the next set of records beyond the first 2,000 results. Use the **next_page_token** value from the previous response. |
+| `ids` | `string` | No | Specify the unique identifiers of the records to retrieve as a comma-separated list. |
+| `sort_order` | `asc \| desc` | No | Specify the sort direction for the related records. Possible values: **asc**, **desc**. |
+| `sort_by` | `id \| Created_Time \| Modified_Time` | No | Specify the field to sort the related records by. Possible values: **ID**, **Created_Time**, **Modified_Time**. |
+| `converted` | `true \| false \| both` | No | Specify whether to filter records by conversion status. Possible values: **true**, **false**, **both**. |
+| `approved` | `true \| false \| both` | No | Filter records by approval status. When set to true, returns only approved records; when false, returns only unapproved records. |
+| `approval_state` | `webform_unapproved \| approved \| approval_process_pending \| approval_process_rejected \| webform_invalid \| webform_invalid_approval \| webform_double_optin \| review_process_pending \| review_process_rejected \| merge_pending \| zia_vision_pending \| zia_vision_rejected \| zia_vision_validation \| email_parser_waiting \| email_parser_rejected \| approval_process_recalled` | No | Filter records by their current approval state. |
+| `filters` | `object` | No | Represents the top-level filter criterion for data selection, supporting both simple field-based filters and complex grouped filters with logical operators. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: string,
+  value: (string | number | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  })[] | string | number | boolean | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  } | ${
+    EMPTY
+  } | ${
+    NOTEMPTY
+  } | ${
+    TODAY
+  } | ${
+    TOMORROW
+  } | ${
+    TOMORROWPLUS
+  } | ${
+    YESTERDAY
+  } | ${
+    YESTERDAYMINUS
+  } | ${
+    LASTMONTH
+  } | ${
+    THISMONTH
+  } | ${
+    NEXTMONTH
+  } | ${
+    LASTWEEK
+  } | ${
+    THISWEEK
+  } | ${
+    NEXTWEEK
+  } | ${
+    THISYEAR
+  } | ${
+    THISFY
+  } | ${
+    THISFQ
+  } | ${
+    LASTYEAR
+  } | ${
+    PREVFY
+  } | ${
+    PREVFQ
+  } | ${
+    NEXTYEAR
+  } | ${
+    NEXTFY
+  } | ${
+    NEXTFQ
+  } | ${
+    EMPTY
+  } | ${
+    NOTEMPTY
+  } | string | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: string,
+  value: (string | number | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  })[] | string | number | boolean | {
+    id: string & any,
+    name?: string
+  } | {
+    name: string
+  } | {
+    id: string,
+    name?: string
+  } | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+  value: string[] | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: less_than | less_equal | greater_than | greater_equal,
+  value: string | number | string,
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: between | not_between,
+  value: (string | number)[],
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: in | not_in,
+  value: (string | number)[],
+  type?: merge_field | pre_defined | value | field
+} | {
+  field: {
+    id?: string,
+    api_name: string
+  },
+  comparator: include_all | include_any | exclude_all | exclude_any,
+  value: {
+    id: string & any,
+    name?: string
+  }[],
+  type?: merge_field | pre_defined | value | field
+} | {
+  group: (
+    {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | ${
+        TODAY
+      } | ${
+        TOMORROW
+      } | ${
+        TOMORROWPLUS
+      } | ${
+        YESTERDAY
+      } | ${
+        YESTERDAYMINUS
+      } | ${
+        LASTMONTH
+      } | ${
+        THISMONTH
+      } | ${
+        NEXTMONTH
+      } | ${
+        LASTWEEK
+      } | ${
+        THISWEEK
+      } | ${
+        NEXTWEEK
+      } | ${
+        THISYEAR
+      } | ${
+        THISFY
+      } | ${
+        THISFQ
+      } | ${
+        LASTYEAR
+      } | ${
+        PREVFY
+      } | ${
+        PREVFQ
+      } | ${
+        NEXTYEAR
+      } | ${
+        NEXTFY
+      } | ${
+        NEXTFQ
+      } | ${
+        EMPTY
+      } | ${
+        NOTEMPTY
+      } | string | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: string,
+      value: (string | number | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      })[] | string | number | boolean | {
+        id: string & any,
+        name?: string
+      } | {
+        name: string
+      } | {
+        id: string,
+        name?: string
+      } | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+      value: string[] | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: less_than | less_equal | greater_than | greater_equal,
+      value: string | number | string,
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: between | not_between,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: in | not_in,
+      value: (string | number)[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      field: {
+        id?: string,
+        api_name: string
+      },
+      comparator: include_all | include_any | exclude_all | exclude_any,
+      value: {
+        id: string & any,
+        name?: string
+      }[],
+      type?: merge_field | pre_defined | value | field
+    } | {
+      group: (
+        {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | ${
+            TODAY
+          } | ${
+            TOMORROW
+          } | ${
+            TOMORROWPLUS
+          } | ${
+            YESTERDAY
+          } | ${
+            YESTERDAYMINUS
+          } | ${
+            LASTMONTH
+          } | ${
+            THISMONTH
+          } | ${
+            NEXTMONTH
+          } | ${
+            LASTWEEK
+          } | ${
+            THISWEEK
+          } | ${
+            NEXTWEEK
+          } | ${
+            THISYEAR
+          } | ${
+            THISFY
+          } | ${
+            THISFQ
+          } | ${
+            LASTYEAR
+          } | ${
+            PREVFY
+          } | ${
+            PREVFQ
+          } | ${
+            NEXTYEAR
+          } | ${
+            NEXTFY
+          } | ${
+            NEXTFQ
+          } | ${
+            EMPTY
+          } | ${
+            NOTEMPTY
+          } | string | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: string,
+          value: (string | number | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          })[] | string | number | boolean | {
+            id: string & any,
+            name?: string
+          } | {
+            name: string
+          } | {
+            id: string,
+            name?: string
+          } | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+          value: string[] | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: less_than | less_equal | greater_than | greater_equal,
+          value: string | number | string,
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: between | not_between,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: in | not_in,
+          value: (string | number)[],
+          type?: merge_field | pre_defined | value | field
+        } | {
+          field: {
+            id?: string,
+            api_name: string
+          },
+          comparator: include_all | include_any | exclude_all | exclude_any,
+          value: {
+            id: string & any,
+            name?: string
+          }[],
+          type?: merge_field | pre_defined | value | field
+        } | (recursive)
+      )[],
+      group_operator: AND | OR | and | or
+    }
+  )[],
+  group_operator: AND | OR | and | or
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    Created_Time?: string | null,
+    Modified_Time?: string | null,
+    Moved_To__s?: string | null
+  }[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null,
+    next_page_token?: string | null | null,
+    page_token_expiry?: string | null | null,
+    previous_page_token?: string | null | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeleted
+
+`relatedRecords.listDeleted`
+
+List deleted related records. To retrieve the list of records that were previously associated with a parent record but have since been deleted from the related list in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.relatedRecords.listDeleted({
+	parentRecordModule: 'Leads',
+	parentRecord: '4876876000000333001',
+	relatedList: 'example',
+	fields: 'Last_Name,Email',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the module the parent record belongs to. Refer to the [Get Modules](https://www.zoho.com/crm/developer/docs/api/v8/modules-api.html) resource for valid values. |
+| `parentRecord` | `string` | Yes | Specify the unique numeric identifier of the parent record. |
+| `relatedList` | `string` | Yes | Specify the API name of the related list containing the records to retrieve or modify. Refer to the [Get Related Lists](https://www.zoho.com/crm/developer/docs/api/v8/related-list-meta.html) resource for valid values. |
+| `fields` | `string` | Yes | Specify the API names of the fields to include in the response as a comma-separated list. |
+| `page` | `number \| string` | No | Specify the page number for paginating results. |
+| `perPage` | `number \| string` | No | Specify the number of records to return per page. The page and per_page parameter is used to fetch records according to their position in the CRM. Let us assume that the user has to fetch 400 records. The maximum number of records that one can get for an API call is 200. So, for records above the 200th position, they cannot be fetched. By using the page (1 and 2) and per_page (200) parameter, the user can fetch all 400 records using 2 API calls. If the requested related list is not present or hidden in a layout, the system will return an INVALID_DATA response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    $member_info?: {
+      id?: string | null,
+      Created_Time?: string | null,
+      Modified_Time?: string | null
+    } | null,
+    Moved_To__s?: string | null
+  }[] | null,
+  info?: {
+    page?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null,
+    next_page_token?: string | null | null,
+    page_token_expiry?: string | null | null,
+    previous_page_token?: string | null | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`relatedRecords.update`
+
+Update a related record. To update the properties of a specific record associated with a parent record in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.relatedRecords.update({
+	parentRecordModule: 'Leads',
+	parentRecord: '4876876000000333001',
+	relatedList: 'example',
+	record: '4876876000000333001',
+	data: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the module the parent record belongs to. Refer to the [Get Modules](https://www.zoho.com/crm/developer/docs/api/v8/modules-api.html) resource for valid values. |
+| `parentRecord` | `string` | Yes | Specify the unique numeric identifier of the parent record. |
+| `relatedList` | `string` | Yes | Specify the API name of the related list containing the records to retrieve or modify. Refer to the [Get Related Lists](https://www.zoho.com/crm/developer/docs/api/v8/related-list-meta.html) resource for valid values. |
+| `record` | `string` | Yes | Specify the unique numeric identifier of the specific related record. |
+| `data` | `object[]` | Yes | Array containing the record to update. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of operation results per record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    api_name?: string | null,
+    json_path?: string | null,
+    param_name?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`relatedRecords.updateMany`
+
+Update related records. To update multiple records associated with a parent record in a specified related list in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.relatedRecords.updateMany({
+	parentRecordModule: 'Leads',
+	parentRecord: '4876876000000333001',
+	relatedList: 'example',
+	data: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parentRecordModule` | `string` | Yes | Specify the API name of the module the parent record belongs to. Refer to the [Get Modules](https://www.zoho.com/crm/developer/docs/api/v8/modules-api.html) resource for valid values. |
+| `parentRecord` | `string` | Yes | Specify the unique numeric identifier of the parent record. |
+| `relatedList` | `string` | Yes | Specify the API name of the related list containing the records to retrieve or modify. Refer to the [Get Related Lists](https://www.zoho.com/crm/developer/docs/api/v8/related-list-meta.html) resource for valid values. |
+| `data` | `object[]` | Yes | Array of records to update with their IDs and field values. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of operation results per record. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    api_name?: string | null,
+    json_path?: string | null,
+    param_name?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

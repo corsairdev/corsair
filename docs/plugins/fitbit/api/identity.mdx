@@ -1,0 +1,42 @@
+---
+title: "Fitbit API: Identity"
+sidebarTitle: "Identity"
+description: "Fitbit API reference for Identity: 1 `fitbit.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Fitbit API reference](/plugins/fitbit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`identity.get`
+
+Gets the user's identity: `healthUserId` (the Google Health user id that webhook notifications name, so the plugin stores it when the account signs in) and `legacyUserId` (the Fitbit user id of the retired Fitbit Web API), to map identifiers between the two systems.
+
+**Risk:** `read`
+
+```ts
+await corsair.fitbit.api.identity.get({ user: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | `me` for the signed-in user, or their numeric Health User ID from `identity.get`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Identifier. The resource name of this Identity resource. Format: `users/me/identity` |
+| `legacyUserId` | `string \| null` | No | Output only. The legacy Fitbit User identifier. This is the Fitbit ID used in the legacy Fitbit APIs (v1-v3). It can be referenced by clients migrating from the legacy Fitbit APIs to map their existing identifiers to the new Google user ID. It must not be used for any other purpose. It is not of any use for new clients using only the Google Health APIs. Valid values are strings of 1-63 characters, and valid characters are lowercase and uppercase letters, numbers, and hyphens. |
+| `healthUserId` | `string \| null` | No | Output only. The Google User Identifier in the Google Health APIs. It matches the `{user}` resource ID segment in the resource name paths, e.g. `users/{user}/dataTypes/steps`. Valid values are strings of 1-63 characters, and valid characters are lowercase and uppercase letters, numbers, and hyphens. |
+
+
+
+---
+

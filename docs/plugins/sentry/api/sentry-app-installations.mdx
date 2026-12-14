@@ -1,0 +1,147 @@
+---
+title: "Sentry API: Sentry App Installations"
+sidebarTitle: "Sentry App Installations"
+description: "Sentry API reference for Sentry App Installations: 4 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteExternalIssue
+
+`sentryAppInstallations.deleteExternalIssue`
+
+Delete an external issue. Token scopes (any one): event:write, event:admin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.sentryAppInstallations.deleteExternalIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid of the integration platform integration. |
+| `external_issue_id` | `string` | Yes | The ID of the external issue. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## executeExternalIssueAction
+
+`sentryAppInstallations.executeExternalIssueAction`
+
+Create or Link an External Issue Through a Sentry App. Invoke the installed app's issue-link callback and store the returned association. Submit the app-specific form fields alongside `groupId`, `action`, and `uri`. The installation UUID, form fields, and `uri` come from the organization's `issue-link` Sentry App components. Experimental in Sentry's API: it may change without notice. Token scopes (any one): event:admin, event:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.sentryAppInstallations.executeExternalIssueAction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The UUID of the Sentry App installation. |
+| `expectedExternalIssueUrl` | `string` | No | The exact canonical webUrl of the external issue to link. Only supported for action=link. An existing matching association is a no-op; a different association or callback URL returns 409 without replacing the link. |
+| `groupId` | `string` | Yes | The numeric Sentry issue ID. |
+| `action` | `link \| create` | Yes | The action to perform: `link` or `create`. |
+| `uri` | `string` | Yes | The relative callback URI from the app's issue-link form. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the external issue link |
+| `issueId` | `string \| null` | No | ID of the Sentry issue |
+| `serviceType` | `string \| null` | No | Slug of the custom integration that created the external issue |
+| `displayName` | `string \| null` | No | Display name of the external issue, such as ABC-123 |
+| `webUrl` | `string \| null` | No | URL of the external issue |
+
+
+
+---
+
+## getExternalRequestOptions
+
+`sentryAppInstallations.getExternalRequestOptions`
+
+Retrieve a Sentry App's Select Field Options. Request select options from the installed app. Each choice contains its value followed by its label. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:admin, org:integrations, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.sentryAppInstallations.getExternalRequestOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The UUID of the Sentry App installation. |
+| `uri` | `string` | Yes | The relative URI of the select field's options callback. |
+| `projectId` | `number \| string` | No | The Sentry project ID to include in the options request. |
+| `query` | `string` | No | The search text for select options. |
+| `dependentData` | `string` | No | A JSON-encoded object containing the values of fields this select depends on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `choices` | `((string \| null)[] \| null)[] \| null` | No | Select options returned by the installed app. Each choice is a `[value, label]` pair |
+| `defaultValue` | `string \| null` | No | Value of the option to select by default, if the app returned one |
+
+
+
+---
+
+## upsertExternalIssue
+
+`sentryAppInstallations.upsertExternalIssue`
+
+Create or update an external issue from an integration platform integration. Token scopes (any one): event:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.sentryAppInstallations.upsertExternalIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid of the integration platform integration. |
+| `issueId` | `number` | Yes | The ID of the Sentry issue to link the external issue to. |
+| `webUrl` | `string` | Yes | The URL of the external service to link the issue to. |
+| `project` | `string` | Yes | The external service's project. |
+| `identifier` | `string` | Yes | A unique identifier of the external issue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the external issue link |
+| `issueId` | `string \| null` | No | ID of the Sentry issue |
+| `serviceType` | `string \| null` | No | Slug of the custom integration that created the external issue |
+| `displayName` | `string \| null` | No | Display name of the external issue, such as ABC-123 |
+| `webUrl` | `string \| null` | No | URL of the external issue |
+
+
+
+---
+
